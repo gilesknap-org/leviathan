@@ -311,7 +311,7 @@ func title(i: int) -> String:
 	if stage == 2 and i >= 14 and i <= 17:
 		return Grove.VALVES[i-14]+("  ·  turn" if i%2 == role else "  ·  %d/2" % data.sap[i-14])
 	if stage == 3 and not data.victory and i in [18,19,20]:
-		return "Descent" if i == 20 else "↓"
+		return "Descent" if i == 20 else "Down"
 	return ""
 
 func say(text: String, seconds := 9) -> void:

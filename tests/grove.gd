@@ -72,6 +72,8 @@ func construction(saves: Array) -> void:
 			g.apply(save)
 			var p := g.checkpoint()
 			view.update(.016,p)
+			if g.stage == 3 and not g.victory:
+				assert(view.labels[18].text == "Down" and view.labels[19].text == "Down")
 			for j in 3:
 				view.request_hint()
 				assert(view.caption() != "")
