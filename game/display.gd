@@ -13,6 +13,8 @@ const Echoes = preload("res://echoes.gd")
 var echoes: Node3D
 var visible_region := -1
 var chapter_card := Label.new()
+var signs: Array[Label3D] = []
+var role_markers: Array[Label3D] = []
 var transition_time := 0.0
 var atrium: Node3D
 var narration := Label.new()
@@ -89,11 +91,10 @@ func start(session: Session, args: Dictionary) -> void:
 	layer.add_child(stats)
 	stats.position = Vector2(24, 18)
 	layer.add_child(chapter_card)
-	chapter_card.set_anchors_and_offsets_preset(Control.PRESET_HCENTER_WIDE)
-	chapter_card.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	chapter_card.offset_top = -130
+	chapter_card.position = Vector2(24,40)
 	chapter_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	style_label(chapter_card,32)
+	style_label(chapter_card,21)
+	chapter_card.add_theme_color_override("font_color", Color("ffdfa3"))
 	chapter_card.hide()
 	net.sounded.connect(_note)
 	capture = args.get("--capture", "")
@@ -253,6 +254,8 @@ func menu(text: String) -> void:
 	active = false
 	visible_region = -1
 	chapter_card.hide()
+	signs.clear()
+	role_markers.clear()
 	if atrium:
 		remove_child(atrium)
 		atrium.queue_free()
@@ -340,13 +343,34 @@ func _enter_region() -> void:
 		add_child(atrium)
 		echoes = atrium
 	echoes.build(net.passage,net.role)
+	signs.clear()
+	role_markers.clear()
+	for label: Label3D in atrium.find_children("*","Label3D",true,false):
+		if label.billboard == BaseMaterial3D.BILLBOARD_ENABLED and not label.fixed_size:
+			signs.append(label)
+			if label.text in NAMES:
+				role_markers.append(label)
 	look = Vector2.ZERO
 	camera.position = eye()
 	if partner:
 		partner.position = world(net.positions[1-net.role])
 	transition_time = 3.8
-	chapter_card.text = "—   %02d    /    %s   —" % [mini(net.chapter+1,Session.Campaign.ROUTE.size()),Session.Campaign.title(net.chapter)]
+	chapter_card.text = "%02d    /    %s" % [mini(net.chapter+1,Session.Campaign.ROUTE.size()),Session.Campaign.title(net.chapter)]
 	chapter_card.show()
+
+# Cap billboard text at roughly 5% of the screen height. Use forward depth
+# so a sign at the edge of the view stays the same size as one in the centre.
+func _fit_signs() -> void:
+	var forward := -camera.global_basis.z
+	for marker in role_markers:
+		var distance := camera.global_position.distance_to(marker.global_position)
+		marker.transparency = 1. - smoothstep(.9,1.65,distance)
+	for label in signs:
+		var depth := forward.dot(label.global_position-camera.global_position)
+		var height := label.font_size*label.pixel_size
+		var factor := clampf(depth*.08/height,.001,1.)
+		if not is_equal_approx(label.scale.x,factor):
+			label.scale = Vector3.ONE*factor
 
 func eye() -> Vector3:
 	return world(net.predicted) + Vector3.UP*Body.EYES[net.role]
@@ -531,6 +555,7 @@ func _process(delta: float) -> void:
 	var key := controls.binding(4 if pad<0 else 6)
 	if echoes:
 		echoes.update(delta, net.positions)
+		_fit_signs()
 		narration.text = echoes.caption()
 		stats.text = "Hint   " + controls.binding(5 if pad<0 else 7)
 		if pad < 0 or JOY_BUTTON_DPAD_UP not in controls.keys.slice(6):

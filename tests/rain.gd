@@ -237,6 +237,17 @@ func views() -> void:
 			v.request_hint()
 			check(v.caption().begins_with("HINT") != g.victory,"Hint during ending")
 			check(v.art.pair.visible==g.sock and v.art.loose.visible!=g.sock,"Sock state")
+		for side: int in [-1,1]:
+			g.hauling = side
+			g.tied = 0
+			for z in [-51.5,-49.,-45.]:
+				p[0] = Vector2(side*7,z)
+				v.art.update(g,p,.1)
+				var root_stem := v.art.roots[Rain.index(side)]
+				var tip := v.art.tips[Rain.index(side)].position
+				check((root_stem.transform*Vector3.DOWN).is_equal_approx(tip),"Detached root")
+				var near_eye := root_stem.transform*Vector3(0,-.75,0)
+				check((near_eye.x-p[0].x)*side > .6,"Held root across view")
 		v.free()
 
 func run() -> void:

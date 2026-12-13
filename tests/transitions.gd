@@ -50,6 +50,19 @@ func mount_campaign(role: int) -> void:
 			client.passage.stage = 2
 			await process_frame
 			assert(not main.view.score._listening)
+		assert(main.view.chapter_card.get_rect().end.y <= main.view.narration.position.y)
+		if Campaign.REGIONS[i] == "prism":
+			var label: Label3D = main.view.role_markers.back()
+			var old_position: Vector3 = main.view.camera.position
+			main.view.camera.position = label.global_position + Vector3.BACK*.6
+			main.view._fit_signs()
+			assert(label.transparency == 1.)
+			assert(label.scale.x*label.font_size*label.pixel_size <= .049)
+			main.view.camera.position = label.global_position + Vector3.BACK*12
+			main.view._fit_signs()
+			assert(label.transparency == 0.)
+			assert(label.scale.is_equal_approx(Vector3.ONE))
+			main.view.camera.position = old_position
 		if role == 1 and Campaign.REGIONS[i] == "prism":
 			var view: Node = main.view
 			view.locate_until = Time.get_ticks_msec()+5000

@@ -436,7 +436,7 @@ func gardens() -> void:
 		stem([Vector3(x+s*3,10,-52),Vector3(x+s*3,14,-53.3),Vector3(x+s*.97,15,-53),Vector3(x,14,-53)],.58,.14,BARK)
 		flower(Vector3(x+s,15,-53),2.4,PINK)
 		bake()
-		stem([Vector3.ZERO,Vector3(.13,-.29,.33),Vector3(-.13,-.71,.66),Vector3(0,-1,1)],.11,.07,VEIN,.68)
+		stem([Vector3.ZERO,Vector3(.1,-.29,.05),Vector3(-.06,-.71,-.06),Vector3(0,-1,0)],.11,.07,VEIN,.68)
 		roots.append(bake())
 		sling(Vector3.ZERO)
 		tips.append(bake())
@@ -453,10 +453,20 @@ func gardens() -> void:
 		flower(Vector3.ZERO,2.2,GOLD if s<0 else RED)
 		flowers.append(bake())
 		flowers[i].position = Vector3(x-3.3*s,10,-47)
-		# Plaited roots pull apart on either side of the path.
-		for k in 5:
-			var origin := Vector3(x+s*3,9.7,-53-k*.22)
-			stem([origin,origin-X*s*2+UP*(k*.69),origin-X*s*4+UP*(k*.72+.34),origin-X*s*6.5+UP*(k*.65)],.47,.32,BARK)
+		# Leave sightlines through the weave at both eye heights.
+		for k in 4:
+			var strand := PackedVector3Array()
+			var thread := PackedVector3Array()
+			for j in 25:
+				var u := float(j)/24.
+				var phase := TAU*2.*u+k*PI
+				var q := Vector3(x+s*(3.5-7.*u),10.27+k*.67+.12*sin(phase),-53.64+.12*cos(phase))
+				strand.append(q)
+				thread.append(q+Z*.135+UP*.04*sin(phase*2.))
+				if j%6 == 3:
+					bead_at(thread[j],Vector3(.072,.045,.048),VEIN,1.1)
+			stem(strand,.17,.105,BARK)
+			stem(thread,.019,.011,RED,.5,5)
 		gates.append(bake())
 		lamp(Vector3(x,13,-47),VEIN,11,2.3)
 		lamp(Vector3(x,2,-43),PINK,9,1.8)
@@ -589,11 +599,14 @@ func update(data: Rain, players: PackedVector2Array, delta: float) -> void:
 		if data.tied == s:
 			point = Vector3(s*7.+s*.94,10.5,-44.7)
 		elif data.hauling == s:
-			point = Vector3(players[0].x,10.62,players[0].y+.64)
+			# Carry on the outer shoulder, clear of the centre of the view.
+			point = Vector3(players[0].x+s*1.14,10.58,players[0].y+.16)
 		tips[i].position = point
 		roots[i].position = Vector3(s*7.,14,-53.25)
 		var end := point-roots[i].position
-		roots[i].basis = Basis(X,-UP*end.y,Vector3(end.x,0,maxf(.1,end.z)))
+		# Stretch only along the stem, keeping a round cross-section.
+		var side := end.cross(Z).normalized()
+		roots[i].basis = Basis(-side,-end,side.cross(end).normalized())
 		falling[i].visible = data.tied == s
 		falling[i].scale.y = maxf(.03,1.-lift[i])
 		flowers[i].scale = Vector3.ONE*(.36+.64*lift[i])*(1.+.035*sin(time*1.7+i))
