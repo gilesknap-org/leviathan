@@ -61,6 +61,18 @@ func construction(saves: Array) -> void:
 			for i in Grove.CENTERS.size():
 				p[role] = Grove.CENTERS[i]
 				assert(view.prompt(p,"E") != "")
+		g = Grove.new()
+		view.data = g
+		g.stage = 1
+		for flight in 3:
+			g.flights = flight
+			view.update(.016,g.checkpoint())
+			assert(not view.caption().begins_with("HINT"))
+			view.request_hint()
+			assert("Follow the beam" in view.caption())
+			view.request_hint()
+			view.request_hint()
+			assert("Human at" in view.caption())
 		view.free()
 
 func mistakes() -> void:

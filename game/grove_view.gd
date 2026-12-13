@@ -171,6 +171,8 @@ func update(delta: float, players: PackedVector2Array) -> void:
 		elif previous[2] != data.fed:
 			say("A tiny heartbeat answers. Half the shell is warm.")
 		elif previous[4] != data.flights:
+			hint = -1
+			until = 0
 			say("A root unfurls towards the next lens. She wants to go higher.")
 		elif previous[21] != data.page:
 			until = 0

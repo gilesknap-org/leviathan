@@ -56,8 +56,10 @@ func update(delta: float, players: PackedVector2Array) -> void:
 	var now := [data.stage,data.reach,data.set_mask,data.ticks > 0,data.victory]
 	if context != now:
 		help_time = 0
-		if context.is_empty() or context[0] != data.stage:
+		var new_stage: bool = context.is_empty() or context[0] != data.stage
+		if new_stage or context[1] != data.reach:
 			hint = 0
+		if new_stage:
 			if data.reach == 2 or data.stage != 1:
 				say(INTRO[data.stage])
 			else:

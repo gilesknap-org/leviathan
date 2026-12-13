@@ -160,6 +160,10 @@ func views(role: int) -> void:
 	view.update(.1,p)
 	view.request_hint()
 	check("HINT" not in view.caption(),"interrupted stroke")
+	game.apply(PackedInt32Array([0,0,1,10,4,0,2,0,0,0,0]))
+	view.update(.1,p)
+	view.request_hint()
+	check("What happens" in view.caption(),"new reach revealed the previous hint level")
 	game.apply(PackedInt32Array([3,0,7,30,9,0,2,0,0,0,1]))
 	p[0] = Helm.ROOST
 	game.tick(p)
