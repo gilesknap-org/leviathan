@@ -68,25 +68,8 @@ func _process(delta: float) -> void:
 	_pearl.position.y = 9.0 + 0.42 * sin(_time * 0.74)
 
 func _air_and_sea() -> void:
-	var sky_shader := Shader.new()
-	sky_shader.code = """
-	shader_type sky;
-	void sky() {
-		vec3 d = EYEDIR;
-		float h = max(0., d.y);
-		vec3 c = mix(vec3(1.16,.67,.38), vec3(.12,.55,.61), smoothstep(.0,.43,h));
-		c = mix(c, vec3(.012,.085,.17), smoothstep(.28,.92,h));
-		vec2 p = d.xz / (h + .04);
-		float w = sin(p.x*2. + sin(p.y*4.)) + sin(p.y*8. + sin(p.x*3.))*.48;
-		c += vec3(.26,.21,.14)*smoothstep(.6,1.55,w)*exp(-h*4.);
-		float r = distance(d,normalize(vec3(.43,.32,-1.)));
-		c += vec3(.52,.25,.08)*exp(-7.*r);
-		float bands = sin(140.*(d.y-.26*d.x)+sin(d.x*55.)*.6);
-		c = mix(c,vec3(1.8,1.12,.6)+bands*.075,1.-smoothstep(.126,.128,r));
-		COLOR = c;
-	}"""
 	var sky_mat := ShaderMaterial.new()
-	sky_mat.shader = sky_shader
+	sky_mat.shader = preload("res://twilight.gdshader")
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
 	env.sky = Sky.new()
@@ -94,9 +77,13 @@ func _air_and_sea() -> void:
 	env.sky.radiance_size = Sky.RADIANCE_SIZE_64
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("b5e4f5")
-	env.ambient_light_energy = 0.46
+	env.ambient_light_energy = 0.36
+	env.ssao_enabled = true
+	env.ssao_radius = .82
+	env.ssao_intensity = 1.4
+	env.ssao_detail = .65
 	env.fog_enabled = true
-	env.fog_density = 0.004
+	env.fog_density = 0.006
 	env.fog_light_color = Color("97d7d5")
 	env.fog_sky_affect = 0.06
 	env.tonemap_exposure = 0.76
@@ -110,7 +97,8 @@ func _air_and_sea() -> void:
 	sun.rotation_degrees = Vector3(-34, 147, 0)
 	sun.light_color = Color("ffdfad")
 	sun.light_energy = 1.35
-	sun.light_specular = 0.28
+	sun.light_specular = 0.5
+	sun.light_angular_distance = 1.1
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 52.0
 	add_child(sun)
@@ -120,7 +108,10 @@ func _air_and_sea() -> void:
 	shader_type spatial;
 	render_mode unshaded;
 	varying vec3 pos;
-	void vertex(){ pos = (MODEL_MATRIX * vec4(VERTEX,1.)).xyz; }
+	void vertex(){
+		pos = (MODEL_MATRIX * vec4(VERTEX,1.)).xyz;
+		VERTEX.y += .14*sin(pos.x*.47+pos.z*.8+TIME*.8)+.11*sin(pos.z*1.25-TIME*.86);
+	}
 	void fragment(){
 		vec2 p = pos.xz;
 		float t = TIME*.65;
@@ -134,11 +125,18 @@ func _air_and_sea() -> void:
 		float path = exp(-abs(ray.x+.43*ray.z)*8.);
 		c += vec3(1.,.53,.19)*path*(.27+smoothstep(.26,.69,wave)*2.)*far;
 		c += vec3(.36,.85,.78)*smoothstep(.63,.93,wave);
+		float swell = sin(p.x*1.25+p.y*.74+t+a*.14);
+		float sheen = max(0.,.6*swell+.33*b+.36*f);
+		c += vec3(1.5,.74,.32)*pow(sheen,5.)*(.09+path);
+		float foam = 1.-smoothstep(.0,.34,abs(length(p*vec2(1.,.84))-8.3+a*.27));
+		c += vec3(.38,.83,.78)*foam*(.7+.3*b);
 		ALBEDO = c;
 	}"""
 	var sea := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(850,850)
+	plane.size = Vector2(360,360)
+	plane.subdivide_width = 256
+	plane.subdivide_depth = 256
 	sea.mesh = plane
 	var paint := ShaderMaterial.new()
 	paint.shader = water

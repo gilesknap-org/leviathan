@@ -35,10 +35,10 @@ static func _bake(kind: int) -> Array:
 		WOOD:
 			tint.colors = PackedColorArray([Color("aa724e"),Color("d49c78"),Color("facc9f"),Color("fff3d8"),Color("f6d8b8"),Color("b78769")])
 		_:
-			tint.colors = PackedColorArray([Color("78878a"),Color("b3c2bf"),Color("e4e7de"),Color("fafbf7"),Color.WHITE,Color("d9dedf")])
+			tint.colors = PackedColorArray([Color("97a9aa"),Color("d4dcda"),Color("e4e7de"),Color("fafbf7"),Color.WHITE,Color("d9dedf")])
 	var spec := Gradient.new()
 	spec.offsets = PackedFloat32Array([0,.31,.6,1])
-	spec.colors = PackedColorArray([Color.WHITE,Color("dbdbdb"),Color("787878"),Color("bbbbbb")])
+	spec.colors = PackedColorArray([Color.WHITE,Color("dbdbdb"),Color("939393"),Color("bbbbbb")])
 	var relief := _texture(noise,null)
 	relief.as_normal_map = true
 	relief.bump_strength = 3.0
@@ -58,4 +58,4 @@ static func apply(mat: StandardMaterial3D, kind := CERAMIC) -> void:
 	mat.roughness = minf(1.0,mat.roughness*1.43)
 	mat.normal_enabled = true
 	mat.normal_texture = maps[2]
-	mat.normal_scale = .44 if kind == BRONZE else .63
+	mat.normal_scale = .24 if kind == BRONZE else .27

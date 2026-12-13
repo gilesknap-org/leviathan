@@ -1,5 +1,6 @@
 extends Node3D
 
+var gimbals: Array[MeshInstance3D] = []
 var orbs: Array[MeshInstance3D] = []
 var sounders: Array[AudioStreamPlayer3D] = []
 var palette := [Color("ffb058"), Color("43f4db")]
@@ -24,6 +25,31 @@ func build(pads: Array) -> void:
 		torus.outer_radius = 0.63
 		var halo := piece(torus, pos + Vector3.UP * 1.45, Color("dfb775"))
 		halo.rotation.x = PI/2
+		var inner := TorusMesh.new()
+		inner.inner_radius = .416
+		inner.outer_radius = .442
+		var gimbal := piece(inner, halo.position, palette[i], .86)
+		gimbals.append(gimbal)
+		# Fluted bronze casing and an inlaid compass around each resonator.
+		for n in 12:
+			var angle := n * TAU / 12
+			var outward := Vector3(sin(angle),0,cos(angle))
+			var flute := piece(BoxMesh.new(),pos+outward*.275+Vector3.UP*.49,Color("d6ad76"))
+			flute.scale = Vector3(.044,.82,.041)
+			flute.rotation = Vector3(-.19,angle,0)
+			var tick := piece(BoxMesh.new(),pos+outward*.89+Vector3.UP*.008,palette[i],.9)
+			tick.scale = Vector3(.034,.012,.22 if n%3 == 0 else .09)
+			tick.rotation.y = angle
+		var rim := TorusMesh.new()
+		rim.inner_radius = .73
+		rim.outer_radius = .77
+		piece(rim,pos+Vector3.UP*.012,Color("e1b371"))
+		var light := OmniLight3D.new()
+		add_child(light)
+		light.position = pos + Vector3.UP*.93
+		light.light_color = palette[i]
+		light.light_energy = 1.3
+		light.omni_range = 2.25
 		var orb := piece(SphereMesh.new(), pos + Vector3.UP * 1.45, palette[i], 2.0)
 		orb.scale = Vector3.ONE * 0.34
 		orbs.append(orb)
@@ -40,6 +66,7 @@ func piece(mesh: Mesh, pos: Vector3, color: Color, glow := 0.0) -> MeshInstance3
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = color
 	mat.metallic = 0.6
+	mat.roughness = .31
 	mat.emission_enabled = glow > 0
 	mat.emission = color
 	mat.emission_energy_multiplier = glow
@@ -69,6 +96,7 @@ func update(delta: float, tuned: int) -> void:
 	time += delta
 	for i in 2:
 		var active := tuned & (1 << i)
+		gimbals[i].rotation = Vector3(1.06+.42*sin(time+i),time*.65+i,0)
 		orbs[i].position.y = 1.45 + 0.06 * sin(time*2 + i*PI)
 		orbs[i].scale = Vector3.ONE * (0.49 if active else 0.31)
 		orbs[i].material_override.emission = Color.WHITE if active else palette[i]

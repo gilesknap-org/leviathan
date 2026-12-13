@@ -1,5 +1,6 @@
 extends Node3D
 
+const Patina = preload("res://patina.gd")
 const Aerie = preload("res://aerie.gd")
 var wood := dye("392f52",.16)
 var plum := dye("743e62",.14)
@@ -25,6 +26,12 @@ func dye(hex: String, glow: float) -> StandardMaterial3D:
 	m.emission_enabled = true
 	m.emission = m.albedo_color
 	m.emission_energy_multiplier = glow
+	if glow < 1:
+		if hex == "e99853":
+			m.metallic = .56
+			Patina.apply(m,Patina.BRONZE)
+		else:
+			Patina.apply(m,Patina.CERAMIC if hex == "ffcc96" else Patina.WOOD)
 	return m
 
 func shader(code: String) -> ShaderMaterial:
@@ -67,7 +74,8 @@ func flush() -> void:
 			var node := MultiMeshInstance3D.new()
 			node.multimesh = mm
 			node.material_override = mat
-			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			if mat == seed or mat in leads:
+				node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			node.visibility_range_end = 105
 			add_child(node)
 	groups.clear()
@@ -94,7 +102,9 @@ func sunrise() -> void:
 	}""")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("e8c4ff")
-	env.ambient_light_energy = .65
+	env.ambient_light_energy = .48
+	env.ssao_enabled = true
+	env.ssao_radius = 1.35
 	env.fog_enabled = true
 	env.fog_density = .010
 	env.fog_light_color = Color("c57981")
@@ -110,6 +120,8 @@ func sunrise() -> void:
 	sun.rotation_degrees = Vector3(-37,145,0)
 	sun.light_color = Color("ffda99")
 	sun.light_energy = 1.36
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 58
 	add_child(sun)
 
 func span(p: Vector3, width: float, depth: float, light: Material) -> void:
