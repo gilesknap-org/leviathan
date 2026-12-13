@@ -43,6 +43,9 @@ func mount_campaign(role: int) -> void:
 		assert(main.view.camera.position.is_finite())
 		assert(not main.view.echoes.caption().is_empty())
 		assert(main.view.score._listening == (Campaign.REGIONS[i] in ["whistle","cochlea"]))
+		if Campaign.REGIONS[i] == "grove":
+			var plaque: Label3D = main.view.echoes.labels[2]
+			assert(plaque.visible and plaque.scale.x > 1.)
 		if Campaign.REGIONS[i] == "cochlea":
 			client.passage.stage = 1
 			await process_frame

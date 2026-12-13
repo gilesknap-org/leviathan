@@ -345,6 +345,9 @@ func _enter_region() -> void:
 	signs.clear()
 	role_markers.clear()
 	for label: Label3D in atrium.find_children("*","Label3D",true,false):
+		# Some chapters scale the sign and its backing together and hide it at reach.
+		if label.is_in_group("distance_scaled_signs"):
+			continue
 		if label.billboard == BaseMaterial3D.BILLBOARD_ENABLED and not label.fixed_size:
 			signs.append(label)
 			if label.text in NAMES:

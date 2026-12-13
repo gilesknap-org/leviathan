@@ -59,6 +59,7 @@ func build(state: Grove, player: int) -> void:
 		var label := Label3D.new()
 		label.position = center(i,3.25 if i in [14,15,16,17] else 2.8)
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		label.add_to_group("distance_scaled_signs")
 		label.font_size = 42
 		label.outline_size = 12
 		label.pixel_size = .005
