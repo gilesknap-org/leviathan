@@ -12,6 +12,8 @@ const OFFSET := 21.
 const APRON := 3.
 const EDGE := .36
 const WIDTH := 1.9
+const BEARING := 2.25
+const THRESHOLD := OFFSET-RADIUS-APRON+EDGE
 const TURN := 66
 const EXIT := -36.
 const START := 25.
@@ -24,6 +26,7 @@ var health := PackedInt32Array([4,4])
 var pose := PackedInt32Array([EAST,SOUTH])
 # Signed ticks left, including direction. Both drives can be running at once.
 var turning := PackedInt32Array([0,0])
+var source := PackedInt32Array([-1,-1])
 var rattle := PackedInt32Array([0,0])
 var refuge := PackedInt32Array([APPROACH,APPROACH])
 var catches := 0
@@ -33,7 +36,7 @@ var records := 0
 
 func snapshot() -> PackedInt32Array:
 	return PackedInt32Array([stage,int(victory),catches,crossed,arrived,records,
-		refuge[0],refuge[1],pose[0],pose[1],turning[0],turning[1],rattle[0],rattle[1]])
+		refuge[0],refuge[1],pose[0],pose[1],turning[0],turning[1],rattle[0],rattle[1],source[0],source[1]])
 
 func apply(state: PackedInt32Array) -> void:
 	stage = state[0]
@@ -46,6 +49,7 @@ func apply(state: PackedInt32Array) -> void:
 	pose = state.slice(8,10)
 	turning = state.slice(10,12)
 	rattle = state.slice(12,14)
+	source = state.slice(14,16)
 
 func destination(w: int) -> int:
 	return (pose[w]+signi(turning[w])) & 3
@@ -56,6 +60,7 @@ func save_state() -> PackedInt32Array:
 		state[8+w] = destination(w)
 		state[10+w] = 0
 		state[12+w] = 0
+		state[14+w] = -1
 	return state
 
 func progress() -> Array:
@@ -73,6 +78,9 @@ static func handle(w: int, node: int, direction: int) -> Vector2:
 	if node == HUB:
 		return center(w)+Vector2(direction*2.18,2.18)
 	return stop(w,node)+DIR[node].orthogonal()*direction*APRON
+
+static func grip_id(w: int, node: int, direction: int) -> int:
+	return w*10+node*2+int(direction>0)
 
 static func groove(w: int, distance: float) -> Vector2:
 	return stop(w,OUTER[w])+Vector2((2*w-1)*distance,1.55*sin(PI*clampf((distance-2)/6,0,1)))
@@ -109,7 +117,7 @@ static func height(p: Vector2) -> float:
 # A half metre of each mouth stays clear of feet before the teeth can close.
 static func fixed(p: Vector2, w: int) -> int:
 	var d := p-center(w)
-	if d.length() <= 2.25 or (d.length() <= APRON-EDGE and minf(absf(d.x),absf(d.y)) > WIDTH-EDGE):
+	if d.length_squared() <= BEARING*BEARING:
 		return HUB
 	if maxf(absf(d.x),absf(d.y)) < 10.85:
 		return SPAN
@@ -130,8 +138,8 @@ func valid(p: Vector2, role: int) -> bool:
 	if arrived & (1<<role):
 		return p.y <= -13 and (x <= APRON-EDGE and p.y >= -24 or
 			(p.y <= -22 and p.y >= EXIT-2 and absf(p.x) <= deck_width(p.y)-EDGE))
-	if d.length_squared() <= (APRON-EDGE)*(APRON-EDGE):
-		return not turning[w] or fixed(p,w) == HUB
+	if d.length_squared() <= BEARING*BEARING:
+		return true
 	var dock := bearing(d)
 	var along := maxf(x,absf(d.y))
 	var across := minf(x,absf(d.y))
@@ -222,6 +230,7 @@ func interact(role: int, players: PackedVector2Array) -> bool:
 	for w in 2:
 		if mask & (1<<w):
 			turning[w] = direction*TURN
+			source[w] = grip_id(wheel(role),fixed(p,wheel(role)),direction)
 	return true
 
 # Called only with both players present. Movement alone never commits a catch,
@@ -232,6 +241,7 @@ func tick(players: PackedVector2Array) -> void:
 		if turning[w]:
 			if absi(turning[w]) == 1:
 				pose[w] = destination(w)
+				source[w] = -1
 			turning[w] -= signi(turning[w])
 	var aboard := true
 	for role in 2:
@@ -240,7 +250,7 @@ func tick(players: PackedVector2Array) -> void:
 		var w := wheel(role)
 		if arrived & bit:
 			continue
-		if w == role and catches == 3 and p.x*(1-2*role) >= OFFSET-RADIUS-APRON+EDGE:
+		if w == role and catches == 3 and p.x*(1-2*role) >= THRESHOLD:
 			crossed |= bit
 			w = 1-role
 		var node := fixed(p,w)
@@ -281,13 +291,25 @@ func suggest(players: PackedVector2Array) -> Dictionary:
 	for role in 2:
 		var w := wheel(role)
 		var p := players[role]
-		if w == role and absf(p.x) < OFFSET-RADIUS-APRON+EDGE:
+		if w == role and absf(p.x) < THRESHOLD:
 			return {"role":role,"target":Vector2(stop(1-w,INNER[1-w]).x,TRACK[role]),"cross":true}
 		if fixed(p,w) == SPAN:
 			var dock := bearing(p-center(w))
 			var outward := refuge[role] == HUB if open(w,dock) else p.distance_to(center(w)) > 6
 			var node := dock if outward else HUB
 			return {"role":role,"target":stop(w,node),"node":node}
+	# A stranded walker can still work the chain. Restore A first since
+	# that may change B, then use the independent trim if still needed.
+	if stage < 3:
+		for role: int in [1,0] if stage == 2 else [0,1]:
+			# During an exchange both walkers may be on one wheel. The
+			# first arrival must yield that wheel to the second walker.
+			if stage == 1 and crossed & (1<<role):
+				continue
+			var side := wheel(role)
+			var dock := fixed(players[role],side)
+			if dock != HUB and not open(side,dock):
+				return pull(side,turn_to(pose[side],dock),players)
 	for role: int in [1,0] if stage == 2 else [0,1]:
 		var bit := 1<<role
 		var w := wheel(role)
@@ -312,8 +334,6 @@ func suggest(players: PackedVector2Array) -> Dictionary:
 				return {"role":role,"target":target,"cross":true}
 			return {"role":role,"target":Vector2(center(w).x,-15),"exit":true}
 		if node != HUB:
-			if not open(w,node):
-				return pull(w,turn_to(pose[w],node),players)
 			return {"role":role,"target":center(w),"node":HUB}
 		if not open(w,goal):
 			return pull(w,turn_to(pose[w],goal),players)
@@ -331,8 +351,9 @@ func probe(role: int, players: PackedVector2Array) -> Vector3:
 	var p := players[role]
 	var target: Vector2 = step.target
 	var w := wheel(role)
-	if fixed(p,w) == HUB and step.get("node",-1) in [NORTH,EAST,SOUTH,WEST] and absf((target-center(w)).normalized().cross(p-center(w))) > .45:
-		target = center(w)
+	if fixed(p,w) == HUB and step.get("node",-1) in [NORTH,EAST,SOUTH,WEST]:
+		if absf((target-center(w)).normalized().cross(p-center(w))) > .45:
+			target = center(w)
 	var along := (p.x-center(w).x)*(2*w-1)-RADIUS
 	if (along > 2.7 and not step.has("exit")) or step.has("catch"):
 		# Stay inside the bend, including when backing out to reach a chain.
