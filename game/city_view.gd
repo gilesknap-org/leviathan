@@ -84,6 +84,7 @@ func update(delta: float, players: PackedVector2Array) -> void:
 		context.append(players[0].y>13.5)
 	else:
 		context.append(signi(data.launch))
+		context.append(signi(data.brake))
 		context.append(data.handle(players[1],1)==City.REST)
 	if context!=last:
 		if last.is_empty() or last[0]!=data.stage:

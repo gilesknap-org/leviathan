@@ -26,6 +26,8 @@ func help(tier: int) -> String:
 	if tier==2:
 		return "Rear steering swings the stern wide. Reverse with the same setting to undo a turn. Aim the bow west."
 	if data.clock:
+		if not data.helm and not data.brake:
+			return "Either of you can brake at the next paving joint. Otherwise the trolley stops at the first turn."
 		return "Wait for the wheels to settle."
 	var action := data.plan()
 	if data.helm!=action.y or data.handle(positions[1],1)==City.REST:
@@ -35,10 +37,14 @@ func help(tier: int) -> String:
 func prompt(players: PackedVector2Array, key: String) -> String:
 	if data.victory or data.launch:
 		return ""
-	if data.clock:
-		return "Rolling"
-	var p := players[role]
 	var use := "[ %s ]   " % key
+	if data.clock:
+		if data.helm:
+			return "Turning   /   "+STEER[data.helm+1]
+		if data.brake:
+			return "Braking   /   Stopping at the next joint"
+		return use+"Brake   /   Either rider can stop the trolley"
+	var p := players[role]
 	var side: int = data.handle(p,role)
 	if side==City.REST:
 		return use+"Listen to Iri" if data.recording(p)>=0 else ""

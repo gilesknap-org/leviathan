@@ -40,6 +40,8 @@ var girls: Node3D
 var gangway: Node3D
 var spray: Node3D
 var wheels: Array[Node3D] = []
+var vanes: Array[Node3D] = []
+var brakes: Node3D
 var schools: Array[Node3D] = []
 var lights: Array[Node3D] = []
 var hands: Array[Node3D] = []
@@ -524,6 +526,21 @@ func tree(g: Node3D, root: Vector3, scale_factor: float) -> void:
 			part(g,ball,rose if (i+j)%3 else leaf,end+a.y*.28*scale_factor,Vector3(.22,.79,.37)*scale_factor,a)
 		part(g,ball,honey,end-UP*.22*scale_factor,Vector3(.12,.26,.13)*scale_factor)
 
+# Linked brass telltales between the bars and on the forward struts.
+# The same arrow shows the driver's stroke at both heights. A shutter
+# drops across it when either rider brakes or the trolley reaches a turn.
+func telltale(p: Vector3) -> void:
+	part(boat,column,ink,p,Vector3(.36,.09,.36),FACE)
+	ring(boat,bronze,p,.18,.032,FACE)
+	ring(boat,gold,p+FRONT*.042,.15,.009,FACE)
+	var vane := group(p+FRONT*.055,boat)
+	vanes.append(vane)
+	for s: int in [-1,1]:
+		rod(vane,mint,UP*.105,Vector3(.084*s,0,0),.033)
+		part(boat,column,gold,p+Vector3(s*.18,0,.03),Vector3(.042,.027,.042),FACE)
+	rod(vane,mint,UP*.1,-UP*.1,.034)
+	part(brakes,cube,honey,p+FRONT*.062,Vector3(.232,.06,.027))
+
 func garden() -> void:
 	boat = group(Vector3.ZERO)
 	var deck := 0. if high else 1.59
@@ -558,11 +575,16 @@ func garden() -> void:
 	# Keep the centre aisle 1.34 m clear. The open afterdeck is level
 	# with the street so either player can step away to inspect a corner.
 	part(boat,cube,wood,Vector3(0,.018,2.95),Vector3(2.49,.065,2.65))
+	brakes = group(Vector3.ZERO,boat)
+	rod(boat,bronze,Vector3(-.67,1.06,1.78),Vector3(.67,1.06,1.78),.073)
+	telltale(Vector3(0,1.075,1.86))
 	for s: int in [-1,1]:
 		for z: float in [-3.,1.13]:
 			var p := Vector3(s*1.09,.44,z)
 			rod(boat,bronze,p,p+UP*.97,.14)
-			var axle := group(p,boat)
+			if z<0:
+				telltale(p+Vector3(-s*.105,.57,.12))
+			var axle := group(Vector3.ZERO,group(p,boat))
 			wheels.append(axle)
 			var b := Basis(FRONT,PI/2)
 			part(axle,column,ink,Vector3.ZERO,Vector3(.87,.23,.87),b)
@@ -675,9 +697,16 @@ func update(data: City, delta: float) -> void:
 			lights[i].visible = data.helm==i-1
 		var steer := data.helm if data.helm!=City.REST else 0
 		rudder.rotation.y = -.68*steer
+		var run := pos-Vector2(boat.position.x,boat.position.z)
+		var spin := run.dot(Vector2.DOWN.rotated(data.bearing()))/.435
 		for i in wheels.size():
 			if i%2:
-				wheels[i].rotation.y = .89*steer
+				wheels[i].get_parent().rotation.y = .89*steer
+			wheels[i].rotate_object_local(Vector3.RIGHT,spin)
+		brakes.visible = not data.clock or data.brake>0
+		for vane in vanes:
+			vane.visible = not brakes.visible
+			vane.rotation.z = PI if data.stroke<0 else 0.
 		if data.launch or data.victory:
 			var t := smoothstep(0.,1.,1.-data.launch/240.)
 			orchard.position = Vector3(0,1.59-1.62*t,-15*t)
