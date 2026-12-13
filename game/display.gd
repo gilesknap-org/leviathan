@@ -124,6 +124,8 @@ func make_menu() -> void:
 	if not InputMap.action_has_event("ui_accept", accept):
 		InputMap.action_add_event("ui_accept", accept)
 	layer.add_child(panel)
+	panel.z_index = 2
+	controls.z_index = 2
 	panel.position = Vector2(56, 40)
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color("06232bea")
