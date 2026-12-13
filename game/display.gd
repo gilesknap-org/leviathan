@@ -17,6 +17,7 @@ var atrium: Node3D
 var narration := Label.new()
 var score := preload("res://score.gd").new()
 var walked := 0.0
+var partner_walked := 0.0
 var adjusting := false
 var subtitle := Label.new()
 var resume := Button.new()
@@ -334,6 +335,8 @@ func world(pos: Vector2) -> Vector3:
 	return Vector3(pos.x,y,pos.y)
 
 func _note(i: int) -> void:
+	if partner and i != net.role:
+		partner.acknowledge()
 	var pitch := 1.0
 	if echoes and net.final_region() and net.passage.stage == 3:
 		var steps := [0,2,4,7,4,0]
@@ -456,15 +459,21 @@ func _process(delta: float) -> void:
 	var blend := 1.0-exp(-18.0*delta)
 	var distance := camera.position.distance_to(eye())*blend
 	walked += distance
-	if walked > 1.75:
+	if walked > (1.12 if i == 1 else 1.75):
 		walked = 0.0
-		score.footstep()
+		score.footstep(i == 1)
 	camera.position = camera.position.lerp(eye(), blend)
 	camera.rotation = Vector3(look.y,look.x,0)
 	partner.visible = net.present == 3
 	partner.down = net.story and net.passage.health[other] == 0
 	var target := world(net.positions[other])
 	partner.speed = minf(4.4,partner.position.distance_to(target)*14)
+	var travel := partner.position.distance_to(target)*blend
+	if partner.visible and not partner.down and travel < 1.0:
+		partner_walked += travel
+		if partner_walked > (1.12 if other == 1 else 1.75):
+			partner_walked = 0.0
+			score.footstep(other == 1,partner)
 	partner.position = partner.position.lerp(target, blend)
 	partner.rotation.y = lerp_angle(partner.rotation.y,net.angles[other].x,blend)
 	partner.pitch = net.angles[other].y

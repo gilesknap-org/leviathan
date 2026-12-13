@@ -1,5 +1,7 @@
 extends Node3D
 
+const Patina = preload("res://patina.gd")
+
 const Crossing = preload("res://horizon.gd")
 const AMBER := Color("ffad54")
 const JADE := Color("4dfadd")
@@ -46,6 +48,8 @@ func shape(parent: Node3D, mesh: Mesh, pos: Vector3, size: Vector3, color: Color
 		mat.albedo_color = color
 		mat.metallic = 0.36
 		mat.roughness = 0.48
+		if power == 0:
+			Patina.apply(mat, Patina.BRONZE if color.r > color.b else Patina.CERAMIC)
 		mat.emission_enabled = power > 0
 		mat.emission = color
 		mat.emission_energy_multiplier = power

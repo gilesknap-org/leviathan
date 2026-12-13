@@ -1,5 +1,7 @@
 extends Node3D
 
+const Patina = preload("res://patina.gd")
+
 const Tide = preload("res://tide.gd")
 const COLORS := [Color("ffb14e"),Color("44fff0")]
 const TASK := ["Stitch","Clamp"]
@@ -66,6 +68,8 @@ func _mat(hex: String, power := 0.0) -> Material:
 		var mat := StandardMaterial3D.new()
 		mat.albedo_color = Color(hex)
 		mat.roughness = 0.38
+		if power == 0:
+			Patina.apply(mat, Patina.BRONZE if mat.albedo_color.r > mat.albedo_color.b else Patina.CERAMIC)
 		mat.metallic = 0.35
 		if power > 0:
 			mat.emission_enabled = true

@@ -1,5 +1,7 @@
 extends Node3D
 
+const Patina = preload("res://patina.gd")
+
 # The choir of tides. All positions are local to the causeway.
 var rng := RandomNumberGenerator.new()
 var blocks := BoxMesh.new()
@@ -35,6 +37,8 @@ func finish(hex: String, metal: float, glow := 0.0) -> StandardMaterial3D:
 	m.albedo_color = Color(hex)
 	m.metallic = metal
 	m.roughness = 0.48
+	if glow == 0 and metal > 0:
+		Patina.apply(m, Patina.BRONZE if metal >= .5 else Patina.CERAMIC)
 	if glow > 0:
 		m.emission_enabled = true
 		m.emission = m.albedo_color

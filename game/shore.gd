@@ -1,5 +1,7 @@
 extends Node3D
 
+const Patina = preload("res://patina.gd")
+
 # The tidal observatory. Coordinates are local to the landing.
 var _rng := RandomNumberGenerator.new()
 var _batches: Dictionary = {}
@@ -23,6 +25,8 @@ func _finish(hex: String, metal := 0.0, power := 0.0) -> StandardMaterial3D:
 	mat.albedo_color = Color(hex)
 	mat.metallic = metal
 	mat.roughness = 0.48
+	if power == 0 and metal > 0:
+		Patina.apply(mat, Patina.BRONZE if metal >= .6 else Patina.CERAMIC)
 	if power > 0.0:
 		mat.emission_enabled = true
 		mat.emission = mat.albedo_color

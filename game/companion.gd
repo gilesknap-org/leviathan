@@ -18,6 +18,11 @@ const SIDE := Vector3(0, 0, PI / 2)
 const FRONT := Vector3(PI / 2, 0, 0)
 
 var _robot := false
+var _eyes: Array[Node3D] = []
+var _antenna: Node3D
+var _hello := 0.0
+var _was_visible := false
+var _nod := 0.0
 var _body: Node3D
 var _head: Node3D
 var _arms: Array[Node3D] = []
@@ -189,10 +194,16 @@ func _surveyor() -> void:
 	for s: float in [-1.0, 1.0]:
 		_piece(_head, _drum, PETROL, Vector3(.232*s,0,0), Vector3(.162,.058,.162), SIDE)
 		_piece(_head, _drum, AQUA, Vector3(.263*s,0,0), Vector3(.093,.012,.093), SIDE)
-		_piece(_head, _block, AQUA, Vector3(.095*s,0,-.182), Vector3(.045,.103,.018))
+		var eye := _joint(_head,Vector3(.095*s,0,-.182))
+		_eyes.append(eye)
+		_piece(eye, _block, AQUA, Vector3.ZERO, Vector3(.045,.103,.018))
 		_piece(_head, _block, AQUA, Vector3(.055*s,0,.166), Vector3(.072,.021,.01))
-	_piece(_head, _drum, DARK, Vector3(.171,.205,.06), Vector3(.018,.19,.018), Vector3(0,0,-.23))
-	_piece(_head, _ball, AQUA, Vector3(.194,.302,.06), Vector3.ONE*.051)
+	_antenna = _joint(_head, Vector3(.15,.112,.06))
+	_piece(_antenna, _drum, DARK, Vector3(0,.095,0), Vector3(.018,.19,.018))
+	_piece(_antenna, _ball, AQUA, Vector3(0,.19,0), Vector3.ONE*.051)
+
+func acknowledge() -> void:
+	_nod = .55
 
 func _limbs(s: float) -> void:
 	var arm := _joint(_body, Vector3(.294*s,.404,0))
@@ -235,7 +246,12 @@ func _limbs(s: float) -> void:
 func _process(delta: float) -> void:
 	if _head == null:
 		return
+	if visible and not _was_visible and not down:
+		_hello = 2.2
+	_was_visible = visible
 	_time += delta
+	_hello = maxf(0,_hello-delta)
+	_nod = maxf(0,_nod-delta)
 	_stride = move_toward(_stride, clampf(absf(speed)/1.65,0,1), delta*5)
 	_phase += delta * clampf(absf(speed)*5.4/scale.y, 4, 19 if _robot else 14)
 	var breath := sin(_time*2.3) * (1.0-_stride)
@@ -249,6 +265,19 @@ func _process(delta: float) -> void:
 	_body.rotation.z = .028*cos(_phase)*_stride
 	_head.rotation.x = lerpf(clampf(pitch,-.84,.84),-.6,kneel) + .018*breath
 	_head.rotation.y = -.075*step*_stride + .055*sin(_time*1.35)*(1.0-_stride)
+	var idle := (1.0-_stride)*(1.0-kneel)
+	var greeting := smoothstep(0,.4,_hello)*smoothstep(0,.42,2.2-_hello)*idle
+	_head.rotation.x -= .2*sin(PI*_nod/.55)*(1-kneel)
+	_head.rotation.z = .14*greeting
+	if _robot:
+		# Two short eyelid movements in a longer irregular cycle.
+		var cycle := fmod(_time,8.7)
+		var blink := minf(absf(cycle-2.4),minf(absf(cycle-6.2),absf(cycle-6.5)))
+		for eye in _eyes:
+			eye.scale.y = lerpf(.1,1.0,smoothstep(0,.096,blink))*(1.0-.88*kneel)
+			eye.position.y = .014*sin(_time*1.4)*idle
+		_antenna.rotation.z = -.23+.075*sin(_phase)*_stride+.13*greeting*sin(_time*10)
+		_antenna.rotation.x = .1*sin(_time*2.3)-.35*kneel
 	for i in 2:
 		var s := float(i*2-1)
 		var forward := s*step*reach
@@ -262,3 +291,6 @@ func _process(delta: float) -> void:
 		_feet[i].rotation.x = -_hips[i].rotation.x + 2*bend
 		_arms[i].rotation.x = -s*step*_stride*.51 + .032*breath
 		_arms[i].rotation.z = s*(.075+.026*breath)
+		if i == 1:
+			_arms[i].rotation.z += greeting*(2.28+.27*sin(10*_hello))
+			_arms[i].rotation.x += greeting*.29

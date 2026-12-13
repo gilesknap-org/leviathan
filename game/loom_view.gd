@@ -1,4 +1,6 @@
 extends Node3D
+
+const Patina = preload("res://patina.gd")
 const Loom = preload("res://loom.gd")
 const LOGS := [
 	"IRI  /  Field note 81. Each time she breathes in, a thousand little suns rise.",
@@ -60,6 +62,8 @@ func metal(hex: String, metallic: float, glow := 0.0) -> StandardMaterial3D:
 	m.albedo_color = Color(hex)
 	m.metallic = metallic
 	m.roughness = 0.38
+	if glow == 0:
+		Patina.apply(m, Patina.BRONZE if metallic >= .5 else Patina.CERAMIC)
 	if glow > 0:
 		m.emission_enabled = true
 		m.emission = m.albedo_color
