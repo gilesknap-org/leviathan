@@ -142,10 +142,16 @@ func shutdown() -> void:
 	if closing:
 		return
 	closing = true
+	# A close request can arrive before this frame’s view update.
+	view.active = false
+	view.process_mode = Node.PROCESS_MODE_DISABLED
 	net.close_session()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	# Free the audio players first. The mixer retires their voices asynchronously.
+	RenderingServer.render_loop_enabled = false
 	view.queue_free()
-	await get_tree().process_frame
-	await get_tree().create_timer(.18).timeout
+	# Even on a slow renderer, run the mixer cleanup across several idle frames.
+	for i in 8:
+		await get_tree().process_frame
+	await get_tree().create_timer(.2, true, false, true).timeout
 	get_tree().quit()

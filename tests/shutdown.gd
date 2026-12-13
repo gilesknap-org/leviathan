@@ -16,6 +16,7 @@ func run() -> void:
 		await process_frame
 	await create_timer(1.4).timeout
 	if main.args.has("--direct"):
+		await process_frame
 		root.close_requested.emit()
 	else:
 		main.view._open_settings()
