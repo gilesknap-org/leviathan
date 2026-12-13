@@ -4,7 +4,7 @@ A first-person adventure for two people on separate PCs. A human and a robot exp
 
 ## Playable build
 
-[Two-PC setup](QUICKSTART.md) covers the standalone Linux and Windows clients, Linux hosting and local builds. Calibration starts by default and contains no adventure spoilers. The story server runs a nine-region campaign with a shared ending. Use a fresh save for a first playthrough.
+[Two-PC setup](QUICKSTART.md) covers the standalone Linux and Windows clients, Linux hosting and local builds. Calibration starts by default and contains no adventure spoilers. The story server runs a ten-region campaign with a shared ending. Use a fresh save for a first playthrough.
 
 Automated tests cover two real ENet clients, a server restart, role recovery, a complete automated route with simulated packet loss, and failure recovery. Software Vulkan renders the scenes in development. Windows launch, home Wi-Fi, Bluetooth input, speaker balance, GPU performance and human playtime remain unverified.
 
@@ -38,7 +38,7 @@ Use Godot 4.5.1 standard with matching export templates. Set `GODOT` to the exec
 - `bash tests/menu.sh` checks menu reconnects, two local profiles, focus handling and clean shutdown against a loopback server.
 - `python3 tests/headless.py` runs the standalone checks with a timeout and fails on script errors. Pass names to select checks, e.g. `python3 tests/headless.py loom clock`. The checkpoint test needs loopback sockets.
 
-For a local clock chamber test, run `godot --headless --path game -- --server --bind=127.0.0.1 --story --test-region=5 --save=user://clock-test.cfg` and join from the two standard clients. The dedicated save keeps the test separate from the adventure.
+List the current chapter identifiers with `godot --headless --path game -- --list-regions`. For a local clock chamber test, run `godot --headless --path game -- --server --bind=127.0.0.1 --story --test-region=clock --save=user://clock-test.cfg` and join from the two standard clients. The dedicated save keeps the test separate from the adventure.
 
 ## Delivery and verification
 

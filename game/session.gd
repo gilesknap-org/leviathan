@@ -5,7 +5,7 @@ signal problem(message: String)
 signal sounded(index: int)
 
 # Bump on incompatible changes to RPCs, level geometry or snapshots.
-const PROTOCOL := "5"
+const PROTOCOL := "6"
 const VERSION_ERROR := "Update both PCs and the server to the same build."
 const PORT := 29418
 const SPAWN := [Vector2(-3, 5), Vector2(3, 5)]
@@ -20,6 +20,8 @@ var role := -1
 var hosting := false
 var story := false
 const Campaign = preload("res://campaign.gd")
+# Packets encode chapters by index. Reject a different route before decoding them.
+var wire_prefix := PROTOCOL + ":" + ",".join(Campaign.REGIONS).sha256_text().left(12) + ":"
 var chapter := 0
 var passage: RefCounted = Campaign.create(0)
 var votes := 0
@@ -153,7 +155,7 @@ func join_session(host: String, port: int, choice: int, identity: String) -> voi
 
 func _connected() -> void:
 	# Keep the two-argument RPC so older clients can receive a clear refusal.
-	_claim.rpc_id(1, requested, PROTOCOL + ":" + token)
+	_claim.rpc_id(1, requested, wire_prefix + token)
 
 func close_session() -> void:
 	if peer:
@@ -181,10 +183,10 @@ func _claim(choice: int, profile: String) -> void:
 	var id := multiplayer.get_remote_sender_id()
 	if not hosting or id in slots:
 		return
-	if not profile.begins_with(PROTOCOL + ":"):
+	if not profile.begins_with(wire_prefix):
 		_denied.rpc_id(id, VERSION_ERROR)
 		return
-	var identity := profile.trim_prefix(PROTOCOL + ":")
+	var identity := profile.trim_prefix(wire_prefix)
 	if choice not in [0,1] or identity.length() != 32:
 		_denied.rpc_id(id, "Invalid role or profile")
 		return

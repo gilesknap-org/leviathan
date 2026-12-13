@@ -527,7 +527,8 @@ func _process(delta: float) -> void:
 		stats.text = "Hint   " + controls.binding(5 if pad<0 else 7)
 		if pad < 0 or JOY_BUTTON_DPAD_UP not in controls.keys.slice(6):
 			stats.text += "       Find partner   " + ("Middle mouse" if pad < 0 else "D-pad up")
-		score.set_stage(Session.Campaign.music(net.chapter,net.passage.stage))
+		var listening: bool = Session.Campaign.REGIONS[net.chapter] == "cochlea" and net.passage.stage < 2
+		score.set_stage(Session.Campaign.music(net.chapter,net.passage.stage),listening)
 	var color: String = ["amber", "jade"][i]
 	var close := net.predicted.distance_to(Session.PADS[i]) < 2.2
 	stats.text += "       Settings   " + ("Esc" if pad < 0 else "Start")

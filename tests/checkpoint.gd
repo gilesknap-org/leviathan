@@ -35,7 +35,8 @@ func run() -> void:
 		assert(host.peer != null and host.chapter == expected)
 	var six := ["passage","grove","prism","loom","tide","horizon"]
 	var eight := ["passage","grove","prism","aerie","loom","tide","resonance","horizon"]
-	for previous in [six,eight]:
+	var nine := ["passage","grove","prism","aerie","loom","clock","tide","resonance","horizon"]
+	for previous in [six,eight,nine]:
 		for i in previous.size():
 			var expected := Campaign.REGIONS.find(previous[i])
 			host.peer.close()

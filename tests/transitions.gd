@@ -42,6 +42,14 @@ func mount_campaign(role: int) -> void:
 		await process_frame
 		assert(main.view.camera.position.is_finite())
 		assert(not main.view.echoes.caption().is_empty())
+		assert(main.view.score._listening == (Campaign.REGIONS[i] == "cochlea"))
+		if Campaign.REGIONS[i] == "cochlea":
+			client.passage.stage = 1
+			await process_frame
+			assert(main.view.score._listening)
+			client.passage.stage = 2
+			await process_frame
+			assert(not main.view.score._listening)
 		if role == 1 and Campaign.REGIONS[i] == "prism":
 			var view: Node = main.view
 			view.locate_until = Time.get_ticks_msec()+5000

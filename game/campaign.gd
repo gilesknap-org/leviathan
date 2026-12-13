@@ -8,6 +8,7 @@ const CHAPTERS := {
 	"grove": ["The Orchard of Light", [1,0,1,4]],
 	"prism": ["The Glass Nursery", [0,1,2,4]],
 	"aerie": ["The Wind Harps", [1,2,1,4]],
+	"cochlea": ["Where the Sound Sleeps", [4,4,0,1]],
 	"loom": ["The Patient Stars", [2,2,3,4]],
 	"clock": ["The Clock That Turns Back", [1,2,3,4]],
 	"tide": ["The Drowned Archive", [2,3,3,4]],

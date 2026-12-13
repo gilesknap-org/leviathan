@@ -28,7 +28,13 @@ func _ready() -> void:
 	if args.has("--server"):
 		net.story = args.has("--story")
 		if net.story and args.has("--test-region") and args.has("--save"):
-			net.enter(int(args["--test-region"]))
+			var region := str(args["--test-region"])
+			var index := region.to_int() if region.is_valid_int() else Session.Campaign.REGIONS.find(region)
+			if index < 0 or index >= Session.Campaign.REGIONS.size():
+				push_error("Unknown test region " + region)
+				get_tree().quit(2)
+				return
+			net.enter(index)
 		var path := "user://story.cfg" if net.story else "user://calibration.cfg"
 		net.serve(args.get("--save", path), port, args.has("--reset-roles"), args.get("--bind","*"))
 		return
