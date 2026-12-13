@@ -10,13 +10,16 @@ const PATHS := [
 	[[1,0,2], [2,1,0]], [[0,2,1], [1,0,2]],
 	[[2,1,0], [0,2,1]], [[1,2,0], [2,0,1]]
 ]
-# Bits 0..2 represent the human's spans, 3..5 the robot's. In the last
-# chamber a sympathetic vibration also flips one of the local spans.
+# Bits 0..2 represent the human's spans, 3..5 the robot's.
 const CHORDS := [
 	[8,16,32,1,2,4], [32,8,16,2,4,1],
 	[24,48,32,3,6,4], [48,40,16,5,3,1],
 	[25,48,32,3,6,36], [49,40,16,5,3,17]
 ]
+# In the short descent Low touches the other bank's first two lamps.
+# Middle and High overlap on their third and echo back to our third
+# and second respectively. Keep SCORE unchanged so saved locks hold.
+const DUET := [24,52,34,3,38,20]
 const SCORE := [0b011101,0b110011,0b101011,0b111101,0b110111,0b111111]
 const NOTES := ["Low", "Middle", "High"]
 var stage := 0
@@ -77,6 +80,9 @@ func nearest(role: int, pos: Vector2) -> int:
 func locked() -> bool:
 	return stage == 3 or pressed == SCORE[flight]
 
+func chord(f: int, key: int) -> int:
+	return DUET[key] if flights == INTRO and f == 1 else CHORDS[f][key]
+
 func tuning(f: int) -> int:
 	if f < flight:
 		return 63
@@ -84,10 +90,12 @@ func tuning(f: int) -> int:
 	var result := 63
 	for i in 6:
 		if diff & (1<<i):
-			result ^= CHORDS[f][i]
+			result ^= chord(f,i)
 	return result
 
 func needs_catch(f: int, turn: int) -> bool:
+	if flights == INTRO:
+		return f == 1 and turn == 1
 	return f >= 4 or (f >= 2 and turn == f%2)
 
 func released(f: int, role: int, turn: int) -> bool:
@@ -171,6 +179,12 @@ func probe(role: int, players: PackedVector2Array) -> Vector3:
 		for i in 3:
 			if (pressed^SCORE[flight]) & (1<<(role*3+i)):
 				return steer(pos,console(flight,role,i),true)
+	# A partner may have opened our last span before we stepped on their catch.
+	if d >= START[2]-.32 and not released(flight,role,1):
+		var x := track(flight,role,2)
+		if d >= START[2]+6.32 and absf(pos.x-x) > .5:
+			return steer(pos,Vector2(x,-flight*RUN-34))
+		return steer(pos,Vector2(x,-flight*RUN-23.5))
 	for s in 3:
 		var start: float = START[s]
 		if d >= start+7.9:
