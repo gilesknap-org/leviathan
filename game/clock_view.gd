@@ -1,9 +1,16 @@
 extends Node3D
 
 const Clock = preload("res://clock.gd")
-const LOGS := preload("res://loom_view.gd").LOGS
+const LOGS := [
+	"IRI   /   Two clocks, one on either side of her spine. Neither keeps the time.",
+	"IRI   /   Each tooth is worn smooth where a hand would rest. Who stood here before us?",
+	"IRI   /   Seven nights. Always the same intervals. I plotted them against the migration charts.",
+	"IRI   /   Every place they used to meet is under water now.",
+	"IRI   /   She kept the exact pitch of her mother’s voice. Even after all these years.",
+	"IRI   /   I’m going down to the floodline. Sound travels farther there."
+]
 const VOICES := [
-	"IRI   /   I climbed down from the leaves and found a sky inside her.",
+	"IRI   /   When I pulled the chain, the other clock moved. I couldn’t go any further alone.",
 	"ROBOT   /   Something’s rolled up under those two tracks.",
 	"HUMAN   /   I can see right through the stars.    ROBOT   /   There’s another song underneath.",
 	"IRI   /   Those pauses between notes… they’re distances. There’s an answer below the floodline."

@@ -11,16 +11,21 @@ func check_chapter() -> void:
 	controls()
 	run(0)
 	run(1)
+	for flight in range(2,7):
+		run(1,flight)
 	quit()
 
-func run(reload_mode: int) -> void:
+func run(reload_mode: int, legacy := -1) -> void:
 	var data := Loom.new()
+	if legacy >= 0:
+		data.apply(PackedInt32Array([legacy>>1,legacy,0,0,3,0,4,4]))
+		assert(data.flights == 6 and data.records == 3)
 	var players := data.checkpoint()
 	var view := View.new()
 	root.add_child(view)
 	view.build(data,reload_mode)
 	print("Constructed ",view.get_child_count()," roots for role ",reload_mode)
-	assert(view.bridges.size() == 36 and view.spinners.size() > 40)
+	assert(view.bridges.size() == data.flights*6 and not view.spinners.is_empty())
 	var cooldown := [0,0]
 	var seen := 0
 	for frame in 24000:
@@ -42,7 +47,8 @@ func run(reload_mode: int) -> void:
 			assert(not view.caption().is_empty())
 		if data.victory:
 			view.free()
-			assert(data.stage == 3 and seen == 15)
+			assert(data.stage == 3 and data.flight == data.flights)
+			assert(legacy >= 0 or seen == 9)
 			print("Loom complete in ",frame," ticks, reload mode ",reload_mode)
 			return
 		seen |= 1<<data.stage
@@ -60,6 +66,7 @@ func run(reload_mode: int) -> void:
 func controls() -> void:
 	var data := Loom.new()
 	var players := data.checkpoint()
+	data.flights = 6
 	for f in 6:
 		data.flight = f
 		data.stage = f>>1

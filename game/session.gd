@@ -5,7 +5,7 @@ signal problem(message: String)
 signal sounded(index: int)
 
 # Bump on incompatible changes to RPCs, level geometry or snapshots.
-const PROTOCOL := "4"
+const PROTOCOL := "5"
 const VERSION_ERROR := "Update both PCs and the server to the same build."
 const PORT := 29418
 const SPAWN := [Vector2(-3, 5), Vector2(3, 5)]
@@ -349,6 +349,7 @@ func _progress() -> Array:
 	match Campaign.REGIONS[chapter]:
 		"passage": return [passage.stage, passage.victory, passage.opened, passage.lifted]
 		"grove": return [passage.stage, passage.victory, passage.flights]
+		"clock": return passage.progress()
 		"loom": return [passage.stage, passage.victory, passage.flight, passage.catches]
 		"horizon": return [passage.stage, passage.victory, passage.pair, passage.shield]
 		_: return [passage.stage, passage.victory]

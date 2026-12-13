@@ -4,7 +4,7 @@ A first-person adventure for two people on separate PCs. A human and a robot exp
 
 ## Playable build
 
-[Two-PC setup](QUICKSTART.md) covers the standalone Linux and Windows clients, Linux hosting and local builds. Calibration starts by default and contains no adventure spoilers. The story server runs an eight-region campaign with a shared ending. Use a fresh save for a first playthrough.
+[Two-PC setup](QUICKSTART.md) covers the standalone Linux and Windows clients, Linux hosting and local builds. Calibration starts by default and contains no adventure spoilers. The story server runs a nine-region campaign with a shared ending. Use a fresh save for a first playthrough.
 
 Automated tests cover two real ENet clients, a server restart, role recovery, a complete automated route with simulated packet loss, and failure recovery. Software Vulkan renders the scenes in development. Windows launch, home Wi-Fi, Bluetooth input, speaker balance, GPU performance and human playtime remain unverified.
 
@@ -33,9 +33,11 @@ Design for a Bluetooth Stadia pad, Xbox pad and mouse and keyboard. Support cont
 Use Godot 4.5.1 standard with matching export templates. Set `GODOT` to the executable path if needed. Run `tests/build.sh` from this repository to create the two standalone ZIPs under `dist/`. Use `LEVIATHAN_OUT=dist/development tests/build.sh` to keep existing builds intact.
 
 - `python3 tests/network.py` checks calibration and session recovery on Linux. Set `BUILD=dist/Leviathan.x86_64` to use the export.
-- `STORY=1 python3 tests/network.py` runs both clients with one simulated unreliable connection. Set `REGION=0` through `7` for one region. Logs contain spoilers.
+- `STORY=1 python3 tests/network.py` runs both clients with one simulated unreliable connection. Set `REGION=0` through `8` for one region. Logs contain spoilers.
 - `bash tests/menu.sh` checks menu reconnects, two local profiles, focus handling and clean shutdown against a loopback server.
 - `godot --headless --path game --script ../tests/transitions.gd` mounts every scene. Other test scripts in that directory use the same invocation. The disk checkpoint test needs loopback sockets.
+
+For a local clock chamber test, run `godot --headless --path game -- --server --bind=127.0.0.1 --story --test-region=5 --save=user://clock-test.cfg` and join from the two standard clients. The dedicated save keeps the test separate from the adventure.
 
 ## Delivery and verification
 

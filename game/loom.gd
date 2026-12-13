@@ -22,6 +22,10 @@ const NOTES := ["Low", "Middle", "High"]
 var stage := 0
 var victory := false
 var health := PackedInt32Array([4,4])
+# Two crossings introduce the clock. Old saves already on a later flight
+# retain their original six-flight geometry through the end of this region.
+const INTRO := 2
+var flights := INTRO
 var flight := 0
 var pressed := 0
 var catches := 0
@@ -33,6 +37,7 @@ func snapshot() -> PackedInt32Array:
 func apply(data: PackedInt32Array) -> void:
 	stage = data[0]
 	flight = data[1]
+	flights = PATHS.size() if flight > INTRO or (flight == INTRO and stage != 3) else INTRO
 	pressed = data[2]
 	catches = data[3]
 	records = data[4]
@@ -116,21 +121,21 @@ func tick(players: PackedVector2Array) -> void:
 				catches |= 1<<(role*2+t)
 	if maxf(players[0].y,players[1].y) < -RUN*(flight+1)+3.45:
 		flight += 1
-		stage = flight >> 1
+		stage = 3 if flight == flights else flight >> 1
 		pressed = 0
 		catches = 0
 
 func valid(p: Vector2, role: int) -> bool:
 	var d := -p.y
 	var x := p.x*(-1 if role == 0 else 1)
-	if d > RUN*6+4:
-		return stage == 3 and d <= RUN*6+28 and absf(x) <= maxf(3.2,19-(d-RUN*6-4)*1.15)
+	if d > RUN*flights+4:
+		return stage == 3 and d <= RUN*flights+28 and absf(x) <= maxf(3.2,19-(d-RUN*flights-4)*1.15)
 	if x < 1.1 or x > 18.9 or d < -10:
 		return false
 	if d < 0:
 		return true
 	var f := floori(d/RUN)
-	if f >= 6:
+	if f >= flights:
 		return true
 	d -= f*RUN
 	for s in 3:

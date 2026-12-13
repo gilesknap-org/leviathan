@@ -144,7 +144,7 @@ func build(state: Loom, player_role: int) -> void:
 	ball.rings = 8
 	last_records = data.records
 	sky()
-	for f in 6:
+	for f in data.flights:
 		orrery(f)
 		for side in 2:
 			deck(f,side)
@@ -373,7 +373,7 @@ func turn(f: int, side: int, t: int) -> void:
 	light(at(p,2),Color("ffad48"),2.4,5)
 
 func sea() -> void:
-	var z := -Loom.RUN*6
+	var z := -Loom.RUN*data.flights
 	var pier := group(self,at(Vector2(0,z)),slope)
 	for j in 33:
 		var w := maxf(3.55,19.4-maxf(0,j-8)*1.15)
@@ -416,7 +416,10 @@ func update(delta: float, players: PackedVector2Array) -> void:
 		last_flight = data.flight
 		last_locked = data.locked()
 		hint = -1
-		say(STORY[last_flight],11)
+		if data.stage == 3:
+			say("ROBOT   /   I can hear gears turning beneath the water. Two of them.",9)
+		else:
+			say(STORY[last_flight],11)
 	elif last_locked != data.locked():
 		last_locked = data.locked()
 		hint = -1
@@ -430,7 +433,7 @@ func update(delta: float, players: PackedVector2Array) -> void:
 		spinners[i].rotate_object_local(Vector3.UP,delta*speeds[i])
 	var refresh := last_bits != data.pressed+64*data.flight
 	last_bits = data.pressed+64*data.flight
-	for f in 6:
+	for f in data.flights:
 		var bits := data.tuning(f)
 		var done := f < data.flight or (f == data.flight and data.locked())
 		for side in 2:
@@ -506,14 +509,14 @@ func route_text(pos: Vector2) -> String:
 func prompt(players: PackedVector2Array, key: String) -> String:
 	var pos := players[role]
 	if data.stage == 3:
-		return "The floodline" if data.victory else "Rejoin your companion   /   Reach the water together"
+		return "The clock entrance" if data.victory else "Rejoin your companion   /   Reach the water together"
 	if not (data.records & (1<<data.flight)) and pos.distance_to(data.recorder(data.flight,role)) < 1.8:
 		return "[ %s ]   Listen to Iri’s field recorder" % key
 	if data.locked():
 		return route_text(pos)
 	var i := data.nearest(role,pos)
 	if i < 0:
-		return "Star loom   /   %d of 6     ·     Play the gold floor keys to turn all six lights blue" % (data.flight+1)
+		return "Star loom   /   %d of %d     ·     Play the gold floor keys to turn all six lights blue" % [data.flight+1,data.flights]
 	var changes := PackedStringArray()
 	var chord: int = Loom.CHORDS[data.flight][role*3+i]
 	for side in 2:
