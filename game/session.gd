@@ -16,7 +16,37 @@ var tuned := 0
 var role := -1
 var hosting := false
 var story := false
-var passage := preload("res://passage.gd").new()
+const Campaign = preload("res://campaign.gd")
+var chapter := 0
+var passage: RefCounted = Campaign.create(0)
+var votes := 0
+
+func final_region() -> bool:
+	return chapter == Campaign.REGIONS.size()-1
+
+func enter(index: int) -> void:
+	chapter = index
+	passage = Campaign.create(index)
+	votes = 0
+	positions = passage.checkpoint()
+	angles.fill(Vector2.ZERO)
+	inputs.fill(Vector2.ZERO)
+	pending.clear()
+	print("CHAPTER ", index)
+
+func packet() -> PackedInt32Array:
+	if not story:
+		return PackedInt32Array()
+	var data := PackedInt32Array([chapter, votes])
+	data.append_array(passage.snapshot())
+	return data
+
+func unpack(data: PackedInt32Array) -> void:
+	if chapter != data[0]:
+		enter(data[0])
+	votes = data[1]
+	passage.apply(data.slice(2))
+
 var slots := [0, 0]
 var keys := ["", ""]
 var save_path := ""
@@ -55,7 +85,16 @@ func serve(path: String, port: int, reset_roles: bool, bind_ip: String) -> void:
 			fail("Choose a separate save for this game mode")
 			return
 		if story:
-			passage.apply(file.get_value("station","passage"))
+			var index: int = file.get_value("station","chapter",0)
+			var state = file.get_value("station","passage",null)
+			if index < 0 or index >= Campaign.REGIONS.size() or not state is PackedInt32Array:
+				fail("Unrecognized campaign checkpoint")
+				return
+			enter(index)
+			if state.size() != passage.snapshot().size() or state[0] not in [0,1,2,3]:
+				fail("Incompatible campaign checkpoint")
+				return
+			passage.apply(state)
 			positions = passage.checkpoint()
 		tuned = file.get_value("station", "tuned", 0)
 		for i in 2:
@@ -80,13 +119,8 @@ func _save() -> bool:
 	file.set_value("station", "tuned", tuned)
 	file.set_value("station", "story",story)
 	if story:
-		var data := passage.snapshot()
-		# Restore the encounter at rest. Keep solved mechanisms and defeated enemies.
-		data[5] = 0
-		data[6] = 4
-		data[7] = 4
-		data[8] = 0
-		data[9] = 0
+		file.set_value("station","chapter",chapter)
+		var data: PackedInt32Array = passage.save_state() if passage.has_method("save_state") else passage.snapshot()
 		file.set_value("station","passage",data)
 	for i in 2:
 		file.set_value("roles", str(i), keys[i])
@@ -146,7 +180,7 @@ func _claim(choice: int, identity: String) -> void:
 	slots[choice] = id
 	last_seen[choice] = -STALE_MS
 	acknowledgements[choice] = 0
-	_accepted.rpc_id(id, choice, positions, tuned, passage.snapshot() if story else PackedInt32Array())
+	_accepted.rpc_id(id, choice, positions, tuned, packet())
 	print("JOIN ", choice)
 
 @rpc("authority", "reliable")
@@ -157,7 +191,7 @@ func _denied(message: String) -> void:
 func _accepted(choice: int, state: PackedVector2Array, progress: int, data: PackedInt32Array) -> void:
 	story = not data.is_empty()
 	if story:
-		passage.apply(data)
+		unpack(data)
 	role = choice
 	last_sync = Time.get_ticks_msec()
 	sequence = 0
@@ -175,6 +209,7 @@ func _left(id: int) -> void:
 		slots[i] = 0
 		inputs[i] = Vector2.ZERO
 		present &= ~(1 << i)
+		votes = 0
 		print("LEFT ", i)
 
 func _move(pos: Vector2, direction: Vector2, index: int) -> Vector2:
@@ -194,12 +229,12 @@ func control(direction: Vector2, look: Vector2) -> void:
 	if pending.size() > 120:
 		pending.pop_front()
 	predicted = _move(predicted, direction,role)
-	_input_frame.rpc_id(1, sequence, direction, look)
+	_input_frame.rpc_id(1, sequence, direction, look, chapter)
 
 @rpc("any_peer", "call_remote", "unreliable_ordered", 1)
-func _input_frame(seq: int, motion: Vector2, look: Vector2) -> void:
+func _input_frame(seq: int, motion: Vector2, look: Vector2, region: int) -> void:
 	var i := slots.find(multiplayer.get_remote_sender_id())
-	if not hosting or i < 0 or not motion.is_finite() or not look.is_finite():
+	if not hosting or i < 0 or region != chapter or not motion.is_finite() or not look.is_finite():
 		return
 	inputs[i] = motion.limit_length()
 	angles[i] = look
@@ -221,24 +256,24 @@ func _physics_process(_delta: float) -> void:
 		if slots[i] and now - last_seen[i] < 200:
 			positions[i] = _move(positions[i], inputs[i],i)
 	if story and present == 3:
-		var before := [passage.opened,passage.stage,passage.victory]
+		var before := _progress()
 		passage.tick(positions)
-		if before != [passage.opened,passage.stage,passage.victory]:
+		if before != _progress():
 			_save()
 	if ticks % 3 == 0:
 		for i in 2:
 			if slots[i]:
-				_sync.rpc_id(slots[i], positions, angles, present, tuned, acknowledgements[i], passage.snapshot() if story else PackedInt32Array())
+				_sync.rpc_id(slots[i], positions, angles, present, tuned, acknowledgements[i], packet())
 
 @rpc("authority", "call_remote", "unreliable_ordered", 2)
 func _sync(state: PackedVector2Array, facing: PackedVector2Array, online: int, progress: int, ack: int, data: PackedInt32Array) -> void:
 	if role < 0:
 		return
 	last_sync = Time.get_ticks_msec()
+	if story:
+		unpack(data)
 	positions = state
 	angles = facing
-	if story:
-		passage.apply(data)
 	present = online
 	tuned = progress
 	while pending.size() > maxi(0, sequence-ack):
@@ -248,11 +283,18 @@ func _sync(state: PackedVector2Array, facing: PackedVector2Array, online: int, p
 		predicted = _move(predicted, motion,role)
 
 @rpc("any_peer", "reliable")
-func activate() -> void:
+func activate(region: int) -> void:
 	var i := slots.find(multiplayer.get_remote_sender_id())
-	if not hosting or i < 0 or present != 3:
+	if not hosting or i < 0 or present != 3 or region != chapter:
 		return
 	if story:
+		if passage.victory:
+			if not final_region():
+				votes |= 1 << i
+				if votes == 3:
+					enter(chapter+1)
+					_save()
+			return
 		if passage.interact(i, positions):
 			_save()
 			for id in slots:
@@ -274,3 +316,11 @@ func _chime(index: int) -> void:
 func _retire(id: int) -> void:
 	if peer and multiplayer.get_peers().has(id):
 		peer.disconnect_peer(id, true)
+
+func _progress() -> Array:
+	match chapter:
+		0: return [passage.stage, passage.victory, passage.opened]
+		1: return [passage.stage, passage.victory, passage.flights]
+		2: return [passage.stage, passage.victory, passage.flight, passage.catches]
+		4: return [passage.stage, passage.victory, passage.pair, passage.shield]
+		_: return [passage.stage, passage.victory]

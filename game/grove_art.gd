@@ -1,0 +1,395 @@
+extends Node3D
+
+const Grove = preload("res://grove.gd")
+var data: Grove
+var rng := RandomNumberGenerator.new()
+var batches := {}
+var meshes := {}
+var counts := {}
+var runners: Array[Node3D] = []
+var sky_fish: Array[Node3D] = []
+var wings: Array[Node3D] = []
+var sphere := SphereMesh.new()
+var hoop := TorusMesh.new()
+var bark := dye("60384b")
+var sunwood := dye("df7351")
+var gold := dye("ffbe55",2.2)
+var ice := dye("59fff1",2.2)
+var milk := dye("fff3ac",3.1)
+var brass := dye("bf7746",0,.55)
+var hull := dye("144559",0,.48)
+var moss := dye("2a8272")
+var rim := dye("8ad79a",.25)
+var shade := dye("133448")
+var pink := dye("ff6381",.75)
+var leaves := [dye("e5514e",.15),dye("ff9761",.22),dye("fecc74",.25),dye("b62e59",.18)]
+var grass := [dye("168879"),dye("89d976"),dye("27b79a"),dye("ffc35a",.2)]
+var skin: ShaderMaterial
+
+func dye(hex: String, glow := 0., metal := 0.) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(hex)
+	m.metallic = metal
+	m.roughness = .61
+	if glow > 0:
+		m.emission_enabled = true
+		m.emission = m.albedo_color
+		m.emission_energy_multiplier = glow
+	return m
+
+func paint(code: String) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = Shader.new()
+	m.shader.code = "shader_type spatial;\n"+code
+	return m
+
+func at(p: Vector2, y := 0.) -> Vector3:
+	return Vector3(p.x,data.height(p)+y,p.y)
+
+func center(i: int, y := 0.) -> Vector3:
+	return at(Grove.CENTERS[i],y)
+
+func radial(a: float) -> Vector3:
+	return Vector3(cos(a),0,sin(a))
+
+func model(parent: Node3D, mesh: Mesh, mat: Material, p: Vector3, size := Vector3.ONE) -> MeshInstance3D:
+	var node := MeshInstance3D.new()
+	node.mesh = mesh
+	node.material_override = mat
+	node.position = p
+	node.scale = size
+	parent.add_child(node)
+	return node
+
+func pearl(m: Material,p: Vector3,size: Vector3,rot := Basis.IDENTITY) -> void:
+	if not batches.has(m):
+		batches[m] = []
+	batches[m].append(Transform3D(rot.scaled_local(size),p))
+
+func flush() -> void:
+	for mat: Material in batches:
+		var items: Array = batches[mat]
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = sphere
+		mm.instance_count = items.size()
+		for i in items.size():
+			mm.set_instance_transform(i,items[i])
+		var node := MultiMeshInstance3D.new()
+		node.multimesh = mm
+		node.material_override = mat
+		add_child(node)
+	for mat: Material in meshes:
+		model(self,meshes[mat].commit(),mat,Vector3.ZERO)
+	batches.clear()
+	meshes.clear()
+	counts.clear()
+
+# Sweep a tapered oval along a stem, transporting the local frame through bends.
+func stem(mat: Material, path: PackedVector3Array, widths: PackedFloat32Array, flat := 1., sides := 7) -> void:
+	if not meshes.has(mat):
+		var surface := SurfaceTool.new()
+		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+		meshes[mat] = surface
+		counts[mat] = 0
+	var st: SurfaceTool = meshes[mat]
+	var ref := Vector3.UP
+	if absf(path[0].direction_to(path[1]).y) > .94:
+		ref = Vector3.BACK
+	for i in path.size():
+		var t := path[maxi(i-1,0)].direction_to(path[mini(i+1,path.size()-1)])
+		var right := t.cross(ref).normalized()
+		ref = right.cross(t)
+		var base: int = counts[mat]
+		counts[mat] += sides
+		for j in sides:
+			var a := TAU*j/sides
+			st.set_normal((right*cos(a)+ref*sin(a)/flat).normalized())
+			st.add_vertex(path[i]+widths[mini(i,widths.size()-1)]*(right*cos(a)+ref*sin(a)*flat))
+			if i:
+				var k := (j+1)%sides
+				for n in [j-sides,k-sides,j,k-sides,k,j]:
+					st.add_index(base+n)
+
+func arc(mat: Material, p: Vector3, radius: float, width: float, tilt := 0.) -> void:
+	var path := PackedVector3Array()
+	for j in 81:
+		path.append(p+radius*radial(TAU*j/80).rotated(Vector3.RIGHT,tilt))
+	stem(mat,path,[width])
+
+func daylight() -> void:
+	var sky := ShaderMaterial.new()
+	sky.shader = Shader.new()
+	sky.shader.code = """
+	shader_type sky;
+	void sky(){
+		vec3 d=EYEDIR;
+		float h=max(0.,d.y);
+		vec3 c=mix(vec3(1.5,1.,.53),vec3(.10,.60,.69),smoothstep(.0,.46,h));
+		c=mix(c,vec3(.035,.16,.35),smoothstep(.42,1.,h));
+		float sun=distance(d,normalize(vec3(-.54,.65,-1.)));
+		c+=vec3(1.,.69,.31)*(.44/(.1+sun*sun*9.)+4.*(1.-smoothstep(.074,.077,sun)));
+		float veil=sin(26.*d.y+sin(5.*d.z)+d.x*4.);
+		COLOR=c+vec3(.12,.14,.1)*smoothstep(.6,1.,veil);
+	}"""
+	var env := Environment.new()
+	env.background_mode = Environment.BG_SKY
+	env.sky = Sky.new()
+	env.sky.sky_material = sky
+	env.sky.radiance_size = Sky.RADIANCE_SIZE_64
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color("abcde4")
+	env.ambient_light_energy = .58
+	env.fog_enabled = true
+	env.fog_density = .011
+	env.fog_light_color = Color("abd6cd")
+	env.fog_height = -15
+	env.fog_height_density = .12
+	env.fog_sky_affect = .04
+	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.glow_enabled = true
+	env.glow_intensity = .78
+	var world := WorldEnvironment.new()
+	world.environment = env
+	add_child(world)
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-31,-152,0)
+	sun.light_color = Color("ffdd99")
+	sun.light_energy = 1.9
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 70
+	add_child(sun)
+	var shaft := paint("""
+	render_mode unshaded,blend_add,cull_disabled,depth_draw_never;
+	void fragment(){
+		float v=pow(max(0.,sin(UV.x*3.14159)),2.)*sin(UV.y*3.14159);
+		ALBEDO=vec3(1.,.79,.35);
+		ALPHA=.105*v;
+	}""")
+	var quad := QuadMesh.new()
+	for i in 42:
+		var p := Vector3(rng.randf_range(-39,30),7,rng.randf_range(-122,4))
+		var light := model(self,quad,shaft,p,Vector3(rng.randf_range(1,7),48,1))
+		light.rotation = Vector3(-.93,.49,.05)
+		light.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var dust := paint("""
+	render_mode unshaded;
+	void vertex(){
+		float phase=float(INSTANCE_ID)*.33;
+		VERTEX+=vec3(sin(TIME*.41+phase),.72*sin(TIME*.71+phase),cos(TIME*.47+phase))*23.;
+	}
+	void fragment(){ALBEDO=vec3(2.2,1.63,.5);}""")
+	for i in 1500:
+		pearl(dust,Vector3(rng.randf_range(-37,37),rng.randf_range(-8,14),rng.randf_range(-110,8)),Vector3.ONE*rng.randf_range(.018,.052))
+
+func tree(p: Vector3, h: float, r: float, detail: bool) -> void:
+	var lean := radial(rng.randf()*TAU)
+	var top := p+lean*r*1.5+Vector3.UP*h
+	var mid := p-lean*r+Vector3.UP*h*.48
+	stem(bark,[p-Vector3.UP*36,p-Vector3.UP*9,p,mid,top],[r*3,r*1.4,r,r*.74,r*.3],1,11)
+	for i in (9 if detail else 5):
+		var d := radial(i*2.4+p.x)
+		var reach := d*r*rng.randf_range(2.4,4.4)
+		var root := p.lerp(mid,.62)+d*r*.47
+		var elbow := top.lerp(mid,.33)+reach*.48
+		var end := top+reach+Vector3.UP*rng.randf_range(-3,5)
+		var crown := end+d*r*.4+Vector3.UP*2
+		stem(sunwood,[root,mid+d*r*.64,elbow,end,crown],[r*.36,r*.44,r*.32,r*.2,.02])
+		if detail:
+			var tip := p+d*r*2.1-Vector3.UP*4
+			stem(sunwood,[tip,p+d*r,root,mid+d*r*.75],[.025,.29*r,.4*r,.23*r])
+			if i%2 == 1:
+				var tail := end-Vector3.UP*rng.randf_range(4,12)
+				stem(bark,[end,end.lerp(tail,.42)+d*.5,tail],[.1,.06,.023])
+				pearl(gold,tail,Vector3(.28,.68,.28))
+		# Coral fans spread out into two ranks of curling fingers.
+		var mat: Material = leaves[(i+int(absf(p.z)))%4]
+		for j in (11 if detail else 5):
+			var fan := d.rotated(Vector3.UP,(j-5)*.45)
+			var a := elbow.lerp(end,.52) if j%2 else end
+			var tip := a+fan*r*rng.randf_range(1.2,2.6)+Vector3.UP*rng.randf_range(1.2,4.4)
+			var bend := a.lerp(tip,.68)+fan*.87
+			stem(mat,[a,a.lerp(bend,.52),bend,tip,tip-fan*.3+Vector3.UP*.58],[.16,r*.41,r*.52,r*.31,.02],.32,6)
+			if detail:
+				pearl(leaves[2],tip,Vector3(.23,.37,.23))
+
+func landscape() -> void:
+	rng.seed = 27743
+	sphere.radial_segments = 10
+	sphere.rings = 5
+	hoop.inner_radius = .92
+	hoop.outer_radius = 1.
+	daylight()
+	leviathan()
+	for p: Vector2 in [Vector2(-8,9),Vector2(9,10),Vector2(-11,-3.5),Vector2(13,-3),Vector2(-19,-17),Vector2(11,-20),Vector2(-4,-37),Vector2(6,-42),Vector2(-30,-53),Vector2(27,-56),Vector2(-24,-62),Vector2(17,-79),Vector2(-16,-92),Vector2(8,-106),Vector2(37,-90)]:
+		tree(at(p),rng.randf_range(10,20),rng.randf_range(1.45,2.5),true)
+	for i in 66:
+		var p := Vector3((1 if i%2 else -1)*rng.randf_range(39,87),-6,rng.randf_range(-150,35))
+		if i%4 == 0:
+			p = Vector3(rng.randf_range(-50,50),-8,25 if i%8 else -137)
+		tree(p,rng.randf_range(10,44),rng.randf_range(2,5),false)
+	skin = paint("""
+	varying vec3 p;
+	void vertex(){p=VERTEX;}
+	void fragment(){
+		vec2 q=p.xz;
+		float veins=sin(q.x*1.65+sin(q.y*2.3)+sin(q.y*4.4)*.2);
+		float grain=sin(q.y*38.+veins*9.)*sin(q.x*26.+q.y);
+		float w=.38+.19*veins+.16*grain+.16*sin(q.x*4.+sin(q.y));
+		ALBEDO=mix(vec3(.012,.105,.13),vec3(.19,.49,.29),w);
+		ROUGHNESS=.73;
+	}""")
+	for i in Grove.CENTERS.size():
+		crown_floor(i)
+	for edge in Grove.LINKS:
+		runner(edge)
+	mechanism()
+	flush()
+
+func surface_vertex(st: SurfaceTool,p: Vector2,y: float) -> void:
+	var dx := Vector2(.05,0)
+	var dz := Vector2(0,.05)
+	st.set_normal(Vector3(data.height(p-dx)-data.height(p+dx),.1,data.height(p-dz)-data.height(p+dz)).normalized())
+	st.add_vertex(at(p,y))
+
+func crown_floor(index: int) -> void:
+	var c: Vector2 = Grove.CENTERS[index]
+	var r: float = Grove.RADII[index]+.34
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var border := PackedVector3Array()
+	for j in 65:
+		var a := TAU*j/64
+		var d := Vector2.from_angle(a)
+		var radius := r+.18*sin(8*a)
+		border.append(at(c+d*radius))
+		for k in 13:
+			surface_vertex(st,c+d*radius*k/12,0.)
+			if j and k:
+				var n := j*13+k
+				for t in [n-14,n-13,n,n-14,n,n-1]:
+					st.add_index(t)
+		if j%4 == 0:
+			var start := at(c+d*.68)
+			stem(moss,[start,at(c+d*r*.4,-.45),at(c+d*r*.76,-.64),border[-1]-Vector3.UP*.24],[.05,1.35,1.64,.3],.31)
+			stem(rim,[at(c+d*1.4,.012),at(c+d*r*.55,.015),at(c+d*r*.77,.02),border[-1]],[.01,.044,.038,.014],.32,5)
+		if j%3 == 0:
+			var p := c+d*(r-.43)
+			var clear := true
+			for edge in Grove.LINKS:
+				if index in edge and p.distance_to(Geometry2D.get_closest_point_to_segment(p,Grove.CENTERS[edge[0]],Grove.CENTERS[edge[1]])) < Grove.WIDTH+.32:
+					clear = false
+			if clear:
+				tuft(at(p,-.08),rng.randf_range(.38,1.45))
+	model(self,st.commit(),skin,Vector3.ZERO)
+	stem(rim,border,[.105])
+	var p := center(index)
+	stem(shade,[p-Vector3.UP*33,p-Vector3.UP*9,p-Vector3.UP*3,p-Vector3.UP*.8],[r*.75,r*.34,r*.5,r*.81],1,14)
+	for j in 8:
+		var d := radial(TAU*j/8)
+		stem(moss,[p-Vector3.UP*14,p+d*r*.36-Vector3.UP*4,border[j*8]-d*.6-Vector3.UP*.76,border[j*8]],[.18,1.05,.82,.03],.65)
+	arc(brass,p+Vector3.UP*.08,1.08,.05)
+
+func tuft(p: Vector3,h: float) -> void:
+	for j in 8:
+		var d := radial(j*2.4)*rng.randf_range(.35,1.1)*h
+		var up := Vector3.UP*h*rng.randf_range(.55,1.35)
+		var end := p+d+up
+		stem(grass[j%3],[p,p+.48*up+d*.13,p+.84*up+d*.5,end],[.04,.18*h,.14*h,.002],.23,5)
+		if j%4 == 0:
+			pearl(grass[3],end,Vector3(.12,.26,.12)*h)
+
+func runner(edge: Array) -> void:
+	var a: Vector2 = Grove.CENTERS[edge[0]]
+	var b: Vector2 = Grove.CENTERS[edge[1]]
+	var side := Vector2.from_angle((b-a).angle()+PI*.5)
+	var parent := Node3D.new()
+	add_child(parent)
+	runners.append(parent)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var left := PackedVector3Array()
+	var right := PackedVector3Array()
+	var under := PackedVector3Array()
+	for j in 37:
+		var p := a.lerp(b,j/36.)
+		var w := Grove.WIDTH+.18+.09*sin(j*.87)
+		left.append(at(p-side*w,-.024))
+		right.append(at(p+side*w,-.024))
+		under.append(at(p,-.82))
+		for k in 7:
+			surface_vertex(st,p+side*w*(k/3.-1.),-.032)
+			if j and k:
+				var n := j*7+k
+				for t in [n-8,n-1,n,n-8,n,n-7]:
+					st.add_index(t)
+	model(parent,st.commit(),skin,Vector3.ZERO)
+	var old := meshes
+	var old_counts := counts
+	counts = {}
+	meshes = {}
+	stem(moss,under,[1.91],.4,12)
+	stem(rim,left,[.11])
+	stem(rim,right,[.11])
+	for mat: Material in meshes:
+		model(parent,meshes[mat].commit(),mat,Vector3.ZERO)
+	meshes = old
+	counts = old_counts
+	parent.visible = data.grown(edge)
+
+func mechanism() -> void:
+	var p := center(20)
+	for i in 5:
+		arc(brass if i%2 == 0 else ice,p+Vector3.UP*(.13-i*1.7),4.8+i*2.1,.18 if i%2 == 0 else .055)
+	var axis := p+Vector3(0,6,-11)
+	for i in 4:
+		arc(hull,axis,4+i*1.6,.67,PI/2)
+		arc(gold if i else ice,axis+Vector3.BACK*.68,4+i*1.6,.065,PI/2)
+	for i in 40:
+		var a := TAU*i/40
+		var d := Vector3(sin(a),cos(a),0)
+		var len := 4.1 if i%5 == 0 else 2.
+		stem(brass,[axis+d*7,axis+d*9,axis+d*(9+len)],[.22,.65,.04])
+		pearl(ice,axis+d*8+Vector3.BACK,Vector3.ONE*.23)
+	for s in [-1,1]:
+		for j in 5:
+			var v := Vector3(s*(10+j*1.9),0,-9+j*3)
+			stem(hull,[p+v-Vector3.UP*24,p+v,p+v*.8+Vector3.UP*11,p+v*.32+Vector3.UP*18],[2.,1.2,.88,.07],1,10)
+	var light := OmniLight3D.new()
+	light.position = p+Vector3(0,3,-4)
+	light.light_color = Color("54f9ed")
+	light.light_energy = 5.
+	light.omni_range = 14
+	add_child(light)
+
+# Far beneath the crowns the host's back rises and falls in long waves.
+func leviathan() -> void:
+	var membrane := PlaneMesh.new()
+	membrane.size = Vector2(250,290)
+	membrane.subdivide_width = 92
+	membrane.subdivide_depth = 108
+	var tissue := paint("""
+	varying vec2 p;
+	void vertex(){
+		p=VERTEX.xz;
+		VERTEX.y+=1.3*sin(p.y*.21+TIME*.85)+2.*cos(p.x*.16)-.002*p.x*p.x;
+	}
+	void fragment(){
+		float vein=sin(p.x*.71+sin(p.y*.4)+.2*sin(p.y*1.3+p.x));
+		float pulse=pow(.5+.5*sin(p.y*.21+TIME*.85),9.);
+		float thread=pow(abs(vein),23.);
+		ALBEDO=mix(vec3(.033,.021,.084),vec3(.2,.061,.089),thread);
+		EMISSION=vec3(.88,.14,.065)*thread*(.22+pulse);
+	}""")
+	model(self,membrane,tissue,Vector3(0,-22,-50))
+	for side in [-1,1]:
+		for j in 11:
+			var x: float = side*(32.+sin(j*.7)*5.)
+			var z := 9.-j*12
+			var path := PackedVector3Array()
+			var sizes := PackedFloat32Array()
+			for k in 19:
+				var t := k/18.
+				path.append(Vector3(x*(.24+.97*sin(t*2.3)),-26+37*t,z+5*t*t))
+				sizes.append(.06+2.6*(1.-t))
+			stem(leaves[2],path,sizes,.69,8)

@@ -1,5 +1,6 @@
 extends Node
 
+const Passage = preload("res://passage.gd")
 const Session = preload("res://session.gd")
 var net := Session.new()
 var args := {}
@@ -17,6 +18,8 @@ func _ready() -> void:
 	net.joined.connect(_joined)
 	if args.has("--server"):
 		net.story = args.has("--story")
+		if net.story and args.has("--test-region") and args.has("--save"):
+			net.enter(int(args["--test-region"]))
 		var path := "user://story.cfg" if net.story else "user://calibration.cfg"
 		net.serve(args.get("--save", path), port, args.has("--reset-roles"), args.get("--bind","*"))
 		return
@@ -55,14 +58,34 @@ func _physics_process(_delta: float) -> void:
 	net.control(move, Vector2.ZERO)
 	if Engine.get_physics_frames() % 15 == 0:
 		print("STATE ", net.present, " ", net.tuned, " ", net.positions[net.role])
-		net.activate.rpc_id(1)
+		net.activate.rpc_id(1,net.chapter)
 
 var next_action := 0
 var crossing := 0
 var last_stage := -1
 
 func _probe_story() -> void:
-	var p := net.passage
+	if net.passage.victory:
+		if net.final_region() or args.has("--single"):
+			print("FINISHED")
+			get_tree().quit()
+		else:
+			net.control(Vector2.ZERO,Vector2.ZERO)
+			if net.sequence % 20 == 0:
+				net.activate.rpc_id(1,net.chapter)
+		return
+	if net.chapter > 0:
+		var players := net.positions.duplicate()
+		players[net.role] = net.predicted
+		var action: Vector3 = net.passage.probe(net.role,players)
+		net.control(Vector2(action.x,action.y).limit_length(),Vector2.ZERO)
+		if action.z > 0 and net.present == 3 and net.sequence >= next_action:
+			net.activate.rpc_id(1,net.chapter)
+			next_action = net.sequence + 24
+		if net.sequence % 180 == 0:
+			print("AT ",players," ACTION ",action," STATE ",net.passage.snapshot())
+		return
+	var p := net.passage as Passage
 	var side := -1 if net.role == 0 else 1
 	var here := net.predicted
 	var target := here
@@ -100,13 +123,11 @@ func _probe_story() -> void:
 				target = Vector2(side*1.5,-76.4)
 			else:
 				target = Vector2(side*1.5,-85)
-			if p.victory:
-				print("FINISHED")
-				get_tree().quit()
+
 	var direction := (target-here).normalized() if here.distance_to(target)>0.15 else Vector2.ZERO
 	net.control(direction, Vector2.ZERO)
 	if interact and net.present == 3 and net.sequence >= next_action:
-		net.activate.rpc_id(1)
+		net.activate.rpc_id(1,net.chapter)
 		next_action = net.sequence + 24
 	if net.sequence % 120 == 0:
 		print("AT ",here," TARGET ",target," PROGRESS ",p.snapshot())

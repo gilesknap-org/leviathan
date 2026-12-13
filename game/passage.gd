@@ -150,3 +150,16 @@ func tick(players: PackedVector2Array) -> void:
 			countdown = 430
 	elif stage == 3:
 		victory = victory or maxf(players[0].y,players[1].y) < -84
+
+func height(_pos: Vector2) -> float:
+	return 0.0
+
+func save_state() -> PackedInt32Array:
+	# Keep defeated enemies on restart, and resume the encounter at rest.
+	var data := snapshot()
+	data[5] = 0
+	data[6] = 4
+	data[7] = 4
+	data[8] = 0
+	data[9] = 0
+	return data

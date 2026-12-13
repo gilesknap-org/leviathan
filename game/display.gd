@@ -6,7 +6,10 @@ const NAMES := ["Human", "Robot"]
 var net: Session
 var shore := preload("res://shore.gd").new()
 const Echoes = preload("res://echoes.gd")
-var echoes: Echoes
+var echoes: Node3D
+var visible_region := -1
+var chapter_card := Label.new()
+var transition_time := 0.0
 var atrium: Node3D
 var narration := Label.new()
 var score := preload("res://score.gd").new()
@@ -18,6 +21,7 @@ var instruments := preload("res://instruments.gd").new()
 var look := Vector2.ZERO
 var layer := CanvasLayer.new()
 var panel := PanelContainer.new()
+var controls := preload("res://controls.gd").new()
 var address := LineEdit.new()
 var message := Label.new()
 var choices: Array[Button] = []
@@ -64,17 +68,27 @@ func start(session: Session, args: Dictionary) -> void:
 	hud.offset_bottom = -24
 	layer.add_child(stats)
 	stats.position = Vector2(24, 18)
+	layer.add_child(chapter_card)
+	chapter_card.set_anchors_and_offsets_preset(Control.PRESET_HCENTER_WIDE)
+	chapter_card.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	chapter_card.offset_top = -130
+	chapter_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	style_label(chapter_card,32)
+	chapter_card.hide()
 	net.sounded.connect(_note)
 	capture = args.get("--capture", "")
 	menu("")
 	if args.has("--preview"):
 		net.role = int(args["--preview"])
 		net.story = args.has("--story")
-		net.passage.stage = int(args.get("--stage",0))
+		if args.has("--region"):
+			net.enter(int(args["--region"]))
+		if args.has("--stage"):
+			net.passage.stage = int(args["--stage"])
 		net.present = 3
 		net.predicted = Session.SPAWN[net.role]
 		if net.story:
-			net.predicted = Vector2(-1, 5 - 32 * net.passage.stage)
+			net.predicted = net.positions[net.role] if net.chapter else Vector2(-1, 5 - 32 * net.passage.stage)
 			net.positions[net.role] = net.predicted
 		net.positions[1-net.role] = net.predicted + Vector2(1.1, -3.2)
 		net.angles[1-net.role] = Vector2(PI-0.3,0)
@@ -87,7 +101,7 @@ func style_label(label: Label, size: int) -> void:
 
 func make_menu() -> void:
 	layer.add_child(panel)
-	panel.position = Vector2(56, 62)
+	panel.position = Vector2(56, 40)
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color("06232bea")
 	style.set_content_margin_all(30)
@@ -125,6 +139,17 @@ func make_menu() -> void:
 	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	message.custom_minimum_size.y = 50
 	col.add_child(message)
+	layer.add_child(controls)
+	controls.build(prefs, style)
+	var settings := Button.new()
+	settings.text = "Controls and sound"
+	settings.pressed.connect(func():
+		panel.hide()
+		controls.open())
+	controls.done.connect(func():
+		panel.show()
+		settings.grab_focus())
+	col.add_child(settings)
 	var leave := Button.new()
 	leave.text = "Quit"
 	leave.pressed.connect(get_tree().quit)
@@ -143,6 +168,8 @@ func _slider(parent: Control, slider: HSlider, title: String, low: float, high: 
 
 func menu(text: String) -> void:
 	active = false
+	visible_region = -1
+	chapter_card.hide()
 	if atrium:
 		remove_child(atrium)
 		atrium.queue_free()
@@ -190,11 +217,7 @@ func play() -> void:
 	if net.story:
 		remove_child(shore)
 		instruments.hide()
-		atrium = preload("res://atrium.gd").new()
-		add_child(atrium)
-		echoes = Echoes.new()
-		atrium.add_child(echoes)
-		echoes.build(net.passage,net.role)
+		_enter_region()
 		narration.show()
 	panel.hide()
 	hud.show()
@@ -207,10 +230,39 @@ func play() -> void:
 	partner.position = world(net.positions[1-net.role])
 	camera.position = world(net.predicted) + Vector3.UP * 1.62
 
+func _enter_region() -> void:
+	if atrium:
+		remove_child(atrium)
+		atrium.queue_free()
+	visible_region = net.chapter
+	if net.chapter == 0:
+		atrium = preload("res://atrium.gd").new()
+		add_child(atrium)
+		echoes = Echoes.new()
+		atrium.add_child(echoes)
+	else:
+		atrium = Session.Campaign.scenery(net.chapter)
+		add_child(atrium)
+		echoes = atrium
+	echoes.build(net.passage,net.role)
+	look = Vector2.ZERO
+	camera.position = world(net.predicted)+Vector3.UP*1.62
+	if partner:
+		partner.position = world(net.positions[1-net.role])
+	transition_time = 3.8
+	chapter_card.text = "—   %02d    /    %s   —" % [net.chapter+1,Session.Campaign.TITLES[net.chapter]]
+	chapter_card.show()
+
 func world(pos: Vector2) -> Vector3:
-	return Vector3(pos.x,0,pos.y)
+	var y: float = net.passage.height(pos) if net.story else 0.0
+	return Vector3(pos.x,y,pos.y)
 
 func _note(i: int) -> void:
+	var pitch := 1.0
+	if echoes and net.chapter == 4 and net.passage.stage == 3:
+		var steps := [0,2,4,7,4,0]
+		pitch = pow(2.0,steps[clampi(net.passage.song,0,5)]/12.0)
+	instruments.sounders[i].pitch_scale = pitch
 	if echoes:
 		instruments.sounders[i].global_position = world(net.positions[i])+Vector3.UP*1.5
 	else:
@@ -220,7 +272,7 @@ func _note(i: int) -> void:
 	note_until = Time.get_ticks_msec() + 1400
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventJoypadButton or event is InputEventJoypadMotion:
+	if event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf(event.axis_value)>dead.value):
 		pad = event.device
 	if not active:
 		return
@@ -237,10 +289,10 @@ func _input(event: InputEvent) -> void:
 			net.fail("Disconnected. Choose a role to rejoin.")
 		else:
 			exit_until = Time.get_ticks_msec()+2400
-	elif echoes and ((event is InputEventKey and event.physical_keycode == KEY_H) or (event is InputEventJoypadButton and event.button_index == JOY_BUTTON_Y)):
+	elif echoes and controls.pressed(event,5):
 		echoes.request_hint()
-	elif (event is InputEventKey and event.physical_keycode == KEY_E) or (event is InputEventJoypadButton and event.button_index == JOY_BUTTON_A):
-		net.activate.rpc_id(1)
+	elif controls.pressed(event,4):
+		net.activate.rpc_id(1,net.chapter)
 
 func _turn(amount: Vector2) -> void:
 	look.x = wrapf(look.x - amount.x*sensitivity.value, -PI, PI)
@@ -253,8 +305,7 @@ func _stick(device: int, x: JoyAxis, y: JoyAxis) -> Vector2:
 func _physics_process(delta: float) -> void:
 	if not active or not net.peer:
 		return
-	var motion := Vector2(int(Input.is_physical_key_pressed(KEY_D))-int(Input.is_physical_key_pressed(KEY_A)),
-		int(Input.is_physical_key_pressed(KEY_S))-int(Input.is_physical_key_pressed(KEY_W)))
+	var motion := controls.movement()
 	for device in Input.get_connected_joypads():
 		motion += _stick(device, JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y)
 		var stick := _stick(device, JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y)
@@ -271,6 +322,12 @@ func _process(delta: float) -> void:
 	instruments.update(delta,net.tuned)
 	if not active:
 		return
+	if net.story and visible_region != net.chapter:
+		_enter_region()
+	if chapter_card.visible:
+		transition_time -= delta
+		chapter_card.modulate.a = clampf(transition_time,0,1)
+		chapter_card.visible = transition_time > 0
 	var i := net.role
 	var other := 1-i
 	var blend := 1.0-exp(-18.0*delta)
@@ -290,12 +347,12 @@ func _process(delta: float) -> void:
 	partner.pitch = net.angles[other].y
 	var device := "Keyboard + mouse" if pad < 0 else Input.get_joy_name(pad)
 	stats.text = "%s    /    %s    /    %d fps" % [NAMES[i], device, Engine.get_frames_per_second()]
-	var key := "E" if pad < 0 else "A"
+	var key := controls.binding(4 if pad<0 else 6)
 	if echoes:
 		echoes.update(delta, net.positions)
 		narration.text = echoes.caption()
-		stats.text += "    /    Hint  " + ("H" if pad < 0 else "Y")
-		score.set_stage(net.passage.stage+1)
+		stats.text += "    /    Hint  " + controls.binding(5 if pad<0 else 7)
+		score.set_stage(Session.Campaign.music(net.chapter,net.passage.stage))
 	var color: String = ["amber", "jade"][i]
 	var close := net.predicted.distance_to(Session.PADS[i]) < 2.2
 	if Time.get_ticks_msec() < exit_until:
@@ -304,6 +361,8 @@ func _process(delta: float) -> void:
 		hud.text = "Waiting for server…"
 	elif net.present != 3:
 		hud.text = "Waiting for your companion"
+	elif echoes and net.passage.victory and not net.final_region():
+		hud.text = "Waiting for your companion" if net.votes & (1 << i) else "[ %s ]   Continue together" % key
 	elif echoes:
 		hud.text = echoes.prompt(net.positions,key)
 	elif Time.get_ticks_msec() < note_until:

@@ -41,14 +41,16 @@ def stop(item):
 
 
 def passage():
-    host = launch("story", "--server", "--bind=127.0.0.1", "--story", f"--save={work}/story.cfg")
+    region = os.environ.get("REGION", "0")
+    flag = ["--single"] if "REGION" in os.environ else []
+    host = launch("story", f"--test-region={region}", "--server", "--bind=127.0.0.1", "--story", f"--save={work}/story.cfg")
     wait_for(host, "LISTENING")
     link = Link(port)
     link.start()
-    pair = [launch("player0", "--probe", "--role=0"),
-            launch("player1", "--probe", "--role=1", f"--port={link.port}")]
+    pair = [launch("player0", "--probe", *flag, "--role=0"),
+            launch("player1", "--probe", *flag, "--role=1", f"--port={link.port}")]
     for member in pair:
-        wait_for(member, "FINISHED", 65)
+        wait_for(member, "FINISHED", 200 if flag else 650)
     assert link.lost > 0
     print("Simulated loss:", link.lost, "datagrams")
     stop(host)

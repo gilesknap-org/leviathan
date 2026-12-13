@@ -1,0 +1,117 @@
+extends SceneTree
+
+const Grove = preload("res://grove.gd")
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func run() -> void:
+	mistakes()
+	var g := Grove.new()
+	var saves: Array[PackedInt32Array] = [g.snapshot()]
+	if not walk(g,saves):
+		quit(1)
+		return
+	construction(saves)
+	print("Full route completed. Replaying ",saves.size()," saves")
+	for save in saves:
+		var restored := Grove.new()
+		restored.apply(save)
+		assert(restored.snapshot() == save and save.size()*4 < 300)
+		if not walk(restored,[]):
+			quit(1)
+			return
+	print("GROVE PASS")
+	quit()
+
+func walk(g: Grove, saves: Array) -> bool:
+	var p := g.checkpoint()
+	var ready := [0,0]
+	for frame in 9000:
+		var before := g.snapshot()
+		for role in 2:
+			var input := g.probe(role,p)
+			p[role] = g.move(p[role],Vector2(input.x,input.y)*4.4/60,role)
+			if input.z > 0 and frame >= ready[role]:
+				assert(g.interact(role,p))
+				ready[role] = frame+24
+		g.tick(p)
+		if g.snapshot() != before and g.charge == 0:
+			saves.append(g.snapshot())
+		if g.victory:
+			if saves.size() > 20:
+				print(frame," frames")
+			return true
+	printerr("STUCK ",p," ",g.snapshot()," ",g.goal(0)," ",g.goal(1))
+	return false
+
+func construction(saves: Array) -> void:
+	for role in 2:
+		var view := preload("res://grove_view.gd").new()
+		root.add_child(view)
+		var g := Grove.new()
+		view.build(g,role)
+		for save in saves:
+			g.apply(save)
+			var p := g.checkpoint()
+			view.update(.016,p)
+			for j in 3:
+				view.request_hint()
+				assert(view.caption() != "")
+			for i in Grove.CENTERS.size():
+				p[role] = Grove.CENTERS[i]
+				assert(view.prompt(p,"E") != "")
+		view.free()
+
+func mistakes() -> void:
+	var g := Grove.new()
+	var p := PackedVector2Array([Grove.CENTERS[1],Grove.CENTERS[2]])
+	assert(g.interact(0,p) and g.interact(1,p))
+	p.fill(Grove.CENTERS[0])
+	assert(g.interact(0,p) and g.interact(1,p))
+	assert(g.stage == 0 and g.fed == 2 and g.misses == 1)
+	assert(not g.interact(1,p))
+	for j in 180:
+		p[0] = g.move(p[0],Vector2(0,-.07),0)
+	assert(p[0].y >= -7.)
+	p[0] = Grove.CENTERS[3]
+	assert(g.interact(0,p))
+	p[0] = Grove.CENTERS[0]
+	assert(g.interact(0,p) and g.stage == 1)
+	p[0] = Grove.CENTERS[7]
+	p[1] = Grove.CENTERS[10]
+	assert(g.interact(0,p) and g.interact(0,p) and g.interact(1,p))
+	for i in 45:
+		g.tick(p)
+	assert(g.charge == 45)
+	p[1] = Grove.CENTERS[5]
+	g.tick(p)
+	assert(g.charge == 0 and g.flights == 0)
+	p[1] = Grove.CENTERS[10]
+	for j in Grove.HOLD:
+		g.tick(p)
+	assert(not g.interact(1,p) and g.interact(0,p))
+	assert(g.flights == 1)
+	for j in 3:
+		p[0] = Grove.CENTERS[21+j]
+		assert(g.interact(0,p))
+	assert(g.records == 7)
+	# Exhaust every reachable valve configuration, including out-of-order turns.
+	for n in 27:
+		g.stage = 2
+		g.sap[0] = n%3
+		g.sap[1] = floori(n/3.)%3
+		g.sap[2] = floori(n/9.)
+		g.sap[3] = posmod(g.sap[0]+g.sap[2]-g.sap[1],3)
+		if g.sap.count(2) == 4:
+			continue
+		var plan := g.turns()
+		for i in 4:
+			p.fill(Grove.CENTERS[14+i])
+			for j in plan[i]:
+				assert(not g.interact(1-i%2,p))
+				assert(g.interact(i%2,p))
+		assert(g.stage == 3)
+	p[0] = Grove.CENTERS[20]
+	g.tick(p)
+	assert(not g.victory)

@@ -4,9 +4,9 @@ A first-person adventure for two people on separate PCs. A human and a robot exp
 
 ## Playable build
 
-[Two-PC setup](QUICKSTART.md) covers the standalone Linux and Windows clients, Linux hosting and local builds. Calibration starts by default and contains no adventure spoilers. The story server currently offers one short playable passage. Use a fresh save for a first playthrough.
+[Two-PC setup](QUICKSTART.md) covers the standalone Linux and Windows clients, Linux hosting and local builds. Calibration starts by default and contains no adventure spoilers. The story server runs a five-region campaign with a shared ending. Use a fresh save for a first playthrough.
 
-The first tests cover two real ENet clients, a server restart, role recovery, a complete automated route with simulated packet loss, and failure recovery. Software Vulkan renders the scenes in development. Windows launch, home Wi-Fi, Bluetooth input, speaker balance, GPU performance and human playtime remain unverified.
+Automated tests cover two real ENet clients, a server restart, role recovery, a complete automated route with simulated packet loss, and failure recovery. Software Vulkan renders the scenes in development. Windows launch, home Wi-Fi, Bluetooth input, speaker balance, GPU performance and human playtime remain unverified.
 
 ## What an evening feels like
 
@@ -27,6 +27,15 @@ Godot 4.5.1 with matching export templates builds native Linux and Windows clien
 The server owns puzzle state, progression and checkpoints. Clients respond immediately to local movement and smooth remote movement. On disconnect, pause dangerous events, reserve the missing role and restore the shared state on rejoin. Test this over simulated Wi-Fi disruption.
 
 Design for a Bluetooth Stadia pad, Xbox pad and mouse and keyboard. Support controller-only menus, remapping, sensitivity, dead zones, inverted look and adjustable aim assistance. Provide a spoiler-free input check. Mix for stereo speakers and headphones with captions and visual cues for essential sounds. Assume players can talk independently of the game.
+
+## Local build and checks
+
+Use Godot 4.5.1 standard with matching export templates. Set `GODOT` to the executable path if needed. Run `tests/build.sh` from this repository to create the two standalone ZIPs under `dist/`.
+
+- `python3 tests/network.py` checks calibration and session recovery on Linux. Set `BUILD=dist/Leviathan.x86_64` to use the export.
+- `STORY=1 python3 tests/network.py` runs both clients with one simulated unreliable connection. Set `REGION=0` through `4` for one region. Logs contain spoilers.
+- `bash tests/menu.sh` exercises menu reconnects against a loopback server.
+- `godot --headless --path game --script ../tests/transitions.gd` mounts every scene. Other test scripts in that directory use the same invocation. The disk checkpoint test needs loopback sockets.
 
 ## Delivery and verification
 

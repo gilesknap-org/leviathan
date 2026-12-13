@@ -137,11 +137,36 @@ func _diver() -> void:
 	_piece(_body, _drum, BRASS, Vector3(0,.49,0), Vector3(.405,.082,.39))
 	_piece(_body, _drum, AMBER, Vector3(0,.53,0), Vector3(.43,.052,.415))
 	_piece(_head, _ball, IVORY, Vector3.ZERO, Vector3(.412,.425,.422))
-	_piece(_head, _ball, BRASS, Vector3(0,0,-.074), Vector3(.394,.322,.338))
-	_piece(_head, _ball, GLASS, Vector3(0,0,-.085), Vector3(.38,.295,.34))
-	_piece(_head, _ball, AMBER, Vector3(0,.076,-.208), Vector3(.247,.029,.052), Vector3(.55,0,0))
+	_visor()
 	_piece(_head, _block, PETROL, Vector3(0,.012,.203), Vector3(.145,.069,.025))
 	_piece(_head, _block, LIGHT, Vector3(0,.01,.218), Vector3(.089,.019,.01))
+
+# Fit a continuous lens and gasket to the helmet rather than intersecting shells.
+func _visor() -> void:
+	var lens := MeshInstance3D.new()
+	var glass := StandardMaterial3D.new()
+	glass.albedo_color = Color("0c3144")
+	glass.metallic = 0.68
+	glass.roughness = 0.15
+	glass.clearcoat_enabled = true
+	glass.clearcoat = 0.85
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for row in 20:
+		for col in 36:
+			var frame := row in [0,19] or col in [0,35]
+			var builder := _parts[_head] if frame else surface
+			for corner: int in [0,1,2,2,1,3]:
+				var a := ((col + (corner & 1))/18.0 - 1.0) * 1.05
+				var b := ((row + (corner >> 1))/10.0 - 1.0) * 0.60
+				var normal := Vector3(sin(a)*cos(b),sin(b),-cos(a)*cos(b))
+				if frame:
+					builder.set_color(BRASS.srgb_to_linear())
+				builder.set_normal(normal)
+				builder.add_vertex(normal*Vector3(.219,.228,.248))
+	lens.mesh = surface.commit()
+	lens.material_override = glass
+	_head.add_child(lens)
 
 func _surveyor() -> void:
 	_piece(_body, _block, PETROL, Vector3.ZERO, Vector3(.34,.145,.235))
