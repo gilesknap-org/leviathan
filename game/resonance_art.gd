@@ -1,0 +1,323 @@
+extends Node3D
+
+const Game = preload("res://resonance.gd")
+const MARROW := "4d2045"
+const INK := "13223b"
+const VIOLET := "804369"
+const ROSE := "ff5478"
+const PEARL := "ffe6bc"
+const GOLD := "ffae57"
+const ICE := "55ffe8"
+const BLUE := "236582"
+var rng := RandomNumberGenerator.new()
+var ball := SphereMesh.new()
+var box := BoxMesh.new()
+var ring := TorusMesh.new()
+var materials := {}
+var groups := {}
+var heart := Node3D.new()
+var keeper := Node3D.new()
+var wings: Array[Node3D] = []
+var eyes: Array[MeshInstance3D] = []
+var wounds: Array[MeshInstance3D] = []
+var tendrils: Array[Node3D] = []
+var swarm: Array[Node3D] = []
+var gates: Array[Node3D] = []
+var beacon := OmniLight3D.new()
+var pulse := AudioStreamPlayer3D.new()
+var clock := 0.0
+
+func finish(hex: String, power := 0.0) -> StandardMaterial3D:
+	var key := hex+str(power)
+	if not materials.has(key):
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(hex)
+		mat.roughness = .31
+		mat.metallic = .21
+		mat.emission_enabled = power > 0
+		mat.emission = mat.albedo_color
+		mat.emission_energy_multiplier = power
+		materials[key] = mat
+	return materials[key]
+
+func part(parent: Node3D, mesh: Mesh, p: Vector3, size: Vector3, mat: Material) -> MeshInstance3D:
+	var node := MeshInstance3D.new()
+	parent.add_child(node)
+	node.position = p
+	node.mesh = mesh
+	node.scale = size
+	node.material_override = mat
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return node
+
+func bead(parent: Node3D, pos: Vector3, size: Vector3, mat: Material, rot := Vector3.ZERO) -> void:
+	var key := [parent,mat]
+	if not groups.has(key):
+		groups[key] = []
+	groups[key].append(Transform3D(Basis.from_euler(rot).scaled_local(size),pos))
+
+func bake() -> void:
+	for key: Array in groups:
+		var transforms: Array = groups[key]
+		var mesh := MultiMesh.new()
+		mesh.transform_format = MultiMesh.TRANSFORM_3D
+		mesh.mesh = ball
+		mesh.instance_count = transforms.size()
+		for i in transforms.size():
+			mesh.set_instance_transform(i,transforms[i])
+		var instance := MultiMeshInstance3D.new()
+		key[0].add_child(instance)
+		instance.multimesh = mesh
+		instance.material_override = key[1]
+		instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	groups.clear()
+
+func light_at(p: Vector3, color: String, radius: float, energy: float) -> void:
+	var light := OmniLight3D.new()
+	add_child(light)
+	light.position = p
+	light.light_color = Color(color)
+	light.omni_range = radius
+	light.light_energy = energy
+
+func build() -> void:
+	rng.seed = 510036
+	ball.radial_segments = 14
+	ball.rings = 8
+	ring.inner_radius = .93
+	ring.outer_radius = 1
+	ring.rings = 48
+	ring.ring_segments = 6
+	var world := WorldEnvironment.new()
+	var env := Environment.new()
+	world.environment = env
+	add_child(world)
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color("140f2d")
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color("a8bde7")
+	env.ambient_light_energy = .58
+	env.fog_enabled = true
+	env.fog_density = .009
+	env.fog_light_color = Color("352345")
+	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.glow_enabled = true
+	env.glow_intensity = .73
+	var rim := DirectionalLight3D.new()
+	rim.light_color = Color("ffbaa8")
+	rim.light_energy = .64
+	rim.rotation = Vector3(-.72,-.8,0)
+	add_child(rim)
+	_vault()
+	_organ()
+	_cells()
+	_sound()
+	bake()
+
+func _vault() -> void:
+	var floor_mat := ShaderMaterial.new()
+	floor_mat.shader = Shader.new()
+	floor_mat.shader.code = """shader_type spatial;
+	varying vec2 pos;
+	void vertex(){ pos = (MODEL_MATRIX * vec4(VERTEX,1.0)).xz; }
+	void fragment(){
+		vec2 p = pos;
+		p.x += sin(p.y*.41 + sin(p.x*.5))*.36 + .1*sin(3.*p.y);
+		float vein = abs(sin(p.x*.82+sin(p.y*.33)));
+		float branch = abs(sin(2.7*p.x + p.y*1.9 + 2.*sin(p.x+p.y*.3)));
+		float line = exp(-vein*22.) + .34*exp(-branch*16.);
+		float wave = pow(.5+.5*cos(pos.y*.46+TIME*2.7),6.);
+		ALBEDO = mix(vec3(.009,.025,.06),vec3(.038,.15,.18),vein);
+		ROUGHNESS = .4;
+		EMISSION = vec3(.035,.61,.56)*line*(.24+wave*.65);
+	}"""
+	part(self,box,Vector3(0,-.32,-67),Vector3(37,.64,145),floor_mat)
+	for d in [-1,1]:
+		for i in 51:
+			var z := 6.0-i*3.0
+			var x: float = d*(19.2+.5*sin(i*.6))
+			bead(self,Vector3(x,0,z),Vector3(2.2,1.6,5),finish(BLUE))
+			bead(self,Vector3(x,.67,z),Vector3(.7,.43,4.5),finish(ICE,.8))
+			for j in 7:
+				var p := Vector3(x+d*rng.randf_range(2,8),-3,z+rng.randf_range(-2,2))
+				var h := rng.randf_range(4,16)
+				var tilt := rng.randf_range(-.4,.4)
+				bead(self,p,Vector3(.65,h,.73),finish(BLUE,.22),Vector3(0,0,tilt))
+				bead(self,p+Vector3(-sin(tilt),cos(tilt),0)*h*.5,Vector3(.53,1,.53),finish(ICE,1.5),Vector3(0,0,tilt))
+		for i in 17:
+			var z := 9.0-i*10
+			bead(self,Vector3(46*d,6,z),Vector3(27,80,23),finish(MARROW))
+			for j in 28:
+				var a := j*.057
+				var p := Vector3(d*(31+3*sin(i))*cos(a),-4+39*sin(a),z+4*sin(2*a+i))
+				bead(self,p,Vector3(6,7,6),finish(VIOLET),Vector3(0,0,d*a))
+				bead(self,p*.91+Vector3(0,0,p.z*.09),Vector3(.66,3,.67),finish(ROSE,.75),Vector3(0,0,d*a))
+		for i in 330:
+			bead(self,Vector3(d*rng.randf_range(2,30),rng.randf_range(3,29),rng.randf_range(-157,6)),Vector3.ONE*rng.randf_range(.04,.21),finish(PEARL,2))
+		for z in [-14,-34,-56,-74,-99,-129]:
+			light_at(Vector3(15*d,6,z),ICE,17,2.4)
+	for i in 3:
+		var gate := Node3D.new()
+		add_child(gate)
+		gates.append(gate)
+		gate.position.z = Game.LIMIT[i]-.5
+		for j in range(-36,37):
+			var h := 2.8+.7*cos(.4*j)
+			bead(gate,Vector3(j*.5,0,0),Vector3(.47,h*2,.5),finish(MARROW))
+			bead(gate,Vector3(j*.5,h,0),Vector3(.32,.4,.32),finish(ROSE,1.9))
+			bead(gate,Vector3(j*.5,h*.48,.24),Vector3(.045,h,.05),finish(ROSE,.65))
+
+func _organ() -> void:
+	add_child(heart)
+	heart.position = Vector3(0,15,-160)
+	heart.rotation.z = -.23
+	var skin := ShaderMaterial.new()
+	skin.shader = Shader.new()
+	skin.shader.code = """shader_type spatial;
+	void fragment(){
+		vec2 q = UV * vec2(6.283185,3.141593);
+		float v = sin(13.*q.x + 3.*sin(q.y*4.) + .35*sin(q.y*19.+q.x*5.));
+		float tissue = .5+.5*cos(q.y*26.+v+sin(q.x*9.));
+		float rim = pow(1.-max(0.,dot(NORMAL,VIEW)),2.);
+		ALBEDO = mix(vec3(.17,.009,.05),vec3(.72,.056,.11),tissue);
+		EMISSION = vec3(1.,.12,.14)*(.22 + .34*tissue + .6*rim + exp(-abs(v)*12.));
+		ROUGHNESS = .29;
+	}"""
+	var muscle := SphereMesh.new()
+	muscle.radial_segments = 64
+	muscle.rings = 36
+	part(heart,muscle,Vector3(0,-1,0),Vector3(27,37,22),skin)
+	for d in [-1,1]:
+		part(heart,muscle,Vector3(d*7,6,1),Vector3(19,23,20),skin)
+		for j in 3:
+			for i in 39:
+				var t := i/38.0
+				var p := Vector3(d*(4+j*4+24*t*t),9+30*t-j*2,1-j*4+5*sin(t*5+j))
+				bead(heart,p,Vector3.ONE*(4.7-j*.85),finish(VIOLET,.29))
+				bead(heart,p+Vector3(0,0,2.1-j*.4),Vector3.ONE*.93,finish(ROSE,1.3))
+	# Coronary filaments follow the curved surface all the way to the apex.
+	for j in 15:
+		for i in 66:
+			var a := -1.47+i*.042
+			var b := j*TAU/15+.65*a+.11*sin(a*5+j)
+			var p := Vector3(14*cos(a)*cos(b),-1+19*sin(a),12*cos(a)*sin(b))
+			bead(heart,p,Vector3.ONE*1.12,finish(MARROW,.36))
+			bead(heart,p*1.045,Vector3.ONE*.73,finish(GOLD,1.8))
+	add_child(beacon)
+	beacon.position = Vector3(0,9,-139)
+	beacon.light_color = Color(ROSE)
+	beacon.omni_range = 35
+
+func _cells() -> void:
+	add_child(keeper)
+	keeper.position = Vector3(0,8,-105)
+	part(keeper,ball,Vector3.ZERO,Vector3(5.7,4,4.7),finish(BLUE,.38))
+	for d in [-1,1]:
+		var p := Vector3(1.12*d,.3,2)
+		part(keeper,ball,p,Vector3.ONE*1.28,finish(INK))
+		eyes.append(part(keeper,ball,p+Vector3(0,0,.49),Vector3(.48,.76,.37),finish(PEARL,3)))
+		for j in 5:
+			var wing := Node3D.new()
+			keeper.add_child(wing)
+			wings.append(wing)
+			wing.position = Vector3(d*1.6,.7-j*.44,1-j*.68)
+			wing.rotation.y = d*(j*.26-.37)
+			var length := 8-j*.76
+			part(wing,ball,Vector3(d*length*.42,0,0),Vector3(length,.4,2),finish(BLUE,.62))
+			part(wing,ball,Vector3(d*length*.41,0,.82),Vector3(length*.86,.21,.24),finish(ICE,1.5))
+			for k in 5:
+				part(wing,ball,Vector3(d*length*(.31+k*.11),.18,.1),Vector3(.2,.11,.68),finish(PEARL,1.5))
+	# Four scars along the underside. Each mended flower sends one to sleep.
+	for i in 4:
+		var p := Vector3((i-1.5)*.89,-.89,1.78-.19*absf(i-1.5))
+		var collar := part(keeper,ring,p,Vector3.ONE*.41,finish(INK))
+		collar.rotation.x = 2.12
+		wounds.append(part(keeper,ball,p,Vector3.ONE*.69,finish(ROSE,2)))
+		var joint := keeper
+		for j in 7:
+			var segment := Node3D.new()
+			joint.add_child(segment)
+			segment.position = Vector3(p.x,-1.26,-.6) if j == 0 else Vector3(0,0,-.8)
+			var width := .34-.032*j
+			part(segment,ball,Vector3(0,0,-.43),Vector3(width,width,1.25),finish(BLUE,.86))
+			if j == 6:
+				part(segment,ball,Vector3(0,0,-.89),Vector3.ONE*.38,finish(ICE,2))
+			tendrils.append(segment)
+			joint = segment
+	for i in 30:
+		var cell := Node3D.new()
+		add_child(cell)
+		swarm.append(cell)
+		cell.scale *= rng.randf_range(.36,1.4)
+		part(cell,ball,Vector3.ZERO,Vector3(1.32,1,1.32),finish(BLUE,.52))
+		part(cell,ring,Vector3.ZERO,Vector3.ONE*.72,finish(ICE,1.7))
+		for j in 7:
+			var rad := j*TAU/7
+			part(cell,ball,Vector3(.45*cos(rad),-.54,.45*sin(rad)),Vector3(.13,1.25,.13),finish(ICE,.9))
+		part(cell,ball,Vector3(0,.37,0),Vector3.ONE*.58,finish(PEARL,2.3))
+
+func _sound() -> void:
+	var clip := AudioStreamWAV.new()
+	clip.mix_rate = 22050
+	clip.format = AudioStreamWAV.FORMAT_16_BITS
+	var pcm := PackedByteArray()
+	pcm.resize(2*clip.mix_rate)
+	for i in clip.mix_rate:
+		var t := float(i)/clip.mix_rate
+		var value := 0.0
+		for offset in [0.0,.31]:
+			var u: float = maxf(0,t-offset)
+			value += (sin(TAU*u*(61+31*exp(-u*17)))+.36*sin(TAU*u*121))*exp(-u*12)*minf(1,u*70)
+		pcm.encode_s16(i*2,roundi(value*18000))
+	clip.data = pcm
+	pulse.stream = clip
+	pulse.unit_size = 30
+	pulse.volume_db = -12
+	pulse.position = Vector3(0,8,-138)
+	add_child(pulse)
+
+func _exit_tree() -> void:
+	pulse.stop()
+
+func animate(dt: float, state: Game) -> void:
+	var rate: float = [0.59,.69,.88,.64][state.stage]
+	var before := floori(clock)
+	clock += dt*rate
+	if floori(clock) != before and pulse.is_inside_tree():
+		pulse.pitch_scale = rate/.76
+		pulse.play()
+	var phase := fmod(clock,1.0)
+	var beat := exp(-phase*13)+.65*exp(-absf(phase-.236)*21)
+	heart.scale = Vector3(1+.066*beat,1-.045*beat,1+.09*beat)
+	beacon.light_energy = 3+beat*6
+	beacon.light_color = Color(ICE if state.stage == 3 else ROSE)
+	for i in gates.size():
+		gates[i].position.y = move_toward(gates[i].position.y,-4.5 if state.stage > i else 0.0,dt*3)
+	for i in swarm.size():
+		var a := i*2.4+clock*(.19+.04*(i%5))
+		var cell := swarm[i]
+		cell.position = Vector3(19*cos(a),7+4*sin(a*2+i),-4-i*4.6+5*sin(a))
+		cell.rotation.z = .4*sin(a*3)
+		cell.scale.y = cell.scale.x*(1+.17*sin(a*13))
+	var dest := Game.CENTER
+	if state.lure >= 0:
+		dest = Game.nest(state.lure)
+	var h := 5.0+sin(clock*2)*.43
+	if state.stage == 3:
+		dest = Vector2(0,-143)
+		h = 12
+	elif state.recovery:
+		h = 8
+	keeper.position = keeper.position.lerp(Vector3(dest.x,h,dest.y),1-exp(-dt*1.5))
+	keeper.rotation.y = -.44*sin(clock*.76)
+	for i in wings.size():
+		wings[i].rotation.z = (-1 if i<5 else 1)*(.21+.32*sin(clock*3-i%5*.48))
+	for i in 4:
+		wounds[i].material_override = finish(ICE if i < state.healed or state.stage == 3 else ROSE,2)
+		for j in 7:
+			var segment := tendrils[7*i+j]
+			segment.rotation.x = -.68 if j == 0 else .22*sin(clock*4+i-.7*j)
+			segment.rotation.y = (1.5-i)*.27 if j == 0 else .14*cos(clock*3-.65*j)
+	for eye in eyes:
+		eye.material_override = finish(ROSE if state.stage == 2 and state.lure < 0 else PEARL,3)
+		eye.scale.y = .76-.69*pow(maxf(0,sin(clock*1.52)),64)

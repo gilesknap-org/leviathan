@@ -54,6 +54,30 @@ func check() -> void:
 	net.passage.song = 2
 	view._note(0)
 	assert(view.instruments.sounders[0].pitch_scale > 1.2)
+	await process_frame
+	view.echoes.request_hint()
+	net.passage.song = 6
+	net.passage.home = 1
+	await process_frame
+	await process_frame
+	view.echoes.request_hint()
+	assert(view.echoes.caption() == "Listen.")
+	net.enter(net.Campaign.REGIONS.find("loom"))
+	await process_frame
+	await process_frame
+	for i in 3:
+		view.echoes.request_hint()
+	net.passage.pressed ^= 1
+	await process_frame
+	await process_frame
+	assert(view.echoes.caption().is_empty() and view.echoes.hint == 2)
+	net.enter(net.Campaign.REGIONS.find("aerie"))
+	await process_frame
+	await process_frame
+	# The last unreliable snapshot still shows Mid when High arrives.
+	net.positions[0] = net.passage.string_at(0,0,1)
+	net._chime(0,2)
+	assert(is_equal_approx(view.instruments.sounders[0].pitch_scale,pow(2.,7./12.)))
 	main.queue_free()
 	await create_timer(.3).timeout
 	print("Flood camera and rejoin checks passed")

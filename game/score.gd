@@ -56,12 +56,26 @@ func set_stage(index: int) -> void:
 	_beat = 0
 	_until = 0.0
 
-func footstep() -> void:
+func footstep(robot := false, source: Node3D = null) -> void:
 	if _clips.size() <= STEP:
 		return
 	_left = not _left
-	var player := _player(STEP, _rng.randf_range(0.91, 1.09) * (1.12 if _left else 1.0))
-	player.volume_db = _rng.randf_range(-15.0, -12.0)
+	var rate := _rng.randf_range(0.91, 1.09) * (1.12 if _left else 1.0)
+	if robot:
+		rate *= 1.64
+	if source != null:
+		var spatial := AudioStreamPlayer3D.new()
+		source.add_child(spatial)
+		spatial.stream = _clips[STEP]
+		spatial.pitch_scale = rate
+		spatial.volume_db = -16.0 if robot else -14.0
+		spatial.unit_size = 2.5
+		spatial.max_distance = 17.0
+		spatial.finished.connect(spatial.queue_free)
+		spatial.play()
+		return
+	var player := _player(STEP, rate)
+	player.volume_db = _rng.randf_range(-15.0, -12.0) - (2.0 if robot else 0.0)
 	player.finished.connect(player.queue_free)
 	player.play()
 

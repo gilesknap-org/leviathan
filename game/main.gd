@@ -6,6 +6,7 @@ var net := Session.new()
 var args := {}
 var view: Node
 var port: int
+var closing := false
 
 func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
@@ -27,6 +28,9 @@ func _ready() -> void:
 		view = load("res://display.gd").new()
 		add_child(view)
 		view.start(net, args)
+		get_tree().auto_accept_quit = false
+		get_window().close_requested.connect(shutdown)
+		view.quit_requested.connect(shutdown)
 	if args.has("--role"):
 		var choice := int(args["--role"])
 		net.join_session(args.get("--host", "127.0.0.1"), port, choice, args.get("--profile", str(choice).repeat(32)))
@@ -133,3 +137,21 @@ func _probe_story() -> void:
 		next_action = net.sequence + 24
 	if net.sequence % 120 == 0:
 		print("AT ",here," TARGET ",target," PROGRESS ",p.snapshot())
+
+func shutdown() -> void:
+	if closing:
+		return
+	closing = true
+	# A close request can arrive before this frame’s view update.
+	view.active = false
+	view.process_mode = Node.PROCESS_MODE_DISABLED
+	net.close_session()
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	# Free the audio players first. The mixer retires their voices asynchronously.
+	RenderingServer.render_loop_enabled = false
+	view.queue_free()
+	# Even on a slow renderer, run the mixer cleanup across several idle frames.
+	for i in 8:
+		await get_tree().process_frame
+	await get_tree().create_timer(.2, true, false, true).timeout
+	get_tree().quit()

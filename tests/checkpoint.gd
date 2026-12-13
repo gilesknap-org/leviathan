@@ -20,17 +20,33 @@ func run() -> void:
 	host.serve(path,0,false,"127.0.0.1")
 	assert(host.peer != null)
 	assert(host.passage.counts[0]==2 and host.keys[0]=="a".repeat(32))
-	for i in range(2,5):
+	var alpha := ["passage","grove","loom","tide","horizon"]
+	for i in alpha.size():
+		var expected := Campaign.REGIONS.find(alpha[i])
 		host.peer.close()
 		host.free()
 		file.set_value("station","chapter",i)
-		file.set_value("station","passage",Campaign.create(i+1).snapshot())
+		file.set_value("station","passage",Campaign.create(expected).snapshot())
 		assert(file.save(path)==OK)
 		host = Session.new()
 		host.story = true
 		root.add_child(host)
 		host.serve(path,0,false,"127.0.0.1")
-		assert(host.peer != null and host.chapter == i+1)
+		assert(host.peer != null and host.chapter == expected)
+	var previous := ["passage","grove","prism","loom","tide","horizon"]
+	for i in previous.size():
+		var expected := Campaign.REGIONS.find(previous[i])
+		host.peer.close()
+		host.free()
+		file.set_value("station","chapter",i)
+		file.set_value("station","region",previous[i])
+		file.set_value("station","passage",Campaign.create(expected).snapshot())
+		assert(file.save(path)==OK)
+		host = Session.new()
+		host.story = true
+		root.add_child(host)
+		host.serve(path,0,false,"127.0.0.1")
+		assert(host.peer != null and host.chapter == expected)
 	for i in Campaign.REGIONS.size():
 		host.enter(i)
 		assert(host._save())

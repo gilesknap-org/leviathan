@@ -1,5 +1,7 @@
 extends Node3D
 
+signal quit_requested
+
 const Session = preload("res://session.gd")
 const Body = preload("res://body.gd")
 const Companion = preload("res://companion.gd")
@@ -15,6 +17,7 @@ var atrium: Node3D
 var narration := Label.new()
 var score := preload("res://score.gd").new()
 var walked := 0.0
+var partner_walked := 0.0
 var adjusting := false
 var save_warning_until := 0
 var subtitle := Label.new()
@@ -44,6 +47,7 @@ var dead := HSlider.new()
 var pad := -1
 var capture := ""
 var frames := 0
+var arrival := 0.0
 var last_note := ""
 var note_until := 0
 var active := false
@@ -171,8 +175,9 @@ func make_menu() -> void:
 		if active:
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE)
 	get_window().focus_entered.connect(func():
-		if active and not adjusting:
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED)
+		# X11 may still be releasing the previous window’s pointer grab.
+		# Connecting the method lets Godot drop it if the view closes first.
+		get_tree().create_timer(.12).timeout.connect(_capture_after_switch))
 	var settings := Button.new()
 	settings.text = "Controls and sound"
 	settings.pressed.connect(func():
@@ -189,8 +194,12 @@ func make_menu() -> void:
 		if adjusting:
 			net.fail("Disconnected. Choose a role to rejoin.")
 		else:
-			get_tree().quit())
+			quit_requested.emit())
 	col.add_child(leave)
+
+func _capture_after_switch() -> void:
+	if active and not adjusting and get_window().has_focus() and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _slider(parent: Control, slider: HSlider, title: String, low: float, high: float, initial: float) -> void:
 	var label := Label.new()
@@ -289,6 +298,7 @@ func _save_look() -> bool:
 	return true
 
 func play() -> void:
+	arrival = 0.
 	active = true
 	if net.story:
 		remove_child(shore)
@@ -340,9 +350,13 @@ func world(pos: Vector2) -> Vector3:
 	var y: float = net.passage.height(pos) if net.story else 0.0
 	return Vector3(pos.x,y,pos.y)
 
-func _note(i: int) -> void:
+func _note(i: int, played_string := -1) -> void:
+	if partner and i != net.role:
+		partner.acknowledge()
 	var pitch := 1.0
-	if echoes and net.final_region() and net.passage.stage == 3:
+	if played_string in [0,1,2]:
+		pitch = pow(2.0,[0,4,7][played_string]/12.0)
+	elif echoes and net.final_region() and net.passage.stage == 3:
 		var steps := [0,2,4,7,4,0]
 		pitch = pow(2.0,steps[clampi(net.passage.song,0,5)]/12.0)
 	instruments.sounders[i].pitch_scale = pitch
@@ -456,6 +470,12 @@ func _process(delta: float) -> void:
 		get_tree().quit(result)
 		return
 	instruments.update(delta,net.tuned)
+	if not net.story:
+		shore.swimmer.visible = active and net.tuned == 3
+		if shore.swimmer.visible:
+			shore.swimmer.advance(delta)
+		else:
+			shore.swimmer.phase = 0.
 	if not active:
 		return
 	if net.story and visible_region != net.chapter:
@@ -469,19 +489,27 @@ func _process(delta: float) -> void:
 	var blend := 1.0-exp(-18.0*delta)
 	var distance := camera.position.distance_to(eye())*blend
 	walked += distance
-	if walked > 1.75:
+	if walked > (1.12 if i == 1 else 1.75):
 		walked = 0.0
-		score.footstep()
+		score.footstep(i == 1)
 	camera.position = camera.position.lerp(eye(), blend)
 	camera.rotation = Vector3(look.y,look.x,0)
 	partner.visible = net.present == 3
 	partner.down = net.story and net.passage.health[other] == 0
 	var target := world(net.positions[other])
 	partner.speed = minf(4.4,partner.position.distance_to(target)*14)
+	var travel := partner.position.distance_to(target)*blend
+	if partner.visible and not partner.down and travel < 1.0:
+		partner_walked += travel
+		if partner_walked > (1.12 if other == 1 else 1.75):
+			partner_walked = 0.0
+			score.footstep(other == 1,partner)
 	partner.position = partner.position.lerp(target, blend)
 	partner.rotation.y = lerp_angle(partner.rotation.y,net.angles[other].x,blend)
 	partner.pitch = net.angles[other].y
 	_locate(other)
+	arrival += delta
+	stats.modulate.a = 1. if echoes or adjusting else 1.-smoothstep(7.,9.,arrival)
 	var device := "Keyboard + mouse" if pad < 0 else Input.get_joy_name(pad)
 	stats.text = "%s    /    %s    /    %d fps" % [NAMES[i], device, Engine.get_frames_per_second()]
 	var key := controls.binding(4 if pad<0 else 6)
@@ -510,7 +538,10 @@ func _process(delta: float) -> void:
 	elif Time.get_ticks_msec() < note_until:
 		hud.text = last_note
 	elif net.tuned == 3:
-		hud.text = "Calibration complete    ·    %s near your beacon to repeat the tone" % key
+		if shore.swimmer.phase < 9.5:
+			hud.text = "Calibration complete    ·    Look up over the sea"
+		else:
+			hud.text = "Calibration complete    ·    %s near your beacon to repeat the tone" % key
 	elif net.tuned & (1 << i):
 		hud.text = "Signal received    ·    Waiting for the second tone"
 	elif close:

@@ -1,5 +1,7 @@
 extends Node3D
 
+const Patina = preload("res://patina.gd")
+
 const Crossing = preload("res://horizon.gd")
 const AMBER := Color("ffad54")
 const JADE := Color("4dfadd")
@@ -46,6 +48,8 @@ func shape(parent: Node3D, mesh: Mesh, pos: Vector3, size: Vector3, color: Color
 		mat.albedo_color = color
 		mat.metallic = 0.36
 		mat.roughness = 0.48
+		if power == 0:
+			Patina.apply(mat, Patina.BRONZE if color.r > color.b else Patina.CERAMIC)
 		mat.emission_enabled = power > 0
 		mat.emission = color
 		mat.emission_energy_multiplier = power
@@ -309,6 +313,8 @@ func update(delta: float, players: PackedVector2Array) -> void:
 		whale.rotation = Vector3(.16*sin(t),.16*cos(t)+.35,.09*cos(t*.7))
 		if j == 1:
 			whale.rotation.y = PI-.22
+	if p.song == 6:
+		hint_time = 0
 	if p.home > 0:
 		var beat := int(p.home/330.0)
 		if beat != ending:
@@ -324,6 +330,8 @@ func update(delta: float, players: PackedVector2Array) -> void:
 			][beat],5.3)
 
 func request_hint() -> void:
+	if p.song == 6:
+		return
 	hint = mini(hint+1,2)
 	hint_time = clock+12
 

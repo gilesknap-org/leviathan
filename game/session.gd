@@ -2,10 +2,11 @@ extends Node
 
 signal joined
 signal problem(message: String)
-signal sounded(index: int)
+signal sounded(index: int, played_string: int)
 
 # Bump on incompatible changes to RPCs, level geometry or snapshots.
-const PROTOCOL := "3"
+const PROTOCOL := "4.1"
+const Aerie = preload("res://aerie.gd")
 const VERSION_ERROR := "Update both PCs and the server to the same build."
 const PORT := 29418
 const SPAWN := [Vector2(-3, 5), Vector2(3, 5)]
@@ -91,8 +92,10 @@ func serve(path: String, port: int, reset_roles: bool, bind_ip: String) -> void:
 			var index: int = file.get_value("station","chapter",0)
 			if file.has_section_key("station","region"):
 				index = Campaign.REGIONS.find(file.get_value("station","region"))
-			elif index >= 2:
-				index += 1 # The original five chapters predate the nursery.
+			elif index >= 0 and index < Campaign.ALPHA_REGIONS.size():
+				index = Campaign.REGIONS.find(Campaign.ALPHA_REGIONS[index])
+			else:
+				index = -1
 			var state = file.get_value("station","passage",null)
 			if index < 0 or index >= Campaign.REGIONS.size() or not state is PackedInt32Array:
 				fail("Unrecognized campaign checkpoint")
@@ -153,14 +156,25 @@ func _connected() -> void:
 	# Keep the two-argument RPC so older clients can receive a clear refusal.
 	_claim.rpc_id(1, requested, PROTOCOL + ":" + token)
 
-func fail(message: String) -> void:
+func close_session() -> void:
 	if peer:
+		if multiplayer.multiplayer_peer == peer:
+			# Godot 4.5.1 clears an unbound callback for a bound tree_exited
+			# signal in release builds. Let the one-shot run before clearing.
+			var api := multiplayer
+			var parent := get_parent()
+			parent.remove_child(self)
+			api.multiplayer_peer = null
+			parent.add_child(self)
 		peer.close()
 		peer = null
 		present = 0
 	role = -1
 	deadline = 0
 	pending.clear()
+
+func fail(message: String) -> void:
+	close_session()
 	problem.emit(message)
 
 @rpc("any_peer", "reliable")
@@ -310,10 +324,12 @@ func activate(region: int) -> void:
 					enter(chapter+1)
 					_save()
 			return
+		# The duet may advance the shelf before the next position snapshot.
+		var played_string: int = passage.nearest(i,positions[i]) if passage is Aerie and passage.stage < 3 else -1
 		if passage.interact(i, positions):
 			_save()
 			for id in slots:
-				_chime.rpc_id(id, i)
+				_chime.rpc_id(id, i, played_string)
 		return
 	if positions[i].distance_to(PADS[i]) > 2.2:
 		return
@@ -322,11 +338,11 @@ func activate(region: int) -> void:
 	if not changed or _save():
 		print("TUNED ", tuned)
 		for id in slots:
-			_chime.rpc_id(id, i)
+			_chime.rpc_id(id, i, -1)
 
 @rpc("authority", "reliable")
-func _chime(index: int) -> void:
-	sounded.emit(index)
+func _chime(index: int, played_string: int) -> void:
+	sounded.emit(index, played_string)
 
 func _retire(id: int) -> void:
 	if peer and multiplayer.get_peers().has(id):

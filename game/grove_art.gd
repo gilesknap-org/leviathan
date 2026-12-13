@@ -1,5 +1,7 @@
 extends Node3D
 
+const Patina = preload("res://patina.gd")
+
 const Grove = preload("res://grove.gd")
 var data: Grove
 var rng := RandomNumberGenerator.new()
@@ -31,6 +33,8 @@ func dye(hex: String, glow := 0., metal := 0.) -> StandardMaterial3D:
 	m.albedo_color = Color(hex)
 	m.metallic = metal
 	m.roughness = .61
+	if hex in ["60384b","df7351","bf7746","144559"]:
+		Patina.apply(m, Patina.WOOD if metal == 0 else Patina.BRONZE if metal >= .5 else Patina.CERAMIC)
 	if glow > 0:
 		m.emission_enabled = true
 		m.emission = m.albedo_color
