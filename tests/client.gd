@@ -44,7 +44,13 @@ func pair(main: Node) -> void:
 	var net: Node = main.net
 	var role := int(main.args.has("--second"))
 	var key := KEY_J if role else KEY_K
+	var mouse := 1.25 + role
+	var controller := 0.75 + role
 	if main.args.has("--restart"):
+		if not is_equal_approx(view.mouse_speed.value, mouse) or not is_equal_approx(view.sensitivity.value, controller):
+			push_error("Separate look settings did not survive restart")
+			quit(1)
+			return
 		if view.controls.keys[4] != key or view.invert.button_pressed != bool(role):
 			push_error("Profile settings did not survive restart")
 			quit(1)
@@ -61,6 +67,11 @@ func pair(main: Node) -> void:
 		push_error("Pair failed to join: "+view.message.text)
 		quit(1)
 		return
+	if main.args.has("--first-run"):
+		view._open_settings()
+		view.mouse_speed.value = mouse
+		view.sensitivity.value = controller
+		view.resume.pressed.emit()
 	var focused := role == int(main.args.has("--restart"))
 	if not focused:
 		root.focus_exited.emit()

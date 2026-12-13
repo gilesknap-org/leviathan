@@ -283,9 +283,12 @@ func play() -> void:
 		_enter_region()
 		narration.show()
 	panel.hide()
+	# Joining can finish while the player is editing bindings.
+	if controls.visible:
+		_settings_mode(true)
 	hud.show()
 	stats.show()
-	if controls.window_focused:
+	if controls.window_focused and not adjusting:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	look = Vector2.ZERO
 	partner = Companion.new()
