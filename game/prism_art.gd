@@ -1,5 +1,7 @@
 extends Node3D
 
+const Patina = preload("res://patina.gd")
+
 var rng := RandomNumberGenerator.new()
 var ball := SphereMesh.new()
 var block := BoxMesh.new()
@@ -29,6 +31,8 @@ func dye(hex: String, glow: float = 0., metal: float = 0.) -> StandardMaterial3D
 	m.albedo_color = Color(hex)
 	m.metallic = metal
 	m.roughness = .42
+	if metal > 0:
+		Patina.apply(m, Patina.BRONZE if metal >= .5 else Patina.CERAMIC)
 	m.emission_enabled = glow > 0.
 	m.emission = m.albedo_color
 	m.emission_energy_multiplier = glow
