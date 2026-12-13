@@ -2,7 +2,28 @@ extends "res://../tests/city.gd"
 
 const Low = preload("res://lowstreet.gd")
 
-func run() -> void:
+const View = preload("res://lowstreet_view.gd")
+
+# Check the mask independently against the turning corners and sides.
+func sweep() -> bool:
+	var cells := {}
+	var pin := Low.pivot(Vector3i.ZERO,1)
+	for i in 181:
+		var a := PI*i/360.
+		for j in 101:
+			var t := 2.*j/100.-1.
+			for side: int in [-1,1]:
+				for point: Vector2 in [Vector2(side*1.32,t*4.32),Vector2(t*1.32,side*4.32)]:
+					var p := pin+(City.LANDING+point-pin).rotated(a)
+					var cell := Vector2i(((p-City.LANDING)/City.STEP).round())
+					cells[cell] = true
+	assert(cells.size()==Low.SWEEP.size())
+	for cell in Low.SWEEP:
+		assert(cells.has(cell))
+	return true
+
+func run() -> bool:
+	assert(sweep())
 	var g := Low.new()
 	for i in 101:
 		var p := City.stair(i*.01)
@@ -33,7 +54,7 @@ func run() -> void:
 	assert(g.interact(0,players))
 	g.apply(g.save_state())
 	assert(g.pose==Vector3i.ZERO)
-	graph(g,128)
-	solve(Low.new(),false)
-	solve(Low.new(),true)
-	quit()
+	assert(graph(g,128))
+	assert(solve(Low.new(),false,View))
+	assert(solve(Low.new(),true,View))
+	return true

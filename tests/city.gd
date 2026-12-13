@@ -4,14 +4,23 @@ const City = preload("res://city.gd")
 const STEP := 4.4/60.
 
 func _initialize() -> void:
-	run.call_deferred()
+	check.call_deferred()
 
-func run() -> void:
-	quit(1)
+func check() -> void:
+	# A failed assertion unwinds its function without setting the exit code.
+	quit(0 if run() else 1)
+
+func run() -> bool:
+	var upper := preload("res://highstreet.gd").new()
+	var lower := preload("res://lowstreet.gd").new()
+	assert(City.center(upper.goal)==City.center(lower.pose))
+	assert(upper.PUMP==City.stair(0))
+	assert(is_equal_approx(upper.height(upper.PUMP),lower.height(City.stair(0))))
+	return true
 
 # Every edge must be invertible, including at dead ends. Following successive
 # requests for a precise hint must lead out of every reachable cul-de-sac.
-func graph(g: City, count: int) -> void:
+func graph(g: City, count: int) -> bool:
 	g.plan()
 	assert(g.route.size()==count)
 	for start in g.route:
@@ -29,7 +38,12 @@ func graph(g: City, count: int) -> void:
 			var action := g.plan()
 			g.pose = g.travel(g.pose,action.x,action.y)
 
-func solve(g: City, restart: bool) -> void:
+	return true
+
+func solve(g: City, restart: bool, scenery: Script) -> bool:
+	var view := scenery.new() as Node3D
+	root.add_child(view)
+	view.build(g,int(restart))
 	var players: PackedVector2Array = g.checkpoint()
 	var cooldown := [0,0]
 	var resumed := {}
@@ -41,6 +55,12 @@ func solve(g: City, restart: bool) -> void:
 				g.interact(role,players)
 				cooldown[role] = tick+24
 		g.tick(players)
+		if tick%60==0 or g.victory:
+			view.update(1.,players)
+			view.prompt(players,"Use")
+			view.request_hint()
+			if g.victory:
+				assert(not view.caption().begins_with("HINT"))
 		var state := g.snapshot()
 		g.apply(state)
 		assert(g.snapshot()==state)
@@ -55,5 +75,7 @@ func solve(g: City, restart: bool) -> void:
 		if g.victory:
 			assert(g.pose==g.goal and g.stage==3)
 			print("City crossing in ",tick," ticks, ",resumed.size()," restarts")
-			return
+			view.free()
+			return true
 	assert(false,"Timed out at %s %s" % [g.snapshot(),players])
+	return false
