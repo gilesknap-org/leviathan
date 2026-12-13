@@ -157,9 +157,14 @@ func _connected() -> void:
 
 func close_session() -> void:
 	if peer:
-		# Release RPC node caches while Session is still in the scene tree.
 		if multiplayer.multiplayer_peer == peer:
-			multiplayer.multiplayer_peer = null
+			# Godot 4.5.1 clears an unbound callback for a bound tree_exited
+			# signal in release builds. Let the one-shot run before clearing.
+			var api := multiplayer
+			var parent := get_parent()
+			parent.remove_child(self)
+			api.multiplayer_peer = null
+			parent.add_child(self)
 		peer.close()
 		peer = null
 		present = 0
