@@ -4,6 +4,11 @@ const Session = preload("res://session.gd")
 const Companion = preload("res://companion.gd")
 const NAMES := ["Human", "Robot"]
 var net: Session
+var shore := preload("res://shore.gd").new()
+const Echoes = preload("res://echoes.gd")
+var echoes: Echoes
+var atrium: Node3D
+var narration := Label.new()
 var score := preload("res://score.gd").new()
 var walked := 0.0
 var exit_until := 0
@@ -36,7 +41,7 @@ func start(session: Session, args: Dictionary) -> void:
 	score.setup()
 	prefs.load("user://player.cfg")
 	identity = prefs.get_value("player", "key", Crypto.new().generate_random_bytes(16).hex_encode())
-	add_child(preload("res://shore.gd").new())
+	add_child(shore)
 	add_child(instruments)
 	instruments.build(Session.PADS)
 	add_child(camera)
@@ -44,6 +49,12 @@ func start(session: Session, args: Dictionary) -> void:
 	camera.position = Vector3(0, 1.62, 5)
 	add_child(layer)
 	make_menu()
+	layer.add_child(narration)
+	style_label(narration,18)
+	narration.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	narration.offset_top = 72
+	narration.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	narration.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	style_label(hud, 19)
 	style_label(stats, 15)
 	hud.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -58,8 +69,13 @@ func start(session: Session, args: Dictionary) -> void:
 	menu("")
 	if args.has("--preview"):
 		net.role = int(args["--preview"])
+		net.story = args.has("--story")
+		net.passage.stage = int(args.get("--stage",0))
 		net.present = 3
 		net.predicted = Session.SPAWN[net.role]
+		if net.story:
+			net.predicted = Vector2(-1, 5 - 32 * net.passage.stage)
+			net.positions[net.role] = net.predicted
 		net.positions[1-net.role] = net.predicted + Vector2(1.1, -3.2)
 		net.angles[1-net.role] = Vector2(PI-0.3,0)
 		play()
@@ -87,7 +103,7 @@ func make_menu() -> void:
 	title.add_theme_font_size_override("font_size", 31)
 	col.add_child(title)
 	var subtitle := Label.new()
-	subtitle.text = "TIDAL OBSERVATORY    /    Calibration"
+	subtitle.text = "EXPEDITION    /    Connect to host"
 	subtitle.modulate = Color("7defdc")
 	col.add_child(subtitle)
 	address.placeholder_text = "Server IP or hostname"
@@ -127,6 +143,17 @@ func _slider(parent: Control, slider: HSlider, title: String, low: float, high: 
 
 func menu(text: String) -> void:
 	active = false
+	if atrium:
+		remove_child(atrium)
+		atrium.queue_free()
+		atrium = null
+		echoes = null
+		add_child(shore)
+	instruments.show()
+	score.set_stage(0)
+	narration.hide()
+	camera.position = Vector3(0,1.62,5)
+	camera.rotation = Vector3.ZERO
 	if partner:
 		partner.queue_free()
 		partner = null
@@ -159,6 +186,16 @@ func _join(i: int) -> void:
 
 func play() -> void:
 	active = true
+	exit_until = 0
+	if net.story:
+		remove_child(shore)
+		instruments.hide()
+		atrium = preload("res://atrium.gd").new()
+		add_child(atrium)
+		echoes = Echoes.new()
+		atrium.add_child(echoes)
+		echoes.build(net.passage,net.role)
+		narration.show()
 	panel.hide()
 	hud.show()
 	stats.show()
@@ -174,6 +211,10 @@ func world(pos: Vector2) -> Vector3:
 	return Vector3(pos.x,0,pos.y)
 
 func _note(i: int) -> void:
+	if echoes:
+		instruments.sounders[i].global_position = world(net.positions[i])+Vector3.UP*1.5
+	else:
+		instruments.sounders[i].position = world(Session.PADS[i])+Vector3.UP*1.45
 	instruments.ring(i)
 	last_note = ["Amber • low tone", "Jade • high tone"][i]
 	note_until = Time.get_ticks_msec() + 1400
@@ -193,9 +234,11 @@ func _input(event: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if event.is_action_pressed("ui_cancel") or (event is InputEventJoypadButton and event.button_index == JOY_BUTTON_START):
 		if Time.get_ticks_msec() < exit_until:
-			net.fail("Disconnected. Rejoin with your original role.")
+			net.fail("Disconnected. Choose a role to rejoin.")
 		else:
 			exit_until = Time.get_ticks_msec()+2400
+	elif echoes and ((event is InputEventKey and event.physical_keycode == KEY_H) or (event is InputEventJoypadButton and event.button_index == JOY_BUTTON_Y)):
+		echoes.request_hint()
 	elif (event is InputEventKey and event.physical_keycode == KEY_E) or (event is InputEventJoypadButton and event.button_index == JOY_BUTTON_A):
 		net.activate.rpc_id(1)
 
@@ -239,6 +282,7 @@ func _process(delta: float) -> void:
 	camera.position = camera.position.lerp(world(net.predicted)+Vector3.UP*1.62, blend)
 	camera.rotation = Vector3(look.y,look.x,0)
 	partner.visible = net.present == 3
+	partner.down = net.story and net.passage.health[other] == 0
 	var target := world(net.positions[other])
 	partner.speed = minf(4.4,partner.position.distance_to(target)*14)
 	partner.position = partner.position.lerp(target, blend)
@@ -247,6 +291,11 @@ func _process(delta: float) -> void:
 	var device := "Keyboard + mouse" if pad < 0 else Input.get_joy_name(pad)
 	stats.text = "%s    /    %s    /    %d fps" % [NAMES[i], device, Engine.get_frames_per_second()]
 	var key := "E" if pad < 0 else "A"
+	if echoes:
+		echoes.update(delta, net.positions)
+		narration.text = echoes.caption()
+		stats.text += "    /    Hint  " + ("H" if pad < 0 else "Y")
+		score.set_stage(net.passage.stage+1)
 	var color: String = ["amber", "jade"][i]
 	var close := net.predicted.distance_to(Session.PADS[i]) < 2.2
 	if Time.get_ticks_msec() < exit_until:
@@ -255,6 +304,8 @@ func _process(delta: float) -> void:
 		hud.text = "Waiting for server…"
 	elif net.present != 3:
 		hud.text = "Waiting for your companion"
+	elif echoes:
+		hud.text = echoes.prompt(net.positions,key)
 	elif Time.get_ticks_msec() < note_until:
 		hud.text = last_note
 	elif net.tuned == 3:
@@ -265,3 +316,7 @@ func _process(delta: float) -> void:
 		hud.text = "[ %s ]    Sound the %s beacon" % [key,color]
 	else:
 		hud.text = "Approach the %s beacon straight ahead" % color
+
+func _exit_tree() -> void:
+	if not shore.get_parent():
+		shore.free()

@@ -8,7 +8,7 @@ var batches := {}
 var sweeps := {}
 var counts := {}
 var heart := Node3D.new()
-var pulse := OmniLight3D.new()
+var pulse: OmniLight3D
 var elapsed := 0.0
 var slate := finish("153142", 0.36)
 var tile := finish("39616b", 0.22)
@@ -20,6 +20,8 @@ var mint := finish("55ffec", 0.1, 2.6)
 var lilac := finish("b999ff", 0.1, 2.7)
 var rose := finish("ff526a", 0.1, 3.5)
 var wall := finish("211d3c", 0.05)
+var frond := finish("28b697", 0.12, .23)
+var scarlet := finish("ef5845", 0.12, .27)
 var fin := finish("166478", 0.2)
 var bone: ShaderMaterial
 var nerve: ShaderMaterial
@@ -214,7 +216,7 @@ func atmosphere() -> void:
 	void fragment(){
 		float d=max(0.,dot(NORMAL,VIEW));
 		ALBEDO=vec3(.23,.79,1.)*(.8+.2*sin(TIME+local.y*6.));
-		ALPHA=.115*d*d*smoothstep(-.5,.2,local.y);
+		ALPHA=.26*d*d*smoothstep(-.5,.12,local.y);
 	}""")
 	pollen = paint("""
 	render_mode unshaded;
@@ -229,8 +231,20 @@ func causeway() -> void:
 		var z := -3.0-32*i
 		var glow: Material = [mint,lilac,amber][i]
 		var light: String = ["ffce88","957aff","ffac58"][i]
-		lamp(Vector3(-4,6,z+2),light,3.8,18)
+		# Local shafts cast actor shadows even below the closed canopy.
+		var shaft := SpotLight3D.new()
+		shaft.position = Vector3(-5,12,z+4)
+		shaft.look_at_from_position(shaft.position,Vector3(0,0,z),Vector3.UP)
+		shaft.light_color = Color(light)
+		shaft.light_energy = 6.0
+		shaft.spot_range = 27
+		shaft.spot_angle = 43
+		shaft.spot_attenuation = 1.2
+		shaft.shadow_enabled = true
+		add_child(shaft)
+		lamp(Vector3(-4,6,z+2),light,2.8,18)
 		lamp(Vector3(7,3,z-5),["46ffef","529aff","ff7f65"][i],2.5,14)
+		lamp(Vector3(0,4,z-15),light,1.55,13)
 		var length := 10 if i == 2 else 12
 		paving(20,20,z,glow)
 		paving(6,length,z-10-length*0.5,glow)
@@ -294,7 +308,7 @@ func vault() -> void:
 			var tint := Color("42ecdf") if z > -22 else (Color("a771ff") if z > -55 else Color("ff9065"))
 			for k in 33:
 				var t := k/32.0
-				var a := lerpf(-.59,1.68,t)
+				var a := lerpf(-.82,1.68,t)
 				var p := Vector3(s*(span*cos(a)+1.8),3+high*sin(a),z-5.6*t+2.4*sin(PI*t))
 				var w := 2.25*pow(1.0-t,.62)+.08
 				path.append(p)
@@ -342,9 +356,31 @@ func organ_pipe(s: int, z: float, x: float) -> void:
 		piece(blocks,amber,p-Vector3(s*1.1,2.1,0),Vector3(.09,2.55,.09),rot)
 		piece(bead,ivory,p,Vector3(1,2.5,1))
 		if i==0:
+			for j in 4:
+				var start := p+Vector3(-s*.92,-.55,rng.randf_range(-1,1))
+				garland(start,s,rng.randf_range(3,9))
 			var q := p+Vector3.UP*1.46
 			ring(brass,q,1.38,.085)
 			piece(bead,amber,q,Vector3(.52,.88,.52))
+
+# Trailing fronds favour the warmest, inward-facing side of the organ pipes.
+func garland(start: Vector3, s: int, length: float) -> void:
+	var path := PackedVector3Array()
+	var phase := rng.randf_range(0,TAU)
+	for j in 17:
+		var t := j/16.0
+		var p := start+Vector3(-s*(.42+.35*sin(phase+t*6)), -length*t, .61*cos(t*5+phase))
+		path.append(p)
+		var side := 1 if j%2 else -1
+		var span := rng.randf_range(.6,1.7)*(1.1-t*.69)
+		var d := Vector3(-s*.29, .38-t*.67, side*.85)*span
+		var mat := frond if j%3 else fin
+		if j < 3 and phase > 3.7:
+			mat = scarlet
+		tube(mat,[p,p+d*.5+Vector3.UP*.15,p+d-Vector3.UP*.31],[.035,.22*span,.01],.4,5)
+		if j%5==0:
+			piece(bead,amber if phase>3.7 else mint,p+Vector3(-s*.15,0,.03),Vector3(.09,.26,.09))
+	tube(fin,path,[.048],1,5)
 
 func garden(p: Vector3, s: int) -> void:
 	piece(bead,slate,p,Vector3(6,7,6))
@@ -369,8 +405,8 @@ func choir() -> void:
 	void fragment(){
 		float rim=pow(1.-abs(dot(NORMAL,VIEW)),2.);
 		float flash=pow(.5+.5*sin(rest.y*3.4-TIME*2.+rest.z*.6),4.);
-		ALBEDO=COLOR.rgb*.4;
-		EMISSION=COLOR.rgb*(.45+rim*2.6+flash*.65+COLOR.a*1.5);
+		ALBEDO=COLOR.rgb*.15;
+		EMISSION=pow(COLOR.rgb,vec3(2.2))*(.32+rim*1.35+flash*.32+COLOR.a*.85);
 	}""")
 	for j in 19:
 		var s := 1 if j%2 else -1
@@ -461,7 +497,7 @@ func sanctum() -> void:
 		float wave=.5+.5*sin(rest.y*2.6-rest.x*.8-TIME*2.);
 		float pulse=pow(max(0.,cos(TIME*2.65)),5.);
 		ALBEDO=COLOR.rgb;
-		EMISSION=COLOR.rgb*(.75+rim*2.8+wave*.38+pulse*.95)+vec3(1.,.42,.08)*rim;
+		EMISSION=pow(COLOR.rgb,vec3(2.2))*(.58+rim*2.1+wave*.44+pulse*.9)+vec3(.9,.26,.04)*rim;
 	}""")
 	# Asymmetric lobes spiral to one common apex, wrapped in fine capillaries.
 	for i in 9:

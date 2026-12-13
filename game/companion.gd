@@ -1,5 +1,7 @@
 extends Node3D
 
+var down := false
+var kneel := 0.0
 var speed: float = 0.0
 var pitch: float = 0.0
 
@@ -213,11 +215,13 @@ func _process(delta: float) -> void:
 	var breath := sin(_time*2.3) * (1.0-_stride)
 	var reach := .275 * _stride
 	var step := sin(_phase)
-	var drop := .8 - sqrt(.64 - reach*reach*step*step)
+	kneel = move_toward(kneel,1.0 if down else 0.0,delta*2.0)
+	var drop := .44*kneel + .8 - sqrt(.64 - reach*reach*step*step)
 	_body.position.y = .9 - drop + .006*breath
+	_body.rotation.x = -0.68*kneel
 	_body.rotation.y = .095*step*_stride
 	_body.rotation.z = .028*cos(_phase)*_stride
-	_head.rotation.x = clampf(pitch,-.84,.84) + .018*breath
+	_head.rotation.x = lerpf(clampf(pitch,-.84,.84),-.6,kneel) + .018*breath
 	_head.rotation.y = -.075*step*_stride + .055*sin(_time*1.35)*(1.0-_stride)
 	for i in 2:
 		var s := float(i*2-1)

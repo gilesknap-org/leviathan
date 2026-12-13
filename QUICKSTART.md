@@ -13,3 +13,9 @@ The server saves to Godot's user data directory. Supply `--save=/absolute/path/r
 ## Build and test
 
 Use Godot 4.5.1 standard with matching Linux and Windows export templates. From the repository root run `tests/build.sh`. Both standalone executables land in `dist/`. Set `GODOT` to the engine path if it isn't called `godot`. Run `python3 tests/network.py` on Linux, or `BUILD=dist/Leviathan.x86_64 python3 tests/network.py` to test the export. Tests use temporary saves and a loopback port.
+
+## Story build
+
+Calibration is the default. Only start the separate story save when you want to see the adventure. Run `./Leviathan.x86_64 --headless -- --server --story` instead of the calibration server. Use the same clients and controls. H or Y reveals one hint at a time.
+
+The first story passage is playable. Later regions are still in development. To run the two automated players through the current passage with simulated Wi-Fi loss, use `STORY=1 python3 tests/network.py`. The recovery and interface tests run with `godot --headless --path game --script ../tests/recovery.gd` and `godot --headless --path game --script ../tests/ui.gd`.

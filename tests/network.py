@@ -4,6 +4,7 @@ import socket
 import subprocess
 import tempfile
 import time
+from link import Link
 from pathlib import Path
 
 processes = []
@@ -39,10 +40,27 @@ def stop(item):
     proc.wait(timeout=4)
 
 
+def passage():
+    host = launch("story", "--server", "--bind=127.0.0.1", "--story", f"--save={work}/story.cfg")
+    wait_for(host, "LISTENING")
+    link = Link(port)
+    link.start()
+    pair = [launch("player0", "--probe", "--role=0"),
+            launch("player1", "--probe", "--role=1", f"--port={link.port}")]
+    for member in pair:
+        wait_for(member, "FINISHED", 65)
+    assert link.lost > 0
+    print("Simulated loss:", link.lost, "datagrams")
+    stop(host)
+
+
 def exercise():
     server = ("--server", "--bind=127.0.0.1", f"--save={work}/save.cfg")
     host = launch("server", *server)
     wait_for(host, "LISTENING")
+    first = launch("mistake", "--probe", "--role=1", "--profile=" + "0"*32)
+    wait_for(first, "ACCEPT 1")
+    stop(first)
     human = launch("human", "--probe", "--role=0")
     wait_for(human, "STATE 1 0 (-3.0, -")
     assert "TUNED" not in host[1].read_text()
@@ -77,7 +95,7 @@ with tempfile.TemporaryDirectory() as directory:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
     try:
-        exercise()
+        passage() if os.getenv("STORY") else exercise()
     finally:
         for item in processes:
             stop(item)

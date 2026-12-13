@@ -15,6 +15,8 @@ var present := 0
 var tuned := 0
 var role := -1
 var hosting := false
+var story := false
+var passage := preload("res://passage.gd").new()
 var slots := [0, 0]
 var keys := ["", ""]
 var save_path := ""
@@ -36,7 +38,11 @@ func _ready() -> void:
 	multiplayer.peer_disconnected.connect(_left)
 	multiplayer.connected_to_server.connect(_connected)
 	multiplayer.connection_failed.connect(fail.bind("Could not reach the server"))
-	multiplayer.server_disconnected.connect(fail.bind("Connection lost. Rejoin to resume."))
+	multiplayer.server_disconnected.connect(_server_lost)
+
+func _server_lost() -> void:
+	if peer:
+		fail("Connection lost. Rejoin to resume.")
 
 func serve(path: String, port: int, reset_roles: bool, bind_ip: String) -> void:
 	hosting = true
@@ -45,6 +51,12 @@ func serve(path: String, port: int, reset_roles: bool, bind_ip: String) -> void:
 	var file := ConfigFile.new()
 	var result := file.load(path)
 	if result == OK:
+		if file.get_value("station", "story", false) != story:
+			fail("Choose a separate save for this game mode")
+			return
+		if story:
+			passage.apply(file.get_value("station","passage"))
+			positions = passage.checkpoint()
 		tuned = file.get_value("station", "tuned", 0)
 		for i in 2:
 			keys[i] = file.get_value("roles", str(i), "")
@@ -57,7 +69,7 @@ func serve(path: String, port: int, reset_roles: bool, bind_ip: String) -> void:
 		return
 	peer = ENetMultiplayerPeer.new()
 	peer.set_bind_ip(bind_ip)
-	if peer.create_server(port, 4) != OK:
+	if peer.create_server(port, 8) != OK:
 		fail("Cannot bind UDP port %s" % port)
 		return
 	multiplayer.multiplayer_peer = peer
@@ -66,6 +78,16 @@ func serve(path: String, port: int, reset_roles: bool, bind_ip: String) -> void:
 func _save() -> bool:
 	var file := ConfigFile.new()
 	file.set_value("station", "tuned", tuned)
+	file.set_value("station", "story",story)
+	if story:
+		var data := passage.snapshot()
+		# Restore the encounter at rest. Keep solved mechanisms and defeated enemies.
+		data[5] = 0
+		data[6] = 4
+		data[7] = 4
+		data[8] = 0
+		data[9] = 0
+		file.set_value("station","passage",data)
 	for i in 2:
 		file.set_value("roles", str(i), keys[i])
 	var path := ProjectSettings.globalize_path(save_path)
@@ -124,7 +146,7 @@ func _claim(choice: int, identity: String) -> void:
 	slots[choice] = id
 	last_seen[choice] = -STALE_MS
 	acknowledgements[choice] = 0
-	_accepted.rpc_id(id, choice, positions, tuned)
+	_accepted.rpc_id(id, choice, positions, tuned, passage.snapshot() if story else PackedInt32Array())
 	print("JOIN ", choice)
 
 @rpc("authority", "reliable")
@@ -132,7 +154,10 @@ func _denied(message: String) -> void:
 	fail.call_deferred(message)
 
 @rpc("authority", "reliable")
-func _accepted(choice: int, state: PackedVector2Array, progress: int) -> void:
+func _accepted(choice: int, state: PackedVector2Array, progress: int, data: PackedInt32Array) -> void:
+	story = not data.is_empty()
+	if story:
+		passage.apply(data)
 	role = choice
 	last_sync = Time.get_ticks_msec()
 	sequence = 0
@@ -152,7 +177,9 @@ func _left(id: int) -> void:
 		present &= ~(1 << i)
 		print("LEFT ", i)
 
-func _move(pos: Vector2, direction: Vector2) -> Vector2:
+func _move(pos: Vector2, direction: Vector2, index: int) -> Vector2:
+	if story:
+		return passage.move(pos, direction * SPEED * STEP, index)
 	var next := (pos + direction * SPEED * STEP).clamp(Vector2(-6.6,-8.6), Vector2(6.6,6.6))
 	for pad: Vector2 in PADS:
 		if next.distance_to(pad) < 0.72:
@@ -166,7 +193,7 @@ func control(direction: Vector2, look: Vector2) -> void:
 	pending.push_back(direction)
 	if pending.size() > 120:
 		pending.pop_front()
-	predicted = _move(predicted, direction)
+	predicted = _move(predicted, direction,role)
 	_input_frame.rpc_id(1, sequence, direction, look)
 
 @rpc("any_peer", "call_remote", "unreliable_ordered", 1)
@@ -192,31 +219,46 @@ func _physics_process(_delta: float) -> void:
 			present |= 1 << i
 	for i in 2:
 		if slots[i] and now - last_seen[i] < 200:
-			positions[i] = _move(positions[i], inputs[i])
+			positions[i] = _move(positions[i], inputs[i],i)
+	if story and present == 3:
+		var before := [passage.opened,passage.stage,passage.victory]
+		passage.tick(positions)
+		if before != [passage.opened,passage.stage,passage.victory]:
+			_save()
 	if ticks % 3 == 0:
 		for i in 2:
 			if slots[i]:
-				_sync.rpc_id(slots[i], positions, angles, present, tuned, acknowledgements[i])
+				_sync.rpc_id(slots[i], positions, angles, present, tuned, acknowledgements[i], passage.snapshot() if story else PackedInt32Array())
 
 @rpc("authority", "call_remote", "unreliable_ordered", 2)
-func _sync(state: PackedVector2Array, facing: PackedVector2Array, online: int, progress: int, ack: int) -> void:
+func _sync(state: PackedVector2Array, facing: PackedVector2Array, online: int, progress: int, ack: int, data: PackedInt32Array) -> void:
 	if role < 0:
 		return
 	last_sync = Time.get_ticks_msec()
 	positions = state
 	angles = facing
+	if story:
+		passage.apply(data)
 	present = online
 	tuned = progress
 	while pending.size() > maxi(0, sequence-ack):
 		pending.pop_front()
 	predicted = positions[role]
 	for motion in pending:
-		predicted = _move(predicted, motion)
+		predicted = _move(predicted, motion,role)
 
 @rpc("any_peer", "reliable")
 func activate() -> void:
 	var i := slots.find(multiplayer.get_remote_sender_id())
-	if not hosting or i < 0 or present != 3 or positions[i].distance_to(PADS[i]) > 2.2:
+	if not hosting or i < 0 or present != 3:
+		return
+	if story:
+		if passage.interact(i, positions):
+			_save()
+			for id in slots:
+				_chime.rpc_id(id, i)
+		return
+	if positions[i].distance_to(PADS[i]) > 2.2:
 		return
 	var changed := (tuned & (1 << i)) == 0
 	tuned |= 1 << i
