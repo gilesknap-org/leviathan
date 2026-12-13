@@ -10,7 +10,7 @@ const MARKET := [
 	"#####.......#",
 	"...........##",
 	"#######....##",
-	"#####..##..##",
+	"#########..##",
 	"#########.###",
 	"#########.###",
 	"#########.###",
@@ -18,7 +18,7 @@ const MARKET := [
 const ENTRY := Vector2(4,9)
 const PIER := Vector2(-19,-15)
 # Union of cells swept by a right hand quarter circle about the point one
-# cell starboard of the forward axle. Hull half extents 1.30 m and 4.30 m.
+# cell starboard of the forward axle. Hull and clearance half extents 1.32 m and 4.32 m.
 # Mirror for port. For reverse, inspect the forward sweep from the other end.
 const SWEEP := [
 	Vector2i(1,-3),
@@ -85,7 +85,7 @@ func valid(p: Vector2, role: int) -> bool:
 		return true
 	if stage==3 and absf(p.y-PIER.y)<1.27 and absf(p.x-PIER.x)<3.4:
 		return true
-	if absf(p.x-4)<1.14 and p.y>=6 and p.y<=9:
+	if absf(p.x-4)<1.14 and p.y>=7.1 and p.y<=9:
 		return true
 	if stage==3 and absf(p.x+19)<3.1 and p.y>=-15 and p.y<=-12:
 		return role or local(p).y>1.96 or absf(local(p).x)>1.58
