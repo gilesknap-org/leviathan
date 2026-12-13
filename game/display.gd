@@ -199,8 +199,12 @@ func make_menu() -> void:
 	col.add_child(leave)
 
 func _capture_after_switch() -> void:
-	if active and not adjusting and get_window().has_focus() and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if not active or adjusting or not get_window().has_focus():
+		return
+	# A failed X11 grab can leave Godot reporting capture. Force a fresh grab.
+	if DisplayServer.get_name() == "X11":
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _slider(parent: Control, slider: HSlider, title: String, low: float, high: float, initial: float) -> void:
 	var label := Label.new()
@@ -402,7 +406,10 @@ func _input(event: InputEvent) -> void:
 	if not event.is_pressed() or event.is_echo():
 		return
 	if event is InputEventMouseButton:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			_capture_after_switch()
+		elif Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if echoes and controls.pressed(event,5):
 		echoes.request_hint()
 	elif controls.pressed(event,4):
