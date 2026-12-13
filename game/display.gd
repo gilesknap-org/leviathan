@@ -301,7 +301,7 @@ func _input(event: InputEvent) -> void:
 	if not active:
 		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		_turn(event.relative * 0.002)
+		_turn(event.relative * 0.004)
 	if not event.is_pressed() or event.is_echo():
 		return
 	if event is InputEventKey or event is InputEventMouseButton:
