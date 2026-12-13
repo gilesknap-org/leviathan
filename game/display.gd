@@ -175,7 +175,10 @@ func make_menu() -> void:
 	get_window().focus_exited.connect(func():
 		if active:
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE)
-	get_window().focus_entered.connect(_capture_after_switch)
+	get_window().focus_entered.connect(func():
+		# X11 may still be releasing the previous window’s pointer grab.
+		# Connecting the method lets Godot drop it if the view closes first.
+		get_tree().create_timer(.12).timeout.connect(_capture_after_switch))
 	var settings := Button.new()
 	settings.text = "Controls and sound"
 	settings.pressed.connect(func():
@@ -196,8 +199,6 @@ func make_menu() -> void:
 	col.add_child(leave)
 
 func _capture_after_switch() -> void:
-	# X11 may still be releasing the previous window’s pointer grab.
-	await get_tree().create_timer(.12).timeout
 	if active and not adjusting and get_window().has_focus() and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
