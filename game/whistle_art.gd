@@ -540,11 +540,11 @@ func animate(delta: float, data: W) -> void:
 			var hit := playing and slot == i and beat >= 0 and beat < (16 if data.stage == 3 else 8)
 			var mark := data.mark(showing,i,playing)
 			var tint := 0
-			match mark:
-				"×": tint = 3
-				"Bird": tint = 2
-				"–": tint = 1
-			if mark.ends_with("?") and showing == 1:
+			if mark == "×" or mark.begins_with("="):
+				tint = 3
+			elif mark.begins_with("Bird"):
+				tint = 2
+			elif mark == "–" or (mark.ends_with("?") and showing == 1):
 				tint = 1
 			words[j].text = mark
 			words[j].modulate = Color("fff4d5") if not hit else Color("61ffec")

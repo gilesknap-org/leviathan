@@ -6,7 +6,7 @@ const RATE := 16000
 var clips: Array[AudioStreamWAV] = []
 var last := -1
 var previous := PackedInt32Array([-1,-1])
-var preview_delay := 0.
+var preview_delay := [0.,0.]
 
 func _ready() -> void:
 	for voice in 3:
@@ -62,18 +62,32 @@ func sound(voice: int, key: int, level: float, cents := 0.) -> void:
 	player.play()
 
 func advance(delta: float, data: W) -> void:
-	preview_delay -= delta
 	for role in 2:
-		if previous[role] == data.cursor[role]:
+		preview_delay[role] -= delta
+		if previous[role] == data.cursor[role] or preview_delay[role] > 0:
 			continue
 		previous[role] = data.cursor[role]
-		if data.cursor[role] >= 0 and preview_delay <= 0:
-			if role == 0:
+		if data.cursor[role] >= 0:
+			if data.stage == 2:
+				var lane := data.held[role]
+				var note := data.value(1,0,lane)
+				var slot := data.value(1,1,lane)
+				if note >= 0:
+					sound(REED,W.KEYS[note],-16)
+				if slot >= 0:
+					var bird := data.bird_note(slot)
+					if bird < 0 and data.unison(slot,note) >= 0:
+						bird = note
+					if bird >= 0:
+						sound(BIRD,W.KEYS[bird],-16)
+					elif note < 0:
+						sound(REED,64,-22)
+			elif role == 0:
 				sound(REED,W.KEYS[data.cursor[0]],-16)
 			else:
 				var note := data.player_note(data.bar(),data.cursor[1])
 				sound(BIRD,W.KEYS[note] if note >= 0 else 64,-22)
-			preview_delay = .12
+			preview_delay[role] = .12
 	var beat := data.beat_index()
 	if beat == last:
 		return
@@ -90,6 +104,6 @@ func advance(delta: float, data: W) -> void:
 			sound(BIRD,W.KEYS[note]+12,-21,-7.)
 			sound(REED,W.KEYS[note],-20,9.)
 	if answer >= 0:
-		sound(BIRD,W.KEYS[answer]+12,-16)
+		sound(BIRD,W.KEYS[answer]+(0 if b == 1 else 12),-16)
 	if data.stage == 3 and beat == 13:
 		sound(TAPE,69,-18)
