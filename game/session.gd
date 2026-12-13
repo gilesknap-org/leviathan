@@ -5,7 +5,7 @@ signal problem(message: String)
 signal sounded(index: int)
 
 # Bump on incompatible changes to RPCs, level geometry or snapshots.
-const PROTOCOL := "7"
+const PROTOCOL := "8"
 const VERSION_ERROR := "Update both PCs and the server to the same build."
 const PORT := 29418
 const SPAWN := [Vector2(-3, 5), Vector2(3, 5)]
