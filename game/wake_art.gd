@@ -25,6 +25,7 @@ var droplets: Array[MeshInstance3D] = []
 var tips: Array[MeshInstance3D] = []
 var names: Array[Label3D] = []
 var guide: Label3D
+var hinge_pin: Node3D
 var flood: MeshInstance3D
 var bell: Node3D
 var baffle: Node3D
@@ -344,10 +345,12 @@ func prow(s: int) -> void:
 		var loc := Wake.footprint(int(s>0),lane)
 		var path := group(root)
 		deck(path,loc.x,-20,3.3 if lane == 0 else 3.,7,TEAL)
-		socket(path,at(loc,0),JADE if s > 0 else AMBER)
-		for i in 10:
-			var a := Vector3(loc.x,.04,-16.9-i*.41)
-			shape(path,orb,a,Vector3(1.67,.05,.15),COPPER)
+		for reach in 2:
+			var point := Wake.footprint(int(s>0),lane+2*reach)
+			socket(path,at(point,0),JADE if s > 0 else AMBER,.86 if reach else 1.23)
+			for notch in 2-reach:
+				var a := Vector3(loc.x,.04,point.y+1.4+notch*.24)
+				shape(path,orb,a,Vector3(1.67,.05,.15),PEARL,.65)
 		cast(path)
 	var port := group(self,Vector3(4.95*s,0,-26))
 	ports.append(port)
@@ -361,6 +364,17 @@ func assemble() -> void:
 	for i in 2:
 		wing(i)
 		prow(2*i-1)
+	# A private travelling pin between my two rails reads the other
+	# player's line. One band at the near stop, two at the far stop.
+	hinge_pin = group(self)
+	var dye: Color = COLORS[role]
+	ring(hinge_pin,UP*1.12,.38,.094,COPPER).rotation.x = PI/2
+	shape(hinge_pin,orb,UP*1.12,Vector3.ONE*.39,dye,2.)
+	for side in [-1,1]:
+		for j in 5:
+			var vane := shape(hinge_pin,orb,Vector3(side*(.48+j*.23),1.12-j*.09,0),Vector3(.25,.74-j*.1,.13),dye,.55)
+			vane.rotation.z = -.73*side
+	cast(hinge_pin)
 	span = group(self,UP*.029)
 	deck(span,0,-24.5,9.9,16,TEAL)
 	for i in 32:
@@ -389,7 +403,7 @@ func assemble() -> void:
 	for i in 20:
 		pipes.append(shape(self,orb,Vector3.ZERO,Vector3.ONE*.115,JADE,1.8))
 	for i in 2:
-		strands.append(shape(self,box,Vector3.ZERO,Vector3.ONE,COLORS[i],1.5))
+		strands.append(shape(self,box,Vector3.ZERO,Vector3.ONE,COLORS[1-i],1.5))
 	for i in 26:
 		droplets.append(shape(self,orb,Vector3.ZERO,Vector3.ONE*.18,FOAM,2.4))
 	for i in 2:
@@ -527,10 +541,14 @@ func preview(w: Wake, players: PackedVector2Array, path: PackedVector3Array) -> 
 				tip.scale = Vector3.ONE*(1.+.14*sin(clock*4.+i))
 
 func guardian(w: Wake, path: PackedVector3Array, phase: float) -> void:
+	hinge_pin.visible = w.stage == Wake.PROW and w.hinge(role) != Wake.EMPTY
+	if hinge_pin.visible:
+		var site := Wake.footprint(role,2*w.hinge(role))
+		hinge_pin.position = Vector3((2*role-1)*3.75,.08*sin(clock*2),site.y)
 	core.visible = w.stage < Wake.HOME
 	thread.visible = w.stage < Wake.PROW
 	for i in 2:
-		strands[i].visible = w.stage == Wake.PROW and w.prints[i] != Wake.EMPTY
+		strands[i].visible = w.stage == Wake.PROW and w.prints[1-i] != Wake.EMPTY
 	if not core.visible:
 		return
 	var destination := Vector3(0,.12,-22)
@@ -558,14 +576,15 @@ func guardian(w: Wake, path: PackedVector3Array, phase: float) -> void:
 		shutters[i].position.y = -13.*smoothstep(.78,1.,phase) if i == w.stage and w.fits() else 0.
 	for i in 2:
 		var angle := .18*sin(clock*1.46+i*.6)-.12
+		var fold := w.stage == Wake.PROW and w.folded(i)
 		if w.stage == Wake.PROW:
-			angle = [.32,-.75,-.09][w.prints[i]+1]+.04*sin(clock)
+			angle = (-.75 if fold else .32)+.04*sin(clock)
+			fins[i].position.z = [-1.4,-3.,.9][w.hinge(i)+1]
 		fins[i].rotation.z = angle*(2*i-1)
-		var fold := w.stage == Wake.PROW and w.prints[i] == Wake.INSIDE
 		fins[i].rotation.y = (2*i-1)*(1.51 if fold else .22*sin(clock*.85)+.26*phase)
 		if strands[i].visible:
 			var source := core.transform*fins[i].transform*Vector3((2*i-1)*7.,0.,0.)
-			var end := tips[i].position
+			var end := tips[1-i].position
 			strands[i].position = source.lerp(end,.5)
 			strands[i].quaternion = Quaternion(Vector3.BACK,source.direction_to(end))
 			strands[i].scale = Vector3(.075,.075,source.distance_to(end))

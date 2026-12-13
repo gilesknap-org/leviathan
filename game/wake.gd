@@ -6,7 +6,9 @@ const WINDS := Horizon.WINDS
 enum { DAWN, DUSK, PROW, HOME }
 enum { SHELL, INNER, FORK, OUTER, POOL }
 enum { LOOSE = -1, STRAIGHT, CROSSED }
-enum { EMPTY = -1, INSIDE, OUTSIDE }
+# The original pair of footprints are the far sockets. Bit 0 is the rail,
+# bit 1 the reach. Old half-finished prows retain their exact positions.
+enum { EMPTY = -1, INSIDE, OUTSIDE, NEAR_INSIDE, NEAR_OUTSIDE }
 const NODES := [Vector2(13,-17),Vector2(13,-9),Vector2(16,-4),Vector2(19,-9),Vector2(19,-17)]
 const BEDS := [Vector2(23,-11),Vector2(27,-11)]
 const PIVOT := Vector2(25,-4)
@@ -46,7 +48,7 @@ func apply(data: PackedInt32Array) -> void:
 		return
 	if (data[2] == -1) != (data[3] == -1) or data[5] < LOOSE or data[5] > CROSSED:
 		return
-	if data[7] < EMPTY or data[7] > OUTSIDE or data[8] < EMPTY or data[8] > OUTSIDE:
+	if data[7] < EMPTY or data[7] > NEAR_OUTSIDE or data[8] < EMPTY or data[8] > NEAR_OUTSIDE:
 		return
 	if data[11] < 0 or data[11] > RUN or data[14] < 0 or data[14] > 2200:
 		return
@@ -78,8 +80,33 @@ func progress() -> Array:
 static func side(which: int, point: Vector2) -> Vector2:
 	return Vector2(point.x if which == DAWN else -point.x,point.y)
 
-static func footprint(role: int, width: int) -> Vector2:
-	return Vector2((2*role-1)*(2. if width == INSIDE else 5.5),-22)
+static func footprint(role: int, mark: int) -> Vector2:
+	return Vector2((2*role-1)*(5.5 if mark & 1 else 2.),-18.3 if mark & 2 else -22.)
+
+static func socket_at(role: int, pos: Vector2) -> int:
+	for mark in 4:
+		if pos.distance_to(footprint(role,mark)) < 1.55:
+			return mark
+	return EMPTY
+
+# The crossed tackle pulls one hinge forward and the other back. Your
+# rail sets your partner's hinge. Your reach must meet your own hinge.
+func hinge(role: int) -> int:
+	var other := prints[1-role]
+	return EMPTY if other == EMPTY else (other & 1) ^ role
+
+func folded(role: int) -> bool:
+	return prints[role] != EMPTY and prints[role] >> 1 == hinge(role)
+
+func aim(role: int) -> int:
+	var own := prints[role]
+	var other := prints[1-role]
+	if other == EMPTY:
+		return own if own != EMPTY else role*2
+	# Keep an existing rail. If only one print exists, honour both its
+	# rail and reach so the first player needn't move again.
+	var rail := (own & 1) if own != EMPTY else (other >> 1) ^ (1-role)
+	return rail + 2*hinge(role)
 
 func checkpoint() -> PackedVector2Array:
 	if stage == HOME:
@@ -174,7 +201,7 @@ func outlet() -> int:
 
 func fits() -> bool:
 	if stage == PROW:
-		return prints[0] == INSIDE and prints[1] == INSIDE
+		return folded(0) and folded(1)
 	return outlet() == SHELL
 
 func action(role: int, players: PackedVector2Array) -> String:
@@ -186,10 +213,10 @@ func action(role: int, players: PackedVector2Array) -> String:
 	if ready() and sheltered(pos) and sheltered(players[1-role]):
 		return "Release the wake"
 	if stage == PROW:
-		for width in 2:
-			if prints[role] != width and pos.distance_to(footprint(role,width)) < 1.55:
-				return "Leave a ringing footprint"
-		return ""
+		var mark := socket_at(role,pos)
+		if mark == EMPTY or prints[role] == mark:
+			return ""
+		return "Leave a "+("near" if mark & 2 else "far")+" footprint"
 	var local := side(stage,pos)
 	if role != stage:
 		if stage == DUSK and not hauling:
@@ -226,7 +253,7 @@ func interact(role: int, players: PackedVector2Array) -> bool:
 	elif ready() and sheltered(pos):
 		run = RUN
 	elif stage == PROW:
-		prints[role] = INSIDE if absf(pos.x) < 3.75 else OUTSIDE
+		prints[role] = socket_at(role,pos)
 	elif role != stage:
 		if stage == DUSK and not hauling:
 			hauling = true
@@ -306,7 +333,9 @@ func target(role: int) -> Vector2:
 	if stage == HOME:
 		return Vector2(2*role-1,-29)
 	if stage == PROW:
-		return footprint(role,INSIDE) if prints[role] != INSIDE else Vector2((2*role-1)*2,-14)
+		var mark := aim(role)
+		var site := footprint(role,mark)
+		return site if prints[role] != mark else Vector2(site.x,-14)
 	if role != stage:
 		if stage == DAWN and (bed == LOOSE or parked and not fits()):
 			return BEDS[int(last > FORK)]
