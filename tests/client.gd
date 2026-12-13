@@ -71,6 +71,11 @@ func pair(main: Node) -> void:
 		view._open_settings()
 		view.mouse_speed.value = mouse
 		view.sensitivity.value = controller
+		await create_timer(2.0).timeout
+		if not view.adjusting or net.present != 3 or net.role != role:
+			push_error("Pair lost presence while adjusting settings")
+			quit(1)
+			return
 		view.resume.pressed.emit()
 	var focused := role == int(main.args.has("--restart"))
 	if not focused:
