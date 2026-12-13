@@ -1,19 +1,21 @@
 #!/bin/bash
 set -eu
 cd "$(dirname "$0")/.."
-mkdir -p dist
+export LEVIATHAN_OUT="$(realpath -m "${LEVIATHAN_OUT:-dist}")"
+mkdir -p "$LEVIATHAN_OUT"
 engine="${GODOT:-godot}"
 "$engine" --headless --path game --import
-for target in Linux Windows; do
-    "$engine" --headless --path game --export-release "$target"
-done
+"$engine" --headless --path game --export-release Linux "$LEVIATHAN_OUT/Leviathan.x86_64"
+"$engine" --headless --path game --export-release Windows "$LEVIATHAN_OUT/Leviathan.exe"
 "$engine" --headless --path game --script ../tests/notices.gd
 python3 - <<'PY'
+from os import environ
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 
+out = Path(environ["LEVIATHAN_OUT"])
 for system, extension in (("Linux", "x86_64"), ("Windows", "exe")):
-    with ZipFile(f"dist/Leviathan-{system}.zip", "w", ZIP_DEFLATED, compresslevel=4) as archive:
-        for file in (Path(f"dist/Leviathan.{extension}"), Path("QUICKSTART.md"), Path("dist/NOTICES.txt")):
+    with ZipFile(out / f"Leviathan-{system}.zip", "w", ZIP_DEFLATED, compresslevel=4) as archive:
+        for file in (out / f"Leviathan.{extension}", Path("QUICKSTART.md"), out / "NOTICES.txt"):
             archive.write(file, file.name)
 PY

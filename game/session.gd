@@ -5,7 +5,7 @@ signal problem(message: String)
 signal sounded(index: int)
 
 # Bump on incompatible changes to RPCs, level geometry or snapshots.
-const PROTOCOL := "2"
+const PROTOCOL := "3"
 const VERSION_ERROR := "Update both PCs and the server to the same build."
 const PORT := 29418
 const SPAWN := [Vector2(-3, 5), Vector2(3, 5)]
@@ -89,6 +89,10 @@ func serve(path: String, port: int, reset_roles: bool, bind_ip: String) -> void:
 			return
 		if story:
 			var index: int = file.get_value("station","chapter",0)
+			if file.has_section_key("station","region"):
+				index = Campaign.REGIONS.find(file.get_value("station","region"))
+			elif index >= 2:
+				index += 1 # The original five chapters predate the nursery.
 			var state = file.get_value("station","passage",null)
 			if index < 0 or index >= Campaign.REGIONS.size() or not state is PackedInt32Array:
 				fail("Unrecognized campaign checkpoint")
@@ -124,6 +128,7 @@ func _save() -> bool:
 	file.set_value("station", "story",story)
 	if story:
 		file.set_value("station","chapter",chapter)
+		file.set_value("station","region",Campaign.REGIONS[chapter])
 		var data: PackedInt32Array = passage.save_state() if passage.has_method("save_state") else passage.snapshot()
 		file.set_value("station","passage",data)
 	for i in 2:
@@ -328,9 +333,9 @@ func _retire(id: int) -> void:
 		peer.disconnect_peer(id, true)
 
 func _progress() -> Array:
-	match chapter:
-		0: return [passage.stage, passage.victory, passage.opened, passage.lifted]
-		1: return [passage.stage, passage.victory, passage.flights]
-		2: return [passage.stage, passage.victory, passage.flight, passage.catches]
-		4: return [passage.stage, passage.victory, passage.pair, passage.shield]
+	match Campaign.REGIONS[chapter]:
+		"passage": return [passage.stage, passage.victory, passage.opened, passage.lifted]
+		"grove": return [passage.stage, passage.victory, passage.flights]
+		"loom": return [passage.stage, passage.victory, passage.flight, passage.catches]
+		"horizon": return [passage.stage, passage.victory, passage.pair, passage.shield]
 		_: return [passage.stage, passage.victory]

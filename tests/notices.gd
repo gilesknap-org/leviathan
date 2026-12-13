@@ -1,7 +1,10 @@
 extends SceneTree
 
 func _initialize() -> void:
-	var notices := FileAccess.open("res://../dist/NOTICES.txt", FileAccess.WRITE)
+	var out := OS.get_environment("LEVIATHAN_OUT")
+	if out.is_empty():
+		out = "res://../dist"
+	var notices := FileAccess.open(out.path_join("NOTICES.txt"), FileAccess.WRITE)
 	if notices == null:
 		quit(1)
 		return

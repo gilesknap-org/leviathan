@@ -7,7 +7,7 @@ func _initialize() -> void:
 func run() -> void:
 	var panel := preload("res://controls.gd").new()
 	root.add_child(panel)
-	panel.build(ConfigFile.new(),StyleBoxFlat.new())
+	panel.build(ConfigFile.new(),StyleBoxFlat.new(),"user://test-controls.cfg")
 	panel.open()
 	var keyboard := InputEventKey.new()
 	keyboard.physical_keycode = KEY_H
@@ -20,7 +20,14 @@ func run() -> void:
 	button.pressed = true
 	button.button_index = JOY_BUTTON_Y
 	panel.rebind(6)
-	panel._input(button)
+	root.focus_exited.emit()
+	root.push_input(button)
+	if panel.waiting != 6 or panel.binding(6) != "A" or not root.is_input_handled():
+		push_error("Background controller input reached the settings menu")
+		quit(1)
+		return
+	root.focus_entered.emit()
+	root.push_input(button)
 	assert(panel.binding(6) == "Y" and panel.binding(7) == "A")
 	assert(panel.pressed(button,4))
 	for index in panel.keys.size():

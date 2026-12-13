@@ -9,10 +9,17 @@ var buttons: Array[Button] = []
 var waiting := -1
 var status := Label.new()
 var config: ConfigFile
+var profile_path: String
+var window_focused := true
 var volume := HSlider.new()
 var fullscreen := CheckBox.new()
 
-func build(prefs: ConfigFile, style: StyleBoxFlat) -> void:
+func build(prefs: ConfigFile, style: StyleBoxFlat, path: String) -> void:
+	profile_path = path
+	var window := get_window()
+	window_focused = window.has_focus() or DisplayServer.get_name() == "headless"
+	window.focus_entered.connect(func(): window_focused = true)
+	window.focus_exited.connect(func(): window_focused = false)
 	config = prefs
 	add_theme_stylebox_override("panel",style)
 	position = Vector2(56,42)
@@ -84,7 +91,7 @@ func save() -> void:
 		config.set_value("bindings",str(i),keys[i])
 	config.set_value("settings","volume",volume.value)
 	config.set_value("settings","fullscreen",fullscreen.button_pressed)
-	if config.save("user://player.cfg") != OK:
+	if config.save(profile_path) != OK:
 		status.text = "Could not save controller settings"
 		return
 	hide()
@@ -95,6 +102,10 @@ func rebind(index: int) -> void:
 	status.text = ("Press a key" if index < 6 else "Press a pad button")+"   ·   Esc or B cancels"
 
 func _input(event: InputEvent) -> void:
+	if not window_focused:
+		# Stop background pad events before they can activate menu buttons.
+		get_viewport().set_input_as_handled()
+		return
 	if not visible or not event.is_pressed() or event.is_echo():
 		return
 	if waiting < 0:

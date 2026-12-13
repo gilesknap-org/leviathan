@@ -28,8 +28,11 @@ var message := Label.new()
 var choices: Array[Button] = []
 var hud := Label.new()
 var stats := Label.new()
+var locator := Label.new()
+var locate_until := 0
 var identity: String
 var prefs := ConfigFile.new()
+var profile_path: String
 var sensitivity := HSlider.new()
 var invert := CheckBox.new()
 var dead := HSlider.new()
@@ -44,7 +47,8 @@ func start(session: Session, args: Dictionary) -> void:
 	net = session
 	add_child(score)
 	score.setup()
-	prefs.load("user://player.cfg")
+	profile_path = "user://player-second.cfg" if args.has("--second") else "user://player.cfg"
+	prefs.load(profile_path)
 	identity = prefs.get_value("player", "key", Crypto.new().generate_random_bytes(16).hex_encode())
 	add_child(shore)
 	add_child(instruments)
@@ -54,6 +58,11 @@ func start(session: Session, args: Dictionary) -> void:
 	camera.position = Vector3(0, 1.62, 5)
 	add_child(layer)
 	make_menu()
+	layer.add_child(locator)
+	style_label(locator, 18)
+	locator.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	locator.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	locator.size = Vector2(260, 32)
 	layer.add_child(narration)
 	style_label(narration,18)
 	narration.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
@@ -97,8 +106,8 @@ func start(session: Session, args: Dictionary) -> void:
 
 func style_label(label: Label, size: int) -> void:
 	label.add_theme_font_size_override("font_size", size)
-	label.add_theme_color_override("font_shadow_color",Color("04141c"))
-	label.add_theme_constant_override("shadow_outline_size", 4)
+	label.add_theme_color_override("font_outline_color",Color("04141c"))
+	label.add_theme_constant_override("outline_size", 5)
 
 func make_menu() -> void:
 	layer.add_child(panel)
@@ -141,7 +150,13 @@ func make_menu() -> void:
 	message.custom_minimum_size.y = 50
 	col.add_child(message)
 	layer.add_child(controls)
-	controls.build(prefs, style)
+	controls.build(prefs, style, profile_path)
+	get_window().focus_exited.connect(func():
+		if active:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE)
+	get_window().focus_entered.connect(func():
+		if active:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED)
 	var settings := Button.new()
 	settings.text = "Controls and sound"
 	settings.pressed.connect(func():
@@ -188,6 +203,8 @@ func menu(text: String) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	panel.show()
 	hud.hide()
+	locator.hide()
+	locate_until = 0
 	stats.hide()
 	message.text = text if text else "Enter the host address. Choose a different role on each PC."
 	for b in choices:
@@ -204,7 +221,7 @@ func _join(i: int) -> void:
 	prefs.set_value("player","Look sensitivity",sensitivity.value)
 	prefs.set_value("player","Stick dead zone",dead.value)
 	prefs.set_value("player","invert",invert.button_pressed)
-	if prefs.save("user://player.cfg") != OK:
+	if prefs.save(profile_path) != OK:
 		message.text = "Cannot save your profile."
 		return
 	message.text = "Connecting…"
@@ -223,7 +240,8 @@ func play() -> void:
 	panel.hide()
 	hud.show()
 	stats.show()
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if controls.window_focused:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	look = Vector2.ZERO
 	partner = Companion.new()
 	add_child(partner)
@@ -263,7 +281,7 @@ func world(pos: Vector2) -> Vector3:
 
 func _note(i: int) -> void:
 	var pitch := 1.0
-	if echoes and net.chapter == 4 and net.passage.stage == 3:
+	if echoes and net.final_region() and net.passage.stage == 3:
 		var steps := [0,2,4,7,4,0]
 		pitch = pow(2.0,steps[clampi(net.passage.song,0,5)]/12.0)
 	instruments.sounders[i].pitch_scale = pitch
@@ -276,6 +294,8 @@ func _note(i: int) -> void:
 	note_until = Time.get_ticks_msec() + 1400
 
 func _input(event: InputEvent) -> void:
+	if not controls.window_focused:
+		return
 	if event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf(event.axis_value)>dead.value):
 		pad = event.device
 	if not active:
@@ -296,7 +316,42 @@ func _input(event: InputEvent) -> void:
 	elif echoes and controls.pressed(event,5):
 		echoes.request_hint()
 	elif controls.pressed(event,4):
+		if echoes and echoes.has_method("attempted"):
+			echoes.attempted(net.predicted)
 		net.activate.rpc_id(1,net.chapter)
+	elif (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_MIDDLE) or (event is InputEventJoypadButton and event.button_index == JOY_BUTTON_DPAD_UP):
+		locate_until = Time.get_ticks_msec() + 4000
+
+func _locate(other: int) -> void:
+	locator.visible = partner.visible and (partner.down or Time.get_ticks_msec() < locate_until)
+	if not locator.visible:
+		return
+	var point: Vector3 = partner.position + Vector3.UP * (0.65 if partner.down else Body.HEIGHT[other] + 0.3)
+	var bounds := get_viewport().get_visible_rect().size
+	var margin := Vector2(locator.size.x * 0.5 + 10, 140)
+	var center := bounds * 0.5
+	var direction := ""
+	if camera.to_local(point).z >= -camera.near:
+		var right := camera.global_basis.x.dot(point - camera.global_position) >= 0
+		center.x = bounds.x if right else 0.0
+		direction = "Turn right" if right else "Turn left"
+	else:
+		center = camera.unproject_position(point)
+		if center.x < margin.x or center.x > bounds.x - margin.x:
+			direction = "Left" if center.x < margin.x else "Right"
+		elif center.y < margin.y or center.y > bounds.y - margin.y:
+			direction = "Above" if center.y < margin.y else "Below"
+	locator.position = center.clamp(margin, bounds - margin) - locator.size * 0.5
+	if echoes and echoes.has_method("hud_obstacle"):
+		var occupied: Rect2 = echoes.hud_obstacle()
+		if locator.get_rect().intersects(occupied):
+			locator.position.y = occupied.end.y + 10
+	locator.modulate = Color("ffda8a") if other == 0 else Color("8affdf")
+	var title: String = ("Assist " if partner.down else "") + NAMES[other]
+	var metres := world(net.predicted).distance_to(partner.position)
+	locator.text = "%s   %.1f m" % [title, metres]
+	if direction != "":
+		locator.text += "   ·   " + direction
 
 func _turn(amount: Vector2) -> void:
 	look.x = wrapf(look.x - amount.x*sensitivity.value, -PI, PI)
@@ -308,6 +363,10 @@ func _stick(device: int, x: JoyAxis, y: JoyAxis) -> Vector2:
 
 func _physics_process(delta: float) -> void:
 	if not active or not net.peer:
+		return
+	if not controls.window_focused:
+		# Keep the idle player present while the other window has control.
+		net.control(Vector2.ZERO, look)
 		return
 	var motion := controls.movement()
 	for device in Input.get_connected_joypads():
@@ -349,13 +408,16 @@ func _process(delta: float) -> void:
 	partner.position = partner.position.lerp(target, blend)
 	partner.rotation.y = lerp_angle(partner.rotation.y,net.angles[other].x,blend)
 	partner.pitch = net.angles[other].y
+	_locate(other)
 	var device := "Keyboard + mouse" if pad < 0 else Input.get_joy_name(pad)
 	stats.text = "%s    /    %s    /    %d fps" % [NAMES[i], device, Engine.get_frames_per_second()]
 	var key := controls.binding(4 if pad<0 else 6)
 	if echoes:
 		echoes.update(delta, net.positions)
 		narration.text = echoes.caption()
-		stats.text += "    /    Hint  " + controls.binding(5 if pad<0 else 7)
+		stats.text = "Hint   " + controls.binding(5 if pad<0 else 7)
+		if pad < 0 or JOY_BUTTON_DPAD_UP not in controls.keys.slice(6):
+			stats.text += "       Find partner   " + ("Middle mouse" if pad < 0 else "D-pad up")
 		score.set_stage(Session.Campaign.music(net.chapter,net.passage.stage))
 	var color: String = ["amber", "jade"][i]
 	var close := net.predicted.distance_to(Session.PADS[i]) < 2.2

@@ -20,6 +20,17 @@ func run() -> void:
 	host.serve(path,0,false,"127.0.0.1")
 	assert(host.peer != null)
 	assert(host.passage.counts[0]==2 and host.keys[0]=="a".repeat(32))
+	for i in range(2,5):
+		host.peer.close()
+		host.free()
+		file.set_value("station","chapter",i)
+		file.set_value("station","passage",Campaign.create(i+1).snapshot())
+		assert(file.save(path)==OK)
+		host = Session.new()
+		host.story = true
+		root.add_child(host)
+		host.serve(path,0,false,"127.0.0.1")
+		assert(host.peer != null and host.chapter == i+1)
 	for i in Campaign.REGIONS.size():
 		host.enter(i)
 		assert(host._save())

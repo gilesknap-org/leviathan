@@ -9,6 +9,9 @@ func run() -> void:
 	await process_frame
 	var view: Node = main.view
 	var net: Node = main.net
+	if main.args.has("--pair"):
+		await pair(main)
+		return
 	for i in 3:
 		var role := i%2
 		view.choices[role].pressed.emit()
@@ -29,4 +32,59 @@ func run() -> void:
 	main.queue_free()
 	await create_timer(0.35).timeout
 	print("Menu rejoin passed")
+	quit()
+
+func pair(main: Node) -> void:
+	var view: Node = main.view
+	var net: Node = main.net
+	var role := int(main.args.has("--second"))
+	var key := KEY_J if role else KEY_K
+	if main.args.has("--restart"):
+		if view.controls.keys[4] != key or view.invert.button_pressed != bool(role):
+			push_error("Profile settings did not survive restart")
+			quit(1)
+			return
+	else:
+		view.invert.button_pressed = bool(role)
+		view.controls.keys[4] = key
+		view.controls.save()
+	view.choices[role].pressed.emit()
+	var until := Time.get_ticks_msec()+6000
+	while net.present != 3 and Time.get_ticks_msec() < until:
+		await process_frame
+	if net.role != role or net.present != 3:
+		push_error("Pair failed to join: "+view.message.text)
+		quit(1)
+		return
+	var focused := role == int(main.args.has("--restart"))
+	if not focused:
+		root.focus_exited.emit()
+	var find := InputEventJoypadButton.new()
+	find.pressed = true
+	find.button_index = JOY_BUTTON_DPAD_UP
+	view._input(find)
+	if (view.locate_until > 0) != focused:
+		push_error("Pad input reached the wrong window")
+		quit(1)
+		return
+	var move := InputEventKey.new()
+	move.physical_keycode = KEY_W
+	move.pressed = true
+	Input.parse_input_event(move)
+	var start: Vector2 = net.predicted
+	await create_timer(2.0).timeout
+	if (net.predicted != start) != focused:
+		push_error("Movement reached the wrong window")
+		quit(1)
+		return
+	if net.role != role or net.present != 3:
+		push_error("Pair failed to stay connected")
+		quit(1)
+		return
+	print("Pair connected, role ", role)
+	# Let the other client finish checking presence before disconnecting.
+	await create_timer(0.4).timeout
+	net.fail("Test complete")
+	main.queue_free()
+	await create_timer(0.35).timeout
 	quit()

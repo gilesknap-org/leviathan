@@ -29,6 +29,27 @@ func run() -> void:
 		assert(client.passage.snapshot() == host.passage.snapshot())
 		main.view.echoes.request_hint()
 		await process_frame
+		if Campaign.REGIONS[i] == "prism":
+			var view: Node = main.view
+			view.locate_until = Time.get_ticks_msec()+5000
+			view.partner.position = view.camera.position + Vector3(16,0,1)
+			view._locate(0)
+			assert(view.locator.visible and not view.locator.get_rect().intersects(view.echoes.hud_obstacle()))
+			var area: Node = view.echoes
+			var game = client.passage
+			var blocked := Vector2(13.4,-12.0)
+			assert(area.prompt(PackedVector2Array([Vector2.ZERO,blocked]),"E").contains("Call"))
+			area.attempted(blocked)
+			assert(area.caption().contains("reef"))
+			game.stage = 1
+			game.cell[1] = 2
+			game.eggs[1] = 2
+			area.update(.1,client.positions)
+			area.request_hint()
+			assert(area.caption().contains("egg 1"))
+			game.stage = 3
+			area.update(.1,client.positions)
+			assert(not area.chart.visible)
 		print(i," scene mounted")
 	main.queue_free()
 	host.free()

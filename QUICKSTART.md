@@ -9,6 +9,20 @@ Extract the matching Linux and Windows ZIPs. No engine installation is needed. B
 3. Leave the local address as `127.0.0.1`. On Windows enter the Linux PC’s LAN address. Let Noah join first, then choose the other role.
 4. In calibration, approach the beacon straight ahead. Sound both beacons and check that you see your companion move and hear two distinct notes.
 
+## Play both roles on one PC
+
+Open three terminals in the extracted folder. Run each command in its own terminal. The server uses a separate solo adventure save.
+
+| Window | Linux | Windows PowerShell |
+| --- | --- | --- |
+| Server | `./Leviathan.x86_64 --headless -- --server --story --save=user://solo.cfg` | `$server = Start-Process -FilePath .\Leviathan.exe -ArgumentList '--headless -- --server --story --save=user://solo.cfg' -PassThru` |
+| First client | `./Leviathan.x86_64` | `.\Leviathan.exe` |
+| Second client | `./Leviathan.x86_64 -- --second` | `.\Leviathan.exe -- --second` |
+
+For beacon calibration, replace `--story --save=user://solo.cfg` with `--save=user://solo-calibration.cfg`.
+
+Enter `127.0.0.1` in both clients and choose different roles. Use Alt+Tab to switch which window receives controls. Keep both windows visible if your desktop pauses minimised games. The second client keeps its own identity and settings in `user://player-second.cfg`. Use the same commands and roles to resume.
+
 ## Controls
 
 | Action | Keyboard and mouse | Controller |
@@ -16,10 +30,13 @@ Extract the matching Linux and Windows ZIPs. No engine installation is needed. B
 | Move and look | WASD and mouse | Left and right sticks |
 | Interact, assist or confirm | E | A |
 | Ask for the next hint | H | Y |
+| Locate companion for four seconds | Middle click | D-pad up (if unassigned) |
 | Disconnect | Esc twice | Start twice |
 
 Connect the pad before launch. The join menu remembers the server address and has settings for bindings, volume, fullscreen, sensitivity, stick dead zone and vertical inversion. Entering a new address requires a keyboard.
 
-Both players confirm before travelling to the next region. Progress saves on the host at checkpoints. Reconnect with your previous role. Stop the server with Ctrl+C. Calibration and story have separate saves. To replay without losing progress, add `--save=/absolute/path/new.cfg` after `--`. To clear role ownership while keeping progress, start the server once with `--reset-roles`.
+The six-region server upgrades an alpha save in place as soon as it starts. Back it up first if you plan to return to the alpha. If you’ve already reached the third alpha region or beyond, you’ll resume there and skip the new region. To keep an alpha playthrough separate, use `./Leviathan.x86_64 --headless -- --server --story --save=user://development.cfg` on the new host. Both clients and the server must be on the same build.
+
+Both players confirm before travelling to the next region. Progress saves on the host at checkpoints. Reconnect with your previous role. On Linux, stop the server with Ctrl+C. On Windows, the server runs in the background without a console. Keep its PowerShell session open and run `Stop-Process -InputObject $server` there to stop it. Calibration and story have separate saves. To replay without losing progress, add `--save=/absolute/path/new.cfg` after `--`. To clear role ownership while keeping progress, start the server once with `--reset-roles`.
 
 If Linux reports permission denied after extraction, run `chmod +x Leviathan.x86_64`.
