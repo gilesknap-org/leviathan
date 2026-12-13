@@ -2,10 +2,11 @@ extends Node
 
 signal joined
 signal problem(message: String)
-signal sounded(index: int)
+signal sounded(index: int, played_string: int)
 
 # Bump on incompatible changes to RPCs, level geometry or snapshots.
-const PROTOCOL := "4"
+const PROTOCOL := "4.1"
+const Aerie = preload("res://aerie.gd")
 const VERSION_ERROR := "Update both PCs and the server to the same build."
 const PORT := 29418
 const SPAWN := [Vector2(-3, 5), Vector2(3, 5)]
@@ -323,10 +324,12 @@ func activate(region: int) -> void:
 					enter(chapter+1)
 					_save()
 			return
+		# The duet may advance the shelf before the next position snapshot.
+		var played_string: int = passage.nearest(i,positions[i]) if passage is Aerie and passage.stage < 3 else -1
 		if passage.interact(i, positions):
 			_save()
 			for id in slots:
-				_chime.rpc_id(id, i)
+				_chime.rpc_id(id, i, played_string)
 		return
 	if positions[i].distance_to(PADS[i]) > 2.2:
 		return
@@ -335,11 +338,11 @@ func activate(region: int) -> void:
 	if not changed or _save():
 		print("TUNED ", tuned)
 		for id in slots:
-			_chime.rpc_id(id, i)
+			_chime.rpc_id(id, i, -1)
 
 @rpc("authority", "reliable")
-func _chime(index: int) -> void:
-	sounded.emit(index)
+func _chime(index: int, played_string: int) -> void:
+	sounded.emit(index, played_string)
 
 func _retire(id: int) -> void:
 	if peer and multiplayer.get_peers().has(id):

@@ -32,7 +32,23 @@ func check_look(view: Node) -> void:
 	view._controller_look(Vector2.RIGHT,0.1)
 	assert(is_equal_approx(view.look.x,-1.695))
 
+func check_stamp() -> void:
+	var dial := preload("res://instruments.gd").new()
+	var size := Vector3(.04,.08,.17)
+	var frame := Basis(Vector3.UP,.43)
+	dial._stamp(dial._gem,dial._brass,Vector3.ZERO,size,frame)
+	var arrays := dial._cast(Vector3.ZERO).mesh.surface_get_arrays(0)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	assert(not vertices.is_empty())
+	for i in vertices.size():
+		var local := frame.inverse()*vertices[i]
+		var expected := frame*(local/(size*size)).normalized()
+		assert(normals[i].dot(expected) > .999)
+	dial.free()
+
 func run() -> void:
+	check_stamp()
 	var main := preload("res://main.tscn").instantiate()
 	root.add_child(main)
 	await process_frame

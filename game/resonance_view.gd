@@ -135,7 +135,9 @@ func _changed() -> void:
 	var next_task := before.is_empty() or data.stage != before[0] or data.pair != before[2] or data.circuit != before[7] or data.healed != before[8]
 	if next_task:
 		hint = 0
-	var outdated := hint == 3 and (data.board != before[6] or data.shield != before[9] or data.lure != before[10] or data.recovery != before[11])
+	var outdated := not before.is_empty() and data.recovery != before[11]
+	if hint == 3:
+		outdated = outdated or data.board != before[6] or data.shield != before[9] or data.lure != before[10]
 	if line.begins_with("HINT") and (next_task or outdated):
 		duration = 0
 	if before.is_empty() or data.stage != before[0]:

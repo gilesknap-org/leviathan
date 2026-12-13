@@ -37,12 +37,6 @@ void sky() {
 	float r = length(p);
 	if (dot(d,axis)>0.) {
 		c += vec3(.67,.24,.09)*exp(-1.42*r);
-		float radius = length(vec2(p.x,p.y*4.8));
-		if (radius>1.23 && radius<2.16 && (p.y<0. || r>1.)) {
-			float streak = .65+.18*sin(radius*84.)+.09*sin(radius*303.);
-			float gap = smoothstep(.009,.03,abs(radius-1.78));
-			c = mix(c,vec3(1.55,.93,.47),streak*gap*.79);
-		}
 		if (r<1.) {
 			vec3 n = vec3(p,sqrt(max(0.,1.-r*r)));
 			float v = p.y + .031*cloud(p*vec2(5.,15.));
@@ -51,6 +45,13 @@ void sky() {
 			vec3 globe = mix(vec3(.32,.111,.113),vec3(1.86,.94,.37),bands);
 			globe = mix(globe*.06,globe*.94,daylight);
 			c = globe+vec3(1.1,.63,.35)*pow(r,9.)+vec3(.016,.028,.06);
+		}
+		// Composite the near arc across the globe and hide the far arc behind it.
+		float radius = length(vec2(p.x,p.y*4.8));
+		if (radius>1.23 && radius<2.16 && (p.y<0. || r>1.)) {
+			float streak = .65+.18*sin(radius*84.)+.09*sin(radius*303.);
+			float gap = smoothstep(.009,.03,abs(radius-1.78));
+			c = mix(c,vec3(1.55,.93,.47),streak*gap*.79);
 		}
 		c += vec3(1.,.5,.23)*.15*exp(-abs(1.-r)*22.);
 	}

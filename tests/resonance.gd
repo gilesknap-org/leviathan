@@ -114,6 +114,17 @@ func run() -> void:
 		assert(reader.caption().is_empty())
 		reader.request_hint()
 		assert(reader.caption().contains("use "))
+		sample.stage = 2
+		for level in range(1,4):
+			sample.recovery = 3
+			reader.update(.1,players)
+			reader.hint = 0
+			for press in level:
+				reader.request_hint()
+			assert("central spring" in reader.caption())
+			sample.recovery = 0
+			reader.update(.1,players)
+			assert(reader.caption().is_empty())
 		reader.data = game
 		while not game.victory and ticks < 12000:
 			if seen != game.stage:

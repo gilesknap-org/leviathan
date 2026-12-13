@@ -15,6 +15,7 @@ var _hands: Array[MeshInstance3D] = []
 var _lights: Array[OmniLight3D] = []
 var _spark := PackedFloat32Array([0.,0.])
 var _lathe := {}
+var _profiles := {}
 var _box := BoxMesh.new()
 var _gem := SphereMesh.new()
 var _brass := _finish(Color("e1a855"), .76)
@@ -40,7 +41,31 @@ func _finish(color: Color, metal: float, glow := 0.) -> StandardMaterial3D:
 func _stamp(mesh: Mesh, mat: Material, p: Vector3, size: Vector3, frame := Basis.IDENTITY) -> void:
 	if not _lathe.has(mat):
 		_lathe[mat] = SurfaceTool.new()
-	_lathe[mat].append_from(mesh,0,Transform3D(frame.scaled_local(size),p))
+	# append_from rotates normals correctly but scales them like positions.
+	# Bake each stretched profile once, leaving only rigid motion to the lathe.
+	if size != Vector3.ONE:
+		var key := [mesh,size]
+		if not _profiles.has(key):
+			var arrays := mesh.surface_get_arrays(0)
+			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+			var tangents: PackedFloat32Array = arrays[Mesh.ARRAY_TANGENT]
+			for i in vertices.size():
+				vertices[i] *= size
+				normals[i] = (normals[i]/size).normalized()
+				var offset := 4*i
+				var tangent := Vector3(tangents[offset],tangents[offset+1],tangents[offset+2])
+				tangent = (tangent*size).normalized()
+				for axis in 3:
+					tangents[offset+axis] = tangent[axis]
+			arrays[Mesh.ARRAY_TANGENT] = tangents
+			arrays[Mesh.ARRAY_VERTEX] = vertices
+			arrays[Mesh.ARRAY_NORMAL] = normals
+			var profile := ArrayMesh.new()
+			profile.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+			_profiles[key] = profile
+		mesh = _profiles[key]
+	_lathe[mat].append_from(mesh,0,Transform3D(frame,p))
 
 func _cast(center: Vector3) -> MeshInstance3D:
 	var mesh := ArrayMesh.new()
@@ -48,6 +73,7 @@ func _cast(center: Vector3) -> MeshInstance3D:
 		_lathe[mat].commit(mesh)
 		mesh.surface_set_material(mesh.get_surface_count()-1, mat)
 	_lathe.clear()
+	_profiles.clear()
 	var node := MeshInstance3D.new()
 	node.mesh = mesh
 	node.position = center
