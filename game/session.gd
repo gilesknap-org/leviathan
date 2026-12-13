@@ -346,10 +346,11 @@ func _retire(id: int) -> void:
 		peer.disconnect_peer(id, true)
 
 func _progress() -> Array:
+	if passage.has_method("progress"):
+		return passage.progress()
 	match Campaign.REGIONS[chapter]:
 		"passage": return [passage.stage, passage.victory, passage.opened, passage.lifted]
 		"grove": return [passage.stage, passage.victory, passage.flights]
-		"clock": return passage.progress()
 		"loom": return [passage.stage, passage.victory, passage.flight, passage.catches]
 		"horizon": return [passage.stage, passage.victory, passage.pair, passage.shield]
 		_: return [passage.stage, passage.victory]

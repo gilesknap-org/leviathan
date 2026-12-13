@@ -340,7 +340,7 @@ func _enter_region() -> void:
 	if partner:
 		partner.position = world(net.positions[1-net.role])
 	transition_time = 3.8
-	chapter_card.text = "—   %02d    /    %s   —" % [net.chapter+1,Session.Campaign.TITLES[net.chapter]]
+	chapter_card.text = "—   %02d    /    %s   —" % [net.chapter+1,Session.Campaign.title(net.chapter)]
 	chapter_card.show()
 
 func eye() -> Vector3:
