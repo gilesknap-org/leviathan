@@ -189,6 +189,26 @@ func run() -> void:
 		reader.update(.1,players)
 		reader.request_hint()
 		assert(reader.caption().contains("Human, stand at Bell") and reader.caption().contains("Robot, mend at Iris"))
+		# Regrouping can end before the twelve-second hint expires.
+		var spring := PackedVector2Array([Game.CENTER,Game.CENTER])
+		sample.shield = -1
+		sample.lure = -1
+		for tier in range(1,4):
+			sample.recovery = 3
+			reader.update(.1,players)
+			reader.hint = 0
+			for press in tier:
+				reader.request_hint()
+			assert("spring" in reader.caption())
+			assert(sample.interact(1,spring))
+			reader.update(.1,players)
+			if tier == 3:
+				assert(reader.caption().is_empty())
+				reader.request_hint()
+				assert("Human, drink" in reader.caption())
+			assert(sample.interact(0,spring))
+			reader.update(.1,players)
+			assert(reader.caption().is_empty())
 		reader.data = game
 		while not game.victory and ticks < 12000:
 			if seen != game.stage:
