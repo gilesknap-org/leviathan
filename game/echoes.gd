@@ -4,6 +4,9 @@ const Passage = preload("res://passage.gd")
 const PALETTE := [Color("ffad53"),Color("44ffe9")]
 const ALERT := Color("ff3852")
 const INK := Color("11374a")
+const ROLES := ["Human", "Robot"]
+var hint_state := []
+var together := false
 var canopy := Node3D.new()
 var discs: Array[MeshInstance3D] = []
 var arch_open := false
@@ -25,6 +28,7 @@ var line_until := 0
 var data: Passage
 var role: int
 var finale := false
+var shelter := StandardMaterial3D.new()
 var burst: MeshInstance3D
 var aid: MeshInstance3D
 var thresholds: Array[MeshInstance3D] = []
@@ -116,6 +120,13 @@ func build(state: Passage, player: int) -> void:
 		var thread := piece(BoxMesh.new(),point(Passage.PLATES[i],0.08),Vector3(12,0.04,0.09),PALETTE[i%2],1.4)
 		thread.position.x += 6*sign_x
 		runes.append(inscription(Vector3(1.8*sign_x,2.1,Passage.CROSS[i]+0.18),str(i+1),PALETTE[i%2],72))
+	shelter.albedo_color = Color("427870")
+	shelter.emission_enabled = true
+	shelter.emission = Color("b2ffdc")
+	var length: float = Passage.TERRACE-Passage.DOORS[2]
+	for side in [-1,1]:
+		var edge := Vector3(side*Passage.RIB_HALF_WIDTH,.018,Passage.TERRACE-length*.5)
+		piece(BoxMesh.new(),edge,Vector3(.065,.025,length),INK).material_override = shelter
 	add_child(enemy)
 	core = piece(SphereMesh.new(),Vector3.ZERO,Vector3.ONE*0.84,ALERT,2.3,enemy)
 	for i in 9:
@@ -148,32 +159,82 @@ func say(text: String, seconds := 8) -> void:
 	line = text
 	line_until = Time.get_ticks_msec()+seconds*1000
 
+func question() -> Array:
+	match data.stage:
+		0: return [0,data.counts[0],data.counts[1]]
+		1: return [1,data.lifted,data.opened]
+		2: return [2,together,data.defeated,data.marked,data.health.has(0),data.epoch]
+		_: return [3,data.victory]
+
 func request_hint() -> void:
-	hint = mini(hint+1,Passage.HINTS[data.stage].size()-1)
+	if data.victory:
+		return
+	hint_state = question()
+	hint = mini(hint+1,2)
 	hint_until = Time.get_ticks_msec()+12500
+
+func guidance() -> String:
+	match data.stage:
+		0:
+			var other := 1-role
+			var next := data.counts[other]
+			var clue := "Ask for the next name. Your companion's inscription is for you."
+			if next < 4:
+				clue = "Tell %s to play %s next on their side." % [ROLES[other], Passage.NAMES[Passage.KEYS[other][next]]]
+			return ["Whose name is above the inscription?", "Each of you can read the other's music.", clue][hint]
+		1:
+			if not data.lifted:
+				return ["Look beneath the low arch.", "Only Robot fits through. The two discs work together.",
+					"Human, stand on the near amber disc. Robot, go under to the far jade disc."][hint]
+			var side := data.opened%2
+			return ["Look where the bright thread crosses the divide.", "A disc on one side lowers a rib on the other.",
+				"%s, step on the %s disc on the %s as you face the far gate." % [ROLES[side],
+				["first","second"][int(data.opened/2.0)],["left","right"][side]]][hint]
+		2:
+			if data.rescue:
+				return "The signals will return together. Your work here will hold."
+			if data.health.has(0):
+				return ["Look for a flickering ring.", "A close companion can restore a signal.",
+					"%s, stand beside your companion and use Revive." % ROLES[1-data.health.find(0)]][hint]
+			if not together and not data.countdown:
+				return ["The rib continues beyond the bridge.", "She waits for both of you.",
+					"Both walk past the start of the centre rib into the feeding vault."][hint]
+			var where: String = ["near left","far right","far left","near right"][data.defeated]
+			return ["Watch the visitor when one of you stands on the centre rib.",
+				"One can shelter both on the rib while the other marks or dislodges.",
+				"%s, approach the %s nest from the entrance and use %s. %s can brace the rib." % [
+				ROLES[data.attacker()],where,"Dislodge" if data.marked else "Mark",ROLES[1-data.attacker()]]][hint]
+		_:
+			return ["Look beyond the last arch.", "She needs to hear both sets of footsteps.",
+				"Walk together to the very end of the causeway."][hint]
 
 func update(delta: float, players: PackedVector2Array) -> void:
 	time += delta
+	together = data.together(players)
+	if hint_until and (Time.get_ticks_msec() >= hint_until or hint_state != question()):
+		hint_until = 0
 	if stage != data.stage:
 		stage = data.stage
 		hint = -1
 		hint_until = 0
 		say([
 			"FLIGHT LOG   /   We were following a distress call. Then the ground drew breath.",
-			"ARCHIVE   /   The old keepers left two paths. No one was meant to take both.",
-			"BIOSCAN   /   Four foreign pulses. Something is feeding here.",
-			"TRANSLATION   /   That signal is a name. It has been calling for someone."
+			"ROBOT   /   I can feel her breathing through the floor.",
+			"BIOSCAN   /   Something is feeding here.",
+			"ROBOT   /   Did you feel that too? She drew a breath, right under our feet."
 		][stage])
 	if data.lifted != arch_open:
 		arch_open = data.lifted
 		hint = -1
 		hint_until = 0
+		if arch_open and stage == 1 and not data.opened:
+			say("HUMAN   /   It moved. All that weight, and we barely touched it.", 5)
 	canopy.position.y = move_toward(canopy.position.y,4.3 if arch_open else Passage.CLEARANCE,delta*4.5)
 	for i in 2:
 		discs[i].material_override.emission_energy_multiplier = .16 if arch_open else (3.1 if players[i].distance_to(Passage.LIFTS[i]) < 1.32 else 1.0)
 	if data.victory and not finale:
 		finale = true
-		say("ARCHIVE   /   I taught her to call my name when she was afraid. I never taught her when to stop.",14)
+		say("ARCHIVE   /   Iri. I taught her to call my name when she was afraid. I never taught her when to stop.",14)
 	for i in 3:
 		gates[i].position.y = move_toward(gates[i].position.y,-2.0 if i < stage else 1.8,delta*6.0)
 	for i in 4:
@@ -190,8 +251,9 @@ func update(delta: float, players: PackedVector2Array) -> void:
 	aid.scale = Vector3(1,0.2,1)*(1.35+0.3*sin(time*4))
 	seam.visible = stage < 2
 	enemy.visible = stage == 2
-	burst.visible = enemy.visible and data.countdown > 0
+	burst.visible = enemy.visible and data.countdown > 0 and not data.sheltered(players)
 	if enemy.visible:
+		shelter.emission_energy_multiplier = 1.2 if data.sheltered(players) else .18
 		enemy.position = point(Passage.NESTS[data.defeated],1.55+0.22*sin(time*3))
 		core.material_override.emission = PALETTE[data.attacker()] if data.marked else ALERT
 		for i in 9:
@@ -207,10 +269,8 @@ func update(delta: float, players: PackedVector2Array) -> void:
 	last_count = data.counts[role]
 
 func caption() -> String:
-	if Time.get_ticks_msec() < hint_until:
-		if data.stage == 1 and not data.lifted:
-			return "HINT    /    " + ["Look beneath the low arch.", "The robot fits through. One plate is on each side.", "Human on the near amber disc, robot under the arch to the far jade disc."][hint]
-		return "HINT    /    " + Passage.HINTS[data.stage][hint]
+	if Time.get_ticks_msec() < hint_until and hint_state == question() and not data.victory:
+		return "HINT    /    " + guidance()
 	if Time.get_ticks_msec() < line_until:
 		return line
 	return ""
@@ -227,13 +287,13 @@ func prompt(players: PackedVector2Array, key: String) -> String:
 		1:
 			if not data.lifted:
 				if pos.distance_to(Passage.LIFTS[role]) < 1.32:
-					return "Plate engaged   ·   Hold for your companion"
+					return "Rib braced   ·   Waiting for the other side"
 				if pos.y > -10:
 					return "Follow the causeway"
-				return "Find the amber plate" if role == 0 else "Follow the low jade lights"
+				return "Amber brace" if role == 0 else "Jade brace"
 			if pos.y > -23:
 				return "Follow the causeway"
-			return ["Human   /   Take the left passage", "Robot   /   Take the right passage"][role] + "      ·      %d / 4" % data.opened
+			return "Ribs cleared   ·   %d / 4" % data.opened
 		2:
 			if data.rescue:
 				return "Signal fading…"
@@ -241,11 +301,20 @@ func prompt(players: PackedVector2Array, key: String) -> String:
 				return "Down    ·    Call your companion over"
 			if data.health[1-role] == 0:
 				return "Approach your companion    ·    [ %s ]  Revive" % key
-			if not data.countdown:
+			if not data.countdown and not data.together(players):
 				return "Reach the next terrace together"
-			var action := "Move close    ·    [ %s ]  %s" % [key,"Dislodge" if data.marked else "Mark"]
-			if role != data.attacker():
-				action = "Stay close to your partner"
-			return "Vitality %d / 4     ·     %s     ·     Pulse in %ds" % [data.health[role],action,ceili(data.countdown/60.0)]
+			var safe := data.sheltered(players)
+			var pulse := "Pulse in %ds" % ceili(data.countdown/60.0)
+			if safe:
+				pulse = "Both sheltered"
+			elif not data.countdown:
+				pulse = "At rest"
+			var action := "Dislodge" if data.marked else "Mark"
+			if role == data.attacker():
+				var close := pos.distance_to(Passage.NESTS[data.defeated]) <= Passage.REACH
+				action = ("[ %s ]  " % key if close else "Approach to ") + action
+			else:
+				action = "%s can %s" % [ROLES[1-role],action.to_lower()]
+			return "Vitality %d / 4     ·     %s     ·     %s" % [data.health[role],action,pulse]
 		_:
 			return "End of the first passage" if finale else "Approach the far edge together"
