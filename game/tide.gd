@@ -11,6 +11,7 @@ const PORTS := [
 ]
 const REACH := 2.45
 const CAPACITY := 210000
+const FLOAT_DEPTH := 0.62
 const PUMP := -2
 const NONE := -1
 
@@ -66,7 +67,10 @@ func checkpoint() -> PackedVector2Array:
 
 func height(_pos: Vector2) -> float:
 	# Buoyancy keeps both players above the flood, including the smaller robot.
-	return maxf(0,1.31*water/CAPACITY-0.59) if running else 0.0
+	return maxf(0, surface_height()-FLOAT_DEPTH) if running else 0.0
+
+func surface_height() -> float:
+	return .03+1.31*water/CAPACITY
 
 func move(pos: Vector2, motion: Vector2, _role: int) -> Vector2:
 	var back := center()+13 if running else 6.0

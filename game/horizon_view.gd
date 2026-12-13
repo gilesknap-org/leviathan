@@ -83,6 +83,8 @@ func at(pos: Vector2, h: float) -> Vector3:
 
 func build(state: Crossing, player: int) -> void:
 	p = state
+	old_cycle = p.cycle
+	last_hit = p.shield
 	role = player
 	orb.radial_segments = 20
 	orb.rings = 10

@@ -92,7 +92,7 @@ func save() -> void:
 
 func rebind(index: int) -> void:
 	waiting = index
-	status.text = ("Press a key" if index < 6 else "Press a pad button")+"   ·   Esc cancels"
+	status.text = ("Press a key" if index < 6 else "Press a pad button")+"   ·   Esc or B cancels"
 
 func _input(event: InputEvent) -> void:
 	if not visible or not event.is_pressed() or event.is_echo():
@@ -103,7 +103,8 @@ func _input(event: InputEvent) -> void:
 			save()
 		return
 	get_viewport().set_input_as_handled()
-	if event is InputEventKey and event.keycode == KEY_ESCAPE:
+	var cancel_pad: bool = event is InputEventJoypadButton and event.button_index in [JOY_BUTTON_B, JOY_BUTTON_START]
+	if cancel_pad or (event is InputEventKey and event.keycode == KEY_ESCAPE):
 		waiting = -1
 		status.text = ""
 		return
@@ -111,7 +112,7 @@ func _input(event: InputEvent) -> void:
 	if waiting < 6 and event is InputEventKey:
 		code = event.physical_keycode
 	elif waiting >= 6 and event is InputEventJoypadButton:
-		if event.button_index in [JOY_BUTTON_B,JOY_BUTTON_START,JOY_BUTTON_GUIDE]:
+		if event.button_index == JOY_BUTTON_GUIDE:
 			status.text = "Reserved button. Try another."
 			return
 		code = event.button_index

@@ -23,10 +23,14 @@ func run() -> void:
 	panel._input(button)
 	assert(panel.binding(6) == "Y" and panel.binding(7) == "A")
 	assert(panel.pressed(button,4))
+	for index in panel.keys.size():
+		for cancel in [JOY_BUTTON_B, JOY_BUTTON_START]:
+			var original := panel.keys.duplicate()
+			panel.rebind(index)
+			button.button_index = cancel
+			panel._input(button)
+			assert(panel.waiting == -1 and panel.keys == original and panel.visible)
 	panel.rebind(7)
-	button.button_index = JOY_BUTTON_START
-	panel._input(button)
-	assert(panel.binding(7) == "A")
 	button.button_index = JOY_BUTTON_LEFT_SHOULDER
 	panel._input(button)
 	assert(panel.binding(7) == "LB" and panel.pressed(button,5))

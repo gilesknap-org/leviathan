@@ -55,6 +55,9 @@ func build(state: Tide, player: int) -> void:
 	_visions()
 	_bake()
 	last_tries = data.retries
+	last_records = data.records
+	last_count = data.count()
+	last_equipment = data.equipment
 	update(0,data.checkpoint())
 
 func _mat(hex: String, power := 0.0) -> Material:
@@ -323,7 +326,9 @@ func _station() -> void:
 			var p := Vector3(0,.06,-12-s*48)
 			for j in 4:
 				_static(hoop,_mat("b592ff",1.3),p,Vector3(.5+j*.46,1,.5+j*.46))
-			pumps.append(_label(p+Vector3.UP*2,"",Color("e3cfff")))
+			var marker := _label(p+Vector3.UP*2,"",Color("e3cfff"))
+			marker.no_depth_test = true
+			pumps.append(marker)
 		for i in Tide.PORTS[s].size():
 			var point: Vector2 = Tide.PORTS[s][i]
 			var anchor := _point(point,0)
@@ -443,11 +448,12 @@ func update(delta: float, players: PackedVector2Array) -> void:
 		records[i].visible = data.stage == 3 and data.records == i
 	if data.running:
 		flood.position.z = data.center()
-		flood.position.y = .03+1.31*data.water/Tide.CAPACITY
+		flood.position.y = data.surface_height()
 	elif last_stage < 0:
 		flood.position.y = -.2
 	else:
-		flood.position.y = move_toward(flood.position.y,-.2,delta*.53)
+		# Match the buoyancy reset before animating the remaining shallow water.
+		flood.position.y = move_toward(minf(flood.position.y,Tide.FLOAT_DEPTH),-.2,delta*.53)
 	flood.visible = flood.position.y > -.1
 	for port in ports:
 		_spray(port)

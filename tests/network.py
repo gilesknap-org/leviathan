@@ -12,10 +12,10 @@ command = ([os.environ["BUILD"]] if "BUILD" in os.environ else
            [os.environ.get("GODOT", "godot"), "--path", "game"])
 
 
-def launch(name, *args):
+def launch(name, *args, executable=command):
     log = work / name
     with log.open("w") as output:
-        proc = subprocess.Popen(["stdbuf", "-oL", *command, "--headless", "--", f"--port={port}", *args],
+        proc = subprocess.Popen(["stdbuf", "-oL", *executable, "--headless", "--", f"--port={port}", *args],
                                 stdout=output, stderr=subprocess.STDOUT)
     processes.append((proc, log))
     return proc, log
@@ -54,6 +54,18 @@ def passage():
     assert link.lost > 0
     print("Simulated loss:", link.lost, "datagrams")
     stop(host)
+
+
+def mixed_versions(previous):
+    for index, (host_cmd, client_cmd) in enumerate(((command, [previous]), ([previous], command))):
+        server = launch(f"host{index}", "--server", "--bind=127.0.0.1",
+                        f"--save={work}/mixed{index}.cfg", executable=host_cmd)
+        wait_for(server, "LISTENING")
+        stale = launch(f"stale{index}", "--probe", "--role=1", executable=client_cmd)
+        wait_for(stale, "ERROR Update both PCs and the server to the same build.")
+        assert "JOIN " not in server[1].read_text()
+        stop(stale)
+        stop(server)
 
 
 def exercise():
@@ -97,6 +109,8 @@ with tempfile.TemporaryDirectory() as directory:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
     try:
+        if os.getenv("PREVIOUS_BUILD"):
+            mixed_versions(os.environ["PREVIOUS_BUILD"])
         passage() if os.getenv("STORY") else exercise()
     finally:
         for item in processes:

@@ -4,6 +4,9 @@ signal joined
 signal problem(message: String)
 signal sounded(index: int)
 
+# Bump on incompatible changes to RPCs, level geometry or snapshots.
+const PROTOCOL := "2"
+const VERSION_ERROR := "Update both PCs and the server to the same build."
 const PORT := 29418
 const SPAWN := [Vector2(-3, 5), Vector2(3, 5)]
 const PADS := [Vector2(-3, -3), Vector2(3, -3)]
@@ -142,7 +145,8 @@ func join_session(host: String, port: int, choice: int, identity: String) -> voi
 	deadline = Time.get_ticks_msec() + 8500
 
 func _connected() -> void:
-	_claim.rpc_id(1, requested, token)
+	# Keep the two-argument RPC so older clients can receive a clear refusal.
+	_claim.rpc_id(1, requested, PROTOCOL + ":" + token)
 
 func fail(message: String) -> void:
 	if peer:
@@ -155,10 +159,14 @@ func fail(message: String) -> void:
 	problem.emit(message)
 
 @rpc("any_peer", "reliable")
-func _claim(choice: int, identity: String) -> void:
+func _claim(choice: int, profile: String) -> void:
 	var id := multiplayer.get_remote_sender_id()
 	if not hosting or id in slots:
 		return
+	if not profile.begins_with(PROTOCOL + ":"):
+		_denied.rpc_id(id, VERSION_ERROR)
+		return
+	var identity := profile.trim_prefix(PROTOCOL + ":")
 	if choice not in [0,1] or identity.length() != 32:
 		_denied.rpc_id(id, "Invalid role or profile")
 		return
@@ -186,7 +194,8 @@ func _claim(choice: int, identity: String) -> void:
 
 @rpc("authority", "reliable")
 func _denied(message: String) -> void:
-	fail.call_deferred(message)
+	# Pre-version servers reject the longer profile before reserving a role.
+	fail.call_deferred(VERSION_ERROR if message == "Invalid role or profile" else message)
 
 @rpc("authority", "reliable")
 func _accepted(choice: int, state: PackedVector2Array, progress: int, data: PackedInt32Array) -> void:
