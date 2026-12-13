@@ -35,6 +35,7 @@ var _parts: Dictionary[Node3D, SurfaceTool] = {}
 
 func setup(role: int) -> void:
 	_robot = role == 1
+	scale = Vector3.ONE * preload("res://body.gd").SCALE[role]
 	_ball.radial_segments = 20
 	_ball.rings = 12
 	_drum.radial_segments = 16
@@ -236,7 +237,7 @@ func _process(delta: float) -> void:
 		return
 	_time += delta
 	_stride = move_toward(_stride, clampf(absf(speed)/1.65,0,1), delta*5)
-	_phase += delta * clampf(absf(speed)*5.4, 4, 14)
+	_phase += delta * clampf(absf(speed)*5.4/scale.y, 4, 19 if _robot else 14)
 	var breath := sin(_time*2.3) * (1.0-_stride)
 	var reach := .275 * _stride
 	var step := sin(_phase)

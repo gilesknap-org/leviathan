@@ -91,7 +91,8 @@ func serve(path: String, port: int, reset_roles: bool, bind_ip: String) -> void:
 				fail("Unrecognized campaign checkpoint")
 				return
 			enter(index)
-			if state.size() != passage.snapshot().size() or state[0] not in [0,1,2,3]:
+			var legacy: bool = index == 0 and state.size() == 12
+			if (not legacy and state.size() != passage.snapshot().size()) or state[0] not in [0,1,2,3]:
 				fail("Incompatible campaign checkpoint")
 				return
 			passage.apply(state)
@@ -319,7 +320,7 @@ func _retire(id: int) -> void:
 
 func _progress() -> Array:
 	match chapter:
-		0: return [passage.stage, passage.victory, passage.opened]
+		0: return [passage.stage, passage.victory, passage.opened, passage.lifted]
 		1: return [passage.stage, passage.victory, passage.flights]
 		2: return [passage.stage, passage.victory, passage.flight, passage.catches]
 		4: return [passage.stage, passage.victory, passage.pair, passage.shield]

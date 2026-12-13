@@ -65,7 +65,8 @@ func checkpoint() -> PackedVector2Array:
 	return PackedVector2Array([Vector2(-1.5,z), Vector2(1.5,z)])
 
 func height(_pos: Vector2) -> float:
-	return 0.0
+	# Buoyancy keeps both players above the flood, including the smaller robot.
+	return maxf(0,1.31*water/CAPACITY-0.59) if running else 0.0
 
 func move(pos: Vector2, motion: Vector2, _role: int) -> Vector2:
 	var back := center()+13 if running else 6.0

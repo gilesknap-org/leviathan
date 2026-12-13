@@ -1,6 +1,11 @@
 extends RefCounted
 
 # Shared geometry for authoritative movement, prediction, and the rendered puzzle.
+const Body = preload("res://body.gd")
+const CLEARANCE := 1.34
+const ARCH_Z := -19.0
+const ARCH_DEPTH := 4.0
+const LIFTS := [Vector2(-1.35,-15), Vector2(1.35,-23)]
 const DOORS := [-13.0, -45.0, -77.0]
 const NAMES := ["Seed", "Tide", "Wing", "Star"]
 const KEYS := [[2,0,3,1], [1,3,0,2]]
@@ -16,6 +21,7 @@ const HINTS := [
 var stage := 0
 var counts := PackedInt32Array([0,0])
 var opened := 0
+var lifted := false
 var defeated := 0
 var marked := false
 var health := PackedInt32Array([4,4])
@@ -26,7 +32,7 @@ var victory := false
 
 func snapshot() -> PackedInt32Array:
 	return PackedInt32Array([stage, counts[0], counts[1], opened, defeated, int(marked),
-		health[0],health[1], countdown, rescue, epoch, int(victory)])
+		health[0],health[1], countdown, rescue, epoch, int(victory),int(lifted)])
 
 func apply(data: PackedInt32Array) -> void:
 	stage = data[0]
@@ -39,6 +45,7 @@ func apply(data: PackedInt32Array) -> void:
 	rescue = data[9]
 	epoch = data[10]
 	victory = data[11] != 0
+	lifted = data[12] != 0 if data.size() > 12 else (stage >= 2 or opened > 0)
 
 func checkpoint() -> PackedVector2Array:
 	var z: float = 5.0 if stage == 0 else DOORS[stage-1] - 2
@@ -65,6 +72,8 @@ func move(pos: Vector2, motion: Vector2, role: int) -> Vector2:
 			next.x = clampf(next.x,-2.6,2.6)
 	next.x = clampf(next.x,-9.5,9.5)
 	if stage == 1:
+		if not lifted and Body.HEIGHT[role] > CLEARANCE:
+			next.y = maxf(next.y,ARCH_Z+ARCH_DEPTH/2.0+0.34)
 		if next.y <= -26.0 and next.y >= -43.0:
 			var sign_x := -1.0 if role == 0 else 1.0
 			if next.x * sign_x < 0.55:
@@ -123,6 +132,9 @@ func victim() -> int:
 
 func tick(players: PackedVector2Array) -> void:
 	if stage == 1:
+		if not lifted:
+			lifted = players[0].distance_to(LIFTS[0])<1.32 and players[1].distance_to(LIFTS[1])<1.32
+			return
 		if opened < 4 and players[opened%2].distance_to(PLATES[opened]) < 1.5:
 			opened += 1
 		if opened == 4:

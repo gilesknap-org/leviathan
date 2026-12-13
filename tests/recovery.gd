@@ -22,6 +22,15 @@ func _initialize() -> void:
 			players[role] = p.key_position(role,key)
 			p.interact(role,players)
 	check(p.stage==1,"Both inputs did not unlock the crossing")
+	var test_pos := Vector2(0,-16.65)
+	check(p.move(test_pos,Vector2(0,-0.07),0).y >= -16.66,"Human entered low passage")
+	check(p.move(test_pos,Vector2(0,-0.07),1).y < -16.66,"Robot blocked by low passage")
+	players[1] = p.LIFTS[1]
+	p.tick(players)
+	check(not p.lifted,"Robot lifted arch alone")
+	players[0] = p.LIFTS[0]
+	p.tick(players)
+	check(p.lifted and p.move(test_pos,Vector2(0,-0.07),0).y < -16.66,"Arch did not clear")
 	for i in 4:
 		var visitor := 1-i%2
 		var pos := Vector2(1 if visitor else -1,p.CROSS[i]+0.55)

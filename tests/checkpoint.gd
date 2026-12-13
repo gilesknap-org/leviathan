@@ -14,7 +14,7 @@ func run() -> void:
 	root.add_child(host)
 	host.passage.counts[0] = 2
 	file.set_value("station","story",true)
-	file.set_value("station","passage",host.passage.snapshot())
+	file.set_value("station","passage",host.passage.snapshot().slice(0,12))
 	file.set_value("roles","0","a".repeat(32))
 	assert(file.save(path)==OK)
 	host.serve(path,0,false,"127.0.0.1")

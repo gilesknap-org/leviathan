@@ -1,6 +1,7 @@
 extends Node3D
 
 const Session = preload("res://session.gd")
+const Body = preload("res://body.gd")
 const Companion = preload("res://companion.gd")
 const NAMES := ["Human", "Robot"]
 var net: Session
@@ -228,7 +229,7 @@ func play() -> void:
 	add_child(partner)
 	partner.setup(1-net.role)
 	partner.position = world(net.positions[1-net.role])
-	camera.position = world(net.predicted) + Vector3.UP * 1.62
+	camera.position = eye()
 
 func _enter_region() -> void:
 	if atrium:
@@ -246,12 +247,15 @@ func _enter_region() -> void:
 		echoes = atrium
 	echoes.build(net.passage,net.role)
 	look = Vector2.ZERO
-	camera.position = world(net.predicted)+Vector3.UP*1.62
+	camera.position = eye()
 	if partner:
 		partner.position = world(net.positions[1-net.role])
 	transition_time = 3.8
 	chapter_card.text = "—   %02d    /    %s   —" % [net.chapter+1,Session.Campaign.TITLES[net.chapter]]
 	chapter_card.show()
+
+func eye() -> Vector3:
+	return world(net.predicted) + Vector3.UP*Body.EYES[net.role]
 
 func world(pos: Vector2) -> Vector3:
 	var y: float = net.passage.height(pos) if net.story else 0.0
@@ -264,7 +268,7 @@ func _note(i: int) -> void:
 		pitch = pow(2.0,steps[clampi(net.passage.song,0,5)]/12.0)
 	instruments.sounders[i].pitch_scale = pitch
 	if echoes:
-		instruments.sounders[i].global_position = world(net.positions[i])+Vector3.UP*1.5
+		instruments.sounders[i].global_position = world(net.positions[i])+Vector3.UP*Body.EYES[i]
 	else:
 		instruments.sounders[i].position = world(Session.PADS[i])+Vector3.UP*1.45
 	instruments.ring(i)
@@ -331,12 +335,12 @@ func _process(delta: float) -> void:
 	var i := net.role
 	var other := 1-i
 	var blend := 1.0-exp(-18.0*delta)
-	var distance := camera.position.distance_to(world(net.predicted)+Vector3.UP*1.62)*blend
+	var distance := camera.position.distance_to(eye())*blend
 	walked += distance
 	if walked > 1.75:
 		walked = 0.0
 		score.footstep()
-	camera.position = camera.position.lerp(world(net.predicted)+Vector3.UP*1.62, blend)
+	camera.position = camera.position.lerp(eye(), blend)
 	camera.rotation = Vector3(look.y,look.x,0)
 	partner.visible = net.present == 3
 	partner.down = net.story and net.passage.health[other] == 0

@@ -4,6 +4,9 @@ const Passage = preload("res://passage.gd")
 const PALETTE := [Color("ffad53"),Color("44ffe9")]
 const ALERT := Color("ff3852")
 const INK := Color("11374a")
+var canopy := Node3D.new()
+var discs: Array[MeshInstance3D] = []
+var arch_open := false
 var gates: Array[MeshInstance3D] = []
 var bars: Array[MeshInstance3D] = []
 var pads: Array[MeshInstance3D] = []
@@ -64,6 +67,7 @@ func point(p: Vector2, y: float) -> Vector3:
 func build(state: Passage, player: int) -> void:
 	data = state
 	role = player
+	_low_arch()
 	for i in 3:
 		var z: float = Passage.DOORS[i]
 		gates.append(piece(BoxMesh.new(),Vector3(0,1.8,z),Vector3(6,3.6,0.24),INK))
@@ -121,6 +125,25 @@ func build(state: Passage, player: int) -> void:
 	for i in 4:
 		piece(TorusMesh.new(),point(Passage.NESTS[i],0.04),Vector3(1.7,0.2,1.7),Color("9c657f"),0.8)
 
+func _low_arch() -> void:
+	add_child(canopy)
+	canopy.position = Vector3(0,Passage.CLEARANCE,Passage.ARCH_Z)
+	var depth := Passage.ARCH_DEPTH
+	piece(BoxMesh.new(),Vector3(0,0.65,0),Vector3(6.45,1.3,depth),INK,0,canopy)
+	for s in [-1,1]:
+		piece(BoxMesh.new(),Vector3(0,0.09,s*(depth/2.0+0.01)),Vector3(6.45,0.08,0.05),PALETTE[1],2.3,canopy)
+		piece(BoxMesh.new(),Vector3(s*3.16,2.5,Passage.ARCH_Z),Vector3(.32,5.1,depth+.3),INK)
+		for j in 7:
+			var z := (j-3)*.58
+			piece(BoxMesh.new(),Vector3(s*3.0,0.48,Passage.ARCH_Z+z),Vector3(.035,.8,.065),PALETTE[1],1.8)
+			piece(BoxMesh.new(),Vector3(s*(.23+.42*j),.73,depth/2.0+.03),Vector3(.14,.87,.16),Color("bb9157"),.3,canopy)
+	for i in 2:
+		var disc := piece(CylinderMesh.new(),point(Passage.LIFTS[i],.04),Vector3(2.6,.04,2.6),PALETTE[i],1.6)
+		discs.append(disc)
+	# Low guide lights make the far plate readable from the robot's eye height.
+	for j in 7:
+		piece(BoxMesh.new(),Vector3(1.35,.018,-16.4-j*.86),Vector3(.11,.028,.41),PALETTE[1],1.8)
+
 func say(text: String, seconds := 8) -> void:
 	line = text
 	line_until = Time.get_ticks_msec()+seconds*1000
@@ -141,6 +164,13 @@ func update(delta: float, players: PackedVector2Array) -> void:
 			"BIOSCAN   /   Four foreign pulses. Something is feeding here.",
 			"TRANSLATION   /   That signal is a name. It has been calling for someone."
 		][stage])
+	if data.lifted != arch_open:
+		arch_open = data.lifted
+		hint = -1
+		hint_until = 0
+	canopy.position.y = move_toward(canopy.position.y,4.3 if arch_open else Passage.CLEARANCE,delta*4.5)
+	for i in 2:
+		discs[i].material_override.emission_energy_multiplier = .16 if arch_open else (3.1 if players[i].distance_to(Passage.LIFTS[i]) < 1.32 else 1.0)
 	if data.victory and not finale:
 		finale = true
 		say("ARCHIVE   /   I taught her to call my name when she was afraid. I never taught her when to stop.",14)
@@ -178,6 +208,8 @@ func update(delta: float, players: PackedVector2Array) -> void:
 
 func caption() -> String:
 	if Time.get_ticks_msec() < hint_until:
+		if data.stage == 1 and not data.lifted:
+			return "HINT    /    " + ["Look beneath the low arch.", "The robot fits through. One plate is on each side.", "Human on the near amber disc, robot under the arch to the far jade disc."][hint]
 		return "HINT    /    " + Passage.HINTS[data.stage][hint]
 	if Time.get_ticks_msec() < line_until:
 		return line
@@ -193,6 +225,12 @@ func prompt(players: PackedVector2Array, key: String) -> String:
 			var action := "[ %s ]   %s" % [key,Passage.NAMES[nearby]] if nearby >= 0 else "Read the inscription on your side"
 			return "%s      ·      %d / 4" % [action,data.counts[role]]
 		1:
+			if not data.lifted:
+				if pos.distance_to(Passage.LIFTS[role]) < 1.32:
+					return "Plate engaged   ·   Hold for your companion"
+				if pos.y > -10:
+					return "Follow the causeway"
+				return "Find the amber plate" if role == 0 else "Follow the low jade lights"
 			if pos.y > -23:
 				return "Follow the causeway"
 			return ["Human   /   Take the left passage", "Robot   /   Take the right passage"][role] + "      ·      %d / 4" % data.opened

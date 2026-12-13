@@ -102,13 +102,15 @@ func _probe_story() -> void:
 		1:
 			if crossing == 0:
 				target = Vector2(side*1.5,-10)
+			elif not p.lifted:
+				target = p.LIFTS[net.role]
 			elif crossing == 1:
 				target = Vector2(side*1.5,-26)
 			elif crossing == 2:
 				target = p.PLATES[net.role]
 			else:
 				target = p.PLATES[net.role+2]
-			if here.distance_to(target)<0.35:
+			if (crossing == 0 or p.lifted) and here.distance_to(target)<0.35:
 				crossing = mini(3,crossing+1)
 		2:
 			if here.y > -44:
