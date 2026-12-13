@@ -132,8 +132,11 @@ func caption() -> String:
 	return line if duration > 0 else ""
 
 func _changed() -> void:
-	hint = 0
-	if line.begins_with("HINT"):
+	var next_task := before.is_empty() or data.stage != before[0] or data.pair != before[2] or data.circuit != before[7] or data.healed != before[8]
+	if next_task:
+		hint = 0
+	var outdated := hint == 3 and (data.board != before[6] or data.shield != before[9] or data.lure != before[10] or data.recovery != before[11])
+	if line.begins_with("HINT") and (next_task or outdated):
 		duration = 0
 	if before.is_empty() or data.stage != before[0]:
 		say(INTRO[data.stage])
@@ -262,6 +265,11 @@ func attempted(p: Vector2) -> void:
 		for i in range(3*role,3*role+3):
 			if Game.near(p,Game.valve(i)) and data.shift(data.board,i) == data.board:
 				say("Nothing here can move. Try a crossing current.",4)
+
+	elif data.stage == 2 and role == 0 and data.lure >= 0:
+		var flower := Game.flower(p)
+		if flower >= 0 and flower != Game.WOUNDS[data.healed]:
+			say("That flower is healthy. Ask Robot which flower needs mending.",4)
 
 func request_hint() -> void:
 	hint = mini(3,hint+1)

@@ -120,7 +120,10 @@ func interact(role: int, players: PackedVector2Array) -> bool:
 	var p := players[role]
 	for i in mini(shelf+1,7):
 		if i%3 == 0 and p.distance_to(nest(i,role)) < 1.5:
-			last_record = 2*floori(i/3.0)+role
+			var index := 2*floori(i/3.0)+role
+			if records & (1<<index):
+				return false # The listener can replay it locally.
+			last_record = index
 			records |= 1<<last_record
 			pages += 1
 			return true

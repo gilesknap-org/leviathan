@@ -3,6 +3,7 @@ extends Node3D
 signal quit_requested
 
 const Session = preload("res://session.gd")
+const Aerie = preload("res://aerie.gd")
 const Body = preload("res://body.gd")
 const Companion = preload("res://companion.gd")
 const NAMES := ["Human", "Robot"]
@@ -351,7 +352,17 @@ func _note(i: int) -> void:
 	if partner and i != net.role:
 		partner.acknowledge()
 	var pitch := 1.0
-	if echoes and net.final_region() and net.passage.stage == 3:
+	if echoes and net.passage is Aerie:
+		# A successful duet can advance the shelf before its chime arrives.
+		var pos := net.positions[i]
+		var shelf := clampi(floori((-pos.y+2)/Aerie.PITCH),0,6)
+		var nearest := 2.4
+		for n in 3:
+			var distance := pos.distance_to(Aerie.string_at(shelf,i,n))
+			if distance < nearest:
+				nearest = distance
+				pitch = pow(2.0,[0,4,7][n]/12.0)
+	elif echoes and net.final_region() and net.passage.stage == 3:
 		var steps := [0,2,4,7,4,0]
 		pitch = pow(2.0,steps[clampi(net.passage.song,0,5)]/12.0)
 	instruments.sounders[i].pitch_scale = pitch

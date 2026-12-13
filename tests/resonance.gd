@@ -98,6 +98,23 @@ func run() -> void:
 			root.add_child(view)
 			view.build(game,role)
 			views.append(view)
+		var sample := Game.new()
+		var reader := views[0]
+		reader.data = sample
+		reader.request_hint()
+		sample.carrying = 2
+		reader.update(.1,players)
+		assert(reader.caption().begins_with("HINT"))
+		sample.stage = 1
+		reader.update(.1,players)
+		for j in 3:
+			reader.request_hint()
+		sample.board = Game.shift(sample.board,sample.suggestion())
+		reader.update(.1,players)
+		assert(reader.caption().is_empty())
+		reader.request_hint()
+		assert(reader.caption().contains("use "))
+		reader.data = game
 		while not game.victory and ticks < 12000:
 			if seen != game.stage:
 				seen = game.stage
@@ -132,4 +149,5 @@ func run() -> void:
 		await process_frame
 		print("Restart each save ",restart," seconds ",ticks/60.0," saves ",saves," state ",game.snapshot())
 		assert(game.victory)
+	await create_timer(.4).timeout
 	quit()

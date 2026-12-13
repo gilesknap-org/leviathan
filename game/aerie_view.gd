@@ -103,8 +103,9 @@ func update(delta: float, players: PackedVector2Array) -> void:
 		duration = 8
 	if last_pages != data.pages:
 		last_pages = data.pages
-		line = MEMORIES[data.last_record]
-		duration = 9
+		if data.last_record%2 == role or duration <= 0 or not line.begins_with("HINT"):
+			line = MEMORIES[data.last_record]
+			duration = 9
 	if last_shelf != data.shelf or last_beat != data.beat:
 		hint = 0
 		if line.begins_with("HINT"):
@@ -122,8 +123,8 @@ func update(delta: float, players: PackedVector2Array) -> void:
 		if data.stage == 1 and role == 1 and Aerie.JAMMED[data.shelf-2] == n:
 			label.text += "  ×"
 		if data.selected[role] == n:
-			label.text += "  ✓"
-		label.modulate = Color("8bffda") if data.selected[role] == n else Color("fff0c2")
+			label.text += "  •"
+		label.modulate = Color.WHITE if data.selected[role] == n else Color("fff0c2")
 	var here := players[role]
 	var d := fposmod(-here.y,Aerie.PITCH)
 	var flying := here.y < 0 and d > 16 and d < 34
@@ -136,6 +137,12 @@ func hud_obstacle() -> Rect2:
 	return Rect2()
 
 func attempted(p: Vector2) -> void:
+	for shelf in [0,3,6]:
+		var index := 2*floori(shelf/3.0)+role
+		if data.records & (1<<index) and p.distance_to(Aerie.nest(shelf,role)) < 1.5:
+			line = MEMORIES[index]
+			duration = 9
+			return
 	var n := data.nearest(role,p)
 	if n < 0:
 		return
@@ -213,4 +220,6 @@ func prompt(players: PackedVector2Array, key: String) -> String:
 			if data.selected[side] >= 0:
 				load += Aerie.LOADS[side][data.selected[side]]
 		action += "   ·   Load %d" % load
+	if data.stage < 2 and not data.selected.has(-1):
+		action += "   /   "+("Not in harmony" if data.stage == 0 else "Load unbalanced")
 	return clue()+"\n"+action

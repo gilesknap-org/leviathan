@@ -13,6 +13,14 @@ func run() -> void:
 		var view := View.new()
 		root.add_child(view)
 		view.build(game,side)
+		view.request_hint()
+		var peer := 1-side
+		players[peer] = Aerie.nest(0,peer)
+		assert(game.interact(peer,players))
+		view.update(.1,players)
+		assert(view.caption().begins_with("HINT"))
+		assert(not game.interact(peer,players))
+		players = game.checkpoint()
 		var camera := Camera3D.new()
 		view.add_child(camera)
 		var cooldown := [0,0]
