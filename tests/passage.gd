@@ -16,7 +16,7 @@ func check(condition: bool, reason: String) -> void:
 func walk(a: Vector2, b: Vector2) -> void:
 	for frame in 900:
 		for i in 2:
-			var motion := ([a,b][i] as Vector2) - players[i]
+			var motion := (a if i==0 else b) - players[i]
 			players[i] = game.move(players[i],motion.limit_length(.073 if i == 0 else .042),i)
 		game.tick(players)
 		if players[0].distance_to(a)<.01 and players[1].distance_to(b)<.01:
@@ -61,6 +61,43 @@ func resume_from(data: PackedInt32Array) -> void:
 	walk(players[0],Vector2(1.5,-85))
 	check(game.victory,"No way out from %s" % data)
 
+func signals(role: int) -> void:
+	var state := Passage.new()
+	var view := Echoes.new()
+	var pos := state.checkpoint()
+	var other := 1-role
+	state.counts[other] = 2
+	view.build(state,role)
+	view.update(1.,pos)
+	var art := view.mechanism
+	check(not art.sparks[other].visible and art.markers[1].visible,"Replayed saved input")
+	for key in [state.KEYS[other][0],state.KEYS[other][2]]:
+		pos[other] = state.key_position(other,key)
+		state.interact(other,pos)
+		view.update(.1,pos)
+		check(art.sparks[other].visible==(state.counts[other]>0),"Stale glint on reset")
+		view.update(1.,pos)
+		check(not art.markers[1].visible and not art.sparks[other].visible,"Ghost note")
+		check(art.markers[0].visible==(state.counts[other]==1),"Lost first note on reset")
+	state.apply(PackedInt32Array([1,4,4,0,0,0,4,4,0,0,0,0,0]))
+	pos = state.checkpoint()
+	pos[0] = Vector2.ZERO
+	pos[other] = state.LIFTS[other]
+	view.update(1.,pos)
+	check(absf(art.wedges[other].position.x)<1. and is_equal_approx(art.canopy.position.y,state.CLEARANCE),"False lift")
+	pos[role] = state.LIFTS[role]
+	state.tick(pos)
+	view.update(1.,pos)
+	check(art.canopy.position.y>state.Body.HEIGHT[0],"Blocked view after lift")
+	for i in 4:
+		pos[i%2] = state.PLATES[i]
+		state.tick(pos)
+		view.update(1.,pos)
+		check(art.bars[i].position.y<0 and not view.runes[i].visible,"Stale gate")
+		view.request_hint()
+		check(not view.caption().is_empty(),"Missing guidance")
+	view.free()
+
 func exercise() -> void:
 	game = Passage.new()
 	players = game.checkpoint()
@@ -85,6 +122,8 @@ func exercise() -> void:
 		players.fill(game.NESTS[i])
 		check(game.interact(i,players),"No mark")
 		game.countdown = 1
+		view.update(.1,players)
+		check(view.burst.visible,"Missing exposed pulse")
 		players[i] = Vector2(0,-65)
 		for frame in 3600:
 			game.tick(players)
@@ -95,9 +134,13 @@ func exercise() -> void:
 		game.health[i] = 0
 		check(game.interact(1-i,players) and game.health[i]>0 and game.marked,"Revive lost mark")
 		check(game.interact(1-i,players),"Could not finish after rescue")
+		view.update(1.,players)
+		check(view.mechanism.flowers[i].visible,"Wound failed to bloom")
 	view.free()
 
 func _initialize() -> void:
+	for role in 2:
+		signals(role)
 	exercise()
 	var runs := 0
 	for size in [12,13]:
