@@ -12,12 +12,10 @@ const KEYS := [[2,0,3,1], [1,3,0,2]]
 const PLATES := [Vector2(-7,-28), Vector2(7,-32), Vector2(-7,-36), Vector2(7,-40)]
 const NESTS := [Vector2(-6,-62),Vector2(6,-71),Vector2(-6,-71),Vector2(6,-62)]
 const CROSS := [-30.0,-34.0,-38.0,-42.0]
-const HINTS := [
-	["What can your companion see that you can't?", "The inscription on your side is a message for your partner.", "Read the four names to each other. Play the names you hear, in order, on your own side."],
-	["Follow the threads of light across the divide.", "Each plate lifts a gate on the other side. Take turns moving forward.", "Human left, robot right. Alternate the bright floor discs, then meet at the far arch."],
-	["Find the pulsing visitor. Its colour changes when marked.", "One of you can mark a parasite. The other must dislodge it.", "Take turns approaching the red target and pressing Use. A fallen companion can be revived up close."],
-	["Walk to the end of the causeway together."]
-]
+const REACH := 3.2
+const RIB_HALF_WIDTH := 1.65
+const TERRACE := -57.0
+const PULSE := 540
 var stage := 0
 var counts := PackedInt32Array([0,0])
 var opened := 0
@@ -110,7 +108,9 @@ func interact(role: int, players: PackedVector2Array) -> bool:
 		if health[1-role] == 0 and pos.distance_to(players[1-role]) < 2.6:
 			health[1-role] = 3
 			return true
-		if countdown == 0 or role != attacker() or pos.distance_to(NESTS[defeated]) > 3.2:
+		if not countdown and not together(players):
+			return false
+		if role != attacker() or pos.distance_to(NESTS[defeated]) > REACH:
 			return false
 		if marked:
 			defeated += 1
@@ -118,8 +118,7 @@ func interact(role: int, players: PackedVector2Array) -> bool:
 			health[1] = mini(4,health[1]+1)
 			if defeated == 4:
 				stage = 3
-		else:
-			countdown = 540
+		countdown = PULSE
 		marked = not marked
 		return true
 	return false
@@ -129,6 +128,17 @@ func attacker() -> int:
 
 func victim() -> int:
 	return attacker() if health[attacker()] else 1-attacker()
+
+func together(players: PackedVector2Array) -> bool:
+	return maxf(players[0].y,players[1].y) < TERRACE
+
+# The centre rib shelters both companions while either one braces it.
+# A fallen player cannot hold it, so a stranded rescuer can still regroup.
+func bracing(pos: Vector2, role: int) -> bool:
+	return health[role] > 0 and absf(pos.x) <= RIB_HALF_WIDTH
+
+func sheltered(players: PackedVector2Array) -> bool:
+	return not together(players) or bracing(players[0],0) or bracing(players[1],1)
 
 func tick(players: PackedVector2Array) -> void:
 	if stage == 1:
@@ -140,10 +150,6 @@ func tick(players: PackedVector2Array) -> void:
 		if opened == 4:
 			stage = 2
 	elif stage == 2:
-		if countdown == 0:
-			if maxf(players[0].y,players[1].y) < -57:
-				countdown = 650
-			return
 		if health[0]+health[1] == 0:
 			rescue += 1
 			if rescue >= 150:
@@ -156,10 +162,16 @@ func tick(players: PackedVector2Array) -> void:
 				players[0] = spawn[0]
 				players[1] = spawn[1]
 			return
+		# The first mark wakes the pulse. Until then both can explore freely.
+		if countdown == 0:
+			return
+		if sheltered(players):
+			countdown = maxi(countdown, PULSE)
+			return
 		countdown -= 1
 		if countdown == 0:
 			health[victim()] -= 1
-			countdown = 430
+			countdown = PULSE
 	elif stage == 3:
 		victory = victory or maxf(players[0].y,players[1].y) < -84
 
