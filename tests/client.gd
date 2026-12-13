@@ -28,6 +28,11 @@ func run() -> void:
 			event.button_index = JOY_BUTTON_START
 			event.pressed = true
 			view._input(event)
+			if not view.active or view.adjusting != (press == 0):
+				quit(1)
+				return
+		view._open_settings()
+		view.leave.pressed.emit()
 		await create_timer(0.25).timeout
 	main.queue_free()
 	await create_timer(0.35).timeout
@@ -39,7 +44,13 @@ func pair(main: Node) -> void:
 	var net: Node = main.net
 	var role := int(main.args.has("--second"))
 	var key := KEY_J if role else KEY_K
+	var mouse := 1.25 + role
+	var controller := 0.75 + role
 	if main.args.has("--restart"):
+		if not is_equal_approx(view.mouse_speed.value, mouse) or not is_equal_approx(view.sensitivity.value, controller):
+			push_error("Separate look settings did not survive restart")
+			quit(1)
+			return
 		if view.controls.keys[4] != key or view.invert.button_pressed != bool(role):
 			push_error("Profile settings did not survive restart")
 			quit(1)
@@ -56,6 +67,16 @@ func pair(main: Node) -> void:
 		push_error("Pair failed to join: "+view.message.text)
 		quit(1)
 		return
+	if main.args.has("--first-run"):
+		view._open_settings()
+		view.mouse_speed.value = mouse
+		view.sensitivity.value = controller
+		await create_timer(2.0).timeout
+		if not view.adjusting or net.present != 3 or net.role != role:
+			push_error("Pair lost presence while adjusting settings")
+			quit(1)
+			return
+		view.resume.pressed.emit()
 	var focused := role == int(main.args.has("--restart"))
 	if not focused:
 		root.focus_exited.emit()

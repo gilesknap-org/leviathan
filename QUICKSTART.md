@@ -31,7 +31,10 @@ Enter `127.0.0.1` in both clients and choose different roles. Use Alt+Tab to swi
 | Interact, assist or confirm | E | A |
 | Ask for the next hint | H | Y |
 | Locate companion for four seconds | Middle click | D-pad up (if unassigned) |
-| Disconnect | Esc twice | Start twice |
+| Settings or resume | Esc | Start |
+| Disconnect | Esc, then Disconnect | Start, then Disconnect |
+
+Adjust mouse and controller sensitivity independently while connected. Choose Resume to save your settings. The online world keeps running while the menu is open.
 
 Connect the pad before launch. The join menu remembers the server address and has settings for bindings, volume, fullscreen, sensitivity, stick dead zone and vertical inversion. Entering a new address requires a keyboard.
 
