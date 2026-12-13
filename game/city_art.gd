@@ -4,6 +4,7 @@ const High = preload("res://highstreet.gd")
 const Low = preload("res://lowstreet.gd")
 const City = preload("res://city.gd")
 const Finish = preload("res://patina.gd")
+const HIGH_WATER := 9.49
 const UP := Vector3.UP
 const FACE := Basis(Vector3.RIGHT,PI/2)
 const FRONT := Vector3.BACK
@@ -21,11 +22,17 @@ var sea := glaze("216372")
 var pearl := glaze("ebe2c0")
 var wood := glaze("994831",0,Finish.WOOD)
 var bronze := glaze("bc7532",0,Finish.BRONZE)
+# Distant towers cast solid shadows. Keep their fine window and roof trim
+# out of the sun's shadow cascades, in separate batches from nearby brass.
+var distant_brass := glaze("bc7532",0,Finish.BRONZE)
 var gold := glaze("ffd483",0,Finish.BRONZE)
 var roof := glaze("b63e45")
+var canvas_linen := glaze("c4ab86")
+var weathered := glaze("40605c",0,Finish.BRONZE)
 var leaf := glaze("3cad87",.13)
 var rose := glaze("ff694b",.5)
 var honey := glaze("ff9736",1.68)
+var jade := glaze("1ce0ac",.64)
 var mint := glaze("38ffda",1.24)
 var milk := glaze("ffedba",2.6)
 var blue := glaze("2a62ad")
@@ -181,31 +188,33 @@ func atmosphere() -> void:
 		ROUGHNESS=.19;
 		METALLIC=.19;
 	}"""
-	part(self,cube,water,Vector3(0,9.44 if high else -.46,0),Vector3(260,.1,260))
+	part(self,cube,water,Vector3(0,HIGH_WATER-.05 if high else -.46,0),Vector3(260,.1,260))
 
 # A tier of recessed fanlights under an overhanging copper roof.
-func tower(p: Vector3, r: float, levels: int, colour: Material, lean := 0.) -> void:
+func tower(p: Vector3, r: float, levels: int, colour: Material, lean := 0., trim: Material = bronze) -> void:
 	var b := Basis(FRONT,lean)
 	var h := levels*3.
 	part(self,column,colour,p+b.y*h*.5,Vector3(2*r,h,2*r),b)
 	for floor_id in levels:
 		var o := p+b.y*(3*floor_id)
+		if high and o.y+3.+r*absf(b.x.y)<HIGH_WATER:
+			continue
 		part(self,column,ink,o,Vector3(2*r+.68,.26,2*r+.68),b)
-		ring(self,bronze,o+b.y*.14,r+.31,.058,b)
+		ring(self,trim,o+b.y*.14,r+.31,.058,b)
 		for i in 12:
 			var a := b*Basis(UP,TAU*i/12.)
 			var w := o+a.z*r+a.y*1.38
 			var lit := (i+3*floor_id+int(absf(p.x)))%9<2
 			part(self,cube,ink,w,Vector3(.46*r,2,.18),a)
 			part(self,cube,honey if lit else shade,w+a.z*.11,Vector3(.34*r,1.57,.12),a)
-			part(self,cube,bronze,w+a.z*.21,Vector3(.065,1.71,.09),a)
-			part(self,cube,bronze,w+a.z*.21+a.y*.37,Vector3(.38*r,.08,.09),a)
-			part(self,ball,bronze,w+a.y*1.,Vector3(.54*r,.29,.46),a)
+			part(self,cube,trim,w+a.z*.21,Vector3(.065,1.71,.09),a)
+			part(self,cube,trim,w+a.z*.21+a.y*.37,Vector3(.38*r,.08,.09),a)
+			part(self,ball,trim,w+a.y*1.,Vector3(.54*r,.29,.46),a)
 	var cap := p+b.y*h
 	part(self,column,bronze,cap,Vector3(2*r+.78,.36,2*r+.78),b)
 	part(self,ball,roof if levels%2 else sea,cap+b.y*.28,Vector3(2*r+.45,r*1.45,2*r+.45),b)
 	for i in 4:
-		ring(self,bronze,cap+b.y*(.4+.18*r*i),(r+.23)*sqrt(1.-pow(.25*i,2)),.055,b)
+		ring(self,trim,cap+b.y*(.4+.18*r*i),(r+.23)*sqrt(1.-pow(.25*i,2)),.055,b)
 	part(self,spire,gold,cap+b.y*r,Vector3(.48,r*1.1,.48),b)
 	part(self,ball,honey,cap+b.y*r*1.55,Vector3.ONE*.37)
 
@@ -214,7 +223,8 @@ func skyline() -> void:
 		var a := i*TAU/29
 		var r := rng.randf_range(40,65)
 		if i%6!=1:
-			tower(Vector3(sin(a)*r,-2,cos(a)*r-4),rng.randf_range(2.7,5),rng.randi_range(4,10),slate if i%3 else sea,rng.randf_range(-.16,.16))
+			tower(Vector3(sin(a)*r,-2,cos(a)*r-4),rng.randf_range(2.7,5),rng.randi_range(4,10),
+				slate if i%3 else sea,rng.randf_range(-.16,.16),distant_brass)
 	for z: int in [-36,-22,2,26,42]:
 		var last := Vector3.ZERO
 		for j in 31:
@@ -237,6 +247,16 @@ func skyline() -> void:
 	tower(Vector3(24,-1,-12),4.2,8,wood)
 	tower(Vector3(-24,-1,-25),3.8,7,sea)
 
+func stair_lantern(q: Vector3) -> void:
+	var core := q+UP*1.55
+	rod(stairs,weathered,q-UP*.06,core,.095)
+	part(stairs,ball,honey,core,Vector3(.29,.53,.29))
+	for side: int in [-1,1]:
+		part(stairs,column,bronze,core+UP*.208*side,Vector3(.31,.082,.31))
+		rod(stairs,ink,core+Vector3(.14*side,-.2,0),core+Vector3(.14*side,.2,0),.032)
+	part(stairs,spire,weathered,core+UP*.32,Vector3(.45,.18,.45))
+	part(stairs,ball,gold,core+UP*.42,Vector3.ONE*.095)
+
 func stairway() -> void:
 	stairs = group(Vector3.ZERO)
 	for i in 84:
@@ -244,19 +264,24 @@ func stairway() -> void:
 		var p := at(City.stair(t),10.*(1.-t))
 		var a := Basis(UP,PI-t*City.ARC)
 		part(stairs,cube,wood if i%7 else bronze,p-UP*.14,Vector3(3.18,.24,.46),a)
-		part(stairs,cube,gold,p-a.z*.193,Vector3(3.12,.048,.054),a)
+		# The exposed lip is on the downhill edge of each overlapping tread.
+		var lip := p+a.z*.19-UP*.04
+		part(stairs,cube,gold,lip,Vector3(3.12,.045,.058),a)
 		for side: int in [-1,1]:
+			part(stairs,cube,honey,lip+a.x*side*1.14,Vector3(.36,.05,.061),a)
 			if i<5:
 				continue
 			var q := p+a.x*side*1.54
 			var end := at(City.stair(t+1./84),p.y-10./84)+Basis(UP,PI-(t+1./84)*City.ARC).x*1.54*side
 			rod(stairs,bronze,q+UP*.92,end+UP*.92,.104)
-			if i%3==0:
-				rod(stairs,bronze,q,q+UP,.075)
+			if side==1 and i%4==1:
+				stair_lantern(q)
+			elif i%3==0:
+				rod(stairs,bronze,q-UP*.06,q+UP,.075)
 				part(stairs,ball,milk if i%9==0 else gold,q+UP,Vector3.ONE*.17)
 		if i%7==0:
 			rod(stairs,bronze,p-a.x*2.9-UP*2,p+a.x*1.47-UP*.25,.24)
-			lamp(stairs,p-a.x*1.55+UP*1.26,honey.albedo_color,4,1.25)
+			lamp(stairs,p-a.x*1.55+UP*1.26,honey.albedo_color,4,.72)
 	part(self,cube,slate,Vector3(9,-.23,9),Vector3(12,.44,3))
 	part(self,cube,slate,Vector3(4,-.22,7),Vector3(3,.4,3))
 	# The last metre below the salt band stays damp after the pumps stop.
@@ -265,19 +290,29 @@ func stairway() -> void:
 		var a := Basis(UP,TAU*i/44.)
 		var p := Vector3(14,9.51,3)+a.z*3.55
 		rod(self,sea,p,p-UP*rng.randf_range(.2,1.8),.079)
-	part(self,cube,bronze,Vector3(8,9.79,3),Vector3(3,.38,3))
+	# The flood landing folds back to the first tread when the water drops.
+	# Its hoop retracts against the tower, clear of the descending rail.
+	if high:
+		part(self,cube,bronze,Vector3(8,9.79,3),Vector3(3,.38,3))
+	else:
+		part(self,cube,weathered,Vector3(8,9.79,3.75),Vector3(3,.38,1.5))
+	var hub := Vector3(9.36 if high else 10.38,11.55,3)
 	for i in 2:
-		var p := Vector3(9.36,10,1.9+i*2.2)
+		if not high:
+			var bracket := hub+FRONT*(i*2-1)*1.66
+			rod(self,weathered,bracket,bracket+Vector3.RIGHT,.34)
+			continue
+		var p := hub+Vector3(0,-1.55,i*2.2-1.1)
 		rod(self,bronze,p,p+UP*3,.34)
 		ring(self,gold,p+UP*2.7,.31,.062)
 		part(self,ball,milk,p+UP*3,Vector3(.37,.76,.37))
-	ring(self,bronze,Vector3(9.36,11.55,3),1.66,.22,Basis(FRONT,PI/2))
-	mooring = group(Vector3(9.13,11.55,3))
+	ring(self,bronze if high else weathered,hub,1.66,.22,Basis(FRONT,PI/2))
+	mooring = group(hub-Vector3.RIGHT*.23)
 	ring(mooring,mint,Vector3.ZERO,1.54,.04,Basis(FRONT,PI/2))
 	lamp(mooring,Vector3(-.43,0,0),mint.albedo_color,5,1.8)
 	for i in 18:
 		var a := Basis(Vector3.RIGHT,i*TAU/18)
-		part(self,ball,gold,Vector3(9.13,11.55,3)+a.y*1.66,Vector3.ONE*.16)
+		part(self,ball,gold,mooring.position+a.y*1.66,Vector3.ONE*.16)
 	for i in 2:
 		var p := Vector3(16-i*3,.16,10.45)
 		part(self,column,bronze,p,Vector3(.9,.54,.9))
@@ -451,7 +486,18 @@ func rooftops() -> void:
 		for j in 6:
 			var offset := side*(j-2.5)*.23
 			rod(self,bronze if j in [0,5] else wood,a+offset,b+offset,.1)
-		rod(self,mint,a,b,.055)
+		# Paired jade grips pick out the two bends above the water.
+		var start := a.lerp(b,.36 if not leg else .12)-side*.96
+		var end := b-side*.96
+		for q: Vector3 in [start,end]:
+			rod(self,weathered,q+side*.45,q,.13)
+			rod(self,weathered,q-UP*.12,q+UP*1.04,.14)
+			for h: float in [.63,.94]:
+				rod(self,jade,q+UP*h,q+UP*(h+.14),.23)
+			part(self,ball,gold,q+UP*1.12,Vector3.ONE*.19)
+		var middle := (start+end)*.5+UP*.63
+		rod(self,jade,start+UP*.83,middle,.073)
+		rod(self,jade,middle,end+UP*.83,.073)
 		for i in 25:
 			var p := a.lerp(b,i/25.)
 			rod(self,gold,p-side*.72,p+side*.72,.07)
@@ -463,7 +509,7 @@ func rooftops() -> void:
 		canvas.scale.z = .17
 	for i in 9:
 		var x := (i-4)*.31
-		part(canvas,cube,roof if i%2 else pearl,Vector3(x,-.09,-5.72),Vector3(.308,.14,11.5))
+		part(canvas,cube,roof if i%2 else canvas_linen,Vector3(x,-.09,-5.72),Vector3(.308,.14,11.5))
 		if i%4==0:
 			rod(canvas,bronze,Vector3(x,0,0),Vector3(x,0,-11.49),.072)
 	ring(self,bronze,at(High.HINGE,10),1.72,.13)
@@ -472,7 +518,8 @@ func rooftops() -> void:
 	for s: int in [-1,1]:
 		rod(rig,milk,Vector3(s*1.33,.09,0),Vector3(s*1.33,.09,-11.42),.046)
 		grip(at(High.HINGE+Vector2(2.38*s,0),10),0,s)
-		grip(at(High.CLEWS[int(s>0)],10),1,s)
+		# Keep the lip of the hook beyond Robot's reach circle at eye height.
+		grip(at(High.CLEWS[int(s>0)]+Vector2.UP*1.52,10),1,s)
 		grip(at(High.DRUM+Vector2(1.8*s,-1.13),10),0,s)
 	# A low open-sided trimmer with sight slots through the pipe.
 	part(self,cube,sea,Vector3(-.14,11.48,9.44),Vector3(5.91,.28,2.16))
@@ -502,7 +549,7 @@ func grip(p: Vector3, role: int, side: int) -> void:
 	var color := mint if role else honey
 	var h := .69 if role else 1.05
 	part(g,column,bronze,UP*.135,Vector3(.77,.26,.77))
-	part(g,column,sea,UP*h*.48,Vector3(.32,h*.93,.32))
+	part(g,column,sea,UP*(h*.5-.02),Vector3(.32,h-.38,.32))
 	for i in 1+role:
 		ring(g,color,UP*(.24+.094*i),.21,.033)
 	var o := UP*h
@@ -512,7 +559,7 @@ func grip(p: Vector3, role: int, side: int) -> void:
 	for s: int in [-1,1]:
 		rod(g,color,o+Vector3(.14*side,0,.09),o+Vector3(-.11*side,s*.14,.09),.049)
 	part(g,ball,pearl,o+Vector3(0,-.32,.06),Vector3(.19,.15,.17))
-	lamp(g,o+FRONT*.2,color.albedo_color,2.3,.82)
+	lamp(g,o+FRONT*.36,color.albedo_color,2.3,.52)
 
 func tree(g: Node3D, root: Vector3, scale_factor: float) -> void:
 	var crown := root+UP*1.38*scale_factor
@@ -642,8 +689,13 @@ func life(data: City) -> void:
 func build(data: City) -> void:
 	high = data is High
 	rng.seed = 13215
+	weathered.roughness = .92
+	canvas_linen.roughness = .94
 	ball.radial_segments = 10
 	ball.rings = 5
+	# Straight sides need only the top and bottom vertex loops.
+	column.rings = 0
+	spire.rings = 0
 	column.height = 1.
 	spire.height = 1.
 	column.radial_segments = 16
@@ -680,8 +732,8 @@ func update(data: City, delta: float) -> void:
 	sail.visible = high and data.stage<2
 	sail.rotation.y = .12*sin(time*1.4)+.55*data.helm if data.helm!=City.REST else 0.
 	gangway.visible = high and data.stage>=2
-	mooring.visible = gangway.visible or not high
-	windows.visible = mooring.visible
+	mooring.visible = gangway.visible
+	windows.visible = mooring.visible or not high
 	spray.visible = high
 	spray.position.y = -.43*fposmod(time*3.,1.)
 	var swing := 0.
