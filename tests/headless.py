@@ -6,7 +6,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 TESTS = Path(__file__).resolve().parent
-SUITE = "controls ui recovery rejoin transitions checkpoint passage grove prism aerie wing silk whistle cochlea loom clock eclipse city highstreet tide lowstreet berth springs resonance helm wake horizon".split()
+SUITE = "controls ui recovery rejoin transitions checkpoint passage grove rain prism aerie wing silk whistle cochlea loom clock eclipse city highstreet tide lowstreet berth springs resonance helm wake horizon".split()
 
 
 def run(name, env):

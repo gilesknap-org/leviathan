@@ -6,6 +6,7 @@ const ALPHA_REGIONS := ["passage","grove","loom","tide","horizon"]
 const CHAPTERS := {
 	"passage": ["First Breath", [1,2,3,4]],
 	"grove": ["The Orchard of Light", [1,0,1,4]],
+	"rain": ["The Upside-Down Rain", [0,1,2,4]],
 	"prism": ["The Glass Nursery", [0,1,2,4]],
 	"aerie": ["The Wind Harps", [1,2,1,4]],
 	"wing": ["The Borrowed Wing", [1,2,1,4]],

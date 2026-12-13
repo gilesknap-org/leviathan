@@ -4,7 +4,7 @@ A first-person adventure for two people on separate PCs. A human and a robot exp
 
 ## Playable build
 
-[Two-PC setup](QUICKSTART.md) covers the standalone Linux and Windows clients, Linux hosting and local builds. Calibration starts by default and contains no adventure spoilers. The story server runs a nineteen-region campaign with a shared ending. Use a fresh save for a first playthrough.
+[Two-PC setup](QUICKSTART.md) covers the standalone Linux and Windows clients, Linux hosting and local builds. Calibration starts by default and contains no adventure spoilers. The story server runs a twenty-region campaign with a shared ending. Use a fresh save for a first playthrough.
 
 Automated tests cover two real ENet clients, a server restart, role recovery, a complete automated route with simulated packet loss, and failure recovery. Software Vulkan renders the scenes in development. Windows launch, home Wi-Fi, Bluetooth input, speaker balance, GPU performance and human playtime remain unverified.
 

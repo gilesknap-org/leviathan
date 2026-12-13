@@ -38,7 +38,12 @@ func run() -> void:
 	var nine := ["passage","grove","prism","aerie","loom","clock","tide","resonance","horizon"]
 	var ten := ["passage","grove","prism","aerie","cochlea","loom","clock","tide","resonance","horizon"]
 	assert(Campaign.ROUTE.back() == "wake" and not Campaign.ROUTE.has("horizon"))
-	for previous in [six,eight,nine,ten]:
+	var nineteen := ["passage","grove","prism","aerie","wing","silk","whistle","cochlea",
+		"loom","clock","eclipse","highstreet","tide","lowstreet","berth","springs","resonance","helm","wake"]
+	var current := nineteen.duplicate()
+	current.insert(2,"rain")
+	assert(Campaign.ROUTE == current)
+	for previous in [six,eight,nine,ten,nineteen]:
 		for i in previous.size():
 			var expected := Campaign.REGIONS.find(previous[i])
 			host.peer.close()
