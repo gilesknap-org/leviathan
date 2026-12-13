@@ -35,7 +35,7 @@ Use Godot 4.5.1 standard with matching export templates. Set `GODOT` to the exec
 - `python3 tests/network.py` checks calibration and session recovery on Linux. Set `BUILD=dist/Leviathan.x86_64` to use the export.
 - `STORY=1 python3 tests/network.py` runs both clients with one simulated unreliable connection. Set `REGION=0` through `8` for one region. Logs contain spoilers.
 - `bash tests/menu.sh` checks menu reconnects, two local profiles, focus handling and clean shutdown against a loopback server.
-- `godot --headless --path game --script ../tests/transitions.gd` mounts every scene. Other test scripts in that directory use the same invocation. The disk checkpoint test needs loopback sockets.
+- `python3 tests/headless.py` runs the standalone checks with a timeout and fails on script errors. Pass names to select checks, e.g. `python3 tests/headless.py loom clock`. The checkpoint test needs loopback sockets.
 
 For a local clock chamber test, run `godot --headless --path game -- --server --bind=127.0.0.1 --story --test-region=5 --save=user://clock-test.cfg` and join from the two standard clients. The dedicated save keeps the test separate from the adventure.
 

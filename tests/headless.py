@@ -1,0 +1,33 @@
+"""Run standalone Godot checks, treating script errors and hangs as failures."""
+import os
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+
+TESTS = Path(__file__).resolve().parent
+SUITE = "controls ui recovery rejoin transitions checkpoint grove prism aerie loom clock tide resonance horizon".split()
+
+
+def run(name, env):
+    command = [env.get("GODOT", "godot"), "--headless", "--path", str(TESTS.parent / "game"),
+               "--script", str(TESTS / f"{name}.gd")]
+    try:
+        result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                env=env, timeout=60)
+    except subprocess.TimeoutExpired as error:
+        print((error.stdout or b"").decode(errors="replace"), file=sys.stderr)
+        raise SystemExit(f"{name} timed out after 60 seconds") from None
+    # An assertion in a helper can return control to a caller that exits 0.
+    if result.returncode or b"ERROR:" in result.stdout or b"ObjectDB instances leaked" in result.stdout:
+        print(result.stdout.decode(errors="replace"), file=sys.stderr)
+        raise SystemExit(f"{name} failed (Godot exit {result.returncode})")
+    print(f"{name} passed", flush=True)
+
+
+if __name__ == "__main__":
+    with TemporaryDirectory() as data:
+        for test in sys.argv[1:] or SUITE:
+            if test not in SUITE:
+                raise SystemExit(f"Unknown test {test}. Choose from {' '.join(SUITE)}")
+            run(test, dict(os.environ, XDG_DATA_HOME=data))
