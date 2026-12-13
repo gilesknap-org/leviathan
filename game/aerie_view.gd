@@ -24,6 +24,7 @@ var signal_light: Label3D
 var last_stage := -1
 var last_pages := 0
 var last_puzzle := []
+var behind := false
 var taut := 0
 var hint := 0
 var line := ""
@@ -136,7 +137,8 @@ func update(delta: float, players: PackedVector2Array) -> void:
 		edges[side].visible = not data.ascent
 		if data.released & (1<<side) and Aerie.draw(side,players[side]) == Aerie.DRAW:
 			taut |= 1<<side
-	var puzzle := [data.shelf,data.beat,data.selected[0],data.selected[1],data.released,taut]
+	behind = shelf_at(players[role]) < data.shelf
+	var puzzle := [data.shelf,data.beat,data.selected[0],data.selected[1],data.released,taut,behind]
 	if last_puzzle != puzzle:
 		last_puzzle = puzzle
 		hint = 0
@@ -221,7 +223,9 @@ func request_hint() -> void:
 	hint = mini(3,hint+1)
 	duration = 12
 	line = "HINT   /   "
-	if hint == 1:
+	if behind:
+		line += "Beyond the lit arch, walk between the two bright posts. Keep walking into the wind to reach the next shelf."
+	elif hint == 1:
 		line += ["Whose name is written beside the note?",
 			"One scale has a target. One vent has a slack string.",
 			"One score has voices, the other has notes. Look at the brackets.",
@@ -250,10 +254,13 @@ func request_hint() -> void:
 func caption() -> String:
 	return line if duration > 0 else ""
 
+func shelf_at(p: Vector2) -> int:
+	return maxi(0,floori((-p.y+2)/Aerie.PITCH))
+
 func prompt(players: PackedVector2Array, key: String) -> String:
 	var p := players[role]
 	var use := "[ %s ]   " % key
-	var i := maxi(0,floori((-p.y+2)/Aerie.PITCH))
+	var i := shelf_at(p)
 	var d := -p.y-i*Aerie.PITCH
 	if i in Aerie.NESTS and p.distance_to(Aerie.nest(i,role)) < 1.5:
 		return use+"Listen at the nest"

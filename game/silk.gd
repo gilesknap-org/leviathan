@@ -65,7 +65,8 @@ func checkpoint() -> PackedVector2Array:
 		if stage == 3:
 			points.append(exit_point(role) if victory else rail(role,8))
 		elif stage == 2:
-			points.append(rail(role,spread[role]))
+			# Face the parked grip from within reach, clear of Robot's eyes.
+			points.append(rail(role,spread[role])+Vector2.DOWN*.8)
 		elif hands[role] != FREE:
 			points.append(stop(role,turns[role]))
 		elif stage == 0:

@@ -61,12 +61,16 @@ func update(delta: float, players: PackedVector2Array) -> void:
 	song.advance(delta,data)
 
 func request_hint() -> void:
-	if data.playback or data.stage == 3 or data.victory:
+	if data.playback or data.victory:
 		return
 	hint = mini(3,hint+1)
 	remaining = 13.
 	help = "HINT   /   "
-	if -here.y < W.SPAN*data.bar()-2.:
+	if data.stage == 3:
+		if here.y >= -W.SPAN-18:
+			help += "Walk past the ends of the rails, then turn in towards the two rings. "
+		help += "Follow the centre planks to the spiral together."
+	elif -here.y < W.SPAN*data.bar()-2.:
 		help += "The first sails are open. Follow the planks to the second comb."
 	elif hint == 1:
 		help += ["The small bird opens both wings between the tall feathers.","Watch the bird’s blue feathers. Where does your reed sit level with one?"][data.bar()]

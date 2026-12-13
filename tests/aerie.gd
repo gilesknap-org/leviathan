@@ -109,6 +109,14 @@ func hints(view: View, game: Aerie, role: int) -> void:
 		game.shelf = i
 		game.stage = [0,1,1,2,2,3][i]
 		var pair := game.checkpoint()
+		if i > 0:
+			var behind := pair.duplicate()
+			behind[role] = Aerie.string_at(i-1,role,0)
+			view.update(.1,behind)
+			view.request_hint()
+			assert(view.caption().contains("bright posts"))
+			view.update(.1,pair)
+			assert(view.hint == 0 and not view.caption().begins_with("HINT"))
 		if i < Aerie.SUMMIT:
 			pair[role] = Aerie.string_at(i,role,1)
 		view.update(.1,pair)

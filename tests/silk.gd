@@ -52,6 +52,10 @@ func recovery() -> bool:
 		if game.stage == 2:
 			assert(game.crossed() and absi(game.turns[0]) == 8 and absi(game.turns[1]) == 4)
 			handed[game.turns[0]] = true
+			for role in 2:
+				var point := game.checkpoint()[role]
+				assert(point.y > game.grip(role).y+.6 and game.can_take(role,point))
+				assert(game.move(point,Vector2.ZERO,role).is_equal_approx(point))
 		if game.stage == 3:
 			var together := PackedVector2Array([Silk.exit_point(0),Silk.exit_point(1)])
 			for i in 2:
@@ -216,8 +220,10 @@ func views(role: int) -> bool:
 		view.request_hint()
 	assert(view.caption().contains("unclip"))
 	game.apply(PackedInt32Array([2,0,8,-4,0,0,4,5,0,0]))
-	view.update(0,game.checkpoint())
+	players = game.checkpoint()
+	view.update(0,players)
 	assert(is_equal_approx(view.art.lift,.5))
+	assert(view.prompt(players,"Grip").contains("Take") and game.interact(role,players))
 	game.apply(PackedInt32Array([3,1,8,-4,0,0,8,8,0,0]))
 	view.update(0,game.checkpoint())
 	view.request_hint()
