@@ -1,6 +1,6 @@
 extends PanelContainer
 
-signal done
+signal done(saved: bool)
 const LABELS := ["Forward", "Back", "Left", "Right", "Use", "Hint", "Use on pad", "Hint on pad"]
 const DEFAULTS := [KEY_W, KEY_S, KEY_A, KEY_D, KEY_E, KEY_H, JOY_BUTTON_A, JOY_BUTTON_Y]
 const PAD_NAMES := ["A","B","X","Y","Back","Guide","Start","L3","R3","LB","RB","Up","Down","Left","Right"]
@@ -86,16 +86,16 @@ func open() -> void:
 	status.text = ""
 	buttons[0].grab_focus()
 
-func save() -> void:
+func store_settings() -> void:
 	for i in keys.size():
 		config.set_value("bindings",str(i),keys[i])
 	config.set_value("settings","volume",volume.value)
 	config.set_value("settings","fullscreen",fullscreen.button_pressed)
-	if config.save(profile_path) != OK:
-		status.text = "Could not save controller settings"
-		return
+
+func save() -> void:
+	store_settings()
 	hide()
-	done.emit()
+	done.emit(config.save(profile_path) == OK)
 
 func rebind(index: int) -> void:
 	waiting = index

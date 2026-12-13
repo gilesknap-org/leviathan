@@ -19,6 +19,7 @@ var score := preload("res://score.gd").new()
 var walked := 0.0
 var partner_walked := 0.0
 var adjusting := false
+var save_warning_until := 0
 var subtitle := Label.new()
 var resume := Button.new()
 var leave := Button.new()
@@ -117,6 +118,11 @@ func style_label(label: Label, size: int) -> void:
 	label.add_theme_constant_override("outline_size", 5)
 
 func make_menu() -> void:
+	var accept := InputEventJoypadButton.new()
+	accept.device = -1
+	accept.button_index = JOY_BUTTON_A
+	if not InputMap.action_has_event("ui_accept", accept):
+		InputMap.action_add_event("ui_accept", accept)
 	layer.add_child(panel)
 	panel.position = Vector2(56, 40)
 	var style := StyleBoxFlat.new()
@@ -171,14 +177,15 @@ func make_menu() -> void:
 	settings.pressed.connect(func():
 		panel.hide()
 		controls.open())
-	controls.done.connect(func():
+	controls.done.connect(func(saved: bool):
+		if not saved:
+			message.text = "Could not save controller settings."
 		panel.show()
 		settings.grab_focus())
 	col.add_child(settings)
 	leave.text = "Quit"
 	leave.pressed.connect(func():
 		if adjusting:
-			_save_look()
 			net.fail("Disconnected. Choose a role to rejoin.")
 		else:
 			quit_requested.emit())
@@ -219,14 +226,18 @@ func _open_settings() -> void:
 	resume.grab_focus()
 
 func _resume() -> void:
-	if not _save_look():
-		return
+	save_warning_until = 0 if _save_look() else Time.get_ticks_msec() + 4000
 	panel.hide()
 	_settings_mode(false)
 	if controls.window_focused:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func menu(text: String) -> void:
+	if controls.visible:
+		controls.store_settings()
+	if (adjusting or controls.visible) and not _save_look():
+		text += " Cannot save your profile."
+	save_warning_until = 0
 	controls.hide()
 	controls.waiting = -1
 	_settings_mode(false)
@@ -355,6 +366,8 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf(event.axis_value)>dead.value):
 		pad = event.device
+	elif event.is_pressed() and (event is InputEventKey or event is InputEventMouseButton):
+		pad = -1
 	if not active:
 		return
 	if controls.visible:
@@ -369,11 +382,9 @@ func _input(event: InputEvent) -> void:
 	if adjusting:
 		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		_turn(event.relative * 0.004 * mouse_speed.value)
+		_mouse_look(event.relative)
 	if not event.is_pressed() or event.is_echo():
 		return
-	if event is InputEventKey or event is InputEventMouseButton:
-		pad = -1
 	if event is InputEventMouseButton:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if echoes and controls.pressed(event,5):
@@ -416,6 +427,12 @@ func _locate(other: int) -> void:
 	if direction != "":
 		locator.text += "   ·   " + direction
 
+func _mouse_look(relative: Vector2) -> void:
+	_turn(relative * 0.004 * mouse_speed.value)
+
+func _controller_look(stick: Vector2, delta: float) -> void:
+	_turn(stick * stick.length() * 3.3 * delta * sensitivity.value)
+
 func _turn(amount: Vector2) -> void:
 	look.x = wrapf(look.x - amount.x, -PI, PI)
 	look.y = clampf(look.y + amount.y*(1 if invert.button_pressed else -1), -1.48,1.48)
@@ -435,7 +452,7 @@ func _physics_process(delta: float) -> void:
 	for device in Input.get_connected_joypads():
 		motion += _stick(device, JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y)
 		var stick := _stick(device, JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y)
-		_turn(stick * stick.length() * 3.3 * delta * sensitivity.value)
+		_controller_look(stick, delta)
 	net.control(motion.limit_length().rotated(-look.x), look)
 
 func _process(delta: float) -> void:
@@ -493,6 +510,8 @@ func _process(delta: float) -> void:
 	stats.text += "       Settings   " + ("Esc" if pad < 0 else "Start")
 	if adjusting:
 		hud.text = ""
+	elif Time.get_ticks_msec() < save_warning_until:
+		hud.text = "Settings applied but could not save your profile."
 	elif net.peer and Time.get_ticks_msec() - net.last_sync > net.STALE_MS:
 		hud.text = "Waiting for server…"
 	elif net.present != 3:
