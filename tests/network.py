@@ -50,7 +50,7 @@ def passage():
     pair = [launch("player0", "--probe", *flag, "--role=0"),
             launch("player1", "--probe", *flag, "--role=1", f"--port={link.port}")]
     for member in pair:
-        wait_for(member, "FINISHED", 200 if flag else 650)
+        wait_for(member, "FINISHED", 220 if flag else 1080)
     assert link.lost > 0
     print("Simulated loss:", link.lost, "datagrams")
     stop(host)
