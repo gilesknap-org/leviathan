@@ -11,6 +11,7 @@ const MEMORY := [
 	"IRI   /   I asked why she took the long way. She said, ‘You only sing when we’re walking.’"
 ]
 var data: Silk
+var rendered_players := PackedVector2Array()
 var role: int
 var art := preload("res://silk_art.gd").new()
 var previous := PackedInt32Array()
@@ -70,7 +71,7 @@ func story() -> void:
 			voices.append(MEMORY[2])
 
 func update(delta: float, players: PackedVector2Array) -> void:
-	art.update(data,players,delta)
+	art.update(data,players if rendered_players.is_empty() else rendered_players,delta)
 	remaining -= delta
 	var state := data.snapshot()
 	if previous != state:

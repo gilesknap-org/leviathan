@@ -341,6 +341,10 @@ func _enter_region() -> void:
 		atrium = Session.Campaign.scenery(net.chapter)
 		add_child(atrium)
 		echoes = atrium
+	# A rejoining holder may be far from the chapter's default checkpoint.
+	if "rendered_players" in echoes:
+		echoes.rendered_players = net.positions.duplicate()
+		echoes.rendered_players[net.role] = net.predicted
 	echoes.build(net.passage,net.role)
 	signs.clear()
 	role_markers.clear()
@@ -548,6 +552,10 @@ func _process(delta: float) -> void:
 	stats.text = "%s    /    %s    /    %d fps" % [NAMES[i], device, Engine.get_frames_per_second()]
 	var key := controls.binding(4 if pad<0 else 6)
 	if echoes:
+		# Attach props to the visible pair. Prompts and hints use server positions.
+		if "rendered_players" in echoes:
+			echoes.rendered_players[i] = Vector2(camera.position.x,camera.position.z)
+			echoes.rendered_players[other] = Vector2(partner.position.x,partner.position.z)
 		echoes.update(delta, net.positions)
 		_fit_signs()
 		narration.text = echoes.caption()

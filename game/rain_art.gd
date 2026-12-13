@@ -586,12 +586,13 @@ func update(data: Rain, players: PackedVector2Array, delta: float) -> void:
 	spring = lerpf(spring,smoothstep(0,Rain.RISE,data.spring),blend)
 	for i in [1,2]:
 		films[i].set_shader_parameter("spring",spring)
-	films[2].set_shader_parameter("bend",float(data.lean)/Rain.BEND)
+	var bend := clampf(players[0].x/3.5,-1.,1.) if data.tug else float(data.lean)/Rain.BEND
+	films[2].set_shader_parameter("bend",bend)
 	for i in [3,4]:
 		films[i].set_shader_parameter("lifts",lift)
 	join.visible = data.graft != 0
 	join.scale.x = -1 if data.graft < 0 else 1
-	fruit.get_child(0).position = Vector3(data.fruit().x,2.1+2.8*spring*1.7,-8.6)
+	fruit.get_child(0).position = Vector3(3.5*bend,2.1+2.8*spring*1.7,-8.6)
 	loose.visible = not data.sock
 	loose.position.y = data.height(Rain.LOST)+1.07+.13*sin(3*time)
 	loose.rotation.z = .34*sin(time*2.3)

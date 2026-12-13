@@ -17,6 +17,7 @@ const MEMORIES := [
 	"IRI   /   I held the recorder up to the wind. All you can hear is me laughing."
 ]
 var data: Aerie
+var rendered_players := PackedVector2Array()
 var role: int
 var art := preload("res://aerie_art.gd").new()
 var labels: Array[Label3D] = []
@@ -147,7 +148,7 @@ func update(delta: float, players: PackedVector2Array) -> void:
 	if data.ascent and not art.flight:
 		line = "ROBOT   /   We’re lighter than a feather.    HUMAN   /   Look who’s coming with us."
 		duration = 7
-	art.respond(data,players,delta)
+	art.respond(data,players if rendered_players.is_empty() else rendered_players,delta)
 	if data.ascent and not data.victory:
 		var note := floori(art.flight*Aerie.MELODY[1].length())
 		if note != last_note:

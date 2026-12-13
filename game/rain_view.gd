@@ -11,6 +11,7 @@ const VOICES := [
 	"HUMAN   /   Look through the glass. Those little lights are swimming."
 ]
 var data: Rain
+var rendered_players := PackedVector2Array()
 var role: int
 var positions := PackedVector2Array()
 var art := preload("res://rain_art.gd").new()
@@ -52,7 +53,7 @@ func build(state: Rain, player: int) -> void:
 
 func update(delta: float, players: PackedVector2Array) -> void:
 	positions = players.duplicate()
-	art.update(data,players,delta)
+	art.update(data,players if rendered_players.is_empty() else rendered_players,delta)
 	var now := [data.stage,data.graft,data.feed,data.sock,data.victory]
 	if now != previous:
 		if previous.is_empty():

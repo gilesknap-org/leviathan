@@ -10,6 +10,7 @@ const VOICE := [
 	"HUMAN   /   That’s the call from downstairs."
 ]
 var data: Wing
+var rendered_players := PackedVector2Array()
 var role: int
 var art := preload("res://wing_art.gd").new()
 var positions := PackedVector2Array()
@@ -102,7 +103,7 @@ func say(text: String, seconds := 6.) -> void:
 
 func update(dt: float, players: PackedVector2Array) -> void:
 	positions = players
-	art.animate(data,players,dt)
+	art.animate(data,players if rendered_players.is_empty() else rendered_players,dt)
 	var d := fposmod(-players[role].y,Wing.PITCH)
 	var aloft := d > 16 and d < 34
 	wind.volume_db = move_toward(wind.volume_db,-14. if aloft or data.remaining else -34.,dt*16.)

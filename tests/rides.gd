@@ -5,6 +5,8 @@ const Display = preload("res://display.gd")
 const Low = preload("res://lowstreet.gd")
 const Aerie = preload("res://aerie.gd")
 const Rain = preload("res://rain.gd")
+const Silk = preload("res://silk.gd")
+const Wing = preload("res://wing.gd")
 const DT := 1./60.
 var view: Display
 
@@ -22,6 +24,7 @@ func run() -> void:
 		trolley(role)
 		ascent(role)
 		gardens(role)
+		held_props()
 		main.queue_free()
 		await process_frame
 	await create_timer(.4).timeout
@@ -141,3 +144,80 @@ func gardens(role: int) -> void:
 	view.echoes.update(0,g.checkpoint())
 	assert(art.films[1+role].get_shader_parameter("spring") == 0.)
 	assert(art.films[3+role].get_shader_parameter("lifts") == Vector2.DOWN)
+
+func held_props() -> void:
+	var outward := [Vector2.LEFT,Vector2.RIGHT]
+	var a := Aerie.new()
+	a.stage = 3
+	a.released = 3
+	carry("aerie",a,a.checkpoint(),outward)
+	var w := Wing.new()
+	w.caught = 3
+	carry("wing",w,PackedVector2Array([Wing.cleat(0,0),Wing.cleat(0,1)]),outward)
+	var s := Silk.new()
+	s.hands.fill(Silk.HELD)
+	carry("silk",s,s.checkpoint(),[Vector2.UP,Vector2.UP],6)
+	s.apply(PackedInt32Array([2,0,8,-4,1,1,0,0,0,0]))
+	carry("silk",s,s.checkpoint(),outward)
+	var r := Rain.new()
+	r.tug = true
+	carry("rain",r,PackedVector2Array([Rain.FRUIT,Rain.splice(1)]),[Vector2.RIGHT,Vector2.ZERO])
+	r.tug = false
+	r.stage = 2
+	r.hauling = 1
+	carry("rain",r,PackedVector2Array([Rain.vine(1),Rain.hook(1)]),[Vector2.DOWN,Vector2.ZERO])
+
+func prop_offset(g: RefCounted, holder: int) -> Vector3:
+	var art = view.echoes.art
+	var eye: Vector3 = view.camera.position if holder == view.net.role else view.partner.position+Vector3.UP*Display.Body.EYES[holder]
+	if g is Aerie:
+		return art.handles[holder].global_position-eye
+	if g is Wing:
+		return art.bobbins[holder].position-eye
+	if g is Silk:
+		return art.ends[holder].position-eye
+	if g.tug:
+		var fruit: Vector3 = art.fruit.get_child(0).position
+		assert(is_equal_approx(fruit.x,3.5*art.films[2].get_shader_parameter("bend")))
+		return fruit-eye
+	return art.tips[1].position-eye
+
+# Walk straight so each held object's offset from its holder should stay fixed.
+# Predict the local walker every frame and only send the pair every third frame.
+func carry(region: String, g: RefCounted, players: PackedVector2Array, directions: Array, frames := 24) -> void:
+	mount(region,g,players)
+	var start := players.duplicate()
+	var offsets: Array[Vector3] = []
+	var previous: Array[Vector3] = []
+	var peak := 0.
+	var drift := 0.
+	for frame in range(frames+1):
+		if frame:
+			for i in 2:
+				players[i] = g.move(players[i],directions[i]*4.4*DT,i)
+			g.tick(players)
+			if frame%3 == 0:
+				sync(g,players)
+			else:
+				view.net.predicted = players[view.net.role]
+			var authoritative := view.net.positions.duplicate()
+			view._process(DT)
+			assert(view.net.positions == authoritative)
+			if frame%3 == 0:
+				assert(view.net.passage.snapshot() == g.snapshot())
+		for i in (1 if g is Rain else 2):
+			var offset := prop_offset(g,i)
+			if not frame:
+				offsets.append(offset)
+				previous.append(offset)
+			else:
+				peak = maxf(peak,rad_to_deg(offset.angle_to(previous[i])))
+				drift = maxf(drift,offset.distance_to(offsets[i]))
+				previous[i] = offset
+	print(region," stage ",g.stage," role ",view.net.role," peak degrees ",peak," drift ",drift)
+	assert(peak < .01 and drift < .0001)
+	view.menu("")
+	view.play()
+	for i in offsets.size():
+		assert(players[i].distance_to(start[i]) > .3)
+		assert(prop_offset(g,i).distance_to(offsets[i]) < .0001)

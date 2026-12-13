@@ -499,7 +499,7 @@ func tether(data: Silk, players: PackedVector2Array, i: int) -> void:
 		end.rotation.y = -Vector2.DOWN.angle_to(radial)
 		eyes[i].position = at(data.stop(i,4 if data.stage == 1 and i == 1 else 0),.032)
 	else:
-		hand = at(Silk.rail(i,data.spread[i]),.15 if data.stage == 3 else .76)
+		hand = at(p if carrying else Silk.rail(i,data.spread[i]),.15 if data.stage == 3 else .76)
 		if carrying:
 			hand.x -= Silk.SIDE[i]*.7
 			hand.z -= Silk.SIDE[i]*.38
