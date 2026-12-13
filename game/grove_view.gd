@@ -23,6 +23,9 @@ var labels: Array[Label3D] = []
 var buds: Array[Node3D] = []
 var stars: Array[MeshInstance3D] = []
 var eggs: Array[MeshInstance3D] = []
+var sleeper := Node3D.new()
+var heart := OmniLight3D.new()
+var split := 0.
 var beam: MeshInstance3D
 var guide: Node3D
 var guide_light := OmniLight3D.new()
@@ -38,17 +41,31 @@ func build(state: Grove, player: int) -> void:
 	data = state
 	role = player
 	landscape()
+	petal_materials()
+	var plaque := paint("""
+	render_mode unshaded, fog_disabled, depth_draw_never;
+	void vertex(){
+		VERTEX*=length(MODEL_MATRIX[0].xyz);
+		MODELVIEW_MATRIX=VIEW_MATRIX*mat4(INV_VIEW_MATRIX[0],INV_VIEW_MATRIX[1],INV_VIEW_MATRIX[2],MODEL_MATRIX[3]);
+	}
+	void fragment(){
+		vec2 d=abs(UV-.5);
+		if(d.x+.22*d.y>.55) discard;
+		ALBEDO=mix(vec3(.005,.024,.03),vec3(.72,.42,.13),step(.457,d.y));
+		ALPHA=.92;
+	}""")
+	plaque.render_priority = -1
 	for i in Grove.CENTERS.size():
 		var label := Label3D.new()
-		label.position = center(i,2.65)
+		label.position = center(i,3.25 if i in [14,15,16,17] else 2.8)
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		label.font_size = 42
 		label.outline_size = 12
-		label.pixel_size = .008
+		label.pixel_size = .005
 		label.modulate = Color("fff1b2")
-		label.visibility_range_end = 33
 		add_child(label)
 		labels.append(label)
+		model(label,QuadMesh.new(),plaque,Vector3.ZERO).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var p := center(i)
 		if i in [5,13,18,19]:
 			continue
@@ -77,23 +94,15 @@ func build(state: Grove, player: int) -> void:
 		if i == 20:
 			arc(ice,p+Vector3.UP*.18,2.35,.1)
 			continue
-		for j in 13:
-			var d := radial(TAU*j/13)
-			var h := 1.12 if j%2 else .73
-			stem(leaves[i%4],[p,p+d*.59+Vector3.UP*.24,p+d*.91+Vector3.UP*h*.62,p+d*.85+Vector3.UP*h],[.06,.28,.2,.012],.32)
+		flower(i)
 		if i == 0:
-			eggs.append(model(self,sphere,leaves[2],p+Vector3.UP*1.08,Vector3(1.12,1.81,1.12)))
-			for j in 5:
-				eggs.append(model(self,hoop,milk,p+Vector3.UP*(.68+.18*j),Vector3.ONE*(.61-.025*absf(2-j))))
-		if i in [1,2,3,4]:
-			for j in Grove.BEATS[i-1]:
-				pearl(milk,p+Vector3.UP*(1.03+j*.24),Vector3.ONE*.21)
+			nest()
 		if i in [6,7,8,9]:
 			var bud := Node3D.new()
 			add_child(bud)
 			buds.append(bud)
-			model(bud,hoop,gold,Vector3.ZERO,Vector3.ONE*.76)
-			model(bud,sphere,milk,Vector3.ZERO,Vector3(.44,.23,.44))
+			model(bud,hoop,brass,Vector3.ZERO,Vector3.ONE*.76)
+			model(bud,sphere,nectar,Vector3.ZERO,Vector3(.44,.23,.44))
 	flush()
 	guide = animal(.86,milk)
 	guide.add_child(guide_light)
@@ -109,6 +118,65 @@ func build(state: Grove, player: int) -> void:
 	beam = model(self,sphere,gold,Vector3.ZERO)
 	lock = model(self,hoop,milk,Vector3.ZERO)
 	update(0.,data.checkpoint())
+
+# Backlit membranes open around the same curled sleeper that answers a gift.
+func nest() -> void:
+	var shell := paint("""
+	render_mode unshaded, cull_disabled;
+	uniform float side;
+	uniform float warmth;
+	varying vec3 p;
+	void vertex(){p=VERTEX*2.;}
+	void fragment(){
+		if (p.x*side<0.) discard;
+		float rim=clamp(1.-abs(dot(VIEW,NORMAL)),0.,1.);
+		float vein=abs(sin(11.*p.x+4.*p.y+sin(8.*p.y+2.*p.z)));
+		float patch=1.-smoothstep(.12,.43,length((p.xy-vec2(side*.49,.1))*vec2(1.,.67)));
+		float glow=warmth*patch*(.8+.2*sin(5.*TIME));
+		vec3 amber=mix(vec3(1.6,.34,.027),vec3(.67,.043,.017),rim);
+		ALBEDO=amber+vec3(1.,.68,.21)*(pow(rim,3.)*2.+.21*pow(vein,16.)+glow*2.);
+		ALPHA=.17+.76*rim+.36*glow;
+	}""")
+	var oval := SphereMesh.new()
+	oval.radial_segments = 40
+	oval.rings = 20
+	for side in [-1,1]:
+		var mat := shell.duplicate() as ShaderMaterial
+		mat.set_shader_parameter("side",side)
+		var half := model(self,oval,mat,center(0,1.),Vector3(1.19,1.62,1.19))
+		half.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		eggs.append(half)
+	add_child(sleeper)
+	sleeper.position = center(0,1.)
+	model(sleeper,oval,shade,Vector3(-.09,.08,.08),Vector3(.52,.48,.48))
+	model(sleeper,sphere,hull,Vector3(-.17,.11,.296),Vector3.ONE*.105)
+	model(sleeper,sphere,milk,Vector3(-.185,.128,.34),Vector3.ONE*.042)
+	for j in 5:
+		var fin := model(sleeper,sphere,shade,Vector3(.12+.047*j,.07-.059*j,.04),Vector3(.12,.55-.035*j,.24))
+		fin.rotation.z = -.33-.29*j
+	for side in [-1,1]:
+		model(sleeper,sphere,shade,Vector3(-.026,-.24,.08*side),Vector3(.63,.12,.12)).rotation.z = -.07+side*.19
+		model(sleeper,sphere,gold,Vector3(-.32,-.22-.055*side,.08*side),Vector3.ONE*.063)
+	add_child(heart)
+	heart.position = center(0,1.13)
+	heart.light_color = Color("ff9a45")
+	heart.omni_range = 3.2
+
+func hatch(delta: float) -> void:
+	var open := float(stage > 0)
+	split = move_toward(split,open,1. if delta == 0 else delta*1.75)
+	sleeper.visible = stage == 0
+	sleeper.scale = Vector3.ONE*(1.+.04*sin(time*3.))
+	sleeper.rotation.z = .13*sin(time*1.8)
+	heart.light_energy = (2.4+.31*sin(5.*time))*(1.-split)
+	for j in 2:
+		var side := j*2-1
+		var half := eggs[j]
+		half.position = center(0,1.-.72*split)+Vector3.RIGHT*side*.53*split
+		half.rotation.z = -side*split*1.58
+		half.scale = Vector3(1.19,1.62,1.19)*(1.-.48*split)
+		if previous.is_empty() or previous[2] != data.fed:
+			half.material_override.set_shader_parameter("warmth",float((data.fed >> j) & 1))
 
 func animal(size: float, mat: Material) -> Node3D:
 	var animal_root := Node3D.new()
@@ -138,6 +206,10 @@ func fauna(delta: float) -> void:
 			fish.position = Vector3(19*sin(a),5+2*sin(a*3),-10*i+12*cos(a))
 			fish.rotation = Vector3(.12*cos(a*3),a-PI*.5,.23)
 	guide.visible = stage > 0
+	if stage == 0:
+		guide.position = center(0,1.)
+		target = guide.position
+		return
 	var to := center(5,2.1)
 	if stage == 1 and data.flights:
 		to = center(6+Grove.ROUTE[data.flights-1],2.65)
@@ -153,7 +225,7 @@ func fauna(delta: float) -> void:
 			whistle.play()
 	travel = minf(1.,travel+delta*.32)
 	var bob := Vector3(.64*sin(time),.22*sin(time*2),.57*cos(time))
-	guide.position = origin.lerp(target,smoothstep(0,1,travel))+Vector3.UP*5*sin(PI*travel)+bob
+	guide.position = origin.lerp(target,smoothstep(0,1,travel))+Vector3.UP*5*sin(PI*travel)+bob*travel
 	guide.rotation.y = -time if travel == 1 else atan2(origin.x-target.x,origin.z-target.z)
 
 func update(delta: float, players: PackedVector2Array) -> void:
@@ -177,6 +249,7 @@ func update(delta: float, players: PackedVector2Array) -> void:
 		elif previous[21] != data.page:
 			until = 0
 			say(JOURNAL[data.reading])
+	hatch(delta)
 	previous = data.snapshot()
 	if data.victory and not finale:
 		finale = true
@@ -188,8 +261,6 @@ func update(delta: float, players: PackedVector2Array) -> void:
 			bridge.position.y = -4.
 		bridge.visible = growing
 		bridge.position.y = move_toward(bridge.position.y,0,delta*4.)
-	for shell in eggs:
-		shell.visible = stage == 0
 	for j in 4:
 		var y := 1.12+.63*data.bloom[j]
 		buds[j].position = buds[j].position.lerp(center(6+j,y),1. if delta == 0 else 1.-exp(-6*delta))
@@ -208,8 +279,19 @@ func update(delta: float, players: PackedVector2Array) -> void:
 		lock.position = b
 		lock.scale = Vector3.ONE*(1.63-data.charge/float(Grove.HOLD))
 	for i in labels.size():
-		labels[i].text = title(i)
-		labels[i].visible = players[role].distance_to(Grove.CENTERS[i]) > 1.7 and not labels[i].text.is_empty()
+		var label := labels[i]
+		var distance := players[role].distance_to(Grove.CENTERS[i])
+		var words := title(i)
+		if label.text != words:
+			label.text = words
+			var plate: QuadMesh = label.get_child(0).mesh
+			var width := ThemeDB.fallback_font.get_string_size(words,HORIZONTAL_ALIGNMENT_LEFT,-1,label.font_size).x
+			plate.size = Vector2(width+52.,65.)*label.pixel_size
+		label.visible = distance > Grove.REACH and distance < 33. and not words.is_empty()
+		if i == 0 and distance < Grove.RADII[0] and time < maxf(line_end,until):
+			label.hide()
+		if label.visible:
+			label.scale = Vector3.ONE*clampf(distance*.162,1.,3.6)
 	fauna(delta)
 
 func title(i: int) -> String:
@@ -227,7 +309,7 @@ func title(i: int) -> String:
 			return "Sun lens"
 	if stage == 2 and i >= 14 and i <= 17:
 		return Grove.VALVES[i-14]+("  ·  turn" if i%2 == role else "  ·  %d/2" % data.sap[i-14])
-	if stage == 3 and i in [18,19,20]:
+	if stage == 3 and not data.victory and i in [18,19,20]:
 		return "Descent" if i == 20 else "↓"
 	return ""
 
