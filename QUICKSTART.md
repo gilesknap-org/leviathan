@@ -9,6 +9,20 @@ Extract the matching Linux and Windows ZIPs. No engine installation is needed. B
 3. Leave the local address as `127.0.0.1`. On Windows enter the Linux PC’s LAN address. Let Noah join first, then choose the other role.
 4. In calibration, approach the beacon straight ahead. Sound both beacons and check that you see your companion move and hear two distinct notes.
 
+## Play both roles on one PC
+
+Open three terminals in the extracted folder. Run each command in its own terminal. The server uses a separate solo adventure save.
+
+| Window | Linux | Windows PowerShell |
+| --- | --- | --- |
+| Server | `./Leviathan.x86_64 --headless -- --server --story --save=user://solo.cfg` | `.\Leviathan.exe --headless -- --server --story --save=user://solo.cfg` |
+| First client | `./Leviathan.x86_64` | `.\Leviathan.exe` |
+| Second client | `./Leviathan.x86_64 -- --second` | `.\Leviathan.exe -- --second` |
+
+For beacon calibration, replace `--story --save=user://solo.cfg` with `--save=user://solo-calibration.cfg`.
+
+Enter `127.0.0.1` in both clients and choose different roles. Use Alt+Tab to switch which window receives controls. Both stay connected. The second client keeps its own identity and settings in `user://player-second.cfg`. Use the same commands and roles to resume.
+
 ## Controls
 
 | Action | Keyboard and mouse | Controller |

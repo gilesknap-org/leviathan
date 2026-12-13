@@ -32,6 +32,7 @@ var locator := Label.new()
 var locate_until := 0
 var identity: String
 var prefs := ConfigFile.new()
+var profile_path: String
 var sensitivity := HSlider.new()
 var invert := CheckBox.new()
 var dead := HSlider.new()
@@ -46,7 +47,8 @@ func start(session: Session, args: Dictionary) -> void:
 	net = session
 	add_child(score)
 	score.setup()
-	prefs.load("user://player.cfg")
+	profile_path = "user://player-second.cfg" if args.has("--second") else "user://player.cfg"
+	prefs.load(profile_path)
 	identity = prefs.get_value("player", "key", Crypto.new().generate_random_bytes(16).hex_encode())
 	add_child(shore)
 	add_child(instruments)
@@ -148,7 +150,13 @@ func make_menu() -> void:
 	message.custom_minimum_size.y = 50
 	col.add_child(message)
 	layer.add_child(controls)
-	controls.build(prefs, style)
+	controls.build(prefs, style, profile_path)
+	get_window().focus_exited.connect(func():
+		if active:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE)
+	get_window().focus_entered.connect(func():
+		if active:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED)
 	var settings := Button.new()
 	settings.text = "Controls and sound"
 	settings.pressed.connect(func():
@@ -213,7 +221,7 @@ func _join(i: int) -> void:
 	prefs.set_value("player","Look sensitivity",sensitivity.value)
 	prefs.set_value("player","Stick dead zone",dead.value)
 	prefs.set_value("player","invert",invert.button_pressed)
-	if prefs.save("user://player.cfg") != OK:
+	if prefs.save(profile_path) != OK:
 		message.text = "Cannot save your profile."
 		return
 	message.text = "Connecting…"
@@ -232,7 +240,8 @@ func play() -> void:
 	panel.hide()
 	hud.show()
 	stats.show()
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if controls.window_focused:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	look = Vector2.ZERO
 	partner = Companion.new()
 	add_child(partner)
@@ -285,6 +294,8 @@ func _note(i: int) -> void:
 	note_until = Time.get_ticks_msec() + 1400
 
 func _input(event: InputEvent) -> void:
+	if not controls.window_focused:
+		return
 	if event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf(event.axis_value)>dead.value):
 		pad = event.device
 	if not active:
@@ -352,6 +363,10 @@ func _stick(device: int, x: JoyAxis, y: JoyAxis) -> Vector2:
 
 func _physics_process(delta: float) -> void:
 	if not active or not net.peer:
+		return
+	if not controls.window_focused:
+		# Keep the idle player present while the other window has control.
+		net.control(Vector2.ZERO, look)
 		return
 	var motion := controls.movement()
 	for device in Input.get_connected_joypads():

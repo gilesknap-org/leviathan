@@ -7,7 +7,7 @@ func _initialize() -> void:
 func run() -> void:
 	var panel := preload("res://controls.gd").new()
 	root.add_child(panel)
-	panel.build(ConfigFile.new(),StyleBoxFlat.new())
+	panel.build(ConfigFile.new(),StyleBoxFlat.new(),"user://test-controls.cfg")
 	panel.open()
 	var keyboard := InputEventKey.new()
 	keyboard.physical_keycode = KEY_H

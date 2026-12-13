@@ -8,3 +8,13 @@ port=$(python3 -c 'import socket; s=socket.socket(type=socket.SOCK_DGRAM); s.bin
 server=$!
 trap 'kill "$server" 2>/dev/null || true' EXIT
 "$engine" --headless --path game --script ../tests/client.gd -- --port="$port"
+
+# Share the same OS account and data directory across both clients and launches.
+for phase in --first-run --restart; do
+    "$engine" --headless --path game --script ../tests/client.gd -- --port="$port" --pair "$phase" &
+    first=$!
+    "$engine" --headless --path game --script ../tests/client.gd -- --port="$port" --pair "$phase" --second &
+    second=$!
+    wait "$first"
+    wait "$second"
+done
