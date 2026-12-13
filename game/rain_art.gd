@@ -1,6 +1,7 @@
 extends Node3D
 
 const Rain = preload("res://rain.gd")
+const Body = preload("res://body.gd")
 const UP := Vector3.UP
 const X := Vector3.RIGHT
 const Z := Vector3.BACK
@@ -30,6 +31,8 @@ var gates: Array[Node3D] = []
 var shoal: Array[Node3D] = []
 var falling: Array[Node3D] = []
 var time := 0.
+var lift := Vector2.ZERO
+var spring := 0.
 
 func randf_between(a: float, b: float) -> float:
 	return rng.randf_range(a,b)
@@ -577,15 +580,18 @@ func update(data: Rain, players: PackedVector2Array, delta: float) -> void:
 		var radius := 2.+j*.37
 		shoal[j].position = Vector3(radius*sin(t),3.35+.18*sin(t*3),-62.5+1.66*cos(t))
 		shoal[j].rotation.y = atan2(1.66*sin(t),radius*cos(t))+.17*sin(11.*t)
-	var lift := Vector2(smoothstep(0,Rain.RISE,data.lift[0]),smoothstep(0,Rain.RISE,data.lift[1]))
+	var blend := Body.motion_blend(delta)
+	var target := Vector2(smoothstep(0,Rain.RISE,data.lift[0]),smoothstep(0,Rain.RISE,data.lift[1]))
+	lift = lift.lerp(target,blend)
+	spring = lerpf(spring,smoothstep(0,Rain.RISE,data.spring),blend)
 	for i in [1,2]:
-		films[i].set_shader_parameter("spring",smoothstep(0,Rain.RISE,data.spring))
+		films[i].set_shader_parameter("spring",spring)
 	films[2].set_shader_parameter("bend",float(data.lean)/Rain.BEND)
 	for i in [3,4]:
 		films[i].set_shader_parameter("lifts",lift)
 	join.visible = data.graft != 0
 	join.scale.x = -1 if data.graft < 0 else 1
-	fruit.get_child(0).position = Vector3(data.fruit().x,2.1+data.height(Rain.FRUIT)*1.7,-8.6)
+	fruit.get_child(0).position = Vector3(data.fruit().x,2.1+2.8*spring*1.7,-8.6)
 	loose.visible = not data.sock
 	loose.position.y = data.height(Rain.LOST)+1.07+.13*sin(3*time)
 	loose.rotation.z = .34*sin(time*2.3)

@@ -520,7 +520,7 @@ func _process(delta: float) -> void:
 		chapter_card.visible = transition_time > 0
 	var i := net.role
 	var other := 1-i
-	var blend := 1.0-exp(-18.0*delta)
+	var blend := Body.motion_blend(delta)
 	var distance := camera.position.distance_to(eye())*blend
 	walked += distance
 	if walked > (1.12 if i == 1 else 1.75):

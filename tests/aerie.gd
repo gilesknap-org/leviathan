@@ -53,9 +53,11 @@ func run() -> void:
 					if side == 1:
 						players = game.checkpoint()
 			if frame%60 == 0 or before != state:
+				var y := view.art.deck.position.y
 				view.update(.1,players)
 				assert(not view.prompt(players,"Use").is_empty())
-				assert(is_equal_approx(view.art.deck.position.y,game.height(Aerie.perch(side))))
+				var target := game.height(Aerie.perch(side))
+				assert(is_equal_approx(view.art.deck.position.y,lerpf(y,target,1.-exp(-1.8))))
 			if game.victory:
 				print("Wind Harps role ",side," frames ",frame," saves ",saves)
 				break

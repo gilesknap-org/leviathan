@@ -147,7 +147,7 @@ func update(delta: float, players: PackedVector2Array) -> void:
 	if data.ascent and not art.flight:
 		line = "ROBOT   /   We’re lighter than a feather.    HUMAN   /   Look who’s coming with us."
 		duration = 7
-	art.respond(data,players)
+	art.respond(data,players,delta)
 	if data.ascent and not data.victory:
 		var note := floori(art.flight*Aerie.MELODY[1].length())
 		if note != last_note:

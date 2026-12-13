@@ -2,6 +2,7 @@ extends Node3D
 
 const Patina = preload("res://patina.gd")
 const Aerie = preload("res://aerie.gd")
+const Body = preload("res://body.gd")
 var wood := dye("392f52",.16)
 var plum := dye("743e62",.14)
 var bone := dye("ffcc96",.16)
@@ -292,7 +293,7 @@ func summit(origin: Vector3) -> void:
 			part(quill,ball,seed,Vector3(0,length*.85,.3),Vector3(.19,.32,.06))
 	flush(deck)
 
-func respond(state: Aerie, players: PackedVector2Array) -> void:
+func respond(state: Aerie, players: PackedVector2Array, delta: float) -> void:
 	for i in lifts.size():
 		lifts[i].visible = i < state.shelf
 		for side in 2:
@@ -302,7 +303,7 @@ func respond(state: Aerie, players: PackedVector2Array) -> void:
 				slider.position.y = i*Aerie.RISE+.2+((.58+.24*n) if active else 0.)
 				slider.material_override = seed if active else gold
 	flight = float(state.ascent)/Aerie.FLIGHT
-	deck.position.y = state.height(Aerie.perch(0))
+	deck.position.y = lerpf(deck.position.y,state.height(Aerie.perch(0)),Body.motion_blend(delta))
 	for side in 2:
 		var d := side*2-1
 		var p := players[side]

@@ -3,6 +3,7 @@ extends Node3D
 const High = preload("res://highstreet.gd")
 const Low = preload("res://lowstreet.gd")
 const City = preload("res://city.gd")
+const Body = preload("res://body.gd")
 const Finish = preload("res://patina.gd")
 const HIGH_WATER := 9.49
 const UP := Vector3.UP
@@ -728,7 +729,7 @@ func update(data: City, delta: float) -> void:
 	time += delta
 	var pos := data.origin()
 	var h := 10. if high else 0.
-	boat.rotation.y = -data.bearing()
+	var bearing := data.bearing()
 	sail.visible = high and data.stage<2
 	sail.rotation.y = .12*sin(time*1.4)+.55*data.helm if data.helm!=City.REST else 0.
 	gangway.visible = high and data.stage>=2
@@ -749,8 +750,13 @@ func update(data: City, delta: float) -> void:
 			lights[i].visible = data.helm==i-1
 		var steer := data.helm if data.helm!=City.REST else 0
 		rudder.rotation.y = -.68*steer
-		var run := pos-Vector2(boat.position.x,boat.position.z)
-		var spin := run.dot(Vector2.DOWN.rotated(data.bearing()))/.435
+		var spin := 0.
+		if delta > 0:
+			var previous := Vector2(boat.position.x,boat.position.z)
+			var blend := Body.motion_blend(delta)
+			pos = previous.lerp(pos,blend)
+			bearing = lerp_angle(-boat.rotation.y,bearing,blend)
+			spin = (pos-previous).dot(Vector2.DOWN.rotated(bearing))/.435
 		for i in wheels.size():
 			if i%2:
 				wheels[i].get_parent().rotation.y = .89*steer
@@ -769,6 +775,7 @@ func update(data: City, delta: float) -> void:
 	canvas.rotation.x = .17 if high and not data.stage else 0.
 	rig.rotation.y = canvas.rotation.y
 	rig.visible = high and data.stage>0
+	boat.rotation.y = -bearing
 	boat.position = at(pos,h)
 	for i in schools.size():
 		var a := time*.53+i*1.41
