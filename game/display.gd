@@ -1,0 +1,267 @@
+extends Node3D
+
+const Session = preload("res://session.gd")
+const Companion = preload("res://companion.gd")
+const NAMES := ["Human", "Robot"]
+var net: Session
+var score := preload("res://score.gd").new()
+var walked := 0.0
+var exit_until := 0
+var camera := Camera3D.new()
+var partner: Companion
+var instruments := preload("res://instruments.gd").new()
+var look := Vector2.ZERO
+var layer := CanvasLayer.new()
+var panel := PanelContainer.new()
+var address := LineEdit.new()
+var message := Label.new()
+var choices: Array[Button] = []
+var hud := Label.new()
+var stats := Label.new()
+var identity: String
+var prefs := ConfigFile.new()
+var sensitivity := HSlider.new()
+var invert := CheckBox.new()
+var dead := HSlider.new()
+var pad := -1
+var capture := ""
+var frames := 0
+var last_note := ""
+var note_until := 0
+var active := false
+
+func start(session: Session, args: Dictionary) -> void:
+	net = session
+	add_child(score)
+	score.setup()
+	prefs.load("user://player.cfg")
+	identity = prefs.get_value("player", "key", Crypto.new().generate_random_bytes(16).hex_encode())
+	add_child(preload("res://shore.gd").new())
+	add_child(instruments)
+	instruments.build(Session.PADS)
+	add_child(camera)
+	camera.fov = 76
+	camera.position = Vector3(0, 1.62, 5)
+	add_child(layer)
+	make_menu()
+	style_label(hud, 19)
+	style_label(stats, 15)
+	hud.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	layer.add_child(hud)
+	hud.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	hud.offset_top = -84
+	hud.offset_bottom = -24
+	layer.add_child(stats)
+	stats.position = Vector2(24, 18)
+	net.sounded.connect(_note)
+	capture = args.get("--capture", "")
+	menu("")
+	if args.has("--preview"):
+		net.role = int(args["--preview"])
+		net.present = 3
+		net.predicted = Session.SPAWN[net.role]
+		net.positions[1-net.role] = net.predicted + Vector2(1.1, -3.2)
+		net.angles[1-net.role] = Vector2(PI-0.3,0)
+		play()
+
+func style_label(label: Label, size: int) -> void:
+	label.add_theme_font_size_override("font_size", size)
+	label.add_theme_color_override("font_shadow_color",Color("04141c"))
+	label.add_theme_constant_override("shadow_outline_size", 4)
+
+func make_menu() -> void:
+	layer.add_child(panel)
+	panel.position = Vector2(56, 62)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("06232bea")
+	style.set_content_margin_all(30)
+	style.border_width_top = 3
+	style.border_color = Color("6dedda")
+	panel.add_theme_stylebox_override("panel", style)
+	var col := VBoxContainer.new()
+	col.custom_minimum_size.x = 328
+	col.add_theme_constant_override("separation", 12)
+	panel.add_child(col)
+	var title := Label.new()
+	title.text = "L E V I A T H A N"
+	title.add_theme_font_size_override("font_size", 31)
+	col.add_child(title)
+	var subtitle := Label.new()
+	subtitle.text = "TIDAL OBSERVATORY    /    Calibration"
+	subtitle.modulate = Color("7defdc")
+	col.add_child(subtitle)
+	address.placeholder_text = "Server IP or hostname"
+	address.text = prefs.get_value("player", "host", "127.0.0.1")
+	address.custom_minimum_size.y = 42
+	col.add_child(address)
+	for i in 2:
+		var button := Button.new()
+		button.text = "Join as " + NAMES[i]
+		button.custom_minimum_size.y = 48
+		button.pressed.connect(_join.bind(i))
+		choices.append(button)
+		col.add_child(button)
+	_slider(col, sensitivity, "Look sensitivity", 0.25, 2.5, 1.0)
+	_slider(col, dead, "Stick dead zone", 0.05, 0.45, 0.15)
+	invert.text = "Invert vertical look"
+	invert.button_pressed = prefs.get_value("player","invert",false)
+	col.add_child(invert)
+	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	message.custom_minimum_size.y = 50
+	col.add_child(message)
+	var leave := Button.new()
+	leave.text = "Quit"
+	leave.pressed.connect(get_tree().quit)
+	col.add_child(leave)
+
+func _slider(parent: Control, slider: HSlider, title: String, low: float, high: float, initial: float) -> void:
+	var label := Label.new()
+	parent.add_child(label)
+	slider.min_value = low
+	slider.max_value = high
+	slider.step = 0.05
+	slider.value_changed.connect(func(v: float): label.text = "%s     %.2f" % [title,v])
+	slider.value = prefs.get_value("player",title,initial)
+	label.text = "%s     %.2f" % [title, slider.value]
+	parent.add_child(slider)
+
+func menu(text: String) -> void:
+	active = false
+	if partner:
+		partner.queue_free()
+		partner = null
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	panel.show()
+	hud.hide()
+	stats.hide()
+	message.text = text if text else "Enter the host address. Choose a different role on each PC."
+	for b in choices:
+		b.disabled = false
+	choices[0].grab_focus()
+
+func _join(i: int) -> void:
+	var host := address.text.strip_edges()
+	if host.is_empty():
+		message.text = "Enter the server address first."
+		return
+	prefs.set_value("player","host",host)
+	prefs.set_value("player","key",identity)
+	prefs.set_value("player","Look sensitivity",sensitivity.value)
+	prefs.set_value("player","Stick dead zone",dead.value)
+	prefs.set_value("player","invert",invert.button_pressed)
+	if prefs.save("user://player.cfg") != OK:
+		message.text = "Cannot save your profile."
+		return
+	message.text = "Connecting…"
+	for b in choices:
+		b.disabled = true
+	net.join_session(host, get_parent().port, i, identity)
+
+func play() -> void:
+	active = true
+	panel.hide()
+	hud.show()
+	stats.show()
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	look = Vector2.ZERO
+	partner = Companion.new()
+	add_child(partner)
+	partner.setup(1-net.role)
+	partner.position = world(net.positions[1-net.role])
+	camera.position = world(net.predicted) + Vector3.UP * 1.62
+
+func world(pos: Vector2) -> Vector3:
+	return Vector3(pos.x,0,pos.y)
+
+func _note(i: int) -> void:
+	instruments.ring(i)
+	last_note = ["Amber • low tone", "Jade • high tone"][i]
+	note_until = Time.get_ticks_msec() + 1400
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventJoypadButton or event is InputEventJoypadMotion:
+		pad = event.device
+	if not active:
+		return
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		_turn(event.relative * 0.002)
+	if not event.is_pressed() or event.is_echo():
+		return
+	if event is InputEventKey or event is InputEventMouseButton:
+		pad = -1
+	if event is InputEventMouseButton:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if event.is_action_pressed("ui_cancel") or (event is InputEventJoypadButton and event.button_index == JOY_BUTTON_START):
+		if Time.get_ticks_msec() < exit_until:
+			net.fail("Disconnected. Rejoin with your original role.")
+		else:
+			exit_until = Time.get_ticks_msec()+2400
+	elif (event is InputEventKey and event.physical_keycode == KEY_E) or (event is InputEventJoypadButton and event.button_index == JOY_BUTTON_A):
+		net.activate.rpc_id(1)
+
+func _turn(amount: Vector2) -> void:
+	look.x = wrapf(look.x - amount.x*sensitivity.value, -PI, PI)
+	look.y = clampf(look.y + amount.y*sensitivity.value*(1 if invert.button_pressed else -1), -1.48,1.48)
+
+func _stick(device: int, x: JoyAxis, y: JoyAxis) -> Vector2:
+	var v := Vector2(Input.get_joy_axis(device,x), Input.get_joy_axis(device,y)).limit_length()
+	return v.normalized() * maxf(0, (v.length()-dead.value)/(1-dead.value))
+
+func _physics_process(delta: float) -> void:
+	if not active or not net.peer:
+		return
+	var motion := Vector2(int(Input.is_physical_key_pressed(KEY_D))-int(Input.is_physical_key_pressed(KEY_A)),
+		int(Input.is_physical_key_pressed(KEY_S))-int(Input.is_physical_key_pressed(KEY_W)))
+	for device in Input.get_connected_joypads():
+		motion += _stick(device, JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y)
+		var stick := _stick(device, JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y)
+		_turn(stick * stick.length() * 3.3 * delta)
+	net.control(motion.limit_length().rotated(-look.x), look)
+
+func _process(delta: float) -> void:
+	frames += 1
+	if not capture.is_empty() and frames == 8:
+		await RenderingServer.frame_post_draw
+		var result := get_viewport().get_texture().get_image().save_png(capture)
+		get_tree().quit(result)
+		return
+	instruments.update(delta,net.tuned)
+	if not active:
+		return
+	var i := net.role
+	var other := 1-i
+	var blend := 1.0-exp(-18.0*delta)
+	var distance := camera.position.distance_to(world(net.predicted)+Vector3.UP*1.62)*blend
+	walked += distance
+	if walked > 1.75:
+		walked = 0.0
+		score.footstep()
+	camera.position = camera.position.lerp(world(net.predicted)+Vector3.UP*1.62, blend)
+	camera.rotation = Vector3(look.y,look.x,0)
+	partner.visible = net.present == 3
+	var target := world(net.positions[other])
+	partner.speed = minf(4.4,partner.position.distance_to(target)*14)
+	partner.position = partner.position.lerp(target, blend)
+	partner.rotation.y = lerp_angle(partner.rotation.y,net.angles[other].x,blend)
+	partner.pitch = net.angles[other].y
+	var device := "Keyboard + mouse" if pad < 0 else Input.get_joy_name(pad)
+	stats.text = "%s    /    %s    /    %d fps" % [NAMES[i], device, Engine.get_frames_per_second()]
+	var key := "E" if pad < 0 else "A"
+	var color: String = ["amber", "jade"][i]
+	var close := net.predicted.distance_to(Session.PADS[i]) < 2.2
+	if Time.get_ticks_msec() < exit_until:
+		hud.text = "Press Esc or Start again to disconnect"
+	elif net.peer and Time.get_ticks_msec() - net.last_sync > net.STALE_MS:
+		hud.text = "Waiting for server…"
+	elif net.present != 3:
+		hud.text = "Waiting for your companion"
+	elif Time.get_ticks_msec() < note_until:
+		hud.text = last_note
+	elif net.tuned == 3:
+		hud.text = "Calibration complete    ·    %s near your beacon to repeat the tone" % key
+	elif net.tuned & (1 << i):
+		hud.text = "Signal received    ·    Waiting for the second tone"
+	elif close:
+		hud.text = "[ %s ]    Sound the %s beacon" % [key,color]
+	else:
+		hud.text = "Approach the %s beacon straight ahead" % color

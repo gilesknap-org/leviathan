@@ -1,0 +1,234 @@
+extends Node
+
+signal joined
+signal problem(message: String)
+signal sounded(index: int)
+
+const PORT := 29418
+const SPAWN := [Vector2(-3, 5), Vector2(3, 5)]
+const PADS := [Vector2(-3, -3), Vector2(3, -3)]
+const SPEED := 4.4
+const STEP := 1.0 / 60.0
+var positions := PackedVector2Array(SPAWN)
+var angles := PackedVector2Array([Vector2.ZERO, Vector2.ZERO])
+var present := 0
+var tuned := 0
+var role := -1
+var hosting := false
+var slots := [0, 0]
+var keys := ["", ""]
+var save_path := ""
+var peer: ENetMultiplayerPeer
+var pending: Array[Vector2] = []
+var sequence := 0
+var acknowledgements := [0, 0]
+var inputs := [Vector2.ZERO, Vector2.ZERO]
+var last_seen := [0, 0]
+var predicted := Vector2.ZERO
+var ticks := 0
+var requested: int
+var token: String
+var deadline := 0
+var last_sync := 0
+const STALE_MS := 1400
+
+func _ready() -> void:
+	multiplayer.peer_disconnected.connect(_left)
+	multiplayer.connected_to_server.connect(_connected)
+	multiplayer.connection_failed.connect(fail.bind("Could not reach the server"))
+	multiplayer.server_disconnected.connect(fail.bind("Connection lost. Rejoin to resume."))
+
+func serve(path: String, port: int, reset_roles: bool, bind_ip: String) -> void:
+	hosting = true
+	multiplayer.server_relay = false
+	save_path = path
+	var file := ConfigFile.new()
+	var result := file.load(path)
+	if result == OK:
+		tuned = file.get_value("station", "tuned", 0)
+		for i in 2:
+			keys[i] = file.get_value("roles", str(i), "")
+	elif result != ERR_FILE_NOT_FOUND:
+		fail("Cannot read save file")
+		return
+	if reset_roles:
+		keys = ["", ""]
+	if not _save():
+		return
+	peer = ENetMultiplayerPeer.new()
+	peer.set_bind_ip(bind_ip)
+	if peer.create_server(port, 4) != OK:
+		fail("Cannot bind UDP port %s" % port)
+		return
+	multiplayer.multiplayer_peer = peer
+	print("LISTENING ", port, " tuned=", tuned)
+
+func _save() -> bool:
+	var file := ConfigFile.new()
+	file.set_value("station", "tuned", tuned)
+	for i in 2:
+		file.set_value("roles", str(i), keys[i])
+	var path := ProjectSettings.globalize_path(save_path)
+	if file.save(path + ".tmp") != OK or DirAccess.rename_absolute(path + ".tmp", path) != OK:
+		fail("Unable to write checkpoint to " + path)
+		return false
+	return true
+
+func join_session(host: String, port: int, choice: int, identity: String) -> void:
+	requested = choice
+	token = identity
+	peer = ENetMultiplayerPeer.new()
+	if peer.create_client(host, port) != OK:
+		fail("Check the server address")
+		return
+	multiplayer.multiplayer_peer = peer
+	deadline = Time.get_ticks_msec() + 8500
+
+func _connected() -> void:
+	_claim.rpc_id(1, requested, token)
+
+func fail(message: String) -> void:
+	if peer:
+		peer.close()
+		peer = null
+		present = 0
+	role = -1
+	deadline = 0
+	pending.clear()
+	problem.emit(message)
+
+@rpc("any_peer", "reliable")
+func _claim(choice: int, identity: String) -> void:
+	var id := multiplayer.get_remote_sender_id()
+	if not hosting or id in slots:
+		return
+	if choice not in [0,1] or identity.length() != 32:
+		_denied.rpc_id(id, "Invalid role or profile")
+		return
+	if keys[choice] != "" and keys[choice] != identity:
+		_denied.rpc_id(id, "Role taken. Choose the other role.")
+		return
+	if slots[choice]:
+		var old: int = slots[choice]
+		_left(old)
+		_retire.call_deferred(old)
+	if keys[1-choice] == identity:
+		if slots[1-choice]:
+			var previous: int = slots[1-choice]
+			_left(previous)
+			_retire.call_deferred(previous)
+		keys[1-choice] = ""
+	keys[choice] = identity
+	if not _save():
+		return
+	slots[choice] = id
+	last_seen[choice] = -STALE_MS
+	acknowledgements[choice] = 0
+	_accepted.rpc_id(id, choice, positions, tuned)
+	print("JOIN ", choice)
+
+@rpc("authority", "reliable")
+func _denied(message: String) -> void:
+	fail.call_deferred(message)
+
+@rpc("authority", "reliable")
+func _accepted(choice: int, state: PackedVector2Array, progress: int) -> void:
+	role = choice
+	last_sync = Time.get_ticks_msec()
+	sequence = 0
+	deadline = 0
+	positions = state
+	tuned = progress
+	predicted = positions[role]
+	joined.emit()
+
+func _left(id: int) -> void:
+	if not hosting:
+		return
+	var i := slots.find(id)
+	if i >= 0:
+		slots[i] = 0
+		inputs[i] = Vector2.ZERO
+		present &= ~(1 << i)
+		print("LEFT ", i)
+
+func _move(pos: Vector2, direction: Vector2) -> Vector2:
+	var next := (pos + direction * SPEED * STEP).clamp(Vector2(-6.6,-8.6), Vector2(6.6,6.6))
+	for pad: Vector2 in PADS:
+		if next.distance_to(pad) < 0.72:
+			next = pad + (next-pad).normalized() * 0.72
+	return next
+
+func control(direction: Vector2, look: Vector2) -> void:
+	if role < 0:
+		return
+	sequence += 1
+	pending.push_back(direction)
+	if pending.size() > 120:
+		pending.pop_front()
+	predicted = _move(predicted, direction)
+	_input_frame.rpc_id(1, sequence, direction, look)
+
+@rpc("any_peer", "call_remote", "unreliable_ordered", 1)
+func _input_frame(seq: int, motion: Vector2, look: Vector2) -> void:
+	var i := slots.find(multiplayer.get_remote_sender_id())
+	if not hosting or i < 0 or not motion.is_finite() or not look.is_finite():
+		return
+	inputs[i] = motion.limit_length()
+	angles[i] = look
+	acknowledgements[i] = seq
+	last_seen[i] = Time.get_ticks_msec()
+
+func _physics_process(_delta: float) -> void:
+	var now := Time.get_ticks_msec()
+	if deadline and now > deadline:
+		fail("Join timed out. Check the address and UDP port.")
+	if not hosting or slots == [0,0]:
+		return
+	ticks += 1
+	present = 0
+	for i in 2:
+		if slots[i] and now - last_seen[i] < STALE_MS:
+			present |= 1 << i
+	for i in 2:
+		if slots[i] and now - last_seen[i] < 200:
+			positions[i] = _move(positions[i], inputs[i])
+	if ticks % 3 == 0:
+		for i in 2:
+			if slots[i]:
+				_sync.rpc_id(slots[i], positions, angles, present, tuned, acknowledgements[i])
+
+@rpc("authority", "call_remote", "unreliable_ordered", 2)
+func _sync(state: PackedVector2Array, facing: PackedVector2Array, online: int, progress: int, ack: int) -> void:
+	if role < 0:
+		return
+	last_sync = Time.get_ticks_msec()
+	positions = state
+	angles = facing
+	present = online
+	tuned = progress
+	while pending.size() > maxi(0, sequence-ack):
+		pending.pop_front()
+	predicted = positions[role]
+	for motion in pending:
+		predicted = _move(predicted, motion)
+
+@rpc("any_peer", "reliable")
+func activate() -> void:
+	var i := slots.find(multiplayer.get_remote_sender_id())
+	if not hosting or i < 0 or present != 3 or positions[i].distance_to(PADS[i]) > 2.2:
+		return
+	var changed := (tuned & (1 << i)) == 0
+	tuned |= 1 << i
+	if not changed or _save():
+		print("TUNED ", tuned)
+		for id in slots:
+			_chime.rpc_id(id, i)
+
+@rpc("authority", "reliable")
+func _chime(index: int) -> void:
+	sounded.emit(index)
+
+func _retire(id: int) -> void:
+	if peer and multiplayer.get_peers().has(id):
+		peer.disconnect_peer(id, true)

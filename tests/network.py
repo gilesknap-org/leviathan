@@ -1,0 +1,87 @@
+"""Real ENet processes. Run from the repository root with GODOT set."""
+import os
+import socket
+import subprocess
+import tempfile
+import time
+from pathlib import Path
+
+processes = []
+command = ([os.environ["BUILD"]] if "BUILD" in os.environ else
+           [os.environ.get("GODOT", "godot"), "--path", "game"])
+
+
+def launch(name, *args):
+    log = work / name
+    with log.open("w") as output:
+        proc = subprocess.Popen(["stdbuf", "-oL", *command, "--headless", "--", f"--port={port}", *args],
+                                stdout=output, stderr=subprocess.STDOUT)
+    processes.append((proc, log))
+    return proc, log
+
+
+def wait_for(item, text, timeout=12):
+    proc, log = item
+    end = time.monotonic() + timeout
+    while time.monotonic() < end:
+        if text in log.read_text():
+            print(log.name, text, flush=True)
+            return
+        if proc.poll() is not None:
+            break
+        time.sleep(0.05)
+    raise AssertionError((text, log.read_text()[-1500:]))
+
+
+def stop(item):
+    proc, _ = item
+    proc.terminate()
+    proc.wait(timeout=4)
+
+
+def exercise():
+    server = ("--server", "--bind=127.0.0.1", f"--save={work}/save.cfg")
+    host = launch("server", *server)
+    wait_for(host, "LISTENING")
+    human = launch("human", "--probe", "--role=0")
+    wait_for(human, "STATE 1 0 (-3.0, -")
+    assert "TUNED" not in host[1].read_text()
+    duplicate = launch("duplicate", "--probe", "--role=0", "--profile=" + "f"*32)
+    wait_for(duplicate, "ERROR Role taken")
+    robot = launch("robot", "--probe", "--role=1")
+    wait_for(robot, "STATE 3 3")
+    wait_for(human, "STATE 3 3")
+    stop(robot)
+    wait_for(human, "STATE 1 3", 3)
+    stranger = launch("stranger", "--probe", "--role=1", "--profile=" + "d"*32)
+    wait_for(stranger, "ERROR Role taken")
+    returning = launch("rejoin", "--probe", "--role=1")
+    wait_for(returning, "STATE 3 3", 3)
+    stop(returning)
+    returning = launch("instant", "--probe", "--role=1")
+    wait_for(returning, "STATE 3 3", 3)
+    stop(human)
+    stop(returning)
+    stop(host)
+    restarted = launch("restart", *server)
+    wait_for(restarted, "tuned=3")
+    for role in range(2):
+        client = launch(f"resume{role}", "--probe", f"--role={role}")
+        wait_for(client, f"ACCEPT {role} progress=3")
+    wait_for(client, "STATE 3 3")
+
+
+with tempfile.TemporaryDirectory() as directory:
+    work = Path(directory)
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+        sock.bind(("127.0.0.1", 0))
+        port = sock.getsockname()[1]
+    try:
+        exercise()
+    finally:
+        for item in processes:
+            stop(item)
+        for _, log in processes:
+            for line in log.read_text().splitlines():
+                if "ERROR:" in line:
+                    raise AssertionError((log.name, log.read_text()[-1200:]))

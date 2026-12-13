@@ -1,0 +1,35 @@
+# Leviathan
+
+A first-person adventure for two people on separate PCs. A human and a robot explore a living world where ancient engineering meets fantastical anatomy. Noah chooses first. Either character must be enjoyable on either input device.
+
+## What an evening feels like
+
+Give the pair a distant landmark worth walking towards. Let them discover how the landscape works by trying things together. Split their paths, keep them in sight of each other where possible, then give them a reason to be delighted when they meet again. Leave quiet stretches to enjoy the view.
+
+Build on three pleasures from The Drowned Station — finding a way through moving spaces, improvising together during a developing emergency, and bringing everything learned into a satisfying finale. Each player should get to discover, propose and act. Avoid long waits while a partner operates something.
+
+- Aim for 6–10 hours across several evenings in a continuous, authored world. Measure pacing from play before expanding.
+- Use colour, light, scale, spatial sound and visible changes in the landscape to tell an emotional story. Mix environmental clues, conversations, records and short cinematic moments. Keep horror occasional and follow it with relief.
+- Offer optional hints in stages, from a useful observation to an explicit next step. Allow time to discuss and experiment.
+- Keep combat occasional. Reward positioning, cooperation and creative use of the environment. Avoid precision aiming or tight simultaneous inputs as progression requirements.
+- Discover tools and upgrades. Skip hunger and shelter chores. Allow rescues, quick retries and persistent shared progress. Preserve equipment and solved puzzles after a wipe.
+
+## Proposed implementation
+
+Use Godot 4, typed GDScript and native Linux and Windows builds. Pin the engine and matching export templates after the first launch test. Start with one project, a headless authoritative server and two clients using ENet over UDP. Host on the Linux gaming PC first. Keep saves in a configurable directory so a single Kubernetes pod with persistent storage is an option later.
+
+The server owns puzzle state, progression and checkpoints. Clients respond immediately to local movement and smooth remote movement. On disconnect, pause dangerous events, reserve the missing role and restore the shared state on rejoin. Test this over simulated Wi-Fi disruption.
+
+Design for a Bluetooth Stadia pad, Xbox pad and mouse and keyboard. Support controller-only menus, remapping, sensitivity, dead zones, inverted look and adjustable aim assistance. Provide a spoiler-free input check. Mix for stereo speakers and headphones with captions and visual cues for essential sounds. Assume players can talk independently of the game.
+
+## Delivery and verification
+
+1. **Prove the setup.** Launch two clients and a server. Join, choose roles, move, disconnect, rejoin and resume after a server restart. Export both platforms. Record which builds actually ran.
+   Include a spoiler-free test scene with one animated character and representative scenery. Use Forward+ with a provisional target of 60 fps at 1440p on the RTX 3090. Provide a short hardware check for both PCs, the Bluetooth pad, audio and Wi-Fi. Software rendering can check composition only.
+2. **Finish one short section.** Target 15–20 minutes with representative art, sound, exploration, a cooperative puzzle, an emergency, recovery and a quiet payoff. Review rendered footage, readability and pacing before producing more regions. Keep this section for the players to discover.
+3. **Expand in playable increments.** Keep an end-to-end route working. Use automated players through normal inputs in both role assignments. Check that neither can complete cooperative challenges alone. Test hints, retries, packet loss, save reloads and recovery from unusual action orders.
+4. **Reserve time for the ending and polish.** Run the full route on a clean save and across interrupted sessions. Separate automated results from real Windows, Linux, Bluetooth, audio and GPU checks.
+
+Astra 6.3 builds. Opus independently reviews evidence and tries to find failures at milestone boundaries. Keep story details, solutions, screenshots and test walkthroughs out of player-facing progress reports. Track asset licences. Use original or appropriately licensed material with no paid services assumed.
+
+Aim for one weekly allocation on each subscription, with a second week as the outer limit. Check available usage after setup and after the first section. Reserve a quarter of the budget for the ending, full runs and polish. Estimate how many sections fit using measured production cost. If the full length looks out of reach, propose a shorter complete arc before committing the remaining budget.
