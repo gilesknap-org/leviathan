@@ -145,30 +145,42 @@ func breaks() -> void:
 		w.tick(players)
 	check(not w.flooded and w.valid(players[0],0),"Flood underfoot")
 
-func widths() -> void:
-	for left in 2:
-		for right in 2:
+func mark(role: int, site: int) -> void:
+	var point := w.footprint(role,site)
+	walk(role,Vector2(point.x,-14))
+	walk(role,point)
+	use(role)
+	check(w.prints[role] == site,"Unexpected footprint")
+	check(not w.interact(1-role,players),"Moved partner footprint")
+	walk(role,Vector2(point.x,-14))
+
+func hinges() -> void:
+	# Each of the four left sockets has a different partner. Read independently
+	# of aim() so a broken hint can't certify its own solution.
+	var mates := [2,0,3,1]
+	for left in 4:
+		for right in 4:
 			start(Wake.PROW)
-			for role in 2:
-				var point := w.footprint(role,[left,right][role])
-				walk(role,Vector2(point.x,-14))
-				walk(role,point)
-				use(role)
-				check(not w.interact(1-role,players),"Moved partner footprint")
-				walk(role,Vector2(point.x,-14))
-				if role == 0:
-					check(not w.ready(),"Solo width")
-			release(right,left+right == 0)
+			mark(0,left)
+			check(not w.ready() and w.aim(1) == mates[left],"Solo print or wrong reply")
+			mark(1,right)
+			release(right%2,right == mates[left])
 			if w.stage == Wake.PROW:
-				for role in 2:
-					if w.prints[role] == Wake.INSIDE:
-						continue
-					var point := w.footprint(role,Wake.INSIDE)
-					walk(role,Vector2(point.x,-14))
-					walk(role,point)
-					use(role)
-					walk(role,Vector2(point.x,-14))
-				release(0,true)
+				release(0,false)
+				for i in 2:
+					if w.prints[i] != w.aim(i):
+						mark(i,w.aim(i))
+				release(1,true)
+	# Pre-change save, one missed release. Changing only the left rail
+	# moves the right target but preserves both reach and the right print.
+	start(Wake.PROW)
+	var legacy := PackedInt32Array([2,0,-1,-1,0,-1,0,0,1,1,0,0,0,0,0])
+	w.apply(legacy)
+	check(w.snapshot() == legacy,"Legacy prow")
+	save()
+	var prior := w.aim(1)
+	mark(0,1)
+	check(prior != w.aim(1) and w.prints[1] == 1,"No cross-coupling")
 
 func previews() -> void:
 	# The drawn route ends where the authoritative impact lands, including
@@ -226,6 +238,24 @@ func views() -> void:
 			players = w.checkpoint()
 			view.update(.1,players)
 			view.request_hint()
+			if stage == Wake.PROW:
+				check(view.caption() == view.OBSERVE[stage],"Prow hint skipped observation")
+				view.request_hint()
+				check(view.caption() == view.LINK[stage],"Prow hint skipped relationship")
+				w.prints[1-role] = Wake.INSIDE
+				view.update(.1,players)
+				view.request_hint()
+				var near_word := "near" if role else "far"
+				check(view.caption().contains(near_word) and view.caption().contains("socket"),"Prow hint missed hinge")
+				check(view.prompt(players,"Pad").contains(near_word),"Missing private hinge")
+				check(view.art.hinge_pin.position.z == w.footprint(role,w.aim(role)).y,"Pin disagrees with hinge")
+				w.prints[1-role] = Wake.OUTSIDE
+				view.update(.1,players)
+				check(not view.caption().contains("socket"),"Stale socket hint")
+				view.request_hint()
+				check(view.caption().contains("far" if role else "near"),"Rail change did not revise hint")
+				players[role] = w.footprint(role,w.aim(role))
+				check(view.prompt(players,"Pad").contains("Pad"),"Prow lost custom control")
 		use(role)
 		check(not w.interact(role,players),"One person sang twice")
 		for frame in 1000:
@@ -289,7 +319,7 @@ func run() -> void:
 				w.tick(players)
 			check(w.stage == wing and not w.ready(),"Solo breach")
 	breaks()
-	widths()
+	hinges()
 	previews()
 	views()
 	var worst := 0

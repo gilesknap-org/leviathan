@@ -33,9 +33,44 @@ func render() -> void:
 	await create_timer(.4).timeout
 	quit()
 
+func resume_previous() -> bool:
+	# Old saves used all four call / fever indices. Resume partial deliveries,
+	# half-drunk springs, wards and active lures without discarding a choice.
+	var states: Array[PackedInt32Array] = []
+	for i in 4:
+		states.append(PackedInt32Array([0,0,i,3,1,0,21,0,0,-1,-1,0,0,0]))
+		var strikes: Array = Game.THREATS[i]
+		for step in [[-1,-1,1],[strikes[0],-1,0],[strikes[1],strikes[0],0]]:
+			states.append(PackedInt32Array([2,0,4,0,0,0,11,2,i,step[0],step[1],step[2],1,0]))
+	states.append(PackedInt32Array([1,0,4,0,0,0,266,1,0,-1,-1,0,0,0]))
+	states.append(PackedInt32Array([3,0,4,0,0,0,11,2,4,-1,-1,0,0,1]))
+	for state in states:
+		var game := Game.new()
+		game.apply(state)
+		if game.snapshot() != state:
+			return false
+		var players := game.checkpoint()
+		for frame in 9000:
+			for role in 2:
+				var a := game.probe(role,players)
+				players[role] = game.move(players[role],Vector2(a.x,a.y)*4.4/60,role)
+				if a.z and not game.interact(role,players):
+					return false
+			game.tick(players)
+			if game.victory:
+				break
+		if not game.victory:
+			printerr("Stuck after legacy save ",state)
+			return false
+	print("Resumed ",states.size()," previous checkpoints")
+	return true
+
 func run() -> void:
 	if "--render" in OS.get_cmdline_user_args():
 		await render()
+		return
+	if not resume_previous():
+		quit(1)
 		return
 	var game := Game.new()
 	for circuit in 2:
@@ -81,9 +116,26 @@ func run() -> void:
 	players[1] = Game.CENTER
 	players[0] = Game.nest(1)
 	assert(not game.interact(0,players))
-	players[1] = Game.nest(0)
+	players[1] = Game.nest(3)
 	assert(game.interact(0,players))
-	assert(game.healed == 1)
+	assert(game.healed == 2 and game.warder() == 0)
+	for attempt in 3:
+		players[0] = Game.nest(0)
+		players[1] = Game.nest(1)
+		assert(not game.interact(1,players))
+		assert(game.interact(0,players) and game.interact(1,players))
+		assert(game.recovery == 3 and game.healed == 2)
+		players.fill(Game.CENTER)
+		assert(game.interact(0,players) and game.interact(1,players))
+	players[0] = Game.nest(1)
+	players[1] = Game.nest(3)
+	assert(game.interact(0,players) and game.interact(1,players))
+	players[1] = Game.nest(0)
+	assert(not game.interact(1,players))
+	players[0] = Game.nest(2)
+	assert(not game.interact(0,players))
+	assert(game.interact(1,players) and game.stage == 3)
+	assert(game.health == PackedInt32Array([4,4]))
 	print("Discovery, recovery, alternate ward and interrupted protection passed")
 	for restart in [false,true]:
 		game = Game.new()
@@ -105,6 +157,14 @@ func run() -> void:
 		sample.carrying = 2
 		reader.update(.1,players)
 		assert(reader.caption().begins_with("HINT"))
+		reader.request_hint()
+		reader.request_hint()
+		assert(reader.caption().contains("collect Fork"))
+		sample.carrying = 3
+		reader.update(.1,players)
+		assert(reader.caption().is_empty())
+		reader.request_hint()
+		assert(reader.caption().contains("plant"))
 		sample.stage = 1
 		reader.update(.1,players)
 		for j in 3:
@@ -114,6 +174,21 @@ func run() -> void:
 		assert(reader.caption().is_empty())
 		reader.request_hint()
 		assert(reader.caption().contains("use "))
+		sample.stage = 2
+		sample.healed = 2
+		reader.update(.1,players)
+		assert(reader.caption().contains("ward"))
+		for j in 3:
+			reader.request_hint()
+		assert(reader.caption().contains("Human, ward Rose. Robot, lure at Lily"))
+		sample.shield = 1
+		reader.update(.1,players)
+		reader.request_hint()
+		assert(reader.caption().contains("Robot, lure at Rose"))
+		sample.lure = 3
+		reader.update(.1,players)
+		reader.request_hint()
+		assert(reader.caption().contains("Human, stand at Bell") and reader.caption().contains("Robot, mend at Iris"))
 		reader.data = game
 		while not game.victory and ticks < 12000:
 			if seen != game.stage:
@@ -148,6 +223,6 @@ func run() -> void:
 			view.queue_free()
 		await process_frame
 		print("Restart each save ",restart," seconds ",ticks/60.0," saves ",saves," state ",game.snapshot())
-		assert(game.victory)
+		assert(game.victory and game.memory == 3 and saves == 21)
 	await create_timer(.4).timeout
 	quit()
