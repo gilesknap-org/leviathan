@@ -2,6 +2,12 @@
 
 A first-person adventure for two people on separate PCs. A human and a robot explore a living world where ancient engineering meets fantastical anatomy. Noah chooses first. Either character must be enjoyable on either input device.
 
+## Playable build
+
+[Two-PC setup](QUICKSTART.md) covers the standalone Linux and Windows clients, Linux hosting and local builds. Calibration starts by default and contains no adventure spoilers. The story server currently offers one short playable passage. Use a fresh save for a first playthrough.
+
+The first tests cover two real ENet clients, a server restart, role recovery, a complete automated route with simulated packet loss, and failure recovery. Software Vulkan renders the scenes in development. Windows launch, home Wi-Fi, Bluetooth input, speaker balance, GPU performance and human playtime remain unverified.
+
 ## What an evening feels like
 
 Give the pair a distant landmark worth walking towards. Let them discover how the landscape works by trying things together. Split their paths, keep them in sight of each other where possible, then give them a reason to be delighted when they meet again. Leave quiet stretches to enjoy the view.
@@ -14,9 +20,9 @@ Build on three pleasures from The Drowned Station — finding a way through movi
 - Keep combat occasional. Reward positioning, cooperation and creative use of the environment. Avoid precision aiming or tight simultaneous inputs as progression requirements.
 - Discover tools and upgrades. Skip hunger and shelter chores. Allow rescues, quick retries and persistent shared progress. Preserve equipment and solved puzzles after a wipe.
 
-## Proposed implementation
+## Architecture
 
-Use Godot 4, typed GDScript and native Linux and Windows builds. Pin the engine and matching export templates after the first launch test. Start with one project, a headless authoritative server and two clients using ENet over UDP. Host on the Linux gaming PC first. Keep saves in a configurable directory so a single Kubernetes pod with persistent storage is an option later.
+Godot 4.5.1 with matching export templates builds native Linux and Windows clients from typed GDScript. A headless authoritative server connects two clients using ENet over UDP. Host on the Linux gaming PC first. Keep saves in a configurable directory so a single Kubernetes pod with persistent storage is an option later.
 
 The server owns puzzle state, progression and checkpoints. Clients respond immediately to local movement and smooth remote movement. On disconnect, pause dangerous events, reserve the missing role and restore the shared state on rejoin. Test this over simulated Wi-Fi disruption.
 
