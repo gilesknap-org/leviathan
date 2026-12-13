@@ -54,6 +54,8 @@ func setup(role: int) -> void:
 		ALBEDO = COLOR.rgb;
 		ROUGHNESS = mix(0.22, 0.53, smoothstep(0.0, 0.24, COLOR.r));
 		METALLIC = 0.23;
+		RIM = .55;
+		RIM_TINT = .36;
 		EMISSION = COLOR.rgb * (1.0 - COLOR.a) * 2.4;
 	}
 	"""

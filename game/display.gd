@@ -48,6 +48,7 @@ var dead := HSlider.new()
 var pad := -1
 var capture := ""
 var frames := 0
+var arrival := 0.0
 var last_note := ""
 var note_until := 0
 var active := false
@@ -297,6 +298,7 @@ func _save_look() -> bool:
 	return true
 
 func play() -> void:
+	arrival = 0.
 	active = true
 	if net.story:
 		remove_child(shore)
@@ -476,6 +478,12 @@ func _process(delta: float) -> void:
 		get_tree().quit(result)
 		return
 	instruments.update(delta,net.tuned)
+	if not net.story:
+		shore.swimmer.visible = active and net.tuned == 3
+		if shore.swimmer.visible:
+			shore.swimmer.advance(delta)
+		else:
+			shore.swimmer.phase = 0.
 	if not active:
 		return
 	if net.story and visible_region != net.chapter:
@@ -508,6 +516,8 @@ func _process(delta: float) -> void:
 	partner.rotation.y = lerp_angle(partner.rotation.y,net.angles[other].x,blend)
 	partner.pitch = net.angles[other].y
 	_locate(other)
+	arrival += delta
+	stats.modulate.a = 1. if echoes or adjusting else 1.-smoothstep(7.,9.,arrival)
 	var device := "Keyboard + mouse" if pad < 0 else Input.get_joy_name(pad)
 	stats.text = "%s    /    %s    /    %d fps" % [NAMES[i], device, Engine.get_frames_per_second()]
 	var key := controls.binding(4 if pad<0 else 6)
@@ -536,7 +546,10 @@ func _process(delta: float) -> void:
 	elif Time.get_ticks_msec() < note_until:
 		hud.text = last_note
 	elif net.tuned == 3:
-		hud.text = "Calibration complete    ·    %s near your beacon to repeat the tone" % key
+		if shore.swimmer.phase < 9.5:
+			hud.text = "Calibration complete    ·    Look up over the sea"
+		else:
+			hud.text = "Calibration complete    ·    %s near your beacon to repeat the tone" % key
 	elif net.tuned & (1 << i):
 		hud.text = "Signal received    ·    Waiting for the second tone"
 	elif close:

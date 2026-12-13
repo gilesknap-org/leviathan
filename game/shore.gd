@@ -15,10 +15,10 @@ var _shell := _finish("20505a", 0.45)
 var _iron := _finish("102f39", 0.6)
 var _bone := _finish("eed7aa", 0.18)
 var _brass := _finish("d58b45", 0.65)
-var _gold := _finish("ffb75b", 0.1, 2.1)
+var _gold := _finish("ff852d", 0.1, 3.1)
 var _foam := _finish("64ffeb", 0.1, 1.7)
-var _basalt := _finish("214651", 0.08)
-var _leaves := [_finish("086164"), _finish("21a392"), _finish("73c891"), _finish("e06744")]
+var _basalt := _finish("122d39", 0.08)
+var swimmer := preload("res://skimmer.gd").new()
 
 func _finish(hex: String, metal := 0.0, power := 0.0) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
@@ -40,7 +40,9 @@ func _ready() -> void:
 	_air_and_sea()
 	_landing()
 	_observatory()
-	_garden()
+	add_child(preload("res://reef.gd").new())
+	add_child(swimmer)
+	swimmer.hide()
 	for mesh: Mesh in _batches:
 		for mat: Material in _batches[mesh]:
 			var items: Array = _batches[mesh][mat]
@@ -77,61 +79,35 @@ func _air_and_sea() -> void:
 	env.sky.radiance_size = Sky.RADIANCE_SIZE_64
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("b5e4f5")
-	env.ambient_light_energy = 0.36
+	env.ambient_light_energy = 0.27
 	env.ssao_enabled = true
 	env.ssao_radius = .82
 	env.ssao_intensity = 1.4
 	env.ssao_detail = .65
 	env.fog_enabled = true
-	env.fog_density = 0.006
-	env.fog_light_color = Color("97d7d5")
+	env.fog_density = 0.008
+	env.fog_light_color = Color("6594ae")
 	env.fog_sky_affect = 0.06
 	env.tonemap_exposure = 0.76
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.glow_enabled = true
-	env.glow_intensity = 0.65
+	env.glow_intensity = 1.06
+	env.glow_hdr_threshold = .88
+	env.glow_bloom = .065
 	var world := WorldEnvironment.new()
 	world.environment = env
 	add_child(world)
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-34, 147, 0)
+	sun.rotation_degrees = Vector3(-29, 145, 0)
 	sun.light_color = Color("ffdfad")
-	sun.light_energy = 1.35
-	sun.light_specular = 0.5
+	sun.light_energy = 1.06
+	sun.light_specular = 0.19
 	sun.light_angular_distance = 1.1
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 52.0
 	add_child(sun)
 
-	var water := Shader.new()
-	water.code = """
-	shader_type spatial;
-	render_mode unshaded;
-	varying vec3 pos;
-	void vertex(){
-		pos = (MODEL_MATRIX * vec4(VERTEX,1.)).xyz;
-		VERTEX.y += .14*sin(pos.x*.47+pos.z*.8+TIME*.8)+.11*sin(pos.z*1.25-TIME*.86);
-	}
-	void fragment(){
-		vec2 p = pos.xz;
-		float t = TIME*.65;
-		float a = sin(p.y*4.+sin(p.x*1.7+t)+t);
-		float b = sin(p.y*9.-t*1.7+2.*sin(p.x*.9-p.y*.7+t));
-		float f = sin(p.y*17.+p.x*2.+a*3.+b+t);
-		float wave = a*.38+b*.37+f*.25;
-		vec3 ray = normalize(pos-CAMERA_POSITION_WORLD);
-		float far = pow(1.-abs(ray.y),6.);
-		vec3 c = mix(vec3(.006,.12,.15),vec3(.07,.49,.46),far+wave*.27);
-		float path = exp(-abs(ray.x+.43*ray.z)*8.);
-		c += vec3(1.,.53,.19)*path*(.27+smoothstep(.26,.69,wave)*2.)*far;
-		c += vec3(.36,.85,.78)*smoothstep(.63,.93,wave);
-		float swell = sin(p.x*1.25+p.y*.74+t+a*.14);
-		float sheen = max(0.,.6*swell+.33*b+.36*f);
-		c += vec3(1.5,.74,.32)*pow(sheen,5.)*(.09+path);
-		float foam = 1.-smoothstep(.0,.34,abs(length(p*vec2(1.,.84))-8.3+a*.27));
-		c += vec3(.38,.83,.78)*foam*(.7+.3*b);
-		ALBEDO = c;
-	}"""
+	var water := preload("res://tidal_sea.gdshader")
 	var sea := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(360,360)
@@ -214,14 +190,26 @@ func _landing() -> void:
 		_piece(_egg,_gold if i%8 == 0 else _bone,Vector3(4.54*cos(a),.007,-3+4.54*sin(a)),Vector3(.065,.015,.065))
 
 func _observatory() -> void:
-	var center := Vector3(0,9,-52)
+	var center := Vector3(-13,9,-52)
 	_pearl = Node3D.new()
 	_pearl.position = center
 	add_child(_pearl)
 	var heart := MeshInstance3D.new()
 	heart.mesh = SphereMesh.new()
 	heart.scale = Vector3(4.1,5.4,4.1)
-	heart.material_override = _gold
+	var core := ShaderMaterial.new()
+	core.shader = Shader.new()
+	core.shader.code = """
+	shader_type spatial;
+	render_mode unshaded;
+	void fragment() {
+		float face = max(0.,dot(NORMAL,VIEW));
+		float orbit = sin(UV.y*60.+TIME*.76+3.*sin(UV.x*12.566+TIME*.4));
+		float band = pow(.5+.5*orbit,5.);
+		ALBEDO = mix(vec3(.18,.024,.019),vec3(2.7,.84,.17),band)
+			+ vec3(3.,1.6,.19)*pow(1.-face,2.);
+	}"""
+	heart.material_override = core
 	_pearl.add_child(heart)
 	_arc(_gold,center,5.6,.075,0,TAU)
 	_arc(_bone,center,6,.24,0,TAU)
@@ -239,7 +227,7 @@ func _observatory() -> void:
 			var radii := PackedFloat32Array()
 			for j in 25:
 				var t := j/24.0
-				points.append(Vector3(x*(.42+.64*sin(t*2.55)),lerpf(-4,top,t),z+2*sin(t*PI)))
+				points.append(Vector3(center.x+x*(.42+.64*sin(t*2.55)),lerpf(-4,top,t),z+2*sin(t*PI)))
 				radii.append(2.4*pow(1.-t,1.35)+.03)
 			_rib(_bone,points,radii,1.55)
 			for j in points.size():
@@ -261,9 +249,14 @@ func _observatory() -> void:
 				points[j].x -= side*radii[j]*.94
 				radii[j] *= .36
 			_rib(_iron,points,radii,.95)
+			for j in range(4,31,3):
+				var along := (points[j+1]-points[j]).normalized()
+				var frame := Basis(Quaternion(Vector3.UP,along))
+				var p := points[j]+Vector3(-side*radii[j],0,0)
+				_batches.get_or_add(_cube,{}).get_or_add(_brass,[]).append(Transform3D(frame.scaled_local(Vector3(.045,.08,radii[j]*1.87)),p))
 			for j in points.size():
 				points[j].x -= side*radii[j]
-				radii[j] *= .19
+				radii[j] *= .103
 			_rib(_gold,points,radii)
 			_piece(_egg,_gold,points[-1],Vector3(.24,.52,.24))
 	# Layered volcanic stacks, leaving a channel to the observatory.
@@ -272,25 +265,16 @@ func _observatory() -> void:
 		var r := _rng.randf_range(32,145)
 		var base := Vector3(sin(a)*r,-4,-cos(a)*r)
 		var h := _rng.randf_range(6,34)*minf(1,r/85)
+		if cos(a) > .65:
+			h *= .39
 		var w := _rng.randf_range(2,9)
-		_rib(_basalt,[base,base+Vector3(0,h*.43,0),base+Vector3(w*.25,h*.92,0),base+Vector3(w*.45,h,0)],[w,w*.69,w*.31,0.01],1.2,7)
-
-func _garden() -> void:
-	for i in 46:
-		var side := -1 if i%2 == 0 else 1
-		var base := Vector3(side*_rng.randf_range(8.6,10.2),-.42,_rng.randf_range(-11,8))
-		if i >= 36:
-			base = Vector3(_rng.randf_range(-7,7),-.6,9.4)
-		_piece(_egg,_basalt,base-Vector3.UP*.85,Vector3(3.1,2.75,3.3))
-		for j in 14:
-			var a := _rng.randf()*TAU
-			var reach := Vector3(cos(a),0,sin(a))*_rng.randf_range(.46,1.48)
-			var up := Vector3.UP*_rng.randf_range(.8,3.6)
-			var width := _rng.randf_range(.11,.35)
-			var mat: Material = _leaves[_rng.randi_range(0,3) if j%4 == 0 else _rng.randi_range(0,2)]
-			_rib(mat,[base,base+.37*up+.1*reach,base+.73*up+.36*reach,base+.94*up+.73*reach,base+.96*up+reach],[.03,width*.7,width,width*.62,.002],.22,5)
-		for j in 3:
-			var tip := base+Vector3(_rng.randf_range(-.8,.8),_rng.randf_range(1.4,3.8),_rng.randf_range(-.8,.8))
-			_rib(_shell,[base,base.lerp(tip,.62)+Vector3.UP*.23,tip],[.047,.032,.025],1,5)
-			_piece(_egg,_brass,tip,Vector3(.22,.47,.22))
-			_piece(_egg,_gold if j else _foam,tip+Vector3.UP*.17,Vector3(.18,.36,.18))
+		# Wind-carved basalt columns slope together, with broken crowns.
+		for j in 9:
+			var a2 := j*2.4
+			var span := sqrt(j/9.)
+			var root := base+Vector3(cos(a2),0,sin(a2))*span*w
+			var peak := h*(1.-span*.61)*_rng.randf_range(.74,1.14)
+			var drift := Vector3(w*.38,peak,0)
+			var radius := w*(.49-span*.24)
+			_rib(_basalt,[root,root+drift*.74,root+drift*.97,root+drift],
+				[radius*1.21,radius,radius*.74,.01],1.15,6)
