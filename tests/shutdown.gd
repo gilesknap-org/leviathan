@@ -17,6 +17,8 @@ func run() -> void:
 	await create_timer(1.4).timeout
 	if main.args.has("--direct"):
 		await process_frame
+		# Close while delayed mouse capture is still pending.
+		root.focus_entered.emit()
 		root.close_requested.emit()
 	else:
 		main.view._open_settings()
