@@ -26,7 +26,12 @@ const SWEEP := [
 	Vector2i(-2,-1),Vector2i(-1,-1),Vector2i(0,-1),Vector2i(1,-1),
 	Vector2i(-2,0),Vector2i(-1,0),Vector2i(0,0),
 	Vector2i(-1,1),Vector2i(0,1)]
+const ROLLING := 1 << 8
 var launch := 0
+# A straight ride still commits one square at a time. Join the velocities
+# across seams, easing only at departure and when the brake catches.
+var rolling := false
+var brake := 0
 
 func _init() -> void:
 	goal = Vector3i(-8,-5,3)
@@ -34,6 +39,10 @@ func _init() -> void:
 
 func snapshot() -> PackedInt32Array:
 	var state := super.snapshot()
+	# Collision feedback is idle-only. Reuse its wire slot during a ride
+	# so old 15-integer checkpoints still load. City.save_state clears it.
+	if clock:
+		state[8] = brake | (ROLLING if rolling else 0)
 	state.append(launch)
 	for offset in riders:
 		state.append(roundi(offset.x*10000))
@@ -42,6 +51,10 @@ func snapshot() -> PackedInt32Array:
 
 func apply(state: PackedInt32Array) -> void:
 	super.apply(state)
+	rolling = clock and (state[8] & ROLLING)
+	brake = (state[8] & ~ROLLING) if clock else 0
+	if clock:
+		blocked = 0
 	launch = state[10]
 	for i in 2:
 		riders[i] = Vector2(state[11+2*i],state[12+2*i])/10000.
@@ -128,6 +141,33 @@ func travel(p: Vector3i, direction: int, wheel: int) -> Vector3i:
 		delta = DIR[p.z]*2 if direction>0 else DIR[(p.z+1)&3]*wheel*2
 	return Vector3i(p.x+delta.x,p.y+delta.y,(p.z+wheel*direction)&3)
 
+# Never carry either rider past a possible turn, even one made in reverse.
+# The decision is purely geometric and independent of the hint route.
+func can_coast(p: Vector3i, direction: int) -> bool:
+	if p==goal or travel(p,direction,0)==INVALID:
+		return false
+	for d: int in [-1,1]:
+		for wheel: int in [-1,1]:
+			if travel(p,d,wheel)!=INVALID:
+				return false
+	return true
+
+func straight_end(direction: int) -> Vector3i:
+	var end := travel(pose,direction,0)
+	if end!=INVALID and not brake:
+		while can_coast(end,direction):
+			end = travel(end,direction,0)
+	return end
+
+func phase() -> float:
+	if helm or not clock:
+		return super.phase()
+	var t := 1.-float(clock)/SLIDE
+	var u := 1.-float(clock)/brake if brake else 0.
+	# Hermite ramps. Starting a brake mid-square leaves position and
+	# velocity unchanged at the instant either player pulls it.
+	return t-(0. if rolling else t*(1.-t)*(1.-t))+u*u*(1.-t)
+
 func bearing() -> float:
 	return (pose.z+phase()*stroke*helm)*PI/2
 
@@ -150,8 +190,13 @@ func handle(p: Vector2, role: int) -> int:
 	return REST
 
 func interact(role: int, players: PackedVector2Array) -> bool:
-	if victory or clock or launch:
+	if victory or launch:
 		return false
+	if clock:
+		if helm or brake:
+			return false
+		brake = clock
+		return true
 	var p := players[role]
 	var page := recording(p)
 	var setting := handle(p,role)
@@ -167,12 +212,25 @@ func interact(role: int, players: PackedVector2Array) -> bool:
 		return false
 	return push(setting,players)
 
+func push(direction: int, players: PackedVector2Array) -> bool:
+	if not super.push(direction,players):
+		return false
+	if not helm and not can_coast(travel(pose,stroke,0),stroke):
+		brake = SLIDE
+	return true
+
 func tick(players: PackedVector2Array) -> void:
 	if launch:
 		launch -= 1
 		victory = not launch
 		return
+	var coast := stroke if clock==1 and not helm and not brake else 0
 	advance(players,true)
+	if coast:
+		rolling = push(coast,players)
+	elif not clock:
+		rolling = false
+		brake = 0
 	if not stage and players[0].x<6 and players[1].x<6:
 		stage = 1
 	if pose.y<=-4:

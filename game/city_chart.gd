@@ -39,6 +39,8 @@ func refresh(data: City, player: int, positions: PackedVector2Array) -> void:
 	if testing:
 		wheel = test
 	var state := [data.pose,push,wheel,data.clock,testing]
+	if data is Low:
+		state.append(data.brake)
 	if state!=last:
 		last = state
 		queue_redraw()
@@ -59,6 +61,15 @@ func hull(p: Vector2, angle: float, ink: Color, solid: bool) -> void:
 		draw_colored_polygon(points,ink)
 	draw_polyline(points,ink,2.,true)
 	draw_circle(zero+(p+Vector2.UP.rotated(angle)*.8)*unit,3.,DEEP if solid else ink)
+
+# The low rider can scout the available stern swings at the next stop
+# while the driver sees the full straight and the stopping outline.
+func stern(p: Vector3i, direction: int, turn: int, ink: Color) -> void:
+	var pin := (Low.pivot(p,turn)-City.LANDING)/City.STEP
+	var arm := Vector2(p.x,p.y)+Vector2.DOWN.rotated(p.z*PI/2)-pin
+	for i in 19:
+		var q := pin+arm.rotated(direction*turn*PI*i/36.)
+		draw_circle(zero+unit*q,1.8,ink)
 
 func _draw() -> void:
 	if not visible:
@@ -87,13 +98,18 @@ func _draw() -> void:
 		if push!=City.REST:
 			var next := game.travel(game.pose,push,wheel)
 			var label := ("East" if push>0 else "West") if high else ("Push" if push>0 else "Reverse")
+			if game is Low and not wheel and next!=City.INVALID:
+				next = game.straight_end(push)
+				var a := zero+unit*(game.origin()-City.LANDING)/City.STEP
+				var b := zero+unit*Vector2(next.x,next.y)
+				draw_dashed_line(a,b,SEA,2.,5.)
+				if role and next!=game.goal:
+					for d: int in [-1,1]:
+						for w: int in [-1,1]:
+							if game.travel(next,d,w)!=City.INVALID:
+								stern(next,d,w,SEA if d>0 else GOLD)
 			if role and game is Low and wheel:
-				# Trace the stern, which cuts a much wider arc than the bow.
-				var pin := (Low.pivot(game.pose,wheel)-City.LANDING)/City.STEP
-				var arm := Vector2(game.pose.x,game.pose.y)+Vector2.DOWN.rotated(game.pose.z*PI/2)-pin
-				for i in 19:
-					var q := pin+arm.rotated(push*wheel*PI*i/36.)
-					draw_circle(zero+unit*q,1.8,SEA if next!=City.INVALID else WARN)
+				stern(game.pose,push,wheel,SEA if next!=City.INVALID else WARN)
 			if next!=City.INVALID:
 				if not high and wheel and not role:
 					var pin := (Low.pivot(game.pose,wheel)-City.LANDING)/City.STEP
@@ -103,6 +119,12 @@ func _draw() -> void:
 						draw_circle(zero+unit*q,1.7,SEA)
 				hull(Vector2(next.x,next.y),next.z*PI/2,SEA,false)
 				report = label+"   /   "+("moving" if game.clock else "clear")
+				if game is Low and not wheel:
+					var distance := game.origin().distance_to(City.center(next))
+					report = label+"   /   %d m to stop" % ceili(distance)
+					if game.brake:
+						ink = GOLD
+						report = "Brake set   /   %d m" % ceili(distance)
 			else:
 				ink = WARN
 				report = label+"   /   no clearance"
