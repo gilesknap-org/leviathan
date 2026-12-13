@@ -104,8 +104,8 @@ func start(session: Session, args: Dictionary) -> void:
 
 func style_label(label: Label, size: int) -> void:
 	label.add_theme_font_size_override("font_size", size)
-	label.add_theme_color_override("font_shadow_color",Color("04141c"))
-	label.add_theme_constant_override("shadow_outline_size", 4)
+	label.add_theme_color_override("font_outline_color",Color("04141c"))
+	label.add_theme_constant_override("outline_size", 5)
 
 func make_menu() -> void:
 	layer.add_child(panel)
@@ -272,7 +272,7 @@ func world(pos: Vector2) -> Vector3:
 
 func _note(i: int) -> void:
 	var pitch := 1.0
-	if echoes and net.chapter == 4 and net.passage.stage == 3:
+	if echoes and net.final_region() and net.passage.stage == 3:
 		var steps := [0,2,4,7,4,0]
 		pitch = pow(2.0,steps[clampi(net.passage.song,0,5)]/12.0)
 	instruments.sounders[i].pitch_scale = pitch
@@ -305,6 +305,8 @@ func _input(event: InputEvent) -> void:
 	elif echoes and controls.pressed(event,5):
 		echoes.request_hint()
 	elif controls.pressed(event,4):
+		if echoes and echoes.has_method("attempted"):
+			echoes.attempted(net.predicted)
 		net.activate.rpc_id(1,net.chapter)
 	elif (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_MIDDLE) or (event is InputEventJoypadButton and event.button_index == JOY_BUTTON_DPAD_UP):
 		locate_until = Time.get_ticks_msec() + 4000
@@ -329,6 +331,10 @@ func _locate(other: int) -> void:
 		elif center.y < margin.y or center.y > bounds.y - margin.y:
 			direction = "Above" if center.y < margin.y else "Below"
 	locator.position = center.clamp(margin, bounds - margin) - locator.size * 0.5
+	if echoes and echoes.has_method("hud_obstacle"):
+		var occupied: Rect2 = echoes.hud_obstacle()
+		if locator.get_rect().intersects(occupied):
+			locator.position.y = occupied.end.y + 10
 	locator.modulate = Color("ffda8a") if other == 0 else Color("8affdf")
 	var title: String = ("Assist " if partner.down else "") + NAMES[other]
 	var metres := world(net.predicted).distance_to(partner.position)
@@ -394,7 +400,9 @@ func _process(delta: float) -> void:
 	if echoes:
 		echoes.update(delta, net.positions)
 		narration.text = echoes.caption()
-		stats.text += "    /    Hint  " + controls.binding(5 if pad<0 else 7)
+		stats.text = "Hint   " + controls.binding(5 if pad<0 else 7)
+		if pad < 0 or JOY_BUTTON_DPAD_UP not in controls.keys.slice(6):
+			stats.text += "       Find partner   " + ("Middle mouse" if pad < 0 else "D-pad up")
 		score.set_stage(Session.Campaign.music(net.chapter,net.passage.stage))
 	var color: String = ["amber", "jade"][i]
 	var close := net.predicted.distance_to(Session.PADS[i]) < 2.2

@@ -21,6 +21,8 @@ Extract the matching Linux and Windows ZIPs. No engine installation is needed. B
 
 Connect the pad before launch. The join menu remembers the server address and has settings for bindings, volume, fullscreen, sensitivity, stick dead zone and vertical inversion. Entering a new address requires a keyboard.
 
+The six-region build can upgrade older saves. To keep an alpha playthrough separate, use `./Leviathan.x86_64 --headless -- --server --story --save=user://development.cfg` on the new host. Both clients and the server must be on the same build.
+
 Both players confirm before travelling to the next region. Progress saves on the host at checkpoints. Reconnect with your previous role. Stop the server with Ctrl+C. Calibration and story have separate saves. To replay without losing progress, add `--save=/absolute/path/new.cfg` after `--`. To clear role ownership while keeping progress, start the server once with `--reset-roles`.
 
 If Linux reports permission denied after extraction, run `chmod +x Leviathan.x86_64`.

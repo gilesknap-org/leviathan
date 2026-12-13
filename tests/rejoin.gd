@@ -11,7 +11,7 @@ func check() -> void:
 	net.story = true
 	net.present = 3
 	net.role = 1
-	net.enter(3)
+	net.enter(net.Campaign.REGIONS.find("tide"))
 	var state = net.passage
 	state.stage = 2
 	state.equipment = 3
@@ -38,10 +38,11 @@ func check() -> void:
 		assert(view.camera.position.y > area.flood.position.y + .09)
 	state.stage = 3
 	state.records = 1
+	view._note(1)
 	view._enter_region()
 	await process_frame
 	assert(view.echoes.caption().begins_with("The city"))
-	net.enter(4)
+	net.enter(net.Campaign.REGIONS.find("horizon"))
 	net.passage.stage = 2
 	net.passage.cycle = 3
 	net.passage.shield = 2
@@ -49,6 +50,10 @@ func check() -> void:
 	await process_frame
 	await process_frame
 	assert(view.echoes.caption().begins_with("The warden"))
+	net.passage.stage = 3
+	net.passage.song = 2
+	view._note(0)
+	assert(view.instruments.sounders[0].pitch_scale > 1.2)
 	main.queue_free()
 	await create_timer(.3).timeout
 	print("Flood camera and rejoin checks passed")
