@@ -4,7 +4,9 @@ const Prism = preload("res://prism.gd")
 
 func _initialize() -> void:
 	for bay in 3:
-		check_routes(bay)
+		if not check_routes(bay):
+			quit(1)
+			return
 	var game := Prism.new()
 	var positions := game.checkpoint()
 	var steps := 0
@@ -35,7 +37,7 @@ func _initialize() -> void:
 
 # Enumerate every legal move from both sides. Reverse the graph to prove that
 # even a pair who wanders away from the suggested path can still reach the exit.
-func check_routes(bay: int) -> void:
+func check_routes(bay: int) -> bool:
 	var game := Prism.new()
 	game.stage = bay
 	var pending := [game.snapshot()]
@@ -45,7 +47,9 @@ func check_routes(bay: int) -> void:
 	while not pending.is_empty():
 		var before: PackedInt32Array = pending.pop_back()
 		game.apply(before)
-		assert(game.next_cell(0) >= 0 or game.next_cell(1) >= 0)
+		if game.next_cell(0) < 0 and game.next_cell(1) < 0:
+			push_error("Neither player has a route in bay %d at %s" % [bay+1, before])
+			return false
 		for role in 2:
 			for id in 25:
 				game.apply(before)
@@ -66,5 +70,8 @@ func check_routes(bay: int) -> void:
 		if parents.has(state):
 			exits.append_array(parents[state])
 			parents.erase(state)
-	assert(parents.is_empty())
+	if not parents.is_empty():
+		push_error("Bay %d has %d configurations without an exit" % [bay+1, parents.size()])
+		return false
 	print("Bay ",bay+1," recoverable configurations ",count)
+	return true
