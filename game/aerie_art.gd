@@ -18,6 +18,12 @@ var flock: Array[Node3D] = []
 var orbits: Array[Vector3] = []
 var lungs: Array[MeshInstance3D] = []
 var time := 0.0
+var deck := Node3D.new()
+var sliders: Array[MeshInstance3D] = []
+var lines: Array[MeshInstance3D] = []
+var handles: Array[MeshInstance3D] = []
+var quills: Array[Node3D] = []
+var flight := 0.
 
 func dye(hex: String, glow: float) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
@@ -61,7 +67,7 @@ func stamp(mesh: Mesh, mat: Material, p: Vector3, size: Vector3, basis := Basis.
 func rod(a: Vector3,b: Vector3,w: float,mat: Material) -> void:
 	stamp(reed,mat,(a+b)*.5,Vector3(w,a.distance_to(b),w),Basis(Quaternion(Vector3.UP,a.direction_to(b))))
 
-func flush() -> void:
+func flush(parent: Node3D = self) -> void:
 	for mesh: Mesh in groups:
 		for mat: Material in groups[mesh]:
 			var transforms: Array = groups[mesh][mat]
@@ -77,7 +83,7 @@ func flush() -> void:
 			if mat == seed or mat in leads:
 				node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			node.visibility_range_end = 105
-			add_child(node)
+			parent.add_child(node)
 	groups.clear()
 
 func sunrise() -> void:
@@ -90,15 +96,15 @@ func sunrise() -> void:
 	void sky(){
 		vec3 d = EYEDIR;
 		float y = d.y + .035*sin(13.*d.x+6.*d.z);
-		vec3 c = mix(vec3(.09,.032,.18),vec3(1.4,.48,.24),smoothstep(-.52,.04,y));
-		c = mix(c,vec3(.21,.11,.46),smoothstep(.0,.42,y));
+		vec3 c = mix(vec3(.09,.032,.18),vec3(1.,.39,.24),smoothstep(-.52,.04,y));
+		c = mix(c,vec3(.12,.08,.32),smoothstep(-.06,.35,y));
 		c = mix(c,vec3(.008,.04,.19),smoothstep(.38,1.,y));
 		float r = distance(d,normalize(vec3(.33,.31,-1.)));
 		c += vec3(1.,.67,.23)*(.06/(r+.035)+3.*(1.-smoothstep(.116,.119,r)));
 		float arc = abs(d.y-.46*d.x-.24*d.z-.5);
 		c += vec3(.42,.32,.49)*smoothstep(.0,.2,d.y)*(1.-smoothstep(.002,.005,arc));
 		float cloud = sin(58.*y+sin(d.x*11.)*2.+sin(26.*d.z)+.5*sin(61.*d.x));
-		COLOR = c + vec3(.42,.16,.12)*smoothstep(.25,.95,cloud)*(1.-smoothstep(0.,.45,abs(y)));
+		COLOR = c + vec3(.23,.12,.11)*smoothstep(.25,.95,cloud)*(1.-smoothstep(0.,.45,abs(y)));
 	}""")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("e8c4ff")
@@ -144,35 +150,70 @@ func island(i: int, side: int, origin: Vector3) -> void:
 	span(p,13.4,4,light)
 	span(p+Vector3(0,0,-12),13.4,8,light)
 	var bridge := origin+Vector3(Aerie.throat(i,side),0,-5)
-	span(bridge,3.2 if side == 0 else 2.3,6,light)
-	for j in 7:
-		var a := bridge+Vector3(0,0,2.84-j*.95)
-		var w := 1.6 if side == 0 else 1.14
-		var h := 4.8 if side == 0 else 1.46
-		for d in [-1,1]:
-			var foot := a+Vector3(w*d,0,0)
-			var joint := foot+Vector3.UP*(h-.18)
-			rod(foot,joint,.135,bone)
-			rod(joint,a+Vector3.UP*h,.135,gold)
-			stamp(ball,light,joint,Vector3.ONE*.21)
-			if side == 1:
-				stamp(ball,plum,foot+Vector3.UP*.65,Vector3(.23,1.55,1.46))
-				stamp(ball,plum,a+Vector3(.52*d,1.62,0),Vector3(1.42,.45,1.46))
-		stamp(box,light,a+Vector3.UP*.02,Vector3(.41,.02,.12))
-	# The launch cleft and three graduated harps.
+	span(bridge,3.2 if side == 0 else 2.6,6,light)
+	var w := 1.6 if side == 0 else 1.3
+	var h := 4.6 if side == 0 else 1.52
+	for d in [-1,1]:
+		var edge: Vector3 = bridge+Vector3.RIGHT*w*d
+		if side == 1:
+			stamp(ball,plum,edge+Vector3.UP*.62,Vector3(.34,1.8,7.2))
+			stamp(ball,plum,bridge+Vector3(.64*d,1.65,0),Vector3(1.68,.56,7.2))
+		for j in 4:
+			var a := edge+Vector3(0,0,2.82-j*1.88)
+			var joint := a+Vector3(-d*.15,h*.73,0)
+			var tip := a+Vector3(-d*w,h,0)
+			var thick := .23 if j in [0,3] else .068
+			rod(a,joint,thick,bone)
+			rod(joint,tip,thick,gold)
+			stamp(ball,light,joint,Vector3.ONE*thick*1.4)
+			if j in [0,3]:
+				stamp(ball,bone,a,Vector3(.55,1.42,.56))
+				rod(joint,joint+Vector3(.54*d,h*.23,0),.15,bone)
+			rod(a+Vector3(-.34*d,.03,.2),a+Vector3(-.6*d,.03,-.1),.07,light)
+		rod(edge+Vector3(-.18*d,.55,2.81),edge+Vector3(-.18*d,.55,-2.81),.036,light)
+	# Curved soundboards, stepped reeds and a sliding brass weight.
 	for d in [-1,1]:
 		var foot := p+Vector3(1.92*d,0,-15.84)
 		rod(foot,foot+Vector3(.44*d,3.5,0),.16,bone)
 		stamp(ball,light,foot+Vector3(.44*d,3.5,0),Vector3(.23,.74,.23))
 	for n in 3:
 		var a := p+Vector3((n-1)*3.5,0,-13)
+		var peg := a+Vector3(0,.18,-1)
+		var length := 1.12+.47*n
+		stamp(ball,gold,peg+Vector3.DOWN*.09,Vector3(1.12,.36,.58))
+		stamp(ball,wood,peg+Vector3.DOWN*.03,Vector3(.92,.29,.51))
 		stamp(ball,gold,a,Vector3(2.66,.13,2.66))
 		stamp(ball,wood,a+Vector3.UP*.04,Vector3(2.5,.12,2.5))
+		for j in 16:
+			var t := TAU*j/16
+			stamp(ball,light,a+Vector3(1.16*cos(t),.08,1.16*sin(t)),Vector3(.06,.05,.06))
+		for d in [-1,1]:
+			var base := peg+Vector3(.36*d,0,0)
+			var elbow := base+Vector3(.28*d,.46*length,-.16)
+			rod(base,elbow,.16,bone)
+			rod(elbow,peg+Vector3(.24*d,length,0),.09,gold)
+			stamp(ball,gold,elbow,Vector3(.29,.32,.29))
+			rod(peg+Vector3(.24*d,length,0),peg+Vector3.UP*length,.09,bone)
 		for j in n+1:
-			var foot := a+Vector3((j-n*.5)*.26,0,-.98)
-			rod(foot,foot+Vector3.UP*(1.1+.28*j),.06,light)
-			stamp(ball,seed,foot+Vector3.UP*(1.1+.28*j),Vector3.ONE*.14)
-	if i%3 == 0:
+			var pipe := peg+Vector3(.87+j*.135,-.18,-.09)
+			var tip := pipe+Vector3.UP*(.52+.32*n-.13*j)
+			rod(pipe,tip,.12,gold)
+			stamp(ball,light,tip,Vector3(.1,.19,.1))
+		var jam: bool = side == 1 and i in [1,2] and n == Aerie.JAMMED[i-1]
+		var bend := peg+Vector3(.42 if jam else 0,length*.32,.16)
+		rod(peg,bend,.055,light)
+		rod(bend,peg+Vector3.UP*length,.055,light)
+		stamp(ball,seed,peg+Vector3.UP*length,Vector3.ONE*.17)
+		if jam:
+			for d in [-1,1]:
+				rod(peg+Vector3(-.29*d,.26,.3),peg+Vector3(.29*d,.84,.3),.1,bone)
+		var slider := part(self,ball,gold,peg,Vector3(.39,.26,.36))
+		sliders.append(slider)
+		if i in [1,2]:
+			var units: int = Aerie.LOADS[side][n]
+			for j in units:
+				stamp(ball,light,a+Vector3((j-(units-1)*.5)*.21,.1,.4),Vector3(.13,.065,.27))
+	if i in Aerie.NESTS:
 		var q := Aerie.nest(i,side)
 		var base := Vector3(q.x,p.y,q.y)
 		for j in 12:
@@ -184,7 +225,8 @@ func canopy(i: int, p: Vector3) -> void:
 	for d in [-1,1]:
 		var root := p+Vector3(20*d,-9,-11)
 		stamp(ball,wood,root+Vector3.DOWN*22,Vector3(9,82,12))
-		for j in 5:
+		var arches := 5 if i == 0 else (3 if i <= 2 and d == 1 else 0)
+		for j in arches:
 			var start := root+Vector3(0,-7,3.6*j-7)
 			var a := start
 			for k in range(1,21):
@@ -197,7 +239,7 @@ func canopy(i: int, p: Vector3) -> void:
 		for n in 7:
 			var q := root+Vector3(0,3+n*2.28,0)
 			lungs.append(part(self,ball,plum if n%2 else gold,q,Vector3(9,4,12)))
-		for n in 15:
+		for n in (15 if i < 3 else 4):
 			var q := p+Vector3(d*rng.randf_range(32,92),rng.randf_range(-54,-19),rng.randf_range(-34,5))
 			var h := rng.randf_range(54,132)
 			stamp(ball,wood,q,Vector3(12,h,15))
@@ -205,6 +247,84 @@ func canopy(i: int, p: Vector3) -> void:
 		for n in 54:
 			var q := p+Vector3(rng.randf_range(-17,17),rng.randf_range(-9,18),rng.randf_range(-34,2))
 			stamp(ball,seed,q,Vector3.ONE*rng.randf_range(.017,.077))
+
+func summit(origin: Vector3) -> void:
+	add_child(deck)
+	deck.position = origin
+	span(Vector3(0,0,-7),27.4,18,seed)
+	var hub := Vector3(0,.62,-9)
+	stamp(ball,wood,hub,Vector3(1.1,1.42,1.1))
+	for j in 5:
+		stamp(reed,gold,hub+Vector3.UP*(j-2)*.21,Vector3(1.2,.07,1.2))
+	for side in 2:
+		var d := side*2-1
+		var end := Vector3(Aerie.center(side),0,-10)
+		var pivot := Vector3(.44*d,.26,-15)
+		rod(hub+Vector3(0,-.58,0),pivot,.12,gold)
+		stamp(ball,gold,pivot,Vector3(1.45,1.42,1.3))
+		stamp(ball,wood,pivot+Vector3.BACK*.24,Vector3(1.15,1.23,1.1))
+		stamp(ball,leads[side],pivot+Vector3.BACK*.65,Vector3(.61,.62,.42))
+		for k in 9:
+			var t := PI*k/8.
+			stamp(ball,bone,pivot+Vector3(.58*cos(t),.58*sin(t),.45),Vector3.ONE*.105)
+		rod(hub+Vector3(.4*d,-.58,0),end+Vector3.UP*.04,.08,leads[side])
+		for j in 6:
+			var p := hub.lerp(end,(j+1)*.14)
+			p.y = .03
+			for k in [-1,1]:
+				rod(p,p+Vector3(-d*.32,0,.32*k),.09,gold)
+		stamp(ball,gold,end,Vector3(1.86,.43,1.86))
+		rod(end,end+Vector3.UP*.94,.34,bone)
+		rod(end+Vector3(-.54,.83,0),end+Vector3(.54,.83,0),.22,leads[side])
+		lines.append(part(deck,reed,leads[side],hub,Vector3.ONE))
+		handles.append(part(deck,ball,gold,hub,Vector3(.23,.62,.24)))
+		# Each half of the harp fans open as its line is drawn out.
+		for j in 7:
+			var quill := Node3D.new()
+			deck.add_child(quill)
+			quill.position = pivot
+			quills.append(quill)
+			var length := 8.6-j*.53
+			part(quill,ball,plum,Vector3(0,length*.6,0),Vector3(.88,length*.85,.24))
+			part(quill,reed,gold,Vector3(0,length*.5,.12),Vector3(.11,length,.11))
+			part(quill,ball,leads[side],Vector3(0,length*.85,.15),Vector3(.52,1.25,.14))
+			part(quill,ball,wood,Vector3(0,length*.85,.23),Vector3(.34,.76,.09))
+			part(quill,ball,seed,Vector3(0,length*.85,.3),Vector3(.19,.32,.06))
+	flush(deck)
+
+func respond(state: Aerie, players: PackedVector2Array) -> void:
+	for i in lifts.size():
+		lifts[i].visible = i < state.shelf
+		for side in 2:
+			for n in 3:
+				var active := i == state.shelf and state.selected[side] == n
+				var slider := sliders[i*6+side*3+n]
+				slider.position.y = i*Aerie.RISE+.2+((.58+.24*n) if active else 0.)
+				slider.material_override = seed if active else gold
+	flight = float(state.ascent)/Aerie.FLIGHT
+	deck.position.y = state.height(Aerie.perch(0))
+	for side in 2:
+		var d := side*2-1
+		var p := players[side]
+		var caught := state.released & (1<<side) and -p.y >= Aerie.SUMMIT*Aerie.PITCH-2
+		var draw := Aerie.draw(side,p)/Aerie.DRAW if caught else 0.
+		var grip := Vector3(d*1.35,.78,-9)
+		if caught:
+			grip = Vector3(p.x,.94 if side == 0 else .52,p.y-deck.position.z-.52)
+		if flight > 0:
+			draw = 1.
+			grip = Vector3(Aerie.center(side),.83,-10)
+		var start := Vector3(.4*d,.68,-9)
+		var line := lines[side]
+		line.position = (start+grip)*.5
+		line.basis = Basis(Quaternion(Vector3.UP,start.direction_to(grip))).scaled_local(Vector3(.065,start.distance_to(grip),.065))
+		handles[side].position = grip
+		for j in 7:
+			var quill := quills[side*7+j]
+			quill.rotation.z = -d*(.06+j*(.066+.142*draw))
+			quill.rotation.x = -.07*j
+			var wave := sin(PI*flight)*sin(9*PI*flight-j*.55)
+			quill.scale.y = 1.+.08*wave
 
 func build() -> void:
 	rng.seed = 431
@@ -253,10 +373,10 @@ func build() -> void:
 		ALBEDO = mix(ink,vec3(1.7,1.,.3),max(.62*rays,smoothstep(.75,.96,UV.y)));
 		ALBEDO += vec3(.28,1.65,1.25)*(1.-smoothstep(.045,.063,length((vec2(s,UV.y)-vec2(.61,.48))*vec2(1.,.49))));
 	}""")
-	for i in 8:
+	for i in Aerie.SUMMIT+1:
 		var origin := Vector3(0,i*Aerie.RISE,-i*Aerie.PITCH)
 		canopy(i,origin)
-		if i < 7:
+		if i < Aerie.SUMMIT:
 			var lift := Node3D.new()
 			add_child(lift)
 			lifts.append(lift)
@@ -264,10 +384,8 @@ func build() -> void:
 				island(i,side,origin)
 				part(lift,stream,breath,origin+Vector3(Aerie.center(side),0,-26),Vector3.ONE).extra_cull_margin = 11
 		else:
-			span(origin+Vector3(0,0,-7),27.4,18,seed)
-			for side in 2:
-				var q := Aerie.perch(side)
-				stamp(ball,leads[side],Vector3(q.x,origin.y,q.y),Vector3(2.8,.14,2.8))
+			flush()
+			summit(origin)
 		for j in 4:
 			var kite := Node3D.new()
 			add_child(kite)
@@ -291,4 +409,7 @@ func _process(delta: float) -> void:
 		var t := time*(.24+.033*(j%4))+j*1.82
 		var kite := flock[j]
 		kite.position = orbits[j]+Vector3(14*sin(t),2.3*sin(t*2),7*cos(t))
+		if j >= Aerie.SUMMIT*4 and flight > 0:
+			var height := deck.position.y+3.6+(j%4)*1.5+1.3*sin(t*2)
+			kite.position.y = lerpf(kite.position.y,height,smoothstep(0.,.45,flight))
 		kite.rotation = Vector3(.21*cos(t*2),atan2(-14*cos(t),7*sin(t)),.39*sin(t))
