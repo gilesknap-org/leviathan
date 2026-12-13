@@ -38,6 +38,8 @@ var time := 0.0
 var last_flight := -1
 var last_records := 0
 var last_bits := -1
+var last_catches := 0
+var guidance := false
 var last_locked := false
 var hint := -1
 var line := ""
@@ -399,12 +401,17 @@ func sea() -> void:
 	light(flood+Vector3.UP*4,Color("44fff4"),9,20)
 
 func say(message: String, seconds := 9.0) -> void:
+	guidance = false
 	line = message
 	until = time+seconds
 
 func update(delta: float, players: PackedVector2Array) -> void:
 	time += delta
 	local_pos = players[role]
+	if guidance and (last_bits != data.pressed+64*data.flight or last_catches != data.catches):
+		until = time
+		guidance = false
+	last_catches = data.catches
 	if last_flight != data.flight:
 		last_flight = data.flight
 		last_locked = data.locked()
@@ -474,6 +481,8 @@ func request_hint() -> void:
 			if (data.pressed ^ Loom.SCORE[data.flight]) & (1<<(role*3+i)):
 				play.append(Loom.NOTES[i])
 		say("Your keys are set. Ask your partner to check theirs." if play.is_empty() else "From here, play each once   /   "+"  ·  ".join(play))
+
+	guidance = true
 
 func caption() -> String:
 	return line if until > time else ""
