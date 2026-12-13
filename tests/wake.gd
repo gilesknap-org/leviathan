@@ -273,7 +273,7 @@ func views() -> void:
 				lines[view.caption()] = true
 		view.update(.1,players)
 		check(lines.size() == 7 and lines.has("Listen.") and lines.has(""),"Closing lines hidden")
-		check(w.victory and view.prompt(players,"Q").contains("Noah"),"Missing dedication")
+		check(w.victory and view.prompt(players,"Q").ends_with("who found the way together."),"Missing dedication")
 		save()
 		view.free()
 
