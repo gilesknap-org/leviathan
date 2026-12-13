@@ -16,6 +16,31 @@ func run() -> void:
 		net.present = 3
 		net.predicted = net.positions[role]
 		view.play()
+		await process_frame
+		var find
+		if role == 0:
+			find = InputEventMouseButton.new()
+			find.button_index = MOUSE_BUTTON_MIDDLE
+		else:
+			find = InputEventJoypadButton.new()
+			find.button_index = JOY_BUTTON_DPAD_UP
+		find.pressed = true
+		view._input(find)
+		var other := 1-role
+		for side in [-1, 1]:
+			view.partner.position = view.camera.position + Vector3(side*3,0,4)
+			view._locate(other)
+			assert(view.locator.visible)
+			assert(view.locator.text.ends_with("Turn right" if side > 0 else "Turn left"))
+		view.locate_until = 0
+		view._locate(other)
+		assert(not view.locator.visible)
+		view.partner.down = true
+		view._locate(other)
+		assert(view.locator.visible and view.locator.text.begins_with("Assist"))
+		view.partner.visible = false
+		view._locate(other)
+		assert(not view.locator.visible)
 		for stage in 4:
 			net.passage.stage = stage
 			await process_frame

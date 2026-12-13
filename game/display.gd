@@ -28,6 +28,8 @@ var message := Label.new()
 var choices: Array[Button] = []
 var hud := Label.new()
 var stats := Label.new()
+var locator := Label.new()
+var locate_until := 0
 var identity: String
 var prefs := ConfigFile.new()
 var sensitivity := HSlider.new()
@@ -54,6 +56,11 @@ func start(session: Session, args: Dictionary) -> void:
 	camera.position = Vector3(0, 1.62, 5)
 	add_child(layer)
 	make_menu()
+	layer.add_child(locator)
+	style_label(locator, 18)
+	locator.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	locator.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	locator.size = Vector2(260, 32)
 	layer.add_child(narration)
 	style_label(narration,18)
 	narration.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
@@ -188,6 +195,8 @@ func menu(text: String) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	panel.show()
 	hud.hide()
+	locator.hide()
+	locate_until = 0
 	stats.hide()
 	message.text = text if text else "Enter the host address. Choose a different role on each PC."
 	for b in choices:
@@ -297,6 +306,35 @@ func _input(event: InputEvent) -> void:
 		echoes.request_hint()
 	elif controls.pressed(event,4):
 		net.activate.rpc_id(1,net.chapter)
+	elif (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_MIDDLE) or (event is InputEventJoypadButton and event.button_index == JOY_BUTTON_DPAD_UP):
+		locate_until = Time.get_ticks_msec() + 4000
+
+func _locate(other: int) -> void:
+	locator.visible = partner.visible and (partner.down or Time.get_ticks_msec() < locate_until)
+	if not locator.visible:
+		return
+	var point: Vector3 = partner.position + Vector3.UP * (0.65 if partner.down else Body.HEIGHT[other] + 0.3)
+	var bounds := get_viewport().get_visible_rect().size
+	var margin := Vector2(locator.size.x * 0.5 + 10, 140)
+	var center := bounds * 0.5
+	var direction := ""
+	if camera.to_local(point).z >= -camera.near:
+		var right := camera.global_basis.x.dot(point - camera.global_position) >= 0
+		center.x = bounds.x if right else 0.0
+		direction = "Turn right" if right else "Turn left"
+	else:
+		center = camera.unproject_position(point)
+		if center.x < margin.x or center.x > bounds.x - margin.x:
+			direction = "Left" if center.x < margin.x else "Right"
+		elif center.y < margin.y or center.y > bounds.y - margin.y:
+			direction = "Above" if center.y < margin.y else "Below"
+	locator.position = center.clamp(margin, bounds - margin) - locator.size * 0.5
+	locator.modulate = Color("ffda8a") if other == 0 else Color("8affdf")
+	var title: String = ("Assist " if partner.down else "") + NAMES[other]
+	var metres := world(net.predicted).distance_to(partner.position)
+	locator.text = "%s   %.1f m" % [title, metres]
+	if direction != "":
+		locator.text += "   ·   " + direction
 
 func _turn(amount: Vector2) -> void:
 	look.x = wrapf(look.x - amount.x*sensitivity.value, -PI, PI)
@@ -349,6 +387,7 @@ func _process(delta: float) -> void:
 	partner.position = partner.position.lerp(target, blend)
 	partner.rotation.y = lerp_angle(partner.rotation.y,net.angles[other].x,blend)
 	partner.pitch = net.angles[other].y
+	_locate(other)
 	var device := "Keyboard + mouse" if pad < 0 else Input.get_joy_name(pad)
 	stats.text = "%s    /    %s    /    %d fps" % [NAMES[i], device, Engine.get_frames_per_second()]
 	var key := controls.binding(4 if pad<0 else 6)

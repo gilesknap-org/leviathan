@@ -16,6 +16,7 @@ Extract the matching Linux and Windows ZIPs. No engine installation is needed. B
 | Move and look | WASD and mouse | Left and right sticks |
 | Interact, assist or confirm | E | A |
 | Ask for the next hint | H | Y |
+| Locate companion for four seconds | Middle click | D-pad up (if unassigned) |
 | Disconnect | Esc twice | Start twice |
 
 Connect the pad before launch. The join menu remembers the server address and has settings for bindings, volume, fullscreen, sensitivity, stick dead zone and vertical inversion. Entering a new address requires a keyboard.
