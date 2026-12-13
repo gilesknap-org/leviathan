@@ -36,20 +36,28 @@ func run() -> void:
 	var six := ["passage","grove","prism","loom","tide","horizon"]
 	var eight := ["passage","grove","prism","aerie","loom","tide","resonance","horizon"]
 	var nine := ["passage","grove","prism","aerie","loom","clock","tide","resonance","horizon"]
-	for previous in [six,eight,nine]:
+	var ten := ["passage","grove","prism","aerie","cochlea","loom","clock","tide","resonance","horizon"]
+	assert(Campaign.ROUTE.back() == "wake" and not Campaign.ROUTE.has("horizon"))
+	for previous in [six,eight,nine,ten]:
 		for i in previous.size():
 			var expected := Campaign.REGIONS.find(previous[i])
 			host.peer.close()
 			host.free()
 			file.set_value("station","chapter",i)
 			file.set_value("station","region",previous[i])
-			file.set_value("station","passage",Campaign.create(expected).snapshot())
+			var prior := Campaign.create(expected)
+			if previous[i] == "horizon":
+				prior.stage = 3
+				prior.song = 4
+			file.set_value("station","passage",prior.snapshot())
 			assert(file.save(path)==OK)
 			host = Session.new()
 			host.story = true
 			root.add_child(host)
 			host.serve(path,0,false,"127.0.0.1")
 			assert(host.peer != null and host.chapter == expected)
+			if previous[i] == "horizon":
+				assert(host.final_region() and host.passage.song == 4)
 	# The same flight number can be an old third puzzle or the new exit.
 	for stage in [1,3]:
 		host.close_session()
@@ -95,6 +103,9 @@ func run() -> void:
 		host.serve(path,0,false,"127.0.0.1")
 		assert(host.peer!=null and host.chapter==i and host.keys[0]=="a".repeat(32))
 		assert(host.positions==host.passage.checkpoint())
+		assert(host.final_region() == (Campaign.REGIONS[i] in ["wake","horizon"]))
+		if host.passage.has_method("progress"):
+			assert(host._progress() == host.passage.progress())
 	host.free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	print("Legacy import and campaign disk checkpoints passed")

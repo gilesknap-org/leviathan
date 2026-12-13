@@ -8,14 +8,40 @@ const CHAPTERS := {
 	"grove": ["The Orchard of Light", [1,0,1,4]],
 	"prism": ["The Glass Nursery", [0,1,2,4]],
 	"aerie": ["The Wind Harps", [1,2,1,4]],
+	"wing": ["The Borrowed Wing", [1,2,1,4]],
+	"silk": ["The Broken Strap", [0,1,2,4]],
+	"whistle": ["A Song for Two Sisters", [1,1,1,4]],
 	"cochlea": ["Where the Sound Sleeps", [4,4,0,1]],
 	"loom": ["The Patient Stars", [2,2,3,4]],
 	"clock": ["The Clock That Turns Back", [1,2,3,4]],
+	"eclipse": ["The Falling Sky", [1,2,0,4]],
+	"highstreet": ["The High Street", [1,2,2,4]],
 	"tide": ["The Drowned Archive", [2,3,3,4]],
+	"lowstreet": ["The Low Street", [0,2,1,4]],
+	"berth": ["The Empty Berth", [0,0,2,4]],
+	"springs": ["Two Springs", [1,2,1,4]],
 	"resonance": ["The Quiet Engine", [0,2,3,4]],
+	"helm": ["A Hand on the Sea", [1,2,1,4]],
+	"wake": ["The Last Wake", [2,2,3,4]],
+}
+static var ROUTE := CHAPTERS.keys()
+
+# Older saves already in the original finale finish there, outside the new route.
+const LEGACY := {
 	"horizon": ["A Sea Between Us", [2,3,3,4]],
 }
-static var REGIONS := CHAPTERS.keys()
+static var REGIONS := ROUTE + LEGACY.keys()
+
+static func entry(index: int) -> Array:
+	var key: String = REGIONS[index]
+	return CHAPTERS[key] if key in CHAPTERS else LEGACY[key]
+
+static func listening(index: int, stage: int) -> bool:
+	match REGIONS[index]:
+		"whistle": return true
+		"cochlea": return stage < 2
+		"wake": return stage == 3
+		_: return false
 
 static func create(index: int) -> RefCounted:
 	return load("res://%s.gd" % REGIONS[index]).new()
@@ -24,7 +50,7 @@ static func scenery(index: int) -> Node3D:
 	return load("res://%s_view.gd" % REGIONS[index]).new()
 
 static func title(index: int) -> String:
-	return CHAPTERS[REGIONS[index]][0]
+	return entry(index)[0]
 
 static func music(index: int, stage: int) -> int:
-	return CHAPTERS[REGIONS[index]][1][stage]
+	return entry(index)[1][stage]

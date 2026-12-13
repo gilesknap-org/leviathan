@@ -27,7 +27,7 @@ var passage: RefCounted = Campaign.create(0)
 var votes := 0
 
 func final_region() -> bool:
-	return chapter == Campaign.REGIONS.size()-1
+	return chapter >= Campaign.ROUTE.size()-1
 
 func enter(index: int) -> void:
 	chapter = index

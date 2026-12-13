@@ -15,7 +15,7 @@ func _ready() -> void:
 		var parts := arg.split("=", true, 1)
 		args[parts[0]] = parts[1] if parts.size() == 2 else ""
 	if args.has("--list-regions"):
-		print("CAMPAIGN ",",".join(Session.Campaign.REGIONS))
+		print("CAMPAIGN ",",".join(Session.Campaign.ROUTE))
 		net.free()
 		get_tree().quit()
 		return

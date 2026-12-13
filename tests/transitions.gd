@@ -42,7 +42,7 @@ func mount_campaign(role: int) -> void:
 		await process_frame
 		assert(main.view.camera.position.is_finite())
 		assert(not main.view.echoes.caption().is_empty())
-		assert(main.view.score._listening == (Campaign.REGIONS[i] == "cochlea"))
+		assert(main.view.score._listening == (Campaign.REGIONS[i] in ["whistle","cochlea"]))
 		if Campaign.REGIONS[i] == "cochlea":
 			client.passage.stage = 1
 			await process_frame

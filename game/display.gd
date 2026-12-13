@@ -340,7 +340,7 @@ func _enter_region() -> void:
 	if partner:
 		partner.position = world(net.positions[1-net.role])
 	transition_time = 3.8
-	chapter_card.text = "—   %02d    /    %s   —" % [net.chapter+1,Session.Campaign.title(net.chapter)]
+	chapter_card.text = "—   %02d    /    %s   —" % [mini(net.chapter+1,Session.Campaign.ROUTE.size()),Session.Campaign.title(net.chapter)]
 	chapter_card.show()
 
 func eye() -> Vector3:
@@ -527,7 +527,7 @@ func _process(delta: float) -> void:
 		stats.text = "Hint   " + controls.binding(5 if pad<0 else 7)
 		if pad < 0 or JOY_BUTTON_DPAD_UP not in controls.keys.slice(6):
 			stats.text += "       Find partner   " + ("Middle mouse" if pad < 0 else "D-pad up")
-		var listening: bool = Session.Campaign.REGIONS[net.chapter] == "cochlea" and net.passage.stage < 2
+		var listening: bool = Session.Campaign.listening(net.chapter,net.passage.stage)
 		score.set_stage(Session.Campaign.music(net.chapter,net.passage.stage),listening)
 	var color: String = ["amber", "jade"][i]
 	var close := net.predicted.distance_to(Session.PADS[i]) < 2.2
