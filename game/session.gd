@@ -153,14 +153,20 @@ func _connected() -> void:
 	# Keep the two-argument RPC so older clients can receive a clear refusal.
 	_claim.rpc_id(1, requested, PROTOCOL + ":" + token)
 
-func fail(message: String) -> void:
+func close_session() -> void:
 	if peer:
+		# Release RPC node caches while Session is still in the scene tree.
+		if multiplayer.multiplayer_peer == peer:
+			multiplayer.multiplayer_peer = null
 		peer.close()
 		peer = null
 		present = 0
 	role = -1
 	deadline = 0
 	pending.clear()
+
+func fail(message: String) -> void:
+	close_session()
 	problem.emit(message)
 
 @rpc("any_peer", "reliable")

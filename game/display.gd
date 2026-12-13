@@ -1,5 +1,7 @@
 extends Node3D
 
+signal quit_requested
+
 const Session = preload("res://session.gd")
 const Body = preload("res://body.gd")
 const Companion = preload("res://companion.gd")
@@ -162,9 +164,7 @@ func make_menu() -> void:
 	get_window().focus_exited.connect(func():
 		if active:
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE)
-	get_window().focus_entered.connect(func():
-		if active and not adjusting:
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED)
+	get_window().focus_entered.connect(_capture_after_switch)
 	var settings := Button.new()
 	settings.text = "Controls and sound"
 	settings.pressed.connect(func():
@@ -180,8 +180,14 @@ func make_menu() -> void:
 			_save_look()
 			net.fail("Disconnected. Choose a role to rejoin.")
 		else:
-			get_tree().quit())
+			quit_requested.emit())
 	col.add_child(leave)
+
+func _capture_after_switch() -> void:
+	# X11 may still be releasing the previous window’s pointer grab.
+	await get_tree().create_timer(.12).timeout
+	if active and not adjusting and get_window().has_focus() and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _slider(parent: Control, slider: HSlider, title: String, low: float, high: float, initial: float) -> void:
 	var label := Label.new()

@@ -18,3 +18,14 @@ for phase in --first-run --restart; do
     wait "$first"
     wait "$second"
 done
+
+# Shutdown diagnostics are emitted after the last scene has exited.
+for mode in --direct --from-menu; do
+    log="$work/exit-$mode.log"
+    if ! timeout 15 "$engine" --verbose --headless --path game --script ../tests/shutdown.gd -- --port="$port" "$mode" > "$log" 2>&1 ||
+        grep -Eq 'ERROR:|ObjectDB instances leaked|Leaked instance:' "$log"; then
+        tail -n 40 "$log"
+        exit 1
+    fi
+    echo "Clean shutdown $mode"
+done
