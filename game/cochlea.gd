@@ -12,6 +12,7 @@ const JOINT := 11.
 const ECHO := Vector2i(0,1)
 const TAPE := Vector2i(2,0)
 const BIRD := Vector2i(1,2)
+const PULSES := [3,1,2] # Bell order along the horn rail.
 const FOLD := Vector2(6,-6)
 const EXIT := Vector2(-21,-6)
 
@@ -103,18 +104,21 @@ func move(pos: Vector2, motion: Vector2, role: int) -> Vector2:
 			pos = along
 	return pos
 
-# Three knocks are the overwhelming return. The fledgling's solitary chirp
-# and the softer spool clicks resolve as separate peaks in the gallery.
+func caught() -> int:
+	return PULSES[felt] if stage==1 and felt!=NONE else 0
+
+# The horn can pick out quiet sounds straight away. In the narrow canal
+# the heavy return masks them until Robot finds the right shutter.
 func count_at(role: int, index: int) -> int:
 	if index == NONE or stage >= 2:
 		return 0
 	if index == ECHO[role]:
-		return 0 if felt == ECHO.x else 3
-	if stage == 0:
+		return 0 if felt == ECHO.x else PULSES[ECHO.x]
+	if stage == 0 or (role == 1 and felt != ECHO.x):
 		return 0
 	if index == BIRD[role]:
-		return 0 if felt == BIRD.x else 1
-	return 2 if index == TAPE[role] and felt != TAPE.x else 0
+		return 0 if felt == BIRD.x else PULSES[BIRD.x]
+	return PULSES[TAPE.x] if index == TAPE[role] and felt != TAPE.x else 0
 
 static func socket(p: Vector2, which: int) -> int:
 	if on_rail(p,which):
@@ -133,8 +137,9 @@ func interact(role: int, players: PackedVector2Array) -> bool:
 	var panel := socket(p,FELT)
 	if stage == 1 and role == 1 and panel != NONE:
 		felt = NONE if panel == felt else panel
-		# Changing the acoustic space releases both previous soundings.
-		pins.fill(NONE)
+		# A ripple dies away, but a parked horn keeps listening. Human
+		# can find a bearing while Robot is still trying shutters.
+		pins[1] = NONE
 		return true
 	var index := socket(p,role)
 	if index == NONE:

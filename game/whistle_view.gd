@@ -69,10 +69,10 @@ func request_hint() -> void:
 	if -here.y < W.SPAN*data.bar()-2.:
 		help += "The first sails are open. Follow the planks to the second comb."
 	elif hint == 1:
-		help += ["The small bird opens both wings between the tall feathers.","Look at the blue feathers. They follow your first tune backwards."][data.bar()]
+		help += ["The small bird opens both wings between the tall feathers.","Watch the bird’s blue feathers. Where does your reed sit level with one?"][data.bar()]
 	elif hint == 2:
 		help += ["Keep all three reeds audible. Leave two adjacent gaps between notes of different heights, plus one separate gap.",
-			"Each sleeve now lets its own reed sing once. Choose three different beats without a bird."][data.bar()]
+			"Give each reed its own empty beat. Its pitch must differ from the bird on either adjacent beat."][data.bar()]
 	else:
 		help += next_move()
 
@@ -90,6 +90,10 @@ func next_move() -> String:
 				return "Use to park %s at %s." % ["ABC"[lane],stop]
 			return "Walk towards the %s to %s, then park." % ["sails" if target.y < here.y else "entrance",stop]
 		return "Take %s %s on the %s track. Walk to %s and park it." % [name,"ABC"[step.x],["inner","middle","outer"][step.x],stop]
+	var other := data.suggestion(1-role)
+	if other.x >= 0:
+		return ("Robot can move sleeve %s to beat %d." % ["ABC"[other.x],other.y+1] if role == 0
+			else "Human can tune reed %s to %s." % ["ABC"[other.x],W.NAMES[other.y]])
 	if data.ready & (1<<role):
 		return "Your bellows is set. Your partner can finish at the other ring."
 	if data.held[1-role] >= 0:
@@ -113,7 +117,7 @@ func phrase() -> String:
 		var mark := data.mark(b,i,true,true)
 		var token := "%d  %s" % [i+1,mark]
 		parts.append("[ "+token+" ]" if data.playback and beat >= 0 and beat < (16 if data.stage == 3 else 8) and beat%8 == i else token)
-	return "     ".join(parts)
+	return ("   " if b == 1 else "     ").join(parts)
 
 func prompt(players: PackedVector2Array, key: String) -> String:
 	var p := players[role]

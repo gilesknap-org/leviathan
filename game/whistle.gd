@@ -144,6 +144,15 @@ func player_note(b: int, slot: int) -> int:
 		return value(0,0,WEAVE[slot]) if lane == -1 else -1
 	return value(1,0,lane) if lane >= 0 else -1
 
+# The reply is a line, not a loop. A reed between two birds must
+# leave both neighbours distinct. A rest breaks the line.
+func unison(slot: int, pitch: int) -> int:
+	if pitch >= 0:
+		for neighbour in [slot-1,slot+1]:
+			if neighbour >= 0 and neighbour < 8 and bird_note(neighbour) == pitch:
+				return neighbour
+	return -1
+
 # Both the big feathers and the small accessible score must show a sleeve
 # immediately, even before the human has picked the corresponding pitch.
 func mark(b: int, slot: int, answering: bool, compact := false) -> String:
@@ -151,14 +160,15 @@ func mark(b: int, slot: int, answering: bool, compact := false) -> String:
 	if lane == -2 or (b == 1 and lane >= 0 and bird_note(slot) >= 0):
 		return "×"
 	if (b == 1 or answering) and answer_note(b,slot) >= 0:
-		return "Bird"
+		return "Bird "+NAMES[answer_note(b,slot)] if b == 1 else "Bird"
 	if (b == 0 and lane >= 0) or (b == 1 and lane < 0):
 		return "–"
 	var i: int = WEAVE[slot] if b == 0 else lane
 	var note := value(b,0,i)
 	if note < 0:
 		return "ABC"[i]+"?"
-	return NAMES[note] if compact else "ABC"[i]+"  "+NAMES[note]
+	var sign := "=" if b == 1 and stage == 2 and unison(slot,note) >= 0 else ""
+	return sign+("ABC"[i]+" " if not compact or b == 1 else "")+NAMES[note]
 
 # The bird turns their first bar backwards, drawing breath in place of
 # its first sounding note. That leaves four possible places for three replies.
@@ -225,6 +235,13 @@ func conflict() -> String:
 		for slot in gaps:
 			if bird_note(slot) >= 0:
 				return "Two voices land on beat %d." % (slot+1)
+		if stage == 2:
+			for i in 3:
+				var pitch := reeds[3+i]
+				var neighbour := unison(gaps[i],pitch)
+				if neighbour >= 0:
+					return "Reed %s on beat %d and the bird on %d both sing %s. Change pitch or move the sleeve." % [
+						"ABC"[i],gaps[i]+1,neighbour+1,NAMES[pitch]]
 	return ""
 
 func interact(role: int, players: PackedVector2Array) -> bool:
@@ -291,7 +308,7 @@ func tick(players: PackedVector2Array) -> void:
 func arrangement() -> PackedInt32Array:
 	var start := 3*bar()
 	var best := PackedInt32Array()
-	var cost := 10
+	var cost := 100
 	var options := PackedInt32Array()
 	for i in 8:
 		if bar() == 0 or bird_note(i) < 0:
@@ -302,7 +319,9 @@ func arrangement() -> PackedInt32Array:
 				if a == b or a == c or b == c:
 					continue
 				var gaps := PackedInt32Array([a,b,c])
-				var changes := int(a != sleeves[start])+int(b != sleeves[start+1])+int(c != sleeves[start+2])
+				# Break ties in favour of keeping the rhythm. Each bar has
+				# at most three pitch changes, so four outweighs any tie.
+				var changes := 5*(int(a != sleeves[start])+int(b != sleeves[start+1])+int(c != sleeves[start+2]))
 				if changes >= cost:
 					continue
 				if bar() == 0:
@@ -310,7 +329,11 @@ func arrangement() -> PackedInt32Array:
 					if pair < 0:
 						continue
 					if reeds[WEAVE[pair-1]] >= 0 and reeds[WEAVE[pair-1]] == reeds[WEAVE[pair+2]]:
-						changes += 1
+						changes += 4
+				else:
+					for lane in 3:
+						if unison(gaps[lane],reeds[3+lane]) >= 0:
+							changes += 4
 				if changes < cost:
 					best = gaps
 					cost = changes
@@ -318,17 +341,21 @@ func arrangement() -> PackedInt32Array:
 
 func suggestion(role: int) -> Vector2i:
 	var start := bar()*3
+	var target := arrangement()
 	if role == 0:
 		for lane in 3:
-			if reeds[start+lane] < 0:
-				return Vector2i(lane,[0,3,2,4,2,1][start+lane])
+			var pitch := reeds[start+lane]
+			if pitch < 0 or (bar() == 1 and unison(target[lane],pitch) >= 0):
+				var choice: int = [0,3,2,4,2,1][start+lane] if pitch < 0 else pitch
+				while bar() == 1 and unison(target[lane],choice) >= 0:
+					choice = (choice+1)%5
+				return Vector2i(lane,choice)
 		if bar() == 0:
-			var pair := gap_pair(arrangement())
+			var pair := gap_pair(target)
 			var lane: int = WEAVE[pair+2]
 			if reeds[lane] == reeds[WEAVE[pair-1]]:
 				return Vector2i(lane,(reeds[lane]+2)%5)
 	else:
-		var target := arrangement()
 		for lane in 3:
 			if sleeves[start+lane] != target[lane]:
 				return Vector2i(lane,target[lane])

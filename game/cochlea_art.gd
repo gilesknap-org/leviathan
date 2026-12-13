@@ -40,6 +40,9 @@ var gear: Node3D
 var tape: Node3D
 var stars: Node3D
 var spindle: Node3D
+var impressions: Array[Node3D] = []
+var last_felt := Ear.NONE
+var felt_age := 0.
 var reels: Array[Node3D] = []
 var answers: Array[Node3D] = []
 var phase := 0.
@@ -310,13 +313,6 @@ func galleries() -> void:
 					part(light,ball,aqua if which else flame,Vector3.ZERO,Vector3.ONE*.23)
 					rod(gates if i==Ear.TAPE[which] else self,brass,pos,pos+UP*.29,.07)
 				lamp(self,socket+UP*.94,aqua if which else flame,4,1.18)
-	# The two small scars on the idler are visible from inside the gallery.
-	spindle = group(self,at(Ear.rail(Ear.FELT,4),.74)+Z*1.94)
-	ring(spindle,gold,Vector3.ZERO,.52,FRONT)
-	part(spindle,tube,brass,Vector3.ZERO,Vector3(.99,.23,.99),FRONT)
-	for side: int in [-1,1]:
-		part(spindle,block,aqua,X*.35*side,Vector3(.25,.32,.09),FRONT)
-	rod(self,brass,spindle.position,spindle.position-UP*.86,.12)
 	for side: int in [-1,1]:
 		var corner := Vector2(11,11*side)
 		part(self,tube,tile,at(corner,-.16),Vector3(4.35,.36,4.35))
@@ -432,6 +428,21 @@ func basin() -> void:
 
 func instrument() -> void:
 	horn = group()
+	# The tape guide turns beside the horn. Two pale cuts break its rim.
+	spindle = group(horn,Vector3(-.55,1.21,.68))
+	ring(spindle,gold,Vector3.ZERO,.48,FRONT)
+	part(spindle,tube,ink,Vector3.ZERO,Vector3(.93,.18,.93),FRONT)
+	ring(spindle,brass,Z*.1,.32,FRONT)
+	part(spindle,ball,gold,Z*.1,Vector3(.24,.24,.12))
+	for side: int in [-1,1]:
+		part(spindle,block,pearl,X*.36*side+Z*.12,Vector3(.28,.09,.08))
+	rod(horn,brass,spindle.position,Vector3.ZERO,.11)
+	# Each impact leaves a lit stud pressed into the hanging felt.
+	for j in 3:
+		var stud := group()
+		impressions.append(stud)
+		ring(stud,gold,Vector3.ZERO,.16,FRONT)
+		part(stud,ball,aqua,Vector3.ZERO,Vector3(.19,.19,.12))
 	rod(horn,brass,-X*1.5,Vector3.ZERO,.15)
 	var bell := group(horn,UP*.61)
 	bell.rotation.y = PI
@@ -480,7 +491,19 @@ func update(data: Ear, players: PackedVector2Array, role: int, delta: float) -> 
 		phase = 0. if previous_stage>=0 else 1.
 		previous_stage = data.stage
 	phase = minf(1.,phase+delta*1.6)
+	spindle.visible = data.stage==1 and role==0
 	spindle.rotation.z = time*1.31
+	felt_age += delta
+	if last_felt != data.felt:
+		last_felt = data.felt
+		felt_age = 0.
+	for j in 3:
+		var stud := impressions[j]
+		stud.visible = role==1 and j<data.caught()
+		if stud.visible:
+			var center := at(Ear.stop(Ear.FELT,data.felt),1.25)-Z*1.52
+			stud.position = center+X*.46*(j-.5*(data.caught()-1))
+			stud.scale = Vector3.ONE*(1.+.54*exp(-7.*absf(felt_age-.27*j)))
 	for reel in reels:
 		reel.rotation.z = time*2.8 if data.stage==3 else 0.
 	for i in 2:

@@ -8,6 +8,7 @@ const VOICES := [
 	"IRI   /   I slowed the tape right down. Listen in the gaps."
 ]
 const READINGS := ["Still","One clear chirp","Two soft clicks","Three heavy knocks"]
+const RIPPLES := ["Still","One pulse","Two pulses","Three heavy knocks"]
 const WALLS := ["ivory","rose","green"]
 const PERIOD := 2.4
 var data: Ear
@@ -19,6 +20,7 @@ var hint := 0
 var remaining := 0.
 var line := ""
 var emitters: Array[AudioStreamPlayer3D] = []
+var felt_sample := AudioStreamPlayer.new()
 var elapsed := 0.
 var hint_context := ""
 
@@ -54,7 +56,7 @@ func sound(count: int, delay := 0.) -> AudioStreamWAV:
 				if count==3:
 					var phase := a*(104.+25.*exp(-24*u))
 					sample += attack*(sin(phase)+.43*sin(2*phase)+.23*sin(3*phase))*exp(-6.*u)
-				elif count==2:
+				elif count==2 or role==1:
 					sample += attack*(sin(659*a)*exp(-13*u)+.49*sin(1841*a)*exp(-47*u))
 				else:
 					sample += attack*sin(718*a+7.*sin(20*u))*exp(-7*u)
@@ -81,21 +83,20 @@ func build(state: Ear, player: int) -> void:
 	art.build()
 	for cell: Vector2i in [Ear.ECHO,Ear.BIRD,Ear.TAPE]:
 		var p := Ear.stop(role,cell[role])
-		var knocks := [3,1,2]
-		source(sound(knocks[cell.x]),art.at(p,.75)-(Vector3.RIGHT if role else Vector3.BACK)*2.4,4.)
+		source(sound(Ear.PULSES[cell.x]),art.at(p,.75)-(Vector3.RIGHT if role else Vector3.BACK)*2.4,4.)
 	source(sound(3,.14),art.at(Ear.stop(Ear.FELT,Ear.ECHO.x),2.),12.)
 	source(sound(0),art.at(Ear.FOLD,.85),11.)
+	add_child(felt_sample)
+	felt_sample.volume_db = -9
 	update(0,data.checkpoint())
 
 func mix_sound(delta: float) -> void:
 	var clear := data.felt==Ear.ECHO.x
 	var gains := [-10.,-65.,-65.,-15.,-65.]
 	if data.stage==1:
-		# Each shutter test removes one source on both rails. Covering
-		# the strong return also exposes the quiet detail in the other two.
-		if data.felt!=Ear.BIRD.x:
+		if data.count_at(role,Ear.BIRD[role]):
 			gains[1] = -13. if clear else -23.
-		if data.felt!=Ear.TAPE.x:
+		if data.count_at(role,Ear.TAPE[role]):
 			gains[2] = -9. if clear else -21.
 		if clear:
 			gains[0] = -65.
@@ -118,6 +119,14 @@ func update(delta: float, players: PackedVector2Array) -> void:
 		remaining = 0.
 	if last != state:
 		remaining = 0.
+		if role==1 and (last.is_empty() or last[4]!=data.felt or last[0]!=data.stage):
+			felt_sample.stop()
+			if data.caught():
+				# A single close-up of what the cloth caught, even on rejoin.
+				var clip := emitters[data.felt].stream.duplicate() as AudioStreamWAV
+				clip.loop_mode = AudioStreamWAV.LOOP_DISABLED
+				felt_sample.stream = clip
+				felt_sample.play()
 		if data.victory:
 			line = "ROBOT   /   A second voice, so small. I can still feel it singing in my feet."
 			remaining = 10.
@@ -127,7 +136,12 @@ func update(delta: float, players: PackedVector2Array) -> void:
 			elapsed = 0.
 			hint = 0
 		elif data.felt != last[4]:
-			line = "Felt rolled up." if data.felt < 0 else "The "+WALLS[data.felt]+" bell falls silent."
+			line = "Felt rolled up. All three bells are free." if data.felt < 0 else "The "+WALLS[data.felt]+" bell falls silent."
+			if data.caught():
+				if role==1:
+					line = "Caught in the felt   /   "+RIPPLES[data.caught()]
+				elif data.pins[0]!=Ear.NONE:
+					line += "   /   Parked horn   ·   "+READINGS[data.count_at(0,data.pins[0])]
 			remaining = 4.
 		elif not data.pins.has(Ear.NONE):
 			if data.stage==1 and data.crossing()==Ear.TAPE and data.felt!=Ear.TAPE.x:
@@ -152,23 +166,29 @@ func prompt(players: PackedVector2Array, key: String) -> String:
 	if role==1 and data.stage==1:
 		var panel := Ear.socket(p,Ear.FELT)
 		if panel>=0:
-			var nameplate := ["Ivory","Rose","Green"][panel] as String
+			var nameplate: String = WALLS[panel].capitalize()+" bell"
 			if data.felt==panel:
-				return nameplate+" bell, hushed"+use+"Lift felt"
-			return nameplate+" bell"+use+"Draw felt here"
+				return nameplate+"   ·   "+RIPPLES[data.caught()]+" in the felt"+use+"Lift felt"
+			return nameplate+use+"Test with felt"
 	var index := Ear.socket(p,role)
 	if index<0:
 		return ""
 	var action := "Park horn" if role==0 else "Leave a ripple"
 	if data.pins[role]==index:
 		action = "Free horn" if role==0 else "Lift ripple"
-	return READINGS[data.count_at(role,index)]+use+action
+	var reading := data.count_at(role,index)
+	if role==1 and data.stage==1 and reading==0 and data.felt!=Ear.ECHO.x:
+		return "Drowned out by knocks"+use+action
+	return (RIPPLES if role else READINGS)[reading]+use+action
 
 func caption() -> String:
 	if remaining>0:
 		return line
-	if role==1 and data.stage==1 and Ear.on_rail(positions[1],Ear.FELT):
-		return "ROBOT   /   On the underside, two nicks per turn of the spool."
+	if data.stage==1:
+		if role==0 and Ear.socket(positions[0],Ear.HORN)!=Ear.NONE:
+			return "HUMAN   /   The guide on my horn has two nicks per turn of the spool."
+		if role==1 and Ear.on_rail(positions[1],Ear.FELT):
+			return "ROBOT   /   I can feel the beat through the cloth. What’s on your horn?"
 	return ""
 
 func instruction() -> String:
@@ -177,6 +197,8 @@ func instruction() -> String:
 	if data.stage==2:
 		var near := positions[role].distance_to(Ear.FOLD)<2
 		return ("Wait by the reels for your companion." if near else "Follow the ivory walkway to the two reels and meet there.")
+	if data.stage==1 and role==0 and data.pins[0]!=Ear.TAPE.x:
+		return "Human, park the horn at the green bell end of the rail, by the low tunnel."
 	if data.stage==1 and data.felt!=Ear.ECHO.x:
 		if Ear.on_rail(positions[1],Ear.FELT):
 			return "Robot, draw the felt over the ivory bell with one tall pipe."
@@ -201,17 +223,16 @@ func request_hint() -> void:
 		hint_context = text
 	elif hint==1:
 		text = ["How many pearls stir beside each window?",
-			"Which bell does the trail from the empty fold touch?",
+			"Look at the turning guide on your horn." if role==0 else "What presses into the felt as it falls?",
 			"Where do the new paths meet?",
 			"Where have the stars gathered?"][data.stage]
-		if data.stage==1 and data.felt==Ear.ECHO.x:
-			text = "How do the quieter sounds differ?"
+		if role==1 and data.stage==1 and data.felt==Ear.ECHO.x:
+			text = "How do the quiet ripples at the canal windows differ?"
 	else:
 		text = ["Cross the strongest vibration on the high rail with the strongest ripple under the low roof.",
-			"Felt absorbs the return. Compare the quieter sounds on both rails with the marks on the spool.",
+			"Count the cuts on your guide. Tell Robot and park where the horn hears that many clicks." if role==0 else
+			"Catch the heavy return in the felt. Match a canal ripple to the count from Human’s horn.",
 			"The reels need both listeners close to them.",
 			"The star path leads both of you out."][data.stage]
-		if data.stage==1 and data.felt==Ear.ECHO.x:
-			text = "One note belongs to a bird. Count the clicks along each rail."
 	line = "HINT   /   "+text
 	remaining = 12.
