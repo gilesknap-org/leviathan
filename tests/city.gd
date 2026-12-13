@@ -1,6 +1,7 @@
 extends SceneTree
 
 const City = preload("res://city.gd")
+const Upper = preload("res://highstreet.gd")
 const STEP := 4.4/60.
 
 func _initialize() -> void:
@@ -11,11 +12,39 @@ func check() -> void:
 	quit(0 if run() else 1)
 
 func run() -> bool:
-	var upper := preload("res://highstreet.gd").new()
+	var upper := Upper.new()
 	var lower := preload("res://lowstreet.gd").new()
 	assert(City.center(upper.goal)==City.center(lower.pose))
 	assert(upper.PUMP==City.stair(0))
 	assert(is_equal_approx(upper.height(upper.PUMP),lower.height(City.stair(0))))
+	# The same point supports a level landing at high water and Robot's
+	# feet four steps down at low water. Check the drawn boxes, including
+	# overlaps, against the continuous walking height on both visits.
+	var spawn := lower.checkpoint()[1]
+	assert(landing(upper,[spawn,upper.PUMP]))
+	var steps := [spawn]
+	for i in 21:
+		var p := City.stair(i*.005)
+		var across := City.STAIR.direction_to(p)
+		steps.append_array([p-across,p,p+across])
+	assert(landing(lower,steps))
+	return true
+
+func landing(visit: City, points: Array) -> bool:
+	var art := preload("res://city_art.gd").new()
+	art.high = visit is Upper
+	art.stairway()
+	for p: Vector2 in points:
+		var top := -INF
+		for key: Array in art.batches:
+			if key[1] != art.cube:
+				continue
+			for box: Transform3D in art.batches[key]:
+				var local := box.affine_inverse()*Vector3(p.x,box.origin.y,p.y)
+				if maxf(absf(local.x),absf(local.z))<=.5:
+					top = maxf(top,box.origin.y+box.basis.y.y*.5)
+		assert(absf(top-visit.height(p))<.09,"Landing height %s at %s" % [top,p])
+	art.free()
 	return true
 
 # Every edge must be invertible, including at dead ends. Following successive
