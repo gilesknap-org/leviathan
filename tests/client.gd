@@ -28,6 +28,11 @@ func run() -> void:
 			event.button_index = JOY_BUTTON_START
 			event.pressed = true
 			view._input(event)
+			if not view.active or view.adjusting != (press == 0):
+				quit(1)
+				return
+		view._open_settings()
+		view.leave.pressed.emit()
 		await create_timer(0.25).timeout
 	main.queue_free()
 	await create_timer(0.35).timeout

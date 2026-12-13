@@ -15,7 +15,11 @@ var atrium: Node3D
 var narration := Label.new()
 var score := preload("res://score.gd").new()
 var walked := 0.0
-var exit_until := 0
+var adjusting := false
+var subtitle := Label.new()
+var resume := Button.new()
+var leave := Button.new()
+var mouse_speed := HSlider.new()
 var camera := Camera3D.new()
 var partner: Companion
 var instruments := preload("res://instruments.gd").new()
@@ -120,13 +124,12 @@ func make_menu() -> void:
 	panel.add_theme_stylebox_override("panel", style)
 	var col := VBoxContainer.new()
 	col.custom_minimum_size.x = 328
-	col.add_theme_constant_override("separation", 12)
+	col.add_theme_constant_override("separation", 8)
 	panel.add_child(col)
 	var title := Label.new()
 	title.text = "L E V I A T H A N"
 	title.add_theme_font_size_override("font_size", 31)
 	col.add_child(title)
-	var subtitle := Label.new()
 	subtitle.text = "EXPEDITION    /    Connect to host"
 	subtitle.modulate = Color("7defdc")
 	col.add_child(subtitle)
@@ -141,7 +144,12 @@ func make_menu() -> void:
 		button.pressed.connect(_join.bind(i))
 		choices.append(button)
 		col.add_child(button)
-	_slider(col, sensitivity, "Look sensitivity", 0.25, 2.5, 1.0)
+	resume.text = "Resume"
+	resume.custom_minimum_size.y = 44
+	resume.pressed.connect(_resume)
+	col.add_child(resume)
+	_slider(col, sensitivity, "Controller sensitivity", 0.25, 2.5, prefs.get_value("player","Look sensitivity",1.0))
+	_slider(col, mouse_speed, "Mouse sensitivity", 0.25, 2.5, prefs.get_value("player","Look sensitivity",1.0))
 	_slider(col, dead, "Stick dead zone", 0.05, 0.45, 0.15)
 	invert.text = "Invert vertical look"
 	invert.button_pressed = prefs.get_value("player","invert",false)
@@ -155,7 +163,7 @@ func make_menu() -> void:
 		if active:
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE)
 	get_window().focus_entered.connect(func():
-		if active:
+		if active and not adjusting:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED)
 	var settings := Button.new()
 	settings.text = "Controls and sound"
@@ -166,9 +174,13 @@ func make_menu() -> void:
 		panel.show()
 		settings.grab_focus())
 	col.add_child(settings)
-	var leave := Button.new()
 	leave.text = "Quit"
-	leave.pressed.connect(get_tree().quit)
+	leave.pressed.connect(func():
+		if adjusting:
+			_save_look()
+			net.fail("Disconnected. Choose a role to rejoin.")
+		else:
+			get_tree().quit())
 	col.add_child(leave)
 
 func _slider(parent: Control, slider: HSlider, title: String, low: float, high: float, initial: float) -> void:
@@ -182,7 +194,35 @@ func _slider(parent: Control, slider: HSlider, title: String, low: float, high: 
 	label.text = "%s     %.2f" % [title, slider.value]
 	parent.add_child(slider)
 
+func _settings_mode(enabled: bool) -> void:
+	adjusting = enabled
+	address.visible = not enabled
+	for choice in choices:
+		choice.visible = not enabled
+	resume.visible = enabled
+	leave.text = "Disconnect" if enabled else "Quit"
+	subtitle.text = "SETTINGS    /    Game continues online" if enabled else "EXPEDITION    /    Connect to host"
+	message.text = "Esc or Start to resume" if enabled else ""
+	panel.reset_size()
+
+func _open_settings() -> void:
+	_settings_mode(true)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	panel.show()
+	resume.grab_focus()
+
+func _resume() -> void:
+	if not _save_look():
+		return
+	panel.hide()
+	_settings_mode(false)
+	if controls.window_focused:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
 func menu(text: String) -> void:
+	controls.hide()
+	controls.waiting = -1
+	_settings_mode(false)
 	active = false
 	visible_region = -1
 	chapter_card.hide()
@@ -218,20 +258,25 @@ func _join(i: int) -> void:
 		return
 	prefs.set_value("player","host",host)
 	prefs.set_value("player","key",identity)
-	prefs.set_value("player","Look sensitivity",sensitivity.value)
-	prefs.set_value("player","Stick dead zone",dead.value)
-	prefs.set_value("player","invert",invert.button_pressed)
-	if prefs.save(profile_path) != OK:
-		message.text = "Cannot save your profile."
+	if not _save_look():
 		return
 	message.text = "Connecting…"
 	for b in choices:
 		b.disabled = true
 	net.join_session(host, get_parent().port, i, identity)
 
+func _save_look() -> bool:
+	prefs.set_value("player","Controller sensitivity",sensitivity.value)
+	prefs.set_value("player","Mouse sensitivity",mouse_speed.value)
+	prefs.set_value("player","Stick dead zone",dead.value)
+	prefs.set_value("player","invert",invert.button_pressed)
+	if prefs.save(profile_path) != OK:
+		message.text = "Cannot save your profile."
+		return false
+	return true
+
 func play() -> void:
 	active = true
-	exit_until = 0
 	if net.story:
 		remove_child(shore)
 		instruments.hide()
@@ -300,20 +345,26 @@ func _input(event: InputEvent) -> void:
 		pad = event.device
 	if not active:
 		return
+	if controls.visible:
+		return
+	if event.is_pressed() and not event.is_echo() and (event.is_action_pressed("ui_cancel") or (event is InputEventJoypadButton and event.button_index == JOY_BUTTON_START)):
+		get_viewport().set_input_as_handled()
+		if adjusting:
+			_resume()
+		else:
+			_open_settings()
+		return
+	if adjusting:
+		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		_turn(event.relative * 0.004)
+		_turn(event.relative * 0.004 * mouse_speed.value)
 	if not event.is_pressed() or event.is_echo():
 		return
 	if event is InputEventKey or event is InputEventMouseButton:
 		pad = -1
 	if event is InputEventMouseButton:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	if event.is_action_pressed("ui_cancel") or (event is InputEventJoypadButton and event.button_index == JOY_BUTTON_START):
-		if Time.get_ticks_msec() < exit_until:
-			net.fail("Disconnected. Choose a role to rejoin.")
-		else:
-			exit_until = Time.get_ticks_msec()+2400
-	elif echoes and controls.pressed(event,5):
+	if echoes and controls.pressed(event,5):
 		echoes.request_hint()
 	elif controls.pressed(event,4):
 		if echoes and echoes.has_method("attempted"):
@@ -354,8 +405,8 @@ func _locate(other: int) -> void:
 		locator.text += "   ·   " + direction
 
 func _turn(amount: Vector2) -> void:
-	look.x = wrapf(look.x - amount.x*sensitivity.value, -PI, PI)
-	look.y = clampf(look.y + amount.y*sensitivity.value*(1 if invert.button_pressed else -1), -1.48,1.48)
+	look.x = wrapf(look.x - amount.x, -PI, PI)
+	look.y = clampf(look.y + amount.y*(1 if invert.button_pressed else -1), -1.48,1.48)
 
 func _stick(device: int, x: JoyAxis, y: JoyAxis) -> Vector2:
 	var v := Vector2(Input.get_joy_axis(device,x), Input.get_joy_axis(device,y)).limit_length()
@@ -364,7 +415,7 @@ func _stick(device: int, x: JoyAxis, y: JoyAxis) -> Vector2:
 func _physics_process(delta: float) -> void:
 	if not active or not net.peer:
 		return
-	if not controls.window_focused:
+	if adjusting or not controls.window_focused:
 		# Keep the idle player present while the other window has control.
 		net.control(Vector2.ZERO, look)
 		return
@@ -372,7 +423,7 @@ func _physics_process(delta: float) -> void:
 	for device in Input.get_connected_joypads():
 		motion += _stick(device, JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y)
 		var stick := _stick(device, JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y)
-		_turn(stick * stick.length() * 3.3 * delta)
+		_turn(stick * stick.length() * 3.3 * delta * sensitivity.value)
 	net.control(motion.limit_length().rotated(-look.x), look)
 
 func _process(delta: float) -> void:
@@ -421,8 +472,9 @@ func _process(delta: float) -> void:
 		score.set_stage(Session.Campaign.music(net.chapter,net.passage.stage))
 	var color: String = ["amber", "jade"][i]
 	var close := net.predicted.distance_to(Session.PADS[i]) < 2.2
-	if Time.get_ticks_msec() < exit_until:
-		hud.text = "Press Esc or Start again to disconnect"
+	stats.text += "       Settings   " + ("Esc" if pad < 0 else "Start")
+	if adjusting:
+		hud.text = ""
 	elif net.peer and Time.get_ticks_msec() - net.last_sync > net.STALE_MS:
 		hud.text = "Waiting for server…"
 	elif net.present != 3:

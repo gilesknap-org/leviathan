@@ -53,11 +53,23 @@ func run() -> void:
 				if not view.narration.text.begins_with("HINT"):
 					quit(1)
 					return
+		view.profile_path = "user://ui-test-%s.cfg" % OS.get_process_id()
+		var original: float = view.sensitivity.value
 		for press in 2:
 			var esc := InputEventKey.new()
 			esc.keycode = KEY_ESCAPE
 			esc.pressed = true
 			view._input(esc)
+			if press == 0:
+				assert(view.adjusting and view.resume.visible and not view.address.visible)
+				view.mouse_speed.value = 1.65
+		assert(view.active and not view.adjusting and view.sensitivity.value == original)
+		var saved := ConfigFile.new()
+		assert(saved.load(view.profile_path) == OK)
+		assert(is_equal_approx(saved.get_value("player","Mouse sensitivity"),1.65))
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(view.profile_path))
+		view._open_settings()
+		view.leave.pressed.emit()
 		await process_frame
 		if not view.panel.visible or view.active:
 			quit(1)
