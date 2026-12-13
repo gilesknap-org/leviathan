@@ -7,11 +7,19 @@ var args := {}
 var view: Node
 var port: int
 var closing := false
+var last_probe_region := -1
+var cleared := -1
 
 func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		var parts := arg.split("=", true, 1)
 		args[parts[0]] = parts[1] if parts.size() == 2 else ""
+	if args.has("--list-regions"):
+		print("CAMPAIGN ",",".join(Session.Campaign.REGIONS))
+		net.free()
+		get_tree().quit()
+		return
+	last_probe_region = int(args.get("--through",-1))
 	port = int(args.get("--port", Session.PORT))
 	net.name = "Session"
 	add_child(net)
@@ -70,7 +78,10 @@ var last_stage := -1
 
 func _probe_story() -> void:
 	if net.passage.victory:
-		if net.final_region() or args.has("--single"):
+		if cleared != net.chapter:
+			cleared = net.chapter
+			print("CLEARED ",Session.Campaign.REGIONS[cleared])
+		if net.final_region() or args.has("--single") or net.chapter == last_probe_region:
 			print("FINISHED")
 			get_tree().quit()
 		else:

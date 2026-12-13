@@ -33,7 +33,8 @@ Design for a Bluetooth Stadia pad, Xbox pad and mouse and keyboard. Support cont
 Use Godot 4.5.1 standard with matching export templates. Set `GODOT` to the executable path if needed. Run `tests/build.sh` from this repository to create the two standalone ZIPs under `dist/`. Use `LEVIATHAN_OUT=dist/development tests/build.sh` to keep existing builds intact.
 
 - `python3 tests/network.py` checks calibration and session recovery on Linux. Set `BUILD=dist/Leviathan.x86_64` to use the export.
-- `STORY=1 python3 tests/network.py` runs both clients with one simulated unreliable connection. Set `REGION=0` through `8` for one region. Logs contain spoilers.
+- `STORY=1 python3 tests/network.py` runs both clients with one simulated unreliable connection. Logs contain spoilers. Select a region by name or zero-based index with `REGION`. Add `THROUGH` for an inclusive range. For example, `STORY=1 REGION=loom THROUGH=clock LOSSY_ROLE=0 python3 tests/network.py` puts the human on the unreliable connection.
+- `STORY=1 STORY_JOBS=3 python3 tests/network.py` divides the campaign across three independent servers and alternates the unreliable connection. Routes overlap by one region to cover every transition. Omit `STORY_JOBS` for a continuous playthrough.
 - `bash tests/menu.sh` checks menu reconnects, two local profiles, focus handling and clean shutdown against a loopback server.
 - `python3 tests/headless.py` runs the standalone checks with a timeout and fails on script errors. Pass names to select checks, e.g. `python3 tests/headless.py loom clock`. The checkpoint test needs loopback sockets.
 

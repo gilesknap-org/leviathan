@@ -3,9 +3,12 @@ import os
 import socket
 import subprocess
 import tempfile
+import sys
 import time
-from link import Link
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+from link import Link
 
 processes = []
 command = ([os.environ["BUILD"]] if "BUILD" in os.environ else
@@ -26,7 +29,7 @@ def wait_for(item, text, timeout=12):
     end = time.monotonic() + timeout
     while time.monotonic() < end:
         if text in log.read_text():
-            print(log.name, text, flush=True)
+            print(log.name, text.rstrip(), flush=True)
             return
         if proc.poll() is not None:
             break
@@ -40,17 +43,77 @@ def stop(item):
     proc.wait(timeout=4)
 
 
+def route():
+    # Query the executable under test so an export cannot silently use the
+    # working tree's chapter numbers after a new region is inserted.
+    listing = subprocess.check_output([*command, "--headless", "--", "--list-regions"],
+                                      timeout=15, text=True)
+    roster = next((line for line in listing.splitlines() if line.startswith("CAMPAIGN ")), None)
+    if not roster:
+        raise RuntimeError("The game did not report its campaign list")
+    names = roster.removeprefix("CAMPAIGN ").split(",")
+
+    def index(value):
+        if value in names:
+            return names.index(value)
+        if value.isdecimal() and int(value) < len(names):
+            return int(value)
+        raise ValueError(f"Unknown region {value!r}. Available regions: {names}")
+
+    first = index(os.environ.get("REGION", "0"))
+    last = index(os.environ.get("THROUGH", str(first) if "REGION" in os.environ else names[-1]))
+    if first > last:
+        raise ValueError("THROUGH must be at or after REGION")
+    return names, first, last
+
+
+def parallel_routes(names, first, last, jobs):
+    # Partition edges, not chapters. Sharing each boundary chapter exercises
+    # every transition even when neighbouring routes use separate servers.
+    count = min(jobs, last - first)
+    edges = [first + (last - first) * i // count for i in range(count + 1)]
+
+    def check(i):
+        start, end = names[edges[i]], names[edges[i + 1]]
+        print(f"Testing {start} through {end}", flush=True)
+        env = dict(os.environ, REGION=start, THROUGH=end, STORY_JOBS="1",
+                   LOSSY_ROLE=str((i + int(os.getenv("LOSSY_ROLE", "1"))) % 2))
+        env.pop("PREVIOUS_BUILD", None)
+        result = subprocess.run([sys.executable, __file__], env=env, stdout=subprocess.PIPE,
+                                stderr=subprocess.STDOUT, text=True)
+        print(f"{start} through {end}\n{result.stdout}", flush=True)
+        result.check_returncode()
+
+    with ThreadPoolExecutor(max_workers=count) as pool:
+        list(pool.map(check, range(count)))
+
+
 def passage():
-    region = os.environ.get("REGION", "0")
-    flag = ["--single"] if "REGION" in os.environ else []
+    names, region, last = route()
+    print("Route", names[region:last+1], flush=True)
+    lossy = int(os.getenv("LOSSY_ROLE", "1"))
+    if lossy not in (0, 1):
+        raise ValueError("LOSSY_ROLE must be 0 or 1")
+    jobs = int(os.getenv("STORY_JOBS", "1"))
+    if jobs < 1:
+        raise ValueError("STORY_JOBS must be positive")
+    if jobs > 1 and last - region > 1:
+        return parallel_routes(names, region, last, jobs)
     host = launch("story", f"--test-region={region}", "--server", "--bind=127.0.0.1", "--story", f"--save={work}/story.cfg")
     wait_for(host, "LISTENING")
     link = Link(port)
     link.start()
-    pair = [launch("player0", "--probe", *flag, "--role=0"),
-            launch("player1", "--probe", *flag, "--role=1", f"--port={link.port}")]
+    pair = [launch(f"player{i}", "--probe", f"--through={last}", f"--role={i}",
+                   f"--port={link.port if i == lossy else port}") for i in range(2)]
+    for chapter in range(region, last+1):
+        # A region gets its own budget. Long campaigns can still fail fast
+        # when a transition breaks or one of the two probes gets stuck.
+        for member in pair:
+            wait_for(member, f"CLEARED {names[chapter]}\n", 240)
     for member in pair:
-        wait_for(member, "FINISHED", 220 if flag else 1080)
+        wait_for(member, "FINISHED", 10)
+        if member[0].wait(timeout=8) != 0:
+            raise AssertionError(member[1].read_text()[-1500:])
     assert link.lost > 0
     print("Simulated loss:", link.lost, "datagrams")
     stop(host)
@@ -105,6 +168,7 @@ def exercise():
 
 with tempfile.TemporaryDirectory() as directory:
     work = Path(directory)
+    os.environ["XDG_DATA_HOME"] = directory
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
