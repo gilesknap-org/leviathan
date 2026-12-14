@@ -50,6 +50,7 @@ var sensitivity := HSlider.new()
 var invert := CheckBox.new()
 var dead := HSlider.new()
 var pad := -1
+var wait_for_click := false
 var capture := ""
 var frames := 0
 var arrival := 0.0
@@ -59,6 +60,8 @@ var active := false
 
 func start(session: Session, args: Dictionary) -> void:
 	net = session
+	# Two local windows can both report focus during X11 startup.
+	wait_for_click = args.has("--join-local")
 	add_child(score)
 	score.setup()
 	profile_path = "user://player-second.cfg" if args.has("--second") else "user://player.cfg"
@@ -182,6 +185,8 @@ func make_menu() -> void:
 		if active:
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE)
 	get_window().focus_entered.connect(func():
+		if wait_for_click:
+			return
 		# X11 may still be releasing the previous window’s pointer grab.
 		# Connecting the method lets Godot drop it if the view closes first.
 		get_tree().create_timer(.12).timeout.connect(_capture_after_switch))
@@ -205,7 +210,7 @@ func make_menu() -> void:
 	col.add_child(leave)
 
 func _capture_after_switch() -> void:
-	if not active or adjusting or not get_window().has_focus():
+	if wait_for_click or not active or adjusting or not get_window().has_focus():
 		return
 	# A failed X11 grab can leave Godot reporting capture. Force a fresh grab.
 	if DisplayServer.get_name() == "X11":
@@ -244,7 +249,7 @@ func _resume() -> void:
 	save_warning_until = 0 if _save_look() else Time.get_ticks_msec() + 4000
 	panel.hide()
 	_settings_mode(false)
-	if controls.window_focused:
+	if controls.window_focused and not wait_for_click:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func menu(text: String) -> void:
@@ -327,7 +332,7 @@ func play() -> void:
 		_settings_mode(true)
 	hud.show()
 	stats.show()
-	if controls.window_focused and not adjusting:
+	if controls.window_focused and not adjusting and not wait_for_click:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	look = Vector2.ZERO
 	partner = Companion.new()
@@ -465,9 +470,19 @@ func _note(i: int, played_string := -1) -> void:
 func _input(event: InputEvent) -> void:
 	if not controls.window_focused:
 		return
-	if event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf(event.axis_value)>dead.value):
+	# Only deliberate input changes the prompts. Ignore stick releases,
+	# trigger rest positions and the keys used to switch windows.
+	if event is InputEventJoypadMotion:
+		if event.axis <= JOY_AXIS_RIGHT_Y and absf(event.axis_value)>dead.value:
+			pad = event.device
+		return
+	if event is InputEventJoypadButton and event.pressed:
 		pad = event.device
-	elif event.is_pressed() and (event is InputEventKey or event is InputEventMouseButton):
+	elif event is InputEventKey and event.pressed:
+		var key: Key = event.physical_keycode if event.physical_keycode else event.keycode
+		if key not in [KEY_ALT,KEY_TAB,KEY_META,KEY_SHIFT,KEY_CTRL]:
+			pad = -1
+	elif event is InputEventMouseButton and event.pressed:
 		pad = -1
 	if not active:
 		return
@@ -487,6 +502,12 @@ func _input(event: InputEvent) -> void:
 	if not event.is_pressed() or event.is_echo():
 		return
 	if event is InputEventMouseButton:
+		if wait_for_click:
+			if event.button_index == MOUSE_BUTTON_LEFT:
+				wait_for_click = false
+				_capture_after_switch()
+			get_viewport().set_input_as_handled()
+			return
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			_capture_after_switch()
 		elif Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
@@ -641,6 +662,8 @@ func _process(delta: float) -> void:
 	var color: String = ["amber", "jade"][i]
 	var close := net.predicted.distance_to(Session.PADS[i]) < 2.2
 	stats.text += "       Settings   " + ("Esc" if pad < 0 else "Start")
+	if wait_for_click and pad < 0 and not adjusting:
+		stats.text += "       Left click to look"
 	if adjusting:
 		hud.text = ""
 	elif preview_complete:

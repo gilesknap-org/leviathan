@@ -6,7 +6,7 @@ Extract the ZIP for each PC. Use the same build on both. No engine installation 
 
 The preview has its own checkpoint and roles. Both players see **Preview complete** at the end. Close the windows when you’re done.
 
-- **One Linux PC** — Run `./play-preview.sh` in the extracted folder. It opens both roles automatically. Switch with Alt+Tab. Closing both windows stops the local server. This launcher keeps a separate local preview.
+- **One Linux PC** — Run `./play-preview.sh` in the extracted folder. It opens both roles automatically. Left-click once in each window to use the mouse, or use a controller. Switch with Alt+Tab. Closing both windows stops the local server. This launcher keeps a separate local preview.
 - **Two PCs** — On a Linux host run `./Leviathan.x86_64 --headless -- --server --preview`. On a Windows host use just the first PowerShell line below. Open the normal game on each PC, enter `127.0.0.1` on the host and the host’s LAN address on the other PC, then choose different roles. Allow UDP 29418 on your trusted home network.
 - **One Windows PC** — In PowerShell run the following commands in the extracted folder. Join different roles at `127.0.0.1` and switch with Alt+Tab.
 
