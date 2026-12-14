@@ -26,6 +26,7 @@ var _rng := RandomNumberGenerator.new()
 var _low := Vector2.ZERO
 var _foam := Vector2.ZERO
 var _stage := 0
+var _listening := false
 var _beat := 0
 var _until := 0.0
 var _tide := 0.0
@@ -45,10 +46,11 @@ func setup() -> void:
 	_rng.seed = 8675309
 	set_process(true)
 
-func set_stage(index: int) -> void:
+func set_stage(index: int, listening := false) -> void:
 	index = clampi(index, 0, 4)
-	if index == _stage:
+	if index == _stage and listening == _listening:
 		return
+	_listening = listening
 	for child in get_children():
 		if child is Voice:
 			child.fade()
@@ -87,6 +89,8 @@ func _player(kind: int, pitch: float) -> AudioStreamPlayer:
 	return player
 
 func _note(kind: int, key: int, level: float, attack: float, decay: float) -> void:
+	if _listening:
+		level -= 12.0
 	var voice := Voice.new()
 	voice.stream = _clips[kind]
 	var reference := 45 if kind == PAD else 69
@@ -113,7 +117,7 @@ func _play_beat() -> void:
 	if bar % 2 == 1:
 		# Answer the call with notes from the new chord, leaving space every fourth bar.
 		key = chord[2 + slot % 2] + 12 if slot == 2 or (bar == 1 and slot == 5) else 0
-	if key and _clips.size() > GLASS:
+	if key and not _listening and _clips.size() > GLASS:
 		_note(GLASS, key, -20.0, 0.085, pulse * 5.0)
 		if _beat % 64 >= 32 and slot == 0:
 			_note(PAD, key - 12, -26.0, pulse, pulse * 6.0)
@@ -131,7 +135,7 @@ func _process(delta: float) -> void:
 	_tide += delta
 	for i in _waves.size():
 		var swell := sin(_tide * (0.49 + i * 0.17) + i * 2.2)
-		_waves[i].volume_db = -19.0 + 4.0 * swell - 60.0 * maxf(0.0, 1.0 - _tide / 4.0)
+		_waves[i].volume_db = (-31.0 if _listening else -19.0) + 4.0 * swell - 60.0 * maxf(0.0, 1.0 - _tide / 4.0)
 
 # Bake short, periodic stereo instruments in slices. Godot's mixer handles all
 # resampling and looping, so sustained chords cost no per-sample script work.

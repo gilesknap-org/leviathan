@@ -4,7 +4,7 @@ A first-person adventure for two people on separate PCs. A human and a robot exp
 
 ## Playable build
 
-[Two-PC setup](QUICKSTART.md) covers the standalone Linux and Windows clients, Linux hosting and local builds. Calibration starts by default and contains no adventure spoilers. The story server runs an eight-region campaign with a shared ending. Use a fresh save for a first playthrough.
+[Two-PC setup](QUICKSTART.md) covers the standalone Linux and Windows clients, hosting and controls. Calibration starts by default and contains no adventure spoilers. The story server runs a 20-chapter campaign with a shared ending. Use a fresh save for a first playthrough.
 
 Automated tests cover two real ENet clients, a server restart, role recovery, a complete automated route with simulated packet loss, and failure recovery. Software Vulkan renders the scenes in development. Windows launch, home Wi-Fi, Bluetooth input, speaker balance, GPU performance and human playtime remain unverified.
 
@@ -33,9 +33,12 @@ Design for a Bluetooth Stadia pad, Xbox pad and mouse and keyboard. Support cont
 Use Godot 4.5.1 standard with matching export templates. Set `GODOT` to the executable path if needed. Run `tests/build.sh` from this repository to create the two standalone ZIPs under `dist/`. Use `LEVIATHAN_OUT=dist/development tests/build.sh` to keep existing builds intact.
 
 - `python3 tests/network.py` checks calibration and session recovery on Linux. Set `BUILD=dist/Leviathan.x86_64` to use the export.
-- `STORY=1 python3 tests/network.py` runs both clients with one simulated unreliable connection. Set `REGION=0` through `7` for one region. Logs contain spoilers.
+- `STORY=1 python3 tests/network.py` runs both clients with one simulated unreliable connection. Logs contain spoilers. Select a region by name or zero-based index with `REGION`. Add `THROUGH` for an inclusive range. For example, `STORY=1 REGION=9 THROUGH=10 LOSSY_ROLE=0 python3 tests/network.py` puts the human on the unreliable connection.
+- `STORY=1 STORY_JOBS=3 python3 tests/network.py` divides the campaign across three independent servers and alternates the unreliable connection. Routes overlap by one region to cover every transition. Omit `STORY_JOBS` for a continuous playthrough.
 - `bash tests/menu.sh` checks menu reconnects, two local profiles, focus handling and clean shutdown against a loopback server.
-- `godot --headless --path game --script ../tests/transitions.gd` mounts every scene. Other test scripts in that directory use the same invocation. The disk checkpoint test needs loopback sockets.
+- `python3 tests/headless.py` runs the standalone checks with a timeout and fails on script errors. Pass names to select checks, e.g. `python3 tests/headless.py transitions checkpoint`. The checkpoint test needs loopback sockets.
+
+List the current chapter identifiers with `godot --headless --path game -- --list-regions`. To test a chapter locally, run `godot --headless --path game -- --server --bind=127.0.0.1 --story --test-region=10 --save=user://chapter-test.cfg` and join from the two standard clients. Use a new save filename each time. An existing save takes precedence over `--test-region`.
 
 ## Delivery and verification
 

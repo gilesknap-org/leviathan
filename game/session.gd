@@ -5,7 +5,7 @@ signal problem(message: String)
 signal sounded(index: int, played_string: int)
 
 # Bump on incompatible changes to RPCs, level geometry or snapshots.
-const PROTOCOL := "4.1"
+const PROTOCOL := "10"
 const Aerie = preload("res://aerie.gd")
 const VERSION_ERROR := "Update both PCs and the server to the same build."
 const PORT := 29418
@@ -21,12 +21,14 @@ var role := -1
 var hosting := false
 var story := false
 const Campaign = preload("res://campaign.gd")
+# Packets encode chapters by index. Reject a different route before decoding them.
+var wire_prefix := PROTOCOL + ":" + ",".join(Campaign.REGIONS).sha256_text().left(12) + ":"
 var chapter := 0
 var passage: RefCounted = Campaign.create(0)
 var votes := 0
 
 func final_region() -> bool:
-	return chapter == Campaign.REGIONS.size()-1
+	return chapter >= Campaign.ROUTE.size()-1
 
 func enter(index: int) -> void:
 	chapter = index
@@ -154,7 +156,7 @@ func join_session(host: String, port: int, choice: int, identity: String) -> voi
 
 func _connected() -> void:
 	# Keep the two-argument RPC so older clients can receive a clear refusal.
-	_claim.rpc_id(1, requested, PROTOCOL + ":" + token)
+	_claim.rpc_id(1, requested, wire_prefix + token)
 
 func close_session() -> void:
 	if peer:
@@ -182,10 +184,10 @@ func _claim(choice: int, profile: String) -> void:
 	var id := multiplayer.get_remote_sender_id()
 	if not hosting or id in slots:
 		return
-	if not profile.begins_with(PROTOCOL + ":"):
+	if not profile.begins_with(wire_prefix):
 		_denied.rpc_id(id, VERSION_ERROR)
 		return
-	var identity := profile.trim_prefix(PROTOCOL + ":")
+	var identity := profile.trim_prefix(wire_prefix)
 	if choice not in [0,1] or identity.length() != 32:
 		_denied.rpc_id(id, "Invalid role or profile")
 		return
@@ -349,6 +351,8 @@ func _retire(id: int) -> void:
 		peer.disconnect_peer(id, true)
 
 func _progress() -> Array:
+	if passage.has_method("progress"):
+		return passage.progress()
 	match Campaign.REGIONS[chapter]:
 		"passage": return [passage.stage, passage.victory, passage.opened, passage.lifted]
 		"grove": return [passage.stage, passage.victory, passage.flights]

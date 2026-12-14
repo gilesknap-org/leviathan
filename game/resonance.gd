@@ -113,6 +113,21 @@ func suggestion() -> int:
 					queue.append(prev)
 	return table[board]
 
+# Keep the old call and wound indices until the active round is complete.
+# Earlier saves may already have a cell in hand or a ward in place.
+func _open_current() -> void:
+	if stage == 0 and planted == 3 and memory == 3:
+		pair = CALLS.size()
+		carrying = 0
+		planted = 0
+		stage = 1
+
+func warder() -> int:
+	return 1 if healed == 0 else 0
+
+func opposite_wound() -> int:
+	return (WOUNDS[healed]+2)%4
+
 func interact(role: int, players: PackedVector2Array) -> bool:
 	var p := players[role]
 	var bit := 1<<role
@@ -120,6 +135,7 @@ func interact(role: int, players: PackedVector2Array) -> bool:
 		return false
 	if near(p,RELIC) and not memory & bit:
 		memory |= bit
+		_open_current()
 		return true
 	match stage:
 		0:
@@ -131,12 +147,7 @@ func interact(role: int, players: PackedVector2Array) -> bool:
 				carrying |= bit
 			elif near(p,root(role)):
 				planted |= bit
-				if planted == 3:
-					pair += 1
-					carrying = 0
-					planted = 0
-					if pair == CALLS.size():
-						stage = 1
+				_open_current()
 			else:
 				return false
 		1:
@@ -161,7 +172,7 @@ func interact(role: int, players: PackedVector2Array) -> bool:
 			var id := flower(p)
 			if id < 0:
 				return false
-			if role == 1:
+			if role == warder():
 				if lure >= 0 or shield == id:
 					return false
 				shield = id
@@ -174,8 +185,8 @@ func interact(role: int, players: PackedVector2Array) -> bool:
 					shield = -1
 					recovery = 3
 					misses += 1
-			elif id == WOUNDS[healed] and near(players[1],nest(shield)):
-				healed += 1
+			elif id == WOUNDS[healed] and near(players[warder()],nest(opposite_wound())):
+				healed = 2 if healed == 0 else WOUNDS.size()
 				shield = -1
 				lure = -1
 				if healed == WOUNDS.size():
@@ -200,8 +211,11 @@ func probe(role: int, players: PackedVector2Array) -> Vector3:
 	match stage:
 		0:
 			if planted & bit:
-				return Vector3.ZERO
-			target = root(role) if carrying & bit else bed(role,CALLS[pair][role])
+				if memory & bit:
+					return Vector3.ZERO
+				target = RELIC
+			else:
+				target = root(role) if carrying & bit else bed(role,CALLS[pair][role])
 		1:
 			var id := suggestion()
 			if (id < 3) != (role == 0):
@@ -213,12 +227,12 @@ func probe(role: int, players: PackedVector2Array) -> Vector3:
 				if not recovery & bit:
 					return Vector3.ZERO
 				target = CENTER
-			elif role == 1:
+			elif role == warder():
 				use = shield not in threats
-				target = nest(threats[1] if use else shield)
+				target = nest(opposite_wound() if lure >= 0 else (threats[1] if use else shield))
 			elif lure >= 0:
 				target = nest(WOUNDS[healed])
-				use = near(players[1],nest(shield))
+				use = near(players[warder()],nest(opposite_wound()))
 			else:
 				target = nest(threats[1] if threats[0] == shield else threats[0])
 				use = shield in threats

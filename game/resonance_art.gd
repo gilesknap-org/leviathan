@@ -26,6 +26,7 @@ var gates: Array[Node3D] = []
 var beacon := OmniLight3D.new()
 var pulse := AudioStreamPlayer3D.new()
 var clock := 0.0
+var floor_mat := ShaderMaterial.new()
 
 func finish(hex: String, power := 0.0) -> StandardMaterial3D:
 	var key := hex+str(power)
@@ -115,9 +116,10 @@ func build() -> void:
 	bake()
 
 func _vault() -> void:
-	var floor_mat := ShaderMaterial.new()
 	floor_mat.shader = Shader.new()
 	floor_mat.shader.code = """shader_type spatial;
+	uniform float heart_time;
+	uniform float fourth;
 	varying vec2 pos;
 	void vertex(){ pos = (MODEL_MATRIX * vec4(VERTEX,1.0)).xz; }
 	void fragment(){
@@ -126,7 +128,9 @@ func _vault() -> void:
 		float vein = abs(sin(p.x*.82+sin(p.y*.33)));
 		float branch = abs(sin(2.7*p.x + p.y*1.9 + 2.*sin(p.x+p.y*.3)));
 		float line = exp(-vein*22.) + .34*exp(-branch*16.);
-		float wave = pow(.5+.5*cos(pos.y*.46+TIME*2.7),6.);
+		float cycle = heart_time - (pos.y+160.)*.055;
+		float wave = pow(.5+.5*cos(cycle*6.283185),6.);
+		if (mod(cycle+.5,4.) >= 3.) wave *= fourth;
 		ALBEDO = mix(vec3(.009,.025,.06),vec3(.038,.15,.18),vein);
 		ROUGHNESS = .4;
 		EMISSION = vec3(.035,.61,.56)*line*(.24+wave*.65);
@@ -142,16 +146,18 @@ func _vault() -> void:
 				var p := Vector3(x+d*rng.randf_range(2,8),-3,z+rng.randf_range(-2,2))
 				var h := rng.randf_range(4,16)
 				var tilt := rng.randf_range(-.4,.4)
-				bead(self,p,Vector3(.65,h,.73),finish(BLUE,.22),Vector3(0,0,tilt))
-				bead(self,p+Vector3(-sin(tilt),cos(tilt),0)*h*.5,Vector3(.53,1,.53),finish(ICE,1.5),Vector3(0,0,tilt))
+				bead(self,p,Vector3(.65,h,.73),finish(BLUE,.08),Vector3(0,0,tilt))
+				bead(self,p+Vector3(-sin(tilt),cos(tilt),0)*h*.5,Vector3(.53,1,.53),finish(ICE,.55) if j == i%7 else finish(BLUE),Vector3(0,0,tilt))
 		for i in 17:
-			var z := 9.0-i*10
+			var z := 9.0-i*10+3.1*sin(i*1.4)
 			bead(self,Vector3(46*d,6,z),Vector3(27,80,23),finish(MARROW))
 			for j in 28:
 				var a := j*.057
 				var p := Vector3(d*(31+3*sin(i))*cos(a),-4+39*sin(a),z+4*sin(2*a+i))
-				bead(self,p,Vector3(6,7,6),finish(VIOLET),Vector3(0,0,d*a))
-				bead(self,p*.91+Vector3(0,0,p.z*.09),Vector3(.66,3,.67),finish(ROSE,.75),Vector3(0,0,d*a))
+				var swell := 1.+.32*sin(i*2+a*5+d)
+				bead(self,p,Vector3(7*swell,9,8*swell),finish(VIOLET if i%3 else MARROW),Vector3(0,0,d*a))
+				if i%3 == 1 or j%6 == 0:
+					bead(self,p*.86+Vector3(0,0,p.z*.14),Vector3(.51,2.8,.49),finish(ROSE,.42),Vector3(0,0,d*a))
 		for i in 330:
 			bead(self,Vector3(d*rng.randf_range(2,30),rng.randf_range(3,29),rng.randf_range(-157,6)),Vector3.ONE*rng.randf_range(.04,.21),finish(PEARL,2))
 		for z in [-14,-34,-56,-74,-99,-129]:
@@ -227,7 +233,7 @@ func _cells() -> void:
 			part(wing,ball,Vector3(d*length*.41,0,.82),Vector3(length*.86,.21,.24),finish(ICE,1.5))
 			for k in 5:
 				part(wing,ball,Vector3(d*length*(.31+k*.11),.18,.1),Vector3(.2,.11,.68),finish(PEARL,1.5))
-	# Four scars along the underside. Each mended flower sends one to sleep.
+	# Two scars close together on each new pulse.
 	for i in 4:
 		var p := Vector3((i-1.5)*.89,-.89,1.78-.19*absf(i-1.5))
 		var collar := part(keeper,ring,p,Vector3.ONE*.41,finish(INK))
@@ -283,11 +289,16 @@ func animate(dt: float, state: Game) -> void:
 	var rate: float = [0.59,.69,.88,.64][state.stage]
 	var before := floori(clock)
 	clock += dt*rate
-	if floori(clock) != before and pulse.is_inside_tree():
+	var fourth := state.healed*.25
+	var strength := fourth if floori(clock)%4 == 3 else 1.
+	floor_mat.set_shader_parameter("heart_time",clock)
+	floor_mat.set_shader_parameter("fourth",fourth)
+	if floori(clock) != before and strength > 0 and pulse.is_inside_tree():
 		pulse.pitch_scale = rate/.76
+		pulse.volume_db = -12.+linear_to_db(strength)
 		pulse.play()
 	var phase := fmod(clock,1.0)
-	var beat := exp(-phase*13)+.65*exp(-absf(phase-.236)*21)
+	var beat := strength*(exp(-phase*13)+.65*exp(-absf(phase-.236)*21))
 	heart.scale = Vector3(1+.066*beat,1-.045*beat,1+.09*beat)
 	beacon.light_energy = 3+beat*6
 	beacon.light_color = Color(ICE if state.stage == 3 else ROSE)

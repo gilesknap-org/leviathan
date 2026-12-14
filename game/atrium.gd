@@ -9,6 +9,10 @@ var bead := SphereMesh.new()
 var batches := {}
 var sweeps := {}
 var counts := {}
+var skin: ShaderMaterial
+var fringe: ShaderMaterial
+var lantern_bell := Node3D.new()
+var lifted := false
 var heart := Node3D.new()
 var pulse: OmniLight3D
 var elapsed := 0.0
@@ -23,6 +27,7 @@ var lilac := finish("b999ff", 0.1, 2.7)
 var rose := finish("ff526a", 0.1, 3.5)
 var wall := finish("211d3c", 0.05)
 var frond := finish("28b697", 0.12, .23)
+var garnet := finish("8e2837",.13,.14)
 var scarlet := finish("ef5845", 0.12, .27)
 var fin := finish("166478", 0.2)
 var bone: ShaderMaterial
@@ -60,6 +65,8 @@ func _ready() -> void:
 	vault()
 	choir()
 	sanctum()
+	jaw()
+	lantern()
 	for mesh: Mesh in batches:
 		for mat: Material in batches[mesh]:
 			var items: Array = batches[mesh][mat]
@@ -82,7 +89,10 @@ func _ready() -> void:
 		node.material_override = mat
 		if mat in [nerve, silk, mint, lilac, amber, rose, flame]:
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		if mat == flame:
+		if mat in [skin,fringe]:
+			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			lantern_bell.add_child(node)
+		elif mat == flame:
 			heart.add_child(node)
 		else:
 			add_child(node)
@@ -91,6 +101,10 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	elapsed += delta
+	var rise := 3. if lifted else 0.
+	lantern_bell.position.y = move_toward(lantern_bell.position.y,7.74+rise+.27*sin(elapsed*.77),delta*1.45)
+	lantern_bell.rotation.y = elapsed*.095
+	lantern_bell.rotation.z = .089*sin(elapsed*.74)
 	var beat := pow(maxf(0.0, cos(elapsed*2.65)), 5.0)
 	heart.scale = Vector3.ONE * (1.0 + 0.085*beat)
 	heart.position.y = 9.0 + 0.45*sin(elapsed*0.76)
@@ -219,7 +233,7 @@ func atmosphere() -> void:
 	void vertex(){local=VERTEX;}
 	void fragment(){
 		float d=max(0.,dot(NORMAL,VIEW));
-		ALBEDO=vec3(.23,.79,1.)*(.8+.2*sin(TIME+local.y*6.));
+		ALBEDO=vec3(.23,.79,1.)*(.6+.19*sin(TIME+local.y*6.));
 		ALPHA=.26*d*d*smoothstep(-.5,.12,local.y);
 	}""")
 	pollen = paint("""
@@ -247,6 +261,13 @@ func causeway() -> void:
 		shaft.shadow_enabled = true
 		add_child(shaft)
 		lamp(Vector3(-4,6,z+2),light,2.8,18)
+		if i == 0:
+			lamp(Vector3(-5,2.85,2),"ffb369",4.2,10)
+			lamp(Vector3(5,2.85,2),"ffe2a3",3.7,10)
+			lamp(Vector3(0,3,-9.5),"ff9749",2.95,12)
+			lamp(Vector3(0,1.2,-15.7),"ffc26a",1.93,8)
+			lamp(Vector3(-2,1.1,-21.6),"54ebcf",.98,8)
+		lamp(Vector3(0,4.75,-10),"ff8b4f",1.6,9)
 		lamp(Vector3(7,3,z-5),["46ffef","529aff","ff7f65"][i],2.5,14)
 		lamp(Vector3(0,4,z-15),light,1.55,13)
 		var length := 10 if i == 2 else 12
@@ -303,7 +324,7 @@ func vault() -> void:
 				piece(blocks,brass,p,Vector3(1.9,.42,1.95))
 				piece(blocks,lilac if j%3==0 else mint,p-Vector3(s*.9,4,0),Vector3(.05,6,.125))
 		for j in 15:
-			var z := 16.0-j*9.3+s*1.3
+			var z := 14.0-j*8.1+s*1.3-6.5*floorf(j/5.)
 			var span := 18.0+2.8*cos(j*1.34)
 			var high := 25.0+3.6*sin(j*.85)
 			var path := PackedVector3Array()
@@ -396,6 +417,95 @@ func garden(p: Vector3, s: int) -> void:
 		if j%3==0:
 			piece(bead,mint,p+d,Vector3(.24,.64,.24))
 
+# A single low bell. Its skin, folded lantern and trailing filaments share
+# one contraction while the longer tips follow the current a beat later.
+func lantern() -> void:
+	var current := """
+	void vertex(){
+		float t=TIME*1.65;
+		float length_below=max(0.,-VERTEX.y);
+		VERTEX.xz*=1.+.065*sin(t-.43*VERTEX.y);
+		VERTEX.x+=.13*length_below*sin(t-.8*length_below+VERTEX.z*.4);
+	}"""
+	skin = paint(current + """
+	void fragment(){
+		float rim=pow(1.-abs(dot(NORMAL,VIEW)),2.);
+		ALBEDO=vec3(.02,.52,.49);
+		EMISSION=vec3(.015,.65,.72)*(.56+rim*1.8);
+		ALPHA=.32+.56*rim;
+	}""")
+	fringe = paint(current + """
+	void fragment(){
+		float edge=pow(1.-abs(dot(NORMAL,VIEW)),2.);
+		ALBEDO=COLOR.rgb*.045;
+		ROUGHNESS=.72;
+		EMISSION=pow(COLOR.rgb,vec3(2.2))*(.14+.67*edge+COLOR.a*.24);
+	}""")
+	var dome := PackedVector3Array()
+	var width := PackedFloat32Array()
+	for j in 21:
+		var a := j*PI/40
+		dome.append(Vector3.UP*2.26*sin(a))
+		width.append(.008+3.16*cos(a))
+	tube(skin,dome,width,1.,64)
+	for i in 18:
+		var a := TAU*i/18
+		var d := Vector3(sin(a),0,cos(a))
+		var vein := PackedVector3Array()
+		for j in 13:
+			var b := j*PI/24
+			vein.append(d*3.18*cos(b)+Vector3.UP*2.28*sin(b))
+		tube(fringe,vein,[.023],1,5,Color("9af5e9"))
+		var fold := PackedVector3Array()
+		var widths := PackedFloat32Array()
+		for j in 17:
+			var t := j*PI/16
+			var radius := 1.81*pow(maxf(.001,sin(t)),.77)
+			widths.append(.018+.12*radius)
+			fold.append(d.rotated(Vector3.UP,.36*t)*radius+Vector3.UP*(1.75*cos(t)+.12))
+		tube(fringe,fold,widths,.59,8,Color("ffaa4b") if i%2 else Color("da4824"))
+		var path := PackedVector3Array()
+		var span := 2.19+.8*sin(i*4.17)+.72*cos(i*2.7)
+		for j in 17:
+			var t := j/16.
+			path.append(d.rotated(Vector3.UP,t*.26)*(3.12-.94*t+.13*sin(t*7))+Vector3.DOWN*t*span)
+		tube(fringe,path,[.051,.048,.035,.025,.016],1,5,Color("64e8dc"))
+	var rim := PackedVector3Array()
+	for i in 181:
+		var a := TAU*i/180
+		rim.append(Vector3(3.14*sin(a),-.13+.14*cos(18*a),3.14*cos(a)))
+	tube(fringe,rim,[.083],1,6,Color("125664"))
+	for i in rim.size():
+		rim[i].y -= .072
+	tube(fringe,rim,[.038],1,6,Color("7ffff0"))
+	lantern_bell.position = Vector3(.28,7.74,-11.5)
+	add_child(lantern_bell)
+
+# A curtain behind the first crossing cuts the line of sight into the vault.
+# The red tree has already rooted in the mouths of the old pipes.
+func jaw() -> void:
+	for s: int in [-1,1]:
+		for j in 6:
+			var p := Vector3(s*(.85+j*2.18),28,-29.5+j*.6)
+			tube(wall,[p,p-Vector3.UP*11,p-Vector3.UP*19,Vector3(p.x,4.74+.64*j,p.z)],[2.8,2.34,1.8,.31],.57,12)
+		for n in 4:
+			var root := Vector3(s*(11.+.28*n),-3,-14.35-n*1.94)
+			var tip := root + Vector3(-s*(1.72+n*1.09),10.6+.91*n+s*.7,1.2)
+			var knee := tip+Vector3(s*1.36,-2.,0)
+			var branch := [root+Vector3(1.8*s,-9.,2),root,root+Vector3(-s*2.6,5.,0),knee,tip]
+			tube(brass,branch,[1.08,.6,.41,.23,.08],.84,8)
+			for j in 11:
+				var t := j/10.
+				var fork := tip.lerp(knee,t)
+				var end := fork+Vector3(s*3.25*sin(j*3.8+n+s),2.5-t+sin(s+j),1.34*cos(j*1.6))
+				tube(garnet,[fork,fork.lerp(end,.58)-Vector3.UP*.36,end],[.135,.072,.018],.7,6)
+				for k in 9:
+					var a := TAU*k/9+n
+					var d := Vector3(cos(a),.48+.37*sin(j+a),sin(a))*(.52+.54*absf(sin(k+j)))
+					var p := end-Vector3.UP*(k%3)*.24
+					tube(garnet if k%3 else scarlet,[p,p+d*.63+Vector3.UP*.19,p+d],[.016,.14,.006],.36,5)
+				piece(bead,amber,end,Vector3(.09,.31,.09))
+
 func choir() -> void:
 	silk = paint("""
 	render_mode cull_disabled;
@@ -410,12 +520,12 @@ func choir() -> void:
 		float rim=pow(1.-abs(dot(NORMAL,VIEW)),2.);
 		float flash=pow(.5+.5*sin(rest.y*3.4-TIME*2.+rest.z*.6),4.);
 		ALBEDO=COLOR.rgb*.15;
-		EMISSION=pow(COLOR.rgb,vec3(2.2))*(.32+rim*1.35+flash*.32+COLOR.a*.85);
+		EMISSION=pow(COLOR.rgb,vec3(2.2))*(.1+rim*.43+flash*.14+COLOR.a*.34);
 	}""")
 	for j in 19:
 		var s := 1 if j%2 else -1
 		var z := 4.0-j*5.45
-		var x := s*rng.randf_range(5.8,12.5)
+		var x := s*rng.randf_range(7.8,13.2)
 		var y := rng.randf_range(11.8,18.0)
 		var tint := Color("44fce9") if z > -20 else (Color("ca79ff") if z > -54 else Color("ffa857"))
 		var p := Vector3(x,y,z)
@@ -423,8 +533,6 @@ func choir() -> void:
 		if j%3 == 1:
 			for k in 3:
 				jelly(p+Vector3(-s*(k+1)*1.4, rng.randf_range(-3,2),2+k),rng.randf_range(.36,.68),tint)
-	# Two low drifters frame the view from the first bridges.
-	jelly(Vector3(-8.1,5.5,-18.8),1.32,Color("65fffb"))
 	jelly(Vector3(8.5,6.2,-51.5),1.51,Color("ef8fff"))
 
 func jelly(p: Vector3, r: float, tint: Color) -> void:
@@ -437,11 +545,11 @@ func jelly(p: Vector3, r: float, tint: Color) -> void:
 		bell.append(p+Vector3.UP*r*1.13*sin(a))
 		widths.append(r*(.005+cos(a)))
 	tube(silk,bell,widths,1,32,shade)
-	var fringe := PackedVector3Array()
+	var hem := PackedVector3Array()
 	for k in 81:
 		var a := TAU*k/80
-		fringe.append(p+r*Vector3(cos(a),.065*sin(a*10),sin(a)))
-	tube(silk,fringe,[r*.045],1,6,tint)
+		hem.append(p+r*Vector3(cos(a),.065*sin(a*10),sin(a)))
+	tube(silk,hem,[r*.045],1,6,tint)
 	for k in 10:
 		var a := TAU*k/10
 		var d := Vector3(cos(a),0,sin(a))

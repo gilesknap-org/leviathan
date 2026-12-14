@@ -32,7 +32,7 @@ func check_look(view: Node) -> void:
 	view._controller_look(Vector2.RIGHT,0.1)
 	assert(is_equal_approx(view.look.x,-1.695))
 
-func check_stamp() -> void:
+func check_stamp() -> bool:
 	var dial := preload("res://instruments.gd").new()
 	var size := Vector3(.04,.08,.17)
 	var frame := Basis(Vector3.UP,.43)
@@ -40,15 +40,19 @@ func check_stamp() -> void:
 	var arrays := dial._cast(Vector3.ZERO).mesh.surface_get_arrays(0)
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
-	assert(not vertices.is_empty())
+	var valid := not vertices.is_empty() and normals.size() == vertices.size()
 	for i in vertices.size():
 		var local := frame.inverse()*vertices[i]
 		var expected := frame*(local/(size*size)).normalized()
-		assert(normals[i].dot(expected) > .999)
+		valid = valid and normals[i].dot(expected) > .999
 	dial.free()
+	return valid
 
 func run() -> void:
-	check_stamp()
+	if not check_stamp():
+		push_error("Stretched beacon normals are incorrect")
+		quit(1)
+		return
 	var main := preload("res://main.tscn").instantiate()
 	root.add_child(main)
 	await process_frame

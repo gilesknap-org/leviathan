@@ -38,7 +38,7 @@ Adjust mouse and controller sensitivity independently while connected. Choose Re
 
 Connect the pad before launch. The join menu remembers the server address and has settings for bindings, volume, fullscreen, sensitivity, stick dead zone and vertical inversion. Entering a new address requires a keyboard.
 
-The eight-region server upgrades an older save in place as soon as it starts. Back it up first if you plan to return to an older version. You resume in your saved region, skipping any new regions that come before it. To keep an alpha playthrough separate, use `./Leviathan.x86_64 --headless -- --server --story --save=user://expansion.cfg` on the new host. Both clients and the server must be on the same build.
+Both clients and the server must use the same build. The story server upgrades an older save in place on startup. Back it up first if you plan to return to an older version. You resume in your saved region, skipping any new regions before it. Saves already in the original finale keep that ending. To play all 20 chapters while keeping your old save, start a new adventure with `./Leviathan.x86_64 --headless -- --server --story --save=user://expansion.cfg` using a filename you haven’t used before.
 
 Both players confirm before travelling to the next region. Progress saves on the host at checkpoints. Reconnect with your previous role. On Linux, stop the server with Ctrl+C. On Windows, the server runs in the background without a console. Keep its PowerShell session open and run `Stop-Process -InputObject $server` there to stop it. Calibration and story have separate saves. To replay without losing progress, add `--save=/absolute/path/new.cfg` after `--`. To clear role ownership while keeping progress, start the server once with `--reset-roles`.
 

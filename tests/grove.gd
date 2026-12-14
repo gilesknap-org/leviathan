@@ -51,16 +51,47 @@ func construction(saves: Array) -> void:
 		root.add_child(view)
 		var g := Grove.new()
 		view.build(g,role)
+		assert(not view.labels[0].visible and view.labels[2].visible and view.labels[3].visible)
+		assert(view.sleeper.visible and not view.guide.visible)
+		view.update(10.,g.checkpoint())
+		assert(view.labels[0].visible)
+		# Each gift lights its own membrane. Either partner can go first.
+		g.fed = 1 << role
+		view.update(.016,g.checkpoint())
+		assert(view.eggs[role].material_override.get_shader_parameter("warmth") == 1.)
+		assert(view.eggs[1-role].material_override.get_shader_parameter("warmth") == 0.)
+		g.fed = 3
+		g.stage = 1
+		view.update(.016,g.checkpoint())
+		assert(view.guide.visible and not view.sleeper.visible)
+		assert(view.origin.is_equal_approx(view.center(0,1.)))
+		assert(view.guide.position.distance_to(view.origin) < .2)
+		view.update(1.,g.checkpoint())
+		assert(view.eggs[0].position.x < 0. and view.eggs[1].position.x > 0.)
 		for save in saves:
 			g.apply(save)
 			var p := g.checkpoint()
 			view.update(.016,p)
+			if g.stage == 3 and not g.victory:
+				assert(view.labels[18].text == "Down" and view.labels[19].text == "Down")
 			for j in 3:
 				view.request_hint()
 				assert(view.caption() != "")
 			for i in Grove.CENTERS.size():
 				p[role] = Grove.CENTERS[i]
 				assert(view.prompt(p,"E") != "")
+		g = Grove.new()
+		view.data = g
+		g.stage = 1
+		for flight in 3:
+			g.flights = flight
+			view.update(.016,g.checkpoint())
+			assert(not view.caption().begins_with("HINT"))
+			view.request_hint()
+			assert("Follow the beam" in view.caption())
+			view.request_hint()
+			view.request_hint()
+			assert("Human at" in view.caption())
 		view.free()
 
 func mistakes() -> void:

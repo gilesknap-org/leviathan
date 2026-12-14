@@ -7,21 +7,32 @@ func _initialize() -> void:
 	run.call_deferred()
 
 func run() -> void:
+	for role in 2:
+		await mount_campaign(role)
+	await create_timer(.4).timeout
+	quit()
+
+func mount_campaign(role: int) -> void:
 	var main := preload("res://main.tscn").instantiate()
 	root.add_child(main)
 	var host := Session.new()
 	host.story = true
 	var client: Session = main.net
 	client.story = true
-	client.role = 1
+	client.role = role
 	client.present = 3
-	client.predicted = client.positions[1]
+	client.predicted = client.positions[role]
 	main.view.play()
 	for i in Campaign.REGIONS.size():
+		assert(not Campaign.title(i).strip_edges().is_empty())
+		for stage in 4:
+			assert(Campaign.music(i,stage) in range(5))
 		host.enter(i)
+		assert(host.packet().size()*4 < 1024)
+		assert(host.passage.snapshot()[0] == host.passage.stage)
 		client.unpack(host.packet())
 		client.positions = host.positions.duplicate()
-		client.predicted = client.positions[1]
+		client.predicted = client.positions[role]
 		await process_frame
 		await process_frame
 		assert(main.view.visible_region == i)
@@ -29,7 +40,33 @@ func run() -> void:
 		assert(client.passage.snapshot() == host.passage.snapshot())
 		main.view.echoes.request_hint()
 		await process_frame
+		assert(main.view.camera.position.is_finite())
+		assert(not main.view.echoes.caption().is_empty())
+		assert(main.view.score._listening == (Campaign.REGIONS[i] in ["whistle","cochlea"]))
+		if Campaign.REGIONS[i] == "grove":
+			var plaque: Label3D = main.view.echoes.labels[2]
+			assert(plaque.visible and plaque.scale.x > 1.)
+		if Campaign.REGIONS[i] == "cochlea":
+			client.passage.stage = 1
+			await process_frame
+			assert(main.view.score._listening)
+			client.passage.stage = 2
+			await process_frame
+			assert(not main.view.score._listening)
+		assert(main.view.chapter_card.get_rect().end.y <= main.view.narration.position.y)
 		if Campaign.REGIONS[i] == "prism":
+			var label: Label3D = main.view.role_markers.back()
+			var old_position: Vector3 = main.view.camera.position
+			main.view.camera.position = label.global_position + Vector3.BACK*.6
+			main.view._fit_signs()
+			assert(label.transparency == 1.)
+			assert(label.scale.x*label.font_size*label.pixel_size <= .049)
+			main.view.camera.position = label.global_position + Vector3.BACK*12
+			main.view._fit_signs()
+			assert(label.transparency == 0.)
+			assert(label.scale.is_equal_approx(Vector3.ONE))
+			main.view.camera.position = old_position
+		if role == 1 and Campaign.REGIONS[i] == "prism":
 			var view: Node = main.view
 			view.locate_until = Time.get_ticks_msec()+5000
 			view.partner.position = view.camera.position + Vector3(16,0,1)
@@ -50,8 +87,7 @@ func run() -> void:
 			game.stage = 3
 			area.update(.1,client.positions)
 			assert(not area.chart.visible)
-		print(i," scene mounted")
+		print(Campaign.REGIONS[i]," mounted for role ",role)
 	main.queue_free()
 	host.free()
-	await create_timer(.4).timeout
-	quit()
+	await process_frame

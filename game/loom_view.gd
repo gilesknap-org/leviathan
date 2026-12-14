@@ -32,6 +32,7 @@ var bridges: Array[Node3D] = []
 var pedals: Array[Node3D] = []
 var switches: Array[Node3D] = []
 var lamps: Array[MeshInstance3D] = []
+var unlit := TorusMesh.new()
 var barriers: Array[Node3D] = []
 var beacons: Array[Node3D] = []
 var time := 0.0
@@ -55,7 +56,8 @@ var flesh := metal("492b57",0.21)
 var cyan := metal("38fff3",0.1,2.1)
 var honey := metal("ffac40",0.12,2.4)
 var star := metal("acdfff",0.0,3.6)
-var ruby := metal("ff6578",0.1,1.5)
+var blue := metal("188bff",0.0,1.4)
+var ruby := metal("ff283a",0.0,1.4)
 var violet := metal("ae8cff",0.1,1.65)
 var slope := Basis(Vector3.RIGHT,-atan(Loom.SLOPE))
 
@@ -128,13 +130,13 @@ func beam(parent: Node3D, mat: Material, a: Vector3, b: Vector3, width: float) -
 	var up := Vector3.RIGHT if absf(dir.y)>0.98 else Vector3.UP
 	piece(parent,box,mat,(a+b)/2,Vector3(width,width,a.distance_to(b)),Basis.looking_at(dir,up))
 
-func light(p: Vector3, color: Color, energy: float, reach: float) -> void:
+func light(p: Vector3, color: Color, energy: float, reach: float, parent: Node3D = self) -> void:
 	var lamp := OmniLight3D.new()
 	lamp.position = p
 	lamp.light_color = color
 	lamp.light_energy = energy
 	lamp.omni_range = reach
-	add_child(lamp)
+	parent.add_child(lamp)
 
 func build(state: Loom, player_role: int) -> void:
 	data = state
@@ -142,9 +144,14 @@ func build(state: Loom, player_role: int) -> void:
 	rng.seed = 7521
 	ball.radial_segments = 16
 	ball.rings = 8
+	unlit.inner_radius = .26
+	unlit.outer_radius = .51
+	# Keep the lamps distinct even beside the orrery's sun.
+	blue.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ruby.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	last_records = data.records
 	sky()
-	for f in 6:
+	for f in data.flights:
 		orrery(f)
 		for side in 2:
 			deck(f,side)
@@ -163,11 +170,11 @@ func sky() -> void:
 	env.background_color = Color("040821")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("a6cfff")
-	env.ambient_light_energy = 0.68
+	env.ambient_light_energy = 0.42
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.glow_enabled = true
 	env.glow_intensity = 1.0
-	env.glow_bloom = 0.08
+	env.glow_bloom = 0.0
 	env.fog_enabled = true
 	env.fog_density = 0.009
 	env.fog_light_color = Color("112454")
@@ -315,21 +322,25 @@ func deck(f: int, side: int) -> void:
 		switches.append(toggle)
 		ring(toggle,honey,Vector3.ZERO,.9,.038)
 		for j in i+1:
-			piece(toggle,box,honey,Vector3((j-i*.5)*.32,0,0),Vector3(.15,.05,.68))
+			piece(dial,box,honey,Vector3((j-i*.5)*.32,.07,0),Vector3(.15,.05,.68))
 	# Each teller faces its own walker and shows both sets of spans.
-	var board := group(self,at(Vector2(x,z-3.34),1.85))
+	var board := group(self,at(Vector2(x,z-4.6),1.85))
 	for col in 2:
+		var centre := Vector3((col*2-1)*1.28,.11,-.16)
+		piece(board,box,brass,centre,Vector3(2.38,1.18,.17))
+		piece(board,box,dark,centre+Vector3.BACK*.05,Vector3(2.3,1.10,.16))
+		piece(board,box,honey if col==0 else cyan,centre+Vector3(0,-.54,.22),Vector3(2.1,.035,.03))
 		for j in 3:
 			var q := Vector3((col*2-1)*(.55+j*.73),0,0)
 			ring(board,brass,q,.31,.058,Basis(Vector3.RIGHT,PI/2))
 			var lamp := MeshInstance3D.new()
-			lamp.mesh = ball
+			lamp.rotation.x = PI/2
 			lamp.position = q
 			lamp.scale = Vector3.ONE*.43
 			board.add_child(lamp)
 			lamps.append(lamp)
 			for k in j+1:
-				piece(board,box,gold,q+Vector3((k-j*.5)*.10,.48,0),Vector3(.047,.18,.05))
+				piece(board,box,gold,q+Vector3((k-j*.5)*.13,.49,0),Vector3(.067,.20,.05))
 	piece(board,box,brass,Vector3(0,-.38,0),Vector3(5,.09,.09))
 	barriers.append(board)
 
@@ -367,13 +378,17 @@ func turn(f: int, side: int, t: int) -> void:
 	for sx in [-1,1]:
 		for sz in [-1,1]:
 			beam(pad,honey,Vector3(sx*.51,0,0),Vector3(0,0,sz*.51),.08)
-	var gong := group(pad,Vector3.UP*1.18,Basis(Vector3.RIGHT,PI/2),.9)
-	ring(gong,gold,Vector3.ZERO,.51,.048)
-	piece(gong,box,honey,Vector3.ZERO,Vector3(.44,.44,.44),Basis(Vector3.UP,PI/4))
-	light(at(p,2),Color("ffad48"),2.4,5)
+	# A suspended diamond faces both the approach and the walk across the bend.
+	var gong := group(pad,Vector3.UP*1.2,slope.inverse())
+	for sign_y in [-1,1]:
+		for axis in [Vector3.RIGHT,Vector3.LEFT,Vector3.FORWARD,Vector3.BACK]:
+			beam(gong,honey,Vector3.UP*.78*sign_y,axis*.46,.067)
+	var jewel := group(gong,Vector3.ZERO,Basis.IDENTITY,.9)
+	piece(jewel,box,gold,Vector3.ZERO,Vector3.ONE*.38,Basis(Vector3.BACK,PI/4))
+	light(Vector3.UP*2,Color("ffad48"),2.4,5,pad)
 
 func sea() -> void:
-	var z := -Loom.RUN*6
+	var z := -Loom.RUN*data.flights
 	var pier := group(self,at(Vector2(0,z)),slope)
 	for j in 33:
 		var w := maxf(3.55,19.4-maxf(0,j-8)*1.15)
@@ -416,12 +431,15 @@ func update(delta: float, players: PackedVector2Array) -> void:
 		last_flight = data.flight
 		last_locked = data.locked()
 		hint = -1
-		say(STORY[last_flight],11)
+		if data.stage == 3:
+			say("ROBOT   /   I can hear gears turning beneath the water. Two of them.",9)
+		else:
+			say(STORY[last_flight],11)
 	elif last_locked != data.locked():
 		last_locked = data.locked()
 		hint = -1
 		if last_locked and until <= time:
-			say("Six bells ring together. The brass catches slide home.",4)
+			say("Six bells ring together. The first bridges rise.",4)
 	if last_records != data.records:
 		last_records = data.records
 		if data.stage < 3:
@@ -430,16 +448,19 @@ func update(delta: float, players: PackedVector2Array) -> void:
 		spinners[i].rotate_object_local(Vector3.UP,delta*speeds[i])
 	var refresh := last_bits != data.pressed+64*data.flight
 	last_bits = data.pressed+64*data.flight
-	for f in 6:
+	for f in data.flights:
 		var bits := data.tuning(f)
 		var done := f < data.flight or (f == data.flight and data.locked())
 		for side in 2:
 			var index := f*2+side
 			var board := barriers[index]
-			board.position.y = data.height(Vector2(0,-f*Loom.RUN-3.34)) + (4.2 if done else 1.85)
+			board.position.y = board.position.z*Loom.SLOPE + (4.2 if done else 1.85)
 			if refresh:
 				for j in 6:
-					lamps[index*6+j].material_override = cyan if bits & (1<<j) else ruby
+					var lamp := lamps[index*6+j]
+					var lit := bool(bits & (1<<j))
+					lamp.mesh = ball if lit else unlit
+					lamp.material_override = blue if lit else ruby
 			for j in 3:
 				var k := index*3+j
 				switches[k].visible = not done and not (f == data.flight and data.pressed & (1<<(side*3+j)))
@@ -464,11 +485,18 @@ func request_hint() -> void:
 		if hint == 0:
 			say("The lit arrows mark your next crossing. Look sideways at each bend.")
 		elif hint == 1:
-			say("Walk through the floating gold diamonds. Each releases your partner’s next bridge.")
+			if not data.released(data.flight,role,0) or not data.released(data.flight,role,1):
+				say("Each floating gold diamond raises your partner’s next bridge. Walk through yours.")
+			elif not data.released(data.flight,1-role,0) or not data.released(data.flight,1-role,1):
+				say("Your partner’s gold diamond raises your bridge. Tell them which span is still down.")
+			else:
+				say("Each bridge leads to a wide landing. Walk across it to the next blue arrow.")
 		else:
 			say(route_text(local_pos))
 	elif hint == 0:
-		say("The left three lights belong to the human. The right three belong to the robot. Turn all six blue.")
+		say("Human lamps on the left, robot on the right. Count from the centre. Which are still red rings?")
+	elif hint == 1 and data.flights == Loom.INTRO and data.flight == 1:
+		say("Only Low flips your partner’s first lamp. Middle and High overlap and echo back. Compare both banks.")
 	elif hint == 1:
 		say([
 			"Your floor keys flip your partner’s lights. The marks count outwards from the centre.",
@@ -485,37 +513,49 @@ func request_hint() -> void:
 	guidance = true
 
 func caption() -> String:
-	return line if until > time else ""
+	if until <= time:
+		return ""
+	if guidance and hint == 2 and data.stage < 3 and data.locked():
+		return route_text(local_pos)
+	return line
 
 func route_text(pos: Vector2) -> String:
 	var d := -pos.y-data.flight*Loom.RUN
+	if d > Loom.START[2]-.32 and not data.released(data.flight,role,1):
+		return "Go back across the last bridge   /   Your gold diamond still holds your partner’s bridge"
 	for s in 3:
 		if d > Loom.START[s]+6.32:
 			continue
 		if s > 0:
 			if not data.released(data.flight,role,s-1):
-				return "Release their bridge   /   Walk through the gold diamond on your "+("left" if data.catch_point(data.flight,role,s-1).x < pos.x else "right")
+				var pad := data.catch_point(data.flight,role,s-1)
+				return "Raise their bridge   /   Walk through the gold diamond "+lane_text(pad.x)
 			if not data.released(data.flight,1-role,s-1):
 				return "Your bridge is held   /   Ask your partner to find their gold diamond"
-		var dx := data.track(data.flight,role,s)-pos.x
-		if absf(dx) > 1.45:
-			return "Follow the blue arrows   /   Next crossing to your "+("left" if dx<0 else "right")
+		var x := data.track(data.flight,role,s)
+		if absf(x-pos.x) > 1.45:
+			return "Follow the blue arrows   /   Next bridge "+lane_text(x)
 		return "Cross the starlit bridge   /   %d of 3" % (s+1)
 	return "Meet on the next terrace"
+
+func lane_text(x: float) -> String:
+	if absf(x) == data.lane(1,1):
+		return "in the middle"
+	return "by the central gap" if absf(x) < data.lane(1,1) else "at the outer edge"
 
 func prompt(players: PackedVector2Array, key: String) -> String:
 	var pos := players[role]
 	if data.stage == 3:
-		return "The floodline" if data.victory else "Rejoin your companion   /   Reach the water together"
+		return "The clock entrance" if data.victory else "Rejoin your companion   /   Reach the water together"
 	if not (data.records & (1<<data.flight)) and pos.distance_to(data.recorder(data.flight,role)) < 1.8:
 		return "[ %s ]   Listen to Iri’s field recorder" % key
 	if data.locked():
 		return route_text(pos)
 	var i := data.nearest(role,pos)
 	if i < 0:
-		return "Star loom   /   %d of 6     ·     Play the gold floor keys to turn all six lights blue" % (data.flight+1)
+		return "Star loom   /   %d of %d     ·     Play the gold floor keys to turn all six lights blue" % [data.flight+1,data.flights]
 	var changes := PackedStringArray()
-	var chord: int = Loom.CHORDS[data.flight][role*3+i]
+	var chord := data.chord(data.flight,role*3+i)
 	for side in 2:
 		var ids := PackedStringArray()
 		for j in 3:

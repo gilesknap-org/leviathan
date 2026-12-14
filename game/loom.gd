@@ -10,18 +10,25 @@ const PATHS := [
 	[[1,0,2], [2,1,0]], [[0,2,1], [1,0,2]],
 	[[2,1,0], [0,2,1]], [[1,2,0], [2,0,1]]
 ]
-# Bits 0..2 represent the human's spans, 3..5 the robot's. In the last
-# chamber a sympathetic vibration also flips one of the local spans.
+# Bits 0..2 represent the human's spans, 3..5 the robot's.
 const CHORDS := [
 	[8,16,32,1,2,4], [32,8,16,2,4,1],
 	[24,48,32,3,6,4], [48,40,16,5,3,1],
 	[25,48,32,3,6,36], [49,40,16,5,3,17]
 ]
+# In the short descent Low touches the other bank's first two lamps.
+# Middle and High overlap on their third and echo back to our third
+# and second respectively. Keep SCORE unchanged so saved locks hold.
+const DUET := [24,52,34,3,38,20]
 const SCORE := [0b011101,0b110011,0b101011,0b111101,0b110111,0b111111]
 const NOTES := ["Low", "Middle", "High"]
 var stage := 0
 var victory := false
 var health := PackedInt32Array([4,4])
+# Two crossings introduce the clock. Old saves already on a later flight
+# retain their original six-flight geometry through the end of this region.
+const INTRO := 2
+var flights := INTRO
 var flight := 0
 var pressed := 0
 var catches := 0
@@ -33,6 +40,7 @@ func snapshot() -> PackedInt32Array:
 func apply(data: PackedInt32Array) -> void:
 	stage = data[0]
 	flight = data[1]
+	flights = PATHS.size() if flight > INTRO or (flight == INTRO and stage != 3) else INTRO
 	pressed = data[2]
 	catches = data[3]
 	records = data[4]
@@ -72,6 +80,9 @@ func nearest(role: int, pos: Vector2) -> int:
 func locked() -> bool:
 	return stage == 3 or pressed == SCORE[flight]
 
+func chord(f: int, key: int) -> int:
+	return DUET[key] if flights == INTRO and f == 1 else CHORDS[f][key]
+
 func tuning(f: int) -> int:
 	if f < flight:
 		return 63
@@ -79,10 +90,12 @@ func tuning(f: int) -> int:
 	var result := 63
 	for i in 6:
 		if diff & (1<<i):
-			result ^= CHORDS[f][i]
+			result ^= chord(f,i)
 	return result
 
 func needs_catch(f: int, turn: int) -> bool:
+	if flights == INTRO:
+		return f == 1 and turn == 1
 	return f >= 4 or (f >= 2 and turn == f%2)
 
 func released(f: int, role: int, turn: int) -> bool:
@@ -116,21 +129,21 @@ func tick(players: PackedVector2Array) -> void:
 				catches |= 1<<(role*2+t)
 	if maxf(players[0].y,players[1].y) < -RUN*(flight+1)+3.45:
 		flight += 1
-		stage = flight >> 1
+		stage = 3 if flight == flights else flight >> 1
 		pressed = 0
 		catches = 0
 
 func valid(p: Vector2, role: int) -> bool:
 	var d := -p.y
 	var x := p.x*(-1 if role == 0 else 1)
-	if d > RUN*6+4:
-		return stage == 3 and d <= RUN*6+28 and absf(x) <= maxf(3.2,19-(d-RUN*6-4)*1.15)
+	if d > RUN*flights+4:
+		return stage == 3 and d <= RUN*flights+28 and absf(x) <= maxf(3.2,19-(d-RUN*flights-4)*1.15)
 	if x < 1.1 or x > 18.9 or d < -10:
 		return false
 	if d < 0:
 		return true
 	var f := floori(d/RUN)
-	if f >= 6:
+	if f >= flights:
 		return true
 	d -= f*RUN
 	for s in 3:
@@ -166,6 +179,12 @@ func probe(role: int, players: PackedVector2Array) -> Vector3:
 		for i in 3:
 			if (pressed^SCORE[flight]) & (1<<(role*3+i)):
 				return steer(pos,console(flight,role,i),true)
+	# A partner may have opened our last span before we stepped on their catch.
+	if d >= START[2]-.32 and not released(flight,role,1):
+		var x := track(flight,role,2)
+		if d >= START[2]+6.32 and absf(pos.x-x) > .5:
+			return steer(pos,Vector2(x,-flight*RUN-34))
+		return steer(pos,Vector2(x,-flight*RUN-23.5))
 	for s in 3:
 		var start: float = START[s]
 		if d >= start+7.9:

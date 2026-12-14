@@ -12,6 +12,8 @@ const Echoes = preload("res://echoes.gd")
 var echoes: Node3D
 var visible_region := -1
 var chapter_card := Label.new()
+var signs: Array[Label3D] = []
+var role_markers: Array[Label3D] = []
 var transition_time := 0.0
 var atrium: Node3D
 var narration := Label.new()
@@ -88,11 +90,10 @@ func start(session: Session, args: Dictionary) -> void:
 	layer.add_child(stats)
 	stats.position = Vector2(24, 18)
 	layer.add_child(chapter_card)
-	chapter_card.set_anchors_and_offsets_preset(Control.PRESET_HCENTER_WIDE)
-	chapter_card.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	chapter_card.offset_top = -130
+	chapter_card.position = Vector2(24,40)
 	chapter_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	style_label(chapter_card,32)
+	style_label(chapter_card,21)
+	chapter_card.add_theme_color_override("font_color", Color("ffdfa3"))
 	chapter_card.hide()
 	net.sounded.connect(_note)
 	capture = args.get("--capture", "")
@@ -198,8 +199,12 @@ func make_menu() -> void:
 	col.add_child(leave)
 
 func _capture_after_switch() -> void:
-	if active and not adjusting and get_window().has_focus() and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if not active or adjusting or not get_window().has_focus():
+		return
+	# A failed X11 grab can leave Godot reporting capture. Force a fresh grab.
+	if DisplayServer.get_name() == "X11":
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _slider(parent: Control, slider: HSlider, title: String, low: float, high: float, initial: float) -> void:
 	var label := Label.new()
@@ -248,6 +253,8 @@ func menu(text: String) -> void:
 	active = false
 	visible_region = -1
 	chapter_card.hide()
+	signs.clear()
+	role_markers.clear()
 	if atrium:
 		remove_child(atrium)
 		atrium.queue_free()
@@ -334,14 +341,42 @@ func _enter_region() -> void:
 		atrium = Session.Campaign.scenery(net.chapter)
 		add_child(atrium)
 		echoes = atrium
+	# A rejoining holder may be far from the chapter's default checkpoint.
+	if "rendered_players" in echoes:
+		echoes.rendered_players = net.positions.duplicate()
+		echoes.rendered_players[net.role] = net.predicted
 	echoes.build(net.passage,net.role)
+	signs.clear()
+	role_markers.clear()
+	for label: Label3D in atrium.find_children("*","Label3D",true,false):
+		# Some chapters scale the sign and its backing together and hide it at reach.
+		if label.is_in_group("distance_scaled_signs"):
+			continue
+		if label.billboard == BaseMaterial3D.BILLBOARD_ENABLED and not label.fixed_size:
+			signs.append(label)
+			if label.text in NAMES:
+				role_markers.append(label)
 	look = Vector2.ZERO
 	camera.position = eye()
 	if partner:
 		partner.position = world(net.positions[1-net.role])
 	transition_time = 3.8
-	chapter_card.text = "—   %02d    /    %s   —" % [net.chapter+1,Session.Campaign.TITLES[net.chapter]]
+	chapter_card.text = "%02d    /    %s" % [mini(net.chapter+1,Session.Campaign.ROUTE.size()),Session.Campaign.title(net.chapter)]
 	chapter_card.show()
+
+# Cap billboard text at roughly 5% of the screen height. Use forward depth
+# so a sign at the edge of the view stays the same size as one in the centre.
+func _fit_signs() -> void:
+	var forward := -camera.global_basis.z
+	for marker in role_markers:
+		var distance := camera.global_position.distance_to(marker.global_position)
+		marker.transparency = 1. - smoothstep(.9,1.65,distance)
+	for label in signs:
+		var depth := forward.dot(label.global_position-camera.global_position)
+		var height := label.font_size*label.pixel_size
+		var factor := clampf(depth*.08/height,.001,1.)
+		if not is_equal_approx(label.scale.x,factor):
+			label.scale = Vector3.ONE*factor
 
 func eye() -> Vector3:
 	return world(net.predicted) + Vector3.UP*Body.EYES[net.role]
@@ -393,7 +428,10 @@ func _input(event: InputEvent) -> void:
 	if not event.is_pressed() or event.is_echo():
 		return
 	if event is InputEventMouseButton:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			_capture_after_switch()
+		elif Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if echoes and controls.pressed(event,5):
 		echoes.request_hint()
 	elif controls.pressed(event,4):
@@ -486,7 +524,7 @@ func _process(delta: float) -> void:
 		chapter_card.visible = transition_time > 0
 	var i := net.role
 	var other := 1-i
-	var blend := 1.0-exp(-18.0*delta)
+	var blend := Body.motion_blend(delta)
 	var distance := camera.position.distance_to(eye())*blend
 	walked += distance
 	if walked > (1.12 if i == 1 else 1.75):
@@ -514,12 +552,18 @@ func _process(delta: float) -> void:
 	stats.text = "%s    /    %s    /    %d fps" % [NAMES[i], device, Engine.get_frames_per_second()]
 	var key := controls.binding(4 if pad<0 else 6)
 	if echoes:
+		# Attach props to the visible pair. Prompts and hints use server positions.
+		if "rendered_players" in echoes:
+			echoes.rendered_players[i] = Vector2(camera.position.x,camera.position.z)
+			echoes.rendered_players[other] = Vector2(partner.position.x,partner.position.z)
 		echoes.update(delta, net.positions)
+		_fit_signs()
 		narration.text = echoes.caption()
 		stats.text = "Hint   " + controls.binding(5 if pad<0 else 7)
 		if pad < 0 or JOY_BUTTON_DPAD_UP not in controls.keys.slice(6):
 			stats.text += "       Find partner   " + ("Middle mouse" if pad < 0 else "D-pad up")
-		score.set_stage(Session.Campaign.music(net.chapter,net.passage.stage))
+		var listening: bool = Session.Campaign.listening(net.chapter,net.passage.stage)
+		score.set_stage(Session.Campaign.music(net.chapter,net.passage.stage),listening)
 	var color: String = ["amber", "jade"][i]
 	var close := net.predicted.distance_to(Session.PADS[i]) < 2.2
 	stats.text += "       Settings   " + ("Esc" if pad < 0 else "Start")
