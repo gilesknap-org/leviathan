@@ -165,6 +165,8 @@ func update(delta: float, players: PackedVector2Array) -> void:
 		label.text = title(n)
 		if data.stage == 1 and role == 1 and Aerie.JAMMED[data.shelf-1] == n:
 			label.text += "  ×"
+		if data.stage == 2 and data.nearest(role,players[role]) == n:
+			label.text += "  •"
 		if data.selected[role] == n:
 			label.text += "  •"
 		label.modulate = Color.WHITE if data.selected[role] == n else Color("fff0c2")
@@ -234,7 +236,7 @@ func request_hint() -> void:
 	elif hint == 2:
 		line += ["Tell your partner their note. They can read yours.",
 			"Tell each other the target and sealed vent. Add one weight from each side.",
-			"Pair the bracketed voice (H or R) with the bracketed note. Only that voice plays.",
+			"Pair the bracketed voice (H or R) with the bracketed note. The other voice stands on the opposite pitch.",
 			"Each take a handle and walk apart. Both lines must stretch out at once. There’s no timer."][data.stage]
 	elif data.stage == 3:
 		var side := 1-role if taut & (1<<role) else role
@@ -243,7 +245,8 @@ func request_hint() -> void:
 		else:
 			line += NAMES[side]+", walk out to your named cleat on the deck and stay there."
 	elif data.stage == 2:
-		line += NAMES[data.turn()]+" plays "+title(data.answer(data.turn()))+"."
+		var n := data.answer(data.turn())
+		line += NAMES[data.turn()]+" plays "+title(n)+". "+NAMES[1-data.turn()]+" stands on "+title(2-n)+"."
 	else:
 		var side := 1-role if data.selected[role] == data.answer(role) else role
 		var n := data.answer(side)
@@ -281,6 +284,14 @@ func prompt(players: PackedVector2Array, key: String) -> String:
 	if i < data.shelf:
 		return "Gliding on the updraft" if d>16 else "Wind rising   /   Walk between the two bright posts"
 	var n := data.nearest(role,p)
+	if data.stage == 2:
+		var held := data.nearest(1-role,players[1-role])
+		var action := "Low pairs with High   ·   Mid pairs with Mid"
+		if n >= 0 and held == 2-n:
+			action = use+"Play "+title(n) if role == data.turn() else "Damping "+title(n)+"   ·   Hold here"
+		elif n >= 0:
+			action = "Stand opposite each other   ·   "+title(n)+" pairs with "+title(2-n)
+		return clue()+"\n"+action
 	var action := "Approach a string"
 	if n >= 0:
 		action = use+"Play "+title(n)
