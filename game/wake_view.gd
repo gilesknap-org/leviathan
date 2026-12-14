@@ -1,6 +1,7 @@
 extends Node3D
 
 const Wake = preload("res://wake.gd")
+const Lantern = preload("res://passage_lantern.gd")
 const INTRO := [
 	"IRI    /    If you can hear me, keep her facing the sunrise. We’re on the other side.",
 	"HUMAN    /    That was its own shutter.   ROBOT    /    Listen. It’s learning our tune.",
@@ -23,6 +24,7 @@ const LINK := [
 	"Each rail moves the opposite hinge. Match the reach of your own print to your hinge.",
 	"Both voices carry from the last stretch. Either can begin."
 ]
+var visitor: Lantern
 var w: Wake
 var role: int
 var rendered_players := PackedVector2Array()
@@ -66,9 +68,25 @@ func build(state: Wake, player: int) -> void:
 	answer.volume_db = -3.
 	update(0.,w.checkpoint())
 
+func homecoming() -> void:
+	# A late arrival reads the same state as a pair who watched the approach.
+	if not visitor:
+		visitor = Lantern.new()
+		add_child(visitor)
+		visitor.build(w.keepsake)
+	var arrival := smoothstep(1080.,1690.,art.home_ticks)
+	var depart := smoothstep(1880.,2200.,art.home_ticks)
+	visitor.visible = arrival > 0
+	visitor.scale = Vector3.ONE*1.63
+	visitor.position = Vector3(17.*(1.-arrival)+6.*depart,
+		-6.+10.4*arrival+.49*sin(art.clock*1.38),-61.+20.*arrival-5.*depart)
+	visitor.swim(art.clock)
+
 func update(delta: float, positions: PackedVector2Array) -> void:
 	players = positions.duplicate()
 	art.perform(w,players if rendered_players.is_empty() else rendered_players,delta)
+	if w.keepsake and w.stage == Wake.HOME and w.song == 6:
+		homecoming()
 	remaining -= delta
 	var next := [w.stage,w.last,w.misses,w.voices,w.first,w.parked,w.bed,w.hauling,
 		w.prints[0],w.prints[1],w.run > 0,w.sheltered(players[0]),w.sheltered(players[1])]
@@ -140,6 +158,13 @@ func caption() -> String:
 		if hint == 1:
 			return LINK[w.stage]
 		return help()
+	if w.keepsake and w.stage == Wake.HOME and w.song == 6:
+		if w.home >= 1650 and w.home < 1980:
+			if w.keepsake == Lantern.Journey.MOON:
+				return "HUMAN    /    That paper moon. We cut it for her, and now she’s bringing it home."
+			return "HUMAN    /    Four long points, four short. That’s our star she’s carrying!"
+		if w.home >= 1980 and w.home < 2200:
+			return "ROBOT    /    She looked until she found us."
 	return art.caption()
 
 func prompt(positions: PackedVector2Array, key: String) -> String:

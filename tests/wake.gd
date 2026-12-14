@@ -277,6 +277,28 @@ func views() -> void:
 		save()
 		view.free()
 
+func shared_history() -> void:
+	for mark in [0,1,2]:
+		for role in 2:
+			start(Wake.HOME)
+			w.keepsake = mark
+			w.voices = 3
+			w.song = 6
+			w.home = 1730
+			var view := View.new()
+			root.add_child(view)
+			view.build(w,role)
+			if mark:
+				check(view.visitor != null and view.visitor.visible,"Missing return on rejoin")
+				check(view.visitor.design == mark,"Wrong design on rejoin")
+				check(view.caption().contains(["","moon","star"][mark]),"Wrong shared memory")
+				w.home = 2050
+				view.update(.2,players)
+				check(not view.caption().is_empty(),"Reply missing")
+			else:
+				check(not view.visitor and view.caption().begins_with("IRI"),"Invented a past for an old save")
+			view.free()
+
 func finish(data: PackedInt32Array) -> int:
 	w = Wake.new()
 	w.apply(data)
@@ -322,6 +344,7 @@ func run() -> void:
 	hinges()
 	previews()
 	views()
+	shared_history()
 	var worst := 0
 	for data: PackedInt32Array in checkpoints:
 		worst = maxi(worst,finish(data))
