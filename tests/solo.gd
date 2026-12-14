@@ -15,6 +15,13 @@ func run() -> void:
 	var human = main.net
 	var host = main.solo.host
 	check(human.deadline == 0 and main.solo.robot.deadline == 0)
+	# A queued role-button press must never replace the local peer.
+	var local_peer = human.peer
+	check(not main.view.address.visible and main.view.address.text == "127.0.0.1")
+	for choice in main.view.choices:
+		check(not choice.visible)
+		choice.pressed.emit()
+		check(human.peer == local_peer)
 	for i in 900:
 		await physics_frame
 		if human.present == 3 and human.passage.counts[1] == 4:

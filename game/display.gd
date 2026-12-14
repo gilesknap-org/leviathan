@@ -300,9 +300,9 @@ func _slider(parent: Control, slider: HSlider, title: String, low: float, high: 
 
 func _settings_mode(enabled: bool) -> void:
 	adjusting = enabled
-	address.visible = not enabled
+	address.visible = not enabled and not net.solo
 	for choice in choices:
-		choice.visible = not enabled
+		choice.visible = not enabled and not net.solo
 	resume.visible = enabled
 	leave.text = "Disconnect" if enabled and not net.solo else "Quit"
 	subtitle.text = "SETTINGS    /    Game continues online" if enabled else "EXPEDITION    /    Connect to host"
@@ -360,12 +360,18 @@ func menu(text: String) -> void:
 	locator.hide()
 	locate_until = 0
 	stats.hide()
+	if net.solo:
+		subtitle.text = "FIRST BREATH    /    Solo demo"
+		message.text = "Starting your local game…"
+		return
 	message.text = text if text else "Enter the host address. Choose a different role on each PC."
 	for b in choices:
 		b.disabled = false
 	choices[0].grab_focus()
 
 func _join(i: int) -> void:
+	if net.solo:
+		return
 	var host := address.text.strip_edges()
 	if host.is_empty():
 		message.text = "Enter the server address first."

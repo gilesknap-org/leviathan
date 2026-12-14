@@ -69,7 +69,7 @@ func _ready() -> void:
 		net.join_session(join_address(args,"127.0.0.1"), port, choice, args.get("--profile", str(choice).repeat(32)))
 
 static func join_address(options: Dictionary, fallback: String) -> String:
-	if options.has("--join-local"):
+	if options.has("--solo") or options.has("--join-local"):
 		return "127.0.0.1"
 	if options.has("--host"):
 		return options["--host"]
