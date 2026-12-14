@@ -53,6 +53,8 @@ var brakes: Node3D
 var schools: Array[Node3D] = []
 var lights: Array[Node3D] = []
 var hands: Array[Node3D] = []
+var swing_ticks := 0.
+var launch_ticks := 0.
 var orchard: Node3D
 var windows: Node3D
 var mooring: Node3D
@@ -727,7 +729,9 @@ func build(data: City) -> void:
 
 func update(data: City, delta: float) -> void:
 	time += delta
-	var pos := data.origin()
+	var previous := Vector2(boat.position.x,boat.position.z)
+	var blend := Body.motion_blend(delta)
+	var pos := previous.lerp(data.origin(),blend) if delta else data.origin()
 	var h := 10. if high else 0.
 	var bearing := data.bearing()
 	sail.visible = high and data.stage<2
@@ -739,7 +743,8 @@ func update(data: City, delta: float) -> void:
 	spray.position.y = -.43*fposmod(time*3.,1.)
 	var swing := 0.
 	if data is High:
-		swing = data.angle-float(data.swinging)/High.WIND
+		swing_ticks = Body.countdown(swing_ticks,absi(data.swinging),delta)
+		swing = data.angle-signi(data.swinging)*swing_ticks/High.WIND
 		h += .055*sin(time*1.54) if data.stage<2 else 0.
 		for i in hands.size():
 			hands[i].visible = (i in [0,1,3,4]) == (data.stage==0) and data.stage<2
@@ -752,9 +757,6 @@ func update(data: City, delta: float) -> void:
 		rudder.rotation.y = -.68*steer
 		var spin := 0.
 		if delta > 0:
-			var previous := Vector2(boat.position.x,boat.position.z)
-			var blend := Body.motion_blend(delta)
-			pos = previous.lerp(pos,blend)
 			bearing = lerp_angle(-boat.rotation.y,bearing,blend)
 			spin = (pos-previous).dot(Vector2.DOWN.rotated(bearing))/.435
 		for i in wheels.size():
@@ -765,8 +767,9 @@ func update(data: City, delta: float) -> void:
 		for vane in vanes:
 			vane.visible = not brakes.visible
 			vane.rotation.z = PI if data.stroke<0 else 0.
+		launch_ticks = Body.countdown(launch_ticks,data.launch,delta)
 		if data.launch or data.victory:
-			var t := smoothstep(0.,1.,1.-data.launch/240.)
+			var t := smoothstep(0.,1.,1.-launch_ticks/240.)
 			orchard.position = Vector3(0,1.59-1.62*t,-15*t)
 		else:
 			orchard.position = UP*1.59

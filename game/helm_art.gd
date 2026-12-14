@@ -1,5 +1,6 @@
 extends Node3D
 
+const Body = preload("res://body.gd")
 const Helm = preload("res://helm.gd")
 const Patina = preload("res://patina.gd")
 const UP := Vector3.UP
@@ -36,7 +37,7 @@ var env := Environment.new()
 var time := 0.
 var yaw := 0.
 var travel := Vector3.ZERO
-var first := true
+var stroke_ticks := 0.
 var hand := Vector2.ZERO
 var span: Node3D
 var artery: Node3D
@@ -587,14 +588,15 @@ func build() -> void:
 func update(data: Helm, players: PackedVector2Array, delta: float) -> void:
 	time += delta
 	var end := data.stage == 3
-	var t := 1.-float(data.ticks)/data.duration() if data.ticks else float(data.victory)
+	stroke_ticks = Body.countdown(stroke_ticks,data.ticks,delta)
+	var t := 1.-stroke_ticks/data.duration() if data.ticks else float(data.victory)
 	glide(data,t)
 	var fraction := smoothstep(.02,.94,t)
 	var course := 3 if end else data.course(data.edge,data.fan)
 	var angle := lerpf(data.heading,course,fraction)*Helm.DIV
 	var distance := 0. if end or not data.through() else smoothstep(.18,1.,t)
 	var centre := Vector3(lerpf(data.east,data.landing(course),distance),0,-(data.reach+distance)*Helm.REACH)
-	var blend := 1. if first else 1.-exp(-delta*9.)
+	var blend := 1. if not delta else 1.-exp(-delta*9.)
 	yaw = lerpf(yaw,angle,blend)
 	travel = travel.lerp(centre,blend)
 	coast.rotation.y = yaw
@@ -633,4 +635,3 @@ func update(data: Helm, players: PackedVector2Array, delta: float) -> void:
 		flows[i].visible = not data.ticks and i < absi(flow)
 		flows[i].position = Vector3(shuttle[1].position.x+signi(flow)*(.73*(i-(absi(flow)-1)*.5)+.12*sin(time*3.)),.82,-6.5)
 		flows[i].rotation.z = 0 if flow >= 0 else PI
-	first = false

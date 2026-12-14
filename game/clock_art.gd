@@ -1,5 +1,6 @@
 extends Node3D
 
+const Body = preload("res://body.gd")
 const Clock = preload("res://clock.gd")
 const Patina = preload("res://patina.gd")
 const UP := Vector3.UP
@@ -21,6 +22,7 @@ var drum := CylinderMesh.new()
 var hoops := {}
 var batches := {}
 var time := 0.
+var turning := Vector2.ZERO
 var elbows: Array[Node3D] = []
 var bearings: Array[Node3D] = []
 var gates: Array[Node3D] = []
@@ -529,10 +531,13 @@ func update(data: Clock, players: PackedVector2Array, delta: float) -> void:
 	for i in gears.size():
 		gears[i].rotate_object_local(UP,delta*(.018+i*.012)*(-1 if i%2 else 1))
 	for w in 2:
+		turning[w] = Body.countdown(turning[w],absi(data.turning[w]),delta)
+	for w in 2:
 		var motion := data.turning[w]
-		var fraction := smoothstep(.09,.92,1.-absf(motion)/Clock.TURN)
+		var fraction := smoothstep(.09,.92,1.-turning[w]/Clock.TURN)
 		var angle := data.pose[w]+signi(motion)*fraction
 		elbows[w].rotation.y = -PI*.5*angle
+		pinions[w].rotation.y = (1-2*w)*PI*.5*angle
 		shadows[w].visible = motion != 0
 		shadows[w].rotation.y = -PI*.5*(angle+signi(motion)*.026*sin(PI*fraction))
 		var shake := .049*sin(time*76)*data.rattle[w]/24
@@ -551,7 +556,7 @@ func update(data: Clock, players: PackedVector2Array, delta: float) -> void:
 		for i in 10:
 			var grip := chains[w*10+i]
 			var index := data.source.find(w*10+i)
-			var draw := sin(PI*absf(data.turning[index])/Clock.TURN) if index != -1 else 0.
+			var draw := sin(PI*turning[index]/Clock.TURN) if index != -1 else 0.
 			grip.position.y = Clock.height(Vector2(grip.position.x,grip.position.z))-.34*draw
 			grip.rotation.z = shake
 		var y := -3.61 if data.stage == 3 else (-.64 if pressure[w].visible else 0.)
@@ -578,9 +583,6 @@ func update(data: Clock, players: PackedVector2Array, delta: float) -> void:
 	var rise := .93 if data.stage>=2 else -1.78
 	chart.position.y = rise if snap else move_toward(chart.position.y,rise,delta*6.)
 	for w in 2:
-		var motion := data.turning[w]
-		var travel := smoothstep(.09,.92,1.-absf(motion)/Clock.TURN)
-		pinions[w].rotation.y = (1-2*w)*PI*.5*travel*signi(motion)
 		var t := clampf(fmod(time*.44+.5*w,1.)*2.,0.,1.)
 		scroll_lights[w].position = Vector3((w*2-1)*(2.+1.58*maxf(0,1-2*t)),-.15,-1.58*maxf(0,2*t-1))
 	var engage := 4.65 if data.stage>=2 else 12.

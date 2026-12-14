@@ -68,7 +68,7 @@ func hud_obstacle() -> Rect2:
 func update(delta: float, players: PackedVector2Array) -> void:
 	positions = players.duplicate()
 	art.update(data,delta)
-	chart.refresh(data,role,players)
+	chart.refresh(data,role,players,art.boat)
 	drive.position = art.boat.position
 	var moving: bool = data.clock>0 or (data is Low and data.launch>0)
 	if moving!=drive.playing:

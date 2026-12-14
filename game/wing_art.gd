@@ -24,6 +24,8 @@ var lines: Array[MeshInstance3D] = []
 var bobbins: Array[Node3D] = []
 var vents: Array[MeshInstance3D] = []
 var farewell := 0.
+var remaining := 0.
+var brushed := 0.
 var pegs: Array[MeshInstance3D] = []
 var flock: Array[MeshInstance3D] = []
 var tufts: Array[MeshInstance3D] = []
@@ -427,7 +429,17 @@ func animate(w: Wing, players: PackedVector2Array, dt: float) -> void:
 	var i := w.stage
 	var p := Vector3(0,i*Wing.RISE,-i*Wing.PITCH)
 	farewell = minf(1.,farewell+dt*.22) if w.victory else 0.
-	var flight := 1.-float(w.remaining)/Wing.FLIGHT if w.remaining else 0.
+	remaining = Body.countdown(remaining,w.remaining,dt)
+	brushed = Body.countdown(brushed,w.brushed,dt)
+	var flight := 1.-remaining/Wing.FLIGHT if w.remaining else 0.
+	if i < 3:
+		var tips := w.ends(i)
+		if i != seen_stage or not dt:
+			span = tips
+			fill = 0.
+			seen_stage = i
+		else:
+			span = span.lerp(tips,1.-exp(-dt*8.))
 	var lift := smoothstep(0,.17,flight)*(1.-smoothstep(.77,1.,flight))
 	var travel := smoothstep(.14,.91,flight)
 	var start := p+Vector3(0,.93,-12)
@@ -487,16 +499,11 @@ func sails(p: Vector3, i: int) -> void:
 func membrane(w: Wing, p: Vector3, lift: float, climb: float, travel: float, dt: float) -> void:
 	var i := w.stage
 	var tips := w.ends(i)
-	if i != seen_stage:
-		span = tips
-		fill = 0
-		seen_stage = i
 	var clear := false
 	for path: int in Wing.paths(i):
 		clear = clear or Wing.fits(path,tips)
-	fill = move_toward(fill,float(clear),dt*1.7)
-	var recoil := sin(PI*w.brushed/64.)
-	span = span.lerp(tips,1.-exp(-dt*8.))
+	fill = move_toward(fill,float(clear),dt*1.7) if dt else float(clear)
+	var recoil := sin(PI*brushed/64.)
 	var mid := (span.x+span.y)*.5
 	wing.position = p+Vector3(mid,2.57+lift+climb,-15.-32*travel+recoil)
 	wing.scale = Vector3((span.y-span.x)*.5,1,1)*(1.-.985*smoothstep(.79,1.,travel))
@@ -532,7 +539,7 @@ func cords(w: Wing, p: Vector3, players: PackedVector2Array) -> void:
 func down(w: Wing, p: Vector3, players: PackedVector2Array) -> void:
 	var i := w.stage
 	var mid := (span.x+span.y)*.5
-	var recoil := sin(PI*w.brushed/64.)
+	var recoil := sin(PI*brushed/64.)
 	# Feathers in the low vents rise only in viable updrafts. The player
 	# brushing past stirs the dormant vents without changing their direction.
 	for j in vents.size():

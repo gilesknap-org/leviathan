@@ -16,10 +16,12 @@ var last := []
 var push := City.REST
 var wheel := City.REST
 var testing := false
+var origin := Vector2.ZERO
+var bearing := 0.
 var unit := 18.
 var zero := Vector2(177,224)
 
-func refresh(data: City, player: int, positions: PackedVector2Array) -> void:
+func refresh(data: City, player: int, positions: PackedVector2Array, boat: Node3D) -> void:
 	game = data
 	role = player
 	var high := data is High
@@ -38,7 +40,9 @@ func refresh(data: City, player: int, positions: PackedVector2Array) -> void:
 	testing = role==1 and test!=City.REST and test!=wheel and not data.clock
 	if testing:
 		wheel = test
-	var state := [data.pose,push,wheel,data.clock,testing]
+	origin = Vector2(boat.position.x,boat.position.z)
+	bearing = -boat.rotation.y
+	var state := [data.pose,push,wheel,data.clock,testing,origin,bearing]
 	if data is Low:
 		state.append(data.brake)
 	if state!=last:
@@ -100,7 +104,7 @@ func _draw() -> void:
 			var label := ("East" if push>0 else "West") if high else ("Push" if push>0 else "Reverse")
 			if game is Low and not wheel and next!=City.INVALID:
 				next = game.straight_end(push)
-				var a := zero+unit*(game.origin()-City.LANDING)/City.STEP
+				var a := zero+unit*(origin-City.LANDING)/City.STEP
 				var b := zero+unit*Vector2(next.x,next.y)
 				draw_dashed_line(a,b,SEA,2.,5.)
 				if role and next!=game.goal:
@@ -134,7 +138,7 @@ func _draw() -> void:
 					for sign_value: int in [-1,1]:
 						var d := Vector2(6,6*sign_value)
 						draw_line(p-d,p+d,WARN,3.)
-	hull((game.origin()-City.LANDING)/City.STEP,game.bearing(),GOLD,true)
+	hull((origin-City.LANDING)/City.STEP,bearing,GOLD,true)
 	var names := ["Rise","Level","Fall"] if high else ["Port","Straight","Starboard"]
 	var prefix := "East drift   " if high else "Steering   "
 	line(("Try   /   " if testing else prefix)+("—" if wheel==City.REST else names[wheel+1]),292,PAPER)

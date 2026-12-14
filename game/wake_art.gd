@@ -2,6 +2,7 @@ extends "res://horizon_view.gd"
 
 # Keep Horizon's eye, four rotary shutters, bearings, shoal and entire closing
 # performance. The new stage machinery lives outside that view's state.
+const Body = preload("res://body.gd")
 const Wake = preload("res://wake.gd")
 const BONE := Color("d3d4bc")
 const INK := Color("112338")
@@ -34,6 +35,7 @@ var span: Node3D
 var eye: Node3D
 var halo: OmniLight3D
 var age := 0.
+var run_ticks := 0.
 var previous := -1
 
 func group(parent: Node3D, pos := Vector3.ZERO) -> Node3D:
@@ -595,8 +597,8 @@ func guardian(w: Wake, path: PackedVector3Array, phase: float) -> void:
 
 func perform(w: Wake, players: PackedVector2Array, delta: float) -> void:
 	var changed := previous != w.stage
-	if changed:
-		age = 6. if previous < 0 and w.stage > 0 else 0.
+	if changed or not delta:
+		age = 6. if not delta and (w.stage > 0 or w.run) else 0.
 		previous = w.stage
 	age += delta
 	p.stage = 3
@@ -614,7 +616,8 @@ func perform(w: Wake, players: PackedVector2Array, delta: float) -> void:
 		# Compensate for walking nineteen metres farther out to sea.
 		shoal[i].position.z -= 19.
 		shoal[i].position.y -= (1.-smoothstep(160.+i*259.,710.+i*259.,float(w.home)))*9.
-	var phase := 1.-float(w.run)/Wake.RUN if w.run else 0.
+	run_ticks = Body.countdown(run_ticks,w.run,delta)
+	var phase := 1.-run_ticks/Wake.RUN if w.run else 0.
 	var fall := smoothstep(.74,1.,phase) if w.fits() else 0.
 	var path := route(w)
 	preview(w,players,path)
