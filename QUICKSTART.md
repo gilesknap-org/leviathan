@@ -70,6 +70,6 @@ Connect the pad before launch. The join menu remembers the server address and ha
 
 Both clients and the server must use the same build. **Back up your story save before starting Beta.** Beta upgrades Alpha saves in place on startup. Alpha cannot open the upgraded save. To return to Alpha, use your backup. You resume in your saved region, skipping any new regions before it. Saves already in the original finale keep that ending. To play all 20 chapters while keeping your old save, start a new adventure with `./Leviathan.x86_64 --headless -- --server --story --save=user://expansion.cfg` using a filename you haven’t used before.
 
-Both players confirm before travelling to the next region. Progress saves on the host at checkpoints. Reconnect with your previous role. Calibration and story have separate saves. To replay either mode without losing progress, add `--save=/absolute/path/new.cfg` after `--`. To clear role ownership while keeping progress, start the server once with `--reset-roles`.
+Walk into the second region together. At later crossings, both players confirm when prompted. Progress saves on the host at checkpoints. Reconnect with your previous role. Calibration and story have separate saves. To replay either mode without losing progress, add `--save=/absolute/path/new.cfg` after `--`. To clear role ownership while keeping progress, start the server once with `--reset-roles`.
 
 If Linux reports permission denied after extraction, run `chmod +x Leviathan.x86_64 play-preview.sh`.
