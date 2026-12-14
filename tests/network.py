@@ -119,6 +119,25 @@ def passage():
     stop(host)
 
 
+def preview():
+    # Both clients use the unmodified game scene and normal join buttons.
+    client = [os.environ.get("GODOT", "godot"), "--path", "game", "--script", "../tests/preview.gd"]
+    story = work / "story.cfg"
+    story.write_text('[station]\nstory=true\nchapter=0\n[roles]\n0="' + 'a'*32 + '"\n')
+    original = story.read_bytes()
+    for run in range(2):
+        conflicts = ["--story", "--test-region=0", "--reset-roles", f"--save={story}"] if not run else []
+        host = launch(f"host{run}", "--server", "--bind=127.0.0.1", "--preview", *conflicts)
+        wait_for(host, "LISTENING")
+        pair = [launch(f"player{run}-{i}", "--network", *(["--second"] if i else []),
+                       *(["--restart"] if run else []), executable=client) for i in range(2)]
+        for i, member in enumerate(pair):
+            wait_for(member, f"PREVIEW COMPLETE {i}", 30 if run else 240)
+            assert member[0].wait(timeout=8) == 0
+        stop(host)
+        assert story.read_bytes() == original
+
+
 def mixed_versions(previous):
     for index, (host_cmd, client_cmd) in enumerate(((command, [previous]), ([previous], command))):
         server = launch(f"host{index}", "--server", "--bind=127.0.0.1",
@@ -175,7 +194,12 @@ with tempfile.TemporaryDirectory() as directory:
     try:
         if os.getenv("PREVIOUS_BUILD"):
             mixed_versions(os.environ["PREVIOUS_BUILD"])
-        passage() if os.getenv("STORY") else exercise()
+        if os.getenv("PREVIEW"):
+            preview()
+        elif os.getenv("STORY"):
+            passage()
+        else:
+            exercise()
     finally:
         for item in processes:
             stop(item)

@@ -26,7 +26,8 @@ func _ready() -> void:
 	net.problem.connect(_problem)
 	net.joined.connect(_joined)
 	if args.has("--server"):
-		net.story = args.has("--story")
+		net.preview = args.has("--preview")
+		net.story = args.has("--story") and not net.preview
 		if net.story and args.has("--test-region") and args.has("--save"):
 			var region := str(args["--test-region"])
 			var index := region.to_int() if region.is_valid_int() else Session.Campaign.REGIONS.find(region)

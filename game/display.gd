@@ -100,7 +100,8 @@ func start(session: Session, args: Dictionary) -> void:
 	net.sounded.connect(_note)
 	capture = args.get("--capture", "")
 	menu("")
-	if args.has("--preview"):
+	# Keep the offline screenshot tool separate from the bare server flag.
+	if args.get("--preview") in ["0","1"]:
 		net.role = int(args["--preview"])
 		net.story = args.has("--story")
 		if args.has("--region"):
@@ -368,7 +369,8 @@ func _enter_region() -> void:
 		partner.arrive()
 		partner.position = world(net.positions[1-net.role])
 	transition_time = 3.8
-	chapter_card.text = "%02d    /    %s" % [mini(net.chapter+1,Session.Campaign.ROUTE.size()),Session.Campaign.title(net.chapter)]
+	var number := "Preview" if net.preview else "%02d" % mini(net.chapter+1,Session.Campaign.ROUTE.size())
+	chapter_card.text = "%s    /    %s" % [number,Session.Campaign.title(net.chapter)]
 	chapter_card.show()
 
 # Cap billboard text at roughly 5% of the screen height. Use forward depth
@@ -443,7 +445,7 @@ func _note(i: int, played_string := -1) -> void:
 	var pitch := 1.0
 	if played_string in [0,1,2]:
 		pitch = pow(2.0,[0,4,7][played_string]/12.0)
-	elif echoes and net.final_region() and net.passage.stage == 3:
+	elif echoes and not net.preview and net.final_region() and net.passage.stage == 3:
 		var steps := [0,2,4,7,4,0]
 		pitch = pow(2.0,steps[clampi(net.passage.song,0,5)]/12.0)
 	instruments.sounders[i].pitch_scale = pitch
@@ -612,7 +614,7 @@ func _process(delta: float) -> void:
 			echoes.rendered_players[other] = Vector2(partner.position.x,partner.position.z)
 		echoes.update(delta, net.positions)
 		_fit_signs()
-		narration.text = echoes.caption()
+		narration.text = "" if net.preview and net.passage.victory else echoes.caption()
 		stats.text = "Hint   " + controls.binding(5 if pad<0 else 7)
 		if pad < 0 or JOY_BUTTON_DPAD_UP not in controls.keys.slice(6):
 			stats.text += "       Find partner   " + ("Middle mouse" if pad < 0 else "D-pad up")
@@ -628,6 +630,8 @@ func _process(delta: float) -> void:
 	stats.text += "       Settings   " + ("Esc" if pad < 0 else "Start")
 	if adjusting:
 		hud.text = ""
+	elif net.preview and net.passage.victory:
+		hud.text = "Preview complete    ·    %s then Disconnect, or close this window" % ("Esc" if pad < 0 else "Start")
 	elif Time.get_ticks_msec() < save_warning_until:
 		hud.text = "Settings applied but could not save your profile."
 	elif net.peer and Time.get_ticks_msec() - net.last_sync > net.STALE_MS:

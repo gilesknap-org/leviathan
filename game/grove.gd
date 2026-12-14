@@ -76,6 +76,8 @@ func apply(data: PackedInt32Array) -> void:
 	page = data[21]
 
 func checkpoint() -> PackedVector2Array:
+	if victory:
+		return PackedVector2Array([CENTERS[20]+Vector2.LEFT,CENTERS[20]+Vector2.RIGHT])
 	var p: Vector2 = CENTERS[[0,5,13,15][stage]]
 	return PackedVector2Array([p+Vector2(-1.2,4),p+Vector2(1.2,4)])
 

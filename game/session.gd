@@ -20,6 +20,9 @@ var tuned := 0
 var role := -1
 var hosting := false
 var story := false
+var preview := false
+const PREVIEW_PATH := "user://preview.cfg"
+const PREVIEW_REGION := "grove"
 const Campaign = preload("res://campaign.gd")
 # Packets encode chapters by index. Reject a different route before decoding them.
 var wire_prefix := PROTOCOL + ":" + ",".join(Campaign.REGIONS).sha256_text().left(12) + ":"
@@ -46,7 +49,7 @@ func _sample_pulse(sample: int, now: int, joining: bool) -> void:
 	pulse_correction = wrapf(sample-pulse_phase,-PULSE_MS*.5,PULSE_MS*.5)
 
 func final_region() -> bool:
-	return chapter >= Campaign.ROUTE.size()-1
+	return preview or chapter >= Campaign.ROUTE.size()-1
 
 func _carry(value: int) -> void:
 	keepsake = value
@@ -68,7 +71,7 @@ func enter(index: int) -> void:
 func packet(now := Time.get_ticks_msec()) -> PackedInt32Array:
 	if not story:
 		return PackedInt32Array()
-	var data := PackedInt32Array([chapter, votes, keepsake, now % PULSE_MS])
+	var data := PackedInt32Array([chapter, votes, keepsake, now % PULSE_MS, int(preview)])
 	data.append_array(passage.snapshot())
 	return data
 
@@ -78,7 +81,8 @@ func unpack(data: PackedInt32Array, joining := false, now := Time.get_ticks_msec
 		enter(data[0])
 	votes = data[1]
 	_carry(data[2])
-	passage.apply(data.slice(4))
+	preview = bool(data[4])
+	passage.apply(data.slice(5))
 
 var slots := [0, 0]
 var keys := ["", ""]
@@ -110,11 +114,17 @@ func _server_lost() -> void:
 func serve(path: String, port: int, reset_roles: bool, bind_ip: String) -> void:
 	hosting = true
 	multiplayer.server_relay = false
+	# Never read campaign progress or rewrite its claims, even with --save
+	# or --reset-roles. Refuse an existing, unrelated file at the fixed path.
+	if preview:
+		story = true
+		path = PREVIEW_PATH
+		enter(Campaign.REGIONS.find(PREVIEW_REGION))
 	save_path = path
 	var file := ConfigFile.new()
 	var result := file.load(path)
 	if result == OK:
-		if file.get_value("station", "story", false) != story:
+		if file.get_value("station","preview",false) != preview or file.get_value("station", "story", false) != story:
 			fail("Choose a separate save for this game mode")
 			return
 		if story:
@@ -126,7 +136,7 @@ func serve(path: String, port: int, reset_roles: bool, bind_ip: String) -> void:
 			else:
 				index = -1
 			var state = file.get_value("station","passage",null)
-			if index < 0 or index >= Campaign.REGIONS.size() or not state is PackedInt32Array:
+			if index < 0 or index >= Campaign.REGIONS.size() or (preview and index != chapter) or not state is PackedInt32Array:
 				fail("Unrecognized campaign checkpoint")
 				return
 			enter(index)
@@ -166,6 +176,8 @@ func _save() -> bool:
 	var file := ConfigFile.new()
 	file.set_value("station", "tuned", tuned)
 	file.set_value("station", "story",story)
+	if preview:
+		file.set_value("station","preview",true)
 	if story:
 		file.set_value("station","chapter",chapter)
 		file.set_value("station","region",Campaign.REGIONS[chapter])
@@ -258,6 +270,7 @@ func _denied(message: String) -> void:
 @rpc("authority", "reliable")
 func _accepted(choice: int, state: PackedVector2Array, progress: int, data: PackedInt32Array) -> void:
 	story = not data.is_empty()
+	preview = false
 	if story:
 		unpack(data,true)
 	role = choice
@@ -281,6 +294,8 @@ func _left(id: int) -> void:
 		print("LEFT ", i)
 
 func _move(pos: Vector2, direction: Vector2, index: int) -> Vector2:
+	if preview and passage.victory:
+		return pos
 	if story:
 		return passage.move(pos, direction * SPEED * STEP, index)
 	var next := (pos + direction * SPEED * STEP).clamp(Vector2(-6.6,-8.6), Vector2(6.6,6.6))
