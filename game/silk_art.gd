@@ -36,6 +36,14 @@ var guides: Array[Node3D] = []
 var threads: Array[MultiMeshInstance3D] = []
 var pennants: Array[ShaderMaterial] = []
 var leaves: Array[ShaderMaterial] = []
+var looms: Array[Node3D] = []
+var shuttle: Node3D
+var wings: Array[Node3D] = []
+var lines: MultiMeshInstance3D
+var swarm: MultiMeshInstance3D
+var cursor := Vector2.ZERO
+var station := -1
+var tilt := 0.
 var drift: MultiMeshInstance3D
 var elapsed := 0.
 var lift := 0.
@@ -328,7 +336,7 @@ func mast() -> void:
 	hoop(self,brass,p+UP*7.9,1.18,.12,FRONT)
 	hoop(self,warm,p+UP*7.9,.93,.043,FRONT)
 	for i in 5:
-		pennant(self,p+UP*(5.75+i*.48),4.8+i*.48,i%3,.036*i-.21)
+		part(self,cloth,pennants[i%3],p+UP*(5.75+i*.48),Vector3(4.8+i*.48,.47,5),Basis(UP,2.8)*Basis(FACE,.036*i-.21))
 	drum(at(Silk.AXLES[1]),false)
 	drum(H,true)
 	stitching()
@@ -438,6 +446,91 @@ func handle(role: int) -> Node3D:
 	light(node,Vector3.DOWN*.26,dyes[role].albedo_color,2.2,.58)
 	return node
 
+# The same brass combs are picked out in the little pattern visible under
+# the drum. Columns are one notch apart, with room for the shuttle wings.
+func loom(index: int) -> void:
+	var frame := group(Vector3(0,6.91,.61) if not index else Vector3(0,10.,-18.4))
+	looms.append(frame)
+	var rows := 8 if not index else 4
+	frame.scale = Vector3(.64,.54,1) if not index else Vector3(1.21,1.6,1)
+	for side in [-1,1]:
+		var top := Vector3(4.67*side,.49,0)
+		rod(frame,brass,top,top-UP*(rows+1),.115)
+		hoop(frame,rim,top,.19,.055,FRONT)
+		for y in rows+1:
+			part(frame,ball,dyes[index],Vector3(top.x,-y,0),Vector3.ONE*.12)
+	for y in [-.49,rows+.49]:
+		rod(frame,rim,Vector3(-4.67,-y,0),Vector3(4.67,-y,0),.083)
+	for x in range(-4,5):
+		rod(frame,ivory,Vector3(x,.49,0),Vector3(x,-rows-.49,0),.017)
+		part(frame,ball,dyes[1-index],Vector3(x,.49,0),Vector3.ONE*.14)
+	for bar: Vector3i in Silk.BARS[index]:
+		for x in 9:
+			if x < bar.y or x > bar.z:
+				var p := Vector3(x-4,.5-bar.x,0)
+				part(frame,tile,bark,p,Vector3(.99,.23,.16))
+				part(frame,tile,rim,p+FACE*.08,Vector3(.96,.096,.06))
+				part(frame,ball,ivory,p+FACE*.1,Vector3.ONE*.12)
+			elif x == bar.y or x == bar.z:
+				hoop(frame,pearl,Vector3(x-4,.5-bar.x,0),.097,.024,FRONT)
+	hoop(frame,pearl,Vector3(4,-rows,0),.46,.045,FRONT)
+
+func moth() -> void:
+	loom(0)
+	loom(1)
+	lines = instances(self,pipe,pearl,2)
+	shuttle = group(Vector3.ZERO)
+	part(shuttle,ball,pearl,Vector3.ZERO,Vector3(.16,.58,.19))
+	light(shuttle,FACE*.12,pearl.albedo_color,2.4,1.2)
+	for k in 2:
+		var side: int = Silk.SIDE[k]
+		var wing := group(Vector3.ZERO,shuttle)
+		wings.append(wing)
+		for j in 5:
+			var b := Basis(FACE,side*(j*.38-2.1))
+			var length := .79 if j == 4 else .59
+			part(wing,ball,dyes[k] if j%2 == 0 else rim,b.y*length*.5,Vector3(.19,length,.074),b)
+			part(wing,ball,pearl,b.y*length*.82+FACE*.041,Vector3.ONE*.06)
+		hoop(wing,deep,Vector3(.33*side,.12,.054),.086,.032,FRONT)
+		rod(shuttle,brass,UP*.18,Vector3(.18*side,.46,0),.036)
+	swarm = instances(self,ball,pearl,144)
+	swarm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+func fly(data: Silk, dt: float) -> void:
+	for i in 2:
+		looms[i].visible = i == data.stage
+	lines.visible = data.stage < 2
+	shuttle.visible = lines.visible
+	swarm.visible = data.stage >= 2 and lift > 0
+	if lines.visible:
+		var frame := looms[data.stage]
+		var target := Vector2(data.shuttle())
+		# Both the cord endpoints and the pattern follow the moving bobbin.
+		if station != data.stage or not dt:
+			cursor = target
+		else:
+			var step := (target-cursor)*(1.-exp(-dt*14.))
+			cursor += step.limit_length(dt*7.5)
+		station = data.stage
+		shuttle.position = frame.transform*Vector3(cursor.x-4,-cursor.y,.19)
+		shuttle.scale = Vector3.ONE*(.68 if not data.stage else 1.08)
+		for i in 2:
+			wings[i].rotation.y = Silk.SIDE[i]*(.39+.31*sin(elapsed*8))
+			var top := frame.transform*Vector3(Silk.SIDE[i]*4.67,.49,.18)
+			lines.multimesh.set_instance_transform(i,shaft(top,shuttle.position,.034))
+	elif swarm.visible:
+		# A flock escapes through the reeds and circles the open fans.
+		for i in 72:
+			var t := elapsed+i*2.4
+			var a := t*.69+sin(t*.37)
+			var origin := H+Vector3(cos(a)*(4+i%6),3.7+2.7*sin(t*.57),-3.+sin(a)*5.)
+			var p := (whistle.position+UP).lerp(origin,smoothstep((i%9)*.05,1.,lift))
+			var roll := Basis(UP,-a)*Basis(FACE,.33*sin(t*3.))
+			for j in 2:
+				var b := roll*Basis(FACE,Silk.SIDE[j]*(.84+.64*sin(t*9.)))
+				var size := Vector3(.095,.32,.039)*lift
+				swarm.multimesh.set_instance_transform(2*i+j,Transform3D(b.scaled_local(size),p+b.y*size.y*.47))
+
 func build() -> void:
 	rng.seed = 7318
 	ball.radial_segments = 14
@@ -454,6 +547,7 @@ func build() -> void:
 	mast()
 	harp()
 	bird()
+	moth()
 	for i in 2:
 		ends.append(handle(i))
 		var eye := group(Vector3.ZERO)
@@ -513,7 +607,11 @@ func tether(data: Silk, players: PackedVector2Array, i: int) -> void:
 			var angle := j*PI/24.
 			points.append(whistle.transform*Vector3(Silk.SIDE[i]*1.67*cos(angle),.16-1.23*sin(angle),(-1+2*i)*.51))
 	end.position = hand+UP*(.036*flash if not carrying and not locked else 0.)
+	# Fold the idle handle flat when someone stands directly on it.
+	var clearance := minf(players[0].distance_to(p),players[1].distance_to(p))
 	end.scale = Vector3.ONE*(.49 if carrying else .85)
+	if not carrying:
+		end.scale.y *= lerpf(.1,1.,smoothstep(.1,.72,clearance))
 	end.visible = not locked and data.stage < 3
 	eyes[i].visible = data.stage < 3
 	guides[i].visible = jammed
@@ -534,9 +632,12 @@ func update(data: Silk, players: PackedVector2Array, delta: float) -> void:
 	var target := minf(data.spread[0],data.spread[1])/8. if data.stage == 2 else float(data.stage == 3)
 	lift = target if delta == 0 else move_toward(lift,target,delta*.71)
 	whistle.position.y = lerpf(6.3,3.29,lift)+.086*sin(elapsed*1.57)*(1.-lift)
-	whistle.rotation.z = (.047*sin(elapsed*1.26)+.034*(data.spread[0]-data.spread[1]))*(1.-lift)
+	var imbalance := float(data.spread[0]-data.spread[1])
+	tilt = imbalance if not delta else lerpf(tilt,imbalance,1.-exp(-delta*10.))
+	whistle.rotation.z = (.047*sin(elapsed*1.26)+.063*tilt)*(1.-lift)
 	whistle.rotation.y = .86*lift*signi(data.turns[0])
 	upper.visible = data.stage == 0
+	fly(data,delta)
 	for i in 2:
 		var point := H+UP*9
 		var buckle := whistle.transform*Vector3(Silk.SIDE[i]*1.6,.64,0)

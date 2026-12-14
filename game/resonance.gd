@@ -16,6 +16,11 @@ const THREATS := [[0,2],[3,0],[1,3],[2,1]]
 const WOUNDS := [1,2,0,3]
 const LIMIT := [-39,-79,-118,-139]
 const RANGE := 2.0
+const REACH := 6.5
+const DRINK := 3.0
+const PLUME := 2.65
+const FLIGHT := 5.5/60.
+const RIM := Vector2(16,16)
 var stage := 0
 var victory := false
 var health := PackedInt32Array([4,4])
@@ -32,10 +37,28 @@ var recovery := 0
 var misses := 0
 var farewell := 0
 var routes := [{},{}]
+var cell := CENTER
+var cooled := false
+
+# Keep the fourteen-word save. The low two bits still name the lured
+# flower. Higher bits carry two 12-bit coordinates in centimetres and the
+# spring flag. Old -1 and 0..3 values remain untouched until first motion.
+func _flight() -> int:
+	if lure < 0:
+		return lure
+	var cm := Vector2i(((cell-CENTER+RIM)*100).round())
+	if not cooled and cm == Vector2i((NESTS[lure]+RIM)*100):
+		return lure
+	return lure | (cm.x << 2) | (cm.y << 14) | (int(cooled) << 26) | (1 << 27)
 
 func snapshot() -> PackedInt32Array:
 	return PackedInt32Array([stage,int(victory),pair,carrying,planted,memory,board,circuit,
-		healed,shield,lure,recovery,misses,farewell])
+		healed,shield,_flight(),recovery,misses,farewell])
+
+# Save the crossing in two-metre steps. Every interaction still saves the
+# position to the nearest centimetre, as does reaching the spring.
+func progress() -> Array:
+	return [stage,victory,cooled,Vector2i((cell-CENTER)/2.)]
 
 func apply(data: PackedInt32Array) -> void:
 	stage = data[0]
@@ -48,12 +71,25 @@ func apply(data: PackedInt32Array) -> void:
 	circuit = data[7]
 	healed = data[8]
 	shield = data[9]
-	lure = data[10]
+	var flight := data[10]
+	lure = (flight & 3) if flight >= 0 else -1
+	cooled = flight > 3 and bool(flight & (1 << 26))
+	if flight > 3:
+		cell = CENTER-RIM+Vector2((flight >> 2) & 4095,(flight >> 14) & 4095)/100.
+	else:
+		cell = nest(lure) if lure >= 0 else CENTER
 	recovery = data[11]
 	misses = data[12]
 	farewell = data[13]
 
 func checkpoint() -> PackedVector2Array:
+	if stage == 2 and lure >= 0:
+		var pair_at := PackedVector2Array([shadow(0),shadow(1)])
+		# Keep the leader on the saved point and give both eyes clear space
+		# if a restart catches them passing each other at the spring.
+		if pair_at[0].distance_to(pair_at[1]) < 1.4:
+			pair_at[1-leader()] = pair_at[leader()]+Vector2.RIGHT*1.6
+		return pair_at
 	var z: float = [2,-43,-84,-120][stage]
 	return PackedVector2Array([Vector2(-3,z),Vector2(3,z)])
 
@@ -181,14 +217,17 @@ func interact(role: int, players: PackedVector2Array) -> bool:
 					return false
 				if id in THREATS[healed] and shield in THREATS[healed]:
 					lure = id
+					cell = nest(id)
 				else:
 					shield = -1
 					recovery = 3
 					misses += 1
-			elif id == WOUNDS[healed] and near(players[warder()],nest(opposite_wound())):
+			elif id == WOUNDS[healed] and can_mend(players):
 				healed = 2 if healed == 0 else WOUNDS.size()
 				shield = -1
 				lure = -1
+				cooled = false
+				cell = CENTER
 				if healed == WOUNDS.size():
 					stage = 3
 			else:
@@ -200,8 +239,71 @@ func interact(role: int, players: PackedVector2Array) -> bool:
 			victory = farewell == 3
 	return true
 
-func tick(_players: PackedVector2Array) -> void:
-	pass
+static func mirror(p: Vector2) -> Vector2:
+	return CENTER*2-p
+
+func shadow(role: int) -> Vector2:
+	return mirror(cell) if role == warder() else cell
+
+func leader() -> int:
+	return warder() if cooled else 1-warder()
+
+func tethered(role: int, players: PackedVector2Array) -> bool:
+	return players[role].distance_to(shadow(role)) <= REACH
+
+func can_mend(players: PackedVector2Array) -> bool:
+	return cooled and cell.distance_to(nest(WOUNDS[healed])) <= DRINK \
+		and near(players[warder()],nest(opposite_wound())) and near(players[1-warder()],nest(WOUNDS[healed]))
+
+static func vent(index: int) -> Vector2:
+	return CENTER+NESTS[index]*.5
+
+func plumes() -> bool:
+	return stage == 2 and healed > 0 and lure >= 0
+
+func brushing() -> bool:
+	if plumes():
+		for i in 4:
+			if cell.distance_to(vent(i)) < PLUME+.3:
+				return true
+	return false
+
+func tick(players: PackedVector2Array) -> void:
+	if stage != 2 or lure < 0:
+		return
+	# The lure draws the cell into the spring. Once it drinks, it swims
+	# after the ward's reflection instead. Losing contact folds the wings
+	# on the spot. Either player can retrace at leisure without a reset.
+	if not tethered(0,players) or not tethered(1,players):
+		return
+	var target := mirror(players[warder()]) if cooled else players[1-warder()]
+	cell = cell.move_toward(target.clamp(CENTER-RIM,CENTER+RIM),FLIGHT)
+	# In the second fever the cell lashes out at its own reflection.
+	# Players can cross the jets, but the broad wings slide along the rim.
+	if plumes():
+		for i in 4:
+			var p := vent(i)
+			if cell.distance_to(p) < PLUME:
+				cell = p+p.direction_to(cell)*PLUME
+	if cell.distance_to(CENTER) <= DRINK:
+		cooled = true
+
+# An unattended pair aims along the nearer tangent when a jet is in the
+# way. Plan in the cell's space so the two players agree on a side.
+func lead_point() -> Vector2:
+	var goal := nest(WOUNDS[healed]) if cooled else CENTER
+	var stride := REACH*.5
+	if plumes():
+		var direction := cell.direction_to(goal)
+		for i in 4:
+			var v := vent(i)-cell
+			var along := v.dot(direction)
+			if along <= 0 or along >= cell.distance_to(goal) or absf(v.cross(direction)) > PLUME+.25:
+				continue
+			var side := 1 if v.cross(direction) >= 0 else -1
+			var angle := asin(minf(1.,(PLUME+.5)/v.length()))
+			return cell+v.normalized().rotated(side*angle)*stride
+	return cell.move_toward(goal,stride)
 
 func probe(role: int, players: PackedVector2Array) -> Vector3:
 	var p := players[role]
@@ -227,12 +329,14 @@ func probe(role: int, players: PackedVector2Array) -> Vector3:
 				if not recovery & bit:
 					return Vector3.ZERO
 				target = CENTER
+			elif lure >= 0:
+				target = lead_point()
+				if role == warder():
+					target = mirror(target)
+				use = role != warder() and can_mend(players)
 			elif role == warder():
 				use = shield not in threats
-				target = nest(opposite_wound() if lure >= 0 else (threats[1] if use else shield))
-			elif lure >= 0:
-				target = nest(WOUNDS[healed])
-				use = near(players[warder()],nest(opposite_wound()))
+				target = nest(threats[1] if use else shield)
 			else:
 				target = nest(threats[1] if threats[0] == shield else threats[0])
 				use = shield in threats
