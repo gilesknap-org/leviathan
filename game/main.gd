@@ -89,6 +89,8 @@ func _problem(message: String) -> void:
 	print("ERROR " if net.hosting or args.has("--probe") else "MENU ", message)
 	if solo:
 		if not closing:
+			if DisplayServer.get_name() != "headless":
+				OS.alert(message, "Leviathan solo demo")
 			shutdown.call_deferred(FAILED)
 	elif net.hosting or args.has("--probe"):
 		get_tree().quit(2)

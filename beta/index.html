@@ -54,6 +54,7 @@ section{align-items:flex-start;gap:4%}aside{flex:1 1 285px;padding:18px 0}aside 
 </section>
 </main>
 <script>
+if (location.hostname) document.getElementById('host').textContent=location.hostname;
 const os=navigator.userAgentData?.platform || navigator.platform;
 if (/Win|Linux/.test(os) && !/Android/.test(navigator.userAgent))
   document.getElementById(os.includes('Win')?'win':'linux').classList.add('best');

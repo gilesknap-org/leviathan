@@ -1,6 +1,6 @@
 # Leviathan
 
-A first-person adventure for two people on separate PCs. A human and a robot explore a living world where ancient engineering meets fantastical anatomy. Noah chooses first. Either character must be enjoyable on either input device.
+A first-person adventure for two people on separate PCs. A human and a robot explore a living world where ancient engineering meets fantastical anatomy. Either character must be enjoyable on either input device.
 
 ## Playable build
 

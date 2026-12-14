@@ -14,6 +14,7 @@ func run() -> void:
 	root.add_child(main)
 	var human = main.net
 	var host = main.solo.host
+	check(human.deadline == 0 and main.solo.robot.deadline == 0)
 	for i in 900:
 		await physics_frame
 		if human.present == 3 and human.passage.counts[1] == 4:

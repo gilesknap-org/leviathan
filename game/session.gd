@@ -273,7 +273,9 @@ func join_session(host: String, port: int, choice: int, identity: String) -> voi
 		fail("Check the server address")
 		return
 	multiplayer.multiplayer_peer = peer
-	deadline = Time.get_ticks_msec() + 8500
+	# Solo peers share the render thread. A cold first frame can block all
+	# three peers beyond the LAN deadline. ENet still reports failures.
+	deadline = 0 if solo else Time.get_ticks_msec() + 8500
 
 func _connected() -> void:
 	# Keep the two-argument RPC so older clients can receive a clear refusal.

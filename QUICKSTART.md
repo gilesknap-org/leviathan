@@ -86,6 +86,8 @@ Use matching beta builds on the server and both PCs. If the host is already runn
 
 To host with a break after chapter one, run `./Leviathan.x86_64 --headless -- --server --story --playtest`. This uses the normal story save. To keep a separate adventure, append `--save=user://playtest.cfg` every time. At the break, chapter two is already saved. Use the D-pad and A, arrow keys and Enter, or mouse to choose.
 
+Settings are unavailable at the break. Closing your window keeps the save and disconnects only you.
+
 - **Continue together** needs both votes. A disconnect resets votes. Rejoin with the same roles.
 - **Save and finish for both** returns both players to the menu. Rejoin the same host to resume at chapter two. Restarting the host with the same save also resumes there.
 
