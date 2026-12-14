@@ -60,7 +60,7 @@ static func boat(ticks: float) -> float:
 
 func checkpoint(arrived := false) -> PackedVector2Array:
 	if flight:
-		var z := 1.-END if arrived else -boat(flight)
+		var z := -END if arrived else -boat(flight)
 		return PackedVector2Array([Vector2(-1.4,z),Vector2(1.4,z)])
 	if lines[0] or lines[1]:
 		var left := lines[0] if lines[0] else -lines[1]

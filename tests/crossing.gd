@@ -28,6 +28,9 @@ func walk(role: int) -> void:
 	host.positions = PackedVector2Array([Vector2(2.4,-179.9),Vector2(-2.1,-166.)])
 	host.angles = PackedVector2Array([Vector2(PI-.12,.18),Vector2(.3,-.2)])
 	host.inputs[1] = Vector2.UP
+	var landing: PackedVector2Array = host.passage.journey.checkpoint(true)
+	var entry: PackedVector2Array = Session.Campaign.create(1).checkpoint()
+	assert(landing[0].lerp(landing[1],.5)-Edge.ORIGIN == entry[0].lerp(entry[1],.5))
 	# The first arrival can return to the boat. Joining late doesn't
 	# change the side or order in which the players chose to walk.
 	for i in 600:
