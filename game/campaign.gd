@@ -39,9 +39,10 @@ static func entry(index: int) -> Array:
 
 static func listening(index: int, stage: int) -> bool:
 	match REGIONS[index]:
+		"aerie": return stage in [0,2,3]
 		"whistle": return true
 		"cochlea": return stage < 2
-		"wake": return stage == 3
+		"wake", "horizon": return stage == 3
 		_: return false
 
 static func create(index: int) -> RefCounted:

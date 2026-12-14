@@ -27,6 +27,9 @@ func _ready() -> void:
 	_credit.hide()
 	finished.connect(_credit.hide)
 
+func _exit_tree() -> void:
+	present("", "", 0.0)
+
 func present(region: String, caption: String, volume: float) -> void:
 	if region != "grove":
 		caption = ""
