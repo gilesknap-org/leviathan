@@ -47,19 +47,39 @@ func run() -> void:
 				check(clip != null and not clip.loop and clip.get_length() > .25, "Invalid clip " + path)
 				if packaged:
 					check(clip.resource_path == path and not FileAccess.file_exists(path), "Expected import " + path)
-				lengths[path] = clip.get_length()
+				if path not in lengths:
+					levels(path,clip)
+					lengths[path] = clip.get_length()
 				checked += 1
+				if checked % 12 == 0:
+					await process_frame
 	voice.present("","",0.)
 	if not packaged:
 		subtitles(full)
 		if full:
 			timing()
+			locations()
 		if "records" in collections:
 			endings(full)
 	print("Checked ",checked," cues, ",lengths.size()," recordings in ",voice.catalog.size()," regions")
 	voice.free()
 	await create_timer(.3).timeout
 	quit(int(failures > 0))
+
+# Decode every recording, including the imported Vorbis data in each pack.
+func levels(path: String, clip: AudioStreamOggVorbis) -> void:
+	check("AI-generated" in clip.tags.get("artist",""), "Missing AI disclosure " + path)
+	var reading := clip.instantiate_playback()
+	reading.start()
+	var frames := reading.mix_audio(1., roundi(clip.get_length()*AudioServer.get_mix_rate()))
+	reading.stop()
+	var peak := 0.
+	var energy := 0.
+	for frame in frames:
+		peak = maxf(peak,absf(frame.x))
+		energy += frame.x*frame.x
+	var rms := sqrt(energy/maxi(1,frames.size()))
+	check(peak < .9 and rms > .05 and rms < .18, "%s peak %.3f RMS %.3f" % [path,peak,rms])
 
 # Read the actual literals, preserving speaker labels, punctuation and spacing.
 func subtitles(full: bool) -> void:
@@ -140,4 +160,28 @@ func endings(full: bool) -> void:
 				window(region,view.caption(),5.5)
 			state.home = 1980
 			window(region,view.caption(),220./60.)
+		view.free()
+
+func locations() -> void:
+	var ear := preload("res://cochlea.gd").new()
+	ear.stage = 1
+	for role in 2:
+		var view := preload("res://cochlea_view.gd").new()
+		root.add_child(view)
+		view.build(ear,role)
+		var players := ear.checkpoint()
+		view.update(7.,players)
+		var caption := view.caption()
+		var expected := "res://voice/pair/cochlea_%02d.ogg" % (6 + role)
+		check(voice.catalog.cochlea.get(caption) == expected, "Wrong location cue " + expected)
+		voice.present("cochlea",caption,.8,true)
+		check(voice.playing, "Silent location cue " + expected)
+		players[role] = ear.rail(ear.HORN,3.) if role == 0 else ear.stop(ear.CANAL,1)
+		view.update(.1,players)
+		voice.present("cochlea",view.caption(),.8,true)
+		check(view.caption().is_empty() and not voice.playing, "Stale location cue " + expected)
+		view.update(.1,ear.checkpoint())
+		voice.present("cochlea",view.caption(),.8,true)
+		check(view.caption() == caption and not voice.playing, "Repeated location cue " + expected)
+		voice.present("","",0.)
 		view.free()
