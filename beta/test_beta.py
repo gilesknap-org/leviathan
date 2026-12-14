@@ -36,12 +36,21 @@ class BetaTest(unittest.TestCase):
             (directory / name).write_text("test")
         package(directory, address)
 
+    def check_solo(self, archive, system):
+        root = Path(__file__).resolve().parents[1]
+        launcher = "play-solo.sh" if system == "Linux" else "play-solo.cmd"
+        for name in ("SOLO.md", launcher):
+            self.assertEqual(archive.read(name), (root / name).read_bytes())
+        if system == "Linux":
+            self.assertEqual((archive.getinfo(launcher).external_attr >> 16) & 0o777, 0o755)
+
     def test_archives(self):
         self.build(self.root)
         with ZipFile(self.root / filename("Site")) as site:
             self.assertEqual(set(site.namelist()), {"serve.py", "package.py", "index.html"})
         for system in SYSTEMS:
             with ZipFile(self.root / filename(system)) as archive:
+                self.check_solo(archive, system)
                 self.assertNotIn("server.txt", archive.namelist())
                 self.assertIn("Leviathan." + SYSTEMS[system], archive.namelist())
 
@@ -61,12 +70,15 @@ class BetaTest(unittest.TestCase):
                     self.assertEqual(response.status, expected)
                     return response.read()
 
-                self.assertIn(VERSION.encode(), get("/"))
+                page = get("/")
+                for label in (VERSION.encode(), b"play-solo.cmd", b"play-solo.sh", b"SOLO.md"):
+                    self.assertIn(label, page)
                 self.assertFalse(json.loads(get("/status.json"))["online"])
                 get("/../server.txt", 404)
                 for system in SYSTEMS:
                     path = "/" + filename(system)
                     with ZipFile(BytesIO(get(path))) as archive:
+                        self.check_solo(archive, system)
                         self.assertEqual(archive.read("server.txt"), b"127.0.0.3\n")
                 http.lans = [IPv4Interface("127.1.0.1/24")]
                 with ZipFile(BytesIO(get(path))) as archive:

@@ -9,6 +9,8 @@ env -u LEVIATHAN_SERVER python3 beta/package.py
 
 Publish only the three versioned ZIPs under dist. The script accepts LEVIATHAN_OUT like the build. It reads the exported executables, notices, launcher and quick start directly. It never copies arbitrary files from the build directory.
 
+Both versioned game ZIPs include SOLO.md and a launcher for First Breath. Extract the whole archive and run `./play-solo.sh` on Linux or open `play-solo.cmd` on Windows. Solo starts fresh with a local Robot, ignores the LAN host and ends after chapter one. For shared play, launch the game executable directly. At the chapter break either player can finish or both can vote to continue. Rejoining with the same roles resumes the saved second chapter.
+
 For private LAN downloads only, keep a separate output directory. Copy the build products there, then package again with LEVIATHAN_SERVER set to the game host's reachable address. This writes server.txt inside both ZIPs. Never publish those archives. The filenames match the public ones.
 
 ```sh

@@ -4,6 +4,10 @@ Extract the ZIP for each PC. Use the same build on both. No engine installation 
 
 ## Try one chapter
 
+If your ZIP includes `SOLO.md`, you can play First Breath alone as Human with a local Robot. Run `./play-solo.sh` on Linux or open `play-solo.cmd` on Windows. Each run starts fresh and leaves shared saves alone.
+
+### Two-player preview
+
 The preview has its own checkpoint and roles. Both players see **Preview complete** at the end. Close the windows when you’re done.
 
 - **One Linux PC** — Run `./play-preview.sh` in the extracted folder. It opens both roles automatically. Left-click once in each window to use the mouse, or use a controller. Switch with Alt+Tab. Closing both windows stops the local server. This launcher keeps a separate local preview.
