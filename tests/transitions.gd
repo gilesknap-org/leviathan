@@ -7,6 +7,8 @@ func _initialize() -> void:
 	run.call_deferred()
 
 func run() -> void:
+	for key in preload("res://score_rooms.gd").LANDMARKS:
+		assert(key in Campaign.REGIONS)
 	for role in 2:
 		await mount_campaign(role)
 	await create_timer(.4).timeout
@@ -36,13 +38,28 @@ func mount_campaign(role: int) -> void:
 		await process_frame
 		await process_frame
 		assert(main.view.visible_region == i)
+		var score = main.view.score
+		assert(score._region == Campaign.REGIONS[i] and score._rooms._region == score._region)
+		assert(score._rooms._listener == main.view.camera.position)
+		assert(score._present and is_equal_approx(score._distance,main.view.camera.position.distance_to(main.view.partner.position)))
+		if Campaign.REGIONS[i] != "grove":
+			assert(not main.view.story_voice.playing)
 		assert(main.view.echoes.is_inside_tree())
 		assert(client.passage.snapshot() == host.passage.snapshot())
 		main.view.echoes.request_hint()
 		await process_frame
 		assert(main.view.camera.position.is_finite())
 		assert(not main.view.echoes.caption().is_empty())
-		assert(main.view.score._listening == (Campaign.REGIONS[i] in ["whistle","cochlea"]))
+		assert(score._listening == (Campaign.REGIONS[i] in ["aerie","whistle","cochlea"]))
+		if Campaign.REGIONS[i] == "aerie":
+			for stage in [1,2,3]:
+				client.passage.stage = stage
+				await process_frame
+				assert(score._listening == (stage != 1))
+		if Campaign.REGIONS[i] in ["wake","horizon"]:
+			client.passage.stage = 3
+			await process_frame
+			assert(score._listening)
 		if Campaign.REGIONS[i] == "grove":
 			var plaque: Label3D = main.view.echoes.labels[2]
 			assert(plaque.visible and plaque.scale.x > 1.)

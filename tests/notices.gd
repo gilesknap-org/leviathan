@@ -8,6 +8,9 @@ func _initialize() -> void:
 	if notices == null:
 		quit(1)
 		return
+	notices.store_line("Leviathan includes AI-generated English story voices rendered with Supertonic 3 (Supertone Inc., 2026).")
+	notices.store_line("Only the finished audio is included. The model uses the BigScience Open RAIL-M licence.")
+	notices.store_line("https://huggingface.co/Supertone/supertonic-3/blob/3cadd1ee6394adea1bd021217a0e650ede09a323/LICENSE\n")
 	notices.store_line("Leviathan uses the Godot Engine.\n")
 	notices.store_line(Engine.get_license_text())
 	for library in Engine.get_copyright_info():

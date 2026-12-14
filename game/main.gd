@@ -160,7 +160,7 @@ func _probe_story() -> void:
 	if net.sequence % 120 == 0:
 		print("AT ",here," TARGET ",target," PROGRESS ",p.snapshot())
 
-func shutdown() -> void:
+func shutdown(exit_code := OK) -> void:
 	if closing:
 		return
 	closing = true
@@ -176,4 +176,4 @@ func shutdown() -> void:
 	for i in 8:
 		await get_tree().process_frame
 	await get_tree().create_timer(.2, true, false, true).timeout
-	get_tree().quit()
+	get_tree().quit(exit_code)
