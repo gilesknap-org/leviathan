@@ -28,6 +28,7 @@ var boat: Node3D
 var lantern: Node3D
 var gate: Node3D
 var iris: Node3D
+var customs: Node3D
 var scar: Node3D
 var copies: Node3D
 var mirror: Node3D
@@ -213,7 +214,8 @@ func hall() -> void:
 		part(iris,pearl,tile if i%2 else ink,b.y*2.58+Vector3.BACK*.09,Vector3(.4,2.9,.16),b)
 		part(iris,cube,brass,b.y*3.43+Vector3.BACK*.22,Vector3(.06,.56,.08),b)
 		part(iris,pearl,honey,b.y*3.4+Vector3.BACK*.3,Vector3.ONE*(.12 if i%3 else .2))
-	signboard(self,"C U S T O M S     /     T I D E    R E C O R D S",Vector3(0,6.85,-3.4),6.,.24)
+	customs = group(Vector3(0,6.85,-3.4))
+	signboard(customs,"C U S T O M S     /     T I D E    R E C O R D S",Vector3.ZERO,6.,.24)
 	for i in 13:
 		var x := (i-6)*1.26
 		var p := Vector3(x,7.4+sin(i*2.6)*1.5+absf(x)*.18,sin(i*4.9)*1.7)
@@ -523,6 +525,12 @@ func build() -> void:
 func update(data: Berth, delta: float) -> void:
 	time += delta
 	iris.rotation.z = time*.019
+	# Fade the sign and backing before they reach the subtitle at either eye height.
+	var camera := get_viewport().get_camera_3d()
+	if camera:
+		var fade := 1.-smoothstep(6.,7.,camera.global_position.z)
+		for part: GeometryInstance3D in customs.get_children():
+			part.transparency = fade
 	for i in motes.size():
 		motes[i].position = Vector3(.39*sin(time*.23+i),.24*sin(time*.42+i),.19*cos(time*.37+i))
 	var t := data.elapsed/60.
