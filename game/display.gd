@@ -45,6 +45,7 @@ var pulse: Pulse
 var instruments := preload("res://instruments.gd").new()
 var look := Vector2.ZERO
 var layer := CanvasLayer.new()
+var fleet := preload("res://paper_fleet.gd").new()
 var panel := PanelContainer.new()
 var controls := preload("res://controls.gd").new()
 var address := LineEdit.new()
@@ -85,6 +86,10 @@ func start(session: Session, args: Dictionary) -> void:
 	camera.fov = 76
 	camera.position = Vector3(0, 1.62, 5)
 	add_child(layer)
+	add_child(fleet)
+	fleet.setup(layer)
+	style_label(fleet.reading,18)
+	fleet.reading.add_theme_color_override("font_color",Color("ffdfa3"))
 	make_menu()
 	layer.add_child(locator)
 	style_label(locator, 18)
@@ -273,6 +278,7 @@ func menu(text: String) -> void:
 	controls.waiting = -1
 	_settings_mode(false)
 	active = false
+	fleet.clear()
 	visible_region = -1
 	chapter_card.hide()
 	signs.clear()
@@ -784,6 +790,10 @@ func _process(delta: float) -> void:
 		echoes.update(delta, net.positions)
 		_fit_signs()
 		var region: String = Session.Campaign.REGIONS[net.chapter]
+		if net.preview or net.travel or adjusting or controls.visible:
+			fleet.clear()
+		else:
+			fleet.present(region,net.passage,net.positions,i,partner.visible)
 		# Keep the full subtitle window for a slow join. Once started, a
 		# transient loss of presence must not interrupt or replay the line.
 		if archive_left > 0. or intro_pending:
