@@ -23,7 +23,7 @@ func run() -> void:
 
 func wait_pose(frames: int, pitch := 0., grip := Vector3.INF, swell := 0.) -> void:
 	for i in frames:
-		actor.pose(DT,Vector3.ZERO,Vector2(0,pitch),VIEWER,ground,grip,swell)
+		actor.pose(DT,Vector3.ZERO,Vector2(0,pitch),VIEWER,ground,grip,Vector3(0,.6,-.8)*swell)
 
 func gestures() -> void:
 	wait_pose(50)
@@ -64,6 +64,11 @@ func walk() -> void:
 		actor.position += motion
 		actor.position.y = ground.height(Vector2(actor.position.x,actor.position.z))
 		actor.pose(DT,motion,Vector2.ZERO,VIEWER,ground,Vector3.INF)
+		if frame > 20:
+			var stride := actor._feet[0].global_position.z-actor._feet[1].global_position.z
+			var swing := actor._hands[0].global_position.z-actor._hands[1].global_position.z
+			if absf(stride) > .22:
+				assert(stride*swing < 0.)
 		for i in 2:
 			var sole := actor._feet[i].to_global(Vector3.DOWN*.1)
 			var gap := sole.y-ground.height(Vector2(sole.x,sole.z))

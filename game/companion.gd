@@ -27,6 +27,7 @@ var _aim := Vector2.ZERO
 var _hold := 0.
 var _pitch := 0.
 var _attention := 0.
+var _sky := Vector2.ZERO
 var _idle := 0.
 var _direction := Vector3.FORWARD
 var _elbows: Array[Node3D] = []
@@ -77,6 +78,7 @@ func setup(role: int) -> void:
 		_diver()
 	for side: float in [-1.0, 1.0]:
 		_limbs(side)
+	_contacts()
 	for joint: Node3D in _parts:
 		var instance := MeshInstance3D.new()
 		_parts[joint].index()
@@ -86,6 +88,24 @@ func setup(role: int) -> void:
 			instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		joint.add_child(instance)
 	_parts.clear()
+
+# Project a soft contact patch onto the surface under each boot. Its short
+# depth makes it fade as the sole lifts, including on curved walkways.
+func _contacts() -> void:
+	var patch := GradientTexture2D.new()
+	patch.width = 32
+	patch.height = 32
+	patch.fill = GradientTexture2D.FILL_RADIAL
+	patch.fill_from = Vector2(.5,.5)
+	patch.fill_to = Vector2(1.,.5)
+	patch.gradient = Gradient.new()
+	patch.gradient.colors = PackedColorArray([Color(0,0,0,.85),Color(0,0,0,0)])
+	for foot in _feet:
+		var contact := Decal.new()
+		contact.texture_albedo = patch
+		contact.size = Vector3(.52,.32,.72)
+		contact.position = Vector3(0,-.1,-.046)
+		foot.add_child(contact)
 
 func _joint(parent: Node3D, pos: Vector3) -> Node3D:
 	var pivot := Node3D.new()
@@ -278,8 +298,7 @@ func _limbs(s: float) -> void:
 	_piece(foot, _block, PETROL, Vector3(0,-.008,-.043), Vector3(.18,.121,.291))
 	_piece(foot, _block, IVORY, Vector3(0,-.013,-.144), Vector3(.182,.095,.122))
 
-# Only the server's accepted interaction makes a reach. The other player
-# hears the same chime and looks round, even if the sound is muted.
+# A successful interaction makes the actor reach and their companion glance over.
 func acknowledge(target := Vector3.INF) -> void:
 	_use = 1.05
 	_focus = target
@@ -297,18 +316,21 @@ func arrive() -> void:
 	_attention = 0.
 	_focus = Vector3.INF
 	_aim = Vector2.ZERO
+	_sky = Vector2.ZERO
 
-func pose(delta: float, motion: Vector3, look: Vector2, viewer: Vector3, ground: RefCounted, grip: Vector3, swell := 0.) -> void:
+func pose(delta: float, motion: Vector3, look: Vector2, viewer: Vector3, ground: RefCounted, grip: Vector3, response := Vector3.ZERO) -> void:
 	if not visible:
 		arrive()
 		return
-	var turn := angle_difference(rotation.y,look.x)
 	var joining := not _was_visible
 	if joining:
+		rotation.y = look.x
+		kneel = float(down)
 		_hello = 0. if down or grip.is_finite() else 2.2
 		_pitch = look.y
 		_was_visible = true
 		_hold = float(grip.is_finite())
+	var turn := angle_difference(rotation.y,look.x)
 	_time += delta
 	_hello = maxf(0,_hello-delta)
 	_use = maxf(0,_use-delta)
@@ -318,24 +340,29 @@ func pose(delta: float, motion: Vector3, look: Vector2, viewer: Vector3, ground:
 	var local := basis.inverse()*Vector3(motion.x,0,motion.z)
 	var distance := local.length()
 	var speed := distance/maxf(delta,.001)
-	_stride = move_toward(_stride,smoothstep(.04,1.55,speed),delta*7.)
+	_stride = move_toward(_stride,sqrt(clampf((speed-.04)/1.45,0.,1.)),delta*7.)
 	if distance > .0001:
 		_direction = _direction.lerp(local/distance,1.-exp(-24.*delta))
-	_phase = fposmod(_phase+distance/1.64,1.)
+	_phase = fposmod(_phase+distance/(1.64*maxf(.25,_stride)),1.)
 	_pitch = lerpf(_pitch,look.y,1.-exp(-20.*delta))
 	if speed > .1 or absf(turn) > .06 or absf(_pitch-look.y) > .03 or _use > 0. or down:
 		_idle = 0.
 	else:
 		_idle += delta
 	_plant(ground)
-	var step := cos(TAU*(_phase-.18))*_stride
+	# A forward boot takes the opposite arm with it, also in reverse.
+	var step := -sin(TAU*(_phase-.18))*_stride*_direction.z
 	var rest := (1.-_stride)*(1.-kneel)
 	var use := smoothstep(0,.38,_use)*smoothstep(0,.28,1.05-_use)*(1.-kneel)
 	var work := maxf(use,_hold)*(1.-kneel)
 	var wave := smoothstep(0,.48,_hello)*smoothstep(0,.5,2.2-_hello)*rest*(1.-work)
 	var free := rest*(1.-work)*(1.-wave)
 	var breath := sin(_time*2.3)*rest
-	var wonder := swell*free*smoothstep(.3,1.,_idle)
+	var wonder := response.length()*free*smoothstep(.3,1.,_idle)
+	if wonder > 0.:
+		var shoal := response.rotated(Vector3.UP,-rotation.y)
+		var upward := _angles(shoal).clamp(Vector2(-.65,.28),Vector2(.65,.66))
+		_sky = _sky.lerp(upward,1.-exp(-6.*delta))
 	_body.position.y = _hips[0].position.y+.009*breath+.035*wonder
 	var aim := Vector2(0,_pitch)
 	var target := grip if grip.is_finite() else _focus
@@ -367,7 +394,7 @@ func _look(delta: float, viewer: Vector3, turn: float, free: float, wave: float,
 	interest *= (1.-smoothstep(4.,9.,to.length()*scale.y))*(1.-smoothstep(1.38,2.05,absf(other.x)))
 	_attention = lerpf(_attention,interest,1.-exp(-7.*delta))
 	var gaze := Vector2(clampf(turn,-.52,.52),_pitch).lerp(other,_attention)
-	gaze = gaze.lerp(Vector2(.24,.48),wonder*.8).lerp(_aim,work)
+	gaze = gaze.lerp(_sky,wonder*.8).lerp(_aim,work)
 	gaze = gaze.clamp(Vector2(-1.,-.86),Vector2(1.,.86))
 	var nod := .23*sin(PI*clampf(_use/.62,0.,1.))+.15*sin(PI*clampf(_answer/.66,0.,1.))
 	_head.rotation.x = lerpf(gaze.y-_body.rotation.x-nod,-.5,kneel)

@@ -5,6 +5,7 @@ signal quit_requested
 const Session = preload("res://session.gd")
 const Body = preload("res://body.gd")
 const Companion = preload("res://companion.gd")
+const Pulse = preload("res://pulse.gd")
 const NAMES := ["Human", "Robot"]
 var net: Session
 var shore := preload("res://shore.gd").new()
@@ -28,6 +29,7 @@ var leave := Button.new()
 var mouse_speed := HSlider.new()
 var camera := Camera3D.new()
 var partner: Companion
+var pulse: Pulse
 var instruments := preload("res://instruments.gd").new()
 var look := Vector2.ZERO
 var layer := CanvasLayer.new()
@@ -260,6 +262,7 @@ func menu(text: String) -> void:
 		atrium.queue_free()
 		atrium = null
 		echoes = null
+		pulse = null
 		add_child(shore)
 	instruments.show()
 	score.set_stage(0)
@@ -346,6 +349,9 @@ func _enter_region() -> void:
 		echoes.rendered_players = net.positions.duplicate()
 		echoes.rendered_players[net.role] = net.predicted
 	echoes.build(net.passage,net.role)
+	pulse = Pulse.new()
+	atrium.add_child(pulse)
+	pulse.build(Session.Campaign.REGIONS[net.chapter])
 	signs.clear()
 	role_markers.clear()
 	for label: Label3D in atrium.find_children("*","Label3D",true,false):
@@ -598,6 +604,7 @@ func _process(delta: float) -> void:
 	var device := "Keyboard + mouse" if pad < 0 else Input.get_joy_name(pad)
 	stats.text = "%s    /    %s    /    %d fps" % [NAMES[i], device, Engine.get_frames_per_second()]
 	var key := controls.binding(4 if pad<0 else 6)
+	var response := Vector3.ZERO
 	if echoes:
 		# Attach props to the visible pair. Prompts and hints use server positions.
 		if "rendered_players" in echoes:
@@ -611,7 +618,11 @@ func _process(delta: float) -> void:
 			stats.text += "       Find partner   " + ("Middle mouse" if pad < 0 else "D-pad up")
 		var listening: bool = Session.Campaign.listening(net.chapter,net.passage.stage)
 		score.set_stage(Session.Campaign.music(net.chapter,net.passage.stage),listening)
-	partner.pose(delta,motion,net.angles[other],camera.position,net.passage if echoes else null,_grip(other))
+		var swell := pulse.update(camera.position,listening)
+		if swell > 0.:
+			response = partner.position.direction_to(pulse.nearest(partner.position).position)*swell
+	partner.pose(delta,motion,net.angles[other],camera.position,
+		net.passage if echoes else null,_grip(other),response)
 	var color: String = ["amber", "jade"][i]
 	var close := net.predicted.distance_to(Session.PADS[i]) < 2.2
 	stats.text += "       Settings   " + ("Esc" if pad < 0 else "Start")
