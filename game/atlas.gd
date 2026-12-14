@@ -1,8 +1,7 @@
 extends Node3D
 
 const Campaign = preload("res://campaign.gd")
-const Journey = preload("res://passage_journey.gd")
-const Grove = preload("res://grove.gd")
+const Crossing = preload("res://crossing.gd")
 const Site = preload("res://atlas_site.gd")
 
 # Metres in a frame fixed to the animal, +Y up. The last component is yaw
@@ -78,22 +77,24 @@ const WINDOWS := {
 	"wake": ["grove","rain","prism","aerie","helm"],
 }
 
+# Both full scenes are present along a walking edge. Build their combined
+# sightlines once and keep the same landmark meshes when the frame changes.
+var overlap := false
+var stone := ShaderMaterial.new()
+
 static func placement(region: String) -> Transform3D:
-	if region == "grove":
-		# Match the saved pair at the far end, including the slope under
-		# the entry crown. Both pairs stand abreast and look down -Z.
-		var road := Journey.new()
-		road.flight = Journey.DURATION
-		var landing := road.checkpoint(true)
-		var grove := Grove.new()
-		var entry := grove.checkpoint()
-		var delta := Vector3.ZERO
-		for i in 2:
-			delta += Vector3(landing[i].x-entry[i].x,
-				Journey.height(-landing[i].y)-grove.height(entry[i]),landing[i].y-entry[i].y)
-		return Transform3D(Basis.IDENTITY,delta*.5)
+	if region == Crossing.TO:
+		return Transform3D(Basis.IDENTITY,Crossing.offset())
 	var p: Vector4 = MAP.get("highstreet" if region == "lowstreet" else region,Vector4.ZERO)
 	return Transform3D(Basis(Vector3.UP,deg_to_rad(p.w)),Vector3(p.x,p.y,p.z))
+
+func rebase(offset: Vector3) -> void:
+	for landmark: Node3D in get_children():
+		landmark.position -= offset
+
+func match_air(air: Environment) -> void:
+	stone.set_shader_parameter("mist",air.fog_light_color if air else Color("435674"))
+	stone.set_shader_parameter("density",clampf(air.fog_density*.65,.005,.018) if air else .008)
 
 func build(region: String, keepsake: int) -> void:
 	if not WINDOWS.has(region):
@@ -106,13 +107,11 @@ func build(region: String, keepsake: int) -> void:
 			view = view.atrium
 		if view and "data" in view and view.data is Site.Loom and view.data.flights > Site.Loom.INTRO:
 			return
-	var air := get_world_3d().environment
-	var stone := ShaderMaterial.new()
 	stone.shader = preload("res://atlas.gdshader")
-	stone.set_shader_parameter("mist",air.fog_light_color if air else Color("435674"))
-	stone.set_shader_parameter("density",clampf(air.fog_density*.65,.005,.018) if air else .008)
+	match_air(get_world_3d().environment)
+	var window := Crossing.TO if overlap else region
 	var here := placement(region).inverse()
-	for ridge: String in EXPOSURE.get(region,[]):
+	for ridge: String in EXPOSURE.get(window,[]):
 		var relief := Site.new()
 		relief.mantle(FOLDS[ridge])
 		var fold := Node3D.new()
@@ -121,7 +120,9 @@ func build(region: String, keepsake: int) -> void:
 		add_child(fold)
 		relief.mount(fold,stone)
 	var progress := Campaign.ROUTE.find(region)
-	for other: String in WINDOWS[region]:
+	for other: String in WINDOWS[window]:
+		if overlap and other == "passage":
+			continue
 		var site := Site.new()
 		site.make(other,Campaign.ROUTE.find(other)<progress,keepsake,
 			progress>Campaign.ROUTE.find("tide"))

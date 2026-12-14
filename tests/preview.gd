@@ -84,6 +84,7 @@ func player() -> void:
 	while not view.active:
 		await physics_frame
 	assert(net.role == role and net.preview and net.passage is Grove)
+	assert(view.atlas == null and view.staged == null and not net.passage.approach)
 	assert(net.passage.victory == main.args.has("--restart"))
 	assert(view.wait_for_click == main.args.has("--join-local"))
 	var voice = view.story_voice

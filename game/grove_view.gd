@@ -19,6 +19,9 @@ var hint := -1
 var until := 0.
 var line := ""
 var line_end := 0.
+# A walking arrival can reach the first interaction during the outgoing
+# caption. Keep the introduction ahead of the latest interaction feedback.
+var intro_end := 0.
 var labels: Array[Label3D] = []
 var buds: Array[Node3D] = []
 var stars: Array[MeshInstance3D] = []
@@ -325,9 +328,14 @@ func title(i: int) -> String:
 		return "Descent" if i == 20 else "Down"
 	return ""
 
+func defer_intro(delta: float) -> void:
+	line_end += delta
+	if intro_end > 0.:
+		intro_end += delta
+
 func say(text: String, seconds := 9) -> void:
 	line = text
-	line_end = time+seconds
+	line_end = maxf(time,intro_end)+seconds
 
 func request_hint() -> void:
 	hint = mini(hint+1,2)
@@ -355,6 +363,8 @@ func clue() -> String:
 func caption() -> String:
 	if time < until and hint >= 0:
 		return "HINT   /   "+clue()
+	if time < intro_end:
+		return INTRO[0]
 	return line if time < line_end else ""
 
 func prompt(players: PackedVector2Array, key: String) -> String:

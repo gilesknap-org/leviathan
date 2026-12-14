@@ -382,7 +382,12 @@ func crown_floor(index: int) -> void:
 		var a := TAU*j/64
 		var d := Vector2.from_angle(a)
 		var radius := r+.18*sin(8*a)
-		border.append(at(c+d*radius))
+		var lip := at(c+d*radius)
+		if index == 0 and data.approach and lip.z > 0.:
+			# Tuck the raised rim under the landing. The isolated shore
+			# keeps its uninterrupted border.
+			lip.y -= .19*(1.-smoothstep(3.7,4.6,absf(lip.x)))
+		border.append(lip)
 		for k in 13:
 			st.set_uv(d*radius*k/12)
 			surface_vertex(st,c+d*radius*k/12,0.)
@@ -412,6 +417,12 @@ func crown_floor(index: int) -> void:
 					h *= .29
 				if index == 21 and d.y < 0. and d.x < 0.:
 					h *= .2
+				if index == 0 and data.approach and p.y > 4. and absf(p.x) < 4.5:
+					# Replant each tuft beside the rail so the remaining
+					# trees use exactly the same random sequence.
+					var side := -1. if p.x < 0. else 1.
+					p = Vector2(side*(4.5+.12*absf(p.x)),p.y-.9)
+					h *= .7
 				tuft(at(p,-.08),h*.46 if index in [9,12] and d.y < 0. else h)
 	model(self,st.commit(),skin,Vector3.ZERO)
 	stem(rim,border,[.105])

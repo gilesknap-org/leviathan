@@ -8,7 +8,7 @@ const Grove = preload("res://grove.gd")
 # Conservative movement envelopes, including both eye heights, moving
 # platforms, and the sum of both roles' paths. Min/max Z, half width, Y.
 const BOUNDS := {
-	"passage": [-181,8,13,-1,10], "grove": [-114,10,40,-16,6],
+	"passage": [-182,8,13,-1,10], "grove": [-114,10,40,-16,6],
 	"rain": [-66,10,13,-3,14], "prism": [-113,7,17,-1,4],
 	"aerie": [-197,3,15,-1,64], "wing": [-127,4,16,-1,34],
 	"silk": [-42,12,12,-1,4], "whistle": [-66,4,12,-1,4],
@@ -29,10 +29,17 @@ func seam() -> void:
 	var grove := Grove.new()
 	var entry := grove.checkpoint()
 	var landing := journey.checkpoint(true)
+	var passage := preload("res://passage.gd").new()
+	grove.approach = true
+	# Exercise swapped sides at different distances, not just the midpoint.
+	for p: Vector2 in [Vector2(2.4,-179.9),Vector2(-2.1,-178.3)]:
+		var q := p-passage.Crossing.ORIGIN
+		var foot := Atlas.placement("grove")*Vector3(q.x,grove.height(q),q.y)
+		assert(foot.distance_to(Vector3(p.x,passage.height(p),p.y)) < .0001)
 	var a := Vector3.ZERO
 	var b := Vector3.ZERO
 	for i in 2:
-		a += Atlas.placement("passage")*Vector3(landing[i].x,Journey.height(-landing[i].y),landing[i].y)
+		a += Atlas.placement("passage")*Vector3(landing[i].x,passage.height(landing[i]),landing[i].y)
 		b += Atlas.placement("grove")*Vector3(entry[i].x,grove.height(entry[i]),entry[i].y)
 	assert(a.distance_to(b)<.001)
 	assert(Atlas.placement("passage").basis == Atlas.placement("grove").basis)

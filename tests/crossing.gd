@@ -48,6 +48,11 @@ func walk(role: int) -> void:
 	var approach = view.staged.landing
 	var destination = view.staged.destination
 	var vault = view.atrium.heart
+	var atlas = view.atlas
+	assert(atlas.transform == Transform3D.IDENTITY and atlas.get_parent() == view)
+	assert(not atlas.has_node("passage") and not atlas.has_node("grove"))
+	var landmark := atlas.get_node("rain") as Node3D
+	var placement := landmark.global_transform
 	var start := Time.get_ticks_usec()
 	while host.positions[1].y > -178.:
 		host.positions[1] = host._move(host.positions[1],Vector2.UP,1)
@@ -86,6 +91,8 @@ func walk(role: int) -> void:
 	assert(view.echoes == destination and view.echoes.data == client.passage)
 	assert(view.get_world_3d().environment == sky and view.staged == null)
 	assert(view.find_children("*","WorldEnvironment",true,false).size() == 1)
+	assert(view.atlas == atlas and atlas.transform == Transform3D.IDENTITY)
+	assert(landmark.global_transform.is_equal_approx(placement))
 	assert(view.look == Vector2(PI-.12,.18) and cam.global_basis.is_equal_approx(facing))
 	assert(cam.global_position.distance_to(eye) < .08 and view.partner.global_position.distance_to(partner) < .08)
 	assert(view.narration.text == Echoes.ARCHIVE and not view.story_voice.playing)
@@ -95,16 +102,29 @@ func walk(role: int) -> void:
 	assert(get_node_count() < before)
 	print("Crossing role ",role," frame us ",elapsed," nodes ",before," -> ",get_node_count(),
 		" approach us ",mark-start)
+	# Fast play can trigger feedback before the voice starts. Keep it
+	# behind both the archive caption and the first complete Grove cue.
+	if role == 1:
+		client.passage.fed = 1
 	for tick in 60:
 		view._process(.25)
 	assert(view.narration.text == destination.INTRO[0] and view.story_voice.playing)
 	assert(absf(cam.global_position.y-host.passage.height(client.predicted)-Eyes[role]) < .001)
+	if role == 1:
+		assert(destination.line != destination.INTRO[0])
+		assert(destination.intro_end-destination.time >= view.story_voice.stream.get_length())
+		for tick in 36:
+			view._process(.25)
+		assert(view.narration.text == destination.line)
 	# Backtrack the complete overlap, then rejoin and verify identical footing.
 	for tick in 300:
 		host.positions[role] = host._move(host.positions[role],Vector2.DOWN,role)
 	assert(is_equal_approx(host.positions[role].y,Edge.BACK))
 	view.menu("")
+	assert(not atlas.is_inside_tree())
 	client._accepted(role,host.positions.duplicate(),0,host.packet())
+	assert(not view.atlas.has_node("passage"))
+	assert(view.atlas.get_node("rain").global_transform.is_equal_approx(placement))
 	assert(client.passage.approach and view.find_children("*","WorldEnvironment",true,false).size() == 1)
 	assert(absf(cam.global_position.y-host.passage.height(host.positions[role])-Eyes[role]) < .001)
 	var restart := Session.new()

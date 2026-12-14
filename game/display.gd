@@ -13,6 +13,8 @@ const Echoes = preload("res://echoes.gd")
 var echoes: Node3D
 const CrossingView = preload("res://crossing_view.gd")
 var staged: CrossingView
+const Atlas = preload("res://atlas.gd")
+var atlas: Atlas
 var visible_region := -1
 var chapter_card := Label.new()
 var signs: Array[Label3D] = []
@@ -345,6 +347,10 @@ func play() -> void:
 	camera.position = eye()
 
 func _clear_region() -> void:
+	if atlas:
+		remove_child(atlas)
+		atlas.queue_free()
+		atlas = null
 	archive_left = 0.
 	if staged:
 		remove_child(staged)
@@ -369,6 +375,8 @@ func _cross() -> void:
 	pulse.queue_free()
 	atrium.recede()
 	staged.arrive(net.passage)
+	atlas.rebase(offset)
+	atlas.match_air(staged.pulse.water)
 	atrium = staged
 	echoes = staged.destination
 	pulse = staged.pulse
@@ -403,10 +411,7 @@ func _enter_region() -> void:
 		if staged:
 			echoes.landing = staged.landing
 	else:
-		if incoming:
-			atrium = CrossingView.Arrival.new()
-		else:
-			atrium = Session.Campaign.scenery(net.chapter)
+		atrium = Session.Campaign.scenery(net.chapter)
 		add_child(atrium)
 		echoes = atrium
 	# A rejoining holder may be far from the chapter's default checkpoint.
@@ -416,6 +421,11 @@ func _enter_region() -> void:
 	echoes.build(net.passage,net.role)
 	if incoming:
 		CrossingView.restore(atrium,incoming.offset())
+	if not net.preview:
+		atlas = Atlas.new()
+		add_child(atlas)
+		atlas.overlap = staged != null or incoming != null
+		atlas.build(Session.Campaign.REGIONS[net.chapter],net.keepsake)
 	intro_pending = Session.Campaign.REGIONS[net.chapter] == "grove" and net.present != 3
 	pulse = Pulse.new()
 	atrium.add_child(pulse)
@@ -702,10 +712,10 @@ func _process(delta: float) -> void:
 		# Keep the full subtitle window for a slow join. Once started, a
 		# transient loss of presence must not interrupt or replay the line.
 		if archive_left > 0.:
-			echoes.line_end += delta
+			echoes.defer_intro(delta)
 			archive_left = maxf(0.,archive_left-delta)
 		elif intro_pending:
-			echoes.line_end += delta
+			echoes.defer_intro(delta)
 			intro_pending = not partner.visible
 		# Online dialogue continues alongside either settings panel.
 		var settings := controls if controls.visible else panel
@@ -724,6 +734,7 @@ func _process(delta: float) -> void:
 		var swell := pulse.update(camera.position,listening or story_voice.playing,net.pulse_time())
 		if staged and echoes.crossing:
 			staged.approach(delta,atrium,net.positions,i,net.pulse_time())
+			atlas.match_air(staged.world.environment)
 		if swell > 0.:
 			response = partner.position.direction_to(pulse.nearest(partner.position).position)*swell
 	partner.pose(delta,motion,net.angles[other],camera.global_position,

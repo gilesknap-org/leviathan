@@ -3,16 +3,6 @@ extends Node3D
 # Build once on join. The destination owns the only WorldEnvironment,
 # its pulse and the shared strip, even while the old rules are active.
 
-# Move rim tufts out of the footpath without changing the random sequence
-# used for the rest of the grove. Standalone previews keep their own shore.
-class Arrival extends "res://grove_view.gd":
-	func tuft(p: Vector3, h: float) -> void:
-		if p.z > 4. and absf(p.x) < 4.5:
-			var side := -1. if p.x < 0. else 1.
-			p = at(Vector2(side*(4.5+.12*absf(p.x)),p.z-.9),-.08)
-			h *= .7
-		super.tuft(p,h)
-
 const Campaign = preload("res://campaign.gd")
 const Landing = preload("res://landing.gd")
 const Pulse = preload("res://pulse.gd")
@@ -39,7 +29,7 @@ static func restore(parent: Node3D, offset: Vector3) -> void:
 func build(index: int, role: int) -> void:
 	edge = Campaign.crossing(index)
 	position = edge.offset()
-	destination = Arrival.new()
+	destination = Campaign.scenery(index+1)
 	add_child(destination)
 	var state: RefCounted = Campaign.create(index+1)
 	state.approach = true
@@ -87,6 +77,7 @@ func approach(delta: float, hall: Node3D, players: PackedVector2Array, role: int
 func arrive(state: RefCounted) -> void:
 	position = Vector3.ZERO
 	destination.data = state
+	destination.intro_end = destination.line_end
 	world.environment = pulse.water
 	for sun: DirectionalLight3D in suns:
 		sun.light_energy = suns[sun]

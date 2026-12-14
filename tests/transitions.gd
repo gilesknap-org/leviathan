@@ -1,5 +1,6 @@
 extends SceneTree
 
+const Atlas = preload("res://atlas.gd")
 const Session = preload("res://session.gd")
 const Campaign = preload("res://campaign.gd")
 
@@ -38,6 +39,9 @@ func mount_campaign(role: int) -> void:
 		await process_frame
 		await process_frame
 		assert(main.view.visible_region == i)
+		assert(main.view.atlas.get_parent() == main.view)
+		assert(main.view.atlas.transform == Transform3D.IDENTITY)
+		assert(main.view.get_children().filter(func(node): return node is Atlas).size() == 1)
 		var score = main.view.score
 		assert(score._region == Campaign.REGIONS[i] and score._rooms._region == score._region)
 		assert(score._rooms._listener == main.view.camera.position)
