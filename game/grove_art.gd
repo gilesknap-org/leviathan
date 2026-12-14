@@ -354,9 +354,11 @@ func crown_floor(index: int) -> void:
 			for edge in Grove.LINKS:
 				if index in edge and p.distance_to(Geometry2D.get_closest_point_to_segment(p,Grove.CENTERS[edge[0]],Grove.CENTERS[edge[1]])) < Grove.WIDTH+.32:
 					clear = false
-			if clear:
+			if clear and not (index == Grove.COVE and d.y < -.48):
 				# Keep the sightline from the perches and lenses to the gauges clear.
 				var h := rng.randf_range(.38,1.45)
+				if index == 21 and d.y < 0. and d.x < 0.:
+					h *= .2
 				tuft(at(p,-.08),h*.46 if index in [9,12] and d.y < 0. else h)
 	model(self,st.commit(),skin,Vector3.ZERO)
 	stem(rim,border,[.105])
@@ -365,6 +367,8 @@ func crown_floor(index: int) -> void:
 	for j in 8:
 		var d := radial(TAU*j/8)
 		stem(moss,[p-Vector3.UP*14,p+d*r*.36-Vector3.UP*4,border[j*8]-d*.6-Vector3.UP*.76,border[j*8]],[.18,1.05,.82,.03],.65)
+	if index == Grove.COVE:
+		return
 	var collar := PackedVector3Array()
 	for j in 49:
 		collar.append(at(c+Vector2.from_angle(TAU*j/48)*1.08,.042))

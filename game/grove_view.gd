@@ -35,6 +35,7 @@ var origin := Vector3.ZERO
 var travel := 1.
 var landing := 0.
 var finale := false
+var cove := preload("res://grove_cove.gd").new()
 var whistle := AudioStreamPlayer3D.new()
 
 func build(state: Grove, player: int) -> void:
@@ -54,7 +55,7 @@ func build(state: Grove, player: int) -> void:
 		ALPHA=.92;
 	}""")
 	plaque.render_priority = -1
-	for i in Grove.CENTERS.size():
+	for i in Grove.COVE:
 		var label := Label3D.new()
 		label.position = center(i,3.25 if i in [14,15,16,17] else 2.8)
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -116,6 +117,8 @@ func build(state: Grove, player: int) -> void:
 	guide_light.light_energy = 2.
 	for i in 10:
 		animal(rng.randf_range(.85,1.74),Color("ff6381") if i%3 else Color("5bffed"))
+	add_child(cove)
+	cove.build(self,sunling,plumage)
 	beam = model(self,sphere,gold,Vector3.ZERO)
 	lock = model(self,hoop,milk,Vector3.ZERO)
 	update(0.,data.checkpoint())
@@ -282,8 +285,11 @@ func update(delta: float, players: PackedVector2Array) -> void:
 		if label.visible:
 			label.scale = Vector3.ONE*clampf(distance*.162,1.,3.6)
 	fauna(delta)
+	cove.update(delta,players)
 
 func title(i: int) -> String:
+	if i == Grove.COVE:
+		return ""
 	if i >= 21:
 		return "Field note" if not (data.records & (1 << (i-21))) else ""
 	if stage == 0:

@@ -1,6 +1,7 @@
 extends RefCounted
 
 # Each crown is a disc. New runners connect them as the sunling feeds.
+const COVE := 24
 const CENTERS := [
 	Vector2(0,0), Vector2(-14,3), Vector2(-11,-11), Vector2(12,-10), Vector2(15,4),
 	Vector2(0,-23),
@@ -8,16 +9,18 @@ const CENTERS := [
 	Vector2(12,-31), Vector2(19,-44), Vector2(8,-56),
 	Vector2(-4,-70), Vector2(-18,-70), Vector2(-4,-84), Vector2(10,-70), Vector2(-4,-59),
 	Vector2(9,-94), Vector2(21,-92), Vector2(29,-106),
-	Vector2(-28,0), Vector2(33,-38), Vector2(-32,-79)
+	Vector2(-28,0), Vector2(33,-38), Vector2(-32,-79),
+	Vector2(-30,-13)
 ]
-const RADII := [7,5,6,5,6, 6, 5,6,5,5, 5,6,5, 6,5,6,5,4, 5,5,7, 5,5,6]
+const RADII := [7,5,6,5,6, 6, 5,6,5,5, 5,6,5, 6,5,6,5,4, 5,5,7, 5,5,6, 5]
 const LINKS := [
 	[0,1],[0,2],[0,3],[0,4],[1,2],[3,4],[1,21],
 	[0,5,1],[5,6,1],[5,10,1],[6,7,1],[6,8,1],[7,8,1],[8,9,1],[7,9,1],
 	[10,11,1,1],[11,22,1,1],[11,12,1,2],
 	[9,17,2],[12,17,2],[17,13,2],[17,14,2],[17,16,2],[14,13,2],[16,13,2],
 	[13,15,2],[14,15,2],[16,15,2],[14,23,2],
-	[15,18,3],[18,19,3],[19,20,3]
+	[15,18,3],[18,19,3],[19,20,3],
+	[21,COVE]
 ]
 const WIDTH := 1.65
 const FLOWERS := ["Lace","Crown","Bell","Fan"]
@@ -107,7 +110,8 @@ func move(pos: Vector2, motion: Vector2, _role: int) -> Vector2:
 	return best
 
 func site(p: Vector2) -> int:
-	for i in CENTERS.size():
+	# The cove is scenery. It has no usable station or field-note bit.
+	for i in COVE:
 		if p.distance_to(CENTERS[i]) <= REACH:
 			return i
 	return -1
