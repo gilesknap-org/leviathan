@@ -359,6 +359,7 @@ func _enter_region() -> void:
 	look = Vector2.ZERO
 	camera.position = eye()
 	if partner:
+		partner.arrive()
 		partner.position = world(net.positions[1-net.role])
 	transition_time = 3.8
 	chapter_card.text = "%02d    /    %s" % [mini(net.chapter+1,Session.Campaign.ROUTE.size()),Session.Campaign.title(net.chapter)]
@@ -385,9 +386,54 @@ func world(pos: Vector2) -> Vector3:
 	var y: float = net.passage.height(pos) if net.story else 0.0
 	return Vector3(pos.x,y,pos.y)
 
+func _use_target(i: int) -> Vector3:
+	if not echoes:
+		return world(Session.PADS[i])+Vector3.UP
+	var data := net.passage
+	var pos := net.positions[i]
+	match Session.Campaign.REGIONS[net.chapter]:
+		"passage":
+			var key: int = data.nearest_key(i,pos)
+			if key >= 0:
+				return world(data.key_position(i,key))+Vector3.UP
+		"grove":
+			var site: int = data.site(pos)
+			if site >= 0:
+				return world(data.CENTERS[site])+Vector3.UP
+	return Vector3.INF
+
+# Use the visible grip after scenery interpolation, never a puzzle goal.
+func _grip(i: int) -> Vector3:
+	if not echoes:
+		return Vector3.INF
+	var data := net.passage
+	match Session.Campaign.REGIONS[net.chapter]:
+		"rain":
+			if i == 0 and data.hauling:
+				return echoes.art.tips[data.index(data.hauling)].global_position
+		"aerie":
+			if data.released & (1<<i) and not data.ascent:
+				return echoes.art.handles[i].global_position
+		"wing":
+			if data.caught & (1<<i) and data.groove(i,net.positions[i]):
+				return echoes.art.bobbins[i].global_position
+		"silk":
+			if data.hands[i] == data.HELD:
+				return echoes.art.ends[i].global_position
+		"eclipse":
+			if i == 0 and data.towing:
+				return echoes.art.grip.global_position
+		"springs":
+			if i == 0 and data.held:
+				return echoes.art.cuff.global_position
+	return Vector3.INF
+
 func _note(i: int, played_string := -1) -> void:
-	if partner and i != net.role:
-		partner.acknowledge()
+	if partner:
+		if i != net.role:
+			partner.acknowledge(_use_target(i))
+		else:
+			partner.listen()
 	var pitch := 1.0
 	if played_string in [0,1,2]:
 		pitch = pow(2.0,[0,4,7][played_string]/12.0)
@@ -535,8 +581,10 @@ func _process(delta: float) -> void:
 	partner.visible = net.present == 3
 	partner.down = net.story and net.passage.health[other] == 0
 	var target := world(net.positions[other])
-	partner.speed = minf(4.4,partner.position.distance_to(target)*14)
-	var travel := partner.position.distance_to(target)*blend
+	var motion := (target-partner.position)*blend
+	if net.story and Session.Campaign.REGIONS[net.chapter] == "lowstreet" and net.passage.clock:
+		motion = Vector3.ZERO
+	var travel := motion.length()
 	if partner.visible and not partner.down and travel < 1.0:
 		partner_walked += travel
 		if partner_walked > (1.12 if other == 1 else 1.75):
@@ -544,7 +592,6 @@ func _process(delta: float) -> void:
 			score.footstep(other == 1,partner)
 	partner.position = partner.position.lerp(target, blend)
 	partner.rotation.y = lerp_angle(partner.rotation.y,net.angles[other].x,blend)
-	partner.pitch = net.angles[other].y
 	_locate(other)
 	arrival += delta
 	stats.modulate.a = 1. if echoes or adjusting else 1.-smoothstep(7.,9.,arrival)
@@ -564,6 +611,7 @@ func _process(delta: float) -> void:
 			stats.text += "       Find partner   " + ("Middle mouse" if pad < 0 else "D-pad up")
 		var listening: bool = Session.Campaign.listening(net.chapter,net.passage.stage)
 		score.set_stage(Session.Campaign.music(net.chapter,net.passage.stage),listening)
+	partner.pose(delta,motion,net.angles[other],camera.position,net.passage if echoes else null,_grip(other))
 	var color: String = ["amber", "jade"][i]
 	var close := net.predicted.distance_to(Session.PADS[i]) < 2.2
 	stats.text += "       Settings   " + ("Esc" if pad < 0 else "Start")
