@@ -12,7 +12,7 @@ func run() -> void:
 		quit(1)
 		return
 	for role in 2:
-		if not solve(role) or not views(role):
+		if not solve(role) or not views(role) or not motion(role):
 			quit(1)
 			return
 	print("Silk passed")
@@ -39,8 +39,21 @@ func deck(role: int) -> Dictionary:
 func recovery() -> bool:
 	var game := Silk.new()
 	var connected := [deck(0),deck(1)]
+	# Include old checkpoints with wraps past zero, an over-wound inner
+	# reel or an unbalanced pull. These needn't be reachable from a new start.
 	var queue := [game.snapshot()]
-	var incoming := {queue[0]:[]}
+	for outer in range(-8,9):
+		for inner in range(-8,9):
+			queue.append(PackedInt32Array([0,0,outer,inner,1,1,0,0,0,0]))
+			if absi(outer)+absi(inner) <= 12:
+				queue.append(PackedInt32Array([1,0,outer,inner,1,1,0,0,0,0]))
+	for x in 9:
+		for y in 9:
+			if absi(x-y) > Silk.TILT:
+				queue.append(PackedInt32Array([2,0,8,-4,0,0,x,y,0,0]))
+	var incoming := {}
+	for seed in queue:
+		incoming[seed] = []
 	var finish := {}
 	var handed := {}
 	var counts := [0,0,0,0]
@@ -103,7 +116,7 @@ func recovery() -> bool:
 				queue.append(prior)
 	print("Silk recovery ",finish.size(),"/",incoming.size()," states by stage ",counts)
 	assert(finish.size() == incoming.size() and handed.size() == 2)
-	assert(counts == [360,342,640,2])
+	assert(counts == [1155,994,520,2])
 	return true
 
 func interruptions() -> bool:
@@ -135,7 +148,20 @@ func interruptions() -> bool:
 				game.interact(role,players)
 			players[role] = game.move(players[role],Vector2(move.x,move.y)*STEP,role)
 			game.tick(players)
-		assert(game.stage == 0 and game.hands[role] == Silk.CLIPPED and game.hands[peer] == Silk.FREE)
+		assert(game.stage == 0 and game.hands[role] == Silk.HELD and game.hands[peer] == Silk.FREE)
+		# Merely operating one axis cannot even get past the first comb.
+		for stage in 2:
+			game = Silk.new()
+			game.stage = stage
+			if stage:
+				game.turns.fill(0)
+			game.hands[role] = Silk.HELD
+			players = game.checkpoint()
+			for j in 1800:
+				var target := game.stop(role,game.turns[role]+(1 if stage else Silk.SIDE[role]))
+				players[role] = game.move(players[role],target-players[role],role)
+				game.tick(players)
+			assert(game.shuttle().y < Silk.BARS[stage][0].x and game.hands[peer] == Silk.FREE)
 		game.apply(PackedInt32Array([1,0,8,4,2,2,0,0,0,0]))
 		players = game.checkpoint()
 		assert(game.interact(role,players))
@@ -156,8 +182,11 @@ func interruptions() -> bool:
 			if game.slack():
 				break
 		assert(game.slack() == 1 and not game.snag[role])
+		var parked := game.shuttle()
 		assert(game.interact(role,players))
-		assert(game.turns[role] == 0 and game.hands[peer] == Silk.CLIPPED)
+		assert(game.shuttle() == parked and game.hands[peer] == Silk.CLIPPED)
+		var point := game.checkpoint()[role]
+		assert(game.can_take(role,point) and point.distance_to(game.grip(role)) > .6)
 	return true
 
 func solve(slow: int) -> bool:
@@ -170,7 +199,7 @@ func solve(slow: int) -> bool:
 		for i in 2:
 			var role := (i+slow)%2
 			var move := game.probe(role,players)
-			var speed := STEP*(.51 if slow == role else 1.)
+			var speed := STEP*(.5 if slow == role else 1.)
 			players[role] = game.move(players[role],Vector2(move.x,move.y)*speed,role)
 			if move.z and frame%24 == 0:
 				game.interact(role,players)
@@ -210,7 +239,7 @@ func views(role: int) -> bool:
 		players[role] = game.move(players[role],target-players[role],role)
 		game.tick(players)
 	view.update(.1,players)
-	assert(view.prompt(players,"Grip").contains("Snag"))
+	assert(view.prompt(players,"Grip").contains("stop"))
 	assert(view.art.guides[role].visible)
 	game.apply(PackedInt32Array([1,0,-8,-4,2,2,0,0,0,0]))
 	players = game.checkpoint()
@@ -228,5 +257,42 @@ func views(role: int) -> bool:
 	view.update(0,game.checkpoint())
 	view.request_hint()
 	assert(not view.caption().begins_with("HINT") and view.art.lift == 1.)
+	view.free()
+	return true
+
+
+# Run the view at 60 Hz from a 20 Hz replica. The shuttle must travel
+# between packets, but settle exactly on the right seam on a fresh join.
+func motion(stage: int) -> bool:
+	var host := Silk.new()
+	host.stage = stage
+	if stage:
+		host.turns.fill(0)
+	var steer := 1-stage
+	host.hands[steer] = Silk.HELD
+	var game := Silk.new()
+	game.apply(host.snapshot())
+	var view := View.new()
+	root.add_child(view)
+	view.build(game,stage)
+	var players := host.checkpoint()
+	var peak := 0.
+	var between := 0.
+	for frame in 110:
+		var target := host.stop(steer,host.turns[steer]+1)
+		players[steer] = host.move(players[steer],(target-players[steer]).limit_length(STEP),steer)
+		host.tick(players)
+		if frame%3 == 0:
+			game.apply(host.snapshot())
+		var old := view.art.shuttle.position
+		view.update(1./60,players)
+		var step := old.distance_to(view.art.shuttle.position)
+		peak = maxf(peak,step)
+		if frame%3:
+			between = maxf(between,step)
+	assert(between > .07 and peak < .27)
+	view.update(0,players)
+	assert(view.art.cursor == Vector2(game.shuttle()))
+	print("Shuttle max frame step ",peak)
 	view.free()
 	return true
