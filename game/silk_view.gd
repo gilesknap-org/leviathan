@@ -173,7 +173,9 @@ func instruction() -> String:
 			continue
 		if data.hands[i] != Silk.HELD:
 			if data.hands[i] == Silk.CLIPPED:
-				return who+", unclip your end and wind back past the start." if data.stage == 1 and not data.crossed() else who+", unclip your end and steer back."
+				if data.stage == 1 and data.turns[0]*data.turns[1] > 0:
+					return who+", unclip your end and wind back past the start."
+				return who+", unclip your end and steer back."
 			return who+", take "+GRIP[data.stage][i]+"."
 		if not step:
 			return who+", centre on the glowing floor ring and clip your end."
@@ -230,4 +232,7 @@ func prompt(players: PackedVector2Array, key: String) -> String:
 	var winding := "Clockwise" if data.turns[role] > 0 else "Anticlockwise"
 	if data.turns[role] == 0:
 		winding = "Loose"
-	return "%s   ·   %s %d/8   ·   %sPark" % ["Lower" if data.stage == role else "Steer",winding,absi(data.turns[role]),use]
+	var job := "Lower" if data.stage == role else "Steer"
+	if data.stage == 1 and data.turns[0]*data.turns[1] > 0:
+		job = "Parallel strands slip"
+	return "%s   ·   %s %d/8   ·   %sPark" % [job,winding,absi(data.turns[role]),use]

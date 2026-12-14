@@ -260,7 +260,6 @@ func views(role: int) -> bool:
 	view.free()
 	return true
 
-
 # Run the view at 60 Hz from a 20 Hz replica. The shuttle must travel
 # between packets, but settle exactly on the right seam on a fresh join.
 func motion(stage: int) -> bool:
@@ -269,7 +268,7 @@ func motion(stage: int) -> bool:
 	if stage:
 		host.turns.fill(0)
 	var steer := 1-stage
-	host.hands[steer] = Silk.HELD
+	host.hands.fill(Silk.HELD)
 	var game := Silk.new()
 	game.apply(host.snapshot())
 	var view := View.new()
@@ -278,9 +277,11 @@ func motion(stage: int) -> bool:
 	var players := host.checkpoint()
 	var peak := 0.
 	var between := 0.
-	for frame in 110:
-		var target := host.stop(steer,host.turns[steer]+1)
-		players[steer] = host.move(players[steer],(target-players[steer]).limit_length(STEP),steer)
+	for frame in 150:
+		var role := steer if host.shuttle().x < 2 else stage
+		var direction := 1 if role == steer else -1
+		var target := host.stop(role,host.turns[role]+direction)
+		players[role] = host.move(players[role],(target-players[role]).limit_length(STEP),role)
 		host.tick(players)
 		if frame%3 == 0:
 			game.apply(host.snapshot())
@@ -290,7 +291,8 @@ func motion(stage: int) -> bool:
 		peak = maxf(peak,step)
 		if frame%3:
 			between = maxf(between,step)
-	assert(between > .07 and peak < .27)
+	assert(game.shuttle().x == 2 and game.shuttle().y > 0)
+	assert(between > .07 and peak < .21)
 	view.update(0,players)
 	assert(view.art.cursor == Vector2(game.shuttle()))
 	print("Shuttle max frame step ",peak)

@@ -506,7 +506,11 @@ func fly(data: Silk, dt: float) -> void:
 		var frame := looms[data.stage]
 		var target := Vector2(data.shuttle())
 		# Both the cord endpoints and the pattern follow the moving bobbin.
-		cursor = target if station != data.stage or not dt else cursor.lerp(target,1.-exp(-dt*14.))
+		if station != data.stage or not dt:
+			cursor = target
+		else:
+			var step := (target-cursor)*(1.-exp(-dt*14.))
+			cursor += step.limit_length(dt*7.5)
 		station = data.stage
 		shuttle.position = frame.transform*Vector3(cursor.x-4,-cursor.y,.19)
 		shuttle.scale = Vector3.ONE*(.68 if not data.stage else 1.08)
