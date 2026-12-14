@@ -10,14 +10,17 @@ SUITE = """
 controls ui score story_voice voice_catalog campaign_audio recovery rejoin transitions rides motion companion pulse
 checkpoint preview passage crossing travel travel_rejoin
 road_canopy road_sky road_music road_descent road_harbour road_heart
-atlas canopy grove grove_cinema rain prism aerie wing silk whistle cochlea loom
+atlas canopy vista vista_robot grove grove_cinema rain prism aerie wing silk whistle cochlea loom
 clock eclipse city highstreet tide lowstreet berth springs resonance helm wake horizon
 """.split()
 
 
 def run(name, env):
+    script = "vista" if name == "vista_robot" else name
     command = [env.get("GODOT", "godot"), "--headless", "--path", str(TESTS.parent / "game"),
-               "--script", str(TESTS / f"{name}.gd")]
+               "--script", str(TESTS / f"{script}.gd")]
+    if name == "vista_robot":
+        command.extend(["--", "--robot"])
     timeout = 150 if name == "travel" else 60
     try:
         result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
