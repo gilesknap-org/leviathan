@@ -4,7 +4,7 @@ A first-person adventure for two people on separate PCs. A human and a robot exp
 
 ## Playable build
 
-[Two-PC setup](QUICKSTART.md) covers the standalone Linux and Windows clients, hosting and controls. Calibration starts by default and contains no adventure spoilers. The story server runs a 20-chapter campaign with a shared ending. Use a fresh save for a first playthrough.
+[Quick start](QUICKSTART.md) covers Linux and Windows, hosting and controls. Try one chapter with `./play-preview.sh` on Linux or add `--preview` to the server command for two PCs. The preview keeps separate progress and roles. Calibration starts by default. The story server runs a 20-chapter campaign with a shared ending.
 
 Automated tests cover two real ENet clients, a server restart, role recovery, a complete automated route with simulated packet loss, and failure recovery. Software Vulkan renders the scenes in development. Windows launch, home Wi-Fi, Bluetooth input, speaker balance, GPU performance and human playtime remain unverified.
 
@@ -33,6 +33,7 @@ Design for a Bluetooth Stadia pad, Xbox pad and mouse and keyboard. Support cont
 Use Godot 4.5.1 standard with matching export templates. Set `GODOT` to the executable path if needed. Run `tests/build.sh` from this repository to create the two standalone ZIPs under `dist/`. Use `LEVIATHAN_OUT=dist/development tests/build.sh` to keep existing builds intact.
 
 - `python3 tests/network.py` checks calibration and session recovery on Linux. Set `BUILD=dist/Leviathan.x86_64` to use the export.
+- `PREVIEW=1 python3 tests/network.py` drives two normal menu clients through the preview and a server restart. `BUILD` selects the server. Set `PREVIOUS_BUILD` to an Alpha Linux executable to also check protocol refusal and save upgrades on disposable copies.
 - `STORY=1 python3 tests/network.py` runs both clients with one simulated unreliable connection. Logs contain spoilers. Select a region by name or zero-based index with `REGION`. Add `THROUGH` for an inclusive range. For example, `STORY=1 REGION=9 THROUGH=10 LOSSY_ROLE=0 python3 tests/network.py` puts the human on the unreliable connection.
 - `STORY=1 STORY_JOBS=3 python3 tests/network.py` divides the campaign across three independent servers and alternates the unreliable connection. Routes overlap by one region to cover every transition. Omit `STORY_JOBS` for a continuous playthrough.
 - `bash tests/menu.sh` checks menu reconnects, two local profiles, focus handling and clean shutdown against a loopback server.

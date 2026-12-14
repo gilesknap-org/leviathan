@@ -18,4 +18,6 @@ for system, extension in (("Linux", "x86_64"), ("Windows", "exe")):
     with ZipFile(out / f"Leviathan-{system}.zip", "w", ZIP_DEFLATED, compresslevel=4) as archive:
         for file in (out / f"Leviathan.{extension}", Path("QUICKSTART.md"), out / "NOTICES.txt"):
             archive.write(file, file.name)
+        if system == "Linux":
+            archive.write("play-preview.sh")
 PY

@@ -46,7 +46,11 @@ func _ready() -> void:
 		get_tree().auto_accept_quit = false
 		get_window().close_requested.connect(shutdown)
 		view.quit_requested.connect(shutdown)
-	if args.has("--role"):
+	if view and args.has("--join-local"):
+		# The two-window launcher uses each window's normal menu identity.
+		view.address.text = "127.0.0.1"
+		view._join(int(args.has("--second")))
+	elif args.has("--role"):
 		var choice := int(args["--role"])
 		net.join_session(args.get("--host", "127.0.0.1"), port, choice, args.get("--profile", str(choice).repeat(32)))
 
