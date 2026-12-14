@@ -1,14 +1,11 @@
 extends Node3D
 
 # One slow circulation with a small intake followed by a much longer release.
-# Snapshots have no campaign clock. Take UTC once so a second PC or a rejoin
-# picks up the same beat, then use monotonic time even across clock corrections.
-const PERIOD := 32.
+const PERIOD := preload("res://session.gd").PULSE_MS*.001
 const SCHOOL := 7
 const TINT := Color("69ffe0")
 const Fins = preload("res://pulse_fins.gdshader")
 
-var epoch := Time.get_ticks_usec()*.000001-fposmod(Time.get_unix_time_from_system(),PERIOD)
 var previous := -1.
 var singer: OmniLight3D
 var material := ShaderMaterial.new()
@@ -124,8 +121,8 @@ func nearest(point: Vector3) -> OmniLight3D:
 			best = source
 	return best
 
-func update(listener: Vector3, quiet: bool, now := Time.get_ticks_usec()*.000001) -> float:
-	var t := fposmod(now-epoch,PERIOD)
+func update(listener: Vector3, quiet: bool, now: float) -> float:
+	var t := fposmod(now,PERIOD)
 	var swell := beat(t)
 	var phase := TAU*t/PERIOD
 	var breath := .035*(1.-cos(4.*phase))

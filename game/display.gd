@@ -618,7 +618,7 @@ func _process(delta: float) -> void:
 			stats.text += "       Find partner   " + ("Middle mouse" if pad < 0 else "D-pad up")
 		var listening: bool = Session.Campaign.listening(net.chapter,net.passage.stage)
 		score.set_stage(Session.Campaign.music(net.chapter,net.passage.stage),listening)
-		var swell := pulse.update(camera.position,listening)
+		var swell := pulse.update(camera.position,listening,net.pulse_time())
 		if swell > 0.:
 			response = partner.position.direction_to(pulse.nearest(partner.position).position)*swell
 	partner.pose(delta,motion,net.angles[other],camera.position,

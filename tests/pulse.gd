@@ -1,6 +1,7 @@
 extends SceneTree
 
 const Pulse = preload("res://pulse.gd")
+const Session = preload("res://session.gd")
 const Campaign = preload("res://campaign.gd")
 
 func _initialize() -> void:
@@ -23,7 +24,7 @@ func run() -> void:
 		var listener := Vector3(0,1.62,4)
 		var last := 0.
 		for i in range(-2,501):
-			var strength := pulse.update(listener,true,pulse.epoch+i/60.)
+			var strength := pulse.update(listener,true,i/60.)
 			assert(absf(strength-last) < .02)
 			assert(not pulse.current.playing)
 			last = strength
@@ -33,9 +34,18 @@ func run() -> void:
 	var far := mount("grove")
 	var here := Vector3(0,1.62,4)
 	var there := Vector3(-16,.97,-36)
-	for t in [-.04,.02,1.05,2.,3.45]:
-		var a := first.update(here,false,first.epoch+t)
-		var b := far.update(there,false,far.epoch+t)
+	var host := Session.new()
+	host.story = true
+	host.enter(Campaign.REGIONS.find("grove"))
+	var left := Session.new()
+	var right := Session.new()
+	# Different process uptimes, a wrap, jitter and missing samples.
+	var start := host.packet(31960)
+	left.unpack(start,true,100)
+	right.unpack(start,true,9000000)
+	for dt in [0,60,1090,2040,3490]:
+		var a := first.update(here,false,left.pulse_time(100+dt))
+		var b := far.update(there,false,right.pulse_time(9000000+dt))
 		assert(is_equal_approx(a,b))
 		assert(first.light[0].position.is_equal_approx(far.light[0].position))
 	assert(first.current.playing and far.current.playing)
@@ -43,11 +53,21 @@ func run() -> void:
 	assert(first.water.ambient_light_energy > first.energy)
 	assert(first.current.max_db <= -16.)
 	var joined := mount("grove")
-	assert(is_equal_approx(joined.update(here,false,joined.epoch+3.45),1.))
+	right.unpack(host.packet(35450),true,9200000)
+	assert(is_equal_approx(joined.update(here,false,right.pulse_time(9200000)),1.))
 	assert(joined.light[0].position.is_equal_approx(first.light[0].position))
 	assert(not joined.current.playing)
-	first.update(here,true,first.epoch+3.47)
+	first.update(here,true,left.pulse_time(3610))
 	assert(not first.current.playing)
+	var before := left.pulse_time(3610)
+	left.unpack(host.packet(35420),false,3610)
+	assert(is_equal_approx(left.pulse_time(3610),before))
+	assert(absf(left.pulse_time(3660)-before-.049) < .00001)
+	left.unpack(host.packet(35550),false,3660)
+	assert(absf(left.pulse_time(3710)-before-.1) < .00001)
+	host.free()
+	left.free()
+	right.free()
 	for pulse in [first,far,joined]:
 		pulse.get_parent().free()
 	await create_timer(.3).timeout

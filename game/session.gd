@@ -29,6 +29,22 @@ var votes := 0
 # The shared keepsake travels with the campaign, independently of role claims.
 var keepsake := 0
 
+# A single host phase sample rides with each story snapshot. Start on the
+# shared beat, then absorb jitter at up to 2% speed without stepping backwards.
+const PULSE_MS := 32000
+var pulse_stamp := 0
+var pulse_phase := 0.
+var pulse_correction := 0.
+
+func pulse_time(now := Time.get_ticks_msec()) -> float:
+	var elapsed := now - pulse_stamp
+	return (pulse_phase + elapsed + move_toward(0.,pulse_correction,elapsed*.02))*.001
+
+func _sample_pulse(sample: int, now: int, joining: bool) -> void:
+	pulse_phase = float(sample) if joining else pulse_time(now)*1000.
+	pulse_stamp = now
+	pulse_correction = wrapf(sample-pulse_phase,-PULSE_MS*.5,PULSE_MS*.5)
+
 func final_region() -> bool:
 	return chapter >= Campaign.ROUTE.size()-1
 
@@ -49,19 +65,20 @@ func enter(index: int) -> void:
 	pending.clear()
 	print("CHAPTER ", index)
 
-func packet() -> PackedInt32Array:
+func packet(now := Time.get_ticks_msec()) -> PackedInt32Array:
 	if not story:
 		return PackedInt32Array()
-	var data := PackedInt32Array([chapter, votes, keepsake])
+	var data := PackedInt32Array([chapter, votes, keepsake, now % PULSE_MS])
 	data.append_array(passage.snapshot())
 	return data
 
-func unpack(data: PackedInt32Array) -> void:
+func unpack(data: PackedInt32Array, joining := false, now := Time.get_ticks_msec()) -> void:
+	_sample_pulse(data[3],now,joining)
 	if chapter != data[0]:
 		enter(data[0])
 	votes = data[1]
 	_carry(data[2])
-	passage.apply(data.slice(3))
+	passage.apply(data.slice(4))
 
 var slots := [0, 0]
 var keys := ["", ""]
@@ -242,7 +259,7 @@ func _denied(message: String) -> void:
 func _accepted(choice: int, state: PackedVector2Array, progress: int, data: PackedInt32Array) -> void:
 	story = not data.is_empty()
 	if story:
-		unpack(data)
+		unpack(data,true)
 	role = choice
 	last_sync = Time.get_ticks_msec()
 	sequence = 0
@@ -314,7 +331,7 @@ func _physics_process(_delta: float) -> void:
 	if ticks % 3 == 0:
 		for i in 2:
 			if slots[i]:
-				_sync.rpc_id(slots[i], positions, angles, present, tuned, acknowledgements[i], packet())
+				_sync.rpc_id(slots[i], positions, angles, present, tuned, acknowledgements[i], packet(now))
 
 @rpc("authority", "call_remote", "unreliable_ordered", 2)
 func _sync(state: PackedVector2Array, facing: PackedVector2Array, online: int, progress: int, ack: int, data: PackedInt32Array) -> void:

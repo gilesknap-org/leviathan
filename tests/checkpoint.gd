@@ -83,10 +83,10 @@ func run() -> void:
 	host.enter(Campaign.REGIONS.find("clock"))
 	var clock = host.passage
 	clock.turning[0] = 18
-	var wire := host.packet()
+	var wire := host.packet(123)
 	var expected_clock: PackedInt32Array = clock.save_state()
 	assert(host._save())
-	assert(host.packet() == wire and clock.turning[0] == 18)
+	assert(host.packet(123) == wire and clock.turning[0] == 18)
 	host.close_session()
 	host.free()
 	host = Session.new()
