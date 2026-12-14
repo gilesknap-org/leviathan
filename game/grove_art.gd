@@ -10,7 +10,11 @@ var meshes := {}
 var counts := {}
 var runners: Array[Node3D] = []
 var sky_fish: Array[Node3D] = []
-var wings: Array[Node3D] = []
+var sunling := preload("res://grove_sunling.gd").new().build()
+var plumage := ShaderMaterial.new()
+var grain := NoiseTexture2D.new()
+var canopy: Array[ShaderMaterial] = []
+var fronds: Array[ShaderMaterial] = []
 var sphere := SphereMesh.new()
 var hoop := TorusMesh.new()
 var bark := dye("60384b")
@@ -23,9 +27,8 @@ var hull := dye("144559",0,.48)
 var moss := dye("2a8272")
 var rim := dye("51af92",.08)
 var shade := dye("133448")
-var pink := dye("ff6381",.75)
 var leaves := [dye("e5514e",.15),dye("ff9761",.22),dye("fecc74",.25),dye("b62e59",.18)]
-var grass := [dye("168879"),dye("89d976"),dye("27b79a"),dye("ffc35a",.2)]
+var pollen_tip := dye("ffc35a",.2)
 var skin: ShaderMaterial
 var nectar := dye("ff902f",1.15)
 var wine := dye("771737",.045)
@@ -73,7 +76,7 @@ func pearl(m: Material,p: Vector3,size: Vector3,rot := Basis.IDENTITY) -> void:
 		batches[m] = []
 	batches[m].append(Transform3D(rot.scaled_local(size),p))
 
-func flush() -> void:
+func flush(shadows := true, parent: Node3D = self) -> void:
 	# The flecks of pollen and distant seed tips are only a few pixels wide.
 	var seed_mesh := SphereMesh.new()
 	seed_mesh.radial_segments = 6
@@ -90,9 +93,11 @@ func flush() -> void:
 		node.multimesh = mm
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.material_override = mat
-		add_child(node)
+		parent.add_child(node)
 	for mat: Material in meshes:
-		model(self,meshes[mat].commit(),mat,Vector3.ZERO)
+		var node := model(parent,meshes[mat].commit(),mat,Vector3.ZERO)
+		if not shadows or (mat is ShaderMaterial and (mat in fronds or mat in canopy)):
+			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	batches.clear()
 	meshes.clear()
 	counts.clear()
@@ -139,12 +144,11 @@ func daylight() -> void:
 	void sky(){
 		vec3 d=EYEDIR;
 		float h=max(0.,d.y);
-		vec3 c=mix(vec3(.68,.43,.24),vec3(.045,.34,.48),smoothstep(.0,.46,h));
+		vec3 c=mix(vec3(.57,.36,.18),vec3(.083,.42,.47),smoothstep(-.14,.49,d.y));
 		c=mix(c,vec3(.035,.16,.35),smoothstep(.42,1.,h));
 		float sun=distance(d,normalize(vec3(-.53,1.02,-1.)));
 		c+=vec3(1.,.69,.31)*(.18/(.1+sun*sun*12.)+4.*(1.-smoothstep(.074,.077,sun)));
-		float veil=sin(26.*d.y+sin(5.*d.z)+d.x*4.);
-		COLOR=c+vec3(.12,.14,.1)*smoothstep(.6,1.,veil);
+		COLOR=mix(vec3(.012,.09,.17),c,smoothstep(-.39,.04,d.y));
 	}"""
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
@@ -153,53 +157,56 @@ func daylight() -> void:
 	env.sky.radiance_size = Sky.RADIANCE_SIZE_64
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("90bede")
-	env.ambient_light_energy = .4
+	env.ambient_light_energy = .51
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	env.fog_enabled = true
-	env.fog_density = .024
-	env.fog_light_color = Color("164361")
+	env.fog_density = .033
+	env.fog_light_color = Color("23566c")
 	env.fog_height = -15
 	env.fog_height_density = .12
 	env.fog_sky_affect = .04
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.glow_enabled = true
-	env.glow_intensity = .58
+	env.glow_intensity = .79
 	var world := WorldEnvironment.new()
 	world.environment = env
 	add_child(world)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-42,-152,0)
 	sun.light_color = Color("ffdd99")
-	sun.light_energy = 1.4
+	sun.light_energy = 1.86
 	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 70
+	sun.directional_shadow_max_distance = 47
 	add_child(sun)
+	var bounce := DirectionalLight3D.new()
+	bounce.rotation_degrees = Vector3(-26,44,0)
+	bounce.light_color = Color("ffad82")
+	bounce.light_energy = .27
+	add_child(bounce)
 	var shaft := paint("""
 	render_mode unshaded,blend_add,cull_disabled,depth_draw_never;
 	void fragment(){
 		float v=pow(max(0.,sin(UV.x*3.14159)),2.)*sin(UV.y*3.14159);
+		v*=.68+.14*cos(22.*UV.x+sin(TIME*.32))+.18*sin(UV.x*45.+TIME*.21);
 		ALBEDO=vec3(1.,.79,.35);
-		ALPHA=.073*v;
+		ALPHA=.179*v;
 	}""")
 	var quad := QuadMesh.new()
 	# Leave a break high in the canopy along the sun's path to the nest.
 	var sunlight := sun.basis.z
-	var gap := center(0,1.) + sunlight*12.
+	var gap := center(0,1.) + sunlight*15.
 	for j in 15:
 		var d := radial(TAU*j/15)
 		var tip := gap+d*(1.4+.67*sin(2.4*j))-Vector3.UP*.6*cos(j*2.)
 		var root := gap+d*(10.+2.*sin(2.1*j))+Vector3.UP*(1.+sin(j))
 		var bend := root.lerp(tip,.4)+Vector3.UP+radial(TAU*j/15+PI*.5)
-		var spine := PackedVector3Array([root,bend,root.lerp(tip,.78),tip])
-		stem(moss if j%3 else shade,spine,[.28,2.65,1.32,.025],.09,9)
-		for k in spine.size():
-			spine[k].y -= [.04,.23,.14,0.][k]
-		stem(rim,spine,[.09,.065,.038,.002])
+		spline(fronds[j%2],[root,bend,root.lerp(tip,.78),tip],[.27,2.42,1.36,.012],.09,14)
 		if j%3 == 0:
 			var drop := tip-Vector3.UP*(1.1+.6*sin(j))
 			stem(bark,[tip,drop],[.026,.009])
 			pearl(nectar,drop,Vector3(.13,.29,.13))
 	for i in [0,2,4,6,11,13,15,19]:
-		var light := model(self,quad,shaft,center(i)+sunlight*8.,Vector3(2.2 if i == 0 else 4.,26,1))
+		var light := model(self,quad,shaft,center(i)+sunlight*8.,Vector3(3.8 if i == 0 else 4.,26,1))
 		light.rotation = Vector3(-PI/2.-sun.rotation.x,PI+sun.rotation.y,0)
 		light.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var dust := paint("""
@@ -212,36 +219,68 @@ func daylight() -> void:
 	for i in 1500:
 		pearl(dust,Vector3(rng.randf_range(-37,37),rng.randf_range(-8,14),rng.randf_range(-110,8)),Vector3.ONE*rng.randf_range(.018,.052))
 
-func tree(p: Vector3, h: float, r: float, detail: bool) -> void:
+func tree(p: Vector3, h: float, r: float, detail: bool) -> Vector3:
 	var lean := radial(rng.randf()*TAU)
 	var top := p+lean*r*1.5+Vector3.UP*h
 	var mid := p-lean*r+Vector3.UP*h*.48
-	stem(bark,[p-Vector3.UP*36,p-Vector3.UP*9,p,mid,top],[r*3,r*1.4,r,r*.74,r*.3],1,11)
+	var trunk := PackedVector3Array([p-Vector3.UP*36,p-Vector3.UP*9,p,mid,top])
+	if detail:
+		spline(bark,trunk,[r*3,r*1.4,r,r*.74,r*.3],1,14)
+		for j in 11:
+			var ridge := PackedVector3Array()
+			var girth := PackedFloat32Array()
+			for k in 14:
+				var u := (k-4.)/9.
+				var d := radial(2.4*j+u*.98+.12*sin(7*u+j))
+				var axis := p.lerp(mid,u*2.) if u<.5 else mid.lerp(top,2.*u-1.)
+				ridge.append(axis+d*r*(.96-.58*u))
+				girth.append(r*(.06+.15*absf(cos(j*1.73+u*2.))))
+			stem(sunwood if j%4 == 0 else bark,ridge,girth,.73)
+			if j%2 == 0:
+				# Epiphytes take root in the creases between the buttresses.
+				var root := ridge[5+j%3]
+				var out := radial(2.4*j+.24)
+				for k in 9:
+					var fan := out.rotated(Vector3.UP,.31*(k-4))
+					var bud := root+fan*(.5+.5*sin(k*2.31))+Vector3.UP*(.5+.42*cos(k))
+					stem(fronds[k%3],[root,root.lerp(bud,.54)+out*.43,bud],[.09,.24,.015],.18,6)
+				var vine := root+out*.69
+				stem(bark,[root,vine,vine-Vector3.UP*2.42],[.041,.021,.008])
+				for k in 11:
+					var point := vine-Vector3.UP*k*.219
+					var tip := point+out.rotated(Vector3.UP,sin(k*2.4))*.27-Vector3.UP*.28
+					stem(canopy[1],[point,point.lerp(tip,.42)+out*.08,tip],[.01,.12,.002],.18,6)
+	else:
+		stem(bark,trunk,[r*3,r*1.4,r,r*.74,r*.3],1,8)
 	for i in (9 if detail else 5):
 		var d := radial(i*2.4+p.x)
 		var reach := d*r*rng.randf_range(2.4,4.4)
-		var root := p.lerp(mid,.62)+d*r*.47
+		var root := p.lerp(mid,.62)+d*r*.28
 		var elbow := top.lerp(mid,.33)+reach*.48
 		var end := top+reach+Vector3.UP*rng.randf_range(-3,5)
 		var crown := end+d*r*.4+Vector3.UP*2
-		stem(sunwood,[root,mid+d*r*.64,elbow,end,crown],[r*.36,r*.44,r*.32,r*.2,.02])
 		if detail:
-			var tip := p+d*r*2.1-Vector3.UP*4
-			stem(sunwood,[tip,p+d*r,root,mid+d*r*.75],[.025,.29*r,.4*r,.23*r])
+			spline(sunwood,[root,mid+d*r*.64,elbow,end,crown],[r*.36,r*.44,r*.32,r*.2,.02])
+		else:
+			stem(bark,[root,mid+d*r*.64,elbow,end,crown],[r*.36,r*.44,r*.32,r*.2,.02])
+		if detail:
+			var tip := p+d*r*1.52-Vector3.UP*4
+			spline(sunwood,[tip,p+d*r,root,mid+d*r*.75],[.025,.29*r,.4*r,.15*r])
 			if i%2 == 1:
 				var tail := end-Vector3.UP*rng.randf_range(4,12)
 				stem(bark,[end,end.lerp(tail,.42)+d*.5,tail],[.1,.06,.023])
 				pearl(gold,tail,Vector3(.28,.68,.28))
 		# Coral fans spread out into two ranks of curling fingers.
-		var mat: Material = leaves[(i+int(absf(p.z)))%4]
+		var mat: Material = canopy[(i+int(absf(p.z)))%4]
 		for j in (11 if detail else 5):
 			var fan := d.rotated(Vector3.UP,(j-5)*.45)
 			var a := elbow.lerp(end,.52) if j%2 else end
 			var tip := a+fan*r*rng.randf_range(1.2,2.6)+Vector3.UP*rng.randf_range(1.2,4.4)
 			var bend := a.lerp(tip,.68)+fan*.87
-			stem(mat,[a,a.lerp(bend,.52),bend,tip,tip-fan*.3+Vector3.UP*.58],[.16,r*.41,r*.52,r*.31,.02],.32,6)
+			stem(mat,[a,a.lerp(bend,.52),bend,tip,tip-fan*.3+Vector3.UP*.58],[.16,r*.41,r*.52,r*.31,.02],.22,8 if detail else 5)
 			if detail:
 				pearl(leaves[2],tip,Vector3(.23,.37,.23))
+	return mid
 
 func landscape() -> void:
 	rng.seed = 27743
@@ -249,29 +288,27 @@ func landscape() -> void:
 	sphere.rings = 5
 	hoop.inner_radius = .92
 	hoop.outer_radius = 1.
+	petal_materials()
 	daylight()
 	# Keep the established tree silhouettes independent of atmospheric effects.
 	rng.state = -4933083631456321375
 	leviathan()
+	var forks := {}
 	for p: Vector2 in [Vector2(-8,9),Vector2(9,10),Vector2(-11,-3.5),Vector2(13,-3),Vector2(-19,-17),Vector2(11,-20),Vector2(-4,-37),Vector2(6,-42),Vector2(-30,-53),Vector2(27,-56),Vector2(-24,-62),Vector2(17,-79),Vector2(-16,-92),Vector2(8,-106),Vector2(37,-90)]:
-		tree(at(p),rng.randf_range(10,20),rng.randf_range(1.45,2.5),true)
+		forks[p] = tree(at(p),rng.randf_range(10,20),rng.randf_range(1.45,2.5),true)
+	pendant(Vector3(-1.1,11,-19),1.,[forks[Vector2(-19,-17)],forks[Vector2(11,-20)]])
+	pendant(Vector3(6,13,-56),1.32,[forks[Vector2(-24,-62)],forks[Vector2(27,-56)]])
+	pendant(Vector3(-17,9,-82),.83,[forks[Vector2(-24,-62)],forks[Vector2(-16,-92)]])
+	flush()
 	for i in 66:
 		var p := Vector3((1 if i%2 else -1)*rng.randf_range(39,87),-6,rng.randf_range(-150,35))
 		if i%4 == 0:
 			p = Vector3(rng.randf_range(-50,50),-8,25 if i%8 else -137)
 		tree(p,rng.randf_range(10,44),rng.randf_range(2,5),false)
-	skin = paint("""
-	varying vec3 p;
-	void vertex(){p=VERTEX;}
-	void fragment(){
-		vec2 q=p.xz;
-		float veins=sin(q.x*1.65+sin(q.y*2.3)+sin(q.y*4.4)*.2);
-		float grain=sin(q.y*38.+veins*9.)*sin(q.x*26.+q.y);
-		grain*=1.-smoothstep(.35,2.,length(fwidth(q)*vec2(26.,38.)));
-		float w=.34+.13*veins+.046*grain+.07*sin(q.x*4.+sin(q.y));
-		ALBEDO=mix(vec3(.002,.027,.047),vec3(.057,.27,.18),w);
-		ROUGHNESS=.73;
-	}""")
+	flush(false)
+	skin = ShaderMaterial.new()
+	skin.shader = preload("res://grove_lamina.gdshader")
+	skin.set_shader_parameter("grain",grain)
 	for i in Grove.CENTERS.size():
 		crown_floor(i)
 	for edge in Grove.LINKS:
@@ -297,6 +334,7 @@ func crown_floor(index: int) -> void:
 		var radius := r+.18*sin(8*a)
 		border.append(at(c+d*radius))
 		for k in 13:
+			st.set_uv(d*radius*k/12)
 			surface_vertex(st,c+d*radius*k/12,0.)
 			if j and k:
 				var n := j*13+k
@@ -315,9 +353,11 @@ func crown_floor(index: int) -> void:
 			for edge in Grove.LINKS:
 				if index in edge and p.distance_to(Geometry2D.get_closest_point_to_segment(p,Grove.CENTERS[edge[0]],Grove.CENTERS[edge[1]])) < Grove.WIDTH+.32:
 					clear = false
-			if clear:
+			if clear and not (index == Grove.COVE and d.y < -.48):
 				# Keep the sightline from the perches and lenses to the gauges clear.
 				var h := rng.randf_range(.38,1.45)
+				if index == 21 and d.y < 0. and d.x < 0.:
+					h *= .2
 				tuft(at(p,-.08),h*.46 if index in [9,12] and d.y < 0. else h)
 	model(self,st.commit(),skin,Vector3.ZERO)
 	stem(rim,border,[.105])
@@ -326,6 +366,8 @@ func crown_floor(index: int) -> void:
 	for j in 8:
 		var d := radial(TAU*j/8)
 		stem(moss,[p-Vector3.UP*14,p+d*r*.36-Vector3.UP*4,border[j*8]-d*.6-Vector3.UP*.76,border[j*8]],[.18,1.05,.82,.03],.65)
+	if index == Grove.COVE:
+		return
 	var collar := PackedVector3Array()
 	for j in 49:
 		collar.append(at(c+Vector2.from_angle(TAU*j/48)*1.08,.042))
@@ -338,9 +380,16 @@ func tuft(p: Vector3,h: float) -> void:
 		var d := radial(j*2.4)*rng.randf_range(.35,1.1)*h
 		var up := Vector3.UP*h*rng.randf_range(.55,1.35)
 		var end := p+d+up
-		stem(grass[j%3],[p,p+.48*up+d*.13,p+.84*up+d*.5,end],[.04,.18*h,.14*h,.002],.23,5)
+		stem(fronds[j%3],[p,p+.48*up+d*.13,p+.84*up+d*.5,end],[.04,.18*h,.14*h,.002],.16,7)
+		if j%3 == 0:
+			var side := d.cross(Vector3.UP).normalized()
+			for k in 7:
+				var t := .14+.096*k
+				var base := p+up*t+d*t*t
+				var tip := base+(side*(-1 if k%2 else 1)*.44*h+.33*d+.16*up)*(1.-.7*t)
+				stem(fronds[(j+k)%3],[base,base.lerp(tip,.57)+up*.082,tip],[.01,.091*h,.002],.14,5)
 		if j%4 == 0:
-			pearl(grass[3],end,Vector3(.12,.26,.12)*h)
+			pearl(pollen_tip,end,Vector3(.12,.26,.12)*h)
 
 func runner(edge: Array) -> void:
 	var a: Vector2 = Grove.CENTERS[edge[0]]
@@ -363,8 +412,10 @@ func runner(edge: Array) -> void:
 		var w := Grove.WIDTH+.18+.09*sin(j*.87)
 		left.append(at(p-side*w,-.024))
 		right.append(at(p+side*w,-.024))
-		under.append(at(p,-.82))
+		under.append(at(p,-1.09))
 		for k in 7:
+			st.set_uv(Vector2(a.distance_to(p),0))
+			st.set_uv2(Vector2(w*(k/3.-1.),1))
 			surface_vertex(st,p+side*w*(k/3.-1.),-.032)
 			if j and k:
 				var n := j*7+k
@@ -386,22 +437,67 @@ func runner(edge: Array) -> void:
 
 # A shaded calyx, curling inner petals and pollen on fine filaments.
 func petal_materials() -> void:
-	var silk := paint("""
-	uniform vec4 tint : source_color;
-	void fragment(){
-		float u=UV.x*(1.2-.55*UV.y);
-		float rib=1.-smoothstep(.015,.055,abs(u));
-		float fibre=.5+.5*cos(56.*u+2.*sin(UV.y*6.+u));
-		float edge=smoothstep(.78,.98,abs(UV.x));
-		vec3 hue=mix(vec3(.078,.004,.019),tint.rgb,smoothstep(.13,.82,UV.y));
-		ALBEDO=hue*(.55+.45*fibre);
-		EMISSION=hue*(.08+.31*UV.y)+vec3(.98,.19,.023)*(.52*edge+.82*rib)*UV.y;
-		ROUGHNESS=.46;
-	}""")
+	var noise := FastNoiseLite.new()
+	noise.seed = 484
+	noise.frequency = .026
+	noise.fractal_octaves = 5
+	grain.noise = noise
+	grain.seamless = true
 	for leaf in leaves+[wine]:
-		var mat := silk.duplicate() as ShaderMaterial
-		mat.set_shader_parameter("tint",leaf.albedo_color)
-		petals.append(mat)
+		petals.append(silk(leaf.albedo_color,0.,.6))
+		canopy.append(silk(leaf.albedo_color,.32,2.))
+	for tint in ["0b7566","81ca54","11af8c"]:
+		fronds.append(silk(Color(tint),.091,1.))
+
+func silk(tint: Color, wind: float, size: float) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://grove_silk.gdshader")
+	mat.set_shader_parameter("tint",tint)
+	mat.set_shader_parameter("wind",wind)
+	mat.set_shader_parameter("scale",size)
+	mat.set_shader_parameter("grain",grain)
+	return mat
+
+# Tangent-continuous centreline and girth for petals that roll back on themselves.
+func spline(mat: Material, path: PackedVector3Array, widths: PackedFloat32Array, flat := 1., sides := 9) -> void:
+	var curve := PackedVector3Array()
+	var radii := PackedFloat32Array()
+	for i in path.size()-1:
+		var prev := maxi(0,i-1)
+		var last := mini(path.size()-1,i+2)
+		for j in 3:
+			var t := j/3.
+			curve.append(path[i].cubic_interpolate(path[i+1],path[prev],path[last],t))
+			radii.append(maxf(.002,cubic_interpolate(widths[i],widths[i+1],widths[prev],widths[last],t)))
+	curve.append(path[-1])
+	radii.append(widths[-1])
+	stem(mat,curve,radii,flat,sides)
+
+# The orchard's hanging fruit. Two spiral bracts curl back from a crown of tassels.
+func pendant(p: Vector3, size: float, anchors: PackedVector3Array) -> void:
+	var up := Vector3.UP*size
+	for j in 25:
+		var d := radial(j*2.4)*size
+		var curl := d.cross(up).normalized()*size
+		var rim_size := size*(1. if j%2 else .67)
+		var lip := p+d*(4.9 if j%2 else 2.88)-up*(1.64+sin(j*3.33))
+		spline(canopy[j%4],[p+up*3.,p+.97*d+up,p+2.*d-.72*up,lip,lip+curl*.84+up*1.34],
+			[.15*size,.68*rim_size,1.26*rim_size,.92*rim_size,.01],.13,12)
+		var base := p+d*.94
+		var tip := p+d*(1.+.27*sin(j*1.2))-up*(3.8+1.54*sin(j*2.35))
+		stem(brass,[base,base.lerp(tip,.62)+curl*.32,tip],[.052,.024,.012])
+		pearl(nectar if j%3 else milk,tip,Vector3(.13,.55,.13)*size)
+	# Return to forks in the existing trees, clear of the walkable crowns.
+	for anchor in anchors:
+		var reach := Vector3(anchor.x-p.x,0.,anchor.z-p.z)
+		spline(sunwood,[p+up,p+up*3.5+reach*.09,p+up*5.+reach*.48,p+reach*.87+up*2.,anchor],
+			[.47,1.2,.82,1.04,.71],.91,12)
+	var lamp := OmniLight3D.new()
+	lamp.position = p-up*3.6
+	lamp.light_color = Color("ff9647")
+	lamp.light_energy = 9.
+	lamp.omni_range = 9.*size
+	add_child(lamp)
 
 func flower(i: int) -> void:
 	var p := center(i)
@@ -416,13 +512,13 @@ func flower(i: int) -> void:
 		var tip := p+d*size+Vector3.UP*h
 		var bend := p+d*size*.63+Vector3.UP*.19
 		var lip := tip-d*.22+Vector3.UP*.035
-		stem(petals[4] if j%2 else petal,[p,bend,lip,tip,tip+d*.17-Vector3.UP*.18],[.09,.3,.21,.125,.004],.28,9)
+		spline(petals[4] if j%2 else petal,[p,bend,lip,tip,tip+d*.17-Vector3.UP*.18],[.09,.3,.21,.125,.004],.28,14)
 		stem(nectar,[bend+Vector3.UP*.08,lip+Vector3.UP*.06,tip+Vector3.UP*.024],[.008,.018,.003],1,5)
 		var base := p+d*.28+Vector3.UP*.12
 		var end := p+d*(.62+.09*cos(3.1*j))+Vector3.UP*(.93-h*.54)
 		var waist := p+d*.59+Vector3.UP*.35
 		var crest := end+Vector3.UP*.16-d*.065
-		stem(petal if j%2 else petals[4],[base,waist,end,crest],[.13,.236,.15,.003],.35,9)
+		spline(petal if j%2 else petals[4],[base,waist,end,crest],[.13,.236,.15,.003],.35,14)
 		if j%2:
 			var pollen := tip+Vector3.UP*.26-d*.11
 			stem(brass,[base,lip-d*.07,pollen],[.022,.017,.009])

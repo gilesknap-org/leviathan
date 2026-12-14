@@ -3,6 +3,7 @@ extends Node3D
 const Body = preload("res://body.gd")
 const Berth = preload("res://berth.gd")
 const Patina = preload("res://patina.gd")
+const Relief = preload("res://berth_relief.gd")
 const UP := Vector3.UP
 const FRONT := Basis(Vector3.RIGHT,PI/2)
 var replay_ticks := 0.
@@ -39,7 +40,16 @@ var landing: Node3D
 var time := 0.
 var sails: Array[Node3D] = []
 var locks: Array[Node3D] = []
-var tide: Node3D
+var grain := NoiseTexture2D.new()
+var relief := Relief.tracery()
+var planks := Relief.hull(false)
+var gunwale := Relief.hull(true)
+var cloth := Relief.canvas()
+var swimmer := Relief.swimmer()
+var sea: ShaderMaterial
+var tide: ShaderMaterial
+var fish_skin := ShaderMaterial.new()
+var school := MultiMeshInstance3D.new()
 var path: Node3D
 var beams: Array[Node3D] = []
 var lantern_glow: OmniLight3D
@@ -92,7 +102,7 @@ func flush() -> void:
 			parent.add_child(node)
 			node.multimesh = mm
 			node.material_override = key[1]
-			if key[1].emission_enabled:
+			if key[1] is ShaderMaterial or key[1].emission_enabled:
 				node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	batches.clear()
 
@@ -135,15 +145,16 @@ func hall() -> void:
 	env.background_color = Color("101b36")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("b5d7ff")
-	env.ambient_light_energy = .45
+	env.ambient_light_energy = .36
 	env.ssao_enabled = true
 	env.ssao_radius = .85
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.glow_enabled = true
-	env.glow_intensity = .75
+	env.glow_intensity = .93
 	env.fog_enabled = true
-	env.fog_density = .014
-	env.fog_light_color = Color("25476a")
+	env.fog_density = .027
+	env.fog_light_color = Color("174369")
+	env.tonemap_exposure = .86
 	var world := WorldEnvironment.new()
 	world.environment = env
 	add_child(world)
@@ -152,7 +163,9 @@ func hall() -> void:
 	sun.light_color = Color("8ee6ff")
 	sun.light_energy = .94
 	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 22.
 	add_child(sun)
+	var paving := material(preload("res://berth_slate.gdshader"))
 	for i in range(-9,9):
 		for span in [[2.,4.],[4.,10.5],[-2.,2.],[-10.,-2.]]:
 			var a := Vector2(i+.5,span[0])
@@ -160,7 +173,7 @@ func hall() -> void:
 			var u := Vector3(a.x,Berth.height(a),a.y)
 			var v := Vector3(b.x,Berth.height(b),b.y)
 			var rot := Basis(Vector3.RIGHT,-atan2(v.y-u.y,v.z-u.z))
-			part(self,cube,slate if i%3 else ink,(u+v)/2.-rot.y*.08,Vector3(.994,.16,u.distance_to(v)),rot)
+			part(self,cube,paving,(u+v)/2.-rot.y*.08,Vector3(.994,.16,u.distance_to(v)),rot)
 			if i == 6 or i == 8:
 				rod(self,brass,u,v,.045)
 	part(self,cube,ink,Vector3(-1.5,5,-4.35),Vector3(15,20,.32))
@@ -175,7 +188,12 @@ func hall() -> void:
 			for h in [2.,4.,6.]:
 				part(self,cube,brass,Vector3(s*8.93,h,z+1.5),Vector3(.14,.096,2.94))
 				for i in 9:
-					part(self,cube,wood if (i+z)%2 else tile,Vector3(s*8.99,h-.7,z+.165+i*.32),Vector3(.16,1.3,.265))
+					var book := Vector3(s*8.99,h-.7,z+.165+i*.32)
+					part(self,cube,wood if (i+z)%2 else tile,book,Vector3(.16,1.3,.265))
+					for dy in [-.44,.44]:
+						part(self,cube,brass,book+UP*dy,Vector3(.19,.029,.263))
+					part(self,cube,ink,book,Vector3(.17,.41,.21))
+					part(self,cube,brass,book-Vector3.RIGHT*s*.091,Vector3(.01,.091,.091),Basis(Vector3.RIGHT,.78))
 			for j in 6:
 				var rot := Basis(Vector3.BACK,s*(j+.5)*PI/12)
 				part(self,cube,brass,Vector3(0,4.7,z)+rot.x*s*8.87,Vector3(.37,2.39,.34),rot)
@@ -185,6 +203,8 @@ func hall() -> void:
 			if z%2:
 				lamp(self,foot+UP*3.6,amber,5.,3.)
 				part(self,pearl,amber,foot+UP*3.6,Vector3(.81,1.35,.81))
+				for h in [3.14,3.53,3.61,4.06]:
+					ring(self,brass,foot+UP*h,.43,.05,Basis.IDENTITY)
 	# Inlaid harbour compass and the sealed doors from Low Street.
 	var medallion := Vector3(0,.763,7.1)
 	for r in [1.69,2.41,2.6]:
@@ -204,25 +224,17 @@ func hall() -> void:
 		for j in 13:
 			var b := Basis(Vector3.BACK,side*j*.107)
 			part(self,cube,brass,Vector3(0,5.77,10.22)+b.x*side*2.78,Vector3(.19,.39,.21),b)
-	# The tide clock above the customs counter is a slowly turning rose window.
-	var centre := Vector3(0,5.65,-3.93)
-	iris = group(centre)
-	part(self,drum,glass,centre,Vector3(8,.1,8),FRONT)
-	for r in [1.62,3.09,3.68,4.04]:
-		ring(self,brass,centre+Vector3.BACK*.13,r,.087)
-		ring(self,mist,centre+Vector3.BACK*.14,r-.11,.014)
-	for i in 36:
-		var b := Basis(Vector3.BACK,i*TAU/36)
-		part(iris,pearl,tile if i%2 else ink,b.y*2.58+Vector3.BACK*.09,Vector3(.4,2.9,.16),b)
-		part(iris,cube,brass,b.y*3.43+Vector3.BACK*.22,Vector3(.06,.56,.08),b)
-		part(iris,pearl,honey,b.y*3.4+Vector3.BACK*.3,Vector3.ONE*(.12 if i%3 else .2))
+	window()
 	customs = group(Vector3(0,6.85,-3.4))
 	signboard(customs,"C U S T O M S     /     T I D E    R E C O R D S",Vector3.ZERO,6.,.24)
 	for i in 13:
 		var x := (i-6)*1.26
 		var p := Vector3(x,7.4+sin(i*2.6)*1.5+absf(x)*.18,sin(i*4.9)*1.7)
 		rod(self,brass,p,p+UP*8,.025)
-		part(self,pearl,amber,p,Vector3(.33,.67,.33))
+		part(self,pearl,amber,p,Vector3(.27,.51,.27))
+		for k in 6:
+			var b := Basis(UP,TAU*k/6.)
+			part(self,cube,brass,p+b.z*.135,Vector3(.036,.44,.036),b)
 		ring(self,brass,p,.22,.036,Basis.IDENTITY)
 		rod(self,brass,p,p-UP*.61,.028)
 		part(self,pearl,honey,p-UP*.64,Vector3.ONE*.09)
@@ -232,10 +244,66 @@ func hall() -> void:
 		for j in 55:
 			part(dust,pearl,mist if i%2 else honey,Vector3(8*sin(j*16.4+i),1+fmod(j*1.43,8.),2+5*cos(j*9.6+i)),Vector3.ONE*(.009+.013*absf(sin(j))))
 
+func window() -> void:
+	# The lower sector of the window is dark behind the two impressions.
+	var centre := Vector3(0,6.54,-4.06)
+	var pane := QuadMesh.new()
+	part(self,pane,sea,centre,Vector3(9.58,9.58,1))
+	var gilding := brass.duplicate() as StandardMaterial3D
+	gilding.cull_mode = BaseMaterial3D.CULL_DISABLED
+	gilding.emission_enabled = true
+	gilding.emission = Color("d18e51")
+	gilding.emission_energy_multiplier = .21
+	iris = group(centre+Vector3.BACK*.32)
+	part(iris,relief,gilding,Vector3.ZERO,Vector3.ONE)
+	part(self,Relief.ribs(),gilding,centre+Vector3.BACK*.17,Vector3.ONE)
+	for r in [1.93,3.96,4.61,4.82]:
+		ring(self,brass,centre+Vector3.BACK*.34,r,.081)
+		ring(self,opal,centre+Vector3.BACK*.39,r-.098,.018)
+	for i in 72:
+		var b := Basis(Vector3.BACK,i*TAU/72)
+		var p := b.y*4.72+Vector3.BACK*.17
+		part(iris,cube,brass,p,Vector3(.054,.57 if i%4==0 else .22,.067),b)
+		part(iris,pearl,honey if i%4 == 0 else opal,p+Vector3.BACK*.051,Vector3.ONE*(.131 if i%4==0 else .067))
+		if i%4 == 0:
+			part(iris,pearl,opal,b.y*3.59+Vector3.BACK*.19,Vector3(.27,.51,.15),b)
+	for side: int in [-1,1]:
+		var post := Vector3(side*6.82,3.46,-3.72)
+		for i in 9:
+			var p := post+Vector3(side*(i-4)*.27,1.,.27*sin(i*.69))
+			var base := Vector3(p.x,3.57,p.z)
+			rod(self,brass,base,p+UP*(2.83+.37*sin(i*.68)),.17)
+			rod(self,gilding,base,base+UP*.17,.31)
+			for k in 2:
+				ring(self,gilding,p+UP*(2.-k*.22),.131,.027,Basis.IDENTITY)
+		lamp(self,post+Vector3(0,3.67,1.56),mist,5.2,3.6)
+		lamp(self,Vector3(side*3.86,5.33,-2.1),amber,4.5,1.67)
+	lamp(self,Vector3(0,9.1,-1.97),jade,7.,4.)
+	# The same enamel appears at arm's length beneath the quay.
+	var enamel := sea.duplicate() as ShaderMaterial
+	enamel.set_shader_parameter("lower",true)
+	for i in range(-2,3):
+		if i == Berth.LIBRARY or i == 0: # Keep both projections and the wax clear.
+			continue
+		var p := Vector3(i*Berth.PITCH,.757,-1.451)
+		part(self,pane,enamel,p,Vector3(.98,.98,1))
+		part(self,relief,gilding,p+Vector3.BACK*.013,Vector3(.099,.099,.05))
+		ring(self,brass,p+Vector3.BACK*.014,.496,.029)
+		ring(self,opal,p+Vector3.BACK*.014,.469,.006)
+		for k in 19:
+			var b := Basis(Vector3.BACK,TAU*k/19.)
+			part(self,pearl,brass,p+b.y*.498+Vector3.BACK*.042,Vector3.ONE*.036)
+	school.multimesh = MultiMesh.new()
+	school.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	school.multimesh.mesh = swimmer
+	school.multimesh.instance_count = 11
+	school.material_override = ink
+	school.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(school)
+
 func harbour() -> void:
 	part(self,cube,wood,Vector3(0,1.45,.1),Vector3(11.8,.22,3.42))
-	part(self,cube,glass,Vector3(0,1.58,.1),Vector3(11.6,.065,3.28))
-	tide = group()
+	part(self,cube,tide,Vector3(0,1.58,.1),Vector3(11.6,.065,3.28))
 	for j in 17:
 		var p := Vector3((j-8)*.67,1.327,.03)
 		part(self,cube,brass,p,Vector3(.037,.026,3.33))
@@ -247,10 +315,6 @@ func harbour() -> void:
 			part(self,pearl,brass,q+Vector3(.23,.1,.025),Vector3.ONE*.034)
 	for j in 2:
 		rod(self,brass,Vector3(-5.57,1.13-j*.75,-1.445),Vector3(5.57,1.13-j*.75,-1.445),.034)
-	for i in 57:
-		var x := sin(i*6.87)*5.37
-		var p := Vector3(x,1.62,.19+.61*sin(i*1.43))
-		part(tide,pearl,opal,p,Vector3(.32+.19*sin(i*1.24),.009,.046))
 	part(self,cube,ink,Vector3(0,.66,-1.62),Vector3(11.8,1.45,.22))
 	for s in [-1,1]:
 		part(self,cube,wood,Vector3(s*5.78,.69,.04),Vector3(.43,1.4,3.48))
@@ -295,18 +359,13 @@ func harbour() -> void:
 				var p := Vector3(.093*s,h-.15-.23*row,.286)
 				part(self,cube,ink,base+p,Vector3(.12,.16,.023))
 				part(lit,cube,flame,p+Vector3.BACK*.02,Vector3(.085,.126,.015))
-	for i in 44:
-		var p := Vector3(5.32*sin(9.87*i),1.618,.27+.51*sin(2.36*i))
-		part(self,pearl,mist if i%3 else jade,p,Vector3(.22+.11*cos(i),.008,.022))
 	library()
 	stair()
 	nursery()
 	boat = group()
 	hull(boat,wood,brass)
 	rod(boat,brass,Vector3(0,.26,0),Vector3(0,1.18,0),.038)
-	for j in 14:
-		var t := j/14.
-		part(boat,cube,clay if j%4 else wax,Vector3(.28*(1-t),.45+.049*j,.14*sin(PI*t)),Vector3(.56*(1-t),.052,.025))
+	part(boat,cloth,material(preload("res://berth_canvas.gdshader")),Vector3.ZERO,Vector3.ONE)
 	part(boat,pearl,amber,UP*1.21,Vector3.ONE*.11)
 	rod(boat,brass,Vector3(-.76,.42,0),UP*1.14,.014)
 	rod(boat,wax,Vector3(.73,.42,0),UP*1.13,.013)
@@ -377,12 +436,10 @@ func nursery() -> void:
 
 # Build the same sweeps of planking in wax and in the two projected negatives.
 func hull(n: Node3D, body: Material, rail: Material) -> void:
-	for i in range(-14,15):
-		var u := i/14.5
-		part(n,cube,body,Vector3(u*.81,.21+.125*u*u,0),Vector3(.058,.34-.17*u*u,.56*(1.-u*u)))
-		for s in [-1,1]:
-			var b := Basis(UP,s*.62*u)
-			part(n,cube,rail,Vector3(u*.81,.38+.04*u*u,s*.27*(1.-u*u)),Vector3(.073,.041,.045),b)
+	for piece in [[planks,body],[gunwale,rail]]:
+		var coat := piece[1].duplicate() as StandardMaterial3D
+		coat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		part(n,piece[0],coat,Vector3.ZERO,Vector3.ONE)
 	for i in 4:
 		part(n,cube,wax,Vector3(.26*(i-1.5),.384,0),Vector3(.07,.038,.4))
 
@@ -429,6 +486,7 @@ func projections() -> void:
 			rod(echo,jade,Vector3.ZERO,tip,.06)
 			for i in 6:
 				part(mark,pearl,honey,tip*(i/5.),Vector3.ONE*.097)
+		part(mark,drum,ink,Vector3.FORWARD*.075,Vector3(1.96,.035,1.96),FRONT)
 		ring(mark,brass,Vector3.ZERO,1.,.057)
 		ring(mark,amber,Vector3.ZERO,.915,.012)
 		part(echo,pearl,jade,Vector3.ZERO,Vector3(.21,.42,.094))
@@ -452,13 +510,7 @@ func projections() -> void:
 	for i in 3:
 		var fish := group()
 		shoal.append(fish)
-		part(fish,pearl,opal,Vector3.ZERO,Vector3(1.07,.44,.39))
-		part(fish,pearl,honey,Vector3(.25,.06,.18),Vector3.ONE*.087)
-		for s in [-1,1]:
-			part(fish,pearl,glass,Vector3(-.58,s*.137,0),Vector3(.47,.17,.085),Basis(Vector3.BACK,-s*.67))
-			part(fish,pearl,glass,Vector3(0,-.11,s*.21),Vector3(.38,.08,.19),Basis(UP,.4*s))
-		for j in 5:
-			part(fish,pearl,honey,Vector3(.08-j*.091,.075,.182-.009*j),Vector3.ONE*.039)
+		part(fish,swimmer,fish_skin,Vector3.ZERO,Vector3.ONE)
 
 	# Repeat the lantern slide in miniature below deck. Both eye lines
 	# catch the lock falling behind the sail at the same instant.
@@ -469,8 +521,9 @@ func projections() -> void:
 		sails.append(sail)
 		hull(sail,opal,flame)
 		rod(sail,honey,UP*.39,UP*1.06,.029)
-		for i in 11:
-			part(sail,cube,flame,Vector3(.22-i*.02,.45+i*.055,0),Vector3(.46-i*.04,.056,.042))
+		var fabric := material(preload("res://berth_canvas.gdshader"))
+		fabric.set_shader_parameter("replay",true)
+		part(sail,cloth,fabric,Vector3.ZERO,Vector3(.82,.92,1))
 		var bars := group(Vector3(-1.75,0,-.05),film)
 		locks.append(bars)
 		for i in range(-3,4):
@@ -479,9 +532,7 @@ func projections() -> void:
 		if role:
 			for i in 3:
 				var p := Vector3(1.29+.8*i,.58-.33*i,0)
-				part(film,pearl,opal,p,Vector3(.72,.29,.28))
-				for s in [-1,1]:
-					part(film,pearl,jade,p+Vector3(-.4,s*.09,0),Vector3(.34,.1,.07),Basis(Vector3.BACK,-s*.67))
+				part(film,swimmer,fish_skin,p,Vector3.ONE*.72)
 			lantern_glow = lamp(film,Vector3(0,0,.25),mist,2.,1.2)
 		film.visible = false
 
@@ -498,7 +549,7 @@ func hatch() -> void:
 	part(landing,pearl,honey,Vector3.ZERO,Vector3(.47,.71,.47))
 	ring(landing,amber,Vector3.ZERO,.38,.035,Basis.IDENTITY)
 	lamp(landing,Vector3.ZERO,amber,5.,5.)
-	part(self,cube,ink,Vector3(5.73,2,-6),Vector3(.54,10,9))
+	part(self,cube,ink,Vector3(5.73,.2,-6),Vector3(.54,6.64,9))
 	part(self,cube,ink,Vector3(7.5,3.32,-6),Vector3(3,.42,8))
 	part(self,cube,ink,Vector3(7.5,0,-9.91),Vector3(4,7,.44))
 	for j in 10:
@@ -511,7 +562,22 @@ func hatch() -> void:
 		ring(pulse,rose,Vector3.ZERO,1.625,.036)
 		lamp(pulse,Vector3.ZERO,rose,2.7,1.9)
 
+func material(shader: Shader) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = shader
+	mat.set_shader_parameter("grain",grain)
+	return mat
+
 func build() -> void:
+	var noise := FastNoiseLite.new()
+	noise.seed = 923
+	noise.frequency = .032
+	noise.fractal_octaves = 6
+	grain.seamless = true
+	grain.noise = noise
+	sea = material(preload("res://berth_glass.gdshader"))
+	tide = material(preload("res://berth_tide.gdshader"))
+	fish_skin.shader = preload("res://berth_swimmer.gdshader")
 	drum.height = 1.
 	drum.radial_segments = 16
 	drum.rings = 1
@@ -544,7 +610,14 @@ func update(data: Berth, delta: float) -> void:
 	boat.rotation.z = .024*sin(time*1.35)
 	lantern.position = Vector3(lx,.31,-.94)
 	lantern.scale = Vector3.ONE*.61
-	tide.position.x = .17*sin(time*.94)
+	# Behind the glass a thin school banks through two broad turns.
+	for i in school.multimesh.instance_count:
+		var a := time*.31+i*.42
+		var p := Vector3(2.88*sin(a),8.61+.58*cos(a)+.23*sin(a*2.+i),-3.92)
+		var roll := atan2(-.58*sin(a)+.46*cos(a*2.+i),2.88*cos(a))
+		var size := .55+.17*sin(i*2.31)
+		var pose := Basis(Vector3.BACK,roll).scaled_local(Vector3(size,size,.12))
+		school.multimesh.set_instance_transform(i,Transform3D(pose,p))
 	path.visible = data.held != 0 and data.stage < 3
 	path.position = lantern.position
 	var ray := boat.position-lantern.position

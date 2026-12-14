@@ -167,6 +167,15 @@ func views(role: int) -> void:
 	var view := View.new()
 	root.add_child(view)
 	view.build(game,role)
+	# Ambient movement must leave the projected story and server clock alone.
+	var before := game.snapshot()
+	var angle := view.art.iris.rotation.z
+	view.update(.5,players)
+	check(view.art.iris.rotation.z > angle and game.snapshot() == before,"Ambient motion while parked")
+	check(not view.art.shoal[0].visible and view.art.school.visible,"Separate the two schools")
+	var hull := view.art.planks.get_aabb()
+	check(hull.size.x < Berth.PITCH and hull.size.x > 1.5,"Hull fits one bay")
+	check(view.art.cloth.get_aabb().position.y > .4,"Cloth above both sets of studs")
 	for tier in 3:
 		view.request_hint()
 		check(view.caption().begins_with("HINT"),"Hint request")
@@ -190,6 +199,13 @@ func views(role: int) -> void:
 	check(view.caption().begins_with("IRI"),"Protected story")
 	for frame in Berth.REPLAY:
 		game.tick(players)
+		if frame == 419:
+			view.update(0.,players)
+			check(view.art.shoal[0].visible and not view.art.marks[role].visible,"Resume projected scene")
+			check(view.art.sails[role].is_visible_in_tree() and not view.art.landing.visible,"Midpoint on both decks")
+			var x := view.art.sails[role].position.x
+			view.update(.25,players)
+			check(view.art.sails[role].position.x == x and view.art.replay_ticks == 420.,"Hold on missing packet")
 	view.update(.1,players)
 	check(view.art.gate.position.y>3 and view.art.landing.visible,"Landing after replay")
 	check(view.art.sails[role].is_visible_in_tree(),"Visible from both decks")
