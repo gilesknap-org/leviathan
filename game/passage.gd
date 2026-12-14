@@ -2,6 +2,7 @@ extends RefCounted
 
 # Shared geometry for authoritative movement, prediction, and the rendered puzzle.
 const Body = preload("res://body.gd")
+const Journey = preload("res://passage_journey.gd")
 const CLEARANCE := 1.34
 const ARCH_Z := -19.0
 const ARCH_DEPTH := 4.0
@@ -27,7 +28,6 @@ var countdown := 0
 var rescue := 0
 var epoch := 0
 var victory := false
-const Journey = preload("res://passage_journey.gd")
 var journey := Journey.new()
 
 func snapshot() -> PackedInt32Array:
@@ -63,7 +63,7 @@ func probe(role: int, players: PackedVector2Array) -> Vector3:
 
 func checkpoint() -> PackedVector2Array:
 	if journey.active:
-		return journey.checkpoint()
+		return journey.checkpoint(victory)
 	var z: float = 5.0 if stage == 0 else DOORS[stage-1] - 2
 	return PackedVector2Array([Vector2(-1.3,z), Vector2(1.3,z)])
 

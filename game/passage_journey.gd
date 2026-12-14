@@ -52,14 +52,15 @@ static func path(d: float) -> float:
 	return 2.8 + 7.2 * sin(PI * clampf((d-FORK)/(JOIN-FORK),0.,1.))
 
 static func height(d: float) -> float:
-	return 6.4*smoothstep(FORK,JOIN,d)
+	# Both wheels and the last boarding seam sit on level ground.
+	return 3.2*(smoothstep(FORK,PERCH-2.,d)+smoothstep(PERCH+2.,JOIN,d))
 
 static func boat(ticks: float) -> float:
 	return DOCK + TRIP*smoothstep(0.,DURATION,ticks)
 
-func checkpoint() -> PackedVector2Array:
+func checkpoint(arrived := false) -> PackedVector2Array:
 	if flight:
-		var z := -boat(flight)
+		var z := 1.-END if arrived else -boat(flight)
 		return PackedVector2Array([Vector2(-1.4,z),Vector2(1.4,z)])
 	if lines[0] or lines[1]:
 		var left := lines[0] if lines[0] else -lines[1]
