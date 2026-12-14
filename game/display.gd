@@ -77,6 +77,8 @@ func start(session: Session, args: Dictionary) -> void:
 	add_child(score)
 	score.setup(story_voice)
 	profile_path = "user://player-second.cfg" if args.has("--second") else "user://player.cfg"
+	if net.solo:
+		profile_path = "user://solo-player.cfg"
 	prefs.load(profile_path)
 	identity = prefs.get_value("player", "key", Crypto.new().generate_random_bytes(16).hex_encode())
 	add_child(shore)
@@ -219,7 +221,7 @@ func make_menu() -> void:
 	col.add_child(settings)
 	leave.text = "Quit"
 	leave.pressed.connect(func():
-		if adjusting:
+		if adjusting and not net.solo:
 			net.fail("Disconnected. Choose a role to rejoin.")
 		else:
 			quit_requested.emit(OK))
@@ -250,7 +252,7 @@ func _settings_mode(enabled: bool) -> void:
 	for choice in choices:
 		choice.visible = not enabled
 	resume.visible = enabled
-	leave.text = "Disconnect" if enabled else "Quit"
+	leave.text = "Disconnect" if enabled and not net.solo else "Quit"
 	subtitle.text = "SETTINGS    /    Game continues online" if enabled else "EXPEDITION    /    Connect to host"
 	message.text = "Esc or Start to resume" if enabled else ""
 	panel.reset_size()
@@ -582,7 +584,7 @@ func _note(i: int, played_string := -1) -> void:
 	var pitch := 1.0
 	if played_string in [0,1,2]:
 		pitch = pow(2.0,[0,4,7][played_string]/12.0)
-	elif echoes and not net.preview and net.final_region() and net.passage.stage == 3:
+	elif echoes and not net.preview and not net.solo and net.final_region() and net.passage.stage == 3:
 		var steps := [0,2,4,7,4,0]
 		pitch = pow(2.0,steps[clampi(net.passage.song,0,5)]/12.0)
 	instruments.sounders[i].pitch_scale = pitch
@@ -785,7 +787,7 @@ func _process(delta: float) -> void:
 	stats.text = "%s    /    %s    /    %d fps" % [NAMES[i], device, Engine.get_frames_per_second()]
 	var key := controls.binding(4 if pad<0 else 6)
 	var response := Vector3.ZERO
-	var preview_complete: bool = net.preview and net.passage.victory
+	var preview_complete: bool = (net.preview or net.solo) and net.passage.victory
 	if echoes:
 		# Attach props to the visible pair. Prompts and hints use server positions.
 		if "rendered_players" in echoes:
@@ -841,6 +843,8 @@ func _process(delta: float) -> void:
 		stats.text += "       Left click to look"
 	if adjusting:
 		hud.text = ""
+	elif preview_complete and net.solo:
+		hud.text = "First Breath complete    ·    End of solo demo    ·    Close the window to finish"
 	elif preview_complete:
 		hud.text = "Preview complete    ·    %s then Disconnect, or close this window" % ("Esc" if pad < 0 else "Start")
 	elif Time.get_ticks_msec() < save_warning_until:
@@ -855,6 +859,8 @@ func _process(delta: float) -> void:
 		hud.text = "Waiting for your companion" if net.votes & (1 << i) else "[ %s ]   Continue together" % key
 	elif echoes:
 		hud.text = echoes.prompt(net.positions,key)
+		if net.solo:
+			hud.text = preload("res://solo.gd").prompt(net.passage,net.positions[0],key,hud.text)
 	elif Time.get_ticks_msec() < note_until:
 		hud.text = last_note
 	elif net.tuned == 3:

@@ -2,6 +2,7 @@ extends Node
 
 const Passage = preload("res://passage.gd")
 const Session = preload("res://session.gd")
+var solo: Node
 var net := Session.new()
 var args := {}
 var view: Node
@@ -22,8 +23,15 @@ func _ready() -> void:
 		return
 	last_probe_region = int(args.get("--through",-1))
 	port = int(args.get("--port", Session.PORT))
-	net.name = "Session"
-	add_child(net)
+	if args.has("--solo"):
+		args = {"--solo": ""}
+		solo = preload("res://solo.gd").new()
+		add_child(solo)
+		# All three multiplayer roots see the same relative RPC path, Session.
+		solo.add_peer("Human",net)
+	else:
+		net.name = "Session"
+		add_child(net)
 	net.problem.connect(_problem)
 	net.joined.connect(_joined)
 	if args.has("--server"):
@@ -47,7 +55,9 @@ func _ready() -> void:
 		get_tree().auto_accept_quit = false
 		get_window().close_requested.connect(shutdown)
 		view.quit_requested.connect(shutdown)
-	if view and args.has("--join-local"):
+	if solo:
+		solo.start(net)
+	elif view and args.has("--join-local"):
 		# The two-window launcher uses each window's normal menu identity.
 		view.address.text = "127.0.0.1"
 		view._join(int(args.has("--second")))
@@ -57,7 +67,10 @@ func _ready() -> void:
 
 func _problem(message: String) -> void:
 	print("ERROR " if net.hosting or args.has("--probe") else "MENU ", message)
-	if net.hosting or args.has("--probe"):
+	if solo:
+		if not closing:
+			shutdown.call_deferred(FAILED)
+	elif net.hosting or args.has("--probe"):
 		get_tree().quit(2)
 	elif view:
 		view.menu(message)
@@ -182,6 +195,8 @@ func shutdown(exit_code := OK) -> void:
 	view.active = false
 	view.process_mode = Node.PROCESS_MODE_DISABLED
 	net.close_session()
+	if solo:
+		solo.stop()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	# Free the audio players first. The mixer retires their voices asynchronously.
 	RenderingServer.render_loop_enabled = false

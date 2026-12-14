@@ -20,6 +20,7 @@ var tuned := 0
 var role := -1
 var hosting := false
 var story := false
+var solo := false
 var preview := false
 const PREVIEW_PATH := "user://preview.cfg"
 const PREVIEW_REGION := "grove"
@@ -55,7 +56,7 @@ func _sample_pulse(sample: int, now: int, joining: bool) -> void:
 	pulse_correction = wrapf(sample-pulse_phase,-PULSE_MS*.5,PULSE_MS*.5)
 
 func final_region() -> bool:
-	return preview or chapter >= Campaign.ROUTE.size()-1
+	return solo or preview or chapter >= Campaign.ROUTE.size()-1
 
 func _carry(value: int) -> void:
 	keepsake = value
@@ -368,7 +369,7 @@ func _left(id: int) -> void:
 		print("LEFT ", i)
 
 func _move(pos: Vector2, direction: Vector2, index: int) -> Vector2:
-	if preview and passage.victory:
+	if (preview or solo) and passage.victory:
 		return pos
 	if travel:
 		return travel.move(pos,direction*SPEED*STEP,index)
@@ -438,7 +439,7 @@ func _advance() -> void:
 	passage.tick(positions)
 	_depart()
 	var edge := Campaign.crossing(chapter)
-	if edge and edge.ready(passage,positions):
+	if not solo and edge and edge.ready(passage,positions):
 		enter(chapter+1,true)
 		_save()
 	elif before != _progress():
