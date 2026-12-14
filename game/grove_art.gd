@@ -158,9 +158,6 @@ func daylight() -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("90bede")
 	env.ambient_light_energy = .51
-	env.ssao_enabled = true
-	env.ssao_radius = .86
-	env.ssao_intensity = 1.68
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	env.fog_enabled = true
 	env.fog_density = .033
@@ -222,7 +219,7 @@ func daylight() -> void:
 	for i in 1500:
 		pearl(dust,Vector3(rng.randf_range(-37,37),rng.randf_range(-8,14),rng.randf_range(-110,8)),Vector3.ONE*rng.randf_range(.018,.052))
 
-func tree(p: Vector3, h: float, r: float, detail: bool) -> void:
+func tree(p: Vector3, h: float, r: float, detail: bool) -> Vector3:
 	var lean := radial(rng.randf()*TAU)
 	var top := p+lean*r*1.5+Vector3.UP*h
 	var mid := p-lean*r+Vector3.UP*h*.48
@@ -283,6 +280,7 @@ func tree(p: Vector3, h: float, r: float, detail: bool) -> void:
 			stem(mat,[a,a.lerp(bend,.52),bend,tip,tip-fan*.3+Vector3.UP*.58],[.16,r*.41,r*.52,r*.31,.02],.22,8 if detail else 5)
 			if detail:
 				pearl(leaves[2],tip,Vector3(.23,.37,.23))
+	return mid
 
 func landscape() -> void:
 	rng.seed = 27743
@@ -295,11 +293,12 @@ func landscape() -> void:
 	# Keep the established tree silhouettes independent of atmospheric effects.
 	rng.state = -4933083631456321375
 	leviathan()
+	var forks := {}
 	for p: Vector2 in [Vector2(-8,9),Vector2(9,10),Vector2(-11,-3.5),Vector2(13,-3),Vector2(-19,-17),Vector2(11,-20),Vector2(-4,-37),Vector2(6,-42),Vector2(-30,-53),Vector2(27,-56),Vector2(-24,-62),Vector2(17,-79),Vector2(-16,-92),Vector2(8,-106),Vector2(37,-90)]:
-		tree(at(p),rng.randf_range(10,20),rng.randf_range(1.45,2.5),true)
-	pendant(Vector3(-1.1,11,-19),1.)
-	pendant(Vector3(6,13,-56),1.32)
-	pendant(Vector3(-17,9,-82),.83)
+		forks[p] = tree(at(p),rng.randf_range(10,20),rng.randf_range(1.45,2.5),true)
+	pendant(Vector3(-1.1,11,-19),1.,[forks[Vector2(-19,-17)],forks[Vector2(11,-20)]])
+	pendant(Vector3(6,13,-56),1.32,[forks[Vector2(-24,-62)],forks[Vector2(27,-56)]])
+	pendant(Vector3(-17,9,-82),.83,[forks[Vector2(-24,-62)],forks[Vector2(-16,-92)]])
 	flush()
 	for i in 66:
 		var p := Vector3((1 if i%2 else -1)*rng.randf_range(39,87),-6,rng.randf_range(-150,35))
@@ -475,7 +474,7 @@ func spline(mat: Material, path: PackedVector3Array, widths: PackedFloat32Array,
 	stem(mat,curve,radii,flat,sides)
 
 # The orchard's hanging fruit. Two spiral bracts curl back from a crown of tassels.
-func pendant(p: Vector3, size: float) -> void:
+func pendant(p: Vector3, size: float, anchors: PackedVector3Array) -> void:
 	var up := Vector3.UP*size
 	for j in 25:
 		var d := radial(j*2.4)*size
@@ -488,10 +487,11 @@ func pendant(p: Vector3, size: float) -> void:
 		var tip := p+d*(1.+.27*sin(j*1.2))-up*(3.8+1.54*sin(j*2.35))
 		stem(brass,[base,base.lerp(tip,.62)+curl*.32,tip],[.052,.024,.012])
 		pearl(nectar if j%3 else milk,tip,Vector3(.13,.55,.13)*size)
-	for side in [-1,1]:
-		var hand: Vector3 = Vector3.RIGHT*side*size
-		spline(sunwood,[p+up,p+up*3.5+hand,p+up*5.+hand*6.,p+hand*11.+up*2.,p+hand*17.-up*23.],
-			[.47,1.2,.82,1.04,1.72],.91,12)
+	# Return to forks in the existing trees, clear of the walkable crowns.
+	for anchor in anchors:
+		var reach := Vector3(anchor.x-p.x,0.,anchor.z-p.z)
+		spline(sunwood,[p+up,p+up*3.5+reach*.09,p+up*5.+reach*.48,p+reach*.87+up*2.,anchor],
+			[.47,1.2,.82,1.04,.71],.91,12)
 	var lamp := OmniLight3D.new()
 	lamp.position = p-up*3.6
 	lamp.light_color = Color("ff9647")

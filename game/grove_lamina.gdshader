@@ -36,7 +36,8 @@ void fragment() {
 	vec3 skin = mix(blue,green,smoothstep(.01,.97,.74*field+.26*cell));
 	skin *= .68+.44*pores+.41*vein+.16*thread;
 	skin += vec3(.078,.046,.009)*gold;
-	ALBEDO = skin*(.57+.49*dapple);
+	float shadow = UV2.y > .5 ? 1. : .48+.52*smoothstep(.64,1.46,r);
+	ALBEDO = skin*(.57+.49*dapple)*shadow;
 	EMISSION = skin*(.048+.25*dapple)+vec3(.017,.079,.052)*(vein+.25*thread);
 	ROUGHNESS = .56+.36*pores;
 	SPECULAR = .13;

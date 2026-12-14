@@ -56,8 +56,10 @@ func build(state: Grove, player: int) -> void:
 	}""")
 	plaque.render_priority = -1
 	for i in Grove.COVE:
+		# Keep the first survey stake beside the bend, out of both eye lines.
+		var p := at(Grove.CENTERS[i]+Vector2(0,.94)) if i == 21 else center(i)
 		var label := Label3D.new()
-		label.position = center(i,3.25 if i in [14,15,16,17] else 2.8)
+		label.position = p+Vector3.UP*(3.25 if i in [14,15,16,17] else 2.8)
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		label.add_to_group("distance_scaled_signs")
 		label.font_size = 42
@@ -67,7 +69,6 @@ func build(state: Grove, player: int) -> void:
 		add_child(label)
 		labels.append(label)
 		model(label,QuadMesh.new(),plaque,Vector3.ZERO).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var p := center(i)
 		if i in [5,13,18,19]:
 			continue
 		if i >= 21:
