@@ -7,6 +7,16 @@ engine="${GODOT:-godot}"
 "$engine" --headless --path game --import
 "$engine" --headless --path game --export-release Linux "$LEVIATHAN_OUT/Leviathan.x86_64"
 "$engine" --headless --path game --export-release Windows "$LEVIATHAN_OUT/Leviathan.exe"
+# Load each embedded pack with the editor, including the Windows resources
+# on a Linux build host. Require both collections once campaign audio lands.
+voice_args=(--packaged)
+if [[ -f game/voice/pair.gd || -f game/voice/records.gd ]]; then
+    voice_args+=(--full)
+fi
+for ext in x86_64 exe; do
+    "$engine" --headless --main-pack "$LEVIATHAN_OUT/Leviathan.$ext" \
+        --script "$PWD/tests/voice_catalog.gd" -- "${voice_args[@]}"
+done
 "$engine" --headless --path game --script ../tests/notices.gd
 install -m 755 play-preview.sh "$LEVIATHAN_OUT/play-preview.sh"
 python3 - <<'PY'

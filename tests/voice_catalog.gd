@@ -1,0 +1,137 @@
+extends SceneTree
+
+const Campaign = preload("res://campaign.gd")
+const Voice = preload("res://story_voice.gd")
+var voice := Voice.new()
+var lengths := {}
+var failures := 0
+var checked := 0
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func check(ok: bool, problem: String) -> void:
+	if not ok:
+		push_error(problem)
+		failures += 1
+
+func run() -> void:
+	root.add_child(voice)
+	var packaged := "--packaged" in OS.get_cmdline_user_args()
+	var full := "--full" in OS.get_cmdline_user_args()
+	var collections := 0
+	for collection in Voice.COLLECTIONS:
+		var path := "res://voice/%s.gd" % collection
+		if ResourceLoader.exists(path):
+			collections += 1
+			var cues: Dictionary = load(path).CUES
+			check(not cues.is_empty(), "Empty " + collection)
+			for region in cues:
+				for caption in cues[region]:
+					var clip: String = cues[region][caption]
+					check(clip.begins_with("res://voice/%s/" % collection) and clip.ends_with(".ogg"), clip)
+					check(voice.catalog[region][caption] == clip, "Conflicting cue " + clip)
+		else:
+			check(not full, "Missing " + collection)
+	full = full or collections == Voice.COLLECTIONS.size()
+	for region in voice.catalog:
+		check(region in Campaign.REGIONS, "Unknown region " + region)
+		for caption in voice.catalog[region]:
+			var path: String = voice.catalog[region][caption]
+			check(not caption.is_empty() and not caption.begins_with("HINT"), path)
+			voice.present("","",0.)
+			voice.present(region,caption,.8)
+			check(voice.playing and voice._credit.visible, "No playback for " + path)
+			if voice.playing:
+				var clip := voice.stream as AudioStreamOggVorbis
+				check(clip != null and not clip.loop and clip.get_length() > .25, "Invalid clip " + path)
+				if packaged:
+					check(clip.resource_path == path and not FileAccess.file_exists(path), "Expected import " + path)
+				lengths[path] = clip.get_length()
+				checked += 1
+	voice.present("","",0.)
+	if not packaged:
+		subtitles(full)
+		if full:
+			timing()
+	print("Checked ",checked," cues, ",lengths.size()," recordings in ",voice.catalog.size()," regions")
+	voice.free()
+	await create_timer(.3).timeout
+	quit(int(failures > 0))
+
+# Read the actual literals, preserving speaker labels, punctuation and spacing.
+func subtitles(full: bool) -> void:
+	var dialogue := RegEx.create_from_string('"((?:HUMAN|ROBOT|IRI) +/ +[^"]+)"')
+	for region in Campaign.REGIONS:
+		var file: String = "echoes" if region == "passage" else region + "_view"
+		var source := FileAccess.get_file_as_string("res://%s.gd" % file)
+		if region == "wake":
+			source += FileAccess.get_file_as_string("res://horizon_view.gd")
+		var cues: Dictionary = voice.catalog.get(region,{})
+		for caption in cues:
+			check(source.contains('"' + caption + '"'), "Subtitle mismatch " + cues[caption])
+		if full:
+			for found in dialogue.search_all(source):
+				var caption := found.get_string(1)
+				# Flight six exits via the stage-three branch, even on old saves.
+				if region == "loom" and caption == preload("res://loom_view.gd").STORY.back():
+					continue
+				check(caption in cues, "Missing %s dialogue at offset %d" % [region,found.get_start()])
+
+func window(region: String, caption: String, seconds: float) -> void:
+	var path: String = voice.catalog.get(region,{}).get(caption,"")
+	check(not path.is_empty(), "Missing timed cue in " + region)
+	if path in lengths:
+		check(lengths[path] <= seconds, "%s lasts %.2fs in a %.2fs window" % [path,lengths[path],seconds])
+
+func timing() -> void:
+	# Automatic handoffs and queues. Interactive actions can always cut in.
+	var passage := preload("res://echoes.gd").new()
+	var passage_state := preload("res://passage.gd").new()
+	root.add_child(passage)
+	passage.build(passage_state,0)
+	passage_state.stage = 3
+	passage_state.journey.active = true
+	for tick in [1,360]:
+		passage_state.journey.flight = tick
+		passage.update(.016,passage_state.checkpoint())
+		window("passage",passage.caption(),6.)
+	passage.free()
+	for region in ["silk","clock","rain","highstreet","lowstreet"]:
+		var duration: float = {"silk":6.5,"clock":8.,"rain":6.}.get(region,7.5)
+		for caption in voice.catalog.get(region,{}):
+			window(region,caption,duration)
+	var song := preload("res://whistle_view.gd").STORY
+	var whistle := preload("res://whistle.gd").new()
+	for i in song.size():
+		var duration := (whistle.LEAD + 9*whistle.BEAT)/60. if i == 1 else 7.
+		window("whistle",song[i],duration)
+	for caption in preload("res://cochlea_view.gd").VOICES:
+		window("cochlea",caption,6.)
+	var berth := preload("res://berth_view.gd").new()
+	root.add_child(berth)
+	berth.build(preload("res://berth.gd").new(),0)
+	berth.data.stage = 3
+	for span in [[0,250],[250,520],[520,760]]:
+		berth.data.elapsed = span[0]
+		window("berth",berth.caption(),(span[1]-span[0])/60.)
+	berth.free()
+	for region in ["wake","horizon"]:
+		var index := Campaign.REGIONS.find(region)
+		var state = Campaign.create(index)
+		state.stage = 3
+		state.song = 6
+		var view = Campaign.scenery(index)
+		root.add_child(view)
+		view.build(state,0)
+		for beat in range(1,6):
+			state.home = beat*330
+			view.update(.016,state.checkpoint())
+			window(region,view.caption(),5.3)
+		if region == "wake":
+			for choice in [1,2]:
+				state.keepsake = choice
+				window(region,view.caption(),5.5)
+			state.home = 1980
+			window(region,view.caption(),220./60.)
+		view.free()

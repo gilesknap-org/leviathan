@@ -51,6 +51,8 @@ func exercise(role: int) -> void:
 				client._sample_pulse(10,Time.get_ticks_msec(),true)
 			await process_frame
 			await process_frame
+			if spoken and cue > 0:
+				await create_timer(.21).timeout
 			var caption: String = view.narration.text
 			assert(view.narration.is_visible_in_tree() and caption == view.echoes.caption())
 			assert(voice._last_caption == caption and voice.CUES[caption] == "cue_%02d" % (cue+1))
@@ -58,6 +60,10 @@ func exercise(role: int) -> void:
 			if cue == 0:
 				assert(view.echoes.line_end - view.echoes.time > 8.)
 				assert(view.pulse.current.playing != spoken)
+				await create_timer(.2).timeout
+				var bus := AudioServer.get_bus_index(view.score._music_bus)
+				assert(bus > 0 and AudioServer.get_bus_volume_db(bus) == (-4. if spoken else 0.))
+				assert(view.score._rooms.steps() != view.score._music_bus)
 			if spoken:
 				assert(voice.max_polyphony == 1 and voice.bus == &"Master")
 				assert(voice.stream is AudioStreamOggVorbis and voice.stream not in seen)
@@ -118,3 +124,5 @@ func settings(view: Node, client: Session, role: int) -> void:
 	await process_frame
 	assert(not AudioServer.is_bus_mute(0) and not voice.playing and not voice._credit.visible)
 	assert(view.narration.visible and view.narration.text == view.echoes.caption())
+	await create_timer(.8).timeout
+	assert(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(view.score._music_bus)) == 0.)
