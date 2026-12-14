@@ -20,6 +20,10 @@ func run() -> void:
 	host.serve(path,0,false,"127.0.0.1")
 	assert(host.peer != null)
 	assert(host.passage.counts[0]==2 and host.keys[0]=="a".repeat(32))
+	var upgraded := ConfigFile.new()
+	assert(upgraded.load(path) == OK)
+	assert(upgraded.get_value("station","checkpoint") == host.passage.save_state())
+	assert(not upgraded.has_section_key("station","passage"))
 	var alpha := ["passage","grove","loom","tide","horizon"]
 	for i in alpha.size():
 		var expected := Campaign.REGIONS.find(alpha[i])

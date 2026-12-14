@@ -149,6 +149,31 @@ def mixed_versions(previous):
         stop(stale)
         stop(server)
 
+    # A later region whose snapshot Alpha understands must still be safe
+    # from an older server rewriting the file and discarding shared progress.
+    path = work / "upgrade.cfg"
+    host = ("--server", "--story", "--bind=127.0.0.1")
+    alpha = launch("alpha", *host, "--test-region=grove", f"--save={path}", executable=[previous])
+    wait_for(alpha, "LISTENING")
+    stop(alpha)
+    assert "passage=" in path.read_text()
+    beta = launch("upgrade", *host, f"--save={path}")
+    wait_for(beta, "LISTENING")
+    stop(beta)
+    upgraded = path.read_text()
+    assert 'region="grove"' in upgraded and "checkpoint=" in upgraded and "passage=" not in upgraded
+    path.write_text(upgraded.replace("[station]", "[station]\nkeepsake=1"))
+    beta = launch("reopen", *host, f"--save={path}")
+    wait_for(beta, "LISTENING")
+    stop(beta)
+    protected = path.read_bytes()
+    assert b"keepsake=1" in protected
+    copy = work / "downgrade.cfg"
+    copy.write_bytes(protected)
+    old = launch("downgrade", *host, f"--save={copy}", "--reset-roles", executable=[previous])
+    wait_for(old, "ERROR Unrecognized campaign checkpoint")
+    assert old[0].wait(timeout=8) == 2 and copy.read_bytes() == protected
+
 
 def exercise():
     server = ("--server", "--bind=127.0.0.1", f"--save={work}/save.cfg")

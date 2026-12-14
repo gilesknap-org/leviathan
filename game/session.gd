@@ -135,7 +135,8 @@ func serve(path: String, port: int, reset_roles: bool, bind_ip: String) -> void:
 				index = Campaign.REGIONS.find(Campaign.ALPHA_REGIONS[index])
 			else:
 				index = -1
-			var state = file.get_value("station","passage",null)
+			var field := "checkpoint" if file.has_section_key("station","checkpoint") else "passage"
+			var state = file.get_value("station",field,null)
 			if index < 0 or index >= Campaign.REGIONS.size() or (preview and index != chapter) or not state is PackedInt32Array:
 				fail("Unrecognized campaign checkpoint")
 				return
@@ -182,7 +183,9 @@ func _save() -> bool:
 		file.set_value("station","chapter",chapter)
 		file.set_value("station","region",Campaign.REGIONS[chapter])
 		var data: PackedInt32Array = passage.save_state() if passage.has_method("save_state") else passage.snapshot()
-		file.set_value("station","passage",data)
+		# Alpha rewrites any save it can load, dropping newer campaign state.
+		# Emit only the new key so even unchanged regions fail closed there.
+		file.set_value("station","checkpoint",data)
 		if chapter > 0 and keepsake:
 			file.set_value("station","keepsake",keepsake)
 	for i in 2:
