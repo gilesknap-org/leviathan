@@ -1,5 +1,6 @@
 extends Node3D
 
+const Body = preload("res://body.gd")
 const Game = preload("res://resonance.gd")
 const MARROW := "4d2045"
 const INK := "13223b"
@@ -27,6 +28,14 @@ var beacon := OmniLight3D.new()
 var pulse := AudioStreamPlayer3D.new()
 var clock := 0.0
 var floor_mat := ShaderMaterial.new()
+var mantle := ShaderMaterial.new()
+var jets: Array[Node3D] = []
+var threads: Array[MultiMeshInstance3D] = []
+var haloes: Array[MeshInstance3D] = []
+var flyer := Game.CENTER
+var fold := 0.
+var bloom := 0.
+var guard_light := OmniLight3D.new()
 
 func finish(hex: String, power := 0.0) -> StandardMaterial3D:
 	var key := hex+str(power)
@@ -120,6 +129,8 @@ func _vault() -> void:
 	floor_mat.shader.code = """shader_type spatial;
 	uniform float heart_time;
 	uniform float fourth;
+	uniform float fever;
+	uniform vec2 below;
 	varying vec2 pos;
 	void vertex(){ pos = (MODEL_MATRIX * vec4(VERTEX,1.0)).xz; }
 	void fragment(){
@@ -134,6 +145,10 @@ func _vault() -> void:
 		ALBEDO = mix(vec3(.009,.025,.06),vec3(.038,.15,.18),vein);
 		ROUGHNESS = .4;
 		EMISSION = vec3(.035,.61,.56)*line*(.24+wave*.65);
+		float radius = distance(pos,below);
+		float front = fract(radius*.079-heart_time*.5);
+		float ripple = pow(max(0.,sin(front*3.14159)),21.);
+		EMISSION += vec3(.9,.032,.087)*fever*(.28+line)*ripple*(1.-smoothstep(6.,25.,radius));
 	}"""
 	part(self,box,Vector3(0,-.32,-67),Vector3(37,.64,145),floor_mat)
 	for d in [-1,1]:
@@ -217,11 +232,50 @@ func _organ() -> void:
 func _cells() -> void:
 	add_child(keeper)
 	keeper.position = Vector3(0,8,-105)
+	_mantle()
+	for i in 4:
+		var jet := Node3D.new()
+		add_child(jet)
+		jets.append(jet)
+		var v := Game.vent(i)
+		jet.position = Vector3(v.x,0,v.y)
+		part(jet,ring,Vector3.UP*.09,Vector3.ONE*Game.PLUME,finish(ROSE,1.8))
+		for j in 18:
+			var b := Basis(Vector3.UP,j*TAU/18)
+			var height := 2.7+1.65*sin(j*2.1)
+			var tilt := b*Basis(Vector3.RIGHT,-.64)
+			var root := b.z*2.13
+			bead(jet,root+tilt.y*height*.5,Vector3(.23,height,.23),finish(MARROW,.71),tilt.get_euler())
+			bead(jet,root+tilt.y*height,Vector3.ONE*.27,finish(ROSE,2))
+		for j in 86:
+			var t := j/86.
+			var orbit := Vector3(cos(t*19.),0,sin(t*19.))
+			bead(jet,orbit*(1.52-t)+Vector3.UP*t*7.,Vector3(.19,.44,.19)*(1.-t*.77),finish(ROSE,1.3))
 	part(keeper,ball,Vector3.ZERO,Vector3(5.7,4,4.7),finish(BLUE,.38))
 	for d in [-1,1]:
+		var halo := part(self,ring,Vector3.ZERO,Vector3.ONE,finish(ICE,1.8))
+		haloes.append(halo)
+		var thread := MultiMeshInstance3D.new()
+		var mesh := MultiMesh.new()
+		mesh.transform_format = MultiMesh.TRANSFORM_3D
+		mesh.mesh = ball
+		mesh.instance_count = 64
+		thread.multimesh = mesh
+		thread.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(thread)
+		threads.append(thread)
+		for k in 16:
+			var t := k/15.
+			var base := Vector3(d*(1.8-.87*t),.92+t*.76,.68-t*2.16)
+			var length := .38+sin(t*PI)*1.37
+			var tilt := Vector3(-.48,0,-d*(.93-t*.72))
+			bead(keeper,base,Vector3(.16,2*length,.19),finish(BLUE,.55),tilt)
+			bead(keeper,base+Basis.from_euler(tilt).y*length,Vector3.ONE*.21,finish(PEARL,2))
 		var p := Vector3(1.12*d,.3,2)
 		part(keeper,ball,p,Vector3.ONE*1.28,finish(INK))
 		eyes.append(part(keeper,ball,p+Vector3(0,0,.49),Vector3(.48,.76,.37),finish(PEARL,3)))
+		var eyelid := part(keeper,ring,p+Vector3(0,0,.21),Vector3.ONE*.66,finish(GOLD,1.65))
+		eyelid.rotation.x = PI*.5
 		for j in 5:
 			var wing := Node3D.new()
 			keeper.add_child(wing)
@@ -262,6 +316,95 @@ func _cells() -> void:
 			part(cell,ball,Vector3(.45*cos(rad),-.54,.45*sin(rad)),Vector3(.13,1.25,.13),finish(ICE,.9))
 		part(cell,ball,Vector3(0,.37,0),Vector3.ONE*.58,finish(PEARL,2.3))
 
+# Two mirrored lobes share one sheet. Rays branch along the folds, and
+# the colour change travels out to the tips as the cell starts to breathe.
+func _mantle() -> void:
+	var mesh := PlaneMesh.new()
+	mesh.subdivide_width = 112
+	mesh.subdivide_depth = 36
+	mantle.shader = Shader.new()
+	mantle.shader.code = """shader_type spatial;
+	render_mode cull_disabled;
+	uniform float pulse;
+	uniform float open;
+	uniform float relief;
+	varying vec2 wing;
+	void vertex() {
+		float v = UV.y;
+		float u = abs(UV.x*2.-1.);
+		wing = vec2(u,v);
+		float span = pow(max(.0,sin(v*3.14159)),.72);
+		float reach = (6.2+5.*span+sin(32.*v)*.45)*u;
+		float fan = pulse*3.4-u*3.9-v*2.4;
+		float angle = mix(.96,.17+.31*sin(fan),open);
+		VERTEX.x = sign(UV.x-.5)*reach*cos(angle);
+		VERTEX.y = reach*sin(angle)+.27*sin(32.*v+u*5.)*u-.43;
+		VERTEX.z = 2.-v*(6.7+u*3.)+.8*sin(fan)*u+2.7*u*u;
+	}
+	void fragment() {
+		if (!FRONT_FACING) NORMAL = -NORMAL;
+		float u = wing.x;
+		float v = wing.y;
+		float ray = v*31.+u*2.9+sin(u*3.1);
+		float bone = exp(-abs(sin(ray))*12.);
+		float vein = exp(-abs(sin(ray*3.+.83*sin(29.*u)))*8.);
+		float edge = smoothstep(.94,.99,u)+1.-smoothstep(0.,.06,v);
+		float wave = pow(.5+.5*cos(pulse*6.283185-8.*u+2.*v),5.);
+		vec3 hot = mix(vec3(.19,.028,.14),vec3(1.,.11,.12),wave);
+		vec3 cold = mix(vec3(.006,.19,.32),vec3(.35,.98,.74),wave);
+		vec3 tint = mix(hot,cold,smoothstep(u*.48,u*.48+.5,relief));
+		ALBEDO = .4*tint;
+		EMISSION = tint*(.66+vein*.42+bone*1.7)+vec3(.94,.65,.22)*edge*1.6;
+		ROUGHNESS = .32;
+	}"""
+	var skin := part(keeper,mesh,Vector3.ZERO,Vector3.ONE,mantle)
+	skin.extra_cull_margin = 14
+	keeper.add_child(guard_light)
+	guard_light.position.y = -1.9
+	guard_light.omni_range = 12.
+
+func _signals(state: Game, role: int, holders: PackedVector2Array) -> void:
+	var bound := state.lure >= 0
+	for i in 4:
+		jets[i].visible = state.plumes()
+		if jets[i].visible:
+			jets[i].rotation.y = clock*(1.6+i*.07)
+			# The jets stop the wings. Players can walk through the spray.
+			var distance := holders[role].distance_to(Game.vent(i))
+			jets[i].scale.y = .09+(.75+.16*sin(clock*TAU+i))*smoothstep(2.2,4.1,distance)
+	for i in 2:
+		var halo := haloes[i]
+		var thread := threads[i]
+		halo.visible = state.stage == 2 and bound
+		thread.visible = state.stage == 2 and (bound or role != state.warder() or state.recovery)
+		if not thread.visible:
+			continue
+		var ink := ROSE
+		var end: Vector2
+		var start := keeper.position+Vector3((2*i-1)*2.12,-.4,0)
+		if bound:
+			end = Game.mirror(flyer) if i == state.warder() else flyer
+			ink = GOLD if i == 0 else ICE
+			if not state.tethered(i,holders):
+				ink = ROSE
+			halo.position = Vector3(end.x,.08+.04*i,end.y)
+			halo.scale = Vector3(Game.REACH,.88,Game.REACH)
+			halo.material_override = finish(ink,1.7 if role == i else .55)
+			start = Vector3(holders[i].x,.2,holders[i].y)
+		else:
+			end = Game.nest(Game.THREATS[state.healed][i])
+		thread.material_override = finish(ink,2.1)
+		for j in 64:
+			var t := fposmod(j/64.+clock*.55,1.)
+			var p := start.lerp(Vector3(end.x,.16,end.y),t)
+			if bound:
+				p.y += .11*sin(PI*t)
+			else:
+				var a := t*TAU*3.-clock*4
+				p += Vector3(cos(a)*.43,3.6+.45*sin(a),sin(a)*.37)*sin(PI*t)
+			var size := .088 if bound else .14+.28*pow(maxf(0.,sin(t*9.-clock*5.)),6.)
+			thread.multimesh.set_instance_transform(j,Transform3D(Basis.from_scale(Vector3.ONE*size),p))
+
 func _sound() -> void:
 	var clip := AudioStreamWAV.new()
 	clip.mix_rate = 22050
@@ -285,7 +428,9 @@ func _sound() -> void:
 func _exit_tree() -> void:
 	pulse.stop()
 
-func animate(dt: float, state: Game) -> void:
+func animate(dt: float, state: Game, role := 0, holders := PackedVector2Array()) -> void:
+	if holders.is_empty():
+		holders = state.checkpoint()
 	var rate: float = [0.59,.69,.88,.64][state.stage]
 	var before := floori(clock)
 	clock += dt*rate
@@ -303,26 +448,51 @@ func animate(dt: float, state: Game) -> void:
 	beacon.light_energy = 3+beat*6
 	beacon.light_color = Color(ICE if state.stage == 3 else ROSE)
 	for i in gates.size():
-		gates[i].position.y = move_toward(gates[i].position.y,-4.5 if state.stage > i else 0.0,dt*3)
+		var level := -4.5 if state.stage > i else 0.
+		gates[i].position.y = move_toward(gates[i].position.y,level,dt*3) if dt else level
+	var happy := state.stage == 3 or state.cooled
+	var open := state.lure < 0 or (state.tethered(0,holders) and state.tethered(1,holders))
+	fold = lerpf(fold,float(not open),Body.motion_blend(dt*.18))
+	bloom = lerpf(bloom,float(happy),Body.motion_blend(dt*.1))
+	mantle.set_shader_parameter("pulse",clock)
+	mantle.set_shader_parameter("open",1.-fold)
+	mantle.set_shader_parameter("relief",bloom)
+	floor_mat.set_shader_parameter("fever",float(state.stage == 2)*(1.-bloom))
+	# A newly cast ring starts at the chosen flower. Interpolate its travel
+	# only after it has appeared, including a rejoin mid-crossing.
+	if state.lure >= 0 and not haloes[0].visible:
+		flyer = state.cell
+	else:
+		flyer = flyer.lerp(state.cell,Body.motion_blend(dt))
+	floor_mat.set_shader_parameter("below",flyer)
+	guard_light.light_color = Color(ROSE).lerp(Color(ICE),bloom)
+	guard_light.light_energy = 3.+beat*3.
 	for i in swarm.size():
 		var a := i*2.4+clock*(.19+.04*(i%5))
 		var cell := swarm[i]
-		cell.position = Vector3(19*cos(a),7+4*sin(a*2+i),-4-i*4.6+5*sin(a))
+		var free := Vector3(19*cos(a),7+4*sin(a*2+i),-4-i*4.6+5*sin(a))
+		var orbit := Vector3(14*cos(a),11+8*sin(a),-131+5*cos(a*3))
+		var destination := orbit if state.stage == 3 else free
+		cell.position = cell.position.move_toward(destination,dt*11) if dt else destination
 		cell.rotation.z = .4*sin(a*3)
 		cell.scale.y = cell.scale.x*(1+.17*sin(a*13))
-	var dest := Game.CENTER
-	if state.lure >= 0:
-		dest = Game.nest(state.lure)
-	var h := 5.0+sin(clock*2)*.43
+	var dest := Vector2(0,-142) if state.stage == 3 else flyer
+	var h := 5.6+.53*sin(clock*2)-fold*.86
 	if state.stage == 3:
-		dest = Vector2(0,-143)
-		h = 12
+		h = 12.+1.3*sin(clock*1.4)
 	elif state.recovery:
-		h = 8
-	keeper.position = keeper.position.lerp(Vector3(dest.x,h,dest.y),1-exp(-dt*1.5))
-	keeper.rotation.y = -.44*sin(clock*.76)
+		h = 7.6+1.6*sin(clock*4)
+	var target := Vector3(dest.x,h,dest.y)
+	keeper.position = keeper.position.move_toward(target,dt*11.) if dt else target
+	var turn := -.44*sin(clock*.76)
+	if state.lure >= 0:
+		var face := Game.CENTER-flyer
+		if face.length() > 2.:
+			turn = atan2(face.x,face.y)
+	keeper.rotation.y = lerp_angle(keeper.rotation.y,turn,Body.motion_blend(dt*.16))
+	_signals(state,role,holders)
 	for i in wings.size():
-		wings[i].rotation.z = (-1 if i<5 else 1)*(.21+.32*sin(clock*3-i%5*.48))
+		wings[i].rotation.z = (-1 if i<5 else 1)*(.21+.32*sin(clock*3-i%5*.48)+.73*fold)
 	for i in 4:
 		wounds[i].material_override = finish(ICE if i < state.healed or state.stage == 3 else ROSE,2)
 		for j in 7:

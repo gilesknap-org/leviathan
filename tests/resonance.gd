@@ -65,11 +65,90 @@ func resume_previous() -> bool:
 	print("Resumed ",states.size()," previous checkpoints")
 	return true
 
+# At either end of the crossing a single player is insufficient, even
+# with the right flowers already chosen. No progress while disconnected.
+func escort(game: Game, players: PackedVector2Array, slow: int) -> bool:
+	var start := game.snapshot()
+	var replica := restored(game)
+	var view := View.new()
+	root.add_child(view)
+	view.build(replica,slow)
+	assert(view.art.haloes[0].visible)
+	for i in 2:
+		players.clear()
+		players.append_array(game.checkpoint())
+		for frame in 800:
+			players[i] = game.move(players[i],players[i].direction_to(Game.CENTER)*4.4/60.,i)
+			game.tick(players)
+			assert(not game.interact(i,players))
+		assert(not game.cooled and game.cell.distance_to(Game.nest(game.lure)) <= Game.REACH+.1)
+		game.apply(start)
+	# Lose the nearer ring. The other player should be able to recover the
+	# escort even if both have wandered back to a different part of the room.
+	players.fill(Game.RELIC)
+	for frame in 180:
+		players[slow] = game.move(players[slow],Vector2.UP*4.4/60.,slow)
+	assert(game.snapshot() == start)
+	game.tick(players)
+	assert(game.snapshot() == start)
+	var lead := 0
+	var restarts := 0
+	var peak := 0.
+	var between := 0.
+	for frame in 4500:
+		lead |= 1<<game.leader()
+		for i in 2:
+			var a := game.probe(i,players)
+			var speed := 2.2 if slow == i else 4.4
+			players[i] = game.move(players[i],Vector2(a.x,a.y)*speed/60.,i)
+		var prior := game.progress()
+		game.tick(players)
+		if prior != game.progress():
+			assert(game.cell.distance_to(restored(game).cell) < .008)
+			restarts += 1
+		if frame%3 == 0:
+			replica.apply(game.snapshot())
+		var old := view.art.keeper.position
+		var point := view.art.flyer
+		view.update(1./60.,players)
+		var step := old.distance_to(view.art.keeper.position)
+		peak = maxf(peak,maxf(step,point.distance_to(view.art.flyer)))
+		if frame%3:
+			between = maxf(between,point.distance_to(view.art.flyer))
+		if game.can_mend(players):
+			break
+	assert(lead == 3 and restarts >= 12 and game.can_mend(players))
+	assert(between > .026 and peak < .19)
+	view.update(0,players)
+	assert(view.art.flyer == replica.cell)
+	print("Escort, half speed ",slow," saves ",restarts," peak frame step ",peak)
+	view.free()
+	return true
+
+func blocked() -> bool:
+	var game := Game.new()
+	game.apply(PackedInt32Array([2,0,4,0,0,3,11,2,2,1,3,0,0,0]))
+	for frame in 240:
+		var p := game.cell.move_toward(Game.CENTER,2)
+		game.tick(PackedVector2Array([Game.mirror(p),p]))
+		assert(game.cell.distance_to(Game.vent(3)) >= Game.PLUME-.001)
+	assert(game.brushing() and not game.cooled)
+	game = restored(game)
+	var players := game.checkpoint()
+	for frame in 1600:
+		for i in 2:
+			var a := game.probe(i,players)
+			players[i] = game.move(players[i],Vector2(a.x,a.y)*4.4/60.,i)
+		game.tick(players)
+		if game.can_mend(players):
+			return true
+	return false
+
 func run() -> void:
 	if "--render" in OS.get_cmdline_user_args():
 		await render()
 		return
-	if not resume_previous():
+	if not resume_previous() or not blocked():
 		quit(1)
 		return
 	var game := Game.new()
@@ -117,6 +196,8 @@ func run() -> void:
 	players[0] = Game.nest(1)
 	assert(not game.interact(0,players))
 	players[1] = Game.nest(3)
+	assert(not game.interact(0,players))
+	assert(escort(game,players,0))
 	assert(game.interact(0,players))
 	assert(game.healed == 2 and game.warder() == 0)
 	for attempt in 3:
@@ -134,6 +215,8 @@ func run() -> void:
 	assert(not game.interact(1,players))
 	players[0] = Game.nest(2)
 	assert(not game.interact(0,players))
+	assert(not game.interact(1,players))
+	assert(escort(game,players,1))
 	assert(game.interact(1,players) and game.stage == 3)
 	assert(game.health == PackedInt32Array([4,4]))
 	print("Discovery, recovery, alternate ward and interrupted protection passed")
@@ -186,9 +269,27 @@ func run() -> void:
 		reader.request_hint()
 		assert(reader.caption().contains("Robot, lure at Rose"))
 		sample.lure = 3
+		sample.cell = Game.nest(3)
+		reader.update(.1,sample.checkpoint())
+		assert(reader.art.flyer == sample.cell)
+		reader.request_hint()
+		assert(reader.caption().contains("Robot, walk the cell"))
+		sample.cell = sample.cell.move_toward(Game.CENTER,.3)
+		reader.update(.1,sample.checkpoint())
+		assert(reader.caption().contains("Robot, walk the cell"))
 		reader.update(.1,players)
 		reader.request_hint()
-		assert(reader.caption().contains("Human, stand at Bell") and reader.caption().contains("Robot, mend at Iris"))
+		assert(reader.caption().contains("dotted line"))
+		reader.update(.1,sample.checkpoint())
+		assert(reader.caption().is_empty())
+		sample.cooled = true
+		sample.cell = Game.CENTER
+		assert(sample.checkpoint()[0].distance_to(sample.checkpoint()[1]) > 1.4)
+		reader.update(.1,sample.checkpoint())
+		assert(reader.caption().contains("drinks"))
+		reader.request_hint()
+		assert(reader.caption().contains("Human, walk to Bell") and reader.caption().contains("mend at Iris"))
+		sample.cooled = false
 		# Regrouping can end before the twelve-second hint expires.
 		var spring := PackedVector2Array([Game.CENTER,Game.CENTER])
 		sample.shield = -1
@@ -210,7 +311,7 @@ func run() -> void:
 			reader.update(.1,players)
 			assert(reader.caption().is_empty())
 		reader.data = game
-		while not game.victory and ticks < 12000:
+		while not game.victory and ticks < 18000:
 			if seen != game.stage:
 				seen = game.stage
 				print("Stage ",seen," at ",ticks/60.0)
@@ -225,7 +326,8 @@ func run() -> void:
 			ticks += 1
 			for role in 2:
 				var action := game.probe(role,players)
-				players[role] = game.move(players[role],Vector2(action.x,action.y)*4.4/60,role)
+				var speed := 2.2 if role == int(restart) else 4.4
+				players[role] = game.move(players[role],Vector2(action.x,action.y)*speed/60,role)
 				if action.z and ticks >= cooldown[role]:
 					cooldown[role] = ticks+24
 					assert(game.interact(role,players))
@@ -238,7 +340,11 @@ func run() -> void:
 						view.attempted(players[view.role])
 						assert(not view.prompt(players,"E").is_empty())
 					saves += 1
+			var before := game.progress()
 			game.tick(players)
+			if restart and before != game.progress():
+				game = restored(game)
+				players = game.checkpoint()
 		for view in views:
 			view.queue_free()
 		await process_frame

@@ -23,6 +23,7 @@ var labels: Array[Label3D] = []
 var buds: Array[Node3D] = []
 var stars: Array[MeshInstance3D] = []
 var eggs: Array[MeshInstance3D] = []
+var cradle := Node3D.new()
 var sleeper := Node3D.new()
 var heart := OmniLight3D.new()
 var split := 0.
@@ -35,13 +36,13 @@ var origin := Vector3.ZERO
 var travel := 1.
 var landing := 0.
 var finale := false
+var cove := preload("res://grove_cove.gd").new()
 var whistle := AudioStreamPlayer3D.new()
 
 func build(state: Grove, player: int) -> void:
 	data = state
 	role = player
 	landscape()
-	petal_materials()
 	var plaque := paint("""
 	render_mode unshaded, fog_disabled, depth_draw_never;
 	void vertex(){
@@ -55,9 +56,11 @@ func build(state: Grove, player: int) -> void:
 		ALPHA=.92;
 	}""")
 	plaque.render_priority = -1
-	for i in Grove.CENTERS.size():
+	for i in Grove.COVE:
+		# Keep the first survey stake beside the bend, out of both eye lines.
+		var p := at(Grove.CENTERS[i]+Vector2(0,.94)) if i == 21 else center(i)
 		var label := Label3D.new()
-		label.position = center(i,3.25 if i in [14,15,16,17] else 2.8)
+		label.position = p+Vector3.UP*(3.25 if i in [14,15,16,17] else 2.8)
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		label.add_to_group("distance_scaled_signs")
 		label.font_size = 42
@@ -67,7 +70,6 @@ func build(state: Grove, player: int) -> void:
 		add_child(label)
 		labels.append(label)
 		model(label,QuadMesh.new(),plaque,Vector3.ZERO).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var p := center(i)
 		if i in [5,13,18,19]:
 			continue
 		if i >= 21:
@@ -105,7 +107,8 @@ func build(state: Grove, player: int) -> void:
 			model(bud,hoop,brass,Vector3.ZERO,Vector3.ONE*.76)
 			model(bud,sphere,nectar,Vector3.ZERO,Vector3(.44,.23,.44))
 	flush()
-	guide = animal(.86,milk)
+	plumage.shader = preload("res://grove_sunling.gdshader")
+	guide = animal(.86,Color("ffec74"))
 	guide.add_child(guide_light)
 	guide.add_child(whistle)
 	whistle.stream = sunling_call()
@@ -115,13 +118,18 @@ func build(state: Grove, player: int) -> void:
 	guide_light.light_color = Color("ffb556")
 	guide_light.light_energy = 2.
 	for i in 10:
-		animal(rng.randf_range(.7,2.4),pink if i%3 else ice)
+		animal(rng.randf_range(.85,1.74),Color("ff6381") if i%3 else Color("5bffed"))
+	add_child(cove)
+	cove.build(self,sunling,plumage)
 	beam = model(self,sphere,gold,Vector3.ZERO)
 	lock = model(self,hoop,milk,Vector3.ZERO)
 	update(0.,data.checkpoint())
 
 # Backlit membranes open around the same curled sleeper that answers a gift.
 func nest() -> void:
+	# Batch this flower separately so a camera inside it can see out.
+	add_child(cradle)
+	flush(true,cradle)
 	var shell := paint("""
 	render_mode unshaded, cull_disabled;
 	uniform float side;
@@ -144,10 +152,10 @@ func nest() -> void:
 	for side in [-1,1]:
 		var mat := shell.duplicate() as ShaderMaterial
 		mat.set_shader_parameter("side",side)
-		var half := model(self,oval,mat,center(0,1.),Vector3(1.19,1.62,1.19))
+		var half := model(cradle,oval,mat,center(0,1.),Vector3(1.19,1.62,1.19))
 		half.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		eggs.append(half)
-	add_child(sleeper)
+	cradle.add_child(sleeper)
 	sleeper.position = center(0,1.)
 	model(sleeper,oval,shade,Vector3(-.09,.08,.08),Vector3(.52,.48,.48))
 	model(sleeper,sphere,hull,Vector3(-.17,.11,.296),Vector3.ONE*.105)
@@ -164,6 +172,8 @@ func nest() -> void:
 	heart.omni_range = 3.2
 
 func hatch(delta: float) -> void:
+	var camera := get_viewport().get_camera_3d()
+	cradle.visible = not camera or camera.global_position.distance_to(center(0,1.)) > 1.25
 	var open := float(stage > 0)
 	split = move_toward(split,open,1. if delta == 0 else delta*1.75)
 	sleeper.visible = stage == 0
@@ -179,33 +189,21 @@ func hatch(delta: float) -> void:
 		if previous.is_empty() or previous[2] != data.fed:
 			half.material_override.set_shader_parameter("warmth",float((data.fed >> j) & 1))
 
-func animal(size: float, mat: Material) -> Node3D:
-	var animal_root := Node3D.new()
-	sky_fish.append(animal_root)
-	add_child(animal_root)
-	animal_root.scale = Vector3.ONE*size
-	model(animal_root,sphere,mat,Vector3.ZERO,Vector3(.41,.39,1.07))
-	for side in [-1,1]:
-		model(animal_root,sphere,hull,Vector3(.145*side,.065,-.3),Vector3.ONE*.13)
-		var fin := Node3D.new()
-		animal_root.add_child(fin)
-		wings.append(fin)
-		for j in 5:
-			var feather := model(fin,sphere,mat if j == 0 else leaves[j%4],Vector3(side*(.5-.047*j),0,-.22+.18*j),Vector3(1.05-.104*j,.08,.29))
-			feather.rotation.y = side*(.25-j*.27)
-		model(animal_root,sphere,mat,Vector3(.09*side,0,.79),Vector3(.045,.045,1.04)).rotation.y = side*.16
-	return animal_root
+func animal(size: float, tint: Color) -> MeshInstance3D:
+	var fish := model(self,sunling,plumage,Vector3.ZERO,Vector3.ONE*size)
+	fish.set_instance_shader_parameter("tint",tint)
+	fish.extra_cull_margin = 1.5
+	sky_fish.append(fish)
+	return fish
 
 func fauna(delta: float) -> void:
 	for i in sky_fish.size():
 		var fish := sky_fish[i]
-		var phase := time*(4.1 if i else 8.)+i
-		wings[i*2].rotation.z = sin(phase)*.65
-		wings[i*2+1].rotation.z = -sin(phase)*.65
+		fish.set_instance_shader_parameter("phase",time*(4.1 if i else 7.)+i)
 		if i:
 			var a := i*2.31+time*.18
-			fish.position = Vector3(19*sin(a),5+2*sin(a*3),-10*i+12*cos(a))
-			fish.rotation = Vector3(.12*cos(a*3),a-PI*.5,.23)
+			fish.position = Vector3(19*sin(a),7.9+1.3*sin(a*3),-10*i+12*cos(a))
+			fish.rotation = Vector3(.12*cos(a*3),atan2(-19*cos(a),12*sin(a)),.19*sin(a))
 	guide.visible = stage > 0
 	if stage == 0:
 		guide.position = center(0,1.)
@@ -294,8 +292,11 @@ func update(delta: float, players: PackedVector2Array) -> void:
 		if label.visible:
 			label.scale = Vector3.ONE*clampf(distance*.162,1.,3.6)
 	fauna(delta)
+	cove.update(delta,players)
 
 func title(i: int) -> String:
+	if i == Grove.COVE:
+		return ""
 	if i >= 21:
 		return "Field note" if not (data.records & (1 << (i-21))) else ""
 	if stage == 0:

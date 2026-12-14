@@ -206,10 +206,13 @@ func prop_offset(g: RefCounted, holder: int) -> Vector3:
 	var art = view.echoes.art
 	var eye: Vector3 = view.camera.position if holder == view.net.role else view.partner.position+Vector3.UP*Display.Body.EYES[holder]
 	if g is Aerie:
+		assert(view._grip(holder) == art.handles[holder].global_position)
 		return art.handles[holder].global_position-eye
 	if g is Wing:
+		assert(view._grip(holder) == art.bobbins[holder].global_position)
 		return art.bobbins[holder].position-eye
 	if g is Silk:
+		assert(view._grip(holder) == art.ends[holder].global_position)
 		return art.ends[holder].position-eye
 	if g is Wake:
 		if g.hauling:
@@ -220,6 +223,7 @@ func prop_offset(g: RefCounted, holder: int) -> Vector3:
 		# The rail curves away from our straight walk.
 		return art.horn.position-art.at(Ear.rail(Ear.HORN,eye.x),Display.Body.EYES[0])
 	if g is Springs:
+		assert(view._grip(holder) == art.cuff.to_global(Vector3(-1.12,.76,0.)))
 		for m in [art.rail,art.swell,art.paths[0],art.paths[1]]:
 			assert(is_equal_approx(art.cuff.position.z,m.get_shader_parameter("front")))
 		return art.cuff.position-eye
@@ -227,6 +231,7 @@ func prop_offset(g: RefCounted, holder: int) -> Vector3:
 		# Measure in the holder's polar frame, ignoring changes in radius.
 		var u := Eclipse.unit(Vector2(eye.x,eye.z))
 		var grip: Vector3 = art.grip.global_position
+		assert(view._grip(holder) == grip)
 		assert(absf(art.shade.get_shader_parameter("azimuth")-atan2(-grip.z,-grip.x)) < .0001)
 		assert(art.rays[1].visible == (1.5-u > Eclipse.HALF))
 		assert(art.petals[1].visible == view.net.passage.open(1))
@@ -243,6 +248,7 @@ func prop_offset(g: RefCounted, holder: int) -> Vector3:
 		var fruit: Vector3 = art.fruit.get_child(0).position
 		assert(is_equal_approx(fruit.x,3.5*art.films[2].get_shader_parameter("bend")))
 		return fruit-eye
+	assert(view._grip(holder) == art.tips[1].global_position)
 	return art.tips[1].position-eye
 
 # Walk straight so each held object's offset from its holder should stay fixed.

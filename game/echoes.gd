@@ -3,6 +3,7 @@ extends Node3D
 const Passage = preload("res://passage.gd")
 const Atrium = preload("res://atrium.gd")
 const Art = preload("res://passage_art.gd")
+const Landscape = preload("res://passage_landscape.gd")
 const PALETTE := Art.PALETTE
 const ALERT := Color("ff3852")
 const INK := Color("11374a")
@@ -31,6 +32,8 @@ var shelter := StandardMaterial3D.new()
 var burst: MeshInstance3D
 var aid: MeshInstance3D
 var last_count := 0
+var crossing: Landscape
+var moment := -1
 
 func piece(mesh: Mesh, pos: Vector3, size: Vector3, color: Color, power := 0.0, parent: Node3D = self) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
@@ -118,7 +121,22 @@ func say(text: String, seconds := 8) -> void:
 	line = text
 	line_until = Time.get_ticks_msec()+seconds*1000
 
+func travel_beat() -> int:
+	var j := data.journey
+	if data.victory:
+		return 6
+	if j.flight == j.DURATION:
+		return 5
+	if j.flight:
+		return 4 if j.flight >= j.DURATION/2 else 3
+	if j.joined():
+		return 2
+	return 1 if j.choice() else 0
+
 func question() -> Array:
+	if data.journey.active:
+		var j := data.journey
+		return [3,travel_beat(),j.picks[0],j.picks[1],j.lines[0],j.lines[1]]
 	match data.stage:
 		0: return [0,data.counts[0],data.counts[1]]
 		1: return [1,data.lifted,data.opened]
@@ -133,6 +151,25 @@ func request_hint() -> void:
 	hint_until = Time.get_ticks_msec()+12500
 
 func guidance() -> String:
+	var j := data.journey
+	if j.active:
+		if not j.choice():
+			return ["Watch the two hanging lights.", "You can change your mind until you agree.",
+				"Both use the same frame. Moon is on the left and Star on the right as you approach."][hint]
+		if not j.joined():
+			var bank := j.lines[0] if j.lines[0] else j.lines[1]
+			var next := "Take different paths. Use the wheel halfway round your side."
+			if bank:
+				next = "%s, take the %s path from the frames and use its wheel." % [
+					ROLES[j.lines.find(0)],"right" if bank < 0 else "left"]
+			return ["Follow the strands around the heart.", "Two lines to the boat. One each.", next][hint]
+		if not j.flight:
+			return ["The two paths meet again.", "The boat needs both of you.",
+				"Follow the lit edges to the boat and walk onto its central circle together."][hint]
+		if j.flight < j.DURATION:
+			return "Look back through the ribs. You can move freely on deck."
+		return ["Follow the little light.", "The shore is within reach.",
+			"Both walk off the front of the boat to the far edge of the landing."][hint]
 	match data.stage:
 		0:
 			var other := 1-role
@@ -196,6 +233,25 @@ func update(delta: float, players: PackedVector2Array) -> void:
 		if arch_open and stage == 1 and not data.opened:
 			say("HUMAN   /   It moved. All that weight, and we barely touched it.", 5)
 	mechanism.update(data,role,players,delta)
+	if data.stage >= 2 and get_parent() is Atrium and (not data.victory or data.journey.active):
+		if not crossing:
+			crossing = Landscape.new()
+			add_child(crossing)
+			crossing.build(get_parent(),data.journey)
+		crossing.advance(delta,-players[role].y,-minf(players[0].y,players[1].y))
+	if data.journey.active and not data.victory and moment != travel_beat():
+		moment = travel_beat()
+		hint = -1
+		say([
+			"ROBOT   /   She’s lost. Can we make her a light her family will see?",
+			"HUMAN   /   My sister and I cut moons from old maps. We hung them in our window."
+				if data.journey.choice() == data.journey.MOON else
+				"HUMAN   /   My sister and I cut stars from old maps. Four points each.",
+			"ROBOT   /   Look back at the nests. She’s got company.",
+			"ROBOT   /   If you lost me, how long would you look?",
+			"HUMAN   /   Until I found you.",
+			"ROBOT   /   There she goes."
+		][moment])
 	if data.victory and not finale:
 		finale = true
 		say("ARCHIVE   /   Iri. I taught her to call my name when she was afraid. I never taught her when to stop.",14)
@@ -242,6 +298,29 @@ func caption() -> String:
 
 func prompt(players: PackedVector2Array, key: String) -> String:
 	var pos := players[role]
+	var j := data.journey
+	if j.active and not data.victory:
+		if not j.choice():
+			var cut := j.nearest(pos)
+			if cut and cut != j.picks[role]:
+				return "[ %s ]   Choose %s   ·   Agree on one lantern" % [key,j.NAMES[cut]]
+			if j.picks[role]:
+				var other: String = j.NAMES[j.picks[1-role]]
+				return "You chose %s   ·   %s" % [j.NAMES[j.picks[role]],
+					"Waiting for your companion" if not other else "They chose "+other+"   ·   Either can change"]
+			if j.picks[1-role]:
+				return "They chose %s   ·   Visit either frame" % j.NAMES[j.picks[1-role]]
+			return "Choose a lantern together   ·   Moon or Star"
+		if not j.joined():
+			if j.lines[role]:
+				return "Line released   ·   Your companion has the other wheel"
+			var bank := j.line_at(pos)
+			if bank:
+				return "Take the other path" if bank == j.lines[1-role] else "[ %s ]   Release the line" % key
+			return "One path each   ·   Find the two wheels"
+		if not j.flight:
+			return "Waiting for your companion" if pos.y <= -j.DOCK+2.5 else "Board together"
+		return "Step ashore together" if j.flight == j.DURATION else ""
 	match data.stage:
 		0:
 			if data.counts[role] == 4:

@@ -5,7 +5,7 @@ signal problem(message: String)
 signal sounded(index: int, played_string: int)
 
 # Bump on incompatible changes to RPCs, level geometry or snapshots.
-const PROTOCOL := "10"
+const PROTOCOL := "11"
 const Aerie = preload("res://aerie.gd")
 const VERSION_ERROR := "Update both PCs and the server to the same build."
 const PORT := 29418
@@ -20,19 +20,47 @@ var tuned := 0
 var role := -1
 var hosting := false
 var story := false
+var preview := false
+const PREVIEW_PATH := "user://preview.cfg"
+const PREVIEW_REGION := "grove"
 const Campaign = preload("res://campaign.gd")
 # Packets encode chapters by index. Reject a different route before decoding them.
 var wire_prefix := PROTOCOL + ":" + ",".join(Campaign.REGIONS).sha256_text().left(12) + ":"
 var chapter := 0
 var passage: RefCounted = Campaign.create(0)
 var votes := 0
+# The shared keepsake travels with the campaign, independently of role claims.
+var keepsake := 0
+
+# A single host phase sample rides with each story snapshot. Start on the
+# shared beat, then absorb jitter at up to 2% speed without stepping backwards.
+const PULSE_MS := 32000
+var pulse_stamp := 0
+var pulse_phase := 0.
+var pulse_correction := 0.
+
+func pulse_time(now := Time.get_ticks_msec()) -> float:
+	var elapsed := now - pulse_stamp
+	return (pulse_phase + elapsed + move_toward(0.,pulse_correction,elapsed*.02))*.001
+
+func _sample_pulse(sample: int, now: int, joining: bool) -> void:
+	pulse_phase = float(sample) if joining else pulse_time(now)*1000.
+	pulse_stamp = now
+	pulse_correction = wrapf(sample-pulse_phase,-PULSE_MS*.5,PULSE_MS*.5)
 
 func final_region() -> bool:
-	return chapter >= Campaign.ROUTE.size()-1
+	return preview or chapter >= Campaign.ROUTE.size()-1
+
+func _carry(value: int) -> void:
+	keepsake = value
+	if Campaign.REGIONS[chapter] == "wake":
+		passage.keepsake = keepsake
 
 func enter(index: int) -> void:
+	var carried: int = passage.journey.choice() if chapter == 0 else keepsake
 	chapter = index
 	passage = Campaign.create(index)
+	_carry(carried)
 	votes = 0
 	positions = passage.checkpoint()
 	angles.fill(Vector2.ZERO)
@@ -40,18 +68,21 @@ func enter(index: int) -> void:
 	pending.clear()
 	print("CHAPTER ", index)
 
-func packet() -> PackedInt32Array:
+func packet(now := Time.get_ticks_msec()) -> PackedInt32Array:
 	if not story:
 		return PackedInt32Array()
-	var data := PackedInt32Array([chapter, votes])
+	var data := PackedInt32Array([chapter, votes, keepsake, now % PULSE_MS, int(preview)])
 	data.append_array(passage.snapshot())
 	return data
 
-func unpack(data: PackedInt32Array) -> void:
+func unpack(data: PackedInt32Array, joining := false, now := Time.get_ticks_msec()) -> void:
+	_sample_pulse(data[3],now,joining)
 	if chapter != data[0]:
 		enter(data[0])
 	votes = data[1]
-	passage.apply(data.slice(2))
+	_carry(data[2])
+	preview = bool(data[4])
+	passage.apply(data.slice(5))
 
 var slots := [0, 0]
 var keys := ["", ""]
@@ -83,11 +114,17 @@ func _server_lost() -> void:
 func serve(path: String, port: int, reset_roles: bool, bind_ip: String) -> void:
 	hosting = true
 	multiplayer.server_relay = false
+	# Never read campaign progress or rewrite its claims, even with --save
+	# or --reset-roles. Refuse an existing, unrelated file at the fixed path.
+	if preview:
+		story = true
+		path = PREVIEW_PATH
+		enter(Campaign.REGIONS.find(PREVIEW_REGION))
 	save_path = path
 	var file := ConfigFile.new()
 	var result := file.load(path)
 	if result == OK:
-		if file.get_value("station", "story", false) != story:
+		if file.get_value("station","preview",false) != preview or file.get_value("station", "story", false) != story:
 			fail("Choose a separate save for this game mode")
 			return
 		if story:
@@ -98,16 +135,25 @@ func serve(path: String, port: int, reset_roles: bool, bind_ip: String) -> void:
 				index = Campaign.REGIONS.find(Campaign.ALPHA_REGIONS[index])
 			else:
 				index = -1
-			var state = file.get_value("station","passage",null)
-			if index < 0 or index >= Campaign.REGIONS.size() or not state is PackedInt32Array:
+			var field := "checkpoint" if file.has_section_key("station","checkpoint") else "passage"
+			var state = file.get_value("station",field,false)
+			if index < 0 or index >= Campaign.REGIONS.size() or (preview and index != chapter) or not state is PackedInt32Array:
 				fail("Unrecognized campaign checkpoint")
 				return
 			enter(index)
-			var legacy: bool = index == 0 and state.size() == 12
+			var legacy: bool = index == 0 and state.size() in [12,13]
 			if (not legacy and state.size() != passage.snapshot().size()) or state[0] not in [0,1,2,3]:
 				fail("Incompatible campaign checkpoint")
 				return
+			var carried = file.get_value("station","keepsake",0)
+			if typeof(carried) != TYPE_INT or carried not in [0,1,2] or (index == 0 and carried):
+				fail("Incompatible campaign checkpoint")
+				return
 			passage.apply(state)
+			if index == 0 and not passage.journey.valid(passage.stage,passage.victory):
+				fail("Incompatible campaign checkpoint")
+				return
+			_carry(carried)
 			positions = passage.checkpoint()
 		tuned = file.get_value("station", "tuned", 0)
 		for i in 2:
@@ -131,11 +177,17 @@ func _save() -> bool:
 	var file := ConfigFile.new()
 	file.set_value("station", "tuned", tuned)
 	file.set_value("station", "story",story)
+	if preview:
+		file.set_value("station","preview",true)
 	if story:
 		file.set_value("station","chapter",chapter)
 		file.set_value("station","region",Campaign.REGIONS[chapter])
 		var data: PackedInt32Array = passage.save_state() if passage.has_method("save_state") else passage.snapshot()
-		file.set_value("station","passage",data)
+		# Alpha rewrites any save it can load, dropping newer campaign state.
+		# Emit only the new key so even unchanged regions fail closed there.
+		file.set_value("station","checkpoint",data)
+		if chapter > 0 and keepsake:
+			file.set_value("station","keepsake",keepsake)
 	for i in 2:
 		file.set_value("roles", str(i), keys[i])
 	var path := ProjectSettings.globalize_path(save_path)
@@ -221,8 +273,9 @@ func _denied(message: String) -> void:
 @rpc("authority", "reliable")
 func _accepted(choice: int, state: PackedVector2Array, progress: int, data: PackedInt32Array) -> void:
 	story = not data.is_empty()
+	preview = false
 	if story:
-		unpack(data)
+		unpack(data,true)
 	role = choice
 	last_sync = Time.get_ticks_msec()
 	sequence = 0
@@ -244,6 +297,8 @@ func _left(id: int) -> void:
 		print("LEFT ", i)
 
 func _move(pos: Vector2, direction: Vector2, index: int) -> Vector2:
+	if preview and passage.victory:
+		return pos
 	if story:
 		return passage.move(pos, direction * SPEED * STEP, index)
 	var next := (pos + direction * SPEED * STEP).clamp(Vector2(-6.6,-8.6), Vector2(6.6,6.6))
@@ -294,7 +349,7 @@ func _physics_process(_delta: float) -> void:
 	if ticks % 3 == 0:
 		for i in 2:
 			if slots[i]:
-				_sync.rpc_id(slots[i], positions, angles, present, tuned, acknowledgements[i], packet())
+				_sync.rpc_id(slots[i], positions, angles, present, tuned, acknowledgements[i], packet(now))
 
 @rpc("authority", "call_remote", "unreliable_ordered", 2)
 func _sync(state: PackedVector2Array, facing: PackedVector2Array, online: int, progress: int, ack: int, data: PackedInt32Array) -> void:
@@ -354,7 +409,6 @@ func _progress() -> Array:
 	if passage.has_method("progress"):
 		return passage.progress()
 	match Campaign.REGIONS[chapter]:
-		"passage": return [passage.stage, passage.victory, passage.opened, passage.lifted]
 		"grove": return [passage.stage, passage.victory, passage.flights]
 		"loom": return [passage.stage, passage.victory, passage.flight, passage.catches]
 		"horizon": return [passage.stage, passage.victory, passage.pair, passage.shield]

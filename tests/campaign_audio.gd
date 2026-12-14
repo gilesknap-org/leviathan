@@ -29,7 +29,13 @@ func exercise(role: int) -> void:
 	for spoken in [true,false]:
 		host.enter(region)
 		sound.voice_volume.value = .8 if spoken else 0.
+		client.present = 0
 		client._accepted(role,host.positions,0,host.packet())
+		client._sync(host.positions,host.angles,1 << role,0,0,host.packet())
+		# Let the early player wait beyond the entire opening caption.
+		view._process(12.)
+		assert(not voice.playing and not voice._credit.visible and view.narration.text.is_empty())
+		assert(view.intro_pending and view.echoes.time >= 12.)
 		var seen := {}
 		for cue in 8:
 			if cue < 4:
@@ -40,12 +46,18 @@ func exercise(role: int) -> void:
 			else:
 				host.passage.victory = true
 			client._sync(host.positions,host.angles,3,0,0,host.packet())
+			if cue == 0:
+				view.pulse.previous = view.pulse.PERIOD - .01
+				client._sample_pulse(10,Time.get_ticks_msec(),true)
 			await process_frame
 			await process_frame
 			var caption: String = view.narration.text
 			assert(view.narration.is_visible_in_tree() and caption == view.echoes.caption())
 			assert(voice._last_caption == caption and voice.CUES[caption] == "cue_%02d" % (cue+1))
 			assert(voice.playing == spoken and voice._credit.is_visible_in_tree() == spoken)
+			if cue == 0:
+				assert(view.echoes.line_end - view.echoes.time > 8.)
+				assert(view.pulse.current.playing != spoken)
 			if spoken:
 				assert(voice.max_polyphony == 1 and voice.bus == &"Master")
 				assert(voice.stream is AudioStreamOggVorbis and voice.stream not in seen)
@@ -60,6 +72,7 @@ func exercise(role: int) -> void:
 		assert(view.score._region.is_empty() and not view.score._rooms._source.playing)
 		# A rejoin can begin with exactly the line being read at disconnect.
 		client._accepted(role,host.positions,0,host.packet())
+		client._sync(host.positions,host.angles,3,0,0,host.packet())
 		await process_frame
 		await process_frame
 		assert(voice.playing == spoken and voice._credit.visible == spoken)
@@ -72,6 +85,7 @@ func exercise(role: int) -> void:
 	# Closing the game directly skips the disconnect menu.
 	sound.voice_volume.value = .8
 	client._accepted(role,host.positions,0,host.packet())
+	client._sync(host.positions,host.angles,3,0,0,host.packet())
 	await process_frame
 	assert(voice.playing)
 	root.remove_child(main)

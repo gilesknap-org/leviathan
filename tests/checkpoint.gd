@@ -20,6 +20,10 @@ func run() -> void:
 	host.serve(path,0,false,"127.0.0.1")
 	assert(host.peer != null)
 	assert(host.passage.counts[0]==2 and host.keys[0]=="a".repeat(32))
+	var upgraded := ConfigFile.new()
+	assert(upgraded.load(path) == OK)
+	assert(upgraded.get_value("station","checkpoint") == host.passage.save_state())
+	assert(not upgraded.has_section_key("station","passage"))
 	var alpha := ["passage","grove","loom","tide","horizon"]
 	for i in alpha.size():
 		var expected := Campaign.REGIONS.find(alpha[i])
@@ -83,10 +87,10 @@ func run() -> void:
 	host.enter(Campaign.REGIONS.find("clock"))
 	var clock = host.passage
 	clock.turning[0] = 18
-	var wire := host.packet()
+	var wire := host.packet(123)
 	var expected_clock: PackedInt32Array = clock.save_state()
 	assert(host._save())
-	assert(host.packet() == wire and clock.turning[0] == 18)
+	assert(host.packet(123) == wire and clock.turning[0] == 18)
 	host.close_session()
 	host.free()
 	host = Session.new()

@@ -119,6 +119,28 @@ def passage():
     stop(host)
 
 
+def preview():
+    # Both clients use the unmodified game scene and normal join buttons.
+    client = [os.environ.get("GODOT", "godot"), "--path", "game", "--script", "../tests/preview.gd"]
+    story = work / "story.cfg"
+    story.write_text('[station]\nstory=true\nchapter=0\n[roles]\n0="' + 'a'*32 + '"\n')
+    original = story.read_bytes()
+    for run in range(2):
+        conflicts = ["--story", "--test-region=0", "--reset-roles", f"--save={story}"] if not run else []
+        host = launch(f"host{run}", "--server", "--bind=127.0.0.1", "--preview", *conflicts)
+        wait_for(host, "LISTENING")
+        flags = ["--network", "--restart", "--join-local"] if run else ["--network"]
+        first = launch(f"player{run}-0", *flags, executable=client)
+        if not run:
+            wait_for(first, "WAITED FOR PARTNER", 30)
+        pair = [first, launch(f"player{run}-1", *flags, "--second", executable=client)]
+        for i, member in enumerate(pair):
+            wait_for(member, f"PREVIEW COMPLETE {i}", 30 if run else 240)
+            assert member[0].wait(timeout=8) == 0
+        stop(host)
+        assert story.read_bytes() == original
+
+
 def mixed_versions(previous):
     for index, (host_cmd, client_cmd) in enumerate(((command, [previous]), ([previous], command))):
         server = launch(f"host{index}", "--server", "--bind=127.0.0.1",
@@ -129,6 +151,31 @@ def mixed_versions(previous):
         assert "JOIN " not in server[1].read_text()
         stop(stale)
         stop(server)
+
+    # A later region whose snapshot Alpha understands must still be safe
+    # from an older server rewriting the file and discarding shared progress.
+    path = work / "upgrade.cfg"
+    host = ("--server", "--story", "--bind=127.0.0.1")
+    alpha = launch("alpha", *host, "--test-region=grove", f"--save={path}", executable=[previous])
+    wait_for(alpha, "LISTENING")
+    stop(alpha)
+    assert "passage=" in path.read_text()
+    beta = launch("upgrade", *host, f"--save={path}")
+    wait_for(beta, "LISTENING")
+    stop(beta)
+    upgraded = path.read_text()
+    assert 'region="grove"' in upgraded and "checkpoint=" in upgraded and "passage=" not in upgraded
+    path.write_text(upgraded.replace("[station]", "[station]\nkeepsake=1"))
+    beta = launch("reopen", *host, f"--save={path}")
+    wait_for(beta, "LISTENING")
+    stop(beta)
+    protected = path.read_bytes()
+    assert b"keepsake=1" in protected
+    copy = work / "downgrade.cfg"
+    copy.write_bytes(protected)
+    old = launch("downgrade", *host, f"--save={copy}", "--reset-roles", executable=[previous])
+    wait_for(old, "ERROR Unrecognized campaign checkpoint")
+    assert old[0].wait(timeout=8) == 2 and copy.read_bytes() == protected
 
 
 def exercise():
@@ -175,11 +222,22 @@ with tempfile.TemporaryDirectory() as directory:
     try:
         if os.getenv("PREVIOUS_BUILD"):
             mixed_versions(os.environ["PREVIOUS_BUILD"])
-        passage() if os.getenv("STORY") else exercise()
+        if os.getenv("PREVIEW"):
+            preview()
+        elif os.getenv("STORY"):
+            passage()
+        else:
+            exercise()
     finally:
         for item in processes:
             stop(item)
         for _, log in processes:
             for line in log.read_text().splitlines():
+                # Alpha's ConfigFile logs the missing legacy key before
+                # refusing the upgrade. Require the refusal and intact copy above.
+                if log.name == "downgrade" and line == (
+                    'ERROR: Couldn\'t find the given section "station" and key "passage", and no default was given.'
+                ):
+                    continue
                 if "ERROR:" in line:
                     raise AssertionError((log.name, log.read_text()[-1200:]))

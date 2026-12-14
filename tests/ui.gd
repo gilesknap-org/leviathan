@@ -32,6 +32,45 @@ func check_look(view: Node) -> void:
 	view._controller_look(Vector2.RIGHT,0.1)
 	assert(is_equal_approx(view.look.x,-1.695))
 
+func local_input(view: Node) -> void:
+	assert(not view.wait_for_click)
+	view.wait_for_click = true
+	await process_frame
+	assert("Left click" in view.stats.text)
+	var stick := InputEventJoypadMotion.new()
+	stick.device = 2
+	stick.axis = JOY_AXIS_LEFT_X
+	stick.axis_value = .8
+	view._input(stick)
+	stick.axis_value = 0.
+	view._input(stick)
+	var key := InputEventKey.new()
+	key.pressed = true
+	for modifier in [KEY_ALT,KEY_TAB,KEY_META,KEY_CTRL,KEY_SHIFT]:
+		key.physical_keycode = modifier
+		view._input(key)
+	root.focus_exited.emit()
+	root.focus_entered.emit()
+	await create_timer(.18).timeout
+	assert(view.pad == 2 and "Left click" not in view.stats.text)
+	view._open_settings()
+	view._resume()
+	assert(view.wait_for_click)
+	key.physical_keycode = KEY_W
+	view._input(key)
+	await process_frame
+	await process_frame
+	assert(view.pad == -1 and "Left click" in view.stats.text)
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_MIDDLE
+	click.pressed = true
+	view._input(click)
+	assert(view.wait_for_click and view.locate_until == 0)
+	click.button_index = MOUSE_BUTTON_LEFT
+	view._input(click)
+	await process_frame
+	assert(not view.wait_for_click and "Left click" not in view.stats.text)
+
 func check_stamp() -> bool:
 	var dial := preload("res://instruments.gd").new()
 	var size := Vector3(.04,.08,.17)
@@ -76,6 +115,8 @@ func run() -> void:
 			press_pad(JOY_BUTTON_A)
 			assert(view.controls.waiting == 6)
 		view.play()
+		if role == 0:
+			await local_input(view)
 		if role == 1:
 			press_pad(JOY_BUTTON_START)
 			assert(view.adjusting and view.controls.visible and view.controls.waiting == -1)

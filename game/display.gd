@@ -5,6 +5,7 @@ signal quit_requested(exit_code: int)
 const Session = preload("res://session.gd")
 const Body = preload("res://body.gd")
 const Companion = preload("res://companion.gd")
+const Pulse = preload("res://pulse.gd")
 const NAMES := ["Human", "Robot"]
 var net: Session
 var shore := preload("res://shore.gd").new()
@@ -18,6 +19,7 @@ var transition_time := 0.0
 var atrium: Node3D
 var narration := Label.new()
 var story_voice := preload("res://story_voice.gd").new()
+var intro_pending := false
 var score := preload("res://score.gd").new()
 var walked := 0.0
 var partner_walked := 0.0
@@ -29,6 +31,7 @@ var leave := Button.new()
 var mouse_speed := HSlider.new()
 var camera := Camera3D.new()
 var partner: Companion
+var pulse: Pulse
 var instruments := preload("res://instruments.gd").new()
 var look := Vector2.ZERO
 var layer := CanvasLayer.new()
@@ -48,6 +51,7 @@ var sensitivity := HSlider.new()
 var invert := CheckBox.new()
 var dead := HSlider.new()
 var pad := -1
+var wait_for_click := false
 var capture := ""
 var frames := 0
 var arrival := 0.0
@@ -57,6 +61,8 @@ var active := false
 
 func start(session: Session, args: Dictionary) -> void:
 	net = session
+	# Two local windows can both report focus during X11 startup.
+	wait_for_click = args.has("--join-local")
 	add_child(score)
 	score.setup()
 	profile_path = "user://player-second.cfg" if args.has("--second") else "user://player.cfg"
@@ -101,7 +107,8 @@ func start(session: Session, args: Dictionary) -> void:
 	net.sounded.connect(_note)
 	capture = args.get("--capture", "")
 	menu("")
-	if args.has("--preview"):
+	# Keep the offline screenshot tool separate from the bare server flag.
+	if args.get("--preview") in ["0","1"]:
 		net.role = int(args["--preview"])
 		net.story = args.has("--story")
 		if args.has("--region"):
@@ -179,6 +186,8 @@ func make_menu() -> void:
 		if active:
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE)
 	get_window().focus_entered.connect(func():
+		if wait_for_click:
+			return
 		# X11 may still be releasing the previous window’s pointer grab.
 		# Connecting the method lets Godot drop it if the view closes first.
 		get_tree().create_timer(.12).timeout.connect(_capture_after_switch))
@@ -202,7 +211,7 @@ func make_menu() -> void:
 	col.add_child(leave)
 
 func _capture_after_switch() -> void:
-	if not active or adjusting or not get_window().has_focus():
+	if wait_for_click or not active or adjusting or not get_window().has_focus():
 		return
 	# A failed X11 grab can leave Godot reporting capture. Force a fresh grab.
 	if DisplayServer.get_name() == "X11":
@@ -241,7 +250,7 @@ func _resume() -> void:
 	save_warning_until = 0 if _save_look() else Time.get_ticks_msec() + 4000
 	panel.hide()
 	_settings_mode(false)
-	if controls.window_focused:
+	if controls.window_focused and not wait_for_click:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func menu(text: String) -> void:
@@ -263,6 +272,7 @@ func menu(text: String) -> void:
 		atrium.queue_free()
 		atrium = null
 		echoes = null
+		pulse = null
 		add_child(shore)
 	instruments.show()
 	score.set_stage(0)
@@ -323,7 +333,7 @@ func play() -> void:
 		_settings_mode(true)
 	hud.show()
 	stats.show()
-	if controls.window_focused and not adjusting:
+	if controls.window_focused and not adjusting and not wait_for_click:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	look = Vector2.ZERO
 	partner = Companion.new()
@@ -351,6 +361,10 @@ func _enter_region() -> void:
 		echoes.rendered_players = net.positions.duplicate()
 		echoes.rendered_players[net.role] = net.predicted
 	echoes.build(net.passage,net.role)
+	intro_pending = Session.Campaign.REGIONS[net.chapter] == "grove" and net.present != 3
+	pulse = Pulse.new()
+	atrium.add_child(pulse)
+	pulse.build(Session.Campaign.REGIONS[net.chapter])
 	signs.clear()
 	role_markers.clear()
 	for label: Label3D in atrium.find_children("*","Label3D",true,false):
@@ -364,9 +378,11 @@ func _enter_region() -> void:
 	look = Vector2.ZERO
 	camera.position = eye()
 	if partner:
+		partner.arrive()
 		partner.position = world(net.positions[1-net.role])
 	transition_time = 3.8
-	chapter_card.text = "%02d    /    %s" % [mini(net.chapter+1,Session.Campaign.ROUTE.size()),Session.Campaign.title(net.chapter)]
+	var number := "Preview" if net.preview else "%02d" % mini(net.chapter+1,Session.Campaign.ROUTE.size())
+	chapter_card.text = "%s    /    %s" % [number,Session.Campaign.title(net.chapter)]
 	chapter_card.show()
 
 # Cap billboard text at roughly 5% of the screen height. Use forward depth
@@ -390,13 +406,58 @@ func world(pos: Vector2) -> Vector3:
 	var y: float = net.passage.height(pos) if net.story else 0.0
 	return Vector3(pos.x,y,pos.y)
 
+func _use_target(i: int) -> Vector3:
+	if not echoes:
+		return world(Session.PADS[i])+Vector3.UP
+	var data := net.passage
+	var pos := net.positions[i]
+	match Session.Campaign.REGIONS[net.chapter]:
+		"passage":
+			var key: int = data.nearest_key(i,pos)
+			if key >= 0:
+				return world(data.key_position(i,key))+Vector3.UP
+		"grove":
+			var site: int = data.site(pos)
+			if site >= 0:
+				return world(data.CENTERS[site])+Vector3.UP
+	return Vector3.INF
+
+# Use the visible grip after scenery interpolation, never a puzzle goal.
+func _grip(i: int) -> Vector3:
+	if not echoes:
+		return Vector3.INF
+	var data := net.passage
+	match Session.Campaign.REGIONS[net.chapter]:
+		"rain":
+			if i == 0 and data.hauling:
+				return echoes.art.tips[data.index(data.hauling)].global_position
+		"aerie":
+			if data.released & (1<<i) and not data.ascent:
+				return echoes.art.handles[i].global_position
+		"wing":
+			if data.caught & (1<<i) and data.groove(i,echoes.rendered_players[i]):
+				return echoes.art.bobbins[i].global_position
+		"silk":
+			if data.hands[i] == data.HELD:
+				return echoes.art.ends[i].global_position
+		"eclipse":
+			if i == 0 and data.towing:
+				return echoes.art.grip.global_position
+		"springs":
+			if i == 0 and data.held:
+				return echoes.art.cuff.to_global(echoes.art.HANDLE)
+	return Vector3.INF
+
 func _note(i: int, played_string := -1) -> void:
-	if partner and i != net.role:
-		partner.acknowledge()
+	if partner:
+		if i != net.role:
+			partner.acknowledge(_use_target(i))
+		else:
+			partner.listen()
 	var pitch := 1.0
 	if played_string in [0,1,2]:
 		pitch = pow(2.0,[0,4,7][played_string]/12.0)
-	elif echoes and net.final_region() and net.passage.stage == 3:
+	elif echoes and not net.preview and net.final_region() and net.passage.stage == 3:
 		var steps := [0,2,4,7,4,0]
 		pitch = pow(2.0,steps[clampi(net.passage.song,0,5)]/12.0)
 	instruments.sounders[i].pitch_scale = pitch
@@ -411,9 +472,19 @@ func _note(i: int, played_string := -1) -> void:
 func _input(event: InputEvent) -> void:
 	if not controls.window_focused:
 		return
-	if event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf(event.axis_value)>dead.value):
+	# Only deliberate input changes the prompts. Ignore stick releases,
+	# trigger rest positions and the keys used to switch windows.
+	if event is InputEventJoypadMotion:
+		if event.axis <= JOY_AXIS_RIGHT_Y and absf(event.axis_value)>dead.value:
+			pad = event.device
+		return
+	if event is InputEventJoypadButton and event.pressed:
 		pad = event.device
-	elif event.is_pressed() and (event is InputEventKey or event is InputEventMouseButton):
+	elif event is InputEventKey and event.pressed:
+		var key: Key = event.physical_keycode if event.physical_keycode else event.keycode
+		if key not in [KEY_ALT,KEY_TAB,KEY_META,KEY_SHIFT,KEY_CTRL]:
+			pad = -1
+	elif event is InputEventMouseButton and event.pressed:
 		pad = -1
 	if not active:
 		return
@@ -433,11 +504,17 @@ func _input(event: InputEvent) -> void:
 	if not event.is_pressed() or event.is_echo():
 		return
 	if event is InputEventMouseButton:
+		if wait_for_click:
+			if event.button_index == MOUSE_BUTTON_LEFT:
+				wait_for_click = false
+				_capture_after_switch()
+			get_viewport().set_input_as_handled()
+			return
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			_capture_after_switch()
 		elif Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	if echoes and controls.pressed(event,5):
+	if echoes and not intro_pending and controls.pressed(event,5):
 		echoes.request_hint()
 	elif controls.pressed(event,4):
 		if echoes and echoes.has_method("attempted"):
@@ -540,8 +617,10 @@ func _process(delta: float) -> void:
 	partner.visible = net.present == 3
 	partner.down = net.story and net.passage.health[other] == 0
 	var target := world(net.positions[other])
-	partner.speed = minf(4.4,partner.position.distance_to(target)*14)
-	var travel := partner.position.distance_to(target)*blend
+	var motion := (target-partner.position)*blend
+	if net.story and Session.Campaign.REGIONS[net.chapter] == "lowstreet" and net.passage.clock:
+		motion = Vector3.ZERO
+	var travel := motion.length()
 	if partner.visible and not partner.down and travel < 1.0:
 		partner_walked += travel
 		if partner_walked > (1.12 if other == 1 else 1.75):
@@ -549,13 +628,14 @@ func _process(delta: float) -> void:
 			score.footstep(other == 1,partner)
 	partner.position = partner.position.lerp(target, blend)
 	partner.rotation.y = lerp_angle(partner.rotation.y,net.angles[other].x,blend)
-	partner.pitch = net.angles[other].y
 	_locate(other)
 	arrival += delta
 	stats.modulate.a = 1. if echoes or adjusting else 1.-smoothstep(7.,9.,arrival)
 	var device := "Keyboard + mouse" if pad < 0 else Input.get_joy_name(pad)
 	stats.text = "%s    /    %s    /    %d fps" % [NAMES[i], device, Engine.get_frames_per_second()]
 	var key := controls.binding(4 if pad<0 else 6)
+	var response := Vector3.ZERO
+	var preview_complete: bool = net.preview and net.passage.victory
 	if echoes:
 		# Attach props to the visible pair. Prompts and hints use server positions.
 		if "rendered_players" in echoes:
@@ -564,22 +644,37 @@ func _process(delta: float) -> void:
 		echoes.update(delta, net.positions)
 		_fit_signs()
 		var region: String = Session.Campaign.REGIONS[net.chapter]
+		# Keep the full subtitle window for a slow join. Once started, a
+		# transient loss of presence must not interrupt or replay the line.
+		if intro_pending:
+			echoes.line_end += delta
+			intro_pending = not partner.visible
 		# Online dialogue continues alongside either settings panel.
 		var settings := controls if controls.visible else panel
 		narration.offset_left = settings.get_rect().end.x + 16 if adjusting else 0
-		narration.text = echoes.caption()
+		narration.text = "" if preview_complete or intro_pending else echoes.caption()
 		story_voice.present(region, narration.text, controls.voice_volume.value)
+		stats.visible = not preview_complete
 		stats.text = "Hint   " + controls.binding(5 if pad<0 else 7)
 		if pad < 0 or JOY_BUTTON_DPAD_UP not in controls.keys.slice(6):
 			stats.text += "       Find partner   " + ("Middle mouse" if pad < 0 else "D-pad up")
 		var listening: bool = Session.Campaign.listening(net.chapter,net.passage.stage)
 		score.set_stage(Session.Campaign.music(net.chapter,net.passage.stage),listening)
 		score.set_context(region, camera.position, partner.position, partner.visible)
+		var swell := pulse.update(camera.position,listening or story_voice.playing,net.pulse_time())
+		if swell > 0.:
+			response = partner.position.direction_to(pulse.nearest(partner.position).position)*swell
+	partner.pose(delta,motion,net.angles[other],camera.position,
+		net.passage if echoes else null,_grip(other),response)
 	var color: String = ["amber", "jade"][i]
 	var close := net.predicted.distance_to(Session.PADS[i]) < 2.2
 	stats.text += "       Settings   " + ("Esc" if pad < 0 else "Start")
+	if wait_for_click and pad < 0 and not adjusting:
+		stats.text += "       Left click to look"
 	if adjusting:
 		hud.text = ""
+	elif preview_complete:
+		hud.text = "Preview complete    ·    %s then Disconnect, or close this window" % ("Esc" if pad < 0 else "Start")
 	elif Time.get_ticks_msec() < save_warning_until:
 		hud.text = "Settings applied but could not save your profile."
 	elif net.peer and Time.get_ticks_msec() - net.last_sync > net.STALE_MS:

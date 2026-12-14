@@ -1,7 +1,7 @@
 extends RefCounted
 
 # A signed turn counts eighths walked from the front seam. Positive leaves
-# towards the mast side (clockwise seen from above). Hands are independent.
+# towards the mast side (clockwise seen from above). Both reels move one shuttle.
 enum { FREE, HELD, CLIPPED }
 const AXLES := [Vector2(-4.3,0), Vector2(4.3,0)]
 const HARP := Vector2(0,-14)
@@ -14,6 +14,15 @@ const RADIUS := [[3.,2.1],[4.45,2.1]]
 const REACH := 1.06
 const SIDE := [-1,1]
 const HAUL := 4.0
+
+# The shuttle runs between the two posts, then down the harp. A crossbar
+# spans the seam above row x, except for the opening in columns y through z.
+# The two windings already encode its position, including in earlier saves.
+const BARS := [
+	[Vector3i(2,1,3),Vector3i(4,5,7),Vector3i(6,2,4),Vector3i(8,6,8)],
+	[Vector3i(1,1,3),Vector3i(2,4,6),Vector3i(3,1,3),Vector3i(4,6,8)]
+]
+const TILT := 3
 
 var stage := 0
 var victory := false
@@ -68,7 +77,9 @@ func checkpoint() -> PackedVector2Array:
 			# Face the parked grip from within reach, clear of Robot's eyes.
 			points.append(rail(role,spread[role])+Vector2.DOWN*.8)
 		elif hands[role] != FREE:
-			points.append(stop(role,turns[role]))
+			points.append(grip(role))
+		elif turns[role] != (START[role] if stage == 0 else 0):
+			points.append(grip(role)+Vector2.DOWN*.68)
 		elif stage == 0:
 			points.append(Vector2(2.5*SIDE[role],8))
 		else:
@@ -115,8 +126,32 @@ func move(p: Vector2, motion: Vector2, role: int) -> Vector2:
 func slack() -> int:
 	return (16 if stage == 0 else 12)-absi(turns[0])-absi(turns[1])
 
+# Human pays out at the mast. Robot takes over below the harp.
+func shuttle() -> Vector2i:
+	if stage == 0:
+		return Vector2i(8-absi(turns[1]),8-absi(turns[0]))
+	return Vector2i(absi(turns[0]),mini(4,absi(turns[1])))
+
+func opening(row: int) -> Vector2i:
+	for bar: Vector3i in BARS[stage]:
+		if row == bar.x:
+			return Vector2i(bar.y,bar.z)
+	return Vector2i(0,8)
+
 func fits(role: int, turn: int) -> bool:
-	return absi(turn) <= 8 and absi(turn)-absi(turns[role]) <= slack()
+	if absi(turn) > 8 or absi(turn)-absi(turns[role]) > slack():
+		return false
+	if stage == 0 and turns[role] == 0 and turn*START[role] < 0:
+		return false
+	if role != stage:
+		return true
+	# Earlier inner reels could go past half a turn. Let them wind back.
+	if stage == 1 and maxi(absi(turn),absi(turns[role])) > 4:
+		return absi(turn) < absi(turns[role])
+	var pos := shuttle()
+	var row := 8-absi(turn) if stage == 0 else absi(turn)
+	var gap := opening(maxi(pos.y,row))
+	return pos.x >= gap.x and pos.x <= gap.y
 
 func crossed() -> bool:
 	return turns[0]*turns[1] < 0
@@ -143,17 +178,14 @@ func interact(role: int, players: PackedVector2Array) -> bool:
 		hands[role] = HELD
 		return true
 	snag[role] = 0
-	if stage == 2:
-		hands[role] = FREE
-	elif can_clip(role,players[role]):
+	if stage != 2 and can_clip(role,players[role]):
 		hands[role] = CLIPPED
 		if hands[1-role] == CLIPPED and (stage == 0 or crossed()):
 			stage += 1
 			hands.fill(FREE)
 			snag.fill(0)
 	else:
-		# Each end has its own spring return. Never undo the partner's work.
-		turns[role] = START[role] if stage == 0 else 0
+		# A parked handle keeps the load. Winding back retraces a move.
 		hands[role] = FREE
 	return true
 
@@ -168,8 +200,13 @@ func tick(players: PackedVector2Array) -> void:
 		if stage == 2:
 			var length: float = SIDE[role]*players[role].x-4.4
 			var diff := length*8/HAUL-spread[role]
+			snag[role] = 0
 			if absf(diff) >= .65:
-				spread[role] = clampi(spread[role]+int(signf(diff)),0,8)
+				var step := int(signf(diff))
+				if (spread[role]-spread[1-role])*step < TILT:
+					spread[role] = clampi(spread[role]+step,0,8)
+				else:
+					snag[role] = step
 			if spread[0] == 8 and spread[1] == 8:
 				stage = 3
 				hands.fill(FREE)
@@ -188,11 +225,24 @@ func tick(players: PackedVector2Array) -> void:
 func goal(role: int) -> int:
 	if stage == 0:
 		return 0
-	var winding := signi(turns[0]) if turns[0] else (-signi(turns[1]) if turns[1] else 1)
+	var winding := -signi(turns[1]) if turns[1] else (signi(turns[0]) if turns[0] else 1)
 	return winding*(8 if role == 0 else -4)
 
 func direction(role: int) -> int:
-	return signi(goal(role)-turns[role])
+	var target := goal(role)
+	if stage < 2 and role != stage:
+		var pos := shuttle()
+		var column := 8
+		for bar: Vector3i in BARS[stage]:
+			if bar.x > pos.y:
+				if bar.z < 8:
+					column = clampi(pos.x,bar.y,bar.z)
+				break
+		if stage == 0:
+			target = (8-column)*(1 if turns[1] > 0 else -1)
+		else:
+			target = column*signi(target)
+	return signi(target-turns[role])
 
 # Used only by unattended clients to approach a grip on the open deck.
 var paths := [null,null]
@@ -239,6 +289,10 @@ func probe(role: int, players: PackedVector2Array) -> Vector3:
 		var step := direction(role)
 		if not step and can_clip(role,p):
 			return Vector3(0,0,1)
+		if step and not fits(role,turns[role]+step):
+			return Vector3.ZERO
 		target = stop(role,turns[role]+step)
+		if not step and p.distance_to(target) < .14:
+			return Vector3.ZERO
 	var motion := p.direction_to(target)
 	return Vector3(motion.x,motion.y,0)

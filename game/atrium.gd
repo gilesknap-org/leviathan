@@ -16,6 +16,8 @@ var lifted := false
 var heart := Node3D.new()
 var pulse: OmniLight3D
 var elapsed := 0.0
+var env := Environment.new()
+var key := DirectionalLight3D.new()
 var slate := finish("153142", 0.36)
 var tile := finish("39616b", 0.22)
 var jade := finish("31535e", 0.24)
@@ -67,6 +69,9 @@ func _ready() -> void:
 	sanctum()
 	jaw()
 	lantern()
+	flush()
+
+func flush() -> void:
 	for mesh: Mesh in batches:
 		for mat: Material in batches[mesh]:
 			var items: Array = batches[mesh][mat]
@@ -98,6 +103,7 @@ func _ready() -> void:
 			add_child(node)
 	batches.clear()
 	sweeps.clear()
+	counts.clear()
 
 func _process(delta: float) -> void:
 	elapsed += delta
@@ -165,7 +171,6 @@ func lamp(p: Vector3, color: String, energy: float, reach: float) -> OmniLight3D
 	return light
 
 func atmosphere() -> void:
-	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color("111632")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
@@ -182,7 +187,6 @@ func atmosphere() -> void:
 	var world := WorldEnvironment.new()
 	world.environment = env
 	add_child(world)
-	var key := DirectionalLight3D.new()
 	key.rotation_degrees = Vector3(-53, -38, 0)
 	key.light_color = Color("a4e7ff")
 	key.light_energy = 0.88
@@ -191,13 +195,13 @@ func atmosphere() -> void:
 	add_child(key)
 	var pool := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(144,200)
+	plane.size = Vector2(320,420)
 	pool.mesh = plane
-	pool.position = Vector3(0,-10,-48)
+	pool.position = Vector3(0,-10,-112)
 	pool.material_override = paint("""
 	render_mode unshaded;
 	varying vec3 pos;
-	void vertex(){pos=VERTEX;}
+	void vertex(){pos=VERTEX;pos.z-=64.;}
 	void fragment(){
 		vec2 p=pos.xz;
 		float t=TIME*.52;
@@ -354,6 +358,8 @@ func vault() -> void:
 			garden(p,s)
 	for z: int in [24,-128]:
 		for i in range(-5,6):
+			if z < 0 and absi(i)<3:
+				continue
 			piece(bead,wall,Vector3(i*7,8,z),Vector3(16,67,18))
 	# Shafts break through the upper membrane in small, uneven groups.
 	for j in 11:
@@ -576,12 +582,12 @@ func sanctum() -> void:
 	pulse = lamp(c,"ff6140",6,29)
 	lamp(c+Vector3(0,-7,9),"ffa345",4.5,19)
 	# A broken astrolabe cradles the pulse. The rings sit behind the muscle.
-	var center := c+Vector3(0,0,-4)
+	var center := c+Vector3(0,-2,-13)
 	ring(brass,center,12.1,.52)
 	ring(amber,center,11.58,.105)
 	ring(rose,center,9.7,.055)
-	ring(ivory,center,14.35,.125,false,.44)
-	ring(brass,center,14.35,.17,false,-.44)
+	ring(ivory,center,14.35,.125,false,.21)
+	ring(brass,center,14.35,.17,false,-.21)
 	for i in 60:
 		var a := TAU*i/60
 		var rot := Basis(Vector3.FORWARD,a)

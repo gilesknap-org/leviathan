@@ -8,6 +8,7 @@ engine="${GODOT:-godot}"
 "$engine" --headless --path game --export-release Linux "$LEVIATHAN_OUT/Leviathan.x86_64"
 "$engine" --headless --path game --export-release Windows "$LEVIATHAN_OUT/Leviathan.exe"
 "$engine" --headless --path game --script ../tests/notices.gd
+install -m 755 play-preview.sh "$LEVIATHAN_OUT/play-preview.sh"
 python3 - <<'PY'
 from os import environ
 from pathlib import Path
@@ -18,4 +19,6 @@ for system, extension in (("Linux", "x86_64"), ("Windows", "exe")):
     with ZipFile(out / f"Leviathan-{system}.zip", "w", ZIP_DEFLATED, compresslevel=4) as archive:
         for file in (out / f"Leviathan.{extension}", Path("QUICKSTART.md"), out / "NOTICES.txt"):
             archive.write(file, file.name)
+        if system == "Linux":
+            archive.write(out / "play-preview.sh", "play-preview.sh")
 PY

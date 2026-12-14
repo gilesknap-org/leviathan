@@ -1,6 +1,7 @@
 extends SceneTree
 
 const Grove = preload("res://grove.gd")
+const View = preload("res://grove_view.gd")
 
 func _initialize() -> void:
 	run.call_deferred()
@@ -47,10 +48,22 @@ func walk(g: Grove, saves: Array) -> bool:
 
 func construction(saves: Array) -> void:
 	for role in 2:
-		var view := preload("res://grove_view.gd").new()
+		var view := View.new()
 		root.add_child(view)
 		var g := Grove.new()
 		view.build(g,role)
+		var camera := Camera3D.new()
+		root.add_child(camera)
+		var eye: float = preload("res://body.gd").EYES[role]
+		for p in [Grove.CENTERS[0],g.checkpoint()[role]]:
+			camera.position = view.at(p,eye)
+			view.update(0.,g.checkpoint())
+			var outside: bool = p != Grove.CENTERS[0]
+			assert(view.sleeper.is_visible_in_tree() == outside)
+			assert(view.eggs[0].is_visible_in_tree() == outside and view.eggs[1].is_visible_in_tree() == outside)
+			assert(view.heart.is_visible_in_tree() and view.heart.light_energy > 0.)
+		camera.free()
+		detour(view,g,role)
 		assert(not view.labels[0].visible and view.labels[2].visible and view.labels[3].visible)
 		assert(view.sleeper.visible and not view.guide.visible)
 		view.update(10.,g.checkpoint())
@@ -146,3 +159,40 @@ func mistakes() -> void:
 	p[0] = Grove.CENTERS[20]
 	g.tick(p)
 	assert(not g.victory)
+
+func detour(view: View, g: Grove, role: int) -> void:
+	const Body = preload("res://body.gd")
+	var p := g.checkpoint()
+	var before := g.snapshot()
+	var cove := view.cove
+	var eye := view.at(cove.SHORE,Body.EYES[role])
+	assert((eye.y > cove.glass.position.y) == (role == 0))
+	for who in [role,1-role]:
+		for i in [0,1,21,Grove.COVE]:
+			walk_to(g,p,who,Grove.CENTERS[i])
+		assert(not g.interact(who,p))
+		cove.update(3.,p)
+		assert(cove.opening == float(who != role))
+	assert(cove.family[0].visible)
+	p[role] = Grove.CENTERS[21]
+	cove.update(3.,p)
+	assert(cove.opening == 0. and not cove.family[0].visible)
+	# Restoring the same positions reconstructs the same shared scene.
+	p[role] = Grove.CENTERS[Grove.COVE]
+	cove.update(0.,p)
+	assert(cove.opening == 1.)
+	for who in 2:
+		for i in [21,1,0]:
+			walk_to(g,p,who,Grove.CENTERS[i])
+	cove.update(0.,p)
+	assert(g.snapshot() == before and before.size() == 22)
+	assert(g.checkpoint() == Grove.new().checkpoint())
+
+func walk_to(g: Grove, p: PackedVector2Array, role: int, target: Vector2) -> void:
+	for i in 300:
+		var step := (target-p[role]).limit_length(4.4/60.)
+		p[role] = g.move(p[role],step,role)
+		g.tick(p)
+		if p[role].is_equal_approx(target):
+			return
+	assert(false,"Path interrupted")

@@ -17,6 +17,7 @@ const COVER := Rect2(11,1.5,17,4)
 const BAR := Rect2(-6.7,-16,13.4,3)
 const SHORTCUT := Rect2(14.5,-12.8,3,2.6)
 
+var keepsake := 0
 var stage := DAWN
 var victory := false
 var health := PackedInt32Array([5,5])

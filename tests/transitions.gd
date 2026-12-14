@@ -54,8 +54,11 @@ func mount_campaign(role: int) -> void:
 		if Campaign.REGIONS[i] == "aerie":
 			for stage in [1,2,3]:
 				client.passage.stage = stage
+				main.view.pulse.previous = main.view.pulse.PERIOD - .01
+				client._sample_pulse(10,Time.get_ticks_msec(),true)
 				await process_frame
 				assert(score._listening == (stage != 1))
+				assert(main.view.pulse.current.playing == (stage == 1))
 		if Campaign.REGIONS[i] in ["wake","horizon"]:
 			client.passage.stage = 3
 			await process_frame

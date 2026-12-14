@@ -30,6 +30,7 @@ var line := ""
 var duration := 0.0
 var hint := 0
 var before := PackedInt32Array()
+var was_cooled := false
 var time := 0.0
 
 func point(p: Vector2, h := 0.0) -> Vector3:
@@ -126,7 +127,7 @@ func build(state: Game, player: int) -> void:
 		var p := Vector2(-8+8*(i%3),-68+8*floori(i/3.0))
 		sockets.append(disc(p,Art.BLUE,2.4))
 		cells.append(art.part(self,art.ball,point(p,.61),Vector3(1.5,1.2,1.5),art.finish(Art.PEARL,2)))
-	disc(Game.CENTER,Art.ICE)
+	disc(Game.CENTER,Art.ICE,Game.DRINK)
 	sign_at(Game.CENTER,"Spring",Color(Art.ICE),1.3)
 	for i in 4:
 		var p := Game.nest(i)
@@ -156,36 +157,40 @@ func say(words: String, seconds := 8.0) -> void:
 func caption() -> String:
 	return line if duration > 0 else ""
 
-func _changed() -> void:
+func _changed(event: PackedInt32Array) -> void:
 	var next_task := before.is_empty() or data.stage != before[0] or data.pair != before[2] or data.circuit != before[7] or data.healed != before[8]
 	if next_task:
 		hint = 0
-	# Any changed snapshot can invalidate a precise step. A spring visit
-	# also changes which relationship the first two hints describe.
 	var regroup := not before.is_empty() and bool(data.recovery) != bool(before[11])
-	if line.begins_with("HINT") and (next_task or hint == 3 or regroup):
+	var flight := before.is_empty() or data.lure != before[10] or was_cooled != data.cooled
+	was_cooled = data.cooled
+	if line.begins_with("HINT") and (next_task or hint == 3 or regroup or flight):
 		duration = 0
 	if not before.is_empty() and data.memory != before[5]:
 		if data.memory == 3:
 			say("IRI   /   That second sound was my own heart. For nine minutes, she slowed hers to match it.",11)
 		else:
 			say("IRI   /   I fell asleep here once. Listen closely. Can you hear two beats?",10)
-	elif data.stage == 2 and (next_task or data.lure != before[10]):
-		if data.lure >= 0:
-			say("The ward came loose. Its light runs straight through the spring.")
+	elif data.recovery and (next_task or data.misses != before[12]):
+		say("Watch the two red trails. Those are the flowers it strikes. The spring can cool us both.")
+	elif data.stage == 2 and (next_task or flight):
+		if data.cooled:
+			say("The cell drinks. Now it follows the ward’s reflection. Stay inside your moving rings.")
+		elif data.plumes():
+			say("The cell’s beating wings have torn the floor open. It shies away from those red jets.")
+		elif data.lure >= 0:
+			say("The cell follows the lure. Two rings linked through the spring. One for each of us.")
 		elif data.healed:
 			say("ROBOT   /   I see the strikes now. I’ve got the lure.    HUMAN   /   And I’ve got your ward.")
 		else:
 			say(INTRO[2])
 	elif before.is_empty() or data.stage != before[0]:
 		say(INTRO[data.stage])
-	elif data.misses != before[12]:
-		say("The fever broke through. The spring still runs clear. Every healed flower is safe.")
 	elif data.circuit != before[7]:
 		say("One current restored. The golden sockets have moved.")
 	elif data.farewell != before[13]:
 		say("IRI   /   I can hear her again. Come up to the light.")
-	before = data.snapshot()
+	before = event
 	for i in 2:
 		var filled := data.stage > 0 or data.planted & (1<<i)
 		roots[i].material_override = art.finish(Art.PEARL,2) if filled else art.finish(Art.BLUE)
@@ -200,7 +205,7 @@ func _changed() -> void:
 	for i in 4:
 		var ink := Art.PEARL
 		if data.stage == 2:
-			if role != data.warder() and i in Game.THREATS[data.healed]:
+			if data.lure < 0 and (role != data.warder() or data.recovery) and i in Game.THREATS[data.healed]:
 				ink = Art.ROSE
 			if role == data.warder() and i == Game.WOUNDS[data.healed]:
 				ink = Art.GOLD
@@ -213,17 +218,24 @@ func update(delta: float, positions: PackedVector2Array) -> void:
 	players = positions
 	time += delta
 	duration -= delta
-	if before != data.snapshot():
-		_changed()
-	art.animate(delta,data)
+	# Motion on the wire is continuous. Update prompts, hints and dialogue
+	# only when the task changes, not every time the cell moves.
+	var event := data.snapshot()
+	event[10] = data.lure
+	if before != event or was_cooled != data.cooled:
+		_changed(event)
+	elif data.lure >= 0 and hint == 3 and duration > 0 and line.begins_with("HINT"):
+		if line != "HINT   /   "+_fever_hint():
+			duration = 0
 	var holders := players if rendered_players.is_empty() else rendered_players
+	art.animate(delta,data,role,holders)
 	# Once the lure takes, the ward shines through the spring to the far bed.
 	beam.visible = data.stage == 2 and data.lure >= 0
 	if beam.visible:
 		var origin := holders[data.warder()]
 		var offset := origin-Game.CENTER
 		bubble.position = point(origin)
-		beam.position = point(Game.CENTER,.52)
+		beam.position = point(Game.CENTER,.16)
 		beam.rotation.y = atan2(offset.x,offset.y)
 		beam.scale = Vector3(.09,.09,maxf(.01,2*offset.length()))
 	map.queue_redraw()
@@ -237,7 +249,7 @@ func update(delta: float, positions: PackedVector2Array) -> void:
 		cells[i].position.y = .8+.23*sin(2*time+i)
 	for i in 4:
 		petals[i].scale.y = .94+.12*sin(3*time+i)
-		if data.stage == 2 and role != data.warder() and i in Game.THREATS[data.healed]:
+		if data.stage == 2 and data.lure < 0 and role != data.warder() and i in Game.THREATS[data.healed]:
 			petals[i].scale.y += .36*sin(time*5)
 
 func hud_obstacle() -> Rect2:
@@ -281,21 +293,32 @@ func _draw_map() -> void:
 			if data.recovery:
 				footer = "Spring   ·   "+("fever" if data.recovery & (1<<role) else "clear")
 			elif data.lure >= 0:
-				footer = "Ward   ·   through spring" if role == data.warder() else "Lure   ·   cell diverted"
-			if data.lure >= 0:
+				footer = ROLES[data.leader()]+" leads   ·   "+("Wound" if data.cooled else "Spring")
+				if data.plumes():
+					for i in 4:
+						var vent := _plot(Game.vent(i))
+						map.draw_circle(vent,Game.PLUME*4.6,Color("ac244cbd"))
+						map.draw_arc(vent,Game.PLUME*4.6,0,TAU,24,Color(Art.ROSE),2.)
 				var origin := players[data.warder()]
-				map.draw_line(_plot(origin),_plot(2*Game.CENTER-origin),Color(Art.ICE),2)
+				map.draw_line(_plot(origin),_plot(Game.mirror(origin)),Color(Art.ICE),1.5)
+				for i in 2:
+					var spot := _plot(data.shadow(i))
+					var tint: Color = COLORS[i] if data.tethered(i,players) else Color(Art.ROSE)
+					map.draw_arc(spot,Game.REACH*4.6,0,TAU,48,tint,2.8 if role == i else 1.)
+					if role == i and not data.tethered(i,players):
+						map.draw_dashed_line(_plot(players[i]),spot,tint,2,4)
+				map.draw_circle(_plot(data.cell),6,Color(Art.PEARL))
 			for i in 4:
 				var p := _plot(Game.nest(i))
 				var tag := ""
-				if role != data.warder() and i in Game.THREATS[data.healed]:
+				if data.lure < 0 and (role != data.warder() or data.recovery) and i in Game.THREATS[data.healed]:
 					tag = "Strike"
 				if role == data.warder() and i == Game.WOUNDS[data.healed]:
 					tag = "Wound"
 				if data.shield == i and data.lure < 0:
 					tag = "Ward" if tag.is_empty() else tag+" + Ward"
-				if data.lure >= 0 and role != data.warder():
-					tag = "Lured" if data.lure == i else ""
+				if data.cooled and role == data.warder() and i == data.opposite_wound():
+					tag = "Mirror"
 				_write(p-Vector2(0,12),Game.FLOWERS[i])
 				_write(p+Vector2(0,12),tag,COLORS[role],12)
 			map.draw_arc(_plot(Game.CENTER),10,0,TAU,20,Color(Art.ICE),2)
@@ -345,6 +368,19 @@ func _fever_hint() -> String:
 		return ["","Human","Robot","Both of you"][data.recovery]+", drink at the central spring."
 	var guard: String = ROLES[data.warder()]
 	var healer: String = ROLES[1-data.warder()]
+	if data.lure >= 0:
+		if hint == 1:
+			return "The two rings mirror each other. Which one does the white cell follow now?"
+		if hint == 2:
+			return "Keep each player in their ring. The lure leads to the spring. Then the ward leads from across it."
+		for i in [role,1-role]:
+			if not data.tethered(i,players):
+				return "%s, follow the dotted line on the map back inside your ring." % ROLES[i]
+		if data.brushing():
+			return "%s, steer sideways around the red jet. Keep both players inside their rings." % ROLES[data.leader()]
+		if not data.cooled:
+			return "%s, walk the cell into the spring. %s, approach from opposite it, inside your ring." % [healer,guard]
+		return "%s, walk to %s. %s, follow the cell and mend at %s." % [guard,Game.FLOWERS[data.opposite_wound()],healer,Game.FLOWERS[Game.WOUNDS[data.healed]]]
 	if hint == 1:
 		return "%s sees the wound. %s sees two strikes. The spring stands between opposite flowers." % [guard,healer]
 	if hint == 2:
@@ -352,9 +388,7 @@ func _fever_hint() -> String:
 	var strikes: Array = Game.THREATS[data.healed]
 	if data.shield not in strikes:
 		return "%s, ward %s. %s, lure at %s." % [guard,Game.FLOWERS[strikes[1]],healer,Game.FLOWERS[strikes[0]]]
-	if data.lure < 0:
-		return "%s, lure at %s." % [healer,Game.FLOWERS[strikes[1] if data.shield == strikes[0] else strikes[0]]]
-	return "%s, stand at %s to aim the ward. %s, mend at %s." % [guard,Game.FLOWERS[data.opposite_wound()],healer,Game.FLOWERS[Game.WOUNDS[data.healed]]]
+	return "%s, lure at %s." % [healer,Game.FLOWERS[strikes[1] if data.shield == strikes[0] else strikes[0]]]
 
 func request_hint() -> void:
 	hint = mini(3,hint+1)
@@ -409,21 +443,27 @@ func prompt(positions: PackedVector2Array, key: String) -> String:
 					return "My fever has passed"
 				return use+"Drink" if Game.near(p,Game.CENTER) else "The spring is clear"
 			var id := Game.flower(p)
+			if data.lure >= 0:
+				if not data.tethered(role,positions):
+					return "Lost contact   /   Follow the dotted line back into your ring"
+				if not data.tethered(1-role,positions):
+					return ROLES[1-role]+" is outside the ring   /   The cell will wait"
+				if data.brushing():
+					return "Wings caught   /   "+ROLES[data.leader()]+", steer around the red jet"
+				if not data.cooled:
+					return "Lead the cell to the spring" if role == data.leader() else "Mirror the lure   /   Stay in your ring"
+				if role == data.warder():
+					return "Reflect into "+Game.FLOWERS[Game.WOUNDS[data.healed]]+"   /   Guide from "+Game.FLOWERS[data.opposite_wound()]
+				if data.can_mend(positions):
+					return use+"Mend "+Game.FLOWERS[id]
+				return "Stay with the cell   /   The ward leads"
 			if role == data.warder():
-				if data.lure >= 0:
-					return "My ward shines through the spring   /   Wound at "+Game.FLOWERS[Game.WOUNDS[data.healed]]
 				if id == data.shield and id >= 0:
 					return "Ward set   /   "+Game.FLOWERS[id]
 				return use+"Ward "+Game.FLOWERS[id] if id >= 0 else "I carry the ward   /   I see a wound"
-			if data.lure < 0:
-				if data.shield >= 0 and id >= 0 and id != data.shield:
-					return use+"Lure to "+Game.FLOWERS[id]
-				return "I carry the lure   /   "+("No ward yet" if data.shield < 0 else "Ward at "+Game.FLOWERS[data.shield])
-			if id < 0:
-				return "The white cell follows my lure"
-			if not Game.near(positions[data.warder()],Game.nest((id+2)%4)):
-				return "This flower is outside the ward"
-			return use+"Mend "+Game.FLOWERS[id]
+			if data.shield >= 0 and id >= 0 and id != data.shield:
+				return use+"Lure to "+Game.FLOWERS[id]
+			return "I carry the lure   /   "+("No ward yet" if data.shield < 0 else "Ward at "+Game.FLOWERS[data.shield])
 		3:
 			if data.farewell & bit:
 				return "My heartbeat echoes"

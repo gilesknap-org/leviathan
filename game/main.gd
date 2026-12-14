@@ -26,7 +26,8 @@ func _ready() -> void:
 	net.problem.connect(_problem)
 	net.joined.connect(_joined)
 	if args.has("--server"):
-		net.story = args.has("--story")
+		net.preview = args.has("--preview")
+		net.story = args.has("--story") and not net.preview
 		if net.story and args.has("--test-region") and args.has("--save"):
 			var region := str(args["--test-region"])
 			var index := region.to_int() if region.is_valid_int() else Session.Campaign.REGIONS.find(region)
@@ -45,7 +46,11 @@ func _ready() -> void:
 		get_tree().auto_accept_quit = false
 		get_window().close_requested.connect(shutdown)
 		view.quit_requested.connect(shutdown)
-	if args.has("--role"):
+	if view and args.has("--join-local"):
+		# The two-window launcher uses each window's normal menu identity.
+		view.address.text = "127.0.0.1"
+		view._join(int(args.has("--second")))
+	elif args.has("--role"):
 		var choice := int(args["--role"])
 		net.join_session(args.get("--host", "127.0.0.1"), port, choice, args.get("--profile", str(choice).repeat(32)))
 
@@ -95,7 +100,7 @@ func _probe_story() -> void:
 			if net.sequence % 20 == 0:
 				net.activate.rpc_id(1,net.chapter)
 		return
-	if net.chapter > 0:
+	if net.chapter > 0 or net.passage.journey.active:
 		var players := net.positions.duplicate()
 		players[net.role] = net.predicted
 		var action: Vector3 = net.passage.probe(net.role,players)
