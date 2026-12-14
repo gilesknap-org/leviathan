@@ -69,5 +69,9 @@ func run() -> void:
 	for client in clients:
 		client.close_session()
 	host.close_session()
+	assert(host.slots == [0,0] and host.present == 0)
+	host.ticks = 2
+	host._physics_process(1./60.)
+	assert(host.ticks == 2)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(host.save_path))
 	quit()

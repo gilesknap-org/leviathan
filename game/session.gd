@@ -272,6 +272,12 @@ func _connected() -> void:
 	_claim.rpc_id(1, requested, wire_prefix + token)
 
 func close_session() -> void:
+	# A final physics tick can run after the transport closes. Drop both
+	# live peer IDs while keeping the saved role claims for reconnects.
+	if hosting:
+		for id in slots.duplicate():
+			if id:
+				_left(id)
 	if peer:
 		if multiplayer.multiplayer_peer == peer:
 			# Godot 4.5.1 clears an unbound callback for a bound tree_exited
