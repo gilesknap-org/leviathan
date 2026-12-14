@@ -20,9 +20,20 @@ func _init() -> void:
 		for role in 2:
 			fleet.present(region,room,pair,role,true)
 			assert(not fleet.reading.visible, region)
+			# A player following a puzzle prompt should not trigger a reading.
+			var site: Vector2 = sheet[role+1]
+			for sample in 33:
+				var point := site + Vector2.RIGHT.rotated(sample*TAU/32.) * (Fleet.REACH if sample < 32 else 0.)
+				match region:
+					"passage": assert(room.nearest_key(role,point) == -1)
+					"grove": assert(room.site(point) == -1)
+					"cochlea": assert(room.socket(point,role) == -1)
+					"wake": assert(room.socket_at(role,point) == -1)
 			var route := []
 			if region == "grove":
 				route = [Vector2(-14,3),Vector2(-28,0)]
+			if region == "cochlea" and role == 1:
+				route = [Vector2(11,11),Vector2(14,0),Vector2(13,-6)]
 			if region == "highstreet" and role == 0:
 				route = [Vector2(4,12)]
 			if region == "lowstreet" and role == 0:

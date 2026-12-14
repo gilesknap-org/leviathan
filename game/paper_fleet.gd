@@ -5,11 +5,11 @@ extends Node3D
 const REACH := 1.65
 # Stage, Human and Robot moorings, their readings, then the joined sheet.
 const SHEETS := {
-	"passage": [0, Vector2(-8,2), Vector2(8,2),
+	"passage": [0, Vector2(-7,5.8), Vector2(7,5.8),
 		"A paper boat. Someone folded a shopping list into the hull.",
 		"Graphite under the keel. Milk, string, two hundred stamps.",
 		"Across the fold, in very small letters — POST OFFICE AFLOAT."],
-	"grove": [0, Vector2(-28,2), Vector2(-30,-12),
+	"grove": [0, Vector2(-28,4.35), Vector2(-30,-12),
 		"A fig seed has put a root through the postage stamp.",
 		"The stamp has teeth marks. The bite missed every seed.",
 		"An orchard plan, one address to a tree."],
@@ -37,7 +37,7 @@ const SHEETS := {
 		"A verse about a gull who stole a whole pie.",
 		"A second verse. The gull disputes the weight of the pie.",
 		"Both verses end in the same greasy thumbprint."],
-	"cochlea": [0, Vector2(-5,14), Vector2(13,7),
+	"cochlea": [0, Vector2(10.6,11.2), Vector2(11,-9.15),
 		"Soft felt lines the hold. There’s a little dent for a head.",
 		"The lining cancels everything except a low double beat.",
 		"A ferry ticket for one sleeping baby. Please carry flat."],
@@ -81,7 +81,7 @@ const SHEETS := {
 		"A chart with all the coastlines rubbed away.",
 		"The remaining routes follow drifting shoals of fish.",
 		"The post office kept a change of address for every shoal."],
-	"wake": [2, Vector2(-6,-20), Vector2(6,-20),
+	"wake": [2, Vector2(-6,-12.5), Vector2(6,-12.5),
 		"A fresh sheet. Someone saved the last stamp for us.",
 		"The address field is empty. The paper is already creased.",
 		"Fold along either line. There’s room for two names on the bow."],
@@ -146,7 +146,7 @@ func present(region: String, room: RefCounted, pair: PackedVector2Array, role: i
 	show()
 	# When the other boat is found, the paper here catches its light.
 	var matched := together and pair[1-role].distance_to(sheet[2-role]) <= REACH
-	paper.albedo_color = Color(1.6,2.1,2.4) if matched else Color.WHITE
+	paper.albedo_color = Color("aee5ff") if matched else Color.WHITE
 	reading.visible = distance <= REACH
 	var line := ""
 	if reading.visible:
