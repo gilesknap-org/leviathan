@@ -48,6 +48,10 @@ var layer := CanvasLayer.new()
 var fleet := preload("res://paper_fleet.gd").new()
 var panel := PanelContainer.new()
 var controls := preload("res://controls.gd").new()
+var pause_panel := PanelContainer.new()
+var pause_status := Label.new()
+var continue_button := Button.new()
+var finish_button := Button.new()
 var address := LineEdit.new()
 var message := Label.new()
 var choices: Array[Button] = []
@@ -162,6 +166,7 @@ func make_menu() -> void:
 	style.border_width_top = 3
 	style.border_color = Color("6dedda")
 	panel.add_theme_stylebox_override("panel", style)
+	_build_pause(style)
 	var col := VBoxContainer.new()
 	col.custom_minimum_size.x = 328
 	col.add_theme_constant_override("separation", 8)
@@ -227,8 +232,55 @@ func make_menu() -> void:
 			quit_requested.emit(OK))
 	col.add_child(leave)
 
+func _build_pause(style: StyleBoxFlat) -> void:
+	layer.add_child(pause_panel)
+	pause_panel.z_index = 2
+	pause_panel.add_theme_stylebox_override("panel",style)
+	pause_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	pause_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	pause_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	var column := VBoxContainer.new()
+	column.custom_minimum_size.x = 460
+	column.add_theme_constant_override("separation",14)
+	pause_panel.add_child(column)
+	var heading := Label.new()
+	heading.text = "Chapter 1 complete"
+	heading.add_theme_font_size_override("font_size",32)
+	column.add_child(heading)
+	column.add_child(pause_status)
+	continue_button.text = "Continue together"
+	finish_button.text = "Save and finish for both"
+	for button in [continue_button,finish_button]:
+		button.custom_minimum_size.y = 52
+		column.add_child(button)
+		button.pressed.connect(_choose.bind(button == finish_button))
+	pause_panel.hide()
+
+func _choose(finish: bool) -> void:
+	if net.intermission and (finish or net.present == 3):
+		net.decide.rpc_id(1,finish)
+
+func _show_pause() -> void:
+	if not pause_panel.visible:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		pause_panel.show()
+		continue_button.grab_focus()
+		fleet.clear()
+		story_voice.present("","",0.)
+		stats.hide()
+		chapter_card.hide()
+		locator.hide()
+		hud.text = ""
+		narration.text = ""
+	var status := "Both players must choose Continue together."
+	if net.present != 3:
+		status = "Waiting for your companion to rejoin."
+	elif net.votes & (1 << net.role):
+		status = "Your vote is in. Waiting for your companion."
+	pause_status.text = "Paused  ·  Chapter 2 saved. Rejoin to resume.\n" + status
+
 func _capture_after_switch() -> void:
-	if wait_for_click or not active or adjusting or not get_window().has_focus():
+	if net.intermission or wait_for_click or not active or adjusting or not get_window().has_focus():
 		return
 	# A failed X11 grab can leave Godot reporting capture. Force a fresh grab.
 	if DisplayServer.get_name() == "X11":
@@ -271,6 +323,7 @@ func _resume() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func menu(text: String) -> void:
+	pause_panel.hide()
 	if controls.visible:
 		controls.store_settings()
 	if (adjusting or controls.visible) and not _save_look():
@@ -617,6 +670,13 @@ func _input(event: InputEvent) -> void:
 		return
 	if controls.visible:
 		return
+	if net.intermission and not adjusting:
+		if pause_panel.visible and event is InputEventJoypadButton and event.pressed:
+			if event.button_index in [JOY_BUTTON_DPAD_UP,JOY_BUTTON_DPAD_DOWN]:
+				var target := continue_button if event.button_index == JOY_BUTTON_DPAD_UP else finish_button
+				target.grab_focus()
+				get_viewport().set_input_as_handled()
+		return
 	if event.is_pressed() and not event.is_echo() and (event.is_action_pressed("ui_cancel") or (event is InputEventJoypadButton and event.button_index == JOY_BUTTON_START)):
 		get_viewport().set_input_as_handled()
 		if adjusting:
@@ -709,7 +769,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if net.story and visible_region != net.chapter:
 		_enter_region()
-	if adjusting or not controls.window_focused:
+	if net.intermission or adjusting or not controls.window_focused:
 		# Keep the idle player present while the other window has control.
 		net.control(Vector2.ZERO, look)
 		return
@@ -738,6 +798,13 @@ func _process(delta: float) -> void:
 		return
 	if net.story and visible_region != net.chapter:
 		_enter_region()
+	if net.intermission and not adjusting:
+		_show_pause()
+		return
+	if pause_panel.visible:
+		pause_panel.hide()
+		_capture_after_switch()
+		_title()
 	if road and road.arrived and (net.passage.stage > 0 or net.travel):
 		road.release()
 		road = null
