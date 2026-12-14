@@ -52,6 +52,17 @@ func construction(saves: Array) -> void:
 		root.add_child(view)
 		var g := Grove.new()
 		view.build(g,role)
+		var camera := Camera3D.new()
+		root.add_child(camera)
+		var eye: float = preload("res://body.gd").EYES[role]
+		for p in [Grove.CENTERS[0],g.checkpoint()[role]]:
+			camera.position = view.at(p,eye)
+			view.update(0.,g.checkpoint())
+			var outside: bool = p != Grove.CENTERS[0]
+			assert(view.sleeper.is_visible_in_tree() == outside)
+			assert(view.eggs[0].is_visible_in_tree() == outside and view.eggs[1].is_visible_in_tree() == outside)
+			assert(view.heart.is_visible_in_tree() and view.heart.light_energy > 0.)
+		camera.free()
 		detour(view,g,role)
 		assert(not view.labels[0].visible and view.labels[2].visible and view.labels[3].visible)
 		assert(view.sleeper.visible and not view.guide.visible)

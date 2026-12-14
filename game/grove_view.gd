@@ -23,6 +23,7 @@ var labels: Array[Label3D] = []
 var buds: Array[Node3D] = []
 var stars: Array[MeshInstance3D] = []
 var eggs: Array[MeshInstance3D] = []
+var cradle := Node3D.new()
 var sleeper := Node3D.new()
 var heart := OmniLight3D.new()
 var split := 0.
@@ -126,6 +127,9 @@ func build(state: Grove, player: int) -> void:
 
 # Backlit membranes open around the same curled sleeper that answers a gift.
 func nest() -> void:
+	# Batch this flower separately so a camera inside it can see out.
+	add_child(cradle)
+	flush(true,cradle)
 	var shell := paint("""
 	render_mode unshaded, cull_disabled;
 	uniform float side;
@@ -148,10 +152,10 @@ func nest() -> void:
 	for side in [-1,1]:
 		var mat := shell.duplicate() as ShaderMaterial
 		mat.set_shader_parameter("side",side)
-		var half := model(self,oval,mat,center(0,1.),Vector3(1.19,1.62,1.19))
+		var half := model(cradle,oval,mat,center(0,1.),Vector3(1.19,1.62,1.19))
 		half.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		eggs.append(half)
-	add_child(sleeper)
+	cradle.add_child(sleeper)
 	sleeper.position = center(0,1.)
 	model(sleeper,oval,shade,Vector3(-.09,.08,.08),Vector3(.52,.48,.48))
 	model(sleeper,sphere,hull,Vector3(-.17,.11,.296),Vector3.ONE*.105)
@@ -168,6 +172,8 @@ func nest() -> void:
 	heart.omni_range = 3.2
 
 func hatch(delta: float) -> void:
+	var camera := get_viewport().get_camera_3d()
+	cradle.visible = not camera or camera.global_position.distance_to(center(0,1.)) > 1.25
 	var open := float(stage > 0)
 	split = move_toward(split,open,1. if delta == 0 else delta*1.75)
 	sleeper.visible = stage == 0
