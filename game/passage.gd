@@ -27,10 +27,14 @@ var countdown := 0
 var rescue := 0
 var epoch := 0
 var victory := false
+const Journey = preload("res://passage_journey.gd")
+var journey := Journey.new()
 
 func snapshot() -> PackedInt32Array:
-	return PackedInt32Array([stage, counts[0], counts[1], opened, defeated, int(marked),
+	var state := PackedInt32Array([stage, counts[0], counts[1], opened, defeated, int(marked),
 		health[0],health[1], countdown, rescue, epoch, int(victory),int(lifted)])
+	state.append_array(journey.snapshot())
+	return state
 
 func apply(data: PackedInt32Array) -> void:
 	stage = data[0]
@@ -44,8 +48,22 @@ func apply(data: PackedInt32Array) -> void:
 	epoch = data[10]
 	victory = data[11] != 0
 	lifted = data[12] != 0 if data.size() > 12 else (stage >= 2 or opened > 0)
+	if data.size() > 13:
+		journey.apply(data.slice(13))
+	else:
+		journey = Journey.new()
+
+func progress() -> Array:
+	# Persist the departure and midpoint, never a stream of per-frame writes.
+	return [stage,victory,opened,lifted,journey.active,journey.flight > 0,
+		journey.flight >= journey.DURATION/2,journey.flight == journey.DURATION]
+
+func probe(role: int, players: PackedVector2Array) -> Vector3:
+	return journey.probe(role,players[role])
 
 func checkpoint() -> PackedVector2Array:
+	if journey.active:
+		return journey.checkpoint()
 	var z: float = 5.0 if stage == 0 else DOORS[stage-1] - 2
 	return PackedVector2Array([Vector2(-1.3,z), Vector2(1.3,z)])
 
@@ -59,6 +77,8 @@ func nearest_key(role: int, pos: Vector2) -> int:
 	return -1
 
 func move(pos: Vector2, motion: Vector2, role: int) -> Vector2:
+	if journey.active:
+		return journey.move(pos,motion)
 	if health[role] == 0:
 		return pos
 	var next := pos + motion
@@ -93,6 +113,8 @@ func move(pos: Vector2, motion: Vector2, role: int) -> Vector2:
 
 func interact(role: int, players: PackedVector2Array) -> bool:
 	var pos := players[role]
+	if journey.active:
+		return journey.interact(role,pos)
 	if stage == 0:
 		var key := nearest_key(role,pos)
 		if key < 0 or counts[role] == 4:
@@ -173,10 +195,10 @@ func tick(players: PackedVector2Array) -> void:
 			health[victim()] -= 1
 			countdown = PULSE
 	elif stage == 3:
-		victory = victory or maxf(players[0].y,players[1].y) < -84
+		victory = victory or journey.tick(players)
 
-func height(_pos: Vector2) -> float:
-	return 0.0
+func height(pos: Vector2) -> float:
+	return journey.height(-pos.y)
 
 func save_state() -> PackedInt32Array:
 	# Keep defeated enemies on restart, and resume the encounter at rest.

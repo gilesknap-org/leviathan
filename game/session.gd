@@ -5,7 +5,7 @@ signal problem(message: String)
 signal sounded(index: int, played_string: int)
 
 # Bump on incompatible changes to RPCs, level geometry or snapshots.
-const PROTOCOL := "10"
+const PROTOCOL := "11"
 const Aerie = preload("res://aerie.gd")
 const VERSION_ERROR := "Update both PCs and the server to the same build."
 const PORT := 29418
@@ -26,13 +26,22 @@ var wire_prefix := PROTOCOL + ":" + ",".join(Campaign.REGIONS).sha256_text().lef
 var chapter := 0
 var passage: RefCounted = Campaign.create(0)
 var votes := 0
+# The shared keepsake travels with the campaign, independently of role claims.
+var keepsake := 0
 
 func final_region() -> bool:
 	return chapter >= Campaign.ROUTE.size()-1
 
+func _carry(value: int) -> void:
+	keepsake = value
+	if Campaign.REGIONS[chapter] == "wake":
+		passage.keepsake = keepsake
+
 func enter(index: int) -> void:
+	var carried: int = passage.journey.choice() if chapter == 0 else keepsake
 	chapter = index
 	passage = Campaign.create(index)
+	_carry(carried)
 	votes = 0
 	positions = passage.checkpoint()
 	angles.fill(Vector2.ZERO)
@@ -43,7 +52,7 @@ func enter(index: int) -> void:
 func packet() -> PackedInt32Array:
 	if not story:
 		return PackedInt32Array()
-	var data := PackedInt32Array([chapter, votes])
+	var data := PackedInt32Array([chapter, votes, keepsake])
 	data.append_array(passage.snapshot())
 	return data
 
@@ -51,7 +60,8 @@ func unpack(data: PackedInt32Array) -> void:
 	if chapter != data[0]:
 		enter(data[0])
 	votes = data[1]
-	passage.apply(data.slice(2))
+	_carry(data[2])
+	passage.apply(data.slice(3))
 
 var slots := [0, 0]
 var keys := ["", ""]
@@ -103,11 +113,19 @@ func serve(path: String, port: int, reset_roles: bool, bind_ip: String) -> void:
 				fail("Unrecognized campaign checkpoint")
 				return
 			enter(index)
-			var legacy: bool = index == 0 and state.size() == 12
+			var legacy: bool = index == 0 and state.size() in [12,13]
 			if (not legacy and state.size() != passage.snapshot().size()) or state[0] not in [0,1,2,3]:
 				fail("Incompatible campaign checkpoint")
 				return
+			var carried = file.get_value("station","keepsake",0)
+			if typeof(carried) != TYPE_INT or carried not in [0,1,2] or (index == 0 and carried):
+				fail("Incompatible campaign checkpoint")
+				return
 			passage.apply(state)
+			if index == 0 and not passage.journey.valid(passage.stage,passage.victory):
+				fail("Incompatible campaign checkpoint")
+				return
+			_carry(carried)
 			positions = passage.checkpoint()
 		tuned = file.get_value("station", "tuned", 0)
 		for i in 2:
@@ -136,6 +154,8 @@ func _save() -> bool:
 		file.set_value("station","region",Campaign.REGIONS[chapter])
 		var data: PackedInt32Array = passage.save_state() if passage.has_method("save_state") else passage.snapshot()
 		file.set_value("station","passage",data)
+		if chapter > 0 and keepsake:
+			file.set_value("station","keepsake",keepsake)
 	for i in 2:
 		file.set_value("roles", str(i), keys[i])
 	var path := ProjectSettings.globalize_path(save_path)
@@ -354,7 +374,6 @@ func _progress() -> Array:
 	if passage.has_method("progress"):
 		return passage.progress()
 	match Campaign.REGIONS[chapter]:
-		"passage": return [passage.stage, passage.victory, passage.opened, passage.lifted]
 		"grove": return [passage.stage, passage.victory, passage.flights]
 		"loom": return [passage.stage, passage.victory, passage.flight, passage.catches]
 		"horizon": return [passage.stage, passage.victory, passage.pair, passage.shield]

@@ -95,7 +95,7 @@ func _probe_story() -> void:
 			if net.sequence % 20 == 0:
 				net.activate.rpc_id(1,net.chapter)
 		return
-	if net.chapter > 0:
+	if net.chapter > 0 or net.passage.journey.active:
 		var players := net.positions.duplicate()
 		players[net.role] = net.predicted
 		var action: Vector3 = net.passage.probe(net.role,players)
