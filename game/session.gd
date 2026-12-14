@@ -136,7 +136,7 @@ func serve(path: String, port: int, reset_roles: bool, bind_ip: String) -> void:
 			else:
 				index = -1
 			var field := "checkpoint" if file.has_section_key("station","checkpoint") else "passage"
-			var state = file.get_value("station",field,null)
+			var state = file.get_value("station",field,false)
 			if index < 0 or index >= Campaign.REGIONS.size() or (preview and index != chapter) or not state is PackedInt32Array:
 				fail("Unrecognized campaign checkpoint")
 				return

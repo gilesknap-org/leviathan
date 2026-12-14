@@ -230,5 +230,11 @@ with tempfile.TemporaryDirectory() as directory:
             stop(item)
         for _, log in processes:
             for line in log.read_text().splitlines():
+                # Alpha's ConfigFile logs the missing legacy key before
+                # refusing the upgrade. Require the refusal and intact copy above.
+                if log.name == "downgrade" and line == (
+                    'ERROR: Couldn\'t find the given section "station" and key "passage", and no default was given.'
+                ):
+                    continue
                 if "ERROR:" in line:
                     raise AssertionError((log.name, log.read_text()[-1200:]))
