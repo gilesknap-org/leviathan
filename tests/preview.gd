@@ -78,12 +78,29 @@ func player() -> void:
 	var view: Node = main.view
 	var role := int(main.args.has("--second"))
 	view.set_physics_process(false)
-	view.choices[role].pressed.emit()
+	if not main.args.has("--join-local"):
+		view.choices[role].pressed.emit()
 	while not view.active:
 		await physics_frame
 	assert(net.role == role and net.preview and net.passage is Grove)
 	assert(net.passage.victory == main.args.has("--restart"))
+	assert(view.wait_for_click == main.args.has("--join-local"))
+	var voice = view.story_voice
 	var grove: Grove = net.passage
+	if not grove.victory:
+		if role == 0:
+			# The second process won't even start until the normal subtitle
+			# window has elapsed. The first player must still get the whole cue.
+			while view.echoes.time < 10.:
+				assert(view.narration.text.is_empty() and not voice.playing and not voice._credit.visible)
+				net.control(Vector2.ZERO,Vector2.ZERO)
+				await physics_frame
+			print("WAITED FOR PARTNER")
+		while net.present != 3 or view.intro_pending:
+			net.control(Vector2.ZERO,Vector2.ZERO)
+			await physics_frame
+		assert(view.narration.text == view.echoes.INTRO[0] and voice._last_caption == view.narration.text)
+		assert(voice.playing and voice._credit.is_visible_in_tree() and not view.pulse.current.playing)
 	var detour := [0,1,21,Grove.COVE,21,1,0]
 	var linger := 0
 	var next := 0
@@ -127,6 +144,7 @@ func player() -> void:
 		if frame > 5:
 			assert(view.hud.visible and view.hud.text.begins_with("Preview complete"))
 			assert(not view.stats.visible and view.narration.text.is_empty())
+			assert(not voice.playing and not voice._credit.visible and voice._last_caption.is_empty())
 	assert(net.positions[role] == position and net.last_sync > last_sync)
 	print("PREVIEW COMPLETE ",role)
 	main.shutdown()

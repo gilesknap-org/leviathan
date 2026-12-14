@@ -129,8 +129,11 @@ def preview():
         conflicts = ["--story", "--test-region=0", "--reset-roles", f"--save={story}"] if not run else []
         host = launch(f"host{run}", "--server", "--bind=127.0.0.1", "--preview", *conflicts)
         wait_for(host, "LISTENING")
-        pair = [launch(f"player{run}-{i}", "--network", *(["--second"] if i else []),
-                       *(["--restart"] if run else []), executable=client) for i in range(2)]
+        flags = ["--network", "--restart", "--join-local"] if run else ["--network"]
+        first = launch(f"player{run}-0", *flags, executable=client)
+        if not run:
+            wait_for(first, "WAITED FOR PARTNER", 30)
+        pair = [first, launch(f"player{run}-1", *flags, "--second", executable=client)]
         for i, member in enumerate(pair):
             wait_for(member, f"PREVIEW COMPLETE {i}", 30 if run else 240)
             assert member[0].wait(timeout=8) == 0

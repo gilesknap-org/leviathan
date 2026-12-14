@@ -19,6 +19,7 @@ var transition_time := 0.0
 var atrium: Node3D
 var narration := Label.new()
 var story_voice := preload("res://story_voice.gd").new()
+var intro_pending := false
 var score := preload("res://score.gd").new()
 var walked := 0.0
 var partner_walked := 0.0
@@ -360,6 +361,7 @@ func _enter_region() -> void:
 		echoes.rendered_players = net.positions.duplicate()
 		echoes.rendered_players[net.role] = net.predicted
 	echoes.build(net.passage,net.role)
+	intro_pending = Session.Campaign.REGIONS[net.chapter] == "grove" and net.present != 3
 	pulse = Pulse.new()
 	atrium.add_child(pulse)
 	pulse.build(Session.Campaign.REGIONS[net.chapter])
@@ -512,7 +514,7 @@ func _input(event: InputEvent) -> void:
 			_capture_after_switch()
 		elif Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	if echoes and controls.pressed(event,5):
+	if echoes and not intro_pending and controls.pressed(event,5):
 		echoes.request_hint()
 	elif controls.pressed(event,4):
 		if echoes and echoes.has_method("attempted"):
@@ -642,10 +644,15 @@ func _process(delta: float) -> void:
 		echoes.update(delta, net.positions)
 		_fit_signs()
 		var region: String = Session.Campaign.REGIONS[net.chapter]
+		# Keep the full subtitle window for a slow join. Once started, a
+		# transient loss of presence must not interrupt or replay the line.
+		if intro_pending:
+			echoes.line_end += delta
+			intro_pending = not partner.visible
 		# Online dialogue continues alongside either settings panel.
 		var settings := controls if controls.visible else panel
 		narration.offset_left = settings.get_rect().end.x + 16 if adjusting else 0
-		narration.text = "" if preview_complete else echoes.caption()
+		narration.text = "" if preview_complete or intro_pending else echoes.caption()
 		story_voice.present(region, narration.text, controls.voice_volume.value)
 		stats.visible = not preview_complete
 		stats.text = "Hint   " + controls.binding(5 if pad<0 else 7)

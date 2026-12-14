@@ -15,6 +15,6 @@ Compare both modes on the same passage. Listen for a shift in urgency, ask what 
 
 ## Integration checks
 
-Each client matches the current region and complete subtitle to one recording. The voice uses the master bus. Changing its level during playback leaves the reading in place until muted. Returning to the join menu clears playback so the current line can play again on rejoin. No audio data travels over the network.
+Each client matches the current region and complete subtitle to one recording. The opening line waits for both players. A completed preview has no further dialogue. The voice uses the master bus. Changing its level during playback leaves the reading in place until muted. Returning to the join menu clears playback so the current line can play again on rejoin. No audio data travels over the network.
 
 Run `python3 tests/headless.py story_voice campaign_audio transitions score` with Godot 4.5.1. These checks cover the mixer, both roles, subtitles, profile settings, reconnects, room placement and listening puzzles. Check speech clarity on speakers and headphones with two players before expanding the scene.
