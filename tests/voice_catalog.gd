@@ -19,11 +19,11 @@ func run() -> void:
 	root.add_child(voice)
 	var packaged := "--packaged" in OS.get_cmdline_user_args()
 	var full := "--full" in OS.get_cmdline_user_args()
-	var collections := 0
+	var collections := []
 	for collection in Voice.COLLECTIONS:
 		var path := "res://voice/%s.gd" % collection
 		if ResourceLoader.exists(path):
-			collections += 1
+			collections.append(collection)
 			var cues: Dictionary = load(path).CUES
 			check(not cues.is_empty(), "Empty " + collection)
 			for region in cues:
@@ -32,8 +32,8 @@ func run() -> void:
 					check(clip.begins_with("res://voice/%s/" % collection) and clip.ends_with(".ogg"), clip)
 					check(voice.catalog[region][caption] == clip, "Conflicting cue " + clip)
 		else:
-			check(not full, "Missing " + collection)
-	full = full or collections == Voice.COLLECTIONS.size()
+			check(not full and "--" + collection not in OS.get_cmdline_user_args(), "Missing " + collection)
+	full = collections.size() == Voice.COLLECTIONS.size()
 	for region in voice.catalog:
 		check(region in Campaign.REGIONS, "Unknown region " + region)
 		for caption in voice.catalog[region]:
@@ -54,6 +54,8 @@ func run() -> void:
 		subtitles(full)
 		if full:
 			timing()
+		if "records" in collections:
+			endings(full)
 	print("Checked ",checked," cues, ",lengths.size()," recordings in ",voice.catalog.size()," regions")
 	voice.free()
 	await create_timer(.3).timeout
@@ -61,7 +63,7 @@ func run() -> void:
 
 # Read the actual literals, preserving speaker labels, punctuation and spacing.
 func subtitles(full: bool) -> void:
-	var dialogue := RegEx.create_from_string('"((?:HUMAN|ROBOT|IRI) +/ +[^"]+)"')
+	var dialogue := RegEx.create_from_string('"((?:HUMAN|ROBOT|IRI|FLIGHT LOG|BIOSCAN|ARCHIVE) +/ +[^"]+)"')
 	for region in Campaign.REGIONS:
 		var file: String = "echoes" if region == "passage" else region + "_view"
 		var source := FileAccess.get_file_as_string("res://%s.gd" % file)
@@ -72,11 +74,7 @@ func subtitles(full: bool) -> void:
 			check(source.contains('"' + caption + '"'), "Subtitle mismatch " + cues[caption])
 		if full:
 			for found in dialogue.search_all(source):
-				var caption := found.get_string(1)
-				# Flight six exits via the stage-three branch, even on old saves.
-				if region == "loom" and caption == preload("res://loom_view.gd").STORY.back():
-					continue
-				check(caption in cues, "Missing %s dialogue at offset %d" % [region,found.get_start()])
+				check(found.get_string(1) in cues, "Missing %s dialogue at offset %d" % [region,found.get_start()])
 
 func window(region: String, caption: String, seconds: float) -> void:
 	var path: String = voice.catalog.get(region,{}).get(caption,"")
@@ -116,19 +114,27 @@ func timing() -> void:
 		berth.data.elapsed = span[0]
 		window("berth",berth.caption(),(span[1]-span[0])/60.)
 	berth.free()
+
+func endings(full: bool) -> void:
+	# The last campaign region inherits its timed readings from a legacy
+	# view. Check both entry paths, including the speaker-label spacing.
 	for region in ["wake","horizon"]:
 		var index := Campaign.REGIONS.find(region)
 		var state = Campaign.create(index)
-		state.stage = 3
-		state.song = 6
 		var view = Campaign.scenery(index)
 		root.add_child(view)
 		view.build(state,0)
+		view.update(.016,state.checkpoint())
+		window(region,view.caption(),8.)
+		state.stage = 3
+		view.update(.016,state.checkpoint())
+		window(region,view.caption(),8.)
+		state.song = 6
 		for beat in range(1,6):
 			state.home = beat*330
 			view.update(.016,state.checkpoint())
 			window(region,view.caption(),5.3)
-		if region == "wake":
+		if region == "wake" and full:
 			for choice in [1,2]:
 				state.keepsake = choice
 				window(region,view.caption(),5.5)
