@@ -28,6 +28,7 @@ func walk(role: int) -> void:
 	host.positions = PackedVector2Array([Vector2(2.4,-179.9),Vector2(-2.1,-166.)])
 	host.angles = PackedVector2Array([Vector2(PI-.12,.18),Vector2(.3,-.2)])
 	host.inputs[1] = Vector2.UP
+	var departure := host.packet()
 	var landing: PackedVector2Array = host.passage.journey.checkpoint(true)
 	var entry: PackedVector2Array = Session.Campaign.create(1).checkpoint()
 	assert(landing[0].lerp(landing[1],.5)-Edge.ORIGIN == entry[0].lerp(entry[1],.5))
@@ -61,7 +62,16 @@ func walk(role: int) -> void:
 		client._sync(host.positions.duplicate(),host.angles,3,0,0,host.packet())
 		view._process(STEP)
 		assert(not "Continue together" in view.hud.text)
-	assert(host.chapter == 0 and not view.story_voice.playing)
+	# The trailing player can still be in the short pause between cues.
+	var voice = view.story_voice
+	while Time.get_ticks_msec() < voice._start_at:
+		await process_frame
+	view._process(STEP)
+	assert(host.chapter == 0 and voice.playing and voice._credit.visible)
+	assert(voice._region == "passage" and voice._last_caption == Echoes.ARCHIVE)
+	assert(voice.stream.get_length() + voice.BREATH_MS*.001 < Echoes.ARCHIVE_SECONDS)
+	var reading = voice.get_stream_playback()
+	var remaining: float = view.echoes.archive_left
 	assert(view.narration.text == Echoes.ARCHIVE)
 	assert(approach.is_visible_in_tree() and destination.is_visible_in_tree())
 	var cam: Camera3D = view.camera
@@ -95,7 +105,13 @@ func walk(role: int) -> void:
 	assert(landmark.global_transform.is_equal_approx(placement))
 	assert(view.look == Vector2(PI-.12,.18) and cam.global_basis.is_equal_approx(facing))
 	assert(cam.global_position.distance_to(eye) < .08 and view.partner.global_position.distance_to(partner) < .08)
-	assert(view.narration.text == Echoes.ARCHIVE and not view.story_voice.playing)
+	assert(view.narration.text == Echoes.ARCHIVE and voice._region == "passage")
+	assert(voice.playing and voice.get_stream_playback() == reading and voice._credit.visible)
+	assert(is_equal_approx(view.archive_left,remaining-STEP) and view.score._region == "grove")
+	voice.seek(voice.stream.get_length()-.2)
+	await voice.finished
+	view._process(STEP)
+	assert(view.narration.text == Echoes.ARCHIVE and not voice.playing and not voice._credit.visible)
 	await process_frame
 	await process_frame
 	assert(vault.is_visible_in_tree() and approach.is_visible_in_tree() and destination.is_visible_in_tree())
@@ -106,14 +122,20 @@ func walk(role: int) -> void:
 	# behind both the archive caption and the first complete Grove cue.
 	if role == 1:
 		client.passage.fed = 1
+		client.present = 1 << role
 	for tick in 60:
 		view._process(.25)
-	assert(view.narration.text == destination.INTRO[0] and view.story_voice.playing)
+	if role == 1:
+		assert(view.intro_pending and view.narration.text.is_empty() and not voice.playing)
+		client.present = 3
+		view._process(STEP)
+	assert(view.narration.text == destination.INTRO[0] and voice.playing)
+	assert(voice._region == "grove" and voice._last_caption == destination.INTRO[0])
 	assert(absf(cam.global_position.y-host.passage.height(client.predicted)-Eyes[role]) < .001)
 	if role == 1:
 		assert(destination.line != destination.INTRO[0])
 		assert(destination.intro_end-destination.time >= view.story_voice.stream.get_length())
-		for tick in 36:
+		for tick in 37:
 			view._process(.25)
 		assert(view.narration.text == destination.line)
 	# Backtrack the complete overlap, then rejoin and verify identical footing.
@@ -134,6 +156,24 @@ func walk(role: int) -> void:
 	assert(restart.peer and restart.chapter == 1 and restart.keepsake == 2 and restart.passage.approach)
 	assert(restart.positions == restart.passage.checkpoint())
 	restart.close_session()
+	# Miss the final approach snapshots. The first incoming frame must
+	# still carry the outgoing cue, and a requested hint can interrupt it.
+	view.menu("")
+	client._accepted(role,landing,0,departure)
+	if role == 1:
+		view.controls.voice_volume.value = 0.
+		view._process(STEP)
+		assert(not voice.playing and view.narration.text == Echoes.ARCHIVE)
+		view.controls.voice_volume.value = .8
+	client._sync(host.positions.duplicate(),host.angles,3,0,0,host.packet())
+	view._process(STEP)
+	assert(view.narration.text == Echoes.ARCHIVE and voice.playing == (role == 0))
+	var hint := InputEventKey.new()
+	hint.physical_keycode = KEY_H
+	hint.pressed = true
+	view._input(hint)
+	view._process(STEP)
+	assert(view.narration.text.begins_with("HINT") and not voice.playing and not voice._credit.visible)
 	restart.free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(host.save_path))
 	host.free()

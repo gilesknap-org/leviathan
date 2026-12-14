@@ -64,7 +64,7 @@ Enter `127.0.0.1` in both clients and choose different roles. Use Alt+Tab to swi
 
 Adjust mouse and controller sensitivity independently while connected. Choose Resume to save your settings. The online world keeps running while the menu is open.
 
-The adventure includes a short scene with AI-generated English voices. Subtitles stay on. In **Controls and sound**, turn **AI-generated story voice** down to **Captions only** to keep music and effects. **Master volume** controls all sound. Each profile saves its own levels.
+Story dialogue can include AI-generated English voices. Subtitles stay on. In **Controls and sound**, turn **AI-generated story voice** down to **Captions only** to keep music and effects. **Master volume** controls all sound. Each profile saves its own levels.
 
 Connect the pad before launch. The join menu remembers the server address and has settings for bindings, volume, fullscreen, sensitivity, stick dead zone and vertical inversion. Entering a new address requires a keyboard.
 

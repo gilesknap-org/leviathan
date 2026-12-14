@@ -150,6 +150,7 @@ func question() -> Array:
 func request_hint() -> void:
 	if data.victory:
 		return
+	archive_left = 0.
 	hint_state = question()
 	hint = mini(hint+1,2)
 	hint_until = Time.get_ticks_msec()+12500

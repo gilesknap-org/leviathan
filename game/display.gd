@@ -69,7 +69,7 @@ func start(session: Session, args: Dictionary) -> void:
 	# Two local windows can both report focus during X11 startup.
 	wait_for_click = args.has("--join-local")
 	add_child(score)
-	score.setup()
+	score.setup(story_voice)
 	profile_path = "user://player-second.cfg" if args.has("--second") else "user://player.cfg"
 	prefs.load(profile_path)
 	identity = prefs.get_value("player", "key", Crypto.new().generate_random_bytes(16).hex_encode())
@@ -580,6 +580,7 @@ func _input(event: InputEvent) -> void:
 		elif Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if echoes and not intro_pending and controls.pressed(event,5):
+		archive_left = 0.
 		echoes.request_hint()
 	elif controls.pressed(event,4):
 		if echoes and echoes.has_method("attempted"):
@@ -711,24 +712,25 @@ func _process(delta: float) -> void:
 		var region: String = Session.Campaign.REGIONS[net.chapter]
 		# Keep the full subtitle window for a slow join. Once started, a
 		# transient loss of presence must not interrupt or replay the line.
-		if archive_left > 0.:
-			echoes.defer_intro(delta)
+		if archive_left > 0. or intro_pending:
 			archive_left = maxf(0.,archive_left-delta)
-		elif intro_pending:
 			echoes.defer_intro(delta)
 			intro_pending = not partner.visible
 		# Online dialogue continues alongside either settings panel.
 		var settings := controls if controls.visible else panel
 		narration.offset_left = settings.get_rect().end.x + 16 if adjusting else 0
 		narration.text = "" if preview_complete or intro_pending else echoes.caption()
+		# Keep the outgoing cue's identity across the change of scenery.
+		var voice_region := region
 		if archive_left > 0.:
 			narration.text = Echoes.ARCHIVE
-		story_voice.present(region, narration.text, controls.voice_volume.value)
+			voice_region = "passage"
+		var listening: bool = Session.Campaign.listening(net.chapter,net.passage.stage)
+		story_voice.present(voice_region, narration.text, controls.voice_volume.value, listening)
 		stats.visible = not preview_complete
 		stats.text = "Hint   " + controls.binding(5 if pad<0 else 7)
 		if pad < 0 or JOY_BUTTON_DPAD_UP not in controls.keys.slice(6):
 			stats.text += "       Find partner   " + ("Middle mouse" if pad < 0 else "D-pad up")
-		var listening: bool = Session.Campaign.listening(net.chapter,net.passage.stage)
 		score.set_stage(Session.Campaign.music(net.chapter,net.passage.stage),listening)
 		score.set_context(region, camera.position, partner.position, partner.visible)
 		var swell := pulse.update(camera.position,listening or story_voice.playing,net.pulse_time())
