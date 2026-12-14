@@ -157,6 +157,7 @@ func update(delta: float, players: PackedVector2Array) -> void:
 			var voice := 1. if Aerie.PARTS[1][note] == "H" else 1.5
 			reply.pitch_scale = voice*pow(2.,[0,4,7][pitch]/12.)
 			reply.play()
+	var marked := data.nearest(role,players[role]) if data.stage == 2 else data.selected[role]
 	for n in 3:
 		var label := labels[n]
 		label.visible = data.stage < 3
@@ -165,11 +166,9 @@ func update(delta: float, players: PackedVector2Array) -> void:
 		label.text = title(n)
 		if data.stage == 1 and role == 1 and Aerie.JAMMED[data.shelf-1] == n:
 			label.text += "  ×"
-		if data.stage == 2 and data.nearest(role,players[role]) == n:
+		if marked == n:
 			label.text += "  •"
-		if data.selected[role] == n:
-			label.text += "  •"
-		label.modulate = Color.WHITE if data.selected[role] == n else Color("fff0c2")
+		label.modulate = Color.WHITE if marked == n else Color("fff0c2")
 	var here := players[role]
 	var d := fposmod(-here.y,Aerie.PITCH)
 	var flying := (here.y < 0 and d > 16 and d < 34) or (data.ascent and not data.victory)

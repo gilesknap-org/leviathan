@@ -3,6 +3,22 @@ extends SceneTree
 const Prism = preload("res://prism.gd")
 
 func _initialize() -> void:
+	var currents := Prism.new()
+	currents.stage = 2
+	for wind in 4:
+		var pair := PackedVector2Array([currents.vane(0,wind),currents.vane(1,wind)])
+		for side in 2:
+			assert(currents.blowing(side,pair[side]) == wind)
+			assert(currents.nearest(side,pair[side]) == -1)
+			assert(not currents.interact(side,pair))
+	for side in 2:
+		for square in 25:
+			currents.cell[side] = square
+			for wind in 4:
+				var centre := currents.vane(side,wind)
+				assert(currents.move(centre,Vector2.ZERO,side).is_equal_approx(centre))
+				assert(currents.blowing(side,centre) == wind)
+				assert(currents.nearest(side,centre) == -1)
 	for bay in 3:
 		if not check_routes(bay):
 			quit(1)

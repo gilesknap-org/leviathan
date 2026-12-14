@@ -73,6 +73,9 @@ func symbol(role: int, id: int) -> String:
 	return MAPS[stage][role][floori(id/5.0)][id%5]
 
 func nearest(role: int, p: Vector2) -> int:
+	# A current ring belongs to the guide, even where it overlaps a tile.
+	if stage == 2 and blowing(role,p) >= 0:
+		return -1
 	if stage < 3:
 		for id in 25:
 			var offset := (at(stage,role,id)-p).abs()
@@ -117,7 +120,7 @@ const AXES := [Vector2.RIGHT,Vector2.LEFT,Vector2.DOWN,Vector2.UP]
 const PAD := .95
 
 func vane(role: int, wind: int) -> Vector2:
-	return at(stage,role,cell[role])+AXES[wind]*1.65
+	return at(stage,role,cell[role])+AXES[wind]*(1.35 if wind < 2 else 1.65)
 
 func blowing(role: int, p: Vector2) -> int:
 	for wind in 4:
@@ -196,11 +199,14 @@ func probe(role: int, players: PackedVector2Array) -> Vector3:
 	var p := players[role]
 	var target := Vector2(-2+4*role,-108)
 	var use := true
+	var tolerance := .6
 	if stage == 2:
 		var side := rider()
 		var next := next_cell(side)
 		var wind := direction(side,next)
 		if role == side:
+			# Stop inside the clear centre between the two horizontal rings.
+			tolerance = .35
 			target = at(stage,role,next)
 			use = blowing(1-role,players[1-role]) == wind
 		else:
@@ -214,4 +220,4 @@ func probe(role: int, players: PackedVector2Array) -> Vector3:
 	elif released & (1<<role):
 		return Vector3.ZERO
 	var dir := p.direction_to(target)
-	return Vector3(0,0,int(use)) if p.distance_to(target)<0.6 else Vector3(dir.x,dir.y,0)
+	return Vector3(0,0,int(use)) if p.distance_to(target) < tolerance else Vector3(dir.x,dir.y,0)

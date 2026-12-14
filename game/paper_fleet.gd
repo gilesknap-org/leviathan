@@ -103,23 +103,29 @@ func setup(layer: CanvasLayer) -> void:
 	var hull := ImmediateMesh.new()
 	paper.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	paper.vertex_color_use_as_albedo = true
+	paper.vertex_color_is_srgb = true
 	paper.cull_mode = BaseMaterial3D.CULL_DISABLED
 	hull.surface_begin(Mesh.PRIMITIVE_TRIANGLES,paper)
-	var bow := Vector3(.48,.24,0)
-	var stern := Vector3(-.48,.24,0)
-	var peak := Vector3(0,.57,0)
+	var bow := Vector3(.56,.25,0)
+	var stern := Vector3(-.56,.25,0)
+	var peak := Vector3(-.075,.62,0)
 	for side in [-1,1]:
 		var fold := Vector3(0,.17,.17*side)
-		var left := Vector3(-.23,0,0)
-		var right := Vector3(.23,0,0)
+		var left := Vector3(-.28,0,0)
+		var right := Vector3(.28,0,0)
 		hull.surface_set_color(Color("ffd893"))
 		for point in [stern,left,fold, left,right,fold]:
 			hull.surface_add_vertex(point)
-		hull.surface_set_color(Color("fa8558"))
-		for point in [fold,right,bow, fold,peak,stern]:
-			hull.surface_add_vertex(point)
 		hull.surface_set_color(Color("fff6da"))
-		for point in [fold,bow,peak]:
+		for point in [fold,right,bow, stern,fold,bow]:
+			hull.surface_add_vertex(point)
+		# Inset the sail so the two raised ends still read as a hull.
+		var crease := Vector3(.015,.26,.085*side)
+		hull.surface_set_color(Color("ff783d"))
+		for point in [Vector3(-.29,.22,0),crease,peak]:
+			hull.surface_add_vertex(point)
+		hull.surface_set_color(Color("d84422"))
+		for point in [crease,Vector3(.33,.22,0),peak]:
 			hull.surface_add_vertex(point)
 	hull.surface_end()
 	var boat := MeshInstance3D.new()

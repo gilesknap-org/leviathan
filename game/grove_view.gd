@@ -373,6 +373,8 @@ func clue() -> String:
 	if hint == 0:
 		return ["Why do you hear different things from the egg?", "Follow the beam. Compare the wind with the sonar.", "Watch two gauges when your companion turns a wheel.", "Follow the new root from Ice."][stage]
 	if hint == 1:
+		if stage == 1 and data.flights:
+			return "Share the perch and height. Stand in the matching rings together until the human can whistle."
 		return ["Share what the egg needs. Only your partner can identify it in the flowers.", "Tell each other the perch and height. Tune the flower and lens, then both stay close.", "Each turn raises this vessel and the next one clockwise. Full wraps to empty.", "The descent needs both of you inside the luminous ring."][stage]
 	var goal := data.goal(role)
 	match stage:
@@ -381,6 +383,9 @@ func clue() -> String:
 				return "Your gift was accepted. Help your companion find "+Grove.FLOWERS[Grove.SOURCE[1-role]-1]+"."
 			return "Offer your sample at the egg." if goal == 0 else "Collect a sample at "+title(goal)+" and bring it to the egg."
 		1:
+			if data.flights:
+				var perch: String = Grove.PERCH[Grove.ROUTE[data.flights]]
+				return "Human at %s in the %s ring. Robot in the %s ring at the lens. Hold until the human whistles." % [perch,Grove.HEIGHTS[Grove.LIFT[data.flights]],perch]
 			return "Human at %s, raise to %s. Robot at the sun lens, aim at %s. Hold, then whistle." % [Grove.PERCH[Grove.ROUTE[data.flights]],Grove.HEIGHTS[Grove.LIFT[data.flights]],Grove.PERCH[Grove.ROUTE[data.flights]]]
 		2:
 			if goal == 13:

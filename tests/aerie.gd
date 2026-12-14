@@ -152,6 +152,13 @@ func hints(view: View, game: Aerie, role: int) -> void:
 			assert(view.caption().contains("Human plays Low"))
 			pair[0] = Aerie.string_at(i,0,0)
 			pair[1] = Aerie.string_at(i,1,0)
+			# Older snapshots can carry a previous selection into the duet.
+			for stale in [0,1]:
+				game.selected[role] = stale
+				view.update(.1,pair)
+				for n in 3:
+					assert(view.labels[n].text.count("•") == int(n == 0))
+			game.selected.fill(-1)
 			assert(not game.interact(0,pair))
 			pair[1] = Aerie.string_at(i,1,2)
 			assert(game.interact(0,pair))
