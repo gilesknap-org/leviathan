@@ -6,6 +6,8 @@ A first-person adventure for two people on separate PCs. A human and a robot exp
 
 [Two-PC setup](QUICKSTART.md) covers the standalone Linux and Windows clients, hosting and controls. Calibration starts by default and contains no adventure spoilers. The story server runs a 20-chapter campaign with a shared ending. Use a fresh save for a first playthrough.
 
+The score changes as the pair separate and reunite. Room acoustics affect footsteps and nearby sounds. Music recedes for listening puzzles. One scene includes optional [AI-generated story voice](STORY_VOICE.md) with subtitles and a separate volume control.
+
 Automated tests cover two real ENet clients, a server restart, role recovery, a complete automated route with simulated packet loss, and failure recovery. Software Vulkan renders the scenes in development. Windows launch, home Wi-Fi, Bluetooth input, speaker balance, GPU performance and human playtime remain unverified.
 
 ## What an evening feels like

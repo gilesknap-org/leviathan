@@ -1,6 +1,6 @@
-# Grove voice audition
+# Story voice
 
-The eight English story clips are AI-generated. Characters, words and timing come from the project's existing Grove captions. Channel labels stay on screen. Hints, prompts and routine feedback stay silent.
+Both clients play eight AI-generated English clips in one campaign scene. The existing subtitles set the words and timing. Speaker labels stay on screen and an AI disclosure appears during playback. Hints, prompts and routine feedback stay unvoiced.
 
 In **Controls and sound**, use the D-pad to reach **AI-generated story voice** below master volume. Left and right change this profile's level in 10% steps. The default is 80%. At zero, **Captions only** leaves all other sound in place. Start saves the setting. Changes to a muted line take effect on the next cue.
 
@@ -13,14 +13,8 @@ Compare both modes on the same passage. Listen for a shift in urgency, ask what 
 - Local synthesis used the [Supertonic Python SDK](https://pypi.org/project/supertonic/1.3.1/) (MIT). No reference recordings, voice cloning, external samples, paid services or project uploads. Only finished 24 kHz mono Ogg Vorbis files and their Godot import settings ship. No model, SDK, hosted API or system voice is needed.
 - Cue 01 blends M1/M4/M3 (61/25/14%) through a narrow radio filter. Cue 04 blends F4/M1/M4 (40/40/20%) with light modulation. The remaining cues blend F5/F1/F3 (48/31/21%) with a closer sound. Individual phrases have directed pauses, pacing, pitch and emphasis. Each file carries an AI disclosure in its Vorbis tags.
 
-## Integration and check
+## Integration checks
 
-Add one `preload("res://story_voice.gd").new()` child to the client view. Immediately after updating the subtitle each frame, call
+Each client matches the current region and complete subtitle to one recording. The voice uses the master bus. Changing its level during playback leaves the reading in place until muted. Returning to the join menu clears playback so the current line can play again on rejoin. No audio data travels over the network.
 
-```gdscript
-story_voice.present(Session.Campaign.REGIONS[net.chapter], narration.text, controls.voice_volume.value)
-```
-
-The slider supplies linear gain from 0 to 1. Call `story_voice.present("", "", 0.0)` when leaving gameplay or returning to the menu, including on disconnect. Keep subtitle updates unconditional.
-
-Run `"$GODOT" --headless --path game --script ../tests/story_voice.gd` with Godot 4.5.1.
+Run `python3 tests/headless.py story_voice campaign_audio transitions score` with Godot 4.5.1. These checks cover the mixer, both roles, subtitles, profile settings, reconnects, room placement and listening puzzles. Check speech clarity on speakers and headphones with two players before expanding the scene.
