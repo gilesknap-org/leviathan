@@ -12,6 +12,8 @@ var config: ConfigFile
 var profile_path: String
 var window_focused := true
 var volume := HSlider.new()
+var voice_volume := HSlider.new()
+var voice_label := Label.new()
 var fullscreen := CheckBox.new()
 
 func build(prefs: ConfigFile, style: StyleBoxFlat, path: String) -> void:
@@ -25,7 +27,7 @@ func build(prefs: ConfigFile, style: StyleBoxFlat, path: String) -> void:
 	position = Vector2(56,42)
 	var fields := VBoxContainer.new()
 	fields.custom_minimum_size.x = 350
-	fields.add_theme_constant_override("separation",7)
+	fields.add_theme_constant_override("separation",5)
 	add_child(fields)
 	var heading := Label.new()
 	heading.text = "Controls and sound"
@@ -46,6 +48,13 @@ func build(prefs: ConfigFile, style: StyleBoxFlat, path: String) -> void:
 	volume.value = config.get_value("settings","volume",80)
 	_volume(volume.value)
 	fields.add_child(volume)
+	fields.add_child(voice_label)
+	voice_volume.max_value = 1.0
+	voice_volume.step = 0.1
+	voice_volume.value = config.get_value("settings","voice_volume",0.8)
+	voice_volume.value_changed.connect(_voice_level)
+	_voice_level(voice_volume.value)
+	fields.add_child(voice_volume)
 	fullscreen.text = "Full screen"
 	fullscreen.toggled.connect(_fullscreen)
 	fullscreen.button_pressed = config.get_value("settings","fullscreen",false)
@@ -78,6 +87,10 @@ func _volume(value: float) -> void:
 	AudioServer.set_bus_mute(0,value == 0)
 	AudioServer.set_bus_volume_db(0,linear_to_db(maxf(0.001,value/100.0)))
 
+func _voice_level(value: float) -> void:
+	var level := "Captions only" if value == 0 else "%d%%" % roundi(value*100)
+	voice_label.text = "AI-generated story voice   ·   " + level
+
 func _fullscreen(enabled: bool) -> void:
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if enabled else DisplayServer.WINDOW_MODE_WINDOWED)
 
@@ -90,6 +103,7 @@ func store_settings() -> void:
 	for i in keys.size():
 		config.set_value("bindings",str(i),keys[i])
 	config.set_value("settings","volume",volume.value)
+	config.set_value("settings","voice_volume",voice_volume.value)
 	config.set_value("settings","fullscreen",fullscreen.button_pressed)
 
 func save() -> void:
