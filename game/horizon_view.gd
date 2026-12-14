@@ -1,5 +1,6 @@
 extends Node3D
 
+const Body = preload("res://body.gd")
 const Patina = preload("res://patina.gd")
 
 const Crossing = preload("res://horizon.gd")
@@ -15,6 +16,7 @@ const COLORS := [AMBER,JADE]
 var p: Crossing
 var role: int
 var clock := 0.0
+var home_ticks := 0.
 var post_labels: Array[Label3D] = []
 var rim: Array[MeshInstance3D] = []
 var marks: Array[Label3D] = []
@@ -251,11 +253,12 @@ func update(delta: float, players: PackedVector2Array) -> void:
 			"The warden follows one of you. Let it break its own seals.",
 			"IRI    /    There’s one last thing. She won’t cross alone. Will you sing with her?"
 		][stage])
-	var dawn := smoothstep(0.0,1150.0,float(p.home))
+	home_ticks = Body.countup(home_ticks,p.home,delta)
+	var dawn := smoothstep(0.0,1150.0,home_ticks)
 	if p.stage == 3:
 		sunrise.set_shader_parameter("morning",dawn)
 	beam.light_energy = .78+dawn
-	curtain.position.y = -34*smoothstep(0.0,500.0,float(p.home))
+	curtain.position.y = -34*smoothstep(0.0,500.0,home_ticks)
 	core.position.y = 7+.44*sin(clock)-18*smoothstep(0.,3.,float(p.ticks)/60.)*float(stage==3)
 	core.visible = stage != 3
 	for j in 4:

@@ -2,7 +2,6 @@ extends "res://horizon_view.gd"
 
 # Keep Horizon's eye, four rotary shutters, bearings, shoal and entire closing
 # performance. The new stage machinery lives outside that view's state.
-const Body = preload("res://body.gd")
 const Wake = preload("res://wake.gd")
 const BONE := Color("d3d4bc")
 const INK := Color("112338")
@@ -608,14 +607,14 @@ func perform(w: Wake, players: PackedVector2Array, delta: float) -> void:
 	if changed and w.stage == Wake.HOME:
 		stage = -1
 	super.update(delta,players)
-	var morning := smoothstep(0.,1150.,float(w.home))
+	var morning := smoothstep(0.,1150.,home_ticks)
 	surf.set_shader_parameter("morning",morning)
 	beam.light_energy = .87+morning
 	for i in 3:
 		shoal[i].visible = w.song == 6
 		# Compensate for walking nineteen metres farther out to sea.
 		shoal[i].position.z -= 19.
-		shoal[i].position.y -= (1.-smoothstep(160.+i*259.,710.+i*259.,float(w.home)))*9.
+		shoal[i].position.y -= (1.-smoothstep(160.+i*259.,710.+i*259.,home_ticks))*9.
 	run_ticks = Body.countdown(run_ticks,w.run,delta)
 	var phase := 1.-run_ticks/Wake.RUN if w.run else 0.
 	var fall := smoothstep(.74,1.,phase) if w.fits() else 0.

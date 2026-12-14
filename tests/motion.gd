@@ -7,6 +7,7 @@ const Wing = preload("res://wing.gd")
 const High = preload("res://highstreet.gd")
 const Low = preload("res://lowstreet.gd")
 const Helm = preload("res://helm.gd")
+const Berth = preload("res://berth.gd")
 const Wake = preload("res://wake.gd")
 const DT := 1./60.
 
@@ -48,6 +49,16 @@ func run() -> void:
 	wake.bed = Wake.CROSSED
 	wake.run = Wake.RUN
 	measure("wake",wake,Wake.RUN-1,Vector2(.54,.54))
+	var dawn := Wake.new()
+	dawn.stage = Wake.HOME
+	dawn.song = 6
+	measure("wake",dawn,510,Vector2(.11,0))
+	var replay := Berth.new()
+	replay.stage = 3
+	replay.elapsed = 360
+	measure("berth",replay,60,Vector2(.04,0))
+	replay.elapsed = 720
+	measure("berth",replay,120,Vector2(.05,0))
 	await create_timer(.3).timeout
 	quit()
 
@@ -62,6 +73,10 @@ func points(g: RefCounted, art) -> Array[Vector3]:
 		return [art.orchard.position]
 	if g is Helm:
 		return [art.sails[0].position,art.flock[0].position]
+	if g is Wake and g.stage == Wake.HOME:
+		return [art.curtain.position]
+	if g is Berth:
+		return [art.gate.position if g.elapsed >= 720 else art.locks[0].position]
 	return [art.core.position]
 
 func measure(region: String, game: RefCounted, frames: int, limit: Vector2) -> void:

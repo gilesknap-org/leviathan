@@ -17,3 +17,8 @@ static func countdown(previous: float, ticks: int, delta: float) -> float:
 		return ticks
 	var speed := 60.*maxf(1.,(previous-ticks)/3.)
 	return move_toward(previous,ticks,speed*delta)
+
+# Negating an elapsed time lets the same interpolation handle increasing
+# counters, including snapping back to zero when a replay restarts.
+static func countup(previous: float, ticks: int, delta: float) -> float:
+	return -countdown(-previous,-ticks,delta)

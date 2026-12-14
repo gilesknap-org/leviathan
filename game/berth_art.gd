@@ -1,9 +1,11 @@
 extends Node3D
 
+const Body = preload("res://body.gd")
 const Berth = preload("res://berth.gd")
 const Patina = preload("res://patina.gd")
 const UP := Vector3.UP
 const FRONT := Basis(Vector3.RIGHT,PI/2)
+var replay_ticks := 0.
 var ink := finish("15233d")
 var slate := finish("315167")
 var wood := finish("6f3e3a",0,Patina.WOOD)
@@ -533,7 +535,8 @@ func update(data: Berth, delta: float) -> void:
 			part.transparency = fade
 	for i in motes.size():
 		motes[i].position = Vector3(.39*sin(time*.23+i),.24*sin(time*.42+i),.19*cos(time*.37+i))
-	var t := data.elapsed/60.
+	replay_ticks = Body.countup(replay_ticks,data.elapsed,delta)
+	var t := replay_ticks/60.
 	var blend := 1.-exp(-delta*13.) if delta > 0 else 1.
 	var sx := lerpf(boat.position.x,data.slots[0]*Berth.PITCH,blend)
 	var lx := lerpf(lantern.position.x,data.slots[1]*Berth.PITCH,blend)
