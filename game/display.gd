@@ -421,7 +421,7 @@ func _grip(i: int) -> Vector3:
 			if data.released & (1<<i) and not data.ascent:
 				return echoes.art.handles[i].global_position
 		"wing":
-			if data.caught & (1<<i) and data.groove(i,net.positions[i]):
+			if data.caught & (1<<i) and data.groove(i,echoes.rendered_players[i]):
 				return echoes.art.bobbins[i].global_position
 		"silk":
 			if data.hands[i] == data.HELD:
@@ -431,7 +431,7 @@ func _grip(i: int) -> Vector3:
 				return echoes.art.grip.global_position
 		"springs":
 			if i == 0 and data.held:
-				return echoes.art.cuff.global_position
+				return echoes.art.cuff.to_global(echoes.art.HANDLE)
 	return Vector3.INF
 
 func _note(i: int, played_string := -1) -> void:

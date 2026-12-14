@@ -244,6 +244,7 @@ func orchard() -> void:
 	grove.rng.seed = 1206
 	grove.sphere.radial_segments = 10
 	grove.sphere.rings = 5
+	grove.petal_materials()
 	for i in 4:
 		grove.leaves[i] = leaf(grove.leaves[i].albedo_color)
 	for i in 24:

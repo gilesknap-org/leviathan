@@ -2,6 +2,7 @@ extends "res://springs_life.gd"
 
 const Body = preload("res://body.gd")
 const Springs = preload("res://springs.gd")
+const HANDLE := Vector3(-1.12,.76,0.)
 var cuff: Node3D
 var bridge: Node3D
 var gate: Node3D
@@ -231,8 +232,8 @@ func keeper() -> void:
 		part(cuff,bone if i==4 else ink,b.x*.92,Vector3(.107,.21,.48),b)
 		part(cuff,amber,b.x*.985,Vector3(.068,.098,.32),b)
 	for z: float in [-.31,.31]:
-		rod(cuff,brass,Vector3(-.63,.5,z),Vector3(-1.12,.76,z),.115)
-	rod(cuff,rim,Vector3(-1.12,.76,-.36),Vector3(-1.12,.76,.36),.135)
+		rod(cuff,brass,Vector3(-.63,.5,z),HANDLE+Vector3.BACK*z,.115)
+	rod(cuff,rim,HANDLE+Vector3.FORWARD*.36,HANDLE+Vector3.BACK*.36,.135)
 	lamp(cuff,Vector3(-1.37,1.,0),Color("ffb549"),5,1.75)
 
 func nursery(i: int) -> void:
