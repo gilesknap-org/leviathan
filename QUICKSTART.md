@@ -36,6 +36,8 @@ Enter `127.0.0.1` in both clients and choose different roles. Use Alt+Tab to swi
 
 Adjust mouse and controller sensitivity independently while connected. Choose Resume to save your settings. The online world keeps running while the menu is open.
 
+The adventure includes a short scene with AI-generated English voices. Subtitles stay on. In **Controls and sound**, turn **AI-generated story voice** down to **Captions only** to keep music and effects. **Master volume** controls all sound. Each profile saves its own levels.
+
 Connect the pad before launch. The join menu remembers the server address and has settings for bindings, volume, fullscreen, sensitivity, stick dead zone and vertical inversion. Entering a new address requires a keyboard.
 
 Both clients and the server must use the same build. The story server upgrades an older save in place on startup. Back it up first if you plan to return to an older version. You resume in your saved region, skipping any new regions before it. Saves already in the original finale keep that ending. To play all 20 chapters while keeping your old save, start a new adventure with `./Leviathan.x86_64 --headless -- --server --story --save=user://expansion.cfg` using a filename you haven’t used before.

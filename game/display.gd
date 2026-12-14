@@ -1,6 +1,6 @@
 extends Node3D
 
-signal quit_requested
+signal quit_requested(exit_code: int)
 
 const Session = preload("res://session.gd")
 const Body = preload("res://body.gd")
@@ -17,6 +17,7 @@ var role_markers: Array[Label3D] = []
 var transition_time := 0.0
 var atrium: Node3D
 var narration := Label.new()
+var story_voice := preload("res://story_voice.gd").new()
 var score := preload("res://score.gd").new()
 var walked := 0.0
 var partner_walked := 0.0
@@ -75,7 +76,9 @@ func start(session: Session, args: Dictionary) -> void:
 	locator.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	locator.size = Vector2(260, 32)
 	layer.add_child(narration)
+	layer.add_child(story_voice)
 	style_label(narration,18)
+	narration.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	narration.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	narration.offset_top = 72
 	narration.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -195,7 +198,7 @@ func make_menu() -> void:
 		if adjusting:
 			net.fail("Disconnected. Choose a role to rejoin.")
 		else:
-			quit_requested.emit())
+			quit_requested.emit(OK))
 	col.add_child(leave)
 
 func _capture_after_switch() -> void:
@@ -263,6 +266,8 @@ func menu(text: String) -> void:
 		add_child(shore)
 	instruments.show()
 	score.set_stage(0)
+	score.set_context("", Vector3.ZERO, Vector3.ZERO, false)
+	story_voice.present("", "", 0.0)
 	narration.hide()
 	camera.position = Vector3(0,1.62,5)
 	camera.rotation = Vector3.ZERO
@@ -505,7 +510,7 @@ func _process(delta: float) -> void:
 	if not capture.is_empty() and frames == 8:
 		await RenderingServer.frame_post_draw
 		var result := get_viewport().get_texture().get_image().save_png(capture)
-		get_tree().quit(result)
+		quit_requested.emit(result)
 		return
 	instruments.update(delta,net.tuned)
 	if not net.story:
@@ -558,12 +563,18 @@ func _process(delta: float) -> void:
 			echoes.rendered_players[other] = Vector2(partner.position.x,partner.position.z)
 		echoes.update(delta, net.positions)
 		_fit_signs()
+		var region: String = Session.Campaign.REGIONS[net.chapter]
+		# Online dialogue continues alongside either settings panel.
+		var settings := controls if controls.visible else panel
+		narration.offset_left = settings.get_rect().end.x + 16 if adjusting else 0
 		narration.text = echoes.caption()
+		story_voice.present(region, narration.text, controls.voice_volume.value)
 		stats.text = "Hint   " + controls.binding(5 if pad<0 else 7)
 		if pad < 0 or JOY_BUTTON_DPAD_UP not in controls.keys.slice(6):
 			stats.text += "       Find partner   " + ("Middle mouse" if pad < 0 else "D-pad up")
 		var listening: bool = Session.Campaign.listening(net.chapter,net.passage.stage)
 		score.set_stage(Session.Campaign.music(net.chapter,net.passage.stage),listening)
+		score.set_context(region, camera.position, partner.position, partner.visible)
 	var color: String = ["amber", "jade"][i]
 	var close := net.predicted.distance_to(Session.PADS[i]) < 2.2
 	stats.text += "       Settings   " + ("Esc" if pad < 0 else "Start")
