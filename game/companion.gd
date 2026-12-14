@@ -2,8 +2,6 @@ extends Node3D
 
 var down := false
 var kneel := 0.0
-var speed: float = 0.0
-var pitch: float = 0.0
 
 const IVORY := Color("f4dfb9")
 const TRIM := Color("b8a786")
@@ -22,7 +20,19 @@ var _eyes: Array[Node3D] = []
 var _antenna: Node3D
 var _hello := 0.0
 var _was_visible := false
-var _nod := 0.0
+var _use := 0.
+var _answer := 0.
+var _focus := Vector3.INF
+var _aim := Vector2.ZERO
+var _hold := 0.
+var _pitch := 0.
+var _attention := 0.
+var _sky := Vector2.ZERO
+var _idle := 0.
+var _direction := Vector3.FORWARD
+var _elbows: Array[Node3D] = []
+var _hands: Array[Node3D] = []
+var _fingers: Array[Node3D] = []
 var _body: Node3D
 var _head: Node3D
 var _arms: Array[Node3D] = []
@@ -68,12 +78,34 @@ func setup(role: int) -> void:
 		_diver()
 	for side: float in [-1.0, 1.0]:
 		_limbs(side)
+	_contacts()
 	for joint: Node3D in _parts:
 		var instance := MeshInstance3D.new()
+		_parts[joint].index()
 		instance.mesh = _parts[joint].commit()
 		instance.material_override = _paint
+		if joint in _fingers or joint in _hands:
+			instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		joint.add_child(instance)
 	_parts.clear()
+
+# Project a soft contact patch onto the surface under each boot. Its short
+# depth makes it fade as the sole lifts, including on curved walkways.
+func _contacts() -> void:
+	var patch := GradientTexture2D.new()
+	patch.width = 32
+	patch.height = 32
+	patch.fill = GradientTexture2D.FILL_RADIAL
+	patch.fill_from = Vector2(.5,.5)
+	patch.fill_to = Vector2(1.,.5)
+	patch.gradient = Gradient.new()
+	patch.gradient.colors = PackedColorArray([Color(0,0,0,.85),Color(0,0,0,0)])
+	for foot in _feet:
+		var contact := Decal.new()
+		contact.texture_albedo = patch
+		contact.size = Vector3(.52,.32,.72)
+		contact.position = Vector3(0,-.1,-.046)
+		foot.add_child(contact)
 
 func _joint(parent: Node3D, pos: Vector3) -> Node3D:
 	var pivot := Node3D.new()
@@ -146,6 +178,10 @@ func _diver() -> void:
 	_piece(_body, _drum, AMBER, Vector3(0,.53,0), Vector3(.43,.052,.415))
 	_piece(_head, _ball, IVORY, Vector3.ZERO, Vector3(.412,.425,.422))
 	_visor()
+	# A recessed amber brow traces the top of the faceplate, even in shade.
+	for i in range(-4,5):
+		var a := i*.18
+		_piece(_head, _block, LIGHT, Vector3(.202*sin(a),.085,-.233*cos(a)), Vector3(.039,.013,.014),Vector3(0,-a,0))
 	_piece(_head, _block, PETROL, Vector3(0,.012,.203), Vector3(.145,.069,.025))
 	_piece(_head, _block, LIGHT, Vector3(0,.01,.218), Vector3(.089,.019,.01))
 
@@ -153,7 +189,7 @@ func _diver() -> void:
 func _visor() -> void:
 	var lens := MeshInstance3D.new()
 	var glass := StandardMaterial3D.new()
-	glass.albedo_color = Color("0c3144")
+	glass.albedo_color = Color("23536a")
 	glass.metallic = 0.68
 	glass.roughness = 0.15
 	glass.clearcoat_enabled = true
@@ -204,11 +240,14 @@ func _surveyor() -> void:
 	_piece(_antenna, _drum, DARK, Vector3(0,.095,0), Vector3(.018,.19,.018))
 	_piece(_antenna, _ball, AQUA, Vector3(0,.19,0), Vector3.ONE*.051)
 
-func acknowledge() -> void:
-	_nod = .55
-
 func _limbs(s: float) -> void:
 	var arm := _joint(_body, Vector3(.294*s,.404,0))
+	var elbow := _joint(arm, Vector3(0,-.313,0))
+	var wrist := _joint(elbow, Vector3(0,-.245,0))
+	var fingers := _joint(wrist, Vector3(0,-.081,0))
+	_elbows.append(elbow)
+	_hands.append(wrist)
+	_fingers.append(fingers)
 	var hip := _joint(self, Vector3(.115*s,.9,0))
 	var knee := _joint(hip, Vector3(0,-.4,0))
 	var foot := _joint(knee, Vector3(0,-.4,0))
@@ -220,21 +259,35 @@ func _limbs(s: float) -> void:
 		for link: Node3D in [hip,knee,arm]:
 			_piece(link, _drum, DARK, Vector3.ZERO, Vector3(.145,.14,.145), SIDE)
 			_piece(link, _drum, AQUA, Vector3(.073*s,0,0), Vector3(.069,.012,.069), SIDE)
-			_piece(link, _drum, TRIM, Vector3(0,-.196,0), Vector3(.073,.355,.073))
+			_piece(link, _drum, TRIM, Vector3(0,-.17,0), Vector3(.073,.29 if link == arm else .4,.073))
 			_piece(link, _block, PETROL, Vector3(0,-.181,0), Vector3(.115,.177,.121))
 			_piece(link, _block, IVORY, Vector3(0,-.18,-.057), Vector3(.103,.15,.043))
-		_piece(arm, _ball, DARK, Vector3(0,-.36,0), Vector3.ONE*.117)
-		_piece(arm, _block, IVORY, Vector3(0,-.464,-.043), Vector3(.13,.204,.141), Vector3(.37,0,0))
-		for finger: float in [-1.0,1.0]:
-			_piece(arm, _block, DARK, Vector3(0,-.605,-.094+finger*.05), Vector3(.083,.121,.037), Vector3(.35+finger*.18,0,0))
+		_piece(elbow, _drum, DARK, Vector3.ZERO, Vector3(.135,.134,.135), SIDE)
+		_piece(elbow, _drum, AQUA, Vector3(.069*s,0,0), Vector3(.062,.022,.062), SIDE)
+		_piece(elbow, _block, IVORY, Vector3(0,-.14,0), Vector3(.132,.206,.148))
+		_piece(elbow, _drum, PETROL, Vector3(0,-.224,0), Vector3(.147,.046,.158))
+		_piece(wrist, _block, DARK, Vector3(0,-.033,0), Vector3(.117,.116,.144))
+		_piece(wrist, _block, AQUA, Vector3(.06*s,-.05,0), Vector3(.015,.025,.089))
+		_piece(wrist, _block, TRIM, Vector3(-.052*s,-.106,0), Vector3(.04,.098,.064),Vector3(0,0,-s*.14))
+		for z: float in [-.045,.045]:
+			_piece(fingers, _block, IVORY, Vector3(.039*s,-.044,z), Vector3(.045,.117,.048))
+			_piece(fingers, _block, DARK, Vector3(.02*s,-.103,z), Vector3(.067,.043,.048))
 	else:
 		_piece(arm, _ball, PETROL, Vector3(0,-.151,0), Vector3(.164,.463,.177))
 		_piece(arm, _ball, IVORY, Vector3(0,-.032,0), Vector3(.19,.221,.209))
 		_piece(arm, _drum, AMBER, Vector3(0,-.113,0), Vector3(.173,.051,.185))
-		_piece(arm, _block, IVORY, Vector3(0,-.42,-.048), Vector3(.151,.246,.167), Vector3(.38,0,0))
-		_piece(arm, _drum, BRASS, Vector3(0,-.53,-.094), Vector3(.157,.061,.161), Vector3(.38,0,0))
-		_piece(arm, _ball, DARK, Vector3(0,-.612,-.12), Vector3(.14,.184,.152))
-		_piece(arm, _ball, PETROL, Vector3(-.052*s,-.599,-.166), Vector3(.076,.117,.08))
+		_piece(elbow, _ball, DARK, Vector3.ZERO, Vector3.ONE*.168)
+		_piece(elbow, _block, IVORY, Vector3(0,-.125,0), Vector3(.157,.198,.169))
+		_piece(elbow, _drum, BRASS, Vector3(0,-.214,0), Vector3(.17,.065,.174))
+		_piece(elbow, _drum, LIGHT, Vector3(0,-.236,0), Vector3(.174,.012,.178))
+		_piece(wrist, _ball, DARK, Vector3(0,-.032,0), Vector3(.125,.165,.166))
+		_piece(wrist, _block, PETROL, Vector3(.048*s,-.046,0), Vector3(.04,.098,.124))
+		_piece(wrist, _ball, TRIM, Vector3(-.054*s,-.072,-.064), Vector3(.071,.122,.067), Vector3(.38,0,0))
+		for j in 4:
+			var z := (j-1.5)*.039
+			var knuckle := wrist if j == 0 else fingers
+			var tip := Vector3(.015*s,-.13 if j == 0 else -.045,z)
+			_piece(knuckle, _block, TRIM, tip, Vector3(.056,.119-j*.008,.037))
 		_piece(hip, _ball, PETROL, Vector3(0,-.187,0), Vector3(.208,.565,.246))
 		_piece(hip, _block, TRIM, Vector3(.084*s,-.208,.014), Vector3(.068,.158,.164))
 		_piece(knee, _ball, DARK, Vector3(0,-.119,0), Vector3(.18,.443,.204))
@@ -245,54 +298,182 @@ func _limbs(s: float) -> void:
 	_piece(foot, _block, PETROL, Vector3(0,-.008,-.043), Vector3(.18,.121,.291))
 	_piece(foot, _block, IVORY, Vector3(0,-.013,-.144), Vector3(.182,.095,.122))
 
-func _process(delta: float) -> void:
-	if _head == null:
+# A successful interaction makes the actor reach and their companion glance over.
+func acknowledge(target := Vector3.INF) -> void:
+	_use = 1.05
+	_focus = target
+
+func listen() -> void:
+	_answer = 1.6
+
+func arrive() -> void:
+	_was_visible = false
+	_stride = 0.
+	_hold = 0.
+	_use = 0.
+	_answer = 0.
+	_idle = 0.
+	_attention = 0.
+	_focus = Vector3.INF
+	_aim = Vector2.ZERO
+	_sky = Vector2.ZERO
+
+func pose(delta: float, motion: Vector3, look: Vector2, viewer: Vector3, ground: RefCounted, grip: Vector3, response := Vector3.ZERO) -> void:
+	if not visible:
+		arrive()
 		return
-	if visible and not _was_visible and not down:
-		_hello = 2.2
-	_was_visible = visible
+	var joining := not _was_visible
+	if joining:
+		rotation.y = look.x
+		kneel = float(down)
+		_hello = 0. if down or grip.is_finite() else 2.2
+		_pitch = look.y
+		_was_visible = true
+		_hold = float(grip.is_finite())
+	var turn := angle_difference(rotation.y,look.x)
 	_time += delta
 	_hello = maxf(0,_hello-delta)
-	_nod = maxf(0,_nod-delta)
-	_stride = move_toward(_stride, clampf(absf(speed)/1.65,0,1), delta*5)
-	_phase += delta * clampf(absf(speed)*5.4/scale.y, 4, 19 if _robot else 14)
-	var breath := sin(_time*2.3) * (1.0-_stride)
-	var reach := .275 * _stride
-	var step := sin(_phase)
-	kneel = move_toward(kneel,1.0 if down else 0.0,delta*2.0)
-	var drop := .44*kneel + .8 - sqrt(.64 - reach*reach*step*step)
-	_body.position.y = .9 - drop + .006*breath
-	_body.rotation.x = -0.68*kneel
-	_body.rotation.y = .095*step*_stride
-	_body.rotation.z = .028*cos(_phase)*_stride
-	_head.rotation.x = lerpf(clampf(pitch,-.84,.84),-.6,kneel) + .018*breath
-	_head.rotation.y = -.075*step*_stride + .055*sin(_time*1.35)*(1.0-_stride)
-	var idle := (1.0-_stride)*(1.0-kneel)
-	var greeting := smoothstep(0,.4,_hello)*smoothstep(0,.42,2.2-_hello)*idle
-	_head.rotation.x -= .2*sin(PI*_nod/.55)*(1-kneel)
-	_head.rotation.z = .14*greeting
+	_use = maxf(0,_use-delta)
+	_answer = maxf(0,_answer-delta)
+	_hold = move_toward(_hold,float(grip.is_finite()),delta*4.)
+	kneel = move_toward(kneel,float(down),delta*2.)
+	var local := basis.inverse()*Vector3(motion.x,0,motion.z)
+	var distance := local.length()
+	var speed := distance/maxf(delta,.001)
+	_stride = move_toward(_stride,sqrt(clampf((speed-.04)/1.45,0.,1.)),delta*7.)
+	if distance > .0001:
+		_direction = _direction.lerp(local/distance,1.-exp(-24.*delta))
+	_phase = fposmod(_phase+distance/(1.64*maxf(.25,_stride)),1.)
+	_pitch = lerpf(_pitch,look.y,1.-exp(-20.*delta))
+	if speed > .1 or absf(turn) > .06 or absf(_pitch-look.y) > .03 or _use > 0. or down:
+		_idle = 0.
+	else:
+		_idle += delta
+	_plant(ground)
+	# A forward boot takes the opposite arm with it, also in reverse.
+	var step := -sin(TAU*(_phase-.18))*_stride*_direction.z
+	var rest := (1.-_stride)*(1.-kneel)
+	var use := smoothstep(0,.38,_use)*smoothstep(0,.28,1.05-_use)*(1.-kneel)
+	var work := maxf(use,_hold)*(1.-kneel)
+	var wave := smoothstep(0,.48,_hello)*smoothstep(0,.5,2.2-_hello)*rest*(1.-work)
+	var free := rest*(1.-work)*(1.-wave)
+	var breath := sin(_time*2.3)*rest
+	var wonder := response.length()*free*smoothstep(.3,1.,_idle)
+	if wonder > 0.:
+		var shoal := response.rotated(Vector3.UP,-rotation.y)
+		var upward := _angles(shoal).clamp(Vector2(-.65,.28),Vector2(.65,.66))
+		_sky = _sky.lerp(upward,1.-exp(-6.*delta))
+	_body.position.y = _hips[0].position.y+.009*breath+.035*wonder
+	var aim := Vector2(0,_pitch)
+	var target := grip if grip.is_finite() else _focus
+	if work > 0 and target.is_finite():
+		var to := to_local(target)-Vector3.UP*1.33
+		# Don't flip the reach from arm to arm as a grip passes behind us.
+		to.z = minf(to.z,-.14)
+		aim = _angles(to)
+		aim.x = clampf(aim.x,-1.18,1.18)
+	_aim = _aim.lerp(aim,1. if joining else 1.-exp(-16.*delta))
+	_body.rotation.x = -.67*kneel-.09*_stride-.16*use
+	_body.rotation.y = .105*step+.32*_aim.x*work
+	_body.rotation.z = .035*step+.055*wave+.04*wonder
+	_look(delta,viewer,turn,free,wave,wonder,work)
+	for i in 2:
+		_gesture(i,step,breath,wave,work,wonder)
+
+func _angles(v: Vector3) -> Vector2:
+	return Vector2(atan2(-v.x,-v.z),atan2(v.y,Vector2(v.x,v.z).length()))
+
+func _look(delta: float, viewer: Vector3, turn: float, free: float, wave: float, wonder: float, work: float) -> void:
+	var to := to_local(viewer)-Vector3.UP*1.62
+	var other := _angles(to)
+	# Keep deliberate looks readable. Glance over briefly when nearby and
+	# resting, on greeting or when the viewer has just used something.
+	var glance := fmod(_idle,9.7)
+	var interest := smoothstep(2.7,3.3,glance)*(1.-smoothstep(4.6,5.2,glance))
+	interest = maxf(wave,free*maxf(interest,smoothstep(0,.52,_answer)))
+	interest *= (1.-smoothstep(4.,9.,to.length()*scale.y))*(1.-smoothstep(1.38,2.05,absf(other.x)))
+	_attention = lerpf(_attention,interest,1.-exp(-7.*delta))
+	var gaze := Vector2(clampf(turn,-.52,.52),_pitch).lerp(other,_attention)
+	gaze = gaze.lerp(_sky,wonder*.8).lerp(_aim,work)
+	gaze = gaze.clamp(Vector2(-1.,-.86),Vector2(1.,.86))
+	var nod := .23*sin(PI*clampf(_use/.62,0.,1.))+.15*sin(PI*clampf(_answer/.66,0.,1.))
+	_head.rotation.x = lerpf(gaze.y-_body.rotation.x-nod,-.5,kneel)
+	_head.rotation.y = (gaze.x-_body.rotation.y)*(1.-kneel)
+	_head.rotation.z = .16*wave-.19*_attention+.13*wonder+.03*sin(_time*1.36)*free
 	if _robot:
-		# Two short eyelid movements in a longer irregular cycle.
 		var cycle := fmod(_time,8.7)
 		var blink := minf(absf(cycle-2.4),minf(absf(cycle-6.2),absf(cycle-6.5)))
-		for eye in _eyes:
-			eye.scale.y = lerpf(.1,1.0,smoothstep(0,.096,blink))*(1.0-.88*kneel)
-			eye.position.y = .014*sin(_time*1.4)*idle
-		_antenna.rotation.z = -.23+.075*sin(_phase)*_stride+.13*greeting*sin(_time*10)
-		_antenna.rotation.x = .1*sin(_time*2.3)-.35*kneel
+		for i in 2:
+			var eye := _eyes[i]
+			eye.scale.y = lerpf(.1,1.,smoothstep(0,.096,blink))*(1.-.88*kneel)*(1.+.26*wonder)
+			eye.position.x = .095*(2*i-1)-.043*gaze.x
+			eye.position.y = .032*gaze.y
+		_antenna.rotation.z = -.23+.075*sin(TAU*_phase)*_stride+.19*wave*sin(_time*10.)+.23*wonder
+		_antenna.rotation.x = .1*sin(_time*2.3)-.35*kneel+.42*nod
+
+func _gesture(i: int, step: float, breath: float, wave: float, work: float, wonder: float) -> void:
+	var s := float(i*2-1)
+	var hello := wave if i == 1 else 0.
+	var right := 1.-smoothstep(.14,.47,_aim.x)
+	var pointing := right if i == 1 else 1.-right
+	var support := 1.-smoothstep(.35,.85,absf(_aim.x))
+	var reach := work*lerpf(pointing,maxf(pointing,support),_hold)
+	var flutter := sin(10.*_hello)
+	var swing := -s*step*.54-.22*_stride+.04*breath
+	var bend := .28+.55*_stride+.065*breath+.62*kneel
+	var point := 1.41+clampf(_aim.y,-.74,.65)
+	_arms[i].rotation = Vector3(lerpf(swing,point,reach)+.36*hello,
+		clampf(.77*_aim.x+s*.26,-1.1,1.1)*reach,
+		s*(.11+.027*breath+.19*wonder+1.32*hello))
+	_elbows[i].rotation = Vector3(lerpf(bend,.44,reach)+.25*wonder,0,(1.24+.22*flutter)*hello)
+	_hands[i].rotation = Vector3(.17*wonder,-s*(1.28*hello+.52*reach),.36*flutter*hello)
+	var curl := .29+.16*breath+.32*_stride+.6*reach
+	_fingers[i].rotation.z = -s*minf(.99,curl)*(1.-hello)*(.62 if _robot else 1.)
+
+# Work in model space so the two skeletons share link lengths. The planted
+# sole travels backwards exactly one metre per metre walked. Only the return
+# stroke lifts the toe. Measure the floor relative to the smoothed root so a
+# rising deck doesn't feed its unsmoothed network height into the legs.
+func _plant(ground: RefCounted) -> void:
+	var center := Vector2(position.x,position.z)
+	var level: float = ground.height(center) if ground else 0.
+	var pelvis := .885-.44*kneel
+	var ankles: Array[Transform3D] = []
 	for i in 2:
-		var s := float(i*2-1)
-		var forward := s*step*reach
-		var lift := maxf(0,s*cos(_phase)) * .115 * _stride
-		var down := .8 - drop - lift
-		# Equal-length links form an isosceles triangle to the ankle.
-		var bend := acos(clampf(Vector2(forward,down).length()/.8,0,1))
-		_hips[i].position.y = .9 - drop
-		_hips[i].rotation.x = atan2(forward,down) + bend
-		_knees[i].rotation.x = -2*bend
-		_feet[i].rotation.x = -_hips[i].rotation.x + 2*bend
-		_arms[i].rotation.x = -s*step*_stride*.51 + .032*breath
-		_arms[i].rotation.z = s*(.075+.026*breath)
-		if i == 1:
-			_arms[i].rotation.z += greeting*(2.28+.27*sin(10*_hello))
-			_arms[i].rotation.x += greeting*.29
+		var t := fposmod(_phase+i*.5,1.)
+		var swing := clampf((t-.36)/.64,0.,1.)
+		var travel := .18-minf(t,.36)+.36*smoothstep(0.,1.,swing)
+		var lift := .16*sin(PI*swing)*_stride
+		var foot := Vector3(_hips[i].position.x,0,0)+_direction*travel*1.64*_stride
+		# Shorter lateral steps keep one boot from passing through the other.
+		var s := 2*i-1
+		foot.x = s*maxf(.11,s*foot.x)
+		var sole := _sole(ground,center,level,foot)
+		sole.origin.y += lift
+		ankles.append(sole)
+		var dx := sole.origin.x-_hips[i].position.x
+		pelvis = minf(pelvis,sole.origin.y+sqrt(.626-dx*dx-sole.origin.z*sole.origin.z))
+	for i in 2:
+		var hip := _hips[i]
+		hip.position.y = pelvis
+		var offset := ankles[i].origin-hip.position
+		var bend := acos(clampf(offset.length()/.8,0.,1.))
+		hip.basis = Basis(Quaternion(Vector3.DOWN,offset.normalized()))*Basis(Vector3.RIGHT,bend)
+		_knees[i].rotation.x = -2.*bend
+		_feet[i].basis = (hip.basis*_knees[i].basis).inverse()*ankles[i].basis
+
+func _sole(ground: RefCounted, center: Vector2, level: float, foot: Vector3) -> Transform3D:
+	var sole := Transform3D(Basis.IDENTITY,foot)
+	if ground:
+		var p := center+Vector2(foot.x,foot.z).rotated(-rotation.y)*scale.y
+		var dx := Vector2(.09,0).rotated(-rotation.y)*scale.y
+		var dz := Vector2(0,.14).rotated(-rotation.y)*scale.y
+		var h: float = (ground.height(p)-level)/scale.y
+		var rise: float = (ground.height(p+dz)-ground.height(p-dz))/(.28*scale.y)
+		var bank: float = (ground.height(p+dx)-ground.height(p-dx))/(.18*scale.y)
+		# Beyond a platform edge the other surface may be a storey below.
+		if absf(h) < .38 and absf(rise) <= 1.1 and absf(bank) <= 1.1:
+			sole.origin.y = h
+			sole.basis = Basis(Quaternion(Vector3.UP,Vector3(-bank,1,-rise).normalized()))
+	sole.origin += sole.basis.y*.1
+	return sole
