@@ -7,6 +7,11 @@ const Aerie = preload("res://aerie.gd")
 const Rain = preload("res://rain.gd")
 const Silk = preload("res://silk.gd")
 const Wing = preload("res://wing.gd")
+const Wake = preload("res://wake.gd")
+const Ear = preload("res://cochlea.gd")
+const Springs = preload("res://springs.gd")
+const Eclipse = preload("res://eclipse.gd")
+const Resonance = preload("res://resonance.gd")
 const DT := 1./60.
 var view: Display
 
@@ -161,11 +166,41 @@ func held_props() -> void:
 	carry("silk",s,s.checkpoint(),outward)
 	var r := Rain.new()
 	r.tug = true
-	carry("rain",r,PackedVector2Array([Rain.FRUIT,Rain.splice(1)]),[Vector2.RIGHT,Vector2.ZERO])
+	carry("rain",r,PackedVector2Array([Rain.FRUIT,Rain.splice(1)]),[Vector2.RIGHT])
 	r.tug = false
 	r.stage = 2
 	r.hauling = 1
-	carry("rain",r,PackedVector2Array([Rain.vine(1),Rain.hook(1)]),[Vector2.DOWN,Vector2.ZERO])
+	carry("rain",r,PackedVector2Array([Rain.vine(1),Rain.hook(1)]),[Vector2.DOWN])
+
+	var wake := Wake.new()
+	wake.first = Wake.FORK
+	wake.last = Wake.FORK
+	carry("wake",wake,PackedVector2Array([Vector2(15,-4),Vector2(16,4)]),[Vector2.LEFT])
+	wake = Wake.new()
+	wake.stage = Wake.DUSK
+	wake.hauling = true
+	carry("wake",wake,PackedVector2Array([Vector2(-25,-5),Vector2(-16,4)]),[Vector2.UP])
+	var ear := Ear.new()
+	carry("cochlea",ear,PackedVector2Array([Ear.rail(Ear.HORN,-2),Ear.stop(Ear.CANAL,1)]),[Vector2.RIGHT])
+	var springs := Springs.new()
+	springs.held = true
+	var pair := PackedVector2Array([Vector2(-2,-4.03),Springs.OLD])
+	springs.tick(pair)
+	carry("springs",springs,pair,[Vector2.UP])
+	var eclipse := Eclipse.new()
+	eclipse.towing = true
+	pair = PackedVector2Array([Eclipse.point(.224,Eclipse.HUMAN),Eclipse.point(-1,Eclipse.ROBOT)])
+	eclipse.tick(pair)
+	carry("eclipse",eclipse,pair,[Vector2.UP])
+	var heart := Resonance.new()
+	heart.carrying = 3
+	carry("resonance",heart,PackedVector2Array([Resonance.bed(0,2),Resonance.bed(1,0)]),[Vector2.DOWN,Vector2.UP])
+	heart.stage = 2
+	heart.carrying = 0
+	heart.shield = 1
+	heart.lure = 3
+	heart.healed = 2
+	carry("resonance",heart,PackedVector2Array([Resonance.nest(1),Resonance.nest(3)]),[Vector2.DOWN])
 
 func prop_offset(g: RefCounted, holder: int) -> Vector3:
 	var art = view.echoes.art
@@ -176,6 +211,34 @@ func prop_offset(g: RefCounted, holder: int) -> Vector3:
 		return art.bobbins[holder].position-eye
 	if g is Silk:
 		return art.ends[holder].position-eye
+	if g is Wake:
+		if g.hauling:
+			assert(eye.x-art.baffle.position.x > 1.4)
+			return art.baffle.position-eye
+		return art.bell.position-eye
+	if g is Ear:
+		# The rail curves away from our straight walk.
+		return art.horn.position-art.at(Ear.rail(Ear.HORN,eye.x),Display.Body.EYES[0])
+	if g is Springs:
+		for m in [art.rail,art.swell,art.paths[0],art.paths[1]]:
+			assert(is_equal_approx(art.cuff.position.z,m.get_shader_parameter("front")))
+		return art.cuff.position-eye
+	if g is Eclipse:
+		# Measure in the holder's polar frame, ignoring changes in radius.
+		var u := Eclipse.unit(Vector2(eye.x,eye.z))
+		var grip: Vector3 = art.grip.global_position
+		assert(absf(art.shade.get_shader_parameter("azimuth")-atan2(-grip.z,-grip.x)) < .0001)
+		assert(art.rays[1].visible == (1.5-u > Eclipse.HALF))
+		assert(art.petals[1].visible == view.net.passage.open(1))
+		return art.frame(u).inverse()*grip-Vector3(-Eclipse.HUMAN,eye.y,0)
+	if g is Resonance:
+		if g.stage == 2:
+			var beam: Node3D = view.echoes.beam
+			var end := beam.to_global(Vector3.BACK*.5)
+			assert(Vector2(end.x,end.z).distance_to(Vector2(eye.x,eye.z)) < .0001)
+			return view.echoes.bubble.position-eye
+		var cell: Vector3 = view.echoes.carriers[holder].position
+		return cell-eye-Vector3.UP*.13*sin(view.echoes.time*3)
 	if g.tug:
 		var fruit: Vector3 = art.fruit.get_child(0).position
 		assert(is_equal_approx(fruit.x,3.5*art.films[2].get_shader_parameter("bend")))
@@ -193,7 +256,7 @@ func carry(region: String, g: RefCounted, players: PackedVector2Array, direction
 	var drift := 0.
 	for frame in range(frames+1):
 		if frame:
-			for i in 2:
+			for i in directions.size():
 				players[i] = g.move(players[i],directions[i]*4.4*DT,i)
 			g.tick(players)
 			if frame%3 == 0:
@@ -205,7 +268,7 @@ func carry(region: String, g: RefCounted, players: PackedVector2Array, direction
 			assert(view.net.positions == authoritative)
 			if frame%3 == 0:
 				assert(view.net.passage.snapshot() == g.snapshot())
-		for i in (1 if g is Rain else 2):
+		for i in directions.size():
 			var offset := prop_offset(g,i)
 			if not frame:
 				offsets.append(offset)

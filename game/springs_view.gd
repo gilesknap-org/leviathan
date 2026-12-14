@@ -10,6 +10,7 @@ const VOICES := [
 const DOCKS := ["the grille","the near bud","the fork","the far bud","the last stop by the folded gate"]
 var data: Springs
 var role: int
+var rendered_players := PackedVector2Array()
 var positions := PackedVector2Array()
 var art := preload("res://springs_art.gd").new()
 var thump := AudioStreamPlayer.new()
@@ -46,7 +47,8 @@ func build(state: Springs, player: int) -> void:
 func update(delta: float, players: PackedVector2Array) -> void:
 	positions = players.duplicate()
 	var before := int(art.time*.91)
-	art.update(data,delta)
+	var human := players[0] if rendered_players.is_empty() else rendered_players[0]
+	art.update(data,delta,human.y)
 	var beat := int(art.time*.91)
 	if beat != before and (data.stage < 3 or beat%4 != 3):
 		thump.pitch_scale = 1.+data.cuff*.00095

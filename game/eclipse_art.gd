@@ -587,18 +587,23 @@ func build() -> void:
 	city(rng)
 	bake()
 
-func update(data: E, delta: float) -> void:
+func update(data: E, delta: float, players := PackedVector2Array()) -> void:
 	time += delta
-	reflector.basis = frame(data.mirror*.01)
-	shade.set_shader_parameter("azimuth",data.mirror*.01*E.ARC)
+	var mirror := data.mirror*.01
+	if data.towing and not players.is_empty():
+		mirror = clampf(E.unit(players[0]),0.,E.LIMIT*.01)
+	reflector.basis = frame(mirror)
+	shade.set_shader_parameter("azimuth",mirror*E.ARC)
 	grip.basis = Basis(UP,.56)*Basis(Vector3.BACK,PI*.5 if data.towing else .0)
 	for i in E.BUDS:
+		# Clip the light at the visible rim. Walkable petals follow the server.
+		var overhead: bool = data.stage < 3 and i != 8 and absf(i+.5-mirror) > E.HALF+.000001
 		var out := data.open(i)
 		petals[i].visible = out
 		buds[i].visible = not out
-		caught[i].visible = out and data.stage < 3 and (data.overhead(i) or data.stray(i))
+		caught[i].visible = out and data.stage < 3 and (overhead or data.stray(i))
 		if rays.has(i):
-			rays[i].visible = data.overhead(i)
+			rays[i].visible = overhead
 		if leaks.has(i):
 			leaks[i].visible = data.stray(i)
 	for j in 2:

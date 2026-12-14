@@ -22,6 +22,7 @@ const LINK := [
 var art := preload("res://eclipse_art.gd").new()
 var data: E
 var role: int
+var rendered_players := PackedVector2Array()
 var positions := PackedVector2Array()
 var hint := 0
 var hint_time := 0.
@@ -72,7 +73,7 @@ func update(delta: float, players: PackedVector2Array) -> void:
 		if last >= 0 and out and not art.petals[i].visible:
 			notes[E.BUDS.find(i)].play()
 		context.append(out)
-	art.update(data,delta)
+	art.update(data,delta,players if rendered_players.is_empty() else rendered_players)
 	story_time -= delta
 	hint_time -= delta
 	if before != context:

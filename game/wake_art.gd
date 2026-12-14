@@ -489,7 +489,8 @@ func preview(w: Wake, players: PackedVector2Array, path: PackedVector3Array) -> 
 	if baffle.visible:
 		var grip := w.side(w.stage,Wake.PIVOT if w.bed == Wake.LOOSE else Wake.BEDS[w.bed])
 		if w.hauling:
-			grip = players[0]+Vector2(-.9,0)
+			# The curved slats sweep 1.1 m from the pivot as the panel turns.
+			grip = players[0]+Vector2(-1.55,0)
 		baffle.position = at(grip,Wake.height(grip))
 		baffle.rotation.y = clampf((grip.x+25.)*.45,-1.,1.)
 	# Follow the bubbles from either seat out to the actual outlet.

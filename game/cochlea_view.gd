@@ -13,6 +13,7 @@ const WALLS := ["ivory","rose","green"]
 const PERIOD := 2.4
 var data: Ear
 var role: int
+var rendered_players := PackedVector2Array()
 var positions := PackedVector2Array()
 var art := preload("res://cochlea_art.gd").new()
 var last := PackedInt32Array()
@@ -110,7 +111,8 @@ func mix_sound(delta: float) -> void:
 
 func update(delta: float, players: PackedVector2Array) -> void:
 	positions = players.duplicate()
-	art.update(data,players,role,delta)
+	var human := players[0] if rendered_players.is_empty() else rendered_players[0]
+	art.update(data,players,role,delta,human.x)
 	mix_sound(delta)
 	remaining -= delta
 	elapsed += delta

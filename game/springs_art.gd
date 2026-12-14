@@ -1,5 +1,6 @@
 extends "res://springs_life.gd"
 
+const Body = preload("res://body.gd")
 const Springs = preload("res://springs.gd")
 var cuff: Node3D
 var bridge: Node3D
@@ -9,6 +10,7 @@ var buds: Array[Node3D] = []
 var paths: Array[ShaderMaterial] = []
 var drifters: Array[Node3D] = []
 var little: Node3D
+var child := 0.
 var swell: ShaderMaterial
 var rail: ShaderMaterial
 var time := 0.
@@ -287,7 +289,7 @@ func build() -> void:
 			part(self,bone,center+dir.z*1.42,Vector3(.25,.24,.43),dir)
 	flush()
 
-func update(data: Springs, delta: float) -> void:
+func update(data: Springs, delta: float, human_z: float) -> void:
 	time += delta
 	var rhythm := time*.91
 	# Three strong contractions and a gap, audible as well as visible.
@@ -296,7 +298,7 @@ func update(data: Springs, delta: float) -> void:
 	reunion = minf(1.,reunion+delta*.68) if data.nested else 0.
 	return_flow.set_shader_parameter("beat",rhythm)
 	return_flow.set_shader_parameter("restored",reunion)
-	var front := -.1*data.cuff
+	var front := clampf(human_z,-24.,0.) if data.held else -.1*data.cuff
 	cuff.position.z = front
 	cuff.rotation.z = -.13 if data.held else 0.
 	for m: ShaderMaterial in [rail,swell]:
@@ -317,7 +319,7 @@ func update(data: Springs, delta: float) -> void:
 		valves[i].rotation.x = move_toward(valves[i].rotation.x,angle,delta*6.) if delta else angle
 		buds[i].scale = Vector3.ONE*((1. if awake else .47)+beat*(.31 if awake or open and aligned else .04))
 		var trained := (data.learned & 1)+(data.learned >> 1)
-		var power := (1.-.22*data.cuff/60.) if i==0 else .14+.16*trained+.48*data.cuff/240.
+		var power := (1.+.22*front/6.) if i==0 else .14+.16*trained-.48*front/24.
 		if data.nested:
 			power = .57 if i==0 else 1.
 		skins[i].set_shader_parameter("warmth",power)
@@ -329,12 +331,15 @@ func update(data: Springs, delta: float) -> void:
 		pet.scale = Vector3.ONE*(.87 if awake else .52)
 		shadows[i].position = Vector3(4.57,.013,-6.-12.*i)
 		shadows[i].scale = Vector3.ONE*.53
+	# The hand can outrun the warmth. Follow the allowed distance around the bow.
+	child = lerpf(child,data.child,Body.motion_blend(delta))
+	var cradle := Springs.bow(-18.+child*.1)
 	little.visible = data.stage >= 2
-	little.position = at(data.cradle(),1.03+.085*sin(time*2.4))+Vector3.RIGHT*.92
-	little.rotation.y = .62*cos(data.child*PI/120.)
+	little.position = at(cradle,1.03+.085*sin(time*2.4))+Vector3.RIGHT*.92
+	little.rotation.y = .62*cos(child*PI/Springs.SPAN)
 	little.scale = Vector3.ONE*(.73 if data.leading or data.nested else .88)
 	shadows[2].visible = little.visible
-	shadows[2].position = at(data.cradle()+Vector2(.92,0),.023)
+	shadows[2].position = at(cradle+Vector2(.92,0),.023)
 	shadows[0].visible = reunion<.2
 	if data.nested:
 		var guardian := drifters[0]

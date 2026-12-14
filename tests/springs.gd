@@ -146,7 +146,17 @@ func views() -> bool:
 		check(not view.caption().begins_with("HINT"),"Stale guidance")
 		view.request_hint()
 		check(view.caption().contains("take"),"Next legal step")
-		game.apply(PackedInt32Array([2,0,3,3,60,0,120,1,0]))
+		game.apply(PackedInt32Array([2,0,3,3,60,0,118,1,0]))
+		view.update(0,game.checkpoint())
+		var z := view.art.little.position.z
+		check(is_equal_approx(z,game.cradle().y),"Rejoin on bow")
+		game.child = 120
+		for frame in 3:
+			view.update(1./60.,game.checkpoint())
+			var next := view.art.little.position.z
+			check(next > z and next-z < .06,"Stepped escort")
+			check(is_equal_approx(next,view.art.shadows[2].position.z),"Detached shadow")
+			z = next
 		players = game.checkpoint()
 		view.update(.1,players)
 		check(view.art.bridge.visible and view.art.little.visible,"Missing return")

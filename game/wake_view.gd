@@ -25,6 +25,7 @@ const LINK := [
 ]
 var w: Wake
 var role: int
+var rendered_players := PackedVector2Array()
 var art := preload("res://wake_art.gd").new()
 var players := PackedVector2Array()
 var context := []
@@ -67,7 +68,7 @@ func build(state: Wake, player: int) -> void:
 
 func update(delta: float, positions: PackedVector2Array) -> void:
 	players = positions.duplicate()
-	art.perform(w,players,delta)
+	art.perform(w,players if rendered_players.is_empty() else rendered_players,delta)
 	remaining -= delta
 	var next := [w.stage,w.last,w.misses,w.voices,w.first,w.parked,w.bed,w.hauling,
 		w.prints[0],w.prints[1],w.run > 0,w.sheltered(players[0]),w.sheltered(players[1])]

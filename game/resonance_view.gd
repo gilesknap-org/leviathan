@@ -12,6 +12,7 @@ const ROLES := ["Human","Robot"]
 const COLORS := [Color("ffbd67"),Color("69ffea")]
 var data: Game
 var role: int
+var rendered_players := PackedVector2Array()
 var art := Art.new()
 var map := Control.new()
 var players := PackedVector2Array()
@@ -215,10 +216,11 @@ func update(delta: float, positions: PackedVector2Array) -> void:
 	if before != data.snapshot():
 		_changed()
 	art.animate(delta,data)
+	var holders := players if rendered_players.is_empty() else rendered_players
 	# Once the lure takes, the ward shines through the spring to the far bed.
 	beam.visible = data.stage == 2 and data.lure >= 0
 	if beam.visible:
-		var origin := players[data.warder()]
+		var origin := holders[data.warder()]
 		var offset := origin-Game.CENTER
 		bubble.position = point(origin)
 		beam.position = point(Game.CENTER,.52)
@@ -228,7 +230,7 @@ func update(delta: float, positions: PackedVector2Array) -> void:
 	for i in 2:
 		echoes[i].scale = Vector3.ONE*(.83+.23*sin(art.clock*TAU-i*.7))
 		carriers[i].visible = bool(data.carrying & ~data.planted & (1<<i))
-		carriers[i].position = point(players[i],2.36+.13*sin(time*3))
+		carriers[i].position = point(holders[i],2.36+.13*sin(time*3))
 		if data.farewell & (1<<i):
 			gifts[i].position.y = minf(8,gifts[i].position.y+delta)
 	for i in 9:

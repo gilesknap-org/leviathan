@@ -485,7 +485,7 @@ func build() -> void:
 	instrument()
 	flush()
 
-func update(data: Ear, players: PackedVector2Array, role: int, delta: float) -> void:
+func update(data: Ear, players: PackedVector2Array, role: int, delta: float, human_x: float) -> void:
 	time += delta
 	if data.stage != previous_stage:
 		phase = 0. if previous_stage>=0 else 1.
@@ -529,7 +529,7 @@ func update(data: Ear, players: PackedVector2Array, role: int, delta: float) -> 
 		var curtain := curtains[i]
 		var goal := 1. if data.felt==i else .105
 		curtain.scale.y = move_toward(curtain.scale.y,goal,delta*2.) if delta else goal
-	var cart := clampf(players[0].x,-8.,8.) if data.pins[0]<0 else Ear.axis(data.pins[0])
+	var cart := clampf(human_x,-8.,8.) if data.pins[0]<0 else Ear.axis(data.pins[0])
 	horn.position = at(Ear.rail(Ear.HORN,cart),.21)-Z*1.9+X*.98
 	horn.scale = Vector3.ONE*.65
 	horn.visible = not bridge.visible
