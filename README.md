@@ -6,6 +6,8 @@ A first-person adventure for two people on separate PCs. A human and a robot exp
 
 [Quick start](QUICKSTART.md) covers Linux and Windows, hosting and controls. Try one chapter with `./play-preview.sh` on Linux or add `--preview` to the server command for two PCs. The preview keeps separate progress and roles. Calibration starts by default. The story server connects 20 chapters with 19 continuous walks and rides. Both players must reach the next chapter before it starts.
 
+Use `--server --story --playtest` for a shared break after chapter one. See [LAN beta distribution](beta/README.md) for versioned archives, address configuration and the download site.
+
 For a standalone walk with a local companion, see [The Sunward Eye](game/labs/vista/README.md). Start as either visitor or switch viewpoints during the walk.
 
 The score changes as the pair separate and reunite. Room acoustics affect footsteps and nearby sounds. Music recedes for listening puzzles. The campaign supports optional [AI-generated story voice](STORY_VOICE.md) with subtitles and a separate volume control.
