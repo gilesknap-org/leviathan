@@ -607,6 +607,7 @@ func _process(delta: float) -> void:
 	stats.text = "%s    /    %s    /    %d fps" % [NAMES[i], device, Engine.get_frames_per_second()]
 	var key := controls.binding(4 if pad<0 else 6)
 	var response := Vector3.ZERO
+	var preview_complete: bool = net.preview and net.passage.victory
 	if echoes:
 		# Attach props to the visible pair. Prompts and hints use server positions.
 		if "rendered_players" in echoes:
@@ -614,7 +615,8 @@ func _process(delta: float) -> void:
 			echoes.rendered_players[other] = Vector2(partner.position.x,partner.position.z)
 		echoes.update(delta, net.positions)
 		_fit_signs()
-		narration.text = "" if net.preview and net.passage.victory else echoes.caption()
+		narration.text = "" if preview_complete else echoes.caption()
+		stats.visible = not preview_complete
 		stats.text = "Hint   " + controls.binding(5 if pad<0 else 7)
 		if pad < 0 or JOY_BUTTON_DPAD_UP not in controls.keys.slice(6):
 			stats.text += "       Find partner   " + ("Middle mouse" if pad < 0 else "D-pad up")
@@ -630,7 +632,7 @@ func _process(delta: float) -> void:
 	stats.text += "       Settings   " + ("Esc" if pad < 0 else "Start")
 	if adjusting:
 		hud.text = ""
-	elif net.preview and net.passage.victory:
+	elif preview_complete:
 		hud.text = "Preview complete    ·    %s then Disconnect, or close this window" % ("Esc" if pad < 0 else "Start")
 	elif Time.get_ticks_msec() < save_warning_until:
 		hud.text = "Settings applied but could not save your profile."

@@ -125,7 +125,8 @@ func player() -> void:
 		await physics_frame
 		assert(net.passage == grove and grove.victory and net.votes == 0)
 		if frame > 5:
-			assert(view.hud.text.begins_with("Preview complete") and view.narration.text.is_empty())
+			assert(view.hud.visible and view.hud.text.begins_with("Preview complete"))
+			assert(not view.stats.visible and view.narration.text.is_empty())
 	assert(net.positions[role] == position and net.last_sync > last_sync)
 	print("PREVIEW COMPLETE ",role)
 	main.shutdown()
