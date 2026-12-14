@@ -472,8 +472,8 @@ func trails(w: Wing, travel: float) -> void:
 		for marker: MeshInstance3D in lips[path]:
 			var lit := idx >= 0 or (i < 3 and path in Wing.paths(i) and Wing.fits(path,w.ends(i)))
 			marker.material_override = pearl if lit else bronze
-			marker.scale.y = 1.53+.23*sin(time*3.) if lit else .34
-			marker.position.y = Wing.RISE*floorf(-marker.position.z/Wing.PITCH)+(.99 if lit else .74)
+			marker.scale.y = .38+.06*sin(time*3.) if lit else .34
+			marker.position.y = Wing.RISE*floorf(-marker.position.z/Wing.PITCH)+(.72 if lit else .74)
 
 func sails(p: Vector3, i: int) -> void:
 	for j in flock.size():

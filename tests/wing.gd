@@ -187,6 +187,9 @@ func views(role: int) -> void:
 	w.tick(pair)
 	view.update(.1,pair)
 	check(view.art.wakes[Wing.CLEFT].visible and not view.art.wakes[Wing.OUTSIDE].visible,"wrong trail")
+	for marker: MeshInstance3D in view.art.lips[Wing.CLEFT]:
+		var top: float = marker.position.y+marker.scale.y*marker.mesh.radius
+		check(top < Wing.RISE+view.art.Body.EYES[1],"sill hides the flight from Robot")
 	for j in Wing.FLIGHT:
 		w.tick(pair)
 	pair[role] = Wing.NEST

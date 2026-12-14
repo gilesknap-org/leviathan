@@ -196,7 +196,7 @@ func goal(role: int, players: PackedVector2Array) -> Vector2:
 		return Vector2(clampf(r+.87,.52,LIMIT*.01),HUMAN)
 	for j in 2:
 		var u: float = WELLS[j]+.5
-		if not (caps & (1<<j)) and r < u+1.:
+		if not (caps & (1<<j)) and (j == 1 or r < u+1.):
 			return Vector2(u,POCKET-.68)
 	return Vector2(8.55,ROBOT)
 

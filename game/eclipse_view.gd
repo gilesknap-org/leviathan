@@ -106,6 +106,8 @@ func exact() -> String:
 		return "Human, cross the arrival shelf to the brass rail beside the chipped wheel."
 	if positions[1].length() < E.ROBOT-E.WIDTH:
 		return "Robot, go back past the chipped wheel. Take the low arch on the outer walk."
+	if r >= 6 and not data.caps & 2:
+		return "Robot, go back to the second brass shelter and swing the second cap."
 	if data.use_now(1,positions):
 		return "Robot, swing the little cap across to cut the light ahead."
 	if data.use_now(0,positions):

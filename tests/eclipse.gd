@@ -181,6 +181,21 @@ func test_view(view: View, role: int) -> void:
 					check(art.leaks[i].visible == side,"wrong aperture")
 				var p := E.point(i+.5,R)
 				check(art.petals[i].visible == d.valid(p,1) and art.buds[i].visible == (vertical or side),"light and floor disagree")
+	for u in [6.5,6.75,6.98]:
+		d.stage = 2
+		d.caps = 1
+		d.mirror = E.LIMIT
+		pair = PackedVector2Array([E.point(6.6,H),E.point(u,R)])
+		d.tick(pair)
+		check(d.open(6) and not d.open(7),"missed cap setup")
+		view.update(.1,pair)
+		for tier in 3:
+			view.request_hint()
+		check(view.caption().contains("go back") and view.caption().contains("second cap"),"missed cap hint")
+		check(d.goal(1,pair).x == 5.5,"missed cap target")
+		var copy := E.new()
+		copy.apply(d.snapshot())
+		check(solve(copy,pair.duplicate(),role),"return to second cap")
 	d.stage = 3
 	view.update(.1,d.checkpoint())
 	check(art.stair.visible and not art.daylight.visible,"transformation")

@@ -16,6 +16,7 @@ func check(ok: bool, message: String) -> void:
 func run() -> void:
 	footing()
 	orders()
+	release_locks()
 	chart()
 	fork_routes()
 	for role in 2:
@@ -48,6 +49,25 @@ func restore(game: Helm) -> Helm:
 	for i in 2:
 		check(copy.valid(copy.checkpoint()[i],i),"unsafe checkpoint")
 	return copy
+
+func release_locks() -> void:
+	for role in 2:
+		for value in range(-2,3) if role == 0 else range(1,4):
+			var game := Helm.new()
+			var p := game.checkpoint()
+			p[role] = Helm.station(role,value)
+			check(game.interact(role,p),"lock rail")
+			if game.suggest()[role] == value:
+				continue
+			p[role] = game.move(p[role],Vector2.DOWN*7,role)
+			check(not Helm.on_rail(p[role],role),"leave rail")
+			for frame in 300:
+				var a := game.probe(role,p)
+				if a.z:
+					check(game.interact(role,p),"release from rail")
+					break
+				p[role] = game.move(p[role],Vector2(a.x,a.y)*4.4/60.,role)
+			check(not game.set_mask,"stranded away from locked rail")
 
 func orders() -> void:
 	var game := Helm.new()

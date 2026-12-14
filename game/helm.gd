@@ -232,6 +232,8 @@ func probe(role: int, players: PackedVector2Array) -> Vector3:
 				return Vector3.ZERO
 			if on_rail(p,role):
 				return Vector3(0,0,1)
+			var back := p.direction_to(waypoint(role,p,target))
+			return Vector3(back.x,back.y,0)
 	if locked & (1<<role):
 		return Vector3.ZERO
 	if p.distance_to(target) < .25:
