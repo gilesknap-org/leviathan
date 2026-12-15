@@ -345,7 +345,11 @@ func refuge(shelter: Material) -> void:
 func update(data: Passage, role: int, players: PackedVector2Array, delta: float) -> void:
 	time += delta
 	for i in 4:
-		markers[i].visible = i<data.counts[1-role]
+		if markers.size() == 8:
+			markers[i].visible = i<data.counts[0]
+			markers[i+4].visible = i<data.counts[1]
+		else:
+			markers[i].visible = i<data.counts[1-role]
 		var bloom := flowers[i]
 		bloom.visible = i<data.defeated
 		bloom.scale = Vector3.ONE*(move_toward(bloom.scale.x,1.,delta*1.36) if bloom.visible else .01)

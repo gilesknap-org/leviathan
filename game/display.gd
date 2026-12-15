@@ -1,5 +1,6 @@
 extends Node3D
 
+signal switch_requested
 signal quit_requested(exit_code: int)
 
 const Session = preload("res://session.gd")
@@ -8,6 +9,7 @@ const Companion = preload("res://companion.gd")
 const Pulse = preload("res://pulse.gd")
 const NAMES := ["Human", "Robot"]
 var net: Session
+var solo_looks := [Vector2.ZERO,Vector2.ZERO]
 var shore := preload("res://shore.gd").new()
 const Echoes = preload("res://echoes.gd")
 var echoes: Node3D
@@ -412,6 +414,26 @@ func play() -> void:
 	if controls.window_focused and not adjusting and not wait_for_click:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	look = net.angles[net.role]
+	_setup_partner()
+
+func switch_to(session: Session) -> void:
+	if session == net:
+		return
+	solo_looks[net.role] = look
+	net.sounded.disconnect(_note)
+	net = session
+	net.sounded.connect(_note)
+	look = solo_looks[net.role]
+	echoes.change_role(net.passage,net.role)
+	remove_child(partner)
+	partner.queue_free()
+	_setup_partner()
+	camera.rotation = Vector3(look.y,look.x,0)
+	locate_until = 0
+	walked = 0.
+	partner_walked = 0.
+
+func _setup_partner() -> void:
 	partner = Companion.new()
 	add_child(partner)
 	partner.setup(1-net.role)
@@ -520,6 +542,7 @@ func _enter_region() -> void:
 		else:
 			add_child(atrium)
 		echoes = Echoes.new()
+		echoes.solo = net.solo
 		atrium.add_child(echoes)
 		if staged:
 			echoes.landing = staged.landing
@@ -655,6 +678,18 @@ func _note(i: int, played_string := -1) -> void:
 	last_note = ["Amber • low tone", "Jade • high tone"][i]
 	note_until = Time.get_ticks_msec() + 1400
 
+func _switch_key() -> int:
+	for code in [KEY_TAB,KEY_Q,KEY_R,KEY_F,KEY_C,KEY_V,KEY_T]:
+		if code not in controls.keys.slice(0,6):
+			return code
+	return KEY_TAB
+
+func _switch_pad() -> int:
+	for code in [JOY_BUTTON_X,JOY_BUTTON_LEFT_SHOULDER,JOY_BUTTON_RIGHT_SHOULDER]:
+		if code not in controls.keys.slice(6):
+			return code
+	return JOY_BUTTON_X
+
 func _input(event: InputEvent) -> void:
 	if not controls.window_focused:
 		return
@@ -696,6 +731,16 @@ func _input(event: InputEvent) -> void:
 		_mouse_look(event.relative)
 	if not event.is_pressed() or event.is_echo():
 		return
+	if net.solo and not net.passage.victory:
+		var keyboard := false
+		if event is InputEventKey and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			keyboard = (event.physical_keycode if event.physical_keycode else event.keycode) == _switch_key()
+		if keyboard or (event is InputEventJoypadButton and event.button_index == _switch_pad()):
+			if keyboard:
+				pad = -1
+			get_viewport().set_input_as_handled()
+			switch_requested.emit()
+			return
 	if event is InputEventMouseButton:
 		if wait_for_click:
 			if event.button_index == MOUSE_BUTTON_LEFT:
@@ -894,6 +939,9 @@ func _process(delta: float) -> void:
 		stats.text = "Hint   " + controls.binding(5 if pad<0 else 7)
 		if pad < 0 or JOY_BUTTON_DPAD_UP not in controls.keys.slice(6):
 			stats.text += "       Find partner   " + ("Middle mouse" if pad < 0 else "D-pad up")
+		if net.solo:
+			var button := OS.get_keycode_string(_switch_key()) if pad < 0 else str(controls.PAD_NAMES[_switch_pad()])
+			stats.text = "%s     /     [ %s ] Switch to %s       %s" % [NAMES[i],button,NAMES[other],stats.text]
 		score.set_stage(Session.Campaign.music(net.chapter,net.passage.stage),listening)
 		score.set_context(region, camera.position, partner.position, partner.visible)
 		var swell := pulse.update(camera.position,listening or story_voice.playing,net.pulse_time())
@@ -933,7 +981,7 @@ func _process(delta: float) -> void:
 	elif echoes:
 		hud.text = echoes.prompt(net.positions,key)
 		if net.solo:
-			hud.text = preload("res://solo.gd").prompt(net.passage,net.positions[0],key,hud.text)
+			hud.text = preload("res://solo.gd").prompt(net.passage,i,net.positions[i],key,hud.text)
 	elif Time.get_ticks_msec() < note_until:
 		hud.text = last_note
 	elif net.tuned == 3:

@@ -9,6 +9,50 @@ func check(condition: bool) -> void:
 func _initialize() -> void:
 	run.call_deferred()
 
+# Take over Robot at the arch and let Human solve the left side.
+func switch_at_arch(main: Node) -> void:
+	var view = main.view
+	view.process_mode = Node.PROCESS_MODE_INHERIT
+	var robot = main.solo.robot
+	var tab := InputEventKey.new()
+	tab.physical_keycode = KEY_TAB
+	tab.pressed = true
+	tab.alt_pressed = true
+	root.push_input(tab)
+	check(view.net == main.net)
+	tab.alt_pressed = false
+	root.push_input(tab)
+	check(view.net == robot and view.echoes.role == 1)
+	check(main.solo.companion == main.net)
+	await process_frame
+	await process_frame
+	view.process_mode = Node.PROCESS_MODE_DISABLED
+	check("Switch to Human" in view.stats.text and "jade" in view.hud.text)
+	var p = robot.passage
+	for i in 1800:
+		await physics_frame
+		if p.stage == 2:
+			break
+		var target := Vector2(1.5,-10)
+		if robot.predicted.y < -9.7:
+			target = p.LIFTS[1] if not p.lifted else Vector2(1.5,-26)
+		if p.lifted and robot.predicted.y < -25.6:
+			target = p.PLATES[1 if p.opened < 2 else 3]
+		robot.control(robot.predicted.direction_to(target),Vector2.ZERO)
+	check(p.stage == 2 and p.opened == 4)
+	var button := InputEventJoypadButton.new()
+	button.pressed = true
+	button.button_index = JOY_BUTTON_X
+	view.process_mode = Node.PROCESS_MODE_INHERIT
+	root.push_input(button)
+	check(view.net == main.net and view.echoes.role == 0)
+	check(main.solo.companion == robot)
+	await process_frame
+	await process_frame
+	view.process_mode = Node.PROCESS_MODE_DISABLED
+	check("Switch to Robot" in view.stats.text)
+	print("SOLO SWITCH COMPLETE")
+
 func run() -> void:
 	var main := preload("res://main.tscn").instantiate()
 	root.add_child(main)
@@ -35,6 +79,7 @@ func run() -> void:
 	check(host.keys[0] != host.keys[1] and host.keys[0].length() == 32)
 	# Replace only the test player's keyboard with ordinary network controls.
 	main.view.process_mode = Node.PROCESS_MODE_DISABLED
+	var swap := OS.has_environment("SOLO_SWITCH")
 	for i in 12000:
 		await physics_frame
 		var p = human.passage
@@ -43,6 +88,7 @@ func run() -> void:
 		if i % 600 == 0:
 			print("FLOW ",host.positions," ",p.snapshot())
 		if p.victory:
+			check(not swap)
 			check(j.choice() == j.STAR and j.lines[0] == 1 and j.lines[1] == -1)
 			main.view.process_mode = Node.PROCESS_MODE_INHERIT
 			await process_frame
@@ -59,6 +105,10 @@ func run() -> void:
 			OS.delay_msec(300)
 			print("SOLO COMPLETE")
 			return
+		if swap and p.stage == 1:
+			swap = false
+			await switch_at_arch(main)
+			continue
 		if not j.active or j.joined():
 			main._probe_story()
 			continue

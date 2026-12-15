@@ -27,6 +27,7 @@ var line := ""
 var line_until := 0
 var data: Passage
 var role: int
+var solo := false
 const ARCHIVE := "ARCHIVE   /   Iri. I taught her to call my name when she was afraid. I never taught her when to stop."
 const ARCHIVE_SECONDS := 14.
 var archive_left := 0.
@@ -73,14 +74,23 @@ func inscription(pos: Vector3, text: String, color: Color, size := 36) -> Label3
 func point(p: Vector2, y: float) -> Vector3:
 	return Vector3(p.x,y,p.y)
 
+func change_role(state: Passage, player: int) -> void:
+	data = state
+	role = player
+	last_count = data.counts[role]
+	hint = -1
+	hint_until = 0
+
 func build(state: Passage, player: int) -> void:
 	data = state
 	role = player
 	add_child(mechanism)
-	mechanism.build(data,shelter,role)
+	mechanism.build(data,shelter,-1 if solo else role)
 	for i in 4:
 		var p := data.key_position(role,i)
 		inscription(point(p,2.0),Passage.NAMES[i],PALETTE[role],36)
+		if solo:
+			inscription(point(data.key_position(1-role,i),2.0),Passage.NAMES[i],PALETTE[1-role],36)
 		var s := 1 if i%2==0 else -1
 		var rune := inscription(Vector3(s*1.8,1.39,Passage.CROSS[i]+.45),str(i+1),PALETTE[i%2],66)
 		rune.billboard = BaseMaterial3D.BILLBOARD_DISABLED
@@ -94,6 +104,7 @@ func build(state: Passage, player: int) -> void:
 	plaque = inscription(sign_pos,"FOR THE " + receiver + "\n" + "  ·  ".join(code),PALETTE[1-role],51)
 	plaque.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 	plaque.visibility_range_end = 28
+	plaque.visible = not solo
 	plaque.modulate.a = 0.
 	aid = piece(TorusMesh.new(),Vector3.ZERO,Vector3.ONE,PALETTE[1-role],2.0)
 	aid.visible = false
@@ -177,6 +188,10 @@ func guidance() -> String:
 			"Both walk off the front of the boat to the far edge of the landing."][hint]
 	match data.stage:
 		0:
+			if solo:
+				return ["Follow the name at the bottom of the screen.",
+					"Human plays on the left. Robot plays on the right.",
+					"Stand beside the named reed and use it. Your partner plays the other part."][hint]
 			var other := 1-role
 			var next := data.counts[other]
 			var clue := "Ask %s for word %d. Play that name on your side." % [ROLES[other],data.counts[role]+1]

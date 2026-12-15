@@ -4,7 +4,7 @@ Extract the ZIP for each PC. Use the same build on both. No engine installation 
 
 ## Try one chapter
 
-If your ZIP includes `SOLO.md`, you can play First Breath alone as Human with a local Robot. Run `./play-solo.sh` on Linux or open `play-solo.cmd` on Windows. Each run starts fresh and leaves shared saves alone.
+If your ZIP includes `SOLO.md`, you can play First Breath alone with a local partner. Switch characters with Tab or controller X. Run `./play-solo.sh` on Linux or open `play-solo.cmd` on Windows. Each run starts fresh and leaves shared saves alone.
 
 ### Two-player preview
 

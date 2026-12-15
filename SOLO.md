@@ -4,17 +4,23 @@ Extract the game first. Run `./play-solo.sh` on Linux or double-click
 `play-solo.cmd` on Windows. If Linux lost the execute bits, run
 `chmod +x Leviathan.x86_64 play-solo.sh` once.
 
-You play Human in one window. Robot is a local, rule-based partner.
+You start as Human. Press **Tab** or **X on the controller** to switch
+between Human and Robot at any time during play. The top-left prompt shows
+the current character and switch button. If a binding conflicts, use the
+alternative shown there. The other character plays automatically.
 No account, Internet connection, second PC or external AI service is needed.
 
-- Follow Robot's words at the bottom of the screen. Find the named reed on
-  your left and use the displayed interaction button. Robot plays its own side.
-- Stand on the near amber disc while Robot goes under the arch. Take the left
-  discs beyond it. In the feeding vault, watch for your turn to mark or
-  dislodge. Stand on the centre rib to shield you both while Robot acts.
-- Choose Moon or Star yourself. Use either wheel. Robot follows your choice
-  and releases the other line. Board together, then walk to the far edge
-  of the landing until **End of solo demo** appears.
+- Follow the words at the bottom of the screen. Human plays the amber reeds
+  on the left and Robot plays the jade reeds on the right. A partner who has
+  finished their four notes waits for you.
+- Human stands on the near amber disc while Robot goes under the arch to
+  the jade disc. Then take turns on the glowing discs. The prompt tells
+  you whose turn it is.
+- In the feeding vault, watch for your turn to mark or dislodge. Stand on
+  the centre rib to shield you both while your partner acts.
+- Choose Moon or Star yourself. Use either wheel. Your partner follows your
+  choice and releases the other line. Board together, then walk to the far
+  edge of the landing until **End of solo demo** appears.
 
 Close the window or choose Quit in settings. Each run starts chapter one
 fresh. The host and both players use loopback within one process. Closing
@@ -29,7 +35,8 @@ From source, put Godot 4.5.1 on PATH as `godot` or set `GODOT` to the
 Linux executable. Use the same launcher from the repository root.
 Run `tests/solo.sh` on Linux to exercise the launcher with a headless
 source build, real ENet peers, scripted Human inputs, Star and the right
-wheel, campaign file sentinels and shutdown checks. To run the same checks on an extracted Linux beta,
+wheel, campaign file sentinels and shutdown checks. Set `SOLO_SWITCH=1` to take over Robot at the arch
+and switch back after the discs. To run the same checks on an extracted Linux beta,
 use `BUILD=/path/to/Leviathan.x86_64 tests/solo.sh`. The test wraps the
 launcher’s binary to add headless mode and the scripted player.
 

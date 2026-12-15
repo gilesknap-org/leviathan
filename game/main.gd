@@ -60,6 +60,7 @@ func _ready() -> void:
 		view.quit_requested.connect(shutdown)
 	if solo:
 		solo.start(net)
+		view.switch_requested.connect(func(): view.switch_to(solo.swap(view.net)))
 	elif view and args.has("--join-local"):
 		# The two-window launcher uses each window's normal menu identity.
 		view.address.text = "127.0.0.1"
