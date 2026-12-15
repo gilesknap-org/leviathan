@@ -32,6 +32,7 @@ func _ready() -> void:
 	shore.flyover = true
 	add_child(shore)
 	shore.hide()
+	craft.grain = shore.finish.get_shader_parameter("grain")
 	add_child(craft)
 	add_child(camera)
 	camera.current = true
@@ -39,7 +40,7 @@ func _ready() -> void:
 	add_child(key)
 	key.rotation_degrees = Vector3(-32,142,0)
 	key.light_color = Color("ffd39b")
-	key.light_energy = 1.25
+	key.light_energy = .94
 	sky.shader = preload("orbit.gdshader")
 	sky.set_shader_parameter("cloud",shore.finish.get_shader_parameter("grain"))
 	orbit.sky = Sky.new()
@@ -48,11 +49,15 @@ func _ready() -> void:
 	orbit.background_mode = Environment.BG_SKY
 	orbit.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	orbit.ambient_light_color = Color("91b7da")
-	orbit.ambient_light_energy = .34
+	orbit.ambient_light_energy = .27
+	orbit.ssao_enabled = true
+	orbit.ssao_intensity = 1.65
+	orbit.ssao_radius = .48
+	orbit.tonemap_exposure = .79
 	orbit.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	orbit.tonemap_mode = Environment.TONE_MAPPER_ACES
 	orbit.glow_enabled = true
-	orbit.glow_bloom = .045
+	orbit.glow_bloom = .021
 	orbit.glow_intensity = .8
 	_build_ribs()
 	_overlay()
@@ -65,7 +70,7 @@ func _ready() -> void:
 	AudioServer.set_bus_volume_db(0,linear_to_db(maxf(master,.001)))
 	var voice: float = prefs.get_value("settings","voice_volume",.8)
 	crew.volume_db = linear_to_db(maxf(voice,.00001))
-	score.volume_db = -3.
+	score.volume_db = -4.5
 	score.stream = preload("first_light.ogg")
 	crew.stream = preload("crew.ogg")
 	add_child(score)
@@ -191,7 +196,10 @@ func frame(t: float, delta: float) -> void:
 	shore.visible = surface
 	key.visible = not surface
 	camera.environment = null if surface else orbit
+	for i in craft.turbine.size():
+		craft.turbine[i].rotation.z = t*(2*i-1)*2.5
 	var exterior := t < 14. or (t>=66. and t<77.) or (t>=124. and t<129.) or t>=135.
+	key.light_energy = 1.18 if exterior else .56
 	craft.cabin.visible = not exterior
 	craft.hull.visible = exterior
 	if surface:
@@ -209,30 +217,34 @@ func _flyby(t: float) -> void:
 	var u := t/14.
 	var range_to_ship := lerpf(31.,7.,u)
 	var angle := lerpf(.22,1.13,u)
+	var lead := lerpf(.28,-.135,u)
 	if t>=66.:
 		u = (t-66.)/11.
 		range_to_ship = lerpf(8.,21.,u)
 		angle = lerpf(-1.54,-.44,u)
+		lead = lerpf(-.21,.22,u)
 	if t>=124.:
 		u = (t-124.)/15.
 		range_to_ship = 12.+sin(u*PI)*9.
 		angle = lerpf(-.62,.56,u)
+		lead = .06*sin(u*PI)
 	craft.hull.position = Vector3.ZERO
 	craft.hull.rotation = Vector3(-.25*smoothstep(100.,127.,t),angle,.13*sin(t*.4))
-	_shot(Vector3(0,range_to_ship*.16,range_to_ship),Vector3(-range_to_ship*.105,0,0),43.,-.18+.08*u)
+	_shot(Vector3(0,range_to_ship*.16,range_to_ship),Vector3(range_to_ship*lead,0,0),43.,-.18+.08*u)
 
 func _bridge(t: float) -> void:
-	var drift := .12*sin(t*.3)
+	var drift := .095*sin(t*.3)
+	var push := .065*cos(t*.39)
 	if t < 21. or (t>=31. and t<39.) or (t>=108. and t<114.):
-		_shot(Vector3(.12+drift,1.6,-1.16),Vector3(0,1.51,0),66.)
+		_shot(Vector3(.07+drift,1.6,-1.16),Vector3(0,1.51,0),66.)
 	elif (t>=45. and t<53.) or (t>=89. and t<97.) or (t>=114. and t<119.):
-		_shot(Vector3(drift,1.39,-.10),Vector3(0,1.15,-1.26),41.)
+		_shot(Vector3(drift,1.46,-.14),Vector3(0,1.34,-1.26),36.)
 	elif (t>=24. and t<31.) or (t>=57. and t<60.) or (t>=62. and t<66.) or (t>=82. and t<86.) or (t>=102. and t<108.) or (t>=120. and t<124.):
-		_shot(Vector3(-.39+drift,1.45,-.81),Vector3(.68,1.38,.04),30.)
+		_shot(Vector3(-.39+drift,1.45,-.81+push),Vector3(.68,1.38,.04),30.)
 	elif t>=129. or (t>=96. and t<102.):
 		_shot(Vector3(drift,1.78,1.58),Vector3(0,1.49,-1.8),54.,.05*sin(t))
 	else:
-		_shot(Vector3(.34+drift,1.59,-.87),Vector3(-.73,1.55,0),36.)
+		_shot(Vector3(.34+drift,1.59,-.87+push),Vector3(-.73,1.55,0),36.)
 
 func _landfall(t: float) -> void:
 	var breath := smoothstep(147.,154.,t)-smoothstep(156.,164.,t)

@@ -18,6 +18,11 @@ The 36 opening lines and the replacement readings use the local Supertonic 3
 setup below. Human retains the M1/M4/M3 blend. Robot uses F4/F2 (74/26%)
 with a 54 Hz modulation and a short delayed double. The opening has no narrator.
 
+Render the full waveform at the sample rate reported by the synthesiser
+(44.1 kHz for this model). Resample to 24 kHz before trimming silence or
+placing cues. Leave at least 100 ms of silence after each phrase. Check
+the words against the script as well as the timing and levels.
+
 ## Permissions and production
 
 - [Supertone Inc., Supertonic 3](https://huggingface.co/Supertone/supertonic-3/tree/3cadd1ee6394adea1bd021217a0e650ede09a323) © 2026. Verified the ONNX files, configuration, voice presets and licence against the publisher's file hashes for this revision.

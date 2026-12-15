@@ -17,6 +17,12 @@ func check(ok: bool, problem: String) -> void:
 
 func run() -> void:
 	root.add_child(voice)
+	var opening := preload("res://opening/crew.ogg")
+	for line in preload("res://opening/dialogue.gd").LINES:
+		check_phrase(opening,line[0],line[1],line[3])
+	for cue in preload("res://opening/landfall.gd").CUES.values():
+		var clip := load(cue[1]) as AudioStreamOggVorbis
+		check_phrase(clip,0.,clip.get_length(),cue[0])
 	var packaged := "--packaged" in OS.get_cmdline_user_args()
 	var full := "--full" in OS.get_cmdline_user_args()
 	var collections := []
@@ -65,6 +71,24 @@ func run() -> void:
 	voice.free()
 	await create_timer(.3).timeout
 	quit(int(failures > 0))
+
+# A truncated reading can still have the expected length and peak level.
+# Each solo phrase should contain speech and finish with a clean silence.
+func check_phrase(clip: AudioStreamOggVorbis, start: float, end: float, text: String) -> void:
+	var rate := AudioServer.get_mix_rate()
+	var playback := clip.instantiate_playback()
+	playback.start(start)
+	var frames := playback.mix_audio(1.,roundi((end-start)*rate))
+	playback.stop()
+	var last := -1
+	var peak := 0.
+	for i in frames.size():
+		var sample := absf(frames[i].x)
+		if sample > .004:
+			last = i
+		peak = maxf(peak,sample)
+	check(peak > .08 and peak < .95, "Speech level " + text)
+	check(last > frames.size()*.45 and last < frames.size()-.055*rate, "Speech ending " + text)
 
 # Decode every recording, including the imported Vorbis data in each pack.
 func levels(path: String, clip: AudioStreamOggVorbis) -> void:

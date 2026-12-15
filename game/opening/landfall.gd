@@ -5,13 +5,13 @@ const CUES := {
 	"FLIGHT LOG   /   We were following a distress call. Then the ground drew breath.":
 		["HUMAN   /   The signal is coming from beyond those doors. See if we can get them open.","res://opening/landfall_00.ogg"],
 	"ROBOT   /   I can feel her breathing through the floor.":
-		["ROBOT   /   Feel that through your boots? The arch is part of the leviathan.","res://opening/landfall_01.ogg"],
+		["ROBOT   /   Feel that through your boots? The arch is part of the Leviathan.","res://opening/landfall_01.ogg"],
 	"HUMAN   /   It moved. All that weight, and we barely touched it.":
 		["HUMAN   /   The two of us, lifting a rib that size. Wait till I tell my sister.","res://opening/landfall_02.ogg"],
 	"BIOSCAN   /   Something is feeding here.":
-		["ROBOT   /   Something is feeding on the leviathan. Look at the four red patches.","res://opening/landfall_03.ogg"],
+		["ROBOT   /   Something is feeding on the Leviathan. Look at the four red patches.","res://opening/landfall_03.ogg"],
 	"ROBOT   /   Did you feel that too? She drew a breath, right under our feet.":
-		["ROBOT   /   A full breath. The leviathan can breathe freely again.","res://opening/landfall_04.ogg"],
+		["ROBOT   /   A full breath. The Leviathan can breathe freely again.","res://opening/landfall_04.ogg"],
 	"ROBOT   /   She’s lost. Can we make her a light her family will see?":
 		["ROBOT   /   See that little flier? She's lost her flock. Let's give her a light they can follow.","res://opening/landfall_05.ogg"],
 	"HUMAN   /   My sister and I cut moons from old maps. We hung them in our window.":
