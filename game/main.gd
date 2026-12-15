@@ -3,6 +3,7 @@ extends Node
 const Passage = preload("res://passage.gd")
 const Session = preload("res://session.gd")
 var solo: Node
+var opening: Node
 var net := Session.new()
 var args := {}
 var view: Node
@@ -29,6 +30,14 @@ func _ready() -> void:
 		add_child(solo)
 		# All three multiplayer roots see the same relative RPC path, Session.
 		solo.add_peer("Human",net)
+		# Keep the simulation stopped until the film ends. Neither peer can
+		# advance a puzzle or use a checkpoint while the player is watching.
+		opening = load("res://opening/arrival.gd").new()
+		add_child(opening)
+		await opening.finished
+		opening.queue_free()
+		opening = null
+		await get_tree().process_frame
 	else:
 		net.name = "Session"
 		add_child(net)

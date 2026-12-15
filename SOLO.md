@@ -4,6 +4,11 @@ Extract the game first. Run `./play-solo.sh` on Linux or double-click
 `play-solo.cmd` on Windows. If Linux lost the execute bits, run
 `chmod +x Leviathan.x86_64 play-solo.sh` once.
 
+The opening film runs for 3 minutes 16 seconds. Press **Space** or controller
+**Start** to pause and resume. Press **Esc** or controller **B** to skip.
+You can watch the film again by restarting the demo. The chapter starts
+after the film ends or you skip it.
+
 You start as Human. Press **Tab** or **X on the controller** to switch
 between Human and Robot at any time during play. The top-left prompt shows
 the current character and switch button. If a binding conflicts, use the

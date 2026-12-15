@@ -133,7 +133,8 @@ func build(state: Passage, player: int) -> void:
 		nests.append(piece(wave,point(Passage.NESTS[i],.04),Vector3(1.63,.13,1.63),Color("9c657f"),.4))
 
 func say(text: String, seconds := 8) -> void:
-	line = text
+	var readings = preload("res://opening/landfall.gd").CUES
+	line = readings[text][0] if solo and readings.has(text) else text
 	line_until = Time.get_ticks_msec()+seconds*1000
 
 func travel_beat() -> int:
@@ -272,7 +273,7 @@ func update(delta: float, players: PackedVector2Array) -> void:
 			"HUMAN   /   Until I found you.",
 			"ROBOT   /   There she goes."
 		][moment])
-	if not finale and (data.victory or (moment == 5 and -players[role].y >= data.journey.END-3.)):
+	if not solo and not finale and (data.victory or (moment == 5 and -players[role].y >= data.journey.END-3.)):
 		finale = true
 		archive_left = ARCHIVE_SECONDS
 	archive_left = maxf(0.,archive_left-delta)

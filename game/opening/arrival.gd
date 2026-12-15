@@ -1,0 +1,265 @@
+extends Node3D
+
+signal finished
+
+const LINES = preload("dialogue.gd").LINES
+const GOLD := Color("ffcf8b")
+const JADE := Color("87f4e0")
+const REVEAL := 139.
+var craft := preload("cutter.gd").new()
+var shore := preload("res://labs/vista/vista.gd").new()
+var camera := Camera3D.new()
+var orbit := Environment.new()
+var sky := ShaderMaterial.new()
+var key := DirectionalLight3D.new()
+var score := AudioStreamPlayer.new()
+var crew := AudioStreamPlayer.new()
+var layer := CanvasLayer.new()
+var iris := ColorRect.new()
+var nameplate := Label.new()
+var caption := Label.new()
+var credit := Label.new()
+var help := Label.new()
+var title := Label.new()
+var time := 0.
+var latency := AudioServer.get_output_latency()
+var paused := false
+var ending := false
+var ribs: Array[Node3D] = []
+
+func _ready() -> void:
+	# Borrow the Sunward Eye set, including its ocean, light and animated eyelid.
+	shore.flyover = true
+	add_child(shore)
+	shore.hide()
+	add_child(craft)
+	add_child(camera)
+	camera.current = true
+	camera.far = 500.
+	add_child(key)
+	key.rotation_degrees = Vector3(-32,142,0)
+	key.light_color = Color("ffd39b")
+	key.light_energy = 1.25
+	sky.shader = preload("orbit.gdshader")
+	sky.set_shader_parameter("cloud",shore.finish.get_shader_parameter("grain"))
+	orbit.sky = Sky.new()
+	orbit.sky.radiance_size = Sky.RADIANCE_SIZE_32
+	orbit.sky.sky_material = sky
+	orbit.background_mode = Environment.BG_SKY
+	orbit.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	orbit.ambient_light_color = Color("91b7da")
+	orbit.ambient_light_energy = .34
+	orbit.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+	orbit.tonemap_mode = Environment.TONE_MAPPER_ACES
+	orbit.glow_enabled = true
+	orbit.glow_bloom = .045
+	orbit.glow_intensity = .8
+	_build_ribs()
+	_overlay()
+	var prefs := ConfigFile.new()
+	prefs.load("user://solo-player.cfg")
+	if prefs.get_value("settings","fullscreen",false):
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+	var master: float = prefs.get_value("settings","volume",80)/100.
+	AudioServer.set_bus_mute(0,master <= 0)
+	AudioServer.set_bus_volume_db(0,linear_to_db(maxf(master,.001)))
+	var voice: float = prefs.get_value("settings","voice_volume",.8)
+	crew.volume_db = linear_to_db(maxf(voice,.00001))
+	score.volume_db = -3.
+	score.stream = preload("first_light.ogg")
+	crew.stream = preload("crew.ogg")
+	add_child(score)
+	add_child(crew)
+	score.finished.connect(_finish)
+	frame(0.,.016)
+	score.play()
+	if voice > 0.:
+		crew.play()
+
+func _build_ribs() -> void:
+	# Sweep two opposing rows of ribs over the sea. Each pair pivots at its root.
+	for n in 8:
+		for side in [-1.,1.]:
+			var rib := Node3D.new()
+			shore.add_child(rib)
+			ribs.append(rib)
+			rib.position = Vector3(side*24.,-6.,31.+n*9.)
+			var bone := preload("res://labs/vista/loom.gd").new()
+			var path := PackedVector3Array([Vector3.ZERO])
+			var widths := PackedFloat32Array([1.75])
+			for i in 14:
+				var a := (i+1)*.092
+				var point := Vector3(-side*19.*(1.-cos(a)),(23.-n*.84)*sin(a),-5.*a)
+				var width := 2.5-.148*i
+				path.append(point)
+				widths.append(width*.59)
+				craft.part(rib,craft.orb,point+Vector3(-side*.43*width,-.19*width,0),Vector3.ONE*.28,JADE,2.)
+				bone.tendon(path,widths,Color(.08,.018,.029),Color(.95,.54,.18),18,0.,.07)
+			bone.mount(rib,shore.finish)
+
+func _label(node: Label, y: int, size: int, color: Color) -> void:
+	layer.add_child(node)
+	node.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	node.position = Vector2(0,y)
+	node.size.x = 1280
+	node.add_theme_font_size_override("font_size",size)
+	node.add_theme_color_override("font_color",color)
+	node.add_theme_color_override("font_outline_color",Color("06111b"))
+	node.add_theme_constant_override("outline_size",5)
+
+func _overlay() -> void:
+	add_child(layer)
+	for y in [0,622]:
+		var bar := ColorRect.new()
+		layer.add_child(bar)
+		bar.color = Color("04090e")
+		bar.position.y = y
+		bar.size = Vector2(1280,98)
+	_label(nameplate,628,15,GOLD)
+	_label(caption,652,23,Color.WHITE)
+	_label(credit,40,14,Color("a9bcc2"))
+	credit.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	credit.position.x = 38
+	credit.text = "AI-generated dialogue"
+	credit.hide()
+	_label(help,40,14,Color("c9dbde"))
+	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	help.position.x = -38
+	_update_help()
+	_label(title,305,60,Color("fff2cb"))
+	title.text = "L E V I A T H A N"
+	layer.add_child(iris)
+	iris.size = Vector2(1280,720)
+
+func _input(event: InputEvent) -> void:
+	if ending or not event.is_pressed() or event.is_echo():
+		return
+	var k: int = event.keycode if event is InputEventKey else -1
+	var b: int = event.button_index if event is InputEventJoypadButton else -1
+	if k == KEY_ESCAPE or b == JOY_BUTTON_B:
+		get_viewport().set_input_as_handled()
+		_finish()
+	elif k == KEY_SPACE or b == JOY_BUTTON_START:
+		get_viewport().set_input_as_handled()
+		paused = not paused
+		score.stream_paused = paused
+		crew.stream_paused = paused
+		_update_help()
+
+func _update_help() -> void:
+	help.text = ("Resume" if paused else "Pause") + "   Space / Start        Skip   Esc / B"
+
+func _finish() -> void:
+	if ending:
+		return
+	ending = true
+	score.stop()
+	crew.stop()
+	finished.emit()
+
+func _process(delta: float) -> void:
+	if not paused and not ending:
+		# Drive cuts from audio time, even when rendering stalls during a shader compile.
+		time = maxf(time,score.get_playback_position()+AudioServer.get_time_since_last_mix()-latency)
+		frame(time,delta)
+
+func _shot(eye: Vector3, subject: Vector3, fov: float, bank := 0.) -> void:
+	camera.position = eye
+	camera.look_at(subject)
+	camera.fov = fov
+	camera.rotate_object_local(Vector3.BACK,bank)
+
+func frame(t: float, delta: float) -> void:
+	var speaker := ""
+	var words := ""
+	for line in LINES:
+		if t >= line[0] and t < line[1]+.68:
+			speaker = line[2]
+			words = line[3]
+			break
+	if caption.text != words:
+		caption.text = words
+		nameplate.visible = not speaker.is_empty()
+		nameplate.text = "H U M A N" if speaker == "H" else "R O B O T"
+		nameplate.add_theme_color_override("font_color",GOLD if speaker == "H" else JADE)
+		credit.visible = nameplate.visible and crew.volume_db > -80.
+	title.modulate.a = smoothstep(167.,169.,t)*(1.-smoothstep(172.,174.,t))
+	var mist := 1.-smoothstep(0.,2.8,absf(t-REVEAL))
+	iris.color = Color("ffe4b6") if mist>0. else Color.BLACK
+	iris.color.a = maxf(mist,1.-smoothstep(2.,7.,t)+smoothstep(190.,195.5,t))
+	var surface := t >= REVEAL
+	shore.visible = surface
+	key.visible = not surface
+	camera.environment = null if surface else orbit
+	var exterior := t < 14. or (t>=66. and t<77.) or (t>=124. and t<129.) or t>=135.
+	craft.cabin.visible = not exterior
+	craft.hull.visible = exterior
+	if surface:
+		_landfall(t)
+		return
+	sky.set_shader_parameter("clock",t)
+	sky.set_shader_parameter("descent",smoothstep(100.,139.,t))
+	if exterior:
+		_flyby(t)
+	else:
+		craft.animate(t,delta,speaker)
+		_bridge(t)
+
+func _flyby(t: float) -> void:
+	var u := t/14.
+	var range_to_ship := lerpf(31.,7.,u)
+	var angle := lerpf(.22,1.13,u)
+	if t>=66.:
+		u = (t-66.)/11.
+		range_to_ship = lerpf(8.,21.,u)
+		angle = lerpf(-1.54,-.44,u)
+	if t>=124.:
+		u = (t-124.)/15.
+		range_to_ship = 12.+sin(u*PI)*9.
+		angle = lerpf(-.62,.56,u)
+	craft.hull.position = Vector3.ZERO
+	craft.hull.rotation = Vector3(-.25*smoothstep(100.,127.,t),angle,.13*sin(t*.4))
+	_shot(Vector3(0,range_to_ship*.16,range_to_ship),Vector3(-range_to_ship*.105,0,0),43.,-.18+.08*u)
+
+func _bridge(t: float) -> void:
+	var drift := .12*sin(t*.3)
+	if t < 21. or (t>=31. and t<39.) or (t>=108. and t<114.):
+		_shot(Vector3(.12+drift,1.6,-1.16),Vector3(0,1.51,0),66.)
+	elif (t>=45. and t<53.) or (t>=89. and t<97.) or (t>=114. and t<119.):
+		_shot(Vector3(drift,1.39,-.10),Vector3(0,1.15,-1.26),41.)
+	elif (t>=24. and t<31.) or (t>=57. and t<60.) or (t>=62. and t<66.) or (t>=82. and t<86.) or (t>=102. and t<108.) or (t>=120. and t<124.):
+		_shot(Vector3(-.39+drift,1.45,-.81),Vector3(.68,1.38,.04),30.)
+	elif t>=129. or (t>=96. and t<102.):
+		_shot(Vector3(drift,1.78,1.58),Vector3(0,1.49,-1.8),54.,.05*sin(t))
+	else:
+		_shot(Vector3(.34+drift,1.59,-.87),Vector3(-.73,1.55,0),36.)
+
+func _landfall(t: float) -> void:
+	var breath := smoothstep(147.,154.,t)-smoothstep(156.,164.,t)
+	for i in ribs.size():
+		var side := -1 if i%2==0 else 1
+		ribs[i].rotation.z = -side*(.13+.26*breath+.018*sin(.7*t+i*.33))
+	shore.clock = t
+	shore.event = t-160.
+	shore.opening = smoothstep(160.,164.,t)
+	shore.gaze = Vector2(.16+.08*sin(t*.45),-.13)
+	shore.pose()
+	if t < 158.:
+		craft.hull.scale = Vector3.ONE*.78
+		var u := (t-139.)/19.
+		var z := 112.-u*65.
+		craft.hull.position = Vector3(2.*sin(t*.52),7.5+breath,z-14.)
+		craft.hull.rotation = Vector3(.04,.11*sin(t*.62),.21*cos(t*.52))
+		_shot(Vector3(5.-6.*u,9.-3.*u,z),Vector3(0,9.+breath*3.,z-30.),51.,-.11+.15*u)
+	elif t < 176.:
+		var u := (t-158.)/18.
+		craft.hull.position = Vector3(12.-26.*u,5.+sin(t*.48),-4.-5.*u)
+		craft.hull.rotation = Vector3(.06,1.17,-.09)
+		craft.hull.scale = Vector3.ONE*.36
+		_shot(Vector3(4.-11.*u,4.+u*3.,14.-12.*u),Vector3(-7.,5.7,-23.),48.-u*8.)
+	else:
+		var u := (t-176.)/20.
+		craft.hull.scale = Vector3.ONE*.36
+		craft.hull.position = Vector3(-1.8,6.-5.5*smoothstep(0.,.78,u),-4.+12.*u)
+		craft.hull.rotation = Vector3(.1*(1.-u),PI+.26*sin(t*.4),.04*sin(t))
+		_shot(Vector3(4.-u*3.,2.8-u,14.),craft.hull.position+Vector3(0,.25,0),44.)

@@ -56,6 +56,36 @@ func switch_at_arch(main: Node) -> void:
 func run() -> void:
 	var main := preload("res://main.tscn").instantiate()
 	root.add_child(main)
+	check(main.opening != null)
+	if main.opening:
+		var film = main.opening
+		check(not main.solo.host and not main.view)
+		check(absf(film.score.stream.get_length()-196.) < .1)
+		check(absf(film.crew.stream.get_length()-196.) < .1)
+		var last_end := 0.
+		for line in film.LINES:
+			check(line[0] > last_end and line[1] > line[0] and line[1] < 196.)
+			last_end = line[1]
+		var key := InputEventKey.new()
+		key.pressed = true
+		key.keycode = KEY_SPACE
+		root.push_input(key)
+		check(film.paused and film.score.stream_paused and film.crew.stream_paused)
+		root.push_input(key)
+		check(not film.paused)
+		film.frame(17.,.016)
+		check("Until we arrive" in film.caption.text)
+		film.frame(169.,.016)
+		check(film.title.modulate.a > .9 and film.shore.visible)
+		if OS.has_environment("SOLO_SWITCH"):
+			key.keycode = KEY_ESCAPE
+			root.push_input(key)
+		else:
+			film.score.seek(195.85)
+			await film.finished
+		await process_frame
+		await process_frame
+		check(not main.opening and main.view)
 	var human = main.net
 	var host = main.solo.host
 	check(human.deadline == 0 and main.solo.robot.deadline == 0)
@@ -73,6 +103,10 @@ func run() -> void:
 	check(human.role == 0 and main.solo.robot.role == 1)
 	check(human.passage.counts[0] == 0 and human.passage.counts[1] == 4)
 	check("Play Wing" in main.view.hud.text)
+	check("beyond those doors" in main.view.echoes.line)
+	for cue in preload("res://opening/landfall.gd").CUES.values():
+		check(main.view.story_voice.catalog.passage.get(cue[0]) == cue[1])
+		check(ResourceLoader.exists(cue[1]))
 	check(main.view.profile_path == "user://solo-player.cfg")
 	check(main.view._save_look())
 	check(human.positions[0] == host.SPAWN[0])

@@ -9,6 +9,7 @@ const Companion = preload("res://companion.gd")
 const Pulse = preload("res://pulse.gd")
 const NAMES := ["Human", "Robot"]
 var net: Session
+var landing_fade: ColorRect
 var solo_looks := [Vector2.ZERO,Vector2.ZERO]
 var shore := preload("res://shore.gd").new()
 const Echoes = preload("res://echoes.gd")
@@ -106,6 +107,14 @@ func start(session: Session, args: Dictionary) -> void:
 	locator.size = Vector2(260, 32)
 	layer.add_child(narration)
 	layer.add_child(story_voice)
+	if net.solo:
+		landing_fade = ColorRect.new()
+		landing_fade.color = Color.BLACK
+		landing_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		landing_fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		layer.add_child(landing_fade)
+		for cue in preload("res://opening/landfall.gd").CUES.values():
+			story_voice.catalog.passage[cue[0]] = cue[1]
 	style_label(narration,18)
 	narration.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	narration.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
@@ -413,6 +422,11 @@ func play() -> void:
 	stats.show()
 	if controls.window_focused and not adjusting and not wait_for_click:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if landing_fade:
+		layer.move_child(landing_fade,-1)
+		var fade := create_tween()
+		fade.tween_property(landing_fade,"modulate:a",0.,1.2)
+		fade.tween_callback(landing_fade.queue_free)
 	look = net.angles[net.role]
 	_setup_partner()
 

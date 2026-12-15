@@ -8,6 +8,16 @@ Hints and changing captions immediately interrupt speech. When one reading cuts 
 
 The score dips by 4 dB under speech and returns gradually. Listening puzzles keep their quieter score and reduce speech to 70% of the chosen level. Footsteps, spatial effects and puzzle instruments keep their own levels.
 
+## Solo opening playtest
+
+First Breath uses an original stereo score and a separate English dialogue track.
+The film takes its timing from the score. Captions stay visible with speech muted.
+The solo chapter uses 12 replacement readings. Co-op keeps its existing recordings.
+
+The 36 opening lines and the replacement readings use the local Supertonic 3
+setup below. Human retains the M1/M4/M3 blend. Robot uses F4/F2 (74/26%)
+with a 54 Hz modulation and a short delayed double. The opening has no narrator.
+
 ## Permissions and production
 
 - [Supertone Inc., Supertonic 3](https://huggingface.co/Supertone/supertonic-3/tree/3cadd1ee6394adea1bd021217a0e650ede09a323) © 2026. Verified the ONNX files, configuration, voice presets and licence against the publisher's file hashes for this revision.

@@ -13,7 +13,7 @@ var skin := Loom.new()
 var glass := Loom.new()
 var rng := RandomNumberGenerator.new()
 
-func build(parent: Node3D, finish: Material, lens: Material) -> void:
+func build(parent: Node3D, finish: Material, lens: Material, flyover := false) -> void:
 	rng.seed = 403
 	orbit()
 	cheek()
@@ -23,7 +23,7 @@ func build(parent: Node3D, finish: Material, lens: Material) -> void:
 	scutes()
 	skin.mount(parent,finish)
 	skin = Loom.new()
-	horizon()
+	horizon(flyover)
 	skin.mount(parent,finish).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	glass.mount(parent,lens)
 	spores(parent,finish)
@@ -170,7 +170,7 @@ func garden() -> void:
 			skin.tendon([p,p+Vector3.UP*h],[.044,.014],TEAL,BONE,6,.133)
 			skin.bead(p+Vector3.UP*h,Vector3(.067,.104,.067),HONEY,7,.133)
 
-func horizon() -> void:
+func horizon(flyover: bool) -> void:
 	# The tapering spine surfaces again in the distance. Its dorsal sails
 	# share the same bend, but the spacing opens up towards the tail.
 	for index in 3:
@@ -199,6 +199,8 @@ func horizon() -> void:
 		skin.tendon(path,widths,INK,TEAL,16,0.,.07)
 	for i in 3:
 		fluke(Vector3(53+i*8,-6,-44-i*9), 33.-i*7., i)
+	if flyover:
+		return
 	fluke(Vector3(15,-6,46), 48., 0)
 	fluke(Vector3(-5,-6,56), 31., 1)
 

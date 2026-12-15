@@ -20,6 +20,7 @@ var buddy := Companion.new()
 var eyes := Vector2.ZERO
 var clock := 0.
 var event := -1.
+var flyover := false
 var following := true
 var entered := false
 var gaze := Vector2(.21,-.16)
@@ -44,7 +45,7 @@ func _ready() -> void:
 	lens.shader = preload("eye.gdshader")
 	for paint in [finish,lens]:
 		paint.set_shader_parameter("grain",grain)
-	Anatomy.new().build(self,finish,lens)
+	Anatomy.new().build(self,finish,lens,flyover)
 	light(grain)
 	add_child(flash)
 	add_child(shoal)
@@ -58,7 +59,12 @@ func _ready() -> void:
 		players.reverse()
 	add_child(buddy)
 	buddy.setup(1-role)
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if flyover:
+		set_process(false)
+		set_process_unhandled_input(false)
+		buddy.hide()
+	else:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	pose()
 
 func light(grain: Texture2D) -> void:
