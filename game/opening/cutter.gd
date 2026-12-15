@@ -131,7 +131,7 @@ func _ready() -> void:
 	screen.material_override = scope
 	for s in [-1.,1.]:
 		part(cabin,box,Vector3(s*.604,1.34,-1.235),Vector3(.027,.49,.03),GOLD)
-		part(cabin,box,Vector3(0,1.34+s*.232,-1.235),Vector3(1.22,.019,.03),STEEL)
+		part(cabin,box,Vector3(0,1.34+s*.232,-1.235),Vector3(1.18,.019,.03),STEEL)
 		for i in 3:
 			var x: float = s*(.73+i*.161)
 			part(cabin,box,Vector3(x,1.18,-1.28),Vector3(.156,.24,.12),STEEL)

@@ -31,6 +31,8 @@ func _ready() -> void:
 	# Borrow the Sunward Eye set, including its ocean, light and animated eyelid.
 	shore.flyover = true
 	add_child(shore)
+	# Keep the school below the tracking camera during the turn.
+	shore.shoal.position.y = -2.4
 	shore.hide()
 	craft.grain = shore.finish.get_shader_parameter("grain")
 	add_child(craft)
@@ -254,7 +256,10 @@ func _landfall(t: float) -> void:
 	shore.clock = t
 	shore.event = t-160.
 	shore.opening = smoothstep(160.,164.,t)
-	shore.gaze = Vector2(.16+.08*sin(t*.45),-.13)
+	# Focus on the cutter just before the crew notices, then follow its turn.
+	var focus := smoothstep(162.,162.46,t)
+	shore.gaze = Vector2(.03+.34*focus-.24*smoothstep(164.,174.,t),-.16+.14*focus)
+	camera.near = 1.5 if t < 176. else .05
 	shore.pose()
 	if t < 158.:
 		craft.hull.scale = Vector3.ONE*.78
@@ -265,13 +270,22 @@ func _landfall(t: float) -> void:
 		_shot(Vector3(5.-6.*u,9.-3.*u,z),Vector3(0,9.+breath*3.,z-30.),51.,-.11+.15*u)
 	elif t < 176.:
 		var u := (t-158.)/18.
-		craft.hull.position = Vector3(12.-26.*u,5.+sin(t*.48),-4.-5.*u)
-		craft.hull.rotation = Vector3(.06,1.17,-.09)
+		# Peel away from the eye into the landing approach. Fly nose-first
+		# along the turn, with the strongest bank at the tightest point.
+		var start := Vector3(5.,7.,5.)
+		var inbound := Vector3(8.,4.,-15.)
+		var outbound := Vector3(-1.8,6.,-18.)
+		var approach := Vector3(-1.8,6.,-4.)
+		craft.hull.position = start.bezier_interpolate(inbound,outbound,approach,u)
+		var heading := start.bezier_derivative(inbound,outbound,approach,u)
+		craft.hull.basis = Basis.looking_at(heading)
+		craft.hull.rotate_object_local(Vector3.BACK,.52*exp(-55.*pow(u-.59,2.)))
 		craft.hull.scale = Vector3.ONE*.36
-		_shot(Vector3(4.-11.*u,4.+u*3.,14.-12.*u),Vector3(-7.,5.7,-23.),48.-u*8.)
+		_shot(Vector3(4.-6.*u,5.+u*3.,16.-11.*u),Vector3(-3.,5.7,-23.),48.-u*8.)
 	else:
 		var u := (t-176.)/20.
 		craft.hull.scale = Vector3.ONE*.36
 		craft.hull.position = Vector3(-1.8,6.-5.5*smoothstep(0.,.78,u),-4.+12.*u)
-		craft.hull.rotation = Vector3(.1*(1.-u),PI+.26*sin(t*.4),.04*sin(t))
+		var trim := Vector3(.1*(1.-u),.26*sin(t*.4),.04*sin(t))
+		craft.hull.rotation = Vector3.UP*PI + trim*smoothstep(0.,.1,u)
 		_shot(Vector3(4.-u*3.,2.8-u,14.),craft.hull.position+Vector3(0,.25,0),44.)
