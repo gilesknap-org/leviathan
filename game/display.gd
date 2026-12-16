@@ -113,8 +113,7 @@ func start(session: Session, args: Dictionary) -> void:
 		landing_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		landing_fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		layer.add_child(landing_fade)
-		for cue in preload("res://opening/landfall.gd").CUES.values():
-			story_voice.catalog.passage[cue[0]] = cue[1]
+		preload("res://opening/landfall.gd").install(story_voice.catalog)
 	style_label(narration,18)
 	narration.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	narration.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
@@ -949,7 +948,7 @@ func _process(delta: float) -> void:
 		# Online dialogue continues alongside either settings panel.
 		var settings := controls if controls.visible else panel
 		narration.offset_left = settings.get_rect().end.x + 16 if adjusting else 0
-		narration.text = "" if preview_complete or intro_pending else echoes.caption()
+		narration.text = "" if (preview_complete and not net.solo) or intro_pending else echoes.caption()
 		# Keep the outgoing cue's identity across the change of scenery.
 		var voice_region := region
 		if archive_left > 0.:

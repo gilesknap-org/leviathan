@@ -8,22 +8,25 @@ Hints and changing captions immediately interrupt speech. When one reading cuts 
 
 The score dips by 4 dB under speech and returns gradually. Listening puzzles keep their quieter score and reduce speech to 70% of the chosen level. Footsteps, spatial effects and puzzle instruments keep their own levels.
 
-## Solo opening playtest
+## Three-chapter solo playtest
 
-First Breath uses an original stereo score and a separate English dialogue track.
-The film takes its timing from the score. Captions stay visible with speech muted.
-The solo chapter uses 12 replacement readings. Co-op keeps its existing recordings.
+The film and all three solo chapters use AI-generated ElevenLabs v4 speech.
+George plays Human, Lily plays Robot, and Sarah reads Iri's recordings.
+Robot has a 67 Hz modulation and a short delayed double mixed underneath
+the clean voice. The recordings use a narrower frequency range for Iri.
 
-The 36 opening lines and the replacement readings use the local Supertonic 3
-setup below. Human retains the M1/M4/M3 blend. Robot uses F4/F2 (74/26%)
-with a 54 Hz modulation and a short delayed double. The opening has no narrator.
+The opening packs 36 turns into one 196-second track synchronised to the
+score. The first chapter has 12 alternate readings. The transition and
+next two chapters use 15 more clips, including two exchanges. The solo
+catalogue in `game/opening/landfall.gd` overrides only this playtest.
+The original co-op recordings remain available.
 
-Render the full waveform at the sample rate reported by the synthesiser
-(44.1 kHz for this model). Resample to 24 kHz before trimming silence or
-placing cues. Leave at least 100 ms of silence after each phrase. Check
-the words against the script as well as the timing and levels.
+Keep a full waveform for each take. Resample from 44.1 kHz to 24 kHz before
+trimming and mixing. Leave at least 100 ms of silence after each phrase.
+Check words, levels and timing after export. All playback works offline.
+The game ships only the finished recordings and requires no API key.
 
-## Permissions and production
+## Original campaign production
 
 - [Supertone Inc., Supertonic 3](https://huggingface.co/Supertone/supertonic-3/tree/3cadd1ee6394adea1bd021217a0e650ede09a323) © 2026. Verified the ONNX files, configuration, voice presets and licence against the publisher's file hashes for this revision.
 - The [BigScience Open RAIL-M licence](https://huggingface.co/Supertone/supertonic-3/blob/3cadd1ee6394adea1bd021217a0e650ede09a323/LICENSE) permits content creation (§5). The licensor claims no rights in generated output subject to the licence (§6). This fictional game can distribute the rendered audio under those conditions. Keep the explicit AI disclosure with playback and any standalone samples, and observe Attachment A, including its restrictions on impersonation. Model redistribution terms (§4) apply separately.

@@ -27,3 +27,37 @@ const CUES := {
 	"ROBOT   /   There she goes.":
 		["ROBOT   /   Look up. She's back with her family.","res://opening/landfall_11.ogg"],
 }
+
+
+# These lines share the campaign subtitles. Only solo uses this cast.
+const READINGS := {
+	"passage": {
+		"ARCHIVE   /   Iri. I taught her to call my name when she was afraid. I never taught her when to stop.": "res://opening/archive.ogg",
+	},
+	"grove": {
+		"DISTRESS BAND   /   Iri, can you hear me?   …   The call is coming from inside that egg.": "res://opening/cue_01.ogg",
+		"FIELD TAG   /   Iri   ·   Keeper, field biology   ·   If you find my sunling, lead her home by light.": "res://opening/cue_02.ogg",
+		"IRI   /   They grow a new heart every spring. This year something underneath kept the old one beating.": "res://opening/cue_03.ogg",
+		"RECEIVER   /   A second signal. Below the canopy, moving against the pulse.": "res://opening/cue_04.ogg",
+		"IRI   /   Day 6. Pitched my tent by the red tree. Woke up three kilometres offshore.": "res://opening/cue_05.ogg",
+		"IRI   /   I let the little one go today. By dusk she was back with six others. They brought me fruit.": "res://opening/cue_06.ogg",
+		"IRI   /   Someone cut into the bone long before we came. The wound has grown around the teeth.": "res://opening/cue_07.ogg",
+		"IRI   /   If you can hear this, keep your hands off the teeth. One of them just turned.": "res://opening/cue_08.ogg",
+	},
+	"rain": {
+		"ROBOT   /   I thought it was raining. Then a drop went up my sleeve.": "res://opening/rain_01.ogg",
+		"HUMAN   /   She hung her washing out. She meant to be back by now.": "res://opening/rain_02.ogg",
+		"ROBOT   /   Little stitches in the cuffs. Somebody’s let them out twice.": "res://opening/rain_03.ogg",
+		"HUMAN   /   Look through the glass. Those little lights are swimming.": "res://opening/rain_04.ogg",
+		"ROBOT   /   There. Two again.    HUMAN   /   You even matched the stripes.": "res://opening/rain_05.ogg",
+		"ROBOT   /   I can see the soles of our shoes.    HUMAN   /   They can see us too.": "res://opening/rain_06.ogg",
+	},
+}
+
+static func install(catalog: Dictionary) -> void:
+	for cue in CUES.values():
+		catalog.passage[cue[0]] = cue[1]
+	for region in READINGS:
+		if region not in catalog:
+			catalog[region] = {}
+		catalog[region].merge(READINGS[region],true)

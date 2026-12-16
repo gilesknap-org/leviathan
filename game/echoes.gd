@@ -252,7 +252,7 @@ func update(delta: float, players: PackedVector2Array) -> void:
 		hint = -1
 		hint_until = 0
 		if arch_open and stage == 1 and not data.opened:
-			say("HUMAN   /   It moved. All that weight, and we barely touched it.", 5)
+			say("HUMAN   /   It moved. All that weight, and we barely touched it.", 7 if solo else 5)
 	mechanism.update(data,role,players,delta)
 	if data.stage >= 2 and get_parent() is Atrium and (not data.victory or data.journey.active):
 		if not crossing:

@@ -23,6 +23,11 @@ func run() -> void:
 	for cue in preload("res://opening/landfall.gd").CUES.values():
 		var clip := load(cue[1]) as AudioStreamOggVorbis
 		check_phrase(clip,0.,clip.get_length(),cue[0])
+	var readings := preload("res://opening/landfall.gd").READINGS
+	for region in readings:
+		for caption in readings[region]:
+			var clip := load(readings[region][caption]) as AudioStreamOggVorbis
+			check_phrase(clip,0.,clip.get_length(),caption)
 	var packaged := "--packaged" in OS.get_cmdline_user_args()
 	var full := "--full" in OS.get_cmdline_user_args()
 	var collections := []

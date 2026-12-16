@@ -120,6 +120,10 @@ func run() -> void:
 	for cue in preload("res://opening/landfall.gd").CUES.values():
 		check(main.view.story_voice.catalog.passage.get(cue[0]) == cue[1])
 		check(ResourceLoader.exists(cue[1]))
+	var readings := preload("res://opening/landfall.gd").READINGS
+	for region in readings:
+		for caption in readings[region]:
+			check(main.view.story_voice.catalog[region][caption] == readings[region][caption])
 	check(main.view.profile_path == "user://solo-player.cfg")
 	check(main.view._save_look())
 	check(human.positions[0] == host.SPAWN[0])
@@ -157,6 +161,7 @@ func run() -> void:
 			await process_frame
 			await process_frame
 			check("End of solo demo" in main.view.hud.text)
+			check(main.view.narration.text in readings.rain)
 			var path = host.save_path
 			check(FileAccess.file_exists(path))
 			root.close_requested.emit()
