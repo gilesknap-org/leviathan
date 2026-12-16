@@ -18,11 +18,13 @@ func add_peer(label: String, session: Session) -> void:
 	session.solo = true
 	branch.add_child(session)
 
-func start(human: Session) -> void:
+func start(human: Session, chapter: int) -> void:
 	host = Session.new()
 	add_peer("Host",host)
 	host.problem.connect(human.problem.emit)
 	host.story = true
+	if chapter > 0:
+		host.enter(chapter)
 	var crypto := Crypto.new()
 	var path := "user://solo-%s.cfg" % crypto.generate_random_bytes(16).hex_encode()
 	host.serve(path,0,false,LOCAL)
@@ -45,7 +47,9 @@ func stop() -> void:
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(host.save_path))
 
 func swap(current: Session) -> Session:
-	if not companion or companion.present != 3 or current.present != 3 or current.passage.victory:
+	if not companion or companion.present != 3 or current.present != 3 or current.chapter != companion.chapter:
+		return current
+	if current.passage.victory and current.final_region():
 		return current
 	var next := companion
 	companion = current
@@ -83,8 +87,21 @@ func _physics_process(_delta: float) -> void:
 	var role := companion.role
 	var side := 2*role-1
 	var other := 1-role
-	var p := companion.passage as Passage
 	var here := companion.predicted
+	if companion.travel:
+		var goal := companion.travel.target(here,role)
+		_drive(here.direction_to(goal) if here.distance_to(goal) > .08 else Vector2.ZERO,false)
+		return
+	if companion.chapter > 0:
+		if companion.passage.victory:
+			_drive(Vector2.ZERO,not companion.final_region())
+			return
+		var pair := companion.positions.duplicate()
+		pair[role] = here
+		var step: Vector3 = companion.passage.probe(role,pair)
+		_drive(Vector2(step.x,step.y).limit_length(),step.z > 0)
+		return
+	var p := companion.passage as Passage
 	var target := here
 	var use := false
 	if p.journey.active:
@@ -138,5 +155,5 @@ func _physics_process(_delta: float) -> void:
 func _drive(direction: Vector2, use: bool) -> void:
 	companion.control(direction,companion.angles[companion.role])
 	if use and companion.present == 3 and companion.sequence >= next_use:
-		companion.activate.rpc_id(1,0)
+		companion.activate.rpc_id(1,companion.chapter)
 		next_use = companion.sequence + 24

@@ -25,6 +25,12 @@ var tip_time := 0.
 var context := []
 var notes: Array[AudioStreamPlayer3D] = []
 
+func change_role(state: Rain, player: int) -> void:
+	data = state
+	role = player
+	tip_time = 0.
+	hint = 0
+
 func build(state: Rain, player: int) -> void:
 	data = state
 	role = player

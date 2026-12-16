@@ -71,8 +71,21 @@ func run() -> void:
 		key.keycode = KEY_SPACE
 		root.push_input(key)
 		check(film.paused and film.score.stream_paused and film.crew.stream_paused)
+		for code in [KEY_L,KEY_RIGHT,KEY_LEFT]:
+			key.keycode = code
+			root.push_input(key)
+			check(film.time == (168. if code == KEY_RIGHT else 158.))
+			check(film.paused and film.shore.visible)
+		key.keycode = KEY_SPACE
 		root.push_input(key)
 		check(not film.paused)
+		key.keycode = KEY_F
+		root.push_input(key)
+		check(film.fast and film.score.stream_paused and film.crew.stream_paused)
+		film._process(.5)
+		check(film.time == 161.)
+		root.push_input(key)
+		check(not film.fast and not film.score.stream_paused and not film.crew.stream_paused)
 		film.frame(17.,.016)
 		check("Until we arrive" in film.caption.text)
 		film.frame(169.,.016)
@@ -114,16 +127,32 @@ func run() -> void:
 	# Replace only the test player's keyboard with ordinary network controls.
 	main.view.process_mode = Node.PROCESS_MODE_DISABLED
 	var swap := OS.has_environment("SOLO_SWITCH")
-	for i in 12000:
+	var switched := 0
+	for i in 36000:
 		await physics_frame
 		var p = human.passage
-		var j = p.journey
-		check(host.chapter == 0)
+		if human.chapter > 0 and main.view.process_mode == Node.PROCESS_MODE_DISABLED:
+			check(not swap and human.keepsake == 2)
+			main.view.process_mode = Node.PROCESS_MODE_INHERIT
+			main.view.set_physics_process(false)
+		if human.chapter > 0 and not (p.victory and human.final_region()):
+			if OS.has_environment("SOLO_SWITCH") and human.chapter > switched and main.view.visible_region == human.chapter and human.passage.stage == 1:
+				switched = human.chapter
+				main.view.switch_requested.emit()
+				check(main.view.net.role == 1 and main.view.echoes.role == 1)
+				for tick in 12:
+					await physics_frame
+					main.view.net.control(Vector2.ZERO,Vector2.ZERO)
+				main.view.switch_requested.emit()
+				check(main.view.net == human and main.view.echoes.role == 0)
+			main._probe_story()
+			continue
+		var j = p.journey if human.chapter == 0 else null
 		if i % 600 == 0:
 			print("FLOW ",host.positions," ",p.snapshot())
-		if p.victory:
-			check(not swap)
-			check(j.choice() == j.STAR and j.lines[0] == 1 and j.lines[1] == -1)
+		if p.victory and human.final_region():
+			check(host.chapter == 2)
+			check(not OS.has_environment("SOLO_SWITCH") or switched == 2)
 			main.view.process_mode = Node.PROCESS_MODE_INHERIT
 			await process_frame
 			await process_frame

@@ -25,19 +25,21 @@ func _ready() -> void:
 	last_probe_region = int(args.get("--through",-1))
 	port = int(args.get("--port", Session.PORT))
 	if args.has("--solo"):
-		args = {"--solo": ""}
+		var start := clampi(int(args.get("--chapter","1")),1,Session.SOLO_CHAPTERS)-1
+		args = {"--solo": "", "--chapter": start}
 		solo = preload("res://solo.gd").new()
 		add_child(solo)
 		# All three multiplayer roots see the same relative RPC path, Session.
 		solo.add_peer("Human",net)
-		# Keep the simulation stopped until the film ends. Neither peer can
-		# advance a puzzle or use a checkpoint while the player is watching.
-		opening = load("res://opening/arrival.gd").new()
-		add_child(opening)
-		await opening.finished
-		opening.queue_free()
-		opening = null
-		await get_tree().process_frame
+		if start == 0:
+			# Keep the simulation stopped until the film ends. Neither peer can
+			# advance a puzzle or use a checkpoint while the player is watching.
+			opening = load("res://opening/arrival.gd").new()
+			add_child(opening)
+			await opening.finished
+			opening.queue_free()
+			opening = null
+			await get_tree().process_frame
 	else:
 		net.name = "Session"
 		add_child(net)
@@ -68,7 +70,7 @@ func _ready() -> void:
 		get_window().close_requested.connect(shutdown)
 		view.quit_requested.connect(shutdown)
 	if solo:
-		solo.start(net)
+		solo.start(net,args["--chapter"])
 		view.switch_requested.connect(func(): view.switch_to(solo.swap(view.net)))
 	elif view and args.has("--join-local"):
 		# The two-window launcher uses each window's normal menu identity.

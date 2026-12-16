@@ -24,6 +24,7 @@ var title := Label.new()
 var time := 0.
 var latency := AudioServer.get_output_latency()
 var paused := false
+var fast := false
 var ending := false
 var ribs: Array[Node3D] = []
 
@@ -139,22 +140,52 @@ func _overlay() -> void:
 	iris.size = Vector2(1280,720)
 
 func _input(event: InputEvent) -> void:
-	if ending or not event.is_pressed() or event.is_echo():
+	if ending or not event.is_pressed():
 		return
 	var k: int = event.keycode if event is InputEventKey else -1
 	var b: int = event.button_index if event is InputEventJoypadButton else -1
-	if k == KEY_ESCAPE or b == JOY_BUTTON_B:
+	if k == KEY_RIGHT or b == JOY_BUTTON_DPAD_RIGHT:
+		_seek(time+10.)
+	elif k == KEY_LEFT or b == JOY_BUTTON_DPAD_LEFT:
+		_seek(time-10.)
+	elif event.is_echo():
+		return
+	elif k == KEY_F or b == JOY_BUTTON_RIGHT_SHOULDER:
+		get_viewport().set_input_as_handled()
+		fast = not fast
+		paused = false
+		_sync_audio()
+	elif k == KEY_L or b == JOY_BUTTON_Y:
+		fast = false
+		_seek(158.)
+	elif k == KEY_ESCAPE or b == JOY_BUTTON_B:
 		get_viewport().set_input_as_handled()
 		_finish()
 	elif k == KEY_SPACE or b == JOY_BUTTON_START:
 		get_viewport().set_input_as_handled()
 		paused = not paused
-		score.stream_paused = paused
-		crew.stream_paused = paused
-		_update_help()
+		fast = false
+		_sync_audio()
+
+func _seek(at: float) -> void:
+	get_viewport().set_input_as_handled()
+	time = clampf(at,0.,score.stream.get_length()-.2)
+	_sync_audio()
+	frame(time,0.)
+
+func _sync_audio() -> void:
+	# Scrub silently. Resume both tracks at the same frame.
+	score.stream_paused = paused or fast
+	crew.stream_paused = paused or fast
+	if not paused and not fast:
+		score.seek(time)
+		if crew.volume_db > -80.:
+			crew.seek(time)
+	_update_help()
 
 func _update_help() -> void:
-	help.text = ("Resume" if paused else "Pause") + "   Space / Start        Skip   Esc / B"
+	var speed := "Normal" if fast else "6×"
+	help.text = "%s  Space / Start      %s  F / RB      ±10s  Left, Right / D-pad      Landing  L / Y      Skip  Esc / B" % ["Resume" if paused else "Pause",speed]
 
 func _finish() -> void:
 	if ending:
@@ -166,6 +197,13 @@ func _finish() -> void:
 
 func _process(delta: float) -> void:
 	if not paused and not ending:
+		if fast:
+			time += 6.*delta
+			if time >= score.stream.get_length():
+				_finish()
+			else:
+				frame(time,delta)
+			return
 		# Drive cuts from audio time, even when rendering stalls during a shader compile.
 		time = maxf(time,score.get_playback_position()+AudioServer.get_time_since_last_mix()-latency)
 		frame(time,delta)
@@ -207,6 +245,8 @@ func frame(t: float, delta: float) -> void:
 	if surface:
 		_landfall(t)
 		return
+	camera.near = .05
+	craft.hull.scale = Vector3.ONE
 	sky.set_shader_parameter("clock",t)
 	sky.set_shader_parameter("descent",smoothstep(100.,139.,t))
 	if exterior:

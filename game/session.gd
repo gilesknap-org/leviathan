@@ -20,6 +20,7 @@ var tuned := 0
 var role := -1
 var hosting := false
 var story := false
+const SOLO_CHAPTERS := 3
 var solo := false
 var preview := false
 var playtest := false
@@ -62,7 +63,7 @@ func _sample_pulse(sample: int, now: int, joining: bool) -> void:
 	pulse_correction = wrapf(sample-pulse_phase,-PULSE_MS*.5,PULSE_MS*.5)
 
 func final_region() -> bool:
-	return solo or preview or chapter >= Campaign.ROUTE.size()-1
+	return (solo and chapter >= SOLO_CHAPTERS-1) or preview or chapter >= Campaign.ROUTE.size()-1
 
 func _carry(value: int) -> void:
 	keepsake = value
@@ -379,7 +380,7 @@ func _left(id: int) -> void:
 		print("LEFT ", i)
 
 func _move(pos: Vector2, direction: Vector2, index: int) -> Vector2:
-	if intermission or ((preview or solo) and passage.victory):
+	if intermission or ((preview or (solo and final_region())) and passage.victory):
 		return pos
 	if travel:
 		return travel.move(pos,direction*SPEED*STEP,index)
@@ -454,7 +455,7 @@ func _advance() -> void:
 	passage.tick(positions)
 	_depart()
 	var edge := Campaign.crossing(chapter)
-	if not solo and edge and edge.ready(passage,positions):
+	if edge and edge.ready(passage,positions):
 		enter(chapter+1,true)
 		if _save() and playtest and chapter == 1:
 			intermission = true

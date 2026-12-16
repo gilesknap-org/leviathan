@@ -12,6 +12,7 @@ const INTRO := [
 	"RECEIVER   /   A second signal. Below the canopy, moving against the pulse."
 ]
 var role := 0
+var solo := false
 var time := 0.
 var stage := -1
 var previous := PackedInt32Array()
@@ -44,6 +45,16 @@ var whistle := AudioStreamPlayer3D.new()
 
 var dials: Array[MeshInstance3D] = []
 
+func change_role(state: Grove, player: int) -> void:
+	data = state
+	role = player
+	until = 0.
+	hint = -1
+	var names: Array = Grove.HEIGHTS if role == 0 else Grove.PERCH
+	for n in dials.size():
+		dials[n].hide()
+		dials[n].get_child(0).text = names[n] if n < names.size() else ""
+
 func build(state: Grove, player: int) -> void:
 	data = state
 	role = player
@@ -51,17 +62,17 @@ func build(state: Grove, player: int) -> void:
 	var rim := TorusMesh.new()
 	rim.inner_radius = Grove.FOOT-.09
 	rim.outer_radius = Grove.FOOT
-	for n in (3 if role == 0 else 4):
+	for n in 4:
 		var disc := model(self,rim,gold,Vector3.ZERO)
 		disc.visible = false
 		var tag := Label3D.new()
-		tag.text = (Grove.HEIGHTS if role == 0 else Grove.PERCH)[n]
 		tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		tag.position.y = .45
 		tag.font_size = 40
 		tag.pixel_size = .004
 		disc.add_child(tag)
 		dials.append(disc)
+	change_role(state,player)
 	var plaque := paint("""
 	render_mode unshaded, fog_disabled, depth_draw_never;
 	void vertex(){
@@ -294,7 +305,7 @@ func update(delta: float, players: PackedVector2Array) -> void:
 		buds[j].position = buds[j].position.lerp(center(6+j,y),1. if delta == 0 else 1.-exp(-6*delta))
 		for k in 2:
 			var star := stars[j*2+k]
-			var lit := data.sap[j] > k and (role != j%2 or stage == 3)
+			var lit := data.sap[j] > k and (solo or role != j%2 or stage == 3)
 			star.material_override = milk if lit else hull
 	var station := -1
 	if stage == 1 and data.flights:
@@ -304,7 +315,7 @@ func update(delta: float, players: PackedVector2Array) -> void:
 				break
 	for n in dials.size():
 		var disc := dials[n]
-		disc.visible = station >= 0
+		disc.visible = station >= 0 and (role == 1 or n < Grove.HEIGHTS.size())
 		if disc.visible:
 			disc.position = at(Grove.dial(station,n),.15)
 			disc.material_override = milk if data.setting(role,players[role]) == n else gold
@@ -373,6 +384,10 @@ func clue() -> String:
 	if hint == 0:
 		return ["Why do you hear different things from the egg?", "Follow the beam. Compare the wind with the sonar.", "Watch two gauges when your companion turns a wheel.", "Follow the new root from Ice."][stage]
 	if hint == 1:
+		if solo and stage == 0:
+			return "Human can smell the flowers. Robot can count the beats. Each brings one sample back."
+		if solo and stage == 1:
+			return "Wind gives the perch. Sonar gives the height. Match both readings and hold steady."
 		if stage == 1 and data.flights:
 			return "Share the perch and height. Stand in the matching rings together until the human can whistle."
 		return ["Share what the egg needs. Only your partner can identify it in the flowers.", "Tell each other the perch and height. Tune the flower and lens, then both stay close.", "Each turn raises this vessel and the next one clockwise. Full wraps to empty.", "The descent needs both of you inside the luminous ring."][stage]
@@ -389,7 +404,7 @@ func clue() -> String:
 			return "Human at %s, raise to %s. Robot at the sun lens, aim at %s. Hold, then whistle." % [Grove.PERCH[Grove.ROUTE[data.flights]],Grove.HEIGHTS[Grove.LIFT[data.flights]],Grove.PERCH[Grove.ROUTE[data.flights]]]
 		2:
 			if goal == 13:
-				return "Wait here and read the gauges to your companion."
+				return "Wait for your companion to finish turning." if solo else "Wait here and read the gauges to your companion."
 			return "Turn %s %d more time(s)." % [Grove.VALVES[goal-14],data.turns()[goal-14]]
 	return "Walk down to the great brass wheel together."
 
@@ -408,6 +423,8 @@ func prompt(players: PackedVector2Array, key: String) -> String:
 	match data.stage:
 		0:
 			var need := "The egg needs 4 beats" if role == 0 else "The egg needs honey"
+			if solo:
+				need = "The egg needs honey and 4 beats"
 			if i in [1,2,3,4]:
 				var trait_name: String = Grove.SCENTS[i-1] if role == 0 else "%d beats" % Grove.BEATS[i-1]
 				var action := "Gift accepted" if data.fed & (1 << role) else use+("Take nectar" if role == 0 else "Record song")
@@ -419,7 +436,9 @@ func prompt(players: PackedVector2Array, key: String) -> String:
 			return need+"   ·   "+("Find the right nectar" if role == 0 else "Find the right song")
 		1:
 			if data.charge == Grove.HOLD and data.aligned(players):
-				return use+"Whistle to the sunling" if role == 0 else "Keep the light steady   ·   Ask for a whistle"
+				if role == 0:
+					return use+"Whistle to the sunling"
+				return "Keep the light steady" if solo else "Keep the light steady   ·   Ask for a whistle"
 			if data.charge:
 				return "Hold still   ·   She’s about to leap"
 			if data.flights and data.setting(role,players[role]) >= 0:
@@ -429,20 +448,24 @@ func prompt(players: PackedVector2Array, key: String) -> String:
 				return "Sonar  ·  "+Grove.HEIGHTS[Grove.LIFT[data.flights]]+"   ·   Holding light on "+Grove.PERCH[setting]
 			if role == 0:
 				var wind: String = "Wind towards "+Grove.PERCH[Grove.ROUTE[data.flights]]
+				if solo:
+					wind += "   ·   Sonar: "+Grove.HEIGHTS[Grove.LIFT[data.flights]]
 				if i >= 6 and i <= 9:
 					if data.flights:
-						return wind+"   ·   Stand in the height ring your partner calls"
+						return wind+("   ·   Match the height ring" if solo else "   ·   Stand in the height ring your partner calls")
 					return wind+"   ·   "+Grove.HEIGHTS[data.bloom[i-6]]+"   ·   "+use+"Lift petals"
 				return wind+"   ·   Find the perch"
 			var sonar: String = "Sonar  ·  "+Grove.HEIGHTS[Grove.LIFT[data.flights]]
+			if solo:
+				sonar += "   ·   Wind: "+Grove.PERCH[Grove.ROUTE[data.flights]]
 			if i == 10+data.flights:
 				if data.flights:
-					return sonar+"   ·   Stand in the perch ring your partner calls"
+					return sonar+("   ·   Match the perch ring" if solo else "   ·   Stand in the perch ring your partner calls")
 				return sonar+"   ·   Aimed at "+Grove.PERCH[data.aim]+"   ·   "+use+"Turn lens"
 			return sonar+"   ·   Find the sun lens"
 		2:
 			var gauges := "Fill all four"
-			for j in [1-role,3-role]:
+			for j in (range(4) if solo else [1-role,3-role]):
 				gauges += "   ·   %s %d/2" % [Grove.VALVES[j],data.sap[j]]
 			if i >= 14 and i <= 17 and i%2 == role:
 				return use+"Turn "+Grove.VALVES[i-14]+"   ·   "+gauges

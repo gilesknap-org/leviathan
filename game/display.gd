@@ -372,7 +372,7 @@ func menu(text: String) -> void:
 	locate_until = 0
 	stats.hide()
 	if net.solo:
-		subtitle.text = "FIRST BREATH    /    Solo demo"
+		subtitle.text = "LEVIATHAN    /    Solo demo"
 		message.text = "Starting your local game…"
 		return
 	message.text = text if text else "Enter the host address. Choose a different role on each PC."
@@ -439,6 +439,9 @@ func switch_to(session: Session) -> void:
 	net.sounded.connect(_note)
 	look = solo_looks[net.role]
 	echoes.change_role(net.passage,net.role)
+	if road and not road.arrived and net.travel:
+		road.road = net.travel
+		road.destination.change_role(net.travel.destination,net.role)
 	remove_child(partner)
 	partner.queue_free()
 	_setup_partner()
@@ -487,6 +490,9 @@ func _cross() -> void:
 	pulse.queue_free()
 	atrium.recede()
 	staged.arrive(net.passage)
+	staged.destination.solo = net.solo
+	if staged.destination.role != net.role:
+		staged.destination.change_role(net.passage,net.role)
 	atlas.rebase(offset)
 	atlas.match_air(staged.pulse.water)
 	atrium = staged
@@ -564,6 +570,8 @@ func _enter_region() -> void:
 		atrium = Session.Campaign.scenery(net.chapter)
 		add_child(atrium)
 		echoes = atrium
+		if net.chapter == 1:
+			echoes.solo = net.solo
 	# A rejoining holder may be far from the chapter's default checkpoint.
 	if "rendered_players" in echoes:
 		echoes.rendered_players = net.positions.duplicate()
@@ -745,7 +753,7 @@ func _input(event: InputEvent) -> void:
 		_mouse_look(event.relative)
 	if not event.is_pressed() or event.is_echo():
 		return
-	if net.solo and not net.passage.victory:
+	if net.solo and visible_region == net.chapter and not (net.final_region() and net.passage.victory):
 		var keyboard := false
 		if event is InputEventKey and not event.is_command_or_control_pressed() and not event.alt_pressed:
 			keyboard = (event.physical_keycode if event.physical_keycode else event.keycode) == _switch_key()
@@ -919,7 +927,7 @@ func _process(delta: float) -> void:
 	stats.text = "%s    /    %s    /    %d fps" % [NAMES[i], device, Engine.get_frames_per_second()]
 	var key := controls.binding(4 if pad<0 else 6)
 	var response := Vector3.ZERO
-	var preview_complete: bool = (net.preview or net.solo) and net.passage.victory
+	var preview_complete: bool = (net.preview or (net.solo and net.final_region())) and net.passage.victory
 	if echoes:
 		# Attach props to the visible pair. Prompts and hints use server positions.
 		if "rendered_players" in echoes:
@@ -979,7 +987,7 @@ func _process(delta: float) -> void:
 	if adjusting:
 		hud.text = ""
 	elif preview_complete and net.solo:
-		hud.text = "First Breath complete    ·    End of solo demo    ·    Close the window to finish"
+		hud.text = "Three chapters complete    ·    End of solo demo    ·    Close the window to finish"
 	elif preview_complete:
 		hud.text = "Preview complete    ·    %s then Disconnect, or close this window" % ("Esc" if pad < 0 else "Start")
 	elif Time.get_ticks_msec() < save_warning_until:
@@ -994,7 +1002,7 @@ func _process(delta: float) -> void:
 		hud.text = "Waiting for your companion" if net.votes & (1 << i) else "[ %s ]   Continue together" % key
 	elif echoes:
 		hud.text = echoes.prompt(net.positions,key)
-		if net.solo:
+		if net.solo and net.chapter == 0:
 			hud.text = preload("res://solo.gd").prompt(net.passage,i,net.positions[i],key,hud.text)
 	elif Time.get_ticks_msec() < note_until:
 		hud.text = last_note
