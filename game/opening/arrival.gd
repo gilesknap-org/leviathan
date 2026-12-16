@@ -259,7 +259,7 @@ func _landfall(t: float) -> void:
 	# Focus on the cutter just before the crew notices, then follow its turn.
 	var focus := smoothstep(162.,162.46,t)
 	shore.gaze = Vector2(.03+.34*focus-.24*smoothstep(164.,174.,t),-.16+.14*focus)
-	camera.near = 1.5 if t < 176. else .05
+	camera.near = lerpf(1.5,.05,smoothstep(176.,184.,t))
 	shore.pose()
 	if t < 158.:
 		craft.hull.scale = Vector3.ONE*.78
@@ -270,6 +270,9 @@ func _landfall(t: float) -> void:
 		_shot(Vector3(5.-6.*u,9.-3.*u,z),Vector3(0,9.+breath*3.,z-30.),51.,-.11+.15*u)
 	elif t < 176.:
 		var u := (t-158.)/18.
+		# Ease from the curve's exit speed (42/18) to the descent's 12/20.
+		var brake := smoothstep(171.,176.,t)
+		u += brake*(1.-u)*(1.-.6/(42./18.))
 		# Peel away from the eye into the landing approach. Fly nose-first
 		# along the turn, with the strongest bank at the tightest point.
 		var start := Vector3(5.,7.,5.)
@@ -281,11 +284,21 @@ func _landfall(t: float) -> void:
 		craft.hull.basis = Basis.looking_at(heading)
 		craft.hull.rotate_object_local(Vector3.BACK,.52*exp(-55.*pow(u-.59,2.)))
 		craft.hull.scale = Vector3.ONE*.36
-		_shot(Vector3(4.-6.*u,5.+u*3.,16.-11.*u),Vector3(-3.,5.7,-23.),48.-u*8.)
 	else:
 		var u := (t-176.)/20.
 		craft.hull.scale = Vector3.ONE*.36
 		craft.hull.position = Vector3(-1.8,6.-5.5*smoothstep(0.,.78,u),-4.+12.*u)
 		var trim := Vector3(.1*(1.-u),.26*sin(t*.4),.04*sin(t))
 		craft.hull.rotation = Vector3.UP*PI + trim*smoothstep(0.,.1,u)
-		_shot(Vector3(4.-u*3.,2.8-u,14.),craft.hull.position+Vector3(0,.25,0),44.)
+
+	if t >= 158.:
+		# Track the nose through the turn. Keep closing the distance at
+		# touchdown instead of cutting back to a second, wider shot.
+		var pass_time := (t-158.)/18.
+		var follow := smoothstep(170.,180.,t)
+		var descent := maxf(0.,(t-176.)/20.)
+		var track := Vector3(4.-6.*pass_time,5.+3.*pass_time,16.-11.*pass_time)
+		var offset := Vector3(4.8,3.1-1.8*descent,9.-3.*descent)
+		var eye := track.lerp(craft.hull.position+offset,follow)
+		var target := Vector3(-3.,5.7,-23.).lerp(craft.hull.position+Vector3.UP*.25,follow)
+		_shot(eye,target,lerpf(48.-pass_time*8.,44.,follow))
