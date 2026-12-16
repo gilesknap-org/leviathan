@@ -7,6 +7,7 @@ const Companion = preload("res://companion.gd")
 var camera := Camera3D.new()
 var finish := ShaderMaterial.new()
 var lens := ShaderMaterial.new()
+var sea := ShaderMaterial.new()
 var players := PackedVector2Array([Vector2(-1.8,10.8),Vector2(-3.82,7.2)])
 var role := 0
 
@@ -118,7 +119,7 @@ func light(grain: Texture2D) -> void:
 	plane.subdivide_depth = 224
 	water.mesh = plane
 	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var surface := ShaderMaterial.new()
+	var surface := sea
 	surface.shader = preload("tide.gdshader")
 	surface.set_shader_parameter("grain",grain)
 	water.material_override = surface

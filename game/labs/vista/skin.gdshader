@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
+uniform vec3 vent;
 uniform float clock;
 uniform float blink;
 uniform float wave;
@@ -46,6 +47,7 @@ void vertex() {
 float field(vec2 p) { return texture(grain, p).r; }
 
 void fragment() {
+	if (vent.z > 0.0 && distance(pos.xz,vent.xy) < vent.z) discard;
 	vec3 n = normalize(NORMAL);
 	if (dot(n,VIEW)<0.) n = -n;
 	vec3 world_n = mat3(INV_VIEW_MATRIX)*n;

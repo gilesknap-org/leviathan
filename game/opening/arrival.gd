@@ -26,6 +26,8 @@ var latency := AudioServer.get_output_latency()
 var paused := false
 var fast := false
 var ending := false
+var walk: Node
+var prefs := ConfigFile.new()
 var ribs: Array[Node3D] = []
 
 func _ready() -> void:
@@ -64,7 +66,6 @@ func _ready() -> void:
 	orbit.glow_intensity = .8
 	_build_ribs()
 	_overlay()
-	var prefs := ConfigFile.new()
 	prefs.load("user://solo-player.cfg")
 	if prefs.get_value("settings","fullscreen",false):
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
@@ -193,7 +194,11 @@ func _finish() -> void:
 	ending = true
 	score.stop()
 	crew.stop()
-	finished.emit()
+	frame(196.,.016)
+	walk = preload("disembark.gd").new()
+	add_child(walk)
+	walk.start(self,prefs)
+	walk.landed.connect(finished.emit)
 
 func _process(delta: float) -> void:
 	if not paused and not ending:
@@ -231,7 +236,7 @@ func frame(t: float, delta: float) -> void:
 	title.modulate.a = smoothstep(167.,169.,t)*(1.-smoothstep(172.,174.,t))
 	var mist := 1.-smoothstep(0.,2.8,absf(t-REVEAL))
 	iris.color = Color("ffe4b6") if mist>0. else Color.BLACK
-	iris.color.a = maxf(mist,1.-smoothstep(2.,7.,t)+smoothstep(190.,195.5,t))
+	iris.color.a = maxf(mist,1.-smoothstep(2.,7.,t)+smoothstep(193.,195.6,t))
 	var surface := t >= REVEAL
 	shore.visible = surface
 	key.visible = not surface
@@ -327,9 +332,12 @@ func _landfall(t: float) -> void:
 	else:
 		var u := (t-176.)/20.
 		craft.hull.scale = Vector3.ONE*.36
-		craft.hull.position = Vector3(-1.8,6.-5.5*smoothstep(0.,.78,u),-4.+12.*u)
+		# Match the approach speed, then settle before cutting to the airlock.
+		var coast := clampf(u/.86,0.,1.)
+		var forward := .86*coast*pow(1.-coast,2.) + smoothstep(0.,1.,coast)
+		craft.hull.position = Vector3(-1.8,6.-5.5*smoothstep(0.,.86,u),-4.+12.*forward)
 		var trim := Vector3(.1*(1.-u),.26*sin(t*.4),.04*sin(t))
-		craft.hull.rotation = Vector3.UP*PI + trim*smoothstep(0.,.1,u)
+		craft.hull.rotation = Vector3.UP*PI + trim*smoothstep(0.,.1,u)*(1.-smoothstep(.68,.87,u))
 
 	if t >= 158.:
 		# Track the nose through the turn. Keep closing the distance at

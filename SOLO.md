@@ -11,12 +11,16 @@ with `./play-solo.sh 2` or `./play-solo.sh 3` (Windows: `play-solo.cmd 2` or
 The opening film runs for 3 minutes 16 seconds. Press **Space** or controller
 **Start** to pause and resume. Toggle silent 6× playback with **F / RB**.
 Use **Left / Right** or the D-pad to jump ten seconds. Press **L / Y** to
-replay the eye pass and landing. Press **Esc** or controller **B** to skip.
-You can watch the film again by restarting the demo. The chapter starts
-after the film ends or you skip it.
+replay the eye pass and landing. Press **Esc** or controller **B** to skip
+the film and go straight to the hatch.
 
-You start as Human. Press **Tab** or **X on the controller** to switch
-between Human and Robot at any time during play. The top-left prompt shows
+Press **E / A** to open the hatch and walk down the ramp. Take your time
+exploring. Follow the lights and use **E / A** again at the rim to descend
+together. You can skip the walk with **Esc / B**. The first puzzle waits
+until you reach the chamber.
+
+You start as Human. Once off the ramp, press **Tab** or **X on the controller**
+to switch between Human and Robot. You keep your chosen role on the way down. The top-left prompt shows
 the current character and switch button. If a binding conflicts, use the
 alternative shown there. The other character plays automatically.
 No account, Internet connection, second PC or external AI service is needed.

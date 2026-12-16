@@ -157,3 +157,15 @@ func pressed(event: InputEvent, index: int) -> bool:
 func movement() -> Vector2:
 	return Vector2(int(Input.is_physical_key_pressed(keys[3]))-int(Input.is_physical_key_pressed(keys[2])),
 		int(Input.is_physical_key_pressed(keys[1]))-int(Input.is_physical_key_pressed(keys[0])))
+
+func switch_key() -> int:
+	for code in [KEY_TAB,KEY_Q,KEY_R,KEY_F,KEY_C,KEY_V,KEY_T]:
+		if code not in keys.slice(0,6):
+			return code
+	return KEY_TAB
+
+func switch_pad() -> int:
+	for code in [JOY_BUTTON_X,JOY_BUTTON_LEFT_SHOULDER,JOY_BUTTON_RIGHT_SHOULDER]:
+		if code not in keys.slice(6):
+			return code
+	return JOY_BUTTON_X

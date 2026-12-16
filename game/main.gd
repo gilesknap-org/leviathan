@@ -4,6 +4,7 @@ const Passage = preload("res://passage.gd")
 const Session = preload("res://session.gd")
 var solo: Node
 var opening: Node
+var cover: CanvasLayer
 var net := Session.new()
 var args := {}
 var view: Node
@@ -14,6 +15,7 @@ var cleared := -1
 var probe_region := -1
 
 func _ready() -> void:
+	var mist: Material
 	for arg in OS.get_cmdline_user_args():
 		var parts := arg.split("=", true, 1)
 		args[parts[0]] = parts[1] if parts.size() == 2 else ""
@@ -37,6 +39,12 @@ func _ready() -> void:
 			opening = load("res://opening/arrival.gd").new()
 			add_child(opening)
 			await opening.finished
+			solo.initial_role = opening.walk.role
+			# Carry the last frame of spray through the local connection.
+			mist = opening.iris.material
+			cover = opening.layer
+			cover.layer = 10
+			cover.reparent(self)
 			opening.queue_free()
 			opening = null
 			await get_tree().process_frame
@@ -65,6 +73,8 @@ func _ready() -> void:
 		view = load("res://display.gd").new()
 		add_child(view)
 		view.start(net, args)
+		if cover:
+			view.landing_fade.material = mist
 		view.address.text = join_address(args, view.address.text)
 		get_tree().auto_accept_quit = false
 		get_window().close_requested.connect(shutdown)
@@ -112,6 +122,9 @@ func _problem(message: String) -> void:
 func _joined() -> void:
 	print("ACCEPT ", net.role, " progress=", net.tuned)
 	probe_region = net.chapter
+	if cover:
+		cover.queue_free()
+		cover = null
 	if view:
 		view.play()
 

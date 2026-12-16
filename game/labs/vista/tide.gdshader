@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode unshaded;
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
+uniform vec3 vent;
 varying vec3 pos;
 
 void vertex() {
@@ -9,6 +10,7 @@ void vertex() {
 }
 
 void fragment() {
+	if (vent.z > 0.0 && distance(pos.xz,vent.xy) < vent.z) discard;
 	vec2 p = pos.xz*vec2(.014,.036);
 	float a = texture(grain,p+vec2(.012,-.033)*TIME).r;
 	float b = texture(grain,p.yx*.67+vec2(.021,.014)*TIME).r;

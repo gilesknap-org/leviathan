@@ -4,6 +4,7 @@ extends Node
 const Session = preload("res://session.gd")
 const Passage = preload("res://passage.gd")
 const LOCAL := "127.0.0.1"
+var initial_role := 0
 var host: Session
 var robot: Session
 var next_use := 0
@@ -35,8 +36,8 @@ func start(human: Session, chapter: int) -> void:
 	companion = robot
 	add_peer("Robot",robot)
 	robot.problem.connect(human.problem.emit)
-	robot.join_session(LOCAL,port,1,crypto.generate_random_bytes(16).hex_encode())
-	human.join_session(LOCAL,port,0,crypto.generate_random_bytes(16).hex_encode())
+	robot.join_session(LOCAL,port,1-initial_role,crypto.generate_random_bytes(16).hex_encode())
+	human.join_session(LOCAL,port,initial_role,crypto.generate_random_bytes(16).hex_encode())
 
 func stop() -> void:
 	if robot:

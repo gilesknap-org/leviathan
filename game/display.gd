@@ -425,9 +425,17 @@ func play() -> void:
 		layer.move_child(landing_fade,-1)
 		var fade := create_tween()
 		fade.tween_property(landing_fade,"modulate:a",0.,1.2)
+		if landing_fade.material:
+			var descent := create_tween()
+			descent.tween_method(_touchdown,1.,0.,.78)
+			descent.tween_callback(func(): score.footstep(net.role == 1))
 		fade.tween_callback(landing_fade.queue_free)
 	look = net.angles[net.role]
 	_setup_partner()
+
+func _touchdown(weight: float) -> void:
+	camera.position.y = eye().y + 3.2*weight - .51*sin(PI*weight)
+	camera.rotation.x = look.y - .42*weight
 
 func switch_to(session: Session) -> void:
 	if session == net:
@@ -699,18 +707,6 @@ func _note(i: int, played_string := -1) -> void:
 	last_note = ["Amber • low tone", "Jade • high tone"][i]
 	note_until = Time.get_ticks_msec() + 1400
 
-func _switch_key() -> int:
-	for code in [KEY_TAB,KEY_Q,KEY_R,KEY_F,KEY_C,KEY_V,KEY_T]:
-		if code not in controls.keys.slice(0,6):
-			return code
-	return KEY_TAB
-
-func _switch_pad() -> int:
-	for code in [JOY_BUTTON_X,JOY_BUTTON_LEFT_SHOULDER,JOY_BUTTON_RIGHT_SHOULDER]:
-		if code not in controls.keys.slice(6):
-			return code
-	return JOY_BUTTON_X
-
 func _input(event: InputEvent) -> void:
 	if not controls.window_focused:
 		return
@@ -755,8 +751,8 @@ func _input(event: InputEvent) -> void:
 	if net.solo and visible_region == net.chapter and not (net.final_region() and net.passage.victory):
 		var keyboard := false
 		if event is InputEventKey and not event.is_command_or_control_pressed() and not event.alt_pressed:
-			keyboard = (event.physical_keycode if event.physical_keycode else event.keycode) == _switch_key()
-		if keyboard or (event is InputEventJoypadButton and event.button_index == _switch_pad()):
+			keyboard = (event.physical_keycode if event.physical_keycode else event.keycode) == controls.switch_key()
+		if keyboard or (event is InputEventJoypadButton and event.button_index == controls.switch_pad()):
 			if keyboard:
 				pad = -1
 			get_viewport().set_input_as_handled()
@@ -961,7 +957,7 @@ func _process(delta: float) -> void:
 		if pad < 0 or JOY_BUTTON_DPAD_UP not in controls.keys.slice(6):
 			stats.text += "       Find partner   " + ("Middle mouse" if pad < 0 else "D-pad up")
 		if net.solo:
-			var button := OS.get_keycode_string(_switch_key()) if pad < 0 else str(controls.PAD_NAMES[_switch_pad()])
+			var button := OS.get_keycode_string(controls.switch_key()) if pad < 0 else str(controls.PAD_NAMES[controls.switch_pad()])
 			stats.text = "%s     /     [ %s ] Switch to %s       %s" % [NAMES[i],button,NAMES[other],stats.text]
 		score.set_stage(Session.Campaign.music(net.chapter,net.passage.stage),listening)
 		score.set_context(region, camera.position, partner.position, partner.visible)

@@ -95,7 +95,29 @@ func run() -> void:
 			root.push_input(key)
 		else:
 			film.score.seek(195.85)
-			await film.finished
+			await film.score.finished
+		check(film.walk != null and not main.solo.host)
+		var walk = film.walk
+		if OS.has_environment("SOLO_SWITCH"):
+			root.push_input(key)
+		else:
+			key.keycode = KEY_E
+			key.physical_keycode = KEY_E
+			root.push_input(key)
+			for i in 170:
+				walk.advance(Vector2.UP,.05)
+			check(walk.left_ship and walk.shore.entered)
+			walk.swap()
+			check(walk.role == 1 and walk.shore.buddy.visible)
+			walk.swap()
+			for i in 100:
+				walk.advance(Vector2.UP,.05)
+			check(walk.shore.players[0].distance_to(walk.PORT) >= 1.18)
+			root.push_input(key)
+			check(walk.fall >= 0. and not main.solo.host)
+			for i in 74:
+				walk.advance(Vector2.ZERO,.05)
+			check(walk.done)
 		await process_frame
 		await process_frame
 		check(not main.opening and main.view)
