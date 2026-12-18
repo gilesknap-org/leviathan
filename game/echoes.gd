@@ -251,8 +251,8 @@ func update(delta: float, players: PackedVector2Array) -> void:
 			get_parent().lifted = arch_open
 		hint = -1
 		hint_until = 0
-		if arch_open and stage == 1 and not data.opened:
-			say("HUMAN   /   It moved. All that weight, and we barely touched it.", 7 if solo else 5)
+		if arch_open and stage == 1 and not data.opened and not solo:
+			say("HUMAN   /   It moved. All that weight, and we barely touched it.", 5)
 	mechanism.update(data,role,players,delta)
 	if data.stage >= 2 and get_parent() is Atrium and (not data.victory or data.journey.active):
 		if not crossing:
@@ -263,16 +263,18 @@ func update(delta: float, players: PackedVector2Array) -> void:
 	if data.journey.active and not data.victory and moment != travel_beat():
 		moment = travel_beat()
 		hint = -1
-		say([
-			"ROBOT   /   She’s lost. Can we make her a light her family will see?",
-			"HUMAN   /   My sister and I cut moons from old maps. We hung them in our window."
-				if data.journey.choice() == data.journey.MOON else
-				"HUMAN   /   My sister and I cut stars from old maps. Four points each.",
-			"ROBOT   /   Look back at the nests. She’s got company.",
-			"ROBOT   /   If you lost me, how long would you look?",
-			"HUMAN   /   Until I found you.",
-			"ROBOT   /   There she goes."
-		][moment])
+		# Let the solo player watch the flight without the crew reminiscing.
+		if not solo or moment in [0, 2, 5]:
+			say([
+				"ROBOT   /   She’s lost. Can we make her a light her family will see?",
+				"HUMAN   /   My sister and I cut moons from old maps. We hung them in our window."
+					if data.journey.choice() == data.journey.MOON else
+					"HUMAN   /   My sister and I cut stars from old maps. Four points each.",
+				"ROBOT   /   Look back at the nests. She’s got company.",
+				"ROBOT   /   If you lost me, how long would you look?",
+				"HUMAN   /   Until I found you.",
+				"ROBOT   /   There she goes."
+			][moment])
 	if not solo and not finale and (data.victory or (moment == 5 and -players[role].y >= data.journey.END-3.)):
 		finale = true
 		archive_left = ARCHIVE_SECONDS

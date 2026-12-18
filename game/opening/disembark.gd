@@ -20,7 +20,6 @@ var wind := AudioStreamPlayer.new()
 var effects := AudioStreamPlayer.new()
 var steps := AudioStreamPlayer.new()
 var elapsed := 0.
-var hatch := -1.
 var fall := -1.
 var foot := 0.
 var launch := Vector3.ZERO
@@ -32,7 +31,7 @@ var mouse := 1.
 var stick := 1.
 var dead := .15
 var vertical := 1.
-var left_ship := false
+const SHORE_LIMIT := 4.94
 var done := false
 
 func start(film: Node3D, prefs: ConfigFile) -> void:
@@ -52,7 +51,7 @@ func start(film: Node3D, prefs: ConfigFile) -> void:
 	legend.add_theme_font_size_override("font_size",17)
 	add_child(scene)
 	scene.build(film.craft,shore)
-	shore.players = PackedVector2Array([Vector2(SetPiece.X,6.92),Vector2(-1.53,6.49)])
+	shore.players = PackedVector2Array([Vector2(-1.8,4.7),Vector2(-1.,3.34)])
 	shore.eyes = Vector2(0,-.11)
 	shore.event = -1.
 	shore.buddy.show()
@@ -99,7 +98,7 @@ func _input(event: InputEvent) -> void:
 	elif fall < 0.:
 		if controls.pressed(event,4):
 			use()
-		elif left_ship and (k == controls.switch_key() or b == controls.switch_pad()):
+		elif k == controls.switch_key() or b == controls.switch_pad():
 			swap()
 
 func swap() -> void:
@@ -114,10 +113,7 @@ func swap() -> void:
 	foot = 0.
 
 func use() -> void:
-	if hatch < 0.:
-		hatch = 0.
-		_sound(preload("seal.ogg"))
-	elif shore.players[role].distance_to(PORT) <= 1.92:
+	if shore.players[role].distance_to(PORT) <= 1.92:
 		fall = 0.
 		var spray := ShaderMaterial.new()
 		spray.shader = preload("spray.gdshader")
@@ -151,48 +147,35 @@ func _process(delta: float) -> void:
 	advance(motion.limit_length().rotated(-shore.eyes.x),minf(delta,.1))
 
 func _bound(p: Vector2) -> Vector2:
-	if p.y > SetPiece.TOE and not left_ship:
-		return Vector2(clampf(p.x,SetPiece.X-.29,SetPiece.X+.29),minf(p.y,6.96))
-	p = shore.bounded(Vector2(p.x,minf(p.y,SetPiece.TOE)))
+	p = shore.bounded(Vector2(p.x,minf(p.y,SHORE_LIMIT)))
 	if p.distance_to(PORT) < 1.19:
 		p = PORT + PORT.direction_to(p)*1.19
 	return p
 
 func _feet(p: Vector2) -> Vector3:
-	return Vector3(p.x,scene.height(p),p.y)
+	return Vector3(p.x,SetPiece.ground(p),p.y)
 
 func advance(motion: Vector2, delta: float) -> void:
 	elapsed += delta
 	shore.clock += delta
-	if hatch >= 0.:
-		hatch += delta
-	var opening := smoothstep(.18,1.38,hatch)
-	scene.animate(elapsed,opening)
+	scene.animate(elapsed)
 	if fall >= 0.:
 		_descend(delta)
 		return
 	veil.color.a = 1.-smoothstep(.1,1.1,elapsed)
-	wind.volume_db = lerpf(-20.,-3.,opening)
+	wind.volume_db = lerpf(-20.,-3.,smoothstep(0.,1.,elapsed))
 	var old: Vector2 = shore.players[role]
 	var other: Vector2 = shore.players[1-role]
-	var p := old
-	if opening >= .95:
-		p = _bound(old+motion*delta*1.27)
-		if p.y <= SetPiece.TOE:
-			left_ship = true
+	var p := _bound(old+motion*delta*1.27)
 	foot += old.distance_to(p)
 	if foot > (.32 if role == 0 else .21):
 		foot = 0.
 		steps.pitch_scale = (1.12 if role else .86)+.04*sin(elapsed*11.)
 		steps.play()
-	var buddy := other
-	if opening > .55:
-		var target := _bound(Vector2(-1.,maxf(-7.32,p.y-1.36)))
-		if other.y > SetPiece.TOE:
-			target = Vector2(SetPiece.X+.21,SetPiece.TOE-.2)
-		buddy = _bound(other.move_toward(target,delta*1.42))
-		if buddy.distance_to(p) < .4:
-			buddy = _bound(p+p.direction_to(buddy)*.4)
+	var target := _bound(Vector2(-1.,maxf(-7.32,p.y-1.36)))
+	var buddy := _bound(other.move_toward(target,delta*1.42))
+	if buddy.distance_to(p) < .4:
+		buddy = _bound(p+p.direction_to(buddy)*.4)
 	shore.players[role] = p
 	shore.players[1-role] = buddy
 	if not shore.entered and p.y < -2.:
@@ -221,18 +204,9 @@ func _prompt(p: Vector2) -> void:
 	var button := controls.binding(6 if pad else 4)
 	var swap_button: String = Controls.PAD_NAMES[controls.switch_pad()] if pad else OS.get_keycode_string(controls.switch_key())
 	legend.text = "Skip walk   " + ("B" if pad else "Esc")
-	if left_ship:
-		legend.text = ("HUMAN" if role == 0 else "ROBOT")+"     /     Switch   "+swap_button+"          "+legend.text
-	if hatch < 0.:
-		prompt.text = "[ %s ]   Open the hatch" % button
-	elif not left_ship:
-		prompt.text = "Walk down the ramp   ·   "+("Left stick" if pad else controls.binding(0))
-	elif p.distance_to(PORT) <= 1.92:
+	legend.text = ("HUMAN" if role == 0 else "ROBOT")+"     /     Switch   "+swap_button+"          "+legend.text
+	if p.distance_to(PORT) <= 1.92:
 		prompt.text = "[ %s ]   Slide down together" % button
-	elif p.y > 1.:
-		prompt.text = "Follow the lights towards the eye"
-	elif p.y < -5.:
-		prompt.text = "The signal is coming from below"
 	else:
 		prompt.text = ""
 

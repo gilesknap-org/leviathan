@@ -88,6 +88,9 @@ func run() -> void:
 		check(not film.fast and not film.score.stream_paused and not film.crew.stream_paused)
 		film.frame(17.,.016)
 		check("Until we arrive" in film.caption.text)
+		for quiet in [33.,36.,40.,72.,179.,183.,186.]:
+			film.frame(quiet,.016)
+			check(film.caption.text.is_empty())
 		film.frame(169.,.016)
 		check(film.title.modulate.a > .9 and film.shore.visible)
 		if OS.has_environment("SOLO_SWITCH"):
@@ -104,9 +107,13 @@ func run() -> void:
 			key.keycode = KEY_E
 			key.physical_keycode = KEY_E
 			root.push_input(key)
-			for i in 170:
+			check(walk.fall < 0. and walk.prompt.text.is_empty())
+			var start = walk.shore.players[0]
+			walk.advance(Vector2.UP,.05)
+			check(walk.shore.players[0].y < start.y)
+			for i in 120:
 				walk.advance(Vector2.UP,.05)
-			check(walk.left_ship and walk.shore.entered)
+			check(walk.shore.entered and walk.prompt.text.is_empty())
 			walk.swap()
 			check(walk.role == 1 and walk.shore.buddy.visible)
 			walk.swap()

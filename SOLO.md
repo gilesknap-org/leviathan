@@ -12,14 +12,13 @@ The opening film runs for 3 minutes 16 seconds. Press **Space** or controller
 **Start** to pause and resume. Toggle silent 6× playback with **F / RB**.
 Use **Left / Right** or the D-pad to jump ten seconds. Press **L / Y** to
 replay the eye pass and landing. Press **Esc** or controller **B** to skip
-the film and go straight to the hatch.
+the film and start outside the ship.
 
-Press **E / A** to open the hatch and walk down the ramp. Take your time
-exploring. Follow the lights and use **E / A** again at the rim to descend
-together. You can skip the walk with **Esc / B**. The first puzzle waits
-until you reach the chamber.
+Take your time exploring. Use **E / A** at the rim to descend together.
+You can skip the walk with **Esc / B**. The first puzzle waits until you
+reach the chamber.
 
-You start as Human. Once off the ramp, press **Tab** or **X on the controller**
+You start as Human. From the moment you land, press **Tab** or **X on the controller**
 to switch between Human and Robot. You keep your chosen role on the way down. The top-left prompt shows
 the current character and switch button. If a binding conflicts, use the
 alternative shown there. The other character plays automatically.

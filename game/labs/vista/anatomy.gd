@@ -20,7 +20,7 @@ func build(parent: Node3D, finish: Material, lens: Material, flyover := false) -
 	brow()
 	garden()
 	gills()
-	scutes()
+	scutes(not flyover)
 	skin.mount(parent,finish)
 	skin = Loom.new()
 	horizon(flyover)
@@ -234,7 +234,7 @@ func gills() -> void:
 				radii.append(.018+(1.28-.21*j)*pow(1.-t,1.8))
 			skin.tendon(path,radii,TEAL,WINE,14,.43,.14)
 
-func scutes() -> void:
+func scutes(with_lights: bool) -> void:
 	for j in 27:
 		var z := j*1.17-14.
 		for side: float in [-1.,1.]:
@@ -253,6 +253,8 @@ func scutes() -> void:
 						c = Color(.54,.225,.056,.78)
 					skin.put(p,c,Vector2(u*3.4,depth))
 			skin.stitch(25)
+			if not with_lights:
+				continue
 			for k in 4:
 				var u := .19+k*.059
 				var depth := z-.74*sin(u*PI)-.37*u+.12
