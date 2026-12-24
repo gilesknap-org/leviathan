@@ -28,12 +28,15 @@ void vertex() {
 	plant = fract(sin(dot(floor(root * 4.0), vec3(12.99, 7.23, 37.71))) * 43758.5);
 	vec3 away = vec3(sin(plant * 40.0), 0.4, cos(plant * 40.0)) * 13.0 * stray * plant;
 	tint = dot(lamp, vec3(1.0)) > 0.01 ? lamp : hue(wpos + away + (COLOR.b - 0.5) * 5.0 * stray);
+	// One plant in three is a stranger here, in a colour from somewhere else: no glade is of one hue only
+	float guest = fract(plant * 17.31);
+	if (dot(lamp, vec3(1.0)) < 0.01 && guest > 0.64) tint = mix(tint, HUE[int(guest * 1000.0) % GLADES], 0.85);
 	float wave = sin(TIME * 0.9 + wpos.x * 0.9 + wpos.y * 0.6 + plant * 6.0) + 0.5 * sin(TIME * 1.7 + wpos.z * 1.3);
 	VERTEX += NORMAL * COLOR.g * (swell * breath + flutter * wave + 0.03 * pulse);
 	// Folding: everything loose draws in to the stalk
 	VERTEX.xz *= 1.0 - 0.82 * folded * COLOR.g;
 	VERTEX.y += 0.25 * folded * COLOR.g * length(VERTEX.xz);
-	wnormal = normalize(MODEL_NORMAL_MATRIX * NORMAL);
+	wnormal = normalize(MODEL_NORMAL_MATRIX * NORMAL + vec3(0.0, 1e-4, 0.0));
 }
 
 void fragment() {
@@ -50,6 +53,7 @@ void fragment() {
 	// Colour gathers at the rim, as on a jellyfish
 	glow_ += tint * pow(1.0 - facing, 3.0) * 0.35 * min(energy, 1.0) * COLOR.a;
 	glow_ += tint * (ringing(wpos) * 1.8 + struck * 2.2 * COLOR.a) * (1.0 - 0.7 * rib);
+	glow_ = min(max(glow_, vec3(0.0)), vec3(6.0));
 	ALBEDO = c; ROUGHNESS = mix(0.42, 0.22, cloud.w); SPECULAR = 0.5;
 	SSS_STRENGTH = 0.35;
 	BACKLIGHT = tint * 0.35 * (1.0 - rib);

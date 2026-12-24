@@ -11,20 +11,21 @@ from membranes import Walls, cluster, curtain, strand
 from tissue import ring_at
 
 OWN = "../../levels/garden/props/"
+GAIN = 0.60                     # all fill lights at once
 SKYSHEET = "../../levels/l4_fever/materials/sky"
 
 
 def tint(p):
-    """The colour of a place as the shader mixes it, lightened a little: light is paler than what gives it."""
+    """The colour of a place as the shader mixes it, half way to white: light is paler than what gives it, or everything it falls on turns one colour."""
     c, all_ = np.zeros(3), 1e-6
     for at, r, h in gbody.GLADES:
         d = (np.asarray(p, float) - at) / r; w = math.exp(-1.6 * float(d @ d)); c += w * np.array([int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]); all_ += w
-    c = np.clip(c / all_ * 0.86 + 0.14, 0, 1)
+    c = np.clip(c / all_ * 0.55 + 0.45, 0, 1)
     return "".join(f"{int(v * 255):02x}" for v in c)
 
 
 def glow(L, x, y, z, energy=3.0, reach=12.0, color=None, style="breathe", **kw):
-    L.light("fill", x, y, z, energy=energy, reach=reach, color=color or tint((x, y, z)), style=style, **kw)
+    L.light("fill", x, y, z, energy=energy * GAIN, reach=reach, color=color or tint((x, y, z)), style=style, **kw)
 
 
 def floor(W, x, z, y, far=9.0):
@@ -79,8 +80,8 @@ def lamps(L, W, centre, y, angles, energy=2.6, reach=11.0, out=2.0, up=0.05):
 def ground(L, lo, hi, k=1.0, tall=1.0, far=34):
     """The usual cover of a floor."""
     box = dict(lo=lo, hi=hi); s = lambda name, d, **kw: L.scatter(OWN + name, d * k, **box, **kw)
-    s("grass", 1.5, up=(0.72, 1), scale=(0.7, 1.5), align=0.4, sink=0.04, cluster=0.45, clear=0.9, far=far)
-    s("grass_tall", 0.35 * tall, up=(0.72, 1), scale=(0.7, 1.4), align=0.3, sink=0.04, cluster=0.62, clear=1.6, far=far + 8)
+    s("grass", 1.6, up=(0.72, 1), scale=(0.45, 1.0), align=0.4, sink=0.04, cluster=0.56, clear=0.9, far=far)
+    s("grass_tall", 0.22 * tall, up=(0.72, 1), scale=(0.5, 1.0), align=0.3, sink=0.04, cluster=0.62, clear=1.6, far=far + 8)
     s("beads", 0.22, up=(0.3, 1), scale=(0.6, 1.6), align=0.9, cluster=0.58, clear=1.0, far=24)
     s("star", 0.20, up=(0.7, 1), scale=(0.7, 1.7), align=0.5, cluster=0.52, clear=0.9, far=28)
     s("tubes", 0.05, up=(0.6, 1), scale=(0.6, 1.3), align=0.4, clear=1.6, edge=0.5, far=45)
@@ -92,7 +93,7 @@ def ground(L, lo, hi, k=1.0, tall=1.0, far=34):
     s("fern_big", 0.018 * tall, up=(0.7, 1), scale=(0.7, 1.3), align=0.2, clear=2.4, edge=0.4, far=60)
     s("bloom_a", 0.050, up=(0.65, 1), scale=(0.6, 1.4), align=0.3, clear=1.6, far=50)
     s("bloom_b", 0.018 * tall, up=(0.7, 1), scale=(0.6, 1.3), align=0.2, clear=2.6, far=75)
-    s("kelp", 0.020 * tall, up=(0.7, 1), scale=(0.6, 1.3), align=0.1, clear=2.0, cluster=0.5, edge=0.3, far=75)
+    s("kelp", 0.011 * tall, up=(0.7, 1), scale=(0.45, 1.1), align=0.1, clear=2.0, cluster=0.5, edge=0.3, far=75)
 
 
 def walls(L, lo, hi, k=1.0, far=60, long=1.0):
@@ -170,7 +171,7 @@ def meadow(L, W):
             strand(m, up[0], dn[0], 0.10, 1.2, seed=i)
     L.mesh(ours(m), solid=False, name="MeadowTendons", far=120)
     # The stream, the fall and the pool
-    L.water(-34, -102, 32, -62, gbody.WATER, "water", 1.4)
+    L.water(-34, -102, 32, -62, gbody.WATER, "water", 1.4, shallow="5cc8c0", deep="12607c", clarity=2.6, glow="3fc4d8", glow_energy=0.22, foam=0.35, caustic_energy=1.6)
     L.effect("waterfall", -28.4, 2.6, -94.4, size=(2.2, 8.6, 1.0), yaw=-40); glow(L, -26, -3.4, -91, 4.0, 11, gbody.SKY); glow(L, -42.5, -2.6, -101, 3.4, 8.5, gbody.SEA)
     for k, (x, z) in enumerate(gbody.STREAM[::2]):
         glow(L, x, -5.2, z, 1.8, 6.5, "9fe8ff")
@@ -181,9 +182,9 @@ def meadow(L, W):
 
 
 def hollow(L, W):
-    ground(L, (-46, -26, -226), (46, -9.5, -120), 0.62, 1.5, 44); ground(L, (-46, -9.5, -226), (46, 12, -126), 1.1, 0.8, 50); walls(L, (-46, -22, -228), (46, 28, -124), 0.62, 95, 1.4)
+    ground(L, (-46, -26, -226), (46, -9.5, -120), 0.62, 1.5, 44); ground(L, (-46, -9.5, -226), (46, 12, -126), 1.0, 0.25, 50); walls(L, (-46, -22, -228), (46, 28, -124), 0.62, 95, 1.4)
     for i, (x, z, h, s) in enumerate(((-17, -160, 13, 6.4), (16.5, -165, 11, 5.4), (-17, -197, 14, 6.8), (16, -200, 12, 5.8), (-29, -176, 9, 4.6), (29, -178, 9.5, 4.8), (-6, -148, 7, 3.6), (27, -148, 6, 3.2))):
-        tree(L, W, x, z, -15 if h > 8 else -12, h, s, 151 + i, light=5.0)
+        tree(L, W, x, z, -16, h, s, 151 + i, light=5.0)
     for i, (x, y, z, h, s) in enumerate(((-6.6, -1, -129.5, 4.6, 2.4), (6.4, -1, -130, 5.2, 2.7), (-6.4, -1, -222.6, 4.8, 2.5), (6.6, -1, -221.8, 4.4, 2.3), (-33, 3, -168, 6.0, 3.1), (33.4, -3, -180, 6.2, 3.2), (34, 9, -161, 5.0, 2.7), (-31.6, 12, -193, 5.4, 2.8))):
         tree(L, W, x, z, y, h, s, 171 + i, light=3.6)
     spots = [ring_at((0, -176), r, a, 9) for a, r in ((0, 8), (45, 20), (90, 14), (135, 26), (180, 18), (225, 26), (270, 16), (315, 24), (12, 33), (170, 36), (200, 34), (345, 36))]
@@ -193,7 +194,7 @@ def hollow(L, W):
     L.light("spot", 0, 24, -160, energy=48.0, reach=62.0, angle=34.0, color="cfe4ff", fog=1.8, style="breathe", shadow="on", priority=5.0)
     L.light("spot", 6, 24, -196, energy=48.0, reach=62.0, angle=34.0, color="ffe0b4", fog=1.8, style="breathe", shadow="on", priority=5.0)
     # The lake, lit from below, so that everything over it has a bright underside
-    L.water(-22, -204, 24, -156, gbody.LAKE, "water", 1.6)
+    L.water(-22, -204, 24, -156, gbody.LAKE, "water", 1.6, shallow="66c4e0", deep="1c4c8c", clarity=3.0, glow="58a8f0", glow_energy=0.30, foam=0.3, caustic_energy=1.6)
     for a in range(0, 360, 60):
         x, _, z = ring_at((1, -180), 9, a, 0); glow(L, x, -22.4, z, 4.2, 12, "8fe0ff")
     glow(L, 0, -10, -150, 5.0, 20); glow(L, 0, -8, -178, 6.0, 26, "b8dcff"); glow(L, 0, -8, -204, 5.0, 20)

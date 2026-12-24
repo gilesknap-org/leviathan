@@ -20,7 +20,7 @@ void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wnormal = normalize(MODEL_NORMAL_MATRIX * NORMAL);
 	tint = hue(wpos);
-	other = hue(wpos + vec3(9.0, 7.0, -11.0));
+	other = hue(wpos + vec3(17.0, 9.0, -19.0));
 	float wall = COLOR.g * smoothstep(0.75, 0.35, wnormal.y);
 	VERTEX += NORMAL * wall * breathe * (breath * (0.8 + 0.2 * sin(dot(wpos, vec3(0.11, 0.07, 0.09)))) + pulse * 0.3);
 }
@@ -43,9 +43,9 @@ void fragment() {
 
 	// Two neighbouring colours in broad clouds, and ivory where cartilage stands proud
 	float cloud = smoothstep(0.40, 0.62, macro.y * 0.7 + mid.x * 0.3);
-	vec3 bloom = mix(tint, other, cloud * 0.6);
+	vec3 bloom = mix(tint, other, cloud * 0.8);
 	float swell = mix(v.b * 0.6 + v2.b * 0.35, 0.45 + 0.3 * mid.x, ground * 0.7);
-	vec3 shade = mix(vec3(0.20, 0.10, 0.17), bloom * 0.35, 0.55), skin = mix(vec3(0.62, 0.42, 0.44), bloom, 0.55);
+	vec3 shade = mix(vec3(0.20, 0.10, 0.17), bloom * 0.35, 0.55), skin = mix(vec3(0.60, 0.42, 0.46), bloom, 0.42);
 	vec3 c = mix(shade, skin, smoothstep(0.15, 0.95, swell) * mix(0.65, 1.0, macro.x));
 	float cartilage = max(edge, smoothstep(0.56, 0.70, macro.y * 0.75 + mid.w * 0.25) * smoothstep(0.35, 0.8, swell) * 0.7 * (1.0 - ground));
 	c = mix(c, ivory * mix(0.75, 1.05, rh.y), cartilage * 0.85);
@@ -79,7 +79,7 @@ void fragment() {
 	SSS_STRENGTH = 0.4 * live;
 	float top = clamp(dot(wn, vec3(0.38, 0.82, 0.43)) * 0.5 + 0.5, 0.0, 1.0), back = pow(clamp(1.0 - facing, 0.0, 1.0), 3.0);
 	e += gloom * open * (c * (0.30 + 1.3 * top * top) + other * 0.22 * back);
-	EMISSION = e;
+	EMISSION = min(max(e, vec3(0.0)), vec3(6.0));
 	AO = open * mix(0.75, 1.0, rh.y); AO_LIGHT_AFFECT = 0.3;
 	NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
 }

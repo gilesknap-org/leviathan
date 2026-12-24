@@ -9,7 +9,7 @@ LIP = -4.0                      # height of the two shelves of the hollow, and o
 WATER = -6.28                   # surface of the stream; the bed is 0.6 m lower
 LAKE = -24.25                   # surface of the lake at the bottom of the hollow
 STREAM = [(-23, -88), (-17, -80), (-9, -76), (-1, -68), (8, -67), (17, -71), (24, -78)]
-WALK = [(0, -139.6), (-6, -146), (-13.5, -157), (-12, -171), (0, -178), (13, -180), (18.5, -192), (11, -205), (0, -212.4)]      # the strider's way over the hollow, x and z
+WALK = [(0, -138.4), (0, -144.5), (-6, -150), (-13, -159), (-11, -171), (0, -178), (13, -181), (17.5, -191), (9, -201), (0, -206), (0, -213.6)]      # the strider's way over the hollow, x and z
 DUET = (-36.4, -6.0, -74.0)
 GATE = (0.0, -3.4, -104.0)
 PAPER = (2.0, -2.4, -307.0)     # middle of the thin wall
@@ -61,20 +61,25 @@ def edge(L):
 def meadow(L):
     L.vault((0, 5, -74), (35, 21, 29), ribs=13, rib=1.5, turn=0.4, floor=-6.0)
     L.chamber((-22, 0.5, -91), (10, 9, 9.5), floor=-5.7); L.chamber((21, 1.5, -94), (11, 9, 9), floor=-5.6); L.chamber((-25, -1, -57), (9, 7, 8.5), floor=-5.9)
-    # The lip one arrives on, and a way down each side of it
-    L.shelf((-9, 0.6, -45), (6, 0.6, -45), 9.0, 3.2)
-    L.shelf((-8, 0.6, -46), (-22, -5.95, -58), 5.2, 3.4)
-    L.shelf((4, 0.6, -46), (17, -2.4, -51), 4.4, 3.0); L.shelf((16, -2.4, -50.5), (25, -2.4, -57), 4.6, 3.0); L.shelf((24, -2.4, -56), (25, -5.95, -68), 4.4, 3.4)
+    # The lip one arrives on, and a way down each side of it. The vault curves in here, so first room over their heads
+    L.chamber((-1, 4.0, -46), (17, 6.0, 7.5), blend=2.4)
+    L.tunnel([(-6, 0.6, -45.5), (-14, -2.6, -51), (-22, -5.6, -58)], radius=3.6, floor=2.0, stretch=1.1, blend=1.6)
+    L.tunnel([(3, 0.6, -45.5), (17, -1.6, -51), (25, -2.0, -57), (26, -5.4, -68)], radius=3.4, floor=2.0, stretch=1.1, blend=1.6)
+    L.shelf((-5.6, 0.6, -44.6), (5, 0.6, -44.6), 9.0, 3.2)
+    L.shelf((-6.5, 0.6, -45.4), (-23, -5.95, -59), 5.2, 3.4)
+    L.shelf((4, 0.6, -46), (17, -2.4, -51), 4.8, 3.0); L.shelf((16, -2.4, -50.6), (25, -2.4, -57), 5.0, 3.0); L.shelf((24.4, -2.4, -56), (26, -5.95, -68), 4.8, 3.4)
     # The bore came past here and took a slice of the wall with it
     L.tunnel([(31, 12, -40), (34.5, 1.5, -52), (36.0, -5.4, -64), (36.5, -5.7, -78), (34.5, -5.6, -92), (29, -4.6, -105)], radius=5.0, floor=3.0, stretch=1.0, blend=0.9, flesh=0.0, wet=0.25)
+    for x, z in ((30.5, -60.5), (31.5, -76.5), (30, -92.5)):          # where it broke through to the glade: a cut one can walk up to
+        L.chamber((x, -2.6, z), (5.5, 4.6, 4.6), floor=-5.7, blend=1.6, flesh=0.0, wet=0.25)
     for x, z, r, up in ((9, -82, 9, 2.0), (-10, -90, 8, 1.7), (13, -60, 6.5, 1.2), (-14, -66, 5.5, 1.1), (3, -58, 5, 0.9), (-27, -72, 4.5, 0.8), (21, -91, 7, 1.2)):
         mound(L, x, z, -6, r, up)
     # The stream: from a cleft in the north-west, a pool, and away under the wound
-    L.chamber((-24, -5.6, -90), (6.4, 3.0, 5.6), floor=-7.7, blend=1.2, wet=1.0)
-    L.duct([(x, WATER - 0.62, z) for x, z in STREAM], radius=2.5, floor=0.7, ring=0.0, blend=0.8, wet=1.0)
-    L.chamber((26, -5.6, -80), (5.0, 2.8, 4.6), floor=-7.5, blend=1.2, wet=1.0)
+    L.chamber((-24, -5.4, -90), (7.6, 3.0, 6.4), floor=-6.95, blend=2.2, wet=1.0)
+    L.duct([(x, WATER - 0.40, z) for x, z in STREAM], radius=2.7, floor=0.6, ring=0.0, blend=1.4, wet=1.0)
+    L.chamber((26, -5.4, -80), (5.6, 2.8, 5.0), floor=-6.95, blend=2.0, wet=1.0)
     L.duct([(-30.5, 2.6, -97.0), (-28.0, 2.3, -94.0)], radius=1.6, ring=0.0, floor=0.9, wet=1.0)                # where the water comes out
-    L.duct([(-29.5, -6.0, -92.5), (-34, -5.8, -96.5), (-39, -5.4, -99)], radius=1.5, ring=0.1, wet=0.9); L.chamber((-42.5, -3.6, -101), (4.8, 3.6, 4.4), floor=-5.4)     # and what it hides
+    L.duct([(-29.5, -6.0, -92.5), (-34, -5.8, -96.5), (-39, -5.4, -99)], radius=2.0, ring=0.0, wet=0.9); L.chamber((-42.5, -3.6, -101), (4.8, 3.6, 4.4), floor=-5.4)     # and what it hides
     # The listening room
     x, y, z = DUET
     L.duct([(-27, -6, -74), (x + 0.8, y, z)], radius=2.3, ring=0.25); L.puzzle("duet", x, y, z, 90)
@@ -119,7 +124,15 @@ def last(L):
     L.duct([(2, -5, -303), (2, -5, -309), (2, -5, -319)], radius=4.4, floor=2.5, ring=0.0)
 
 
+def paths(L):
+    """Where feet have gone, hers and others': worn pale, and clear of plants."""
+    for p in ([(0, 0, -3), (0.6, 0, -10), (-0.6, 0, -17), (0, 0, -23)], [(-6, 0, -16), (-13, 0.2, -17.4)], [(-3, 0.6, -42), (-5, 0.6, -45.4), (-14, -2.4, -52), (-22, -5.8, -58.6), (-14, -6, -63), (-4, -6, -64), (1, -6, -73), (1, -6, -84), (0, -6, -99)],
+              [(3, 0.6, -45), (10, -0.9, -48.4), (17, -2.4, -51), (24.5, -2.4, -57), (26, -5.9, -68), (30, -5.7, -72)], [(1, -6, -66), (14, -6, -65), (27, -6, -69)], [(-4, -6, -66), (-16, -6, -73), (-27, -6, -74)], [(-14, -6, -74), (-18, -6, -84)],
+              [(1, LIP, -128), (0, LIP, -136)], [(0, LIP, -216), (0, LIP, -224)], [(-4, LIP, -238), (-6, LIP, -246), (0, LIP, -252)], [(4, -5, -270), (2, -5, -280), (2, -5, -302)]):
+        L.path(*p, width=1.7)
+
+
 def carve(L):
-    write_colours()
+    write_colours(); paths(L)
     for part in (tear, edge, meadow, hollow, rope, last):
         part(L)

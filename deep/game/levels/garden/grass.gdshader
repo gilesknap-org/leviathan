@@ -12,6 +12,8 @@ void vertex() {
 	vec3 root = MODEL_MATRIX[3].xyz;
 	float mine = fract(sin(dot(floor(root * 4.0), vec3(12.99, 7.23, 37.71))) * 43758.5), up = COLOR.r * COLOR.r * (1.0 - COLOR.b);
 	tint = hue(root + vec3(sin(mine * 40.0), 0.0, cos(mine * 40.0)) * 9.0 * mine + (COLOR.g - 0.5) * 6.0);
+	float guest = fract(mine * 17.31);
+	if (guest > 0.72) tint = mix(tint, HUE[int(guest * 1000.0) % GLADES], 0.75);
 	float gust = sin(dot(root.xz, vec2(0.23, 0.61)) - TIME * 1.3) * 0.5 + sin(root.x * 0.9 + root.z * 0.7 + TIME * 0.7) * 0.4;
 	vec2 lean = vec2(0.35, -0.8) * (0.12 + 0.12 * gust) + vec2(gust, sin(root.z + TIME)) * 0.06;
 	for (int i = 0; i < 4; i++) {

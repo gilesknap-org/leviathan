@@ -4,10 +4,10 @@ extends Level
 
 const MATERIALS: Array[String] = ["skin", "petal", "lamp", "stalk", "rib", "veil", "polyp", "grass", "ribbon", "paper"]
 ## The air under a roof, and over the great hollow.
-const NEAR := {ambient = "8a7a92", ambient_energy = 1.5, fog = "6a5c86", fog_density = 0.007, volume = 0.012, volume_color = "c9b4e0",
-	exposure = 1.35, contrast = 1.08, saturation = 1.16, shadows = "241a38", lights = "fff2e2", sdfgi = 1.2}
-const WIDE := {ambient = "7c86a6", ambient_energy = 1.6, fog = "7a84b8", fog_density = 0.008, volume = 0.010, volume_color = "b8c8f0",
-	exposure = 1.35, contrast = 1.08, saturation = 1.16, shadows = "1c2040", lights = "fff2e2", sdfgi = 1.2}
+const NEAR := {ambient = "5e5070", ambient_energy = 0.95, fog = "3c3160", fog_density = 0.007, volume = 0.012, volume_color = "a48fd0",
+	exposure = 1.12, contrast = 1.16, saturation = 1.22, shadows = "160e2c", lights = "fff2e2", sdfgi = 1.0}
+const WIDE := {ambient = "525f86", ambient_energy = 1.05, fog = "38447c", fog_density = 0.007, volume = 0.010, volume_color = "94a8e0",
+	exposure = 1.18, contrast = 1.14, saturation = 1.22, shadows = "101434", lights = "fff2e2", sdfgi = 1.0}
 ## Same order as WOUNDS in gbody.py, and the flag that closes each.
 const CUTS := [
 	{flag = &"garden_light", at = Vector3(34.0, -2.5, -60.0), reach = 12.0},
