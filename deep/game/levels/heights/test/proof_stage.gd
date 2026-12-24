@@ -100,3 +100,92 @@ func _wheel(level: Level) -> void:
 		if ticks > 60 * 60 and car.position.y < -HeightsWheel.RADIUS + 0.1:
 			break
 	print("PROOF wheel: rode round in %.0f s, top %.1f m, most drift %.2f m, feet now %.2f m above the ground" % [ticks / 60.0, top, slip, p.global_position.y])
+
+## Where can a player get to, and can they get back? Floods outward from the walking mesh over real floors, half a metre
+## at a time, climbing no more than a mantle, and lists every place from which there is no way back.
+const STEP := 0.6
+const CLIMB := 2.0
+
+func _traps(level: Level) -> void:
+	var map := level.get_world_3d().navigation_map
+	while NavigationServer3D.map_get_closest_point(map, Vector3(20, 0, 0)).distance_to(Vector3(20, 0, 0)) > 1.0:
+		await get_tree().physics_frame
+	var space := level.get_world_3d().direct_space_state
+	var body := CapsuleShape3D.new()
+	body.radius = 0.3
+	body.height = 1.5
+	var fits := PhysicsShapeQueryParameters3D.new()
+	fits.shape = body
+	fits.collision_mask = Layers.WORLD
+	var spots: Array[Vector3] = []
+	var columns := {}
+	var reached := {}
+	var edge: Array[int] = []
+	for ix in range(-110, 122):
+		for iz in range(-75, 80):
+			var from := Vector3(ix * STEP, 26, iz * STEP)
+			var here: Array[int] = []
+			while from.y > -3.5:
+				var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, Vector3(from.x, -4, from.z), Layers.WORLD))
+				if not hit:
+					break
+				from.y = hit.position.y - 0.25
+				if hit.normal.y < 0.7:
+					continue
+				fits.transform = Transform3D(Basis(), hit.position + Vector3.UP * 1.12)
+				if space.intersect_shape(fits, 1):
+					continue
+				here.append(spots.size())
+				spots.append(hit.position)
+			columns[Vector2i(ix, iz)] = here
+	var home := {}
+	for i in spots.size():
+		if NavigationServer3D.map_get_closest_point(map, spots[i]).distance_to(spots[i]) < 0.6:
+			home[i] = true
+			reached[i] = true
+			edge.append(i)
+	var back := {}
+	while edge:
+		var i: int = edge.pop_back()
+		for j in _next(spots, columns, i):
+			if _passes(space, spots[i], spots[j]):
+				if not back.has(j):
+					back[j] = []
+				back[j].append(i)
+				if not reached.has(j):
+					reached[j] = true
+					edge.append(j)
+	# Backwards from the mesh along the same steps
+	var safe := home.duplicate()
+	edge.assign(home.keys())
+	while edge:
+		var j: int = edge.pop_back()
+		for i: int in back.get(j, []):
+			if not safe.has(i):
+				safe[i] = true
+				edge.append(i)
+	var bad := {}
+	for i: int in reached:
+		if not safe.has(i):
+			var p := spots[i]
+			var cell := Vector3i(roundi(p.x / 4.0) * 4, roundi(p.y), roundi(p.z / 4.0) * 4)
+			bad[cell] = bad.get(cell, 0) + 1
+	print("PROOF traps: %d floors, %d on the mesh, %d can be stood on, no way back from %s" % [spots.size(), home.size(), reached.size(), bad])
+
+func _next(spots: Array[Vector3], columns: Dictionary, i: int) -> Array[int]:
+	var out: Array[int] = []
+	var c := Vector2i(roundi(spots[i].x / STEP), roundi(spots[i].z / STEP))
+	for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+		for j: int in columns.get(c + d, []):
+			if spots[j].y - spots[i].y < CLIMB:
+				out.append(j)
+	return out
+
+func _passes(space: PhysicsDirectSpaceState3D, a: Vector3, b: Vector3) -> bool:
+	var top := maxf(a.y, b.y)
+	for h: float in [0.5, 1.2]:
+		if space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(a.x, top + h, a.z), Vector3(b.x, top + h, b.z), Layers.WORLD)):
+			return false
+		if space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(a.x, a.y + 0.3, a.z), Vector3(a.x, top + h, a.z), Layers.WORLD)):
+			return false
+	return not space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(b.x, top + 1.2, b.z), b + Vector3.UP * 0.1, Layers.WORLD))

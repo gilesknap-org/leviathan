@@ -15,12 +15,13 @@ var _rockets: Attack
 var _again := 0
 var _hatch := 9.0
 var _airborne := false
+var _treat := 0.0
 
 func _configure() -> void:
 	id = &"haldie"
 	title = "Happy Haldie"
 	model = HeightsHaldieModel.new()
-	max_health = 1150.0
+	max_health = 1000.0
 	walk_speed = 1.9
 	run_speed = 3.7
 	acceleration = 16.0
@@ -67,6 +68,21 @@ func _physics_process(delta: float) -> void:
 		return
 	puppet().hatch_open = move_toward(puppet().hatch_open, 1.0 if open > 0.0 or not alive else 0.0, delta * 4.0)
 	super(delta)
+	_treat -= delta
+	if alive and _treat <= 0.0 and _rivets() < 12:
+		_treat = 22.0
+		treat(12)
+
+func _rivets() -> int:
+	return int(Game.loadout.reserve.get("rivets", 0)) + int(Game.loadout.loaded.get(&"rivet_gun", Game.loadout.loaded.get("rivet_gun", 0)))
+
+## Something for the crowd. He throws whatever is in his hopper, and it is mostly rivets.
+func treat(count: int) -> void:
+	var map := get_world_3d().navigation_map
+	var way := global_basis.x * (1.0 if randf() < 0.5 else -1.0)
+	var at := NavigationServer3D.map_get_closest_point(map, global_position + way * 5.0)
+	Pickup.drop(get_parent(), at + Vector3.UP * 0.6, &"rivets", count)
+	Fx.burst(&"sparks", at + Vector3.UP * 0.4, Vector3.UP, 1.0)
 
 ## Down off the float to meet his public.
 func jump_down(to: Vector3) -> void:
@@ -180,6 +196,7 @@ func _opened() -> void:
 func _phase_started() -> void:
 	puppet().broken = 0.45 if phase == 2 else 1.0
 	_hatch = 7.0
+	treat(14)
 	help(&"skitter", 2 + int(Tuning.difficulty == Tuning.NIGHTMARE))
 	if phase == 3:
 		run_speed = 5.0
@@ -200,7 +217,7 @@ func _soften(hit: Hit) -> float:
 	if hit.part == &"armour":
 		ping(hit)
 		return hit.damage * 0.25
-	return hit.damage * (0.65 if open > 0.0 else 0.42)
+	return hit.damage * (0.85 if open > 0.0 else 0.55)
 
 func _bleed(hit: Hit) -> void:
 	Fx.burst(&"sparks", hit.position, -hit.direction, 1.0 if hit.weak else 0.6)

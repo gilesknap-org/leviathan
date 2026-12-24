@@ -134,7 +134,7 @@ func _step(step: Array, player: Player, bot: Bot, level: Level) -> void:
 			await _shoot(player, bot, level)
 			await _until(step[3], 200.0)
 		"wait":
-			await _until(step[3], 420.0)
+			await _until(step[3], 700.0)
 		"finish":
 			bot.goal = Vector3.INF
 			var t := 0.0

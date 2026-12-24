@@ -8,10 +8,10 @@ const SUNSET := 2
 const PARADE := 3
 const RAIL := {rx = 64.0, h = 33.0, cz = 6.0, p = 2.6}
 const TIMES: Array[Dictionary] = [
-	{u = 0.36, dusk = 0.0, night = 0.0, sun = "fff0cf", energy = 2.5, ambient = "cfe6ff", ambient_energy = 0.62, fog = "bfe4ff", density = 0.0012, exposure = 1.0, bulbs = 1.6, sky = 1.0, saturation = 1.14},
-	{u = 0.62, dusk = 0.12, night = 0.0, sun = "ffe2a4", energy = 2.4, ambient = "d6dcf4", ambient_energy = 0.58, fog = "ffe2c0", density = 0.0014, exposure = 1.0, bulbs = 2.0, sky = 1.0, saturation = 1.14},
-	{u = 0.915, dusk = 1.0, night = 0.0, sun = "ff9a52", energy = 2.3, ambient = "c79fd8", ambient_energy = 0.50, fog = "ff9f78", density = 0.0024, exposure = 1.04, bulbs = 4.0, sky = 1.0, saturation = 1.18},
-	{u = 0.955, dusk = 1.0, night = 0.62, sun = "ff6f5a", energy = 0.95, ambient = "7f74dc", ambient_energy = 0.55, fog = "8a5fc0", density = 0.0032, exposure = 1.08, bulbs = 6.5, sky = 0.8, saturation = 1.2},
+	{u = 0.36, dusk = 0.0, night = 0.0, sun = "fff0cf", energy = 1.3, ambient = "d6e8ff", ambient_energy = 0.5, fog = "bfe4ff", density = 0.0012, exposure = 1.0, bulbs = 1.6, sky = 1.0, saturation = 1.14},
+	{u = 0.62, dusk = 0.12, night = 0.0, sun = "ffe2a4", energy = 1.3, ambient = "dcdcf0", ambient_energy = 0.46, fog = "ffe2c0", density = 0.0014, exposure = 1.0, bulbs = 2.0, sky = 1.0, saturation = 1.14},
+	{u = 0.915, dusk = 1.0, night = 0.0, sun = "ff9a52", energy = 1.45, ambient = "c79fd8", ambient_energy = 0.42, fog = "ff9f78", density = 0.0024, exposure = 1.04, bulbs = 4.0, sky = 1.0, saturation = 1.18},
+	{u = 0.955, dusk = 1.0, night = 0.62, sun = "ff6f5a", energy = 0.7, ambient = "8478e0", ambient_energy = 0.42, fog = "8a5fc0", density = 0.0032, exposure = 1.08, bulbs = 6.5, sky = 0.8, saturation = 1.2},
 ]
 ## Places with a light of their own: the sun's share, ambient, fog.
 @export var rooms: Array[Dictionary] = []
@@ -19,6 +19,9 @@ const TIMES: Array[Dictionary] = [
 var stage := NOON
 var now := {}
 var light := DirectionalLight3D.new()
+## Daylight off the painted sky opposite the sun, and off the warm paving. Neither throws a shadow.
+var skylight := DirectionalLight3D.new()
+var bounce := DirectionalLight3D.new()
 var sun: Node3D
 var face: Node3D
 var dark := 0.0
@@ -50,6 +53,10 @@ func _ready() -> void:
 	light.shadow_normal_bias = 1.4
 	light.light_volumetric_fog_energy = 0.4
 	add_child(light)
+	for soft: DirectionalLight3D in [skylight, bounce]:
+		soft.light_specular = 0.0
+		soft.light_volumetric_fog_energy = 0.0
+		add_child(soft)
 	sun = HeightsParts.part(self, "sun")
 	face = HeightsParts.part(self, "sun_face")
 	add_child(sun)
@@ -85,7 +92,6 @@ func _claim() -> void:
 	_env.volumetric_fog_ambient_inject = 0.0
 	_env.volumetric_fog_gi_inject = 0.0
 	_env.ssao_intensity = 1.6
-	_env.sdfgi_bounce_feedback = 0.35
 	_apply()
 
 func to(next: int, seconds := 7.0) -> void:
@@ -153,10 +159,18 @@ func _apply() -> void:
 	# Low suns would light the prom edge-on: lift the light, not the picture
 	var from := Vector3(at.x, maxf(at.y, 13.0), at.z + 10.0)
 	light.look_at_from_position(from, target, Vector3.UP)
+	skylight.look_at_from_position(Vector3(-from.x, 26.0, 30.0 - from.z), target, Vector3.UP)
+	bounce.look_at_from_position(Vector3(from.x * 0.3, -20.0, 12.0), target, Vector3.UP)
 	var k := dark if _room else 0.0
 	var share: float = _room.get("sun", 1.0) if _room else 1.0
 	light.light_color = Color(now.sun)
 	light.light_energy = now.energy * lerpf(1.0, share, k)
+	skylight.light_color = Color(now.ambient)
+	skylight.light_energy = now.energy * 0.22 * lerpf(1.0, share, k)
+	bounce.light_color = Color(now.sun)
+	bounce.light_energy = now.energy * 0.16 * lerpf(1.0, share, k)
+	# The game's global illumination takes the place of ambient light and cannot see a painted sky: every shadow went black
+	_env.sdfgi_enabled = false
 	_env.ambient_light_color = Color(now.ambient).lerp(Color(_room.get("ambient", "ffffff")), k)
 	_env.ambient_light_energy = lerpf(now.ambient_energy, _room.get("energy", now.ambient_energy), k)
 	_env.ambient_light_sky_contribution = 0.0
@@ -167,7 +181,6 @@ func _apply() -> void:
 	_env.tonemap_exposure = lerpf(now.exposure, _room.get("exposure", 1.0), k)
 	_env.adjustment_contrast = 1.03
 	_env.adjustment_saturation = now.saturation
-	_env.sdfgi_energy = 0.8
 	if WorldFx.current:
 		WorldFx.current._live.volume = 0.0006
 		WorldFx.current._live.volume_color = _env.fog_light_color.to_html(false)

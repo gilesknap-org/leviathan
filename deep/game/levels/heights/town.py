@@ -121,6 +121,7 @@ def station(L, B):
     """Cable car: a grand stair in the middle of everything, and a platform with a hole in the sky beyond."""
     s = B("station", "stone"); a = B("station_air", solid=False)
     box(s, "terrace", (-1.02, LOW, -29.2), (13, T, -14)); box(s, "terrace", (-1.02, LOW, -14), (0.6, T, F + 0.0)); box(s, "terrace", (11.4, LOW, -14), (13, T, F))
+    box(s, "mint", (-2.01, LOW, -14), (-1.0, T, F)); wall(s, "white", (-2, F), (-0.9, F), T, T + 0.95, 0.24)      # no slot between tea room and stair: people fell in
     steps(s, "white", (0.6, 0, -14), (11.4, T, F + 0.6), "n", 20); box(s, "coral", (5.2, 0.0, -14), (5.2, 0.0, F)) if False else None
     for x in (0.6, 11.4):                                                      # stepped balustrades you can shelter behind
         for k in range(4):

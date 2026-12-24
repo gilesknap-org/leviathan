@@ -5,6 +5,8 @@ const TOKENS := [&"heights_token_arcade", &"heights_token_golf", &"heights_token
 
 var sky: HeightsSky
 var viewing := false
+var _footing := Vector3(57, 0.1, 0)
+var _astray := 0.0
 
 static func tokens() -> int:
 	var n := 0
@@ -178,6 +180,33 @@ func _on_slot(_p: Player) -> void:
 func _on_leaving() -> void:
 	await get_tree().create_timer(9.0, false).timeout
 	finish()
+
+# ---- falls --------------------------------------------------------------
+
+## Behind the scenery there are places nobody was meant to stand. Anyone who gets into one is put back where they last
+## stood on proper ground, a little sorer.
+func _physics_process(delta: float) -> void:
+	if not is_instance_valid(player) or not player.alive or Story.in_cutscene:
+		return
+	var at := player.global_position
+	var ground := NavigationServer3D.map_get_closest_point(get_world_3d().navigation_map, at)
+	if player.is_on_floor() and ground.distance_to(at) < 0.8:
+		_footing = at
+		_astray = 0.0
+	elif at.y < -3.2:
+		_put_back()
+	elif at.y < -0.6 and ground.distance_to(at) > 1.0:
+		_astray += delta
+		if _astray > 5.0:
+			_put_back()
+
+func _put_back() -> void:
+	_astray = 0.0
+	player.velocity = Vector3.ZERO
+	player.global_position = _footing + Vector3.UP * 0.1
+	player.reset_physics_interpolation()
+	Fx.shake(0.5, player.global_position, 6.0)
+	player.take_hit(Hit.make(10.0, &"fall", null, player.global_position + Vector3.UP, Vector3.UP))
 
 # ---- how it sounds -----------------------------------------------------
 

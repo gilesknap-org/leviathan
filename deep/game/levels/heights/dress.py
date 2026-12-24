@@ -490,7 +490,7 @@ def dress(L, B, seabed):
 def tower(L, B, x, z, y):
     """The lifeguard's tower after whatever happened: legs folded, box down at an angle, a flag still up."""
     m = B("lifeguard", "wood"); a = B("lifeguard_air", solid=False); r = euler(z=13, x=-6); at = lambda *p: r @ np.array(p, float) + (x, y + 1.5, z)
-    m.box(M("white"), (2.6, 0.14, 2.4), at(0, 0, 0), r, bevel=0.02); m.box(M("red"), (2.6, 1.0, 0.1), at(0, 0.55, 1.15), r, bevel=0.02); m.box(M("red"), (0.1, 1.0, 2.3), at(1.25, 0.55, 0), r, bevel=0.02); m.box(M("white"), (0.1, 1.9, 0.1), at(1.2, 1.0, -1.1), r); m.box(M("white"), (0.1, 1.9, 0.1), at(-1.2, 1.0, 1.1), r); m.box(M("white"), (0.1, 1.9, 0.1), at(1.2, 1.0, 1.1), r); m.box(M("butter"), (2.9, 0.1, 2.7), at(0.1, 2.0, 0.1), r @ euler(x=7), bevel=0.02)
+    m.box(M("white"), (2.6, 0.14, 2.4), at(0, 0, 0), r, bevel=0.02); m.box(M("red"), (2.6, 1.0, 0.1), at(0, 0.55, 1.15), r, bevel=0.02); m.box(M("red"), (0.1, 1.0, 2.3), at(1.25, 0.55, 0), r, bevel=0.02); m.box(M("white"), (0.1, 2.5, 0.1), at(1.2, 1.25, -1.1), r); m.box(M("white"), (0.1, 2.5, 0.1), at(-1.2, 1.25, 1.1), r); m.box(M("white"), (0.1, 2.5, 0.1), at(1.2, 1.25, 1.1), r); m.box(M("butter"), (2.9, 0.1, 2.7), at(0.1, 2.5, 0.1), r @ euler(x=7), bevel=0.02)
     for p, q in (((-1.1, 0, -1.0), (-1.9, -1.9, -1.4)), ((1.1, 0, -1.0), (1.5, -1.6, -1.2)), ((1.1, 0, 1.0), (1.9, -1.6, 1.6)), ((-1.1, 0, 1.0), (-0.2, -1.9, 1.9))):
         m.beam(M("jade"), at(*p), at(*q), (0.12, 0.12))
     foot, head = (x - 4.0, y - 0.2, z - 0.4), tuple(at(-1.25, 0.08, -0.2)); L.slope(foot, head, 1.8, 0.1, "wood")
