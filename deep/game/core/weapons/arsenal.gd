@@ -398,6 +398,8 @@ func relax() -> void:
 	_reload_buffer = 0.0
 	aiming = false
 	beam.active = false
+	# No more ticks come after death, and the hum stops in one.
+	beam.tick(0.0)
 	_cancel_reload()
 	if wheel_open:
 		_open_wheel(false)
