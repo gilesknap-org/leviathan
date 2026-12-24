@@ -869,6 +869,37 @@
    "floor_plate"
   ]
  },
+ "floor_tiled": {
+  "use": "White-tiled wet-room floor, worn and chipped, with a brass drain in the middle and patches where tiles are gone.",
+  "size": [
+   4.0,
+   0.15,
+   4.0
+  ],
+  "tris": 760,
+  "materials": [
+   "mat_brass",
+   "mat_concrete",
+   "mat_rubber",
+   "mat_tile"
+  ],
+  "origin": "cell centre, walking surface at y = 0",
+  "sockets": "",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.15,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   0.0,
+   2.0
+  ],
+  "nodes": [
+   "floor_tiled"
+  ]
+ },
  "ladder": {
   "use": "Steel wall ladder, 4 m, stand-offs reach 0.2 m behind.",
   "size": [
@@ -1738,6 +1769,132 @@
   ],
   "nodes": [
    "wall_solid"
+  ]
+ },
+ "wall_tiled": {
+  "use": "White-tiled wall for washrooms and the kitchen: coved skirting, teal band, tiles fallen away in patches.",
+  "size": [
+   4.0,
+   4.0,
+   0.62
+  ],
+  "tris": 1686,
+  "materials": [
+   "mat_concrete",
+   "mat_steel_bare",
+   "mat_steel_painted_teal",
+   "mat_tile"
+  ],
+  "origin": "cell centre, wall on the -Z edge",
+  "sockets": "props against wall at z = -1.6",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.0,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   4.0,
+   -1.38
+  ],
+  "nodes": [
+   "wall_tiled"
+  ]
+ },
+ "wall_tiled_doorway": {
+  "use": "Doorway, 2 x 2.6 m, for tiled rooms. Takes door_bulkhead.",
+  "size": [
+   4.0,
+   4.02,
+   0.46
+  ],
+  "tris": 1143,
+  "materials": [
+   "mat_concrete",
+   "mat_steel_bare",
+   "mat_steel_painted_teal",
+   "mat_steel_tread",
+   "mat_tile"
+  ],
+  "origin": "cell centre, wall on the -Z edge",
+  "sockets": "clear 2.0 x 2.6 m; door_bulkhead at z = -2",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.02,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   4.0,
+   -1.54
+  ],
+  "nodes": [
+   "wall_tiled_doorway"
+  ]
+ },
+ "wall_upper": {
+  "use": "Upper-storey wall: riveted cream panels from the floor up, no kerb or wainscot. Stack it on wall_solid in tall halls, or use it upstairs.",
+  "size": [
+   4.0,
+   4.0,
+   0.42
+  ],
+  "tris": 1188,
+  "materials": [
+   "mat_concrete",
+   "mat_steel_bare",
+   "mat_steel_painted_cream"
+  ],
+  "origin": "cell centre, wall on the -Z edge",
+  "sockets": "props against wall at z = -1.6",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   0.0,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   4.0,
+   -1.58
+  ],
+  "nodes": [
+   "wall_upper"
+  ]
+ },
+ "wall_upper_window": {
+  "use": "Upper-storey wall with the marine window, for galleries and offices that look down into a hall. Glass is a separate node.",
+  "size": [
+   4.0,
+   4.0,
+   0.5
+  ],
+  "tris": 1752,
+  "materials": [
+   "mat_brass",
+   "mat_concrete",
+   "mat_glass",
+   "mat_steel_bare",
+   "mat_steel_painted_cream"
+  ],
+  "origin": "cell centre, wall on the -Z edge",
+  "sockets": "opening 2.4 x 1.4 m, sill 1.25 m",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   0.0,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   4.0,
+   -1.5
+  ],
+  "nodes": [
+   "wall_upper_window",
+   "glass"
   ]
  },
  "wall_vent": {

@@ -7,16 +7,20 @@ from kitlib import V, asset, fillet, rot, variant
 CON, TEAL, CREAM, GREY = "mat_concrete", "mat_steel_painted_teal", "mat_steel_painted_cream", "mat_steel_painted_grey"
 STEEL, HAZ, BRASS, RUST, TREAD = "mat_steel_bare", "mat_hazard", "mat_brass", "mat_rust", "mat_steel_tread"
 WARM, COLD, RED, GREEN = "mat_emissive_warm", "mat_emissive_cold", "mat_emissive_red", "mat_emissive_green"
-RUB, GRATE, GLASS = "mat_rubber", "mat_grating", "mat_glass"
+RUB, GRATE, GLASS, TILE = "mat_rubber", "mat_grating", "mat_glass", "mat_tile"
 
 BACK, FACE, RIB = 2.0, 1.74, 1.60
 WALL = dict(ao=1.0, context=[((-6, -6, -.3), (6, 6, 0)), ((-6, -6, 3.7), (6, 6, 4))], yaw=205, budget=3000,
             origin="cell centre, wall on the -Z edge")
 KERB, WAIN, RAIL, PANEL, CAST = .22, 1.2, 1.3, 2.7, 3.6
+TILED = 2.75
 
 
 def seg(p, x0, x1, z0, z1, rivets=True):
-    """Part of a clad wall, x0..x1 by z0..z1. Details follow fixed height bands so any cut-out lines up."""
+    """Part of a clad wall, x0..x1 by z0..z1. Details follow fixed height bands so any cut-out lines up.
+    p.style picks the cladding: wainscot (ground floor), upper (cream panels only), tiled (white tile to 2.75 m)."""
+    style = getattr(p, "style", "wainscot")
+
     def band(a, b):
         lo, hi = max(a, z0), min(b, z1)
         return (lo, hi) if hi - lo > .02 else None
@@ -25,24 +29,33 @@ def seg(p, x0, x1, z0, z1, rivets=True):
     for i, (a, c) in enumerate(zip(ends, ends[1:])):
         cast = a >= PANEL and c <= CAST
         p.span((x0, FACE, a), (x1, BACK, c), CON, bevel=0, tess=(.7, 0, .42) if cast else 0, skip=("z" if i else "") + ("Z" if i < len(ends) - 2 else ""))
-    if b := band(0, KERB):
+    if style == "upper":
+        if b := band(0, .1):
+            p.span((x0, FACE - .03, b[0]), (x1, FACE, b[1]), STEEL, bevel=.01, skip="Yz", tess=(1, 0, 0))
+        for lo, hi in ((.1, 1.4), (1.4, PANEL)):
+            if b := band(lo, hi):
+                panels(p, x0, x1, b, rivets)
+        if b := band(1.36, 1.44):  # cover strip over the joint
+            p.span((x0, FACE - .055, b[0]), (x1, FACE, b[1]), CREAM, bevel=.008, skip="Y", tess=(1, 0, 0))
+    elif style == "tiled":
+        if b := band(0, .125):  # coved skirting
+            p.span((x0, FACE - .05, b[0]), (x1, FACE, b[1]), TILE, bevel=.018, skip="Yz", tess=(.7, 0, 0))
+        if b := band(.125, TILED):
+            tiles(p, x0, x1, *b)
+        if b := band(1.25, 1.375):
+            p.span((x0, FACE - .034, b[0] + .004), (x1, FACE, b[1] - .004), TEAL, bevel=.008, skip="Y", tess=(.7, 0, 0))
+    if b := band(0, KERB) if style == "wainscot" else None:
         p.span((x0, RIB + .03, b[0]), (x1, FACE, b[1]), CON, bevel=.03, skip="Yz", tess=(1, 0, 0))
-    if b := band(KERB, WAIN):
+    if b := band(KERB, WAIN) if style == "wainscot" else None:
         p.corrugated(x0, x1, *b, FACE - .012, TEAL, tess_z=2)
-    if b := band(WAIN, RAIL):
+    if b := band(WAIN, RAIL) if style == "wainscot" else None:
         p.span((x0, RIB + .02, b[0]), (x1, FACE, b[1]), STEEL, bevel=.012, skip="Y")
         if rivets:
             n = max(2, round((x1 - x0) / .5))
             d = (x1 - x0) / n
             p.rivets((x0 + d / 2, RIB + .02, WAIN + .05), (x1 - d / 2, RIB + .02, WAIN + .05), n, (0, -1, 0), .014)
-    if b := band(RAIL, PANEL):
-        cuts = sorted({x0, x1, *[c for c in (0,) if x0 + .3 < c < x1 - .3]})
-        for a, c in zip(cuts, cuts[1:]):
-            p.span((a + .008, FACE - .045, b[0] + .012), (c - .008, FACE, b[1] - .012), CREAM, bevel=.01, skip="Y", tess=(1, 0, .7), uvoff=(p.rng.random(), p.rng.random()))
-            if rivets and c - a > .6:
-                for x in (a + .06, c - .06):
-                    k = max(2, round((b[1] - b[0]) / .45))
-                    p.rivets((x, FACE - .045, b[0] + .08), (x, FACE - .045, b[1] - .08), k, (0, -1, 0), .013, CREAM)
+    if b := band(RAIL, PANEL) if style == "wainscot" else None:
+        panels(p, x0, x1, b, rivets)
     if b := band(PANEL, CAST):
         p.span((x0, FACE - .02, b[0]), (x1, FACE, b[0] + .06), STEEL, bevel=.01, skip="Y")
         if x1 - x0 > .9 and b[1] - b[0] > .5:
@@ -52,6 +65,44 @@ def seg(p, x0, x1, z0, z1, rivets=True):
                 p.lathe([(.05, 0), (.038, .012), (.03, .004)], CON, (x, FACE, 3.2), (0, -1, 0), 8, cap1=True, wear=.5)
     if b := band(CAST, 4.0):
         p.span((x0, RIB + .01, b[0]), (x1, FACE, b[1]), CON, bevel=.03, skip="YZ", tess=(1, 0, 0))
+
+
+def panels(p, x0, x1, b, rivets=True):
+    """Riveted cream enamel sheets between heights b[0] and b[1]."""
+    cuts = sorted({x0, x1, *[c for c in (0,) if x0 + .3 < c < x1 - .3]})
+    for a, c in zip(cuts, cuts[1:]):
+        p.span((a + .008, FACE - .045, b[0] + .012), (c - .008, FACE, b[1] - .012), CREAM, bevel=.01, skip="Y", tess=(1, 0, .7), uvoff=(p.rng.random(), p.rng.random()))
+        if rivets and c - a > .6:
+            for x in (a + .06, c - .06):
+                k = max(2, round((b[1] - b[0]) / .45))
+                p.rivets((x, FACE - .045, b[0] + .08), (x, FACE - .045, b[1] - .08), k, (0, -1, 0), .013, CREAM)
+
+
+def tiles(p, x0, x1, z0, z1, lost=()):
+    """Glazed tiling on the texture's own 12.5 cm module. Tiles listed in p.lost (column, row from cell corner) have fallen off."""
+    t, lost = .125, getattr(p, "lost", set())
+    rows = [k for k in range(32) if z0 - .01 < (k + .5) * t < z1 + .01]
+    runs = {}
+    for k in rows:  # maximal runs of sound tiles in each row, then equal runs stacked into sheets
+        edges, a = [], x0
+        for i in range(32):
+            l, r = -2 + i * t, -2 + (i + 1) * t
+            if (i, k) in lost and l >= x0 - .001 and r <= x1 + .001:
+                if l - a > .01:
+                    edges.append((a, l))
+                a = r
+                p.span((l - .02, FACE - .006, k * t - .02), (r + .02, FACE, (k + 1) * t + .02), CON, bevel=0, skip="YxXzZ")  # mortar bed
+        if x1 - a > .01:
+            edges.append((a, x1))
+        for e in edges:
+            runs.setdefault(e, []).append(k)
+    for (a, c), ks in runs.items():
+        ks = sorted(ks)
+        while ks:
+            n = next((i for i in range(1, len(ks)) if ks[i] != ks[i - 1] + 1), len(ks))
+            lo, hi = max(z0, ks[0] * t), min(z1, (ks[n - 1] + 1) * t)
+            p.span((a, FACE - .022, lo), (c, FACE, hi), TILE, bevel=0, skip="Y", tess=(.55, 0, .55))
+            ks = ks[n:]
 
 
 def end_ribs(p, sides=(-1, 1)):
@@ -94,6 +145,43 @@ def wall_solid(a):
 
 
 @asset("kit", sockets="props against wall at z = -1.6", **WALL)
+def wall_upper(a):
+    """Upper-storey wall: riveted cream panels from the floor up, no kerb or wainscot. Stack it on wall_solid in tall halls, or use it upstairs."""
+    p = a.part()
+    p.style = "upper"
+    seg(p, -2, 2, 0, 4)
+    end_ribs(p)
+    p.col((-2, RIB, 0), (2, BACK, 4))
+
+
+@asset("kit", sockets="opening 2.4 x 1.4 m, sill 1.25 m", **WALL)
+def wall_upper_window(a):
+    """Upper-storey wall with the marine window, for galleries and offices that look down into a hall. Glass is a separate node."""
+    window_wall(a, "upper")
+
+
+LOST = {(5, 8), (6, 8), (6, 9), (5, 7), (6, 7), (7, 7), (6, 6), (4, 7), (20, 15), (21, 15), (21, 16), (26, 3), (27, 3), (27, 4), (26, 2), (28, 3), (13, 18), (30, 12)}
+
+
+@asset("kit", sockets="props against wall at z = -1.6", **WALL)
+def wall_tiled(a):
+    """White-tiled wall for washrooms and the kitchen: coved skirting, teal band, tiles fallen away in patches."""
+    p = a.part()
+    p.style, p.lost = "tiled", LOST
+    seg(p, -2, 2, 0, 4)
+    for i, (x, y) in enumerate(((-1.25, 1.62), (-1.1, 1.52), (1.36, 1.58), (1.5, 1.45), (1.42, 1.64))):  # what fell off
+        p.box((x, y, .012), (.12, .11, .014), TILE, .003, rot(0, 9 * (i % 2), 37 * i), uvoff=(i * .0625, 0))
+    end_ribs(p)
+    p.col((-2, RIB, 0), (2, BACK, 4))
+
+
+@asset("kit", sockets="clear 2.0 x 2.6 m; door_bulkhead at z = -2", **WALL)
+def wall_tiled_doorway(a):
+    """Doorway, 2 x 2.6 m, for tiled rooms. Takes door_bulkhead."""
+    door_wall(a, 2.0, 2.6, False, "tiled")
+
+
+@asset("kit", sockets="props against wall at z = -1.6", **WALL)
 def wall_concrete(a):
     """Bare cast wall with board marks and form-tie holes, for stores, plant rooms and the shaft."""
     p = a.part()
@@ -112,7 +200,12 @@ def wall_concrete(a):
 @asset("kit", sockets="opening 2.4 x 1.4 m, sill 1.25 m", **WALL)
 def wall_window(a):
     """Marine window, 2.4 x 1.4 m, armoured glass in a bolted frame. Glass is a separate node."""
+    window_wall(a, "wainscot")
+
+
+def window_wall(a, style):
     p = a.part()
+    p.style = style
     w, z0, z1 = 1.2, 1.25, 2.65
     seg(p, -2, -w - .1, 0, 4, False), seg(p, w + .1, 2, 0, 4, False)
     seg(p, -w - .1, w + .1, 0, z0 - .1, False), seg(p, -w - .1, w + .1, z1 + .1, 4, False)
@@ -148,8 +241,9 @@ def wall_window(a):
     p.col((-2, RIB, z0), (-w, BACK, z1)), p.col((w, RIB, z0), (2, BACK, z1))
 
 
-def door_wall(a, w, h, hazard=True):
+def door_wall(a, w, h, hazard=True, style="wainscot"):
     p = a.part()
+    p.style = style
     f = .15
     x = w / 2 + f - .01
     if x < 1.9:
@@ -373,6 +467,33 @@ def floor_concrete(a):
     for i in range(32):
         y = -2 + (i + .5) / 8
         p.span((-.13, y - .025, -.03), (.13, y + .025, -.004), GRATE, bevel=.004, skip="zxX")
+
+
+@asset("kit", **FLOOR)
+def floor_tiled(a):
+    """White-tiled wet-room floor, worn and chipped, with a brass drain in the middle and patches where tiles are gone."""
+    p = a.part()
+    t = .125
+    p.span((-2, -2, -.15), (2, 2, -.014), CON, bevel=0, tess=(1, 1, 0))
+    p.col((-2, -2, -.15), (2, 2, 0))
+    gone = {(15, 15), (15, 16), (16, 15), (16, 16), (5, 24), (6, 24), (6, 25), (7, 24), (6, 23), (5, 25), (25, 7), (26, 7), (26, 6), (27, 22), (11, 9), (12, 9)}
+    done = set(gone)
+    for j in range(32):  # greedy rectangles over the sound tiles
+        for i in range(32):
+            if (i, j) in done:
+                continue
+            w = h = 1
+            while i + w < 32 and (i + w, j) not in done:
+                w += 1
+            while j + h < 32 and all((k, j + h) not in done for k in range(i, i + w)):
+                h += 1
+            done |= {(k, l) for k in range(i, i + w) for l in range(j, j + h)}
+            p.span((-2 + i * t, -2 + j * t, -.014), (-2 + (i + w) * t, -2 + (j + h) * t, 0), TILE, bevel=0, skip="z", tess=(.6, .6, 0))
+    p.cyl((0, 0, -.008), .115, .012, BRASS, seg=16, bevel=.003)
+    p.span((-.125, -.125, -.014), (.125, .125, -.01), CON, bevel=0, skip="z")
+    for i in range(-3, 4):
+        w = math.sqrt(max(0, .095 ** 2 - (i * .026) ** 2))
+        p.box((i * .026, 0, -.0015), (.011, w * 2, .003), RUB, 0)
 
 
 def grating_field(p, x0, x1, y0, y1, top=0, pitch=.1, bar=.022, depth=.045, cross=.5):

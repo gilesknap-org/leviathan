@@ -74,7 +74,7 @@ def textured(name, old):
     bare = (.16, .135, .12) if painted else (.42, .40, .37)
     if name == "mat_concrete":
         bare = (.36, .345, .315)
-    if name in ("mat_timber", "mat_bone", "mat_rock", "mat_rubber", "mat_fabric", "mat_growth", "mat_amber"):
+    if name in ("mat_timber", "mat_bone", "mat_rock", "mat_rubber", "mat_tile", "mat_fabric", "mat_growth", "mat_amber"):
         k = math_("MULTIPLY", wear, .25)
     else:
         k = math_("MULTIPLY", math_("SUBTRACT", math_("ADD", wear, nz), 1.0), 3.5, True)
