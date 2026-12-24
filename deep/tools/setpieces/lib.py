@@ -879,8 +879,22 @@ def export(name, obs=None):
             o.data.validate()
         o.hide_set(False)
         o.hide_viewport = False
-    for i in bpy.data.images:       # alpha needs PNG, everything else goes as JPEG
-        i.file_format = "PNG" if i.depth == 128 and i.alpha_mode != "NONE" and "window" in i.name else "JPEG"
+    for i in list(bpy.data.images):       # alpha needs PNG, everything else goes as JPEG
+        if "window" in i.name or not i.users or i.size[0] == 0:
+            continue
+        nm, jpg = i.name, os.path.join(CACHE, f"_{os.getpid()}_{i.name}.jpg")
+        i.pixels[0]                       # an unloaded image forgets the format set on it
+        i.file_format = "JPEG"
+        i.save(filepath=jpg, quality=86)
+        assert open(jpg, "rb").read(2) == b"\xff\xd8", nm
+        j = bpy.data.images.load(jpg)
+        j.colorspace_settings.name = i.colorspace_settings.name
+        j.pack()
+        j.filepath_raw = ""
+        os.remove(jpg)
+        i.user_remap(j)
+        bpy.data.images.remove(i)
+        j.name = nm
     select(*obs)
     bpy.context.scene.frame_set(0)
     bpy.ops.export_scene.gltf(

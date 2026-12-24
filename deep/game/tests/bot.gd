@@ -34,6 +34,8 @@ var _tap := {}
 var _rng := RandomNumberGenerator.new()
 var _path_wait := 0.0
 var _path := PackedVector3Array()
+var _query := NavigationPathQueryParameters3D.new()
+var _found := NavigationPathQueryResult3D.new()
 var _swap_wait := 0.0
 var _heal_wait := 0.0
 var _hook_wait := 0.0
@@ -303,7 +305,12 @@ func _way() -> Vector3:
 	_path_wait -= get_physics_process_delta_time()
 	if _path_wait <= 0.0:
 		_path_wait = 0.4
-		_path = NavigationServer3D.map_get_path(player.get_world_3d().navigation_map, player.global_position, goal, true)
+		_query.map = player.get_world_3d().navigation_map
+		_query.start_position = player.global_position
+		_query.target_position = goal
+		_query.path_search_max_polygons = 0
+		NavigationServer3D.query_path(_query, _found)
+		_path = _found.path
 	while _path.size() > 1 and _path[0].distance_to(player.global_position) < 1.0:
 		_path.remove_at(0)
 	return (_path[0] - player.global_position) * Vector3(1, 0, 1) if _path else Vector3.ZERO

@@ -33,8 +33,9 @@ slot() {
 	done
 }
 # Imports write .godot, so nothing else may read it meanwhile.
-shared() { exec 8>"$locks/import"; flock -s 8; }
-exclusive() { exec 8>"$locks/import"; flock -x 8; }
+# Everyone passes the gate, so a waiting import is next instead of last.
+shared() { exec 7>"$locks/gate"; flock -x 7; exec 8>"$locks/import"; flock -s 8; exec 7>&-; }
+exclusive() { exec 7>"$locks/gate"; flock -x 7; exec 8>"$locks/import"; flock -x 8; exec 7>&-; }
 hidden() {
 	timeout "$limit" xvfb-run -a -s "-screen 0 2560x1440x24" "$godot" --path "$game" \
 		--audio-driver Dummy --resolution "$size" "$@" 2> >(grep -vE 'xic|display_server_x11' >&2)

@@ -236,6 +236,12 @@ func _navigation() -> void:
 	nav.edge_max_error = 1.1
 	nav.detail_sample_distance = 4.0
 	nav.detail_sample_max_error = 0.3
+	# Quiet places: no enemy finds a way in
+	for q: Dictionary in data.get("puzzles", []):
+		var corners := PackedVector3Array()
+		for c: Array in q.corners:
+			corners.append(Vector3(c[0], 0, c[1]))
+		source.add_projected_obstruction(corners, q.y - 1.0, q.height + 1.0, true)
 	NavigationServer3D.bake_from_source_geometry_data(nav, source)
 	ResourceSaver.save(nav, folder + "nav.res", ResourceSaver.FLAG_COMPRESS)
 	print("navigation: %d polygons" % nav.get_polygon_count())

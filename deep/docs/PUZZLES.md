@@ -35,7 +35,7 @@ space, open a door to it, and connect the flag `puzzle_<id>`. Size is width x de
 
 | Id | Level | Size (m) | Idea |
 | --- | --- | --- | --- |
-| `boiler` | Station Nine, main route | 12 x 10 x 5 | Send steam through a wall of turning pipe pieces to thaw the winch room; two gauges want different pressures. |
+| `boiler` | Station Nine, main route | 12 x 10 x 5 | Send steam through a wall of turning pipe pieces to thaw the frozen shaft door; two gauges want different pressures. |
 | `post_1` | Station Nine, optional | 6 x 6 x 4 | Vance's instrument: rebuild a short phrase from its echo, one note at a time. |
 | `charts` | The Kettle | table top | Kit's survey sheets, drawn on tracing film: turn and overlay them until the coastlines agree. They only agree if the island has moved. Kit blames the paper. |
 | `railway` | Halden Heights, main route | 14 x 10 x 5 | The model village railway: set points and one turntable so that three little trains deliver the right wagons. |

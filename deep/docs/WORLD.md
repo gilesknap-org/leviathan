@@ -62,13 +62,17 @@ metres in. `kind="hole"` or `"skylight"` leaves out a floor or ceiling tile.
 
 **The artist's kit is in use.** `build/adopt_kit.gd` bakes `res://models/kit/*.glb` (docs/KIT.md) under our piece names, moved to our
 origins; its `TABLE` is the map between the two, and one line there adds a model. Kinds of piece: walls `wall_panel`, `wall_pipe`,
-`wall_concrete`; floors `floor_plate`, `floor_concrete`, `floor_grate`; ceilings `ceil_panel`, `ceil_light`, `ceil_pipe`. The rest (`wall_tile`,
-`wall_cable`, `floor_tile`, `floor_lino`, `ceil_broken`, all props) are still from `kit.py`. After new models arrive: `build.sh adopt`.
+`wall_concrete`, `wall_tile` (its doors are tiled too); floors `floor_plate`, `floor_concrete`, `floor_grate`, `floor_white`; ceilings `ceil_panel`,
+`ceil_light`, `ceil_pipe`, `ceil_beam`. Any model not in the `TABLE` comes in under its own file name, so every prop in `docs/KIT.md` works with
+`piece()`. `wall_cable`, `floor_lino`, `ceil_broken` and a few props are still from `kit.py`. After new models arrive: `build.sh adopt`.
 
 - **Walls are 0.4 m deep** at the ribs, measured inward from the grid line. A prop against a wall has its *back* 0.4 m from the line.
-- Ceilings leave 3.45 m clear; hang lamps at 3.4 or lower. Above 4 m, `wall_panel` rooms continue in concrete.
+- Ceilings leave 3.45 m clear; hang lamps at 3.4 or lower. Above 4 m, walls continue in `wall_upper`.
 - **`ceil_light` brings its own lamp.** `room(..., circuit="power", lit=0.6, lamp=dict(style="flicker"))` ties them to a circuit, says how many work
   and passes `LightFixture` fields.
+- `floor=` may be a function `(i, k) -> (piece, yaw)` of the cell, for paths and borders. Floor tiles are never turned at random.
+- A `crawl` that opens into a cave needs `through=(x, y, z)`: where you can stand up again. Crawls are open to the player only, so **never put an
+  enemy's spawn behind one**; the check reports it.
 - `corridor((x, z), (x, z), ..., y=, theme=, pipes=, circuit=, lit=)` lays narrow corridor through cell centres (2 mod 4); turns, tees and crossings
   choose themselves. Call it again to branch. Where it meets a room, `door(..., kind="open")` or a door kind. `flight(x, z, yaw, y=, ramp=)` climbs a storey in two cells.
 - `stairs(a, b, width)`, `deck(x0, z0, x1, z1, y, legs=)`, `rail(p, q, ...)`, `pipe(points, r)`, `cable(a, b, sag)` are built to measure, with collision.
@@ -83,6 +87,8 @@ For other one-off shapes build a `solids.Mesh` in level space and pass it to `me
   rock by the slope and masks of the surface. It keeps clear of marks, doors and rooms.
 - `decal(kind, x, y, z, (w, h), facing=, roll=)`: any picture in `textures/decals`. `facing` is the way it is thrown.
 - `effect(kind, x, y, z, size=, amount=)`: rain, rain_column, drip, spores, steam, sparks, embers, fog, shaft, haze, waterfall.
+- `node("Spinner", pos, yaw, mesh="fan_blades", axis=(0, 0, 1), speed=3, circuit="main")` turns a part; `node("WorldEffect", ..., kind="beam")` is a lamp's
+  long cone in the air.
 - `water(x0, z0, x1, z1, y, kind)`: water, sea, brine, acid, tidal. It makes the wading or hazard volume too.
 
 ## Light
@@ -97,10 +103,15 @@ landmark that is lit. If a route or an enemy cannot be read in a `views` picture
 
 `L.settings["environment"]` names the look (storm, station, station_lit, flooded, cave, workings, cistern, fever, engine in
 `world/environments/looks.gd`); `look(preset, lo, hi)` eases to another inside a box. `L.settings["fx"]` sets `WorldFx`: `interval` and
-`strength` of the pulse, `breath_period`, `tide_period`, `tide_height`, `dust`. `L.settings["rock"]` picks a rock material.
+`strength` of the pulse, `thump_sound` (one of `thump_*`), `breath_period`, `tide_period`, `tide_height`, `dust`. `L.settings["rock"]` picks a rock material.
+
+Living surfaces of the kit (`mat_flesh_healthy`, `mat_flesh_infected`, `mat_membrane`, `mat_cartilage`, `mat_thread_glow`) have their own shaders and use the pieces' UVs; swap
+healthy for infected freely. `build.sh pieces out.png name name/180 ...` draws kit pieces side by side (a number turns one).
 
 Shaders read `pulse`, `breath`, `tide` and `gloom` as global parameters; scripts read `WorldFx.pulse` and so on, or connect
 `WorldFx.current.beat`. Tide moves every node in group `tidal`: put floating platforms there.
+
+`views <id> "pattern power=1"` renders with every circuit on.
 
 Tiers: `Quality.set_tier(0..3, get_tree())`. Target on High at 1440p is 11 ms on the RTX 3090.
 
@@ -112,16 +123,33 @@ in a field refers to another node by name, `children=[dict(type=..., pos=...)]` 
 names are save keys, so keep them stable. `mark(label, x, y, z)` adds a point the check must be able to walk to.
 
 The navigation mesh is baked from collision, ignoring doors. `link(a, b, both=False)` adds a drop or jump; drops between 0.7
-and 5.5 m along open edges are found by themselves.
+and 5.5 m along open edges are found by themselves. `kind="crawl"` makes a link only the player may use (vents, ladders to secrets).
+
+**Quiet puzzles** (`docs/PUZZLES.md`): `puzzle(id, x, y, z, yaw, after=(), lamp=True)`. (x, y, z) is the middle of its door on the floor, `yaw` a quarter turn whose
+-Z leads in. It keeps the box free of rock, scatter and other pieces, keeps every enemy's path out of it, marks the map, makes a calm zone `Quiet_<id>` and
+hangs the yellow lamp outside. The node `Puzzle_<id>` loads `res://puzzles/<id>/<id>.tscn` when the level starts, so a new version needs no rebuild; until that exists you
+get an empty lamplit room with one switch. Either way flag `puzzle_<id>` ends it: hang doors and objectives on that. You bring the way to the door; behind a station wall
+put the puzzle 0.8 m beyond the wall line and `door(..., depth=1.0)` in the wall. The build stops if a fight has an entrance or resident within 14 m. If that fight is always over by
+then, say `after=["ItsName"]` and lock the door with the fight's `flag_on_complete`.
+For the puzzle developer: walls, front wall, floor and ceiling fit in 0.4 m outside the clear size; the door in the front wall is 2 x 2.6 m; an optional `solve()` on the root lets the
+scripted walks pass. `test/walk_stage.gd` of level 1 has a `puzzle` step to copy.
+
+**Ladders** need open floor behind the climber's head: `Ladder` faces the edge you climb out over (its -Z), its node 0.6 m from that edge and `size.y` 0.5 m
+taller than the climb. A ladder on a wall with no floor above it drops you back down the hole.
 
 `settings["level"]` sets exported fields of the `Level` itself (theme, first_objective, intro_cutscene...).
 
 ## Before you call it done
 
-1. `build.sh check` has no problems, and the map shows no joins you did not mean.
-2. A view at eye height (1.65 m) in every room and in both directions of every route. Look for: black holes, blown
+1. `build.sh check` has no problems, and the map shows no joins you did not mean. "Rests on nothing" can be a false alarm for things on shelves,
+   which have no collision, and things that float on purpose.
+2. **A bot walks it from start to exit with keys and mouse.** Copy `levels/l1_station/test/`: it opens doors by hand, climbs, leaps, throws switches
+   and fights, and says where it stuck. Start with `calm=1` (cannot be hurt), then without. Several builders share this machine: to stop a run of yours, match its full
+   path (`pkill -f l2_workings/test/walk.gd`), never just `walk.gd`. It finds what the check cannot: missing collision, unwinnable
+   fights, steps too high.
+3. A view at eye height (1.65 m) in every room and in both directions of every route. Look for: black holes, blown
    lights, repeated textures, props that float or sink, empty walls, scale, light coming through walls.
-3. `build.sh bench` on High: mean under 9 ms, worst under 11. `bench <id> 2p` shows what each effect costs. **Do not trust frame rates from
+4. `build.sh bench` on High: mean under 9 ms, worst under 11. `bench <id> 2p` shows what each effect costs. **Do not trust frame rates from
    `film` or `shot`**: the hidden display presents so slowly that the card idles at a quarter of its clock.
 
 ## Known limits
