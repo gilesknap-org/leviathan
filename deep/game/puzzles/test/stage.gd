@@ -43,6 +43,16 @@ func _ready() -> void:
 		walls.build(self, "Kettle")
 		Shell.light(self, Vector3(-1.6, 2.4, -1.2), Color("ffc88a"), 1.6, 7.0)
 		room.position.z = -2.2
+	if wanted == "ring":
+		# Under the sky, with the morning sun behind whoever comes in, as Topside has it.
+		var day := TopsideLight.new()
+		add_child(day)
+		day._light(self)
+		var to := Vector3(0.45, 0.84, 1.0).normalized()
+		day.sun.basis = Basis.looking_at(-to)
+		day.sun.light_energy = 2.8
+		day.sun.light_color = Color("ffdfb4")
+		day.sky.set_shader_parameter(&"sun", to)
 	var start := Marker3D.new()
 	start.name = "PlayerStart"
 	start.position = Vector3(0, 0.05, 2.2)

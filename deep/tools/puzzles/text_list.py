@@ -13,6 +13,7 @@ HEAD = """# Words of the quiet puzzles
 Drafts, for the copy editor. The game reads them from `game/puzzles/text.json`; change them there and run `tools/puzzles/text_list.py`, which writes this page.
 Tully says the hints when asked at the yellow lamp. It uses no contractions. "Later" is said instead when the player has already done part of it.
 Nothing before Topside may say that the island is alive. Papers and signs are pictures: changing their words means changing `tools/puzzles/pictures.py` too
+The fifth phrase is never called THANK YOU, on a strip or by anyone, until `end_07`; its strip says `?`.
 (the evidence leaves of `cards` are in its table `EVIDENCE`).
 """
 
@@ -26,7 +27,7 @@ Their line ids are `pz_<puzzle>_<hint>`, for example `pz_boiler_hint_2_b`, and `
 | --- | --- | --- | --- |
 | any, the first one | the player comes in | Tully | A yellow lamp. Nothing bad has ever happened to me beside a yellow lamp. |
 | any | Tully has done it | Tully | There. I was never here. |
-| boiler | the shaft door thaws | Tully | You have given half our steam to a tea urn. I want you to know that I noticed. |
+| boiler | the shaft door thaws | Tully | You have given a quarter of our steam to a tea urn. I want you to know that I noticed. |
 | post_1 | HELLO is complete | Marlow | It gave me one more. Every time. |
 | post_1 | after that | Tully | Pipework, I expect. |
 | charts | the coasts agree | Marlow | The coasts match. The corners don't. |
@@ -34,8 +35,7 @@ Their line ids are `pz_<puzzle>_<hint>`, for example `pz_boiler_hint_2_b`, and `
 | railway | the bakery lights up | Tully | They are only small trains. I am only a small amount moved. |
 | switchyard | the gate lifts | Tully | Six tons, the gate says. It has never once said thank you. |
 | post_2 | the note reaches the hollow | Marlow | It went the long way round. |
-| cards | the last strip is hung | Marlow | Go. She heard it say go, and she went. |
-| cards | after that | Marlow | That's a funny sort of echo. |
+| cards | the last strip is hung | Marlow | That's a funny sort of echo. |
 | locks | the boat reaches the high pool | Tully | It has a lamp and nobody in it. I hope somebody is pleased. |
 | lens | the fourth mark lights | Marlow | Morning. |
 | ring | GO is complete | Tully | These stones are older than Halden. Older than the harbour. Somebody was told to go, and stayed near enough to write it down. |
