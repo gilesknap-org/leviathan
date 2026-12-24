@@ -65,7 +65,7 @@ the start, idle, patrolling or `dormant`, and count towards completion. The figh
 
 | Export | Meaning |
 | --- | --- |
-| `waves` | One string per wave: `"skitter*3, host"`. Ids: `skitter host spitter stalker warden foreman`. |
+| `waves` | One string per wave: `"skitter*3, host"`. Ids: `skitter host spitter stalker warden foreman brood`. |
 | `next_when_left`, `wave_delay`, `arrival_gap` | Next wave comes when this many are left, after this long; seconds between arrivals. |
 | `lock_doors` | `Door`s shut and sealed until it is over. Leave empty for a fight you can run from. |
 | `min_distance` | Entrances nearer to the player are avoided, and entrances in view are used only if there is no other. |
@@ -79,6 +79,9 @@ Signals: `started`, `wave_started(index)`, `completed`. A finished encounter sta
 `enabled`. Give every fight **at least three entrances**, no two in one view: vents, holes, doors, ceilings.
 
 Any `Enemy` has `patrol` (a node whose Marker3D children are walked in order), `dormant` (lies still until it hears or sees something, or `wake()`), and `faction`.
+**Bosses.** `foreman` and `brood` are ordinary enemies placed as residents of an encounter, with a health bar and phases. They call for help through that encounter, so give it entrances.
+`Brood.perches` is a node whose Marker3D children are the places it moves between.
+
 Parasites and wardens fight each other; `Game.set_flag(&"warden_truce")` makes wardens allies.
 
 **Budget per fight on Standard** (player with rivet gun, half health of slack): easy 2 skitters + 1 host; fair 3 skitters + 2 hosts; hard, mixed 5
@@ -107,8 +110,12 @@ view, which is right for short ones.
 
 ## Music and sound
 
-`Level.theme` = `&"l2"` plays `audio/music/l2_calm.ogg`, `l2_tense.ogg`, `l2_combat.ogg` in step; combat takes over and lets go by itself. `Music.set_state(&"silence")` for the moments that matter.
-`Sfx.play(&"name", position)` once, `Sfx.loop(&"name", node)` until the returned player is freed. Missing files are silent, never an error.
+`Level.theme` = `&"l2"` plays that level's calm, tense and combat stems in step, joined to the thump when `WorldFx.interval` is 9 s; combat takes over and lets go by itself. A theme named in
+`docs/AUDIO.md` (`&"fever"`, `&"reveal"`) works too; `reveal` and `ending` play once. A boss brings its own music and gives the level's back. `Music.set_state(&"silence")` for the moments
+that matter, `Music.sting(&"victory_sting")` over everything.
+`Zone.ambience` is one of the `amb_` names in `docs/AUDIO.md`. `Sfx.play(&"name", position)` once, `Sfx.loop(&"name", node)` until the returned player is freed. Volume and distance come from the audio
+manifest; events without a recording of their own borrow one (the table in `core/sfx.gd`). Missing files are silent, never an error.
+Surfaces, as `surface` metadata on a collider: `metal stone wood water flesh grate dirt glass` (`rock`, `concrete`, `grating` also work).
 
 ## Your level script
 
