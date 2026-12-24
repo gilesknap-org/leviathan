@@ -1,0 +1,247 @@
+class_name EnemyModel extends Node3D
+# The visible creature. Uses res://models/creatures/<id>.glb (with its .json) when present,
+# otherwise a PlaceholderRig. Owns hitboxes, clips, limb loss and the fall of the body.
+
+const DIR := "res://models/creatures/"
+const LOOPS: Array[StringName] = [&"idle", &"walk", &"run"]
+
+var body: Enemy
+var info := {}
+var player: AnimationPlayer
+var skeleton: Skeleton3D
+var rig: PlaceholderRig
+var hitboxes: Array[Hitbox] = []
+
+var _scene: Node3D
+var _action := &""
+var _action_left := 0.0
+var _contact_in := -1.0
+var _lean := Vector3.ZERO
+var _lean_speed := Vector3.ZERO
+var _tell := 0.0
+var _tell_span := 1.0
+var _glow := OmniLight3D.new()
+var _frozen := false
+var _hider: BoneHider
+var _silent := false
+
+func setup(owner_body: Enemy) -> void:
+	body = owner_body
+	_silent = DisplayServer.get_name() == "headless"
+	var path := "%s%s.glb" % [DIR, body.id]
+	if FileAccess.file_exists("%s%s.json" % [DIR, body.id]):
+		var data: Variant = JSON.parse_string(FileAccess.get_file_as_string("%s%s.json" % [DIR, body.id]))
+		if data is Dictionary:
+			info = data
+	if ResourceLoader.exists(path):
+		_use_scene((load(path) as PackedScene).instantiate())
+	else:
+		rig = PlaceholderRig.make(body.id)
+		add_child(rig)
+		for box: Dictionary in rig.boxes:
+			_add_box(rig.joints[box.joint], box.at, box.size, box.part, box.mult)
+	_glow.light_energy = 0.0
+	_glow.omni_range = 2.5
+	_glow.light_color = Color("ffb04a") if body.blood == &"blood" else Color("8fd0ff")
+	_glow.visible = false
+	_glow.position = Vector3(0, body.eye_height, -0.3)
+	add_child(_glow)
+
+func _use_scene(scene: Node3D) -> void:
+	_scene = scene
+	add_child(scene)
+	var players := scene.find_children("*", "AnimationPlayer", true, false)
+	if players:
+		player = players[0]
+		player.playback_default_blend_time = 0.14
+		player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_PHYSICS
+		for clip in LOOPS:
+			if player.has_animation(clip):
+				player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+	var skeletons := scene.find_children("*", "Skeleton3D", true, false)
+	if not skeletons:
+		_add_box(self, Vector3(0, body.body_height * 0.5, 0), Vector3(body.body_radius, body.body_height, 0), &"body", 1.0)
+		return
+	skeleton = skeletons[0]
+	_hider = BoneHider.new()
+	skeleton.add_child(_hider)
+	RigHitboxes.build(self)
+
+## size: (radius, height, _) makes a capsule; (radius, 0, 0) a sphere.
+func _add_box(parent: Node3D, at: Vector3, size: Vector3, part: StringName, multiplier: float) -> Hitbox:
+	var box := Hitbox.new()
+	box.part = part
+	box.multiplier = multiplier
+	box.owner_body = body
+	var shape := CollisionShape3D.new()
+	if size.y > size.x * 2.0:
+		var capsule := CapsuleShape3D.new()
+		capsule.radius = size.x
+		capsule.height = size.y
+		shape.shape = capsule
+	else:
+		var sphere := SphereShape3D.new()
+		sphere.radius = size.x
+		shape.shape = sphere
+	box.add_child(shape)
+	box.position = at
+	parent.add_child(box)
+	hitboxes.append(box)
+	return box
+
+func disable_hitboxes() -> void:
+	for box in hitboxes:
+		if is_instance_valid(box):
+			box.collision_layer = 0
+
+# ---- clips -------------------------------------------------------------
+
+func has_clip(clip: StringName) -> bool:
+	return player.has_animation(clip) if player else rig != null and rig.has_clip(clip)
+
+func length(clip: StringName) -> float:
+	if player:
+		return player.get_animation(clip).length if player.has_animation(clip) else 0.5
+	return rig.length(clip) if rig else 0.5
+
+func contact(clip: StringName) -> float:
+	if info.get(clip) is Dictionary:
+		return float(info[clip].get("contact", length(clip) * 0.45))
+	return rig.contact(clip) if rig else length(clip) * 0.45
+
+func play(clip: StringName, speed := 1.0) -> void:
+	if not has_clip(clip):
+		return
+	_action = clip
+	_action_left = length(clip) / speed
+	_contact_in = -1.0
+	if player:
+		if player.current_animation == clip:
+			player.stop(true)
+		player.play(clip, -1, speed)
+	else:
+		rig.play(clip, speed)
+
+## Play an attack so that its contact frame arrives after `windup` seconds.
+func play_attack(clip: StringName, windup: float) -> void:
+	if not has_clip(clip):
+		clip = &"attack_a"
+		if not has_clip(clip):
+			return
+	var at := maxf(contact(clip), 0.05)
+	var speed := at / maxf(windup, 0.05)
+	play(clip, speed)
+	_action_left = windup + maxf(length(clip) - at, 0.0)
+	_contact_in = windup
+
+## Keep `clip` as the base pose until play() or release().
+func hold(clip: StringName) -> void:
+	play(clip)
+	_action_left = 1000.0
+
+func release() -> void:
+	_action_left = 0.0
+
+func freeze(on: bool) -> void:
+	_frozen = on
+	if player:
+		if on:
+			player.pause()
+		else:
+			player.play()
+
+## Movement clips, driven every tick with the real ground speed.
+func move(speed: float, delta: float) -> void:
+	if _frozen:
+		return
+	_action_left -= delta
+	if _contact_in > 0.0:
+		_contact_in -= delta
+		if _contact_in <= 0.0 and player:
+			# The strike itself plays at its authored speed.
+			player.speed_scale = 1.0
+			player.play(player.current_animation, -1, 1.0)
+	if player and _action_left <= 0.0:
+		_action = &""
+		_locomotion(speed)
+	elif not player and _action_left <= 0.0:
+		_action = &""
+	if _silent:
+		return
+	if rig:
+		rig.advance(delta, speed, body)
+	_spring(delta)
+
+func _locomotion(speed: float) -> void:
+	var clip := &"idle"
+	var rate := 1.0
+	if speed > 0.25:
+		var walk: float = info.get("walk_speed", body.walk_speed)
+		var run: float = info.get("run_speed", body.run_speed)
+		clip = &"run" if speed > (walk + run) * 0.5 and player.has_animation(&"run") else &"walk"
+		rate = clampf(speed / maxf(run if clip == &"run" else walk, 0.1), 0.5, 1.8)
+	if player.has_animation(clip) and (player.current_animation != clip or not player.is_playing()):
+		player.play(clip, 0.18)
+	player.speed_scale = rate if player.current_animation == clip else 1.0
+
+## Recoil of the whole body from a hit, on top of any clip.
+func flinch(hit: Hit) -> void:
+	var local := body.global_basis.inverse() * hit.direction
+	_lean_speed += Vector3(local.z, 0, -local.x) * clampf(hit.damage * 0.22 + 2.0, 2.0, 7.0)
+	if not _action and has_clip(&"hit"):
+		play(&"hit", 1.4)
+
+## Glow brighter up to the blow, so attacks read in the dark.
+func tell(windup: float) -> void:
+	_tell = windup + 0.12
+	_tell_span = _tell
+
+func _spring(delta: float) -> void:
+	_lean_speed += (-_lean * 160.0 - _lean_speed * 15.0) * delta
+	_lean += _lean_speed * delta
+	rotation = _lean.limit_length(0.6)
+	_tell = maxf(_tell - delta, 0.0)
+	var glow := 1.0 - _tell / _tell_span if _tell > 0.0 else 0.0
+	_glow.visible = glow > 0.02
+	_glow.light_energy = glow * glow * 2.6
+	if rig:
+		rig.glow(glow)
+
+# ---- parts -------------------------------------------------------------
+
+func part_node(part: StringName) -> Node3D:
+	for box in hitboxes:
+		if is_instance_valid(box) and box.part == part:
+			return box
+	return null
+
+func part_position(part: StringName) -> Vector3:
+	var node := part_node(part)
+	return node.global_position if node else body.aim_point()
+
+func detach(part: StringName, direction: Vector3) -> void:
+	for box in hitboxes:
+		if is_instance_valid(box) and box.part == part:
+			box.collision_layer = 0
+	if rig:
+		rig.detach(part, direction * 4.0 + Vector3.UP * 2.5)
+	elif _hider:
+		_hider.hide_bone(RigHitboxes.bone_for(self, part))
+
+# ---- death -------------------------------------------------------------
+
+func die(hit: Hit) -> void:
+	_glow.visible = false
+	_tell = 0.0
+	if _silent:
+		return
+	if rig:
+		rig.fall(body.global_basis.inverse() * hit.direction, hit.force)
+		return
+	if player and Ragdoll.start(self, hit):
+		player.stop(true)
+		return
+	var forwards := body.forward().dot(hit.direction) > 0.0
+	var clip := &"death_b" if forwards and has_clip(&"death_b") else &"death_a"
+	if has_clip(clip):
+		play(clip)

@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://core/weapons/weapon_data.gd" id="1"]
+[ext_resource type="Script" path="res://core/weapons/upgrade_data.gd" id="2"]
+
+[sub_resource type="Resource" id="winch"]
+script = ExtResource("2")
+id = &"winch"
+title = "Fast winch"
+text = "Pulls half as hard again."
+cost = 3
+multiply = {"force": 1.4}
+add = {}
+effect = &""
+
+[sub_resource type="Resource" id="barbed"]
+script = ExtResource("2")
+id = &"barbed"
+title = "Barbed hook"
+text = "Tears at whatever it catches."
+cost = 3
+multiply = {"damage": 5.0}
+add = {}
+effect = &""
+
+[sub_resource type="Resource" id="ready"]
+script = ExtResource("2")
+id = &"ready"
+title = "Second spring"
+text = "Ready again in half the time."
+cost = 4
+multiply = {"interval": 0.5}
+add = {}
+effect = &""
+
+[resource]
+script = ExtResource("1")
+id = &"grapple"
+title = "Grapple"
+blurb = "It will hold your weight. The sums were done twice."
+kind = 4
+slot = 0
+damage = 8.0
+hit_kind = &"melee"
+reach = 26.0
+stagger = 60.0
+force = 10.0
+interval = 1.6
+noise = 10.0
+magazine = 0
+draw_time = 0.2
+upgrades = Array[ExtResource("2")]([SubResource("winch"), SubResource("barbed"), SubResource("ready")])

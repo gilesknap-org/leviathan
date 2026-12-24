@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://core/weapons/weapon_data.gd" id="1"]
+[ext_resource type="Script" path="res://core/weapons/upgrade_data.gd" id="2"]
+
+[sub_resource type="Resource" id="magazine"]
+script = ExtResource("2")
+id = &"magazine"
+title = "Long magazine"
+text = "Eighteen rivets instead of twelve."
+cost = 3
+multiply = {}
+add = {"magazine": 6}
+effect = &""
+
+[sub_resource type="Resource" id="bolt"]
+script = ExtResource("2")
+id = &"bolt"
+title = "Balanced bolt"
+text = "Kicks less and cycles faster."
+cost = 3
+multiply = {"recoil": 0.6, "recoil_side": 0.6, "interval": 0.82, "bloom": 0.7}
+add = {}
+effect = &""
+
+[sub_resource type="Resource" id="hardened"]
+script = ExtResource("2")
+id = &"hardened"
+title = "Hardened rivets"
+text = "Pass clean through the first thing they hit."
+cost = 4
+multiply = {}
+add = {"pierce": 1}
+effect = &""
+
+[sub_resource type="Resource" id="hot"]
+script = ExtResource("2")
+id = &"hot"
+title = "Hot rivets"
+text = "Weak-point hits set flesh burning."
+cost = 5
+multiply = {}
+add = {}
+effect = &"ignite"
+
+[resource]
+script = ExtResource("1")
+id = &"rivet_gun"
+title = "Rivet gun"
+blurb = "Hull-grade. Aim for the soft parts."
+kind = 1
+slot = 2
+damage = 16.0
+hit_kind = &"rivet"
+reach = 90.0
+stagger = 9.0
+force = 2.0
+interval = 0.17
+spread = 0.9
+spread_aim = 0.08
+recoil = 1.15
+recoil_side = 0.4
+ammo = &"rivets"
+magazine = 12
+reload_time = 1.55
+reload_stages = PackedFloat32Array(0.62)
+shake = 0.13
+noise = 36.0
+rumble_weak = 0.15
+rumble_strong = 0.5
+rumble_time = 0.07
+upgrades = Array[ExtResource("2")]([SubResource("magazine"), SubResource("bolt"), SubResource("hardened"), SubResource("hot")])

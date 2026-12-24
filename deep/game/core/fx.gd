@@ -1,0 +1,337 @@
+extends Node3D
+# Effects: particles, decals, tracers, flashes, gibs, camera shake and hit-stop. All pooled.
+
+## Trauma to add to the camera, already scaled for distance.
+signal shaken(amount: float)
+
+const DECALS := 90
+const GIBS := 48
+const LIGHTS := 10
+const TEX := "res://core/fx/tex/%s.png"
+
+var _off := false
+var _particles := {}
+var _decals: Array[Decal] = []
+var _decal_next := 0
+var _gibs: Array[Gib] = []
+var _gib_next := 0
+var _lights: Array[OmniLight3D] = []
+var _light_next := 0
+var _tracers: Array[Dictionary] = []
+var _stop_left := 0.0
+var _base_scale := 1.0
+var _gib_meshes: Array[Mesh] = []
+var _materials := {}
+var _tracer_mesh: BoxMesh
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	_off = DisplayServer.get_name() == "headless"
+	if _off:
+		return
+	for i in LIGHTS:
+		var light := OmniLight3D.new()
+		light.visible = false
+		light.light_specular = 0.6
+		add_child(light)
+		_lights.append(light)
+	_tracer_mesh = BoxMesh.new()
+	_tracer_mesh.size = Vector3(1, 1, 1)
+	_make_gib_parts()
+
+func _process(delta: float) -> void:
+	if _stop_left > 0.0:
+		_stop_left -= delta / maxf(Engine.time_scale, 0.001)
+		if _stop_left <= 0.0:
+			Engine.time_scale = _base_scale
+	_move_tracers(delta)
+
+func clear() -> void:
+	_stop_left = 0.0
+	_base_scale = 1.0
+	Engine.time_scale = 1.0
+	for d in _decals:
+		d.hide()
+	for g in _gibs:
+		g.retire()
+	for t in _tracers:
+		t.node.queue_free()
+	_tracers.clear()
+
+# ---- feel --------------------------------------------------------------
+
+## Freeze time for a moment on a heavy hit.
+func hit_stop(seconds: float, scale_ := 0.05) -> void:
+	if Settings.on(&"reduce_motion") or _off or seconds <= _stop_left:
+		return
+	_stop_left = seconds
+	Engine.time_scale = scale_
+
+## Slow the world, for the weapon wheel. 1 restores it.
+func slow_motion(scale_: float) -> void:
+	_base_scale = scale_
+	if _stop_left <= 0.0:
+		Engine.time_scale = scale_
+
+## Camera shake. With a position it fades to nothing at `radius`.
+func shake(amount: float, at: Variant = null, radius := 14.0) -> void:
+	if at != null:
+		var camera := get_viewport().get_camera_3d()
+		if not camera:
+			return
+		amount *= clampf(1.0 - camera.global_position.distance_to(at) / radius, 0.0, 1.0)
+	if amount > 0.01:
+		shaken.emit(amount)
+
+## Pad rumble that fades with distance from the camera.
+func rumble_at(at: Vector3, weak: float, strong: float, time: float, radius := 12.0) -> void:
+	var camera := get_viewport().get_camera_3d()
+	if camera:
+		var near := clampf(1.0 - camera.global_position.distance_to(at) / radius, 0.0, 1.0)
+		if near > 0.05:
+			Settings.rumble(weak * near, strong * near, time)
+
+# ---- particles and light -----------------------------------------------
+
+## Emit a one-shot effect (see ParticleKit.KINDS) along `direction`.
+func burst(kind: StringName, at: Vector3, direction := Vector3.UP, size := 1.0) -> void:
+	if _off:
+		return
+	if not _particles.has(kind):
+		_particles[kind] = []
+	var free: GPUParticles3D
+	for p: GPUParticles3D in _particles[kind]:
+		if not p.emitting:
+			free = p
+			break
+	if not free:
+		if _particles[kind].size() >= 8:
+			free = _particles[kind].pop_front()
+		else:
+			free = ParticleKit.build(kind)
+			add_child(free)
+		_particles[kind].append(free)
+	free.global_transform = Transform3D(_facing(direction), at).scaled_local(Vector3.ONE * size)
+	free.restart()
+
+func flash(at: Vector3, color: Color, energy: float, reach: float, time: float) -> void:
+	if _off:
+		return
+	var light := _lights[_light_next]
+	_light_next = (_light_next + 1) % LIGHTS
+	light.global_position = at
+	light.light_color = color
+	light.light_energy = energy
+	light.omni_range = reach
+	light.visible = true
+	var tween := create_tween()
+	tween.tween_property(light, "light_energy", 0.0, time).set_ease(Tween.EASE_OUT)
+	tween.tween_callback(light.hide)
+
+func tracer(from: Vector3, to: Vector3, color := Color("ffc56a"), speed := 240.0, width := 0.018) -> void:
+	if _off or from.distance_to(to) < 1.5:
+		return
+	var node := MeshInstance3D.new()
+	node.mesh = _tracer_mesh
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.material_override = _glow(color, 6.0)
+	add_child(node)
+	node.global_transform = Transform3D(_facing(to - from), from)
+	node.scale = Vector3(width, width, 0.01)
+	_tracers.append({node = node, from = from, to = to, at = 0.0, speed = speed, width = width})
+
+func _move_tracers(delta: float) -> void:
+	for i in range(_tracers.size() - 1, -1, -1):
+		var t: Dictionary = _tracers[i]
+		var node: MeshInstance3D = t.node
+		var length: float = t.from.distance_to(t.to)
+		var tail: float = t.at
+		t.at += t.speed * delta
+		if tail >= length:
+			node.queue_free()
+			_tracers.remove_at(i)
+			continue
+		var head := minf(t.at + 2.5, length)
+		var a: Vector3 = t.from.lerp(t.to, tail / length)
+		var b: Vector3 = t.from.lerp(t.to, head / length)
+		node.global_position = (a + b) * 0.5
+		node.scale = Vector3(t.width, t.width, maxf(a.distance_to(b), 0.01))
+
+# ---- surfaces and decals -----------------------------------------------
+
+func impact(surface: StringName, at: Vector3, normal: Vector3, size := 1.0) -> void:
+	match surface:
+		&"metal", &"grate":
+			burst(&"sparks", at, normal, size)
+			decal(&"hole_metal", at, normal, 0.16 * size)
+			flash(at + normal * 0.1, Color("ffb050"), 0.7, 2.0, 0.08)
+		&"wood":
+			burst(&"splinters", at, normal, size)
+			burst(&"dust", at, normal, 0.6 * size)
+			decal(&"hole_stone", at, normal, 0.16 * size, Color("7a5c3c"))
+		&"water":
+			burst(&"splash", at, Vector3.UP, size)
+		&"flesh":
+			burst(&"blood", at, normal, size)
+			decal(&"blood", at, normal, 0.4 * size)
+		_:
+			burst(&"chips", at, normal, size)
+			burst(&"dust", at, normal, size)
+			decal(&"hole_stone", at, normal, 0.24 * size)
+	Sfx.play(StringName("impact_" + surface), at, -4.0)
+
+## kinds: blood, ichor, acid, scorch, hole_metal, hole_stone
+func decal(kind: StringName, at: Vector3, normal: Vector3, size: float, tint := Color.WHITE) -> void:
+	if _off:
+		return
+	var d: Decal
+	if _decals.size() < DECALS:
+		d = Decal.new()
+		d.cull_mask = 1
+		d.distance_fade_enabled = true
+		d.distance_fade_begin = 24.0
+		d.distance_fade_length = 8.0
+		add_child(d)
+		_decals.append(d)
+	else:
+		d = _decals[_decal_next]
+		_decal_next = (_decal_next + 1) % DECALS
+	var tex: String = {&"blood": "blood_%d" % (randi() % 4), &"ichor": "ichor_%d" % (randi() % 2)}.get(kind, String(kind))
+	d.texture_albedo = load(TEX % tex)
+	d.texture_emission = d.texture_albedo if kind == &"acid" else null
+	d.emission_energy = 0.4
+	d.modulate = tint
+	d.size = Vector3(size, 0.35, size)
+	d.normal_fade = 0.3
+	var basis_ := _facing(normal) * Basis(Vector3.RIGHT, -PI / 2)
+	d.global_transform = Transform3D(basis_ * Basis(Vector3.UP, randf() * TAU), at)
+	d.show()
+
+## Blood on whatever is behind a body that was just hit.
+func spray(at: Vector3, direction: Vector3, kind := &"blood", size := 1.0) -> void:
+	burst(&"blood" if kind == &"blood" else &"ichor", at, direction, size)
+	if kind == &"blood":
+		burst(&"mist", at, direction, size)
+	if _off:
+		return
+	var space := get_world_3d().direct_space_state
+	for dir: Vector3 in [(direction + Vector3.DOWN * 0.25).normalized(), (direction * 0.4 + Vector3.DOWN).normalized()]:
+		var query := PhysicsRayQueryParameters3D.create(at, at + dir * 3.2, Layers.WORLD)
+		var hit := space.intersect_ray(query)
+		if hit:
+			decal(kind, hit.position, hit.normal, randf_range(0.5, 1.1) * size)
+
+# ---- debris ------------------------------------------------------------
+
+func gibs(at: Vector3, direction: Vector3, count: int, pale := false, power := 5.0) -> void:
+	burst(&"gore" if not pale else &"ichor", at, Vector3.UP, 1.3)
+	if _off:
+		return
+	for i in count:
+		var g := _next_gib()
+		g.wet = not pale
+		g.sound = &"gib"
+		var away := (direction + Vector3(randf_range(-0.8, 0.8), randf_range(0.2, 1.1), randf_range(-0.8, 0.8))).normalized()
+		var size := randf_range(0.07, 0.17)
+		g.throw(Transform3D(Basis.from_euler(Vector3(randf(), randf(), randf()) * TAU).scaled(Vector3.ONE), at + away * 0.2),
+			away * power * randf_range(0.5, 1.2), _gib_meshes[randi() % _gib_meshes.size()], _materials[&"ichor" if pale else &"meat"], size * 0.7, 9.0)
+		g.mesh.scale = Vector3.ONE * size
+
+## Throw any mesh as debris, for example a torn-off limb or an ejected casing.
+func scrap(mesh: Mesh, material: Material, from: Transform3D, velocity: Vector3, radius := 0.06, life := 8.0, sound := &"", wet := false) -> void:
+	if _off or not mesh:
+		return
+	var g := _next_gib()
+	g.wet = wet
+	g.sound = sound
+	g.throw(from, velocity, mesh, material, radius, life)
+
+func _next_gib() -> Gib:
+	if _gibs.size() < GIBS:
+		var fresh := Gib.new()
+		add_child(fresh)
+		_gibs.append(fresh)
+		return fresh
+	_gib_next = (_gib_next + 1) % GIBS
+	return _gibs[_gib_next]
+
+func _make_gib_parts() -> void:
+	for i in 4:
+		var sphere := SphereMesh.new()
+		sphere.radial_segments = 7
+		sphere.rings = 4
+		var tool := SurfaceTool.new()
+		tool.create_from(sphere, 0)
+		var arrays := tool.commit_to_arrays()
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		for j in points.size():
+			var v := points[j] * 1.6
+			var n := sin(v.x * 5.1 + i * 2.0) * cos(v.y * 6.3 + i) * 0.35 + sin(v.z * 7.7 + i * 1.3) * 0.2
+			points[j] = v * (1.0 + n) * Vector3(1.0, 0.62 + 0.1 * i, 0.8)
+		arrays[Mesh.ARRAY_VERTEX] = points
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		_gib_meshes.append(mesh)
+	for spec: Array in [[&"meat", "5a0f0e", 0.25], [&"ichor", "b8ad93", 0.4]]:
+		var m := StandardMaterial3D.new()
+		m.albedo_color = Color(spec[1])
+		m.roughness = spec[2]
+		_materials[spec[0]] = m
+
+# ---- bigger things -----------------------------------------------------
+
+## Damage everything hurtable in a sphere, falling off to the edge, blocked by walls.
+func explosion(at: Vector3, radius: float, damage: float, source: Node = null, kind := &"blast", acid := false) -> void:
+	if acid:
+		burst(&"acid", at, Vector3.UP, 1.6)
+		burst(&"acid_haze", at, Vector3.UP, 1.2)
+		flash(at, Color("b8ff40"), 4.0, radius * 1.8, 0.3)
+	else:
+		burst(&"fireball", at, Vector3.UP)
+		burst(&"black_smoke", at + Vector3.UP * 0.4, Vector3.UP)
+		burst(&"sparks_big", at, Vector3.UP)
+		burst(&"embers", at, Vector3.UP)
+		flash(at + Vector3.UP * 0.3, Color("ffa848"), 14.0, radius * 3.0, 0.5)
+	decal(&"acid" if acid else &"scorch", at, Vector3.UP, radius * 1.1)
+	Sfx.play(&"acid_burst" if acid else &"explosion", at, 4.0)
+	shake(0.9, at, radius * 4.0)
+	rumble_at(at, 0.7, 1.0, 0.45, radius * 4.0)
+	Game.make_noise(at, 45.0, source)
+	var space := get_world_3d().direct_space_state
+	var shape := SphereShape3D.new()
+	shape.radius = radius
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = shape
+	query.transform = Transform3D(Basis.IDENTITY, at)
+	query.collision_mask = Layers.WORLD | Layers.BODIES
+	for found in space.intersect_shape(query, 48):
+		var body: Node3D = found.collider
+		if not body.has_method("take_hit") or body == source:
+			continue
+		var centre := body.global_position + Vector3.UP * (0.0 if body.is_in_group("scenery") else 0.7)
+		var ray := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 0.2, centre, Layers.WORLD)
+		if body is CollisionObject3D:
+			ray.exclude = [(body as CollisionObject3D).get_rid()]
+		if space.intersect_ray(ray):
+			continue
+		var near := 1.0 - clampf(at.distance_to(centre) / (radius + 0.6), 0.0, 1.0)
+		var hit := Hit.make(damage * (0.35 + 0.65 * near), kind, source, centre, (centre - at).normalized(), 12.0 * near)
+		hit.stagger = damage
+		body.take_hit(hit)
+
+func _glow(color: Color, energy: float) -> StandardMaterial3D:
+	if not _materials.has(color):
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.albedo_color = Color(color.r * energy, color.g * energy, color.b * energy)
+		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		_materials[color] = m
+	return _materials[color]
+
+## A basis whose -Z points along `direction`.
+static func _facing(direction: Vector3) -> Basis:
+	if direction.length_squared() < 0.0001:
+		return Basis.IDENTITY
+	var d := direction.normalized()
+	return Basis.looking_at(d, Vector3.RIGHT if absf(d.y) > 0.98 else Vector3.UP)

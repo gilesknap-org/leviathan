@@ -1,0 +1,128 @@
+class_name Pickup extends Interactable
+# Something to take. Ammunition, injectors, flares and amber are taken by walking over them;
+# weapons and key items by looking and pressing.
+
+const TITLES := {
+	&"rivets": "Rivets", &"shells": "Shells", &"injector": "Injector", &"flare": "Flare", &"amber": "Red amber",
+}
+const AUTO: Array[StringName] = [&"rivets", &"shells", &"injector", &"flare", &"amber"]
+
+signal taken
+
+@export_enum("rivets", "shells", "injector", "flare", "amber", "weapon", "key") var kind := "rivets"
+@export var amount := 12
+## Weapon id for a weapon, key id for a key item.
+@export var item := &""
+@export var title := ""
+@export var flag_on_take := &""
+@export var direct_on_take := &""
+@export var objective_on_take := ""
+## Not placed by a level: skipped by saves.
+var dropped := false
+
+var _refused := 0.0
+var _model: Node3D
+var _spin := randf() * TAU
+
+static func drop(parent: Node, at: Vector3, kind_: StringName, amount_: int) -> void:
+	if amount_ <= 0:
+		return
+	var p := Pickup.new()
+	p.kind = kind_
+	p.amount = amount_
+	p.dropped = true
+	parent.add_child(p)
+	var ray := PhysicsRayQueryParameters3D.create(at, at + Vector3.DOWN * 12.0, Layers.WORLD)
+	var hit := p.get_world_3d().direct_space_state.intersect_ray(ray)
+	p.global_position = hit.position if hit else at
+	p.get_tree().create_timer(60.0, false).timeout.connect(p.queue_free)
+
+func _ready() -> void:
+	super()
+	if not dropped:
+		add_to_group(&"persistent")
+	if kind in ["weapon"] and Game.loadout.has_weapon(item) or kind == "key" and item in Game.loadout.keys:
+		queue_free()
+		return
+	if not title:
+		title = TITLES.get(StringName(kind), "")
+		if kind == "weapon":
+			title = WeaponData.load_id(item).title
+	verb = "Take " + title.to_lower()
+	_model = PickupModels.make(StringName(kind), item)
+	add_child(_model)
+	if StringName(kind) in AUTO:
+		remove_from_group(&"interactable")
+
+func save_key() -> String:
+	return Persistent.key(self)
+
+func save_state() -> Variant:
+	return null
+
+func load_state(_value: Variant) -> void:
+	queue_free()
+
+func _physics_process(delta: float) -> void:
+	_refused -= delta
+	if StringName(kind) not in AUTO or _refused > 0.0:
+		return
+	for player: Player in get_tree().get_nodes_in_group(&"player"):
+		if player.alive and global_position.distance_to(player.global_position + Vector3.UP * 0.4) < 1.15:
+			if not take(player):
+				_refused = 1.0
+
+func _process(delta: float) -> void:
+	if kind == "weapon" and _model:
+		_spin += delta
+		_model.rotation.y = sin(_spin * 0.7) * 0.3
+
+func _use(player: Player) -> void:
+	take(player)
+
+## Give it to the player. False when there is no room.
+func take(player: Player) -> bool:
+	var load_ := Game.loadout
+	var text := title
+	match kind:
+		"rivets", "shells":
+			var got := load_.give_ammo(StringName(kind), maxi(1, roundi(amount * (1.0 if dropped else Tuning.value(&"ammo_pickup")))))
+			if got == 0:
+				return false
+			text = "%s  +%d" % [title, got]
+		"injector":
+			if load_.give(&"injectors", amount if amount < 4 else 1, Loadout.MAX_INJECTORS) == 0:
+				return false
+		"flare":
+			if load_.give(&"flares", mini(amount, 3), Loadout.MAX_FLARES) == 0:
+				return false
+		"amber":
+			load_.give(&"amber", amount if amount < 10 else 1, 999)
+			text = "%s  +%d" % [title, amount if amount < 10 else 1]
+		"weapon":
+			_take_weapon(player)
+		"key":
+			load_.give_key(item)
+	Sfx.play(StringName("pickup_" + kind), global_position)
+	Settings.rumble(0.2, 0.0, 0.06)
+	Game.item_taken.emit(StringName(kind) if kind != "weapon" else item, text)
+	if flag_on_take:
+		Game.set_flag(flag_on_take)
+	if direct_on_take:
+		Story.direct(direct_on_take)
+	if objective_on_take:
+		Game.set_objective(objective_on_take)
+	taken.emit()
+	if not dropped:
+		Persistent.remember(self, true)
+	queue_free()
+	return true
+
+func _take_weapon(player: Player) -> void:
+	var data := WeaponData.load_id(item)
+	Game.loadout.loaded[item] = data.magazine
+	if data.ammo:
+		Game.loadout.reserve[data.ammo] = maxi(Game.loadout.reserve.get(data.ammo, 0), data.magazine * 2)
+	Game.loadout.give_weapon(item)
+	if data.slot > 0:
+		player.arsenal.select(item)

@@ -1,0 +1,705 @@
+class_name Enemy extends CharacterBody3D
+# Base of every creature: body, senses, movement, attacks, being hurt and dying.
+# Subclasses fill in `_configure()` and `_combat(delta)`.
+
+signal died(enemy: Enemy)
+signal alerted(enemy: Enemy)
+signal damaged(hit: Hit)
+
+enum State { IDLE, SEARCH, HUNT, ATTACK, RECOVER, STAGGER, SPECIAL, DEAD }
+
+const GRAVITY := 22.0
+const PARASITE := &"parasite"
+const WARDEN := &"warden"
+
+@export var id := &"enemy"
+@export var faction := PARASITE
+## Walk between the Marker3D children of this node while idle.
+@export var patrol: Node3D
+## Stands motionless until it notices something. Good for corpses that are not.
+@export var dormant := false
+
+var max_health := 50.0
+var walk_speed := 1.6
+var run_speed := 5.0
+var acceleration := 22.0
+var turn_speed := 420.0
+var mass := 1.0
+var stagger_threshold := 40.0
+var flinch_threshold := 12.0
+var stagger_time := 0.9
+var body_radius := 0.4
+var body_height := 1.8
+var eye_height := 1.6
+var ring := 4.0
+var attacks: Array[Attack] = []
+var blood := &"blood"
+var gib_count := 6
+## Part name to damage it takes before coming off.
+var breakable_parts := {}
+
+var health := 50.0
+var alive := true
+var state := State.IDLE
+var state_time := 0.0
+var senses := Senses.new()
+var model := EnemyModel.new()
+var agent := NavigationAgent3D.new()
+var wet := 0
+var lost := {}
+
+var _attack: Attack
+var _attack_time := 0.0
+var _struck := {}
+var _cooldowns := {}
+var _rest := 0.0
+var _poise := 0.0
+var _flinch_wait := 0.0
+var _slow := 0.0
+var _knock := Vector3.ZERO
+var _safe := Vector3.ZERO
+var _slot := 0.0
+var _slot_wait := 0.0
+var _path_wait := 0.0
+var _reaction := 0.0
+var _burn := 0.0
+var _burn_tick := 0.0
+var _burner: Node
+var _fighting := false
+var _search_wait := 0.0
+var _patrol_index := 0
+var _step := 0.0
+var _voice_wait := randf_range(2.0, 7.0)
+var _part_damage := {}
+var _shape := CollisionShape3D.new()
+var _stuck := 0.0
+
+func _init() -> void:
+	collision_layer = Layers.ENEMY
+	collision_mask = Layers.WORLD | Layers.PLAYER
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON
+	add_to_group(&"enemy")
+	add_to_group(&"combatant")
+	_configure()
+
+func _configure() -> void:
+	pass
+
+func _ready() -> void:
+	max_health *= Tuning.value(&"enemy_health", id)
+	health = max_health
+	floor_snap_length = 0.45
+	floor_max_angle = deg_to_rad(50)
+	add_child(model)
+	model.setup(self)
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = body_radius
+	capsule.height = maxf(body_height, body_radius * 2.0)
+	_shape.shape = capsule
+	_shape.position.y = capsule.height * 0.5
+	add_child(_shape)
+	agent.path_desired_distance = maxf(0.5, body_radius)
+	agent.target_desired_distance = 0.5
+	agent.path_max_distance = 3.0
+	agent.radius = body_radius * 1.25
+	agent.height = body_height
+	agent.neighbor_distance = 5.0
+	agent.max_neighbors = 6
+	agent.time_horizon_agents = 0.7
+	agent.max_speed = run_speed * 1.3
+	agent.avoidance_enabled = true
+	agent.velocity_computed.connect(func(v: Vector3) -> void: _safe = v)
+	add_child(agent)
+	senses.setup(self)
+	_slot = randf() * TAU
+	_ready_more()
+	if dormant:
+		model.play(&"spawn", 0.001)
+		model.freeze(true)
+
+func _ready_more() -> void:
+	pass
+
+func _exit_tree() -> void:
+	senses.close()
+	AttackTokens.release(self)
+	_set_fighting(false)
+
+func _enter_tree() -> void:
+	if is_node_ready():
+		senses.setup(self)
+
+# ---- the tick ----------------------------------------------------------
+
+func _physics_process(delta: float) -> void:
+	if not alive:
+		_tick_dead(delta)
+		return
+	if Story.in_cutscene:
+		velocity = Vector3(0, velocity.y - GRAVITY * delta, 0)
+		move_and_slide()
+		return
+	state_time += delta
+	_rest = maxf(_rest - delta, 0.0)
+	_flinch_wait = maxf(_flinch_wait - delta, 0.0)
+	_slow = maxf(_slow - delta, 0.0)
+	_poise = maxf(_poise - 30.0 * delta, 0.0)
+	_path_wait -= delta
+	for clip: StringName in _cooldowns:
+		_cooldowns[clip] -= delta
+	_knock = _knock.move_toward(Vector3.ZERO, 24.0 * delta)
+	_tick_burn(delta)
+	senses.tick(delta)
+	var wish := Vector3.ZERO
+	match state:
+		State.IDLE: wish = _tick_idle(delta)
+		State.SEARCH: wish = _tick_search(delta)
+		State.HUNT: wish = _tick_hunt(delta)
+		State.ATTACK: wish = _tick_attack(delta)
+		State.RECOVER:
+			if state_time > _rest_time():
+				_to(State.HUNT)
+		State.STAGGER:
+			if state_time > stagger_time:
+				_to(State.HUNT)
+		State.SPECIAL: wish = _tick_special(delta)
+	if not _moves_itself():
+		_locomote(wish, delta)
+	_chatter(delta)
+
+func _to(next: State) -> void:
+	if next not in [State.ATTACK, State.SPECIAL]:
+		AttackTokens.release(self)
+	state = next
+	state_time = 0.0
+
+func is_hunting() -> bool:
+	return state in [State.HUNT, State.ATTACK, State.RECOVER, State.STAGGER, State.SPECIAL]
+
+func _tune(key: StringName) -> float:
+	return Tuning.value(key, id)
+
+# ---- being unaware -----------------------------------------------------
+
+func _tick_idle(delta: float) -> Vector3:
+	if senses.target and senses.awareness >= 1.0:
+		alert(senses.target.global_position)
+		return Vector3.ZERO
+	if senses.awareness > 0.35 and senses.target and not dormant:
+		face(senses.target.global_position - global_position, delta, 0.4)
+	if patrol and not dormant and patrol.get_child_count() > 0:
+		var goal: Node3D = patrol.get_child(_patrol_index % patrol.get_child_count())
+		if flat_distance(goal.global_position) < 1.0:
+			_search_wait -= delta
+			if _search_wait <= 0.0:
+				_search_wait = randf_range(1.0, 3.5)
+				_patrol_index += 1
+			return Vector3.ZERO
+		return walk_to(goal.global_position, walk_speed, delta)
+	return Vector3.ZERO
+
+func _tick_search(delta: float) -> Vector3:
+	if senses.target and senses.awareness >= 1.0 and senses.visible:
+		alert(senses.target.global_position)
+		return Vector3.ZERO
+	if flat_distance(senses.last_known) > 1.4 and _stuck < 1.2:
+		return walk_to(senses.last_known, lerpf(walk_speed, run_speed, 0.45), delta)
+	_search_wait -= delta
+	rotation.y += sin(state_time * 1.7) * delta * 1.3
+	if _search_wait <= 0.0:
+		_search_wait = randf_range(1.5, 3.0)
+		_stuck = 0.0
+		if state_time > 12.0:
+			senses.awareness = 0.0
+			_set_fighting(false)
+			_to(State.IDLE)
+		else:
+			senses.last_known = reachable(global_position + Vector3(randf_range(-6, 6), 0, randf_range(-6, 6)))
+	return Vector3.ZERO
+
+## A sound worth knowing about. `clarity` is 0..1.
+func heard(at: Vector3, source: Node, clarity: float) -> void:
+	if is_hunting():
+		if not senses.visible and (not senses.target or source == senses.target or senses.stale > 1.0):
+			senses.place(at)
+		return
+	senses.awareness = minf(senses.awareness + 0.25 + clarity * 0.6, 1.0)
+	if dormant:
+		wake()
+	senses.last_known = at
+	_search_wait = 1.5
+	if state != State.SEARCH:
+		_to(State.SEARCH)
+		model.play(&"alert")
+		speak(&"notice")
+
+## Become certain of a hostile and tell friends.
+func alert(at: Vector3, tell := true) -> void:
+	if not alive:
+		return
+	wake()
+	senses.place(at)
+	senses.awareness = 1.0
+	if is_hunting():
+		return
+	_to(State.HUNT)
+	_reaction = _tune(&"reaction") * randf_range(0.8, 1.4)
+	_set_fighting(true)
+	model.play(&"alert")
+	speak(&"alert")
+	alerted.emit(self)
+	if not tell:
+		return
+	for other: Enemy in get_tree().get_nodes_in_group(&"enemy"):
+		if other != self and other.alive and other.faction == faction and not other.is_hunting() \
+				and other.global_position.distance_to(global_position) < 15.0:
+			other.told(at, randf_range(0.15, 0.7))
+
+func told(at: Vector3, delay: float) -> void:
+	await get_tree().create_timer(delay, false).timeout
+	if is_inside_tree() and alive:
+		if not senses.target:
+			senses._clock = 0.0
+		alert(at, false)
+
+func wake() -> void:
+	if dormant:
+		dormant = false
+		model.freeze(false)
+		model.play(&"spawn")
+
+func _set_fighting(on: bool) -> void:
+	if on == _fighting:
+		return
+	_fighting = on
+	if on and hostile_to_player():
+		Game.enter_combat(self)
+	else:
+		Game.leave_combat(self)
+
+# ---- hunting -----------------------------------------------------------
+
+func _tick_hunt(delta: float) -> Vector3:
+	if not senses.target:
+		if senses.stale > 1.0:
+			_search_wait = 1.0
+			_to(State.SEARCH)
+		return Vector3.ZERO
+	if senses.stale > _memory():
+		senses.awareness = 0.4
+		_search_wait = 1.0
+		_to(State.SEARCH)
+		return Vector3.ZERO
+	_reaction -= delta
+	if _reaction > 0.0:
+		face(senses.last_known - global_position, delta)
+		return Vector3.ZERO
+	return _combat(delta)
+
+func _memory() -> float:
+	return senses.memory
+
+## Default fight: close in by a flank, wait for a token on the ring, strike, step back.
+func _combat(delta: float) -> Vector3:
+	var gap := flat_distance(senses.last_known)
+	var pick := choose_attack(gap)
+	if pick and begin(pick):
+		return Vector3.ZERO
+	if senses.visible and gap < ring + 2.0 and not _may_press():
+		return circle(delta)
+	return walk_to(flank_point(gap), run_speed, delta)
+
+## Whether this one should close in rather than wait its turn.
+func _may_press() -> bool:
+	return _rest <= 0.0 and AttackTokens.count(senses.target) < int(Tuning.value(&"melee_tokens"))
+
+func choose_attack(gap: float) -> Attack:
+	if _rest > 0.0 or not senses.visible or absf(senses.target.global_position.y - global_position.y) > 2.6:
+		return null
+	var options: Array[Attack] = []
+	var total := 0.0
+	for a in attacks:
+		if gap >= a.near and gap <= a.far + _target_radius() and _cooldowns.get(a.clip, 0.0) <= 0.0 and _allowed(a):
+			options.append(a)
+			total += a.weight
+	var roll := randf() * total
+	for a in options:
+		roll -= a.weight
+		if roll <= 0.0:
+			return a
+	return null
+
+func _allowed(_a: Attack) -> bool:
+	return true
+
+func _target_radius() -> float:
+	return senses.target.aim_radius() if senses.target else 0.35
+
+## Where to run: straight in, or bending round to the side when others hold the front.
+func flank_point(gap: float) -> Vector3:
+	var goal := senses.last_known
+	if gap < 3.0 or randf() > 2.0:
+		return goal
+	var bend := _tune(&"flank") * clampf((gap - 2.0) / 9.0, 0.0, 1.0)
+	var side := Vector3(cos(_slot), 0, sin(_slot)) * ring * 1.6 * bend
+	return reachable(goal + side)
+
+## Prowl round the target at ring distance, keeping eyes on it.
+func circle(delta: float) -> Vector3:
+	_slot_wait -= delta
+	if _slot_wait <= 0.0:
+		_slot_wait = randf_range(1.1, 2.4)
+		var away := global_position - senses.last_known
+		var now := atan2(away.z, away.x)
+		_slot = now + randf_range(0.5, 1.3) * (1.0 if randf() < 0.5 else -1.0)
+		# Drift towards the target's back.
+		if randf() < _tune(&"flank") and senses.target is Player:
+			var behind := Basis(Vector3.UP, (senses.target as Player).view.yaw).z
+			_slot = lerp_angle(now, atan2(behind.z, behind.x), 0.6)
+	var spot := reachable(senses.last_known + Vector3(cos(_slot), 0, sin(_slot)) * ring)
+	var move := Vector3.ZERO
+	if flat_distance(spot) > 0.7:
+		move = walk_to(spot, lerpf(walk_speed, run_speed, 0.42), delta, false)
+	face(senses.last_known - global_position, delta)
+	return move
+
+# ---- attacking ---------------------------------------------------------
+
+func begin(a: Attack) -> bool:
+	if a.needs_token and not AttackTokens.request(senses.target, self):
+		return false
+	_attack = a
+	_attack_time = 0.0
+	_struck.clear()
+	_to(State.ATTACK)
+	var windup := _windup(a)
+	model.play_attack(a.clip, windup)
+	model.tell(windup)
+	Sfx.play(a.sound if a.sound else StringName("%s_tell" % id), global_position + Vector3.UP, 2.0)
+	return true
+
+func _windup(a: Attack) -> float:
+	return a.windup * _tune(&"windup")
+
+func _tick_attack(delta: float) -> Vector3:
+	var a := _attack
+	_attack_time += delta
+	var windup := _windup(a)
+	if senses.target and _attack_time < windup * a.tracking:
+		face(senses.target.global_position - global_position, delta)
+	if _attack_time >= windup and _attack_time <= windup + a.active:
+		_strike(a)
+	if _attack_time > windup + a.active:
+		_finish_attack(a)
+		return Vector3.ZERO
+	if a.lunge > 0.0 and _attack_time > windup - a.lunge_time:
+		return forward() * a.lunge
+	return Vector3.ZERO
+
+func _finish_attack(a: Attack) -> void:
+	_cooldowns[a.clip] = a.cooldown * _tune(&"cooldown") * randf_range(0.8, 1.25)
+	_rest = a.recovery
+	_to(State.RECOVER)
+
+func _rest_time() -> float:
+	return _attack.recovery if _attack else 0.5
+
+func _strike(a: Attack) -> void:
+	for node: Node3D in get_tree().get_nodes_in_group(&"combatant"):
+		if node == self or _struck.has(node) or not node.targetable() or not hostile_to(node):
+			continue
+		var to := node.global_position - global_position
+		var gap := Vector2(to.x, to.z).length()
+		if gap > a.reach + node.aim_radius() or to.y > a.height or to.y < -1.6:
+			continue
+		if gap > 0.6 and forward().dot(Vector3(to.x, 0, to.z).normalized()) < cos(deg_to_rad(a.arc * 0.5)):
+			continue
+		if not senses.clear_to(node):
+			continue
+		_struck[node] = true
+		deal(node, a)
+
+func deal(node: Node3D, a: Attack) -> void:
+	var dir := (node.global_position - global_position).normalized()
+	var damage := a.damage * (Tuning.value(&"enemy_damage") if node is Player else 1.0)
+	var hit := Hit.make(damage, a.kind, self, node.aim_point(), dir, a.force)
+	hit.stagger = a.damage * 1.5
+	node.take_hit(hit)
+	Sfx.play(StringName("%s_hit" % id), node.aim_point())
+
+func _tick_special(_delta: float) -> Vector3:
+	return Vector3.ZERO
+
+## True while a subclass drives the body directly, as when crawling on a ceiling.
+func _moves_itself() -> bool:
+	return false
+
+# ---- movement ----------------------------------------------------------
+
+func forward() -> Vector3:
+	return -global_basis.z
+
+func flat_distance(to: Vector3) -> float:
+	return Vector2(to.x - global_position.x, to.z - global_position.z).length()
+
+func reachable(at: Vector3) -> Vector3:
+	var map := agent.get_navigation_map()
+	if NavigationServer3D.map_get_iteration_id(map) == 0:
+		return at
+	return NavigationServer3D.map_get_closest_point(map, at)
+
+## Velocity towards a point along the navigation mesh. Turns to face the way it goes.
+func walk_to(goal: Vector3, speed: float, delta: float, look := true) -> Vector3:
+	if _path_wait <= 0.0:
+		_path_wait = 0.16 + randf() * 0.08
+		if agent.target_position.distance_squared_to(goal) > 0.2:
+			agent.target_position = goal
+	var next := goal
+	if NavigationServer3D.map_get_iteration_id(agent.get_navigation_map()) > 0:
+		next = agent.get_next_path_position()
+	var dir := (next - global_position) * Vector3(1, 0, 1)
+	if dir.length() < 0.12:
+		dir = (goal - global_position) * Vector3(1, 0, 1)
+		if dir.length() < 0.3:
+			return Vector3.ZERO
+	dir = dir.normalized()
+	if look:
+		face(dir, delta)
+	return dir * speed * _tune(&"speed") * _limp()
+
+func _limp() -> float:
+	return (0.45 if _slow > 0.0 else 1.0) * (0.72 if wet > 0 else 1.0)
+
+func face(dir: Vector3, delta: float, rate := 1.0) -> void:
+	if Vector2(dir.x, dir.z).length() < 0.01:
+		return
+	var want := atan2(-dir.x, -dir.z)
+	rotation.y = rotate_toward(rotation.y, want, deg_to_rad(turn_speed) * rate * delta)
+
+func _locomote(wish: Vector3, delta: float) -> void:
+	agent.velocity = wish
+	# Avoidance answers a tick late; only trust it while actually walking about.
+	var flat := _safe if wish.length() > 0.1 and state in [State.HUNT, State.SEARCH, State.IDLE] else wish
+	var now := Vector3(velocity.x, 0, velocity.z) - _knock
+	var rate := acceleration * (4.0 if state == State.ATTACK else 1.0)
+	now = now.move_toward(flat, rate * delta)
+	velocity = Vector3(now.x, velocity.y - GRAVITY * delta, now.z) + _knock
+	if is_on_floor():
+		StepMove.climb(self, now * delta, 0.42)
+	var before := global_position
+	move_and_slide()
+	var moved := (global_position - before).length() / delta
+	_stuck = _stuck + delta if wish.length() > 1.0 and moved < 0.35 else maxf(_stuck - delta, 0.0)
+	model.move(Vector3(velocity.x, 0, velocity.z).length() if state != State.STAGGER else 0.0, delta)
+	_footfalls(moved, delta)
+
+func _footfalls(speed: float, delta: float) -> void:
+	_step += speed * delta
+	if _step > _stride() and is_on_floor():
+		_step = 0.0
+		Sfx.play(StringName("%s_step" % id), global_position, -6.0 if speed < 3.0 else 0.0)
+		_heavy_step()
+
+func _stride() -> float:
+	return body_height * 0.9
+
+func _heavy_step() -> void:
+	pass
+
+func _chatter(delta: float) -> void:
+	_voice_wait -= delta
+	if _voice_wait <= 0.0:
+		_voice_wait = randf_range(3.0, 7.0) if is_hunting() else randf_range(6.0, 14.0)
+		if not dormant:
+			speak(&"idle" if not is_hunting() else &"hunt")
+
+func speak(what: StringName) -> void:
+	Sfx.play(StringName("%s_%s" % [id, what]), eye_position())
+
+# ---- being a target ----------------------------------------------------
+
+func eye_position() -> Vector3:
+	return global_position + Vector3.UP * eye_height
+
+func aim_point() -> Vector3:
+	return global_position + Vector3.UP * body_height * 0.6
+
+func aim_radius() -> float:
+	return body_radius
+
+func targetable() -> bool:
+	return alive and not dormant
+
+func is_wet() -> bool:
+	return wet > 0
+
+func hostile_to(other: Node) -> bool:
+	var theirs: StringName = other.faction if other is Enemy else Player.FACTION
+	if theirs == faction:
+		return false
+	if faction == WARDEN and theirs == Player.FACTION or faction == Player.FACTION and theirs == WARDEN:
+		return not Game.flag(&"warden_truce")
+	return true
+
+## Mid-air or mid-charge: dangerous though no longer winding up.
+func is_charging() -> bool:
+	return false
+
+func hostile_to_player() -> bool:
+	return faction != WARDEN or not Game.flag(&"warden_truce")
+
+func can_hook() -> bool:
+	return alive and mass <= 1.2
+
+func hook_point() -> Vector3:
+	return aim_point()
+
+## Caught by the grapple: small things are yanked off their feet towards the hook.
+func hooked(hit: Hit) -> void:
+	take_hit(hit)
+	if alive:
+		_knock = hit.direction * Vector3(1, 0, 1) * 13.0
+		velocity.y = 4.5
+		floor_snap_length = 0.0
+		stagger()
+		await get_tree().create_timer(0.5, false).timeout
+		floor_snap_length = 0.45
+
+# ---- being hurt --------------------------------------------------------
+
+func take_hit(hit: Hit) -> void:
+	if not alive:
+		return
+	if hit.source is Enemy and hit.source != self and not hostile_to(hit.source) and hit.kind not in [&"blast", &"acid"]:
+		return
+	if hit.source is Player and not hostile_to_player():
+		return
+	if hit.kind == &"acid" and faction == PARASITE and not hit.source is Player:
+		return
+	var damage := _soften(hit)
+	health -= damage
+	damaged.emit(hit)
+	_bleed(hit)
+	if &"ignite" in hit.effects and (hit.weak or hit.kind == &"fire"):
+		_burn = 3.0
+		_burner = hit.source
+	if is_instance_valid(hit.source) and hit.source is Node3D and hit.source.has_method("targetable") and hostile_to(hit.source):
+		if not senses.target or hit.source is Player or not senses.visible:
+			senses.target = hit.source
+		alert((hit.source as Node3D).global_position)
+	_hurt_part(hit, damage)
+	if health <= 0.0:
+		_die(hit)
+	else:
+		_react(hit, damage)
+	if is_instance_valid(hit.source) and hit.source.has_method("report_hit"):
+		hit.source.report_hit(hit, not alive)
+
+## Damage after armour. Subclasses override.
+func _soften(hit: Hit) -> float:
+	return hit.damage
+
+func _bleed(hit: Hit) -> void:
+	if hit.kind in [&"acid", &"fire"]:
+		return
+	Fx.spray(hit.position, hit.direction, blood, 1.35 if hit.weak else 0.8)
+	Sfx.play(&"hit_weak" if hit.weak else &"hit_flesh", hit.position)
+
+func _react(hit: Hit, damage: float) -> void:
+	_poise += (damage * 0.5 + hit.stagger) * (1.7 if hit.weak else 1.0) / _tune(&"stagger")
+	if hit.force > 0.0:
+		_knock += hit.direction * Vector3(1, 0, 1) * hit.force / mass * 0.55
+		_knock = _knock.limit_length(9.0)
+	if _poise >= stagger_threshold:
+		stagger()
+	elif _poise >= flinch_threshold and _flinch_wait <= 0.0:
+		_flinch_wait = 0.35
+		_slow = 0.3
+		model.flinch(hit)
+		speak(&"hurt")
+
+func stagger() -> void:
+	if not alive or state == State.STAGGER and state_time < 0.4:
+		return
+	_poise = 0.0
+	_cooldowns[&"any"] = 0.0
+	_attack = null
+	_to(State.STAGGER)
+	model.play(&"stagger")
+	speak(&"stagger")
+
+func _tick_burn(delta: float) -> void:
+	if _burn <= 0.0:
+		return
+	_burn -= delta
+	_burn_tick -= delta
+	if _burn_tick <= 0.0:
+		_burn_tick = 0.35
+		Fx.burst(&"embers", aim_point(), Vector3.UP, 0.35)
+		var source: Node = _burner if is_instance_valid(_burner) else null
+		take_hit(Hit.make(4.5, &"fire", source, aim_point(), Vector3.UP))
+
+func _hurt_part(hit: Hit, damage: float) -> void:
+	if not breakable_parts.has(hit.part) or lost.has(hit.part):
+		return
+	_part_damage[hit.part] = _part_damage.get(hit.part, 0.0) + damage * (1.6 if hit.kind in [&"pellet", &"blast"] else 1.0)
+	if _part_damage[hit.part] >= breakable_parts[hit.part]:
+		lose(hit.part, hit)
+
+func lose(part: StringName, hit: Hit) -> void:
+	lost[part] = true
+	model.detach(part, hit.direction)
+	Fx.gibs(model.part_position(part), hit.direction, 3, blood == &"ichor", 4.0)
+	Sfx.play(&"limb_off", hit.position)
+	_poise = stagger_threshold
+	_lost_part(part)
+
+func _lost_part(_part: StringName) -> void:
+	pass
+
+# ---- dying -------------------------------------------------------------
+
+func _die(hit: Hit) -> void:
+	alive = false
+	health = 0.0
+	_to(State.DEAD)
+	AttackTokens.release(self)
+	_set_fighting(false)
+	senses.close()
+	collision_layer = 0
+	collision_mask = Layers.WORLD
+	agent.avoidance_enabled = false
+	model.disable_hitboxes()
+	if hit.source is Player:
+		Game.stats.kills += 1
+		if hit.weak:
+			_reward(hit)
+	speak(&"death")
+	if _overkill(hit):
+		Fx.gibs(aim_point(), hit.direction, gib_count + 4, blood == &"ichor", 7.0)
+		Sfx.play(&"gib_burst", aim_point())
+		model.hide()
+		get_tree().create_timer(0.6, false).timeout.connect(queue_free)
+	else:
+		velocity = _knock + hit.direction * hit.force * 0.4
+		model.die(hit)
+		Corpses.add(self)
+	_dying(hit)
+	died.emit(self)
+
+func _dying(_hit: Hit) -> void:
+	pass
+
+func _overkill(hit: Hit) -> bool:
+	return mass < 0.6 and hit.kind in [&"pellet", &"blast"] or hit.kind == &"blast" and hit.damage > max_health * 0.6
+
+## Clean kills give rivets back: accuracy pays for itself.
+func _reward(hit: Hit) -> void:
+	if hit.kind != &"rivet" or not is_inside_tree():
+		return
+	Pickup.drop(get_parent(), aim_point(), &"rivets", int(Tuning.value(&"clean_kill_ammo")))
+
+func _tick_dead(delta: float) -> void:
+	velocity = Vector3(move_toward(velocity.x, 0, 14.0 * delta), velocity.y - GRAVITY * delta, move_toward(velocity.z, 0, 14.0 * delta))
+	if not is_on_floor() or velocity.length() > 0.3:
+		move_and_slide()

@@ -7,6 +7,9 @@
 #   run.sh render <godot args...>        real renderer on a hidden display
 #   run.sh shot <scene> <out.png> [k=v]  screenshot; see game/tests/shot.gd
 #   run.sh blender <script.py> [args...] background Blender
+#   run.sh film [k=v ...]               play and save frames; see game/tests/film.gd
+#   run.sh check                         compile every script
+#   run.sh balance [k=v ...]             bot fights and a report; see game/tests/balance.gd
 #   run.sh test [names...]               headless checks
 set -euo pipefail
 here=$(cd -- "$(dirname -- "$0")" && pwd)
@@ -42,6 +45,9 @@ case $cmd in
 	headless) shared; slot; timeout "$limit" "$godot" --headless --path "$game" "$@" ;;
 	render) shared; slot; hidden "$@" ;;
 	shot) shared; slot; hidden --script res://tests/shot.gd -- "$@" ;;
+	film) shared; slot; hidden --script res://tests/film.gd -- "$@" ;;
+	check) shared; slot; timeout "$limit" "$godot" --headless --path "$game" --script res://tests/check.gd ;;
+	balance) shared; slot; timeout "${LIMIT:-3600}" "$godot" --headless --fixed-fps 60 --path "$game" --script res://tests/balance.gd -- "$@" ;;
 	blender) slot; script=$1; shift; timeout "$limit" "$blender" --background --factory-startup \
 		--python-exit-code 1 --python "$script" -- "$@" ;;
 	test) shared; slot; timeout "$limit" "$godot" --headless --path "$game" --script res://tests/run_all.gd -- "$@" ;;
