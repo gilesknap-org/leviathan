@@ -7,6 +7,8 @@ class_name PuzzleRoom extends Node3D
 @export var size := Vector3(6, 4, 6)
 
 const LAMP := Color("ffc04a")
+const FLOOR := Color("6f6d68")
+const WALL := Color("a59c84")
 
 func _ready() -> void:
 	var path := "res://puzzles/%s/%s.tscn" % [id, id]
@@ -24,13 +26,13 @@ func _stand_in() -> void:
 	var h := size.y
 	var d := size.z
 	var t := 0.3
-	_slab("concrete", Vector3(w, t, d + t), Vector3(0, -t / 2, (t - d) / 2))
-	_slab("concrete", Vector3(w + t * 2, t, d + t * 2), Vector3(0, h + t / 2, -d / 2))
-	_slab("paint_cream", Vector3(w, h, t), Vector3(0, h / 2, -d - t / 2))
+	_slab(FLOOR, Vector3(w, t, d + t), Vector3(0, -t / 2, (t - d) / 2))
+	_slab(FLOOR, Vector3(w + t * 2, t, d + t * 2), Vector3(0, h + t / 2, -d / 2))
+	_slab(WALL, Vector3(w, h, t), Vector3(0, h / 2, -d - t / 2))
 	for side: float in [-1.0, 1.0]:
-		_slab("paint_cream", Vector3(t, h, d + t * 2), Vector3(side * (w + t) / 2, h / 2, -d / 2))
-		_slab("paint_cream", Vector3(w / 2 - 1.0, h, t), Vector3(side * (w / 2 + 1.0) / 2, h / 2, t / 2))
-	_slab("paint_cream", Vector3(2.0, h - 2.6, t), Vector3(0, (h + 2.6) / 2, t / 2))
+		_slab(WALL, Vector3(t, h, d + t * 2), Vector3(side * (w + t) / 2, h / 2, -d / 2))
+		_slab(WALL, Vector3(w / 2 - 1.0, h, t), Vector3(side * (w / 2 + 1.0) / 2, h / 2, t / 2))
+	_slab(WALL, Vector3(2.0, h - 2.6, t), Vector3(0, (h + 2.6) / 2, t / 2))
 	var lamp := LightFixture.new()
 	lamp.kind = "caged"
 	lamp.color = LAMP
@@ -44,11 +46,13 @@ func _stand_in() -> void:
 	switch.position = Vector3(0, 1.3, -d + 0.08)
 	add_child(switch)
 
-func _slab(material: String, box: Vector3, at: Vector3) -> void:
+func _slab(color: Color, box: Vector3, at: Vector3) -> void:
 	var m := MeshInstance3D.new()
 	var mesh := BoxMesh.new()
 	mesh.size = box
-	mesh.material = WorldMaterials.find(material)
+	var paint := StandardMaterial3D.new()
+	paint.albedo_color = color
+	mesh.material = paint
 	m.mesh = mesh
 	m.position = at
 	add_child(m)

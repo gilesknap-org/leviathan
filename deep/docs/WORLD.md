@@ -85,6 +85,14 @@ For other one-off shapes build a `solids.Mesh` in level space and pass it to `me
 
 - `scatter(prop, density, lo=, hi=, up=(-1, 1), align=, scale=, mask=("wet", 0.4), cluster=, collide=)` spreads a prop over
   rock by the slope and masks of the surface. It keeps clear of marks, doors and rooms.
+- **`litter(lo, hi, amount=1, plants=1, rocks=1)`** is the usual cover of a cave floor in one call: rubble, stones and stalagmites banked against the walls, pebbles, growth where it is
+  damp. For your own, `scatter(..., edge=1)` gathers at the foot of walls and big rocks. Everything on the ground thins out on worn paths.
+- **`path(p, q, r..., width=1.4)`**: where feet go. The floor is worn smooth and pale there and stays clear. Every tunnel brings its own; draw the lines that join them
+  across a chamber. Apart from paths, floors now change by themselves between broken stone, bedrock and silt, with coarser stone at the walls.
+- **Sets.** `set(sets.tea_break, x, y, z, yaw)` puts down a group that says who was here (`import sets`). In `sets.py`: tea_break, half_done, stores, plant_wall, watch, resting,
+  track_end for the station; survey_camp, fallen, garden for caves. Add `ground=True` on rock: each piece finds the floor by itself. Like a kit piece, a set has its back against +Z and
+  faces -Z at yaw 0. Your own is a function of a `Spot`: `s.piece(name, x, z, yaw, y=, loose=)`, `s.on(table, x, z, yaw, "mug", ("papers", dx, dz, yaw))`,
+  `s.heap(x, z, big, mid, small, radius)`, `s.light`, `s.decal`, `s.cable`, `s.effect`, `s.chance(0.3)`, `s.pick(...)`. Put good ones in `sets.py` for everybody.
 - `decal(kind, x, y, z, (w, h), facing=, roll=)`: any picture in `textures/decals`. `facing` is the way it is thrown.
 - `effect(kind, x, y, z, size=, amount=)`: rain, rain_column, drip, spores, steam, sparks, embers, fog, shaft, haze, waterfall.
 - `node("Spinner", pos, yaw, mesh="fan_blades", axis=(0, 0, 1), speed=3, circuit="main")` turns a part; `node("WorldEffect", ..., kind="beam")` is a lamp's
@@ -124,6 +132,8 @@ names are save keys, so keep them stable. `mark(label, x, y, z)` adds a point th
 
 The navigation mesh is baked from collision, ignoring doors. `link(a, b, both=False)` adds a drop or jump; drops between 0.7
 and 5.5 m along open edges are found by themselves. `kind="crawl"` makes a link only the player may use (vents, ladders to secrets).
+**Enemies cannot climb ladders.** A drop into a place they could not walk out of would strand them, so the builder keeps enemies off such drops (navigation layer value 4). It prints how
+many. For your own links say `enemies=False`; `check` reports the ones you missed. A scripted walk that needs these drops asks for `navigation_layers = 5`.
 
 **Quiet puzzles** (`docs/PUZZLES.md`): `puzzle(id, x, y, z, yaw, after=(), lamp=True)`. (x, y, z) is the middle of its door on the floor, `yaw` a quarter turn whose
 -Z leads in. It keeps the box free of rock, scatter and other pieces, keeps every enemy's path out of it, marks the map, makes a calm zone `Quiet_<id>` and

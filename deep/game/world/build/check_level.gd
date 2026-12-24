@@ -34,7 +34,7 @@ func _run() -> void:
 			start = _v(n.pos)
 	# A big map can take longer than that to appear
 	for i in 300:
-		if not is_inf(_ends(map, start, start + Vector3(1, 0, -1))):
+		if not is_inf(WorldNav.gap(map, start, start + Vector3(1, 0, -1))):
 			break
 		await physics_frame
 	var reached := 0
@@ -43,18 +43,22 @@ func _run() -> void:
 		if not m.reach or m.label == "start":
 			continue
 		var at := _v(m.pos)
-		var there := _ends(map, start, at)
+		var there := WorldNav.gap(map, start, at)
 		if there > 1.3:
 			problems.append("cannot walk to '%s' at %s (stops %.1f m short)" % [m.label, at, there])
 			continue
 		# An enemy that cannot come out leaves a fight nobody can win
-		if m.kind == "spawn" and _ends(map, start, at, 1) > 1.3:
+		if m.kind == "spawn" and WorldNav.gap(map, start, at, 1) > 1.3:
 			problems.append("an enemy could not leave the spawn at %s without crawling" % at)
 		reached += 1
-		if _ends(map, at, start) > 1.3 and not m.get("one_way", false):
+		if WorldNav.gap(map, at, start) > 1.3 and not m.get("one_way", false):
 			stranded += 1
 	if stranded:
 		print("note: no way back to the start on foot from %d of them" % stranded)
+	# Drops an enemy can take but not come back from. The builder keeps enemies off the ones it finds; these are the layout's own
+	for link: NavigationLink3D in links.get_children():
+		if link.navigation_layers & 1 and not link.bidirectional and WorldNav.gap(map, link.position + link.end_position, link.position, 1) > 1.3:
+			problems.append("an enemy that follows the link at %s is stranded; give it a way back or say enemies=False" % link.position.snapped(Vector3.ONE * 0.1))
 	var space := root.get_world_3d().direct_space_state
 	var low := 99.0
 	for p in nav.get_polygon_count():
@@ -85,20 +89,3 @@ func _run() -> void:
 		print("PROBLEM ", p)
 	print("CHECK %s: %d of %d marks reached, lowest headroom %.2f m, %d floating, %d problems" % [args[0], reached, data.marks.filter(func(m: Dictionary) -> bool: return m.reach and m.label != "start").size(), low, floating, problems.size()])
 	quit(1 if problems else 0)
-
-func _ends(map: RID, a: Vector3, b: Vector3, layers := 3) -> float:
-	# map_get_path gives up after 4096 polygons, which a big cave exceeds
-	var query := NavigationPathQueryParameters3D.new()
-	query.map = map
-	query.start_position = a
-	query.target_position = b
-	query.path_search_max_polygons = 0
-	# Layer 2 is the crawls: open to the player, too low for enemies
-	query.navigation_layers = layers
-	var result := NavigationPathQueryResult3D.new()
-	NavigationServer3D.query_path(query, result)
-	var path := result.path
-	if path.is_empty():
-		return INF
-	var gap := path[-1] - b
-	return Vector2(gap.x, gap.z).length() + maxf(0.0, absf(gap.y) - 1.0)
