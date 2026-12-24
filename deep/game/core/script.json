@@ -92,7 +92,7 @@
    {"id": "lab_04", "who": "tully", "wait": 1.2, "text": "Marlow. That is not possible."},
    {"id": "lab_05", "who": "marlow", "wait": 0.4, "text": "Why not?"},
    {"id": "lab_06", "who": "tully", "wait": 0.7, "text": "Because she is on the radio."},
-   {"id": "lab_07", "who": "call", "wait": 2.4, "text": "Please. Is anyone there? It hurts."},
+   {"id": "lab_07", "who": "call", "label": "", "wait": 2.4, "text": "Please. Is anyone there? It hurts."},
    {"id": "lab_08", "who": "marlow", "wait": 1.6, "do": "[barely a whisper] That's not the radio.", "text": "That's not the radio."}
   ],
   "cs_eye": [
