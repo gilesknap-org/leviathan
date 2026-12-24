@@ -37,7 +37,7 @@ const ALIAS := {
 ## The same for families of names: [prefix, suffix, new prefix, new suffix].
 const FAMILIES := [
 	["", "_slag_tell", "", "_attack"], ["", "_slam_tell", "", "_attack"], ["", "_saw_tell", "", "_attack"],
-	["", "_sweep_tell", "", "_attack"], ["", "_spew_tell", "", "_attack"], ["", "_lunge_tell", "", "_attack"],
+	["", "_sweep_tell", "", "_attack"], ["", "_strike_tell", "", "_attack"], ["", "_spew_tell", "", "_attack"], ["", "_lunge_tell", "", "_attack"],
 	["", "_tell", "", "_attack"], ["", "_step", "", "_footstep"], ["", "_hit", "blood_splat", "-"],
 	["", "_stagger", "", "_hurt"], ["", "_hunt", "", "_idle"], ["", "_notice", "", "_idle"],
 	["step_", "", "step_", ""], ["land_", "", "land", "-"], ["pickup_", "", "pickup", "-"],
