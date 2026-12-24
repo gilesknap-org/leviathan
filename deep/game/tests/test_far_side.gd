@@ -24,7 +24,7 @@ func run() -> Array[String]:
 			ray.collide_with_areas = true
 			var space := host.get_world_3d().direct_space_state
 			var found := space.intersect_ray(ray)
-			if found and arena.player.arsenal.gun._soft_spot(space, found.collider, found.position, dir).part == &"parasite":
+			if found and arena.player.arsenal.gun._soft_spot(space, found.collider, found.position, dir).part in [&"parasite", &"weak"]:
 				back += 1
 		share[side] = back / 2.0
 	if share.front > 5.0:

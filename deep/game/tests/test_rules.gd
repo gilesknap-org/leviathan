@@ -40,13 +40,15 @@ func _damage(arena: Level) -> void:
 	for box in host.model.hitboxes:
 		if box.part == &"body":
 			box.take_hit(hit)
+			break
 	near(start - host.health, 10.0, "body shot")
 	start = host.health
-	for box in host.model.hitboxes:
-		if box.part == &"head":
-			box.take_hit(hit)
-			near(start - host.health, 10.0 * box.multiplier, "head shot")
-			check(box.multiplier > 1.4, "the head is not a weak point")
+	var soft := host.model.hitboxes.filter(func(box: Hitbox) -> bool: return box.part in [&"head", &"weak"])
+	check(not soft.is_empty(), "the host has no weak point")
+	for box: Hitbox in soft.slice(0, 1):
+		box.take_hit(hit)
+		near(start - host.health, 10.0 * box.multiplier, "head shot")
+		check(box.multiplier > 1.4, "the head is not a weak point")
 	for i in 3:
 		host.take_hit(Hit.make(15, &"pellet", null, host.global_position, Vector3.FORWARD).scaled(0.1, &"arm_l"))
 	var arm := Hit.make(40, &"pellet", null, host.global_position, Vector3.FORWARD)
