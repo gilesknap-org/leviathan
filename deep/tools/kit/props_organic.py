@@ -91,7 +91,7 @@ def eggs_small(a):
 @prop(**{**GROWN, "budget": 4000}, sockets="node `eggs`")
 def eggs_medium(a):
     """Seven eggs in a web of roots, 0.65 m high, one already open."""
-    cluster(a, [(.02, .05, .62, 0), (.33, .1, .46, 0), (-.3, .14, .5, 0), (.12, -.3, .42, 1), (-.2, -.26, .4, 0), (.42, -.22, .28, 0), (-.05, .4, .34, 0)], .72, .16, 5, 9, .042, .75)
+    cluster(a, [(.02, .05, .62, 0), (.33, .1, .46, 0), (-.3, .14, .5, 0), (.12, -.3, .42, 1), (-.2, -.26, .4, 0), (.42, -.22, .28, 0), (-.05, .4, .34, 0)], .72, .16, 5, 8, .042, .75)
     a.parts[0].col((-.45, -.42, 0), (.5, .5, .55))
 
 
@@ -178,37 +178,55 @@ def growth_web(a):
 
 
 # -- ribs ---------------------------------------------------------------------------------------------
-def rib(p, path, size, seed, joints=5, end=None):
-    """Sweep in the XZ plane. Fluted almond section: carved column from one side, bone from the other."""
-    n = 18
+def rib(p, path, size, seed, joints=5, foot=.55, head=0.0):
+    """Sweep in the XZ plane. A blade deeper than it is wide, with hollow flutes down its flanks, a sharp keel outward and a
+    blunt inner edge; swollen joints like drums or knuckles. Column from one side, bone from the other."""
+    n = 40
     pts = [V(*q) for q in path]
     m = len(pts)
+    L = sum((b - a).length for a, b in zip(pts, pts[1:]))
     vs, uv, fs = [], [], []
     d = 0
     for k, c in enumerate(pts):
         t = (pts[min(k + 1, m - 1)] - pts[max(k - 1, 0)]).normalized()
         out = V(t.z, 0, -t.x)
-        f = k / (m - 1)
         if k:
             d += (pts[k] - pts[k - 1]).length
-        s = size(f)
-        jt = 1 - .05 * math.exp(-((((f * joints) % 1) - .5) / .06) ** 2)  # faint drum joints
+        f = d / L
+        s = size(f) * (1 + foot * math.exp(-(d / .22) ** 2) + head * math.exp(-((L - d) / .2) ** 2))
+        near = abs((f * joints) % 1 - .5) * L / joints  # metres to the closest joint
+        swell = 1 + .13 * math.exp(-(near / .10) ** 2) - .08 * math.exp(-(near / .028) ** 2)
+        deep = 1 - .8 * math.exp(-(near / .09) ** 2)  # flutes run out at the joints
         for i in range(n):
             a = math.tau * i / n
             ca, sa = math.cos(a), math.sin(a)
-            r = 1 - .07 * (1 + math.cos(a * 6)) * (.5 + .5 * abs(sa))  # flutes
-            x, y = math.copysign(abs(ca) ** .85, ca) * .5 * r, math.copysign(abs(sa) ** 1.1, sa) * .38 * r
-            x += .10 * max(0, ca) ** 3  # a keel on the outer side
-            w = 1 + .06 * noise.noise(V(f * 9, ca * 1.5 + seed, sa * 1.5))
-            vs.append(c + out * x * s * jt * w + V(0, y * s * jt * w, 0)), uv.append((i / n * s * 1.2, d * .5))
+            x = .5 * math.copysign(abs(ca) ** .9, ca) + .12 * max(0, ca) ** 5
+            y = .27 * math.copysign(abs(sa) ** .8, sa)
+            cut = 1 - .34 * deep * min(1, abs(sa) * 1.6) * (i % 4 in (1, 2))
+            w = 1 + .07 * noise.noise(V(d * 2.2, ca * 1.5 + seed, sa * 1.5))
+            vs.append(c + out * x * s * swell * w * (1 - (1 - cut) * .5) + V(0, y * s * swell * w * cut, 0)), uv.append((i / n * s * .9, d * .5))
     for k in range(m - 1):
         for i in range(n):
             j = (i + 1) % n
-            q = (k * n + i, k * n + j, (k + 1) * n + j, (k + 1) * n + i)
-            fs.append(q)
-    p.mesh(vs, fs, BONE, uv, wear=.08)
+            fs.append((k * n + i, k * n + j, (k + 1) * n + j, (k + 1) * n + i))
+    # Per-face UVs, so the section closes without a smeared strip.
+    step = lambda q: uv[q // n * n + 1][0]
+    fu = [[(uv[q][0] + (step(q) * n if e % n == n - 1 and q % n == 0 else 0), uv[q][1]) for q in f] for e, f in enumerate(fs)]
+    p.mesh(vs, fs, BONE, fu, wear=.08)
     p.faces[-len(fs):] = [f[::-1] for f in p.faces[-len(fs):]] if _inward(p, len(fs), pts[0]) else p.faces[-len(fs):]
     return vs, n
+
+
+def cap(p, vs, n, axis, h=.08):
+    """Domed end, so that a shaft never shows its hollow."""
+    ring = vs[-n:]
+    c = sum(ring, V(0, 0, 0)) / n
+    pts = [*ring, *[c + (v - c) * .72 + axis * h for v in ring], c + axis * h * 1.15]
+    fs = [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)] + [(n + i, n + (i + 1) % n, 2 * n) for i in range(n)]
+    a, b, d = pts[0], pts[1], pts[n]
+    if (b - a).cross(d - a).dot(a - c) < 0:
+        fs = [f[::-1] for f in fs]
+    p.mesh(pts, fs, BONE, wear=.15)
 
 
 def _inward(p, k, c):
@@ -245,12 +263,14 @@ RIB = dict(ao=.7, yaw=30, wet=[lambda p, n: max(0, .7 - p.z) + .25 * max(0, nois
 def rib_straight(a):
     """Pale fluted shaft, 4 m. Column of a temple, or something else."""
     p = a.part()
-    rib(p, [(.10 * math.sin(math.pi * i / 16), 0, 4 * i / 16) for i in range(17)], lambda f: .62 - .10 * f, 1, 7)
+    k = 28
+    vs, n = rib(p, [(.12 * math.sin(math.pi * i / k), 0, 3.93 * i / k) for i in range(k + 1)], lambda f: .60 - .08 * f, 1, 4, head=.5)
+    cap(p, vs, n, V(0, 0, 1), .07)
     mound(p, .55, .12, 4, BONE, seg=16, rings=4)
     p.col((-.28, -.24, 0), (.36, .24, 4))
 
 
-def arch(R, top, n=22):
+def arch(R, top, n=34):
     """Quarter curve from the floor out at -X up and over to x = 0."""
     return [(-R * math.cos(t) ** .8 if math.cos(t) > 0 else 0, 0, top * math.sin(t) ** .92) for t in [math.pi / 2 * i / n for i in range(n + 1)]]
 
@@ -260,11 +280,12 @@ def rib_curved(a):
     """Half of a great pale arch, 5.2 m high, 3.6 m reach. Spaced evenly it reads as a nave, then as a rib cage."""
     p = a.part()
     pts = arch(3.6, 5.2)
-    rib(p, pts, lambda f: .78 - .34 * f, 2, 9)
+    vs, n = rib(p, pts, lambda f: .84 - .36 * f, 2, 6, head=.35)
+    cap(p, vs, n, V(1, 0, 0), .04)
     with p.at((-3.6, 0, 0)):
         mound(p, .75, .2, 7, BONE, seg=18, rings=4)
-    for i in range(0, len(pts) - 3, 3):
-        b, c = V(*pts[i]), V(*pts[min(i + 3, len(pts) - 1)])
+    for i in range(0, len(pts) - 5, 5):
+        b, c = V(*pts[i]), V(*pts[min(i + 5, len(pts) - 1)])
         s = .36 - .15 * i / len(pts)
         p.hull([q + V(dx, dy, dz) for q in (b, c) for dx in (-s, s) for dy in (-s * .7, s * .7) for dz in (0,)] + [b + V(0, 0, s), c + V(0, 0, s)])
 
@@ -273,8 +294,8 @@ def rib_curved(a):
 def rib_arch_small(a):
     """Complete small arch for tunnels."""
     p = a.part()
-    pts = [(-1.5 * math.cos(t), 0, 2.85 * max(0, math.sin(t)) ** .8) for t in [math.pi * i / 26 for i in range(27)]]
-    rib(p, pts, lambda f: .42 - .14 * math.sin(f * math.pi), 3, 11)
+    pts = [(-1.5 * math.cos(t), 0, 2.85 * max(0, math.sin(t)) ** .8) for t in [math.pi * i / 32 for i in range(33)]]
+    rib(p, pts, lambda f: .46 - .14 * math.sin(f * math.pi), 3, 7, head=.55)
     for s in (-1, 1):
         p.col(*sorted_box((s * 1.28, -.18, 0), (s * 1.75, .18, 2.0)))
 
@@ -283,16 +304,15 @@ def rib_arch_small(a):
 def rib_broken(a):
     """Snapped rib: a leaning 2.2 m stump with a porous core, and the piece that fell."""
     p = a.part()
-    pts = [(-.0 + .55 * (i / 10) ** 2, 0, 2.2 * i / 10) for i in range(11)]
-    vs, n = rib(p, pts, lambda f: .74 - .12 * f, 4, 4)
-    vs = p.verts[-len(vs):] if False else vs
+    pts = [(-.0 + .55 * (i / 14) ** 2, 0, 2.2 * i / 14) for i in range(15)]
+    vs, n = rib(p, pts, lambda f: .78 - .12 * f, 4, 2)
     marrow(p, vs, n, True, 1)
     mound(p, .7, .18, 9, BONE, seg=18, rings=4)
     with p.at((1.5, .5, .25), rot(0, 82, 28)):
-        q = [(.28 * (i / 8 - .5) ** 2 * 4 - .1, 0, -.8 + 1.6 * i / 8) for i in range(9)]
-        vs, n = rib(p, q, lambda f: .56 - .08 * f, 5, 3)
+        q = [(.28 * (i / 9 - .5) ** 2 * 4 - .1, 0, -.8 + 1.6 * i / 9) for i in range(10)]
+        vs, n = rib(p, q, lambda f: .58 - .08 * f, 5, 1, foot=0)
         marrow(p, vs, n, True, 2), marrow(p, vs, n, False, 3)
     for i in range(7):
         k = .1 + .035 * i
-        p.rock((.7 + .28 * math.sin(i * 2.3), -.3 + .2 * i, k * .25), (k, k * .8, k * .6), BONE, i, 9)
+        p.rock((.7 + .28 * math.sin(i * 2.3), -.3 + .2 * i, k * .25), (k, k * .8, k * .6), BONE, i, 7)
     p.hull([(x, y, z) for y in (-.26, .26) for x, z in ((-.34, 0), (.34, 0), (.25, 2.2), (.85, 2.2))]), p.col((.75, .05, 0), (2.25, .95, .45))

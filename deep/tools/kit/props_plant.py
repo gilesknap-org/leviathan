@@ -307,7 +307,7 @@ def minecart_ore(a):
     p.col((-.58, -.8, .1), (.58, .8, 1.4))
 
 
-@prop(ao=.8, budget=4000, yaw=35, origin="floor centre")
+@prop(ao=.8, budget=4000, yaw=-65, origin="floor centre")
 def minecart_tipped(a):
     """Tub on its side with its load spilled. Low cover."""
     from mathutils import Matrix
@@ -316,10 +316,12 @@ def minecart_tipped(a):
     cart(p)
     p.xf = Matrix.Identity(4)
     g = p.rng
-    for i in range(16):
-        k = g.uniform(.14, .42)
-        x = -.75 - abs(g.gauss(0, .35))
-        p.rock((x, g.gauss(0, .5), k * .22), (k, k * .85, k * .65), AMBER if i % 6 == 2 else ROCK, i, 9)
+    for i in range(34):  # a slope of ore running out of the mouth
+        u = g.random() ** .8
+        k = g.uniform(.2, .44) * (1 - .55 * u)
+        y = g.uniform(-.62, .62) * (1 + .5 * u)
+        h = max(0, .2 * (1 - u * 1.6)) * (1 - (y / 1.1) ** 2)
+        p.rock((-.2 - 1.35 * u, y, k * .22 + h * g.uniform(.4, 1) + (.06 if u < .3 else 0)), (k, k * .85, k * .65), AMBER if i % 7 == 2 else ROCK, i, 9)
     p.col((-.7, -.8, 0), (.5, .8, 1.13))
 
 
@@ -488,7 +490,7 @@ def pipe_broken(a):
 def pipe_stand(a):
     """Floor saddle for pipe_* pieces."""
     p = a.part()
-    p.box((0, 0, .02), (.4, .24, .04), STEEL, .008), p.box((0, 0, .22), (.1, .1, .38), STEEL, .01)
+    p.box((0, 0, .02), (.4, .24, .04), STEEL, .008), p.box((0, 0, .2), (.09, .08, .34), STEEL, .01)
     p.prism([(-.2, .14), (-.15, .13), (-.12, .05), (0, 0), (.12, .05), (.15, .13), (.2, .14), (.2, -.03), (.08, -.1), (-.08, -.1), (-.2, -.03)], .1, STEEL, .006, "xz", (0, 0, .44))
-    p.tube([(math.cos(t) * .165, 0, .6 + math.sin(t) * .165) for t in [math.pi * i / 10 for i in range(11)]], .014, STEEL, 6)
+    p.tube([(.17, 0, .54), *[(math.cos(t) * .17, 0, .6 + math.sin(t) * .17) for t in [math.pi * i / 10 for i in range(11)]], (-.17, 0, .54)], .014, STEEL, 6)
     p.col((-.2, -.12, 0), (.2, .12, .45))

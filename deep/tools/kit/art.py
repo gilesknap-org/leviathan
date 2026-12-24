@@ -1,5 +1,5 @@
 """Draw every poster, sign, dial and decal. venv/bin/python art.py <font dir> [name globs]
-Fonts are open (SIL OFL) and only ever baked into the pictures; see CREDITS.md. All words and pictures are original."""
+Fonts are open (SIL OFL, Apache 2.0) and only ever baked into the pictures; see CREDITS.md. All words and pictures are original."""
 import fnmatch
 import math
 import random
@@ -703,16 +703,18 @@ decal("blood_hand_2", 512, 512)(lambda w, h: drips(hand(w, h, 250, 260, 160, 32,
 decal("blood_hand_slide", 512, 1024)(lambda w, h: np.maximum(hand(w, h, 250, 270, 160, 34, -8), np.maximum.reduce([smear(w, h, 250 + dx, 250 + dy, 262 + dx * .7, 980, 17, 40 + i, 1.2) for i, (dx, dy) in enumerate(((-68, -100), (-24, -140), (22, -130), (66, -90), (0, 20)))]) * .8))
 decal("blood_hands_many", 1024, 1024)(lambda w, h: np.maximum.reduce([hand(w, h, x, y, k, 50 + i, s, l) for i, (x, y, k, s, l) in enumerate(((210, 260, 120, -20, 0), (470, 330, 124, 8, 1), (760, 230, 118, 25, 0), (330, 640, 122, -35, 1), (610, 690, 126, 5, 0), (850, 600, 116, 40, 1)))]))
 decal("rust_streaks", 512, 1024)(lambda w, h: drips(np.maximum.reduce([splat(w, h, x, 60 + x % 50, 26, x, .2, 4) * .8 for x in (90, 170, 260, 350, 430)]), 34, 5, .8) * .55 * (.5 + noise(h, w, 60, 5)))
-decal("damp_patch", 1024, 1024)(lambda w, h: (lambda n, d: np.clip((1.05 - d + (n - .5) * .7) * 2.2, 0, 1) * .45 + .3 * np.exp(-((1.05 - d + (n - .5) * .7) / .05) ** 2))(noise(h, w, 300, 61, 6), np.hypot(*(np.mgrid[0:h, 0:w] / 512 - 1)) * 1.25))
+decal("damp_patch", 1024, 1024)(lambda w, h: (lambda n, d: np.clip((1.05 - d + (n - .5) * .7) * 2.2, 0, 1) * .45 + .3 * np.exp(-((1.05 - d + (n - .5) * .7) / .05) ** 2))(noise(h, w, 300, 61, 6), np.hypot(*(np.mgrid[0:h, 0:w] / 512 - 1)) * 1.5))
 decal("scorch", 1024, 1024)(lambda w, h: (lambda n, d: np.clip((1 - d * 1.15 + (n - .5) * .6), 0, 1) ** 1.3 * 1.1)(noise(h, w, 120, 71, 6), np.hypot(*(np.mgrid[0:h, 0:w] / 512 - 1))))
 decal("amber_seep", 512, 1024)(lambda w, h: drips(splat(w, h, 256, 170, 90, 81, .3, 12), 16, 82, .7))
 
 
 def survey(w, h):
-    """Survey cross and level line sprayed on a wall, dated by hand."""
+    """Level mark sprayed on a wall: a line with an arrow up to it, dated by hand."""
     c = Card(w, h, (0, 0, 0))
     W = (255, 255, 255)
-    c.line([(256, 90), (256, 420)], W, 20), c.line([(70, 255), (442, 255)], W, 20), c.line([(256 + 95 * math.cos(t / 20), 255 + 95 * math.sin(t / 20)) for t in range(0, 124)], W, 15)
+    c.line([(96, 92), (416, 88)], W, 20)
+    for x, y in ((256, 396), (136, 372), (376, 368)):
+        c.line([(256, 128), (x, y)], W, 20)
     c.text(256, 468, "P9  14/7", "hand", 100, W, stroke=2, sc=W)
     a = np.asarray(c.out().convert("L"), np.float32) / 255
     a = ndi.gaussian_filter(a, 3.2)

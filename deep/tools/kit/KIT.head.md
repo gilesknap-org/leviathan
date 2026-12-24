@@ -32,7 +32,9 @@ steel ribs at -1.60) in rooms, x = +-1.56 in corridors.
 local X); `door_blast` swings (rotate leaf_l by +100 and leaf_r by -100 degrees about Y, away from the room; the pivots are on the hinges).
 
 **Corners.** Always put a `wall_corner` where two walls meet, inside or outside corner: it covers the overlap. At yaw 0 it fills the
-+X -Z corner of the cell; 90 gives -X -Z, 180 gives -X +Z, -90 gives +X +Z.
++X -Z corner of the cell; 90 gives -X -Z, 180 gives -X +Z, -90 gives +X +Z. Use `wall_corner_upper` above the first storey.
+
+**Tall halls.** Stack a second storey of `wall_upper` and `wall_corner_upper` at y = 4 on the ground-floor walls, and put the ceiling pieces at y = 4 too.
 
 **Heights.** Walking surface y = 0. Rooms are clear to 3.45 m, corridors to 3.03 m (ribs) and 2.9 m wide between collision faces. The floor slab
 is 0.15 m deep, so the next storey sits exactly on the ceiling below. Stairs and ramps climb one storey over two cells.

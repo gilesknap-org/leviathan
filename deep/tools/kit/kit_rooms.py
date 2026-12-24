@@ -91,7 +91,7 @@ def tiles(p, x0, x1, z0, z1, lost=()):
                 if l - a > .01:
                     edges.append((a, l))
                 a = r
-                p.span((l - .02, FACE - .006, k * t - .02), (r + .02, FACE, (k + 1) * t + .02), CON, bevel=0, skip="YxXzZ")  # mortar bed
+                p.span((l + .016, FACE - .007, k * t + .016), (r - .016, FACE, (k + 1) * t - .016), CON, bevel=0, skip="Y")  # dab of mortar
         if x1 - a > .01:
             edges.append((a, x1))
         for e in edges:
@@ -381,6 +381,14 @@ def wall_breached(a):
         if abs(x) < .72:
             s *= .32
         p.rock((x, FACE - .15 - abs(g.gauss(0, .38)), s * .22), (s, s * .85, s * .6), CON, seed=i, cuts=9)
+    # Slabs of the wall itself, thrown into the room with bars still in them.
+    for x, y, z, w, h, r in ((-1.18, 1.18, .2, .75, .5, (68, 8, 24)), (1.22, 1.2, .24, .62, .66, (62, -14, -30)), (1.02, .72, .08, .5, .42, (12, 6, 40)), (-.98, .66, .07, .42, .36, (-8, 10, 70))):
+        with p.at((x, y, z), rot(*r)):
+            poly = [(-w / 2, -h * .35), (-w * .2, -h / 2), (w * .34, -h * .42), (w / 2, h * .1), (w * .2, h / 2), (-w * .3, h * .38)]
+            p.prism(poly, .17, CON, .02, "xz", bevel_angle=20)
+            for k in (-1, 1):
+                p.tube([(k * w * .2, 0, h * .3), (k * w * .22, .01, h * .62), (k * w * .3, -.07, h * .82)], .011, RUST, 5, wear=.3)
+    p.hull([(x, y, z) for x in (-1.6, -.85) for y, z in ((.95, 0), (RIB, 0), (RIB, .5))]), p.hull([(x, y, z) for x in (.9, 1.6) for y, z in ((.95, 0), (RIB, 0), (RIB, .55))])
     p.col((-2, RIB, 0), (-.95, BACK, 4)), p.col((.98, RIB, 0), (2, BACK, 4)), p.col((-.95, RIB, 2.5), (.98, BACK, 4))
 
 
@@ -417,13 +425,23 @@ def grille(a, y):
 @asset("kit", ao=1.0, context=WALL["context"], yaw=205, origin="cell centre, pilaster in the +X -Z corner")
 def wall_corner(a):
     """Corner pilaster, inside or outside corners. Always use one where two walls meet, it hides the overlap."""
+    pilaster(a, True)
+
+
+@asset("kit", ao=1.0, context=WALL["context"], yaw=205, origin="cell centre, pilaster in the +X -Z corner")
+def wall_corner_upper(a):
+    """Corner pilaster without the hazard paint, to stack above wall_corner in tall halls or use with wall_upper."""
+    pilaster(a, False)
+
+
+def pilaster(a, hazard):
     p = a.part()
-    lo, r = 1.54, .012
+    lo = 1.54
     p.span((lo + .03, lo + .03, .24), (2, 2, 3.56), CON, bevel=.05, skip="", tess=(0, 0, .7))
-    for z0, z1, d in ((0, .26, 0), (3.5, 4.0, 0)):
-        p.span((lo - d, lo - d, z0), (2, 2, z1), CON, bevel=.035)
+    for z0, z1 in ((0, .26), (3.5, 4.0)):
+        p.span((lo, lo, z0), (2, 2, z1), CON, bevel=.035)
     # steel angle on the exposed corner, hazard painted at body height
-    for z0, z1, m in ((.26, 1.32, HAZ), (1.32, 1.38, STEEL)):
+    for z0, z1, m in ((.26, 1.32, HAZ), (1.32, 1.38, STEEL)) if hazard else ((.26, 3.5, STEEL),):
         p.prism([(lo + .015, lo + .015), (lo + .17, lo + .015), (lo + .17, lo + .035), (lo + .035, lo + .035), (lo + .035, lo + .17), (lo + .015, lo + .17)],
                 z1 - z0, m, .005, "xy", (0, 0, (z0 + z1) / 2))
     for z in (.4, .8, 1.2):

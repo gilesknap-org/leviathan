@@ -293,29 +293,45 @@ def radio_transmitter(a):
 
 @prop(ao=.4)
 def body_bag(a):
-    """Zipped body bag, 1.9 m, tagged. Somebody is in it."""
+    """Zipped body bag, 2.1 m, strapped and tagged, head toward -Z. Somebody is in it."""
     p = a.part()
-    prof = [(0, .10, .012), (.03, .17, .07), (.10, .2, .15), (.2, .2, .185), (.3, .19, .14), (.4, .27, .16), (.52, .3, .21), (.72, .29, .225), (.95, .27, .19), (1.1, .26, .18), (1.35, .22, .15), (1.55, .19, .13), (1.72, .19, .19), (1.8, .18, .22), (1.87, .16, .15), (1.92, .13, .012)]
-    n = 14
-    vs, uv, fs = [], [], []
     from mathutils import noise
-    for k, (y, w, h) in enumerate(prof):
-        for i in range(n + 1):
-            t = math.pi * i / n
-            c = math.copysign(abs(math.cos(t)) ** .8, math.cos(t)) * (1.12 if i in (0, n) else 1)
-            wob = 1 + .1 * noise.noise(V(y * 5, i * .7, 2))
-            vs.append((c * w * wob + .02 * math.sin(y * 3), .96 - y, max(0, math.sin(t) ** .75 * h * wob))), uv.append((i / n * .5, y * .5))
-    for k in range(len(prof) - 1):
-        for i in range(n):
-            q = k * (n + 1) + i
-            fs.append((q, q + 1, q + n + 2, q + n + 1))
-    p.mesh(vs, [f[::-1] for f in fs], RUB, uv, wear=0)
-    zip_ = [V(*vs[k * (n + 1) + n // 2]) + V(.0, 0, .004) for k in range(1, len(prof) - 1)]
-    p.tube(zip_, .007, BRASS, 5, wear=.6)
-    for y, s in ((.45, 1), (.45, -1), (-.35, 1), (-.35, -1)):
-        p.tube(fillet([(s * .3, y, .05), (s * .43, y + .02, .06), (s * .43, y - .2, .03), (s * .3, y - .22, .05)], .04, 2), .012, FAB, 5, wear=0)
-    p.box((.12, -.78, .2), (.07, .11, .003), SIGN, 0, rot(20, 24, 12))
-    p.col((-.34, -.95, 0), (.34, .95, .25))
+    lump = lambda x, y, cx, cy, rx, ry, h: h * math.sqrt(max(0, 1 - ((x - cx) / rx) ** 2 - ((y - cy) / ry) ** 2))
+    W, L = .37, 1.05
+
+    def body(x, y):
+        """Height of the person under the sheet: head at +Y."""
+        z = [lump(x, y, .0, .80, .12, .15, .21), lump(x, y, 0, .38, .27, .36, .235), lump(x, y, .0, .02, .22, .3, .2)]
+        for s in (-1, 1):
+            z += [lump(x, y, s * .27, .28, .075, .42, .13), lump(x, y, s * .105, -.38, .1, .48, .145), lump(x, y, s * .11, -.84, .085, .13, .185)]
+        return max(z)
+
+    def sheet(x, y):  # cloth over it: the highest nearby point less a slope, then folds
+        z = max(body(x + dx, y + dy) - .9 * math.hypot(dx, dy) for dx in (-.12, -.06, 0, .06, .12) for dy in (-.16, -.08, 0, .08, .16))
+        e = min(1, min(W - abs(x), L - abs(y)) / .07)
+        fold = .022 * noise.noise(V(x * 9, y * 5, 2)) + .012 * math.sin(y * 23 + x * 14)
+        return max(.008, (z + fold + .014) * e)
+    nx, ny = 14, 34
+    vs = [(W * (2 * i / nx - 1) * (1 + .03 * noise.noise(V(j * .4, i // nx, 3))), L * (2 * j / ny - 1), sheet(W * (2 * i / nx - 1), L * (2 * j / ny - 1))) for j in range(ny + 1) for i in range(nx + 1)]
+    for _ in range(2):  # relax the cloth
+        z = [v[2] for v in vs]
+        at = lambda i, j: z[min(max(j, 0), ny) * (nx + 1) + min(max(i, 0), nx)]
+        vs = [(v[0], v[1], (2 * at(i, j) + at(i - 1, j) + at(i + 1, j) + at(i, j - 1) + at(i, j + 1)) / 6 if 0 < i < nx and 0 < j < ny else v[2]) for k, v in enumerate(vs) for i, j in [(k % (nx + 1), k // (nx + 1))]]
+    fs = [(q, q + 1, q + nx + 2, q + nx + 1) for j in range(ny) for i in range(nx) for q in [j * (nx + 1) + i]]
+    p.mesh(vs, fs, RUB, [(v[0] / 2, v[1] / 2) for v in vs], wear=0)
+    zip_ = [V(*vs[j * (nx + 1) + nx // 2]) + V(0, 0, .005) for j in range(1, ny)]
+    p.tube(zip_, .008, BRASS, 5, wear=.6)
+    p.box(zip_[-3] + V(.0, .0, .012), (.03, .05, .006), BRASS, .001, rot(0, 0, 14))
+    for y in (.52, -.5):  # straps laid over the body, buckled at the side
+        x_ = [W * 1.04 * (2 * i / 16 - 1) for i in range(17)]
+        top = [V(x, y, (sheet(x, y) if abs(x) < W else .0) + .009) for x in x_]
+        sv = [q + V(0, d, 0) for q in top for d in (-.022, .022)]
+        p.mesh(sv, [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(16)], FAB)
+        p.box(top[4] + V(0, 0, .006), (.05, .06, .012), STEEL, .003, rot(0, -30, 0))
+    for y, s in ((.6, 1), (.6, -1), (-.6, 1), (-.6, -1)):  # carrying loops
+        p.tube(fillet([(s * .35, y, .012), (s * .46, y + .01, .016), (s * .45, y - .2, .014), (s * .35, y - .2, .012)], .04, 2), .011, FAB, 5, wear=0)
+    p.box((.3, -.97, .02), (.07, .11, .003), SIGN, 0, rot(4, 6, 24))
+    p.col((-.34, -1.0, 0), (.34, 1.0, .2))
 
 
 def sag(p, w, d, hfun, mat, nx=12, ny=10, t=.012):
