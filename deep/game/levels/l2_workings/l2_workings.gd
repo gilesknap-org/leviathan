@@ -12,7 +12,8 @@ const SLEEPERS := {
 	&"FightStalker": AABB(Vector3(-64, 3.6, 16), Vector3(32, 9, 25)),
 	&"FightTerrace": AABB(Vector3(38, 2.4, -34), Vector3(54, 14, 26)),
 }
-const COUNT_LEFT: Array[String] = ["", "One more fuse", "Two more fuses"]
+const COUNT_LEFT: Array[String] = ["", "Find one more fuse", "Find two more fuses"]
+const MISSING: Array[String] = ["", "One fuse missing", "Two fuses missing", "Three fuses missing"]
 
 @onready var lift: WorkingsLift = $Play/Lift
 @onready var lever: Interactable = $Play/LiftLever
@@ -44,6 +45,10 @@ func _start() -> void:
 	lever.used.connect(_on_lever)
 	lift.arrived.connect(_on_arrived)
 	board.used.connect(func(_p: Player) -> void: _fit())
+	for i in 2:
+		var rig: Switch = get_node("Play/SwitchRig%d" % (i + 1))
+		rig.verb = _drill_verb(bool(Game.flag("l2_rig%d" % (i + 1))))
+		rig.switched.connect(func(on: bool) -> void: rig.verb = _drill_verb(on))
 	for side: String in ["North", "South"]:
 		var pull: Interactable = get_node("Play/PullSkip" + side)
 		var swing: SkipSwing = get_node("Play/Swing" + side)
@@ -54,6 +59,9 @@ func _start() -> void:
 	_quiet_rooms()
 	foreman_fight.completed.connect(func() -> void: lever.enabled = true)
 	_restore()
+
+func _drill_verb(on: bool) -> String:
+	return "Stop the drill" if on else "Start the drill"
 
 func _quiet_rooms() -> void:
 	# Scenes built before the switchyard was added have neither of these
@@ -71,6 +79,7 @@ func _restore() -> void:
 	for i in 3:
 		var fitted := bool(Game.flag("l2_fitted_" + SPURS[i]))
 		_fuse(i).visible = fitted
+	_label_board()
 	for i in _fitted():
 		WorldFx.current.set_power("leg%d" % (i + 1), true)
 	_offer_grapple()
@@ -163,10 +172,16 @@ func _fuse(i: int) -> Node3D:
 func _fitted() -> int:
 	return SPURS.reduce(func(n: int, s: StringName) -> int: return n + int(bool(Game.flag("l2_fitted_" + s))), 0)
 
+func _label_board() -> void:
+	board.enabled = _fitted() < 3
+	board.locked_text = MISSING[3 - _fitted()]
+
 func _taken() -> int:
 	return SPURS.reduce(func(n: int, s: StringName) -> int: return n + int(bool(Game.flag("l2_fuse_" + s))), 0)
 
 func _on_flag(id: StringName, value: Variant) -> void:
+	if id == &"puzzle_switchyard" and value:
+		(hud as Hud).notice("The incline is clear. The Sump is open")
 	if not value or not String(id).begins_with("l2_fuse_"):
 		return
 	Game.set_flag(&"l2_carrying")
@@ -191,6 +206,7 @@ func _fit() -> void:
 			WorldFx.current.set_power("leg%d" % _fitted(), true, 2.5, board.global_position)
 			Sfx.play(&"power_up", board.global_position, 3.0)
 	Game.set_flag(&"l2_carrying", false)
+	_label_board()
 	if _fitted() == 3:
 		Game.set_flag(&"l2_power")
 		Game.set_objective("Take the lift down")

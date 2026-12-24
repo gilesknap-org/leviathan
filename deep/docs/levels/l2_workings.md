@@ -141,7 +141,7 @@ Made by `texts.py`; edit the sources, not this list.
 
 **Objectives:** Reach the lift; Take the lift down; Take the fuse to the lift; Find a way further down; Take the last fuse to the lift; One more fuse; Two more fuses.
 
-**Prompts:** Bolted on the Sump side; Draw the bolt; Fit the fuse; Full, and coupled. The Switchyard has an engine; Go down; Knock; Let the load go; No power; Out of order; Push; Ride up to the Kettle; Send him up to the Kettle; Somebody is holding their breath in there; Start the drill; Take the basket of wool; Take the dominoes; Three fuses missing. **Notices:** Anselm will find his own way up; The Kettle will want that. **Items:** Fuse.
+**Prompts:** Check the lift fuses; Draw the bolt; Fit the lift fuses; Knock; No power; Out of order; Push; Ride up to the Kettle; Somebody is holding their breath in there; Start the drill; Swing the load; Take the Sump fuse first; Take the basket of wool; Take the dominoes; Take the lift down; Tell Anselm about the Kettle; Use the Switchyard engine to move the trucks. **Notices:** Anselm is on his way to the Kettle; The Kettle will want that. **Items:** Fuse.
 
 ### Signs and marks
 
@@ -154,7 +154,7 @@ Made by `texts.py`; edit the sources, not this list.
 - `n_drill`: RUNNING DRILL / Keep hands, hoses and / Petrie well clear. / It does not stop for lunch.
 - `n_tank`: SETTLING TANK / Do not open the grating. / Do not feed it. / There is nothing in there.
 - `n_load`: SUSPENDED LOAD / Nine tonnes on a hook. / Nobody stands under it twice.
-- `n_measure`: TAPE MEASURES / Issued against signature. / They do NOT shrink. / Stop asking.
+- `n_measure`: TAPE MEASURES / Sign for your tape. / They do NOT shrink. / Stop asking.
 - `w_kettle`: THE KETTLE / SOUP OR PASSENGERS. NOT BOTH.
 - `n_skyline`: HALDEN HEIGHTS SKYLINE / Thank you for riding with us. / Please take your hats, bags / and children with you.
 - `n_nobody`: NOBODY IN HERE / Just wood. / Please try somewhere else.
@@ -171,7 +171,9 @@ Made by `texts.py`; edit the sources, not this list.
 - `c_sorry` (painted): SORRY
 - `c_dunmore` (painted): BACK TO WORK / BACK TO WORK / BACK TO WO
 - `p_temple` (poster): THE FIRST PEOPLE'S / TEMPLE / Carved by hand! Nobody knows whose. / Tours every second Sunday. Bring a jumper.
-- Shared signs used: chalk_arrow, chalk_count, chalk_goodnight, poster_amber, poster_down, poster_pump_four, poster_sleep, poster_tidy_shaft, sign_days, sign_no_flame, sign_shaftdanger, sign_stake_progress, sign_stake_smile, sign_stake_walls, sign_warm, sign_wet_floor, tally, tally_many
+- Shared signs used: chalk_arrow, chalk_count, chalk_goodnight, noticeboard, poster_amber, poster_down, poster_pump_four, poster_sleep, poster_tidy_shaft, sign_days, sign_no_flame, sign_shaftdanger, sign_stake_progress, sign_stake_walls, sign_warm, sign_wet_floor, tally, tally_many
+
+- `sign_pump4` (shared, on the dismantled pump): ABOUT THAT THUMP / It is Pump Four, five levels down. / It is meant to do that. / Kindly stop ringing Maintenance. / H. Orme, Chief Engineer. The five thermometers all say ROCK TEMPERATURE and show a degree mark.
 
 ### Logs
 
@@ -189,7 +191,7 @@ Made by `texts.py`; edit the sources, not this list.
 
 > Three fuses out of my lift. Three.
 > 
-> East Face have one, because their rig blew theirs. Timber have one, because Timber will take anything that is not nailed down. Orme has one in the Sump and will not say why.
+> East Face took one for the rig. Timber Store took one because it wasn't nailed down. Orme has the third in the Sump and will not say why.
 > 
 > The lift stays where it is until I get them back. I am not walking down.
 > 
@@ -243,9 +245,9 @@ Made by `texts.py`; edit the sources, not this list.
 
 **H. Orme, to the Director** (`LogOrme`)
 
-> I am asked once a week to do something about the thump.
+> Pump Four has not turned since I took it apart. One to Three whine. They do not thump.
 > 
-> Pump Four has not turned since I took it apart. Pumps One to Three make a whine, not a thump. I have written this down so that when somebody asks again I can hand them the paper.
+> Next time somebody asks, give them this sheet.
 > 
 > It will be the tide in the lower cisterns. I have not been to look. The brine is up to my waist and it is warm.
 
@@ -268,7 +270,7 @@ Made by `texts.py`; edit the sources, not this list.
 
 > It is dry, it is warm, and nobody asks you anything. I bring my sandwiches.
 > 
-> Put your hand flat on the back wall and wait. It is like holding somebody's wrist.
+> Put your mug down. Count the seconds between ripples.
 > 
 > The pumps, I suppose.
 
