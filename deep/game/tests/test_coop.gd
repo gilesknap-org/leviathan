@@ -56,8 +56,8 @@ func _track() -> void:
 	for i in 4:
 		track.add(1.4 + i * 0.2, Vector3(1, 0, 1))
 	check(track.sample(1.85).origin.distance_to(Vector3(1, 0, 1)) < 0.01, "and is soon forgotten, as is what came too late")
-	track.add(2.0, Vector3(50, 0, 0))
-	check(track.sample(1.95).origin.x == 50.0 and track.jumped, "a leap is not drawn out")
+	track.add(2.1, Vector3(50, 0, 0))
+	check(track.sample(2.05).origin.x == 50.0 and track.jumped, "a leap is not drawn out")
 	var sleeper := CoopTrack.new()
 	sleeper.add(1.0, Vector3.ZERO)
 	sleeper.add(2.0, Vector3(0.3, 0, 0))

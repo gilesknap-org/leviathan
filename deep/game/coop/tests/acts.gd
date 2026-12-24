@@ -186,13 +186,15 @@ func move() -> void:
 			var last := from
 			var steps: Array[float] = []
 			var then := Time.get_ticks_usec()
+			var before := then
 			var end := Time.get_ticks_msec() + 2600
 			while Time.get_ticks_msec() < end:
 				await get_tree().physics_frame
 				# As if every tick took as long as it should: this machine is a busy one.
-				var now := Time.get_ticks_usec()
-				steps.append(partner.global_position.distance_to(last) / maxf((now - then) * 0.00006, 1.0))
-				then = now
+				# What is seen now was worked out in the last tick, so it is that one's length that counts.
+				steps.append(partner.global_position.distance_to(last) / maxf((then - before) * 0.00006, 1.0))
+				before = then
+				then = Time.get_ticks_usec()
 				last = partner.global_position
 			check(last.distance_to(from) > 3.0, "the walk is seen here (%.1f m)" % last.distance_to(from))
 			var moving := steps.filter(func(s: float) -> bool: return s > 0.02)
@@ -382,7 +384,9 @@ func fight() -> void:
 			if not host and e.alive and Coop.foes._tracks.has(Coop.foes.id_of(e)):
 				if e.velocity.length() > worst:
 					worst = e.velocity.length()
-					whose = "%s at %s, %s" % [e.id, e.global_position, e.velocity]
+					var track: CoopTrack = Coop.foes._tracks[Coop.foes.id_of(e)]
+					whose = "%s at %s, %s, shown for %.3f, slip %s, of %s" % [e.id, e.global_position, e.velocity, track._asked, track._slip,
+						track.marks.slice(0, 4).map(func(m: CoopTrack.Mark) -> String: return "%.3f %s" % [m.time, m.at.snapped(Vector3.ONE * 0.01)])]
 	bot.queue_free()
 	if not check(zone.done, "the fight ends for both") and host:
 		note("left over: %s, %d to come" % [zone._alive.map(func(e: Enemy) -> String: return "%s at %s, state %d, alive %s" % [e.id, e.global_position, e.state, e.alive]), zone._pending])

@@ -26,6 +26,8 @@ var _said := {}
 var _same := {}
 ## Not yet shown where it is.
 var _new := {}
+## Known of, but not yet reported on.
+var _fresh := {}
 var _followed := 0.0
 var _shots := {}
 var _next := 1
@@ -54,6 +56,7 @@ func enter(level: Level) -> void:
 	_tracks.clear()
 	_speeds.clear()
 	_new.clear()
+	_fresh.clear()
 	_said.clear()
 	_same.clear()
 	_shots.clear()
@@ -235,6 +238,7 @@ func _born(at: int, sent: float, id: int, path: String, kind: String, place: Tra
 	_tracks[id] = CoopTrack.new()
 	_tracks[id].add(sent, place.origin, place.basis.get_rotation_quaternion())
 	_new[id] = true
+	_fresh[id] = true
 	_speeds[id] = 0.0
 
 ## All that are left. Anything else the level came with has been dealt with already.
@@ -257,6 +261,10 @@ func _are(at: int, sent: float, all: PackedFloat32Array) -> void:
 		if not e:
 			continue
 		var w := sqrt(maxf(1.0 - all[i + 4] ** 2 - all[i + 5] ** 2 - all[i + 6] ** 2, 0.0))
+		# News of it was held up. It is where it is by now, and did not dash there.
+		if _fresh.erase(id) and sent - _tracks[id].last().time > CoopTrack.SILENCE:
+			_tracks[id].clear()
+			_new[id] = true
 		_tracks[id].add(sent, Vector3(all[i + 1], all[i + 2], all[i + 3]), Quaternion(all[i + 4], all[i + 5], all[i + 6], w).normalized())
 		_speeds[id] = all[i + 7]
 		var flags := int(all[i + 8])
