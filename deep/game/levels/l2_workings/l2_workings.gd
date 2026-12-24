@@ -10,6 +10,7 @@ const DEEP := -10.9
 const SLEEPERS := {
 	&"FightSpitter": AABB(Vector3(-64, -2, 24), Vector3(31, 5.5, 28)),
 	&"FightStalker": AABB(Vector3(-64, 3.6, 16), Vector3(32, 9, 25)),
+	&"FightWarden": AABB(Vector3(29, -12, 76), Vector3(17, 9, 26)),
 	&"FightTerrace": AABB(Vector3(38, 2.4, -34), Vector3(54, 14, 26)),
 }
 const COUNT_LEFT: Array[String] = ["", "Find one more fuse", "Find two more fuses"]
@@ -272,7 +273,7 @@ func _drop(swing: SkipSwing) -> void:
 # ---- things to see -------------------------------------------------------
 
 func _pump_scene() -> void:
-	if Game.flag(&"l2_pump_seen") or Story.in_cutscene or Game.in_combat():
+	if Game.flag(&"l2_pump_seen") or Story.in_cutscene or Game.in_combat() or not player.alive:
 		return
 	Game.set_flag(&"l2_pump_seen")
 	var fx := WorldFx.current

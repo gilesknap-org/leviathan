@@ -99,7 +99,7 @@ def east(L):
     L.hall((78, 4.5, -5), (7.5, 6, 11), floor=1, round=3, **look)          # east bench
     L.hall((65, 7.4, -19), (17, 4.6, 7.5), floor=4.5, round=3, **look)       # north terrace
     L.pillar(70.2, -5.6, -2, 9.0, radius=1.0)
-    ramp(L, (64.0, -2, 6.4), (75.6, 1, 6.0), 4.6, mineral=0.4)
+    ramp(L, (64.0, -2, 7.2), (75.6, 1, 7.0), 6.8, mineral=0.4)          # up to the wall: a slot behind it holds people
     ramp(L, (79.5, 1, -5.0), (79.5, 4.5, -16.8), 4.6, mineral=0.4)
     L.tunnel([(80, 4.5, -20), (87, 4.5, -22)], radius=2.6, wet=0.95, mineral=0.6, flesh=0.45, rough=0.6)   # the cut that closed
     out = P.rib_top(2, 1, 97, 0.25)

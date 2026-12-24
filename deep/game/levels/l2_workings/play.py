@@ -96,7 +96,7 @@ def timber(L):
     L.zone("ZoneSpitter", (-46, 0, 34), (-41.5, 3, 38), music="tense", direct="d2_spitter")
     fight(L, "FightTimber1", (-41, 0, 41), (-36, 3, 50), (), [], [("host", -46.4, 0, 48.4, -90)])
     fight(L, "FightSpitter", (-50, 0, 34.4), (-42, 3, 37.6), ["skitter*2"], [(-50, 0, 28, 180), (-50, 0, 45, 0), (-60, 0, 36, -90)], [("spitter", -51.2, 0, 41.4, 0)])
-    L.checkpoint("CheckTimber", -56, 0, 36, yaw=90, size=(5, 3, 3.2))
+    L.checkpoint("CheckTimber", -56, 0, 36, yaw=90, size=(5, 3, 3.2), restore_health=80)
     fight(L, "FightStoreHall", (-80, 0, 25), (-62.5, 5, 49), ["spitter, skitter*2", "host*2, skitter*2", "spitter, skitter"],
         [(-64.0, 5.45, 25.2, 90), (-65.6, 5.45, 36, 90), (-79.6, 0, 31.5, -90), (-79.4, 5.45, 44, -90), (-66, 0, 24.6, 180), (-61.4, 0, 48, 90)], next_when_left=1, flag_on_complete="l2_store_quiet")
     L.node("Marker3D", (-50, 5.4, 30), name="StalkerWalk", children=[dict(type="Marker3D", name="W0", pos=(0, 0, 5.4), yaw=0), dict(type="Marker3D", name="W1", pos=(0, 0, -4.6), yaw=0), dict(type="Marker3D", name="W2", pos=(10.6, 0, -5), yaw=0), dict(type="Marker3D", name="W3", pos=(0, 0, -4.6), yaw=0), dict(type="Marker3D", name="W4", pos=(-9, 0, -5), yaw=0)])
@@ -120,7 +120,7 @@ def timber(L):
 
 
 def sump(L):
-    L.checkpoint("CheckSump", 20, -8.8, 69, yaw=180, size=(6, 4, 5))
+    L.checkpoint("CheckSump", 20, -8.8, 69, yaw=180, size=(6, 4, 5), restore_health=90)
     # Behind the grating, before it is met: see l2_workings.gd
     L.node("TriggerVolume", (-0.6, -8.4, 82), name="TankWatch", size=(4.4, 4.0, 9))
     L.node("Marker3D", (-17.4, -10.2, 86.6), -70, name="TankWarden")
@@ -130,7 +130,7 @@ def sump(L):
     fight(L, "FightWarden", (28, -11, 85), (42, -4, 99), (), [], [("warden", 36.5, -10.2, 95.5, 20)])
     fight(L, "FightPump", (8.5, -9, 80.5), (23.5, -3, 91.5), ["host*2, spitter"], [(18, -8.8, 76, 180), (28, -9.9, 88, 90), (9.6, -9.6, 95, 0), (22, -9.6, 72, 180)], trigger=1, start_flag="l2_fuse_sump")
     fight(L, "FightCulvert", (-10, -10, 40), (-5, -6, 60), ["skitter*2"], [(-5, -9.6, 32, 180), (-6.6, -9.8, 67, 0)])
-    L.checkpoint("CheckPump", 18, -8.8, 82.4, yaw=180, size=(4, 4, 3))
+    L.checkpoint("CheckPump", 18, -8.8, 82.4, yaw=180, size=(4, 4, 3), restore_health=80)
     L.node("TriggerVolume", (16, -7, 84.6), name="PumpWatch", size=(9, 3.5, 5))
     pump_scene(L)
     L.pickup("key", 12.0, -7.95, 80.9, None, name="FuseSump", item="fuse_sump", title="Fuse", flag_on_take="l2_fuse_sump")
@@ -138,7 +138,8 @@ def sump(L):
     L.log("LogPump", 17.6, -8.0, 84.6, title="Pump Four, service tag", text="Stripped for seals. Seals on order.\n\nH. Orme\n\nBelow, in pencil: STILL on order.\nBelow that, in another hand: eleven years, Harold.")
     L.log("LogDunmore02", -7.85, -8.45, 58.0, recording="dunmore_02"); L.log("LogIri04", 28.4, -8.95, 90.4, recording="iri_04")
     L.log("LogOrme", 22.4, -7.85, 81.0, title="H. Orme, to the Director", text="Pump Four has not turned since I took it apart. One to Three whine. They do not thump.\n\nNext time somebody asks, give them this sheet.\n\nIt will be the tide in the lower cisterns. I have not been to look. The brine is up to my waist and it is warm.")
-    for k, x, y, z, n in (("rivets", 22.8, -7.92, 69.6, 18), ("rivets", 0.6, -10.2, 84.0, 18), ("rivets", -8.6, -9.6, 60.4, 18), ("shells", -4.6, -9.6, 34.0, 4), ("shells", 9.2, -7.88, 88.6, 7), ("injector", 23.0, -7.9, 80.9, 1), ("rivets", 20.2, -8.8, 90.8, 21), ("rivets", 31.0, -10.2, 97.2, 15), ("shells", 41.4, -10.2, 90.0, 6), ("flare", 7.6, -10.2, 96.6, 1), ("amber", 37.0, -10.2, 89.6, 1), ("amber", 10.0, -8.8, 90.6, 1), ("amber", -8.6, -9.6, 44.0, 1), ("rivets", 1.4, -9.6, 20.0, 18)):
+    for k, x, y, z, n in (("rivets", 22.8, -7.92, 69.6, 18), ("rivets", 0.6, -10.2, 84.0, 18), ("rivets", -8.6, -9.6, 60.4, 18), ("shells", -4.6, -9.6, 34.0, 4), ("shells", 9.2, -7.88, 88.6, 7), ("injector", 23.0, -7.9, 80.9, 1), ("rivets", 20.2, -8.8, 90.8, 21), ("rivets", 31.0, -10.2, 97.2, 15), ("shells", 41.4, -10.2, 90.0, 6), ("flare", 7.6, -10.2, 96.6, 1), ("amber", 37.0, -10.2, 89.6, 1), ("amber", 10.0, -8.8, 90.6, 1), ("amber", -8.6, -9.6, 44.0, 1), ("rivets", 1.4, -9.6, 20.0, 18),
+            ("shells", 18.8, -8.8, 67.2, 8), ("injector", 21.6, -8.8, 67.4, 1), ("injector", 31.6, -10.2, 94.0, 1), ("shells", 38.4, -10.2, 83.6, 6)):
         L.pickup(k, x, y, z, n)
     L.node("ExplosiveBarrel", (30.6, -10.2, 86.6), name="BarrelSettling"); L.node("GrapplePoint", at(12, 14.4, -2.6), name="HookLedge")
 
