@@ -104,7 +104,7 @@ def fern(seed=4, n=9, high=1.0):
         a = i / n * 2 * math.pi + g.uniform(-.25, .25); h = high * g.uniform(0.75, 1.1); t = np.linspace(0, 1, 21)
         curl = np.clip((t - 0.62) / 0.38, 0, 1) * 3.9; rad = 0.42 * h * np.sin(np.minimum(t, 0.75) * 1.7) + 0.10 * h * (1 - np.cos(curl)) * -1 + 0.02; y = h * np.sin(np.minimum(t / 0.7, 1.0) * 1.45) + 0.10 * h * np.sin(curl)
         out, side = np.array([math.cos(a), 0, math.sin(a)]), np.array([-math.sin(a), 0, math.cos(a)]); spine = out * rad[:, None] + np.array([0, 1.0, 0]) * y[:, None]
-        w = 0.080 * h * np.sin(np.clip(t * 0.93 + 0.05, 0, 1) * math.pi) ** 0.7 + 0.004; S = np.linspace(-1, 1, 5)[:, None]; comb = 1 - 0.55 * (np.arange(21) % 2)
+        w = 0.080 * h * np.sin(np.clip(t * 0.93 + 0.05, 0, 1) * math.pi) ** 0.7 + 0.004; S = np.linspace(-1, 1, 5)[:, None]; comb = 1 - 0.24 * (np.arange(21) % 2)
         P = spine[None] + side[None, None] * (S * (w * np.where(np.abs(S) > 0.9, comb, 1.0)))[..., None] - np.array([0, 1.0, 0]) * (np.abs(S) * w * 0.35)[..., None]
         sheet(m, PETAL, P, 0.7 * (np.abs(S) < 0.1), 0.6 * t[None], 0.3 + 0.5 * t[None], 0.75 + 0.9 * np.abs(S) * t[None])
     return m
