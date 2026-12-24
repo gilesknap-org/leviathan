@@ -91,6 +91,18 @@ def aim(p, d, face, roll=0):
     return m @ Matrix.Rotation(RAD(roll), 4, 'Y')
 
 
+def held(b):
+    """For things held in one fist. b: back of the hand in weapon space. Returns f(p, d, back): weapon matrix at p with
+    +Y along d, rolled so the back of the hand faces `back` as nearly as it can."""
+    b = V((b[0], 0, b[2]))
+
+    def f(p, d, back):
+        m = aim(p, d, (.99, .02, .1))
+        t = m.to_3x3().inverted() @ V(back)
+        return m @ Matrix.Rotation(math.atan2(t.x, t.z) - math.atan2(b.x, b.z), 4, 'Y')
+    return f
+
+
 def mcurve(keys, t):
     """Smooth path through [(time, matrix)]."""
     ks, prev = [], None
@@ -122,7 +134,7 @@ def pose(thumb=(0, 0, 0, 0, 0), index=None, middle=None, ring=None, pinky=None, 
 
 OPEN = pose((-4, 4, 4), (4, 6, 4), (6, 8, 5), (9, 10, 6), (12, 12, 8, 3))
 RELAX = pose((8, 14, 14), (18, 24, 14), (24, 30, 16), (29, 34, 18), (33, 36, 20))
-FIST = pose((26, 34, 42, -10, 20), (66, 84, 48), (70, 86, 50), (72, 86, 50), (74, 84, 48))
+FIST = pose((14, 18, 18, 0, 8), (80, 96, 56), (80, 96, 56), (80, 96, 56), (80, 94, 54))
 FLAT = pose((4, 0, 0, 6), (-4, -6, -4), (-3, -6, -4), (-3, -6, -4), (-2, -6, -4))
 
 
@@ -366,9 +378,11 @@ class Animator:
 
         def space(s, m):
             return m if s == 'cam' else W['weapon' if s == 'w' else s] @ self.piv['weapon' if s == 'w' else s].inverted() @ m
-        for h in (c.right, c.left):
+        for h in (c.left, c.right) if self.follow == 'forearm_l' else (c.right, c.left):
             if h is None:
                 continue
+            if self.follow and h is c.right:
+                place()     # the right hand may be working on the thing the left arm carries
             H, p = h.eval(t, space)
             pull = c.pull(t, h.side) if c.pull else (0, 0, 0)
             pole = h.pole(t) if callable(h.pole) else h.pole

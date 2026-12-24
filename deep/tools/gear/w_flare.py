@@ -8,10 +8,12 @@ import anim
 from anim import Clip, Hand, V, bump, ringing, wave, tr, pose, padd, pmix, aim, mcurve
 
 ID = 'fp_flare'
-EMIT = 9.
+EMIT = 5.
 SIZE = 1024
 T = Matrix.Translation
-HOLD = aim((-.165, .350, -.205), (.22, .42, .80), (.85, -.45, 0))
+BACK = V((-1, 0, 0))              # back of the hand, weapon space
+held = anim.held(BACK)
+HOLD = held((-.185, .390, -.225), (.24, .34, .84), (-.92, -.30, .05))
 BONES = {'cap': ('weapon', T((0, .118, 0))), 'ember': ('weapon', T((0, .105, 0)))}
 EMPTIES = {'muzzle': ('weapon', T((0, .128, 0)))}
 
@@ -50,15 +52,14 @@ LIT = (0, .0135, 0, 0, 0, 0)
 
 def clips(k):
     solid = anim.bvh_of(k.parts, exclude=('cap', 'ember'))
-    back = HOLD.to_3x3().inverted() @ V((-.80, -.55, .10))
-    LH = anim.grip('l', (0, -.015, 0), (0, 1, 0), back, .0155, y=.080, skew=8)
-    hold = anim.close(LH, 'l', solid, digits=anim.DIG, start=pose((14, 20, 26, -8, 18), (40, 60, 30)))
-    thumb_cap = padd(hold, thumb=(-22, -14, -6, 6, 0))
-    flick = padd(hold, thumb=(-26, -20, -16, 22, 0))
+    LH = anim.grip('l', (0, -.015, 0), (0, 1, 0), BACK, .0155, y=.080, skew=8)
+    hold = anim.close(LH, 'l', solid, start=pose((4, 10, 14, 4, 6), (40, 60, 30)))        # thumb lies up the stick, ready for the cap
+    thumb_cap = padd(hold, thumb=(-10, -6, -4, 4, 0))
+    flick = padd(hold, thumb=(-14, -14, -12, 20, 0))
     loose = padd(hold, index=(-8, -8, 0), middle=(-4, -4, 0))
     PARKR = tr((.24, .12, -.54), (30, 0, -14))
     rh = Hand('r', [(0, 'cam', PARKR, anim.RELAX)])
-    DOWN = aim((-.24, .14, -.56), (.10, .85, .30), (.85, -.35, .2))
+    DOWN = held((-.27, .20, -.56), (.15, .70, .55), (-.90, -.30, .1))
 
     def path(ks):
         return lambda t: mcurve(ks, t)
@@ -85,9 +86,9 @@ def clips(k):
 
     def throw(t0, name, length, pre, post, marks):
         """Wind back past the ear, whip through and let go high. t0: start of the wind-up."""
-        ks = pre + [(t0 + .14, aim((-.250, .215, -.020), (-.15, -.30, .90), (.60, -.70, .1))), (t0 + .20, aim((-.255, .195, .010), (-.10, -.55, .80), (.60, -.70, .1))),
-                    (t0 + .27, aim((-.150, .360, .030), (.05, .55, .80), (.75, -.55, .2))), (t0 + .315, aim((-.070, .480, -.040), (.12, .95, .20), (.85, -.35, .3))),
-                    (t0 + .37, aim((-.020, .470, -.170), (.20, .85, -.45), (.85, -.30, .3))), (t0 + .46, aim((.010, .400, -.290), (.30, .60, -.75), (.80, -.2, .4)))] + post
+        ks = pre + [(t0 + .14, held((-.255, .260, -.045), (.05, -.30, .95), (-.62, -.76, .05))), (t0 + .20, held((-.262, .245, -.020), (.08, -.55, .82), (-.60, -.72, -.10))),
+                    (t0 + .27, held((-.165, .390, .010), (.22, .45, .86), (-.50, -.70, .45))), (t0 + .315, held((-.095, .490, -.050), (.45, .80, .40), (-.35, -.40, .85))),
+                    (t0 + .37, held((-.045, .480, -.170), (.72, .62, -.20), (-.10, .10, .98))), (t0 + .46, held((-.020, .420, -.300), (.86, .30, -.40), (.05, .45, .88)))] + post
         rel = t0 + .30
 
         def fly(t):
@@ -104,7 +105,7 @@ def clips(k):
         keys = [(a, 'w', m, p) for a, m, p in lk]
         r = round(rel * 30) / 30
         c.marks['release'] = r
-        keys = [q for q in keys if q[0] < r - .001] + [(r, 'cam', hand_path(r) @ LH, hold, 'lin')]
+        keys = [q for q in keys if q[0] < r - .035] + [(r - 1 / 30, 'w', LH, hold), (r, 'cam', hand_path(r) @ LH, hold, 'lin')]
         for i in range(round(r * 30) + 1, n + 1):
             t = i / 30
             keys.append((t, 'cam', hand_path(t) @ LH, pmix(hold, opened, anim.ease((t - r) / .07)) if t < r + .25 else pmix(opened, anim.RELAX, anim.ease((t - r - .25) / .2)), 'lin'))
@@ -121,15 +122,15 @@ def clips(k):
         c.path = flight
         c.left = Hand('l', keys)
         return c
-    fire = make('fire', .95, [(0, HOLD), (.10, HOLD @ tr((0, 0, .012), (5, 0, 0)))], [(.80, aim((-.10, .30, -.50), (.2, .8, .1), (.85, -.3, .3))), (.95, DOWN)], .22, {'ignite': .10},
+    fire = make('fire', .95, [(0, HOLD), (.10, HOLD @ tr((0, 0, .012), (5, 0, 0)))], [(.80, held((-.12, .32, -.52), (.70, .60, -.10), (-.30, .10, .90))), (.95, DOWN)], .22, {'ignite': .10},
                 [(0, LH, hold), (.06, LH, thumb_cap), (.11, LH, flick), (.24, LH, hold)])
     use = make('use', 1.30, [(0, DOWN), (.26, HOLD @ tr((0, 0, .015), (6, 0, 0))), (.34, HOLD), (.42, HOLD @ tr((0, 0, .008), (4, 0, 0)))],
-               [(1.12, aim((-.10, .30, -.50), (.2, .8, .1), (.85, -.3, .3))), (1.30, DOWN)], .52, {'ignite': .38},
+               [(1.12, held((-.12, .32, -.52), (.70, .60, -.10), (-.30, .10, .90))), (1.30, DOWN)], .52, {'ignite': .38},
                [(0, LH, hold), (.28, LH, hold), (.34, LH, thumb_cap), (.39, LH, flick), (.52, LH, hold)])
     draw = Clip('draw', .42, None, path=path([(0, DOWN), (.24, HOLD @ tr((0, 0, .015), (8, 0, 0))), (.42, HOLD)]), right=rh, left=Hand('l', [(0, 'w', LH, hold)]), marks={'ready': .30})
     holster = Clip('holster', .32, None, path=path([(0, HOLD), (.32, DOWN)]), right=rh, left=Hand('l', [(0, 'w', LH, hold)]))
     P = 2 / 3
     spr = Clip('sprint', P, lambda t: (-.03 + .018 * wave(t, P), -.05 + .04 * wave(t, P, 1, .1), -.05 + .012 * wave(t, P, 2), -16 + 6 * wave(t, P), 0, -14 + 4 * wave(t, P)), right=rh, left=Hand('l', [(0, 'w', LH, hold)]), loop=True)
-    insp = Clip('inspect', 2.4, None, path=path([(0, HOLD), (.5, aim((-.110, .300, -.110), (.85, .25, .35), (.2, -.8, .5))), (1.1, aim((-.115, .295, -.105), (.88, .20, .30), (.1, -.4, .9))), (1.6, aim((-.120, .300, -.115), (.55, .1, .8), (.7, -.7, .1))), (2.4, HOLD)]),
+    insp = Clip('inspect', 2.4, None, path=path([(0, HOLD), (.5, held((-.150, .350, -.150), (.90, .20, .30), (-.15, -.60, .78))), (1.1, held((-.150, .345, -.145), (.84, .25, .46), (-.35, -.50, .78))), (1.6, held((-.160, .350, -.165), (.45, .15, .88), (-.90, -.30, .30))), (2.4, HOLD)]),
                 right=rh, left=Hand('l', [(0, 'w', LH, hold), (1.2, 'w', LH, loose), (1.6, 'w', LH, hold), (2.4, 'w', LH, hold)]))
     return [idle_, hold_lit, fire, use, draw, holster, spr, insp]

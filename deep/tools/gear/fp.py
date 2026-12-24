@@ -123,7 +123,7 @@ def export(path, quality=88):
 def build_model(w):
     """Weapon mesh, UVs and bakes, cached."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    k = geo.Kit()
+    k = geo.Kit(getattr(w, 'DETAIL', 1.))
     w.model(k)
     print('weapon tris', k.tris(), {a: b for a, b in list(k.report().items())[:14]}, flush=True)
     ob = bake.join(k.parts, 'weapon')
