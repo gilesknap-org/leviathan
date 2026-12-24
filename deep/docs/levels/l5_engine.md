@@ -17,3 +17,149 @@ places seen in earlier levels, now lit and healing, out of the blowhole into daw
 (secrets, wardens killed and saved). After the credits the menu shows open sea at dawn and the title LEVIATHAN.
 
 **Direct lines:** d5_slow, d5_sacs.
+
+**Changes from docs/PEOPLE.md (2026-12-24).** The level before this one is the Garden; the player comes in through a thin membrane. The way out can also pass the
+Garden and Topside. The ending is at **sunset**. The five survivors and Tully wait aboard the *Nellie*; Biscuit goes home.
+
+---
+
+# Plan
+
+Metres. The heart's axis is the origin, the lower ring is y 0. `at(phi, r, y)`: phi 0 is south (+Z), 90 east (+X), 180 north, -90 west.
+
+## The room
+
+The chamber is an egg 88 m across and 58 m high with a floor 70 m across. The heart fills the middle: 40 m tall, 27 m wide, apex in a pool of brine at the bottom,
+great vessels going out to the walls at y 33 and through the roof. The bore comes out of the rig head on the south-east wall (phi 60, y 34) and goes down at 33 degrees
+into the heart at y 18. From the balcony (phi 0, y 24, 50 m from the axis) it is seen nearly in profile, entering from the upper right: a spear.
+
+**East is steel and cold light, west is flesh and its own light.** The heart is the only thing that is bright, and only when it beats.
+
+```
+  y                                                        . the way out: through the roof, north
+ 58  - - - - - - - - - - - roof - - - - - - - - - - - - - / - - - - -
+ 42            CROWN DECK round the great vessels (feed 3)   <- vein from the control deck / grapple from the shoulder
+ 34  WARDENS' SHELF ==vessel==> shoulder of the heart ==vessel==> north ledge          rig head
+ 24-30  west ledges            BALCONY (start)                                         \ bore
+ 20                                                                CONTROL DECK (hub: bench, safe) 
+ 17                                                 DRILL DECK (phase 3) | pipe yard
+ 14-18                        service bridge under the balcony
+  8  AURICLE (feed 2)                     middle ring (phase 2)
+  4                                                                SEPARATOR (feed 1, north)
+  0  - - - - - - - - - lower ring (phase 1), brine in the middle - - - - - - - -
+```
+
+```
+                              N
+            north ledge ............ SEPARATOR (y 4)
+          /        vessel \             |  porch
+ wardens'  \                \           | stair
+  shelf ----- vessel ---- [ HEART ]   CONTROL DECK (y 20) -- vein up to the CROWN
+   |  (y 34)              [ apex  ]\\       |
+ vein (secret)            [  pool ] \\ bore |
+   |                                 DRILL DECK - pipe yard
+ AURICLE (y 8) --- service bridge ----------- gallery --- mud house
+   west ledges ----------- BALCONY ------------/
+                              S
+```
+
+## Two approaches, and where they cross
+
+* **The rig (east).** Hatch, wall gallery with a clear shot down at the bore, the mud house (indoors, lockers, last shift), the pipe yard (fight; a pipe loader on
+  rails that the player can start and that kills whatever stands on the track), stair to the control deck.
+* **The vessel wall (west).** Ledges upward, inside a vein, the wardens' shelf (fight; with the truce two wardens hold the ledge), then *along a great vessel, across the void, to the
+  heart itself*, round its shoulder close enough to touch, and off along a second vessel to the north ledge and the control deck's back door.
+* **They cross** on the service bridge, which hangs under the balcony between the end of the gallery and the mouth of the auricle, and at the shoulder, from which a hook reaches the crown.
+  Whoever comes by one can go home by the other; nothing locks behind the player until the Brood wakes.
+
+## Three feeds, any order
+
+The feed lines are fat pipes with amber light running in them, all three visible from the control deck. Each has a hand wheel. Shutting one kills its light, and she relaxes: 9, 11, 12.5, 14 seconds.
+
+1. **Separator** (steel, y 4). A drum and a pair of rollers in a pit. A lever runs the rollers for ten seconds. Hosts wade through the pit. The wheel is on the gantry behind.
+2. **Auricle** (flesh, y 8). A valve of three leaves opens on every beat and shuts again: go through on the thump. The slower she beats, the longer the wait. Inside, islands in brine, spitters.
+3. **Crown** (open air, y 42). A blind stalker among the great vessels. The thump covers footsteps: move on the beat. Nothing to stand behind but her.
+
+## The Brood Mother
+
+She is there from the start, asleep in a shell of resin at the foot of the infection that hangs from the wound. The fight starts only when all three lines are shut and the player steps on the ring.
+
+| Phase | Where | Her | The player |
+| --- | --- | --- | --- |
+| 1 | Lower ring, at(60, 16, 0) | Four sacs, sweep, slam, spew | A full circle to run in, the apex of the heart in the middle to break sight; five stumps and pipe stacks for cover; an outer shelf 2.2 m up that the sweep does not reach; hooks at y 10 all round |
+| 2 | On the trunk, at(60, 17, 8) | Two sacs; skitters from below and from the walls | Broken middle ring at y 8: near plates (in reach of the sweep, good angle on the sacs) or far plates (safe from it, open to spew). Hooks, or a stair at phi 125. Wardens hold the ring if there is a truce |
+| 3 | Drill deck, at(60, 21, 17), through its well | One sac; ring shocks | 18 x 16 m, two pipe racks for cover, ladder and three hooks to get up, low boxes to stand on when the shock comes |
+
+## The quiet stretch
+
+Between two of the feed lines the player walks from the wardens' shelf along a great vessel to the shoulder of the heart, and off again to the north. Nothing hunts here once the auricle's
+feed is shut. On the shoulder stands Dr Vance's last listening post: a rug, a chair, a yellow lamp, five small irons, a tin of cards and a note. One tap on the irons and the heart hums back.
+It teaches, one last time and with nothing at stake, what the finale asks for.
+
+## The four quiet beats
+
+1. **First sight.** The membrane is dark, with a slow shadow behind it. It parts on a beat. No music. The balcony is unlit; the heart lights it.
+2. **The silence.** Pulling the bore takes ten seconds of holding on while it fights back in three catches. Then every loop in the level fades, every lamp of hers goes out, the thump does not come. Only the rig's cold lamps stay. Fifteen seconds before Tully speaks.
+3. **The rhythm.** The player strikes the collar with the spanner. A ring of dim lamps round the wound fills in nine seconds, so the time can be seen as well as felt. Three good strokes. A late or early one is not a failure: it does not count.
+4. **The conversation.** Nine seconds of nothing. Then the yellow lamp by the wound comes on, over five hanging irons and Dr Vance's cards. HELLO, HERE, PLEASE, GO. Each iron has a shape and a height as well as a note, so nothing
+   depends on hearing or colour. The card shows the word first; the notes appear under it after nine seconds; after twenty-two the next iron glimmers. No timer, no wrong answer: a wrong note rings and is forgotten.
+   She answers each word, faintly, then louder, and a little more of her light comes back each time. After GO, nine seconds, and then her own beat, for the first time without anything driving it.
+
+## The way out (three minutes)
+
+She breathes in. Everything loose lifts. Behind the player the sea comes in from below, because she is about to dive.
+
+| | Place | Moves by | Time |
+| --- | --- | --- | --- |
+| 1 | Up past the whole height of the beating heart to the crown | updraught | 10 s |
+| 2 | The edge of the **Garden**: colour, the herd, Biscuit home among them | run | 25 s |
+| 3 | The **breathing hall**, clear and rose | long updraught | 25 s |
+| 4 | The **Cisterns** bell, water running upward | a slab carried by the rising pool | 30 s |
+| 5 | The **Workings**: arches in pairs, the lift, one round window lit | stairs and boards, the wind behind | 35 s |
+| 6 | The **blowhole** | thrown out | 6 s |
+| 7 | **Topside** at sunset, down to the rope and the *Nellie* | run, no danger | 20 s |
+
+## Secrets, easiest first
+
+1. *Lost property* (mud house, a locker room behind the drying coats). 2. *Under the balcony* (service bridge, a ledge only seen looking back). 3. *The side vein* (west, a slit that opens on the beat).
+4. *A hand on the wall* (the shoulder of the heart, the old scar). 5. *The first pump* (from the crown, a hook to the top of the rig head).
+
+---
+
+# As built
+
+Folder `game/levels/l5_engine`. `layout.py` puts together `rock.py` (caves), `heart.py` (the heart, vessels, infection and bore as distance fields), `steel.py`, `escape.py`, `play.py` (fights, pickups, logs, triggers),
+`aboard.py` (stand-ins for the ending), `dress.py`, `dress_east.py`, `dress_west.py`, `crew.py` (this level's own sets), `walls.py` (hangs a kit piece on the nearest wall), `views.py`, `texts.py`.
+`signs.py` and `sounds.py` make the level's own signs and sounds and only need running again if they change.
+
+**Resolution.** `L5_VOXEL=0.5` makes a quick build; without it the layout's own value is used.
+
+**Set pieces.** Stand-ins at true size are used until these files exist; then they are picked up with no change here:
+
+| File | Origin and facing |
+| --- | --- |
+| `models/setpieces/heart.glb` | On the heart's axis, at the height of the lower ring (y 0 of this level) |
+| `models/setpieces/bore.glb` | Where the string enters the heart; +Y runs up the bore |
+| `models/setpieces/nellie.glb` | Has arrived: bow -Z, waterline 0 |
+| `models/setpieces/creature.glb` | As `island.glb` |
+| `models/people/<id>.glb` | Feet at 0, facing -Z. Ids: as in PEOPLE.md. Each stands on a mark `Shape_<id>` in the ending |
+
+**Flags.** `l5_seen`, `l5_control`, `l5_feed_1..3`, `l5_brood_dead`, `l5_pulled`, `l5_answered`, `l5_out`, and sets `wardens_saved` for the tally. Reads `revealed` and `warden_truce`.
+
+**Playing it without hands.** `run.sh headless --fixed-fps 60 --script res://levels/l5_engine/test/walk.gd -- calm=1 from=crown to="feed 3"`; steps are named in `test/walk_stage.gd`.
+
+## Needs from others
+
+* **Quiet puzzles.** `engine_voice.gd` holds stand-in phrases and is the only file that has to change when the real ones exist. What it needs from a shared helper: `phrase(word) -> Array[int]` (iron 0 to 4, low to high),
+  `play(word, at)`, and the shape and height of each iron. The file `audio/goodbye` sings the last phrase and is made again by `sounds.py`.
+* **Core.** The credits want wardens killed and saved and secrets found; the ending shows a tally from what `Game` keeps now. Counters `wardens_killed` and `wardens_saved` are not in core yet.
+* **Menu.** After the credits: open sea at sunset (it was dawn) and the title.
+* **Pipeline on nuc2.** `run.sh views` expects `xvfb-run`, which is not installed there.
+
+## Text for the copy editor (all drafts)
+
+* `texts.py`: Site visit; Drill crew, last shift; Stamps, working instructions; To all at Station Nine; On a bedroll; Chalked on a clipboard; Dr Vance's last post; Brass plate.
+* `signs.py`: Deeper together, Feed line 1 to 3, Viewing platform, Fully automatic, Keep clear, Quiet please, Lost property, Feed valves.
+* Objectives (`l5_engine.gd`): Find a way to the bore / what is left of the feeds / Kill the Brood Mother / Climb after it / Get up to the drill deck / Go to the wound / Pull the bore / Strike the collar, every nine seconds / Speak to her / Get out. Go up / Down to the Nellie.
+* Verbs: Start the pipe loader, Run the stamps, Climb down to the Nellie, and those of the wheels, bore, collar and irons.
+* Place names: The Engine, Mud House, Pipe Yard, Control Deck, Separator, The Auricle, The Crown, The Lower Ring. Secrets: see above.

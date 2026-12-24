@@ -1,0 +1,321 @@
+extends Level
+# The Engine. The order of things: the membrane and the balcony, three feeds in any order, the Brood Mother, the bore,
+# the silence, the rhythm, the answer, the way out, the Nellie. Flags l5_* carry it across a save.
+
+const LEFT: Array[String] = ["Shut off the three feed lines", "Two feed lines still open", "One feed line still open", "All feeds shut. Get down to the ring"]
+
+## Set by the picture tool.
+var viewing := false
+var heart: EngineHeart
+var bore: EngineBore
+var pull: EnginePull
+var rhythm: EngineRhythm
+var words: EngineWords
+var escape: EngineEscape
+var brood: Brood
+var fight: EncounterZone
+var _allies: Array[Enemy] = []
+var _leaving := false
+var _quiet := 0.0
+
+func _start() -> void:
+	for plain: Node3D in find_children("Solid_*", "MeshInstance3D", true, false):
+		plain.hide()
+	heart = $Play/TheHeart
+	bore = $Play/TheBore
+	pull = $Play/ThePull
+	rhythm = $Play/TheCollar
+	words = $Play/Words
+	escape = $Play/TheEscape
+	fight = $Play/BroodFight
+	pull.setup(bore)
+	heart.cracked.connect(_crack_shell)
+	Game.flag_changed.connect(_on_flag)
+	zone_entered.connect(_on_zone)
+	WorldFx.current.beat.connect(_on_beat)
+	($Play/StampLever as Interactable).used.connect(func(_p: Player) -> void: ($Play/Stamps as EngineStamps).run())
+	($Play/LoaderLever as Interactable).used.connect(func(_p: Player) -> void: ($Play/Loader as EngineLoader).start())
+	($Play/RingWatch as TriggerVolume).player_entered.connect(func(_p: Player) -> void: _wake_brood())
+	($Play/WoundWatch as TriggerVolume).player_entered.connect(func(_p: Player) -> void: _at_the_wound())
+	($Play/LastDraught as EngineLift).caught.connect(_last_draught)
+	($Play/RopeUse as Interactable).used.connect(func(_p: Player) -> void: _aboard())
+	pull.started.connect(func() -> void: Music.set_state(&"silence"))
+	pull.free.connect(_pulled)
+	rhythm.struck.connect(_on_stroke)
+	rhythm.kept.connect(_kept)
+	words.finished.connect(_said_go)
+	_find_brood()
+	_restore()
+
+func _restore() -> void:
+	# A restart comes back to before the bore was pulled, or to the way out.
+	if Game.flag(&"l5_answered"):
+		heart.already_well()
+		bore.gone()
+		_hide(["Trunk", "Shell"])
+		WorldFx.current.interval = 9.0
+		_run_for_it(clampf(EngineEscape.due(player.global_position.y - 6.0), 0.0, 160.0))
+		return
+	Game.set_flag(&"l5_pulled", false)
+	heart.ease_pace(true)
+	if Game.flag(&"l5_brood_dead"):
+		_hide(["Shell"])
+		bore.still()
+	elif heart.feeds_shut() == 3:
+		bore.still()
+	if Game.flag(&"warden_truce"):
+		_call_allies("ShelfAlly", $Play)
+
+func _hide(ids: Array) -> void:
+	for id: String in ids:
+		(find_child(id, true, false) as Node3D).hide()
+
+func _on_zone(next: Zone, first: bool) -> void:
+	if next.name == &"Balcony" and first and not Game.flag(&"l5_seen"):
+		_first_sight()
+
+func _first_sight() -> void:
+	Game.set_flag(&"l5_seen")
+	Music.set_state(&"silence")
+	await Story.cutscene(&"cs_heart")
+	Game.set_objective("Find a way to the bore")
+	await get_tree().create_timer(8.0, false).timeout
+	Music.set_state(&"calm")
+
+func _on_flag(id: StringName, value: Variant) -> void:
+	if not value:
+		return
+	if id in [&"l5_feed_1", &"l5_feed_2", &"l5_feed_3"]:
+		var n := heart.feeds_shut()
+		heart.ease_pace()
+		Game.set_objective(LEFT[n])
+		if n == 1:
+			Story.direct(&"d5_slow")
+		else:
+			Story.cancel(&"d5_slow")
+		# Coming up from the auricle, the shelf is empty: this is the quiet stretch
+		var shelf: EncounterZone = $Play/FightShelf
+		if id == &"l5_feed_2" and not shelf.running and not shelf.done:
+			shelf.monitoring = false
+			shelf.done = true
+		if n == 3:
+			bore.still()
+			Story.direct(&"d5_sacs")
+	elif id == &"l5_control" and heart.feeds_shut() < 3:
+		Game.set_objective(LEFT[heart.feeds_shut()])
+
+## The thump covers small noises, for as long as it lasts.
+func _on_beat(_strength: float) -> void:
+	Game.hearing_scale = 0.25
+	await get_tree().create_timer(1.5, false).timeout
+	Game.hearing_scale = 1.0
+
+# ---- allies ----------------------------------------------------------------
+
+func _call_allies(prefix: String, where: Node) -> void:
+	for mark: Node3D in where.find_children(prefix + "*", "Marker3D", true, false):
+		var e: Enemy = (load("res://enemies/warden.tscn") as PackedScene).instantiate()
+		$Play.add_child(e)
+		e.global_transform = mark.global_transform
+		e.reset_physics_interpolation()
+		_allies.append(e)
+
+# ---- the Brood Mother --------------------------------------------------------
+
+func _find_brood() -> void:
+	for child in fight.get_children():
+		if child is Brood:
+			brood = child
+	if not brood or fight.done:
+		return
+	brood.perches = $Play/Perches
+	brood.process_mode = Node.PROCESS_MODE_DISABLED
+	brood.phase_changed.connect(_on_phase)
+	brood.died.connect(func(_e: Enemy) -> void: _brood_dead())
+	_sleep(true)
+
+## In her shell nothing can hurt her or notice her, so a shot from the gallery cannot start the fight early.
+func _sleep(on: bool) -> void:
+	for group: StringName in [&"enemy", &"combatant", &"boss"]:
+		if on:
+			brood.remove_from_group(group)
+		else:
+			brood.add_to_group(group)
+	for box: CollisionObject3D in brood.model.hitboxes:
+		if on:
+			box.set_meta(&"layer", box.collision_layer)
+			box.collision_layer = 0
+		else:
+			box.collision_layer = box.get_meta(&"layer", Layers.HITBOX)
+
+func _wake_brood() -> void:
+	if heart.feeds_shut() < 3 or Game.flag(&"l5_brood_dead") or fight.running or not is_instance_valid(brood):
+		return
+	Story.cancel(&"d5_sacs")
+	await Story.cutscene(&"l5_wake")
+	Game.set_objective("Kill the Brood Mother")
+	brood.process_mode = Node.PROCESS_MODE_INHERIT
+	_sleep(false)
+	fight.start()
+
+func _crack_shell() -> void:
+	var shell := find_child("Shell", true, false) as MeshInstance3D
+	var m: ShaderMaterial = (load("res://levels/l5_engine/materials/infection.tres") as ShaderMaterial).duplicate()
+	shell.material_override = m
+	var at := (brood.global_position if is_instance_valid(brood) else shell.global_position) + Vector3.UP * 2.0
+	Sfx.play(&"brood_roar", at, 4.0)
+	Sfx.play(&"sac_burst", at, 4.0, 0.7)
+	for i in 14:
+		Fx.burst(&"blood", at + Vector3(randf_range(-2, 2), randf_range(-1, 2.5), randf_range(-2, 2)), Vector3(randf_range(-1, 1), 0.5, randf_range(-1, 1)), 1.6)
+	Fx.shake(0.7, at, 60.0)
+	create_tween().tween_method(func(v: float) -> void: m.set_shader_parameter(&"gone", v), 0.0, 1.1, 1.4)
+
+func _on_phase(phase: int) -> void:
+	if phase == 2:
+		Game.set_objective("Climb after it")
+		if Game.flag(&"warden_truce"):
+			_call_allies("RingAlly", $Play)
+	elif phase == 3:
+		Game.set_objective("Get up to the drill deck")
+
+func _brood_dead() -> void:
+	for e: Node in fight.get_children():
+		if e is Enemy and (e as Enemy).alive and e != brood:
+			(e as Enemy).take_hit(Hit.make(9999.0, &"blast", null, (e as Enemy).global_position, Vector3.UP, 2.0))
+	Game.set_flag(&"l5_brood_dead")
+	Music.set_state(&"silence")
+	Game.set_objective("Go to the wound")
+
+# ---- the bore, the silence, the rhythm -----------------------------------------
+
+func _line(id: String) -> void:
+	for entry: Dictionary in Story.script_data.cutscenes.cs_bore:
+		if entry.id == id:
+			await get_tree().create_timer(float(entry.get("wait", 0.4)), false).timeout
+			if is_inside_tree() and player.alive:
+				await Story.say_line(entry)
+
+func _at_the_wound() -> void:
+	if not Game.flag(&"l5_brood_dead") or Game.flag(&"l5_pulled") or pull.enabled or _quiet > 0.0:
+		return
+	_quiet = 0.1
+	Music.set_state(&"silence")
+	for id: String in ["bore_01", "bore_02", "bore_03", "bore_04"]:
+		await _line(id)
+	pull.enabled = true
+	Game.set_objective("Pull the bore")
+
+func _pulled() -> void:
+	Game.set_flag(&"l5_pulled")
+	Game.set_objective("")
+	bore.fly()
+	var at := pull.global_position
+	Sfx.play(&"pipe_burst", at, 6.0, 0.7)
+	Sfx.play(&"sac_burst", at, 6.0, 0.55)
+	Fx.flash(at, Color("ff7a40"), 14.0, 24.0, 1.6)
+	Fx.shake(1.0)
+	Settings.rumble(1.0, 1.0, 0.8)
+	for i in 10:
+		Fx.burst(&"blood", at, EngineBoreAxis.UP + Vector3(randf_range(-0.4, 0.4), randf_range(-0.3, 0.3), randf_range(-0.4, 0.4)), 2.2)
+	player.motor.push(EngineBoreAxis.UP * Vector3(9, 0, 9) + Vector3.UP * 2.0)
+	# One more beat, a poor one. Then none.
+	await get_tree().create_timer(3.2, false).timeout
+	WorldFx.current.strength = 0.35
+	WorldFx.current.knock(0.35)
+	await get_tree().create_timer(0.9, false).timeout
+	heart.stop()
+	_hush(true)
+	bore.still()
+	for id: String in ["bore_06", "bore_07", "bore_08"]:
+		await _line(id)
+	rhythm.begin()
+	Game.set_objective("Strike the collar, every nine seconds")
+
+## Everything that makes a noise by itself stops. Only the player is left.
+func _hush(on: bool) -> void:
+	Music.set_state(&"silence" if on else &"calm")
+	Music.set_ambience(&"" if on else &"amb_heart")
+	for sound: AudioStreamPlayer3D in find_children("*", "AudioStreamPlayer3D", true, false):
+		if on and sound.playing and sound.stream and sound.stream.get_length() > 8.0:
+			create_tween().tween_property(sound, "volume_db", -70.0, 3.0)
+	for fx: GPUParticles3D in find_children("*", "GPUParticles3D", true, false):
+		fx.speed_scale = 0.12 if on else 1.0
+	WorldFx.current.strength = 0.9
+
+func _on_stroke(count: int) -> void:
+	heart.stir(0.10 * count)
+	if count < EngineRhythm.STROKES:
+		Game.set_objective("")
+
+## Three strokes, nine seconds apart, and still nothing. But nobody has said hello.
+func _kept() -> void:
+	Game.set_objective("")
+	await get_tree().create_timer(9.0, false).timeout
+	words.begin()
+	Game.set_objective("Speak to her")
+
+## She has heard GO, and said it back. One more bar of nothing. Then her own beat.
+func _said_go() -> void:
+	Game.set_objective("")
+	await get_tree().create_timer(9.0, false).timeout
+	if not player.alive:
+		return
+	Game.set_flag(&"l5_answered")
+	EngineSound.play("answer", self, null, 2.0)
+	heart.answer()
+	_hush(false)
+	Fx.flash(pull.global_position, Color("ffb090"), 20.0, 40.0, 2.5)
+	Fx.shake(0.9)
+	Settings.rumble(0.8, 1.0, 1.2)
+	await get_tree().create_timer(5.5, false).timeout
+	_run_for_it(0.0)
+
+# ---- the way out ----------------------------------------------------------------
+
+func _run_for_it(at_clock: float) -> void:
+	Game.set_objective("Get out. Go up")
+	Music.set_theme(&"engine")
+	Music.set_state(&"combat")
+	EngineSound.play("inhale", self, null, 0.0)
+	escape.begin(player, at_clock)
+	for fx in find_children("Breath*", "GPUParticles3D", true, false):
+		(fx as GPUParticles3D).emitting = true
+
+func _last_draught() -> void:
+	if Game.flag(&"l5_out"):
+		return
+	Game.set_flag(&"l5_out")
+	Music.set_theme(&"ending")
+	Music.set_state(&"calm")
+	for p: AudioStreamPlayer in Music._players.values():
+		p.seek(49.0)
+	EngineSound.play("blow", self, null, 2.0)
+	await get_tree().create_timer(5.0, false).timeout
+	escape.stop()
+	WorldFx.current.strength = 0.15
+	Game.set_objective("Down to the Nellie")
+
+func _aboard() -> void:
+	if _leaving:
+		return
+	_leaving = true
+	Game.set_flag(&"wardens_saved", int(Game.flag(&"wardens_saved")) + _allies.filter(func(e: Enemy) -> bool: return is_instance_valid(e) and e.alive).size())
+	hud.visible = false
+	await Story.cutscene(&"cs_ending")
+	_last_picture()
+
+## The camera stays on the empty sea while the numbers go by.
+func _last_picture() -> void:
+	player.set_control(false)
+	var cam := Camera3D.new()
+	add_child(cam)
+	var shot := find_child("LastShot", true, false) as Node3D
+	cam.global_transform = shot.global_transform
+	cam.fov = 50.0
+	cam.make_current()
+	($Play/EndingStage as Node3D).hide()
+	var tally := EngineTally.new()
+	add_child(tally)
+	await tally.finished
+	hud.visible = true
+	finish()

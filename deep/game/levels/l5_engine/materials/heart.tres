@@ -1,0 +1,21 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://levels/l5_engine/heart.gdshader" id="1_pgy8p"]
+[ext_resource type="Texture2D" path="res://world/textures/flesh/albedo.webp" id="2_om5u4"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_x0kt1"]
+[ext_resource type="Texture2D" path="res://world/textures/flesh/nrh.webp" id="4_eedj2"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_pgy8p")
+shader_parameter/albedo_map = ExtResource("2_om5u4")
+shader_parameter/nrh_map = ExtResource("4_eedj2")
+shader_parameter/noise = ExtResource("3_x0kt1")
+shader_parameter/age = null
+shader_parameter/life = null
+shader_parameter/healed = null
+shader_parameter/light = null
+shader_parameter/gone = null
+shader_parameter/squeeze = null
+shader_parameter/hand = null
+shader_parameter/hand_at = null

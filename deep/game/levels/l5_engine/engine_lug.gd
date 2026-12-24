@@ -1,0 +1,24 @@
+class_name EngineLug extends StaticBody3D
+# One iron of an EngineChime.
+
+var step := 0
+var chime: EngineChime
+
+func _ready() -> void:
+	collision_layer = Layers.WORLD
+	collision_mask = 0
+	set_meta(&"surface", &"metal")
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(0.34, 0.6, 0.26)
+	shape.shape = box
+	shape.position.y = -0.08
+	add_child(shape)
+	var touch := Interactable.new()
+	touch.verb = "Ring"
+	touch.extra_reach = 0.9
+	add_child(touch)
+	touch.used.connect(func(_p: Player) -> void: chime.strike(step, true))
+
+func take_hit(_hit: Hit) -> void:
+	chime.strike(step)

@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://levels/l5_engine/hide.gdshader" id="1_h54dk"]
+[ext_resource type="Texture2D" path="res://world/textures/rock_strata/albedo.webp" id="2_xscn5"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_1mwb1"]
+[ext_resource type="Texture2D" path="res://world/textures/rock_strata/nrh.webp" id="4_fqinf"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_h54dk")
+shader_parameter/albedo_map = ExtResource("2_xscn5")
+shader_parameter/nrh_map = ExtResource("4_fqinf")
+shader_parameter/noise = ExtResource("3_1mwb1")

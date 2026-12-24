@@ -1,0 +1,41 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://levels/l5_engine/engine_rock.gdshader" id="1_gkknk"]
+[ext_resource type="Texture2D" path="res://world/textures/flesh/albedo.webp" id="2_4y26q"]
+[ext_resource type="Texture2D" path="res://world/textures/flesh/nrh.webp" id="3_yvk41"]
+[ext_resource type="Texture2D" path="res://world/textures/rock_ground/albedo.webp" id="4_14tii"]
+[ext_resource type="Texture2D" path="res://world/textures/rock_ground/nrh.webp" id="5_jelc1"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="6_epe8q"]
+[ext_resource type="Texture2D" path="res://world/textures/rock_strata/albedo.webp" id="7_cax5m"]
+[ext_resource type="Texture2D" path="res://world/textures/rock_strata/nrh.webp" id="8_ftmyg"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_gkknk")
+shader_parameter/wall_albedo = ExtResource("7_cax5m")
+shader_parameter/wall_nrh = ExtResource("8_ftmyg")
+shader_parameter/ground_albedo = ExtResource("4_14tii")
+shader_parameter/ground_nrh = ExtResource("5_jelc1")
+shader_parameter/noise = ExtResource("6_epe8q")
+shader_parameter/wall_scale = null
+shader_parameter/ground_scale = null
+shader_parameter/wall_tint = Color(0.7058824, 0.6039216, 0.5803922, 1)
+shader_parameter/band_tint = Color(0.8039216, 0.6431373, 0.54901963, 1)
+shader_parameter/ground_tint = Color(0.65882355, 0.5803922, 0.54901963, 1)
+shader_parameter/brightness = 1.6
+shader_parameter/contrast = null
+shader_parameter/relief = 1.3
+shader_parameter/rain = null
+shader_parameter/wet_bias = null
+shader_parameter/seam_color = null
+shader_parameter/seam_glow = null
+shader_parameter/flesh_albedo = ExtResource("2_4y26q")
+shader_parameter/flesh_nrh = ExtResource("3_yvk41")
+shader_parameter/flesh_scale = null
+shader_parameter/flesh_tint = null
+shader_parameter/vein_glow = null
+shader_parameter/vein_energy = null
+shader_parameter/breathe = 0.09
+shader_parameter/flesh_bias = null
+shader_parameter/life = null
+shader_parameter/healed = null
