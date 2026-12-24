@@ -9,7 +9,7 @@ import rig
 from anim import Clip, Hand, V, bump, ringing, wave, tr, pose, padd, pmix
 
 ID = 'fp_grapple'
-EMIT = 2.
+EMIT = 1.5
 T = Matrix.Translation
 HOLD = T(rig.SHOULDER['l'] + V((0, rig.UPPER + rig.FORE, 0)))
 FOLLOW = 'forearm_l'
@@ -125,7 +125,7 @@ def clips(k):
             d = F.col[1].to_3d()
         return rig.frame(w, d, V(up))
     UPV = (.34, -.28, .90)
-    H0 = straight((-.150, .400, -.215), UPV)
+    H0 = straight((-.165, .430, -.240), UPV)
 
     def mv(keys):
         """Hand keys from (time, wrist, up, pose[, ease])."""
@@ -134,7 +134,7 @@ def clips(k):
     def track(f, L, ps=None):
         """Sampled hand path from f(t) -> (dx, dy, dz) about the hold, always re-solved straight."""
         n = round(L * 30)
-        return Hand('l', [(i / 30, 'cam', straight(V((-.150, .400, -.215)) + V(f(i / 30)[:3]), V(UPV) + V((*f(i / 30)[3:5], 0)) if len(f(0)) > 3 else UPV), ps(i / 30) if ps else hold, 'lin') for i in range(n + 1)], pole)
+        return Hand('l', [(i / 30, 'cam', straight(V((-.165, .430, -.240)) + V(f(i / 30)[:3]), V(UPV) + V((*f(i / 30)[3:5], 0)) if len(f(0)) > 3 else UPV), ps(i / 30) if ps else hold, 'lin') for i in range(n + 1)], pole)
     openc = lambda a: {'claw_a': lambda t: (0, 0, 0, a(t), 0, 0), 'claw_b': lambda t: rotv(-120, a(t)), 'claw_c': lambda t: rotv(120, a(t))}
 
     def rotv(ang, a):

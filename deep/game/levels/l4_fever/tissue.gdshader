@@ -71,7 +71,7 @@ void fragment() {
 	if (sick > 0.01) {
 		// Black-violet skin; the amber sits on it in crusts that burn from inside, not in lines all over
 		float crust = smoothstep(0.54, 0.68, mid.x * 0.6 + macro.x * 0.25 + rh.y * 0.2 - 0.03), core = smoothstep(0.70, 0.86, mid.x * 0.6 + macro.x * 0.25 + rh.y * 0.2 - 0.03);
-		vec3 bad = mix(vec3(0.026, 0.011, 0.032), vec3(0.17, 0.062, 0.17), swell) * (0.6 + 0.8 * mid.w) * mix(1.0, 0.75, ground);
+		vec3 bad = mix(vec3(0.024, 0.011, 0.028), vec3(0.135, 0.052, 0.125), swell) * (0.6 + 0.8 * mid.w) * mix(1.0, 0.75, ground);
 		bad = mix(bad, vec3(0.42, 0.17, 0.02), crust * 0.9);
 		float cracks = pow(clamp(1.0 - v2.b, 0.0, 1.0), 6.0) * crust + pow(clamp(1.0 - v.b, 0.0, 1.0), 8.0) * smoothstep(0.56, 0.70, macro.y) * 0.5;
 		vec3 fire = HOT * (cracks * 1.7 + core * 1.1 * facing + crust * 0.10) * (0.7 + 0.6 * pulse) * open * (1.0 - 0.7 * ground);

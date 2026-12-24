@@ -3,6 +3,7 @@ shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx, cull_disabled, world_vertex_coords;
 #include "fever.gdshaderinc"
 uniform float wind = 0.0;
+uniform float sick_mask = 0.0;
 uniform vec3 root : source_color = vec3(0.13, 0.03, 0.06);
 uniform vec3 tip : source_color = vec3(0.72, 0.44, 0.38);
 varying vec3 at;
@@ -20,9 +21,11 @@ void vertex() {
 }
 
 void fragment() {
-	vec2 ill = sickness(at, 0.0, 0.5);
+	vec2 ill = sickness(at, sick_mask, 0.5);
 	vec3 c = mix(root, tip, pow(COLOR.r, 1.6) * mix(0.7, 1.1, COLOR.g));
+	c = mix(c, c * vec3(0.62, 0.50, 0.70), COLOR.b);                                  // the short fingers are plum, so that nobody takes them for eggs
+	c = mix(c, mix(vec3(0.022, 0.010, 0.030), vec3(0.15, 0.06, 0.14), COLOR.r), ill.x);
 	ALBEDO = c; ROUGHNESS = 0.32; SPECULAR = 0.55;
 	if (!FRONT_FACING) NORMAL = -NORMAL;
-	EMISSION = vec3(1.0, 0.36, 0.26) * pow(COLOR.r, 5.0) * (0.10 + 0.10 * pulse) + gloom * c * 1.3 + CURE * ill.y * COLOR.r;
+	EMISSION = mix(vec3(1.0, 0.36, 0.26) * (1.0 - 0.8 * COLOR.b), HOT * 2.2 * step(0.55, COLOR.g), ill.x) * pow(COLOR.r, 5.0) * (0.10 + 0.10 * pulse) + gloom * c * 1.3 + CURE * ill.y * COLOR.r;
 }

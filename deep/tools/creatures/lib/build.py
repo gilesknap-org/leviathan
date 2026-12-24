@@ -28,10 +28,15 @@ def reset():
 def sculpt(pieces, mats, emit):
     for p in pieces:
         p.hi = mesh.sculpt(p.make(), p.detail, p.fibre, p.masks)
-    m = look.material("hi", mats, emit)
+    # One material per combination actually used, so rays do not pay for layers that are not there.
+    made = {}
     for p in pieces:
-        p.hi.data.materials.append(m)
-    return m
+        use = p.hi["mats"].split(",")
+        key = tuple(m for m in mats if m in use)
+        if key not in made:
+            made[key] = look.material("hi", key, emit)
+        p.hi.data.materials.append(made[key])
+    return list(made.values())
 
 
 def save(name):

@@ -16,7 +16,7 @@ func _build() -> void:
 	menu.add_child(button("Settings", func() -> void: push(SettingsScreen.new())))
 	menu.add_child(button("Load last checkpoint", func() -> void:
 		confirm("Go back to the last checkpoint? Anything since then is lost.", "Go back", _reload)))
-	menu.add_child(button("Leave to title", func() -> void:
+	menu.add_child(button("Return to title screen", func() -> void:
 		confirm("Leave for the title screen? You keep everything up to the last checkpoint.", "Leave", _leave)))
 	var side := column(26)
 	side.set_anchors_and_offsets_preset(PRESET_RIGHT_WIDE)

@@ -23,6 +23,26 @@ and an audio-text model's opinion. Someone with ears and headphones should go th
 - **Stems**: start `_calm`, `_tense` and `_combat` of a theme at the same moment (an `AudioStreamSynchronized` does this), keep all three running and move only
   the volumes. Each is a complete mix, so normally one is up and two are silent. Crossfade over 1.5 s going up, 4 s coming down.
 - Player footsteps are `step_<surface>` for a walk and `step_<surface>_run` for a sprint, one file per foot.
+- **The lighter places** (Kettle, Heights, Topside, Garden): set the level's `theme` to `kettle`, `heights`, `topside` or `garden`; zones use `amb_kettle`, `amb_heights`, `amb_arcade`,
+  `amb_topside` and `amb_garden`. `kettle` has only `_calm`; `garden` has `_calm` and `_combat` (for the one short fight at its end) and no `_tense`. Loop lengths differ between themes
+  (216, 108, 108 and 144 s) but every one is a whole number of thumps, and the stems of one theme are always equal.
+- **`amb_topside` already holds sea, wind, grass, larks and gulls.** Topside also has recordings of its own in `levels/topside/audio`; use one set or the other for the bed, not both.
+- **The five phrases.** PUZZLES.md gives the words but no notes, so these are a proposal that `garden_calm` and `garden_combat` already use. They are the score's motif cut in five; each begins on the note the last one ended on:
+
+  | Word | Notes | Sound |
+  | --- | --- | --- |
+  | HELLO | D4 A4 B flat 4 | `phrase_hello` |
+  | HERE | B flat 4 A4 F4 | `phrase_here` |
+  | PLEASE | F4 G4 D5 | `phrase_please` |
+  | GO | D5 C5 A4 | `phrase_go` |
+  | THANK YOU | A4 F sharp 4 D5 | `phrase_thanks` |
+
+  The recordings carry her voice an octave lower with glass above it. `Sfx.play` varies pitch by up to 5 per cent, nearly a semitone: for anything that must be in tune (`phrase_*`, `garden_note`, `sunbeam`)
+  set the player's `pitch_scale` back to 1.0 and choose the file by number instead of at random.
+- **Garden notes**: `garden_note_1` to `_10` are D4 E4 G4 A4 C5 D5 E5 G5 A5 C6, which fit every bar of `garden_calm`.
+- **Biscuit**: `biscuit_idle`, `_happy`, `_call` (pointing, or left behind), `_cry` (trapped), `_hurt`, `_curl`, `_uncurl`, `_brave` (scares a skitter), `_stroke`, `_sniff`, `_steal`, `_sleep`, `_footstep`.
+  They are already at Biscuit's pitch; play them at 1.0, not at the 1.9 to 2.6 used for the borrowed warden sounds.
+
 
 
 ## Weapons, tools and player
@@ -179,17 +199,112 @@ and an audio-text model's opinion. Someone with ears and headphones should go th
 | `objective` | 1 | 2.6 | -13.0 |  | not positional | -7 | 1.8 s. Two low prepared notes, D then F. |
 | `thunder` | 4 | 9.0 | -13.5 |  | not positional | -2 | 6 to 8 s. 1 and 3 close with a crack, 2 and 4 far. |
 
+## Biscuit
+
+| Name | Variants | Seconds | Loudness | Loop | Distance, m | Play at, dB | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `biscuit_idle` | 5 | 0.5 to 1.3 | -13.6 |  | 18 | -9 | Talking to itself: a mumble, a query, a hiccup, a hum, a sigh. |
+| `biscuit_happy` | 5 | 0.9 to 1.5 | -14.0 |  | 25 | -6 | Yips and a trill. Praise, play, being stroked awake, running about. |
+| `biscuit_call` | 4 | 2.3 to 2.5 | -13.3 |  | 60 | -4 | Over here! Two rising notes. For pointing at a secret, or being left behind. |
+| `biscuit_cry` | 4 | 3.1 | -12.7 |  | 80 | -3 | Trapped or lost: a thin wail that falls and catches. This is what is heard from the saddle. |
+| `biscuit_hurt` | 3 | 0.7 to 0.8 | -14.4 |  | 30 | -5 | Startled yelp, then indignation. Never real pain: it cannot be harmed. |
+| `biscuit_curl` | 3 | 1.0 | -17.7 |  | 20 | -6 | Danger: a gulp, and the soft plates click shut into a ball. |
+| `biscuit_uncurl` | 3 | 1.0 | -16.5 |  | 20 | -6 | Safe again: plates open, a shake that rattles, a sneeze of a squeak. |
+| `biscuit_brave` | 3 | 2.4 | -14.3 |  | 40 | -4 | The mightiest roar it has. Sends one skitter away. It breaks in the middle. |
+| `biscuit_stroke` | 4 | 1.8 | -14.1 |  | 12 | -7 | Being stroked: a purr with a melting squeak on top. 1.8 s. |
+| `biscuit_sniff` | 4 | 0.7 to 1.1 | -15.4 |  | 12 | -9 | Three or four quick sniffs, sometimes a snort. |
+| `biscuit_steal` | 3 | 0.8 | -14.9 |  | 20 | -6 | Got the wrench. A smothered giggle, much too pleased. |
+| `biscuit_sleep` | 3 | 2.3 | -14.6 |  | 10 | -12 | One slow snore with a whistle in the nose. Repeat every 3 to 4 s. |
+| `biscuit_footstep` | 6 | 0.1 | -19.7 |  | 14 | -14 | Oversized soft feet: a pat and two claws. |
+
+## The Kettle, Halden Heights, Topside and the Garden
+
+| Name | Variants | Seconds | Loudness | Loop | Distance, m | Play at, dB | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `cup` | 6 | 0.5 to 1.8 | -15.2 |  | 14 | -10 | Mug put down, lifted, stirred, chinked. Tea. |
+| `cup_drink` | 3 | 1.9 | -13.5 |  | 10 | -9 | A slurp, a swallow, a contented breath. For Olwen's meals. |
+| `stove` | 1 | 8.0 | -17.3 | loop | 12 | -10 | 8 s loop: coal fire behind an iron door, with the kettle just off the boil on top. |
+| `kettle_whistle` | 2 | 4.5 | -9.5 |  | 35 | -8 | Comes to the boil, whistles, is taken off the heat and dies away. 4.5 s. |
+| `ladle` | 4 | 1.4 to 1.7 | -13.5 |  | 14 | -9 | Ladle in a deep pot: a scrape round the bottom and a tap on the rim. |
+| `soup` | 1 | 6.0 | -13.8 | loop | 10 | -12 | 6 s loop: thick soup, slow bubbles. |
+| `dart_throw` | 3 | 0.2 | -14.9 |  | 8 | -14 | A flick of air. |
+| `dart_hit` | 4 | 0.3 | -19.6 |  | 18 | -6 | Into cork, with a small buzz of the shaft. |
+| `dart_miss` | 2 | 0.8 | -19.8 |  | 18 | -6 | Hits the wire, or the wall, and falls on the floor. |
+| `domino` | 5 | 0.2 to 1.1 | -21.5 |  | 12 | -9 | Set down on a table; the last two are a shuffle. |
+| `desk_bell` | 2 | 1.9 | -10.4 |  | 30 | -9 | Mr Lamb's counter bell. One prim ting. |
+| `radio_hiss` | 1 | 9.0 | -14.4 | loop | 12 | -14 | 9 s loop: Mr Dobbs's set. Static, a drifting carrier, somebody's dots and dashes under the noise. |
+| `cat_flap` | 2 | 1.0 | -20.7 |  | 15 | -9 | Tully's door: up, through, and three swings. |
+| `jukebox_button` | 3 | 1.4 to 1.6 | -21.0 |  | 12 | -6 | A fat button, a coin's worth of relays, and the arm coming over. |
+| `pipe_scratch` | 3 | 3.3 | -15.5 |  | 30 | -6 | Something with too many feet runs along a pipe overhead and stops. The first visit, once. 3 s. |
+| `turnstile` | 3 | 1.3 | -20.0 |  | 20 | -6 | Ratchet round, bar home. |
+| `token` | 4 | 1.1 to 2.5 | -11.7 |  | 18 | -4 | A big brass token: dropped in the slot, rolling down, landing in the box. |
+| `arcade_wake` | 5 | 1.4 | -9.5 |  | 22 | -9 | A cabinet lights up as you pass: relay, tube, and four bright bars. Five little tunes, all in D. |
+| `tin_duck` | 5 | 0.5 | -16.3 |  | 30 | -5 | Shooting gallery: rivet into painted tin, and over it goes. |
+| `golf_putt` | 4 | 0.2 | -22.1 |  | 18 | -6 | Spanner meets golf ball. |
+| `golf_hole` | 3 | 2.1 | -20.2 |  | 22 | -4 | Round the rim and into the cup; rattles; a little flag of applause from a tin speaker. |
+| `windmill` | 1 | 6.0 | -22.0 | loop | 20 | -8 | 6 s loop: four canvas sails and a wooden axle that wants oil. |
+| `swan_boat` | 4 | 2.5 to 2.8 | -15.4 |  | 25 | -7 | Fibreglass swan on a chain: a creak, a slap of water, a hollow knock. |
+| `big_wheel` | 1 | 9.0 | -15.7 | loop | 70 | -4 | 9 s loop: the wheel turning: motor, a click for each spoke, long iron complaints. In time with the thump. |
+| `striker` | 3 | 2.6 to 2.8 | -15.0 |  | 25 | -3 | Test your strength: the mallet, and the puck running up its wire. Ring striker_bell at 0.55 s if it gets there. |
+| `striker_bell` | 2 | 3.2 to 3.6 | -10.1 |  | 80 | -4 | DING. The best sound in the Heights. |
+| `ship_bell` | 2 | 3.9 | -11.7 |  | 70 | -5 | The brass bell on the front, or anything else that asks to be rung. |
+| `telescope` | 2 | 1.6 | -17.6 |  | 12 | -7 | Coin drops, the shutter opens; two minutes of ticking not included. |
+| `deckchair` | 4 | 0.6 to 0.8 | -18.4 |  | 16 | -8 | Canvas and beech: a creak, sometimes a clack. Funny until one of them stands up. |
+| `bandstand_creak` | 4 | 3.2 to 4.5 | -13.2 |  | 30 | -7 | Old painted boards and wrought iron easing. Loosely musical: each is a slow fall onto D or A. |
+| `cable_car` | 1 | 6.0 | -15.3 | loop | 60 | -5 | 6 s loop: wheels on the cable, cabin swinging, tower rollers. |
+| `tannoy` | 3 | 4.7 | -10.0 |  | 120 | -4 | Bing, bong, bing: the holiday camp has something to tell you. The third is flat and slow. |
+| `haldie_jingle` | 1 | 5.2 | -9.6 |  | 150 | -3 | Happy Haldie's own tune, 3 s, brass and bells through the float's speaker. |
+| `haldie_jingle_slow` | 2 | 6.0 to 6.8 | -9.6 |  | 150 | -3 | The same, running down: 1 sags, 2 sags and nearly stops. For the parade. |
+| `haldie_roll` | 1 | 4.5 | -14.5 | loop | 90 | -4 | 4.5 s loop: the float under way. Milk-float motor, six small wheels, a crank and a squeak that keeps time. |
+| `haldie_hatch` | 3 | 2.8 | -17.0 |  | 60 | -3 | A hatch in the float bangs open with a spring and a party blower. |
+| `haldie_drill` | 1 | 3.0 | -11.5 | loop | 80 | -2 | 3 s loop: the four-metre nose spinning up. A drill, but painted. |
+| `haldie_hurt` | 3 | 2.9 to 3.1 | -11.7 |  | 70 | -3 | Dented fibreglass, a spring, and the voice box saying ho in the wrong gear. |
+| `haldie_death` | 1 | 8.9 | -12.1 |  | 200 | -1 | 8 s: the jingle collapses, springs, a fall of fairground, the bow tie spins, one last ting. |
+| `sea` | 1 | 27.0 | -14.4 | loop | 150 | -6 | 27 s loop, one of her breaths: four waves break, run up and hiss back. Several round the shore, started at different places, make a coast. |
+| `gull` | 6 | 2.3 to 4.6 | -11.4 |  | 140 | -7 | Herring gulls: one call, two calls, the long laugh, a mew. |
+| `puffin` | 3 | 1.2 to 1.6 | -13.7 |  | 20 | -6 | A door in a very small haunted house. Low, rising, disappointed. |
+| `lark` | 3 | 8.5 to 8.9 | -9.6 |  | 120 | -12 | 8 s of skylark, climbing. Overlap at random over the meadow. |
+| `grass_wind` | 1 | 12.0 | -14.4 | loop | 25 | -12 | 12 s loop: wind going through long grass in passes. Dry, no whistle. |
+| `campfire` | 1 | 12.0 | -23.5 | loop | 18 | -8 | 12 s loop: driftwood, pops and a soft roar. |
+| `frying` | 1 | 6.0 | -13.3 | loop | 10 | -12 | 6 s loop: breakfast. Something good in a pan. |
+| `lens_turn` | 3 | 3.4 | -17.3 |  | 40 | -4 | The lighthouse: geared brass and a ton of glass swinging round. 2 s. |
+| `sunbeam` | 4 | 6.5 to 7.4 | -9.7 |  | 150 | -4 | A mark along the coast lights: rising bells, D, F sharp, A, D in order of variant. |
+| `step_grass` | 6 | 0.4 to 0.5 | -15.2 |  | 12 | -12 | Turf: a soft heel and a swish. Walk. |
+| `step_grass_run` | 6 | 0.4 to 0.5 | -13.9 |  | 18 | -7 | Turf: a soft heel and a swish. Sprint, heavier. |
+| `step_sand` | 6 | 0.3 to 0.5 | -18.0 |  | 12 | -12 | Dry sand, gives way. Walk. |
+| `step_sand_run` | 6 | 0.4 to 0.5 | -16.3 |  | 18 | -7 | Dry sand, gives way. Sprint, heavier. |
+| `garden_note` | 10 | 3.0 to 3.5 | -10.1 |  | 30 | -8 | Touching things. The variant is the pitch: D4 E4 G4 A4 C5 D5 E5 G5 A5 C6, chosen so that any of them fits any bar of garden_calm. Play the file at pitch 1.0 for a tune. |
+| `garden_mote` | 6 | 3.4 to 4.0 | -9.7 |  | 10 | -16 | A drifting mote brushes past: a spark of glass in a breath of air. Any of them at once. |
+| `garden_fold` | 5 | 2.7 to 2.9 | -12.5 |  | 18 | -8 | A shy thing shuts: petals closing in a quick soft run, and a small 'oh'. |
+| `garden_open` | 5 | 3.3 to 3.7 | -11.1 |  | 18 | -9 | And opens again when you have been still for a while: the same run, upward, slower. |
+| `lantern_snail` | 4 | 3.7 to 4.0 | -12.2 |  | 16 | -11 | A wet slide and a lamp that hums to itself. |
+| `ribbon_fish` | 5 | 3.4 | -12.0 |  | 25 | -11 | A shoal goes by in the air: silk and a quick ripple of notes. |
+| `strider_step` | 5 | 3.5 | -12.1 |  | 90 | -3 | A foot like a tree set down with great care: soft, huge, then the moss breathes out. The knee sings a little. |
+| `strider_call` | 3 | 10.8 to 11.7 | -10.7 |  | 200 | -3 | It tells the others where it is. Two long notes, high up, kind. 6 s and a long tail. |
+| `garden_heal` | 3 | 9.7 to 9.9 | -12.0 |  | 60 | -4 | A torn place closes: threads drawing in, a chord finding its third, light. 5 s. |
+| `membrane` | 2 | 4.8 | -12.8 |  | 30 | -5 | Thin as paper, and it lets you through: a stretch, a sigh, a slow slide shut. The way to the heart. 3 s. |
+| `phrase_hello` | 1 | 9.6 | -11.1 |  | 60 | -5 | HELLO: D A B flat. One of the five phrases in her voice, 0.75 s a note. Play at pitch 1.0. |
+| `phrase_here` | 1 | 9.8 | -11.4 |  | 60 | -5 | HERE: B flat A F. One of the five phrases in her voice, 0.75 s a note. Play at pitch 1.0. |
+| `phrase_please` | 1 | 9.6 | -10.9 |  | 60 | -5 | PLEASE: F G D. One of the five phrases in her voice, 0.75 s a note. Play at pitch 1.0. |
+| `phrase_go` | 1 | 10.1 | -10.7 |  | 60 | -5 | GO: D C A. One of the five phrases in her voice, 0.75 s a note. Play at pitch 1.0. |
+| `phrase_thanks` | 1 | 9.3 | -10.3 |  | 60 | -5 | THANK YOU: A F sharp D. The only one that ends in the major. One of the five phrases in her voice, 0.75 s a note. Play at pitch 1.0. |
+
 ## Ambience
 
 | Name | Seconds | LUFS | Loop | Tempo | Notes |
 | --- | --- | --- | --- | --- | --- |
+| `amb_arcade` | 72.0 | -30.1 | loop |  | The Arcade: a dozen cabinets asleep. Transformers, one looping its attract tune in the far corner, a relay, a penny settling. |
 | `amb_body` | 72.0 | -30.0 | loop |  | Inside. Wet walls sliding, slow lungs, fluid finding its way down. No heartbeat: the thump is that. Level 4. |
 | `amb_cistern` | 72.0 | -30.1 | loop |  | Still luminous water in a vast room. The air draws in and out once every eighteen seconds. Level 3. |
+| `amb_garden` | 72.0 | -30.0 | loop |  | The Garden: air that hums in tune, leaves of something like silk, small glass sounds, grazing wardens a long way off. Holds only D, A, E and G, so it sits under garden_calm. |
 | `amb_heart` | 72.0 | -30.1 | loop |  | The heart chamber: blood going by like a river behind the wall, a held low D in the bone, the rig's current. Level 5. |
+| `amb_heights` | 72.0 | -30.2 | loop |  | Halden Heights: a big painted cavern pretending to be the seaside. Recorded waves on a tired tannoy, bunting, bulbs, boards easing, a rope that knocks. |
+| `amb_kettle` | 72.0 | -30.0 | loop |  | The Kettle: stove, soup, a clock that is slightly wrong, washing-up, a chair. People are quiet. |
 | `amb_mine` | 72.0 | -30.1 | loop |  | Wide dark rock, air moving, grit falling, machinery that never quite stops far below. Level 2. |
 | `amb_shaft` | 72.0 | -30.1 | loop |  | Wind climbing a deep bore: the shaft sings a slow uncertain fifth, cables tick, drops fall a long way. |
 | `amb_station` | 72.0 | -30.1 | loop |  | Dead mains hum, tired ventilation, cooling metal, one failing lamp, drips. Level 1 inside. |
 | `amb_storm` | 72.0 | -30.1 | loop |  | Rain on rock and steel, gusts, surf below, thunder a long way off. Outside in level 1. |
+| `amb_topside` | 72.0 | -30.2 | loop |  | Topside at sunrise: sea all round, wind in long grass, larks, gulls over the water. No level-one storm left in it. |
 
 ## Music
 
@@ -208,11 +323,20 @@ and an audio-text model's opinion. Someone with ears and headphones should go th
 | `fever_calm` | 72.0 | -22.6 | loop | 93.33 bpm, 7/4, 2 bars per thump, 16 bars | Breath in, breath out, a choir that slides off its notes. The motif comes back wrong. |
 | `fever_combat` | 72.0 | -18.1 | loop | 93.33 bpm, 7/4, 2 bars per thump, 16 bars | Limping seven that never rests, wet backbeat, tritone bass. |
 | `fever_tense` | 72.0 | -20.6 | loop | 93.33 bpm, 7/4, 2 bars per thump, 16 bars | Seven beats to the bar, low bows and a wet click. |
+| `garden_calm` | 144.0 | -22.5 | loop | 80 bpm, 3/4, 4 bars per thump, 64 bars | The Garden: what she is like when she is well. Breath, glass, wooden bars, harp. She says the five phrases, one at a time, in the order they are learned, and the harmony comes home to D major on the last. |
+| `garden_combat` | 144.0 | -18.0 | loop | 80 bpm, 3/4, 4 bars per thump, 64 bars | For the one short fight at the end. The same garden, being defended: horns, skin drums, running bows, and her phrases over them. |
+| `heights_calm` | 108.0 | -22.5 | loop | 160 bpm, 3/4, 8 bars per thump, 96 bars | Halden Heights. A bandstand waltz through a tired tannoy, tuba and all. After half way the band leaves a worn music box alone with the motif, comes back a little flat, and the pier organ has a turn. |
+| `heights_combat` | 108.0 | -18.1 | loop | 160 bpm, 3/4, 8 bars per thump, 96 bars | The town band running away: galloping tuba, xylophone, side drum, slide whistle, a trombone that falls over. |
+| `heights_tense` | 108.0 | -20.6 | loop | 160 bpm, 3/4, 8 bars per thump, 96 bars | The same waltz with pizzicato, woodblock and a tremolo that does not find it funny. |
+| `kettle_calm` | 216.0 | -23.0 | loop | 80 bpm swung, 4/4, 3 bars per thump, 72 bars | The Kettle. Concertina, guitar, mandolin, harmonium, clarinet, brushes, taking turns over 72 bars; two turns are nearly empty. The kettle almost whistles twice. The motif comes right for the first time: D A B A F sharp. |
 | `reveal` | 94.0 | -20.5 |  | 80 bpm, starts on a thump | The Eye. 18 s of almost nothing, a voice sings the whole motif at 18 s, harmony from 36 s, full bloom in D major at 54 s (put the title card there), fades from 80 s. |
 | `station_calm` | 72.0 | -22.5 | loop | 80 bpm, 4/4, 3 bars per thump, 24 bars | Dark tunnel, bowed steel, single prepared-piano notes. The motif's first three notes and no more. |
 | `station_combat` | 72.0 | -18.1 | loop | 80 bpm, 4/4, 3 bars per thump, 24 bars | Heavy halftime groove with sixteenth hands: kick, sheet steel, growling bass, bow stabs. |
 | `station_tense` | 72.0 | -20.5 | loop | 80 bpm, 4/4, 3 bars per thump, 24 bars | A muted low string ticks 3-3-2; tremolo gathers over it. |
 | `title` | 90.0 | -21.1 | loop | 80 bpm, 10 thumps | Main menu. Piano, breath, low strings; something answers once, very far off. |
+| `topside_calm` | 108.0 | -22.5 | loop | 106.67 bpm, 4/4, 4 bars per thump, 48 bars | Topside, sunrise. Harp, open strings, a flute, then everyone; wind and gulls are in the scoring. The whole motif the right way up as a tune: D A B A F sharp, G D C sharp A. |
+| `topside_combat` | 108.0 | -18.0 | loop | 106.67 bpm, 4/4, 4 bars per thump, 48 bars | An adventure, not a horror: horns have the tune over running strings, toms and tambourine. |
+| `topside_tense` | 108.0 | -20.5 | loop | 106.67 bpm, 4/4, 4 bars per thump, 48 bars | The strings start to walk, a soft drum under them; still daylight. |
 | `victory_sting` | 10.0 | -19.0 |  |  | After a boss or a level. The tune's last turn, home to D. |
 | `workings_calm` | 72.0 | -22.6 | loop | 106.67 bpm, 4/4, 4 bars per thump, 32 bars | A stamping mill far down the bore, bolts in the piano, everything leaning on E flat. The motif gets four notes. |
 | `workings_combat` | 72.0 | -18.1 | loop | 106.67 bpm, 4/4, 4 bars per thump, 32 bars | Driving machine groove: iron pans, anvil backbeat, growling sixteenths. |

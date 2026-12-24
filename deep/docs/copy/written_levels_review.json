@@ -1,0 +1,521 @@
+{
+  "changes": [
+    {
+      "level": "l1_station",
+      "where": "deep/game/levels/l1_station/layout.py:371,403",
+      "old": "Three breakers are down",
+      "new": "Throw all three breakers",
+      "why": "The door can still be checked after one or two breakers are on.",
+      "painted": false
+    },
+    {
+      "level": "l1_station",
+      "where": "deep/game/levels/l1_station/layout.py:417",
+      "old": "Interlocked while the pumps settle",
+      "new": "Clear the pump hall first",
+      "why": "The fight unlocks the boiler room, so waiting will not help.",
+      "painted": false
+    },
+    {
+      "level": "l1_station",
+      "where": "deep/game/levels/l1_station/layout.py:157",
+      "old": "Find a way to bring the power back",
+      "new": "Restore power to the winch",
+      "why": "Keeps the bargain with Tully in view.",
+      "painted": false
+    },
+    {
+      "level": "l1_station",
+      "where": "deep/game/levels/l1_station/layout.py:415",
+      "old": "The shaft door is frozen shut. Try the boiler room, under the main switch",
+      "new": "Use the boiler below the main switch to thaw the shaft door",
+      "why": "Puts the job first and keeps the landmark.",
+      "painted": false
+    },
+    {
+      "level": "l1_station",
+      "where": "deep/game/levels/l1_station/l1_station.gd:51",
+      "old": "The shaft door is thawing. Follow the voice down",
+      "new": "Go through the shaft door and follow the voice",
+      "why": "Names the way back from the boiler.",
+      "painted": false
+    },
+    {
+      "level": "l1_station",
+      "where": "deep/game/levels/l1_station/l1_station.gd:61",
+      "old": "The pump hall has the main switch, past the overlook",
+      "new": "Throw the main switch in the pump hall past the overlook",
+      "why": "Gives the player the action and both landmarks.",
+      "painted": false
+    },
+    {
+      "level": "l1_station",
+      "where": "deep/game/levels/l1_station/l1_station.gd:63",
+      "old": "%s more to go",
+      "new": "Throw %s",
+      "why": "The counter already supplies the number and the noun.",
+      "painted": false
+    },
+    {
+      "level": "l1_station",
+      "where": "deep/game/levels/l1_station/l1_station.gd:63",
+      "old": "Two breakers",
+      "new": "two more breakers",
+      "why": "Fits the new counter after the first switch.",
+      "painted": false
+    },
+    {
+      "level": "l1_station",
+      "where": "deep/game/levels/l1_station/l1_station.gd:63",
+      "old": "One breaker",
+      "new": "one more breaker",
+      "why": "Fits the new counter after the second switch.",
+      "painted": false
+    },
+    {
+      "level": "l1_station",
+      "where": "deep/game/levels/l1_station/l1_station.gd:75",
+      "old": "Something heard that. Hold the pump hall",
+      "new": "Hold the pump hall",
+      "why": "Let the answering knock do the frightening bit.",
+      "painted": false
+    },
+    {
+      "level": "l1_station",
+      "where": "deep/game/levels/l1_station/texts.py:21",
+      "old": "Lit the lamp at dusk as always. Took my bearing off the north star, as always.",
+      "new": "Lit the lamp at dusk. Took my usual bearing off the North Star.",
+      "why": "Keeps the keeper’s routine and saves the repetition for the next line.",
+      "painted": false
+    },
+    {
+      "level": "l1_station",
+      "where": "deep/game/levels/l1_station/texts.py:10",
+      "old": "There's a pump somewhere under us and after a month you breathe along with it. Everybody does. You can hear the whole dormitory doing it.",
+      "new": "After a month you breathe in time with the pump. You can hear the whole dormitory doing it.",
+      "why": "Gets to the sound of the sleepers sooner.",
+      "painted": false
+    },
+    {
+      "level": "l1_station",
+      "where": "deep/game/levels/l1_station/texts.py:20",
+      "old": "Winch man's tally",
+      "new": "Winchman's tally",
+      "why": "Uses the usual British spelling for the job.",
+      "painted": false
+    },
+    {
+      "level": "l1_station",
+      "where": "deep/tools/kit/art.py:250",
+      "old": "and a sit down.",
+      "new": "and a sit-down.",
+      "why": "Hyphenates the noun within the same 420 px line.",
+      "painted": true
+    },
+    {
+      "level": "l1_station",
+      "where": "deep/tools/kit/art.py:467",
+      "old": "Thursdays, mess hall.",
+      "new": "Thursdays, canteen.",
+      "why": "Points the choir at the room on the signs within the 230 px slip.",
+      "painted": true
+    },
+    {
+      "level": "l1_station",
+      "where": "deep/tools/kit/art.py:535",
+      "old": "CREW ....... 0",
+      "new": "CREW ....... ?",
+      "why": "A failed count keeps the five survivors possible in the same screen space.",
+      "painted": true
+    },
+    {
+      "level": "l1_station",
+      "where": "deep/tools/world/textures.py:166",
+      "old": "say goodnight",
+      "new": "say hello",
+      "why": "The first line runs to about 520 px on a 512 px square and hello still works as an echo.",
+      "painted": true
+    },
+    {
+      "level": "l2_workings",
+      "where": "deep/game/levels/l2_workings/play.py:55",
+      "old": "Three fuses missing",
+      "new": "Check the lift fuses",
+      "why": "The slots show the real count even when the lift has power.",
+      "painted": false
+    },
+    {
+      "level": "l2_workings",
+      "where": "deep/game/levels/l2_workings/play.py:55",
+      "old": "Fit the fuse",
+      "new": "Fit the lift fuses",
+      "why": "One use fits every fuse in hand.",
+      "painted": false
+    },
+    {
+      "level": "l2_workings",
+      "where": "deep/game/levels/l2_workings/play.py:76,77",
+      "old": "Start the drill",
+      "new": "Switch the drill on or off",
+      "why": "Both switches also stop a running drill.",
+      "painted": false
+    },
+    {
+      "level": "l2_workings",
+      "where": "deep/game/levels/l2_workings/play.py:165",
+      "old": "Go down",
+      "new": "Take the lift down",
+      "why": "Matches the objective and the Station Nine lever.",
+      "painted": false
+    },
+    {
+      "level": "l2_workings",
+      "where": "deep/game/levels/l2_workings/play.py:171",
+      "old": "Let the load go",
+      "new": "Swing the load",
+      "why": "The suspended skip sweeps the floor and swings back.",
+      "painted": false
+    },
+    {
+      "level": "l2_workings",
+      "where": "deep/game/levels/l2_workings/quiet.py:43",
+      "old": "Full, and coupled. The Switchyard has an engine",
+      "new": "Use the Switchyard engine to move the trucks",
+      "why": "Keeps the engine clue and uses the drivers’ word for the load.",
+      "painted": false
+    },
+    {
+      "level": "l2_workings",
+      "where": "deep/game/levels/l2_workings/l2_workings.gd:15",
+      "old": "One more fuse",
+      "new": "Find one more fuse",
+      "why": "Gives the next action after fitting two.",
+      "painted": false
+    },
+    {
+      "level": "l2_workings",
+      "where": "deep/game/levels/l2_workings/l2_workings.gd:15",
+      "old": "Two more fuses",
+      "new": "Find two more fuses",
+      "why": "Keeps both counter states parallel.",
+      "painted": false
+    },
+    {
+      "level": "l2_workings",
+      "where": "deep/game/levels/l2_workings/anselm.gd:40",
+      "old": "Send him up to the Kettle",
+      "new": "Tell Anselm about the Kettle",
+      "why": "Makes the invitation sound like help.",
+      "painted": false
+    },
+    {
+      "level": "l2_workings",
+      "where": "deep/game/levels/l2_workings/anselm.gd:88",
+      "old": "Anselm will find his own way up",
+      "new": "Anselm is on his way to the Kettle",
+      "why": "Confirms the rescue instead of suggesting the player missed it.",
+      "painted": false
+    },
+    {
+      "level": "l2_workings",
+      "where": "deep/game/levels/l2_workings/play.py:192",
+      "old": "Put your hand flat on the back wall and wait. It is like holding somebody's wrist.",
+      "new": "Put your mug down. Count the seconds between ripples.",
+      "why": "Lets the reader notice the rhythm without naming a pulse.",
+      "painted": false
+    },
+    {
+      "level": "l2_workings",
+      "where": "deep/game/levels/l2_workings/play.py:140",
+      "old": "I am asked once a week to do something about the thump.\\n\\nPump Four has not turned since I took it apart. Pumps One to Three make a whine, not a thump. I have written this down so that when somebody asks again I can hand them the paper.",
+      "new": "Pump Four has not turned since I took it apart. One to Three whine. They do not thump.\\n\\nNext time somebody asks, give them this sheet.",
+      "why": "Keeps Orme’s irritation and leaves room for his excuse about the tide.",
+      "painted": false
+    },
+    {
+      "level": "l2_workings",
+      "where": "deep/game/levels/l2_workings/play.py:57",
+      "old": "East Face have one, because their rig blew theirs. Timber have one, because Timber will take anything that is not nailed down. Orme has one in the Sump and will not say why.",
+      "new": "East Face took one for the rig. Timber Store took one because it wasn't nailed down. Orme has the third in the Sump and will not say why.",
+      "why": "Keeps all three locations in order and matches the Timber Store sign.",
+      "painted": false
+    },
+    {
+      "level": "l2_workings",
+      "where": "deep/game/levels/l2_workings/signs.py:59",
+      "old": "Issued against signature.",
+      "new": "Sign for your tape.",
+      "why": "Gives the foreman a shorter line on the 512 px notice.",
+      "painted": true
+    },
+    {
+      "level": "l2_workings",
+      "where": "deep/game/levels/l2_workings/quiet.py:50",
+      "old": "Bolted on the Sump side",
+      "new": "Take the Sump fuse first",
+      "why": "The bolt stays locked even on the Sump side until the fuse is taken.",
+      "painted": false
+    },
+    {
+      "level": "l3_cisterns",
+      "where": "deep/game/levels/l3_cisterns/play.py:7",
+      "old": "Reach Vance's laboratory, above the pools",
+      "new": "Climb to Vance's laboratory above the Middle Pool",
+      "why": "Uses Tully’s landmark and tells the player to climb.",
+      "painted": false
+    },
+    {
+      "level": "l3_cisterns",
+      "where": "deep/game/levels/l3_cisterns/l3_cisterns.gd:65",
+      "old": "Take her tuning fork",
+      "new": "Take Vance's tuning fork",
+      "why": "Names the owner just as two voices have become hard to tell apart.",
+      "painted": false
+    },
+    {
+      "level": "l3_cisterns",
+      "where": "deep/game/levels/l3_cisterns/play.py:134",
+      "old": "The tall ones have no eyes. They have never needed them.\\n\\n3. Leave the pale ones be. They are tidying.",
+      "new": "The tall ones hunt by ear.\\n\\n3. Keep clear of the pale ones. They are tidying.",
+      "why": "Explains the wind trick and warns that wardens can still attack.",
+      "painted": false
+    },
+    {
+      "level": "l3_cisterns",
+      "where": "deep/game/levels/l3_cisterns/play.py:135",
+      "old": "It jumps between things standing in water. Do not be a thing standing in water.",
+      "new": "The spark jumps four metres from one thing to the next. Eight if the first thing is wet.",
+      "why": "The lance chains between enemies even on dry ground and cannot jump back to Marlow.",
+      "painted": false
+    },
+    {
+      "level": "l4_fever",
+      "where": "deep/game/levels/l4_fever/play.py:103",
+      "old": "Three amber lamps hold the gate shut",
+      "new": "Heal the gardens, nursery and canal. Watch the lamps above the gate",
+      "why": "The lamps show progress and the nursery needs soothing.",
+      "painted": false
+    },
+    {
+      "level": "l4_fever",
+      "where": "deep/game/levels/l4_fever/l4_fever.gd:168",
+      "old": "The wardens are coming too",
+      "new": "Head into the hall with the wardens",
+      "why": "Gives a direction without asking the player to follow escorts who follow them.",
+      "painted": false
+    },
+    {
+      "level": "l4_fever",
+      "where": "deep/game/levels/l4_fever/l4_fever.gd:239",
+      "old": "Two amber lamps left",
+      "new": "Heal two more areas. Two lamps are still amber",
+      "why": "Counts the jobs without suggesting that the lamps are targets.",
+      "painted": false
+    },
+    {
+      "level": "l4_fever",
+      "where": "deep/game/levels/l4_fever/l4_fever.gd:239",
+      "old": "One amber lamp left",
+      "new": "Heal the last area. One lamp is still amber",
+      "why": "Covers either a fight or the quiet nursery.",
+      "painted": false
+    },
+    {
+      "level": "l4_fever",
+      "where": "deep/game/levels/l4_fever/l4_fever.gd:239",
+      "old": "Back to the hall. The gate is waking",
+      "new": "Return to the Breathing Hall",
+      "why": "Uses the zone name for the journey back.",
+      "painted": false
+    },
+    {
+      "level": "l4_fever",
+      "where": "deep/game/levels/l4_fever/l4_fever.gd:332",
+      "old": "Hold until the gate lets go",
+      "new": "Defend the hall until the gate opens",
+      "why": "Names the fight and the exit.",
+      "painted": false
+    },
+    {
+      "level": "l4_fever",
+      "where": "deep/game/levels/l4_fever/play.py:112",
+      "old": "The gate is letting go",
+      "new": "Go through the gate",
+      "why": "The last wave is over and the marker now points through the gate.",
+      "painted": false
+    },
+    {
+      "level": "l4_fever",
+      "where": "deep/game/levels/l4_fever/fever_node.gd:81",
+      "old": "%d feeder%s left",
+      "new": "Break %d more feeder%s",
+      "why": "Preserves both number forms and allows a melee hit.",
+      "painted": false
+    },
+    {
+      "level": "l4_fever",
+      "where": "deep/game/levels/l4_fever/fever_node.gd:52",
+      "old": "Burn it out",
+      "new": "Burn out the node",
+      "why": "Matches the objective when the centre opens.",
+      "painted": false
+    },
+    {
+      "level": "l4_fever",
+      "where": "deep/game/levels/l4_fever/play.py:237",
+      "old": "The amber was never hers.\\n\\nIt was asleep in the first core we took, a seed in a scab, and we drilled straight through the scab. Everything it has grown since, it has grown along our holes.\\n\\nSo there is a root, and it is where the drill is. Take that out and I believe she can do the rest. I have watched her close a wound the size of a church.",
+      "new": "Red amber is her blood, clotted hard enough to blunt a drill.\\n\\nThe infection came in through our boreholes. It leads back to the drill.\\n\\nPull the drill out and I think she can do the rest. I've seen her close a wound the size of a church.",
+      "why": "Restores the distinction between her blood and the infection while keeping Vance’s evidence.",
+      "painted": false
+    },
+    {
+      "level": "l4_fever",
+      "where": "deep/game/levels/l4_fever/play.py:167",
+      "old": "Not Hers",
+      "new": "The First Core",
+      "why": "The old secret title repeats the discarded claim about amber.",
+      "painted": false
+    },
+    {
+      "level": "topside",
+      "where": "deep/game/levels/topside/topside_nellie.gd:117",
+      "old": "Haul (the water is going out)",
+      "new": "Wait for the water to rise",
+      "why": "Hauling on the ebb cannot move the boat.",
+      "painted": false
+    },
+    {
+      "level": "topside",
+      "where": "deep/game/levels/topside/play.py:8",
+      "old": "Show her the sun from the lighthouse, and stop the drill on the west hill",
+      "new": "Turn the lighthouse lens to the sun. Stop the west hill drill",
+      "why": "Names both jobs in short beats.",
+      "painted": false
+    },
+    {
+      "level": "topside",
+      "where": "deep/game/levels/topside/play.py:88",
+      "old": "Not while they are here",
+      "new": "Clear the drill site first",
+      "why": "Names the condition that unlocks the drill.",
+      "painted": false
+    },
+    {
+      "level": "topside",
+      "where": "deep/game/levels/topside/topside.gd:5",
+      "old": "Something is crying on the saddle, below the crater",
+      "new": "Follow the cries below the crater",
+      "why": "Keeps the sound and drops the map term.",
+      "painted": false
+    },
+    {
+      "level": "topside",
+      "where": "deep/game/levels/topside/topside_blowhole.gd:45",
+      "old": "Go down with her breath",
+      "new": "Climb down the rope",
+      "why": "Names the action during the short safe interval.",
+      "painted": false
+    },
+    {
+      "level": "topside",
+      "where": "deep/game/levels/topside/topside_blowhole.gd:104",
+      "old": "Shut tight. The drill hurts her, and she has not seen the sun",
+      "new": "Stop the west hill drill and turn the lighthouse lens",
+      "why": "Names both unfinished jobs without assuming an order.",
+      "painted": false
+    },
+    {
+      "level": "topside",
+      "where": "deep/game/levels/topside/topside_blowhole.gd:105",
+      "old": "Shut tight. The drill hurts her",
+      "new": "Stop the drill on the west hill",
+      "why": "Matches the remaining objective.",
+      "painted": false
+    },
+    {
+      "level": "topside",
+      "where": "deep/game/levels/topside/topside_blowhole.gd:105",
+      "old": "Shut tight. She has not seen the sun",
+      "new": "Turn the lighthouse lens to the sun",
+      "why": "Points to the remaining job.",
+      "painted": false
+    },
+    {
+      "level": "topside",
+      "where": "deep/game/levels/topside/topside_blowhole.gd:107",
+      "old": "You need a rope for this",
+      "new": "Fetch the rope by the campfire",
+      "why": "Gives a player who missed the rope a way back to it.",
+      "painted": false
+    },
+    {
+      "level": "topside",
+      "where": "deep/game/levels/topside/topside_blowhole.gd:109",
+      "old": "Something is crying on the path behind you",
+      "new": "Follow the cries to the fallen mast",
+      "why": "Works whichever way the player is facing.",
+      "painted": false
+    },
+    {
+      "level": "topside",
+      "where": "deep/game/levels/topside/play.py:73",
+      "old": "The company does not need a light here any more. There are no rocks left for a ship to hit. I have not told them there were never any rocks.",
+      "new": "Head office say we can put the light out. No rocks left, they say.\\n\\nThere never were any rocks.",
+      "why": "Makes the mistake Halden’s and saves the keeper’s last line.",
+      "painted": false
+    },
+    {
+      "level": "topside",
+      "where": "deep/game/levels/topside/play.py:74",
+      "old": "The whole island, cut by somebody who can never have seen it from the air. The bay. The long back of the hill. The two horns at the north end.\\n\\nIn the middle, where the crater is, they have carved an eye.\\n\\nIt is shut. Under it is a row of small people, holding hands, and none of them looks worried.",
+      "new": "The island from above. The bay, the long hill, the two horns to the north.\\n\\nWhere the crater is, a closed eye. Under it a row of people holding hands.\\n\\nNobody looks worried.",
+      "why": "Leaves the reader with the small, reassuring detail.",
+      "painted": false
+    },
+    {
+      "level": "topside",
+      "where": "deep/game/levels/topside/play.py:73",
+      "old": "Keeper's log, the last page",
+      "new": "Keeper's log, the lighthouse",
+      "why": "Leaves room for the later bearing in the Station Nine keeper’s last entry.",
+      "painted": false
+    }
+  ],
+  "mismatches": [
+    "Station Nine — The table omits the live breaker count, main switch directions, pump hall defence and thawed door objective in deep/game/levels/l1_station/l1_station.gd:51–75. The 19 written entries agree.",
+    "Station Nine — The kit list condenses the rota and screen punctuation. It omits the poster footer ‘Going further down, for you.’, the Fizz Hopper machine, switch labels, dial names, SECTION A-A, crate labels and Vance’s open sketchbook. See deep/tools/kit/art.py:133–134, 465–475, 508–589 and 644–654. The placed incident board is 152, not the separate kit design showing 000.",
+    "The Workings — The shared list omits the noticeboard and the Pump Four placard on the dismantled machine (deep/game/levels/l2_workings/parts.py:452). The latter credits Orme and says ‘It is Pump Four, five levels down.’ The listed sign_stake_smile is absent from the current build. All five thermometers also say ROCK TEMPERATURE and carry degree marks.",
+    "The Workings — ‘Push’ exists in quiet.py:43 but the barrier removes its prompt as soon as the Switchyard is solved (barrier.gd:_gone). The locked hint is the instruction players actually see. The lift lever also goes down twice.",
+    "The Cisterns — The two numbered secrets match the difficulty list, in reverse order to the text list. ‘HIGH WATER’ appears four times as specified. The draft omits graph ticks 0, 36, 72, 108, chart numbers and the kit desk and sketchbook writing in deep/tools/kit/art.py:644–709. ‘Strike the fork (or anything)’ overstates cistern_answer.gd, which listens for an interaction.",
+    "The Cisterns — The title is Kit’s kite but deep/game/core/level/pickup.gd:51 lowercases the entire title, giving ‘Take kit's kite’. Preserve Kit’s capital in this generated prompt. A title-only replacement cannot do that.",
+    "The Fever — The seven local notices agree. The draft omits the shared 152 board, ‘LOOK DOWN!’ and ‘RED AMBER’ posters placed in deep/game/levels/l4_fever/works.py:89. The older introduction calls for three burns. The nursery is now soothed.",
+    "Topside — The draft omits the SERVICE TUNNEL sign, gas warning and open sketchbook (buildings.py:229, wild.py:138, camp.py:74). The haul counter also shows 2 of 3. The five suggested extra spoken lines are absent from script.json and were not treated as written copy.",
+    "Across levels — The drafts only partly cover shared Read, Play recording, Throw switch, Work at the bench, door states, Hold and Take prompts, pickup amounts, hidden-place counts and save notices. The weapon titles are Spanner, Rivet gun, Breacher, Grapple and Arc lance. The automatic pickups are Rivets, Shells, Injector, Flare and Red amber. No substantive differences found between the collected written log bodies and the current scenes."
+  ],
+  "continuity": [
+    "Counting method — One entry per distinct level field, log with heading, recording with title, runtime message template or lettered artwork. Repeated placements, names substituted into Talk, shared engine UI and incidental stock packaging are not separate entries. The Station Nine counter uses three source fragments. The shared chalk edit is counted once under Station Nine. Source strings retain literal backslash escapes for direct substitution.",
+    "Station Nine — 103 reviewed (33 level fields, 21 logs and recordings, 4 live objectives, 41 signs and marks, 4 other designs covering controls, screens, vending and sketchbook). The Workings — 100 (31 fields, 17 logs and recordings, 10 live messages, 26 local designs and 16 shared ones).",
+    "The Cisterns — 52 reviewed (19 fields, 12 logs and recordings, 4 live objectives, title reveal, 14 pictures and 2 kit groups). The Fever — 44 (20 fields, 6 logs, 8 live messages, 10 signs). Topside — 52 (20 fields, 6 logs, 7 live objectives, 15 prompt templates, photo inscription and 3 shared designs).",
+    "Route — deep/game/core/game.gd:16–22,187–190 still advances directly from Station Nine to the Workings, the Cisterns, the Fever and the Engine. PEOPLE.md requires the Kettle and Heights, Topside after the Eye, then the Garden after the Fever. The current list skips Biscuit’s rescue before the truce. Check this again after integration.",
+    "People — PEOPLE.md makes Biscuit a baby warden named by Marlow on Topside. The five people get home even if Dobbs and Anselm are missed. The ship file and poster say 41 and pictures.py:169 draws 14 + 14 + 13. The diagnostic zero reads as a death count. No gender assigned to Marlow or contraction in Tully’s lines found.",
+    "Station Nine — The shore change is 2.9 m, consistent with Tully’s rounded three. Topside measures a different post against a hill. Reception’s 152 matches the announcement. The nine-second beat briefly becomes six after blasting on day 40, so the absolute chalk claim works as an earlier observation. The noticeboard’s nine-minute tide table cannot time the Cisterns.",
+    "Workings — The sign, log and recording agree on 4.0 to 3.0 m, with 3.6 on Wednesday. The 13 pairs at 5.50 m intervals match Tully’s 26 arches. Orme’s tag and Tully agree on eleven years. Read the plank and ‘Orme stopped it Tues’ as old writing. Orme’s official placard on the pump conflicts with his private letter in a plausible company cover-up.",
+    "Workings — Hide the board prompt once powered and use the remaining count when empty. _fit installs every carried fuse. The two-way drill wording should ideally alternate Start and Stop. The Kettle hoist needs kettle_hoist, with no setter found in the current game scripts. Anselm’s knock needs l2_store_quiet. ‘Out of order’ and the breath line give no recovery instruction.",
+    "Cisterns — Both half tides are 18 seconds. The fork is A at 440 Hz and the pipe answers a fifth down. There are forks at the pipe before the laboratory pickup. The wall requires one held strike and waits for the pulse itself, despite the final recording’s repeated nine-second instruction. The chart and day 103 agree on 40 km. The lance chains 4 m or 8 m from a wet enemy (deep/game/core/weapons/beam.gd:6–7,132–144).",
+    "Fever — The tin is undated apart from ‘Day 6 in here’. Petrie is already lost in Dunmore’s shift 31 recording and the lift log. Establish the tin as earlier if it is his. Vance died in the Cisterns five months before arrival. Her pinned note needs an earlier visit or a carrier. Its revised wording does not require her to have reached the drill.",
+    "Topside — Kit is 20. The bottle signed KIT (9) can be eleven years old, not evidence that Kit joined the crew aged nine. The relief bore is separate from the automatic rig. The kite appears regardless of keep_kite. Allow for its recovery by someone else if Marlow missed it.",
+    "Topside — Taking the rope late always sets both jobs again. Use remaining flags instead. The Nellie’s completion message can also displace the route objective. Keep it as a notice and restore the current job. Three rising-water hauls float the boat. The blowhole needs both jobs, then rope, rescue and inward breath.",
+    "Paint — Station Nine and Workings share chalk_goodnight. Its 512 px canvas starts at x=40 and has no auto-fit. THEY LEARN also nearly fills 1024 px. Keep the same line count. Workings notice bodies fit 90% of 512 px, wayfinding subtitles 86% of 768 px and heat notes 66% of 512 px. Fever notice bodies fit 90% of 640 px. Kit poster line and choir slip limits are recorded on their edits. Regenerate affected textures and rebuild generated scenes after accepting source changes."
+  ],
+  "spoilers": [
+    "No explicit identification of the island as alive in the placed pre-Eye writing. deep/game/levels/l3_cisterns/cistern_finale.gd:147–156 waits for cs_eye before setting revealed and showing LEVIATHAN.",
+    "Station Nine gives away the Pump Four discovery early. layout.py:348 places pump_four_dismantled in the service tunnel. deep/tools/kit/props_plant.py:88,169 uses label 3 on both intact and stripped pumps, which deep/tools/kit/art.py:509 maps to PUMP 4. Use an unnumbered spare in the tunnel and distinct plates on the running pumps. Changing the shared label alone would also erase the real clue.",
+    "Shared chalk_goodnight is close to the voice clue but still works as an echo. The Workings wrist comparison gives a much stronger steer towards a heartbeat. The proposed tea ripples preserve the observation.",
+    "Asset watch only — deep/tools/kit/art.py:861,893,922,934 includes a smiling island drawing, a real dog called BISCUIT, a breathing ceiling and a big-heart dream. The ready-made crew sets using those panels did not appear in the five build inventories. Keep the heart letter and breathing headline out of early rooms and give the photographed dog another name if used."
+  ],
+  "missing": [
+    "The nine puzzle scenes under deep/game/puzzles are absent. boiler, post_1, switchyard, post_2, cards, locks, lens, ring and rhythm have no final in-room instructions or staged hints to check. deep/game/world/puzzle_room.gd supplies a generic switch and Topside has its own lens crank. No numeric lock code was found.",
+    "The Cisterns — HERE is on the drift chart only. The placed cards include HELLO and PLEASE but lack the HERE card and the catch-up copies promised by deep/docs/PUZZLES.md for players who missed a listening post. Add them to the laboratory puzzle, keeping the words hidden at the earlier posts.",
+    "Topside — At the camp, give ‘Take the rope by the fire’ while topside_rope is unset. The zone currently has an empty objective. A small note on the kite could also explain the optional photograph, for example ‘Keep the string steep and steady. K.’"
+  ]
+}

@@ -9,5 +9,6 @@ shader_parameter/patches = null
 shader_parameter/healed = null
 shader_parameter/lanterns = null
 shader_parameter/wind = null
+shader_parameter/sick_mask = null
 shader_parameter/root = null
 shader_parameter/tip = null

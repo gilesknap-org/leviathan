@@ -78,8 +78,9 @@ class Play:
 def arrival(P):
     L = P.L
     L.start(-13, 25.05, 126.6, 0)
-    L.node("Ladder", (-13, 13.6, 123.9), 0, name="Rope", size=(1.1, 14.2, 1.5), rungs=False)
-    L.link((-13, 25.0, 125.6), (-13, 13.45, 122.0))
+    # It hangs off the lip of the ledge: walk on and you slide down it, let go of the keys and you hold on, turn round and you can climb back
+    L.node("Ladder", (-13, 13.6, 124.2), 180, name="Rope", size=(1.1, 11.9, 1.5), rungs=False)
+    L.link((-13, 25.0, 125.6), (-13, 13.45, 122.0), enemies=False)
     L.zone("Wake", (-22, 8, 86), (12, 50, 132), "", announce=False, ambience="body", music="silence")
     L.zone("Court", (-18, 8, 54), (18, 26, 86), "", announce=False, ambience="body", music="silence", objective="")
     L.zone("Mouth", (-6, 8, 30), (6, 16, 56), "", announce=False, ambience="body", music="calm")
@@ -128,7 +129,7 @@ def hub(P):
     # Relay Four
     L.zone("Relay", (30, -1, 15), (42, 6, 25), "Relay Four", ambience="station", music="silence")
     L.node("UpgradeBench", (33.2, 0, 21.0), 90, name="Bench"); L.checkpoint("RelaySave", 36, 0, 20, 90, size=(6, 3, 6), restore_health=70)
-    L.pickup("shells", 33.0, 0.98, 19.0, 6, name="RelayShells"); L.pickup("rivets", 39.4, 0.95, 20.2, 16, name="RelayRivets"); L.pickup("injector", 36.6, 0.79, 23.4, 1, name="RelayInjector")
+    L.pickup("shells", 33.0, 0.98, 19.0, 6, name="RelayShells"); L.pickup("rivets", 39.4, 0.95, 20.2, 16, name="RelayRivets"); L.pickup("injector", 35.5, 0.79, 23.0, 1, name="RelayInjector")
     L.log("LogWho", 35.2, 0.80, 23.0, "Telex, head office to Relay Four", TEXT["who"])
     L.log("LogSurvey", 34.4, 1.02, 16.9, "Site survey, first page", TEXT["survey"])
 
@@ -159,10 +160,8 @@ def nursery(P):
     L.checkpoint("NurseryDoor", -31, -13.0, -48.5, 0, size=(5, 4, 4))
     # One of the three is healed by kindness: the puzzle `rhythm` in the room at body.NERVE. Nothing hostile lives down here.
     x, y, z = body.NERVE
-    L.zone("Nerve", (x - 6, y - 1, z - 11), (x + 6, y + 8, z - 0.5), "", announce=False, ambience="body", music="silence")
     L.checkpoint("NerveSave", x, y, z + 3.5, 0, size=(5, 3, 3))
     L.node("ObjectiveMarker", (x, y + 1.5, z - 5), name="NerveMarker", active=False, when_flag="l4_hub", until_flag="l4_nursery")
-    L.mark("nerve", x, y, z - 3, kind="objective")
     for i, (px, py, pz, k, n) in enumerate(((-28.6, -14.1, -52.5, "flare", 3), (-19, -15, -62, "shells", 6), (-45.5, -15, -68, "rivets", 12), (-30, -15, -82, "injector", 1), (-46, -14.2, -86, "rivets", 12))):
         L.pickup(k, px, py + 0.05, pz, n, name=f"Nursery{i}", reach=False)
     L.secret("Crack", (-20, -16, -95.5), (-12, -11, -88.8), "Not Hers", reach=False); L.log("LogIri", -16.5, -15.15, -93, "Pinned under a stone, in Vance's hand", TEXT["iri"], reach=False); L.pickup("amber", -14.4, -15.15, -92.4, 3, name="CrackAmber", reach=False)

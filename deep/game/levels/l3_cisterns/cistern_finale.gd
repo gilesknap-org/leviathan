@@ -147,9 +147,18 @@ func reveal() -> void:
 	await Story.cutscene(&"cs_eye")
 	Game.set_flag(&"revealed")
 	var level := Game.level as Level
-	level.hud.show_title("LEVIATHAN")
 	eye.target = _player
-	await get_tree().create_timer(5.5, false).timeout
+	# One slow blink, and the name stands in the dark of it
+	var blink := create_tween()
+	blink.tween_interval(0.8)
+	blink.tween_property(eye, "open", 0.0, 0.9).set_trans(Tween.TRANS_SINE)
+	blink.parallel().tween_property(eye, "wake", 0.3, 0.9)
+	blink.tween_callback(level.hud.show_title.bind("LEVIATHAN"))
+	blink.tween_interval(4.0)
+	blink.tween_property(eye, "open", 1.0, 1.7).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	blink.parallel().tween_property(eye, "wake", 1.0, 1.5)
+	await blink.finished
+	await get_tree().create_timer(1.6, false).timeout
 	await _exhale()
 	level.finish()
 

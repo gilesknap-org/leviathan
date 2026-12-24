@@ -35,13 +35,13 @@ def pieces(rig):
     J[:3, 3] = K.JAW
     JL = np.diag([-1., 1, 1, 1]) @ J
     return [
-        Piece("body", M.body, 4300, [(np.eye(4), "skitter", body_weights)], lambda v: 1 + .9 * smoothstep(.2, .3, v[:, 1]),
-              M.relief, M.body_masks, chart=.12, keep=lambda v: .75 * smoothstep(.27, .33, v[:, 1]) * smoothstep(.2, .25, v[:, 2])),
+        Piece("body", M.body, 4560, [(np.eye(4), "skitter", body_weights)], lambda v: 1 + .9 * smoothstep(.2, .3, v[:, 1]),
+              M.relief, M.body_masks, chart=.12, keep=lambda v: .35 * smoothstep(.27, .33, v[:, 1]) * smoothstep(.2, .25, v[:, 2])),
         Piece("jaw", M.mandible, 420, [(J, "skitter", "jaw_r"), (JL, "skitter", "jaw_l")], 1.7, half, M.jaw_masks),
-        Piece("coxa", M.coxa, 60, legs("coxa"), .8, half),
+        Piece("coxa", M.coxa, 48, legs("coxa"), .8, half),
         Piece("femur", M.femur, 220, legs("femur"), 1.0, half),
         Piece("tibia", M.tibia, 180, legs("tibia"), 1.0, half),
-        Piece("tarsus", M.tarsus, 110, legs("tarsus"), 1.0, half),
+        Piece("tarsus", M.tarsus, 96, legs("tarsus"), 1.0, half),
         Piece("arm1", M.arm_upper, 180, [at("arm_upper_r"), at("arm_upper_l")], 1.0, half),
         Piece("arm2", M.arm_fore, 220, [at("arm_fore_r"), at("arm_fore_l")], 1.0, half),
         Piece("arm3", M.arm_scythe, 220, [at("arm_scythe_r"), at("arm_scythe_l")], 1.0, half),

@@ -24,6 +24,7 @@ func _ready() -> void:
 	_dress_rock()
 	_dress_water()
 	_dress_bone()
+	_dress_bulbs()
 	_dress_fork()
 	CisternThreads.dress(self)
 	super()
@@ -62,6 +63,10 @@ func _on_flag(id: StringName, value: Variant) -> void:
 			await get_tree().create_timer(0.5, false).timeout
 		await Story.cutscene(&"cs_lab")
 		Game.set_objective("Take her tuning fork")
+	elif id == &"l3_in_lab" and not Game.flag(&"puzzle_cards"):
+		Game.set_objective("Read Vance's word cards")
+	elif id == &"puzzle_cards" and not Game.flag(&"l3_found"):
+		Game.set_objective("Go through the threads")
 	elif id == &"l3_lake":
 		_finale.begin(player)
 
@@ -189,6 +194,28 @@ func _dress_bone() -> void:
 				node.material_override = bone
 			else:
 				(node as MeshInstance3D).set_surface_override_material(i, bone)
+
+## Vance's strings of lamps burn as warm as the rest of her light.
+func _dress_bulbs() -> void:
+	const PATH := "res://world/kit/string_lights.res"
+	var warm: ArrayMesh = null
+	for node: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false):
+		var many := (node as MultiMeshInstance3D).multimesh if node is MultiMeshInstance3D else null
+		var shape: Mesh = many.mesh if many else ((node as MeshInstance3D).mesh if node is MeshInstance3D else null)
+		if not shape or shape.resource_path != PATH:
+			continue
+		if not warm:
+			warm = shape.duplicate()
+			for i in warm.get_surface_count():
+				if warm.surface_get_material(i) == WorldMaterials.find("lamp_glass"):
+					var glass: ShaderMaterial = warm.surface_get_material(i).duplicate()
+					glass.set_shader_parameter("tint", Color("ffb45e"))
+					glass.set_shader_parameter("energy", 2.4)
+					warm.surface_set_material(i, glass)
+		if many:
+			many.mesh = warm
+		else:
+			(node as MeshInstance3D).mesh = warm
 
 ## Things to pick up that have a shape of their own.
 func _dress_fork() -> void:

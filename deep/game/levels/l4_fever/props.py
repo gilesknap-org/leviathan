@@ -120,11 +120,11 @@ def infant():
     return m
 
 
-def cilia(seed=5):
+def cilia(seed=5, name="cilia"):
     """A tuft of long hairs."""
-    g = np.random.default_rng(seed); m = solids.Mesh(); mat = MAT + "cilia"
-    for i in range(15):
-        a, r = i * 2.4, 0.34 * math.sqrt((i + 0.5) / 15); h = g.uniform(0.35, 0.85); f = g.uniform(0, 6.28); w = g.uniform(0.014, 0.024); b = g.uniform(0.05, 0.2)
+    g = np.random.default_rng(seed); m = solids.Mesh(); mat = MAT + name
+    for i in range(20):
+        a, r = i * 2.4, 0.36 * math.sqrt((i + 0.5) / 20); h = g.uniform(0.30, 0.80); f = g.uniform(0, 6.28); w = g.uniform(0.007, 0.013); b = g.uniform(0.06, 0.26)
         t = np.linspace(0, 1, 5); x = math.cos(a) * r + math.cos(f) * b * t ** 2; z = math.sin(a) * r + math.sin(f) * b * t ** 2
         k = np.array([-math.sin(f), 0, math.cos(f)]); c = np.stack([x, h * t, z], 1); wide = (w * (1 - t) ** 0.6 + 0.003)[:, None]
         v = np.concatenate([c - k * wide, c + k * wide]); idx = np.concatenate([[[j, j + 1, j + 5], [j + 1, j + 6, j + 5]] for j in range(4)])
@@ -132,9 +132,9 @@ def cilia(seed=5):
     return m
 
 
-def villi(seed=6):
+def villi(seed=6, name="cilia"):
     """A patch of short fat fingers."""
-    g = np.random.default_rng(seed); m = solids.Mesh(); mat = MAT + "cilia"
+    g = np.random.default_rng(seed); m = solids.Mesh(); mat = MAT + name
     for i in range(11):
         a, r = i * 2.4, 0.30 * math.sqrt((i + 0.5) / 11); h = g.uniform(0.10, 0.26) * (1.3 - r * 2); w = g.uniform(0.035, 0.055)
         T, A = np.meshgrid(np.linspace(0, 1, 5), np.linspace(0, 2 * math.pi, 7), indexing="ij"); q = w * (0.75 + 0.5 * np.sin(T * 2.6)) * np.sqrt(np.clip(1 - T ** 5, 0, 1))
@@ -158,6 +158,7 @@ if __name__ == "__main__":
     out = export.BUILD / "l4_fever/props.bin"
     blob = export.Blob(out)
     table = {f.__name__: blob.mesh(f()) for f in (feeder, node, valve, clot, cell, infant, cilia, villi, cups)}
+    table.update({n + "_sick": blob.mesh(f(name="cilia_sick")) for n, f in (("cilia", cilia), ("villi", villi))})
     blob.f.close()
     (out.parent / "props.json").write_text(json.dumps(table))
     print({k: sum(s["i"][1] // 12 for s in v) for k, v in table.items()}, "triangles")

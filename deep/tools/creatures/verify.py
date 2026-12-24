@@ -27,6 +27,10 @@ for o in bpy.data.objects:
         print(o.name, "tris", sum(len(p.vertices) - 2 for p in o.data.polygons), "dims", tuple(round(x, 3) for x in o.dimensions),
               "max infl", max((sum(g.weight > 0 for g in v.groups) for v in o.data.vertices), default=0))
 z, dist, yaw, scale = VIEW[cid]
+if cid == "corpse_miner":
+    # The poses share an origin; lay them out side by side.
+    for o, x in zip(sorted((o for o in bpy.data.objects if o.type == "MESH"), key=lambda o: o.name), (-1.5, 0, 1.5)):
+        o.location.x += x
 
 
 def play(name):
@@ -53,6 +57,18 @@ if "turn" in what:
         ims.append(stage.shoot())
     stage.sheet(ims, 3, out / f"{cid}_turnaround.jpg", 86)
     what.remove("turn")
+if what and what[0] == "close":
+    # close <clip> <time fraction> then any number of yaw,pitch,dist,x,y,z
+    f0, f1 = play(what[1]).frame_range
+    bpy.context.scene.frame_set(int(f0 + (f1 - f0) * float(what[2])))
+    cam = stage.setup((560, 480), 16, scale=scale)
+    ims = []
+    for v in what[3:]:
+        y, p, d, *t = map(float, v.split(","))
+        stage.aim(cam, t, d, y, p, 60)
+        ims.append(stage.shoot())
+    stage.sheet(ims, min(3, len(ims)), out / f"{cid}_close.jpg", 88)
+    what = []
 if what and what[0] == "strips":
     # One row of ten small frames per clip, for quick review.
     cam = stage.setup((212, 176), 4, scale=scale)
