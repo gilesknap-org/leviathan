@@ -7,7 +7,11 @@ signal struck(step: int)
 @export var spots: Array = []
 ## brass (Dr Vance's own instrument) or iron (what is left of the collar)
 @export var brass := false
-@export var enabled := true
+@export var enabled := true:
+	set(on):
+		enabled = on
+		for bar in _bars:
+			(bar as EngineLug).touch.enabled = on
 
 var _glow: Array[StandardMaterial3D] = []
 var _bars: Array[Node3D] = []
@@ -49,6 +53,7 @@ func _ready() -> void:
 		bar.add_child(sign_)
 		sign_.position.z = 0.075
 		_bars.append(bar)
+		bar.touch.enabled = enabled
 
 func strike(step: int, by_hand := false) -> void:
 	if Time.get_ticks_msec() < _ready_at:
@@ -58,7 +63,7 @@ func strike(step: int, by_hand := false) -> void:
 	light(step, 1.0)
 	Settings.rumble(0.15, 0.4, 0.1)
 	if by_hand:
-		var arsenal: Arsenal = Game.player.arsenal
+		var arsenal: Arsenal = (Game.level as Level).player.arsenal
 		if arsenal.current == &"spanner":
 			arsenal.hands.play_on(&"spanner", &"fire", 0.6)
 	if enabled:

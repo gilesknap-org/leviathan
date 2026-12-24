@@ -80,7 +80,7 @@ def east(L):
 
 def hub(L):
     L.zone("Control", (40, 20, -20), (52, 24, -8), "Control Deck", ambience="amb_station", set_flag="l5_control", music="calm"); L.zone("ControlOut", (31, 19.5, -22), (40, 26, -3.5), "", ambience="amb_heart", set_flag="l5_control")
-    L.checkpoint("ControlSafe", 43, 20, -10.5, 90, size=(5, 3, 4), restore_health=True)
+    L.checkpoint("ControlSafe", 43, 20, -10.5, 90, size=(5, 3, 4), restore_health=100.0)
     L.node("UpgradeBench", (50.4, 20, -17.2), -90, name="Bench"); L.log("Memo", 44.6, 20.95, -18.9, *T.MEMO, yaw=190)
     L.pickup("rivets", 49.4, 20.0, -9.0, 24); L.pickup("shells", 48.4, 20.0, -9.0, 8); L.pickup("injector", 51.0, 20.0, -11.2, 1); L.pickup("flare", 50.8, 20.0, -13.0, 2)
     L.zone("Stairs", (6, 3, -40), (32, 18, -20), "", ambience="amb_heart")
@@ -163,7 +163,7 @@ def boss(L):
 
 
 def wound(L):
-    w = H.WOUND; L.checkpoint("DrillDeck", *p3(rig(27, 5.5, 17.0)), yaw=60, size=(20, 3.4, 20), needs_flag="l5_brood_dead", restore_health=True); L.node("TriggerVolume", p3(rig(15.5, 0, 18.5)), name="WoundWatch", size=(9, 3.4, 9))
+    w = H.WOUND; L.checkpoint("DrillDeck", *p3(rig(27, 5.5, 17.0)), yaw=60, size=(20, 3.4, 20), needs_flag="l5_brood_dead", restore_health=100.0); L.node("TriggerVolume", p3(rig(15.5, 0, 18.5)), name="WoundWatch", size=(9, 3.4, 9))
     R = np.stack([S60, (0, 1, 0), E60], 1)
     yaw = yaw_to((0, 0, 0), -np.array([H.AXIS[0], 0, H.AXIS[2]])); pitch = 90 - 33
     # Local +Y runs up the bore
@@ -182,7 +182,8 @@ def way_out(L):
     a = "l5_answered"
     L.node("EngineLift", p3(rig(16.6, 6.2, 17.0)), name="HeartDraught", radius=2.6, height=25.5, speed=9.5, toss=(-5.5, 0, 2.5), needs_flag=a, streaks=220); L.link(p3(rig(17, 6, 17)), (9, 40, 3), kind="lift", enemies=False)
     L.node("EngineLift", (-29, 58, -128), name="HallDraught", radius=6.0, height=28.5, speed=10.0, toss=(-9.0, 0, -0.6), needs_flag=a, streaks=420); L.link((-27, 58, -126), (-44, 84, -130), kind="lift", enemies=False)
-    L.node("EngineRaft", (-72.6, 84.98, -133.2), name="Slab", mesh_name="Raft", size=(5.2, 0.3, 5.2), travel=(0, 23.0, 0), speed=2.9, on_board=True, needs_flag=a); L.link((-68, 85, -132.6), (-72.6, 108, -139.5), kind="raft", enemies=False)
+    L.node("EngineRaft", (-71.95, 84.98, -132.6), name="Slab", mesh_name="Raft", size=(5.2, 0.3, 5.2), travel=(0, 23.0, 0), speed=2.9, on_board=True, needs_flag=a); L.link((-68, 85, -132.6), (-72.6, 108, -139.5), kind="raft", enemies=False)
+    L.node("EngineLift", (-80, 80.2, -132), name="BellCatch", radius=6.0, height=7.5, speed=8.0, toss=(7.5, 0, -0.4), needs_flag=a, streaks=120)
     L.node("EngineLift", (HOLE[0], 104.5, HOLE[1]), name="CatchDraught", radius=8.4, height=22, speed=9.0, toss=(0, 0, 6.5), needs_flag=a, streaks=160)
     L.node("EngineLift", (HOLE[0], 125.0, HOLE[1]), name="LastDraught", radius=6.4, height=47.5, speed=17.0, toss=(-8.5, 0, 0), needs_flag=a, streaks=500); L.link(p3(bore(204, 6, 125.2)), (-78, 167.8, -174), kind="lift", enemies=False)
     for i, (p0, p1, y) in enumerate(((40, 47, 113.4), (98, 105, 117.2), (152, 158, 121.0))): L.link(p3(bore(p0 - 0.5, 11.6, y)), p3(bore(p1 + 0.5, 11.6, y)), both=True, kind="jump")

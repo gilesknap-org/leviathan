@@ -4,6 +4,8 @@ extends Level
 
 const LEFT: Array[String] = ["Shut off the three feed lines", "Two feed lines still open", "One feed line still open", "All feeds shut. Get down to the ring"]
 
+const SEA := 132.0
+
 ## Set by the picture tool.
 var viewing := false
 var heart: EngineHeart
@@ -185,6 +187,9 @@ func _brood_dead() -> void:
 	Game.set_flag(&"l5_brood_dead")
 	Music.set_state(&"silence")
 	Game.set_objective("Go to the wound")
+	# It may have died with the player already standing there
+	if ($Play/WoundWatch as TriggerVolume).overlaps_body(player):
+		_at_the_wound()
 
 # ---- the bore, the silence, the rhythm -----------------------------------------
 
@@ -273,6 +278,13 @@ func _said_go() -> void:
 # ---- the way out ----------------------------------------------------------------
 
 func _run_for_it(at_clock: float) -> void:
+	# Whatever still hides in the corners has other things to think about now
+	for zone: EncounterZone in find_children("*", "EncounterZone", true, false):
+		zone.monitoring = false
+		zone.done = true
+		for e in zone.get_children():
+			if e is Enemy:
+				e.queue_free()
 	Game.set_objective("Get out. Go up")
 	Music.set_theme(&"engine")
 	Music.set_state(&"combat")
@@ -294,6 +306,17 @@ func _last_draught() -> void:
 	escape.stop()
 	WorldFx.current.strength = 0.15
 	Game.set_objective("Down to the Nellie")
+
+## Over the cliff: the sea is kind this evening and puts them back by the rope.
+func _physics_process(_delta: float) -> void:
+	var at := player.global_position
+	# Inside the blowhole the wind sees to it
+	if _leaving or at.y > SEA + 1.0 or not Game.flag(&"l5_out") or not player.alive or Vector2(at.x + 66.0, at.z + 174.0).length() < 22.0:
+		return
+	Sfx.play(&"splash", player.global_position, 2.0)
+	player.velocity = Vector3.ZERO
+	player.global_position = ($Play/RopeUse as Node3D).global_position + Vector3(4.0, 0.8, 0.0)
+	player.reset_physics_interpolation()
 
 func _aboard() -> void:
 	if _leaving:

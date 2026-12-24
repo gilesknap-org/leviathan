@@ -107,7 +107,19 @@ func play(args: PackedStringArray) -> void:
 
 func _tick() -> void:
 	await get_tree().physics_frame
+	_hop()
 	clock += 1.0 / Engine.physics_ticks_per_second
+
+## The bot only walks. Where the way goes over a gap and on at the same height, jump it.
+func _hop() -> void:
+	if not bot.active or not player.motor.on_ground or bot.goal == Vector3.INF or bot._path.is_empty():
+		return
+	var ahead := (bot._path[0] - player.global_position) * Vector3(1, 0, 1)
+	if ahead.length() < 0.6 or bot._path[0].y < player.global_position.y - 1.2:
+		return
+	var from := player.global_position + ahead.normalized() * 0.55 + Vector3.UP * 0.4
+	if not player.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 1.6, Layers.WORLD)):
+		bot.tap("jump")
 
 func _wait(seconds: float) -> void:
 	var until := clock + seconds
@@ -126,6 +138,7 @@ func _grant(step: Array) -> void:
 		for e: Node in fight.get_children():
 			if e is Brood:
 				e.queue_free()
+		level.call(&"_brood_dead")
 	if step[0] == "!wound":
 		level.call(&"_hide", ["Trunk", "Shell"])
 
@@ -133,7 +146,7 @@ func _step(step: Array) -> void:
 	var goal: Vector3 = step[1]
 	bot.goal = goal
 	var time := 0.0
-	var best := INF
+	var spot := player.global_position
 	var stuck := 0.0
 	while not deaths:
 		await _tick()
@@ -142,16 +155,16 @@ func _step(step: Array) -> void:
 		var delta := 1.0 / Engine.physics_ticks_per_second
 		time += delta
 		var left := player.global_position.distance_to(goal)
-		if left < best - 0.3 or Game.in_combat():
-			best = minf(best, left)
+		# Stuck is not getting anywhere at all; a way round may lead away from the goal
+		if player.global_position.distance_to(spot) > 2.0 or Game.in_combat():
+			spot = player.global_position
 			stuck = 0.0
 		stuck += delta
 		if left < 2.4 and not Game.in_combat():
 			break
-		if stuck > 14.0:
-			print("WALK   STUCK at %s, %.1f m from '%s'; moved there" % [player.global_position.snapped(Vector3.ONE * 0.1), left, step[0]])
+		if stuck > 8.0:
+			print("WALK   STUCK at %s, %.1f m from '%s'; next corner %s; moved there" % [player.global_position.snapped(Vector3.ONE * 0.1), left, step[0], bot._path[0].snapped(Vector3.ONE * 0.1) if bot._path else null])
 			player.global_position = goal + Vector3.UP * 0.4
-			best = INF
 			stuck = 0.0
 		if time > 240.0:
 			print("WALK   gave up on '%s' after 240 s; hunting: %s" % [step[0], get_tree().get_nodes_in_group(&"enemy").filter(func(e: Enemy) -> bool: return e.alive and e.is_hunting()).map(func(e: Enemy) -> String: return "%s %s" % [e.name, e.global_position.snapped(Vector3.ONE)])])
@@ -188,6 +201,7 @@ func _brood() -> void:
 
 func _wound() -> void:
 	bot.goal = Vector3(12.6, 17, 7.3)
+	player.global_position = Vector3(18, 17.2, 9)
 	var pull: EnginePull = level.get_node("Play/ThePull")
 	var rhythm: EngineRhythm = level.get_node("Play/TheCollar")
 	var words: EngineWords = level.get_node("Play/Words")
@@ -202,12 +216,24 @@ func _wound() -> void:
 	player.global_position = Vector3(12.9, 17.05, 7.45)
 	var t0 := clock
 	Input.action_press(&"interact")
+	var told := false
+	var lost := 0
 	while pull.enabled and clock < t0 + 60.0:
 		await _tick()
 		_face(pull.global_position)
+		if player.interact.target != pull and clock > t0 + 0.2:
+			lost += 1
+		if not told and clock > t0 + 4.0 and pull.done < 0.05:
+			told = true
+			var eye := player.view.aim_origin()
+			var hit := player.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(eye, pull.use_point(), Layers.WORLD))
+			print("WALK   progress %.2f armed %s pressed %s held %s need %.2f" % [player.interact.progress, player.interact._armed, Input.is_action_pressed(&"interact"), pull._held, pull.hold_time])
+			at("  cannot hold it: %.2f m off, facing %.2f, controlled %s, target %s, blocked by %s at %.2f" % [eye.distance_to(pull.use_point()), player.view.forward().dot((pull.use_point() - eye).normalized()), player.controlled, player.interact.target, hit.collider if hit else null, hit.position.distance_to(pull.use_point()) if hit else 0.0])
 	Input.action_release(&"interact")
-	at("pulled in %.1f s, done %.2f" % [clock - t0, pull.done])
+	at("pulled in %.1f s, done %.2f, lost hold for %d ticks" % [clock - t0, pull.done, lost])
 	t0 = clock
+	if pull.enabled:
+		pull.done = 1.0
 	while not rhythm.active and clock < t0 + 60.0:
 		await _tick()
 	at("silence lasted %.1f s, beating %s" % [clock - t0, WorldFx.current.beating])
@@ -256,7 +282,7 @@ func _escape() -> void:
 			at("  way %2d after %3.0f s, water %.0f m below" % [next, clock - t0, player.global_position.y - escape.sea])
 			next += 1
 			since = clock
-		elif clock > since + 25.0:
+		elif clock > since + 16.0:
 			print("WALK   STUCK at %s on the way to %d %s" % [player.global_position.snapped(Vector3.ONE * 0.1), next, way[next]])
 			player.global_position = way[next] + Vector3.UP * 0.4
 			since = clock

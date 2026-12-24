@@ -40,7 +40,11 @@ class Engine(Level):
                 if good == 5: break
             if best[0] < 3: print(f"set {build.__name__} at ({x:.0f}, {y:.0f}, {z:.0f}): only {best[0]} of 5 points have floor")
             x, y, z = np.array([x, y, z]) + f * best[1]
-        super().set(build, float(x), float(y), float(z), yaw, seed, ground, **options)
+        n = len(self.pieces); super().set(build, float(x), float(y), float(z), yaw, seed, ground, **options)
+        # What a set laid on something at a fixed height goes down with whatever is under it
+        new = self.pieces[n:]; low = [p for p in new if p.get("drop")]
+        for p in new:
+            if low and "drop" not in p and "ride" not in p: p["ride"] = min(low, key=lambda q: math.hypot(p["pos"][0] - q["pos"][0], p["pos"][2] - q["pos"][2]))
 
     def settle(self):
         """What found no rock to stand on is inside a wall or over an edge: take it away, and what lay on it."""
@@ -71,11 +75,12 @@ class Engine(Level):
 
 
 def make():
-    L = Engine("l5_engine", "The Engine", seed=55, voxel=float(os.environ.get("L5_VOXEL", 0.25)))
-    L.settings["environment"] = "engine"
+    L = Engine("l5_engine", "The Engine", seed=55, voxel=float(os.environ.get("L5_VOXEL", 0.4)))
+    L.settings["environment"] = "cave"          # cold and dark: she is the one warm thing in it
     L.settings["rock"] = HERE + "engine_rock"
     L.settings["fx"] = dict(interval=9.0, strength=0.9, breath_period=0.0, dust=0.5, thump_sound="thump_near", thump_db=-3.0)
     L.settings["level"] = dict(theme="l5", first_objective="Go through")
+    for look, lo, hi in (("cistern", (-6, 46, -104), (46, 74, -64)), ("cistern", (-12, 22, 57), (12, 34, 90)), ("fever", (-52, 57, -152), (-6, 106, -106)), ("cistern", (-98, 78, -150), (-60, 126, -114)), ("workings", (-86, 102, -194), (-46, 150, -152)), ("fever", (-84, 4, -14), (-49, 24, 18))): L.look(look, lo, hi, 4.0)
     rock.rock(L); rock.way_out(L)
     import steel, escape, play, dress, aboard, views
     steel.build(L); escape.build(L); play.fill(L); dress.build(L); aboard.build(L); views.build(L)

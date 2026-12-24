@@ -3,6 +3,7 @@ class_name EngineLug extends StaticBody3D
 
 var step := 0
 var chime: EngineChime
+var touch: Interactable
 
 func _ready() -> void:
 	collision_layer = Layers.WORLD
@@ -14,7 +15,7 @@ func _ready() -> void:
 	shape.shape = box
 	shape.position.y = -0.08
 	add_child(shape)
-	var touch := Interactable.new()
+	touch = Interactable.new()
 	touch.verb = "Ring"
 	touch.extra_reach = 0.9
 	add_child(touch)

@@ -55,9 +55,9 @@ def _lost(s):
     for i in range(6): s.piece("boots", -1.5 + i * 0.42, 0.1, 180, loose=0.25)
     for i in range(6): s.piece("boots", -1.4 + i * 0.44, -0.4, 175, loose=0.4)
     s.piece("shelf", 1.9, 0.2, 0, loose=0)
-    for i in range(3): s.piece("helmet", 1.3 + i * 0.55, 0.16, 160, y=2.1, collide=False)
+    for i in range(3): s.piece("helmet", 1.3 + i * 0.55, 0.16, 160, y=2.1)
     for x, z, n in ((-1.0, -1.2, 5), (-1.5, -0.9, 3), (-0.6, -0.95, 2)):          # stacked like bowls
-        for i in range(n): s.piece("helmet", x, z, 160 + 25 * i, y=0.085 * i + (0.06 if i else 0), loose=0.1, tilt=(4, 3), collide=False)
+        for i in range(n): s.piece("helmet", x, z, 160 + 25 * i, y=0.085 * i + (0.06 if i else 0), loose=0.1, tilt=(4, 3), collide=True)
     s.on("crate_wood_small", 0.6, -1.3, 10, ("helmet", 0, 0, 180)); s.light("spot", 0.6, -1.3, 1.9, 0, -90, energy=3, reach=3, angle=28, color="ffd9a0", shadow="off"); s.piece("book", 0.0, -0.9); s.piece("chair", -0.6, -1.4, 150)
 
 
@@ -104,8 +104,9 @@ def drill(L):
     for r, l, y, yaw, n in ((21.4, 6.3, 0, 60, "drill_pipe_stack"), (20.6, -6.5, 0, 60, "drill_pipe_stack"), (26.6, 7.0, 0, 150, "crate_steel"), (27.6, -6.6, 0, 60, "cable_reel"), (16.0, 7.1, 0, 60, "crate_wood_small"), (24.6, -7.2, 0, 60, "barrel_teal"), (25.3, -7.3, 0, 60, "barrel"), (28.2, 6.4, 0, 60, "gas_bottles"), (16.4, -7.0, 0, 200, "toolbox"), (14.4, -5.4, 0, 60, "crate_wood_small")): L.piece(n, *p3(rig(r, l, 17.0 + y)), yaw)
     L.piece("helmet", *p3(rig(26.6, 7.0, 17.83)), 40, collide=False); L.piece("papers", *p3(rig(26.8, 6.6, 17.83)), 80, collide=False); L.decal("stain", *p3(rig(17.4, 0, 17.05)), (4.5, 4.5)); L.decal("blood_pool", *p3(rig(15.2, 1.5, 17.05)), (2.2, 2.0)); L.decal("blood_drag", *p3(rig(25.4, -1.5, 17.05)), (1.2, 3.0)); L.decal("scorch", *p3(rig(23.6, 3.8, 17.05)), (2, 2))
     m = Mesh()                  # hoses and cables from the frame, hanging into the well and away under the deck
-    for k in range(9):
-        a = k * 0.7; r0 = 3.0; h = rig(21, 0, 17); s = h + np.array([r0 * math.cos(a), 0.02, r0 * math.sin(a)]); e = s * (1.0, 1, 1.0) + (0.4 * math.sin(a * 3), -3.5 - 1.4 * math.sin(a * 2), 0.4 * math.cos(a * 2)); m.tube("rubber" if k % 3 else "cable_red", [s + (0.7 * math.cos(a), 0.03, 0.7 * math.sin(a)), s, s + (0, -0.7, 0), e], 0.035 + 0.02 * (k % 2), 6)
+    for k in range(7):
+        a = 0.4 + k * 0.92; u = np.array([math.cos(a), 0, math.sin(a)]); t = np.array([-u[2], 0, u[0]]) * (1 if k % 2 else -1); s = rig(21, 0, 17.05) + u * 3.0; out = 1.1 + 0.7 * ((k * 5) % 3); drop = -2.6 - 1.5 * abs(math.sin(k * 2.2))
+        m.tube("rubber" if k % 3 else "cable_red", [s + u * (out + 0.5) + t * 2.4, s + u * out + t * 1.3, s + u * 0.55 + t * 0.2 + (0, 0.02, 0), s + (0, 0.13, 0), s - u * 0.22 + (0, -0.35, 0), s - u * 0.3 + (0, drop, 0)], 0.032 + 0.018 * (k % 2), 7)
     for l, z in ((-7.2, 0.2), (7.2, -0.2)):
         m.tube("rubber", [rig(27.6, l, 30), rig(25, l * 0.96, 24.5), rig(24, l * 0.98, 19.5), rig(25.2, l * 0.95, 17.1), rig(22.6, l * 0.8, 17.06)], 0.05, 7); m.tube("cable_yellow", [rig(27.6, l, 27), rig(23, l * 0.9, 21.5), rig(16.6, l * 0.4, 21.6)], 0.03, 6)
     L.mesh(m, solid=False, name="DrillHoses", far=90)

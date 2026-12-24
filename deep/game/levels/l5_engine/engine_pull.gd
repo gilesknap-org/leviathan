@@ -52,10 +52,11 @@ func _physics_process(delta: float) -> void:
 		_stuck = 0.0
 		var floor_ := 0.0
 		for c in CATCHES:
-			if done > c + 0.02:
+			if done >= c + 0.015:
 				floor_ = c + 0.02
 		done = move_toward(done, floor_, delta * 0.22)
-	hold_time = maxf(progress, 0.05) / maxf(done, 0.02)
+	# Never let the ring close by itself: that would count as used, and ask for a second press
+	hold_time = maxf(maxf(progress, 0.05) / maxf(done, 0.02), progress + 0.2)
 	_rig.slide(done * SLIDE)
 	if done >= 1.0:
 		enabled = false

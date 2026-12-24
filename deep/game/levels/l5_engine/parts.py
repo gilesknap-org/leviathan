@@ -123,8 +123,9 @@ def steps(a, b, width=1.6, rails="lr", rise=0.2, lip=0.35):
         o = s * e * width / 2
         m.beam("paint_yellow", a + o, b + o, (0.05, 0.28), up=s, grime=0.4)
         if ("l" if e < 0 else "r") in rails:
-            rail_run(m, [a + o, b + o], kick=False)
-            both(c, "steel", [a + o, b + o, b + o + (0, 1, 0), a + o + (0, 1, 0)], s)
+            g = a + (b - a) * min(1.1 / np.linalg.norm(b - a), 0.35)          # not from the first step: nobody hooks a hip on it coming round the foot
+            rail_run(m, [g + o, b + o], kick=False)
+            both(c, "steel", [g + o, b + o, b + o + (0, 1, 0), g + o + (0, 1, 0)], s)
     o = s * width / 2
     foot = a - f * 0.05
     v = [foot - o, foot + o, b + o, b - o]; up = np.cross(v[1] - v[0], v[3] - v[0]); up = up / np.linalg.norm(up) * np.sign(up[1])

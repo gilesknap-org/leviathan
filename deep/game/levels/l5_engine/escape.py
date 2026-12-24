@@ -88,7 +88,7 @@ def bell(L):
     m.rock("rock_wet", 1.0, (0, -0.75, 0), None, seed=5, detail=3, squash=(3.1, 0.8, 3.1)); m.cyl("rock_wet", 2.75, 0.32, (0, -0.32, 0), seg=22, bevel=0.1, wet=1.0)
     for k in range(26):
         a = k * 0.2417; m.tube(MAT + "g_teal", [(2.8 * math.cos(a), -0.25, 2.8 * math.sin(a)), (3.0 * math.cos(a), -0.9, 3.0 * math.sin(a)), (2.9 * math.cos(a), -1.5 - rng.random(), 2.9 * math.sin(a))], 0.03, 5)
-    out = Mesh(); out.merge(m, (-72.6, 85.0, -133.2)); L.mesh(out, solid=False, name="Raft")
+    out = Mesh(); out.merge(m, (-71.95, 85.0, -132.6)); L.mesh(out, solid=False, name="Raft")
 
 
 def arches(L):

@@ -44,8 +44,9 @@ uniform float healed = 0.0;
 float near(vec3 p, vec3 c, float r) { return smoothstep(r + 5.0, r - 3.0, distance(p, c)); }
 
 // tint of rock and skin, colour and strength of the light in the veins
-void region(vec3 p, out vec3 stone, out vec3 skin, out vec3 glow, out float energy, out float pattern) {
-	stone = mix(vec3(0.62, 0.42, 0.42), vec3(0.72, 0.50, 0.48), healed); skin = mix(vec3(0.60, 0.21, 0.22), vec3(0.95, 0.52, 0.50), healed);
+void region(vec3 p, out vec3 stone, out vec3 skin, out vec3 glow, out float energy, out float pattern, out float blood) {
+	blood = mix(0.42, 0.72, healed);
+	stone = mix(vec3(0.52, 0.46, 0.50), vec3(0.72, 0.56, 0.54), healed); skin = mix(vec3(0.46, 0.30, 0.37), vec3(0.95, 0.60, 0.58), healed);
 	glow = mix(vec3(1.0, 0.16, 0.06), vec3(1.0, 0.42, 0.32), healed); energy = mix(0.07, 0.30, healed) * life; pattern = 0.0;
 	float g = max(near(p, vec3(22.0, 58.0, -84.0), 27.0), smoothstep(53.0, 58.0, p.z));
 	stone = mix(stone, vec3(0.70, 0.86, 0.80), g); skin = mix(skin, vec3(1.0, 0.74, 0.66), g); glow = mix(glow, vec3(0.20, 0.95, 0.72), g); energy = mix(energy, 0.55, g); pattern = max(pattern, g);
@@ -55,6 +56,7 @@ void region(vec3 p, out vec3 stone, out vec3 skin, out vec3 glow, out float ener
 	stone = mix(stone, vec3(0.55, 0.92, 1.0), b); skin = mix(skin, vec3(0.50, 0.85, 0.95), b); glow = mix(glow, vec3(0.10, 0.75, 1.0), b); energy = mix(energy, 0.45, b); pattern = max(pattern, b * 0.7);
 	float w = smoothstep(108.0, 116.0, p.y) * smoothstep(-150.0, -156.0, p.z);
 	stone = mix(stone, vec3(1.05, 0.78, 0.60), w); skin = mix(skin, vec3(1.25, 0.90, 0.76), w); glow = mix(glow, vec3(1.0, 0.55, 0.22), w); energy = mix(energy, 0.30, w);
+	blood = mix(blood, 0.9, max(max(g, h), max(b, w)));
 }
 varying vec3 wpos;
 varying vec3 wnormal;
@@ -79,7 +81,7 @@ void fragment() {
 	float flesh = clamp(mask.g + flesh_bias, 0.0, 1.0);
 	float ground = smoothstep(0.55, 0.82, n.y + (mid.x - 0.5) * 0.35);
 
-	vec3 stone, skin, glow; float energy, pattern; region(wpos, stone, skin, glow, energy, pattern);
+	vec3 stone, skin, glow; float energy, pattern, blood; region(wpos, stone, skin, glow, energy, pattern, blood);
 	float grass = smoothstep(156.0, 160.0, wpos.y) * smoothstep(0.55, 0.85, n.y + (mid.y - 0.5) * 0.5);
 	vec3 albedo = vec3(0.0); vec3 wn = n; vec2 rh = vec2(0.8, 0.5);
 	if (ground < 0.98) {
@@ -131,7 +133,9 @@ void fragment() {
 	if (flesh > 0.01) {
 		vec2 frh;
 		vec3 fn = sample_nrh(flesh_nrh, pl, flesh_scale, n, 1.1, frh);
-		vec3 f = sample_color(flesh_albedo, pl, flesh_scale).rgb * skin * mix(0.6, 1.25, macro.z);
+		vec3 f = sample_color(flesh_albedo, pl, flesh_scale).rgb * mix(0.6, 1.25, macro.z);
+		// Wine, plum and near black, not raw red: the only warm thing in the room is what comes out of her
+		f = mix(vec3(dot(f, vec3(0.45, 0.35, 0.20))) * vec3(1.05, 0.88, 1.0), f, blood) * skin;
 		// Veins creep out first, the skin follows
 		float t = smoothstep(0.0, 1.0, clamp(flesh * 1.7 - (1.0 - frh.y) * 0.7 * (1.0 - flesh), 0.0, 1.0));
 		albedo = mix(albedo, f * mix(1.0, 0.75, wet), t);

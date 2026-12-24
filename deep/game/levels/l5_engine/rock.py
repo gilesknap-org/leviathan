@@ -84,6 +84,7 @@ def rock(L):
     L.tunnel([at(-82, 39.5, 8.0), (-46, 8.0, 5.6), (-52, 7.8, 5.0)], radius=2.3, stretch=1.2, flesh=1.0, wet=1.0)
     L.chamber((-65, 11.2, 2), (15, 8.5, 13), floor=5.4, flesh=1.0, wet=0.9)
     slab(L, -53.4, 7.8, 5, 3.2, 3.4, flesh=0.9); slab(L, -61, 8.0, 6.5, 2.6, 2.4, yaw=20, flesh=0.9); slab(L, -66.5, 8.3, 1.0, 2.9, 2.6, yaw=-15, flesh=0.9); slab(L, -60, 8.1, -4.2, 2.4, 2.2, yaw=40, flesh=0.9); slab(L, -73.5, 8.4, 5.5, 3.2, 3.4, yaw=10, flesh=0.9); slab(L, -68, 8.4, -7.4, 2.6, 2.2, flesh=0.9)
+    ramp(L, [(-59.4, 5.35, -0.6), (-54.0, 7.8, 1.2)], 2.6, thick=2.4, flesh=0.9); ramp(L, [(-75.6, 5.35, -2.2), (-70.4, 8.4, -6.6)], 2.6, thick=2.4, flesh=0.9)          # two ways out of the brine for whoever falls in
     L.shaft(-68.5, -11.5, 2.5, 8.2, 36, flesh=1.0, wet=0.8); L.tunnel([(-68.4, 34.2, -12.5), (-62, 34.2, -14.5), (-54, 34.2, -14.5), at(-107, 47, 34.2)], radius=2.0, stretch=1.2, flesh=1.0)
 
     # ---- Under the balcony, seen only when you look back from the bridge

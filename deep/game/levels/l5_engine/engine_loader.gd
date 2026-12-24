@@ -29,6 +29,25 @@ func _ready() -> void:
 	var dark := Build.paint("33383a", 0.8, 0.5)
 	Build.part(_body, Build.block(Vector3(3.0, 0.5, 2.6), 0.05), yellow, Vector3(0, 0.55, 0))
 	Build.part(_body, Build.block(Vector3(1.0, 0.9, 2.2), 0.05), yellow, Vector3(-0.9, 1.2, 0))
+	# The engine: louvres, a stack, a seat nobody has needed for weeks, a tank with a strap, a lamp
+	for k in 6:
+		Build.part(_body, Build.block(Vector3(0.05, 0.62, 0.2), 0.01), dark, Vector3(-1.42, 1.2, -0.85 + k * 0.34))
+	Build.part(_body, Build.block(Vector3(1.06, 0.07, 2.26), 0.02), dark, Vector3(-0.9, 1.67, 0))
+	Build.part(_body, Build.tube(0.07, 0.07, 0.9, 12), dark, Vector3(-0.6, 2.1, -0.8))
+	Build.part(_body, Build.tube(0.11, 0.08, 0.12, 12), dark, Vector3(-0.6, 2.55, -0.8))
+	Build.part(_body, Build.tube(0.22, 0.22, 0.95, 18), Build.paint("a03224", 0.2, 0.6), Vector3(-0.95, 1.9, 0.45), Vector3(90, 0, 0))
+	for z: float in [0.2, 0.7]:
+		Build.part(_body, Build.tube(0.235, 0.235, 0.05, 18), dark, Vector3(-0.95, 1.9, z), Vector3(90, 0, 0))
+	Build.part(_body, Build.block(Vector3(0.42, 0.08, 0.4), 0.03), dark, Vector3(-0.15, 1.35, 1.0))
+	Build.part(_body, Build.block(Vector3(0.07, 0.42, 0.4), 0.03), dark, Vector3(-0.37, 1.58, 1.0))
+	for z: float in [-1.42, 1.42]:
+		for x: float in [-1.2, -0.72, -0.24, 0.24, 0.72, 1.2]:
+			Build.part(_body, Build.block(Vector3(0.2, 0.3, 0.02), 0.005), dark, Vector3(x, 0.5, z), Vector3(0, 0, 30))
+	var lamp := Build.paint("fff0c8", 0.0, 0.3)
+	lamp.emission_enabled = true
+	lamp.emission = Color("ffe2a0")
+	lamp.emission_energy_multiplier = 3.0
+	Build.part(_body, Build.tube(0.13, 0.13, 0.08, 16), lamp, Vector3(-0.9, 1.35, -1.12), Vector3(90, 0, 0))
 	for x: float in [-0.1, 0.45, 1.0]:
 		Build.part(_body, Build.tube(0.24, 0.24, 2.5, 16), dark, Vector3(x, 1.03, 0), Vector3(90, 0, 0))
 	Build.part(_body, Build.tube(0.24, 0.24, 2.5, 16), dark, Vector3(0.2, 1.44, 0), Vector3(90, 0, 0))

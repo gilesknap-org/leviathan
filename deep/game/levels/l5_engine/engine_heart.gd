@@ -106,7 +106,7 @@ func _process(delta: float) -> void:
 		m.set_shader_parameter(&"hand_at", hand_at)
 	_rock.set_shader_parameter(&"life", life)
 	_rock.set_shader_parameter(&"healed", healed)
-	var warm := Color("ff5a30").lerp(Color("ff9a86"), healed)
+	var warm := Color("ff8450").lerp(Color("ffb49a"), healed)
 	for i in _lamps.size():
 		var share: float = LAMPS[i][3]
 		var late: float = (30.0 - LAMPS[i][2]) / 60.0
