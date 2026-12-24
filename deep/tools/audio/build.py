@@ -8,7 +8,7 @@ import sys
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 import dsp
 
-MODULES = ["weapons", "creatures", "steps", "world"]
+MODULES = ["weapons", "creatures", "steps", "world", "biscuit", "places"]
 
 
 def load() -> None:

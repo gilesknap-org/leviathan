@@ -202,6 +202,112 @@ def amb_heart(r):
     return s
 
 
+# ---- the lighter places. places and folk are imported late: they need the music module.
+
+@amb("The Kettle: stove, soup, a clock that is slightly wrong, washing-up, a chair. People are quiet.")
+def amb_kettle(r):
+    from folk import woodblock
+    from places import cup, domino, ladle, soup, stove
+    s = Stage(LEN)
+    s.lay(bed(r, lambda r: lp(noise(r, -1.6), 340)), -38)
+    s.lay(np.tile(stove(r, 0), 10)[:n_(LEN)] * 1.0, -33, .45, room=.4)
+    s.lay(np.tile(soup(r, 0), 12)[:n_(LEN)], -40, .3, room=.4)
+    s.lay(bed(r, lambda r: bp(noise(r, -1.0), 200, 1200)) * slow(r, .1, .5, 1)[:, None], -40)
+    for k in range(80):                                               # tick, tock, and every ninth one a shade late
+        x = woodblock(r, 1150 if k % 2 else 930, 1)
+        s.add(x, k * .9 + (.05 if k % 9 == 8 else 0), db(-50 - loud(x)), -.6, room=.6, dry=.7)
+    far(r, s, lambda r, k: cup(r, k % 6), 9, -38, {"room": .7}, sides=.7, cut=6000)
+    far(r, s, lambda r, k: ladle(r, k % 4), 4, -39, {"room": .7}, sides=.4, cut=5000)
+    far(r, s, lambda r, k: domino(r, k % 5), 4, -43, {"room": .8}, cut=5000)
+    far(r, s, lambda r, k: semis(src(f"50-rpg-sound-effects/OGG_creak{1 + k % 3}"), -2), 5, -44, {"room": .7}, cut=3000)
+    return s
+
+
+@amb("Halden Heights: a big painted cavern pretending to be the seaside. Recorded waves on a tired tannoy, bunting, bulbs, boards easing, a rope that knocks.")
+def amb_heights(r):
+    from folk import old_speaker
+    from places import bandstand_creak, gull, sea
+    s = Stage(LEN)
+    s.lay(bed(r, lambda r: lp(noise(r, -1.7), 300)), -36)
+    s.lay(bed(r, lambda r: bp(noise(r, -1.1), 220, 1500)) * slow(r, .1, .4, 1)[:, None], -36, cave=.3)
+    tape = np.tile(sea(r, 0)[:n_(24)] * _edge(n_(24), .4), 3)         # the "sea" is a 24 s tape, and you can hear the join
+    cry = np.zeros(n_(24))
+    for t, k in ((4.0, 1), (15.5, 4)):
+        g = gull(r, k)[:n_(2.4)]
+        cry[n_(t):n_(t) + len(g)] += g * .5
+    x = tape + np.tile(cry, 3)[:len(tape)]
+    s.lay(old_speaker(np.stack([x, np.roll(x, n_(.031))], 1), r, .002, 1.4, 350, 3300), -33, hall=.35, cave=.2)
+    h = np.zeros(n_(LEN))
+    t = np.arange(n_(LEN)) / SR
+    for k, a in ((2, 1), (4, .5), (6, .35), (10, .15)):
+        h += a * np.sin(TAU * 50 * k * t + k) * slow(r, .1, .6, 1)
+    s.lay(np.stack([h, np.roll(h, 411)], 1), -46)
+    flap = np.stack([seam(sum(np.pad(q := bp(white(.12, r), 250, 2600) * decay(.12, .06, .01) * r.uniform(.2, 1), (j := n_(u), max(0, n_(LEN + 1) - j - len(q))))[:n_(LEN + 1)] for u in np.sort(r.uniform(0, LEN + .8, 150))), LEN, 1) for _ in range(2)], 1)
+    s.lay(flap * slow(r, .2, .05, 1)[:, None], -42, hall=.4)
+    far(r, s, lambda r, k: bandstand_creak(r, k % 4), 9, -37, {"hall": .7}, cut=3000)
+    far(r, s, lambda r, k: mix((clunk(r, 380, .12, .06), 1), (clunk(r, 380, .12, .06), .5, .4)), 6, -43, {"cave": .8}, cut=2500)
+    far(r, s, drip, 7, -41, {"cave": .7})
+    return s
+
+
+@amb("The Arcade: a dozen cabinets asleep. Transformers, one looping its attract tune in the far corner, a relay, a penny settling.")
+def amb_arcade(r):
+    from places import arcade_wake, token
+    s = Stage(LEN)
+    s.lay(bed(r, lambda r: lp(noise(r, -1.6), 400)), -37)
+    t = np.arange(n_(LEN)) / SR
+    for f, p, l in ((100, -.7, -38), (150, .5, -42), (200, .1, -42), (300, -.3, -46), (400, .8, -47)):
+        x = (np.sin(TAU * f * t) + .4 * np.sin(TAU * 2 * f * t + 1) + .2 * np.sin(TAU * 5 * f * t)) * slow(r, .1, .5, 1)
+        s.lay(x, l, p, room=.3)
+    s.lay(np.tile(src("electric-buzz/buzz_0", trim=None), 400)[:n_(LEN)] * slow(r, .8, 0, 1) ** 4 * _edge(n_(LEN), .5), -47, .6, room=.4)
+    for k in range(6):
+        x = lp(arcade_wake(r, 2), 1500)
+        s.add(x, 5 + 12 * k, db(-45 - loud(x)), -.8, hall=.7, dry=.4)
+    far(r, s, lambda r, k: arcade_wake(r, k % 5), 4, -45, {"hall": .7}, cut=2000)
+    far(r, s, lambda r, k: token(r, k % 4), 3, -45, {"hall": .7}, cut=3500)
+    far(r, s, lambda r, k: clunk(r, 420, .08, .04), 11, -46, {"room": .8})
+    return s
+
+
+@amb("Topside at sunrise: sea all round, wind in long grass, larks, gulls over the water. No level-one storm left in it.")
+def amb_topside(r):
+    from places import grass_wind, gull, lark, sea
+    s = Stage(LEN)
+    n = n_(LEN)
+    for p, off in ((-.7, 0), (.7, 13)):                                 # 72 s is not a multiple of her 27 s breath, so the join is crossfaded
+        x = np.tile(sea(r, 0), 4)[n_(off):n_(off) + n_(LEN + 4)]
+        s.lay(lp(seam(x, LEN, 3.5), 3500), -33, p, hall=.15)
+    s.lay(bed(r, lambda r: bp(noise(r, -1.2), 160, 1000)) * slow(r, .13, .25, 1)[:, None] ** 1.3, -35)
+    for p in (-.8, .8):
+        g = np.tile(grass_wind(r, 0), 7)[:n_(LEN + 2.5)]
+        s.lay(seam(g, LEN, 2), -37, p)
+    far(r, s, lambda r, k: lark(r, k % 3), 6, -42, {"cave": .3}, sides=.8)
+    far(r, s, lambda r, k: gull(r, k % 6), 11, -38, {"cave": .5, "hall": .2}, cut=4500)
+    return s
+
+
+@amb("The Garden: air that hums in tune, leaves of something like silk, small glass sounds, grazing wardens a long way off. Holds only D, A, E and G, so it sits under garden_calm.")
+def amb_garden(r):
+    from places import garden_mote, lantern_snail, ribbon_fish
+    s = Stage(LEN)
+    n = n_(LEN)
+    t = np.arange(n) / SR
+    s.lay(bed(r, lambda r: lp(noise(r, -1.7), 320)), -39)
+    s.lay(bed(r, lambda r: bp(noise(r, -.9), 400, 3200)) * slow(r, .12, .2, 1)[:, None] ** 1.5, -39, hall=.3)
+    for m, p, l in ((50, 0, -40), (57, -.5, -41), (62, .5, -42), (69, -.2, -44), (74, .7, -46), (76, -.7, -48)):
+        f = round(440 * 2 ** ((m - 69) / 12) * LEN) / LEN
+        f2 = round(f * 1.004 * LEN) / LEN
+        x = (np.sin(TAU * f * t) + .6 * np.sin(TAU * f2 * t) + .15 * np.sin(TAU * 3 * f * t)) * slow(r, .09, -.3, 1).clip(0)
+        s.lay(x, l, p, dry=.6, cathedral=.6)
+    s.lay(np.stack([seam(bubbles(r, LEN + 1, 2, 300, 1000, 2), LEN, 1) for _ in range(2)], 1), -45, hall=.6)
+    far(r, s, lambda r, k: garden_mote(r, k % 6), 26, -41, {"cathedral": .4})
+    far(r, s, lambda r, k: lantern_snail(r, k % 4), 7, -42, {"hall": .4})
+    far(r, s, lambda r, k: ribbon_fish(r, k % 5), 5, -42, {"cathedral": .5})
+    s.lay(song(r, [(2.4, 24, .7), (3.0, 31, .8), (2.4, 28, 0)], .9, .05), -46, -.7, 20, dry=.2, cathedral=1)
+    s.lay(song(r, [(2.0, 31, .6), (3.2, 26, .7), (2.0, 24, 0)], .9, .05), -47, .7, 55, dry=.2, cathedral=1)
+    return s
+
+
 if __name__ == "__main__":
     for name, (fn, note) in AMB.items():
         if len(sys.argv) > 1 and name not in sys.argv[1:]:

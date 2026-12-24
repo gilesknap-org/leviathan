@@ -1,4 +1,12 @@
 {
+ "amb_arcade": {
+  "folder": "sfx",
+  "loop": true,
+  "note": "The Arcade: a dozen cabinets asleep. Transformers, one looping its attract tune in the far corner, a relay, a penny settling.",
+  "tempo": "",
+  "bpm": 0,
+  "beats": 0
+ },
  "amb_body": {
   "folder": "sfx",
   "loop": true,
@@ -15,10 +23,34 @@
   "bpm": 0,
   "beats": 0
  },
+ "amb_garden": {
+  "folder": "sfx",
+  "loop": true,
+  "note": "The Garden: air that hums in tune, leaves of something like silk, small glass sounds, grazing wardens a long way off. Holds only D, A, E and G, so it sits under garden_calm.",
+  "tempo": "",
+  "bpm": 0,
+  "beats": 0
+ },
  "amb_heart": {
   "folder": "sfx",
   "loop": true,
   "note": "The heart chamber: blood going by like a river behind the wall, a held low D in the bone, the rig's current. Level 5.",
+  "tempo": "",
+  "bpm": 0,
+  "beats": 0
+ },
+ "amb_heights": {
+  "folder": "sfx",
+  "loop": true,
+  "note": "Halden Heights: a big painted cavern pretending to be the seaside. Recorded waves on a tired tannoy, bunting, bulbs, boards easing, a rope that knocks.",
+  "tempo": "",
+  "bpm": 0,
+  "beats": 0
+ },
+ "amb_kettle": {
+  "folder": "sfx",
+  "loop": true,
+  "note": "The Kettle: stove, soup, a clock that is slightly wrong, washing-up, a chair. People are quiet.",
   "tempo": "",
   "bpm": 0,
   "beats": 0
@@ -51,6 +83,14 @@
   "folder": "sfx",
   "loop": true,
   "note": "Rain on rock and steel, gusts, surf below, thunder a long way off. Outside in level 1.",
+  "tempo": "",
+  "bpm": 0,
+  "beats": 0
+ },
+ "amb_topside": {
+  "folder": "sfx",
+  "loop": true,
+  "note": "Topside at sunrise: sea all round, wind in long grass, larks, gulls over the water. No level-one storm left in it.",
   "tempo": "",
   "bpm": 0,
   "beats": 0
@@ -159,6 +199,54 @@
   "bpm": 93.333,
   "beats": 7
  },
+ "garden_calm": {
+  "folder": "music",
+  "loop": true,
+  "note": "The Garden: what she is like when she is well. Breath, glass, wooden bars, harp. She says the five phrases, one at a time, in the order they are learned, and the harmony comes home to D major on the last.",
+  "tempo": "80 bpm, 3/4, 4 bars per thump, 64 bars",
+  "bpm": 80,
+  "beats": 3
+ },
+ "garden_combat": {
+  "folder": "music",
+  "loop": true,
+  "note": "For the one short fight at the end. The same garden, being defended: horns, skin drums, running bows, and her phrases over them.",
+  "tempo": "80 bpm, 3/4, 4 bars per thump, 64 bars",
+  "bpm": 80,
+  "beats": 3
+ },
+ "heights_calm": {
+  "folder": "music",
+  "loop": true,
+  "note": "Halden Heights. A bandstand waltz through a tired tannoy, tuba and all. After half way the band leaves a worn music box alone with the motif, comes back a little flat, and the pier organ has a turn.",
+  "tempo": "160 bpm, 3/4, 8 bars per thump, 96 bars",
+  "bpm": 160,
+  "beats": 3
+ },
+ "heights_combat": {
+  "folder": "music",
+  "loop": true,
+  "note": "The town band running away: galloping tuba, xylophone, side drum, slide whistle, a trombone that falls over.",
+  "tempo": "160 bpm, 3/4, 8 bars per thump, 96 bars",
+  "bpm": 160,
+  "beats": 3
+ },
+ "heights_tense": {
+  "folder": "music",
+  "loop": true,
+  "note": "The same waltz with pizzicato, woodblock and a tremolo that does not find it funny.",
+  "tempo": "160 bpm, 3/4, 8 bars per thump, 96 bars",
+  "bpm": 160,
+  "beats": 3
+ },
+ "kettle_calm": {
+  "folder": "music",
+  "loop": true,
+  "note": "The Kettle. Concertina, ukulele, mandolin, harmonium, brushes, taking turns over 72 bars; two turns are nearly empty. The kettle almost whistles twice. The motif comes right for the first time: D A B A F sharp.",
+  "tempo": "80 bpm swung, 4/4, 3 bars per thump, 72 bars",
+  "bpm": 80,
+  "beats": 4
+ },
  "reveal": {
   "folder": "music",
   "loop": false,
@@ -197,6 +285,30 @@
   "note": "Main menu. Piano, breath, low strings; something answers once, very far off.",
   "tempo": "80 bpm, 10 thumps",
   "bpm": 80,
+  "beats": 4
+ },
+ "topside_calm": {
+  "folder": "music",
+  "loop": true,
+  "note": "Topside, sunrise. Harp, open strings, a flute, then everyone; wind and gulls are in the scoring. The whole motif the right way up as a tune: D A B A F sharp, G D C sharp A.",
+  "tempo": "106.67 bpm, 4/4, 4 bars per thump, 48 bars",
+  "bpm": 106.667,
+  "beats": 4
+ },
+ "topside_combat": {
+  "folder": "music",
+  "loop": true,
+  "note": "An adventure, not a horror: horns have the tune over running strings, toms and tambourine.",
+  "tempo": "106.67 bpm, 4/4, 4 bars per thump, 48 bars",
+  "bpm": 106.667,
+  "beats": 4
+ },
+ "topside_tense": {
+  "folder": "music",
+  "loop": true,
+  "note": "The strings start to walk, a soft drum under them; still daylight.",
+  "tempo": "106.67 bpm, 4/4, 4 bars per thump, 48 bars",
+  "bpm": 106.667,
   "beats": 4
  },
  "victory_sting": {
