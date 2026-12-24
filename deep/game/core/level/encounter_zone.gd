@@ -93,7 +93,16 @@ func _adopt(e: Enemy) -> void:
 	e.alerted.connect(func(_who: Enemy) -> void: start())
 	if e.has_signal(&"released"):
 		e.connect(&"released", _on_released)
+	if e is Boss:
+		(e as Boss).wants_help.connect(_on_help)
 	e.tree_exited.connect(_on_gone.bind(e))
+
+## A boss calling for more.
+func _on_help(id: StringName, count: int) -> void:
+	_pending += count
+	for i in count:
+		await _bring(id)
+		_pending -= 1
 
 func _on_released(young: Enemy) -> void:
 	if done:

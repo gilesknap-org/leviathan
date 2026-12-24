@@ -131,9 +131,17 @@ func detach(part: StringName, velocity: Vector3) -> void:
 			continue
 		var node: Node3D = joints[spec.joint]
 		for m: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+			if not m.visible:
+				continue
 			Fx.scrap(m.mesh, m.material_override, m.global_transform, velocity + Vector3(randf_range(-1, 1), randf(), randf_range(-1, 1)), 0.09, 9.0, &"gib", true)
-			m.queue_free()
+			m.hide()
 		return
+
+func restore(part: StringName) -> void:
+	for spec in boxes:
+		if spec.part == part:
+			for m: MeshInstance3D in (joints[spec.joint] as Node3D).find_children("*", "MeshInstance3D", true, false):
+				m.show()
 
 ## Collapse away from the blow: limbs go limp while the root topples.
 func fall(direction: Vector3, force: float) -> void:

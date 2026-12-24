@@ -448,6 +448,10 @@ func reachable(at: Vector3) -> Vector3:
 		return at
 	return NavigationServer3D.map_get_closest_point(map, at)
 
+## Close enough to swing: stand off instead of climbing on to the target.
+func hold_off(gap: float) -> bool:
+	return senses.visible and gap < body_radius + _target_radius() + 0.9
+
 ## Velocity towards a point along the navigation mesh. Turns to face the way it goes.
 func walk_to(goal: Vector3, speed: float, delta: float, look := true) -> Vector3:
 	if _path_wait <= 0.0:
@@ -576,7 +580,7 @@ func take_hit(hit: Hit) -> void:
 		return
 	if hit.kind == &"acid" and faction == PARASITE and not hit.source is Player:
 		return
-	var damage := _soften(hit)
+	var damage := minf(_soften(hit), _spare())
 	health -= damage
 	damaged.emit(hit)
 	_bleed(hit)
@@ -598,6 +602,10 @@ func take_hit(hit: Hit) -> void:
 ## Damage after armour. Subclasses override.
 func _soften(hit: Hit) -> float:
 	return hit.damage
+
+## Most health one hit may take. Bosses stop at the edge of a phase.
+func _spare() -> float:
+	return INF
 
 func _bleed(hit: Hit) -> void:
 	if hit.kind in [&"acid", &"fire"]:

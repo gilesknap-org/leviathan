@@ -228,6 +228,16 @@ func detach(part: StringName, direction: Vector3) -> void:
 	elif _hider:
 		_hider.hide_bone(RigHitboxes.bone_for(self, part))
 
+## Undo detach(), for things that grow back.
+func restore(part: StringName) -> void:
+	for box in hitboxes:
+		if is_instance_valid(box) and box.part == part:
+			box.collision_layer = Layers.HITBOX
+	if rig:
+		rig.restore(part)
+	elif _hider:
+		_hider.show_bone(RigHitboxes.bone_for(self, part))
+
 # ---- death -------------------------------------------------------------
 
 func die(hit: Hit) -> void:

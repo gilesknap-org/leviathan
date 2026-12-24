@@ -15,6 +15,8 @@ var sight := 24.0
 var angle := 130.0
 var hearing := 1.0
 var eyeless := false
+## An eyeless thing still notices what is this close, less if it creeps or stands still.
+var feel := 2.5
 var memory := 7.0
 
 var _clock := randf() * THINK
@@ -74,7 +76,11 @@ func _choose() -> Node3D:
 
 func can_see(node: Node3D) -> bool:
 	if eyeless:
-		return false
+		var near := feel
+		var player := node as Player
+		if player and (player.motor.crouched or player.velocity.length() < 0.6):
+			near *= 0.55
+		return body.global_position.distance_to(node.global_position) < near + node.aim_radius() and clear_to(node)
 	var eye := body.eye_position()
 	var to := node.global_position + Vector3.UP - eye
 	var distance := to.length()

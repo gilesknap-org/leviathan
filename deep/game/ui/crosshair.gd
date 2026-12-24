@@ -6,6 +6,7 @@ var alpha := 1.0
 
 var _hit := 0.0
 var _hit_weak := false
+var _hit_dull := false
 var _hit_kill := false
 var _hurts: Array[Dictionary] = []
 var _gap := 10.0
@@ -26,13 +27,14 @@ func setup(owner_player: Player) -> void:
 func _on_hit(hit: Hit, killed: bool) -> void:
 	# Pellets arrive together; keep the best of them.
 	var fresh := _hit < 0.85
+	_hit_dull = hit.blocked
 	_hit_weak = hit.weak or (_hit_weak and not fresh)
 	_hit_kill = killed or (_hit_kill and not fresh)
 	_hit = 1.0
 	if killed:
 		Sfx.play(&"ui_kill")
 	elif fresh:
-		Sfx.play(&"ui_hit_weak" if hit.weak else &"ui_hit")
+		Sfx.play(&"ui_hit_weak" if hit.weak else (&"ui_hit_dull" if hit.blocked else &"ui_hit"))
 
 func _on_hurt(amount: float, angle: float, hit: Hit) -> void:
 	if hit.kind == &"acid" and hit.source == null:
@@ -121,7 +123,7 @@ func _markers(c: Vector2) -> void:
 	if _hit <= 0.0:
 		return
 	var safe := Settings.on(&"colour_safe")
-	var color := Look.BONE
+	var color := Color(Look.DIM, 0.6) if _hit_dull else Look.BONE
 	if _hit_weak:
 		color = Look.SAFE_BLUE if safe else Color("ffb02e")
 	if _hit_kill:
@@ -129,7 +131,7 @@ func _markers(c: Vector2) -> void:
 	color.a = clampf(_hit * 1.6, 0.0, 1.0)
 	var pop := ease(1.0 - _hit, 0.3)
 	var near := 7.0 + pop * (9.0 if _hit_kill else 4.0)
-	var far := near + (13.0 if _hit_weak or _hit_kill else 8.0)
+	var far := near + (13.0 if _hit_weak or _hit_kill else (3.0 if _hit_dull else 8.0))
 	for i in 4:
 		var d := Vector2.from_angle(PI * 0.25 + i * PI * 0.5)
 		draw_line(c + d * near, c + d * far, Color(0, 0, 0, color.a * 0.6), 5.0 if _hit_weak else 4.0, true)

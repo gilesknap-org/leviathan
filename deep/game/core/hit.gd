@@ -10,6 +10,8 @@ var source: Node
 ## Filled in by the Hitbox that received it.
 var part := &"body"
 var weak := false
+## Turned by armour.
+var blocked := false
 ## Extra stagger on top of the damage itself.
 var stagger := 0.0
 ## Effects carried by upgrades, e.g. &"ignite".
