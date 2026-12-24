@@ -7,9 +7,11 @@ const LIMIT := 240.0
 var _result := {}
 var _fight := 0
 var _starts := {}
+var _bot: Bot
+var _recent: Array[Dictionary] = []
 
 func report(args: PackedStringArray) -> void:
-	var opt := {runs = "12", mix = MIXES, skill = "average,competent", difficulty = "1", kit = "rivet"}
+	var opt := {runs = "12", mix = MIXES, skill = "average,competent", difficulty = "1", kit = "rivet", from = "0"}
 	for a in args:
 		var kv := a.split("=", true, 1)
 		opt[kv[0]] = kv[1] if kv.size() > 1 else "1"
@@ -23,9 +25,9 @@ func report(args: PackedStringArray) -> void:
 			for skill: String in opt.skill.split(","):
 				var rows: Array[Dictionary] = []
 				for i in int(opt.runs):
-					rows.append(await fight(mix, StringName(skill), i, opt.kit))
+					rows.append(await fight(mix, StringName(skill), int(opt.from) + i, opt.kit))
 				var sum := summarise(rows)
-				sum.merge({mix = mix, difficulty = Tuning.NAMES[int(level)], skill = skill})
+				sum.merge({mix = mix, difficulty = Tuning.NAMES[int(level)], skill = skill, rows = rows})
 				all.append(sum)
 				print("%-30s %-10s %-10s %4d%% %5.1fs %6.0f %5d%% %4d%% %6.0f  %s" % [mix, sum.difficulty, skill, sum.win, sum.time, sum.taken,
 					sum.accuracy, sum.seen, sum.ammo, sum.killers])
@@ -55,13 +57,17 @@ func fight(mix: String, skill: StringName, number: int, kit: String) -> Dictiona
 		await get_tree().physics_frame
 	var arena: Node = Game.level
 	var player: Player = arena.player
-	_result = {win = false, time = 0.0, by = "", seen = 0.0, taken = 0.0, ttk = {}, sources = {}, tries = {}}
+	_result = {win = false, time = 0.0, by = "", seen = 0.0, taken = 0.0, ttk = {}, sources = {}, tries = {},
+		landed = {}, injectors = 0, unseen = false, last_second = 0.0, blow = 0.0}
 	_starts = {}
+	_recent = []
 	player.hurt.connect(_on_hurt.bind(player))
-	player.died.connect(func(hit: Hit) -> void: _result.by = _name(hit))
+	player.died.connect(_on_death)
+	player.healed.connect(func() -> void: _result.injectors += 1)
 	var bot := Bot.new()
 	bot.setup(player, skill, number)
 	add_child(bot)
+	_bot = bot
 	var clock := 0.0
 	var next := 0.0
 	var quiet := 0
@@ -82,6 +88,13 @@ func fight(mix: String, skill: StringName, number: int, kit: String) -> Dictiona
 	_result.left = 100.0 * Game.boss.health / Game.boss.max_health if is_instance_valid(Game.boss) and Game.boss.alive else 0.0
 	_result.win = player.alive and arena.living() == 0
 	_result.time = clock - quiet / 60.0
+	# Who was left when the time ran out, to find the ones nobody can reach.
+	if player.alive and not _result.win:
+		_result.standing = []
+		for e: Enemy in get_tree().get_nodes_in_group(&"enemy"):
+			if e.alive:
+				_result.standing.append("%s %s at %s, player at %s" % [e.id, Enemy.State.keys()[e.state], e.global_position.snappedf(0.1), player.global_position.snappedf(0.1)])
+		print("    left standing: ", _result.standing)
 	_result.shots = Game.stats.shots
 	_result.hits = Game.stats.hits
 	_result.ammo = brought - Game.loadout.reserve.get(&"rivets", 0) - Game.loadout.loaded.get(&"rivet_gun", 0)
@@ -142,6 +155,18 @@ func _on_hurt(amount: float, angle: float, hit: Hit, _player: Player) -> void:
 		_result.seen += amount
 	var from := _name(hit)
 	_result.sources[from] = _result.sources.get(from, 0.0) + amount
+	_result.landed[from] = _result.landed.get(from, 0) + 1
+	_recent.append({at = Engine.get_physics_frames(), amount = amount, angle = angle})
+
+## A death is unseen when the last blow came from outside the view and the bot had not noticed who dealt it.
+func _on_death(hit: Hit) -> void:
+	_result.by = _name(hit)
+	var last: Dictionary = _recent.back() if _recent else {angle = 0.0, amount = 0.0}
+	_result.blow = last.amount
+	_result.unseen = absf(last.angle) > deg_to_rad(60) and not (is_instance_valid(hit.source) and _bot._known.has(hit.source))
+	for r in _recent:
+		if Engine.get_physics_frames() - r.at <= 60:
+			_result.last_second += r.amount
 
 func summarise(rows: Array[Dictionary]) -> Dictionary:
 	var n := float(rows.size())
