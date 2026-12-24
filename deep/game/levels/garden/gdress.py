@@ -203,6 +203,49 @@ def hollow(L, W):
     glow(L, -51, -13.8, -129, 3.4, 8.5, gbody.ROSE)
 
 
+def basket(L, W):
+    """Olwen's basket, a hand's breadth off the ground: that was all her rope. Gives back where the rope is tied."""
+    a, b, h = 0.40, 0.27, 0.26; o = W.ray((-9, 0, -249), (0, -1, 0), 9)[0] + (0, 0.1, 0); R = solids.yaw_matrix(24)
+    hull, m = solids.Mesh(), solids.Mesh(); q = np.linspace(0, 2 * math.pi, 65)[:-1]
+    hull.lathe("wood_dark", [(0.0, 0.0), (a * 0.86, 0.0), (a * 0.96, h - 0.04), (a * 0.92, h - 0.04), (a * 0.82, 0.03), (0.0, 0.03)], o, R, seg=32, squash=b / a, grime=0.5)
+    ring = lambda k, y, w=0.0: np.stack([np.cos(q) * (a * k + w), np.full(64, y), np.sin(q) * (b * k + w)], 1) @ R.T + o
+    for i in range(11):                                          # withies, in and out of the uprights by turns
+        m.tube("rope", ring(0.88 + 0.12 * i / 10, 0.012 + i * 0.0205, 0.006 * np.sin(q * 16 + i * math.pi)), 0.0125, 6, closed=True, cap=False, grime=0.35 + 0.2 * (i % 2))
+    for k in (0.99, 1.02):
+        m.tube("wood", ring(k, h - 0.035), 0.013, 7, closed=True, cap=False, grime=0.3)
+    t = np.linspace(0, math.pi, 26)
+    for w in (-0.013, 0.013):                                    # the handle, two withies twisted
+        m.tube("wood", np.stack([w * np.cos(t * 9), h - 0.05 + 0.33 * np.sin(t) ** 0.8, np.cos(t) * b * 1.02 + w * np.sin(t * 9)], 1) @ R.T + o, 0.013, 7, grime=0.3)
+    top = o + (0, h + 0.30, 0)
+    for y in (-0.03, 0.0, 0.035):
+        m.tube("rope", [top + (-0.03, y, 0), top + (0.03, y + 0.012, 0)], 0.027, 8)
+    # A checked cloth, laid in and hanging over the rim
+    nx, nz = 26, 20; u, v = np.meshgrid(np.linspace(-1.32, 1.32, nx + 1), np.linspace(-1.36, 1.36, nz + 1), indexing="ij"); d = np.maximum(np.hypot(u, v), 1e-6)
+    over = np.clip(d - 0.93, 0, None); k = np.where(d > 0.93, (1.10 + 0.10 * over + 0.03 * np.sin(np.arctan2(v, u) * 9) * np.minimum(over * 4, 1)) / d, 1.0)
+    y = h - 0.075 + 0.012 * np.sin(u * 7 + v * 3) * np.cos(v * 6) + 0.115 * np.clip((d - 0.7) / 0.23, 0, 1) ** 2 * (d <= 0.93)
+    y = np.where(d > 0.93, h + 0.045 - over * 0.30, y); P = np.stack([u * k * a, y, v * k * b], -1)
+    N = np.cross(np.gradient(P, axis=1), np.gradient(P, axis=0)); N /= np.maximum(np.linalg.norm(N, axis=-1, keepdims=True), 1e-9)
+    for name, odd in (("fabric_white", 0), ("fabric_blanket", 1)):
+        V, M, F = [], [], []
+        for i in range(nx):
+            for j in range(nz):
+                if (i + j) % 2 == odd:
+                    c = len(V); F += [(c, c + 1, c + 2), (c, c + 2, c + 3)]
+                    for e in ((i, j), (i, j + 1), (i + 1, j + 1), (i + 1, j)):
+                        V.append(P[e]); M.append(N[e])
+        V, M, F = np.array(V) @ R.T + o, np.array(M) @ R.T, np.array(F)
+        m.add(name, V, M, F); m.add(name, V - M * 0.003, -M, F[:, ::-1])
+    # Four sandwiches in paper and string, and the flask
+    put = lambda x, y, z, turn: (o + R @ np.array([x, h - 0.05 + y, z]), R @ solids.yaw_matrix(turn))
+    for x, y, z, turn in ((0.17, 0.0, 0.07, 8), (0.18, 0.0, -0.08, -6), (0.17, 0.05, 0.0, 84), (0.27, 0.0, 0.0, 95)):
+        c, r = put(x, y, z, turn); m.box("paper", (0.15, 0.05, 0.11), c, r, bevel=0.012, grime=0.15)
+        m.box("rope", (0.153, 0.053, 0.004), c, r, bevel=0.001); m.box("rope", (0.004, 0.053, 0.113), c, r, bevel=0.001)
+    c, r = put(0.01, 0.02, -0.17, 0); lay = r @ solids.euler(z=90)
+    m.lathe("paint_mint", [(0.0, -0.13), (0.042, -0.13), (0.044, -0.12), (0.044, 0.07), (0.030, 0.09)], c, lay, seg=20, grime=0.2); m.lathe("steel", [(0.034, 0.075), (0.036, 0.145), (0.030, 0.155), (0.0, 0.155)], c, lay, seg=20)
+    L.mesh(hull, name="Basket"); L.mesh(m, solid=False, name="Picnic")
+    return top
+
+
 def rope(L, W):
     along(L, W, [(0, -4, -222), (-2, -4, -228), (-4, -4, -237)], 4.5)
     ground(L, (-24, -5.5, -258), (8, 0, -234), 1.2); walls(L, (-24, -3, -258), (8, 9, -234), 1.2, high=4.5)
@@ -212,7 +255,8 @@ def rope(L, W):
     # Daylight, and the rope in it
     m = solids.Mesh(); q = np.linspace(0, 2 * math.pi, 25)[:-1]; v = np.array([[-9, 49.5, -249]] + [[-9 + math.cos(k) * 2.6, 49.5, -249 + math.sin(k) * 2.6] for k in q])
     f = np.array([[0, 1 + i, 1 + (i + 1) % 24] for i in range(24)]); m.add(SKYSHEET, v, np.tile([0, -1, 0], (25, 1)), f); m.add(SKYSHEET, v, np.tile([0, -1, 0], (25, 1)), f[:, ::-1])
-    t = np.linspace(0, 1, 40); m.tube("rope", np.stack([-9 + 0.05 * np.sin(t * 9), 49 - 52.2 * t, -249 + 0.05 * np.cos(t * 7)], 1), 0.024, 7, cap=True, grime=0.3)
+    at = basket(L, W); t = np.linspace(0, 1, 40)
+    m.tube("rope", np.stack([-9 + 0.05 * np.sin(t * 9) * (1 - t), 49 + (at[1] - 49) * t, -249 + 0.05 * np.cos(t * 7) * (1 - t)], 1), 0.024, 7, cap=True, grime=0.3)
     L.mesh(m, solid=False, name="Daylight")
     L.light("shaft", -9, 30, -249, energy=70.0, reach=40.0, angle=8.0, color="fff0d2", fog=2.4, priority=4.0)
     L.light("spot", -9, 9, -249, energy=26.0, reach=17.0, angle=22.0, color="fff0d2", fog=1.8, shadow="on", priority=4.0)
