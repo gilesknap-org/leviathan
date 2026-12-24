@@ -1,0 +1,1060 @@
+{
+ "ceiling_light": {
+  "use": "Cast ceiling with a recessed strip-light trough. Node `tube` is the emissive part: hide it or swap its material to kill the light.",
+  "size": [
+   4.0,
+   0.36,
+   4.0
+  ],
+  "tris": 736,
+  "materials": [
+   "mat_concrete",
+   "mat_emissive_warm",
+   "mat_steel_bare",
+   "mat_steel_painted_cream"
+  ],
+  "origin": "cell centre at floor level; underside at 3.7 m, structure down to 3.45 m",
+  "sockets": "light at marker `light`, 3.5 m",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   3.49,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   3.85,
+   2.0
+  ],
+  "nodes": [
+   "ceiling_light",
+   "tube",
+   "light"
+  ]
+ },
+ "ceiling_open": {
+  "use": "Open ceiling: girders, a square duct, pipes and a cable tray under a dark slab.",
+  "size": [
+   4.0,
+   0.81,
+   4.0
+  ],
+  "tris": 1358,
+  "materials": [
+   "mat_brass",
+   "mat_concrete",
+   "mat_rubber",
+   "mat_rust",
+   "mat_steel_bare",
+   "mat_steel_painted_grey",
+   "mat_steel_painted_teal"
+  ],
+  "origin": "cell centre at floor level; underside at 3.7 m, structure down to 3.45 m",
+  "sockets": "",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   3.04,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   3.85,
+   2.0
+  ],
+  "nodes": [
+   "ceiling_open"
+  ]
+ },
+ "ceiling_plain": {
+  "use": "Plain cast ceiling with two downstand beams.",
+  "size": [
+   4.0,
+   0.36,
+   4.0
+  ],
+  "tris": 240,
+  "materials": [
+   "mat_concrete",
+   "mat_steel_bare"
+  ],
+  "origin": "cell centre at floor level; underside at 3.7 m, structure down to 3.45 m",
+  "sockets": "",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   3.49,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   3.85,
+   2.0
+  ],
+  "nodes": [
+   "ceiling_plain"
+  ]
+ },
+ "corridor_bulkhead": {
+  "use": "Partition across a corridor with a 2 x 2.6 m doorway, 0.3 m thick. Takes door_bulkhead.",
+  "size": [
+   3.32,
+   3.19,
+   0.33
+  ],
+  "tris": 868,
+  "materials": [
+   "mat_hazard",
+   "mat_steel_bare",
+   "mat_steel_painted_grey"
+  ],
+  "origin": "floor centre, on the grid line between two corridor cells",
+  "sockets": "clear 2.0 x 2.6 m; door_bulkhead at the same origin",
+  "yaw": 205,
+  "min": [
+   -1.66,
+   0.0,
+   -0.17
+  ],
+  "max": [
+   1.66,
+   3.19,
+   0.17
+  ],
+  "nodes": [
+   "corridor_bulkhead"
+  ]
+ },
+ "corridor_corner": {
+  "use": "Quarter turn: open at -Z and +X.",
+  "size": [
+   4.0,
+   4.0,
+   4.0
+  ],
+  "tris": 2676,
+  "materials": [
+   "mat_concrete",
+   "mat_hazard",
+   "mat_steel_bare",
+   "mat_steel_painted_cream",
+   "mat_steel_painted_teal",
+   "mat_steel_tread"
+  ],
+  "origin": "cell centre",
+  "sockets": "open ends: corridor profile 2.96 x 3.03 m clear",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.15,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   3.85,
+   2.0
+  ],
+  "nodes": [
+   "corridor_corner"
+  ]
+ },
+ "corridor_cross": {
+  "use": "Crossing, open on all four sides.",
+  "size": [
+   4.0,
+   4.0,
+   4.0
+  ],
+  "tris": 2504,
+  "materials": [
+   "mat_concrete",
+   "mat_hazard",
+   "mat_steel_bare",
+   "mat_steel_painted_cream",
+   "mat_steel_painted_teal",
+   "mat_steel_tread"
+  ],
+  "origin": "cell centre",
+  "sockets": "open ends: corridor profile 2.96 x 3.03 m clear",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.15,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   3.85,
+   2.0
+  ],
+  "nodes": [
+   "corridor_cross"
+  ]
+ },
+ "corridor_end": {
+  "use": "Dead end: open at -Z only, a manifold wheel on the far wall.",
+  "size": [
+   4.0,
+   4.0,
+   4.0
+  ],
+  "tris": 3498,
+  "materials": [
+   "mat_brass",
+   "mat_concrete",
+   "mat_rust",
+   "mat_steel_bare",
+   "mat_steel_painted_cream",
+   "mat_steel_painted_red",
+   "mat_steel_painted_teal",
+   "mat_steel_tread"
+  ],
+  "origin": "cell centre",
+  "sockets": "open ends: corridor profile 2.96 x 3.03 m clear",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.15,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   3.85,
+   2.0
+  ],
+  "nodes": [
+   "corridor_end"
+  ]
+ },
+ "corridor_ramp": {
+  "use": "Enclosed cleated ramp up one storey, for carts.",
+  "size": [
+   4.0,
+   8.0,
+   8.0
+  ],
+  "tris": 6168,
+  "materials": [
+   "mat_concrete",
+   "mat_steel_bare",
+   "mat_steel_painted_cream",
+   "mat_steel_painted_teal",
+   "mat_steel_tread"
+  ],
+  "origin": "centre of the lower cell; climbs 4 m toward -Z over two cells (27.8 degrees)",
+  "sockets": "open ends: corridor profile 2.96 x 3.03 m clear",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.15,
+   -6.0
+  ],
+  "max": [
+   2.0,
+   7.85,
+   2.0
+  ],
+  "nodes": [
+   "corridor_ramp"
+  ]
+ },
+ "corridor_stairs": {
+  "use": "Enclosed stair up one storey. Collision is a smooth ramp.",
+  "size": [
+   4.0,
+   8.0,
+   8.0
+  ],
+  "tris": 5730,
+  "materials": [
+   "mat_brass",
+   "mat_concrete",
+   "mat_hazard",
+   "mat_steel_bare",
+   "mat_steel_painted_cream",
+   "mat_steel_painted_teal",
+   "mat_steel_tread"
+  ],
+  "origin": "centre of the lower cell; climbs 4 m toward -Z over two cells (27.8 degrees)",
+  "sockets": "open ends: corridor profile 2.96 x 3.03 m clear",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.15,
+   -6.0
+  ],
+  "max": [
+   2.0,
+   7.85,
+   2.0
+  ],
+  "nodes": [
+   "corridor_stairs"
+  ]
+ },
+ "corridor_straight": {
+  "use": "Basic 4 m run, lit. Node `tube` is the lamp, marker `light` is where the OmniLight goes.",
+  "size": [
+   4.0,
+   4.0,
+   4.0
+  ],
+  "tris": 3364,
+  "materials": [
+   "mat_concrete",
+   "mat_emissive_warm",
+   "mat_grating",
+   "mat_rubber",
+   "mat_steel_bare",
+   "mat_steel_painted_cream",
+   "mat_steel_painted_grey",
+   "mat_steel_painted_teal",
+   "mat_steel_tread"
+  ],
+  "origin": "cell centre",
+  "sockets": "open ends: corridor profile 2.96 x 3.03 m clear",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.15,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   3.85,
+   2.0
+  ],
+  "nodes": [
+   "corridor_straight",
+   "tube",
+   "light"
+  ]
+ },
+ "corridor_straight_pipes": {
+  "use": "4 m run, unlit, with shoulder pipes, a junction box and a cable drop.",
+  "size": [
+   4.0,
+   4.0,
+   4.0
+  ],
+  "tris": 3990,
+  "materials": [
+   "mat_brass",
+   "mat_concrete",
+   "mat_emissive_red",
+   "mat_grating",
+   "mat_rubber",
+   "mat_rust",
+   "mat_steel_bare",
+   "mat_steel_painted_cream",
+   "mat_steel_painted_grey",
+   "mat_steel_painted_teal",
+   "mat_steel_tread"
+  ],
+  "origin": "cell centre",
+  "sockets": "open ends: corridor profile 2.96 x 3.03 m clear",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.15,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   3.85,
+   2.0
+  ],
+  "nodes": [
+   "corridor_straight_pipes"
+  ]
+ },
+ "corridor_t": {
+  "use": "T junction: open at -Z, +Z and +X.",
+  "size": [
+   4.0,
+   4.0,
+   4.0
+  ],
+  "tris": 2494,
+  "materials": [
+   "mat_concrete",
+   "mat_hazard",
+   "mat_steel_bare",
+   "mat_steel_painted_cream",
+   "mat_steel_painted_teal",
+   "mat_steel_tread"
+  ],
+  "origin": "cell centre",
+  "sockets": "open ends: corridor profile 2.96 x 3.03 m clear",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.15,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   3.85,
+   2.0
+  ],
+  "nodes": [
+   "corridor_t"
+  ]
+ },
+ "door_blast": {
+  "use": "Heavy hinged blast door, 3.4 x 3.05 m clear, for wall_doorway_big. Rotate leaf_l and leaf_r about Y.",
+  "size": [
+   3.66,
+   3.22,
+   0.54
+  ],
+  "tris": 5453,
+  "materials": [
+   "mat_brass",
+   "mat_hazard",
+   "mat_steel_bare",
+   "mat_steel_painted_grey",
+   "mat_steel_tread"
+  ],
+  "origin": "floor centre of the opening",
+  "sockets": "leaves hinge at x = -1.76 / +1.76; swing toward -Z by up to 100 degrees",
+  "yaw": 25,
+  "min": [
+   -1.83,
+   -0.02,
+   -0.29
+  ],
+  "max": [
+   1.83,
+   3.2,
+   0.25
+  ],
+  "nodes": [
+   "door_blast",
+   "leaf_l",
+   "leaf_r"
+  ]
+ },
+ "door_bulkhead": {
+  "use": "Two-leaf sliding bulkhead door, 1.8 x 2.45 m clear. Fits wall_doorway and corridor_bulkhead.",
+  "size": [
+   3.88,
+   2.62,
+   0.46
+  ],
+  "tris": 3784,
+  "materials": [
+   "mat_brass",
+   "mat_emissive_green",
+   "mat_emissive_red",
+   "mat_glass",
+   "mat_hazard",
+   "mat_rubber",
+   "mat_steel_bare",
+   "mat_steel_painted_grey",
+   "mat_steel_painted_teal",
+   "mat_steel_tread"
+  ],
+  "origin": "floor centre of the opening",
+  "sockets": "slide leaf_l to -X and leaf_r to +X by 0.92 m; status lamps `lamp_locked`, `lamp_open`",
+  "yaw": 25,
+  "min": [
+   -1.94,
+   -0.02,
+   -0.23
+  ],
+  "max": [
+   1.94,
+   2.6,
+   0.23
+  ],
+  "nodes": [
+   "door_bulkhead",
+   "lamp_locked",
+   "lamp_open",
+   "leaf_l",
+   "leaf_r"
+  ]
+ },
+ "floor_concrete": {
+  "use": "Cast floor with a joint cross and a central steel drain channel along Z.",
+  "size": [
+   4.0,
+   0.15,
+   4.0
+  ],
+  "tris": 664,
+  "materials": [
+   "mat_concrete",
+   "mat_grating",
+   "mat_steel_bare"
+  ],
+  "origin": "cell centre, walking surface at y = 0",
+  "sockets": "",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.15,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   0.0,
+   2.0
+  ],
+  "nodes": [
+   "floor_concrete"
+  ]
+ },
+ "floor_edge": {
+  "use": "Trim for an open slab edge: hazard nosing and concrete fascia. No collision above the floor.",
+  "size": [
+   4.0,
+   0.31,
+   0.3
+  ],
+  "tris": 128,
+  "materials": [
+   "mat_concrete",
+   "mat_hazard"
+  ],
+  "origin": "cell centre, trim on the -Z edge",
+  "sockets": "",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.3,
+   -2.02
+  ],
+  "max": [
+   2.0,
+   0.01,
+   -1.72
+  ],
+  "nodes": [
+   "floor_edge"
+  ]
+ },
+ "floor_grating": {
+  "use": "Open steel grating on joists; light and sound pass through. Hang it over a void or over ceiling_open.",
+  "size": [
+   4.0,
+   0.15,
+   4.0
+  ],
+  "tris": 1812,
+  "materials": [
+   "mat_grating",
+   "mat_steel_bare"
+  ],
+  "origin": "cell centre, walking surface at y = 0",
+  "sockets": "",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.15,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   0.0,
+   2.0
+  ],
+  "nodes": [
+   "floor_grating"
+  ]
+ },
+ "floor_plate": {
+  "use": "Tread-plate floor, four bolted plates on a slab.",
+  "size": [
+   4.0,
+   0.15,
+   4.0
+  ],
+  "tris": 760,
+  "materials": [
+   "mat_concrete",
+   "mat_steel_bare",
+   "mat_steel_tread"
+  ],
+  "origin": "cell centre, walking surface at y = 0",
+  "sockets": "",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.15,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   0.0,
+   2.0
+  ],
+  "nodes": [
+   "floor_plate"
+  ]
+ },
+ "ladder": {
+  "use": "Steel wall ladder, 4 m, stand-offs reach 0.2 m behind.",
+  "size": [
+   0.61,
+   4.0,
+   0.23
+  ],
+  "tris": 864,
+  "materials": [
+   "mat_steel_bare"
+  ],
+  "origin": "floor centre under the ladder, climber faces -Z",
+  "sockets": "stack every 4 m; rungs 0.3 m; Area3D for climbing is the level's job",
+  "yaw": 25,
+  "min": [
+   -0.31,
+   0.0,
+   -0.2
+  ],
+  "max": [
+   0.31,
+   4.0,
+   0.04
+  ],
+  "nodes": [
+   "ladder"
+  ]
+ },
+ "ladder_head": {
+  "use": "Grab rails for the top of a ladder, 1.1 m above the deck.",
+  "size": [
+   0.72,
+   1.22,
+   0.63
+  ],
+  "tris": 528,
+  "materials": [
+   "mat_hazard",
+   "mat_steel_bare"
+  ],
+  "origin": "top landing: deck height at the ladder head",
+  "sockets": "put at the top of a ladder",
+  "yaw": 25,
+  "min": [
+   -0.36,
+   -0.1,
+   -0.61
+  ],
+  "max": [
+   0.36,
+   1.12,
+   0.02
+  ],
+  "nodes": [
+   "ladder_head"
+  ]
+ },
+ "vent_duct_corner": {
+  "use": "Crawl duct quarter turn, open at -Z and +X.",
+  "size": [
+   2.68,
+   1.33,
+   2.68
+  ],
+  "tris": 1712,
+  "materials": [
+   "mat_steel_bare",
+   "mat_steel_painted_grey"
+  ],
+  "origin": "cell centre; crawl space 1.2 x 1.2 m, floor at y = 0",
+  "sockets": "",
+  "yaw": 205,
+  "min": [
+   -0.67,
+   -0.06,
+   -2.01
+  ],
+  "max": [
+   2.01,
+   1.27,
+   0.67
+  ],
+  "nodes": [
+   "vent_duct_corner"
+  ]
+ },
+ "vent_duct_straight": {
+  "use": "4 m of crawl duct.",
+  "size": [
+   1.34,
+   1.33,
+   4.02
+  ],
+  "tris": 1956,
+  "materials": [
+   "mat_steel_bare",
+   "mat_steel_painted_grey"
+  ],
+  "origin": "cell centre; crawl space 1.2 x 1.2 m, floor at y = 0",
+  "sockets": "",
+  "yaw": 205,
+  "min": [
+   -0.67,
+   -0.06,
+   -2.01
+  ],
+  "max": [
+   0.67,
+   1.27,
+   2.01
+  ],
+  "nodes": [
+   "vent_duct_straight"
+  ]
+ },
+ "vent_grille": {
+  "use": "Loose louvred grille, 1.2 x 1.2 m opening: the same part that sits in wall_vent, for dropping on the floor or closing a duct.",
+  "size": [
+   1.32,
+   1.24,
+   0.07
+  ],
+  "tris": 684,
+  "materials": [
+   "mat_brass",
+   "mat_steel_painted_grey"
+  ],
+  "origin": "floor centre of the vent, back against the wall",
+  "sockets": "",
+  "yaw": 25,
+  "min": [
+   -0.66,
+   0.02,
+   -0.05
+  ],
+  "max": [
+   0.66,
+   1.26,
+   0.02
+  ],
+  "nodes": [
+   "grille"
+  ]
+ },
+ "wall_breached": {
+  "use": "Burst wall: jagged hole you can walk through, bent bars, hanging cladding and rubble.",
+  "size": [
+   4.0,
+   4.1,
+   1.46
+  ],
+  "tris": 1872,
+  "materials": [
+   "mat_concrete",
+   "mat_rust",
+   "mat_steel_bare",
+   "mat_steel_painted_cream",
+   "mat_steel_painted_teal"
+  ],
+  "origin": "cell centre, wall on the -Z edge",
+  "sockets": "passable gap about 1.6 x 2.2 m",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.1,
+   -2.19
+  ],
+  "max": [
+   2.0,
+   4.0,
+   -0.73
+  ],
+  "nodes": [
+   "wall_breached"
+  ]
+ },
+ "wall_concrete": {
+  "use": "Bare cast wall with board marks and form-tie holes, for stores, plant rooms and the shaft.",
+  "size": [
+   4.0,
+   4.0,
+   0.42
+  ],
+  "tris": 1130,
+  "materials": [
+   "mat_concrete",
+   "mat_steel_bare"
+  ],
+  "origin": "cell centre, wall on the -Z edge",
+  "sockets": "props against wall at z = -1.6",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   0.0,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   4.0,
+   -1.58
+  ],
+  "nodes": [
+   "wall_concrete"
+  ]
+ },
+ "wall_corner": {
+  "use": "Corner pilaster, inside or outside corners. Always use one where two walls meet, it hides the overlap.",
+  "size": [
+   0.46,
+   4.0,
+   0.46
+  ],
+  "tris": 314,
+  "materials": [
+   "mat_concrete",
+   "mat_hazard",
+   "mat_steel_bare"
+  ],
+  "origin": "cell centre, pilaster in the +X -Z corner",
+  "sockets": "",
+  "yaw": 205,
+  "min": [
+   1.54,
+   0.0,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   4.0,
+   -1.54
+  ],
+  "nodes": [
+   "wall_corner"
+  ]
+ },
+ "wall_corridor": {
+  "use": "Room wall with an open, unframed throat the exact shape of a corridor end.",
+  "size": [
+   4.0,
+   4.0,
+   0.44
+  ],
+  "tris": 214,
+  "materials": [
+   "mat_concrete",
+   "mat_hazard"
+  ],
+  "origin": "cell centre, wall on the -Z edge",
+  "sockets": "clear opening matches a corridor end",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   0.0,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   4.0,
+   -1.56
+  ],
+  "nodes": [
+   "wall_corridor"
+  ]
+ },
+ "wall_doorway": {
+  "use": "Doorway, 2 x 2.6 m, steel lined with hazard jambs. Takes door_bulkhead.",
+  "size": [
+   4.0,
+   4.02,
+   0.46
+  ],
+  "tris": 1529,
+  "materials": [
+   "mat_concrete",
+   "mat_hazard",
+   "mat_steel_bare",
+   "mat_steel_painted_cream",
+   "mat_steel_painted_grey",
+   "mat_steel_painted_teal",
+   "mat_steel_tread"
+  ],
+  "origin": "cell centre, wall on the -Z edge",
+  "sockets": "clear 2.0 x 2.6 m; door_bulkhead at z = -2",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.02,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   4.0,
+   -1.54
+  ],
+  "nodes": [
+   "wall_doorway"
+  ]
+ },
+ "wall_doorway_big": {
+  "use": "Vehicle doorway, 3.6 x 3.2 m. Takes door_blast.",
+  "size": [
+   4.0,
+   4.02,
+   0.46
+  ],
+  "tris": 639,
+  "materials": [
+   "mat_concrete",
+   "mat_hazard",
+   "mat_steel_bare",
+   "mat_steel_tread"
+  ],
+  "origin": "cell centre, wall on the -Z edge",
+  "sockets": "clear 3.6 x 3.2 m; door_blast at z = -2",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.02,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   4.0,
+   -1.54
+  ],
+  "nodes": [
+   "wall_doorway_big"
+  ]
+ },
+ "wall_pipes": {
+  "use": "Room wall carrying four service pipes with brackets, flanges and a brass valve.",
+  "size": [
+   4.0,
+   4.0,
+   0.71
+  ],
+  "tris": 2662,
+  "materials": [
+   "mat_brass",
+   "mat_concrete",
+   "mat_rust",
+   "mat_steel_bare",
+   "mat_steel_painted_cream",
+   "mat_steel_painted_red",
+   "mat_steel_painted_teal"
+  ],
+  "origin": "cell centre, wall on the -Z edge",
+  "sockets": "valve wheels at 1.1 m",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   0.0,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   4.0,
+   -1.29
+  ],
+  "nodes": [
+   "wall_pipes"
+  ]
+ },
+ "wall_solid": {
+  "use": "Plain room wall: ribbed teal wainscot, cream panels, cast concrete above.",
+  "size": [
+   4.0,
+   4.0,
+   0.42
+  ],
+  "tris": 1262,
+  "materials": [
+   "mat_concrete",
+   "mat_steel_bare",
+   "mat_steel_painted_cream",
+   "mat_steel_painted_teal"
+  ],
+  "origin": "cell centre, wall on the -Z edge",
+  "sockets": "props against wall at z = -1.6",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   0.0,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   4.0,
+   -1.58
+  ],
+  "nodes": [
+   "wall_solid"
+  ]
+ },
+ "wall_vent": {
+  "use": "Room wall with a crawl opening. The grille is node `grille`; hide or drop it to open.",
+  "size": [
+   4.0,
+   4.02,
+   0.5
+  ],
+  "tris": 2387,
+  "materials": [
+   "mat_brass",
+   "mat_concrete",
+   "mat_steel_bare",
+   "mat_steel_painted_cream",
+   "mat_steel_painted_grey",
+   "mat_steel_painted_teal",
+   "mat_steel_tread"
+  ],
+  "origin": "cell centre, wall on the -Z edge",
+  "sockets": "crawl opening 1.2 x 1.2 m at floor level",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.02,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   4.0,
+   -1.5
+  ],
+  "nodes": [
+   "wall_vent",
+   "grille"
+  ]
+ },
+ "wall_window": {
+  "use": "Marine window, 2.4 x 1.4 m, armoured glass in a bolted frame. Glass is a separate node.",
+  "size": [
+   4.0,
+   4.0,
+   0.5
+  ],
+  "tris": 1880,
+  "materials": [
+   "mat_brass",
+   "mat_concrete",
+   "mat_glass",
+   "mat_steel_bare",
+   "mat_steel_painted_cream",
+   "mat_steel_painted_teal"
+  ],
+  "origin": "cell centre, wall on the -Z edge",
+  "sockets": "opening 2.4 x 1.4 m, sill 1.25 m",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   0.0,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   4.0,
+   -1.5
+  ],
+  "nodes": [
+   "wall_window",
+   "glass"
+  ]
+ }
+}
