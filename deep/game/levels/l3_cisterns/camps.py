@@ -83,7 +83,7 @@ def boat_camp(L):
     bx, bz = local(-2.6, -45.6, 32, 0, -1.5); L.light("fill", bx, y + 1.25, bz, energy=1.6, reach=6, color="ffb066", fog=.1)
     put(L, props.canopy(), 6.0, y, -48.0, 8, name="Canopy")
     L.piece("vance_cot", 6.7, y, -47.9, 8); L.piece("crate_wood", 5.6, y, -49.4, 14, scale=.62); L.piece("photo_frame", 5.6, y + .56, -49.35, 200, collide=False); L.piece("jar_glow", 5.42, y + .56, -49.5, 0, collide=False); glow(L, 5.42, y + .8, -49.5, 2.4, .5, "35d8ff")
-    L.piece("vance_rug", 4.3, y, -47.2, 72, collide=False); L.piece("chair", 3.5, y, -46.5, 150); L.piece("boots", 5.6, y, -46.4, 200, collide=False)
+    L.piece("vance_rug", 4.3, y + .03, -47.2, 72, collide=False); L.piece("chair", 3.5, y, -46.5, 150); L.piece("boots", 5.6, y, -46.4, 200, collide=False)
     # The stove, its flue away up a crack; the kettle is always just off the boil
     L.piece("vance_stove", 3.3, y, -48.7, 200); L.light("fill", 3.2, y + .75, -48.0, energy=3.4, reach=8, color="ff9a48", fog=.12, priority=3); L.effect("steam", 3.3, y + 1.15, -48.7, size=(.1, .1, .1), amount=.12)
     L.piece("crate_wood", 4.3, y, -48.2, 30, scale=.55); L.piece("mug", 4.25, y + .5, -48.15, 40, collide=False); L.piece("sketchbook", 4.4, y + .5, -48.32, 20, collide=False)
@@ -197,7 +197,7 @@ def laboratory(L):
     put(L, props.board(1.7, 1.2), bx, y, bz, ba, solid=True, name="Board")
     for w, ax, ay, ww, hh, r in (("hand", -.55, 1.45, .42, .54, 2), ("pale", 0, 1.38, .42, .54, -2), ("rings", .55, 1.44, .42, .54, 3)): px, pz = local(bx, bz, ba, ax, -.035); paper(L, w, px, y + ay, pz, ba, ww, hh, roll=r)
     # Her bed
-    L.piece("vance_cot", 26.9, y, 25.6, 62); L.piece("vance_rug", 25.4, y, 26.8, 150, collide=False); L.piece("crate_wood", 28.0, y - .1, 27.0, 15); lantern(L, 28.0, y + .8, 27.0, energy=1.8, reach=7, shadow=False); L.piece("photo_frame", 27.8, y + .8, 27.15, 110, collide=False); L.piece("boots", 25.6, y, 25.4, 120, collide=False)
+    L.piece("vance_cot", 26.9, y, 25.6, 62); L.piece("vance_rug", 25.4, y + .03, 26.8, 150, collide=False); L.piece("crate_wood", 28.0, y - .1, 27.0, 15); lantern(L, 28.0, y + .8, 27.0, energy=1.8, reach=7, shadow=False); L.piece("photo_frame", 27.8, y + .8, 27.15, 110, collide=False); L.piece("boots", 25.6, y, 25.4, 120, collide=False)
     # Things she grew, and what she looked at them with
     L.piece("table_long", 21.6, y, 33.3, 4); L.piece("plant_pots", 19.2, y + .02, 33.5, 0); L.light("fill", 19.2, y + .95, 33.7, energy=1.6, reach=4.5, color="fff0c8", shadow=False)
     L.piece("microscope", 20.9, y + .77, 33.2, 170, collide=False); L.piece("sketchbook", 21.45, y + .77, 33.2, 186, collide=False); L.piece("flashcards", 22.15, y + .77, 33.25, 176, collide=False)
