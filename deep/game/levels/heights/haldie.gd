@@ -6,6 +6,8 @@ class_name HeightsHaldie extends Boss
 signal landed
 
 const PARTY := [&"splash", &"sparks_big", &"embers"]
+## He does not swim: whoever is in the lake or under the boards gets rock thrown at them from the promenade.
+const PROM := Rect2(-52.0, -6.2, 109.0, 18.0)
 
 var riding := false
 var machine_wait := 0.0
@@ -105,10 +107,11 @@ func jump_down(to: Vector3) -> void:
 func _combat(delta: float) -> Vector3:
 	var gap := flat_distance(senses.last_known)
 	_hatch -= delta
-	if phase >= 2 and _hatch <= 0.0:
+	# Only where it can be seen: skitters let out behind a wall are no use to anybody
+	if phase >= 2 and _hatch <= 0.0 and senses.visible and gap < 24.0:
 		_let_out()
 		return Vector3.ZERO
-	if _wants_charge(gap) and begin(charge):
+	if _dry(senses.last_known) and _wants_charge(gap) and begin(charge):
 		return Vector3.ZERO
 	if _rest <= 0.0 and senses.visible and gap > _rockets.near and _cooldowns.get(&"throw", 0.0) <= 0.0 and begin(_rockets):
 		return Vector3.ZERO
@@ -119,7 +122,17 @@ func _combat(delta: float) -> Vector3:
 	if hold_off(gap):
 		face(senses.last_known - global_position, delta)
 		return Vector3.ZERO
-	return walk_to(senses.last_known, run_speed if gap > 6.0 or phase == 3 else lerpf(walk_speed, run_speed, 0.6), delta)
+	var to := senses.last_known
+	if not _dry(to):
+		var on := Vector2(to.x, to.z).clamp(PROM.position, PROM.end)
+		to = Vector3(on.x, 0.0, on.y)
+		if flat_distance(to) < 1.0:
+			face(senses.last_known - global_position, delta)
+			return Vector3.ZERO
+	return walk_to(to, run_speed if gap > 6.0 or phase == 3 else lerpf(walk_speed, run_speed, 0.6), delta)
+
+func _dry(at: Vector3) -> bool:
+	return at.y > -0.6
 
 func _windup(a: Attack) -> float:
 	return super(a) * (0.85 if phase == 3 else 1.0)

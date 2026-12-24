@@ -73,7 +73,7 @@ def wheel(L, B):
     box(b, "steel", (bx - 0.5, 0.16, bz + 0.65), (bx + 0.5, 1.0, bz + 1.1), 0.03); sign(a, "wheel", (-42, 3.6, 5.5), back="coral"); sign(a, "restart", (bx - 1.27, 1.5, bz - 0.1), yaw=90, scale=0.8, back="white"); box(b, "coral", (bx - 1.24, 0.16, bz - 0.9), (bx - 1.16, 1.15, bz + 1.2), 0.01)
     for x_ in (-44.2, -39.8):
         rod(a, "white", (x_, 0, 5.4), (x_, 4.0, 5.4), 0.06)
-    sign(a, "height", (-38.3, 0.95, 4.9), back="white"); rod(b, "white", (-38.3, 0, 4.86), (-38.3, 0.3, 4.86), 0.05)
+    pass
 
 
 def drum_x(m, x, r, mat):

@@ -170,6 +170,8 @@ func _traps(level: Level) -> void:
 			var p := spots[i]
 			var cell := Vector3i(roundi(p.x / 4.0) * 4, roundi(p.y), roundi(p.z / 4.0) * 4)
 			bad[cell] = bad.get(cell, 0) + 1
+			if bad[cell] < 6:
+				print("PROOF   no way back from %s" % p.snapped(Vector3.ONE * 0.1))
 	print("PROOF traps: %d floors, %d on the mesh, %d can be stood on, no way back from %s" % [spots.size(), home.size(), reached.size(), bad])
 
 func _next(spots: Array[Vector3], columns: Dictionary, i: int) -> Array[int]:

@@ -72,8 +72,8 @@ void fragment() {
 		c = mix(tint * (0.86 + 0.24 * h), second, max(line(q.x, 0.04), line(q.y, 0.07)));
 	}
 	// Two summers of artificial sun: chalky patches, never dull
-	c = mix(c, mix(c, vec3(1.0, 0.97, 0.9), 0.35), fade * smoothstep(0.52, 0.85, big.b) * 0.55);
-	c = mix(c, vec3(0.93, 0.88, 0.78), COLOR.r * smoothstep(0.45, 0.75, fine.b) * 0.7);
+	c = mix(c, min(c * 1.35 + 0.03, vec3(1.0)), fade * smoothstep(0.52, 0.85, big.b) * 0.55);
+	c = mix(c, mix(c, vec3(0.93, 0.88, 0.78), 0.6), COLOR.r * smoothstep(0.5, 0.75, fine.b) * 0.7);
 	c *= 1.0 - 0.5 * groove;
 	c *= mix(vec3(1.0), vec3(0.62, 0.52, 0.42), clamp(COLOR.g * (0.6 + fine.g * 0.8), 0.0, 1.0));
 	ALBEDO = c;

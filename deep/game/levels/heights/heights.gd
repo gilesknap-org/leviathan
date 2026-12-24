@@ -3,10 +3,14 @@ class_name HeightsLevel extends Level
 
 const TOKENS := [&"heights_token_arcade", &"heights_token_golf", &"heights_token_lake"]
 
+## The puzzle room has no walking mesh of its own.
+const VILLAGE := AABB(Vector3(16.0, 0.0, -35.5), Vector3(15.2, 6.0, 11.2))
+
 var sky: HeightsSky
 var viewing := false
 var _footing := Vector3(57, 0.1, 0)
 var _astray := 0.0
+var _lost_at := Vector3.INF
 
 static func tokens() -> int:
 	var n := 0
@@ -195,9 +199,11 @@ func _physics_process(delta: float) -> void:
 		_astray = 0.0
 	elif at.y < -3.2:
 		_put_back()
-	elif at.y < -0.6 and ground.distance_to(at) > 1.0:
-		_astray += delta
-		if _astray > 5.0:
+	elif ground.distance_to(at) > 1.0 and at.y < 1.2 and not VILLAGE.has_point(at):
+		_astray = _astray + delta if at.distance_to(_lost_at) < 3.0 else 0.0
+		if _astray == 0.0:
+			_lost_at = at
+		if _astray > (5.0 if at.y < -0.6 else 15.0):
 			_put_back()
 
 func _put_back() -> void:

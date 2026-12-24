@@ -11,7 +11,7 @@ const STEPS := [
 	["pier back", Vector3(18, 0.6, 18), "", "", ""],
 	["tea room", Vector3(-7, 0, -9), "", "", ""],
 	["wheel", Vector3(-36, 0, 6.4), "", "", ""],
-	["lever", Vector3(-36, 0, 7.6), "Wheel/Lever", "saved_dobbs", "wait"],
+	["lever", Vector3(-36, 0, 7.6), "Wheel/Lever", "saved_dobbs", "hold"],
 	["tower", Vector3(-12.2, 1.4, 29), "", "", ""],
 	["jetty", Vector3(-12, -0.2, 16), "", "", ""],
 	["lake token", Vector3(-34, 0.19, 36.2), "TokenLake", "heights_token_lake", ""],
@@ -133,9 +133,14 @@ func _step(step: Array, player: Player, bot: Bot, level: Level) -> void:
 		"shoot":
 			await _shoot(player, bot, level)
 			await _until(step[3], 200.0)
+		"hold":
+			bot.active = false
+			await _until(step[3], 90.0)
+			bot.active = true
 		"wait":
 			await _until(step[3], 700.0)
 		"finish":
+			await _straight(player, bot, Vector3(6, 3.4, -31.4))
 			bot.goal = Vector3.INF
 			var t := 0.0
 			while not level.finished and t < 40.0:
@@ -164,9 +169,18 @@ func _straight(player: Player, bot: Bot, to: Vector3) -> void:
 
 func _until(flag: String, limit: float) -> void:
 	var t := 0.0
+	var bot := get_children().filter(func(n: Node) -> bool: return n is Bot)[0] as Bot
+	var still := 0.0
+	var was := player_at()
 	while not Game.flag(flag) and t < limit and not deaths:
 		await _tick()
 		t += 1.0 / 60.0
+		still += 1.0 / 60.0
+		if player_at().distance_to(was) > 1.0:
+			was = player_at()
+			still = 0.0
+		if still > 1.5 and bot.active and fmod(still, 0.8) < 0.017:
+			bot.tap("jump")
 		if fmod(t, 40.0) < 0.017 and t > 1.0:
 			print("WALK     %3.0f s: player %s hp %d, hunting: %s" % [t, player_at().snapped(Vector3.ONE * 0.1), Game.level.player.health, get_tree().get_nodes_in_group(&"enemy").filter(func(e: Enemy) -> bool: return e.alive and e.is_hunting()).map(func(e: Enemy) -> String: return "%s %s hp %d" % [e.name, e.global_position.snapped(Vector3.ONE * 0.1), e.health])])
 	print("WALK   waited %.0f s for %s" % [t, flag])
