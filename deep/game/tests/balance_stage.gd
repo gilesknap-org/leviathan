@@ -58,7 +58,8 @@ func fight(mix: String, skill: StringName, number: int, kit: String) -> Dictiona
 	var arena: Node = Game.level
 	var player: Player = arena.player
 	_result = {win = false, time = 0.0, by = "", seen = 0.0, taken = 0.0, ttk = {}, sources = {}, tries = {},
-		landed = {}, injectors = 0, unseen = false, last_second = 0.0, blow = 0.0}
+		landed = {}, injectors = 0, unseen = false, last_second = 0.0, blow = 0.0,
+		boss_loss = {}, boss_open = 0.0, boss_phases = []}
 	_starts = {}
 	_recent = []
 	player.hurt.connect(_on_hurt.bind(player))
@@ -124,6 +125,7 @@ func _nearest(player: Player) -> Vector3:
 
 func _watch(e: Enemy) -> void:
 	if e is Boss:
+		_study(e)
 		(e as Boss).wants_help.connect(func(id: StringName, count: int) -> void:
 			for i in count:
 				_watch(Game.level.spawn(id, _entrance(Game.level.player))))
@@ -142,6 +144,23 @@ func _watch(e: Enemy) -> void:
 			_result.tries[key + " broken"] = _result.tries.get(key + " broken", 0) + 1)
 	if e.has_signal(&"released"):
 		e.connect(&"released", _watch)
+
+## Where a boss loses its health: by weapon and part, open or not, and when each phase begins.
+func _study(boss: Boss) -> void:
+	var came := Engine.get_physics_frames()
+	var had := [boss.health]
+	boss.damaged.connect(func(hit: Hit) -> void:
+		var gun: String = _bot.player.arsenal.current if hit.source == _bot.player and hit.kind != &"blast" else String(hit.kind)
+		var part := "core" if hit.part.begins_with("core") else ("sac" if hit.part.begins_with("sac") else String(hit.part))
+		var key := "%s %s %s" % [gun, part, "open" if boss.open > 0.0 else "shut"]
+		_result.boss_loss[key] = _result.boss_loss.get(key, 0.0) + had[0] - boss.health
+		had[0] = boss.health)
+	boss.phase_changed.connect(func(_p: int) -> void:
+		_result.boss_phases.append((Engine.get_physics_frames() - came) / 60.0)
+		had[0] = boss.health)
+	while is_instance_valid(boss) and boss.alive and is_instance_valid(_bot):
+		_result.boss_open += get_physics_process_delta_time() if boss.open > 0.0 else 0.0
+		await get_tree().physics_frame
 
 func _name(hit: Hit) -> String:
 	if is_instance_valid(hit.source) and hit.source is Enemy:
