@@ -196,7 +196,7 @@ class Planter:
         rng = self.rng
         for _ in range(6):
             c = at + right * rng.uniform(-1.6, 1.6) + d * rng.uniform(-1.2, 1.2); r = np.linspace(.15, 1.7, 13); a = np.arange(28) * math.tau / 28
-            if not self.allowed(c, .5) or not self.clear(c, self.puddles, 4.0): continue
+            if any(p["name"] == "jetty_deck" and abs(p["pos"][1] - c[1]) < 1.5 and math.hypot(p["pos"][0] - c[0], p["pos"][2] - c[2]) < 2.8 for p in self.L.pieces) or not self.allowed(c, .5) or not self.clear(c, self.puddles, 4.0): continue
             x, z = c[0] + np.cos(a)[:, None] * r, c[2] + np.sin(a)[:, None] * r; ys = at[1] + np.arange(-1.2, 1.3, .1)
             v = rock.at(np.stack(np.broadcast_arrays(x[..., None], ys, z[..., None]), -1)); solid = v >= 0; change = solid[..., :-1] & ~solid[..., 1:]
             if not change.any(-1).all(): continue

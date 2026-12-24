@@ -76,6 +76,36 @@ def library(s):
     camps.glow(s.L, *s.to(1.5, -.3, 1.2), 5, 1.3, "ffb066")
 
 
+def doorway(s):
+    """Where she took her boots off before she came in. 3 m."""
+    s.piece("survey_post", -1.1, .1, 10, tilt=(2, -3)); s.piece("helmet", -1.1, .1, 30, y=1.2, collide=False); s.on("crate_wood", .1, .2, 6, ("jar_glow", -.3, .1), ("book", .1, 0), ("tin", .35, .15)); s.piece("crate_wood_small", 1.05, .15, -20, loose=.6)
+    s.piece("boots", -.55, -.55, 185); s.piece("boots", -.1, -.6, 172); s.piece("cable_bundle", 1.3, -.6, 40, loose=1, collide=False); s.piece("toolbox", -1.7, -.2, 70); s.piece("bottle", .75, -.35); s.piece("papers", .5, -.8, 60, loose=1); s.piece("frond_glow", 1.8, .4, 0, loose=1, scale=.6, collide=False)
+    camps.glow(s.L, *s.to(-.2, 0, 1.2), 4, .9, "ffb066")
+
+
+def two_cups(s):
+    """A table laid for two. One cup has been drunk from, every day; the other chair faces the rock."""
+    s.on("table_mess", 0, 0, 0, ("mug", -.6, -.35, 0), ("mug", .6, .35, 0), ("sketchbook", -.25, -.3, 10), ("jar_glow", 0, .05), ("tin", .2, .3), ("jar_specimen", .15, -.1), ("book", -.7, .25), ("book", -.68, .27, 30), ("papers", .45, -.25, 20), top=.79)
+    s.piece("chair", -.55, -1.05, 175, loose=.6); s.piece("chair", .55, 1.05, 0, loose=0); s.piece("papers", -1.2, -.6, 50, loose=1); s.piece("book", 1.25, -.3, 15, loose=1)
+
+
+def combed(s):
+    """Threads she has drawn out and hung up to look at, longest first, each with its note. 2.2 m."""
+    a, b = s.to(-1.1, 0, 2.35), s.to(1.1, 0, 2.35); camps.put(s.L, props.line(a, b, .05), 0, 0, 0, name="Rail")
+    for x in (-1.15, 1.15): s.piece("jetty_post", x, 0, s.rng.uniform(0, 360), y=.85, loose=0, scale=.8, collide=False)
+    for i in range(6):
+        x = -.85 + i * .34; s.L.piece("thread_single", *s.to(x, 0, 2.32), s.yaw + i * 50, .62 - i * .06, collide=False)
+        if i % 2: camps.paper(s.L, ("pale", "breath", "rings")[i // 2], *s.to(x + .12, -.03, 2.05), s.yaw, .2, .27, roll=2 * i - 5)
+    s.on("bench", 0, .12, 0, ("jar_specimen", -.8, 0), ("jar_glow", -.5, 0), ("jar_specimen", -.2, 0), ("papers", .2, 0, 10), ("jar_specimen", .55, 0), ("mug", .85, 0)); s.piece("crate_wood_small", 1.5, .1, 25)
+    camps.glow(s.L, *s.to(0, -.4, 1.5), 3.6, .9, "35d8ff")
+
+
+def listening(s):
+    """Her ear on the rock: the horn, the reels, a seat, and a tin for the stubs of pencils."""
+    s.on("crate_wood", 0, 0, 0, ("tape_recorder", -.1, .05, 0), ("mug", .42, -.2)); camps.put(s.L, props.horn(), *s.to(.95, .1), s.yaw - 150, name="Horn")
+    s.piece("crate_wood_small", -.1, -.95, 12); s.piece("cable_bundle", -.8, -.1, 30, loose=1, collide=False); s.piece("papers", -.55, -.75, 0, loose=1); s.piece("papers", .5, -.7, 70, loose=1); s.piece("tin", .3, -.55); s.piece("book", -.4, -1.4, 40, loose=1); s.piece("crate_wood_small", -1.05, .35, 40)
+
+
 def festoon(L, a, b, warm=1.3):
     """A string of small lamps between two points, and the light they give."""
     run = math.dist((a[0], a[2]), (b[0], b[2])); yaw = -math.degrees(math.atan2(b[2] - a[2], b[0] - a[0]))
@@ -117,7 +147,7 @@ PLACES = [
     (lost_party, 40.6, 11.0, -34.4, -35), (bed, 27.6, 11.0, -33.4, 60, dict(color=TEAL)), (shells, 29.4, 11.0, -26.2, 130), (seam, 41.8, 11.0, -27.4, -110), (sample_stop, 35.0, 11.0, -36.4, 0),
     # The rib stair and the gallery
     (seam, -29.9, 21.6, -11.4, 80), (bed, -31.0, 24.2, 5.0, 90, dict(tall=False)), (sample_stop, -25.6, 26.6, 12.0, 60),
-    (bed, -14.0, 33.2, 17.0, 90, dict(color=BLUE)), (bed, 12.4, 33.2, 15.6, -120, dict(color=TEAL)), (shells, -11.6, 33.2, 28.4, 50), (bed, 4.4, 33.2, 30.6, 5, dict(color=GREEN)), (seam, 13.6, 33.2, 28.6, -40), (sample_stop, 13.4, 33.2, 20.6, -90),
+    (bed, -14.0, 33.2, 17.0, 90, dict(color=BLUE)), (bed, 12.4, 33.2, 15.6, -120, dict(color=TEAL)), (shells, -11.6, 33.2, 28.4, 50), (bed, 4.4, 33.2, 30.6, 5, dict(color=GREEN)), (sample_stop, 13.4, 33.2, 20.6, -90),
     # The way down to the lake, and the ends of the shore
     (seam, 30.9, 32.3, 42.0, -90), (bed, 17.4, 26.0, 63.4, -60, dict(tall=False, color=CORAL)), (bed, -25.0, 23.2, 90.0, 60, dict(color=BLUE)), (bed, 24.6, 23.2, 91.0, -60, dict(color=TEAL)), (shells, -17.6, 23.2, 83.6, 20), (shells, 18.8, 23.2, 83.8, -20),
 ]

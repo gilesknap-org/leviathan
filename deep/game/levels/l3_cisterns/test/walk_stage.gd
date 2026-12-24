@@ -186,7 +186,7 @@ func _go(step: Array) -> bool:
 		var aim := goal
 		if step[0] == "nav":
 			if fmod(time, 0.4) < 0.017:
-				path = NavigationServer3D.map_get_path(player.get_world_3d().navigation_map, player.global_position, goal, true)
+				path = NavigationServer3D.map_get_path(player.get_world_3d().navigation_map, player.global_position, goal, true, 5)
 			while path.size() > 1 and (path[0] - player.global_position).length() < 0.9:
 				path.remove_at(0)
 			if path:

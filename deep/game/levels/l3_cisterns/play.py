@@ -106,7 +106,7 @@ def finds(L):
     P("injector", 6.4, 17.95, -50.3, 1, name="InjectorCamp"); P("rivets", -.2, 17.95, -50.6, 18, name="RivetsCamp"); P("shells", 3.7, 17.95, -50.4, 4, name="ShellsCamp"); P("amber", -4.6, 17.95, -44.2, 4, name="AmberCamp")
     P("shells", -15.4, 21.55, -4.9, 4, name="ShellsWindow", reach=False); P("rivets", -25.0, 27.0, 13.2, 12, name="RivetsRibs"); P("amber", -14.6, 27.0, 8.4, 3, name="AmberLedge")
     P("rivets", 10.6, 33.25, 24.4, 18, name="RivetsGallery"); P("injector", 11.4, 33.25, 27.6, 1, name="InjectorGallery"); P("shells", -14.2, 33.25, 18.4, 6, name="ShellsGallery"); P("amber", 7.0, 33.25, 12.4, 3, name="AmberGallery")
-    P("rivets", 24.6, 33.45, 27.4, 24, name="RivetsLab"); P("shells", 14.6, 33.45, 26.9, 8, name="ShellsLab"); P("injector", 23.0, 33.45, 22.4, 1, name="InjectorLab"); P("flare", 26.8, 33.45, 29.8, 2, name="FlaresLab")
+    P("rivets", 26.0, 33.45, 28.2, 24, name="RivetsLab"); P("shells", 14.6, 33.45, 26.9, 8, name="ShellsLab"); P("injector", 23.0, 33.45, 22.4, 1, name="InjectorLab"); P("flare", 26.8, 33.45, 29.8, 2, name="FlaresLab")
     P("rivets", 14.0, 24.6, 69.6, 24, name="RivetsLake"); P("shells", 12.4, 24.1, 74.5, 8, name="ShellsLake"); P("injector", 9.0, 23.4, 80.5, 1, name="InjectorLake")
     # Secrets
     S = L.secret

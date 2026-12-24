@@ -206,7 +206,12 @@ def laboratory(L):
     L.piece("fork_box", 22.62, y + .77, 33.45, 200, collide=False)
     lantern(L, 22.95, y + .78, 33.2, energy=1.9, reach=7, shadow=False); lantern(L, 21.0, 36.2, 28.2, energy=2.2, reach=11, cord=1.6)
     L.piece("shelf", 27.6, y, 28.2, 98); put(L, props.board(1.1, .75), 24.1, y, 33.5, 48, solid=True, name="Board"); px, pz = local(24.1, 33.5, 48, 0, -.03); L.piece("pressed_plants", px, y + 1.42, pz, 48, collide=False)
-    put(L, props.horn(), 24.6, y, 29.2, -150, name="Horn"); L.piece("tape_recorder", 23.9, y, 30.2, 200, collide=False)
+    L.set(groves.listening, 24.0, y, 31.2, -90)
+    # Boards in from the gallery, and what a year of living in one room adds to it
+    L.carve_box((15.3, y - .32, 25.2), (23.3, y + .04, 26.6))
+    for x in (17.3, 21.3): L.piece("jetty_deck", x, y + .03, 25.9, 90, scale=(.36, 1, 1))
+    L.set(groves.doorway, 17.0, y, 23.2, 180, ground=True); L.set(groves.two_cups, 20.7, y + .03, 30.6, 8); L.set(groves.combed, 24.2, y, 26.4, 75)
+    put(L, props.canopy(2.9, 2.3, 2.2), 26.5, y, 25.5, 62, name="Canopy")
     # Vance, at the wall. She sits with her back to the opening: hand and hair first, her face only from the far side.
     vx, vz = local(HER[0], HER[2], HER_YAW, .665, -.365); L.node("CisternVance", (vx, y - .06, vz), 0, name="Vance")
     hx, hz = local(HER[0], HER[2], HER_YAW, .335, -.345); L.node("CisternHandlight", (hx, y + 1.0, hz), HER_YAW, name="HandLight", size=2.2)

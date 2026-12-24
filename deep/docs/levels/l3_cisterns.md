@@ -77,7 +77,7 @@ The rule of docs/DRESSING.md, met mostly by nature; Vance's camps are the warm i
 - **Puddles** (`cistern_puddle.gd`) in the real hollows of the floor, some with the drip that fills them.
 - **Life** (`cistern_drift.gd`): bells in the air over the pools, fry in the water, moths round Vance's lamps. All harmless, small, and shy of the player.
 
-Hand-placed groups are in `groves.py`. The shore of the lake is left empty on purpose: nothing competes with what lies on its other side. `AVOID` in `reef.py` keeps the puzzle rooms, their doors and Vance's corner clear.
+Hand-placed groups are in `groves.py`. In the laboratory they follow her day: boots off at the door, books, a table laid for two (one cup used daily), the desk, plants and microscope, threads combed out on a rail, the listening horn, the bed under its canopy. The shore of the lake is left empty on purpose: nothing competes with what lies on its other side. `AVOID` in `reef.py` keeps the puzzle rooms, their doors and Vance's corner clear.
 
 ## Fights
 
