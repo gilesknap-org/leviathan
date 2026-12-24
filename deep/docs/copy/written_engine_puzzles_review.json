@@ -1,0 +1,495 @@
+{
+  "changes": [
+    {
+      "level": "l5_engine",
+      "where": "deep/game/levels/l5_engine/texts.py:3",
+      "old": "Largest amber reading we have ever had. The needle went round twice and came off.\\n\\nIt moves. About once every nine seconds, all of it, as if someone were leaning on the other side.\\n\\nThe others say it is gas. I put my hand on the wall and stood there for an hour. I would like it noted that I do not think it is gas.\\n\\nRecommend we leave it alone.\\n\\nReply from Head Office: Recommend you buy a stronger needle.",
+      "new": "Largest amber reading on record. The needle went round twice and came off.\\n\\nThe whole wall moves. The others say it's gas. I stood there for an hour with my hand on it.\\n\\nI would like it noted that I do not think it's gas.\\n\\nRecommend we leave it alone.\\n\\nReply from Head Office: Recommend you buy a stronger needle.",
+      "why": "Keeps the surveyor’s hand on the wall and leaves the disputed early beat to the clipboard.",
+      "painted": false
+    },
+    {
+      "level": "l5_engine",
+      "where": "deep/game/levels/l5_engine/texts.py:5",
+      "old": "02:10 Bit through the skin. Good colour. Bonus!\\n02:40 Something is climbing up the string. Purple. Dries hard.\\n03:15 It has got into the feed. Sent Abel to shut the valves.\\n03:50 Sent Marsh to look for Abel.\\n04:30 The drill does not need us. It says so on the plate: FULLY AUTOMATIC.\\n\\nWe have locked the door and we are having cocoa.\\n\\nSomebody is knocking. It sounds like Abel.",
+      "new": "02:10 Bit through the skin. Good colour. Bonus!\\n02:40 Something purple coming up the drill pipe. Dries hard.\\n03:15 In the feed now. Sent Abel to shut the valves.\\n03:50 Sent Marsh to look for Abel.\\n04:30 FULLY AUTOMATIC. It says so on the plate.\\n\\nWe've locked the door. We're having cocoa.\\n\\nSomebody's knocking. It sounds like Abel.",
+      "why": "A shift log can lose the drilling jargon and still leave time for cocoa.",
+      "painted": false
+    },
+    {
+      "level": "l5_engine",
+      "where": "deep/game/levels/l5_engine/texts.py:9",
+      "old": "Congratulations, everyone! In reaching the centre of Deposit Four you have broken every record we keep.\\n\\nThe drill now runs itself. The three feed lines will carry red amber to the bore until the deposit is empty, which we estimate will take four hundred years.\\n\\nYou may notice a drop in the thumping. This is a sign of progress.\\n\\nThere is nothing left for you to do. Well done!\\n\\nHalden Deep Mining. Deeper together.",
+      "new": "Congratulations! You've broken every record we keep.\\n\\nThe drill now runs itself. With all three feed lines open, we expect another four hundred years of production.\\n\\nAny slowing of the thump is a sign of progress.\\n\\nThere is nothing left for you to do. Well done!\\n\\nHalden Deep Mining. Deeper together.",
+      "why": "Keeps Halden’s dismissal and removes the suggestion that the mine pumps its product back into the bore.",
+      "painted": false
+    },
+    {
+      "level": "l5_engine",
+      "where": "deep/game/levels/l5_engine/texts.py:11",
+      "old": "Third night down here. I can see it from my bed.\\n\\nEvery evening I go and shut one of the feeds, and it slows down, and I swear the whole place lets its shoulders drop. Every morning somebody has opened it again.\\n\\nIt isn't the crew. There isn't any crew.\\n\\nI think the thing on the bore has learned to turn a wheel.",
+      "new": "Third night. I can see the bore from my bed.\\n\\nEvery evening I shut off one feed. The thump slows. The whole place lets its shoulders drop.\\n\\nEvery morning the wheel's back where it was.\\n\\nThere's nobody here but me and the thing on the bore.",
+      "why": "Let the reader work out who turns the wheel without writing off the survivors.",
+      "painted": false
+    },
+    {
+      "level": "l5_engine",
+      "where": "deep/game/levels/l5_engine/texts.py:14",
+      "old": "On a stool, in small neat writing",
+      "new": "Dr Vance's last post",
+      "why": "The cards sit on a crate and there is no stool to look for.",
+      "painted": false
+    },
+    {
+      "level": "l5_engine",
+      "where": "deep/game/levels/l5_engine/texts.py:15",
+      "old": "The last post. There is nowhere further in to put one.\\n\\nI have said HELLO every evening for nine evenings. Tonight it said HELLO first.\\n\\nWhoever comes after me: low notes stand low, high notes stand high, and there is no hurry. It waits very well. It has had practice.\\n\\nThe cards are in the tin. Please take them. I know them by heart now.\\n\\nI. Vance",
+      "new": "Nine evenings running I've played HELLO. Tonight she played it first.\\n\\nPlay the whole word on the chimes. Then wait. There's no hurry. She's very good at waiting.\\n\\nI've left you the cards. I know them by heart now.\\n\\nI. Vance",
+      "why": "Gives the actual trigger and keeps the goodbye without sending anyone to collect a tin.",
+      "painted": false
+    },
+    {
+      "level": "l5_engine",
+      "where": "deep/game/levels/l5_engine/signs.py:31",
+      "old": "THE WET SIDE",
+      "new": "THE AURICLE",
+      "why": "Use the same place name on the valve board, route sign and arrival caption.",
+      "painted": true
+    },
+    {
+      "level": "l5_engine",
+      "where": "deep/game/levels/l5_engine/signs.py:31",
+      "old": "THE TOP",
+      "new": "THE CROWN",
+      "why": "Use the same place name on the valve board, route sign and arrival caption.",
+      "painted": true
+    },
+    {
+      "level": "l5_engine",
+      "where": "deep/game/levels/l5_engine/signs.py:37",
+      "old": "2 Wet side, west",
+      "new": "2 Auricle, west",
+      "why": "Use the same place name on the valve board, route sign and arrival caption.",
+      "painted": true
+    },
+    {
+      "level": "l5_engine",
+      "where": "deep/game/levels/l5_engine/signs.py:37",
+      "old": "3 The top, up",
+      "new": "3 Crown, up",
+      "why": "Use the same place name on the valve board, route sign and arrival caption.",
+      "painted": true
+    },
+    {
+      "level": "l5_engine",
+      "where": "deep/game/levels/l5_engine/layout.py:82",
+      "old": "Go through",
+      "new": "Walk up to the membrane",
+      "why": "Approaching the membrane makes it part on a beat.",
+      "painted": false
+    },
+    {
+      "level": "l5_engine",
+      "where": "deep/game/levels/l5_engine/l5_engine.gd:5",
+      "old": "Two feed lines still open",
+      "new": "Shut off two more feed lines",
+      "why": "Keep the action in view whichever wheel came first.",
+      "painted": false
+    },
+    {
+      "level": "l5_engine",
+      "where": "deep/game/levels/l5_engine/l5_engine.gd:5",
+      "old": "One feed line still open",
+      "new": "Shut off the last feed line",
+      "why": "Give the final wheel the same instruction.",
+      "painted": false
+    },
+    {
+      "level": "l5_engine",
+      "where": "deep/game/levels/l5_engine/l5_engine.gd:5",
+      "old": "All feeds shut. Get down to the ring",
+      "new": "Go down to the lower ring",
+      "why": "Names the place that starts the fight.",
+      "painted": false
+    },
+    {
+      "level": "l5_engine",
+      "where": "deep/game/levels/l5_engine/l5_engine.gd:177",
+      "old": "Climb after it",
+      "new": "Climb after the Brood Mother",
+      "why": "Names the moving target among the skitters.",
+      "painted": false
+    },
+    {
+      "level": "l5_engine",
+      "where": "deep/game/levels/l5_engine/l5_engine.gd:237",
+      "old": "Strike the collar, every nine seconds",
+      "new": "Strike the collar three times, nine seconds apart",
+      "why": "The first strike clears the objective before the player knows how many count.",
+      "painted": false
+    },
+    {
+      "level": "l5_engine",
+      "where": "deep/game/levels/l5_engine/l5_engine.gd:260",
+      "old": "Speak to her",
+      "new": "Play the words on the chimes",
+      "why": "Connects the cards to the instrument for anyone who missed the post.",
+      "painted": false
+    },
+    {
+      "level": "l5_engine",
+      "where": "deep/game/levels/l5_engine/l5_engine.gd:308",
+      "old": "Down to the Nellie",
+      "new": "Take the rope down to the Nellie",
+      "why": "Names the way aboard before anyone jumps.",
+      "painted": false
+    },
+    {
+      "level": "l5_engine",
+      "where": "deep/game/levels/l5_engine/engine_pull.gd:35",
+      "old": "Hold {interact} Pull it",
+      "new": "Hold {interact} to pull the bore",
+      "why": "Makes the sustained action read as one instruction.",
+      "painted": false
+    },
+    {
+      "level": "l5_engine",
+      "where": "deep/game/levels/l5_engine/engine_hand.gd:7",
+      "old": "Lay a hand on it",
+      "new": "Rest your hand on the scar",
+      "why": "Names the small secret while keeping the gesture gentle.",
+      "painted": false
+    },
+    {
+      "level": "l5_engine",
+      "where": "deep/game/levels/l5_engine/engine_rhythm.gd:41",
+      "old": "Strike the iron",
+      "new": "Strike the collar",
+      "why": "Match the objective and distinguish the collar from the chimes.",
+      "painted": false
+    },
+    {
+      "level": "l5_engine",
+      "where": "deep/game/levels/l5_engine/engine_lug.gd:19",
+      "old": "Ring",
+      "new": "Ring the chime",
+      "why": "The same prompt works for brass and iron.",
+      "painted": false
+    },
+    {
+      "level": "l5_engine",
+      "where": "deep/game/levels/l5_engine/engine_tally.gd:30",
+      "old": "Heartbeats",
+      "new": "Heartbeats (approx.)",
+      "why": "Elapsed seconds divided by nine cannot count her changing pace or the silence.",
+      "painted": false
+    },
+    {
+      "level": "boiler",
+      "where": "deep/game/puzzles/text.json:10",
+      "old": "Eight goes in. Wherever a pipe divides, each side gets half. I have been counting. I like counting.",
+      "new": "Turn the pipes. Eight goes in. Each fork gives half to each side. I have been counting. I like counting.",
+      "why": "Names the moving pieces and keeps Tully’s pleasure in the arithmetic.",
+      "painted": false
+    },
+    {
+      "level": "boiler",
+      "where": "deep/game/puzzles/text.json:11",
+      "old": "Nothing may leak, so every pipe must end somewhere. The door wants four. The oil wants two. That is six. Who has the rest?",
+      "new": "The door wants four. The oil wants two. That leaves two. Where can they go without a leak?",
+      "why": "Dry pipes can end anywhere, so asking players to connect every pipe is misleading.",
+      "painted": false
+    },
+    {
+      "level": "boiler",
+      "where": "deep/game/puzzles/text.json:14",
+      "old": "THIS URN ROBS THE MAIN. IT TAKES HALF OF WHATEVER IT IS GIVEN. DO NOT CONNECT.",
+      "new": "THIS URN ROBS THE MAIN. IT TAKES HALF AT THE FORK. DO NOT CONNECT.",
+      "why": "The fork halves the flow and the urn keeps its entire share.",
+      "painted": true
+    },
+    {
+      "level": "boiler",
+      "where": "deep/tools/puzzles/pictures.py:73",
+      "old": "\"It takes half of whatever\", \"it is given.\"",
+      "new": "\"It takes half\", \"at the fork.\"",
+      "why": "Redraw the actual notice with the corrected rule.",
+      "painted": true
+    },
+    {
+      "level": "boiler",
+      "where": "deep/game/puzzles/text.json:16",
+      "old": "NO PIPE OPEN",
+      "new": "NO LEAKS",
+      "why": "The board tests only joints carrying steam.",
+      "painted": false
+    },
+    {
+      "level": "boiler",
+      "where": "deep/game/puzzles/boiler/boiler.gd:630",
+      "old": "NO PIPE OPEN",
+      "new": "NO LEAKS",
+      "why": "The board tests only joints carrying steam.",
+      "painted": false
+    },
+    {
+      "level": "boiler",
+      "where": "deep/tools/puzzles/text_list.py:29",
+      "old": "You have given half our steam to a tea urn.",
+      "new": "You have given a quarter of our steam to a tea urn.",
+      "why": "The proposed line must agree with two units out of eight.",
+      "painted": false
+    },
+    {
+      "level": "post_1",
+      "where": "deep/game/puzzles/text.json:19",
+      "old": "That is a good echo. I did not count it the first time. You might.",
+      "new": "Play one note on the brass keys. Watch the board. How many come back?",
+      "why": "Gives a first action and a visual way to follow the echo.",
+      "painted": false
+    },
+    {
+      "level": "post_1",
+      "where": "deep/game/puzzles/text.json:20",
+      "old": "You played some notes. More notes came back. Pipework does not do that.",
+      "new": "The echo has an extra note. I have never known a pipe do that.",
+      "why": "Keeps a doubtful explanation open before the Eye.",
+      "painted": false
+    },
+    {
+      "level": "post_1",
+      "where": "deep/game/puzzles/text.json:22",
+      "old": "It gives back what you gave it, and one more. So give it that.",
+      "new": "Play the whole echo back, from the first note. Then wait.",
+      "why": "Playing just the extra note loses the beginning.",
+      "painted": false
+    },
+    {
+      "level": "post_1",
+      "where": "deep/game/puzzles/core/vance_instrument.gd:29",
+      "old": "Play",
+      "new": "Play the note",
+      "why": "Names the action on each brass key without changing shared controls.",
+      "painted": false
+    },
+    {
+      "level": "charts",
+      "where": "deep/game/puzzles/text.json:113",
+      "old": "Turn the dial until the long spit points the same way. Then slide it along and up until the coasts lie together. Never mind the edges.",
+      "new": "Turn the dial until the long point faces the same way on both sheets. Slide the sheet until the coasts match. Do the same with the third.",
+      "why": "Names what slides and accounts for all three seasons.",
+      "painted": false
+    },
+    {
+      "level": "railway",
+      "where": "deep/game/puzzles/text.json:50",
+      "old": "Send one, and watch the points behind it, not the train. I know it is hard not to watch the train.",
+      "new": "Send a train. Watch the bit of track that forks just behind it. Those are the points. I know it is hard to look away from the train.",
+      "why": "Shows a newcomer what the railway term means.",
+      "painted": false
+    },
+    {
+      "level": "railway",
+      "where": "deep/game/puzzles/text.json:52",
+      "old": "So the trains go turn about: one side, the other side, and the first side again. Two of these want the same side. One does not.",
+      "new": "The first and third trains take the same fork. The second goes the other way. Which two deliveries belong together?",
+      "why": "Turns the pattern into a question about the signs.",
+      "painted": false
+    },
+    {
+      "level": "switchyard",
+      "where": "deep/game/puzzles/text.json:40",
+      "old": "The gate wants the full wagon. The empty one has been trying for years.",
+      "new": "Get the full wagon onto the weighbridge. The empty one has been trying for years.",
+      "why": "The gate is the reward and the weighbridge is the target.",
+      "painted": false
+    },
+    {
+      "level": "switchyard",
+      "where": "deep/game/puzzles/text.json:42",
+      "old": "The engine can pull when it is hooked, and push when it is not. It cannot push from in front. I have tried that with doors.",
+      "new": "Hook the wagon on to pull it. To push it, get behind it. I tried it the other way round with a door.",
+      "why": "The yard model lets the engine push with the hook on too.",
+      "painted": false
+    },
+    {
+      "level": "switchyard",
+      "where": "deep/game/puzzles/text.json:43",
+      "old": "There are two roads through the middle. Leave the full wagon in one, and there is still the other.",
+      "new": "There are two tracks through the middle. Leave the full wagon on one. What could use the other?",
+      "why": "Makes the route round the wagon visible without giving the whole manoeuvre.",
+      "painted": false
+    },
+    {
+      "level": "switchyard",
+      "where": "deep/game/puzzles/text.json:44",
+      "old": "Fetch the full wagon out. Leave it in one road, unhooked. Go round by the other, come up behind it, and push it home.",
+      "new": "Pull the full wagon out. Unhook it on one of the middle tracks. Drive round by the other and push it onto the weighbridge.",
+      "why": "Identifies the destination and uses the same word for both tracks.",
+      "painted": false
+    },
+    {
+      "level": "switchyard",
+      "where": "deep/game/puzzles/text.json:45",
+      "old": "Unhook. Go round by the empty road. Come up behind the full wagon and push. The gate does the rest.",
+      "new": "Unhook the full wagon. Take the empty track round behind it. Push it onto the weighbridge.",
+      "why": "Keeps the late hint consistent with the earlier route.",
+      "painted": false
+    },
+    {
+      "level": "post_2",
+      "where": "deep/game/puzzles/text.json:61",
+      "old": "You can see the note in the dust. It goes straight, until something persuades it.",
+      "new": "Watch the dust. Can you turn the slabs to send the note to the hollow?",
+      "why": "Names the control and target before explaining the route.",
+      "painted": false
+    },
+    {
+      "level": "post_2",
+      "where": "deep/game/puzzles/text.json:63",
+      "old": "Those slabs are not in the way. They are the way. Each one turns the note a corner.",
+      "new": "Each slab turns the note round a corner. Follow the dust from one to the next.",
+      "why": "Makes the bend in the drawing usable.",
+      "painted": false
+    },
+    {
+      "level": "cards",
+      "where": "deep/game/puzzles/text.json:28",
+      "old": "Five strips. Five cards. Five pages of when, and none of what. I believe the pages go in between.",
+      "new": "Hang a strip by each word card. Vance wrote down when she heard each tune. I would start with her notes.",
+      "why": "The pages are evidence and need not be hung between the pieces.",
+      "painted": false
+    },
+    {
+      "level": "cards",
+      "where": "deep/game/puzzles/text.json:29",
+      "old": "All five are hung. Something in the room is not satisfied. It may be me.",
+      "new": "All five are up. Check the first note on each strip against the drawings.",
+      "why": "Gives a way to reconsider a completed but incorrect match.",
+      "painted": false
+    },
+    {
+      "level": "locks",
+      "where": "deep/game/puzzles/text.json:71",
+      "old": "That lift is paid for. The next one has to come from above it.",
+      "new": "One lock up. Which wheel lets water down into the next one?",
+      "why": "Replaces a payment metaphor with a visible control.",
+      "painted": false
+    },
+    {
+      "level": "locks",
+      "where": "deep/game/puzzles/text.json:73",
+      "old": "Do not fill the lock you are in from below. Look at the one above. Has it anything to give?",
+      "new": "Look at the lock above the boat. Has it any water to spare?",
+      "why": "Avoids suggesting that filling from below is possible.",
+      "painted": false
+    },
+    {
+      "level": "locks",
+      "where": "deep/game/puzzles/text.json:74",
+      "old": "Begin at the top. The high pool never runs dry. Fill the top lock, and pass it down, one lock at a time, until it reaches the boat.",
+      "new": "Start at the top pool. It never runs dry. Pass water down to the boat, one wheel at a time. When the levels match, move the boat through.",
+      "why": "Explains when to move instead of implying that every lock should be full.",
+      "painted": false
+    },
+    {
+      "level": "lens",
+      "where": "deep/game/puzzles/text.json:78",
+      "old": "Four marks, seven slats. Somebody wants us to waste three. I find that restful.",
+      "new": "Seven slats. Four marks. One beam on each mark and none out to sea. That gives three slats the morning off.",
+      "why": "Makes closing spare slats part of the goal.",
+      "painted": false
+    },
+    {
+      "level": "lens",
+      "where": "deep/game/puzzles/text.json:80",
+      "old": "The lowest mark and the highest are past the ends of the fan. Only a prism can reach that far. A prism sends light toward its fat side.",
+      "new": "The top and bottom marks are out of reach. A prism bends the light towards its fat side.",
+      "why": "Matches the drawing and uses British phrasing.",
+      "painted": false
+    },
+    {
+      "level": "ring",
+      "where": "deep/game/puzzles/text.json:89",
+      "old": "Holes are for light to come through. The sun is behind you. Turn the tall stone until it faces the sun.",
+      "new": "Turn the tall stone to face the sun. Watch for light coming through the holes.",
+      "why": "The player may have turned since entering.",
+      "painted": false
+    },
+    {
+      "level": "ring",
+      "where": "deep/game/puzzles/text.json:92",
+      "old": "Star, diamond, pointed. The tallest stone first, and down from there.",
+      "new": "Touch the star, then the diamond, then the pointed one.",
+      "why": "The tallest stone turns and is easily mistaken for the first one to play.",
+      "painted": false
+    },
+    {
+      "level": "rhythm",
+      "where": "deep/game/puzzles/text.json:95",
+      "old": "She is frightened. That is what it sounds like. Four beats, and hardly room between them.",
+      "new": "Four beats, hardly room between them. Tap the skin four times to answer her.",
+      "why": "Names the surface and the length of a reply without giving the pace away.",
+      "painted": false
+    },
+    {
+      "level": "rhythm",
+      "where": "deep/game/puzzles/text.json:96",
+      "old": "She came with you a little way. Did you hear? She is not so quick now.",
+      "new": "She came with you a little way. Look at her beads. A little further apart now.",
+      "why": "Makes the change visible as well as audible.",
+      "painted": false
+    },
+    {
+      "level": "duet",
+      "where": "deep/game/puzzles/text.json:104",
+      "old": "You know these. You have been carrying them since the station. One ring for every note she has left to you.",
+      "new": "Try the phrases on your strips. Each empty ring is a note she has left for you.",
+      "why": "The first two posts are optional and some players only got the strips in the lab.",
+      "painted": false
+    },
+    {
+      "level": "duet",
+      "where": "deep/game/puzzles/text.json:107",
+      "old": "There is one flower that has never opened. I believe it was waiting to be asked.",
+      "new": "Try the flower that has never opened. I believe it was waiting to be asked.",
+      "why": "Makes the last hint an action while keeping Tully’s courtesy.",
+      "painted": false
+    }
+  ],
+  "mismatches": [
+    "Engine — The opening synopsis still says dawn twice. The later correction and PEOPLE.md put the escape and final sea at sunset. The synopsis also stops at three strokes and omits the four word cards. Keep the ending dialogue as written.",
+    "Engine — The draft list omits the opening objective, Wardens' Shelf, the scar interaction and the tally. The secret is Side vein in play.py:96. The post is headed On a stool, in small neat writing. The two remaining feeds have separate prompts. The directions for feeds 2 and 3 use Wet side and The top where the zones say The Auricle and The Crown.",
+    "Engine — The plan has ten seconds of rollers. The placed instructions and engine_stamps.gd:7 agree on eleven seconds of stamps. Keep eleven. The bore has three catches and variable progress, so avoid promising the draft’s ten seconds.",
+    "Engine — The plan says one tap at the shoulder gets an answer. engine_post.gd:15–24 waits for a recognised phrase. dress.py:106 places a chair and cards on a crate. There is no take action. The last post and wound use their own lights, without the usual Ask Tully interaction.",
+    "Engine — The plan and earlier script review count silence from extraction. l5_engine.gd:225–235 adds one weak beat 3.2 seconds later, waits another 0.9 and then starts Tully’s 15-second wait. Time the count from the last audible beat.",
+    "Quiet puzzles — All 88 text.json entries are represented in PUZZLES_TEXT.md. The 17 proposed lines are separate, absent from script.json. Change their generator before regenerating the page. The boiler line gives the urn half the supply. It gets half the lower branch, a quarter overall.",
+    "Station Nine — The board is live lettering in boiler.gd:630, not a texture. Its hidden FROZEN label becomes OPEN when shown. The painted post_note in tools/puzzles/pictures.py:80–85 crosses out PIPEWORK? and adds THERE ARE NO PIPES, missing from the list. Keep the red correction. The proposed Pipework, I expect works as a dry reply only if the player sees it.",
+    "Quiet puzzles — README.md describes all twelve folders as present and phrases.json as the only definition. Only boiler and post_1 have puzzle scenes here. The Engine has a second definition. The README examples are developer calls and contain no additional player copy."
+  ],
+  "continuity": [
+    "Count one log with its title, one sign with its lines, one prompt per distinct action and one entry per JSON field. Count a changed field once even where its artwork or live duplicate needs a second substitution. Paths refer to the frozen checkout. Literal backslash escapes are intentional.",
+    "Engine — 64 reviewed, 21 affected across 23 substitutions. Eight logs, ten signs, nine place names, five secrets, fifteen objectives, eight actions, four card words and five tally labels. The post heading and body share one log. The valve board needs two changes. Rebuild the generated scene after source edits and check saved verb overrides, especially the scar.",
+    "Quiet puzzles — 108 reviewed, 31 affected across 33 substitutions. The 88 entries include shared lamp text and written artwork. Add eight note names, five words, five distinct piece verbs and two dial labels. The urn and flag board each have two sources. Separately, 17 proposed lines reviewed and one changed in the page generator.",
+    "Story — Forty-one hats fits the crew count. Mr Dunmore, I. Vance, K.S., Abel, Marsh and the Nellie raise no naming conflict. The shift times run forwards. No numeric passcode appears. The five aboard, Biscuit going home with the left wrench and the final radio exchange agree with PEOPLE.md. No gender assigned to Marlow or contractions in Tully’s lines.",
+    "Engine — The visit’s nine seconds could be after drilling, but reads like an initial survey. The clipboard gives fourteen before drilling and nine now. Keep its eleven on a jam. engine_heart.gd:6 uses 9, 11, 12.5 and 14 as the feeds close. The resumed beat is nine. Keep the hat, cocoa, pump plate and Vance’s last line.",
+    "Engine — engine_tally.gd:27–30 can report zero wardens killed without a counter. No writer for wardens_killed appears in the game scripts. Only surviving Engine allies are added to wardens_saved at boarding. Omit unsupported rows until tracked. An actual beat count would allow the plain Heartbeats label.",
+    "Clues — The first post, second post and ring shape orders agree with phrases.json. Two complete strips rise and two fall. GO falls from the highest start. The fifth strip has the missing middle and goes with ?. Keep the four o’clock roof fall. No card gives the last word away in the artwork.",
+    "Boiler — The live test checks door 4, oil 2 and zero leaks. The top fork gives the door four and the lower fork divides the other four equally. Unused dry pieces do not count. The alternative second hint is triggered by four at the oil and no leaks."
+  ],
+  "spoilers": [
+    "No placed pre-Eye instruction explicitly identifies the island as alive or names Leviathan. Keep Kit blaming the paper. The post’s extra note and the crossed-out pipe theory suggest a mystery without naming its source.",
+    "Before the Eye — Avoid stacking the proposed cards line ‘Go. She heard it say go, and she went.’ on top of the roof entry. It confirms an intentional warning. Keep ‘That’s a funny sort of echo.’ alone if recording this scene. The lab is still before the Eye despite the weaker cutoff in text.json’s header.",
+    "Ending — core/phrase_strip.gd:66–81 names every learnt strip once puzzle_cards is set. If the Garden awards the fifth strip normally it will print THANK YOU before the radio. Keep that strip unnamed until end_07, including when showing known phrases. The Garden scene is absent so this is a risk, not an observed reveal."
+  ],
+  "missing": [
+    "Highest priority — engine_voice.gd:6–18 replaces all five phrases. The four playable words together need seven distinct shapes, but engine_chime.gd:18–26 builds five positions and EngineVoice uses different marks and lengths. The learned phrases cannot be reproduced as taught. Align both instruments, the card marks, recognition and replies with phrases.json. The five supports and positions in dress.py and play.py also need checking. The final cards can teach the stand-ins after nine seconds, but the practice post gives no such guide.",
+    "Engine — l5_engine.gd clears the objective on stroke one. Keep the count visible or show ‘Strike again when all nine lamps are lit’ after the first strike. The lamps do not start filling until the first hit. A late hit restarts the clock without losing good strokes.",
+    "Engine — play.py:113 promises Run the stamps on both levers. Only StampLever is connected in l5_engine.gd. Check StampLeverTop before promising the same action upstairs.",
+    "Missing scenes — charts, railway, switchyard, post_2, cards, locks, lens, ring, rhythm and duet. Their hints and available art were reviewed as drafts. Placement, controls, later hint conditions, final solutions and the laboratory’s catch-up strips cannot be verified from scenes. world/puzzle_room.gd falls back to a switch where used.",
+    "First actions — Give the boiler’s Turn prompt a local ‘Turn the pipe’ override. Keep the shared verb generic. At the charts identify the movable sheet. At the railway show how to send a train and turn the table. No hint currently explains the turntable. Check that the flour really must go second and that both other destinations can be set before dispatch.",
+    "Yard and locks — Label the hook, points and weighbridge. Check how the empty wagon clears the route. The search model permits pushing while hooked. At the locks distinguish turning a wheel from moving the boat and show equal water levels. The search model allows boat movement as a separate action.",
+    "Other controls — Confirm how the slabs move and how to sound the first note at post 2. Show a place for each strip in the lab. Identify which shutter and prism each beam uses at the lighthouse. Check the order of the ring lights against the steps. Show where to tap in the Fever and how to play a flower in the Garden. Avoid requiring hearing alone.",
+    "Read-only review of source, generated scene fields and artwork definitions. No game or Blender run, rendered line-fit test, audio timing test or physical controller check."
+  ]
+}
