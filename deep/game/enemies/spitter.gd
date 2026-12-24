@@ -92,7 +92,8 @@ func _strike(a: Attack) -> void:
 	var from := mouth()
 	var to := senses.target.global_position + Vector3.UP * 0.3 if senses.visible else senses.last_known
 	var time := clampf(from.distance_to(to) / 17.0, 0.45, 1.5)
-	if senses.target is CharacterBody3D:
+	# From outside the player's view it does not lead: anyone on the move is missed.
+	if senses.target is CharacterBody3D and not _out_of_view():
 		to += (senses.target as CharacterBody3D).velocity * Vector3(1, 0, 1) * time * _tune(&"lead") * 0.85
 	var off := lerpf(1.6, 0.3, _tune(&"lead"))
 	to += Vector3(randf_range(-off, off), 0, randf_range(-off, off))
@@ -105,13 +106,17 @@ func _finish_attack(a: Attack) -> void:
 	if a != _spit:
 		return
 	_volley -= 1
-	if _volley > 0 and senses.visible:
+	if _volley > 0 and senses.visible and not _out_of_view():
 		_attack = _spit
 		_attack_time = _windup(_spit) * 0.45
 		_struck.clear()
 		_to(State.ATTACK)
 		return
 	_cooldowns[&"spit"] = _tune(&"spit_cooldown") * randf_range(0.8, 1.25)
+
+func _out_of_view() -> bool:
+	var player := senses.target as Player
+	return player and player.view.forward().dot(player.view.global_position.direction_to(global_position)) < 0.5
 
 func mouth() -> Vector3:
 	return model.bone_position("muzzle_bone")

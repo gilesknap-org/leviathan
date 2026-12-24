@@ -267,6 +267,8 @@ func _enter(id: StringName, fade := 0.8) -> bool:
 		return false
 	_busy = true
 	var before := level_id
+	# The old level must not play on under the fade: its damage would land on the restored loadout.
+	get_tree().paused = true
 	level_id = id
 	await _transit.close(fade)
 	_leave()

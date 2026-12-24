@@ -139,6 +139,7 @@ func _turn_to(at: Vector3, delta: float) -> void:
 
 func _launch() -> void:
 	if not senses.target:
+		_dismount()
 		_finish_attack(_leap)
 		return
 	var aim: Vector3 = senses.target.global_position + Vector3.UP * 0.7
@@ -218,6 +219,8 @@ func mount(at: Vector3, normal: Vector3) -> void:
 	velocity = Vector3.ZERO
 	_orient()
 	_to(State.SPECIAL)
+	# Clinging already counts as hunting, so alert() would skip this for one that arrives here.
+	_set_fighting(true)
 
 func _crawl(delta: float) -> void:
 	_climb_time += delta
