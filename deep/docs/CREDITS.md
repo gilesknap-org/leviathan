@@ -22,3 +22,7 @@ Every third-party asset: name, source URL, licence, where used.
 
 `flesh`, `noise`, `decals` and `signs` are original (`deep/tools/world/textures.py`). Signs are set in Noto Sans and DejaVu Sans
 (SIL OFL and Bitstream Vera licences), rendered to pictures.
+
+## People and Biscuit (`deep/game/models/people`)
+
+- **Biscuit**: original. Modelled, painted and animated by script (`deep/tools/people/biscuit.py`) on the warden's own tools.
