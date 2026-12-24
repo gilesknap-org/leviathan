@@ -17,9 +17,12 @@ var _on := false
 var _player: Player
 
 func _entered(player: Player) -> void:
-	_player = player
+	if Coop.mine(player):
+		_player = player
 
-func _left(_p: Player) -> void:
+func _left(player: Player) -> void:
+	if player != _player:
+		return
 	_player = null
 	Game.hearing_scale = 1.0
 

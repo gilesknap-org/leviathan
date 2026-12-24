@@ -4,6 +4,8 @@ class_name Level extends Node3D
 
 signal began
 signal zone_entered(zone: Zone, first: bool)
+## The outro is over and the summary is about to show.
+signal ended
 
 @export var level_id := &""
 @export var title := ""
@@ -29,6 +31,7 @@ func _enter_tree() -> void:
 	Game.level = self
 	if level_id:
 		Game.level_id = level_id
+	Coop.prepare(self)
 
 func _ready() -> void:
 	for world: WorldEnvironment in find_children("*", "WorldEnvironment", true, false):
@@ -47,6 +50,7 @@ func _ready() -> void:
 
 func _begin() -> void:
 	await get_tree().physics_frame
+	await Coop.gather()
 	if first_objective and not Game.objective:
 		Game.set_objective(first_objective)
 	if not Game.checkpoint_id:
@@ -67,7 +71,7 @@ func _exit_tree() -> void:
 # ---- player ------------------------------------------------------------
 
 func _spawn_player() -> void:
-	player = Player.new()
+	player = Coop.new_player()
 	player.name = "Player"
 	var at := _start_transform()
 	player.position = at.origin
@@ -90,11 +94,17 @@ func _start_transform() -> Transform3D:
 
 func enter_zone(next: Zone) -> bool:
 	zone = next
+	var first := see_zone(next)
+	if (first or next.unannounced) and next.title and next.announce and hud:
+		hud.show_place(next.title)
+	next.unannounced = false
+	zone_entered.emit(next, first)
+	return first
+
+## True the first time anybody comes to a zone.
+func see_zone(next: Zone) -> bool:
 	var first := not _seen_zones.has(String(next.name))
 	_seen_zones[String(next.name)] = true
-	if first and next.title and next.announce and hud:
-		hud.show_place(next.title)
-	zone_entered.emit(next, first)
 	return first
 
 ## Cross-fade the main fog, ambient and exposure values to those of another Environment.
@@ -165,7 +175,7 @@ func secrets() -> Vector2i:
 
 ## End the level: outro, summary, then the next one.
 func finish() -> void:
-	if finished:
+	if finished or Coop.guest:
 		return
 	finished = true
 	if outro_cutscene:
@@ -173,4 +183,5 @@ func finish() -> void:
 	player.set_control(false)
 	var s := secrets()
 	Game.completed[String(level_id)] = {secrets = s.x, of = s.y}
+	ended.emit()
 	hud.show_summary(self)

@@ -37,8 +37,11 @@ func tick(delta: float) -> void:
 		progress = 0.0
 		_armed = false
 		var used := target
-		used.use(player)
+		_use(used)
 		_scan = 0.0
+
+func _use(thing: Node) -> void:
+	thing.use(player)
 
 ## True when the interact button belongs to the thing in view rather than to reloading.
 func busy() -> bool:

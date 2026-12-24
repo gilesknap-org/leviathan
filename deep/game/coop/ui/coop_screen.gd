@@ -1,0 +1,54 @@
+class_name CoopScreen extends Screen
+# Two players, from the title: host a game, or join one found on the home network.
+
+func _build() -> void:
+	var menu := _menu("Two players", "On your home network")
+	menu.add_child(_wide(button("Host a game", _host, true, 32)))
+	menu.add_child(_note("Your story, your save. You are Marlow; the other player is Moss."))
+	menu.add_child(space(10))
+	menu.add_child(_wide(button("Join a game", func() -> void: push(CoopJoinScreen.new()), true, 32)))
+	menu.add_child(_note("Both PCs need the same version, which is %s here." % CoopBuild.id()))
+
+func _host() -> void:
+	var wrong := Coop.open_game()
+	if wrong:
+		push(CoopNoteScreen.about(wrong))
+	else:
+		push(CoopLobbyScreen.new())
+
+func _menu(title: String, small: String) -> VBoxContainer:
+	return make_menu(self, title, small)
+
+static func make_menu(on: Screen, title: String, small: String) -> VBoxContainer:
+	var menu := column(4)
+	menu.set_anchors_and_offsets_preset(PRESET_LEFT_WIDE)
+	menu.offset_left = 120
+	menu.offset_right = 1000
+	menu.offset_top = 190
+	on.add_child(menu)
+	menu.add_child(on.heading(title, small))
+	menu.add_child(space(36))
+	return menu
+
+static func _wide(b: Button) -> Button:
+	b.size_flags_horizontal = SIZE_SHRINK_BEGIN
+	b.custom_minimum_size.x = 520
+	return b
+
+static func _note(text: String) -> Label:
+	var l := Look.label(text, 21, Look.DIM)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return l
+
+## The pause menu's co-op lines: who is here, how to find this game, and going on alone.
+static func add_to_pause(on: Screen, menu: VBoxContainer) -> void:
+	if Coop.link.other:
+		menu.add_child(_note("%s is with you. The world does not wait while this is open." % Coop.partner_name()))
+	elif Coop.host:
+		menu.add_child(_note("Nobody has joined. This PC is at %s." % " or ".join(CoopLan.mine())))
+		if Coop.paired:
+			menu.add_child(on.button("Carry on alone", func() -> void:
+				on.confirm("Go back to the last checkpoint, with a way through for one?", "Carry on", func() -> void:
+					on.close()
+					Coop.tale.go_alone())))
+	menu.add_child(space(8))

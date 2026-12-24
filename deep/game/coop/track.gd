@@ -1,0 +1,58 @@
+class_name CoopTrack extends RefCounted
+# Where something on the other machine has been, for showing it smoothly a moment later.
+
+const GUESS := 0.1
+
+class Mark:
+	var time := 0.0
+	var at := Vector3.ZERO
+	var turn := Quaternion.IDENTITY
+	## Standing on this, with `at` measured from it.
+	var ride: Node3D
+
+	func place() -> Vector3:
+		return ride.global_transform * at if is_instance_valid(ride) else at
+
+var marks: Array[Mark] = []
+## True when the last step was a jump rather than a movement.
+var jumped := false
+
+func add(time: float, at: Vector3, turn := Quaternion.IDENTITY, ride: Node3D = null) -> void:
+	if marks and time <= marks[-1].time:
+		return
+	var m := Mark.new()
+	m.time = time
+	m.at = at
+	m.turn = turn
+	m.ride = ride
+	marks.append(m)
+	if marks.size() > 24:
+		marks.pop_front()
+
+func empty() -> bool:
+	return marks.is_empty()
+
+func last() -> Mark:
+	return marks[-1]
+
+func clear() -> void:
+	marks.clear()
+
+func sample(time: float) -> Transform3D:
+	jumped = false
+	while marks.size() > 2 and marks[1].time <= time:
+		marks.pop_front()
+	var a := marks[0]
+	if marks.size() == 1 or time <= a.time:
+		return Transform3D(Basis(a.turn), a.place())
+	var b := marks[1]
+	var from := a.place()
+	var to := b.place()
+	# A respawn or a lift through the floor is shown as what it is.
+	if from.distance_to(to) > maxf(3.0, (b.time - a.time) * 45.0):
+		jumped = true
+		return Transform3D(Basis(b.turn), to)
+	var t := (time - a.time) / (b.time - a.time)
+	if t > 1.0:
+		t = 1.0 + minf(time - b.time, GUESS) / (b.time - a.time)
+	return Transform3D(Basis(a.turn.slerp(b.turn, minf(t, 1.0))), from.lerp(to, t))

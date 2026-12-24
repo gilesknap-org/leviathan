@@ -1,0 +1,97 @@
+# Building for two: the `Coop` interface
+
+For anyone who makes levels or puzzle pieces. The design is in [COOP.md](COOP.md). The code is in `deep/game/coop/`; the example below is real:
+[`coop/example/shared_valve.gd`](../game/coop/example/shared_valve.gd).
+
+**The rule.** The host decides, the guest asks and shows. Write your object as for a solo game and let the host run it. In a solo game every
+call here still works and means "this machine", so there is no need for `if Coop.active`.
+
+## An object both can use
+
+```gdscript
+class_name SharedValve extends Interactable
+
+var quarters := 0
+
+# 1. Pressing "use". Runs on the host only, whoever pressed. `player` is Marlow or Moss.
+func _use(_player: Player) -> void:
+	_turn()
+
+# 2. Anything else a player does to it: ask. The host gets coop_asked().
+func kick() -> void:
+	Coop.ask(self, &"kick", 3)
+
+func coop_asked(player: Player, what: StringName, value: Variant) -> void:
+	if what == &"kick" and player.global_position.distance_to(global_position) < 4.0:   # Never trust, always check.
+		_turn()
+
+# 3. A moment both should notice: tell. Both get coop_told(), the host at once.
+func _turn() -> void:
+	quarters += 1
+	Coop.tell(self, &"creak", quarters)
+
+func coop_told(what: StringName, value: Variant) -> void:
+	Sfx.play(&"switch", global_position)
+
+# 4. What lasts. Group "persistent", as for saves. Checked ten times a second.
+func save_key() -> String: return Persistent.key(self)
+func save_state() -> Variant: return quarters if quarters else null
+func load_state(value: Variant) -> void: ...    # From a save, and for someone who joins late: at once.
+func show_state(value: Variant) -> void: ...    # Optional. On the guest, as it changes: animate. null = back to the start.
+```
+
+Without `show_state`, the guest gets `load_state`, and never hears of a change back to `null`.
+
+## Things that move
+
+Put the node in group **`coop_moving`**. The host's transform is copied 20 times a second and shown smoothly; on the guest its own
+`_physics_process` and `_process` are off. People standing on it stay on it. Already in: `ElevatorPlatform`, `WaterVolume`, every
+`AnimatableBody3D` outside a `Door`. Not needed for anything that is a function of `WorldFx.current.time` (tides, rafts) or `Coop.clock()`, which agree already.
+
+## Who
+
+| | |
+| --- | --- |
+| `Coop.players()` | Marlow first, then Moss; the same order on both machines. One player in a solo game. |
+| `Coop.partner_of(player)` | The other one, or null. |
+| `Coop.mine(player)` | Whether this machine's person moves this one. Only those have a view, hands and a HUD. |
+| `Coop.number(player)`, `name_of(player)` | 0 Marlow, 1 Moss. |
+| `Coop.together()` | Both are in the level now. |
+| `Coop.host`, `Coop.guest` | Who decides. A solo game is its own host. |
+
+Read `player.motor.crouched`, `view.yaw`, `view.forward()`, `velocity`, `alive`, `health` on either. **Only move your own:** `if Coop.mine(player): player.motor.push(...)`.
+`take_hit`, `place` and `top_up` may be called on both from the host; they find their way.
+
+## Often, and in step
+
+- `Coop.ask(self, &"steer", x, true)` for steering and the like: many times a second, only the newest matters, some may be lost.
+  Show the result from state, `coop_moving`, or `Coop.tell(..., true)`.
+- `Coop.clock()`: seconds on a clock both share, to a few milliseconds. Judge "within half a second" by it:
+  send `Coop.clock()` as the value of `ask` and compare the two on the host. Refuse values more than half a second from the host's own.
+- `Coop.signs.count(when)` shows the shared three-count. Signals `Coop.pointed(player, at)` and `Coop.gestured(player, what)`.
+
+## Two layers of one level
+
+Group **`coop_only`**: gone in a solo game. Group **`solo_only`**: gone when two play. Taken out as the level enters the tree, before any `_ready`, navigation or save key.
+Nothing outside a layer may refer to a node in it. Bake navigation with both present and keep gates out of it (doors already are).
+
+## Which machine runs what
+
+| | Host | Guest |
+| --- | --- | --- |
+| `TriggerVolume`, `EncounterZone`, `Checkpoint`, `Secret`, `HazardVolume` | For both players | Off. Put one in group `coop_local` to run it here for this machine's player. |
+| Your own subclass of `TriggerVolume` or `Area3D` | Runs | Runs too: start with `if Coop.guest: return`, or look only at `Coop.mine(player)`. |
+| `Interactable.use` | For both | Asks the host. Group `coop_local` uses it here. |
+| `Game.set_flag`, `set_objective`, `Story.direct`, `recording`, `cutscene` | Repeated on the guest | Do nothing, so a level script may simply run on both |
+| Signals `switched`, `opened`, `taken`, `completed`, `broken`... | Yes | Yes, when the change arrives: good for lights and dressing |
+| Enemies: spawn, `take_hit`, `died` | Yes | Copies. **Never spawn one on the guest:** `if Coop.host:` |
+| `Sfx.play` with a place, `Fx.*` | Repeated on the guest | Heard here only |
+| `Sfx.play(x)` without a place | Here only | Here only |
+
+`enabled` on interactables and grapple points and `active` on hazards are copied too.
+Anything of your own with `take_hit(hit)`: make its first line `if Coop.relay(self, hit): return`.
+
+## Trying it
+
+`GODOT=~/tools/godot-4.7.2 deep/tools/run.sh headless --script res://coop/tests/pair.gd -- delay=40 loss=2` plays two real processes against each other.
+By hand, start the game twice: Two players, Host a game; then Join a game, address `127.0.0.1`.
