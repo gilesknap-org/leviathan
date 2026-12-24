@@ -244,6 +244,10 @@ func next_level() -> void:
 	else:
 		to_scene("res://ui/credits.tscn")
 
+## A level or a screen is being changed. Nothing may pause the game or start another change meanwhile.
+func is_busy() -> bool:
+	return _busy
+
 func to_title() -> void:
 	to_scene(TITLE_SCENE)
 
@@ -293,6 +297,9 @@ func _enter(id: StringName, fade := 0.8) -> bool:
 	return ok
 
 func _leave() -> void:
+	# The level being left stays in the tree while the next one loads. It must not open menus or pause the game.
+	if is_instance_valid(level):
+		level.process_mode = Node.PROCESS_MODE_DISABLED
 	get_tree().paused = false
 	Engine.time_scale = 1.0
 	_fighting.clear()

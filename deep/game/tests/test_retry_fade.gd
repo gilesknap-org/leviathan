@@ -1,5 +1,5 @@
 extends Node
-# Going back to a checkpoint freezes the old level while the screen fades.
+# Going back to a checkpoint freezes the old level while the screen fades, and menus stay shut meanwhile.
 
 var bad: Array[String] = []
 var arena: Level
@@ -54,6 +54,28 @@ func run() -> Array[String]:
 	while Game._busy:
 		await get_tree().process_frame
 	check(not get_tree().paused and Game.level != null and Game.level != level, "the level did not come back")
+	# Start pressed at any moment while the next chapter comes in must not leave it paused.
+	level = Game.level as Level
+	Game.start_level(&"l1_station")
+	while Game._busy:
+		if is_instance_valid(Game.level) and Game.level is Level:
+			check((Game.level as Level).hud.open_screen("res://ui/pause_menu.gd") == null, "a menu opened while the chapter changes")
+		await get_tree().process_frame
+	check(not get_tree().paused and Game.level != level, "the new chapter starts paused")
+	# One flick of the stick, reported many times, moves a setting one step.
+	var row := SettingRow.new(&"quality", "")
+	add_child(row)
+	var nudged := []
+	row.options = ["a", "b", "c", "d"]
+	row.option_values = [0, 1, 2, 3]
+	row.picked.connect(func(v: Variant) -> void: nudged.append(v))
+	for x: float in [0.3, 0.6, 0.8, 1.0, 0.9, 0.1]:
+		var stick := InputEventJoypadMotion.new()
+		stick.axis = JOY_AXIS_LEFT_X
+		stick.axis_value = x
+		row._gui_input(stick)
+	check(nudged.size() == 1, "one flick of the stick changed a setting %d times" % nudged.size())
+	row.queue_free()
 	SaveFile.erase()
 	SaveFile.path = old
 	Game.level_paths = {}
