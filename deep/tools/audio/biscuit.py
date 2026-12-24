@@ -65,7 +65,7 @@ def small(x):
 @sfx("biscuit_idle", 5, dist=18, vol=-9, note="Talking to itself: a mumble, a query, a hiccup, a hum, a sigh.")
 def biscuit_idle(r, i):
     if i == 0:
-        x = mix(*[(squeak(r, .16, (430 * u, 520 * u, 460 * u), mouth=[(0, 0), (.5, .4), (1, 0)]), .8, .19 * k) for k, u in enumerate((1, 1.12, .95, 1.2))])
+        x = mix(*[(squeak(r, .16, (430 * u, 520 * u, 460 * u), mouth=[(0, 0), (.5, .4), (1, 0)]), .4, .19 * k) for k, u in enumerate((1, 1.12, .95, 1.2))], (toy(r, 2, 1), .8, .02), (toy(r, 1, 3), .8, .40))
     elif i == 1:
         x = mix((squeak(r, .42, (480, 460, 560, 860)), .6), (pup(r, 0, .4, 0), .8), (mum(r, [(.35, 34, .7), (.1, 41, 0)]), .25))
     elif i == 2:
@@ -104,7 +104,7 @@ def biscuit_cry(r, i):
 
 @sfx("biscuit_hurt", 3, dist=30, vol=-5, note="Startled yelp, then indignation. Never real pain: it cannot be harmed.")
 def biscuit_hurt(r, i):
-    return small(mix((squeak(r, .17, (900, 1500, 760), amp=[(0, 0), (.04, 1), (1, 0)], crack=.3), 1), (squeak(r, .3, (480, 560, 430), mouth=[(0, 0), (.4, .5), (1, 0)], breath=.3), .55, .26), (pup(r, i + 1, .3, 4), .8)))
+    return small(mix((squeak(r, .17, (900, 1500, 760), amp=[(0, 0), (.04, 1), (1, 0)], crack=.3), .5), (squeak(r, .3, (480, 560, 430), mouth=[(0, 0), (.4, .5), (1, 0)], breath=.3), .55, .26), (pup(r, i + 1, .3, 4), 1)))
 
 
 @sfx("biscuit_curl", 3, dist=20, vol=-6, note="Danger: a gulp, and the soft plates click shut into a ball.")

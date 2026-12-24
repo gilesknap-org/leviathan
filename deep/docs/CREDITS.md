@@ -94,6 +94,7 @@ in the music, layer synthesis with recordings from these CC0 collections:
 - Steam release sounds, by bart. https://opengameart.org/content/steam-release-sounds CC0 1.0 (as stated on the page when downloaded). Processed layers in `game/audio`.
 - Stone, rock or wood moved sound, by pauliuw. https://opengameart.org/content/stone-rock-or-wood-moved-sound CC0 1.0 (as stated on the page when downloaded). Processed layers in `game/audio`.
 - Storm Arwen 2022, by Tsorthan Grove. https://opengameart.org/content/storm-arwen-2022 CC0 1.0 (as stated on the page when downloaded). Processed layers in `game/audio`.
+- Tiny creatures sounds, by fvcalderan. https://opengameart.org/content/tiny-creatures-sounds CC0 1.0 (as stated on the page when downloaded). Processed layers in `game/audio`.
 - Tiny vicious creature, by Darsycho. https://opengameart.org/content/tiny-vicious-creature CC0 1.0 (as stated on the page when downloaded). Processed layers in `game/audio`.
 - underwater or space engine rumble, by gmason. https://opengameart.org/content/underwater-or-space-engine-rumble CC0 1.0 (as stated on the page when downloaded). Processed layers in `game/audio`.
 - Vulture Imitation, by AntumDeluge. https://opengameart.org/content/vulture-imitation CC0 1.0 (as stated on the page when downloaded). Processed layers in `game/audio`.

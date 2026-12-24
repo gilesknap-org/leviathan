@@ -530,7 +530,7 @@ GARDEN = [62, 64, 67, 69, 72, 74, 76, 79, 81, 84]
 @sfx("garden_note", 10, dist=30, vol=-8, note="Touching things. The variant is the pitch: D4 E4 G4 A4 C5 D5 E5 G5 A5 C6, chosen so that any of them fits any bar of garden_calm. Play the file at pitch 1.0 for a tune.")
 def garden_note(r, i):
     m = GARDEN[i]
-    x = mix((struck(r, m, 2.4, .6, "kalimba"), .7), (glass(r, m + 12, 3, .5), .28), (norm(breath_pad(r, m, 1.8, .6, "oo", "ah", 3, .5).mean(1)), .28, .03))
+    x = mix((struck(r, m, 2.4, .6, "kalimba"), .7), (glass(r, m + 12, 3, .5), .28), (norm(breath_pad(r, m, 1.8, .6, "oo", "ah", 3, .5).mean(1)), .11, .03))
     return verb(x, "hall", .14)
 
 
