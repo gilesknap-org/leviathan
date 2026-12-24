@@ -1,5 +1,5 @@
 """Numbers for things a contact sheet can miss, over every frame of every clip:
-nearest vertex inside the view (near-plane clipping) and the open shoulder end of a sleeve coming into view.
+nearest vertex inside the view (near-plane clipping) and the shoulder end of a sleeve coming into view.
 
 run.sh blender check.py -- fp_rivet [fp_...]
 """
@@ -22,13 +22,8 @@ for wid in sys.argv[sys.argv.index('--') + 1:]:
     end = {}
     for o in obs:
         if o.name == 'arms_mesh':
-            names = {g.index: g.name for g in o.vertex_groups}
-            n = np.zeros(len(o.data.edges), 'i')
-            for p in o.data.polygons:
-                for li in p.loop_indices:
-                    n[o.data.loops[li].edge_index] += 1
-            rim = {v for e in np.nonzero(n == 1)[0] for v in o.data.edges[e].vertices}
-            end = [v for v in rim if any(names[g.group].startswith(('upper_arm', 'shoulder')) and g.weight > .5 for g in o.data.vertices[v].groups)]
+            y = [v.co.y for v in o.data.vertices]
+            end = [i for i, q in enumerate(y) if q < min(y) + .005]
     worst, bad = {}, {}
     for c, m in meta['clips'].items():
         for f in range(round(m['length'] * 30) + 1):
@@ -50,4 +45,4 @@ for wid in sys.argv[sys.argv.index('--') + 1:]:
                 if o.name == 'arms_mesh' and see[end].any():
                     bad.setdefault(c, []).append(f)
                 e.to_mesh_clear()
-    print('CHECK', wid, 'rim verts', len(end), 'nearest', worst, 'open sleeve in view', bad, flush=True)
+    print('CHECK', wid, 'end verts', len(end), 'nearest', worst, 'sleeve end in view', bad, flush=True)

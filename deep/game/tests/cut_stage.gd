@@ -1,0 +1,108 @@
+extends Node
+
+var _clock := -1.0
+var _heard: Array[String] = []
+
+func film(args: PackedStringArray) -> void:
+	var opt := {out = "/tmp/cut", frames = "8", level = "", kit = "1"}
+	for a in args:
+		var kv := a.split("=", true, 1)
+		opt[kv[0]] = kv[1] if kv.size() > 1 else "1"
+	var id := StringName(opt.id)
+	Settings.volatile = true
+	SaveFile.path = "user://cut_%s.json" % id
+	SaveFile.erase()
+	for flag: String in String(opt.get("flags", "")).split(",", false):
+		Game.flags[flag] = true
+	# The chapter's own opening would run first; this tool starts scenes itself.
+	Game.level_id = StringName(opt.level)
+	var packed: PackedScene = load("res://levels/%s/%s.tscn" % [opt.level, opt.level])
+	var level := packed.instantiate() as Level
+	var opening := level.intro_cutscene
+	level.intro_cutscene = &""
+	get_tree().root.add_child(level)
+	get_tree().current_scene = level
+	for i in 30:
+		await get_tree().physics_frame
+	var player := level.player
+	if opt.has("place"):
+		var p: PackedStringArray = opt.place.split(",")
+		player.global_position = Vector3(float(p[0]), float(p[1]), float(p[2]))
+		if p.size() > 3:
+			player.view.set_facing(deg_to_rad(float(p[3])))
+		player.reset_physics_interpolation()
+		for i in 30:
+			await get_tree().physics_frame
+	print("CUT %s (chapter opens with %s)" % [id, opening])
+	var lines: Array = Story.script_data.cutscenes[String(id)]
+	var total := 1.0
+	for l: Dictionary in lines:
+		total += float(l.get("wait", 0.4)) + Story.voice_length(StringName(l.id), l.text) + 0.15
+	var times: Array[float] = []
+	if opt.has("at"):
+		for t: String in opt.at.split(","):
+			times.append(float(t))
+	else:
+		for i in int(opt.frames):
+			times.append(total * (i + 0.5) / int(opt.frames))
+	Story.line_started.connect(func(line: StringName) -> void: print("  %6.2f  line %s (%.1f s)" % [_clock, line, Story.voice_length(line, "")]))
+	var ended := [false]
+	var before := [player.global_position, Game.flags.duplicate()]
+	_clock = 0.0
+	if opt.has("call"):
+		level.call(StringName(opt.call))
+	else:
+		Story.cutscene(id)
+	Story.cutscene_finished.connect(func(_i: StringName) -> void: ended[0] = true)
+	var shot := 0
+	var seen := ""
+	while not ended[0] and _clock < 240.0:
+		await get_tree().process_frame
+		_clock += get_process_delta_time()
+		if opt.has("skip") and _clock >= float(opt.skip):
+			Input.action_press(&"interact")
+		seen = _watch(id, seen)
+		if shot < times.size() and _clock >= times[shot]:
+			await _snap(opt.out, shot)
+			shot += 1
+	Input.action_release(&"interact")
+	print("  %6.2f  handed back at %s, facing %.0f, controlled %s, weapon %s; was at %s" % [_clock, player.global_position.snapped(Vector3.ONE * 0.1),
+		rad_to_deg(player.view.yaw), player.controlled, Game.loadout.current, (before[0] as Vector3).snapped(Vector3.ONE * 0.1)])
+	print("  flags set: %s" % [Game.flags.keys().filter(func(f: Variant) -> bool: return not before[1].has(f))])
+	for i in 45:
+		await get_tree().process_frame
+	await _snap(opt.out, shot)
+
+func _snap(out: String, shot: int) -> void:
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("%s_%02d.png" % [out, shot])
+	print("  %6.2f  FRAME %d" % [_clock, shot])
+
+func _watch(id: StringName, seen: String) -> String:
+	var camera := get_viewport().get_camera_3d()
+	if not camera:
+		return seen
+	var from := camera.global_position
+	var state := ""
+	for scene: Cutscene in get_tree().get_nodes_in_group(&"cutscene"):
+		if scene.id == id and scene.playing():
+			state = scene.shot_name()
+	var trouble: Array[String] = []
+	var ball := SphereShape3D.new()
+	ball.radius = 0.12
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = ball
+	query.transform.origin = from
+	query.collision_mask = Layers.WORLD
+	var space := camera.get_world_3d().direct_space_state
+	if state and space.intersect_shape(query, 1):
+		trouble.append("camera touches something solid")
+	for e: Enemy in get_tree().get_nodes_in_group(&"enemy"):
+		var at := e.global_position + Vector3.UP
+		if state and e.visible and at.distance_to(from) < 60.0 and camera.is_position_in_frustum(at) \
+				and not space.intersect_ray(PhysicsRayQueryParameters3D.create(from, at, Layers.WORLD)):
+			trouble.append("%s in view" % e.id)
+	var now := "%s %s" % [state if state else "player's own view", ", ".join(trouble)]
+	if now != seen:
+		print("  %6.2f  shot %s at %s" % [_clock, now, from.snapped(Vector3.ONE * 0.1)])
+	return now

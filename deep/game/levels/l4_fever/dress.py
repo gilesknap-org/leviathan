@@ -194,6 +194,12 @@ def arrival(L, W):
 
 
 # ---- Gardens ---------------------------------------------------------------------------------
+def relay_way(L, W):
+    """The hall's own way to Relay Four: lit from behind the skin, so that the door is seen from the hall."""
+    lantern(L, W, (22.4, 1.2, 20.7), (0.3, 0.5, -1), 3.6, 1.8); lantern(L, W, (26.5, 1.2, 21.6), (0.1, 0.6, 1), 3.4, 1.8)
+    nodules(L, W, [(18.5, -0.25, 19.2), (22.4, -0.40, 20.7), (25.5, -0.05, 21.6), (30.0, 0, 22)], 3.5, energy=1.8, seed=17)
+
+
 def gardens(L, W):
     x, z = body.GARDEN
     nodules(L, W, [(-30, 0, 0), (-38, -0.4, 1.5), (-49, -1, 2.5)], 4.5, energy=2.2, seed=5)
@@ -381,5 +387,5 @@ def garden(L, W):
 
 def build(L):
     W = Walls(L)
-    for part in (hall, arrival, gardens, nursery, canal, bore):
+    for part in (hall, relay_way, arrival, gardens, nursery, canal, bore):
         part(L, W)

@@ -344,9 +344,13 @@ func show(node: Node, value: Variant) -> void:
 	elif node is ElevatorPlatform:
 		pass
 	elif node is Pickup:
-		node.taken.emit()
+		if node.left < 0:
+			node.taken.emit()
 		Persistent.remember(node, value)
-		node.queue_free()
+		if value is Dictionary:
+			node.left = int(value.get("left", 1))
+		else:
+			node.queue_free()
 	elif node is Breakable:
 		node.drops = &""
 		node.smash()

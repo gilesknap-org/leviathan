@@ -98,6 +98,17 @@ func _place() -> void:
 	_camera.global_transform = here
 	_camera.fov = fov
 
+## For tests: whether it runs, and which shot is up.
+func playing() -> bool:
+	return _playing
+
+func shot_name() -> String:
+	var name_ := ""
+	for shot in _shots:
+		if _time >= shot.from:
+			name_ = shot.node.name
+	return name_
+
 func _aim(shot: Dictionary) -> Transform3D:
 	var at: Transform3D = (shot.node as Node3D).global_transform.orthonormalized()
 	var target: Node3D = shot.target

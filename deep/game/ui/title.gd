@@ -44,9 +44,11 @@ func _build() -> void:
 		list.add_child(where)
 		if SaveFile.condition == &"backup":
 			list.add_child(_note("Your latest save could not be read. Choose Continue to load the backup."))
+			list.add_child(space(4))
 		list.add_child(space(6))
 	elif SaveFile.condition == &"lost":
 		list.add_child(_note("Your saved game could not be read. A new game will replace it."))
+		list.add_child(space(14))
 	list.add_child(button("New game", _new, true, 32 if not has_save else 28))
 	list.add_child(button("Two players", func() -> void: push(CoopScreen.new())))
 	if _save.reached.size() > 0:

@@ -55,6 +55,9 @@ func _say(flag: StringName, text: String, about: Array[StringName]) -> void:
 	if Coop.guest:
 		_told[flag] = true
 	set_text(text, 23)
+	# Zero width about the middle: it grows both ways from there.
+	offset_left = 0
+	offset_right = 0
 	_about = about
 	_left = SHOWN_FOR
 	_gap = 4.0

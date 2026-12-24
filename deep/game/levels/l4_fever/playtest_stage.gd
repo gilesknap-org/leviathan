@@ -184,7 +184,30 @@ const ROUTE := [
 
 ## The test bot, but it may take the drops that have no way back (navigation layer 4), and its paths do not give up on a big mesh.
 class Walker extends Bot:
+	## On the vein ride: what to stay on, or where to wade to.
+	var raft: Node3D
+	var wade := Vector3.INF
+	var _hop := 0.0
+
+	func _move(delta: float) -> void:
+		if not is_instance_valid(raft) and wade == Vector3.INF:
+			super(delta)
+			return
+		var off := ((raft.global_position if is_instance_valid(raft) else wade) - player.global_position) * Vector3(1, 0, 1)
+		var local := Basis(Vector3.UP, player.view.yaw).inverse() * (off.normalized() if off.length() > 0.5 else Vector3.ZERO)
+		_key("forward", local.z < -0.3)
+		_key("back", local.z > 0.3)
+		_key("left", local.x < -0.3)
+		_key("right", local.x > 0.3)
+		_key("sprint", local.z < -0.5 and off.length() > 2.5)
+		_hop -= delta
+		if is_instance_valid(raft) and off.length() > 1.0 and off.length() < 5.5 and _hop <= 0.0:
+			_hop = 0.8
+			tap("jump")
+
 	func _way() -> Vector3:
+		if is_instance_valid(raft) or wade != Vector3.INF:
+			return ((raft.global_position if is_instance_valid(raft) else wade) - player.global_position) * Vector3(1, 0, 1)
 		_path_wait -= get_physics_process_delta_time()
 		if _path_wait <= 0.0:
 			_path_wait = 0.4
@@ -201,7 +224,7 @@ class Walker extends Bot:
 			_path.remove_at(0)
 		return (_path[0] - player.global_position) * Vector3(1, 0, 1) if _path else Vector3.ZERO
 
-var bot: Bot
+var bot: Walker
 var clock := 0.0
 var hurt := 0.0
 var last := 100.0
@@ -276,7 +299,7 @@ func _go(id: String, to: Vector3, limit: float) -> void:
 		var delta := 1.0 / Engine.physics_ticks_per_second
 		if Story.in_cutscene:
 			continue
-		time += delta
+		time += delta * (0.35 if Game.in_combat() else 1.0)       # a fight takes the time it takes
 		var left := p.global_position.distance_to(to)
 		if left < 2.4 and time > limit:
 			print("       %5.0f s waited in vain: %s" % [clock, _who()])
@@ -337,11 +360,12 @@ func _do(r: Array) -> void:
 	moved += 1
 
 ## Run at it, jump where the floor ends, and hold on until there is floor again.
-func _leap(to: Vector3, id: String) -> void:
+func _leap(to: Vector3, id: String, tries := 3) -> void:
+	var up := to.y > p.global_position.y - 3.0
 	_hands_off()
 	var space := p.get_world_3d().direct_space_state
 	var time := 0.0
-	while time < 9.0 and p.alive:
+	while time < 9.0 and p.alive and not (up and p.motor.on_ground and p.global_position.y < to.y - 5.0):
 		look(to)
 		key("forward", true)
 		key("sprint", to.y > p.global_position.y - 3.0)
@@ -354,7 +378,12 @@ func _leap(to: Vector3, id: String) -> void:
 			break
 	release()
 	bot.active = true
-	if time >= 9.0:
+	if up and p.global_position.y < to.y - 5.0 and tries > 1:
+		print("       %5.0f s fell at %s, once more" % [clock, id])
+		await _go("third petal", PETAL, 75.0)
+		await _leap(to, id, tries - 1)
+		return
+	if ((p.global_position - to) * Vector3(1, 0, 1)).length() > 3.0 or absf(p.global_position.y - to.y) > 3.0:
 		moved += 1
 		print("MOVED  %5.0f s, leap %s ended at %s" % [clock, id, p.global_position.snapped(Vector3.ONE * 0.1)])
 		put(to + Vector3.UP * 0.4)
@@ -395,21 +424,37 @@ func _puzzle(room: PuzzleRoom) -> void:
 				Game.set_flag(&"puzzle_rhythm")
 	bot.active = true
 
+func _walkable(to: Vector3) -> bool:
+	var way := NavigationServer3D.map_get_path(p.get_world_3d().navigation_map, p.global_position, to, true, 5)
+	return not way.is_empty() and way[-1].distance_to(to) < 1.0
+
+func _sees(eye: Vector3, at: Vector3, f: FeverFeeder) -> bool:
+	var ray := p.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(eye, at, Layers.WORLD))
+	return not ray or ray.collider == f
+
 func _burn(node: FeverNode, stand: Vector3) -> void:
 	for f: FeverFeeder in node._mine():
 		var at := f.global_position + f.global_basis.y * f.radius
-		# Where on the floor round here can it be seen from?
-		var from := Vector3.INF
-		for tries in 160:
-			var q := NavigationServer3D.map_get_closest_point(p.get_world_3d().navigation_map, stand + Vector3(randf_range(-20, 20), randf_range(-26, 6), randf_range(-20, 20)))
-			var ray := p.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(q + Vector3.UP * 1.6, at, Layers.WORLD))
-			if q.distance_to(at) < 32.0 and (not ray or ray.collider == f) and (from == Vector3.INF or q.distance_to(p.global_position) < from.distance_to(p.global_position)):
-				from = q
-		if from == Vector3.INF:
+		# Where on the floor round here can it be seen from? Go there, and if the eye finds something in the way, to the next.
+		var tried: Array[Vector3] = []
+		for go in 4:
+			var from := Vector3.INF
+			for tries in 160:
+				var q := NavigationServer3D.map_get_closest_point(p.get_world_3d().navigation_map, stand + Vector3(randf_range(-20, 20), randf_range(-26, 6), randf_range(-20, 20)))
+				if q.distance_to(at) < 32.0 and tried.all(func(t: Vector3) -> bool: return t.distance_to(q) > 2.5) and _walkable(q) and _sees(q + Vector3.UP * 1.6, at, f) and (from == Vector3.INF or q.distance_to(p.global_position) < from.distance_to(p.global_position)):
+					from = q
+			if from == Vector3.INF:
+				break
+			tried.append(from)
+			await _go(f.name, from, 40.0)
+			if _sees(p.view.aim_origin(), at, f):
+				break
+			await _go(f.name, from, 40.0)
+		if not _sees(p.view.aim_origin(), at, f):
 			print("BLIND  no place to shoot %s at %s from" % [f.name, at.snapped(Vector3.ONE * 0.1)])
 			f.smash()
+			moved += 1
 			continue
-		await _go(f.name, from, 40.0)
 		var shots := 0
 		while is_instance_valid(f) and f.health > 0.0 and shots < 25 and p.alive:
 			if Game.in_combat():
@@ -474,28 +519,41 @@ func _ride_home() -> void:
 	if not c:
 		print("RIDE   no clot came to the dock")
 		return
-	for i in 60 * 12:
-		look(c.global_position)
-		var gap := ((c.global_position - p.global_position) * Vector3(1, 0, 1)).length()
-		key("sprint", true)
-		key("forward", gap > 0.5)
-		if i % 40 == 0 and gap > 1.0 and gap < 5.5 or i % 60 == 30:
-			if gap > 1.0:
-				tap("jump")
-		await _tick()
-		if c.riding():
-			break
-	key("sprint", false)
-	print("RIDE   %5.0f s aboard %s" % [clock, c.riding()])
-	for i in 60 * 120:
-		look(c.global_position)
-		key("forward", ((c.global_position - p.global_position) * Vector3(1, 0, 1)).length() > 0.5)
-		await _tick()
-		if c.orbit >= 0.0:
-			break
-	print("RIDE   %5.0f s at %s, clot %s" % [clock, p.global_position.snapped(Vector3.ONE * 0.1), c.branch])
-	release()
 	bot.active = true
+	bot.raft = c
+	var off := 0.0
+	var falls := 0
+	time = 0.0
+	while p.alive and time < 260.0:
+		await _tick()
+		time += 1.0 / Engine.physics_ticks_per_second
+		if p.global_position.distance_to(canal.basin) < 13.0:
+			break
+		if bot.raft and (bot.raft as FeverClot).riding():
+			off = 0.0
+			continue
+		# Knocked off: on to the next one within reach, or wade with the stream
+		off += 1.0 / Engine.physics_ticks_per_second
+		if off < 3.0 or fmod(off, 0.5) > 0.02:
+			continue
+		if off < 3.03:
+			falls += 1
+			print("RIDE   %5.0f s off the raft at %s" % [clock, p.global_position.snapped(Vector3.ONE * 0.1)])
+		bot.raft = null
+		for r in canal.rafts:
+			if r.global_position.distance_to(p.global_position) < 6.0 and r.orbit < 0.0:
+				bot.raft = r
+		bot.wade = p.global_position + canal.current(p.global_position).normalized() * 4.0
+		var near := INF
+		for id: String in canal.paths:
+			for k in range(0, int(canal.length(id)) - 4, 2):
+				var d: float = canal.at(id, k)[0].distance_to(p.global_position)
+				if d < near:
+					near = d
+					bot.wade = canal.at(id, k + 5.0)[0]
+	print("RIDE   %5.0f s at %s after %.0f s, off the raft %d times" % [clock, p.global_position.snapped(Vector3.ONE * 0.1), time, falls])
+	bot.raft = null
+	bot.wade = Vector3.INF
 
 ## The hall's own way into Relay Four, on foot, and what is in it.
 func mouth() -> void:

@@ -40,6 +40,8 @@ func _physics_process(delta: float) -> void:
 	activate()
 
 func activate() -> void:
+	if Coop.guest:
+		return
 	used = true
 	for player in Coop.players():
 		player.top_up(restore_health)

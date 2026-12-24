@@ -234,7 +234,7 @@ func _hold() -> void:
 		if _held:
 			_held.queue_free()
 			_held = null
-		if _held_id:
+		if _held_id and FpModel.find_model(_held_id):
 			_held = FpModel.new()
 			_sight.add_child(_held)
 			_held.setup(_held_id, true)

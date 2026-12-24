@@ -1,0 +1,18 @@
+extends SceneTree
+# Play one cutscene in its level and save frames spread over it, to look at the staging:
+#   run.sh cut id=cs_eye level=l3_cisterns out=/abs/dir/eye [frames=8]
+# Time runs as fast as the frames can be drawn. at=1,5,9 picks the moments instead; skip=3 holds
+# the skip button from then on. Prints each shot, line and hand back with its time, and warns when
+# the camera is inside or behind something solid or an enemy is in the picture.
+
+func _init() -> void:
+	_run.call_deferred()
+
+func _run() -> void:
+	await process_frame
+	var stage: Node = load("res://tests/cut_stage.gd").new()
+	root.add_child(stage)
+	await stage.film(OS.get_cmdline_user_args())
+	stage.queue_free()
+	await load("res://tests/tidy.gd").up(self)
+	quit()
