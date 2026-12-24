@@ -20,8 +20,24 @@ static func build(model: EnemyModel) -> void:
 		_ball(model, bone_for(model, &"head"), radius * 0.4, &"head", info.get("head_multiplier", 1.8))
 	else:
 		_outline(model)
+	_plates(model)
 	for bone: String in info.get("weak_bones", []):
-		_ball(model, find_bone(model.skeleton, [bone]), info.get("weak_radius", radius * 0.5), &"weak", 2.5)
+		if bone not in info.get("plates", {}).values():
+			_ball(model, find_bone(model.skeleton, [bone]), info.get("weak_radius", radius * 0.5), &"weak", 2.5)
+
+## Plates that come off, each over a soft core which cannot be hit until it does.
+static func _plates(model: EnemyModel) -> void:
+	for plate: String in model.info.get("plates", {}):
+		var core: String = model.info.plates[plate]
+		var cover := model.skin_mesh(plate)
+		var part := BodyMap.single(model.skeleton, cover) if cover else null
+		if not part:
+			continue
+		var shape := BoxShape3D.new()
+		shape.size = (part.box.size + Vector3.ONE * 0.06).max(Vector3.ONE * 0.12)
+		model.follow(model.add_shape(model, Vector3.ZERO, shape, StringName(plate), 1.0), part.bone, part.box.get_center())
+		_ball(model, find_bone(model.skeleton, [core]), model.info.get("core_radius", 0.34), StringName(core), 2.2)
+		model.part_node(StringName(core)).collision_layer = 0
 
 static func _ball(model: EnemyModel, bone: int, radius: float, part: StringName, multiplier: float) -> void:
 	if bone >= 0:
@@ -34,7 +50,7 @@ static func _outline(model: EnemyModel) -> void:
 	var plates := {}
 	for bone: String in model.info.get("armor_bones", []):
 		plates[find_bone(model.skeleton, [bone])] = true
-	for piece in BodyMap.parts(model.body.id, model.skeleton):
+	for piece in BodyMap.parts(model.body.id, model.skeleton, model.info.get("plates", {}).keys() + model.info.get("plates", {}).values()):
 		if weak.has(piece.bone):
 			continue
 		var part := &"armour" if plates.has(piece.bone) else part_of(model, piece.bone)
@@ -60,9 +76,11 @@ static func part_of(model: EnemyModel, bone: int) -> StringName:
 
 static func find_bone(skeleton: Skeleton3D, names: Array) -> int:
 	for want: String in names:
-		for i in skeleton.get_bone_count():
-			if skeleton.get_bone_name(i).to_lower().replace(".", "_") == want.to_lower():
-				return i
+		# The importer adds _2 to a bone which shares its name with a mesh.
+		for spelling: String in [want.to_lower(), want.to_lower() + "_2"]:
+			for i in skeleton.get_bone_count():
+				if skeleton.get_bone_name(i).to_lower().replace(".", "_") == spelling:
+					return i
 	return -1
 
 static func bone_for(model: EnemyModel, part: StringName) -> int:

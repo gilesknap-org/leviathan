@@ -1,0 +1,130 @@
+class_name TopsideNellie extends Node3D
+# The Nellie, sat down on the beach since the sea went out from under her in the night, and the winch that gets her off.
+# Heave when she (the big one) breathes out: that is when the water comes up. Origin at the Nellie's waterline amidships.
+
+const HEAVES := 3
+
+## Where she ends up, relative to where she lies.
+@export var afloat := Vector3(17.0, 0.0, 6.0)
+var done := 0
+var _hull := Node3D.new()
+var _winch := Interactable.new()
+var _start: Transform3D
+var _line := MeshInstance3D.new()
+var _ropes := ImmediateMesh.new()
+var _bollard: Node3D
+var _busy := false
+var _body := StaticBody3D.new()
+var _drum: Node3D
+var _time := 0.0
+
+func _ready() -> void:
+	add_to_group(&"persistent")
+	add_child(_hull)
+	var boat: Node3D = (load("res://models/setpieces/nellie.glb") as PackedScene).instantiate()
+	_hull.add_child(boat)
+	_drum = boat.find_child("winch_drum", true, false)
+	for name_: String in ["searchlight_beam"]:
+		var part := boat.find_child(name_, true, false) as Node3D
+		if part:
+			part.hide()
+	_body.collision_layer = 1
+	_body.set_meta(&"surface", &"metal")
+	for part: String in ["hull", "wheelhouse", "deck_gear"]:
+		var m := boat.find_child(part, true, false)
+		var mesh := m as MeshInstance3D
+		if m and not mesh:
+			var inner := m.find_children("*", "MeshInstance3D", true, false)
+			mesh = inner[0] if inner else null
+		if mesh:
+			var shape := CollisionShape3D.new()
+			shape.shape = mesh.mesh.create_trimesh_shape()
+			_body.add_child(shape)
+	_hull.add_child(_body)
+	_hull.position = Vector3(0, 0.15, 0)
+	_hull.rotation_degrees = Vector3(2.0, 0, 13.0)
+	_start = _hull.transform
+	_winch.name = "Winch"
+	_winch.hold_time = 1.1
+	_winch.verb = "Haul on the winch line"
+	_winch.used.connect(_on_haul)
+	add_child(_winch)
+	_line.mesh = _ropes
+	_line.top_level = true
+	_line.material_override = WorldMaterials.find("rope")
+	add_child(_line)
+
+## The hand winch on the jetty, where the line comes ashore.
+func lead_to(post: Node3D) -> void:
+	_bollard = post
+	_winch.global_position = post.global_position + Vector3.UP * 0.9
+
+func save_key() -> String:
+	return Persistent.key(self)
+
+func save_state() -> Variant:
+	return done if done else null
+
+func load_state(value: Variant) -> void:
+	done = int(value)
+	_place(float(done) / HEAVES)
+	_winch.enabled = done < HEAVES
+
+static func water_rising() -> bool:
+	return WorldFx.current != null and cos(WorldFx.current.time * TAU / WorldFx.current.breath_period) < -0.05
+
+func _on_haul(_who: Player) -> void:
+	if _busy or done >= HEAVES:
+		return
+	_busy = true
+	_winch.enabled = false
+	if not water_rising():
+		# She does not move, and says so
+		TopsideSound.once("winch", _winch, -4.0, 8.0, 0.8)
+		Sfx.play(&"metal_groan", global_position, -4.0)
+		await get_tree().create_timer(1.6, false).timeout
+		_winch.enabled = true
+		_busy = false
+		return
+	done += 1
+	TopsideSound.once("winch", _winch, 0.0, 10.0)
+	Sfx.play(&"metal_groan", global_position)
+	var from := float(done - 1) / HEAVES
+	var t := create_tween().set_trans(Tween.TRANS_SINE)
+	t.tween_method(_place, from, float(done) / HEAVES, 3.0 if done < HEAVES else 6.0)
+	if _drum:
+		t.parallel().tween_property(_drum, "rotation:x", _drum.rotation.x + 9.0, 3.0)
+	await t.finished
+	_busy = false
+	_winch.enabled = done < HEAVES
+	if done >= HEAVES:
+		TopsideSound.once("horn", _hull, 4.0, 40.0)
+		Game.set_flag(&"topside_nellie")
+	else:
+		Game.set_objective("Haul again when the water comes up (%d of %d)" % [done, HEAVES])
+
+func _place(share: float) -> void:
+	var up := smoothstep(0.15, 1.0, share)
+	_hull.position = _start.origin.lerp(afloat, share)
+	_hull.rotation = _start.basis.get_euler().lerp(Vector3(0, 0.35 * share, 0), up)
+
+func _process(delta: float) -> void:
+	_time += delta
+	if done >= HEAVES and not _busy:
+		_hull.position = afloat + Vector3(0, -0.22 * WorldFx.breath + sin(_time * 0.9) * 0.10, 0)
+		_hull.rotation = Vector3(sin(_time * 0.7) * 0.02, 0.35, sin(_time * 0.83) * 0.045)
+	elif not _busy:
+		_winch.verb = "Haul on the winch line" if water_rising() else "Haul (the water is going out)"
+	if _bollard:
+		var a := _bollard.global_position + Vector3.UP * 0.85
+		var b := _hull.global_transform * Vector3(0, 1.9, -6.6)
+		_ropes.clear_surfaces()
+		_ropes.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+		var side := (b - a).cross(Vector3.UP).normalized() * 0.022
+		for i in 17:
+			var t := i / 16.0
+			var p := a.lerp(b, t) - Vector3.UP * (0.25 if _busy else 0.9) * 4.0 * t * (1.0 - t)
+			for s: float in [-1.0, 1.0]:
+				_ropes.surface_set_normal(Vector3.UP)
+				_ropes.surface_add_vertex(p + side * s + Vector3.UP * 0.02 * s)
+		_ropes.surface_end()

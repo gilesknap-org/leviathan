@@ -23,6 +23,7 @@ var _tell_span := 1.0
 var _glow := OmniLight3D.new()
 var _frozen := false
 var _hider: BoneHider
+var _spin: BoneSpin
 var _silent := false
 var _doll: Ragdoll
 var _followers: Array[Array] = []
@@ -71,6 +72,10 @@ func _use_scene(scene: Node3D) -> void:
 		_own_light()
 	_hider = BoneHider.new()
 	skeleton.add_child(_hider)
+	if info.has("spin_bone"):
+		_spin = BoneSpin.new()
+		_spin.bone = RigHitboxes.find_bone(skeleton, [info.spin_bone])
+		skeleton.add_child(_spin)
 	RigHitboxes.build(self)
 
 ## Glowing materials of its own, so that it can flare before a blow and go dark when it dies.
@@ -140,7 +145,7 @@ func length(clip: StringName) -> float:
 func contact(clip: StringName) -> float:
 	if info.get(clip) is Dictionary:
 		# A leap is timed to the moment its feet leave the ground, not to where it lands.
-		for key: String in ["takeoff", "launch", "contact", "tell"]:
+		for key: String in ["takeoff", "launch", "release", "contact", "tell"]:
 			if info[clip].has(key):
 				return float(info[clip][key])
 	return rig.contact(clip) if rig else length(clip) * 0.45
@@ -268,11 +273,48 @@ func part_position(part: StringName) -> Vector3:
 	var node := part_node(part)
 	return node.global_position if node else body.aim_point()
 
+## A mesh of its own on the skeleton, by name.
+func skin_mesh(called: String) -> MeshInstance3D:
+	return skeleton.find_child(called, true, false) as MeshInstance3D if skeleton else null
+
+func bone_position(called: String) -> Vector3:
+	var bone := RigHitboxes.find_bone(skeleton, [info.get(called, called)]) if skeleton else -1
+	return skeleton.global_transform * skeleton.get_bone_global_pose(bone).origin if bone >= 0 else body.eye_position()
+
+## How fast the spinning part turns, in turns a second.
+func spin(rate: float) -> void:
+	if _spin:
+		_spin.rate = rate
+
+## Throw off a separate plate and bare what it covered.
+func _shed(plate: StringName, direction: Vector3) -> void:
+	var core := part_node(StringName(info.plates[String(plate)]))
+	if core:
+		core.collision_layer = Layers.HITBOX
+	var cover := skin_mesh(plate)
+	if not cover or _silent:
+		return
+	var baked := cover.bake_mesh_from_current_skeleton_pose()
+	cover.hide()
+	var middle := baked.get_aabb().get_center()
+	var centred := ArrayMesh.new()
+	for s in baked.get_surface_count():
+		var arrays := baked.surface_get_arrays(s)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		for i in points.size():
+			points[i] -= middle
+		arrays[Mesh.ARRAY_VERTEX] = points
+		centred.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		centred.surface_set_material(s, cover.get_active_material(s))
+	Fx.scrap(centred, null, Transform3D(cover.global_basis.orthonormalized(), cover.global_transform * middle), direction * 5.0 + Vector3.UP * 3.0, 0.14, 25.0, &"plate_drop")
+
 func detach(part: StringName, direction: Vector3) -> void:
 	for box in hitboxes:
 		if is_instance_valid(box) and box.part == part:
 			box.collision_layer = 0
-	if rig:
+	if info.get("plates", {}).has(String(part)):
+		_shed(part, direction)
+	elif rig:
 		rig.detach(part, direction * 4.0 + Vector3.UP * 2.5)
 	elif _hider:
 		_hider.hide_bone(RigHitboxes.bone_for(self, part))

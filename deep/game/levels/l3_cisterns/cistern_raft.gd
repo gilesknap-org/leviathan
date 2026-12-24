@@ -5,6 +5,7 @@ class_name CisternRaft extends AnimatableBody3D
 ## Height of its rim over the water.
 @export var ride := 0.3
 @export var tint := 0.4
+@export var tidal := true
 
 var _base := 0.0
 var _dip := 0.0
@@ -75,7 +76,7 @@ func _ride(delta: float) -> void:
 	_dip_speed += ((-load_ - _dip) * 30.0 - _dip_speed * 4.0) * delta
 	_dip += _dip_speed * delta
 	var time := WorldFx.current.time if WorldFx.current else 0.0
-	position.y = _base + WorldFx.tide + ride + _dip + sin(time * 0.9 + _phase) * 0.03
+	position.y = _base + (WorldFx.tide if tidal else 0.0) + ride + _dip + sin(time * 0.9 + _phase) * 0.03
 	_look.rotation = Vector3(sin(time * 0.7 + _phase) * 0.02, 0, cos(time * 0.55 + _phase) * 0.02 + _dip * 0.2)
 
 ## A shallow dish with a turned-up, wavy rim. UV: angle, 0 centre to 1 rim to 2 underneath.

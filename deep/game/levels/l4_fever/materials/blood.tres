@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://levels/l4_fever/blood.gdshader" id="1_wixbe"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="2_dpxfo"]
+[ext_resource type="Texture2D" path="res://levels/l4_fever/textures/tissue.webp" id="3_mfu1u"]
+[ext_resource type="Texture2D" path="res://levels/l4_fever/textures/veins.webp" id="4_fcrcm"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_wixbe")
+shader_parameter/patches = null
+shader_parameter/healed = null
+shader_parameter/lanterns = null
+shader_parameter/noise = ExtResource("2_dpxfo")
+shader_parameter/veins = ExtResource("4_fcrcm")
+shader_parameter/tissue = ExtResource("3_mfu1u")
+shader_parameter/deep = null
+shader_parameter/bright = null
+shader_parameter/glow = null

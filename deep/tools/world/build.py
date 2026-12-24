@@ -109,6 +109,7 @@ def main():
     out = LevelOut(id)
     cache = out.dir / "rock.pkl"
     kit = json.loads((GAME / "world/kit/kit.json").read_text())
+    L.settle()
     batches, boxes, shapes, singles = place(L, kit)
     if wrong := L.check_puzzles():
         raise SystemExit("\n".join("Error: " + w for w in wrong))

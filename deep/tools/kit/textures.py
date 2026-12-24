@@ -360,7 +360,7 @@ def build(want):
         pock = np.clip(d * 26, 0, 1)
         vein = np.maximum(veins(s, 30, 114, .010), .6 * veins(s, 160, 115, .004))
         crust = np.clip((noise(s, 7, 116, 6) - .60) * 7, 0, 1)
-        col = np.array([.27, .10, .20]) * (1 - n[..., None]) + np.array([.07, .035, .07]) * n[..., None]
+        col = np.array([.42, .16, .31]) * (1 - n[..., None]) + np.array([.15, .07, .14]) * n[..., None]
         col = col * (.55 + .6 * pock)[..., None] * (1 - .5 * vein[..., None]) + np.array([.30, .03, .07]) * (vein * .35)[..., None]
         amb = np.array([.78, .34, .05]) * (.45 + .8 * m * pock)[..., None]
         col = col * (1 - crust[..., None]) + amb * crust[..., None]

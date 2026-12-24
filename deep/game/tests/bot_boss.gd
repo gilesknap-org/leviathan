@@ -12,9 +12,9 @@ static func aim(boss: Boss, from: Vector3) -> Vector3:
 	for box: Hitbox in boss.model.hitboxes:
 		if not is_instance_valid(box) or boss.lost.has(box.part):
 			continue
-		var wanted := box.part in [&"weak", &"core", &"parasite", &"head"]
+		var wanted := box.collision_layer != 0 and (box.part in [&"weak", &"parasite", &"head"] or box.part.begins_with("core"))
 		if boss is Brood and boss.open <= 0.0:
-			wanted = box.part.begins_with("sac")
+			wanted = box.collision_layer != 0 and box.part.begins_with("sac")
 		var gap := from.distance_to(box.global_position)
 		if wanted and gap < near:
 			near = gap
