@@ -101,3 +101,8 @@ in the music, layer synthesis with recordings from these CC0 collections:
 - Water Splash and sand footsteps, by Peludo. https://opengameart.org/content/water-splash-and-sand-footsteps CC0 1.0 (as stated on the page when downloaded). Processed layers in `game/audio`.
 - Water Waves, by independent.nu (sound library). https://opengameart.org/content/water-waves CC0 1.0 (as stated on the page when downloaded). Processed layers in `game/audio`.
 <!-- /audio -->
+
+## The Kettle (`deep/game/people`)
+
+- Jukebox records and small sounds (`records`, `sounds`): original, synthesised by `deep/tools/kettle/records.py`.
+- The crew photograph (`textures/crew.webp`): original, drawn by `deep/tools/kettle/photograph.py`.

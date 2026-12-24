@@ -70,6 +70,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_transit = Transit.new()
 	add_child(_transit)
+	add_child(Meals.new())
 	log_opened.connect(_keep_log)
 
 func _process(delta: float) -> void:
