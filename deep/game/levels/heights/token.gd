@@ -1,0 +1,37 @@
+class_name HeightsToken extends Interactable
+# One of the three brass tokens. Stays out of sight until the flag in `after` is set.
+
+@export var which := "arcade"
+@export var after := &""
+var _coin: Node3D
+
+func _ready() -> void:
+	super()
+	verb = "Take the token"
+	once = true
+	_coin = HeightsParts.part(self, "token")
+	_coin.rotation.x = PI * 0.5
+	add_child(_coin)
+	var glow := OmniLight3D.new()
+	glow.light_color = Color("ffd27a")
+	glow.light_energy = 0.8
+	glow.omni_range = 2.5
+	add_child(glow)
+	if Game.flag(StringName("heights_token_" + which)):
+		queue_free()
+		return
+	Game.flag_changed.connect(func(_id: StringName, _v: Variant) -> void: _show())
+	_show()
+
+func _show() -> void:
+	enabled = after == &"" or bool(Game.flag(after))
+	visible = enabled
+
+func _process(delta: float) -> void:
+	_coin.rotation.y += delta * 2.0
+
+func _use(_player: Player) -> void:
+	Game.set_flag(StringName("heights_token_" + which))
+	HeightsParts.chirp(Game.level, "coin")
+	Game.item_taken.emit(&"key", "Brass token")
+	queue_free()
