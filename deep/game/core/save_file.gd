@@ -5,7 +5,7 @@ const VERSION := 1
 static var path := "user://save.json"
 
 const DEFAULTS := {
-	version = VERSION, difficulty = 1, level = "", checkpoint = "", flags = {}, loadout = {},
+	version = VERSION, difficulty = 1, level = "", step = 0, away = {}, checkpoint = "", flags = {}, loadout = {},
 	level_states = {}, level_starts = {}, reached = [], completed = {}, stats = {}, journal = [], seconds = 0.0,
 }
 

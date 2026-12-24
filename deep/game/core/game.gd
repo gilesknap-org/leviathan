@@ -13,11 +13,18 @@ signal log_opened(id: StringName, title: String, text: String)
 signal boss_changed(boss: Node)
 signal level_started(level: Node)
 
+## The order of play. A level may come more than once (`step` says which time this is), and one
+## whose scene does not exist yet is passed over.
 const LEVELS: Array[Dictionary] = [
 	{id = &"l1_station", title = "Station Nine", after = "Station Nine"},
+	{id = &"kettle", title = "The Kettle", after = "The Kettle"},
+	{id = &"heights", title = "Halden Heights", after = "Halden Heights"},
+	{id = &"kettle", title = "The Kettle", after = "The Kettle"},
 	{id = &"l2_workings", title = "The Workings", after = "The Workings"},
 	{id = &"l3_cisterns", title = "The Cisterns", after = "The Cisterns"},
+	{id = &"topside", title = "Topside", after = "Topside"},
 	{id = &"l4_fever", title = "The Fever", after = "The Fever"},
+	{id = &"garden", title = "The Garden", after = "The Garden"},
 	{id = &"l5_engine", title = "The Engine", after = "The Engine"},
 ]
 const TITLE_SCENE := "res://ui/title.tscn"
@@ -30,6 +37,10 @@ var difficulty := Tuning.STANDARD:
 var loadout := Loadout.new()
 var level: Node
 var level_id := &""
+## Where in LEVELS the player has got to.
+var step := 0
+## On a side visit, where to go back to: {level, checkpoint}. Otherwise empty.
+var away := {}
 var checkpoint_id := ""
 var level_states := {}
 var level_starts := {}
@@ -127,7 +138,13 @@ var level_paths := {}
 func level_path(id: StringName) -> String:
 	return level_paths[id] if level_paths.has(id) else "res://levels/%s/%s.tscn" % [id, id]
 
+func level_exists(id: StringName) -> bool:
+	return ResourceLoader.exists(level_path(id))
+
+## This time round if it is the level being played, otherwise the first time it comes.
 func level_index(id: StringName) -> int:
+	if LEVELS[step].id == id:
+		return step
 	for i in LEVELS.size():
 		if LEVELS[i].id == id:
 			return i
@@ -144,12 +161,16 @@ func new_game(difficulty_: int) -> void:
 	journal = []
 	seconds = 0.0
 	stats = {kills = 0, deaths = 0, shots = 0, hits = 0, damage_taken = 0.0}
-	start_level(LEVELS[0].id)
+	step = 0
+	var first := _built_after(-1)
+	start_level(LEVELS[maxi(first, 0)].id, maxi(first, 0))
 
-## Enter a level from its beginning with the current loadout.
-func start_level(id: StringName) -> void:
+## Enter a level from its beginning with the current loadout. `at` is its place in LEVELS.
+func start_level(id: StringName, at := -1) -> void:
+	step = at if at >= 0 else maxi(level_index(id), 0)
+	away = {}
 	level_states.erase(String(id))
-	level_starts[String(id)] = {loadout = loadout.to_dict(), flags = flags.duplicate(true), stats = stats.duplicate(), seconds = seconds}
+	level_starts[String(id)] = {loadout = loadout.to_dict(), flags = flags.duplicate(true), stats = stats.duplicate(), seconds = seconds, step = step}
 	if String(id) not in reached:
 		reached.append(String(id))
 	checkpoint_id = ""
@@ -163,7 +184,7 @@ func replay_level(id: StringName) -> void:
 	var seen: bool = flag(&"revealed")
 	flags = start.get("flags", flags).duplicate(true)
 	flags["seen_reveal"] = seen or flag(&"seen_reveal")
-	start_level(id)
+	start_level(id, int(start.get("step", -1)))
 
 func continue_game() -> void:
 	if read_save():
@@ -186,10 +207,40 @@ func retry() -> void:
 
 func next_level() -> void:
 	var index := level_index(level_id)
-	if index >= 0 and index + 1 < LEVELS.size() and ResourceLoader.exists(level_path(LEVELS[index + 1].id)):
-		start_level(LEVELS[index + 1].id)
+	var next := _built_after(index) if index >= 0 else -1
+	if next >= 0:
+		start_level(LEVELS[next].id, next)
 	else:
 		to_scene("res://ui/credits.tscn")
+
+## The next place in LEVELS that can be played, or -1. A level never follows itself, which it
+## otherwise would when what lies between is not built.
+func _built_after(index: int) -> int:
+	for i in range(index + 1, LEVELS.size()):
+		if level_exists(LEVELS[i].id) and (index < 0 or LEVELS[i].id != LEVELS[index].id):
+			return i
+	return -1
+
+## Look in on another level and come back with `come_back`. The level left is kept as it is; the
+## player returns to its last checkpoint, so reach one first.
+func visit(id: StringName) -> void:
+	if _busy or away or not level_exists(id):
+		return
+	save()
+	away = {level = String(level_id), checkpoint = checkpoint_id}
+	checkpoint_id = ""
+	await _enter(id)
+	save()
+
+func come_back() -> void:
+	if _busy or not away:
+		return
+	save()
+	checkpoint_id = str(away.checkpoint)
+	var id := StringName(str(away.level))
+	away = {}
+	await _enter(id)
+	save()
 
 func to_title() -> void:
 	to_scene(TITLE_SCENE)
@@ -244,7 +295,7 @@ func _leave() -> void:
 
 func snapshot() -> Dictionary:
 	return {
-		difficulty = difficulty, level = String(level_id), checkpoint = checkpoint_id, flags = flags.duplicate(true),
+		difficulty = difficulty, level = String(level_id), step = step, away = away.duplicate(), checkpoint = checkpoint_id, flags = flags.duplicate(true),
 		loadout = loadout.to_dict(), level_states = level_states.duplicate(true),
 		level_starts = level_starts.duplicate(true), reached = reached.duplicate(), completed = completed.duplicate(true),
 		stats = stats.duplicate(), journal = journal.duplicate(true), seconds = seconds,
@@ -253,6 +304,8 @@ func snapshot() -> Dictionary:
 func restore(data: Dictionary) -> void:
 	difficulty = int(data.difficulty)
 	level_id = StringName(data.level)
+	step = clampi(int(data.step), 0, LEVELS.size() - 1)
+	away = data.away
 	checkpoint_id = str(data.checkpoint)
 	flags = {warden_truce = false, revealed = false}
 	flags.merge(data.flags, true)
