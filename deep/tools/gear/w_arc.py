@@ -13,7 +13,7 @@ EMIT = 2.5
 T = Matrix.Translation
 LEFT = Matrix(((0, 0, -1), (-1, 0, 0), (0, 1, 0))).to_4x4()
 HOLD = T((.208, .392, -.240)) @ rot(4, -4, 4)
-CZ = .068                           # chamber axis height
+CZ = .080                           # chamber axis height
 BONES = {
     'core': ('weapon', T((0, .135, CZ))),
     'vent_l': ('weapon', T((-.0215, .012, .1040))),
@@ -97,13 +97,13 @@ def model(k):
         k.bolt((math.cos(a) * .0185, -.0850, .062 + math.sin(a) * .0185), (0, -1, 0), .0022, 'dark', kind='cap')
     k.lathe([(.0145, -.002), (.0145, .006), (.0110, .008), (.0110, .012), (0, .012)], (0, -.084, .062), (0, -1, 0), 'copper', seg=18, cap=False)
     # -- chamber: glowing tube, glass ends, coil of copper bar round it
-    k.lathe([(.0130, -.046), (.0165, -.040), (.0178, -.020), (.0180, 0), (.0178, .020), (.0165, .040), (.0130, .046)], (0, .135, CZ), (0, 1, 0), 'arcglow', 'core', 20, sharp=80)
-    turns, n = 6.0, 84
+    k.lathe([(.0130, -.046), (.0205, -.040), (.0222, -.020), (.0225, 0), (.0222, .020), (.0205, .040), (.0130, .046)], (0, .135, CZ), (0, 1, 0), 'arcglow', 'core', 20, sharp=80)
+    turns, n = 4.0, 60
     pts = []
     for i in range(n + 1):
         a = 2 * math.pi * turns * i / n
         pts.append((.0290 * math.cos(a), .0965 + .078 * i / n, CZ + .0290 * math.sin(a)))
-    k.tube(pts, .0046, 'copper', seg=8, n=1)
+    k.tube(pts, .0042, 'copper', seg=8, n=1)
     for y in (.0905, .1800):
         k.lathe([(.0350, 0), (.0372, .001), (.0372, .0070), (.0350, .0080)], (0, y, CZ), (0, 1, 0), 'ceramic', seg=28)
     for i in range(3):  # cage bars
@@ -183,7 +183,7 @@ def clips(k):
         'prong_l': lambda t: (0, 0, 0, 0, 0, 3 * bump(t, 0, .04)), 'prong_r': lambda t: (0, 0, 0, 0, 0, -3 * bump(t, 0, .04)),
         'trigger': [(0, (0, 0, 0, 18, 0, 0)), (.18, (0, 0, 0, 18, 0, 0)), (.28, O6)]},
         right=Hand('r', [(0, 'w', RH, r_fire), (.18, 'w', RH, r_fire), (.3, 'w', RH, r_hold)]), left=Hand('l', lk), marks={'recoil_peak': .045, 'recoil_end': .30})
-    loop = Clip('fire_loop', 1., lambda t: shake(t, 1.), {
+    loop = Clip('fire_hold', 1., lambda t: shake(t, 1.), {
         'needle': lambda t: nd(4 + 5 * wave(t, 1, 6) + 3 * wave(t, 1, 11)), 'core': lambda t: (0, 0, 0, 0, 1080 * t, 0),
         'prong_l': lambda t: (0, 0, 0, 0, 0, .8 * wave(t, 1, 14)), 'prong_r': lambda t: (0, 0, 0, 0, 0, .8 * wave(t, 1, 13)), 'trigger': lambda t: (0, 0, 0, 18, 0, 0)},
         right=Hand('r', [(0, 'w', RH, r_fire)]), left=Hand('l', lk), loop=True)
