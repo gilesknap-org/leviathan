@@ -326,7 +326,7 @@ func _physics_process(delta: float) -> void:
 		player.reset_physics_interpolation()
 	elif player.is_on_floor():
 		_footing = at
-	_give_up(at)
+	_give_up()
 	_siege(at)
 	if burnt() == 3 and not Game.flag(&"l4_lamps") and Vector2(at.x, at.z).length() < 28.0 and at.y > -2.0 and at.y < 16.0:
 		Game.set_flag(&"l4_lamps")
@@ -335,13 +335,13 @@ func _physics_process(delta: float) -> void:
 		_close_behind(rig.distance(at))
 
 ## The ride and the bore carry the player away from a fight. What is left of it would otherwise count as a fight for ever.
-func _give_up(at: Vector3) -> void:
+func _give_up() -> void:
 	for id: String in LEFT_BEHIND:
 		var zone := find_child(id, true, false) as EncounterZone
 		if not zone or not zone.running:
 			continue
 		for e: Enemy in zone._alive.duplicate():
-			if is_instance_valid(e) and e.alive and e.global_position.distance_to(at) > TOO_FAR:
+			if is_instance_valid(e) and e.alive and Coop.players().all(func(p: Player) -> bool: return e.global_position.distance_to(p.global_position) > TOO_FAR):
 				e.queue_free()
 
 ## While the gate lets go, nobody in the hall loses interest: the player may be down the windpipe or up on the gallery.
