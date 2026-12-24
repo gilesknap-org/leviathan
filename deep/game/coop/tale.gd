@@ -225,7 +225,7 @@ var _wants_in := -1
 
 @rpc("any_peer", "call_remote", "reliable")
 func _arrived(at: int) -> void:
-	if not Coop.link.heard() or Coop.guest or at != epoch:
+	if not Coop.link.heard() or Coop.guest or at != epoch or not Coop.link.allow(&"arrived", 2):
 		return
 	_wants_in = at
 	if _here_now:

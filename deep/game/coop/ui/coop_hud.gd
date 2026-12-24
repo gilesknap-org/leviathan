@@ -87,11 +87,12 @@ func _wheel() -> void:
 ## Screen position, kept inside the edges; z is 1 when the place itself is in view.
 func _on_screen(camera: Camera3D, at: Vector3) -> Vector3:
 	var middle := size * 0.5
-	var behind := camera.is_position_behind(at)
-	var p := camera.unproject_position(at) * size / get_viewport().get_visible_rect().size
-	if not behind and Rect2(Vector2.ZERO, size).grow(-EDGE).has_point(p):
-		return Vector3(p.x, p.y, 1.0)
 	var local := camera.global_transform.affine_inverse() * at
+	var behind := local.z > -0.1
+	if not behind:
+		var p := camera.unproject_position(at) * size / get_viewport().get_visible_rect().size
+		if Rect2(Vector2.ZERO, size).grow(-EDGE).has_point(p):
+			return Vector3(p.x, p.y, 1.0)
 	var way := Vector2(local.x, -local.y)
 	if behind and absf(way.x) < 0.5:
 		way = Vector2(0, 1)

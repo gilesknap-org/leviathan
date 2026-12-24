@@ -11,6 +11,8 @@ var plan: PackedStringArray = []
 var game: Node
 var coop: Node
 var act := ""
+## A level of the game to try, instead of the test's own.
+var real := &""
 var acts: Node
 
 func _init() -> void:
@@ -25,7 +27,9 @@ func _run() -> void:
 	plan = args[3].split(",")
 	game = root.get_node("Game")
 	coop = root.get_node("Coop")
-	game.level_paths = {&"l1_station": LEVEL, &"l2_workings": LEVEL}
+	real = StringName(args[4]) if args.size() > 4 else &""
+	if not real:
+		game.level_paths = {&"l1_station": LEVEL, &"l2_workings": LEVEL}
 	acts = load("res://coop/tests/acts.gd").new()
 	acts.side = self
 	root.add_child(acts)

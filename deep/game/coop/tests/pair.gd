@@ -2,12 +2,15 @@ extends SceneTree
 # Plays the co-op game with two real processes joined over localhost, through a line that can be
 # made slow and lossy, and checks that both agree.
 #   GODOT=... deep/tools/run.sh headless --script res://coop/tests/pair.gd -- [delay=40] [loss=2] [only=move,doors]
+#   ... -- level=l2_workings      a level of the game instead: every switch, door and lift, and some fights
 # delay is milliseconds each way; loss is per cent of packets, each way.
 
 const PairLine := preload("res://coop/tests/pair_line.gd")
 const PLAN: Array[String] = ["join", "move", "doors", "things", "fight", "down", "both_down", "next", "rejoin", "alone"]
+## Played only when asked for, as it leaves the two at odds.
+const EXTRA: Array[String] = ["hostile"]
 
-var options := {delay = 0.0, loss = 0.0, jitter = 0.0, only = ""}
+var options := {delay = 0.0, loss = 0.0, jitter = 0.0, only = "", level = "", longest = 280.0}
 var folder := ""
 var line: PairLine
 var started := 0
@@ -25,11 +28,11 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(folder)
 	var port := 30000 + OS.get_process_id() % 20000
 	line = PairLine.new(port + 1, port, options.delay / 1000.0, options.jitter / 1000.0, options.loss / 100.0)
-	var plan: String = options.only if options.only else ",".join(PLAN)
+	var plan := "real" if options.level else ",".join(_needed(options.only.split(",")) if options.only else PLAN)
 	var host := _start("host", port, plan)
 	var guest := _start("guest", port + 1, plan)
 	var again := -1
-	while Time.get_ticks_msec() - started < 280000:
+	while Time.get_ticks_msec() - started < options.longest * 1000.0:
 		line.pump()
 		OS.delay_usec(500)
 		if again < 0 and FileAccess.file_exists(folder.path_join("want_second")) and not OS.is_process_running(guest):
@@ -46,11 +49,20 @@ func _run() -> void:
 	print("line: %d ms each way, %d%% lost each way; %d packets carried, %d dropped" % [options.delay, options.loss, line.carried, line.dropped])
 	print("PAIR FAILED %d" % _failed if _failed else "PAIR PASSED, %d checks in %d s" % [_checks, (Time.get_ticks_msec() - started) / 1000])
 	for file in DirAccess.get_files_at(folder):
-		if not _failed:
+		if not _failed and not OS.has_environment("KEEP"):
 			DirAccess.remove_absolute(folder.path_join(file))
 	if _failed:
 		print("logs are in ", folder)
 	quit(1 if _failed else 0)
+
+## Everything needs the two to have joined, and what lies behind the door needs it open.
+func _needed(only: PackedStringArray) -> Array[String]:
+	var out: Array[String] = []
+	var inside := "fight" in only or "down" in only
+	for act: String in [PLAN[0]] + EXTRA + PLAN.slice(1):
+		if act in only or act == "join" or act == "doors" and (inside or "both_down" in only) or act == "fight" and inside:
+			out.append(act)
+	return out
 
 var _failed := 0
 var _checks := 0
@@ -58,7 +70,7 @@ var _checks := 0
 func _start(who: String, port: int, plan: String) -> int:
 	OS.set_environment("XDG_DATA_HOME", folder.path_join("data_" + who.replace("again", "guest")))
 	return OS.create_process(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"),
-		"--log-file", folder.path_join(who + ".log"), "--script", "res://coop/tests/side.gd", "--", who, str(port), folder, plan])
+		"--log-file", folder.path_join(who + ".log"), "--script", "res://coop/tests/side.gd", "--", who, str(port), folder, plan] + ([options.level] if options.level else []))
 
 ## Only a side that says it is done has passed, and engine errors count against it.
 func _report(who: String) -> void:
@@ -69,6 +81,7 @@ func _report(who: String) -> void:
 			_failed += 1
 		return
 	var done := false
+	var expected := false
 	for text in FileAccess.get_file_as_string(path).split("\n"):
 		if text.begins_with("ok ") or text.begins_with("note "):
 			print("%-6s%s" % [who, text])
@@ -76,9 +89,11 @@ func _report(who: String) -> void:
 		elif text.begins_with("FAIL"):
 			print("%-6s%s" % [who, text])
 			_failed += 1
-		elif text.contains("SCRIPT ERROR") or text.contains("USER ERROR") or (text.begins_with("ERROR:") and not text.contains("still in use at exit")):
+		elif text.contains("SCRIPT ERROR") or text.contains("USER ERROR") or (not expected and text.begins_with("ERROR:") and not text.contains("still in use at exit")):
 			print("%-6s%s" % [who, text])
 			_failed += 1
+		elif text.begins_with("ERRORS "):
+			expected = text.ends_with("expected")
 		elif text.begins_with("DONE"):
 			done = true
 	if not done:

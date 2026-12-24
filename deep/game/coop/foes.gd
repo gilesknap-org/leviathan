@@ -21,6 +21,9 @@ var _ids := {}
 var _foes := {}
 var _tracks := {}
 var _speeds := {}
+## Not yet shown where it is.
+var _new := {}
+var _followed := 0.0
 var _shots := {}
 var _next := 1
 var _tick := 0
@@ -47,6 +50,7 @@ func enter(level: Level) -> void:
 	_foes.clear()
 	_tracks.clear()
 	_speeds.clear()
+	_new.clear()
 	_shots.clear()
 	_next = 1
 	_boss = 0
@@ -96,7 +100,7 @@ func _announce(id: int) -> void:
 	if e and e.alive:
 		# One that the level came with is known by its place, any other by its kind.
 		var path := CoopWorld.path_of(e) if e.owner else ""
-		_born.rpc_id(Coop.link.other, Coop.tale.epoch, id, path, String(e.id), e.global_transform, e.dormant, e.lost.keys(), e.max_health)
+		_born.rpc_id(Coop.link.other, Coop.tale.epoch, Coop.link.clock(), id, path, String(e.id), e.global_transform, e.dormant, e.lost.keys(), e.max_health)
 
 func greet() -> void:
 	for id: int in _foes:
@@ -192,7 +196,7 @@ func _stray(e: Variant) -> void:
 		e.queue_free()
 
 @rpc("authority", "call_remote", "reliable")
-func _born(at: int, id: int, path: String, kind: String, place: Transform3D, dormant: bool, lost: Array, max_health: float) -> void:
+func _born(at: int, sent: float, id: int, path: String, kind: String, place: Transform3D, dormant: bool, lost: Array, max_health: float) -> void:
 	if not Coop.tale.here(at) or _foes.has(id):
 		return
 	var e := CoopWorld.node_at(path) as Enemy if path else null
@@ -218,6 +222,8 @@ func _born(at: int, id: int, path: String, kind: String, place: Transform3D, dor
 	_ids[e.get_instance_id()] = id
 	_foes[id] = e
 	_tracks[id] = CoopTrack.new()
+	_tracks[id].add(sent, place.origin, place.basis.get_rotation_quaternion())
+	_new[id] = true
 	_speeds[id] = 0.0
 
 ## All that are left. Anything else the level came with has been dealt with already.
@@ -259,6 +265,9 @@ func _are(at: int, sent: float, all: PackedFloat32Array) -> void:
 
 func _follow(delta: float) -> void:
 	var now := _pace.time(delta)
+	# After a hitch the first tick makes up for all the time that was lost.
+	var span := maxf(Coop.link.clock() - _followed, delta)
+	_followed = Coop.link.clock()
 	for id: int in _foes:
 		var e := foe(id) as Enemy
 		if not e or _tracks[id].empty():
@@ -266,8 +275,9 @@ func _follow(delta: float) -> void:
 		var was := e.global_position
 		var at: Transform3D = _tracks[id].sample(now)
 		e.global_transform = at
-		e.velocity = (at.origin - was) / delta if not _tracks[id].jumped else Vector3.ZERO
-		if _tracks[id].jumped:
+		var jumped: bool = _tracks[id].jumped or _new.erase(id)
+		e.velocity = Vector3.ZERO if jumped else (at.origin - was) / span
+		if jumped:
 			e.reset_physics_interpolation()
 		e.model.move(_speeds[id] if e.state != Enemy.State.STAGGER else 0.0, delta)
 

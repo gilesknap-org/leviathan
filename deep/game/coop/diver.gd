@@ -8,6 +8,8 @@ const SHIN := 0.44
 const ARM := 0.29
 const FOREARM := 0.29
 const HIP := 0.92
+## Where the right hand holds things, seen from the eye.
+const HAND := Vector3(0.13, -0.25, -0.30)
 
 var who: CoopPartner
 var pose := &""
@@ -19,6 +21,9 @@ var _sight := Node3D.new()
 var _limbs := {}
 var _held: FpModel
 var _held_id := &""
+var _bones: Skeleton3D
+var _grips: Array[int] = [-1, -1]
+var _set_back := Vector3.ZERO
 var _lamp := SpotLight3D.new()
 var _glow: MeshInstance3D
 var _phase := 0.0
@@ -183,7 +188,9 @@ func _arms(pace: float) -> void:
 		var shoulder := _chest.transform * Vector3(0.22 * x, 0.47, 0)
 		var hand: Vector3
 		if _held and who.flags & CoopPartner.MENU == 0:
-			hand = _sight.transform * (Vector3(0.13, -0.25, -0.30) if side else Vector3(-0.02, -0.24, -0.52))
+			hand = _sight.transform * (HAND if side else Vector3(-0.02, -0.24, -0.52))
+			if _bones and _grips[side] >= 0:
+				hand = global_transform.affine_inverse() * _bones.global_transform * _bones.get_bone_global_pose(_grips[side]).origin
 			if _held_id == &"spanner" and side == 0:
 				hand = _idle_hand(x, pace)
 		else:
@@ -231,13 +238,28 @@ func _hold() -> void:
 			_held = FpModel.new()
 			_sight.add_child(_held)
 			_held.setup(_held_id, true)
+			_find_grips()
 	if _held:
 		_held.visible = not who.down
 		var t := sin(_swing * PI)
-		_held.transform = Transform3D(Basis.from_euler(Vector3(-t * 1.2 + _kick * 0.1, t * 0.9, 0)), Vector3(0.0, 0.06 * t, -0.06 + _kick * 0.06))
+		_held.transform = Transform3D(Basis.from_euler(Vector3(-t * 1.2 + _kick * 0.1, t * 0.9, 0)), _set_back + Vector3(0.0, 0.06 * t, _kick * 0.06))
 	if who.flags & CoopPartner.SWING and _swing <= 0.0:
 		_swing = 1.0
 		Sfx.play(&"spanner_swing", who.aim_point())
+
+## The gear is modelled round a pair of hands. Bring its right one to where this body's right
+## hand can be, and let both arms reach for the hands it was made for.
+func _find_grips() -> void:
+	_bones = null
+	_grips = [-1, -1]
+	_set_back = Vector3(0, 0, -0.06)
+	var found := _held.find_children("*", "Skeleton3D", true, false)
+	if found.is_empty():
+		return
+	_bones = found[0]
+	_grips = [_bones.find_bone("hand_l"), _bones.find_bone("hand_r")]
+	if _grips[1] >= 0:
+		_set_back = HAND - _held.global_transform.affine_inverse() * _bones.global_transform * _bones.get_bone_global_pose(_grips[1]).origin
 
 func muzzle() -> Vector3:
 	return _held.muzzle.global_position if _held and _held.muzzle else who.eye_position() + who.view.forward() * 0.6

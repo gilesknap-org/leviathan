@@ -6,6 +6,7 @@ class_name CoopEcho extends Node
 const KINDS: Array[StringName] = [&"burst", &"decal", &"flash", &"tracer", &"gibs", &"shake", &"rumble_at"]
 ## In the player's head, but news to both.
 const FLAT: Array[StringName] = [&"encounter_clear"]
+const ROOM := 900
 const MOST := 14
 ## The far end of the level can keep its noises.
 const EARSHOT := 90.0
@@ -46,8 +47,14 @@ func _physics_process(_delta: float) -> void:
 		_sounds.clear()
 		return
 	while _shows:
-		_seen.rpc_id(Coop.link.other, Coop.tale.epoch, _shows.slice(0, MOST))
-		_shows = _shows.slice(MOST)
+		# As many as fit in one packet.
+		var many := 0
+		var bytes := 0
+		while many < mini(_shows.size(), MOST) and (many == 0 or bytes < ROOM):
+			bytes += var_to_bytes(_shows[many]).size()
+			many += 1
+		_seen.rpc_id(Coop.link.other, Coop.tale.epoch, _shows.slice(0, many))
+		_shows = _shows.slice(many)
 	if _sounds:
 		_heard.rpc_id(Coop.link.other, Coop.tale.epoch, _sounds)
 		_sounds = []
