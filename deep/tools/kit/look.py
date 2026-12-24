@@ -1,4 +1,4 @@
-"""Close looks at one glb: look.py out.png name [wall] yaw,pitch,distance,x,y,z ... (Blender space, metres; up to 4 views side by side)"""
+"""Close looks at one glb: look.py out.png name [wall] [shape=1] yaw,pitch,distance,x,y,z ... (Blender space, metres; up to 4 views side by side)"""
 import math, sys
 from pathlib import Path
 
@@ -13,6 +13,10 @@ a = sys.argv[sys.argv.index("--") + 1:]
 out, name, wall = a[0], a[1], "wall" in a
 P.setup((700, 640), 32, .3, (.6, .7, .8))
 e = P.load(name)
+for k in [x for x in a[2:] if "=" in x]:  # blend shapes: open=1
+    for o in e.instance_collection.objects:
+        if o.type == "MESH" and o.data.shape_keys and k.split("=")[0] in o.data.shape_keys.key_blocks:
+            o.data.shape_keys.key_blocks[k.split("=")[0]].value = float(k.split("=")[1])
 lo, hi = P.bounds(e.instance_collection)
 r = (hi - lo).length / 2
 if wall:
@@ -22,7 +26,7 @@ m = (lo + hi) / 2
 P.light("AREA", m + Vector((-1.2, 1.6, 1.4)) * r * 1.6, 90 * r * r, (1, .9, .76), r, m)
 P.light("AREA", m + Vector((1.8, 1.2, .5)) * r * 1.6, 30 * r * r, (.7, .85, 1), r * 1.5, m)
 rows = []
-for i, v in enumerate(x for x in a[2:] if x != "wall"):
+for i, v in enumerate(x for x in a[2:] if x != "wall" and "=" not in x):
     yaw, pitch, dist, *c = [float(q) for q in v.split(",")]
     yaw, pitch, c = math.radians(yaw), math.radians(pitch), Vector(c or m)
     d = Vector((math.sin(yaw) * math.cos(pitch), math.cos(yaw) * math.cos(pitch), math.sin(pitch)))

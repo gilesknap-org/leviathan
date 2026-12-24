@@ -86,12 +86,16 @@ The preview renders here use: `wear = saturate((R + noise - 1) * 3.5)` toward ba
 
 ![Kit sheet 2](art/kit_sheet_2.jpg)
 
+![Kit sheet 3](art/kit_sheet_3.jpg)
+
 
 | Name | Size | Origin | Sockets, nodes and motion | Tris | Use |
 | --- | --- | --- | --- | --- | --- |
 | `beam` | 4 x 0.41 x 0.3 | cell centre; beam runs along X at 3.4 to 3.8 m | spans pillar to pillar over one cell | 704 | Riveted plate girder, 4 m. Rotate 90 for the other way. |
 | `bridge_broken` | 3.63 x 2.95 x 2.97 | cell centre, deck at y = 0 | sound at +Z, broken off at about z = -0.3; gap to the next broken span (turned 180) is 3.4 m: too far to walk, a jump or grapple | 2376 | The same bridge snapped off half way: splintered boards, bent girders, trailing wires. |
 | `bridge_span` | 3.06 x 1.74 x 4.04 | cell centre, deck at y = 0 | 3 m wide; joins bridge_span end to end at the cell edge | 3172 | Timber-decked girder bridge, 4 x 3 m, wire rails on steel posts. |
+| `cartilage_arch` | 4.29 x 4.15 x 1.52 | floor centre, in the plane of the middle rib | clear 3.1 x 3.4 m; repeat every 2 m or 4 m along a passage; pairs with vessel_tunnel and fold_wall | 1290 | Three pale ribs with skin stretched between them, 4 m wide and 4 m high. |
+| `cartilage_arch_large` | 9.77 x 8.63 x 1.04 | floor centre, in the plane of the rib | clear 7 x 7 m; space them 3 to 4 m apart down the breathing hall | 1366 | Great rib, 8.6 m wide and 8 m high, knuckled like a spine at the crown. |
 | `catwalk_corner` | 3 x 1.28 x 3 | cell centre, deck at y = 0: place at any height | deck 2 m wide, rails 1.1 m; ends meet at the cell edge | 1676 | Quarter turn, open at -Z and +X. |
 | `catwalk_end` | 2 x 1.28 x 3 | cell centre, deck at y = 0: place at any height | deck 2 m wide, rails 1.1 m; ends meet at the cell edge | 1282 | Dead end platform: open at -Z, railed on three sides. |
 | `catwalk_stairs` | 2 x 5.37 x 8.12 | centre of the lower cell at the lower deck; climbs 4 m toward -Z over two cells | foot at z = +2, head at z = -6; collision is a 33.7 degree ramp | 2936 | Open steel stair, one storey, with a landing at the top. Use between floors or catwalk levels. |
@@ -112,6 +116,8 @@ The preview renders here use: `wear = saturate((R + noise - 1) * 3.5)` toward ba
 | `corridor_t` | 4 x 4 x 4 | cell centre | open ends: corridor profile 2.96 x 3.03 m clear | 2494 | T junction: open at -Z, +Z and +X. |
 | `door_blast` | 3.66 x 3.22 x 0.54 | floor centre of the opening | leaves hinge at x = -1.76 / +1.76; swing toward -Z by up to 100 degrees; nodes `leaf_l`, `leaf_r` | 5453 | Heavy hinged blast door, 3.4 x 3.05 m clear, for wall_doorway_big. Rotate leaf_l and leaf_r about Y. |
 | `door_bulkhead` | 3.88 x 2.62 x 0.46 | floor centre of the opening | slide leaf_l to -X and leaf_r to +X by 0.92 m; status lamps `lamp_locked`, `lamp_open`; nodes `lamp_locked`, `lamp_open`, `leaf_l`, `leaf_r` | 3784 | Two-leaf sliding bulkhead door, 1.8 x 2.45 m clear. Fits wall_doorway and corridor_bulkhead. |
+| `flesh_wall` | 4 x 4 x 0.48 | cell floor centre; the wall is on the -Z edge, its crests reach z = -1.2 | same edges as every fold piece, left, right, up and down: mix freely, stack at 4 m. One-sided: rock belongs behind it | 840 | fold_wall in living flesh, with its blue threads. For healthy chambers. |
+| `flesh_wall_infected` | 4 x 4 x 0.72 | cell floor centre; the wall is on the -Z edge, its crests reach z = -1.2 | same edges as every fold piece, left, right, up and down: mix freely, stack at 4 m. One-sided: rock belongs behind it | 2030 | The same folds gone bad: swollen, weeping, crusted with amber. |
 | `floor_concrete` | 4 x 0.15 x 4 | cell centre, walking surface at y = 0 |  | 664 | Cast floor with a joint cross and a central steel drain channel along Z. |
 | `floor_edge` | 4 x 0.31 x 0.3 | cell centre, trim on the -Z edge |  | 128 | Trim for an open slab edge: hazard nosing and concrete fascia. No collision above the floor. |
 | `floor_grating` | 4 x 0.15 x 4 | cell centre, walking surface at y = 0 |  | 1812 | Open steel grating on joists; light and sound pass through. Hang it over a void or over ceiling_open. |
@@ -141,9 +147,15 @@ The preview renders here use: `wear = saturate((R + noise - 1) * 3.5)` toward ba
 | `rail_curve` | 2.57 x 0.16 x 2.55 | cell centre, on the floor | gauge 0.76 m; rail top 0.13 m; no collision, walk straight over it; joins the -Z edge to the +X edge, radius 2 m | 1130 | Tight quarter turn in one cell. |
 | `rail_curve_wide` | 6.59 x 0.16 x 6.65 | centre of the first cell; covers 2 x 2 cells toward -Z and +X | gauge 0.76 m; rail top 0.13 m; no collision, walk straight over it; enters at the +Z edge of its own cell, leaves by the +X edge of the cell one along, one ahead; radius 6 m | 2740 | Easy quarter turn over 2 x 2 cells, for runaway minecarts. |
 | `rail_straight` | 1.33 x 0.16 x 4 | cell centre, on the floor | gauge 0.76 m; rail top 0.13 m; no collision, walk straight over it | 908 | Mine rail on timber sleepers, 4 m along Z. |
+| `scab_bridge` | 2.5 x 0.68 x 6.78 | floor level, middle of the span; runs 6 m along Z between two ledges | nodes `half_a`, `half_b` with blend shape `torn` (1 = drawn back to the banks, 0 = healed): run 1 to 0 to grow it. The box `scab_bridge_col` is the walkway, 1.7 m wide: enable it when healed; nodes `half_a`, `half_b` | 2124 | Bridge of healing tissue under plates of amber scab, 6 x 2 m. Where something was torn, it closes again. |
+| `tissue_ledge` | 3.26 x 0.97 x 1.53 | on the wall, middle of the ledge, at its top surface | stand on it at y = 0; 3 m wide, 1.2 m deep. Its back goes 0.3 m into the wall | 1000 | Shelf of firm tissue. Climb it, fight from it. |
+| `tissue_steps` | 2.51 x 1.31 x 2.01 | floor centre of the foot of the steps; they climb toward -Z | rises 1.2 m in 2.0 m, 2.4 m wide; collision is a smooth ramp. Three of them climb a storey less 0.4 m | 1500 | Four soft steps grown into a slope. |
+| `valve_door` | 4 x 4.25 x 1 | floor centre, in the plane of the opening; the ring fills 4 x 4 m and matches vessel_tunnel | node `iris` with blend shape `open` (0 shut, 1 open); disable `iris_col` when it passes 0.6. Opening 2.7 m. Heals: swap the materials; nodes `iris` | 2024 | Iris of muscle in a 4 m frame. Shut; it relaxes when stroked by the right note. |
+| `valve_door_open` | 4 x 4.03 x 1 | floor centre, in the plane of the opening; the ring fills 4 x 4 m and matches vessel_tunnel | opening 2.7 m | 1672 | The same door relaxed for good, one piece, nothing in the way. |
 | `vent_duct_corner` | 2.68 x 1.33 x 2.68 | cell centre; crawl space 1.2 x 1.2 m, floor at y = 0 |  | 1712 | Crawl duct quarter turn, open at -Z and +X. |
 | `vent_duct_straight` | 1.34 x 1.33 x 4.02 | cell centre; crawl space 1.2 x 1.2 m, floor at y = 0 |  | 1956 | 4 m of crawl duct. |
 | `vent_grille` | 1.32 x 1.24 x 0.07 | floor centre of the vent, back against the wall | nodes `grille` | 684 | Loose louvred grille, 1.2 x 1.2 m opening: the same part that sits in wall_vent, for dropping on the floor or closing a duct. |
+| `vessel_tunnel` | 3.88 x 3.63 x 4 | cell centre, floor; runs along Z and joins valve_door and itself | ends match valve_door and each other | 1536 | Four metres of great vessel, 3.4 m wide inside, ringed with muscle. Flat enough underfoot. |
 | `wall_breached` | 4 x 4.13 x 1.78 | cell centre, wall on the -Z edge | passable gap about 1.6 x 2.2 m | 2160 | Burst wall: jagged hole you can walk through, bent bars, hanging cladding and rubble. |
 | `wall_concrete` | 4 x 4 x 0.42 | cell centre, wall on the -Z edge | props against wall at z = -1.6 | 1130 | Bare cast wall with board marks and form-tie holes, for stores, plant rooms and the shaft. |
 | `wall_corner` | 0.46 x 4 x 0.46 | cell centre, pilaster in the +X -Z corner |  | 314 | Corner pilaster, inside or outside corners. Always use one where two walls meet, it hides the overlap. |
@@ -159,6 +171,7 @@ The preview renders here use: `wear = saturate((R + noise - 1) * 3.5)` toward ba
 | `wall_upper_window` | 4 x 4 x 0.5 | cell centre, wall on the -Z edge | opening 2.4 x 1.4 m, sill 1.25 m; nodes `glass` | 1752 | Upper-storey wall with the marine window, for galleries and offices that look down into a hall. Glass is a separate node. |
 | `wall_vent` | 4 x 4.02 x 0.5 | cell centre, wall on the -Z edge | crawl opening 1.2 x 1.2 m at floor level; nodes `grille` | 2387 | Room wall with a crawl opening. The grille is node `grille`; hide or drop it to open. |
 | `wall_window` | 4 x 4 x 0.5 | cell centre, wall on the -Z edge | opening 2.4 x 1.4 m, sill 1.25 m; nodes `glass` | 1880 | Marine window, 2.4 x 1.4 m, armoured glass in a bolted frame. Glass is a separate node. |
+| `warden_alcove` | 4.74 x 4.05 x 3.97 | floor centre of the mouth; it opens to -Z and goes back 3.6 m. The mouth fills a 4 x 4 m wall cell | marker `rest`: a warden lies here, facing out. Clear 3.6 x 3.2 x 3.6 m. One-sided: rock or flesh belongs round it; nodes `glow`, `rest`, `light` | 1996 | Resting place of a warden: a scalloped hollow, worn smooth by one great body turning round in it for longer than there have been miners. |
 
 
 ## Props
@@ -176,6 +189,7 @@ The preview renders here use: `wear = saturate((R + noise - 1) * 3.5)` toward ba
 
 | Name | Size | Origin | Sockets, nodes and motion | Tris | Use |
 | --- | --- | --- | --- | --- | --- |
+| `amber_tank` | 2.16 x 2.1 x 1.01 | floor centre | node `amber` is the liquid (scale Y to drain it, its origin is at the bottom); marker `light`; the hose ends in a spike at 1.3 m to the right: marker `spike`; nodes `glass`, `amber`, `light`, `spike` | 2522 | Tapped collection tank, 1.9 m: glass cylinder of amber in a steel cradle, fed by a hose spiked into the living wall. |
 | `ammo_box` | 0.49 x 0.26 x 0.3 | floor centre | nodes `lid` | 614 | Small red-banded steel box with a hinged lid (node `lid`, hinge at the back). For ammunition or upgrades. |
 | `barrel_burst` | 1.19 x 0.67 x 0.94 | floor centre |  | 520 | What is left of a red drum: split shell, blackened. |
 | `barrel_explosive` | 0.61 x 0.9 x 0.62 | floor centre | swap for barrel_burst when it goes off | 794 | Red explosive drum with a hazard band and a flammable plate. The only red barrel: always explodes. |
@@ -186,6 +200,7 @@ The preview renders here use: `wear = saturate((R + noise - 1) * 3.5)` toward ba
 | `body_bag` | 0.94 x 0.26 x 2.1 | floor centre |  | 1790 | Zipped body bag, 2.1 m, strapped and tagged, head toward -Z. Somebody is in it. |
 | `bunk` | 1.05 x 1.83 x 2.01 | floor centre, long side along Z, head at -Z |  | 2660 | Two-tier steel bunk, 0.9 x 2 x 1.85 m, with ladder. Lower bed left in a hurry. |
 | `cable_bundle` | 1.28 x 0.18 x 1.15 | floor centre |  | 1480 | Loose coils and tangle of dead cable on the floor, 1.2 m. |
+| `cable_clamp` | 1.51 x 1.19 x 0.23 | centre, on the wall; cables run along X | cable ends at x = -0.75 and 0.75: y = 0.13, 0, -0.13, 0.13 m out. Line them up every 1.5 m | 708 | Three power cables under a steel clamp, bolted into living flesh, which has swollen round the bolts. |
 | `cable_reel` | 0.77 x 1.1 x 1.62 | floor centre |  | 1468 | Timber cable reel lying on its rim, 1.1 m. |
 | `chair` | 0.43 x 0.88 x 0.52 | floor centre, sitter faces -Z |  | 624 | Tubular steel chair with a rubber seat. |
 | `chair_fallen` | 1 x 0.43 x 0.63 | floor centre |  | 624 | The same chair on its side. |
@@ -197,6 +212,9 @@ The preview renders here use: `wear = saturate((R + noise - 1) * 3.5)` toward ba
 | `crate_wood_small` | 0.65 x 0.45 x 0.53 | floor centre |  | 1582 | Small timber crate, step height. |
 | `desk` | 1.5 x 1.12 x 0.75 | floor centre |  | 1866 | Steel office desk, 1.5 x 0.75 m, linoleum top, with typewriter, papers and a mug. Good place for a log. |
 | `drift_chart` | 1.92 x 1.42 x 0.05 | centre of the top edge, back at z = 0; hangs 1.2 m |  | 494 | Her chart of drift, 1.8 x 1.2 m, painted canvas on a pole: a track along the coast with a small moon at every night's rest. |
+| `drill_pipe` | 0.34 x 4 x 0.34 | lower end, on its axis; runs up +Y | 4 m long, 0.28 m thick: ends meet, stack them; rotate to run it any way | 232 | One length of Halden's drill string. Runs through walls that did not ask for it. |
+| `drill_pipe_stack` | 1.38 x 0.75 x 4.1 | floor centre | 1.4 x 0.75 x 4 m. Cover | 1782 | Seven lengths of drill pipe chained on timbers, 4 m long. |
+| `drill_pipe_wound` | 2.08 x 2.24 x 2.3 | on the wall, where the pipe goes in | the free end matches drill_pipe: marker `end`, 1.6 m out. Node `amber` weeps; nodes `amber`, `end` | 1180 | Drill pipe driven through a wall of flesh: the skin has swollen shut on it and is weeping. |
 | `drill_rig` | 1.72 x 2.22 x 4.7 | floor centre of the crawler; the drill points to -Z | nodes `boom` (pivot at the shoulder) > `bit` (spins about Z); tip at z = -3.4, y = 1.75; marker `tip`; nodes `lamp`, `boom`, `bit`, `tip` | 6888 | Crawler drill rig, 1.7 x 2.3 x 5 m: tracks, canopy, boom with a long feed and a three-cone bit. Big, solid cover, and a threat when it starts. |
 | `eggs_large` | 3.95 x 1.38 x 4.08 | on the surface it grows from, +Y out of it; tilt freely onto walls and ceilings | node `eggs`; marker `spawn` for skitters; nodes `eggs`, `spawn` | 7698 | Nest: fifteen eggs up to 1 m, several burst, on a swollen mass 2.5 m wide. A landmark and a threat. |
 | `eggs_medium` | 2.16 x 0.76 x 1.92 | on the surface it grows from, +Y out of it; tilt freely onto walls and ceilings | node `eggs`; nodes `eggs` | 3970 | Seven eggs in a web of roots, 0.65 m high, one already open. |
@@ -217,6 +235,12 @@ The preview renders here use: `wear = saturate((R + noise - 1) * 3.5)` toward ba
 | `growth_small` | 0.81 x 0.1 x 0.89 | on the surface it grows from, +Y out of it; tilt freely onto walls and ceilings | nodes `beads` | 2014 | Veined patch with beads of amber, 0.8 m across. |
 | `growth_stump` | 3.45 x 0.68 x 3.33 | floor centre | marker `item` in the middle of the cut; nodes `item` | 836 | A pillar of the living stone, sheared off at 0.6 m: hundreds of growth rings, one of them scarred. 2.4 m across. Count them and you know how old it is. |
 | `growth_web` | 2.51 x 3.02 x 0.34 | floor centre of a 2.2 x 2.8 m opening | blocks a doorway or corridor; remove when burnt or cut; nodes `beads` | 4432 | Curtain of sinew strung across an opening, with amber nodes. A soft barrier you can see through. Has collision. |
+| `hanging_sac` | 0.83 x 1.42 x 0.85 | at the ceiling; hangs down | node `lamp` is the lit heart; marker `light`. Healing: swap the sick one for the well one, or lerp `lamp` emission from amber to blue; nodes `lamp`, `light` | 376 | Lamp of the living interior: a clear sac with a blue heart, 1.6 m long. |
+| `hanging_sac_infected` | 0.86 x 1.45 x 0.85 | at the ceiling; hangs down | node `lamp` is the lit heart; marker `light`. Healing: swap the sick one for the well one, or lerp `lamp` emission from amber to blue; nodes `lamp`, `light` | 565 | The same lamp, sick: amber in it, crust on it. |
+| `hanging_sacs` | 1.86 x 2.47 x 1.51 | at the ceiling; hangs down | node `lamp` is the lit heart; marker `light`. Healing: swap the sick one for the well one, or lerp `lamp` emission from amber to blue; nodes `lamp`, `light` | 1532 | Bunch of four lamps of different sizes, 2.6 m deep. |
+| `infected_node` | 3.63 x 4.13 x 3.76 | floor centre; 3.4 m of roots around it | same footprint as its other two states: swap them. Marker `light`; marker `heart` to aim at. Node `core` is the amber inside: pulse its emission; node `boils` can burst (hide it); nodes `core`, `boils`, `light`, `heart` | 8118 | The infected organ: a swollen, purple-black heart 2.8 m high, split over burning amber, corded to floor and ceiling. Burn it out. |
+| `infected_node_burnt` | 3.34 x 2.15 x 3.57 | floor centre; 3.4 m of roots around it | same footprint as its other two states: swap them. Marker `light`; marker `heart` to aim at. Node `embers`: fade its emission out over a minute, then hide it; nodes `embers`, `light`, `heart` | 5572 | The node just after: slumped, charred to a husk, embers in the cracks. |
+| `infected_node_healed` | 3.41 x 4.13 x 3.48 | floor centre; 3.4 m of roots around it | same footprint as its other two states: swap them. Marker `light`; marker `heart` to aim at. Node `glow` is the blue light under the skin; blend shape `breath` on every node; nodes `scars`, `glow`, `light`, `heart` | 6998 | The organ well again: rose and ivory, its wounds closed to pale scars, blue threads alight. It is rather beautiful. |
 | `jar_glow` | 0.12 x 0.18 x 0.12 | floor centre | node `glow`; marker `light`; nodes `glow`, `light` | 412 | Specimen jar with a live glowing thread. Use one instead of a lamp. |
 | `jar_specimen` | 0.1 x 0.15 x 0.1 | floor centre |  | 494 | Specimen jar with a coiled shell. |
 | `jars_shelf` | 1.1 x 0.56 x 0.2 | centre of the back, on the wall, at the shelf board | node `glow`; marker `light`; nodes `glow`, `light` | 2504 | Plank shelf on rope with seven jars, three of them alight. 1.1 m wide. |
@@ -230,6 +254,7 @@ The preview renders here use: `wear = saturate((R + noise - 1) * 3.5)` toward ba
 | `locker_closed` | 1.22 x 1.83 x 0.54 | floor centre |  | 2540 | Bank of three shut steel lockers, 1.2 x 1.8 m. |
 | `locker_open` | 1.22 x 1.83 x 0.84 | floor centre | nodes `door` | 2932 | Bank of three: one hanging open with a coat, boots and a photo inside, one ajar (node `door`, hinge at its origin). |
 | `medicine_cabinet` | 0.6 x 0.7 x 0.24 | centre of the back, on the wall | node `door`, hinge on the viewer's right; injector shelf at marker `item`; nodes `door`, `item` | 1224 | Cream wall cabinet with a red cross, 0.6 x 0.7 m. Open `door` (rotate Y by -110) to show the shelves; for injectors. |
+| `membrane_curtain` | 3.12 x 3.51 x 0.35 | middle of the top edge, at the ceiling; hangs 3.3 m | no collision: push through it. 3 m wide | 1764 | Veil of living skin, torn through, with vessels running down it. |
 | `microscope` | 0.14 x 0.38 x 0.21 | floor centre |  | 1142 | Brass and black field microscope, 0.34 m. |
 | `minecart` | 1.18 x 1.14 x 2.02 | floor centre between the rails, wheels at rail top (0.13 m) | 0.76 m gauge, runs along Z | 2422 | Empty riveted ore tub, 1.1 x 1.2 x 1.7 m. |
 | `minecart_ore` | 1.18 x 1.31 x 2.02 | floor centre between the rails, wheels at rail top (0.13 m) | 0.76 m gauge, runs along Z; nodes `amber` | 2832 | Tub heaped with rock and glowing red amber. |
@@ -274,6 +299,10 @@ The preview renders here use: `wear = saturate((R + noise - 1) * 3.5)` toward ba
 | `sign_no_flame` | 0.56 x 0.42 x 0.02 | centre of the back, on the wall |  | 112 | WARNING, GAS, NO NAKED FLAME. |
 | `sign_open_shaft` | 0.56 x 0.42 x 0.02 | centre of the back, on the wall |  | 112 | DANGER, OPEN SHAFT, CLIP ON. |
 | `sign_pressure` | 0.56 x 0.42 x 0.02 | centre of the back, on the wall |  | 112 | CAUTION, WALLS MAY MOVE. For places where they do. |
+| `sign_stake_bucket` | 0.58 x 1.39 x 0.43 | floor centre, faces -Z |  | 498 | Halden's cheerful sign on a stake, driven into flesh: "Amber is money. Mind the drips.". 1.35 m. |
+| `sign_stake_progress` | 0.58 x 1.39 x 0.43 | floor centre, faces -Z |  | 498 | Halden's cheerful sign on a stake, driven into flesh: "Pardon our progress. Tomorrow comes through here". 1.35 m. |
+| `sign_stake_smile` | 0.65 x 1.41 x 0.43 | floor centre, faces -Z |  | 498 | Halden's cheerful sign on a stake, driven into flesh: "You are now 4 km deep. Smile! It suits you.". 1.35 m. |
+| `sign_stake_walls` | 0.63 x 1.4 x 0.43 | floor centre, faces -Z |  | 498 | Halden's cheerful sign on a stake, driven into flesh: "Please do not touch the walls. They are drying!". 1.35 m. |
 | `sign_station_nine` | 2.4 x 0.6 x 0.02 | centre of the back, on the wall |  | 112 | STATION NINE, A HALDEN DEEP COMMUNITY. For the entrance. |
 | `sign_way_dormitories` | 1.6 x 0.35 x 0.02 | centre of the back, on the wall | sign_arrow at x = +-0.98 | 112 | Wayfinding plate: DORMITORIES. Butt a sign_arrow against either end (centres 0.98 m apart). |
 | `sign_way_infirmary` | 1.6 x 0.35 x 0.02 | centre of the back, on the wall | sign_arrow at x = +-0.98 | 112 | Wayfinding plate: INFIRMARY. Butt a sign_arrow against either end (centres 0.98 m apart). |
@@ -300,6 +329,8 @@ The preview renders here use: `wear = saturate((R + noise - 1) * 3.5)` toward ba
 | `vance_rug` | 1.6 x 0.02 x 1 | floor centre |  | 192 | Woven rug, 1.6 x 1 m, curled at one corner. |
 | `vance_stove` | 0.7 x 2 x 0.78 | floor centre | node `glow` is the fire behind the door; marker `light`; marker `steam` over the kettle spout; nodes `glow`, `light`, `steam` | 1396 | Pot-bellied enamel stove, 0.5 m wide, with its flue, a kettle on top and a glow behind the mica. The warmest thing in the cave. |
 | `vending_machine` | 0.92 x 1.9 x 0.78 | floor centre | node `lamp` is the lit front; marker `light`; nodes `lamp`, `light` | 1198 | FIZZ HOPPER, the drink that goes down. 0.9 x 1.9 m, lit front. A useful pool of colour in a dark mess hall. |
+| `vessel_gill` | 1.88 x 0.87 x 0.58 | centre of the hole, on the wall | 1.0 x 0.24 m slit, breathing: blend shape `flare` | 392 | Slit of a gill, 1.6 m long. Scale it, repeat it in rows; it opens with the breath. |
+| `vessel_opening` | 1.97 x 1.97 x 1.31 | centre of the hole, on the wall | 1 m wide inside, 1.2 m deep, blind. Marker `spawn` at the back; nodes `spawn` | 530 | Cut vessel in a wall, 1 m across. Things crawl out of it. |
 | `washing_line` | 3 x 0.79 x 0.14 | centre of the line, between its 3 m apart ends |  | 1352 | Washing, long dry: a striped shirt, a jumper, odd socks and a towel on 3 m of rope. |
 | `workbench` | 2.47 x 2.12 x 1 | floor centre | stand 0.7 m in front (-Z); marker `item` is where a weapon lies; `light` above; amber in node `amber`; nodes `amber`, `lamp`, `item`, `light` | 6998 | Upgrade station: timber-topped steel bench with vice, drill press, tool board, lamp and a rack of glowing amber cells. The cells and the lamp make it easy to spot across a dark room. |
 
@@ -340,7 +371,11 @@ Built by `assemble.py` from the exported files only, lit with Cycles. The figure
 
 ![kit_test_corridor](art/kit_test_corridor.jpg)
 
+![kit_test_fever](art/kit_test_fever.jpg)
+
 ![kit_test_hall](art/kit_test_hall.jpg)
+
+![kit_test_healed](art/kit_test_healed.jpg)
 
 ![kit_test_junction](art/kit_test_junction.jpg)
 
