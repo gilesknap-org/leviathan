@@ -12,6 +12,7 @@ var _boats: Array[AnimatableBody3D] = []
 var _long := 1.0
 var _at := 0.0
 var _clock := 0.0
+var _creak := 2.0
 
 func _ready() -> void:
 	add_to_group(&"heights_swans")
@@ -40,6 +41,10 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_clock += delta
+	_creak -= delta
+	if _creak <= 0.0 and running:
+		_creak = randf_range(2.5, 6.0)
+		HeightsParts.play(_boats.pick_random(), "swan", Vector3.ZERO, 0.0, 1.0, 25.0)
 	if running:
 		_at += speed * delta
 	_place()

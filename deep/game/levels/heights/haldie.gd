@@ -208,9 +208,9 @@ func _bleed(hit: Hit) -> void:
 
 func speak(what: StringName) -> void:
 	# He has one voice, and it is a recording
-	var line: String = {alert = "haldie_hello", roar = "haldie_laugh", death = "haldie_down", stagger = "haldie_dizzy", vent = "haldie_dizzy"}.get(what, "")
+	var line: String = {alert = "haldie_hello", roar = "haldie_laugh", death = "haldie_down", stagger = "haldie_dizzy", vent = "hatch"}.get(what, "")
 	if line and HeightsParts.sound(line):
-		HeightsParts.play(self, line, Vector3.UP * 2.5, 4.0, [1.0, 0.86, 0.68][phase - 1], 70.0)
+		HeightsParts.play(self, line, Vector3.UP * 2.5, 2.0, [1.0, 0.9, 0.78][phase - 1], 90.0)
 
 func _heavy_step() -> void:
 	super()

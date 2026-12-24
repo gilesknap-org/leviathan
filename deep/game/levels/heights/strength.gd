@@ -75,7 +75,7 @@ func _swing(power: float) -> void:
 	await get_tree().create_timer(0.35, false).timeout
 	_player.arsenal.spanner.swing()
 	await get_tree().create_timer(0.17, false).timeout
-	Sfx.play(&"spanner_hit_metal", global_position, 4.0)
+	Sfx.play(&"striker", global_position)
 	Fx.shake(0.4)
 	Settings.rumble(0.6, 1.0, 0.2)
 	_goal = clampf(power * 1.04, 0.05, 1.0)
@@ -97,7 +97,7 @@ func _result() -> void:
 	Game.set_flag(&"score_strength", _best)
 	var words := ["Office staff", "Tea trolley", "Promising", "Foreman", "Two foremen"]
 	if _goal >= 0.97:
-		HeightsParts.play(self, "bell", foot + Vector3.UP * TOWER, 8.0, 1.0, 120.0)
+		HeightsParts.play(self, "tower_bell", foot + Vector3.UP * TOWER, 8.0, 1.0, 120.0)
 		Fx.burst(&"sparks_big", _puck.global_position, Vector3.UP, 1.4)
 		_card.score("%d   You rang the bell" % score)
 		if not Game.flag(&"heights_bell"):

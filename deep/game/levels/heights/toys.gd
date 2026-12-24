@@ -50,7 +50,7 @@ func _ready() -> void:
 		"gramophone":
 			verb = "Take the record"
 			once = true
-			_gulls = HeightsParts.play(self, "gulls", Vector3.ZERO, 0.0, 1.0, 60.0, true)
+			_gulls = HeightsParts.play(self, "gulls", Vector3.ZERO, 0.0, 0.8, 60.0, true)
 			if Game.flag(&"keep_record"):
 				spent = true
 				_gulls.stop()
@@ -84,6 +84,7 @@ func _use(player: Player) -> void:
 		"gramophone":
 			Game.set_flag(&"keep_record")
 			Game.item_taken.emit(&"key", "Record: Seagulls, side two")
+			(Game.level.hud as Hud).notice("The Kettle will want that")
 			_gulls.stop()
 			HeightsParts.chirp(self, "needle")
 

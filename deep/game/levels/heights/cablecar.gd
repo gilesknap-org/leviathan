@@ -50,7 +50,7 @@ func _go() -> void:
 	create_tween().tween_property(_gate, "position:x", 0.0, 0.6)
 	await get_tree().create_timer(0.9, false).timeout
 	HeightsParts.chirp(self, "bell")
-	Sfx.loop(&"elevator_loop", _car)
+	Sfx.loop(&"cable_car", _car)
 	leaving.emit()
 
 func _physics_process(delta: float) -> void:

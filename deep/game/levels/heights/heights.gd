@@ -82,12 +82,13 @@ func _start() -> void:
 	if tokens() == 3:
 		Game.set_flag(&"heights_all_tokens")
 	_open_sky(false)
-	_tannoy()
+	_mood()
 
 func _first_look() -> void:
 	if Game.flag(&"heights_seen_sea"):
 		return
 	Game.set_flag(&"heights_seen_sea")
+	Sfx.play(&"turnstile", Vector3(59.0, 1.0, 0.0))
 	await Story.cutscene(&"cs_heights")
 	Game.set_objective(goal())
 
@@ -107,6 +108,7 @@ func _on_flag(id: StringName, value: Variant) -> void:
 		return
 	if id in TOKENS:
 		Game.set_objective(goal())
+		_mood()
 		if sky:
 			sky.to(_stage(), 7.0 if tokens() < 3 else 10.0)
 		if tokens() == 3:
@@ -158,6 +160,7 @@ func _maybe_parade() -> void:
 		(_node("Parade") as HeightsParade).start()
 
 func _on_parade_won() -> void:
+	_mood()
 	Game.set_objective(goal())
 	Music.sting(&"victory_sting")
 	var show := HeightsRockets.new()
@@ -176,18 +179,14 @@ func _on_leaving() -> void:
 	await get_tree().create_timer(9.0, false).timeout
 	finish()
 
-# ---- the voice of the management ---------------------------------------
+# ---- how it sounds -----------------------------------------------------
 
-## Dance music from the horns while things are pleasant; nothing at all once the sun sticks.
-func _tannoy() -> void:
-	var horn := HeightsParts.play(self, "promenade", Vector3(0, 6, -6), -7.0, 1.0, 90.0, true)
-	horn.name = "Horn"
-	horn.unit_size = 14.0
-
-func _process(delta: float) -> void:
-	var horn := get_node_or_null("Horn") as AudioStreamPlayer3D
-	if horn:
-		var want := [1.0, 0.94, 0.82, 0.5][mini(tokens(), 3)] as float
-		horn.pitch_scale = move_toward(horn.pitch_scale, want, delta * 0.03)
-		var loud := -60.0 if tokens() >= 3 or Game.in_combat() else -7.0
-		horn.volume_db = move_toward(horn.volume_db, loud, delta * 20.0)
+## The waltz while things are pleasant. Once the sun sticks it stops finding this funny.
+func _mood() -> void:
+	var on_edge := tokens() >= 2 and not bool(Game.flag(&"heights_parade_done"))
+	for z: Zone in find_children("*", "Zone", true, false):
+		if z.has_meta(&"cheerful") or z.music == "calm":
+			z.set_meta(&"cheerful", true)
+			z.music = "tense" if on_edge else "calm"
+	if Music._base == (&"calm" if on_edge else &"tense"):
+		Music.set_state(&"tense" if on_edge else &"calm")

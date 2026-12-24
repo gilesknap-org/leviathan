@@ -127,43 +127,6 @@ def carousel():
     return loop(room(m, 0.14, 0.5), long)
 
 
-def wheel_organ():
-    beat = 0.27; m, long = tune(SEASIDE, beat, lambda n, s: organ(n, s), 0)
-    for b in range(int(long / beat / 6)):
-        root = [0, 0, 7, 7, 0, 7, 7, 0, 0, 5, 7, 5, 0, 0, 7, 0][b % 16]
-        put(m, organ(root - 24, beat * 2.6), b * 6 * beat, 0.8); [put(m, organ(root - 12 + i, beat * 1.8), (b * 6 + 3) * beat, 0.3) for i in (0, 4, 7)]
-    return loop(room(m, 0.22, 0.9), long)
-
-
-def jingle():
-    beat = 0.17; m, long = tune(JINGLE * 2, beat, lambda n, s: organ(n, s) + 0.35 * glock(n + 12, s))
-    for b in range(16):
-        r = JCH[b % 8]; at = b * 4 * beat
-        put(m, tuba(r - 24, beat * 1.8), at); put(m, tuba(r - 17, beat * 1.8), at + 2 * beat); put(m, drum(), at); put(m, drum(), at + 2 * beat, 0.7)
-        for q in (1, 3):
-            [put(m, banjo(r + i), at + q * beat, 0.5) for i in (0, 4, 7)]; put(m, snare(), at + q * beat, 0.9)
-        put(m, cymbal(), at, 0.6)
-        if b % 4 == 3:
-            [put(m, snare(0.09), at + (2 + k / 2) * beat, 0.5) for k in range(4)]
-    return loop(room(m, 0.12, 0.45), long)
-
-
-def promenade():
-    beat = 0.33; m, long = tune(PROM, beat, clarinet, 0); n2 = np.zeros(int((2 * long + 1.5) * SR)); put(n2, m, 0); h, _ = tune(PROM, beat, lambda n, s: clarinet(n, s, 4.8), 0); put(n2, m, long); put(n2, h, long, 0.0)
-    v, _ = tune([(None if n is None else n + (4 if n % 12 in (0, 5, 7) else 3), b) for n, b in PROM], beat, lambda n, s: clarinet(n, s, 6.0)); put(n2, v, long, 0.5)
-    for b in range(16):
-        r, q = PCH[b % 8]; at = b * 8 * beat * (long / beat / 64); third = 4 if q == "M" else 3
-        for k in range(4):
-            c = at + k * 2 * beat
-            if k % 2 == 0:
-                put(n2, tuba(r - 24 + (7 if k else 0) - (12 if r > 6 else 0), beat * 1.7), c, 0.8)
-            else:
-                [put(n2, banjo(r + i, 0.35), c, 0.42) for i in (0, third, 7)]
-            put(n2, hp(R.normal(size=int(0.09 * SR)), 5000) * np.linspace(1, 0, int(0.09 * SR)) ** 2 * 0.05, c)
-    x = loop(room(n2, 0.3, 1.3), 2 * long); x = hp(lp(x, 3200), 380); x = np.tanh(x * 1.7) * 0.6                  # through a horn on a pole
-    return x + 0.004 * hp(R.normal(size=len(x)), 2500)
-
-
 # ---- the rest ----------------------------------------------------------
 
 def squeal():
@@ -171,29 +134,6 @@ def squeal():
     for k in range(6):
         a = k * 0.4 + 0.05 * R.random(); d = 0.34; u = t_(d); f = 720 + 260 * np.sin(u * 9 + k) + 180 * u / d; ph = 2 * np.pi * np.cumsum(f * (1 + 0.02 * R.normal(size=len(u)))) / SR; put(x, (np.sin(ph) + 0.5 * np.sin(2.03 * ph) + 0.4 * np.sin(3.1 * ph)) * np.sin(np.pi * u / d) ** 0.6 * 0.3, a); put(x, lp(R.normal(size=len(u)), 300) * np.exp(-u * 18) * 2.2, a + 0.3)
     return room(x, 0.5, 2.2, 2500)
-
-
-def coin():
-    x = np.zeros(int(0.9 * SR)); [put(x, bell(f, 0.8, ((1, 1, 9), (2.3, 0.6, 14), (3.9, 0.4, 20))), a, g) for f, a, g in ((2350, 0, 1), (3150, 0.07, 0.9))]; return x
-
-
-def tap():
-    t = t_(0.12); return (np.sin(2 * np.pi * 1450 * t) * np.exp(-t * 90) + np.sin(2 * np.pi * 620 * t) * np.exp(-t * 60) + hp(R.normal(size=len(t)), 3000) * np.exp(-t * 300) * 0.5) * 0.6
-
-
-def cup():
-    x = np.zeros(int(1.0 * SR)); [put(x, tap() * g, a) for a, g in ((0, 0.6), (0.09, 0.45), (0.16, 0.3), (0.21, 0.2))]; put(x, glock(19), 0.3, 0.8); put(x, glock(24), 0.42, 0.9); return room(x, 0.15, 0.3)
-
-
-def cabinet():
-    x = np.zeros(int(0.7 * SR))
-    for k, n in enumerate((12, 19, 24, 16, 28)):
-        u = t_(0.09); put(x, np.sign(np.sin(2 * np.pi * hz(n) * u)) * env(len(u), 0.002, 0.03) * 0.2, k * 0.075)
-    return lp(x, 6000)
-
-
-def tannoy():
-    x = np.zeros(int(2.4 * SR)); [put(x, bell(hz(n), 1.6, ((1, 1, 3), (2, 0.3, 5), (3, 0.15, 7))), k * 0.36, 0.8) for k, n in enumerate((7, 11, 14, 19))]; return np.tanh(hp(lp(room(x, 0.35, 1.2), 3500), 400) * 1.6) * 0.7
 
 
 def ding():
@@ -219,31 +159,8 @@ HELLO = [(-5, 500, 1700, 0.22), (-1, 420, 900, 0.5), (4, 650, 1500, 0.18), (2, 7
 LAUGH = [(7 - i, 650 - 20 * i, 1300, 0.15) for i in range(9)]
 
 
-def down():
-    x = talk(HELLO, 0.3, 0.8, 0.8); n = len(x); i = np.cumsum(np.linspace(1.0, 0.12, n * 3)); i = i[i < n - 1]; return np.interp(i, np.arange(n), x)
-
-
-def dizzy():
-    x = np.zeros(int(2.2 * SR)); [put(x, glock(R.integers(20, 34), 0.5), k * 0.13 + 0.03 * R.random(), 0.4 + 0.2 * math.sin(k)) for k in range(14)]; u = t_(0.7); put(x, np.sin(2 * np.pi * np.cumsum(260 + 160 * np.exp(-u * 4) * np.cos(2 * np.pi * 9 * u)) / SR) * np.exp(-u * 4) * 0.5, 0); return x
-
-
-def gulls():
-    x = np.zeros(int(14 * SR))
-    for at, k, top in ((0.6, 5, 1550), (4.4, 3, 1900), (6.9, 7, 1400), (11.2, 4, 1750)):
-        for i in range(k):
-            d = 0.34 - 0.02 * i if i else 0.6; u = t_(d); f = top * (0.75 + 0.35 * np.sin(np.pi * (u / d) ** 0.6)) * (1 - 0.015 * i); ph = 2 * np.pi * np.cumsum(f) / SR; put(x, (np.sin(ph) + 0.55 * np.sin(2 * ph) + 0.3 * np.sin(3 * ph)) * (1 + 0.5 * np.sin(2 * np.pi * 62 * u)) * np.sin(np.pi * u / d) ** 0.7 * 0.22, at + (0 if not i else 0.7 + (i - 1) * 0.36), 1 - 0.08 * i)
-    x = room(x, 0.4, 1.8)[:14 * SR]; swell = lp(R.normal(size=len(x)), 700) * (0.5 + 0.5 * np.sin(2 * np.pi * t_(14)[:len(x)] / 7)) * 0.16; x = lp(hp(x + swell, 300), 5200)
-    for a in np.arange(0.35, 14, 0.7695):                                    # the scratch comes round, 78 to the minute
-        v = t_(0.012); put(x, hp(R.normal(size=len(v)), 1800) * np.exp(-v * 380) * 0.35, a)
-    n = int(0.05 * SR); x[:n] *= np.linspace(0, 1, n); x[-n:] *= np.linspace(1, 0, n); return x
-
-
 def piano():
     t = t_(2.2); f = 440.0; x = sum(np.sin(2 * np.pi * f * k * math.sqrt(1 + 0.0007 * k * k) * t * q) / k ** 1.2 * np.exp(-t * (1.4 + 0.7 * k)) for k in range(1, 9) for q in (1, 1.0035)); return room((x * 0.2 + lp(R.normal(size=len(t)), 900) * np.exp(-t * 90) * 0.4) * env(len(t), 0.002, 0.3), 0.12, 0.5)
-
-
-def duck():
-    x = np.zeros(int(0.5 * SR)); put(x, bell(880, 0.45, ((1, 1, 14), (2.7, 0.7, 22), (4.9, 0.5, 30))), 0); u = t_(0.13); f = 420 - 900 * u; put(x, bp(np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)), 1100, 500) * env(len(u), 0.005, 0.05) * 0.8, 0.04); return x
 
 
 def shutter():
@@ -268,8 +185,7 @@ def applause():
     return room(x, 0.25, 0.8)
 
 
-ALL = dict(carousel=carousel, wheel_organ=wheel_organ, jingle=jingle, promenade=promenade, sun_squeal=squeal, coin=coin, golf_tap=tap, golf_cup=cup, cabinet=cabinet, tannoy=tannoy, bell=ding, firework=firework, haldie_hello=lambda: talk(HELLO),
-    haldie_laugh=lambda: talk(LAUGH), haldie_down=down, haldie_dizzy=dizzy, gulls=gulls, piano=piano, duck=duck, shutter=shutter, slide=slide, needle=needle, applause=applause)
+ALL = dict(carousel=carousel, sun_squeal=squeal, bell=ding, firework=firework, haldie_hello=lambda: talk(HELLO), haldie_laugh=lambda: talk(LAUGH), piano=piano, shutter=shutter, slide=slide, needle=needle, applause=applause)
 
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)

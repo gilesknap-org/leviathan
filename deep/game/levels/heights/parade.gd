@@ -10,13 +10,14 @@ signal won
 @export var down := Vector3(-11, 0.05, 0.0)
 
 var rolling := false
+var _started := false
 var over := false
-var jingle: AudioStreamPlayer
 var _float := HeightsParts.body(&"wood")
 var _door := HeightsParts.body(&"wood")
 var _curve := Curve3D.new()
 var _at := 0.0
-var _pitch := 1.0
+var _roll: AudioStreamPlayer3D
+var _again := 0.0
 
 func _ready() -> void:
 	add_to_group(&"heights_parade")
@@ -31,13 +32,6 @@ func _ready() -> void:
 	HeightsParts.block(_door, Vector3(5.6, 5.4, 0.16), Vector3(0, 2.7, 0))
 	add_child(_door)
 	_door.global_position = Vector3(-31.5, 0, -7.05)
-	jingle = AudioStreamPlayer.new()
-	jingle.stream = HeightsParts.sound("jingle")
-	if jingle.stream is AudioStreamOggVorbis:
-		jingle.stream.loop = true
-	jingle.bus = &"Music"
-	jingle.volume_db = -4.0
-	add_child(jingle)
 	_put(0.0)
 	if haldie:
 		haldie.riding = true
@@ -66,11 +60,14 @@ func _put(at: float) -> void:
 		_float.global_rotation.y = atan2(-ahead.x, -ahead.z)
 
 func start() -> void:
-	if rolling or over:
+	if _started or over:
 		return
+	_started = true
 	rolling = true
 	Story.direct(&"dh_parade")
-	jingle.play()
+	_again = 2.6
+	_roll = HeightsParts.play(_float, "float_roll", Vector3.UP, 0.0, 1.0, 90.0, true)
+	_roll.stream_paused = true
 	HeightsParts.play(self, "tannoy", Vector3(6, 6, -8), 2.0, 1.0, 120.0)
 	var t := create_tween()
 	t.set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
@@ -78,6 +75,7 @@ func start() -> void:
 	Sfx.play(&"door_open", _door.global_position, 6.0)
 	await t.finished
 	var long := _curve.get_baked_length()
+	_roll.stream_paused = false
 	while _at < long - 0.02:
 		await get_tree().physics_frame
 		if not is_inside_tree():
@@ -85,23 +83,26 @@ func start() -> void:
 		var d := get_physics_process_delta_time()
 		_put(minf(_at + d * 2.7 * clampf(minf(_at + 0.4, long - _at + 0.25), 0.25, 1.0), long))
 		_seat()
+	_roll.stop()
+	rolling = false
 	await get_tree().create_timer(0.7, false).timeout
 	await haldie.jump_down(down)
 	fight.start()
 	haldie.alert(HeightsParts.player(self).global_position)
 
 func _on_phase(phase: int) -> void:
-	_pitch = [1.0, 0.86, 0.7][phase - 1]
+	if phase > 1:
+		HeightsParts.play(_float, "jingle_slow", Vector3.UP * 3.0, 2.0, 1.0 if phase == 2 else 0.85, 150.0)
 
 func _process(delta: float) -> void:
-	if jingle.playing:
-		# The band runs down as he does
-		jingle.pitch_scale = move_toward(jingle.pitch_scale, _pitch, delta * 0.15)
+	# His own tune, over and over, until he gets down
+	if rolling:
+		_again -= delta
+		if _again <= 0.0:
+			_again = 5.6
+			HeightsParts.play(_float, "jingle", Vector3.UP * 3.0, 2.0, 1.0, 150.0)
 
 func _finish() -> void:
 	over = true
-	_pitch = 0.12
 	Game.set_flag(&"heights_parade_done")
 	won.emit()
-	await get_tree().create_timer(5.0, false).timeout
-	jingle.stop()
