@@ -6,8 +6,8 @@ var _status := Look.label("", 26, Look.AMBER, &"SemiBold")
 func _build() -> void:
 	var menu := CoopScreen.make_menu(self, "Your game", "Two players")
 	menu.add_child(_status)
-	menu.add_child(CoopScreen._note("On the other PC: Two players, then Join a game. If it is not listed there, type this address: %s"
-		% ("   or   ".join(CoopLan.mine()) if CoopLan.mine() else "(this PC is not on a network)")))
+	menu.add_child(CoopScreen._note("On the other PC, choose Two players, then Join a game. If this game is missing, check below for the host address.\n%s"
+		% ("   or   ".join(CoopLan.mine()) if CoopLan.mine() else "No address found. Connect this PC to your home network and try again.")))
 	menu.add_child(space(24))
 	var save := SaveFile.read()
 	if save.level:
@@ -16,7 +16,7 @@ func _build() -> void:
 	menu.add_child(CoopScreen._wide(button("New game", func() -> void: push(DifficultyScreen.new()), true, 30)))
 	if save.reached.size() > 0:
 		menu.add_child(CoopScreen._wide(button("Chapters", func() -> void: push(ChapterScreen.new()), true, 30)))
-	menu.add_child(CoopScreen._note("You can start before they arrive; they join you where you are."))
+	menu.add_child(CoopScreen._note("Start when you like. Moss can join wherever you are."))
 	menu.add_child(space(12))
 	menu.add_child(CoopScreen._wide(button("Stop hosting", back, true, 26)))
 	Coop.partner_joined.connect(_say)

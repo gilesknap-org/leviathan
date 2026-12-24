@@ -42,6 +42,8 @@ func _ready() -> void:
 	(view as CoopPartnerView).body = self
 	add_child(view)
 	motor.ladder = null
+	# Until their machine says where they are: they would be drawn standing in the one here.
+	visible = false
 	health = MAX_HEALTH
 	diver = CoopDiver.new()
 	diver.setup(self, Coop.number(self))
@@ -81,6 +83,7 @@ static func _scrap(of: Node, but: Array[Node]) -> void:
 
 func heard(sent: float, ride: Node3D, at: Vector3, yaw: float, speed: Vector3, pitch: float, eye: float, flags_: int, health_: int,
 		weapon_: int, mode: int, head: Vector3) -> void:
+	visible = true
 	_pace.note(sent)
 	_track.add(sent, at, Quaternion(Vector3.UP, yaw), ride)
 	_speed = speed

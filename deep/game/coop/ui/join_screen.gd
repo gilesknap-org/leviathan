@@ -14,7 +14,7 @@ func _build() -> void:
 	menu.add_child(_status)
 	menu.add_child(_list)
 	menu.add_child(space(26))
-	menu.add_child(CoopScreen._note("Not listed? Type the address shown on the other PC, such as 192.168.1.20"))
+	menu.add_child(CoopScreen._note("If the game is missing, enter the address shown on the host PC."))
 	_address.placeholder_text = "Address"
 	_address.max_length = 64
 	_address.custom_minimum_size = Vector2(520, 56)
@@ -22,7 +22,7 @@ func _build() -> void:
 	_address.text = FileAccess.get_file_as_string(LAST).left(64) if FileAccess.file_exists(LAST) else ""
 	_address.text_submitted.connect(_join)
 	menu.add_child(_address)
-	menu.add_child(CoopScreen._wide(button("Join this address", func() -> void: _join(_address.text))))
+	menu.add_child(CoopScreen._wide(button("Join by address", func() -> void: _join(_address.text))))
 	Coop.link.lan.found.connect(_show)
 	Coop.link.connected.connect(_on_connected)
 	Coop.link.failed.connect(_on_failed)
@@ -43,10 +43,10 @@ func _show(games: Array[Dictionary]) -> void:
 	for c in _list.get_children():
 		_list.remove_child(c)
 		c.queue_free()
-	_status.text = "Found:" if games else "Looking for games on this network..."
+	_status.text = "Games on this network" if games else "Looking for games on this network..."
 	for g in games:
 		var other: bool = g.build != CoopBuild.id()
-		var b := button("%s%s" % [g.address, "   (another version: %s)" % g.build if other else ("   (already two players)" if g.full else "")],
+		var b := button("%s%s" % [g.address, "   (another version: %s)" % g.build if other else ("   (full)" if g.full else "")],
 			func() -> void: _join("%s:%d" % [g.address, g.port]), true, 30)
 		_list.add_child(CoopScreen._wide(b))
 

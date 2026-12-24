@@ -10,10 +10,14 @@ const TITLES := {wave = "Wave", wait = "Wait", now = "Three, two, one", five = "
 const REACH := 80.0
 ## From the word to the moment itself.
 const COUNT := 3.0
+## How long the two uses of the button are explained when a partner has come.
+const TEACH := 9.0
 
 ## Host-clock time of the shared count's end, or -1.
 var count_to := -1.0
 var choosing := false
+## Seconds of explaining still to do.
+var teach := 0.0
 var choice := -1
 ## [{at, until, number}], newest last, for the display.
 var marks: Array[Dictionary] = []
@@ -23,6 +27,9 @@ var _aim := Vector2.ZERO
 var _from := Vector2.ZERO
 var _five := [-10.0, -10.0]
 var _said := -1
+
+func _ready() -> void:
+	Coop.partner_joined.connect(func() -> void: teach = TEACH)
 
 func _me() -> CoopPlayer:
 	return Coop.people._me()
@@ -35,6 +42,8 @@ func _process(delta: float) -> void:
 		_held = 0.0
 		choosing = false
 		return
+	if not Game.in_combat() and not me.in_menu and not Game.is_busy():
+		teach = maxf(teach - delta, 0.0)
 	if Input.is_action_pressed(&"sense"):
 		if _held == 0.0:
 			_from = Vector2(me.view.yaw, me.view.pitch)

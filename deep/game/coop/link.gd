@@ -67,7 +67,7 @@ func host(on_port := PORT) -> String:
 	_peer = ENetMultiplayerPeer.new()
 	if _peer.create_server(on_port, 3) != OK:
 		_peer = null
-		return "Another program is using port %d. Is the game already hosting on this PC?" % on_port
+		return "Could not host on port %d. Close any other copy of the game and try again." % on_port
 	port = on_port
 	_wire()
 	state = HOSTING
@@ -79,16 +79,16 @@ func join(address: String) -> String:
 	close()
 	var spot := CoopLan.parse(address, PORT)
 	if spot.is_empty():
-		return "That does not look like an address. It should be something like 192.168.1.20."
+		return "Invalid address. Enter the address shown on the host PC."
 	var ip: String = spot.host if spot.host.is_valid_ip_address() else IP.resolve_hostname(spot.host, IP.TYPE_IPV4)
 	if not ip:
-		return "Nothing on this network is called \"%s\"." % spot.host
+		return "Could not find \"%s\". Try the address shown on the host PC." % spot.host
 	if not allow_outside and not CoopLan.is_home(ip):
-		return "%s is not on your home network." % ip
+		return "%s is outside your home network. Connect both PCs to the same network and try again." % ip
 	_peer = ENetMultiplayerPeer.new()
 	if _peer.create_client(ip, spot.port) != OK:
 		_peer = null
-		return "Could not open a connection to %s." % ip
+		return "Could not connect to %s. Check the host address and try again." % ip
 	port = spot.port
 	_verdict = ""
 	_deadline = JOIN_TIME
@@ -108,7 +108,7 @@ func _wire() -> void:
 		a.peer_authentication_failed.connect(_on_auth_failed)
 		a.peer_connected.connect(_on_peer)
 		a.peer_disconnected.connect(_on_gone)
-		a.connection_failed.connect(func() -> void: _fail("No answer. Is the other game hosting, and is it allowed through that PC's firewall?"))
+		a.connection_failed.connect(func() -> void: _fail("No reply. Check that the other PC is hosting and its firewall allows the game. Try again."))
 		a.server_disconnected.connect(_on_gone.bind(1))
 
 func close() -> void:
@@ -137,7 +137,7 @@ func _process(delta: float) -> void:
 	if state == JOINING:
 		_deadline -= delta
 		if _deadline <= 0.0:
-			_fail("No answer. Is the other game hosting, and is it allowed through that PC's firewall?")
+			_fail("No reply. Check that the other PC is hosting and its firewall allows the game. Try again.")
 	if absf(_goal - _ahead) > 0.06:
 		_ahead = _goal
 	else:
@@ -168,13 +168,13 @@ func _on_auth(id: int, bytes: PackedByteArray) -> void:
 		if said.get("ok") is bool and said.ok:
 			api().complete_auth(1)
 		else:
-			_verdict = str(said.get("why", "The other game turned us away.")).left(300)
+			_verdict = str(said.get("why", "The host declined the connection. Check the host is ready and try again.")).left(300)
 			_fail(_verdict)
 		return
 	if state != HOSTING:
 		return
 	# Refused unless found to be in order: an error on the way must not let anybody in.
-	var why := "The other game did not understand the greeting."
+	var why := "The games could not connect. Restart both games and try again."
 	if said.get("protocol") is float and said.get("build") is String and said.get("token") is String:
 		why = _judge(int(said.protocol), said.build, said.token)
 	_say_auth(id, {ok = why.is_empty(), why = why})
@@ -194,16 +194,16 @@ func _on_auth(id: int, bytes: PackedByteArray) -> void:
 
 func _judge(protocol: int, build: String, token: String) -> String:
 	if protocol != PROTOCOL or build != CoopBuild.id():
-		return "The two games are not the same version. This one is %s, the other is %s. Update both to the same one." \
+		return "Versions differ. Your PC has %s and the host has %s. Install the same version on both PCs." \
 			% [build.left(12), CoopBuild.id()]
 	if token.length() != 32 or not token.is_valid_hex_number():
-		return "The other game did not understand the greeting."
+		return "The games could not connect. Restart both games and try again."
 	if other and token != _seat:
-		return "That game already has two players."
+		return "That game is full. Wait for a place or join another game."
 	return ""
 
 func _on_auth_failed(_id: int) -> void:
-	_fail("The other game stopped answering while joining.")
+	_fail("The host stopped responding. Check the other PC is still hosting and try again.")
 
 func _on_peer(id: int) -> void:
 	if state == HOSTING:
@@ -228,7 +228,7 @@ func _on_gone(id: int) -> void:
 	if id != other or not other:
 		return
 	if state == JOINED:
-		lost.emit.call_deferred("The other game has gone.")
+		lost.emit.call_deferred("Lost connection to the host. Join the game again from Two players.")
 	other = 0
 	_seat = ""
 	Coop.partner_left.emit()

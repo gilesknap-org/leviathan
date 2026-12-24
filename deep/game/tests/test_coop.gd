@@ -18,7 +18,32 @@ func run() -> Array[String]:
 	_waves()
 	await _solo()
 	await _door()
+	_words()
+	_failed_write()
 	return bad
+
+func _words() -> void:
+	check(CoopScreen.waiting([]).contains("No address found"), "without a network the pause menu says so")
+	check(CoopScreen.waiting(["10.0.0.4", "10.0.0.5"]).contains("10.0.0.4 or 10.0.0.5"), "and otherwise gives the addresses")
+	check(Coop.skip_hint() == Coop.SKIP and not Coop.partner_skips(), "alone, a scene is skipped as it always was")
+	var solo := CoopScreen.exit_warning()
+	check(not solo.contains("Moss") and not solo.contains("Marlow"), "alone, leaving mentions nobody else")
+	for text: String in ["…"]:
+		check(Look.font(&"SemiBold").has_char(text.unicode_at(0)), "the font has %s" % text)
+
+## Carrying on alone when the disk will not take the save.
+func _failed_write() -> void:
+	var was := CoopTale.SAVE
+	var kept := FileAccess.get_file_as_string(was) if FileAccess.file_exists(was) else ""
+	var solo := SaveFile.path
+	# A folder where the temporary file should go: writing fails.
+	DirAccess.make_dir_absolute(was + ".tmp")
+	Coop.tale._copy = {level = "l1_station"}
+	check(not Coop.tale.carry_on(), "a failed write is noticed")
+	check(SaveFile.path == solo and not Game.is_busy(), "and nothing has changed")
+	check((FileAccess.get_file_as_string(was) if FileAccess.file_exists(was) else "") == kept, "the save that was there still is")
+	DirAccess.remove_absolute(was + ".tmp")
+	Coop.tale._copy = {}
 
 func _addresses() -> void:
 	for text: String in ["192.168.1.20", " 10.0.0.4 ", "nellie-pc", "192.168.1.20:3000", "localhost"]:
@@ -139,7 +164,7 @@ func _door() -> void:
 	var friend := await _call(me)
 	check(friend.inside and Coop.link.other != 0, "the same version is let in")
 	var third := await _call(me.merged({token = "b".repeat(32)}, true))
-	check(not third.inside and str(third.answer.get("why", "")).contains("two players"), "a third is told that it is full")
+	check(not third.inside and str(third.answer.get("why", "")).contains("full"), "a third is told that it is full")
 	third.close()
 	# Bytes that are no message at all, from someone who is in.
 	for junk: PackedByteArray in [PackedByteArray([]), PackedByteArray([0]), PackedByteArray([0, 9, 9, 9, 9, 9]), PackedByteArray([32, 1, 2, 3])]:
