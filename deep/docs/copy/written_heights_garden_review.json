@@ -1,0 +1,256 @@
+{
+  "changes": [
+    {
+      "level": "heights",
+      "where": "deep/game/levels/heights/layout.py:45",
+      "old": "Locked from the bar side",
+      "new": "Locked from the Kettle side",
+      "why": "The staff passage leads to the Kettle and nobody has mentioned a bar.",
+      "painted": false
+    },
+    {
+      "level": "heights",
+      "where": "deep/game/levels/heights/heights.gd:22",
+      "old": "Two more tokens",
+      "new": "Find two more tokens",
+      "why": "Keep the action in view after the first pickup.",
+      "painted": false
+    },
+    {
+      "level": "heights",
+      "where": "deep/game/levels/heights/heights.gd:23",
+      "old": "One more token",
+      "new": "Find the last token",
+      "why": "Give the last search a clear finish.",
+      "painted": false
+    },
+    {
+      "level": "heights",
+      "where": "deep/game/levels/heights/heights.gd:24",
+      "old": "Take the tokens to the cable car",
+      "new": "Cross the promenade to the cable car",
+      "why": "The parade starts on the promenade and the fare slot stays shut until it ends.",
+      "painted": false
+    },
+    {
+      "level": "heights",
+      "where": "deep/game/levels/heights/play.py:117",
+      "old": "Three tokens. Exact fare only",
+      "new": "Bring three tokens after the parade",
+      "why": "Explain why the slot can refuse the exact fare.",
+      "painted": false
+    },
+    {
+      "level": "heights",
+      "where": "deep/game/levels/heights/play.py:105",
+      "old": "Take the stamp, First of April, unused",
+      "new": "Take Mr Lamb's rubber stamp",
+      "why": "Identify the keepsake by its owner before the player takes it.",
+      "painted": false
+    },
+    {
+      "level": "heights",
+      "where": "deep/game/levels/heights/play.py:130",
+      "old": "The crack in the north sky has been filled. If it is back, fill it again.",
+      "new": "North sky. Crack filled 2 Mar, 14 Apr, 9 Jun, 1 Aug.",
+      "why": "Put all four dates where the player can read them.",
+      "painted": false
+    },
+    {
+      "level": "heights",
+      "where": "deep/game/levels/heights/play.py:130",
+      "old": "It is not getting longer. It is the same length every time. That is what I do not like.",
+      "new": "Same length every time. I have measured it myself.",
+      "why": "Give Lamb a tape measure and let the player worry.",
+      "painted": false
+    },
+    {
+      "level": "heights",
+      "where": "deep/game/levels/heights/play.py:133",
+      "old": "Who keeps sitting in the fourth chair? It was warm.",
+      "new": "Why is the chair warm?",
+      "why": "The invitation has just told us which chair.",
+      "painted": false
+    },
+    {
+      "level": "heights",
+      "where": "deep/game/levels/heights/signs.py:41",
+      "old": "SHOOT A DUCK, WIN A PRIZE",
+      "new": "SHOOT DUCKS, WIN A TOKEN",
+      "why": "Even the gold duck is only worth half the target.",
+      "painted": true
+    },
+    {
+      "level": "heights",
+      "where": "deep/game/levels/heights/signs.py:62",
+      "old": "any five holes make a round.",
+      "new": "play all nine holes.",
+      "why": "Only nine completed holes earn a full round.",
+      "painted": true
+    },
+    {
+      "level": "heights",
+      "where": "deep/game/levels/heights/signs.py:62",
+      "old": "Hole nine counts as one.",
+      "new": "Then report it.",
+      "why": "Make Halden put the golf ahead of reporting the incident.",
+      "painted": true
+    },
+    {
+      "level": "heights",
+      "where": "deep/game/levels/heights/signs.py:64",
+      "old": "It ruins the mood otherwise.",
+      "new": "The swans can hear you.",
+      "why": "Give the passengers a reason to whisper before they read the lifeguard’s log.",
+      "painted": true
+    },
+    {
+      "level": "heights",
+      "where": "deep/game/levels/heights/gallery.gd:29",
+      "old": "\"Play\"",
+      "new": "\"Shoot the ducks\"",
+      "why": "Name the game at the counter among all those cabinets.",
+      "painted": false
+    },
+    {
+      "level": "heights",
+      "where": "deep/game/levels/heights/gallery.gd:80",
+      "old": "%d     %d",
+      "new": "%d points     %d s",
+      "why": "Distinguish the score from the countdown at a glance.",
+      "painted": false
+    },
+    {
+      "level": "heights",
+      "where": "deep/game/levels/heights/gallery.gd:81",
+      "old": "%d wins a token",
+      "new": "Score %d to win a token",
+      "why": "Keep the target tied to the score.",
+      "painted": false
+    },
+    {
+      "level": "heights",
+      "where": "deep/game/levels/heights/gallery.gd:81",
+      "old": "That is a token. Keep going",
+      "new": "Token won. Rivets still free",
+      "why": "Let the player enjoy the remaining seconds without worrying about ammunition.",
+      "painted": false
+    },
+    {
+      "level": "heights",
+      "where": "deep/game/levels/heights/toys.gd:34",
+      "old": "Look through it",
+      "new": "Look through the telescope",
+      "why": "Name the instrument that finds Dobbs.",
+      "painted": false
+    },
+    {
+      "level": "heights",
+      "where": "deep/game/levels/heights/toys.gd:43",
+      "old": "Down you go",
+      "new": "Ride the slide",
+      "why": "Tell the player what pressing the button will start.",
+      "painted": false
+    },
+    {
+      "level": "heights",
+      "where": "deep/game/levels/heights/toys.gd:12",
+      "old": "Someone is thinking of you. Do not turn round",
+      "new": "A letter is on its way. From Wages",
+      "why": "Let Madame Halden predict something a miner might actually dread.",
+      "painted": false
+    },
+    {
+      "level": "heights",
+      "where": "deep/game/levels/heights/machines.gd:26",
+      "old": "Switch on the floor",
+      "new": "Switch on the dodgem floor",
+      "why": "Name the patch of floor about to become dangerous.",
+      "painted": false
+    },
+    {
+      "level": "heights",
+      "where": "deep/game/levels/heights/strength.gd:98",
+      "old": "Promising",
+      "new": "Loaded tea trolley",
+      "why": "Let the tea trolley get a promotion before the foremen take over.",
+      "painted": false
+    },
+    {
+      "level": "garden",
+      "where": "deep/game/levels/garden/gplay.py:33",
+      "old": "Close the three cuts in the east wall",
+      "new": "Heal the three cuts",
+      "why": "The song starts across the meadow to the west.",
+      "painted": false
+    },
+    {
+      "level": "garden",
+      "where": "deep/game/levels/garden/garden.gd:125",
+      "old": "Two cuts still open",
+      "new": "Heal two more cuts",
+      "why": "Keep the count and the action together.",
+      "painted": false
+    },
+    {
+      "level": "garden",
+      "where": "deep/game/levels/garden/garden.gd:125",
+      "old": "One cut still open",
+      "new": "Heal the last cut",
+      "why": "Keep the last instruction as quiet as the first.",
+      "painted": false
+    },
+    {
+      "level": "garden",
+      "where": "deep/game/levels/garden/garden.gd:125",
+      "old": "The way on is opening",
+      "new": "Go through the ring",
+      "why": "Name the opening at the far end of the meadow.",
+      "painted": false
+    },
+    {
+      "level": "garden",
+      "where": "deep/game/levels/garden/gplay.py:71",
+      "old": "Go through",
+      "new": "Go through the thin wall",
+      "why": "Echo the place name at the exit.",
+      "painted": false
+    },
+    {
+      "level": "garden",
+      "where": "deep/game/levels/garden/gplay.py:62",
+      "old": "In a basket, on a rope",
+      "new": "At the end of the rope",
+      "why": "The rope is there but the basket has yet to be placed.",
+      "painted": false
+    },
+    {
+      "level": "garden",
+      "where": "deep/game/levels/garden/gplay.py:10",
+      "old": "Tully,\\n\\nTwo cheese, two egg. The flask is tea and it was hot when it left me.\\n\\nI have let out all the rope I own. If this has reached you, you are a good deal further down than you said you would be.\\n\\nEat something. Then come home.\\n\\nOlwen",
+      "new": "Tully,\\n\\nTwo cheese, two egg. Tea in the flask. It was hot when it left me.\\n\\nThat's all my rope. You said it was only a little way.\\n\\nMake Marlow eat something. Then both of you come home.\\n\\nOlwen",
+      "why": "Give Tully a job and let Olwen count the robot in for the journey home.",
+      "painted": false
+    }
+  ],
+  "mismatches": [
+    "Heights — All 103 sign entries match the draft apart from indentation in the minutes. Five have no placement I could find. The five log titles match. The draft lists only samples of the live prompts and omits the staff door, fare refusal, keepsake labels, pickup notices, secret names and gallery scoring.",
+    "Heights — The as-built notes say 29 cabinets. The five loops in deep/game/levels/heights/dress.py:424–433 make 39 live cabinets.",
+    "Garden — All 18 entries agree, counting the picnic title and body separately and the repeated touch prompt once. The draft acknowledges the missing basket and the two touch interactions standing in for light and water."
+  ],
+  "continuity": [
+    "Heights — The railway in the Model Village releases the golf token. Hole nine opens the sky panel and all nine set heights_full_round. Keep all nine pars and the eight-stroke limit. The fare board names the district, Nine Holes, but gives no clue about the village.",
+    "Heights — The gallery pays at 200 points in 40 seconds. The token appears only after FightArcade. Kit’s 410, Olwen’s 400 and 380 and Lamb’s 10 are possible scores. Dobbs needs 62 seconds within 15 metres of the lever.",
+    "Heights — The dates run from 2 March to 1 August. A wider crack can still be the same length and follow the same curve. The shift from a public notice to Lamb’s private measurements keeps the clue innocent.",
+    "Garden — The marks at the two eastern cuts and the western duet door can be followed in any order. A count alone cannot tell which cut remains. Keep the duet hints and the three flags intact.",
+    "Garden — Tully’s line about sitting is enough. Standing on the strider starts the ride without an extra button. No change to the five survivors, Marlow’s gender or Biscuit’s return home."
+  ],
+  "spoilers": [],
+  "missing": [
+    "Heights — deep/game/levels/heights/signs.py:73–76 defines fill1 through fill4. The sky shader draws the repairs at shaders/painted_sky.gdshader:50–61 but I found no placement of the date boards. Hang them by the curve. The revised standing orders preserve the dates meanwhile.",
+    "Heights — The “this is not a door” board at deep/game/levels/heights/signs.py:59 has no placement on the moving panel in rides.py:245.",
+    "Heights — Add a small sign by the tees reading “TOKEN AT THE MODEL VILLAGE”. After the arcade fight, point to the cashier’s cage. Neither requires giving away the railway solution.",
+    "Heights — The cabinet messages in deep/game/levels/heights/play.py are assigned by index. In dress.py:424–433, 11 and 28 are SHIFT CHANGE and 17 is DRILL! Move the lunch, queue and lift messages to matching cabinets such as 2, 3 and 5 respectively, moving the generic high score from 3 to 11.",
+    "Garden — The picnic is an injector and a note at deep/game/levels/garden/gplay.py:62–63. Restore the basket title if the basket is added. The duet and railway rooms themselves are outside these two level folders."
+  ]
+}
