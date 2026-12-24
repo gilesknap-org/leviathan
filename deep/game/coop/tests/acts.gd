@@ -381,12 +381,14 @@ func fight() -> void:
 	bot.goal = Vector3(-1.5 if host else 1.5, 0, -6)
 	var worst := 0.0
 	var whose := ""
+	var leaps := 0
 	var from := Time.get_ticks_msec()
 	while not zone.done and Time.get_ticks_msec() - from < 80000:
 		await get_tree().physics_frame
 		for e: Enemy in get_tree().get_nodes_in_group(&"enemy"):
 			bodies[e.get_instance_id()] = true
 			if not host and e.alive and Coop.foes._tracks.has(Coop.foes.id_of(e)):
+				leaps += int(Coop.foes._tracks[Coop.foes.id_of(e)].jumped)
 				if e.velocity.length() > worst:
 					worst = e.velocity.length()
 					var track: CoopTrack = Coop.foes._tracks[Coop.foes.id_of(e)]
@@ -396,7 +398,7 @@ func fight() -> void:
 	if not check(zone.done, "the fight ends for both") and host:
 		note("left over: %s, %d to come" % [zone._alive.map(func(e: Enemy) -> String: return "%s at %s, state %d, alive %s" % [e.id, e.global_position, e.state, e.alive]), zone._pending])
 	check(await until(func() -> bool: return not door.sealed), "the door is free again")
-	note("%d hits, %d kills by this one; %d bodies seen" % [hits[0], hits[1], bodies.size()])
+	note("%d hits, %d kills by this one; %d bodies seen, %d leaps shown as such, fastest %.1f m/s" % [hits[0], hits[1], bodies.size(), leaps, worst])
 	if not host:
 		check(hits[0] > 0, "the guest's shots land")
 		check(worst < 35.0, "no enemy jumps about (%.1f m/s at most, %s)" % [worst, whose])

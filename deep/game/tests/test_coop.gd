@@ -80,20 +80,41 @@ func _track() -> void:
 	track.add(1.15, Vector3(9, 9, 9))
 	for i in 4:
 		track.add(1.4 + i * 0.2, Vector3(1, 0, 1))
-	var steps := 0.0
-	var last := track.sample(1.15).origin
-	for i in 60:
-		var at := track.sample(1.4 + i * 0.0075).origin
-		steps = maxf(steps, at.distance_to(last))
-		last = at
-	check(steps < 0.15, "a hitch is caught up with in steps (%.2f m at most)" % steps)
+	for i in 36:
+		track.sample(1.25 + i / 60.0)
 	check(track.sample(1.85).origin.distance_to(Vector3(1, 0, 1)) < 0.05, "and is soon forgotten, as is what came too late")
 	track.add(2.1, Vector3(50, 0, 0))
 	check(track.sample(2.05).origin.x == 50.0 and track.jumped, "a leap is not drawn out")
+	for frozen: float in [0.2, 0.5, 0.7]:
+		var most := _freeze(frozen)
+		check(most < 25.0, "after %.1f s of standing still, what runs is caught up with, not leapt after (%.1f m/s)" % [frozen, most])
 	var sleeper := CoopTrack.new()
 	sleeper.add(1.0, Vector3.ZERO)
 	sleeper.add(2.0, Vector3(0.3, 0, 0))
 	check(sleeper.sample(1.9).origin == Vector3.ZERO, "what lay still until now did not creep")
+
+## The highest speed seen of something running at 8 m/s, back and forth, when this machine stands
+## still for a moment and all the messages of that time come in a frame after it wakes.
+func _freeze(length: float) -> float:
+	var track := CoopTrack.new()
+	var where := func(t: float) -> Vector3: return Vector3(absf(fposmod(t * 8.0, 20.0) - 10.0), 0, 0)
+	var said := 0.9
+	var most := 0.0
+	var was := Vector3.INF
+	var now := 1.0
+	var before := 1.0
+	for tick in 240:
+		now += 1.0 / 60.0 + (length if tick == 100 else 0.0)
+		if tick != 100:
+			while said < now - 0.02:
+				track.add(said, where.call(said))
+				said += 0.05
+		var at := track.sample(now - 0.1).origin
+		if tick > 10:
+			most = maxf(most, at.distance_to(was) / maxf(now - before, 1.0 / 60.0) if not track.jumped else INF)
+		was = at
+		before = now
+	return most
 
 func _waves() -> void:
 	var ids: Array[StringName] = [&"skitter", &"skitter", &"skitter", &"skitter"]
