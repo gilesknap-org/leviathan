@@ -58,6 +58,7 @@ def extrude(poly, z0, z1, c, R, mat, bone, bevel=.012, back=True, **kw):
     hard = kw.pop('hard')
     P = Part(place(v, c, R), f, uv, np.zeros((len(v), 2)), mat, bone, **kw)
     P.hard = hard
+    P.poly = p
     return P
 
 
@@ -123,10 +124,11 @@ def text_mask(text, h=256, stencil=True, font=None):
     t = np.array([x.vertices[:] for x in me.loop_triangles])
     lo, hi = v.min(0), v.max(0)
     asp = float((hi[0] - lo[0]) / (hi[1] - lo[1]))
-    size = int(h * asp)
-    uv = (v - lo) / (hi[0] - lo[0])
+    w = int(h * asp)
+    size = max(w, h)
+    uv = (v - lo) / max(hi[0] - lo[0], hi[1] - lo[1])
     tri, _ = raster(uv[t], size)
-    m = (tri.reshape(size, size)[:h] >= 0).astype(F)
+    m = (tri.reshape(size, size)[:h, :w] >= 0).astype(F)
     bpy.data.objects.remove(o)
     # thicken, then cut stencil bridges
     for _ in range(max(1, h // 64)):

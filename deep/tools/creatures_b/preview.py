@@ -205,6 +205,10 @@ elif mode == 'shot':
     lo, hi = bounds()
     res = int(opt.get('res', 900))
     rows = []
+    for n in filter(None, opt.get('hide', '').split(',')):
+        for o in bpy.data.objects:
+            if o.name.startswith(n):
+                o.hide_render = True
     for az in opt.get('az', '30').split(','):
         if 'at' in opt:
             aim(cam, [float(x) for x in opt['at'].split(',')], float(az), float(opt.get('el', 8)),

@@ -55,13 +55,21 @@ def parasite_height(scale=1.0, wet=1.0):
         m = am > 0.02
         if m.any():
             Q = P[m]
-            v = ridged(Q, 16 * s, 3, 0.6, 61)
-            out[m] += am[m] * (sstep(0.72, 0.95, v) * 0.0025 + fbm(Q, 25 * s, 2, 0.5, 63) * 0.0016) * scale
+            v = sac_veins(Q, s)
+            out[m] += am[m] * (v * 0.0030 + fbm(Q, 25 * s, 2, 0.5, 63) * 0.0016) * scale
         m = gu > 0.02
         if m.any():
             out[m] += gu[m] * fbm(P[m], 45 * s, 3, 0.55, 71) * 0.005 * scale
         return out
     return h
+
+
+def sac_veins(P, s):
+    """Continuous branching net over the amber: trunk vessels plus finer ones between them."""
+    Q = P + fbm(P, 12 * s, 2, 0.5, 65)[:, None] * 0.05
+    a = sstep(0.80, 0.96, ridged(Q, 6.5 * s, 1, 0.5, 61))
+    b = sstep(0.78, 0.95, ridged(Q, 17 * s, 1, 0.5, 63))
+    return np.maximum(a, 0.55 * b)
 
 
 def parasite_paint(c, scale=1.0, glow=1.0, gore=None, tint=None):
@@ -136,14 +144,16 @@ def parasite_paint(c, scale=1.0, glow=1.0, gore=None, tint=None):
     em += (V(1.0, 0.26, 0.05) * 0.075 * glow)[None] * (w * np.clip(lit, 0, 1.4) * (1 - sstep(0.6, 0.9, mv)) * (1 - cord))[:, None]
 
     # amber sacs: bright deep inside, dark net on top
-    av = par(lambda p: ridged(p, 16 * s, 3, 0.6, 61), P)
+    av = par(lambda p: sac_veins(p, s), P)
+    # something curled up inside, blocking the light
+    young = sstep(0.02, 0.24, par(lambda p: fbm(p, 9 * s, 2, 0.45, 67), P))
     core = np.clip(0.55 + 0.9 * n1 + 0.4 * n2, 0.08, 1.2) * (0.35 + 0.65 * cav)
-    a = mix(np.tile(col(190, 104, 30), (n, 1)), col(96, 28, 14), sstep(0.7, 0.95, av))
+    a = mix(np.tile(col(176, 88, 24), (n, 1)), col(74, 20, 14), np.maximum(av * .9, young * .75))
     w = m['amber']
     al += a * w[:, None]
     ro += (0.16 + 0.08 * n2) * w
     e = mix(np.tile(V(1.0, 0.24, 0.015), (n, 1)), V(1.0, 0.55, 0.12), sstep(0.5, 1.1, core))
-    em += e * (glow * core * w * (1 - 0.88 * sstep(0.66, 0.92, av)))[:, None]
+    em += e * (glow * core * w * (1 - 0.94 * av) * (1 - 0.82 * young))[:, None]
 
     # wet dark lining
     a = mix(np.tile(col(58, 12, 24), (n, 1)), col(24, 6, 14), sstep(-0.2, 0.5, n2))

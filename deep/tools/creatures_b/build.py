@@ -28,7 +28,7 @@ class Part:
     def __init__(self, v, f, uv, st, mat, bone, obj='body', uvw=1.0, name=''):
         self.v, self.f, self.uv, self.st = np.asarray(v, F), np.asarray(f, int), np.asarray(uv, F), np.asarray(st, F)
         self.mat, self.bone, self.obj, self.uvw, self.name = mat, bone, obj, uvw, name
-        self.hard, self.tset = False, 0
+        self.hard, self.tset, self.poly = False, 0, None
 
     def mirror(self):
         fl = lambda b: b if callable(b) else sdf.flipname(b) if isinstance(b, str) else [sdf.flipname(x) for x in b]
@@ -45,7 +45,7 @@ class Part:
         else:
             bone = fl(bone)
         q = Part(self.v * V(-1, 1, 1), f, uv, self.st, self.mat, bone, sdf.flipname(self.obj), self.uvw, self.name and self.name + '*')
-        q.hard, q.tset = self.hard, self.tset
+        q.hard, q.tset, q.poly = self.hard, self.tset, self.poly
         return q
 
 
@@ -536,6 +536,22 @@ class Model:
         ty = (D * np.cross(N0, Tn)).sum(1) / det
         tz = (D * np.cross(Tn, Bn)).sum(1) / det
         tn = np.stack([tx, ty, np.maximum(tz, 0.02)], 1)
+        if 'texel_height' in res:
+            # bolts and seams are drawn in texture space, so slope comes straight from the image
+            hi = np.zeros(size * size, F)
+            hi[hit] = res['texel_height']
+            hi = hi.reshape(size, size)
+            ok = (tri >= 0).reshape(size, size)
+            e1, e2 = self.fuv[mine][:, 1] - self.fuv[mine][:, 0], self.fuv[mine][:, 2] - self.fuv[mine][:, 0]
+            a2 = np.abs(e1[:, 0] * e2[:, 1] - e1[:, 1] * e2[:, 0])
+            g = self.f[mine]
+            a3 = np.linalg.norm(np.cross(self.v[g[:, 1]] - self.v[g[:, 0]], self.v[g[:, 2]] - self.v[g[:, 0]]), axis=1)
+            px = np.zeros(len(self.f), F)
+            px[mine] = np.sqrt(a3 / np.maximum(a2, 1e-12)) / size         # metres per texel
+            dx = np.where(np.roll(ok, -1, 1) & np.roll(ok, 1, 1), (np.roll(hi, -1, 1) - np.roll(hi, 1, 1)) / 2, 0).reshape(-1)[hit] / px[T]
+            dy = np.where(np.roll(ok, -1, 0) & np.roll(ok, 1, 0), (np.roll(hi, -1, 0) - np.roll(hi, 1, 0)) / 2, 0).reshape(-1)[hit] / px[T]
+            tn[:, 0] -= np.clip(dx, -2, 2)
+            tn[:, 1] -= np.clip(dy, -2, 2)
         tn /= np.linalg.norm(tn, axis=1, keepdims=True)
         log('normals done')
         orm = np.stack([ctx['ao'] if 'ao' not in res else res['ao'], res['rough'], res['metal']], 1)
