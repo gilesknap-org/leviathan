@@ -1,0 +1,25 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/kit.gdshader" id="1_2jv2f"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_steel_painted_teal/albedo.jpg" id="2_0621t"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_m3j3q"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_steel_painted_teal/normal.jpg" id="4_8yqem"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_steel_painted_teal/orm.jpg" id="5_v6fsu"]
+
+[resource]
+resource_name = "mat_steel_painted_teal"
+render_priority = 0
+shader = ExtResource("1_2jv2f")
+shader_parameter/albedo_map = ExtResource("2_0621t")
+shader_parameter/normal_map = ExtResource("4_8yqem")
+shader_parameter/orm_map = ExtResource("5_v6fsu")
+shader_parameter/noise = ExtResource("3_m3j3q")
+shader_parameter/paint = null
+shader_parameter/mean = null
+shader_parameter/repaint = null
+shader_parameter/brightness = null
+shader_parameter/wear = null
+shader_parameter/grime = null
+shader_parameter/streaks = null
+shader_parameter/wetness = null
+shader_parameter/bare_color = null

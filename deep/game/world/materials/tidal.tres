@@ -1,0 +1,27 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/water.gdshader" id="1_ncokm"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/caustics.webp" id="2_5q61e"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/water.webp" id="3_xksjx"]
+
+[resource]
+resource_name = "tidal"
+render_priority = 0
+shader = ExtResource("1_ncokm")
+shader_parameter/ripples = ExtResource("3_xksjx")
+shader_parameter/caustics = ExtResource("2_5q61e")
+shader_parameter/shallow = Color(0.05490196, 0.22745098, 0.2509804, 1)
+shader_parameter/deep = Color(0.003921569, 0.039215688, 0.0627451, 1)
+shader_parameter/clarity = 0.7
+shader_parameter/ripple = null
+shader_parameter/ripple_scale = null
+shader_parameter/flow = null
+shader_parameter/refraction = null
+shader_parameter/foam_color = null
+shader_parameter/foam = null
+shader_parameter/foam_width = null
+shader_parameter/caustic_energy = 1.4
+shader_parameter/rain = null
+shader_parameter/glow = null
+shader_parameter/glow_energy = null
+shader_parameter/swell = null

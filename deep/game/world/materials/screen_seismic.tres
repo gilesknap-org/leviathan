@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/emissive.gdshader" id="1_3ia6y"]
+[ext_resource type="Texture2D" path="res://world/textures/signs/screen_seismic.webp" id="2_bxi5l"]
+
+[resource]
+resource_name = "screen_seismic"
+render_priority = 0
+shader = ExtResource("1_3ia6y")
+shader_parameter/picture = ExtResource("2_bxi5l")
+shader_parameter/tint = Color(1, 1, 1, 1)
+shader_parameter/off_color = null
+shader_parameter/energy = 1.6
+shader_parameter/flicker = null

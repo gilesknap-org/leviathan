@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/emissive.gdshader" id="1_yyhdd"]
+
+[resource]
+resource_name = "lamp_amber"
+render_priority = 0
+shader = ExtResource("1_yyhdd")
+shader_parameter/tint = Color(1, 0.627451, 0.1882353, 1)
+shader_parameter/off_color = null
+shader_parameter/energy = 3.5
+shader_parameter/flicker = null

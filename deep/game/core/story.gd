@@ -1,0 +1,178 @@
+extends Node
+# Speech. `direct` is the rare in-play line, `cutscene` everything else, `recording` found audio.
+# The words are in res://core/script.json; voices in res://audio/voice/<id>.ogg.
+
+signal line_started(id: StringName)
+signal cutscene_started(id: StringName)
+signal cutscene_finished(id: StringName)
+
+## Silence while the player takes in a new place.
+const QUIET := 25.0
+## A direct line that has waited this long is no longer worth saying.
+const STALE := 45.0
+const AFTER_COMBAT := 4.0
+
+var script_data := {}
+var in_cutscene := false
+var _zone_clock := QUIET
+var _pending := &""
+var _pending_age := 0.0
+var _speaking := false
+var _recording := &""
+var _token := 0
+var _voice := AudioStreamPlayer.new()
+var _captions: Captions
+var _player: CutscenePlayer
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_PAUSABLE
+	_voice.bus = &"Voice"
+	add_child(_voice)
+	_captions = Captions.new()
+	add_child(_captions)
+	_player = CutscenePlayer.new()
+	add_child(_player)
+	var file := FileAccess.get_file_as_string("res://core/script.json")
+	var data: Variant = JSON.parse_string(file) if file else null
+	if data is Dictionary:
+		script_data = data
+	else:
+		push_warning("core/script.json is missing or invalid")
+
+func _process(delta: float) -> void:
+	_zone_clock += delta
+	if not _pending:
+		return
+	_pending_age += delta
+	if _pending_age > STALE:
+		_pending = &""
+	elif can_direct():
+		var id := _pending
+		_pending = &""
+		Game.set_flag("said_" + id)
+		_say(id, line("direct", id))
+
+## Whether an in-play line may be spoken now.
+func can_direct() -> bool:
+	return _zone_clock >= QUIET and not _speaking and not in_cutscene and not _recording \
+		and not Game.in_combat() and Game.calm_for() >= AFTER_COMBAT
+
+func line(section: String, id: StringName) -> Dictionary:
+	return script_data.get(section, {}).get(String(id), {})
+
+func who_name(who: String) -> String:
+	return script_data.get("names", {}).get(who, who.to_upper())
+
+# ---- in play -----------------------------------------------------------
+
+## Ask for one in-play line. It is said once per game, after the quiet window and out of
+## combat, or not at all. A newer request replaces one still waiting.
+func direct(id: StringName) -> void:
+	if line("direct", id).is_empty():
+		push_warning("No direct line '%s'" % id)
+		return
+	if Game.flag("said_" + id) or id == _pending:
+		return
+	_pending = id
+	_pending_age = 0.0
+
+func cancel(id: StringName) -> void:
+	if _pending == id:
+		_pending = &""
+
+func pending() -> StringName:
+	return _pending
+
+## Zones call this; it opens a new quiet window.
+func enter_zone() -> void:
+	_zone_clock = 0.0
+
+## Play a found recording: voice and captions, no letterbox. Stops an earlier one.
+func recording(id: StringName) -> void:
+	stop_recording()
+	var entry := line("recordings", id)
+	if entry.is_empty():
+		return
+	_recording = id
+	Music.duck(true)
+	await _say(id, entry)
+	if _recording == id:
+		_recording = &""
+		Music.duck(false)
+
+func stop_recording() -> void:
+	if _recording:
+		_recording = &""
+		_token += 1
+		_speaking = false
+		_voice.stop()
+		_captions.clear()
+		Music.duck(false)
+
+func playing_recording() -> StringName:
+	return _recording
+
+# ---- cutscenes ---------------------------------------------------------
+
+## Play a cutscene to its end: `await Story.cutscene(&"cs_power")`.
+func cutscene(id: StringName) -> void:
+	if in_cutscene:
+		push_warning("Cutscene '%s' asked for during another" % id)
+		return
+	stop_recording()
+	_pending = &""
+	in_cutscene = true
+	cutscene_started.emit(id)
+	Music.duck(true)
+	await _player.play(id, script_data.get("cutscenes", {}).get(String(id), []))
+	Music.duck(false)
+	in_cutscene = false
+	_captions.clear()
+	# The scene just spoke; let the player breathe.
+	_zone_clock = minf(_zone_clock, QUIET - 8.0)
+	cutscene_finished.emit(id)
+
+## Say one line and wait for it to finish.
+func say_line(entry: Dictionary) -> void:
+	await _say(StringName(entry.get("id", "")), entry)
+
+## Cut speech short, on skipping or leaving a level.
+func stop() -> void:
+	_token += 1
+	_speaking = false
+	_recording = &""
+	_pending = &""
+	_voice.stop()
+	_captions.clear()
+	_player.abort()
+
+func hush() -> void:
+	_token += 1
+	_speaking = false
+	_voice.stop()
+	_captions.clear()
+
+func voice_length(id: StringName, text: String) -> float:
+	var stream := _stream(id)
+	return stream.get_length() if stream else 1.1 + text.length() * 0.055
+
+func _stream(id: StringName) -> AudioStream:
+	var path := "res://audio/voice/%s.ogg" % id
+	return load(path) if id and ResourceLoader.exists(path) else null
+
+func _say(id: StringName, entry: Dictionary) -> void:
+	_token += 1
+	var mine := _token
+	_speaking = true
+	var text: String = entry.get("text", "")
+	var stream := _stream(id)
+	var length := voice_length(id, text)
+	_captions.show_line(entry.get("label", who_name(entry.get("who", ""))), text, length, entry.get("who", ""))
+	if stream:
+		_voice.stream = stream
+		_voice.play()
+	line_started.emit(id)
+	await get_tree().create_timer(length + 0.15, false, false, false).timeout
+	if mine == _token:
+		_speaking = false
+		_captions.clear()

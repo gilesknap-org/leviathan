@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/tissue.gdshader" id="1_t5elt"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_cartilage/albedo.jpg" id="2_o11fe"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_8rbir"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_cartilage/normal.jpg" id="4_utlur"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_cartilage/orm.jpg" id="5_p3brf"]
+
+[resource]
+resource_name = "mat_cartilage"
+render_priority = 0
+shader = ExtResource("1_t5elt")
+shader_parameter/albedo_map = ExtResource("2_o11fe")
+shader_parameter/normal_map = ExtResource("4_utlur")
+shader_parameter/orm_map = ExtResource("5_p3brf")
+shader_parameter/noise = ExtResource("3_8rbir")
+shader_parameter/translucency = 0.5
+shader_parameter/blood = Color(0.84705883, 0.627451, 0.4392157, 1)
+shader_parameter/swell = 0.0

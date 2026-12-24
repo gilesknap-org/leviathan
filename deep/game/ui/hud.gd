@@ -1,0 +1,220 @@
+class_name Hud extends CanvasLayer
+# In-play interface: reticle, vitals, prompts, notices, boss bar, wheel; opens the full screens.
+
+var level: Level
+var player: Player
+var crosshair := Crosshair.new()
+var vitals := Vitals.new()
+var screen := ScreenFx.new()
+var prompt := PromptLabel.new()
+var wheel := WeaponWheel.new()
+
+var _root := Control.new()
+var _place := VBoxContainer.new()
+var _place_fade: Tween
+var _notices := VBoxContainer.new()
+var _objective := VBoxContainer.new()
+var _objective_text: Label
+var _objective_tween: Tween
+var _boss := BossBar.new()
+var _open: Control
+
+func _init() -> void:
+	layer = 10
+
+func _ready() -> void:
+	level = get_parent() as Level
+	player = level.player
+	var behind := CanvasLayer.new()
+	behind.layer = 5
+	add_child(behind)
+	behind.add_child(screen)
+	screen.setup(player)
+	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.theme = Look.theme()
+	add_child(_root)
+	for part: Control in [crosshair, vitals, wheel, _boss]:
+		_root.add_child(part)
+	crosshair.setup(player)
+	vitals.setup(player)
+	wheel.setup(player)
+	prompt.set_anchors_preset(Control.PRESET_CENTER)
+	prompt.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	prompt.offset_top = 96
+	prompt.offset_bottom = 96
+	prompt.alignment = BoxContainer.ALIGNMENT_CENTER
+	_root.add_child(prompt)
+	_build_notices()
+	player.interact.focus_changed.connect(_on_focus)
+	player.sensed.connect(func(_p: Vector3, _d: float) -> void: _show_objective(3.5))
+	player.control_changed.connect(_on_control)
+	Game.item_taken.connect(func(icon: StringName, text: String) -> void: notice(text, _tint(icon)))
+	Game.toast.connect(func(text: String, _icon: StringName) -> void: notice(text))
+	Game.objective_changed.connect(func(_t: String) -> void: _show_objective(5.0))
+	Game.checkpoint_reached.connect(func() -> void: notice("Progress saved", Look.DIM))
+	Game.secret_found.connect(func(title: String, found: int, total: int) -> void:
+		notice("%s   %d of %d hidden places" % [title, found, total], Look.AMBER))
+	Game.log_opened.connect(_on_log)
+	Game.boss_changed.connect(_boss.follow)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _open or not player.alive or Story.in_cutscene:
+		return
+	if event.is_action_pressed(&"pause"):
+		open_screen("res://ui/pause_menu.gd")
+	elif event.is_action_pressed(&"journal"):
+		open_screen("res://ui/journal_screen.gd")
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready() and not _open and player.alive and not Settings.volatile and not Story.in_cutscene:
+		open_screen("res://ui/pause_menu.gd")
+
+# ---- screens -----------------------------------------------------------
+
+## Open a full-screen Control script over the paused game.
+func open_screen(path: String, args := {}) -> Control:
+	if _open:
+		return null
+	_open = (load(path) as GDScript).new()
+	for key: String in args:
+		_open.set(key, args[key])
+	_open.process_mode = Node.PROCESS_MODE_ALWAYS
+	_open.theme = Look.theme()
+	_open.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_root.add_child(_open)
+	_open.tree_exited.connect(_on_closed)
+	get_tree().paused = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	return _open
+
+func _on_closed() -> void:
+	_open = null
+	if is_inside_tree():
+		get_tree().paused = false
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func open_bench(who: Player) -> void:
+	open_screen("res://ui/bench.gd", {player = who})
+
+func show_death(hit: Hit) -> void:
+	_place.hide()
+	Music.sting(&"death_sting")
+	_root.create_tween().tween_property(vitals, "modulate:a", 0.0, 0.3)
+	await get_tree().create_timer(1.1, true, false, true).timeout
+	if is_inside_tree():
+		open_screen("res://ui/death_screen.gd", {hit = hit})
+		get_tree().paused = false
+
+func show_summary(of: Level) -> void:
+	open_screen("res://ui/summary.gd", {level = of})
+
+func _on_log(_id: StringName, title: String, text: String) -> void:
+	var recorded := Story.line("recordings", _id)
+	if recorded:
+		notice(title, Look.DIM)
+		return
+	open_screen("res://ui/reader.gd", {title = title, text = text})
+
+func _on_control(on: bool) -> void:
+	var tween := create_tween().set_parallel()
+	for part: Control in [crosshair, vitals, prompt, _notices, _objective]:
+		tween.tween_property(part, "modulate:a", 1.0 if on else 0.0, 0.35)
+
+# ---- notices -----------------------------------------------------------
+
+func _build_notices() -> void:
+	_notices.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+	_notices.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_notices.offset_right = -64
+	_notices.offset_left = -64
+	_notices.offset_top = 120
+	_notices.add_theme_constant_override(&"separation", 6)
+	_notices.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(_notices)
+	_objective.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_objective.position = Vector2(64, 56)
+	_objective.modulate.a = 0.0
+	_objective.add_child(Look.label("OBJECTIVE", 14, Look.AMBER, &"SemiBold", 3))
+	_objective_text = Look.label("", 26)
+	_objective_text.add_theme_color_override(&"font_shadow_color", Color(0, 0, 0, 0.7))
+	_objective.add_child(_objective_text)
+	var holder := Control.new()
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(holder)
+	holder.add_child(_objective)
+	_place.set_anchors_preset(Control.PRESET_CENTER)
+	_place.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_place.offset_top = -210
+	_place.modulate.a = 0.0
+	_place.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(_place)
+
+func notice(text: String, color := Look.BONE) -> void:
+	var l := Look.label(text, 21, color, &"SemiBold")
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	l.add_theme_color_override(&"font_shadow_color", Color(0, 0, 0, 0.75))
+	l.modulate.a = 0.0
+	_notices.add_child(l)
+	if _notices.get_child_count() > 5:
+		_notices.get_child(0).queue_free()
+	var tween := l.create_tween()
+	tween.tween_property(l, "modulate:a", 1.0, 0.15)
+	tween.tween_interval(2.8)
+	tween.tween_property(l, "modulate:a", 0.0, 0.6)
+	tween.tween_callback(l.queue_free)
+
+func _tint(icon: StringName) -> Color:
+	return {&"amber": Color("ff7a45"), &"injector": Look.AMBER, &"flare": Color("ff8a60")}.get(icon, Look.BONE)
+
+func _show_objective(time: float) -> void:
+	if not Game.objective:
+		return
+	_objective_text.text = Game.objective
+	if _objective_tween:
+		_objective_tween.kill()
+	_objective_tween = create_tween()
+	_objective_tween.tween_property(_objective, "modulate:a", 1.0, 0.4)
+	_objective_tween.tween_interval(time)
+	_objective_tween.tween_property(_objective, "modulate:a", 0.0, 1.0)
+
+func _on_focus(target: Node, text: String) -> void:
+	prompt.visible = target != null
+	if target:
+		prompt.set_text(text, 23)
+
+func show_title(text: String) -> void:
+	_announce(text.to_upper(), 66, 3.5)
+
+func show_place(text: String) -> void:
+	if _place.modulate.a < 0.1:
+		_announce(text, 34, 3.0)
+
+func _process(_delta: float) -> void:
+	if Game.in_combat():
+		_clear_place()
+
+## A fight needs the middle of the screen.
+func _clear_place() -> void:
+	if _place_fade and _place_fade.is_running():
+		_place_fade.kill()
+		create_tween().tween_property(_place, "modulate:a", 0.0, 0.3)
+		_place_fade = null
+
+func _announce(text: String, points: int, time: float) -> void:
+	for child in _place.get_children():
+		child.queue_free()
+	var l := Look.label(text, points, Look.BONE, &"Light", 14 if points > 50 else 4)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_color_override(&"font_shadow_color", Color(0, 0, 0, 0.6))
+	_place.add_child(l)
+	var line := Look.rule(Look.AMBER, 2)
+	line.custom_minimum_size.x = 60
+	line.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_place.add_child(line)
+	if _place_fade:
+		_place_fade.kill()
+	_place_fade = create_tween()
+	_place_fade.tween_property(_place, "modulate:a", 1.0, 1.0)
+	_place_fade.tween_interval(time)
+	_place_fade.tween_property(_place, "modulate:a", 0.0, 1.4)

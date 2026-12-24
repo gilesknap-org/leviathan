@@ -1,0 +1,92 @@
+class_name Loadout extends RefCounted
+# What Marlow carries. Serialised into saves; missing fields fall back to defaults.
+
+signal changed
+
+const MAX_INJECTORS := 3
+const MAX_FLARES := 6
+const MAX_RESERVE := {rivets = 60, shells = 16}
+
+var weapons: Array[StringName] = []
+var current := &""
+var loaded := {}
+var reserve := {rivets = 0, shells = 0}
+var injectors := 0
+var flares := 0
+var amber := 0
+var keys: Array[StringName] = []
+var upgrades := {}
+var health := 100.0
+
+func has_weapon(id: StringName) -> bool:
+	return id in weapons
+
+func give_weapon(id: StringName) -> bool:
+	if id in weapons:
+		return false
+	weapons.append(id)
+	changed.emit()
+	return true
+
+func give_ammo(kind: StringName, amount: int) -> int:
+	var room: int = MAX_RESERVE.get(kind, 0) - reserve.get(kind, 0)
+	var taken := clampi(amount, 0, maxi(room, 0))
+	if taken > 0:
+		reserve[kind] = reserve.get(kind, 0) + taken
+		changed.emit()
+	return taken
+
+func give(field: StringName, amount: int, limit: int) -> int:
+	var taken := clampi(amount, 0, maxi(limit - int(get(field)), 0))
+	if taken > 0:
+		set(field, int(get(field)) + taken)
+		changed.emit()
+	return taken
+
+func give_key(id: StringName) -> void:
+	if id not in keys:
+		keys.append(id)
+		changed.emit()
+
+func has_upgrade(weapon: StringName, id: StringName) -> bool:
+	return id in upgrades.get(weapon, [])
+
+func buy(weapon: StringName, id: StringName, cost: int) -> bool:
+	if amber < cost or has_upgrade(weapon, id):
+		return false
+	amber -= cost
+	if not upgrades.has(weapon):
+		upgrades[weapon] = []
+	upgrades[weapon].append(id)
+	changed.emit()
+	return true
+
+func to_dict() -> Dictionary:
+	return {
+		weapons = weapons.map(func(w: StringName) -> String: return w), current = String(current),
+		loaded = loaded.duplicate(), reserve = reserve.duplicate(), injectors = injectors, flares = flares,
+		amber = amber, keys = keys.map(func(k: StringName) -> String: return k),
+		upgrades = upgrades.duplicate(true), health = health,
+	}
+
+static func from_dict(data: Dictionary) -> Loadout:
+	var out := Loadout.new()
+	for w: Variant in data.get("weapons", []):
+		out.weapons.append(StringName(str(w)))
+	for k: Variant in data.get("keys", []):
+		out.keys.append(StringName(str(k)))
+	out.current = StringName(str(data.get("current", "")))
+	for k: Variant in data.get("loaded", {}):
+		out.loaded[StringName(str(k))] = int(data.loaded[k])
+	for k: Variant in data.get("reserve", {}):
+		out.reserve[StringName(str(k))] = int(data.reserve[k])
+	for w: Variant in data.get("upgrades", {}):
+		var ids: Array[StringName] = []
+		for id: Variant in data.upgrades[w]:
+			ids.append(StringName(str(id)))
+		out.upgrades[StringName(str(w))] = ids
+	out.injectors = int(data.get("injectors", 0))
+	out.flares = int(data.get("flares", 0))
+	out.amber = int(data.get("amber", 0))
+	out.health = float(data.get("health", 100.0))
+	return out

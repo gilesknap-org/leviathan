@@ -32,4 +32,5 @@ func _run() -> void:
 		else:
 			print("ok   ", title)
 	print("FAILED %d" % failed if failed else "ALL PASSED")
+	await load("res://tests/tidy.gd").up(self)
 	quit(1 if failed else 0)

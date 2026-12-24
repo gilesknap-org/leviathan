@@ -1,0 +1,145 @@
+{
+	"height": 3.6,
+	"radius": 1.25,
+	"length": 2.2,
+	"head_bone": "miner_head",
+	"weak_bones": [
+		"core_back",
+		"core_chest",
+		"core_arm_r",
+		"core_arm_l"
+	],
+	"plates": {
+		"plate_arm_l": "core_arm_l",
+		"plate_arm_r": "core_arm_r",
+		"plate_chest": "core_chest",
+		"plate_back": "core_back"
+	},
+	"spin_bone": "cutter",
+	"spin_axis": "local Y",
+	"grip_bone": "grip",
+	"cutter_bone": "hand_r",
+	"clamp_bone": "hand_l",
+	"meshes": {
+		"body": "body",
+		"plates": [
+			"plate_arm_l",
+			"plate_arm_r",
+			"plate_chest",
+			"plate_back"
+		],
+		"cores": [
+			"core_arm_l",
+			"core_arm_r",
+			"core_chest",
+			"core_back"
+		]
+	},
+	"idle": {
+		"length": 4.0,
+		"loop": true
+	},
+	"walk": {
+		"speed": 1.35,
+		"steps": [
+			0,
+			0.7
+		],
+		"length": 1.4,
+		"loop": true
+	},
+	"run": {
+		"speed": 3.6,
+		"steps": [
+			0,
+			0.4
+		],
+		"length": 0.8,
+		"loop": true
+	},
+	"alert": {
+		"rev": 0.6,
+		"length": 1.7,
+		"loop": false
+	},
+	"roar": {
+		"contact": 0.85,
+		"end": 2.0,
+		"length": 2.7,
+		"loop": false
+	},
+	"attack_a": {
+		"contact": 0.92,
+		"tell": 0.66,
+		"reach": 2.6,
+		"arc": [
+			-70,
+			60
+		],
+		"length": 2.0,
+		"loop": false
+	},
+	"attack_b": {
+		"contact": 1.02,
+		"tell": 0.75,
+		"reach": 1.9,
+		"radius": 2.4,
+		"length": 2.4,
+		"loop": false
+	},
+	"charge": {
+		"tell": 1.1,
+		"length": 1.1,
+		"loop": false
+	},
+	"charge_loop": {
+		"speed": 6.8,
+		"steps": [
+			0,
+			0.267
+		],
+		"length": 0.533,
+		"loop": true
+	},
+	"charge_end": {
+		"contact": 0.12,
+		"brake": 0.7,
+		"length": 1.8,
+		"loop": false
+	},
+	"throw": {
+		"grab": 0.62,
+		"lift": 1.2,
+		"release": 2.02,
+		"length": 2.9,
+		"loop": false
+	},
+	"hit": {
+		"length": 0.667,
+		"loop": false
+	},
+	"stagger": {
+		"open": [
+			0.7,
+			2.4
+		],
+		"kneel": 0.62,
+		"length": 3.2,
+		"loop": false
+	},
+	"death_a": {
+		"knees": 0.8,
+		"fall": 2.62,
+		"length": 4.8,
+		"loop": false
+	},
+	"spawn": {
+		"wall": -1.15,
+		"arm": 1.0,
+		"torn": 2.3,
+		"land": 2.62,
+		"roar": 3.45,
+		"length": 4.6,
+		"loop": false
+	}
+}

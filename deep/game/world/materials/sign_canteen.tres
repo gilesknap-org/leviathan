@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://world/textures/signs/sign_canteen.webp" id="1_teg3l"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="2_2fagu"]
+
+[resource]
+resource_name = "sign_canteen"
+albedo_texture = ExtResource("1_teg3l")
+roughness = 0.5
+roughness_texture = ExtResource("2_2fagu")

@@ -1,0 +1,1346 @@
+{
+ "rivet_fire": {
+  "variants": 5,
+  "loop": false,
+  "distance": 60,
+  "volume_db": 0,
+  "loudness": -11.7,
+  "seconds": 1.0
+ },
+ "rivet_impact_rock": {
+  "variants": 5,
+  "loop": false,
+  "distance": 30,
+  "volume_db": 0,
+  "loudness": -17.3,
+  "seconds": 1.27
+ },
+ "rivet_impact_metal": {
+  "variants": 5,
+  "loop": false,
+  "distance": 35,
+  "volume_db": 0,
+  "loudness": -11.5,
+  "seconds": 0.98
+ },
+ "rivet_impact_flesh": {
+  "variants": 5,
+  "loop": false,
+  "distance": 20,
+  "volume_db": 0,
+  "loudness": -14.1,
+  "seconds": 0.45
+ },
+ "rivet_reload": {
+  "variants": 2,
+  "loop": false,
+  "distance": 15,
+  "volume_db": 0,
+  "loudness": -17.2,
+  "seconds": 1.6
+ },
+ "rivet_empty": {
+  "variants": 3,
+  "loop": false,
+  "distance": 12,
+  "volume_db": -6,
+  "loudness": -21.3,
+  "seconds": 0.12
+ },
+ "breacher_fire": {
+  "variants": 4,
+  "loop": false,
+  "distance": 110,
+  "volume_db": 0,
+  "loudness": -9.7,
+  "seconds": 2.31
+ },
+ "breacher_reload": {
+  "variants": 2,
+  "loop": false,
+  "distance": 18,
+  "volume_db": 0,
+  "loudness": -20.0,
+  "seconds": 2.4
+ },
+ "breacher_empty": {
+  "variants": 3,
+  "loop": false,
+  "distance": 12,
+  "volume_db": -5,
+  "loudness": -20.7,
+  "seconds": 0.36
+ },
+ "arc_start": {
+  "variants": 3,
+  "loop": false,
+  "distance": 40,
+  "volume_db": 0,
+  "loudness": -11.9,
+  "seconds": 0.5
+ },
+ "arc_loop": {
+  "variants": 1,
+  "loop": true,
+  "distance": 40,
+  "volume_db": -2,
+  "loudness": -13.3,
+  "seconds": 3.0
+ },
+ "arc_stop": {
+  "variants": 3,
+  "loop": false,
+  "distance": 35,
+  "volume_db": -2,
+  "loudness": -17.1,
+  "seconds": 0.9
+ },
+ "arc_overheat": {
+  "variants": 2,
+  "loop": false,
+  "distance": 40,
+  "volume_db": 0,
+  "loudness": -15.2,
+  "seconds": 2.2
+ },
+ "spanner_swing": {
+  "variants": 4,
+  "loop": false,
+  "distance": 10,
+  "volume_db": -6,
+  "loudness": -16.5,
+  "seconds": 0.3
+ },
+ "spanner_hit_flesh": {
+  "variants": 4,
+  "loop": false,
+  "distance": 20,
+  "volume_db": 0,
+  "loudness": -11.7,
+  "seconds": 0.97
+ },
+ "spanner_hit_metal": {
+  "variants": 4,
+  "loop": false,
+  "distance": 40,
+  "volume_db": 0,
+  "loudness": -13.2,
+  "seconds": 0.94
+ },
+ "spanner_hit_rock": {
+  "variants": 4,
+  "loop": false,
+  "distance": 30,
+  "volume_db": 0,
+  "loudness": -14.5,
+  "seconds": 1.05
+ },
+ "flare_strike": {
+  "variants": 3,
+  "loop": false,
+  "distance": 30,
+  "volume_db": 0,
+  "loudness": -12.7,
+  "seconds": 1.68
+ },
+ "flare_loop": {
+  "variants": 1,
+  "loop": true,
+  "distance": 18,
+  "volume_db": -10,
+  "loudness": -14.4,
+  "seconds": 4.0
+ },
+ "grapple_fire": {
+  "variants": 3,
+  "loop": false,
+  "distance": 45,
+  "volume_db": 0,
+  "loudness": -11.6,
+  "seconds": 1.12
+ },
+ "grapple_hit": {
+  "variants": 3,
+  "loop": false,
+  "distance": 40,
+  "volume_db": 0,
+  "loudness": -13.1,
+  "seconds": 1.24
+ },
+ "grapple_reel": {
+  "variants": 1,
+  "loop": true,
+  "distance": 30,
+  "volume_db": -6,
+  "loudness": -17.7,
+  "seconds": 1.6
+ },
+ "injector": {
+  "variants": 2,
+  "loop": false,
+  "distance": 8,
+  "volume_db": -4,
+  "loudness": -17.6,
+  "seconds": 1.1
+ },
+ "weapon_switch": {
+  "variants": 4,
+  "loop": false,
+  "distance": 8,
+  "volume_db": -8,
+  "loudness": -16.3,
+  "seconds": 0.45
+ },
+ "dash": {
+  "variants": 3,
+  "loop": false,
+  "distance": 10,
+  "volume_db": -6,
+  "loudness": -14.7,
+  "seconds": 0.55
+ },
+ "jump": {
+  "variants": 3,
+  "loop": false,
+  "distance": 10,
+  "volume_db": -10,
+  "loudness": -15.5,
+  "seconds": 0.57
+ },
+ "land": {
+  "variants": 3,
+  "loop": false,
+  "distance": 15,
+  "volume_db": -5,
+  "loudness": -12.7,
+  "seconds": 0.74
+ },
+ "hit_marker": {
+  "variants": 3,
+  "loop": false,
+  "distance": 0,
+  "volume_db": -12,
+  "loudness": -22.6,
+  "seconds": 0.05
+ },
+ "crit_marker": {
+  "variants": 3,
+  "loop": false,
+  "distance": 0,
+  "volume_db": -9,
+  "loudness": -18.5,
+  "seconds": 0.17
+ },
+ "player_hurt": {
+  "variants": 5,
+  "loop": false,
+  "distance": 0,
+  "volume_db": -2,
+  "loudness": -11.1,
+  "seconds": 0.44
+ },
+ "player_death": {
+  "variants": 2,
+  "loop": false,
+  "distance": 0,
+  "volume_db": 0,
+  "loudness": -13.1,
+  "seconds": 4.08
+ },
+ "low_health": {
+  "variants": 1,
+  "loop": true,
+  "distance": 0,
+  "volume_db": -8,
+  "loudness": -14.4,
+  "seconds": 1.8
+ },
+ "step_rock": {
+  "variants": 6,
+  "loop": false,
+  "distance": 12,
+  "volume_db": -12,
+  "loudness": -14.4,
+  "seconds": 0.4
+ },
+ "step_rock_run": {
+  "variants": 6,
+  "loop": false,
+  "distance": 18,
+  "volume_db": -7,
+  "loudness": -14.8,
+  "seconds": 0.41
+ },
+ "step_concrete": {
+  "variants": 6,
+  "loop": false,
+  "distance": 12,
+  "volume_db": -12,
+  "loudness": -15.9,
+  "seconds": 0.4
+ },
+ "step_concrete_run": {
+  "variants": 6,
+  "loop": false,
+  "distance": 18,
+  "volume_db": -7,
+  "loudness": -15.7,
+  "seconds": 0.42
+ },
+ "step_metal": {
+  "variants": 6,
+  "loop": false,
+  "distance": 12,
+  "volume_db": -12,
+  "loudness": -15.8,
+  "seconds": 0.89
+ },
+ "step_metal_run": {
+  "variants": 6,
+  "loop": false,
+  "distance": 18,
+  "volume_db": -7,
+  "loudness": -15.1,
+  "seconds": 0.87
+ },
+ "step_grating": {
+  "variants": 6,
+  "loop": false,
+  "distance": 12,
+  "volume_db": -12,
+  "loudness": -15.7,
+  "seconds": 1.01
+ },
+ "step_grating_run": {
+  "variants": 6,
+  "loop": false,
+  "distance": 18,
+  "volume_db": -7,
+  "loudness": -15.1,
+  "seconds": 0.96
+ },
+ "step_water": {
+  "variants": 6,
+  "loop": false,
+  "distance": 12,
+  "volume_db": -12,
+  "loudness": -15.8,
+  "seconds": 0.74
+ },
+ "step_water_run": {
+  "variants": 6,
+  "loop": false,
+  "distance": 18,
+  "volume_db": -7,
+  "loudness": -16.1,
+  "seconds": 0.8
+ },
+ "step_flesh": {
+  "variants": 6,
+  "loop": false,
+  "distance": 12,
+  "volume_db": -12,
+  "loudness": -15.4,
+  "seconds": 0.83
+ },
+ "step_flesh_run": {
+  "variants": 6,
+  "loop": false,
+  "distance": 18,
+  "volume_db": -7,
+  "loudness": -13.9,
+  "seconds": 0.84
+ },
+ "skitter_idle": {
+  "variants": 5,
+  "loop": false,
+  "distance": 18,
+  "volume_db": -8,
+  "loudness": -18.5,
+  "seconds": 1.35
+ },
+ "skitter_alert": {
+  "variants": 4,
+  "loop": false,
+  "distance": 35,
+  "volume_db": 0,
+  "loudness": -10.2,
+  "seconds": 1.15
+ },
+ "skitter_attack": {
+  "variants": 5,
+  "loop": false,
+  "distance": 30,
+  "volume_db": 0,
+  "loudness": -9.7,
+  "seconds": 0.69
+ },
+ "skitter_hurt": {
+  "variants": 5,
+  "loop": false,
+  "distance": 25,
+  "volume_db": 0,
+  "loudness": -7.5,
+  "seconds": 0.56
+ },
+ "skitter_death": {
+  "variants": 4,
+  "loop": false,
+  "distance": 30,
+  "volume_db": 0,
+  "loudness": -8.3,
+  "seconds": 1.61
+ },
+ "skitter_footstep": {
+  "variants": 6,
+  "loop": false,
+  "distance": 14,
+  "volume_db": -12,
+  "loudness": -20.1,
+  "seconds": 0.13
+ },
+ "skitter_leap": {
+  "variants": 4,
+  "loop": false,
+  "distance": 35,
+  "volume_db": 0,
+  "loudness": -8.4,
+  "seconds": 1.06
+ },
+ "skitter_swarm": {
+  "variants": 1,
+  "loop": true,
+  "distance": 45,
+  "volume_db": -6,
+  "loudness": -11.7,
+  "seconds": 6.0
+ },
+ "host_idle": {
+  "variants": 5,
+  "loop": false,
+  "distance": 22,
+  "volume_db": -6,
+  "loudness": -11.0,
+  "seconds": 2.26
+ },
+ "host_alert": {
+  "variants": 4,
+  "loop": false,
+  "distance": 40,
+  "volume_db": 0,
+  "loudness": -10.0,
+  "seconds": 1.64
+ },
+ "host_attack": {
+  "variants": 5,
+  "loop": false,
+  "distance": 30,
+  "volume_db": 0,
+  "loudness": -10.5,
+  "seconds": 0.85
+ },
+ "host_hurt": {
+  "variants": 5,
+  "loop": false,
+  "distance": 25,
+  "volume_db": 0,
+  "loudness": -10.3,
+  "seconds": 0.71
+ },
+ "host_death": {
+  "variants": 4,
+  "loop": false,
+  "distance": 30,
+  "volume_db": 0,
+  "loudness": -9.8,
+  "seconds": 2.6
+ },
+ "host_footstep": {
+  "variants": 6,
+  "loop": false,
+  "distance": 16,
+  "volume_db": -9,
+  "loudness": -18.0,
+  "seconds": 0.6
+ },
+ "spitter_idle": {
+  "variants": 5,
+  "loop": false,
+  "distance": 22,
+  "volume_db": -6,
+  "loudness": -11.1,
+  "seconds": 2.27
+ },
+ "spitter_alert": {
+  "variants": 4,
+  "loop": false,
+  "distance": 40,
+  "volume_db": 0,
+  "loudness": -11.3,
+  "seconds": 1.45
+ },
+ "spitter_attack": {
+  "variants": 4,
+  "loop": false,
+  "distance": 30,
+  "volume_db": 0,
+  "loudness": -11.4,
+  "seconds": 0.92
+ },
+ "spitter_hurt": {
+  "variants": 5,
+  "loop": false,
+  "distance": 25,
+  "volume_db": 0,
+  "loudness": -10.6,
+  "seconds": 0.76
+ },
+ "spitter_death": {
+  "variants": 3,
+  "loop": false,
+  "distance": 35,
+  "volume_db": 0,
+  "loudness": -11.8,
+  "seconds": 2.9
+ },
+ "spitter_footstep": {
+  "variants": 6,
+  "loop": false,
+  "distance": 16,
+  "volume_db": -8,
+  "loudness": -14.7,
+  "seconds": 0.85
+ },
+ "spitter_charge": {
+  "variants": 3,
+  "loop": false,
+  "distance": 45,
+  "volume_db": 0,
+  "loudness": -10.6,
+  "seconds": 1.0
+ },
+ "spitter_spit": {
+  "variants": 4,
+  "loop": false,
+  "distance": 45,
+  "volume_db": 0,
+  "loudness": -10.7,
+  "seconds": 0.52
+ },
+ "acid_splash": {
+  "variants": 4,
+  "loop": false,
+  "distance": 30,
+  "volume_db": 0,
+  "loudness": -14.3,
+  "seconds": 1.1
+ },
+ "acid_sizzle": {
+  "variants": 1,
+  "loop": true,
+  "distance": 14,
+  "volume_db": -10,
+  "loudness": -17.4,
+  "seconds": 4.0
+ },
+ "sac_burst": {
+  "variants": 3,
+  "loop": false,
+  "distance": 60,
+  "volume_db": 0,
+  "loudness": -7.8,
+  "seconds": 1.66
+ },
+ "stalker_click": {
+  "variants": 5,
+  "loop": false,
+  "distance": 60,
+  "volume_db": 0,
+  "loudness": -20.9,
+  "seconds": 4.18
+ },
+ "stalker_idle": {
+  "variants": 4,
+  "loop": false,
+  "distance": 16,
+  "volume_db": -10,
+  "loudness": -12.5,
+  "seconds": 2.14
+ },
+ "stalker_alert": {
+  "variants": 3,
+  "loop": false,
+  "distance": 50,
+  "volume_db": 0,
+  "loudness": -10.0,
+  "seconds": 1.6
+ },
+ "stalker_attack": {
+  "variants": 4,
+  "loop": false,
+  "distance": 40,
+  "volume_db": 0,
+  "loudness": -9.8,
+  "seconds": 0.8
+ },
+ "stalker_hurt": {
+  "variants": 4,
+  "loop": false,
+  "distance": 35,
+  "volume_db": 0,
+  "loudness": -10.0,
+  "seconds": 0.63
+ },
+ "stalker_death": {
+  "variants": 2,
+  "loop": false,
+  "distance": 45,
+  "volume_db": 0,
+  "loudness": -9.8,
+  "seconds": 3.81
+ },
+ "stalker_footstep": {
+  "variants": 5,
+  "loop": false,
+  "distance": 9,
+  "volume_db": -20,
+  "loudness": -17.7,
+  "seconds": 0.1
+ },
+ "stalker_scream": {
+  "variants": 3,
+  "loop": false,
+  "distance": 90,
+  "volume_db": 0,
+  "loudness": -9.7,
+  "seconds": 2.6
+ },
+ "warden_idle": {
+  "variants": 4,
+  "loop": false,
+  "distance": 40,
+  "volume_db": -6,
+  "loudness": -11.8,
+  "seconds": 5.69
+ },
+ "warden_alert": {
+  "variants": 3,
+  "loop": false,
+  "distance": 60,
+  "volume_db": 0,
+  "loudness": -12.7,
+  "seconds": 4.28
+ },
+ "warden_attack": {
+  "variants": 4,
+  "loop": false,
+  "distance": 45,
+  "volume_db": 0,
+  "loudness": -9.9,
+  "seconds": 0.9
+ },
+ "warden_hurt": {
+  "variants": 4,
+  "loop": false,
+  "distance": 45,
+  "volume_db": 0,
+  "loudness": -11.3,
+  "seconds": 3.99
+ },
+ "warden_death": {
+  "variants": 2,
+  "loop": false,
+  "distance": 70,
+  "volume_db": 0,
+  "loudness": -14.6,
+  "seconds": 7.22
+ },
+ "warden_footstep": {
+  "variants": 5,
+  "loop": false,
+  "distance": 40,
+  "volume_db": -3,
+  "loudness": -13.8,
+  "seconds": 1.05
+ },
+ "warden_charge": {
+  "variants": 3,
+  "loop": false,
+  "distance": 80,
+  "volume_db": 0,
+  "loudness": -10.1,
+  "seconds": 3.0
+ },
+ "warden_song": {
+  "variants": 3,
+  "loop": false,
+  "distance": 120,
+  "volume_db": -4,
+  "loudness": -11.5,
+  "seconds": 15.5
+ },
+ "foreman_idle": {
+  "variants": 3,
+  "loop": false,
+  "distance": 45,
+  "volume_db": -4,
+  "loudness": -14.7,
+  "seconds": 2.6
+ },
+ "foreman_alert": {
+  "variants": 2,
+  "loop": false,
+  "distance": 90,
+  "volume_db": 0,
+  "loudness": -10.8,
+  "seconds": 2.92
+ },
+ "foreman_attack": {
+  "variants": 4,
+  "loop": false,
+  "distance": 60,
+  "volume_db": 0,
+  "loudness": -9.8,
+  "seconds": 0.9
+ },
+ "foreman_hurt": {
+  "variants": 3,
+  "loop": false,
+  "distance": 60,
+  "volume_db": 0,
+  "loudness": -9.8,
+  "seconds": 0.69
+ },
+ "foreman_death": {
+  "variants": 1,
+  "loop": false,
+  "distance": 120,
+  "volume_db": 0,
+  "loudness": -14.2,
+  "seconds": 7.87
+ },
+ "foreman_step": {
+  "variants": 5,
+  "loop": false,
+  "distance": 70,
+  "volume_db": 0,
+  "loudness": -15.4,
+  "seconds": 0.92
+ },
+ "foreman_footstep": {
+  "variants": 5,
+  "loop": false,
+  "distance": 70,
+  "volume_db": 0,
+  "loudness": -14.8,
+  "seconds": 0.92
+ },
+ "foreman_saw": {
+  "variants": 1,
+  "loop": true,
+  "distance": 60,
+  "volume_db": -3,
+  "loudness": -10.7,
+  "seconds": 3.0
+ },
+ "brood_idle": {
+  "variants": 3,
+  "loop": false,
+  "distance": 70,
+  "volume_db": -4,
+  "loudness": -12.2,
+  "seconds": 5.0
+ },
+ "brood_alert": {
+  "variants": 2,
+  "loop": false,
+  "distance": 100,
+  "volume_db": 0,
+  "loudness": -10.9,
+  "seconds": 3.81
+ },
+ "brood_attack": {
+  "variants": 4,
+  "loop": false,
+  "distance": 70,
+  "volume_db": 0,
+  "loudness": -9.7,
+  "seconds": 1.71
+ },
+ "brood_hurt": {
+  "variants": 4,
+  "loop": false,
+  "distance": 70,
+  "volume_db": 0,
+  "loudness": -10.6,
+  "seconds": 1.09
+ },
+ "brood_death": {
+  "variants": 1,
+  "loop": false,
+  "distance": 150,
+  "volume_db": 0,
+  "loudness": -12.4,
+  "seconds": 10.45
+ },
+ "brood_footstep": {
+  "variants": 4,
+  "loop": false,
+  "distance": 60,
+  "volume_db": 0,
+  "loudness": -11.1,
+  "seconds": 1.38
+ },
+ "brood_roar": {
+  "variants": 2,
+  "loop": false,
+  "distance": 200,
+  "volume_db": 0,
+  "loudness": -11.6,
+  "seconds": 7.1
+ },
+ "brood_birth": {
+  "variants": 3,
+  "loop": false,
+  "distance": 60,
+  "volume_db": 0,
+  "loudness": -9.7,
+  "seconds": 3.61
+ },
+ "gib": {
+  "variants": 5,
+  "loop": false,
+  "distance": 30,
+  "volume_db": 0,
+  "loudness": -9.0,
+  "seconds": 1.66
+ },
+ "bone_crack": {
+  "variants": 5,
+  "loop": false,
+  "distance": 20,
+  "volume_db": 0,
+  "loudness": -12.6,
+  "seconds": 0.81
+ },
+ "blood_splat": {
+  "variants": 5,
+  "loop": false,
+  "distance": 15,
+  "volume_db": -6,
+  "loudness": -13.4,
+  "seconds": 0.68
+ },
+ "thump_far": {
+  "variants": 3,
+  "loop": false,
+  "distance": 0,
+  "volume_db": -6,
+  "loudness": -16.1,
+  "seconds": 3.65
+ },
+ "thump_mid": {
+  "variants": 3,
+  "loop": false,
+  "distance": 0,
+  "volume_db": -3,
+  "loudness": -16.2,
+  "seconds": 3.69
+ },
+ "thump_near": {
+  "variants": 3,
+  "loop": false,
+  "distance": 0,
+  "volume_db": 0,
+  "loudness": -15.2,
+  "seconds": 3.44
+ },
+ "door_open": {
+  "variants": 3,
+  "loop": false,
+  "distance": 30,
+  "volume_db": 0,
+  "loudness": -14.5,
+  "seconds": 2.52
+ },
+ "door_close": {
+  "variants": 3,
+  "loop": false,
+  "distance": 35,
+  "volume_db": 0,
+  "loudness": -12.0,
+  "seconds": 2.31
+ },
+ "blast_door": {
+  "variants": 2,
+  "loop": false,
+  "distance": 80,
+  "volume_db": 0,
+  "loudness": -13.9,
+  "seconds": 8.56
+ },
+ "switch": {
+  "variants": 4,
+  "loop": false,
+  "distance": 12,
+  "volume_db": -6,
+  "loudness": -18.7,
+  "seconds": 0.3
+ },
+ "power_up": {
+  "variants": 1,
+  "loop": false,
+  "distance": 0,
+  "volume_db": 0,
+  "loudness": -11.0,
+  "seconds": 8.26
+ },
+ "power_down": {
+  "variants": 1,
+  "loop": false,
+  "distance": 0,
+  "volume_db": 0,
+  "loudness": -13.2,
+  "seconds": 4.15
+ },
+ "lift_loop": {
+  "variants": 1,
+  "loop": true,
+  "distance": 45,
+  "volume_db": -4,
+  "loudness": -14.8,
+  "seconds": 6.0
+ },
+ "lift_stop": {
+  "variants": 2,
+  "loop": false,
+  "distance": 50,
+  "volume_db": 0,
+  "loudness": -13.0,
+  "seconds": 2.38
+ },
+ "pipe_burst": {
+  "variants": 3,
+  "loop": false,
+  "distance": 50,
+  "volume_db": 0,
+  "loudness": -12.8,
+  "seconds": 1.82
+ },
+ "steam": {
+  "variants": 1,
+  "loop": true,
+  "distance": 25,
+  "volume_db": -10,
+  "loudness": -12.2,
+  "seconds": 5.0
+ },
+ "drip": {
+  "variants": 6,
+  "loop": false,
+  "distance": 14,
+  "volume_db": -10,
+  "loudness": -15.3,
+  "seconds": 2.3
+ },
+ "metal_groan": {
+  "variants": 5,
+  "loop": false,
+  "distance": 60,
+  "volume_db": -4,
+  "loudness": -14.3,
+  "seconds": 6.87
+ },
+ "distant_knock": {
+  "variants": 4,
+  "loop": false,
+  "distance": 0,
+  "volume_db": -6,
+  "loudness": -16.0,
+  "seconds": 5.15
+ },
+ "rockfall": {
+  "variants": 3,
+  "loop": false,
+  "distance": 70,
+  "volume_db": 0,
+  "loudness": -13.2,
+  "seconds": 5.13
+ },
+ "explosion": {
+  "variants": 4,
+  "loop": false,
+  "distance": 120,
+  "volume_db": 0,
+  "loudness": -10.9,
+  "seconds": 3.6
+ },
+ "barrel_hiss": {
+  "variants": 2,
+  "loop": false,
+  "distance": 40,
+  "volume_db": 0,
+  "loudness": -13.7,
+  "seconds": 1.6
+ },
+ "pickup": {
+  "variants": 3,
+  "loop": false,
+  "distance": 10,
+  "volume_db": -6,
+  "loudness": -19.8,
+  "seconds": 0.51
+ },
+ "pickup_amber": {
+  "variants": 4,
+  "loop": false,
+  "distance": 12,
+  "volume_db": -6,
+  "loudness": -10.9,
+  "seconds": 1.9
+ },
+ "log_open": {
+  "variants": 2,
+  "loop": false,
+  "distance": 0,
+  "volume_db": -8,
+  "loudness": -17.8,
+  "seconds": 1.1
+ },
+ "bench_upgrade": {
+  "variants": 2,
+  "loop": false,
+  "distance": 20,
+  "volume_db": 0,
+  "loudness": -15.1,
+  "seconds": 4.2
+ },
+ "ui_move": {
+  "variants": 3,
+  "loop": false,
+  "distance": 0,
+  "volume_db": -14,
+  "loudness": -24.8,
+  "seconds": 0.04
+ },
+ "ui_accept": {
+  "variants": 1,
+  "loop": false,
+  "distance": 0,
+  "volume_db": -9,
+  "loudness": -13.2,
+  "seconds": 0.5
+ },
+ "ui_back": {
+  "variants": 1,
+  "loop": false,
+  "distance": 0,
+  "volume_db": -10,
+  "loudness": -12.7,
+  "seconds": 0.58
+ },
+ "checkpoint": {
+  "variants": 1,
+  "loop": false,
+  "distance": 0,
+  "volume_db": -6,
+  "loudness": -13.0,
+  "seconds": 3.4
+ },
+ "secret": {
+  "variants": 1,
+  "loop": false,
+  "distance": 0,
+  "volume_db": -5,
+  "loudness": -11.2,
+  "seconds": 5.0
+ },
+ "objective": {
+  "variants": 1,
+  "loop": false,
+  "distance": 0,
+  "volume_db": -7,
+  "loudness": -13.0,
+  "seconds": 2.6
+ },
+ "thunder": {
+  "variants": 4,
+  "loop": false,
+  "distance": 0,
+  "volume_db": -2,
+  "loudness": -13.5,
+  "seconds": 9.0
+ },
+ "amb_body": {
+  "variants": 1,
+  "loop": true,
+  "distance": 0,
+  "volume_db": 0,
+  "loudness": -30.0,
+  "seconds": 72.0
+ },
+ "amb_cistern": {
+  "variants": 1,
+  "loop": true,
+  "distance": 0,
+  "volume_db": 0,
+  "loudness": -30.1,
+  "seconds": 72.0
+ },
+ "amb_heart": {
+  "variants": 1,
+  "loop": true,
+  "distance": 0,
+  "volume_db": 0,
+  "loudness": -30.1,
+  "seconds": 72.0
+ },
+ "amb_mine": {
+  "variants": 1,
+  "loop": true,
+  "distance": 0,
+  "volume_db": 0,
+  "loudness": -30.1,
+  "seconds": 72.0
+ },
+ "amb_shaft": {
+  "variants": 1,
+  "loop": true,
+  "distance": 0,
+  "volume_db": 0,
+  "loudness": -30.1,
+  "seconds": 72.0
+ },
+ "amb_station": {
+  "variants": 1,
+  "loop": true,
+  "distance": 0,
+  "volume_db": 0,
+  "loudness": -30.1,
+  "seconds": 72.0
+ },
+ "amb_storm": {
+  "variants": 1,
+  "loop": true,
+  "distance": 0,
+  "volume_db": 0,
+  "loudness": -30.1,
+  "seconds": 72.0
+ },
+ "boss_brood": {
+  "variants": 1,
+  "loop": true,
+  "distance": 0,
+  "volume_db": 0,
+  "loudness": -17.6,
+  "seconds": 72.0,
+  "bpm": 160,
+  "beats_per_bar": 4
+ },
+ "boss_foreman": {
+  "variants": 1,
+  "loop": true,
+  "distance": 0,
+  "volume_db": 0,
+  "loudness": -17.6,
+  "seconds": 72.0,
+  "bpm": 133.333,
+  "beats_per_bar": 5
+ },
+ "cisterns_calm": {
+  "variants": 1,
+  "loop": true,
+  "distance": 0,
+  "volume_db": 0,
+  "loudness": -22.6,
+  "seconds": 72.0,
+  "bpm": 80,
+  "beats_per_bar": 4
+ },
+ "cisterns_combat": {
+  "variants": 1,
+  "loop": true,
+  "distance": 0,
+  "volume_db": 0,
+  "loudness": -18.1,
+  "seconds": 72.0,
+  "bpm": 80,
+  "beats_per_bar": 4
+ },
+ "cisterns_tense": {
+  "variants": 1,
+  "loop": true,
+  "distance": 0,
+  "volume_db": 0,
+  "loudness": -20.5,
+  "seconds": 72.0,
+  "bpm": 80,
+  "beats_per_bar": 4
+ },
+ "death_sting": {
+  "variants": 1,
+  "loop": false,
+  "distance": 0,
+  "volume_db": 0,
+  "loudness": -19.1,
+  "seconds": 8.5
+ },
+ "ending": {
+  "variants": 1,
+  "loop": false,
+  "distance": 0,
+  "volume_db": 0,
+  "loudness": -21.0,
+  "seconds": 122.0,
+  "bpm": 80,
+  "beats_per_bar": 4
+ },
+ "engine_calm": {
+  "variants": 1,
+  "loop": true,
+  "distance": 0,
+  "volume_db": 0,
+  "loudness": -22.5,
+  "seconds": 72.0,
+  "bpm": 120,
+  "beats_per_bar": 6
+ },
+ "engine_combat": {
+  "variants": 1,
+  "loop": true,
+  "distance": 0,
+  "volume_db": 0,
+  "loudness": -18.1,
+  "seconds": 72.0,
+  "bpm": 120,
+  "beats_per_bar": 6
+ },
+ "engine_tense": {
+  "variants": 1,
+  "loop": true,
+  "distance": 0,
+  "volume_db": 0,
+  "loudness": -20.5,
+  "seconds": 72.0,
+  "bpm": 120,
+  "beats_per_bar": 6
+ },
+ "fever_calm": {
+  "variants": 1,
+  "loop": true,
+  "distance": 0,
+  "volume_db": 0,
+  "loudness": -22.6,
+  "seconds": 72.0,
+  "bpm": 93.333,
+  "beats_per_bar": 7
+ },
+ "fever_combat": {
+  "variants": 1,
+  "loop": true,
+  "distance": 0,
+  "volume_db": 0,
+  "loudness": -18.1,
+  "seconds": 72.0,
+  "bpm": 93.333,
+  "beats_per_bar": 7
+ },
+ "fever_tense": {
+  "variants": 1,
+  "loop": true,
+  "distance": 0,
+  "volume_db": 0,
+  "loudness": -20.6,
+  "seconds": 72.0,
+  "bpm": 93.333,
+  "beats_per_bar": 7
+ },
+ "reveal": {
+  "variants": 1,
+  "loop": false,
+  "distance": 0,
+  "volume_db": 0,
+  "loudness": -20.5,
+  "seconds": 94.0,
+  "bpm": 80,
+  "beats_per_bar": 4
+ },
+ "station_calm": {
+  "variants": 1,
+  "loop": true,
+  "distance": 0,
+  "volume_db": 0,
+  "loudness": -22.5,
+  "seconds": 72.0,
+  "bpm": 80,
+  "beats_per_bar": 4
+ },
+ "station_combat": {
+  "variants": 1,
+  "loop": true,
+  "distance": 0,
+  "volume_db": 0,
+  "loudness": -18.1,
+  "seconds": 72.0,
+  "bpm": 80,
+  "beats_per_bar": 4
+ },
+ "station_tense": {
+  "variants": 1,
+  "loop": true,
+  "distance": 0,
+  "volume_db": 0,
+  "loudness": -20.5,
+  "seconds": 72.0,
+  "bpm": 80,
+  "beats_per_bar": 4
+ },
+ "title": {
+  "variants": 1,
+  "loop": true,
+  "distance": 0,
+  "volume_db": 0,
+  "loudness": -21.1,
+  "seconds": 90.0,
+  "bpm": 80,
+  "beats_per_bar": 4
+ },
+ "victory_sting": {
+  "variants": 1,
+  "loop": false,
+  "distance": 0,
+  "volume_db": 0,
+  "loudness": -19.0,
+  "seconds": 10.0
+ },
+ "workings_calm": {
+  "variants": 1,
+  "loop": true,
+  "distance": 0,
+  "volume_db": 0,
+  "loudness": -22.6,
+  "seconds": 72.0,
+  "bpm": 106.667,
+  "beats_per_bar": 4
+ },
+ "workings_combat": {
+  "variants": 1,
+  "loop": true,
+  "distance": 0,
+  "volume_db": 0,
+  "loudness": -18.1,
+  "seconds": 72.0,
+  "bpm": 106.667,
+  "beats_per_bar": 4
+ },
+ "workings_tense": {
+  "variants": 1,
+  "loop": true,
+  "distance": 0,
+  "volume_db": 0,
+  "loudness": -20.6,
+  "seconds": 72.0,
+  "bpm": 106.667,
+  "beats_per_bar": 4
+ }
+}

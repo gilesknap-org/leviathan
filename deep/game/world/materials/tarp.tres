@@ -1,0 +1,33 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_mxxag"]
+[ext_resource type="Texture2D" path="res://world/textures/fabric/albedo.webp" id="2_ke5iy"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_oe3s5"]
+[ext_resource type="Texture2D" path="res://world/textures/fabric/nrh.webp" id="4_no5ed"]
+
+[resource]
+resource_name = "tarp"
+render_priority = 0
+shader = ExtResource("1_mxxag")
+shader_parameter/albedo_map = ExtResource("2_ke5iy")
+shader_parameter/nrh_map = ExtResource("4_no5ed")
+shader_parameter/noise = ExtResource("3_oe3s5")
+shader_parameter/tint = Color(0.23921569, 0.33333334, 0.3764706, 1)
+shader_parameter/albedo_mix = null
+shader_parameter/scale = 1.0
+shader_parameter/relief = 0.5
+shader_parameter/metallic = null
+shader_parameter/roughness = 0.5
+shader_parameter/rough_map = null
+shader_parameter/wear = 0.0
+shader_parameter/under = null
+shader_parameter/under_metal = null
+shader_parameter/chips = 0.0
+shader_parameter/grime = null
+shader_parameter/grime_color = null
+shader_parameter/streaks = 0.0
+shader_parameter/wetness = 0.3
+shader_parameter/tile = null
+shader_parameter/grout = null
+shader_parameter/local_space = null
+shader_parameter/no_colors = null

@@ -1,0 +1,390 @@
+extends Node
+# The tests behind playtest.gd. Each puts the player somewhere, holds keys like a person would and says how it went.
+
+const SCENE := "res://levels/l4_fever/l4_fever.tscn"
+var level: Level
+var p: Player
+var keys := {}
+var options := {}
+
+func run(names: PackedStringArray) -> void:
+	Settings.volatile = true
+	SaveFile.path = "user://l4_playtest.json"
+	for word in names:
+		if word.contains("="):
+			options[word.get_slice("=", 0)] = word.get_slice("=", 1)
+	for id in names:
+		if id.contains("="):
+			continue
+		SaveFile.erase()
+		Game.flags = {}
+		Game.checkpoint_id = ""
+		Game.level_states = {}
+		Game.loadout = Loadout.from_dict({weapons = ["spanner", "rivet_gun", "breacher", "arc_lance", "grapple"], loaded = {rivet_gun = 12, breacher = 2, arc_lance = 100}, reserve = {rivets = 60, shells = 16}, injectors = 3, flares = 4})
+		level = load(SCENE).instantiate()
+		add_child(level)
+		for i in 6:
+			await get_tree().physics_frame
+		p = level.player
+		p.invulnerable = true
+		print("== ", id)
+		await call(id)
+		release()
+		level.queue_free()
+		await get_tree().process_frame
+
+func put(at: Vector3, yaw := 0.0) -> void:
+	p.global_position = at
+	p.velocity = Vector3.ZERO
+	p.view.set_facing(deg_to_rad(yaw), 0.0)
+	p.reset_physics_interpolation()
+
+func look(to: Vector3) -> void:
+	var d := to - p.global_position
+	p.view.set_facing(atan2(-d.x, -d.z), 0.0)
+
+func key(id: String, on: bool) -> void:
+	if keys.get(id, false) == on:
+		return
+	keys[id] = on
+	var e := InputEventKey.new()
+	e.physical_keycode = Bot.KEYS[id]
+	e.keycode = Bot.KEYS[id]
+	e.pressed = on
+	Input.parse_input_event(e)
+
+func tap(id: String) -> void:
+	key(id, true)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	key(id, false)
+
+func release() -> void:
+	for id: String in keys.keys():
+		key(id, false)
+
+func step(n := 1) -> void:
+	for i in n:
+		await get_tree().physics_frame
+
+func say(what: String) -> void:
+	print("%6.1f s  %s  at (%.1f, %.1f, %.1f)" % [WorldFx.current.time, what, p.global_position.x, p.global_position.y, p.global_position.z])
+
+## Ride the updraught from the edge of the pit; where does it put you?
+func updraught() -> void:
+	for way: Array in [["south", 180.0], ["west", 270.0], ["east", 90.0], ["north", 0.0]]:
+		WorldFx.current.time = 24.0        # the breath in has begun
+		put(Vector3(0, -13.8, 0), -way[1])
+		await step(20)
+		var top := -99.0
+		await tap("jump")
+		for i in 60 * 14:
+			await step()
+			if i % 30 == 0 and p.motor.on_ground and p.global_position.y < -10:
+				tap("jump")
+			top = maxf(top, p.global_position.y)
+			if p.global_position.y > 12.0:
+				key("forward", true)
+			if p.motor.on_ground and p.global_position.y > -5.0:
+				break
+		release()
+		say("updraught %s: top %.1f, landed %s" % [way[0], top, p.motor.on_ground])
+		await step(5)
+
+## Sprint jump each gallery gap with the wind, then in still air.
+func gaps() -> void:
+	for t: Array in [["with the wind", 1.0], ["still", 6.75], ["against", 13.5]]:
+		for gap: Array in [["S to W", 236.0, 257.0], ["W to N", 316.0, 337.0], ["N to E", 38.0, 58.0], ["E to S", 102.0, 150.0]]:
+			WorldFx.current.time = t[1]
+			var a := deg_to_rad(gap[1] - 13.0)
+			var r := 27.6
+			put(Vector3(sin(a) * r, 9.8, -cos(a) * r))
+			await step(3)
+			key("sprint", true)
+			key("forward", true)
+			var jumped := false
+			var done := ""
+			for i in 60 * 5:
+				var now := rad_to_deg(atan2(p.global_position.x, -p.global_position.z))
+				now = fposmod(now, 360.0)
+				var next := deg_to_rad(now + (10.0 if not jumped else 14.0))
+				look(Vector3(sin(next) * r, 0, -cos(next) * r))
+				var from: float = fposmod(gap[1], 360.0)
+				if not jumped and now > from - 1.2 and now < from + 6.0:
+					jumped = true
+					tap("jump")
+				await step()
+				if p.global_position.y < 7.5:
+					done = "fell %.0f degrees short" % fposmod(gap[2] - now, 360.0)
+					break
+				if jumped and i > 20 and now > fposmod(gap[2], 360.0) and p.motor.on_ground and p.global_position.y > 9.0:
+					done = "landed"
+					break
+			release()
+			print("   %-14s %-7s %s" % [t[0], gap[0], done if done else "neither"])
+
+## Ride a clot from the dock, leaning left or right at the forks.
+func ride() -> void:
+	var canal: FeverCanal = level.find_child("Canal", true, false)
+	canal.entered.connect(func(b: String) -> void: say("into " + b))
+	for lean: float in [-1.0, 1.0]:
+		var c := canal.rafts[0] if lean < 0 else canal.rafts[1]
+		c.branch = "spring"; c.orbit = -1.0; c.along = canal.dock_at; c._here = c._goal(); c.position = c._here
+		await step(4)
+		put(c.global_position + Vector3(0, 0.6, 0))
+		await step(30)
+		say("aboard: %s" % c.riding())
+		var worst := 0.0
+		for i in 60 * 90:
+			var right := canal.at(c.branch, c.along)[1].cross(Vector3.UP) if c.orbit < 0.0 else Vector3.RIGHT
+			var want := c.global_position + right * lean * 0.8
+			var off := (want - p.global_position) * Vector3(1, 0, 1)
+			look(want)
+			key("forward", off.length() > 0.4)
+			await step()
+			worst = maxf(worst, ((p.global_position - c.global_position) * Vector3(1, 0, 1)).length())
+			if p.global_position.y < c.global_position.y - 0.3:
+				say("fell in (%s %.0f)" % [c.branch, c.along])
+				break
+			if c.orbit >= 0.0:
+				say("in the basin after %.0f s, furthest from the middle %.1f m" % [i / 60.0, worst])
+				break
+		release()
+
+# ---- the whole level -----------------------------------------------------
+
+## name, where to go, then what to do there: a flag to wait for, "node X" (feeders, then burn), "ride", or nothing.
+const ROUTE := [
+	["court", Vector3(0, 9.5, 74), "warden_truce"],
+	["balcony", Vector3(0, 9.5, 27), "l4_hub"],
+	["hall floor", Vector3(6, 0, 12), ""],
+	["relay", Vector3(35, 0, 20), ""],
+	["garden floor", Vector3(-60, -1, 6), ""],
+	["garden shelf", Vector3(-50, 10.5, 2), ""],
+	["garden top", Vector3(-59, 26, 16.8), "node GardenNode"],
+	["slide", Vector3(-24, 9.6, 12.5), ""],
+	["dock", Vector3(49, -2.9, 9), "ride"],
+	["basin", Vector3(20.5, -5.2, -62), "node CanalNode"],
+	["hall again", Vector3(18, 0, -18), ""],
+	["nursery", Vector3(-30, -15, -58), ""],
+	["nerve", Vector3(-41, -14.2, -94), "puzzle"],
+	["hold", Vector3(3, 0, 8), "l4_gate"],
+	["wound", Vector3(4, 0, -56), "l4_bore"],
+	["bore 1", Vector3(6.5, -1.2, -94), ""],
+	["bore 2", Vector3(-3, -3.8, -145), ""],
+	["bore 3", Vector3(-4, -7, -212), ""],
+	["end", Vector3(0, -8.9, -248), "finished"],
+]
+
+var bot: Bot
+var clock := 0.0
+var hurt := 0.0
+var last := 100.0
+var moved := 0
+
+func walk() -> void:
+	p.invulnerable = not options.has("mortal")
+	p.health_changed.connect(func(v: float) -> void: hurt += maxf(last - v, 0.0); last = v)
+	p.died.connect(func(hit: Hit) -> void: print("DIED   %5.0f s at %s by %s" % [clock, p.global_position.snapped(Vector3.ONE * 0.1), hit.source.name if is_instance_valid(hit.source) else hit.kind]))
+	Story.cutscene_started.connect(func(id: StringName) -> void: print("       %5.0f s cutscene %s" % [clock, id]))
+	for zone: EncounterZone in level.find_children("*", "EncounterZone", true, false):
+		zone.started.connect(func() -> void: print("       %5.0f s fight %s" % [clock, zone.name]); _supply())
+		zone.completed.connect(func() -> void: print("       %5.0f s won %s, hurt so far %d, rivets %s, shells %s" % [clock, zone.name, hurt, Game.loadout.reserve.get("rivets", 0), Game.loadout.reserve.get("shells", 0)]))
+	bot = Bot.new()
+	bot.setup(p, StringName(options.get("skill", "competent")), int(options.get("seed", 1)))
+	add_child(bot)
+	var first := int(options.get("from", 0))
+	for i in ROUTE.size():
+		var r: Array = ROUTE[i]
+		if i < first:
+			_grant(r)
+			continue
+		if i == first and i:
+			put(ROUTE[i - 1][1] + Vector3.UP * 0.3)
+			await step(10)
+		await _go(r[0], r[1], 130.0)
+		await _do(r)
+		if not p.alive:
+			break
+		print("STEP   %5.0f s %s, wardens %d" % [clock, r[0], (level as Node).escort.living().size()])
+		if i == int(options.get("to", 99)):
+			break
+	print("WALK   %.0f s, hurt %d, moved by hand %d times, finished %s, secrets %s" % [clock, hurt, moved, level.finished, level.secrets()])
+	bot.queue_free()
+
+## The bot has no eye for pickups off its path; it gets what a player would have found by now.
+func _supply() -> void:
+	Game.loadout.reserve["rivets"] = maxi(Game.loadout.reserve.get("rivets", 0), 36)
+	Game.loadout.reserve["shells"] = maxi(Game.loadout.reserve.get("shells", 0), 8)
+
+func _tick() -> void:
+	await get_tree().physics_frame
+	clock += 1.0 / Engine.physics_ticks_per_second
+
+func _grant(r: Array) -> void:
+	if r[2].begins_with("node "):
+		(level.find_child(r[2].substr(5), true, false) as FeverNode).burn()
+	elif r[2] == "puzzle":
+		Game.set_flag(&"puzzle_rhythm")
+	elif r[2] and r[2] not in ["ride", "finished"]:
+		Game.set_flag(StringName(r[2]))
+
+func _go(id: String, to: Vector3, limit: float) -> void:
+	bot.active = true
+	bot.goal = to
+	var best := INF
+	var stuck := 0.0
+	var time := 0.0
+	while p.alive:
+		await _tick()
+		var delta := 1.0 / Engine.physics_ticks_per_second
+		if Story.in_cutscene:
+			continue
+		time += delta
+		var left := p.global_position.distance_to(to)
+		if left < 2.4 and (not Game.in_combat() or time > limit):
+			return
+		if left < best - 0.3 or Game.in_combat():
+			best = minf(best, left)
+			stuck = 0.0
+		stuck += delta
+		if stuck > 3.0 and fmod(stuck, 1.5) < delta:
+			bot.tap("jump")
+		if stuck > 14.0 or time > limit:
+			moved += 1
+			print("MOVED  %5.0f s from %s, %.1f m short of %s%s" % [clock, p.global_position.snapped(Vector3.ONE * 0.1), left, id, ", in combat: %s" % [_foes()] if Game.in_combat() else ""])
+			for e: Enemy in get_tree().get_nodes_in_group(&"enemy"):
+				if e.alive and e.is_hunting() and e.hostile_to_player():
+					e.take_hit(Hit.make(9999.0, &"blast", null, e.global_position, Vector3.UP))
+			put(to + Vector3.UP * 0.3)
+			await step(20)
+			return
+
+func _foes() -> Array:
+	return get_tree().get_nodes_in_group(&"enemy").filter(func(e: Enemy) -> bool: return e.alive and e.is_hunting() and e.hostile_to_player()).map(func(e: Enemy) -> String: return "%s %s" % [e.name, e.global_position.snapped(Vector3.ONE)])
+
+func _do(r: Array) -> void:
+	var what: String = r[2]
+	if what == "":
+		return
+	if what == "puzzle":
+		Game.set_flag(&"puzzle_rhythm")          # the puzzle has tests of its own
+		return
+	if what == "ride":
+		await _ride_home()
+		return
+	if what.begins_with("node "):
+		await _burn(level.find_child(what.substr(5), true, false), r[1])
+		return
+	var time := 0.0
+	while time < 200.0 and p.alive:
+		if level.finished if what == "finished" else bool(Game.flag(StringName(what))):
+			return
+		time += 1.0 / Engine.physics_ticks_per_second
+		await _tick()
+	print("NEVER  %s after %.0f s, foes %s" % [what, time, _foes()])
+	if what != "finished":
+		Game.set_flag(StringName(what))
+	moved += 1
+
+func _burn(node: FeverNode, stand: Vector3) -> void:
+	for f: FeverFeeder in node._mine():
+		var at := f.global_position + f.global_basis.y * f.radius
+		# Where on the floor round here can it be seen from?
+		var from := Vector3.INF
+		for tries in 160:
+			var q := NavigationServer3D.map_get_closest_point(p.get_world_3d().navigation_map, stand + Vector3(randf_range(-20, 20), randf_range(-26, 6), randf_range(-20, 20)))
+			var ray := p.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(q + Vector3.UP * 1.6, at, Layers.WORLD))
+			if q.distance_to(at) < 32.0 and (not ray or ray.collider == f) and (from == Vector3.INF or q.distance_to(p.global_position) < from.distance_to(p.global_position)):
+				from = q
+		if from == Vector3.INF:
+			print("BLIND  no place to shoot %s at %s from" % [f.name, at.snapped(Vector3.ONE * 0.1)])
+			f.smash()
+			continue
+		await _go(f.name, from, 90.0)
+		var shots := 0
+		while is_instance_valid(f) and f.health > 0.0 and shots < 25 and p.alive:
+			if Game.in_combat():
+				bot.active = true
+				await _tick()
+				continue
+			bot.active = false
+			var d := at - p.view.aim_origin()
+			p.view.set_facing(atan2(-d.x, -d.z), atan2(d.y, Vector2(d.x, d.z).length()))
+			await _tick()
+			_supply()
+			bot._mouse(MOUSE_BUTTON_LEFT, true)
+			await _tick()
+			await _tick()
+			bot._mouse(MOUSE_BUTTON_LEFT, false)
+			for k in 18:
+				await _tick()
+			if p.arsenal.loaded() == 0:
+				bot._key("reload", true)
+				await _tick()
+				bot._key("reload", false)
+				for k in 130:
+					await _tick()
+			shots += 1
+		print("SHOT   %5.0f s %s with %d from %s" % [clock, f.name if is_instance_valid(f) else "feeder", shots, p.global_position.snapped(Vector3.ONE * 0.1)])
+		if is_instance_valid(f) and f.health > 0.0:
+			f.smash()
+			moved += 1
+	await _go("the node", stand, 120.0)
+	await step(80)
+	bot.active = false
+	var use: Interactable = node.get_node("Use")
+	var time := 0.0
+	while not Game.flag(node.flag) and time < 40.0 and p.alive:
+		time += 1.0 / Engine.physics_ticks_per_second
+		var d := use.use_point() - p.view.aim_origin()
+		p.view.set_facing(atan2(-d.x, -d.z), atan2(d.y, Vector2(d.x, d.z).length()))
+		key("use", true)
+		key("forward", p.global_position.distance_to(use.global_position) > 2.6)
+		await _tick()
+	release()
+	bot.active = true
+	print("BURNT  %5.0f s %s %s" % [clock, node.name, Game.flag(node.flag)])
+	if not Game.flag(node.flag):
+		moved += 1
+		node.burn()
+
+func _ride_home() -> void:
+	bot.active = false
+	var canal: FeverCanal = level.find_child("Canal", true, false)
+	var c: FeverClot
+	var time := 0.0
+	# Wait for one to rest at the dock, then hop on
+	while time < 60.0:
+		time += 1.0 / Engine.physics_ticks_per_second
+		await _tick()
+		for r in canal.rafts:
+			if r.branch == "spring" and r.orbit < 0.0 and absf(r.along - canal.dock_at) < 0.8:
+				c = r
+		if c:
+			break
+	if not c:
+		print("RIDE   no clot came to the dock")
+		return
+	for i in 60 * 12:
+		look(c.global_position)
+		var gap := ((c.global_position - p.global_position) * Vector3(1, 0, 1)).length()
+		key("sprint", true)
+		key("forward", gap > 0.5)
+		if i % 40 == 0 and gap > 1.0 and gap < 5.5 or i % 60 == 30:
+			if gap > 1.0:
+				tap("jump")
+		await _tick()
+		if c.riding():
+			break
+	key("sprint", false)
+	print("RIDE   %5.0f s aboard %s" % [clock, c.riding()])
+	for i in 60 * 120:
+		look(c.global_position)
+		key("forward", ((c.global_position - p.global_position) * Vector3(1, 0, 1)).length() > 0.5)
+		await _tick()
+		if c.orbit >= 0.0:
+			break
+	print("RIDE   %5.0f s at %s, clot %s" % [clock, p.global_position.snapped(Vector3.ONE * 0.1), c.branch])
+	release()
+	bot.active = true

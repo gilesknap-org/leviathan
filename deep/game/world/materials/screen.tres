@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/emissive.gdshader" id="1_4ynvy"]
+[ext_resource type="Texture2D" path="res://world/textures/signs/screen.webp" id="2_a65bl"]
+
+[resource]
+resource_name = "screen"
+render_priority = 0
+shader = ExtResource("1_4ynvy")
+shader_parameter/picture = ExtResource("2_a65bl")
+shader_parameter/tint = Color(1, 1, 1, 1)
+shader_parameter/off_color = null
+shader_parameter/energy = 1.5
+shader_parameter/flicker = null

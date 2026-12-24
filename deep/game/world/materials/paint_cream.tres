@@ -1,0 +1,33 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_5evxf"]
+[ext_resource type="Texture2D" path="res://world/textures/paint/albedo.webp" id="2_21qc0"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_qh8ak"]
+[ext_resource type="Texture2D" path="res://world/textures/paint/nrh.webp" id="4_e3k0c"]
+
+[resource]
+resource_name = "paint_cream"
+render_priority = 0
+shader = ExtResource("1_5evxf")
+shader_parameter/albedo_map = ExtResource("2_21qc0")
+shader_parameter/nrh_map = ExtResource("4_e3k0c")
+shader_parameter/noise = ExtResource("3_qh8ak")
+shader_parameter/tint = Color(0.7137255, 0.6745098, 0.5647059, 1)
+shader_parameter/albedo_mix = null
+shader_parameter/scale = null
+shader_parameter/relief = null
+shader_parameter/metallic = null
+shader_parameter/roughness = null
+shader_parameter/rough_map = null
+shader_parameter/wear = null
+shader_parameter/under = null
+shader_parameter/under_metal = null
+shader_parameter/chips = null
+shader_parameter/grime = null
+shader_parameter/grime_color = null
+shader_parameter/streaks = null
+shader_parameter/wetness = null
+shader_parameter/tile = null
+shader_parameter/grout = null
+shader_parameter/local_space = null
+shader_parameter/no_colors = null

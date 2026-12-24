@@ -1,0 +1,59 @@
+{
+ "id": "fp_rivet",
+ "fps": 30,
+ "clips": {
+  "idle": {
+   "length": 4.0,
+   "loop": true
+  },
+  "fire": {
+   "length": 0.4,
+   "loop": false,
+   "recoil_peak": 0.034,
+   "recoil_end": 0.3
+  },
+  "fire_empty": {
+   "length": 0.3667,
+   "loop": false,
+   "click": 0.04
+  },
+  "reload": {
+   "length": 1.9333,
+   "loop": false,
+   "latch": 0.23,
+   "drum_out": 0.46,
+   "insert": 1.13,
+   "close": 1.37,
+   "ready": 1.68
+  },
+  "draw": {
+   "length": 0.5333,
+   "loop": false,
+   "ready": 0.4
+  },
+  "holster": {
+   "length": 0.3667,
+   "loop": false
+  },
+  "sprint": {
+   "length": 0.6667,
+   "loop": true
+  },
+  "inspect": {
+   "length": 3.4,
+   "loop": false
+  },
+  "melee": {
+   "length": 0.6333,
+   "loop": false,
+   "contact": 0.21
+  }
+ },
+ "nodes": {
+  "muzzle": "weapon",
+  "eject": "drum"
+ },
+ "magazine": 12,
+ "drum_step_deg": 30,
+ "tris": 31220
+}
