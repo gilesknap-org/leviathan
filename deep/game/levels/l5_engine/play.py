@@ -135,7 +135,7 @@ def three(L):
     fight(L, "FightCrownBack", (-7, 39, -13), (12, 45, 9), trigger=1, start_flag="l5_feed_3", waves=["skitter*4, spitter", "stalker"], next_when_left=1, spawns=[(-4, 40, -10.6, 180, FOOT), (9.4, 40, -11.4, 120, FOOT), (15.5, 40, -30, 160, FOOT)])
     L.node("EngineFeed", (8.6, 41.3, 5.4), -145, name="Feed3", number=3); L.mark("feed 3", 7.4, 40, 4.2); L.log("Tally", -5.4, 41.0, 2.4, *T.TALLY, yaw=-60)
     L.pickup("rivets", -5.4, 40, 6.6, 18); L.pickup("injector", 9.6, 40, -10.8, 1); L.pickup("shells", -5.2, 40, -9.4, 6); L.pickup("amber", 34.4, 31.6, -47.4, 1)
-    L.node("EngineMembrane", (0, 45.4, -36.0), 0, name="RoofSkin", half_width=2.8, half_height=3.1, opens_on="l5_answered")
+    L.node("EngineMembrane", (0, 45.4, -36.0), 0, name="RoofSkin", garden_side=-1.0, half_width=2.8, half_height=3.1, opens_on="l5_answered")
     # The first pump, on the roof of the rig head
     q = rig(38, -2, 0) + (0, 36.9, 0); L.node("GrapplePoint", p3(rig(24, 1.0, 45.0)), name="HookSpan"); L.node("GrapplePoint", p3(rig(33.8, -3.2, 39.6)), name="HookPump"); L.secret("FirstPump", tuple(q - (3.4, 0.2, 3.4)), tuple(q + (3.4, 3, 3.4)), "The first pump", reach=False)
     L.log("PumpPlate", *p3(rig(39.8, -3.6, 38.0)), *T.PLATE, yaw=240, reach=False); L.pickup("amber", *p3(rig(36.4, -4.0, 36.95)), 3, reach=False); L.pickup("injector", *p3(rig(37.5, 2.6, 36.95)), 1, reach=False)

@@ -75,7 +75,7 @@ def lights(L):
     q = at(125, 37, 8); L.light("flood", *p3(q), **aim(q, at(130, 26, 1)), reach=24, energy=9, color=COLD, fog=0.8)
     # Way out: every place in its own colour, warmer and lighter as it climbs
     for p, r, e, c in (((0, 45.6, -39), 9, 2.4, "ffb098"), ((5, 48.2, -55), 9, 2.4, TEAL), ((14, 53, -70), 10, 2.4, TEAL), ((22, 62, -84), 24, 4.0, "ffd2a0"), ((31, 54, -78), 12, 3.0, "40e0d0"), ((12, 54, -92), 12, 2.8, "ff9a70"), ((3, 53.4, -100), 9, 2.2, "a070ff"), ((-12, 60, -114), 10, 2.4, TEAL)): L.light("fill", *p, reach=r, energy=e, color=c)
-    for p, r, e, c in (((-28, 62, -128), 24, 1.8, "ff9a7a"), ((-28, 98, -128), 20, 3.0, "ffe0b0"), ((-55, 86.4, -131), 10, 2.4, TEAL)): L.light("fill", *p, reach=r, energy=e, color=c)
+    for p, r, e, c in (((-28, 62, -128), 24, 1.4, "8a78e0"), ((-28, 98, -128), 20, 3.0, "ffe0b0"), ((-55, 86.4, -131), 10, 2.4, TEAL)): L.light("fill", *p, reach=r, energy=e, color=c)
     L.light("shaft", -28, 103, -128, reach=52, energy=110, angle=16, fog=3, color="ffe0b8", priority=4); L.light("shaft", -80, 122, -132, reach=44, energy=110, angle=17, fog=3, color="bfe4ff", priority=3); L.light("fill", -80, 88, -132, reach=22, energy=3.0, color="40c8e0"); L.light("fill", -80, 108, -132, reach=22, energy=3.0, color="a0d8f0"); L.light("fill", -72.4, 111, -150, reach=10, energy=2.2, color="ffcf9a")
     L.light("fill", -66, 108, -174, reach=20, energy=1.2, color="d89a70"); L.light("fill", -66, 140, -174, reach=22, energy=2.6, color="ffc080"); L.light("shaft", -66, 166, -174, reach=62, energy=130, angle=11, fog=3, color="ffc27a", priority=4)
     for p in (0, 45, 100, 155): 

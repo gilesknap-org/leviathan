@@ -8,6 +8,8 @@ signal opened
 ## Opens by itself when this is set. Empty: opens when the player comes close.
 @export var opens_on := &""
 @export var flag := &""
+## Which way the green place lies, 1 or -1 along Z.
+@export var garden_side := 1.0
 
 var _mat := ShaderMaterial.new()
 var _shape := CollisionShape3D.new()
@@ -37,6 +39,7 @@ func _ready() -> void:
 	m.custom_aabb = AABB(Vector3(-half.x, -half.y, -1), Vector3(half.x * 2, half.y * 2, 2))
 	_mat.shader = load("res://levels/l5_engine/membrane.gdshader")
 	_mat.set_shader_parameter("noise", load("res://world/textures/noise/noise.webp"))
+	_mat.set_shader_parameter("garden", garden_side)
 	m.material_override = _mat
 	m.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	add_child(m)

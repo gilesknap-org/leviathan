@@ -48,6 +48,8 @@ func _start() -> void:
 	words.finished.connect(_said_go)
 	_find_brood()
 	_restore()
+	if viewing:
+		($Play/EndingStage as Node3D).show.call_deferred()
 
 func _restore() -> void:
 	# A restart comes back to before the bore was pulled, or to the way out.
