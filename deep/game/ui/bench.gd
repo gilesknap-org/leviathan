@@ -135,11 +135,13 @@ func _set_model(id: StringName) -> void:
 		c.queue_free()
 	var model := FpModel.new()
 	_stand.add_child(model)
-	model.setup(id)
+	model.setup(id, true)
 	# Centre whatever was built on the turntable.
 	var box := AABB()
 	var first := true
 	for m: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		if not m.visible:
+			continue
 		var part := _stand.global_transform.affine_inverse() * m.global_transform * m.get_aabb()
 		box = part if first else box.merge(part)
 		first = false

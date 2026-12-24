@@ -3,7 +3,7 @@ class_name EnemyModel extends Node3D
 # otherwise a PlaceholderRig. Owns hitboxes, clips, limb loss and the fall of the body.
 
 const DIR := "res://models/creatures/"
-const LOOPS: Array[StringName] = [&"idle", &"walk", &"run", &"cling"]
+const LOOPS: Array[StringName] = [&"idle", &"walk", &"run", &"cling", &"charge_loop"]
 
 var body: Enemy
 var info := {}
@@ -140,7 +140,7 @@ func length(clip: StringName) -> float:
 func contact(clip: StringName) -> float:
 	if info.get(clip) is Dictionary:
 		# A leap is timed to the moment its feet leave the ground, not to where it lands.
-		for key: String in ["takeoff", "launch", "contact"]:
+		for key: String in ["takeoff", "launch", "contact", "tell"]:
 			if info[clip].has(key):
 				return float(info[clip][key])
 	return rig.contact(clip) if rig else length(clip) * 0.45

@@ -206,13 +206,17 @@ func _shoot(delta: float) -> void:
 		tap("melee")
 		_trigger = 0.5
 		return
-	if _trigger > 0.0 or player.arsenal.reloading():
+	if _trigger > 0.0 or player.arsenal.reloading() or _armoured(_target):
 		return
 	var off := player.view.forward().angle_to(to.normalized())
 	if off < atan2(_target.aim_radius() * 1.25, gap) + deg_to_rad(0.6) and gap < (38.0 if player.arsenal.current != &"breacher" else 9.0):
 		_mouse(MOUSE_BUTTON_LEFT, true)
 		_firing = true
 		_trigger = _p.trigger * _rng.randf_range(0.85, 1.35)
+
+## Anyone learns after a few rounds that a charger's front stops them.
+func _armoured(e: Enemy) -> bool:
+	return e is Charger and (e as Charger).dazed <= 0.0 and -player.view.forward().dot(e.forward()) > 0.25
 
 func _move(delta: float) -> void:
 	_strafe_wait -= delta
@@ -227,7 +231,12 @@ func _move(delta: float) -> void:
 		wish += away.normalized() * clampf((_p.range - away.length()) / 4.0, 0.0, 1.6)
 	if is_instance_valid(_target):
 		var to := (_target.global_position - player.global_position) * Vector3(1, 0, 1)
-		wish += to.normalized().cross(Vector3.UP) * _strafe * 0.8
+		if _armoured(_target):
+			# Work round to its back, whichever side is nearer.
+			var side := to.normalized().cross(Vector3.UP)
+			wish = wish * 0.4 + side * (1.2 if side.dot(-_target.forward()) > 0.0 else -1.2) + to.normalized() * (0.5 if to.length() > 5.0 else 0.0)
+		else:
+			wish += to.normalized().cross(Vector3.UP) * _strafe * 0.8
 		if to.length() > 15.0 or not _known.get(_target, {}).get("clear", false):
 			wish += to.normalized() * 0.7
 	elif goal != Vector3.INF:

@@ -3,7 +3,9 @@ class_name PlayerView extends Node3D
 
 const PITCH_LIMIT := 1.5
 const MOUSE := 0.0021
-const PAD_RATE := Vector2(3.6, 2.5)
+const PAD_RATE := Vector2(2.7, 1.9)
+## Held at the edge, the stick speeds up to this over a third of a second.
+const PAD_WIND_UP := 1.9
 
 var player: Player
 var yaw := 0.0
@@ -38,6 +40,8 @@ var _fill := OmniLight3D.new()
 func setup(owner_player: Player) -> void:
 	player = owner_player
 	top_level = true
+	# Going top level keeps the turn of the start marker, which would be added to every look.
+	global_basis = Basis.IDENTITY
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	camera.near = 0.04
 	camera.far = 600.0
@@ -102,10 +106,13 @@ func _look(delta: float) -> void:
 		var stick := Vector2(Input.get_action_raw_strength(&"look_right") - Input.get_action_raw_strength(&"look_left"),
 			Input.get_action_raw_strength(&"look_down") - Input.get_action_raw_strength(&"look_up"))
 		stick = shape_stick(stick, Settings.num(&"dead_zone"), Settings.num(&"outer_zone"), Settings.num(&"pad_curve"))
-		# Full deflection winds up a little faster for turning round.
+		# Slow enough to track with, fast enough to turn round: full deflection winds up.
+		# A thumb that means to go sideways should not also climb.
+		if absf(stick.y) < absf(stick.x) * 0.16:
+			stick.y *= 0.35
 		_pad_ramp = move_toward(_pad_ramp, 1.0 if stick.length() > 0.95 and player.arsenal.aim_amount < 0.3 else 0.0, delta * 3.0)
 		var rate := PAD_RATE * Vector2(Settings.num(&"pad_sensitivity_x"), Settings.num(&"pad_sensitivity_y")) * aim_gain
-		var look := Vector2(-stick.x * rate.x * (1.0 + 0.45 * _pad_ramp), -stick.y * rate.y * flip) * delta
+		var look := Vector2(-stick.x * rate.x * lerpf(1.0, PAD_WIND_UP, _pad_ramp), -stick.y * rate.y * flip) * delta
 		look = assist.assist(player, look, delta)
 		yaw += look.x
 		pitch += look.y

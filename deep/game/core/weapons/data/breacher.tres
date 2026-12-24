@@ -83,3 +83,6 @@ rumble_strong = 1.0
 rumble_time = 0.18
 flash_energy = 6.0
 upgrades = Array[ExtResource("2")]([SubResource("extractor"), SubResource("choke"), SubResource("slam"), SubResource("twin")])
+autoaim = 3.5
+magnetism = 8.0
+assist_range = 13.0

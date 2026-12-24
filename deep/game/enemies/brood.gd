@@ -14,6 +14,8 @@ var _perch_index := 0
 var _moving := false
 
 func _configure() -> void:
+	voice_pitch = 0.76
+	voice_carry = 1.6
 	id = &"brood"
 	title = "The Brood Mother"
 	max_health = 2600.0
@@ -66,14 +68,14 @@ func _strike(a: Attack) -> void:
 			if senses.target is CharacterBody3D:
 				to += (senses.target as CharacterBody3D).velocity * Vector3(1, 0, 1) * 0.6 * _tune(&"lead")
 			Spit.lob(eye_position() + forward() * 1.6, to, self, 14.0).damage = _spew.damage
-		Sfx.play(&"spitter_spit", eye_position(), 5.0)
+		voice(&"spitter_spit", eye_position(), 5.0)
 		return
 	if a == _slam and not _struck.has(self):
 		_struck[self] = true
 		var at := global_position + forward() * 6.0
 		Fx.shake(0.8, at, 30.0)
 		Fx.rumble_at(at, 0.5, 1.0, 0.3, 24.0)
-		Sfx.play(&"brood_slam", at, 6.0)
+		voice(&"brood_slam", at, 6.0)
 		for i in 5:
 			Fx.burst(&"dust", global_position + forward() * (2.5 + i * 1.8) + Vector3.UP * 0.1, Vector3.UP, 1.6)
 		if phase >= 3:

@@ -80,6 +80,8 @@ func _reticle(c: Vector2) -> void:
 		return
 	var shade := Color(0, 0, 0, 0.55 * alpha)
 	var ink := Color(Look.BONE, 0.9 * alpha)
+	if player.view.assist.on_target:
+		ink = Color(Look.SAFE_BLUE if Settings.on(&"colour_safe") else Color("ff5040"), 0.95 * alpha)
 	var hide := 1.0 - arsenal.aim_amount * 0.75
 	match arsenal.current:
 		&"rivet_gun":
@@ -102,7 +104,7 @@ func _reticle(c: Vector2) -> void:
 				var a := i * TAU / 3.0 - PI * 0.5
 				var out := Vector2(cos(a), sin(a))
 				draw_line(c + out * 9.0, c + out * 17.0, shade, 4.0)
-				draw_line(c + out * 9.0, c + out * 17.0, Color("a8d8ff"), 2.0)
+				draw_line(c + out * 9.0, c + out * 17.0, ink if player.view.assist.on_target else Color("a8d8ff"), 2.0)
 		_:
 			draw_circle(c, 2.6, shade)
 			draw_circle(c, 1.6, ink)

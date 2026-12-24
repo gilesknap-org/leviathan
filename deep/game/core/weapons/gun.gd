@@ -12,9 +12,7 @@ func fire(rounds: int) -> void:
 	var data := arsenal.data
 	var eye := player.view.aim_origin()
 	var aim := player.view.forward()
-	var strength := AimAssist.active_strength()
-	if strength > 0.0:
-		aim = AimAssist.bend(eye, aim, AimAssist.shot_points(player, eye), strength)
+	aim = AimAssist.shot(player, eye, aim, data)
 	var muzzle := arsenal.hands.muzzle_position()
 	var heaviest := 0.0
 	var pellets := data.pellets * rounds
@@ -99,6 +97,8 @@ func _feel(data: WeaponData, muzzle: Vector3, rounds: int) -> void:
 ## arm into the weak point just behind it counts as what the player aimed at.
 func _soft_spot(space: PhysicsDirectSpaceState3D, first: Hitbox, at: Vector3, dir: Vector3) -> Hitbox:
 	var best := first
+	if first.part == &"armour":
+		return first
 	var skip: Array[RID] = [first.get_rid()]
 	for i in 3:
 		var ray := PhysicsRayQueryParameters3D.create(at, at + dir * 0.4, Layers.HITBOX, skip)

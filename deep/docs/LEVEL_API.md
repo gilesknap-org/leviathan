@@ -82,7 +82,7 @@ Any `Enemy` has `patrol` (a node whose Marker3D children are walked in order), `
 Parasites and wardens fight each other; `Game.set_flag(&"warden_truce")` makes wardens allies.
 
 **Budget per fight on Standard** (player with rivet gun, half health of slack): easy 2 skitters + 1 host; fair 3 skitters + 2 hosts; hard, mixed 5
-including a spitter. A stalker counts as two hosts, a warden as three. Ammunition: one body-shot kill of a host costs 6 rivets, a weak-point kill 3 and gives 3 back; place about 60 % of
+including a spitter. A stalker counts as two hosts, a warden as three. Ammunition: one body-shot kill of a host costs 8 rivets, a weak-point kill 3 or 4 and gives 3 back; place about 60 % of
 what a body-shot player would need and let accuracy pay for the rest.
 
 **Light.** Skitters stay out of flare light and hesitate in the lamp beam. Stalkers have no eyes: they follow noise. Steps carry 1.4 m crouched, 6 m walking, 15 m sprinting (a third more on metal,

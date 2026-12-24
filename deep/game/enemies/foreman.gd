@@ -12,6 +12,8 @@ var _venting := false
 var _combo := 0
 
 func _configure() -> void:
+	voice_pitch = 0.9
+	voice_carry = 0.9
 	id = &"foreman"
 	title = "Foreman Dunmore"
 	max_health = 1500.0
@@ -77,7 +79,7 @@ func _strike(a: Attack) -> void:
 		Fx.burst(&"dust", at, Vector3.UP, 2.4)
 		Fx.shake(0.75, at, 26.0)
 		Fx.rumble_at(at, 0.5, 1.0, 0.3, 22.0)
-		Sfx.play(&"foreman_slam", at, 5.0)
+		voice(&"foreman_slam", at, 5.0)
 		ShockRing.strike(self, Vector3(at.x, global_position.y + 0.05, at.z), 17.0, 9.0 if phase == 1 else 12.0)
 	super(a)
 
@@ -92,7 +94,7 @@ func _finish_attack(a: Attack) -> void:
 		_to(State.ATTACK)
 		model.play_attack(&"attack_a", _windup(_saw) * 0.6)
 		model.tell(_windup(_saw) * 0.6)
-		Sfx.play(_saw.sound, eye_position(), 2.0)
+		voice(_saw.sound, eye_position(), 2.0)
 
 func _throw_slag() -> void:
 	var count := 1 if phase == 2 else 3
@@ -103,7 +105,7 @@ func _throw_slag() -> void:
 		to += Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)) * (0.4 + i * 2.2)
 		var s := Spit.lob(eye_position() + forward() * 0.9, to, self, 15.0, &"slag")
 		s.damage = _slag.damage * Tuning.value(&"enemy_damage")
-	Sfx.play(&"foreman_throw", eye_position(), 3.0)
+	voice(&"foreman_throw", eye_position(), 3.0)
 
 ## The engine overheats: he stops, steam pours out, the parasite is bare.
 func _vent() -> void:

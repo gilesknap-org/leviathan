@@ -146,8 +146,9 @@ func pick(sound: StringName) -> AudioStream:
 	return list[index]
 
 ## Play once. `at` is a world position (Vector3) or null for sounds in the player's head.
+## `carry` stretches the distance a positioned sound is heard over.
 ## Returns the player node, or null when the sound does not exist.
-func play(sound: StringName, at: Variant = null, volume_db := 0.0, pitch := 1.0) -> Node:
+func play(sound: StringName, at: Variant = null, volume_db := 0.0, pitch := 1.0, carry := 1.0) -> Node:
 	var stream := pick(sound)
 	if not stream:
 		return null
@@ -166,8 +167,8 @@ func play(sound: StringName, at: Variant = null, volume_db := 0.0, pitch := 1.0)
 		return null
 	p.stream = stream
 	p.global_position = at
-	p.max_distance = reach(sound) * 1.4
-	p.unit_size = reach(sound) / 6.0
+	p.max_distance = reach(sound) * 1.4 * carry
+	p.unit_size = reach(sound) / 6.0 * carry
 	p.volume_db = volume_db
 	p.pitch_scale = pitch
 	p.attenuation_filter_cutoff_hz = 2200.0 if _blocked(at) else 9000.0

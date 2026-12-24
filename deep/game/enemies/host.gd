@@ -9,7 +9,7 @@ var _sprint_wait := randf_range(0.5, 2.5)
 
 func _configure() -> void:
 	id = &"host"
-	max_health = 90.0
+	max_health = 115.0
 	walk_speed = 1.5
 	run_speed = 6.7
 	acceleration = 20.0

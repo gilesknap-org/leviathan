@@ -31,14 +31,17 @@ static func _outline(model: EnemyModel) -> void:
 	var weak := {}
 	for bone: String in model.info.get("weak_bones", []):
 		weak[find_bone(model.skeleton, [bone])] = true
+	var plates := {}
+	for bone: String in model.info.get("armor_bones", []):
+		plates[find_bone(model.skeleton, [bone])] = true
 	for piece in BodyMap.parts(model.body.id, model.skeleton):
 		if weak.has(piece.bone):
 			continue
-		var part := part_of(model, piece.bone)
+		var part := &"armour" if plates.has(piece.bone) else part_of(model, piece.bone)
 		var multiplier := 1.0
 		if part == &"head":
 			multiplier = model.info.get("head_multiplier", 1.8)
-		elif part != &"body":
+		elif part not in [&"body", &"armour"]:
 			multiplier = LIMB_DAMAGE
 		var shape := BoxShape3D.new()
 		shape.size = piece.box.size.max(Vector3.ONE * 0.1)

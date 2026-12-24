@@ -194,6 +194,7 @@ func _pull() -> void:
 	if loaded() <= 0:
 		_trigger = 0.0
 		Sfx.play(&"dry_fire")
+		hands.play_empty()
 		Settings.rumble(0.15, 0.0, 0.04)
 		dry.emit()
 		_cool = 0.2

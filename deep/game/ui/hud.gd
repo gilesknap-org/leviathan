@@ -99,6 +99,7 @@ func open_bench(who: Player) -> void:
 
 func show_death(hit: Hit) -> void:
 	_place.hide()
+	Music.sting(&"death_sting")
 	_root.create_tween().tween_property(vitals, "modulate:a", 0.0, 0.3)
 	await get_tree().create_timer(1.1, true, false, true).timeout
 	if is_inside_tree():
@@ -183,7 +184,7 @@ func _on_focus(target: Node, text: String) -> void:
 		prompt.set_text(text, 23)
 
 func show_title(text: String) -> void:
-	_announce(text.to_upper(), 66, 5.0)
+	_announce(text.to_upper(), 66, 3.5)
 
 func show_place(text: String) -> void:
 	if _place.modulate.a < 0.1:

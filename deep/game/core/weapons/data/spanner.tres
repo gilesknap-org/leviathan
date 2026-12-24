@@ -55,3 +55,6 @@ rumble_weak = 0.4
 rumble_strong = 0.75
 rumble_time = 0.1
 upgrades = Array[ExtResource("2")]([SubResource("weighted"), SubResource("long_handle"), SubResource("shock")])
+autoaim = 6.0
+magnetism = 10.0
+assist_range = 4.0

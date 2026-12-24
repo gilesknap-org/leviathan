@@ -38,6 +38,12 @@ enum Kind { MELEE, GUN, BEAM, FLARE, GRAPPLE }
 @export var draw_time := 0.36
 @export var noise := 34.0
 
+@export_group("Aim assist")
+## Degrees from the edge of a target. See AimAssist.
+@export var autoaim := 2.0
+@export var magnetism := 5.5
+@export var assist_range := 38.0
+
 @export_group("Ammunition")
 @export var ammo := &""
 @export var magazine := 12

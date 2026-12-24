@@ -18,9 +18,9 @@ var _dart_wait := randf_range(0.5, 2.0)
 
 func _configure() -> void:
 	id = &"skitter"
-	max_health = 30.0
+	max_health = 34.0
 	walk_speed = 1.8
-	run_speed = 6.3
+	run_speed = 6.9
 	acceleration = 34.0
 	turn_speed = 620.0
 	mass = 0.45

@@ -8,7 +8,7 @@ var _butt: Attack
 func _configure() -> void:
 	id = &"warden"
 	faction = WARDEN
-	max_health = 420.0
+	max_health = 640.0
 	walk_speed = 1.5
 	run_speed = 4.3
 	acceleration = 13.0
@@ -16,17 +16,19 @@ func _configure() -> void:
 	mass = 4.0
 	stagger_threshold = 170.0
 	flinch_threshold = 45.0
-	body_radius = 0.7
-	body_height = 2.3
+	body_radius = 0.8
+	body_height = 2.4
 	eye_height = 1.9
 	ring = 5.0
 	blood = &"ichor"
+	voice_pitch = 1.14
+	voice_carry = 1.25
 	gib_count = 8
 	senses.sight = 24.0
 	senses.angle = 140.0
 	_sweep = Attack.make({clip = &"attack_a", damage = 26.0, far = 2.5, reach = 3.0, arc = 150.0, windup = 0.72, recovery = 0.9, cooldown = 1.4, force = 10.0, tracking = 0.5, weight = 2.0})
-	_butt = Attack.make({clip = &"attack_b", damage = 34.0, near = 1.0, far = 3.4, reach = 2.6, arc = 60.0, windup = 0.9, recovery = 1.2, cooldown = 4.0, force = 14.0,
-		lunge = 11.0, lunge_time = 0.25, tracking = 0.6})
+	_butt = Attack.make({clip = &"attack_b", damage = 34.0, near = 1.0, far = 3.4, reach = 3.3, arc = 140.0, windup = 1.0, recovery = 1.2, cooldown = 4.0, force = 14.0,
+		lunge = 5.0, lunge_time = 0.25, tracking = 0.6})
 	charge = Attack.make({clip = &"charge", damage = 38.0, near = 5.0, far = 18.0, reach = 1.5, arc = 130.0, windup = 1.15, cooldown = 5.5, force = 17.0, tracking = 0.85,
 		sound = &"warden_roar"})
 	attacks = [_sweep, _butt]
@@ -62,22 +64,26 @@ func deal(node: Node3D, a: Attack) -> void:
 		_rest = 0.0
 
 func _soften(hit: Hit) -> float:
-	if hit.part in [&"weak", &"gland", &"head"] and frontness(hit) < 0.35 or hit.kind in [&"fire", &"acid"]:
+	if hit.part == &"weak" or hit.kind in [&"fire", &"acid"]:
 		return hit.damage
 	if dazed > 0.0:
 		return hit.damage * 0.8
-	if frontness(hit) > 0.1:
+	if _plated(hit):
 		ping(hit)
 		hit.weak = false
 		return hit.damage * _tune(&"armour") * (2.6 if hit.kind in [&"blast", &"arc"] else 1.0)
-	return hit.damage * 0.85
+	return hit.damage * 0.7
+
+## The petals, wherever they are hit, and the mask from the front. Legs and flanks bleed.
+func _plated(hit: Hit) -> bool:
+	return dazed <= 0.0 and (hit.part == &"armour" or hit.part == &"head" and frontness(hit) > 0.1)
 
 func _bleed(hit: Hit) -> void:
-	if frontness(hit) <= 0.1 or dazed > 0.0:
+	if not _plated(hit):
 		super(hit)
 
 func _react(hit: Hit, damage: float) -> void:
-	if frontness(hit) > 0.1 and dazed <= 0.0:
+	if _plated(hit):
 		hit.stagger *= 0.3
 		hit.force = 0.0
 	super(hit, damage)

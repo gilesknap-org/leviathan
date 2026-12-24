@@ -36,6 +36,9 @@ var eye_height := 1.6
 var ring := 4.0
 var attacks: Array[Attack] = []
 var blood := &"blood"
+## Keeps the calls of the big ones apart: pitch, and how much further than usual they carry.
+var voice_pitch := 1.0
+var voice_carry := 1.0
 var gib_count := 6
 ## Fallen backwards, fallen forwards.
 var death_clips: Array[StringName] = [&"death_a", &"death_b"]
@@ -383,7 +386,7 @@ func begin(a: Attack) -> bool:
 	model.play_attack(a.clip, windup)
 	model.tell(windup)
 	attacking.emit(a)
-	Sfx.play(a.sound if a.sound else StringName("%s_tell" % id), global_position + Vector3.UP, 2.0)
+	voice(a.sound if a.sound else StringName("%s_tell" % id), global_position + Vector3.UP, 2.0)
 	return true
 
 func _windup(a: Attack) -> float:
@@ -531,7 +534,7 @@ func _footfalls(speed: float, delta: float) -> void:
 	_step += speed * delta
 	if _step > _stride() and is_on_floor():
 		_step = 0.0
-		Sfx.play(StringName("%s_step" % id), global_position, -6.0 if speed < 3.0 else 0.0)
+		voice(StringName("%s_step" % id), global_position, -6.0 if speed < 3.0 else 0.0)
 		_heavy_step()
 
 func _stride() -> float:
@@ -548,7 +551,11 @@ func _chatter(delta: float) -> void:
 			speak(&"idle" if not is_hunting() else &"hunt")
 
 func speak(what: StringName) -> void:
-	Sfx.play(StringName("%s_%s" % [id, what]), eye_position())
+	voice(StringName("%s_%s" % [id, what]), eye_position())
+
+## A sound of its own body, in its own register.
+func voice(sound: StringName, at: Vector3, volume_db := 0.0) -> void:
+	Sfx.play(sound, at, volume_db, voice_pitch, voice_carry)
 
 # ---- being a target ----------------------------------------------------
 
