@@ -21,6 +21,10 @@ Branch `revamp` on the `gilesknap-org` fork. The director keeps this file curren
 - Quiet puzzles (docs/PUZZLES.md): `puzzles/quiet` on nuc1, one scene each; level builders reserve the space.
 - Two players (docs/COOP.md): `coop/net` on nuc2, `coop/puzzles` on nuc1. Builders place the puzzles in the levels afterwards.
 
+## Before calling the game complete (Giles, 2026-12-24)
+- **Astra reviews all copy, spoken and written.** Not finished until done: script.json (first script and `chatter` done), and still to do: recordings and logs, signs, posters, notices, menus, HUD, prompts,
+  objectives, zone titles, puzzle hints, credits, end screens, player guide, store of draft texts listed in every docs/levels/*.md, PUZZLES_TEXT.md and COOP_PUZZLES.md. Text painted into textures counts. Any line changed later goes back to Astra.
+
 ## To do
 - Level `garden` (brief in docs/levels): start when a builder is free. Copy review and voices for the new lines (`chatter` and the new `cs_*` in script.json).
 - Cutscene staging (`cs_*` in core/script.json); Astra's review of logs, signs, menus and prompts; full bot runs; tuning; performance on High at 1440p; Linux and Windows builds with a launcher; a short player guide.
