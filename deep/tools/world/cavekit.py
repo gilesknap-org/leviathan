@@ -266,7 +266,7 @@ class Level:
             if r["corners"]:
                 for x, z, yaw in ((x0, z0, 180), (x1, z0, 90), (x1, z1, 0), (x0, z1, -90)):
                     for level in range(int(round(h / GRID))):
-                        self.piece("corner", x, y + level * GRID, z, yaw, collide=False)
+                        self.piece("corner_upper" if level else "corner", x, y + level * GRID, z, yaw, collide=False)
 
     # ---- Walkways and runs, built to measure ----------------------------------------------
     def slope(self, a, b, width, thick=0.2, surface="metal"):
@@ -416,7 +416,7 @@ class Level:
         kids += [dict(type="Resident", name=f"{r[0].capitalize()}{i}", enemy=r[0], pos=(np.array(r[1:4]) - c + (0, 0.05, 0)).tolist(), yaw=r[4]) for i, r in enumerate(residents)]
         self._box("EncounterZone", name, lo, hi, "encounter", False, waves=list(waves), children=kids, **fields)
         for i, s in enumerate(spawns):
-            self.mark("", *s[:3], reach=not (len(s) > 4 and "wall" in s[4]), kind="encounter")
+            self.mark("", *s[:3], reach=not (len(s) > 4 and "wall" in s[4]), kind="spawn")
 
     def pickup(self, kind, x, y, z, amount=None, name=None, yaw=0.0, reach=True, **fields):
         n = sum(p["type"] == "Pickup" for p in self.nodes)

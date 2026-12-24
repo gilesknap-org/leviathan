@@ -48,6 +48,8 @@ def place(L, kit):
     """Instances per piece and cell, plus oriented box and shape colliders."""
     batches, boxes, shapes, singles = {}, [], [], []
     size = 20.0
+    spot = lambda p: tuple(round(float(v), 1) for v in p["pos"])
+    trodden = {spot(p) for p in L.pieces if p["name"].startswith("floor")}
     for p in L.pieces:
         name = p["name"]
         if name not in kit:
@@ -60,7 +62,8 @@ def place(L, kit):
             singles.append(dict(mesh=name, xf=rows(rot * s, pos), group=p["group"]))
         else:
             batches.setdefault((name, *np.floor(pos / size).astype(int).tolist()), []).append(rows(rot * s, pos))
-        if p["collide"] and not p["group"]:
+        # A ceiling right under the floor of the storey above would stick up through it
+        if p["collide"] and not p["group"] and not (name.startswith("ceil") and spot(p) in trodden):
             for lo, hi in k.get("boxes", []):
                 lo, hi = np.array(lo) * s, np.array(hi) * s
                 c = (lo + hi) / 2
@@ -81,7 +84,8 @@ def merge_boxes(boxes):
     flat, rest = {}, []
     for b in boxes:
         x = b["xf"]
-        if abs(b["size"][0] - 4) < 1e-6 and abs(b["size"][2] - 4) < 1e-6 and abs(x[0] - 1) < 1e-6:
+        on_grid = all(abs((x[i] - 2) / 4 - round((x[i] - 2) / 4)) < 1e-3 for i in (3, 11))
+        if on_grid and abs(b["size"][0] - 4) < 1e-6 and abs(b["size"][2] - 4) < 1e-6 and abs(x[0] - 1) < 1e-6:
             flat.setdefault((round(x[7], 3), round(float(b["size"][1]), 3), b["surface"]), set()).add((round((x[3] - 2) / 4), round((x[11] - 2) / 4)))
         else:
             rest.append(b)

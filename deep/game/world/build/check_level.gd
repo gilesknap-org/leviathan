@@ -17,9 +17,8 @@ func _run() -> void:
 	root.add_child(stage)
 	for part: String in ["rock", "geo"]:
 		stage.add_child((load(folder + part + ".scn") as PackedScene).instantiate())
-	var region := NavigationRegion3D.new()
-	region.navigation_mesh = load(folder + "nav.res")
-	stage.add_child(region)
+	var nav: NavigationMesh = load(folder + "nav.res")
+	var map := WorldNav.add(stage, nav)
 	# Only the links are wanted from the level itself
 	var level: Node = (load(folder + args[0] + ".tscn") as PackedScene).instantiate()
 	var links := level.get_node("Links")
@@ -27,19 +26,7 @@ func _run() -> void:
 	links.owner = null
 	stage.add_child(links)
 	level.free()
-	var map := region.get_navigation_map()
-	NavigationServer3D.map_set_cell_size(map, 0.2)
-	NavigationServer3D.map_set_cell_height(map, 0.1)
-	for i in 90:
-		await physics_frame
-	NavigationServer3D.map_set_use_async_iterations(map, false)
-	NavigationServer3D.region_set_use_async_iterations(region.get_rid(), false)
-	region.navigation_mesh = region.navigation_mesh
-	for i in 600:
-		await physics_frame
-		if i >= 90 and NavigationServer3D.map_get_iteration_id(map) > 0:
-			break
-	NavigationServer3D.map_force_update(map)
+	await WorldNav.ready(map, nav, self)
 
 	var start := Vector3.ZERO
 	for n: Dictionary in data.nodes:
@@ -60,6 +47,9 @@ func _run() -> void:
 		if there > 1.3:
 			problems.append("cannot walk to '%s' at %s (stops %.1f m short)" % [m.label, at, there])
 			continue
+		# An enemy that cannot come out leaves a fight nobody can win
+		if m.kind == "spawn" and _ends(map, start, at, 1) > 1.3:
+			problems.append("an enemy could not leave the spawn at %s without crawling" % at)
 		reached += 1
 		if _ends(map, at, start) > 1.3 and not m.get("one_way", false):
 			stranded += 1
@@ -67,11 +57,11 @@ func _run() -> void:
 		print("note: no way back to the start on foot from %d of them" % stranded)
 	var space := root.get_world_3d().direct_space_state
 	var low := 99.0
-	for p in region.navigation_mesh.get_polygon_count():
+	for p in nav.get_polygon_count():
 		var c := Vector3.ZERO
-		var poly := region.navigation_mesh.get_polygon(p)
+		var poly := nav.get_polygon(p)
 		for v in poly:
-			c += region.navigation_mesh.get_vertices()[v]
+			c += nav.get_vertices()[v]
 		c /= poly.size()
 		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(c + Vector3.UP * 0.3, c + Vector3.UP * 6.0, 1))
 		if hit:
@@ -96,7 +86,7 @@ func _run() -> void:
 	print("CHECK %s: %d of %d marks reached, lowest headroom %.2f m, %d floating, %d problems" % [args[0], reached, data.marks.filter(func(m: Dictionary) -> bool: return m.reach and m.label != "start").size(), low, floating, problems.size()])
 	quit(1 if problems else 0)
 
-func _ends(map: RID, a: Vector3, b: Vector3) -> float:
+func _ends(map: RID, a: Vector3, b: Vector3, layers := 3) -> float:
 	# map_get_path gives up after 4096 polygons, which a big cave exceeds
 	var query := NavigationPathQueryParameters3D.new()
 	query.map = map
@@ -104,7 +94,7 @@ func _ends(map: RID, a: Vector3, b: Vector3) -> float:
 	query.target_position = b
 	query.path_search_max_polygons = 0
 	# Layer 2 is the crawls: open to the player, too low for enemies
-	query.navigation_layers = 3
+	query.navigation_layers = layers
 	var result := NavigationPathQueryResult3D.new()
 	NavigationServer3D.query_path(query, result)
 	var path := result.path

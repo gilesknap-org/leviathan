@@ -5,7 +5,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
-COLOURS = {"place": (255, 255, 255), "secret": (255, 200, 60), "encounter": (255, 90, 80), "checkpoint": (90, 230, 140), "pickup": (110, 190, 255), "log": (220, 160, 255), "door": (255, 150, 60), "story": (240, 190, 170)}
+COLOURS = {"place": (255, 255, 255), "secret": (255, 200, 60), "encounter": (255, 90, 80), "spawn": (255, 90, 80), "checkpoint": (90, 230, 140), "pickup": (110, 190, 255), "log": (220, 160, 255), "door": (255, 150, 60), "story": (240, 190, 170)}
 STEP = 0.25
 
 

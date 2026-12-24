@@ -82,6 +82,7 @@ const ROCK := {
 	"rock": {},
 	"rock_wet": {rain = 0.75, wet_bias = 0.15, wall_tint = "8d99a6", band_tint = "a39a8c"},
 	"rock_prop": {wall_scale = 0.5, ground_scale = 0.6, brightness = 1.9},
+	"old_stone": {wall_scale = 0.62, ground_scale = 0.62, brightness = 2.2, wall_tint = "b9ae9c", band_tint = "c9b294", ground_tint = "a89c88", contrast = 0.7, relief = 0.9},
 	"rock_living": {flesh_bias = 0.0, vein_energy = 0.3, breathe = 0.12},
 }
 # kit.gdshader: the artist's pieces, by the material names in docs/KIT.md. folder under textures, then overrides.
@@ -89,7 +90,7 @@ const KIT := {
 	"mat_concrete": {}, "mat_steel_painted_teal": {}, "mat_steel_painted_cream": {}, "mat_steel_painted_red": {}, "mat_steel_painted_grey": {},
 	"mat_steel_bare": {wear = 0.4}, "mat_steel_tread": {wear = 0.8}, "mat_grating": {wear = 0.6}, "mat_rust": {wear = 0.3}, "mat_hazard": {}, "mat_brass": {wear = 0.0},
 	"mat_rubber": {wear = 0.0}, "mat_timber": {wear = 0.0}, "mat_fabric": {wear = 0.0, streaks = 0.0}, "mat_sign": {wear = 0.5}, "mat_bone": {wear = 0.0, streaks = 0.0},
-	"mat_tile": {wear = 0.0}, "mat_growth": {wear = 0.0, streaks = 0.0, wetness = 0.4}, "mat_rock": {wear = 0.0, streaks = 0.0},
+	"mat_tile": {wear = 0.0, streaks = 0.0}, "mat_growth": {wear = 0.0, streaks = 0.0, wetness = 0.4}, "mat_rock": {wear = 0.0, streaks = 0.0},
 	"mat_lower-green": {map = "mat_steel_painted_teal", repaint = true, mean = "4a6e6e", paint = "35564a"},
 	"mat_lower-mustard": {map = "mat_steel_painted_teal", repaint = true, mean = "4a6e6e", paint = "a06e22"},
 	"mat_lower-orange": {map = "mat_steel_painted_teal", repaint = true, mean = "4a6e6e", paint = "a84e20"},

@@ -424,25 +424,10 @@ func _links(top: Node, stage: Node3D) -> void:
 		_link(holder, _v(l.a), _v(l.b), l.both, l.kind)
 	for part: String in ["rock", "geo"]:
 		stage.add_child((load(folder + part + ".scn") as PackedScene).instantiate())
-	var region := NavigationRegion3D.new()
-	region.navigation_mesh = load(folder + "nav.res")
-	stage.add_child(region)
-	for i in 4:
-		await physics_frame
+	var nav: NavigationMesh = load(folder + "nav.res")
+	var map := WorldNav.add(stage, nav)
+	await WorldNav.ready(map, nav, self)
 	var space := root.get_world_3d().direct_space_state
-	var map := region.get_navigation_map()
-	NavigationServer3D.map_set_cell_size(map, 0.2)
-	NavigationServer3D.map_set_cell_height(map, 0.1)
-	NavigationServer3D.map_set_use_async_iterations(map, false)
-	NavigationServer3D.region_set_use_async_iterations(region.get_rid(), false)
-	region.navigation_mesh = region.navigation_mesh
-	# On a busy machine the map can take a while to appear, and queries before that find nothing
-	for i in 600:
-		await physics_frame
-		if i >= 6 and NavigationServer3D.map_get_iteration_id(map) > 0:
-			break
-	NavigationServer3D.map_force_update(map)
-	var nav := region.navigation_mesh
 	var points := nav.get_vertices()
 	var edges := {}
 	for p in nav.get_polygon_count():
