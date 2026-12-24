@@ -91,7 +91,7 @@ const KIT := {
 	"mat_steel_bare": {wear = 0.4}, "mat_steel_tread": {wear = 0.8}, "mat_grating": {wear = 0.6}, "mat_rust": {wear = 0.3}, "mat_hazard": {}, "mat_brass": {wear = 0.0},
 	"mat_rubber": {wear = 0.0}, "mat_timber": {wear = 0.0}, "mat_fabric": {wear = 0.0, streaks = 0.0}, "mat_sign": {wear = 0.5}, "mat_bone": {wear = 0.0, streaks = 0.0},
 	"mat_tile": {wear = 0.0, streaks = 0.0}, "mat_growth": {wear = 0.0, streaks = 0.0, wetness = 0.4}, "mat_rock": {wear = 0.0, streaks = 0.0},
-	"mat_home": {wear = 0.0, streaks = 0.0},
+	"mat_home": {wear = 0.0, streaks = 0.0}, "mat_papers": {wear = 0.0, streaks = 0.0}, "mat_crystal": {wear = 0.0, streaks = 0.0},
 	"mat_lower-green": {map = "mat_steel_painted_teal", repaint = true, mean = "4a6e6e", paint = "35564a"},
 	"mat_lower-mustard": {map = "mat_steel_painted_teal", repaint = true, mean = "4a6e6e", paint = "a06e22"},
 	"mat_lower-orange": {map = "mat_steel_painted_teal", repaint = true, mean = "4a6e6e", paint = "a84e20"},

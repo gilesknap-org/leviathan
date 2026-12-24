@@ -1,0 +1,277 @@
+extends Level
+# Topside. The light, the sea and the grass are in topside_light.gd; each thing with a mind of its own has its own script.
+# This one joins them up: what the flags do, what she does when the sun reaches her, and the way out.
+
+const TODO := {topside_drill = "Stop the drill on the west hill", puzzle_lens = "Climb the lighthouse and show her the sun", topside_biscuit = "Something is crying on the saddle, below the crater"}
+
+## Feet this low are out of their depth.
+const DEEP := TopsideLight.SEA - 1.4
+
+var light: TopsideLight
+var birds := TopsideBirds.new()
+var biscuit: Biscuit
+var _mast := StaticBody3D.new()
+var _drill: AudioStreamPlayer3D
+var _feet := ""
+## The last few places the player stood in the dry, oldest first.
+var _dry: Array[Vector3] = []
+var _dry_wait := 0.0
+var _washed := false
+var _ground: Image
+var _body_ground: Node
+
+func _ready() -> void:
+	light = TopsideLight.new()
+	light.name = "Light"
+	light.turned = 1.0 if Game.flag(&"puzzle_lens") else 0.0
+	add_child(light)
+	light.setup(self)
+	add_child(birds)
+	_stone()
+	add_child(TopsidePools.new())
+	super()
+	_ring()
+	_prop_mast()
+
+func _start() -> void:
+	light.meadow.waders.append(player)
+	birds.settle_puffins(func(x: float, z: float) -> float: return _floor(x, z))
+	_ground = light.paint_image()
+	_body_ground = get_node("Rock").get_node_or_null("Body_stone")
+	Game.flag_changed.connect(_on_flag)
+	(find_child("Nellie", true, false) as TopsideNellie).lead_to(find_child("WinchPost", true, false))
+	(find_child("Blowhole", true, false) as TopsideBlowhole).went_down.connect(_leave)
+	(find_child("Lift", true, false) as Interactable).used.connect(_on_lift)
+	(find_child("DrillStop", true, false) as Interactable).used.connect(_on_drill)
+	_drill = TopsideSound.loop("drill", find_child("DrillStop", true, false), 0.0, 14.0, 160.0) if not Game.flag(&"topside_drill") else null
+	_meet_biscuit()
+	_sounds()
+	_pick_up_where_you_were()
+
+## A save made half-way through: what the flags did then has to be done again.
+func _pick_up_where_you_were() -> void:
+	(find_child("Lift", true, false) as Interactable).enabled = Game.flag(&"topside_saddle") and not Game.flag(&"topside_biscuit")
+	(find_child("DrillStop", true, false) as Interactable).enabled = not Game.flag(&"topside_drill")
+	if Game.flag(&"puzzle_lens") or Game.flag(&"topside_drill"):
+		_next_job()
+
+# ---- flags -------------------------------------------------------------
+
+func _on_flag(id: StringName, value: Variant) -> void:
+	if not value:
+		return
+	match id:
+		&"puzzle_lens":
+			_turn_to_the_sun()
+		&"topside_saddle":
+			(find_child("Lift", true, false) as Interactable).enabled = true
+			Game.set_objective("Lift the mast")
+		&"topside_open":
+			birds.startle(4.0)
+			_next_job()
+		&"topside_drill", &"topside_biscuit":
+			_next_job()
+		&"topside_nellie":
+			Game.set_objective("The Nellie is afloat")
+			birds.startle(3.0)
+
+func _next_job() -> void:
+	await get_tree().create_timer(4.0, false).timeout
+	if Game.in_combat() or Story.in_cutscene:
+		return
+	for id: String in TODO:
+		if not Game.flag(StringName(id)):
+			Game.set_objective(TODO[id])
+			return
+	Game.set_objective("Go down the blowhole as she breathes in")
+
+## The best thing in the level. Four stones light along the coast; a long pause; and then the shadows start to move.
+func _turn_to_the_sun() -> void:
+	(find_child("Lens", true, false) as TopsideLens).shine()
+	await get_tree().create_timer(6.0, false).timeout
+	Fx.shake(0.45)
+	TopsideSound.flat("turning", self, 0.0, &"Sfx", false)
+	birds.startle(9.0)
+	var t := create_tween().set_trans(Tween.TRANS_SINE)
+	t.tween_property(light, "turned", 1.0, 15.0)
+	t.parallel().tween_method(func(v: float) -> void: Fx.shake(0.10 * sin(v * PI)), 0.0, 1.0, 14.0)
+	await t.finished
+	TopsideSound.flat("morning", self, -6.0, &"Music", false)
+	_next_job()
+
+func _on_drill(_p: Player) -> void:
+	if _drill:
+		create_tween().tween_property(_drill, "pitch_scale", 0.05, 3.0)
+		create_tween().tween_property(_drill, "volume_db", -40.0, 3.4)
+	Fx.shake(0.5)
+	TopsideSound.once("sigh", find_child("DrillStop", true, false), 3.0, 40.0, 0.7)
+	Game.set_flag(&"topside_drill")
+
+# ---- Biscuit -----------------------------------------------------------
+
+func _meet_biscuit() -> void:
+	var at: Node3D = find_child("Trapped", true, false)
+	biscuit = (load("res://people/biscuit/biscuit.tscn") as PackedScene).instantiate()
+	biscuit.position = at.global_position
+	biscuit.rotation.y = at.global_rotation.y
+	biscuit.following = false
+	add_child(biscuit)
+	if Game.flag(&"topside_biscuit"):
+		biscuit.global_position = player.global_position + player.basis.z * 2.0
+		biscuit.set_following(true)
+		light.meadow.waders.append(biscuit)
+		_drop_mast(true)
+		return
+	biscuit.trap(true)
+
+func _on_lift(_p: Player) -> void:
+	_drop_mast(false)
+	Sfx.play(&"metal_groan", biscuit.global_position)
+	await get_tree().create_timer(1.7, false).timeout
+	_play_rescue()
+	await Story.cutscene(&"cs_biscuit")
+	biscuit.trap(false)
+	biscuit.set_following(true)
+	light.meadow.waders.append(biscuit)
+
+## Its part in the scene, by the words.
+func _play_rescue() -> void:
+	biscuit.act(&"uncurl", "calm")
+	var parts := {bis_01 = [&"idle_curious", "curious"], bis_02 = [&"steal", "happy"], bis_03 = [&"happy", "happy"], bis_04 = [&"sit", "happy"], bis_05 = [&"idle_curious", "curious"], bis_06 = [&"steal", "happy"], bis_07 = [&"stroke", "happy"]}
+	var follow := func(id: StringName) -> void:
+		if parts.has(String(id)):
+			biscuit.act(parts[String(id)][0], parts[String(id)][1])
+		if id == &"bis_02":
+			biscuit.hold_wrench(1)
+		elif id == &"bis_06":
+			biscuit.hold_wrench(2)
+	Story.line_started.connect(follow)
+	await Story.cutscene_finished
+	Story.line_started.disconnect(follow)
+	biscuit.hold_wrench(0)
+
+## The mast's own collision, so that it can go when the mast does.
+func _prop_mast() -> void:
+	_mast.collision_layer = 1
+	_mast.set_meta(&"surface", &"metal")
+	var at: Vector3 = (find_child("Trapped", true, false) as Node3D).global_position
+	var a := at + Vector3(-10.4, 0.8, 6.1)
+	var b := at + Vector3(5.2, 1.1, -1.9)
+	var box := BoxShape3D.new()
+	box.size = Vector3(1.0, 1.0, a.distance_to(b))
+	var shape := CollisionShape3D.new()
+	shape.shape = box
+	shape.transform = Transform3D(Basis.looking_at(b - a), (a + b) * 0.5)
+	_mast.add_child(shape)
+	# A child of the thing you lift it by, so that it does not hide that from you
+	find_child("Lift", true, false).add_child(_mast)
+	_mast.global_transform = Transform3D.IDENTITY
+	# The paths run under it. Parasites scramble through; people have to go round or over
+	get_tree().node_added.connect(func(n: Node) -> void:
+		if n is Enemy:
+			_mast.add_collision_exception_with(n))
+
+func _drop_mast(at_once: bool) -> void:
+	_mast.process_mode = Node.PROCESS_MODE_DISABLED
+	_mast.collision_layer = 0
+	for m: Node3D in get_tree().get_nodes_in_group(&"fallen_mast"):
+		if at_once:
+			m.position += Vector3(-2.6, -0.5, -2.8)
+			continue
+		var t := create_tween()
+		t.tween_property(m, "position", m.position + Vector3(-0.4, 0.9, -0.5), 1.5).set_trans(Tween.TRANS_SINE)
+		t.tween_property(m, "position", m.position + Vector3(-2.6, -0.5, -2.8), 0.7).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+
+# ---- the place ---------------------------------------------------------
+
+## Dry-stone things ring like stone, not like the steel the kit takes for granted.
+func _stone() -> void:
+	var geo := get_node("Geo")
+	var metal := geo.get_node_or_null("Body_metal")
+	if not metal:
+		return
+	var stones := {}
+	for m: MeshInstance3D in geo.find_children("stone_*", "MeshInstance3D", false, false):
+		stones[m.position.snapped(Vector3.ONE * 0.01)] = true
+	var body := StaticBody3D.new()
+	body.collision_layer = 1
+	body.collision_mask = 0
+	body.set_meta(&"surface", &"stone")
+	geo.add_child(body)
+	for s: CollisionShape3D in metal.find_children("Custom*", "CollisionShape3D", false, false):
+		if stones.has(s.position.snapped(Vector3.ONE * 0.01)):
+			s.reparent(body)
+
+## The settlers' stones stand here themselves until the puzzle brings its own.
+func _ring() -> void:
+	var room := find_child("Puzzle_ring", true, false)
+	if ResourceLoader.exists("res://puzzles/ring/ring.tscn"):
+		for m: Node3D in get_tree().get_nodes_in_group(&"own_ring"):
+			m.queue_free()
+	elif room:
+		for c in room.get_children():
+			c.queue_free()
+
+func _floor(x: float, z: float) -> float:
+	var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(x, 95, z), Vector3(x, -20, z), 1))
+	return hit.position.y if hit else 0.0
+
+func _sounds() -> void:
+	TopsideSound.flat("wind", self, -13.0)
+	TopsideSound.flat("larks", self, -24.0)
+	for at: Vector3 in [Vector3(112, -2, 40), Vector3(110, -2, -15), Vector3(-100, -2, 0), Vector3(20, -2, -152), Vector3(20, -2, 145)]:
+		var spot := Marker3D.new()
+		spot.position = at
+		add_child(spot)
+		TopsideSound.loop("surf", spot, -2.0, 22.0, 150.0)
+
+func _process(delta: float) -> void:
+	if not is_instance_valid(player) or not _ground or not _body_ground:
+		return
+	_mind_the_sea(delta)
+	# What is underfoot: turf, sand, or hide
+	var c := _ground.get_pixel(clampi(int((player.global_position.x + 130.0) * 2.0), 0, _ground.get_width() - 1), clampi(int((player.global_position.z + 170.0) * 2.0), 0, _ground.get_height() - 1))
+	var feet := "dirt" if maxf(c.r, maxf(c.g, c.b)) > 0.4 else "stone"
+	if feet != _feet:
+		_feet = feet
+		_body_ground.set_meta(&"surface", StringName(feet))
+
+## Out of your depth, or over a cliff: the sea puts you back where you last stood in the dry, facing inland.
+func _mind_the_sea(delta: float) -> void:
+	if _washed or not player.alive or not player.controlled:
+		return
+	var at := player.global_position
+	if at.y < DEEP:
+		_wash_up()
+		return
+	_dry_wait -= delta
+	if _dry_wait < 0.0 and player.is_on_floor() and at.y > TopsideLight.SEA - 0.2:
+		_dry_wait = 1.0
+		_dry.append(at)
+		if _dry.size() > 3:
+			_dry.pop_front()
+
+func _wash_up() -> void:
+	_washed = true
+	Sfx.play(&"splash", player.global_position, 2.0)
+	var layer := CanvasLayer.new()
+	var cover := ColorRect.new()
+	cover.color = Color(0.02, 0.10, 0.13, 0.0)
+	cover.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(cover)
+	add_child(layer)
+	var t := create_tween()
+	t.tween_property(cover, "color:a", 1.0, 0.25)
+	await t.finished
+	var back: Vector3 = _dry[0] if _dry else (find_child("PlayerStart", true, false) as Node3D).global_position
+	var inland := Vector3(-5, 0, 18) - back
+	player.place(Transform3D(Basis(Vector3.UP, atan2(-inland.x, -inland.z)), back + Vector3.UP * 0.1))
+	player.velocity = Vector3.ZERO
+	t = create_tween()
+	t.tween_interval(0.35)
+	t.tween_property(cover, "color:a", 0.0, 0.9)
+	t.tween_callback(layer.queue_free)
+	_washed = false
+
+func _leave() -> void:
+	finish()

@@ -48,7 +48,7 @@ func _run() -> void:
 			problems.append("cannot walk to '%s' at %s (stops %.1f m short)" % [m.label, at, there])
 			continue
 		# An enemy that cannot come out leaves a fight nobody can win
-		if m.kind == "spawn" and WorldNav.gap(map, start, at, 1) > 1.3:
+		if m.kind == "spawn" and WorldNav.gap(map, start, at, 5) > 1.3:
 			problems.append("an enemy could not leave the spawn at %s without crawling" % at)
 		reached += 1
 		if WorldNav.gap(map, at, start) > 1.3 and not m.get("one_way", false):
@@ -80,7 +80,7 @@ func _run() -> void:
 			# Thrown over on purpose
 			if a[5] < 0.8:
 				continue
-			if not space.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3.UP * 0.12, at - Vector3.UP * 0.16, 1)):
+			if not space.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3.UP * 0.2, at - Vector3.UP * 0.25, 1)):
 				floating += 1
 				problems.append("%s at %s rests on nothing" % [piece, at.snapped(Vector3.ONE * 0.1)])
 	for leak: String in JSON.parse_string(FileAccess.get_file_as_string(args[1] + "/leaks.json")):

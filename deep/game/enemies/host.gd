@@ -27,7 +27,7 @@ func _configure() -> void:
 	senses.angle = 120.0
 	_swing = Attack.make({clip = &"attack_a", damage = 18.0, far = 2.2, reach = 2.0, arc = 95.0, windup = 0.52, recovery = 0.7,
 		cooldown = 1.1, force = 5.0, lunge = 8.0, lunge_time = 0.32, tracking = 0.78, weight = 2.0})
-	_slam = Attack.make({clip = &"attack_b", damage = 29.0, near = 1.0, far = 3.7, reach = 2.0, arc = 75.0, windup = 0.74, recovery = 1.0,
+	_slam = Attack.make({clip = &"attack_b", damage = 25.0, near = 1.0, far = 3.7, reach = 2.0, arc = 75.0, windup = 0.74, recovery = 1.0,
 		cooldown = 3.5, force = 9.0, lunge = 13.0, lunge_time = 0.32, tracking = 0.72, sound = &"host_slam_tell"})
 	attacks = [_swing, _slam]
 

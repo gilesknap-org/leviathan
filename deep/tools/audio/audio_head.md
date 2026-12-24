@@ -23,3 +23,23 @@ and an audio-text model's opinion. Someone with ears and headphones should go th
 - **Stems**: start `_calm`, `_tense` and `_combat` of a theme at the same moment (an `AudioStreamSynchronized` does this), keep all three running and move only
   the volumes. Each is a complete mix, so normally one is up and two are silent. Crossfade over 1.5 s going up, 4 s coming down.
 - Player footsteps are `step_<surface>` for a walk and `step_<surface>_run` for a sprint, one file per foot.
+- **The lighter places** (Kettle, Heights, Topside, Garden): set the level's `theme` to `kettle`, `heights`, `topside` or `garden`; zones use `amb_kettle`, `amb_heights`, `amb_arcade`,
+  `amb_topside` and `amb_garden`. `kettle` has only `_calm`; `garden` has `_calm` and `_combat` (for the one short fight at its end) and no `_tense`. Loop lengths differ between themes
+  (216, 108, 108 and 144 s) but every one is a whole number of thumps, and the stems of one theme are always equal.
+- **`amb_topside` already holds sea, wind, grass, larks and gulls.** Topside also has recordings of its own in `levels/topside/audio`; use one set or the other for the bed, not both.
+- **The five phrases.** PUZZLES.md gives the words but no notes, so these are a proposal that `garden_calm` and `garden_combat` already use. They are the score's motif cut in five; each begins on the note the last one ended on:
+
+  | Word | Notes | Sound |
+  | --- | --- | --- |
+  | HELLO | D4 A4 B flat 4 | `phrase_hello` |
+  | HERE | B flat 4 A4 F4 | `phrase_here` |
+  | PLEASE | F4 G4 D5 | `phrase_please` |
+  | GO | D5 C5 A4 | `phrase_go` |
+  | THANK YOU | A4 F sharp 4 D5 | `phrase_thanks` |
+
+  The recordings carry her voice an octave lower with glass above it. `Sfx.play` varies pitch by up to 5 per cent, nearly a semitone: for anything that must be in tune (`phrase_*`, `garden_note`, `sunbeam`)
+  set the player's `pitch_scale` back to 1.0 and choose the file by number instead of at random.
+- **Garden notes**: `garden_note_1` to `_10` are D4 E4 G4 A4 C5 D5 E5 G5 A5 C6, which fit every bar of `garden_calm`.
+- **Biscuit**: `biscuit_idle`, `_happy`, `_call` (pointing, or left behind), `_cry` (trapped), `_hurt`, `_curl`, `_uncurl`, `_brave` (scares a skitter), `_stroke`, `_sniff`, `_steal`, `_sleep`, `_footstep`.
+  They are already at Biscuit's pitch; play them at 1.0, not at the 1.9 to 2.6 used for the borrowed warden sounds.
+

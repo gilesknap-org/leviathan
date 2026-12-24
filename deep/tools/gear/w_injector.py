@@ -9,10 +9,12 @@ import rig
 from anim import Clip, Hand, V, bump, ringing, wave, tr, pose, padd, pmix, aim, mcurve
 
 ID = 'fp_injector'
-EMIT = 5.
+EMIT = 2.
 SIZE = 1024
 T = Matrix.Translation
-HOLD = aim((-.150, .340, -.190), (.30, .30, -.85), (.80, -.55, .1))
+BACK_ = V((-1, 0, 0))             # back of the hand, weapon space
+held = anim.held(BACK_)
+HOLD = held((-.190, .390, -.165), (.62, .26, -.74), (-.80, -.30, -.52))
 BONES = {'plunger': ('weapon', T((0, -.062, 0))), 'fluid': ('weapon', T((0, .078, 0))), 'needle': ('weapon', T((0, .108, 0)))}
 EMPTIES = {'muzzle': ('needle', T((0, .140, 0)))}
 
@@ -54,15 +56,14 @@ O6 = (0,) * 6
 
 def clips(k):
     solid = anim.bvh_of(k.parts, exclude=('plunger', 'needle'))
-    back = HOLD.to_3x3().inverted() @ V((-.70, -.60, .30))
     # fist with the thumb at the plunger end (-Y)
-    LH = anim.grip('l', (0, -.004, 0), (0, -1, 0), back, .0170, y=.080, skew=6)
+    LH = anim.grip('l', (0, -.004, 0), (0, -1, 0), BACK_, .0170, y=.080, skew=6)
     hold = anim.close(LH, 'l', solid, digits=anim.DIG, start=pose((14, 20, 26, -8, 18), (40, 60, 30)))
-    on = padd(hold, thumb=(-26, -10, 6, 10, -10))
-    press = padd(hold, thumb=(-16, 6, 22, 6, -10))
+    on = padd(hold, thumb=(-12, -4, 4, 4, -4))
+    press = padd(hold, thumb=(-4, 8, 14, 2, -4))
     # right forearm raised across the view, back of the arm to the light
     PARKR = tr((.24, .12, -.54), (30, 0, -14))
-    ARM = rig.frame(V((-.045, .395, -.185)), V((-.86, .30, .16)), V((.10, -.45, .85)))
+    ARM = rig.frame(V((-.080, .440, -.215)), V((-.90, .28, .14)), V((.04, -.34, .94)))
     pole = lambda t: (.8, -.2, -.6)
     fist = pose((20, 30, 34, -10, 18), (52, 66, 36), (56, 70, 38), (58, 70, 38), (60, 70, 38))
     # where the needle goes: the patch, .150 up the arm from the wrist
@@ -70,10 +71,11 @@ def clips(k):
     F = W['forearm_r']
     hit = F @ V((0, rig.FORE - .150, .0590))
     nrm = F.col[2].to_3d()
-    d = (-nrm + V((.30, .12, 0))).normalized()
-    IN = aim(hit - d * .126, d, (.80, -.55, .1))
-    BACK = aim(hit - d * .215 + V((-.035, -.03, .035)), (d + V((.12, 0, .05))).normalized(), (.80, -.55, .1))
-    DOWN = aim((-.26, .14, -.56), (.30, .55, -.55), (.80, -.55, .1))
+    d = (-nrm + V((.34, .10, 0))).normalized()
+    FACE = (-.93, .22, .15)    # hammer grip, so the forearm follows on from the left
+    IN = held(hit - d * .126, d, FACE)
+    BACK = held(hit - d * .190 + V((-.030, .010, .010)), (d + V((.12, 0, .05))).normalized(), FACE)
+    DOWN = held((-.29, .24, -.52), (.55, .40, -.60), (-.80, -.35, -.30))
 
     def path(ks):
         return lambda t: mcurve(ks, t)
@@ -101,7 +103,7 @@ def clips(k):
     use = stab('use', 1.60, .52, [(0, DOWN)], [(1.60, DOWN)], [(0, 'w', LH, hold)])
     draw = Clip('draw', .42, None, path=path([(0, DOWN), (.24, HOLD @ tr((0, -.012, 0), (8, 0, 0))), (.42, HOLD)]), right=rp, left=Hand('l', [(0, 'w', LH, hold)]), marks={'ready': .30})
     holster = Clip('holster', .32, None, path=path([(0, HOLD), (.32, DOWN)]), right=rp, left=Hand('l', [(0, 'w', LH, hold)]))
-    insp = Clip('inspect', 2.4, None, path=path([(0, HOLD), (.5, aim((-.100, .290, -.110), (.88, .20, -.20), (.1, -.8, .5))), (1.1, aim((-.105, .285, -.105), (.86, .25, -.10), (.2, -.4, .9))), (1.7, aim((-.110, .290, -.120), (.60, .10, .70), (.7, -.7, .1))), (2.4, HOLD)]),
+    insp = Clip('inspect', 2.4, None, path=path([(0, HOLD), (.5, held((-.160, .350, -.130), (.92, .20, -.28), (-.10, .70, -.70))), (1.1, held((-.160, .345, -.125), (.92, .24, -.16), (-.20, .45, -.85))), (1.7, held((-.170, .350, -.140), (.78, .10, -.60), (-.85, -.10, -.50))), (2.4, HOLD)]),
                 right=rp, left=Hand('l', [(0, 'w', LH, hold), (1.2, 'w', LH, on), (1.6, 'w', LH, hold), (2.4, 'w', LH, hold)]))
     for c in (idle_, draw, holster, insp):
         c.parts['needle'] = lambda t: (0, -.020, 0, 0, 0, 0)

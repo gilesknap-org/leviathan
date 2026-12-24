@@ -65,11 +65,12 @@ def segment(p, L, r0, r1, r2, bow=0.0, flat=0.72, slit=True, crest=3, spike=0.02
     return p
 
 
-def talon(p, L, r, bow, collar=1.35, serr=4, seed=0):
+def talon(p, L, r, bow, collar=1.35, serr=4, seed=0, sleeve=1.0):
     """Pale stabbing foot along +Z, dorsal side +X, ending in a point at (0, 0, L)."""
     pts = [(0, 0, 0), (bow * .75, 0, L * .28), (bow, 0, L * .55), (bow * .6, 0, L * .8), (0, 0, L)]
     p.tube(pts, [r * .9, r * .85, r * .62, r * .36, r * .04], n=16, flat=((0, 1, 0), .66), k=.002, mat="bone")
-    p.tube(pts[:3], [r * collar, r * 1.08, r * .45], n=8, flat=((0, 1, 0), .74), k=r * .15, mat="chitin",
+    q = spline(pts, 40)[:max(4, int(20 * sleeve))]
+    p.tube(q[[0, len(q) // 2, -1]], [r * collar, r * 1.08, r * .45], n=8, flat=((0, 1, 0), .74), k=r * .15, mat="chitin",
            bump=(r * .16, r * 1.5, seed), sharp=3)
     p.tube([(-r * .9, 0, -L * .02), (-r * .55 + bow * .7, 0, L * .3)], [r * .5, r * .12], k=r * .3, mat="flesh")
     for i in range(serr):

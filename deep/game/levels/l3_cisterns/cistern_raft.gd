@@ -80,11 +80,10 @@ func _ride(delta: float) -> void:
 	_look.rotation = Vector3(sin(time * 0.7 + _phase) * 0.02, 0, cos(time * 0.55 + _phase) * 0.02 + _dip * 0.2)
 
 ## A shallow dish with a turned-up, wavy rim. UV: angle, 0 centre to 1 rim to 2 underneath.
-static func cap_mesh(r: float) -> ArrayMesh:
+static func cap_mesh(r: float, seg := 48) -> ArrayMesh:
 	var profile := [Vector2(0, 0.0), Vector2(0.3, 0.005), Vector2(0.6, 0.0), Vector2(0.85, 0.02), Vector2(0.96, 0.09), Vector2(1.03, 0.17), Vector2(1.0, 0.10), Vector2(0.86, -0.12), Vector2(0.55, -0.32), Vector2(0.2, -0.42), Vector2(0, -0.44)]
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var seg := 48
 	for j in profile.size():
 		for i in seg + 1:
 			var a := TAU * i / seg

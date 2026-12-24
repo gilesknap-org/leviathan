@@ -3,11 +3,20 @@ class_name PickupModels
 
 const GLOW := {&"rivets": "ffc070", &"shells": "ff8a5a", &"injector": "ffb84a", &"flare": "ff6a3c", &"amber": "ff5a28", &"weapon": "ffd9a0", &"key": "bfe0ff"}
 
+## Our names for things, and the artist's.
+const FILES := {&"rivets": "ammo_rivet", &"shells": "ammo_breacher", &"rivet_gun": "rivet", &"arc_lance": "arc", &"tuning_fork": "fork"}
+
 static func make(kind: StringName, item: StringName) -> Node3D:
 	var root := Node3D.new()
-	var real := find([String(item if item else kind), "pickup_" + String(item if item else kind), String(kind), "pickup_" + String(kind)])
+	var called := String(item if item else kind)
+	var names: Array[String] = ["pickup_" + String(FILES.get(StringName(called), called)), called, "pickup_" + called.get_slice("_", 0)]
+	if kind != &"key":
+		names.append_array(["pickup_" + String(FILES.get(kind, kind)), String(kind)])
+	var real := find(names)
 	if real:
 		root.add_child(real)
+		# Larger than life: they are small, and the caves are dark.
+		real.scale = Vector3.ONE * 1.4
 	else:
 		_build(root, kind, item)
 	# A small glint, enough to catch the eye across a dark room.

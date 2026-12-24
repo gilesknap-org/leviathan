@@ -15,6 +15,8 @@ const AIMED := {
 ## Rear sight, front sight (x right, y forward, z up on the weapon) and distance from the eye.
 const SIGHTS := {
 	&"rivet_gun": [Vector3(0.004, -0.01, 0.119), Vector3(0, 0.32, 0.1245), 0.27],
+	&"breacher": [Vector3(0, -0.03, 0.106), Vector3(0, 0.375, 0.0925), 0.27],
+	&"arc_lance": [Vector3(0, -0.05, 0.142), Vector3(0, 0.4, 0.12), 0.3],
 }
 ## Brings the drawn swing's contact to Spanner.CONTACT.
 const SWING_RATE := 1.35
@@ -25,13 +27,8 @@ var player: Player
 var models := {}
 var shown := &""
 
-var _off_hand := Node3D.new()
-var _injector: Node3D
-var _flare: Node3D
-var _hook: Node3D
-var _gesture := &""
-var _gesture_time := 0.0
-var _gesture_span := 1.0
+## What the bare hands hold up for a moment: clip name to model.
+var _items := {}
 var _own := &""
 var _borrow := 0.0
 var _butting := false
@@ -53,8 +50,6 @@ var _flash_time := 0.0
 
 func setup(owner_player: Player) -> void:
 	player = owner_player
-	add_child(_off_hand)
-	_build_off_hand()
 	var quad := QuadMesh.new()
 	quad.size = Vector2.ONE * 0.34
 	var mat := StandardMaterial3D.new()
@@ -73,21 +68,16 @@ func setup(owner_player: Player) -> void:
 	_flash.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_flash)
 
-func _build_off_hand() -> void:
-	var holder := FpModel.new()
-	_off_hand.add_child(holder)
-	FpParts._glove(holder, holder, Vector3.ZERO, Vector3(10, 18, 0))
-	_injector = Build.joint(_off_hand, "injector", Vector3(0.0, 0.05, -0.07), Vector3(60, 0, 0))
-	Build.part(_injector, Build.tube(0.018, 0.018, 0.13), Build.paint("d9dcd6", 0.1, 0.4))
-	Build.part(_injector, Build.tube(0.014, 0.014, 0.08), Build.paint("e39a3b", 0.0, 0.3, 2.0), Vector3(0, 0.01, 0.006))
-	Build.part(_injector, Build.tube(0.001, 0.003, 0.05, 6), Build.paint("c0c4c8", 1.0, 0.2), Vector3(0, -0.09, 0))
-	_flare = Build.joint(_off_hand, "flare", Vector3(0.0, 0.05, -0.05), Vector3(20, 0, 0))
-	Build.part(_flare, Build.tube(0.018, 0.018, 0.2), Build.paint("a03224", 0.0, 0.6))
-	_hook = Build.joint(_off_hand, "hook", Vector3(0.0, 0.05, -0.06))
-	Build.part(_hook, Build.block(Vector3(0.07, 0.06, 0.18), 0.012), Build.paint("4a4f54", 0.9, 0.4))
-	Build.part(_hook, Build.tube(0.0, 0.03, 0.08), Build.paint("b08a45", 1.0, 0.3), Vector3(0, 0, -0.13), Vector3(-90, 0, 0))
-	holder._dress(_off_hand)
-	_off_hand.hide()
+func _hold_item(clip: StringName) -> void:
+	var arms := _model(&"arms")
+	if _items.is_empty():
+		for pair: Array in [[&"inject", "injector"], [&"throw", "flare"]]:
+			var item := PickupModels.find(["pickup_" + pair[1]] as Array[String])
+			if item:
+				arms.put_in_hand(item, Transform3D(Basis.from_euler(Vector3(PI / 2, 0, 0)), Vector3(0, 0.065, 0.035)))
+				_items[pair[0]] = item
+	for key: StringName in _items:
+		_items[key].visible = key == clip
 
 func _model(id: StringName) -> FpModel:
 	if not models.has(id):
@@ -117,9 +107,10 @@ func _present(id: StringName) -> void:
 
 ## Have every carried weapon loaded and drawn once.
 func warm() -> void:
-	for id: StringName in Game.loadout.weapons:
-		if WeaponData.load_id(id).slot > 0:
+	for id: StringName in Game.loadout.weapons + [&"arms"]:
+		if id != &"flare":
 			_model(id).show()
+	_hold_item(&"")
 	await get_tree().process_frame
 	await get_tree().process_frame
 	for key: StringName in models:
@@ -131,7 +122,7 @@ func lower() -> void:
 
 ## Show another weapon for one quick action, then return to the held one.
 func borrow(id: StringName, time: float) -> void:
-	if shown and _model(shown).has_clip(&"melee"):
+	if id == &"spanner" and shown and _model(shown).has_clip(&"melee"):
 		_model(shown).play(&"melee", time, 1.25)
 		_butting = true
 		return
@@ -142,8 +133,9 @@ func borrow(id: StringName, time: float) -> void:
 	_lower_rate = 9.0
 
 func play(clip: StringName, time: float) -> void:
-	if shown:
-		_model(shown).play(clip, time)
+	if _own:
+		_take_back()
+		_model(_own).play(clip, time)
 	if clip == &"reload":
 		_reload = time
 
@@ -163,17 +155,31 @@ func play_on(id: StringName, clip: StringName, time: float) -> void:
 
 func stop() -> void:
 	_reload = 0.0
-	if shown:
-		_model(shown).stop()
+	if _own:
+		_model(_own).stop()
 
+## Keep a looping clip going until stop().
+func hold(clip: StringName) -> void:
+	if _own:
+		_take_back()
+		_model(_own).hold(clip)
+
+func _take_back() -> void:
+	if shown != _own:
+		_borrow = 0.0
+		_present(_own)
+
+## Put the weapon aside for a quick job with the hands or the grapple.
 func gesture(clip: StringName, time: float) -> void:
-	_gesture = clip
-	_gesture_time = 0.0
-	_gesture_span = time
-	_injector.visible = clip == &"inject"
-	_flare.visible = clip == &"throw"
-	_hook.visible = clip == &"grapple"
-	_off_hand.show()
+	if clip == &"grapple":
+		borrow(&"grapple", 0.9)
+		_model(&"grapple").play(&"fire", time, 1.0)
+		return
+	borrow(&"arms", time)
+	_hold_item(clip)
+	_model(&"arms").play(&"use", time)
+	if clip == &"throw" and _items.has(clip):
+		create_tween().tween_callback(_items[clip].hide).set_delay(time * 0.35)
 
 func muzzle_position() -> Vector3:
 	if shown and models.has(shown):
@@ -189,6 +195,7 @@ func muzzle_position() -> Vector3:
 	return global_position
 
 func fire(data: WeaponData) -> void:
+	_take_back()
 	var m := _model(shown)
 	m.play(&"fire", maxf(data.interval, 0.12), 1.0 if m.authored else 0.0)
 	_kick_speed += Vector3(0, 0.35, 1.9) * (0.7 + data.recoil * 0.28) * (0.5 if m.authored else 1.0)
@@ -270,7 +277,6 @@ func _process(delta: float) -> void:
 	_flash.visible = _flash_time > 0.0 and shown != &"spanner"
 	if _flash.visible:
 		_flash.global_position = muzzle_position()
-	_animate_gesture(delta)
 
 func _apply_swing(m: FpModel, t: float) -> void:
 	if m.authored:
@@ -281,30 +287,3 @@ func _apply_swing(m: FpModel, t: float) -> void:
 	var s := _swing_side
 	m.position = Vector3(0.08 * s, 0.1, 0.1) * back + Vector3(-0.38 * s - 0.1, 0.02, -0.28) * through
 	m.rotation_degrees = Vector3(30, -30 * s, -20 * s) * back + Vector3(-62, 48 * s, 40 * s) * through
-
-func _animate_gesture(delta: float) -> void:
-	if not _gesture:
-		return
-	_gesture_time += delta
-	var t := _gesture_time / _gesture_span
-	if t >= 1.0:
-		_gesture = &""
-		_off_hand.hide()
-		return
-	var up := FpParts._between(t, 0.0, 1.0, 0.25)
-	# Off-hand space is the camera's, whatever the weapon is doing.
-	var at := Vector3(-0.24, -0.5 + 0.3 * up, -0.38)
-	var turn := Vector3.ZERO
-	match _gesture:
-		&"inject":
-			var stab := FpParts._between(t, 0.3, 0.7, 0.1)
-			at += Vector3(0.05, 0.02, 0.1) * stab
-			turn = Vector3(-10, -40 * stab, 40 * stab)
-		&"throw":
-			var fling := smoothstep(0.25, 0.5, t)
-			at += Vector3(0, 0.12, 0.12) * (1.0 - fling) * up + Vector3(0.1, 0.0, -0.3) * fling
-			turn = Vector3(60 * (1.0 - fling) - 40 * fling, 0, 0)
-			_flare.visible = t < 0.35
-		&"grapple":
-			at += Vector3(0, 0.05, -0.08) * up
-	_off_hand.global_transform = player.view.camera.global_transform * Transform3D(Basis.from_euler(turn * (PI / 180.0)), at)

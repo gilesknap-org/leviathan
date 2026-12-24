@@ -322,7 +322,7 @@ def glow(name, col, strength=1., pattern=None):
     if pattern == 'amber':
         ve = g.voro(130, 'DISTANCE_TO_EDGE')
         deep = g.noise(45, 6, .7, 1.2)
-        e = g.mix(tuple(x * .10 for x in col), col, g.step(deep, .38, .68))
+        e = g.mix(tuple(x * .06 for x in col), col, g.step(deep, .42, .74))
         e = g.mix(e, hexc('ffb257'), g.mul(g.step(ve, .10, .0), g.step(deep, .42, .7)))
         c = g.mix(hexc('5a1206'), hexc('c4541a'), deep)
         return g.finish(c, g.lerp(.12, .4, n), 0., g.add(g.mul(deep, 2.), g.step(ve, 0., .1)), .0012, emit=e)
@@ -378,6 +378,7 @@ def library():
         'copper': lambda: metal('copper', hexc('c4754a'), hexc('8d4a2c'), .30, .7, 0., .7, tarnish=hexc('4b2a22')),
         'teal': lambda: paint('teal', hexc('2f5f5b'), .55),
         'red': lambda: paint('red', hexc('8c2a1b'), .6),
+        'redmine': lambda: paint('redmine', hexc('5e1f17'), 1.1, grime=1.),
         'redworn': lambda: paint('redworn', hexc('8c2a1b'), .95, grime=.9),
         'ochre': lambda: paint('ochre', hexc('b98326'), .55),
         'grey': lambda: paint('grey', hexc('5f6462'), .5),
@@ -388,7 +389,12 @@ def library():
         'ribrub': lambda: rubber('ribrub', (.022, .021, .021), 'rib'),
         'redrub': lambda: rubber('redrub', hexc('6b1d14'), None, .6),
         'hose': lambda: hose('hose'),
-        'dial': lambda: plain('dial', hexc('d8cfb4'), .4, 0., emit=hexc('8a7750'), grime=.35),
+        'dial': lambda: plain('dial', hexc('d8cfb4'), .4, 0., emit=hexc('8a5722'), grime=.35),
+        # printed plastic: too thin for the paint shader, whose edge wear would cover it
+        'card': lambda: plain('card', hexc('cfcabb'), .35, 0., grime=.5),
+        'cardred': lambda: plain('cardred', hexc('9c2a1c'), .35, 0., grime=.4),
+        'cardgrey': lambda: plain('cardgrey', hexc('767f80'), .35, 0., grime=.4),
+        'dial_dim': lambda: plain('dial_dim', hexc('d8cfb4'), .4, 0., emit=tuple(x * .04 for x in hexc('8a5722')), grime=.35),
         'ink': lambda: plain('ink', hexc('151310'), .5),
         'dialred': lambda: plain('dialred', hexc('b3200f'), .45, emit=hexc('5a0c05')),
         'stencil': lambda: stencil('stencil', hexc('d9d2bb'), hexc('2b5552')),
@@ -420,7 +426,7 @@ def library():
         'bone': lambda: ceramic('bone', hexc('c8b998')),
         'screen': lambda: plain('screen', hexc('0c1a1c'), .15, emit=hexc('0d3038'), grime=.2),
         'screenline': lambda: glow('screenline', hexc('7fe3e8')),
-        'amber': lambda: glow('amber', hexc('ff5a14'), pattern='amber'),
+        'amber': lambda: glow('amber', hexc('f03c08'), pattern='amber'),
     }
 
 

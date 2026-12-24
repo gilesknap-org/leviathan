@@ -1,0 +1,25 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/kit.gdshader" id="1_ug30x"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_crystal/albedo.jpg" id="2_8urjt"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_48f4w"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_crystal/normal.jpg" id="4_06cyv"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_crystal/orm.jpg" id="5_fopjl"]
+
+[resource]
+resource_name = "mat_crystal"
+render_priority = 0
+shader = ExtResource("1_ug30x")
+shader_parameter/albedo_map = ExtResource("2_8urjt")
+shader_parameter/normal_map = ExtResource("4_06cyv")
+shader_parameter/orm_map = ExtResource("5_fopjl")
+shader_parameter/noise = ExtResource("3_48f4w")
+shader_parameter/paint = null
+shader_parameter/mean = null
+shader_parameter/repaint = null
+shader_parameter/brightness = null
+shader_parameter/wear = 0.0
+shader_parameter/grime = null
+shader_parameter/streaks = 0.0
+shader_parameter/wetness = null
+shader_parameter/bare_color = null

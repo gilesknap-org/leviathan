@@ -309,6 +309,8 @@ func _way() -> Vector3:
 		_query.start_position = player.global_position
 		_query.target_position = goal
 		_query.path_search_max_polygons = 0
+		# Players may also drop where enemies could not climb back.
+		_query.navigation_layers = 5
 		NavigationServer3D.query_path(_query, _found)
 		_path = _found.path
 	while _path.size() > 1 and _path[0].distance_to(player.global_position) < 1.0:

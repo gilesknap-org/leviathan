@@ -1,0 +1,22 @@
+"""Found writing in level 1. Short, human, and none of it understands what it is describing."""
+LOGS = {
+    "supply": ("Supply slip, last boat", "41 crates tinned fruit. 2 drums lamp oil. 1 piano, returned.\nReceived with thanks. Tell head office the jetty needs moving again. We moved it in the spring.\n\nD. Orrin, quartermaster"),
+    "survey": ("Survey book, shore posts", "Post A, 3.1 m from the water. Was 0.2 at Easter.\nPost B, same. Post C, same.\nNot the tide. Checked the tide.\nWrote it down as subsidence. You can't subside up, but there is no box for that."),
+    "gate": ("Gate log, last page", "21:40  Dunmore says seal the airlock. Says nobody in.\n21:55  Asked him who would be coming in.\n21:56  He said not in. Out."),
+    "desk": ("Reception diary", "Head office rang. They would like the Days Since Incident board to stay at 152 until the visit is over.\nI said there is no visit. They said exactly."),
+    "radio": ("Radio log", "06:10  Fault. Set is sending the same message over and over.\n06:20  Same words. The gaps keep changing.\n06:35  Pulled the fuse.\n06:36  Still going. Have written it up as a damaged transmitter."),
+    "canteen": ("Note on a dinner plate", "Bex, yours is in the oven. Sirens again. Probably another drill.\nBack in five. Don't let Col have my pudding."),
+    "barricade": ("Scrap of card, taped to a table", "We put everything we had against the workings door.\nThen Hal counted heads and there were too many."),
+    "bunk": ("Letter, not posted", "You asked how I sleep. Badly, then too well. There's a pump somewhere under us and after a month you breathe along with it. Everybody does. You can hear the whole dormitory doing it.\n\nI'll be home by spring. I'll sleep on the shed roof if I have to."),
+    "scratches": ("Written small, behind the wardrobe", "Nine. Nine. Nine. Nine.\nI counted all night and it never missed.\nIf it stops I am going to scream, and if it doesn't I am going to scream."),
+    "washroom": ("Works order 311", "Fault: hot tap runs salt.\nFault: cold tap runs hot.\nAction: none. Plumbing is not connected to anything on that side."),
+    "foreman": ("Foreman's note, workshop", "Rivet guns stay on the bench. I don't care what you think you saw in the vents.\n\nUNDERNEATH, ANOTHER HAND: Take one. Take two."),
+    "drill": ("Bit wear record", "East spur, 40 m. New bit.\nEast spur, 41 m. New bit.\nEast spur, 41 m. New bit.\nEast spur, 40 m. ???"),
+    "valve": ("Diver's slate", "Brine again, warm, wrong colour. Pumped it to the sea on Monday. Tuesday it was back at the same mark, to the finger.\nIt isn't leaking in. It's filling up."),
+    "doctor": ("Sick bay list", "Rash, 6. Nosebleeds, 11. Lost teeth, 1 (fight).\nThe same dream, 34.\nI have asked them to stop telling me about it. I already know how it goes."),
+    "safe": ("Chalked inside the door", "Lights on. Door shut. They don't like the lights.\nWait for the boat.\n\nBELOW: What boat?"),
+    "pump": ("Pump hall handover", "Pumps 1 to 3 cold since Friday. No draw, no power, stone dead.\nYou can still feel it through your boots. Must be 4.\nSomebody go down and look at 4."),
+    "arch": ("Halden visitor card", "THE FIRST ARCH. Discovered by our own Shaft Team B!\nExperts agree it is at least four thousand years old, and probably a temple.\nPlease do not touch. Please do not lean. Please do not listen."),
+    "lift": ("Winch man's tally", "Down, 14. Up, 9.\nDown, 6. Up, 2.\nDown, 1, Dr Vance, with a case of instruments. Said not to wait.\nWaited."),
+    "light": ("Keeper's last entry", "Lit the lamp at dusk as always. Took my bearing off the north star, as always.\nSame lamp. Same star. Eleven degrees out.\nLeft it burning. Somebody out there may know where we are. I don't."),
+}

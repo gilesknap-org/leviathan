@@ -43,19 +43,20 @@ def arm(p, side, lift=0, out=0, curl=0, elbow=0):
 CORE = {}
 
 
-def legs(p, feet, curl=0.0, contact=0.0, floor=True):
+def legs(p, feet, curl=0.0, contact=0.0, floor=True, flop=None, sink=0.0):
     """Solve all legs for world-space foot positions. feet: dict, or a function called once the body is final.
 
     The trunk is first lifted out of the floor; contact 0..1 also lowers it on to the floor."""
     p.fk()
     if floor:
-        low = CORE["skin"].low(p, CORE["mask"])
+        low = CORE["skin"].low(p, CORE["trunk" if contact else "mask"]) + sink * contact
         p.loc["body"] = p.loc["body"] + [0, 0, max(-low, 0) - max(low, 0) * contact]
         p.fk()
-    up = p.D["body"] @ Z
+    up = up0 = p.D["body"] @ Z
     for k, F in (feet() if callable(feet) else feet).items():
         H = p.point("body", K.HIPS[k])
-        J, u = K.solve_leg(H, V(F), up, curl=curl[k] if isinstance(curl, dict) else curl)
+        J, u = K.solve_leg(H, V(F), up0, curl=curl[k] if isinstance(curl, dict) else curl, flop=flop[k] if flop else 0.0)
+        up = up0 if not flop else axis_angle(u, flop[k]) @ up0
         for s, a, b, d in zip(K.SEGS, J[:-1], J[1:], K.dorsals(J, u, up)):
             p.aim(s + k, b - a, d)
 
@@ -94,6 +95,7 @@ def run():
     c = Clips(rig, Skin(rig, [mesh_ob]))
     CORE["skin"] = c.skin
     CORE["mask"] = c.skin.subset([b for b in rig.order if not b.startswith(K.SEGS)])
+    CORE["trunk"] = c.skin.subset([b for b in rig.order if not b.startswith(K.SEGS + ("arm",))])
 
     # idle: low, breathing, never quite still ---------------------------------
     L = 4.0
@@ -203,10 +205,10 @@ def run():
         air = Key((.46, 0), (.56, 1, "out"), (.90, 1), (.99, 0, "in"))(t)
         land = Key((.92, 0), (1.03, 1, "out"), (1.38, 0))(t)
         shiver = Key((.18, 0), (.34, 1), (.45, 1), (.48, 0))(t) * math.sin(t * 88)
-        body(p, x=.004 * shiver, y=-.10 * cr + .02 * air + .02 * land, z=-.03 - .100 * cr + .10 * air - .095 * land,
-             pitch=-2 + 11 * cr + Key((.46, 0), (.56, 25, "out"), (.78, 4), (.94, -14), (1.05, -5), (1.4, 0))(t), roll=1.5 * shiver)
+        body(p, x=.004 * shiver, y=-.10 * cr + .02 * air + .02 * land, z=-.03 - .070 * cr + .10 * air - .062 * land,
+             pitch=-2 + 7 * cr + Key((.46, 0), (.56, 25, "out"), (.78, 4), (.94, -14), (1.05, -5), (1.4, 0))(t), roll=1.5 * shiver)
         head(p, pitch=4 + 10 * cr + 8 * air - 6 * land, yaw=2 * shiver, jaw=7 + 16 * cr + 52 * air - 5 * land, feel=-30 * air + 10 * shiver)
-        tailpart(p, pitch=2 + 14 * cr - 16 * air + 12 * land, tip=5 * cr - 8 * air, puff=.06 * cr + .05 * shiver + .10 * land)
+        tailpart(p, pitch=2 + 17 * cr - 16 * air + 14 * land, tip=8 * cr - 8 * air, puff=.06 * cr + .05 * shiver + .10 * land)
         for q in (1, -1):
             arm(p, q, lift=22 * cr + Key((.45, 0), (.56, 12, "out"), (.72, -22, "in"), (.90, -26), (1.1, 0), (1.4, 0))(t), out=16 * cr + 6 * air,
                 curl=12 * cr - 36 * air + 16 * land, elbow=-6 * cr - 10 * air)
@@ -270,17 +272,17 @@ def run():
     L = 1.8
 
     def death_a(t, p):
-        roll = Key((0, 0), (.10, -14, "out"), (.46, 150, "in"), (.60, 196, "out"), (.78, 172), (.95, 180), (L, 180))(t)
+        roll = Key((0, 0), (.10, -14, "out"), (.46, 150, "in"), (.60, 212, "out"), (.80, 186), (1.0, 202), (L, 201))(t)
         jump = math.sin(math.pi * np.clip((t - .08) / .42, 0, 1))
         spasm = Key((.7, 0), (.8, 1), (1.5, 0))(t)
         k1 = spasm * twitch(t, L, 12, 6, .08)
-        body(p, x=Key((0, 0), (.5, .26, "l"), (.8, .30), (L, .30))(t), y=Key((0, 0), (.5, -.14, "out"), (L, -.14))(t), z=.16 * jump, pitch=12 * jump + 5 * k1, roll=roll + 5 * k1, yaw=Key((0, 0), (.6, 24), (L, 27))(t))
+        body(p, x=Key((0, 0), (.5, .26, "l"), (.8, .30), (L, .30))(t), y=Key((0, 0), (.5, -.14, "out"), (L, -.14))(t), z=.22 * jump, pitch=12 * jump + 5 * k1, roll=roll + 5 * k1, yaw=Key((0, 0), (.6, 24), (L, 27))(t))
         lim = Key((.5, 0), (1.1, 1), (L, 1))(t)
         head(p, pitch=10 * jump + 12 * lim, yaw=14 * k1 + 9 * lim, jaw=7 + Key((0, 0), (.12, 48, "out"), (.7, 50), (1.4, 24), (L, 20))(t) + 14 * k1, feel=30 * k1)
         tailpart(p, pitch=2 - 9 * lim, yaw=6 * lim, puff=.10 * jump - .10 * lim)
         for q in (1, -1):
             w = Key((0, 0), (.15, 1, "out"), (.6, .7), (1.3 + .1 * q, -.3), (L, -.35))(t)
-            arm(p, q, lift=38 * w + 20 * k1, out=30 * w, curl=-26 * w + 26 * lim)
+            arm(p, q, lift=38 * w + 20 * k1 - 34 * lim, out=30 * w, curl=-26 * w + 40 * lim, elbow=-18 * lim)
         cu = {}
         for k in K.HIPS:
             i = int(k[0])
@@ -289,8 +291,8 @@ def run():
             cl = Key((.12, 0), (.30, -.12, "out"), (.58, -.05), (.92 + d, 1.0, "s"), (1.06 + d, .66), (1.36 + d, .97), (L, .94))(t)
             fl = (Key((.12, 0), (.25, 1), (.8, 1), (1.05, 0))(t)) * .07 * math.sin(t * 24 + i * 2.1 + SIDE[k]) + .10 * k1 * math.sin(i * 5 + SIDE[k])
             cu[k] = (cl, fl, free)
-        legs(p, lambda: {k: mix(K.FEET[k], fist(p, k, a, j), fr) for k, (a, j, fr) in cu.items()}, {k: float(np.clip(v[0], 0, 1)) for k, v in cu.items()},
-             contact=Key((.40, 0), (.56, 1), (L, 1))(t))
+        legs(p, lambda: {k: np.maximum(mix(K.FEET[k], fist(p, k, a, j), fr), [-9, -9, .02 if t > .12 else -9]) for k, (a, j, fr) in cu.items()}, Key((.18, 0), (.42, 1), (L, 1))(t),
+             contact=Key((.40, 0), (.56, 1), (L, 1))(t), sink=.055)
     c.add("death_a", L, death_a, False, SOFT)
 
     # death_b: legs go out from under it, sac empties -------------------------
@@ -305,7 +307,7 @@ def run():
         tailpart(p, pitch=2 + 6 * a - 9 * lim, puff=.08 * max(a, 0) - .22 * lim)
         for q in (1, -1):
             w = Key((0, 0), (.14, 1, "out"), (.50, -.8, "in"), (.62, -.6), (.8, -.75), (L, -.8))(t)
-            arm(p, q, lift=30 * w + 10 * k1, out=20 * abs(w) + 8 * q, curl=-26 * w, elbow=8 * w)
+            arm(p, q, lift=30 * max(w, 0) + 10 * k1 + 14 * lim, out=22 * abs(w) + 8 * q, curl=-26 * max(w, 0) - 34 * lim, elbow=8 * w - 6 * lim)
         f = {}
         for k in K.HIPS:
             i = int(k[0])
@@ -314,8 +316,10 @@ def run():
             cu = Key((.75 + d, 0), (1.35 + d, 1), (L, 1))(t)
             hop = .10 * abs(k1) * (1 if (i + SIDE[k]) % 3 == 0 else .3)
             fwd = {1: .10, 2: .04, 3: -.10}[i]
-            f[k] = K.FEET[k] * [1 + .22 * sl - .42 * cu, 1, 1] + V(0, fwd * sl - fwd * 1.2 * cu, hop + .02 * cu * math.sin(math.pi * cu))
-        legs(p, f, contact=Key((.34, 0), (.46, 1), (L, 1))(t))
+            f[k] = K.FEET[k] * [1 + .20 * sl - .26 * cu, 1, 1] + V(0, fwd * sl - fwd * 1.2 * cu, hop + .02 * cu * math.sin(math.pi * cu))
+        fall = {k: Key((.30, 0), (.62 + .04 * i, 1.12, "in"), (.76 + .04 * i, .92, "out"), (.95, 1), (L, 1))(t) * v
+                for i, (k, v) in enumerate({"1_r": 48, "1_l": -62, "2_r": -58, "2_l": 40, "3_r": -72, "3_l": 66}.items())}
+        legs(p, f, contact=Key((.34, 0), (.46, 1), (L, 1))(t), flop=fall)
     c.add("death_b", L, death_b, False, SOFT)
 
     # spawn: hooks over the rim, hauls itself out, shakes off the slime -------

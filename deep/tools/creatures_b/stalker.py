@@ -246,7 +246,7 @@ def warp(P, M_):
 
 
 S.warp = warp
-M.add_scene(S, int(opt.get('tris', 12500)), .0065, tau=.022, smooth=5)
+M.add_scene(S, int(opt.get('tris', 9000)), .0065, tau=.022, smooth=5)
 
 # --- pod petals: four long shells hinged behind the skull ----------------------------------
 PC = (0, 1.09, 1.19)
