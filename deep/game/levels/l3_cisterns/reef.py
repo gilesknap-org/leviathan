@@ -120,6 +120,11 @@ class Planter:
     def allowed(self, p, more=0.0):
         return all(abs(a[1] - p[1]) > 7 or math.hypot(a[0] - p[0], a[2] - p[2]) > a[3] + more for a in AVOID)
 
+    def lamp(self, p, tint, energy=1.3):
+        """The light a group gives, unless there is one near already."""
+        if not self.clear(p, self.lamps, 3.6): return
+        self.lamps.append(tuple(p)); camps.glow(self.L, *map(float, p), 5.5, energy, ("2f9fff", "35ffb0", "ff9070")[min(2, int(tint * 2.4))], fog=.03)
+
     def shelf(self, rock, line, floor, hit, r, tint, out):
         """A shelf where a ray met the wall, as large as the room beside the walking line allows."""
         n = rock.normal(hit); up = hit[1] - floor
@@ -151,7 +156,7 @@ class Planter:
                         if hit is not None: self.shelf(rock, line, at[1], hit, rng.uniform(.3, .55) if i < 3 else rng.uniform(.12, .28), tint, shelves)
                 # The foot of the wall
                 low = rock.ray(at + (0, .6, 0), right * side + d * rng.uniform(-.3, .3), 10.5)
-                if low is None: self.edge(rock, line, at, d, right * side, k); continue
+                if low is None: self.edge(rock, line, at, d, right * side, tubes); continue
                 off = _off_line(line, low); back = low - right * side * .45; n = rock.normal(low); yaw = math.degrees(math.atan2(-n[0], -n[2]))
                 if off > 1.5 and self.allowed(low) and name not in ("lab", "camp"):
                     for i in range(2 if off < 3 else 3):
@@ -161,7 +166,7 @@ class Planter:
                     c = low + np.array((n[0], 0, n[2])) / (math.hypot(n[0], n[2]) + 1e-6) * .75; around = [p["pos"] for p in L.pieces]
                     if self.clear(c, self.busy, 2.4) and self.clear(c, around, 1.5):
                         side_kind += 1; kind = ("shell", "frond", "stone", "frond", "amber")[side_kind % 5]; down = rock.ray(c + (0, .9, 0), (0, -1, 0), 3)
-                        if down is not None: L.set(foot, *down, yaw, ground=True, kind=kind); self.count["foot"] += 1
+                        if down is not None: L.set(foot, *down, yaw, ground=True, kind=kind); self.count["foot"] += 1; self.lamp(down + (0, 1, 0), 1 if kind == "amber" else tint)
                 # Roots over the rock here and there, where the wall is far enough off
                 if k % 3 == 1 and side == 1 and "set_roots_a" in KIT and _off_line(line, low) > 2.2:
                     high = rock.ray(at + (0, 3.4, 0), low - at - (0, .6, 0), 10.5)
@@ -174,15 +179,19 @@ class Planter:
                     p = np.array(shelves[:3]) * .6 + eye * .4; self.lamps.append(tuple(p)); camps.glow(L, *map(float, p), 5.0, .9, ("2f9fff", "35ffb0", "ff9070")[min(2, int(shelves[5] * 2.4))], fog=.04)
             if k % 2 == 1: self.puddle(rock, line, at, d, right)
 
-    def edge(self, rock, line, at, d, out, k):
+    def edge(self, rock, line, at, d, out, tubes):
         """Where the floor ends in water or in the air, and the eye would run straight out over it."""
+        rng = self.rng
         for r in np.arange(1.9, 7, .25):
             p = at + out * r; down = rock.ray(p + (0, 1.2, 0), (0, -1, 0), 2.6)
             if down is None or down[1] < at[1] - .3: break
         p = at + out * max(1.9, r - .5); down = rock.ray(p + (0, 1.2, 0), (0, -1, 0), 2.6)
         if down is None or abs(down[1] - at[1]) > .8 or _off_line(line, p) < 1.7 or not self.allowed(p, 1): return
         if not self.clear(p, self.busy, 2.2) or not self.clear(p, [q["pos"] for q in self.L.pieces], 1.4): return
-        self.L.set(rim, *down, math.degrees(math.atan2(-out[0], -out[2])), ground=True, kind=self.count["rim"]); self.count["rim"] += 1
+        self.L.set(rim, *down, math.degrees(math.atan2(-out[0], -out[2])), ground=True, kind=self.count["rim"]); self.count["rim"] += 1; self.lamp(down + (0, .9, 0), .35 if self.count["rim"] % 2 else .1)
+        for i in range(3):
+            q = p + d * rng.normal(0, 1.1) + out * rng.uniform(-.3, .5); low = rock.ray(q + (0, 1.2, 0), (0, -1, 0), 2.6)
+            if low is not None and self.allowed(low): tubes.extend((*low, float(rng.uniform(.4, .75)), float(rng.uniform(0, 6.28)), float(rng.uniform(.1, .5)))); self.count["tubes"] += 1
 
     def pads(self, name, y, centre, radii, box, many):
         """Small caps afloat in companies, thickest near the banks."""
