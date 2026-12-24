@@ -49,6 +49,8 @@ Coordinates are metres with the Bore at the origin, north -Z. Angles round the B
    -62  end of the ride
 ```
 
+Arrival is by cable car from Halden Heights: its cabin stands behind the balcony, its rope goes up a shaft too steep to climb.
+
 Maps of every floor: `l2_workings_{arrival,upper,yard,sump,lift_floor}.png`.
 
 **Critical path.** Landing, path, yard, three spurs in any order, fuse board, lift, Foreman, lift. Every spur leaves by a different
@@ -57,6 +59,31 @@ head height, Sump from below with the arch tips passing beside the stair and the
 
 **Landmark.** The gantry with cold light falling down it is seen from the first step, both returns, the yard, the bridge, the ledge and
 the lift floor. Each fuse lights a third of its lamps, so progress shows from everywhere.
+
+## Quiet rooms
+
+- **`switchyard`** (main route), door at (39.8, 0, 47), reached by its own tunnel from the south-east corner of the yard. It is the first half of the Sump spur: three full tubs and
+  their spilled props stop the head of the incline, and flag `puzzle_switchyard` takes them away. The player can still take the spurs in any order. The Sump gave up its landing
+  fight, one of two waves at the Pump House and one skitter in the culvert to pay for it. The culvert is bolted from the Sump side (`l2_culvert`), so the back stair is no way in.
+  The switchyard's door is sealed while there is a fight in the yard, and no enemy starts within 14 m.
+- **`post_2`** (optional), door at (-1, 0.2, -38), behind the swept crevice on the far side of the Bore. Its yellow lamp shows from the yard and the bridge from the first visit;
+  the hook is the way over. Nothing else depends on it.
+
+Both load `res://puzzles/<id>/<id>.tscn` when it exists; until then a stand-in with a switch.
+
+## The lighter half
+
+- **The hoist to the Kettle** stands beside the safe room at (2.1, 0, 39.7): `KettleHoist`, an `Interactable` that says "Out of order" until flag `kettle_hoist` is set. Connect its `used` signal to change level.
+- **Anselm** hides behind boards in the south wall of the timber store, (-65.6, 0, 54.6). A thread of red wool leads there. Once the store is quiet (`l2_store_quiet`) he can be knocked up:
+  he speaks (`chatter.anselm.found`, ans_01), the boards come down, and he can be sent to the Kettle: flag `saved_anselm`. He leaves 3 amber, an injector, 8 shells and 24 rivets.
+  His model is loaded from `res://models/people/anselm.glb` when it exists; until then a stand-in sits there.
+- **Keepsakes:** the basket of wool, `keep_wool`, in *Behind the fall*; the dominoes, `keep_dominoes`, in *Night shift*.
+
+## No bare places (docs/DRESSING.md)
+
+Rooms first: the back half of the yard has a roof 3 m lower than the front, where it opens on the Bore; the terrace roof came down 2 m; a rock pillar splits the pit; timber trusses cross the store.
+Then sets, all in `crews.py` or the shared `sets.py`: tea break, drill crew, tubs, welding, end of shift, timbering, survey camp, stores, evacuation, wet gear, nook, growth, shell bank, roof fall.
+Every tunnel has pit props or steel sets, an air pipe and cables. The Bore itself, its bridge and its stairs are the one place left empty on purpose.
 
 ## Fights
 
@@ -72,15 +99,14 @@ the lift floor. Each fuse lights a third of its lamps, so progress shows from ev
 | Store | spitter + 2, hosts 2 + 2, spitter + 1 | floor and deck, stacks for cover, four props that acid brings down |
 | Upper galleries | 1 stalker walking a round between two exits | can be crept past |
 | Timber way out | 3 skitters | |
-| Sump landing | 2 skitters | dry ground against waist-deep brine |
 | Tank, behind bars | a warden kills four skitters and leaves | nobody is in danger; it takes no notice of the player |
 | Settling hall | the warden, in brine | wide room, barrel, tank to circle; can be run past |
-| Pump House | 2 hosts + 1, then spitter + 2 | starts when the fuse comes out; three doors |
-| Culvert | 3 skitters | |
+| Pump House | 2 hosts + 1 spitter | starts when the fuse comes out; three doors |
+| Culvert | 2 skitters | |
 | Yard | after fuse 1: 3 skitters, 2 hosts + 1; after fuse 2: 2 hosts + spitter, 4 skitters | the hub is not safe for ever; the office is |
 | Lift floor | Foreman Dunmore | pillars stop his charge, loads and grapple points above |
 
-Quiet stretches: the landing, the first visit to the yard, the incline, the tank, Pump Four, all three returns to the Bore, the ride down.
+Quiet stretches: the landing, the first visit to the yard, the switchyard, the incline and the brine below it, the tank, Pump Four, all three returns to the Bore, the ride down.
 
 ## Secrets (8)
 
@@ -98,10 +124,12 @@ stop when Pump Four does (tally, chalk, Orme's memo, `cs_pump_four`): another pu
 ## Workings of the level
 
 `layout.py` carves; `steel.py` + `parts.py` build; `dress.py` lights and dresses; `play.py` fills; `settle.py` sets loose things on the real floor;
-`signs.py` + `materials.gd` make the signs. Scripts: `l2_workings.gd`, `workings_lift.gd` (three stops), `skip_swing.gd` (loads), `timber_prop.gd`
-(props that acid or a blast brings down with the roof), `warden_show.gd` (the tank). The grapple appears in whichever spur is finished second.
+`signs.py` + `materials.gd` make the signs. `crews.py` holds this level's sets (who worked where), pit props and pipes along the tunnels, and roof trusses, on top of the shared `sets.py`; `quiet.py` the puzzle rooms; `friends.py` the cable car, hoist, Anselm and keepsakes. Scripts: `l2_workings.gd`, `workings_lift.gd` (three stops), `skip_swing.gd` (loads), `timber_prop.gd`
+(props that acid or a blast brings down with the roof), `warden_show.gd` + `show_warden.gd` (the tank), `barrier.gd` (tubs, culvert grating), `anselm.gd`, `keepsake.gd`. The grapple appears in whichever spur is finished second.
 
-Flags: `l2_seen_yard`, `l2_fuse_{east,timber,sump}`, `l2_carrying`, `l2_fitted_*`, `l2_power`, `l2_riding`, `l2_rig1`, `l2_rig2`, `l2_pump_seen`, `l2_tank_seen`, `l2_foreman_dead`.
+Flags: `l2_seen_yard`, `l2_fuse_{east,timber,sump}`, `l2_carrying`, `l2_fitted_*`, `l2_power`, `l2_riding`, `l2_rig1`, `l2_rig2`, `l2_pump_seen`, `l2_tank_seen`, `l2_foreman_dead`, `l2_met_foreman`, `l2_store_quiet`, `l2_culvert`; shared: `puzzle_switchyard`, `puzzle_post_2`, `saved_anselm`, `keep_wool`, `keep_dominoes`, `kettle_hoist`.
+
+The spitter, the stalker and the terrace are asleep and switched off until the player is near (`SLEEPERS`). A fall into the Bore costs 25 health and returns the player to the last firm footing.
 
 ## Texts
 
@@ -113,7 +141,7 @@ Made by `texts.py`; edit the sources, not this list.
 
 **Objectives:** Reach the lift; Take the lift down; Take the fuse to the lift; Find a way further down; Take the last fuse to the lift; One more fuse; Two more fuses.
 
-**Prompts:** Fit the fuse; Go down; Let the load go; No power; Start the drill; Three fuses missing. **Items:** Fuse.
+**Prompts:** Check the lift fuses; Draw the bolt; Fit the lift fuses; Knock; No power; Out of order; Push; Ride up to the Kettle; Somebody is holding their breath in there; Start the drill; Swing the load; Take the Sump fuse first; Take the basket of wool; Take the dominoes; Take the lift down; Tell Anselm about the Kettle; Use the Switchyard engine to move the trucks. **Notices:** Anselm is on his way to the Kettle; The Kettle will want that. **Items:** Fuse.
 
 ### Signs and marks
 
@@ -126,7 +154,12 @@ Made by `texts.py`; edit the sources, not this list.
 - `n_drill`: RUNNING DRILL / Keep hands, hoses and / Petrie well clear. / It does not stop for lunch.
 - `n_tank`: SETTLING TANK / Do not open the grating. / Do not feed it. / There is nothing in there.
 - `n_load`: SUSPENDED LOAD / Nine tonnes on a hook. / Nobody stands under it twice.
-- `n_measure`: TAPE MEASURES / Issued against signature. / They do NOT shrink. / Stop asking.
+- `n_measure`: TAPE MEASURES / Sign for your tape. / They do NOT shrink. / Stop asking.
+- `w_kettle`: THE KETTLE / SOUP OR PASSENGERS. NOT BOTH.
+- `n_skyline`: HALDEN HEIGHTS SKYLINE / Thank you for riding with us. / Please take your hats, bags / and children with you.
+- `n_nobody`: NOBODY IN HERE / Just wood. / Please try somewhere else.
+- `w_switch`: SWITCHYARD / WHAT GOES IN MUST BE SORTED OUT.
+- `n_incline`: THIS IS AN INCLINE / It is not a siding. / Whoever left these here, / the Switchyard is that way. / Dunmore
 - `t_24`: 24.1 / Cosy, isn't it? / Normal for the depth.
 - `t_29`: 29.6 / Normal for the depth. / Shirts stay on.
 - `t_33`: 33.2 / Normal for the depth. / Drink water.
@@ -135,9 +168,12 @@ Made by `texts.py`; edit the sources, not this list.
 - `c_measure` (painted): Mon  4.0 m / Wed  3.6 / Fri  3.0 / TAPE?!
 - `c_cut` (painted): CUT TO / HERE  4 m
 - `c_nine` (painted): Pump 4: one every 9 sec / same all night / Orme stopped it Tues / for the noise / one every 9 sec
+- `c_sorry` (painted): SORRY
 - `c_dunmore` (painted): BACK TO WORK / BACK TO WORK / BACK TO WO
 - `p_temple` (poster): THE FIRST PEOPLE'S / TEMPLE / Carved by hand! Nobody knows whose. / Tours every second Sunday. Bring a jumper.
-- Shared signs used: chalk_arrow, chalk_count, chalk_goodnight, poster_amber, poster_down, poster_sleep, sign_days, sign_shaftdanger, sign_warm, tally, tally_many
+- Shared signs used: chalk_arrow, chalk_count, chalk_goodnight, noticeboard, poster_amber, poster_down, poster_pump_four, poster_sleep, poster_tidy_shaft, sign_days, sign_no_flame, sign_shaftdanger, sign_stake_progress, sign_stake_walls, sign_warm, sign_wet_floor, tally, tally_many
+
+- `sign_pump4` (shared, on the dismantled pump): ABOUT THAT THUMP / It is Pump Four, five levels down. / It is meant to do that. / Kindly stop ringing Maintenance. / H. Orme, Chief Engineer. The five thermometers all say ROCK TEMPERATURE and show a degree mark.
 
 ### Logs
 
@@ -155,7 +191,7 @@ Made by `texts.py`; edit the sources, not this list.
 
 > Three fuses out of my lift. Three.
 > 
-> East Face have one, because their rig blew theirs. Timber have one, because Timber will take anything that is not nailed down. Orme has one in the Sump and will not say why.
+> East Face took one for the rig. Timber Store took one because it wasn't nailed down. Orme has the third in the Sump and will not say why.
 > 
 > The lift stays where it is until I get them back. I am not walking down.
 > 
@@ -209,9 +245,9 @@ Made by `texts.py`; edit the sources, not this list.
 
 **H. Orme, to the Director** (`LogOrme`)
 
-> I am asked once a week to do something about the thump.
+> Pump Four has not turned since I took it apart. One to Three whine. They do not thump.
 > 
-> Pump Four has not turned since I took it apart. Pumps One to Three make a whine, not a thump. I have written this down so that when somebody asks again I can hand them the paper.
+> Next time somebody asks, give them this sheet.
 > 
 > It will be the tide in the lower cisterns. I have not been to look. The brine is up to my waist and it is warm.
 
@@ -234,7 +270,7 @@ Made by `texts.py`; edit the sources, not this list.
 
 > It is dry, it is warm, and nobody asks you anything. I bring my sandwiches.
 > 
-> Put your hand flat on the back wall and wait. It is like holding somebody's wrist.
+> Put your mug down. Count the seconds between ripples.
 > 
 > The pumps, I suppose.
 

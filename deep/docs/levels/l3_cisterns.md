@@ -28,7 +28,7 @@ wall opens: **the Eye**, 25 m across. `cs_eye`. Title card LEVIATHAN, set the fl
 # As built
 
 Built by `build.sh level l3_cisterns` from `layout.py` (caves, water, views), `camps.py` (everything placed by hand),
-`props.py` (Vance's things), `play.py` (zones, fights, finds, words, scenes). Metres; the bell stands at the origin,
+`props.py` (Vance's things), `groves.py` (sets that keep any place from being bare), `play.py` (zones, fights, finds, words, scenes). Metres; the bell stands at the origin,
 south is +z. Pool levels are means; every pool moves ±1.25 m on 36 s.
 
 ## Map
@@ -61,12 +61,23 @@ own glow, and the light down the middle.
 | Choir (east) | listening | no change | wind blows harder on the rise | two stalkers, nave and loft | injector, shells, the fifth-below pipe |
 
 **Loops.** Low and high choir galleries join at both ends; the terrace drops back into the bell; the rib stair has
-windows onto the bell, with ledges down to the perches; the upper pool drains through a siphon to the drain room, which
-drops you back at the middle pool. The locks join nave-side shore and lance shelf both ways.
+windows onto the bell, with ledges down to the perches; the upper pool drains through a pipe too smooth to
+climb to the drain room, whose other way out climbs to a lip above the ledge in the bell and so back to the rib stair. The locks join nave-side shore and lance shelf both ways.
 
 **Sight lines.** The waterfall of light is seen from the balcony, both side mouths, every column, the terrace lip, the
 rib windows and the upper pool's rim. Vance's lamp on the terrace is seen from the bell floor; the laboratory's windows
 glow over the upper pool. Warm light means Vance everywhere until the passage, which is warm for another reason.
+
+## What grows here
+
+The rule of docs/DRESSING.md, met mostly by nature; Vance's camps are the warm islands in it. `reef.py` walks every route (`ROUTES`), looks for the rock on both sides and plants what it finds room for, so a change of the carving moves the growth with it:
+- **Reef** (`cistern_reef.gd`): colonies of ruffled, lit shelves with threads under the rims, and tubes at the wall's foot that draw in when the player comes close. Large ones only above head height; nothing collides. Colour goes from blue at the wreck through green to coral on the way to the lake.
+- **Wall foot and water's edge:** a group of stones, shells, fronds or amber in three sizes; low ones only along pools and drops, so that the wide views keep something near.
+- **Pads** (`cistern_pads.gd`): small caps in companies on every pool, riding the tide, sliding aside for a swimmer. The large ones that bear weight are `CisternRaft`.
+- **Puddles** (`cistern_puddle.gd`) in the real hollows of the floor, some with the drip that fills them.
+- **Life** (`cistern_drift.gd`): bells in the air over the pools, fry in the water, moths round Vance's lamps. All harmless, small, and shy of the player.
+
+Hand-placed groups are in `groves.py`. In the laboratory they follow her day: boots off at the door, books, a table laid for two (one cup used daily), the desk, plants and microscope, threads combed out on a rail, the listening horn, the bed under its canopy. The shore of the lake is left empty on purpose: nothing competes with what lies on its other side. `AVOID` in `reef.py` keeps the puzzle rooms, their doors and Vance's corner clear.
 
 ## Fights
 
@@ -78,10 +89,20 @@ glow over the upper pool. Warm light means Vance everywhere until the passage, w
 | Nave and loft | 1 stalker each | wind for cover every 36 s, ribs for hiding, flares to draw them off |
 | Terrace | 1 warden, then 2 waves | arrive quietly; 14 s after settling the waves come, and the warden hates them more than you |
 | Rib stair | 1 warden | go by the windows, wait, or lead something to it |
-| Upper gallery | 3 waves, a stalker last | round a pool, two pale arches for cover, two ways in |
 | Black lake | 74 s stand | five small waves come for you; far more only run past. It ends by itself |
 
+From the head of the rib stair to the lake there is no fight: the gallery, the cards and Vance are quiet, and so is the camp.
+
+Stalkers and wardens keep their own ground: they hear nothing outside it and give up on whoever leaves it. The camp is
+always safe from the terrace's warden. Those that come in waves do the opposite: whoever loses you comes looking again
+(`cistern_ground.gd`).
+
 Entering a new place is quiet: silence or calm music, no attackers in view for the first seconds.
+
+## Tests
+
+`test/walk.gd` tries each way with swimming, tides and the grapple; `test/run.gd` has a bot play from the wreck to the exit by the
+choir with keys and mouse (`calm=1` cannot be hurt; `from=`, `to=`, `skill=`, `seed=`).
 
 ## Secrets, easiest first
 
@@ -95,15 +116,20 @@ Entering a new place is quiet: silence or calm music, no attackers in view for t
 
 **Kit's kite** (`keep_kite`) came down the fall and lodged on the spire inside the light; its tail of bows can be made out
 from the shore. **The photograph of the crew** (`keep_photo`) stands where Vance first slept, behind the low door.
-Space is reserved for two quiet puzzles (docs/PUZZLES.md): `cards` in the room north of the laboratory, 8 x 6 x 4, on the
-main route (the wall opens only once `puzzle_cards` is set, but only if the scene exists), and `locks`, 16 x 12 x 9, off the
-top of the drowned stair. `cistern_puzzle.gd` brings each scene in by itself when `res://puzzles/<id>/<id>.tscn` arrives.
+Two quiet puzzles (docs/PUZZLES.md) have their places through `puzzle()`. `cards`, on the main route, opens off the north of
+the laboratory. Vance's own corner is walled off by rock but for one opening, hung close with threads (`cistern_veil.gd`):
+when the cards are read the threads draw up, so her words are understood just before she is found. `locks`, optional, lies
+behind her boat camp, past the stove. Until the scenes exist each is a lamplit room with a switch.
+For whoever walked past an earlier listening post, the laboratory has copies: two reels and two strips of shapes on the crate by the
+card room's door (`cistern_copy.gd`). Hearing one sets the same flag as the post (`phrase_hello`, `phrase_here`). They name no word.
 
 ## Staging
 
-`cs_lab`: her hand, her, what she listened to, then the wall by itself; `lab_07` plays from the wall as a positional
+`cs_lab`: she sits with her back to the opening, so her hair and the lit hand come first, then the hand close, and only then her
+face, half warm from one low lamp and half cool from the wall; then what she listened to, and the wall by itself. Her model is
+`res://models/people/vance.glb` as soon as it exists, else the kit's `vance_body` (`cistern_vance.gd`). `lab_07` plays from the wall as a positional
 sound with no radio on it. Striking the fork parts the membrane. `cs_eye`: black water; a slit; then the lids open over
-five seconds and nine seconds pass before the first word. After the title card she breathes out: a drawn-in hush, then the air
+five seconds and nine seconds pass before the first word. She blinks once, slowly, and the title stands in the dark of it. Then she breathes out: a drawn-in hush, then the air
 of the whole cavern goes up, with stones, caps, spray and Marlow, into white, and the level ends (Topside is next). 24 m globe radius, some 27 m between the lids. If
 `models/setpieces/eye.glb` arrives with an `open` clip it is used instead of the built Eye.
 
@@ -112,10 +138,11 @@ of the whole cavern goes up, with stones, caps, spray and Marlow, into white, an
 **Places:** Lower Pool. The Drowned Stair. The Choir. Middle Pool. Vance's Camp. Upper Pool. The Laboratory.
 (The wreck, dip, passage and lake show none.)
 
-**Objectives:** Find a way up from the water. Reach Vance's laboratory, above the pools. Take her tuning fork. Strike
-the fork at the wall. Read Vance's word cards (only if the card puzzle is unsolved). Follow the passage.
+**Objectives:** Find a way up from the water. Climb to Vance's laboratory above the Middle Pool. Take Vance's tuning fork. Strike
+the fork at the wall. Read Vance's word cards. Go through the threads. Follow the passage.
 
-**Prompts and items:** Strike the tuning fork (twice: the wall, the pipe). Tuning fork (item).
+**Prompts and items:** Strike the tuning fork (twice: the wall, the pipe). Play the reel from Station Nine.
+Play the reel from the Workings. Tuning fork (item).
 Kit's kite, Photograph of the crew (keepsakes).
 
 **Secrets:** The low door. Above high water. Inside the light. A fifth below. Facing the wall.
@@ -134,16 +161,17 @@ Kit's kite, Photograph of the crew (keepsakes).
   dark, pale, dark, a thumbnail to the pair. I stopped counting at nine hundred. / Asked Dunmore what kind of stone has
   rings. He said the expensive kind.
 - *Rules of the house* (camp). 1. Low water, go by the floor. High water, go by the wall. / 2. When the air stops, so do
-  you. The tall ones have no eyes. They have never needed them. / 3. Leave the pale ones be. They are tidying. / 4. Wash
+  you. The tall ones hunt by ear. / 3. Keep clear of the pale ones. They are tidying. / 4. Wash
   the cup.
 - *Equipment slip* (arc lance). ISSUED: 1 arc lance, 1 mask / TO: Dr I. Vance / REASON: Barnacles / Pencilled
-  underneath: There are no barnacles. It jumps between things standing in water. Do not be a thing standing in water.
+  underneath: There are no barnacles. The spark jumps four metres from one thing to the
+  next. Eight if the first thing is wet.
 - *Vance, with a tuning fork* (secret 4). The fork says A. / The pipe says D. A fifth below, every time. / Wind through a
   hole, naturally. It waits until I've finished.
 - *Vance, on the floor* (secret 5). I have hung the cards facing the wall. / I was halfway back up before it struck me
   which of us that was for.
 
-**Lettering in the pictures** (drawn by `pictures.py`): cards HELLO, PLEASE, YES, NO, LIGHT, WATER, SLEEP, SORRY. Chart:
+**Lettering in the pictures** (drawn by `pictures.py`): cards HELLO, HERE, PLEASE, YES, NO, LIGHT, WATER, SLEEP, SORRY. Chart:
 STATION NINE, 40 KM, NIGHTS, IT STOPS. WHY?, HERE. Rings: PILLAR, MIDDLE POOL. RINGS. ONE A YEAR? STOPPED AT 900. STONE?
 Hand: IT COMES TO MY HAND. Pale one: THEY ONLY TIDY UP. Graph: WATER, AIR, SECONDS, NOT A TIDE THEN.
-Crew photograph: STATION NINE. ALL 41 OF US.
+Copies of the listening posts, shapes only: STATION NINE, LANDING. THE WORKINGS, GALLERY. Crew photograph: STATION NINE. ALL 41 OF US.

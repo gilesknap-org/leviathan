@@ -127,7 +127,7 @@ def survey_camp(s, lamp=True):
     s.piece("crate_wood_small", -0.9, -0.5, 30, loose=1); s.piece("crate_wood_small", 1.2, -0.3, 10, loose=1); s.piece("survey_post", -1.7, -0.8, 0); s.piece("survey_post", 1.9, -1.4, 40, tilt=(4, 9))
     s.piece("toolbox", 1.0, 0.5, 70); s.piece("helmet", -0.8, 0.45, 200); s.piece("cable_bundle", -1.5, 0.4, 0, loose=1); s.piece("boots", 0.55, 0.7, 170); s.piece("jar_specimen", -0.3, -0.75); s.piece("jar_specimen", -0.12, -0.8); s.piece("papers", 0.6, -1.0, 110)
     if lamp:
-        s.piece("lamp_flood", 1.7, 0.5, 40, collide=False); s.light("spot", 1.6, 0.4, 1.8, 55, -40, energy=5, reach=7, angle=46, shadow="off", color="ffd8a0")
+        s.piece("lamp_flood", 1.7, 0.5, 40, collide=False); s.light("spot", 1.6, 0.4, 1.8, 55, -40, energy=6, reach=8, angle=50, shadow="off", color="ffd8a0", fog=0.2)
 
 
 def fallen(s, big="rock_c"):

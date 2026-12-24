@@ -1,0 +1,62 @@
+{
+ "id": "fp_arc",
+ "fps": 30,
+ "clips": {
+  "idle": {
+   "length": 4.0,
+   "loop": true
+  },
+  "fire": {
+   "length": 0.4,
+   "loop": false,
+   "recoil_peak": 0.045,
+   "recoil_end": 0.3
+  },
+  "fire_loop": {
+   "length": 1.0,
+   "loop": true
+  },
+  "fire_empty": {
+   "length": 0.3667,
+   "loop": false,
+   "click": 0.04
+  },
+  "reload": {
+   "length": 1.9333,
+   "loop": false,
+   "open": 0.46,
+   "insert": 1.4,
+   "close": 1.4,
+   "ready": 1.72
+  },
+  "draw": {
+   "length": 0.6333,
+   "loop": false,
+   "ready": 0.46
+  },
+  "holster": {
+   "length": 0.4,
+   "loop": false
+  },
+  "sprint": {
+   "length": 0.6667,
+   "loop": true
+  },
+  "inspect": {
+   "length": 3.2,
+   "loop": false
+  },
+  "melee": {
+   "length": 0.6667,
+   "loop": false,
+   "contact": 0.22
+  }
+ },
+ "nodes": {
+  "muzzle": "weapon",
+  "eject": "weapon"
+ },
+ "magazine": 0,
+ "heat": true,
+ "tris": 28758
+}

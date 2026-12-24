@@ -9,10 +9,10 @@ import anim
 from anim import Clip, Hand, V, bump, ringing, wave, tr, pose, padd, pmix
 
 ID = 'fp_arc'
-EMIT = 6.
+EMIT = 2.5
 T = Matrix.Translation
 LEFT = Matrix(((0, 0, -1), (-1, 0, 0), (0, 1, 0))).to_4x4()
-HOLD = T((.205, .335, -.198)) @ rot(4, -5, 14)
+HOLD = T((.208, .392, -.240)) @ rot(4, -4, 4)
 CZ = .068                           # chamber axis height
 BONES = {
     'core': ('weapon', T((0, .135, CZ))),
@@ -40,7 +40,7 @@ def gauge(k):
     k.prism([(-.0190, -.0150), (.0190, -.0150), (.0190, .0110), (.0150, .0150), (-.0150, .0150), (-.0190, .0110)], -.008, .005, 'dark', bevel=.0016, segs=2,
             m=Matrix(((0, 1, 0, 0), (0, 0, 1, 0), (1, 0, 0, 0), (0, 0, 0, 1))))
     # heat bar: ten lit segments over a dial, needle in front
-    k.box((0, -.0010, .0051), (.0320, .0230, .0006), 'dial', bevel=0)
+    k.box((0, -.0010, .0051), (.0320, .0230, .0006), 'dial_dim', bevel=0)
     for i in range(11):
         a = 62 - 124 * i / 10
         r = rot(0, 0, a)
@@ -203,9 +203,16 @@ def clips(k):
     def flap(s):
         return lambda t: (0, 0, 0, 0, s * float(anim.curve([(0, 0), (.42, 0), (.49, 112), (.56, 96), (.62, 104), (1.24, 102), (1.38, 0), (1.95, 0)], t)[0]), 0)
     KN = KH
-    keys = [(0, 'w', LH, l_hold), (.03, 'w', LH, l_hold), (.27, 'handle', KN, l_knob, 'io', (-.05, -.02, -.01)), (.52, 'handle', KN, l_knob),
-            (.66, 'handle', KN @ tr((-.012, 0, .035), (0, 0, 0)), pmix(l_knob, anim.OPEN, .5), 'io'), (1.02, 'handle', KN @ tr((-.016, 0, .042)), pmix(l_knob, anim.RELAX, .6)),
-            (1.18, 'handle', KN, l_knob), (1.46, 'handle', KN, l_knob), (1.72, 'w', LH, l_hold, 'io', (-.045, 0, -.01)), (1.95, 'w', LH, l_hold)]
+
+    def on_crank(a):
+        """Hand on the knob with the crank turned by a: it goes with the knob but only leans a little with the turn."""
+        c, k0 = V((-.036, .020, .062)), V((-.014, -.037, 0))
+        p = c + rot(a).to_3x3() @ k0
+        return T(p) @ rot(a * .22) @ T(-c - k0) @ KN
+    away = T((-.085, -.050, -.075)) @ LH @ rot(0, 0, 10)     # clear of the vents while they dump heat
+    keys = [(0, 'w', LH, l_hold), (.03, 'w', LH, l_hold), (.28, 'w', KN, l_knob, 'io', (-.05, -.02, -.01)), (.31, 'w', KN, l_knob), (.375, 'w', on_crank(-42), l_knob, 'in'), (.44, 'w', on_crank(-78), l_knob, 'lin'),
+            (.50, 'w', on_crank(-72), l_knob), (.74, 'w', away, anim.RELAX, 'io', (-.03, 0, .01)), (.98, 'w', away, anim.RELAX), (1.20, 'w', on_crank(-74), l_knob, 'io', (-.03, 0, .01)), (1.31, 'w', on_crank(-38), l_knob, 'in'),
+            (1.40, 'w', on_crank(3), l_knob, 'lin'), (1.48, 'w', KN, l_knob), (1.72, 'w', LH, l_hold, 'io', (-.045, 0, -.01)), (1.95, 'w', LH, l_hold)]
     reload_ = Clip('reload', 1.95, rel_w, {
         'handle': crank, 'vent_l': flap(-1), 'vent_r': flap(1), 'core': lambda t: (0, 0, 0, 0, 720 * (1 - math.exp(-1.2 * t)), 0),
         'needle': lambda t: nd(float(anim.curve([(0, -58), (.5, -58), (1.35, COLD - 6), (1.5, COLD), (1.95, COLD)], t)[0]) + 3 * ringing(t, .5, 9, 5))},

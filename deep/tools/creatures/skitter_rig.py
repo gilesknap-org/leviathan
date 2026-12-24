@@ -1,6 +1,6 @@
 """Skitter: skeleton and limb solver, shared by the model build and the animation."""
 import numpy as np
-from lib.rig import Rig, V, unit, two_bone, freeze
+from lib.rig import axis_angle, Rig, V, unit, two_bone, freeze
 from skitter_model import LEG
 
 COXA = .058
@@ -16,15 +16,17 @@ for i, (h, f) in enumerate(LEGS):
 SEGS = ("coxa", "femur", "tibia", "tarsus")
 
 
-def solve_leg(H, F, up, lean=.24, lift=.32, curl=0.0):
+def solve_leg(H, F, up, lean=.24, lift=.32, curl=0.0, flop=0.0):
     """Joint positions hip, coxa end, knee, ankle, tip; plus the outward direction.
 
-    curl 1 folds the leg under the belly the way a dead spider's do."""
+    curl 1 folds the leg under the belly the way a dead spider's do; flop lays the knee over sideways."""
     up = unit(up)
     u = F - H
     u = unit(u - up * (u @ up))
     m = lambda a, b: a + (b - a) * curl
     C = H + COXA * unit(u + up * m(lift, -.5))
+    if flop:
+        up = axis_angle(u, flop) @ up
     A = F + LEG["tarsus"] * unit(up * m(1, -.55) + u * m(lean, 1.0))
     K, A2 = two_bone(C, A, LEG["femur"], LEG["tibia"], up * m(1, -.35) + u * m(.15, 1.4))
     return [H, C, K, A2, F], u

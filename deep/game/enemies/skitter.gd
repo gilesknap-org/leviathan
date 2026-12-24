@@ -318,5 +318,5 @@ func is_charging() -> bool:
 	return _flying
 
 ## Stiff legs would prop it up. It has a death clip that curls them.
-func goes_limp() -> bool:
+func goes_limp(_hit: Hit) -> bool:
 	return false

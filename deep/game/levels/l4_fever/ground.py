@@ -18,12 +18,14 @@ def down(W, x, y, z, far=6.0):
     return hit[0] if hit else None
 
 
-def ridge(m, W, points, r, material=RIB, sink=0.45):
+def ridge(m, W, points, r, material=RIB, sink=0.62):
     """Cartilage lying half in the floor along a line, tapering both ways. Low enough to walk over."""
     p = solids.smooth_path(np.array(points, float), 0.45); q = [down(W, a[0], a[1] + 1.5, a[2]) for a in p]
     q = np.array([a for a in q if a is not None])
     if len(q) > 5:
-        t = np.linspace(0, 1, len(q)); w = r * np.sin(np.clip(t, 0.02, 0.98) * math.pi) ** 0.6
+        t = np.linspace(0, 1, len(q)); f = np.gradient(q, axis=0); side = np.stack([-f[:, 2], np.zeros(len(q)), f[:, 0]], 1); side /= np.maximum(np.linalg.norm(side, axis=1, keepdims=True), 1e-6)
+        q = q + side * (0.32 * np.sin(t * len(q) * 0.42 + r * 40) * np.sin(t * math.pi))[:, None]                 # nothing grows straight
+        w = r * np.sin(np.clip(0.06 + t * 0.92, 0, 1) * math.pi) ** 0.8 * (1 + 0.22 * np.sin(t * len(q) * 0.9 + r * 70)) + 0.015
         m.tube(material, q - np.array([0, 1, 0]) * (w * sink)[:, None], w, 9, cap=False, wear=0.08, grime=0.1, wet=0.5)
 
 
@@ -32,11 +34,12 @@ def fan(m, W, centre, y, runs, seed=1, r=0.24, material=RIB):
     g = np.random.default_rng(seed); at = lambda a, d: ring_at(centre, d, a, y)
     for a, r0, r1 in runs:
         bend = g.uniform(-9, 9); n = 7
-        ridge(m, W, [at(a + bend * math.sin(k / (n - 1) * 2.6), r0 + (r1 - r0) * k / (n - 1)) for k in range(n)], r * g.uniform(0.8, 1.25), material)
+        own = VESSEL if material == RIB and g.random() < 0.45 else material; thick = r * g.uniform(0.55, 1.35)
+        ridge(m, W, [at(a + bend * math.sin(k / (n - 1) * 2.6), r0 + (r1 - r0) * k / (n - 1)) for k in range(n)], thick, own)
         for s in (-1, 1):
             if g.random() < 0.8:
                 k = g.uniform(0.35, 0.6); d0 = r0 + (r1 - r0) * k
-                ridge(m, W, [at(a + bend * math.sin(k * 2.6) + s * j * g.uniform(3, 5), d0 + (r1 - d0) * j / 4 * 0.85) for j in range(5)], r * 0.55, material)
+                ridge(m, W, [at(a + bend * math.sin(k * 2.6) + s * j * g.uniform(3, 5), d0 + (r1 - d0) * j / 4 * 0.85) for j in range(5)], thick * 0.6, own)
 
 
 def horns(L, m, W, centre, y, radius, angles, height=2.6, r=0.30, lean=0.9, skip=(), seed=2):
@@ -175,12 +178,13 @@ def passage(L, W, path, step=4.2, height=1.7, sick=False, seed=1, drips=True):
 
 def carpets(L):
     """Small living things, spread by the scatter: cilia in drifts, fingers in the creases, cups on the walls."""
-    boxes = dict(hall=((-33, -2, -33), (33, 13, 33)), under=((-22, -16, -60), (18, -4, 36)), arrival=((-22, 8, 27), (14, 28, 130)), canal=((28, -8, -106), (150, 5, 44)), ways=((-72, -16, -66), (-22, 27, 27)), edge=((6, -9, -248), (37, 6, -222)))
-    for name, (lo, hi) in boxes.items():
-        k = 0.55 if name in ("hall", "edge") else 0.35
-        L.scatter(OWN + "cilia", k * 2.2, lo, hi, up=(0.72, 1), scale=(0.6, 1.35), align=0.35, sink=0.04, cluster=0.75, clear=1.5, far=34)
-        L.scatter(OWN + "villi", k * 0.55, lo, hi, up=(0.35, 1), scale=(0.7, 1.5), align=0.9, sink=0.05, cluster=0.68, clear=1.3, far=30)
-        L.scatter(OWN + "cups", k * 0.35, lo, hi, up=(-0.9, 0.5), scale=(0.6, 1.4), align=1.0, sink=0.03, cluster=0.7, clear=1.0, far=32)
+    well = (((-33, -2, -33), (33, 13, 33), 0.55), ((6, -9, -248), (37, 6, -222), 0.55), ((-22, -16, -48), (18, -4, 36), 0.35), ((-22, 8, 33), (14, 28, 130), 0.35), ((28, -8, -30), (60, 6, 44), 0.35), ((60, -8, -106), (150, 5, 44), 0.35), ((-46, -2, -8), (-33, 27, 27), 0.35))
+    ill = (((-80, -3, -14), (-46, 32, 22), 0.4), ((-56, -17, -98), (-8, -2, -48), 0.4), ((-73, -16, -60), (-56, -2, -14), 0.3), ((12, -9, -73), (46, 5, -34), 0.4))
+    for sick, boxes in (("", well), ("_sick", ill)):
+        for lo, hi, k in boxes:
+            L.scatter(OWN + "cilia" + sick, k * 2.2, lo, hi, up=(0.72, 1), scale=(0.6, 1.35), align=0.35, sink=0.04, cluster=0.75, clear=1.5, far=34)
+            L.scatter(OWN + "villi" + sick, k * 0.45, lo, hi, up=(0.35, 1), scale=(0.6, 1.2), align=0.9, sink=0.05, cluster=0.68, clear=1.3, edge=0.5, far=30)
+            L.scatter(OWN + "cups", k * 0.30, lo, hi, up=(-0.9, 0.5), scale=(0.6, 1.4), align=1.0, sink=0.03, cluster=0.7, clear=1.0, far=32)
 
 
 def hall(L, W):
@@ -236,7 +240,7 @@ def bore(L, W):
         c, f, side = frame(s); q = c + side * off; L.set(build, *q, math.degrees(math.atan2(f[0], f[2])) + turn, seed=int(s), ground=True)
     for i, s in enumerate((36, 88, 121, 160, 205)):
         c, f, side = frame(s); tended(L, W, c + (0, 1.7, 0), side * (-1) ** i, 1.5, 40 + i)
-    L.scatter(OWN + "villi", 0.5, (-22, -12, -250), (22, 4, -45), up=(0.3, 1), scale=(0.8, 1.6), align=0.9, sink=0.05, cluster=0.75, clear=1.0, edge=0.8, far=30)
+    L.scatter(OWN + "villi", 0.18, (-22, -12, -250), (22, 4, -45), up=(0.3, 1), scale=(0.6, 1.1), align=0.9, sink=0.05, cluster=0.75, clear=1.0, edge=0.8, far=30)
     L.scatter("growth_small", 0.05, (-22, -12, -250), (22, 4, -45), up=(0.0, 1), scale=(0.6, 1.3), align=0.9, cluster=0.6, clear=1.4, edge=0.9, far=45)
 
 
@@ -260,20 +264,20 @@ def build(L):
     L.effect("spores", 0, 14, 71, size=(10, 4, 10), color="a8c8ff"); L.effect("spores", -13, 18, 122, size=(4, 6, 4), color="cfe2ff")
     # Every duct
     for i, (path, sick) in enumerate((([(-12, 13.0, 118), (-9, 12.4, 112), (0, 11.2, 104), (4, 10.2, 94), (1, 9.5, 85)], 0), ([(0, 9.5, 58), (0, 9.5, 48), (0, 9.5, 38), (0, 9.5, 32)], 0), ([(-30, 0, 0), (-38, -0.4, 1.5), (-47, -1, 2.5)], 0),
-            ([(-31, 9.5, -4), (-38, 10, -7), (-48, 10.5, -4)], 0), ([(-52, 26, 7), (-46, 25.2, 14), (-38, 20.5, 21), (-31, 14.5, 20), (-26, 10.8, 15)], 0), ([(-21, -0.4, -21), (-27, -2.6, -28), (-31, -8.5, -40), (-31, -14, -51)], 1),
+            ([(-31, 9.5, -4), (-38, 10, -7), (-48, 10.5, -4)], 0), ([(-52, 26, 7), (-46, 25.2, 14), (-38, 20.1, 21), (-31, 14.9, 20.6), (-22.5, 9.5, 18.4)], 0), ([(-21, -0.4, -21), (-27, -2.6, -28), (-31, -8.5, -40), (-31, -14, -51)], 1),
             ([(-7, -14, -6), (-15, -14.4, -20), (-19, -14.8, -36), (-20, -15, -50)], 0), ([(7, -13.6, 5), (15, -11.6, 13), (13, -8.6, 25), (0, -6, 33), (-12, -3.4, 33), (-20, -0.8, 28)], 0), ([(-47, -14.6, -62), (-58, -13, -54), (-67, -8, -40), (-69, -3, -24), (-66.5, -1.4, -13)], 1),
             ([(30, 0, 0.2), (37, -0.6, 1.5), (44, -2.2, 6)], 0), ([(28, -5, -44), (28, -4.6, -40), (25, -2.2, -32), (21.5, -0.4, -23)], 0), ([(21, 0, 20.2), (25, 0, 21.6), (30, 0, 22)], 0), ([(-9, -6.6, -204.5), (-15, -6.2, -208), (-20, -5.4, -216), (-19, -5.6, -225), (-11, -6.7, -229)], 0))):
         passage(L, W, path, sick=bool(sick), seed=20 + i)
     for i, (name, pts) in enumerate(body.CANAL.items()):
         passage(L, W, [(a, b, c) for a, b, c in pts], 6.5, 2.4, name in ("fine", "basin"), 60 + i)
     # Dock, garden floor, nursery, basin
-    m = solids.Mesh(); fan(m, W, (51, 10), -2.9, [(a, 2.5, 8) for a in (0, 35, 180, 215, 250, 290, 325)], 9, 0.18); L.mesh(m, solid=False, name="DockFloor", far=50)
+    m = solids.Mesh(); fan(m, W, (51, 10), -2.9, [(a, 3.0, 8) for a in (20, 195, 250, 318)], 9, 0.18); L.mesh(m, solid=False, name="DockFloor", far=50)
     sampling(L, W, 47.0, -2.9, 15.2, 30, 5); x, z = body.GARDEN
-    m, solid = solids.Mesh(), solids.Mesh(); fan(m, W, (x, z), -1.0, [(a, 3.0, 12.5) for a in range(10, 360, 32)], 10, 0.24, SICK); horns(L, solid, W, (x, z), -1.0, 6.4, (30, 75, 150, 200, 250, 320), 2.0, seed=6)
+    m, solid = solids.Mesh(), solids.Mesh(); fan(m, W, (x, z), -1.0, [(a, 3.0, 12.5) for a in (10, 58, 95, 150, 188, 240, 300)], 10, 0.24, SICK); horns(L, solid, W, (x, z), -1.0, 6.4, (30, 75, 150, 200, 250, 320), 2.0, seed=6)
     L.mesh(m, solid=False, name="GardenFloor", far=60); L.mesh(solid, solid=True, name="GardenHorns", far=70)
     spill(L, W, x + 8, -1, z + 7.5, 40, 7); L.effect("spores", x, 10, z, size=(12, 12, 12), color="ffb060"); L.effect("spores", x, 28, z, size=(10, 6, 10), color="ffb060")
     m = solids.Mesh(); fan(m, W, (-30, -70), -15.0, [(a, 2.0, 14) for a in range(0, 360, 36)], 11, 0.22, SICK); L.mesh(m, solid=False, name="NurseryFloor", far=45)
-    tea(L, W, -33.5, -15, -55.5, 140, 8); L.effect("spores", -30, -11, -70, size=(15, 4, 13), color="ffb060"); L.effect("spores", 29, -2, -57, size=(12, 4, 11), color="ffb060")
+    tea(L, W, -24.5, -15, -60.5, 200, 8); L.effect("spores", -30, -11, -70, size=(15, 4, 13), color="ffb060"); L.effect("spores", 29, -2, -57, size=(12, 4, 11), color="ffb060")
     m = solids.Mesh(); fan(m, W, (0, 0), -14.0, [(a, 1.6, 7.5) for a in (20, 75, 120, 165, 230, 275, 330)], 12, 0.2); L.mesh(m, solid=False, name="PitFloor", far=40)
     s = Set(L, W, 2.4, -14, -3.6, 30, 9)      # what has fallen down the windpipe over the months
     for n, a, b, r in (("pipe_bend", 0, 0, 10), ("helmet", 1.0, 0.4, 60), ("crate_wood_broken", -0.9, 0.9, 30), ("debris", 0.5, -1.0, 0), ("mug", 1.3, -0.6, 0)):

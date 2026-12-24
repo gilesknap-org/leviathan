@@ -73,7 +73,8 @@ func fight(mix: String, skill: StringName, number: int, kit: String) -> Dictiona
 		bot.goal = _nearest(player)
 		if queue and clock > next:
 			next = clock + 0.8
-			var e: Enemy = arena.spawn(queue.pop_front(), _entrance(player))
+			var kind: StringName = queue.pop_front()
+			var e: Enemy = arena.spawn(kind, _entrance(player) if kind != &"brood" else Vector3(0, 0.05, -10))
 			_watch(e)
 		# A host may still let something out, so wait for quiet.
 		quiet = quiet + 1 if queue.is_empty() and arena.living() == 0 else 0

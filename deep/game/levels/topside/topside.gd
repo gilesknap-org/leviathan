@@ -2,7 +2,10 @@ extends Level
 # Topside. The light, the sea and the grass are in topside_light.gd; each thing with a mind of its own has its own script.
 # This one joins them up: what the flags do, what she does when the sun reaches her, and the way out.
 
-const TODO := {puzzle_lens = "Climb the lighthouse and show her the sun", topside_drill = "Stop the drill on the west hill", topside_biscuit = "Something is crying on the saddle, below the crater"}
+const TODO := {topside_drill = "Stop the drill on the west hill", puzzle_lens = "Climb the lighthouse and show her the sun", topside_biscuit = "Something is crying on the saddle, below the crater"}
+
+## Feet this low are out of their depth.
+const DEEP := TopsideLight.SEA - 1.4
 
 var light: TopsideLight
 var birds := TopsideBirds.new()
@@ -10,6 +13,10 @@ var biscuit: Biscuit
 var _mast := StaticBody3D.new()
 var _drill: AudioStreamPlayer3D
 var _feet := ""
+## The last few places the player stood in the dry, oldest first.
+var _dry: Array[Vector3] = []
+var _dry_wait := 0.0
+var _washed := false
 var _ground: Image
 var _body_ground: Node
 
@@ -39,6 +46,14 @@ func _start() -> void:
 	_drill = TopsideSound.loop("drill", find_child("DrillStop", true, false), 0.0, 14.0, 160.0) if not Game.flag(&"topside_drill") else null
 	_meet_biscuit()
 	_sounds()
+	_pick_up_where_you_were()
+
+## A save made half-way through: what the flags did then has to be done again.
+func _pick_up_where_you_were() -> void:
+	(find_child("Lift", true, false) as Interactable).enabled = Game.flag(&"topside_saddle") and not Game.flag(&"topside_biscuit")
+	(find_child("DrillStop", true, false) as Interactable).enabled = not Game.flag(&"topside_drill")
+	if Game.flag(&"puzzle_lens") or Game.flag(&"topside_drill"):
+		_next_job()
 
 # ---- flags -------------------------------------------------------------
 
@@ -148,7 +163,13 @@ func _prop_mast() -> void:
 	shape.shape = box
 	shape.transform = Transform3D(Basis.looking_at(b - a), (a + b) * 0.5)
 	_mast.add_child(shape)
-	add_child(_mast)
+	# A child of the thing you lift it by, so that it does not hide that from you
+	find_child("Lift", true, false).add_child(_mast)
+	_mast.global_transform = Transform3D.IDENTITY
+	# The paths run under it. Parasites scramble through; people have to go round or over
+	get_tree().node_added.connect(func(n: Node) -> void:
+		if n is Enemy:
+			_mast.add_collision_exception_with(n))
 
 func _drop_mast(at_once: bool) -> void:
 	_mast.process_mode = Node.PROCESS_MODE_DISABLED
@@ -204,15 +225,53 @@ func _sounds() -> void:
 		add_child(spot)
 		TopsideSound.loop("surf", spot, -2.0, 22.0, 150.0)
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if not is_instance_valid(player) or not _ground or not _body_ground:
 		return
+	_mind_the_sea(delta)
 	# What is underfoot: turf, sand, or hide
 	var c := _ground.get_pixel(clampi(int((player.global_position.x + 130.0) * 2.0), 0, _ground.get_width() - 1), clampi(int((player.global_position.z + 170.0) * 2.0), 0, _ground.get_height() - 1))
 	var feet := "dirt" if maxf(c.r, maxf(c.g, c.b)) > 0.4 else "stone"
 	if feet != _feet:
 		_feet = feet
 		_body_ground.set_meta(&"surface", StringName(feet))
+
+## Out of your depth, or over a cliff: the sea puts you back where you last stood in the dry, facing inland.
+func _mind_the_sea(delta: float) -> void:
+	if _washed or not player.alive or not player.controlled:
+		return
+	var at := player.global_position
+	if at.y < DEEP:
+		_wash_up()
+		return
+	_dry_wait -= delta
+	if _dry_wait < 0.0 and player.is_on_floor() and at.y > TopsideLight.SEA - 0.2:
+		_dry_wait = 1.0
+		_dry.append(at)
+		if _dry.size() > 3:
+			_dry.pop_front()
+
+func _wash_up() -> void:
+	_washed = true
+	Sfx.play(&"splash", player.global_position, 2.0)
+	var layer := CanvasLayer.new()
+	var cover := ColorRect.new()
+	cover.color = Color(0.02, 0.10, 0.13, 0.0)
+	cover.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(cover)
+	add_child(layer)
+	var t := create_tween()
+	t.tween_property(cover, "color:a", 1.0, 0.25)
+	await t.finished
+	var back: Vector3 = _dry[0] if _dry else (find_child("PlayerStart", true, false) as Node3D).global_position
+	var inland := Vector3(-5, 0, 18) - back
+	player.place(Transform3D(Basis(Vector3.UP, atan2(-inland.x, -inland.z)), back + Vector3.UP * 0.1))
+	player.velocity = Vector3.ZERO
+	t = create_tween()
+	t.tween_interval(0.35)
+	t.tween_property(cover, "color:a", 0.0, 0.9)
+	t.tween_callback(layer.queue_free)
+	_washed = false
 
 func _leave() -> void:
 	finish()

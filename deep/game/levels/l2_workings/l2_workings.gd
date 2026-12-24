@@ -4,7 +4,17 @@ extends Level
 
 const SPURS: Array[StringName] = [&"east", &"timber", &"sump"]
 const GRAPPLES: Array[StringName] = [&"GrappleEast", &"GrappleTimber", &"GrappleSump"]
-const COUNT_LEFT: Array[String] = ["", "One more fuse", "Two more fuses"]
+## Nothing on foot is lower than this until the lift runs.
+const DEEP := -10.9
+## Whoever lives here stays asleep until somebody comes this near: a shot in the yard must not wake the far rooms.
+const SLEEPERS := {
+	&"FightSpitter": AABB(Vector3(-64, -2, 24), Vector3(31, 5.5, 28)),
+	&"FightStalker": AABB(Vector3(-64, 3.6, 16), Vector3(32, 9, 25)),
+	&"FightWarden": AABB(Vector3(29, -12, 76), Vector3(17, 9, 26)),
+	&"FightTerrace": AABB(Vector3(38, 2.4, -34), Vector3(54, 14, 26)),
+}
+const COUNT_LEFT: Array[String] = ["", "Find one more fuse", "Find two more fuses"]
+const MISSING: Array[String] = ["", "One fuse missing", "Two fuses missing", "Three fuses missing"]
 
 @onready var lift: WorkingsLift = $Play/Lift
 @onready var lever: Interactable = $Play/LiftLever
@@ -15,6 +25,9 @@ var _bits: Array[Node3D] = []
 var _drones := {}
 var _leaving := false
 var _show: WardenShow
+var _footing := Vector3.ZERO
+var _footing_wait := 0.0
+var _asleep: Array[StringName] = []
 
 func _enter_tree() -> void:
 	super()
@@ -33,6 +46,10 @@ func _start() -> void:
 	lever.used.connect(_on_lever)
 	lift.arrived.connect(_on_arrived)
 	board.used.connect(func(_p: Player) -> void: _fit())
+	for i in 2:
+		var rig: Switch = get_node("Play/SwitchRig%d" % (i + 1))
+		rig.verb = _drill_verb(bool(Game.flag("l2_rig%d" % (i + 1))))
+		rig.switched.connect(func(on: bool) -> void: rig.verb = _drill_verb(on))
 	for side: String in ["North", "South"]:
 		var pull: Interactable = get_node("Play/PullSkip" + side)
 		var swing: SkipSwing = get_node("Play/Swing" + side)
@@ -40,19 +57,65 @@ func _start() -> void:
 	($Play/PumpWatch as TriggerVolume).player_entered.connect(func(_p: Player) -> void: _pump_scene())
 	($Play/TankWatch as TriggerVolume).player_entered.connect(func(_p: Player) -> void: _tank())
 	zone_entered.connect(_on_zone)
+	_quiet_rooms()
 	foreman_fight.completed.connect(func() -> void: lever.enabled = true)
 	_restore()
+
+func _drill_verb(on: bool) -> String:
+	return "Stop the drill" if on else "Start the drill"
+
+func _quiet_rooms() -> void:
+	# Scenes built before the switchyard was added have neither of these
+	var bolt := get_node_or_null("Play/CulvertBolt") as Interactable
+	var door := get_node_or_null("Play/SwitchyardDoor") as Door
+	if not bolt or not door:
+		return
+	bolt.used.connect(func(_p: Player) -> void: Game.set_flag(&"l2_culvert"))
+	for id: StringName in [&"FightYard1", &"FightYard2"]:
+		var fight := _fight(id)
+		fight.started.connect(func() -> void: door.seal(true))
+		fight.completed.connect(func() -> void: door.seal(false))
 
 func _restore() -> void:
 	for i in 3:
 		var fitted := bool(Game.flag("l2_fitted_" + SPURS[i]))
 		_fuse(i).visible = fitted
+	_label_board()
 	for i in _fitted():
 		WorldFx.current.set_power("leg%d" % (i + 1), true)
 	_offer_grapple()
 	lever.enabled = lift.stop == 0 or foreman_fight.done
+	_footing = player.global_position
+	_rouse(foreman_fight, false)
+	for id: StringName in SLEEPERS:
+		_asleep.append(id)
+		_rouse(_fight(id), false)
+
+func _fight(id: StringName) -> EncounterZone:
+	return get_node("Play/" + id) as EncounterZone
+
+func _rouse(fight: EncounterZone, on: bool) -> void:
+	fight.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
+	fight.visible = on
+	# The sleeping still hear shots and their friends' cries, so they are taken off both lists.
+	for e: Enemy in fight.find_children("*", "Enemy", true, false):
+		if on:
+			e.add_to_group(&"enemy")
+			e.add_to_group(&"combatant")
+			e.senses.setup(e)
+		else:
+			e.remove_from_group(&"enemy")
+			e.remove_from_group(&"combatant")
+			e.senses.close()
+
+func _look_in() -> void:
+	for id: StringName in _asleep.duplicate():
+		if (SLEEPERS[id] as AABB).has_point(player.global_position):
+			_asleep.erase(id)
+			_rouse(_fight(id), true)
 
 func _physics_process(delta: float) -> void:
+	_mind_the_edge(delta)
 	for i in _bits.size():
 		var bit := _bits[i]
 		var on := bool(Game.flag("l2_rig%d" % (i + 1)))
@@ -70,6 +133,38 @@ func _physics_process(delta: float) -> void:
 		if player.alive and Vector2(player.global_position.x, player.global_position.z).length() > 7.0:
 			_meet_foreman()
 
+func _mind_the_edge(delta: float) -> void:
+	var depth := _bottom()
+	_footing_wait -= delta
+	if _footing_wait > 0.0 and player.global_position.y > depth:
+		return
+	_footing_wait = 0.25
+	_look_in()
+	if lift.moving:
+		return
+	if player.global_position.y < depth:
+		if player.alive:
+			_climb_back()
+	elif player.is_on_floor() and player.velocity.length() < 7.0:
+		var floor_at := NavigationServer3D.map_get_closest_point(get_world_3d().navigation_map, player.global_position)
+		if floor_at.distance_to(player.global_position) < 0.7 and floor_at.y > depth + 0.1:
+			_footing = player.global_position
+	for e: Enemy in get_tree().get_nodes_in_group(&"enemy"):
+		if e.alive and e.global_position.y < depth:
+			e.take_hit(Hit.make(9999.0, &"blast", null, e.global_position, Vector3.UP))
+
+## Anything on foot below this has fallen: into the Bore, or later into the hole in the lift floor.
+func _bottom() -> float:
+	return DEEP if lift.stop == 0 else -39.0
+
+## A fall into the Bore costs blood and puts you back where you last stood.
+func _climb_back() -> void:
+	player.velocity = Vector3.ZERO
+	player.global_position = _footing + Vector3.UP * 0.1
+	player.reset_physics_interpolation()
+	Fx.shake(0.8, player.global_position, 6.0)
+	player.take_hit(Hit.make(25.0, &"fall", null, player.global_position + Vector3.UP, Vector3.UP))
+
 # ---- fuses ---------------------------------------------------------------
 
 func _fuse(i: int) -> Node3D:
@@ -78,10 +173,16 @@ func _fuse(i: int) -> Node3D:
 func _fitted() -> int:
 	return SPURS.reduce(func(n: int, s: StringName) -> int: return n + int(bool(Game.flag("l2_fitted_" + s))), 0)
 
+func _label_board() -> void:
+	board.enabled = _fitted() < 3
+	board.locked_text = MISSING[3 - _fitted()]
+
 func _taken() -> int:
 	return SPURS.reduce(func(n: int, s: StringName) -> int: return n + int(bool(Game.flag("l2_fuse_" + s))), 0)
 
 func _on_flag(id: StringName, value: Variant) -> void:
+	if id == &"puzzle_switchyard" and value:
+		(hud as Hud).notice("The incline is clear. The Sump is open")
 	if not value or not String(id).begins_with("l2_fuse_"):
 		return
 	Game.set_flag(&"l2_carrying")
@@ -106,6 +207,7 @@ func _fit() -> void:
 			WorldFx.current.set_power("leg%d" % _fitted(), true, 2.5, board.global_position)
 			Sfx.play(&"power_up", board.global_position, 3.0)
 	Game.set_flag(&"l2_carrying", false)
+	_label_board()
 	if _fitted() == 3:
 		Game.set_flag(&"l2_power")
 		Game.set_objective("Take the lift down")
@@ -151,7 +253,10 @@ func _leave() -> void:
 
 func _meet_foreman() -> void:
 	foreman_fight.running = true
-	await Story.cutscene(&"cs_foreman")
+	_rouse(foreman_fight, true)
+	if not Game.flag(&"l2_met_foreman"):
+		Game.set_flag(&"l2_met_foreman")
+		await Story.cutscene(&"cs_foreman")
 	foreman_fight.running = false
 	foreman_fight.start()
 	for child in foreman_fight.get_children():
@@ -168,7 +273,7 @@ func _drop(swing: SkipSwing) -> void:
 # ---- things to see -------------------------------------------------------
 
 func _pump_scene() -> void:
-	if Game.flag(&"l2_pump_seen") or Story.in_cutscene or Game.in_combat():
+	if Game.flag(&"l2_pump_seen") or Story.in_cutscene or Game.in_combat() or not player.alive:
 		return
 	Game.set_flag(&"l2_pump_seen")
 	var fx := WorldFx.current
@@ -176,9 +281,11 @@ func _pump_scene() -> void:
 	var scene: Cutscene = $Play/ScenePump
 	# The beat falls in the silence after the tag has been read out
 	scene.line_spoken.connect(func(id: StringName) -> void:
-		if id == &"pump_04":
-			fx.beating = true
-			fx.since = fx.interval - Story.voice_length(id, Story.line("cutscenes", &"cs_pump_four").get("text", "The tag says eleven years.")) - 1.9)
+		if id != &"pump_04":
+			return
+		var said: Array = Story.script_data.cutscenes.cs_pump_four.filter(func(l: Dictionary) -> bool: return l.id == String(id))
+		fx.beating = true
+		fx.since = fx.interval - Story.voice_length(id, said[0].text) - 1.9)
 	await Story.cutscene(&"cs_pump_four")
 	fx.beating = true
 

@@ -12,6 +12,8 @@ signal secret_found(title: String, found: int, total: int)
 signal log_opened(id: StringName, title: String, text: String)
 signal boss_changed(boss: Node)
 signal level_started(level: Node)
+## A chapter could not be opened. The menu that asked for it says so.
+signal chapter_failed(text: String)
 
 const LEVELS: Array[Dictionary] = [
 	{id = &"l1_station", title = "Station Nine", after = "Station Nine"},
@@ -21,6 +23,8 @@ const LEVELS: Array[Dictionary] = [
 	{id = &"l5_engine", title = "The Engine", after = "The Engine"},
 ]
 const TITLE_SCENE := "res://ui/title.tscn"
+const UNAVAILABLE := "This chapter is unavailable. Choose another from Chapters."
+const SAVE_FAILED := "Could not save. Check free space and try again."
 
 var flags := {warden_truce = false, revealed = false}
 var difficulty := Tuning.STANDARD:
@@ -38,6 +42,7 @@ var completed := {}
 var stats := {kills = 0, deaths = 0, shots = 0, hits = 0, damage_taken = 0.0}
 var seconds := 0.0
 ## Everything read or heard: [{id, title, text}].
+## `later` marks what was found further on than the chapter being replayed.
 var journal: Array = []
 var objective := ""
 var boss: Node:
@@ -47,6 +52,8 @@ var boss: Node:
 
 ## Below 1 while wind or machinery covers sound; WindVolume and levels set it.
 var hearing_scale := 1.0
+## Something the title screen has to tell the player when it opens.
+var trouble := ""
 
 var _fighting := {}
 var _calm_for := 100.0
@@ -83,7 +90,11 @@ func set_flag(id: StringName, value: Variant = true) -> void:
 	flag_changed.emit(id, value)
 
 func title() -> String:
-	return "LEVIATHAN" if flag(&"revealed") else "STATION NINE"
+	return "LEVIATHAN" if knows(flags) else "STATION NINE"
+
+## Whether whoever holds these flags has ever seen the Eye open, on this run or before a replay.
+static func knows(of: Dictionary) -> bool:
+	return of.get("revealed", false) or of.get("seen_reveal", false)
 
 func set_objective(text: String) -> void:
 	if text == objective:
@@ -94,8 +105,13 @@ func set_objective(text: String) -> void:
 func _keep_log(id: StringName, title_: String, text: String) -> void:
 	for entry: Dictionary in journal:
 		if entry.id == String(id):
+			entry.erase("later")
 			return
 	journal.append({id = String(id), title = title_, text = text})
+
+## What the journal shows. On a replay, later finds stay hidden until the Eye opens again.
+func read_so_far() -> Array:
+	return journal.filter(func(entry: Dictionary) -> bool: return flag(&"revealed") or not entry.get("later", false))
 
 # ---- combat and noise --------------------------------------------------
 
@@ -127,6 +143,9 @@ var level_paths := {}
 func level_path(id: StringName) -> String:
 	return level_paths[id] if level_paths.has(id) else "res://levels/%s/%s.tscn" % [id, id]
 
+func has_level(id: StringName) -> bool:
+	return ResourceLoader.exists(level_path(id))
+
 func level_index(id: StringName) -> int:
 	for i in LEVELS.size():
 		if LEVELS[i].id == id:
@@ -148,21 +167,32 @@ func new_game(difficulty_: int) -> void:
 
 ## Enter a level from its beginning with the current loadout.
 func start_level(id: StringName) -> void:
+	if not has_level(id):
+		chapter_failed.emit(UNAVAILABLE)
+		return
 	level_states.erase(String(id))
-	level_starts[String(id)] = {loadout = loadout.to_dict(), flags = flags.duplicate(true), stats = stats.duplicate(), seconds = seconds}
+	level_starts[String(id)] = {loadout = loadout.to_dict(), flags = flags.duplicate(true), stats = stats.duplicate(), seconds = seconds,
+		read = read_so_far().map(func(entry: Dictionary) -> String: return entry.id)}
 	if String(id) not in reached:
 		reached.append(String(id))
 	checkpoint_id = ""
-	await _enter(id)
-	save()
+	if await _enter(id):
+		save()
 
 ## Replay a level reached before, as it was first entered.
 func replay_level(id: StringName) -> void:
+	if not has_level(id):
+		chapter_failed.emit(UNAVAILABLE)
+		return
 	var start: Dictionary = level_starts.get(String(id), {})
 	loadout = Loadout.from_dict(start.get("loadout", {}))
-	var seen: bool = flag(&"revealed")
+	var seen := knows(flags)
 	flags = start.get("flags", flags).duplicate(true)
-	flags["seen_reveal"] = seen or flag(&"seen_reveal")
+	flags["seen_reveal"] = seen or knows(flags)
+	if start.has("read"):
+		for entry: Dictionary in journal:
+			if entry.id not in start.read:
+				entry["later"] = true
 	start_level(id)
 
 func continue_game() -> void:
@@ -184,10 +214,14 @@ func retry() -> void:
 		level_states.erase(String(level_id))
 	await _enter(level_id, 0.25)
 
-func next_level() -> void:
+## The chapter after this one, or nothing after the last.
+func next_id() -> StringName:
 	var index := level_index(level_id)
-	if index >= 0 and index + 1 < LEVELS.size() and ResourceLoader.exists(level_path(LEVELS[index + 1].id)):
-		start_level(LEVELS[index + 1].id)
+	return LEVELS[index + 1].id if index >= 0 and index + 1 < LEVELS.size() else &""
+
+func next_level() -> void:
+	if next_id():
+		start_level(next_id())
 	else:
 		to_scene("res://ui/credits.tscn")
 
@@ -205,27 +239,37 @@ func to_scene(path: String) -> void:
 	await _transit.open(0.8)
 	_busy = false
 
-func _enter(id: StringName, fade := 0.8) -> void:
+func _enter(id: StringName, fade := 0.8) -> bool:
 	if _busy:
-		return
+		return false
 	var path := level_path(id)
-	if not ResourceLoader.exists(path):
-		toast.emit("This level is not built yet.", &"warning")
-		return
+	if not has_level(id):
+		chapter_failed.emit(UNAVAILABLE)
+		return false
 	_busy = true
+	var before := level_id
 	level_id = id
 	await _transit.close(fade)
 	_leave()
 	if _packed_path != path:
 		_packed = await _transit.load_scene(path)
 		_packed_path = path
-	if _packed:
-		get_tree().change_scene_to_packed(_packed)
+	var ok := _packed != null and get_tree().change_scene_to_packed(_packed) == OK
+	if ok:
 		for i in 3:
 			await get_tree().process_frame
 		await Warmup.run(level as Level)
+	else:
+		_packed_path = ""
+		level_id = before
+		if is_instance_valid(level):
+			trouble = UNAVAILABLE
+			get_tree().change_scene_to_file(TITLE_SCENE)
 	await _transit.open(fade)
 	_busy = false
+	if not ok:
+		chapter_failed.emit(UNAVAILABLE)
+	return ok
 
 func _leave() -> void:
 	get_tree().paused = false
@@ -268,7 +312,18 @@ func restore(data: Dictionary) -> void:
 func save() -> bool:
 	if is_instance_valid(level) and level.has_method("save_state"):
 		level_states[String(level_id)] = level.save_state()
-	return SaveFile.write(snapshot())
+	var ok := SaveFile.write(snapshot())
+	if not ok:
+		toast.emit(SAVE_FAILED, &"warning")
+	return ok
+
+## Note a finished chapter in the save without moving the place to continue from.
+func save_completed() -> void:
+	var data := SaveFile.read()
+	if data.level:
+		data.completed = completed
+		if not SaveFile.write(data):
+			toast.emit(SAVE_FAILED, &"warning")
 
 func read_save() -> bool:
 	var data := SaveFile.read()

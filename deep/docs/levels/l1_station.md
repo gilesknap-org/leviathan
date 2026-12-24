@@ -88,8 +88,30 @@ Checkpoints: reception, canteen, safe room (heals), pump hall, first landing, li
 | Chalk counts: it never stops, it never speeds up | nerves |
 
 Other moments: dinner left on the tables; a barricade facing the wrong way, with bodies behind it; a dormitory in bags in the cold store; dead men's boots in pairs;
-a piano sent back; the lift tally that comes up short.
+a wardrobe and a long table piled against a wall that broke anyway; a card game left under a lit lamp; a piano sent back; the lift tally that comes up short.
 
+
+## Measured
+
+Bot walks on commit `02ede411`, boat to lift, with ordinary input. The puzzle rooms are stand-ins. "Competent" bot, Standard; a death ends the walk (it does not go back to the checkpoint), and it does not go looking for injectors.
+
+| Walk | Result |
+| --- | --- |
+| Taking no harm | complete in 368 s, nothing stuck |
+| Taking harm, seed 1 | complete in 379 s, 264 health lost |
+| seed 2 | died at 280 s, pump hall, to a host |
+| seed 3 | died at 152 s, workshop, to a host |
+| seed 4 | complete in 408 s, 231 health lost |
+| seed 5 | died at 369 s, survey gallery, to the stalker, having entered on 29 health |
+
+Frame times at 2560 x 1440 on the RTX 3090, still pictures from 59 cameras, no fights in them:
+
+| Tier | Mean GPU | Worst GPU | Worst place | Video memory |
+| --- | --- | --- | --- | --- |
+| Low | 2.5 ms | 3.5 ms | survey camp | 1.1 GB |
+| Medium | 3.9 ms | 4.9 ms | gallery | 1.3 GB |
+| High | 6.0 ms | 9.4 ms | gallery | 1.6 GB |
+| Ultra | 8.6 ms | 11.7 ms | canteen balcony | 2.1 GB |
 
 ## Every word a player reads
 
@@ -101,14 +123,14 @@ Shared prompts from core also appear: `{interact} Open`, `Close`, `Take spanner`
 
 | Kind | Words | Where |
 | --- | --- | --- |
+| Locked | Clear the pump hall first | DoorBoiler |
 | Locked | Frozen shut. The boiler might thaw it | DoorShaft |
-| Locked | Interlocked while the pumps settle | DoorBoiler |
-| Locked | Three breakers are down | DoorPumps |
-| Locked | Three breakers are down | MainSwitch |
-| Objective | Find a way to bring the power back | Spanner |
+| Locked | Throw all three breakers | DoorPumps |
+| Locked | Throw all three breakers | MainSwitch |
 | Objective | Get to the station | at the start |
-| Objective | The shaft door is frozen shut. Try the boiler room, under the main switch | PumpFight |
+| Objective | Restore power to the winch | Spanner |
 | Objective | Throw the three breakers: dormitories, workshop, service tunnel | Canteen |
+| Objective | Use the boiler below the main switch to thaw the shaft door | PumpFight |
 | Prompt | Take the lift down | LiftSwitch |
 | Prompt | Throw the dormitory breaker | BreakerDorms |
 | Prompt | Throw the main switch | MainSwitch |
@@ -145,7 +167,7 @@ Shared prompts from core also appear: `{interact} Open`, `Close`, `Take spanner`
 
 **Keeper's last entry**
 
-> Lit the lamp at dusk as always. Took my bearing off the north star, as always.  
+> Lit the lamp at dusk. Took my usual bearing off the North Star.  
 > Same lamp. Same star. Eleven degrees out.  
 > Left it burning. Somebody out there may know where we are. I don't.
 
@@ -192,7 +214,7 @@ Shared prompts from core also appear: `{interact} Open`, `Close`, `Take spanner`
 
 **Letter, not posted**
 
-> You asked how I sleep. Badly, then too well. There's a pump somewhere under us and after a month you breathe along with it. Everybody does. You can hear the whole dormitory doing it.  
+> You asked how I sleep. Badly, then too well. After a month you breathe in time with the pump. You can hear the whole dormitory doing it.  
 >   
 > I'll be home by spring. I'll sleep on the shed roof if I have to.
 
@@ -245,7 +267,7 @@ Shared prompts from core also appear: `{interact} Open`, `Close`, `Take spanner`
 > Experts agree it is at least four thousand years old, and probably a temple.  
 > Please do not touch. Please do not lean. Please do not listen.
 
-**Winch man's tally**
+**Winchman's tally**
 
 > Down, 14. Up, 9.  
 > Down, 6. Up, 2.  
@@ -270,7 +292,7 @@ Shared prompts from core also appear: `{interact} Open`, `Close`, `Take spanner`
 
 ### Chalk and paint
 
-KEEP THE LIGHTS ON. still warm? it never stops, it never speeds up, it never slows down, PUMPS DO. Mar, Apr, May ?! say goodnight to the wall, it says it back. THEY LEARN DOORS *(red paint)*.
+KEEP THE LIGHTS ON. still warm? it never stops, it never speeds up, it never slows down, PUMPS DO. Mar, Apr, May ?! say hello to the wall, it says it back. THEY LEARN DOORS *(red paint)*.
 
 ### The kit artist's signs used here (`tools/kit/art.py`)
 

@@ -6,7 +6,7 @@ class_name FpModel extends Node3D
 
 const FOV := 75.0
 ## Clip names an artist may use for ours.
-const SYNONYMS := {&"equip": [&"draw"], &"fire": [&"swing_a", &"zap"], &"vent": [&"overheat", &"cool"]}
+const SYNONYMS := {&"equip": [&"draw"], &"fire": [&"swing_a", &"zap"], &"vent": [&"overheat", &"cool", &"reload"]}
 
 var id := &""
 var authored := false
@@ -110,6 +110,12 @@ func _find(clip: StringName) -> StringName:
 	if clip == &"fire" and has_clip(&"swing_b"):
 		_swings += 1
 		return &"swing_a" if _swings % 2 else &"swing_b"
+	if clip == &"reload":
+		_swings = 0
+	if clip == &"fire" and has_clip(&"fire_b"):
+		# One clip for each barrel.
+		_swings += 1
+		return &"fire" if _swings % 2 else &"fire_b"
 	if has_clip(clip):
 		return clip
 	for other: StringName in SYNONYMS.get(clip, []):
@@ -130,6 +136,24 @@ func play(clip: StringName, time: float, rate := 0.0) -> void:
 		player.advance(0)
 		if has_clip(&"idle"):
 			player.queue(&"idle")
+
+func hold(clip: StringName) -> void:
+	if has_clip(clip):
+		_running = false
+		player.play(clip, 0.08)
+
+## Fix something to the right hand, drawn the way the hand is.
+func put_in_hand(item: Node3D, at: Transform3D) -> void:
+	var skeletons := find_children("*", "Skeleton3D", true, false)
+	if skeletons.is_empty():
+		add_child(item)
+		return
+	var grip := BoneAttachment3D.new()
+	skeletons[0].add_child(grip)
+	grip.bone_name = "hand_r"
+	grip.add_child(item)
+	item.transform = at
+	_dress(item)
 
 func stop() -> void:
 	_clip = &""

@@ -5,7 +5,7 @@ import math
 import land
 
 SMOKE = "Follow the smoke"
-IN = "Find a way into her: the blowhole, on the crown of the hill"
+IN = "Show her the sun from the lighthouse, and stop the drill on the west hill"
 
 
 def shot(name, eye, to, **k):
@@ -80,7 +80,7 @@ def actors(L):
     g = L.land.at; X, Z = land.CAMP; M = lambda who, dx, dz, yaw, **k: L.node("SurvivorMark", (X + dx, g(X + dx, Z + dz), Z + dz), yaw, name=who.capitalize(), who=who, **k)
     M("olwen", -1.3, -1.3, -150, coat="7a3b34", hair="8a8078"); M("kit", 3.6, 11.0, -120, coat="c98a2b", hair="2a1d18"); M("lamb", 8.0, -8.6, -95, coat="4a5560", hair="b8b0a4")
     M("dobbs", -6.3, -7.6, 105, pose="lean", coat="3d5a4a", hair="54463a"); M("anselm", 0.9, 1.75, -10, pose="sit", coat="5a4a6a", hair="d8d2c6")
-    L.pickup("key", X + 1.75, g(X + 1.75, Z + 1.5) + 0.03, Z + 1.5, name="Rope", item="rope", title="Anselm's rope", flag_on_take="topside_rope", objective_on_take=IN)
+    L.pickup("key", X + 1.75, g(X + 1.75, Z + 1.5) + 0.03, Z + 1.5, name="Rope", item="rope", title="Rope", flag_on_take="topside_rope", objective_on_take=IN)
     L.node("TopsideNellie", (112, -2.45, 27), -8, name="Nellie"); L.node("Marker3D", (103.5, 3.12, 17.6), name="WinchPost"); L.piece("barrel", 101.8, 3.1, 17.8, 0)
     x, z = land.KITE; L.node("TopsideKite", (x, g(x, z), z), name="Kite")
     x, z = land.CRATER; L.node("TopsideBlowhole", (x, land.CRATER_FLOOR, z), name="Blowhole")

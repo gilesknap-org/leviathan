@@ -122,7 +122,7 @@ def mast(L):
             nxt = {(-1, -1): (1, -1), (1, -1): (1, 1), (1, 1): (-1, 1), (-1, 1): (-1, -1)}[(s, t)]; r = a + d * l * (i + 1) / n + side * nxt[0] * w2 + up * nxt[1] * w2 + bend(i + 1); m.rod("steel_galv", p, r, 0.02, 5)
     e = a + d * l * 0.86 + up * 0.6; m.lathe("paint_cream", [(0, -0.25), (0.9, 0.1), (1.15, 0.35), (1.1, 0.36), (0.86, 0.16), (0, -0.18)], e + side * 0.7, solids.euler(70, 40, 0), 22, grime=0.4)
     for k, (dx, dz) in enumerate(((-6, 3), (5, 4), (3, -7))): t = np.linspace(0, 1, 12)[:, None]; p = a + d * l * 0.7 + up * 0.4; q = np.array([x + dx, g.at(x + dx, z + dz) + 0.04, z + dz]); m.tube("steel_dark", p + (q - p) * t - np.array([0, 0.5, 0]) * 4 * t * (1 - t) * (0.4 + 0.2 * k), 0.016, 5)
-    L.mesh(m, solid=True, name="FallenMast", group="fallen_mast")
+    L.mesh(m, solid=False, name="FallenMast", group="fallen_mast")     # topside.gd gives it a body it can take away
 
 
 def along_ways(L):
@@ -162,7 +162,7 @@ def infection(L):
 
 def scatters(L):
     top = dict(lo=(-130, 14, -170), hi=(130, 80, 170)); shore = dict(lo=(60, -5, -80), hi=(125, 6, 120))
-    for n, d, more in (("rock_a", 0.010, dict(scale=(0.5, 1.8), sink=0.2, collide=True, far=120)), ("rock_c", 0.007, dict(scale=(0.5, 1.7), sink=0.2, collide=True, far=120)), ("rock_b", 0.030, dict(scale=(0.4, 1.4), sink=0.12, far=60)), ("boulder", 0.0022, dict(scale=(0.5, 1.5), sink=0.5, collide=True, far=260))): L.scatter(n, d, up=(0.72, 1), align=0.5, cluster=0.75, **top, **more)
+    for n, d, more in (("rock_a", 0.0055, dict(scale=(0.5, 1.8), sink=0.2, collide=True, far=120)), ("rock_c", 0.004, dict(scale=(0.5, 1.7), sink=0.2, collide=True, far=120)), ("rock_b", 0.018, dict(scale=(0.4, 1.4), sink=0.12, far=60)), ("boulder", 0.0014, dict(scale=(0.5, 1.5), sink=0.5, collide=True, far=260))): L.scatter(n, d, up=(0.72, 1), align=0.5, cluster=0.75, **top, **more)
     for n, d, more in (("boulder", 0.010, dict(scale=(0.4, 1.1), sink=0.4, collide=True, far=200, edge=0.9)), ("rock_a", 0.05, dict(scale=(0.4, 1.5), sink=0.15, collide=True, far=90, edge=0.8)), ("pebbles", 0.16, dict(scale=(0.5, 1.3), align=0.9, far=45, edge=0.4)), ("shell_cluster", 0.05, dict(scale=(0.4, 1.0), align=0.9, far=40, edge=0.5))): L.scatter(n, d, up=(0.6, 1), cluster=0.6, **shore, **more)
     L.scatter("rock_a", 0.03, lo=(-130, -6, -170), hi=(130, 14, 170), up=(0.5, 1), scale=(0.6, 2.0), sink=0.2, far=150, cluster=0.6)
 

@@ -10,9 +10,12 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
+import crews
 import dress
 import parts as P
 import play
+import quiet
+import friends
 import settle
 import steel
 from cavekit import FILL, Level
@@ -30,6 +33,9 @@ def make():
     rock(L)
     steel.build(L)
     dress.build(L)
+    friends.build(L)
+    quiet.build(L)
+    crews.build(L)
     play.build(L)
     settle.everything(L, skip=[((-81, 5.0, 23), (-62, 9, 51)), ((-30, 12.9, -30), (30, 40, 20))])
     views(L)
@@ -45,6 +51,7 @@ def rock(L):
     L.shaft(0, 0, 4.6, 28, 52, wet=0.9)
     L.shaft(0, 0, 8.6, -66, -35.5, wet=0.9, flesh=0.25)        # what the lift falls into
 
+    friends.rock(L)
     # Arrival, north-west
     a = at(-135, 26)
     L.chamber((a[0], 14.2, a[2]), (8.0, 4.6, 6.6), floor=12.0, yaw=45, wet=0.5)
@@ -59,9 +66,12 @@ def rock(L):
     L.tunnel([(-38, 8.0, -3), (-43, 8.0, -5)], radius=1.3); L.chamber((-46, 9, -6), (3.4, 2.4, 2.6), floor=8.0)       # secret: contractor's lunch
 
     # The yard
-    L.hall((0, 4.7, 30), (26, 5.8, 11.5), floor=0, round=4.5, wet=0.35, mineral=0.3)
+    # High where it opens on the Bore, low at the back where people worked
+    L.hall((0, 4.7, 26.5), (26, 5.8, 8), floor=0, round=4.0, wet=0.35, mineral=0.3)
+    L.hall((0, 3.0, 34), (25, 4.4, 7.5), floor=0, round=3.0, wet=0.35, mineral=0.3)
     L.chamber((-22, 4, 17), (9, 6.2, 11), floor=0, wet=0.4)
     L.chamber((22, 4, 17), (9, 6.2, 11), floor=0, wet=0.4)
+    L.tunnel([at(53.5, 17.8, -0.75), at(54.6, 19.4, -0.75), at(55.8, 21.4, -0.3)], radius=1.35, rough=0.2)      # where the stair comes up
     L.tunnel([at(54, 16.5), at(56, 23)], radius=2.2, smooth=False, wet=0.5)
     L.pillar(-14.5, 31, 0, 10, radius=1.5); L.pillar(15.5, 29.5, 0, 10, radius=1.7)
     L.tunnel([(25, 6.0, 33), (30, 6.0, 34)], radius=1.6); L.chamber((32, 7.0, 34.5), (3.2, 2.2, 2.6), floor=6.0)        # secret: night shift
@@ -71,9 +81,10 @@ def rock(L):
 
     east(L); timber(L); sump(L); arena(L)
 
-    L.scatter("rock_b", 0.05, up=(0.8, 1), align=0.6, scale=(0.4, 1.2), cluster=0.6)
-    L.scatter("pebbles", 0.16, up=(0.8, 1), align=0.8, cluster=0.3)
-    L.scatter("stalactite", 0.05, up=(-1, -0.7), scale=(0.6, 1.9), cluster=0.5)
+    quiet.rock(L); crews.rock(L)
+    # Only under high roofs: in a tunnel they hang in your face
+    for lo, hi in (((-30, 6.5, 15), (35, 25, 46)), ((-35, 16, -35), (-5, 25, -5)), ((48, 7.5, -35), (92, 25, 15)), ((-84, 8, 20), (-58, 20, 54)), ((-24, -5.4, 68), (48, 4, 104)), ((-20, -29, -30), (20, -10, 20))):
+        L.scatter("stalactite", 0.06, lo=lo, hi=hi, up=(-1, -0.7), scale=(0.6, 1.9), cluster=0.5)
     L.scatter("amber_lump", 0.35, lo=(30, -10, -45), hi=(96, 20, 14), mask=("mineral", 0.75), align=0.9, sink=0.04)
     L.scatter("fungus", 0.10, lo=(-60, -14, 50), hi=(50, -2, 115), up=(0.3, 1), mask=("wet", 0.4), cluster=0.6, align=0.5)
     L.scatter("fungus_shelf", 0.05, up=(-0.3, 0.3), mask=("wet", 0.5), cluster=0.6, align=1.0)
@@ -82,12 +93,13 @@ def rock(L):
 def east(L):
     L.tunnel([(26, 0, 16), (36, 0, 15), (45, -1, 9), (52, -2, 5)], radius=2.7, wet=0.45, mineral=0.4)
     L.tunnel([(37, 0, 16), (39.5, 0, 18)], radius=1.7)
-    L.tunnel([(45, -1, 9), (43.5, -1, 4), (42, -1, 1)], radius=1.5, mineral=0.6); L.chamber((41.5, 0.2, -1.5), (3.2, 2.5, 2.8), floor=-1, mineral=0.9)     # secret: behind the fall
-    look = dict(wet=0.6, mineral=1.0, rough=1.15)
-    L.hall((62, 3, -1), (13, 6.5, 10), floor=-2, round=3, **look)          # the pit
+    L.tunnel([(45, -1, 9), (43.5, -1, 4), (42, -1, 1)], radius=1.5, mineral=0.1); L.chamber((41.5, 0.2, -1.5), (3.2, 2.5, 2.8), floor=-1, mineral=0.3)     # secret: behind the fall
+    look = dict(wet=0.6, mineral=0.72, rough=1.15)
+    L.hall((62.5, 2.7, -1), (12.5, 6.2, 10), floor=-2, round=3, **look)          # the pit
     L.hall((78, 4.5, -5), (7.5, 6, 11), floor=1, round=3, **look)          # east bench
-    L.hall((65, 8.0, -19), (17, 6, 7.5), floor=4.5, round=3, **look)       # north terrace
-    ramp(L, (64.0, -2, 6.4), (75.6, 1, 6.0), 4.6, mineral=0.4)
+    L.hall((65, 7.4, -19), (17, 4.6, 7.5), floor=4.5, round=3, **look)       # north terrace
+    L.pillar(70.2, -5.6, -2, 9.0, radius=1.0)
+    ramp(L, (64.0, -2, 7.2), (75.6, 1, 7.0), 6.8, mineral=0.4)          # up to the wall: a slot behind it holds people
     ramp(L, (79.5, 1, -5.0), (79.5, 4.5, -16.8), 4.6, mineral=0.4)
     L.tunnel([(80, 4.5, -20), (87, 4.5, -22)], radius=2.6, wet=0.95, mineral=0.6, flesh=0.45, rough=0.6)   # the cut that closed
     out = P.rib_top(2, 1, 97, 0.25)
@@ -113,7 +125,7 @@ def timber(L):
         gallery(L, node(e[:2]), node(e[2:]), 0.0)
     for e in UPPER:
         gallery(L, node(e[:2]), node(e[2:]), 5.4, h=2.7)
-    L.hall((-71, 5.0, 37), (10, 5.6, 14), floor=0, round=1.2, rough=0.8, wet=0.25)       # the store
+    L.hall((-71, 4.8, 37), (10, 5.2, 14), floor=0, round=1.2, rough=0.8, wet=0.25)       # the store
     L.carve_box((-48.9, 0.0, 26.8), (-46.9, 8.0, 28.4))                                   # ladder hole beside b1
     # Crawlways: too low for anything that walks upright
     L.tunnel([(-44, 0, 36), (-44.5, 0, 42), (-44, 0, 48)], radius=0.85, stretch=1.0, rough=0.4)
@@ -156,11 +168,12 @@ def arena(L):
 def views(L):
     e = 1.65
     V = lambda n, a, b, fov=74: L.view(n, tuple(np.array(a, float)), tuple(np.array(b, float)), fov)
-    V("a_cage", at(-135, 31, 12 + e), (3, 4, 10)); V("a_balcony", at(-135, 15, 12 + e), (2, -4, 12)); V("a_down", at(-135, 14.3, 12 + e + 0.2), (4, -34, 6))
+    V("a_cage", at(-135, 31.6, 11.8 + e), (3, 6, 10)); V("a_car", at(-138, 22.5, 11.7 + e), at(-135, 31, 13.6)); V("y_hoist", (3.6, e, 33.6), (1.6, 2.0, 40)); V("t_boards", (-64.2, e, 45.5), (-65.4, 1.2, 52)); V("t_anselm", (-65.5, e, 51.4), (-65.6, 1.1, 55.5)); V("a_balcony", at(-135, 15, 12 + e), (2, -4, 12)); V("a_down", at(-135, 14.3, 12 + e + 0.2), (4, -34, 6))
     V("a_back", at(-135, 16, 12 + e), at(-135, 31, 13)); V("b_path1", (-26, 12 + e, -14), (-36, 8, 0)); V("b_path2", (-37.5, 7.0 + e, 1), (-33, 3, 13)); V("b_under", (-36, 3.7 + e, 9), (-28, 2, 15))
-    V("y_west", (-25, e, 18), (10, 1, 28)); V("y_centre", (0, e, 33), (0, 4, -10)); V("y_bridge", (0, e, 19), (0, 2, -10)); V("y_east", (24, e, 20), (-10, 1, 27)); V("y_north", (0, e, 10), (0, 3, 30)); V("y_office", (-6, e, 47), (-6, 1.2, 38)); V("y_front", (-6, e, 34), (-6, 1.5, 44))
-    V("e_haul", (30, e, 16), (45, 0, 9)); V("e_store", (41, e, 23), (47, 1, 17)); V("e_pit", (52, -0.3, 4), (66, 1, -8)); V("e_pit2", (78, 1 + e, 2), (56, 0, -4)); V("e_terrace", (54, 4.5 + e, -18), (80, 5, -20)); V("e_over", (66, 4.5 + e, -14), (60, -2, 4)); V("e_cut", (79, 4.5 + e, -20), (87, 5.5, -22)); V("e_view", tuple(P.rib_top(2, 1, 94, 0.2 + e)), (-6, 0, 14))
+    V("y_west", (-25, e, 18), (10, 1, 28)); V("y_centre", (0, e, 33), (0, 4, -10)); V("y_bridge", (0, e, 19), (0, 2, -10)); V("y_east", (24, e, 20), (-10, 1, 27)); V("y_north", (0, e, 10), (0, 3, 30)); V("y_office", (-6.8, e, 46), (-6, 1.2, 38)); V("y_front", (-6, e, 34), (-6, 1.5, 44))
+    V("e_haul", (30, e, 16), (45, 0, 9)); V("e_store", (41, e, 23), (47, 1, 17)); V("e_pit", (52, -0.3, 4), (66, 1, -8)); V("e_pit2", (78, 1 + e, 2), (56, 0, -4)); V("e_terrace", (54, 4.5 + e, -18), (80, 5, -20)); V("s_top", (11.4, 0.05 + e, 10.2), (18, 0.6, 12.2)); V("e_cut", (79, 4.5 + e, -20), (87, 5.5, -22)); V("e_view", tuple(P.rib_top(2, 1, 94, 0.2 + e)), (-6, 0, 14))
     V("t_in", (-31, e, 34), (-45, 1, 36)); V("t_a", (-38, e, 34), (-38, 1, 48)); V("t_store", (-62, e, 36), (-76, 4, 38)); V("t_store2", (-79, 5.4 + e, 26), (-66, 1, 46)); V("t_up", (-50, 5.4 + e, 27), (-50, 6.4, 38)); V("t_over", (-40, 6.6 + e, 13), (-26, 7, 7))
-    V("s_incline", (17, -1.2 + e, 45), (20, -8, 63)); V("s_land", (20, -8.8 + e, 67), (18, -8, 80)); V("s_settle", (33, -10.2 + e, 84), (36, -8, 97)); V("s_pump", (22, -8.8 + e, 82), (12, -7, 89)); V("s_west", (8, -10.2 + e, 74), (-3, -9, 82)); V("s_tank", (-2.5, -10.2 + e, 82), (-14, -9, 85)); V("s_ledge", (-3, -9.6 + e, 20), (2, 4, -14)); V("s_ledge2", (2, -9.6 + e, 17), (0, -36, -6)); V("s_stair", (4, -5.6 + e, 14.6), (15, -1, 4))
-    V("t_store3", (-64.5, 5.4 + e, 36), (-78, 3, 40)); V("s_culvert", (-8, -9.7 + e, 56), (-7, -9, 40)); V("f_south", (0, -36 + e, 15), (0, -30, -14)); V("f_north", (0, -36 + e, -14), (0, -26, 14)); V("f_up", (6, -36 + e, 10), (-3, 0, -8)); V("f_gallery", at(70, 14.8, -31.6 + e), (-4, -34, -6))
-    V("x_lunch", (-39.5, 8 + e, -3.4), (-47, 8.4, -6)); V("x_fall", (44, -1 + e, 5), (41, -0.6, -2)); V("x_count", (-55.6, e, 27.4), (-59, 1, 30)); V("x_dry", (9, -9.6 + e, 103.8), (7, -8.4, 109)); V("x_perch", (9, 15.4 + e, 14), (-8, 8, -10)); V("x_winch", (3.6, 28 + e, 3.6), (-4, 29, -3)); V("x_swept", (0.3, 0.2 + e, -22.5), (-1.5, 0.6, -29)); V("x_night", (28, 6 + e, 33.6), (33.5, 6.4, 35))
+    V("s_incline", (18.2, -3.4 + e, 50), (20, -8, 63)); V("s_land", (20, -8.8 + e, 67), (18, -8, 80)); V("s_settle", (33, -10.2 + e, 84), (36, -8, 97)); V("s_pump", (22, -8.8 + e, 82), (12, -7, 89)); V("s_west", (8, -10.2 + e, 74), (-3, -9, 82)); V("s_tank", (-2.5, -10.2 + e, 82), (-14, -9, 85)); V("s_ledge", (-3, -9.6 + e, 20), (2, 4, -14)); V("s_ledge2", (2, -9.6 + e, 17), (0, -36, -6)); V("s_stair", (4, -5.6 + e, 14.6), (15, -1, 4))
+    V("t_store3", (-64.5, 5.4 + e, 36), (-78, 3, 40)); V("s_culvert", (-8.9, -9.7 + e, 54.6), (-7, -9, 40)); V("s_culvert2", (-9, -9.7 + e, 52), (-8, -9, 60)); V("f_south", (0, -36 + e, 15), (0, -30, -14)); V("f_north", (0, -36 + e, -14), (0, -26, 14)); V("f_up", (6, -36 + e, 10), (-3, 0, -8)); V("f_gallery", at(70, 14.8, -31.6 + e), (-4, -34, -6))
+    V("q_way", (24, e, 38.4), (36, 1.2, 46)); V("q_door", (33.6, e, 45), (40, 1.4, 47)); V("q_out", (38, e, 47), (26, 1.4, 39)); V("q_tubs", (13.6, e, 32.6), (16.2, 1.2, 40)); V("q_gate", (-5, -9.6 + e, 31), (-4, -8.4, 24)); V("q_post", (-1.4, 0.2 + e, -31.4), (-1, 1.5, -39)); V("q_far", (0, e, 23.4), (0.6, 1.8, -18)); V("a_exhibit", at(-128, 22.5, 12 + e), at(-116, 25, 12.8))
+    V("x_lunch", (-42.6, 8 + e, -4.8), (-48, 8.6, -7)); V("x_fall", (43.0, -1 + e, 2.4), (41, -0.6, -3)); V("x_count", (-55.6, e, 27.4), (-59, 1, 30)); V("y_edge", (-6, e, 26), (-14, 2, 6)); V("x_dry", (8.8, -8.9 + e, 105.4), (6.6, -8.5, 109.4)); V("x_perch", (9, 15.4 + e, 14), (-8, 8, -10)); V("x_winch", (3.6, 28 + e, 3.6), (-4, 29, -3)); V("x_swept", (0.3, 0.2 + e, -22.5), (-1.5, 0.6, -29)); V("x_night", (28, 6 + e, 33.6), (33.5, 6.4, 35))

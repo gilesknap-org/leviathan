@@ -126,10 +126,10 @@ def amber(k):
 
 
 def keycard(k):
-    k.prism([(-.043, -.027), (.043, -.027), (.043, .021), (.037, .027), (-.043, .027)], 0, .0022, 'white', bevel=.0006, segs=1, m=Matrix(((0, 1, 0, 0), (0, 0, 1, 0), (1, 0, 0, 0), (0, 0, 0, 1))))
-    k.box((0, .0170, .0023), (.086, .0120, .0004), 'red', bevel=0)
+    k.prism([(-.043, -.027), (.043, -.027), (.043, .021), (.037, .027), (-.043, .027)], 0, .0022, 'card', bevel=.0006, segs=1, m=Matrix(((0, 1, 0, 0), (0, 0, 1, 0), (1, 0, 0, 0), (0, 0, 0, 1))))
+    k.box((0, .0170, .0023), (.086, .0120, .0004), 'cardred', bevel=0)
     k.text('HALDEN DEEP', .0068, T((.004, .0170, .0026)), 'stencil', depth=.0001)
-    k.box((-.028, -.006, .0023), (.022, .026, .0004), 'patchgrey', bevel=0)
+    k.box((-.028, -.006, .0023), (.022, .026, .0004), 'cardgrey', bevel=0)
     k.lathe([(.0056, 0), (.0046, .0004), (0, .0004)], (-.028, -.001, .0024), (0, 0, 1), 'dark', seg=10, cap=False)
     k.box((-.028, -.0140, .0026), (.0150, .0085, .0004), 'dark', bevel=.0002, segs=1)
     k.text('SHAFT ACCESS', .0056, T((.014, .003, .0024)), 'ink', depth=.0001)
@@ -204,10 +204,10 @@ def log(k):
     k.xform(k.parts, rot(0, 0, 0))
 
 
-ITEMS = {'ammo_rivet': (ammo_rivet, 1024, 0), 'ammo_breacher': (ammo_breacher, 1024, 0), 'ammo_arc': (ammo_arc, 1024, 6.), 'injector': (injector, 512, 5.), 'flare': (flare, 512, 0),
-         'amber': (amber, 1024, 7.), 'keycard': (keycard, 512, 0), 'fuse': (fuse, 1024, 4.), 'fork': (fork, 512, 0), 'log': (log, 1024, 3.)}
-WEAPONS = {'spanner': ('fp_spanner', .55, rot(0, 90, 0), 0.), 'rivet': ('fp_rivet', .30, rot(0, 82, 0), 1.2), 'breacher': ('fp_breacher', .30, rot(0, 84, 0), 0.),
-           'arc': ('fp_arc', .30, rot(0, 82, 0), 6.), 'grapple': ('fp_grapple', .32, Matrix(), 2.)}
+ITEMS = {'ammo_rivet': (ammo_rivet, 1024, 0), 'ammo_breacher': (ammo_breacher, 1024, 0), 'ammo_arc': (ammo_arc, 1024, 1.8), 'injector': (injector, 512, 1.8), 'flare': (flare, 512, 0),
+         'amber': (amber, 1024, 1.8), 'keycard': (keycard, 512, 0), 'fuse': (fuse, 1024, 1.6), 'fork': (fork, 512, 0), 'log': (log, 1024, 1.2)}
+WEAPONS = {'spanner': ('fp_spanner', .55, rot(0, 90, 0), 0.), 'rivet': ('fp_rivet', .30, rot(0, 82, 0), .24), 'breacher': ('fp_breacher', .30, rot(0, 84, 0), 0.),
+           'arc': ('fp_arc', .30, rot(0, 82, 0), 2.), 'grapple': ('fp_grapple', .32, Matrix(), 1.5)}
 
 
 def finish(ob, name, emit, meta):
@@ -261,6 +261,10 @@ def main(names):
             bake.bake(ob, 'pickup_' + n, size, emit=bool(emit), samples=12)
             bake.set_final(ob, bake.final_material('pickup_' + n, bool(emit), emit or 1))
             ob.vertex_groups.clear()
+            ob.data.calc_loop_triangles()
+            n3 = len(ob.data.loop_triangles)
+            if n3 > 2900:
+                geo.Kit.mod(ob, 'DECIMATE', ratio=2900 / n3, use_collapse_triangulate=True, delimit={'UV'})
         finish(ob, n, emit, meta)
     json.dump(meta, open(mp, 'w'), indent=1, sort_keys=True)
 
