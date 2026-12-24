@@ -15,13 +15,14 @@ const PARTS := {
 		["at", Vector3(-14.2, 27.1, 7.4), 0], ["hook", "HookLight", Vector3(0, 25.4, 0)], ["at", Vector3(8, 1, -12), 0], ["tide", "low"], ["hook", "HookHollow", Vector3(13.5, 1.75, -21.5)]],
 	hollow = [["at", Vector3(8, 1.0, -14), 0], ["tide", "high"], ["go", Vector3(11.3, 1.0, -17.2), 8], ["go", Vector3(13.5, 1.8, -21.5), 8]],
 	choir = [["at", Vector3(17, 2.1, 5), -90], ["nav", Vector3(38, 3.4, 6)], ["nav", Vector3(28.4, 8.4, -18), 20], ["nav", Vector3(34.5, 11, -31), 20], ["nav", Vector3(25, 15, -45), 20], ["nav", Vector3(13, 17.8, -31), 20]],
+	lake = [["at", Vector3(0, 22.4, 100), 0], ["go", Vector3(0, 23.2, 90)], ["at", Vector3(-22, 22.4, 104), 0], ["go", Vector3(-20, 23.2, 93)], ["at", Vector3(20, 22.4, 104), 0], ["go", Vector3(18, 23.2, 93)]],
 	pipe = [["at", Vector3(45.5, 5.1, -11), -90], ["nav", Vector3(58, 6.3, -18), 14], ["use", "Answer"], ["wait", 4.0]],
 	ribs = [["at", Vector3(-13.5, 17.9, -28), 90], ["nav", Vector3(-28.6, 24.4, 4), 30], ["nav", Vector3(-10, 33.2, 24), 30], ["nav", Vector3(21, 33.4, 27), 30]],
 	camp = [["at", Vector3(0, 17.9, -33), 0], ["nav", Vector3(2.5, 17.9, -45), 15]],
 	drain = [["at", Vector3(0, 33.3, 28), 0], ["tide", "low"], ["go", Vector3(-3, 31.5, 23), 8], ["go", Vector3(-7, 30.4, 24), 8, "dive"], ["go", Vector3(-7, 26.4, 24), 8, "dive"], ["go", Vector3(-4, 26.4, 28.5), 8, "dive"], ["go", Vector3(1.4, 27.1, 33), 8]],
 	lowdoor = [["at", Vector3(0, .4, 6), 180], ["tide", "low"], ["nav", Vector3(21, 2.5, 37), 15]],
-	lab = [["at", Vector3(20, 33.6, 27), 180], ["nav", Vector3(28.6, 33.4, 31), 15], ["scene", 60.0], ["wait", 1.0], ["pos"], ["use", "Fork"], ["wait", 1.0], ["use", "Strike"], ["wait", 6.0], ["nav", Vector3(8, 23.2, 84), 40]],
-	eyescene = [["flag", "l3_wall_open"], ["at", Vector3(4, 23.6, 90), 180], ["wait", 1.0], ["reveal"], ["scene", 90.0], ["wait", 2.0], ["look", "Eye"], ["film", 14.0], ["wait", 2.0], ["finished"]],
+	lab = [["at", Vector3(20, 33.6, 27), 180], ["nav", Vector3(23, 33.4, 19), 14], ["cards"], ["wait", 6.0], ["nav", Vector3(29.0, 33.4, 32.2), 15], ["scene", 60.0], ["wait", 1.0], ["pos"], ["use", "Fork"], ["wait", 1.0], ["use", "Strike"], ["wait", 15.0], ["nav", Vector3(8, 23.2, 84), 40]],
+	eyescene = [["flag", "l3_wall_open"], ["at", Vector3(4, 23.6, 90), 180], ["wait", 1.0], ["reveal"], ["scene", 90.0], ["wait", 2.0], ["look", "Eye"], ["film", 19.0], ["wait", 2.0], ["finished"]],
 	eye = [["flag", "l3_wall_open"], ["at", Vector3(9, 23.6, 80), 180], ["nav", Vector3(4, 23.2, 91), 10], ["stand", 110.0], ["scene", 90.0], ["wait", 9.0], ["finished"]],
 }
 
@@ -101,6 +102,15 @@ func _step(step: Array) -> bool:
 			await _wait(0.2)
 		"go", "nav": return await _go(step)
 		"hook": return await _hook(step[1], step[2])
+		"cards":
+			var room: PuzzleRoom = level.find_child("Puzzle_cards", true, false)
+			var there := (room.get_child(0) if room.built() else room.get_node("Switch")) as Node3D
+			if there.has_method("solve"):
+				there.call("solve")
+			else:
+				(there as Interactable).use(player)
+			await _wait(2.0)
+			print("WALK   cards %s, objective %s" % [Game.flag(&"puzzle_cards"), Game.objective])
 		"film":
 			for i in int(step[1]):
 				await _wait(1.0)
@@ -176,7 +186,7 @@ func _go(step: Array) -> bool:
 		var aim := goal
 		if step[0] == "nav":
 			if fmod(time, 0.4) < 0.017:
-				path = NavigationServer3D.map_get_path(player.get_world_3d().navigation_map, player.global_position, goal, true)
+				path = NavigationServer3D.map_get_path(player.get_world_3d().navigation_map, player.global_position, goal, true, 5)
 			while path.size() > 1 and (path[0] - player.global_position).length() < 0.9:
 				path.remove_at(0)
 			if path:

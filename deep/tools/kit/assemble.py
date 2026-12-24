@@ -221,8 +221,44 @@ def rig():
     P.light("AREA", (5, 14, 9), 900, (.4, .7, 1), 6, (5, 4, 0)), P.light("POINT", (12.0, 3.6, 3.6), 30, (1, .2, .1), .1), P.light("POINT", (6.5, 3.6, 5.5), 60, COLD, .3)
 
 
-SCENES = {"rig": rig, "fever": lambda: fever(True), "healed": lambda: fever(False), "lab": lambda: cave(True), "cave": lambda: cave(False), "workshop": workshop, "bench": workshop, "washroom": washroom, "hall": hall, "mine": mine, "mine_cross": mine}
+def quarters():
+    """Three cells by two, dressed only with ready-made groups."""
+    shell(3, 2, ["floor_plate", "floor_concrete"], ["ceiling_light", "ceiling_plain"], {(1, 1, N): "wall_vent", (2, 1, E): "wall_doorway"})
+    n = 1.6
+    put("set_bunk_a", 0, 1, S, dx=.2, dy=n), put("set_bunk_b", 0, 0, E, dx=-n, dy=.9), put("set_notices_a", 1, 1, S, dx=.1, dy=n, dz=1.5), put("set_tea_c", 2, 1, S, dx=-.3, dy=n)
+    put("set_tea_a", 1, 1, 30, dx=-.7, dy=-1.4), put("set_drying_a", 1, 0, 100, dx=-1.0, dy=.6), put("set_luggage_a", 1, 1, 160, dx=1.0, dy=.9), put("set_cables_a", 1, 1, S, dy=n, dz=3.1), put("set_cables_a", 0, 1, S, dy=n, dz=3.1)
+    put("set_drying_b", 1, 0, 0, dx=0, dy=-n)
+    P.light("AREA", (0, 3.4, 3.5), 110, WARM, .8, (0, 4, 0)), P.light("AREA", (8, 3, 3.5), 100, WARM, .8, (8, 4, 0)), P.light("POINT", (3.6, 2.9, 1.6), 10, WARM, .1), P.light("POINT", (7.6, 1.2, .9), 8, (1, .45, .2), .2), P.light("POINT", (4, -.6, 2.9), 25, COLD, .3)
+
+
+def store():
+    shell(3, 2, ["floor_concrete"], ["ceiling_open", "ceiling_light"], {(1, 1, N): "wall_breached", (2, 1, E): "wall_doorway"})
+    n = 1.6
+    put("set_bench_a", 0, 1, S, dx=.1, dy=n), put("set_tools_a", 0, 1, E, dx=-n, dy=.2, dz=1.7), put("set_pipes_a", 2, 1, S, dy=n), put("set_fall_a", 1, 1, S, dx=.2, dy=n)
+    put("set_pipes_b", 0, 0, 0, dy=1.2, dz=3.62), put("set_pipes_b", 1, 0, 0, dy=1.2, dz=3.62), put("set_crates_a", 2, 1, -120, dx=.2, dy=-1.3), put("set_rubble_a", 1, 1, S, dx=1.8, dy=n), put("set_rubble_c", 2, 1, S, dx=n, dy=n)
+    put("set_cables_c", 0, 1, 140, dx=1.7, dy=-1.2), put("set_crates_b", 0, 0, 70, dx=-.9, dy=.9), put("set_tools_b", 0, 0, E, dx=-n, dy=1.3)
+    P.light("AREA", (0, 3.6, 3.5), 120, WARM, .8, (0, 4, 0)), P.light("POINT", (.5, 5.2, 1.7), 9, WARM, .1), P.light("POINT", (5.2, 4.6, 1.9), 22, COLD, .2), P.light("AREA", (8, 2.5, 3.5), 90, WARM, .8, (8, 4, 0)), P.light("POINT", (4, -.4, 2.8), 25, COLD, .3), P.light("POINT", (4, 7.4, 2.2), 60, (.5, .7, 1), .4)
+
+
+def grotto():
+    """A bare cave box: rough planes and nothing else but the rock groups."""
+    import bpy
+    ground("mat_rock", -2, -2, 10, 7, 0, .06)
+    for loc, rx, rz in (((4, 6, 2), 90, 0), ((-1, 2, 2), 90, 90), ((9, 2, 2), 90, -90), ((4, 2, 4), 180, 0)):
+        before = set(bpy.data.objects)
+        ground("mat_rock", -6, -5, 6, 5, 0, .07)
+        o = (set(bpy.data.objects) - before).pop()
+        o.location, o.rotation_euler = loc, (math.radians(rx), 0, math.radians(rz))
+    put("set_shelf_b", 0, 0, S, dx=2.2, dy=5.95), put("set_shelf_a", 0, 0, E, dx=-.95, dy=2.6), put("set_stone_a", 0, 0, 20, dx=5.0, dy=3.6, dz=4), put("set_stone_b", 0, 0, -20, dx=5.0, dy=3.6), put("set_stone_c", 0, 0, 0, dx=6.9, dy=4.7), put("set_roots_a", 0, 0, S, dx=4.9, dy=5.9, dz=4), put("set_crystals_a", 0, 0, 200, dx=7.9, dy=2.3), put("set_crystals_c", 0, 0, 160, dx=.6, dy=4.9)
+    put("set_rubble_b", 0, 0, S, dx=6.6, dy=5.95), put("set_crystals_b", 0, 0, W, dx=8.9, dy=3.8, dz=1.9), put("set_shrine_b", 0, 0, 170, dx=2.4, dy=2.6), put("set_roots_b", 0, 0, 0, dx=1.6, dy=3.4, dz=4), put("set_roots_c", 0, 0, 0, dx=6.4, dy=1.6)
+    P.light("POINT", (1.5, 5.3, 1.35), 25, WARM, .08), P.light("POINT", (2.6, 2.0, .5), 9, WARM, .08), P.light("POINT", (.7, 4.4, .9), 14, (1, .5, .15), .2), P.light("AREA", (7, 0, 3.6), 130, (.55, .75, 1), 2, (6, 4, .5)), P.light("POINT", (7.8, 3.2, 1.0), 14, (.6, .8, 1), .3), P.light("POINT", (4.2, 4.6, 2.9), 22, COLD, .3)
+
+
+SCENES = {"quarters": quarters, "store": store, "grotto": grotto, "rig": rig, "fever": lambda: fever(True), "healed": lambda: fever(False), "lab": lambda: cave(True), "cave": lambda: cave(False), "workshop": workshop, "bench": workshop, "washroom": washroom, "hall": hall, "mine": mine, "mine_cross": mine}
 SHOTS = {
+    "quarters": ((9.0, .2, 1.7), (1.6, 4.2, 1.1), 18, []),
+    "store": ((8.6, -1.0, 1.7), (2.2, 4.8, 1.3), 18, []),
+    "grotto": ((4.6, -1.6, 1.7), (4.0, 4.6, 1.5), 17, []),
     "rig": ((3.2, -1.7, 1.75), (6.2, 5.6, 1.9), 17, [((5.0, 1.6), 200)]),
     "fever": ((3.0, -1.7, 1.8), (4.4, 7, 2.0), 17, [((6.6, 3.0), 200)]),
     "healed": ((3.0, -1.7, 1.8), (4.4, 7, 2.0), 17, [((6.6, 3.0), 200)]),

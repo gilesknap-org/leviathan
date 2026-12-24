@@ -78,7 +78,8 @@ class Play:
 def arrival(P):
     L = P.L
     L.start(-13, 25.05, 126.6, 0)
-    L.node("Ladder", (-13, 13.6, 123.9), 0, name="Rope", size=(1.1, 14.2, 1.5), rungs=False)
+    # It hangs off the lip of the ledge: walk on and you slide down it, let go of the keys and you hold on, turn round and you can climb back
+    L.node("Ladder", (-13, 13.6, 124.2), 180, name="Rope", size=(1.1, 11.9, 1.5), rungs=False)
     L.link((-13, 25.0, 125.6), (-13, 13.45, 122.0), enemies=False)
     L.zone("Wake", (-22, 8, 86), (12, 50, 132), "", announce=False, ambience="body", music="silence")
     L.zone("Court", (-18, 8, 54), (18, 26, 86), "", announce=False, ambience="body", music="silence", objective="")
@@ -128,7 +129,7 @@ def hub(P):
     # Relay Four
     L.zone("Relay", (30, -1, 15), (42, 6, 25), "Relay Four", ambience="station", music="silence")
     L.node("UpgradeBench", (33.2, 0, 21.0), 90, name="Bench"); L.checkpoint("RelaySave", 36, 0, 20, 90, size=(6, 3, 6), restore_health=70)
-    L.pickup("shells", 33.0, 0.98, 19.0, 6, name="RelayShells"); L.pickup("rivets", 39.4, 0.95, 20.2, 16, name="RelayRivets"); L.pickup("injector", 36.6, 0.79, 23.4, 1, name="RelayInjector")
+    L.pickup("shells", 33.0, 0.98, 19.0, 6, name="RelayShells"); L.pickup("rivets", 39.4, 0.95, 20.2, 16, name="RelayRivets"); L.pickup("injector", 35.5, 0.79, 23.0, 1, name="RelayInjector")
     L.log("LogWho", 35.2, 0.80, 23.0, "Telex, head office to Relay Four", TEXT["who"])
     L.log("LogSurvey", 34.4, 1.02, 16.9, "Site survey, first page", TEXT["survey"])
 

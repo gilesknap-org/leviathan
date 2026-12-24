@@ -51,15 +51,15 @@ def suit_form():
     p = Part("suit", .0085)
     a, lo, h = B.body_grid(JOINTS)
     g = Part("t").grid(a, lo, h).ops[0]
-    p.add(lambda x: g.fn(x) - .021 + .010 * sm(1.47, 1.54, x[:, 2]), g.lo - .03, g.hi + .03)
-    p.ball((0, -.018, 1.33), (.178, .132, .205), k=.04)
+    p.add(lambda x: g.fn(x) - .017 + .006 * sm(1.47, 1.54, x[:, 2]), g.lo - .03, g.hi + .03)
+    p.ball((0, -.018, 1.33), (.170, .128, .205), k=.04)
     p.ball((0, 0, 1.13), (.164, .125, .16), k=.05)
     p.ball((0, -.006, .965), (.178, .136, .135), k=.05)
     for s in (-1, 1):
         p.tube([M(HIP, s) + [0, 0, -.02], M(HIP * .5 + KNEE * .5, s), M(KNEE, s), M(KNEE * .5 + ANKLE * .5, s) + [0, -.01, 0], M(ANKLE, s) + [0, .004, 0],
                 M(ANKLE, s) + [0, .008, -.10]], [.108, .094, .079, .082, .078, .078], k=.025)
         p.tube([M(SHOULDER, s) + [-s * .01, 0, -.012], M(SHOULDER * .5 + ELBOW * .5, s), M(ELBOW, s), M(ELBOW * .5 + WRIST * .5, s), M(WRIST, s) + M(FORE, s) * .08],
-               [.070, .069, .063, .062, .047], k=.04)
+               [.064, .062, .057, .056, .045], k=.04)
     return p
 
 
@@ -423,8 +423,10 @@ def body_weights(rig_has_arm_r=True):
         for s, k in ((1, "r"), (-1, "l")):
             sx = s * X
             u = along(p, M(SHOULDER, s), M(UPPER, s))
-            side = sm(.10, .16, sx + .12 * (1.475 - Z) * 0) * (Z > .85)
-            ua = sm(-.045, .055, u) * sm(.125, .19, sx + .25 * np.maximum(Z - 1.38, 0))
+            # A line between sleeve and trunk: soft in the armpit, sharp where they hang side by side.
+            edge = np.interp(Z, [.90, .95, 1.05, 1.20, 1.30, 1.38, 1.48], [.42, .36, .305, .232, .200, .157, .140])
+            wide = np.interp(Z, [1.20, 1.38], [.012, .034])
+            ua = sm(-.045, .055, u) * sm(edge - wide, edge + wide, sx)
             cl = sm(.05, .17, sx) * sm(1.33, 1.46, Z) * .75
             e = along(p, M(ELBOW, s), M(unit(UPPER + FORE), s))
             fa = sm(-.045, .045, e) * (ua > .5)

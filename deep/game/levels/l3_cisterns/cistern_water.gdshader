@@ -92,4 +92,14 @@ void fragment() {
 		EMISSION += fall_light(wpos, reflect(look, calm)) * fall_energy * fres * (1.0 - froth) * (1.0 + 0.25 * pulse);
 	}
 	ROUGHNESS = mix(0.04, 0.7, froth); SPECULAR = 0.5; METALLIC = 0.0;
+	if (!FRONT_FACING) {
+		// From below: the bright round window overhead, and round it a shimmering mirror of the depths
+		vec3 look = normalize(wpos - CAMERA_POSITION_WORLD);
+		float window = smoothstep(0.52, 0.72, look.y + (slope.x + slope.y) * 0.5);
+		float shimmer = texture(caustics, wpos.xz * 0.22 + slope * 0.25 + vec2(TIME * 0.015, 0.0)).r;
+		vec3 above = textureLod(screen, SCREEN_UV + slope * 0.09, 1.0).rgb * 1.5 + vec3(0.01, 0.05, 0.06);
+		ALBEDO = vec3(0.0);
+		EMISSION = mix(vec3(0.012, 0.075, 0.10) + vec3(0.06, 0.34, 0.38) * shimmer, above + vec3(0.05, 0.16, 0.17) * shimmer, window);
+		ROUGHNESS = 1.0; SPECULAR = 0.0;
+	}
 }

@@ -90,6 +90,12 @@ def drill_crew(s):
     s.decal("stain", 0.6, -0.9, (2.6, 1.8)); s.decal("scorch", -1.6, -1.2, (1.0, 0.9))
 
 
+def island(s):
+    """What stands in the middle of a yard because nobody has moved it: cover on every side. 3.5 m across."""
+    s.piece("crate_stack", -0.7, 0.2, 10); s.piece("barrel_group", 0.9, 0.3, 30); s.piece("cable_reel", 0.0, -1.1, 70); s.piece("sandbags", 0.1, 1.5, 6); s.piece("crate_wood_broken", -1.7, -0.6, 200)
+    s.piece("cable_bundle", 1.3, -1.2, 0, loose=1); s.piece("toolbox", -0.9, -1.3, 60); s.piece("papers", 0.9, -1.8, loose=1); s.piece("helmet", 1.8, -0.4, loose=1); s.decal("stain", 0.4, -1.4, (3.2, 2.4)); s.decal("stain", -1.8, 1.0, (2.2, 2.0))
+
+
 def helmets(s):
     """Four lamps still on four pegs' worth of floor, in a row. Somebody set them straight."""
     s.piece("bench", 0, 0.1, 0, loose=0)
@@ -175,8 +181,8 @@ def rock(L):
     L.path((79.5, 4.5, -17), (72, 4.5, -20.5), (60, 4.5, -21.5), (51, 4.5, -19)); L.path((-61, 0, 36), (-70, 0, 34.4), (-76, 0, 36), (-72, 0, 47)); L.path((-61, 0, 48), (-66, 0, 48), (-68, 0, 48.6))
     for phi in range(0, 360, 30):
         L.path(at(phi, 12.6, P.FLOOR), at(phi + 30, 12.6, P.FLOOR), width=2.4)
-    L.litter((-46, -1, -32), (-6, 15, 18), rocks=0.8); L.litter((-28, -1, 9), (29, 4, 43), rocks=0.7); L.litter((26, -3, -30), (92, 8, 20), rocks=0.9, plants=0.5); L.litter((-84, -1, 20), (-28, 7, 58), rocks=0.7, plants=0.6)
-    L.litter((-24, -11, 40), (48, -4, 112), rocks=0.8, plants=1.2); L.litter((-20, -37, -28), (20, -34, 20), rocks=1.0)
+    L.litter((-46, -1, -32), (-6, 15, 18), rocks=0.8, plants=0.2); L.litter((-28, -1, 9), (29, 4, 43), rocks=0.7, plants=0.1); L.litter((26, -3, -30), (92, 8, 20), rocks=0.9, plants=0.05); L.litter((-84, -1, 20), (-28, 7, 58), rocks=0.7, plants=0.15)
+    L.litter((-24, -11, 40), (48, -7, 112), rocks=0.8, plants=0.8); L.litter((-20, -37, -28), (20, -34, 20), rocks=1.0)
     L.scatter("roots", 0.05, lo=(-84, -12, -34), hi=(92, 14, 112), up=(-1, -0.6), scale=(0.6, 1.3), cluster=0.7)
 
 
@@ -189,21 +195,21 @@ def ground(L, s, x, y, z, yaw=0.0, **k):
 
 
 def arrival(L):
-    q = at(-117, 24.4, 12); ground(L, exhibit, *q, -107); q = at(-150.5, 27.0, 12); ground(L, sets.stores, *q, -165); q = at(-147, 21.4, 12); ground(L, board, *q, -150); q = at(-143.5, 28.4, 12); ground(L, evacuated, *q, -150)
+    q = at(-117, 24.4, 12); ground(L, exhibit, *q, -107); q = at(-150.5, 27.0, 12); ground(L, sets.stores, *q, -165); q = at(-143.5, 28.4, 12); ground(L, evacuated, *q, -150)
     path = [(-24, 12, -15), (-32, 10.4, -8), (-37, 8.0, -2.5), (-38, 6.4, 4)]
     drive(L, path, 5.2, ("mine_set_timber", "mine_set_timber", "mine_set_broken"), first=3.0); services(L, path, 1.55, 2.0)
     drive(L, [(-32.5, 1.9, 12.5), (-28.5, 0.6, 16), (-24, 0, 19)], 5.0, first=3.2, scale=1.15)
-    ground(L, sets.fallen, -39.2, 4.4, 7.6, -100); ground(L, nook, -34.0, 2.4, 14.6, 20); ground(L, sets.garden, -36.8, 4.2, 4.6, 0); L.piece("rope_ladder", -34.4, 6.6, 12.2, 20, collide=False)
+    ground(L, sets.fallen, -39.2, 4.4, 7.6, -100); ground(L, nook, -34.0, 2.4, 14.6, 20); L.piece("rope_ladder", -34.4, 6.6, 12.2, 20, collide=False)
     L.light("spot", -37.4, 7.4, 9.6, 40, -50, energy=6, reach=9, angle=50, color="a9c8e8", shadow="off")
 
 
 def yard(L):
-    ground(L, sets.tea_break, -12.2, 0, 32.6, 75); ground(L, drillers, 18.6, 0, 27.2, -80); ground(L, sets.half_done, 22.2, 0, 34.6, -100); ground(L, sets.stores, -27.6, 0, 22.8, -80, seed=3)
+    ground(L, island, 3.2, 0, 32.4, 180, seed=7); ground(L, island, -19.6, 0, 30.4, 60, seed=9); ground(L, sets.tea_break, -12.2, 0, 32.6, 75); ground(L, drillers, 18.6, 0, 27.2, -80); ground(L, sets.half_done, 22.2, 0, 34.6, -100); ground(L, sets.stores, -27.6, 0, 22.8, -80, seed=3)
     ground(L, tubs, 25.6, 0, 24.4, -95); ground(L, welding, -20.0, 0, 39.0, 20); ground(L, shift_end, -26.0, 0, 37.4, -62); ground(L, timbering, 8.8, 0, 35.6, 190); ground(L, board, 9.6, 0, 27.0, 200)
-    ground(L, evacuated, -18.6, 0, 20.4, 150); ground(L, sets.fallen, 28.0, 0, 14.0, -60); ground(L, sets.fallen, -26.4, 0, 12.6, 40, big="boulder"); ground(L, sets.garden, -15.4, 0, 29.0, 0); ground(L, sets.garden, 16.6, 0, 12.2, 0)
+    ground(L, evacuated, -18.6, 0, 20.4, 150); ground(L, sets.fallen, 28.0, 0, 14.0, -60); ground(L, sets.fallen, -26.4, 0, 12.6, 40, big="boulder")
     L.piece("noticeboard", -9.4, 1.75, 39.96, 0, collide=False); L.piece("poster_tidy_shaft", -4.2, 1.8, 39.95, 0, collide=False); L.piece("poster_pump_four", -11.2, 1.8, 39.95, 0, collide=False); L.piece("lamp_wall", -6, 3.25, 39.95, 0, collide=False)
     ground(L, lambda s: (s.piece("table_mess", 0, 0, 90), s.piece("bottle", 0.9, 0.9), s.piece("boots", -1.2, 0.5, 40)), -9.6, 0, 36.9, 0)
-    for a, b in (((-12, 4.1, 39.6), (-15, 4.6, 32.4)), ((-0.2, 4.0, 39.5), (15, 4.8, 30.4))):       # bulbs from the office to the pillars
+    for a, b in (((-12, 4.1, 39.6), (-15, 4.6, 32.4)), ((3.4, 4.5, 39.2), (15, 4.8, 30.4))):       # bulbs from the office to the pillars
         a, b = np.array(a), np.array(b); n = max(1, round(np.linalg.norm(b - a) / 4)); d = (b - a) / n; yaw = math.degrees(math.atan2(-d[2], d[0]))
         for i in range(n):
             L.piece("string_lights", *(a + d * i), yaw, scale=float(np.linalg.norm(d) / 4), collide=False)
@@ -222,8 +228,8 @@ def east(L):
     drive(L, way, 6.4, ("mine_set_steel",), scale=1.35, first=3.0); services(L, way, 2.0, 2.3)
     L.piece("sign_no_flame", 39.5, 1.7, 20.2, 90, collide=False); L.piece("crate_stack", 41.0, 0, 21.0, -90); L.piece("gas_bottles", 47.2, 0, 22.0, -90); L.piece("barrel_group", 43.6, 0, 23.0, 5); L.piece("ammo_box", 44.6, 0, 22.9, 10, collide=False); L.piece("ammo_box", 45.6, 0, 17.0, 170, collide=False); L.piece("noticeboard", 45.9, 1.8, 16.45, 180, collide=False); L.piece("cable_bundle", 43.0, 0, 20.4, 40, collide=False); L.piece("string_lights", 42, 3.3, 20, 0, collide=False)
     ground(L, sets.survey_camp, 54.0, -2, 7.4, 30); ground(L, drill_crew, 67.0, -2, 1.2, 200); ground(L, welding, 56.6, -2, -7.6, 160); ground(L, sets.fallen, 50.6, -2, -5.0, 60, big="boulder"); ground(L, growth, 73.2, -2, -8.0, -60); ground(L, growth, 62.6, -2, -10.0, 180, big=False); ground(L, tubs, 60.6, -2, 7.6, 5)
-    L.piece("amber_tank", 73.2, -2, -4.6, -90); L.piece("sign_stake_smile", 53.4, -2, 3.6, 60)
-    ground(L, sets.half_done, 84.4, 1, 1.0, -90); ground(L, shift_end, 84.4, 1, -5.4, -90); ground(L, sets.tea_break, 73.4, 1, -4.6, 80, lamp=False); ground(L, sets.fallen, 72.8, 1, -11.0, 60); L.piece("amber_tank", 76.0, 1, -15.0, 180)
+    L.piece("amber_tank", 73.2, -2, -4.6, -90); ground(L, island, 58.8, -2, -3.8, 100, seed=11); ground(L, island, 63.0, 4.5, -17.0, 20, seed=13); L.light("spot", 58.0, 4.6, -1.0, -120, -62, energy=11, reach=12, angle=54, color="ffd8a0", shadow="off"); L.light("fill", 66, 2.6, 0.0, reach=11, energy=1.6, color="9cc0e0"); L.light("fill", 66, 8.0, -19.5, reach=11, energy=1.6, color="9cc0e0")
+    ground(L, sets.half_done, 84.4, 1, 1.0, -90); ground(L, shift_end, 84.4, 1, -5.4, -90); ground(L, sets.tea_break, 76.6, 1, -8.4, 80, lamp=False); ground(L, sets.fallen, 84.6, 1, -13.0, 60); L.piece("amber_tank", 76.0, 1, -15.0, 180)
     ground(L, sets.survey_camp, 75.4, 4.5, -23.0, 190); ground(L, drill_crew, 60.6, 4.5, -25.0, 180); ground(L, sets.fallen, 50.6, 4.5, -14.6, 60); ground(L, growth, 81.4, 4.5, -25.0, 200, big=False); ground(L, sets.tea_break, 56.4, 4.5, -13.9, 0, lamp=False)
     for x, yaw in ((67.4, 8), (68.9, -5)):
         L.piece("body_bag", x, 4.5, -25.2, yaw); L.pieces[-1]["drop"] = True
@@ -235,12 +241,12 @@ def east(L):
 
 
 def timber(L):
-    way = [(-24, 0, 31), (-31, 0, 34), (-38, 0, 36)]; services(L, way, 1.6, 2.0); drive(L, way, 5.0, first=3.0, scale=1.1); ground(L, evacuated, -32.6, 0, 36.1, 20)
+    way = [(-24, 0, 31), (-31, 0, 34), (-38, 0, 36)]; services(L, way, 1.6, 2.0); drive(L, way, 6.0, first=3.0, scale=1.1); ground(L, evacuated, -32.6, 0, 36.1, 20)
     trusses(L, -81.5, -60.5, (27.5, 32.5, 41.0, 46.0), 7.7)
     ground(L, nook, -36.9, 0, 40.6, -90); ground(L, nook, -44.6, 0, 49.1, 0); ground(L, nook, -50.0, 0, 37.2, 0); ground(L, nook, -51.1, 0, 45.4, 90); ground(L, nook, -39.1, 0, 29.4, 90)
     ground(L, nook, -44.0, 5.4, 26.1, 0); ground(L, nook, -55.6, 5.4, 26.2, 0); ground(L, nook, -51.1, 5.4, 31.4, 90); ground(L, sets.resting, -38.2, 5.4, 34.0, 90)
-    ground(L, timbering, -65.4, 0, 49.8, 0); ground(L, timbering, -70.2, 0, 25.0, 180); ground(L, sets.tea_break, -72.0, 0, 34.4, 30); ground(L, sets.half_done, -79.6, 0, 37.6, 90); ground(L, shift_end, -80.2, 0, 42.0, 90); ground(L, tubs, -76.0, 0, 50.0, 0, full=1)
-    ground(L, sets.stores, -62.4, 0, 32.0, -90, seed=5); ground(L, welding, -68.0, 0, 35.0, 200); ground(L, sets.fallen, -79.6, 0, 48.6, 60, big="boulder"); ground(L, sets.garden, -62.6, 0, 27.0, 0); ground(L, board, -62.0, 0, 41.4, -90)
+    ground(L, timbering, -70.2, 0, 25.0, 180); ground(L, sets.tea_break, -72.0, 0, 34.4, 30); ground(L, sets.half_done, -79.6, 0, 37.6, 90); ground(L, shift_end, -80.2, 0, 42.0, 90); ground(L, tubs, -76.0, 0, 50.0, 0, full=1)
+    ground(L, sets.stores, -62.4, 0, 32.0, -90, seed=5); ground(L, welding, -68.0, 0, 35.0, 200); ground(L, sets.fallen, -79.6, 0, 48.6, 60, big="boulder"); ground(L, board, -62.0, 0, 41.4, -90)
     for a, b in (((-66, 6.6, 33), (-78.4, 6.8, 33)), ((-66, 6.8, 40), (-78.4, 6.6, 42)), ((-66.4, 6.4, 37), (-71, 9.4, 37))):
         L.cable(a, b, sag=0.8)
     L.piece("washing_line", -78.3, 7.2, 33.6, 90, collide=False); L.piece("tarp_hanging", -66.6, 5.2, 28.6, 90, collide=False); L.piece("tarp_hanging", -73.4, 5.2, 26.2, 0, collide=False)
@@ -250,11 +256,11 @@ def timber(L):
 def sump(L):
     way = [(17, -1.2, 45), (20, -8.6, 63), (20, -8.8, 69)]
     drive(L, way, 5.0, ("mine_set_steel", "mine_set_timber"), scale=1.25, first=1.5); services(L, way, 1.9, 2.2, "paint_green")
-    ground(L, wet_gear, 23.6, -8.8, 68.2, 215); ground(L, sets.stores, 15.6, -8.8, 68.4, 60, seed=2); ground(L, bank, 24.6, -8.9, 71.4, 0); ground(L, sets.garden, 15.4, -8.8, 71.8, 0)
+    ground(L, wet_gear, 15.6, -8.8, 69.4, -70); ground(L, bank, 24.6, -8.9, 71.4, 0); ground(L, sets.garden, 16.6, -8.8, 66.6, 0)
     # Something was laid out along the old culvert before it was a culvert
     run = [(0, -10.2, 77), (-7, -9.8, 66), (-9, -9.6, 52), (-6, -9.6, 36), (-3, -9.6, 24)]
-    drive(L, run, 5.5, ("rib_arch_small",), scale=0.97, first=8.0); services(L, run[1:], 1.35, 1.9, "paint_green")
-    for x, z in ((-9.8, 60), (-10.2, 50), (-7.8, 43), (-7.4, 34)):
+    drive(L, run, 5.5, ("rib_arch_small",), scale=0.97, first=6.4); services(L, run[1:], 1.35, 1.9, "paint_green")
+    for x, z in ((-10.2, 50), (-7.8, 43), (-7.4, 34)):
         ground(L, bank, x, -9.6, z, 90, seed=int(z))
     L.piece("rib_curved", 29.6, -10.2, 95.4, 40); L.piece("rib_broken", 41.4, -10.2, 87.2, -80); L.piece("rib_straight", 27.6, -10.2, 90.8, 0, tilt=(12, 8)); L.piece("rib_curved", -17.6, -10.2, 90.0, 120)
     ground(L, growth, 36.6, -9.6, 98.8, 0); ground(L, growth, -17.8, -9.4, 80.4, 90, big=False); ground(L, sets.fallen, 33.0, -10.2, 99.6, 0, big="boulder"); ground(L, sets.fallen, 2.4, -10.2, 80.4, 0); ground(L, sets.fallen, -2.6, -10.2, 93.8, 60); ground(L, sets.fallen, 34.8, -10.2, 73.4, 0)
@@ -263,7 +269,7 @@ def sump(L):
     # Pump House
     L.set(sets.plant_wall, 14.6, -8.8, 91.35, 0); L.set(sets.half_done, 20.6, -8.8, 83.4, -30, lamp=False); L.set(sets.tea_break, 21.4, -8.8, 88.6, -90, lamp=False); L.piece("poster_pump_four", 8.45, -7.0, 84.0, -90, collide=False); L.piece("noticeboard", 15.0, -7.0, 80.45, 180, collide=False); L.piece("lamp_flood", 10.4, -8.8, 85.6, 60, collide=False); L.light("spot", 10.6, -7.0, 85.6, -100, -14, energy=14, reach=10, angle=46, color="d8f0dc", priority=2)
     L.piece("washing_line", 9.6, -6.6, 90.4, 60, collide=False); L.piece("crate_stack", 23.2, -8.8, 90.8, -90); L.piece("barrel_group", 9.6, -8.8, 86.6, 90)
-    ground(L, sets.fallen, -8.6, -9.6, 19.6, 60); ground(L, sets.survey_camp, 3.4, -9.6, 22.2, 0, lamp=False); ground(L, sets.garden, -5.0, -9.6, 22.4, 0)
+    ground(L, sets.fallen, -8.6, -9.6, 19.6, 60); ground(L, nook, 1.2, -9.6, 22.6, 0); ground(L, sets.garden, -5.0, -9.6, 22.4, 0)
 
 
 def arena(L):

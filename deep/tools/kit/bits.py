@@ -11,7 +11,7 @@ MENU, LOST, LETTER = (514, 418, 766, 766), (770, 418, 1022, 606), (770, 610, 102
 PLAY = [(i * 96 + 1, 513, i * 96 + 95, 647) for i in range(5)]
 MAG, CROSS = (2, 650, 254, 998), (258, 650, 510, 998)
 TINS = [(513 + 128 * i, 897, 639 + 128 * i, 1023) for i in range(4)]
-SET = dict(ao=.7, yaw=28, budget=5000)
+SET = dict(ao=.7, yaw=28, budget=6000)
 
 
 def flat(p, x, y, z, w, h, box, r=0, up=True):
@@ -44,8 +44,9 @@ def tin(p, x, y, z, k=0, r=.042, h=.11, lid=True, m=None):
     u0, v0, u1, v1 = px(*TINS[k % 4])
     n = 10
     with p.at((x, y, z), m):
-        vs = [(math.cos(TAU * i / n) * r, math.sin(TAU * i / n) * r, zz) for zz in (0, h) for i in range(n + 1)]
-        p.mesh(vs, [(i, i + 1, i + n + 2, i + n + 1) for i in range(n)], PAP, [(u0 + (u1 - u0) * abs((i * 2 / n) % 2 - 1), v) for v in (v0, v1) for i in range(n + 1)], 0)
+        vs = [(math.cos(TAU * i / n) * r, math.sin(TAU * i / n) * r, zz) for zz in (0, h) for i in range(n)]
+        u = lambda i: u0 + (u1 - u0) * i * 2 / n  # the label twice round, front and back
+        p.mesh(vs, [(i, (i + 1) % n, (i + 1) % n + n, i + n) for i in range(n)], PAP, [[(u(i % 5), v0), (u(i % 5 + 1), v0), (u(i % 5 + 1), v1), (u(i % 5), v1)] for i in range(n)], 0)
         p.lathe([(r, h - .001), (r * 1.04, h + .002), (r * .95, h + .003), (r * .93, h - (.004 if lid else .06)), (0, h - (.004 if lid else .06))], STEEL, seg=n, wear=.3)
 
 
@@ -80,9 +81,11 @@ def boots(p, x, y, z=0, r=0, m="leather", fallen=False):
 
 
 def hardhat(p, x, y, z, m=ORANGE, r=0, tilt=0):
+    """Miner's helmet with a lining, so that it can hang with its inside to the room."""
+    m = {CREAM: home("enamel_cream"), PRED: home("enamel_red"), TEAL: home("enamel_blue")}.get(m, m)
     with p.at((x, y, z), rot(tilt, 0, r)):
-        p.lathe([(.145, 0), (.155, .008), (.12, .02), (.115, .07), (.085, .12), (0, .142)], m, seg=12, squash=1.15, wear=.2)
-        p.box((0, 0, .125), (.03, .20, .02), m, .006), p.lathe([(.03, 0), (.028, .02), (0, .022)], STEEL, (0, .115, .075), (0, 1, .3), 8, wear=.3)
+        p.lathe([(0, .126), (.075, .108), (.105, .062), (.118, .014), (.145, 0), (.155, .008), (.124, .022), (.116, .07), (.085, .118), (.045, .138), (0, .144)], m, seg=12, squash=1.15, wear=.2)
+        p.tube([(0, -.128, .06), (0, -.095, .116), (0, 0, .146), (0, .095, .116), (0, .128, .06)], .014, m, 4, wear=.3), p.lathe([(.03, 0), (.028, .02), (0, .022)], STEEL, (0, .132, .075), (0, 1, .25), 8, wear=.3)
 
 
 def crate_lo(p, x, y, z, w, d, h, r=0, mat=TIMBER, open_=False, col=True):
@@ -126,8 +129,8 @@ def duffel(p, x, y, z, L, R, m, r=0, sag_=.78):
             q = inv @ p.verts[i]
             p.verts[i] = p.xf @ V(q.x, q.y * 1.08, max(0, q.z * sag_ + .012 * math.sin(q.x * 40 + q.y * 9)))
         for s in (-1, 1):
-            p.tube([(s * L * .18, -R * .9, R * .5), (s * L * .18, -R * .5, R * 1.22), (s * L * .18, R * .5, R * 1.24), (s * L * .18, R * 1.0, R * .5)], .012, LEATH, 4, caps=False, wear=0)
-        p.tube([(-L * .18, .02, R * 1.3), (-L * .08, .03, R * 1.75), (L * .08, .03, R * 1.75), (L * .18, .02, R * 1.3)], .011, LEATH, 4, caps=False, wear=0)
+            p.tube([(s * L * .18, math.cos(t) * (R * 1.12 + .006), R * .62 + math.sin(t) * (R * .82 + .008)) for t in [math.radians(-30 + 24 * i) for i in range(11)]], .012, LEATH, 4, caps=False, wear=0)
+        p.tube([(-L * .18, .02, R * 1.48), (-L * .08, .03, R * 1.85), (L * .08, .03, R * 1.85), (L * .18, .02, R * 1.48)], .011, LEATH, 4, caps=False, wear=0)
 
 
 def stool(p, x, y, r=0, h=.45, m=OAK, fallen=False):
@@ -150,16 +153,23 @@ def garment(p, x, y, z, w, L, mat, seed=0, sleeves=True, legs=False, yaw=0):
             if legs and r > .35:
                 xx += math.copysign(.02 + .05 * (r - .35), u) * (1 - abs(u))
             return xx, .035 * math.sin(u * 7 + seed + r * 1.5) * (.35 + r) + .02 * n3(u * 2, r * 3, seed), top - L * r
-        nx, ny = 8, 6
-        if legs:
+        if legs:  # trousers: waistband, seat, two legs that grow out of it
             for s in (-1, 1):
-                p.tube([(s * w * .22, 0, -L * .30), (s * w * .24, .015 * s, -L * .65), (s * w * .25, .02, -L)], w * .25, mat, 8, radii=[1, .92, .86], squash=.42, wear=0)
-            sheet(p, lambda s, r: f(s, r * .36), nx, 3, mat, w, L * .36, t=.05)
+                def leg(a_, k, s=s):
+                    t, k = TAU * a_, 1.12 * k - .06
+                    d = max(0, min(1, k))
+                    hx, hy = w * (.235 - .075 * d ** .6), .045 + .012 * math.sin(d * 5 + seed)
+                    if k < 0 or k > 1:
+                        hx, hy = hx * .5, hy * .3
+                    c = w * (.205 + .06 * d)
+                    return s * c + math.cos(t) * hx * (1 + .06 * n3(t, d * 5, seed)), math.sin(t) * hy + .02 * d * s + .012 * math.sin(t * 3 + d * 8), -.01 - d * L * .985
+                grid(p, leg, 10, 9, mat, uv=lambda a_, k, v: (a_ * w * .5, k * L * .5), wrap=True, flip=True)
+            p.box((0, 0, -.035), (w * .86, .105, .05), mat, .015)
         else:
-            sheet(p, f, nx, ny, mat, w, L, t=.055)
+            sheet(p, f, 8, 6, mat, w, L, t=.055)
         if sleeves:
             for s in (-1, 1):
-                p.tube([(s * w * .40, 0, -.05), (s * w * .56, .02, -.24), (s * w * .60, .05, -L * .78)], .062, mat, 7, radii=[1.15, 1, .85], squash=.55, wear=0)
+                p.tube([(s * w * .26, .0, -.055), (s * w * .43, .005, -.085), (s * w * .54, .02, -.26), (s * w * .58, .05, -L * .52), (s * w * .57, .06, -L * .80)], .062, mat, 7, radii=[.8, 1.12, 1.05, .95, .82], squash=.62, wear=0)
 
 
 def candle(p, q, x, y, z, h=.09, r=.022, holder=None):
@@ -184,6 +194,32 @@ def kettle_(p, x, y, z, m="enamel_blue", r=0):
     with p.at((x, y, z), rot(0, 0, r)):
         p.lathe([(.085, 0), (.1, .015), (.095, .06), (.06, .115), (.04, .12), (.012, .135), (.014, .15), (0, .155)], home(m), seg=12, wear=.15)
         p.tube([(.085, 0, .04), (.125, 0, .065), (.15, 0, .12)], .016, home(m), 5, radii=[1.3, .9, .6], wear=.1), p.tube([(-.06, 0, .10), (-.065, 0, .20), (.045, 0, .20), (.05, 0, .11)], .007, OAK, 5, caps=False)
+
+
+def smooth(pts, n=3, tilt=0):
+    """Catmull-Rom through the points: cables, straps, anything that hangs or lies."""
+    q = [V(*v) for v in pts]
+    q = [q[0] * 2 - q[1]] + q + [q[-1] * 2 - q[-2]]
+    out = []
+    for a, b, c, d in zip(q, q[1:], q[2:], q[3:]):
+        for i in range(n):
+            t = i / n
+            out.append(((b * 2) + (c - a) * t + (a * 2 - b * 5 + c * 4 - d) * t * t + (b * 3 - a - c * 3 + d) * t ** 3) * .5)
+    return out + [q[-2]]
+
+
+def sack(p, x, y, z, L=.72, W=.42, H=.24, r=0, m="canvas", seed=0, upright=False):
+    """Filled sack: flat below, square-shouldered, two ears where it is sewn."""
+    with p.at((x, y, z), rot(0, 0, r)), p.at((0, 0, L / 2 if upright else 0), rot(0, 82, 0) if upright else None):
+        def f(s, k):
+            t, u = TAU * s, 2 * k - 1
+            c, n = math.cos(t), math.sin(t)
+            sq = lambda v: math.copysign(abs(v) ** .62, v)
+            end = (1 - abs(u) ** 5) ** .55
+            y_, z_ = sq(c) * W / 2 * (.72 + .28 * end), sq(n) * H / 2 * max(.05, end)
+            w = .05 * n3(u * 3, t, seed)
+            return u * L / 2 * (1 - .10 * abs(c) ** 4), y_ * (1 + w), H / 2 + z_ * (1 + w * 2) - (.05 * H * (1 - u * u) if z_ > 0 else 0) + .008 * math.sin(u * 17 + seed) * n
+        grid(p, f, 12, 8, home(m), uv=lambda s, k, v: (s * W * 1.1, k * L * .5), wrap=True, flip=False)
 
 
 def board(p, x0, x1, z0, z1, y=0, m=None, trim=OAK):

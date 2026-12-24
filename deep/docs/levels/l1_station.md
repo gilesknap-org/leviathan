@@ -93,13 +93,25 @@ a wardrobe and a long table piled against a wall that broke anyway; a card game 
 
 ## Measured
 
-| Run | Result | State of the level |
-| --- | --- | --- |
-| Bot, taking no harm | 612 s to the lift, 1 stuck place | before the boiler room, listening post and dressing |
-| Bot, taking harm, Standard | 457 s, no deaths, 159 health lost, all seven fights won | the same |
-| Bot, from the main switch on | both puzzle rooms solved through their stand-ins, lift reached | with the puzzle rooms, before the dressing |
+Bot walks on commit `02ede411`, boat to lift, with ordinary input. The puzzle rooms are stand-ins. "Competent" bot, Standard; a death ends the walk (it does not go back to the checkpoint), and it does not go looking for injectors.
 
-Frame times have not been measured yet, and no full run has been made since the puzzle rooms and the dressing went in.
+| Walk | Result |
+| --- | --- |
+| Taking no harm | complete in 368 s, nothing stuck |
+| Taking harm, seed 1 | complete in 379 s, 264 health lost |
+| seed 2 | died at 280 s, pump hall, to a host |
+| seed 3 | died at 152 s, workshop, to a host |
+| seed 4 | complete in 408 s, 231 health lost |
+| seed 5 | died at 369 s, survey gallery, to the stalker, having entered on 29 health |
+
+Frame times at 2560 x 1440 on the RTX 3090, still pictures from 59 cameras, no fights in them:
+
+| Tier | Mean GPU | Worst GPU | Worst place | Video memory |
+| --- | --- | --- | --- | --- |
+| Low | 2.5 ms | 3.5 ms | survey camp | 1.1 GB |
+| Medium | 3.9 ms | 4.9 ms | gallery | 1.3 GB |
+| High | 6.0 ms | 9.4 ms | gallery | 1.6 GB |
+| Ultra | 8.6 ms | 11.7 ms | canteen balcony | 2.1 GB |
 
 ## Every word a player reads
 

@@ -59,6 +59,9 @@ Textures: `res://world/textures/<material>/{albedo,normal,orm}.jpg` (OpenGL norm
 `mat_home` is an atlas (6 x 4 cells) of knitwear, plaid, waxed cotton, enamel, oak, clay, leaves, paper and rope for Dr Vance's camp. Its UVs stay inside one cell,
 so never tile, scroll or triplanar-map it.
 
+`mat_papers` is a second atlas (one 1K picture): the crew's newspaper, rotas, photographs, cards, book spines and tin labels. Same rule: never tile or triplanar-map it.
+`mat_crystal` tiles like the rest; give it low roughness and, where a light stands behind it, a little emission.
+
 **Living materials:** `mat_flesh_healthy` `mat_flesh_infected` `mat_membrane` (alpha blended at 0.72, draw both sides) `mat_cartilage` (fibres run along V)
 and `mat_thread_glow` (emissive, V runs down the thread; textured, so tint or pulse it by multiplying emission).
 Swap `mat_flesh_infected` for `mat_flesh_healthy` on any piece to heal it: the UVs are the same.
@@ -76,6 +79,20 @@ The preview renders here use: `wear = saturate((R + noise - 1) * 3.5)` toward ba
 `wet = saturate((B + noise - .62) * 2.2)`, `roughness *= 1 - .8 * wet`, `albedo *= lerp(1, .52, wet)`. `noise` is world-space fBm at about 9 per metre.
 
 **Vertex colours are baked per piece.** Contact shadows between a prop and the floor are the game's job (SSAO or a decal).
+
+## Ready-made groups (`set_*`)
+
+One model, one draw per material, 1,000 to 5,000 triangles: a corner that tells what happened, without placing thirty props. All in the props folder, listed below.
+
+- **Against a wall** (bench, bunk, tea_c, luggage_c, tools_b, pipes_a, fall_a, rubble_a/b, crates_c, drying_b, shrine_a/c, shelf_a/b): origin on the floor *at the wall*, group in front of it.
+  In a room cell with its wall on -Z: yaw 180, z = -1.6. Same model on the +X wall of a cell: yaw 90, x = +1.6.
+- **On the wall** (notices, tools_a, cables_a, crystals_b, shelf_c) and **from the ceiling** (pipes_b, cables_b, stone_a, roots_b; roots_a hangs from the top edge of a wall): origin at the mounting point; the table gives the height.
+- **Free standing** (the rest): origin on the floor, any yaw.
+- Rubble, ledges, roots and stone run out to nothing at their edges: overlap them, turn them, sink them a few centimetres. In caves push them 0.1 to 0.3 m into the uneven wall.
+- `flames`, `lamp`, `glow` are separate nodes to switch or flicker; `light` marks where an OmniLight3D goes (only light the ones that matter), `item` where to put something worth finding,
+  `drip`, `steam`, `spark`, `dust` where to put an effect.
+- Small things have no collision of their own. Only what a player should not walk through does.
+- One variant per view. Two of the same in sight is where the trick shows; the loose props (`mug`, `chair_fallen`, `tarp_covered`...) break up a repeat.
 
 
 ## Kit
@@ -198,6 +215,8 @@ The preview renders here use: `wear = saturate((R + noise - 1) * 3.5)` toward ba
 
 ![Props sheet 5](art/props_sheet_5.jpg)
 
+![Props sheet 6](art/props_sheet_6.jpg)
+
 
 | Name | Size | Origin | Sockets, nodes and motion | Tris | Use |
 | --- | --- | --- | --- | --- | --- |
@@ -313,6 +332,51 @@ The preview renders here use: `wear = saturate((R + noise - 1) * 3.5)` toward ba
 | `rib_straight` | 1.19 x 4.09 x 1.03 | floor centre | 4 m; stack or stand in rows every 4 m | 2472 | Pale fluted shaft, 4 m. Column of a temple, or something else. |
 | `rope_ladder` | 0.52 x 4.04 x 0.4 | top edge, hangs down 4 m; rungs along X | hang from a ledge; 13 rungs, 0.3 m apart | 1564 | Rope ladder, 4 m, with wooden rungs. |
 | `sandbags` | 1.91 x 0.78 x 0.6 | floor centre |  | 2300 | Sandbag wall, 1.8 m long, waist high, straight. Cover to crouch behind. |
+| `set_bench_a` | 2 x 1.64 x 1.21 | floor, at the wall; the wall is the plane z = 0, everything stands in front of it (-Z) | 2 x 0.75 x 1.7 m; node `lamp`, marker `light`, marker `item`; nodes `lamp`, `light`, `item` | 3256 | Workbench in the middle of a job: a pump coupling in pieces under the lamp, its drawing pinned above, tea on the only clear spot. |
+| `set_bench_b` | 1.8 x 1.73 x 1.21 | floor, at the wall; the wall is the plane z = 0, everything stands in front of it (-Z) | 2 x 0.75 x 1.9 m; node `lamp`, marker `light`, marker `item`; nodes `lamp`, `light`, `item` | 2996 | Radio repair bench: a set with its back off, coils, a soldering iron, valves in an egg box, a photograph where the eye rests. |
+| `set_bunk_a` | 2.54 x 1.9 x 1.32 | floor, at the wall; the wall is the plane z = 0, everything stands in front of it (-Z) | 2.1 m of wall, 0.95 m deep; head at +X; marker `item` on the shelf; nodes `item` | 3033 | Somebody's corner, kept nicely: made bed, slippers square, books, drawings from home, a plant doing its best. |
+| `set_bunk_b` | 2.56 x 1.91 x 1.55 | floor, at the wall; the wall is the plane z = 0, everything stands in front of it (-Z) | 2.1 m of wall, 1.6 m deep; head at +X; marker `item` on the bed; nodes `item` | 3976 | Left in the middle of the night: covers thrown back, one boot, a lamp knocked over, a letter half read. |
+| `set_cables_a` | 4.01 x 1.26 x 0.26 | on the wall, 2.6 m up; 4 m wide, ends meet the next one | 4 m along X; drops 0.9 m; marker `spark` on the torn end; nodes `spark` | 1982 | Cable run on wall hooks, sagging between them; one line torn out and hanging. Repeats every 4 m. |
+| `set_cables_b` | 4.07 x 1.82 x 0.88 | cell centre at the ceiling: hang it at the ceiling's height | 4 x 1.6 m; the loop hangs 1.7 m down; marker `spark`; nodes `spark` | 2364 | Ceiling cables on a bent tray, one end down; a loop hangs low enough to duck under. |
+| `set_cables_c` | 2.75 x 1.14 x 1.94 | floor centre | 2.6 x 2 m of floor, 1.1 m high; cables 5 cm high, no collision; marker `spark`, node `lamp`; nodes `lamp`, `spark` | 2956 | Junction box on a stand, cables spilled from it like something gutted, a coil put by, a drum half run out. |
+| `set_crates_a` | 2.72 x 1.63 x 1.66 | floor centre | 2.6 x 1.8 m, 1.9 m high; blocks sight; marker `item` on the low crate; nodes `item` | 4486 | Crates under a tarpaulin somebody lifted at one corner to see what was left. |
+| `set_crates_b` | 2.64 x 1.62 x 1.63 | floor centre | 2.4 x 1.7 m, 1.35 m high: chest-high cover, climbable steps from +X; marker `item` in the open crate; nodes `item` | 3798 | One crate opened in a hurry: lid thrown off, wood wool everywhere, bottles nobody came back for. |
+| `set_crates_c` | 2.79 x 2.03 x 1.22 | floor, at the wall; the wall is the plane z = 0, everything stands in front of it (-Z) | 2.8 m of wall, 0.95 m deep, 2.2 m high; marker `item`; nodes `item` | 4614 | Store corner: crates, sacks and tins stacked against a wall by somebody who meant to stay the winter. |
+| `set_crystals_a` | 1.7 x 1.52 x 1.34 | floor centre | 1.8 x 1.5 m, 1.25 m high; marker `light` (cold, faint, optional); nodes `light` | 1172 | Pale crystals out of split rock, waist high. |
+| `set_crystals_b` | 2.15 x 1.63 x 0.74 | on the wall, centre of the group; hang it anywhere, any way up | 2 x 1.6 m, stands 0.7 m out of the wall; marker `light`; nodes `light` | 1494 | A vein opened in the wall and lined with crystal. |
+| `set_crystals_c` | 1.44 x 1.08 x 1.49 | floor centre | 1.7 x 1.4 m, 0.95 m high; node `glow` (the amber, it breathes light), marker `light` (amber, 3 m); nodes `glow`, `light` | 1024 | Raw amber in the rock, the thing the whole mine is for, warm to stand beside. One piece has been levered out. |
+| `set_drying_a` | 3.1 x 2.1 x 0.81 | floor centre | 3.2 x 0.9 m, 2.1 m high; walk under or beside the line, no collision on cloth; node `glow` in the heater, marker `light`; nodes `glow`, `light`, `item` | 2528 | A line strung between two props over an oil heater: overalls, a jumper, long underwear, socks in pairs that no longer match. |
+| `set_drying_b` | 2.28 x 2.32 x 0.72 | floor, at the wall; the wall is the plane z = 0, everything stands in front of it (-Z) | 2.4 m of wall, 0.7 m deep, 2.1 m high; marker `drip`; nodes `drip` | 3216 | Wet gear on hot pipes: oilskins, gloves, boots upside down on pegs. The floor under it never dries. |
+| `set_fall_a` | 4.15 x 3.77 x 2.2 | floor, at the wall; 4 x 2.4 m, 3.6 m high | leaves the outer 1.4 m of a 4 m cell clear; you can crawl under the slab from +X; markers `spark`, `dust`; node `lamp` (dead tube light, flicker it); nodes `lamp`, `spark`, `dust`, `light` | 2040 | A ceiling bay down against the wall: slab on its edge, bars bent like grass, the strip light still hanging on by one wire. |
+| `set_fall_b` | 3.37 x 3.9 x 2.98 | floor centre | 3.6 x 3 m, 3.7 m high: hangs from the ceiling and lies on the floor; pass on either side; markers `spark`, `drip`, `dust`; nodes `spark`, `drip`, `dust` | 3234 | Ducts, planks and tray come down in the middle of a room; daylight there is none, only the dark they left. |
+| `set_luggage_a` | 1.84 x 0.92 x 1.2 | floor centre | 2 x 1.3 m; low cover; marker `item`; nodes `item` | 3968 | Suitcases stacked by a queue that never moved: labels tied on, a teddy on top. |
+| `set_luggage_b` | 2.49 x 0.5 x 2.23 | floor centre | 3 x 2 m of floor; no collision on the small things; marker `item`; nodes `item` | 2209 | One case burst open in the rush: shirts, shoes, a framed photo, a trail toward the door (-Z). |
+| `set_luggage_c` | 2.23 x 1.79 x 1.02 | floor, at the wall; the wall is the plane z = 0, everything stands in front of it (-Z) | 2.2 m of wall, 0.9 m deep | 5248 | Bench by the lift with everyone's bags under and on it, coats left hanging, one hat too many. |
+| `set_notices_a` | 1.65 x 1.1 x 0.16 | centre of the board, on the wall; hang it with the origin 1.5 m up | 1.7 x 1.3 m, shelf below; marker `item`; nodes `item` | 726 | Crew noticeboard: rota, darts league, photographs, a child's drawing, a lost boot. |
+| `set_notices_b` | 1.94 x 1.25 x 0.17 | centre of the board, on the wall; hang it with the origin 1.5 m up | 2.1 x 1.3 m with telephone; node `lamp` is the call light; marker `item`; nodes `lamp`, `item` | 1243 | Shift office wall: telephone, key hooks, clock stopped at nine, clipboards and the menu. |
+| `set_pipes_a` | 4 x 4 x 0.53 | floor, at the wall; 4 m wide, 4 m high, 0.6 m deep | fits any plain wall cell (stand it on the inner face); marker `steam` at the bad joint, node `glow` on the gauge; nodes `glow`, `steam` | 3074 | Wall of pipes: risers, crossings, one valve everyone is afraid of, rags round the joint that never held. |
+| `set_pipes_b` | 4 x 0.77 x 1.58 | cell centre at the ceiling: hang it at the ceiling's height | 4 m long along X, ends meet the next one; lowest point 0.75 m under the ceiling; marker `drip`; nodes `drip` | 1654 | Ceiling run: two mains, a lagged one coming undone, conduits, hangers. Repeats every 4 m. |
+| `set_pipes_c` | 2.67 x 2.29 x 1.36 | floor centre | 2.6 x 2 m floor cluster, 2.3 m high; marker `steam`; node `glow`; nodes `glow`, `steam` | 3540 | Manifold knot standing on the floor: three pumps' worth of pipe in one pump's room, a burst elbow in the middle. |
+| `set_roots_a` | 3.57 x 2.98 x 0.27 | ceiling edge of the wall: hang it 4 m up (or at the ceiling) | 3 m wide, runs 3.4 m down the wall; marker `drip`; nodes `drip` | 1702 | Roots come through the top of the wall and feel their way down. What they belong to is not on any drawing. |
+| `set_roots_b` | 2.71 x 1.92 x 2.47 | ceiling: hang it at the ceiling's height | 2.4 m across, hangs 2 m; brush through it, no collision; markers `drip`, `item` (something caught in it); nodes `drip`, `item` | 1682 | A hanging mat of roots with a miner's lamp caught in it, still up there. |
+| `set_roots_c` | 2.86 x 0.43 x 2.81 | floor centre | 3.4 x 3 m of floor, 0.35 m high; walkable over (no collision), keep it off patrol lines; marker `item`; nodes `item` | 2386 | Roots across a floor, prising up the plates of it, meeting at a hole that was not there last year. |
+| `set_rubble_a` | 4 x 1.03 x 1.3 | floor, at the wall; the wall is the plane z = 0, everything stands in front of it (-Z) | 4 m along the wall, 1.3 m deep, 0.7 m high; ends run out to nothing, overlap or turn them freely | 2028 | Concrete rubble along the foot of a wall, with bars, a broken lamp and one boot. |
+| `set_rubble_b` | 4 x 1.39 x 1.55 | floor, at the wall; the wall is the plane z = 0, everything stands in front of it (-Z) | 4 m along the wall, 1.5 m deep, 0.9 m high; ends run out to nothing | 1652 | Fallen rock at the foot of a mine wall, a split prop under it. |
+| `set_rubble_c` | 2.42 x 1.5 x 2.22 | floor, in the corner: walls on z = 0 and on x = 0, the heap spreads to +X and -Z | 2.4 x 2.2 m corner; turn 90 degrees for the other hand | 1435 | Corner heap: rock, dust and a crushed bucket. Hides the dead corner of any room. |
+| `set_shelf_a` | 4.05 x 1.64 x 1.45 | floor, at the wall; the wall is the plane z = 0, everything stands in front of it (-Z) | 4 m along the wall, 1 m deep, tops at 0.45, 0.95 and 1.5 m: climbable; markers `item`, `lamp`; nodes `item`, `lamp` | 1638 | Bedded rock ledges, wide and low. Things get left on them. |
+| `set_shelf_b` | 4.04 x 3.06 x 1.48 | floor, at the wall; the wall is the plane z = 0, everything stands in front of it (-Z) | 4 m along the wall, 0.9 m deep, tops at 0.7 and 1.3 m, overhang above; markers `item`, `lamp`; nodes `flames`, `item`, `lamp`, `light` | 2610 | Rock shelf somebody lived on: bedroll, lantern, tins, a tally scratched by candlelight. |
+| `set_shelf_c` | 2.29 x 1.05 x 0.78 | on the wall, at the shelf's top; hang it anywhere | 2.4 m wide, 0.8 m deep, 0.9 m of rock under it; top is level; markers `item`, `item_2`; nodes `item`, `item_2` | 1266 | Single ledge jutting from a wall, dripping underneath. Put it high for something to look down from. |
+| `set_shrine_a` | 2.32 x 1.75 x 1.05 | floor, at the wall; the wall is the plane z = 0, everything stands in front of it (-Z) | 2 m of wall, 0.9 m deep; node `flames`, marker `light` (warm, 3 m, flicker), marker `item`; nodes `flames`, `light`, `item` | 5504 | Nine helmets, one candle for each. The photographs were taken on a good day. |
+| `set_shrine_b` | 1.23 x 1.41 x 1.01 | floor centre | 1.4 x 1.1 m, 1.4 m high; node `flames`, marker `light`, marker `item`; nodes `flames`, `light`, `item` | 1542 | One grave's worth of things: shovel driven into the stones, helmet on top, boots below, a lantern somebody keeps filled. |
+| `set_shrine_c` | 1.39 x 1.76 x 1.1 | floor, at the wall; the wall is the plane z = 0, everything stands in front of it (-Z) | 1.6 m of wall, 0.8 m deep; node `flames`, node `glow` (amber), marker `light`, marker `item`; nodes `flames`, `glow`, `light`, `item` | 1554 | The other kind of shrine: amber on a red cloth, candles, a pressure gauge at zero, cards that all say thank you. |
+| `set_stone_a` | 2.8 x 1.71 x 2.24 | ceiling: hang it at the ceiling's height | 2.6 x 2 m, longest reaches 1.7 m down; markers `drip_1` to `drip_3`; nodes `drip_1`, `drip_2`, `drip_3` | 3252 | Stalactites, wet, in a family. Each drip lands where the last one did. |
+| `set_stone_b` | 2.21 x 1.37 x 1.69 | floor centre | 2.2 x 1.8 m, 1.35 m high; cover for a crouching player; place under set_stone_a; marker `item`; nodes `item` | 1838 | Stalagmites round a small basin of clear water. |
+| `set_stone_c` | 1.56 x 4 x 1.47 | floor centre; fits a 4 m storey | 1.6 x 1.3 m, 4 m high: a column to break a sight line | 2342 | Dripstone column, floor to ceiling, with curtains where it met itself. |
+| `set_tea_a` | 1.93 x 0.83 x 2.26 | floor centre | 2 x 1.8 m; node `glow` is the stove flame; nodes `glow` | 2686 | Tea break on a crate: kettle still on the ring, three mugs, sandwiches, the paper. Three seats, one knocked over. |
+| `set_tea_b` | 2.5 x 1.06 x 1.98 | floor centre | 2.1 x 2 m; marker `item` on the table; nodes `item` | 2087 | Cards on an upended cable reel. Somebody had the winning hand and left it face down. |
+| `set_tea_c` | 1.7 x 2.04 x 0.65 | floor, at the wall; the wall is the plane z = 0, everything stands in front of it (-Z) | 1.9 x 0.8 x 2 m | 3554 | Tea corner against a wall: urn, shelf of tins and hanging mugs, the menu, the washing-up rota nobody obeys. |
+| `set_tools_a` | 2.45 x 1.3 x 0.31 | centre, on the wall; hang it with the origin 1.6 m up | 2.4 x 1.3 m; marker `item` on an empty hook; nodes `item` | 4144 | Tool wall: spanners by size, hammers, saws, a brace, coils. One outline is empty. |
+| `set_tools_b` | 2.45 x 2.03 x 0.45 | floor, at the wall; the wall is the plane z = 0, everything stands in front of it (-Z) | 2 m of wall, 0.6 m deep; marker `item`; nodes `glow`, `item` | 3110 | Long tools in a rack: shovels, picks, bars and a drill steel, helmets on pegs, lamps on charge. |
 | `shell_cluster` | 0.59 x 0.2 x 0.64 | on the surface, +Y out of it; tilt freely onto walls |  | 1076 | Knot of coiled shells, limpets and barnacles, 0.6 m across. She had one in a jar. |
 | `shell_cluster_large` | 1.56 x 0.49 x 1.65 | on the surface, +Y out of it; tilt freely onto walls |  | 2002 | Shell bank, 1.6 m across. |
 | `sign_arrow` | 0.35 x 0.35 x 0.02 | centre of the back, on the wall |  | 112 | Yellow arrow plate. Points to the viewer's left as built; roll it 180 degrees about Z for right, 90 for up or down. |
@@ -396,6 +460,8 @@ Built by `assemble.py` from the exported files only, lit with Cycles. The figure
 
 ![kit_test_fever](art/kit_test_fever.jpg)
 
+![kit_test_grotto](art/kit_test_grotto.jpg)
+
 ![kit_test_hall](art/kit_test_hall.jpg)
 
 ![kit_test_healed](art/kit_test_healed.jpg)
@@ -408,11 +474,15 @@ Built by `assemble.py` from the exported files only, lit with Cycles. The figure
 
 ![kit_test_mine_cross](art/kit_test_mine_cross.jpg)
 
+![kit_test_quarters](art/kit_test_quarters.jpg)
+
 ![kit_test_rig](art/kit_test_rig.jpg)
 
 ![kit_test_room](art/kit_test_room.jpg)
 
 ![kit_test_room_back](art/kit_test_room_back.jpg)
+
+![kit_test_store](art/kit_test_store.jpg)
 
 ![kit_test_washroom](art/kit_test_washroom.jpg)
 

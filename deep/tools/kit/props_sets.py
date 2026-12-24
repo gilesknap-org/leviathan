@@ -80,9 +80,9 @@ def set_tea_c(a):
         tin(p, .30 - i * .115, .10 + .015 * (i % 2), 1.4625, k, .048, .13)
     book_row(p, -.33, .09, 1.4625, 5, .17, 3)
     for i, m in enumerate(("enamel_blue", "enamel_cream", "enamel_red", "enamel_blue")):
-        with p.at((.25 - i * .2, .13, 1.40), rot(100, 0, 20 * (i % 2))):
+        with p.at((.25 - i * .2, .13, 1.355), rot(100, 0, 20 * (i % 2))):
             cup(p, 0, 0, -.05, m, 1.57)
-        p.tube([(.25 - i * .2, .10, 1.44), (.25 - i * .2, .12, 1.40), (.25 - i * .2, .15, 1.41)], .004, BRASS, 4)
+        p.tube([(.25 - i * .2, .10, 1.44), (.25 - i * .2, .12, 1.385), (.25 - i * .2, .15, 1.395)], .004, BRASS, 4)
     with panel(p, (0, .004, 1.8)):
         pin(p, .62, -.12, .36, .50, MENU, 0), pin(p, -.05, .05, .27, .37, ROTA, -2), pin(p, .27, .08, .20, .20, DARTS, 3), pin(p, -.32, .02, .22, .22, DRAWING, 4)
     p.col((-.86, 0, 0), (.86, .66, .88))
@@ -233,9 +233,9 @@ def set_bunk_a(a):
     """Somebody's corner, kept nicely: made bed, slippers square, books, drawings from home, a plant doing its best."""
     p = a.part()
     cot(p)
-    cover(p, -1.0, .45, .9, .565, home("plaid"), 1, .30, .008), cover(p, .40, .62, .9, .575, home("linen"), 2, .26, .006)
+    cover(p, -1.0, .45, .9, .588, home("plaid"), 1, .30, .008), cover(p, .40, .62, .9, .598, home("linen"), 2, .26, .006)
     p.blob((.76, .44, .62), .26, home("linen"), 2, .1, 2, (.62, 1.05, .32), 3)
-    p.box((-.72, .48, .60), (.34, .5, .07), home("wool_blue"), .025)
+    p.box((-.72, .48, .625), (.34, .5, .07), home("wool_blue"), .025)
     p.box((.2, .10, 1.30), (1.2, .2, .025), OAK, .005, grain=0)
     for x in (-.3, .7):
         p.prism([(0, 0), (.17, 0), (0, -.16)], .02, OAK, .003, "yz", (x, .005, 1.287))
@@ -265,10 +265,10 @@ def set_bunk_b(a):
         x, y = -.86 + .98 * s, .06 + 1.45 * r
         heap = .16 * math.exp(-((x + .55) / .28) ** 2) * math.exp(-((y - .5) / .35) ** 2)
         over = max(0, y - .93)
-        return x + .07 * n3(r * 5, s * 3, 2) - .25 * over, min(y, .95 + over * .55), max(.015, .575 + heap + .05 * abs(n3(x * 5, y * 6, 4)) - min(over * 1.2, .56))
+        return x + .07 * n3(r * 5, s * 3, 2) - .25 * over, min(y, .95 + over * .55), max(.015, .615 + heap + .05 * abs(n3(x * 5, y * 6, 4)) - min(over * 1.2, .56))
     sheet(p, thrown, 14, 14, home("wool_blue"), 1.05, 1.5, t=.018)
-    cover(p, .05, .65, .9, .572, home("linen"), 7, .12, .028), p.blob((.70, .60, .64), .26, home("linen"), 2, .22, 2, (.8, .95, .36), 9, r_=rot(8, -18, 25))
-    flat(p, .30, .55, .615, .26, .165, LETTER, 200), flat(p, .20, 1.25, .004, .25, .34, MAG, 150), flat(p, -.30, 1.42, .004, .13, .165, PHOTOS[0], 215)
+    cover(p, .05, .65, .9, .600, home("linen"), 7, .12, .02), p.blob((.70, .60, .64), .26, home("linen"), 2, .22, 2, (.8, .95, .36), 9, r_=rot(8, -18, 25))
+    flat(p, .30, .55, .640, .26, .165, LETTER, 200), flat(p, .20, 1.25, .004, .25, .34, MAG, 150), flat(p, -.30, 1.42, .004, .13, .165, PHOTOS[0], 215)
     boots(p, .62, 1.15, 0, 30, fallen=True)
     crate_lo(p, 1.30, .26, 0, .46, .42, .48), book(p, 1.34, .24, .48, 3, 20), book(p, 1.33, .25, .51, 6, -8), cup(p, 1.18, .36, .48, "enamel_cream", 1), p.lathe([(.022, 0), (.024, .13), (.036, .16), (.036, .19)], PRED, (1.05, .72, .036), (1, .6, 0), 8, cap0=True, cap1=True)
     garment(p, .35, .10, 1.78, .50, .85, home("canvas"), 4), garment(p, -.35, .10, 1.74, .40, .95, home("wool_blue"), 6, False, True)
@@ -277,7 +277,7 @@ def set_bunk_b(a):
         p.tube([(x, .03, 1.80), (x, .09, 1.77), (x, .10, 1.82)], .008, BRASS, 5)
     hardhat(p, 0, .13, 1.70, ORANGE, 0, 78)
     with panel(p, (0, .004, 1.18)):
-        pin(p, .55, .0, .14, .175, PHOTOS[2], 5), pin(p, .30, -.05, .30, .30, DRAWING, -7), pin(p, -.55, .02, .27, .18, BIRTHDAY, 3)
+        pin(p, .82, .0, .14, .175, PHOTOS[2], 5), pin(p, .82, .28, .30, .30, DRAWING, -7), pin(p, -.80, .05, .27, .18, BIRTHDAY, 3)
     duffel(p, -.55, .46, 0, .72, .17, "canvas", 6)
     a.marker("item", (.30, .55, .64))
 
@@ -292,9 +292,9 @@ def set_luggage_a(a):
     duffel(p, .10, .60, 0, .78, .17, "canvas", -12), duffel(p, -.62, .62, 0, .60, .14, "wool_blue", 24)
     F = home("board")
     with p.at((-.02, .02, .63), rot(-10, 0, 20)):  # bear
-        p.blob((0, 0, .09), .075, F, 1, .1, 2, (1, .85, 1.15), 1), p.blob((0, .01, .21), .058, F, 1, .06, 2, seed=2), p.blob((0, .062, .20), .022, LINEN, 1)
+        p.blob((0, 0, .09), .075, F, 2, .1, 2, (1, .85, 1.15), 1), p.blob((0, .01, .21), .058, F, 2, .06, 2, seed=2), p.blob((0, .060, .198), .022, LINEN, 1, wear=0)
         for s in (-1, 1):
-            p.blob((s * .045, 0, .255), .02, F, 1), p.tube([(s * .06, .01, .14), (s * .10, .06, .09)], .024, F, 5, wear=0), p.tube([(s * .04, .03, .04), (s * .06, .13, .02)], .028, F, 5, wear=0), p.box((s * .02, .058, .222), (.010, .008, .010), RUB, 0)
+            p.blob((s * .045, 0, .255), .02, F, 1), p.tube([(s * .06, .01, .14), (s * .10, .06, .09)], .024, F, 8, wear=0), p.tube([(s * .04, .03, .04), (s * .06, .13, .02)], .028, F, 8, wear=0), p.box((s * .02, .058, .222), (.010, .008, .010), RUB, 0)
     hardhat(p, .16, .60, .27, CREAM, 40), book(p, .70, .62, 0, 1, 30), flat(p, .48, .82, .004, .13, .165, PHOTOS[0], 160)
     for x, y, z in ((.30, .27, .10), (.66, .30, .42)):
         p.tube([(x, y, z + .05), (x + .02, y + .03, z - .02)], .003, ROPE, 3, wear=0), p.box((x + .02, y + .035, z - .05), (.05, .004, .08), home("paper"), 0, rot(6, 8, 0))
@@ -462,7 +462,7 @@ def set_tools_b(a):
         p.tube([(x, .20, .02), (x, .14, 1.6 - .15 * i)], .015, (STEEL, RUST)[i], 6)
     for i in range(4):
         x = -.72 + i * .48
-        p.tube([(x, 0, 1.62), (x, .10, 1.64)], .012, OAK, 5), hardhat(p, x, .14, 1.60, (HAZ, CREAM, ORANGE, PRED)[i], 0, 72)
+        p.tube([(x, 0, 1.62), (x, .10, 1.64)], .012, OAK, 5), hardhat(p, x, .14, 1.60, (TEAL, CREAM, ORANGE, PRED)[i], 0, 72)
     p.box((.0, .06, 1.95), (1.0, .12, .16), GREY, .012)
     for i in range(6):
         x = -.40 + i * .16
