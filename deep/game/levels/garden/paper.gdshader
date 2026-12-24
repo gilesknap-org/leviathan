@@ -27,10 +27,10 @@ void fragment() {
 	vec2 k = at - vec2(-0.05, 0.62); shadow = max(shadow, 0.8 * smoothstep(0.24, 0.10, abs(k.x + 0.3 * k.y * k.y)) * smoothstep(-0.3, 0.1, k.y));      // the great vessel over it
 	vec3 warm = mix(vec3(1.0, 0.62, 0.28), vec3(1.0, 0.30, 0.18), smoothstep(0.1, 1.0, r));
 	vec3 lit = warm * (1.25 + 0.9 * pulse) * (0.75 + 0.5 * n.x) * smoothstep(1.35, 0.35, r);
-	lit = mix(lit, vec3(0.42, 0.035, 0.05) * (0.7 + 1.2 * pulse), shadow * 0.86);
+	lit = mix(lit, vec3(0.42, 0.035, 0.05) * (0.7 + 1.2 * pulse), shadow * 0.94);
 	lit *= 1.0 - 0.62 * v.r - 0.28 * v2.g;
 	float hem = smoothstep(0.10, 0.0, r - hole) * step(0.001, open);
-	ALBEDO = mix(vec3(0.85, 0.55, 0.45), vec3(0.3, 0.08, 0.1), v.r); ROUGHNESS = 0.35;
-	EMISSION = lit + warm * hem * 2.0 + gloom * 0.2;
+	ALBEDO = mix(vec3(0.20, 0.10, 0.07), vec3(0.06, 0.015, 0.02), max(v.r, shadow)); ROUGHNESS = 0.35;     // it shines by what is behind it
+	EMISSION = lit + warm * hem * 2.0 + gloom * 0.05;
 	NORMAL = normalize(NORMAL + vec3((v.b - 0.5) * 0.5, (v2.b - 0.5) * 0.4, 0.0));
 }

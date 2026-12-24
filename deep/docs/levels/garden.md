@@ -69,6 +69,14 @@ Notes run out as bright rings through ground and plants. Cuts are scorched and r
 - `cs_garden` plays its lines over the player's own view: no staging, no pebble.
 - The picnic is a note and an injector on the ground: no basket.
 
+## Tests
+
+`run.sh headless --fixed-fps 60 --script res://levels/garden/playtest.gd -- walk` goes from the start to the exit with real key presses (walking, touching the cuts, stepping on to the
+strider, the last fight, the thin wall); `walk from=6` starts at a later step. The player is invulnerable, and the puzzle `duet` is granted at its door. `-- falls` drops the player off every open edge and into
+both pools, and wants them unhurt, standing, and with a way back on foot. Run the two apart: finishing the level pauses the game.
+
+First version: 24 of 24 marks reached by `check`, the walk takes about three minutes with no help by hand (66 s of it the ride), no faulty fall.
+
 ## Words for the copy editor
 
 | Where | Words |
