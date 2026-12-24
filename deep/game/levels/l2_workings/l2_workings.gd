@@ -239,6 +239,8 @@ func _on_lever(_player: Player) -> void:
 func _on_arrived(stop: int) -> void:
 	if stop == 1:
 		Game.set_objective("Find a way further down")
+		# Kept now: the fight starts within a few steps
+		($Play/CheckFloor as Checkpoint).activate()
 		Story.direct(&"d2_boss")
 
 func _leave() -> void:
@@ -288,6 +290,8 @@ func _pump_scene() -> void:
 		fx.since = fx.interval - Story.voice_length(id, said[0].text) - 1.9)
 	await Story.cutscene(&"cs_pump_four")
 	fx.beating = true
+	if player.alive and not Game.in_combat():
+		($Play/CheckPump as Checkpoint).activate()
 
 func _tank() -> void:
 	if Game.flag(&"l2_tank_seen") or _show:

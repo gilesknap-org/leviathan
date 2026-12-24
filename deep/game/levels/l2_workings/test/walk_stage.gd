@@ -126,7 +126,7 @@ func _again(bot: Bot, opt: Dictionary) -> Bot:
 	return _arm(opt)
 
 ## Where each checkpoint picks the walk up again, if no mark on the save says later.
-const PICK_UP := {"CheckOffice": "breacher", "CheckPit": "pit", "CheckBench": "terrace", "CheckTimber": "store", "CheckSump": "tank", "CheckPump": "pump house", "CheckBridge": "lift"}
+const PICK_UP := {"CheckOffice": "breacher", "CheckPit": "pit", "CheckBench": "terrace", "CheckFitEast": "timber in", "CheckTimber": "store", "CheckFitTimber": "switchyard", "CheckSump": "tank", "CheckPump": "pump house", "CheckBridge": "lift"}
 
 func _resume(from: int) -> int:
 	var next := from
@@ -276,6 +276,7 @@ func _finale(player: Player, bot: Bot, level: Level) -> void:
 	bot.goal = Vector3.INF
 	var fight: EncounterZone = level.get_node("Play/FightForeman")
 	var time := 0.0
+	var wait := 0.0
 	while time < 420.0 and not _dead:
 		await get_tree().physics_frame
 		time += 1.0 / Engine.physics_ticks_per_second
@@ -285,6 +286,12 @@ func _finale(player: Player, bot: Bot, level: Level) -> void:
 			bot.goal = _errand(player, bot, _boss_at(), 1.0 / Engine.physics_ticks_per_second)
 		if lift.stop == 1 and not lift.moving and not fight.running and not fight.done:
 			bot.goal = Vector3(0, -36, 9.5)
+			# The platform is not on the navigation mesh, and it has corners
+			wait += 1.0 / Engine.physics_ticks_per_second
+			if wait > 8.0:
+				print("WALK   STUCK on the lift at %s; moved off it" % player.global_position.snapped(Vector3.ONE * 0.1))
+				player.global_position = Vector3(0, -35.8, 5.0)
+				wait = 0.0
 		elif fight.running:
 			pass
 		elif fight.done and lift.stop == 1:
