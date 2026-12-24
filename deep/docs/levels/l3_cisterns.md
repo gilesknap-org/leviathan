@@ -61,8 +61,8 @@ own glow, and the light down the middle.
 | Choir (east) | listening | no change | wind blows harder on the rise | two stalkers, nave and loft | injector, shells, the fifth-below pipe |
 
 **Loops.** Low and high choir galleries join at both ends; the terrace drops back into the bell; the rib stair has
-windows onto the bell, with ledges down to the perches; the upper pool drains through a siphon to the drain room, which
-drops you back at the middle pool. The locks join nave-side shore and lance shelf both ways.
+windows onto the bell, with ledges down to the perches; the upper pool drains through a pipe too smooth to
+climb to the drain room, whose other way out climbs to a lip above the ledge in the bell and so back to the rib stair. The locks join nave-side shore and lance shelf both ways.
 
 **Sight lines.** The waterfall of light is seen from the balcony, both side mouths, every column, the terrace lip, the
 rib windows and the upper pool's rim. Vance's lamp on the terrace is seen from the bell floor; the laboratory's windows
@@ -120,6 +120,8 @@ Two quiet puzzles (docs/PUZZLES.md) have their places through `puzzle()`. `cards
 the laboratory. Vance's own corner is walled off by rock but for one opening, hung close with threads (`cistern_veil.gd`):
 when the cards are read the threads draw up, so her words are understood just before she is found. `locks`, optional, lies
 behind her boat camp, past the stove. Until the scenes exist each is a lamplit room with a switch.
+For whoever walked past an earlier listening post, the laboratory has copies: two reels and two strips of shapes on the crate by the
+card room's door (`cistern_copy.gd`). Hearing one sets the same flag as the post (`phrase_hello`, `phrase_here`). They name no word.
 
 ## Staging
 
@@ -136,10 +138,11 @@ of the whole cavern goes up, with stones, caps, spray and Marlow, into white, an
 **Places:** Lower Pool. The Drowned Stair. The Choir. Middle Pool. Vance's Camp. Upper Pool. The Laboratory.
 (The wreck, dip, passage and lake show none.)
 
-**Objectives:** Find a way up from the water. Reach Vance's laboratory, above the pools. Take her tuning fork. Strike
+**Objectives:** Find a way up from the water. Climb to Vance's laboratory above the Middle Pool. Take Vance's tuning fork. Strike
 the fork at the wall. Read Vance's word cards. Go through the threads. Follow the passage.
 
-**Prompts and items:** Strike the tuning fork (twice: the wall, the pipe). Tuning fork (item).
+**Prompts and items:** Strike the tuning fork (twice: the wall, the pipe). Play the reel from Station Nine.
+Play the reel from the Workings. Tuning fork (item).
 Kit's kite, Photograph of the crew (keepsakes).
 
 **Secrets:** The low door. Above high water. Inside the light. A fifth below. Facing the wall.
@@ -158,16 +161,17 @@ Kit's kite, Photograph of the crew (keepsakes).
   dark, pale, dark, a thumbnail to the pair. I stopped counting at nine hundred. / Asked Dunmore what kind of stone has
   rings. He said the expensive kind.
 - *Rules of the house* (camp). 1. Low water, go by the floor. High water, go by the wall. / 2. When the air stops, so do
-  you. The tall ones have no eyes. They have never needed them. / 3. Leave the pale ones be. They are tidying. / 4. Wash
+  you. The tall ones hunt by ear. / 3. Keep clear of the pale ones. They are tidying. / 4. Wash
   the cup.
 - *Equipment slip* (arc lance). ISSUED: 1 arc lance, 1 mask / TO: Dr I. Vance / REASON: Barnacles / Pencilled
-  underneath: There are no barnacles. It jumps between things standing in water. Do not be a thing standing in water.
+  underneath: There are no barnacles. The spark jumps four metres from one thing to the
+  next. Eight if the first thing is wet.
 - *Vance, with a tuning fork* (secret 4). The fork says A. / The pipe says D. A fifth below, every time. / Wind through a
   hole, naturally. It waits until I've finished.
 - *Vance, on the floor* (secret 5). I have hung the cards facing the wall. / I was halfway back up before it struck me
   which of us that was for.
 
-**Lettering in the pictures** (drawn by `pictures.py`): cards HELLO, PLEASE, YES, NO, LIGHT, WATER, SLEEP, SORRY. Chart:
+**Lettering in the pictures** (drawn by `pictures.py`): cards HELLO, HERE, PLEASE, YES, NO, LIGHT, WATER, SLEEP, SORRY. Chart:
 STATION NINE, 40 KM, NIGHTS, IT STOPS. WHY?, HERE. Rings: PILLAR, MIDDLE POOL. RINGS. ONE A YEAR? STOPPED AT 900. STONE?
 Hand: IT COMES TO MY HAND. Pale one: THEY ONLY TIDY UP. Graph: WATER, AIR, SECONDS, NOT A TIDE THEN.
-Crew photograph: STATION NINE. ALL 41 OF US.
+Copies of the listening posts, shapes only: STATION NINE, LANDING. THE WORKINGS, GALLERY. Crew photograph: STATION NINE. ALL 41 OF US.

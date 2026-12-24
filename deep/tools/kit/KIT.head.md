@@ -59,6 +59,9 @@ Textures: `res://world/textures/<material>/{albedo,normal,orm}.jpg` (OpenGL norm
 `mat_home` is an atlas (6 x 4 cells) of knitwear, plaid, waxed cotton, enamel, oak, clay, leaves, paper and rope for Dr Vance's camp. Its UVs stay inside one cell,
 so never tile, scroll or triplanar-map it.
 
+`mat_papers` is a second atlas (one 1K picture): the crew's newspaper, rotas, photographs, cards, book spines and tin labels. Same rule: never tile or triplanar-map it.
+`mat_crystal` tiles like the rest; give it low roughness and, where a light stands behind it, a little emission.
+
 **Living materials:** `mat_flesh_healthy` `mat_flesh_infected` `mat_membrane` (alpha blended at 0.72, draw both sides) `mat_cartilage` (fibres run along V)
 and `mat_thread_glow` (emissive, V runs down the thread; textured, so tint or pulse it by multiplying emission).
 Swap `mat_flesh_infected` for `mat_flesh_healthy` on any piece to heal it: the UVs are the same.
@@ -76,3 +79,23 @@ The preview renders here use: `wear = saturate((R + noise - 1) * 3.5)` toward ba
 `wet = saturate((B + noise - .62) * 2.2)`, `roughness *= 1 - .8 * wet`, `albedo *= lerp(1, .52, wet)`. `noise` is world-space fBm at about 9 per metre.
 
 **Vertex colours are baked per piece.** Contact shadows between a prop and the floor are the game's job (SSAO or a decal).
+
+## Ready-made groups (`set_*`)
+
+One model, one draw per material, 1,000 to 5,000 triangles: a corner that tells what happened, without placing thirty props. All in the props folder, listed below.
+
+- **Against a wall** (bench, bunk, tea_c, luggage_c, tools_b, pipes_a, fall_a, rubble_a/b, crates_c, drying_b, shrine_a/c, shelf_a/b): origin on the floor *at the wall*, group in front of it.
+  In a room cell with its wall on -Z: yaw 180, z = -1.6. Same model on the +X wall of a cell: yaw 90, x = +1.6.
+- **On the wall** (notices, tools_a, cables_a, crystals_b, shelf_c) and **from the ceiling** (pipes_b, cables_b, stone_a, roots_b; roots_a hangs from the top edge of a wall): origin at the mounting point; the table gives the height.
+- **Free standing** (the rest): origin on the floor, any yaw.
+- Rubble, ledges, roots and stone run out to nothing at their edges: overlap them, turn them, sink them a few centimetres. In caves push them 0.1 to 0.3 m into the uneven wall.
+- `flames`, `lamp`, `glow` are separate nodes to switch or flicker; `light` marks where an OmniLight3D goes (only light the ones that matter), `item` where to put something worth finding,
+  `drip`, `steam`, `spark`, `dust` where to put an effect.
+- Small things have no collision of their own. Only what a player should not walk through does.
+- One variant per view. Two of the same in sight is where the trick shows; the loose props (`mug`, `chair_fallen`, `tarp_covered`...) break up a repeat.
+- **Names starting `late_` hint at the ending** (the heart letter, the breathing ceiling, the smiling island). Use them only after the player has learned the truth. They carry their own small picture, so nothing in the general `set_*` groups or in `mat_papers` gives it away.
+
+## Pumps
+
+`pump`, `pump_2` and `pump_3` are the running pumps, plated PUMP 1, PUMP 2 and PUMP 3: use each once in a hall. There is no running Pump Four.
+`pump_four_dismantled` is the only model plated PUMP 4 and is a story clue: place it once in the whole game. `pump_spare_dismantled` is the same wreck with a blank plate, for anywhere else.

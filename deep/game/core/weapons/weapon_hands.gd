@@ -4,20 +4,14 @@ class_name WeaponHands extends Node3D
 ## Visual layer of everything held, so the lamp can skip it.
 const LAYER := 1 << 1
 
-const REST := {
-	&"rivet_gun": Vector3(0.21, -0.2, -0.42), &"breacher": Vector3(0.2, -0.22, -0.38),
-	&"arc_lance": Vector3(0.22, -0.23, -0.4), &"spanner": Vector3(0.3, -0.26, -0.45),
-}
-const AIMED := {
-	&"rivet_gun": Vector3(0, -0.128, -0.36), &"breacher": Vector3(0, -0.11, -0.34), &"arc_lance": Vector3(0.04, -0.2, -0.36),
-}
-
 ## Rear sight, front sight (x right, y forward, z up on the weapon) and distance from the eye.
 const SIGHTS := {
 	&"rivet_gun": [Vector3(0.004, -0.01, 0.119), Vector3(0, 0.32, 0.1245), 0.27],
 	&"breacher": [Vector3(0, -0.03, 0.106), Vector3(0, 0.375, 0.0925), 0.27],
 	&"arc_lance": [Vector3(0, -0.05, 0.142), Vector3(0, 0.4, 0.12), 0.3],
 }
+## The hand with something in it, and how fast its clip is played.
+const GESTURES := {&"injector": 1.6, &"flare": 1.8, &"grapple": 1.0}
 ## Brings the drawn swing's contact to Spanner.CONTACT.
 const SWING_RATE := 1.35
 ## What everything turns about when it sways: roughly the wrist.
@@ -27,8 +21,6 @@ var player: Player
 var models := {}
 var shown := &""
 
-## What the bare hands hold up for a moment: clip name to model.
-var _items := {}
 var _own := &""
 var _borrow := 0.0
 var _butting := false
@@ -40,10 +32,6 @@ var _lower := 1.0
 var _lower_to := 0.0
 var _lower_rate := 4.0
 var _run := 0.0
-var _swing := -1.0
-var _swing_span := 0.5
-var _swing_side := 1.0
-var _reload := 0.0
 var _sighted := {}
 var _flash := MeshInstance3D.new()
 var _flash_time := 0.0
@@ -68,17 +56,6 @@ func setup(owner_player: Player) -> void:
 	_flash.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_flash)
 
-func _hold_item(clip: StringName) -> void:
-	var arms := _model(&"arms")
-	if _items.is_empty():
-		for pair: Array in [[&"inject", "injector"], [&"throw", "flare"]]:
-			var item := PickupModels.find(["pickup_" + pair[1]] as Array[String])
-			if item:
-				arms.put_in_hand(item, Transform3D(Basis.from_euler(Vector3(PI / 2, 0, 0)), Vector3(0, 0.065, 0.035)))
-				_items[pair[0]] = item
-	for key: StringName in _items:
-		_items[key].visible = key == clip
-
 func _model(id: StringName) -> FpModel:
 	if not models.has(id):
 		var m := FpModel.new()
@@ -92,11 +69,9 @@ func show_weapon(id: StringName, time: float) -> void:
 	_own = id
 	_borrow = 0.0
 	_present(id)
-	# A real model has its own way of coming up.
-	_lower = 0.0 if models[id].authored else 1.0
+	_lower = 0.0
 	_lower_to = 0.0
 	_lower_rate = 1.0 / maxf(time, 0.05)
-	_reload = 0.0
 	models[id].play(&"equip", time)
 
 func _present(id: StringName) -> void:
@@ -107,10 +82,8 @@ func _present(id: StringName) -> void:
 
 ## Have every carried weapon loaded and drawn once.
 func warm() -> void:
-	for id: StringName in Game.loadout.weapons + [&"arms"]:
-		if id != &"flare":
-			_model(id).show()
-	_hold_item(&"")
+	for id: StringName in Game.loadout.weapons + GESTURES.keys():
+		_model(id).show()
 	await get_tree().process_frame
 	await get_tree().process_frame
 	for key: StringName in models:
@@ -136,8 +109,6 @@ func play(clip: StringName, time: float) -> void:
 	if _own:
 		_take_back()
 		_model(_own).play(clip, time)
-	if clip == &"reload":
-		_reload = time
 
 func play_empty() -> void:
 	if shown and _model(shown).has_clip(&"fire_empty"):
@@ -147,14 +118,9 @@ func play_on(id: StringName, clip: StringName, time: float) -> void:
 	if _butting:
 		_butting = false
 		return
-	_model(id).play(clip, time, SWING_RATE if _model(id).authored else 0.0)
-	if id == &"spanner":
-		_swing = 0.0
-		_swing_span = time
-		_swing_side = -_swing_side
+	_model(id).play(clip, time, SWING_RATE)
 
 func stop() -> void:
-	_reload = 0.0
 	if _own:
 		_model(_own).stop()
 
@@ -169,36 +135,29 @@ func _take_back() -> void:
 		_borrow = 0.0
 		_present(_own)
 
-## Put the weapon aside for a quick job with the hands or the grapple.
-func gesture(clip: StringName, time: float) -> void:
-	if clip == &"grapple":
-		borrow(&"grapple", 0.9)
-		_model(&"grapple").play(&"fire", time, 1.0)
-		return
-	borrow(&"arms", time)
-	_hold_item(clip)
-	_model(&"arms").play(&"use", time)
-	if clip == &"throw" and _items.has(clip):
-		create_tween().tween_callback(_items[clip].hide).set_delay(time * 0.35)
+## Put the weapon aside for a quick job with the hands or the grapple. Returns how long it takes.
+func gesture(id: StringName) -> float:
+	var rate: float = GESTURES[id]
+	var time := _model(id).length(&"fire") / rate
+	borrow(id, maxf(time, 0.9) if id == &"grapple" else time)
+	_model(id).play(&"fire", time, rate)
+	return time
 
 func muzzle_position() -> Vector3:
 	if shown and models.has(shown):
 		var m: FpModel = models[shown]
-		var at := m.muzzle.global_position
-		if m.authored:
-			# It is drawn with another field of view; find the point that looks the same in ours.
-			var eye := player.view.camera
-			var local := eye.global_transform.affine_inverse() * at
-			var ratio := tan(deg_to_rad(eye.fov) * 0.5) / tan(deg_to_rad(FpModel.FOV) * 0.5)
-			at = eye.global_transform * Vector3(local.x * ratio, local.y * ratio, local.z)
-		return at
+		# It is drawn with another field of view; find the point that looks the same in ours.
+		var eye := player.view.camera
+		var local := eye.global_transform.affine_inverse() * m.muzzle.global_position
+		var ratio := tan(deg_to_rad(eye.fov) * 0.5) / tan(deg_to_rad(FpModel.FOV) * 0.5)
+		return eye.global_transform * Vector3(local.x * ratio, local.y * ratio, local.z)
 	return global_position
 
 func fire(data: WeaponData) -> void:
 	_take_back()
 	var m := _model(shown)
-	m.play(&"fire", maxf(data.interval, 0.12), 1.0 if m.authored else 0.0)
-	_kick_speed += Vector3(0, 0.35, 1.9) * (0.7 + data.recoil * 0.28) * (0.5 if m.authored else 1.0)
+	m.play(&"fire", maxf(data.interval, 0.12), 1.0)
+	_kick_speed += Vector3(0, 0.35, 1.9) * (0.7 + data.recoil * 0.28) * 0.5
 	_twist = randf_range(-1, 1) * data.recoil * 1.2
 	_flash_time = 0.045
 	_flash.scale = Vector3.ONE * randf_range(0.8, 1.2) * (1.0 if data.pellets == 1 else 1.9)
@@ -209,11 +168,14 @@ func _process(delta: float) -> void:
 	if not player or not shown:
 		return
 	_borrow -= delta
-	if _borrow <= 0.0 and _own and shown != _own:
+	if _borrow <= 0.0 and shown != _own:
+		if not _own:
+			_model(shown).hide()
+			shown = &""
+			return
 		_present(_own)
 		_lower = 0.5
 	var m := _model(shown)
-	m.animate(delta)
 	var view := player.view
 	var motor := player.motor
 	var arsenal := player.arsenal
@@ -226,20 +188,15 @@ func _process(delta: float) -> void:
 	_kick = kick[0]
 	_kick_speed = kick[1]
 	_twist = lerpf(_twist, 0.0, 1.0 - exp(-11.0 * delta))
-	var rest: Vector3 = REST.get(shown, Vector3(0.2, -0.2, -0.4))
-	var aimed: Vector3 = AIMED.get(shown, rest)
+	# The models are drawn around the camera, already in place; aiming brings the sights to the eye.
 	var base := Transform3D.IDENTITY
-	if m.authored:
-		# Real models are authored around the camera, already in place.
-		rest = Vector3.ZERO
-		aimed = Vector3.ZERO
-		if SIGHTS.has(shown):
-			if not _sighted.has(shown):
-				var s: Array = SIGHTS[shown]
-				_sighted[shown] = m.aligned(s[0], s[1], s[2])
-			base = base.interpolate_with(_sighted[shown], aim)
-		m.run(_run > 0.5)
-	var at := rest.lerp(aimed, aim)
+	if SIGHTS.has(shown):
+		if not _sighted.has(shown):
+			var s: Array = SIGHTS[shown]
+			_sighted[shown] = m.aligned(s[0], s[1], s[2])
+		base = base.interpolate_with(_sighted[shown], aim)
+	m.run(_run > 0.5)
+	var at := Vector3.ZERO
 	var turn := Vector3.ZERO
 	var breath := Time.get_ticks_msec() * 0.001
 	at += Vector3(sin(breath * 0.9) * 0.0012, sin(breath * 1.7) * 0.0022, 0) * steady
@@ -258,32 +215,9 @@ func _process(delta: float) -> void:
 		turn.z += 14.0
 	elif motor.mode in [PlayerMotor.Mode.MANTLE, PlayerMotor.Mode.LADDER]:
 		at.y -= 0.22
-	if _reload > 0.0 and not m.authored:
-		_reload -= delta
-		var t := arsenal.reload_progress()
-		var tip := FpParts._between(t, 0.0, 1.0, 0.16) if arsenal.reloading() else 0.0
-		at += Vector3(-0.05, -0.02, 0.05) * tip
-		turn += Vector3(14, 10, 26) * tip
-	if _swing >= 0.0 and shown == &"spanner":
-		_swing += delta
-		_apply_swing(m, clampf(_swing / _swing_span, 0.0, 1.0))
-		if _swing >= _swing_span:
-			_swing = -1.0
-			m.position = Vector3.ZERO
-			m.rotation = Vector3.ZERO
 	var tilt := Basis.from_euler(turn * (PI / 180.0))
-	transform = Transform3D(tilt, at + WRIST - tilt * WRIST) * base if m.authored else Transform3D(tilt, at)
+	transform = Transform3D(tilt, at + WRIST - tilt * WRIST) * base
 	_flash_time -= delta
 	_flash.visible = _flash_time > 0.0 and shown != &"spanner"
 	if _flash.visible:
 		_flash.global_position = muzzle_position()
-
-func _apply_swing(m: FpModel, t: float) -> void:
-	if m.authored:
-		return
-	# Back, through hard, and a lazy return.
-	var back := FpParts._between(t, 0.0, 0.2, 0.1)
-	var through := smoothstep(0.14, 0.3, t) * (1.0 - smoothstep(0.45, 1.0, t))
-	var s := _swing_side
-	m.position = Vector3(0.08 * s, 0.1, 0.1) * back + Vector3(-0.38 * s - 0.1, 0.02, -0.28) * through
-	m.rotation_degrees = Vector3(30, -30 * s, -20 * s) * back + Vector3(-62, 48 * s, 40 * s) * through

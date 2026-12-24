@@ -1,0 +1,29 @@
+{
+ "_about": "The five phrases learned across the game, which become words at the end. The notes are the audio artist's (docs/AUDIO.md, \"The five phrases\"), as in the Garden's music; the recordings are phrase_hello and so on, 0.75 s a note. Puzzles, the finale and the sound tools all read this. Beats are at 80 per minute, twelve to the nine-second thump. Each phrase starts after the thump and is over before the next, so the thump's place stays open.",
+ "beat": 0.75,
+ "cycle_beats": 12,
+ "notes": {
+  "D":  {"midi": 62, "shape": "round",    "color": "e8a24a", "name": "the low round one"},
+  "F":  {"midi": 65, "shape": "cross",    "color": "5cc4b8", "name": "the cross"},
+  "F#": {"midi": 66, "shape": "spiral",   "color": "f4e6b0", "name": "the missing one"},
+  "G":  {"midi": 67, "shape": "square",   "color": "8fbf7a", "name": "the square one"},
+  "A":  {"midi": 69, "shape": "triangle", "color": "7fb4d8", "name": "the pointed one"},
+  "Bb": {"midi": 70, "shape": "crescent", "color": "a996dc", "name": "the crescent"},
+  "C":  {"midi": 72, "shape": "diamond",  "color": "e07f86", "name": "the diamond"},
+  "D2": {"midi": 74, "shape": "star",     "color": "f0f0e4", "name": "the high star"}
+ },
+ "words": {
+  "hello":     {"text": "HELLO",     "sound": "phrase_hello",  "at": 2, "notes": [["D", 1], ["A", 1], ["Bb", 2.5]]},
+  "here":      {"text": "HERE",      "sound": "phrase_here",   "at": 2, "notes": [["Bb", 1], ["A", 1], ["F", 2.5]]},
+  "please":    {"text": "PLEASE",    "sound": "phrase_please", "at": 2, "notes": [["F", 1], ["G", 1], ["D2", 2.5]]},
+  "go":        {"text": "GO",        "sound": "phrase_go",     "at": 2, "notes": [["D2", 1], ["C", 1], ["A", 2.5]]},
+  "thank_you": {"text": "THANK YOU", "sound": "phrase_thanks", "at": 2, "notes": [["A", 1], ["F#", 1], ["D2", 2.5]]}
+ },
+ "chorus": [
+  ["please", 1, -12], ["hello", 2, 0], ["here", 7, 0], ["go", 7, -12],
+  ["please", 14, 0], ["here", 15, -12], ["go", 19, 0], ["thank_you", 20, -12],
+  ["thank_you", 25, -12], ["hello", 26, 0], ["here", 31, 0], ["here", 33.5, -12],
+  ["hello", 37, -12], ["please", 38, 0], ["go", 43, 0], ["thank_you", 44, -12],
+  ["thank_you", 50, 0], ["thank_you", 55, 0]
+ ]
+}

@@ -36,38 +36,15 @@ def save(name, x, peak=0.7, channels=1, q=4):
     p.communicate(x.astype(np.float32).tobytes()); print(name, round(len(x) / SR, 1), "s")
 
 
-def wind():
-    s = 22.0; g = slow(s, 0.35, 0.25, 1.0); save("wind", seamless(low(noise(s), 420) * g + 0.35 * band(noise(s), 500, 1500) * g ** 2 + 0.10 * band(noise(s), 2500, 7000) * slow(s, 1.1, 0.0, 1.0) ** 2, 2.5), 0.6)
-
-def surf():
-    s = 30.0; x = 0.12 * low(noise(s), 500)
-    for at in (0.5, 7.4, 13.9, 21.6):    # draw, break, run up, hiss back
-        q = t(7.0); env = np.interp(q, [0, 1.6, 2.1, 3.4, 7.0], [0, 0.25, 1, 0.45, 0]); put(x, (low(noise(7.0), 900) + 0.5 * band(noise(7.0), 900, 4200) * np.interp(q, [0, 2, 2.6, 5.5, 7], [0, 0.4, 1, 0.55, 0])) * env * rng.uniform(0.7, 1.0), at)
-    save("surf", seamless(x, 1.5))
-
 def gulls():
     def cry(f, n, gap):
         x = np.zeros(int(SR * (n * gap + 1.0)))
         for i in range(n):
             d = 0.42 - 0.02 * i; k = f * (1.0 - 0.02 * i); y = voice([(0, k * 0.72), (0.06, k * 1.18), (0.2, k), (d, k * 0.66)], d, 0.02) * np.interp(t(d), [0, 0.03, 0.2, d], [0, 1, 0.8, 0]) + 0.05 * band(noise(d), 1500, 5000) * np.sin(np.pi * t(d) / d); put(x, band(y, 700, 6000), i * gap)
         return room(x, 1.6, 0.25, 4000)
-    save("gull_1", cry(1150, 5, 0.36), 0.6); save("gull_2", cry(980, 2, 0.7), 0.6); save("gull_3", cry(1300, 8, 0.24), 0.55)
     s = 8.0; x = np.zeros(int(SR * s))
     for _ in range(38): y = cry(rng.uniform(850, 1450), rng.integers(1, 5), rng.uniform(0.2, 0.4)) * rng.uniform(0.1, 0.7); put(x, y, rng.uniform(0, 4.6))
     put(x, band(noise(6), 200, 1800) * np.interp(t(6), [0, 0.5, 2.5, 6], [0, 1, 0.5, 0]) * (0.6 + 0.4 * np.sin(t(6) * 60)) * 0.5, 0); save("gulls_up", fade(x, 0.05, 1.0))
-
-def larks():
-    s = 40.0; x = np.zeros(int(SR * s))
-    for start in (1.0, 16.0, 27.0):
-        at = start; end = start + rng.uniform(8, 11)
-        while at < end:
-            d = rng.uniform(0.03, 0.1); f = rng.uniform(2600, 5200); f1 = f * rng.uniform(0.8, 1.25); n = rng.integers(1, 5); g = rng.uniform(0.25, 1.0) * np.sin(np.pi * (at - start) / (end - start)) ** 0.5
-            for i in range(n): put(x, np.sin(glide([(0, f), (d, f1)], d)) * np.sin(np.pi * t(d) / d) * g, at); at += d * 1.25
-            at += rng.uniform(0, 0.06)
-    save("larks", room(x, 1.2, 0.3, 6000)[:int(s * SR)], 0.4)
-
-def puffin():
-    s = 1.3; x = voice([(0, 130), (0.3, 175), (0.8, 150), (1.3, 95)], s, 0.05, (1, .9, .7, .5, .4, .3, .2)) * np.interp(t(s), [0, 0.15, 0.7, 1.3], [0, 1, .8, 0]) * (0.6 + 0.4 * np.sin(t(s) * 2 * np.pi * 19)); save("puffin", fade(band(x, 120, 2500)), 0.5)
 
 def sigh():
     s = 13.0; e = np.interp(t(s), [0, 1.2, 5, 10, 13], [0, 0.8, 1, 0.4, 0]); x = (band(noise(s), 70, 420) + 0.6 * band(noise(s), 400, 1600) * e + 0.5 * band(noise(s), 150, 172, 1) * 2) * e * slow(s, 1.0, 0.75, 1.0); p = glide([(0, 58), (4, 66), (13, 47)], s); save("sigh", room(x + 0.5 * np.sin(p) * e + 0.2 * np.sin(p * 2) * e, 3.0, 0.4), 0.75)
@@ -80,7 +57,6 @@ def turning():
     save("turning", room(x, 3.5, 0.35, 2000), 0.85)
 
 def small():
-    s = 3.2; x = sum(a * np.sin(2 * np.pi * 523.25 * r * t(s)) * np.exp(-t(s) * d) for r, a, d in ((1, 1, 1.4), (2.0, .5, 2.2), (2.76, .35, 3.0), (5.4, .2, 5.0), (8.9, .1, 8.0))); save("chime", room(fade(x, 0.002, 0.3), 3.0, 0.4, 6000), 0.6)
     s = 6.0; f = slow(s, 1.5, 0.8, 1.2); p = 2 * np.pi * np.cumsum(118 * f) / SR; x = np.sign(np.sin(p)) * 0.25 + np.sin(p) * 0.6; x = band(x, 90, 1400) * slow(s, 5, 0.3, 1.0) + 0.6 * band(noise(s), 300, 2500) * slow(s, 7, 0.1, 1.0); save("kite", seamless(x, 0.8), 0.5)
     s = 0.9; save("flap", fade(low(noise(s), 1800) * sum(np.exp(-((t(s) - c) / 0.03) ** 2) * g for c, g in ((.05, 1), (.16, .8), (.29, .9), (.45, .5), (.62, .3)))), 0.6)
     s = 2.6; x = np.zeros(int(SR * s))
@@ -105,6 +81,6 @@ def morning():
     a, b = room(L_, 4.0, .4, 4500), room(R_, 4.0, .4, 4500); save("morning", np.stack([fade(a, .5, 4), fade(b, .5, 4)], 1), 0.6, 2, 5)
 
 
-ALL = [wind, surf, gulls, larks, puffin, sigh, turning, small, morning]
+ALL = [gulls, sigh, turning, small, morning]
 for f in ALL:
     if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]: f()

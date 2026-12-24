@@ -29,7 +29,6 @@ func _ready() -> void:
 	shape.shape = ball
 	shape.position.y = 1.1
 	body.add_child(shape)
-	add_child(body)
 	_petals = ShaderMaterial.new()
 	_petals.shader = load(HERE + "node.gdshader")
 	_petals.set_shader_parameter(&"noise", load("res://world/textures/noise/noise.webp"))
@@ -49,13 +48,16 @@ func _ready() -> void:
 	add_child(_light)
 	_use = Interactable.new()
 	_use.name = "Use"
-	_use.verb = "Burn it out"
+	_use.verb = "Burn out the node"
 	_use.hold_time = hold
 	_use.once = true
 	_use.enabled = false
 	_use.extra_reach = 1.4
 	_use.position.y = 1.4
 	add_child(_use)
+	# A part of what is used, or its own flesh would stand between it and the hand
+	body.position.y = -1.4
+	_use.add_child(body)
 	_use.used.connect(func(_p: Player) -> void: burn())
 	if Game.flag(flag):
 		_burn = 1.0
@@ -78,7 +80,7 @@ func _count(tell: bool) -> void:
 	var n := left()
 	if n > 0:
 		if tell:
-			Game.set_objective("%d feeder%s left" % [n, "" if n == 1 else "s"])
+			Game.set_objective("Break %d more feeder%s" % [n, "" if n == 1 else "s"])
 		return
 	is_open = true
 	_use.enabled = true

@@ -26,7 +26,8 @@ func _configure() -> void:
 	gib_count = 8
 	senses.sight = 24.0
 	senses.angle = 140.0
-	_sweep = Attack.make({clip = &"attack_a", damage = 26.0, far = 2.5, reach = 3.0, arc = 150.0, windup = 0.72, recovery = 0.9, cooldown = 1.4, force = 10.0, tracking = 0.5, weight = 2.0})
+	_sweep = Attack.make({clip = &"attack_a", damage = 26.0, far = 2.6, reach = 2.0, arc = 150.0, windup = 0.72, recovery = 0.9, cooldown = 1.4, force = 10.0,
+		lunge = 7.0, lunge_time = 0.26, tracking = 0.5, weight = 2.0})
 	_butt = Attack.make({clip = &"attack_b", damage = 34.0, near = 1.0, far = 3.4, reach = 3.3, arc = 140.0, windup = 1.0, recovery = 1.2, cooldown = 4.0, force = 14.0,
 		lunge = 5.0, lunge_time = 0.25, tracking = 0.6})
 	charge = Attack.make({clip = &"charge", damage = 38.0, near = 5.0, far = 18.0, reach = 1.5, arc = 130.0, windup = 1.15, cooldown = 5.5, force = 17.0, tracking = 0.85,
@@ -36,8 +37,9 @@ func _configure() -> void:
 func _ready_more() -> void:
 	Game.flag_changed.connect(_on_flag)
 
-func _on_flag(flag_id: StringName, _value: Variant) -> void:
-	if flag_id == &"warden_truce" and alive:
+func _on_flag(flag_id: StringName, value: Variant) -> void:
+	if flag_id == &"warden_truce" and value and alive:
+		Game.measure(id)
 		_set_fighting(false)
 		if senses.target is Player:
 			senses.target = null
@@ -105,5 +107,5 @@ func _tick_idle(delta: float) -> Vector3:
 func can_hook() -> bool:
 	return false
 
-func goes_limp() -> bool:
+func goes_limp(_hit: Hit) -> bool:
 	return false

@@ -6,8 +6,8 @@
 [sub_resource type="Resource" id="winch"]
 script = ExtResource("2")
 id = &"winch"
-title = "Fast winch"
-text = "Pulls half as hard again."
+title = "Heavy-duty winch"
+text = "Hits with 40% more force. Hauls you in 40% faster."
 cost = 3
 multiply = {"force": 1.4}
 add = {}
@@ -17,7 +17,7 @@ effect = &""
 script = ExtResource("2")
 id = &"barbed"
 title = "Barbed hook"
-text = "Tears at whatever it catches."
+text = "The hook deals five times as much damage."
 cost = 3
 multiply = {"damage": 5.0}
 add = {}

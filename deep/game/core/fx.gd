@@ -185,6 +185,14 @@ func impact(surface: StringName, at: Vector3, normal: Vector3, size := 1.0) -> v
 		&"flesh":
 			burst(&"blood", at, normal, size)
 			decal(&"blood", at, normal, 0.4 * size)
+		&"grass", &"dirt":
+			burst(&"blades" if surface == &"grass" else &"soil", at, normal, size)
+			burst(&"soil", at, normal, 0.8 * size)
+			decal(&"hole_stone", at, normal, 0.2 * size, Color("3b2c1c"))
+		&"sand":
+			burst(&"sand", at, normal, size)
+			burst(&"sand_puff", at, normal, size)
+			decal(&"hole_stone", at, normal, 0.26 * size, Color("8a7858"))
 		_:
 			burst(&"chips", at, normal, size)
 			burst(&"dust", at, normal, size)
@@ -209,7 +217,8 @@ func decal(kind: StringName, at: Vector3, normal: Vector3, size: float, tint := 
 		_decal_next = (_decal_next + 1) % DECALS
 	var tex: String = {&"blood": "blood_%d" % (randi() % 4), &"ichor": "ichor_%d" % (randi() % 2)}.get(kind, String(kind))
 	d.texture_albedo = load(TEX % tex)
-	d.texture_emission = d.texture_albedo if kind == &"acid" else null
+	# A decal's glow ignores its transparency, so it has a picture of its own, black round the edge.
+	d.texture_emission = load(TEX % "acid_glow") if kind == &"acid" else null
 	d.emission_energy = 0.4
 	d.modulate = tint
 	d.size = Vector3(size, 0.35, size)

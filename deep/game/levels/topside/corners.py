@@ -54,7 +54,7 @@ def ribs(L, x, z, yaw):
         o = np.array([0, 0, (i - 2) * 2.3]); half = i in (1, 4); t = np.linspace(0, 0.62 if half else 1, 18)
         p = np.stack([-w * np.cos(t * math.pi), h * np.sin(t * math.pi) ** 0.8 - 0.5, o[2] + 0.35 * np.sin(t * math.pi)], 1) @ r.T
         y = np.array([L.land.at(x + a, z + b) for a, b in ((p[0][0], p[0][2]), (p[-1][0], p[-1][2]))]).min()
-        m.tube("bone", p + (x, y, z), [0.20, 0.17, 0.14, 0.17, 0.08 if half else 0.20], 11, bump=0.08, seed=20 + i, grime=0.35)
+        m.tube("mat_bone", p + (x, y, z), [0.20, 0.17, 0.14, 0.17, 0.08 if half else 0.20], 11, bump=0.08, seed=20 + i, grime=0.35)
     L.mesh(m, name="stone_Ribs", far=260)
 
 
