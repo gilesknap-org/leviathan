@@ -1,0 +1,9 @@
+{
+ "poses": {
+  "corpse_sit": "slumped against a wall at Godot z = +0.2, helmet on",
+  "corpse_prone": "face down, reaching; helmet on the floor ahead",
+  "corpse_back": "on his back, hand on the wound; helmet above his head"
+ },
+ "tris_each": 13521,
+ "notes": "three separate meshes at the origin; show one"
+}
