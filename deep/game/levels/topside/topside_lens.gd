@@ -26,7 +26,7 @@ func _ready() -> void:
 		_crank.verb = "Turn the lens to the sun"
 		_crank.hold_time = 1.6
 		_crank.once = true
-		_crank.position = Vector3(0, -2.0, 1.75)
+		_crank.position = Vector3(0, -0.8, 1.75)
 		_crank.used.connect(func(_p: Player) -> void: Game.set_flag(&"puzzle_lens"))
 		add_child(_crank)
 	for i in 4:

@@ -1,12 +1,84 @@
 # Topside (`topside`)
 
-Brief from the director. Read ../PEOPLE.md first.
-
 **Feeling.** Relief. Sunrise, wind, gulls, the biggest sky in the game, straight after its deepest dark. You are standing on her back and you know it, so every hill now reads as a shoulder.
-**Shape.** Open island, about 350 by 250 m: beach and wrecked jetty with the *Nellie*; the camp; tussock slopes on huge ribs; cliffs of bark-like hide with seabird
-colonies; tide pools in the folds; the first settlers' stone huts; the station's rainy roofs from level 1, now in sunlight; the blowhole crater at the top, sighing mist every 27 seconds.
-**Flow.** `cs_topside` on the beach. Free exploring in any order: follow toast smoke to the camp (the Kettle's people came up by the service stair); fly Kit's kite; find Biscuit trapped under a fallen mast with
-a few parasites closing in (`cs_biscuit`); rig the *Nellie*'s mended winch line. The hillside stirs as she breathes. Only three or four fights, in the open and mostly avoidable, plus one
-hard one at the drilling mast that pierces her back. Then down the blowhole on a rope as she breathes in.
-**Clues become meaning.** The survey posts from level 1 that had "moved"; the settlers' carving of the island with an eye; she turns a little towards the sun.
-**Direct lines:** dt_camp, dt_blowhole.
+The brief's clues here: survey posts that "moved", the settlers' carving of an island with an eye, and she turns a little towards the sun.
+
+![Map](topside_map.jpg) `game/levels/topside/draw_map.py` draws it again from the built land.
+
+## How it plays
+
+1. **The beach.** `cs_topside`: you wake by a tide pool, sneezed. Smoke to the north; the *Nellie* sits on the sand on the way. `dt_camp`.
+2. **The camp.** Olwen, Kit, Lamb, Dobbs and Anselm. Breakfast. **Anselm's rope** lies by the fire: it is the one thing you must take. From here two jobs, in either order:
+3. **The lighthouse** (east, then north): puzzle `lens` on the gallery. Solve it and four stones light along the coast; a pause; then the shadows start to move. She turns 30 degrees to face the sun, in 15 seconds.
+4. **The drill** (south, then west): the hard fight, then draw the drill out of her. It goes quiet for the first time in the level.
+5. With both done **the blowhole opens** (flag `topside_open`). The one way up to it crosses **the saddle**, where a fallen mast has somebody small under it: fight, lift the mast, `cs_biscuit`. Biscuit follows from here.
+6. **The blowhole.** She sighs mist as she breathes out. Take the rope while she breathes in (27 s for the whole breath, a bit less than half of it usable). Jump in without waiting and she sneezes you out.
+
+Three fights and no more: the yard (four asleep in the sun; walk round them if you like), the saddle, the drill. Everything else is exploring: a loop of paths round the whole island, with the station, the first
+houses, the stone ring (puzzle `ring`, optional), Kit's kite, and small things in every far corner.
+
+**Never locked out:** both jobs can be done in any order, the rope can be fetched late (the blowhole says what is missing), every cliff path has a way back, and falling in the sea or down the hole costs nothing but dignity.
+
+## For the puzzle developer: sun, lighthouse, marks
+
+| What | Where (x, y, z) |
+|---|---|
+| Lighthouse axis | (60, –, -96). The gallery floor is y 41.6; the lamp y 43.5 |
+| Door of `lens` | (60, 41.6, -91.5), yaw 0: you go in northwards |
+| Door of `ring` | (3, about 28, -115), yaw 0; the ring's middle is (3, -123) |
+| Sun as you wake | 20 degrees **south** of east, 11 degrees up |
+| Sun after the lens | 10 degrees **north** of east, 17 degrees up |
+| Mark 1, Cove | (79, 20): south-south-east of the lamp |
+| Mark 2, Bluff | (82, -62): south-east |
+| Mark 3, Cape | (-18, -125): west-north-west |
+| Mark 4, South | (70, 64): almost due south |
+
+The marks are standing stones with a brass disc; nodes `Mark1` to `Mark4` sit on the discs. All four were checked by ray over the built land to be in sight of the gallery. `TopsideLight.towards_sun()` gives the exact direction and
+the light is in group `sun`. The level reacts to flag `puzzle_lens` alone: beams, chimes and the turn are its own. Until `lens.tscn` exists a crank on the lantern does the job; until `ring.tscn` exists the level's own ring stands there
+(group `own_ring`, removed when the puzzle arrives).
+
+## What the place is made of
+
+- `land.py` shapes the hills; the rock builder makes them; `ground.gdshader` paints turf, sand, bark-like hide and paths; `topside_meadow.gd` grows about eight kinds of plant round the camera, bending in the wind and away from feet.
+- **She breathes.** Ground, grass and everything that stands on it rise and fall together with a 27 s breath; the sea does the opposite, by 22 cm. The *Nellie*'s winch uses it: haul as the water comes up, three times.
+- `topside_light.gd` owns sky, sun, sea and air. It moves the camera's far plane to 5 km: the shared one stops at 600 m.
+- **Biscuit** is `res://people/biscuit/biscuit.tscn`, for any level: put it down, `set_following(true)`. It looks at `biscuit_likes` markers, points at `biscuit_spot` markers (metadata `flag`: stop when set), steals the wrench, can be stroked,
+  curls up in a fight and cannot die. It uses `res://models/people/biscuit.glb` when there is one and a small warden until then.
+- `SurvivorMark` loads `res://people/<name>.tscn` when it exists; until then a stand-in in a coat says the camp chatter. Lines about Biscuit wait until there is a Biscuit.
+
+## Every word a player can read (draft, for the copy editor)
+
+**Zones:** Topside. The Beach Camp. Station Nine. The Lighthouse. The First Houses. Kite Hill. Relief Bore 1. The Blowhole.
+
+**Objectives:** Follow the smoke. / Find a way into her: the blowhole, on the crown of the hill. / Climb the lighthouse and show her the sun. / Stop the drill on the west hill. / Something is crying on the saddle, below the crater. /
+Lift the mast. / Go down the blowhole as she breathes in. / Haul again when the water comes up (1 of 3). / The *Nellie* is afloat.
+
+**Prompts:** Talk to Olwen (Kit, Lamb, Dobbs, Anselm). / Haul on the winch line. / Haul (the water is going out). / Fly Kit's kite. / Peg the string down. / Turn the lens to the sun. / Draw the drill out of her. / Not while they are here. /
+Lift the mast. / You need a rope for this. / Something is crying on the path behind you. / Wait for her to breathe in. / Go down with her breath. / Stroke Biscuit.
+
+**Things:** Anselm's rope.
+
+**Secrets:** The Sea's Own Room. / Nothing At All. / Bath With a View. / Somebody's Good Place. / How You Got Here. / The Best Seat.
+
+**Found words**
+
+- *Paper in a bottle.* HELLO. IF YOU FIND THIS I AM ON AN ISLAND. IT IS A GOOD ISLAND. YOU DO NOT NEED TO COME AND GET ME I AM ONLY SEEING HOW FAR THE BOTTLE GOES. / LOVE, KIT (9) / P.S. IT WENT FOUR FEET.
+- *Surveyor's field book.* 12 March. Post 7 has moved two metres east. / 13 March. Checked the post. The post has not moved. Checked the hill. / 14 March. I have told Mr Lamb the post moved.
+- *Day Shift 3, Night Shift 3.* Match abandoned at 70 minutes. The Night Shift say their goal was over there when they started. / The referee has measured it and the Night Shift are correct. / There will be no more football until somebody can explain the pitch.
+- *Keeper's log, the last page.* The company does not need a light here any more. There are no rocks left for a ship to hit. I have not told them there were never any rocks. / What the ships hit, in the old days, was always somewhere else by morning.
+- *The carved stone.* The whole island, cut by somebody who can never have seen it from the air. The bay. The long back of the hill. The two horns at the north end. / In the middle, where the crater is, they have carved an eye. / It is shut. Under it is a row of
+  small people, holding hands, and none of them looks worried.
+- *Relief Bore 1: drill record.* 40 m. Good going. Hard, then soft, then hard. / 41 m. Struck water. Water is warm. / 41 m. Water is red. Iron, says Mr Lamb. / 41 m. The hill jumped. All stop. / Mr Lamb says resume. / Mr Lamb was sick behind the generator and
+  then said resume.
+
+## Lines I would like (for the script; the level plays without them)
+
+| Id | When | Who | Words |
+|---|---|---|---|
+| `dt_turn` | the shadows start to move after the lens | Tully | "The sun is not moving. We are." |
+| `dt_drill` | five seconds after the drill stops | Tully | "Listen. Larks." |
+| `dt_afloat` | the *Nellie* floats | Tully | "She floats. I withdraw several remarks." |
+| `dt_sneezed` | you fall in the blowhole and are sneezed out | Tully | "Twice in one morning. She will think you are doing it on purpose." |
+| `dt_posts` | the first survey post beside its old hole | Tully | "The post has not moved. I would like that noted." |
+
+They would hang on flags the level already sets: `puzzle_lens`, `topside_drill`, `topside_nellie`, `topside_sneezed`.

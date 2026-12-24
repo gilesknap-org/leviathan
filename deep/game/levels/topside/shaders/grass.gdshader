@@ -4,7 +4,7 @@ shader_type spatial;
 render_mode cull_disabled, diffuse_lambert_wrap, specular_schlick_ggx, world_vertex_coords;
 #include "swell.gdshaderinc"
 uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
-uniform vec3 root : source_color = vec3(0.13, 0.20, 0.05);
+uniform vec3 root : source_color = vec3(0.24, 0.34, 0.09);
 uniform vec3 tip_a : source_color = vec3(0.40, 0.58, 0.14);
 uniform vec3 tip_b : source_color = vec3(0.80, 0.74, 0.32);
 uniform vec3 bloom : source_color = vec3(0.85, 0.35, 0.55);
@@ -34,7 +34,7 @@ void vertex() {
 	vec4 clump = textureLod(noise, at.xz * 0.11, 0.0);
 	vec4 beds = textureLod(noise, at.xz * drift_scale + shift, 0.0);
 	float bed = mix(beds.y, beds.z, channel) * 0.7 + clump.w * 0.3;
-	float want = m.r * mix(smoothstep(0.24, 0.5, clump.y) * 0.75 + 0.25, smoothstep(drift, drift + 0.10, bed), flower);
+	float want = m.r * mix(smoothstep(0.24, 0.5, clump.y) * 0.5 + 0.5, smoothstep(drift, drift + 0.10, bed), flower);
 	float d = distance(at, CAMERA_POSITION_WORLD);
 	// Each instance leaves at its own distance, so that a tier thins out instead of ending
 	float here = smoothstep(far + fade * (pick - 0.5) * 2.0, far + fade * (pick - 0.5) * 2.0 - 3.0, d) * smoothstep(near + fade * (pick - 0.5) * 2.0 - 3.0, near + fade * (pick - 0.5) * 2.0, d);
@@ -69,17 +69,17 @@ void vertex() {
 		vec3 a = mix(tip_a, tip_b, smoothstep(0.32, 0.72, patches.x * 0.6 + clump.z * 0.4 + (INSTANCE_CUSTOM.z - 0.5) * 0.5));
 		tint = mix(a, bloom * (0.8 + 0.4 * INSTANCE_CUSTOM.z), flower * COLOR.r);
 		// Lit as the hillside is lit, not each blade by itself
-		NORMAL = normalize(NORMAL * 0.45 + vec3(0.0, 1.0, 0.0));
+		NORMAL = normalize(NORMAL * mix(0.45, 1.6, flower * COLOR.r) + vec3(0.0, 1.0, 0.0));
 	}
 }
 
 void fragment() {
-	vec3 c = mix(root, tint, smoothstep(0.0, 0.75, height)) * mix(0.86, 1.18, bend_light * height);
+	vec3 c = mix(root, tint, smoothstep(0.0, 0.6, height)) * mix(0.86, 1.18, bend_light * height);
 	ALBEDO = c;
 	ROUGHNESS = 0.62;
 	SPECULAR = 0.25 * height;
 	// Low sun comes through the blades
 	BACKLIGHT = c * vec3(1.05, 1.0, 0.55) * height * 0.95;
-	AO = mix(0.35, 1.0, height); AO_LIGHT_AFFECT = 0.55;
+	AO = mix(0.6, 1.0, height); AO_LIGHT_AFFECT = 0.4;
 	if (!FRONT_FACING) NORMAL = -NORMAL;
 }

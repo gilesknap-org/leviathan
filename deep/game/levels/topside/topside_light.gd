@@ -81,10 +81,10 @@ func _light(level: Node3D) -> void:
 	env.background_mode = Environment.BG_SKY
 	env.sky = dome
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 2.1
+	env.ambient_light_energy = 5.6
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
-	env.tonemap_exposure = 1.18
+	env.tonemap_exposure = 1.16
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
 	env.fog_density = 0.0011
@@ -97,7 +97,7 @@ func _light(level: Node3D) -> void:
 	env.fog_height_density = 0.010
 	env.ssao_enabled = true
 	env.ssao_radius = 1.6
-	env.ssao_intensity = 1.6
+	env.ssao_intensity = 1.2
 	env.ssao_light_affect = 0.1
 	env.glow_enabled = true
 	env.glow_normalized = false
@@ -106,7 +106,7 @@ func _light(level: Node3D) -> void:
 	env.glow_hdr_threshold = 1.15
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
 	env.adjustment_enabled = true
-	env.adjustment_contrast = 1.06
+	env.adjustment_contrast = 1.03
 	env.adjustment_saturation = 1.16
 	for world: WorldEnvironment in level.find_children("*", "WorldEnvironment", true, false):
 		world.environment = env
