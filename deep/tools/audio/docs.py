@@ -10,7 +10,7 @@ import dsp
 build.load()
 HEAD = (dsp.HERE / "audio_head.md").read_text()
 MUSIC = json.loads((dsp.HERE / "stereo.json").read_text()) if (dsp.HERE / "stereo.json").exists() else {}
-GROUPS = [("Weapons, tools and player", "weapons"), ("Footsteps", "steps"), ("Creatures", "creatures"), ("World, pickups and interface", "world")]
+GROUPS = [("Weapons, tools and player", "weapons"), ("Footsteps", "steps"), ("Creatures", "creatures"), ("World, pickups and interface", "world"), ("Biscuit", "biscuit"), ("The Kettle, Halden Heights, Topside and the Garden", "places")]
 
 
 def main():

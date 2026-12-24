@@ -32,6 +32,8 @@ def make():
     L.start(100, ground.at(100, 61), 61, -70)
     from PIL import Image
     Image.fromarray(ground.masks()).save(Path(__file__).parent / "masks.png")
+    for name, points in land.WAYS.items():
+        L.path(*[(p[0], ground.at(p[0], p[2]), p[2]) for p in points], width=2.2 * land.WIDTH.get(name, 1.35))
     buildings.build(L); camp.build(L); wild.build(L); corners.build(L); play.build(L)
     look(L, ground)
     return L

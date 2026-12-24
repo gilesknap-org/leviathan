@@ -25,7 +25,7 @@ const STEPS := [
 	["dorms won", "clear", Vector3(-34, 0, -26), "CommonFight"],
 	["workshop", "go", Vector3(24, 0, -30), ""],
 	["rivet gun", "take", Vector3.INF, "RivetGun"],
-	["shop won", "clear", Vector3(28, 0, -31), "ShopFight"],
+	["shop won", "clear", Vector3(30.5, 0, -29.4), "ShopFight"],
 	["shop breaker", "use", Vector3(28, 4, -37.8), "BreakerShop"],
 	["hub again", "go", Vector3(-1, 0, -28), ""],
 	["ladder down", "down", Vector3(-6, 0, -28.8), "LadderSump"],

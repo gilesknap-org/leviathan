@@ -103,7 +103,7 @@ S.add(Tube([(0, -.58, 1.50), (0, -.76, 1.475), (0, -1.04, 1.38), (0, -1.33, 1.19
            [.15, .145, .115, .082, .054, .018], n=22, flat=(1.12, .5), mat='plate', bone=['pelvis', 'tail1', 'tail2', 'tail3', 'tail4'], k=.010,
            disp=lames(9, .020, 0, 1, spread=1.55), amp=.028))
 S.warp = lambda P, M_: noise(P, 6, 1) * .0035 + noise(P, 17, 2) * .0010
-M.add_scene(S, int(opt.get('tris', 7000)), .012, tau=.05, smooth=8)
+M.add_scene(S, int(opt.get('tris', 6850)), .012, tau=.05, smooth=8)
 
 # head: a calm mask, no mouth, no eyes, a double row of dim lights
 HD = Scene(MATS)
