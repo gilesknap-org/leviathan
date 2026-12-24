@@ -77,7 +77,7 @@ def textured(name, old):
         bare = (.75, .62, .58)
     if name == "mat_concrete":
         bare = (.36, .345, .315)
-    if name in ("mat_timber", "mat_bone", "mat_rock", "mat_rubber", "mat_tile", "mat_fabric", "mat_growth", "mat_amber", "mat_home") or living:
+    if name in ("mat_timber", "mat_bone", "mat_rock", "mat_rubber", "mat_tile", "mat_fabric", "mat_growth", "mat_amber", "mat_home", "mat_papers", "mat_crystal") or living:
         k = math_("MULTIPLY", wear, .25)
     else:
         k = math_("MULTIPLY", math_("SUBTRACT", math_("ADD", wear, nz), 1.0), 3.5, True)
@@ -102,6 +102,9 @@ def textured(name, old):
         bsdf.inputs["Emission Strength"].default_value = .5
         bsdf.inputs["Subsurface Weight"].default_value = .4
         bsdf.inputs["Subsurface Scale"].default_value = .05
+    if name == "mat_crystal":
+        bsdf.inputs["Subsurface Weight"].default_value, bsdf.inputs["Subsurface Scale"].default_value = .5, .1
+        bsdf.inputs["Coat Weight"].default_value = .5
     if name in FLESH:
         bsdf.inputs["Subsurface Weight"].default_value = .35
         bsdf.inputs["Subsurface Scale"].default_value = .06
