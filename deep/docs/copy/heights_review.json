@@ -1,0 +1,42 @@
+{
+  "script": [
+    {
+      "id": "msr_05",
+      "old": "One metre ninety-eight. Six foot six, in old money.",
+      "new": "One metre ninety-eight. Six foot six.",
+      "why": "Let Lamb get straight back to work after the coffins. The second figure sets up Marlow’s thank you.",
+      "do": "[brisk again, reading a tape] One metre ninety-eight. Six foot six."
+    },
+    {
+      "id": "msr_08",
+      "old": "It's extra material.",
+      "new": "Extra material.",
+      "why": "Two words, straight off the form. Marlow can find them there later."
+    },
+    {
+      "id": "msr_12",
+      "old": "Measure me again. I stood up straight today.",
+      "new": "Measure me again. I have been practising.",
+      "why": "Let the player picture Tully practising being tall."
+    },
+    {
+      "id": "msr_15",
+      "old": "Everyone's half a centimetre up since Tuesday. I've written to the people who make the tape.",
+      "new": "Everyone's up half a centimetre. I've reported the tape.",
+      "why": "Keep the clue on everyone and give Lamb time to lodge his complaint in under five seconds."
+    },
+    {
+      "id": "msr_20",
+      "old": "And the island? You'll need her height.",
+      "new": "And the island?",
+      "why": "Trust the player to know which box Lamb has to fill in."
+    }
+  ],
+  "register": [],
+  "notes": [
+    "Keep all 17 remarks. Even the Brood Mother fits the column. Keep “Mark kept.” as spare as it is.",
+    "On “These are my feet”, Tully is helping Lamb get the measurement right. Save the disappointment for “one thirty-one”.",
+    "Give “half a centimetre” a moment to register, then finish on “tape”. Keep the door still enough that the player can blame the tape too.",
+    "The register brief allows the island entry after the Eye. Hold that row until Lamb has said “Yes.” at camp, or opening the journal first gives away his answer. Keep the full 1.2 seconds before he speaks."
+  ]
+}
