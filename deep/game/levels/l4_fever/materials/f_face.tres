@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://levels/l4_fever/textures/signs/f_face.webp" id="1_lkxju"]
+
+[resource]
+albedo_texture = ExtResource("1_lkxju")
+roughness = 0.5
