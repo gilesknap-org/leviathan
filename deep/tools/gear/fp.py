@@ -44,6 +44,8 @@ def load_arms():
                 y = min(v.co.y for v in bm.verts)
                 ed = [e for e in bm.edges if e.is_boundary and all(v.co.y < y + .02 for v in e.verts)]
                 bmesh.ops.holes_fill(bm, edges=ed)
+                for v in {v for e in ed for v in e.verts}:     # and well behind the shoulder, for long reaches
+                    v.co.y -= .16
                 bm.to_mesh(o.data)
                 bm.free()
             if side == 'l' and n != 'gauge':

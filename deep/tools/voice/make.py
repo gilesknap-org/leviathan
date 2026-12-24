@@ -14,8 +14,9 @@ HERE = Path(__file__).resolve().parent
 GAME = HERE.parent.parent / "game"
 OUT = GAME / "audio" / "voice"
 MODEL = "eleven_v4"
+LIBRARY = {"Soren": "9WZFDK3DXlDJN2K2Wnjo"}  # public voices, by id; the rest are the standard set
 CAST = {  # voice name prefix, stability, treatment
-    "marlow": ("River", .45, "clean"),
+    "marlow": ("Soren", .45, "clean"),  # calm, reads as neither man nor woman; Giles's choice
     "tully": ("George", .55, "robot"),
     "iri": ("Sarah", .45, "tape"),
     "call": ("Sarah", .35, "call"),
@@ -102,7 +103,7 @@ def main():
     a = p.parse_args()
     key = Path(a.key).read_text().strip()
     raw = Path(a.raw); raw.mkdir(parents=True, exist_ok=True); OUT.mkdir(parents=True, exist_ok=True)
-    voices = {v["name"].split(" ")[0]: v["voice_id"] for v in json.loads(call(key, "voices"))["voices"]}
+    voices = {v["name"].split(" ")[0]: v["voice_id"] for v in json.loads(call(key, "voices"))["voices"]} | LIBRARY
     from faster_whisper import WhisperModel
     asr = WhisperModel("base.en", device="cpu", compute_type="int8", cpu_threads=4)
     only = set(a.only.split(",")) if a.only else None

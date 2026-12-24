@@ -128,8 +128,8 @@ def hub(P):
     P.fight("Underneath", (-10, -14.5, -10), (10, -8, 10), ["skitter*3"], walls=[((0, -10.5, 0), (math.sin(a), 0.2, math.cos(a))) for a in (0.4, 1.9, 3.4, 4.9)], min_distance=3)
     # Relay Four
     L.zone("Relay", (30, -1, 15), (42, 6, 25), "Relay Four", ambience="station", music="silence")
-    L.node("UpgradeBench", (33.2, 0, 21.0), 90, name="Bench"); L.checkpoint("RelaySave", 36, 0, 20, 90, size=(6, 3, 6), restore_health=70)
-    L.pickup("shells", 33.0, 0.98, 19.0, 6, name="RelayShells"); L.pickup("rivets", 39.4, 0.95, 20.2, 16, name="RelayRivets"); L.pickup("injector", 35.5, 0.79, 23.0, 1, name="RelayInjector")
+    L.node("UpgradeBench", (33.0, 0, 18.6), 90, name="Bench"); L.checkpoint("RelaySave", 36, 0, 20, 90, size=(6, 3, 6), restore_health=70)
+    L.pickup("shells", 33.0, 0.98, 20.1, 6, name="RelayShells"); L.pickup("rivets", 39.4, 0.95, 20.2, 16, name="RelayRivets"); L.pickup("injector", 35.5, 0.79, 23.0, 1, name="RelayInjector")
     L.log("LogWho", 35.2, 0.80, 23.0, "Telex, head office to Relay Four", TEXT["who"])
     L.log("LogSurvey", 34.4, 1.02, 16.9, "Site survey, first page", TEXT["survey"])
 

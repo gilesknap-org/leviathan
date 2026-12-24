@@ -36,17 +36,20 @@ func _process(delta: float) -> void:
 	if _walked > WALKED and not Game.flag(&"hint_sprint"):
 		_say(&"hint_sprint", sprint_text(), [&"sprint", &"dash"])
 	elif player.arsenal.owned().size() > 1 and not Game.flag(&"hint_wheel"):
-		_say(&"hint_wheel", "Tap {weapon_wheel} for your last weapon. Hold it to choose.", [&"weapon_wheel"])
+		_say(&"hint_wheel", "Tap {weapon_wheel} to switch weapons. Hold to choose.", [&"weapon_wheel"])
 
 static func sprint_text() -> String:
 	if Controls.pad_active and Controls.same_button(&"sprint", &"dash"):
-		return "Press {sprint} while moving forward to sprint. Press it again to dash."
+		return "Move forwards and press {sprint} to sprint. Press again to dash."
 	var latched := Controls.pad_active or Settings.on(&"toggle_sprint")
 	return "%s {sprint} to sprint. Press {dash} to dash." % ("Press" if latched else "Hold")
 
 func _say(flag: StringName, text: String, about: Array[StringName]) -> void:
 	Game.set_flag(flag)
 	set_text(text, 23)
+	# Zero width about the middle: it grows both ways from there.
+	offset_left = 0
+	offset_right = 0
 	_about = about
 	_left = SHOWN_FOR
 	_gap = 4.0

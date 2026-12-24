@@ -50,6 +50,8 @@ def hub(L):
     fight(L, "FightYard1", (-26, -0.5, 18.5), (26, 7, 41), ["skitter*3", "host*2, skitter"], [(33, 0, 15.6, 90), (-28, 0, 33, -90), (-23, 0, 10, 180), (23, 0, 9, 180)], trigger=2)
     fight(L, "FightYard2", (-26, -0.5, 18.5), (26, 7, 41), ["host*2, spitter", "skitter*4"], [(33, 0, 15.6, 90), (-28, 0, 33, -90), (-23, 0, 10, 180), (23, 0, 9, 180)], trigger=2)
     L.checkpoint("CheckOffice", -6, 0, 42.4, yaw=0, size=(6, 3, 4), restore_health=60)
+    for k, z in (("East", 25.6), ("Timber", 25.8)):                 # a fuse in the board is kept
+        L.checkpoint("CheckFit" + k, 1.6, 0, z, yaw=0, size=(9, 3, 6), needs_flag="l2_fitted_" + k.lower(), restore_health=80)
     L.checkpoint("CheckBridge", 0, 0, 24, yaw=0, size=(8, 3, 4), needs_flag="l2_power", restore_health=80)
     L.node("UpgradeBench", (-2.6, 0, 47.2), 180, name="Bench")
     L.node("Interactable", (3.4, 0, 22.36), 180, name="FuseBoardUse", verb="Fit the lift fuses", needs_flag="l2_carrying", locked_text="Check the lift fuses", extra_reach=0.6, children=[dict(type="Marker3D", name="UsePoint", pos=(0, 1.3, -0.35), yaw=0)])
@@ -68,11 +70,11 @@ def east(L):
     fight(L, "FightStore", (40.6, 0, 16.6), (47.6, 3, 23.6), (), [], [("host", 46.6, 0, 20.4, 90, dict(dormant=True))], wake_residents=True)
     L.pickup("weapon", 44.6, 0.56, 17.0, None, name="Breacher", item="breacher", yaw=90)
     L.pickup("shells", 42.2, 0.92, 22.9, 8); L.pickup("shells", 47.0, 0.88, 17.2, 6)
-    L.checkpoint("CheckPit", 49.5, -1.6, 6.8, yaw=-90, size=(4, 4, 6))
+    L.checkpoint("CheckPit", 49.5, -1.6, 6.8, yaw=-90, size=(4, 4, 6), restore_health=60)
     fight(L, "FightPit", (53, -3, -10), (74, 3.5, 8), ["skitter*3", "host*2, skitter"], [(54, -2, -8.6, 180), (72.6, -2, -8.6, 180), (79, 1, -2, 90), (74, 1.1, -13.4, 180), (72, -2, 1.5, 90)], next_when_left=1)
-    fight(L, "FightTerrace", (50, 4, -26), (75, 12, -12), ["host, skitter*2", "host*2"], [(50.6, 4.5, -19, -90), (79, 4.5, -23.4, 90), (79.5, 2, -7, 0), (55.5, 4.5, -25, 180)], [("host", 66, 4.5, -23.6, 180)])
+    fight(L, "FightTerrace", (50, 4, -26), (75, 12, -12), ["skitter*2", "host, skitter"], [(50.6, 4.5, -19, -90), (79, 4.5, -23.4, 90), (79.5, 2, -7, 0), (55.5, 4.5, -25, 180)], [("host", 66, 4.5, -23.6, 180)])
     fight(L, "FightCut", (78, 4, -26), (89, 9, -16), ["skitter*4", "host"], [(70, 4.5, -25, -90), (74, 1.1, -13.4, 180), (79.5, 1.6, -8, 180), (62, 4.5, -24.6, -90)], trigger=1, start_flag="l2_fuse_east", min_distance=9)
-    L.checkpoint("CheckBench", 79.5, 1, -3, yaw=0, size=(8, 4, 6))
+    L.checkpoint("CheckBench", 79.5, 1, -3, yaw=0, size=(8, 4, 6), restore_health=80)
     L.node("Switch", (59.0, 5.6, -22.0), 30, name="SwitchRig2", flag="l2_rig2", two_way=True, verb="Start the drill", sound="switch")
     L.node("Switch", (75.4, 2.1, -0.4), 90, name="SwitchRig1", flag="l2_rig1", two_way=True, verb="Start the drill", sound="switch")
     L.node("HazardVolume", (55.4, -0.35, -3.15), 90, name="Drill1", size=(1.3, 1.6, 2.4), damage=420.0, follows_flag="l2_rig1")
@@ -81,7 +83,7 @@ def east(L):
     L.log("LogIri03", 82.6, 5.4, -23.2, recording="iri_03"); L.log("LogDunmore01", 41.2, 0.94, 22.6, recording="dunmore_01")
     L.log("LogMeasure", 81.4, 2.0, 4.4, title="East Face, progress sheet", text="Mon: advanced 4.0 m. Good clean face.\nWed: remeasured, 3.6 m. Who let Petrie hold the tape?\nFri: 3.0 m. New tape. Same Petrie.\n\nPaint a line on the wall. Then we will see who is moving what.\n\nMon: cannot find the line.")
     L.pickup("weapon", 43.4, 6.2, -18.2, None, name="GrappleEast", item="grapple", direct_on_take="d2_grapple")
-    for k, x, y, z, n in (("rivets", 56.4, -1.12, 6.2, 18), ("rivets", 46.0, 0, 21.4, 18), ("rivets", 81.6, 1.92, 4.6, 18), ("rivets", 63.4, 4.5, -24.6, 18), ("rivets", 75.6, 1.88, 1.2, 18), ("shells", 82.0, 1.88, 2.6, 7), ("injector", 57.6, 5.42, -23.8, 1), ("rivets", 71.6, 5.38, -22.8, 18), ("shells", 56.0, 5.38, -23.6, 6), ("flare", 66.6, -1.12, -7.6, 1), ("amber", 72.4, -2, -9.2, 1), ("amber", 83.4, 1, -11.0, 1), ("amber", 53.4, 4.5, -25.6, 1)):
+    for k, x, y, z, n in (("rivets", 56.4, -1.12, 6.2, 18), ("rivets", 46.0, 0, 21.4, 18), ("rivets", 81.6, 1.92, 4.6, 18), ("rivets", 63.4, 4.5, -24.6, 18), ("rivets", 75.6, 1.88, 1.2, 18), ("shells", 82.0, 1.88, 2.6, 7), ("injector", 81.6, 1, -8.4, 1), ("injector", 57.6, 5.42, -23.8, 1), ("rivets", 71.6, 5.38, -22.8, 18), ("shells", 56.0, 5.38, -23.6, 6), ("flare", 66.6, -1.12, -7.6, 1), ("amber", 72.4, -2, -9.2, 1), ("amber", 83.4, 1, -11.0, 1), ("amber", 53.4, 4.5, -25.6, 1)):
         L.pickup(k, x, y, z, n)
     L.node("ExplosiveBarrel", (53.4, -2, -4.6), name="BarrelPit"); L.node("ExplosiveBarrel", (69.4, 4.5, -15.4), name="BarrelTerrace"); L.node("ExplosiveBarrel", (74.0, 1, -9.6), name="BarrelBench")
     L.node("GrapplePoint", (62, 9.4, -9.6), name="HookPit"); L.node("GrapplePoint", (74.5, 9.6, -13), name="HookTerrace")
@@ -97,7 +99,7 @@ def timber(L):
     fight(L, "FightTimber1", (-41, 0, 41), (-36, 3, 50), (), [], [("host", -46.4, 0, 48.4, -90)])
     fight(L, "FightSpitter", (-50, 0, 34.4), (-42, 3, 37.6), ["skitter*2"], [(-50, 0, 28, 180), (-50, 0, 45, 0), (-60, 0, 36, -90)], [("spitter", -51.2, 0, 41.4, 0)])
     L.checkpoint("CheckTimber", -56, 0, 36, yaw=90, size=(5, 3, 3.2), restore_health=80)
-    fight(L, "FightStoreHall", (-80, 0, 25), (-62.5, 5, 49), ["spitter, skitter*2", "host*2, skitter*2", "spitter, skitter"],
+    fight(L, "FightStoreHall", (-80, 0, 25), (-62.5, 5, 49), ["spitter, skitter*2", "host*2, skitter", "spitter, skitter"],
         [(-64.0, 5.45, 25.2, 90), (-65.6, 5.45, 36, 90), (-79.6, 0, 31.5, -90), (-79.4, 5.45, 44, -90), (-66, 0, 24.6, 180), (-61.4, 0, 48, 90)], next_when_left=1, flag_on_complete="l2_store_quiet")
     L.node("Marker3D", (-50, 5.4, 30), name="StalkerWalk", children=[dict(type="Marker3D", name="W0", pos=(0, 0, 5.4), yaw=0), dict(type="Marker3D", name="W1", pos=(0, 0, -4.6), yaw=0), dict(type="Marker3D", name="W2", pos=(10.6, 0, -5), yaw=0), dict(type="Marker3D", name="W3", pos=(0, 0, -4.6), yaw=0), dict(type="Marker3D", name="W4", pos=(-9, 0, -5), yaw=0)])
     fight(L, "FightStalker", (-61, 5, 23), (-36, 8.4, 38), (), [], [("stalker", -50, 5.4, 26.5, 180, dict(patrol="@StalkerWalk"))])
@@ -114,7 +116,7 @@ def timber(L):
     L.node("Breakable", (-38, 1.4, 31), 0, name="BoardsA1", size=(3.3, 2.8, 0.16), health=30.0)
     L.log("LogTally", -57.0, 0.5, 29.6, title="Scratched on a plank", text="Night 1. One thump, count of nine, another. That's Pump Four, says Orme.\nNight 9. Same. You get used to it.\nNight 14. Pump off for new seals. No thump at tea. Good.\nNight 14, later. There it is.\nNight 15. Went and looked. Pump is in bits on the floor.\nNight 15. One thump. Count of nine.\n\nThere must be another pump.", reach=False)
     L.log("LogTimber", -63.6, 0.95, 46.4, title="Timber Store, notice to all shifts", text="Props are going soft from the bottom up. It is not rot. Rot does not smoke.\n\nIf a prop has a yellow foot, do not stand by it, do not lean on it, and do not kick it to show the new lad.\n\nWe order forty a week. We are using sixty.")
-    for k, x, y, z, n in (("rivets", -39.4, 0.92, 47.4, 18), ("rivets", -56.0, 0, 37.2, 18), ("rivets", -63.6, 5.43, 27.0, 18), ("shells", -76.4, 0, 48.0, 4), ("rivets", -51.0, 0.92, 47.4, 15), ("shells", -64.0, 0.92, 39.2, 7), ("injector", -76.8, 0.9, 27.6, 1), ("rivets", -70.6, 0.88, 36.6, 21), ("shells", -79.7, 6.35, 24.7, 7), ("flare", -49.2, 6.32, 35.4, 1), ("rivets", -39.0, 6.28, 26.0, 18), ("amber", -77, 0, 47.6, 1), ("amber", -80.0, 5.45, 41.8, 1), ("amber", -37.2, 0, 24.6, 1)):
+    for k, x, y, z, n in (("rivets", -39.4, 0.92, 47.4, 18), ("rivets", -56.0, 0, 37.2, 18), ("rivets", -63.6, 5.43, 27.0, 18), ("shells", -76.4, 0, 48.0, 4), ("rivets", -51.0, 0.92, 47.4, 15), ("shells", -64.0, 0.92, 39.2, 7), ("injector", -57.6, 0, 34.6, 1), ("injector", -76.8, 0.9, 27.6, 1), ("rivets", -70.6, 0.88, 36.6, 21), ("shells", -79.7, 6.35, 24.7, 7), ("flare", -49.2, 6.32, 35.4, 1), ("rivets", -39.0, 6.28, 26.0, 18), ("amber", -77, 0, 47.6, 1), ("amber", -80.0, 5.45, 41.8, 1), ("amber", -37.2, 0, 24.6, 1)):
         L.pickup(k, x, y, z, n)
     L.node("ExplosiveBarrel", (-66.4, 0, 33.2), name="BarrelStore"); L.node("GrapplePoint", (-71, 9.2, 37), name="HookStore")
 

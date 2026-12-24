@@ -13,7 +13,7 @@
    "recoil_end": 0.34,
    "hook_away": 0.0
   },
-  "fire_loop": {
+  "fire_hold": {
    "length": 0.6667,
    "loop": true
   },

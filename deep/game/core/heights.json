@@ -1,0 +1,19 @@
+[
+	{"id": "marlow", "name": "Marlow", "heights": [1.98], "remark": "Extra material.", "person": true},
+	{"id": "tully", "name": "Tully", "heights": [1.3], "remark": "Disputed.", "person": true},
+	{"id": "olwen", "name": "Olwen Pike", "heights": [1.68], "remark": "Declined to put down the ladle.", "person": true},
+	{"id": "kit", "name": "Kit Sparrow", "heights": [1.91], "remark": "Says 1.95. Hair does not count.", "person": true},
+	{"id": "lamb", "name": "Crispin Lamb", "heights": [1.62], "remark": "1.65 in the wellington.", "person": true},
+	{"id": "dobbs", "name": "Mr Dobbs", "heights": [1.74], "remark": "Was 1.79 when he joined.", "person": true},
+	{"id": "anselm", "name": "Anselm", "heights": [2.04], "remark": "Door: 2.00.", "person": true},
+	{"id": "iri", "name": "Dr Vance", "heights": [1.7], "remark": "Mark kept.", "person": true},
+	{"id": "biscuit", "name": "Biscuit", "heights": [0.41, 0.43], "remark": "Growing.", "person": true},
+	{"id": "skitter", "name": "Skitter", "heights": [0.51], "remark": "Would not keep still."},
+	{"id": "stalker", "name": "Stalker", "heights": [1.47], "remark": "Measured from a distance."},
+	{"id": "spitter", "name": "Spitter", "heights": [1.53], "remark": "Tape no longer usable."},
+	{"id": "host", "name": "Host", "heights": [1.95], "remark": "Includes passenger."},
+	{"id": "warden", "name": "Warden", "heights": [2.53], "remark": "Very polite."},
+	{"id": "foreman", "name": "Foreman Dunmore", "heights": [3.68], "remark": "Was 1.83. Still on the payroll."},
+	{"id": "brood", "name": "The Brood Mother", "heights": [8.06], "remark": "Declined to stand against the door."},
+	{"id": "island", "name": "The island", "heights": [], "remark": "Yes."}
+]

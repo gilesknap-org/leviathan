@@ -322,7 +322,7 @@ def set_rubble_a(a):
     slab(p, (.7, .42, .48), .95, .7, .14, rot(38, 6, 14), 5, n=8), slab(p, (-1.0, .60, .24), .7, .55, .12, rot(18, -10, -30), 9, n=7)
     p.tube([(-.3, .2, .5), (-.1, .5, .62), (.15, .72, .45)], .010, RUST, 4, wear=0), p.tube([(-1.6, .2, .2), (-1.3, .65, .34), (-1.35, .95, .10)], .010, RUST, 4, wear=0)
     with p.at((-.35, .98, .10), rot(60, 20, 200)):
-        p.prism([(-.10, 0), (.17, 0), (.18, .05), (.10, .10), (.02, .13), (.01, .28), (-.10, .28)], .085, LEATH, .014, "yz")
+        boot(p, slouch=1, seed=3)
     heap_col(p, 4, 1.3, .72)
 
 
@@ -431,7 +431,7 @@ def set_drying_a(a):
         p.box((s * 1.5, 0, .025), (.10, .80, .05), TIMBER, .008, grain=1)
     line = lambda x: 2.02 - .16 * (1 - (x / 1.5) ** 2)
     p.tube([(-1.5 + .375 * i, 0, line(-1.5 + .375 * i)) for i in range(9)], .006, ROPE, 4, wear=0)
-    garment(p, -1.02, 0, line(-1.02), .46, 1.15, home("wool_blue"), 2, False, True), garment(p, -.38, 0, line(-.38), .48, .66, home("knit_rust"), 5), garment(p, .28, 0, line(.28), .50, .74, home("linen"), 8)
+    garment(p, -1.02, 0, line(-1.02), .46, 1.15, home("wool_blue"), 2, False, True, wall=False), garment(p, -.38, 0, line(-.38), .48, .66, home("knit_rust"), 5, wall=False), garment(p, .28, 0, line(.28), .50, .74, home("linen"), 8, wall=False)
     sheet(p, lambda s, r: (.72 + .30 * s, .015 * math.sin(s * 9 + r * 3), line(.87) - .60 * r - .01), 6, 4, home("stripe"), .3, .6, t=.015)
     for i, m in enumerate(("knit_cream", "wool_blue", "knit_rust")):
         x = 1.10 + i * .11
@@ -447,7 +447,7 @@ def set_drying_a(a):
     p.col((-.38, -.18, 0), (.40, .18, .60)), p.col((-1.55, -.06, 0), (-1.45, .06, 2.1)), p.col((1.45, -.06, 0), (1.55, .06, 2.1))
 
 
-@prop(**ATWALL, sockets="2.4 m of wall, 0.7 m deep, 2.1 m high; marker `drip`")
+@prop(**{**ATWALL, "budget": 7800}, sockets="2.4 m of wall, 0.7 m deep, 2.1 m high; marker `drip`")
 def set_drying_b(a):
     """Wet gear on hot pipes: oilskins, gloves, boots upside down on pegs. The floor under it never dries."""
     p = a.part()
@@ -462,7 +462,7 @@ def set_drying_b(a):
     garment(p, -.80, .15, 1.88, .54, 1.0, home("wax"), 4), garment(p, -.15, .15, 1.88, .50, .92, home("wax"), 9), garment(p, .48, .14, 1.88, .44, .98, home("canvas"), 3, False, True)
     for i in range(2):
         with p.at((.86 + .16 * i, .22, 1.92), rot(180, 0, 6 * i)):
-            p.prism([(-.10, 0), (.17, 0), (.18, .05), (.10, .10), (.02, .13), (.01, .30), (-.10, .30)], .085, RUB, .014, "yz")
+            boot(p, RUB, laces=False, slouch=.5, seed=i)
     p.box((0, .12, 2.10), (2.1, .24, .025), OAK, .005, grain=0)
     hardhat(p, -.8, .13, 2.113, ORANGE, 20), hardhat(p, -.4, .13, 2.113, CREAM, -30), p.box((.45, .13, 2.19), (.40, .2, .15), home("board"), .006)
     boots(p, -.55, .45, 0, 8), boots(p, .30, .50, 0, -12, "leather", True)
@@ -582,7 +582,7 @@ def set_shelf_a(a):
     a.marker("item", (-.3, .85, .48)), a.marker("lamp", (.7, .5, .98))
 
 
-@prop(**{**ATWALL, "budget": 3500}, sockets="4 m along the wall, 0.9 m deep, tops at 0.7 and 1.3 m, overhang above; markers `item`, `lamp`")
+@prop(**{**ATWALL, "budget": 4000}, sockets="4 m along the wall, 0.9 m deep, tops at 0.7 and 1.3 m, overhang above; markers `item`, `lamp`")
 def set_shelf_b(a):
     """Rock shelf somebody lived on: bedroll, lantern, tins, a tally scratched by candlelight."""
     p, q = a.part(), a.part("flames")

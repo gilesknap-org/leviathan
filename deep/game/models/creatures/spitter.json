@@ -1,0 +1,54 @@
+{
+ "idle": {
+  "length": 4.4,
+  "loop": true
+ },
+ "walk": {
+  "length": 1.133,
+  "loop": true,
+  "speed": 0.9
+ },
+ "run": {
+  "length": 0.6,
+  "loop": true,
+  "speed": 3.4
+ },
+ "alert": {
+  "length": 1.6
+ },
+ "spit": {
+  "length": 1.7,
+  "contact": 0.88,
+  "tell": 0.8,
+  "muzzle_bone": "nozzle"
+ },
+ "attack_a": {
+  "length": 1.067,
+  "contact": 0.48,
+  "reach": 1.35
+ },
+ "hit": {
+  "length": 0.5
+ },
+ "stagger": {
+  "length": 1.6
+ },
+ "death_a": {
+  "length": 2.2
+ },
+ "death_b": {
+  "length": 2.1
+ },
+ "spawn": {
+  "length": 2.6
+ },
+ "height": 1.5,
+ "radius": 0.6,
+ "weak_bones": [
+  "sac"
+ ],
+ "head_bone": "head",
+ "muzzle_bone": "nozzle",
+ "sac_mesh": "sac",
+ "notes": "hide mesh `sac` when it bursts: there is an open cup underneath"
+}

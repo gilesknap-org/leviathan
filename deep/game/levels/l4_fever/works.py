@@ -83,7 +83,7 @@ def relay(L, W):
     L.room("Relay Four", 32, 16, 40, 24, h=4, wall={"wall_panel@teal": 3, "wall_cable@teal": 1, "wall_pipe@teal": 1}, floor="floor_plate", ceil={"ceil_light": 1, "ceil_panel@teal": 1, "ceil_pipe": 1})
     L.door(32, 22, "z", leaf="door_leaf", name="RelayDoor", automatic=True); L.door(38, 16, "x", leaf="door_leaf", name="RelayDock", automatic=True)
     for n, x, y, z, yaw in (("monitor_bank", 35.75, 0, 16.55, 180), ("console", 34.2, 0, 16.7, 180), ("radio_transmitter", 39.4, 0, 18.0, 90), ("pump", 38.4, 0, 22.9, 0), ("locker", 33.0, 0, 16.6, 180), ("shelf", 39.5, 0, 19.9, 90),
-            ("desk", 35.2, 0, 23.3, 0), ("chair", 35.4, 0, 22.4, 150), ("lamp_desk", 35.8, 0.76, 23.4, 20), ("papers", 34.9, 0.76, 23.2, 10), ("mug", 34.5, 0.76, 23.4, 0), ("crate_steel", 33.0, 0, 19.0, 10), ("gas_bottles", 39.3, 0, 21.4, 0), ("clock", 36.0, 2.9, 16.2, 180)):
+            ("desk", 35.2, 0, 23.3, 0), ("chair", 35.4, 0, 22.4, 150), ("lamp_desk", 35.8, 0.76, 23.4, 20), ("papers", 34.9, 0.76, 23.2, 10), ("mug", 34.5, 0.76, 23.4, 0), ("crate_steel", 33.0, 0, 20.1, 4), ("gas_bottles", 39.3, 0, 21.4, 0), ("clock", 36.0, 2.9, 16.2, 180)):
         L.piece(n, x, y, z, yaw)
     m = solids.Mesh()
     sign(m, "f_bleed", 38.6, 1.9, 23.78, 0); sign(m, "poster_down", 32.24, 1.9, 18.4, -90); sign(m, "sign_days", 34.0, 2.1, 16.24, 180, scale=0.8); sign(m, "poster_amber", 39.74, 2.0, 21.9, 90)
