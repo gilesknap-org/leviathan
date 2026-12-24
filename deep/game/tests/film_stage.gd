@@ -40,7 +40,7 @@ func film(args: PackedStringArray) -> void:
 			player.view.set_facing(deg_to_rad(float(f[0])), deg_to_rad(float(f[1])))
 		player.invulnerable = opt.has("calm")
 	if opt.has("spawn"):
-		for item: String in opt.spawn.split(";" if ";" in opt.spawn else ","):
+		for item: String in opt.spawn.split(";" if ";" in opt.spawn or "@" in opt.spawn else ","):
 			var bits: PackedStringArray = item.split("@")
 			var name_: PackedStringArray = bits[0].split("*")
 			for i in maxi(1, int(name_[1]) if name_.size() > 1 else 1):

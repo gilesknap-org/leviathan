@@ -241,8 +241,9 @@ func tell(windup: float) -> void:
 	_tell_span = _tell
 
 func _spring(delta: float) -> void:
-	_lean_speed += (-_lean * 160.0 - _lean_speed * 15.0) * delta
-	_lean += _lean_speed * delta
+	var lean := Spring.settle(_lean, _lean_speed, 160.0, 15.0, delta)
+	_lean = lean[0]
+	_lean_speed = lean[1]
 	rotation = _lean.limit_length(0.6)
 	_tell = maxf(_tell - delta, 0.0)
 	var glow := 1.0 - _tell / _tell_span if _tell > 0.0 else 0.0

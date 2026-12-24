@@ -205,8 +205,9 @@ func _process(delta: float) -> void:
 	_lower = move_toward(_lower, _lower_to, delta * _lower_rate)
 	_run = lerpf(_run, 1.0 if motor.sprinting and motor.on_ground and not arsenal.reloading() else 0.0, 1.0 - exp(-9.0 * delta))
 	_sway = _sway.lerp((view.turned / maxf(delta, 0.001)).limit_length(7.0) * 0.011, 1.0 - exp(-9.0 * delta))
-	_kick_speed += (-_kick * 320.0 - _kick_speed * 26.0) * delta
-	_kick += _kick_speed * delta
+	var kick := Spring.settle(_kick, _kick_speed, 320.0, 26.0, delta)
+	_kick = kick[0]
+	_kick_speed = kick[1]
 	_twist = lerpf(_twist, 0.0, 1.0 - exp(-11.0 * delta))
 	var rest: Vector3 = REST.get(shown, Vector3(0.2, -0.2, -0.4))
 	var aimed: Vector3 = AIMED.get(shown, rest)
