@@ -180,7 +180,7 @@ def save(path, img, limit=290000):
 arm = load()
 lo, hi = bounds()
 size = float((hi - lo).max())
-cam = stage(max(0.7, size / 2.6), float(opt.get('bright', 1)))
+cam = stage(max(0.7, size / 2.6), float(opt.get('bright', {'warden': .55}.get(cid, 1))))
 os.makedirs(ART, exist_ok=True)
 names = sorted(a.name for a in bpy.data.actions)
 

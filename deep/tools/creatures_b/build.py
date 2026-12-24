@@ -28,6 +28,7 @@ class Part:
     def __init__(self, v, f, uv, st, mat, bone, obj='body', uvw=1.0, name=''):
         self.v, self.f, self.uv, self.st = np.asarray(v, F), np.asarray(f, int), np.asarray(uv, F), np.asarray(st, F)
         self.mat, self.bone, self.obj, self.uvw, self.name = mat, bone, obj, uvw, name
+        self.hard, self.tset = False, 0
 
     def mirror(self):
         fl = lambda b: b if callable(b) else sdf.flipname(b) if isinstance(b, str) else [sdf.flipname(x) for x in b]
@@ -43,7 +44,9 @@ class Part:
             bone = lambda P: [(sdf.flipname(b), w) for b, w in src(P * V(-1, 1, 1))]
         else:
             bone = fl(bone)
-        return Part(self.v * V(-1, 1, 1), f, uv, self.st, self.mat, bone, self.obj, self.uvw, self.name)
+        q = Part(self.v * V(-1, 1, 1), f, uv, self.st, self.mat, bone, sdf.flipname(self.obj), self.uvw, self.name and self.name + '*')
+        q.hard, q.tset = self.hard, self.tset
+        return q
 
 
 def loft(rings, mat, bone, cap0=True, cap1=True, **kw):
@@ -139,7 +142,8 @@ class Model:
         self.parts = []
         self.tau = 0.03
 
-    def add_scene(self, scene, tris, voxel, obj='body', uvw=1.0, tau=None, smooth=6):
+    def add_scene(self, scene, tris, voxel, obj='body', uvw=1.0, tau=None, smooth=6, tset=0):
+        scene.tset = tset
         self.vox.append((scene, tris, voxel, obj, uvw, tau, smooth))
 
     def add_part(self, *parts, mirror=False):
@@ -200,6 +204,7 @@ class Model:
     def assemble(self):
         """Make the combined triangle soup: self.v, self.f, per-face and per-vertex data."""
         v, f, uv, sid, obj, lab, st, mat, W, uvw = [], [], [], [], [], [], [], [], [], []
+        pidx, hard, tset = [], [], []
         base, lbase = 0, 0
         objs = ['body']
         for si, (scene, tris, voxel, ob, w, tau, smooth) in enumerate(self.vox):
@@ -220,9 +225,12 @@ class Model:
             w8 = scene.bone_weights(a, self.names, self.segs, tau or self.tau)
             W.append(smooth_weights(w8, b, smooth))
             uvw.append(np.full(len(b), w, F))
+            pidx.append(np.full(len(b), -1))
+            hard.append(np.zeros(len(b), bool))
+            tset.append(np.full(len(b), scene.tset))
             base += len(a)
         self.n_scene_faces = sum(len(x) for x in f)
-        for p in self.parts:
+        for pi, p in enumerate(self.parts):
             if p.obj not in objs:
                 objs.append(p.obj)
             tf, tu = [], []
@@ -256,12 +264,18 @@ class Model:
                 w8 = sdf.chain_weights(p.v, p.bone, self.names, self.segs, self.tau)
             W.append(w8)
             uvw.append(np.full(len(tf), p.uvw, F))
+            pidx.append(np.full(len(tf), pi))
+            hard.append(np.full(len(tf), p.hard))
+            tset.append(np.full(len(tf), p.tset))
             base += len(p.v)
         self.objs = objs
         self.v, self.f, self.fuv = np.concatenate(v), np.concatenate(f), np.concatenate(uv)
         self.sid, self.obj, self.lab = np.concatenate(sid), np.concatenate(obj), np.concatenate(lab)
         self.st, self.vmat, self.W = np.concatenate(st), np.concatenate(mat), np.concatenate(W)
         self.uvw = np.concatenate(uvw)
+        self.pidx, self.hard, self.tset = np.concatenate(pidx), np.concatenate(hard), np.concatenate(tset)
+        self.luv = self.fuv.copy()
+        self.edges = sharp_points(self.v, self.f, self.hard)
         # four influences at most
         W = self.W
         o = np.argsort(-W, 1)
@@ -384,30 +398,63 @@ class Model:
         w = np.bincount(isl, self.uvw) / np.bincount(isl)
         uv *= (k * w)[isl][:, None, None]
         me.uv_layers[0].data.foreach_set('uv', uv.reshape(-1))
-        me.polygons.foreach_set('select', np.ones(len(me.polygons), bool))
-        bpy.ops.object.mode_set(mode='EDIT')
-        bpy.ops.uv.select_all(action='SELECT')
-        bpy.ops.uv.pack_islands(rotate=True, scale=True, margin_method='FRACTION', margin=margin,
-                                shape_method=os.environ.get('PACK', 'CONCAVE'))
-        bpy.ops.object.mode_set(mode='OBJECT')
+        for ts in np.unique(self.tset):
+            me.polygons.foreach_set('select', self.tset == ts)
+            me.update()
+            bpy.ops.object.mode_set(mode='EDIT')
+            bpy.ops.uv.select_all(action='SELECT')
+            bpy.ops.uv.pack_islands(rotate=True, scale=True, margin_method='FRACTION', margin=margin,
+                                    shape_method=os.environ.get('PACK', 'CONCAVE'))
+            bpy.ops.object.mode_set(mode='OBJECT')
         me.uv_layers[0].data.foreach_get('uv', uv.reshape(-1))
         uv2 = np.empty(len(me.loops) * 2, F)
         me.uv_layers[0].data.foreach_get('uv', uv2)
         self.fuv = uv2.reshape(-1, 3, 2)
         e1, e2 = self.fuv[:, 1] - self.fuv[:, 0], self.fuv[:, 2] - self.fuv[:, 0]
-        used = np.abs(e1[:, 0] * e2[:, 1] - e1[:, 1] * e2[:, 0]).sum() / 2
+        used = np.abs(e1[:, 0] * e2[:, 1] - e1[:, 1] * e2[:, 0]).sum() / 2 / len(np.unique(self.tset))
         log(f'uv: {isl.max() + 1} islands, {used:.0%} used')
         bpy.data.objects.remove(ob)
 
     # -- bake
 
-    def bake(self, paint, size=2048, sharp=None, cage=0.02, sdf_ao=0.05):
+    def bake(self, paint, size=2048, **kw):
+        self.tex = {}
+        for ts in np.unique(self.tset):
+            self._bake(paint, int(ts), size, **kw)
+
+    def shade_normals(self):
+        """Machined parts get face-weighted normals so chamfers read as rounded edges."""
+        me = self.me
+        nor = np.empty(len(me.loops) * 3, F)
+        me.loops.foreach_get('normal', nor)
+        nor = nor.reshape(-1, 3, 3)
+        hf = np.flatnonzero(self.hard)
+        if not len(hf):
+            return
+        fn = np.cross(self.v[self.f[:, 1]] - self.v[self.f[:, 0]], self.v[self.f[:, 2]] - self.v[self.f[:, 0]])
+        ar = np.linalg.norm(fn, axis=1)
+        un = fn / np.maximum(ar, 1e-12)[:, None]
+        at = {}
+        for i in hf:
+            for c in range(3):
+                at.setdefault(self.f[i, c], []).append(i)
+        for i in hf:
+            for c in range(3):
+                fs = np.array(at[self.f[i, c]])
+                fs = fs[(un[fs] @ un[i]) > .55]
+                n = (un[fs] * (ar[fs] ** 1.0)[:, None]).sum(0)
+                nor[i, c] = n / max(np.linalg.norm(n), 1e-9)
+        me.normals_split_custom_set(nor.reshape(-1, 3).tolist())
+        me.update()
+
+    def _bake(self, paint, ts, size, sharp=None, cage=0.02, sdf_ao=0.05):
         """paint(ctx) returns dict(albedo, rough, metal, emit, height)."""
         me = self.me
         for p in me.polygons:
             p.use_smooth = True
-        if sharp:
-            me.set_sharp_from_angle(angle=np.radians(sharp))
+        if not getattr(self, 'normed', False):
+            self.shade_normals()
+            self.normed = True
         me.calc_tangents(uvmap='UVMap')
         n = len(me.loops)
         nor, tan, sgn = np.empty(n * 3, F), np.empty(n * 3, F), np.empty(n, F)
@@ -415,8 +462,12 @@ class Model:
         me.loops.foreach_get('tangent', tan)
         me.loops.foreach_get('bitangent_sign', sgn)
         nor, tan, sgn = nor.reshape(-1, 3, 3), tan.reshape(-1, 3, 3), sgn.reshape(-1, 3)
-        ao = vertex_ao(self.v, self.f, nor)
-        tri, bar = raster(self.fuv, size)
+        if getattr(self, 'vao', None) is None:
+            self.vao = vertex_ao(self.v, self.f, nor)
+        ao = self.vao
+        mine = np.flatnonzero(self.tset == ts)
+        tri, bar = raster(self.fuv[mine], size)
+        tri = np.where(tri >= 0, mine[tri], -1)
         hit = np.flatnonzero(tri >= 0)
         T, B = tri[hit], bar[hit]
         lerp = lambda a: (a[T] * B.reshape(B.shape + (1,) * (a.ndim - 2))).sum(1)
@@ -426,7 +477,7 @@ class Model:
         sg = sgn[T, 0]
         Nn = N0 / np.maximum(np.linalg.norm(N0, axis=1, keepdims=True), 1e-9)
         A = lerp(ao[self.f])
-        st = lerp(self.st[self.f])
+        st = np.clip(lerp(self.st[self.f]), 0, 1)
         M = lerp(self.vmat[self.f])
         sid = self.sid[T]
         G, curv, cav = Nn.copy(), np.zeros(len(P), F), np.ones(len(P), F)
@@ -461,8 +512,13 @@ class Model:
             cav[m] = c / 3
             log(f'  scene {si}: {len(m)} texels')
         M /= np.maximum(M.sum(1, keepdims=True), 1e-6)
-        ctx = dict(P=P, N=G, M=M, st=st, ao=np.clip(A, 0, 1) * (0.25 + 0.75 * cav), cav=cav, curv=curv, sid=sid,
-                   part=sid < 0, bone=self.W, tri=T,
+        pt = self.pidx[T]
+        edge = np.full(len(P), 1.0, F)
+        hd = np.flatnonzero(self.hard[T])
+        if len(hd) and len(self.edges):
+            edge[hd] = nearest(self.edges, P[hd])
+        ctx = dict(pidx=pt, luv=lerp(self.luv), edge=edge, names=[p.name for p in self.parts], tset=ts, P=P, N=G, M=M, st=st, ao=np.clip(A, 0, 1) * (0.25 + 0.75 * cav), cav=cav, curv=curv, sid=sid,
+                   part=sid < 0, bone=self.W, tri=T, lab=self.lab[T],
                    m={n: M[:, i] for i, n in enumerate(self.mats)})
         res = paint(ctx)
         hf = res['height']
@@ -483,7 +539,7 @@ class Model:
         tn /= np.linalg.norm(tn, axis=1, keepdims=True)
         log('normals done')
         orm = np.stack([ctx['ao'] if 'ao' not in res else res['ao'], res['rough'], res['metal']], 1)
-        self.tex = {}
+        tex = self.tex[ts] = {}
         for key, val, bg in (('albedo', srgb(res['albedo']), None), ('orm', orm, None),
                              ('normal', tn * 0.5 + 0.5, (0.5, 0.5, 1)), ('emit', srgb(res['emit']), None)):
             img = np.zeros((size * size, 3), F)
@@ -491,14 +547,14 @@ class Model:
             mask = np.zeros(size * size, bool)
             mask[hit] = True
             img = dilate(img.reshape(size, size, 3), mask.reshape(size, size), 12, bg)
-            path = os.path.join(TMP, f'{self.name}_{key}.jpg')
+            path = os.path.join(TMP, f'{self.name}{ts or ""}_{key}.jpg')
             save_jpg(path, img[::-1], {'normal': 92}.get(key, 88))
-            self.tex[key] = path
+            tex[key] = path
         log('textures written')
 
     # -- cache, so that motion or paint can be reworked alone
 
-    KEEP = ('v', 'f', 'fuv', 'sid', 'obj', 'lab', 'st', 'vmat', 'W', 'uvw', 'objs', 'n_scene_faces')
+    KEEP = ('v', 'f', 'fuv', 'sid', 'obj', 'lab', 'st', 'vmat', 'W', 'uvw', 'objs', 'n_scene_faces', 'pidx', 'hard', 'tset', 'luv', 'edges')
 
     def store(self):
         np.savez(os.path.join(TMP, self.name + '_geo.npz'), **{k: getattr(self, k) for k in self.KEEP})
@@ -513,7 +569,8 @@ class Model:
         self.me.uv_layers.new(name='UVMap').data.foreach_set('uv', self.fuv.reshape(-1))
         for p in self.me.polygons:
             p.use_smooth = True
-        self.tex = {k: os.path.join(TMP, f'{self.name}_{k}.jpg') for k in ('albedo', 'orm', 'normal', 'emit')}
+        self.tex = {int(ts): {k: os.path.join(TMP, f'{self.name}{ts or ""}_{k}.jpg') for k in ('albedo', 'orm', 'normal', 'emit')}
+                    for ts in np.unique(self.tset)}
 
     def make(self, args, paint, size=2048, **kw):
         """geo: reuse the mesh and rebake. tex: reuse mesh and textures."""
@@ -525,8 +582,8 @@ class Model:
             self.store()
         if 'tex' not in args:
             self.bake(paint, size=size, **kw)
-        elif kw.get('sharp'):
-            self.me.set_sharp_from_angle(angle=np.radians(kw['sharp']))
+        else:
+            self.shade_normals()
 
     # -- blender objects
 
@@ -549,7 +606,7 @@ class Model:
 
     def build_objects(self, emission=1.0, mats=None):
         """One object per name in self.objs, skinned to the armature."""
-        mat = make_material(self.name, self.tex, emission) if getattr(self, 'tex', None) else None
+        mats = {ts: make_material(self.name + ('' if not ts else f'_{ts + 1}'), t, emission) for ts, t in self.tex.items()}
         arm = self.arm
         self.meshes = []
         n = len(self.f)
@@ -565,12 +622,16 @@ class Model:
             me.from_pydata(self.v[used].tolist(), [], inv.reshape(-1, 3).tolist())
             uvl = me.uv_layers.new(name='UVMap')
             uvl.data.foreach_set('uv', self.fuv[fs].reshape(-1))
+            if getattr(self, 'uv2', None) is not None:
+                me.uv_layers.new(name='Flow').data.foreach_set('uv', self.uv2[self.f[fs]].astype(F).reshape(-1))
             me.polygons.foreach_set('use_smooth', np.ones(len(fs), bool))
             me.normals_split_custom_set(nor[fs].reshape(-1, 3).tolist())
             ob = bpy.data.objects.new(name, me)
             bpy.context.collection.objects.link(ob)
-            if mat:
-                me.materials.append(mat)
+            use = np.unique(self.tset[fs])
+            for ts in use:
+                me.materials.append(mats[int(ts)])
+            me.polygons.foreach_set('material_index', np.searchsorted(use, self.tset[fs]).astype(np.int32))
             W = self.W[used]
             for bi in np.flatnonzero(W.max(0) > 0):
                 vg = ob.vertex_groups.new(name=self.names[bi])
@@ -596,6 +657,44 @@ class Model:
             export_anim_slide_to_zero=True, export_morph=False)
         json.dump(info, open(os.path.join(OUT, self.name + '.json'), 'w'), indent='\t')
         log(f'exported {path} {os.path.getsize(path) / 1e6:.1f} MB')
+
+
+def sharp_points(v, f, hard, step=.012):
+    """Points along convex creases of the machined parts, for edge wear."""
+    hf = np.flatnonzero(hard)
+    if not len(hf):
+        return np.zeros((0, 3), F)
+    g = f[hf]
+    n = np.cross(v[g[:, 1]] - v[g[:, 0]], v[g[:, 2]] - v[g[:, 0]])
+    n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
+    nb = neighbours(g)
+    out = []
+    for k in range(3):
+        j = nb[:, k]
+        i = np.flatnonzero((j >= 0) & (np.arange(len(g)) < j))
+        cos = (n[i] * n[j[i]]).sum(1)
+        a, b = v[g[i, k]], v[g[i, (k + 1) % 3]]
+        apex = v[g[j[i]]].mean(1)
+        convex = ((apex - a) * n[i]).sum(1) < -1e-5
+        for q in np.flatnonzero((cos < .9) & convex):
+            m = max(2, int(np.linalg.norm(b[q] - a[q]) / step) + 1)
+            t = np.linspace(0, 1, m)[:, None]
+            out.append(a[q] * (1 - t) + b[q] * t)
+    return np.vstack(out).astype(F) if out else np.zeros((0, 3), F)
+
+
+def nearest(pts, P):
+    from mathutils.kdtree import KDTree
+    kd = KDTree(len(pts))
+    for i, p in enumerate(pts.tolist()):
+        kd.insert(p, i)
+    kd.balance()
+    out = sdf.shared(len(P))
+
+    def run(ix):
+        out[ix] = [kd.find(p)[2] for p in P[ix].tolist()]
+    sdf.forked(np.array_split(np.arange(len(P)), 32), run)
+    return out
 
 
 # --- helpers ------------------------------------------------------------------------------
