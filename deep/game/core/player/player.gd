@@ -187,6 +187,15 @@ func _heal(delta: float) -> void:
 	Game.loadout.health = health
 	health_changed.emit(health)
 
+## Raise health to at least this.
+func top_up(to: float) -> void:
+	if not alive:
+		return
+	if health < to:
+		health = to
+		health_changed.emit(health)
+	Game.loadout.health = health
+
 ## Weapons report confirmed hits here, for markers and rumble.
 func report_hit(hit: Hit, killed: bool) -> void:
 	Game.stats.hits += 1
