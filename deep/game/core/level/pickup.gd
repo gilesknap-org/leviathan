@@ -5,6 +5,11 @@ class_name Pickup extends Interactable
 const TITLES := {
 	&"rivets": "Rivets", &"shells": "Shells", &"injector": "Injector", &"flare": "Flare", &"amber": "Red amber",
 }
+const FULL := {
+	&"rivets": "Rivets full", &"shells": "Shells full", &"injector": "Injectors full", &"flare": "Flares full", &"amber": "Red amber full",
+}
+## How long before the same supply is called full again, in seconds.
+const FULL_AGAIN := 60.0
 const AUTO: Array[StringName] = [&"rivets", &"shells", &"injector", &"flare", &"amber"]
 
 signal taken
@@ -19,6 +24,8 @@ signal taken
 @export var objective_on_take := ""
 ## Not placed by a level: skipped by saves.
 var dropped := false
+
+static var _said_full := {}
 
 var _refused := 0.0
 var _model: Node3D
@@ -48,7 +55,8 @@ func _ready() -> void:
 		title = TITLES.get(StringName(kind), "")
 		if kind == "weapon":
 			title = WeaponData.load_id(item).title
-	verb = "Take " + title.to_lower()
+	# "Take Kit's kite", but "Take tuning fork"
+	verb = "Take " + (title if title.get_slice(" ", 0).ends_with("'s") else title.left(1).to_lower() + title.substr(1))
 	_model = PickupModels.make(StringName(kind), item)
 	add_child(_model)
 	if StringName(kind) in AUTO:
@@ -71,6 +79,13 @@ func _physics_process(delta: float) -> void:
 		if player.alive and global_position.distance_to(player.global_position + Vector3.UP * 0.4) < 1.15:
 			if not take(player):
 				_refused = 1.0
+				_say_full()
+
+func _say_full() -> void:
+	var now := Time.get_ticks_msec() * 0.001
+	if now - _said_full.get(kind, -FULL_AGAIN) >= FULL_AGAIN:
+		Game.toast.emit(FULL[StringName(kind)], StringName(kind))
+	_said_full[kind] = now
 
 func _process(delta: float) -> void:
 	if kind == "weapon" and _model:
@@ -84,25 +99,24 @@ func _use(player: Player) -> void:
 func take(player: Player) -> bool:
 	var load_ := Game.loadout
 	var text := title
+	var got := 1
 	match kind:
 		"rivets", "shells":
-			var got := load_.give_ammo(StringName(kind), maxi(1, roundi(amount * (1.0 if dropped else Tuning.value(&"ammo_pickup")))))
-			if got == 0:
-				return false
-			text = "%s  +%d" % [title, got]
+			got = load_.give_ammo(StringName(kind), maxi(1, roundi(amount * (1.0 if dropped else Tuning.value(&"ammo_pickup")))))
 		"injector":
-			if load_.give(&"injectors", amount if amount < 4 else 1, Loadout.MAX_INJECTORS) == 0:
-				return false
+			got = load_.give(&"injectors", amount if amount < 4 else 1, Loadout.MAX_INJECTORS)
 		"flare":
-			if load_.give(&"flares", mini(amount, 3), Loadout.MAX_FLARES) == 0:
-				return false
+			got = load_.give(&"flares", mini(amount, 3), Loadout.MAX_FLARES)
 		"amber":
-			load_.give(&"amber", amount if amount < 10 else 1, 999)
-			text = "%s  +%d" % [title, amount if amount < 10 else 1]
+			got = load_.give(&"amber", amount if amount < 10 else 1, 999)
 		"weapon":
 			_take_weapon(player)
 		"key":
 			load_.give_key(item)
+	if got == 0:
+		return false
+	if StringName(kind) in AUTO:
+		text = "%s  +%d" % [title, got]
 	Sfx.play(StringName("pickup_" + kind), global_position)
 	Settings.rumble(0.2, 0.0, 0.06)
 	Game.item_taken.emit(StringName(kind) if kind != "weapon" else item, text)

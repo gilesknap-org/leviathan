@@ -228,8 +228,8 @@ def east(L):
     drive(L, way, 6.4, ("mine_set_steel",), scale=1.35, first=3.0); services(L, way, 2.0, 2.3)
     L.piece("sign_no_flame", 39.5, 1.7, 20.2, 90, collide=False); L.piece("crate_stack", 41.0, 0, 21.0, -90); L.piece("gas_bottles", 47.2, 0, 22.0, -90); L.piece("barrel_group", 43.6, 0, 23.0, 5); L.piece("ammo_box", 44.6, 0, 22.9, 10, collide=False); L.piece("ammo_box", 45.6, 0, 17.0, 170, collide=False); L.piece("noticeboard", 45.9, 1.8, 16.45, 180, collide=False); L.piece("cable_bundle", 43.0, 0, 20.4, 40, collide=False); L.piece("string_lights", 42, 3.3, 20, 0, collide=False)
     ground(L, sets.survey_camp, 54.0, -2, 7.4, 30); ground(L, drill_crew, 67.0, -2, 1.2, 200); ground(L, welding, 56.6, -2, -7.6, 160); ground(L, sets.fallen, 50.6, -2, -5.0, 60, big="boulder"); ground(L, growth, 73.2, -2, -8.0, -60); ground(L, growth, 62.6, -2, -10.0, 180, big=False); ground(L, tubs, 60.6, -2, 7.6, 5)
-    L.piece("amber_tank", 73.2, -2, -4.6, -90); ground(L, island, 58.8, -2, -3.8, 100, seed=11); ground(L, island, 63.0, 4.5, -17.0, 20, seed=13); L.light("spot", 58.0, 4.6, -1.0, -120, -62, energy=11, reach=12, angle=54, color="ffd8a0", shadow="off"); L.light("fill", 66, 2.6, 0.0, reach=11, energy=1.6, color="9cc0e0"); L.light("fill", 66, 8.0, -19.5, reach=11, energy=1.6, color="9cc0e0")
-    ground(L, sets.half_done, 84.4, 1, 1.0, -90); ground(L, shift_end, 84.4, 1, -5.4, -90); ground(L, sets.tea_break, 76.6, 1, -8.4, 80, lamp=False); ground(L, sets.fallen, 84.6, 1, -13.0, 60); L.piece("amber_tank", 76.0, 1, -15.0, 180)
+    L.piece("amber_tank", 73.2, -2, -4.6, -90); ground(L, island, 63.0, 4.5, -17.0, 20, seed=13); L.light("spot", 58.0, 4.6, -1.0, -120, -62, energy=11, reach=12, angle=54, color="ffd8a0", shadow="off"); L.light("fill", 66, 2.6, 0.0, reach=13, energy=3.0, color="9cc0e0"); L.light("fill", 66, 8.0, -19.5, reach=11, energy=1.6, color="9cc0e0")
+    ground(L, sets.half_done, 84.4, 1, 1.0, -90); ground(L, shift_end, 84.4, 1, -5.4, -90); ground(L, sets.tea_break, 76.6, 1, -8.4, 80, lamp=False); L.piece("amber_tank", 76.0, 1, -15.0, 180)
     ground(L, sets.survey_camp, 75.4, 4.5, -23.0, 190); ground(L, drill_crew, 60.6, 4.5, -25.0, 180); ground(L, sets.fallen, 50.6, 4.5, -14.6, 60); ground(L, growth, 81.4, 4.5, -25.0, 200, big=False); ground(L, sets.tea_break, 56.4, 4.5, -13.9, 0, lamp=False)
     for x, yaw in ((67.4, 8), (68.9, -5)):
         L.piece("body_bag", x, 4.5, -25.2, yaw); L.pieces[-1]["drop"] = True
@@ -246,7 +246,7 @@ def timber(L):
     ground(L, nook, -36.9, 0, 40.6, -90); ground(L, nook, -44.6, 0, 49.1, 0); ground(L, nook, -50.0, 0, 37.2, 0); ground(L, nook, -51.1, 0, 45.4, 90); ground(L, nook, -39.1, 0, 29.4, 90)
     ground(L, nook, -44.0, 5.4, 26.1, 0); ground(L, nook, -55.6, 5.4, 26.2, 0); ground(L, nook, -51.1, 5.4, 31.4, 90); ground(L, sets.resting, -38.2, 5.4, 34.0, 90)
     ground(L, timbering, -70.2, 0, 25.0, 180); ground(L, sets.tea_break, -72.0, 0, 34.4, 30); ground(L, sets.half_done, -79.6, 0, 37.6, 90); ground(L, shift_end, -80.2, 0, 42.0, 90); ground(L, tubs, -76.0, 0, 50.0, 0, full=1)
-    ground(L, sets.stores, -62.4, 0, 32.0, -90, seed=5); ground(L, welding, -68.0, 0, 35.0, 200); ground(L, sets.fallen, -79.6, 0, 48.6, 60, big="boulder"); ground(L, board, -62.0, 0, 41.4, -90)
+    ground(L, sets.stores, -62.4, 0, 32.0, -90, seed=5); ground(L, welding, -67.4, 0, 30.2, 200); ground(L, sets.fallen, -79.6, 0, 48.6, 60, big="boulder"); ground(L, board, -62.0, 0, 41.4, -90)
     for a, b in (((-66, 6.6, 33), (-78.4, 6.8, 33)), ((-66, 6.8, 40), (-78.4, 6.6, 42)), ((-66.4, 6.4, 37), (-71, 9.4, 37))):
         L.cable(a, b, sag=0.8)
     L.piece("washing_line", -78.3, 7.2, 33.6, 90, collide=False); L.piece("tarp_hanging", -66.6, 5.2, 28.6, 90, collide=False); L.piece("tarp_hanging", -73.4, 5.2, 26.2, 0, collide=False)

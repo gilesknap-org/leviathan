@@ -13,13 +13,22 @@ enum State { IDLE, SEARCH, HUNT, ATTACK, RECOVER, STAGGER, SPECIAL, DEAD }
 const GRAVITY := 22.0
 const PARASITE := &"parasite"
 const WARDEN := &"warden"
+## How much faster than drawn a creature gets up from the floor.
+const GET_UP := 1.5
+## The grapple as it is found; a stronger one yanks harder in proportion.
+const HOOK_FORCE := 10.0
 
 @export var id := &"enemy"
 @export var faction := PARASITE
 ## Walk between the Marker3D children of this node while idle.
 @export var patrol: Node3D
 ## Stands motionless until it notices something. Good for corpses that are not.
-@export var dormant := false
+@export var dormant := false:
+	set(on):
+		var was := dormant
+		dormant = on
+		if was and not on and _lying:
+			_get_up()
 
 var max_health := 50.0
 var walk_speed := 1.6
@@ -44,6 +53,8 @@ var gib_count := 6
 var death_clips: Array[StringName] = [&"death_a", &"death_b"]
 ## Part name to damage it takes before coming off.
 var breakable_parts := {}
+## Parts that come off whole: part name to the name of its own mesh.
+var loose_parts := {}
 
 var health := 50.0
 var alive := true
@@ -85,6 +96,8 @@ var _stuck := 0.0
 var _gain_time := 0.0
 var _gain_from := Vector3.ZERO
 var _over := Vector3.INF
+var _lying := false
+var _rising := 0.0
 
 func _init() -> void:
 	collision_layer = Layers.ENEMY
@@ -127,7 +140,9 @@ func _ready() -> void:
 	senses.setup(self)
 	_slot = randf() * TAU
 	_ready_more()
-	if dormant:
+	if dormant and model.has_clip(&"lie"):
+		_lie_down()
+	elif dormant:
 		model.play(&"spawn", 0.001)
 		model.freeze(true)
 
@@ -168,6 +183,11 @@ func _physics_process(delta: float) -> void:
 	_tick_burn(delta)
 	senses.tick(delta)
 	var wish := Vector3.ZERO
+	if _rising > 0.0:
+		_rising -= delta
+		state_time = 0.0
+		_locomote(wish, delta)
+		return
 	match state:
 		State.IDLE: wish = _tick_idle(delta)
 		State.SEARCH: wish = _tick_search(delta)
@@ -251,7 +271,8 @@ func heard(at: Vector3, source: Node, clarity: float) -> void:
 	_search_wait = 1.5
 	if state != State.SEARCH:
 		_to(State.SEARCH)
-		model.play(&"alert")
+		if _rising <= 0.0:
+			model.play(&"alert")
 		speak(&"notice")
 
 ## Become certain of a hostile and tell friends.
@@ -266,7 +287,8 @@ func alert(at: Vector3, tell := true) -> void:
 	_to(State.HUNT)
 	_reaction = _tune(&"reaction") * randf_range(0.8, 1.4)
 	_set_fighting(true)
-	model.play(&"alert")
+	if _rising <= 0.0:
+		model.play(&"alert")
 	speak(&"alert")
 	alerted.emit(self)
 	if not tell:
@@ -284,10 +306,29 @@ func told(at: Vector3, delay: float) -> void:
 		alert(at, false)
 
 func wake() -> void:
-	if dormant:
-		dormant = false
+	if not dormant:
+		return
+	var lay := _lying
+	dormant = false
+	if not lay:
 		model.freeze(false)
 		model.play(&"spawn")
+
+## On the floor it is in nobody's way.
+func _lie_down() -> void:
+	_lying = true
+	collision_layer = 0
+	model.hold(&"lie")
+
+func _get_up() -> void:
+	_lying = false
+	collision_layer = Layers.ENEMY
+	_rising = model.length(&"spawn") / GET_UP
+	model.play(&"spawn", GET_UP)
+
+## Just let in by an encounter.
+func arrive() -> void:
+	model.play(&"spawn")
 
 func _set_fighting(on: bool) -> void:
 	if on == _fighting:
@@ -429,7 +470,7 @@ func _tick_attack(delta: float) -> Vector3:
 			# Reach for where the target will be, no further than this attack can. The direction
 			# was settled earlier, so stepping aside works and backing straight off does not.
 			var ahead := (_predict(a.lunge_time) - global_position).dot(forward())
-			_lunge_speed = clampf((ahead - a.reach * 0.5) / maxf(a.lunge_time - 0.05, 0.05), 0.0, a.lunge)
+			_lunge_speed = clampf((ahead - maxf(a.reach * 0.5, body_radius * 1.7)) / maxf(a.lunge_time - 0.05, 0.05), 0.0, a.lunge)
 		return forward() * maxf(_lunge_speed, 0.0)
 	return Vector3.ZERO
 
@@ -453,16 +494,18 @@ func _strike(a: Attack) -> void:
 	for node: Node3D in get_tree().get_nodes_in_group(&"combatant"):
 		if node == self or _struck.has(node) or not node.targetable() or not hostile_to(node):
 			continue
-		var to := node.global_position - global_position
-		var gap := Vector2(to.x, to.z).length()
-		if gap > a.reach + node.aim_radius() or to.y > a.height or to.y < -1.6:
-			continue
-		if gap > 0.6 and forward().dot(Vector3(to.x, 0, to.z).normalized()) < cos(deg_to_rad(a.arc * 0.5)):
-			continue
-		if not senses.clear_to(node):
+		if not _touches(a, node) or not senses.clear_to(node):
 			continue
 		_struck[node] = true
 		deal(node, a)
+
+## Whether a blow that lands now would land on `node`.
+func _touches(a: Attack, node: Node3D) -> bool:
+	var to := node.global_position - global_position
+	var gap := Vector2(to.x, to.z).length()
+	if gap > a.reach + node.aim_radius() or to.y > a.height or to.y < -1.6:
+		return false
+	return gap <= 0.6 or forward().dot(Vector3(to.x, 0, to.z).normalized()) >= cos(deg_to_rad(a.arc * 0.5))
 
 func deal(node: Node3D, a: Attack) -> void:
 	var dir := (node.global_position - global_position).normalized()
@@ -648,7 +691,7 @@ func hook_point() -> Vector3:
 func hooked(hit: Hit) -> void:
 	take_hit(hit)
 	if alive:
-		_knock = hit.direction * Vector3(1, 0, 1) * 13.0
+		_knock = hit.direction * Vector3(1, 0, 1) * 13.0 * hit.force / HOOK_FORCE
 		velocity.y = 4.5
 		floor_snap_length = 0.0
 		stagger()
@@ -715,7 +758,7 @@ func _react(hit: Hit, damage: float) -> void:
 		speak(&"hurt")
 
 func stagger() -> void:
-	if not alive or state == State.STAGGER and state_time < 0.4:
+	if not alive or _rising > 0.0 or state == State.STAGGER and state_time < 0.4:
 		return
 	_poise = 0.0
 	_cooldowns[&"any"] = 0.0
@@ -787,8 +830,12 @@ func _dying(_hit: Hit) -> void:
 	pass
 
 ## Whether the body falls by physics or by its death clip.
-func goes_limp() -> bool:
+func goes_limp(_hit: Hit) -> bool:
 	return true
+
+func death_clip(hit: Hit) -> StringName:
+	var forwards := forward().dot(hit.direction) > 0.0
+	return death_clips[1 if forwards and death_clips.size() > 1 and model.has_clip(death_clips[1]) else 0]
 
 func _overkill(hit: Hit) -> bool:
 	return mass < 0.6 and hit.kind in [&"pellet", &"blast"] or hit.kind == &"blast" and hit.damage > max_health * 0.6

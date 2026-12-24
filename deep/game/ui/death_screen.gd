@@ -5,12 +5,12 @@ var hit: Hit
 
 # Killer or damage kind: [what happened, what to do about it].
 const LESSONS := {
-	skitter = ["A skitter opened you up.", "They crouch before they leap. Step aside, or shoot the sac while they gather."],
+	skitter = ["A skitter opened you up.", "It crouches before it leaps. Step aside or shoot the sac as it crouches."],
 	host = ["A host caught you.", "The arm goes back before the swing. Dash through it, then put rivets in the glowing sac."],
-	spitter = ["A spitter found its range.", "It swells before it spits. Keep moving across it, and burst the throat."],
+	spitter = ["A spitter found its range.", "It swells before it spits. Move sideways and shoot the throat."],
 	stalker = ["Something heard you.", "It has no eyes. Crouch, stand still, or throw a flare and let it hunt the noise."],
 	warden = ["A warden ran you down.", "Bait the charge into a wall. The back plates are open while it is stunned."],
-	foreman = ["The Foreman put you to work.", "Listen for the saw. Tear the plates loose with the grapple, then use the opening."],
+	foreman = ["The Foreman put you to work.", "Listen for the saw. Pull the plates off with the grapple. Shoot the gap."],
 	brood = ["The brood took you in.", "Burst the sacs first. She has to stop to grow more."],
 	acid = ["The acid did it.", "It lingers. Do not fight standing in it."],
 	fall = ["It was the drop.", "Your lamp reaches further than your legs do."],
@@ -42,11 +42,11 @@ func _build() -> void:
 	advice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(advice)
 	box.add_child(space(54))
-	var again := button("Get up", _again, true, 32)
+	var again := button("Retry from checkpoint", _again, true, 32)
 	again.size_flags_horizontal = SIZE_SHRINK_BEGIN
 	again.custom_minimum_size.x = 420
 	box.add_child(again)
-	var leave := button("Leave to title", func() -> void:
+	var leave := button("Return to title screen", func() -> void:
 		close()
 		Game.to_title())
 	leave.size_flags_horizontal = SIZE_SHRINK_BEGIN

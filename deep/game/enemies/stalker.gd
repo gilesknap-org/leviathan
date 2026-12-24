@@ -33,8 +33,8 @@ func _configure() -> void:
 	senses.feel = FEEL
 	senses.hearing = 1.45
 	senses.sight = 30.0
-	_swipe = Attack.make({clip = &"attack_a", damage = 20.0, far = 2.4, reach = 2.5, arc = 130.0, windup = 0.44, second = 0.38, recovery = 0.55, cooldown = 0.9, force = 6.0,
-		lunge = 6.0, lunge_time = 0.18, tracking = 0.6})
+	_swipe = Attack.make({clip = &"attack_a", damage = 20.0, far = 2.4, reach = 1.9, arc = 130.0, windup = 0.44, second = 0.38, recovery = 0.55, cooldown = 0.9, force = 6.0,
+		lunge = 9.0, lunge_time = 0.2, tracking = 0.6})
 	_lunge = Attack.make({clip = &"attack_b", damage = 34.0, near = 3.0, far = 8.5, reach = 1.9, arc = 100.0, windup = 0.8, active = 0.12, recovery = 1.05, cooldown = 1.8,
 		force = 11.0, lunge = 24.0, lunge_time = 0.32, tracking = 0.62, sound = &"stalker_lunge_tell"})
 	attacks = [_swipe, _lunge]

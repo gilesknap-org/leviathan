@@ -191,7 +191,7 @@ func _bring(id: StringName) -> void:
 		e.call(&"mount", spot.global_position, spot.global_basis.y.normalized())
 	e.reset_physics_interpolation()
 	_adopt(e)
-	e.model.play(&"spawn")
+	e.arrive()
 	if hunting:
 		_point_at_player(e, 0.25)
 

@@ -9,7 +9,7 @@ func _build() -> void:
 	menu.offset_right = 900
 	menu.offset_top = 210
 	add_child(menu)
-	menu.add_child(heading("How dark?", "New game"))
+	menu.add_child(heading("Choose difficulty", "New game"))
 	menu.add_child(space(40))
 	var chosen: Button
 	for i in Tuning.NAMES.size():
@@ -26,6 +26,6 @@ func _build() -> void:
 
 func _begin(difficulty: int) -> void:
 	if SaveFile.read().level:
-		confirm("This replaces the game you have.", "Start again", Game.new_game.bind(difficulty))
+		confirm("Start a new game? This replaces your saved game.", "Start again", Game.new_game.bind(difficulty))
 	else:
 		Game.new_game(difficulty)

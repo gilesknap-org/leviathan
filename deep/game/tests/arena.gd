@@ -152,6 +152,8 @@ func spawn(id: StringName, at := Vector3.INF, awake := true) -> Enemy:
 		push_warning("No enemy %s" % id)
 		return null
 	var e: Enemy = (load(path) as PackedScene).instantiate()
+	if e is Brood:
+		(e as Brood).perches = _perches()
 	add_child(e)
 	if at == Vector3.INF:
 		at = entrances[_rng.randi() % entrances.size()].position + Vector3(_rng.randf_range(-1, 1), 0.05, _rng.randf_range(-1, 1))
@@ -160,6 +162,18 @@ func spawn(id: StringName, at := Vector3.INF, awake := true) -> Enemy:
 	if awake:
 		e.told(player.global_position, 0.3)
 	return e
+
+## Where a brood mother may move to.
+func _perches() -> Node3D:
+	if not has_node("Perches"):
+		var all := Node3D.new()
+		all.name = "Perches"
+		add_child(all)
+		for spot: Vector3 in [Vector3(9.5, 0.05, -2), Vector3(-9, 0.05, -1), Vector3(0, 0.05, 11), Vector3(0, 0.05, -10)]:
+			var mark := Marker3D.new()
+			mark.position = spot
+			all.add_child(mark)
+	return get_node("Perches")
 
 func living() -> int:
 	return get_tree().get_nodes_in_group(&"enemy").filter(func(e: Enemy) -> bool: return e.alive).size()

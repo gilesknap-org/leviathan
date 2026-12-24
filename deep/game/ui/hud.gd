@@ -8,6 +8,7 @@ var vitals := Vitals.new()
 var screen := ScreenFx.new()
 var prompt := PromptLabel.new()
 var wheel := WeaponWheel.new()
+var hints := Hints.new()
 
 var _root := Control.new()
 var _place := VBoxContainer.new()
@@ -45,12 +46,18 @@ func _ready() -> void:
 	prompt.offset_bottom = 96
 	prompt.alignment = BoxContainer.ALIGNMENT_CENTER
 	_root.add_child(prompt)
+	hints.setup(player)
+	_root.add_child(hints)
 	_build_notices()
 	player.interact.focus_changed.connect(_on_focus)
 	player.sensed.connect(func(_p: Vector3, _d: float) -> void: _show_objective(3.5))
 	player.control_changed.connect(_on_control)
 	Game.item_taken.connect(func(icon: StringName, text: String) -> void: notice(text, _tint(icon)))
-	Game.toast.connect(func(text: String, _icon: StringName) -> void: notice(text))
+	Game.toast.connect(func(text: String, icon: StringName) -> void:
+		if icon == &"warning":
+			notice(text, Look.AMBER, 7.0)
+		else:
+			notice(text))
 	Game.objective_changed.connect(func(_t: String) -> void: _show_objective(5.0))
 	Game.checkpoint_reached.connect(func() -> void: notice("Progress saved", Look.DIM))
 	Game.secret_found.connect(func(title: String, found: int, total: int) -> void:
@@ -151,7 +158,7 @@ func _build_notices() -> void:
 	_place.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_place)
 
-func notice(text: String, color := Look.BONE) -> void:
+func notice(text: String, color := Look.BONE, time := 2.8) -> void:
 	var l := Look.label(text, 21, color, &"SemiBold")
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	l.add_theme_color_override(&"font_shadow_color", Color(0, 0, 0, 0.75))
@@ -161,7 +168,7 @@ func notice(text: String, color := Look.BONE) -> void:
 		_notices.get_child(0).queue_free()
 	var tween := l.create_tween()
 	tween.tween_property(l, "modulate:a", 1.0, 0.15)
-	tween.tween_interval(2.8)
+	tween.tween_interval(time)
 	tween.tween_property(l, "modulate:a", 0.0, 0.6)
 	tween.tween_callback(l.queue_free)
 

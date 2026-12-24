@@ -5,6 +5,7 @@ extends SceneTree
 #   <id>.tscn  the level: everything above plus lights, water, decals, effects and gameplay nodes
 
 const FAR_KIT := 95.0
+const WALK_ROUND := ["table_mess"]
 
 var id: String
 var dir: String
@@ -242,6 +243,15 @@ func _navigation() -> void:
 		for c: Array in q.corners:
 			corners.append(Vector3(c[0], 0, c[1]))
 		source.add_projected_obstruction(corners, q.y - 1.0, q.height + 1.0, true)
+	# Everyone walks round these: a path over the top gets a person caught between bench and table
+	for batch: Dictionary in data.kit:
+		if batch.mesh in WALK_ROUND:
+			var size: AABB = (load("res://world/kit/%s.res" % batch.mesh) as Mesh).get_aabb()
+			for a: Array in batch.xf:
+				var foot := PackedVector3Array()
+				for c: Vector2 in [Vector2.ZERO, Vector2(1, 0), Vector2.ONE, Vector2(0, 1)]:
+					foot.append(_xf(a) * (size.position + Vector3(size.size.x * c.x, 0, size.size.z * c.y)))
+				source.add_projected_obstruction(foot, _xf(a).origin.y - 0.2, size.size.y + 0.6, false)
 	NavigationServer3D.bake_from_source_geometry_data(nav, source)
 	ResourceSaver.save(nav, folder + "nav.res", ResourceSaver.FLAG_COMPRESS)
 	print("navigation: %d polygons" % nav.get_polygon_count())

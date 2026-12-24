@@ -62,7 +62,7 @@ func _on_flag(id: StringName, value: Variant) -> void:
 		while Game.in_combat():
 			await get_tree().create_timer(0.5, false).timeout
 		await Story.cutscene(&"cs_lab")
-		Game.set_objective("Take her tuning fork")
+		Game.set_objective("Take Vance's tuning fork")
 	elif id == &"l3_in_lab" and not Game.flag(&"puzzle_cards"):
 		Game.set_objective("Read Vance's word cards")
 	elif id == &"puzzle_cards" and not Game.flag(&"l3_found"):
