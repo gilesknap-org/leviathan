@@ -14,9 +14,11 @@ var _perch_index := 0
 var _moving := false
 
 func _configure() -> void:
+	voice_pitch = 0.76
+	voice_carry = 1.6
 	id = &"brood"
 	title = "The Brood Mother"
-	max_health = 2600.0
+	max_health = 1500.0
 	walk_speed = 0.0
 	run_speed = 0.0
 	turn_speed = 62.0
@@ -29,12 +31,12 @@ func _configure() -> void:
 	senses.sight = 90.0
 	senses.angle = 360.0
 	senses.memory = 600.0
-	breakable_parts = {&"sac_1": 90.0, &"sac_2": 90.0, &"sac_3": 90.0, &"sac_4": 90.0}
+	breakable_parts = {&"sac_1": 48.0, &"sac_2": 48.0, &"sac_3": 48.0, &"sac_4": 48.0}
 	_sweep = Attack.make({clip = &"attack_a", damage = 28.0, far = 7.5, reach = 8.5, arc = 130.0, windup = 1.0, recovery = 0.7, cooldown = 1.5, force = 13.0, height = 0.9,
 		tracking = 0.5, needs_token = false, sound = &"brood_sweep_tell", weight = 2.0})
-	_slam = Attack.make({clip = &"attack_b", damage = 42.0, far = 10.0, reach = 10.5, arc = 24.0, windup = 1.2, recovery = 1.0, cooldown = 2.6, force = 12.0, height = 3.0,
+	_slam = Attack.make({clip = &"attack_b", damage = 36.0, far = 10.0, reach = 10.5, arc = 24.0, windup = 1.2, recovery = 1.0, cooldown = 2.6, force = 12.0, height = 3.0,
 		tracking = 0.62, needs_token = false, sound = &"brood_slam_tell", weight = 2.0})
-	_spew = Attack.make({clip = &"spit", damage = 15.0, near = 6.0, far = 40.0, windup = 1.15, active = 0.0, recovery = 0.7, cooldown = 4.0, tracking = 1.0,
+	_spew = Attack.make({clip = &"spit", damage = 12.0, near = 6.0, far = 40.0, windup = 1.15, active = 0.0, recovery = 0.7, cooldown = 4.6, tracking = 1.0,
 		needs_token = false, sound = &"brood_spew_tell"})
 	attacks = [_sweep, _slam]
 
@@ -66,14 +68,14 @@ func _strike(a: Attack) -> void:
 			if senses.target is CharacterBody3D:
 				to += (senses.target as CharacterBody3D).velocity * Vector3(1, 0, 1) * 0.6 * _tune(&"lead")
 			Spit.lob(eye_position() + forward() * 1.6, to, self, 14.0).damage = _spew.damage
-		Sfx.play(&"spitter_spit", eye_position(), 5.0)
+		voice(&"spitter_spit", eye_position(), 5.0)
 		return
 	if a == _slam and not _struck.has(self):
 		_struck[self] = true
 		var at := global_position + forward() * 6.0
 		Fx.shake(0.8, at, 30.0)
 		Fx.rumble_at(at, 0.5, 1.0, 0.3, 24.0)
-		Sfx.play(&"brood_slam", at, 6.0)
+		voice(&"brood_slam", at, 6.0)
 		for i in 5:
 			Fx.burst(&"dust", global_position + forward() * (2.5 + i * 1.8) + Vector3.UP * 0.1, Vector3.UP, 1.6)
 		if phase >= 3:

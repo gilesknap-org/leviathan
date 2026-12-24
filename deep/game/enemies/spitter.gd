@@ -91,12 +91,12 @@ func _strike(a: Attack) -> void:
 		return
 	var from := mouth()
 	var to := senses.target.global_position + Vector3.UP * 0.3 if senses.visible else senses.last_known
-	var time := clampf(from.distance_to(to) / 13.0, 0.5, 1.5)
+	var time := clampf(from.distance_to(to) / 17.0, 0.45, 1.5)
 	if senses.target is CharacterBody3D:
 		to += (senses.target as CharacterBody3D).velocity * Vector3(1, 0, 1) * time * _tune(&"lead") * 0.85
 	var off := lerpf(1.6, 0.3, _tune(&"lead"))
 	to += Vector3(randf_range(-off, off), 0, randf_range(-off, off))
-	Spit.lob(from, to, self).damage = _spit.damage
+	Spit.lob(from, to, self, 17.0).damage = _spit.damage
 	Sfx.play(&"spitter_spit", from, 2.0)
 	Fx.burst(&"acid", from, forward(), 0.5)
 

@@ -10,6 +10,5 @@ static func add(body: Enemy) -> void:
 	while _bodies.size() > LIMIT:
 		var old: Enemy = _bodies.pop_front().get_ref()
 		if old and old.is_inside_tree():
-			var tween := old.create_tween()
-			tween.tween_property(old.model, "position:y", -1.2, 2.5).set_delay(0.5)
-			tween.tween_callback(old.queue_free)
+			old.model.sink()
+			old.create_tween().tween_callback(old.queue_free).set_delay(2.6)

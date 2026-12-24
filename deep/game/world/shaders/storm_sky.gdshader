@@ -15,7 +15,7 @@ void sky() {
 	float m = max(dot(d, normalize(moon_dir)), 0.0);
 	vec3 col = mix(high, low, cloud * 0.8);
 	col += moon_color * (pow(m, 14.0) * 0.16 + pow(m, 90.0) * 0.4) * (1.0 - cloud * 0.75);
-	col += moon_color * smoothstep(0.9993, 0.9996, m) * 0.7 * (1.0 - cloud);
+	col += moon_color * smoothstep(0.9989, 0.9999, m) * 0.9 * (1.0 - cloud);
 	col += vec3(0.6, 0.7, 0.9) * flash * (0.25 + cloud * 0.9) * (0.4 + 0.6 * pow(max(dot(d, vec3(-0.5, 0.3, -0.8)), 0.0), 2.0));
 	col = mix(vec3(0.02, 0.03, 0.04) + flash * 0.05, col, smoothstep(-0.02, 0.22, d.y));
 	COLOR = col;

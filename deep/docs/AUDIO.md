@@ -124,14 +124,14 @@ and an audio-text model's opinion. Someone with ears and headphones should go th
 | `warden_footstep` | 5 | 0.5 to 1.0 | -13.8 |  | 40 | -3 | Slow stone weight. |
 | `warden_charge` | 3 | 3.0 | -10.1 |  | 80 | +0 | Tell: 0.6 s of drawn breath and grinding, then a bellow and gallop to 2.6 s. |
 | `warden_song` | 3 | 13.4 to 15.5 | -11.5 |  | 120 | -4 | 8 to 9 s, beautiful. 1 and 2 hold parts of the motif, 3 the whole first phrase (D A Bb A F). |
-| `foreman_idle` | 3 | 2.6 | -14.0 |  | 45 | -4 | Engine note, valve, a muttered groan on the speaker. |
-| `foreman_alert` | 2 | 2.9 to 3.7 | -10.5 |  | 90 | +0 | Shift horn and roar. |
-| `foreman_attack` | 4 | 0.9 | -9.6 |  | 60 | +0 | Hydraulic swing with a shout. |
-| `foreman_hurt` | 3 | 0.8 | -9.7 |  | 60 | +0 | Plate buckles, feedback bark. |
-| `foreman_death` | 1 | 7.9 | -13.8 |  | 120 | +0 | 7 s: roar, engine races and dies, the suit falls at 4.0 s. |
+| `foreman_idle` | 3 | 2.6 | -14.7 |  | 45 | -4 | Engine note, valve, a muttered groan on the speaker. |
+| `foreman_alert` | 2 | 2.9 | -10.8 |  | 90 | +0 | Shift horn and roar. |
+| `foreman_attack` | 4 | 0.9 | -9.8 |  | 60 | +0 | Hydraulic swing with a shout. |
+| `foreman_hurt` | 3 | 0.7 | -9.8 |  | 60 | +0 | Plate buckles, feedback bark. |
+| `foreman_death` | 1 | 7.9 | -14.2 |  | 120 | +0 | 7 s: roar, engine races and dies, the suit falls at 4.0 s. |
 | `foreman_step` | 5 | 0.6 to 0.9 | -15.4 |  | 70 | +0 | Exosuit foot: hydraulic sigh, slam, loose plates. |
 | `foreman_footstep` | 5 | 0.6 to 0.9 | -14.8 |  | 70 | +0 | Same as foreman_step, so either name works. |
-| `foreman_saw` | 1 | 3.0 | -8.6 | loop | 60 | -3 | 3 s loop: cutter disc under load. |
+| `foreman_saw` | 1 | 3.0 | -10.7 | loop | 60 | -3 | 3 s loop: cutter disc under load. |
 | `brood_idle` | 3 | 5.0 | -12.2 |  | 70 | -4 | Vast wet breath with small things moving in it. |
 | `brood_alert` | 2 | 3.8 | -10.9 |  | 100 | +0 | Rising many-throated call. |
 | `brood_attack` | 4 | 1.2 to 1.7 | -9.7 |  | 70 | +0 | Snap and lash. |
@@ -162,7 +162,7 @@ and an audio-text model's opinion. Someone with ears and headphones should go th
 | `pipe_burst` | 3 | 1.8 | -12.8 |  | 50 | +0 | Rivets go, then a jet of steam. |
 | `steam` | 1 | 5.0 | -12.2 | loop | 25 | -10 | 5 s loop of leaking steam. |
 | `drip` | 6 | 2.2 | -15.3 |  | 14 | -10 | Single drops into standing water, each with its own cavity. |
-| `metal_groan` | 5 | 5.9 to 8.0 | -14.1 |  | 60 | -4 | Hull under load, 3 to 4 s. Good at random in level 1. |
+| `metal_groan` | 5 | 5.9 to 6.9 | -14.3 |  | 60 | -4 | Hull under load, 3 to 4 s. Good at random in level 1. |
 | `distant_knock` | 4 | 4.0 to 5.1 | -16.0 |  | not positional | -6 | Something hits a pipe a long way off, three times, not quite evenly. |
 | `rockfall` | 3 | 5.1 | -13.2 |  | 70 | +0 | Slab lets go, tumbles, gravel runs on. 3.5 s. |
 | `explosion` | 4 | 3.6 | -10.9 |  | 120 | +0 | Barrel or gas. 3 s. |
@@ -178,3 +178,42 @@ and an audio-text model's opinion. Someone with ears and headphones should go th
 | `secret` | 1 | 5.0 | -11.2 |  | not positional | -5 | 4.5 s. The motif's first phrase, D A Bb A F, on glass. |
 | `objective` | 1 | 2.6 | -13.0 |  | not positional | -7 | 1.8 s. Two low prepared notes, D then F. |
 | `thunder` | 4 | 9.0 | -13.5 |  | not positional | -2 | 6 to 8 s. 1 and 3 close with a crack, 2 and 4 far. |
+
+## Ambience
+
+| Name | Seconds | LUFS | Loop | Tempo | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `amb_body` | 72.0 | -30.0 | loop |  | Inside. Wet walls sliding, slow lungs, fluid finding its way down. No heartbeat: the thump is that. Level 4. |
+| `amb_cistern` | 72.0 | -30.1 | loop |  | Still luminous water in a vast room. The air draws in and out once every eighteen seconds. Level 3. |
+| `amb_heart` | 72.0 | -30.1 | loop |  | The heart chamber: blood going by like a river behind the wall, a held low D in the bone, the rig's current. Level 5. |
+| `amb_mine` | 72.0 | -30.1 | loop |  | Wide dark rock, air moving, grit falling, machinery that never quite stops far below. Level 2. |
+| `amb_shaft` | 72.0 | -30.1 | loop |  | Wind climbing a deep bore: the shaft sings a slow uncertain fifth, cables tick, drops fall a long way. |
+| `amb_station` | 72.0 | -30.1 | loop |  | Dead mains hum, tired ventilation, cooling metal, one failing lamp, drips. Level 1 inside. |
+| `amb_storm` | 72.0 | -30.1 | loop |  | Rain on rock and steel, gusts, surf below, thunder a long way off. Outside in level 1. |
+
+## Music
+
+| Name | Seconds | LUFS | Loop | Tempo | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `boss_brood` | 72.0 | -17.6 | loop | 160 bpm felt in two, 4/4, 6 bars per thump, 48 bars | The Brood Mother. Running drums, a choir that never breathes in, the motif bent into a tritone. |
+| `boss_foreman` | 72.0 | -17.6 | loop | 133.33 bpm, 5/4, 4 bars per thump, 32 bars | The Foreman. Five beats, anvils, a shift horn in the second half of each phrase. |
+| `cisterns_calm` | 72.0 | -22.6 | loop | 80 bpm, 12/8, 3 bars per thump, 24 bars | Glass triplets like light off water, breath, a long way down. Motif's first phrase twice on glass, once in a warden's voice. |
+| `cisterns_combat` | 72.0 | -18.1 | loop | 80 bpm, 12/8, 3 bars per thump, 24 bars | Tribal 12/8: running toms, splashed backbeat, bowed triplets. |
+| `cisterns_tense` | 72.0 | -20.5 | loop | 80 bpm, 12/8, 3 bars per thump, 24 bars | Tuned drops and soft skin drums in triplets under a tremolo. |
+| `death_sting` | 8.5 | -19.1 |  |  | You died. The three notes, too low. |
+| `ending` | 122.0 | -21.0 |  | 80 bpm, starts on a thump | 0 s alone at the piano, 27 s she breathes and the strings enter, 54 s the tune in D major, 72 s out into the air, 99 s she looks back and dives, last note at 116 s. |
+| `engine_calm` | 72.0 | -22.5 | loop | 120 bpm, 6/4, 3 bars per thump, 24 bars | The whole motif in low strings over real chords: grief with a purpose. |
+| `engine_combat` | 72.0 | -18.1 | loop | 120 bpm, 6/4, 3 bars per thump, 24 bars | Full drums, driven strings, and the motif on top. |
+| `engine_tense` | 72.0 | -20.5 | loop | 120 bpm, 6/4, 3 bars per thump, 24 bars | The motif's first notes become a motor in the bows. |
+| `fever_calm` | 72.0 | -22.6 | loop | 93.33 bpm, 7/4, 2 bars per thump, 16 bars | Breath in, breath out, a choir that slides off its notes. The motif comes back wrong. |
+| `fever_combat` | 72.0 | -18.1 | loop | 93.33 bpm, 7/4, 2 bars per thump, 16 bars | Limping seven that never rests, wet backbeat, tritone bass. |
+| `fever_tense` | 72.0 | -20.6 | loop | 93.33 bpm, 7/4, 2 bars per thump, 16 bars | Seven beats to the bar, low bows and a wet click. |
+| `reveal` | 94.0 | -20.5 |  | 80 bpm, starts on a thump | The Eye. 18 s of almost nothing, a voice sings the whole motif at 18 s, harmony from 36 s, full bloom in D major at 54 s (put the title card there), fades from 80 s. |
+| `station_calm` | 72.0 | -22.5 | loop | 80 bpm, 4/4, 3 bars per thump, 24 bars | Dark tunnel, bowed steel, single prepared-piano notes. The motif's first three notes and no more. |
+| `station_combat` | 72.0 | -18.1 | loop | 80 bpm, 4/4, 3 bars per thump, 24 bars | Heavy halftime groove with sixteenth hands: kick, sheet steel, growling bass, bow stabs. |
+| `station_tense` | 72.0 | -20.5 | loop | 80 bpm, 4/4, 3 bars per thump, 24 bars | A muted low string ticks 3-3-2; tremolo gathers over it. |
+| `title` | 90.0 | -21.1 | loop | 80 bpm, 10 thumps | Main menu. Piano, breath, low strings; something answers once, very far off. |
+| `victory_sting` | 10.0 | -19.0 |  |  | After a boss or a level. The tune's last turn, home to D. |
+| `workings_calm` | 72.0 | -22.6 | loop | 106.67 bpm, 4/4, 4 bars per thump, 32 bars | A stamping mill far down the bore, bolts in the piano, everything leaning on E flat. The motif gets four notes. |
+| `workings_combat` | 72.0 | -18.1 | loop | 106.67 bpm, 4/4, 4 bars per thump, 32 bars | Driving machine groove: iron pans, anvil backbeat, growling sixteenths. |
+| `workings_tense` | 72.0 | -20.6 | loop | 106.67 bpm, 4/4, 4 bars per thump, 32 bars | Bows chug in eighths; struck iron counts in fives against them. |

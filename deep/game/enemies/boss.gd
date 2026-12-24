@@ -84,11 +84,17 @@ func _overkill(_hit: Hit) -> bool:
 
 # ---- plates ------------------------------------------------------------
 
+## The plate still on that is nearest to whoever is being fought.
 func _hanging() -> StringName:
+	var near := &""
+	var least := INF
+	var from := (senses.target as Node3D).global_position if is_instance_valid(senses.target) else global_position + forward() * 4.0
 	for p in plates:
-		if not lost.has(p):
-			return p
-	return &""
+		var gap := model.part_position(p).distance_to(from)
+		if not lost.has(p) and gap < least:
+			near = p
+			least = gap
+	return near
 
 func can_hook() -> bool:
 	return alive and _hanging() != &""
@@ -114,3 +120,6 @@ func hooked(hit: Hit) -> void:
 
 func _plate_torn(_p: StringName) -> void:
 	pass
+
+func goes_limp() -> bool:
+	return false

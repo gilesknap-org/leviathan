@@ -532,9 +532,25 @@ def diesel(r, sec, hz=(22, 24), load=.5, loop=False):
     return hp(norm(sat(norm(x), 2 + 2 * load)) * .6 + .2 * norm(tin) + 1.1 * norm(real), 55)
 
 
+def cutter(r, sec, pitch=0.0, spin=((0, 1), (1, 1)), load=.4):
+    """The arm: a recorded circular saw held as long as needed, spun up and down, with teeth and grit."""
+    n = n_(sec)
+    speed = curve(list(spin), 200)
+    held = smear(src("buzzsaw-sound-effect/saw", .08, .55, None), sec * 1.6 + 1, r, .16)
+    disc = np.tile(src("30-cc0-sfx-loops/saw", trim=None), int(sec * 1.6) + 3)
+    x = fit(bend(held, speed * 2 ** (pitch / 12)), n) + .5 * fit(bend(norm(disc), speed * 2 ** (pitch / 12)), n)
+    hz = 210 * 2 ** (pitch / 12) * curve(list(spin), n) * (1 + .015 * drift(n, 6, r))
+    whine = np.tanh(4 * np.sin(TAU * np.cumsum(hz) / SR)) * (1 + load * drift(n, 14, r))
+    grit = bp(r.normal(0, 1, n), 1800, 9000) * (1 + load * np.sin(TAU * np.cumsum(hz / 3) / SR)) * np.clip(1 + load * 2 * drift(n, 11, r), 0, 3)
+    return norm(hp(norm(x) + .25 * bp(whine, 400, 5000) + .22 * norm(grit), 160) * curve(list(spin), n) ** .7)
+
+
 @sfx("foreman_idle", 3, dist=45, vol=-4, note="Engine note, valve, a muttered groan on the speaker.")
 def foreman_idle(r, i):
-    return mix((diesel(r, 2.6) * env(2.6, (0, 0), (.3, 1), (2.2, 1), (2.6, 0)), .7), (speaker(groan(r, 1.4, [80, 100, 70])), .4, .5), (hp(src(f"steam-release-sounds/steam_hisses_-_Marker__{1 + i}")[:n_(.5)], 1500), .2, 1.8), (clunk(r, 190, .3, .18), .5, 1.75))
+    eng = diesel(r, 2.6) * env(2.6, (0, 0), (.3, 1), (2.2, 1), (2.6, 0))
+    chain = src(f"chain-winch-sounds/winch_-_Marker__{[3, 5, 6][i]}", 0, 1.2)
+    spin = cutter(r, 1.5, -5, [(0, .25), (.4, .8), (1, .2)], .2) * env(1.5, (0, 0), (.5, 1), (1.5, 0))
+    return mix((eng, .7), (speaker(groan(r, 1.4, [80, 100, 70])), .3, .5), (spin, .3, .1 + .4 * i), (chain, .35, .9), (hp(src(f"steam-release-sounds/steam_hisses_-_Marker__{1 + i}")[:n_(.5)], 1500), .2, 1.8), (clunk(r, 190, .3, .18), .6, 1.75))
 
 
 @sfx("foreman_alert", 2, push=4, dist=90, note="Shift horn and roar.")
@@ -543,19 +559,19 @@ def foreman_alert(r, i):
     horn = sum(np.sign(np.sin(TAU * np.cumsum(f * curve([(0, .9), (.08, 1), (.85, 1), (1, .8)], n)) / SR)) for f in (146.8, 155.6, 233.1))
     horn = norm(formants(lp(horn, 4000), [420, 950, 1900], [120, 200, 350], [1, .8, .5]) * curve([(0, 0), (.05, 1), (.85, .9), (1, 0)], n))
     y = seg("big-scary-troll-sounds/troll-roars_0", 1 + i * 3)
-    return verb(wrapper(mix((horn, .55), (speaker(semis(y, -2)), .8, .3), (semis(y, -7), .6, .3), (diesel(r, 1.8, (24, 46), 1), .5)), 2.2, 9000), "tunnel", .1)
+    return verb(wrapper(mix((horn, .55), (speaker(semis(y, 1)), .75, .3), (cutter(r, 1.7, -2, [(0, .15), (.55, 1), (1, .9)]), .6, .2), (diesel(r, 1.8, (24, 46), 1), .6)), 2.2, 9000), "tunnel", .1)
 
 
 @sfx("foreman_attack", 4, push=4, dist=60, note="Hydraulic swing with a shout.")
 def foreman_attack(r, i):
     hyd = norm(sweep(white(.6, r) + .5 * sine([90, 260, 140], .6), [500, 1700, 700], 3, "band") * env(.6, (0, 0), (.1, 1), (.45, .8), (.6, 0)))
     y = seg("big-scary-troll-sounds/troll-roars_0", i)
-    return wrapper(mix((hyd, .55), (speaker(semis(y, 0))[:n_(.8)], .7, .05), (semis(y, -6)[:n_(.9)], .6, .05), (whoosh(r, .5, (110, 420, 120), .55, 1), .7, .15), (clunk(r, 170, .35, .2, .6), .8, .55)), 2.2, 10000)
+    return wrapper(mix((hyd, .55), (cutter(r, .9, i - 1, [(0, .6), (.35, 1.1), (.6, .75), (1, .5)], .8) * env(.9, (0, 0), (.08, 1), (.6, 1), (.9, 0)), .8), (speaker(semis(y, 2))[:n_(.7)], .55, .05), (whoosh(r, .5, (110, 420, 120), .55, 1), .7, .15), (clunk(r, 170, .35, .2, .6), .8, .55)), 2.2, 10000)
 
 
 @sfx("foreman_hurt", 3, push=4, dist=60, note="Plate buckles, feedback bark.")
 def foreman_hurt(r, i):
-    return wrapper(mix((src("100-cc0-metal-and-wood-sfx/metal_slam_01"), .8), (clunk(r, 230, .5, .3, .8), .8), (speaker(semis(src(GROWL + str([2, 5, 9][i])), -3))[:n_(.7)], .8, .05), (semis(src(f"100-cc0-metal-and-wood-sfx/metal_sheet_0{[2, 4, 6][i]}"), -5), .6, .02)), 2.2, 10000)
+    return wrapper(mix((src("100-cc0-metal-and-wood-sfx/metal_slam_01"), .8), (clunk(r, 230, .5, .3, .8), .8), (clunk(r, 610, .4, .3, 1), .35, .02), (cutter(r, .5, 3 - i, [(0, 1), (.3, .5), (1, .3)], .9) * decay(.5, .45), .5, .03), (speaker(semis(src(GROWL + str([2, 5, 9][i])), 0))[:n_(.6)], .55, .08), (semis(src(f"100-cc0-metal-and-wood-sfx/metal_sheet_0{[2, 4, 6][i]}"), -5), .6, .02)), 2.2, 10000)
 
 
 @sfx("foreman_death", 1, push=2, dist=120, note="7 s: roar, engine races and dies, the suit falls at 4.0 s.")
@@ -564,7 +580,7 @@ def foreman_death(r, i):
     eng = diesel(r, 4.2, [30, 62, 58, 20, 7], 1) * env(4.2, (0, .6), (1.2, 1), (3.2, .8), (4.2, 0))
     fall = mix((thump(r, 60, 30, .9, .8, .05), 1), (src("100-cc0-metal-and-wood-sfx/metal_slam_01"), .8), (semis(src("100-cc0-metal-and-wood-sfx/metal_falling_01"), -7), .7, .05), (semis(src("ship-sinking/ship_destroyed_0", 0, 3), 0), .4), (semis(src("75-cc0-breaking-falling-hit-sfx/bfh1_metal_falling_01"), -6), .6, .3))
     steam = lp(hp(white(2.6, r), 900), 9000) * env(2.6, (0, 0), (.1, 1), (2.6, 0), shape=2)
-    return verb(wrapper(mix((eng, .6), (speaker(bend(y, np.array([1.6, 1.3, .8]))), .6, .1), (semis(y, 3), .6, .1), (fall, 1, 4.0), (norm(steam), .3, 4.2)), 2.0, 10000), "tunnel", .12)
+    return verb(wrapper(mix((eng, .6), (speaker(bend(y, np.array([1.6, 1.3, .8]))), .6, .1), (cutter(r, 3.9, -1, [(0, .9), (.2, 1.15), (.5, .8), (.6, 1), (1, .08)], .9), .5), (fall, 1, 4.0), (norm(steam), .3, 4.2)), 2.0, 10000), "tunnel", .12)
 
 
 @sfx("foreman_step", 5, push=4, dist=70, note="Exosuit foot: hydraulic sigh, slam, loose plates.")
@@ -582,14 +598,11 @@ def foreman_footstep(r, i):
 def foreman_saw(r, i):
     s = 4.0
     n = n_(s)
-    drill = shift(src("68-workshop-sounds/workshop_workshop_-_drill_long", .8, 4.8, None), -7)
-    disc = np.tile(src("30-cc0-sfx-loops/saw", trim=None), 3)
+    a = cutter(r, s, 0, [(0, 1), (.2, .93), (.45, 1.04), (.7, .9), (1, 1)], .8)
+    real = norm(src("68-workshop-sounds/workshop_workshop_-_machine", 3, 3 + s, None))
     scr = np.concatenate([src(f"68-workshop-sounds/workshop_workshop_-_scrape{k}", .2, 1.8, None) for k in (1, 4, 5)])
-    bite = np.clip(1 + .8 * drift(n, 9, r), .15, 2)
-    teeth = 1 + .5 * np.sin(TAU * np.cumsum(88 * (1 + drift(n, 2, r, -.02, .02))) / SR)
-    tear = norm(bp(r.normal(0, 1, n), 1300, 10000) * bite * teeth)
-    x = norm(src("68-workshop-sounds/workshop_workshop_-_machine", 3, 3 + s, None)) * .9 + norm(fit(drill, n)) * .45 + norm(disc[:n]) * .6 + tear * .3 + norm(semis(scr, -3)[:n]) * .5 * bite + norm(diesel(r, s, (31, 33), 1)) * .35
-    return sat(seam(hp(x, 60), 3, .9), 1.9)
+    x = a + real * .4 + norm(semis(scr, -3)[:n]) * .3 * np.clip(1 + .8 * drift(n, 9, r), .15, 2) + norm(diesel(r, s, (31, 33), 1)) * .3
+    return sat(seam(hp(x, 60), 3, .9), 1.6)
 
 
 # ---------------------------------------------------------------- brood mother: a chamber full of throats

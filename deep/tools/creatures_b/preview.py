@@ -180,7 +180,7 @@ def save(path, img, limit=290000):
 arm = load()
 lo, hi = bounds()
 size = float((hi - lo).max())
-cam = stage(max(0.7, size / 2.6), float(opt.get('bright', 1)))
+cam = stage(max(0.7, size / 2.6), float(opt.get('bright', {'warden': .55}.get(cid, 1))))
 os.makedirs(ART, exist_ok=True)
 names = sorted(a.name for a in bpy.data.actions)
 
@@ -205,6 +205,10 @@ elif mode == 'shot':
     lo, hi = bounds()
     res = int(opt.get('res', 900))
     rows = []
+    for n in filter(None, opt.get('hide', '').split(',')):
+        for o in bpy.data.objects:
+            if o.name.startswith(n):
+                o.hide_render = True
     for az in opt.get('az', '30').split(','):
         if 'at' in opt:
             aim(cam, [float(x) for x in opt['at'].split(',')], float(az), float(opt.get('el', 8)),

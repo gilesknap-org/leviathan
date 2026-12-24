@@ -73,7 +73,7 @@ class Mesh:
         c = np.empty((len(v), 4), np.float32)
         for i, value in enumerate((wear, grime, wet, cavity)):
             c[:, i] = value
-        if material in ("rock_prop", "rock"):  # the rock shader's masks: wet, flesh, seam, cavity
+        if material in ("rock_prop", "rock", "old_stone"):  # the rock shader's masks: wet, flesh, seam, cavity
             c[:, 0], c[:, 1], c[:, 2] = wet, 0.0, 0.0
             c[:, 3] *= 0.72
         uv = np.zeros((len(v), 2), np.float32) if uv is None else np.asarray(uv, np.float32)
@@ -306,10 +306,11 @@ class Mesh:
         for c, d in zip(cuts, depth):
             dot = v @ c
             k = np.where(dot > 1e-3, np.minimum(k, d / np.maximum(dot, 1e-3)), k)
-        k += np.array([field.noise(*(q * 2.3 + seed), seed) * 0.10 + field.noise(*(q * 6.0), seed) * 0.04 for q in v]) * rough * 2
+        bumps = np.array([field.noise(*(q * 2.3 + seed), seed) * 0.10 + field.noise(*(q * 6.0), seed) * 0.04 for q in v]); k += bumps * rough * 2
         v = v * k[:, None] * r * np.asarray(squash)
         n = normals(v, idx, v)
-        cav = np.clip((k - 0.62) * 2.5, 0.25, 1)  # from the shape before squashing, or flat stones go black
+        # Only dents are hollow, not the cut faces; the underside sits in its own shade
+        cav = np.clip(0.92 + bumps * 5.0, 0.45, 1) * np.interp(v[:, 1] / (r * squash[1]), [-0.8, 0.1], [0.45, 1])
         return self._place(material, v, n, idx, pos, rot, 0.0, grime, wet, cavity=cav)
 
 

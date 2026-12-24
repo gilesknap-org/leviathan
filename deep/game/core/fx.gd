@@ -14,6 +14,7 @@ var _particles := {}
 var _decals: Array[Decal] = []
 var _decal_next := 0
 var _gibs: Array[Gib] = []
+var _casings := {}
 var _gib_next := 0
 var _lights: Array[OmniLight3D] = []
 var _light_next := 0
@@ -114,6 +115,14 @@ func burst(kind: StringName, at: Vector3, direction := Vector3.UP, size := 1.0) 
 		_particles[kind].append(free)
 	free.global_transform = Transform3D(_facing(direction), at).scaled_local(Vector3.ONE * size)
 	free.restart()
+
+## Emit one of everything, too small to see. See Warmup.
+func warm(at: Vector3) -> void:
+	for kind: StringName in ParticleKit.KINDS:
+		burst(kind, at, Vector3.UP, 0.01)
+	for kind: StringName in [&"blood", &"ichor", &"acid", &"scorch", &"hole_metal", &"hole_stone"]:
+		decal(kind, at, Vector3.UP, 0.01)
+	tracer(at, at + Vector3.UP * 2.0, Color("ffc56a"), 240.0, 0.001)
 
 func flash(at: Vector3, color: Color, energy: float, reach: float, time: float) -> void:
 	if _off:
@@ -246,6 +255,25 @@ func scrap(mesh: Mesh, material: Material, from: Transform3D, velocity: Vector3,
 	g.wet = wet
 	g.sound = sound
 	g.throw(from, velocity, mesh, material, radius, life)
+
+## What a gun throws out: &"collar" from the rivet gun, &"shell" from the breacher.
+func casing(kind: StringName, from: Vector3, velocity: Vector3) -> void:
+	if _off:
+		return
+	if not _casings.has(kind):
+		var tube := CylinderMesh.new()
+		tube.radial_segments = 10
+		tube.rings = 0
+		tube.top_radius = 0.016 if kind == &"shell" else 0.011
+		tube.bottom_radius = tube.top_radius
+		tube.height = 0.075 if kind == &"shell" else 0.018
+		var paint := StandardMaterial3D.new()
+		paint.albedo_color = Color("8c2f1c") if kind == &"shell" else Color("b08a4a")
+		paint.metallic = 0.2 if kind == &"shell" else 0.9
+		paint.roughness = 0.45
+		_casings[kind] = [tube, paint]
+	scrap(_casings[kind][0], _casings[kind][1], Transform3D(Basis.from_euler(Vector3(randf() * TAU, randf() * TAU, 0)), from),
+		velocity, 0.02, 5.0, &"casing")
 
 func _next_gib() -> Gib:
 	if _gibs.size() < GIBS:

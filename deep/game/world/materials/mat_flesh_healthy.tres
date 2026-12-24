@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/tissue.gdshader" id="1_a1oqs"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_flesh_healthy/albedo.jpg" id="2_ur63u"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_djh30"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_flesh_healthy/normal.jpg" id="4_jvixi"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_flesh_healthy/orm.jpg" id="5_ctjc1"]
+
+[resource]
+resource_name = "mat_flesh_healthy"
+render_priority = 0
+shader = ExtResource("1_a1oqs")
+shader_parameter/albedo_map = ExtResource("2_ur63u")
+shader_parameter/normal_map = ExtResource("4_jvixi")
+shader_parameter/orm_map = ExtResource("5_ctjc1")
+shader_parameter/noise = ExtResource("3_djh30")
+shader_parameter/translucency = null
+shader_parameter/blood = null
+shader_parameter/swell = null

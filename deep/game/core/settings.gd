@@ -12,11 +12,11 @@ const DEFAULTS := {
 	volume_master = 0.9, volume_music = 0.7, volume_sfx = 0.9, volume_voice = 1.0, volume_ambience = 0.85,
 	mouse_sensitivity = 1.0, aim_sensitivity = 0.8, pad_sensitivity_x = 1.0, pad_sensitivity_y = 0.8,
 	invert_y = false, pad_curve = 1.8, dead_zone = 0.12, outer_zone = 0.04,
-	aim_assist = 0.7, rumble = 1.0,
+	aim_assist = 1.0, rumble = 1.0,
 	toggle_crouch = false, toggle_sprint = false, toggle_aim = false,
 	subtitles = true, subtitle_size = 1.0, reduce_motion = false, shake = 1.0, colour_safe = false,
 	head_bob = 1.0,
-	bindings = {},
+	bindings = {}, pad_layout = 0,
 }
 # Low, Medium, High, Ultra.
 const PRESETS: Array[Dictionary] = [
@@ -36,6 +36,7 @@ var _lowpass: AudioEffectLowPassFilter
 func _init() -> void:
 	_make_buses()
 	_read()
+	Controls.pad_layout = int(num(&"pad_layout"))
 	Controls.install(values.bindings)
 
 func _ready() -> void:
@@ -58,6 +59,13 @@ func put(key: StringName, value: Variant) -> void:
 	if key == &"quality":
 		for k: String in PRESETS[int(value)]:
 			values[k] = PRESETS[int(value)][k]
+	if key == &"pad_layout":
+		# A new layout starts clean, or old changes would leave two moves on one button.
+		for bound: String in values.bindings.keys():
+			if bound.ends_with("/1"):
+				values.bindings.erase(bound)
+		Controls.pad_layout = int(value)
+		Controls.install(values.bindings)
 	_apply(key)
 	changed.emit(key)
 	save()

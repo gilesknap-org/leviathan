@@ -223,6 +223,7 @@ func _enter(id: StringName, fade := 0.8) -> void:
 		get_tree().change_scene_to_packed(_packed)
 		for i in 3:
 			await get_tree().process_frame
+		await Warmup.run(level as Level)
 	await _transit.open(fade)
 	_busy = false
 

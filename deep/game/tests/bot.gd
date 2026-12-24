@@ -8,7 +8,7 @@ const SKILLS := {
 }
 const KEYS := {
 	forward = KEY_W, back = KEY_S, left = KEY_A, right = KEY_D, jump = KEY_SPACE, sprint = KEY_SHIFT, dash = KEY_Q,
-	reload = KEY_R, heal = KEY_X, melee = KEY_V, flare = KEY_G, slot2 = KEY_2, slot3 = KEY_3, slot4 = KEY_4, use = KEY_E,
+	reload = KEY_R, heal = KEY_X, melee = KEY_V, flare = KEY_G, slot2 = KEY_2, slot3 = KEY_3, slot4 = KEY_4, grapple = KEY_C, use = KEY_E,
 }
 
 var player: Player
@@ -34,8 +34,12 @@ var _tap := {}
 var _rng := RandomNumberGenerator.new()
 var _path_wait := 0.0
 var _path := PackedVector3Array()
+var _query := NavigationPathQueryParameters3D.new()
+var _found := NavigationPathQueryResult3D.new()
 var _swap_wait := 0.0
 var _heal_wait := 0.0
+var _hook_wait := 0.0
+var _ring_seen := false
 
 func setup(who: Player, skill_: StringName, seed_ := 0) -> void:
 	player = who
@@ -150,6 +154,10 @@ func _choose(_delta: float) -> void:
 # ---- acting ------------------------------------------------------------
 
 func _dodge(_delta: float) -> void:
+	var ring := BotBoss.ring_arrives(player)
+	if ring and not _ring_seen and _rng.randf() < _p.dodge:
+		tap("jump")
+	_ring_seen = ring
 	for e: Enemy in _known:
 		if e.state != Enemy.State.ATTACK and not e.is_charging():
 			_dodges.erase(e)
@@ -177,6 +185,8 @@ func _aim(delta: float) -> void:
 		var point := _target.aim_point()
 		if weak and gap < 14.0 and _rng.randf() < _p.weak:
 			point = weak.global_position
+		if _target is Boss:
+			point = BotBoss.aim(_target, player.view.aim_origin())
 		if _aim_at == Vector3.ZERO:
 			_aim_at = point
 		_aim_at = _aim_at.lerp(point, 1.0 - exp(-delta / _p.lag))
@@ -195,24 +205,39 @@ func _aim(delta: float) -> void:
 
 func _shoot(delta: float) -> void:
 	_trigger -= delta
-	if _firing and _trigger < _p.trigger * 0.6:
+	if _firing and _trigger < _p.trigger * 0.6 and player.arsenal.current != &"arc_lance":
 		_mouse(MOUSE_BUTTON_LEFT, false)
 		_firing = false
 	if not is_instance_valid(_target) or not _known.has(_target) or not _known[_target].clear:
 		return
 	var to := _target.aim_point() - player.view.aim_origin()
+	if _target is Boss:
+		to = BotBoss.aim(_target, player.view.aim_origin()) - player.view.aim_origin()
+		_hook_wait -= delta
+		if _hook_wait <= 0.0 and BotBoss.wants_hook(player, _target) and player.view.forward().angle_to(to) < 0.05:
+			tap("grapple")
+			_hook_wait = _rng.randf_range(1.8, 3.5)
 	var gap := to.length()
 	if player.arsenal.loaded() == 0 and gap < 2.2 and _trigger <= 0.0:
 		tap("melee")
 		_trigger = 0.5
 		return
-	if _trigger > 0.0 or player.arsenal.reloading():
+	if _trigger > 0.0 or player.arsenal.reloading() or _armoured(_target):
 		return
 	var off := player.view.forward().angle_to(to.normalized())
+	if player.arsenal.current == &"arc_lance":
+		_firing = player.arsenal.venting <= 0.0 and off < 0.12 and gap < 13.0 + _target.aim_radius()
+		_mouse(MOUSE_BUTTON_LEFT, _firing)
+		_trigger = 0.1
+		return
 	if off < atan2(_target.aim_radius() * 1.25, gap) + deg_to_rad(0.6) and gap < (38.0 if player.arsenal.current != &"breacher" else 9.0):
 		_mouse(MOUSE_BUTTON_LEFT, true)
 		_firing = true
 		_trigger = _p.trigger * _rng.randf_range(0.85, 1.35)
+
+## Anyone learns after a few rounds that a charger's front stops them.
+func _armoured(e: Enemy) -> bool:
+	return e is Charger and not e is Boss and (e as Charger).dazed <= 0.0 and -player.view.forward().dot(e.forward()) > 0.25
 
 func _move(delta: float) -> void:
 	_strafe_wait -= delta
@@ -224,14 +249,29 @@ func _move(delta: float) -> void:
 	for e: Enemy in _known:
 		var away := (player.global_position - e.global_position) * Vector3(1, 0, 1)
 		near = minf(near, away.length())
-		wish += away.normalized() * clampf((_p.range - away.length()) / 4.0, 0.0, 1.6)
+		var room := BotBoss.distance(e, _p.range) if e is Boss else float(_p.range)
+		wish += away.normalized() * clampf((room - away.length()) / 4.0, 0.0, 1.6)
+		if e.is_charging():
+			# Out of its lane, whichever side is nearer.
+			var side := e.forward().cross(Vector3.UP)
+			wish += side * (4.0 if side.dot(away) > 0.0 else -4.0) * _p.dodge
 	if is_instance_valid(_target):
 		var to := (_target.global_position - player.global_position) * Vector3(1, 0, 1)
-		wish += to.normalized().cross(Vector3.UP) * _strafe * 0.8
+		if _armoured(_target):
+			# Work round to its back, whichever side is nearer.
+			var side := to.normalized().cross(Vector3.UP)
+			wish = wish * 0.4 + side * (1.2 if side.dot(-_target.forward()) > 0.0 else -1.2) + to.normalized() * (0.5 if to.length() > 5.0 else 0.0)
+		else:
+			wish += to.normalized().cross(Vector3.UP) * _strafe * 0.8
 		if to.length() > 15.0 or not _known.get(_target, {}).get("clear", false):
 			wish += to.normalized() * 0.7
 	elif goal != Vector3.INF:
 		wish = _way()
+	for spit: Node3D in get_tree().get_nodes_in_group(&"projectile"):
+		if spit is Spit and spit._age > _p.reaction:
+			var off: Vector3 = (player.global_position - (spit as Spit).mark) * Vector3(1, 0, 1)
+			if off.length() < 2.8:
+				wish += (off.normalized() if off.length() > 0.2 else player.view.forward().cross(Vector3.UP)) * 3.0 * _p.dodge
 	for area: Node3D in get_tree().get_nodes_in_group(&"hazard"):
 		var away := (player.global_position - area.global_position) * Vector3(1, 0, 1)
 		if away.length() < 2.6:
@@ -265,7 +305,14 @@ func _way() -> Vector3:
 	_path_wait -= get_physics_process_delta_time()
 	if _path_wait <= 0.0:
 		_path_wait = 0.4
-		_path = NavigationServer3D.map_get_path(player.get_world_3d().navigation_map, player.global_position, goal, true)
+		_query.map = player.get_world_3d().navigation_map
+		_query.start_position = player.global_position
+		_query.target_position = goal
+		_query.path_search_max_polygons = 0
+		# Players may also drop where enemies could not climb back.
+		_query.navigation_layers = 5
+		NavigationServer3D.query_path(_query, _found)
+		_path = _found.path
 	while _path.size() > 1 and _path[0].distance_to(player.global_position) < 1.0:
 		_path.remove_at(0)
 	return (_path[0] - player.global_position) * Vector3(1, 0, 1) if _path else Vector3.ZERO
@@ -287,7 +334,21 @@ func _manage(delta: float) -> void:
 		return
 	_swap_wait = 0.4
 	var shells := arsenal.loaded(&"breacher") + arsenal.reserve(&"breacher")
-	if Game.loadout.has_weapon(&"breacher") and shells > 0 and near < 4.5 and arsenal.current != &"breacher":
+	if Game.loadout.has_weapon(&"arc_lance") and is_instance_valid(_target) and _target is Boss:
+		var cool := arsenal.venting <= 0.0 and arsenal.heat < 0.3
+		if arsenal.current != &"arc_lance" and cool and near < 14.0:
+			tap("slot4")
+			_swap_wait = 1.0
+			return
+		if arsenal.current == &"arc_lance" and (arsenal.venting > 0.0 or near > 16.0):
+			_mouse(MOUSE_BUTTON_LEFT, false)
+			tap("slot2")
+			_swap_wait = 1.0
+			return
+		if arsenal.current == &"arc_lance":
+			return
+	var close := 6.5 if is_instance_valid(_target) and _target is Boss else 4.5
+	if Game.loadout.has_weapon(&"breacher") and shells > 0 and near < close and arsenal.current != &"breacher":
 		tap("slot3")
 		_swap_wait = 1.2
 	elif arsenal.current == &"breacher" and (near > 8.0 or shells == 0) and not arsenal.reloading():

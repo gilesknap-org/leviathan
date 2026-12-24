@@ -22,3 +22,128 @@ wall opens: **the Eye**, 25 m across. `cs_eye`. Title card LEVIATHAN, set the fl
 
 **Clues.** The tide and air move together. Her chart. Her word cards. The sound a fifth below. Growth rings in the pillar.
 **Recordings:** iri_05, iri_06, iri_07, iri_08. **Direct lines:** d3_tide, d3_stalker, d3_lab.
+
+---
+
+# As built
+
+Built by `build.sh level l3_cisterns` from `layout.py` (caves, water, views), `camps.py` (everything placed by hand),
+`props.py` (Vance's things), `play.py` (zones, fights, finds, words, scenes). Metres; the bell stands at the origin,
+south is +z. Pool levels are means; every pool moves ±1.25 m on 36 s.
+
+## Map
+
+```
+                 z -50   VANCE'S CAMP (safe, y 18) - dinghy, canopy, word cards
+                            |
+   DROWNED STAIR     MIDDLE TERRACE + MIDDLE POOL (y 16.4), the ringed pillar     LOFT (y 11)
+   lock 1, lock 2  \   /                 |                                      /    \  fifth-below pipe
+   siphon, lance    \ /          B E L L  (50 m high)                    LOW GALLERY / HIGH GALLERY
+   shelf (y 10)      X   window   threads, hooks, light spire (y 25)            \    /
+        \            |   ledges   LOWER POOL (y 0)                           CHOIR NAVE (y 3)
+         \---- west mouth ------- balcony (y 6) ---------------- east mouth ----/
+   RIB STAIR (y 18 to 33)                |
+   back of the bell, windows         dip tunnel, low door (secret)
+        \                                |
+     UPPER GALLERY + UPPER POOL     LIFT WRECK (y 5, z +60)
+        (y 33, z +20)
+             |
+        LABORATORY (y 33, x 21) == Vance's wall == PASSAGE, down and warm == BLACK LAKE (y 23, z 85) == THE EYE
+```
+
+**Three ways up** from the lower pool to the middle terrace. The balcony shows all three mouths at once, each with its
+own glow, and the light down the middle.
+
+| Way | Skill | Low tide | High tide | Who waits | What it pays |
+|---|---|---|---|---|---|
+| Drowned stair (west) | reading the tide | walk the floor of the locks; the siphon to the lance shelf is open | swim up to the ledges, rafts rise | dormant hosts on the bed, skitters when they wake | **arc lance**, shells, amber |
+| Threads (centre) | grapple | column feet dry, hollow shut | shorter falls, the high hollow opens | two spitters in facing holes | amber on every perch, fast |
+| Choir (east) | listening | no change | wind blows harder on the rise | two stalkers, nave and loft | injector, shells, the fifth-below pipe |
+
+**Loops.** Low and high choir galleries join at both ends; the terrace drops back into the bell; the rib stair has
+windows onto the bell, with ledges down to the perches; the upper pool drains through a siphon to the drain room, which
+drops you back at the middle pool. The locks join nave-side shore and lance shelf both ways.
+
+**Sight lines.** The waterfall of light is seen from the balcony, both side mouths, every column, the terrace lip, the
+rib windows and the upper pool's rim. Vance's lamp on the terrace is seen from the bell floor; the laboratory's windows
+glow over the upper pool. Warm light means Vance everywhere until the passage, which is warm for another reason.
+
+## Fights
+
+| Space | Who | Shape |
+|---|---|---|
+| Lower shore | skitters, hosts, 3 waves | shallow ring round a pillar; mouths on both sides, climb out by the balcony steps |
+| Second lock | 3 dormant hosts, 2 skitters | wakes to feet; fight from the ledge, or arc the water |
+| Threads | 2 spitters | crossfire over the void; each hole is cover from the other |
+| Nave and loft | 1 stalker each | wind for cover every 36 s, ribs for hiding, flares to draw them off |
+| Terrace | 1 warden, then 2 waves | arrive quietly; 14 s after settling the waves come, and the warden hates them more than you |
+| Rib stair | 1 warden | go by the windows, wait, or lead something to it |
+| Upper gallery | 3 waves, a stalker last | round a pool, two pale arches for cover, two ways in |
+| Black lake | 74 s stand | five small waves come for you; far more only run past. It ends by itself |
+
+Entering a new place is quiet: silence or calm music, no attackers in view for the first seconds.
+
+## Secrets, easiest first
+
+1. **Above high water**: a hollow in the bell wall you can only float up to at high tide, or grapple to.
+2. **The low door**: under the balcony in the dip, open for a few seconds at low tide.
+3. **Inside the light**: a spire stands inside the waterfall. The grapple takes hold of something in there.
+4. **A fifth below**: a windy pipe behind the loft. Strike the fork (or anything) by its mouth and it answers.
+5. **Facing the wall**: dive the upper pool at low tide. The word cards hang there, turned round.
+
+## Keepsakes and puzzles
+
+**Kit's kite** (`keep_kite`) came down the fall and lodged on the spire inside the light; its tail of bows can be made out
+from the shore. **The photograph of the crew** (`keep_photo`) stands where Vance first slept, behind the low door.
+Space is reserved for two quiet puzzles (docs/PUZZLES.md): `cards` in the room north of the laboratory, 8 x 6 x 4, on the
+main route (the wall opens only once `puzzle_cards` is set, but only if the scene exists), and `locks`, 16 x 12 x 9, off the
+top of the drowned stair. `cistern_puzzle.gd` brings each scene in by itself when `res://puzzles/<id>/<id>.tscn` arrives.
+
+## Staging
+
+`cs_lab`: her hand, her, what she listened to, then the wall by itself; `lab_07` plays from the wall as a positional
+sound with no radio on it. Striking the fork parts the membrane. `cs_eye`: black water; a slit; then the lids open over
+five seconds and nine seconds pass before the first word. After the title card she breathes out: a drawn-in hush, then the air
+of the whole cavern goes up, with stones, caps, spray and Marlow, into white, and the level ends (Topside is next). 24 m globe radius, some 27 m between the lids. If
+`models/setpieces/eye.glb` arrives with an `open` clip it is used instead of the built Eye.
+
+## Every text a player reads
+
+**Places:** Lower Pool. The Drowned Stair. The Choir. Middle Pool. Vance's Camp. Upper Pool. The Laboratory.
+(The wreck, dip, passage and lake show none.)
+
+**Objectives:** Find a way up from the water. Reach Vance's laboratory, above the pools. Take her tuning fork. Strike
+the fork at the wall. Read Vance's word cards (only if the card puzzle is unsolved). Follow the passage.
+
+**Prompts and items:** Strike the tuning fork (twice: the wall, the pipe). Tuning fork (item).
+Kit's kite, Photograph of the crew (keepsakes).
+
+**Secrets:** The low door. Above high water. Inside the light. A fifth below. Facing the wall.
+
+**Title card, after the Eye:** LEVIATHAN
+
+**Notes**
+
+- *Lift Nine: load notice.* MAXIMUM LOAD: 12 PERSONS OR 1 CART. / If the lift stops between levels, remain calm and
+  remain seated. / There are no seats. A request has been submitted.
+- *Vance, on damp paper* (secret 2). Slept here. Woke with the water at my chin and the door under it. / Eighteen
+  seconds up, eighteen down. I have been to longer meetings, but none I minded so much. / Move the bed.
+- *Pencil on slate* (secret 1). HIGH WATER (four times) / The same line every time, to the width of the pencil. The sea
+  outside has never once been this tidy.
+- *Vance, under a lamp* (ringed pillar). Broken pillar, middle pool. Cleaned the face with a wire brush. / Rings. Pale,
+  dark, pale, dark, a thumbnail to the pair. I stopped counting at nine hundred. / Asked Dunmore what kind of stone has
+  rings. He said the expensive kind.
+- *Rules of the house* (camp). 1. Low water, go by the floor. High water, go by the wall. / 2. When the air stops, so do
+  you. The tall ones have no eyes. They have never needed them. / 3. Leave the pale ones be. They are tidying. / 4. Wash
+  the cup.
+- *Equipment slip* (arc lance). ISSUED: 1 arc lance, 1 mask / TO: Dr I. Vance / REASON: Barnacles / Pencilled
+  underneath: There are no barnacles. It jumps between things standing in water. Do not be a thing standing in water.
+- *Vance, with a tuning fork* (secret 4). The fork says A. / The pipe says D. A fifth below, every time. / Wind through a
+  hole, naturally. It waits until I've finished.
+- *Vance, on the floor* (secret 5). I have hung the cards facing the wall. / I was halfway back up before it struck me
+  which of us that was for.
+
+**Lettering in the pictures** (drawn by `pictures.py`): cards HELLO, PLEASE, YES, NO, LIGHT, WATER, SLEEP, SORRY. Chart:
+STATION NINE, 40 KM, NIGHTS, IT STOPS. WHY?, HERE. Rings: PILLAR, MIDDLE POOL. RINGS. ONE A YEAR? STOPPED AT 900. STONE?
+Hand: IT COMES TO MY HAND. Pale one: THEY ONLY TIDY UP. Graph: WATER, AIR, SECONDS, NOT A TIDE THEN.
+Crew photograph: STATION NINE. ALL 41 OF US.

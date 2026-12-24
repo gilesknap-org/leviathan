@@ -1,0 +1,104 @@
+{
+	"height": 2.6,
+	"radius": 0.95,
+	"length": 3.0,
+	"weak_bones": [
+		"gland"
+	],
+	"head_bone": "head",
+	"armor_bones": [
+		"shield",
+		"sh_top",
+		"sh_front",
+		"sh_side_r",
+		"sh_side_l",
+		"sh_low_r",
+		"sh_low_l"
+	],
+	"meshes": {
+		"body": "body",
+		"glands": "glands"
+	},
+	"flow_uv2": true,
+	"idle": {
+		"length": 5.0,
+		"loop": true
+	},
+	"walk": {
+		"speed": 0.9,
+		"length": 1.8,
+		"loop": true
+	},
+	"run": {
+		"speed": 3.4,
+		"length": 0.833,
+		"loop": true
+	},
+	"alert": {
+		"length": 1.7,
+		"loop": false
+	},
+	"charge": {
+		"tell": 0.9,
+		"length": 0.9,
+		"loop": false
+	},
+	"charge_loop": {
+		"speed": 8.5,
+		"length": 0.567,
+		"loop": true
+	},
+	"charge_end": {
+		"contact": 0.1,
+		"length": 1.5,
+		"loop": false
+	},
+	"attack_a": {
+		"contact": 0.72,
+		"reach": 1.9,
+		"arc": [
+			60,
+			-60
+		],
+		"length": 1.7,
+		"loop": false
+	},
+	"attack_b": {
+		"contact": 1.1,
+		"reach": 1.5,
+		"radius": 2.6,
+		"length": 2.1,
+		"loop": false
+	},
+	"hit": {
+		"length": 0.667,
+		"loop": false
+	},
+	"stagger": {
+		"open": [
+			0.45,
+			1.7
+		],
+		"length": 2.4,
+		"loop": false
+	},
+	"death_a": {
+		"length": 4.2,
+		"loop": false
+	},
+	"death_b": {
+		"length": 3.6,
+		"loop": false
+	},
+	"spawn": {
+		"ready": 3.6,
+		"length": 4.0,
+		"loop": false
+	},
+	"bow": {
+		"down": 1.8,
+		"up": 3.5,
+		"length": 5.0,
+		"loop": false
+	}
+}

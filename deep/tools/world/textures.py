@@ -275,6 +275,10 @@ def signs():
             text(d, (w / 2, h * (0.33 + i * 0.13)), s, int(h * 0.085), INK, PLAIN, width=w * 0.9)
         logo(d, w / 2, h * 0.88, h * 0.06)
     plate("sign_arch", 512, 360, CREAM, temple, 25)
+    def kettle(d, w, h):
+        d.rectangle((14, 14, w - 14, h - 14), outline=MUSTARD, width=8); text(d, (w / 2, h * 0.36), "KETTLE'S ON", int(h * 0.46), CREAM, HEAVY, width=w * 0.88); text(d, (w / 2, h * 0.76), "Wipe your feet", int(h * 0.24), MUSTARD, PLAIN)
+    plate("sign_kettle", 768, 236, (110, 38, 30), kettle, 26, 0.3)
+    plate("sign_boiler", 640, 192, ORANGE, lambda d, w, h: (text(d, (w / 2, h * 0.52), "BOILER ROOM", int(h * 0.6), CREAM, HEAVY, width=w * 0.9),), 27)
     # Screens
     def screen(name, lines, colour=(90, 255, 170), size=(512, 384), big=30):
         im = Image.new("RGB", size, (3, 10, 8)); d = ImageDraw.Draw(im); f = ImageFont.truetype(MONO, big)

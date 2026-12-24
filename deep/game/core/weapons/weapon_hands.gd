@@ -12,6 +12,15 @@ const AIMED := {
 	&"rivet_gun": Vector3(0, -0.128, -0.36), &"breacher": Vector3(0, -0.11, -0.34), &"arc_lance": Vector3(0.04, -0.2, -0.36),
 }
 
+## Rear sight, front sight (x right, y forward, z up on the weapon) and distance from the eye.
+const SIGHTS := {
+	&"rivet_gun": [Vector3(0.004, -0.01, 0.119), Vector3(0, 0.32, 0.1245), 0.27],
+}
+## Brings the drawn swing's contact to Spanner.CONTACT.
+const SWING_RATE := 1.35
+## What everything turns about when it sways: roughly the wrist.
+const WRIST := Vector3(0.18, -0.2, -0.35)
+
 var player: Player
 var models := {}
 var shown := &""
@@ -25,6 +34,7 @@ var _gesture_time := 0.0
 var _gesture_span := 1.0
 var _own := &""
 var _borrow := 0.0
+var _butting := false
 var _sway := Vector2.ZERO
 var _kick := Vector3.ZERO
 var _kick_speed := Vector3.ZERO
@@ -37,6 +47,7 @@ var _swing := -1.0
 var _swing_span := 0.5
 var _swing_side := 1.0
 var _reload := 0.0
+var _sighted := {}
 var _flash := MeshInstance3D.new()
 var _flash_time := 0.0
 
@@ -91,7 +102,8 @@ func show_weapon(id: StringName, time: float) -> void:
 	_own = id
 	_borrow = 0.0
 	_present(id)
-	_lower = 1.0
+	# A real model has its own way of coming up.
+	_lower = 0.0 if models[id].authored else 1.0
 	_lower_to = 0.0
 	_lower_rate = 1.0 / maxf(time, 0.05)
 	_reload = 0.0
@@ -103,12 +115,26 @@ func _present(id: StringName) -> void:
 	for key: StringName in models:
 		models[key].visible = key == id
 
+## Have every carried weapon loaded and drawn once.
+func warm() -> void:
+	for id: StringName in Game.loadout.weapons:
+		if WeaponData.load_id(id).slot > 0:
+			_model(id).show()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	for key: StringName in models:
+		models[key].visible = key == shown
+
 func lower() -> void:
 	_lower_to = 1.0
 	_lower_rate = 8.0
 
 ## Show another weapon for one quick action, then return to the held one.
 func borrow(id: StringName, time: float) -> void:
+	if shown and _model(shown).has_clip(&"melee"):
+		_model(shown).play(&"melee", time, 1.25)
+		_butting = true
+		return
 	_present(id)
 	_borrow = time
 	_lower = 0.35
@@ -121,8 +147,15 @@ func play(clip: StringName, time: float) -> void:
 	if clip == &"reload":
 		_reload = time
 
+func play_empty() -> void:
+	if shown and _model(shown).has_clip(&"fire_empty"):
+		_model(shown).play(&"fire_empty", 0.3, 1.0)
+
 func play_on(id: StringName, clip: StringName, time: float) -> void:
-	_model(id).play(clip, time)
+	if _butting:
+		_butting = false
+		return
+	_model(id).play(clip, time, SWING_RATE if _model(id).authored else 0.0)
 	if id == &"spanner":
 		_swing = 0.0
 		_swing_span = time
@@ -144,12 +177,21 @@ func gesture(clip: StringName, time: float) -> void:
 
 func muzzle_position() -> Vector3:
 	if shown and models.has(shown):
-		return (models[shown] as FpModel).muzzle.global_position
+		var m: FpModel = models[shown]
+		var at := m.muzzle.global_position
+		if m.authored:
+			# It is drawn with another field of view; find the point that looks the same in ours.
+			var eye := player.view.camera
+			var local := eye.global_transform.affine_inverse() * at
+			var ratio := tan(deg_to_rad(eye.fov) * 0.5) / tan(deg_to_rad(FpModel.FOV) * 0.5)
+			at = eye.global_transform * Vector3(local.x * ratio, local.y * ratio, local.z)
+		return at
 	return global_position
 
 func fire(data: WeaponData) -> void:
-	_model(shown).play(&"fire", maxf(data.interval, 0.12))
-	_kick_speed += Vector3(0, 0.35, 1.9) * (0.7 + data.recoil * 0.28)
+	var m := _model(shown)
+	m.play(&"fire", maxf(data.interval, 0.12), 1.0 if m.authored else 0.0)
+	_kick_speed += Vector3(0, 0.35, 1.9) * (0.7 + data.recoil * 0.28) * (0.5 if m.authored else 1.0)
 	_twist = randf_range(-1, 1) * data.recoil * 1.2
 	_flash_time = 0.045
 	_flash.scale = Vector3.ONE * randf_range(0.8, 1.2) * (1.0 if data.pellets == 1 else 1.9)
@@ -173,15 +215,23 @@ func _process(delta: float) -> void:
 	_lower = move_toward(_lower, _lower_to, delta * _lower_rate)
 	_run = lerpf(_run, 1.0 if motor.sprinting and motor.on_ground and not arsenal.reloading() else 0.0, 1.0 - exp(-9.0 * delta))
 	_sway = _sway.lerp((view.turned / maxf(delta, 0.001)).limit_length(7.0) * 0.011, 1.0 - exp(-9.0 * delta))
-	_kick_speed += (-_kick * 320.0 - _kick_speed * 26.0) * delta
-	_kick += _kick_speed * delta
+	var kick := Spring.settle(_kick, _kick_speed, 320.0, 26.0, delta)
+	_kick = kick[0]
+	_kick_speed = kick[1]
 	_twist = lerpf(_twist, 0.0, 1.0 - exp(-11.0 * delta))
 	var rest: Vector3 = REST.get(shown, Vector3(0.2, -0.2, -0.4))
 	var aimed: Vector3 = AIMED.get(shown, rest)
+	var base := Transform3D.IDENTITY
 	if m.authored:
 		# Real models are authored around the camera, already in place.
 		rest = Vector3.ZERO
 		aimed = Vector3.ZERO
+		if SIGHTS.has(shown):
+			if not _sighted.has(shown):
+				var s: Array = SIGHTS[shown]
+				_sighted[shown] = m.aligned(s[0], s[1], s[2])
+			base = base.interpolate_with(_sighted[shown], aim)
+		m.run(_run > 0.5)
 	var at := rest.lerp(aimed, aim)
 	var turn := Vector3.ZERO
 	var breath := Time.get_ticks_msec() * 0.001
@@ -192,8 +242,9 @@ func _process(delta: float) -> void:
 	at += Vector3(0, clampf(-player.velocity.y * 0.006, -0.05, 0.05), 0) * steady
 	at += Vector3(0, -0.28, 0.06) * ease(_lower, 1.8)
 	turn += Vector3(-34, 12, 0) * ease(_lower, 1.8)
-	at += Vector3(-0.05, -0.07, 0.05) * _run
-	turn += Vector3(-16, 30, 10) * _run
+	if not m.has_clip(&"sprint"):
+		at += Vector3(-0.05, -0.07, 0.05) * _run
+		turn += Vector3(-16, 30, 10) * _run
 	at += _kick * Vector3(0.02, 0.02, 0.055)
 	turn += Vector3(_kick.z * 13.0, 0, _twist)
 	if motor.mode == PlayerMotor.Mode.SLIDE:
@@ -213,12 +264,12 @@ func _process(delta: float) -> void:
 			_swing = -1.0
 			m.position = Vector3.ZERO
 			m.rotation = Vector3.ZERO
-	position = at
-	rotation_degrees = turn
+	var tilt := Basis.from_euler(turn * (PI / 180.0))
+	transform = Transform3D(tilt, at + WRIST - tilt * WRIST) * base if m.authored else Transform3D(tilt, at)
 	_flash_time -= delta
 	_flash.visible = _flash_time > 0.0 and shown != &"spanner"
 	if _flash.visible:
-		_flash.global_position = m.muzzle.global_position
+		_flash.global_position = muzzle_position()
 	_animate_gesture(delta)
 
 func _apply_swing(m: FpModel, t: float) -> void:

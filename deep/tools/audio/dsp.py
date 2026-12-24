@@ -499,7 +499,7 @@ def mix(*layers, sec=None):
     stereo = any(x.ndim == 2 for x, _, _ in items)
     out = np.zeros((n, 2) if stereo else n)
     for x, g, t in items:
-        i = n_(t)
+        i = max(0, n_(t))
         if stereo and x.ndim == 1:
             x = np.stack([x, x], 1)
         m = min(len(x), n - i)
@@ -620,7 +620,9 @@ def lufs(x):
     y = kweight(y) ** 2
     if y.ndim == 2:
         y = y.sum(1)
-    b = np.convolve(y, np.ones(n_(.4)) / n_(.4), "valid")[::n_(.1)]
+    c = np.r_[0, np.cumsum(y)]
+    w = min(n_(.4), len(y))
+    b = np.maximum(0, (c[w:] - c[:-w])[::n_(.1)]) / w
     l = -0.691 + 10 * np.log10(b + 1e-12)
     b = b[l > -70]
     if not len(b):
@@ -711,7 +713,7 @@ def thump(r, f0=140, f1=45, sec=.25, t60=.25, drop=.03, click=.0):
     return x + click * white(sec, r) * np.exp(-t / .002)
 
 
-def crackle(r, sec, density, lo=800, hi=9000, power=3.0, body=.0015):
+def crackle(r, sec, density, lo=800, hi=9000, power=3.0, body=.0015, tone=1.4):
     """Sparse random clicks, each through its own resonance."""
     n = n_(sec)
     out = np.zeros(n + 4000)
@@ -721,7 +723,7 @@ def crackle(r, sec, density, lo=800, hi=9000, power=3.0, body=.0015):
         d = max(.5, dens[min(399, int(t / sec * 400))])
         f = np.exp(r.uniform(np.log(lo), np.log(hi)))
         m = int(SR * body * r.uniform(1, 6))
-        g = r.normal(0, 1, m) * np.exp(-np.arange(m) / (m / 5)) + 1.4 * np.sin(TAU * f * np.arange(m) / SR) * np.exp(-np.arange(m) / (m / 4))
+        g = r.normal(0, 1, m) * np.exp(-np.arange(m) / (m / 5)) + tone * np.sin(TAU * f * np.arange(m) / SR) * np.exp(-np.arange(m) / (m / 4))
         i = int(t * SR)
         out[i:i + m] += g * r.random() ** power
         t += r.exponential(1 / d)

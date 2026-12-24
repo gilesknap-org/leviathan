@@ -7,14 +7,15 @@ const FEEL := 2.7
 var _swipe: Attack
 var _lunge: Attack
 var _feint := -1.0
+var _press := false
 var _hurt_since := 0.0
 var _away := Vector3.INF
-var _circle_time := randf_range(1.5, 3.0)
+var _circle_time := randf_range(0.8, 1.8)
 var _click := 0.0
 
 func _configure() -> void:
 	id = &"stalker"
-	max_health = 260.0
+	max_health = 320.0
 	walk_speed = 1.7
 	run_speed = 7.4
 	acceleration = 30.0
@@ -23,18 +24,19 @@ func _configure() -> void:
 	stagger_threshold = 95.0
 	flinch_threshold = 26.0
 	stagger_time = 1.0
-	body_radius = 0.42
-	body_height = 2.4
-	eye_height = 2.0
+	body_radius = 0.5
+	body_height = 1.7
+	eye_height = 1.3
 	ring = 6.5
 	blood = &"ichor"
 	senses.eyeless = true
 	senses.feel = FEEL
 	senses.hearing = 1.45
 	senses.sight = 30.0
-	_swipe = Attack.make({clip = &"attack_a", damage = 24.0, far = 2.2, reach = 2.5, arc = 130.0, windup = 0.5, recovery = 0.55, cooldown = 0.9, force = 6.0, tracking = 0.4})
-	_lunge = Attack.make({clip = &"attack_b", damage = 34.0, near = 3.0, far = 8.5, reach = 1.9, arc = 100.0, windup = 0.8, active = 0.12, recovery = 1.05, cooldown = 2.6,
-		force = 11.0, lunge = 19.0, lunge_time = 0.3, tracking = 0.62, sound = &"stalker_lunge_tell"})
+	_swipe = Attack.make({clip = &"attack_a", damage = 20.0, far = 2.4, reach = 2.5, arc = 130.0, windup = 0.44, second = 0.38, recovery = 0.55, cooldown = 0.9, force = 6.0,
+		lunge = 6.0, lunge_time = 0.18, tracking = 0.6})
+	_lunge = Attack.make({clip = &"attack_b", damage = 34.0, near = 3.0, far = 8.5, reach = 1.9, arc = 100.0, windup = 0.8, active = 0.12, recovery = 1.05, cooldown = 1.8,
+		force = 11.0, lunge = 24.0, lunge_time = 0.32, tracking = 0.62, sound = &"stalker_lunge_tell"})
 	attacks = [_swipe, _lunge]
 
 func _ready_more() -> void:
@@ -66,13 +68,13 @@ func _combat(delta: float) -> Vector3:
 			pick = _swipe
 		elif gap >= _lunge.near and gap <= _lunge.far and _circle_time <= 0.0 and _cooldowns.get(_lunge.clip, 0.0) <= 0.0:
 			if randf() < _tune(&"feints"):
-				_circle_time = randf_range(0.7, 1.8)
+				_circle_time = randf_range(0.4, 1.1)
 				_feint = 0.55
 				speak(&"hiss")
 				return Vector3.ZERO
 			pick = _lunge
 		if pick and _path_is_clear() and begin(pick):
-			_circle_time = randf_range(1.0, 2.6)
+			_circle_time = randf_range(0.5, 1.6)
 			return Vector3.ZERO
 	if not fresh:
 		# Lost the sound: go and stand where it was, listening.
@@ -97,24 +99,14 @@ func _run_feint(gap: float, delta: float) -> Vector3:
 		_slot_wait = 0.0
 	return walk_to(senses.last_known, run_speed * 1.15, delta)
 
-func _tick_attack(delta: float) -> Vector3:
-	var a := _attack
-	_attack_time += delta
-	var windup := _windup(a)
-	if _attack_time < windup * a.tracking:
-		# It aims at the sound.
-		face((senses.target.global_position if senses.visible and senses.target else senses.last_known) - global_position, delta)
-	if _attack_time >= windup - (a.lunge_time * 0.6 if a.lunge > 0.0 else 0.0) and _attack_time <= windup + a.active:
-		_strike(a)
-	if _attack_time > windup + a.active:
-		_finish_attack(a)
-		return Vector3.ZERO
-	return forward() * a.lunge if a.lunge > 0.0 and _attack_time > windup - a.lunge_time else Vector3.ZERO
+## It strikes at what it feels, or at the last sound.
+func _predict(time: float) -> Vector3:
+	return super(time) if senses.visible or senses.stale < 0.35 else senses.last_known
 
 func _react(hit: Hit, damage: float) -> void:
 	super(hit, damage)
 	_hurt_since += damage
-	if _hurt_since > max_health * 0.27 and alive and state != State.SPECIAL:
+	if _hurt_since > max_health * 0.34 and alive and state != State.SPECIAL:
 		_hurt_since = 0.0
 		_slip_away()
 
@@ -152,8 +144,17 @@ func _tick_special(delta: float) -> Vector3:
 
 func _finish_attack(a: Attack) -> void:
 	super(a)
+	_press = false
 	if a == _lunge:
 		_slot_wait = 0.0
+		# Missing by a little is not the end of it.
+		_press = senses.visible and randf() < _tune(&"press")
+		if _press:
+			_rest = 0.0
+			_cooldowns.erase(_swipe.clip)
+
+func _rest_time() -> float:
+	return 0.2 if _press else super()
 
 func is_charging() -> bool:
 	return state == State.ATTACK and _attack == _lunge

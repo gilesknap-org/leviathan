@@ -46,6 +46,14 @@ def between(a, b, limit=None):
     return axis(c, ang)
 
 
+def between_blend(M, w):
+    """Fraction w of rotation M."""
+    from mathutils import Matrix, Quaternion
+    if w > .999:
+        return M
+    return np.array(Quaternion().slerp(Matrix(M.tolist()).to_quaternion(), w).to_matrix())
+
+
 def frame(y, hint):
     y = y / np.linalg.norm(y)
     x = np.cross(y, hint)
@@ -119,6 +127,7 @@ class Pose:
         n = len(rig.names)
         self.L = np.tile(np.eye(3), (n, 1, 1))
         self.T = np.zeros((n, 3))
+        self.S = np.ones((n, 3))        # scale, for bones without children only
         self.D = self.L.copy()
         self.P = rig.head.copy()
 
@@ -233,7 +242,9 @@ class Clip:
         rig = self.rig
         L = np.array([p.L for p in poses])
         T = np.array([p.T for p in poses])
+        Sc = np.array([p.S for p in poses])
         if self.loop:
+            Sc[-1] = Sc[0]
             L[-1], T[-1] = L[0], T[0]
         for spec in springs:
             self._spring(L, T, *spec)
@@ -250,8 +261,8 @@ class Clip:
             B = np.einsum('ji,njk,kl->nil', R, L[:, i], R)
             q = quats(B)
             for ch, val, idle in (('rotation_quaternion', q, np.array([1, 0, 0, 0])),
-                                  ('location', T[:, i] @ R, np.zeros(3))):
-                if ch == 'location' and np.abs(val).max() < 1e-6:
+                                  ('location', T[:, i] @ R, np.zeros(3)), ('scale', Sc[:, i], np.ones(3))):
+                if ch != 'rotation_quaternion' and np.abs(val - idle).max() < 1e-6:
                     continue
                 for k in range(val.shape[1]):
                     fc = act.fcurves.new(f'pose.bones["{n}"].{ch}', index=k, action_group=n)
@@ -317,8 +328,10 @@ class Clip:
                     a = w * w * (g - x[j]) - 2 * damp * w * v[j]
                     v[j] = v[j] + a * dt
                     x[j] = x[j] + v[j] * dt
+                    if x[j][2] < .02 and base[2] > .02:      # rests on the floor
+                        x[j][2], v[j] = .02, v[j] * np.array([.9, .9, 0])
                 prev[j] = goal
-                D = between(goalD @ rest, x[j] - base, limit) @ goalD
+                D = between(goalD @ rest, x[j] - base, limit if x[j][2] > .021 else 150) @ goalD
                 if s >= keep:
                     self._new = getattr(self, '_new', {})
                     self._new[(s - keep, b)] = Dp.T @ D
@@ -353,6 +366,68 @@ def loco(phase, duty, speed, period, lift, swing_ease=0.5):
     y = np.where(st, half - speed * period * ph, h00 * -half + h10 * m * swing_ease + h01 * half + h11 * m * swing_ease)
     z = np.where(st, 0, lift * np.sin(np.pi * np.clip(u, 0, 1) ** 0.8) ** 1.3)
     return y, z, u
+
+
+class Body:
+    """Controls to pose: `torso(p, q)` sets the free bones, then every limb is solved to its goal.
+
+    limbs: key -> dict(a, b, c, tip, pole, frame, toe). `tip` is the rest contact point carried by bone c;
+    q[key] is its goal and q[key + 'r'] its (pitch, yaw, roll)."""
+
+    def __init__(self, rig, base, limbs, torso, groups, springs, carry=None):
+        self.rig, self.base, self.limbs, self.torso = rig, base, limbs, torso
+        self.groups, self.springs, self.carry = groups, springs, carry
+        self.clips = {}
+
+    def solve(self, q):
+        rig = self.rig
+        p = rig.pose()
+        self.torso(p, q)
+        for key, l in self.limbs.items():
+            goal, D = q[key], pyr(*q[key + 'r'])
+            if l.get('space'):          # carried by a body bone, as far as q[key + 'w'] says
+                w, sp = q[key + 'w'][0], l['space']
+                if w > 0:
+                    goal = goal + w * (p.point(sp, goal) - goal)
+                    D = between_blend(p.D[rig.ix[sp]], w) @ D
+            c = goal - D @ (np.asarray(l['tip'], float) - rig.head[rig.ix[l['c']]])
+            pole = p.D[rig.ix[l['frame']]] @ (np.asarray(l['pole'], float) + q[key + 'p'])
+            if l.get('toe'):
+                p.rot(l['toe'], -q[key + 'r'][0] - q[key + 't'][0])
+            if l.get('pre'):
+                l['pre'](p, goal)
+            p.ik(l['a'], l['b'], l['c'], c, pole, D)
+        return p
+
+    def clip(self, name, length, loop=False, fn=None, springs=None, floor=None, info=None, **keys):
+        rig = self.rig
+        c = Clip(rig, name, length, loop)
+        rig.err = 0
+        Q = {}
+        for k, base in self.base.items():
+            v = keys.pop(k, None)
+            Q[k] = np.repeat(np.atleast_2d(np.asarray(base, float)), c.n, 0) if v is None else curve(v, c.t)
+        assert not keys, keys
+        if fn:
+            fn(c.t, Q)
+        run = lambda: [self.solve({k: v[i] for k, v in Q.items()}) for i in range(c.n)]
+        poses = run()
+        if floor if floor is not None else not loop:
+            for _ in range(6):
+                low = {k: np.maximum(-.003 - z, 0) for k, z in lowest(rig, poses, self.groups, 3).items()}
+                if max(x.max() for x in low.values()) < .008:
+                    break
+                for g, x in low.items():
+                    self.carry(Q, g, ease_up(x)) if g not in self.limbs else Q[g].__setitem__(
+                        (slice(None), 2), Q[g][:, 2] + ease_up(x, 2))
+                poses = run()
+            left = {k: round(float(x.max()), 3) for k, x in low.items() if x.max() > .015}
+            if left:
+                log('  floor', left)
+        c.bake(poses, self.springs if springs is None else springs)
+        self.clips[name] = dict(info or {}, length=round(c.length, 3), loop=loop)
+        log(f'clip {name} {c.length:.2f}s reach error {rig.err:.3f}')
+        return c
 
 
 def slide(clip, points, speed, planted):

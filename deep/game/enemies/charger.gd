@@ -40,8 +40,7 @@ func _tick_attack(delta: float) -> Vector3:
 		_run = 0.0
 		_struck.clear()
 		_to(State.SPECIAL)
-		model.hold(&"charge" if model.has_clip(&"charge") else &"run")
-		Sfx.play(StringName("%s_charge" % id), global_position, 4.0)
+		model.hold(&"charge_loop" if model.has_clip(&"charge_loop") else (&"charge" if model.has_clip(&"charge") else &"run"))
 	return Vector3.ZERO
 
 func _tick_special(delta: float) -> Vector3:
@@ -115,6 +114,7 @@ func _end_charge() -> void:
 	_rest = 0.9
 	_attack = charge
 	model.release()
+	model.play(&"charge_end", 1.3)
 	_to(State.RECOVER)
 
 func _cooldown_charge() -> void:

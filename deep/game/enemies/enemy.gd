@@ -5,6 +5,8 @@ class_name Enemy extends CharacterBody3D
 signal died(enemy: Enemy)
 signal alerted(enemy: Enemy)
 signal damaged(hit: Hit)
+## An attack has begun: its tell is playing.
+signal attacking(attack: Attack)
 
 enum State { IDLE, SEARCH, HUNT, ATTACK, RECOVER, STAGGER, SPECIAL, DEAD }
 
@@ -34,7 +36,12 @@ var eye_height := 1.6
 var ring := 4.0
 var attacks: Array[Attack] = []
 var blood := &"blood"
+## Keeps the calls of the big ones apart: pitch, and how much further than usual they carry.
+var voice_pitch := 1.0
+var voice_carry := 1.0
 var gib_count := 6
+## Fallen backwards, fallen forwards.
+var death_clips: Array[StringName] = [&"death_a", &"death_b"]
 ## Part name to damage it takes before coming off.
 var breakable_parts := {}
 
@@ -50,6 +57,8 @@ var lost := {}
 
 var _attack: Attack
 var _attack_time := 0.0
+var _lunge_speed := -1.0
+var _aim_at := Vector3.ZERO
 var _struck := {}
 var _cooldowns := {}
 var _rest := 0.0
@@ -73,6 +82,9 @@ var _voice_wait := randf_range(2.0, 7.0)
 var _part_damage := {}
 var _shape := CollisionShape3D.new()
 var _stuck := 0.0
+var _gain_time := 0.0
+var _gain_from := Vector3.ZERO
+var _over := Vector3.INF
 
 func _init() -> void:
 	collision_layer = Layers.ENEMY
@@ -101,6 +113,8 @@ func _ready() -> void:
 	agent.path_desired_distance = maxf(0.5, body_radius)
 	agent.target_desired_distance = 0.5
 	agent.path_max_distance = 3.0
+	# The usual limit cuts long ways short: a level can have 15,000 polygons.
+	agent.path_search_max_polygons = 0
 	agent.radius = body_radius * 1.25
 	agent.height = body_height
 	agent.neighbor_distance = 5.0
@@ -370,12 +384,14 @@ func begin(a: Attack) -> bool:
 		return false
 	_attack = a
 	_attack_time = 0.0
+	_lunge_speed = -1.0
 	_struck.clear()
 	_to(State.ATTACK)
 	var windup := _windup(a)
 	model.play_attack(a.clip, windup)
 	model.tell(windup)
-	Sfx.play(a.sound if a.sound else StringName("%s_tell" % id), global_position + Vector3.UP, 2.0)
+	attacking.emit(a)
+	voice(a.sound if a.sound else StringName("%s_tell" % id), global_position + Vector3.UP, 2.0)
 	return true
 
 func _windup(a: Attack) -> float:
@@ -386,15 +402,37 @@ func _tick_attack(delta: float) -> Vector3:
 	_attack_time += delta
 	var windup := _windup(a)
 	if senses.target and _attack_time < windup * a.tracking:
-		face(senses.target.global_position - global_position, delta)
-	if _attack_time >= windup and _attack_time <= windup + a.active:
+		_aim_at = _predict(windup - _attack_time)
+		face(_aim_at - global_position, delta)
+	var since := _attack_time - windup
+	if a.second > 0.0 and since > a.active:
+		# The follow-up turns after its target, but not fast.
+		if since < a.second * 0.7 and senses.target:
+			face(_predict(a.second - since) - global_position, delta, 0.5)
+		if since < a.second:
+			_struck.clear()
+		since -= a.second
+	if since >= 0.0 and since <= maxf(a.active, delta):
 		_strike(a)
-	if _attack_time > windup + a.active:
+	if _attack_time > windup + a.second + maxf(a.active, delta):
 		_finish_attack(a)
 		return Vector3.ZERO
-	if a.lunge > 0.0 and _attack_time > windup - a.lunge_time:
-		return forward() * a.lunge
+	if a.lunge > 0.0 and _attack_time > windup - a.lunge_time and _attack_time < windup + a.active:
+		if _lunge_speed < 0.0 and senses.target:
+			# Reach for where the target will be, no further than this attack can. The direction
+			# was settled earlier, so stepping aside works and backing straight off does not.
+			var ahead := (_predict(a.lunge_time) - global_position).dot(forward())
+			_lunge_speed = clampf((ahead - a.reach * 0.5) / maxf(a.lunge_time - 0.05, 0.05), 0.0, a.lunge)
+		return forward() * maxf(_lunge_speed, 0.0)
 	return Vector3.ZERO
+
+## Where the target will be in `time` seconds, as well as this difficulty can guess.
+func _predict(time: float) -> Vector3:
+	var at := senses.target.global_position
+	var body := senses.target as CharacterBody3D
+	if body:
+		at += (body.velocity * Vector3(1, 0, 1)).limit_length(6.0) * time * _tune(&"lead")
+	return at
 
 func _finish_attack(a: Attack) -> void:
 	_cooldowns[a.clip] = a.cooldown * _tune(&"cooldown") * randf_range(0.8, 1.25)
@@ -455,7 +493,10 @@ func hold_off(gap: float) -> bool:
 ## Velocity towards a point along the navigation mesh. Turns to face the way it goes.
 func walk_to(goal: Vector3, speed: float, delta: float, look := true) -> Vector3:
 	if _path_wait <= 0.0:
-		_path_wait = 0.16 + randf() * 0.08
+		# A long way off, or out of reach, a search is dear and a late answer does no harm.
+		_path_wait = clampf(global_position.distance_to(goal) * 0.012, 0.16, 0.8) * randf_range(1.0, 1.5)
+		if agent.get_final_position().distance_to(agent.target_position) > 2.0:
+			_path_wait = maxf(_path_wait, 0.7)
 		if agent.target_position.distance_squared_to(goal) > 0.2:
 			agent.target_position = goal
 	var next := goal
@@ -472,7 +513,7 @@ func walk_to(goal: Vector3, speed: float, delta: float, look := true) -> Vector3
 	return dir * speed * _tune(&"speed") * _limp()
 
 func _limp() -> float:
-	return (0.45 if _slow > 0.0 else 1.0) * (0.72 if wet > 0 else 1.0)
+	return (0.7 if _slow > 0.0 else 1.0) * (0.72 if wet > 0 else 1.0)
 
 func face(dir: Vector3, delta: float, rate := 1.0) -> void:
 	if Vector2(dir.x, dir.z).length() < 0.01:
@@ -491,17 +532,51 @@ func _locomote(wish: Vector3, delta: float) -> void:
 	if is_on_floor():
 		StepMove.climb(self, now * delta, 0.42)
 	var before := global_position
-	move_and_slide()
+	if _over != Vector3.INF and state in [State.HUNT, State.SEARCH, State.IDLE]:
+		global_position = before.move_toward(_over, maxf(flat.length(), 1.0) * delta)
+		velocity.y = 0.0
+		if global_position.is_equal_approx(_over):
+			_over = Vector3.INF
+	else:
+		_over = Vector3.INF
+		move_and_slide()
 	var moved := (global_position - before).length() / delta
-	_stuck = _stuck + delta if wish.length() > 1.0 and moved < 0.35 else maxf(_stuck - delta, 0.0)
+	_notice_stuck(wish.length() > 1.0, delta)
 	model.move(Vector3(velocity.x, 0, velocity.z).length() if state != State.STAGGER else 0.0, delta)
 	_footfalls(moved, delta)
+
+## Ground gained over a third of a second, so that bobbing on the spot counts as stuck too.
+func _notice_stuck(trying: bool, delta: float) -> void:
+	_gain_time += delta
+	if _gain_time < 0.35:
+		return
+	_stuck = _stuck + _gain_time if trying and flat_distance(_gain_from) < 0.12 else 0.0
+	_gain_time = 0.0
+	_gain_from = global_position
+	if _stuck > 0.0:
+		_find_way_over()
+
+## Cave floors have edges a capsule can wedge on. Slide over them to the next point of the path,
+## but never through a door, a wall or somebody.
+func _find_way_over() -> void:
+	_over = Vector3.INF
+	if agent.is_navigation_finished():
+		return
+	for i in get_slide_collision_count():
+		if get_slide_collision(i).get_collider() is CharacterBody3D:
+			return
+	var next := agent.get_next_path_position()
+	var chest := Vector3.UP * minf(body_height * 0.6, 1.2)
+	var ray := PhysicsRayQueryParameters3D.create(global_position + chest, next + chest, Layers.WORLD)
+	if absf(next.y - global_position.y) < 1.4 and not get_world_3d().direct_space_state.intersect_ray(ray):
+		# A long stretch needs only its first metre and a half.
+		_over = global_position + (next - global_position).limit_length(1.5)
 
 func _footfalls(speed: float, delta: float) -> void:
 	_step += speed * delta
 	if _step > _stride() and is_on_floor():
 		_step = 0.0
-		Sfx.play(StringName("%s_step" % id), global_position, -6.0 if speed < 3.0 else 0.0)
+		voice(StringName("%s_step" % id), global_position, -6.0 if speed < 3.0 else 0.0)
 		_heavy_step()
 
 func _stride() -> float:
@@ -518,7 +593,11 @@ func _chatter(delta: float) -> void:
 			speak(&"idle" if not is_hunting() else &"hunt")
 
 func speak(what: StringName) -> void:
-	Sfx.play(StringName("%s_%s" % [id, what]), eye_position())
+	voice(StringName("%s_%s" % [id, what]), eye_position())
+
+## A sound of its own body, in its own register.
+func voice(sound: StringName, at: Vector3, volume_db := 0.0) -> void:
+	Sfx.play(sound, at, volume_db, voice_pitch, voice_carry)
 
 # ---- being a target ----------------------------------------------------
 
@@ -614,7 +693,9 @@ func _bleed(hit: Hit) -> void:
 	Sfx.play(&"hit_weak" if hit.weak else &"hit_flesh", hit.position)
 
 func _react(hit: Hit, damage: float) -> void:
-	_poise += (damage * 0.5 + hit.stagger) * (1.7 if hit.weak else 1.0) / _tune(&"stagger")
+	# Once committed to a blow only a weak-point hit or something heavy breaks it off.
+	var braced := 0.45 if state == State.ATTACK and not hit.weak and hit.stagger < 30.0 else 1.0
+	_poise += (damage * 0.5 + hit.stagger) * (1.7 if hit.weak else 1.0) * braced / _tune(&"stagger")
 	if hit.force > 0.0:
 		_knock += hit.direction * Vector3(1, 0, 1) * hit.force / mass * 0.55
 		_knock = _knock.limit_length(9.0)
@@ -697,6 +778,10 @@ func _die(hit: Hit) -> void:
 
 func _dying(_hit: Hit) -> void:
 	pass
+
+## Whether the body falls by physics or by its death clip.
+func goes_limp() -> bool:
+	return true
 
 func _overkill(hit: Hit) -> bool:
 	return mass < 0.6 and hit.kind in [&"pellet", &"blast"] or hit.kind == &"blast" and hit.damage > max_health * 0.6

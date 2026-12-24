@@ -206,13 +206,18 @@ def drip(r, i):
 
 @sfx("metal_groan", 5, push=2, dist=60, vol=-4, note="Hull under load, 3 to 4 s. Good at random in level 1.")
 def metal_groan(r, i):
-    a = bend(src([DOOR + "1", DOOR + "2", WS + "scrape3", WS + "quiet_scrape", "50-rpg-sound-effects/OGG_creak1"][i], trim=-30)[:n_(2.6)], np.array([.7, .5, .62, .42]) * r.uniform(.9, 1.15) * (1 if i < 4 else .6))
-    s = min(4.0, max(3.0, len(a) / SR))
-    b = bowed_metal(r, [33, 31, 36, 29, 34][i], s, 1, 14, .9)
+    s = [3.2, 3.6, 3.0, 4.0, 3.4][i]
     n = n_(s)
-    slip = np.repeat(r.random(int(s * 28) + 2), n // int(s * 28))[:n]
-    b = fit(b, n) * (.6 + .6 * lp(slip, 40, 1))
-    return verb(mix((norm(lp(a, 7000)), .8), (norm(hp(b, 160)), .7), (lp(colour(s, r, -2), 120) * curve([0, 1, 0], n), .25)), "hall", .22)
+    # a joint sticking and slipping: each slip strikes the plate, and the rate follows the load
+    ph = np.cumsum(curve([(0, 9), (.25, 34 + 9 * i), (.5, 22), (.75, 58 - 6 * i), (1, 7)], n) * (1 + .35 * drift(n, 9, r))) / SR
+    k = ph.astype(int)
+    slips = np.diff(k, prepend=0) * r.uniform(.3, 1, n) * r.choice([-1, 1], n)
+    hull = plate(r, [138, 116, 171, 97, 152][i], 22)
+    creak = ring(slips + .002 * r.normal(0, 1, n), hull, r.uniform(.05, .35, 22), np.linspace(.6, 1.2, 22) * r.uniform(.4, 1, 22)) * curve([(0, 0), (.2, 1), (.45, .5), (.7, 1), (1, 0)], n)
+    a = src([DOOR + "1", DOOR + "2", WS + "scrape3", WS + "quiet_scrape", "50-rpg-sound-effects/OGG_creak1"][i], trim=-30)[:n_(2.6)]
+    a = hp(bend(a, np.array([.9, .7, .8, .6]) * r.uniform(.9, 1.15)), 140)
+    let_go = clunk(r, [150, 128, 190, 110, 165][i], .9, .7, .4)
+    return verb(mix((norm(creak), .9), (norm(lp(a, 8000)), .6, .15), (norm(let_go), .5, s * .72)), "hall", .25)
 
 
 @sfx("distant_knock", 4, push=1, dist=0, vol=-6, note="Something hits a pipe a long way off, three times, not quite evenly.")

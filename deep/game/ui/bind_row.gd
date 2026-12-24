@@ -4,7 +4,7 @@ class_name BindRow extends Control
 signal listening(on: bool)
 
 const HEIGHT := 50.0
-const CONFLICT_OK := [["reload", "interact"]]
+const CONFLICT_OK := [["reload", "interact"], ["sprint", "dash"]]
 
 var action := &""
 var _wait := -1
@@ -31,7 +31,7 @@ func _ready() -> void:
 
 func _refresh() -> void:
 	for device in 2:
-		var codes: Array = Settings.values.bindings.get("%s/%d" % [action, device], Controls.TABLE[String(action)][device + 1])
+		var codes: Array = Settings.values.bindings.get("%s/%d" % [action, device], Controls.defaults(String(action), device))
 		var g := _glyphs[device]
 		g.visible = not codes.is_empty() and _wait != device
 		if codes:
@@ -73,11 +73,11 @@ func _input(event: InputEvent) -> void:
 
 ## Swap with whatever used this input before, so nothing is left unreachable or doubled.
 func _free_up(code: Variant, device: int) -> void:
-	var mine: Array = Settings.values.bindings.get("%s/%d" % [action, device], Controls.TABLE[String(action)][device + 1])
+	var mine: Array = Settings.values.bindings.get("%s/%d" % [action, device], Controls.defaults(String(action), device))
 	for id: String in Controls.TABLE:
 		if id == String(action) or [id, String(action)] in CONFLICT_OK or [String(action), id] in CONFLICT_OK:
 			continue
-		var theirs: Array = Settings.values.bindings.get("%s/%d" % [id, device], Controls.TABLE[id][device + 1])
+		var theirs: Array = Settings.values.bindings.get("%s/%d" % [id, device], Controls.defaults(id, device))
 		if code in theirs:
 			var rest := theirs.filter(func(c: Variant) -> bool: return c != code)
 			if rest.is_empty() and mine:

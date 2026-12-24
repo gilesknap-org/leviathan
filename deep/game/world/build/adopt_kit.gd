@@ -10,14 +10,15 @@ const TABLE := {
 	"wall_panel": {from = "wall_solid", place = "wall", themes = true, boxes = WALL},
 	"wall_pipe": {from = "wall_pipes", place = "wall", themes = true, boxes = WALL},
 	"wall_concrete": {from = "wall_concrete", place = "wall", boxes = WALL},
-	"wall_upper": {from = "wall_concrete", place = "wall", themes = true, boxes = WALL},
+	"wall_upper": {from = "wall_upper", place = "wall", themes = true, boxes = WALL}, "wall_upper_window": {from = "wall_upper_window", place = "wall", themes = true},
+	"wall_tile": {from = "wall_tiled", place = "wall", boxes = WALL}, "wall_tile_door": {from = "wall_tiled_doorway", place = "wall"}, "floor_white": {from = "floor_tiled"},
 	"wall_door": {from = "wall_doorway", place = "wall", themes = true},
 	"wall_big": {from = "wall_doorway_big", place = "wall", themes = true},
 	"wall_open": {from = "wall_corridor", place = "wall", themes = true},
 	"wall_window": {from = "wall_window", place = "wall", themes = true},
 	"wall_broken": {from = "wall_breached", place = "wall", themes = true},
 	"wall_crawl": {from = "wall_vent", place = "wall", themes = true, parts = {"grille": ""}},
-	"corner": {from = "wall_corner", place = "corner"},
+	"corner": {from = "wall_corner", place = "corner"}, "corner_upper": {from = "wall_corner_upper", place = "corner"},
 	"floor_plate": {from = "floor_plate"}, "floor_concrete": {from = "floor_concrete"}, "floor_grate": {from = "floor_grating"}, "floor_edge": {from = "floor_edge"},
 	"ceil_panel": {from = "ceiling_plain", place = "ceiling"}, "ceil_beam": {from = "ceiling_plain", place = "ceiling"}, "ceil_pipe": {from = "ceiling_open", place = "ceiling"},
 	"ceil_light": {from = "ceiling_light", place = "ceiling", parts = {"tube": "ceil_light_tube"}},
@@ -30,7 +31,22 @@ const TABLE := {
 	"door_blast": {from = "door_blast", parts = {"leaf_l": "door_blast_l", "leaf_r": "door_blast_r"}},
 	"ladder": {from = "ladder"}, "ladder_head": {from = "ladder_head"},
 	"duct": {from = "vent_duct_straight"}, "duct_corner": {from = "vent_duct_corner"}, "vent_grille": {from = "vent_grille"},
+	"pit_cage": {from = "lift_cage"}, "lift_gate": {from = "lift_gate", parts = {"gate": "lift_gate_bars"}},
+	"medicine_cabinet": {from = "medicine_cabinet", parts = {"door": "medicine_door"}},
+	# Props that stand in for older pieces of the same use. Everything else in models/props and models/kit comes in under its own name.
+	"barrel": {from = "barrel_rusty"}, "bunk": {from = "bunk", place = "turn"}, "locker": {from = "locker_closed"}, "vending": {from = "vending_machine"},
+	"mine_cart": {from = "minecart"}, "growth": {from = "growth_medium"}, "egg_sacs": {from = "eggs_small"}, "lamp_flood": {from = "floodlight"},
+	"lamp_emergency": {from = "lamp_cage_red"}, "lamp_tube": {from = "lamp_strip", place = "turn"},
+	"body_bag": {from = "body_bag", flip = ["mat_rubber"]},
+	"fan_large": {from = "fan_large", parts = {"blades": "fan_blades"}},
+	"pump": {from = "pump", parts = {"shaft": "pump_shaft"}},
+	"switchboard": {from = "switchboard", parts = {"main_switch": "switchboard_lever", "lamps_off": "switchboard_off", "lamps_on": "switchboard_on"}},
 }
+const FOLDERS := ["res://models/kit/", "res://models/props/"]
+# Built by the rock pipeline instead, or already taken above under another name
+const SKIP := ["mine_tunnel_", "lift_cage", "minecart.", "lamp_strip", "lamp_cage_red", "barrel_rusty", "locker_closed", "vending_machine", "floodlight", "wall_", "ceiling_", "corridor_", "vent_duct", "floor_tiled", "floor_grating", "body_bag."]
+# Parts that turn keep their own origin; the layout puts them back at the place in kit.json ("at")
+const TURNING := ["leaf_l", "leaf_r", "blades", "shaft", "main_switch", "door"]
 # What each theme paints over the teal wainscot and the cream panels. "" keeps the artist's colour.
 const THEMES := {
 	"teal": ["", ""], "green": ["mat_lower-green", "mat_upper-mint"], "mustard": ["mat_lower-mustard", ""], "red": ["mat_steel_painted_red", "mat_steel_painted_grey"],
@@ -39,24 +55,38 @@ const THEMES := {
 const LAMPS := {"mat_emissive_warm": "lamp_glass", "mat_emissive_cold": "lamp_glass", "mat_emissive_red": "lamp_red", "mat_emissive_green": "lamp_green", "mat_glass": "glass"}
 
 var table: Dictionary
+var _own := {}
 
 func _init() -> void:
 	table = JSON.parse_string(FileAccess.get_file_as_string("res://world/kit/kit.json"))
 	var count := 0
-	for id: String in TABLE:
-		var row: Dictionary = TABLE[id]
-		var path := "res://models/kit/%s.glb" % row.from
+	var rows := TABLE.duplicate()
+	for folder: String in FOLDERS:
+		for file in ResourceLoader.list_directory(folder):
+			var id := file.get_basename()
+			if file.ends_with(".glb") and not rows.has(id) and not SKIP.any(func(s: String) -> bool: return file.begins_with(s)):
+				rows[id] = {from = id}
+	for id: String in rows:
+		var row: Dictionary = rows[id]
+		var path: String = FOLDERS[0] + row.from + ".glb"
+		if not ResourceLoader.exists(path):
+			path = FOLDERS[1] + row.from + ".glb"
 		if not ResourceLoader.exists(path):
 			push_warning("no model " + path)
 			continue
-		var top := (load(path) as PackedScene).instantiate()
+		var scene := load(path) as PackedScene
+		if scene == null:
+			push_error("%s is not imported yet: run.sh import first" % path)
+			continue
+		var top := scene.instantiate()
 		var parts: Dictionary = row.get("parts", {})
 		for node: String in parts:
 			if parts[node]:
 				var part := top.find_child(node, true, false) as Node3D
 				# Leaves turn about their own origin; lamps stay where the model has them
-				var xf := Transform3D.IDENTITY if node.begins_with("leaf") else _place(row.get("place", "")) * _to_top(part, top)
-				_bake(part, xf, [], parts[node], "", row)
+				var home := _place(row.get("place", "")) * _to_top(part, top)
+				_bake(part, Transform3D.IDENTITY if node in TURNING else home, [], parts[node], "", row)
+				table[parts[node]].at = _list(home.origin)
 				count += 1
 		for theme: String in ([""] + THEMES.keys() if row.get("themes", false) else [""]):
 			_bake(top, _place(row.get("place", "")), parts.keys(), id, theme, row)
@@ -77,6 +107,8 @@ func _place(kind: String) -> Transform3D:
 			return Transform3D(Basis(Vector3.UP, -PI / 2.0), Vector3(-2, 0, -2))
 		"ceiling":
 			return Transform3D(Basis.IDENTITY, Vector3(0, -4, 0))
+		"turn":
+			return Transform3D(Basis(Vector3.UP, -PI / 2.0), Vector3.ZERO)
 	return Transform3D.IDENTITY
 
 func _to_top(node: Node3D, top: Node) -> Transform3D:
@@ -89,6 +121,7 @@ func _to_top(node: Node3D, top: Node) -> Transform3D:
 
 func _bake(top: Node3D, place: Transform3D, skip: Array, id: String, theme: String, row: Dictionary) -> void:
 	var groups := {}
+	_own.clear()
 	var solid := PackedVector3Array()
 	_walk(top, place, skip, groups, solid)
 	var maker := ImporterMesh.new()
@@ -96,8 +129,10 @@ func _bake(top: Node3D, place: Transform3D, skip: Array, id: String, theme: Stri
 	for key: String in groups:
 		var mat := _material(key, theme)
 		var a: Array = groups[key]
+		if key in row.get("flip", []):
+			_turn_out(a)
 		tris += (a[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
-		maker.add_surface(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, WorldMaterials.find(mat), mat)
+		maker.add_surface(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, _own[key] if _own.has(key) else WorldMaterials.find(mat), mat)
 	maker.generate_lods(40.0, 60.0, [])
 	var mesh := maker.get_mesh()
 	var file := "res://world/kit/" + id + ("-" + theme if theme else "")
@@ -111,6 +146,19 @@ func _bake(top: Node3D, place: Transform3D, skip: Array, id: String, theme: Stri
 	else:
 		_solids(solid, entry, file)
 	table[id + ("@" + theme if theme else "")] = entry
+
+## For a surface modelled inside out.
+func _turn_out(a: Array) -> void:
+	var index: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	for i in range(0, index.size(), 3):
+		var swap := index[i + 1]
+		index[i + 1] = index[i + 2]
+		index[i + 2] = swap
+	a[Mesh.ARRAY_INDEX] = index
+	var n: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+	for i in n.size():
+		n[i] = -n[i]
+	a[Mesh.ARRAY_NORMAL] = n
 
 func _list(v: Vector3) -> Array:
 	return [v.x, v.y, v.z]
@@ -131,6 +179,8 @@ func _collect(mesh: Mesh, xf: Transform3D, groups: Dictionary) -> void:
 		var mat := mesh.surface_get_material(s)
 		if mat and mat.resource_name:
 			name = mat.resource_name
+		if name.begins_with("own_"):
+			_own[name] = _drawn(name, mat)
 		a[Mesh.ARRAY_VERTEX] = xf * (a[Mesh.ARRAY_VERTEX] as PackedVector3Array)
 		a[Mesh.ARRAY_NORMAL] = Transform3D(xf.basis, Vector3.ZERO) * (a[Mesh.ARRAY_NORMAL] as PackedVector3Array)
 		var t: PackedFloat32Array = a[Mesh.ARRAY_TANGENT] if a[Mesh.ARRAY_TANGENT] != null else PackedFloat32Array()
@@ -152,6 +202,15 @@ func _collect(mesh: Mesh, xf: Transform3D, groups: Dictionary) -> void:
 		for i in index.size():
 			index[i] += base
 		into[Mesh.ARRAY_INDEX].append_array(index)
+
+## Posters, signs, dials and screens bring their own picture.
+func _drawn(name: String, from: Material) -> Material:
+	var m := (from as BaseMaterial3D).duplicate() as BaseMaterial3D
+	m.vertex_color_use_as_albedo = false
+	m.resource_name = name
+	if m.emission_enabled:
+		m.emission_energy_multiplier = 1.2
+	return m
 
 func _material(key: String, theme: String) -> String:
 	if theme and key == "mat_steel_painted_teal" and THEMES[theme][0]:

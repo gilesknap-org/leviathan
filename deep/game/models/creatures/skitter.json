@@ -1,0 +1,58 @@
+{
+ "idle": {
+  "length": 4.0,
+  "loop": true
+ },
+ "walk": {
+  "length": 0.933,
+  "loop": true,
+  "speed": 1.2
+ },
+ "run": {
+  "length": 0.8,
+  "loop": true,
+  "speed": 4.2
+ },
+ "alert": {
+  "length": 1.5
+ },
+ "attack_a": {
+  "length": 0.867,
+  "contact": 0.4,
+  "reach": 0.95
+ },
+ "leap": {
+  "length": 1.4,
+  "contact": 0.72,
+  "crouch_end": 0.45,
+  "takeoff": 0.5,
+  "land": 0.96
+ },
+ "hit": {
+  "length": 0.433
+ },
+ "stagger": {
+  "length": 1.2
+ },
+ "death_a": {
+  "length": 1.8
+ },
+ "death_b": {
+  "length": 1.6
+ },
+ "spawn": {
+  "length": 1.9,
+  "emerge": 1.02
+ },
+ "cling": {
+  "length": 3.0,
+  "loop": true
+ },
+ "height": 0.55,
+ "radius": 0.45,
+ "weak_bones": [
+  "sac"
+ ],
+ "head_bone": "head",
+ "notes": "cling is authored with the wall as the floor plane: turn the model so its +Y points out of the wall"
+}

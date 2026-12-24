@@ -74,3 +74,6 @@ rumble_time = 0.12
 flash_color = Color(0.557, 0.796, 1.000, 1)
 flash_energy = 2.4
 upgrades = Array[ExtResource("2")]([SubResource("sink"), SubResource("fork"), SubResource("overcharge"), SubResource("blast_vent")])
+autoaim = 4.0
+magnetism = 8.0
+assist_range = 15.0

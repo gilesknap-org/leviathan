@@ -13,6 +13,8 @@ const WALK := 4.6
 const SPRINT := 7.2
 const CROUCH := 2.3
 const AIM := 3.1
+## Walking backwards is slower, so you cannot simply back away from everything.
+const BACK := 0.8
 const ACCEL := 62.0
 const BRAKE := 52.0
 const AIR_ACCEL := 17.0
@@ -60,6 +62,8 @@ var _mantle_to := Vector3.ZERO
 var _mantle_time := 0.4
 var _fall_speed := 0.0
 var _sprint_held := false
+var _shared := false
+var _shared_run := false
 var _crouch_held := false
 var _hook_time := 0.0
 var _ladder_lock := 0.0
@@ -112,14 +116,24 @@ func tick(delta: float) -> void:
 
 func _read_stance() -> void:
 	var stick := input_vector()
-	if Controls.pad_active or Settings.on(&"toggle_sprint"):
+	_shared = Controls.pad_active and Controls.same_button(&"sprint", &"dash")
+	if _shared:
+		# Pushing forward it starts a run; any other way, or when already running, it is a dash.
+		if pressed(&"sprint") and on_ground and not sprinting and stick.y < -0.5 and absf(stick.x) < 0.6 * -stick.y:
+			_sprint_held = true
+			_shared_run = true
+		elif not pressed(&"sprint"):
+			_shared_run = false
+		if stick.length() < 0.3:
+			_sprint_held = false
+	elif Controls.pad_active or Settings.on(&"toggle_sprint"):
 		if pressed(&"sprint"):
 			_sprint_held = not _sprint_held
 		if stick.length() < 0.3:
 			_sprint_held = false
 	else:
 		_sprint_held = held(&"sprint")
-	if Settings.on(&"toggle_crouch") or Controls.pad_active:
+	if Settings.on(&"toggle_crouch") or Controls.pad_active and Controls.pad_layout != Controls.HALO:
 		if pressed(&"crouch"):
 			_crouch_held = not _crouch_held
 		if _sprint_held and pressed(&"sprint"):
@@ -127,6 +141,9 @@ func _read_stance() -> void:
 	else:
 		_crouch_held = held(&"crouch")
 	sprinting = _sprint_held and stick.y < -0.25 and not crouched and body.arsenal.allows_sprint() and wading < 0.45
+
+func _wants_dash() -> bool:
+	return pressed(&"dash") and dash_ready <= 0.0 and not (_shared and _shared_run)
 
 func _wish() -> Vector3:
 	var stick := input_vector()
@@ -140,6 +157,8 @@ func _speed() -> float:
 		speed = SPRINT
 	elif body.arsenal.aiming:
 		speed = AIM
+	if input_vector().y > 0.3:
+		speed *= BACK
 	return speed * (1.0 - 0.5 * clampf(wading * 1.3, 0.0, 1.0))
 
 # ---- modes -------------------------------------------------------------
@@ -168,7 +187,7 @@ func _walk(delta: float) -> void:
 	if _crouch_held and sprinting and on_ground and pressed(&"crouch"):
 		_begin_slide(flat)
 		return
-	if pressed(&"dash") and dash_ready <= 0.0:
+	if _wants_dash():
 		_begin_dash(wish)
 		return
 	crouched = _crouch_held or (crouched and not _can_rise())
@@ -206,7 +225,7 @@ func _slide(delta: float) -> void:
 		_enter(Mode.WALK)
 		_jump(_dir * minf(speed + 0.6, SLIDE_SPEED))
 		return
-	if pressed(&"dash") and dash_ready <= 0.0:
+	if _wants_dash():
 		_begin_dash(_wish())
 		return
 	if t >= 1.0 or not _crouch_held or Vector3(body.velocity.x, 0, body.velocity.z).length() < 1.5 and _mode_time > 0.1:

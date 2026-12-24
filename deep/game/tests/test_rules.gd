@@ -21,6 +21,7 @@ func run() -> Array[String]:
 	await _damage(arena)
 	_tokens(arena)
 	_assist()
+	_springs()
 	_pickups(arena)
 	_loadout()
 	_save()
@@ -89,21 +90,27 @@ func _tokens(arena: Level) -> void:
 		if is_instance_valid(n):
 			n.queue_free()
 
+func _springs() -> void:
+	for delta: float in [0.004, 0.016, 0.1, 0.25]:
+		var at := [Vector3.ZERO, Vector3(0, 1, 3)]
+		for i in ceili(2.0 / delta):
+			at = Spring.settle(at[0], at[1], 320.0, 26.0, delta)
+		check((at[0] as Vector3).length() < 0.01, "a kick does not settle at %d ms a frame" % (delta * 1000))
+
 func _assist() -> void:
-	near(AimAssist.friction(40.0, 1.0, 1.0), 1.0, "no friction far away")
-	check(AimAssist.friction(0.0, 1.0, 1.0) < 0.6, "too little friction on target")
-	near(AimAssist.friction(0.0, 1.0, 0.0), 1.0, "friction at strength 0")
-	check(AimAssist.magnetism(0.0, 1.0) > AimAssist.magnetism(5.0, 1.0), "the pull does not fall off")
-	var aim := Vector3.FORWARD
-	var off := func(degrees: float) -> Array[Vector3]:
-		var out: Array[Vector3] = [Vector3.FORWARD.rotated(Vector3.UP, deg_to_rad(degrees)) * 10.0]
-		return out
-	var bent := AimAssist.bend(Vector3.ZERO, aim, off.call(1.0), 1.0)
-	near(rad_to_deg(bent.angle_to(aim)), 1.0, "a near miss is forgiven", 0.05)
-	bent = AimAssist.bend(Vector3.ZERO, aim, off.call(6.0), 1.0)
-	near(bent.angle_to(aim), 0.0, "a wide miss is not")
-	bent = AimAssist.bend(Vector3.ZERO, aim, off.call(1.0), 0.0)
-	near(bent.angle_to(aim), 0.0, "bend at strength 0")
+	near(AimAssist.weight(9.0, 2.0, 5.5), 0.0, "no help outside the wide cone")
+	near(AimAssist.weight(1.0, 2.0, 5.5), 1.0, "full help inside the narrow cone")
+	near(AimAssist.friction(1.0, 1.0), 0.5, "friction on target")
+	near(AimAssist.friction(1.0, 0.0), 1.0, "friction at strength 0")
+	var side := func(degrees: float) -> Dictionary:
+		var foot := Vector3.FORWARD.rotated(Vector3.UP, deg_to_rad(degrees)) * 10.0
+		return AimAssist.nearest(Vector3.ZERO, Vector3.FORWARD, foot + Vector3.DOWN, foot + Vector3.UP, 0.3)
+	near(side.call(1.0).error, 0.0, "an aim through the body has no error")
+	near(side.call(4.0).error, 4.0 - rad_to_deg(asin(0.03)), "the error is to the edge of the body", 0.05)
+	check(side.call(4.0).point.distance_to(Vector3.FORWARD.rotated(Vector3.UP, deg_to_rad(4.0)) * 10.0) < 0.3, "the shot is not sent inside the outline")
+	var spot: Vector3 = side.call(3.0).point
+	check(AimAssist.bend(Vector3.ZERO, Vector3.FORWARD, spot, 4.0).angle_to(spot) < 0.001, "a near miss is forgiven")
+	near(AimAssist.bend(Vector3.ZERO, Vector3.FORWARD, spot, 0.5).angle_to(Vector3.FORWARD), 0.0, "a wide miss is not")
 	Controls.pad_active = false
 	near(AimAssist.active_strength(), 0.0, "assist with a mouse")
 

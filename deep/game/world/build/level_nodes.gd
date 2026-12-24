@@ -14,9 +14,9 @@ static func _script(type: String) -> Script:
 			_classes[String(c["class"])] = c.path
 	return load(_classes[type]) if _classes.has(type) else null
 
-static func make(n: Dictionary, holder: Node, top: Node) -> Node3D:
+static func make(n: Dictionary, holder: Node, top: Node) -> Node:
 	var type: String = n.type
-	var node: Node3D
+	var node: Node
 	if type == "PlayerStart":
 		node = Marker3D.new()
 		node.name = "PlayerStart"
@@ -38,8 +38,9 @@ static func make(n: Dictionary, holder: Node, top: Node) -> Node3D:
 			push_error("layout: no usable class %s" % type)
 			node = Marker3D.new()
 		node.name = n.get("name", type)
-	node.position = Vector3(n.pos[0], n.pos[1], n.pos[2])
-	node.rotation_degrees = Vector3(n.get("pitch", 0.0), n.yaw, n.get("roll", 0.0))
+	if node is Node3D:
+		node.position = Vector3(n.pos[0], n.pos[1], n.pos[2])
+		node.rotation_degrees = Vector3(n.get("pitch", 0.0), n.yaw, n.get("roll", 0.0))
 	if n.has("panel"):
 		node.add_child(_panel(n.panel))
 	if n.has("leaves"):

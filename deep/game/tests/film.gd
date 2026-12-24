@@ -14,4 +14,6 @@ func _run() -> void:
 	var stage: Node = load("res://tests/film_stage.gd").new()
 	root.add_child(stage)
 	await stage.film(OS.get_cmdline_user_args())
+	stage.queue_free()
+	await load("res://tests/tidy.gd").up(self)
 	quit()

@@ -137,7 +137,7 @@ func _aim() -> void:
 	_section("Controller")
 	_row(&"pad_sensitivity_x", "Turn speed").slider(0.3, 2.5, 0.05, func(v: float) -> String: return "%.2f" % v)
 	_row(&"pad_sensitivity_y", "Look up and down speed").slider(0.3, 2.5, 0.05, func(v: float) -> String: return "%.2f" % v)
-	_row(&"aim_assist", "Aim assist", "Slows the reticle over targets, leans it along with them, and forgives near misses. Only ever on the controller.").slider(0, 1, 0.05)
+	_row(&"aim_assist", "Aim assist", "The reticle slows over a target, is carried along with it, and turns red when a shot will hit. Full strength plays like Halo. Only ever on the controller.").slider(0, 1, 0.05)
 	_row(&"rumble", "Vibration").slider(0, 1, 0.05)
 	_row(&"pad_curve", "Stick response", "Low is even all the way. High gives fine control near the middle and speed at the edge.").slider(1.0, 3.0, 0.1, func(v: float) -> String: return "%.1f" % v)
 	_row(&"dead_zone", "Dead zone", "Raise it if the view drifts by itself.").slider(0.02, 0.35, 0.01)
@@ -149,6 +149,8 @@ func _aim() -> void:
 	_row(&"toggle_crouch", "Crouch").choices(["Hold", "Press"], [false, true])
 
 func _buttons() -> void:
+	_row(&"pad_layout", "Controller layout", "Halo: right trigger fires, left trigger throws a flare, B strikes, X reloads and uses, Y changes weapon, left stick crouches, right stick zooms, left bumper sprints and dashes, right bumper is the grapple.\n\nModern: left trigger aims, left stick sprints, B crouches, right stick strikes.").choices(["Halo", "Modern"])
+	_rows.add_child(space(10))
 	for id: String in Controls.TABLE:
 		if StringName(id) in Controls.FIXED:
 			continue

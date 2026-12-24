@@ -3,7 +3,7 @@ class_name EnemyModel extends Node3D
 # otherwise a PlaceholderRig. Owns hitboxes, clips, limb loss and the fall of the body.
 
 const DIR := "res://models/creatures/"
-const LOOPS: Array[StringName] = [&"idle", &"walk", &"run"]
+const LOOPS: Array[StringName] = [&"idle", &"walk", &"run", &"cling", &"charge_loop"]
 
 var body: Enemy
 var info := {}
@@ -23,7 +23,12 @@ var _tell_span := 1.0
 var _glow := OmniLight3D.new()
 var _frozen := false
 var _hider: BoneHider
+var _spin: BoneSpin
 var _silent := false
+var _doll: Ragdoll
+var _followers: Array[Array] = []
+var _emitters: Array[Array] = []
+var _lit := 0.0
 
 func setup(owner_body: Enemy) -> void:
 	body = owner_body
@@ -63,31 +68,64 @@ func _use_scene(scene: Node3D) -> void:
 		_add_box(self, Vector3(0, body.body_height * 0.5, 0), Vector3(body.body_radius, body.body_height, 0), &"body", 1.0)
 		return
 	skeleton = skeletons[0]
+	if not _silent:
+		_own_light()
 	_hider = BoneHider.new()
 	skeleton.add_child(_hider)
+	if info.has("spin_bone"):
+		_spin = BoneSpin.new()
+		_spin.bone = RigHitboxes.find_bone(skeleton, [info.spin_bone])
+		skeleton.add_child(_spin)
 	RigHitboxes.build(self)
+
+## Glowing materials of its own, so that it can flare before a blow and go dark when it dies.
+func _own_light() -> void:
+	for mesh: MeshInstance3D in skeleton.find_children("*", "MeshInstance3D", true, false):
+		for i in mesh.mesh.get_surface_count() if mesh.mesh else 0:
+			var paint := mesh.get_active_material(i) as BaseMaterial3D
+			if paint and paint.emission_enabled:
+				paint = paint.duplicate()
+				mesh.set_surface_override_material(i, paint)
+				_emitters.append([paint, paint.emission_energy_multiplier])
+
+func _cool() -> void:
+	for m: Array in _emitters:
+		create_tween().tween_property(m[0], "emission_energy_multiplier", m[1] * 0.1, 1.4)
 
 ## size: (radius, height, _) makes a capsule; (radius, 0, 0) a sphere.
 func _add_box(parent: Node3D, at: Vector3, size: Vector3, part: StringName, multiplier: float) -> Hitbox:
-	var box := Hitbox.new()
-	box.part = part
-	box.multiplier = multiplier
-	box.owner_body = body
-	var shape := CollisionShape3D.new()
 	if size.y > size.x * 2.0:
 		var capsule := CapsuleShape3D.new()
 		capsule.radius = size.x
 		capsule.height = size.y
-		shape.shape = capsule
-	else:
-		var sphere := SphereShape3D.new()
-		sphere.radius = size.x
-		shape.shape = sphere
-	box.add_child(shape)
+		return add_shape(parent, at, capsule, part, multiplier)
+	var sphere := SphereShape3D.new()
+	sphere.radius = size.x
+	return add_shape(parent, at, sphere, part, multiplier)
+
+func add_shape(parent: Node3D, at: Vector3, shape: Shape3D, part: StringName, multiplier: float) -> Hitbox:
+	var box := Hitbox.new()
+	box.part = part
+	box.multiplier = multiplier
+	box.owner_body = body
+	var holder := CollisionShape3D.new()
+	holder.shape = shape
+	box.add_child(holder)
 	box.position = at
 	parent.add_child(box)
 	hitboxes.append(box)
 	return box
+
+## Keep a hitbox on a bone. Not a BoneAttachment3D: breathing scales bones, and physics
+## shapes must not be scaled.
+func follow(box: Hitbox, bone: int, offset: Vector3) -> void:
+	box.top_level = true
+	_followers.append([box, bone, offset])
+	_place(_followers[-1])
+
+func _place(f: Array) -> void:
+	var at := skeleton.global_transform * skeleton.get_bone_global_pose(f[1])
+	f[0].global_transform = Transform3D(at.basis.orthonormalized(), at * (f[2] as Vector3))
 
 func disable_hitboxes() -> void:
 	for box in hitboxes:
@@ -106,7 +144,10 @@ func length(clip: StringName) -> float:
 
 func contact(clip: StringName) -> float:
 	if info.get(clip) is Dictionary:
-		return float(info[clip].get("contact", length(clip) * 0.45))
+		# A leap is timed to the moment its feet leave the ground, not to where it lands.
+		for key: String in ["takeoff", "launch", "release", "contact", "tell"]:
+			if info[clip].has(key):
+				return float(info[clip][key])
 	return rig.contact(clip) if rig else length(clip) * 0.45
 
 func play(clip: StringName, speed := 1.0) -> void:
@@ -116,6 +157,7 @@ func play(clip: StringName, speed := 1.0) -> void:
 	_action_left = length(clip) / speed
 	_contact_in = -1.0
 	if player:
+		player.speed_scale = 1.0
 		if player.current_animation == clip:
 			player.stop(true)
 		player.play(clip, -1, speed)
@@ -166,6 +208,9 @@ func move(speed: float, delta: float) -> void:
 		_locomotion(speed)
 	elif not player and _action_left <= 0.0:
 		_action = &""
+	for f in _followers:
+		if f[0].collision_layer:
+			_place(f)
 	if _silent:
 		return
 	if rig:
@@ -176,13 +221,17 @@ func _locomotion(speed: float) -> void:
 	var clip := &"idle"
 	var rate := 1.0
 	if speed > 0.25:
-		var walk: float = info.get("walk_speed", body.walk_speed)
-		var run: float = info.get("run_speed", body.run_speed)
+		var walk := _stride(&"walk", body.walk_speed)
+		var run := _stride(&"run", body.run_speed)
 		clip = &"run" if speed > (walk + run) * 0.5 and player.has_animation(&"run") else &"walk"
-		rate = clampf(speed / maxf(run if clip == &"run" else walk, 0.1), 0.5, 1.8)
+		rate = clampf(speed / maxf(run if clip == &"run" else walk, 0.1), 0.5, 2.4)
 	if player.has_animation(clip) and (player.current_animation != clip or not player.is_playing()):
 		player.play(clip, 0.18)
 	player.speed_scale = rate if player.current_animation == clip else 1.0
+
+## The ground speed a clip was drawn for.
+func _stride(clip: StringName, usual: float) -> float:
+	return float(info[clip].get("speed", usual)) if info.get(clip) is Dictionary else usual
 
 ## Recoil of the whole body from a hit, on top of any clip.
 func flinch(hit: Hit) -> void:
@@ -197,8 +246,9 @@ func tell(windup: float) -> void:
 	_tell_span = _tell
 
 func _spring(delta: float) -> void:
-	_lean_speed += (-_lean * 160.0 - _lean_speed * 15.0) * delta
-	_lean += _lean_speed * delta
+	var lean := Spring.settle(_lean, _lean_speed, 160.0, 15.0, delta)
+	_lean = lean[0]
+	_lean_speed = lean[1]
 	rotation = _lean.limit_length(0.6)
 	_tell = maxf(_tell - delta, 0.0)
 	var glow := 1.0 - _tell / _tell_span if _tell > 0.0 else 0.0
@@ -206,6 +256,10 @@ func _spring(delta: float) -> void:
 	_glow.light_energy = glow * glow * 2.6
 	if rig:
 		rig.glow(glow)
+	if glow != _lit:
+		_lit = glow
+		for m: Array in _emitters:
+			m[0].emission_energy_multiplier = m[1] * (1.0 + glow * 4.0)
 
 # ---- parts -------------------------------------------------------------
 
@@ -219,11 +273,48 @@ func part_position(part: StringName) -> Vector3:
 	var node := part_node(part)
 	return node.global_position if node else body.aim_point()
 
+## A mesh of its own on the skeleton, by name.
+func skin_mesh(called: String) -> MeshInstance3D:
+	return skeleton.find_child(called, true, false) as MeshInstance3D if skeleton else null
+
+func bone_position(called: String) -> Vector3:
+	var bone := RigHitboxes.find_bone(skeleton, [info.get(called, called)]) if skeleton else -1
+	return skeleton.global_transform * skeleton.get_bone_global_pose(bone).origin if bone >= 0 else body.eye_position()
+
+## How fast the spinning part turns, in turns a second.
+func spin(rate: float) -> void:
+	if _spin:
+		_spin.rate = rate
+
+## Throw off a separate plate and bare what it covered.
+func _shed(plate: StringName, direction: Vector3) -> void:
+	var core := part_node(StringName(info.plates[String(plate)]))
+	if core:
+		core.collision_layer = Layers.HITBOX
+	var cover := skin_mesh(plate)
+	if not cover or _silent:
+		return
+	var baked := cover.bake_mesh_from_current_skeleton_pose()
+	cover.hide()
+	var middle := baked.get_aabb().get_center()
+	var centred := ArrayMesh.new()
+	for s in baked.get_surface_count():
+		var arrays := baked.surface_get_arrays(s)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		for i in points.size():
+			points[i] -= middle
+		arrays[Mesh.ARRAY_VERTEX] = points
+		centred.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		centred.surface_set_material(s, cover.get_active_material(s))
+	Fx.scrap(centred, null, Transform3D(cover.global_basis.orthonormalized(), cover.global_transform * middle), direction * 5.0 + Vector3.UP * 3.0, 0.14, 25.0, &"plate_drop")
+
 func detach(part: StringName, direction: Vector3) -> void:
 	for box in hitboxes:
 		if is_instance_valid(box) and box.part == part:
 			box.collision_layer = 0
-	if rig:
+	if info.get("plates", {}).has(String(part)):
+		_shed(part, direction)
+	elif rig:
 		rig.detach(part, direction * 4.0 + Vector3.UP * 2.5)
 	elif _hider:
 		_hider.hide_bone(RigHitboxes.bone_for(self, part))
@@ -248,10 +339,20 @@ func die(hit: Hit) -> void:
 	if rig:
 		rig.fall(body.global_basis.inverse() * hit.direction, hit.force)
 		return
-	if player and Ragdoll.start(self, hit):
-		player.stop(true)
-		return
+	_cool()
+	if player and skeleton and body.goes_limp():
+		_doll = Ragdoll.start(self, hit)
+		if _doll:
+			player.pause()
+			return
 	var forwards := body.forward().dot(hit.direction) > 0.0
-	var clip := &"death_b" if forwards and has_clip(&"death_b") else &"death_a"
+	var clip: StringName = body.death_clips[1 if forwards and body.death_clips.size() > 1 and has_clip(body.death_clips[1]) else 0]
 	if has_clip(clip):
 		play(clip)
+
+## Take the body away without a blink.
+func sink() -> void:
+	if _doll:
+		_doll.sink()
+	else:
+		create_tween().tween_property(self, "position:y", -1.2, 2.5)

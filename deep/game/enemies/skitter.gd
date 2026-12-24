@@ -13,12 +13,14 @@ var _heading := Vector3.FORWARD
 var _climb_wait := randf_range(1.0, 3.0)
 var _climb_time := 0.0
 var _wall_goal := Vector3.INF
+var _dart := 0.0
+var _dart_wait := randf_range(0.5, 2.0)
 
 func _configure() -> void:
 	id = &"skitter"
-	max_health = 30.0
+	max_health = 34.0
 	walk_speed = 1.8
-	run_speed = 6.3
+	run_speed = 6.9
 	acceleration = 34.0
 	turn_speed = 620.0
 	mass = 0.45
@@ -28,14 +30,16 @@ func _configure() -> void:
 	body_radius = 0.3
 	body_height = 0.62
 	eye_height = 0.42
-	ring = 4.6
+	ring = 4.0
 	gib_count = 5
+	# Its other death leaves it standing on its legs, which reads as alive in a fight.
+	death_clips = [&"death_a"]
 	senses.sight = 22.0
 	senses.angle = 200.0
 	senses.hearing = 1.2
 	_bite = Attack.make({clip = &"attack_a", damage = 9.0, near = 0.0, far = 1.25, reach = 1.25, arc = 110.0, windup = 0.34,
 		recovery = 0.5, cooldown = 1.0, force = 2.0, height = 1.4})
-	_leap = Attack.make({clip = &"leap", damage = 15.0, near = 2.4, far = 7.5, reach = 1.0, windup = 0.55, recovery = 0.75,
+	_leap = Attack.make({clip = &"leap", damage = 16.0, near = 2.4, far = 8.5, reach = 1.0, windup = 0.5, recovery = 0.6,
 		cooldown = 1.0, force = 5.0, tracking = 0.9, sound = &"skitter_leap_tell"})
 	attacks = [_bite, _leap]
 
@@ -59,10 +63,22 @@ func _combat(delta: float) -> Vector3:
 		if _try_mount() or _stuck > 0.6 or state_time > 30.0:
 			_wall_goal = Vector3.INF
 		return to
+	# Every so often one runs in low to bite, which is what the others were waiting for.
+	_dart -= delta
+	_dart_wait -= delta
+	if _dart_wait <= 0.0 and gap < ring + 2.0:
+		_dart_wait = randf_range(1.2, 2.6)
+		if randf() < _tune(&"dart") and _may_press():
+			_dart = 1.3
+			speak(&"hiss")
+	if _dart > 0.0 and senses.visible:
+		return walk_to(_out_of_light(senses.last_known), run_speed * 1.1, delta)
 	# Hold off on the edge of the lamp until there is room to strike.
 	if senses.visible and gap < ring + 1.5 and gap > 1.6:
 		return circle(delta)
-	return walk_to(_out_of_light(flank_point(gap)), run_speed, delta)
+	# Never straight down the barrel.
+	var run := walk_to(_out_of_light(flank_point(gap)), run_speed, delta)
+	return run.rotated(Vector3.UP, sin(state_time * 5.5 + _slot) * 0.75) if senses.visible and gap > 5.0 else run
 
 func _allowed(a: Attack) -> bool:
 	if light_near(senses.target.global_position) != Vector3.ZERO:
@@ -128,7 +144,7 @@ func _launch() -> void:
 	var aim: Vector3 = senses.target.global_position + Vector3.UP * 0.7
 	var gap := global_position.distance_to(aim)
 	var time := clampf(gap / FLY, 0.28, 0.65)
-	var lead := (senses.target as CharacterBody3D).velocity * Vector3(1, 0, 1) * time * _tune(&"lead") * 0.7
+	var lead := (senses.target as CharacterBody3D).velocity * Vector3(1, 0, 1) * time * _tune(&"lead")
 	var to := aim + lead - global_position
 	_dismount()
 	floor_snap_length = 0.0
@@ -137,7 +153,6 @@ func _launch() -> void:
 	_flying = true
 	_hit_in_flight = false
 	_to(State.SPECIAL)
-	Sfx.play(&"skitter_leap", global_position)
 
 func _tick_special(delta: float) -> Vector3:
 	if _climbing:
@@ -226,6 +241,7 @@ func _crawl(delta: float) -> void:
 			_attack_time = 0.0
 			model.play_attack(&"leap", _windup(_leap))
 			model.tell(_windup(_leap))
+			attacking.emit(_leap)
 			Sfx.play(&"skitter_leap_tell", global_position, 2.0)
 			_to(State.ATTACK)
 			return
@@ -264,7 +280,7 @@ func _ray(from: Vector3, dir: Vector3, length: float) -> Dictionary:
 
 func _orient() -> void:
 	if _heading.length() > 0.1 and absf(_heading.dot(_normal)) < 0.98:
-		global_basis = global_basis.slerp(Basis.looking_at(_heading, _normal), 0.3).orthonormalized()
+		global_basis = global_basis.orthonormalized().slerp(Basis.looking_at(_heading, _normal), 0.3).orthonormalized()
 
 func _drop() -> void:
 	_dismount()
@@ -300,3 +316,7 @@ func eye_position() -> Vector3:
 
 func is_charging() -> bool:
 	return _flying
+
+## Stiff legs would prop it up. It has a death clip that curls them.
+func goes_limp() -> bool:
+	return false

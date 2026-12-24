@@ -22,6 +22,7 @@ static func strike(who: Enemy, at: Vector3, damage_: float, reach_ := 10.0, spee
 	ring.global_position = at
 
 func _ready() -> void:
+	add_to_group(&"shock_ring")
 	_mesh.rings = 48
 	_mesh.ring_segments = 6
 	_ring.mesh = _mesh

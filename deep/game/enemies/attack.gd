@@ -16,6 +16,8 @@ var height := 2.2
 var windup := 0.5
 ## Seconds it stays dangerous after contact.
 var active := 0.06
+## Seconds from the first blow to a second one, 0 for none.
+var second := 0.0
 var recovery := 0.6
 var cooldown := 1.6
 ## Forward speed over the last `lunge_time` seconds before contact and while active.

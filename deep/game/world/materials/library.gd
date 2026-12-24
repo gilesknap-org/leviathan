@@ -57,13 +57,13 @@ const STATION := {
 }
 # emissive.gdshader: tint, energy, picture. LightFixture sets how lit and what colour each one is.
 const EMISSIVE := {
-	"lamp_glass": ["ffffff", 7.0, ""],
+	"lamp_glass": ["ffffff", 3.6, ""],
 	"lamp_off": ["30342f", 0.0, ""],
 	"lamp_red": ["ff2a14", 5.0, ""],
 	"lamp_green": ["30ff70", 4.0, ""],
 	"lamp_amber": ["ffa030", 3.5, ""],
 	"lamp_flood": ["fff0d0", 14.0, ""],
-	"window_lit": ["ffb860", 0.35, ""],
+	"window_lit": ["ffb860", 1.4, ""],
 	"screen": ["ffffff", 1.5, "signs/screen.webp"],
 	"screen_seismic": ["ffffff", 1.6, "signs/screen_seismic.webp"],
 	"screen_vending": ["ffffff", 1.2, "signs/screen_vending.webp"],
@@ -82,6 +82,7 @@ const ROCK := {
 	"rock": {},
 	"rock_wet": {rain = 0.75, wet_bias = 0.15, wall_tint = "8d99a6", band_tint = "a39a8c"},
 	"rock_prop": {wall_scale = 0.5, ground_scale = 0.6, brightness = 1.9},
+	"old_stone": {wall_scale = 0.62, ground_scale = 0.62, brightness = 1.75, wall_tint = "a3998a", band_tint = "a88f74", ground_tint = "8d8272", contrast = 1.0, relief = 1.3, wet_bias = 0.2},
 	"rock_living": {flesh_bias = 0.0, vein_energy = 0.3, breathe = 0.12},
 }
 # kit.gdshader: the artist's pieces, by the material names in docs/KIT.md. folder under textures, then overrides.
@@ -89,11 +90,18 @@ const KIT := {
 	"mat_concrete": {}, "mat_steel_painted_teal": {}, "mat_steel_painted_cream": {}, "mat_steel_painted_red": {}, "mat_steel_painted_grey": {},
 	"mat_steel_bare": {wear = 0.4}, "mat_steel_tread": {wear = 0.8}, "mat_grating": {wear = 0.6}, "mat_rust": {wear = 0.3}, "mat_hazard": {}, "mat_brass": {wear = 0.0},
 	"mat_rubber": {wear = 0.0}, "mat_timber": {wear = 0.0}, "mat_fabric": {wear = 0.0, streaks = 0.0}, "mat_sign": {wear = 0.5}, "mat_bone": {wear = 0.0, streaks = 0.0},
-	"mat_growth": {wear = 0.0, streaks = 0.0, wetness = 0.4}, "mat_rock": {wear = 0.0, streaks = 0.0},
+	"mat_tile": {wear = 0.0, streaks = 0.0}, "mat_growth": {wear = 0.0, streaks = 0.0, wetness = 0.4}, "mat_rock": {wear = 0.0, streaks = 0.0},
+	"mat_home": {wear = 0.0, streaks = 0.0},
 	"mat_lower-green": {map = "mat_steel_painted_teal", repaint = true, mean = "4a6e6e", paint = "35564a"},
 	"mat_lower-mustard": {map = "mat_steel_painted_teal", repaint = true, mean = "4a6e6e", paint = "a06e22"},
 	"mat_lower-orange": {map = "mat_steel_painted_teal", repaint = true, mean = "4a6e6e", paint = "a84e20"},
 	"mat_upper-mint": {map = "mat_steel_painted_cream", repaint = true, mean = "b6ac90", paint = "93ab98"},
+}
+# The artist's living surfaces, by the same names: shader, then overrides
+const TISSUE := {
+	"mat_flesh_healthy": ["tissue", {}], "mat_flesh_infected": ["tissue", {blood = "a03a10"}],
+	"mat_cartilage": ["tissue", {translucency = 0.5, blood = "d8a070", swell = 0.0}],
+	"mat_membrane": ["membrane", {}], "mat_thread_glow": ["thread_glow", {}],
 }
 const WATER := {
 	"water": {},
@@ -114,7 +122,7 @@ static func find(id: String) -> Material:
 	return _cache[id]
 
 static func names() -> Array:
-	return STATION.keys() + EMISSIVE.keys() + LIVING.keys() + ROCK.keys() + WATER.keys() + KIT.keys() + ["fungus_cap", "amber", "mat_amber", "glass", "glass_green", "grate", "mesh_wire"]
+	return STATION.keys() + EMISSIVE.keys() + LIVING.keys() + ROCK.keys() + WATER.keys() + KIT.keys() + TISSUE.keys() + ["fungus_cap", "amber", "mat_amber", "glass", "glass_green", "grate", "mesh_wire"]
 
 static func _value(v: Variant) -> Variant:
 	return Color(v) if v is String else v
@@ -152,6 +160,12 @@ static func make(id: String) -> Material:
 		var folder: String = row.get("map", id)
 		row.erase("map")
 		return _shader("kit.gdshader", {noise = _tex("noise/noise.webp"), albedo_map = _tex(folder + "/albedo.jpg"), normal_map = _tex(folder + "/normal.jpg"), orm_map = _tex(folder + "/orm.jpg")}.merged(row))
+	if TISSUE.has(id):
+		var row: Array = TISSUE[id]
+		var maps := {albedo_map = _tex(id + "/albedo.jpg"), normal_map = _tex(id + "/normal.jpg"), orm_map = _tex(id + "/orm.jpg")}
+		if row[0] != "thread_glow":
+			maps.noise = _tex("noise/noise.webp")
+		return _shader(row[0] + ".gdshader", maps.merged(row[1]))
 	if WATER.has(id):
 		return _shader("water.gdshader", {ripples = _tex("noise/water.webp"), caustics = _tex("noise/caustics.webp")}.merged(WATER[id]))
 	match id:

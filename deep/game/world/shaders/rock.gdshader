@@ -1,5 +1,6 @@
 shader_type spatial;
 // Cave rock that can turn into something living.
+// UV on floors: x how trodden, y nearness to the foot of a wall.
 // Vertex colour: R wetness, G flesh, B nearness to an amber or mineral seam, A up to 0.72 openness (cavity), above that how proud an edge stands.
 render_mode diffuse_burley, specular_schlick_ggx;
 #include "biplanar.gdshaderinc"
@@ -78,10 +79,28 @@ void fragment() {
 		wn = normalize(wn + (broad - n) * 0.95);
 		albedo *= mix(0.62, 1.22, smoothstep(0.25, 0.75, bh.y));
 	}
+	float worn = 0.0, silt = 0.0;
 	if (ground > 0.02) {
+		// Three floors in patches some metres across: broken stone, bare bedrock, fine silt. Feet wear a path; stones gather at the walls.
+		vec4 zone = texture(noise, wpos.xz * 0.031 + 0.37);
+		float foot = clamp(UV.y + (mid.y - 0.5) * 0.5, 0.0, 1.0);
+		worn = smoothstep(0.25, 0.75, UV.x + (mid.z - 0.5) * 0.45);
+		silt = smoothstep(0.50, 0.60, zone.y + (mid.x - 0.5) * 0.22 - foot * 0.10) * (1.0 - worn);
+		float bed = smoothstep(0.52, 0.60, zone.x + (mid.w - 0.5) * 0.20 - foot * 0.08) * (1.0 - silt);
 		vec2 grh;
-		vec3 gn = sample_nrh(ground_nrh, pl, ground_scale, n, relief, grh);
-		vec3 g = sample_color(ground_albedo, pl, ground_scale).rgb * ground_tint * mix(0.65, 1.35, macro.y);
+		vec3 gn = sample_nrh(ground_nrh, pl, ground_scale * mix(1.0, 0.62, step(0.5, foot)), n, relief * mix(1.0, 1.35, foot), grh);
+		vec3 g = sample_color(ground_albedo, pl, ground_scale * mix(1.0, 0.62, step(0.5, foot))).rgb;
+		vec3 dust = sample_color(ground_albedo, pl, ground_scale * 0.13).rgb;
+		if (bed > 0.02) {
+			vec2 brh;
+			vec3 bn = sample_nrh(wall_nrh, pl, wall_scale * 0.8, n, relief * 0.8, brh);
+			float b = smoothstep(0.35, 0.65, bed + (brh.y - grh.y) * 0.6);
+			g = mix(g, sample_color(wall_albedo, pl, wall_scale * 0.8).rgb * 1.05, b); gn = normalize(mix(gn, bn, b)); grh = mix(grh, brh, b);
+		}
+		float fine = max(worn * 0.75, silt * 0.9) * smoothstep(0.85, 0.45, grh.y * (1.0 - 0.5 * worn));
+		g = mix(g, mix(dust, vec3(dot(dust, vec3(0.333))), 0.3) * mix(vec3(0.82, 0.76, 0.68), vec3(1.22, 1.14, 1.02), worn), fine);
+		gn = normalize(mix(gn, n, fine * 0.8)); grh = mix(grh, vec2(0.82, 0.42), fine * 0.7);
+		g *= ground_tint * mix(0.65, 1.35, macro.y) * mix(1.0, 0.72, foot);
 		float t = clamp(ground + (grh.y - rh.y) * 0.5 * ground * (1.0 - ground) * 4.0, 0.0, 1.0);
 		albedo = mix(albedo, g, t); wn = normalize(mix(wn, gn, t)); rh = mix(rh, grh, t);
 	}
@@ -94,7 +113,7 @@ void fragment() {
 
 	// Water: darkens and glosses, runs down walls, settles in the low places of the floor
 	float wet = clamp(mask.r + wet_bias + rain * smoothstep(-0.2, 0.7, n.y), 0.0, 1.0);
-	float level = n.y > 0.75 ? smoothstep(0.62, 0.20, rh.y + macro.x * 0.55 - 0.22 - wet * 0.32) * smoothstep(0.25, 0.7, wet) : 0.0;
+	float level = n.y > 0.75 ? smoothstep(0.62, 0.20, rh.y + macro.x * 0.55 - 0.22 - wet * 0.32 - silt * 0.10 - worn * 0.05) * smoothstep(0.25, 0.7, wet) : 0.0;
 	float film = wet * (0.55 + 0.45 * mid.y);
 	albedo *= mix(1.0, 0.42, max(film, level));
 	rough = mix(rough, 0.20, film * 0.9);

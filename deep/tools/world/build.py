@@ -19,9 +19,9 @@ from solids import Mesh, euler, yaw_matrix
 GAME = Path(__file__).resolve().parents[2] / "game"
 SURFACES = {"jetty": "wood", "crate_wood": "wood", "table": "wood", "floor_grate": "grate", "floor_tile": "stone", "floor_lino": "stone",
     "floor_white": "stone", "floor_concrete": "stone", "wall_concrete": "stone", "wall_tile": "stone", "rock": "stone", "boulder": "stone",
-    "stalagmite": "stone", "rubble": "stone", "container": "metal", "bunk": "metal", "pale": "stone", "growth": "flesh",
+    "stalagmite": "stone", "rubble": "stone", "container": "metal", "bunk": "metal", "pale": "stone", "growth": "flesh", "egg": "flesh", "body_bag": "flesh", "table_mess": "wood", "pallet": "wood", "sandbags": "dirt", "tarp": "wood", "rib_": "stone",
     "corridor_corner": "metal"}
-HUNG = ["corner", "ceil", "duct", "ladder", "vent_grille", "door_b", "lamp_caged", "lamp_tube", "lamp_emergency", "speaker", "clock", "sink", "breaker_lever", "pale_arch", "pale_rib", "jetty_deck", "jetty_post", "cutter", "lift_cage"]
+HUNG = ["corner", "ceil", "duct", "ladder", "vent_grille", "door_b", "lamp_caged", "lamp_tube", "lamp_emergency", "speaker", "clock", "sink", "breaker_lever", "pale_arch", "pale_rib", "jetty_deck", "jetty_post", "cutter", "lift_cage", "pit_cage", "lift_gate_bars", "sign_", "poster_", "notice", "medicine", "fan_", "switchboard", "pipe_", "tarp_hanging", "growth_web", "boulder", "station_block", "tank_big", "radio_mast", "lighthouse", "stalactite", "beam", "catwalk", "bridge", "string_lights", "washing_line", "drift_chart", "pressed_plants", "jars_shelf", "flashcards_line", "rope_ladder"]
 
 
 def surface_of(name):
@@ -48,6 +48,8 @@ def place(L, kit):
     """Instances per piece and cell, plus oriented box and shape colliders."""
     batches, boxes, shapes, singles = {}, [], [], []
     size = 20.0
+    spot = lambda p: tuple(round(float(v), 1) for v in p["pos"])
+    trodden = {spot(p) for p in L.pieces if p["name"].startswith("floor")}
     for p in L.pieces:
         name = p["name"]
         if name not in kit:
@@ -60,7 +62,8 @@ def place(L, kit):
             singles.append(dict(mesh=name, xf=rows(rot * s, pos), group=p["group"]))
         else:
             batches.setdefault((name, *np.floor(pos / size).astype(int).tolist()), []).append(rows(rot * s, pos))
-        if p["collide"] and not p["group"]:
+        # A ceiling right under the floor of the storey above would stick up through it
+        if p["collide"] and not p["group"] and not (name.startswith("ceil") and spot(p) in trodden):
             for lo, hi in k.get("boxes", []):
                 lo, hi = np.array(lo) * s, np.array(hi) * s
                 c = (lo + hi) / 2
@@ -81,7 +84,8 @@ def merge_boxes(boxes):
     flat, rest = {}, []
     for b in boxes:
         x = b["xf"]
-        if abs(b["size"][0] - 4) < 1e-6 and abs(b["size"][2] - 4) < 1e-6 and abs(x[0] - 1) < 1e-6:
+        on_grid = all(abs((x[i] - 2) / 4 - round((x[i] - 2) / 4)) < 1e-3 for i in (3, 11))
+        if on_grid and abs(b["size"][0] - 4) < 1e-6 and abs(b["size"][2] - 4) < 1e-6 and abs(x[0] - 1) < 1e-6:
             flat.setdefault((round(x[7], 3), round(float(b["size"][1]), 3), b["surface"]), set()).add((round((x[3] - 2) / 4), round((x[11] - 2) / 4)))
         else:
             rest.append(b)
@@ -105,7 +109,10 @@ def main():
     out = LevelOut(id)
     cache = out.dir / "rock.pkl"
     kit = json.loads((GAME / "world/kit/kit.json").read_text())
+    L.settle()
     batches, boxes, shapes, singles = place(L, kit)
+    if wrong := L.check_puzzles():
+        raise SystemExit("\n".join("Error: " + w for w in wrong))
 
     if mode == "dress" and cache.exists():
         saved = pickle.loads(cache.read_bytes())
@@ -135,7 +142,7 @@ def main():
         customs.append(dict(name=c["name"], pos=org, solid=c["solid"], far=c["far"], group=c["group"], surfaces=out.blob.mesh(c["mesh"], org)))
     data = dict(id=L.id, title=L.title, rock=rock, settings=L.settings, custom=customs,
         kit=[dict(mesh=k[0], xf=v) for k, v in batches.items()], scatter=scatter, boxes=boxes, shapes=shapes, singles=singles,
-        lights=L.lights, waters=L.waters, decals=L.decals, nodes=L.nodes, marks=L.marks, links=L.links, looks=L.looks, views=L.views, occluders=L.occluders, hung=HUNG)
+        lights=L.lights, waters=L.waters, decals=L.decals, nodes=L.nodes, marks=L.marks, links=L.links, looks=L.looks, views=L.views, occluders=L.occluders, hung=HUNG, puzzles=L.puzzles)
     out.info["pieces"] = len(L.pieces)
     out.write(data)
     maps.draw(L, GAME.parent / "docs/levels")

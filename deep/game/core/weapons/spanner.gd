@@ -1,7 +1,7 @@
 class_name Spanner extends Node
 # The melee swing: a short arc that lands a moment after the button.
 
-const CONTACT := 0.13
+const CONTACT := 0.16
 const ARC := 0.62
 
 var arsenal: Arsenal

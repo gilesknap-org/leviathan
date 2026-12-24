@@ -24,7 +24,7 @@ func _build() -> void:
 	box.grow_vertical = GROW_DIRECTION_BOTH
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	add_child(box)
-	Music.set_theme(&"title")
+	Music.set_theme(&"ending")
 	Music.set_state(&"calm")
 	_play(box)
 

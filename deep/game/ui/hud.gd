@@ -11,6 +11,7 @@ var wheel := WeaponWheel.new()
 
 var _root := Control.new()
 var _place := VBoxContainer.new()
+var _place_fade: Tween
 var _notices := VBoxContainer.new()
 var _objective := VBoxContainer.new()
 var _objective_text: Label
@@ -98,6 +99,7 @@ func open_bench(who: Player) -> void:
 
 func show_death(hit: Hit) -> void:
 	_place.hide()
+	Music.sting(&"death_sting")
 	_root.create_tween().tween_property(vitals, "modulate:a", 0.0, 0.3)
 	await get_tree().create_timer(1.1, true, false, true).timeout
 	if is_inside_tree():
@@ -182,11 +184,22 @@ func _on_focus(target: Node, text: String) -> void:
 		prompt.set_text(text, 23)
 
 func show_title(text: String) -> void:
-	_announce(text.to_upper(), 66, 5.0)
+	_announce(text.to_upper(), 66, 3.5)
 
 func show_place(text: String) -> void:
 	if _place.modulate.a < 0.1:
 		_announce(text, 34, 3.0)
+
+func _process(_delta: float) -> void:
+	if Game.in_combat():
+		_clear_place()
+
+## A fight needs the middle of the screen.
+func _clear_place() -> void:
+	if _place_fade and _place_fade.is_running():
+		_place_fade.kill()
+		create_tween().tween_property(_place, "modulate:a", 0.0, 0.3)
+		_place_fade = null
 
 func _announce(text: String, points: int, time: float) -> void:
 	for child in _place.get_children():
@@ -199,7 +212,9 @@ func _announce(text: String, points: int, time: float) -> void:
 	line.custom_minimum_size.x = 60
 	line.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_place.add_child(line)
-	var tween := create_tween()
-	tween.tween_property(_place, "modulate:a", 1.0, 1.0)
-	tween.tween_interval(time)
-	tween.tween_property(_place, "modulate:a", 0.0, 1.4)
+	if _place_fade:
+		_place_fade.kill()
+	_place_fade = create_tween()
+	_place_fade.tween_property(_place, "modulate:a", 1.0, 1.0)
+	_place_fade.tween_interval(time)
+	_place_fade.tween_property(_place, "modulate:a", 0.0, 1.4)

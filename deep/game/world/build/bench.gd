@@ -17,6 +17,7 @@ func _run() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
 	var level: Node = (load("res://levels/%s/%s.tscn" % [args[0], args[0]]) as PackedScene).instantiate()
+	level.set("intro_cutscene", &"")
 	root.add_child(level)
 	current_scene = level
 	await process_frame
