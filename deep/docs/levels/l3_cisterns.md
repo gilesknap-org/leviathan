@@ -68,6 +68,17 @@ drops you back at the middle pool. The locks join nave-side shore and lance shel
 rib windows and the upper pool's rim. Vance's lamp on the terrace is seen from the bell floor; the laboratory's windows
 glow over the upper pool. Warm light means Vance everywhere until the passage, which is warm for another reason.
 
+## What grows here
+
+The rule of docs/DRESSING.md, met mostly by nature; Vance's camps are the warm islands in it. `reef.py` walks every route (`ROUTES`), looks for the rock on both sides and plants what it finds room for, so a change of the carving moves the growth with it:
+- **Reef** (`cistern_reef.gd`): colonies of ruffled, lit shelves with threads under the rims, and tubes at the wall's foot that draw in when the player comes close. Large ones only above head height; nothing collides. Colour goes from blue at the wreck through green to coral on the way to the lake.
+- **Wall foot and water's edge:** a group of stones, shells, fronds or amber in three sizes; low ones only along pools and drops, so that the wide views keep something near.
+- **Pads** (`cistern_pads.gd`): small caps in companies on every pool, riding the tide, sliding aside for a swimmer. The large ones that bear weight are `CisternRaft`.
+- **Puddles** (`cistern_puddle.gd`) in the real hollows of the floor, some with the drip that fills them.
+- **Life** (`cistern_drift.gd`): bells in the air over the pools, fry in the water, moths round Vance's lamps. All harmless, small, and shy of the player.
+
+Hand-placed groups are in `groves.py`. The shore of the lake is left empty on purpose: nothing competes with what lies on its other side. `AVOID` in `reef.py` keeps the puzzle rooms, their doors and Vance's corner clear.
+
 ## Fights
 
 | Space | Who | Shape |

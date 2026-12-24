@@ -13,6 +13,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).parent))
 import camps
 import play
+import reef
 import solids
 from cavekit import FILL, Level
 
@@ -207,6 +208,7 @@ def make():
     L.node("CisternSpill", (-1.5, 16.95, -16.2), 180, name="Spill", width=3.2, fall=16.5, level=16.4)
     camps.dress(L)
     play.fill(L)
+    print("grown:", reef.grow(L, POOLS))
     down = dict(up=(-1, -0.55), clear=0, far=80)
     for lo, hi, density, size in (((-26, 3, -26), (26, 52, 14), 0.34, (0.6, 2.4)), ((-22, 17, -40), (22, 32, -14), 0.16, (0.5, 1.5)), ((-18, 33, 14), (12, 46, 34), 0.20, (0.5, 1.6)),
             ((-13, 1, 27), (6, 8, 44), 0.16, (0.4, 1.0)), ((-62, 2, -24), (-28, 20, 14), 0.22, (0.5, 1.5)), ((-34, 18, -24), (-14, 38, 26), 0.10, (0.4, 0.9)), ((-4, 1, 16), (26, 9, 42), 0.25, (0.4, 0.9)),
