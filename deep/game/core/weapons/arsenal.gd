@@ -35,6 +35,7 @@ var _cool := 0.0
 var _trigger := 0.0
 var _busy := 0.0
 var _reload := -1.0
+var _reload_sound: Node
 var _stage := 0
 var _reload_buffer := 0.0
 var _next := &""
@@ -238,7 +239,10 @@ func reload() -> void:
 	_stage = 0
 	aiming = false
 	hands.play(&"reload", data.reload_time)
-	Sfx.play(StringName(current + "_reload_out"))
+	# One recording covers the whole reload, so it is stretched to fit.
+	var clip := Sfx.pick(StringName(current + "_reload_out"))
+	if clip:
+		_reload_sound = Sfx.play(StringName(current + "_reload_out"), null, 0.0, clampf(clip.get_length() / data.reload_time, 0.8, 1.5))
 
 func _mag_is_out() -> bool:
 	return data.reload_stages.size() == 1 and _reload > data.reload_time * 0.22 and _stage == 0
@@ -246,7 +250,12 @@ func _mag_is_out() -> bool:
 func _advance_reload(delta: float) -> void:
 	if _reload < 0.0:
 		return
+	var before := _reload
 	_reload += delta
+	var opened := data.reload_time * 0.17
+	if data.casing and not data.casing_on_shot and before < opened and _reload >= opened:
+		for i in data.magazine - loaded():
+			eject(data.casing)
 	var stages := data.reload_stages
 	while _stage < stages.size() and _reload >= stages[_stage] * data.reload_time:
 		_stage += 1
@@ -256,6 +265,11 @@ func _advance_reload(delta: float) -> void:
 		reloaded.emit()
 		Sfx.play(StringName(current + "_reload_done"))
 		Settings.rumble(0.2, 0.0, 0.05)
+
+func eject(what: StringName) -> void:
+	var at := player.view.global_transform
+	var side := at.basis.x * randf_range(1.2, 2.0) + at.basis.y * randf_range(0.8, 1.8) - at.basis.z * randf_range(-0.6, 0.4)
+	Fx.casing(what, at * Vector3(0.2, -0.17, -0.45), side + player.velocity)
 
 func _insert(stages: int) -> void:
 	var room := data.magazine - loaded()
@@ -274,6 +288,8 @@ func _cancel_reload() -> void:
 	if reloading():
 		_reload = -1.0
 		hands.stop()
+		if is_instance_valid(_reload_sound):
+			_reload_sound.stop()
 
 # ---- selection ---------------------------------------------------------
 

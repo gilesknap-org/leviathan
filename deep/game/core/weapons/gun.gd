@@ -57,6 +57,9 @@ func _trace(eye: Vector3, dir: Vector3, data: WeaponData, muzzle: Vector3, index
 		if thing is Area3D and not thing.has_method("take_hit"):
 			continue
 		var hurt := thing if thing.has_method("take_hit") else null
+		if hurt is Hitbox:
+			hurt = _soft_spot(space, hurt, found.position, dir)
+			thing = hurt
 		if hurt:
 			var owner_: Node = (thing as Hitbox).owner_body if thing is Hitbox else thing
 			if owner_ in struck:
@@ -86,6 +89,26 @@ func _feel(data: WeaponData, muzzle: Vector3, rounds: int) -> void:
 	arsenal.hands.fire(data)
 	Fx.flash(muzzle, data.flash_color, data.flash_energy * rounds, 7.0 + data.flash_energy, 0.07)
 	Fx.burst(&"muzzle_smoke", muzzle, view.forward(), 1.0 if data.pellets == 1 else 2.2)
+	if data.casing and data.casing_on_shot:
+		arsenal.eject(data.casing)
 	if data.pellets > 1:
 		Fx.burst(&"sparks", muzzle, view.forward(), 0.8)
 	Sfx.play(StringName(String(data.id).trim_suffix("_gun") + "_fire"), null, 0.0)
+
+## Hitboxes are a little larger than the body. A shot that would pass through the edge of an
+## arm into the weak point just behind it counts as what the player aimed at.
+func _soft_spot(space: PhysicsDirectSpaceState3D, first: Hitbox, at: Vector3, dir: Vector3) -> Hitbox:
+	var best := first
+	var skip: Array[RID] = [first.get_rid()]
+	for i in 3:
+		var ray := PhysicsRayQueryParameters3D.create(at, at + dir * 0.4, Layers.HITBOX, skip)
+		ray.collide_with_areas = true
+		ray.collide_with_bodies = false
+		var found := space.intersect_ray(ray)
+		if not found:
+			break
+		skip.append(found.rid)
+		var next := found.collider as Hitbox
+		if next and next.owner_body == first.owner_body and next.multiplier > best.multiplier:
+			best = next
+	return best

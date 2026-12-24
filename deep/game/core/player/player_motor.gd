@@ -13,6 +13,8 @@ const WALK := 4.6
 const SPRINT := 7.2
 const CROUCH := 2.3
 const AIM := 3.1
+## Walking backwards is slower, so you cannot simply back away from everything.
+const BACK := 0.8
 const ACCEL := 62.0
 const BRAKE := 52.0
 const AIR_ACCEL := 17.0
@@ -140,6 +142,8 @@ func _speed() -> float:
 		speed = SPRINT
 	elif body.arsenal.aiming:
 		speed = AIM
+	if input_vector().y > 0.3:
+		speed *= BACK
 	return speed * (1.0 - 0.5 * clampf(wading * 1.3, 0.0, 1.0))
 
 # ---- modes -------------------------------------------------------------

@@ -41,7 +41,6 @@ func _tick_attack(delta: float) -> Vector3:
 		_struck.clear()
 		_to(State.SPECIAL)
 		model.hold(&"charge" if model.has_clip(&"charge") else &"run")
-		Sfx.play(StringName("%s_charge" % id), global_position, 4.0)
 	return Vector3.ZERO
 
 func _tick_special(delta: float) -> Vector3:

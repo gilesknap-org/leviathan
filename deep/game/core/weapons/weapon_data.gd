@@ -42,6 +42,9 @@ enum Kind { MELEE, GUN, BEAM, FLARE, GRAPPLE }
 @export var ammo := &""
 @export var magazine := 12
 @export var reload_time := 1.6
+## What it throws out (see Fx.casing), and whether at each shot or when it is opened to reload.
+@export var casing := &""
+@export var casing_on_shot := true
 ## When rounds go in, as fractions of reload_time. Cancel after any of them and keep those rounds.
 @export var reload_stages: PackedFloat32Array = [0.62]
 

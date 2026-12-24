@@ -4,7 +4,12 @@ extends Node
 
 const DIR := "res://audio/music/"
 const STATES: Array[StringName] = [&"calm", &"tense", &"combat"]
-const FADE := {silence = 2.5, calm = 4.0, tense = 2.0, combat = 0.7}
+const FADE := {silence = 4.0, calm = 4.0, tense = 2.5, combat = 1.5}
+## Which recordings serve a theme, best first. The first one that exists is used.
+const THEMES := {
+	l1 = ["station"], l2 = ["workings", "mine", "station"], l3 = ["cisterns", "cistern", "workings", "station"],
+	l4 = ["fever", "body", "cisterns", "station"], l5 = ["heart", "fever", "station"], title = ["station"],
+}
 ## Seconds of peace before combat music gives way.
 const LINGER := 6.0
 
@@ -34,12 +39,13 @@ func set_theme(id: StringName) -> void:
 	if id == theme:
 		return
 	theme = id
+	var source := _source(id)
 	for p: AudioStreamPlayer in _players.values():
 		create_tween().tween_property(p, "volume_db", -80.0, 1.5)
 		get_tree().create_timer(1.6).timeout.connect(p.queue_free)
 	_players.clear()
 	for s in STATES:
-		var path := "%s%s_%s.ogg" % [DIR, id, s]
+		var path := "%s%s_%s.ogg" % [DIR, source, s]
 		if not ResourceLoader.exists(path):
 			continue
 		var p := AudioStreamPlayer.new()
@@ -49,6 +55,12 @@ func set_theme(id: StringName) -> void:
 		add_child(p)
 		p.play()
 		_players[s] = p
+
+func _source(id: StringName) -> String:
+	for name: String in [String(id)] + THEMES.get(String(id), []):
+		if ResourceLoader.exists("%s%s_calm.ogg" % [DIR, name]):
+			return name
+	return id
 
 ## The state to rest in: &"silence", &"calm", &"tense" or &"combat".
 func set_state(id: StringName) -> void:
@@ -72,7 +84,7 @@ func set_ambience(id: StringName) -> void:
 	_ambience.volume_db = -60.0
 	add_child(_ambience)
 	_ambience.play()
-	create_tween().tween_property(_ambience, "volume_db", 0.0, 3.0)
+	create_tween().tween_property(_ambience, "volume_db", Sfx.level(id), 3.0)
 
 ## Duck music and ambience under speech.
 func duck(on: bool) -> void:

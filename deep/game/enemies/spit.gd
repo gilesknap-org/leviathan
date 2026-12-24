@@ -18,7 +18,7 @@ static func lob(from: Vector3, to: Vector3, who: Enemy, speed := 13.0, kind_ := 
 	var s := Spit.new()
 	s.thrower = who
 	s.kind = kind_
-	var time := clampf(from.distance_to(to) / speed, 0.5, 1.5)
+	var time := clampf(from.distance_to(to) / speed, 0.45, 1.5)
 	s.velocity = (to - from) / time + Vector3.UP * GRAVITY * time * 0.5
 	who.get_parent().add_child(s)
 	s.global_position = from
@@ -81,7 +81,7 @@ func _burst(at: Vector3, normal: Vector3) -> void:
 	Fx.burst(&"acid_haze", at, Vector3.UP, 0.7)
 	Sfx.play(&"acid_burst", at)
 	for body: Node3D in get_tree().get_nodes_in_group(&"combatant"):
-		if body == thrower or not body.targetable() or body.aim_point().distance_to(at) > 1.35 + body.aim_radius():
+		if body == thrower or not body.targetable() or body.aim_point().distance_to(at) > 1.7 + body.aim_radius():
 			continue
 		if is_instance_valid(thrower) and not thrower.hostile_to(body):
 			continue

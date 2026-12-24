@@ -29,8 +29,7 @@ func report(args: PackedStringArray) -> void:
 				all.append(sum)
 				print("%-30s %-10s %-10s %4d%% %5.1fs %6.0f %5d%% %4d%% %6.0f  %s" % [mix, sum.difficulty, skill, sum.win, sum.time, sum.taken,
 					sum.accuracy, sum.seen, sum.ammo, sum.killers])
-				if sum.ttk:
-					print("    seconds from first hit to death: ", sum.ttk)
+				print("    seconds from first hit to death %s   attacks %s   damage %s" % [sum.ttk, sum.tries, sum.sources])
 	if opt.has("out"):
 		var file := FileAccess.open(opt.out, FileAccess.WRITE)
 		file.store_string(JSON.stringify(all, "\t"))
@@ -50,7 +49,7 @@ func fight(mix: String, skill: StringName, number: int, kit: String) -> Dictiona
 		await get_tree().physics_frame
 	var arena: Node = Game.level
 	var player: Player = arena.player
-	_result = {win = false, time = 0.0, by = "", seen = 0.0, taken = 0.0, ttk = {}, sources = {}}
+	_result = {win = false, time = 0.0, by = "", seen = 0.0, taken = 0.0, ttk = {}, sources = {}, tries = {}}
 	_starts = {}
 	player.hurt.connect(_on_hurt.bind(player))
 	player.died.connect(func(hit: Hit) -> void: _result.by = _name(hit))
@@ -59,28 +58,49 @@ func fight(mix: String, skill: StringName, number: int, kit: String) -> Dictiona
 	add_child(bot)
 	var clock := 0.0
 	var next := 0.0
+	var quiet := 0
 	var queue := EncounterZone.parse(mix)
 	while clock < LIMIT and player.alive:
 		await get_tree().physics_frame
 		clock += get_physics_process_delta_time()
+		# With nothing in sight a player goes looking.
+		bot.goal = _nearest(player)
 		if queue and clock > next:
 			next = clock + 0.8
-			var e: Enemy = arena.spawn(queue.pop_front())
+			var e: Enemy = arena.spawn(queue.pop_front(), _entrance(player))
 			_watch(e)
-		if queue.is_empty() and arena.living() == 0:
+		# A host may still let something out, so wait for quiet.
+		quiet = quiet + 1 if queue.is_empty() and arena.living() == 0 else 0
+		if quiet > 100:
 			break
-	# A host may still let something out.
-	if player.alive:
-		for i in 90:
-			await get_tree().physics_frame
 	_result.win = player.alive and arena.living() == 0
-	_result.time = clock
+	_result.time = clock - quiet / 60.0
 	_result.shots = Game.stats.shots
 	_result.hits = Game.stats.hits
 	_result.ammo = 54 - Game.loadout.reserve.get(&"rivets", 0) - Game.loadout.loaded.get(&"rivet_gun", 0)
 	bot.queue_free()
 	await get_tree().physics_frame
 	return _result
+
+## Somewhere 9 to 15 metres off and out of sight, as levels are meant to place entrances.
+func _entrance(player: Player) -> Vector3:
+	var map := player.get_world_3d().navigation_map
+	var eye := player.view.aim_origin()
+	for i in 40:
+		var a := randf() * TAU
+		var at := NavigationServer3D.map_get_closest_point(map, player.global_position + Vector3(cos(a), 0, sin(a)) * randf_range(9, 15))
+		if at.distance_to(player.global_position) < 8.0 or absf(at.y - player.global_position.y) > 1.0:
+			continue
+		if i > 25 or player.view.forward().dot((at - eye).normalized()) < 0.4 or not AimAssist._clear(player, eye, at + Vector3.UP):
+			return at + Vector3.UP * 0.05
+	return Vector3.INF
+
+func _nearest(player: Player) -> Vector3:
+	var best := Vector3.INF
+	for e: Enemy in get_tree().get_nodes_in_group(&"enemy"):
+		if e.alive and (best == Vector3.INF or e.global_position.distance_to(player.global_position) < best.distance_to(player.global_position)):
+			best = e.global_position
+	return best
 
 func _watch(e: Enemy) -> void:
 	e.damaged.connect(func(_h: Hit) -> void:
@@ -89,6 +109,15 @@ func _watch(e: Enemy) -> void:
 	e.died.connect(func(who: Enemy) -> void:
 		var took := (Engine.get_physics_frames() - int(_starts.get(who, 0))) / 60.0
 		_result.ttk.get_or_add(String(who.id), []).append(took))
+
+	e.attacking.connect(func(a: Attack) -> void:
+		var key := "%s %s" % [e.id, a.clip]
+		_result.tries[key] = _result.tries.get(key, 0) + 1
+		await get_tree().create_timer(e._windup(a) * 0.95, true, true).timeout
+		if is_instance_valid(e) and (not e.alive or e.state not in [Enemy.State.ATTACK, Enemy.State.SPECIAL]):
+			_result.tries[key + " broken"] = _result.tries.get(key + " broken", 0) + 1)
+	if e.has_signal(&"released"):
+		e.connect(&"released", _watch)
 
 func _name(hit: Hit) -> String:
 	if is_instance_valid(hit.source) and hit.source is Enemy:
@@ -111,6 +140,7 @@ func summarise(rows: Array[Dictionary]) -> Dictionary:
 	var by := {}
 	var ttk := {}
 	var sources := {}
+	var tries := {}
 	for r in rows:
 		out.win += 100.0 * float(r.win) / n
 		out.time += r.time / n
@@ -127,6 +157,12 @@ func summarise(rows: Array[Dictionary]) -> Dictionary:
 			ttk.get_or_add(id, []).append_array(r.ttk[id])
 		for s: String in r.sources:
 			sources[s] = sources.get(s, 0.0) + r.sources[s] / n
+	for r in rows:
+		for s: String in r.tries:
+			tries[s] = snappedf(tries.get(s, 0.0) + r.tries[s] / n, 0.1)
+	for s: String in sources:
+		sources[s] = snappedf(sources[s], 0.1)
+	out.tries = tries
 	out.seen = 100.0 * out.seen / maxf(out.taken * n, 1.0)
 	out.accuracy = 100.0 * hits / maxf(shots, 1.0)
 	out.killers = by

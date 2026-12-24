@@ -3,7 +3,7 @@ class_name EnemyModel extends Node3D
 # otherwise a PlaceholderRig. Owns hitboxes, clips, limb loss and the fall of the body.
 
 const DIR := "res://models/creatures/"
-const LOOPS: Array[StringName] = [&"idle", &"walk", &"run"]
+const LOOPS: Array[StringName] = [&"idle", &"walk", &"run", &"cling"]
 
 var body: Enemy
 var info := {}
@@ -24,6 +24,10 @@ var _glow := OmniLight3D.new()
 var _frozen := false
 var _hider: BoneHider
 var _silent := false
+var _doll: Ragdoll
+var _followers: Array[Array] = []
+var _emitters: Array[Array] = []
+var _lit := 0.0
 
 func setup(owner_body: Enemy) -> void:
 	body = owner_body
@@ -63,31 +67,60 @@ func _use_scene(scene: Node3D) -> void:
 		_add_box(self, Vector3(0, body.body_height * 0.5, 0), Vector3(body.body_radius, body.body_height, 0), &"body", 1.0)
 		return
 	skeleton = skeletons[0]
+	if not _silent:
+		_own_light()
 	_hider = BoneHider.new()
 	skeleton.add_child(_hider)
 	RigHitboxes.build(self)
 
+## Glowing materials of its own, so that it can flare before a blow and go dark when it dies.
+func _own_light() -> void:
+	for mesh: MeshInstance3D in skeleton.find_children("*", "MeshInstance3D", true, false):
+		for i in mesh.mesh.get_surface_count() if mesh.mesh else 0:
+			var paint := mesh.get_active_material(i) as BaseMaterial3D
+			if paint and paint.emission_enabled:
+				paint = paint.duplicate()
+				mesh.set_surface_override_material(i, paint)
+				_emitters.append([paint, paint.emission_energy_multiplier])
+
+func _cool() -> void:
+	for m: Array in _emitters:
+		create_tween().tween_property(m[0], "emission_energy_multiplier", m[1] * 0.1, 1.4)
+
 ## size: (radius, height, _) makes a capsule; (radius, 0, 0) a sphere.
 func _add_box(parent: Node3D, at: Vector3, size: Vector3, part: StringName, multiplier: float) -> Hitbox:
-	var box := Hitbox.new()
-	box.part = part
-	box.multiplier = multiplier
-	box.owner_body = body
-	var shape := CollisionShape3D.new()
 	if size.y > size.x * 2.0:
 		var capsule := CapsuleShape3D.new()
 		capsule.radius = size.x
 		capsule.height = size.y
-		shape.shape = capsule
-	else:
-		var sphere := SphereShape3D.new()
-		sphere.radius = size.x
-		shape.shape = sphere
-	box.add_child(shape)
+		return add_shape(parent, at, capsule, part, multiplier)
+	var sphere := SphereShape3D.new()
+	sphere.radius = size.x
+	return add_shape(parent, at, sphere, part, multiplier)
+
+func add_shape(parent: Node3D, at: Vector3, shape: Shape3D, part: StringName, multiplier: float) -> Hitbox:
+	var box := Hitbox.new()
+	box.part = part
+	box.multiplier = multiplier
+	box.owner_body = body
+	var holder := CollisionShape3D.new()
+	holder.shape = shape
+	box.add_child(holder)
 	box.position = at
 	parent.add_child(box)
 	hitboxes.append(box)
 	return box
+
+## Keep a hitbox on a bone. Not a BoneAttachment3D: breathing scales bones, and physics
+## shapes must not be scaled.
+func follow(box: Hitbox, bone: int, offset: Vector3) -> void:
+	box.top_level = true
+	_followers.append([box, bone, offset])
+	_place(_followers[-1])
+
+func _place(f: Array) -> void:
+	var at := skeleton.global_transform * skeleton.get_bone_global_pose(f[1])
+	f[0].global_transform = Transform3D(at.basis.orthonormalized(), at * (f[2] as Vector3))
 
 func disable_hitboxes() -> void:
 	for box in hitboxes:
@@ -106,7 +139,10 @@ func length(clip: StringName) -> float:
 
 func contact(clip: StringName) -> float:
 	if info.get(clip) is Dictionary:
-		return float(info[clip].get("contact", length(clip) * 0.45))
+		# A leap is timed to the moment its feet leave the ground, not to where it lands.
+		for key: String in ["takeoff", "launch", "contact"]:
+			if info[clip].has(key):
+				return float(info[clip][key])
 	return rig.contact(clip) if rig else length(clip) * 0.45
 
 func play(clip: StringName, speed := 1.0) -> void:
@@ -116,6 +152,7 @@ func play(clip: StringName, speed := 1.0) -> void:
 	_action_left = length(clip) / speed
 	_contact_in = -1.0
 	if player:
+		player.speed_scale = 1.0
 		if player.current_animation == clip:
 			player.stop(true)
 		player.play(clip, -1, speed)
@@ -166,6 +203,9 @@ func move(speed: float, delta: float) -> void:
 		_locomotion(speed)
 	elif not player and _action_left <= 0.0:
 		_action = &""
+	for f in _followers:
+		if f[0].collision_layer:
+			_place(f)
 	if _silent:
 		return
 	if rig:
@@ -176,13 +216,17 @@ func _locomotion(speed: float) -> void:
 	var clip := &"idle"
 	var rate := 1.0
 	if speed > 0.25:
-		var walk: float = info.get("walk_speed", body.walk_speed)
-		var run: float = info.get("run_speed", body.run_speed)
+		var walk := _stride(&"walk", body.walk_speed)
+		var run := _stride(&"run", body.run_speed)
 		clip = &"run" if speed > (walk + run) * 0.5 and player.has_animation(&"run") else &"walk"
-		rate = clampf(speed / maxf(run if clip == &"run" else walk, 0.1), 0.5, 1.8)
+		rate = clampf(speed / maxf(run if clip == &"run" else walk, 0.1), 0.5, 2.4)
 	if player.has_animation(clip) and (player.current_animation != clip or not player.is_playing()):
 		player.play(clip, 0.18)
 	player.speed_scale = rate if player.current_animation == clip else 1.0
+
+## The ground speed a clip was drawn for.
+func _stride(clip: StringName, usual: float) -> float:
+	return float(info[clip].get("speed", usual)) if info.get(clip) is Dictionary else usual
 
 ## Recoil of the whole body from a hit, on top of any clip.
 func flinch(hit: Hit) -> void:
@@ -206,6 +250,10 @@ func _spring(delta: float) -> void:
 	_glow.light_energy = glow * glow * 2.6
 	if rig:
 		rig.glow(glow)
+	if glow != _lit:
+		_lit = glow
+		for m: Array in _emitters:
+			m[0].emission_energy_multiplier = m[1] * (1.0 + glow * 4.0)
 
 # ---- parts -------------------------------------------------------------
 
@@ -248,10 +296,20 @@ func die(hit: Hit) -> void:
 	if rig:
 		rig.fall(body.global_basis.inverse() * hit.direction, hit.force)
 		return
-	if player and Ragdoll.start(self, hit):
-		player.stop(true)
-		return
+	_cool()
+	if player and skeleton and body.goes_limp():
+		_doll = Ragdoll.start(self, hit)
+		if _doll:
+			player.pause()
+			return
 	var forwards := body.forward().dot(hit.direction) > 0.0
-	var clip := &"death_b" if forwards and has_clip(&"death_b") else &"death_a"
+	var clip: StringName = body.death_clips[1 if forwards and body.death_clips.size() > 1 and has_clip(body.death_clips[1]) else 0]
 	if has_clip(clip):
 		play(clip)
+
+## Take the body away without a blink.
+func sink() -> void:
+	if _doll:
+		_doll.sink()
+	else:
+		create_tween().tween_property(self, "position:y", -1.2, 2.5)

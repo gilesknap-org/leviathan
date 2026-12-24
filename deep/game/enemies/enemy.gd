@@ -5,6 +5,8 @@ class_name Enemy extends CharacterBody3D
 signal died(enemy: Enemy)
 signal alerted(enemy: Enemy)
 signal damaged(hit: Hit)
+## An attack has begun: its tell is playing.
+signal attacking(attack: Attack)
 
 enum State { IDLE, SEARCH, HUNT, ATTACK, RECOVER, STAGGER, SPECIAL, DEAD }
 
@@ -35,6 +37,8 @@ var ring := 4.0
 var attacks: Array[Attack] = []
 var blood := &"blood"
 var gib_count := 6
+## Fallen backwards, fallen forwards.
+var death_clips: Array[StringName] = [&"death_a", &"death_b"]
 ## Part name to damage it takes before coming off.
 var breakable_parts := {}
 
@@ -50,6 +54,8 @@ var lost := {}
 
 var _attack: Attack
 var _attack_time := 0.0
+var _lunge_speed := -1.0
+var _aim_at := Vector3.ZERO
 var _struck := {}
 var _cooldowns := {}
 var _rest := 0.0
@@ -370,11 +376,13 @@ func begin(a: Attack) -> bool:
 		return false
 	_attack = a
 	_attack_time = 0.0
+	_lunge_speed = -1.0
 	_struck.clear()
 	_to(State.ATTACK)
 	var windup := _windup(a)
 	model.play_attack(a.clip, windup)
 	model.tell(windup)
+	attacking.emit(a)
 	Sfx.play(a.sound if a.sound else StringName("%s_tell" % id), global_position + Vector3.UP, 2.0)
 	return true
 
@@ -386,15 +394,37 @@ func _tick_attack(delta: float) -> Vector3:
 	_attack_time += delta
 	var windup := _windup(a)
 	if senses.target and _attack_time < windup * a.tracking:
-		face(senses.target.global_position - global_position, delta)
-	if _attack_time >= windup and _attack_time <= windup + a.active:
+		_aim_at = _predict(windup - _attack_time)
+		face(_aim_at - global_position, delta)
+	var since := _attack_time - windup
+	if a.second > 0.0 and since > a.active:
+		# The follow-up turns after its target, but not fast.
+		if since < a.second * 0.7 and senses.target:
+			face(_predict(a.second - since) - global_position, delta, 0.5)
+		if since < a.second:
+			_struck.clear()
+		since -= a.second
+	if since >= 0.0 and since <= maxf(a.active, delta):
 		_strike(a)
-	if _attack_time > windup + a.active:
+	if _attack_time > windup + a.second + maxf(a.active, delta):
 		_finish_attack(a)
 		return Vector3.ZERO
-	if a.lunge > 0.0 and _attack_time > windup - a.lunge_time:
-		return forward() * a.lunge
+	if a.lunge > 0.0 and _attack_time > windup - a.lunge_time and _attack_time < windup + a.active:
+		if _lunge_speed < 0.0 and senses.target:
+			# Reach for where the target will be, no further than this attack can. The direction
+			# was settled earlier, so stepping aside works and backing straight off does not.
+			var ahead := (_predict(a.lunge_time) - global_position).dot(forward())
+			_lunge_speed = clampf((ahead - a.reach * 0.5) / maxf(a.lunge_time - 0.05, 0.05), 0.0, a.lunge)
+		return forward() * maxf(_lunge_speed, 0.0)
 	return Vector3.ZERO
+
+## Where the target will be in `time` seconds, as well as this difficulty can guess.
+func _predict(time: float) -> Vector3:
+	var at := senses.target.global_position
+	var body := senses.target as CharacterBody3D
+	if body:
+		at += (body.velocity * Vector3(1, 0, 1)).limit_length(6.0) * time * _tune(&"lead")
+	return at
 
 func _finish_attack(a: Attack) -> void:
 	_cooldowns[a.clip] = a.cooldown * _tune(&"cooldown") * randf_range(0.8, 1.25)
@@ -472,7 +502,7 @@ func walk_to(goal: Vector3, speed: float, delta: float, look := true) -> Vector3
 	return dir * speed * _tune(&"speed") * _limp()
 
 func _limp() -> float:
-	return (0.45 if _slow > 0.0 else 1.0) * (0.72 if wet > 0 else 1.0)
+	return (0.7 if _slow > 0.0 else 1.0) * (0.72 if wet > 0 else 1.0)
 
 func face(dir: Vector3, delta: float, rate := 1.0) -> void:
 	if Vector2(dir.x, dir.z).length() < 0.01:
@@ -614,7 +644,9 @@ func _bleed(hit: Hit) -> void:
 	Sfx.play(&"hit_weak" if hit.weak else &"hit_flesh", hit.position)
 
 func _react(hit: Hit, damage: float) -> void:
-	_poise += (damage * 0.5 + hit.stagger) * (1.7 if hit.weak else 1.0) / _tune(&"stagger")
+	# Once committed to a blow only a weak-point hit or something heavy breaks it off.
+	var braced := 0.45 if state == State.ATTACK and not hit.weak and hit.stagger < 30.0 else 1.0
+	_poise += (damage * 0.5 + hit.stagger) * (1.7 if hit.weak else 1.0) * braced / _tune(&"stagger")
 	if hit.force > 0.0:
 		_knock += hit.direction * Vector3(1, 0, 1) * hit.force / mass * 0.55
 		_knock = _knock.limit_length(9.0)
@@ -697,6 +729,10 @@ func _die(hit: Hit) -> void:
 
 func _dying(_hit: Hit) -> void:
 	pass
+
+## Whether the body falls by physics or by its death clip.
+func goes_limp() -> bool:
+	return true
 
 func _overkill(hit: Hit) -> bool:
 	return mass < 0.6 and hit.kind in [&"pellet", &"blast"] or hit.kind == &"blast" and hit.damage > max_health * 0.6

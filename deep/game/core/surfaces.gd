@@ -4,8 +4,13 @@ class_name Surfaces
 
 const NAMES: Array[StringName] = [&"metal", &"stone", &"wood", &"water", &"flesh", &"grate", &"dirt", &"glass"]
 
+const SAME := {rock = &"stone", concrete = &"stone", grating = &"grate", tile = &"stone", timber = &"wood"}
+
 static func of(collider: Object) -> StringName:
-	var node := collider as Node
+	var named := _named(collider as Node)
+	return SAME.get(String(named), named)
+
+static func _named(node: Node) -> StringName:
 	for i in 4:
 		if not node:
 			break

@@ -63,6 +63,7 @@ recoil_side = 0.4
 ammo = &"rivets"
 magazine = 12
 reload_time = 1.55
+casing = &"collar"
 reload_stages = PackedFloat32Array(0.62)
 shake = 0.13
 noise = 36.0

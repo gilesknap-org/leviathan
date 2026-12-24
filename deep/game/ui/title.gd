@@ -51,6 +51,7 @@ func _build() -> void:
 	list.add_child(button("Quit", get_tree().quit))
 	Music.set_theme(&"title")
 	Music.set_state(&"calm")
+	Music.set_ambience(&"amb_storm")
 
 func _new() -> void:
 	push(DifficultyScreen.new())

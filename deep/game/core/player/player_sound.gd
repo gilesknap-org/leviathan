@@ -3,6 +3,7 @@ class_name PlayerSound extends Node
 
 var player: Player
 var _beat := 0.0
+var _heart := AudioStreamPlayer.new()
 
 func setup(owner_player: Player) -> void:
 	player = owner_player
@@ -12,6 +13,11 @@ func setup(owner_player: Player) -> void:
 	m.jumped.connect(func() -> void: Sfx.play(&"player_jump", null, -6.0))
 	m.dashed.connect(_on_dash)
 	m.slid.connect(func() -> void: _loud(&"player_slide", 9.0))
+	var beat := Sfx.pick(&"low_health")
+	if beat:
+		_heart.stream = Sfx.looped(beat)
+	_heart.bus = &"Sfx"
+	add_child(_heart)
 
 func _process(delta: float) -> void:
 	var hurt := 1.0 - clampf(player.health / 35.0, 0.0, 1.0)
@@ -19,11 +25,18 @@ func _process(delta: float) -> void:
 		hurt = 1.0
 	Settings.muffle(hurt * 0.55 if player.alive else 0.85)
 	if hurt <= 0.0 or not player.alive:
+		_heart.stop()
 		return
-	_beat -= delta
+	var pace := lerpf(1.0, 1.3, hurt)
+	_heart.pitch_scale = pace
+	_heart.volume_db = Sfx.level(&"low_health") + lerpf(-10.0, 3.0, hurt)
+	if _heart.stream and not _heart.playing:
+		_heart.play()
+		_beat = 0.0
+	# The recording holds two beats in 1.8 s.
+	_beat -= delta * pace
 	if _beat <= 0.0:
-		_beat = lerpf(1.05, 0.55, hurt)
-		Sfx.play(&"heartbeat", null, lerpf(-14.0, -3.0, hurt))
+		_beat += 0.9
 		Settings.rumble(0.0, 0.25 + 0.3 * hurt, 0.07)
 		await get_tree().create_timer(0.17, false).timeout
 		Settings.rumble(0.0, 0.15 + 0.2 * hurt, 0.05)
@@ -38,7 +51,8 @@ func surface() -> StringName:
 
 func _on_step(strength: float) -> void:
 	var kind := surface()
-	Sfx.play(StringName("step_" + kind), player.global_position + Vector3.UP * 0.1, lerpf(-22.0, -5.0, strength))
+	var run := "_run" if strength >= 1.0 else ""
+	Sfx.play(StringName("step_" + kind + run), player.global_position + Vector3.UP * 0.1, lerpf(-12.0, 0.0, minf(strength, 1.0)))
 	if strength >= 1.0:
 		Settings.rumble(0.04, 0.0, 0.04)
 	# Crouching is silent on stone, nearly so elsewhere; metal and water carry.

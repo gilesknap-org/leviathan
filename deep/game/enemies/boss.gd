@@ -114,3 +114,6 @@ func hooked(hit: Hit) -> void:
 
 func _plate_torn(_p: StringName) -> void:
 	pass
+
+func goes_limp() -> bool:
+	return false

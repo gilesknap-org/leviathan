@@ -58,6 +58,20 @@ func film(args: PackedStringArray) -> void:
 		var bot := Bot.new()
 		bot.setup(player, StringName(opt.bot), int(opt.get("seed", "1")))
 		add_child(bot)
+	if opt.has("cam"):
+		var ends: PackedStringArray = opt.cam.split(">")
+		var cam := Camera3D.new()
+		cam.fov = float(opt.get("fov", "50"))
+		add_child(cam)
+		cam.look_at_from_position(_vec(ends[0]), _vec(ends[1]))
+		cam.make_current()
+		(Game.level as Level).hud.hide()
+		var lamp := OmniLight3D.new()
+		lamp.omni_range = 14.0
+		lamp.light_energy = 2.5
+		cam.add_child(lamp)
+	if opt.has("boxes"):
+		_draw_boxes()
 	var actions: Array = []
 	for item: String in String(opt.get("do", "")).split(",", false):
 		var bits := item.split(":")
@@ -94,7 +108,28 @@ func _pretend(after: bool) -> void:
 	SaveFile.write(Game.snapshot())
 	Settings.volatile = true
 
+func _draw_boxes() -> void:
+	for box: Hitbox in get_tree().root.find_children("*", "Hitbox", true, false):
+		var m := MeshInstance3D.new()
+		m.mesh = (box.get_child(0) as CollisionShape3D).shape.get_debug_mesh()
+		var paint := StandardMaterial3D.new()
+		paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		paint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		paint.albedo_color = Color(1, 1, 1, 0.3) * {&"head": Color.YELLOW, &"weak": Color.RED, &"body": Color.CYAN}.get(box.part, Color.GREEN)
+		m.material_override = paint
+		box.add_child(m)
+
+## kill/<kind>/<x_y_z push>
+func _kill(kind: StringName, push: Vector3) -> void:
+	for enemy: Enemy in get_tree().get_nodes_in_group(&"enemy"):
+		var hit := Hit.make(9999.0, kind, get_tree().get_first_node_in_group(&"player"), enemy.aim_point(), push.normalized())
+		hit.force = push.length()
+		enemy.take_hit(hit)
+
 func _act(what: String) -> void:
+	if what.begins_with("kill/"):
+		_kill(StringName(what.split("/")[1]), _vec(what.split("/")[2]))
+		return
 	var on := not what.begins_with("!")
 	what = what.trim_prefix("!")
 	if what.contains("/"):

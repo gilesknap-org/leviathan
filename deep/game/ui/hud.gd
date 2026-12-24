@@ -11,6 +11,7 @@ var wheel := WeaponWheel.new()
 
 var _root := Control.new()
 var _place := VBoxContainer.new()
+var _place_fade: Tween
 var _notices := VBoxContainer.new()
 var _objective := VBoxContainer.new()
 var _objective_text: Label
@@ -188,6 +189,17 @@ func show_place(text: String) -> void:
 	if _place.modulate.a < 0.1:
 		_announce(text, 34, 3.0)
 
+func _process(_delta: float) -> void:
+	if Game.in_combat():
+		_clear_place()
+
+## A fight needs the middle of the screen.
+func _clear_place() -> void:
+	if _place_fade and _place_fade.is_running():
+		_place_fade.kill()
+		create_tween().tween_property(_place, "modulate:a", 0.0, 0.3)
+		_place_fade = null
+
 func _announce(text: String, points: int, time: float) -> void:
 	for child in _place.get_children():
 		child.queue_free()
@@ -199,7 +211,9 @@ func _announce(text: String, points: int, time: float) -> void:
 	line.custom_minimum_size.x = 60
 	line.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_place.add_child(line)
-	var tween := create_tween()
-	tween.tween_property(_place, "modulate:a", 1.0, 1.0)
-	tween.tween_interval(time)
-	tween.tween_property(_place, "modulate:a", 0.0, 1.4)
+	if _place_fade:
+		_place_fade.kill()
+	_place_fade = create_tween()
+	_place_fade.tween_property(_place, "modulate:a", 1.0, 1.0)
+	_place_fade.tween_interval(time)
+	_place_fade.tween_property(_place, "modulate:a", 0.0, 1.4)
