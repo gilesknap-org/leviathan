@@ -32,6 +32,7 @@ var _eye := 1.64
 var _speed := Vector3.ZERO
 
 func _init() -> void:
+	super()
 	for part: Node in [view.camera, view.lamp, view.hands, view._fill, view]:
 		part.free()
 	view = CoopPartnerView.new()
@@ -39,6 +40,7 @@ func _init() -> void:
 func _ready() -> void:
 	motor.setup(self)
 	(view as CoopPartnerView).body = self
+	add_child(view)
 	motor.ladder = null
 	health = MAX_HEALTH
 	diver = CoopDiver.new()
@@ -71,7 +73,7 @@ func _notification(what: int) -> void:
 		a.grapple._rope.free()
 		a.grapple._hook.free()
 		sound._heart.free()
-		for part: Node in [a.hands, a.gun, a.beam, a.spanner, a.flares, a.grapple, motor, view, arsenal, interact, sound]:
+		for part: Node in [a.hands, a.gun, a.beam, a.spanner, a.flares, a.grapple, motor, arsenal, interact, sound]:
 			part.free()
 
 func heard(sent: float, ride: Node3D, at: Vector3, yaw: float, speed: Vector3, pitch: float, eye: float, flags_: int, health_: int,
@@ -114,10 +116,20 @@ func follow(delta: float) -> void:
 		return
 	var at := _track.sample(_pace.time(delta))
 	global_position = at.origin
+	if motor.on_ground and _track.last().ride:
+		_stand_on_deck()
 	view.yaw = at.basis.get_euler().y
 	if _track.jumped:
 		reset_physics_interpolation()
+	view.global_position = eye_position()
 	eyes.global_transform = Transform3D(Basis.from_euler(Vector3(view.pitch, view.yaw, 0)), eye_position())
+
+## On a rising lift their own feet lag behind the deck by a tick or two, and so sink into it here.
+func _stand_on_deck() -> void:
+	var ray := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.5, global_position + Vector3.DOWN * 0.4, Layers.WORLD)
+	var found := get_world_3d().direct_space_state.intersect_ray(ray)
+	if found:
+		global_position.y = found.position.y
 
 func act(what: StringName, with: Variant) -> void:
 	match what:

@@ -9,6 +9,7 @@ signal lost(text: String)
 
 const PORT := 29470
 const PROTOCOL := 1
+const SEAT := "user://coop_seat.txt"
 const JOIN_TIME := 9.0
 ## Loading a level can keep a machine silent for a while.
 const PATIENCE := Vector2i(14000, 30000)
@@ -39,7 +40,19 @@ var _rounds: Array[float] = []
 
 func _ready() -> void:
 	add_child(lan)
-	_token = Crypto.new().generate_random_bytes(16).hex_encode()
+	_token = _who_am_i()
+
+## Made up once and kept, so that someone whose game crashed gets their own seat back at once.
+## Says nothing about who they are.
+func _who_am_i() -> String:
+	var kept := FileAccess.get_file_as_string(SEAT) if FileAccess.file_exists(SEAT) else ""
+	if kept.length() == 32 and kept.is_valid_hex_number():
+		return kept
+	var made := Crypto.new().generate_random_bytes(16).hex_encode()
+	var file := FileAccess.open(SEAT, FileAccess.WRITE)
+	if file:
+		file.store_string(made)
+	return made
 
 func api() -> SceneMultiplayer:
 	return multiplayer as SceneMultiplayer

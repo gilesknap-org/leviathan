@@ -73,8 +73,7 @@ func enter(level: Level) -> void:
 
 ## Both are here: stand the other one next to this one.
 func arrive(level: Level) -> void:
-	if is_instance_valid(partner):
-		partner.queue_free()
+	_send_away()
 	partner = CoopPartner.new()
 	partner.name = "Partner"
 	partner.position = level.player.position
@@ -87,10 +86,17 @@ func arrive(level: Level) -> void:
 		_shared = {}
 		_share()
 
-func _on_left() -> void:
-	if is_instance_valid(partner):
-		partner.queue_free()
+func _send_away() -> void:
+	if not is_instance_valid(partner):
+		return
+	for foe in get_tree().get_nodes_in_group(&"enemy"):
+		if foe is Enemy and foe.senses.target == partner:
+			foe.senses.target = null
+	partner.queue_free()
 	partner = null
+
+func _on_left() -> void:
+	_send_away()
 	var me := _me()
 	if me and me.down and Coop.host:
 		me.give_up()
@@ -123,7 +129,7 @@ func _physics_process(delta: float) -> void:
 		_watch_down(me, delta)
 
 func _send(me: CoopPlayer) -> void:
-	var ride := Coop.world.mover_id(me.standing_on())
+	var ride := Coop.world.mover_id(me.riding(1.0 / PER_SECOND))
 	var at := me.global_position
 	if ride >= 0:
 		at = Coop.world.mover(ride).global_transform.affine_inverse() * at

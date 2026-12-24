@@ -13,8 +13,11 @@ var safe := Vector3.ZERO
 var _firm := 0.0
 var _shield := 0.0
 var _stepped := false
+var _ride: Node3D
+var _off := 0.0
 
 func _init() -> void:
+	super()
 	interact.free()
 	interact = CoopInteract.new()
 
@@ -56,7 +59,15 @@ func _mind_menu() -> void:
 		set_control(true)
 	in_menu = open
 
-## The lift or raft underfoot, if any.
+## The lift or raft underfoot, if any. A moving floor slips from under the feet for a tick now
+## and then; it still counts for a moment, or the other player would see a stutter.
+func riding(delta: float) -> Node3D:
+	var now := standing_on()
+	_off = 0.0 if now else _off + delta
+	if now or _off > 0.2 or motor.mode != PlayerMotor.Mode.WALK or not is_instance_valid(_ride):
+		_ride = now
+	return _ride
+
 func standing_on() -> Node3D:
 	if not is_on_floor():
 		return null

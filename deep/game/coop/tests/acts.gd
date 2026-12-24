@@ -17,7 +17,7 @@ func _ready() -> void:
 # ---- tools -------------------------------------------------------------
 
 func check(ok: bool, what: String) -> bool:
-	print("%s %s: %s" % ["ok  " if ok else "FAIL", side.act, what])
+	print("%s %s: %s" % ["ok  " if ok else "FAIL", side.act, what] + ("" if ok else " [at %.1f s]" % (Time.get_ticks_msec() / 1000.0)))
 	return ok
 
 func note(what: String) -> void:
@@ -83,6 +83,10 @@ func walk(to: Vector3, near := 0.5, longest := 14.0) -> bool:
 			me.view.set_facing(atan2(-way.x, -way.z))
 		return way.length() < near, longest)
 	key(KEY_W, false)
+	if not there:
+		var by := me.get_last_slide_collision()
+		check(false, "walks to %s; stuck at %s against %s, control %s, menu %s, mode %d, way %s" % [to, me.global_position,
+			by.get_collider() if by else null, me.controlled, me.in_menu, me.motor.mode, me.velocity])
 	await wait(0.2)
 	return there
 
@@ -357,7 +361,8 @@ func fight() -> void:
 		check(hits[0] > 0, "the guest's shots land")
 		check(worst < 1.2, "no enemy jumps about (%.2f m in a tick at most)" % worst)
 	var theirs := await swap("count", {bodies = bodies.size()})
-	check(bodies.size() >= 8, "there were more of them than for one (%d, against 6)" % bodies.size())
+	# Four and a resident for one; a dead host may let a skitter out.
+	check(bodies.size() >= 7, "there were more of them than for one (%d, against 5)" % bodies.size())
 	check(theirs.bodies == bodies.size(), "both met the same number")
 	check(await until(func() -> bool: return Game.objective == "Leave"), "both are told what is next")
 	me.invulnerable = false
@@ -412,7 +417,8 @@ func both_down() -> void:
 	check(me.global_position.distance_to(Vector3(0, 0, 6)) < 3.0, "at the checkpoint (%s)" % me.global_position.snapped(Vector3.ONE * 0.1))
 	check(level.get_node("PowerSwitch").is_on, "what was done before it is still done")
 	check(not level.get_node("Fight").done, "what came after is not")
-	check(level.get_node_or_null("Crate") == null, "broken things stay broken")
+	if "things" in side.plan:
+		check(level.get_node_or_null("Crate") == null, "broken things stay broken")
 	await compare("back")
 
 func next() -> void:
@@ -458,20 +464,21 @@ func rejoin() -> void:
 	if side.who == "guest":
 		await meet("go")
 		# Gone without a word.
-		FileAccess.open(side.folder.path_join("want_second"), FileAccess.WRITE).store_string("x")
 		print("DONE")
 		OS.kill(OS.get_process_id())
 		return
 	if host:
 		var switch: Switch = level.get_node("PowerSwitch")
+		var old: int = Coop.link.other
 		await meet("go")
 		await wait(2.0)
 		check(me.alive and me.controlled, "the host plays on")
 		await walk(Vector3(-3, 0, 5.6))
-		await press(switch)
+		if not switch.is_on:
+			await press(switch)
 		check(switch.is_on, "and changes the world meanwhile")
-		await wait(0.5)
-		check(await until(func() -> bool: return Coop.link.other != 0 and Coop.together(), 45.0), "somebody joins under way")
+		FileAccess.open(side.folder.path_join("want_second"), FileAccess.WRITE).store_string("x")
+		check(await until(func() -> bool: return Coop.link.other not in [0, old] and Coop.together(), 45.0), "somebody joins under way")
 	else:
 		check(Coop.join("127.0.0.1:%d" % side.port) == "", "a new process asks to join")
 		check(await until(func() -> bool: return Coop.active, 25.0), "it is let in while the level is running")

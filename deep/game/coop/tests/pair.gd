@@ -7,7 +7,7 @@ extends SceneTree
 const PairLine := preload("res://coop/tests/pair_line.gd")
 const PLAN: Array[String] = ["join", "move", "doors", "things", "fight", "down", "both_down", "next", "rejoin", "alone"]
 
-var options := {delay = 0.0, loss = 0.0, jitter = 0.0, only = ""}
+var options := {delay = 0.0, loss = 0.0, jitter = 0.0, only = "", longest = 280.0}
 var folder := ""
 var line: PairLine
 var started := 0
@@ -29,7 +29,7 @@ func _run() -> void:
 	var host := _start("host", port, plan)
 	var guest := _start("guest", port + 1, plan)
 	var again := -1
-	while Time.get_ticks_msec() - started < 280000:
+	while Time.get_ticks_msec() - started < options.longest * 1000.0:
 		line.pump()
 		OS.delay_usec(500)
 		if again < 0 and FileAccess.file_exists(folder.path_join("want_second")) and not OS.is_process_running(guest):

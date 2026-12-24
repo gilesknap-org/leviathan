@@ -1,7 +1,10 @@
 class_name CoopPartnerView extends PlayerView
-# Which way the other player is looking. Never in the tree: nobody sees through it here.
+# Which way the other player is looking. Nobody sees through it here, so it does nothing by itself.
 
 var body: CoopPartner
+
+func _init() -> void:
+	process_mode = Node.PROCESS_MODE_DISABLED
 
 func forward() -> Vector3:
 	return Basis.from_euler(Vector3(pitch, yaw, 0)) * Vector3.FORWARD
