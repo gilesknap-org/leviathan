@@ -36,6 +36,8 @@ const TABLE := {
 	journal = ["Journal", [KEY_J], ["b4"]],
 	pause = ["Pause", [KEY_ESCAPE], ["b6"]],
 }
+# Menu page turning; not remappable.
+const MENU := {tab_left = [KEY_Q, "b9"], tab_right = [KEY_E, "b10"]}
 const FIXED: Array[StringName] = [&"pause", &"look_up", &"look_down", &"look_left", &"look_right"]
 
 static var pad_active := false
@@ -53,6 +55,11 @@ static func install(overrides: Dictionary) -> void:
 				var event := decode(code)
 				if event:
 					InputMap.action_add_event(id, event)
+	for id: String in MENU:
+		if not InputMap.has_action(id):
+			InputMap.add_action(id)
+			for code: Variant in MENU[id]:
+				InputMap.action_add_event(id, decode(code))
 	# Triggers should respond early but not chatter.
 	for id: StringName in [&"fire", &"aim"]:
 		InputMap.action_set_deadzone(id, 0.35)

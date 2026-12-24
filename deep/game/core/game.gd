@@ -37,6 +37,8 @@ var reached: Array = []
 var completed := {}
 var stats := {kills = 0, deaths = 0, shots = 0, hits = 0, damage_taken = 0.0}
 var seconds := 0.0
+## Everything read or heard: [{id, title, text}].
+var journal: Array = []
 var objective := ""
 var boss: Node:
 	set(value):
@@ -57,6 +59,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_transit = Transit.new()
 	add_child(_transit)
+	log_opened.connect(_keep_log)
 
 func _process(delta: float) -> void:
 	if get_tree().paused:
@@ -88,6 +91,12 @@ func set_objective(text: String) -> void:
 	objective = text
 	objective_changed.emit(text)
 
+func _keep_log(id: StringName, title_: String, text: String) -> void:
+	for entry: Dictionary in journal:
+		if entry.id == String(id):
+			return
+	journal.append({id = String(id), title = title_, text = text})
+
 # ---- combat and noise --------------------------------------------------
 
 func make_noise(position: Vector3, radius: float, source: Node = null) -> void:
@@ -112,8 +121,11 @@ func calm_for() -> float:
 
 # ---- level flow --------------------------------------------------------
 
+## Tests point ids at other scenes here.
+var level_paths := {}
+
 func level_path(id: StringName) -> String:
-	return "res://levels/%s/%s.tscn" % [id, id]
+	return level_paths[id] if level_paths.has(id) else "res://levels/%s/%s.tscn" % [id, id]
 
 func level_index(id: StringName) -> int:
 	for i in LEVELS.size():
@@ -129,6 +141,7 @@ func new_game(difficulty_: int) -> void:
 	level_starts = {}
 	reached = []
 	completed = {}
+	journal = []
 	seconds = 0.0
 	stats = {kills = 0, deaths = 0, shots = 0, hits = 0, damage_taken = 0.0}
 	start_level(LEVELS[0].id)
@@ -136,7 +149,7 @@ func new_game(difficulty_: int) -> void:
 ## Enter a level from its beginning with the current loadout.
 func start_level(id: StringName) -> void:
 	level_states.erase(String(id))
-	level_starts[String(id)] = {loadout = loadout.to_dict(), flags = flags.duplicate(true)}
+	level_starts[String(id)] = {loadout = loadout.to_dict(), flags = flags.duplicate(true), stats = stats.duplicate(), seconds = seconds}
 	if String(id) not in reached:
 		reached.append(String(id))
 	checkpoint_id = ""
@@ -233,7 +246,7 @@ func snapshot() -> Dictionary:
 		difficulty = difficulty, level = String(level_id), checkpoint = checkpoint_id, flags = flags.duplicate(true),
 		loadout = loadout.to_dict(), level_states = level_states.duplicate(true),
 		level_starts = level_starts.duplicate(true), reached = reached.duplicate(), completed = completed.duplicate(true),
-		stats = stats.duplicate(), seconds = seconds,
+		stats = stats.duplicate(), journal = journal.duplicate(true), seconds = seconds,
 	}
 
 func restore(data: Dictionary) -> void:
@@ -247,6 +260,7 @@ func restore(data: Dictionary) -> void:
 	level_starts = data.level_starts
 	reached = data.reached
 	completed = data.completed
+	journal = data.journal
 	stats.merge(data.stats, true)
 	seconds = data.seconds
 

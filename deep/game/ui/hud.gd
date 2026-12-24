@@ -63,7 +63,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"pause"):
 		open_screen("res://ui/pause_menu.gd")
 	elif event.is_action_pressed(&"journal"):
-		open_screen("res://ui/journal.gd")
+		open_screen("res://ui/journal_screen.gd")
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready() and not _open and player.alive and not Settings.volatile and not Story.in_cutscene:
@@ -96,11 +96,12 @@ func _on_closed() -> void:
 func open_bench(who: Player) -> void:
 	open_screen("res://ui/bench.gd", {player = who})
 
-func show_death() -> void:
+func show_death(hit: Hit) -> void:
+	_place.hide()
 	_root.create_tween().tween_property(vitals, "modulate:a", 0.0, 0.3)
 	await get_tree().create_timer(1.1, true, false, true).timeout
 	if is_inside_tree():
-		open_screen("res://ui/death_screen.gd")
+		open_screen("res://ui/death_screen.gd", {hit = hit})
 		get_tree().paused = false
 
 func show_summary(of: Level) -> void:

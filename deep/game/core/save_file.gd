@@ -6,7 +6,7 @@ static var path := "user://save.json"
 
 const DEFAULTS := {
 	version = VERSION, difficulty = 1, level = "", checkpoint = "", flags = {}, loadout = {},
-	level_states = {}, level_starts = {}, reached = [], completed = {}, stats = {}, seconds = 0.0,
+	level_states = {}, level_starts = {}, reached = [], completed = {}, stats = {}, journal = [], seconds = 0.0,
 }
 
 static func exists() -> bool:

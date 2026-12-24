@@ -1,0 +1,162 @@
+extends Node
+# Damage, weak points, limbs, tokens, aim assist, pickups, bindings and tolerant saves.
+
+var bad: Array[String] = []
+
+func check(ok: bool, what: String) -> void:
+	if not ok:
+		bad.append(what)
+
+func near(a: float, b: float, what: String, slack := 0.01) -> void:
+	check(absf(a - b) <= slack, "%s: %.3f, expected %.3f" % [what, a, b])
+
+func run() -> Array[String]:
+	Game.difficulty = Tuning.STANDARD
+	Game.loadout = Loadout.from_dict({weapons = ["spanner", "rivet_gun"], loaded = {rivet_gun = 12}, reserve = {rivets = 50}})
+	Game.reached = ["x"]
+	var arena: Level = load("res://tests/arena.tscn").instantiate()
+	add_child(arena)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	await _damage(arena)
+	_tokens(arena)
+	_assist()
+	_pickups(arena)
+	_loadout()
+	_save()
+	_bindings()
+	Game.reached = []
+	arena.queue_free()
+	return bad
+
+func _damage(arena: Level) -> void:
+	var host: Enemy = arena.spawn(&"host", Vector3(0, 0.05, 10), false)
+	host.dormant = true
+	await get_tree().physics_frame
+	var start := host.health
+	var hit := Hit.make(10, &"rivet", null, host.global_position, Vector3.FORWARD)
+	for box in host.model.hitboxes:
+		if box.part == &"body":
+			box.take_hit(hit)
+	near(start - host.health, 10.0, "body shot")
+	start = host.health
+	for box in host.model.hitboxes:
+		if box.part == &"head":
+			box.take_hit(hit)
+			near(start - host.health, 10.0 * box.multiplier, "head shot")
+			check(box.multiplier > 1.4, "the head is not a weak point")
+	for i in 3:
+		host.take_hit(Hit.make(15, &"pellet", null, host.global_position, Vector3.FORWARD).scaled(0.1, &"arm_l"))
+	var arm := Hit.make(40, &"pellet", null, host.global_position, Vector3.FORWARD)
+	arm.part = &"arm_l"
+	host.health = 500.0
+	host.take_hit(arm)
+	check(host.lost.has(&"arm_l"), "a shot-up arm stayed on")
+	var deaths := [0]
+	host.died.connect(func(_e: Enemy) -> void: deaths[0] += 1)
+	host.take_hit(Hit.make(9999, &"rivet", null, host.global_position, Vector3.FORWARD))
+	host.take_hit(Hit.make(9999, &"rivet", null, host.global_position, Vector3.FORWARD))
+	check(deaths[0] == 1 and not host.alive, "death reported %d times" % deaths[0])
+	# The player: grace against one-shots, side of the hurt marker.
+	var player := arena.player
+	player.health = 100.0
+	player.take_hit(Hit.make(500, &"melee", null, Vector3.ZERO, Vector3.BACK))
+	check(player.alive and player.health <= Tuning.value(&"grace_health") + 0.1, "a single blow killed from full health")
+	player.health = 100.0
+
+func _tokens(arena: Level) -> void:
+	AttackTokens.clear()
+	var target := arena.player
+	var who: Array[Node] = []
+	for i in 4:
+		var n := Node.new()
+		add_child(n)
+		who.append(n)
+	var got := 0
+	for n in who:
+		AttackTokens._last.clear()
+		got += int(AttackTokens.request(target, n))
+	check(got == 2, "%d melee attackers allowed at once, expected 2" % got)
+	AttackTokens.release(who[0])
+	AttackTokens._last[target.get_instance_id()] = AttackTokens._now()
+	check(not AttackTokens.request(target, who[3]), "no gap between two attacks")
+	AttackTokens._last.clear()
+	check(AttackTokens.request(target, who[3]), "a freed token was not reusable")
+	who[1].free()
+	check(AttackTokens.count(target) == 1, "a dead holder kept its token")
+	AttackTokens.clear()
+	for n in who:
+		if is_instance_valid(n):
+			n.queue_free()
+
+func _assist() -> void:
+	near(AimAssist.friction(40.0, 1.0, 1.0), 1.0, "no friction far away")
+	check(AimAssist.friction(0.0, 1.0, 1.0) < 0.6, "too little friction on target")
+	near(AimAssist.friction(0.0, 1.0, 0.0), 1.0, "friction at strength 0")
+	check(AimAssist.magnetism(0.0, 1.0) > AimAssist.magnetism(5.0, 1.0), "the pull does not fall off")
+	var aim := Vector3.FORWARD
+	var off := func(degrees: float) -> Array[Vector3]:
+		var out: Array[Vector3] = [Vector3.FORWARD.rotated(Vector3.UP, deg_to_rad(degrees)) * 10.0]
+		return out
+	var bent := AimAssist.bend(Vector3.ZERO, aim, off.call(1.0), 1.0)
+	near(rad_to_deg(bent.angle_to(aim)), 1.0, "a near miss is forgiven", 0.05)
+	bent = AimAssist.bend(Vector3.ZERO, aim, off.call(6.0), 1.0)
+	near(bent.angle_to(aim), 0.0, "a wide miss is not")
+	bent = AimAssist.bend(Vector3.ZERO, aim, off.call(1.0), 0.0)
+	near(bent.angle_to(aim), 0.0, "bend at strength 0")
+	Controls.pad_active = false
+	near(AimAssist.active_strength(), 0.0, "assist with a mouse")
+
+func _pickups(arena: Level) -> void:
+	var kit := Game.loadout
+	kit.reserve = {rivets = 55}
+	var p := Pickup.new()
+	p.kind = "rivets"
+	p.amount = 10
+	arena.add_child(p)
+	p._use(arena.player)
+	near(kit.reserve.get(&"rivets", kit.reserve.get("rivets", 0)), 60, "pickup beyond the limit")
+	kit.injectors = 3
+	near(kit.give(&"injectors", 1, Loadout.MAX_INJECTORS), 0, "a fourth injector")
+
+func _loadout() -> void:
+	var kit := Loadout.from_dict({weapons = ["rivet_gun"], amber = 5})
+	check(kit.buy(&"rivet_gun", &"bolt", 3) and kit.amber == 2, "could not buy an upgrade")
+	check(not kit.buy(&"rivet_gun", &"bolt", 1), "bought the same upgrade twice")
+	check(not kit.buy(&"rivet_gun", &"hot", 5), "bought without the amber")
+	var again := Loadout.from_dict(JSON.parse_string(JSON.stringify(kit.to_dict())))
+	check(again.has_upgrade(&"rivet_gun", &"bolt") and again.has_weapon(&"rivet_gun") and again.amber == 2, "loadout lost in a round trip")
+
+func _save() -> void:
+	var old := SaveFile.path
+	SaveFile.path = "user://test_rules.json"
+	SaveFile.erase()
+	check(SaveFile.read().level == "", "a missing save should read as empty")
+	var file := FileAccess.open(SaveFile.path, FileAccess.WRITE)
+	file.store_string('{"level": "l3_cisterns", "stats": 7, "difficulty": 2.0, "something_new": true}')
+	file.close()
+	var data := SaveFile.read()
+	check(data.level == "l3_cisterns" and data.stats is Dictionary and data.journal is Array, "missing and wrong fields not tolerated")
+	Game.restore(data)
+	check(Game.difficulty == 2 and Game.stats.has("kills"), "an old save did not restore")
+	SaveFile.write(Game.snapshot())
+	SaveFile.write(Game.snapshot())
+	file = FileAccess.open(SaveFile.path, FileAccess.WRITE)
+	file.store_string("{broken")
+	file.close()
+	check(SaveFile.read().level == "l3_cisterns", "a damaged save did not fall back to its backup")
+	SaveFile.erase()
+	SaveFile.path = old
+	Game.difficulty = Tuning.STANDARD
+
+func _bindings() -> void:
+	for code: Variant in [KEY_Q, "m1", "wu", "b9", "a5+"]:
+		var event := Controls.decode(code)
+		check(event != null, "cannot decode %s" % code)
+		check(Controls.encode(event) == code, "binding %s does not round-trip" % code)
+	Settings.bind(&"dash", 0, [KEY_B])
+	var event := InputEventKey.new()
+	event.physical_keycode = KEY_B
+	check(event.is_action(&"dash"), "a rebound key does nothing")
+	Settings.reset_bindings()
+	check(not event.is_action(&"dash"), "reset left the old binding")

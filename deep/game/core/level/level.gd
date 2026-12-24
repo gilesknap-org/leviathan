@@ -73,7 +73,7 @@ func _spawn_player() -> void:
 	player.position = at.origin
 	player.rotation.y = at.basis.get_euler().y
 	add_child(player)
-	player.died.connect(func(_hit: Hit) -> void: hud.show_death())
+	player.died.connect(func(hit: Hit) -> void: hud.show_death(hit))
 
 func _start_transform() -> Transform3D:
 	if Game.checkpoint_id:

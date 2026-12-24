@@ -6,6 +6,10 @@ func film(args: PackedStringArray) -> void:
 		var kv := a.split("=", true, 1)
 		opt[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	Settings.volatile = true
+	SaveFile.path = "user://film.json"
+	SaveFile.erase()
+	if opt.has("save"):
+		_pretend(opt.save == "after")
 	if opt.has("quality"):
 		Settings.put(&"quality", int(opt.quality))
 	if opt.has("difficulty"):
@@ -42,6 +46,14 @@ func film(args: PackedStringArray) -> void:
 			for i in maxi(1, int(name_[1]) if name_.size() > 1 else 1):
 				var at := _vec(bits[1]) + Vector3(i * 1.2, 0, 0) if bits.size() > 1 else Vector3.INF
 				Game.level.spawn(StringName(name_[0]), at, opt.get("wait") != "0")
+	if opt.has("open"):
+		var args_ := {}
+		match opt.open:
+			"bench": args_ = {player = player}
+			"summary": args_ = {level = Game.level}
+			"death_screen": args_ = {hit = Hit.make(5, StringName(opt.get("by", "acid")), null, Vector3.ZERO, Vector3.ZERO)}
+			"reader": args_ = {title = "Notice to all shifts", text = "The walls in the east spur are warm.\n\nThis is normal. Halden has surveyed it. Do not put your hands on them, do not put your ears to them, and do not write to the office about it again."}
+		(Game.level as Level).hud.open_screen("res://ui/%s.gd" % opt.open, args_)
 	if opt.has("bot"):
 		var bot := Bot.new()
 		bot.setup(player, StringName(opt.bot), int(opt.get("seed", "1")))
@@ -67,6 +79,20 @@ func film(args: PackedStringArray) -> void:
 			print("FRAME %s t=%.2f fps=%d hp=%s draws=%d" % [path, clock, Engine.get_frames_per_second(), str(player.health) if player else "-",
 				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
 			shot += 1
+
+## A save part way through (or after the reveal), for looking at menus.
+func _pretend(after: bool) -> void:
+	Game.level_id = &"l4_fever" if after else &"l2_workings"
+	Game.reached = ["l1_station", "l2_workings", "l3_cisterns", "l4_fever"].slice(0, 4 if after else 2)
+	Game.completed = {l1_station = {secrets = 2, of = 4}}
+	Game.flags.revealed = after
+	Game.seconds = 5230.0
+	for id: String in ["iri_01", "iri_02", "dunmore_01"]:
+		var r := Story.line("recordings", StringName(id))
+		Game.journal.append({id = id, title = r.title, text = r.text})
+	Settings.volatile = false
+	SaveFile.write(Game.snapshot())
+	Settings.volatile = true
 
 func _act(what: String) -> void:
 	var on := not what.begins_with("!")
