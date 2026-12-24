@@ -7,7 +7,7 @@
 script = ExtResource("2")
 id = &"weighted"
 title = "Weighted head"
-text = "Lead in the jaw. Hits half as hard again."
+text = "Lead in the jaw. Hits 50% harder."
 cost = 3
 multiply = {"damage": 1.5}
 add = {}

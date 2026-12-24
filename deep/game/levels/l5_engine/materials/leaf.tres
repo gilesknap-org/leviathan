@@ -1,0 +1,22 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/flesh.gdshader" id="1_rmfvq"]
+[ext_resource type="Texture2D" path="res://world/textures/flesh/albedo.webp" id="2_h6ad3"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_txksw"]
+[ext_resource type="Texture2D" path="res://world/textures/flesh/nrh.webp" id="4_8m7lx"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_rmfvq")
+shader_parameter/albedo_map = ExtResource("2_h6ad3")
+shader_parameter/nrh_map = ExtResource("4_8m7lx")
+shader_parameter/noise = ExtResource("3_txksw")
+shader_parameter/tint = Color(0.627451, 0.2901961, 0.26666668, 1)
+shader_parameter/albedo_mix = 1.0
+shader_parameter/scale = 0.7
+shader_parameter/relief = null
+shader_parameter/roughness = 0.3
+shader_parameter/translucency = 0.9
+shader_parameter/glow = Color(1, 0.2901961, 0.14117648, 1)
+shader_parameter/glow_energy = 0.35
+shader_parameter/swell = 0.05

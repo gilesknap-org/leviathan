@@ -42,6 +42,7 @@ func _ready() -> void:
 	_spawn_player()
 	hud = Hud.new()
 	add_child(hud)
+	Story.prepare(self)
 	Game.level_started.emit(self)
 	_begin.call_deferred()
 
@@ -173,4 +174,5 @@ func finish() -> void:
 	player.set_control(false)
 	var s := secrets()
 	Game.completed[String(level_id)] = {secrets = s.x, of = s.y}
+	Game.save_completed()
 	hud.show_summary(self)

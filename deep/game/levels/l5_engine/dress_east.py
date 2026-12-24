@@ -1,0 +1,135 @@
+"""Things on the steel side: working machinery, cables, tools, and the people who left them. Fights keep clear floor in the middle; everything stands at an edge."""
+import math
+
+import numpy as np
+
+import crew
+import parts as P
+import sets
+from parts import at
+from solids import Mesh, smooth_path
+from steel import E60, S60, rig
+from walls import hang
+
+POSTERS = ("poster_deeper_together", "poster_family", "poster_pump_four", "poster_red_amber", "poster_report", "poster_tidy_shaft", "poster_warm_walls")
+
+
+def p3(p): return tuple(float(v) for v in p)
+
+
+def build(L):
+    balcony(L); gallery(L); mud_house(L); yard(L); lost(L); control(L); separator(L); vein(L); crown(L); drill(L); ring(L); runs(L)
+
+
+def balcony(L):
+    L.piece("crate_wood", 3.5, 24.12, 46.4, 12); L.set(crew.lookout_post, 1.5, 24.13, 45.2, 0); L.set(sets.survey_camp, -6.4, 24, 50.6, 70, ground=True, lamp=False); L.set(sets.fallen, 6.6, 24, 55.4, 30, ground=True); L.set(crew.mending, -6.8, 24, 44.6, -60, ground=True)
+    L.piece("survey_post", -2.9, 24.12, 42.2, 0); L.piece("survey_post", 6.4, 24.0, 48.2, 30, tilt=(8, 4)); L.pieces[-1]["drop"] = True; L.litter((-11, 23, 38), (11, 30, 61)); L.path((0, 24, 57), (0, 24, 51), (0, 24, 45)); L.path((0, 24, 50.5), (7, 24, 50)); L.path((0, 24, 50.5), (-7, 24, 50))
+    for x, yaw in ((-8, 90), (8, -90)): L.decal("tally_many", x, 26, 50, (1.6, 1.6), facing="w" if x < 0 else "e", depth=3.0)
+
+
+def gallery(L):
+    L.piece("toolbox", 14.0, 23.9, 39.5, 40); L.piece("cable_bundle", 15.9, 23.9, 40.0, 10); L.piece("crate_steel", 22.1, 21, 31.0, 20); L.piece("helmet", 22.1, 21.83, 31.0, 200, collide=False); L.piece("gas_bottles", 19.6, 21, 31.0, 160); L.piece("crate_wood_small", 21.0, 21, 34.3, 30); L.piece("mug", 21.0, 21.46, 34.3, 0, collide=False)
+    L.piece("cable_reel", 27.4, 18, 35.2, 10); L.piece("boots", 27.7, 18, 32.8, 80)
+    for phi, y in ((17, 26.2), (24, 25.8), (30, 23.6), (34, 21.6)): hang(L, "cable_clamp", at(phi, 41.0, y), at(phi, 1), sink=0.03)
+    for phi, y in ((21, 27.4), (33, 23.0)): hang(L, POSTERS[int(phi) % 7], at(phi, 40.5, y), at(phi, 1), sink=-0.04)
+
+
+def mud_house(L):
+    L.set(crew.quarters, 31.6, 18, 38.9, 0); L.set(sets.tea_break, 36.2, 18, 36.4, 25); L.set(sets.watch, 38.9, 18, 38.4, 90); L.piece("stove", 29.1, 18, 36.0, -90); L.piece("bunk", 38.9, 18, 30.0, 0); L.piece("locker", 31.4, 18, 28.75, 180); L.piece("locker_open", 36.8, 18, 28.75, 180); L.piece("bench", 33.6, 18, 31.0, 90)
+    for x, z in ((34.0, 32.4), (35.2, 31.2)): L.piece("boots", x, 18, z, 100)
+    L.piece("noticeboard", 39.72, 19.7, 32.4, 90, collide=False); L.piece("clock", 33.8, 20.5, 39.7, 0, collide=False)
+    for i, (x, y, z, yaw) in enumerate(((28.28, 19.8, 38.4, -90), (35.4, 19.8, 39.72, 0), (39.72, 19.8, 35.8, 90))): L.piece(POSTERS[i * 2], x, y, z, yaw, collide=False)
+    L.decal("stain", 34, 18.05, 33, (3, 3)); L.decal("claw", 28.2, 19.2, 32.4, (1.4, 1.6), facing="w"); L.decal("blood_hand", 34.9, 19.3, 28.3, (0.5, 0.5), facing="n")
+
+
+def yard(L):
+    L.set(crew.spares, 41.5, 17, 4.6, 90); L.set(crew.mud_pump, 41.0, 17, 10.0, 90); L.set(sets.stores, 41.4, 17, 15.6, 90); L.set(sets.half_done, 40.6, 17, 20.6, 90)
+    L.piece("drill_pipe_stack", 31.4, 17, 9.6, 0); L.piece("drill_pipe_stack", 31.3, 17, 3.2, 0); L.piece("drill_pipe_stack", 31.35, 17.76, 3.4, 2); L.piece("barrel_group", 41.4, 17, 25.3, 20); L.piece("cable_reel", 31.4, 17, 25.6, 80); L.piece("flood_mast", 41.9, 17, 1.4, 60, collide=True)
+    L.piece("sandbags", 33.0, 17, 19.6, 0); L.piece("sandbags", 38.9, 17, 6.6, 90); L.piece("tarp_covered", 31.6, 17, 21.6, 90)
+    for x, z, s in ((38.6, 10.4, 2.2), (39.0, 15.6, 2.6), (32.6, 14.8, 2.0)): L.decal("stain", x, 17.05, z, (s, s))
+    L.decal("blood_drag", 33.4, 17.05, 22.6, (1.0, 2.4)); L.decal("blood_splat", 32.2, 17.05, 17.2, (1.4, 1.4)); L.effect("steam", 41.3, 19.4, 10, size=(0.5, 2, 0.5), amount=10); L.effect("drip", 36, 24, 14, size=(6, 1, 10))
+
+
+def _lost(s):
+    """Twelve left boots, forty-one hats, and one very good hat on its own cushion."""
+    for i in range(6): s.piece("boots", -1.5 + i * 0.42, 0.1, 180, loose=0.25)
+    for i in range(6): s.piece("boots", -1.4 + i * 0.44, -0.4, 175, loose=0.4)
+    s.piece("shelf", 1.9, 0.2, 0, loose=0)
+    for i in range(3): s.piece("helmet", 1.3 + i * 0.55, 0.16, 160, y=2.1)
+    for x, z, n in ((-1.0, -1.2, 5), (-1.5, -0.9, 3), (-0.6, -0.95, 2)):          # stacked like bowls
+        for i in range(n): s.piece("helmet", x, z, 160 + 25 * i, y=0.085 * i + (0.06 if i else 0), loose=0.1, tilt=(4, 3), collide=True)
+    s.on("crate_wood_small", 0.6, -1.3, 10, ("helmet", 0, 0, 180)); s.light("spot", 0.6, -1.3, 1.9, 0, -90, energy=3, reach=3, angle=28, color="ffd9a0", shadow="off"); s.piece("book", 0.0, -0.9); s.piece("chair", -0.6, -1.4, 150)
+
+
+def lost(L):
+    L.set(_lost, 49.4, 18, 32.2, 0, ground=True); L.litter((44, 17, 25), (54, 22, 35), amount=0.5)
+
+
+def control(L):
+    L.set(crew.spares, 39.3, 20, -5.9, 90); L.set(crew.cutting, 33.0, 20, -9.4, -90); L.set(crew.winch, 33.4, 20, -15.0, -90); L.set(sets.tea_break, 37.2, 20, -20.2, 190); L.piece("speaker", 39.8, 22.6, -11.9, 90, collide=False); L.piece("cabinet", 39.5, 20, -12.2, 90); L.piece("bench", 39.3, 20, -15.9, 90)
+    for i, z in enumerate((-12.6, -15.9)): L.piece(POSTERS[i + 3], 39.78, 21.7, z, 90, collide=False)
+    # the room
+    for x, z, yaw, n in ((41.4, -14.0, -90, "console"), (41.5, -17.4, -90, "monitor_bank"), (43.2, -14.4, 80, "chair"), (51.2, -9.6, 90, "locker_open"), (48.6, -8.75, 0, "vending"), (46.8, -14.0, 20, "table_mess"), (50.9, -13.2, 90, "shelf"), (43.0, -8.7, 0, "cabinet"), (42.3, -19.2, 180, "plant_pots")): L.piece(n, x, 20, z, yaw)
+    L.set(sets.watch, 44.4, 20, -19.1, 180); L.piece("noticeboard", 49.4, 21.6, -19.72, 180, collide=False); L.piece("clock", 46.6, 23.0, -8.28, 0, collide=False); L.piece("medicine_cabinet", 51.72, 21.6, -15.0, 90, collide=False); L.piece("poster_family", 51.72, 21.8, -11.6, 90, collide=False); L.decal("chalk_count", 40.25, 21.6, -11.9, (1.6, 1.0), facing="w")
+    for i, phi in enumerate((138.7, 152.4)): L.piece(("gas_bottle", "toolbox")[i], *p3(at(phi + 0.7, 38.2, (14.65, 9.3)[i])), 30); L.piece(("helmet", "mug")[i], *p3(at(phi - 0.6, 38.4, (14.65, 9.3)[i])), 120, collide=False)
+
+
+def separator(L):
+    L.piece("crate_stack", 16.9, 4.06, -39.2, 180); L.piece("cable_reel", 9.4, 4.06, -39.1, 90); L.piece("barrel_teal", 11.0, 4.06, -39.3, 0)
+    L.set(sets.stores, 5.2, 4, -45.2, -90) ; L.set(sets.half_done, 26.2, 4, -45.0, 90, lamp=False); L.set(sets.plant_wall, 9.6, 4, -63.0, 180); L.set(crew.mud_pump, 16.4, 4, -62.6, 180); L.set(crew.cutting, 24.6, 4, -62.3, 180); L.piece("workbench", 22.4, 4, -40.9, 0); L.piece("toolbox", 26.4, 8, -61.0, -90); L.piece("chair", 25.4, 8, -62.9, 160); L.piece("mug", 25.0, 8, -63.1, 0, collide=False)
+    for x in (9.0, 18.4): L.piece(POSTERS[int(x) % 7], x, 6.0, -40.28, 0, collide=False)
+    L.decal("blood_drag", 16.0, 4.06, -48.6, (1.2, 2.8), facing="down"); L.decal("blood_splat", 16, 4.07, -51, (2.6, 2.4)); L.decal("stain", 9.5, 4.05, -47, (3, 3)); L.decal("stain", 22, 4.05, -45.5, (3, 2)); L.effect("drip", 16, 11, -46, size=(8, 1, 5)); L.effect("steam", 24, 11.0, -53, size=(1, 1.5, 1), amount=10)
+
+
+def vein(L):
+    """The way up to the crown: Halden's pipe and cables, bolted into her, and her own rings holding the roof."""
+    q = [(46, 20, -22), (46.2, 22, -28), (40.5, 27, -36.5), (30.5, 33, -41.5), (22.5, 37.8, -42.6)]
+    for a, b in zip(q, q[1:]):
+        a, b = np.array(a, float), np.array(b, float); n = max(2, int(np.linalg.norm(b - a) / 2.6)); f = (b - a) / np.linalg.norm(b - a); side = np.cross(f, (0, 1, 0)); side /= np.linalg.norm(side)
+        for i in range(n):
+            p = a + (b - a) * (i + 0.5) / n; hang(L, "cable_clamp", p + (0, 1.7, 0), side, sink=0.02, far=4)
+            if i % 2 == 0: hang(L, "vessel_gill", p + (0, 1.5, 0), -side, sink=0.05, far=4, scale=0.8)
+            if i % 3 == 1: hang(L, "hanging_sac_infected" if a[1] < 30 else "hanging_sac", p + (0, 1.5, 0), (0, 1, 0), sink=0.1, far=5, face=(0.01, 0, -1), scale=0.7)
+        m = (a + b) / 2; L.piece("cartilage_arch", *p3(m - (0, 0.25, 0)), math.degrees(math.atan2(-f[0], -f[2])), scale=0.92, collide=False)
+    L.set(crew.mending, 34.4, 31.4, -47.6, 200, ground=True); L.set(crew.tapping, 31.6, 31.4, -47.6, 170, ground=True); L.litter((14, 19, -50), (50, 42, -20), amount=0.6)
+
+
+def crown(L):
+    L.set(crew.winch, -5.4, 40, -2.2, -90); L.set(crew.spares, 9.2, 40, -8.2, 105); L.set(sets.tea_break, -4.2, 40, -8.8, 150); L.piece("barrel_teal", 9.2, 40, 1.6, 0); L.piece("gas_bottles", 9.6, 40, -1.2, 80); L.piece("cable_bundle", 6.2, 40, 6.6, 20); L.piece("cable_reel", -2.2, 40, 7.0, 10); L.piece("toolbox", 1.6, 40, 7.0, 170); L.decal("stain", -3.6, 40.05, -1, (2.4, 2)); L.decal("blood_pool", 6.4, 40.05, -8.6, (1.6, 1.4))
+    L.piece("lamp_flood", 9.0, 40, 7.0, 220); L.piece("lamp_flood", -5.6, 40, 5.2, 130); L.piece("rope_ladder", 11.0, 40, -5.6, 75, collide=False)
+
+
+def drill(L):
+    """The place they did it. Cover for the last phase: pipe on both sides, low enough to stand on."""
+    for r, l, y, yaw, n in ((21.4, 6.3, 0, 60, "drill_pipe_stack"), (20.6, -6.5, 0, 60, "drill_pipe_stack"), (26.6, 7.0, 0, 150, "crate_steel"), (27.6, -6.6, 0, 60, "cable_reel"), (16.0, 7.1, 0, 60, "crate_wood_small"), (24.6, -7.2, 0, 60, "barrel_teal"), (25.3, -7.3, 0, 60, "barrel"), (28.2, 6.4, 0, 60, "gas_bottles"), (16.4, -7.0, 0, 200, "toolbox"), (14.4, -5.4, 0, 60, "crate_wood_small")): L.piece(n, *p3(rig(r, l, 17.0 + y)), yaw)
+    L.piece("helmet", *p3(rig(26.6, 7.0, 17.83)), 40, collide=False); L.piece("papers", *p3(rig(26.8, 6.6, 17.83)), 80, collide=False); L.decal("stain", *p3(rig(17.4, 0, 17.05)), (4.5, 4.5)); L.decal("blood_pool", *p3(rig(15.2, 1.5, 17.05)), (2.2, 2.0)); L.decal("blood_drag", *p3(rig(25.4, -1.5, 17.05)), (1.2, 3.0)); L.decal("scorch", *p3(rig(23.6, 3.8, 17.05)), (2, 2))
+    m = Mesh()                  # hoses and cables from the frame, hanging into the well and away under the deck
+    for k in range(7):
+        a = 0.4 + k * 0.92; u = np.array([math.cos(a), 0, math.sin(a)]); t = np.array([-u[2], 0, u[0]]) * (1 if k % 2 else -1); s = rig(21, 0, 17.05) + u * 3.0; out = 1.1 + 0.7 * ((k * 5) % 3); drop = -2.6 - 1.5 * abs(math.sin(k * 2.2))
+        m.tube("rubber" if k % 3 else "cable_red", smooth_path([s + u * (out + 0.5) + t * 2.4, s + u * out + t * 1.3, s + u * 0.55 + t * 0.2 + (0, 0.02, 0), s + (0, 0.13, 0), s - u * 0.22 + (0, -0.35, 0), s - u * 0.3 + (0, drop, 0)], 0.25), 0.032 + 0.018 * (k % 2), 7)
+    for l, z in ((-7.2, 0.2), (7.2, -0.2)):
+        m.tube("rubber", [rig(27.6, l, 30), rig(25, l * 0.96, 24.5), rig(24, l * 0.98, 19.5), rig(25.2, l * 0.95, 17.1), rig(22.6, l * 0.8, 17.06)], 0.05, 7); m.tube("cable_yellow", [rig(27.6, l, 27), rig(23, l * 0.9, 21.5), rig(16.6, l * 0.4, 21.6)], 0.03, 6)
+    L.mesh(m, solid=False, name="DrillHoses", far=90)
+
+
+def ring(L):
+    """The lower ring. All of it at the wall: the middle is hers."""
+    for build_, phi, r, o in ((sets.half_done, 74, 34.2, dict(lamp=False)), (sets.stores, 48, 35.0, {}), (sets.fallen, 96, 35.6, {}), (crew.tapping, 30, 34.8, {}), (sets.fallen, 118, 35.6, {}), (crew.mending, 140, 35.2, {}), (sets.fallen, 186, 35.4, {}), (crew.mending, 8, 34.4, {}), (crew.mending, -34, 34.6, {}), (crew.mending, -76, 35.2, {}), (sets.fallen, -98, 35.4, {}), (crew.mending, -140, 33.6, {}), (sets.garden, -20, 34.8, {}), (sets.garden, 158, 35.0, {}), (sets.garden, -58, 34.6, {})):
+        y = 2.2 if (92 < phi < 200) or (-114 < phi < -62) else 0.0; L.set(build_, *p3(at(phi, r, y)), phi, ground=True, **o)
+    for phi, r, n, s in ((52, 31, "growth_large", 0.9), (72, 30, "growth_medium", 1.2), (40, 27, "growth_medium", 1.0), (66, 22, "growth_large", 0.8), (84, 26, "eggs_medium", 1.0), (30, 29, "eggs_small", 1.0), (57, 34, "eggs_large", 0.9)): L.piece(n, *p3(at(phi, r, 0.02)), phi * 3, scale=s, collide=False); L.pieces[-1]["drop"] = True
+    L.litter((-38, -1, -38), (38, 4, 38), amount=0.8); arc = P.arc(-52, 84, 28, 0, step=8); L.path(*[p3(p) for p in arc], width=2.2); L.path(*[p3(p) for p in P.arc(94, 200, 31, 2.2, step=8)], width=2.0)
+    for phi, y, n in ((22, 25.0, "drill_pipe_stack"), (36, 24.6, "crate_wood"), (39, 21.5, "gas_bottle"), (100, 25.2, "barrel_group"), (85, 25.4, "crate_steel"), (90, 25.6, "cable_bundle"), (3, 24.6, "cable_reel"), (-6, 21.4, "toolbox"), (55, 29.2, "crate_wood_small"), (68, 29.3, "crate_wood_small")): L.piece(n, *p3(at(phi, y, 8.0)), phi + 90 if "stack" in n else phi + 20)
+    for i, (phi, y) in enumerate(((-22, 1.4), (14, 6), (40, 4), (86, 5), (104, 6), (150, 7), (172, 8), (-60, 7), (-90, 8), (-130, 4), (-42, 12), (66, 9))): hang(L, ("vessel_opening", "drill_pipe_wound", "vessel_gill")[i % 3], at(phi, 30, y + 0.6), at(phi, 1), sink=0.12, scale=(1.3, 1.0, 1.8)[i % 3], far=14)
+
+
+def runs(L):
+    """Pipes and cables that tie the rooms of the rig together, on the wall and overhead."""
+    m = Mesh()
+    for y, r, mat in ((21.6, 0.16, "paint_red"), (22.1, 0.11, "steel"), (22.5, 0.08, "paint_teal")):
+        x = 42.0 - (y - 21.6) * 0.5; m.merge(P.pipe_run([(x, y, 26.0), (x, y, 14), (x - 0.4, y, 7), (x - 1.2, y, 1.2), (39.6, y + 1.2, -3.4), (39.6, y + 1.2, -7.4)], r=r, mat=mat))
+    for z in range(3, 26, 4): m.beam("steel_dark", (42.6, 21.3, z), (41.5, 21.3, z), (0.08, 0.1)); m.beam("steel_dark", (41.6, 21.3, z), (41.6, 23.0, z), (0.06, 0.08))
+    for k in range(6):          # slung from the engine house to the control deck and the yard
+        a = rig(34 + k * 0.6, 5.2 + 0.25 * k, 30.0 - k * 0.1); b = np.array([39.4, 23.8 + 0.15 * k, -4.6 - k * 0.5]); mid = (a + b) / 2 - (0, 2.0 + 0.5 * k, 0); m.tube(("rubber", "cable_red", "rubber", "cable_yellow", "rubber", "rubber")[k], [a, (a + mid) / 2 - (0, 0.5, 0), mid, (b + mid) / 2 - (0, 0.4, 0), b], 0.035, 6)
+        c = np.array([30.6 + k * 1.8, 24.6 - 0.2 * k, 26.6]); a = rig(34 + k * 0.6, -5.2 - 0.25 * k, 30.0); mid = (a + c) / 2 - (0, 1.6 + 0.4 * k, 0); m.tube(("cable_red", "rubber", "rubber")[k % 3], [a, mid, c], 0.035, 6)
+    L.mesh(m, solid=False, name="RigRuns", far=120)
+    for phi in range(-40, 20, 6): hang(L, "cable_clamp", at(phi, 39.5, 17.4 - abs(phi - 14) * 0.09), at(phi, 1), sink=0.03)

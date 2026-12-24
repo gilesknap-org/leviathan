@@ -450,6 +450,8 @@ def pump_four(x, y, z):
     for k in range(12):
         m.cyl("rust", 0.025, 0.16, (2.55 + rng.uniform(-.09, .09), 0.2, -2.1 + rng.uniform(-.09, .09)), euler(rng.uniform(-50, 50), rng.uniform(0, 360), rng.uniform(-40, 40)), 6)
     m.quad("sign_pump4", 1.2, 0.6, (-0.6, 0.27, -1.73))
+    # Hung from the flange, square to whoever comes in
+    m.box("steel_dark", (1.9, 0.68, 0.05), (0.42, 0.86, -1.8), euler(y=-30), grime=0.4); m.quad("../../levels/l2_workings/materials/w_pump4", 1.8, 0.6, (0.44, 0.86, -1.835), euler(y=-30))
     out = Mesh(); out.merge(m, (x, y, z)); return out
 
 

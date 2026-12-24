@@ -41,7 +41,7 @@ def hall(L):
     for name, (a, b) in ARCS.items():
         L.arc((0, 0), 29.3, a, b, GALLERY_Y, width=9.6, thick=2.4)
     # From the balcony down to the floor, round the south-east
-    L.arc((0, 0), GALLERY + 0.9, 152, 108, GALLERY_Y, 0.0, width=6.4, thick=3.0)
+    L.arc((0, 0), GALLERY + 0.9, 152, 108, GALLERY_Y, 0.0, width=6.4, thick=1.9)          # thin: the way to Relay Four goes under it
     # A shelf that only the wind reaches, over the gap in the south-east
     L.arc((0, 0), 31.0, 136, 121, 11.2, width=5.0, thick=1.8)
     # The nest: high in the north wall, where a flight on the updraught may end
@@ -82,10 +82,10 @@ def gardens(L):
     L.duct([(-28, 0, 0), (-38, -0.4, 1.5), (-49, -1, 2.5)], radius=2.6, ring=0.4)
     L.duct([(-29, 9.5, -3), (-38, 10, -7), (-49, 10.5, -4)], radius=2.3, ring=0.4)
     # The petal stair: once round the wall, from the floor to the node
-    for a0, a1, y0, y1, w in ((228, 112, -1, 10.3, 4.2), (112, -14, 10.5, 10.5, 4.4), (-14, -92, 10.5, 18, 3.8), (-108, -176, 18.6, 25, 3.8), (-176, -276, 26, 26, 4.8)):
+    for a0, a1, y0, y1, w in ((228, 114, -1, 10.5, 5.2), (112, -14, 10.5, 10.5, 4.8), (-14, -92, 10.5, 18, 4.6), (-108, -171, 18.6, 26, 4.6), (-172, -276, 26, 26, 5.0)):
         L.arc((x, z), 12.9 if y0 < 18.5 else 11.6, a0, a1, y0, y1, width=w, thick=1.7)
     # Out at the top, and the slide back to the hall
-    L.duct([(-52, 26, 7), (-46, 25.2, 14), (-38, 20.5, 21), (-31, 14.5, 20), (-24.5, 9.8, 13)], radius=2.0, ring=0.3)
+    L.duct([(-52, 26, 7), (-46, 25.2, 14), (-38, 20.1, 21), (-31, 14.9, 20.6), (-22.5, 9.5, 18.4)], radius=2.1, ring=0.06)
     # Hidden cell behind the garden's west wall
     L.duct([(x - 13, 10.5, z - 7), (x - 18, 10.8, z - 9)], radius=1.5)
     L.chamber((x - 22, 12.4, z - 11), (4.4, 3.4, 4), floor=10.8)
@@ -123,16 +123,17 @@ def canal(L):
     L.hall((52, -2.9, -98.5), (5.0, 2.8, 3.0), floor=-5.2, round=0.5, flesh=0.15)
     L.shelf((47.0, -5.2, -97.3), (57.0, -5.2, -97.3), 2.6, 3.0, flesh=0.2)
     # The great valve, where clots wait their turn; banks to stand on
-    L.vault((90, -2, -71), (11, 9, 10), ribs=11, rib=0.7, floor=-7.0, wet=0.9)
+    L.vault((90, -2, -71), (11, 9, 10), ribs=11, rib=0.7, floor=-6.7, wet=0.9)
     L.shelf((80.5, -5.0, -64), (92, -5.0, -62), 4.0, 2.4)
     # The choked basin and its banks
-    L.vault((29, -2, -57), (15, 9.5, 13), ribs=0, floor=-7.3, mineral=1.0, wet=0.9)
+    L.vault((29, -2, -57), (15, 9.5, 13), ribs=0, floor=-6.8, mineral=1.0, wet=0.9)
     L.shelf((20, -5.2, -50), (38, -5.2, -48.5), 6.0, 3.0, mineral=0.8)
     L.shelf((17.5, -5.2, -52), (18, -5.0, -64), 4.4, 3.0, mineral=0.8)
     L.shelf((40.5, -5.1, -52), (41, -4.6, -62), 4.0, 3.0, mineral=0.8)
     L.shelf((18, -5.0, -64), (22, -2.2, -67.5), 3.0, 3.0, mineral=0.8)
     L.duct([(28, -5.2, -47), (28, -4.6, -40), (25, -2.2, -32), (20.5, 0, -21)], radius=2.4, ring=0.4)
     L.shelf((28, -5.2, -49.5), (28, -4.95, -42.5), 4.2, 3.0)
+    L.shelf((34, -5.25, -50.5), (34.5, -7.0, -55.5), 3.4, 2.0, mineral=0.8); L.shelf((18.5, -5.2, -58.5), (23.5, -7.0, -58.5), 3.4, 2.0, mineral=0.8)          # ways out of the blood on foot
     # Behind the veil in the slow water
     L.duct([(130, -4.6, -39), (136, -3.2, -40), (141, -2.6, -44)], radius=1.6, floor=1.0)
     L.chamber((145, -0.4, -47), (5, 3.6, 4.4), floor=-2.6)

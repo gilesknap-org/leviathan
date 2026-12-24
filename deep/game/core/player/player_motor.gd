@@ -30,6 +30,14 @@ const SLIDE_SPEED := 9.2
 const SLIDE_TIME := 0.85
 const STAND_HEIGHT := 1.8
 const CROUCH_HEIGHT := 1.12
+## Marlow is 1.98 m tall. The body stays shorter, so that every doorway still lets it by, and the
+## eye comes down when there is less room than that above it.
+const EYE := 1.85
+const EYE_LOW := 1.64
+const EYE_CROUCHED := 0.96
+## Kept between the eye and whatever is overhead.
+const CLEARANCE := 0.12
+const PROBE := 0.14
 const RADIUS := 0.34
 const MANTLE_REACH := 0.75
 const MANTLE_MAX := 2.15
@@ -48,10 +56,11 @@ var wading := 0.0
 var hook := Vector3.ZERO
 var stride := 0.0
 ## Eye height lags steps and crouching; both ends of the tick are kept for interpolation.
-var eye := 1.64
-var eye_was := 1.64
+var eye := EYE
+var eye_was := EYE
 
 var _step_debt := 0.0
+var _duck := 0.0
 var _coyote := 0.0
 var _buffer := 0.0
 var _mode_time := 0.0
@@ -430,7 +439,31 @@ func _track_height(delta: float) -> void:
 	_set_height(height)
 	_step_debt = clampf(_step_debt * exp(-14.0 * delta), -0.5, 0.5)
 	eye_was = eye
-	eye = height - 0.16 - _step_debt
+	var upright := remap(height, CROUCH_HEIGHT, STAND_HEIGHT, EYE_CROUCHED, EYE)
+	var room := _headroom(Vector3.ZERO)
+	# Begin to duck a little before the beam, not under it.
+	var ahead := _headroom(Vector3(body.velocity.x, 0, body.velocity.z).limit_length(6.0) * 0.14)
+	_duck = lerpf(_duck, clampf(upright - minf(room, ahead), 0.0, EYE - EYE_LOW), 1.0 - exp(-14.0 * delta))
+	eye = minf(upright - _duck - _step_debt, maxf(room, minf(upright, EYE_LOW)))
+
+## How high above the feet the eye may be, `off` to one side of the body.
+func _headroom(off: Vector3) -> float:
+	var space := body.get_world_3d().direct_space_state
+	var low := height - RADIUS
+	var from := body.global_position + Vector3.UP * low
+	if off:
+		var wall := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + off * 1.3, Layers.WORLD))
+		if wall:
+			off = off.limit_length(maxf(from.distance_to(wall.position) - PROBE * 1.5, 0.0))
+	var ball := SphereShape3D.new()
+	ball.radius = PROBE
+	var up := PhysicsShapeQueryParameters3D.new()
+	up.shape = ball
+	up.transform.origin = from + off
+	up.collision_mask = Layers.WORLD
+	up.exclude = [body.get_rid()]
+	up.motion = Vector3.UP * (EYE + CLEARANCE - PROBE - low)
+	return low + up.motion.y * space.cast_motion(up)[0] + PROBE - CLEARANCE
 
 func _set_height(value: float) -> void:
 	height = value

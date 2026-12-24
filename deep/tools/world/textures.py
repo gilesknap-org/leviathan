@@ -163,7 +163,7 @@ def decals():
     decal("paint_keepout", rough_text((1024, 512), [(60, 40, 180, "THEY LEARN"), (60, 250, 180, "DOORS")], 58, 4, HEAVY, 0.35), (0.35, 0.02, 0.02))
     decal("chalk_lights", rough_text((1024, 512), [(50, 60, 130, "KEEP THE"), (50, 220, 130, "LIGHTS ON")], 59, 1), pale)
     decal("chalk_shore", rough_text((512, 512), [(50, 70, 100, "Mar"), (50, 190, 100, "Apr"), (50, 310, 100, "May ?!")], 60, 1), pale)
-    decal("chalk_goodnight", rough_text((512, 512), [(40, 60, 84, "say goodnight"), (40, 180, 84, "to the wall"), (40, 320, 84, "it says it back")], 61, 0), pale)
+    decal("chalk_goodnight", rough_text((512, 512), [(40, 60, 84, "say hello"), (40, 180, 84, "to the wall"), (40, 320, 84, "it says it back")], 61, 0), pale)
 
 
 CREAM, TEAL, ORANGE, INK, RED, MUSTARD = (232, 222, 196), (30, 84, 88), (206, 92, 34), (28, 30, 32), (168, 36, 28), (214, 160, 52)

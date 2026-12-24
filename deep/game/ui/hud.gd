@@ -8,6 +8,7 @@ var vitals := Vitals.new()
 var screen := ScreenFx.new()
 var prompt := PromptLabel.new()
 var wheel := WeaponWheel.new()
+var hints := Hints.new()
 
 var _root := Control.new()
 var _place := VBoxContainer.new()
@@ -18,6 +19,8 @@ var _objective_text: Label
 var _objective_tween: Tween
 var _boss := BossBar.new()
 var _open: Control
+var _after_scene := {}
+var _said: Array = ["", 34, 3.0]
 
 func _init() -> void:
 	layer = 10
@@ -45,18 +48,26 @@ func _ready() -> void:
 	prompt.offset_bottom = 96
 	prompt.alignment = BoxContainer.ALIGNMENT_CENTER
 	_root.add_child(prompt)
+	hints.setup(player)
+	_root.add_child(hints)
 	_build_notices()
 	player.interact.focus_changed.connect(_on_focus)
 	player.sensed.connect(func(_p: Vector3, _d: float) -> void: _show_objective(3.5))
 	player.control_changed.connect(_on_control)
 	Game.item_taken.connect(func(icon: StringName, text: String) -> void: notice(text, _tint(icon)))
-	Game.toast.connect(func(text: String, _icon: StringName) -> void: notice(text))
+	Game.toast.connect(func(text: String, icon: StringName) -> void:
+		if icon == &"warning":
+			notice(text, Look.AMBER, 7.0)
+		else:
+			notice(text))
 	Game.objective_changed.connect(func(_t: String) -> void: _show_objective(5.0))
 	Game.checkpoint_reached.connect(func() -> void: notice("Progress saved", Look.DIM))
 	Game.secret_found.connect(func(title: String, found: int, total: int) -> void:
 		notice("%s   %d of %d hidden places" % [title, found, total], Look.AMBER))
 	Game.log_opened.connect(_on_log)
 	Game.boss_changed.connect(_boss.follow)
+	Story.cutscene_started.connect(_on_scene)
+	Story.cutscene_finished.connect(_on_scene_over)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _open or not player.alive or Story.in_cutscene:
@@ -116,9 +127,25 @@ func _on_log(_id: StringName, title: String, text: String) -> void:
 		return
 	open_screen("res://ui/reader.gd", {title = title, text = text})
 
+## Nothing is written across a scene. What was up, or comes up, is shown when it is over.
+func _on_scene(_id: StringName) -> void:
+	if _place_fade and _place_fade.is_running():
+		_place_fade.kill()
+		_after_scene[&"place"] = _announce.bindv(_said)
+	if _objective_tween and _objective_tween.is_running():
+		_objective_tween.kill()
+		_after_scene[&"objective"] = _show_objective.bind(5.0)
+	_place.modulate.a = 0.0
+	_objective.modulate.a = 0.0
+
+func _on_scene_over(_id: StringName) -> void:
+	for show_: Callable in _after_scene.values():
+		show_.call()
+	_after_scene.clear()
+
 func _on_control(on: bool) -> void:
 	var tween := create_tween().set_parallel()
-	for part: Control in [crosshair, vitals, prompt, _notices, _objective]:
+	for part: Control in [crosshair, vitals, prompt, _notices]:
 		tween.tween_property(part, "modulate:a", 1.0 if on else 0.0, 0.35)
 
 # ---- notices -----------------------------------------------------------
@@ -150,7 +177,7 @@ func _build_notices() -> void:
 	_place.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_place)
 
-func notice(text: String, color := Look.BONE) -> void:
+func notice(text: String, color := Look.BONE, time := 2.8) -> void:
 	var l := Look.label(text, 21, color, &"SemiBold")
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	l.add_theme_color_override(&"font_shadow_color", Color(0, 0, 0, 0.75))
@@ -160,7 +187,7 @@ func notice(text: String, color := Look.BONE) -> void:
 		_notices.get_child(0).queue_free()
 	var tween := l.create_tween()
 	tween.tween_property(l, "modulate:a", 1.0, 0.15)
-	tween.tween_interval(2.8)
+	tween.tween_interval(time)
 	tween.tween_property(l, "modulate:a", 0.0, 0.6)
 	tween.tween_callback(l.queue_free)
 
@@ -169,6 +196,9 @@ func _tint(icon: StringName) -> Color:
 
 func _show_objective(time: float) -> void:
 	if not Game.objective:
+		return
+	if Story.in_cutscene:
+		_after_scene[&"objective"] = _show_objective.bind(time)
 		return
 	_objective_text.text = Game.objective
 	if _objective_tween:
@@ -202,6 +232,10 @@ func _clear_place() -> void:
 		_place_fade = null
 
 func _announce(text: String, points: int, time: float) -> void:
+	if Story.in_cutscene:
+		_after_scene[&"place"] = _announce.bind(text, points, time)
+		return
+	_said = [text, points, time]
 	for child in _place.get_children():
 		child.queue_free()
 	var l := Look.label(text, points, Look.BONE, &"Light", 14 if points > 50 else 4)

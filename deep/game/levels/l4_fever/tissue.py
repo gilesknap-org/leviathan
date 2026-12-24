@@ -56,6 +56,7 @@ def shape(grid, prop, ox, oy, oz, h, rings, vaults, seed):
                     if l > 36.0:                 # one long piece: let its rings fade at both ends
                         c *= _step(0.0, 1.5, min(t, 1.0 - t) * math.sqrt(l))
                     v = c * c * c * q[9] * _step(q[7] + 3.0, q[7] + 1.4, r)
+                    v *= 0.12 + 0.88 * _step(-1.05, -0.35, gy)          # no steps underfoot, least of all on a slope
                     near = max(near, v)
                 rib = 0.0
                 for n in range(vaults.shape[0]):
@@ -67,7 +68,7 @@ def shape(grid, prop, ox, oy, oz, h, rings, vaults, seed):
                     a = math.atan2(pz, px) * q[6] / (2 * math.pi) + q[8] + big * 0.25
                     c = 0.5 + 0.5 * math.cos(2 * math.pi * a)
                     c = c * c; c = c * c; c = c * c
-                    rib = max(rib, c * q[7] * _step(1.25, 1.1, r))
+                    rib = max(rib, c * q[7] * _step(1.17, 1.03, r))          # and no further, or they would stop up the passages outside
                 s = s * (1.0 - 0.55 * min(near / 0.5, 1.0)) + near + rib
                 if sick > 0.02:
                     g1, g2 = field.cells(x * 0.40, y * 0.46, z * 0.40, seed + 30)
@@ -151,8 +152,16 @@ class Fever(Level):
 
     def duct(self, points, radius=2.2, ring=0.28, every=1.9, floor=1.2, stretch=1.12, **look):
         """A tunnel with rings of cartilage. Points on the floor, as for tunnel()."""
-        self.tunnel(points, radius=radius, floor=floor, stretch=stretch, **look)
         p = np.array([(*q, radius) if len(q) == 3 else q for q in points], float)
+        fine = solids.smooth_path(p, 0.6)
+        run = np.hypot(np.diff(fine[:, 0]), np.diff(fine[:, 2]))
+        if floor and floor < 2 and np.max(np.abs(np.diff(fine[:, 1])) / np.maximum(run, 0.01)) > 0.22:
+            # Each piece of a tunnel is level for a stride before it starts, which makes stairs of a slope: many short ones make a ramp
+            n = len(fine) - 1
+            for i in range(n):
+                self.tunnel(fine[i:i + 2], radius=radius, floor=floor, stretch=stretch, smooth=False, **(look if i in (0, n - 1) else {**look, "blend": 0.12}))
+        else:
+            self.tunnel(points, radius=radius, floor=floor, stretch=stretch, **look)
         p = solids.smooth_path(p, 2.0) if len(p) > 1 else p
         s = 0.0
         for a, b in zip(p, p[1:]):

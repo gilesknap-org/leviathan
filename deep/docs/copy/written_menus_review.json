@@ -1,0 +1,591 @@
+{
+  "changes": [
+    {
+      "where": "deep/game/ui/chapter_screen.gd:26",
+      "branch": "revamp",
+      "old": "Going back starts again from there. Later chapters stay open, but your place in this one is lost.",
+      "new": "Restart this chapter? This replaces your last checkpoint. Later chapters stay open.",
+      "why": "Names the save that replay replaces."
+    },
+    {
+      "where": "deep/game/ui/chapter_screen.gd:26",
+      "branch": "revamp",
+      "old": "Go back",
+      "new": "Restart chapter",
+      "why": "Distinguishes replay from going back a screen."
+    },
+    {
+      "where": "deep/game/ui/difficulty_screen.gd:12",
+      "branch": "revamp",
+      "old": "How dark?",
+      "new": "Choose difficulty",
+      "why": "Darkness sounds like a brightness setting."
+    },
+    {
+      "where": "deep/game/ui/difficulty_screen.gd:29",
+      "branch": "revamp",
+      "old": "This replaces the game you have.",
+      "new": "Start a new game? This replaces your saved game.",
+      "why": "Names what the player stands to lose."
+    },
+    {
+      "where": "deep/game/core/tuning.gd:9",
+      "branch": "revamp",
+      "old": "For the mystery. Things still bite.",
+      "new": "More ammunition. Things still bite, but it hurts less.",
+      "why": "Gives a practical reason to choose Story."
+    },
+    {
+      "where": "deep/game/core/tuning.gd:10",
+      "branch": "revamp",
+      "old": "The way it is meant to be. You will die.",
+      "new": "Enemies hit hard. Keep an injector handy.",
+      "why": "Describes the fight without judging the other choices."
+    },
+    {
+      "where": "deep/game/core/tuning.gd:11",
+      "branch": "revamp",
+      "old": "Less ammunition, faster teeth, no second chances.",
+      "new": "Less ammunition. Faster enemies with a harder bite.",
+      "why": "Players still get another try at the checkpoint."
+    },
+    {
+      "where": "deep/game/ui/pause_menu.gd:19",
+      "branch": "revamp",
+      "old": "Leave to title",
+      "new": "Return to title screen",
+      "why": "Uses the same destination on every exit."
+    },
+    {
+      "where": "deep/game/ui/death_screen.gd:49",
+      "branch": "revamp",
+      "old": "Leave to title",
+      "new": "Return to title screen",
+      "why": "Uses the same destination on every exit."
+    },
+    {
+      "where": "deep/game/ui/death_screen.gd:45",
+      "branch": "revamp",
+      "old": "Get up",
+      "new": "Retry from checkpoint",
+      "why": "Makes clear where play resumes."
+    },
+    {
+      "where": "deep/game/ui/death_screen.gd:8",
+      "branch": "revamp",
+      "old": "They crouch before they leap. Step aside, or shoot the sac while they gather.",
+      "new": "It crouches before it leaps. Step aside or shoot the sac as it crouches.",
+      "why": "Gives the player a visible cue for the shot."
+    },
+    {
+      "where": "deep/game/ui/death_screen.gd:10",
+      "branch": "revamp",
+      "old": "It swells before it spits. Keep moving across it, and burst the throat.",
+      "new": "It swells before it spits. Move sideways and shoot the throat.",
+      "why": "Gives a clear direction to dodge."
+    },
+    {
+      "where": "deep/game/ui/death_screen.gd:13",
+      "branch": "revamp",
+      "old": "Listen for the saw. Tear the plates loose with the grapple, then use the opening.",
+      "new": "Listen for the saw. Pull the plates off with the grapple. Shoot the gap.",
+      "why": "Names the last action while the opening lasts."
+    },
+    {
+      "where": "deep/game/ui/summary.gd:24",
+      "branch": "revamp",
+      "old": "Put down",
+      "new": "Enemies killed",
+      "why": "Makes the tally distinct from player deaths."
+    },
+    {
+      "where": "deep/game/ui/bench.gd:15",
+      "branch": "revamp",
+      "old": "{ui_accept} Fit   {ui_cancel} Leave the bench   {tab_left} {tab_right} Weapon",
+      "new": "{ui_accept} Fit   {ui_cancel} Leave   {tab_left} {tab_right} Change weapon",
+      "why": "Gives the last pair of buttons a verb."
+    },
+    {
+      "where": "deep/game/core/level/upgrade_bench.gd:7",
+      "branch": "revamp",
+      "old": "Work at the bench",
+      "new": "Use workbench",
+      "why": "Matches the screen heading."
+    },
+    {
+      "where": "deep/game/core/level/secret.gd:6",
+      "branch": "revamp",
+      "old": "Secret",
+      "new": "Hidden place",
+      "why": "Matches the tally and chapter summary."
+    },
+    {
+      "where": "deep/game/core/controls.gd:26",
+      "branch": "revamp",
+      "old": "Injector",
+      "new": "Use injector",
+      "why": "Says what the button does."
+    },
+    {
+      "where": "deep/game/core/controls.gd:28",
+      "branch": "revamp",
+      "old": "Get bearings",
+      "new": "Show objective",
+      "why": "Names what appears on the screen."
+    },
+    {
+      "where": "deep/game/core/controls.gd:29",
+      "branch": "revamp",
+      "old": "Weapons",
+      "new": "Hold for weapon wheel",
+      "why": "A tap changes weapons without opening the wheel."
+    },
+    {
+      "where": "deep/game/core/game.gd:213",
+      "branch": "revamp",
+      "old": "This level is not built yet.",
+      "new": "This chapter is unavailable. Choose another from Chapters.",
+      "why": "Gives a way back into play."
+    },
+    {
+      "where": "deep/game/ui/settings_screen.gd:112",
+      "branch": "revamp",
+      "old": "Sets everything under Detail in one go. High is meant for a strong gaming PC. If the game stutters, try Medium before anything else.",
+      "new": "Sets all the options under Detail. If the picture stutters, try Medium or Low.",
+      "why": "Gives a useful first step without asking players to rate their PC."
+    },
+    {
+      "where": "deep/game/ui/settings_screen.gd:113",
+      "branch": "revamp",
+      "old": "How much you see at once. Higher feels faster; lower is calmer.",
+      "new": "Raise it to see more on either side. Lower it if movement feels too fast.",
+      "why": "Explains what changes at the edges of the picture."
+    },
+    {
+      "where": "deep/game/ui/settings_screen.gd:114",
+      "branch": "revamp",
+      "old": "Raise it until you can just make out shapes in unlit rooms. It is supposed to be dark.",
+      "new": "Raise it until you can just make out shapes in unlit rooms.",
+      "why": "The visual test is enough."
+    },
+    {
+      "where": "deep/game/ui/settings_screen.gd:116",
+      "branch": "revamp",
+      "old": "Stops tearing. Turn it off for the quickest possible mouse.",
+      "new": "Stops the picture splitting across the middle as you turn. Switch off if aiming feels slow.",
+      "why": "Explains tearing in terms players can see."
+    },
+    {
+      "where": "deep/game/ui/settings_screen.gd:117",
+      "branch": "revamp",
+      "old": "Frame limit",
+      "new": "Max frames per second",
+      "why": "Gives the numbers a unit."
+    },
+    {
+      "where": "deep/game/ui/settings_screen.gd:119",
+      "branch": "revamp",
+      "old": "Render scale",
+      "new": "Game resolution",
+      "why": "Describes the visible trade-off."
+    },
+    {
+      "where": "deep/game/ui/settings_screen.gd:119",
+      "branch": "revamp",
+      "old": "Draws the world smaller and sharpens it up. The biggest single saving.",
+      "new": "Lower it for smoother movement. The world may look softer, but menus stay sharp.",
+      "why": "Explains the cost of a smoother picture."
+    },
+    {
+      "where": "deep/game/ui/settings_screen.gd:120",
+      "branch": "revamp",
+      "old": "Light that spills from lamps on to nearby walls.",
+      "new": "Light bounces off walls and brightens nearby surfaces.",
+      "why": "Distinguishes reflected light from direct lamplight."
+    },
+    {
+      "where": "deep/game/ui/settings_screen.gd:121",
+      "branch": "revamp",
+      "old": "Volumetric fog",
+      "new": "Light in fog",
+      "why": "Names the visible effect."
+    },
+    {
+      "where": "deep/game/ui/settings_screen.gd:123",
+      "branch": "revamp",
+      "old": "Contact shadows",
+      "new": "Shadows in corners",
+      "why": "Shows where to look for the difference."
+    },
+    {
+      "where": "deep/game/ui/settings_screen.gd:139",
+      "branch": "revamp",
+      "old": "Look up and down speed",
+      "new": "Vertical look speed",
+      "why": "Pairs neatly with Turn speed."
+    },
+    {
+      "where": "deep/game/ui/settings_screen.gd:140",
+      "branch": "revamp",
+      "old": "The reticle slows over a target, is carried along with it, and turns red when a shot will hit. Full strength plays like Halo. Only ever on the controller.",
+      "new": "Helps you follow a moving target by slowing your aim as it passes over an enemy. Controller only.",
+      "why": "Explains the effect without assuming players know another game."
+    },
+    {
+      "where": "deep/game/ui/settings_screen.gd:148",
+      "branch": "revamp",
+      "old": "On a controller sprint is always a press.",
+      "new": "On a controller, press once to sprint.",
+      "why": "Makes the exception to Hold explicit."
+    },
+    {
+      "where": "deep/game/ui/settings_screen.gd:152",
+      "branch": "revamp",
+      "old": "Halo: right trigger fires, left trigger throws a flare, B strikes, X reloads and uses, Y changes weapon, left stick crouches, right stick zooms, left bumper sprints and dashes, right bumper is the grapple.\\n\\nModern: left trigger aims, left stick sprints, B crouches, right stick strikes.",
+      "new": "Changing layout resets your controller buttons.\\n\\nHalo — press the right stick to aim. The left trigger throws a flare.\\n\\nModern — use the left trigger to aim. Press the left stick to sprint.",
+      "why": "Warns about lost changes and works across controller brands."
+    },
+    {
+      "where": "deep/game/ui/settings_screen.gd:158",
+      "branch": "revamp",
+      "old": "Select it, then press the key or button you want. Whatever used it before takes the old one.\\n\\nEsc or Menu keeps things as they are.",
+      "new": "Select an action and press a key or button. If it was already in use, check both actions.\\n\\nCancel with Esc, Menu, Options or +.",
+      "why": "A reassignment can remove a binding and the cancel button varies by controller."
+    },
+    {
+      "where": "deep/game/ui/settings_screen.gd:164",
+      "branch": "revamp",
+      "old": "Put everything back",
+      "new": "Reset keys and buttons",
+      "why": "Specifies exactly which settings will change."
+    },
+    {
+      "where": "deep/game/ui/settings_screen.gd:169",
+      "branch": "revamp",
+      "old": "Weak-point hits use blue and a different shape instead of relying on orange.",
+      "new": "Hits on weak spots have a blue mark with a different shape.",
+      "why": "Describes the cue directly."
+    },
+    {
+      "where": "deep/game/core/weapons/data/grapple.tres:9",
+      "branch": "revamp",
+      "old": "Fast winch",
+      "new": "Heavy-duty winch",
+      "why": "The upgrade increases force, not speed."
+    },
+    {
+      "where": "deep/game/core/weapons/data/grapple.tres:10",
+      "branch": "revamp",
+      "old": "Pulls half as hard again.",
+      "new": "Adds 40% more force to the hit.",
+      "why": "The impact multiplier is 1.4 and surviving enemies still travel the same distance."
+    },
+    {
+      "where": "deep/game/core/weapons/data/grapple.tres:20",
+      "branch": "revamp",
+      "old": "Tears at whatever it catches.",
+      "new": "The hook deals five times as much damage.",
+      "why": "Makes the benefit clear before the player spends amber."
+    },
+    {
+      "where": "deep/game/core/weapons/data/flare.tres:10",
+      "branch": "revamp",
+      "old": "Burns for half as long again.",
+      "new": "Burns 50% longer.",
+      "why": "Makes the extra time easy to judge."
+    },
+    {
+      "where": "deep/game/core/weapons/data/spanner.tres:10",
+      "branch": "revamp",
+      "old": "Lead in the jaw. Hits half as hard again.",
+      "new": "Lead in the jaw. Hits 50% harder.",
+      "why": "Keeps the flavour and makes the gain clear."
+    },
+    {
+      "where": "deep/game/core/weapons/data/rivet_gun.tres:20",
+      "branch": "revamp",
+      "old": "Kicks less and cycles faster.",
+      "new": "Kicks less and fires faster.",
+      "why": "Uses a familiar word for rate of fire."
+    },
+    {
+      "where": "deep/game/core/weapons/data/rivet_gun.tres:30",
+      "branch": "revamp",
+      "old": "Pass clean through the first thing they hit.",
+      "new": "Rivets go straight through the first target.",
+      "why": "Makes the line work on its own."
+    },
+    {
+      "where": "deep/game/core/weapons/data/breacher.tres:10",
+      "branch": "revamp",
+      "old": "Reloads a third faster.",
+      "new": "Cuts reload time by a third.",
+      "why": "The upgrade reduces the time by 32 per cent."
+    },
+    {
+      "where": "deep/game/core/weapons/data/breacher.tres:40",
+      "branch": "revamp",
+      "old": "Aim, then fire: both barrels at once.",
+      "new": "Fire while aiming to shoot both barrels at once.",
+      "why": "Explains when the second shell is spent."
+    },
+    {
+      "where": "deep/game/ui/pause_menu.gd:22",
+      "branch": "coop/net",
+      "old": "Leave to title",
+      "new": "Return to title screen",
+      "why": "Matches the solo exit and the lost connection screen."
+    },
+    {
+      "where": "deep/game/ui/pause_menu.gd:23",
+      "branch": "coop/net",
+      "old": "Leave for the title screen? You keep everything up to the last checkpoint.",
+      "new": "Return to the title screen? Progress since the last checkpoint will be lost.",
+      "why": "Avoids promising the guest a local save."
+    },
+    {
+      "where": "deep/game/coop/help.gd:14",
+      "branch": "coop/net",
+      "old": "Hold {interact} Help %s up",
+      "new": "Hold {interact} to help %s up",
+      "why": "Reads as one instruction."
+    },
+    {
+      "where": "deep/game/coop/ui/coop_screen.gd:7",
+      "branch": "coop/net",
+      "old": "Your story, your save. You are Marlow; the other player is Moss.",
+      "new": "You play Marlow. Your partner plays Moss. This PC saves your two-player game separately.",
+      "why": "Explains whose save is used and protects confidence in the solo save."
+    },
+    {
+      "where": "deep/game/coop/ui/coop_screen.gd:10",
+      "branch": "coop/net",
+      "old": "Both PCs need the same version, which is %s here.",
+      "new": "Both PCs need the same version. This PC has %s.",
+      "why": "Makes the version easy to compare."
+    },
+    {
+      "where": "deep/game/coop/ui/coop_screen.gd:46",
+      "branch": "coop/net",
+      "old": "%s is with you. The world does not wait while this is open.",
+      "new": "%s is with you. The game keeps running while this menu is open.",
+      "why": "Makes the risk of opening the menu explicit."
+    },
+    {
+      "where": "deep/game/coop/ui/coop_screen.gd:48",
+      "branch": "coop/net",
+      "old": "Nobody has joined. This PC is at %s.",
+      "new": "Waiting for a partner. Your address is %s.",
+      "why": "Also works after a partner leaves."
+    },
+    {
+      "where": "deep/game/coop/ui/coop_screen.gd:51",
+      "branch": "coop/net",
+      "old": "Go back to the last checkpoint, with a way through for one?",
+      "new": "Restart from the last checkpoint alone? You lose progress since then.",
+      "why": "Names the cost of switching to one player."
+    },
+    {
+      "where": "deep/game/coop/ui/join_screen.gd:17",
+      "branch": "coop/net",
+      "old": "Not listed? Type the address shown on the other PC, such as 192.168.1.20",
+      "new": "If the game is missing, enter the address shown on the host PC.",
+      "why": "Points to the actual address instead of an example to copy."
+    },
+    {
+      "where": "deep/game/coop/ui/join_screen.gd:25",
+      "branch": "coop/net",
+      "old": "Join this address",
+      "new": "Join by address",
+      "why": "Names the way to join."
+    },
+    {
+      "where": "deep/game/coop/ui/join_screen.gd:46",
+      "branch": "coop/net",
+      "old": "Found:",
+      "new": "Games on this network",
+      "why": "Labels the list by its contents."
+    },
+    {
+      "where": "deep/game/coop/ui/join_screen.gd:49",
+      "branch": "coop/net",
+      "old": "   (already two players)",
+      "new": "   (full)",
+      "why": "Keeps the reason beside the address."
+    },
+    {
+      "where": "deep/game/coop/ui/lobby_screen.gd:9",
+      "branch": "coop/net",
+      "old": "On the other PC: Two players, then Join a game. If it is not listed there, type this address: %s",
+      "new": "On the other PC, choose Two players, then Join a game. If this game is missing, check below for the host address.\\n%s",
+      "why": "Puts the address on a line of its own."
+    },
+    {
+      "where": "deep/game/coop/ui/lobby_screen.gd:19",
+      "branch": "coop/net",
+      "old": "You can start before they arrive; they join you where you are.",
+      "new": "Start when you like. Moss can join wherever you are.",
+      "why": "Keeps the invitation short and names the other player."
+    },
+    {
+      "where": "deep/game/coop/ui/lost_screen.gd:14",
+      "branch": "coop/net",
+      "old": "Marlow is gone.",
+      "new": "Lost connection to Marlow",
+      "why": "Avoids suggesting that Marlow has died."
+    },
+    {
+      "where": "deep/game/coop/ui/lost_screen.gd:15",
+      "branch": "coop/net",
+      "old": "The other PC has left the game or cannot be reached. To play together again, join it once more from the title screen.",
+      "new": "To rejoin, choose Two players, then Join a game on the title screen.",
+      "why": "Uses the exact menu choices."
+    },
+    {
+      "where": "deep/game/coop/ui/lost_screen.gd:21",
+      "branch": "coop/net",
+      "old": "Leave to title",
+      "new": "Return to title screen",
+      "why": "Matches the pause menu."
+    },
+    {
+      "where": "deep/game/coop/ui/coop_hud.gd:67",
+      "branch": "coop/net",
+      "old": "Waiting for %s's PC...",
+      "new": "Waiting for a reply from %s…",
+      "why": "Avoids an awkward possessive with Moss."
+    },
+    {
+      "where": "deep/game/coop/link.gd:68",
+      "branch": "coop/net",
+      "old": "Another program is using port %d. Is the game already hosting on this PC?",
+      "new": "Could not host on port %d. Close any other copy of the game and try again.",
+      "why": "Suggests a first step without assuming the cause."
+    },
+    {
+      "where": "deep/game/coop/link.gd:80",
+      "branch": "coop/net",
+      "old": "That does not look like an address. It should be something like 192.168.1.20.",
+      "new": "Invalid address. Enter the address shown on the host PC.",
+      "why": "Points to the right value to enter."
+    },
+    {
+      "where": "deep/game/coop/link.gd:83",
+      "branch": "coop/net",
+      "old": "Nothing on this network is called \\\"%s\\\".",
+      "new": "Could not find \\\"%s\\\". Try the address shown on the host PC.",
+      "why": "Gives a way round a failed name lookup."
+    },
+    {
+      "where": "deep/game/coop/link.gd:85",
+      "branch": "coop/net",
+      "old": "%s is not on your home network.",
+      "new": "%s is outside your home network. Connect both PCs to the same network and try again.",
+      "why": "Explains the home network requirement."
+    },
+    {
+      "where": "deep/game/coop/link.gd:89",
+      "branch": "coop/net",
+      "old": "Could not open a connection to %s.",
+      "new": "Could not connect to %s. Check the host address and try again.",
+      "why": "Gives the player something to check."
+    },
+    {
+      "where": "deep/game/coop/link.gd:109",
+      "branch": "coop/net",
+      "old": "No answer. Is the other game hosting, and is it allowed through that PC's firewall?",
+      "new": "No reply. Check that the other PC is hosting and its firewall allows the game. Try again.",
+      "why": "Turns a question into recovery steps."
+    },
+    {
+      "where": "deep/game/coop/link.gd:138",
+      "branch": "coop/net",
+      "old": "No answer. Is the other game hosting, and is it allowed through that PC's firewall?",
+      "new": "No reply. Check that the other PC is hosting and its firewall allows the game. Try again.",
+      "why": "Keeps both timeout messages identical."
+    },
+    {
+      "where": "deep/game/coop/link.gd:169",
+      "branch": "coop/net",
+      "old": "The other game turned us away.",
+      "new": "The host declined the connection. Check the host is ready and try again.",
+      "why": "Adds a next step when no reason arrives."
+    },
+    {
+      "where": "deep/game/coop/link.gd:175",
+      "branch": "coop/net",
+      "old": "The other game did not understand the greeting.",
+      "new": "The games could not connect. Restart both games and try again.",
+      "why": "Replaces an internal connection term with a recovery step."
+    },
+    {
+      "where": "deep/game/coop/link.gd:195",
+      "branch": "coop/net",
+      "old": "The two games are not the same version. This one is %s, the other is %s. Update both to the same one.",
+      "new": "Versions differ. Your PC has %s and the host has %s. Install the same version on both PCs.",
+      "why": "Labels each version in the order the guest sees them."
+    },
+    {
+      "where": "deep/game/coop/link.gd:198",
+      "branch": "coop/net",
+      "old": "The other game did not understand the greeting.",
+      "new": "The games could not connect. Restart both games and try again.",
+      "why": "Matches the other failed connection check."
+    },
+    {
+      "where": "deep/game/coop/link.gd:200",
+      "branch": "coop/net",
+      "old": "That game already has two players.",
+      "new": "That game is full. Wait for a place or join another game.",
+      "why": "Offers two ways forward."
+    },
+    {
+      "where": "deep/game/coop/link.gd:204",
+      "branch": "coop/net",
+      "old": "The other game stopped answering while joining.",
+      "new": "The host stopped responding. Check the other PC is still hosting and try again.",
+      "why": "Gives the joining player a recovery step."
+    },
+    {
+      "where": "deep/game/coop/ui/lobby_screen.gd:10",
+      "branch": "coop/net",
+      "old": "(this PC is not on a network)",
+      "new": "No address found. Connect this PC to your home network and try again.",
+      "why": "Gives the host a next step when no address is available."
+    },
+    {
+      "where": "deep/game/coop/link.gd:229",
+      "branch": "coop/net",
+      "old": "The other game has gone.",
+      "new": "Lost connection to the host. Join the game again from Two players.",
+      "why": "Names the route back into the game."
+    }
+  ],
+  "inconsistent_names": [
+    "revamp, deep/game/core/game.gd:17–21 lists five chapters. PEOPLE.md puts Halden Heights before The Workings, Topside before The Fever and The Garden before The Engine, with visits to The Kettle. The Cisterns is fourth in that order. Tie the reveal to the Eye, regardless of numbering.",
+    "revamp, deep/game/ui/title.gd:11 and deep/game/core/game.gd:86 disagree after replay. The title screen remembers the Eye via seen_reveal while pause and credits use revealed alone. Use one rule for all three.",
+    "revamp, deep/game/ui/death_screen.gd:13–14 shortens Foreman Dunmore and The Brood Mother to the Foreman and the brood. Keep the nicknames in the jokes and the full names on the boss bars.",
+    "revamp, deep/game/core/weapons/data/grapple.tres:9–12 calls extra force speed and promises 50% instead of 40%. Check the benefit before shipping. deep/game/enemies/enemy.gd:678–681 replaces the knockback for surviving enemies with a fixed value.",
+    "revamp, deep/game/ui/settings_screen.gd:158 calls the cancel button Menu. deep/game/ui/glyph.gd:7–9 also uses OPTIONS and +. Ideally show the current controller glyph."
+  ],
+  "spoilers": [
+    "Replay only. deep/game/core/game.gd:160–166 restores earlier flags but keeps the entire journal. deep/game/ui/journal_screen.gd:48–56 shows entries from later chapters, including Vance’s note in deep/game/levels/l4_fever/l4_fever.tscn:5700–5705 about watching her close a wound. Keep later entries saved but hide them until the Eye opens on that replay. No fresh-game menu, locked chapter, credit, difficulty description or early journal heading gives away the reveal."
+  ],
+  "missing": [
+    "revamp, deep/game/core/level/checkpoint.gd:48–51 and deep/game/ui/hud.gd:55. A failed write still announces success. Only show ‘Progress saved’ after a successful write. On failure show ‘Could not save. Check free space and try again.’ Give the player a retry action. Check chapter-start saves too.",
+    "revamp, deep/game/core/save_file.gd:29–38 and deep/game/core/game.gd:168–170. Tell players when the backup was used or neither file could be read. Distinguish this from a first visit before offering New game.",
+    "revamp, deep/game/core/game.gd:208–225. A missing chapter sends a notice to an in-game HUD that may not exist at the title screen. Show the error on the calling menu and handle a failed scene load too.",
+    "revamp, deep/game/core/game.gd:188–192. If the next chapter is missing, credits roll as though the story had ended. Explain that this is the last available chapter in this build.",
+    "revamp, deep/game/ui/journal_screen.gd:10 and 60–67. Listen appears on paper notes and does nothing. Offer it only for recordings, show Stop during playback and explain when a recording has no audio.",
+    "revamp, deep/game/ui/bench.gd:154–164. A failed purchase only shakes the row and plays a sound. Show how much more red amber is needed.",
+    "revamp, deep/game/core/level/pickup.gd:68–101. Full ammunition, flare or injector supplies silently refuse pickups. Give a brief, non-repeating full message. Report the amount actually taken for stacks and capped amber.",
+    "revamp, deep/game/core/captions.gd:39 and deep/game/core/story.gd:170. Only speech has captions. Give important sounds short cues such as [distant thump], [saw starts] and [barrel hisses]. Keep the thump unnamed before the Eye.",
+    "revamp, deep/game/core/weapons/arsenal.gd:328–351 and deep/game/core/player/player_motor.gd:119–129. No first-use hint explains tapping versus holding for weapons or how the shared sprint and dash button works. Show the current binding.",
+    "coop/net, deep/game/coop/signs.gd:35–51. Teach ‘Tap {sense} to point. Hold for gestures.’ when a partner joins.",
+    "coop/net, deep/game/core/cutscene_player.gd:38. When paired, explain that both players must hold to skip and show when the other player is waiting.",
+    "coop/net, deep/game/coop/tale.gd:131–141. Carrying on alone as Moss writes over this PC’s two-player save. Warn before replacing an existing save and handle a failed write.",
+    "coop/net, deep/game/coop/tale.gd:144–163. Tell the host when Moss leaves and when solo routes return. If the host leaves before a level HUD exists, show the guest a way back to Join a game.",
+    "coop/net, deep/game/coop/ui/coop_screen.gd:48. With no network address the pause message ends in a blank. Show ‘No address found. Check your network connection.’",
+    "coop/net, deep/game/ui/pause_menu.gd:22–23. Use separate exit warnings when paired. Tell the host that leaving disconnects Moss and tell the guest that Marlow keeps the save."
+  ]
+}

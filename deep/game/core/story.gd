@@ -132,6 +132,10 @@ func cutscene(id: StringName) -> void:
 	_zone_clock = minf(_zone_clock, QUIET - 8.0)
 	cutscene_finished.emit(id)
 
+## See CutscenePlayer.prepare.
+func prepare(level: Level) -> void:
+	_player.prepare(level)
+
 ## Say one line and wait for it to finish.
 func say_line(entry: Dictionary) -> void:
 	await _say(StringName(entry.get("id", "")), entry)

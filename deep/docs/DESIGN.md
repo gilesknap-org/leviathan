@@ -171,5 +171,6 @@ reaches the exit through ordinary input. Check visual work by rendering and *loo
   Commit only your own paths: `git add <paths> && git commit -m "..." -- <paths>`. Retry if the index is locked. Never
   stash, reset, checkout, rebase or push. The director pushes.
 - Assets: original, or CC0 (Poly Haven, ambientCG, Kenney, Quaternius). Record each in `docs/CREDITS.md`. Use a generic
-  User-Agent. Keep textures at 2K or below as JPG/WebP and the whole `deep/` tree under 400 MB.
+  User-Agent. Keep textures at 2K or below as JPG/WebP and the whole `deep/` tree under 1 GB, with no single
+  file over 50 MB.
 - Send nothing to outside services that names the user, project or their email address.
