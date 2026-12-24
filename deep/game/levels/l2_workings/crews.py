@@ -268,6 +268,7 @@ def sump(L):
         L.piece("sign_wet_floor", x, -7.9, z, yaw, collide=False)
     # Pump House
     L.set(sets.plant_wall, 14.6, -8.8, 91.35, 0); L.set(sets.half_done, 20.6, -8.8, 83.4, -30, lamp=False); L.set(sets.tea_break, 21.4, -8.8, 88.6, -90, lamp=False); L.piece("poster_pump_four", 8.45, -7.0, 84.0, -90, collide=False); L.piece("noticeboard", 15.0, -7.0, 80.45, 180, collide=False); L.piece("lamp_flood", 10.4, -8.8, 85.6, 60, collide=False); L.light("spot", 10.6, -7.0, 85.6, -100, -14, energy=14, reach=10, angle=46, color="d8f0dc", priority=2)
+    L.light("spot", 19.0, -4.9, 82.4, 135, -26, energy=12, reach=11, angle=40, color="ffe2b8", shadow="off", priority=2)      # Pump Four has to be read at a glance
     L.piece("washing_line", 9.6, -6.6, 90.4, 60, collide=False); L.piece("crate_stack", 23.2, -8.8, 90.8, -90); L.piece("barrel_group", 9.6, -8.8, 86.6, 90)
     ground(L, sets.fallen, -8.6, -9.6, 19.6, 60); ground(L, nook, 1.2, -9.6, 22.6, 0); ground(L, sets.garden, -5.0, -9.6, 22.4, 0)
 
