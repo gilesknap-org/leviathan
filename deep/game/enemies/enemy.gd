@@ -466,7 +466,7 @@ func _strike(a: Attack) -> void:
 
 func deal(node: Node3D, a: Attack) -> void:
 	var dir := (node.global_position - global_position).normalized()
-	var damage := a.damage * (Tuning.value(&"enemy_damage") if node is Player else 1.0)
+	var damage := a.damage * (_tune(&"enemy_damage") if node is Player else 1.0)
 	var hit := Hit.make(damage, a.kind, self, node.aim_point(), dir, a.force)
 	hit.stagger = a.damage * 1.5
 	node.take_hit(hit)
