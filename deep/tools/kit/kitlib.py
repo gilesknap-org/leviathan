@@ -57,6 +57,10 @@ def material(name, image=None, emissive=None):
     m = bpy.data.materials.get(name)
     if m:
         return m
+    if name.startswith("own_") and not image:
+        lit = name in ("own_screen",)
+        image = Path(__file__).parent / "art" / f"{'dials' if lit else name[4:]}.jpg"
+        emissive = 1.6 if lit else None
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     s = m.node_tree.nodes["Principled BSDF"]
@@ -489,7 +493,10 @@ class Part:
         vs = [bm.verts.new(v) for v in verts]
         uvl = bm.loops.layers.uv.new("UVMap") if uvs else None
         for f in faces:
-            face = bm.faces.new([vs[i] for i in f])
+            try:
+                face = bm.faces.new([vs[i] for i in f])
+            except ValueError:  # the other side of a two-sided sheet
+                face = bm.faces.new([bm.verts.new(verts[i]) for i in f])
             if uvs:
                 for l, i in zip(face.loops, f):
                     l[uvl].uv = uvs[i]
@@ -623,7 +630,10 @@ def paint(part, ob, tree, ao_dist, wetness):
     pv = part.pivot
     cache = {}
     data = np.ones(len(me.loops) * 4, np.float32)
+    own = [m.name.startswith("own_") for m in me.materials]
     for poly in me.polygons:
+        if own[poly.material_index]:  # keeps its own texture: must stay white, viewers multiply by COLOR_0
+            continue
         n = poly.normal.copy()
         key_n = (round(n.x, 1), round(n.y, 1), round(n.z, 1))
         for li in poly.loop_indices:
@@ -640,7 +650,7 @@ def paint(part, ob, tree, ao_dist, wetness):
                         hit = tree.ray_cast(o, q @ r, ao_dist)
                         if hit[0] is not None:
                             occ += (1 - hit[3] / ao_dist) ** 1.0
-                    occ = min(1, max(0, occ / len(RAYS) * 1.45 - .05))
+                    occ = min(1, max(0, occ / len(RAYS) * 1.35 - .05))
                 floor = max(0, 1 - max(p.z, 0) / .5) * .22 if n.z < .5 else 0
                 blot = .5 + .5 * noise.noise(Vector((math.sin(p.x * math.pi / 2) * 2, math.sin(p.y * math.pi / 2) * 2, p.z * 1.3)))
                 g = min(1, occ + floor * blot + .10 * blot)
