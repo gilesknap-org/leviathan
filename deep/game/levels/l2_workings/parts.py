@@ -174,6 +174,10 @@ def head_gear(y):
             m.beam("paint_yellow", (s * 1.6 + 0.35 * s, y, z * 2.4), (s * 1.6 + 0.2 * s, y + 2.7, 0), (0.2, 0.2), grime=0.4)
     m.rod("steel", (-2.3, y + 2.6, 0), (2.3, y + 2.6, 0), 0.11)
     m.cyl("paint_green", 0.75, 2.2, (0.0, y + 0.75, 3.6), euler(z=90)); m.box("paint_green", (2.6, 0.5, 1.3), (-1.0, y + 0.25, 3.6))
+    for x in (-1.1, -0.66, -0.22, 0.22, 0.66, 1.1):
+        m.lathe("steel_dark", [(0.7, -0.03), (0.84, -0.03), (0.84, 0.03), (0.7, 0.03)], (x, y + 0.75, 3.6), euler(z=90), 32)
+    m.rod("steel", (1.1, y + 0.75, 3.6), (1.62, y + 0.75, 3.6), 0.09); m.lathe("rust", [(0.1, -0.1), (0.5, -0.1), (0.5, 0.1), (0.1, 0.1)], (1.6, y + 0.75, 3.6), euler(z=90), 24)
+    m.box("rust", (0.5, 0.36, 0.4), (-0.4, y + 1.6, 3.6))
     return m
 
 
@@ -499,11 +503,11 @@ def husks(n, spread, seed=1, tall=1.0):
     for i in range(n):
         t = i / n; r = spread * math.sqrt(rng.random()) * (1 - 0.75 * t); a = rng.uniform(0, 2 * math.pi)
         k = Mesh(); s = rng.uniform(0.8, 1.15)
-        k.lathe("rubber", [(0, -0.30), (0.13, -0.22), (0.20, -0.02), (0.17, 0.18), (0.07, 0.30), (0, 0.32)], (0, 0, 0), euler(x=90), 10, squash=0.8)
-        k.lathe("flesh_prop", [(0, -0.13), (0.10, -0.06), (0.12, 0.05), (0, 0.12)], (0, -0.04, -0.32), euler(x=90), 8)
+        k.lathe("leather", [(0, -0.30), (0.13, -0.22), (0.20, -0.02), (0.17, 0.18), (0.07, 0.30), (0, 0.32)], (0, 0, 0), euler(x=90), 10, squash=0.8)
+        k.lathe("bone", [(0, -0.13), (0.10, -0.06), (0.12, 0.05), (0, 0.12)], (0, -0.04, -0.32), euler(x=90), 8)
         for side in (-1, 1):
             for j in range(4):
                 z = -0.18 + j * 0.13; c = rng.uniform(0.7, 1.2)
-                k.tube("rubber", smooth_path([(side * 0.14, 0.02, z), (side * 0.36 * c, 0.20, z + 0.03), (side * 0.30, 0.42 * c, z), (side * 0.08, 0.40 * c, z - 0.04)], 0.12), 0.024, 5, cap=False)
+                k.tube("leather", smooth_path([(side * 0.14, 0.02, z), (side * 0.36 * c, 0.20, z + 0.03), (side * 0.30, 0.42 * c, z), (side * 0.08, 0.40 * c, z - 0.04)], 0.12), 0.024, 5, cap=False)
         m.merge(k, (r * math.cos(a), 0.14 + tall * t * 0.9, r * math.sin(a)), euler(rng.uniform(-40, 220), rng.uniform(0, 360), rng.uniform(-40, 40)), s)
     return m

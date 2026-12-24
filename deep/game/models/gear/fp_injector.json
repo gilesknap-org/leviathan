@@ -1,0 +1,45 @@
+{
+ "id": "fp_injector",
+ "fps": 30,
+ "clips": {
+  "idle": {
+   "length": 4.0,
+   "loop": true
+  },
+  "fire": {
+   "length": 1.4667,
+   "loop": false,
+   "contact": 0.42,
+   "heal_start": 0.52,
+   "heal_end": 0.88
+  },
+  "use": {
+   "length": 1.6,
+   "loop": false,
+   "contact": 0.52,
+   "heal_start": 0.62,
+   "heal_end": 0.98
+  },
+  "draw": {
+   "length": 0.4333,
+   "loop": false,
+   "ready": 0.3
+  },
+  "holster": {
+   "length": 0.3333,
+   "loop": false
+  },
+  "sprint": {
+   "length": 0.6667,
+   "loop": true
+  },
+  "inspect": {
+   "length": 2.4,
+   "loop": false
+  }
+ },
+ "nodes": {
+  "muzzle": "needle"
+ },
+ "tris": 16965
+}

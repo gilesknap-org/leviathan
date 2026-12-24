@@ -45,7 +45,6 @@ func _ready() -> void:
 	_rope.verb = "Go down with her breath"
 	_rope.position = Vector3(RADIUS + 0.7, 0.75, -0.6)
 	_rope.extra_reach = 0.8
-	_rope.enabled = false
 	_rope.used.connect(_on_rope)
 	add_child(_rope)
 	_line.visible = false
@@ -94,19 +93,24 @@ func _process(_delta: float) -> void:
 		if out and open > 0.5:
 			TopsideSound.once("sigh", self, 2.0, 26.0)
 	_mist.emitting = open > 0.3 and out
-	_rope.enabled = open > 0.9 and not _leaving
+	_rope.enabled = not _leaving and (open > 0.9 or open == 0.0)
+	var why := _why_not()
+	_rope.needs_flag = &"topside_never" if why else &""
+	_rope.locked_text = why
+
+## What to tell somebody who cannot go down yet. Empty when they can.
+func _why_not() -> String:
+	if open == 0.0:
+		return "Shut tight. The drill hurts her, and she has not seen the sun" if not Game.flag(&"topside_drill") and not Game.flag(&"puzzle_lens") \
+			else "Shut tight. The drill hurts her" if not Game.flag(&"topside_drill") else "Shut tight. She has not seen the sun"
 	if not Game.flag(&"topside_rope"):
-		_rope.verb = "You need a rope for this"
-	elif not Game.flag(&"topside_biscuit"):
-		_rope.verb = "Something is crying on the path behind you"
-	elif not drawing_in():
-		_rope.verb = "Wait for her to breathe in"
-	else:
-		_rope.verb = "Go down with her breath"
+		return "You need a rope for this"
+	if not Game.flag(&"topside_biscuit"):
+		return "Something is crying on the path behind you"
+	return "" if drawing_in() else "Wait for her to breathe in"
 
 func _on_rope(player: Player) -> void:
-	if _leaving or not Game.flag(&"topside_rope") or not Game.flag(&"topside_biscuit") or not drawing_in():
-		Sfx.play(&"ui_deny", _rope.global_position)
+	if _leaving or _why_not():
 		return
 	_leaving = true
 	leave(player)

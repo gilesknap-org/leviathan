@@ -687,9 +687,15 @@ def victory_sting():
 
 if __name__ == "__main__":
     import multiprocessing as mp
-    with mp.get_context("fork").Pool(4) as pool:
-        jobs = [(n, pool.apply_async(PIECES[n])) for n in sys.argv[1:] or PIECES]
-        for n, j in jobs:
+
+    import bright                     # registers the lighter half
+    PIECES = bright.PIECES
+    args = sys.argv[1:]
+    jobs = 4
+    if args[:1] == ["-j"]:
+        jobs, args = int(args[1]), args[2:]
+    with mp.get_context("fork").Pool(jobs) as pool:
+        for n, j in [(n, pool.apply_async(PIECES[n])) for n in args or PIECES]:
             try:
                 j.get()
             except Exception as e:

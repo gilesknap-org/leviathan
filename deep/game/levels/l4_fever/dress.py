@@ -146,7 +146,7 @@ def nodules(L, W, path, step=5.0, height=1.5, size=0.2, energy=2.0, reach=8.0, s
         for q in range(3):
             hit = W.ray(p[k] + (0, height + 0.3 + q * 0.4, 0), side + f / np.linalg.norm(f) * (q - 1) * 0.35 + (0, g.uniform(-.1, .35), 0), 9)
             if hit:
-                bulb(m, hit[0] + hit[1] * 0.12, size * g.uniform(0.6, 1.2), SICKLAMP if sick else LAMP, 9, 6, 1.1, hit[1], g.uniform())
+                bulb(m, hit[0] + hit[1] * 0.12, size * g.uniform(0.6, 1.2), SICKLAMP if sick else LAMP, 13, 9, 1.1, hit[1], g.uniform())
         if hit and i % lights == 0:
             q = hit[0] + hit[1] * 0.9
             glow(L, *q, energy * 0.8, reach, HOT if sick else color or BLUE, fog=0.2 if sick else 0.6)

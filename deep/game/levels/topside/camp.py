@@ -60,7 +60,7 @@ def shelter(L, x, z, yaw, w=3.6, d=2.8):
     p = np.stack([(u - 0.5) * (w + 0.5), top - sag, (v - 0.5) * (d + 0.5)], -1).reshape(-1, 3) @ r.T + (x, y, z)
     i = np.arange(n * (n + 1)).reshape(n, n + 1)[:, :-1].ravel(); idx = np.concatenate([np.stack([i, i + 1, i + n + 2], 1), np.stack([i, i + n + 2, i + n + 1], 1)])
     nn = solids.normals(p, idx, np.tile((0, 1.0, 0), (len(p), 1))); uv = np.stack([u.ravel() * 3, v.ravel() * 3], 1)
-    m.add("tarp", p, nn, idx, grime=0.3, uv=uv); m.add("tarp", p - (0, 0.012, 0), -nn, idx[:, ::-1], grime=0.6, uv=uv)
+    m.add("fabric_white", p, nn, idx, grime=0.3, uv=uv); m.add("fabric_white", p - (0, 0.012, 0), -nn, idx[:, ::-1], grime=0.6, uv=uv)
     L.mesh(m, solid=False, name="Shelter", far=160)
 
 
@@ -114,12 +114,12 @@ def wreckage(L):
         if -2.3 < y < 1.0: float_(m, x, y + 0.08, z, rng.uniform(0.09, 0.2), rng.choice(["paint_orange", "paint_red", "paint_yellow", "glass_green"]))
     L.mesh(m, solid=False, name="Floats", far=90)
     # Wrack along the two high-water lines, last night's and this morning's
-    for lo, hi, n in ((-0.15, 0.45, 60), (-1.9, -1.3, 70)):
+    for lo, hi, n in ((-0.10, 0.25, 34), (-1.9, -1.3, 60)):
         k = 0
         while k < n:
-            z = rng.uniform(-52, 92); x = rng.uniform(86, 114); y = g.at(x, z)
+            z = 13 * round(rng.uniform(-4, 7)) + rng.normal(0, 1.8); x = rng.uniform(86, 114); y = g.at(x, z)
             if lo < y < hi:
-                L.piece("kelp", x, y + 0.03, z, rng.uniform(0, 360), rng.uniform(0.5, 1.1), collide=False); k += 1
+                L.piece("kelp", x, y + 0.03, z, rng.uniform(0, 360), rng.uniform(0.3, 0.75), collide=False); k += 1
     for i in range(46):
         z = rng.uniform(-50, 90); x = rng.uniform(90, 112); y = g.at(x, z)
         if -2.4 < y < 0.5: L.piece(("pebbles", "pebbles", "shell_cluster", "rock_b")[i % 4], x, y - 0.03, z, rng.uniform(0, 360), rng.uniform(0.4, 1.0), collide=False)

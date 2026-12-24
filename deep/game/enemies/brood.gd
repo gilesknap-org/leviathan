@@ -36,7 +36,7 @@ func _configure() -> void:
 		tracking = 0.5, needs_token = false, sound = &"brood_sweep_tell", weight = 2.0})
 	_slam = Attack.make({clip = &"attack_b", damage = 36.0, far = 10.0, reach = 10.5, arc = 24.0, windup = 1.2, recovery = 1.0, cooldown = 2.6, force = 12.0, height = 3.0,
 		tracking = 0.62, needs_token = false, sound = &"brood_slam_tell", weight = 2.0})
-	_spew = Attack.make({clip = &"spit", damage = 12.0, near = 6.0, far = 40.0, windup = 1.15, active = 0.0, recovery = 0.7, cooldown = 4.6, tracking = 1.0,
+	_spew = Attack.make({clip = &"spit", damage = 9.5, near = 6.0, far = 40.0, windup = 1.15, active = 0.0, recovery = 0.7, cooldown = 4.6, tracking = 1.0,
 		needs_token = false, sound = &"brood_spew_tell"})
 	attacks = [_sweep, _slam]
 
