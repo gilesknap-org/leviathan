@@ -3,19 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bxk83irf6u3x2"
-path="res://.godot/imported/caustics.webp-4a52a56abfd261fe84ac20fa509cde59.ctex"
+path.s3tc="res://.godot/imported/caustics.webp-4a52a56abfd261fe84ac20fa509cde59.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://world/textures/noise/caustics.webp"
-dest_files=["res://.godot/imported/caustics.webp-4a52a56abfd261fe84ac20fa509cde59.ctex"]
+dest_files=["res://.godot/imported/caustics.webp-4a52a56abfd261fe84ac20fa509cde59.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

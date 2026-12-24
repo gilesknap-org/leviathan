@@ -634,6 +634,36 @@
    "desk"
   ]
  },
+ "drift_chart": {
+  "use": "Her chart of drift, 1.8 x 1.2 m, painted canvas on a pole: a track along the coast with a small moon at every night's rest.",
+  "size": [
+   1.92,
+   1.42,
+   0.05
+  ],
+  "tris": 494,
+  "materials": [
+   "mat_brass",
+   "mat_home",
+   "own_vance_chart"
+  ],
+  "origin": "centre of the top edge, back at z = 0; hangs 1.2 m",
+  "sockets": "",
+  "yaw": 28,
+  "min": [
+   -0.96,
+   -1.21,
+   -0.05
+  ],
+  "max": [
+   0.96,
+   0.21,
+   0.0
+  ],
+  "nodes": [
+   "drift_chart"
+  ]
+ },
  "drill_rig": {
   "use": "Crawler drill rig, 1.7 x 2.3 x 5 m: tracks, canopy, boom with a long feed and a three-cone bit. Big, solid cover, and a threat when it starts.",
   "size": [
@@ -797,6 +827,64 @@
    "blades"
   ]
  },
+ "flashcards": {
+  "use": "Word cards for an echo, dealt on a table: HELLO, PLEASE, and blanks she had not got to.",
+  "size": [
+   0.68,
+   0.01,
+   0.25
+  ],
+  "tris": 60,
+  "materials": [
+   "mat_home",
+   "own_vance_papers"
+  ],
+  "origin": "floor centre",
+  "sockets": "",
+  "yaw": 28,
+  "min": [
+   -0.31,
+   0.0,
+   -0.14
+  ],
+  "max": [
+   0.38,
+   0.01,
+   0.11
+  ],
+  "nodes": [
+   "flashcards"
+  ]
+ },
+ "flashcards_line": {
+  "use": "The same cards pegged along a string: HELLO, PLEASE, blank, blank.",
+  "size": [
+   1.7,
+   0.24,
+   0.03
+  ],
+  "tris": 276,
+  "materials": [
+   "mat_home",
+   "own_vance_papers"
+  ],
+  "origin": "centre of the string, on the wall; 1.7 m between its nails",
+  "sockets": "",
+  "yaw": 28,
+  "min": [
+   -0.85,
+   -0.24,
+   -0.05
+  ],
+  "max": [
+   0.85,
+   0.0,
+   -0.02
+  ],
+  "nodes": [
+   "flashcards_line"
+  ]
+ },
  "floodlight": {
   "use": "Twin work floodlight on a tripod, 1.9 m. Cold, throws a hard beam toward -Z.",
   "size": [
@@ -831,6 +919,71 @@
    "head",
    "lamp",
    "light"
+  ]
+ },
+ "fork_box": {
+  "use": "Case of eight tuning forks in green felt, 0.42 x 0.26 m. One place is empty.",
+  "size": [
+   0.42,
+   0.31,
+   0.33
+  ],
+  "tris": 1420,
+  "materials": [
+   "mat_brass",
+   "mat_home",
+   "mat_rubber",
+   "mat_steel_bare",
+   "own_vance_papers"
+  ],
+  "origin": "floor centre",
+  "sockets": "",
+  "yaw": 28,
+  "min": [
+   -0.21,
+   0.0,
+   -0.14
+  ],
+  "max": [
+   0.21,
+   0.31,
+   0.19
+  ],
+  "nodes": [
+   "fork_box"
+  ]
+ },
+ "fork_hero": {
+  "use": "The fork: large, blued steel worn bright by one thumb, standing on its resonator box. This is what she leaves you.",
+  "size": [
+   0.12,
+   0.42,
+   0.2
+  ],
+  "tris": 640,
+  "materials": [
+   "mat_brass",
+   "mat_home",
+   "mat_rubber",
+   "mat_steel_bare"
+  ],
+  "origin": "floor centre",
+  "sockets": "node `fork` lifts off; marker `item`",
+  "yaw": 28,
+  "min": [
+   -0.06,
+   -0.01,
+   -0.1
+  ],
+  "max": [
+   0.06,
+   0.41,
+   0.1
+  ],
+  "nodes": [
+   "fork_hero",
+   "fork",
+   "item"
   ]
  },
  "gas_bottle": {
@@ -1055,6 +1208,105 @@
   "nodes": [
    "growth_web",
    "beads"
+  ]
+ },
+ "jar_glow": {
+  "use": "Specimen jar with a live glowing thread. Use one instead of a lamp.",
+  "size": [
+   0.12,
+   0.18,
+   0.12
+  ],
+  "tris": 412,
+  "materials": [
+   "mat_brass",
+   "mat_glass",
+   "mat_thread_glow",
+   "own_vance_papers"
+  ],
+  "origin": "floor centre",
+  "sockets": "node `glow`; marker `light`",
+  "yaw": 28,
+  "min": [
+   -0.06,
+   0.0,
+   -0.06
+  ],
+  "max": [
+   0.06,
+   0.18,
+   0.06
+  ],
+  "nodes": [
+   "jar_glow",
+   "glow",
+   "light"
+  ]
+ },
+ "jar_specimen": {
+  "use": "Specimen jar with a coiled shell.",
+  "size": [
+   0.1,
+   0.15,
+   0.1
+  ],
+  "tris": 494,
+  "materials": [
+   "mat_bone",
+   "mat_brass",
+   "mat_glass",
+   "own_vance_papers"
+  ],
+  "origin": "floor centre",
+  "sockets": "",
+  "yaw": 28,
+  "min": [
+   -0.05,
+   0.0,
+   -0.05
+  ],
+  "max": [
+   0.05,
+   0.15,
+   0.05
+  ],
+  "nodes": [
+   "jar_specimen"
+  ]
+ },
+ "jars_shelf": {
+  "use": "Plank shelf on rope with seven jars, three of them alight. 1.1 m wide.",
+  "size": [
+   1.1,
+   0.56,
+   0.2
+  ],
+  "tris": 2504,
+  "materials": [
+   "mat_bone",
+   "mat_brass",
+   "mat_glass",
+   "mat_home",
+   "mat_thread_glow",
+   "own_vance_papers"
+  ],
+  "origin": "centre of the back, on the wall, at the shelf board",
+  "sockets": "node `glow`; marker `light`",
+  "yaw": 28,
+  "min": [
+   -0.55,
+   -0.05,
+   -0.21
+  ],
+  "max": [
+   0.55,
+   0.51,
+   -0.01
+  ],
+  "nodes": [
+   "jars_shelf",
+   "glow",
+   "light"
   ]
  },
  "lamp_cage": {
@@ -1323,6 +1575,37 @@
    "item"
   ]
  },
+ "microscope": {
+  "use": "Brass and black field microscope, 0.34 m.",
+  "size": [
+   0.14,
+   0.38,
+   0.21
+  ],
+  "tris": 1142,
+  "materials": [
+   "mat_brass",
+   "mat_glass",
+   "mat_rubber",
+   "mat_steel_bare"
+  ],
+  "origin": "floor centre",
+  "sockets": "",
+  "yaw": 28,
+  "min": [
+   -0.07,
+   0.0,
+   -0.12
+  ],
+  "max": [
+   0.07,
+   0.38,
+   0.09
+  ],
+  "nodes": [
+   "microscope"
+  ]
+ },
  "minecart": {
   "use": "Empty riveted ore tub, 1.1 x 1.2 x 1.7 m.",
   "size": [
@@ -1453,6 +1736,35 @@
    "screens"
   ]
  },
+ "mug": {
+  "use": "Blue enamel mug, tea gone cold.",
+  "size": [
+   0.09,
+   0.09,
+   0.08
+  ],
+  "tris": 210,
+  "materials": [
+   "mat_home",
+   "mat_rust"
+  ],
+  "origin": "floor centre",
+  "sockets": "",
+  "yaw": 28,
+  "min": [
+   -0.04,
+   0.0,
+   -0.04
+  ],
+  "max": [
+   0.06,
+   0.09,
+   0.04
+  ],
+  "nodes": [
+   "mug"
+  ]
+ },
  "notice_geothermal": {
   "use": "Typed survey notice: the walls are warm, that is ordinary, please do not listen to them. Level 1 clue.",
   "size": [
@@ -1537,6 +1849,36 @@
   ],
   "nodes": [
    "pallet"
+  ]
+ },
+ "photo_frame": {
+  "use": "Two people and a boat on a beach, in a small brass frame.",
+  "size": [
+   0.19,
+   0.15,
+   0.1
+  ],
+  "tris": 202,
+  "materials": [
+   "mat_brass",
+   "mat_home",
+   "own_vance_papers"
+  ],
+  "origin": "floor centre",
+  "sockets": "",
+  "yaw": 28,
+  "min": [
+   -0.09,
+   -0.0,
+   -0.02
+  ],
+  "max": [
+   0.09,
+   0.14,
+   0.08
+  ],
+  "nodes": [
+   "photo_frame"
   ]
  },
  "pipe_bend": {
@@ -1716,6 +2058,39 @@
   "nodes": [
    "pipe_valve",
    "wheel"
+  ]
+ },
+ "plant_pots": {
+  "use": "A tray of seedlings and grown plants under a lamp on a bent pipe, 1.2 m wide. She kept them going; somebody still does.",
+  "size": [
+   1.29,
+   1.03,
+   0.52
+  ],
+  "tris": 2782,
+  "materials": [
+   "mat_brass",
+   "mat_emissive_warm",
+   "mat_home",
+   "mat_timber"
+  ],
+  "origin": "floor centre",
+  "sockets": "node `lamp` is the lit strip; marker `light`",
+  "yaw": 28,
+  "min": [
+   -0.63,
+   0.0,
+   -0.27
+  ],
+  "max": [
+   0.65,
+   1.03,
+   0.25
+  ],
+  "nodes": [
+   "plant_pots",
+   "lamp",
+   "light"
   ]
  },
  "poster_deeper_together": {
@@ -1950,6 +2325,36 @@
    "poster_warm_walls"
   ]
  },
+ "pressed_plants": {
+  "use": "Three pressed plants on a cork board, 0.95 x 0.55 m, labelled by hand.",
+  "size": [
+   0.98,
+   0.57,
+   0.03
+  ],
+  "tris": 436,
+  "materials": [
+   "mat_home",
+   "mat_steel_painted_red",
+   "own_vance_papers"
+  ],
+  "origin": "centre of the back, on the wall",
+  "sockets": "",
+  "yaw": 28,
+  "min": [
+   -0.49,
+   -0.29,
+   -0.03
+  ],
+  "max": [
+   0.49,
+   0.29,
+   -0.0
+  ],
+  "nodes": [
+   "pressed_plants"
+  ]
+ },
  "pump": {
   "use": "Pump, 3.4 x 2.6 x 1.5 m: finned motor, guarded coupling, volute casing. The company's pride. Use several in the pump hall.",
   "size": [
@@ -2171,6 +2576,35 @@
   ],
   "nodes": [
    "rib_straight"
+  ]
+ },
+ "rope_ladder": {
+  "use": "Rope ladder, 4 m, with wooden rungs.",
+  "size": [
+   0.52,
+   4.04,
+   0.4
+  ],
+  "tris": 1564,
+  "materials": [
+   "mat_home",
+   "mat_timber"
+  ],
+  "origin": "top edge, hangs down 4 m; rungs along X",
+  "sockets": "hang from a ledge; 13 rungs, 0.3 m apart",
+  "yaw": 28,
+  "min": [
+   -0.26,
+   -4.0,
+   -0.04
+  ],
+  "max": [
+   0.26,
+   0.04,
+   0.35
+  ],
+  "nodes": [
+   "rope_ladder"
   ]
  },
  "sandbags": {
@@ -2636,6 +3070,66 @@
    "sign_wet_floor"
   ]
  },
+ "sketchbook": {
+  "use": "Her sketchbook, open: one of the pale ones, asleep.",
+  "size": [
+   0.42,
+   0.04,
+   0.3
+  ],
+  "tris": 140,
+  "materials": [
+   "mat_hazard",
+   "mat_home",
+   "own_vance_papers"
+  ],
+  "origin": "floor centre",
+  "sockets": "",
+  "yaw": 28,
+  "min": [
+   -0.21,
+   0.0,
+   -0.15
+  ],
+  "max": [
+   0.21,
+   0.04,
+   0.15
+  ],
+  "nodes": [
+   "sketchbook"
+  ]
+ },
+ "string_lights": {
+  "use": "A festoon of twelve warm bulbs. Someone wanted this cave to look like a harbour at Christmas.",
+  "size": [
+   4.0,
+   0.57,
+   0.06
+  ],
+  "tris": 1174,
+  "materials": [
+   "mat_emissive_warm",
+   "mat_rubber"
+  ],
+  "origin": "left end; runs 4 m along +X, sags 0.45 m. Chain them end to end",
+  "sockets": "node `bulbs`; every bulb is one mesh. One light near the middle is enough",
+  "yaw": 28,
+  "min": [
+   -0.0,
+   -0.56,
+   -0.03
+  ],
+  "max": [
+   4.0,
+   0.01,
+   0.03
+  ],
+  "nodes": [
+   "string_lights",
+   "bulbs"
+  ]
+ },
  "survey_post": {
   "use": "Shoreline or pit survey post, 1.25 m: banded stake, brass datum, orange paint ring. Use pairs to show that something has moved.",
   "size": [
@@ -2747,6 +3241,47 @@
    "table_mess"
   ]
  },
+ "tape_recorder": {
+  "use": "Portable reel-to-reel recorder in a leather case, microphone on its lead. Runs a recording.",
+  "size": [
+   0.44,
+   0.14,
+   0.54
+  ],
+  "tris": 1982,
+  "materials": [
+   "mat_brass",
+   "mat_emissive_red",
+   "mat_glass",
+   "mat_home",
+   "mat_rubber",
+   "mat_rust",
+   "mat_steel_bare",
+   "mat_steel_painted_cream",
+   "mat_steel_painted_grey",
+   "mat_steel_painted_red",
+   "own_dials"
+  ],
+  "origin": "floor centre",
+  "sockets": "nodes `reel_l`, `reel_r` spin about Y; node `lamp` is the record light",
+  "yaw": 28,
+  "min": [
+   -0.22,
+   0.0,
+   -0.39
+  ],
+  "max": [
+   0.22,
+   0.15,
+   0.15
+  ],
+  "nodes": [
+   "tape_recorder",
+   "reel_l",
+   "reel_r",
+   "lamp"
+  ]
+ },
  "tarp_covered": {
   "use": "Tarpaulin roped over something crate-sized, 1.6 x 1.2 x 1.05 m.",
   "size": [
@@ -2838,6 +3373,205 @@
    "toolbox"
   ]
  },
+ "vance_boat": {
+  "use": "Her clinker dinghy, 3.3 x 1.3 m, with oars shipped, a lantern at the bow and a folded blanket on the stern seat.",
+  "size": [
+   1.34,
+   1.21,
+   3.44
+  ],
+  "tris": 2405,
+  "materials": [
+   "mat_brass",
+   "mat_emissive_warm",
+   "mat_glass",
+   "mat_home",
+   "mat_steel_painted_cream",
+   "mat_steel_painted_teal",
+   "mat_timber"
+  ],
+  "origin": "keel under the middle; bow at -Z. Draws 0.18 m: put the water at y = 0.18",
+  "sockets": "node `lamp`; marker `light`; node `oars` can be hidden",
+  "yaw": 50,
+  "min": [
+   -0.67,
+   -0.01,
+   -1.78
+  ],
+  "max": [
+   0.67,
+   1.2,
+   1.66
+  ],
+  "nodes": [
+   "vance_boat",
+   "oars",
+   "lamp",
+   "light"
+  ]
+ },
+ "vance_body": {
+  "use": "Dr Vance. She sat down against the wall in her waxed jacket, laid her palm and her cheek on it, and stayed. Five months dry, eyes closed, at peace.",
+  "size": [
+   1.11,
+   1.06,
+   0.75
+  ],
+  "tris": 9930,
+  "materials": [
+   "mat_brass",
+   "mat_hazard",
+   "mat_home"
+  ],
+  "origin": "floor, on the wall plane (wall at z = 0), under her shoulder",
+  "sockets": "she faces the viewer's left; palm on the wall at x = 0.33, y = 1.0; marker `palm`; marker `lap`",
+  "yaw": 22,
+  "min": [
+   -0.34,
+   0.0,
+   -0.74
+  ],
+  "max": [
+   0.76,
+   1.06,
+   0.01
+  ],
+  "nodes": [
+   "vance_body",
+   "palm",
+   "lap"
+  ]
+ },
+ "vance_cot": {
+  "use": "Folding camp cot, 0.75 x 1.95 m, made up with a plaid blanket and a book left face down.",
+  "size": [
+   0.82,
+   0.51,
+   1.92
+  ],
+  "tris": 1308,
+  "materials": [
+   "mat_brass",
+   "mat_home"
+  ],
+  "origin": "floor centre, long side along Z, head at -Z",
+  "sockets": "",
+  "yaw": 60,
+  "min": [
+   -0.41,
+   -0.0,
+   -0.96
+  ],
+  "max": [
+   0.41,
+   0.5,
+   0.96
+  ],
+  "nodes": [
+   "vance_cot"
+  ]
+ },
+ "vance_desk": {
+  "use": "Folding field desk, 1.1 x 0.6 m, lamp-lit: notes on Pump Four, a tune, a pot of pencils.",
+  "size": [
+   1.1,
+   1.08,
+   0.6
+  ],
+  "tris": 1246,
+  "materials": [
+   "mat_brass",
+   "mat_emissive_warm",
+   "mat_glass",
+   "mat_hazard",
+   "mat_home",
+   "mat_rust",
+   "mat_steel_painted_red",
+   "mat_steel_painted_teal",
+   "own_vance_papers"
+  ],
+  "origin": "floor centre",
+  "sockets": "node `lamp` is the flame; marker `light`; marker `item` for a recording",
+  "yaw": 28,
+  "min": [
+   -0.55,
+   0.0,
+   -0.3
+  ],
+  "max": [
+   0.55,
+   1.08,
+   0.3
+  ],
+  "nodes": [
+   "vance_desk",
+   "lamp",
+   "light",
+   "item"
+  ]
+ },
+ "vance_rug": {
+  "use": "Woven rug, 1.6 x 1 m, curled at one corner.",
+  "size": [
+   1.6,
+   0.02,
+   1.0
+  ],
+  "tris": 192,
+  "materials": [
+   "mat_home"
+  ],
+  "origin": "floor centre",
+  "sockets": "",
+  "yaw": 28,
+  "min": [
+   -0.8,
+   0.01,
+   -0.5
+  ],
+  "max": [
+   0.8,
+   0.03,
+   0.5
+  ],
+  "nodes": [
+   "vance_rug"
+  ]
+ },
+ "vance_stove": {
+  "use": "Pot-bellied enamel stove, 0.5 m wide, with its flue, a kettle on top and a glow behind the mica. The warmest thing in the cave.",
+  "size": [
+   0.7,
+   2.0,
+   0.78
+  ],
+  "tris": 1396,
+  "materials": [
+   "mat_brass",
+   "mat_emissive_warm",
+   "mat_home",
+   "mat_rubber"
+  ],
+  "origin": "floor centre",
+  "sockets": "node `glow` is the fire behind the door; marker `light`; marker `steam` over the kettle spout",
+  "yaw": 28,
+  "min": [
+   -0.35,
+   -0.01,
+   -0.31
+  ],
+  "max": [
+   0.35,
+   1.99,
+   0.47
+  ],
+  "nodes": [
+   "vance_stove",
+   "glow",
+   "light",
+   "steam"
+  ]
+ },
  "vending_machine": {
   "use": "FIZZ HOPPER, the drink that goes down. 0.9 x 1.9 m, lit front. A useful pool of colour in a dark mess hall.",
   "size": [
@@ -2873,6 +3607,35 @@
    "vending_machine",
    "lamp",
    "light"
+  ]
+ },
+ "washing_line": {
+  "use": "Washing, long dry: a striped shirt, a jumper, odd socks and a towel on 3 m of rope.",
+  "size": [
+   3.0,
+   0.79,
+   0.14
+  ],
+  "tris": 1352,
+  "materials": [
+   "mat_home",
+   "mat_timber"
+  ],
+  "origin": "centre of the line, between its 3 m apart ends",
+  "sockets": "",
+  "yaw": 28,
+  "min": [
+   -1.5,
+   -0.78,
+   -0.07
+  ],
+  "max": [
+   1.5,
+   0.02,
+   0.07
+  ],
+  "nodes": [
+   "washing_line"
   ]
  },
  "workbench": {

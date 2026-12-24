@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://tqg7r47of8rn"
-path.s3tc="res://.godot/imported/chalk_count.webp-393fcacbbe4f0bde8895480b8ae249de.s3tc.ctex"
+path.bptc="res://.godot/imported/chalk_count.webp-393fcacbbe4f0bde8895480b8ae249de.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -12,12 +12,12 @@ metadata={
 [deps]
 
 source_file="res://world/textures/decals/chalk_count.webp"
-dest_files=["res://.godot/imported/chalk_count.webp-393fcacbbe4f0bde8895480b8ae249de.s3tc.ctex"]
+dest_files=["res://.godot/imported/chalk_count.webp-393fcacbbe4f0bde8895480b8ae249de.bptc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=false
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

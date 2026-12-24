@@ -5,7 +5,7 @@ from pathlib import Path
 import bpy
 from mathutils import Euler, Matrix, Vector
 
-from kitlib import MATERIALS, ROOT, TEXTURES, linear
+from kitlib import FLESH, MATERIALS, ROOT, TEXTURES, linear
 
 MODELS = ROOT / "game/models"
 _cache = {}
@@ -72,9 +72,12 @@ def textured(name, old):
     alb = img("albedo.jpg", False)
     painted = "painted" in name or name in ("mat_hazard", "mat_sign")
     bare = (.16, .135, .12) if painted else (.42, .40, .37)
+    living = name in FLESH or name == "mat_thread_glow"
+    if living:
+        bare = (.75, .62, .58)
     if name == "mat_concrete":
         bare = (.36, .345, .315)
-    if name in ("mat_timber", "mat_bone", "mat_rock", "mat_rubber", "mat_tile", "mat_fabric", "mat_growth", "mat_amber"):
+    if name in ("mat_timber", "mat_bone", "mat_rock", "mat_rubber", "mat_tile", "mat_fabric", "mat_growth", "mat_amber", "mat_home") or living:
         k = math_("MULTIPLY", wear, .25)
     else:
         k = math_("MULTIPLY", math_("SUBTRACT", math_("ADD", wear, nz), 1.0), 3.5, True)
@@ -82,6 +85,8 @@ def textured(name, old):
     gk = math_("MULTIPLY", math_("ADD", math_("MULTIPLY", grime, 1.05), math_("MULTIPLY", math_("SUBTRACT", nz, .5), .35)), 1.0, True)
     c = mix(gk, c, mix(1.0, c, (.17, .145, .115), "MULTIPLY"))
     wk = math_("MULTIPLY", math_("ADD", wet, math_("SUBTRACT", nz, .62)), 2.2, True)
+    if living:  # B is translucency here, and everything living is a little wet
+        thin, wk = wet, 0.0
     c = mix(wk, c, mix(1.0, c, (.5, .52, .54), "MULTIPLY"))
     L.new(c, bsdf.inputs["Base Color"])
     ro = math_("ADD", math_("MULTIPLY", orm.outputs[1], math_("SUBTRACT", 1, math_("MULTIPLY", wk, .8))), math_("MULTIPLY", gk, .1), True)
@@ -97,6 +102,27 @@ def textured(name, old):
         bsdf.inputs["Emission Strength"].default_value = .5
         bsdf.inputs["Subsurface Weight"].default_value = .4
         bsdf.inputs["Subsurface Scale"].default_value = .05
+    if name in FLESH:
+        bsdf.inputs["Subsurface Weight"].default_value = .35
+        bsdf.inputs["Subsurface Scale"].default_value = .06
+        L.new(c, bsdf.inputs["Subsurface Radius"])
+        tr = node("ShaderNodeBsdfTranslucent")
+        L.new(mix(1.0, c, (1.0, .62, .5), "MULTIPLY"), tr.inputs["Color"])
+        ms = node("ShaderNodeMixShader")
+        L.new(math_("MULTIPLY", thin, .6), ms.inputs[0]), L.new(bsdf.outputs[0], ms.inputs[1]), L.new(tr.outputs[0], ms.inputs[2])
+        out = ms.outputs[0]
+        if name == "mat_membrane":
+            see = node("ShaderNodeBsdfTransparent")
+            m2 = node("ShaderNodeMixShader")
+            m2.inputs[0].default_value = .72
+            L.new(see.outputs[0], m2.inputs[1]), L.new(out, m2.inputs[2])
+            out = m2.outputs[0]
+        L.new(out, N["Material Output"].inputs["Surface"])
+        bsdf.inputs["Coat Weight"].default_value = .3
+        bsdf.inputs["Coat Roughness"].default_value = .25
+    if name == "mat_thread_glow":
+        L.new(alb, bsdf.inputs["Emission Color"])
+        bsdf.inputs["Emission Strength"].default_value = 3
     return m
 
 

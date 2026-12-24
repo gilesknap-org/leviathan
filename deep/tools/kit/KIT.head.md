@@ -56,9 +56,21 @@ Textures: `res://world/textures/<material>/{albedo,normal,orm}.jpg` (OpenGL norm
 (blank enamel) `mat_tile` (white glazed, 12.5 cm) `mat_bone` `mat_growth` `mat_amber`, and without textures `mat_glass` `mat_emissive_warm` `mat_emissive_cold` `mat_emissive_red`
 `mat_emissive_green`. Names starting `own_` (posters, signs, dials, screens) carry their own drawn texture: leave those alone.
 
+`mat_home` is an atlas (6 x 4 cells) of knitwear, plaid, waxed cotton, enamel, oak, clay, leaves, paper and rope for Dr Vance's camp. Its UVs stay inside one cell,
+so never tile, scroll or triplanar-map it.
+
+**Living materials:** `mat_flesh_healthy` `mat_flesh_infected` `mat_membrane` (alpha blended at 0.72, draw both sides) `mat_cartilage` (fibres run along V)
+and `mat_thread_glow` (emissive, V runs down the thread; textured, so tint or pulse it by multiplying emission).
+Swap `mat_flesh_infected` for `mat_flesh_healthy` on any piece to heal it: the UVs are the same.
+
 **Vertex colour (COLOR_0, linear data, not a tint):** R = edge wear (1 on bevels), G = grime and occlusion (0 clean and open, 1 buried),
 B = wetness (floor patches and the foot of walls; it repeats every 4 m so neighbours match). Godot's importer sets `vertex_color_use_as_albedo` on the
 raw materials, so an unreplaced material shows red edges and green hollows: that means a name was missed.
+
+**On the four living materials B is translucency, not wetness:** 0 = thick, 1 = thin enough for a light behind it to glow through. Measured through the mesh.
+Treat all living surfaces as wet: roughness comes from the texture. `mat_thread_glow` ignores the vertex colour.
+
+**Blend shapes.** Pieces that move by muscle carry a glTF morph target, a Godot blend shape on the main mesh: `mesh.set("blend_shapes/open", 0..1)`. Named in the tables.
 
 The preview renders here use: `wear = saturate((R + noise - 1) * 3.5)` toward bare metal; `albedo *= lerp(1, (.17,.145,.115), saturate(G + (noise - .5) * .35))`;
 `wet = saturate((B + noise - .62) * 2.2)`, `roughness *= 1 - .8 * wet`, `albedo *= lerp(1, .52, wet)`. `noise` is world-space fBm at about 9 per metre.
