@@ -13,7 +13,7 @@ wind, updraughts to grapple from, skitters blown off the walls. Three infected n
 mixed fight with a different idea:
 1. **The hanging gardens:** vertical, spitters above, grapple movement.
 2. **The canal:** a vein ride on a drifting clot through rapids and side channels with choices of branch.
-3. **The nursery:** egg chamber in near darkness, flares and arc lance, stalker pair.
+3. **The nursery:** egg chamber in near darkness. (Now healed by the quiet puzzle `rhythm`, not by a fight: see below.)
 As each node dies its lamp tissue clears from amber to blue, the music opens out and shortcuts heal open.
 Halden's rig is heard and felt drilling nearer through the level (`d4_rig`): its pipes and cables pierce the walls, with
 cheerful signs still attached. Finale: a running fight along the rig's bore tunnel as it carves ahead of you.
@@ -28,16 +28,17 @@ North is -Z. The breathing hall stands at the origin; angles are compass degrees
 geometry: `l4_fever_hall.png`, `_gallery`, `_under`, `_canal`, `_garden_high`, `_bore` in this folder.
 
 ```
-                          BORE  (0,0,-54) ... (0,-7,-236)  -> level 5
+                          BORE  (0,0,-54) ... (0,-7,-227) -> a TEAR in the wall -> the Garden (level 5)
                             |            \ wardens' way (escort alive)
       NURSERY  (-30,-15,-70)|gate N
         |   \   \           |                 BASIN (29,-7,-57) <- pipes / fine <- VALVE (90,-7,-71)
         |    \   \__ramp__ HALL ___valve____/                                      |  rapids / slow (veil)
       GARDENS (-62,-1,4)__floor + gallery__  HALL (r 33) ___ DOCK (51,-3,10) -> canal
+       (nerve room (-41,-14,-90), quiet, off the nursery)          \
         |  up 27 m, slide back to gallery SW   |   \__ RELAY, safe room (34,0,20)
       hidden cell                            balcony S (0,9.5,27)
                                                |
-                                             COURT (0,9.5,71)   <- duct <- WAKE (-13,13.4,124)
+                                             COURT (0,9.5,71)   <- duct <- foot of the BLOWHOLE (-13,13.4,124); rope from a ledge at y 25
 ```
 
 Three ways join any two parts: hall floor, gallery (9.5 m up, broken by four wind gaps) and the under-passage from the
@@ -48,11 +49,11 @@ the canal is a one-way ride which ends back at the hall when its node is cured.
 
 | # | Space | Mood | What happens |
 | --- | --- | --- | --- |
-| 1 | Wake, duct | held breath | Quiet. First rose light, first slow swelling of a wall. |
-| 2 | Court | awe | Four wardens in niches round the player. `cs_warden`. Two come along. |
+| 1 | Blowhole, duct | held breath | A ledge, a rope down from the daylight of Topside, Biscuit along. Quiet. First rose light, first slow swelling of a wall. |
+| 2 | Court | awe | Four wardens in niches round the player. `cs_warden`: Biscuit earns the truce (`BiscuitMark` stands at Marlow's feet for the companion). Two come along. |
 | 3 | Balcony | the reveal | Whole hall in view: lit lobes, windpipe, the scabbed gate N with three amber lamps, the three ways. First breath. |
 | 4 | Hall floor | first fight | Skitters off the walls, two spitters on the gallery. The wardens show what they are for. |
-| 5 | Three nodes | any order | See below. Relay room between them for bench, save and the bad news. |
+| 5 | Two nodes and a nerve | any order | See below. Relay room between them for bench, save and the bad news; doors to the hall and to the dock. |
 | 6 | Hall again | hold | All three lamps blue: the gate begins to relax, and the brood comes in from everywhere. Hold with the wardens. |
 | 7 | Bore | fury | Follow the rig down its own wound. |
 
@@ -78,15 +79,28 @@ enemies near are staggered, the fight ends, the music opens out and a way home o
    *slow water* (quiet, a veil with a secret). Great valve: wait for the beat among wall-crawlers. Fork 2: *Halden's
    pipes* (steam, a supply cage) or the *fine vessel* (close, dark, sick). Both reach the choked basin: a fight round three
    banks and moving clots. Home: the healed valve to the hall.
-3. **Nursery.** Near dark. Pillars, eggs that hatch at noise, a pair of stalkers. Flares in the ramp. Feeders glow faintly
-   and are the only light, so every one you shoot costs you light. Home: up the windpipe or across to the gardens.
+3. **Nursery.** The deliberate quiet place. No enemies come down here and none can be heard. Eggs that never hatch, pillars, webs, and at
+   the far end the only yellow lamp: the puzzle `rhythm`, a frightened nerve cluster to be soothed. One of the three is healed by kindness, not
+   fire. `puzzle_rhythm` sets `l4_nursery` and the cure runs outward from the room. Home: up the windpipe or across to the gardens.
 
 ## Finale
 
 The rig is always ahead, its lamps and sparks the brightest thing in the tunnel. Vessels it has cut spill brood behind
 and beside the player. Three stretches of 60 m, each with one idea: (1) run and shoot, wardens beside you; (2) steam from
 torn lines, cross on the lull; (3) the wound closes behind: keep moving. If a warden still lives at the last stretch it
-opens the side way at (-8,-6.6,-204).
+opens the side way at (-8,-6.6,-204), which rejoins beside the way out.
+
+**The end.** The last ring shuts behind the rig, and the light comes from the side: the bore has torn into something that was never sick. Torn
+lips, rags of coloured skin, and a warm draught of gold, coral, sea-green and violet, all the colours the level has withheld. The player walks
+out through the tear on to the edge of the Garden (`garden.md`) and the level ends there.
+
+## What covers the ground (docs/DRESSING.md)
+
+`ground.py`. Growth: ridges of cartilage and dark vessels that run out from the middle of each space and fork, horns with skin between them round
+openings (cover), gutters of moving blood to the windpipe, cilia that lean with the breath, plum-coloured fingers, cups on the walls, guys from lobes to
+floor, new skin and cut vessels in the bore. The sick kinds are black-violet with amber tips and turn healthy when the cure passes. **Tended wounds**:
+a cut closed with threads of cartilage and packed with blue lamps, wherever Halden's works meet a place wardens can reach. **People:** a repair gang
+under Line 4, the product being bottled, a tea break on a lung, a cart that somebody ran from, half-mended pumps and a bed in the bore.
 
 ## Secrets, plain to subtle
 
@@ -99,8 +113,8 @@ opens the side way at (-8,-6.6,-204).
 
 ## Flags
 
-Set here and meant for level 5: `warden_truce`; `l4_escort` (a warden alive at the way out).
-Inside the level: `l4_garden`, `l4_canal`, `l4_nursery`, `l4_gate`.
+Set here and meant for later levels: `warden_truce`; `l4_escort` (a warden alive at the way out).
+Inside the level: `l4_hub`, `l4_garden`, `l4_canal`, `puzzle_rhythm` -> `l4_nursery`, `l4_lamps` (all three healed, player in the hall), `l4_gate`, `l4_bore`, `l4_side`.
 
 ## Draft text, for the copy editor
 
@@ -108,7 +122,7 @@ Everything a player can read on this level, except the lines in `core/script.jso
 
 **Places** (`play.py`): The Breathing Hall, Relay Four, The Hanging Gardens, The Nursery, The Canal, The Choked Basin, The Wound.
 
-**Objectives** (`play.py`, `l4_fever.gd`, `fever_node.gd`): Three amber lamps hold the gate shut; The gate is letting go; Shoot the feeders, then burn the node; Ride a clot. Lean to steer; Follow the rig; The wardens are coming too; Hold until the gate lets go; %d feeder%s left; Burn out the node; Two amber lamps left; One amber lamp left; Back to the hall. The gate is waking.
+**Objectives** (`play.py`, `l4_fever.gd`, `fever_node.gd`): Three amber lamps hold the gate shut; The gate is letting go; Shoot the feeders, then burn the node; Go quietly. Something here is frightened; Ride a clot. Lean to steer; Follow the rig; The wardens are coming too; Hold until the gate lets go; %d feeder%s left; Burn out the node; Two amber lamps left; One amber lamp left; Back to the hall. The gate is waking.
 
 **Prompt** (`fever_node.gd`): Burn it out.
 

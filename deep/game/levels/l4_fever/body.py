@@ -157,6 +157,7 @@ def rig(L):
 def relay(L):
     """Halden's pumping room, driven into her side and healed round. The room itself is in works.py."""
     L.duct([(18.5, -0.25, 19.2), (22.4, -0.40, 20.7), (25.5, -0.05, 21.6), (31.4, 0, 22)], radius=2.2, ring=0.3)
+    L.duct([(37, -0.6, 1.5), (36.6, -0.5, 8), (38, -0.05, 15.4)], radius=2.0, ring=0.3)          # and from the way to the dock
     L.chamber((36, 2.2, 20), (6.4, 4.4, 6.4), floor=-0.2)
 
 
