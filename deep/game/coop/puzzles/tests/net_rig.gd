@@ -23,9 +23,13 @@ func coop_told(what: StringName, value: Variant) -> void:
 	pilot.lean = value[2]
 	pilot.stick = value[3]
 	pilot.run_to = value[4]
-	pilot._hold.clear()
+	# The press and the holding arrive as one, or a held button could look like a tap.
+	var was := pilot._hold
+	pilot._hold = {}
 	for id: StringName in value[5]:
 		pilot._hold[id] = true
+		if not was.has(id):
+			pilot.tap(id)
 	if value[6] > _seen:
 		_seen = value[6]
 		pilot._using = CoopWorld.node_at(value[7]) as Interactable

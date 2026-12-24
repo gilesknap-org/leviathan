@@ -68,11 +68,11 @@ The view leans a little towards the pull, unless reduced motion is on.
 
 Iri Vance's tuning fork had a twin, a fifth below. Each player carries one. **High tightens** living tissue: a bridge stiffens, a valve closes. **Low relaxes** it: a valve opens, a lid falls flat.
 
-- **Strike:** the spanner button, when a *listening frill* is in the bracket (within 6 m). With anything hostile within 3 m the same button is still the spanner.
+- **Strike:** the spanner button, when a *listening frill* is in the bracket (within 7 m). With anything hostile within 3 m the same button is still the spanner.
 - The tissue holds the note for **4 seconds**, fading through the last one in plain sight and sound. Strike again to keep it: the holder is busy, and has a rhythm, and can look about between strikes.
 - The frill is never where the tissue is. That one rule makes every fork puzzle need two: you cannot hold a bridge and be on it.
 - **Together:** both struck at one deep frill within half a second is a **chord**. It carries to things neither note moves.
-- **Swap** by standing close, looking at each other and holding *use*. Only offered where a swap can matter.
+- **Swap** by standing within 3 m, looking at each other and holding *use*. Only offered where a swap can matter.
 
 ---
 
@@ -280,12 +280,12 @@ Bore at the origin, north -Z. `at(phi, r, y)` as in `parts.py`; `F` is the lift 
 ```
 
 - **Knows / stands.** A on the ledge, braced, the line up through the ring. B on the other end, over 26 m of nothing, with a light at the bottom.
-- **Can do.** B leans into the swing, and gets two thirds of the way. A owns the length.
-- **Insight.** **It's a playground swing, and you're the one pushing.** Haul as B passes the bottom, pay out at the ends, and every swing is bigger. The line's own creak gives the beat.
+- **Can do.** B leans into the swing, and gets nearly as far across but nowhere near as high. A owns the length.
+- **Insight.** **It's a playground swing, and you're the one pushing.** Haul as B passes the bottom, pay out as B turns at the end, and every swing is bigger. The line's own creak gives the beat.
 - **Complication.** The dead lift gantry is in the way of the long line. Swing round it, not at it: B steers the plane, A keeps it short on that side.
 - **Swap.** From the stage B is 2.4 m higher and off to one side. A steps off the ledge with B braced and is hauled up through the ring.
 - **Failure costs.** You hang there. If somebody lets go, the Bore gives you back at the ledge after a long, embarrassing echo.
-- **Reset.** Nothing to reset. **Not alone, not jammed.** A line tied off to the ring swings two thirds of the way and no more, however good you are; the ledge is always reachable.
+- **Reset.** Nothing to reset. **Not alone, not jammed.** A line tied off to the ring never swings high enough for the stage, however good you are; the ledge is always reachable.
 - **Place.** Lower ledge, after the Sump. **Replaces** `BoreStair` from phi -16 to 36 (`solo_only`); a co-op stage at (7.6, -7.2, 8.4) on timbers from the wall, with a ladder to the surviving stair at `at(48, 15.1, 0)`. `HookLedge` is `solo_only`.
 
 ## 10. The Blind Driller
@@ -649,7 +649,7 @@ moving parts' names. `deep/game/levels/coop_test/room_N.gd` is a worked example 
 | `CounterLift` | `other` (the skip), `rise`, `deck`, `ring_at` | `ask("dump")`, `ask("fill")`; `arrived` |
 | `Crane` | `half_width`, `length`, `top`, then `add_cab(id, place, turn)` | the hook's anchor ring is `ring` |
 | `ValveSet` | `length`, `half`; set `sealed` while both halves are occupied | `routed`, `solved` |
-| `Sluice` | `lock_a`, `lock_b`, `bore`, `tide`, `period`, `most`, then `add_paddle(lock, id, place)` | `level(lock)` |
+| `Sluice` | `lock_a`, `lock_b`, `bore`, `tide`, `period`, `most`, `hull`, then `add_paddle(lock, id, place)` | `level(lock)` |
 | `Ear` | `wants` high, low, deep or any; `holds` | `sung(note, slot)`, `note("high")` from 0 to 1 |
 | `TissuePiece` | `kind` bridge or lid, `span`, `width`, `depth`, `ears` | runs along its -Z |
 | `ValveRun` | `valves`, `gap`, then `listen(near, far)` | runs along its -Z |
@@ -661,6 +661,13 @@ moving parts' names. `deep/game/levels/coop_test/room_N.gd` is a worked example 
 
 **Distances that keep a gate a gate.** A lone player clears 7 m with a run, a jump and a dash, and gets on to anything up to 3.3 m. So: gaps of 9 m or more, ledges of 3.5 m or more. An ear must be further from the far
 end of what it moves than about 32 m of running, or round a corner with the same effect: four seconds of note, seven metres of reach. The Line reaches 14 m and holds 24.
+
+**A swing gate is made by height, not width.** Leaning alone never takes a swing past about 45 degrees, but stepping off a ledge at the wheel's side is already a swing of 45 to 50, and a leap from that crosses 18 m of floor. What it
+cannot do is climb: put the far ledge at least 5.5 m above the lowest point of the swing (room 6: wheel at 7.2, near ledge 0, far ledge 3.4). Pumped by a partner the same swing reaches 80 degrees. Measure the *whole* line, through the
+wheel to the partner's far place: 24 m is less than it looks. A rider on a crane hangs from the hook itself, so the driver may be any distance away.
+
+**Things that move people** need nothing under them that can be walked into: the lock's grating is the lid of a float (`hull`), and `CounterLift` stops while somebody is beneath it. A socket pulls its plug from anyone who goes down or is
+carried more than 5 m off.
 
 **Solo.** Every replaced gate keeps its solo version, marked `solo_only`; the co-op pieces are `coop_only`. Nothing here is loaded in a solo game.
 

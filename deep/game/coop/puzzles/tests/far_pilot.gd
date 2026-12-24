@@ -32,6 +32,12 @@ func _physics_process(_delta: float) -> void:
 		Coop.tell(rig, &"steer", [goal if goal != Vector3.INF else null, look if look != Vector3.INF else null, lean, stick, run_to,
 			_hold.keys(), _use_id if _use_path else 0, _use_path, _grip_path], true)
 
+func hold(action: StringName, on := true) -> void:
+	if on:
+		_hold[action] = true
+	else:
+		_hold.erase(action)
+
 func use(thing: Interactable) -> void:
 	_use_id += 1
 	_use_path = CoopWorld.path_of(thing)

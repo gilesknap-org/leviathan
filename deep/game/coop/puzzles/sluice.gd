@@ -12,6 +12,8 @@ class_name Sluice extends CoopPiece
 @export var most := 8.6
 @export var rate := 1.5
 @export var settle := 0.3
+## The grating is the lid of a float this deep, so nobody can walk in underneath when it is high.
+@export var hull := 9.5
 
 ## Metres of water moved from A to B.
 var q := 0.0
@@ -34,8 +36,9 @@ func _ready() -> void:
 		raft.collision_mask = 0
 		var shape := CollisionShape3D.new()
 		var box := BoxShape3D.new()
-		box.size = Vector3(bore.x - 0.1, 0.25, bore.y - 0.1)
+		box.size = Vector3(bore.x - 0.1, hull, bore.y - 0.1)
 		shape.shape = box
+		shape.position.y = 0.125 - hull * 0.5
 		raft.add_child(shape)
 		for k in 7:
 			Build.part(raft, Build.block(Vector3(bore.x - 0.1, 0.22, 0.28)), Build.paint("5b4630", 0.0, 0.8), Vector3(0, 0, lerpf(-0.5, 0.5, k / 6.0) * (bore.y - 0.5)))

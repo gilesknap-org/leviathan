@@ -26,6 +26,7 @@ func run(tree: SceneTree, case: String) -> Array[String]:
 		out.append_array(p.log_)
 	elif what == "mash":
 		await _mash(n)
+		out.append_array(p.log_)
 		out.append_array(await _then_solve(n))
 	else:
 		for moment: float in WORST[n]:
@@ -60,7 +61,10 @@ func _then_solve(n: int, really := true) -> Array[String]:
 	p = next
 	for q in p.level.pilots:
 		q.rest()
+		# Off whatever killed them first.
+		q.player.place(Transform3D(Basis.IDENTITY, p.room.to_global(Vector3(0, 0.05, -1.4))))
 		q.player.alive = true
+		q.player.health = Player.MAX_HEALTH
 	p.level.line.ask(&"stow", 0)
 	await _frames(0.2)
 	for i in 2:
@@ -112,6 +116,10 @@ func _mash(n: int) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7 + n
 	var far: float = minf(p.room.exit.z, -8.0)
+	var trail := {}
+	var lost := {}
+	for q in p.level.pilots:
+		q.player.died.connect(func(hit: Hit) -> void: p.note("%s died of %s at %s" % [q.player.name, hit.kind, p.at(q)]))
 	for turn in 60:
 		for q in p.level.pilots:
 			var near: Array = []
@@ -146,7 +154,19 @@ func _mash(n: int) -> void:
 							q.use(thing)
 						else:
 							q.tap(&"grapple" if rng.randf() < 0.5 else &"melee")
-		await _frames(rng.randf_range(0.3, 1.2))
+		for i in roundi(rng.randf_range(0.3, 1.2) * 60):
+			await p.level.get_tree().physics_frame
+			for q in p.level.pilots:
+				var out := p.at(q).y < -14.0
+				if out and not lost.has(q):
+					lost[q] = true
+					p.fail("%s fell out of the room by way of %s" % [q.player.name, trail[q]])
+				elif not out:
+					var t := LineTool.of(q.player)
+					var way: Array = trail.get_or_add(q, [])
+					way.append("%s mode %d%s%s" % [p.at(q).snappedf(0.1), q.player.motor.mode, " hanging" if t.hanging else "", " still" if t.still() else ""])
+					if way.size() > 45:
+						way.pop_front()
 		_sane(p.log_)
 
 # ---- alone -------------------------------------------------------------
@@ -294,7 +314,9 @@ func _alone_6() -> void:
 		p.a.hold(&"jump", false)
 		await p.swing(p.a, Vector3.FORWARD, func() -> bool: return p.a.player.velocity.z < -4.0 and -12.0 - p.at(p.a).z > best[0] * (0.2 + 0.25 * attempt), 8.0)
 		p.a.hold(&"jump")
-		await _frames(2.0)
+		await _frames(0.35)
+		p.a.tap(&"dash")
+		await _frames(1.65)
 		p.check(p.at(p.a).z > -21.8 or p.at(p.a).y < 0.5, "without a pusher, reached %s" % p.at(p.a))
 		p.a.rest()
 		await _frames(2.0)

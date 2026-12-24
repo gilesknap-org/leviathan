@@ -59,11 +59,17 @@ func act(action: StringName, slot: int, _arg: Variant) -> void:
 func _on_used(player: Player) -> void:
 	ask(&"plug", Pair.slot_of(player))
 
-## For whoever is plugged in: jump, brace or use again lets go.
+## The plug pulls out of whoever goes down or is carried off, by a checkpoint for one.
+const CORD := 5.0
+
 func run(_delta: float) -> void:
-	if user >= 0 and not Pair.is_up(Pair.by_slot(user)):
+	if user < 0:
+		return
+	var who := Pair.by_slot(user)
+	if not Pair.is_up(who) or who.global_position.distance_to(global_position) > CORD:
 		user = -1
 
+## For whoever is plugged in: jump, brace or use again lets go.
 func follow(delta: float) -> void:
 	var line := CoopLine.current
 	if user != _was:

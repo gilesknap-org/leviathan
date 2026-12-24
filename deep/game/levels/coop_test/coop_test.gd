@@ -40,7 +40,10 @@ func _enter_tree() -> void:
 		add_child(room)
 		rooms.append(room)
 		at += room.exit
-	CoopKit.slab(self, at + Vector3(-4, -0.4, 0), at + Vector3(4, 0, -6))
+	# Shut behind the first room, and a small lobby after the last.
+	CoopKit.slab(self, Vector3(-3, -0.4, 0.4), Vector3(3, 4, 0.8))
+	CoopKit.hall(self, at + Vector3(-3.6, 0, 0), at + Vector3(3.6, 3.4, -6))
+	CoopKit.slab(self, at + Vector3(-4, 0, -6), at + Vector3(4, 3.4, -6.4))
 	CoopKit.words(self, "THANK YOU, BOTH", at + Vector3(0, 1.8, -5.5))
 	var start := Marker3D.new()
 	start.name = "PlayerStart"

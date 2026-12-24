@@ -97,7 +97,10 @@ func go(p: Pilot, path: Array, most := 10.0, run := false) -> bool:
 			var where := at(p)
 			p.goal = Vector3.INF
 			p.run_to = false
-			fail("%s could not walk to %s, stuck at %s" % [p.player.name, step, where])
+			var t := tool(p)
+			var why := "" if not t is LineTool else " (alive %s, health %.0f, mode %s, braced %s, plug '%s', pins %s, hanging %s, stick %s, speed %s)" % [
+				p.player.alive, p.player.health, p.player.motor.mode, t.braced, t.plug, t.pins, t.hanging, p.player.motor.input_vector(), p.player.velocity]
+			fail("%s could not walk to %s, stuck at %s%s" % [p.player.name, step, where, why])
 			return false
 	p.goal = Vector3.INF
 	p.run_to = false
@@ -132,7 +135,7 @@ func clip(p: Pilot, thing: Node3D) -> bool:
 func brace(p: Pilot, on := true) -> void:
 	if tool(p).braced != on:
 		p.tap(&"crouch")
-		await ticks(3 + lag)
+		await until(func() -> bool: return tool(p).braced == on, 0.1 + lag / 20.0)
 	check(tool(p).braced == on, "%s brace %s failed" % [p.player.name, on])
 
 ## Swing along `way` (world) until `when`, then leap.
@@ -154,7 +157,9 @@ func swing(p: Pilot, way: Vector3, when: Callable, most := 20.0, helper: Pilot =
 			var hang := l.length - l.spent_beyond(int(t.slot))
 			var off := CoopLine.chest(p.player) - l.pivot_for(int(t.slot))
 			var x := absf(off.dot(way)) / maxf(hang, 0.5)
-			helper.stick = Vector2(0, 1 if x < 0.3 and absf(v) > 1.0 and hang > shortest else (-1 if x > 0.35 and hang < longest else 0))
+			# Haul as they pass the bottom; pay out as they come back from the end.
+			var back := v * off.dot(way) < 0.0
+			helper.stick = Vector2(0, 1 if x < 0.3 and absf(v) > 1.0 and hang > shortest else (-1 if x > 0.35 and back and hang < longest else 0))
 		await ticks(1)
 	if helper:
 		helper.stick = Vector2.ZERO
@@ -375,7 +380,6 @@ func drive(p: Pilot, lever: Handle, to: Vector2, most := 12.0) -> bool:
 		if d.length() < 0.25:
 			ok = true
 			break
-		p.m.stick = Vector2.ZERO
 		p.stick = d.limit_length(1.0) if d.length() > 1.0 else d
 		await ticks(1)
 	p.stick = Vector2.ZERO
@@ -532,7 +536,7 @@ func play_6() -> bool:
 	if not await _push(b, a, Vector3(0, 0, -5.4), Vector3.FORWARD, func() -> bool: return grounded(b) and at(b).z < -21.8):
 		return false
 	# And now the pusher is pushed.
-	await go(b, [Vector3(0, 1, -23.0)])
+	await go(b, [Vector3(0, room.TOP, -23.0)])
 	await brace(a, false) if tool(a).braced else null
 	await go(a, [Vector3(0, 0, -3.2)])
 	await clip(a, room.wheel)
@@ -554,9 +558,9 @@ func _push(rider: Pilot, pusher: Pilot, off: Vector3, way: Vector3, landed: Call
 		best[0] = maxf(best[0], wheel.z - p.z)
 		# Leap when the arc from here would come down on the far side.
 		var vy := maxf(v.y, 0.0) * 0.8 + 4.6
-		var drop := p.y - 1.0 + 1.6
-		var air := (vy + sqrt(maxf(vy * vy + 2.0 * 22.0 * drop, 0.0))) / 22.0
-		return v.z < -3.0 and p.z + v.z * 1.08 * air < room.FAR + 0.2
+		var over: float = vy * vy + 2.0 * 22.0 * (p.y - room.TOP + 1.6)
+		var air := (vy + sqrt(maxf(over, 0.0))) / 22.0
+		return over > 0.0 and v.z < -3.0 and p.z + v.z * 1.08 * air < room.FAR + 0.2
 	if not await swing(rider, way, go_, 45.0, pusher, 6.5, 9.0):
 		return check(false, "%s never swung high enough: %.1f m past the wheel" % [rider.player.name, best[0]])
 	note("leapt %.1f m past the wheel at %.1f m/s" % [best[0], rider.player.velocity.length()])
@@ -573,7 +577,15 @@ func _step_off(p: Pilot, up: float, ledge: Vector3, most := 16.0) -> bool:
 	p.goal = room.to_global(ledge)
 	p.look = Vector3.INF
 	p.hold(&"jump")
-	ok = await until(func() -> bool: return p.there() and at(p).y > ledge.y - 0.2, 4.0)
+	ok = false
+	for i in 300:
+		# Another go at the edge each time round, as anybody would.
+		if i % 30 == 29:
+			p.tap(&"jump")
+		await ticks(1)
+		if p.there() and at(p).y > ledge.y - 0.2:
+			ok = true
+			break
 	p.rest()
 	return check(ok, "%s could not step off to %s: %s" % [p.player.name, ledge, at(p)])
 
