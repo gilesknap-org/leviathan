@@ -88,6 +88,13 @@ def steps(pattern: str):
 
 
 def note_book(name, folder, loop, note, tempo="", bpm=0, beats=0):
-    d = json.loads(BOOK.read_text()) if BOOK.exists() else {}
+    import fcntl
+    with open(BOOK, "a+") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        _write(name, folder, loop, note, tempo, bpm, beats)
+
+
+def _write(name, folder, loop, note, tempo, bpm, beats):
+    d = json.loads(BOOK.read_text() or "{}")
     d[name] = {"folder": folder, "loop": loop, "note": note, "tempo": tempo, "bpm": bpm, "beats": beats}
     BOOK.write_text(json.dumps(dict(sorted(d.items())), indent=1) + "\n")

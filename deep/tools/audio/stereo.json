@@ -55,6 +55,118 @@
   "bpm": 0,
   "beats": 0
  },
+ "boss_brood": {
+  "folder": "music",
+  "loop": true,
+  "note": "The Brood Mother. Running drums, a choir that never breathes in, the motif bent into a tritone.",
+  "tempo": "160 bpm felt in two, 4/4, 6 bars per thump, 48 bars",
+  "bpm": 160,
+  "beats": 4
+ },
+ "boss_foreman": {
+  "folder": "music",
+  "loop": true,
+  "note": "The Foreman. Five beats, anvils, a shift horn in the second half of each phrase.",
+  "tempo": "133.33 bpm, 5/4, 4 bars per thump, 32 bars",
+  "bpm": 133.333,
+  "beats": 5
+ },
+ "cisterns_calm": {
+  "folder": "music",
+  "loop": true,
+  "note": "Glass triplets like light off water, breath, a long way down. Motif's first phrase twice on glass, once in a warden's voice.",
+  "tempo": "80 bpm, 12/8, 3 bars per thump, 24 bars",
+  "bpm": 80,
+  "beats": 4
+ },
+ "cisterns_combat": {
+  "folder": "music",
+  "loop": true,
+  "note": "Tribal 12/8: running toms, splashed backbeat, bowed triplets.",
+  "tempo": "80 bpm, 12/8, 3 bars per thump, 24 bars",
+  "bpm": 80,
+  "beats": 4
+ },
+ "cisterns_tense": {
+  "folder": "music",
+  "loop": true,
+  "note": "Tuned drops and soft skin drums in triplets under a tremolo.",
+  "tempo": "80 bpm, 12/8, 3 bars per thump, 24 bars",
+  "bpm": 80,
+  "beats": 4
+ },
+ "death_sting": {
+  "folder": "music",
+  "loop": false,
+  "note": "You died. The three notes, too low.",
+  "tempo": "",
+  "bpm": 0,
+  "beats": 0
+ },
+ "ending": {
+  "folder": "music",
+  "loop": false,
+  "note": "0 s alone at the piano, 27 s she breathes and the strings enter, 54 s the tune in D major, 72 s out into the air, 99 s she looks back and dives, last note at 116 s.",
+  "tempo": "80 bpm, starts on a thump",
+  "bpm": 80,
+  "beats": 4
+ },
+ "engine_calm": {
+  "folder": "music",
+  "loop": true,
+  "note": "The whole motif in low strings over real chords: grief with a purpose.",
+  "tempo": "120 bpm, 6/4, 3 bars per thump, 24 bars",
+  "bpm": 120,
+  "beats": 6
+ },
+ "engine_combat": {
+  "folder": "music",
+  "loop": true,
+  "note": "Full drums, driven strings, and the motif on top.",
+  "tempo": "120 bpm, 6/4, 3 bars per thump, 24 bars",
+  "bpm": 120,
+  "beats": 6
+ },
+ "engine_tense": {
+  "folder": "music",
+  "loop": true,
+  "note": "The motif's first notes become a motor in the bows.",
+  "tempo": "120 bpm, 6/4, 3 bars per thump, 24 bars",
+  "bpm": 120,
+  "beats": 6
+ },
+ "fever_calm": {
+  "folder": "music",
+  "loop": true,
+  "note": "Breath in, breath out, a choir that slides off its notes. The motif comes back wrong.",
+  "tempo": "93.33 bpm, 7/4, 2 bars per thump, 16 bars",
+  "bpm": 93.333,
+  "beats": 7
+ },
+ "fever_combat": {
+  "folder": "music",
+  "loop": true,
+  "note": "Limping seven that never rests, wet backbeat, tritone bass.",
+  "tempo": "93.33 bpm, 7/4, 2 bars per thump, 16 bars",
+  "bpm": 93.333,
+  "beats": 7
+ },
+ "fever_tense": {
+  "folder": "music",
+  "loop": true,
+  "note": "Seven beats to the bar, low bows and a wet click.",
+  "tempo": "93.33 bpm, 7/4, 2 bars per thump, 16 bars",
+  "bpm": 93.333,
+  "beats": 7
+ },
+ "reveal": {
+  "folder": "music",
+  "loop": false,
+  "note": "The Eye. 18 s of almost nothing, a voice sings the whole motif at 18 s, harmony from 36 s, full bloom in D major at 54 s (put the title card there), fades from 80 s.",
+  "tempo": "80 bpm, starts on a thump",
+  "bpm": 80,
+  "beats": 4
+ },
  "station_calm": {
   "folder": "music",
   "loop": true,
@@ -77,6 +189,46 @@
   "note": "A muted low string ticks 3-3-2; tremolo gathers over it.",
   "tempo": "80 bpm, 4/4, 3 bars per thump, 24 bars",
   "bpm": 80,
+  "beats": 4
+ },
+ "title": {
+  "folder": "music",
+  "loop": true,
+  "note": "Main menu. Piano, breath, low strings; something answers once, very far off.",
+  "tempo": "80 bpm, 10 thumps",
+  "bpm": 80,
+  "beats": 4
+ },
+ "victory_sting": {
+  "folder": "music",
+  "loop": false,
+  "note": "After a boss or a level. The tune's last turn, home to D.",
+  "tempo": "",
+  "bpm": 0,
+  "beats": 0
+ },
+ "workings_calm": {
+  "folder": "music",
+  "loop": true,
+  "note": "A stamping mill far down the bore, bolts in the piano, everything leaning on E flat. The motif gets four notes.",
+  "tempo": "106.67 bpm, 4/4, 4 bars per thump, 32 bars",
+  "bpm": 106.667,
+  "beats": 4
+ },
+ "workings_combat": {
+  "folder": "music",
+  "loop": true,
+  "note": "Driving machine groove: iron pans, anvil backbeat, growling sixteenths.",
+  "tempo": "106.67 bpm, 4/4, 4 bars per thump, 32 bars",
+  "bpm": 106.667,
+  "beats": 4
+ },
+ "workings_tense": {
+  "folder": "music",
+  "loop": true,
+  "note": "Bows chug in eighths; struck iron counts in fives against them.",
+  "tempo": "106.67 bpm, 4/4, 4 bars per thump, 32 bars",
+  "bpm": 106.667,
   "beats": 4
  }
 }
