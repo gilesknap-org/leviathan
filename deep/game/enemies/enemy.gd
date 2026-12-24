@@ -82,6 +82,9 @@ var _voice_wait := randf_range(2.0, 7.0)
 var _part_damage := {}
 var _shape := CollisionShape3D.new()
 var _stuck := 0.0
+var _gain_time := 0.0
+var _gain_from := Vector3.ZERO
+var _over := Vector3.INF
 
 func _init() -> void:
 	collision_layer = Layers.ENEMY
@@ -110,6 +113,8 @@ func _ready() -> void:
 	agent.path_desired_distance = maxf(0.5, body_radius)
 	agent.target_desired_distance = 0.5
 	agent.path_max_distance = 3.0
+	# The usual limit cuts long ways short: a level can have 15,000 polygons.
+	agent.path_search_max_polygons = 0
 	agent.radius = body_radius * 1.25
 	agent.height = body_height
 	agent.neighbor_distance = 5.0
@@ -488,7 +493,10 @@ func hold_off(gap: float) -> bool:
 ## Velocity towards a point along the navigation mesh. Turns to face the way it goes.
 func walk_to(goal: Vector3, speed: float, delta: float, look := true) -> Vector3:
 	if _path_wait <= 0.0:
-		_path_wait = 0.16 + randf() * 0.08
+		# A long way off, or out of reach, a search is dear and a late answer does no harm.
+		_path_wait = clampf(global_position.distance_to(goal) * 0.012, 0.16, 0.8) * randf_range(1.0, 1.5)
+		if agent.get_final_position().distance_to(agent.target_position) > 2.0:
+			_path_wait = maxf(_path_wait, 0.7)
 		if agent.target_position.distance_squared_to(goal) > 0.2:
 			agent.target_position = goal
 	var next := goal
@@ -524,11 +532,45 @@ func _locomote(wish: Vector3, delta: float) -> void:
 	if is_on_floor():
 		StepMove.climb(self, now * delta, 0.42)
 	var before := global_position
-	move_and_slide()
+	if _over != Vector3.INF and state in [State.HUNT, State.SEARCH, State.IDLE]:
+		global_position = before.move_toward(_over, maxf(flat.length(), 1.0) * delta)
+		velocity.y = 0.0
+		if global_position.is_equal_approx(_over):
+			_over = Vector3.INF
+	else:
+		_over = Vector3.INF
+		move_and_slide()
 	var moved := (global_position - before).length() / delta
-	_stuck = _stuck + delta if wish.length() > 1.0 and moved < 0.35 else maxf(_stuck - delta, 0.0)
+	_notice_stuck(wish.length() > 1.0, delta)
 	model.move(Vector3(velocity.x, 0, velocity.z).length() if state != State.STAGGER else 0.0, delta)
 	_footfalls(moved, delta)
+
+## Ground gained over a third of a second, so that bobbing on the spot counts as stuck too.
+func _notice_stuck(trying: bool, delta: float) -> void:
+	_gain_time += delta
+	if _gain_time < 0.35:
+		return
+	_stuck = _stuck + _gain_time if trying and flat_distance(_gain_from) < 0.12 else 0.0
+	_gain_time = 0.0
+	_gain_from = global_position
+	if _stuck > 0.0:
+		_find_way_over()
+
+## Cave floors have edges a capsule can wedge on. Slide over them to the next point of the path,
+## but never through a door, a wall or somebody.
+func _find_way_over() -> void:
+	_over = Vector3.INF
+	if agent.is_navigation_finished():
+		return
+	for i in get_slide_collision_count():
+		if get_slide_collision(i).get_collider() is CharacterBody3D:
+			return
+	var next := agent.get_next_path_position()
+	var chest := Vector3.UP * minf(body_height * 0.6, 1.2)
+	var ray := PhysicsRayQueryParameters3D.create(global_position + chest, next + chest, Layers.WORLD)
+	if absf(next.y - global_position.y) < 1.4 and not get_world_3d().direct_space_state.intersect_ray(ray):
+		# A long stretch needs only its first metre and a half.
+		_over = global_position + (next - global_position).limit_length(1.5)
 
 func _footfalls(speed: float, delta: float) -> void:
 	_step += speed * delta
