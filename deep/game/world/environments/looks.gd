@@ -6,22 +6,22 @@ const PRESETS := {
 	storm = {sky = true, ambient = "33475a", ambient_energy = 2.29, sky_share = 0.35, fog = "141d26", fog_density = 0.010, volume = 0.018, volume_color = "8fa8bd",
 		exposure = 1.42, contrast = 1.06, saturation = 0.92, shadows = "0a1220", lights = "f4f6ff", sdfgi = 1.0},
 	# Station on emergency power: near black, warm pools
-	station = {ambient = "2a3438", ambient_energy = 1.25, fog = "0a0d0f", fog_density = 0.004, volume = 0.020, volume_color = "9a9c98",
+	station = {ambient = "2a3438", ambient_energy = 1.7, fog = "141a1d", fog_density = 0.006, volume = 0.020, volume_color = "9a9c98",
 		exposure = 1.49, contrast = 1.08, saturation = 0.96, shadows = "070d12", lights = "fff6e8", sdfgi = 1.25},
 	# The same rooms with the power back
-	station_lit = {ambient = "39433f", ambient_energy = 1.50, fog = "0f1210", fog_density = 0.003, volume = 0.014, volume_color = "b0aea0",
+	station_lit = {ambient = "39433f", ambient_energy = 1.9, fog = "1c201c", fog_density = 0.004, volume = 0.014, volume_color = "b0aea0",
 		exposure = 1.35, contrast = 1.05, saturation = 1.02, shadows = "0a1010", lights = "fffaf0", sdfgi = 1.2},
-	flooded = {ambient = "1c3a3a", ambient_energy = 1.41, fog = "06100f", fog_density = 0.010, volume = 0.035, volume_color = "86a8a0",
+	flooded = {ambient = "1c3a3a", ambient_energy = 2.0, fog = "0c1e1c", fog_density = 0.014, volume = 0.035, volume_color = "86a8a0",
 		exposure = 1.51, contrast = 1.08, saturation = 0.95, shadows = "04100f", lights = "f2fff6", sdfgi = 1.3},
-	cave = {ambient = "2b3338", ambient_energy = 1.33, fog = "0a0c10", fog_density = 0.006, volume = 0.026, volume_color = "9aa0a8",
+	cave = {ambient = "333f48", ambient_energy = 2.2, fog = "1a232b", fog_density = 0.014, volume = 0.026, volume_color = "9aa0a8",
 		exposure = 1.55, contrast = 1.06, saturation = 1.02, shadows = "080a14", lights = "fff4e4", sdfgi = 1.4},
-	workings = {ambient = "3a2a24", ambient_energy = 1.25, fog = "120a08", fog_density = 0.007, volume = 0.030, volume_color = "b08a70",
+	workings = {ambient = "47352c", ambient_energy = 2.0, fog = "2a1812", fog_density = 0.013, volume = 0.030, volume_color = "b08a70",
 		exposure = 1.49, contrast = 1.08, saturation = 1.05, shadows = "10080c", lights = "fff0dc", sdfgi = 1.35},
-	cistern = {ambient = "16323e", ambient_energy = 1.74, fog = "041018", fog_density = 0.008, volume = 0.028, volume_color = "70a8b8",
+	cistern = {ambient = "1c3e4c", ambient_energy = 2.4, fog = "0a2430", fog_density = 0.013, volume = 0.028, volume_color = "70a8b8",
 		exposure = 1.55, contrast = 1.05, saturation = 1.12, shadows = "020a18", lights = "eefcff", sdfgi = 1.5},
-	fever = {ambient = "4a2a30", ambient_energy = 1.87, fog = "1a0a10", fog_density = 0.007, volume = 0.032, volume_color = "d08a90",
+	fever = {ambient = "4a2a30", ambient_energy = 2.4, fog = "301620", fog_density = 0.013, volume = 0.032, volume_color = "d08a90",
 		exposure = 1.42, contrast = 1.05, saturation = 1.10, shadows = "120614", lights = "fff2ea", sdfgi = 1.4},
-	engine = {ambient = "3c2024", ambient_energy = 1.58, fog = "140608", fog_density = 0.005, volume = 0.022, volume_color = "c87860",
+	engine = {ambient = "3c2024", ambient_energy = 2.2, fog = "2a0e10", fog_density = 0.01, volume = 0.022, volume_color = "c87860",
 		exposure = 1.49, contrast = 1.10, saturation = 1.08, shadows = "0c0612", lights = "fff0e0", sdfgi = 1.4},
 }
 
@@ -98,7 +98,8 @@ static func blend(e: Environment, a: Dictionary, b: Dictionary, t: float) -> voi
 	e.ambient_light_sky_contribution = num.call("sky_share")
 	e.fog_light_color = col.call("fog")
 	e.fog_density = num.call("fog_density")
-	e.volumetric_fog_density = num.call("volume")
+	# The rest of it is WorldFx's drifting mist
+	e.volumetric_fog_density = num.call("volume") * 0.45
 	e.volumetric_fog_albedo = col.call("volume_color")
 	e.tonemap_exposure = num.call("exposure")
 	e.adjustment_contrast = num.call("contrast")

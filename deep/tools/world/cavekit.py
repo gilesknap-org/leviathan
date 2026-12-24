@@ -32,7 +32,7 @@ class Level:
         self.lights, self.waters, self.decals, self.nodes, self.scatters = [], [], [], [], []
         self.custom, self.marks, self.floors, self.links = [], [], [], []
         self.settings = {"environment": "station"}
-        self.views, self.looks, self.occluders = [], [], []
+        self.views, self.looks, self.occluders, self.ramps, self.halls = [], [], [], [], {}
         self.rng = np.random.default_rng(seed)
 
     # ---- Rock ------------------------------------------------------------------------------
@@ -118,29 +118,89 @@ class Level:
 
     # ---- Station ---------------------------------------------------------------------------
     def room(self, name, x0, z0, x1, z1, y=0.0, h=4.0, wall="wall_panel", floor="floor_plate", ceil="ceil_panel",
-             upper=None, skip=(), carve=True, corners=True, margin=0.35):
+             upper=None, skip=(), carve=True, corners=True, margin=0.35, circuit="", lit=1.0, lamp=None):
         """Rectangle on the 4 m grid. wall, floor, ceil: a piece name or {name: weight}. h: a multiple of 4.
-        skip: edges left as bare rock, from "nsew"."""
+        skip: edges left as bare rock, from "nsew". Every ceil_light tile brings its own lamp: circuit ties them to a power
+        circuit, lit is the share that works, lamp is a dict of LightFixture fields."""
         assert all(abs(v / GRID - round(v / GRID)) < 1e-6 for v in (x0, z0, x1, z1)), f"{name} is off the grid"
         self.rooms.append(dict(name=name, x0=x0, z0=z0, x1=x1, z1=z1, y=y, h=h, wall=wall, floor=floor, ceil=ceil,
-            upper=upper or wall, skip=skip, corners=corners))
+            upper=upper or ("wall_concrete" if "wall_panel" in str(wall) else wall), skip=skip, corners=corners, circuit=circuit, lit=lit, lamp=lamp or {}))
         if carve:
             self.carve_box((x0 - margin, y - 0.3, z0 - margin), (x1 + margin, y + h + 0.35, z1 + margin))
         return self.rooms[-1]
 
-    def door(self, x, z, axis, y=0.0, kind="door", depth=0.7, leaf=None, width=2.4, height=2.8, **node):
-        """Opening in the wall segment centred on (x, z). axis: the direction the wall runs, "x" or "z".
-        kind: a wall piece suffix (door, open, window, broken, vent, gap). leaf: kit piece for a working Door ("door_leaf", "blast_door"), with fields of core/level/door.gd."""
+    # leaf: frame piece, moving leaves (hinge offset of the left one), and the fields of Door
+    LEAVES = {"door_bulkhead": dict(size=(2.0, 2.6, 0.46), slide=(-0.92, 0, 0), hinge=(0, 0, 0)),
+        "door_blast": dict(size=(3.6, 3.2, 0.6), slide=(0, 0, 0), swing=100.0, hinge=(-1.76, 0, -0.22), open_time=1.6)}
+    CLEAR = {"door": (2.0, 0, 2.6), "big": (3.6, 0, 3.2), "open": (3.0, 0, 3.1), "broken": (2.6, 0, 2.6), "gap": (4.0, 0, 4.0), "crawl": (1.2, 0, 1.2), "window": (2.6, 1.1, 2.8)}
+
+    def door(self, x, z, axis, y=0.0, kind="door", depth=0.7, leaf=None, yaw=None, **node):
+        """Opening in the wall segment centred on (x, z), in every room that shares it. axis: the direction the wall runs, "x" or "z".
+        kind: door 2 x 2.6 m, big 3.6 x 3.2, open (corridor throat), window, broken, crawl (1.2 m vent), gap (no wall).
+        leaf: "door_bulkhead" slides in a door, "door_blast" swings in a big one, toward -Z of its yaw. Other fields go to core/level/door.gd."""
+        leaf = {"door_leaf": "door_bulkhead", "blast_door": "door_blast"}.get(leaf, leaf)
+        kind = {"vent": "crawl"}.get(kind, "big" if leaf == "door_blast" else kind)
         self.openings.append(dict(x=x, z=z, axis=axis, y=y, kind=kind))
-        w = {"open": 3.2, "broken": 2.8, "gap": 4.0, "vent": 0.9, "window": 3.2}.get(kind, width) / 2 + 0.05
-        lo_y, hi_y = {"window": (0.9, 3.1), "vent": (0.0, 1.0), "gap": (0.0, 4.0), "open": (0, 3.2)}.get(kind, (0.0, height))
+        wide, lo_y, hi_y = self.CLEAR.get(kind, (2.0, 0, 2.6)); w = wide / 2 + 0.05
         if axis == "x":
             self.carve_box((x - w, y + lo_y - 0.02, z - depth), (x + w, y + hi_y + 0.05, z + depth))
         else:
             self.carve_box((x - depth, y + lo_y - 0.02, z - w), (x + depth, y + hi_y + 0.05, z + w))
         if leaf:
-            self.node("Door", (x, y, z), 0 if axis == "x" else 90, name=node.pop("name", f"Door_{x:g}_{z:g}".replace("-", "m")), panel=leaf,
-                size=(width, height, 0.3), slide=node.pop("slide", (2.35, 0, 0)), **node)
+            spec = dict(self.LEAVES[leaf]); hinge = spec.pop("hinge"); yaw = (0 if axis == "x" else 90) if yaw is None else yaw
+            self.piece(leaf, x, y, z, yaw)
+            self.node("Door", (x, y, z), yaw, name=node.pop("name", f"Door_{x:g}_{z:g}".replace("-", "m")), leaves=leaf, hinge=hinge, **(spec | node))
+
+    # ---- Corridors: whole cells of the kit, joined by themselves ----------------------------
+    def corridor(self, *cells, y=0.0, theme="", pipes=0.35, circuit="", lit=0.6, lamp=None, ends=()):
+        """Narrow corridor through 4 m cells, given by corner points of the run (cell centres, 2 mod 4). Turns, tees and crossings
+        choose themselves; call it again to branch. A run that stops at a room needs door(kind="open") there. ends: cells that are dead ends."""
+        for a, b in zip(cells, cells[1:] or cells):
+            n = int(max(abs(b[0] - a[0]), abs(b[1] - a[1])) / GRID + 0.5)
+            for i in range(n + 1):
+                t = i / n if n else 0
+                c = (round(a[0] + (b[0] - a[0]) * t, 2), round(a[1] + (b[1] - a[1]) * t, 2))
+                self.halls.setdefault((c[0], y, c[1]), dict(theme=theme, pipes=pipes, circuit=circuit, lit=lit, lamp=lamp or {}, end=c in ends, open=set(), kind=""))
+        for a, b in zip(cells, cells[1:]):
+            n = int(max(abs(b[0] - a[0]), abs(b[1] - a[1])) / GRID + 0.5); dx, dz = (b[0] - a[0]) / n, (b[1] - a[1]) / n
+            for i in range(n):
+                p, q = ((round(a[0] + dx * k, 2), y, round(a[1] + dz * k, 2)) for k in (i, i + 1))
+                self.halls[p]["open"].add((np.sign(dx), np.sign(dz))); self.halls[q]["open"].add((-np.sign(dx), -np.sign(dz)))
+
+    def flight(self, x, z, yaw, y=0.0, ramp=False, theme=""):
+        """Enclosed stair up one storey over two cells. (x, z): centre of the lower cell; climbs towards -Z of yaw."""
+        f = np.array([-math.sin(math.radians(yaw)), -math.cos(math.radians(yaw))]); c = np.array([x, z]) + f * 2
+        half = np.abs(f) * 4 + (1 - np.abs(f)) * 1.75
+        self.carve_box((c[0] - half[0], y - 0.3, c[1] - half[1]), (c[0] + half[0], y + 7.9, c[1] + half[1]))
+        self.piece(("corridor_ramp" if ramp else "corridor_stairs") + ("@" + theme if theme else ""), x, y, z, yaw)
+
+    def _finish_halls(self):
+        dirs = {(0, -1): 0, (-1, 0): 90, (0, 1): 180, (1, 0): -90}
+        turn = lambda d, yaw: tuple(int(round(v)) for v in (d[0] * math.cos(math.radians(yaw)) + d[1] * math.sin(math.radians(yaw)), -d[0] * math.sin(math.radians(yaw)) + d[1] * math.cos(math.radians(yaw))))
+        shapes = [("corridor_straight", {(0, -1), (0, 1)}), ("corridor_corner", {(0, -1), (1, 0)}), ("corridor_t", {(0, -1), (0, 1), (1, 0)}), ("corridor_cross", {(0, -1), (0, 1), (1, 0), (-1, 0)}), ("corridor_end", {(0, -1)})]
+        for (x, y, z), h in self.halls.items():
+            self.carve_box((x - 2.02, y - 0.3, z - 2.02), (x + 2.02, y + 3.9, z + 2.02))
+            here = {tuple(int(v) for v in d) for d in h["open"]}
+            for o in self.openings:
+                for d in dirs:
+                    if abs(o["y"] - y) < 0.6 and abs(o["x"] - x - d[0] * 2) < 0.6 and abs(o["z"] - z - d[1] * 2) < 0.6:
+                        here.add(d)
+            if len(here) == 1 and not h["end"]:
+                here.add(tuple(-v for v in next(iter(here))))
+            for name, want in shapes:
+                yaw = next((a for a in (0, 90, 180, -90) if {turn(d, a) for d in want} == here), None)
+                if yaw is not None:
+                    break
+            else:
+                raise SystemExit(f"Corridor cell {x, y, z} opens to {here}")
+            if name == "corridor_straight":
+                if self.rng.random() < 0.5:
+                    yaw += 180
+                if self.rng.random() < h["pipes"]:
+                    name = "corridor_pipes"
+                elif self.rng.random() < h["lit"]:
+                    self.light("corridor", x, y, z, yaw, group=h["circuit"], **h["lamp"])
+            self.piece(name + ("@" + h["theme"] if h["theme"] else ""), x, y, z, yaw)
 
     def _pick(self, spec):
         if isinstance(spec, str):
@@ -168,7 +228,10 @@ class Level:
                         self.piece(self._pick(r["floor"]), cx, y, cz, 90 * int(self.rng.integers(4)), collide=False)
                         self.colliders.append(((cx - 2, y - 0.3, cz - 2), (cx + 2, y, cz + 2)))
                     if r["ceil"] and not any(o["kind"] == "skylight" and abs(o["x"] - cx) < 1 and abs(o["z"] - cz) < 1 and y < o["y"] <= y + h + 1 for o in self.openings):
-                        self.piece(self._pick(r["ceil"]), cx, y + h, cz, 90 * int(self.rng.integers(4)), collide=False)
+                        tile, turn = self._pick(r["ceil"]), 90 * int(self.rng.integers(4))
+                        self.piece(tile, cx, y + h, cz, turn, collide=False)
+                        if tile == "ceil_light" and self.rng.random() < r["lit"]:
+                            self.light("strip", cx, y + h, cz, turn, group=r["circuit"], **r["lamp"])
                         self.colliders.append(((cx - 2, y + h, cz - 2), (cx + 2, y + h + 0.25, cz + 2)))
             edges = [("n", "x", z0, x0, x1, 180.0), ("s", "x", z1, x0, x1, 0.0), ("w", "z", x0, z0, z1, -90.0), ("e", "z", x1, z0, z1, 90.0)]
             for side, axis, at, a, b, yaw in edges:
@@ -194,6 +257,88 @@ class Level:
                 for x, z, yaw in ((x0, z0, 180), (x1, z0, 90), (x1, z1, 0), (x0, z1, -90)):
                     for level in range(int(round(h / GRID))):
                         self.piece("corner", x, y + level * GRID, z, yaw, collide=False)
+
+    # ---- Walkways and runs, built to measure ----------------------------------------------
+    def slope(self, a, b, width, thick=0.2, surface="metal"):
+        """Unseen ramp collider whose top runs from a to b."""
+        a, b = np.array(a, float), np.array(b, float)
+        d = b - a; l = np.linalg.norm(d); f = d / l
+        side = np.cross((0, 1.0, 0), f); side /= np.linalg.norm(side); up = np.cross(f, side)
+        self.ramps.append(dict(basis=np.stack([side, up, f], 1), pos=(a + b) / 2 - up * thick / 2, size=[width, thick, l], surface=surface))
+
+    def stairs(self, a, b, width=2.0, rails="both", material="floor_plate", solid=False):
+        """Flight from a (foot) to b (top). solid: poured concrete instead of open steel. rails: both, left, right, none."""
+        a, b = np.array(a, float), np.array(b, float)
+        d = b - a; run = math.hypot(d[0], d[2]); n = max(2, round(abs(d[1]) / 0.19)); f = np.array([d[0], 0, d[2]]) / run
+        yaw = math.degrees(math.atan2(-f[0], -f[2])); side = np.array([-f[2], 0, f[0]]); m = solids.Mesh()
+        for i in range(n):
+            y = a[1] + d[1] * (i + 1) / n; c = a + f * run * (i + 0.5) / n; t = run / n
+            if solid:
+                h = d[1] / n * (i + 1) + 0.0; m.box("concrete", (width, min(h, 0.9), t + 0.01), (c[0], y - min(h, 0.9) / 2, c[2]), yaw, bevel=0.012, grime=0.3)
+            else:
+                m.box(material, (width, 0.045, t + 0.03), (c[0], y - 0.022, c[2]), yaw, bevel=0.008)
+        if not solid:
+            for s in (-1, 1):
+                o = side * s * (width / 2 + 0.04); m.beam("steel_dark", a + o + (0, 0.02, 0), b + o - (0, 0.08, 0), (0.06, 0.26))
+        for s, name in ((1, "right"), (-1, "left")):
+            if rails in ("both", name):
+                self._rail(m, [a + side * s * (width / 2 - 0.02), b + side * s * (width / 2 - 0.02)])
+        self.mesh(m, solid=False, name="Stairs"); self.slope(a - f * 0.05, b + f * 0.02, width)
+
+    def _rail(self, m, pts, height=1.05, rail="paint_yellow", mid=True, collide=True):
+        pts = [np.array(p, float) for p in pts]
+        for a, b in zip(pts, pts[1:]):
+            l = np.linalg.norm(b - a); n = max(1, round(l / 1.4))
+            for i in range(n + 1):
+                p = a + (b - a) * i / n; m.rod("steel_dark", p, p + (0, height, 0), 0.022, 8)
+            for y in ((height, height * 0.52) if mid else (height,)):
+                m.rod(rail, a + (0, y, 0), b + (0, y, 0), 0.026, 8, wear=0.8)
+            if collide:
+                self.slope(a + (0, height, 0), b + (0, height, 0), 0.06, height)
+
+    def rail(self, *points, **kw):
+        m = solids.Mesh(); self._rail(m, points, **kw); return self.mesh(m, solid=False, name="Rail")
+
+    def deck(self, x0, z0, x1, z1, y, grate=True, legs=None, edge=True):
+        """Steel walkway. legs: floor height to stand posts on."""
+        m = solids.Mesh(); w, d = x1 - x0, z1 - z0
+        if grate:
+            for k, (yy, rot) in enumerate(((-0.01, solids.euler(x=-90)), (-0.05, solids.euler(x=90)))):
+                m.quad("grate", w, d, ((x0 + x1) / 2, y + yy, (z0 + z1) / 2), rot, uv=(0, 0, w * 4, d * 4))
+        else:
+            for i in range(max(1, round(w / 2))):
+                for k in range(max(1, round(d / 2))):
+                    s, t = w / max(1, round(w / 2)), d / max(1, round(d / 2)); m.span("floor_plate", (x0 + i * s + 0.006, y - 0.05, z0 + k * t + 0.006), (x0 + (i + 1) * s - 0.006, y, z0 + (k + 1) * t - 0.006), bevel=0.008)
+        for z in (z0, z1):
+            m.span("steel_dark", (x0, y - 0.24, z - 0.04), (x1, y - 0.004, z + 0.04)) if edge else None
+        for x in (x0, x1):
+            m.span("steel_dark", (x - 0.04, y - 0.24, z0), (x + 0.04, y - 0.005, z1)) if edge else None
+        long_x = w > d
+        for i in range(1, int(max(w, d) / 1.0)):
+            t = i * 1.0
+            m.span("steel_dark", (x0 + t - 0.03, y - 0.18, z0) if long_x else (x0, y - 0.18, z0 + t - 0.03), (x0 + t + 0.03, y - 0.055, z1) if long_x else (x1, y - 0.055, z0 + t + 0.03))
+        if legs is not None:
+            for i in range(int(max(w, d) // 4) + 1):
+                for s in (0.1, min(w, d) - 0.1):
+                    t = min(i * 4 + 0.1, max(w, d) - 0.1); px, pz = (x0 + t, z0 + s) if long_x else (x0 + s, z0 + t)
+                    m.box("steel_dark", (0.16, y - legs, 0.16), (px, (y + legs) / 2, pz)); m.box("steel_dark", (0.34, 0.03, 0.34), (px, legs + 0.015, pz))
+                    self.colliders.append(((px - 0.08, legs, pz - 0.08), (px + 0.08, y, pz + 0.08)))
+        self.colliders.append(((x0, y - 0.2, z0), (x1, y, z1)))
+        return self.mesh(m, solid=False, name="Deck")
+
+    def pipe(self, points, r=0.12, material="steel", bend=0.35, flanges=3.0):
+        m = solids.Mesh(); p = solids.fillet(points, bend); m.tube(material, p, r, 14, grime=0.3)
+        for a, b in zip(points, points[1:]):
+            a, b = np.array(a, float), np.array(b, float); l = np.linalg.norm(b - a)
+            for i in range(1, int(l / flanges) + 1):
+                c = a + (b - a) * (i * flanges / l) if i * flanges < l - bend else None
+                if c is not None:
+                    u = (b - a) / l; m.lathe("steel_dark", [(r, -0.05), (r + 0.05, -0.05), (r + 0.05, 0.05), (r, 0.05)], c, solids.look_basis(u), 14)
+        return self.mesh(m, solid=False, name="Pipe", far=60)
+
+    def cable(self, a, b, sag=0.5, r=0.022, material="rubber"):
+        a, b = np.array(a, float), np.array(b, float); t = np.linspace(0, 1, 14)[:, None]
+        m = solids.Mesh(); m.tube(material, a + (b - a) * t - np.array([0, 1, 0]) * sag * 4 * t * (1 - t), r, 6); return self.mesh(m, solid=False, name="Cable", far=45)
 
     # ---- Dressing --------------------------------------------------------------------------
     def light(self, kind, x, y, z, yaw=0.0, pitch=0.0, group="", **set):
@@ -334,7 +479,7 @@ class Level:
                     if not len(prims) and not len(hards):
                         continue
                     rough, _ = self.sample(org - 1, (int(c) + 3,) * 3, 1.0, False)
-                    if rough.min() > 3.2 or rough.max() < -3.2:
+                    if rough is None or rough.min() > 3.2 or rough.max() < -3.2:
                         continue
                     grid, prop = self.sample(org - pad * h, (n + 1 + 2 * pad,) * 3, h)
                     core = grid[pad:-pad, pad:-pad, pad:-pad]
@@ -358,6 +503,11 @@ class Level:
         for reach, weight in ((0.5, 0.35), (1.1, 0.45), (1.9, 0.55)):
             free = -at(grid, p + nrm * reach / h) / reach
             ao *= 1.0 - weight * np.clip(1.0 - free, 0, 1)
+        # One channel, two meanings: up to 0.72 how open the place is, above that how proud an edge stands
+        edge = np.zeros(len(p), np.float32)
+        for reach in (0.45, 0.9):
+            edge = np.maximum(edge, np.clip((0.86 - at(grid, p - nrm * reach / h) / reach) * 2.4, 0, 1))
+        ao = np.where(ao > 0.86, 0.72 + 0.28 * edge, 0.72 * np.clip(ao / 0.86, 0, 1))
         wet, fl, mi, flat = (at(prop[i], p) for i in range(4))
         world = (v * h + org).astype(np.float32)
         masks = field.paint(world, nrm.astype(np.float32), self.seed, wet, fl, mi, flat)
@@ -365,6 +515,12 @@ class Level:
         t = world[idx]
         if (np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]) * nrm[idx[:, 0]]).sum() < 0:
             idx = idx[:, ::-1].copy()
+        if hasattr(self, "ground"):
+            c = world[idx].mean(1); x0, z0, x1, z1 = self.ground
+            out_of = (c[:, 0] < x0) | (c[:, 0] > x1) | (c[:, 2] < z0) | (c[:, 2] > z1)
+            idx = idx[~(out_of & (c[:, 1] > self._sky(c[:, 0], c[:, 2]) - 2.5))]
+            if not len(idx):
+                return 0
         local = (v * h).astype(np.float32)
         base = simplify(local, idx, 0.004, attributes=np.concatenate([nrm, col], 1), weights=[0.02] * 3 + [0.02] * 4)
         used, inv = np.unique(base, return_inverse=True)

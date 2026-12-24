@@ -3,7 +3,8 @@
 #   build.sh setup            Python environment
 #   build.sh textures         import settings, then import (run after adding pictures)
 #   build.sh materials        write res://world/materials/*.tres from library.gd
-#   build.sh kit              rebuild the station kit and props
+#   build.sh kit              rebuild the station kit and props, then lay the artist's models over them
+#   build.sh adopt            only the second half: after new files arrive in res://models
 #   build.sh level <id> [rock|dress]   whole level; "dress" reuses the last rock, which is most of the time
 #   build.sh check <id>       reach every mark on foot, headroom, leaks
 #   build.sh views <id> [pattern]      render the views listed in layout.py to .tools/build/<id>/views
@@ -17,7 +18,8 @@ case ${1:?command} in
 	setup) uv venv --allow-existing --python 3.12 .tools/venv && uv pip install --python "$py" numpy scipy scikit-image numba pillow meshoptimizer ;;
 	textures) "$py" import_settings.py; "$run" import ;;
 	materials) "$run" headless --script res://world/build/make_materials.gd ;;
-	kit) "$py" -c "import export; export.write_kit()"; "$run" headless --script res://world/build/bake_kit.gd -- "$here/.tools/build/kit" ;;
+	kit) "$py" -c "import export; export.write_kit()"; "$run" headless --script res://world/build/bake_kit.gd -- "$here/.tools/build/kit"; "$run" headless --script res://world/build/adopt_kit.gd ;;
+	adopt) "$run" headless --script res://world/build/adopt_kit.gd ;;
 	level) "$py" build.py "$2" "${3:-all}"; SIZE=320x180 "$run" render --script res://world/build/build_level.gd -- "$2" "$here/.tools/build/$2" ;;
 	check) "$run" headless --script res://world/build/check_level.gd -- "$2" "$here/.tools/build/$2" ;;
 	views) mkdir -p ".tools/build/$2/views"; SIZE=${SIZE:-1600x900} "$run" render --script res://world/build/views.gd -- "$2" "$here/.tools/build/$2" "${3:-}" ;;

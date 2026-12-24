@@ -75,6 +75,7 @@ class Mesh:
             c[:, i] = value
         if material in ("rock_prop", "rock"):  # the rock shader's masks: wet, flesh, seam, cavity
             c[:, 0], c[:, 1], c[:, 2] = wet, 0.0, 0.0
+            c[:, 3] *= 0.72
         uv = np.zeros((len(v), 2), np.float32) if uv is None else np.asarray(uv, np.float32)
         self.parts.setdefault(material, []).append(
             (v, np.asarray(n, np.float32).reshape(-1, 3), c, uv, np.asarray(idx, np.int32).reshape(-1, 3)))
@@ -308,7 +309,7 @@ class Mesh:
         k += np.array([field.noise(*(q * 2.3 + seed), seed) * 0.10 + field.noise(*(q * 6.0), seed) * 0.04 for q in v]) * rough * 2
         v = v * k[:, None] * r * np.asarray(squash)
         n = normals(v, idx, v)
-        cav = np.clip((np.linalg.norm(v, axis=1) / r - 0.62) * 2.5, 0.25, 1)
+        cav = np.clip((k - 0.62) * 2.5, 0.25, 1)  # from the shape before squashing, or flat stones go black
         return self._place(material, v, n, idx, pos, rot, 0.0, grime, wet, cavity=cav)
 
 

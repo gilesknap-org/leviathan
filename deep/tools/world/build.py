@@ -19,8 +19,9 @@ from solids import Mesh, euler, yaw_matrix
 GAME = Path(__file__).resolve().parents[2] / "game"
 SURFACES = {"jetty": "wood", "crate_wood": "wood", "table": "wood", "floor_grate": "grate", "floor_tile": "stone", "floor_lino": "stone",
     "floor_white": "stone", "floor_concrete": "stone", "wall_concrete": "stone", "wall_tile": "stone", "rock": "stone", "boulder": "stone",
-    "stalagmite": "stone", "rubble": "stone", "container": "metal", "bunk": "metal", "pale": "stone", "growth": "flesh"}
-HUNG = ["corner", "lamp_caged", "lamp_tube", "lamp_emergency", "speaker", "clock", "sink", "breaker_lever", "pale_arch", "pale_rib", "jetty_deck", "jetty_post", "cutter", "lift_cage"]
+    "stalagmite": "stone", "rubble": "stone", "container": "metal", "bunk": "metal", "pale": "stone", "growth": "flesh",
+    "corridor_corner": "metal"}
+HUNG = ["corner", "ceil", "duct", "ladder", "vent_grille", "door_b", "lamp_caged", "lamp_tube", "lamp_emergency", "speaker", "clock", "sink", "breaker_lever", "pale_arch", "pale_rib", "jetty_deck", "jetty_post", "cutter", "lift_cage"]
 
 
 def surface_of(name):
@@ -34,6 +35,7 @@ def load_layout(id):
     spec.loader.exec_module(mod)
     L = mod.make()
     L._finish_rooms()
+    L._finish_halls()
     return L
 
 
@@ -66,6 +68,8 @@ def place(L, kit):
                 boxes.append(dict(xf=rows(rot, rot @ c + pos), size=dims, surface=surface_of(name)))
             if k.get("shape"):
                 shapes.append(dict(mesh=name, xf=rows(rot * s, pos), surface=surface_of(name)))
+    for r in L.ramps:
+        boxes.append(dict(xf=rows(r["basis"], r["pos"]), size=r["size"], surface=r["surface"]))
     for lo, hi in L.colliders:
         lo, hi = np.array(lo, float), np.array(hi, float)
         boxes.append(dict(xf=rows(np.eye(3), (lo + hi) / 2), size=hi - lo, surface="metal"))

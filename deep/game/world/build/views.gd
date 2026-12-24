@@ -41,7 +41,7 @@ func _run() -> void:
 		WorldFx.current.swap_look("station", "station_lit", 0.01)
 	var last := Vector3.INF
 	for view: Dictionary in data.views:
-		if pattern and not String(view.name).match("*" + pattern + "*"):
+		if pattern and not Array(pattern.split("|")).any(func(p: String) -> bool: return String(view.name).match("*" + p + "*")):
 			continue
 		cam.fov = view.fov
 		var eye := _v(view.eye)

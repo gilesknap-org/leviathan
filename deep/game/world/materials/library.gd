@@ -8,11 +8,13 @@ const SHADERS := "res://world/shaders/"
 
 # station.gdshader: tint, texture set, then overrides
 const STATION := {
-	"paint_cream": ["cfc6a8", "paint", {}],
+	"paint_lower": ["4a6e6e", "paint", {}],
+	"paint_upper": ["b6ac90", "paint", {}],
+	"paint_cream": ["b6ac90", "paint", {}],
 	"paint_mint": ["9db8a4", "paint", {}],
 	"paint_green": ["35564a", "paint", {}],
 	"paint_mustard": ["b07a26", "paint", {}],
-	"paint_teal": ["2c6468", "paint", {}],
+	"paint_teal": ["4a6e6e", "paint", {}],
 	"paint_orange": ["c05a22", "paint", {chips = 0.4}],
 	"paint_red": ["8e2a20", "paint", {chips = 0.4}],
 	"paint_blue": ["2a4a63", "paint", {chips = 0.5, grime = 1.2}],
@@ -58,6 +60,7 @@ const EMISSIVE := {
 	"lamp_glass": ["ffffff", 7.0, ""],
 	"lamp_off": ["30342f", 0.0, ""],
 	"lamp_red": ["ff2a14", 5.0, ""],
+	"lamp_green": ["30ff70", 4.0, ""],
 	"lamp_amber": ["ffa030", 3.5, ""],
 	"lamp_flood": ["fff0d0", 14.0, ""],
 	"window_lit": ["ffb860", 0.35, ""],
@@ -72,15 +75,25 @@ const LIVING := {
 	"bone": ["cfc5b0", {albedo_mix = 0.0, scale = 0.5, relief = 0.5, translucency = 0.25, swell = 0.0, roughness = 0.5}],
 	"kelp": ["2c3a22", {albedo_mix = 0.3, scale = 2.0, translucency = 0.4, swell = 0.0, roughness = 0.3}],
 	"root": ["4a3428", {albedo_mix = 0.4, scale = 2.0, translucency = 0.1, swell = 0.0, roughness = 0.7}],
-	"fungus_stem": ["b8c8b0", {albedo_mix = 0.0, translucency = 0.9, glow = "38c8a0", glow_energy = 0.25, swell = 0.0}],
-	"fungus_cap": ["4fae98", {albedo_mix = 0.0, translucency = 0.9, glow = "20e0b0", glow_energy = 1.1, swell = 0.002, roughness = 0.3}],
+	"fungus_stem": ["8c9484", {albedo_mix = 0.0, translucency = 0.9, glow = "38c8a0", glow_energy = 0.02, swell = 0.0}],
 }
 # rock.gdshader variants, one per mood
 const ROCK := {
 	"rock": {},
 	"rock_wet": {rain = 0.75, wet_bias = 0.15, wall_tint = "8d99a6", band_tint = "a39a8c"},
-	"rock_prop": {wall_scale = 0.5, ground_scale = 0.6},
+	"rock_prop": {wall_scale = 0.5, ground_scale = 0.6, brightness = 1.9},
 	"rock_living": {flesh_bias = 0.0, vein_energy = 0.3, breathe = 0.12},
+}
+# kit.gdshader: the artist's pieces, by the material names in docs/KIT.md. folder under textures, then overrides.
+const KIT := {
+	"mat_concrete": {}, "mat_steel_painted_teal": {}, "mat_steel_painted_cream": {}, "mat_steel_painted_red": {}, "mat_steel_painted_grey": {},
+	"mat_steel_bare": {wear = 0.4}, "mat_steel_tread": {wear = 0.8}, "mat_grating": {wear = 0.6}, "mat_rust": {wear = 0.3}, "mat_hazard": {}, "mat_brass": {wear = 0.0},
+	"mat_rubber": {wear = 0.0}, "mat_timber": {wear = 0.0}, "mat_fabric": {wear = 0.0, streaks = 0.0}, "mat_sign": {wear = 0.5}, "mat_bone": {wear = 0.0, streaks = 0.0},
+	"mat_growth": {wear = 0.0, streaks = 0.0, wetness = 0.4}, "mat_rock": {wear = 0.0, streaks = 0.0},
+	"mat_lower-green": {map = "mat_steel_painted_teal", repaint = true, mean = "4a6e6e", paint = "35564a"},
+	"mat_lower-mustard": {map = "mat_steel_painted_teal", repaint = true, mean = "4a6e6e", paint = "a06e22"},
+	"mat_lower-orange": {map = "mat_steel_painted_teal", repaint = true, mean = "4a6e6e", paint = "a84e20"},
+	"mat_upper-mint": {map = "mat_steel_painted_cream", repaint = true, mean = "b6ac90", paint = "93ab98"},
 }
 const WATER := {
 	"water": {},
@@ -101,7 +114,7 @@ static func find(id: String) -> Material:
 	return _cache[id]
 
 static func names() -> Array:
-	return STATION.keys() + EMISSIVE.keys() + LIVING.keys() + ROCK.keys() + WATER.keys() + ["amber", "glass", "glass_green", "grate", "mesh_wire"]
+	return STATION.keys() + EMISSIVE.keys() + LIVING.keys() + ROCK.keys() + WATER.keys() + KIT.keys() + ["fungus_cap", "amber", "mat_amber", "glass", "glass_green", "grate", "mesh_wire"]
 
 static func _value(v: Variant) -> Variant:
 	return Color(v) if v is String else v
@@ -134,10 +147,17 @@ static func make(id: String) -> Material:
 	if ROCK.has(id):
 		return _shader("rock.gdshader", {noise = _tex("noise/noise.webp"), wall_albedo = _tex("rock_strata/albedo.webp"), wall_nrh = _tex("rock_strata/nrh.webp"),
 			ground_albedo = _tex("rock_ground/albedo.webp"), ground_nrh = _tex("rock_ground/nrh.webp"), flesh_albedo = _tex("flesh/albedo.webp"), flesh_nrh = _tex("flesh/nrh.webp")}.merged(ROCK[id]))
+	if KIT.has(id):
+		var row: Dictionary = KIT[id].duplicate()
+		var folder: String = row.get("map", id)
+		row.erase("map")
+		return _shader("kit.gdshader", {noise = _tex("noise/noise.webp"), albedo_map = _tex(folder + "/albedo.jpg"), normal_map = _tex(folder + "/normal.jpg"), orm_map = _tex(folder + "/orm.jpg")}.merged(row))
 	if WATER.has(id):
 		return _shader("water.gdshader", {ripples = _tex("noise/water.webp"), caustics = _tex("noise/caustics.webp")}.merged(WATER[id]))
 	match id:
-		"amber":
+		"fungus_cap":
+			return _shader("fungus.gdshader", {noise = _tex("noise/noise.webp")})
+		"amber", "mat_amber":
 			return _shader("amber.gdshader", {noise = _tex("noise/noise.webp")})
 		"glass", "glass_green":
 			var g := StandardMaterial3D.new()

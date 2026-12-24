@@ -30,12 +30,12 @@ func _run() -> void:
 	var map := region.get_navigation_map()
 	NavigationServer3D.map_set_cell_size(map, 0.2)
 	NavigationServer3D.map_set_cell_height(map, 0.1)
-	for i in 6:
+	for i in 90:
 		await physics_frame
 	NavigationServer3D.map_set_use_async_iterations(map, false)
 	NavigationServer3D.region_set_use_async_iterations(region.get_rid(), false)
 	region.navigation_mesh = region.navigation_mesh
-	for i in 6:
+	for i in 90:
 		await physics_frame
 	NavigationServer3D.map_force_update(map)
 

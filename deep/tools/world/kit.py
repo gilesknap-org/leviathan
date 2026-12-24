@@ -1040,28 +1040,65 @@ def shard(m, mat, h, r, pos, rot, n=6, seed=0):
 
 @kit(collide=None, far=60)
 def amber_cluster():
+    """Resin that welled out of a crack: a few fused lumps and, here and there, a broken spike."""
     m = Mesh(); rng = np.random.default_rng(12)
-    for i in range(9):
-        a = rng.uniform(0, 360); t = rng.uniform(5, 48); h = rng.uniform(0.18, 0.62) * (1 - t / 90)
-        shard(m, "amber", h, h * rng.uniform(0.14, 0.22), (0.12 * math.sin(math.radians(a)) * t / 30, -0.04, 0.12 * math.cos(math.radians(a)) * t / 30), yaw_matrix(a) @ euler(x=t), 6, i)
+    for i, (x, z, r) in enumerate(((0, 0, 0.27), (0.24, 0.10, 0.17), (-0.20, 0.17, 0.14), (-0.13, -0.22, 0.19), (0.17, -0.22, 0.10), (0.40, -0.02, 0.08), (-0.38, 0.0, 0.07), (0.05, 0.36, 0.08))):
+        m.rock("amber", r, (x, r * 0.18, z), yaw_matrix(rng.uniform(0, 360)), seed=60 + i, detail=2, rough=0.22, squash=(1, rng.uniform(0.6, 1.0), 1))
+    for i, (a, t, h) in enumerate(((20, 18, 0.55), (150, 34, 0.36), (260, 24, 0.30))):
+        shard(m, "amber", h, h * 0.17, (0.07 * math.sin(math.radians(a)), 0.02, 0.07 * math.cos(math.radians(a))), yaw_matrix(a) @ euler(x=t), 7, i)
     return m
+
+
+@kit(collide=None, far=50)
+def amber_lump():
+    m = Mesh(); rng = np.random.default_rng(13)
+    for i, (x, z, r) in enumerate(((0, 0, 0.15), (0.13, 0.06, 0.09), (-0.10, 0.10, 0.07))):
+        m.rock("amber", r, (x, r * 0.1, z), yaw_matrix(rng.uniform(0, 360)), seed=80 + i, detail=2, rough=0.2, squash=(1, 0.7, 1))
+    return m
+
+
+def mushroom(m, x, z, h, r, lean=(0.0, 0.0), dome=0.6, seg=14):
+    """dome: 0.15 flat plate to 1.2 bell. Vertex alpha runs from the crown out to the rim."""
+    m.tube("fungus_stem", smooth_path([(x, -0.04, z), (x + lean[0] * 0.3, h * 0.45, z + lean[1] * 0.3), (x + lean[0], h, z + lean[1])], 0.05), [max(0.007, r * 0.16), max(0.005, r * 0.10), max(0.006, r * 0.13)], 7)
+    t = np.linspace(0, 1, 7)
+    top = [(r * math.sin(a * math.pi / 2), h + r * dome * math.cos(a * math.pi / 2)) for a in t]
+    prof = [(r * 0.10, h - r * 0.02), (r * 0.55, h + r * dome * 0.10), (r * 0.97, h - r * 0.05), *top[::-1]]
+    rows = np.array(prof); ang = np.linspace(0, 2 * math.pi, seg + 1); wob = 1 + 0.07 * np.sin(ang * 3 + h * 40) + 0.04 * np.sin(ang * 5 + r * 90)
+    v = np.array([(x + lean[0] + p[0] * w * math.cos(a), p[1] + lean[0] * 0.6 * p[0] * math.cos(a) + lean[1] * 0.6 * p[0] * math.sin(a), z + lean[1] + p[0] * w * math.sin(a)) for p in rows for a, w in zip(ang, wob)])
+    d = np.gradient(rows, axis=0); d[2] = rows[3] - rows[2]; d[1] = rows[2] - rows[0]
+    nn = np.array([(-(-dy) * math.cos(a), -dx, dy * math.sin(a)) if False else (dy * math.cos(a), -dx, dy * math.sin(a)) for dx, dy in d for a in ang])
+    nn /= np.maximum(np.linalg.norm(nn, axis=1, keepdims=True), 1e-9)
+    idx = [t for i in range(len(rows) - 1) for k in range(seg) for a in [i * (seg + 1) + k] for t in ((a, a + seg + 1, a + 1), (a + 1, a + seg + 1, a + seg + 2))]
+    out = np.repeat(np.clip(rows[:, 0] / r, 0, 1), seg + 1)
+    m.add("fungus_cap", v, nn, idx, cavity=out)
 
 
 @kit(collide=None, far=40)
 def fungus():
+    """A family: one or two grown ones, several middling, a crowd of buttons round their feet."""
     m = Mesh(); rng = np.random.default_rng(14)
-    for i in range(8):
-        h = rng.uniform(0.05, 0.24); r = h * rng.uniform(0.35, 0.6); x, z = rng.uniform(-.2, .2, 2); lean = rng.uniform(-.05, .05, 2)
-        m.tube("fungus_stem", [(x, -0.03, z), (x + lean[0] * .5, h * 0.5, z + lean[1] * .5), (x + lean[0], h, z + lean[1])], [0.014, 0.009, 0.011], 6)
-        m.lathe("fungus_cap", [(0.008, h - 0.005), (r * 0.8, h - 0.012), (r, h), (r * 0.85, h + r * 0.35), (r * 0.4, h + r * 0.58), (0, h + r * 0.62)], (x + lean[0], 0, z + lean[1]), seg=12, wear=0)
+    for n, spread, h0, h1 in ((2, 0.06, 0.26, 0.40), (5, 0.18, 0.11, 0.22), (12, 0.32, 0.03, 0.08)):
+        for i in range(n):
+            a, d = rng.uniform(0, 2 * math.pi), spread * math.sqrt(rng.uniform(0.15, 1)); h = rng.uniform(h0, h1)
+            mushroom(m, d * math.cos(a), d * math.sin(a), h, h * rng.uniform(0.34, 0.62), (math.cos(a) * h * 0.25, math.sin(a) * h * 0.25), rng.uniform(0.3, 0.9), 14 if h > 0.1 else 8)
+    return m
+
+
+@kit(collide=None, far=50)
+def fungus_tall():
+    m = Mesh(); rng = np.random.default_rng(24)
+    for x, z, h, r in ((0, 0, 0.95, 0.34), (0.32, 0.16, 0.62, 0.22), (-0.26, 0.22, 0.48, 0.20), (-0.08, -0.30, 0.30, 0.15), (0.24, -0.22, 0.20, 0.09), (-0.42, -0.06, 0.14, 0.07)):
+        mushroom(m, x, z, h, r, tuple(rng.uniform(-0.12, 0.12, 2)), rng.uniform(0.22, 0.45), 20)
     return m
 
 
 @kit(collide=None, far=40)
 def fungus_shelf():
+    """Brackets for walls and trunks: grows along +Y of its anchor, plates level when the anchor is a wall."""
     m = Mesh(); rng = np.random.default_rng(15)
-    for i in range(6):
-        r = rng.uniform(0.08, 0.24); m.lathe("fungus_cap", [(0, -0.02), (r * 0.6, -0.03), (r, 0.0), (r * 0.8, 0.03), (0, 0.045)], (rng.uniform(-.25, .25), 0.02, rng.uniform(-.3, .3)), euler(x=rng.uniform(55, 80), y=rng.uniform(-40, 40)), 12, wear=0, squash=0.8)
+    for i in range(7):
+        r = rng.uniform(0.07, 0.24); s = Mesh(); mushroom(s, 0, 0, 0.0, r, (0, 0), rng.uniform(0.12, 0.25), 14)
+        m.merge(s, (rng.uniform(-.28, .28), 0.02, rng.uniform(-.32, .32)), euler(x=rng.uniform(65, 85), y=rng.uniform(-25, 25)))
     return m
 
 

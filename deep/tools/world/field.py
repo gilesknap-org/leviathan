@@ -80,6 +80,27 @@ def cells(x, y, z, seed):
     return math.sqrt(f1), math.sqrt(f2)
 
 
+@njit(cache=True)
+def facets(x, y, z, seed):
+    """Broken blocks: distance to the nearest joint, and how far this block's own tilted face stands out (about -0.5 to 0.5)."""
+    i, j, k = int(math.floor(x)), int(math.floor(y)), int(math.floor(z))
+    f1 = 9.0; f2 = 9.0; face = 0.0
+    for di in range(-1, 2):
+        for dj in range(-1, 2):
+            for dk in range(-1, 2):
+                a, b, c = i + di, j + dj, k + dk
+                dx = a + _rnd(a, b, c, seed) - x
+                dy = b + _rnd(a, b, c, seed + 1) - y
+                dz = c + _rnd(a, b, c, seed + 2) - z
+                d = dx * dx + dy * dy + dz * dz
+                if d < f1:
+                    f2 = f1; f1 = d
+                    face = (_rnd(a, b, c, seed + 3) - 0.5) * 0.9 + (_rnd(a, b, c, seed + 4) - 0.5) * dx * 1.3 + (_rnd(a, b, c, seed + 5) - 0.5) * dy * 1.3 + (_rnd(a, b, c, seed + 6) - 0.5) * dz * 1.3
+                elif d < f2:
+                    f2 = d
+    return math.sqrt(f2) - math.sqrt(f1), face
+
+
 @njit(cache=True, inline="always")
 def _step(a, b, x):
     t = min(1.0, max(0.0, (x - a) / (b - a)))
@@ -161,7 +182,7 @@ def rock_noise(x, y, z, seed, flesh):
     s = (y + warp + 0.13 * x + 0.05 * z) / 1.35
     i = math.floor(s); f = s - i; i = int(i)
     a, b = _rnd(i, 7, 3, seed), _rnd(i + 1, 7, 3, seed)
-    beds = (a + (b - a) * _step(0.72, 0.98, f) - 0.5) * (0.55 + 0.45 * noise(x * 0.11, y * 0.03, z * 0.11, seed + 5))
+    beds = (a + (b - a) * _step(0.80, 0.97, f) - 0.5) * (0.55 + 0.45 * noise(x * 0.11, y * 0.03, z * 0.11, seed + 5))
     s2 = (y + warp * 1.1 + 0.13 * x) / 0.42
     i2 = math.floor(s2); f2 = s2 - i2; i2 = int(i2)
     a, b = _rnd(i2, 9, 3, seed), _rnd(i2 + 1, 9, 3, seed)
@@ -169,10 +190,9 @@ def rock_noise(x, y, z, seed, flesh):
     big = noise(x * 0.09, y * 0.12, z * 0.09, seed + 11)
     mid = noise(x * 0.31, y * 0.36, z * 0.31, seed + 12)
     small = noise(x * 0.9, y * 1.1, z * 0.9, seed + 13)
-    f1, f22 = cells(x * 0.42 + mid * 0.35, y * 0.55, z * 0.42 + mid * 0.35, seed + 20)
-    crack = math.exp(-(f22 - f1) * 9.0)
-    block = 0.5 - f1
-    stone = big * 0.95 + beds * 0.95 + fine * 0.22 + mid * 0.38 + small * 0.12 + block * 0.42 - crack * 0.34
+    joint, face = facets(x * 0.40 + mid * 0.25, y * 0.62, z * 0.40 + mid * 0.25, seed + 20)
+    crack = math.exp(-joint * 11.0)
+    stone = big * 0.95 + beds * 1.25 + fine * 0.24 + mid * 0.22 + small * 0.08 + face * 0.75 - crack * 0.36
     if flesh <= 0.01:
         return stone
     # Folded, rounded, tendon-like
@@ -185,10 +205,10 @@ def rock_noise(x, y, z, seed, flesh):
 
 @njit(cache=True)
 def seam(x, y, z, seed):
-    """0 to 1 near the thin sheets where amber or mineral shows."""
-    n = noise(x * 0.13, y * 0.19, z * 0.13, seed + 50) + 0.35 * noise(x * 0.5, y * 0.5, z * 0.5, seed + 51)
-    patch = _step(-0.15, 0.35, noise(x * 0.045, y * 0.06, z * 0.045, seed + 52))
-    return _step(0.05, 0.0, abs(n) + 0.03 * noise(x * 1.6, y * 1.6, z * 1.6, seed + 53)) * patch
+    """0 to 1 around the sheets where amber or mineral shows. The shader draws the veins; this says how near the heart is."""
+    n = noise(x * 0.12, y * 0.17, z * 0.12, seed + 50) + 0.30 * noise(x * 0.45, y * 0.45, z * 0.45, seed + 51)
+    patch = _step(-0.12, 0.30, noise(x * 0.045, y * 0.06, z * 0.045, seed + 52))
+    return _step(0.17, 0.0, abs(n)) * patch
 
 
 @njit(cache=True, parallel=True)
@@ -233,7 +253,7 @@ def evaluate(ox, oy, oz, h, nx, ny, nz, prims, hards, H, hx, hz, hs, seed, detai
                     s = rock_noise(x, y, z, seed, fl)
                     m = seam(x, y, z, seed) * mi if mi > 0 else 0.0
                     mi = m
-                    d += (s * (1.0 - 0.88 * flat) + 0.05 * flat * noise(x * 1.7, 0.0, z * 1.7, seed + 60) - 0.12 * m) * rough * near
+                    d += (s * (1.0 - 0.88 * flat) + 0.05 * flat * noise(x * 1.7, 0.0, z * 1.7, seed + 60) + 0.30 * m * m * (1.0 - flat)) * rough * near
                 for n in range(hards.shape[0]):
                     q = hards[n]
                     a = max(q[0] - x, x - q[3], q[1] - y, y - q[4], q[2] - z, z - q[5])

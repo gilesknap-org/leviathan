@@ -3,8 +3,10 @@ class_name LightFixture extends Node3D
 
 # mesh: kit piece. at, aim: light position and direction. style: steady, flicker, dying, alarm, breathe, sway
 const KINDS := {
-	"caged": {mesh = "lamp_caged", at = Vector3(0, -0.24, 0), color = "ffb469", energy = 2.4, range = 10.0, shadow = true, hang = true},
+	"caged": {mesh = "lamp_caged", at = Vector3(0, -0.24, 0), color = "ffc78c", energy = 3.2, range = 11.0, shadow = true, hang = true},
 	"tube": {mesh = "lamp_tube", at = Vector3(0, -0.22, 0), color = "cfeae0", energy = 2.0, range = 9.5, shadow = false},
+	"strip": {mesh = "ceil_light_tube", at = Vector3(0, -0.6, 0), color = "ffe2bc", energy = 3.4, range = 11.0, shadow = true},
+	"corridor": {mesh = "corridor_tube", at = Vector3(0, 2.75, -1), color = "ffe2bc", energy = 2.4, range = 7.5, shadow = false},
 	"emergency": {mesh = "lamp_emergency", at = Vector3(0, 0, -0.3), color = "ff2a18", energy = 2.2, range = 8.0, shadow = false, style = "alarm"},
 	"flood": {mesh = "lamp_flood", at = Vector3(0, 1.85, -0.12), color = "ffe0b0", energy = 9.0, range = 28.0, angle = 40.0, shadow = true, fog = 1.6, aim = Vector3(0, -0.12, -1)},
 	"desk": {mesh = "lamp_desk", at = Vector3(0, 0.36, -0.16), color = "ffc27a", energy = 1.8, range = 5.0, shadow = false},
@@ -12,7 +14,7 @@ const KINDS := {
 	"amber": {color = "ff6a18", energy = 3.2, range = 7.0, shadow = false, style = "breathe", soft = true},
 	"bio": {color = "38d0b0", energy = 2.2, range = 6.0, shadow = false, style = "breathe", soft = true},
 	"blood": {color = "ff2c14", energy = 1.2, range = 7.0, shadow = false, style = "breathe", soft = true},
-	"shaft": {color = "9fc4e6", energy = 40.0, range = 22.0, angle = 16.0, shadow = true, fog = 5.0, aim = Vector3(0, -1, 0)},
+	"shaft": {color = "9fc4e6", energy = 34.0, range = 22.0, angle = 24.0, shadow = true, fog = 2.6, edge = 0.45, aim = Vector3(0, -1, 0)},
 	"spot": {color = "ffd9a8", energy = 6.0, range = 14.0, angle = 34.0, shadow = true, fog = 1.0, aim = Vector3(0, -1, 0)},
 	"fill": {color = "5a7a90", energy = 0.5, range = 9.0, shadow = false, soft = true},
 	"screen": {color = "50ffb0", energy = 0.5, range = 3.0, shadow = false},
@@ -63,7 +65,7 @@ func _ready() -> void:
 	if cone > 0.0:
 		var s := SpotLight3D.new()
 		s.spot_angle = cone
-		s.spot_angle_attenuation = 1.3
+		s.spot_angle_attenuation = k.get("edge", 0.9)
 		s.spot_range = reach if reach > 0.0 else k.range
 		s.spot_attenuation = 1.1
 		light = s

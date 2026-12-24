@@ -37,6 +37,7 @@ var _fade_time := 1.5
 var _live: Dictionary
 var _scan := 0.0
 var _motes: GPUParticles3D
+var _mist: ShaderMaterial
 var _falls: Array[GPUParticles3D] = []
 var _circuits := {}
 var _swaps := {}
@@ -66,6 +67,7 @@ func _ready() -> void:
 	for node: Node3D in get_tree().get_nodes_in_group(&"tidal"):
 		_tidal[node] = node.position.y
 	_make_dust()
+	_make_mist()
 
 func quality_changed() -> void:
 	if _motes:
@@ -86,6 +88,9 @@ func _process(delta: float) -> void:
 	RenderingServer.global_shader_parameter_set(&"tide", tide)
 	var gloom := Color(_live.ambient).srgb_to_linear() * float(_live.ambient_energy) * 3.5
 	RenderingServer.global_shader_parameter_set(&"gloom", Vector3(gloom.r, gloom.g, gloom.b))
+	if _mist:
+		_mist.set_shader_parameter(&"density", _live.volume)
+		_mist.set_shader_parameter(&"tint", Color(_live.volume_color))
 	for node: Node3D in _tidal:
 		node.position.y = _tidal[node] + tide
 	_scan -= delta
@@ -124,6 +129,15 @@ func _drop_dust(cam: Camera3D) -> void:
 			fall.global_position = hit.position - Vector3(0, 0.05, 0)
 			fall.amount_ratio = clampf(0.25 + strength, 0.0, 1.0)
 			fall.restart()
+
+func _make_mist() -> void:
+	var v := FogVolume.new()
+	v.shape = RenderingServer.FOG_VOLUME_SHAPE_WORLD
+	_mist = ShaderMaterial.new()
+	_mist.shader = load("res://world/shaders/mist.gdshader")
+	_mist.set_shader_parameter(&"noise", load("res://world/textures/noise/noise.webp"))
+	v.material = _mist
+	add_child(v)
 
 func _make_dust() -> void:
 	if DisplayServer.get_name() == "headless":

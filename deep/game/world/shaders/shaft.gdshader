@@ -10,8 +10,10 @@ void vertex() { wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
 	float raw = texture(depth_map, SCREEN_UV).r; vec4 v = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, raw, 1.0);
 	float soft = clamp((VERTEX.z - v.z / v.w) * 0.7, 0.0, 1.0) * smoothstep(0.4, 2.5, -VERTEX.z);
-	float rim = pow(abs(dot(NORMAL, VIEW)), 1.8);
-	float dust = 0.55 + 0.75 * texture(noise, vec2(UV.x * 2.0 + TIME * 0.006, UV.y * 0.5 - TIME * 0.01)).x * texture(noise, wpos.xy * 0.13 + TIME * 0.004).y * 2.0;
+	// A cone's outline is where it turns edge-on: fade well before it, twice over, so no line shows
+	float rim = smoothstep(0.05, 0.95, abs(dot(normalize(NORMAL), VIEW))); rim *= rim;
+	float streak = 0.35 + 1.1 * texture(noise, vec2(UV.x * 5.0 + TIME * 0.003, 0.3 + UV.y * 0.04)).z;
+	float dust = streak * (0.35 + 1.1 * texture(noise, vec2(UV.x * 2.0 + TIME * 0.006, UV.y * 0.5 - TIME * 0.01)).x * texture(noise, wpos.xy * 0.13 + TIME * 0.004).y * 2.0);
 	ALBEDO = color * energy * rim * soft * dust * smoothstep(1.0, 0.25, UV.y) * smoothstep(0.0, 0.05, UV.y);
 	ALPHA = 1.0;
 }

@@ -1,5 +1,6 @@
 extends SceneTree
 # Frame times for every view of a level on each tier: bench.gd -- <level> <build dir> [tiers e.g. 0123]
+# "2p" profiles tier 2 instead: what each effect costs, measured on and off in turn so that other load cancels out.
 
 func _init() -> void:
 	_run.call_deferred()
@@ -26,6 +27,10 @@ func _run() -> void:
 	var view_rid := root.get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(view_rid, true)
 	print("size ", root.size, "  adapter ", RenderingServer.get_video_adapter_name())
+	if args.size() > 2 and args[2].ends_with("p"):
+		await _profile(int(args[2]), data.views, cam, level, view_rid)
+		quit()
+		return
 	for digit in (args[2] if args.size() > 2 and args[2] else "0123"):
 		Quality.set_tier(int(digit), self)
 		var total := 0.0
@@ -34,12 +39,11 @@ func _run() -> void:
 		for view: Dictionary in data.views:
 			cam.fov = 74.0
 			cam.look_at_from_position(_v(view.eye), _v(view.target) + Vector3(0.001, 0, 0.001))
-			for i in 60:
-				await process_frame
+			await _warm(90)
 			var times: Array[float] = []
 			var cpu := 0.0
 			for i in 50:
-				await process_frame
+				RenderingServer.force_draw(false, 0.011)
 				times.append(RenderingServer.viewport_get_measured_render_time_gpu(view_rid))
 				cpu += RenderingServer.viewport_get_measured_render_time_cpu(view_rid) + RenderingServer.get_frame_setup_time_cpu()
 			times.sort()
@@ -47,7 +51,58 @@ func _run() -> void:
 			total += gpu
 			worst = maxf(worst, gpu)
 			count += 1
-			print("BENCH tier %s  %-22s gpu %6.2f ms  cpu %5.2f ms  draws %5d  tris %8d" % [digit, view.name, gpu, cpu / 50.0,
+			print("BENCH tier %s  %-22s gpu %6.2f ms at %s MHz  cpu %5.2f ms  draws %5d  tris %8d" % [digit, view.name, gpu, _clock(), cpu / 50.0,
 				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
 		print("BENCH tier %s  mean %.2f ms  worst %.2f ms  video memory %d MB" % [digit, total / count, worst, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576])
 	quit()
+
+## Drawing without presenting: the hidden display presents so slowly that the card drops to idle clocks and every time looks four times too long.
+func _warm(frames: int) -> void:
+	await process_frame
+	for i in frames:
+		RenderingServer.force_draw(false, 0.011)
+
+func _clock() -> String:
+	var out := []
+	OS.execute("nvidia-smi", ["--query-gpu=clocks.gr", "--format=csv,noheader,nounits"], out)
+	return String(out[0]).strip_edges() if out else "?"
+
+func _gpu(view_rid: RID, frames: int) -> float:
+	await _warm(16)
+	var times: Array[float] = []
+	for i in frames:
+		RenderingServer.force_draw(false, 0.011)
+		times.append(RenderingServer.viewport_get_measured_render_time_gpu(view_rid))
+	times.sort()
+	return times[frames / 2]
+
+func _profile(tier: int, views: Array, cam: Camera3D, level: Node, view_rid: RID) -> void:
+	Quality.set_tier(tier, self)
+	var env := (level.find_children("*", "WorldEnvironment", true, false)[0] as WorldEnvironment).environment
+	var effects := ["sdfgi_enabled", "ssil_enabled", "ssao_enabled", "ssr_enabled", "volumetric_fog_enabled", "glow_enabled"]
+	print("viewport: msaa %d  screen aa %d  taa %s  scale %.2f  mode %d" % [root.msaa_3d, root.screen_space_aa, root.use_taa, root.scaling_3d_scale, root.scaling_3d_mode])
+	for view: Dictionary in views:
+		cam.fov = 74.0
+		cam.look_at_from_position(_v(view.eye), _v(view.target) + Vector3(0.001, 0, 0.001))
+		await _warm(90)
+		var line := "PROFILE %-14s all %5.2f ms" % [view.name, await _gpu(view_rid, 30)]
+		for key: String in effects:
+			if env.get(key):
+				var cost := 0.0
+				for pass_ in 2:
+					var on: float = await _gpu(view_rid, 20)
+					env.set(key, false)
+					cost += (on - await _gpu(view_rid, 20)) * 0.5
+					env.set(key, true)
+				line += "  %s %5.2f" % [key.trim_suffix("_enabled"), cost]
+		var lamps := level.find_children("*", "Light3D", true, false).filter(func(l: Light3D) -> bool: return l.shadow_enabled)
+		var on: float = await _gpu(view_rid, 20)
+		for l: Light3D in lamps:
+			l.shadow_enabled = false
+		line += "  shadows(%d) %5.2f" % [lamps.size(), on - await _gpu(view_rid, 20)]
+		for l: Light3D in lamps:
+			l.shadow_enabled = true
+		root.debug_draw = Viewport.DEBUG_DRAW_UNSHADED
+		line += "  unshaded total %5.2f" % await _gpu(view_rid, 20)
+		root.debug_draw = Viewport.DEBUG_DRAW_DISABLED
+		print(line, "  at %s MHz" % _clock())

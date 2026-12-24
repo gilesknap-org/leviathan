@@ -1,6 +1,6 @@
 shader_type spatial;
 // Cave rock that can turn into something living.
-// Vertex colour: R wetness, G flesh, B amber or mineral seam, A open sky to the surface (cavity).
+// Vertex colour: R wetness, G flesh, B nearness to an amber or mineral seam, A up to 0.72 openness (cavity), above that how proud an edge stands.
 render_mode diffuse_burley, specular_schlick_ggx;
 #include "biplanar.gdshaderinc"
 // What the eye makes out in the dark, set by the level's look. Global illumination replaces ambient light, so shaders add it.
@@ -27,7 +27,7 @@ uniform float rain = 0.0;
 uniform float wet_bias = 0.0;
 group_uniforms seam;
 uniform vec3 seam_color : source_color = vec3(1.0, 0.36, 0.06);
-uniform float seam_glow = 0.9;
+uniform float seam_glow = 2.6;
 group_uniforms flesh;
 uniform sampler2D flesh_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D flesh_nrh : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -68,8 +68,15 @@ void fragment() {
 		vec3 far = sample_color(wall_albedo, pl, wall_scale * 0.23).rgb;
 		a = a * mix(vec3(1.0), far / max(dot(far, vec3(0.333)), 0.02), 0.45) * mix(0.7, 1.4, macro.x);
 		float band = texture(noise, vec2(wpos.y * 0.11 + macro.y * 0.35 + wpos.x * 0.004, 0.37)).x;
-		albedo = a * mix(wall_tint, band_tint, smoothstep(0.42, 0.62, band));
+		float fine_band = texture(noise, vec2(wpos.y * 0.42 + macro.y * 0.6 + wpos.z * 0.01, 0.81)).y;
+		// Beds: warm and cool, pale and dark, so walls read as layers from across a cave
+		albedo = a * mix(wall_tint, band_tint, smoothstep(0.42, 0.62, band)) * mix(0.55, 1.45, smoothstep(0.36, 0.64, band * 0.65 + fine_band * 0.35));
 		wn = sample_nrh(wall_nrh, pl, wall_scale, n, relief, rh);
+		// The same map eleven metres wide gives planes and ledges one to four metres across
+		vec2 bh;
+		vec3 broad = sample_nrh(wall_nrh, pl, wall_scale * 0.31, n, relief * 1.15, bh);
+		wn = normalize(wn + (broad - n) * 0.95);
+		albedo *= mix(0.62, 1.22, smoothstep(0.25, 0.75, bh.y));
 	}
 	if (ground > 0.02) {
 		vec2 grh;
@@ -78,7 +85,10 @@ void fragment() {
 		float t = clamp(ground + (grh.y - rh.y) * 0.5 * ground * (1.0 - ground) * 4.0, 0.0, 1.0);
 		albedo = mix(albedo, g, t); wn = normalize(mix(wn, gn, t)); rh = mix(rh, grh, t);
 	}
+	float open = min(mask.a / 0.72, 1.0), edge = max(mask.a - 0.72, 0.0) / 0.28;
 	albedo = pow(albedo, vec3(contrast)) * brightness;
+	// Hollows hold dirt and shade; broken edges are pale and dry
+	albedo *= mix(0.30, 1.0, smoothstep(0.15, 0.95, open)) * (1.0 + 0.75 * edge * smoothstep(0.35, 0.65, rh.y + edge * 0.25));
 	float metal = 0.0, rough = clamp(rh.x * 1.05, 0.05, 1.0), spec = 0.5;
 	vec3 emit = vec3(0.0);
 
@@ -87,7 +97,7 @@ void fragment() {
 	float level = n.y > 0.75 ? smoothstep(0.62, 0.20, rh.y + macro.x * 0.55 - 0.22 - wet * 0.32) * smoothstep(0.25, 0.7, wet) : 0.0;
 	float film = wet * (0.55 + 0.45 * mid.y);
 	albedo *= mix(1.0, 0.42, max(film, level));
-	rough = mix(rough, 0.24, film * 0.85);
+	rough = mix(rough, 0.20, film * 0.9);
 	if (wet > 0.15 && n.y < 0.6) {
 		float side = abs(n.x) > abs(n.z) ? wpos.z : wpos.x;
 		float run = texture(noise, vec2(side * 0.55, wpos.y * 0.05 + TIME * 0.035)).y * texture(noise, vec2(side * 0.9, wpos.y * 0.11 + TIME * 0.06)).x;
@@ -109,26 +119,45 @@ void fragment() {
 		emit += vein_glow * vein_energy * t * frh.y * frh.y * (0.25 + 0.75 * pulse);
 	}
 
-	float seam = mask.b;
+	vec3 eye = normalize(CAMERA_POSITION_WORLD - wpos);
+	float facing = clamp(dot(wn, eye), 0.0, 1.0);
+	float seam = mask.b * (1.0 - flesh) * (1.0 - 0.8 * smoothstep(0.5, 0.9, n.y));
 	if (seam > 0.02) {
-		// Light from below the surface: two layers of noise that slide with the view
-		vec3 eye = normalize(CAMERA_POSITION_WORLD - wpos);
+		// Branching veins far out, fused lumps at the heart. Ridges of smooth noise are lines, so the veins always connect.
+		vec2 warp = (mid.xy - 0.5) * 0.10;
+		Planes d0 = pl; d0.uv_a += warp; d0.uv_b += warp;
+		float r1 = 1.0 - abs(sample_soft(noise, d0, 0.115, 2.2).x * 2.0 - 1.0) * 4.0;
+		float r2 = 1.0 - abs(sample_soft(noise, d0, 0.29, 1.8).y * 2.0 - 1.0) * 4.6;
+		float net = max(r1, r2 * 0.90) + (rh.y - 0.5) * 0.12;
+		float line = mix(1.02, 0.10, pow(seam, 1.25));
+		float body = smoothstep(line, line + 0.10, net);
+		float heart = smoothstep(line + 0.06, line + 0.62, net);
+		// Depth: inclusions that slide behind the surface as you move
 		Planes d1 = planes(wpos - eye * 0.10, n, dx, dy);
-		Planes d2 = planes(wpos - eye * 0.28, n, dx, dy);
-		float deep = sample_noise(noise, d1, 0.55).w * 0.6 + sample_noise(noise, d2, 0.24).x * 0.9;
-		float core = smoothstep(0.35, 0.8, seam + (mid.w - 0.5) * 0.7 + (rh.y - 0.5) * 0.35);
-		float rim = pow(1.0 - clamp(dot(n, eye), 0.0, 1.0), 2.0);
-		albedo = mix(albedo, seam_color * 0.16, core);
-		rough = mix(rough, 0.10, core); wn = normalize(mix(wn, n, core * 0.6));
-		emit += mix(seam_color * vec3(0.8, 0.35, 0.2), seam_color * vec3(1.0, 1.25, 1.6), pow(deep, 2.0)) * seam_glow * core * (0.10 + pow(deep, 3.5) * 2.2 + rim * 0.15) * (0.75 + 0.35 * pulse);
+		Planes d2 = planes(wpos - eye * 0.26, n, dx, dy);
+		float deep = clamp(sample_noise(noise, d1, 0.60).w * 0.7 + sample_noise(noise, d2, 0.27).x * 0.75 - 0.18, 0.0, 1.0);
+		float hot = clamp(heart * (0.45 + deep) * (0.55 + 0.45 * facing), 0.0, 1.0);
+		vec3 tone = mix(seam_color * vec3(0.30, 0.06, 0.03), seam_color, smoothstep(0.0, 0.45, hot));
+		tone = mix(tone, seam_color * vec3(1.0, 1.7, 2.6), smoothstep(0.55, 1.0, hot));
+		albedo = mix(albedo, seam_color * vec3(0.20, 0.10, 0.06), body);
+		rough = mix(rough, 0.09, body); wn = normalize(mix(wn, n, body * 0.7));
+		float beat = 0.75 + 0.35 * pulse;
+		emit += tone * seam_glow * body * (0.10 + 1.5 * hot * hot + 0.4 * hot) * beat;
+		// The rock beside a vein catches its light
+		float halo = smoothstep(line - 0.65, line, net) * (1.0 - body) * seam;
+		emit += albedo * seam_color * halo * halo * seam_glow * 0.55 * beat;
 	}
 
-	ALBEDO = albedo * mix(0.55, 1.0, mask.a);
+	ALBEDO = albedo;
 	ROUGHNESS = rough;
 	METALLIC = metal;
 	SPECULAR = spec;
-	EMISSION = emit + gloom * ALBEDO * (0.75 + 0.35 * wn.y) * mask.a * mask.a;
-	AO = mask.a * mix(0.7, 1.0, rh.y);
-	AO_LIGHT_AFFECT = 0.35;
+	// The dark has a direction: a faint sky-side light, a fainter back light, and a sheen on wet stone. Shape survives without a lamp.
+	float top = clamp(dot(wn, vec3(0.38, 0.82, 0.43)) * 0.5 + 0.5, 0.0, 1.0);
+	float back = pow(1.0 - facing, 3.0);
+	emit += gloom * open * open * (albedo * (0.22 + 1.55 * top * top) + vec3(0.10) * back * (0.35 + 0.65 * top) + vec3(0.05) * back * max(film, level) * (1.0 - rough));
+	EMISSION = emit;
+	AO = open * mix(0.7, 1.0, rh.y);
+	AO_LIGHT_AFFECT = 0.45;
 	NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
 }

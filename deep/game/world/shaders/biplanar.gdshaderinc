@@ -38,6 +38,13 @@ vec4 sample_noise(sampler2D t, Planes o, float s) {
 	return c;
 }
 
+// Only the broad shapes of a noise map: its small octaves are left out by reading a coarser level.
+vec4 sample_soft(sampler2D t, Planes o, float s, float lod) {
+	vec4 c = textureLod(t, o.uv_a * s, lod) * o.wa;
+	if (o.wb > 0.02) c += textureLod(t, o.uv_b * s, lod) * o.wb;
+	return c;
+}
+
 // Tangent normal of one plane turned into world space around n.
 vec3 plane_normal(vec2 t, int axis, vec3 n) {
 	vec3 d = axis == 0 ? vec3(0.0, t.y, t.x) : (axis == 1 ? vec3(t.x, 0.0, -t.y) : vec3(t.x, t.y, 0.0));
