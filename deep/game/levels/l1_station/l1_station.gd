@@ -5,6 +5,15 @@ const BREAKERS := {&"l1_dorms": "dorms", &"l1_shop": "shop", &"l1_tunnel": "tunn
 
 @onready var _world: WorldFx = $World
 
+func _ready() -> void:
+	# The kinder first level is for Story and Standard
+	if Game.difficulty == Tuning.NIGHTMARE:
+		(find_child("PumpFight") as EncounterZone).waves = ["skitter*4", "skitter*2, host*2", "host*2, skitter*3"]
+		(find_child("CommonFight") as EncounterZone).waves = ["skitter*2, host"]
+		(find_child("CheckGallery") as Checkpoint).restore_health = 0.0
+		find_child("InjectorHub").free()
+	super()
+
 func _start() -> void:
 	Game.flag_changed.connect(_on_flag)
 	zone_entered.connect(_on_zone)
@@ -39,7 +48,7 @@ func _on_flag(flag: StringName, value: Variant) -> void:
 		_power()
 	elif flag == &"puzzle_boiler":
 		_world.set_power("thaw", true)
-		Game.set_objective("The shaft door is thawing. Follow the voice down")
+		Game.set_objective("Go through the shaft door and follow the voice")
 	elif flag == &"l1_lift":
 		finish()
 
@@ -49,9 +58,9 @@ func _count() -> void:
 		Game.set_flag(&"l1_second")
 	if on == 3:
 		Game.set_flag(&"l1_breakers")
-		Game.set_objective("The pump hall has the main switch, past the overlook")
+		Game.set_objective("Throw the main switch in the pump hall past the overlook")
 	else:
-		Game.set_objective("%s more to go" % ["Two breakers", "One breaker"][on - 1])
+		Game.set_objective("Throw %s" % ["two more breakers", "one more breaker"][on - 1])
 
 ## The lights walk away from the switch, through the whole station, and everything in it hears them.
 func _power() -> void:
@@ -63,7 +72,7 @@ func _power() -> void:
 	_world.since = -120.0
 	await Story.cutscene(&"cs_power")
 	_world.since = maxf(_world.since, 0.0)
-	Game.set_objective("Something heard that. Hold the pump hall")
+	Game.set_objective("Hold the pump hall")
 	Game.set_flag(&"l1_awake")
 
 ## "Listen." Then nothing, then the knock, on its own.

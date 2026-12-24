@@ -123,14 +123,14 @@ Shared prompts from core also appear: `{interact} Open`, `Close`, `Take spanner`
 
 | Kind | Words | Where |
 | --- | --- | --- |
+| Locked | Clear the pump hall first | DoorBoiler |
 | Locked | Frozen shut. The boiler might thaw it | DoorShaft |
-| Locked | Interlocked while the pumps settle | DoorBoiler |
-| Locked | Three breakers are down | DoorPumps |
-| Locked | Three breakers are down | MainSwitch |
-| Objective | Find a way to bring the power back | Spanner |
+| Locked | Throw all three breakers | DoorPumps |
+| Locked | Throw all three breakers | MainSwitch |
 | Objective | Get to the station | at the start |
-| Objective | The shaft door is frozen shut. Try the boiler room, under the main switch | PumpFight |
+| Objective | Restore power to the winch | Spanner |
 | Objective | Throw the three breakers: dormitories, workshop, service tunnel | Canteen |
+| Objective | Use the boiler below the main switch to thaw the shaft door | PumpFight |
 | Prompt | Take the lift down | LiftSwitch |
 | Prompt | Throw the dormitory breaker | BreakerDorms |
 | Prompt | Throw the main switch | MainSwitch |
@@ -167,7 +167,7 @@ Shared prompts from core also appear: `{interact} Open`, `Close`, `Take spanner`
 
 **Keeper's last entry**
 
-> Lit the lamp at dusk as always. Took my bearing off the north star, as always.  
+> Lit the lamp at dusk. Took my usual bearing off the North Star.  
 > Same lamp. Same star. Eleven degrees out.  
 > Left it burning. Somebody out there may know where we are. I don't.
 
@@ -214,7 +214,7 @@ Shared prompts from core also appear: `{interact} Open`, `Close`, `Take spanner`
 
 **Letter, not posted**
 
-> You asked how I sleep. Badly, then too well. There's a pump somewhere under us and after a month you breathe along with it. Everybody does. You can hear the whole dormitory doing it.  
+> You asked how I sleep. Badly, then too well. After a month you breathe in time with the pump. You can hear the whole dormitory doing it.  
 >   
 > I'll be home by spring. I'll sleep on the shed roof if I have to.
 
@@ -267,7 +267,7 @@ Shared prompts from core also appear: `{interact} Open`, `Close`, `Take spanner`
 > Experts agree it is at least four thousand years old, and probably a temple.  
 > Please do not touch. Please do not lean. Please do not listen.
 
-**Winch man's tally**
+**Winchman's tally**
 
 > Down, 14. Up, 9.  
 > Down, 6. Up, 2.  
@@ -292,7 +292,7 @@ Shared prompts from core also appear: `{interact} Open`, `Close`, `Take spanner`
 
 ### Chalk and paint
 
-KEEP THE LIGHTS ON. still warm? it never stops, it never speeds up, it never slows down, PUMPS DO. Mar, Apr, May ?! say goodnight to the wall, it says it back. THEY LEARN DOORS *(red paint)*.
+KEEP THE LIGHTS ON. still warm? it never stops, it never speeds up, it never slows down, PUMPS DO. Mar, Apr, May ?! say hello to the wall, it says it back. THEY LEARN DOORS *(red paint)*.
 
 ### The kit artist's signs used here (`tools/kit/art.py`)
 
