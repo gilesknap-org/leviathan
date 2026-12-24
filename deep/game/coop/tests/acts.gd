@@ -125,7 +125,7 @@ func compare(name_: String) -> void:
 		check(mine[k] == theirs.get(k), "both agree on %s%s" % [k, "" if mine[k] == theirs.get(k) else ": %s here, %s there" % [mine[k], theirs.get(k)]])
 
 func settled() -> bool:
-	return await until(func() -> bool: return Coop.together() and Coop.tale.settled() and not Game.is_busy() and not Story.in_cutscene, 40.0)
+	return await until(settled_now, 40.0)
 
 func close_menus() -> void:
 	if level and level.hud and level.hud._open:
@@ -611,3 +611,63 @@ func hostile() -> void:
 		check(Coop.people.theirs.injectors <= Loadout.MAX_INJECTORS and Coop.people.theirs.reserve.rivets <= Loadout.MAX_RESERVE[&"rivets"], "nobody carries more than fits")
 	check(Coop.together(), "and the two are still together")
 	await meet("over")
+
+## Any level of the game: work everything in it that can be worked, and see that both still agree.
+func real() -> void:
+	if host:
+		check(Coop.open_game(side.port) == "", "the host opens a game")
+		await meet("open")
+		await until(func() -> bool: return Coop.link.other != 0, 15.0)
+		for id: StringName in [&"spanner", &"rivet_gun", &"breacher"]:
+			Game.loadout.give_weapon(id)
+			Game.loadout.loaded[id] = 12
+		Game.loadout.reserve = {rivets = 120, shells = 40}
+		Game.start_level(side.real)
+	else:
+		await meet("open")
+		Coop.join("127.0.0.1:%d" % side.port)
+	if not check(await until(func() -> bool: return settled_now() and level != null, 90.0), "both are in %s" % side.real):
+		return
+	await meet("in")
+	me.invulnerable = true
+	await wait(2.0)
+	await compare("start")
+	note("%d things are moved by the host" % Coop.world.movers.size())
+	if host:
+		for node in level.find_children("*", "", true, false):
+			if not is_instance_valid(node) or not node.is_inside_tree():
+				continue
+			if node is Switch and node.can_use(me) and node.ready_to_use():
+				node.use(me)
+			elif node is Door and not node.locked():
+				node.toggle()
+			elif node is ElevatorPlatform or node.has_method(&"go") and node is AnimatableBody3D:
+				if node is ElevatorPlatform:
+					node.go()
+				else:
+					node.go(1)
+			else:
+				continue
+			await wait(0.1)
+	await meet("worked")
+	await until(func() -> bool: return not Story.in_cutscene, 20.0)
+	await wait(3.0)
+	await compare("worked")
+	var zones := level.find_children("*", "Area3D", true, false).filter(func(n: Node) -> bool: return n is EncounterZone)
+	for i in mini(zones.size(), 3):
+		await meet("zone%d" % i)
+		var zone: EncounterZone = zones[i]
+		me.place(Transform3D(Basis(), zone.global_position + Vector3(1.0 if host else -1.0, 0.3, 0)))
+		if host:
+			zone.start()
+		var bot := Bot.new()
+		bot.setup(me, &"competent", i + (5 if host else 9))
+		add_child(bot)
+		await until(func() -> bool: return zone.done, 14.0)
+		bot.queue_free()
+		note("%s: %s, %d alive" % [zone.name, "won" if zone.done else "still going", Coop.foes.count()])
+	await meet("fought")
+	await compare("fought")
+
+func settled_now() -> bool:
+	return Coop.together() and Coop.tale.settled() and not Game.is_busy() and not Story.in_cutscene

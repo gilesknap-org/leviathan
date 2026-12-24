@@ -2,6 +2,7 @@ extends SceneTree
 # Plays the co-op game with two real processes joined over localhost, through a line that can be
 # made slow and lossy, and checks that both agree.
 #   GODOT=... deep/tools/run.sh headless --script res://coop/tests/pair.gd -- [delay=40] [loss=2] [only=move,doors]
+#   ... -- level=l2_workings      a level of the game instead: every switch, door and lift, and some fights
 # delay is milliseconds each way; loss is per cent of packets, each way.
 
 const PairLine := preload("res://coop/tests/pair_line.gd")
@@ -9,7 +10,7 @@ const PLAN: Array[String] = ["join", "move", "doors", "things", "fight", "down",
 ## Played only when asked for, as it leaves the two at odds.
 const EXTRA: Array[String] = ["hostile"]
 
-var options := {delay = 0.0, loss = 0.0, jitter = 0.0, only = "", longest = 280.0}
+var options := {delay = 0.0, loss = 0.0, jitter = 0.0, only = "", level = "", longest = 280.0}
 var folder := ""
 var line: PairLine
 var started := 0
@@ -27,7 +28,7 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(folder)
 	var port := 30000 + OS.get_process_id() % 20000
 	line = PairLine.new(port + 1, port, options.delay / 1000.0, options.jitter / 1000.0, options.loss / 100.0)
-	var plan := ",".join(_needed(options.only.split(",")) if options.only else PLAN)
+	var plan := "real" if options.level else ",".join(_needed(options.only.split(",")) if options.only else PLAN)
 	var host := _start("host", port, plan)
 	var guest := _start("guest", port + 1, plan)
 	var again := -1
@@ -69,7 +70,7 @@ var _checks := 0
 func _start(who: String, port: int, plan: String) -> int:
 	OS.set_environment("XDG_DATA_HOME", folder.path_join("data_" + who.replace("again", "guest")))
 	return OS.create_process(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"),
-		"--log-file", folder.path_join(who + ".log"), "--script", "res://coop/tests/side.gd", "--", who, str(port), folder, plan])
+		"--log-file", folder.path_join(who + ".log"), "--script", "res://coop/tests/side.gd", "--", who, str(port), folder, plan] + ([options.level] if options.level else []))
 
 ## Only a side that says it is done has passed, and engine errors count against it.
 func _report(who: String) -> void:

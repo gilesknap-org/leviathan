@@ -23,6 +23,7 @@ func kick() -> void:
 
 func coop_asked(player: Player, what: StringName, value: Variant) -> void:
 	if what == &"kick" and player.global_position.distance_to(global_position) < 4.0:   # Never trust, always check.
+		# `value` is plain data of any type at all: test `value is float` before using it as one.
 		_turn()
 
 # 3. A moment both should notice: tell. Both get coop_told(), the host at once.
@@ -94,4 +95,6 @@ Anything of your own with `take_hit(hit)`: make its first line `if Coop.relay(se
 ## Trying it
 
 `GODOT=~/tools/godot-4.7.2 deep/tools/run.sh headless --script res://coop/tests/pair.gd -- delay=40 loss=2` plays two real processes against each other.
+Add `only=doors,fight` for a part of it, `only=hostile` for a guest that sends rubbish, or `level=l2_workings` to work every switch, door and lift in a level of the game and compare.
+`run.sh test coop` checks who may join and what is accepted. Import first when classes or assets are new.
 By hand, start the game twice: Two players, Host a game; then Join a game, address `127.0.0.1`.
