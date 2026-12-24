@@ -43,7 +43,7 @@ func _build() -> void:
 		var where := Look.label("    %s, %s" % [Game.LEVELS[maxi(index, 0)].title, Tuning.NAMES[int(_save.difficulty)]], 18, Look.DIM)
 		list.add_child(where)
 		if SaveFile.condition == &"backup":
-			list.add_child(_note("Your latest save could not be read. Continue uses the one before it."))
+			list.add_child(_note("Your latest save could not be read. Choose Continue to load the backup."))
 		list.add_child(space(6))
 	elif SaveFile.condition == &"lost":
 		list.add_child(_note("Your saved game could not be read. A new game will replace it."))
