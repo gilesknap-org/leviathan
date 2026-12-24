@@ -12,7 +12,7 @@ var _ids: Array[StringName] = []
 var _shown := 0
 
 func _build() -> void:
-	footer = "{ui_accept} Fit   {ui_cancel} Leave the bench   {tab_left} {tab_right} Weapon"
+	footer = "{ui_accept} Fit   {ui_cancel} Leave   {tab_left} {tab_right} Change weapon"
 	backdrop(0.74, 3.5)
 	for id in WeaponData.ALL:
 		if Game.loadout.has_weapon(id) and WeaponData.load_id(id).upgrades:

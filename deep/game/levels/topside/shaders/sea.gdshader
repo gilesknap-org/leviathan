@@ -5,7 +5,7 @@ render_mode blend_mix, depth_draw_always, cull_back, diffuse_burley, specular_sc
 uniform sampler2D ripples : hint_default_black, filter_linear_mipmap, repeat_enable;
 uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
 uniform vec3 shallow : source_color = vec3(0.30, 0.66, 0.60);
-uniform vec3 deep : source_color = vec3(0.015, 0.115, 0.17);
+uniform vec3 deep : source_color = vec3(0.012, 0.13, 0.20);
 uniform vec3 foam_color : source_color = vec3(0.96, 0.92, 0.86);
 varying vec3 wpos;
 varying float lift;
@@ -33,7 +33,7 @@ void fragment() {
 	vec2 s1 = texture(ripples, p * 0.11 + wind * TIME * 0.045).xy - 0.5;
 	vec2 s2 = texture(ripples, p * 0.31 - wind.yx * TIME * 0.06).xy - 0.5;
 	vec2 s3 = texture(ripples, p * 0.021 + wind * TIME * 0.010).xy - 0.5;
-	vec2 slope = s1 * 0.34 + s2 * 0.24 * flat_far + s3 * 0.42;
+	vec2 slope = s1 * 0.34 * mix(0.35, 1.0, smoothstep(260.0, 50.0, dist)) + s2 * 0.24 * flat_far + s3 * 0.42;
 	float e = 1.5;
 	slope += vec2(waves(p + vec2(e, 0.0), TIME) - waves(p, TIME), waves(p + vec2(0.0, e), TIME) - waves(p, TIME)) / e * 1.4;
 	slope *= mix(0.50, 1.0, flat_far);
@@ -58,9 +58,9 @@ void fragment() {
 	float foam = clamp(edge * mix(0.45, 1.0, lace) + breaker * smoothstep(0.15, 0.55, lace) + horses, 0.0, 1.0);
 
 	ALBEDO = mix(body, foam_color, foam);
-	EMISSION = body * 0.10 * (1.0 - foam);
-	ROUGHNESS = mix(mix(0.22, 0.07, flat_far), 0.75, foam);
-	SPECULAR = 0.5;
+	EMISSION = body * mix(0.35, 0.12, flat_far) * (1.0 - foam);
+	ROUGHNESS = mix(mix(0.26, 0.09, flat_far), 0.75, foam);
+	SPECULAR = 0.32;
 	ALPHA = clamp(max(1.0 - exp(-depth * 1.35), foam), 0.0, 1.0);
 	NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
 }

@@ -125,7 +125,7 @@ def lighthouse(L):
     for r in (2.6, 4.0):
         m.lathe("steel_dark", [(r - 0.05, 0), (r + 0.05, 0), (r + 0.05, 0.16), (r - 0.05, 0.16)], (x, GALLERY - 0.36, z), None, 32)
     # The iron stair: once round the tower on the outside, foot beside the door
-    R, wide, y0, y1 = 4.15, 1.25, L.land.at(x + 2.2, z + 3.7) + 0.02, GALLERY - 2.6
+    R, wide, y0, y1 = 4.15, 1.6, L.land.at(x + 2.2, z + 3.7) + 0.02, GALLERY - 2.6
     a0, a1 = math.radians(62), math.radians(-217); n = 24
     spot = lambda t, r=R: np.array([x + r * math.cos(a0 + (a1 - a0) * t), y0 + (y1 - y0) * t, z + r * math.sin(a0 + (a1 - a0) * t)])
     steps = round((y1 - y0) / 0.2)
@@ -137,7 +137,8 @@ def lighthouse(L):
     for i in range(n):
         L.slope(spot(i / n), spot((i + 1) / n), wide + 0.06, 0.16)
         t = (i + 0.5) / n; a = a0 + (a1 - a0) * t; p = spot(t, 2.4 - 0.1 * t); m.beam("steel_dark", spot(t, R + wide / 2) - (0, 0.1, 0), (p[0], p[1] - 0.9, p[2]), (0.06, 0.06))
-    L._rail(m, [spot(t, R + wide / 2) for t in np.linspace(0, 1, 26)], rail="paint_red")
+    # The first steps are open at the side: one walks on to them from anywhere
+    L._rail(m, [spot(t, R + wide / 2) for t in np.linspace(0.13, 1, 24)], rail="paint_red")
     # Half landing, last flight, top landing
     L.deck(x - 5.7, z + 2.1, x - 2.3, z + 6.7, y1, grate=True)
     L._rail(m, [(x - 5.7, y1, z + 2.1), (x - 5.7, y1, z + 6.7), (x - 4.3, y1, z + 6.7)], rail="paint_red"); L._rail(m, [(x - 2.3, y1, z + 5.0), (x - 2.3, y1, z + 3.0)], rail="paint_red")

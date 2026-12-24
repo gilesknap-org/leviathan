@@ -1,0 +1,59 @@
+{
+ "idle": {
+  "length": 4.0,
+  "loop": true
+ },
+ "walk": {
+  "length": 1.267,
+  "loop": true,
+  "speed": 1.0
+ },
+ "run": {
+  "length": 0.6,
+  "loop": true,
+  "speed": 5.0
+ },
+ "alert": {
+  "length": 1.6
+ },
+ "attack_a": {
+  "length": 1.2,
+  "contact": 0.6,
+  "reach": 1.55
+ },
+ "attack_b": {
+  "length": 1.533,
+  "contact": 0.8,
+  "reach": 1.75
+ },
+ "hit": {
+  "length": 0.467
+ },
+ "stagger": {
+  "length": 1.5
+ },
+ "lie": {
+  "length": 3.0,
+  "loop": true
+ },
+ "spawn": {
+  "length": 2.9
+ },
+ "death_a": {
+  "length": 2.1
+ },
+ "death_b": {
+  "length": 1.9
+ },
+ "height": 1.85,
+ "radius": 0.42,
+ "weak_bones": [
+  "parasite",
+  "head"
+ ],
+ "head_bone": "head",
+ "dismember": {
+  "head": "mesh `head` (head and whole parasite)",
+  "arm_hook": "mesh `arm_hook`"
+ }
+}

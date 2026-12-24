@@ -88,8 +88,30 @@ Checkpoints: reception, canteen, safe room (heals), pump hall, first landing, li
 | Chalk counts: it never stops, it never speeds up | nerves |
 
 Other moments: dinner left on the tables; a barricade facing the wrong way, with bodies behind it; a dormitory in bags in the cold store; dead men's boots in pairs;
-a piano sent back; the lift tally that comes up short.
+a wardrobe and a long table piled against a wall that broke anyway; a card game left under a lit lamp; a piano sent back; the lift tally that comes up short.
 
+
+## Measured
+
+Bot walks on commit `02ede411`, boat to lift, with ordinary input. The puzzle rooms are stand-ins. "Competent" bot, Standard; a death ends the walk (it does not go back to the checkpoint), and it does not go looking for injectors.
+
+| Walk | Result |
+| --- | --- |
+| Taking no harm | complete in 368 s, nothing stuck |
+| Taking harm, seed 1 | complete in 379 s, 264 health lost |
+| seed 2 | died at 280 s, pump hall, to a host |
+| seed 3 | died at 152 s, workshop, to a host |
+| seed 4 | complete in 408 s, 231 health lost |
+| seed 5 | died at 369 s, survey gallery, to the stalker, having entered on 29 health |
+
+Frame times at 2560 x 1440 on the RTX 3090, still pictures from 59 cameras, no fights in them:
+
+| Tier | Mean GPU | Worst GPU | Worst place | Video memory |
+| --- | --- | --- | --- | --- |
+| Low | 2.5 ms | 3.5 ms | survey camp | 1.1 GB |
+| Medium | 3.9 ms | 4.9 ms | gallery | 1.3 GB |
+| High | 6.0 ms | 9.4 ms | gallery | 1.6 GB |
+| Ultra | 8.6 ms | 11.7 ms | canteen balcony | 2.1 GB |
 
 ## Every word a player reads
 

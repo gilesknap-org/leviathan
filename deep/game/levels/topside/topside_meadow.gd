@@ -7,13 +7,13 @@ const HERE := "res://levels/topside/"
 
 ## name, tile size, plants to a tile, builder, near, far, settings
 const KINDS := [
-	["Blades", 10.0, 3000, "tuft", 0.0, 21.0, {tall = 0.52}],
+	["Blades", 10.0, 4400, "tuft", 0.0, 21.0, {tall = 0.44}],
 	["Tufts", 10.0, 1000, "sheaf", 21.0, 62.0, {tall = 0.62, fade = 7.0}],
 	["Swathes", 20.0, 900, "swathe", 62.0, 190.0, {tall = 0.78, fade = 14.0}],
 	["Tussocks", 10.0, 34, "tussock", 0.0, 95.0, {tall = 0.95, fade = 10.0, tip_a = "93a83c", tip_b = "d9c070"}],
-	["Thrift", 10.0, 420, "thrift", 0.0, 64.0, {flower = 1.0, bloom = "e06a94", drift = 0.60, tall = 0.30, shift = Vector2(3.1, 7.7), fade = 9.0}],
-	["Cotton", 10.0, 260, "cotton", 0.0, 60.0, {flower = 1.0, bloom = "fff6e6", drift = 0.66, tall = 0.52, shift = Vector2(11.3, 2.9), fade = 9.0}],
-	["Buttercups", 10.0, 420, "daisy", 0.0, 46.0, {flower = 1.0, bloom = "f6c21c", drift = 0.60, tall = 0.36, shift = Vector2(5.9, 13.1), fade = 8.0}],
+	["Thrift", 10.0, 620, "thrift", 0.0, 64.0, {flower = 1.0, bloom = "e06a94", drift = 0.60, tall = 0.30, shift = Vector2(3.1, 7.7), fade = 9.0}],
+	["Cotton", 10.0, 380, "cotton", 0.0, 60.0, {flower = 1.0, bloom = "fff6e6", drift = 0.66, tall = 0.52, shift = Vector2(11.3, 2.9), fade = 9.0}],
+	["Buttercups", 10.0, 620, "daisy", 0.0, 46.0, {flower = 1.0, bloom = "f6c21c", drift = 0.60, tall = 0.36, shift = Vector2(5.9, 13.1), fade = 8.0}],
 	["Heather", 10.0, 170, "heather", 0.0, 90.0, {flower = 1.0, bloom = "a8588f", drift = 0.56, tall = 0.42, shift = Vector2(0.0, 0.0), channel = 1.0, fade = 12.0}],
 ]
 
@@ -120,9 +120,9 @@ func _blade(foot: Vector3, turn: float, tall: float, wide: float, lean: float, s
 
 func _tuft() -> Mesh:
 	_begin()
-	for i in 4:
+	for i in 5:
 		var a := i * 1.7 + 0.4
-		_blade(Vector3(cos(a * 2.1), 0, sin(a * 2.1)) * 0.07, a, [1.0, 0.78, 0.9, 0.6][i], 0.017, 0.34 + 0.1 * i, 2)
+		_blade(Vector3(cos(a * 2.1), 0, sin(a * 2.1)) * 0.09, a, [1.0, 0.72, 0.9, 0.5, 0.62][i], 0.015, 0.34 + 0.1 * i, 2)
 	return _st.commit()
 
 func _sheaf() -> Mesh:
@@ -147,17 +147,20 @@ func _tussock() -> Mesh:
 		_blade(Vector3(cos(a), 0, sin(a)) * r, a, 0.95 - r * 0.9 + 0.12 * sin(i * 1.7), 0.022, 0.5 + r * 3.2, 2)
 	return _st.commit()
 
-func _ball(at: Vector3, r: float, squash := 0.8, sides := 5) -> void:
-	for k in 2:
-		var up := 1.0 if k == 0 else -0.6
+## A round head: two rings and a cap, petals on the outside.
+func _ball(at: Vector3, r: float, squash := 0.8, sides := 6) -> void:
+	var rings := [[0.0, -0.75], [0.95, -0.15], [0.72, 0.6], [0.0, 0.95]]
+	for k in 3:
 		for i in sides:
-			var a := TAU * i / sides
-			var b := TAU * (i + 1) / sides
-			var p := at + Vector3(cos(a) * r, 0, sin(a) * r)
-			var q := at + Vector3(cos(b) * r, 0, sin(b) * r)
-			var tip := at + Vector3.UP * r * squash * up
-			for v: Vector3 in ([p, tip, q] if k == 0 else [p, q, tip]):
-				_point(v, (v - at).normalized(), 1.0)
+			var corner := func(ring: Array, turn: int) -> Vector3:
+				var a := TAU * turn / sides
+				return at + Vector3(cos(a) * r * float(ring[0]), r * squash * float(ring[1]), sin(a) * r * float(ring[0]))
+			var p: Vector3 = corner.call(rings[k], i)
+			var q: Vector3 = corner.call(rings[k], i + 1)
+			var u: Vector3 = corner.call(rings[k + 1], i)
+			var v: Vector3 = corner.call(rings[k + 1], i + 1)
+			for w: Vector3 in ([p, u, v] if k == 0 else [p, u, q] if k == 2 else [p, u, q, q, u, v]):
+				_point(w, (w - at).normalized() * 2.0, 1.0)
 
 func _thrift() -> Mesh:
 	_begin()
@@ -168,7 +171,7 @@ func _thrift() -> Mesh:
 		var a := i * 2.1 + 0.3
 		var top := Vector3(cos(a) * 0.13, 0.80 + 0.09 * i, sin(a) * 0.13)
 		_blade(Vector3.ZERO, a, top.y, 0.018, 0.16, 1)
-		_ball(top, 0.10)
+		_ball(top, 0.062)
 	return _st.commit()
 
 func _cotton() -> Mesh:
@@ -177,7 +180,7 @@ func _cotton() -> Mesh:
 		var a := i * 1.9
 		var top := Vector3(cos(a) * 0.20, 0.72 + 0.09 * i, sin(a) * 0.20)
 		_blade(Vector3(cos(a), 0, sin(a)) * 0.05, a, top.y + 0.06, 0.012, 0.22, 1)
-		_ball(top, 0.055, 1.5, 4)
+		_ball(top, 0.034, 1.7, 4)
 	return _st.commit()
 
 func _daisy() -> Mesh:
@@ -189,7 +192,7 @@ func _daisy() -> Mesh:
 		for k in 5:
 			var b := TAU * k / 5.0
 			var c := b + 0.8
-			for v: Vector3 in [top, top + Vector3(cos(b), 0.5, sin(b)) * 0.075, top + Vector3(cos(c), 0.5, sin(c)) * 0.075]:
+			for v: Vector3 in [top, top + Vector3(cos(b), 0.5, sin(b)) * 0.05, top + Vector3(cos(c), 0.5, sin(c)) * 0.05]:
 				_point(v, Vector3.UP, 1.0)
 	return _st.commit()
 

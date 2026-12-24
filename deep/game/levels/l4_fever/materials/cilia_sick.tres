@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://levels/l4_fever/cilia.gdshader" id="1_o4a5o"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_o4a5o")
+shader_parameter/patches = null
+shader_parameter/healed = null
+shader_parameter/lanterns = null
+shader_parameter/wind = null
+shader_parameter/sick_mask = 1.0
+shader_parameter/root = null
+shader_parameter/tip = null

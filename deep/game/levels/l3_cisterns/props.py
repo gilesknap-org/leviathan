@@ -68,7 +68,7 @@ def canopy(w=3.6, d=3.0, h=2.15):
 
 def bedroll(folded=False):
     m = Mesh(); m.box("fabric_white", (0.78, 0.1, 1.95), (0, .06, 0), bevel=.045, grime=.4)
-    sheet(m, "fabric_blanket", [(-.44, .1, -.35), (.44, .13, -.4), (.46, .06, .98), (-.45, .07, .95)], -.07, .1, 20); m.box("fabric_white", (.52, .13, .32), (.03, .16, -.74), 6, bevel=.06, grime=.3); return m
+    sheet(m, "fabric_blanket", [(-.42, .135, -.35), (.42, .14, -.4), (.43, .13, .97), (-.42, .13, .95)], -.03, .025, 20); m.box("fabric_white", (.52, .13, .32), (.03, .16, -.74), 6, bevel=.06, grime=.3); return m
 
 
 def cot():
@@ -91,6 +91,11 @@ def board(w=1.7, h=1.2):
 def line(a, b, sag=.18):
     m = Mesh(); a, b = np.array(a, float), np.array(b, float); t = np.linspace(0, 1, 20)[:, None]
     m.tube("rope", a + (b - a) * t - np.array([0, sag, 0]) * 4 * t * (1 - t), .005, 5); return m
+
+
+def pole(h=2.9):
+    """A peeled pole, lashed at the top, standing in a ring of stones."""
+    m = Mesh(); m.rod("wood_dark", (0, -.05, 0), (.02, h, .01), .04, 9); m.tube("rope", [(.05 * math.cos(a), h - .12 + .006 * a, .05 * math.sin(a)) for a in np.linspace(0, 19, 40)], .008, 5); return m
 
 
 def jar(h=.24, r=.07, water=.7):

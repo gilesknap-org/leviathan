@@ -21,7 +21,7 @@ from anim import Clip, V, bump, ringing, wave, curve
 
 T = Matrix.Translation
 ID = 'tully'
-EMIT = 5.
+EMIT = 2.6
 HIP, KNEE, ANK = V((.130, -.005, .400)), V((.150, .045, .245)), V((.155, -.030, .085))
 SH, EL, WR = V((.305, -.010, .735)), V((.355, -.030, .500)), V((.355, .020, .275))
 NECK, HEAD, EYE = V((0, .035, .850)), V((0, .060, .930)), V((0, .135, 1.005))
@@ -74,7 +74,7 @@ def nrm(a, z):
     return (d - V((0, 0, s))).normalized()
 
 
-def shell(k, a0, a1, z0, z1, off, mat, t=.004, na=8, nz=4, bone='torso', bevel=.002, rivets=0, rm='steel', corner=0.):
+def shell(k, a0, a1, z0, z1, off, mat, t=.004, na=8, nz=4, bone='plates', bevel=.002, rivets=0, rm='steel', corner=0.):
     """Plate lying on the hull."""
     bm = bmesh.new()
     g = []
@@ -96,6 +96,8 @@ def shell(k, a0, a1, z0, z1, off, mat, t=.004, na=8, nz=4, bone='torso', bevel=.
         j2, i2 = rim[(n + 1) % len(rim)]
         bm.faces.new((g[0][j][i], g[0][j2][i2], g[1][j2][i2], g[1][j][i]))
     o = k.add(bm, mat, bone, bevel, 1, 50)
+    if sum(p.normal.dot(p.center - V((0, 0, p.center.z))) * p.area for p in o.data.polygons) < 0:
+        o.data.flip_normals()    # open at the back, so the automatic guess can be wrong
     if rivets:
         da = math.degrees(.011 / prof_r((z0 + z1) / 2))
         w = math.radians(a1 - a0) * prof_r((z0 + z1) / 2)
@@ -167,7 +169,7 @@ def model(k):
         k.bolt((0, -.309, z), (0, -1, 0), .0075, 'dark', tor)
     k.cyl((-.060, -.300, .425), (.060, -.300, .425), .034, 'steel', tor, 18, .002)
     for i in range(9):
-        k.torus((-.044 + i * .011, -.300, .425), (1, 0, 0), .0350, .0052, 'hose', tor, 14, 5)
+        k.torus((-.044 + i * .011, -.300, .425), (1, 0, 0), .0350, .0056, 'hose', tor, 12, 4)
     for s in (-1, 1):
         k.lathe([(.046, 0), (.050, .002), (.050, .009), (.046, .011)], (s * .066 - .0055, -.300, .425), (1, 0, 0), 'patchochre', tor, 18)
     k.tube([(.165, -.200, .640), (.190, -.235, .700), (.196, -.245, .800), (.196, -.248, .930)], .0170, 'rawsteel', tor, 12, 5)
@@ -243,7 +245,7 @@ def head(k):
     for n, s, op in (('lid_up', 1, 66), ('lid_lo', -1, 62)):
         bm = bmesh.new()
         r0, r1 = .1035, .1080
-        na, nb = 16, 8
+        na, nb = 14, 5
         g = [[None] * (nb + 1) for _ in range(na + 1)]
         lay = []
         for r in (r1, r0):
@@ -266,7 +268,17 @@ def head(k):
     for s in (-1, 1):
         k.lathe([(.0170, 0), (.0170, .010), (.0140, .013), (0, .013)], EYE + V((s * .1240, .010, 0)), (s, 0, 0), 'brass', H, 16, cap=False)
     # visor over the eye, bent on one side
-    k.prism([(.0, .0), (.052, -.006), (.054, -.001), (.0, .007)], -.100, .100, 'hull', H, .0015, 1, m=T(EYE + V((0, .030, .122))) @ rot(0, -3, 0))
+    o = k.prism([(.0, .0), (.052, -.006), (.054, -.001), (.0, .007)], -.108, .108, 'hull', H, .0015, 1)
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    bmesh.ops.subdivide_edges(bm, edges=[e for e in bm.edges if abs(e.verts[0].co.x - e.verts[1].co.x) > .1], cuts=7, use_grid_fill=True)
+    for v in bm.verts:   # wrapped round the socket like a cap peak
+        u = v.co.x / .108
+        v.co.y -= .020 * u * u
+        v.co.z -= .046 * u * u
+    bm.to_mesh(o.data)
+    bm.free()
+    k.xform(o, T(EYE + V((0, .030, .126))) @ rot(0, -4, 0))
     # side lamp, right
     p = c + V((.186, .030, .020))
     k.lathe([(.020, -.036), (.034, -.030), (.040, -.004), (.040, .022), (.036, .026), (.033, .026), (.031, .016)], p, (0, 1, 0), 'patchochre', H, 20)
@@ -400,6 +412,8 @@ class FK(anim.Animator):
             loc = (at - self.L[pa][1]) if pa else at
             base = W[pa] if pa else Matrix()
             ex, ey, ez = v[3:]
+            if b in NOD:
+                ex = -ex
             W[b] = base @ T(loc) @ T(V(v[:3])) @ (Matrix.Rotation(math.radians(ez), 4, 'Z') @ Matrix.Rotation(math.radians(ex), 4, 'X') @ Matrix.Rotation(math.radians(ey), 4, 'Y'))
         for s, x in (('l', -1), ('r', 1)):
             g = P.get(f'plant_{s}')
@@ -440,6 +454,9 @@ class FK(anim.Animator):
         f = rot(pitch, roll, yaw)
         f.translation = an
         W[ft] = f
+
+
+NOD = ('hips', 'torso', 'neck', 'head', 'eye', 'antenna', 'rag')     # for these, positive x in a pose means bowing forwards
 
 
 class PClip(Clip):
@@ -766,6 +783,8 @@ def armature():
 class W:   # what fp.build_model expects
     ID, EMIT, SIZE, MARGIN = ID, EMIT, 2048, .0018
     BONES = {n: 0 for n in BONES}
+    DETAIL = .58
+    SPLIT = [*BONES, 'plates']    # baked apart from the hull just under them, which would read as wear
     model = staticmethod(model)
 
 
@@ -779,6 +798,9 @@ def build_anim():
     ob.name = ob.data.name = 'tully_mesh'
     bpy.context.scene.collection.objects.link(ob)
     bake.set_final(ob, bake.final_material(ID, True, EMIT))
+    gp, gt = ob.vertex_groups['plates'], ob.vertex_groups['torso']
+    gt.add([v.index for v in ob.data.vertices if any(g.group == gp.index for g in v.groups)], 1., 'REPLACE')
+    ob.vertex_groups.remove(gp)
     fp.skin(ob, arm)
     fp.empty('eye_light', arm, 'eye', T(EYE + V((0, .10, 0))))
     fp.empty('torch_tip', arm, 'forearm_l', T(V((-EL.x - .058, EL.y + .0435, EL.z - .255))) @ rot(-90))

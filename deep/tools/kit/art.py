@@ -791,6 +791,166 @@ for _k, (_a, _b, _c, _bg) in STAKES.items():
         return c
 
 
+@art("rig_plates", 1024, 1024, "enamel", .8)
+def _(w, h):
+    """Plates for the rig: three feed lines, the capsule, the cabin, a dial without a needle, hoses."""
+    c = Card(w, h, INK)
+
+    def plate(x, y, pw, ph, bg, line):
+        c.rect(x + 3, y + 3, x + pw - 3, y + ph - 3, bg), c.rect(x + 14, y + 14, x + pw - 14, y + ph - 14, None, 10, line, 6)
+    for i, (x, y, name, tag) in enumerate(((0, 0, "ONE", "Turn right to shut. Sign the book."), (512, 0, "TWO", "Turn right to shut. Then say why."), (0, 256, "THREE", "Turn right to shut. Nobody ever has."))):
+        plate(x, y, 512, 256, CREAM, TEAL)
+        c.text(x + 256, y + 58, "AMBER FEED LINE", "bebas", 54, INK), c.text(x + 256, y + 132, name, "slab", 82, RED), c.text(x + 256, y + 206, tag, "med", 30, INK, width=450)
+    plate(512, 256, 512, 256, RED, CREAM)
+    c.text(768, 318, "ESCAPE CAPSULE", "bebas", 74, CREAM, width=450), c.text(768, 390, "SEATS SIX. FLOATS ANYWAY.", "bold", 40, CREAM, width=440), c.text(768, 450, "Please queue in order of seniority", "script", 32, (240, 200, 120), width=440)
+    # dial without a needle
+    c.rect(0, 512, 256, 768, (24, 26, 28)), c.disc(128, 640, 122, CREAM)
+    c.d.arc([(128 - 96) * SS, (640 - 96) * SS, (128 + 96) * SS, (640 + 96) * SS], -35, 45, fill=RED, width=13 * SS)
+    for i in range(31):
+        t = math.radians(135 + 270 * i / 30)
+        k = 78 if i % 5 == 0 else 90
+        c.line([(128 + math.cos(t) * k, 640 + math.sin(t) * k), (128 + math.cos(t) * 104, 640 + math.sin(t) * 104)], INK, 5 if i % 5 == 0 else 2)
+    c.text(128, 700, "FLOW", "bebas", 34, INK), c.text(128, 728, "HALDEN", "med", 18, INK)
+    plate(256, 512, 768, 256, TEAL, CREAM)
+    c.text(640, 590, "DRILL CONTROL", "slab", 78, CREAM, width=690), c.text(640, 672, "Knock. Wait. Wipe your boots. Tea is at four.", "med", 32, CREAM, width=700)
+    plate(0, 768, 512, 256, MUST, INK)
+    c.text(256, 850, "DRILLING MUD", "slab", 54, INK, width=440), c.text(256, 930, "NOT CHOCOLATE", "bebas", 58, RED, width=440)
+    plate(512, 768, 512, 256, CREAM, RED)
+    c.text(768, 846, "FIRE HOSE", "slab", 62, RED, width=440), c.text(768, 926, "For fires. Not for football.", "script", 40, INK, width=440)
+    return c
+
+
+@art("crew_papers", 1024, 1024, None)
+def _(w, h):
+    """Everything the crew pinned up, read, posted and played with. Becomes the shared material mat_papers."""
+    c = Card(w, h, (206, 192, 160))
+    P1, P2, P3 = (232, 224, 202), (222, 208, 172), (238, 232, 216)
+    blue, sea, skin = (74, 112, 150), (96, 150, 160), (222, 178, 142)
+    R = random.Random(9)
+
+    def lines(x0, x1, y, n, dy=7, col=(120, 116, 108), t=2):
+        for i in range(n):
+            c.line([(x0, y + i * dy), (x1 - (R.random() * .3 * (x1 - x0) if i % 5 == 4 else 0), y + i * dy)], col, t)
+    # house newspaper 0-256 x 0-352
+    c.rect(0, 0, 256, 352, P2), c.text(128, 30, "The Ninth", "script", 46, INK), c.line([(10, 54), (246, 54)], INK, 2), c.text(128, 64, "THE PAPER OF STATION NINE", "med", 13, INK)
+    c.text(128, 96, "DEEPER THAN EVER!", "slab", 25, INK, width=236), c.rect(12, 116, 132, 206, (150, 146, 134)), c.poly([(12, 206), (60, 140), (84, 170), (104, 150), (132, 206)], (84, 82, 78)), miner(c, 96, 204, .42, (60, 60, 60), (200, 196, 184), (230, 226, 210))
+    lines(142, 246, 122, 13), lines(12, 122, 218, 18), lines(134, 246, 218, 8), c.text(190, 286, "WHO TOOK THE", "bebas", 20, INK), c.text(190, 306, "CUSTARD?", "slab", 22, RED, width=108), lines(134, 246, 324, 3)
+    # rota 256-512 x 0-352
+    c.rect(256, 0, 512, 352, P3), c.rect(256, 0, 512, 40, TEAL), c.text(384, 21, "WASHING-UP ROTA", "bebas", 32, CREAM)
+    for i in range(9):
+        c.line([(264, 74 + i * 30), (504, 74 + i * 30)], INK, 1.5)
+    for i in range(6):
+        c.line([(330 + i * 34.8, 50), (330 + i * 34.8, 314)], INK, 1.5)
+    for i, n in enumerate(("Pavel", "Ines", "Big Tom", "Little Tom", "Maud", "Ravi", "Astrid", "Chief")):
+        c.text(268, 90 + i * 30, n, "hand", 25, blue, "lm", width=60)
+        for d in range(5):
+            if (i * 3 + d * 5) % 7 < 3:
+                c.line([(340 + d * 34.8, 88 + i * 30), (346 + d * 34.8, 95 + i * 30), (356 + d * 34.8, 80 + i * 30)], RED if n == "Chief" else INK, 2.5)
+    c.text(384, 334, "Chief: YOU LIVE HERE TOO", "hand", 27, RED, width=240)
+    # a child's drawing 512-768 x 0-256: the island where dad works
+    c.rect(512, 0, 768, 256, P3)
+    for y in range(150, 256, 7):
+        c.line([(512 + i * 16, y + 4 * math.sin(i * .9 + y)) for i in range(17)], (92, 150, 190), 4)
+    isl = [(548 + 92 * (1 - math.cos(t)), 158 - 62 * math.sin(t)) for t in [math.pi * i / 14 for i in range(15)]]
+    c.poly(isl, (120, 168, 92)), c.line(isl, (52, 92, 48), 4)
+    c.disc(596, 128, 6, INK), c.disc(630, 128, 6, INK), c.d.arc([594 * SS, 126 * SS, 632 * SS, 154 * SS], 15, 165, fill=INK, width=4 * SS)
+    c.line([(676, 118), (676, 74)], (120, 80, 50), 6), c.rect(664, 62, 690, 86, (196, 70, 50)), c.disc(738, 34, 22, (240, 190, 60))
+    for i in range(8):
+        a = math.tau * i / 8
+        c.line([(738 + math.cos(a) * 26, 34 + math.sin(a) * 26), (738 + math.cos(a) * 36, 34 + math.sin(a) * 36)], (240, 190, 60), 4)
+    c.line([(706, 150), (706, 118)], blue, 5), c.disc(706, 108, 9, skin), c.line([(694, 130), (718, 124)], blue, 4), c.text(608, 26, "DADS ILAND", "hand", 40, RED, width=180), c.text(590, 236, "it is smileing", "hand", 32, INKB)
+    # darts league 768-1024 x 0-256
+    c.rect(768, 0, 1024, 256, MUST), c.rect(778, 10, 1014, 246, None, 6, INK, 3), c.text(896, 38, "DARTS LEAGUE", "slab", 28, INK, width=216)
+    for i, (n, v) in enumerate((("Drills", "24"), ("Pumps", "22"), ("Kitchen", "31"), ("Survey", "9"), ("Management", "0"))):
+        c.text(794, 78 + i * 32, n, "bold", 26, INK, "lm"), c.text(996, 78 + i * 32, v, "bold", 28, RED, "rm"), c.line([(792, 94 + i * 32), (998, 94 + i * 32)], (170, 116, 30), 1.5)
+    # postcard 512-768 x 256-416
+    c.rect(512, 256, 768, 416, P3), c.rect(520, 264, 760, 408, (240, 196, 140)), c.disc(690, 330, 26, (240, 120, 70)), c.rect(520, 336, 760, 408, sea), c.poly([(560, 336), (590, 290), (596, 336)], CREAM), c.poly([(552, 336), (612, 336), (602, 348), (562, 348)], RED)
+    c.text(640, 386, "Wish you were up here", "script", 25, CREAM, width=220)
+    # birthday card 768-1024 x 256-416
+    c.rect(768, 256, 1024, 416, (196, 92, 74)), c.rect(850, 320, 942, 384, CREAM), c.rect(850, 340, 942, 352, MUST)
+    for i in range(5):
+        c.line([(862 + i * 17, 320), (862 + i * 17, 302)], (120, 170, 180), 4), c.disc(862 + i * 17, 297, 4, (255, 226, 130))
+    c.text(896, 278, "FORTY!", "fat", 34, CREAM), c.text(896, 401, "and still no sunlight", "script", 21, CREAM)
+    # photographs 0-512 x 352-512
+    for i in range(4):
+        x = i * 128
+        c.rect(x, 352, x + 128, 512, P3)
+        sky, gr = ((196, 178, 142), (124, 104, 78)) if i % 2 == 0 else ((178, 184, 170), (92, 100, 88))
+        c.rect(x + 9, 361, x + 119, 480, sky), c.rect(x + 9, 440, x + 119, 480, gr)
+        if i == 0:  # two on a bench
+            for dx, col in ((44, (92, 70, 58)), (80, (70, 84, 92))):
+                c.disc(x + dx, 408, 13, (206, 170, 136)), c.d.pieslice([(x + dx - 15) * SS, 392 * SS, (x + dx + 15) * SS, 420 * SS], 180, 360, fill=(70, 50, 40)), c.poly([(x + dx - 20, 474), (x + dx - 15, 422), (x + dx + 15, 422), (x + dx + 20, 474)], col)
+        elif i == 1:  # a dog
+            c.d.ellipse([(x + 36) * SS, 418 * SS, (x + 92) * SS, 456 * SS], fill=(110, 78, 50)), c.disc(x + 92, 412, 14, (110, 78, 50)), c.poly([(x + 84, 402), (x + 78, 424), (x + 90, 412)], (70, 48, 32))
+            for dx in (46, 56, 78, 86):
+                c.line([(x + dx, 446), (x + dx, 470)], (110, 78, 50), 6)
+            c.line([(x + 38, 428), (x + 22, 408)], (110, 78, 50), 6), c.disc(x + 97, 409, 2, INK)
+        elif i == 2:  # the crew
+            for k in range(5):
+                miner(c, x + 24 + k * 20, 474 - (k % 2) * 8, .44, ((90, 110, 110), (130, 80, 60))[k % 2], (212, 178, 144), (206, 160, 80))
+        else:  # a house by the sea
+            c.rect(x + 40, 408, x + 92, 452, (216, 206, 184)), c.poly([(x + 34, 410), (x + 66, 384), (x + 98, 410)], (140, 66, 50)), c.rect(x + 60, 428, x + 72, 452, (80, 60, 48)), c.rect(x + 46, 418, x + 56, 428, (90, 110, 130))
+        c.text(x + 64, 496, ("Mum & Sol", "BISCUIT", "shift B!!", "home")[i], "hand", 27, blue)
+    # menu 512-768 x 416-768
+    c.rect(512, 416, 768, 768, (54, 58, 56)), c.rect(520, 424, 760, 760, None, 4, (150, 110, 70), 6), c.text(640, 456, "TODAY", "script", 42, CREAM)
+    for i, (t, col) in enumerate((("soup", CREAM), ("pie (don't ask)", CREAM), ("mash", CREAM), ("mash, fried", CREAM), ("tinned peaches", (244, 190, 120)), ("tea", CREAM), ("more tea", CREAM))):
+        c.text(640, 500 + i * 33, t, "hand", 38, col)
+    c.text(640, 740, "NO AMBER IN THE KITCHEN", "bebas", 22, (240, 130, 100))
+    # lost notice 768-1024 x 416-608
+    c.rect(768, 416, 1024, 608, P1), c.text(896, 442, "LOST", "slab", 44, RED), c.text(896, 480, "one boot, left, size 11", "hand", 34, INK)
+    c.poly([(850, 500), (884, 500), (886, 540), (930, 552), (934, 572), (850, 572)], (96, 62, 40)), c.rect(846, 570, 938, 580, INK), c.text(896, 594, "It went into the wall. I am not joking.", "hand", 24, INKB, width=240)
+    # playing cards 0-480 x 512-648 (five, 96 x 136), then a beer mat
+    for i, (n, suit) in enumerate((("A", 0), ("9", 1), ("Q", 0), ("4", 1), ("", 2))):
+        x = i * 96
+        c.rect(x, 512, x + 96, 648, (244, 238, 224))
+        if suit == 2:
+            c.rect(x + 7, 519, x + 89, 641, (158, 52, 44), 4)
+            for k in range(6):
+                for m in range(8):
+                    c.disc(x + 17 + k * 12.4, 530 + m * 14.4, 3, (232, 200, 170))
+            continue
+        col = INK if suit == 0 else (178, 44, 36)
+        c.text(x + 16, 534, n, "bold", 30, col), c.text(x + 80, 628, n, "bold", 30, col)
+        if suit == 0:
+            c.poly([(x + 48, 548), (x + 76, 586), (x + 20, 586)], col), c.disc(x + 34, 588, 14, col), c.disc(x + 62, 588, 14, col), c.poly([(x + 48, 586), (x + 58, 612), (x + 38, 612)], col)
+        else:
+            c.poly([(x + 48, 544), (x + 74, 580), (x + 48, 616), (x + 22, 580)], col)
+    c.rect(480, 512, 512, 648, (140, 96, 60))
+    # magazine 0-256 x 648-1000
+    c.rect(0, 648, 256, 1000, (212, 120, 70)), c.text(128, 684, "DEEP LIVING", "fat", 48, CREAM, width=236), c.rect(24, 716, 232, 900, (240, 206, 140)), c.disc(128, 806, 60, (196, 92, 66)), c.disc(128, 806, 40, (240, 180, 90))
+    c.rect(40, 860, 216, 892, (110, 70, 50)), c.rect(60, 842, 116, 862, TEAL), c.rect(130, 836, 196, 862, (150, 60, 50))
+    c.text(128, 924, "10 rugs for a windowless room", "bold", 22, INK, width=236), c.text(128, 954, "Is your ceiling breathing?", "script", 25, CREAM, width=236), c.text(128, 982, "No. 41", "med", 18, INK)
+    # crossword 256-512 x 648-1000
+    c.rect(256, 648, 512, 1000, P1), c.text(384, 672, "CROSSWORD", "bebas", 34, INK)
+    for i in range(9):
+        for j in range(9):
+            black = (i * 5 + j * 3 + i * j) % 4 == 0
+            c.rect(276 + i * 24, 694 + j * 24, 299 + i * 24, 717 + j * 24, INK if black else (244, 240, 228))
+            if not black and R.random() < .5:
+                c.text(288 + i * 24, 707 + j * 24, R.choice("ABDEHILNORSTU"), "hand", 27, blue)
+    lines(276, 380, 926, 9), lines(392, 494, 926, 9)
+    # letter 768-1024 x 608-768
+    c.rect(768, 608, 1024, 768, P3)
+    for i, t in enumerate(("Dear Lena,", "Dreamt of the big heart again.", "Everyone has now. Cook says it is", "the cheese. Home by the ninth.", "Keep the porch light on.   P.")):
+        c.text(782, 630 + i * 28, t, "hand", 27, blue, "lm", width=232)
+    # book spines 512-1024 x 768-896, 16 of 32
+    cols = [(120, 48, 40), (52, 80, 92), (180, 140, 70), (70, 90, 62), (96, 62, 84), (200, 186, 150), (44, 48, 56), (160, 84, 50)]
+    for i in range(16):
+        x = 512 + i * 32
+        c.rect(x, 768, x + 32, 896, cols[(i * 3) % 8]), c.line([(x, 768), (x, 896)], (30, 26, 24), 3)
+        k = (232, 214, 170) if (i * 3) % 8 != 5 else INK
+        c.line([(x + 4, 782), (x + 28, 782)], k, 2), c.line([(x + 4, 882), (x + 28, 882)], k, 2), c.rect(x + 11, 794 + (i % 3) * 6, x + 21, 860 - (i % 4) * 8, k)
+    # tin labels 512-1024 x 896-1024
+    for i, (t, bg, fg) in enumerate((("BEANS", (62, 120, 116), CREAM), ("PEACHES", (236, 170, 90), RED), ("TEA", (150, 48, 38), CREAM), ("SOUP", (226, 214, 180), (150, 48, 38)))):
+        x = 512 + i * 128
+        c.rect(x, 896, x + 128, 1024, bg), c.rect(x, 908, x + 128, 914, fg), c.rect(x, 1006, x + 128, 1012, fg), c.disc(x + 64, 960, 38, None, fg, 3), c.text(x + 64, 960, t, "fat", 34, fg, width=112)
+    c.rect(0, 1000, 512, 1024, (150, 120, 84))
+    a = np.asarray(c.out(), np.float32) / 255
+    a = a * .93 + .04
+    a *= (.90 + .13 * noise(h, w, 60, 5) + .04 * noise(h, w, 3, 6, 2))[..., None]
+    return Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8))
+
+
 # -- decals ----------------------------------------------------------------------------------------
 def decal(name, w, h):
     def wrap(fn):

@@ -202,8 +202,64 @@ def fever(sick):
     P.light("POINT", (0, 11, 2), 30, (.6, .8, 1), .3)
 
 
-SCENES = {"fever": lambda: fever(True), "healed": lambda: fever(False), "lab": lambda: cave(True), "cave": lambda: cave(False), "workshop": workshop, "bench": workshop, "washroom": washroom, "hall": hall, "mine": mine, "mine_cross": mine}
+def rig():
+    """Four by three decks round the bore, over a dark drop."""
+    for i in range(4):
+        for j in range(3):
+            put("rig_deck_well" if (i, j) == (1, 1) else "rig_deck_torn" if (i, j) == (3, 0) else "rig_deck", i, j)
+    for i in range(3):
+        put("rig_rail", i, 2)
+    put("rig_rail_corner", 3, 2), put("rig_rail", 3, 1, E), put("rig_rail", 0, 0, W), put("rig_rail_gate", 0, 1, W), put("rig_rail", 0, 2, W)
+    for k in (0, 1):
+        put("rig_tower", 1, 1, k=k)
+        put("bore_shaft", 1, 1, 0, k=k, dz=-.8)
+    put("bore_shaft", 1, 1, 0, k=-1, dz=-.8), put("bore_head", 1, 1, 0, k=-1, dz=-.8)
+    put("rig_cabin", 3, 2, 150, dx=-.3, dy=-.1), put("feed_valve_1", 0, 2, 180, dx=.6, dy=.7), put("pump_bank", 2, 2, 180, dx=-1.0, dy=1.0), put("escape_capsule", 3, 1, 120, dx=.2, dy=-.6)
+    put("hose_reel", 0, 1, 230, dx=-.6, dy=.2), put("floodlight_array", 0, 0, 200, dx=-1.0, dy=-1.0), put("crane_hook", 2, 0, 30, dx=.6, dy=1.6, dz=7.6), put("cargo_net", 2, 0, 0, dx=.6, dy=1.6, dz=3.02)
+    put("drill_pipe_stack", 0, 1, 0, dx=.2, dy=-2.2), put("amber_tank", 2, 1, 200, dx=.4, dy=1.2)
+    P.light("SPOT", (-1, -.4, 5.6), 2600, (1, .86, .66), .5, (6, 6, .5), 100), P.light("POINT", (11.8, 7.8, 2.3), 40, WARM, .2), P.light("POINT", (4, 4, -5), 500, (1, .45, .12), 1.5)
+    P.light("AREA", (5, 14, 9), 900, (.4, .7, 1), 6, (5, 4, 0)), P.light("POINT", (12.0, 3.6, 3.6), 30, (1, .2, .1), .1), P.light("POINT", (6.5, 3.6, 5.5), 60, COLD, .3)
+
+
+def quarters():
+    """Three cells by two, dressed only with ready-made groups."""
+    shell(3, 2, ["floor_plate", "floor_concrete"], ["ceiling_light", "ceiling_plain"], {(1, 1, N): "wall_vent", (2, 1, E): "wall_doorway"})
+    n = 1.6
+    put("set_bunk_a", 0, 1, S, dx=.2, dy=n), put("set_bunk_b", 0, 0, E, dx=-n, dy=.9), put("set_notices_a", 1, 1, S, dx=.1, dy=n, dz=1.5), put("set_tea_c", 2, 1, S, dx=-.3, dy=n)
+    put("set_tea_a", 1, 1, 30, dx=-.7, dy=-1.4), put("set_drying_a", 1, 0, 100, dx=-1.0, dy=.6), put("set_luggage_a", 1, 1, 160, dx=1.0, dy=.9), put("set_cables_a", 1, 1, S, dy=n, dz=3.1), put("set_cables_a", 0, 1, S, dy=n, dz=3.1)
+    put("set_drying_b", 1, 0, 0, dx=0, dy=-n)
+    P.light("AREA", (0, 3.4, 3.5), 110, WARM, .8, (0, 4, 0)), P.light("AREA", (8, 3, 3.5), 100, WARM, .8, (8, 4, 0)), P.light("POINT", (3.6, 2.9, 1.6), 10, WARM, .1), P.light("POINT", (7.6, 1.2, .9), 8, (1, .45, .2), .2), P.light("POINT", (4, -.6, 2.9), 25, COLD, .3)
+
+
+def store():
+    shell(3, 2, ["floor_concrete"], ["ceiling_open", "ceiling_light"], {(1, 1, N): "wall_breached", (2, 1, E): "wall_doorway"})
+    n = 1.6
+    put("set_bench_a", 0, 1, S, dx=.1, dy=n), put("set_tools_a", 0, 1, E, dx=-n, dy=.2, dz=1.7), put("set_pipes_a", 2, 1, S, dy=n), put("set_fall_a", 1, 1, S, dx=.2, dy=n)
+    put("set_pipes_b", 0, 0, 0, dy=1.2, dz=3.62), put("set_pipes_b", 1, 0, 0, dy=1.2, dz=3.62), put("set_crates_a", 2, 1, -120, dx=.2, dy=-1.3), put("set_rubble_a", 1, 1, S, dx=1.8, dy=n), put("set_rubble_c", 2, 1, S, dx=n, dy=n)
+    put("set_cables_c", 0, 1, 140, dx=1.7, dy=-1.2), put("set_crates_b", 0, 0, 70, dx=-.9, dy=.9), put("set_tools_b", 0, 0, E, dx=-n, dy=1.3)
+    P.light("AREA", (0, 3.6, 3.5), 120, WARM, .8, (0, 4, 0)), P.light("POINT", (.5, 5.2, 1.7), 9, WARM, .1), P.light("POINT", (5.2, 4.6, 1.9), 22, COLD, .2), P.light("AREA", (8, 2.5, 3.5), 90, WARM, .8, (8, 4, 0)), P.light("POINT", (4, -.4, 2.8), 25, COLD, .3), P.light("POINT", (4, 7.4, 2.2), 60, (.5, .7, 1), .4)
+
+
+def grotto():
+    """A bare cave box: rough planes and nothing else but the rock groups."""
+    import bpy
+    ground("mat_rock", -2, -2, 10, 7, 0, .06)
+    for loc, rx, rz in (((4, 6, 2), 90, 0), ((-1, 2, 2), 90, 90), ((9, 2, 2), 90, -90), ((4, 2, 4), 180, 0)):
+        before = set(bpy.data.objects)
+        ground("mat_rock", -6, -5, 6, 5, 0, .07)
+        o = (set(bpy.data.objects) - before).pop()
+        o.location, o.rotation_euler = loc, (math.radians(rx), 0, math.radians(rz))
+    put("set_shelf_b", 0, 0, S, dx=2.2, dy=5.95), put("set_shelf_a", 0, 0, E, dx=-.95, dy=2.6), put("set_stone_a", 0, 0, 20, dx=5.0, dy=3.6, dz=4), put("set_stone_b", 0, 0, -20, dx=5.0, dy=3.6), put("set_stone_c", 0, 0, 0, dx=6.9, dy=4.7), put("set_roots_a", 0, 0, S, dx=4.9, dy=5.9, dz=4), put("set_crystals_a", 0, 0, 200, dx=7.9, dy=2.3), put("set_crystals_c", 0, 0, 160, dx=.6, dy=4.9)
+    put("set_rubble_b", 0, 0, S, dx=6.6, dy=5.95), put("set_crystals_b", 0, 0, W, dx=8.9, dy=3.8, dz=1.9), put("set_shrine_b", 0, 0, 170, dx=2.4, dy=2.6), put("set_roots_b", 0, 0, 0, dx=1.6, dy=3.4, dz=4), put("set_roots_c", 0, 0, 0, dx=6.4, dy=1.6)
+    P.light("POINT", (1.5, 5.3, 1.35), 25, WARM, .08), P.light("POINT", (2.6, 2.0, .5), 9, WARM, .08), P.light("POINT", (.7, 4.4, .9), 14, (1, .5, .15), .2), P.light("AREA", (7, 0, 3.6), 130, (.55, .75, 1), 2, (6, 4, .5)), P.light("POINT", (7.8, 3.2, 1.0), 14, (.6, .8, 1), .3), P.light("POINT", (4.2, 4.6, 2.9), 22, COLD, .3)
+
+
+SCENES = {"quarters": quarters, "store": store, "grotto": grotto, "rig": rig, "fever": lambda: fever(True), "healed": lambda: fever(False), "lab": lambda: cave(True), "cave": lambda: cave(False), "workshop": workshop, "bench": workshop, "washroom": washroom, "hall": hall, "mine": mine, "mine_cross": mine}
 SHOTS = {
+    "quarters": ((9.0, .2, 1.7), (1.6, 4.2, 1.1), 18, []),
+    "store": ((8.6, -1.0, 1.7), (2.2, 4.8, 1.3), 18, []),
+    "grotto": ((4.6, -1.6, 1.7), (4.0, 4.6, 1.5), 17, []),
+    "rig": ((3.2, -1.7, 1.75), (6.2, 5.6, 1.9), 17, [((5.0, 1.6), 200)]),
     "fever": ((3.0, -1.7, 1.8), (4.4, 7, 2.0), 17, [((6.6, 3.0), 200)]),
     "healed": ((3.0, -1.7, 1.8), (4.4, 7, 2.0), 17, [((6.6, 3.0), 200)]),
     "lab": ((3.2, -.9, 1.6), (4.3, 5, 1.0), 20, []),
