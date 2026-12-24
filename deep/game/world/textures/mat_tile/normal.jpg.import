@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dn487ys6alvtr"
-path="res://.godot/imported/normal.jpg-173f7be93e810a6a6830bedc93d9e6f9.ctex"
+path.s3tc="res://.godot/imported/normal.jpg-173f7be93e810a6a6830bedc93d9e6f9.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://world/textures/mat_tile/normal.jpg"
-dest_files=["res://.godot/imported/normal.jpg-173f7be93e810a6a6830bedc93d9e6f9.ctex"]
+dest_files=["res://.godot/imported/normal.jpg-173f7be93e810a6a6830bedc93d9e6f9.s3tc.ctex"]
 
 [params]
 
