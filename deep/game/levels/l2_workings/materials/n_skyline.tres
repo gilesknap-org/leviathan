@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://levels/l2_workings/textures/signs/n_skyline.webp" id="1_ep7rd"]
+
+[resource]
+albedo_texture = ExtResource("1_ep7rd")
+roughness = 0.5

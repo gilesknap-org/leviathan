@@ -4,6 +4,7 @@ import math
 import numpy as np
 
 import parts as P
+import settle
 from grid import LOWER, UPPER, node
 from solids import Mesh
 
@@ -41,13 +42,12 @@ def inward(p, by=0.35):
 
 
 def arrival(L):
-    solid(L, P.walkway([at(-135, 22, 12.03), at(-135, 18, 12.03), at(-135, 14.0, 12.03)], width=6.0, brackets=brace(3.4)), "Balcony")
+    solid(L, P.walkway([at(-135, 24.4, 11.72), at(-135, 22.6, 12.03), at(-135, 18, 12.03), at(-135, 14.0, 12.03)], width=6.0, brackets=brace(3.4)), "Balcony")
     q = [at(-135, 14.05, 12.03) + s * np.array([-math.cos(math.radians(-135)), 0, math.sin(math.radians(-135))]) for s in (-3, 0, 3)]
     m, c = Mesh(), Mesh(); P.rail_run(m, q); P.both(c, "steel", [q[0], q[2], q[2] + (0, 1, 0), q[0] + (0, 1, 0)], at(-135, 1)); solid(L, (m, c), "BalconyRail")
-    k = at(-135, 31, 12); L.piece("lift_cage", *k, yaw=-135)
-    solid(L, P.steps(at(-135, 28.2, 12.0), at(-135, 28.9, 12.16), width=2.6, rails=""), "CageStep")
+    solid(L, P.steps(at(-135, 27.8, 11.62), at(-135, 29.2, 11.79), width=2.6, rails=""), "CageStep")
     # Timber bridge across the arrival path, and its approach
-    solid(L, P.walkway([(-42, 6.62, 13.5), (-38.5, 6.62, 12.6), (-33, 6.62, 11), (-28, 6.3, 7.6), (-25.6, 6.0, 5.8)], width=1.7, plank=True, gaps=((5.5, 7.5),)), "TimberBridge")
+    solid(L, P.walkway([(-44.4, 6.1, 14.6), (-42.2, 6.62, 13.55), (-38.5, 6.62, 12.6), (-33, 6.62, 11), (-28, 6.3, 7.6), (-25.6, 5.95, 5.8), (-21.6, 4.38, 2.1)], width=2.1, plank=True, gaps=((8.0, 10.0),)), "TimberBridge")
 
 
 def yard(L):
@@ -55,8 +55,15 @@ def yard(L):
     # Boards along the arches: east on the third, west on the fourth
     solid(L, P.walkway([inward(P.rib_top(2, 1, p, 0.25)) for p in range(98, 33, -6)], width=1.6, rails="r", plank=True, gaps=((18, 21),)), "BoardsEast")
     solid(L, P.walkway([inward(P.rib_top(3, -1, p, 0.25)) for p in range(94, 33, -6)], width=1.6, rails="l", plank=True, gaps=((9, 11.5),)), "BoardsWest")
+    # A rail along the edge, open where the west boards come down
+    for a, b in ((-74, -39), (-27, -5), (5, 50)):
+        pts = []
+        for p in np.linspace(a, b, max(3, int((b - a) / 5))):
+            q = at(p, 20.6); g = settle.ground(L, q[0], 0.0, q[2]); pts.append((q[0], 0.0 if g is None else g, q[2]))
+        m, c = Mesh(), Mesh(); P.rail_run(m, pts, kick=False); [P.both(c, "steel", [u, v, np.add(v, (0, 1.05, 0)), np.add(u, (0, 1.05, 0))], np.array(u) * (1, 0, 1)) for u, v in zip(pts, pts[1:])]; solid(L, (m, c), "EdgeRail")
     # Stair from the lower ledge, under the bridge and past the arch tips
-    run = [at(-24, 20.4, -9.5), at(-22.5, 17.6, -9.5), at(-20, 15.6, -9.5)] + [at(p, 15.1, -9.5 + 9.53 * (p + 16) / 64) for p in range(-16, 49, 4)] + [at(52, 16.2, 0.03), at(55, 19.0, 0.03), at(56, 21.6, 0.05)]
+    # It ducks under the last arch before it meets the yard
+    run = [at(-24, 20.4, -9.5), at(-22.5, 17.6, -9.5), at(-20, 15.6, -9.5)] + [at(p, 15.1, -9.5 + 8.85 * (p + 16) / 60) for p in range(-16, 45, 4)] + [at(48, 15.1, -0.65), at(52, 16.2, -0.65), at(54.6, 19.3, -0.65), at(56, 22.2, 0.0)]
     solid(L, P.walkway(run, width=1.8, rails="l", brackets=brace(1.8)), "BoreStair")
     L.mesh(P.track([(33, 0, 15.4), (26, 0, 17), (18, 0, 24), (6, 0, 27.5), (-8, 0, 27), (-20, 0, 24), (-25, 0, 19)]), solid=False, name="TrackYard")
     L.mesh(P.track([(6, 0, 27.5), (13, 0, 31), (16, 0, 38), (17, -1.2, 45), (18.8, -5, 54), (20, -8.6, 63)]), solid=False, name="TrackIncline")

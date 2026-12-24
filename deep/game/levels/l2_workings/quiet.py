@@ -1,0 +1,54 @@
+"""The two quiet puzzles (docs/PUZZLES.md) and what hangs on the first: the tubs that stand on the Sump incline until the switchyard is sorted."""
+import numpy as np
+
+import crews
+import parts as P
+from dress import sign
+from solids import Mesh
+
+YARD = (39.8, 0.0, 47.0)                    # its door; -Z of -90 is east
+POST = (-1.0, 0.2, -38.0)
+
+
+def rock(L):
+    L.tunnel([(22, 0, 37), (31, 0, 42), (36, 0, 46)], radius=2.6, wet=0.3); L.chamber((36.4, 1.8, 47), (4.2, 3.2, 4.6), floor=0, wet=0.3)
+    L.tunnel([(-1, 0.2, -29), (-1.6, 0.2, -33), (-1, 0.2, -36.8)], radius=1.35, wet=0.6, flesh=0.1)
+
+
+def build(L):
+    L.puzzle("switchyard", *YARD, -90)
+    L.puzzle("post_2", *POST, 0)
+    m = Mesh()
+    sign(m, "w_switch", 23.6, 2.55, 36.2, 20); sign(m, "w_switch", 39.45, 3.2, 47.0, 90, scale=0.9); sign(m, "n_incline", 13.4, 1.5, 38.0, 10, posts=1.5)
+    k = Mesh()
+    for x in (-1.3, 1.3):
+        k.beam("wood_dark", (x, 0, 0.1), (x, 3.1, 0.1), (0.14, 0.14), grime=0.4)
+    k.beam("wood_dark", (-1.4, 3.0, 0.1), (1.4, 3.0, 0.1), (0.12, 0.12), grime=0.4); m.merge(k, (23.6, 0, 36.2), 20)
+    L.mesh(m, solid=False, name="QuietSigns")
+    L.mesh(P.track([(18, 0, 24), (20.5, 0, 31), (22.5, 0, 37.4), (31, 0, 42), (36, 0, 46.4), (39.4, 0, 47)]), solid=False, name="TrackSwitchyard")
+    # Three full tubs at the head of the incline, and the props that were on them wedged down both sides. barrier.gd takes them away.
+    yaw, slope = 188.0, 0.171; a = np.array((16.1, -0.12, 39.6)); d = np.array((0.139, -slope, 0.99)); load = Mesh(); rng = np.random.default_rng(4); side = np.array((0.99, 0, -0.139))
+    for k in range(3):
+        c = a + d * (1.1 + 2.3 * k); L.node("Node3D", c, yaw, name=f"Tub{k}", mesh="minecart_ore")
+        for row, n in enumerate((8, 7, 6, 4)):
+            for i in range(n):
+                o = (i - (n - 1) / 2) * 0.62 * (1.0 if row < 3 else 0.6)
+                if row < 3 and abs(o) < 0.8:
+                    continue
+                q = c + side * o + (0, 0.2 + row * 0.55 + (0.35 if row == 3 else 0), 0); j = rng.uniform(-0.15, 0.15, 3)
+                load.rod(["wood", "wood_dark", "wood_wet"][rng.integers(3)], q - d * 1.15 + j, q + d * 1.15 + j[::-1] * (1, 0.6, 1), 0.15, 9, grime=0.35)
+    L.mesh(load, solid=False, name="TubLoad")
+    mid = a + d * 3.4
+    L.node("Barrier", tuple(mid - (0, 0.6, 0)), yaw, name="InclineTubs", flag="puzzle_switchyard", size=(6.4, 4.8, 6.4), shown="TubLoad", prompt="PushTubs")
+    L.node("Interactable", tuple(a + (0, 1.2, -0.6)), 0, name="PushTubs", verb="Push", needs_flag="puzzle_switchyard", locked_text="Full, and coupled. The Switchyard has an engine", extra_reach=0.6)
+    L.node("ObjectiveMarker", (38.0, 1.5, 47), name="BearingSwitchyard", when_flag="l2_seen_yard", until_flag="puzzle_switchyard")
+    # Sealed while there is a fight in the yard: nothing follows anybody in here. See l2_workings.gd
+    L.node("Door", (39.3, 0, 47), -90, name="SwitchyardDoor", size=(2.3, 2.7, 0.14), slide=(2.2, 0, 0))
+    # The culvert is bolted from the Sump side, so the back stair is a way out and not a way in
+    L.mesh(P.bars((-6.3, 25.0), (-1.9, 24.4), 4.4, -9.8), solid=False, name="CulvertBars")
+    L.node("Barrier", (-4.1, -9.8, 24.7), 8, name="CulvertGate", flag="l2_culvert", size=(5.0, 4.6, 0.3), shown="CulvertBars", prompt="CulvertBolt")
+    L.node("Interactable", (-4.1, -8.4, 25.1), 188, name="CulvertBolt", verb="Draw the bolt", needs_flag="l2_fuse_sump", locked_text="Bolted on the Sump side", extra_reach=0.6)
+    # A yellow lamp across the Bore, seen from the yard long before there is a way to it
+    L.light("caged", 1.0, 2.9, -18.4, color="ffc04a", energy=4.0, reach=9, priority=1); L.light("caged", -1.4, 2.7, -34, color="ffc04a", energy=2.2, reach=6, shadow="off")
+    L.link((0, 0, 3.3), (0.1, 0.2, -19.8), both=True, kind="jump", enemies=False)
+    L.set(crews.nook, -3.0, 0.2, -30.4, 60, ground=True)
