@@ -19,6 +19,7 @@ in the music, layer synthesis with recordings from these CC0 collections:
 - 30 CC0 SFX loops, by rubberduck. https://opengameart.org/content/30-cc0-sfx-loops CC0 1.0 (as stated on the page when downloaded). Processed layers in `game/audio`.
 - 33 metal clang sounds from cast iron pans, by bart. https://opengameart.org/content/33-metal-clang-sounds-cast-iron-pans CC0 1.0 (as stated on the page when downloaded). Processed layers in `game/audio`.
 - 40 CC0 water / splash / slime SFX, by rubberduck. https://opengameart.org/content/40-cc0-water-splash-slime-sfx CC0 1.0 (as stated on the page when downloaded). Processed layers in `game/audio`.
+- 40 wet towel club/pound/hit/attack sounds, by qubodup. https://opengameart.org/content/40-wet-towel-clubpoundhitattack-sounds CC0 1.0 (as stated on the page when downloaded). Processed layers in `game/audio`.
 - 5 break, crunch impacts, by independent.nu (sound library). https://opengameart.org/content/5-break-crunch-impacts CC0 1.0 (as stated on the page when downloaded). Processed layers in `game/audio`.
 - 50 RPG sound effects, by Kenney. https://opengameart.org/content/50-rpg-sound-effects CC0 1.0 (as stated on the page when downloaded). Processed layers in `game/audio`.
 - 68 Workshop Sounds, by bart. https://opengameart.org/content/68-workshop-sounds CC0 1.0 (as stated on the page when downloaded). Processed layers in `game/audio`.

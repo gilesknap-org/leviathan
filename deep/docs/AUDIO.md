@@ -195,6 +195,25 @@ and an audio-text model's opinion. Someone with ears and headphones should go th
 
 | Name | Seconds | LUFS | Loop | Tempo | Notes |
 | --- | --- | --- | --- | --- | --- |
+| `boss_brood` | 72.0 | -17.5 | loop | 160 bpm felt in two, 4/4, 6 bars per thump, 48 bars | The Brood Mother. Running drums, a choir that never breathes in, the motif bent into a tritone. |
+| `boss_foreman` | 72.0 | -17.6 | loop | 133.33 bpm, 5/4, 4 bars per thump, 32 bars | The Foreman. Five beats, anvils, a shift horn in the second half of each phrase. |
+| `cisterns_calm` | 72.0 | -22.6 | loop | 80 bpm, 12/8, 3 bars per thump, 24 bars | Glass triplets like light off water, breath, a long way down. Motif's first phrase twice on glass, once in a warden's voice. |
+| `cisterns_combat` | 72.0 | -18.1 | loop | 80 bpm, 12/8, 3 bars per thump, 24 bars | Tribal 12/8: running toms, splashed backbeat, bowed triplets. |
+| `cisterns_tense` | 72.0 | -20.5 | loop | 80 bpm, 12/8, 3 bars per thump, 24 bars | Tuned drops and soft skin drums in triplets under a tremolo. |
+| `death_sting` | 8.5 | -19.1 |  |  | You died. The three notes, too low. |
+| `ending` | 122.0 | -21.0 |  | 80 bpm, starts on a thump | 0 s alone at the piano, 27 s she breathes and the strings enter, 54 s the tune in D major, 72 s out into the air, 99 s she looks back and dives, last note at 116 s. |
+| `engine_calm` | 72.0 | -22.5 | loop | 120 bpm, 6/4, 3 bars per thump, 24 bars | The whole motif in low strings over real chords: grief with a purpose. |
+| `engine_combat` | 72.0 | -18.0 | loop | 120 bpm, 6/4, 3 bars per thump, 24 bars | Full drums, driven strings, and the motif on top. |
+| `engine_tense` | 72.0 | -20.5 | loop | 120 bpm, 6/4, 3 bars per thump, 24 bars | The motif's first notes become a motor in the bows. |
+| `fever_calm` | 72.0 | -22.6 | loop | 93.33 bpm, 7/4, 2 bars per thump, 16 bars | Breath in, breath out, a choir that slides off its notes. The motif comes back wrong. |
+| `fever_combat` | 72.0 | -18.1 | loop | 93.33 bpm, 7/4, 2 bars per thump, 16 bars | Limping seven that never rests, wet backbeat, tritone bass. |
+| `fever_tense` | 72.0 | -20.6 | loop | 93.33 bpm, 7/4, 2 bars per thump, 16 bars | Seven beats to the bar, low bows and a wet click. |
+| `reveal` | 94.0 | -20.5 |  | 80 bpm, starts on a thump | The Eye. 18 s of almost nothing, a voice sings the whole motif at 18 s, harmony from 36 s, full bloom in D major at 54 s (put the title card there), fades from 80 s. |
 | `station_calm` | 72.0 | -22.5 | loop | 80 bpm, 4/4, 3 bars per thump, 24 bars | Dark tunnel, bowed steel, single prepared-piano notes. The motif's first three notes and no more. |
 | `station_combat` | 72.0 | -18.1 | loop | 80 bpm, 4/4, 3 bars per thump, 24 bars | Heavy halftime groove with sixteenth hands: kick, sheet steel, growling bass, bow stabs. |
 | `station_tense` | 72.0 | -20.5 | loop | 80 bpm, 4/4, 3 bars per thump, 24 bars | A muted low string ticks 3-3-2; tremolo gathers over it. |
+| `title` | 90.0 | -21.1 | loop | 80 bpm, 10 thumps | Main menu. Piano, breath, low strings; something answers once, very far off. |
+| `victory_sting` | 10.0 | -19.0 |  |  | After a boss or a level. The tune's last turn, home to D. |
+| `workings_calm` | 72.0 | -22.6 | loop | 106.67 bpm, 4/4, 4 bars per thump, 32 bars | A stamping mill far down the bore, bolts in the piano, everything leaning on E flat. The motif gets four notes. |
+| `workings_combat` | 72.0 | -18.1 | loop | 106.67 bpm, 4/4, 4 bars per thump, 32 bars | Driving machine groove: iron pans, anvil backbeat, growling sixteenths. |
+| `workings_tense` | 72.0 | -20.6 | loop | 106.67 bpm, 4/4, 4 bars per thump, 32 bars | Bows chug in eighths; struck iron counts in fives against them. |

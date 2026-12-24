@@ -65,7 +65,7 @@ def amb_storm(r):
     gust = slow(r, .16, .25, 1)[:, None]
     s.lay(bed(r, lambda r: bp(noise(r, -1.2), 160, 900)) * gust, -29)
     s.lay(bed(r, lambda r: bp(noise(r, -.4), 1800, 9500)) * (.6 + .4 * slow(r, .2, 0, 1)[:, None]), -29)
-    s.lay(np.stack([seam(crackle(r, LEN + 1, 260, 1200, 8000, 5, .0012), LEN, 1) for _ in range(2)], 1), -31, room=.2)
+    s.lay(np.stack([seam(crackle(r, LEN + 1, 420, 1200, 8000, 4, .0010, 0), LEN, 1) for _ in range(2)], 1), -31, room=.2)
     whistle = [ring3(sweep(r.normal(0, .3, n_(LEN)), 420 + 260 * slow(r, .2, 0, 1), 9, "band"), lambda x: x) * slow(r, .15, -.6, 1).clip(0) for _ in range(2)]
     s.lay(np.stack(whistle, 1), -42, hall=.5)
     far(r, s, lambda r, k: lp(src(["beach-ocean-waves/wave_0{}_cc0-18363__jasinski__alkaibeach".format(1 + k % 4)][0]), 1800), 10, -34, {"cave": .5})
@@ -89,7 +89,7 @@ def amb_station(r):
         h += a * np.sin(TAU * 50 * k * t + k) * slow(r, .12, .5, 1)
     s.lay(np.stack([h, np.roll(h, 331)], 1), -40)
     far(r, s, drip, 19, -36, {"tunnel": .5, "hall": .25})
-    far(r, s, lambda r, k: mix((tick(r, r.uniform(1500, 2800), .06, .04), 1), (clunk(r, r.uniform(500, 900), .1, .05), .4)), 13, -42, {"tunnel": .9})
+    far(r, s, lambda r, k: semis(src(METAL + "tools_{:02}".format(1 + k % 12)), -4), 11, -46, {"tunnel": .9})
     far(r, s, lambda r, k: metal_groan(r, k % 5), 5, -35, {"hall": .7}, cut=1500)
     far(r, s, lambda r, k: distant_knock(r, k), 2, -38, {"hall": .6})
     far(r, s, lambda r, k: hp(hum(r, r.uniform(.15, .5), 100, 2), 300) * 1.0, 8, -46, {"tunnel": .7}, sides=.4)

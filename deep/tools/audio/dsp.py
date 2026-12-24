@@ -713,7 +713,7 @@ def thump(r, f0=140, f1=45, sec=.25, t60=.25, drop=.03, click=.0):
     return x + click * white(sec, r) * np.exp(-t / .002)
 
 
-def crackle(r, sec, density, lo=800, hi=9000, power=3.0, body=.0015):
+def crackle(r, sec, density, lo=800, hi=9000, power=3.0, body=.0015, tone=1.4):
     """Sparse random clicks, each through its own resonance."""
     n = n_(sec)
     out = np.zeros(n + 4000)
@@ -723,7 +723,7 @@ def crackle(r, sec, density, lo=800, hi=9000, power=3.0, body=.0015):
         d = max(.5, dens[min(399, int(t / sec * 400))])
         f = np.exp(r.uniform(np.log(lo), np.log(hi)))
         m = int(SR * body * r.uniform(1, 6))
-        g = r.normal(0, 1, m) * np.exp(-np.arange(m) / (m / 5)) + 1.4 * np.sin(TAU * f * np.arange(m) / SR) * np.exp(-np.arange(m) / (m / 4))
+        g = r.normal(0, 1, m) * np.exp(-np.arange(m) / (m / 5)) + tone * np.sin(TAU * f * np.arange(m) / SR) * np.exp(-np.arange(m) / (m / 4))
         i = int(t * SR)
         out[i:i + m] += g * r.random() ** power
         t += r.exponential(1 / d)
