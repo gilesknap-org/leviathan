@@ -1,0 +1,33 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_ibu22"]
+[ext_resource type="Texture2D" path="res://world/textures/concrete/albedo.webp" id="2_6yv63"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_fekyp"]
+[ext_resource type="Texture2D" path="res://world/textures/concrete/nrh.webp" id="4_2fljs"]
+
+[resource]
+resource_name = "leather"
+render_priority = 0
+shader = ExtResource("1_ibu22")
+shader_parameter/albedo_map = ExtResource("2_6yv63")
+shader_parameter/nrh_map = ExtResource("4_2fljs")
+shader_parameter/noise = ExtResource("3_fekyp")
+shader_parameter/tint = Color(0.2901961, 0.2, 0.13333334, 1)
+shader_parameter/albedo_mix = null
+shader_parameter/scale = null
+shader_parameter/relief = null
+shader_parameter/metallic = null
+shader_parameter/roughness = 0.55
+shader_parameter/rough_map = null
+shader_parameter/wear = 0.4
+shader_parameter/under = Color(0.47843137, 0.3529412, 0.23529412, 1)
+shader_parameter/under_metal = 0.0
+shader_parameter/chips = 0.0
+shader_parameter/grime = null
+shader_parameter/grime_color = null
+shader_parameter/streaks = null
+shader_parameter/wetness = null
+shader_parameter/tile = null
+shader_parameter/grout = null
+shader_parameter/local_space = null
+shader_parameter/no_colors = null

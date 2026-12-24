@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://world/textures/signs/poster_down.webp" id="1_ojwsm"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="2_3od8g"]
+
+[resource]
+resource_name = "poster_down"
+albedo_texture = ExtResource("1_ojwsm")
+roughness = 0.5
+roughness_texture = ExtResource("2_3od8g")

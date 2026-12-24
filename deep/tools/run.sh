@@ -7,6 +7,10 @@
 #   run.sh render <godot args...>        real renderer on a hidden display
 #   run.sh shot <scene> <out.png> [k=v]  screenshot; see game/tests/shot.gd
 #   run.sh blender <script.py> [args...] background Blender
+#   run.sh film [k=v ...]               play and save frames; see game/tests/film.gd
+#   run.sh bake <scene>                  bake and save a level's navigation
+#   run.sh check                         compile every script
+#   run.sh balance [k=v ...]             bot fights and a report; see game/tests/balance.gd
 #   run.sh test [names...]               headless checks
 set -euo pipefail
 here=$(cd -- "$(dirname -- "$0")" && pwd)
@@ -17,20 +21,23 @@ limit=${LIMIT:-600}
 locks=${XDG_RUNTIME_DIR:-/tmp}/deep-locks
 mkdir -p "$locks"
 size=${SIZE:-1600x900}
+tree="$locks/$(printf %s "$game" | cksum | cut -d' ' -f1)"
 
-# Take one of three slots.
+# Take one of three slots. Blender may only have two, so a long artwork job
+# never keeps a build or a test waiting.
 slot() {
 	while true; do
-		for i in 1 2 3; do
+		for i in ${1:-3 2 1}; do
 			exec 9>"$locks/slot$i"
 			flock -n 9 && return
 		done
 		sleep 1
 	done
 }
-# Imports write .godot, so nothing else may read it meanwhile.
-shared() { exec 8>"$locks/import"; flock -s 8; }
-exclusive() { exec 8>"$locks/import"; flock -x 8; }
+# Imports write this checkout's .godot, so nothing else may read it meanwhile.
+# Everyone passes the gate, so a waiting import is next instead of last.
+shared() { exec 7>"$tree.gate"; flock -x 7; exec 8>"$tree.import"; flock -s 8; exec 7>&-; }
+exclusive() { exec 7>"$tree.gate"; flock -x 7; exec 8>"$tree.import"; flock -x 8; exec 7>&-; }
 hidden() {
 	timeout "$limit" xvfb-run -a -s "-screen 0 2560x1440x24" "$godot" --path "$game" \
 		--audio-driver Dummy --resolution "$size" "$@" 2> >(grep -vE 'xic|display_server_x11' >&2)
@@ -42,7 +49,11 @@ case $cmd in
 	headless) shared; slot; timeout "$limit" "$godot" --headless --path "$game" "$@" ;;
 	render) shared; slot; hidden "$@" ;;
 	shot) shared; slot; hidden --script res://tests/shot.gd -- "$@" ;;
-	blender) slot; script=$1; shift; timeout "$limit" "$blender" --background --factory-startup \
+	bake) shared; slot; timeout "$limit" "$godot" --headless --path "$game" --script res://tests/bake.gd -- "$@" ;;
+	film) shared; slot; hidden --script res://tests/film.gd -- "$@" ;;
+	check) shared; slot; timeout "$limit" "$godot" --headless --path "$game" --script res://tests/check.gd ;;
+	balance) shared; slot; timeout "${LIMIT:-3600}" "$godot" --headless --fixed-fps 60 --path "$game" --script res://tests/balance.gd -- "$@" ;;
+	blender) slot "1 2"; script=$1; shift; timeout "$limit" "$blender" --background --factory-startup \
 		--python-exit-code 1 --python "$script" -- "$@" ;;
 	test) shared; slot; timeout "$limit" "$godot" --headless --path "$game" --script res://tests/run_all.gd -- "$@" ;;
 	*) echo "unknown command $cmd" >&2; exit 2 ;;

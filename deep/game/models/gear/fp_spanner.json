@@ -1,0 +1,52 @@
+{
+ "id": "fp_spanner",
+ "fps": 30,
+ "clips": {
+  "idle": {
+   "length": 4.0,
+   "loop": true
+  },
+  "swing_a": {
+   "length": 0.6333,
+   "loop": false,
+   "contact": 0.215
+  },
+  "swing_b": {
+   "length": 0.6333,
+   "loop": false,
+   "contact": 0.225
+  },
+  "heavy": {
+   "length": 1.0667,
+   "loop": false,
+   "charge_hold": 0.42,
+   "contact": 0.53
+  },
+  "shove": {
+   "length": 0.6,
+   "loop": false,
+   "contact": 0.2
+  },
+  "draw": {
+   "length": 0.5,
+   "loop": false,
+   "ready": 0.34
+  },
+  "holster": {
+   "length": 0.3333,
+   "loop": false
+  },
+  "sprint": {
+   "length": 0.6667,
+   "loop": true
+  },
+  "inspect": {
+   "length": 3.2,
+   "loop": false
+  }
+ },
+ "nodes": {
+  "muzzle": "weapon"
+ },
+ "tris": 21408
+}

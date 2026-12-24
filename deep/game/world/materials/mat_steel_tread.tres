@@ -1,0 +1,25 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/kit.gdshader" id="1_r6ihu"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_steel_tread/albedo.jpg" id="2_0u56x"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_mofjw"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_steel_tread/normal.jpg" id="4_vs55y"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_steel_tread/orm.jpg" id="5_044wy"]
+
+[resource]
+resource_name = "mat_steel_tread"
+render_priority = 0
+shader = ExtResource("1_r6ihu")
+shader_parameter/albedo_map = ExtResource("2_0u56x")
+shader_parameter/normal_map = ExtResource("4_vs55y")
+shader_parameter/orm_map = ExtResource("5_044wy")
+shader_parameter/noise = ExtResource("3_mofjw")
+shader_parameter/paint = null
+shader_parameter/mean = null
+shader_parameter/repaint = null
+shader_parameter/brightness = null
+shader_parameter/wear = 0.8
+shader_parameter/grime = null
+shader_parameter/streaks = null
+shader_parameter/wetness = null
+shader_parameter/bare_color = null

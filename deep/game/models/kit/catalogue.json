@@ -1,0 +1,2813 @@
+{
+ "beam": {
+  "use": "Riveted plate girder, 4 m. Rotate 90 for the other way.",
+  "size": [
+   4.0,
+   0.41,
+   0.3
+  ],
+  "tris": 704,
+  "materials": [
+   "mat_steel_painted_teal"
+  ],
+  "origin": "cell centre; beam runs along X at 3.4 to 3.8 m",
+  "sockets": "spans pillar to pillar over one cell",
+  "yaw": 25,
+  "min": [
+   -2.0,
+   3.39,
+   -0.15
+  ],
+  "max": [
+   2.0,
+   3.8,
+   0.15
+  ],
+  "nodes": [
+   "beam"
+  ]
+ },
+ "bore_head": {
+  "use": "The business end: a stepped cone of picks 3.4 m across, still wet.",
+  "size": [
+   3.79,
+   3.5,
+   3.86
+  ],
+  "tris": 3242,
+  "materials": [
+   "mat_brass",
+   "mat_rust",
+   "mat_steel_bare",
+   "mat_steel_painted_grey"
+  ],
+  "origin": "axis, at the top flange; points down 3.6 m",
+  "sockets": "under bore_shaft; node `cones` turn; marker `tip`",
+  "yaw": 30,
+  "min": [
+   -1.89,
+   -3.5,
+   -1.93
+  ],
+  "max": [
+   1.89,
+   0.0,
+   1.93
+  ],
+  "nodes": [
+   "bore_head",
+   "cones",
+   "tip"
+  ]
+ },
+ "bore_shaft": {
+  "use": "Length of Halden's great bore: a riveted shaft with a screw blade round it.",
+  "size": [
+   2.1,
+   4.12,
+   2.1
+  ],
+  "tris": 1224,
+  "materials": [
+   "mat_rust",
+   "mat_steel_bare"
+  ],
+  "origin": "axis, lower end; 4 m long, blades 2.1 m across",
+  "sockets": "stack at 4 m; one full turn per length, so the blades join. Spin about Y. No collision on the blades: core 0.75 m",
+  "yaw": 30,
+  "min": [
+   -1.05,
+   -0.06,
+   -1.05
+  ],
+  "max": [
+   1.05,
+   4.06,
+   1.05
+  ],
+  "nodes": [
+   "bore_shaft"
+  ]
+ },
+ "bridge_broken": {
+  "use": "The same bridge snapped off half way: splintered boards, bent girders, trailing wires.",
+  "size": [
+   3.63,
+   2.95,
+   2.97
+  ],
+  "tris": 2376,
+  "materials": [
+   "mat_rust",
+   "mat_steel_bare",
+   "mat_timber"
+  ],
+  "origin": "cell centre, deck at y = 0",
+  "sockets": "sound at +Z, broken off at about z = -0.3; gap to the next broken span (turned 180) is 3.4 m: too far to walk, a jump or grapple",
+  "yaw": 215,
+  "min": [
+   -1.82,
+   -1.9,
+   -0.95
+  ],
+  "max": [
+   1.82,
+   1.05,
+   2.02
+  ],
+  "nodes": [
+   "bridge_broken"
+  ]
+ },
+ "bridge_span": {
+  "use": "Timber-decked girder bridge, 4 x 3 m, wire rails on steel posts.",
+  "size": [
+   3.06,
+   1.74,
+   4.04
+  ],
+  "tris": 3172,
+  "materials": [
+   "mat_hazard",
+   "mat_rust",
+   "mat_steel_bare",
+   "mat_timber"
+  ],
+  "origin": "cell centre, deck at y = 0",
+  "sockets": "3 m wide; joins bridge_span end to end at the cell edge",
+  "yaw": 215,
+  "min": [
+   -1.53,
+   -0.64,
+   -2.02
+  ],
+  "max": [
+   1.53,
+   1.1,
+   2.02
+  ],
+  "nodes": [
+   "bridge_span"
+  ]
+ },
+ "cartilage_arch": {
+  "use": "Three pale ribs with skin stretched between them, 4 m wide and 4 m high.",
+  "size": [
+   4.29,
+   4.15,
+   1.52
+  ],
+  "tris": 1290,
+  "materials": [
+   "mat_cartilage",
+   "mat_membrane"
+  ],
+  "origin": "floor centre, in the plane of the middle rib",
+  "sockets": "clear 3.1 x 3.4 m; repeat every 2 m or 4 m along a passage; pairs with vessel_tunnel and fold_wall",
+  "yaw": 25,
+  "min": [
+   -2.14,
+   -0.06,
+   -0.76
+  ],
+  "max": [
+   2.14,
+   4.09,
+   0.76
+  ],
+  "nodes": [
+   "cartilage_arch"
+  ]
+ },
+ "cartilage_arch_large": {
+  "use": "Great rib, 8.6 m wide and 8 m high, knuckled like a spine at the crown.",
+  "size": [
+   9.77,
+   8.63,
+   1.04
+  ],
+  "tris": 1366,
+  "materials": [
+   "mat_cartilage"
+  ],
+  "origin": "floor centre, in the plane of the rib",
+  "sockets": "clear 7 x 7 m; space them 3 to 4 m apart down the breathing hall",
+  "yaw": 25,
+  "min": [
+   -4.89,
+   -0.06,
+   -0.52
+  ],
+  "max": [
+   4.89,
+   8.57,
+   0.52
+  ],
+  "nodes": [
+   "cartilage_arch_large"
+  ]
+ },
+ "catwalk_corner": {
+  "use": "Quarter turn, open at -Z and +X.",
+  "size": [
+   3.0,
+   1.28,
+   3.0
+  ],
+  "tris": 1676,
+  "materials": [
+   "mat_grating",
+   "mat_hazard",
+   "mat_steel_bare",
+   "mat_steel_painted_teal"
+  ],
+  "origin": "cell centre, deck at y = 0: place at any height",
+  "sockets": "deck 2 m wide, rails 1.1 m; ends meet at the cell edge",
+  "yaw": 205,
+  "min": [
+   -1.0,
+   -0.16,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   1.12,
+   1.0
+  ],
+  "nodes": [
+   "catwalk_corner"
+  ]
+ },
+ "catwalk_end": {
+  "use": "Dead end platform: open at -Z, railed on three sides.",
+  "size": [
+   2.0,
+   1.28,
+   3.0
+  ],
+  "tris": 1282,
+  "materials": [
+   "mat_grating",
+   "mat_hazard",
+   "mat_steel_bare",
+   "mat_steel_painted_teal"
+  ],
+  "origin": "cell centre, deck at y = 0: place at any height",
+  "sockets": "deck 2 m wide, rails 1.1 m; ends meet at the cell edge",
+  "yaw": 205,
+  "min": [
+   -1.0,
+   -0.16,
+   -2.0
+  ],
+  "max": [
+   1.0,
+   1.12,
+   1.0
+  ],
+  "nodes": [
+   "catwalk_end"
+  ]
+ },
+ "catwalk_stairs": {
+  "use": "Open steel stair, one storey, with a landing at the top. Use between floors or catwalk levels.",
+  "size": [
+   2.0,
+   5.37,
+   8.12
+  ],
+  "tris": 2936,
+  "materials": [
+   "mat_grating",
+   "mat_hazard",
+   "mat_steel_bare",
+   "mat_steel_painted_teal"
+  ],
+  "origin": "centre of the lower cell at the lower deck; climbs 4 m toward -Z over two cells",
+  "sockets": "foot at z = +2, head at z = -6; collision is a 33.7 degree ramp",
+  "yaw": 205,
+  "min": [
+   -1.0,
+   -0.25,
+   -6.0
+  ],
+  "max": [
+   1.0,
+   5.12,
+   2.12
+  ],
+  "nodes": [
+   "catwalk_stairs"
+  ]
+ },
+ "catwalk_straight": {
+  "use": "Grating walkway along Z with rails both sides.",
+  "size": [
+   2.0,
+   1.28,
+   4.0
+  ],
+  "tris": 1356,
+  "materials": [
+   "mat_grating",
+   "mat_hazard",
+   "mat_steel_bare",
+   "mat_steel_painted_teal"
+  ],
+  "origin": "cell centre, deck at y = 0: place at any height",
+  "sockets": "deck 2 m wide, rails 1.1 m; ends meet at the cell edge",
+  "yaw": 205,
+  "min": [
+   -1.0,
+   -0.16,
+   -2.0
+  ],
+  "max": [
+   1.0,
+   1.12,
+   2.0
+  ],
+  "nodes": [
+   "catwalk_straight"
+  ]
+ },
+ "catwalk_straight_open": {
+  "use": "Straight walkway, rail on the -X side only: against a wall, or for a jump.",
+  "size": [
+   2.0,
+   1.28,
+   4.0
+  ],
+  "tris": 1142,
+  "materials": [
+   "mat_grating",
+   "mat_hazard",
+   "mat_steel_bare",
+   "mat_steel_painted_teal"
+  ],
+  "origin": "cell centre, deck at y = 0: place at any height",
+  "sockets": "deck 2 m wide, rails 1.1 m; ends meet at the cell edge",
+  "yaw": 205,
+  "min": [
+   -1.0,
+   -0.16,
+   -2.0
+  ],
+  "max": [
+   1.0,
+   1.12,
+   2.0
+  ],
+  "nodes": [
+   "catwalk_straight_open"
+  ]
+ },
+ "catwalk_t": {
+  "use": "T junction: open at -Z, +Z and +X.",
+  "size": [
+   3.0,
+   1.28,
+   4.0
+  ],
+  "tris": 1898,
+  "materials": [
+   "mat_grating",
+   "mat_hazard",
+   "mat_steel_bare",
+   "mat_steel_painted_teal"
+  ],
+  "origin": "cell centre, deck at y = 0: place at any height",
+  "sockets": "deck 2 m wide, rails 1.1 m; ends meet at the cell edge",
+  "yaw": 205,
+  "min": [
+   -1.0,
+   -0.16,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   1.12,
+   2.0
+  ],
+  "nodes": [
+   "catwalk_t"
+  ]
+ },
+ "ceiling_light": {
+  "use": "Cast ceiling with a recessed strip-light trough. Node `tube` is the emissive part: hide it or swap its material to kill the light.",
+  "size": [
+   4.0,
+   0.36,
+   4.0
+  ],
+  "tris": 736,
+  "materials": [
+   "mat_concrete",
+   "mat_emissive_warm",
+   "mat_steel_bare",
+   "mat_steel_painted_cream"
+  ],
+  "origin": "cell centre at floor level; underside at 3.7 m, structure down to 3.45 m",
+  "sockets": "light at marker `light`, 3.5 m",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   3.49,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   3.85,
+   2.0
+  ],
+  "nodes": [
+   "ceiling_light",
+   "tube",
+   "light"
+  ]
+ },
+ "ceiling_open": {
+  "use": "Open ceiling: girders, a square duct, pipes and a cable tray under a dark slab.",
+  "size": [
+   4.0,
+   0.81,
+   4.0
+  ],
+  "tris": 1358,
+  "materials": [
+   "mat_brass",
+   "mat_concrete",
+   "mat_rubber",
+   "mat_rust",
+   "mat_steel_bare",
+   "mat_steel_painted_grey",
+   "mat_steel_painted_teal"
+  ],
+  "origin": "cell centre at floor level; underside at 3.7 m, structure down to 3.45 m",
+  "sockets": "",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   3.04,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   3.85,
+   2.0
+  ],
+  "nodes": [
+   "ceiling_open"
+  ]
+ },
+ "ceiling_plain": {
+  "use": "Plain cast ceiling with two downstand beams.",
+  "size": [
+   4.0,
+   0.36,
+   4.0
+  ],
+  "tris": 240,
+  "materials": [
+   "mat_concrete",
+   "mat_steel_bare"
+  ],
+  "origin": "cell centre at floor level; underside at 3.7 m, structure down to 3.45 m",
+  "sockets": "",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   3.49,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   3.85,
+   2.0
+  ],
+  "nodes": [
+   "ceiling_plain"
+  ]
+ },
+ "corridor_bulkhead": {
+  "use": "Partition across a corridor with a 2 x 2.6 m doorway, 0.3 m thick. Takes door_bulkhead.",
+  "size": [
+   3.32,
+   3.19,
+   0.33
+  ],
+  "tris": 868,
+  "materials": [
+   "mat_hazard",
+   "mat_steel_bare",
+   "mat_steel_painted_grey"
+  ],
+  "origin": "floor centre, on the grid line between two corridor cells",
+  "sockets": "clear 2.0 x 2.6 m; door_bulkhead at the same origin",
+  "yaw": 205,
+  "min": [
+   -1.66,
+   0.0,
+   -0.17
+  ],
+  "max": [
+   1.66,
+   3.19,
+   0.17
+  ],
+  "nodes": [
+   "corridor_bulkhead"
+  ]
+ },
+ "corridor_corner": {
+  "use": "Quarter turn: open at -Z and +X.",
+  "size": [
+   4.0,
+   4.0,
+   4.0
+  ],
+  "tris": 2676,
+  "materials": [
+   "mat_concrete",
+   "mat_hazard",
+   "mat_steel_bare",
+   "mat_steel_painted_cream",
+   "mat_steel_painted_teal",
+   "mat_steel_tread"
+  ],
+  "origin": "cell centre",
+  "sockets": "open ends: corridor profile 2.96 x 3.03 m clear",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.15,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   3.85,
+   2.0
+  ],
+  "nodes": [
+   "corridor_corner"
+  ]
+ },
+ "corridor_cross": {
+  "use": "Crossing, open on all four sides.",
+  "size": [
+   4.0,
+   4.0,
+   4.0
+  ],
+  "tris": 2504,
+  "materials": [
+   "mat_concrete",
+   "mat_hazard",
+   "mat_steel_bare",
+   "mat_steel_painted_cream",
+   "mat_steel_painted_teal",
+   "mat_steel_tread"
+  ],
+  "origin": "cell centre",
+  "sockets": "open ends: corridor profile 2.96 x 3.03 m clear",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.15,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   3.85,
+   2.0
+  ],
+  "nodes": [
+   "corridor_cross"
+  ]
+ },
+ "corridor_end": {
+  "use": "Dead end: open at -Z only, a manifold wheel on the far wall.",
+  "size": [
+   4.0,
+   4.0,
+   4.0
+  ],
+  "tris": 3498,
+  "materials": [
+   "mat_brass",
+   "mat_concrete",
+   "mat_rust",
+   "mat_steel_bare",
+   "mat_steel_painted_cream",
+   "mat_steel_painted_red",
+   "mat_steel_painted_teal",
+   "mat_steel_tread"
+  ],
+  "origin": "cell centre",
+  "sockets": "open ends: corridor profile 2.96 x 3.03 m clear",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.15,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   3.85,
+   2.0
+  ],
+  "nodes": [
+   "corridor_end"
+  ]
+ },
+ "corridor_ramp": {
+  "use": "Enclosed cleated ramp up one storey, for carts.",
+  "size": [
+   4.0,
+   8.0,
+   8.0
+  ],
+  "tris": 6168,
+  "materials": [
+   "mat_concrete",
+   "mat_steel_bare",
+   "mat_steel_painted_cream",
+   "mat_steel_painted_teal",
+   "mat_steel_tread"
+  ],
+  "origin": "centre of the lower cell; climbs 4 m toward -Z over two cells (27.8 degrees)",
+  "sockets": "open ends: corridor profile 2.96 x 3.03 m clear",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.15,
+   -6.0
+  ],
+  "max": [
+   2.0,
+   7.85,
+   2.0
+  ],
+  "nodes": [
+   "corridor_ramp"
+  ]
+ },
+ "corridor_stairs": {
+  "use": "Enclosed stair up one storey. Collision is a smooth ramp.",
+  "size": [
+   4.0,
+   8.0,
+   8.0
+  ],
+  "tris": 5730,
+  "materials": [
+   "mat_brass",
+   "mat_concrete",
+   "mat_hazard",
+   "mat_steel_bare",
+   "mat_steel_painted_cream",
+   "mat_steel_painted_teal",
+   "mat_steel_tread"
+  ],
+  "origin": "centre of the lower cell; climbs 4 m toward -Z over two cells (27.8 degrees)",
+  "sockets": "open ends: corridor profile 2.96 x 3.03 m clear",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.15,
+   -6.0
+  ],
+  "max": [
+   2.0,
+   7.85,
+   2.0
+  ],
+  "nodes": [
+   "corridor_stairs"
+  ]
+ },
+ "corridor_straight": {
+  "use": "Basic 4 m run, lit. Node `tube` is the lamp, marker `light` is where the OmniLight goes.",
+  "size": [
+   4.0,
+   4.0,
+   4.0
+  ],
+  "tris": 3364,
+  "materials": [
+   "mat_concrete",
+   "mat_emissive_warm",
+   "mat_grating",
+   "mat_rubber",
+   "mat_steel_bare",
+   "mat_steel_painted_cream",
+   "mat_steel_painted_grey",
+   "mat_steel_painted_teal",
+   "mat_steel_tread"
+  ],
+  "origin": "cell centre",
+  "sockets": "open ends: corridor profile 2.96 x 3.03 m clear",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.15,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   3.85,
+   2.0
+  ],
+  "nodes": [
+   "corridor_straight",
+   "tube",
+   "light"
+  ]
+ },
+ "corridor_straight_pipes": {
+  "use": "4 m run, unlit, with shoulder pipes, a junction box and a cable drop.",
+  "size": [
+   4.0,
+   4.0,
+   4.0
+  ],
+  "tris": 3990,
+  "materials": [
+   "mat_brass",
+   "mat_concrete",
+   "mat_emissive_red",
+   "mat_grating",
+   "mat_rubber",
+   "mat_rust",
+   "mat_steel_bare",
+   "mat_steel_painted_cream",
+   "mat_steel_painted_grey",
+   "mat_steel_painted_teal",
+   "mat_steel_tread"
+  ],
+  "origin": "cell centre",
+  "sockets": "open ends: corridor profile 2.96 x 3.03 m clear",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.15,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   3.85,
+   2.0
+  ],
+  "nodes": [
+   "corridor_straight_pipes"
+  ]
+ },
+ "corridor_t": {
+  "use": "T junction: open at -Z, +Z and +X.",
+  "size": [
+   4.0,
+   4.0,
+   4.0
+  ],
+  "tris": 2494,
+  "materials": [
+   "mat_concrete",
+   "mat_hazard",
+   "mat_steel_bare",
+   "mat_steel_painted_cream",
+   "mat_steel_painted_teal",
+   "mat_steel_tread"
+  ],
+  "origin": "cell centre",
+  "sockets": "open ends: corridor profile 2.96 x 3.03 m clear",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.15,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   3.85,
+   2.0
+  ],
+  "nodes": [
+   "corridor_t"
+  ]
+ },
+ "door_blast": {
+  "use": "Heavy hinged blast door, 3.4 x 3.05 m clear, for wall_doorway_big. Rotate leaf_l and leaf_r about Y.",
+  "size": [
+   3.66,
+   3.22,
+   0.54
+  ],
+  "tris": 5453,
+  "materials": [
+   "mat_brass",
+   "mat_hazard",
+   "mat_steel_bare",
+   "mat_steel_painted_grey",
+   "mat_steel_tread"
+  ],
+  "origin": "floor centre of the opening",
+  "sockets": "leaves hinge at x = -1.76 / +1.76; swing toward -Z by up to 100 degrees",
+  "yaw": 25,
+  "min": [
+   -1.83,
+   -0.02,
+   -0.29
+  ],
+  "max": [
+   1.83,
+   3.2,
+   0.25
+  ],
+  "nodes": [
+   "door_blast",
+   "leaf_l",
+   "leaf_r"
+  ]
+ },
+ "door_bulkhead": {
+  "use": "Two-leaf sliding bulkhead door, 1.8 x 2.45 m clear. Fits wall_doorway and corridor_bulkhead.",
+  "size": [
+   3.88,
+   2.62,
+   0.46
+  ],
+  "tris": 3784,
+  "materials": [
+   "mat_brass",
+   "mat_emissive_green",
+   "mat_emissive_red",
+   "mat_glass",
+   "mat_hazard",
+   "mat_rubber",
+   "mat_steel_bare",
+   "mat_steel_painted_grey",
+   "mat_steel_painted_teal",
+   "mat_steel_tread"
+  ],
+  "origin": "floor centre of the opening",
+  "sockets": "slide leaf_l to -X and leaf_r to +X by 0.92 m; status lamps `lamp_locked`, `lamp_open`",
+  "yaw": 25,
+  "min": [
+   -1.94,
+   -0.02,
+   -0.23
+  ],
+  "max": [
+   1.94,
+   2.6,
+   0.23
+  ],
+  "nodes": [
+   "door_bulkhead",
+   "lamp_locked",
+   "lamp_open",
+   "leaf_l",
+   "leaf_r"
+  ]
+ },
+ "flesh_wall": {
+  "use": "fold_wall in living flesh, with its blue threads. For healthy chambers.",
+  "size": [
+   4.0,
+   4.0,
+   0.48
+  ],
+  "tris": 840,
+  "materials": [
+   "mat_flesh_healthy"
+  ],
+  "origin": "cell floor centre; the wall is on the -Z edge, its crests reach z = -1.2",
+  "sockets": "same edges as every fold piece, left, right, up and down: mix freely, stack at 4 m. One-sided: rock belongs behind it",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   0.0,
+   -1.69
+  ],
+  "max": [
+   2.0,
+   4.0,
+   -1.21
+  ],
+  "nodes": [
+   "flesh_wall"
+  ]
+ },
+ "flesh_wall_infected": {
+  "use": "The same folds gone bad: swollen, weeping, crusted with amber.",
+  "size": [
+   4.0,
+   4.0,
+   0.72
+  ],
+  "tris": 2030,
+  "materials": [
+   "mat_amber",
+   "mat_flesh_infected"
+  ],
+  "origin": "cell floor centre; the wall is on the -Z edge, its crests reach z = -1.2",
+  "sockets": "same edges as every fold piece, left, right, up and down: mix freely, stack at 4 m. One-sided: rock belongs behind it",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   0.0,
+   -1.69
+  ],
+  "max": [
+   2.0,
+   4.0,
+   -0.97
+  ],
+  "nodes": [
+   "flesh_wall_infected"
+  ]
+ },
+ "floor_concrete": {
+  "use": "Cast floor with a joint cross and a central steel drain channel along Z.",
+  "size": [
+   4.0,
+   0.15,
+   4.0
+  ],
+  "tris": 664,
+  "materials": [
+   "mat_concrete",
+   "mat_grating",
+   "mat_steel_bare"
+  ],
+  "origin": "cell centre, walking surface at y = 0",
+  "sockets": "",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.15,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   0.0,
+   2.0
+  ],
+  "nodes": [
+   "floor_concrete"
+  ]
+ },
+ "floor_edge": {
+  "use": "Trim for an open slab edge: hazard nosing and concrete fascia. No collision above the floor.",
+  "size": [
+   4.0,
+   0.31,
+   0.3
+  ],
+  "tris": 128,
+  "materials": [
+   "mat_concrete",
+   "mat_hazard"
+  ],
+  "origin": "cell centre, trim on the -Z edge",
+  "sockets": "",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.3,
+   -2.02
+  ],
+  "max": [
+   2.0,
+   0.01,
+   -1.72
+  ],
+  "nodes": [
+   "floor_edge"
+  ]
+ },
+ "floor_grating": {
+  "use": "Open steel grating on joists; light and sound pass through. Hang it over a void or over ceiling_open.",
+  "size": [
+   4.0,
+   0.15,
+   4.0
+  ],
+  "tris": 1812,
+  "materials": [
+   "mat_grating",
+   "mat_steel_bare"
+  ],
+  "origin": "cell centre, walking surface at y = 0",
+  "sockets": "",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.15,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   0.0,
+   2.0
+  ],
+  "nodes": [
+   "floor_grating"
+  ]
+ },
+ "floor_plate": {
+  "use": "Tread-plate floor, four bolted plates on a slab.",
+  "size": [
+   4.0,
+   0.15,
+   4.0
+  ],
+  "tris": 760,
+  "materials": [
+   "mat_concrete",
+   "mat_steel_bare",
+   "mat_steel_tread"
+  ],
+  "origin": "cell centre, walking surface at y = 0",
+  "sockets": "",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.15,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   0.0,
+   2.0
+  ],
+  "nodes": [
+   "floor_plate"
+  ]
+ },
+ "floor_tiled": {
+  "use": "White-tiled wet-room floor, worn and chipped, with a brass drain in the middle and patches where tiles are gone.",
+  "size": [
+   4.0,
+   0.15,
+   4.0
+  ],
+  "tris": 760,
+  "materials": [
+   "mat_brass",
+   "mat_concrete",
+   "mat_rubber",
+   "mat_tile"
+  ],
+  "origin": "cell centre, walking surface at y = 0",
+  "sockets": "",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.15,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   0.0,
+   2.0
+  ],
+  "nodes": [
+   "floor_tiled"
+  ]
+ },
+ "fold_ceiling": {
+  "use": "Ceiling of slow drapery, 4 x 4 m, for low sea caves.",
+  "size": [
+   4.0,
+   0.6,
+   4.0
+  ],
+  "tris": 880,
+  "materials": [
+   "mat_cartilage"
+  ],
+  "origin": "cell centre, at floor height of the storey above minus 4 (place it like ceiling_* pieces)",
+  "sockets": "edges match each other at y = 3.7. Hang threads from the low points: markers `thread_1` to `thread_4`",
+  "yaw": 20,
+  "min": [
+   -2.0,
+   3.11,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   3.71,
+   2.0
+  ],
+  "nodes": [
+   "fold_ceiling",
+   "thread_1",
+   "thread_2",
+   "thread_3",
+   "thread_4"
+  ]
+ },
+ "fold_pillar": {
+  "use": "Column of folds, 1.7 m thick. Hides the corner where two fold walls meet, or stands alone and breaks a sight line.",
+  "size": [
+   1.7,
+   4.0,
+   1.7
+  ],
+  "tris": 960,
+  "materials": [
+   "mat_cartilage"
+  ],
+  "origin": "floor centre; 4 m high, stackable",
+  "sockets": "stack at 4 m; ends match each other",
+  "yaw": 205,
+  "min": [
+   -0.85,
+   0.0,
+   -0.85
+  ],
+  "max": [
+   0.85,
+   4.0,
+   0.85
+  ],
+  "nodes": [
+   "fold_pillar"
+  ]
+ },
+ "fold_wall": {
+  "use": "Living stone in long pale folds, 4 x 4 m. The plain one: use it most.",
+  "size": [
+   4.0,
+   4.0,
+   0.48
+  ],
+  "tris": 840,
+  "materials": [
+   "mat_cartilage"
+  ],
+  "origin": "cell floor centre; the wall is on the -Z edge, its crests reach z = -1.2",
+  "sockets": "same edges as every fold piece, left, right, up and down: mix freely, stack at 4 m. One-sided: rock belongs behind it",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   0.0,
+   -1.69
+  ],
+  "max": [
+   2.0,
+   4.0,
+   -1.21
+  ],
+  "nodes": [
+   "fold_wall"
+  ]
+ },
+ "fold_wall_ledge": {
+  "use": "Folds that belly out into a smooth ledge, 3 m long and 1 m up. A way onto higher ground, or a seat.",
+  "size": [
+   4.0,
+   4.0,
+   1.18
+  ],
+  "tris": 1200,
+  "materials": [
+   "mat_cartilage"
+  ],
+  "origin": "cell floor centre; the wall is on the -Z edge, its crests reach z = -1.2",
+  "sockets": "ledge top at y = 1.0, 0.9 m deep: climbable. same edges as every fold piece, left, right, up and down: mix freely, stack at 4 m. One-sided: rock belongs behind it",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   0.0,
+   -1.69
+  ],
+  "max": [
+   2.0,
+   4.0,
+   -0.5
+  ],
+  "nodes": [
+   "fold_wall_ledge"
+  ]
+ },
+ "fold_wall_niche": {
+  "use": "Folds parted round a niche at chest height.",
+  "size": [
+   4.0,
+   4.0,
+   1.09
+  ],
+  "tris": 1824,
+  "materials": [
+   "mat_cartilage"
+  ],
+  "origin": "cell floor centre; the wall is on the -Z edge, its crests reach z = -1.2",
+  "sockets": "niche 1.5 m wide, 0.9 m deep, floor at y = 0.85: jars, a sleeper, a lamp. Marker `item`. same edges as every fold piece, left, right, up and down: mix freely, stack at 4 m. One-sided: rock belongs behind it",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   0.0,
+   -2.33
+  ],
+  "max": [
+   2.0,
+   4.0,
+   -1.24
+  ],
+  "nodes": [
+   "fold_wall_niche",
+   "item"
+  ]
+ },
+ "fold_wall_smooth": {
+  "use": "Folds that open round a smooth, flat place, body warm. Where Dr Vance laid her hand.",
+  "size": [
+   4.0,
+   4.0,
+   0.47
+  ],
+  "tris": 1024,
+  "materials": [
+   "mat_cartilage"
+  ],
+  "origin": "cell floor centre; the wall is on the -Z edge, its crests reach z = -1.2",
+  "sockets": "flat face at z = -1.35, x -1.0 to 1.0, up to y = 1.5: stand vance_body there (its wall plane at z = -1.35). same edges as every fold piece, left, right, up and down: mix freely, stack at 4 m. One-sided: rock belongs behind it",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   0.0,
+   -1.69
+  ],
+  "max": [
+   2.0,
+   4.0,
+   -1.22
+  ],
+  "nodes": [
+   "fold_wall_smooth"
+  ]
+ },
+ "ladder": {
+  "use": "Steel wall ladder, 4 m, stand-offs reach 0.2 m behind.",
+  "size": [
+   0.61,
+   4.0,
+   0.23
+  ],
+  "tris": 864,
+  "materials": [
+   "mat_steel_bare"
+  ],
+  "origin": "floor centre under the ladder, climber faces -Z",
+  "sockets": "stack every 4 m; rungs 0.3 m; Area3D for climbing is the level's job",
+  "yaw": 25,
+  "min": [
+   -0.31,
+   0.0,
+   -0.2
+  ],
+  "max": [
+   0.31,
+   4.0,
+   0.04
+  ],
+  "nodes": [
+   "ladder"
+  ]
+ },
+ "ladder_head": {
+  "use": "Grab rails for the top of a ladder, 1.1 m above the deck.",
+  "size": [
+   0.72,
+   1.22,
+   0.63
+  ],
+  "tris": 528,
+  "materials": [
+   "mat_hazard",
+   "mat_steel_bare"
+  ],
+  "origin": "top landing: deck height at the ladder head",
+  "sockets": "put at the top of a ladder",
+  "yaw": 25,
+  "min": [
+   -0.36,
+   -0.1,
+   -0.61
+  ],
+  "max": [
+   0.36,
+   1.12,
+   0.02
+  ],
+  "nodes": [
+   "ladder_head"
+  ]
+ },
+ "lift_cage": {
+  "use": "Pit cage for the shaft: tread floor, lattice sides, bell-top, control box. Floor is one moving body: parent the player or use an AnimatableBody.",
+  "size": [
+   2.93,
+   3.54,
+   2.8
+  ],
+  "tris": 2808,
+  "materials": [
+   "mat_brass",
+   "mat_emissive_warm",
+   "mat_hazard",
+   "mat_steel_bare",
+   "mat_steel_painted_grey",
+   "mat_steel_painted_red",
+   "mat_steel_painted_teal",
+   "mat_steel_tread"
+  ],
+  "origin": "floor centre of the cage",
+  "sockets": "2.8 x 2.8 m, 2.6 m clear; open at -Z and +Z: add lift_gate at z = -1.4 and +1.4; markers `light`, `lever`; rope eye at 3.35 m",
+  "yaw": 25,
+  "min": [
+   -1.47,
+   -0.11,
+   -1.4
+  ],
+  "max": [
+   1.47,
+   3.43,
+   1.4
+  ],
+  "nodes": [
+   "lift_cage",
+   "lamp",
+   "light",
+   "lever"
+  ]
+ },
+ "lift_gate": {
+  "use": "Sliding lattice gate, 2.6 x 2.1 m, in its own frame.",
+  "size": [
+   2.8,
+   2.72,
+   0.16
+  ],
+  "tris": 1016,
+  "materials": [
+   "mat_brass",
+   "mat_hazard",
+   "mat_steel_bare"
+  ],
+  "origin": "floor centre of the opening",
+  "sockets": "fits lift_cage ends and wall_doorway_big; node `gate` slides up 2.1 m or sideways 2.5 m",
+  "yaw": 25,
+  "min": [
+   -1.4,
+   0.0,
+   -0.08
+  ],
+  "max": [
+   1.4,
+   2.72,
+   0.08
+  ],
+  "nodes": [
+   "lift_gate",
+   "gate"
+  ]
+ },
+ "mine_set_broken": {
+  "use": "Failed timber set: one leg snapped, cap hanging. Duck under or go round; blocks half the tunnel.",
+  "size": [
+   3.98,
+   3.14,
+   1.69
+  ],
+  "tris": 917,
+  "materials": [
+   "mat_rock",
+   "mat_timber"
+  ],
+  "origin": "floor centre of the set, across the tunnel",
+  "sockets": "clear 2.8 x 2.75 m; use at z = -1 and +1 of a tunnel cell",
+  "yaw": 25,
+  "min": [
+   -1.63,
+   -0.07,
+   -0.85
+  ],
+  "max": [
+   2.35,
+   3.07,
+   0.84
+  ],
+  "nodes": [
+   "mine_set_broken"
+  ]
+ },
+ "mine_set_steel": {
+  "use": "Rolled steel arch set with fish-plates, for the deeper, richer drives.",
+  "size": [
+   3.22,
+   3.0,
+   2.0
+  ],
+  "tris": 1152,
+  "materials": [
+   "mat_rust",
+   "mat_steel_bare"
+  ],
+  "origin": "floor centre of the set, across the tunnel",
+  "sockets": "clear 2.8 x 2.75 m; use at z = -1 and +1 of a tunnel cell",
+  "yaw": 25,
+  "min": [
+   -1.61,
+   0.0,
+   -1.0
+  ],
+  "max": [
+   1.61,
+   3.0,
+   1.0
+  ],
+  "nodes": [
+   "mine_set_steel"
+  ]
+ },
+ "mine_set_timber": {
+  "use": "Timber pit-prop set: two raked legs, cap, wedges, lagging boards behind.",
+  "size": [
+   3.4,
+   3.12,
+   1.71
+  ],
+  "tris": 960,
+  "materials": [
+   "mat_rust",
+   "mat_timber"
+  ],
+  "origin": "floor centre of the set, across the tunnel",
+  "sockets": "clear 2.8 x 2.75 m; use at z = -1 and +1 of a tunnel cell",
+  "yaw": 25,
+  "min": [
+   -1.7,
+   -0.03,
+   -0.89
+  ],
+  "max": [
+   1.7,
+   3.09,
+   0.83
+  ],
+  "nodes": [
+   "mine_set_timber"
+  ]
+ },
+ "mine_tunnel_corner": {
+  "use": "Rock tunnel quarter turn: open at -Z and +X.",
+  "size": [
+   4.0,
+   4.0,
+   4.0
+  ],
+  "tris": 1212,
+  "materials": [
+   "mat_rock"
+  ],
+  "origin": "cell centre",
+  "sockets": "open ends: rough arch 3.4 m wide, 3.1 m high; timber or steel sets fit every 2 m",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.15,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   3.85,
+   2.0
+  ],
+  "nodes": [
+   "mine_tunnel_corner"
+  ]
+ },
+ "mine_tunnel_cross": {
+  "use": "Rock tunnel crossing.",
+  "size": [
+   4.0,
+   4.0,
+   4.0
+  ],
+  "tris": 1010,
+  "materials": [
+   "mat_rock"
+  ],
+  "origin": "cell centre",
+  "sockets": "open ends: rough arch 3.4 m wide, 3.1 m high; timber or steel sets fit every 2 m",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.15,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   3.85,
+   2.0
+  ],
+  "nodes": [
+   "mine_tunnel_cross"
+  ]
+ },
+ "mine_tunnel_end": {
+  "use": "Rock tunnel working face: open at -Z only.",
+  "size": [
+   4.0,
+   4.0,
+   4.0
+  ],
+  "tris": 1258,
+  "materials": [
+   "mat_rock"
+  ],
+  "origin": "cell centre",
+  "sockets": "open ends: rough arch 3.4 m wide, 3.1 m high; timber or steel sets fit every 2 m",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.15,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   3.85,
+   2.0
+  ],
+  "nodes": [
+   "mine_tunnel_end"
+  ]
+ },
+ "mine_tunnel_straight": {
+  "use": "Rock tunnel, 4 m run.",
+  "size": [
+   4.0,
+   4.0,
+   4.0
+  ],
+  "tris": 1204,
+  "materials": [
+   "mat_rock"
+  ],
+  "origin": "cell centre",
+  "sockets": "open ends: rough arch 3.4 m wide, 3.1 m high; timber or steel sets fit every 2 m",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.15,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   3.85,
+   2.0
+  ],
+  "nodes": [
+   "mine_tunnel_straight"
+  ]
+ },
+ "mine_tunnel_t": {
+  "use": "Rock tunnel T: open at -Z, +Z and +X.",
+  "size": [
+   4.0,
+   4.0,
+   4.0
+  ],
+  "tris": 1090,
+  "materials": [
+   "mat_rock"
+  ],
+  "origin": "cell centre",
+  "sockets": "open ends: rough arch 3.4 m wide, 3.1 m high; timber or steel sets fit every 2 m",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.15,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   3.85,
+   2.0
+  ],
+  "nodes": [
+   "mine_tunnel_t"
+  ]
+ },
+ "pillar": {
+  "use": "Cast square column, 0.7 m, with steel collars and hazard paint. Hides a player.",
+  "size": [
+   0.82,
+   4.0,
+   0.82
+  ],
+  "tris": 1076,
+  "materials": [
+   "mat_concrete",
+   "mat_hazard",
+   "mat_steel_bare"
+  ],
+  "origin": "floor centre",
+  "sockets": "4 m high; put on cell corners or centres",
+  "yaw": 30,
+  "min": [
+   -0.41,
+   0.0,
+   -0.41
+  ],
+  "max": [
+   0.41,
+   4.0,
+   0.41
+  ],
+  "nodes": [
+   "pillar"
+  ]
+ },
+ "pillar_steel": {
+  "use": "Riveted I-section stanchion, 0.34 m, teal.",
+  "size": [
+   0.56,
+   4.0,
+   0.5
+  ],
+  "tris": 916,
+  "materials": [
+   "mat_steel_bare",
+   "mat_steel_painted_teal"
+  ],
+  "origin": "floor centre",
+  "sockets": "4 m high",
+  "yaw": 30,
+  "min": [
+   -0.28,
+   0.0,
+   -0.25
+  ],
+  "max": [
+   0.28,
+   4.0,
+   0.25
+  ],
+  "nodes": [
+   "pillar_steel"
+  ]
+ },
+ "rail_buffer": {
+  "use": "Buffer stop: raked timbers, hazard beam and two rubber heads.",
+  "size": [
+   1.4,
+   1.03,
+   2.0
+  ],
+  "tris": 1008,
+  "materials": [
+   "mat_hazard",
+   "mat_rubber",
+   "mat_rust",
+   "mat_steel_bare",
+   "mat_timber"
+  ],
+  "origin": "floor centre, track arrives from +Z",
+  "sockets": "place where the rail ends",
+  "yaw": 30,
+  "min": [
+   -0.7,
+   -0.03,
+   -1.0
+  ],
+  "max": [
+   0.7,
+   1.0,
+   1.0
+  ],
+  "nodes": [
+   "rail_buffer"
+  ]
+ },
+ "rail_curve": {
+  "use": "Tight quarter turn in one cell.",
+  "size": [
+   2.57,
+   0.16,
+   2.55
+  ],
+  "tris": 1130,
+  "materials": [
+   "mat_rust",
+   "mat_steel_bare",
+   "mat_timber"
+  ],
+  "origin": "cell centre, on the floor",
+  "sockets": "gauge 0.76 m; rail top 0.13 m; no collision, walk straight over it; joins the -Z edge to the +X edge, radius 2 m",
+  "yaw": 30,
+  "min": [
+   -0.56,
+   -0.03,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   0.13,
+   0.55
+  ],
+  "nodes": [
+   "rail_curve"
+  ]
+ },
+ "rail_curve_wide": {
+  "use": "Easy quarter turn over 2 x 2 cells, for runaway minecarts.",
+  "size": [
+   6.59,
+   0.16,
+   6.65
+  ],
+  "tris": 2740,
+  "materials": [
+   "mat_rust",
+   "mat_steel_bare",
+   "mat_timber"
+  ],
+  "origin": "centre of the first cell; covers 2 x 2 cells toward -Z and +X",
+  "sockets": "gauge 0.76 m; rail top 0.13 m; no collision, walk straight over it; enters at the +Z edge of its own cell, leaves by the +X edge of the cell one along, one ahead; radius 6 m",
+  "yaw": 30,
+  "min": [
+   -0.59,
+   -0.03,
+   -4.65
+  ],
+  "max": [
+   6.0,
+   0.13,
+   2.0
+  ],
+  "nodes": [
+   "rail_curve_wide"
+  ]
+ },
+ "rail_straight": {
+  "use": "Mine rail on timber sleepers, 4 m along Z.",
+  "size": [
+   1.33,
+   0.16,
+   4.0
+  ],
+  "tris": 908,
+  "materials": [
+   "mat_rust",
+   "mat_steel_bare",
+   "mat_timber"
+  ],
+  "origin": "cell centre, on the floor",
+  "sockets": "gauge 0.76 m; rail top 0.13 m; no collision, walk straight over it",
+  "yaw": 30,
+  "min": [
+   -0.66,
+   -0.03,
+   -2.0
+  ],
+  "max": [
+   0.66,
+   0.13,
+   2.0
+  ],
+  "nodes": [
+   "rail_straight"
+  ]
+ },
+ "rig_cabin": {
+  "use": "Driller's cabin: riveted cream and teal box with raked windows on three sides, a stool, a control bench and a rude sign. Walk in.",
+  "size": [
+   4.5,
+   4.4,
+   3.6
+  ],
+  "tris": 3964,
+  "materials": [
+   "mat_brass",
+   "mat_emissive_green",
+   "mat_emissive_red",
+   "mat_emissive_warm",
+   "mat_glass",
+   "mat_hazard",
+   "mat_rubber",
+   "mat_steel_bare",
+   "mat_steel_painted_cream",
+   "mat_steel_painted_grey",
+   "mat_steel_painted_red",
+   "mat_steel_painted_teal",
+   "mat_steel_tread",
+   "own_dials",
+   "own_rig_plates"
+  ],
+  "origin": "floor centre; 4.2 x 3.2 m, 2.9 m high; big windows face -Z, door on +X",
+  "sockets": "doorway 1.0 x 2.1 m, no door; node `glass`; node `tube`; markers `light`, `desk` (put console or monitor_bank there)",
+  "yaw": 35,
+  "min": [
+   -2.25,
+   0.0,
+   -1.8
+  ],
+  "max": [
+   2.25,
+   4.4,
+   1.8
+  ],
+  "nodes": [
+   "rig_cabin",
+   "glass",
+   "tube",
+   "light",
+   "desk"
+  ]
+ },
+ "rig_deck": {
+  "use": "Drilling-platform deck: chequer plate and a grating drain on heavy girders. The basic one.",
+  "size": [
+   4.0,
+   0.44,
+   4.0
+  ],
+  "tris": 924,
+  "materials": [
+   "mat_grating",
+   "mat_steel_bare",
+   "mat_steel_painted_grey",
+   "mat_steel_painted_teal",
+   "mat_steel_tread"
+  ],
+  "origin": "cell centre, deck at y = 0: place at any height",
+  "sockets": "4 x 4 m, 0.42 m deep; edges butt together. Put rig_rail on open edges",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.42,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   0.02,
+   2.0
+  ],
+  "nodes": [
+   "rig_deck"
+  ]
+ },
+ "rig_deck_torn": {
+  "use": "Deck end ripped open by what is underneath: bent plates, a hanging girder.",
+  "size": [
+   4.08,
+   1.7,
+   3.93
+  ],
+  "tris": 840,
+  "materials": [
+   "mat_grating",
+   "mat_rubber",
+   "mat_rust",
+   "mat_steel_painted_grey",
+   "mat_steel_painted_teal",
+   "mat_steel_tread"
+  ],
+  "origin": "cell centre, deck at y = 0: place at any height",
+  "sockets": "as rig_deck, but the +Z side is torn away; drop 0.3 m at the lip",
+  "yaw": 205,
+  "min": [
+   -2.08,
+   -1.7,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   0.0,
+   1.93
+  ],
+  "nodes": [
+   "rig_deck_torn"
+  ]
+ },
+ "rig_deck_well": {
+  "use": "Deck with a square well in the middle for the drill string, and for falling down.",
+  "size": [
+   4.0,
+   0.54,
+   4.0
+  ],
+  "tris": 1088,
+  "materials": [
+   "mat_hazard",
+   "mat_steel_painted_teal",
+   "mat_steel_tread"
+  ],
+  "origin": "cell centre, deck at y = 0: place at any height",
+  "sockets": "4 x 4 m, 0.42 m deep; edges butt together. Put rig_rail on open edges. The well is 2.16 m square, edged in hazard paint: bore_shaft, crane_hook or a jump goes through it",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.42,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   0.12,
+   2.0
+  ],
+  "nodes": [
+   "rig_deck_well"
+  ]
+ },
+ "rig_rail": {
+  "use": "Platform railing, 4 m, with kick plate.",
+  "size": [
+   4.0,
+   1.2,
+   0.07
+  ],
+  "tris": 270,
+  "materials": [
+   "mat_hazard",
+   "mat_steel_bare"
+  ],
+  "origin": "cell centre, deck at y = 0; stands on the -Z edge",
+  "sockets": "1.15 m high; collision included",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.08,
+   -1.96
+  ],
+  "max": [
+   2.0,
+   1.12,
+   -1.89
+  ],
+  "nodes": [
+   "rig_rail"
+  ]
+ },
+ "rig_rail_corner": {
+  "use": "Railing round an outside corner.",
+  "size": [
+   3.96,
+   1.21,
+   3.96
+  ],
+  "tris": 568,
+  "materials": [
+   "mat_hazard",
+   "mat_steel_bare"
+  ],
+  "origin": "cell centre, deck at y = 0; stands on the -Z and +X edges",
+  "sockets": "1.15 m high; collision included",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.08,
+   -1.96
+  ],
+  "max": [
+   1.96,
+   1.13,
+   2.0
+  ],
+  "nodes": [
+   "rig_rail_corner"
+  ]
+ },
+ "rig_rail_gate": {
+  "use": "Railing with a gap for a ladder or stair, a chain hung across.",
+  "size": [
+   4.0,
+   1.21,
+   0.07
+  ],
+  "tris": 432,
+  "materials": [
+   "mat_hazard",
+   "mat_steel_bare"
+  ],
+  "origin": "cell centre, deck at y = 0; stands on the -Z edge",
+  "sockets": "gap 1.4 m wide in the middle, a chain across it: node `chain`, hide it to open",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.08,
+   -1.96
+  ],
+  "max": [
+   2.0,
+   1.13,
+   -1.89
+  ],
+  "nodes": [
+   "rig_rail_gate",
+   "chain"
+  ]
+ },
+ "rig_tower": {
+  "use": "Section of the derrick: four legs, lattice bracing and a ladder up one side.",
+  "size": [
+   2.6,
+   4.0,
+   2.56
+  ],
+  "tris": 1958,
+  "materials": [
+   "mat_hazard",
+   "mat_steel_bare",
+   "mat_steel_painted_cream",
+   "mat_steel_painted_red"
+  ],
+  "origin": "cell centre; 2.6 x 2.6 m, 4 m high",
+  "sockets": "stack at 4 m to any height; rig_deck_well under it. Clear inside 2.2 m",
+  "yaw": 30,
+  "min": [
+   -1.28,
+   0.0,
+   -1.28
+  ],
+  "max": [
+   1.32,
+   4.0,
+   1.28
+  ],
+  "nodes": [
+   "rig_tower"
+  ]
+ },
+ "scab_bridge": {
+  "use": "Bridge of healing tissue under plates of amber scab, 6 x 2 m. Where something was torn, it closes again.",
+  "size": [
+   2.5,
+   0.68,
+   6.78
+  ],
+  "tris": 2124,
+  "materials": [
+   "mat_amber",
+   "mat_flesh_healthy",
+   "mat_flesh_infected"
+  ],
+  "origin": "floor level, middle of the span; runs 6 m along Z between two ledges",
+  "sockets": "nodes `half_a`, `half_b` with blend shape `torn` (1 = drawn back to the banks, 0 = healed): run 1 to 0 to grow it. The box `scab_bridge_col` is the walkway, 1.7 m wide: enable it when healed",
+  "yaw": 35,
+  "min": [
+   -1.26,
+   -0.56,
+   -3.41
+  ],
+  "max": [
+   1.25,
+   0.11,
+   3.37
+  ],
+  "nodes": [
+   "scab_bridge",
+   "half_a",
+   "half_b"
+  ]
+ },
+ "tissue_ledge": {
+  "use": "Shelf of firm tissue. Climb it, fight from it.",
+  "size": [
+   3.26,
+   0.97,
+   1.53
+  ],
+  "tris": 1000,
+  "materials": [
+   "mat_flesh_healthy"
+  ],
+  "origin": "on the wall, middle of the ledge, at its top surface",
+  "sockets": "stand on it at y = 0; 3 m wide, 1.2 m deep. Its back goes 0.3 m into the wall",
+  "yaw": 30,
+  "min": [
+   -1.63,
+   -0.96,
+   -1.23
+  ],
+  "max": [
+   1.63,
+   0.01,
+   0.3
+  ],
+  "nodes": [
+   "tissue_ledge"
+  ]
+ },
+ "tissue_steps": {
+  "use": "Four soft steps grown into a slope.",
+  "size": [
+   2.51,
+   1.31,
+   2.01
+  ],
+  "tris": 1500,
+  "materials": [
+   "mat_flesh_healthy"
+  ],
+  "origin": "floor centre of the foot of the steps; they climb toward -Z",
+  "sockets": "rises 1.2 m in 2.0 m, 2.4 m wide; collision is a smooth ramp. Three of them climb a storey less 0.4 m",
+  "yaw": 215,
+  "min": [
+   -1.25,
+   -0.06,
+   -2.02
+  ],
+  "max": [
+   1.25,
+   1.25,
+   -0.01
+  ],
+  "nodes": [
+   "tissue_steps"
+  ]
+ },
+ "valve_door": {
+  "use": "Iris of muscle in a 4 m frame. Shut; it relaxes when stroked by the right note.",
+  "size": [
+   4.0,
+   4.25,
+   1.0
+  ],
+  "tris": 2024,
+  "materials": [
+   "mat_flesh_healthy"
+  ],
+  "origin": "floor centre, in the plane of the opening; the ring fills 4 x 4 m and matches vessel_tunnel",
+  "sockets": "node `iris` with blend shape `open` (0 shut, 1 open); disable `iris_col` when it passes 0.6. Opening 2.7 m. Heals: swap the materials",
+  "yaw": 25,
+  "min": [
+   -2.0,
+   -0.25,
+   -0.51
+  ],
+  "max": [
+   2.0,
+   4.0,
+   0.49
+  ],
+  "nodes": [
+   "valve_door",
+   "iris"
+  ]
+ },
+ "valve_door_open": {
+  "use": "The same door relaxed for good, one piece, nothing in the way.",
+  "size": [
+   4.0,
+   4.03,
+   1.0
+  ],
+  "tris": 1672,
+  "materials": [
+   "mat_flesh_healthy"
+  ],
+  "origin": "floor centre, in the plane of the opening; the ring fills 4 x 4 m and matches vessel_tunnel",
+  "sockets": "opening 2.7 m",
+  "yaw": 25,
+  "min": [
+   -2.0,
+   -0.03,
+   -0.51
+  ],
+  "max": [
+   2.0,
+   4.0,
+   0.49
+  ],
+  "nodes": [
+   "valve_door_open"
+  ]
+ },
+ "vent_duct_corner": {
+  "use": "Crawl duct quarter turn, open at -Z and +X.",
+  "size": [
+   2.68,
+   1.33,
+   2.68
+  ],
+  "tris": 1712,
+  "materials": [
+   "mat_steel_bare",
+   "mat_steel_painted_grey"
+  ],
+  "origin": "cell centre; crawl space 1.2 x 1.2 m, floor at y = 0",
+  "sockets": "",
+  "yaw": 205,
+  "min": [
+   -0.67,
+   -0.06,
+   -2.01
+  ],
+  "max": [
+   2.01,
+   1.27,
+   0.67
+  ],
+  "nodes": [
+   "vent_duct_corner"
+  ]
+ },
+ "vent_duct_straight": {
+  "use": "4 m of crawl duct.",
+  "size": [
+   1.34,
+   1.33,
+   4.02
+  ],
+  "tris": 1956,
+  "materials": [
+   "mat_steel_bare",
+   "mat_steel_painted_grey"
+  ],
+  "origin": "cell centre; crawl space 1.2 x 1.2 m, floor at y = 0",
+  "sockets": "",
+  "yaw": 205,
+  "min": [
+   -0.67,
+   -0.06,
+   -2.01
+  ],
+  "max": [
+   0.67,
+   1.27,
+   2.01
+  ],
+  "nodes": [
+   "vent_duct_straight"
+  ]
+ },
+ "vent_grille": {
+  "use": "Loose louvred grille, 1.2 x 1.2 m opening: the same part that sits in wall_vent, for dropping on the floor or closing a duct.",
+  "size": [
+   1.32,
+   1.24,
+   0.07
+  ],
+  "tris": 684,
+  "materials": [
+   "mat_brass",
+   "mat_steel_painted_grey"
+  ],
+  "origin": "floor centre of the vent, back against the wall",
+  "sockets": "",
+  "yaw": 25,
+  "min": [
+   -0.66,
+   0.02,
+   -0.05
+  ],
+  "max": [
+   0.66,
+   1.26,
+   0.02
+  ],
+  "nodes": [
+   "grille"
+  ]
+ },
+ "vessel_tunnel": {
+  "use": "Four metres of great vessel, 3.4 m wide inside, ringed with muscle. Flat enough underfoot.",
+  "size": [
+   3.88,
+   3.63,
+   4.0
+  ],
+  "tris": 1536,
+  "materials": [
+   "mat_flesh_healthy"
+  ],
+  "origin": "cell centre, floor; runs along Z and joins valve_door and itself",
+  "sockets": "ends match valve_door and each other",
+  "yaw": 25,
+  "min": [
+   -1.94,
+   -0.03,
+   -2.0
+  ],
+  "max": [
+   1.94,
+   3.6,
+   2.0
+  ],
+  "nodes": [
+   "vessel_tunnel"
+  ]
+ },
+ "wall_breached": {
+  "use": "Burst wall: jagged hole you can walk through, bent bars, hanging cladding and rubble.",
+  "size": [
+   4.0,
+   4.13,
+   1.78
+  ],
+  "tris": 2160,
+  "materials": [
+   "mat_concrete",
+   "mat_rust",
+   "mat_steel_bare",
+   "mat_steel_painted_cream",
+   "mat_steel_painted_teal"
+  ],
+  "origin": "cell centre, wall on the -Z edge",
+  "sockets": "passable gap about 1.6 x 2.2 m",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.13,
+   -2.19
+  ],
+  "max": [
+   2.0,
+   4.0,
+   -0.41
+  ],
+  "nodes": [
+   "wall_breached"
+  ]
+ },
+ "wall_concrete": {
+  "use": "Bare cast wall with board marks and form-tie holes, for stores, plant rooms and the shaft.",
+  "size": [
+   4.0,
+   4.0,
+   0.42
+  ],
+  "tris": 1130,
+  "materials": [
+   "mat_concrete",
+   "mat_steel_bare"
+  ],
+  "origin": "cell centre, wall on the -Z edge",
+  "sockets": "props against wall at z = -1.6",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   0.0,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   4.0,
+   -1.58
+  ],
+  "nodes": [
+   "wall_concrete"
+  ]
+ },
+ "wall_corner": {
+  "use": "Corner pilaster, inside or outside corners. Always use one where two walls meet, it hides the overlap.",
+  "size": [
+   0.46,
+   4.0,
+   0.46
+  ],
+  "tris": 314,
+  "materials": [
+   "mat_concrete",
+   "mat_hazard",
+   "mat_steel_bare"
+  ],
+  "origin": "cell centre, pilaster in the +X -Z corner",
+  "sockets": "",
+  "yaw": 205,
+  "min": [
+   1.54,
+   0.0,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   4.0,
+   -1.54
+  ],
+  "nodes": [
+   "wall_corner"
+  ]
+ },
+ "wall_corner_upper": {
+  "use": "Corner pilaster without the hazard paint, to stack above wall_corner in tall halls or use with wall_upper.",
+  "size": [
+   0.46,
+   4.0,
+   0.46
+  ],
+  "tris": 294,
+  "materials": [
+   "mat_concrete",
+   "mat_steel_bare"
+  ],
+  "origin": "cell centre, pilaster in the +X -Z corner",
+  "sockets": "",
+  "yaw": 205,
+  "min": [
+   1.54,
+   0.0,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   4.0,
+   -1.54
+  ],
+  "nodes": [
+   "wall_corner_upper"
+  ]
+ },
+ "wall_corridor": {
+  "use": "Room wall with an open, unframed throat the exact shape of a corridor end.",
+  "size": [
+   4.0,
+   4.0,
+   0.44
+  ],
+  "tris": 214,
+  "materials": [
+   "mat_concrete",
+   "mat_hazard"
+  ],
+  "origin": "cell centre, wall on the -Z edge",
+  "sockets": "clear opening matches a corridor end",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   0.0,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   4.0,
+   -1.56
+  ],
+  "nodes": [
+   "wall_corridor"
+  ]
+ },
+ "wall_doorway": {
+  "use": "Doorway, 2 x 2.6 m, steel lined with hazard jambs. Takes door_bulkhead.",
+  "size": [
+   4.0,
+   4.02,
+   0.46
+  ],
+  "tris": 1529,
+  "materials": [
+   "mat_concrete",
+   "mat_hazard",
+   "mat_steel_bare",
+   "mat_steel_painted_cream",
+   "mat_steel_painted_grey",
+   "mat_steel_painted_teal",
+   "mat_steel_tread"
+  ],
+  "origin": "cell centre, wall on the -Z edge",
+  "sockets": "clear 2.0 x 2.6 m; door_bulkhead at z = -2",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.02,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   4.0,
+   -1.54
+  ],
+  "nodes": [
+   "wall_doorway"
+  ]
+ },
+ "wall_doorway_big": {
+  "use": "Vehicle doorway, 3.6 x 3.2 m. Takes door_blast.",
+  "size": [
+   4.0,
+   4.02,
+   0.46
+  ],
+  "tris": 639,
+  "materials": [
+   "mat_concrete",
+   "mat_hazard",
+   "mat_steel_bare",
+   "mat_steel_tread"
+  ],
+  "origin": "cell centre, wall on the -Z edge",
+  "sockets": "clear 3.6 x 3.2 m; door_blast at z = -2",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.02,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   4.0,
+   -1.54
+  ],
+  "nodes": [
+   "wall_doorway_big"
+  ]
+ },
+ "wall_pipes": {
+  "use": "Room wall carrying four service pipes with brackets, flanges and a brass valve.",
+  "size": [
+   4.0,
+   4.0,
+   0.71
+  ],
+  "tris": 2662,
+  "materials": [
+   "mat_brass",
+   "mat_concrete",
+   "mat_rust",
+   "mat_steel_bare",
+   "mat_steel_painted_cream",
+   "mat_steel_painted_red",
+   "mat_steel_painted_teal"
+  ],
+  "origin": "cell centre, wall on the -Z edge",
+  "sockets": "valve wheels at 1.1 m",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   0.0,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   4.0,
+   -1.29
+  ],
+  "nodes": [
+   "wall_pipes"
+  ]
+ },
+ "wall_solid": {
+  "use": "Plain room wall: ribbed teal wainscot, cream panels, cast concrete above.",
+  "size": [
+   4.0,
+   4.0,
+   0.42
+  ],
+  "tris": 1262,
+  "materials": [
+   "mat_concrete",
+   "mat_steel_bare",
+   "mat_steel_painted_cream",
+   "mat_steel_painted_teal"
+  ],
+  "origin": "cell centre, wall on the -Z edge",
+  "sockets": "props against wall at z = -1.6",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   0.0,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   4.0,
+   -1.58
+  ],
+  "nodes": [
+   "wall_solid"
+  ]
+ },
+ "wall_tiled": {
+  "use": "White-tiled wall for washrooms and the kitchen: coved skirting, teal band, tiles fallen away in patches.",
+  "size": [
+   4.0,
+   4.0,
+   0.62
+  ],
+  "tris": 1830,
+  "materials": [
+   "mat_concrete",
+   "mat_steel_bare",
+   "mat_steel_painted_teal",
+   "mat_tile"
+  ],
+  "origin": "cell centre, wall on the -Z edge",
+  "sockets": "props against wall at z = -1.6",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.0,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   4.0,
+   -1.38
+  ],
+  "nodes": [
+   "wall_tiled"
+  ]
+ },
+ "wall_tiled_doorway": {
+  "use": "Doorway, 2 x 2.6 m, for tiled rooms. Takes door_bulkhead.",
+  "size": [
+   4.0,
+   4.02,
+   0.46
+  ],
+  "tris": 1143,
+  "materials": [
+   "mat_concrete",
+   "mat_steel_bare",
+   "mat_steel_painted_teal",
+   "mat_steel_tread",
+   "mat_tile"
+  ],
+  "origin": "cell centre, wall on the -Z edge",
+  "sockets": "clear 2.0 x 2.6 m; door_bulkhead at z = -2",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.02,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   4.0,
+   -1.54
+  ],
+  "nodes": [
+   "wall_tiled_doorway"
+  ]
+ },
+ "wall_upper": {
+  "use": "Upper-storey wall: riveted cream panels from the floor up, no kerb or wainscot. Stack it on wall_solid in tall halls, or use it upstairs.",
+  "size": [
+   4.0,
+   4.0,
+   0.42
+  ],
+  "tris": 1188,
+  "materials": [
+   "mat_concrete",
+   "mat_steel_bare",
+   "mat_steel_painted_cream"
+  ],
+  "origin": "cell centre, wall on the -Z edge",
+  "sockets": "props against wall at z = -1.6",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   0.0,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   4.0,
+   -1.58
+  ],
+  "nodes": [
+   "wall_upper"
+  ]
+ },
+ "wall_upper_window": {
+  "use": "Upper-storey wall with the marine window, for galleries and offices that look down into a hall. Glass is a separate node.",
+  "size": [
+   4.0,
+   4.0,
+   0.5
+  ],
+  "tris": 1752,
+  "materials": [
+   "mat_brass",
+   "mat_concrete",
+   "mat_glass",
+   "mat_steel_bare",
+   "mat_steel_painted_cream"
+  ],
+  "origin": "cell centre, wall on the -Z edge",
+  "sockets": "opening 2.4 x 1.4 m, sill 1.25 m",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   0.0,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   4.0,
+   -1.5
+  ],
+  "nodes": [
+   "wall_upper_window",
+   "glass"
+  ]
+ },
+ "wall_vent": {
+  "use": "Room wall with a crawl opening. The grille is node `grille`; hide or drop it to open.",
+  "size": [
+   4.0,
+   4.02,
+   0.5
+  ],
+  "tris": 2387,
+  "materials": [
+   "mat_brass",
+   "mat_concrete",
+   "mat_steel_bare",
+   "mat_steel_painted_cream",
+   "mat_steel_painted_grey",
+   "mat_steel_painted_teal",
+   "mat_steel_tread"
+  ],
+  "origin": "cell centre, wall on the -Z edge",
+  "sockets": "crawl opening 1.2 x 1.2 m at floor level",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.02,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   4.0,
+   -1.5
+  ],
+  "nodes": [
+   "wall_vent",
+   "grille"
+  ]
+ },
+ "wall_window": {
+  "use": "Marine window, 2.4 x 1.4 m, armoured glass in a bolted frame. Glass is a separate node.",
+  "size": [
+   4.0,
+   4.0,
+   0.5
+  ],
+  "tris": 1880,
+  "materials": [
+   "mat_brass",
+   "mat_concrete",
+   "mat_glass",
+   "mat_steel_bare",
+   "mat_steel_painted_cream",
+   "mat_steel_painted_teal"
+  ],
+  "origin": "cell centre, wall on the -Z edge",
+  "sockets": "opening 2.4 x 1.4 m, sill 1.25 m",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   0.0,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   4.0,
+   -1.5
+  ],
+  "nodes": [
+   "wall_window",
+   "glass"
+  ]
+ },
+ "warden_alcove": {
+  "use": "Resting place of a warden: a scalloped hollow, worn smooth by one great body turning round in it for longer than there have been miners.",
+  "size": [
+   4.74,
+   4.05,
+   3.97
+  ],
+  "tris": 1996,
+  "materials": [
+   "mat_cartilage",
+   "mat_flesh_healthy",
+   "mat_thread_glow"
+  ],
+  "origin": "floor centre of the mouth; it opens to -Z and goes back 3.6 m. The mouth fills a 4 x 4 m wall cell",
+  "sockets": "marker `rest`: a warden lies here, facing out. Clear 3.6 x 3.2 x 3.6 m. One-sided: rock or flesh belongs round it",
+  "yaw": 20,
+  "min": [
+   -2.37,
+   -0.05,
+   -0.32
+  ],
+  "max": [
+   2.37,
+   4.0,
+   3.65
+  ],
+  "nodes": [
+   "warden_alcove",
+   "glow",
+   "rest",
+   "light"
+  ]
+ }
+}

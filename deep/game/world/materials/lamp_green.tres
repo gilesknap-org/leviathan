@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/emissive.gdshader" id="1_tb32i"]
+
+[resource]
+resource_name = "lamp_green"
+render_priority = 0
+shader = ExtResource("1_tb32i")
+shader_parameter/tint = Color(0.1882353, 1, 0.4392157, 1)
+shader_parameter/off_color = null
+shader_parameter/energy = 4.0
+shader_parameter/flicker = null

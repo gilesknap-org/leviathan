@@ -1,0 +1,109 @@
+class_name Warden extends Charger
+# The island's own defender: pale, plated in front, soft behind. Slow to turn, terrible in a
+# straight line. After the truce it walks with the player and fights the brood.
+
+var _sweep: Attack
+var _butt: Attack
+
+func _configure() -> void:
+	id = &"warden"
+	faction = WARDEN
+	max_health = 640.0
+	walk_speed = 1.5
+	run_speed = 4.3
+	acceleration = 13.0
+	turn_speed = 105.0
+	mass = 4.0
+	stagger_threshold = 170.0
+	flinch_threshold = 45.0
+	body_radius = 0.8
+	body_height = 2.4
+	eye_height = 1.9
+	ring = 5.0
+	blood = &"ichor"
+	voice_pitch = 1.14
+	voice_carry = 1.25
+	gib_count = 8
+	senses.sight = 24.0
+	senses.angle = 140.0
+	_sweep = Attack.make({clip = &"attack_a", damage = 26.0, far = 2.5, reach = 3.0, arc = 150.0, windup = 0.72, recovery = 0.9, cooldown = 1.4, force = 10.0, tracking = 0.5, weight = 2.0})
+	_butt = Attack.make({clip = &"attack_b", damage = 34.0, near = 1.0, far = 3.4, reach = 3.3, arc = 140.0, windup = 1.0, recovery = 1.2, cooldown = 4.0, force = 14.0,
+		lunge = 5.0, lunge_time = 0.25, tracking = 0.6})
+	charge = Attack.make({clip = &"charge", damage = 38.0, near = 5.0, far = 18.0, reach = 1.5, arc = 130.0, windup = 1.15, cooldown = 5.5, force = 17.0, tracking = 0.85,
+		sound = &"warden_roar"})
+	attacks = [_sweep, _butt]
+
+func _ready_more() -> void:
+	Game.flag_changed.connect(_on_flag)
+
+func _on_flag(flag_id: StringName, _value: Variant) -> void:
+	if flag_id == &"warden_truce" and alive:
+		_set_fighting(false)
+		if senses.target is Player:
+			senses.target = null
+			senses.awareness = 0.0
+			AttackTokens.release(self)
+			_to(State.IDLE)
+
+func _combat(delta: float) -> Vector3:
+	var gap := flat_distance(senses.last_known)
+	if _wants_charge(gap) and begin(charge):
+		return Vector3.ZERO
+	var pick := choose_attack(gap)
+	if pick and begin(pick):
+		return Vector3.ZERO
+	if hold_off(gap):
+		face(senses.last_known - global_position, delta)
+		return Vector3.ZERO
+	return walk_to(senses.last_known, run_speed if gap > 5.0 else lerpf(walk_speed, run_speed, 0.6), delta)
+
+func deal(node: Node3D, a: Attack) -> void:
+	super(node, a)
+	# Against the small ones it does not tire easily.
+	if node is Enemy and _attack == a:
+		_rest = 0.0
+
+func _soften(hit: Hit) -> float:
+	if hit.part == &"weak" or hit.kind in [&"fire", &"acid"]:
+		return hit.damage
+	if dazed > 0.0:
+		return hit.damage * 0.8
+	if _plated(hit):
+		ping(hit)
+		hit.weak = false
+		return hit.damage * _tune(&"armour") * (2.6 if hit.kind in [&"blast", &"arc"] else 1.0)
+	return hit.damage * 0.7
+
+## The petals, wherever they are hit, and the mask from the front. Legs and flanks bleed.
+func _plated(hit: Hit) -> bool:
+	return dazed <= 0.0 and (hit.part == &"armour" or hit.part == &"head" and frontness(hit) > 0.1)
+
+func _bleed(hit: Hit) -> void:
+	if not _plated(hit):
+		super(hit)
+
+func _react(hit: Hit, damage: float) -> void:
+	if _plated(hit):
+		hit.stagger *= 0.3
+		hit.force = 0.0
+	super(hit, damage)
+
+## With the truce it keeps near the player, not underfoot.
+func _tick_idle(delta: float) -> Vector3:
+	var own := super(delta)
+	if state != State.IDLE or patrol or dormant or not Game.flag(&"warden_truce"):
+		return own
+	var level := Game.level as Level
+	if not level or not level.player:
+		return own
+	var gap := flat_distance(level.player.global_position)
+	if gap > 6.0 and gap < 60.0:
+		return walk_to(reachable(level.player.global_position + (global_position - level.player.global_position).normalized() * 4.0),
+			run_speed if gap > 11.0 else lerpf(walk_speed, run_speed, 0.55), delta)
+	return own
+
+func can_hook() -> bool:
+	return false
+
+func goes_limp() -> bool:
+	return false

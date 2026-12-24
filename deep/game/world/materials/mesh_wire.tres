@@ -1,0 +1,12 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://world/textures/noise/wire.png" id="1_bu6h2"]
+
+[resource]
+resource_name = "mesh_wire"
+transparency = 2
+alpha_scissor_threshold = 0.4
+alpha_antialiasing_mode = 0
+albedo_texture = ExtResource("1_bu6h2")
+metallic = 0.8
+roughness = 0.5
