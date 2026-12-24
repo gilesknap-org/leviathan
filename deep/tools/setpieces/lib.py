@@ -678,12 +678,12 @@ def chart_uv(ob, dirs=None, rounds=60, margin=.003, method="ANGLE_BASED", bias=N
 
 
 def drop_faces(ob, keep):
-    """Remove faces whose centre fails keep((N,3)) -> bool."""
+    """Remove faces failing keep: a mask per face, or a function of their centres (N,3) -> bool."""
     import bmesh
     bm = bmesh.new()
     bm.from_mesh(ob.data)
     bm.faces.ensure_lookup_table()
-    k = keep(np.array([f.calc_center_median()[:] for f in bm.faces]))
+    k = keep(np.array([f.calc_center_median()[:] for f in bm.faces])) if callable(keep) else np.asarray(keep)
     bmesh.ops.delete(bm, geom=[bm.faces[i] for i in np.nonzero(~k)[0]], context="FACES")
     bm.to_mesh(ob.data)
     bm.free()
@@ -744,11 +744,43 @@ def bake(name, low, graphs, high=None, size=2048, maps=("color", "orm", "normal"
         img.pack()
         imgs[mp] = img
         log("baked", name, mp)
+    if high and "orm" in imgs:
+        px = {k: pixels(i) for k, i in imgs.items()}
+        if heal(px):
+            for k, i in imgs.items():
+                set_pixels(i, px[k])
+                i.pack()
     for m in mats:
         n = m.node_tree.nodes.get("_bake")
         if n:
             m.node_tree.nodes.remove(n)
     return imgs
+
+
+def heal(px, reach=48):
+    """Fill texels where the bake missed the high mesh (roughness is never that low) from their neighbours."""
+    bad = px["orm"][..., 1] < .05
+    # only holes inside the charts, not the empty space between them
+    t = np.pad(np.cumsum(np.cumsum(np.pad((~bad).astype(np.float32), 24, mode="edge"), 0, np.float64), 1), ((1, 0), (1, 0)))
+    bad &= (t[48:-1, 48:-1] - t[:-49, 48:-1] - t[48:-1, :-49] + t[:-49, :-49])[:bad.shape[0], :bad.shape[1]] > .55 * 48 * 48
+    n = int(bad.sum())
+    for _ in range(reach):
+        if not bad.any():
+            break
+        i, j = np.nonzero(bad)
+        h, w = bad.shape
+        nb = [(np.clip(i + a, 0, h - 1), np.clip(j + b, 0, w - 1)) for a, b in ((0, 1), (0, -1), (1, 0), (-1, 0), (1, 1), (-1, -1), (1, -1), (-1, 1))]
+        ok = [~bad[q] for q in nb]
+        c = np.sum(ok, 0)
+        k = c > 0
+        if not k.any():
+            break
+        for v in px.values():
+            t = sum(v[q] * o[:, None] for q, o in zip(nb, ok))
+            v[i[k], j[k]] = t[k] / c[k][:, None]
+        bad[i[k], j[k]] = False
+    log("healed", n, "texels")
+    return n
 
 
 def pixels(img):
