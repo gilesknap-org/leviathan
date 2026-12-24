@@ -167,14 +167,34 @@ const ROUTE := [
 	["basin", Vector3(20.5, -5.2, -62), "node CanalNode"],
 	["hall again", Vector3(18, 0, -18), ""],
 	["nursery", Vector3(-30, -15, -58), ""],
-	["nerve", Vector3(-41, -14.2, -94), "puzzle"],
+	["nerve", Vector3(-41, -14.2, -87.6), "puzzle"],
 	["hold", Vector3(3, 0, 8), "l4_gate"],
 	["wound", Vector3(4, 0, -56), "l4_bore"],
 	["bore 1", Vector3(6.5, -1.2, -94), ""],
 	["bore 2", Vector3(-3, -3.8, -145), ""],
 	["bore 3", Vector3(-4, -7, -212), ""],
-	["end", Vector3(0, -8.9, -248), "finished"],
+	["tear", Vector3(3.5, -6.8, -228.4), ""],
+	["end", Vector3(21, -6.5, -234.5), "finished"],
 ]
+
+## The test bot, but it may take the drops that have no way back (navigation layer 4), and its paths do not give up on a big mesh.
+class Walker extends Bot:
+	func _way() -> Vector3:
+		_path_wait -= get_physics_process_delta_time()
+		if _path_wait <= 0.0:
+			_path_wait = 0.4
+			var query := NavigationPathQueryParameters3D.new()
+			query.map = player.get_world_3d().navigation_map
+			query.start_position = player.global_position
+			query.target_position = goal
+			query.path_search_max_polygons = 0
+			query.navigation_layers = 5
+			var result := NavigationPathQueryResult3D.new()
+			NavigationServer3D.query_path(query, result)
+			_path = result.path
+		while _path.size() > 1 and _path[0].distance_to(player.global_position) < 1.0:
+			_path.remove_at(0)
+		return (_path[0] - player.global_position) * Vector3(1, 0, 1) if _path else Vector3.ZERO
 
 var bot: Bot
 var clock := 0.0
@@ -190,7 +210,7 @@ func walk() -> void:
 	for zone: EncounterZone in level.find_children("*", "EncounterZone", true, false):
 		zone.started.connect(func() -> void: print("       %5.0f s fight %s" % [clock, zone.name]); _supply())
 		zone.completed.connect(func() -> void: print("       %5.0f s won %s, hurt so far %d, rivets %s, shells %s" % [clock, zone.name, hurt, Game.loadout.reserve.get("rivets", 0), Game.loadout.reserve.get("shells", 0)]))
-	bot = Bot.new()
+	bot = Walker.new()
 	bot.setup(p, StringName(options.get("skill", "competent")), int(options.get("seed", 1)))
 	add_child(bot)
 	var first := int(options.get("from", 0))
@@ -268,7 +288,7 @@ func _do(r: Array) -> void:
 	if what == "":
 		return
 	if what == "puzzle":
-		Game.set_flag(&"puzzle_rhythm")          # the puzzle has tests of its own
+		await _puzzle(level.find_child("Puzzle_rhythm", true, false))
 		return
 	if what == "ride":
 		await _ride_home()
@@ -286,6 +306,36 @@ func _do(r: Array) -> void:
 	if what != "finished":
 		Game.set_flag(StringName(what))
 	moved += 1
+
+## In through the door, solve it, out again. There is no navigation mesh inside, on purpose.
+func _puzzle(room: PuzzleRoom) -> void:
+	bot.active = false
+	for z: float in [-room.size.z * 0.4, 1.4]:
+		var aim := room.to_global(Vector3(0, 0, z))
+		var time := 0.0
+		while (p.global_position - aim).slide(Vector3.UP).length() > 0.8 and time < 12.0:
+			look(aim)
+			key("forward", true)
+			time += 1.0 / Engine.physics_ticks_per_second
+			await _tick()
+		release()
+		if time >= 12.0:
+			moved += 1
+			print("MOVED  %5.0f s, could not walk %s the puzzle room" % [clock, "into" if z < 0.0 else "out of"])
+			put(aim + Vector3.UP * 0.2)
+		if z < 0.0:
+			if not room.built():
+				(room.get_node("Switch") as Switch).use(p)
+			elif room.get_child(0).has_method("solve"):
+				room.get_child(0).call("solve")
+			for i in 600:
+				if Game.flag(&"puzzle_rhythm"):
+					break
+				await _tick()
+			if not Game.flag(&"puzzle_rhythm"):
+				print("NEVER  puzzle_rhythm")
+				Game.set_flag(&"puzzle_rhythm")
+	bot.active = true
 
 func _burn(node: FeverNode, stand: Vector3) -> void:
 	for f: FeverFeeder in node._mine():

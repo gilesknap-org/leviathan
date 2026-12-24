@@ -43,7 +43,7 @@ func setup(who: Player) -> void:
 		add_child(m)
 		m.global_position = Vector3(at.x + cos(a) * r, maxf(at.y - 0.1, 22.8), at.z + sin(a) * r)
 		_things.append({node = m, wait = PULL + 1.4 + r * 0.09 + randf() * 1.6, speed = 0.0, top = randf_range(5.0, 13.0), spin = Vector3(randf_range(-3, 3), randf_range(-3, 3), randf_range(-3, 3))})
-	_spray.append(_jet(at, Vector3(14, 0.4, 12), 260, Vector2(0.03, 0.5), Color(0.35, 0.65, 0.75), 11.0))
+	_spray.append(_jet(at, Vector3(14, 0.4, 12), 520, Vector2(0.012, 0.34), Color(0.22, 0.42, 0.5), 11.0))
 	_spray.append(_jet(at, Vector3(18, 0.4, 16), 90, Vector2(2.6, 2.6), Color(0.09, 0.15, 0.18), 6.0))
 
 func _jet(at: Vector3, box: Vector3, amount: int, size: Vector2, tone: Color, speed: float) -> GPUParticles3D:

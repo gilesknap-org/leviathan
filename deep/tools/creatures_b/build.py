@@ -141,6 +141,7 @@ class Model:
         self.vox = []      # (scene, tris, voxel, obj, uv weight)
         self.parts = []
         self.tau = 0.03
+        self.quality = {'normal': 92}      # JPG, by map
 
     def add_scene(self, scene, tris, voxel, obj='body', uvw=1.0, tau=None, smooth=6, tset=0):
         scene.tset = tset
@@ -564,7 +565,7 @@ class Model:
             mask[hit] = True
             img = dilate(img.reshape(size, size, 3), mask.reshape(size, size), 12, bg)
             path = os.path.join(TMP, f'{self.name}{ts or ""}_{key}.jpg')
-            save_jpg(path, img[::-1], {'normal': 92}.get(key, 88))
+            save_jpg(path, img[::-1], self.quality.get(key, 88))
             tex[key] = path
         log('textures written')
 

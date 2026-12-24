@@ -25,6 +25,29 @@ const SIDE := [
 	["the west", "go", Vector3(-68, 25, -8), ""],
 ]
 
+## Turns corners tighter than level 1's walker: the lighthouse stair is narrow.
+class Climber extends Walker:
+	func _way() -> Vector3:
+		_path_wait -= get_physics_process_delta_time()
+		if _path_wait <= 0.0:
+			_path_wait = 0.4
+			_path = path(player, goal)
+		while _path.size() > 1 and (_path[0] - player.global_position).slide(Vector3.UP).length() < 0.45:
+			_path.remove_at(0)
+		return (_path[0] - player.global_position) * Vector3(1, 0, 1) if _path else Vector3.ZERO
+
+## The height of a step is a guess in the table: stand on what is there. Indoors and on decks the table is right.
+func _walk(goal: Vector3, title: String, within := REACH) -> void:
+	if goal.y < 40.0:
+		goal.y = _level._floor(goal.x, goal.z)
+	await super(goal, title, within)
+
+func _help(goal: Vector3, title: String) -> void:
+	var way := Walker.path(_player, goal)
+	var hit := _player.get_last_slide_collision()
+	_say("   way on %s, floor %s, blocked by %s at %s" % [Array(way.slice(0, 4)).map(func(p: Vector3) -> Vector3: return p.snapped(Vector3.ONE * 0.1)), _player.is_on_floor(), hit.get_collider().get_path() if hit else "nothing", hit.get_position().snapped(Vector3.ONE * 0.1) if hit else ""])
+	super(goal, title)
+
 func play(args: PackedStringArray) -> void:
 	var opt := {from = "0", to = "99", skill = "competent", seed = "1"}
 	for a in args:
@@ -52,7 +75,7 @@ func play(args: PackedStringArray) -> void:
 	for zone: EncounterZone in _level.find_children("*", "EncounterZone", true, false):
 		zone.started.connect(func() -> void: _say("fight %s, %s" % [zone.name, _state()]))
 		zone.completed.connect(func() -> void: _say("won %s, %s" % [zone.name, _state()]))
-	_bot = Walker.new()
+	_bot = Climber.new()
 	_bot.setup(_player, StringName(opt.skill), int(opt.seed))
 	add_child(_bot)
 	var steps: Array = ROUTE.duplicate()

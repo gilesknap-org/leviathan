@@ -2,11 +2,11 @@ extends Level
 # The Fever. This script keeps what the whole level shares: which places are sick, how far each has healed,
 # and the look of the air. The wind, the ride, the nodes and the chase have scripts of their own here.
 
-const MATERIALS: Array[String] = ["tissue", "veil", "lamp", "rib", "vessel", "sick", "sicklamp", "blood", "cilia"]
+const MATERIALS: Array[String] = ["tissue", "veil", "lamp", "rib", "vessel", "sick", "sicklamp", "blood", "cilia", "cilia_sick"]
 ## The air where she is well, and where she is not.
 const WELL := {ambient = "50424c", ambient_energy = 1.25, fog = "1c1c38", fog_density = 0.015, volume = 0.018, volume_color = "8f9cd0",
 	exposure = 1.5, contrast = 1.16, saturation = 1.12, shadows = "0a0a1e", lights = "fff4ec", sdfgi = 1.1}
-const ILL := {ambient = "5c4460", ambient_energy = 1.7, fog = "180f28", fog_density = 0.022, volume = 0.024, volume_color = "8a78b8",
+const ILL := {ambient = "5a4654", ambient_energy = 1.7, fog = "180f28", fog_density = 0.022, volume = 0.024, volume_color = "8c7898",
 	exposure = 1.5, contrast = 1.18, saturation = 1.12, shadows = "0e0418", lights = "ffeedd", sdfgi = 1.1}
 ## name: centre, reach of the sickness, flag that heals it. Same order as `patches` in fever.gdshaderinc.
 const PLACES := [
@@ -35,7 +35,7 @@ var _lamps: Array[MeshInstance3D] = []
 var _footing := Vector3(0, 0.2, 22)
 var _wait := 0.0
 var _met := false
-var _cilia: ShaderMaterial = load("res://levels/l4_fever/materials/cilia.tres")
+var _cilia: Array[ShaderMaterial] = [load("res://levels/l4_fever/materials/cilia.tres"), load("res://levels/l4_fever/materials/cilia_sick.tres")]
 var _lanterns: Array[Node3D] = []
 var _lit_from := Vector3.INF
 
@@ -350,7 +350,8 @@ func _show_healing() -> void:
 func _process(delta: float) -> void:
 	_ease_air(delta)
 	_light_skin()
-	_cilia.set_shader_parameter(&"wind", FeverBreath.flow)
+	for hairs in _cilia:
+		hairs.set_shader_parameter(&"wind", FeverBreath.flow)
 
 ## The twenty nearest lights behind the tissue go to the shader; the far ones shrink away before they drop off the list.
 func _light_skin() -> void:
