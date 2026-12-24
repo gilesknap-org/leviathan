@@ -2,9 +2,10 @@ class_name PaperNote extends Node3D
 # Words on something: a pinned card, a tent card, a slate, a tin sign, tape, a rubber stamp. Faces -Z.
 
 @export_multiline var text := ""
-@export var size := Vector2(0.2, 0.15)
+@export var wide := 0.2
+@export var high := 0.15
 @export_enum("card", "tent", "slate", "sign", "painted", "tape", "stamp", "lit") var style := "card"
-## Height of the letters in millimetres. 0 fits the words to the size.
+## Height of capitals in millimetres. 0 fits the words to the size.
 @export var points := 0
 
 # back, ink, weight, italics, how much of the size the words may fill
@@ -19,7 +20,10 @@ const LOOKS := {
 	"lit": ["1a0e0a", "ff5a34", &"Heavy", false, 0.72],
 }
 
+var size: Vector2
+
 func _ready() -> void:
+	size = Vector2(wide, high)
 	var look: Array = LOOKS[style]
 	var seed_ := absi(hash(text) + int(position.x * 100.0))
 	if style in ["card", "tape"]:
@@ -69,12 +73,12 @@ func _words(look: Array, z: float) -> void:
 	l.alpha_cut = Label3D.ALPHA_CUT_DISABLED
 	l.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	var lines := text.split("\n")
-	var wide := 1.0
+	var longest := 1.0
 	for line in lines:
-		wide = maxf(wide, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 64).x)
-	var high := lines.size() * (font.get_height(64) - 6.0)
+		longest = maxf(longest, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 64).x)
+	var tall := lines.size() * (font.get_height(64) - 6.0)
 	var fill: float = look[4]
-	l.pixel_size = points * 0.001 / 46.0 if points > 0 else minf(size.x * fill / wide, size.y * fill / high)
+	l.pixel_size = points * 0.001 / 46.0 if points > 0 else minf(size.x * fill / longest, size.y * fill / tall)
 	l.position = Vector3(0, 0, z)
 	l.rotation.y = PI
 	l.visibility_range_end = 14.0 if size.x < 0.5 else 30.0

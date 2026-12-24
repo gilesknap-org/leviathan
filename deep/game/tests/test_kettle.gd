@@ -139,6 +139,8 @@ func first_visit() -> void:
 	await walk(k, "snug and staff corridor", [Vector2(8.35, 1.4), Vector2(8.35, 3.3), Vector2(7.7, 4.0), Vector2(7.7, 5.0), Vector2(10.6, 5.0), Vector2(11.2, 2.2), Vector2(12.4, 1.5), Vector2(11.2, 2.2), Vector2(11.4, 7.3), Vector2(10.8, 4.0), Vector2(10.8, 0.6), Vector2(10.8, -7.0)])
 	await walk(k, "back down to the bunks", [Vector2(10.8, 0.6), Vector2(10.6, 5.0), Vector2(7.7, 5.0), Vector2(7.7, 7.0), Vector2(1.4, 7.3), Vector2(0.6, 6.7), Vector2(-6.3, 6.7)])
 	check(k.find_children("Note*", "PaperNote", true, false).any(func(n: PaperNote) -> bool: return n.size.x < 0.11), "the notes lost their sizes")
+	# Up and down the steps, at the middle and by both posts.
+	await walk(k, "steps", [Vector2(0.6, 6.7), Vector2(1.4, 7.3), Vector2(7.6, 7.0), Vector2(7.6, 5.0), Vector2(9.8, 5.0), Vector2(7.6, 5.0), Vector2(7.6, 5.5), Vector2(9.8, 5.5), Vector2(9.8, 4.5), Vector2(7.6, 4.5), Vector2(9.8, 4.5), Vector2(7.6, 4.5), Vector2(7.6, 7.0), Vector2(1.4, 7.3)])
 	var before: int = Game.stats.shots
 	await press(&"fire", 0.2)
 	check(Game.stats.shots == before, "a weapon went off in the Kettle")

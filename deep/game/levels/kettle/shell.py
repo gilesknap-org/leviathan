@@ -100,7 +100,7 @@ def porthole(m, x, y, z, r=0.62, half=0.82, thick=0.14, seg=40):
         poly = [ring[0] * r, edge[0], edge[1], ring[1] * r]
         v = [(x + s * thick / 2, y + p[1], z + p[0]) for s in (-1, 1) for p in poly]
         n = [(s, 0, 0) for s in (-1, 1) for _ in poly]
-        m.add("paint_cream", v, n, [(0, 2, 1), (0, 3, 2), (4, 5, 6), (4, 6, 7)], grime=0.3)
+        m.add(OWN + "cream", v, n, [(0, 2, 1), (0, 3, 2), (4, 5, 6), (4, 6, 7)], grime=0.3)
         inner = [np.array([x - thick / 2, y + ring[0][1] * r, z + ring[0][0] * r]), np.array([x + thick / 2, y + ring[0][1] * r, z + ring[0][0] * r]),
                  np.array([x + thick / 2, y + ring[1][1] * r, z + ring[1][0] * r]), np.array([x - thick / 2, y + ring[1][1] * r, z + ring[1][0] * r])]
         nn = [(0, -p[1], -p[0]) for p in (ring[0], ring[0], ring[1], ring[1])]

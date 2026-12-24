@@ -4,7 +4,7 @@ class_name StandIn extends Node3D
 
 const PEOPLE := {
 	&"olwen": {tall = 1.68, wide = 0.62, girth = 1.28, skin = "c98f6e", hair = "7d7a74", top = "4b5f63", legs = "3f4e52", shoes = "3a2a1f", head = 1.04},
-	&"kit": {tall = 1.86, wide = 0.42, girth = 0.80, skin = "a9714c", hair = "2b1d16", top = "b8702f", legs = "4a4238", shoes = "5b4630", head = 0.98},
+	&"kit": {tall = 1.86, wide = 0.42, girth = 0.80, skin = "a9714c", hair = "2b1d16", top = "3a6a72", legs = "4a4238", shoes = "5b4630", head = 0.98},
 	&"lamb": {tall = 1.58, wide = 0.44, girth = 0.92, skin = "e0b196", hair = "5a4634", top = "5c5f6e", legs = "50535f", shoes = "1f1c1b", head = 1.02},
 	&"dobbs": {tall = 1.70, wide = 0.42, girth = 0.82, skin = "e2b9a0", hair = "d8d4ca", top = "7a3f38", legs = "59564c", shoes = "3b2c22", head = 1.0},
 	&"anselm": {tall = 1.98, wide = 0.78, girth = 1.50, skin = "8a5a3c", hair = "3a2216", top = "2f6a62", legs = "3a3f45", shoes = "2a2320", head = 1.06},
