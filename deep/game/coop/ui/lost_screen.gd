@@ -1,8 +1,6 @@
 class_name CoopLostScreen extends Screen
 # The host's game has gone. The guest may go on from the last checkpoint.
 
-var _trouble := Look.label("", 21, Look.AMBER)
-
 func _build() -> void:
 	can_back = false
 	footer = ""
@@ -21,8 +19,6 @@ func _build() -> void:
 	box.add_child(button("Return to title screen", func() -> void:
 		close()
 		Game.to_title()))
-	_trouble.hide()
-	box.add_child(_trouble)
 
 func _ask() -> void:
 	if Coop.tale.would_replace():
@@ -34,5 +30,4 @@ func _carry_on() -> void:
 	if Coop.tale.carry_on():
 		close()
 	else:
-		_trouble.text = "Could not save. Check free space and try again."
-		_trouble.show()
+		complain(Game.SAVE_FAILED)

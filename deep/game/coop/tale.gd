@@ -143,7 +143,7 @@ func can_carry_on() -> bool:
 func carry_on() -> bool:
 	Coop.link.close()
 	use_coop_save()
-	if not _written(SaveFile.upgrade(_copy)):
+	if not SaveFile.write(SaveFile.upgrade(_copy)):
 		use_solo_save()
 		return false
 	Coop.paired = false
@@ -153,16 +153,6 @@ func carry_on() -> bool:
 ## Carrying on alone would write over a two-player game hosted on this machine.
 func would_replace() -> bool:
 	return FileAccess.file_exists(SAVE) or FileAccess.file_exists(SAVE + ".bak")
-
-func _written(copy: Dictionary) -> bool:
-	var wrote := SaveFile.write(copy)
-	var there := FileAccess.get_file_as_string(SaveFile.path) if FileAccess.file_exists(SaveFile.path) else ""
-	if wrote and there == JSON.stringify(copy, "\t"):
-		return true
-	# On a full disk half a file is left. Trying again must not make that the backup of the good one.
-	if there != "" and not there.ends_with("}") or wrote and there == "":
-		DirAccess.remove_absolute(SaveFile.path)
-	return false
 
 ## Guest: the host is gone. Offer to go on alone.
 func _on_lost(_text: String) -> void:

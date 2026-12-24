@@ -19,6 +19,7 @@ var marks: Array[Mark] = []
 var jumped := false
 
 var _asked := 0.0
+var _shown := Vector3.ZERO
 var _slip := Vector3.ZERO
 
 func add(time: float, at: Vector3, turn := Quaternion.IDENTITY, ride: Node3D = null) -> void:
@@ -50,14 +51,21 @@ func last() -> Mark:
 func clear() -> void:
 	marks.clear()
 	_slip = Vector3.ZERO
+	_asked = 0.0
 
 func sample(time: float) -> Transform3D:
-	_slip *= exp(-10.0 * clampf(time - _asked, 0.0, 1.0))
+	var step := time - _asked
+	var hitch := _asked > 0.0 and (step < -0.02 or step > 0.1)
+	_slip *= exp(-8.0 * clampf(step, 0.0, 1.0))
 	_asked = time
 	var out := _at(time)
+	if hitch and out.origin.distance_to(_shown) < 6.0:
+		# This machine stood still for a moment, or its clock was put right. Catch up on foot.
+		_slip = (_shown - out.origin).limit_length(3.0)
 	if jumped:
 		_slip = Vector3.ZERO
 	out.origin += _slip
+	_shown = out.origin
 	return out
 
 func _at(time: float) -> Transform3D:

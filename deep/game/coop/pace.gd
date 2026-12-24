@@ -16,5 +16,7 @@ func note(sent: float) -> void:
 
 func time(delta: float) -> float:
 	var want := _late + gap * 1.25
-	_delay = want if _delay < 0.0 or absf(want - _delay) > 0.5 else move_toward(_delay, want, delta * 0.1)
+	var off := absf(want - _delay)
+	# The further off, the quicker, but time shown never stands still nor leaps.
+	_delay = want if _delay < 0.0 or off > 2.0 else move_toward(_delay, want, delta * clampf(off * 0.8, 0.1, 0.6))
 	return Coop.link.clock() - _delay

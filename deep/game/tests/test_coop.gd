@@ -80,7 +80,14 @@ func _track() -> void:
 	track.add(1.15, Vector3(9, 9, 9))
 	for i in 4:
 		track.add(1.4 + i * 0.2, Vector3(1, 0, 1))
-	check(track.sample(1.85).origin.distance_to(Vector3(1, 0, 1)) < 0.01, "and is soon forgotten, as is what came too late")
+	var steps := 0.0
+	var last := track.sample(1.15).origin
+	for i in 60:
+		var at := track.sample(1.4 + i * 0.0075).origin
+		steps = maxf(steps, at.distance_to(last))
+		last = at
+	check(steps < 0.15, "a hitch is caught up with in steps (%.2f m at most)" % steps)
+	check(track.sample(1.85).origin.distance_to(Vector3(1, 0, 1)) < 0.05, "and is soon forgotten, as is what came too late")
 	track.add(2.1, Vector3(50, 0, 0))
 	check(track.sample(2.05).origin.x == 50.0 and track.jumped, "a leap is not drawn out")
 	var sleeper := CoopTrack.new()
