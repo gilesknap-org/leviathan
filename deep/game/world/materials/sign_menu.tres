@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://world/textures/signs/sign_menu.webp" id="1_q2dl5"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="2_47a43"]
+
+[resource]
+resource_name = "sign_menu"
+albedo_texture = ExtResource("1_q2dl5")
+roughness = 0.5
+roughness_texture = ExtResource("2_47a43")

@@ -1,0 +1,28 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://levels/l4_fever/membrane.gdshader" id="1_vasqk"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="2_7wius"]
+[ext_resource type="Texture2D" path="res://levels/l4_fever/textures/tissue.webp" id="3_jidmb"]
+[ext_resource type="Texture2D" path="res://levels/l4_fever/textures/veins.webp" id="4_ag8uq"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_vasqk")
+shader_parameter/patches = null
+shader_parameter/healed = null
+shader_parameter/lanterns = null
+shader_parameter/veins = ExtResource("4_ag8uq")
+shader_parameter/tissue = ExtResource("3_jidmb")
+shader_parameter/noise = ExtResource("2_7wius")
+shader_parameter/skin = Color(0.36078432, 0.14117648, 0.20392157, 1)
+shader_parameter/dense = Color(0.11764706, 0.047058824, 0.10980392, 1)
+shader_parameter/pale = null
+shader_parameter/lamp = null
+shader_parameter/energy = 0.12
+shader_parameter/scale = 0.3
+shader_parameter/relief = null
+shader_parameter/swell = 0.08
+shader_parameter/flutter = null
+shader_parameter/sick_mask = null
+shader_parameter/through = null
+shader_parameter/current = 0.1

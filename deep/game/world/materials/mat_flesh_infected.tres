@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/tissue.gdshader" id="1_ju4lk"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_flesh_infected/albedo.jpg" id="2_uitvs"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_h7hwu"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_flesh_infected/normal.jpg" id="4_puks5"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_flesh_infected/orm.jpg" id="5_ipr0x"]
+
+[resource]
+resource_name = "mat_flesh_infected"
+render_priority = 0
+shader = ExtResource("1_ju4lk")
+shader_parameter/albedo_map = ExtResource("2_uitvs")
+shader_parameter/normal_map = ExtResource("4_puks5")
+shader_parameter/orm_map = ExtResource("5_ipr0x")
+shader_parameter/noise = ExtResource("3_h7hwu")
+shader_parameter/translucency = null
+shader_parameter/blood = Color(0.627451, 0.22745098, 0.0627451, 1)
+shader_parameter/swell = null

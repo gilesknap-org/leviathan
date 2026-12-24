@@ -1,0 +1,27 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/water.gdshader" id="1_fn616"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/caustics.webp" id="2_57frk"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/water.webp" id="3_h5o1l"]
+
+[resource]
+resource_name = "brine"
+render_priority = 0
+shader = ExtResource("1_fn616")
+shader_parameter/ripples = ExtResource("3_h5o1l")
+shader_parameter/caustics = ExtResource("2_57frk")
+shader_parameter/shallow = Color(0.3529412, 0.039215688, 0.03137255, 1)
+shader_parameter/deep = Color(0.08235294, 0.003921569, 0.007843138, 1)
+shader_parameter/clarity = 3.2
+shader_parameter/ripple = null
+shader_parameter/ripple_scale = null
+shader_parameter/flow = null
+shader_parameter/refraction = null
+shader_parameter/foam_color = Color(0.627451, 0.34509805, 0.29803923, 1)
+shader_parameter/foam = null
+shader_parameter/foam_width = null
+shader_parameter/caustic_energy = 0.25
+shader_parameter/rain = null
+shader_parameter/glow = Color(0.5411765, 0.078431375, 0.03137255, 1)
+shader_parameter/glow_energy = 0.05
+shader_parameter/swell = null

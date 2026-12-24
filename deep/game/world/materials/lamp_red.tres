@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/emissive.gdshader" id="1_5b6bg"]
+
+[resource]
+resource_name = "lamp_red"
+render_priority = 0
+shader = ExtResource("1_5b6bg")
+shader_parameter/tint = Color(1, 0.16470589, 0.078431375, 1)
+shader_parameter/off_color = null
+shader_parameter/energy = 5.0
+shader_parameter/flicker = null

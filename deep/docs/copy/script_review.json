@@ -1,0 +1,146 @@
+{
+  "notes": "Keep the bucket, the lowest bid and every word of the ending. Tully counting the arches makes “Do you want the number?” hurt later. Give the same trust to the player. Let them see whom the pale ones attack and hear Vance try out words without telling them who learnt the distress call. Keep the whole lab exchange, the nine seconds at the Eye and the long gap after “Also lost.” Two sound cues matter more than any rewrite. Put a thump in the four seconds before “Then what is that?” and let the call in the lab come from the wall, clear of radio crackle. At the bore, count from the instant the drill comes free. The last interval can reach fourteen seconds. Let that whole interval pass in silence before Tully counts on. During play, favour advice that still works if it arrives late.",
+  "changes": [
+    {
+      "id": "d1_airlock",
+      "text": "I will patch the Nellie. You find power for the winch.",
+      "why": "Names the boat and sets up the bargain in the lift"
+    },
+    {
+      "id": "d1_light",
+      "text": "Try a flare. They keep clear of the light.",
+      "why": "Puts the useful word first"
+    },
+    {
+      "id": "d1_thump",
+      "text": "That thump every nine seconds? Pump Four.",
+      "why": "Plants the interval even if the player misses Vance’s log"
+    },
+    {
+      "id": "d2_hub",
+      "text": "Three fuses for the lift. East face, timber store, sump.",
+      "why": "Leaves the three destinations ringing in the ear"
+    },
+    {
+      "id": "d2_grapple",
+      "text": "The grapple will hold. I did the sums twice.",
+      "why": "Matches the control name and keeps Tully’s private precaution"
+    },
+    {
+      "id": "d2_spitter",
+      "text": "Keep well back. Shoot the glowing sac.",
+      "why": "Warns before the shot and gives a visible target"
+    },
+    {
+      "id": "d2_boss",
+      "text": "Use the grapple on his armour.",
+      "why": "Names the tool for pulling the plates off"
+    },
+    {
+      "id": "d3_tide",
+      "text": "Low tide for the tunnels. High tide for the ledges.",
+      "why": "Gives a route at either tide"
+    },
+    {
+      "id": "d3_stalker",
+      "text": "Wait for the wind. It covers your footsteps.",
+      "do": "[whispering] Wait for the wind. It covers your footsteps.",
+      "why": "Teaches the new trick in the choir"
+    },
+    {
+      "id": "d4_breath",
+      "text": "Jump with the wind.",
+      "why": "Works even if the breath has already passed"
+    },
+    {
+      "id": "d4_rig",
+      "text": "Drilling is ahead of schedule. Well done, everyone!",
+      "why": "Keeps Halden’s awful good cheer without promising a countdown"
+    },
+    {
+      "id": "land_05",
+      "text": "Or where. Or what hurts.",
+      "why": "Lets Tully’s inventory be the joke"
+    },
+    {
+      "id": "fore_01",
+      "text": "Foreman Dunmore? Can you hear me?",
+      "why": "Identifies him for anyone who missed the logs"
+    },
+    {
+      "id": "heart_02",
+      "text": "There is the drill. Something is feeding on her.",
+      "why": "Makes the second discovery personal and easy to hear"
+    },
+    {
+      "id": "bore_02",
+      "text": "I have done the sums four ways.",
+      "why": "Recalls the grapple and saves the verdict for “Pull it.”"
+    },
+    {
+      "id": "bore_06",
+      "text": "Fifteen. Sixteen.",
+      "do": "[very quietly, one second apart] Fifteen. Sixteen.",
+      "wait": 15.0,
+      "why": "Lets even the slowest expected beat go missing"
+    },
+    {
+      "id": "bore_08",
+      "text": "Every nine seconds. Like this.",
+      "do": "[quietly, steadying the breath] Every nine seconds. Like this.",
+      "why": "Gives the player the rhythm and leaves the pleading to the spanner"
+    },
+    {
+      "id": "iri_04",
+      "text": "Day seventy-seven. The pale ones only come where we've dug. They carry the little ones away. Even the dead ones.",
+      "why": "Gives Vance an observation and leaves their motive open"
+    },
+    {
+      "id": "iri_06",
+      "text": "Day one hundred and three. We've drifted forty kilometres since spring. Between dusk and dawn, not an inch.",
+      "why": "Names the drift and lets the night readings speak for themselves"
+    },
+    {
+      "id": "iri_07",
+      "text": "I've been trying words instead of notes. Hello. Please. I've made flashcards for an echo.",
+      "do": "[warm, demonstrating] I've been trying words instead of notes. Hello. Please. [a little embarrassed] I've made flashcards for an echo.",
+      "why": "Lets us hear her loneliness without rehearsing the call"
+    },
+    {
+      "id": "iri_08",
+      "text": "I couldn't get to the drill. It's still going. You'll have to stop it. Take my tuning fork. Strike it every nine seconds. It's all right. It's only me.",
+      "do": "[weak, in pain] I couldn't get to the drill. It's still going. You'll have to stop it. … Take my tuning fork. Strike it every nine seconds. … [turning away from the recorder, very gently] It's all right. It's only me.",
+      "why": "Lets us overhear her comforting someone without saying who"
+    }
+  ],
+  "remove": [
+    {
+      "id": "d1_rivet",
+      "why": "The soft parts joke gives the player nothing specific to aim at"
+    },
+    {
+      "id": "d1_lift",
+      "why": "The call and “Going down” do this in the lift"
+    },
+    {
+      "id": "d2_warden",
+      "why": "Lets the player notice the warden’s choice of victim"
+    },
+    {
+      "id": "d4_escort",
+      "why": "The promotion gag undercuts Marlow’s shame"
+    },
+    {
+      "id": "d5_run",
+      "why": "Lets the first great breath carry the escape"
+    },
+    {
+      "id": "power_02",
+      "why": "Gives the player a chance to hear what Marlow hears"
+    },
+    {
+      "id": "bore_05",
+      "why": "Keeps the silence unbroken until Tully counts past fourteen"
+    }
+  ]
+}

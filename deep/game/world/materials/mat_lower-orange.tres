@@ -1,0 +1,25 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/kit.gdshader" id="1_tvr5i"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_steel_painted_teal/albedo.jpg" id="2_l2nw3"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_qcxdm"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_steel_painted_teal/normal.jpg" id="4_kw00x"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_steel_painted_teal/orm.jpg" id="5_b7xa4"]
+
+[resource]
+resource_name = "mat_lower-orange"
+render_priority = 0
+shader = ExtResource("1_tvr5i")
+shader_parameter/albedo_map = ExtResource("2_l2nw3")
+shader_parameter/normal_map = ExtResource("4_kw00x")
+shader_parameter/orm_map = ExtResource("5_b7xa4")
+shader_parameter/noise = ExtResource("3_qcxdm")
+shader_parameter/paint = Color(0.65882355, 0.30588236, 0.1254902, 1)
+shader_parameter/mean = Color(0.2901961, 0.43137255, 0.43137255, 1)
+shader_parameter/repaint = true
+shader_parameter/brightness = null
+shader_parameter/wear = null
+shader_parameter/grime = null
+shader_parameter/streaks = null
+shader_parameter/wetness = null
+shader_parameter/bare_color = null

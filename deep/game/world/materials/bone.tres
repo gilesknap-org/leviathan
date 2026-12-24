@@ -1,0 +1,23 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/flesh.gdshader" id="1_u8lv4"]
+[ext_resource type="Texture2D" path="res://world/textures/flesh/albedo.webp" id="2_5ar48"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_8h4c8"]
+[ext_resource type="Texture2D" path="res://world/textures/flesh/nrh.webp" id="4_8rgpf"]
+
+[resource]
+resource_name = "bone"
+render_priority = 0
+shader = ExtResource("1_u8lv4")
+shader_parameter/albedo_map = ExtResource("2_5ar48")
+shader_parameter/nrh_map = ExtResource("4_8rgpf")
+shader_parameter/noise = ExtResource("3_8h4c8")
+shader_parameter/tint = Color(0.8117647, 0.77254903, 0.6901961, 1)
+shader_parameter/albedo_mix = 0.0
+shader_parameter/scale = 0.5
+shader_parameter/relief = 0.5
+shader_parameter/roughness = 0.5
+shader_parameter/translucency = 0.25
+shader_parameter/glow = null
+shader_parameter/glow_energy = null
+shader_parameter/swell = 0.0

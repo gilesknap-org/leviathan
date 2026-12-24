@@ -1,0 +1,179 @@
+"""What Halden left in her: pipes, signs, the relay room, the lamps and steel of the bore."""
+import math
+
+import numpy as np
+
+import body
+import solids
+from membranes import MAT, SICK, VESSEL, Walls, strand
+from tissue import ring_at
+
+SIZE = dict(f_=(1.2, 0.75), sign_days=(0.9, 0.9), poster_down=(0.8, 1.12), poster_sleep=(0.8, 1.12), poster_amber=(0.8, 1.12))
+
+
+def sign(m, name, x, y, z, yaw, posts=0.0, scale=1.0, roll=0.0):
+    """A plate whose face looks along -Z of yaw. y: its middle. posts: legs of that length below the middle."""
+    w, h = next(v for k, v in SIZE.items() if name.startswith(k)); w *= scale; h *= scale
+    k = solids.Mesh()
+    k.box("steel_dark", (w + 0.06, h + 0.06, 0.03), (0, 0, 0.02)); k.quad((MAT if name.startswith("f_") else "") + name, w, h, (0, 0, -0.004))
+    for s in (-1, 1):
+        if posts:
+            k.beam("steel_dark", (s * w * 0.4, -posts, 0.06), (s * w * 0.4, h * 0.45, 0.06), (0.06, 0.06), grime=0.4)
+        else:
+            k.rod("steel", (s * w * 0.4, h * 0.36, -0.03), (s * w * 0.4, h * 0.36, 0.45), 0.03, 6)      # long bolts, into her
+    m.merge(k, (x, y, z), solids.yaw_matrix(yaw) @ solids.euler(z=roll))
+
+
+def wall_sign(m, W, name, frm, to, height=1.7, scale=1.0, roll=0.0):
+    """Bolted to the living wall found from `frm` towards `to`."""
+    o = np.array([frm[0], frm[1] + height, frm[2]], float); d = np.array([to[0] - frm[0], 0, to[2] - frm[2]], float); d /= np.linalg.norm(d)
+    hit = W.ray(o, d, 14)
+    if hit:
+        # Clear of the folds: as far out as the proudest corner
+        side = np.array([-d[2], 0, d[0]]); reach = min((np.linalg.norm(q[0] - (o + side * s)) for s in (-0.55, 0, 0.55) if (q := W.ray(o + side * s, d, 14))), default=np.linalg.norm(hit[0] - o))
+        p = o + d * (reach - 0.12)
+        sign(m, name, *p, math.degrees(math.atan2(d[0], d[2])), scale=scale, roll=roll)
+        return p
+
+
+def pipe(m, points, r=0.4, material="paint_mustard", every=3.2, seed=1):
+    p = solids.fillet(points, r * 2.2, 6); m.tube(material, p, r, 16, cap=True, grime=0.45, wear=0.25)
+    for a, b in zip(points, points[1:]):
+        a, b = np.array(a, float), np.array(b, float); l = np.linalg.norm(b - a); u = (b - a) / max(l, 1e-6)
+        for i in range(1, int(l / every) + 1):
+            if i * every < l - r * 2.4:
+                m.lathe("steel_dark", [(r, -0.06), (r + 0.09, -0.06), (r + 0.09, 0.06), (r, 0.06)], a + u * i * every, solids.look_basis(u), 16, grime=0.3)
+
+
+def wound(m, at, d, r, seed=1):
+    """Swollen lips where a pipe goes through her skin, and the amber that wept out."""
+    B = solids.look_basis(d); a = np.linspace(0, 2 * math.pi, 25); g = np.random.default_rng(seed)
+    for k, (rad, thick, mat) in enumerate(((r * 1.25, 0.24, VESSEL), (r * 1.75, 0.30, SICK), (r * 2.4, 0.22, VESSEL))):
+        w = rad * (1 + 0.10 * np.sin(a * 5 + seed + k)); p = np.stack([np.cos(a) * w, np.full(25, 0.05 - 0.14 * k) + 0.05 * np.sin(a * 7 + seed), np.sin(a) * w], 1)
+        m.tube(mat, p[:-1] @ B.T + np.asarray(at, float), thick * r / 0.4, 8, closed=True, cap=False, wear=0.25, grime=0.12, wet=0.5)
+
+
+def hall(L, W):
+    """Line 4 crosses the nave without asking, in at the south wall and out beside the gate."""
+    m, flesh = solids.Mesh(), solids.Mesh()
+    for i, dx in enumerate((0.0, 1.05)):
+        a, b = (13.5 + dx, 6.6, 25), (3.7 + dx * 0.9, 5.3, -20)
+        s, e = W.ray(a, (0.18, 0.02, 1), 20), W.ray(b, (0.03, 0, -1), 24)
+        s, e = s[0] if s else np.array([14.5, 6.6, 30]), e[0] if e else np.array([4, 5.2, -29])
+        pts = [tuple(s + (0, 0, 1.2)), a, (7.6 + dx, 6.1, 9.0), (6.4 + dx, 5.5, -9.0), b, tuple(e - (0, 0, 1.4))]
+        pipe(m, pts, 0.42, "paint_mustard" if i else "paint_teal")
+        wound(flesh, s + (0, 0, -0.1), (-0.15, 0, -1), 0.45, 3 + i); wound(flesh, e + (0, 0, 0.1), (0, 0, 1), 0.45, 7 + i)
+    legs = ((13.0, 6.5, 22.5), (7.9, 6.1, 9.6), (6.9, 5.6, -8.4), (4.3, 5.35, -19.2))
+    for i, (x, y, z) in enumerate(legs):
+        m.box("steel_dark", (2.3, 0.16, 0.3), (x + 0.5, y - 0.56, z), grime=0.4)
+        for s in (-0.45, 1.45):
+            m.beam("steel_dark", (x + s, -0.6, z), (x + s, y - 0.6, z), (0.16, 0.16), grime=0.5)
+            L.colliders.append(((x + s - 0.1, -0.5, z - 0.1), (x + s + 0.1, y - 0.6, z + 0.1)))
+            wound(flesh, (x + s, 0.02, z), (0, 1, 0), 0.22, i * 3 + int(s))
+        m.beam("steel", (x - 0.45, 0.4, z), (x + 1.45, y - 1.2, z), (0.07, 0.07), grime=0.5)
+    sign(m, "f_line", 7.9 + 0.5, 3.4, 9.72, 0)
+    sign(m, "f_touch", 4.9, 2.6, -18.98, 180)
+    p = wall_sign(m, W, "f_noise", (12, 0, 6), (30, 0, 12), 1.8, 1.1, 4)
+    wall_sign(m, W, "f_warm", (-20, 0, 3), (-34, 0, 9), 1.9, 1.1, -5)
+    wall_sign(m, W, "f_face", (4.5, 0, -22), (7.5, 0, -40), 1.9, 1.15)
+    L.mesh(m, solid=True, name="LineFour"); L.mesh(flesh, solid=False, name="LineWounds", far=70)
+
+
+def relay(L, W):
+    L.room("Relay Four", 32, 16, 40, 24, h=4, wall={"wall_panel@teal": 3, "wall_cable@teal": 1, "wall_pipe@teal": 1}, floor="floor_plate", ceil={"ceil_light": 1, "ceil_panel@teal": 1, "ceil_pipe": 1})
+    L.door(32, 22, "z", leaf="door_leaf", name="RelayDoor", automatic=True)
+    for n, x, y, z, yaw in (("monitor_bank", 36.6, 0, 16.55, 180), ("console", 34.4, 0, 16.7, 180), ("radio_transmitter", 39.3, 0, 17.2, 90), ("pump", 38.4, 0, 22.9, 0), ("locker", 33.0, 0, 16.6, 180), ("shelf", 39.5, 0, 20.0, 90),
+            ("desk", 35.2, 0, 23.3, 0), ("chair", 35.4, 0, 22.4, 150), ("lamp_desk", 35.8, 0.76, 23.4, 20), ("papers", 34.9, 0.76, 23.2, 10), ("mug", 34.5, 0.76, 23.4, 0), ("crate_steel", 33.0, 0, 19.0, 10), ("gas_bottles", 39.3, 0, 21.4, 0), ("clock", 37.4, 2.6, 16.2, 180)):
+        L.piece(n, x, y, z, yaw)
+    m = solids.Mesh()
+    sign(m, "f_bleed", 38.6, 1.9, 23.78, 0); sign(m, "poster_down", 32.24, 1.9, 18.4, -90); sign(m, "sign_days", 34.0, 2.1, 16.24, 180, scale=0.8); sign(m, "poster_amber", 39.74, 2.0, 18.7, 90)
+    L.mesh(m, solid=False, name="RelaySigns", far=30)
+    L.light("desk", 35.8, 0.76, 23.4, 20); L.light("screen", 36.6, 1.4, 17.2); L.light("emergency", 32.3, 3.1, 23.4, -90)
+    # She is growing back in through the corner
+    L.piece("growth_medium", 33.2, 0, 23.0, 40)
+    L.light("caged", 27.0, 3.4, 22.0)
+
+
+def canal(L, W):
+    """The pipes come back to the blood they were laid for."""
+    m, flesh = solids.Mesh(), solids.Mesh()
+    p = solids.smooth_path(np.array(body.CANAL["pipes"], float), 6.0)
+    for dx, r, mat in ((-2.0, 0.34, "paint_mustard"), (-1.1, 0.26, "paint_teal")):
+        q = []
+        for i, a in enumerate(p[1:-1]):
+            f = p[min(i + 2, len(p) - 1)] - p[i]; f /= np.linalg.norm(f); s = np.array([-f[2], 0, f[0]])
+            q.append(tuple(a + s * -dx + (0, 2.75, 0)))
+        pipe(m, q, r, mat, 2.6); wound(flesh, q[0], np.array(q[1]) - q[0], r, 5); wound(flesh, q[-1], np.array(q[-2]) - q[-1], r, 6)
+        for a in q[1:-1:1]:
+            hit = W.ray(a, (0, 1, 0), 8)
+            if hit:
+                m.rod("steel_dark", a, hit[0] + (0, 0.3, 0), 0.035, 6, grime=0.4)
+    # The bay: a pump on a grating, and what it filled
+    for n, x, y, z, yaw in (("pump", 53.6, -5.2, -99.6, 180), ("crate_steel", 49.0, -5.2, -99.4, 12), ("crate_stack", 48.0, -5.2, -98.4, 80), ("barrel", 50.6, -5.2, -99.8, 0), ("barrel", 55.8, -5.2, -98.0, 40), ("bench", 50.4, -5.2, -97.0, 0)):
+        hit = W.ray((x, y + 1, z), (0, -1, 0), 4); L.piece(n, x, hit[0][1] if hit else y, z, yaw)
+    sign(m, "f_line", 52.0, -2.6, -101.2, 180, scale=1.2)
+    L.light("caged", 52, -0.6, -98.6)
+    for x in (47.6, 50, 52.4, 54.8, 56.6):
+        m.beam("paint_yellow", (x, -5.2, -96.2), (x, -4.2, -96.2), (0.05, 0.05), grime=0.4)
+    L.mesh(m, solid=True, name="CanalLine"); L.mesh(flesh, solid=False, name="CanalWounds", far=60)
+    k = solids.Mesh(); wall_sign(k, W, "f_warm", (47, -2.8, 7), (47, -2.8, -8), 1.8); L.mesh(k, solid=False, name="DockSign", far=40)
+
+
+def bore(L, W):
+    """Steel sets, lamps on a cable, rail. Neater near the start than at the end."""
+    m = solids.Mesh(); p = solids.smooth_path(np.array(body.BORE, float), 1.0)
+    d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]); g = np.random.default_rng(9)
+    at = lambda s: np.array([np.interp(s, d, p[:, k]) for k in range(3)])
+    def frame(s):
+        f = at(s + 0.6) - at(s - 0.6); f /= np.linalg.norm(f); return at(s), f, np.array([-f[2], 0, f[0]])
+    lamps = []
+    for i, s in enumerate(np.arange(20, d[-1] - 8, 8.0)):
+        c, f, side = frame(s)
+        if i in (6, 13, 17, 21):
+            continue                                     # torn out
+        a = np.radians(np.linspace(-34, 214, 15)); bend = g.uniform(-0.25, 0.25) * (1 + i * 0.08)
+        ring = [c + (0, 2.9, 0) + side * math.cos(q) * 4.55 + np.array([0, 1, 0]) * math.sin(q) * 4.55 + f * bend * math.sin(q * 1.5) for q in a]
+        for u, v in zip(ring, ring[1:]):
+            m.beam("rust" if g.random() < 0.3 + i * 0.02 else "steel_dark", u, v, (0.20, 0.26), up=f, grime=0.5)
+        lamps.append((c + (0, 6.0, 0) + side * 1.8, i))
+    for (a, i), (b, _) in zip(lamps, lamps[1:]):
+        if np.linalg.norm(b - a) < 12:
+            t = np.linspace(0, 1, 10)[:, None]; m.tube("rubber", a + (b - a) * t - np.array([0, 1, 0]) * 0.7 * 4 * t * (1 - t) + (0, 0.9, 0), 0.03, 5)
+    for a, i in lamps:
+        if i % 2 == 0:
+            L.light("caged", *(a + (0, 0.9, 0)), energy=5.5, reach=15, style="flicker" if i % 6 == 4 else "steady")
+    # The feed pipes along the right-hand wall, broken where the steam comes out
+    for k, r in ((3.7, 0.24), (3.3, 0.15)):
+        for s0, s1 in ((14, 62), (64, 84), (86, 104), (107, 150), (152, d[-1] - 46)):
+            q = []
+            for s in np.arange(s0, s1, 5.0):
+                c, f, side = frame(s); q.append(tuple(c + side * k + (0, 1.1 + (0.5 if k < 3.5 else 0), 0)))
+            pipe(m, q, r, "paint_mustard" if k > 3.5 else "steel", 2.5)
+    for s, name, h in ((13, "f_face", 0), (18, "f_rig", 1), (70, "f_noise", 0), (112, "f_face", 1), (150, "f_rig", 0)):
+        c, f, side = frame(s); x = c - side * 3.3 * (1 if h else 0.96); yaw = math.degrees(math.atan2(f[0], f[2])) + 24
+        sign(m, name, x[0], x[1] + 1.75, x[2], yaw, posts=1.75, roll=0 if s < 100 else 9)
+    L.mesh(m, solid=False, name="BoreSteel")
+    for s in np.arange(8, d[-1] - 10, 4.0):
+        c, f, side = frame(s)
+        if 118 < s < 128 or 170 < s < 176:
+            continue
+        hit = W.ray(c + (0, 1.2, 0), (0, -1, 0), 4)
+        L.piece("rail_straight", c[0], hit[0][1] + 0.02 if hit else c[1], c[2], math.degrees(math.atan2(f[0], f[2])), collide=False)
+    for s, n, off, yaw in ((16, "cable_reel", 2.6, 30), (24, "crate_steel", -2.8, 10), (25.4, "crate_steel", -2.9, 50), (40, "gas_bottles", -3.0, 0), (52, "barrel_explosive", -2.4, 0), (66, "crate_stack", 2.4, 70), (80, "barrel_explosive", 2.2, 0), (95, "minecart_tipped", -1.4, 40),
+            (110, "crate_wood_broken", 2.4, 20), (124, "barrel_explosive", -2.2, 0), (138, "cable_reel", -2.8, 70), (156, "crate_steel", 2.6, 35), (172, "barrel_explosive", 1.8, 0), (184, "minecart_tipped", 1.6, -30)):
+        c, f, side = frame(s); q = c + side * off; hit = W.ray(q + (0, 1.2, 0), (0, -1, 0), 4); q = hit[0] if hit else q
+        if n == "barrel_explosive":
+            L.node("ExplosiveBarrel", (q[0], q[1], q[2]), yaw, name=f"BoreBarrel{s}")
+        else:
+            L.piece(n, q[0], q[1], q[2], yaw)
+
+
+def court(L, W):
+    """One small sign on the way out of the wardens' place. Everything before it is hers."""
+    m = solids.Mesh(); wall_sign(m, W, "f_touch", (0, 9.5, 41), (3, 9.5, 41), 1.75, 0.9, -7); L.mesh(m, solid=False, name="FirstSign", far=40)
+
+
+def build(L):
+    W = Walls(L)
+    for part in (court, hall, relay, canal, bore):
+        part(L, W)

@@ -1,0 +1,40 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/rock.gdshader" id="1_tjqih"]
+[ext_resource type="Texture2D" path="res://world/textures/flesh/albedo.webp" id="2_xmgap"]
+[ext_resource type="Texture2D" path="res://world/textures/flesh/nrh.webp" id="3_ws6dp"]
+[ext_resource type="Texture2D" path="res://world/textures/rock_ground/albedo.webp" id="4_2a68u"]
+[ext_resource type="Texture2D" path="res://world/textures/rock_ground/nrh.webp" id="5_nj5cj"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="6_5aejp"]
+[ext_resource type="Texture2D" path="res://world/textures/rock_strata/albedo.webp" id="7_gf21o"]
+[ext_resource type="Texture2D" path="res://world/textures/rock_strata/nrh.webp" id="8_q0cwc"]
+
+[resource]
+resource_name = "rock"
+render_priority = 0
+shader = ExtResource("1_tjqih")
+shader_parameter/wall_albedo = ExtResource("7_gf21o")
+shader_parameter/wall_nrh = ExtResource("8_q0cwc")
+shader_parameter/ground_albedo = ExtResource("4_2a68u")
+shader_parameter/ground_nrh = ExtResource("5_nj5cj")
+shader_parameter/noise = ExtResource("6_5aejp")
+shader_parameter/wall_scale = null
+shader_parameter/ground_scale = null
+shader_parameter/wall_tint = null
+shader_parameter/band_tint = null
+shader_parameter/ground_tint = null
+shader_parameter/brightness = null
+shader_parameter/contrast = null
+shader_parameter/relief = null
+shader_parameter/rain = null
+shader_parameter/wet_bias = null
+shader_parameter/seam_color = null
+shader_parameter/seam_glow = null
+shader_parameter/flesh_albedo = ExtResource("2_xmgap")
+shader_parameter/flesh_nrh = ExtResource("3_ws6dp")
+shader_parameter/flesh_scale = null
+shader_parameter/flesh_tint = null
+shader_parameter/vein_glow = null
+shader_parameter/vein_energy = null
+shader_parameter/breathe = null
+shader_parameter/flesh_bias = null

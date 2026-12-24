@@ -1,0 +1,31 @@
+class_name DifficultyScreen extends Screen
+
+var _hint := Look.label("", 25, Look.DIM)
+
+func _build() -> void:
+	var menu := column()
+	menu.set_anchors_and_offsets_preset(PRESET_LEFT_WIDE)
+	menu.offset_left = 120
+	menu.offset_right = 900
+	menu.offset_top = 210
+	add_child(menu)
+	menu.add_child(heading("How dark?", "New game"))
+	menu.add_child(space(40))
+	var chosen: Button
+	for i in Tuning.NAMES.size():
+		var b := button(Tuning.NAMES[i], _begin.bind(i), true, 34)
+		b.size_flags_horizontal = SIZE_SHRINK_BEGIN
+		b.custom_minimum_size.x = 420
+		b.focus_entered.connect(func() -> void: _hint.text = Tuning.BLURBS[i])
+		menu.add_child(b)
+		if i == Tuning.STANDARD:
+			chosen = b
+	menu.add_child(space(20))
+	menu.add_child(_hint)
+	_last_focus = chosen
+
+func _begin(difficulty: int) -> void:
+	if SaveFile.read().level:
+		confirm("This replaces the game you have.", "Start again", Game.new_game.bind(difficulty))
+	else:
+		Game.new_game(difficulty)

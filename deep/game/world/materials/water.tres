@@ -1,0 +1,27 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/water.gdshader" id="1_mpkt7"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/caustics.webp" id="2_2e7b2"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/water.webp" id="3_evqbw"]
+
+[resource]
+resource_name = "water"
+render_priority = 0
+shader = ExtResource("1_mpkt7")
+shader_parameter/ripples = ExtResource("3_evqbw")
+shader_parameter/caustics = ExtResource("2_2e7b2")
+shader_parameter/shallow = null
+shader_parameter/deep = null
+shader_parameter/clarity = null
+shader_parameter/ripple = null
+shader_parameter/ripple_scale = null
+shader_parameter/flow = null
+shader_parameter/refraction = null
+shader_parameter/foam_color = null
+shader_parameter/foam = null
+shader_parameter/foam_width = null
+shader_parameter/caustic_energy = null
+shader_parameter/rain = null
+shader_parameter/glow = null
+shader_parameter/glow_energy = null
+shader_parameter/swell = null

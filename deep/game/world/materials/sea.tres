@@ -1,0 +1,27 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/water.gdshader" id="1_1ld1n"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/caustics.webp" id="2_n18bv"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/water.webp" id="3_xxvct"]
+
+[resource]
+resource_name = "sea"
+render_priority = 0
+shader = ExtResource("1_1ld1n")
+shader_parameter/ripples = ExtResource("3_xxvct")
+shader_parameter/caustics = ExtResource("2_n18bv")
+shader_parameter/shallow = Color(0.08627451, 0.1882353, 0.18431373, 1)
+shader_parameter/deep = Color(0.007843138, 0.03137255, 0.043137256, 1)
+shader_parameter/clarity = 0.9
+shader_parameter/ripple = 0.9
+shader_parameter/ripple_scale = 0.16
+shader_parameter/flow = Vector2(0.03, 0.05)
+shader_parameter/refraction = null
+shader_parameter/foam_color = null
+shader_parameter/foam = 1.0
+shader_parameter/foam_width = 0.9
+shader_parameter/caustic_energy = 0.0
+shader_parameter/rain = 1.0
+shader_parameter/glow = null
+shader_parameter/glow_energy = null
+shader_parameter/swell = 0.35
