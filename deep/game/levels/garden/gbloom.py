@@ -193,3 +193,46 @@ def bush(seed, height, spread, petals=8, rings=3):
 
 ALL = dict(grass=lambda: tuft(), grass_tall=lambda: tuft(17, 20, 1.15, 0.016, glow=0.9), beads=beads, star=star, tubes=tubes, tubes_tall=lambda: tubes(21, 9, 1.8), brain=mound, fan=fan, fan_big=lambda: fan(23, 2.6), fern=fern, fern_big=lambda: fern(24, 8, 1.9), plate=plate, kelp=kelp,
     threads=threads, threads_long=lambda: threads(25, 13, 6.5), lanterns=lanterns, lanterns_big=lambda: lanterns(26, 7, 4.6, 0.46), bloom_a=lambda: bush(31, 1.5, 0.95, 7, 3), bloom_b=lambda: bush(32, 2.7, 1.6, 8, 3), bloom_c=lambda: bush(33, 4.6, 2.5, 9, 4))
+
+
+# ---- The strider, first body: a shell like a shallow boat, a long neck with a lamp in its brow, and one leg segment of unit length
+def strider_back():
+    m = solids.Mesh(); q = np.linspace(0, 2 * math.pi, 49); long = lambda a: 3.7 * (1 + 0.10 * np.cos(a)); T, A = np.meshgrid(np.linspace(0, 1, 9), q, indexing="ij")
+    # The dish one stands in: level in the middle, a rim of petals turned up round it
+    r = np.clip(T * 1.0, 0, 1); y = 0.55 * np.clip((r - 0.74) / 0.26, 0, 1) ** 1.6 - 0.02
+    sheet(m, FLESH, np.stack([np.sin(A) * r * 3.1, y, -np.cos(A) * r * long(A)], -1), 0.1, 0.0, 0.4 + 0.3 * r, 0.10 + 0.25 * r ** 4, both=False, outward=(0, -50, 0))
+    T, A = np.meshgrid(np.linspace(0, 1, 13), q, indexing="ij"); h = np.sin(T * math.pi / 2); w = np.cos(T * math.pi / 2) ** 0.55
+    sheet(m, RIB, np.stack([np.sin(A) * 3.12 * w * (1 + 0.02 * np.sin(A * 14)), 0.53 - 2.5 * h * (1 + 0.12 * np.cos(A)), -np.cos(A) * w * long(A) * 1.01], -1), 0.25 + 0.3 * (np.sin(A * 14) > 0.6), 0.0, 0.6, 0.6, both=False, outward=(0, 0, 0))
+    for i in range(18):                     # overlapping petals along the side, like a warden's
+        a = i / 18 * 2 * math.pi; o = np.array([math.sin(a) * 3.05, 0.58, -math.cos(a) * float(long(a)) * 0.99]); out = np.array([math.sin(a), 0, -math.cos(a)]); side = np.array([-out[2], 0, out[0]])
+        S, U = np.meshgrid(np.linspace(-1, 1, 7), np.linspace(0, 1, 9), indexing="ij"); wd = 0.85 * np.sin(np.clip(U * 0.82 + 0.18, 0, 1) * math.pi) ** 0.6; dn = 1.7 * U + 0.1
+        P = o + side * (S * wd)[..., None] + out * (0.30 * np.sin(U * 2.6) + 0.10 * (1 - S ** 2))[..., None] - np.array([0, 1.0, 0]) * dn[..., None]
+        sheet(m, RIB if i % 3 else PETAL, P, 0.3 * (np.abs(S) < 0.1), 0.25 * U, 0.5 + 0.3 * U, 0.35 + 0.9 * U ** 3)
+    # Neck and head, forwards (-Z), held low and level; a tail of long veils behind
+    n = solids.smooth_path(np.array([(0, -0.5, -3.2), (0, 0.2, -4.6), (0, 1.5, -5.6), (0, 2.5, -6.7), (0, 2.6, -7.8)]), 0.25); m.tube(RIB, n, np.interp(np.linspace(0, 1, 9), [0, .3, .8, 1], [0.95, 0.52, 0.34, 0.42]), 16, cap=False, wear=0.25, grime=0.05, wet=0.5)
+    T, A = round_(18, 12); s = np.sin(T); head = np.stack([s * np.cos(A) * 0.48, 2.55 + s * np.sin(A) * 0.40 - 0.14 * (np.cos(T) + 1), -8.15 - np.cos(T) * -0.95 * -1], -1); sheet(m, RIB, head, 0.15, 0.0, 0.6, 0.6, both=False, outward=(0, 2.5, -8.15))
+    for x in (-0.36, 0.36):
+        ball(m, (x, 2.72, -8.5), 0.15, seg=10, rows=7, move=0.0)
+    ball(m, (0, 3.0, -8.25), 0.22, seg=10, rows=7, move=0.0)
+    for x in (-1, 1):                       # antennae with beads
+        p = solids.smooth_path(np.array([(0.2 * x, 2.85, -8.5), (0.7 * x, 3.9, -9.1), (1.3 * x, 4.2, -10.2)]), 0.2); m.tube(STALK, p, [0.05, 0.03, 0.015], 6, cap=False, wear=0.1, grime=0.1, wet=0.6); ball(m, p[-1], 0.10)
+    for i in range(7):
+        x = (i - 3) * 0.42; S, U = np.meshgrid(np.linspace(-1, 1, 5), np.linspace(0, 1, 12), indexing="ij"); l = 5.2 - abs(i - 3) * 0.7
+        sheet(m, VEIL, np.stack([x * (1 + 0.5 * U) + S * 0.32 * (1 - 0.6 * U), 0.25 - 0.8 * U - l * 0.75 * U ** 2, 3.6 + l * 0.55 * np.sin(U * 1.7)], -1), 0.6 * (np.abs(S) < 0.1), 0.8 * U, 0.3 + 0.1 * i, 0.5 + 0.5 * U)
+    return m
+
+
+def strider_leg(r0, r1, knob):
+    """From (0,0,0) to (0,-1,0) in y; x and z in metres. The game stretches y to the segment's length."""
+    m = solids.Mesh(); t = np.linspace(0, 1, 25); r = np.interp(t, [0, .06, .2, .55, .9, 1], [knob, knob * 0.9, r0, (r0 + r1) / 2 * 1.05, r1, r1 * 1.4]); T, A = np.meshgrid(t, np.linspace(0, 2 * math.pi, 17), indexing="ij"); R = r[:, None] * (1 + 0.05 * np.sin(A * 6))
+    sheet(m, RIB, np.stack([np.cos(A) * R, -T, np.sin(A) * R], -1), 0.15 + 0.35 * (np.sin(A * 6) < -0.6), 0.0, 0.5 + 0.3 * T, 0.6, both=False, outward=(0, -0.5, 0)); return m
+
+
+def strider_foot():
+    m = solids.Mesh()
+    for i in range(6):
+        a = i / 6 * 2 * math.pi + 0.3; m.tube(RIB, solids.smooth_path(np.array([(0, 0.8, 0), (math.cos(a) * 0.5, 0.45, math.sin(a) * 0.5), (math.cos(a) * 1.25, 0.05, math.sin(a) * 1.25)]), 0.15), [0.20, 0.15, 0.05], 8, cap=False, wear=0.2, grime=0, wet=0.5)
+    ball(m, (0, 0.85, 0), 0.34, RIB, 12, 8, move=0.0); return m
+
+
+ALL.update(strider_back=strider_back, strider_thigh=lambda: strider_leg(0.34, 0.24, 0.55), strider_shin=lambda: strider_leg(0.26, 0.14, 0.40), strider_foot=strider_foot)

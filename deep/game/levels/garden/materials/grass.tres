@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://levels/garden/grass.gdshader" id="1_ii34u"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_ii34u")
+shader_parameter/rings = null
+shader_parameter/walkers = null
+shader_parameter/wounds = null
+shader_parameter/mended = null
+shader_parameter/sway = null
+shader_parameter/shine = null
