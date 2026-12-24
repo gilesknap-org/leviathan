@@ -6,6 +6,8 @@ extends SceneTree
 
 const PairLine := preload("res://coop/tests/pair_line.gd")
 const PLAN: Array[String] = ["join", "move", "doors", "things", "fight", "down", "both_down", "next", "rejoin", "alone"]
+## Played only when asked for, as it leaves the two at odds.
+const EXTRA: Array[String] = ["hostile"]
 
 var options := {delay = 0.0, loss = 0.0, jitter = 0.0, only = "", longest = 280.0}
 var folder := ""
@@ -56,7 +58,7 @@ func _run() -> void:
 func _needed(only: PackedStringArray) -> Array[String]:
 	var out: Array[String] = []
 	var inside := "fight" in only or "down" in only
-	for act in PLAN:
+	for act: String in [PLAN[0]] + EXTRA + PLAN.slice(1):
 		if act in only or act == "join" or act == "doors" and (inside or "both_down" in only) or act == "fight" and inside:
 			out.append(act)
 	return out
@@ -78,6 +80,7 @@ func _report(who: String) -> void:
 			_failed += 1
 		return
 	var done := false
+	var expected := false
 	for text in FileAccess.get_file_as_string(path).split("\n"):
 		if text.begins_with("ok ") or text.begins_with("note "):
 			print("%-6s%s" % [who, text])
@@ -85,9 +88,11 @@ func _report(who: String) -> void:
 		elif text.begins_with("FAIL"):
 			print("%-6s%s" % [who, text])
 			_failed += 1
-		elif text.contains("SCRIPT ERROR") or text.contains("USER ERROR") or (text.begins_with("ERROR:") and not text.contains("still in use at exit")):
+		elif text.contains("SCRIPT ERROR") or text.contains("USER ERROR") or (not expected and text.begins_with("ERROR:") and not text.contains("still in use at exit")):
 			print("%-6s%s" % [who, text])
 			_failed += 1
+		elif text.begins_with("ERRORS "):
+			expected = text.ends_with("expected")
 		elif text.begins_with("DONE"):
 			done = true
 	if not done:

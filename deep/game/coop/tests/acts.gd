@@ -537,3 +537,76 @@ func alone() -> void:
 	check(not level.player is CoopPlayer, "as in a solo game")
 	check(level.get_node_or_null("ForOne") != null and level.get_node_or_null("ForTwo") == null, "with the level laid out for one")
 	check(Game.loadout.has_weapon(&"rivet_gun"), "still armed")
+
+## A guest that means harm: everything it can send is sent wrong, and the host must not mind.
+func hostile() -> void:
+	hold_resident(true)
+	var foe: Enemy = get_tree().get_first_node_in_group(&"enemy")
+	await meet("go")
+	var was := {health = foe.health, loadout = Game.loadout.to_dict(), door = level.get_node("Door").is_open, level = level}
+	print("ERRORS expected")
+	if not host:
+		var at: int = Coop.tale.epoch
+		var people: Node = Coop.people
+		var junk: Array = [null, true, -1, 1 << 60, NAN, INF, "", "x".repeat(3000), &"free", Vector3(INF, NAN, 0), Vector3.ONE * 1e30, [], [[[[[[[[1]]]]]]]],
+			{a = {b = 1}}, PackedByteArray([1, 2, 3]), PackedFloat32Array([NAN]), Color(NAN, 0, 0), NodePath("/root"), range(3000)]
+		var calls := {
+			people = [[&"_stand", 1], [&"_did", 3], [&"_noise", 3], [&"_help", 1], [&"_use", 2], [&"_strike", 10], [&"_left", 6], [&"_buy", 3]],
+			world = [[&"_ask", 4], [&"_ask_often", 4]],
+			tale = [[&"_arrived", 1], [&"_done_here", 1], [&"_hold", 1]],
+			echo = [[&"_seen", 2], [&"_heard", 2]],
+			link = [[&"_tick", 1], [&"_told_trip", 1]]}
+		for part: String in calls:
+			for c: Array in calls[part]:
+				for j: Variant in junk:
+					# Wrong all through, and wrong behind a right beginning.
+					var all := []
+					all.resize(c[1])
+					all.fill(j)
+					Coop.get(part).callv(&"rpc_id", [1, c[0]] + all)
+					all[0] = at
+					if c[1] > 1 and part != "link":
+						Coop.get(part).callv(&"rpc_id", [1, c[0]] + all)
+				# The wrong number of them.
+				Coop.get(part).rpc_id(1, c[0], 1, 2, 3, 4, 5, 6, 7)
+			await wait(1.05)
+		for what: StringName in [&"fire", &"flare", &"point", &"gesture", &"fall", &"rise", &"queue_free", &"free"]:
+			for j: Variant in junk:
+				people.rpc_id(1, &"_did", at, what, j)
+			await wait(0.4)
+		await wait(1.0)
+		# Well made, but not theirs to ask.
+		for path: String in ["/root/Game", "..", "../../Game", ".", "", "Fight", "Door", "Player", "Partner", "Fight/Resident", "PowerSwitch/../Door"]:
+			people.rpc_id(1, &"_use", at, path)
+			for what: StringName in [&"queue_free", &"free", &"open", &"set_script", &"kick"]:
+				Coop.world.rpc_id(1, &"_ask", at, path, what, null)
+			people.rpc_id(1, &"_strike", at, 0, path, false, 1e9, &"rivet", me.global_position, Vector3.UP, &"head", 1e9)
+		await wait(1.05)
+		# From across the level, with a gun that is not carried, and of a strength no gun has.
+		var id: int = Coop.foes.id_of(foe)
+		people.rpc_id(1, &"_strike", at, id, "", false, 1e9, &"spanner", foe.global_position, Vector3.UP, &"head", 9.0)
+		people.rpc_id(1, &"_strike", at, id, "", false, 50.0, &"plasma", foe.global_position, Vector3.UP, &"head", 9.0)
+		people.rpc_id(1, &"_strike", at, id, "", false, 50.0, &"blast", foe.global_position, Vector3.UP, &"head", 9.0)
+		people.rpc_id(1, &"_left", at, {}, {rivets = 999999}, 999, 999, &"foreman")
+		# The host's own words, said by the guest.
+		Coop.tale.rpc_id(1, &"_begin", 99, {evil = true}, "Evil", Transform3D.IDENTITY)
+		people.rpc_id(1, &"_hurt", at, 1e9, &"melee", Vector3.ZERO, Vector3.UP, 0.0, 0)
+		people.rpc_id(1, &"_place", at, Transform3D(Basis(), Vector3.ONE * 500.0))
+		Coop.world.rpc_id(1, &"_tell", at, "Door", &"open", null)
+		await wait(1.05)
+		for i in 4000:
+			people.rpc_id(1, &"_noise", at, me.global_position, 60.0)
+			Coop.world.rpc_id(1, &"_ask", at, "Valve", &"kick", null)
+		await wait(1.0)
+	await meet("sent")
+	print("ERRORS over")
+	await wait(1.2 + Coop.link.round_trip)
+	if host:
+		check(level == was.level and is_instance_valid(level), "the host is still in its level")
+		check(me.alive and me.health == 100.0, "unhurt")
+		check(is_instance_valid(foe) and foe.health == was.health, "the enemy across the level is unhurt")
+		check(level.get_node("Door").is_open == was.door, "the door is as it was")
+		check(not Game.flags.has("evil") and Game.objective != "Evil", "so is the story")
+		check(Game.loadout.to_dict() == was.loadout, "and what the host carries")
+		check(Coop.people.theirs.injectors <= Loadout.MAX_INJECTORS and Coop.people.theirs.reserve.rivets <= Loadout.MAX_RESERVE[&"rivets"], "nobody carries more than fits")
+	check(Coop.together(), "and the two are still together")
