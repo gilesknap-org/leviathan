@@ -1,0 +1,174 @@
+class_name CisternFinale extends Node3D
+# The last stand at the black lake. A few things come to kill you; far more only want to get past. Then nothing.
+# Children: In* markers where they enter, Out markers they run for (in order), and the EncounterZone "Stand".
+
+const LENGTH := 74.0
+const MOST := 13
+
+@export var eye: CisternEye
+@export var stand: EncounterZone
+
+var running := false
+var time := 0.0
+var _runners: Array[Enemy] = []
+var _bumped := {}
+var _next := 0.0
+var _way: Node3D
+var _doors: Array[Node3D] = []
+var _rumble: AudioStreamPlayer3D
+var _player: Player
+var _ended := false
+var _lids: Tween
+
+func _ready() -> void:
+	_way = get_node("Way")
+	for child in get_children():
+		if child.name.begins_with("In"):
+			_doors.append(child)
+
+func begin(player: Player) -> void:
+	if running or _ended:
+		return
+	running = true
+	_player = player
+	Music.set_state(&"silence")
+	_rumble = CisternSound.loop("stampede", self, -40.0, 16.0, &"Sfx")
+	if _rumble:
+		_rumble.position = to_local(Vector3(0, 27, 122))
+	await get_tree().create_timer(4.0, false).timeout
+	if not is_inside_tree():
+		return
+	Music.set_state(&"combat")
+	stand.start()
+
+func _physics_process(delta: float) -> void:
+	if not running:
+		return
+	time += delta
+	if _rumble:
+		var swell := smoothstep(0.0, 14.0, time) * (1.0 - smoothstep(LENGTH - 3.0, LENGTH + 5.0, time))
+		_rumble.volume_db = linear_to_db(maxf(swell, 0.001)) + 3.0
+	if _player and time > 6.0 and time < LENGTH and fmod(time, 1.6) < delta:
+		Fx.shake(0.05 + 0.10 * smoothstep(10.0, 50.0, time), _player.global_position, 30.0)
+	_next -= delta
+	if time < LENGTH and time > 7.0 and _next <= 0.0 and _runners.size() < MOST:
+		_next = lerpf(2.6, 0.8, smoothstep(8.0, 50.0, time)) * randf_range(0.7, 1.3)
+		_send()
+	for e in _runners.duplicate():
+		if not is_instance_valid(e) or not e.alive:
+			_runners.erase(e)
+			continue
+		_herd(e)
+	if time >= LENGTH and not _ended:
+		_ended = true
+		_stop()
+
+func _send() -> void:
+	var kind := &"skitter"
+	var roll := randf()
+	if time > 18.0 and roll < 0.30:
+		kind = &"host"
+	elif time > 38.0 and roll < 0.42:
+		kind = &"stalker"
+	elif time > 50.0 and roll < 0.52:
+		kind = &"warden"
+	var e: Enemy = (load("res://enemies/%s.tscn" % kind) as PackedScene).instantiate()
+	add_child(e)
+	var from: Node3D = _doors.pick_random()
+	e.global_position = from.global_position + Vector3(randf_range(-0.8, 0.8), 0.1, randf_range(-0.8, 0.8))
+	e.rotation.y = from.global_rotation.y
+	e.reset_physics_interpolation()
+	flee(e)
+
+## Fear of something behind it. Whatever it was doing, it now only runs.
+func flee(e: Enemy) -> void:
+	e.senses.sight = 0.0
+	e.senses.hearing = 0.0
+	e.senses.feel = 0.0
+	e.senses.memory = 0.0
+	e.dormant = false
+	_calm(e)
+	e.walk_speed = e.run_speed * 0.92
+	e.acceleration = 30.0
+	e.patrol = _way
+	if e not in _runners:
+		_runners.append(e)
+
+func _calm(e: Enemy) -> void:
+	e.senses.target = null
+	e.senses.awareness = 0.0
+	e._set_fighting(false)
+	e._to(Enemy.State.IDLE)
+
+func _herd(e: Enemy) -> void:
+	e._search_wait = 0.0
+	# Shot at, they stumble, and run on. They never turn on you.
+	if e.is_hunting() and e.state != Enemy.State.STAGGER or e.state == Enemy.State.SEARCH:
+		_calm(e)
+	var gap := e.global_position.distance_to(_player.global_position)
+	if gap < e.body_radius + 0.75 and e.velocity.length() > 2.0 and time - float(_bumped.get(e, -9.0)) > 1.6 and _player.alive:
+		_bumped[e] = time
+		var way := (_player.global_position - e.global_position).normalized()
+		_player.take_hit(Hit.make(5.0 + 3.0 * e.mass, &"melee", null, _player.aim_point(), way, 5.0 + 2.0 * e.mass))
+	if e.global_position.z < 64.0 and (gap > 12.0 or not EncounterZone._seen(get_viewport().get_camera_3d(), e.global_position)):
+		_runners.erase(e)
+		e.queue_free()
+
+func _stop() -> void:
+	# Even the ones that were killing you stop, and go.
+	stand.done = true
+	stand.running = false
+	for child in stand.get_children():
+		if child is Enemy and (child as Enemy).alive:
+			flee(child)
+	Music.set_state(&"silence")
+	var limit := 9.0
+	while _runners.size() > 0 and limit > 0.0 and is_inside_tree():
+		await get_tree().create_timer(0.5, false).timeout
+		limit -= 0.5
+	for e in _runners:
+		if is_instance_valid(e):
+			e.queue_free()
+	_runners.clear()
+	if _rumble:
+		_rumble.queue_free()
+		_rumble = null
+	if not _player.alive:
+		return
+	create_tween().tween_method(func(v: float) -> void: eye.lake.set_shader_parameter("ripple", v), 0.10, 0.012, 4.0)
+	await get_tree().create_timer(5.5, false).timeout
+	if _player.alive:
+		reveal()
+
+func reveal() -> void:
+	running = false
+	WorldFx.current.interval = 9.0
+	await Story.cutscene(&"cs_eye")
+	Game.set_flag(&"revealed")
+	var level := Game.level as Level
+	level.hud.show_title("LEVIATHAN")
+	eye.target = _player
+	await get_tree().create_timer(6.5, false).timeout
+	level.finish()
+
+## Called by the cutscene as it starts. Nine seconds pass before anyone speaks.
+func open_eye() -> void:
+	eye.target = get_node("Watch")
+	eye.pupil = 1.0
+	CisternSound.once("lid", eye, 6.0, 30.0)
+	_lids = eye.create_tween()
+	var tween := _lids
+	tween.tween_property(eye, "wake", 0.35, 1.4)
+	tween.parallel().tween_property(eye, "open", 0.07, 1.6).set_trans(Tween.TRANS_SINE)
+	tween.tween_interval(0.7)
+	tween.tween_property(eye, "open", 1.0, 4.6).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	tween.parallel().tween_property(eye, "wake", 1.0, 5.2)
+	tween.tween_property(eye, "pupil", 0.22, 1.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+## The scene was skipped, or is over: leave her as she ended.
+func settle() -> void:
+	if _lids:
+		_lids.kill()
+	eye.open = 1.0
+	eye.wake = 1.0
+	eye.pupil = 0.35

@@ -6,24 +6,100 @@ const HERE := "res://levels/l3_cisterns/"
 
 ## Command line only, for looking at the level: tide=low|mid|high holds the water still.
 var _hold := NAN
+var _look := -1.0
 var _rock: ShaderMaterial
+var _rising := true
+@onready var _finale: CisternFinale = get_node("Play/Finale")
 
 func _enter_tree() -> void:
 	super()
 	for a in OS.get_cmdline_user_args():
 		for word in a.split(" "):
+			if word.begins_with("eye="):
+				_look = float(word.get_slice("=", 1))
 			if word.begins_with("tide="):
 				_hold = {low = 27.0, mid = 0.0, high = 9.0}.get(word.get_slice("=", 1), 0.0)
 
 func _ready() -> void:
 	_dress_rock()
 	_dress_water()
+	_dress_bone()
+	_dress_fork()
 	CisternThreads.dress(self)
 	super()
+
+func _start() -> void:
+	var swim := CisternSwim.new()
+	add_child(swim)
+	swim.setup(player)
+	Game.flag_changed.connect(_on_flag)
+	Story.line_started.connect(_on_line)
+	Story.cutscene_started.connect(_on_scene)
+	Story.cutscene_finished.connect(func(id: StringName) -> void:
+		Story._voice.volume_db = 0.0
+		if id == &"cs_eye":
+			_finale.settle())
+	CisternSound.loop("fall", get_node("Play/Fall"), -8.0, 12.0).position.y = -20.0
+	for pool: CisternPool in find_children("*", "CisternPool", true, false):
+		if pool.is_in_group(&"tidal"):
+			CisternSound.loop("lap", pool, -6.0, 5.0)
+
+func _exit_tree() -> void:
+	Story._voice.volume_db = 0.0
+	super()
+
+func _on_flag(id: StringName, value: Variant) -> void:
+	if not value:
+		return
+	if id == &"l3_at_her" and not Game.flag(&"l3_found"):
+		while Game.in_combat():
+			await get_tree().create_timer(0.5, false).timeout
+		await Story.cutscene(&"cs_lab")
+		Game.set_objective("Take her tuning fork")
+	elif id == &"l3_lake":
+		_finale.begin(player)
+
+func _on_scene(id: StringName) -> void:
+	if id == &"cs_eye":
+		_finale.open_eye()
+
+## The seventh line of cs_lab is not on the radio. It comes out of the wall she is leaning on.
+func _on_line(id: StringName) -> void:
+	Story._voice.volume_db = -80.0 if id == &"lab_07" else 0.0
+	if id != &"lab_07":
+		return
+	var wall: CisternMembrane = find_child("Wall", true, false)
+	wall.ring()
+	var voice := AudioStreamPlayer3D.new()
+	voice.stream = load("res://audio/voice/lab_07.ogg") if ResourceLoader.exists("res://audio/voice/lab_07.ogg") else null
+	voice.bus = &"Voice"
+	voice.unit_size = 9.0
+	voice.volume_db = 3.0
+	wall.add_child(voice)
+	voice.play()
+	voice.finished.connect(voice.queue_free)
+
+## The water turns, and you can hear it turn.
+func _tide_sounds() -> void:
+	var turn := cos(WorldFx.current.time * TAU / WorldFx.current.tide_period) > 0.0
+	if turn == _rising:
+		return
+	_rising = turn
+	if not is_instance_valid(player):
+		return
+	for pool: CisternPool in find_children("*", "CisternPool", true, false):
+		if pool.is_in_group(&"tidal") and pool.global_position.distance_to(player.global_position) < 34.0:
+			CisternSound.once("tide_rise" if turn else "tide_fall", pool, -3.0, 9.0, &"Ambience")
 
 func _process(_delta: float) -> void:
 	if not WorldFx.current:
 		return
+	if _look >= 0.0:
+		var eye: CisternEye = get_node("Play/Eye")
+		eye.open = _look
+		eye.wake = _look
+		eye.pupil = 0.35
+	_tide_sounds()
 	if not is_nan(_hold):
 		WorldFx.current.time = _hold
 	_rock.set_shader_parameter("ebb", smoothstep(-0.3, 0.6, -cos(WorldFx.current.time * TAU / WorldFx.current.tide_period)))
@@ -76,3 +152,47 @@ func _dress_water() -> void:
 	made.set_shader_parameter("fall_energy", 0.9)
 	for water: MeshInstance3D in get_node("Water").get_children():
 		water.material_override = made
+		if water.is_in_group(&"tidal"):
+			continue
+		var lake := ShaderMaterial.new()
+		lake.shader = load(HERE + "lake.gdshader")
+		lake.set_shader_parameter("fibres", load("res://world/textures/noise/noise.webp"))
+		lake.set_shader_parameter("ripples", from.get_shader_parameter("ripples"))
+		water.material_override = lake
+		var eye: CisternEye = get_node("Play/Eye")
+		eye.lake = lake
+		eye.open = eye.open
+
+## The shared bone is made for lamplight; down here it would glow. Ours is older, wetter and stained.
+func _dress_bone() -> void:
+	var bone := ShaderMaterial.new()
+	bone.shader = load(HERE + "bone.gdshader")
+	bone.set_shader_parameter("noise", load("res://world/textures/noise/noise.webp"))
+	for node: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false):
+		var shape: Mesh = null
+		if node is MultiMeshInstance3D:
+			shape = (node as MultiMeshInstance3D).multimesh.mesh
+		elif node is MeshInstance3D:
+			shape = (node as MeshInstance3D).mesh
+		if not shape:
+			continue
+		for i in shape.get_surface_count():
+			if shape.surface_get_material(i) != WorldMaterials.find("bone"):
+				continue
+			if node is MultiMeshInstance3D:
+				node.material_override = bone
+			else:
+				(node as MeshInstance3D).set_surface_override_material(i, bone)
+
+func _dress_fork() -> void:
+	var fork := get_node_or_null("Play/Fork") as Pickup
+	if not fork or fork.is_queued_for_deletion():
+		return
+	if fork._model:
+		fork._model.hide()
+	var steel := Build.paint("b8bcc0", 0.95, 0.25)
+	var hold := Build.joint(fork, "Shape", Vector3.ZERO, Vector3(78, 20, 0))
+	Build.part(hold, Build.tube(0.005, 0.005, 0.08, 8), steel, Vector3(0, -0.04, 0))
+	Build.part(hold, Build.tube(0.005, 0.005, 0.034, 8), steel, Vector3(0, 0, 0), Vector3(0, 0, 90))
+	for x: float in [-0.015, 0.015]:
+		Build.part(hold, Build.tube(0.005, 0.005, 0.13, 8), steel, Vector3(x, 0.065, 0))

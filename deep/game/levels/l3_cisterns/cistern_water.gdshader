@@ -44,7 +44,7 @@ vec3 fall_light(vec3 from, vec3 ray) {
 	float side = dot(off, normalize(vec2(-ray.z, ray.x)));
 	float strand = texture(noise, vec2(side * 0.35, p.y * 0.006)).x * texture(noise, vec2(side * 0.9 + 0.4, p.y * 0.01)).y;
 	float bead = 0.6 + 0.8 * texture(noise, vec2(side * 0.8, p.y * 0.05 + TIME * 0.03)).z;
-	return mix(fall_blue, fall_green, 0.35 + 0.3 * sin(side * 2.0)) * smoothstep(1.5, 0.2, d) * (0.25 + strand * 2.2) * bead * smoothstep(-1.0, 1.0, p.y - from.y);
+	return mix(fall_blue, fall_green, 0.42 + 0.12 * sin(side * 2.0)) * smoothstep(1.5, 0.2, d) * (0.25 + strand * 2.2) * bead * smoothstep(-1.0, 1.0, p.y - from.y);
 }
 
 void vertex() {
