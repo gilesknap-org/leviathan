@@ -178,3 +178,23 @@ and an audio-text model's opinion. Someone with ears and headphones should go th
 | `secret` | 1 | 5.0 | -11.2 |  | not positional | -5 | 4.5 s. The motif's first phrase, D A Bb A F, on glass. |
 | `objective` | 1 | 2.6 | -13.0 |  | not positional | -7 | 1.8 s. Two low prepared notes, D then F. |
 | `thunder` | 4 | 9.0 | -13.5 |  | not positional | -2 | 6 to 8 s. 1 and 3 close with a crack, 2 and 4 far. |
+
+## Ambience
+
+| Name | Seconds | LUFS | Loop | Tempo | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `amb_body` | 72.0 | -30.0 | loop |  | Inside. Wet walls sliding, slow lungs, fluid finding its way down. No heartbeat: the thump is that. Level 4. |
+| `amb_cistern` | 72.0 | -30.1 | loop |  | Still luminous water in a vast room. The air draws in and out once every eighteen seconds. Level 3. |
+| `amb_heart` | 72.0 | -30.1 | loop |  | The heart chamber: blood going by like a river behind the wall, a held low D in the bone, the rig's current. Level 5. |
+| `amb_mine` | 72.0 | -30.1 | loop |  | Wide dark rock, air moving, grit falling, machinery that never quite stops far below. Level 2. |
+| `amb_shaft` | 72.0 | -30.1 | loop |  | Wind climbing a deep bore: the shaft sings a slow uncertain fifth, cables tick, drops fall a long way. |
+| `amb_station` | 72.0 | -30.1 | loop |  | Dead mains hum, tired ventilation, cooling metal, one failing lamp, drips. Level 1 inside. |
+| `amb_storm` | 72.0 | -30.1 | loop |  | Rain on rock and steel, gusts, surf below, thunder a long way off. Outside in level 1. |
+
+## Music
+
+| Name | Seconds | LUFS | Loop | Tempo | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `station_calm` | 72.0 | -22.5 | loop | 80 bpm, 4/4, 3 bars per thump, 24 bars | Dark tunnel, bowed steel, single prepared-piano notes. The motif's first three notes and no more. |
+| `station_combat` | 72.0 | -18.1 | loop | 80 bpm, 4/4, 3 bars per thump, 24 bars | Heavy halftime groove with sixteenth hands: kick, sheet steel, growling bass, bow stabs. |
+| `station_tense` | 72.0 | -20.5 | loop | 80 bpm, 4/4, 3 bars per thump, 24 bars | A muted low string ticks 3-3-2; tremolo gathers over it. |

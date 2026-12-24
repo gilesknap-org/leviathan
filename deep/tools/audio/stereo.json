@@ -1,0 +1,82 @@
+{
+ "amb_body": {
+  "folder": "sfx",
+  "loop": true,
+  "note": "Inside. Wet walls sliding, slow lungs, fluid finding its way down. No heartbeat: the thump is that. Level 4.",
+  "tempo": "",
+  "bpm": 0,
+  "beats": 0
+ },
+ "amb_cistern": {
+  "folder": "sfx",
+  "loop": true,
+  "note": "Still luminous water in a vast room. The air draws in and out once every eighteen seconds. Level 3.",
+  "tempo": "",
+  "bpm": 0,
+  "beats": 0
+ },
+ "amb_heart": {
+  "folder": "sfx",
+  "loop": true,
+  "note": "The heart chamber: blood going by like a river behind the wall, a held low D in the bone, the rig's current. Level 5.",
+  "tempo": "",
+  "bpm": 0,
+  "beats": 0
+ },
+ "amb_mine": {
+  "folder": "sfx",
+  "loop": true,
+  "note": "Wide dark rock, air moving, grit falling, machinery that never quite stops far below. Level 2.",
+  "tempo": "",
+  "bpm": 0,
+  "beats": 0
+ },
+ "amb_shaft": {
+  "folder": "sfx",
+  "loop": true,
+  "note": "Wind climbing a deep bore: the shaft sings a slow uncertain fifth, cables tick, drops fall a long way.",
+  "tempo": "",
+  "bpm": 0,
+  "beats": 0
+ },
+ "amb_station": {
+  "folder": "sfx",
+  "loop": true,
+  "note": "Dead mains hum, tired ventilation, cooling metal, one failing lamp, drips. Level 1 inside.",
+  "tempo": "",
+  "bpm": 0,
+  "beats": 0
+ },
+ "amb_storm": {
+  "folder": "sfx",
+  "loop": true,
+  "note": "Rain on rock and steel, gusts, surf below, thunder a long way off. Outside in level 1.",
+  "tempo": "",
+  "bpm": 0,
+  "beats": 0
+ },
+ "station_calm": {
+  "folder": "music",
+  "loop": true,
+  "note": "Dark tunnel, bowed steel, single prepared-piano notes. The motif's first three notes and no more.",
+  "tempo": "80 bpm, 4/4, 3 bars per thump, 24 bars",
+  "bpm": 80,
+  "beats": 4
+ },
+ "station_combat": {
+  "folder": "music",
+  "loop": true,
+  "note": "Heavy halftime groove with sixteenth hands: kick, sheet steel, growling bass, bow stabs.",
+  "tempo": "80 bpm, 4/4, 3 bars per thump, 24 bars",
+  "bpm": 80,
+  "beats": 4
+ },
+ "station_tense": {
+  "folder": "music",
+  "loop": true,
+  "note": "A muted low string ticks 3-3-2; tremolo gathers over it.",
+  "tempo": "80 bpm, 4/4, 3 bars per thump, 24 bars",
+  "bpm": 80,
+  "beats": 4
+ }
+}

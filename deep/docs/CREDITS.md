@@ -27,6 +27,7 @@ in the music, layer synthesis with recordings from these CC0 collections:
 - 80 CC0 creature SFX, by rubberduck. https://opengameart.org/content/80-cc0-creature-sfx CC0 1.0 (as stated on the page when downloaded). Processed layers in `game/audio`.
 - 80 CC0 creture SFX #2, by rubberduck. https://opengameart.org/content/80-cc0-creture-sfx-2 CC0 1.0 (as stated on the page when downloaded). Processed layers in `game/audio`.
 - 80 CC0 RPG SFX, by rubberduck. https://opengameart.org/content/80-cc0-rpg-sfx CC0 1.0 (as stated on the page when downloaded). Processed layers in `game/audio`.
+- Beach Ocean Waves, by independent.nu (sound library). https://opengameart.org/content/beach-ocean-waves CC0 1.0 (as stated on the page when downloaded). Processed layers in `game/audio`.
 - Big scary troll sounds, by Darsycho. https://opengameart.org/content/big-scary-troll-sounds CC0 1.0 (as stated on the page when downloaded). Processed layers in `game/audio`.
 - break pumpkin, by TinyWorlds. https://opengameart.org/content/break-pumpkin CC0 1.0 (as stated on the page when downloaded). Processed layers in `game/audio`.
 - Breaking Rock, by themightyglider. https://opengameart.org/content/breaking-rock CC0 1.0 (as stated on the page when downloaded). Processed layers in `game/audio`.
@@ -65,7 +66,10 @@ in the music, layer synthesis with recordings from these CC0 collections:
 - Squish Sounds Effects, by EZduzziteh. https://opengameart.org/content/squish-sounds-effects CC0 1.0 (as stated on the page when downloaded). Processed layers in `game/audio`.
 - Steam release sounds, by bart. https://opengameart.org/content/steam-release-sounds CC0 1.0 (as stated on the page when downloaded). Processed layers in `game/audio`.
 - Stone, rock or wood moved sound, by pauliuw. https://opengameart.org/content/stone-rock-or-wood-moved-sound CC0 1.0 (as stated on the page when downloaded). Processed layers in `game/audio`.
+- Storm Arwen 2022, by Tsorthan Grove. https://opengameart.org/content/storm-arwen-2022 CC0 1.0 (as stated on the page when downloaded). Processed layers in `game/audio`.
 - Tiny vicious creature, by Darsycho. https://opengameart.org/content/tiny-vicious-creature CC0 1.0 (as stated on the page when downloaded). Processed layers in `game/audio`.
+- underwater or space engine rumble, by gmason. https://opengameart.org/content/underwater-or-space-engine-rumble CC0 1.0 (as stated on the page when downloaded). Processed layers in `game/audio`.
 - Vulture Imitation, by AntumDeluge. https://opengameart.org/content/vulture-imitation CC0 1.0 (as stated on the page when downloaded). Processed layers in `game/audio`.
 - Water Splash and sand footsteps, by Peludo. https://opengameart.org/content/water-splash-and-sand-footsteps CC0 1.0 (as stated on the page when downloaded). Processed layers in `game/audio`.
+- Water Waves, by independent.nu (sound library). https://opengameart.org/content/water-waves CC0 1.0 (as stated on the page when downloaded). Processed layers in `game/audio`.
 <!-- /audio -->
