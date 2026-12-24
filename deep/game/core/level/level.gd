@@ -173,4 +173,5 @@ func finish() -> void:
 	player.set_control(false)
 	var s := secrets()
 	Game.completed[String(level_id)] = {secrets = s.x, of = s.y}
+	Game.save_completed()
 	hud.show_summary(self)

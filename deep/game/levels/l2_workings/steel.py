@@ -65,6 +65,11 @@ def yard(L):
     # It ducks under the last arch before it meets the yard
     run = [at(-24, 20.4, -9.5), at(-22.5, 17.6, -9.5), at(-20, 15.6, -9.5)] + [at(p, 15.1, -9.5 + 8.85 * (p + 16) / 60) for p in range(-16, 45, 4)] + [at(48, 15.1, -0.65), at(52, 16.2, -0.65), at(54.6, 19.3, -0.65), at(56, 22.2, 0.0)]
     solid(L, P.walkway(run, width=1.8, rails="l", brackets=brace(1.8)), "BoreStair")
+    # Behind it, too: between the stair and the rock there is a pocket to be stuck in. Open at the ledge.
+    pts = [at(p, 16.0, -9.5 + 8.85 * (p + 16) / 60) for p in range(-12, 45, 4)] + [at(48, 16.0, -0.65)]; m, c = Mesh(), Mesh(); P.rail_run(m, pts)
+    for u, v in zip(pts, pts[1:]):
+        P.both(c, "steel", [u, v, v + (0, 1.0, 0), u + (0, 1.0, 0)], u * (1, 0, 1))
+    solid(L, (m, c), "BoreStairRail")
     L.mesh(P.track([(33, 0, 15.4), (26, 0, 17), (18, 0, 24), (6, 0, 27.5), (-8, 0, 27), (-20, 0, 24), (-25, 0, 19)]), solid=False, name="TrackYard")
     L.mesh(P.track([(6, 0, 27.5), (13, 0, 31), (16, 0, 38), (17, -1.2, 45), (18.8, -5, 54), (20, -8.6, 63)]), solid=False, name="TrackIncline")
     L.mesh(P.track([(33, 0, 15.4), (38, -0.2, 14), (45, -1, 9), (52, -2, 5), (57, -2, 2)]), solid=False, name="TrackEast")
@@ -106,7 +111,7 @@ def timber(L):
     solid(L, P.walkway([(-60.0, y, 25), (-66, y, 24.9), (-73, y, 24.9), (-78.6, y, 25.4), (-79.4, y, 29), (-79.4, y, 38), (-79.4, y, 46.5)], width=2.2, rails="l", plank=True, gaps=((1.9, 4.2), (10, 12.5), (27, 29.5))), "StoreDeck")
     solid(L, P.walkway([(-60.0, y, 36), (-63.2, y, 36), (-66.4, y, 36)], width=2.2, rails="lr", plank=True, gaps=((1.9, 4.2),)), "StoreStub")
     solid(L, P.walkway([(-63.0, y, 26.1), (-63.0, y, 34.9)], width=1.8, rails="r", plank=True), "StoreEast")
-    solid(L, P.steps((-68.4, 0.0, 49.0), (-78.4, y, 49.0), width=2.0, rails="l"), "StoreStair")
+    solid(L, P.steps((-68.4, 0.0, 49.0), (-78.4, y, 49.0), width=2.0, rails="lr"), "StoreStair")
     solid(L, P.walkway([(-79.4, y, 46.4), (-79.4, y, 50.0)], width=2.2, rails="", plank=True), "StoreLanding")
     m = Mesh()                                       # legs under the decks
     for x, z in [(-65, 26), (-70, 26), (-75, 26), (-78.4, 30), (-78.4, 35), (-78.4, 40), (-78.4, 45), (-64.0, 30.5), (-66.2, 37), (-66.2, 35)]:

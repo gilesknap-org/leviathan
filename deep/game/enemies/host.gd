@@ -23,11 +23,13 @@ func _configure() -> void:
 	eye_height = 1.6
 	ring = 3.6
 	breakable_parts = {&"arm_l": 38.0, &"arm_r": 38.0}
+	loose_parts = {&"arm_r": "arm_hook", &"head": "head"}
+	death_clips = [&"death_b", &"death_a"]
 	senses.sight = 20.0
 	senses.angle = 120.0
-	_swing = Attack.make({clip = &"attack_a", damage = 18.0, far = 2.2, reach = 2.0, arc = 95.0, windup = 0.52, recovery = 0.7,
-		cooldown = 1.1, force = 5.0, lunge = 8.0, lunge_time = 0.32, tracking = 0.78, weight = 2.0})
-	_slam = Attack.make({clip = &"attack_b", damage = 25.0, near = 1.0, far = 3.7, reach = 2.0, arc = 75.0, windup = 0.74, recovery = 1.0,
+	_swing = Attack.make({clip = &"attack_a", damage = 18.0, far = 2.2, reach = 1.2, arc = 95.0, windup = 0.52, recovery = 0.7,
+		cooldown = 1.1, force = 5.0, lunge = 9.0, lunge_time = 0.32, tracking = 0.78, weight = 2.0})
+	_slam = Attack.make({clip = &"attack_b", damage = 25.0, near = 1.0, far = 3.7, reach = 1.5, arc = 75.0, windup = 0.74, recovery = 1.0,
 		cooldown = 3.5, force = 9.0, lunge = 13.0, lunge_time = 0.32, tracking = 0.72, sound = &"host_slam_tell"})
 	attacks = [_swing, _slam]
 
@@ -48,13 +50,39 @@ func _combat(delta: float) -> Vector3:
 	var speed := run_speed if _sprint > 0.0 else lerpf(walk_speed, run_speed, 0.48)
 	return walk_to(flank_point(gap), speed, delta)
 
-func _allowed(a: Attack) -> bool:
-	return a != _swing or not lost.has(&"arm_r") or not lost.has(&"arm_l")
+## Hosts walk in. Only those that lay there get up.
+func arrive() -> void:
+	pass
 
-func _lost_part(_part: StringName) -> void:
+func _allowed(a: Attack) -> bool:
+	return a != _swing or not lost.has(&"arm_r")
+
+## The sweep is the hook's. Without it, all that is left is to fall on people.
+func _lost_part(part: StringName) -> void:
 	for a in attacks:
 		a.damage *= 0.7
-		a.reach *= 0.9
+	if part == &"arm_r":
+		_slam.near = 0.0
+		_slam.cooldown = 1.6
+		_slam.reach = 1.2
+
+## A clean kill gets the parasite's own death, where there is level floor to fall on.
+func goes_limp(hit: Hit) -> bool:
+	if not hit.weak or hit.kind == &"blast" or _rising > 0.0 or _lying or not is_on_floor():
+		return true
+	return not _room_to_fall(forward() * (1.0 if death_clip(hit) == &"death_a" else -1.0))
+
+func _room_to_fall(way: Vector3) -> bool:
+	var space := get_world_3d().direct_space_state
+	var chest := global_position + Vector3.UP * 0.9
+	if space.intersect_ray(PhysicsRayQueryParameters3D.create(chest, chest + way * 2.0, Layers.WORLD)):
+		return false
+	for far: float in [0.8, 1.6]:
+		var from := chest + way * far
+		var floor_ := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 1.3, Layers.WORLD))
+		if not floor_ or absf(floor_.position.y - global_position.y) > 0.15:
+			return false
+	return true
 
 ## Shot in the head or the hump, the parasite dies with its body.
 func _dying(hit: Hit) -> void:
