@@ -213,11 +213,12 @@ def crescent(L, B):
         m.lathe(M("white"), [(0, 0), (0.14, 0.01), (0.15, 0.025), (0, 0.02)], (x + dx, y + 0.768, z + dz), seg=14, wear=0); ball(m, "green", 0.03, (x + dx, y + 0.8, z + dz), detail=1); ball(m, "orange", 0.03, (x + dx + 0.05, y + 0.8, z + dz + 0.02), detail=1)
     box(s, "jade", (x + 2.4, y, -30.7), (x + 3.7, y + 0.9, -30.1)); box(m, "ink", (x + 2.6, y + 0.9, -30.6), (x + 3.5, y + 1.5, -30.2)); box(m, "screen_glow", (x + 2.68, y + 0.97, -30.2), (x + 3.3, y + 1.43, -30.18)); sign(m, "p_home", (x - 2.2, y + 1.55, -30.86)); window(m, x + 0.2, y + 1.0, -30.86, 1.6, 1.2, glow="screen_glow")
     # Number three: the committee
+    SEATS = (-3.0, -2.0, 1.1, 2.1, 3.1)                                   # an aisle from the door
     x = -8.5; box(s, "timber", (x - 1.6, y, -29.0), (x + 1.2, y + 0.78, -28.2), 0.03); box(s, "red", (x - 1.65, y + 0.78, -29.05), (x + 1.25, y + 0.81, -28.15)); chair(s, x - 0.2, -29.6, 0, y, "red")
     for k in range(5):
-        chair(s, x - 2.6 + k * 1.3, -26.0, 180, y, "mint"); 
+        chair(s, x + SEATS[k], -26.0, 180, y, "mint"); 
         if k != 2:
-            person(m, x - 2.6 + k * 1.3, -26.0, 0, y, ["coral", "jade", "", "butter", "lilac"][k], hair=["ink", "orange", "", "timber", "grey"][k], smile=k != 3)
+            person(m, x + SEATS[k], -26.0, 0, y, ["coral", "jade", "", "butter", "lilac"][k], hair=["ink", "orange", "", "timber", "grey"][k], smile=k != 3)
     sign(m, "minutes", (x + 2.2, y + 1.6, -30.86)); sign(m, "committee", (x, y + 2.62, -23.8)); sign(m, "p_haldie", (x - 2.6, y + 1.6, -30.86)); sign(m, "map", (x + 3.76, y + 1.6, -27.5), yaw=90)
     for sx, sy, w, h in ((x - 3.55, 0, 0.6, 1.9), (x + 3.1, 0, 0.5, 1.2)):
         box(s, "steel", (sx - 0.3, y, -30.7), (sx + 0.3, y + h, -30.1), 0.02)

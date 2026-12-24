@@ -23,7 +23,7 @@ var fores: Array[Node3D] = []
 var hands: Array[Node3D] = []
 var legs: Array[Node3D] = []
 var boots: Array[Node3D] = []
-var spin := 1.5
+var _turning := 1.5
 var hatch_open := 0.0
 var broken := 0.0
 
@@ -251,7 +251,7 @@ func _advance(delta: float) -> void:
 		# The worse he gets, the more he twitches
 		lean.z += (0.12 if fposmod(_clock, 1.7) < 0.09 else 0.0) * broken
 		mouth += 0.2 * broken * maxf(sin(_clock * 23.0), 0.0) * (1.0 if fposmod(_clock, 2.9) < 0.5 else 0.0)
-	spin = lerpf(spin, whirl, 1.0 - exp(-5.0 * delta))
+	_turning = lerpf(_turning, whirl, 1.0 - exp(-5.0 * delta))
 	var k := 1.0 if delta == 0.0 else 1.0 - exp(-16.0 * delta)
 	torso.rotation = torso.rotation.lerp(lean, k)
 	torso.position.y = lerpf(torso.position.y, HIPS + lift, k)
@@ -265,10 +265,10 @@ func _advance(delta: float) -> void:
 		legs[i].position.y = HIPS + maxf(lift, -0.1)
 		boots[i].rotation.x = -legs[i].rotation.x
 	jaw.position.y = lerpf(jaw.position.y, 0.6 - clampf(mouth, 0.0, 0.5) * 0.45, k)
-	drill.rotation.y -= spin * delta
+	drill.rotation.y -= _turning * delta
 	hatch.rotation.y = lerp_angle(hatch.rotation.y, -2.2 * hatch_open, k)
 	core.visible = hatch_open > 0.05
-	bow.rotation.z = sin(_clock * 1.6) * 0.05 + (sin(_clock * 30.0) * 0.2 if spin > 20.0 else 0.0)
+	bow.rotation.z = sin(_clock * 1.6) * 0.05 + (sin(_clock * 30.0) * 0.2 if _turning > 20.0 else 0.0)
 	var look := Vector3.ZERO
 	if body.senses.target:
 		look = (torso.global_transform.affine_inverse() * (body.senses.target as Node3D).global_position).normalized()

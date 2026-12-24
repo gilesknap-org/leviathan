@@ -104,6 +104,8 @@ func _step(step: Array, player: Player, bot: Bot, level: Level) -> void:
 			best = minf(best, left)
 			stuck = 0.0
 		stuck += delta
+		if stuck > 0.7 and fmod(stuck, 0.8) < 0.017:
+			bot.tap("jump")
 		if left < 1.7 and not Game.in_combat():
 			break
 		if stuck > 14.0:

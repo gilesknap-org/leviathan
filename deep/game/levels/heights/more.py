@@ -133,8 +133,8 @@ def rooms(L, B):
     stool(s, 0.6, 1.6, "red"); string(a, (-26.8, 3.0, -7.4), (-20.2, 3.0, -7.4), 0.3, 0.4, size=0.2)
     # Tea room
     m = B("tea", "wood")
-    for x, z, y in ((-7.4, -8.7, 60), (-9.2, -10.0, 100)):
-        table(m, x, z); [chair(m, x + 0.78 * math.sin(math.radians(t)), z + 0.78 * math.cos(math.radians(t)), t, c="coral") for t in (y, y + 180)]; cup(a, x + 0.18, 0.77, z + 0.12); cup(a, x - 0.2, 0.77, z - 0.1)
+    for x, z in ((-11, -9.0), (-4.2, -9.0)):
+        x -= 0.05; z += 0.2
         for k, (r, h) in enumerate(((0.16, 0.8), (0.11, 0.95))):          # cake stand
             a.lathe(M("white"), [(0, 0), (r, 0), (r + 0.01, 0.015), (0, 0.012)], (x, h, z), seg=14, wear=0); [ball(a, ["pink", "cream", "timber"][q % 3], 0.035, (x + r * 0.65 * math.cos(q * 1.5), h + 0.035, z + r * 0.65 * math.sin(q * 1.5)), detail=1) for q in range(4)]
         rod(a, "brass", (x, 0.77, z), (x, 1.08, z), 0.008, 5)
@@ -302,7 +302,7 @@ def rough(L):
     """What the management does not show: the passage, behind the sky, and the cable's tunnel. Real things, plainly used."""
     L.set(sets.tea_break, 78.0, 0, -2.6, 180)
     L.set(sets.watch, 50.0, 0, -41.8, 180); L.set(sets.half_done, 25.6, 0, -36.8, 200)
-    L.litter((-6, -3, -100), (14, 14, -46)); L.set(sets.fallen, 8.6, 3.0, -58, 40, ground=True); L.set(sets.garden, 3.5, 4.5, -92, 0, ground=True)
+    L.litter((-6, -3, -100), (14, 14, -46))
     for x, z in ((14, -42.8), (16.8, -42.9), (45.8, -42.6)):
         L.piece("crate_wood", x, 0, z, 10 * x % 40)
     L.piece("ladder" if "ladder" in sets.KIT else "gas_bottles", 24.0, 0, -43.0, 0)
