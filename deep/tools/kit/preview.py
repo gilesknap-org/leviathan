@@ -108,6 +108,11 @@ def dress(obs):
             n = s.material.name.split(".")[0].replace("_raw", "") if s.material else ""
             if (TEXTURES / n / "albedo.jpg").exists():
                 s.material = textured(n, s.material)
+            elif n == "mat_glass":  # the importer multiplies by COLOR_0, which is not a tint
+                b = next(x for x in s.material.node_tree.nodes if x.type == "BSDF_PRINCIPLED").inputs["Base Color"]
+                for l in list(b.links):
+                    s.material.node_tree.links.remove(l)
+                b.default_value = (.39, .48, .46, 1)
 
 
 def load(name, folder=None, pos=(0, 0, 0), yaw=0, collision=False):

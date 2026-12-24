@@ -490,17 +490,19 @@ class Part:
         return self
 
     def mesh(self, verts, faces, mat, uvs=None, wear=0):
+        """Free mesh. uvs: one pair per vertex, or one list of pairs per face."""
         bm = bmesh.new()
         vs = [bm.verts.new(v) for v in verts]
         uvl = bm.loops.layers.uv.new("UVMap") if uvs else None
-        for f in faces:
+        each = bool(uvs) and not isinstance(uvs[0][0], (int, float))
+        for k, f in enumerate(faces):
             try:
                 face = bm.faces.new([vs[i] for i in f])
             except ValueError:  # the other side of a two-sided sheet
                 face = bm.faces.new([bm.verts.new(verts[i]) for i in f])
             if uvs:
-                for l, i in zip(face.loops, f):
-                    l[uvl].uv = uvs[i]
+                for j, (l, i) in enumerate(zip(face.loops, f)):
+                    l[uvl].uv = uvs[k][j] if each else uvs[i]
         self._add(bm, mat, uv="keep" if uvs else "box", wear=wear)
         return self
 
@@ -695,6 +697,8 @@ class Asset:
     def build(self, collection=None):
         """Create Blender objects. Returns (root objects, stats)."""
         collection = collection or bpy.context.scene.collection
+        for p in self.parts:
+            self._split(p)
         tree = occluder(self.parts, self.context) if self.ao else None
         obs, tris, mats = {}, 0, set()
         lo, hi = Vector([1e9] * 3), Vector([-1e9] * 3)
@@ -726,15 +730,21 @@ class Asset:
         return list(obs.values()), {"tris": tris, "mats": sorted(mats), "size": [round(size.x, 2), round(size.z, 2), round(size.y, 2)],
                                     "lo": list(lo), "hi": list(hi)}
 
-    def _mesh(self, p, tree, collection):
-        me_wear = [w for f in p.wear for w in f]
+    @staticmethod
+    def _split(p):
         # Triangulate n-gons ourselves so that corner data survives.
-        big = [i for i, f in enumerate(p.faces) if len(f) > 4]
+        # Bent quads too: their centre lies off the surface, which would put the occlusion rays inside it.
+        def bent(f):
+            a, b, c, d = (p.verts[i] for i in f)
+            n = (c - a).cross(d - b)
+            return n.length > 1e-9 and abs((b - a).dot(n.normalized())) > .0015
+        split = [len(f) > 4 or (len(f) == 4 and bent(f)) for f in p.faces]
+        big = any(split)
         if big:
             from mathutils.geometry import tessellate_polygon
             faces, mats, uvs, wear = [], [], [], []
-            for f, m, u, w in zip(p.faces, p.mats, p.uvs, p.wear):
-                if len(f) <= 4:
+            for f, m, u, w, cut in zip(p.faces, p.mats, p.uvs, p.wear, split):
+                if not cut:
                     faces.append(f), mats.append(m), uvs.append(u), wear.append(w)
                     continue
                 nrm = Vector((0, 0, 0))
@@ -749,7 +759,9 @@ class Asset:
                         t = t[::-1]
                     faces.append([f[i] for i in t]), mats.append(m), uvs.append([u[i] for i in t]), wear.append([w[i] for i in t])
             p.faces, p.mats, p.uvs, p.wear = faces, mats, uvs, wear
-            me_wear = [w for f in wear for w in f]
+
+    def _mesh(self, p, tree, collection):
+        me_wear = [w for f in p.wear for w in f]
         ob = to_object(p, tree, self.ao, collection)
         a = ob.data.attributes.new("wear", "FLOAT", "CORNER")
         a.data.foreach_set("value", me_wear)

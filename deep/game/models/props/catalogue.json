@@ -219,31 +219,32 @@
   ]
  },
  "body_bag": {
-  "use": "Zipped body bag, 1.9 m, tagged. Somebody is in it.",
+  "use": "Zipped body bag, 2.1 m, strapped and tagged, head toward -Z. Somebody is in it.",
   "size": [
-   0.88,
-   0.23,
-   1.92
+   0.94,
+   0.26,
+   2.1
   ],
-  "tris": 872,
+  "tris": 1790,
   "materials": [
    "mat_brass",
    "mat_fabric",
    "mat_rubber",
-   "mat_sign"
+   "mat_sign",
+   "mat_steel_bare"
   ],
   "origin": "floor centre",
   "sockets": "",
   "yaw": 28,
   "min": [
-   -0.44,
+   -0.47,
    0.0,
-   -0.96
+   -1.05
   ],
   "max": [
-   0.44,
-   0.23,
-   0.96
+   0.47,
+   0.26,
+   1.05
   ],
   "nodes": [
    "body_bag"
@@ -409,7 +410,7 @@
    1.56,
    1.05
   ],
-  "tris": 7118,
+  "tris": 6794,
   "materials": [
    "mat_brass",
    "mat_emissive_green",
@@ -707,11 +708,11 @@
  "eggs_medium": {
   "use": "Seven eggs in a web of roots, 0.65 m high, one already open.",
   "size": [
-   2.11,
+   2.16,
    0.76,
-   2.21
+   1.92
   ],
-  "tris": 4086,
+  "tris": 3970,
   "materials": [
    "mat_amber",
    "mat_growth"
@@ -720,14 +721,14 @@
   "sockets": "node `eggs`",
   "yaw": 30,
   "min": [
-   -0.98,
+   -1.04,
    -0.01,
-   -1.11
+   -1.08
   ],
   "max": [
    1.13,
    0.75,
-   1.1
+   0.84
   ],
   "nodes": [
    "eggs_medium",
@@ -1388,11 +1389,11 @@
  "minecart_tipped": {
   "use": "Tub on its side with its load spilled. Low cover.",
   "size": [
-   1.98,
+   2.05,
    1.22,
-   2.3
+   2.02
   ],
-  "tris": 2642,
+  "tris": 2892,
   "materials": [
    "mat_amber",
    "mat_rock",
@@ -1402,16 +1403,16 @@
   ],
   "origin": "floor centre",
   "sockets": "",
-  "yaw": 35,
+  "yaw": -65,
   "min": [
-   -1.48,
+   -1.54,
    -0.16,
    -1.01
   ],
   "max": [
    0.51,
    1.06,
-   1.28
+   1.01
   ],
   "nodes": [
    "minecart_tipped"
@@ -1424,7 +1425,7 @@
    1.9,
    0.81
   ],
-  "tris": 4688,
+  "tris": 4580,
   "materials": [
    "mat_brass",
    "mat_emissive_green",
@@ -1605,7 +1606,7 @@
    0.78,
    0.24
   ],
-  "tris": 256,
+  "tris": 280,
   "materials": [
    "mat_steel_bare"
   ],
@@ -2063,11 +2064,11 @@
  "rib_arch_small": {
   "use": "Complete small arch for tunnels.",
   "size": [
-   3.4,
-   2.98,
-   0.31
+   3.74,
+   3.03,
+   0.38
   ],
-  "tris": 936,
+  "tris": 2560,
   "materials": [
    "mat_bone"
   ],
@@ -2075,14 +2076,14 @@
   "sockets": "whole arch inside a mine_tunnel or corridor-sized passage: 3.2 m wide, 3 m high",
   "yaw": 30,
   "min": [
-   -1.7,
-   -0.0,
-   -0.16
+   -1.87,
+   -0.01,
+   -0.19
   ],
   "max": [
-   1.7,
-   2.97,
-   0.15
+   1.87,
+   3.02,
+   0.19
   ],
   "nodes": [
    "rib_arch_small"
@@ -2092,10 +2093,10 @@
   "use": "Snapped rib: a leaning 2.2 m stump with a porous core, and the piece that fell.",
   "size": [
    3.09,
-   2.6,
-   1.7
+   2.65,
+   1.66
   ],
-  "tris": 1624,
+  "tris": 3714,
   "materials": [
    "mat_bone"
   ],
@@ -2104,12 +2105,12 @@
   "yaw": 30,
   "min": [
    -0.75,
-   -0.28,
-   -1.05
+   -0.31,
+   -1.02
   ],
   "max": [
    2.34,
-   2.32,
+   2.35,
    0.65
   ],
   "nodes": [
@@ -2119,11 +2120,11 @@
  "rib_curved": {
   "use": "Half of a great pale arch, 5.2 m high, 3.6 m reach. Spaced evenly it reads as a nave, then as a rib cage.",
   "size": [
-   4.5,
-   5.42,
+   4.54,
+   5.52,
    1.44
   ],
-  "tris": 918,
+  "tris": 2966,
   "materials": [
    "mat_bone"
   ],
@@ -2136,8 +2137,8 @@
    -0.62
   ],
   "max": [
-   0.01,
-   5.41,
+   0.05,
+   5.51,
    0.83
   ],
   "nodes": [
@@ -2148,10 +2149,10 @@
   "use": "Pale fluted shaft, 4 m. Column of a temple, or something else.",
   "size": [
    1.19,
-   4.05,
+   4.09,
    1.03
   ],
-  "tris": 688,
+  "tris": 2472,
   "materials": [
    "mat_bone"
   ],
@@ -2160,12 +2161,12 @@
   "yaw": 30,
   "min": [
    -0.51,
-   -0.03,
+   -0.06,
    -0.51
   ],
   "max": [
    0.68,
-   4.02,
+   4.03,
    0.53
   ],
   "nodes": [
@@ -2881,7 +2882,7 @@
    2.12,
    1.0
   ],
-  "tris": 7034,
+  "tris": 6998,
   "materials": [
    "mat_amber",
    "mat_brass",

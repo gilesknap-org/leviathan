@@ -1120,7 +1120,7 @@
    4.0,
    4.0
   ],
-  "tris": 596,
+  "tris": 1212,
   "materials": [
    "mat_rock"
   ],
@@ -1148,7 +1148,7 @@
    4.0,
    4.0
   ],
-  "tris": 458,
+  "tris": 1010,
   "materials": [
    "mat_rock"
   ],
@@ -1176,7 +1176,7 @@
    4.0,
    4.0
   ],
-  "tris": 610,
+  "tris": 1258,
   "materials": [
    "mat_rock"
   ],
@@ -1204,7 +1204,7 @@
    4.0,
    4.0
   ],
-  "tris": 588,
+  "tris": 1204,
   "materials": [
    "mat_rock"
   ],
@@ -1232,7 +1232,7 @@
    4.0,
    4.0
   ],
-  "tris": 506,
+  "tris": 1090,
   "materials": [
    "mat_rock"
   ],
@@ -1525,10 +1525,10 @@
   "use": "Burst wall: jagged hole you can walk through, bent bars, hanging cladding and rubble.",
   "size": [
    4.0,
-   4.1,
-   1.46
+   4.13,
+   1.78
   ],
-  "tris": 1872,
+  "tris": 2160,
   "materials": [
    "mat_concrete",
    "mat_rust",
@@ -1541,13 +1541,13 @@
   "yaw": 205,
   "min": [
    -2.0,
-   -0.1,
+   -0.13,
    -2.19
   ],
   "max": [
    2.0,
    4.0,
-   -0.73
+   -0.41
   ],
   "nodes": [
    "wall_breached"
@@ -1610,6 +1610,35 @@
   ],
   "nodes": [
    "wall_corner"
+  ]
+ },
+ "wall_corner_upper": {
+  "use": "Corner pilaster without the hazard paint, to stack above wall_corner in tall halls or use with wall_upper.",
+  "size": [
+   0.46,
+   4.0,
+   0.46
+  ],
+  "tris": 294,
+  "materials": [
+   "mat_concrete",
+   "mat_steel_bare"
+  ],
+  "origin": "cell centre, pilaster in the +X -Z corner",
+  "sockets": "",
+  "yaw": 205,
+  "min": [
+   1.54,
+   0.0,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   4.0,
+   -1.54
+  ],
+  "nodes": [
+   "wall_corner_upper"
   ]
  },
  "wall_corridor": {
@@ -1778,7 +1807,7 @@
    4.0,
    0.62
   ],
-  "tris": 1686,
+  "tris": 1830,
   "materials": [
    "mat_concrete",
    "mat_steel_bare",

@@ -32,7 +32,9 @@ steel ribs at -1.60) in rooms, x = +-1.56 in corridors.
 local X); `door_blast` swings (rotate leaf_l by +100 and leaf_r by -100 degrees about Y, away from the room; the pivots are on the hinges).
 
 **Corners.** Always put a `wall_corner` where two walls meet, inside or outside corner: it covers the overlap. At yaw 0 it fills the
-+X -Z corner of the cell; 90 gives -X -Z, 180 gives -X +Z, -90 gives +X +Z.
++X -Z corner of the cell; 90 gives -X -Z, 180 gives -X +Z, -90 gives +X +Z. Use `wall_corner_upper` above the first storey.
+
+**Tall halls.** Stack a second storey of `wall_upper` and `wall_corner_upper` at y = 4 on the ground-floor walls, and put the ceiling pieces at y = 4 too.
 
 **Heights.** Walking surface y = 0. Rooms are clear to 3.45 m, corridors to 3.03 m (ribs) and 2.9 m wide between collision faces. The floor slab
 is 0.15 m deep, so the next storey sits exactly on the ceiling below. Stairs and ramps climb one storey over two cells.
@@ -110,11 +112,11 @@ The preview renders here use: `wear = saturate((R + noise - 1) * 3.5)` toward ba
 | `mine_set_broken` | 3.98 x 3.14 x 1.69 | floor centre of the set, across the tunnel | clear 2.8 x 2.75 m; use at z = -1 and +1 of a tunnel cell | 917 | Failed timber set: one leg snapped, cap hanging. Duck under or go round; blocks half the tunnel. |
 | `mine_set_steel` | 3.22 x 3 x 2 | floor centre of the set, across the tunnel | clear 2.8 x 2.75 m; use at z = -1 and +1 of a tunnel cell | 1152 | Rolled steel arch set with fish-plates, for the deeper, richer drives. |
 | `mine_set_timber` | 3.4 x 3.12 x 1.71 | floor centre of the set, across the tunnel | clear 2.8 x 2.75 m; use at z = -1 and +1 of a tunnel cell | 960 | Timber pit-prop set: two raked legs, cap, wedges, lagging boards behind. |
-| `mine_tunnel_corner` | 4 x 4 x 4 | cell centre | open ends: rough arch 3.4 m wide, 3.1 m high; timber or steel sets fit every 2 m | 596 | Rock tunnel quarter turn: open at -Z and +X. |
-| `mine_tunnel_cross` | 4 x 4 x 4 | cell centre | open ends: rough arch 3.4 m wide, 3.1 m high; timber or steel sets fit every 2 m | 458 | Rock tunnel crossing. |
-| `mine_tunnel_end` | 4 x 4 x 4 | cell centre | open ends: rough arch 3.4 m wide, 3.1 m high; timber or steel sets fit every 2 m | 610 | Rock tunnel working face: open at -Z only. |
-| `mine_tunnel_straight` | 4 x 4 x 4 | cell centre | open ends: rough arch 3.4 m wide, 3.1 m high; timber or steel sets fit every 2 m | 588 | Rock tunnel, 4 m run. |
-| `mine_tunnel_t` | 4 x 4 x 4 | cell centre | open ends: rough arch 3.4 m wide, 3.1 m high; timber or steel sets fit every 2 m | 506 | Rock tunnel T: open at -Z, +Z and +X. |
+| `mine_tunnel_corner` | 4 x 4 x 4 | cell centre | open ends: rough arch 3.4 m wide, 3.1 m high; timber or steel sets fit every 2 m | 1212 | Rock tunnel quarter turn: open at -Z and +X. |
+| `mine_tunnel_cross` | 4 x 4 x 4 | cell centre | open ends: rough arch 3.4 m wide, 3.1 m high; timber or steel sets fit every 2 m | 1010 | Rock tunnel crossing. |
+| `mine_tunnel_end` | 4 x 4 x 4 | cell centre | open ends: rough arch 3.4 m wide, 3.1 m high; timber or steel sets fit every 2 m | 1258 | Rock tunnel working face: open at -Z only. |
+| `mine_tunnel_straight` | 4 x 4 x 4 | cell centre | open ends: rough arch 3.4 m wide, 3.1 m high; timber or steel sets fit every 2 m | 1204 | Rock tunnel, 4 m run. |
+| `mine_tunnel_t` | 4 x 4 x 4 | cell centre | open ends: rough arch 3.4 m wide, 3.1 m high; timber or steel sets fit every 2 m | 1090 | Rock tunnel T: open at -Z, +Z and +X. |
 | `pillar` | 0.82 x 4 x 0.82 | floor centre | 4 m high; put on cell corners or centres | 1076 | Cast square column, 0.7 m, with steel collars and hazard paint. Hides a player. |
 | `pillar_steel` | 0.56 x 4 x 0.5 | floor centre | 4 m high | 916 | Riveted I-section stanchion, 0.34 m, teal. |
 | `rail_buffer` | 1.4 x 1.03 x 2 | floor centre, track arrives from +Z | place where the rail ends | 1008 | Buffer stop: raked timbers, hazard beam and two rubber heads. |
@@ -124,15 +126,16 @@ The preview renders here use: `wear = saturate((R + noise - 1) * 3.5)` toward ba
 | `vent_duct_corner` | 2.68 x 1.33 x 2.68 | cell centre; crawl space 1.2 x 1.2 m, floor at y = 0 |  | 1712 | Crawl duct quarter turn, open at -Z and +X. |
 | `vent_duct_straight` | 1.34 x 1.33 x 4.02 | cell centre; crawl space 1.2 x 1.2 m, floor at y = 0 |  | 1956 | 4 m of crawl duct. |
 | `vent_grille` | 1.32 x 1.24 x 0.07 | floor centre of the vent, back against the wall | nodes `grille` | 684 | Loose louvred grille, 1.2 x 1.2 m opening: the same part that sits in wall_vent, for dropping on the floor or closing a duct. |
-| `wall_breached` | 4 x 4.1 x 1.46 | cell centre, wall on the -Z edge | passable gap about 1.6 x 2.2 m | 1872 | Burst wall: jagged hole you can walk through, bent bars, hanging cladding and rubble. |
+| `wall_breached` | 4 x 4.13 x 1.78 | cell centre, wall on the -Z edge | passable gap about 1.6 x 2.2 m | 2160 | Burst wall: jagged hole you can walk through, bent bars, hanging cladding and rubble. |
 | `wall_concrete` | 4 x 4 x 0.42 | cell centre, wall on the -Z edge | props against wall at z = -1.6 | 1130 | Bare cast wall with board marks and form-tie holes, for stores, plant rooms and the shaft. |
 | `wall_corner` | 0.46 x 4 x 0.46 | cell centre, pilaster in the +X -Z corner |  | 314 | Corner pilaster, inside or outside corners. Always use one where two walls meet, it hides the overlap. |
+| `wall_corner_upper` | 0.46 x 4 x 0.46 | cell centre, pilaster in the +X -Z corner |  | 294 | Corner pilaster without the hazard paint, to stack above wall_corner in tall halls or use with wall_upper. |
 | `wall_corridor` | 4 x 4 x 0.44 | cell centre, wall on the -Z edge | clear opening matches a corridor end | 214 | Room wall with an open, unframed throat the exact shape of a corridor end. |
 | `wall_doorway` | 4 x 4.02 x 0.46 | cell centre, wall on the -Z edge | clear 2.0 x 2.6 m; door_bulkhead at z = -2 | 1529 | Doorway, 2 x 2.6 m, steel lined with hazard jambs. Takes door_bulkhead. |
 | `wall_doorway_big` | 4 x 4.02 x 0.46 | cell centre, wall on the -Z edge | clear 3.6 x 3.2 m; door_blast at z = -2 | 639 | Vehicle doorway, 3.6 x 3.2 m. Takes door_blast. |
 | `wall_pipes` | 4 x 4 x 0.71 | cell centre, wall on the -Z edge | valve wheels at 1.1 m | 2662 | Room wall carrying four service pipes with brackets, flanges and a brass valve. |
 | `wall_solid` | 4 x 4 x 0.42 | cell centre, wall on the -Z edge | props against wall at z = -1.6 | 1262 | Plain room wall: ribbed teal wainscot, cream panels, cast concrete above. |
-| `wall_tiled` | 4 x 4 x 0.62 | cell centre, wall on the -Z edge | props against wall at z = -1.6 | 1686 | White-tiled wall for washrooms and the kitchen: coved skirting, teal band, tiles fallen away in patches. |
+| `wall_tiled` | 4 x 4 x 0.62 | cell centre, wall on the -Z edge | props against wall at z = -1.6 | 1830 | White-tiled wall for washrooms and the kitchen: coved skirting, teal band, tiles fallen away in patches. |
 | `wall_tiled_doorway` | 4 x 4.02 x 0.46 | cell centre, wall on the -Z edge | clear 2.0 x 2.6 m; door_bulkhead at z = -2 | 1143 | Doorway, 2 x 2.6 m, for tiled rooms. Takes door_bulkhead. |
 | `wall_upper` | 4 x 4 x 0.42 | cell centre, wall on the -Z edge | props against wall at z = -1.6 | 1188 | Upper-storey wall: riveted cream panels from the floor up, no kerb or wainscot. Stack it on wall_solid in tall halls, or use it upstairs. |
 | `wall_upper_window` | 4 x 4 x 0.5 | cell centre, wall on the -Z edge | opening 2.4 x 1.4 m, sill 1.25 m; nodes `glass` | 1752 | Upper-storey wall with the marine window, for galleries and offices that look down into a hall. Glass is a separate node. |
@@ -160,13 +163,13 @@ The preview renders here use: `wear = saturate((R + noise - 1) * 3.5)` toward ba
 | `barrel_rusty` | 0.61 x 0.9 x 0.61 | floor centre |  | 738 | Dented, rusted drum. |
 | `barrel_teal` | 0.61 x 0.9 x 0.61 | floor centre |  | 778 | Lubricant drum, teal. |
 | `beacon` | 0.22 x 0.24 x 0.21 | mounting plane, centre; stands up from y = 0 | node `blade` spins about Y; nodes `lamp`, `blade` | 750 | Rotating warning beacon. `blade` is the reflector: spin it with a SpotLight3D as its child. |
-| `body_bag` | 0.88 x 0.23 x 1.92 | floor centre |  | 872 | Zipped body bag, 1.9 m, tagged. Somebody is in it. |
+| `body_bag` | 0.94 x 0.26 x 2.1 | floor centre |  | 1790 | Zipped body bag, 2.1 m, strapped and tagged, head toward -Z. Somebody is in it. |
 | `bunk` | 1.05 x 1.83 x 2.01 | floor centre, long side along Z, head at -Z |  | 2660 | Two-tier steel bunk, 0.9 x 2 x 1.85 m, with ladder. Lower bed left in a hurry. |
 | `cable_bundle` | 1.28 x 0.18 x 1.15 | floor centre |  | 1480 | Loose coils and tangle of dead cable on the floor, 1.2 m. |
 | `cable_reel` | 0.77 x 1.1 x 1.62 | floor centre |  | 1468 | Timber cable reel lying on its rim, 1.1 m. |
 | `chair` | 0.43 x 0.88 x 0.52 | floor centre, sitter faces -Z |  | 624 | Tubular steel chair with a rubber seat. |
 | `chair_fallen` | 1 x 0.43 x 0.63 | floor centre |  | 624 | The same chair on its side. |
-| `console` | 1.84 x 1.56 x 1.05 | floor centre | stand 0.6 m in front (-Z); screen centre 1.28 m; nodes `screens` | 7118 | Control desk, 1.8 m wide: sloped board, two screens, gauges, a guarded key and a phone. Node `screens` can be swapped or hidden. |
+| `console` | 1.84 x 1.56 x 1.05 | floor centre | stand 0.6 m in front (-Z); screen centre 1.28 m; nodes `screens` | 6794 | Control desk, 1.8 m wide: sloped board, two screens, gauges, a guarded key and a phone. Node `screens` can be swapped or hidden. |
 | `crate_stack` | 1.18 x 1.8 x 0.93 | floor centre |  | 5406 | Three crates in a leaning stack, 1.8 m. Blocks sight. |
 | `crate_steel` | 1.48 x 0.82 x 0.87 | floor centre |  | 1314 | Ribbed steel shipping case, 1.4 x 0.8 m, forklift skids. Stops bullets. |
 | `crate_wood` | 1.13 x 0.9 x 0.93 | floor centre |  | 2242 | Timber stores crate, 1 m cube-ish. Good waist-high cover. |
@@ -175,7 +178,7 @@ The preview renders here use: `wear = saturate((R + noise - 1) * 3.5)` toward ba
 | `desk` | 1.5 x 1.12 x 0.75 | floor centre |  | 1866 | Steel office desk, 1.5 x 0.75 m, linoleum top, with typewriter, papers and a mug. Good place for a log. |
 | `drill_rig` | 1.72 x 2.22 x 4.7 | floor centre of the crawler; the drill points to -Z | nodes `boom` (pivot at the shoulder) > `bit` (spins about Z); tip at z = -3.4, y = 1.75; marker `tip`; nodes `lamp`, `boom`, `bit`, `tip` | 6888 | Crawler drill rig, 1.7 x 2.3 x 5 m: tracks, canopy, boom with a long feed and a three-cone bit. Big, solid cover, and a threat when it starts. |
 | `eggs_large` | 3.95 x 1.38 x 4.08 | on the surface it grows from, +Y out of it; tilt freely onto walls and ceilings | node `eggs`; marker `spawn` for skitters; nodes `eggs`, `spawn` | 7698 | Nest: fifteen eggs up to 1 m, several burst, on a swollen mass 2.5 m wide. A landmark and a threat. |
-| `eggs_medium` | 2.11 x 0.76 x 2.21 | on the surface it grows from, +Y out of it; tilt freely onto walls and ceilings | node `eggs`; nodes `eggs` | 4086 | Seven eggs in a web of roots, 0.65 m high, one already open. |
+| `eggs_medium` | 2.16 x 0.76 x 1.92 | on the surface it grows from, +Y out of it; tilt freely onto walls and ceilings | node `eggs`; nodes `eggs` | 3970 | Seven eggs in a web of roots, 0.65 m high, one already open. |
 | `eggs_small` | 0.9 x 0.42 x 0.8 | on the surface it grows from, +Y out of it; tilt freely onto walls and ceilings | node `eggs` is the amber: pulse its emission, or hide it when shot; nodes `eggs` | 2158 | Three eggs, 0.35 m high. |
 | `fan_large` | 2.4 x 2.4 x 0.5 | centre of the fan, 2.4 m square frame, axis along Z | node `blades` spins about Z; frame fits a 2.4 m hole; stack centre at y = 1.2; nodes `blades` | 2222 | Ventilation fan, 2.4 m, ring housing, guard bars on the front. Put a light behind the blades. |
 | `floodlight` | 1.25 x 1.95 x 1.06 | floor centre | nodes `head` (tilts about X) and `lamp` inside it; nodes `head`, `lamp`, `light` | 1558 | Twin work floodlight on a tripod, 1.9 m. Cold, throws a hard beam toward -Z. |
@@ -196,14 +199,14 @@ The preview renders here use: `wear = saturate((R + noise - 1) * 3.5)` toward ba
 | `medicine_cabinet` | 0.6 x 0.7 x 0.24 | centre of the back, on the wall | node `door`, hinge on the viewer's right; injector shelf at marker `item`; nodes `door`, `item` | 1224 | Cream wall cabinet with a red cross, 0.6 x 0.7 m. Open `door` (rotate Y by -110) to show the shelves; for injectors. |
 | `minecart` | 1.18 x 1.14 x 2.02 | floor centre between the rails, wheels at rail top (0.13 m) | 0.76 m gauge, runs along Z | 2422 | Empty riveted ore tub, 1.1 x 1.2 x 1.7 m. |
 | `minecart_ore` | 1.18 x 1.31 x 2.02 | floor centre between the rails, wheels at rail top (0.13 m) | 0.76 m gauge, runs along Z; nodes `amber` | 2832 | Tub heaped with rock and glowing red amber. |
-| `minecart_tipped` | 1.98 x 1.22 x 2.3 | floor centre |  | 2642 | Tub on its side with its load spilled. Low cover. |
-| `monitor_bank` | 1.8 x 1.9 x 0.81 | floor centre | node `screens` holds the lit faces; nodes `screens` | 4688 | Rack of six monitors, 1.7 x 1.9 m, on a steel stand. |
+| `minecart_tipped` | 2.05 x 1.22 x 2.02 | floor centre |  | 2892 | Tub on its side with its load spilled. Low cover. |
+| `monitor_bank` | 1.8 x 1.9 x 0.81 | floor centre | node `screens` holds the lit faces; nodes `screens` | 4580 | Rack of six monitors, 1.7 x 1.9 m, on a steel stand. |
 | `notice_geothermal` | 0.3 x 0.4 x 0.05 | centre of the back, on the wall |  | 140 | Typed survey notice: the walls are warm, that is ordinary, please do not listen to them. Level 1 clue. |
 | `noticeboard` | 1.7 x 1.09 x 0.03 | centre of the back, on the wall |  | 178 | Cork board, 1.6 x 1 m: shift rota with a night shift going sick, a memo about Pump Four, a tide table that runs too fast. |
 | `pallet` | 1.34 x 0.14 x 1.2 | floor centre |  | 572 | Timber pallet, 1.34 x 1.2 m. |
 | `pipe_bend` | 0.75 x 0.47 x 0.75 | where the two axes meet | flange faces at z = +0.5 and x = +0.5 | 948 | Flanged 90 degree bend. |
 | `pipe_broken` | 0.47 x 0.48 x 0.81 | pipe axis at the good flange face centre + 0.5 m | sound flange at z = +0.5, torn end near z = -0.25; marker `leak`; nodes `leak` | 516 | Burst main: torn, peeled end. Put a steam or water jet on marker `leak`. |
-| `pipe_stand` | 0.4 x 0.78 x 0.24 | floor centre | holds a 0.3 m pipe with its axis at 0.6 m | 256 | Floor saddle for pipe_* pieces. |
+| `pipe_stand` | 0.4 x 0.78 x 0.24 | floor centre | holds a 0.3 m pipe with its axis at 0.6 m | 280 | Floor saddle for pipe_* pieces. |
 | `pipe_straight` | 0.47 x 0.47 x 2.03 | pipe axis, centre of its length | 0.3 m pipe along Z, 2 m between flange faces | 808 | Flanged main, 2 m. |
 | `pipe_t` | 0.75 x 0.47 x 1.03 | where the axes meet | flange faces at z = +-0.5 and x = +0.5 | 1180 | Flanged tee. |
 | `pipe_valve` | 0.47 x 1.06 x 1.03 | pipe axis, centre | flange faces at z = +-0.5; node `wheel` turns about Y; nodes `wheel` | 1786 | Gate valve, 1 m long, with a red hand wheel on top. For puzzles: turn `wheel`. |
@@ -218,10 +221,10 @@ The preview renders here use: `wear = saturate((R + noise - 1) * 3.5)` toward ba
 | `pump` | 3.52 x 2.62 x 1.62 | floor centre of the bed plate | node `shaft` spins about X; suction flange at x = -1.75, y = 0.85; discharge flange at y = 2.6, z = -0.52; takes pipe_* pieces; nodes `shaft` | 7138 | Pump, 3.4 x 2.6 x 1.5 m: finned motor, guarded coupling, volute casing. The company's pride. Use several in the pump hall. |
 | `pump_four_dismantled` | 3.59 x 1.69 x 2.25 | floor centre of the bed plate |  | 3380 | Pump Four as it really is: stripped and rusted through for years. Casing split, impeller on the floor, pipe stub open to the air. Same footprint as pump, same number plate. |
 | `radio_transmitter` | 1.4 x 2.4 x 0.86 | floor centre | node `screens` is the lit dial; stand 0.6 m in front; nodes `screens` | 3438 | The station's transmitter on its own table, 1.3 x 1.75 m: tuning dial, meters, valves glowing behind a grille, microphone, headset. The call comes from here. |
-| `rib_arch_small` | 3.4 x 2.98 x 0.31 | floor centre of the tunnel | whole arch inside a mine_tunnel or corridor-sized passage: 3.2 m wide, 3 m high | 936 | Complete small arch for tunnels. |
-| `rib_broken` | 3.09 x 2.6 x 1.7 | floor at the foot |  | 1624 | Snapped rib: a leaning 2.2 m stump with a porous core, and the piece that fell. |
-| `rib_curved` | 4.5 x 5.42 x 1.44 | floor under the crown; foot at x = -3.6 | half arch, 5.2 m high: a second one turned 180 meets it at the crown. Repeat every 4 m, all curved the same way | 918 | Half of a great pale arch, 5.2 m high, 3.6 m reach. Spaced evenly it reads as a nave, then as a rib cage. |
-| `rib_straight` | 1.19 x 4.05 x 1.03 | floor centre | 4 m; stack or stand in rows every 4 m | 688 | Pale fluted shaft, 4 m. Column of a temple, or something else. |
+| `rib_arch_small` | 3.74 x 3.03 x 0.38 | floor centre of the tunnel | whole arch inside a mine_tunnel or corridor-sized passage: 3.2 m wide, 3 m high | 2560 | Complete small arch for tunnels. |
+| `rib_broken` | 3.09 x 2.65 x 1.66 | floor at the foot |  | 3714 | Snapped rib: a leaning 2.2 m stump with a porous core, and the piece that fell. |
+| `rib_curved` | 4.54 x 5.52 x 1.44 | floor under the crown; foot at x = -3.6 | half arch, 5.2 m high: a second one turned 180 meets it at the crown. Repeat every 4 m, all curved the same way | 2966 | Half of a great pale arch, 5.2 m high, 3.6 m reach. Spaced evenly it reads as a nave, then as a rib cage. |
+| `rib_straight` | 1.19 x 4.09 x 1.03 | floor centre | 4 m; stack or stand in rows every 4 m | 2472 | Pale fluted shaft, 4 m. Column of a temple, or something else. |
 | `sandbags` | 1.91 x 0.78 x 0.6 | floor centre |  | 2300 | Sandbag wall, 1.8 m long, waist high, straight. Cover to crouch behind. |
 | `sign_arrow` | 0.35 x 0.35 x 0.02 | centre of the back, on the wall |  | 112 | Yellow arrow plate. Points to the viewer's left as built; roll it 180 degrees about Z for right, 90 for up or down. |
 | `sign_authorised` | 0.64 x 0.48 x 0.02 | centre of the back, on the wall |  | 112 | AUTHORISED STAFF ONLY. If you are lost, stay where you are. Somebody will come. |
@@ -245,16 +248,55 @@ The preview renders here use: `wear = saturate((R + noise - 1) * 3.5)` toward ba
 | `tarp_hanging` | 2.16 x 1.97 x 0.2 | centre of the top edge, hangs down 2 m |  | 1164 | Torn sheet hanging from a rail, 2 x 2 m. Blocks sight, not shots; no collision. |
 | `toolbox` | 0.46 x 0.37 x 0.49 | floor centre |  | 502 | Open cantilever toolbox with tools. |
 | `vending_machine` | 0.92 x 1.9 x 0.78 | floor centre | node `lamp` is the lit front; marker `light`; nodes `lamp`, `light` | 1198 | FIZZ HOPPER, the drink that goes down. 0.9 x 1.9 m, lit front. A useful pool of colour in a dark mess hall. |
-| `workbench` | 2.47 x 2.12 x 1 | floor centre | stand 0.7 m in front (-Z); marker `item` is where a weapon lies; `light` above; amber in node `amber`; nodes `amber`, `lamp`, `item`, `light` | 7034 | Upgrade station: timber-topped steel bench with vice, drill press, tool board, lamp and a rack of glowing amber cells. The cells and the lamp make it easy to spot across a dark room. |
+| `workbench` | 2.47 x 2.12 x 1 | floor centre | stand 0.7 m in front (-Z); marker `item` is where a weapon lies; `light` above; amber in node `amber`; nodes `amber`, `lamp`, `item`, `light` | 6998 | Upgrade station: timber-topped steel bench with vice, drill press, tool board, lamp and a rack of glowing amber cells. The cells and the lamp make it easy to spot across a dark room. |
+
+
+## Decals
+
+`res://models/props/decals/<name>.png`, straight alpha, albedo only: use them as `Decal.texture_albedo`. Blood looks fresh at roughness 0.2 and dry at 0.7.
+
+![Decals](art/decals_sheet.jpg)
+
+| Name | Suggested size (m) | Use |
+| --- | --- | --- |
+| `amber_seep` | 0.8 x 1.6 | Amber weeping from a crack. |
+| `blood_drag` | 0.8 x 1.6 | Drag trail along the floor, top is where it leads. Repeat with a small turn. |
+| `blood_drips` | 0.6 x 1.2 | Runs down a wall from the top edge. |
+| `blood_hand_1` | 0.24 x 0.24 | Left palm. |
+| `blood_hand_2` | 0.24 x 0.24 | Right palm, running. |
+| `blood_hand_slide` | 0.35 x 0.7 | Hand sliding down. |
+| `blood_hands_many` | 1.2 x 1.2 | Many hands: the inside of a locked door. |
+| `blood_pool` | 1.6 x 1.6 | Floor pool. |
+| `blood_smear_1` | 1.6 x 0.8 | Sideways wipe on a wall. |
+| `blood_smear_2` | 1.4 x 0.7 | Sideways wipe, thinner. |
+| `blood_splat_1` | 1.2 x 1.2 | Impact spray on a wall. |
+| `blood_splat_2` | 1 x 1 | Spray thrown to one side. |
+| `crack` | 1.6 x 1.6 | Fracture in concrete or rock. |
+| `damp_patch` | 2 x 2 | Water stain, ceilings and walls. |
+| `paint_survey` | 0.5 x 0.5 | Surveyor's level mark: the line is the level. Same orange as survey_post. |
+| `rust_streaks` | 0.9 x 1.8 | Below bolts, pipes and brackets. |
+| `scorch` | 1.6 x 1.6 | Burn mark; after an explosive barrel. |
 
 ## Fit test
 
-Built by `assemble.py` from the exported files only. The figure is 1.8 m.
+Built by `assemble.py` from the exported files only, lit with Cycles. The figure is 1.8 m.
+
+![kit_test_bench](art/kit_test_bench.jpg)
 
 ![kit_test_corridor](art/kit_test_corridor.jpg)
 
+![kit_test_hall](art/kit_test_hall.jpg)
+
 ![kit_test_junction](art/kit_test_junction.jpg)
+
+![kit_test_mine](art/kit_test_mine.jpg)
+
+![kit_test_mine_cross](art/kit_test_mine_cross.jpg)
 
 ![kit_test_room](art/kit_test_room.jpg)
 
 ![kit_test_room_back](art/kit_test_room_back.jpg)
+
+![kit_test_washroom](art/kit_test_washroom.jpg)
+
+![kit_test_workshop](art/kit_test_workshop.jpg)

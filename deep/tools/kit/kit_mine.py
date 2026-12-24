@@ -11,69 +11,104 @@ TIMBER, ROCK = "mat_timber", "mat_rock"
 TUN = dict(ao=1.4, yaw=205, budget=4500, origin="cell centre", sockets="open ends: rough arch 3.4 m wide, 3.1 m high; timber or steel sets fit every 2 m")
 
 
+W, H, SPRING = 1.7, 3.1, 1.85
+_arch = lambda t: H if t < .55 else H - (H - SPRING) * ((t - .55) / (W - .55)) ** 2.2
+_N = 60
+_arc = [0]
+for _i in range(_N):
+    _a, _b = W * _i / _N, W * (_i + 1) / _N
+    _arc.append(_arc[-1] + math.hypot(_b - _a, _arch(_b) - _arch(_a)))
+
+
+def arc(t):
+    """Signed distance along the vault from its crown."""
+    k = min(abs(t) / W * _N, _N - 1e-6)
+    i = int(k)
+    return math.copysign(_arc[i] + (_arc[i + 1] - _arc[i]) * (k - i), t)
+
+
 def rough(v, k):
-    """Rock displacement that vanishes at cell edges, so that any two pieces meet."""
-    e = min(2 - abs(v.x), 2 - abs(v.y))
-    m = min(1, max(0, e / .5))
-    q = v * 1.1 + V(k * 5.3, k * 2.1, k)
-    d = noise.noise_vector(q) * .20 + noise.noise_vector(q * 2.6) * .10
-    return v + d * m
+    """Rock displacement. At an open cell edge it is the same mirrored profile for every piece, so any two meet."""
+    def shape(q, s):
+        blocks = noise.voronoi(q * 1.5)[0]
+        n = (blocks[1] - blocks[0]) * .5 - .12
+        return noise.noise_vector(q * 1.1) * .17 + noise.noise_vector(q * 2.7) * .05 + s * n * .3
+    c = V(v.x, v.y, 0) * .6 + V(0, 0, max(0, v.z - 1.2))
+    out = c.normalized() if c.length > .01 else V(0, 0, 1)
+    own = shape(v + V(k * 5.3, k * 2.1, k), out)
+    own.z *= min(1, v.z / .5)
+    ex, ey = 2 - abs(v.x), 2 - abs(v.y)
+    e = min(ex, ey)
+    m = min(1, max(0, e / .7))
+    m = m * m * (3 - 2 * m)
+
+    def edge(t, axis):  # profile of an opening, as a function of the distance from its middle
+        q = shape(V(abs(t), 7.7, v.z), V(.6, 0, .6))
+        across, up = math.copysign(1, t) * q.x * min(1, abs(t) / .4), q.z * min(1, v.z / .5)
+        return V(0, across, up) if axis else V(across, 0, up)
+    s = ey * ey / max(ex * ex + ey * ey, 1e-9)  # 1 on the X edges, 0 on the Y edges, smooth round the corner columns
+    return v + own * m + (edge(v.y, 1) * s + edge(v.x, 0) * (1 - s)) * (1 - m)
 
 
 def tunnel(p, opens, seed):
-    """Marching over a height map: ceiling arch h(x, y) by quadrant, walls straight up from the floor."""
-    W, H = 1.7, 3.1
-    arch = lambda t: H if t < .55 else H - 1.25 * ((t - .55) / (W - .55)) ** 2.2
-    step = .4
-    # Cross-section swept along each open arm, plus the core, taken as a voxel-free 'max of vaults'
+    """Vaults over the open arms, met by walls straight up from the floor. UVs follow the vault, so the rock is not stretched."""
     def height(x, y):
         ax, ay = abs(x), abs(y)
         ox = ((1 if x > 0 else -1), 0) in opens
         oy = (0, (1 if y > 0 else -1)) in opens
-        hx = arch(min(ax, W)) if ax <= W else -1
-        hy = arch(min(ay, W)) if ay <= W else -1
+        hx = _arch(ax) if ax <= W else -1
+        hy = _arch(ay) if ay <= W else -1
         if ox and oy:
-            return max(hx if ax <= W else -1, hy if ay <= W else -1)
+            return max((hx, 0), (hy, 1))
         if oy:
-            return hx
+            return hx, 0
         if ox:
-            return hy
-        return min(hx, hy)
-    xs = sorted({-2, -W, -1.3, -.85, -.4, 0, .4, .85, 1.3, W, 2})
+            return hy, 1
+        return min((hx, 0), (hy, 1))
+    half = [0, .24, .5, .76, 1.0, 1.24, 1.48, W]
+    xs = sorted({s * t for t in [*half, 1.85, 2] for s in (-1, 1)})
     n = len(xs)
-    vs, fs = [], []
-    idx = {}
+    vs, fs, uv, idx = [], [], [], {}
 
-    def vert(x, y, z, tag):
+    def vert(x, y, z):
         k = (round(x, 3), round(y, 3), round(z, 3))
         if k not in idx:
             idx[k] = len(vs)
             vs.append(V(x, y, z))
         return idx[k]
 
-    inside = lambda i, j: height((xs[i] + xs[i + 1]) / 2, (xs[j] + xs[j + 1]) / 2) > 0
+    mid = lambda i: (xs[i] + xs[i + 1]) / 2
+    inside = lambda i, j: height(mid(i), mid(j))[0] > 0
     hv = {}
     for i, j in itertools.product(range(n), range(n)):
-        hs = [height(xs[i] + dx * 1e-3, xs[j] + dy * 1e-3) for dx in (-1, 1) for dy in (-1, 1) if abs(xs[i] + dx * 1e-3) < 2 and abs(xs[j] + dy * 1e-3) < 2]
+        hs = [height(xs[i] + dx * 1e-3, xs[j] + dy * 1e-3)[0] for dx in (-1, 1) for dy in (-1, 1) if abs(xs[i] + dx * 1e-3) < 2 and abs(xs[j] + dy * 1e-3) < 2]
         hs = [h for h in hs if h > 0]
         hv[i, j] = max(hs) if hs else 0
+    A = _arc[-1]
+
+    def coord(i, j, kind, z=None, side=0):
+        """kind 0: vault along Y; 1: along X. Up one wall, over the crown, down the other."""
+        t, along = (xs[i], xs[j]) if kind == 0 else (xs[j], xs[i])
+        c = SPRING + A + arc(t) if z is None else (z if side < 0 else 2 * SPRING + 2 * A - z)
+        return along / 2 + .37 * kind, c / 2
     for i, j in itertools.product(range(n - 1), range(n - 1)):
         if not inside(i, j):
             continue
         c = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
-        top = [vert(xs[a], xs[b], hv[a, b], 0) for a, b in c]
-        fs.append(top[::-1])
+        kind = height(mid(i), mid(j))[1]
+        for t in ((0, 1, 2), (0, 2, 3)) if mid(i) * mid(j) > 0 else ((0, 1, 3), (1, 2, 3)):  # cut along the groins, not across them
+            q = [c[k] for k in t][::-1]
+            fs.append([vert(xs[a], xs[b], hv[a, b]) for a, b in q]), uv.append([coord(a, b, kind) for a, b in q])
         for (a, b), (di, dj) in zip(zip(c, c[1:] + c[:1]), ((0, -1), (1, 0), (0, 1), (-1, 0))):
             ni, nj = i + di, j + dj
-            edge = not (0 <= ni < n - 1 and 0 <= nj < n - 1)
-            if edge or inside(ni, nj):
+            if not (0 <= ni < n - 1 and 0 <= nj < n - 1) or inside(ni, nj):
                 continue
-            z = [0, .22, .5, .78, 1]  # wall down to the floor
+            z = [0, .13, .28, .45, .63, .82, 1]
             for z0, z1 in zip(z, z[1:]):
                 q = [(a, z0), (b, z0), (b, z1), (a, z1)]
-                fs.append([vert(xs[k[0]], xs[k[1]], hv[k] * t, 1) for k, t in q][::-1])
-    vs = [rough(v, seed) if v.z > .01 else rough(v, seed) * 1 for v in vs]
-    p.mesh(vs, fs, ROCK)
+                fs.append([vert(xs[k[0]], xs[k[1]], hv[k] * t) for k, t in q][::-1])
+                uv.append([coord(*k, 0 if di else 1, hv[k] * t, di or dj) for k, t in q][::-1])
+    p.mesh([rough(v, seed) for v in vs], fs, ROCK, uv)
     # floor: trodden rubble, gently uneven, flat for the player
     fv, ff = [], []
     m = 8
@@ -91,7 +126,7 @@ def tunnel(p, opens, seed):
         s = p.rng.choice((-1, 1)) * p.rng.uniform(1.25, 1.6)
         t = p.rng.uniform(-1.8, 1.8)
         x, y = (s, t) if p.rng.random() < .5 else (t, s)
-        if height(x, y) > 0 and (max(abs(x), abs(y)) < 1.62):
+        if height(x, y)[0] > 0 and (max(abs(x), abs(y)) < 1.62):
             on_x = ((1 if x > 0 else -1), 0) in opens and abs(y) < 1.2
             on_y = (0, (1 if y > 0 else -1)) in opens and abs(x) < 1.2
             if not (on_x or on_y):
