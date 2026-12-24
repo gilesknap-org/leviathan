@@ -50,8 +50,9 @@ func _build() -> void:
 		delay += 0.22
 	box.add_child(space(50))
 	var on := button("Go on", func() -> void:
-		close()
-		Game.next_level(), true, 32)
+		if Coop.may_move_on():
+			close()
+			Game.next_level(), true, 32)
 	on.size_flags_horizontal = SIZE_SHRINK_BEGIN
 	on.custom_minimum_size.x = 420
 	box.add_child(on)

@@ -157,6 +157,7 @@ func _buy(row: UpgradeRow, index: int) -> void:
 		Sfx.play(&"ui_deny")
 		row.shudder()
 		return
+	Coop.people.bought(row.weapon, u.id)
 	Sfx.play(&"upgrade")
 	Settings.rumble(0.3, 0.6, 0.18)
 	player.arsenal.refresh()

@@ -44,6 +44,7 @@ func _build() -> void:
 		list.add_child(where)
 		list.add_child(space(6))
 	list.add_child(button("New game", _new, true, 32 if not has_save else 28))
+	list.add_child(button("Two players", func() -> void: push(CoopScreen.new())))
 	if _save.reached.size() > 0:
 		list.add_child(button("Chapters", func() -> void: push(ChapterScreen.new())))
 	list.add_child(button("Settings", func() -> void: push(SettingsScreen.new())))

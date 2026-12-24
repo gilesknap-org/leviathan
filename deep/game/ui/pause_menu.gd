@@ -14,8 +14,11 @@ func _build() -> void:
 	menu.add_child(button("Resume", close))
 	menu.add_child(button("Journal", func() -> void: push(JournalScreen.new())))
 	menu.add_child(button("Settings", func() -> void: push(SettingsScreen.new())))
-	menu.add_child(button("Load last checkpoint", func() -> void:
-		confirm("Go back to the last checkpoint? Anything since then is lost.", "Go back", _reload)))
+	if Coop.active:
+		CoopScreen.add_to_pause(self, menu)
+	if Coop.host:
+		menu.add_child(button("Load last checkpoint", func() -> void:
+			confirm("Go back to the last checkpoint? Anything since then is lost.", "Go back", _reload)))
 	menu.add_child(button("Leave to title", func() -> void:
 		confirm("Leave for the title screen? You keep everything up to the last checkpoint.", "Leave", _leave)))
 	var side := column(26)
