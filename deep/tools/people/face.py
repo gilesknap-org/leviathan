@@ -311,7 +311,7 @@ class Face:
         return S
 
 
-def eyeball(centre, R, gaze=(0, 0), iris=(.10, .20, .24), n=96, rings=70, pupil=.42, limbus=.50, seed=1):
+def eyeball(centre, R, gaze=(0, 0), iris=(.10, .20, .24), n=96, rings=70, pupil=.42, limbus=.47, seed=1):
     """A finely divided ball for clay pictures, painted per point. gaze in degrees (to the person's right, up)."""
     th = np.linspace(0, np.pi * .72, rings)
     ph = np.arange(n) / n * 2 * np.pi
@@ -329,7 +329,7 @@ def eyeball(centre, R, gaze=(0, 0), iris=(.10, .20, .24), n=96, rings=70, pupil=
     return dict(v=v, t=t, col=col, rough=.13, sss=.15)
 
 
-def eye_paint(th, ph, iris, pupil=.42, limbus=.50, seed=1):
+def eye_paint(th, ph, iris, pupil=.42, limbus=.47, seed=1):
     """Colour of the eye by angle from its pole (radians) and turn."""
     rng = np.random.default_rng(seed)
     r = th / limbus
@@ -340,8 +340,9 @@ def eye_paint(th, ph, iris, pupil=.42, limbus=.50, seed=1):
     c = c + warm * (sstep(pupil + .30, pupil + .05, r) * (.7 + .3 * fib))[:, None]
     c = c * (1 - .86 * sstep(.80, 1.0, r)[:, None])                     # dark limbal ring
     c = c * sstep(pupil - .03, pupil + .05, r)[:, None] + .002
-    white = np.array([.56, .49, .44]) * (1 - .16 * sstep(1.2, 2.6, r)[:, None])
+    white = np.array([.47, .405, .36]) * (1 - .16 * sstep(1.2, 2.6, r)[:, None])
     vein = sum(np.exp(-((np.sin(ph * k / 2 + rng.uniform(0, 6) + .5 * np.sin(r * 5 + k))) / .035) ** 2) for k in (3, 5, 7, 8)) * sstep(1.35, 2.5, r)
     white = white * (1 - np.clip(vein, 0, 1)[:, None] * np.array([.06, .34, .36]))
     m = sstep(.95, 1.08, r)[:, None]
-    return np.clip(c, 0, 1) * (1 - m) + white * m
+    lid = sstep(.02, .44, np.sin(th) * np.sin(ph)) * .52 + sstep(-.30, -.55, np.sin(th) * np.sin(ph)) * .20      # the lids and lashes shade the ball
+    return (np.clip(c, 0, 1) * (1 - m) + white * m) * (1 - lid[:, None] * np.array([.92, 1.0, 1.04]))

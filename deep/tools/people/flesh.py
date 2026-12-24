@@ -117,7 +117,7 @@ def color(C, L=None, N=None):
     c = np.where((inside & (m < .5))[:, None], lin((120, 44, 42)), c)
     # lids
     wet, root, p = rim(C)
-    c += (lin((196, 112, 100)) - c) * (wet * .62 * (1 - .8 * L['asleep']))[:, None]
+    c += (lin((190, 118, 104)) - c) * (wet * .42 * (1 - .8 * L['asleep']))[:, None]
     up = sstep(-1, 2.5, p[:, 2])
     c *= 1 - (np.clip(root - wet, 0, 1) * (L['liner'] * (.35 + .65 * up)))[:, None] * np.array([.62, .72, .74], F)
     c = np.where(((p * p).sum(1) < 11.6 ** 2)[:, None] & (y > -14)[:, None], lin((150, 70, 62)), c)
@@ -128,8 +128,8 @@ def color(C, L=None, N=None):
     c += (hair - c) * np.clip(bw * (.34 + .62 * sstep(.30, .75, st)) * L['browfull'], 0, .92)[:, None]
     if L['scalp']:
         h = z - np.interp(y, *LINE.T)
-        s_ = strands(z * .8 + y * .6, x + .2 * z, .0, 17, 1.3)
-        m2 = sstep(-3, 9, h + 7 * (s_ - .5)) * L['scalp']
+        s_ = strands(z * .8 + y * .6, x + .2 * z, .0, 17, 2.6)
+        m2 = sstep(-5, 15, h + 13 * (s_ - .55) + 2.5 * noise(C, .12, 19)) * L['scalp']            # thins out toward the brow
         c += (lin(L['hair']) * (.6 + .5 * s_)[:, None] - c) * m2[:, None]
     beard = L['stubble'] * beard_zone(C)
     if L['stubble']:
@@ -177,3 +177,124 @@ def height(C, L=None):
     if L['stubble']:
         h += beard_zone(C) * sstep(.30, .12, worley(C, 1.5, 95)[0]) * .10 * L['stubble']
     return h
+
+
+class Hands:
+    """Forearms and hands on the neutral base (metres): where knuckles, nails and veins are."""
+
+    def __init__(self, canon, joints):
+        J = lambda n, e='head': np.asarray(joints[f'{n}____{e}'], float)
+        self.fingers = []
+        self.sides = {}
+        for s, S in (('r', 'R'), ('l', 'L')):
+            wrist, elbow = J(f'wrist.{S}'), J(f'lowerarm01.{S}')
+            mid = J(f'finger3-1.{S}')
+            a = (mid - wrist) / np.linalg.norm(mid - wrist)
+            across = J(f'finger2-1.{S}') - J(f'finger5-1.{S}')
+            back = np.cross(a, across)
+            back /= np.linalg.norm(back)
+            thumb = J(f'finger1-3.{S}') - wrist
+            if back @ thumb > 0:                                    # the thumb lies on the palm's side
+                back = -back
+            across = np.cross(back, a)
+            self.sides[s] = (wrist, elbow, a, back, across)
+            for k in range(1, 6):
+                P = [J(f'finger{k}-{i}.{S}') for i in (1, 2, 3)] + [J(f'finger{k}-3.{S}', 'tail')]
+                d = P[3] - P[2]
+                d /= np.linalg.norm(d)
+                b = back - d * (back @ d)
+                if k == 1:                                          # a thumb's nail looks to the side
+                    side = across * np.sign((P[2] - wrist) @ across)
+                    b = .75 * side + .55 * back
+                    b = b - d * (b @ d)
+                b /= np.linalg.norm(b)
+                self.fingers.append((s, k, P, d, b))
+
+    def color(self, C, L, dirt=0.0, ink=0.0):
+        """Linear albedo and roughness; C on the neutral base in metres."""
+        L = {**LOOK, **L}
+        q = C.astype(F) * F(1000)
+        tone, blood = lin(L['tone']), lin(L['blood'])
+        big, mid, small = fbm(q, .016, 3, .55, 3), fbm(q, .07, 3, .55, 5), fbm(q, .4, 2, .6, 9)
+        c = np.tile(tone * F(.97), (len(C), 1)) * (1 + .08 * big + .07 * mid + .03 * small)[:, None]
+        red, nail, rim_, crease = np.zeros(len(C), F), np.zeros(len(C), F), np.zeros(len(C), F), np.zeros(len(C), F)
+        for s, k, P, d, b in self.fingers:
+            near = np.linalg.norm(C - P[2], axis=1) < .16
+            m = np.flatnonzero(near)
+            X = C[m]
+            for i in (0, 1, 2):
+                r = np.linalg.norm(X - P[i] - b * .006, axis=1)
+                red[m] = np.maximum(red[m], (.75, .55, .40)[i] * sstep(.017, .004, r))
+                if i:
+                    t = (X - P[i]) @ (P[i + 1] - P[i]) / np.linalg.norm(P[i + 1] - P[i])
+                    on = np.linalg.norm(X - P[i], axis=1) < .013
+                    crease[m] = np.maximum(crease[m], on * np.exp(-(np.abs(np.abs(t) - .0011) / .0005) ** 2) * .4)
+            r = np.linalg.norm(X - P[3], axis=1)
+            red[m] = np.maximum(red[m], .55 * sstep(.018, .004, r))
+            w = X - P[3]
+            al, up = w @ d, w @ b
+            la = np.linalg.norm(w - al[:, None] * d - up[:, None] * b, axis=1)
+            big_ = 1.25 if k == 1 else (.8 if k == 5 else 1.0)
+            e = np.hypot(np.maximum(np.abs(al + .0045 * big_) - .0028 * big_, 0) / 1.0, np.maximum(la - .0032 * big_, 0))
+            on = (up > .0008)
+            nail[m] = np.maximum(nail[m], on * sstep(.0022, .0014, e))
+            rim_[m] = np.maximum(rim_[m], on * np.exp(-((e - .0024) / .0006) ** 2))
+        for s, (wr, el, a, b, ac) in self.sides.items():
+            m = np.flatnonzero((C[:, 0] * wr[0]) > 0)
+            X = C[m] - wr
+            t, y, u = X @ a, X @ ac, X @ b
+            palm = sstep(.004, -.010, u) * sstep(-.01, .02, t)
+            red[m] = np.maximum(red[m], palm * .42 * (1 + .6 * mid[m]))
+            c[m] *= 1 + palm[:, None] * np.array([.10, .06, .02], F)
+            dorsal = sstep(-.002, .010, u)
+            sun = dorsal * sstep(.10, -.03, t)
+            c[m] *= 1 - sun[:, None] * np.array([.06, .11, .15], F)
+            v = ridged(np.stack([y * 26 + .3 * mid[m], t * 7, u * 0], 1).astype(F), 1.0, 2, .5, 31 + (s == 'l'))
+            c[m] *= 1 - (sstep(.60, .98, v) * dorsal * .05 * (.4 + L['veins'] + .5 * L['age']))[:, None] * np.array([1.2, .7, .5], F)
+        c += (blood - c) * (np.clip(red * (1 + .5 * small), 0, .8) * .55)[:, None]
+        if L['spots'] or L['freckles']:
+            f1, _, cid = worley(q, .22, 71)
+            c *= 1 - (sstep(.34, .18, f1) * (cid > .84) * (.24 * L['spots'] + .12 * L['freckles']))[:, None] * np.array([.7, 1, 1.2], F)
+        c *= 1 - (crease * .30)[:, None]
+        nc = lin((214, 164, 148)) * (1 + .08 * small)[:, None]
+        c += (nc - c) * (nail * .8)[:, None]
+        c *= 1 - (rim_ * (.28 + .5 * dirt))[:, None]
+        if dirt:
+            g = sstep(.1, .6, fbm(q, .05, 4, .6, 111)) * dirt
+            c *= 1 - (g * .45)[:, None]
+        if ink:
+            for s, k, P, d, b in self.fingers:
+                if s == 'r' and k in (1, 2, 3):
+                    r = np.linalg.norm(C - P[2] * .35 - P[3] * .65, axis=1)
+                    g = sstep(.013, .004, r + .004 * small) * sstep(-.1, .35, fbm(q, .16, 3, .6, 120 + k)) * ink
+                    c += (lin((34, 40, 74)) - c) * (g * .8)[:, None]
+        rough = .54 + .05 * mid - .05 * red - .20 * nail
+        return np.clip(c, .003, .9).astype(F), np.clip(rough, .2, .9).astype(F)
+
+    def height(self, C, L):
+        """Skin crosshatch, creases and nails, in metres."""
+        L = {**LOOK, **L}
+        q = C.astype(F) * F(1000)
+        g1, g2, _ = worley(q * F([1, 1, 1.4]), .75, 83)
+        h = -sstep(.14, 0, g2 - g1) * .030 + fbm(q, .3, 2, .5, 87) * .05 * L['age']
+        nail, rim_, cr = [np.zeros(len(C), F) for _ in range(3)]
+        for s, k, P, d, b in self.fingers:
+            m = np.flatnonzero(np.linalg.norm(C - P[2], axis=1) < .05)
+            if not len(m):
+                continue
+            X = C[m]
+            for i in (1, 2):
+                t = (X - P[i]) @ (P[i + 1] - P[i]) / np.linalg.norm(P[i + 1] - P[i])
+                w = X - P[i]
+                on = (np.linalg.norm(w, axis=1) < .012) * sstep(-.001, .003, w @ b)
+                cr[m] = np.maximum(cr[m], on * (.5 + .5 * np.cos(t * 4200)) * sstep(.0045, .001, np.abs(t)))
+            w = X - P[3]
+            al, up = w @ d, w @ b
+            la = np.linalg.norm(w - al[:, None] * d - up[:, None] * b, axis=1)
+            big_ = 1.25 if k == 1 else (.8 if k == 5 else 1.0)
+            e = np.hypot(np.maximum(np.abs(al + .0045 * big_) - .0028 * big_, 0), np.maximum(la - .0032 * big_, 0))
+            on = up > .0008
+            nail[m] = np.maximum(nail[m], on * sstep(.0024, .0012, e))
+            rim_[m] = np.maximum(rim_[m], on * np.exp(-((e - .0024) / .0005) ** 2))
+        h = h * (1 - nail) + nail * .10 - rim_ * .16 - cr * .22
+        return (h * F(.001)).astype(F)

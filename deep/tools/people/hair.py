@@ -28,10 +28,12 @@ class Piece:
 class Scalp:
     """Nearest-point questions about a shaped face, over the outside skin only."""
 
-    def __init__(self, X):
+    def __init__(self, X, ears=True):
         self.X = X
         self.N = normals(X.v, X.t)
-        self.ok = np.flatnonzero(~X.inside)
+        x, y, z = X.C.T
+        ear = (np.abs(x) > 60) & (y > -106) & (y < -60) & (z > -60) & (z < 9)      # hair is swept over the skull, not round the ear
+        self.ok = np.flatnonzero(~X.inside & (ears | ~ear))
         self.p, self.c = X.v[self.ok].astype(F), X.C[self.ok].astype(F)
 
     def near(self, P, canon=False):
@@ -230,7 +232,7 @@ def hair_height(q):
     return (noise(q * k(1.7, 1), 1, 0) * .5 + noise(q * k(.6, 1), 1, 2) * .9) * .28
 
 
-def cap(X, S, to, thick=5.0, seed=2, part=.0, back=-200):
+def cap(X, S, to, thick=5.0, seed=2, back=-200, rough=1.0, groove=None):
     """The mass of combed hair: the scalp raised, with strands running to a gathering place. C holds strand_space."""
     import lowpoly
     from flesh import LINE
@@ -248,7 +250,9 @@ def cap(X, S, to, thick=5.0, seed=2, part=.0, back=-200):
     th = np.arctan2(q[:, 0], q @ e2) + .12 * np.sin(r * .05)
     w = np.stack([np.cos(th) * 46, r * .018, np.sin(th) * 46], 1).astype(F)
     ridge = noise(w * F([.10, 1.0, .10]), 1, seed + 3) * 1.6 + noise(w * F([.26, 1.2, .26]), 1, seed + 4) * 1.0
-    up = .3 + thick * sstep(0, 26, hh) + ridge * sstep(3, 18, hh)
+    up = .3 + thick * sstep(0, 26, hh) + rough * ridge * sstep(3, 18, hh)
+    if groove:
+        up *= 1 - groove(c)
     v = X.v[used] + S.N[used] * up[:, None]
     p = Piece('cap', 'cap', v, f, uv, np.stack([sstep(0, 40, hh), np.full(len(v), .3)], 1), used)
     m = np.linalg.norm(v[f[:, 0]] - v[f[:, 1]], axis=1).sum() / np.linalg.norm(uv[:, 0] - uv[:, 1], axis=1).sum()

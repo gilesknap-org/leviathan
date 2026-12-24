@@ -13,6 +13,7 @@ import face
 import flesh
 import hair
 import lowpoly
+import tress
 from lowpoly import subdivide, quad_tris, collapse
 from rig import axis, pyr, between
 
@@ -21,6 +22,7 @@ BONEMAP = {'hips': 'root pelvis spine05', 'spine': 'spine04 spine03', 'chest': '
            'forearm': 'lowerarm01 lowerarm02', 'hand': 'wrist metacarpal1 metacarpal2 metacarpal3 metacarpal4', 'thumb1': 'finger1-1 finger1-2', 'thumb2': 'finger1-3', 'index1': 'finger2-1', 'index2': 'finger2-2 finger2-3',
            'fingers1': 'finger3-1 finger4-1 finger5-1', 'fingers2': 'finger3-2 finger3-3 finger4-2 finger4-3 finger5-2 finger5-3', 'thigh': 'upperleg01 upperleg02', 'shin': 'lowerleg01 lowerleg02', 'foot': 'foot'}
 SIDED = ('shoulder', 'upperarm', 'forearm', 'hand', 'thumb1', 'thumb2', 'index1', 'index2', 'fingers1', 'fingers2', 'thigh', 'shin', 'foot', 'toe')
+HAIR = 3                                                       # texture set of the alpha cards
 SHAPES = ('mouth_open', 'mouth_o', 'smile', 'sad', 'blink_r', 'blink_l', 'eyes_wide', 'brow_up', 'brow_down', 'press')
 
 
@@ -150,6 +152,11 @@ class Human(common.Model):
         self.sizes = {}
         log(f'{name}: {self.height:.2f} m')
 
+    def add_bone(self, name, parent, head, tail, up=UP):
+        self.bones.append((name, parent, tuple(head), tuple(tail), tuple(up)))
+        self.names.append(name)
+        self.segs[name] = (V(head), V(tail))
+
     def to_head(self, p):
         """Millimetres of the sculpted face to metres of the figure."""
         return self.fo + np.asarray(p, float) * self.fk
@@ -265,7 +272,7 @@ class Human(common.Model):
             P = Part(v, f, fl[np.maximum(f, 0)], st, 'any', 'eye_' + s, obj='head', uvw=uvw, name='eye')
             P.tset, P.C, P.cs, P.relief = tset, (v - c) / rad, 1 / rad, None
             iris = getattr(X, 'iris', (.10, .08, .04))
-            P.color = lambda q, iris=iris: (face.eye_paint(np.arccos(np.clip(q.C[:, 1] / np.linalg.norm(q.C, axis=1), -1, 1)), np.arctan2(q.C[:, 2], q.C[:, 0]), iris), np.full(len(q.C), .10, F), 0.0)
+            P.color = lambda q, iris=iris: (face.eye_paint(np.arccos(np.clip(q.C[:, 1] / np.linalg.norm(q.C, axis=1), -1, 1)), np.arctan2(q.C[:, 2], q.C[:, 0]), iris), np.full(len(q.C), .055, F), 0.0)
             self.parts.append(P)
 
     def teeth(self, tset=1):
@@ -329,6 +336,35 @@ class Human(common.Model):
         self.parts.append(P)
         return P
 
+    def cloth(self, name, d, color, relief=None, tris=None, tset=0, uvw=1.0, crevice=.8, weight=None, obj='body'):
+        """A piece from dress.py. With hv it is baked from its finely draped original."""
+        hi = (d['hv'].astype(F), d['hv'].astype(F), d['hf'], d['huv']) if 'hv' in d else None
+        W = d['W'][:, :len(self.names)]
+        p = self.layer(name, d['f'], d['uv'], d['v'], W, tris or 10 ** 9, None, None, weight, obj, tset, uvw, 0, hi=hi, color=color, relief=relief)
+        p.crevice, p.fabric = crevice, hi is not None
+        return p
+
+    def arms(self, tris, look, start=.80, tset=1, uvw=.8, **kw):
+        """Bare forearms and hands of the base, from `start` along the upper arm, painted like the face."""
+        from wear import ARM, HANDS, Fit
+        z = mh.data()
+        m = mh.group('body')
+        f, ft = z['f'][m].astype(int), z['ft'][m]
+        W = self.weights()
+        t = Fit.along(type('B', (), {'m': self})(), self.body.astype(float), ARM)[0]
+        w = W[:, [i for i, n in enumerate(self.names) if n.split('_')[0] in ARM + HANDS]].sum(1)
+        k = ((w > .5) & (t > start))[f].all(1)
+        f, uv = f[k], z['vt'][ft[k]].astype(F)
+        u, inv = np.unique(f, return_inverse=True)
+        f = inv.reshape(-1, 4)
+        v, C = self.body[u], self.canon[u]
+        uv = uv * F(np.linalg.norm(v[f[:, 0]] - v[f[:, 1]], axis=1).sum() / np.linalg.norm(uv[:, 0] - uv[:, 1], axis=1).sum())
+        H = flesh.Hands(self.canon, mh.joints(self.canon))
+        tips = np.array([P[3] for _, _, P, _, _ in H.fingers])
+        near = lambda v, C: 1 + 2.5 * sstep(.16, .06, np.linalg.norm(C[:, None] - tips[None], axis=2).min(1))
+        p = self.layer('arms', f, uv, v, W[u], tris, C, None, near, 'body', tset, uvw, 2, color=lambda q: (*H.color(q.C, look, **kw), 0.0), relief=lambda q: H.height(q.C, look))
+        return p
+
     # -- assembling ------------------------------------------------------------------------------
 
     def assemble(self):
@@ -386,6 +422,8 @@ class Human(common.Model):
                     uv[q] -= uv[q].reshape(-1, 2).min(0)
                     lab[q] = ids[i % p.stack]
                     self.copy[q] = i >= p.stack
+            elif p.name != 'face' and p.tset != HAIR:
+                uv[m], lab[m] = self.cut_bad(m, uv[m], lab[m], lab.max() + 1)
         lab = np.unique(lab, return_inverse=True)[1]
         v, f = self.v, self.f
         a3 = np.linalg.norm(np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]), axis=1)
@@ -395,6 +433,9 @@ class Human(common.Model):
         self.fuv = np.zeros_like(uv, dtype=F)
         for ts in np.unique(self.tset):
             m = np.flatnonzero(self.tset == ts)
+            if ts == HAIR:                                       # cards already lie on their painted sheet
+                self.fuv[m] = self.luv[m]
+                continue
             ids, l = np.unique(lab[m], return_inverse=True)
             self.fuv[m], used = pack(uv[m], l, len(ids))
             log(f'  sheet {ts}: {len(ids)} islands, {used:.0%} used')
@@ -403,6 +444,24 @@ class Human(common.Model):
         me.uv_layers.new(name='UVMap').data.foreach_set('uv', self.fuv.reshape(-1))
         me.update()
         self.me = me
+
+    def cut_bad(self, m, uv, lab, first):
+        """Triangles that simplifying has folded over or squashed on the sheet each get a flat place of their own."""
+        a, b, c = [self.v[self.f[m, i]].astype(float) for i in range(3)]
+        cr = (uv[:, 1, 0] - uv[:, 0, 0]) * (uv[:, 2, 1] - uv[:, 0, 1]) - (uv[:, 1, 1] - uv[:, 0, 1]) * (uv[:, 2, 0] - uv[:, 0, 0])
+        a3 = np.maximum(np.linalg.norm(np.cross(b - a, c - a), axis=1), 1e-12)
+        l = np.unique(lab, return_inverse=True)[1]
+        r = cr * np.sign(np.bincount(l, cr))[l] / a3
+        bad = np.flatnonzero(r < .15 * np.median(r))
+        if len(bad):
+            e1, e2 = (b - a)[bad], (c - a)[bad]
+            L = np.maximum(np.linalg.norm(e1, axis=1), 1e-9)
+            x = (e1 * e2).sum(1) / L
+            y = a3[bad] / L
+            k = np.sqrt(np.median(r))
+            uv[bad] = np.stack([np.zeros((len(bad), 2)), np.stack([L, L * 0], 1), np.stack([x, y], 1)], 1) * k
+            lab[bad] = first + np.arange(len(bad))
+        return uv, lab
 
     def weld(self, m, uv, lab):
         """Join the islands that meet along the middle of the face and unwrap the result afresh."""
@@ -443,6 +502,27 @@ class Human(common.Model):
 
     # -- bake -------------------------------------------------------------------------------------
 
+    def shade_normals(self):
+        super().shade_normals()
+        own = [(pi, p.nrm) for pi, p in enumerate(self.parts) if getattr(p, 'nrm', None) is not None]
+        if own:                                                    # hair is lit as one soft mass, not card by card
+            nor = np.empty(len(self.me.loops) * 3, F)
+            self.me.loops.foreach_get('normal', nor)
+            nor = nor.reshape(-1, 3, 3)
+            first = np.cumsum([len(self.v) - sum(len(p.v) for p in self.parts)] + [len(p.v) for p in self.parts])
+            for pi, q in own:
+                m = np.flatnonzero(self.pidx == pi)
+                nor[m] = q[self.f[m] - first[pi]]
+            self.me.normals_split_custom_set(nor.reshape(-1, 3).tolist())
+            self.me.update()
+
+    def tress(self, q, bone='head'):
+        """Cards of hair, on the sheet painted for this person."""
+        P = Part(self.to_head(q.v), q.f, q.uv, q.st, 'any', bone, obj='hair', uvw=1, name=q.name)
+        P.tset, P.C, P.nrm = HAIR, q.v, q.nrm.astype(F)
+        self.parts.append(P)
+        return P
+
     def _bake(self, paint, ts, size, cage=.012, sdf_ao=.03):
         """As the creature baker, but skin and cloth read their smooth original through the shared texture coordinates."""
         me = self.me
@@ -451,6 +531,12 @@ class Human(common.Model):
         if not getattr(self, 'normed', False):
             self.shade_normals()
             self.normed = True
+        if ts == HAIR:
+            t = tress.sheet(*self.X.hairs, size=size)
+            save_png(os.path.join(TMP, f'{self.name}{ts}_albedo.png'), np.dstack([srgb(t['albedo']), t['alpha']])[::-1])
+            save_jpg(os.path.join(TMP, f'{self.name}{ts}_normal.jpg'), (t['normal'] * .5 + .5)[::-1], 90)
+            save_jpg(os.path.join(TMP, f'{self.name}{ts}_orm.jpg'), t['orm'][::-1], 88)
+            return
         me.calc_tangents(uvmap='UVMap')
         n = len(me.loops)
         nor, tan, sgn = np.empty(n * 3, F), np.empty(n * 3, F), np.empty(n, F)
@@ -522,9 +608,10 @@ class Human(common.Model):
                 continue
             m = np.flatnonzero(pidx == pi)
             hv, hc, hf, huv = hi
+            huv, lookup = closed_up(huv, luv[m])
             t, u, _ = quad_tris(hf, huv, hv)
             lo, ext = u.reshape(-1, 2).min(0), float(np.ptp(u.reshape(-1, 2), 0).max()) * 1.002
-            res = 1024 if len(m) < 150000 else 2048
+            res = 2048
             ht, hb = praster((u - lo) / ext, res)
             fn = np.cross(hv[t[:, 1]] - hv[t[:, 0]], hv[t[:, 2]] - hv[t[:, 0]])
             hn = np.zeros_like(hv)
@@ -532,13 +619,13 @@ class Human(common.Model):
                 np.add.at(hn, t[:, c], fn)
             hn /= np.maximum(np.linalg.norm(hn, axis=1, keepdims=True), 1e-12)
             dent = hollow(hv, hf, hn)
-            x = np.clip(((luv[m] - lo) / ext * res), .5, res - .5)
+            x = np.clip(((lookup - lo) / ext * res), .5, res - .5)
             ix = x.astype(int)
             k = ht[ix[:, 1] * res + ix[:, 0]]
             b = hb[ix[:, 1] * res + ix[:, 0]].astype(F)
             # exact place inside the found triangle, not the texel centre
             good = k >= 0
-            k, m, xy = k[good], m[good], ((luv[m] - lo) / ext)[good]
+            k, m, xy = k[good], m[good], ((lookup - lo) / ext)[good]
             a_, b_, c_ = [((u[k, i] - lo) / ext) for i in range(3)]
             dd = (b_[:, 0] - a_[:, 0]) * (c_[:, 1] - a_[:, 1]) - (b_[:, 1] - a_[:, 1]) * (c_[:, 0] - a_[:, 0])
             dd = np.where(np.abs(dd) < 1e-14, 1e-14, dd)
@@ -550,9 +637,17 @@ class Human(common.Model):
             P[m], C[m] = hl(hv), hl(hc)
             g = hl(hn)
             g /= np.maximum(np.linalg.norm(g, axis=1, keepdims=True), 1e-9)
-            G[m] = np.where(((g * Nn[m]).sum(1) > .1)[:, None], g, Nn[m])
+            if getattr(self.parts[pi], 'fabric', False):              # deep folds bend the simple mesh's normal only so far, without a seam
+                lean = np.maximum(.55 - (g * Nn[m]).sum(1), 0)[:, None]
+                g = g + Nn[m] * lean * 1.4
+                G[m] = g / np.maximum(np.linalg.norm(g, axis=1, keepdims=True), 1e-9)
+                A[m] = .45 + .55 * np.clip(A[m], 0, 1)
+            else:
+                G[m] = np.where(((g * Nn[m]).sum(1) > .1)[:, None], g, Nn[m])
             curv[m] = hl(dent)
             cav[m] = np.clip(1 - np.maximum(curv[m], 0) * 55 * getattr(self.parts[pi], 'crevice', 1.0), .25, 1)
+            if getattr(self.parts[pi], 'fabric', False):              # above .93 only where a fold stands out
+                cav[m] = np.where(curv[m] < 0, .93 + .07 * np.clip(-curv[m] * 40, 0, 1), cav[m] * .93)
         alb, rough, metal, gh = np.full((len(P), 3), .2, F), np.full(len(P), .6, F), np.zeros(len(P), F), np.zeros((len(P), 3), F)
         jobs = [(self.parts[i], np.flatnonzero(pidx == i)) for i in np.unique(pidx[pidx >= 0])]
         jobs += [(self.vox[i][0], np.flatnonzero(sid == i)) for i in np.unique(sid[sid >= 0])]
@@ -600,12 +695,17 @@ class Human(common.Model):
         blank = os.path.join(TMP, 'black.jpg')
         if not os.path.exists(blank):
             save_jpg(blank, np.zeros((8, 8, 3), F))
-        for t in self.tex.values():
+        for ts, t in self.tex.items():
             t['emit'] = blank
+            if ts == HAIR:
+                t['albedo'] = t['albedo'].replace('.jpg', '.png')
         super().build_objects(emission=0.0)
         for m in {s.material for o in self.meshes for s in o.material_slots}:
             nt = m.node_tree
-            m.use_backface_culling = not m.name.endswith('_3')      # hair is seen from both sides
+            m.use_backface_culling = not (m.name == self.name or m.name.endswith(('_3', f'_{HAIR + 1}')))      # hair and cloth are seen from both sides
+            if m.name.endswith(f'_{HAIR + 1}'):
+                img = next(n for n in nt.nodes if n.type == 'TEX_IMAGE' and n.image and 'albedo' in n.image.filepath)
+                nt.links.new(img.outputs['Alpha'], nt.nodes['Principled BSDF'].inputs['Alpha'])
             for l in list(nt.nodes['Principled BSDF'].inputs['Emission Color'].links):
                 nt.nodes.remove(l.from_node)
             nt.nodes['Principled BSDF'].inputs['Emission Color'].default_value = (0, 0, 0, 1)
@@ -621,6 +721,8 @@ class Human(common.Model):
                 for i, k in enumerate(self.shape_names):
                     key = o.shape_key_add(name=str(k), from_mix=False)
                     key.data.foreach_set('co', (base + S[:, i * 3:i * 3 + 3]).astype(F).reshape(-1))
+        for o in self.meshes:                                       # a mesh called head would take the bone's name from it in Godot
+            o.name = f'{self.name}_{o.name}'
 
 
 def export(m, info):
@@ -636,8 +738,39 @@ def export(m, info):
         filepath=path, export_format='GLB', use_selection=True, export_yup=True, export_tangents=True, export_image_format='AUTO', export_animations=True, export_animation_mode='ACTIONS',
         export_force_sampling=True, export_optimize_animation_size=True, export_skins=True, export_influence_nb=4, export_def_bones=False, export_rest_position_armature=True, export_anim_slide_to_zero=True,
         export_morph=True, export_morph_normal=True, export_morph_tangent=False, export_morph_animation=True)
+    masked(path)
     json.dump(info, open(os.path.join(build.OUT, m.name + '.json'), 'w'), indent='\t')
     log(f'exported {path} {os.path.getsize(path) / 1e6:.1f} MB')
+
+
+def masked(path):
+    """Hair is marked as blended: Godot then draws its solid part with depth first and blends only the soft edges, where a cut-out shows sawteeth."""
+    import json
+    import struct
+    b = open(path, 'rb').read()
+    n = struct.unpack('<I', b[12:16])[0]
+    j = json.loads(b[20:20 + n])
+    for m in j['materials']:
+        if m['name'].endswith(f'_{HAIR + 1}'):
+            m.pop('alphaCutoff', None)
+            m.update(alphaMode='BLEND', doubleSided=True)
+    t = json.dumps(j, separators=(',', ':')).encode()
+    t += b' ' * (-len(t) % 4)
+    rest = b[20 + n:]
+    open(path, 'wb').write(struct.pack('<4sII', b'glTF', 2, 20 + len(t) + len(rest)) + struct.pack('<I4s', len(t), b'JSON') + t + rest)
+
+
+def save_png(path, img):
+    import OpenImageIO as oiio
+    a = np.ascontiguousarray((np.clip(img, 0, 1) * 255 + .5).astype(np.uint8))
+    out = oiio.ImageOutput.create(path)
+    spec = oiio.ImageSpec(a.shape[1], a.shape[0], a.shape[2], 'uint8')
+    if a.shape[2] == 4:
+        spec.alpha_channel = 3
+        spec.attribute('oiio:UnassociatedAlpha', 1)
+    out.open(path, spec)
+    out.write_image(a)
+    out.close()
 
 
 def tooth_paint(uv, up):
@@ -652,6 +785,17 @@ def tooth_paint(uv, up):
 
 
 # --- helpers ---
+
+def closed_up(uv, *others, gap=.25, leave=.03):
+    """Pull the panels of a pattern together where nothing lies between them, and the points of others with them."""
+    out = [np.array(a, float) for a in (uv, *others)]
+    for c in (0, 1):
+        q = np.unique(np.round(out[0][..., c], 3))
+        j = np.flatnonzero(np.diff(q) > gap)
+        mid, cut = (q[j] + q[j + 1]) / 2, np.r_[0, np.cumsum(q[j + 1] - q[j] - leave)]
+        out = [np.stack([a[..., d] - (cut[np.searchsorted(mid, a[..., c])] if d == c else 0) for d in (0, 1)], -1) for a in out]
+    return [a.astype(F) for a in out]
+
 
 def pack(uv, lab, n, G=320, steps=8):
     """Lay islands on one square sheet as large as they will go: biggest first, each at the lowest free place."""

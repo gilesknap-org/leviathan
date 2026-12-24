@@ -34,7 +34,7 @@ def load():
         if o.name.startswith('Icosphere'):
             bpy.data.objects.remove(o)
     for m in bpy.data.materials:
-        m.use_backface_culling = True
+        m.use_backface_culling = m.name.endswith('_2')
     arm = next((o for o in bpy.data.objects if o.type == 'ARMATURE'), None)
     if arm and arm.animation_data:
         for t in arm.animation_data.nla_tracks:
@@ -68,7 +68,7 @@ def lamplit(at):
     light(at + [-.9, -1.3, .9], 16, (.55, .72, 1), .5, at)
     light(at + [1.2, -1.1, .5], 9, (1, .72, .45), .5, at)
     me = bpy.data.meshes.new('wall')
-    me.from_pydata([(-4, -1.6, -1), (4, -1.6, -1), (4, -1.6, 4), (-4, -1.6, 4)], [], [(0, 1, 2, 3)])
+    me.from_pydata([(-1.7, -1.6, -1), (4, -1.6, -1), (4, -1.6, 4), (-1.7, -1.6, 4), (-1.7, 4, -1), (-1.7, 4, 4)], [], [(0, 1, 2, 3), (4, 0, 3, 5)])
     w = bpy.data.objects.new('wall', me)
     sc.collection.objects.link(w)
     m = bpy.data.materials.new('wall')
@@ -76,6 +76,7 @@ def lamplit(at):
     b = m.node_tree.nodes['Principled BSDF']
     b.inputs['Base Color'].default_value, b.inputs['Roughness'].default_value = (.10, .062, .040, 1), .8
     me.materials.append(m)
+    light(at + [-1.2, .1, .2], 4, (1, .62, .32), .3, at + [-1.7, .3, .1])
     light(at + [.3, -1.1, .3], 5, (1, .62, .32), .3, at + [.2, -1.6, .1])
 
 

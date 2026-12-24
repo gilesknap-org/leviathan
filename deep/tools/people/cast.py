@@ -1,6 +1,6 @@
 """Who the five are, as numbers: build and face for the shared base."""
 
-OLWEN = dict(gender=0, age=.72, muscle=.78, weight=.80, height=.50, race=dict(caucasian=1), morphs={
+OLWEN = dict(gender=0, age=.72, muscle=.74, weight=.97, height=.50, race=dict(caucasian=1), morphs={
     'head/head-square': .45, 'head/head-fat-incr': .25, 'cheek/*-cheek-volume-incr': .55, 'chin/chin-width-incr': .5, 'chin/chin-prominent-incr': .3, 'nose/nose-scale-horiz-incr': .35, 'nose/nose-point-up': .35,
     'nose/nose-point-width-incr': .5, 'mouth/mouth-scale-horiz-incr': .3, 'mouth/mouth-laugh-lines-in': .5, 'neck/neck-double-incr': .5, 'eyes/*-eye-bag-incr': .35, 'eyes/*-eye-scale-incr': .4,
     'armslegs/*-lowerarm-muscle-incr': .9, 'armslegs/*-lowerarm-scale-horiz-incr': .35, 'armslegs/*-hand-scale-incr': .45, 'armslegs/*-hand-fingers-diameter-incr': .6})

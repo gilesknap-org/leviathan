@@ -20,8 +20,8 @@ def normals(v, t):
     return unit(n)
 
 
-def raster(xy, z, t, w, h, cull=True):
-    """Depth-tested triangle and weights per pixel. xy in pixels, smaller z is nearer."""
+def raster(xy, z, t, w, h, cull=True, holes=None):
+    """Depth-tested triangle and weights per pixel. xy in pixels, smaller z is nearer. holes(tri, u, v) is true where a texel is clear."""
     A, B, C = xy[t[:, 0]], xy[t[:, 1]], xy[t[:, 2]]
     area = (B[:, 0] - A[:, 0]) * (C[:, 1] - A[:, 1]) - (B[:, 1] - A[:, 1]) * (C[:, 0] - A[:, 0])
     lo = np.floor(np.minimum(np.minimum(A, B), C)).astype(int)
@@ -49,6 +49,9 @@ def raster(xy, z, t, w, h, cull=True):
             i, j = np.nonzero((w1 >= -1e-6) & (w2 >= -1e-6) & (w1 + w2 <= 1 + 1e-6) & (x >= 0) & (y >= 0) & (x < w) & (y < h))
             k = q[i]
             u, v = w1[i, j], w2[i, j]
+            if holes is not None:
+                g_ = ~holes(k, u, v)
+                i, j, k, u, v = i[g_], j[g_], k[g_], u[g_], v[g_]
             px.append(y[i, j] * w + x[i, j])
             tr.append(np.stack([k, u, v], 1))
             dd.append(z[t[k, 0]] * (1 - u - v) + z[t[k, 1]] * u + z[t[k, 2]] * v)
@@ -69,8 +72,11 @@ def ray(az, el):
 
 
 def shot(parts, at, az=0, el=0, dist=1.0, lens=80, res=700, key=(38, 34), exposure=1.0, grid=None):
-    """parts: dicts of v, t (triangles), col (n,3 linear), rough and spec (n,) and optional n. Returns an (res,res,3) image."""
+    """parts: dicts of v, t (triangles), col (n,3 linear), rough and spec (n,) and optional n;
+    cards of hair also have uv (one per triangle corner) and img, a tress.sheet. Returns an (res,res,3) image."""
     V, T, N, C, R, Sp, at0 = [], [], [], [], [], [], 0
+    img_ = next((p['img'] for p in parts if 'img' in p), None)
+    UV = np.concatenate([p['uv'] if 'img' in p else np.full((len(p['t']), 3, 2), -1.0) for p in parts]).astype(F)
     for p in parts:
         n = len(p['v'])
         V.append(p['v']), T.append(p['t'] + at0), N.append(p.get('n') if p.get('n') is not None else normals(p['v'], p['t']))
@@ -79,6 +85,15 @@ def shot(parts, at, az=0, el=0, dist=1.0, lens=80, res=700, key=(38, 34), exposu
         Sp.append(np.broadcast_to(np.asarray(p.get('sss', 1.0), F), (n,)))
         at0 += n
     V, T, N, C, R, Sp = [np.concatenate(a) for a in (V, T, N, C, R, Sp)]
+    texel = lambda k, u, v: (lambda q: (np.clip((q[:, 1] * img_['alpha'].shape[0]).astype(int), 0, img_['alpha'].shape[0] - 1), np.clip((q[:, 0] * img_['alpha'].shape[1]).astype(int), 0, img_['alpha'].shape[1] - 1)))(
+        UV[k, 0] * (1 - u - v)[:, None] + UV[k, 1] * u[:, None] + UV[k, 2] * v[:, None])
+
+    def clear(k, u, v):
+        out = np.zeros(len(k), bool)
+        m = np.flatnonzero(UV[k, 0, 0] >= 0)
+        out[m] = img_['alpha'][texel(k[m], u[m], v[m])] < .36
+        return out
+    clear = clear if img_ else None
     d = ray(az, el)
     right = unit(np.cross(-d, UPV))
     up = np.cross(right, -d)
@@ -88,11 +103,20 @@ def shot(parts, at, az=0, el=0, dist=1.0, lens=80, res=700, key=(38, 34), exposu
     z = q @ -d
     f = lens / 18.0 * ss / 2
     xy = np.stack([ss / 2 + (q @ right) / z * f, ss / 2 - (q @ up) / z * f], 1)
-    tri, bar, _ = raster(xy, z, T, ss, ss)
+    tri, bar, _ = raster(xy, z, T, ss, ss, holes=clear)
     hit = np.flatnonzero(tri >= 0)
     k, b = T[tri[hit]], bar[hit][:, :, None]
     P, n = (V[k] * b).sum(1), unit((N[k] * b).sum(1))
     col, rough, sss = (C[k] * b).sum(1), (R[k] * b[:, :, 0]).sum(1), (Sp[k] * b[:, :, 0]).sum(1)
+    if img_:
+        kt = tri[hit]
+        m = np.flatnonzero(UV[kt, 0, 0] >= 0)
+        rc = texel(kt[m], bar[hit][m, 1], bar[hit][m, 2])
+        col[m], rough[m] = img_['albedo'][rc] * img_['orm'][rc][:, :1], img_['orm'][rc][:, 1]
+        e1, e2 = V[T[kt[m], 1]] - V[T[kt[m], 0]], V[T[kt[m], 2]] - V[T[kt[m], 0]]
+        d1, d2 = UV[kt[m], 1] - UV[kt[m], 0], UV[kt[m], 2] - UV[kt[m], 0]
+        tu = (e1 * d2[:, 1:] - e2 * d1[:, 1:]) * np.sign(d1[:, :1] * d2[:, 1:] - d2[:, :1] * d1[:, 1:])
+        n[m] = unit(n[m] + unit(tu) * img_['normal'][rc][:, :1])
     e = unit(cam - P)
     # shadow map from the key lamp
     L = ray(az + key[0], key[1])
@@ -101,7 +125,7 @@ def shot(parts, at, az=0, el=0, dist=1.0, lens=80, res=700, key=(38, 34), exposu
     sm = 1400
     r = float(np.abs(np.stack([(V - at) @ lr, (V - at) @ lu])).max()) * 1.02
     sxy = np.stack([(V - at) @ lr, -(V - at) @ lu], 1) / r * sm / 2 + sm / 2
-    _, _, sd = raster(sxy, -(V @ L), T, sm, sm, cull=False)
+    _, _, sd = raster(sxy, -(V @ L), T, sm, sm, cull=False, holes=clear)
     sd = sd.reshape(sm, sm)
     pq = np.stack([(P - at) @ lr, -(P - at) @ lu], 1) / r * sm / 2 + sm / 2
     pz = -(P @ L)

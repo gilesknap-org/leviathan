@@ -38,6 +38,10 @@ func check(path: String) -> void:
 			shapes[m.mesh.get_blend_shape_name(i)] = true
 		print("  mesh ", m.name, " ", m.get_aabb().size.snappedf(0.01), " materials ", m.mesh.get_surface_count(), " shapes ", m.mesh.get_blend_shape_count())
 	var head := sk.global_transform * sk.get_bone_global_rest(sk.find_bone(info["head_bone"]))
+	for key in ["head_bone", "eye_bones", "hand_bones", "ladle_bone"]:
+		for b: String in ([info[key]] if info.get(key) is String else info.get(key, [])):
+			if sk.find_bone(b) < 0:
+				bad("no bone named %s (%s)" % [b, key])
 	print(path.get_file(), " tris ", tris, " bones ", sk.get_bone_count(), " head ", head.origin.snappedf(0.01), " shapes ", shapes.keys())
 	for key: String in info:
 		if info[key] is Dictionary and info[key].has("length") and not ap.has_animation(key):
@@ -78,9 +82,56 @@ func check(path: String) -> void:
 		# Godot's import may drop keys within 0.01 radians, which adds up along a tail; the file itself is held to 2 mm below.
 		if info[a].get("loop", false) and gap > 0.03:
 			bad("%s loop does not close after import: %.3f m" % [a, gap])
+	if info.has("jaw_shape"):
+		await jaw(node, ap, info["jaw_shape"])
 	raw_loops(path, info)
 	print("  played ", ap.get_animation_list().size(), " clips: ", ", ".join(ap.get_animation_list()))
 	node.free()
+
+
+## The face must move in the clips, and code must be able to drive the jaw while one plays.
+func jaw(node: Node, ap: AnimationPlayer, shape: String) -> void:
+	var faces: Array[MeshInstance3D] = []
+	for m: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+		if m.find_blend_shape_by_name(shape) >= 0:
+			faces.append(m)
+	if faces.is_empty():
+		bad("no mesh has the blend shape " + shape)
+		return
+	var speak := func() -> void:
+		for m in faces:
+			m.set_blend_shape_value(m.find_blend_shape_by_name(shape), 0.6)
+	var f := faces[0]
+	for a in ap.get_animation_list():
+		var clip := ap.get_animation(a)
+		ap.play(a)
+		var low := {}
+		var high := {}
+		for k in 25:
+			ap.seek(clip.length * k / 24.0, true)
+			for i in f.mesh.get_blend_shape_count():
+				var v := f.get_blend_shape_value(i)
+				low[i] = minf(low.get(i, v), v)
+				high[i] = maxf(high.get(i, v), v)
+		var moving: Array[String] = []
+		for i in f.mesh.get_blend_shape_count():
+			if high[i] - low[i] > 0.02:
+				moving.append(f.mesh.get_blend_shape_name(i))
+		print("    ", a, " moves ", ", ".join(moving))
+		if moving.is_empty():
+			bad(a + " has a still face")
+		if high[f.find_blend_shape_by_name(shape)] > 0.01:
+			bad(a + " opens the mouth by itself")
+	ap.mixer_applied.connect(speak)
+	ap.play("talk_a")
+	var worst := 1.0
+	for k in 12:
+		await process_frame
+		worst = minf(worst, f.get_blend_shape_value(f.find_blend_shape_by_name(shape)))
+	ap.mixer_applied.disconnect(speak)
+	print("  jaw driven from mixer_applied while talk_a plays: lowest value ", worst, " of 0.6")
+	if worst < 0.59:
+		bad("the clip overrides the jaw")
 
 
 ## The same test on the file as written, without the importer's key reduction.

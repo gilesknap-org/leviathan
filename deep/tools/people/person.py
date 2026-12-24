@@ -10,10 +10,13 @@ from common import TMP
 from build import log
 import flesh
 import hair
+import dress
 import heads
+import paint
 from cast import CAST
-from flesh import F, fbm, noise
+from flesh import F, fbm, noise, sstep
 from human import Human, export
+from wear import Fit
 
 
 def hair_look(X, root=.8):
@@ -41,16 +44,36 @@ def weave(q):
 
 def olwen(m):
     X = m.X
+    d = None if BUST else dress.olwen(Fit(m))                    # first: it adds the ladle's bone
     ex = {q.name: q for q in heads.olwen_extras(heads.olwen(1))}          # cloth and hair do not need the finest skin
     line = lambda C: (C[:, 2] < np.interp(C[:, 1], [-150, -112, -98, -86, -66, -44, -24, -4, 30], [-70, -58, -30, -4, 26, 50, 64, 76, 84]) + 14)
-    m.head(4700, keep=line)
+    m.head(4400, keep=line)
     m.piece(ex['lashes'], plain((34, 24, 19)), obj='head', shapes=True, uvw=.4, stack=1)
     m.piece(ex['brows'], brow_look((92, 64, 46), (120, 90, 66), .15), obj='head', shapes=True, uvw=1, stack=6)
     sc = lambda q: (*heads.paint_scarf(q), 0.0)
-    m.piece(ex['scarf'], sc, weave, tris=1300, uvw=.8)
+    m.piece(ex['scarf'], sc, weave, tris=1000, uvw=.8)
     m.piece(ex['knot'], lambda q: (*heads.paint_scarf(q, flat=q.uv * 1000), 0.0), lambda q: fbm(q.C.astype(F), .12, 3, .5, 7) * F(.00022), tris=560, uvw=.8).crevice = .12
-    m.piece(ex['hair'], hair_look(X), hair_relief, uvw=.8, stack=14)
-    m.piece(ex['wisps'], hair_look(X), None, uvw=1, stack=8)
+    m.tress(ex['tress'])
+    if BUST:
+        return
+    m.arms(2100, X.look, dirt=.15)
+    blue, worn = (52, 70, 98), (112, 128, 148)
+
+    def seams(q):                                                # stitched edges of the front opening
+        x = np.abs(q.P[:, 0])
+        on = (q.P[:, 1] > .05) & (q.P[:, 2] > .95)
+        return on * (sstep(.017, .015, x) * F(.0011) - np.exp(-((x - .0125) / .0008) ** 2) * F(.0005))
+    denim = paint.cloth(blue, worn, wear=.9, dirt=.35, low=.5)
+    m.cloth('suit', d['suit'], denim, paint.twill(seam=seams), 2700, uvw=.8)
+    m.cloth('cuffs', d['cuffs'], paint.cloth((70, 88, 114), worn, wear=.8, dirt=.2), paint.twill(crumple=.0009), 420, uvw=.8)
+    m.cloth('collar', d['collar'], denim, paint.twill(), 520, uvw=.9)
+    m.cloth('apron', d['apron'], paint.cloth((176, 162, 134), (206, 196, 170), wear=.6, dirt=.32, low=.6, soil=(104, 84, 60), extra=paint.stains), paint.canvas(), 1000, uvw=1.0)
+    m.cloth('ties', d['ties'], paint.cloth((168, 154, 126), (200, 190, 164), dirt=.2), paint.canvas(), None, uvw=.6)
+    m.cloth('boots', d['boots'], paint.leather((74, 45, 27), (142, 104, 72)), paint.grain, 480, uvw=.8)
+    m.cloth('soles', d['soles'], paint.plain((40, 35, 31), .85, vary=.3), None, 260, uvw=.4)
+    m.cloth('laces', d['laces'], paint.plain((112, 88, 60), .9), None, 240, uvw=.4)
+    m.cloth('buttons', d['buttons'], paint.plain((88, 70, 48), .35), None, 100, uvw=.6)
+    m.cloth('ladle', d['ladle'], paint.steel, None, 340, uvw=.8)
 
 
 def vance(m, alive=False):
@@ -60,20 +83,32 @@ def vance(m, alive=False):
     m.piece(ex['lashes'], plain((24, 18, 16)), obj='head', shapes=True, uvw=.4, stack=1)
     m.piece(ex['brows'], brow_look((40, 30, 25), (72, 58, 50), .2), obj='head', shapes=True, uvw=1, stack=6)
     m.piece(ex['cap'], lambda q: (*hair.hair_color(q.C.astype(F), np.ones(len(q.C), F), *X.hairs), 0.0), lambda q: hair.hair_height(q.C.astype(F)) * F(.001), tris=1100, uvw=.55)
-    m.piece(ex['hair'], hair_look(X), hair_relief, uvw=1, stack=20)
-    m.piece(ex['wisps'], hair_look(X), None, uvw=1, stack=8)
+    m.piece(ex['bun'], lambda q: (*hair.hair_color(q.C.astype(F), np.ones(len(q.C), F), *X.hairs), 0.0), lambda q: hair.hair_height(q.C.astype(F)) * F(.001), uvw=.55)
+    m.tress(ex['tress'])
 
+
+INFO = dict(olwen=dict(ladle_bone='ladle'))
 
 if __name__ == '__main__':
     args = sys.argv[sys.argv.index('--') + 1:]
+    BUST = 'bust' in args
     who, opt = args[0], dict(a.split('=', 1) for a in args[1:] if '=' in a)
     alive = {'alive': True} if 'alive' in args else {}
     X = getattr(heads, who)(2, **alive)
     m = Human(who + ('_alive' if alive else ''), CAST[who], X)
     size = int(opt.get('size', 2048))
-    m.sizes = {0: size, 1: size, 2: size if who == 'vance' else size // 2}
+    m.sizes = {0: size, 1: size, 2: size // 2, 3: 2048}
     globals()[who](m, **alive)
     m.make(args, None)
     m.armature()
     m.build_objects()
-    export(m, {})
+    clips = {}
+    if 'noanim' not in args and not BUST:
+        import people_anim
+        import cast_anim
+        act = getattr(people_anim, who, None) or getattr(cast_anim, who, None)
+        clips = act(m, opt['only'].split(',') if 'only' in opt else None) if act else {}
+    r = lambda p: [round(float(p[0]), 3), round(float(p[2]), 3), round(float(-p[1]), 3)]                     # as Godot sees it
+    export(m, dict(height=round(m.height, 3), radius=.28, head_bone='head', jaw_shape='mouth_open', eye_bones=['eye_r', 'eye_l'], eye_height=round(float(m.eye['r'][0][2]), 3), hand_bones=['prop_r', 'prop_l'],
+                   mouth=r(m.to_head((0, 30, -69))), skin_material=f'{m.name}_2', hair_material=f'{m.name}_4',
+                   notes='Set the blend shape mouth_open (0-1) from the voice in the mixer_applied signal of the AnimationPlayer, every frame; clips never open the mouth. prop_r and prop_l lie in the grip, x from palm to back, y toward the thumb.', **INFO.get(who, {}), **clips))
