@@ -91,7 +91,8 @@ func open_screen(path: String, args := {}) -> Control:
 func _on_closed() -> void:
 	_open = null
 	if is_inside_tree():
-		get_tree().paused = false
+		# A reload asked for from this screen keeps the old level frozen while it fades.
+		get_tree().paused = Game._busy
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func open_bench(who: Player) -> void:

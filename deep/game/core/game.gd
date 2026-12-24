@@ -213,6 +213,8 @@ func _enter(id: StringName, fade := 0.8) -> void:
 		toast.emit("This level is not built yet.", &"warning")
 		return
 	_busy = true
+	# The old level must not play on under the fade: its damage would land on the restored loadout.
+	get_tree().paused = true
 	level_id = id
 	await _transit.close(fade)
 	_leave()
