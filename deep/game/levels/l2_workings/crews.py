@@ -223,7 +223,7 @@ def east(L):
     L.piece("sign_no_flame", 39.5, 1.7, 20.2, 90, collide=False); L.piece("crate_stack", 41.0, 0, 21.0, -90); L.piece("gas_bottles", 47.2, 0, 22.0, -90); L.piece("barrel_group", 43.6, 0, 23.0, 5); L.piece("ammo_box", 44.6, 0, 22.9, 10, collide=False); L.piece("ammo_box", 45.6, 0, 17.0, 170, collide=False); L.piece("noticeboard", 45.9, 1.8, 16.45, 180, collide=False); L.piece("cable_bundle", 43.0, 0, 20.4, 40, collide=False); L.piece("string_lights", 42, 3.3, 20, 0, collide=False)
     ground(L, sets.survey_camp, 54.0, -2, 7.4, 30); ground(L, drill_crew, 67.0, -2, 1.2, 200); ground(L, welding, 56.6, -2, -7.6, 160); ground(L, sets.fallen, 50.6, -2, -5.0, 60, big="boulder"); ground(L, growth, 73.2, -2, -8.0, -60); ground(L, growth, 62.6, -2, -10.0, 180, big=False); ground(L, tubs, 60.6, -2, 7.6, 5)
     L.piece("amber_tank", 73.2, -2, -4.6, -90); L.piece("sign_stake_smile", 53.4, -2, 3.6, 60)
-    ground(L, sets.half_done, 84.4, 1, 1.0, -90); ground(L, shift_end, 84.4, 1, -5.4, -90); ground(L, sets.tea_break, 73.4, 1, -4.6, 80, lamp=False); ground(L, sets.fallen, 72.8, 1, -11.0, 60); L.piece("amber_tank", 76.0, 1, -15.0, 180)
+    ground(L, sets.half_done, 84.4, 1, 1.0, -90); ground(L, shift_end, 84.4, 1, -5.4, -90); ground(L, sets.tea_break, 76.6, 1, -8.4, 80, lamp=False); ground(L, sets.fallen, 84.6, 1, -13.0, 60); L.piece("amber_tank", 76.0, 1, -15.0, 180)
     ground(L, sets.survey_camp, 75.4, 4.5, -23.0, 190); ground(L, drill_crew, 60.6, 4.5, -25.0, 180); ground(L, sets.fallen, 50.6, 4.5, -14.6, 60); ground(L, growth, 81.4, 4.5, -25.0, 200, big=False); ground(L, sets.tea_break, 56.4, 4.5, -13.9, 0, lamp=False)
     for x, yaw in ((67.4, 8), (68.9, -5)):
         L.piece("body_bag", x, 4.5, -25.2, yaw); L.pieces[-1]["drop"] = True
@@ -250,11 +250,11 @@ def timber(L):
 def sump(L):
     way = [(17, -1.2, 45), (20, -8.6, 63), (20, -8.8, 69)]
     drive(L, way, 5.0, ("mine_set_steel", "mine_set_timber"), scale=1.25, first=1.5); services(L, way, 1.9, 2.2, "paint_green")
-    ground(L, wet_gear, 23.6, -8.8, 68.2, 215); ground(L, sets.stores, 15.6, -8.8, 68.4, 60, seed=2); ground(L, bank, 24.6, -8.9, 71.4, 0); ground(L, sets.garden, 15.4, -8.8, 71.8, 0)
+    ground(L, wet_gear, 15.6, -8.8, 69.4, -70); ground(L, bank, 24.6, -8.9, 71.4, 0); ground(L, sets.garden, 16.6, -8.8, 66.6, 0)
     # Something was laid out along the old culvert before it was a culvert
     run = [(0, -10.2, 77), (-7, -9.8, 66), (-9, -9.6, 52), (-6, -9.6, 36), (-3, -9.6, 24)]
     drive(L, run, 5.5, ("rib_arch_small",), scale=0.97, first=8.0); services(L, run[1:], 1.35, 1.9, "paint_green")
-    for x, z in ((-9.8, 60), (-10.2, 50), (-7.8, 43), (-7.4, 34)):
+    for x, z in ((-10.2, 50), (-7.8, 43), (-7.4, 34)):
         ground(L, bank, x, -9.6, z, 90, seed=int(z))
     L.piece("rib_curved", 29.6, -10.2, 95.4, 40); L.piece("rib_broken", 41.4, -10.2, 87.2, -80); L.piece("rib_straight", 27.6, -10.2, 90.8, 0, tilt=(12, 8)); L.piece("rib_curved", -17.6, -10.2, 90.0, 120)
     ground(L, growth, 36.6, -9.6, 98.8, 0); ground(L, growth, -17.8, -9.4, 80.4, 90, big=False); ground(L, sets.fallen, 33.0, -10.2, 99.6, 0, big="boulder"); ground(L, sets.fallen, 2.4, -10.2, 80.4, 0); ground(L, sets.fallen, -2.6, -10.2, 93.8, 60); ground(L, sets.fallen, 34.8, -10.2, 73.4, 0)
@@ -263,7 +263,7 @@ def sump(L):
     # Pump House
     L.set(sets.plant_wall, 14.6, -8.8, 91.35, 0); L.set(sets.half_done, 20.6, -8.8, 83.4, -30, lamp=False); L.set(sets.tea_break, 21.4, -8.8, 88.6, -90, lamp=False); L.piece("poster_pump_four", 8.45, -7.0, 84.0, -90, collide=False); L.piece("noticeboard", 15.0, -7.0, 80.45, 180, collide=False); L.piece("lamp_flood", 10.4, -8.8, 85.6, 60, collide=False); L.light("spot", 10.6, -7.0, 85.6, -100, -14, energy=14, reach=10, angle=46, color="d8f0dc", priority=2)
     L.piece("washing_line", 9.6, -6.6, 90.4, 60, collide=False); L.piece("crate_stack", 23.2, -8.8, 90.8, -90); L.piece("barrel_group", 9.6, -8.8, 86.6, 90)
-    ground(L, sets.fallen, -8.6, -9.6, 19.6, 60); ground(L, sets.survey_camp, 3.4, -9.6, 22.2, 0, lamp=False); ground(L, sets.garden, -5.0, -9.6, 22.4, 0)
+    ground(L, sets.fallen, -8.6, -9.6, 19.6, 60); ground(L, nook, 6.4, -9.6, 19.4, -90); ground(L, sets.garden, -5.0, -9.6, 22.4, 0)
 
 
 def arena(L):
