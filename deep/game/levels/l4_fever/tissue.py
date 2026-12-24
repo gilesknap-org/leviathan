@@ -56,6 +56,7 @@ def shape(grid, prop, ox, oy, oz, h, rings, vaults, seed):
                     if l > 36.0:                 # one long piece: let its rings fade at both ends
                         c *= _step(0.0, 1.5, min(t, 1.0 - t) * math.sqrt(l))
                     v = c * c * c * q[9] * _step(q[7] + 3.0, q[7] + 1.4, r)
+                    v *= 0.12 + 0.88 * _step(-1.05, -0.35, gy)          # no steps underfoot, least of all on a slope
                     near = max(near, v)
                 rib = 0.0
                 for n in range(vaults.shape[0]):
