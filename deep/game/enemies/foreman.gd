@@ -132,7 +132,8 @@ func _opened() -> void:
 
 func _plate_torn(p: StringName) -> void:
 	open = maxf(open, 2.5)
-	if p == &"plate_back" or _hanging() == &"":
+	if alive and (p == &"plate_back" or _hanging() == &""):
+		_charging = false
 		dazed = 2.4
 		_to(State.STAGGER)
 		model.play(&"stagger")
