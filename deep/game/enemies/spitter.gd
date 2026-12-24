@@ -119,8 +119,7 @@ func _out_of_view() -> bool:
 	return player and player.view.forward().dot(player.view.global_position.direction_to(global_position)) < 0.5
 
 func mouth() -> Vector3:
-	var head := model.part_node(&"head")
-	return (head.global_position if head else eye_position()) + forward() * 0.3
+	return model.bone_position("muzzle_bone")
 
 func _dying(hit: Hit) -> void:
 	# The sac goes up a beat later: long enough to see it coming.
@@ -128,8 +127,8 @@ func _dying(hit: Hit) -> void:
 	await get_tree().create_timer(0.12 if hit.weak else 0.5, false).timeout
 	if not is_inside_tree() or (part == &"head" and randf() < 0.4):
 		return
-	var at := global_position + Vector3.UP * 0.8
+	var at := model.bone_position("sac")
 	Fx.explosion(at, 3.4, 42.0 * (Tuning.value(&"enemy_damage") if not hit.source is Player else 1.0), hit.source if is_instance_valid(hit.source) else null, &"blast", true)
 	AcidPool.spill(get_parent(), at, 2.2, 7.0)
 	Fx.gibs(at, Vector3.UP, 8, false, 6.0)
-	model.hide()
+	model.skin_mesh(model.info.sac_mesh).hide()

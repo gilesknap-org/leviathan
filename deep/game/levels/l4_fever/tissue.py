@@ -152,8 +152,16 @@ class Fever(Level):
 
     def duct(self, points, radius=2.2, ring=0.28, every=1.9, floor=1.2, stretch=1.12, **look):
         """A tunnel with rings of cartilage. Points on the floor, as for tunnel()."""
-        self.tunnel(points, radius=radius, floor=floor, stretch=stretch, **look)
         p = np.array([(*q, radius) if len(q) == 3 else q for q in points], float)
+        fine = solids.smooth_path(p, 0.6)
+        run = np.hypot(np.diff(fine[:, 0]), np.diff(fine[:, 2]))
+        if floor and floor < 2 and np.max(np.abs(np.diff(fine[:, 1])) / np.maximum(run, 0.01)) > 0.22:
+            # Each piece of a tunnel is level for a stride before it starts, which makes stairs of a slope: many short ones make a ramp
+            n = len(fine) - 1
+            for i in range(n):
+                self.tunnel(fine[i:i + 2], radius=radius, floor=floor, stretch=stretch, smooth=False, **(look if i in (0, n - 1) else {**look, "blend": 0.12}))
+        else:
+            self.tunnel(points, radius=radius, floor=floor, stretch=stretch, **look)
         p = solids.smooth_path(p, 2.0) if len(p) > 1 else p
         s = 0.0
         for a, b in zip(p, p[1:]):

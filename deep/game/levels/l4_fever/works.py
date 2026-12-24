@@ -82,8 +82,9 @@ def hall(L, W):
 def relay(L, W):
     L.room("Relay Four", 32, 16, 40, 24, h=4, wall={"wall_panel@teal": 3, "wall_cable@teal": 1, "wall_pipe@teal": 1}, floor="floor_plate", ceil={"ceil_light": 1, "ceil_panel@teal": 1, "ceil_pipe": 1})
     L.door(32, 22, "z", leaf="door_leaf", name="RelayDoor", automatic=True); L.door(38, 16, "x", leaf="door_leaf", name="RelayDock", automatic=True)
-    for n, x, y, z, yaw in (("monitor_bank", 35.75, 0, 16.55, 180), ("console", 34.2, 0, 16.7, 180), ("radio_transmitter", 39.4, 0, 18.0, 90), ("pump", 38.4, 0, 22.9, 0), ("locker", 33.0, 0, 16.6, 180), ("shelf", 39.5, 0, 19.9, 90),
-            ("desk", 35.2, 0, 23.3, 0), ("chair", 35.4, 0, 22.4, 150), ("lamp_desk", 35.8, 0.76, 23.4, 20), ("papers", 34.9, 0.76, 23.2, 10), ("mug", 34.5, 0.76, 23.4, 0), ("crate_steel", 33.0, 0, 19.0, 10), ("gas_bottles", 39.3, 0, 21.4, 0), ("clock", 36.0, 2.9, 16.2, 180)):
+    for n, x, y, z, yaw in (("monitor_bank", 35.75, 0, 16.55, 180), ("console", 34.2, 0, 16.7, 180), ("radio_transmitter", 39.4, 0, 18.0, 90), ("pump_spare_dismantled", 38.4, 0, 22.9, 0), ("locker", 33.0, 0, 16.6, 180), ("shelf", 39.5, 0, 19.9, 90),
+            ("desk", 35.2, 0, 23.3, 0), ("chair", 35.4, 0, 22.4, 150), ("lamp_desk", 35.8, 0.76, 23.4, 20), ("papers", 34.9, 0.76, 23.2, 10), ("mug", 34.5, 0.76, 23.4, 0), ("crate_steel", 33.0, 0, 19.65, 4), ("gas_bottles", 39.3, 0, 21.4, 0), ("clock", 36.0, 2.9, 16.2, 180),
+            ("late_letter", 35.36, 0.765, 23.16, 172), ("late_magazine", 32.23, 1.6, 20.0, -90)):      # home knew, a little
         L.piece(n, x, y, z, yaw)
     m = solids.Mesh()
     sign(m, "f_bleed", 38.6, 1.9, 23.78, 0); sign(m, "poster_down", 32.24, 1.9, 18.4, -90); sign(m, "sign_days", 34.0, 2.1, 16.24, 180, scale=0.8); sign(m, "poster_amber", 39.74, 2.0, 21.9, 90)
@@ -109,7 +110,7 @@ def canal(L, W):
             if hit:
                 m.rod("steel_dark", a, hit[0] + (0, 0.3, 0), 0.035, 6, grime=0.4)
     # The bay: a pump on a grating, and what it filled
-    for n, x, y, z, yaw in (("pump", 53.6, -5.2, -99.6, 180), ("crate_steel", 49.0, -5.2, -99.4, 12), ("crate_stack", 48.0, -5.2, -98.4, 80), ("barrel", 50.6, -5.2, -99.8, 0), ("barrel", 55.8, -5.2, -98.0, 40), ("bench", 50.4, -5.2, -97.0, 0)):
+    for n, x, y, z, yaw in (("pump_spare_dismantled", 53.6, -5.2, -99.6, 180), ("crate_steel", 49.0, -5.2, -99.4, 12), ("crate_stack", 48.0, -5.2, -98.4, 80), ("barrel", 50.6, -5.2, -99.8, 0), ("barrel", 55.8, -5.2, -98.0, 40), ("bench", 50.4, -5.2, -97.0, 0)):
         hit = W.ray((x, y + 1, z), (0, -1, 0), 4); L.piece(n, x, hit[0][1] if hit else y, z, yaw)
     sign(m, "f_line", 52.0, -2.6, -101.2, 180, scale=1.2)
     L.light("caged", 52, -0.6, -98.6)

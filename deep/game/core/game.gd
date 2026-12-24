@@ -44,6 +44,8 @@ var seconds := 0.0
 ## Everything read or heard: [{id, title, text}].
 ## `later` marks what was found further on than the chapter being replayed.
 var journal: Array = []
+## Who and what is in Mr Lamb's height register: {id: {times, later}}. See core/heights.json.
+var measured := {}
 var objective := ""
 var boss: Node:
 	set(value):
@@ -113,6 +115,17 @@ func _keep_log(id: StringName, title_: String, text: String) -> void:
 func read_so_far() -> Array:
 	return journal.filter(func(entry: Dictionary) -> bool: return flag(&"revealed") or not entry.get("later", false))
 
+## Enter somebody in Mr Lamb's height register. Beaten creatures enter themselves.
+func measure(id: StringName) -> void:
+	var was: Dictionary = measured.get(String(id), {})
+	measured[String(id)] = {times = int(was.get("times", 0)) + 1}
+
+## Who the register shows. The same rule as the journal, except that seeing the Eye is not enough
+## for the island: that is Mr Lamb's to say.
+func measured_so_far() -> Array:
+	return measured.keys().filter(func(id: String) -> bool:
+		return not measured[id].get("later", false) or flag(&"revealed") and id != "island")
+
 # ---- combat and noise --------------------------------------------------
 
 func make_noise(position: Vector3, radius: float, source: Node = null) -> void:
@@ -161,6 +174,7 @@ func new_game(difficulty_: int) -> void:
 	reached = []
 	completed = {}
 	journal = []
+	measured = {}
 	seconds = 0.0
 	stats = {kills = 0, deaths = 0, shots = 0, hits = 0, damage_taken = 0.0}
 	start_level(LEVELS[0].id)
@@ -172,7 +186,8 @@ func start_level(id: StringName) -> void:
 		return
 	level_states.erase(String(id))
 	level_starts[String(id)] = {loadout = loadout.to_dict(), flags = flags.duplicate(true), stats = stats.duplicate(), seconds = seconds,
-		read = read_so_far().map(func(entry: Dictionary) -> String: return entry.id)}
+		read = read_so_far().map(func(entry: Dictionary) -> String: return entry.id),
+		measured = measured_so_far()}
 	if String(id) not in reached:
 		reached.append(String(id))
 	checkpoint_id = ""
@@ -193,6 +208,10 @@ func replay_level(id: StringName) -> void:
 		for entry: Dictionary in journal:
 			if entry.id not in start.read:
 				entry["later"] = true
+	if start.has("measured"):
+		for who: String in measured:
+			if who not in start.measured:
+				measured[who]["later"] = true
 	start_level(id)
 
 func continue_game() -> void:
@@ -293,7 +312,7 @@ func snapshot() -> Dictionary:
 		difficulty = difficulty, level = String(level_id), checkpoint = checkpoint_id, flags = flags.duplicate(true),
 		loadout = loadout.to_dict(), level_states = level_states.duplicate(true),
 		level_starts = level_starts.duplicate(true), reached = reached.duplicate(), completed = completed.duplicate(true),
-		stats = stats.duplicate(), journal = journal.duplicate(true), seconds = seconds,
+		stats = stats.duplicate(), journal = journal.duplicate(true), measured = measured.duplicate(true), seconds = seconds,
 	}
 
 func restore(data: Dictionary) -> void:
@@ -308,6 +327,7 @@ func restore(data: Dictionary) -> void:
 	reached = data.reached
 	completed = data.completed
 	journal = data.journal
+	measured = data.measured
 	stats.merge(data.stats, true)
 	seconds = data.seconds
 

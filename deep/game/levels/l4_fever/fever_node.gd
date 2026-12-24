@@ -29,7 +29,6 @@ func _ready() -> void:
 	shape.shape = ball
 	shape.position.y = 1.1
 	body.add_child(shape)
-	add_child(body)
 	_petals = ShaderMaterial.new()
 	_petals.shader = load(HERE + "node.gdshader")
 	_petals.set_shader_parameter(&"noise", load("res://world/textures/noise/noise.webp"))
@@ -56,6 +55,9 @@ func _ready() -> void:
 	_use.extra_reach = 1.4
 	_use.position.y = 1.4
 	add_child(_use)
+	# A part of what is used, or its own flesh would stand between it and the hand
+	body.position.y = -1.4
+	_use.add_child(body)
 	_use.used.connect(func(_p: Player) -> void: burn())
 	if Game.flag(flag):
 		_burn = 1.0

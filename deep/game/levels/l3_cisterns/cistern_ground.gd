@@ -7,6 +7,8 @@ class_name CisternGround extends Node3D
 @export var zone: EncounterZone
 @export var size := Vector3(10, 10, 10)
 @export var keep := true
+## With keep: how far they see while nobody has hurt them. 0 is as far as they can. For the ones that would sooner tidy.
+@export var shy := 0.0
 
 const PATIENCE := 4.0
 const FAR := 48.0
@@ -46,8 +48,9 @@ func _hold(player: Player, step: float) -> void:
 		_sore[e] = 12.0 if e.health < _health[e] else float(_sore.get(e, 0.0)) - step
 		_health[e] = e.health
 		var awake: bool = inside or _sore[e] > 0.0
-		e.senses.hearing = _keen[e].x if awake else 0.0
-		e.senses.sight = _keen[e].y if awake else 5.0
+		var mild: bool = shy > 0.0 and _sore[e] <= 0.0 and not e.is_hunting()
+		e.senses.hearing = _keen[e].x if awake and not mild else 0.0
+		e.senses.sight = shy if mild else (_keen[e].y if awake else 5.0)
 		if not awake and _away > PATIENCE and e.is_hunting() and e.state != Enemy.State.STAGGER and (e.senses.target == null or e.senses.target is Player) and not e.senses.visible:
 			e.senses.target = null
 			e.senses.awareness = 0.0
@@ -70,7 +73,7 @@ func _seek(player: Player, step: float) -> void:
 func _walks(e: Enemy, from: Vector3, player: Player) -> bool:
 	var map := get_world_3d().navigation_map
 	var path := NavigationServer3D.map_get_path(map, from, player.global_position, true, e.agent.navigation_layers)
-	return not path.is_empty() and path[-1].distance_to(player.global_position) < 3.0
+	return not path.is_empty() and path[0].distance_to(from) < 3.0 and path[-1].distance_to(player.global_position) < 3.0
 
 func _bring_back(e: Enemy, player: Player) -> void:
 	var best: Node3D

@@ -19,6 +19,8 @@ var _objective_text: Label
 var _objective_tween: Tween
 var _boss := BossBar.new()
 var _open: Control
+var _after_scene := {}
+var _said: Array = ["", 34, 3.0]
 
 func _init() -> void:
 	layer = 10
@@ -64,6 +66,8 @@ func _ready() -> void:
 		notice("%s   %d of %d hidden places" % [title, found, total], Look.AMBER))
 	Game.log_opened.connect(_on_log)
 	Game.boss_changed.connect(_boss.follow)
+	Story.cutscene_started.connect(_on_scene)
+	Story.cutscene_finished.connect(_on_scene_over)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _open or not player.alive or Story.in_cutscene:
@@ -124,9 +128,25 @@ func _on_log(_id: StringName, title: String, text: String) -> void:
 		return
 	open_screen("res://ui/reader.gd", {title = title, text = text})
 
+## Nothing is written across a scene. What was up, or comes up, is shown when it is over.
+func _on_scene(_id: StringName) -> void:
+	if _place_fade and _place_fade.is_running():
+		_place_fade.kill()
+		_after_scene[&"place"] = _announce.bindv(_said)
+	if _objective_tween and _objective_tween.is_running():
+		_objective_tween.kill()
+		_after_scene[&"objective"] = _show_objective.bind(5.0)
+	_place.modulate.a = 0.0
+	_objective.modulate.a = 0.0
+
+func _on_scene_over(_id: StringName) -> void:
+	for show_: Callable in _after_scene.values():
+		show_.call()
+	_after_scene.clear()
+
 func _on_control(on: bool) -> void:
 	var tween := create_tween().set_parallel()
-	for part: Control in [crosshair, vitals, prompt, _notices, _objective]:
+	for part: Control in [crosshair, vitals, prompt, _notices]:
 		tween.tween_property(part, "modulate:a", 1.0 if on else 0.0, 0.35)
 
 # ---- notices -----------------------------------------------------------
@@ -178,6 +198,9 @@ func _tint(icon: StringName) -> Color:
 func _show_objective(time: float) -> void:
 	if not Game.objective:
 		return
+	if Story.in_cutscene:
+		_after_scene[&"objective"] = _show_objective.bind(time)
+		return
 	_objective_text.text = Game.objective
 	if _objective_tween:
 		_objective_tween.kill()
@@ -210,6 +233,10 @@ func _clear_place() -> void:
 		_place_fade = null
 
 func _announce(text: String, points: int, time: float) -> void:
+	if Story.in_cutscene:
+		_after_scene[&"place"] = _announce.bind(text, points, time)
+		return
+	_said = [text, points, time]
 	for child in _place.get_children():
 		child.queue_free()
 	var l := Look.label(text, points, Look.BONE, &"Light", 14 if points > 50 else 4)

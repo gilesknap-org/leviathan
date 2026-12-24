@@ -24,6 +24,8 @@ signal taken
 @export var objective_on_take := ""
 ## Not placed by a level: skipped by saves.
 var dropped := false
+## What was left behind by someone with their pockets full; -1 when nothing has been taken.
+var left := -1
 
 static var _said_full := {}
 
@@ -68,8 +70,11 @@ func save_key() -> String:
 func save_state() -> Variant:
 	return null
 
-func load_state(_value: Variant) -> void:
-	queue_free()
+func load_state(value: Variant) -> void:
+	if value is Dictionary and value.has("left"):
+		left = int(value.left)
+	else:
+		queue_free()
 
 func _physics_process(delta: float) -> void:
 	_refused -= delta
@@ -77,7 +82,7 @@ func _physics_process(delta: float) -> void:
 		return
 	for player: Player in get_tree().get_nodes_in_group(&"player"):
 		if player.alive and global_position.distance_to(player.global_position + Vector3.UP * 0.4) < 1.15:
-			if not take(player):
+			if not take(player) or left > 0:
 				_refused = 1.0
 				_say_full()
 
@@ -100,15 +105,16 @@ func take(player: Player) -> bool:
 	var load_ := Game.loadout
 	var text := title
 	var got := 1
+	var offer := left if left > 0 else _amount()
 	match kind:
 		"rivets", "shells":
-			got = load_.give_ammo(StringName(kind), maxi(1, roundi(amount * (1.0 if dropped else Tuning.value(&"ammo_pickup")))))
+			got = load_.give_ammo(StringName(kind), offer)
 		"injector":
-			got = load_.give(&"injectors", amount if amount < 4 else 1, Loadout.MAX_INJECTORS)
+			got = load_.give(&"injectors", offer, Loadout.MAX_INJECTORS)
 		"flare":
-			got = load_.give(&"flares", mini(amount, 3), Loadout.MAX_FLARES)
+			got = load_.give(&"flares", offer, Loadout.MAX_FLARES)
 		"amber":
-			got = load_.give(&"amber", amount if amount < 10 else 1, 999)
+			got = load_.give(&"amber", offer, 999)
 		"weapon":
 			_take_weapon(player)
 		"key":
@@ -120,17 +126,33 @@ func take(player: Player) -> bool:
 	Sfx.play(StringName("pickup_" + kind), global_position)
 	Settings.rumble(0.2, 0.0, 0.06)
 	Game.item_taken.emit(StringName(kind) if kind != "weapon" else item, text)
-	if flag_on_take:
-		Game.set_flag(flag_on_take)
-	if direct_on_take:
-		Story.direct(direct_on_take)
-	if objective_on_take:
-		Game.set_objective(objective_on_take)
-	taken.emit()
+	if left < 0:
+		if flag_on_take:
+			Game.set_flag(flag_on_take)
+		if direct_on_take:
+			Story.direct(direct_on_take)
+		if objective_on_take:
+			Game.set_objective(objective_on_take)
+		taken.emit()
+	left = offer - got if StringName(kind) in AUTO else 0
 	if not dropped:
-		Persistent.remember(self, true)
-	queue_free()
+		Persistent.remember(self, {left = left} if left > 0 else true)
+	if left <= 0:
+		queue_free()
 	return true
+
+## How much is on offer to begin with.
+func _amount() -> int:
+	match kind:
+		"rivets", "shells":
+			return maxi(1, roundi(amount * (1.0 if dropped else Tuning.value(&"ammo_pickup"))))
+		"injector":
+			return amount if amount < 4 else 1
+		"flare":
+			return mini(amount, 3)
+		"amber":
+			return amount if amount < 10 else 1
+	return 1
 
 func _take_weapon(player: Player) -> void:
 	var data := WeaponData.load_id(item)

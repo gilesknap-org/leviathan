@@ -50,6 +50,9 @@ func film(args: PackedStringArray) -> void:
 			for i in maxi(1, int(name_[1]) if name_.size() > 1 else 1):
 				var at := _vec(bits[1]) + Vector3(i * 1.2, 0, 0) if bits.size() > 1 else Vector3.INF
 				Game.level.spawn(StringName(name_[0]), at, opt.get("wait") != "0")
+	if opt.has("measured"):
+		for who: String in opt.measured.split(","):
+			Game.measure(StringName(who))
 	if opt.has("open"):
 		var args_ := {}
 		match opt.open:

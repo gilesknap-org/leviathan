@@ -370,11 +370,10 @@ func quick_melee() -> void:
 		hands.borrow(&"spanner", swing.interval)
 	spanner.swing()
 
-## Play a one-handed gesture (injector, flare) that blocks firing for a moment.
-func gesture(clip: StringName, time: float) -> void:
+## Put the weapon aside to use something small (&"injector", &"flare"); blocks firing meanwhile.
+func gesture(item: StringName) -> void:
 	_cancel_reload()
-	_busy = maxf(_busy, time * 0.7)
-	hands.gesture(clip, time)
+	_busy = maxf(_busy, hands.gesture(item) * 0.7)
 
 func _cool_heat(delta: float) -> void:
 	var lance := info(&"arc_lance")

@@ -23,6 +23,7 @@ const ALIAS := {
 	armour_ping = "rivet_impact_metal", plate_tear = "pipe_burst", plate_drop = "spanner_hit_metal", charge_crash = "rockfall",
 	gib_burst = "gib", limb_off = "bone_crack", hit_weak = "bone_crack", host_release = "bone_crack",
 	hit_flesh = "rivet_impact_flesh",
+	impact_grass = "step_grass_run", impact_sand = "step_sand_run", spanner_hit_grass = "step_grass_run", spanner_hit_sand = "step_sand_run",
 	foreman_slam = "foreman_step", foreman_throw = "foreman_attack", foreman_rev = "foreman_alert",
 	brood_slam = "brood_footstep", brood_lay = "brood_birth",
 	skitter_leap_tell = "skitter_leap", spitter_swell = "spitter_charge", spawn_scrape = "skitter_idle",

@@ -53,7 +53,7 @@ def build(M, LIMB, NK, HO, HR, ANG, jaw_dir):
         return a
 
     A0 = reach(3.25, 4.05, -40)
-    BASE = dict(pel=Z3, pr=Z3, bl=(0, 0), wo=(1,), nk=A0[:5], hd=(A0[5], 0, 0), ny=(0, 0), jw=(13, 2), jo=np.zeros(6), cr=(0, 0), gu=(1, 1, 1), sc=(1, 1, 1, 1), ho=Z3, ar=(0, 0))
+    BASE = dict(pel=Z3, pr=Z3, bl=(0, 0), wo=(1,), nk=A0[:5], hd=(A0[5], 0, 0), ny=(0, 0), jw=(13, 2), jo=np.zeros(6), cr=(0, 0), gu=(1, 1, 1), sc=(1, 1, 1, 1), ho=Z3, ar=(0, 0), an=(0, 1))
     limbs, TIP = {}, {}
     for n, q in LIMB.items():
         for s, k in (('r', 1), ('l', -1)):
@@ -88,6 +88,9 @@ def build(M, LIMB, NK, HO, HR, ANG, jaw_dir):
             p.turn('crown' + s, axis(HR[:, 0], -q['cr'][0]) @ axis(fwd, q['cr'][1] * k))
             p.rot('arm1' + s, q['ar'][0], q['ar'][1] * k)
             p.rot('arm2' + s, q['ar'][0] * .8, q['ar'][1] * k * 1.2)
+        if q['an'][0] or q['an'][1] != 1:                # only a climb pulls the roots off the floor
+            p.loc('anchor', (0, 0, q['an'][0]))
+            p.S[ix['anchor']] = (q['an'][1],) * 3
         w = q['wo'][0]
         p.S[ix['womb']] = (1 + (w - 1), 1 + (w - 1) * .6, 1 + (w - 1))
         for i in range(3):
@@ -279,6 +282,81 @@ def build(M, LIMB, NK, HO, HR, ANG, jaw_dir):
          pel=[(0, Z3), (.5, G(0, .05, .10)), (2.2, G(0, .10, .02)), (2.72, G(0, .18, .34)), (2.86, G(0, .10, -.20), 'in'), (3.3, G(0, .06, -.14)), (4.4, Z3)], pr=[(0, Z3), (.5, (-4, 0, 0)), (2.2, (-5, 0, 0)), (2.72, (9, 0, 0)), (2.86, (-5, 0, 0), 'in'), (4.4, Z3)],
          neck=[(0, None), (.6, (3.4, 3.1, -76, 8, 14)), (1.3, (3.3, 2.7, -84, -6, -12)), (2.1, (3.3, 2.5, -86, 4, 6)), (2.7, (2.5, 5.9, 18)), (2.9, (3.6, 4.4, -10), 'in'), (3.5, (3.4, 3.0, -58)), (4.4, None)],
          jw=[(0, (13, 2)), (2.1, (10, 0)), (2.7, (58, 14)), (2.95, (50, 10)), (3.4, (8, 0)), (4.4, (13, 2))], cr=[(0, (0, 0)), (2.1, (-12, -8)), (2.7, (32, 22)), (3.4, (-4, 0)), (4.4, (0, 0))])
+
+    # --- climb: tears her roots loose, goes hand over hand, three hooks at a time, and drops into the new perch.
+    # The game carries her there in 3 s, slowest at both ends. 1.2 to 1.8 is one full round that ends as it began, so it can repeat.
+    P, ST = .6, .54                                     # one full round of a hook, and its share of it spent pulling
+    # first bite, last bite and landing of each hook; where it takes hold and lets go; how high it swings
+    HAUL = dict(fl=(.70, 1.90, 2.48, (.45, 1.95, .35), (-.40, -1.20, 0), 2.7), mr=(.76, 1.96, 2.56, (.30, 1.55, .15), (-.25, -1.45, 0), 1.6), hl=(.82, 2.02, 2.64, (.15, 1.45, .05), (-.15, -1.05, 0), 1.4),
+                fr=(1.00, 2.20, 2.76, (.45, 1.95, .35), (-.40, -1.20, 0), 2.7), ml=(1.06, 2.26, 2.84, (.30, 1.55, .15), (-.25, -1.45, 0), 1.6), hr=(1.12, 2.32, 2.90, (.15, 1.45, .05), (-.15, -1.05, 0), 1.4))
+
+    def haul(t, k):
+        """Where hook k is, and its pitch."""
+        t0, t1, t2, a, b, up = HAUL[k]
+        a, b, r = F(k, *a), F(k, *b), TIP[k]
+        x, ang = np.repeat(r[None], len(t), 0), np.zeros(len(t))
+        for i, s in enumerate(t):
+            if s < t0:
+                g, h, u = r, a, (s - t0 + .36) / .36
+            else:
+                u = (min(s, t1 + P * .98) - t0) / P % 1
+                if s >= t1:
+                    u = (s - t1) / P
+                if u < ST:
+                    x[i] = a + (b - a) * (.75 * u / ST + .25 * (u / ST) ** 2)
+                    ang[i] = -14 * S(u / ST / 2)
+                    continue
+                e = t2 if s >= t1 else t0 + np.ceil((s - t0) / P + 1e-9) * P
+                off = e - (1 - ST) * P if s < t1 else t1 + ST * P
+                g, h, u = b, r if s >= t1 else a, (s - off) / (e - off)
+            if u <= 0:
+                x[i] = g
+            elif u >= 1:
+                x[i] = h
+            else:
+                w = u * u * (3 - 2 * u)
+                lift = np.sin(np.pi * u ** .85) ** 1.3
+                x[i] = g + (h - g) * w + G((.55 if k[1] == 'r' else -.55) * lift, 0, up * lift)
+                ang[i] = 64 * lift
+        return x, ang
+
+    def f(t, Q):
+        e = ramp(t, .55, .95) * (1 - ramp(t, 2.2, 2.65))
+        c = (t - .70) / P                                # whole numbers: left front bites; halves: right front
+        for i in range(4):
+            Q['sc'][:, i] += .05 * S(2 * c - .12 * i)
+        for i in range(6):
+            Q['jo'][:, i] += 3 * S(2 * c - i / 6) + 2 * S(c + i * .37)
+        Q['pel'] += st(.16 * S(c - .05), .28 * S(2 * c - .02), .20 * S(2 * c - .27)) * e[:, None]
+        Q['pr'] += st(3.2 * S(2 * c - .15), 5.0 * S(c + .02), 6.0 * S(c - .10)) * e[:, None]
+        Q['bl'] += st(4.0 * S(2 * c - .32), -9.0 * S(c - .12)) * e[:, None]
+        Q['nk'] += st(1.5 * S(2 * c - .25), 2.0 * S(2 * c - .32), 2.4 * S(2 * c - .39), 2.6 * S(2 * c - .46), 2.6 * S(2 * c - .53)) * e[:, None]
+        Q['ny'] += st(-7 * S(c - .06), -9 * S(c - .16)) * e[:, None]
+        Q['hd'] += st(4 * S(2 * c - .6), 6 * S(c - .28), -9 * S(c - .20)) * e[:, None]
+        Q['jw'] += st(7 * S(2 * c - .3), 3 * S(2 * c - .35)) * e[:, None]
+        Q['wo'][:, 0] += .05 * S(2 * c - .4) * e
+        Q['ar'] += st(12 * S(2 * c - .3), 14 * S(c)) * e[:, None]
+        Q['ho'] += st(8 * S(2 * c - .35), 0, 5 * S(c - .2)) * e[:, None]
+        Q['an'] += st(.07 * S(2 * c - .45), .04 * S(2 * c - .2)) * e[:, None]
+        a, b, r = shake(t, .28, .75, 11)                 # the roots give
+        Q['pel'] += st(.035 * a, 0, .03 * b)
+        Q['jo'] += np.stack([5 * r * np.sin(2 * np.pi * 9 * t + i * 1.7) for i in range(6)], 1)
+        d = np.exp(-np.maximum(t - 2.80, 0) * 8) * (t >= 2.80)
+        Q['nk'] += st(0, 1, 1.5, 2, 2.5) * (2.0 * d * np.sin((t - 2.80) * 22))[:, None]
+        Q['wo'][:, 0] += .10 * d * np.sin((t - 2.80) * 17)
+        for k in HAUL:
+            x, ang = haul(t, k)
+            Q[k] = x
+            Q[k + 'r'] = Q[k + 'r'] + st(ang, 0, 0) * (.6 if k[0] == 'h' else 1)
+    calm = [(b, hz, .5, a) for b, hz, _, a in springs]      # settled before the part that repeats
+    clip('climb', 3.4, fn=f, springs=calm, info=dict(release=.52, move=[.5, 2.8], loop_part=[1.2, 1.8], bites=[.7, 1.0, 1.3, 1.6, 1.9, 2.2, 2.5, 2.8], land=2.8, settled=3.0),
+         pel=[(0, Z3), (.34, G(0, -.34, -.24)), (.64, G(0, .34, .86), 'io'), (.95, G(0, .20, .72)), (2.2, G(0, .20, .72)), (2.55, G(0, -.10, .74)), (2.82, G(0, .14, -.28), 'in'), (3.06, G(0, .02, .05)), (3.4, Z3)],
+         pr=[(0, Z3), (.34, (-6, 0, 0)), (.64, (10, 0, 0), 'io'), (.95, (3, 0, 0)), (2.2, (3, 0, 0)), (2.55, (9, 0, 0)), (2.82, (-7, 0, 0), 'in'), (3.06, (1.5, 0, 0)), (3.4, Z3)],
+         neck=[(0, None), (.34, (2.2, 4.9, -34, 4, 6, 4, 6)), (.68, (4.5, 4.9, -4), 'io'), (.95, (4.9, 4.0, -12)), (2.2, (4.9, 4.0, -12)), (2.55, (3.0, 5.6, -20)), (2.86, (4.2, 3.1, -36), 'in'), (3.08, (3.4, 4.2, -38)), (3.4, None)],
+         jw=[(0, (13, 2)), (.34, (2, -2)), (.62, (52, 12), 'over'), (.95, (24, 4)), (2.2, (24, 4)), (2.55, (40, 10)), (2.86, (6, -4), 'in'), (3.4, (13, 2))],
+         cr=[(0, (0, 0)), (.34, (-12, -8)), (.62, (32, 20), 'over'), (.95, (-14, -8)), (2.2, (-14, -8)), (2.55, (28, 18)), (2.88, (-10, -4), 'in'), (3.4, (0, 0))],
+         bl=[(0, (0, 0)), (.36, (5, 0)), (.70, (-7, 0)), (.95, (-3, 0)), (2.2, (-3, 0)), (2.55, (-5, 0)), (2.88, (6, 0), 'in'), (3.4, (0, 0))],
+         an=[(0, (0, 1)), (.36, (0, 1)), (.60, (.60, .72), 'over'), (.95, (.72, .60)), (2.2, (.72, .60)), (2.58, (.62, .68)), (2.84, (0, 1.06), 'in'), (3.1, (0, 1)), (3.4, (0, 1))])
 
     # --- hit
     clip('hit', .8, fn=lambda t, Q: (life(t, Q, .8, .5), Q['sc'].__iadd__((-.12 * bump(t, 0, .3) + .10 * bump(t, .2, .6))[:, None])),
