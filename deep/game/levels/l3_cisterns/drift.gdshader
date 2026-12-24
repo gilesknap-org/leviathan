@@ -24,7 +24,7 @@ void vertex() {
 		p.y += 0.12 * beat;
 		p.xz += vec2(sin(t * 0.9 + UV.y * 2.5 + own.x * 6.0), cos(t * 0.8 + UV.y * 2.1)) * 0.30 * max(UV.y - 1.0, 0.0);
 		// The rim and the threads carry the light; the crown is nearly clear
-		bright = UV.y <= 1.0 ? 0.10 + 0.55 * pow(UV.y, 5.0) : 0.5 * (2.0 - UV.y);
+		bright = UV.y <= 1.0 ? 0.05 + 0.26 * pow(UV.y, 6.0) : 0.30 * (2.0 - UV.y);
 	} else {
 		vec3 way = normalize(place(t + 0.05, own) - place(t, own) + 1e-5);
 		vec3 right = normalize(cross(way, vec3(0.0, 1.0, 0.0)) + 1e-5), up = cross(right, way);

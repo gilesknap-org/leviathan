@@ -9,7 +9,7 @@ static var _skin: ShaderMaterial
 
 func _ready() -> void:
 	if not _cap:
-		_cap = CisternRaft.cap_mesh(1.0, 20)
+		_cap = CisternRaft.cap_mesh(1.0, 36)
 		_skin = ShaderMaterial.new()
 		_skin.shader = load("res://levels/l3_cisterns/pads.gdshader")
 	var many := MultiMesh.new()
