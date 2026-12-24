@@ -18,6 +18,7 @@ Branch `revamp` on the `gilesknap-org` fork. The director keeps this file curren
 
 - The lighter half (docs/PEOPLE.md): `level/kettle` and `level/heights` on nuc1, `art/people` on nuc2.
 - `topside` (this PC, shared checkout).
+- Quiet puzzles (docs/PUZZLES.md): `puzzles/quiet` on nuc1, one scene each; level builders reserve the space.
 - Two players (docs/COOP.md): `coop/net` on nuc2, `coop/puzzles` on nuc1. Builders place the puzzles in the levels afterwards.
 
 ## To do

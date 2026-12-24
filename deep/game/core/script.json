@@ -19,10 +19,10 @@
   "d4_rig": {"who": "halden", "text": "Drilling is ahead of schedule. Well done, everyone!"},
   "d5_slow": {"who": "tully", "text": "Eleven seconds between beats now. She is slowing down."},
   "d5_sacs": {"who": "tully", "text": "It feeds through the sacs. Take those first."},
-  "dh_tokens": {"who": "tully", "text": "The cable car wants three tokens. Arcade, golf, lake. Any order you like."},
+  "dh_tokens": {"who": "tully", "text": "Three tokens for the cable car. Arcade, golf, lake."},
   "dh_parade": {"who": "halden", "text": "The parade is starting early today! Do stay and watch."},
-  "dt_camp": {"who": "tully", "text": "There is smoke down the beach. The friendly kind. I detect toast."},
-  "dt_blowhole": {"who": "tully", "text": "That is the way back in. Wait for her to breathe in."},
+  "dt_camp": {"who": "tully", "text": "Smoke down the beach. I detect toast."},
+  "dt_blowhole": {"who": "tully", "text": "The blowhole. Wait for her to breathe in."},
   "dg_ride": {"who": "tully", "text": "I believe it wants you to sit on it."}
  },
  "cutscenes": {
@@ -65,7 +65,7 @@
   "cs_heights": [
    {"id": "hgt_01", "who": "halden", "wait": 1.5, "text": "Welcome to Halden Heights! Where the sun always shines, between eight and six."},
    {"id": "hgt_02", "who": "marlow", "wait": 1.2, "text": "They built a seaside. Down a mine."},
-   {"id": "hgt_03", "who": "tully", "wait": 0.8, "text": "There is a height limit on the big wheel. I do not meet it."}
+   {"id": "hgt_03", "who": "tully", "wait": 0.8, "text": "I am not tall enough for the big wheel."}
   ],
   "cs_pump_four": [
    {"id": "pump_01", "who": "marlow", "wait": 1.2, "text": "That's Pump Four?"},
@@ -117,7 +117,10 @@
    {"id": "bis_01", "who": "marlow", "wait": 1.5, "text": "It's only a little one.", "do": "[softly] It's only a little one."},
    {"id": "bis_02", "who": "tully", "wait": 0.6, "text": "It has my left wrench."},
    {"id": "bis_03", "who": "marlow", "wait": 0.6, "text": "It likes you."},
-   {"id": "bis_04", "who": "tully", "wait": 1.0, "text": "It is eating my left wrench."}
+   {"id": "bis_04", "who": "tully", "wait": 1.0, "text": "It is eating my left wrench."},
+   {"id": "bis_05", "who": "marlow", "wait": 0.8, "text": "Here. Swap you for a biscuit.", "do": "[coaxing, warm] Here. Swap you for a biscuit."},
+   {"id": "bis_06", "who": "tully", "wait": 1.2, "text": "It now has both."},
+   {"id": "bis_07", "who": "marlow", "wait": 1.0, "text": "Come on then, Biscuit.", "do": "[warm] Come on then, Biscuit."}
   ],
   "cs_warden": [
    {"id": "ward_01", "who": "marlow", "wait": 1.0, "do": "[whispering] Don't move.", "text": "Don't move."},
@@ -128,8 +131,8 @@
   ],
   "cs_garden": [
    {"id": "gar_01", "who": "marlow", "wait": 4.0, "text": "Nothing's trying to kill us.", "do": "[hushed] Nothing's trying to kill us."},
-   {"id": "gar_02", "who": "tully", "wait": 0.6, "text": "Give it a moment."},
-   {"id": "gar_03", "who": "tully", "wait": 3.5, "text": "I was wrong. That one has brought you a pebble."},
+   {"id": "gar_02", "who": "tully", "wait": 0.6, "text": "That one is coming straight at you."},
+   {"id": "gar_03", "who": "tully", "wait": 3.5, "text": "It has brought you a pebble."},
    {"id": "gar_04", "who": "marlow", "wait": 1.5, "text": "So this is what she's like. When she's well.", "do": "[quietly] So this is what she's like. When she's well."}
   ],
   "cs_heart": [
@@ -149,11 +152,10 @@
   "cs_ending": [
    {"id": "end_01", "who": "tully", "wait": 6.0, "text": "Half an hour, you said."},
    {"id": "end_02", "who": "marlow", "wait": 0.8, "do": "[tired, fond] Near enough.", "text": "Near enough."},
-   {"id": "end_09", "who": "tully", "wait": 3.0, "text": "Biscuit has gone home. With my left wrench."},
-   {"id": "end_10", "who": "marlow", "wait": 0.8, "text": "I'll buy you another.", "do": "[fond] I'll buy you another."},
+   {"id": "end_09", "who": "tully", "wait": 3.0, "text": "All five aboard. Biscuit has gone home. With my left wrench."},
+   {"id": "end_10", "who": "marlow", "wait": 0.8, "text": "I saw you hand it over.", "do": "[fond, just between them] I saw you hand it over."},
    {"id": "end_03", "who": "tully", "wait": 0.8, "text": "What do we tell Halden?"},
    {"id": "end_04", "who": "marlow", "wait": 1.4, "text": "Tell them the station's lost."},
-   {"id": "end_11", "who": "lamb", "wait": 0.8, "text": "There's a form for that."},
    {"id": "end_05", "who": "tully", "wait": 0.8, "text": "And the island?"},
    {"id": "end_06", "who": "marlow", "wait": 1.6, "do": "[smiling] Also lost.", "text": "Also lost."},
    {"id": "end_07", "who": "call", "wait": 7.0, "do": "Thank you…", "text": "Thank you."},
@@ -193,7 +195,7 @@
      {"id": "olw_07", "who": "olwen", "wait": 0.6, "text": "You've brought sand in. Where in God's name did you find sand?"}
     ],
     [
-     {"id": "olw_08", "who": "olwen", "wait": 0.6, "text": "There's a mug with your name on. I'd run out of paint, so it says Mar."}
+     {"id": "olw_08", "who": "olwen", "wait": 0.6, "text": "Your mug's the one that says Mar. Ran out of paint."}
     ]
    ],
    "k3": [
@@ -207,18 +209,18 @@
    "camp": [
     [
      {"id": "olw_11", "who": "olwen", "wait": 0.6, "text": "What's that?"},
-     {"id": "olw_12", "who": "marlow", "wait": 0.6, "text": "It's a warden. A small one."},
-     {"id": "olw_13", "who": "olwen", "wait": 0.6, "text": "Well, it's had nine biscuits. So that's its name."}
+     {"id": "olw_12", "who": "marlow", "wait": 0.6, "text": "Biscuit."},
+     {"id": "olw_13", "who": "olwen", "wait": 0.6, "text": "It's had nine. What's it called?"}
     ],
     [
-     {"id": "olw_14", "who": "olwen", "wait": 0.6, "text": "Two years I've cooked on this poor creature's back. Nobody ever thought to ask if it was hungry."}
+     {"id": "olw_14", "who": "olwen", "wait": 0.6, "text": "All those dinners I've cooked on her back. Never once asked if she was hungry."}
     ]
    ]
   },
   "kit": {
    "k1": [
     [
-     {"id": "kit_01", "who": "kit", "wait": 0.6, "text": "That thump? Secret railway. Every nine seconds. That's your express service."},
+     {"id": "kit_01", "who": "kit", "wait": 0.6, "text": "That thump? Secret railway. Trains every nine seconds."},
      {"id": "kit_02", "who": "marlow", "wait": 0.6, "text": "Where does it go?"},
      {"id": "kit_03", "who": "kit", "wait": 0.6, "text": "Well, that's the secret."}
     ]
@@ -226,21 +228,21 @@
    "k2": [
     [
      {"id": "kit_04", "who": "kit", "wait": 0.6, "text": "Forget the railway. It's a clock. A really, really big one."},
-     {"id": "kit_05", "who": "tully", "wait": 0.6, "text": "Then it has been nine seconds past for five months."},
+     {"id": "kit_05", "who": "tully", "wait": 0.6, "text": "Then a minute takes nine minutes."},
      {"id": "kit_06", "who": "kit", "wait": 0.6, "text": "I didn't say it was a good clock."}
     ]
    ],
    "k3": [
     [
-     {"id": "kit_07", "who": "kit", "wait": 0.6, "text": "Waterwheel. Final answer. Don't ask me where the water is."}
+     {"id": "kit_07", "who": "kit", "wait": 0.6, "text": "Waterwheel. I've worked out the diameter."}
     ],
     [
-     {"id": "kit_08", "who": "kit", "wait": 0.6, "text": "I did have one other idea. Olwen told me to go and lie down."}
+     {"id": "kit_08", "who": "kit", "wait": 0.6, "text": "I've drawn it to scale. It goes right through the canteen."}
     ]
    ],
    "camp": [
     [
-     {"id": "kit_09", "who": "kit", "wait": 0.6, "text": "I'd like it noted that I was going to say animal next."},
+     {"id": "kit_09", "who": "kit", "wait": 0.6, "text": "I was just about to say animal."},
      {"id": "kit_10", "who": "marlow", "wait": 0.6, "text": "Were you?"},
      {"id": "kit_11", "who": "kit", "wait": 1.2, "text": "No."}
     ]
@@ -258,11 +260,14 @@
    "k2": [
     [
      {"id": "lam_03", "who": "lamb", "wait": 0.6, "text": "You went to the Heights? Did you keep the receipt?"}
+    ],
+    [
+     {"id": "lam_09", "who": "lamb", "wait": 0.6, "text": "Under clause nine, any employee who is eaten may carry over their unused leave."}
     ]
    ],
    "k3": [
     [
-     {"id": "lam_04", "who": "lamb", "wait": 0.6, "text": "Under clause nine, any employee who is eaten may carry over their unused leave."}
+     {"id": "lam_04", "who": "lamb", "wait": 0.6, "text": "I've carried everyone's leave over. I'm not strictly allowed to."}
     ],
     [
      {"id": "lam_05", "who": "lamb", "wait": 0.6, "text": "I've still got everyone's holiday requests. I haven't liked to throw them away.", "do": "[quietly] I've still got everyone's holiday requests. I haven't liked to throw them away."}
@@ -279,7 +284,7 @@
   "dobbs": {
    "found": [
     [
-     {"id": "dob_01", "who": "dobbs", "wait": 0.6, "text": "I say! Could you pull that lever? I've been up here since August.", "do": "[calling down from a height, cheerful] I say! Could you pull that lever? I've been up here since August."}
+     {"id": "dob_01", "who": "dobbs", "wait": 0.6, "text": "I say! Could you pull that lever? I think I've had my money's worth.", "do": "[calling down, cheerfully] I say! Could you pull that lever? I think I've had my money's worth."}
     ]
    ],
    "k2": [
@@ -289,12 +294,12 @@
    ],
    "k3": [
     [
-     {"id": "dob_03", "who": "dobbs", "wait": 0.6, "text": "She said hello today. First time. I was so pleased I put the kettle on."}
+     {"id": "dob_03", "who": "dobbs", "wait": 0.6, "text": "I tell her when I'm off to put the kettle on. And when I'm back."}
     ]
    ],
    "camp": [
     [
-     {"id": "dob_04", "who": "dobbs", "wait": 0.6, "text": "All those months, I was talking to her. I told her about my knees."},
+     {"id": "dob_04", "who": "dobbs", "wait": 0.6, "text": "All those months, I was talking to her. I told her about my bad knee."},
      {"id": "dob_05", "who": "marlow", "wait": 0.6, "text": "What did she say?"},
      {"id": "dob_06", "who": "dobbs", "wait": 0.6, "text": "She said please. I thought she wanted to hear about the other one."}
     ]
@@ -308,15 +313,19 @@
    ],
    "k3": [
     [
-     {"id": "ans_02", "who": "anselm", "wait": 0.6, "text": "I'm knitting you a hat. Don't rush me."}
+     {"id": "ans_02", "who": "anselm", "wait": 0.6, "text": "I'm knitting you a hat. How far down do your ears go?"}
     ],
     [
-     {"id": "ans_03", "who": "anselm", "wait": 0.6, "text": "I drilled the east spur. The whole place shook. I said sorry to the wall. The lads laughed."}
+     {"id": "ans_03", "who": "anselm", "wait": 0.6, "text": "I drilled the east spur. The whole place shook. I kept drilling."}
+    ],
+    [
+     {"id": "ans_06", "who": "lamb", "wait": 0.6, "text": "I only put in for one sock."},
+     {"id": "ans_07", "who": "anselm", "wait": 0.6, "text": "What'll you wear when it's in the wash?"}
     ]
    ],
    "camp": [
     [
-     {"id": "ans_04", "who": "anselm", "wait": 0.6, "text": "I said sorry again. Properly, this time.", "do": "[softly] I said sorry again. Properly, this time."}
+     {"id": "ans_04", "who": "anselm", "wait": 0.6, "text": "I told her it was me. The east spur. I said I was sorry.", "do": "[softly] I told her it was me. The east spur. I said I was sorry."}
     ],
     [
      {"id": "ans_05", "who": "anselm", "wait": 0.6, "text": "I've started a scarf for the little one. It's mostly neck."}
@@ -326,7 +335,7 @@
   "jukebox": {
    "k1": [
     [
-     {"id": "juk_01", "who": "tully", "wait": 0.6, "text": "That machine took my coin. It was not a coin. It was part of me."}
+     {"id": "juk_01", "who": "tully", "wait": 0.6, "text": "The jukebox took a washer. I was using it."}
     ]
    ],
    "k2": [
@@ -336,7 +345,7 @@
    ],
    "k3": [
     [
-     {"id": "juk_03", "who": "tully", "wait": 0.6, "text": "We have reached an understanding. It plays, and I leave the room."}
+     {"id": "juk_03", "who": "tully", "wait": 0.6, "text": "Olwen asked for one. I am learning it."}
     ]
    ]
   }
