@@ -2,6 +2,8 @@
 
 run.sh blender preview.py -- fp <id> [clip ...] [--n 12] [--res 480] [--spp 24]   first-person stills and sheets
 run.sh blender preview.py -- orbit <file.glb> <out.jpg> [clip t]                 three-quarter views
+run.sh blender preview.py -- body <id> [clip ...]                                character clip sheets
+run.sh blender preview.py -- board <out.jpg>                                     all pickups on one sheet
 run.sh blender preview.py -- kit <module>[.function] <out.jpg>                   unbaked, for quick modelling
 """
 import json
@@ -211,6 +213,61 @@ def fp(a):
         save(sheet(tiles, 4), f'{out}/{wid}_{c}.jpg')
 
 
+def body(a):
+    """Clip sheets for a standing character: body <id> [clip ...]"""
+    path = os.path.join(MODELS, a[0] + '.glb')
+    arm = load(path)
+    meta = json.load(open(path[:-4] + '.json'))
+    clips = []
+    for x in a[1:]:
+        if x.startswith('--'):
+            break
+        clips.append(x)
+    stage(scale=2.4)
+    for o in bpy.context.scene.objects:
+        if o.type == 'LIGHT':
+            o.location = (o.location.x, -o.location.y + 2.2, o.location.z + .9)
+            o.rotation_euler = (Vector((0, 0, .6)) - o.location).to_track_quat('-Z', 'Y').to_euler()
+    bpy.ops.mesh.primitive_plane_add(size=12)
+    m = bpy.data.materials.new('floor')
+    m.use_nodes = True
+    m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.05, .055, .06, 1)
+    bpy.context.object.data.materials.append(m)
+    c = Vector((0, 0, .60))
+    az, el = map(float, opt(a, '--ang', '58,10').split(','))
+    az, el = math.radians(az), math.radians(el)
+    camera(look(c + Vector((math.cos(az) * math.cos(el), math.sin(az) * math.cos(el), math.sin(el))) * 3.6, c), 26)
+    w, spp, out = opt(a, '--res', 300), opt(a, '--spp', 16), opt(a, '--out', ART)
+    for cl in clips or list(meta['clips']):
+        ln = meta['clips'][cl]['length']
+        n = opt(a, '--n', 12 if ln > .9 else 8)
+        tiles = []
+        for i in range(n):
+            play(arm, cl, ln * 30 * i / (n - 1))
+            tiles.append(pixels(w, w, spp))
+        save(sheet(tiles, 6 if n > 8 else 4), f'{out}/{a[0]}_{cl}.jpg')
+
+
+def board(a):
+    """Every pickup side by side, each scaled to fill its tile."""
+    names = sorted(json.load(open(os.path.join(MODELS, 'pickups.json'))))
+    w, tiles = opt(a, '--res', 360), []
+    for n in names:
+        load(os.path.join(MODELS, f'pickup_{n}.glb'))
+        o = next(x for x in bpy.context.scene.objects if x.type == 'MESH')
+        P = np.array([o.matrix_world @ v.co for v in o.data.vertices])
+        lo, hi = P.min(0), P.max(0)
+        c, r = Vector((lo + hi) / 2), float(np.linalg.norm(hi - lo) / 2)
+        stage(scale=r / .45)
+        for l in bpy.context.scene.objects:
+            if l.type == 'LIGHT':
+                l.location += c
+        d = Vector((-.45, .75, .62)).normalized()
+        camera(look(c + d * r * 1.0 / math.tan(math.radians(14)), c), 28)
+        tiles.append(pixels(w, w * 3 // 4, opt(a, '--spp', 24)))
+    save(sheet(tiles, 5), a[0])
+
+
 def orbit(a):
     path, out = a[0], a[1]
     arm = load(path)
@@ -227,7 +284,7 @@ def kit(a):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     mat.FAST = True
     m, _, f = a[0].partition('.')
-    k = geo.Kit()
+    k = geo.Kit(getattr(m, 'DETAIL', 1.))
     getattr(importlib.import_module(m), f or 'model')(k)
     print('tris', k.tris(), k.report())
     for o in k.parts:
@@ -271,5 +328,5 @@ def around(a, out):
 if __name__ == '__main__':
     a = sys.argv[sys.argv.index('--') + 1:]
     t0 = time.time()
-    {'fp': fp, 'orbit': orbit, 'kit': kit}[a[0]](a[1:])
+    {'fp': fp, 'orbit': orbit, 'kit': kit, 'body': body, 'board': board}[a[0]](a[1:])
     print(f'{time.time() - t0:.0f}s')
