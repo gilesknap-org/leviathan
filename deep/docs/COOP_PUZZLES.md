@@ -122,7 +122,7 @@ Teaches: brace, lower, haul, swing, change places.
 - **Swap.** The main valve is on A's side and its needle is on B's. Now B reads and A turns: "more, more, back a bit".
 - **Failure costs.** A wet, loud ten seconds. At chest height the tunnel dumps by itself and the wheels spring back.
 - **Reset.** The dump, or the drain. Cards, crests and spokes are dealt afresh for each new game, kept in the save, so a walkthrough or a second go does not help.
-- **Not alone, not jammed.** One person can be in one half only; the shutters fall when both halves are occupied and lift when either is empty.
+- **Not alone, not jammed.** The shutters fall when both halves are occupied and lift when either is empty; the wheels are locked until they are down, so one patient person cannot walk round.
 - **Place.** The flooded service tunnel and its control room. **Replaces** the breaker switch of that spur.
 
 ## 3. Live Wire ▶ room 3
@@ -454,7 +454,7 @@ Tide ±1.25 m on 36 s.
 - **Knows / stands.** Two broken paths side by side over a gut full of acid. Each ear moves the *other* path.
 - **Can do.** A has the high fork: strikes, and B's limp bridge stiffens. B has the low: strikes, and A's standing lid lies down flat.
 - **Insight.** **My fork is for your feet.** Everything I can move is on your side.
-- **Complication.** The third pair is crossed: B's way on is a *lid* and A's is a *bridge*. The tools are in the wrong hands, on opposite sides of a gap. The one place the paths touch is behind you, or: strike *together* at the deep ear between, and the chord carries to both.
+- **Complication.** The third pair is crossed: B's way on is a *lid* and A's is a *bridge*. The tools are in the wrong hands, on opposite sides of a gap. The paths all but touch here, for the first time: near enough to lean over and trade forks.
 - **Swap.** Every step. **Failure costs.** The tissue sags under you slowly enough to run back; if not, a warm bath, a sizzle, and your last ear. Five seconds.
 - **Reset.** It lets go by itself after four seconds. **Not alone, not jammed.** From an ear to the far end of the bridge it moves is seven seconds' sprint; the note lasts four. Every ear can be walked back to.
 - **Place.** The breathing hall, on the way to the first node. **Replaces** the first wind jump.
@@ -462,16 +462,20 @@ Tide ±1.25 m on 36 s.
 ## 20. Canon ▶ room 9
 
 ```
-   [ear A] )  v1  )  v2  )  v3  )  v4  ( [ear B]
-      a low note opens each valve one second after the last, travelling
+   (near ear, round a corner)                                   (far ear, shy)
+          low: sends          |v1|  o  |v2|  o  |v3|  o  |v4|      high: calls
+                               ----- an opening travels this way ---->
 ```
 
-- **Knows / stands.** A passage of four valves. A strike at either end sends an *opening* travelling along it, one valve a second. B, in the passage, sees one valve; the striker sees none, but hears each of them answer, further and further off.
+- **Knows / stands.** A passage of four valves, and an opening that travels along it, always the same way, one valve every 1.2 seconds. The low fork at the near ear *sends* one; the
+  high fork at the far ear *calls* one. The striker sees no valve, but hears each of them answer, a step higher every time.
 - **Can do.** The striker launches. The walker walks *with* the opening.
-- **Insight.** **It's a round.** The second voice comes in while the first is still going.
-- **Complication.** To get the *second* person through, the first strikes from the far end, and the openings meet in the middle, where two notes in the same valve shut it. Come in two seconds late and they pass each other between valves.
-- **Swap.** At the middle. **Failure costs.** A valve closes *in front* of you, never on you, and hoots. Six seconds. **Reset:** they close by themselves.
-- **Not alone, not jammed.** A lone striker is one valve behind their own note and cannot catch it, even at a run. There is a listening pocket between every pair of valves with room for one.
+- **Insight.** **It's a round.** The far ear is shy: it only wakes while an opening is already on its way. So to bring the second person through, the first voice sings, runs for the passage, and the second must come in
+  *while the first is still going*, not after it.
+- **Complication.** Too early, and the runner is not there yet. Too late, and the ear has gone back to sleep. The answering valves are the count: come in on the third.
+- **Swap.** Whoever was sent is now the one who calls. Whoever goes first must carry the high fork, which the pair may find out by trying the other way. **Failure costs.** A valve closes *in front* of you, never on you, and hoots.
+  Six seconds. **Reset:** they close by themselves.
+- **Not alone, not jammed.** From the near ear to the first valve is further than the note lasts. There is a pocket between every two valves, and while anyone is in the passage the far ear stays awake for them.
 - **Place.** Between the breathing hall and the canal. **Replaces** the timed breath valves. The four valves are tuned: done right it is the first line of the garden's song.
 
 ## 21. The Nerve
@@ -582,6 +586,16 @@ Nobody can fail here. The puzzles are ways of paying attention together.
 
 ---
 
+# Beside the quiet puzzles
+
+[PUZZLES.md](PUZZLES.md) has twelve calm rooms that one player solves; two may solve them side by side and nothing here replaces them. To keep the two kinds apart:
+
+- **Yellow lamp means safe and unhurried.** Only the quiet rooms and the Garden have one. Nothing in the rooms above does, because steam, acid and tides are not unhurried.
+- **The Lock-keepers and `locks`** share an idea, water moved between shafts. `locks` is a small optional model with a lamp-boat; The Lock-keepers is the way through. If a player meets `locks` first it is a fair hint, so put it before.
+- **Duet and `duet`** are one room. The solo puzzle leaves room for the rest of the phrase; with two players the snails on the two lawns share it out as in entry 23. Its builder owns the room.
+- **The Fever's `rhythm`** slows down as it is answered; Canon has a fixed beat. Keep `rhythm` after Canon.
+- Every note here has a shape and a height as well as a pitch: high is tall and narrow, low is broad and flat, on the frill, on the bracket and in the hands.
+
 # Sequence of the test level
 
 `coop_test` holds rooms 1 to 10 in this order, each ending in a two-hander that is also a checkpoint. Its greybox is plain on purpose. Order of learning: **hold** (1), **tell** (2),
@@ -602,4 +616,44 @@ Nobody can fail here. The puzzles are ways of paying attention together.
 
 # For builders
 
-The reference for placing the pieces, and the list of every text a player reads (all of it draft, for the copy editor), are added here with the pieces.
+Everything is in `deep/game/coop/puzzles/`. Add the node, set what is listed, give it a stable name. Models are stand-ins made in code: put your own meshes where they are and keep the
+moving parts' names. `deep/game/levels/coop_test/room_N.gd` is a worked example of each.
+
+**How the pieces share.** Each extends `CoopPiece`: one plain value is the whole truth. The host changes it (`run`, `act`), every machine shows it (`follow`). It has `save_key`, `save_state` and
+`load_state` like anything persistent. Players' machines never change a piece; they `ask(action, slot, argument)`. Signals such as `thrown` and `opened` fire on every machine.
+
+| Piece | Set | Ask, or listen for |
+| --- | --- | --- |
+| `LineRing` | `kind` anchor or running, `reach`, `needs_flag`. May be a child of anything that moves. | `CoopLine.current.load_on(ring.key())` is 1 while somebody hangs or hauls on it |
+| `PowerSocket` | `live` or `live_flag` | `plugged`, `pulled`; `CoopLine.current.energised()` is who or what is live |
+| `LiveShutter` | `size`, `travel`, `near`, `crank_side` | opens by itself near anything live |
+| `Latch` | `verb`, `hold_time` | `thrown` |
+| `Mover` | `size`, `travel`, `seconds`: gate, hatch, drawbridge | `open()`; `arrived`. Never shuts on anyone |
+| `TwoHander` | `width`, `height`; handles are on its +Z side | `opened` |
+| `CounterLift` | `other` (the skip), `rise`, `deck`, `ring_at` | `ask("dump")`, `ask("fill")`; `arrived` |
+| `Crane` | `half_width`, `length`, `top`, then `add_cab(id, place, turn)` | the hook's running ring is `ring` |
+| `ValveSet` | `length`, `half`; set `sealed` while both halves are occupied | `routed`, `solved` |
+| `Sluice` | `lock_a`, `lock_b`, `bore`, `tide`, `period`, `most`, then `add_paddle(lock, id, place)` | `level(lock)` |
+| `Ear` | `wants` high, low, deep or any; `holds` | `sung(note, slot)`, `note("high")` from 0 to 1 |
+| `TissuePiece` | `kind` bridge or lid, `span`, `width`, `depth`, `ears` | runs along its -Z |
+| `ValveRun` | `valves`, `gap`, then `listen(near, far)` | runs along its -Z |
+| `StepLines` | `wheel_a`, `wheel_b` | `shut`, `burst_` |
+| `FallCatcher` | `size` (hangs below it), `spots` in world space, `hurts` | puts people back on the last spot they stood by |
+| `Handle` | `verb`, `drives` | any `CoopPiece` above it reads `hands(name)` and `stick_of(name)` |
+
+`CoopTools.equip(level, forks)` gives every local player the tools and is only ever called for two. Mark water that shorts the Line with the group `live_water`.
+
+**Distances that keep a gate a gate.** A lone player clears 7 m with a run, a jump and a dash, and gets on to anything up to 3.3 m. So: gaps of 9 m or more, ledges of 3.5 m or more. An ear must be further from the far
+end of what it moves than about 32 m of running, or round a corner with the same effect: four seconds of note, seven metres of reach. The Line reaches 14 m and holds 24.
+
+**Solo.** Every replaced gate keeps its solo version, marked `solo_only`; the co-op pieces are `coop_only`. Nothing here is loaded in a solo game.
+
+## Every text a player reads (draft)
+
+| Where | Text |
+| --- | --- |
+| Handles and switches (after the button) | Plug in · Unplug · Throw latch · Hold: heave · Hold: crank up · Hold: drive · Bring the hook · Hold: work the drain · open this wheel · shut this wheel · Hold: open the main · Hold: close the main · Open the chute · Pull the hopper chain · Hold: send water over · Hold: turn |
+| On the HUD | the distance in metres ("9 m") and the line that is out ("12"); everything else is drawn |
+| Test level only | Two-hander (title) · Get through together (objective) · NO STEP · THANK YOU, BOTH |
+
+There is no text for the Line, the forks or any insight. If players need a sentence, the room is wrong; Kit or the partner may tease, in the level's own dialogue.
