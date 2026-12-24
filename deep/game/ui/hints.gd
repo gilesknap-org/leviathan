@@ -6,6 +6,9 @@ const WALKED := 4.0
 
 var player: Player
 
+## Flags are the host's. What a second player has been told is remembered here.
+static var _told := {}
+
 var _left := 0.0
 # The name of the chapter goes first.
 var _gap := 7.0
@@ -33,10 +36,13 @@ func _process(delta: float) -> void:
 	if _gap > 0.0 or not player.alive or not player.controlled or Story.in_cutscene or Game.in_combat():
 		return
 	_walked += Vector2(player.velocity.x, player.velocity.z).length() * delta
-	if _walked > WALKED and not Game.flag(&"hint_sprint"):
+	if _walked > WALKED and not _knows(&"hint_sprint"):
 		_say(&"hint_sprint", sprint_text(), [&"sprint", &"dash"])
-	elif player.arsenal.owned().size() > 1 and not Game.flag(&"hint_wheel"):
+	elif player.arsenal.owned().size() > 1 and not _knows(&"hint_wheel"):
 		_say(&"hint_wheel", "Tap {weapon_wheel} to switch weapons. Hold to choose.", [&"weapon_wheel"])
+
+static func _knows(flag: StringName) -> bool:
+	return _told.has(flag) if Coop.guest else bool(Game.flag(flag))
 
 static func sprint_text() -> String:
 	if Controls.pad_active and Controls.same_button(&"sprint", &"dash"):
@@ -46,6 +52,8 @@ static func sprint_text() -> String:
 
 func _say(flag: StringName, text: String, about: Array[StringName]) -> void:
 	Game.set_flag(flag)
+	if Coop.guest:
+		_told[flag] = true
 	set_text(text, 23)
 	_about = about
 	_left = SHOWN_FOR
