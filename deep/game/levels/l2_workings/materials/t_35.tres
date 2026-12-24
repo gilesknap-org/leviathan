@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://levels/l2_workings/textures/signs/t_35.webp" id="1_gc4yb"]
+
+[resource]
+albedo_texture = ExtResource("1_gc4yb")
+roughness = 0.5

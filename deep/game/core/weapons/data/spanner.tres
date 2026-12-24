@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://core/weapons/weapon_data.gd" id="1"]
+[ext_resource type="Script" path="res://core/weapons/upgrade_data.gd" id="2"]
+
+[sub_resource type="Resource" id="weighted"]
+script = ExtResource("2")
+id = &"weighted"
+title = "Weighted head"
+text = "Lead in the jaw. Hits half as hard again."
+cost = 3
+multiply = {"damage": 1.5}
+add = {}
+effect = &""
+
+[sub_resource type="Resource" id="long_handle"]
+script = ExtResource("2")
+id = &"long_handle"
+title = "Pipe on the handle"
+text = "More reach, and it swings through two things at once."
+cost = 3
+multiply = {"reach": 1.25}
+add = {"pierce": 1}
+effect = &""
+
+[sub_resource type="Resource" id="shock"]
+script = ExtResource("2")
+id = &"shock"
+title = "Live grip"
+text = "Wired to the lamp battery. Staggers much bigger things."
+cost = 4
+multiply = {"stagger": 2.0}
+add = {}
+effect = &"shock"
+
+[resource]
+script = ExtResource("1")
+id = &"spanner"
+title = "Spanner"
+blurb = "Forty centimetres of chrome vanadium. Never jams."
+kind = 0
+slot = 1
+damage = 24.0
+hit_kind = &"melee"
+reach = 2.2
+stagger = 42.0
+force = 7.0
+interval = 0.52
+draw_time = 0.25
+noise = 7.0
+magazine = 0
+shake = 0.2
+hit_stop = 0.055
+rumble_weak = 0.4
+rumble_strong = 0.75
+rumble_time = 0.1
+upgrades = Array[ExtResource("2")]([SubResource("weighted"), SubResource("long_handle"), SubResource("shock")])
+autoaim = 6.0
+magnetism = 10.0
+assist_range = 4.0

@@ -1,0 +1,208 @@
+extends Node
+# Player preferences: video, audio, controls, accessibility. Stored in user://settings.cfg.
+
+signal changed(key: StringName)
+signal device_changed
+
+const PATH := "user://settings.cfg"
+const DEFAULTS := {
+	quality = 2, sdfgi = true, volumetrics = true, ssr = true, ssao = true, ssil = false, glow = true,
+	shadows = 2, scale = 1.0, antialiasing = 2, vsync = true, fullscreen = true, fps_limit = 0,
+	fov = 95.0, brightness = 1.0,
+	volume_master = 0.9, volume_music = 0.7, volume_sfx = 0.9, volume_voice = 1.0, volume_ambience = 0.85,
+	mouse_sensitivity = 1.0, aim_sensitivity = 0.8, pad_sensitivity_x = 1.0, pad_sensitivity_y = 0.8,
+	invert_y = false, pad_curve = 1.8, dead_zone = 0.12, outer_zone = 0.04,
+	aim_assist = 1.0, rumble = 1.0,
+	toggle_crouch = false, toggle_sprint = false, toggle_aim = false,
+	subtitles = true, subtitle_size = 1.0, reduce_motion = false, shake = 1.0, colour_safe = false,
+	head_bob = 1.0,
+	bindings = {}, pad_layout = 0,
+}
+# Low, Medium, High, Ultra.
+const PRESETS: Array[Dictionary] = [
+	{sdfgi = false, volumetrics = false, ssr = false, ssao = false, ssil = false, glow = true, shadows = 0, scale = 0.75, antialiasing = 1},
+	{sdfgi = false, volumetrics = true, ssr = false, ssao = true, ssil = false, glow = true, shadows = 1, scale = 0.85, antialiasing = 1},
+	{sdfgi = true, volumetrics = true, ssr = true, ssao = true, ssil = false, glow = true, shadows = 2, scale = 1.0, antialiasing = 2},
+	{sdfgi = true, volumetrics = true, ssr = true, ssao = true, ssil = true, glow = true, shadows = 3, scale = 1.0, antialiasing = 3},
+]
+const BUSES: Array[StringName] = [&"Music", &"Sfx", &"Voice", &"Ambience", &"UI"]
+
+var values := DEFAULTS.duplicate(true)
+## Tests and bots set this so nothing touches the player's files.
+var volatile := false
+var _authored := {}
+var _lowpass: AudioEffectLowPassFilter
+
+func _init() -> void:
+	_make_buses()
+	_read()
+	Controls.pad_layout = int(num(&"pad_layout"))
+	Controls.install(values.bindings)
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	volatile = volatile or DisplayServer.get_name() == "headless" or OS.has_feature("deep_test")
+	apply_all()
+
+func _input(event: InputEvent) -> void:
+	if Controls.note_device(event):
+		device_changed.emit()
+
+func num(key: StringName) -> float:
+	return float(values[key])
+
+func on(key: StringName) -> bool:
+	return bool(values[key])
+
+func put(key: StringName, value: Variant) -> void:
+	values[key] = value
+	if key == &"quality":
+		for k: String in PRESETS[int(value)]:
+			values[k] = PRESETS[int(value)][k]
+	if key == &"pad_layout":
+		# A new layout starts clean, or old changes would leave two moves on one button.
+		for bound: String in values.bindings.keys():
+			if bound.ends_with("/1"):
+				values.bindings.erase(bound)
+		Controls.pad_layout = int(value)
+		Controls.install(values.bindings)
+	_apply(key)
+	changed.emit(key)
+	save()
+
+func bind(action: StringName, device: int, codes: Array) -> void:
+	values.bindings["%s/%d" % [action, device]] = codes
+	Controls.install(values.bindings)
+	changed.emit(&"bindings")
+	save()
+
+func reset_bindings() -> void:
+	values.bindings = {}
+	Controls.install({})
+	changed.emit(&"bindings")
+	save()
+
+func save() -> void:
+	if volatile:
+		return
+	var file := ConfigFile.new()
+	for key: String in values:
+		file.set_value("settings", key, values[key])
+	file.save(PATH)
+
+func _read() -> void:
+	var file := ConfigFile.new()
+	if file.load(PATH) != OK:
+		return
+	for key: String in DEFAULTS:
+		var value: Variant = file.get_value("settings", key, DEFAULTS[key])
+		# A number saved as another number type is fine; anything else is ignored.
+		var numeric := (value is float or value is int) and (DEFAULTS[key] is float or DEFAULTS[key] is int)
+		if typeof(value) == typeof(DEFAULTS[key]) or numeric:
+			values[key] = value
+
+func _make_buses() -> void:
+	for bus in BUSES:
+		if AudioServer.get_bus_index(bus) < 0:
+			AudioServer.add_bus()
+			AudioServer.set_bus_name(AudioServer.bus_count - 1, bus)
+	_lowpass = AudioEffectLowPassFilter.new()
+	_lowpass.cutoff_hz = 20000.0
+	AudioServer.add_bus_effect(AudioServer.get_bus_index(&"Sfx"), _lowpass)
+
+## 0 = normal hearing, 1 = nearly gone. Used for low health and blasts.
+func muffle(amount: float) -> void:
+	_lowpass.cutoff_hz = lerpf(20000.0, 700.0, pow(clampf(amount, 0.0, 1.0), 0.4))
+
+func apply_all() -> void:
+	for key: String in DEFAULTS:
+		if key != "quality":
+			_apply(StringName(key))
+
+func _apply(key: StringName) -> void:
+	if key.begins_with("volume_"):
+		var bus: String = key.trim_prefix("volume_").capitalize()
+		var level := num(key)
+		AudioServer.set_bus_volume_linear(AudioServer.get_bus_index(bus), level * level)
+		if key == &"volume_sfx":
+			AudioServer.set_bus_volume_linear(AudioServer.get_bus_index(&"UI"), level * level)
+		return
+	if DisplayServer.get_name() == "headless":
+		return
+	match key:
+		&"vsync":
+			DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if on(key) else DisplayServer.VSYNC_DISABLED)
+		&"fullscreen":
+			if not OS.has_feature("editor") or on(key):
+				_apply_window()
+		&"fps_limit":
+			Engine.max_fps = int(num(key))
+		&"scale", &"antialiasing", &"shadows", &"quality":
+			_apply_viewport()
+	if key in [&"quality", &"sdfgi", &"volumetrics", &"ssr", &"ssao", &"ssil", &"glow", &"brightness"]:
+		for env: Environment in _authored.keys():
+			apply_environment(env)
+
+func _apply_window() -> void:
+	if OS.get_cmdline_args().has("--resolution") or OS.get_cmdline_args().has("--script"):
+		return
+	var want := DisplayServer.WINDOW_MODE_FULLSCREEN if on(&"fullscreen") else DisplayServer.WINDOW_MODE_WINDOWED
+	if DisplayServer.window_get_mode() != want:
+		DisplayServer.window_set_mode(want)
+
+func _apply_viewport() -> void:
+	var view := get_viewport()
+	if not view:
+		return
+	var scale := num(&"scale")
+	view.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2 if scale < 0.99 else Viewport.SCALING_3D_MODE_BILINEAR
+	view.scaling_3d_scale = scale
+	var aa := int(num(&"antialiasing"))
+	view.use_taa = false
+	view.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED if aa == 0 or scale < 0.99 else \
+		(Viewport.SCREEN_SPACE_AA_FXAA if aa == 1 else Viewport.SCREEN_SPACE_AA_SMAA)
+	view.msaa_3d = Viewport.MSAA_2X if aa >= 3 else Viewport.MSAA_DISABLED
+	var level := int(num(&"shadows"))
+	var atlas: int = [2048, 4096, 4096, 8192][level]
+	view.positional_shadow_atlas_size = atlas
+	RenderingServer.directional_shadow_atlas_set_size(atlas, true)
+	var filter: int = [0, 2, 3, 4][level]
+	RenderingServer.positional_soft_shadow_filter_set_quality(filter as RenderingServer.ShadowQuality)
+	RenderingServer.directional_soft_shadow_filter_set_quality(filter as RenderingServer.ShadowQuality)
+
+## Apply quality to an authored Environment. Effects the artist left off stay off.
+## Levels call this for their WorldEnvironment; call it again when swapping environments.
+func apply_environment(env: Environment) -> void:
+	if not env:
+		return
+	if not _authored.has(env):
+		_authored[env] = {
+			sdfgi = env.sdfgi_enabled, volumetrics = env.volumetric_fog_enabled, ssr = env.ssr_enabled,
+			ssao = env.ssao_enabled, ssil = env.ssil_enabled, glow = env.glow_enabled,
+			fog = env.fog_enabled, ambient = env.ambient_light_energy, adjust = env.adjustment_brightness,
+		}
+	var was: Dictionary = _authored[env]
+	env.sdfgi_enabled = was.sdfgi and on(&"sdfgi")
+	env.volumetric_fog_enabled = was.volumetrics and on(&"volumetrics")
+	env.ssr_enabled = was.ssr and on(&"ssr")
+	env.ssao_enabled = was.ssao and on(&"ssao")
+	env.ssil_enabled = was.ssao and on(&"ssil")
+	env.glow_enabled = was.glow and on(&"glow")
+	# Without global illumination dark rooms would go black, so lift the ambient a little.
+	env.ambient_light_energy = was.ambient * (1.6 if was.sdfgi and not env.sdfgi_enabled else 1.0)
+	env.adjustment_enabled = env.adjustment_enabled or num(&"brightness") != 1.0
+	env.adjustment_brightness = was.adjust * num(&"brightness")
+
+func forget_environments() -> void:
+	_authored.clear()
+
+## Vertical degrees from the 16:9 horizontal setting.
+func vertical_fov() -> float:
+	return rad_to_deg(2.0 * atan(tan(deg_to_rad(num(&"fov")) * 0.5) * 9.0 / 16.0))
+
+## amounts 0..1. Patterns live with the things that cause them.
+func rumble(weak: float, strong: float, time: float) -> void:
+	var gain := num(&"rumble")
+	if gain <= 0.0 or not Controls.pad_active:
+		return
+	Input.start_joy_vibration(Controls.pad_id, clampf(weak * gain, 0, 1), clampf(strong * gain, 0, 1), time)

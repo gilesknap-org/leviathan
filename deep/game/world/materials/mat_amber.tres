@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/amber.gdshader" id="1_510gu"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="2_dhgwk"]
+
+[resource]
+resource_name = "mat_amber"
+render_priority = 0
+shader = ExtResource("1_510gu")
+shader_parameter/noise = ExtResource("2_dhgwk")
+shader_parameter/deep = null
+shader_parameter/bright = null
+shader_parameter/energy = null

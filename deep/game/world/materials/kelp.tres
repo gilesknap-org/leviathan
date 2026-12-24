@@ -1,0 +1,23 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/flesh.gdshader" id="1_2n0ht"]
+[ext_resource type="Texture2D" path="res://world/textures/flesh/albedo.webp" id="2_2ccgk"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_4i5i1"]
+[ext_resource type="Texture2D" path="res://world/textures/flesh/nrh.webp" id="4_r8er2"]
+
+[resource]
+resource_name = "kelp"
+render_priority = 0
+shader = ExtResource("1_2n0ht")
+shader_parameter/albedo_map = ExtResource("2_2ccgk")
+shader_parameter/nrh_map = ExtResource("4_r8er2")
+shader_parameter/noise = ExtResource("3_4i5i1")
+shader_parameter/tint = Color(0.17254902, 0.22745098, 0.13333334, 1)
+shader_parameter/albedo_mix = 0.3
+shader_parameter/scale = 2.0
+shader_parameter/relief = null
+shader_parameter/roughness = 0.3
+shader_parameter/translucency = 0.4
+shader_parameter/glow = null
+shader_parameter/glow_energy = null
+shader_parameter/swell = 0.0

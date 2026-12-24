@@ -1,0 +1,25 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/kit.gdshader" id="1_je1mh"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_rust/albedo.jpg" id="2_0npu8"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_rsk3l"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_rust/normal.jpg" id="4_q8tbs"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_rust/orm.jpg" id="5_n25ae"]
+
+[resource]
+resource_name = "mat_rust"
+render_priority = 0
+shader = ExtResource("1_je1mh")
+shader_parameter/albedo_map = ExtResource("2_0npu8")
+shader_parameter/normal_map = ExtResource("4_q8tbs")
+shader_parameter/orm_map = ExtResource("5_n25ae")
+shader_parameter/noise = ExtResource("3_rsk3l")
+shader_parameter/paint = null
+shader_parameter/mean = null
+shader_parameter/repaint = null
+shader_parameter/brightness = null
+shader_parameter/wear = 0.3
+shader_parameter/grime = null
+shader_parameter/streaks = null
+shader_parameter/wetness = null
+shader_parameter/bare_color = null

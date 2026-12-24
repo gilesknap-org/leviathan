@@ -1,0 +1,49 @@
+class_name PauseMenu extends Screen
+
+func _build() -> void:
+	backdrop()
+	var menu := column()
+	menu.set_anchors_and_offsets_preset(PRESET_LEFT_WIDE)
+	menu.offset_left = 120
+	menu.offset_right = 640
+	menu.offset_top = 150
+	add_child(menu)
+	var level := Game.level as Level
+	menu.add_child(heading(Game.title(), level.title if level else "Paused"))
+	menu.add_child(space(46))
+	menu.add_child(button("Resume", close))
+	menu.add_child(button("Journal", func() -> void: push(JournalScreen.new())))
+	menu.add_child(button("Settings", func() -> void: push(SettingsScreen.new())))
+	menu.add_child(button("Load last checkpoint", func() -> void:
+		confirm("Go back to the last checkpoint? Anything since then is lost.", "Go back", _reload)))
+	menu.add_child(button("Leave to title", func() -> void:
+		confirm("Leave for the title screen? You keep everything up to the last checkpoint.", "Leave", _leave)))
+	var side := column(26)
+	side.set_anchors_and_offsets_preset(PRESET_RIGHT_WIDE)
+	side.offset_left = -560
+	side.offset_right = -120
+	side.offset_top = 160
+	add_child(side)
+	if Game.objective:
+		var box := column(6)
+		box.add_child(Look.label("OBJECTIVE", 15, Look.AMBER, &"SemiBold", 3))
+		var l := Look.label(Game.objective, 27)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		box.add_child(l)
+		side.add_child(box)
+	var facts := column(6)
+	facts.add_child(Look.label("SO FAR", 15, Look.AMBER, &"SemiBold", 3))
+	if level:
+		var s := level.secrets()
+		if s.y > 0:
+			facts.add_child(Look.label("%d of %d hidden places here" % [s.x, s.y], 22, Look.DIM))
+	facts.add_child(Look.label("%s in the dark, on %s" % [clock(Game.seconds), Tuning.NAMES[Game.difficulty]], 22, Look.DIM))
+	side.add_child(facts)
+
+func _reload() -> void:
+	close()
+	Game.retry()
+
+func _leave() -> void:
+	close()
+	Game.to_title()

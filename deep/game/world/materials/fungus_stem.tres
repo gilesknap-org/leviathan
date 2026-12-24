@@ -1,0 +1,23 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/flesh.gdshader" id="1_mkj0x"]
+[ext_resource type="Texture2D" path="res://world/textures/flesh/albedo.webp" id="2_02pdv"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_y17pc"]
+[ext_resource type="Texture2D" path="res://world/textures/flesh/nrh.webp" id="4_5up5y"]
+
+[resource]
+resource_name = "fungus_stem"
+render_priority = 0
+shader = ExtResource("1_mkj0x")
+shader_parameter/albedo_map = ExtResource("2_02pdv")
+shader_parameter/nrh_map = ExtResource("4_5up5y")
+shader_parameter/noise = ExtResource("3_y17pc")
+shader_parameter/tint = Color(0.54901963, 0.5803922, 0.5176471, 1)
+shader_parameter/albedo_mix = 0.0
+shader_parameter/scale = null
+shader_parameter/relief = null
+shader_parameter/roughness = null
+shader_parameter/translucency = 0.9
+shader_parameter/glow = Color(0.21960784, 0.78431374, 0.627451, 1)
+shader_parameter/glow_energy = 0.02
+shader_parameter/swell = 0.0

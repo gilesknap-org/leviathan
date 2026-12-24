@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://core/weapons/weapon_data.gd" id="1"]
+[ext_resource type="Script" path="res://core/weapons/upgrade_data.gd" id="2"]
+
+[sub_resource type="Resource" id="long_burn"]
+script = ExtResource("2")
+id = &"long_burn"
+title = "Long burn"
+text = "Burns for half as long again."
+cost = 2
+multiply = {"vent_time": 1.5}
+add = {}
+effect = &""
+
+[sub_resource type="Resource" id="magnesium"]
+script = ExtResource("2")
+id = &"magnesium"
+title = "Magnesium"
+text = "A wider ring of light."
+cost = 3
+multiply = {"reach": 1.4}
+add = {}
+effect = &""
+
+[sub_resource type="Resource" id="incendiary"]
+script = ExtResource("2")
+id = &"incendiary"
+title = "Incendiary"
+text = "Sets fire to whatever stands over it."
+cost = 4
+multiply = {}
+add = {}
+effect = &"incendiary"
+
+[resource]
+script = ExtResource("1")
+id = &"flare"
+title = "Flares"
+blurb = "Small things will not enter the light."
+kind = 3
+slot = 0
+damage = 0.0
+hit_kind = &"fire"
+reach = 5.5
+interval = 0.7
+noise = 6.0
+magazine = 0
+draw_time = 0.2
+vent_time = 20.0
+upgrades = Array[ExtResource("2")]([SubResource("long_burn"), SubResource("magnesium"), SubResource("incendiary")])

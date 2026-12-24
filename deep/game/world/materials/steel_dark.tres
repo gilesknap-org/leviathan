@@ -1,0 +1,33 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_nxp4g"]
+[ext_resource type="Texture2D" path="res://world/textures/metal/albedo.webp" id="2_ccwlo"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_vu2i7"]
+[ext_resource type="Texture2D" path="res://world/textures/metal/nrh.webp" id="4_ra582"]
+
+[resource]
+resource_name = "steel_dark"
+render_priority = 0
+shader = ExtResource("1_nxp4g")
+shader_parameter/albedo_map = ExtResource("2_ccwlo")
+shader_parameter/nrh_map = ExtResource("4_ra582")
+shader_parameter/noise = ExtResource("3_vu2i7")
+shader_parameter/tint = Color(0.25490198, 0.2784314, 0.2901961, 1)
+shader_parameter/albedo_mix = null
+shader_parameter/scale = null
+shader_parameter/relief = 0.4
+shader_parameter/metallic = 0.8
+shader_parameter/roughness = 0.5
+shader_parameter/rough_map = null
+shader_parameter/wear = null
+shader_parameter/under = null
+shader_parameter/under_metal = null
+shader_parameter/chips = 0.12
+shader_parameter/grime = null
+shader_parameter/grime_color = null
+shader_parameter/streaks = null
+shader_parameter/wetness = null
+shader_parameter/tile = null
+shader_parameter/grout = null
+shader_parameter/local_space = null
+shader_parameter/no_colors = null

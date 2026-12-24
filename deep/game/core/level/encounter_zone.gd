@@ -1,0 +1,240 @@
+class_name EncounterZone extends TriggerVolume
+# A fight. Marker3D or SpawnPoint children are entrances; Enemy children are residents, already
+# there. Waves are text: "skitter*3, host". Complete when everything is dead.
+
+signal started
+signal wave_started(index: int)
+signal completed
+
+enum Trigger { ON_ENTER, ON_FLAG, MANUAL }
+
+@export var waves: PackedStringArray = []
+@export var trigger := Trigger.ON_ENTER
+@export var start_flag := &""
+## The next wave comes when this many are left alive...
+@export var next_when_left := 1
+## ...after this many seconds.
+@export var wave_delay := 2.5
+## Seconds between arrivals within a wave.
+@export var arrival_gap := 0.7
+## Doors shut and locked until the fight is over.
+@export var lock_doors: Array[Door] = []
+## Closest an entrance may be to the player.
+@export var min_distance := 7.0
+## Residents attack as soon as the zone is entered.
+@export var wake_residents := false
+## New arrivals know where the player is.
+@export var hunting := true
+@export var flag_on_complete := &""
+@export var direct_on_complete := &""
+@export var objective_on_complete := ""
+## Extra waves only on Nightmare.
+@export var nightmare_waves: PackedStringArray = []
+
+var running := false
+var done := false
+var wave := -1
+
+var _alive: Array[Enemy] = []
+var _pending := 0
+var _waiting := false
+var _last_spawn: Node3D
+
+func _ready() -> void:
+	add_to_group(&"persistent")
+	add_to_group(&"encounter")
+	for child in get_children():
+		if child is Enemy:
+			_adopt(child)
+	Game.flag_changed.connect(_on_flag)
+
+func save_key() -> String:
+	return Persistent.key(self)
+
+func save_state() -> Variant:
+	return true if done else null
+
+func load_state(_value: Variant) -> void:
+	done = true
+	for e in _alive:
+		e.queue_free()
+	_alive.clear()
+
+func _on_flag(id: StringName, value: Variant) -> void:
+	if trigger == Trigger.ON_FLAG and id == start_flag and value:
+		start()
+
+func _entered(_player: Player) -> void:
+	if trigger == Trigger.ON_ENTER:
+		start()
+
+func start() -> void:
+	if running or done:
+		return
+	running = true
+	for door in lock_doors:
+		if door:
+			door.seal(true)
+	if wake_residents:
+		for e in _alive:
+			_point_at_player(e, randf_range(0.0, 0.8))
+	started.emit()
+	if waves:
+		_next_wave(0.3)
+	else:
+		_check()
+
+func remaining() -> int:
+	return _alive.size() + _pending
+
+func _adopt(e: Enemy) -> void:
+	_alive.append(e)
+	e.died.connect(_on_died)
+	e.alerted.connect(func(_who: Enemy) -> void: start())
+	if e.has_signal(&"released"):
+		e.connect(&"released", _on_released)
+	if e is Boss:
+		(e as Boss).wants_help.connect(_on_help)
+	e.tree_exited.connect(_on_gone.bind(e))
+
+## A boss calling for more.
+func _on_help(id: StringName, count: int) -> void:
+	_pending += count
+	for i in count:
+		await _bring(id)
+		_pending -= 1
+
+func _on_released(young: Enemy) -> void:
+	if done:
+		return
+	_adopt(young)
+
+func _on_died(e: Enemy) -> void:
+	_alive.erase(e)
+	# A host may still let something out; wait to be sure.
+	if e.has_signal(&"released"):
+		_pending += 1
+		await get_tree().create_timer(1.3, false).timeout
+		_pending -= 1
+	_check()
+
+func _on_gone(e: Enemy) -> void:
+	if e in _alive and is_inside_tree():
+		_alive.erase(e)
+		_check()
+
+func _all_waves() -> PackedStringArray:
+	return waves + nightmare_waves if Game.difficulty == Tuning.NIGHTMARE else waves
+
+func _check() -> void:
+	if done or not running or _waiting or not is_inside_tree():
+		return
+	var list := _all_waves()
+	if wave + 1 < list.size():
+		if remaining() <= next_when_left:
+			_next_wave(wave_delay)
+	elif remaining() == 0:
+		_complete()
+
+func _next_wave(delay: float) -> void:
+	_waiting = true
+	await get_tree().create_timer(delay, false).timeout
+	_waiting = false
+	wave += 1
+	wave_started.emit(wave)
+	var ids := parse(_all_waves()[wave])
+	_pending += ids.size()
+	for id in ids:
+		if not is_inside_tree():
+			return
+		await _bring(id)
+		_pending -= 1
+		await get_tree().create_timer(arrival_gap * randf_range(0.6, 1.3), false).timeout
+	_check()
+
+## "skitter*3, host" -> [skitter, skitter, skitter, host]
+static func parse(text: String) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for item in text.split(",", false):
+		var bits := item.strip_edges().split("*")
+		for i in maxi(1, int(bits[1]) if bits.size() > 1 else 1):
+			out.append(StringName(bits[0].strip_edges()))
+	return out
+
+func _bring(id: StringName) -> void:
+	var path := "res://enemies/%s.tscn" % id
+	if not ResourceLoader.exists(path):
+		push_warning("%s: no enemy '%s'" % [name, id])
+		return
+	var spot := _entrance(id)
+	var cue: StringName = spot.cue if spot is SpawnPoint else &"spawn_scrape"
+	Sfx.play(cue, spot.global_position, 3.0)
+	await get_tree().create_timer(0.55, false).timeout
+	if not is_inside_tree():
+		return
+	var e: Enemy = (load(path) as PackedScene).instantiate()
+	add_child(e)
+	e.global_position = spot.global_position + Vector3(randf_range(-0.4, 0.4), 0.05, randf_range(-0.4, 0.4)) * (0.0 if spot is SpawnPoint and spot.on_surface else 1.0)
+	e.rotation = Vector3(0, spot.global_rotation.y, 0)
+	if spot is SpawnPoint and spot.on_surface and e.has_method(&"mount"):
+		e.call(&"mount", spot.global_position, spot.global_basis.y.normalized())
+	e.reset_physics_interpolation()
+	_adopt(e)
+	e.model.play(&"spawn")
+	if hunting:
+		_point_at_player(e, 0.25)
+
+func _point_at_player(e: Enemy, delay: float) -> void:
+	var players := get_tree().get_nodes_in_group(&"player")
+	if players:
+		e.told((players[0] as Node3D).global_position, delay)
+
+func _entrance(id: StringName) -> Node3D:
+	var options: Array[Node3D] = []
+	for child in find_children("*", "Marker3D", true, false):
+		if not child is SpawnPoint or (child as SpawnPoint).allows(id):
+			options.append(child)
+	if options.is_empty():
+		push_warning("%s has no entrance for '%s'" % [name, id])
+		return self
+	var camera := get_viewport().get_camera_3d()
+	var best := options[0]
+	var top := -INF
+	for o in options:
+		var score := randf() * 3.0
+		if camera:
+			var gap := camera.global_position.distance_to(o.global_position)
+			score -= clampf(gap - 25.0, 0.0, 40.0) * 0.2
+			if gap < min_distance:
+				score -= 20.0
+			if _seen(camera, o.global_position):
+				score -= 30.0 - minf(gap, 20.0) * 0.5
+		if o == _last_spawn:
+			score -= 4.0
+		if score > top:
+			top = score
+			best = o
+	_last_spawn = best
+	return best
+
+static func _seen(camera: Camera3D, at: Vector3) -> bool:
+	var chest := at + Vector3.UP
+	if not camera.is_position_in_frustum(chest):
+		return false
+	var ray := PhysicsRayQueryParameters3D.create(camera.global_position, chest, Layers.WORLD)
+	return camera.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+
+func _complete() -> void:
+	done = true
+	running = false
+	for door in lock_doors:
+		if door:
+			door.seal(false)
+	if flag_on_complete:
+		Game.set_flag(flag_on_complete)
+	if objective_on_complete:
+		Game.set_objective(objective_on_complete)
+	if direct_on_complete:
+		Story.direct(direct_on_complete)
+	Sfx.play(&"encounter_clear")
+	completed.emit()

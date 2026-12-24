@@ -1,0 +1,33 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_12qi2"]
+[ext_resource type="Texture2D" path="res://world/textures/wood/albedo.webp" id="2_7jr1m"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_62vn2"]
+[ext_resource type="Texture2D" path="res://world/textures/wood/nrh.webp" id="4_s0pjb"]
+
+[resource]
+resource_name = "wood_wet"
+render_priority = 0
+shader = ExtResource("1_12qi2")
+shader_parameter/albedo_map = ExtResource("2_7jr1m")
+shader_parameter/nrh_map = ExtResource("4_s0pjb")
+shader_parameter/noise = ExtResource("3_62vn2")
+shader_parameter/tint = Color(0.43529412, 0.39215687, 0.33333334, 1)
+shader_parameter/albedo_mix = 1.0
+shader_parameter/scale = 0.7
+shader_parameter/relief = 1.0
+shader_parameter/metallic = null
+shader_parameter/roughness = 0.6
+shader_parameter/rough_map = null
+shader_parameter/wear = 0.3
+shader_parameter/under = Color(0.49019608, 0.44705883, 0.3882353, 1)
+shader_parameter/under_metal = 0.0
+shader_parameter/chips = 0.0
+shader_parameter/grime = null
+shader_parameter/grime_color = null
+shader_parameter/streaks = null
+shader_parameter/wetness = 0.55
+shader_parameter/tile = null
+shader_parameter/grout = null
+shader_parameter/local_space = null
+shader_parameter/no_colors = null

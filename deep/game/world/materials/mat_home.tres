@@ -1,0 +1,25 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/kit.gdshader" id="1_i55fd"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_home/albedo.jpg" id="2_qdhnv"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_0jlfl"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_home/normal.jpg" id="4_w07a3"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_home/orm.jpg" id="5_ikmap"]
+
+[resource]
+resource_name = "mat_home"
+render_priority = 0
+shader = ExtResource("1_i55fd")
+shader_parameter/albedo_map = ExtResource("2_qdhnv")
+shader_parameter/normal_map = ExtResource("4_w07a3")
+shader_parameter/orm_map = ExtResource("5_ikmap")
+shader_parameter/noise = ExtResource("3_0jlfl")
+shader_parameter/paint = null
+shader_parameter/mean = null
+shader_parameter/repaint = null
+shader_parameter/brightness = null
+shader_parameter/wear = 0.0
+shader_parameter/grime = null
+shader_parameter/streaks = 0.0
+shader_parameter/wetness = null
+shader_parameter/bare_color = null
