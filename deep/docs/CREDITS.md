@@ -101,3 +101,11 @@ in the music, layer synthesis with recordings from these CC0 collections:
 - Water Splash and sand footsteps, by Peludo. https://opengameart.org/content/water-splash-and-sand-footsteps CC0 1.0 (as stated on the page when downloaded). Processed layers in `game/audio`.
 - Water Waves, by independent.nu (sound library). https://opengameart.org/content/water-waves CC0 1.0 (as stated on the page when downloaded). Processed layers in `game/audio`.
 <!-- /audio -->
+
+## Quiet puzzles (`deep/game/puzzles`)
+
+All original work made for this game and given as CC0 1.0. No recordings, samples, photographs or generated images were used.
+
+- Sounds and the five phrases: computed in Python with numpy (`deep/tools/puzzles/sounds.py`).
+- Papers, signs, note strips and Kit's charts: drawn in Python (`deep/tools/puzzles/pictures.py`), with Dr Vance's stroke alphabet from the Cisterns. Printed words are set in Aileron (above).
+- Models: poured in code by the puzzles themselves; furniture is from the game's own kit.
