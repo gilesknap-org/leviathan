@@ -1,7 +1,7 @@
 shader_type spatial;
 // Hanging threads of light. A ribbon turns to face the eye about its own length; beads of light run down it.
 // UV: x side -1..1, y 0 at the root to 1 at the tip. COLOR.r phase, COLOR.g brightness, COLOR.b hue.
-render_mode unshaded, cull_disabled, shadows_disabled, blend_add, depth_draw_never;
+render_mode unshaded, cull_disabled, shadows_disabled, blend_add, fog_disabled, depth_draw_never;
 global uniform float pulse;
 global uniform float breath;
 uniform vec3 blue : source_color = vec3(0.05, 0.42, 1.0);

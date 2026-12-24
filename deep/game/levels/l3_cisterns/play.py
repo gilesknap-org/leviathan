@@ -10,7 +10,7 @@ TO_LAB = "Reach Vance's laboratory, above the pools"
 def fill(L):
     L.settings["level"] = dict(theme="l3", first_objective=WAY_UP, test_loadout=dict(
         weapons=["spanner", "rivet_gun", "breacher", "grapple"], reserve=dict(rivets=48, shells=10), loaded=dict(rivet_gun=12, breacher=2), injectors=2, flares=3))
-    zones(L); hooks(L); wind(L); fights(L); finds(L); words(L); laboratory(L); finale(L)
+    zones(L); hooks(L); wind(L); fights(L); finds(L); keepsakes(L); words(L); laboratory(L); finale(L)
 
 
 def zones(L):
@@ -95,10 +95,10 @@ def finds(L):
     P("rivets", 46.4, 3.45, 9.2, 12, name="RivetsNave"); P("flare", 31.4, 3.45, 10.6, 2, name="FlaresNave"); P("injector", 27.7, 5.9, -10.4, 1, name="InjectorChoir"); P("amber", 44.8, 6.6, -17.0, 3, name="AmberChoir"); P("shells", 29.6, 11.05, -35.6, 6, name="ShellsLoft"); P("rivets", 40.6, 11.05, -31.4, 12, name="RivetsLoft")
     P("weapon", -69.0, 10.9, -6.6, name="ArcLance", item="arc_lance", yaw=90, reach=False); P("flare", -67.6, 11.1, -10.4, 2, name="FlaresLance", reach=False); P("amber", -63.8, 9.95, -3.6, 4, name="AmberLance", reach=False); P("rivets", -69.2, 10.85, -7.9, 12, name="RivetsLance", reach=False)
     P("rivets", 9.6, 17.85, -34.0, 18, name="RivetsTerrace"); P("shells", -16.8, 17.85, -27.8, 6, name="ShellsTerrace"); P("injector", 5.2, 14.85, -25.4, 1, name="InjectorPoolBed"); P("amber", 9.2, 14.85, -24.6, 3, name="AmberPoolBed")
-    P("injector", 3.4, 18.85, -50.6, 1, name="InjectorCamp"); P("rivets", 4.0, 18.85, -49.3, 18, name="RivetsCamp"); P("shells", 2.7, 18.85, -50.4, 4, name="ShellsCamp"); P("amber", 7.8, 17.95, -44.4, 4, name="AmberCamp")
+    P("injector", 5.6, 17.95, -50.3, 1, name="InjectorCamp"); P("rivets", 1.9, 17.95, -51.0, 18, name="RivetsCamp"); P("shells", 2.6, 17.95, -51.2, 4, name="ShellsCamp"); P("amber", -4.6, 17.95, -44.2, 4, name="AmberCamp")
     P("shells", -15.4, 21.55, -4.9, 4, name="ShellsWindow", reach=False); P("rivets", -25.0, 27.0, 13.2, 12, name="RivetsRibs"); P("amber", -14.6, 27.0, 8.4, 3, name="AmberLedge")
     P("rivets", 10.6, 33.25, 24.4, 18, name="RivetsGallery"); P("injector", 11.4, 33.25, 27.6, 1, name="InjectorGallery"); P("shells", -14.2, 33.25, 18.4, 6, name="ShellsGallery"); P("amber", 7.0, 33.25, 12.4, 3, name="AmberGallery")
-    P("rivets", 26.9, 33.45, 26.6, 24, name="RivetsLab"); P("shells", 14.6, 33.45, 28.6, 8, name="ShellsLab"); P("injector", 23.0, 33.45, 22.4, 1, name="InjectorLab"); P("flare", 26.8, 33.45, 29.8, 2, name="FlaresLab")
+    P("rivets", 25.4, 33.45, 28.2, 24, name="RivetsLab"); P("shells", 14.6, 33.45, 28.6, 8, name="ShellsLab"); P("injector", 23.0, 33.45, 22.4, 1, name="InjectorLab"); P("flare", 26.8, 33.45, 29.8, 2, name="FlaresLab")
     P("rivets", 14.0, 24.6, 69.6, 24, name="RivetsLake"); P("shells", 12.4, 24.1, 74.5, 8, name="ShellsLake"); P("injector", 9.0, 23.4, 80.5, 1, name="InjectorLake")
     # Secrets
     S = L.secret
@@ -109,17 +109,23 @@ def finds(L):
     S("Drain", (-1, 26.6, 31.4), (7.6, 32, 39), "Facing the wall", reach=False); P("amber", 5.6, 27.05, 36.4, 6, name="AmberDrain", reach=False); P("shells", -.4, 27.05, 33.4, 6, name="ShellsDrain", reach=False)
 
 
+def keepsakes(L):
+    # Kit's kite came down the fall and lodged on the spire; its tail can be seen from the pool. The crew are where she slept.
+    L.node("Pickup", (.35, 25.45, -.45), 25, name="KeepKite", kind="key", item="keep_kite", title="Kit's kite", flag_on_take="keep_kite")
+    L.node("Pickup", (22.75, 2.42, 38.0), 230, name="KeepPhoto", kind="key", item="keep_photo", title="Photograph of the crew", flag_on_take="keep_photo")
+
+
 def words(L):
     T = L.log
     T("CageNotice", -11.85, 6.35, 62.0, "Lift Nine: load notice", "MAXIMUM LOAD: 12 PERSONS OR 1 CART.\n\nIf the lift stops between levels, remain calm and remain seated.\n\nThere are no seats. A request has been submitted.", yaw=90, reach=False)
     T("LowDoorNote", 22.9, 2.46, 37.6, "Vance, on damp paper", "Slept here. Woke with the water at my chin and the door under it.\n\nEighteen seconds up, eighteen down. I have been to longer meetings, but none I minded so much.\n\nMove the bed.", yaw=20, reach=False)
     T("HighWater", 14.9, 1.78, -21.3, "Pencil on slate", "HIGH WATER\nHIGH WATER\nHIGH WATER\nHIGH WATER\n\nThe same line every time, to the width of the pencil. The sea outside has never once been this tidy.", yaw=-30, reach=False)
     T("RingsNote", -7.35, 18.72, -29.75, "Vance, under a lamp", "Broken pillar, middle pool. Cleaned the face with a wire brush.\n\nRings. Pale, dark, pale, dark, a thumbnail to the pair. I stopped counting at nine hundred.\n\nAsked Dunmore what kind of stone has rings. He said the expensive kind.", yaw=20)
-    T("HouseRules", 4.55, 18.82, -49.3, "Rules of the house", "1. Low water, go by the floor. High water, go by the wall.\n\n2. When the air stops, so do you. The tall ones have no eyes. They have never needed them.\n\n3. Leave the pale ones be. They are tidying.\n\n4. Wash the cup.", yaw=-20)
+    T("HouseRules", 4.4, 18.82, -50.75, "Rules of the house", "1. Low water, go by the floor. High water, go by the wall.\n\n2. When the air stops, so do you. The tall ones have no eyes. They have never needed them.\n\n3. Leave the pale ones be. They are tidying.\n\n4. Wash the cup.", yaw=-20)
     T("LanceSlip", -69.0, 10.85, -5.0, "Equipment slip", "ISSUED: 1 arc lance, 1 mask\nTO: Dr I. Vance\nREASON: Barnacles\n\nPencilled underneath:\nThere are no barnacles. It jumps between things standing in water. Do not be a thing standing in water.", yaw=80, reach=False)
     T("FifthNote", 60.2, 7.12, -21.7, "Vance, with a tuning fork", "The fork says A.\n\nThe pipe says D. A fifth below, every time.\n\nWind through a hole, naturally. It waits until I've finished.", yaw=30)
     T("CardsNote", 2.0, 27.02, 36.2, "Vance, on the floor", "I have hung the cards facing the wall.\n\nI was halfway back up before it struck me which of us that was for.", yaw=10, reach=False)
-    L.log("Iri05", 44.95, 3.9, -.95, recording="iri_05", yaw=100); L.log("Iri07", 3.35, 18.82, -50.35, recording="iri_07", yaw=20); L.log("Iri06", 21.0, 34.18, 33.05, recording="iri_06", yaw=170)
+    L.log("Iri05", 44.7, 3.97, .75, recording="iri_05", yaw=100); L.log("Iri07", 3.5, 18.82, -51.1, recording="iri_07", yaw=20); L.log("Iri06", 16.75, 34.18, 31.55, recording="iri_06", yaw=170)
     L.node("CisternAnswer", (60.6, 8.2, -23.4), name="Answer", verb="Strike the tuning fork", children=[dict(type="Marker3D", name="UsePoint", pos=(-2.6, -1.7, 1.3), yaw=0)])
 
 
@@ -135,12 +141,12 @@ def laboratory(L):
     x, y, z = camps.HER; yaw = camps.HER_YAW
     at = lambda dx, up, dz: (lambda q: (q[0], y + up, q[1]))(camps.local(x, z, yaw, dx, dz))
     L.node("CisternFlag", (x - .6, y + 1.4, z - 1.2), name="AtHer", size=[4.4, 2.8, 4.0], flag="l3_at_her")
-    L.node("Pickup", at(-.02, .30, .24), 30, name="Fork", kind="key", item="tuning_fork", title="Tuning fork", flag_on_take="l3_fork", objective_on_take="Strike the fork at the wall", needs_flag="l3_found"); L.mark("fork", x - .8, y, z - 1.4, kind="pickup")
+    L.node("Pickup", at(-.42, .0, .12), 30, name="Fork", kind="key", item="tuning_fork", title="Tuning fork", flag_on_take="l3_fork", objective_on_take="Strike the fork at the wall", needs_flag="l3_found"); L.mark("fork", x - .8, y, z - 1.4, kind="pickup")
     L.log("Iri08", *at(-.62, .0, .02), recording="iri_08", yaw=yaw + 30, reach=False)
     wx, wy, wz = camps.WALL
     L.node("CisternStrike", (wx, wy - .7, wz), camps.WALL_YAW, name="Strike", verb="Strike the tuning fork", needs_flag="l3_fork", hold_time=.6, extra_reach=1.0, children=[dict(type="Marker3D", name="UsePoint", pos=(0, 0, .9), yaw=0)])
     # cs_lab. Low and close: her hand first, then her, then what she was listening to, then the wall alone.
-    L.node("Node3D", (0, 0, 0), name="LabMarks", children=[spot("LookHand", *at(.33, 1.08, -.34)), spot("LookHer", *at(.08, .78, -.12)), spot("LookWide", *at(.1, .75, .0)), spot("LookWall", wx + .2, wy - .1, wz)])
+    L.node("Node3D", (0, 0, 0), name="LabMarks", children=[spot("LookHand", *at(.36, .98, -.30)), spot("LookHer", *at(.42, .72, -.12)), spot("LookWide", *at(.1, .75, .0)), spot("LookWall", wx + .2, wy - .1, wz)])
     L.node("Cutscene", (0, 0, 0), name="CsLab", id="cs_lab", flag_after="l3_found", children=[
         shot("A", at(-.9, 1.55, 2.7), "LookHer", 0, 1.0, True, 46), shot("B", at(-.55, 1.15, 1.35), "LookHer", 7.5, 1.0, False, 40),
         shot("C", at(-.25, 1.22, .32), "LookHand", 0, .6, True, 38), shot("D", at(-.05, 1.16, .22), "LookHand", 6.0, .4, False, 34),

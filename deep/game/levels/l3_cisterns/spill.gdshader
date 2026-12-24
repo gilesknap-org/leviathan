@@ -1,6 +1,6 @@
 shader_type spatial;
 // Water going over a lip in a thin sheet, lit through by the threads. UV.y 0 at the lip, 1 at the foot.
-render_mode unshaded, cull_disabled, shadows_disabled, blend_add, depth_draw_never;
+render_mode unshaded, cull_disabled, shadows_disabled, blend_add, fog_disabled, depth_draw_never;
 uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
 uniform sampler2D depth_map : hint_depth_texture, filter_nearest, repeat_disable;
 uniform vec3 tint : source_color = vec3(0.22, 0.62, 0.85);

@@ -162,6 +162,22 @@ def pale():
     p.text("THEY ONLY TIDY UP.", 120, 815, 38, 4); save(p.done(), "pale")
 
 
+def crew():
+    """Station Nine, all of them, on the last good day."""
+    img = paper(900, 620, (206, 184, 146), .6); d = Pen(img, (92, 74, 54), 3, .2); d.line([(40, 40), (860, 40), (860, 520), (40, 520), (40, 40)], 5)
+    for x in range(48, 856, 5): d.line([(x, 46 + 6 * math.sin(x * .02)), (x + 2, 160 + 14 * math.sin(x * .013))], 3)
+    d.done(); n = 0
+    for row, (y, count, h) in enumerate(((255, 14, 60), (320, 14, 66), (395, 13, 74))):
+        for i in range(count):
+            x = 90 + (i + .5 * (row % 2)) * (720 / 13.5) + rng.uniform(-5, 5); s = h * rng.uniform(.88, 1.1); tone = int(rng.uniform(40, 90)); n += 1
+            p = Pen(img, (tone + 18, tone, tone - 14), 5)
+            for k in range(5): p.line([(x - s * .30 + k * s * .15, y + s * .2), (x - s * .34 + k * s * .17, y + s * 1.5)], 10)
+            p.done(); q = Pen(img, (222, 200, 166), 4)
+            for k in range(3): q.line([(x - s * .12 + k * s * .10, y - s * .16), (x - s * .10 + k * s * .10, y + s * .12)], 9)
+            q.done(); c = Pen(img, (70, 56, 42), 3); c.line([(x - s * .24, y - s * .14), (x - s * .12, y - s * .34), (x + s * .14, y - s * .34), (x + s * .26, y - s * .13)], 5); c.done()
+    p = Pen(img, (70, 56, 42), 4); p.text("STATION NINE. ALL 41 OF US.", 190, 548, 32, 3.4); save(p.done(), "crew")
+
+
 def breath():
     """Tide and air on one axis: the same curve twice."""
     img = paper(900, 640); p = Pen(img, (60, 60, 66), 3); p.line([(90, 60), (90, 560)], 3); p.line([(90, 560), (840, 560)], 3)
@@ -185,4 +201,4 @@ def notes():
 
 
 OUT.mkdir(exist_ok=True)
-cards(); chart(); rings(); hand(); pale(); breath(); notes()
+cards(); chart(); rings(); hand(); pale(); crew(); breath(); notes()

@@ -2,7 +2,7 @@ class_name CisternFinale extends Node3D
 # The last stand at the black lake. A few things come to kill you; far more only want to get past. Then nothing.
 # Children: In* markers where they enter, Out markers they run for (in order), and the EncounterZone "Stand".
 
-const LENGTH := 74.0
+const LENGTH := 64.0
 const MOST := 13
 
 @export var eye: CisternEye
@@ -143,13 +143,30 @@ func _stop() -> void:
 func reveal() -> void:
 	running = false
 	WorldFx.current.interval = 9.0
+	Game.set_objective("")
 	await Story.cutscene(&"cs_eye")
 	Game.set_flag(&"revealed")
 	var level := Game.level as Level
 	level.hud.show_title("LEVIATHAN")
 	eye.target = _player
-	await get_tree().create_timer(6.5, false).timeout
+	await get_tree().create_timer(5.5, false).timeout
+	await _exhale()
 	level.finish()
+
+## The breath that throws Marlow up and out of her, and into the next level.
+func _exhale() -> void:
+	WorldFx.current.interval = 9.0
+	CisternSound.once("breath_out", eye, 8.0, 40.0)
+	var air := CisternExhale.new()
+	add_child(air)
+	air.setup(_player)
+	var tween := create_tween()
+	tween.tween_property(eye, "pupil", 0.8, 1.6).set_trans(Tween.TRANS_SINE)
+	tween.parallel().tween_method(func(v: float) -> void: eye.lake.set_shader_parameter("ripple", v), 0.012, 0.004, 1.6)
+	tween.tween_property(eye, "open", 0.62, 4.0).set_trans(Tween.TRANS_SINE)
+	tween.parallel().tween_method(func(v: float) -> void: eye.lake.set_shader_parameter("ripple", v), 0.02, 0.35, 5.0)
+	_player.invulnerable = true
+	await get_tree().create_timer(CisternExhale.LENGTH, false).timeout
 
 ## Called by the cutscene as it starts. Nine seconds pass before anyone speaks.
 func open_eye() -> void:

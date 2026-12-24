@@ -27,6 +27,12 @@ func _ready() -> void:
 	_dress_fork()
 	CisternThreads.dress(self)
 	super()
+	# The brightest of the caves: here the dark is only ever the Eye's
+	for world: WorldEnvironment in find_children("*", "WorldEnvironment", true, false):
+		var e := world.environment
+		e.ambient_light_color = Color("3a6c80")
+		e.ambient_light_energy = 3.6
+		e.tonemap_exposure = 1.85
 
 func _start() -> void:
 	var swim := CisternSwim.new()
@@ -184,15 +190,27 @@ func _dress_bone() -> void:
 			else:
 				(node as MeshInstance3D).set_surface_override_material(i, bone)
 
+## Things to pick up that have a shape of their own.
 func _dress_fork() -> void:
-	var fork := get_node_or_null("Play/Fork") as Pickup
-	if not fork or fork.is_queued_for_deletion():
-		return
-	if fork._model:
-		fork._model.hide()
-	var steel := Build.paint("b8bcc0", 0.95, 0.25)
-	var hold := Build.joint(fork, "Shape", Vector3.ZERO, Vector3(78, 20, 0))
-	Build.part(hold, Build.tube(0.005, 0.005, 0.08, 8), steel, Vector3(0, -0.04, 0))
-	Build.part(hold, Build.tube(0.005, 0.005, 0.034, 8), steel, Vector3(0, 0, 0), Vector3(0, 0, 90))
-	for x: float in [-0.015, 0.015]:
-		Build.part(hold, Build.tube(0.005, 0.005, 0.13, 8), steel, Vector3(x, 0.065, 0))
+	for id: String in ["Fork", "KeepPhoto", "KeepKite"]:
+		var thing := get_node_or_null("Play/" + id) as Pickup
+		if not thing or thing.is_queued_for_deletion():
+			continue
+		if thing._model:
+			thing._model.hide()
+		match id:
+			"Fork":
+				var m := MeshInstance3D.new()
+				m.mesh = load("res://world/kit/fork_hero.res")
+				thing.add_child(m)
+			"KeepPhoto":
+				var photo := CisternPicture.new()
+				photo.picture = "crew"
+				photo.width = 0.36
+				photo.height = 0.248
+				photo.curl = 0.01
+				photo.rotation_degrees.x = 14.0
+				photo.position.y = 0.13
+				thing.add_child(photo)
+			"KeepKite":
+				thing.add_child(CisternKite.new())
