@@ -15,13 +15,11 @@ const ROUTE := [
 	["terrace won", "clear", Vector3(-12, 17.8, -27), "TerraceFight"],
 	["the ribs", "go", Vector3(-28.6, 24.4, 4), ""],
 	["the gallery", "go", Vector3(-8, 33.2, 26), ""],
-	["gallery won", "clear", Vector3(2, 33.2, 28), "GalleryFight"],
 	["the laboratory", "go", Vector3(17, 33.4, 26.5), ""],
-	["her", "go", Vector3(28.8, 33.4, 31.4), ""],
+	["her cards", "puzzle", Vector3.INF, "Puzzle_cards"],
+	["her", "veil", Vector3(29.0, 33.4, 32.2), ""],
 	["the fork", "take", Vector3(30.2, 33.4, 32.6), "Fork"],
 	["the wall", "ring", Vector3(27.2, 33.4, 33.4), "Strike"],
-	["her cards", "puzzle", Vector3.INF, "Puzzle_cards"],
-	["the wall again", "ring", Vector3(27.2, 33.4, 33.4), "Strike"],
 	["the passage", "go", Vector3(20.5, 27.6, 58), ""],
 	["the lake", "go", Vector3(5, 23.2, 88), ""],
 	["the stand", "clear", Vector3(3, 23.2, 90), "Stand"],
@@ -80,6 +78,10 @@ func play(args: PackedStringArray) -> void:
 		var s: Array = ROUTE[i]
 		if s[1] == "ring":
 			await _ring(s)
+		elif s[1] == "veil":
+			for k in 360:
+				await _tick()
+			await _walk(s[2], s[0])
 		else:
 			await _step(s)
 			if s[1] == "clear" and not (_find(s[3]) as EncounterZone).done:
@@ -106,8 +108,7 @@ func _grant(at: int) -> void:
 				Story.skip()
 				(_find("Fork") as Interactable).use(_player)
 			"Puzzle_cards": Game.set_flag(&"puzzle_cards")
-	if at > 19:
-		(_find("Strike") as Interactable).use(_player)
+			"Strike": (_find("Strike") as Interactable).use(_player)
 	for k in range(at - 1, -1, -1):
 		if ROUTE[k][2] != Vector3.INF:
 			_player.global_position = ROUTE[k][2] + Vector3.UP * 0.3
@@ -118,5 +119,5 @@ func _grant(at: int) -> void:
 ## Strike the fork, and wait for what the wall does with it.
 func _ring(s: Array) -> void:
 	await _use(s)
-	for i in 240 if not Game.flag(&"puzzle_cards") else 900:
+	for i in 900:
 		await _tick()

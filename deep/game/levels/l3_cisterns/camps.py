@@ -80,30 +80,31 @@ def boat_camp(L):
     L.piece("vance_rug", 4.3, y, -47.2, 72, collide=False); L.piece("chair", 3.5, y, -46.5, 150); L.piece("boots", 5.6, y, -46.4, 200, collide=False)
     # The stove, its flue away up a crack; the kettle is always just off the boil
     L.piece("vance_stove", 3.3, y, -48.7, 200); L.light("fill", 3.2, y + .75, -48.0, energy=3.4, reach=8, color="ff9a48", fog=.12, priority=3); L.effect("steam", 3.3, y + 1.15, -48.7, size=(.1, .1, .1), amount=.12)
-    L.piece("crate_wood", 2.0, y, -48.3, 30, scale=.55); L.piece("mug", 1.95, y + .5, -48.25, 40, collide=False); L.piece("sketchbook", 2.1, y + .5, -48.42, 20, collide=False)
-    L.node("UpgradeBench", (0.4, y, -50.6), 180, name="Bench"); L.mark("bench", 0.4, y, -49.4)
-    for n, x, z, a, h in (("crate_wood", 4.6, -50.9, 10, 0), ("crate_wood", 3.5, -51.2, 52, 0), ("tin", 4.5, -50.8, 0, .9), ("tin", 4.85, -51.0, 0, .9), ("bottle", 4.3, -51.1, 0, .9), ("jar_specimen", 3.3, -51.1, 0, .9)): L.piece(n, x, y + h, z, a, collide=n == "crate_wood")
+    L.piece("crate_wood", 4.3, y, -48.2, 30, scale=.55); L.piece("mug", 4.25, y + .5, -48.15, 40, collide=False); L.piece("sketchbook", 4.4, y + .5, -48.32, 20, collide=False)
+    L.node("UpgradeBench", (-1.3, y, -50.4), 170, name="Bench"); L.mark("bench", -1.2, y, -49.2)
+    for n, x, z, a, h in (("crate_wood", 5.5, -50.8, 10, 0), ("crate_wood", 4.4, -51.0, 52, 0), ("tin", 5.4, -50.7, 0, .9), ("tin", 5.75, -50.9, 0, .9), ("bottle", 5.2, -51.0, 0, .9), ("jar_specimen", 4.2, -50.9, 0, .9)): L.piece(n, x, y + h, z, a, collide=n == "crate_wood")
     # Twelve bulbs at a time, corner to corner, and the washing
     for (x0, z0), (x1, z1), h in (((-4.4, -44.0), (-.6, -46.2), 3.1), ((-.6, -46.2), (2.9, -47.8), 3.0), ((2.9, -47.8), (7.6, -46.0), 2.85), ((7.6, -46.0), (6.2, -42.4), 3.0), ((-.6, -46.2), (.2, -50.6), 3.0)):
         run = math.hypot(x1 - x0, z1 - z0); yaw = -math.degrees(math.atan2(z1 - z0, x1 - x0)); L.piece("string_lights", x0, y + h, z0, yaw, scale=(run / 4.0, 1, 1), collide=False)
         L.light("fill", (x0 + x1) / 2, y + h - .6, (z0 + z1) / 2, energy=1.5, reach=6.5, color="ffc27a", fog=.06, shadow=False)
     L.piece("washing_line", 7.2, y + 2.05, -44.0, 62, collide=False)
     # Word cards on a line, for an echo
-    a, b = (-3.6, y + 1.75, -49.6), (-.2, y + 1.8, -51.2)
+    a, b = (-4.9, y + 1.75, -46.4), (-3.5, y + 1.8, -49.8)
     put(L, props.line(a, b, .16), 0, 0, 0, name="CardLine"); yaw = -math.degrees(math.atan2(b[2] - a[2], b[0] - a[0]))
     for i, w in enumerate(("hello", "please", "yes", "no", "light", "water")):
         t = .10 + i * .16; card(L, w, a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - .16 * 4 * t * (1 - t) - .115, a[2] + (b[2] - a[2]) * t, yaw + 180 + (i % 3 - 1) * 5, roll=(i % 2) * 4 - 2)
-    put(L, props.horn(), -3.9, y, -48.2, 140, name="Horn"); L.piece("tape_recorder", 4.55, y + .9, -51.1, 160, scale=.9, collide=False)
+    put(L, props.horn(), -3.1, y, -48.7, 120, name="Horn"); L.piece("tape_recorder", 5.45, y + .9, -51.0, 160, scale=.9, collide=False)
     glow(L, -5.4, 19.2, -48.6, 6, 1.0, "2fa8ff"); glow(L, 1.6, 19.6, -37.6, 5, .9, "2fa8ff")
 
 
 def puzzle_rooms(L):
-    L.puzzle("cards", 23, 33.4, 18.0, 0, after=["GalleryFight"])
-    # Station Nine's old sluice house, shut until the stair is quiet
-    L.fill_box((-50.1, 10.4, -33.5), (-49.4, 16.8, -23.6))
-    L.puzzle("locks", -50.5, 11.2, -28.5, 90, after=["Drowned"], lamp=False); L.light("caged", -49.15, 14.05, -27.0, color="ffc04a", energy=2.6, reach=7); L.piece("wall_door", -48.0, 11.2, -28.5, 90)
-    L.door(-50.0, -28.5, "z", y=11.2, leaf="door_bulkhead", name="SluiceDoor", needs_flag="l3_stair_quiet", locked_text="Something is still moving in the water")
-    glow(L, -46.4, 13.6, -25.2, 7, 1.4, "35d8d0")
+    L.puzzle("cards", 23, 33.4, 18.0, 0)
+    L.puzzle("locks", 1.8, 17.9, -54.6, 0, lamp=False); L.light("caged", 1.8, 20.7, -53.3, color="ffc04a", energy=2.4, reach=6.5)
+    glow(L, 1.8, 19.0, -51.6, 5, 1.3, "35d8d0")
+    vx, vz, vyaw = VEIL; L.node("CisternVeil", (vx, 33.4, vz), vyaw, name="Veil"); L.node("CisternFlag", (17.5, 35.2, 26), name="InLab", size=[5, 4, 6], flag="l3_in_lab")
+
+
+VEIL = (26.8, 31.9, 47.7)
 
 
 def lance_camp(L):
@@ -190,8 +191,8 @@ def laboratory(L):
     glow(L, 20.9, y + 1.1, 33.4, 2.6, .6, "35d8ff")
     L.piece("fork_box", 22.62, y + .77, 33.45, 200, collide=False)
     lantern(L, 22.95, y + .78, 33.2, energy=1.9, reach=7, shadow=False); lantern(L, 21.0, 36.2, 28.2, energy=2.2, reach=11, cord=1.6)
-    L.piece("shelf", 27.6, y, 28.2, 98); put(L, props.board(1.1, .75), 25.6, y, 32.9, 338, solid=True, name="Board"); px, pz = local(25.6, 32.9, 338, 0, -.03); L.piece("pressed_plants", px, y + 1.42, pz, 338, collide=False)
-    put(L, props.horn(), 24.6, y, 30.9, -150, name="Horn"); L.piece("tape_recorder", 23.9, y, 31.9, 200, collide=False)
+    L.piece("shelf", 27.6, y, 28.2, 98); put(L, props.board(1.1, .75), 24.1, y, 33.5, 48, solid=True, name="Board"); px, pz = local(24.1, 33.5, 48, 0, -.03); L.piece("pressed_plants", px, y + 1.42, pz, 48, collide=False)
+    put(L, props.horn(), 24.6, y, 29.2, -150, name="Horn"); L.piece("tape_recorder", 23.9, y, 30.2, 200, collide=False)
     # Vance, at the wall. Her model stands on the wall plane, 0.35 m behind where the older figure knelt.
     vx, vz = local(HER[0], HER[2], HER_YAW, .665, -.365); L.piece("vance_body", vx, y - .06, vz, 0, collide=False)
     hx, hz = local(HER[0], HER[2], HER_YAW, .335, -.345); L.node("CisternHandlight", (hx, y + 1.0, hz), HER_YAW, name="HandLight", size=2.2)

@@ -78,8 +78,9 @@ glow over the upper pool. Warm light means Vance everywhere until the passage, w
 | Nave and loft | 1 stalker each | wind for cover every 36 s, ribs for hiding, flares to draw them off |
 | Terrace | 1 warden, then 2 waves | arrive quietly; 14 s after settling the waves come, and the warden hates them more than you |
 | Rib stair | 1 warden | go by the windows, wait, or lead something to it |
-| Upper gallery | 3 waves, a stalker last | round a pool, two pale arches for cover, two ways in |
 | Black lake | 74 s stand | five small waves come for you; far more only run past. It ends by itself |
+
+From the head of the rib stair to the lake there is no fight: the gallery, the cards and Vance are quiet, and so is the camp.
 
 Stalkers and wardens keep their own ground: they hear nothing outside it and give up on whoever leaves it. The camp is
 always safe from the terrace's warden. Those that come in waves do the opposite: whoever loses you comes looking again
@@ -104,10 +105,10 @@ choir with keys and mouse (`calm=1` cannot be hurt; `from=`, `to=`, `skill=`, `s
 
 **Kit's kite** (`keep_kite`) came down the fall and lodged on the spire inside the light; its tail of bows can be made out
 from the shore. **The photograph of the crew** (`keep_photo`) stands where Vance first slept, behind the low door.
-Two quiet puzzles (docs/PUZZLES.md) have their places through `puzzle()`: `cards`, in the room north of the laboratory, on
-the main route: the first stroke of the fork rings and nothing opens, the cards say what to say, the second stroke opens the
-wall. `locks`, optional, in Station Nine's old sluice house off the top of the drowned stair; its door is shut until the
-drowned men are dealt with. Until the scenes exist each is a lamplit room with a switch.
+Two quiet puzzles (docs/PUZZLES.md) have their places through `puzzle()`. `cards`, on the main route, opens off the north of
+the laboratory. Vance's own corner is walled off by rock but for one opening, hung close with threads (`cistern_veil.gd`):
+when the cards are read the threads draw up, so her words are understood just before she is found. `locks`, optional, lies
+behind her boat camp, past the stove. Until the scenes exist each is a lamplit room with a switch.
 
 ## Staging
 
@@ -123,9 +124,9 @@ of the whole cavern goes up, with stones, caps, spray and Marlow, into white, an
 (The wreck, dip, passage and lake show none.)
 
 **Objectives:** Find a way up from the water. Reach Vance's laboratory, above the pools. Take her tuning fork. Strike
-the fork at the wall. Read Vance's word cards (only if the card puzzle is unsolved by then). Follow the passage.
+the fork at the wall. Read Vance's word cards. Go through the threads. Follow the passage.
 
-**Prompts and items:** Something is still moving in the water (the sluice door, locked). Strike the tuning fork (twice: the wall, the pipe). Tuning fork (item).
+**Prompts and items:** Strike the tuning fork (twice: the wall, the pipe). Tuning fork (item).
 Kit's kite, Photograph of the crew (keepsakes).
 
 **Secrets:** The low door. Above high water. Inside the light. A fifth below. Facing the wall.

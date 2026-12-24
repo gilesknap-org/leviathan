@@ -33,7 +33,7 @@ def zones(L):
     M = lambda name, x, y, z, **k: L.node("ObjectiveMarker", (x, y, z), name=name, **k)
     # The hint leads to whichever way up is nearest, and never says which is best
     for name, x, y, z in (("ToStair", -24, 3, 5), ("ToChoir", 24, 3, 5.5), ("ToThreads", -8.5, 6, -13)): M(name, x, y, z, until_flag="l3_middle")
-    M("ToRibs", -15.5, 19, -24, when_flag="l3_middle", until_flag="l3_upper"); M("ToLab", 26, 34.5, 31, when_flag="l3_upper", until_flag="l3_found"); M("ToFork", 28.9, 34, 34, when_flag="l3_found", until_flag="l3_wall_open"); M("ToLake", 8, 24, 86, when_flag="l3_wall_open")
+    M("ToRibs", -15.5, 19, -24, when_flag="l3_middle", until_flag="l3_upper"); M("ToCards", 23, 34.8, 19.4, when_flag="l3_upper", until_flag="puzzle_cards"); M("ToLab", 29, 34.5, 32.4, when_flag="puzzle_cards", until_flag="l3_found"); M("ToFork", 28.9, 34, 34, when_flag="l3_found", until_flag="l3_wall_open"); M("ToLake", 8, 24, 86, when_flag="l3_wall_open")
     L.node("CisternFlag", (0, 22, -27), name="AtMiddle", size=[40, 9, 24], flag="l3_middle"); L.node("CisternFlag", (0, 36, 20), name="AtUpper", size=[36, 7, 24], flag="l3_upper")
 
 
@@ -59,7 +59,7 @@ def fights(L):
     # The threads: two that spit from their holes, each sheltering the other
     E("Threads", (-14, 4.6, -17), (13.4, 17, 3.2), [], [], [("spitter", 21.0, 8.45, -7, 90), ("spitter", -18.3, 12.95, -9, -90)])
     # The stair: drowned men on the bed of the second lock, who wake to feet
-    E("Drowned", (-53, 5.5, -21), (-39.4, 14, -9.2), ["skitter*2"], [(-46.3, 11, -24, 180), (-45.5, 9.4, -6.4, 0), (-54, 6, -11.8, -90)], [("host", -48.5, 6.35, -15.5, 40), ("host", -43.8, 6.35, -11.6, 200), ("host", -46.6, 6.35, -17.0, 100)], trigger=2, flag_on_complete="l3_stair_quiet")
+    E("Drowned", (-53, 5.5, -21), (-39.4, 14, -9.2), ["skitter*2"], [(-46.3, 11, -24, 180), (-45.5, 9.4, -6.4, 0), (-54, 6, -11.8, -90)], [("host", -48.5, 6.35, -15.5, 40), ("host", -43.8, 6.35, -11.6, 200), ("host", -46.6, 6.35, -17.0, 100)], trigger=2)
     for n in L.nodes[-1]["children"]:
         if n["type"] == "Resident": n["dormant"] = True
     # The choir: one that walks the nave, one in the loft. Neither can see
@@ -75,15 +75,14 @@ def fights(L):
     # The rib stair: a second pale one walks it. Go by the windows, or lead something to it
     E("Ribs", (-33, 17, -20), (-15, 32, 24), [], [], [("warden", -28.6, 22.4, -5.5, 180)], trigger=2)
     route(L, "Ribs", "RibWalk", [(-28.6, 22.2, -5.5), (-28.6, 24.4, 4), (-24.2, 27.1, 14.6), (-28.6, 24.4, 4), (-28.6, 22.2, -5.5), (-24.2, 19.7, -16)])
-    # The gallery: the hardest ordinary fight of the level, round a pool that opens a hole in its floor
-    E("GalleryFight", (-16, 32.6, 11), (6.0, 40, 32), ["skitter*3", "host*2, skitter", "stalker"], [(-13.5, 31.6, 23.8, -110), (12.8, 33.25, 16.4, 100), (8.5, 33.25, 13.2, 160), (-13, 33.25, 14.5, -120)], next_when_left=1, wave_delay=2.6)
+    # Nothing hunts from the rib stair's head to the lake: the gallery, the cards and Vance belong to her
 
 
 def grounds(L):
     """Who keeps to their own ground, and who comes back to finish it. See cistern_ground.gd."""
     for zone, lo, hi in (("Nave", (24.4, 1, -26), (66, 20, 16)), ("LoftFight", (23, 9.4, -48), (46, 22, -21)), ("Keeper", (-22, 13, -39.6), (22, 30, -11)), ("Ribs", (-36, 16.4, -26), (-8, 35, 26))):
         L.node("CisternGround", tuple((a + b) / 2 for a, b in zip(lo, hi)), name=zone + "Ground", zone="@" + zone, size=[b - a for a, b in zip(lo, hi)])
-    for zone in ("ShoreFight", "Drowned", "TerraceFight", "GalleryFight"):
+    for zone in ("ShoreFight", "Drowned", "TerraceFight"):
         L.node("CisternGround", (0, 0, 0), name=zone + "Ground", zone="@" + zone, keep=False)
 
 
@@ -104,7 +103,7 @@ def finds(L):
     P("rivets", 46.4, 3.45, 9.2, 18, name="RivetsNave"); P("rivets", 42.6, 7.3, -19.6, 12, name="RivetsLow"); P("shells", 28.2, 8.4, -17.2, 2, name="ShellsHigh"); P("flare", 31.4, 3.45, 10.6, 2, name="FlaresNave"); P("injector", 27.7, 5.9, -10.4, 1, name="InjectorChoir"); P("amber", 44.8, 6.6, -17.0, 3, name="AmberChoir"); P("shells", 29.6, 11.05, -35.6, 6, name="ShellsLoft"); P("rivets", 40.6, 11.05, -31.4, 18, name="RivetsLoft")
     P("weapon", -69.0, 10.9, -6.6, name="ArcLance", item="arc_lance", yaw=90, reach=False); P("flare", -67.6, 11.1, -10.4, 2, name="FlaresLance", reach=False); P("amber", -63.8, 9.95, -3.6, 4, name="AmberLance", reach=False); P("rivets", -69.2, 10.85, -7.9, 12, name="RivetsLance", reach=False)
     P("rivets", 9.6, 17.85, -34.0, 18, name="RivetsTerrace"); P("shells", -16.8, 17.85, -27.8, 6, name="ShellsTerrace"); P("injector", 5.2, 14.85, -25.4, 1, name="InjectorPoolBed"); P("amber", 9.2, 14.85, -24.6, 3, name="AmberPoolBed")
-    P("injector", 5.6, 17.95, -50.3, 1, name="InjectorCamp"); P("rivets", 1.9, 17.95, -51.0, 18, name="RivetsCamp"); P("shells", 2.6, 17.95, -51.2, 4, name="ShellsCamp"); P("amber", -4.6, 17.95, -44.2, 4, name="AmberCamp")
+    P("injector", 6.4, 17.95, -50.3, 1, name="InjectorCamp"); P("rivets", -.2, 17.95, -50.6, 18, name="RivetsCamp"); P("shells", 3.7, 17.95, -50.4, 4, name="ShellsCamp"); P("amber", -4.6, 17.95, -44.2, 4, name="AmberCamp")
     P("shells", -15.4, 21.55, -4.9, 4, name="ShellsWindow", reach=False); P("rivets", -25.0, 27.0, 13.2, 12, name="RivetsRibs"); P("amber", -14.6, 27.0, 8.4, 3, name="AmberLedge")
     P("rivets", 10.6, 33.25, 24.4, 18, name="RivetsGallery"); P("injector", 11.4, 33.25, 27.6, 1, name="InjectorGallery"); P("shells", -14.2, 33.25, 18.4, 6, name="ShellsGallery"); P("amber", 7.0, 33.25, 12.4, 3, name="AmberGallery")
     P("rivets", 25.4, 33.45, 28.2, 24, name="RivetsLab"); P("shells", 14.6, 33.45, 28.6, 8, name="ShellsLab"); P("injector", 23.0, 33.45, 22.4, 1, name="InjectorLab"); P("flare", 26.8, 33.45, 29.8, 2, name="FlaresLab")
@@ -130,11 +129,11 @@ def words(L):
     T("LowDoorNote", 22.9, 2.46, 37.6, "Vance, on damp paper", "Slept here. Woke with the water at my chin and the door under it.\n\nEighteen seconds up, eighteen down. I have been to longer meetings, but none I minded so much.\n\nMove the bed.", yaw=20, reach=False)
     T("HighWater", 14.9, 1.78, -21.3, "Pencil on slate", "HIGH WATER\nHIGH WATER\nHIGH WATER\nHIGH WATER\n\nThe same line every time, to the width of the pencil. The sea outside has never once been this tidy.", yaw=-30, reach=False)
     T("RingsNote", -7.35, 18.72, -29.75, "Vance, under a lamp", "Broken pillar, middle pool. Cleaned the face with a wire brush.\n\nRings. Pale, dark, pale, dark, a thumbnail to the pair. I stopped counting at nine hundred.\n\nAsked Dunmore what kind of stone has rings. He said the expensive kind.", yaw=20)
-    T("HouseRules", 4.4, 18.82, -50.75, "Rules of the house", "1. Low water, go by the floor. High water, go by the wall.\n\n2. When the air stops, so do you. The tall ones have no eyes. They have never needed them.\n\n3. Leave the pale ones be. They are tidying.\n\n4. Wash the cup.", yaw=-20)
+    T("HouseRules", 5.3, 18.82, -50.65, "Rules of the house", "1. Low water, go by the floor. High water, go by the wall.\n\n2. When the air stops, so do you. The tall ones have no eyes. They have never needed them.\n\n3. Leave the pale ones be. They are tidying.\n\n4. Wash the cup.", yaw=-20)
     T("LanceSlip", -69.0, 10.85, -5.0, "Equipment slip", "ISSUED: 1 arc lance, 1 mask\nTO: Dr I. Vance\nREASON: Barnacles\n\nPencilled underneath:\nThere are no barnacles. It jumps between things standing in water. Do not be a thing standing in water.", yaw=80, reach=False)
     T("FifthNote", 60.2, 7.12, -21.7, "Vance, with a tuning fork", "The fork says A.\n\nThe pipe says D. A fifth below, every time.\n\nWind through a hole, naturally. It waits until I've finished.", yaw=30)
     T("CardsNote", 2.0, 27.02, 36.2, "Vance, on the floor", "I have hung the cards facing the wall.\n\nI was halfway back up before it struck me which of us that was for.", yaw=10, reach=False)
-    L.log("Iri05", 44.7, 3.97, .75, recording="iri_05", yaw=100); L.log("Iri07", 3.5, 18.82, -51.1, recording="iri_07", yaw=20); L.log("Iri06", 16.75, 34.18, 31.55, recording="iri_06", yaw=170)
+    L.log("Iri05", 44.7, 3.97, .75, recording="iri_05", yaw=100); L.log("Iri07", 4.4, 18.82, -50.9, recording="iri_07", yaw=20); L.log("Iri06", 16.75, 34.18, 31.55, recording="iri_06", yaw=170)
     L.node("CisternAnswer", (60.6, 8.2, -23.4), name="Answer", verb="Strike the tuning fork", children=[dict(type="Marker3D", name="UsePoint", pos=(-2.6, -1.7, 1.3), yaw=0)])
 
 
@@ -149,7 +148,7 @@ def spot(name, x, y, z):
 def laboratory(L):
     x, y, z = camps.HER; yaw = camps.HER_YAW
     at = lambda dx, up, dz: (lambda q: (q[0], y + up, q[1]))(camps.local(x, z, yaw, dx, dz))
-    L.node("CisternFlag", (x - .6, y + 1.4, z - 1.2), name="AtHer", size=[4.4, 2.8, 4.0], flag="l3_at_her")
+    L.node("CisternFlag", (x - .2, y + 1.4, z - 1.2), name="AtHer", size=[3.6, 2.8, 3.6], flag="l3_at_her")
     L.node("Pickup", at(-.42, .0, .12), 30, name="Fork", kind="key", item="tuning_fork", title="Tuning fork", flag_on_take="l3_fork", objective_on_take="Strike the fork at the wall", needs_flag="l3_found", extra_reach=.8); L.mark("fork", x - .8, y, z - 1.4, kind="pickup")
     L.log("Iri08", *at(-.62, .0, .02), recording="iri_08", yaw=yaw + 30, reach=False)
     wx, wy, wz = camps.WALL

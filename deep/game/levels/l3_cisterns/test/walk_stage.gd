@@ -21,7 +21,7 @@ const PARTS := {
 	camp = [["at", Vector3(0, 17.9, -33), 0], ["nav", Vector3(2.5, 17.9, -45), 15]],
 	drain = [["at", Vector3(0, 33.3, 28), 0], ["tide", "low"], ["go", Vector3(-3, 31.5, 23), 8], ["go", Vector3(-7, 30.4, 24), 8, "dive"], ["go", Vector3(-7, 26.4, 24), 8, "dive"], ["go", Vector3(-4, 26.4, 28.5), 8, "dive"], ["go", Vector3(1.4, 27.1, 33), 8]],
 	lowdoor = [["at", Vector3(0, .4, 6), 180], ["tide", "low"], ["nav", Vector3(21, 2.5, 37), 15]],
-	lab = [["at", Vector3(20, 33.6, 27), 180], ["nav", Vector3(28.6, 33.4, 31), 15], ["scene", 60.0], ["wait", 1.0], ["pos"], ["use", "Fork"], ["wait", 1.0], ["use", "Strike"], ["wait", 4.0], ["nav", Vector3(23, 33.4, 18.4), 14], ["cards"], ["nav", Vector3(28.6, 33.4, 31), 15], ["use", "Strike"], ["wait", 6.0], ["nav", Vector3(8, 23.2, 84), 40]],
+	lab = [["at", Vector3(20, 33.6, 27), 180], ["nav", Vector3(23, 33.4, 19), 14], ["cards"], ["wait", 6.0], ["nav", Vector3(29.0, 33.4, 32.2), 15], ["scene", 60.0], ["wait", 1.0], ["pos"], ["use", "Fork"], ["wait", 1.0], ["use", "Strike"], ["wait", 15.0], ["nav", Vector3(8, 23.2, 84), 40]],
 	eyescene = [["flag", "l3_wall_open"], ["at", Vector3(4, 23.6, 90), 180], ["wait", 1.0], ["reveal"], ["scene", 90.0], ["wait", 2.0], ["look", "Eye"], ["film", 19.0], ["wait", 2.0], ["finished"]],
 	eye = [["flag", "l3_wall_open"], ["at", Vector3(9, 23.6, 80), 180], ["nav", Vector3(4, 23.2, 91), 10], ["stand", 110.0], ["scene", 90.0], ["wait", 9.0], ["finished"]],
 }

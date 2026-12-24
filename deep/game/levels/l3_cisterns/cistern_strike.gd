@@ -13,16 +13,6 @@ func _use(_player: Player) -> void:
 	CisternSound.once("fork", self, 2.0, 8.0)
 	wall.ring()
 	await get_tree().create_timer(2.8, false).timeout
-	if not Game.flag(&"puzzle_cards"):
-		# It hears, but one note is not a word yet
-		wall.ring()
-		Game.set_objective("Read Vance's word cards")
-		while not Game.flag(&"puzzle_cards"):
-			await Game.flag_changed
-		Game.set_objective("Strike the fork at the wall")
-		spent = false
-		enabled = true
-		return
 	CisternSound.once("answer", wall, 4.0, 16.0)
 	if WorldFx.current:
 		var limit := create_tween()
