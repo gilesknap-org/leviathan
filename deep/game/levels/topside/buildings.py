@@ -62,7 +62,7 @@ def dry_wall(L, pts, height=1.1, thick=0.55, seed=1, name="DryWall", ruin=0.4, s
 
 def hut(L, x, z, radius, door, height=2.3, seed=1, roof=False):
     """Round house of the settlers. door: degrees, 0 is north, going west like a yaw."""
-    a0 = math.radians(door); gap = 0.62 / radius
+    a0 = math.radians(door); gap = 0.86 / radius
     ring = [(x - math.sin(a0 + t) * radius, z - math.cos(a0 + t) * radius) for t in np.linspace(gap, math.tau - gap, 22)]
     dry_wall(L, ring, height, 0.6, seed, f"Hut{seed}", 0.12 if roof else 0.45)
     g = L.land; y = g.at(x, z); m = solids.Mesh(); rng = np.random.default_rng(seed)
@@ -75,9 +75,9 @@ def hut(L, x, z, radius, door, height=2.3, seed=1, roof=False):
         L.mesh(m, solid=True, name=f"HutRoof{seed}", far=200)
     # Lintel, on its own two stones
     c, s = -math.sin(a0) * radius, -math.cos(a0) * radius
-    m2 = solids.Mesh(); m2.box("old_stone", (1.9, 0.3, 0.7), (x + c, y + 2.18, z + s), door, bevel=0.05)
+    m2 = solids.Mesh(); m2.box("old_stone", (2.5, 0.3, 0.7), (x + c, y + 2.24, z + s), door, bevel=0.05)
     for k in (-1, 1):
-        m2.box("old_stone", (0.36, 2.2, 0.62), (x + c + k * 0.72 * math.cos(a0), y + 0.98, z + s - k * 0.72 * math.sin(a0)), door + k * 3, bevel=0.05)
+        m2.box("old_stone", (0.36, 2.2, 0.62), (x + c + k * 0.98 * math.cos(a0), y + 1.02, z + s - k * 0.98 * math.sin(a0)), door + k * 3, bevel=0.05)
     L.mesh(m2, solid=True, name=f"HutDoor{seed}", far=200)
 
 
@@ -107,7 +107,8 @@ def station(L):
         n = int(math.dist(a, b) // 4)
         for i in range(n):
             t = (i + 0.5) / n; x, z = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
-            L.piece("fence", x, L.land.at(x, z), z, 90 + math.degrees(math.atan2(b[0] - a[0], abs(b[1] - a[1]))) * -1)
+            if 6 < z < 16: continue     # the steps
+            L.piece("fence", x, L.land.at(x, z) - 0.2, z, 90 + math.degrees(math.atan2(b[0] - a[0], abs(b[1] - a[1]))) * -1)
 
 
 def lighthouse(L):
@@ -120,12 +121,13 @@ def lighthouse(L):
     L.deck(x - 4.9, z - 4.9, x + 4.9, z + 4.9, GALLERY, grate=False)
     m = solids.Mesh()
     for i in range(8):
+        if i == 3: continue     # the stair comes up through here
         a = math.tau * (i + 0.5) / 8; c, s = math.cos(a), math.sin(a); r = 4.7 / max(abs(c), abs(s))
         m.beam("paint_red", (x + 2.2 * c, y + 12.0, z + 2.2 * s), (x + r * 0.93 * c, GALLERY - 0.2, z + r * 0.93 * s), (0.14, 0.14))
     for r in (2.6, 4.0):
         m.lathe("steel_dark", [(r - 0.05, 0), (r + 0.05, 0), (r + 0.05, 0.16), (r - 0.05, 0.16)], (x, GALLERY - 0.36, z), None, 32)
-    # The iron stair: once round the tower on the outside, foot beside the door
-    R, wide, y0, y1 = 4.15, 1.6, L.land.at(x + 2.2, z + 3.7) + 0.02, GALLERY - 2.6
+    # The iron stair: once round the tower on the outside, foot beside the door, clear of the plinth (3.6)
+    R, wide, y0, y1 = 4.62, 1.6, L.land.at(x + 2.3, z + 3.9) + 0.02, GALLERY - 2.6
     a0, a1 = math.radians(62), math.radians(-217); n = 24
     spot = lambda t, r=R: np.array([x + r * math.cos(a0 + (a1 - a0) * t), y0 + (y1 - y0) * t, z + r * math.sin(a0 + (a1 - a0) * t)])
     steps = round((y1 - y0) / 0.2)
@@ -137,11 +139,15 @@ def lighthouse(L):
     for i in range(n):
         L.slope(spot(i / n), spot((i + 1) / n), wide + 0.06, 0.16)
         t = (i + 0.5) / n; a = a0 + (a1 - a0) * t; p = spot(t, 2.4 - 0.1 * t); m.beam("steel_dark", spot(t, R + wide / 2) - (0, 0.1, 0), (p[0], p[1] - 0.9, p[2]), (0.06, 0.06))
-    # The first steps are open at the side: one walks on to them from anywhere
-    L._rail(m, [spot(t, R + wide / 2) for t in np.linspace(0.13, 1, 24)], rail="paint_red")
-    # Half landing, last flight, top landing
-    L.deck(x - 5.7, z + 2.1, x - 2.3, z + 6.7, y1, grate=True)
-    L._rail(m, [(x - 5.7, y1, z + 2.1), (x - 5.7, y1, z + 6.7), (x - 4.3, y1, z + 6.7)], rail="paint_red"); L._rail(m, [(x - 2.3, y1, z + 5.0), (x - 2.3, y1, z + 3.0)], rail="paint_red")
+    L._rail(m, [spot(t, R + wide / 2) for t in np.linspace(0.03, 1, 26)], rail="paint_red")
+    # Half landing, last flight, top landing. The stair ends in a level wedge that turns it square to the landing, which
+    # starts clear of the stair: over it, the landing's edge would be a wall across the top steps
+    zl = z + 3.28; wedge = [np.array([x + r * math.cos(a), y1, z + r * math.sin(a)]) for a in (a1, a1 - math.radians(13)) for r in (R - wide / 2, R + wide / 2)]
+    L.slope((wedge[0] + wedge[1]) / 2, (wedge[2] + wedge[3]) / 2, wide + 0.06, 0.16)
+    for t in np.linspace(0, 1, 5): m.beam("steel_galv", wedge[0] + (wedge[2] - wedge[0]) * t - (0, 0.026, 0), wedge[1] + (wedge[3] - wedge[1]) * t - (0, 0.026, 0), (0.36, 0.04))
+    L.deck(x - 5.7, zl, x - 2.3, z + 6.7, y1, grate=True)
+    L._rail(m, [spot(1, R + wide / 2), (x - 5.7, y1, zl), (x - 5.7, y1, z + 6.7), (x - 2.35, y1, z + 6.7)], rail="paint_red")
+    L._rail(m, [spot(t, R - wide / 2) for t in np.linspace(0.12, 1, 24)] + [(x - 2.3, y1, zl), (x - 2.3, y1, z + 5.0)], rail="paint_red")
     L.stairs((x - 2.4, y1, z + 5.85), (x + 1.2 - 0.6, GALLERY, z + 5.85), 1.3, rails="both", material="steel_galv")
     L.deck(x - 0.75 + 1.2, z + 4.9, x + 3.4, z + 6.6, GALLERY, grate=True)
     L._rail(m, [(x + 0.5, GALLERY, z + 6.6), (x + 3.4, GALLERY, z + 6.6), (x + 3.4, GALLERY, z + 4.9)], rail="paint_red")
@@ -150,7 +156,7 @@ def lighthouse(L):
     c = GALLERY; e = 4.86
     L._rail(m, [(x + 1.6, c, z + e), (x + e, c, z + e), (x + e, c, z - e), (x - e, c, z - e), (x - e, c, z + e), (x - 1.6, c, z + e)], rail="paint_red")
     L.mesh(m, solid=False, name="IronStair")
-    L.mark("stair", x + 2.2, y0, z + 4.6)
+    L.mark("stair", x + 2.2, y0, z + 5.4)
 
 
 def marks(L):
@@ -206,6 +212,17 @@ def rig(L):
     L.piece("flood_mast", x + 6.6, L.land.at(x + 6.6, z + 7.2) - 0.05, z + 7.2, 35); L.piece("container", x - 6.8, L.land.at(x - 6.8, z - 5.6) - 0.06, z - 5.6, 62)
 
 
+def beach_steps(L):
+    """Up from the beach road, where the slope is too steep for anybody carrying a teapot."""
+    (ax, ay), (bx, by), (cx, cy), (dx, dy) = land.STEPS; z = 9.3
+    L.stairs((dx, dy, z), (cx, cy, z), 2.2, rails="both", material="wood"); L.stairs((bx, by, z), (ax, ay, z), 2.2, rails="both", material="wood")
+    L.deck(bx - 0.05, z - 1.15, cx + 0.05, z + 1.15, by, grate=False); m = solids.Mesh()
+    for s in (-1.1, 1.1): L._rail(m, [(bx, by, z + s), (cx, cy, z + s)], rail="paint_red")
+    for x in (bx + 0.1, cx - 0.1):
+        for s in (-1.0, 1.0): m.box("wood", (0.14, 1.4, 0.14), (x, by - 0.75, z + s))
+    L.mesh(m, solid=False, name="StepRails"); L.mark("steps top", ax - 1.2, ay, z)
+
+
 def service_stair(L):
     """The door in the foot of the cliff that Kettle's people came out of, laughing or crying, some of them both."""
     x, z = 91.5, -19.0; y = L.land.at(95.5, z); m = solids.Mesh()
@@ -228,4 +245,4 @@ def carve(L):
 
 
 def build(L):
-    carve(L); station(L); lighthouse(L); marks(L); settlement(L); ring(L); rig(L); service_stair(L)
+    carve(L); station(L); lighthouse(L); marks(L); settlement(L); ring(L); rig(L); beach_steps(L); service_stair(L)
