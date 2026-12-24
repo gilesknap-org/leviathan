@@ -198,8 +198,8 @@ def gardens(L, W):
     x, z = body.GARDEN
     nodules(L, W, [(-30, 0, 0), (-38, -0.4, 1.5), (-49, -1, 2.5)], 4.5, energy=2.2, seed=5)
     nodules(L, W, [(-32, 9.6, -4), (-38, 10, -7), (-49, 10.5, -4)], 4.5, energy=2.0, seed=6)
-    nodules(L, W, [(-52, 26, 7), (-46, 25.2, 14), (-38, 20.5, 21), (-31, 14.5, 20), (-24.5, 9.8, 13)], 4.5, energy=1.8, seed=7)
-    along(L, W, [(-29, 0, 0), (-38, -0.4, 1.5), (-47, -1, 2.5)], 7, seed=3); along(L, W, [(-52, 26, 7), (-46, 25.2, 14), (-38, 20.5, 21), (-31, 14.5, 20), (-24.5, 9.8, 13)], 9, seed=4)
+    nodules(L, W, [(-52, 26, 7), (-46, 25.2, 14), (-38, 20.1, 21), (-31, 14.9, 20.6), (-22.5, 9.5, 18.4)], 4.5, energy=1.8, seed=7)
+    along(L, W, [(-29, 0, 0), (-38, -0.4, 1.5), (-47, -1, 2.5)], 7, seed=3); along(L, W, [(-52, 26, 7), (-46, 25.2, 14), (-38, 20.1, 21), (-31, 14.9, 20.6), (-22.5, 9.5, 18.4)], 9, seed=4)
     m, veils = solids.Mesh(), solids.Mesh()
     g = np.random.default_rng(8)
     # Fronds from the crown: long threads with sick lamps
@@ -232,6 +232,19 @@ def gardens(L, W):
     hot(L, x, 31, z, 6.0, 16.0); hot(L, x, 5, z, 5.0, 16.0)
     for i, a in enumerate((40, 95, 160, 235, 290, 340)):          # low on the wall, so that whatever crosses the floor is seen against it
         q = ring_at((x, z), 12.6, a, 0.9 + 0.8 * (i % 2)); hot(L, *q, 3.6, 8.5)
+    # Every petal curls up along its open edge: something to stop at, and to hop over
+    lip = solids.Mesh()
+    for a0, a1, r in ((206, 116, 10.7), (106, -8, 10.9), (-22, -84, 11.0), (-118, -170, 9.7), (-184, -268, 9.5)):
+        q = []
+        for a in np.arange(a0, a1, -4.0):
+            y = next(y0 + (y1 - y0) * (b0 - a) / (b0 - b1) for b0, b1, y0, y1 in ((228, 112, -1, 10.3), (112, -14, 10.5, 10.5), (-14, -92, 10.5, 18), (-108, -176, 18.6, 25.6), (-176, -276, 26, 26)) if b0 >= a >= b1)
+            hit = W.ray(ring_at((x, z), r, a, y + 1.6), (0, -1, 0), 3.5)
+            if hit and abs(hit[0][1] - y) < 0.8:
+                q.append(hit[0] + (0, 0.16, 0))
+        if len(q) > 4:
+            t = np.linspace(0, 1, len(solids.smooth_path(np.array(q), 0.5)))
+            lip.tube(VESSEL, solids.smooth_path(np.array(q), 0.5), 0.36 * np.clip(np.sin(np.clip(t, 0.01, 0.99) * math.pi) * 6, 0.15, 1), 9, cap=True, bump=0.06, seed=int(a0), wear=0.2, grime=0.05, wet=0.6)
+    L.mesh(lip, solid=True, name="PetalLips", far=90)
     vessels(L, W, (x, z), [(a, 0, 30, 0.30) for a in (10, 75, 150, 205, 265, 330)], "GardenVessels", 6)
 
 

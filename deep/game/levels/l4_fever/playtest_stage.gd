@@ -165,7 +165,7 @@ const ROUTE := [
 	["third petal", Vector3(-74.8, 17.3, 3.1), ""],
 	["garden gap", Vector3(-72.4, 19.4, 9.0), "leap"],
 	["garden top", Vector3(-59, 26, 16.8), "node GardenNode"],
-	["slide", Vector3(-24, 9.6, 12.5), ""],
+	["slide", Vector3(-19, 9.6, 21), ""],
 	["dock", Vector3(49, -2.9, 9), "ride"],
 	["basin", Vector3(20.5, -5.2, -62), "node CanalNode"],
 	["hall again", Vector3(18, 0, -18), ""],
@@ -228,7 +228,7 @@ func walk() -> void:
 		if r[2] == "leap":
 			await _leap(r[1], r[0])
 		else:
-			await _go(r[0], r[1], 130.0)
+			await _go(r[0], r[1], 75.0)
 			await _do(r)
 		if not p.alive:
 			break
@@ -292,7 +292,7 @@ func _go(id: String, to: Vector3, limit: float) -> void:
 
 ## Who is left in every fight that is running, and where.
 func _who() -> String:
-	var out := PackedStringArray()
+	var out := PackedStringArray(["hunting " + str(_foes())])
 	for zone: EncounterZone in level.find_children("*", "EncounterZone", true, false):
 		if zone.running:
 			out.append("%s wave %d, %d left: %s" % [zone.name, zone.wave, zone.remaining(), ", ".join(zone._alive.map(func(e: Enemy) -> String: return "%s %s%s" % [e.name, e.global_position.snapped(Vector3.ONE * 0.1), "" if e.is_hunting() else " idle"]))])
@@ -352,10 +352,10 @@ func _leap(to: Vector3, id: String) -> void:
 ## In through the door, solve it, out again. There is no navigation mesh inside, on purpose.
 func _puzzle(room: PuzzleRoom) -> void:
 	bot.active = false
-	for z: float in [-room.size.z * 0.4, 1.4]:
+	for z: float in [1.6, -room.size.z * 0.4, 1.4]:
 		var aim := room.to_global(Vector3(0, 0, z))
 		var time := 0.0
-		while (p.global_position - aim).slide(Vector3.UP).length() > 0.8 and time < 12.0:
+		while (p.global_position - aim).slide(Vector3.UP).length() > 0.5 and time < 12.0:
 			look(aim)
 			key("forward", true)
 			time += 1.0 / Engine.physics_ticks_per_second
@@ -393,7 +393,7 @@ func _burn(node: FeverNode, stand: Vector3) -> void:
 			print("BLIND  no place to shoot %s at %s from" % [f.name, at.snapped(Vector3.ONE * 0.1)])
 			f.smash()
 			continue
-		await _go(f.name, from, 90.0)
+		await _go(f.name, from, 40.0)
 		var shots := 0
 		while is_instance_valid(f) and f.health > 0.0 and shots < 25 and p.alive:
 			if Game.in_combat():
