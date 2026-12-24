@@ -131,7 +131,7 @@ in a field refers to another node by name, `children=[dict(type=..., pos=...)]` 
 names are save keys, so keep them stable. `mark(label, x, y, z)` adds a point the check must be able to walk to.
 
 The navigation mesh is baked from collision, ignoring doors. `link(a, b, both=False)` adds a drop or jump; drops between 0.7
-and 5.5 m along open edges are found by themselves. `kind="crawl"` makes a link only the player may use (vents, ladders to secrets).
+and 5.5 m along open edges are found by themselves (not across a handrail or anything else over 0.4 m; levels built before `02ede411` can still have links through rails, where a chaser stands and pushes: rebuild). `kind="crawl"` makes a link only the player may use (vents, ladders to secrets).
 **Enemies cannot climb ladders.** A drop into a place they could not walk out of would strand them, so the builder keeps enemies off such drops (navigation layer value 4). It prints how
 many. For your own links say `enemies=False`; `check` reports the ones you missed. A scripted walk that needs these drops asks for `navigation_layers = 5`.
 

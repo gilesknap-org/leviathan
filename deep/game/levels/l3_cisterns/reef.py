@@ -40,9 +40,9 @@ ROUTES = [
 AVOID = [(23, 33.4, 17, 6.5), (1.8, 17.9, -56, 6.5), (30, 33.4, 32.5, 3.4), (26.8, 33.4, 31.9, 2.6), (23, 33.4, 22, 2.4)]
 FOOT = {
     "shell": (("shell_cluster_large", "rock_c"), ("stalagmite", "shell_cluster_large", "frond_glow"), ("shell_cluster", "shell_cluster", "pebbles", "fungus")),
-    "frond": (("rock_c", "set_stone_a", "set_roots_a"), ("frond_tall", "frond_glow", "frond_glow"), ("fungus", "fungus_tall", "shell_cluster", "pebbles")),
-    "stone": (("rock_c", "set_stone_b", "set_stone_c"), ("stalagmite", "rock_a", "stalagmite"), ("pebbles", "rock_b", "fungus", "pebbles")),
-    "amber": (("set_crystals_a", "set_crystals_b", "rock_c"), ("amber_cluster", "rock_a", "stalagmite"), ("amber_lump", "amber_lump", "pebbles", "rock_b")),
+    "frond": (("rock_c", "set_roots_c"), ("frond_tall", "frond_glow", "frond_glow"), ("fungus", "fungus_tall", "shell_cluster", "pebbles")),
+    "stone": (("rock_c", "set_stone_b"), ("stalagmite", "rock_a", "stalagmite"), ("pebbles", "rock_b", "fungus", "pebbles")),
+    "amber": (("set_crystals_a", "set_crystals_c", "rock_c"), ("amber_cluster", "rock_a", "stalagmite"), ("amber_lump", "amber_lump", "pebbles", "rock_b")),
 }
 
 
@@ -126,7 +126,10 @@ class Planter:
         if n[1] < -.75 or n[1] > .55 or not self.allowed(hit): return False
         r = min(r, .95 if up > 2.3 else .34, (_off_line(line, hit) - 1.0) if up < 2.6 else 9)
         if r < .12 or any(np.linalg.norm((hit - q[:3]) * (1, 2.2, 1)) < (r + q[3]) * .62 for q in self.taken): return False
-        yaw = math.atan2(n[0], n[2]); q = (*(hit - n * r * .18), r, yaw, float(np.clip(tint + self.rng.normal(0, .07), 0, 1)))
+        yaw = math.atan2(n[0], n[2]); flat = np.array((n[0], 0, n[2])) / (math.hypot(n[0], n[2]) + 1e-6); mid = hit - flat * r * .42; side = np.array((flat[2], 0, -flat[0])) * r * .75
+        # Its root and both its ends must be in the rock
+        if min(rock.at(mid), rock.at(mid + side), rock.at(mid - side)) < .03 or rock.at(hit + flat * r * .5) > 0: return False
+        q = (*mid, r, yaw, float(np.clip(tint + self.rng.normal(0, .07), 0, 1)))
         self.taken.append(q); out.extend(q); self.count["shelves"] += 1; return True
 
     def route(self, name, rich, tints, line, every=4.2):
@@ -150,7 +153,7 @@ class Planter:
                 low = rock.ray(at + (0, .6, 0), right * side + d * rng.uniform(-.3, .3), 10.5)
                 if low is None: self.edge(rock, line, at, d, right * side, k); continue
                 off = _off_line(line, low); back = low - right * side * .45; n = rock.normal(low); yaw = math.degrees(math.atan2(-n[0], -n[2]))
-                if off > 1.5 and self.allowed(low):
+                if off > 1.5 and self.allowed(low) and name not in ("lab", "camp"):
                     for i in range(2 if off < 3 else 3):
                         p = back + d * rng.normal(0, .8); down = rock.ray(p + (0, .5, 0), (0, -1, 0), 2.6)
                         if down is not None: tubes.extend((*down, float(rng.uniform(.45, .8 if off > 2.4 else .55)), float(rng.uniform(0, 6.28)), tint)); self.count["tubes"] += 1
@@ -159,6 +162,11 @@ class Planter:
                     if self.clear(c, self.busy, 2.4) and self.clear(c, around, 1.5):
                         side_kind += 1; kind = ("shell", "frond", "stone", "frond", "amber")[side_kind % 5]; down = rock.ray(c + (0, .9, 0), (0, -1, 0), 3)
                         if down is not None: L.set(foot, *down, yaw, ground=True, kind=kind); self.count["foot"] += 1
+                # Roots over the rock here and there, where the wall is far enough off
+                if k % 3 == 1 and side == 1 and "set_roots_a" in KIT and _off_line(line, low) > 2.2:
+                    high = rock.ray(at + (0, 3.4, 0), low - at - (0, .6, 0), 10.5)
+                    if high is not None and self.allowed(high, 1.5) and self.clear(high, [p["pos"] for p in L.pieces], 1.6):
+                        n = rock.normal(high); L.piece("set_roots_a", *map(float, high + n * .05), math.degrees(math.atan2(-n[0], -n[2])), scale=.9, collide=False); self.count["roots"] = self.count.get("roots", 0) + 1
             if len(shelves) + len(tubes) < 12: self.count["bare"].append((name, k))
             if shelves or tubes:
                 L.node("CisternReef", tuple(at), name=f"Reef_{name}{k}", shelves=[round(v - (at[j % 6] if j % 6 < 3 else 0), 3) for j, v in enumerate(shelves)], tubes=[round(v - (at[j % 6] if j % 6 < 3 else 0), 3) for j, v in enumerate(tubes)])
@@ -220,7 +228,7 @@ LIFE = [
     ("bells", 7, (-35.5, 6.5, 6), (6, 4, 6), .1), ("bells", 7, (-46, 12.5, -13.5), (7, 4, 7), .35), ("fry", 10, (-46, 7.4, -13.5), (6, .6, 6), .3),
     ("bells", 10, (5, 20.2, -26.5), (16, 2.6, 9), .45), ("fry", 16, (5, 15.7, -26.5), (8, .7, 6), .2),
     ("bells", 9, (38, 9, 4), (14, 4, 12), .8), ("bells", 6, (35, 15, -31), (12, 3, 10), .4),
-    ("bells", 9, (-3, 35.6, 22), (12, 2.4, 8), .25), ("fry", 14, (-3, 31.3, 22), (7, .5, 5), .3), ("bells", 5, (21, 36.0, 28.4), (9, 1.4, 7), .5),
+    ("bells", 9, (-3, 35.6, 22), (12, 2.4, 8), .25), ("fry", 14, (-3, 31.3, 22), (7, .5, 5), .3),
 ]
 
 

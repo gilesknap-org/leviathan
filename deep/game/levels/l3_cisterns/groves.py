@@ -92,7 +92,7 @@ def two_cups(s):
 def combed(s):
     """Threads she has drawn out and hung up to look at, longest first, each with its note. 2.2 m."""
     a, b = s.to(-1.1, 0, 2.35), s.to(1.1, 0, 2.35); camps.put(s.L, props.line(a, b, .05), 0, 0, 0, name="Rail")
-    for x in (-1.15, 1.15): s.piece("jetty_post", x, 0, s.rng.uniform(0, 360), y=.85, loose=0, scale=.8, collide=False)
+    for x in (-1.15, 1.15): camps.put(s.L, props.pole(2.42), *s.to(x, 0), x * 50, name="Pole")
     for i in range(6):
         x = -.85 + i * .34; s.L.piece("thread_single", *s.to(x, 0, 2.32), s.yaw + i * 50, .62 - i * .06, collide=False)
         if i % 2: camps.paper(s.L, ("pale", "breath", "rings")[i // 2], *s.to(x + .12, -.03, 2.05), s.yaw, .2, .27, roll=2 * i - 5)
@@ -102,8 +102,8 @@ def combed(s):
 
 def listening(s):
     """Her ear on the rock: the horn, the reels, a seat, and a tin for the stubs of pencils."""
-    s.on("crate_wood", 0, 0, 0, ("tape_recorder", -.1, .05, 0), ("mug", .42, -.2)); camps.put(s.L, props.horn(), *s.to(.95, .1), s.yaw - 150, name="Horn")
-    s.piece("crate_wood_small", -.1, -.95, 12); s.piece("cable_bundle", -.8, -.1, 30, loose=1, collide=False); s.piece("papers", -.55, -.75, 0, loose=1); s.piece("papers", .5, -.7, 70, loose=1); s.piece("tin", .3, -.55); s.piece("book", -.4, -1.4, 40, loose=1); s.piece("crate_wood_small", -1.05, .35, 40)
+    s.on("crate_wood", 0, 0, 0, ("tape_recorder", -.1, .05, 0), ("mug", .42, -.2)); camps.put(s.L, props.horn(), *s.to(-.95, .1), s.yaw - 150, name="Horn")
+    s.piece("crate_wood_small", -.1, -.95, 12); s.piece("cable_bundle", -.8, -.1, 30, loose=1, collide=False); s.piece("papers", -.55, -.75, 0, loose=1); s.piece("papers", .5, -.7, 70, loose=1); s.piece("tin", .3, -.55); s.piece("book", -.4, -1.4, 40, loose=1); s.piece("crate_wood_small", 1.0, .3, 40)
 
 
 def festoon(L, a, b, warm=1.3):

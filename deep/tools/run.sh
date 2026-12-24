@@ -21,13 +21,14 @@ limit=${LIMIT:-600}
 locks=${XDG_RUNTIME_DIR:-/tmp}/deep-locks
 mkdir -p "$locks"
 size=${SIZE:-1600x900}
+slots=$(cat "$HOME/.config/deep-slots" 2>/dev/null || echo 3)
 tree="$locks/$(printf %s "$game" | cksum | cut -d' ' -f1)"
 
-# Take one of three slots. Blender may only have two, so a long artwork job
+# Take a slot: three, or the number in ~/.config/deep-slots. Blender may only have two, so a long artwork job
 # never keeps a build or a test waiting.
 slot() {
 	while true; do
-		for i in ${1:-3 2 1}; do
+		for i in ${1:-$(seq "$slots" -1 1)}; do
 			exec 9>"$locks/slot$i"
 			flock -n 9 && return
 		done

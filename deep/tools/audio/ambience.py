@@ -257,7 +257,7 @@ def amb_arcade(r):
     s.lay(bed(r, lambda r: lp(noise(r, -1.6), 400)), -37)
     t = np.arange(n_(LEN)) / SR
     for f, p, l in ((100, -.7, -38), (150, .5, -42), (200, .1, -42), (300, -.3, -46), (400, .8, -47)):
-        x = (np.sin(TAU * f * t) + .4 * np.sin(TAU * 2 * f * t + 1) + .2 * np.sin(TAU * 5 * f * t)) * slow(r, .1, .5, 1)
+        x = (np.sin(TAU * f * t) + .4 * np.sin(TAU * 2 * f * t + 1) + (.2 if f < 160 else .02) * np.sin(TAU * 5 * f * t)) * slow(r, .1, .5, 1)
         s.lay(x, l, p, room=.3)
     s.lay(np.tile(src("electric-buzz/buzz_0", trim=None), 400)[:n_(LEN)] * slow(r, .8, 0, 1) ** 4 * _edge(n_(LEN), .5), -47, .6, room=.4)
     for k in range(6):

@@ -54,22 +54,22 @@ func _plant(mesh: ArrayMesh, rows: PackedFloat32Array, least: float, far: float)
 static func _skin() -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://levels/l3_cisterns/reef.gdshader")
+	m.set_shader_parameter("noise", load("res://world/textures/noise/noise.webp"))
 	return m
 
 ## The part of a thick ruffled plate that stands out of the wall, towards +Z. UV: angle, 0 middle to 1 rim to 2 below.
 static func _shelf_mesh() -> ArrayMesh:
-	var profile := [Vector2(0.15, 0.02), Vector2(0.45, 0.0), Vector2(0.72, 0.03), Vector2(0.9, 0.09), Vector2(1.0, 0.11), Vector2(0.95, 0.03), Vector2(0.7, -0.10), Vector2(0.4, -0.24), Vector2(0.15, -0.42)]
+	var profile := [Vector2(0.1, 0.12), Vector2(0.35, 0.07), Vector2(0.6, 0.03), Vector2(0.8, 0.03), Vector2(0.92, 0.055), Vector2(0.985, 0.06), Vector2(1.0, 0.03), Vector2(0.96, -0.015), Vector2(0.8, -0.08), Vector2(0.5, -0.22), Vector2(0.12, -0.5)]
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var seg := 24
+	var seg := 26
 	for j in profile.size():
 		for i in seg + 1:
-			var a := lerpf(-2.05, 2.05, float(i) / seg)
+			var a := lerpf(-1.75, 1.75, float(i) / seg)
 			var p: Vector2 = profile[j]
-			var ruffle := p.x * p.x
-			var r := p.x * (1.0 + ruffle * (0.09 * sin(a * 3.0 + 0.7) + 0.05 * sin(a * 8.0)))
+			var r := p.x * (1.0 + p.x * p.x * (0.08 * sin(a * 2.0 + 0.7) + 0.06 * sin(a * 5.0) + 0.025 * sin(a * 13.0)))
 			st.set_uv(Vector2(a / TAU, 2.0 * j / (profile.size() - 1)))
-			st.add_vertex(Vector3(sin(a) * r, p.y + ruffle * (0.07 * sin(a * 5.0) + 0.03 * sin(a * 11.0)), cos(a) * r))
+			st.add_vertex(Vector3(sin(a) * r, p.y + p.x * p.x * 0.05 * sin(a * 3.0 + 1.0), cos(a) * r))
 	_stitch(st, profile.size(), seg)
 	st.generate_normals()
 	var out := st.commit()
