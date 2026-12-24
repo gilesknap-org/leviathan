@@ -1,19 +1,20 @@
 # Status
 
-Branch `revamp` on the `gilesknap-org` fork. The director keeps this file current. Last update 2026-12-24 18:50.
+Branch `revamp` on the `gilesknap-org` fork. The director keeps this file current. Last update 2026-12-24 18:50, level 5 started.
 
 ## If work stopped, resume here
-1. `git fetch`, then `deep/tools/art_sync.sh` and `deep/tools/run.sh import`. Artists push to `art/creatures-a`, `art/creatures-b`, `art/gear`, `art/kit`, `art/audio`, `art/setpieces`; QA to `qa/balance`.
+1. `git fetch`, then `deep/tools/art_sync.sh` and `deep/tools/run.sh import`. Artists push to `art/creatures-a`, `art/creatures-b`, `art/gear`, `art/kit`, `art/audio`, `art/setpieces`; QA to `qa/balance`; level 5 is built on nuc2 on `level/l5` (merge it, then render its views here).
 2. `deep/tools/run.sh check` and `test`.
 3. Carry on with the first unfinished line below.
 
 ## Done
 - World pipeline (docs/WORLD.md), station kit and props (docs/KIT.md), script and voices, Astra's copy review of the script.
 - Core gameplay, weapons, five enemies and the bosses' behaviour (docs/LEVEL_API.md).
+- Sound effects, ambience and music (docs/AUDIO.md). Checked by tools only; nobody has listened.
 - Models: stalker, warden, skitter, rivet gun, spanner.
 
 ## In progress
-- Levels 1 to 4 (one builder each); menus and remaining screens; host, spitter, foreman, brood; other weapons, Tully; boat, Eye, heart, creature; music; story props; QA and balance.
+- Levels 1 to 5 (one builder each); menus and remaining screens; host, spitter, foreman, brood; other weapons, Tully; boat, Eye, heart, creature; story props; QA and balance.
 
 ## To do
-- Level 5; cutscene staging (`cs_*` in core/script.json); Astra's review of logs, signs, menus and prompts; full bot runs; tuning; performance on High at 1440p; Linux and Windows builds with a launcher; a short player guide.
+- Cutscene staging (`cs_*` in core/script.json); Astra's review of logs, signs, menus and prompts; full bot runs; tuning; performance on High at 1440p; Linux and Windows builds with a launcher; a short player guide.
