@@ -131,6 +131,11 @@ func _locomote(_wish: Vector3, delta: float) -> void:
 	velocity = Vector3.ZERO
 	model.move(0.0, delta)
 
+func _physics_process(delta: float) -> void:
+	# The base lets a cutscene pull everyone to the floor; she is fixed to her perch.
+	if not Story.in_cutscene or not alive:
+		super(delta)
+
 func _moves_itself() -> bool:
 	return _moving
 
