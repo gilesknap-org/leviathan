@@ -251,6 +251,17 @@ func _pickups(arena: Level) -> void:
 	spare.amount = 3
 	spare.take(arena.player)
 	check(took[0] == "Flare  +1", "taking one flare of three said '%s'" % took[0])
+	check(spare.left == 2 and not spare.is_queued_for_deletion(), "two flares of three were not left lying")
+	kit.flares = 0
+	spare.take(arena.player)
+	check(took[0] == "Flare  +2" and spare.is_queued_for_deletion(), "coming back for the rest said '%s'" % took[0])
+	var again := Pickup.new()
+	again.kind = "rivets"
+	arena.add_child(again)
+	again.load_state({left = 5})
+	kit.reserve.rivets = 0
+	again.take(arena.player)
+	check(took[0] == "Rivets  +5", "a half-emptied box came back as '%s'" % took[0])
 	Game.item_taken.disconnect(note)
 
 ## A stronger winch must pull whatever lives through the hook harder.

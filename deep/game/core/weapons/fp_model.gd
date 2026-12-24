@@ -1,49 +1,34 @@
 class_name FpModel extends Node3D
-# One first-person model. Uses res://models/gear/fp_<id>.glb when it exists; otherwise FpParts
-# builds a stand-in that animates in code. Clips: idle, fire, reload, equip, inspect, vent.
-# Real models hold both arms, are placed around the camera, and are drawn with their own field
-# of view so that the player's setting does not stretch them.
+# One first-person model, res://models/gear/fp_<id>.glb. Clips: idle, fire, reload, equip, inspect,
+# vent. It holds both arms, is placed around the camera, and is drawn with its own field of view so
+# that the player's setting does not stretch it.
 
 const FOV := 75.0
 ## Clip names an artist may use for ours.
 const SYNONYMS := {&"equip": [&"draw"], &"fire": [&"swing_a", &"zap"], &"vent": [&"overheat", &"cool", &"reload"]}
 
 var id := &""
-var authored := false
-var parts := {}
 var muzzle: Node3D
 var player: AnimationPlayer
-var lengths := {}
 
-var _clip := &""
-var _time := 0.0
-var _span := 1.0
-var _rest := {}
 var _swings := 0
 var _running := false
 
 ## On show (on a bench, lying about) it is drawn like anything else, without arms.
 func setup(weapon: StringName, on_show := false) -> void:
 	id = weapon
-	var path := find_model(weapon)
-	if path:
-		var scene: Node3D = (load(path) as PackedScene).instantiate()
-		add_child(scene)
-		authored = true
-		var players := scene.find_children("*", "AnimationPlayer", true, false)
-		if players:
-			player = players[0]
-			player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
-			for clip: StringName in [&"idle", &"sprint", &"fire_loop"]:
-				_loop(clip)
-			if player.has_animation(&"idle"):
-				player.play(&"idle")
-				player.advance(0)
-		muzzle = _named(scene, "muzzle")
-	else:
-		FpParts.build(self, weapon)
-		for key: String in parts:
-			_rest[key] = (parts[key] as Node3D).transform
+	var scene: Node3D = (load(find_model(weapon)) as PackedScene).instantiate()
+	add_child(scene)
+	var players := scene.find_children("*", "AnimationPlayer", true, false)
+	if players:
+		player = players[0]
+		player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
+		for clip: StringName in [&"idle", &"sprint", &"fire_loop"]:
+			_loop(clip)
+		if player.has_animation(&"idle"):
+			player.play(&"idle")
+			player.advance(0)
+	muzzle = _named(scene, "muzzle")
 	if not muzzle:
 		muzzle = Marker3D.new()
 		muzzle.position = Vector3(0, 0.05, -0.6)
@@ -85,20 +70,18 @@ func _dress(node: Node) -> void:
 		m.layers = WeaponHands.LAYER
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		m.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-		for i in m.get_surface_override_material_count() if not m.material_override else 0:
+		for i in m.get_surface_override_material_count():
 			var base := m.get_active_material(i) as BaseMaterial3D
 			if base:
-				m.set_surface_override_material(i, _close(base, authored))
-		if m.material_override is BaseMaterial3D:
-			m.material_override = _close(m.material_override)
+				m.set_surface_override_material(i, _close(base))
 
 static var _close_ups := {}
-static func _close(material: BaseMaterial3D, own_view := false) -> BaseMaterial3D:
+static func _close(material: BaseMaterial3D) -> BaseMaterial3D:
 	if not _close_ups.has(material):
 		var m: BaseMaterial3D = material.duplicate()
 		m.use_z_clip_scale = true
 		m.z_clip_scale = 0.4
-		m.use_fov_override = own_view
+		m.use_fov_override = true
 		m.fov_override = FOV
 		_close_ups[material] = m
 	return _close_ups[material]
@@ -125,14 +108,11 @@ func _find(clip: StringName) -> StringName:
 
 ## Play a clip stretched to last `time` seconds. Shots and swings keep the pace they were drawn at.
 func play(clip: StringName, time: float, rate := 0.0) -> void:
-	_clip = clip
-	_time = 0.0
-	_span = maxf(time, 0.01)
 	var name_ := _find(clip)
 	if name_:
 		_running = false
 		player.stop(true)
-		player.play(name_, 0.03, rate if rate > 0.0 else player.get_animation(name_).length / _span)
+		player.play(name_, 0.03, rate if rate > 0.0 else player.get_animation(name_).length / maxf(time, 0.01))
 		player.advance(0)
 		if has_clip(&"idle"):
 			player.queue(&"idle")
@@ -142,24 +122,13 @@ func hold(clip: StringName) -> void:
 		_running = false
 		player.play(clip, 0.08)
 
-## Fix something to the right hand, drawn the way the hand is.
-func put_in_hand(item: Node3D, at: Transform3D) -> void:
-	var skeletons := find_children("*", "Skeleton3D", true, false)
-	if skeletons.is_empty():
-		add_child(item)
-		return
-	var grip := BoneAttachment3D.new()
-	skeletons[0].add_child(grip)
-	grip.bone_name = "hand_r"
-	grip.add_child(item)
-	item.transform = at
-	_dress(item)
+## How long a clip lasts as drawn.
+func length(clip: StringName) -> float:
+	return player.get_animation(clip).length if has_clip(clip) else 0.5
 
 func stop() -> void:
-	_clip = &""
 	if has_clip(&"idle"):
 		player.play(&"idle", 0.15)
-	_reset()
 
 ## Swap between the resting and running loops; leaves one-shot clips alone.
 func run(on: bool) -> void:
@@ -169,15 +138,11 @@ func run(on: bool) -> void:
 		_running = on
 		player.play(&"sprint" if on else &"idle", 0.22)
 
-func _reset() -> void:
-	for key: String in _rest:
-		(parts[key] as Node3D).transform = _rest[key]
-
 ## Where the model must go to bring its sights (rear, front, in the weapon bone's space) to the
 ## middle of the view, `gap` metres from the eye.
 func aligned(rear: Vector3, front: Vector3, gap: float) -> Transform3D:
 	var skeletons := find_children("*", "Skeleton3D", true, false)
-	if not authored or skeletons.is_empty():
+	if skeletons.is_empty():
 		return Transform3D.IDENTITY
 	var skeleton: Skeleton3D = skeletons[0]
 	var bone := skeleton.find_bone("weapon")
@@ -189,20 +154,3 @@ func aligned(rear: Vector3, front: Vector3, gap: float) -> Transform3D:
 	var up := (gun.basis * Vector3.BACK).normalized()
 	var held := Transform3D(Basis.looking_at(ahead, up), a)
 	return Transform3D(Basis.IDENTITY, Vector3(0, 0, -gap)) * held.affine_inverse()
-
-func animate(delta: float) -> void:
-	if authored or not _clip:
-		return
-	_time += delta
-	_reset()
-	if _time >= _span:
-		_clip = &""
-		return
-	FpParts.pose(self, _clip, _time / _span)
-
-## Rest-relative offset for a procedural part.
-func shift(key: String, move: Vector3, turn := Vector3.ZERO) -> void:
-	if parts.has(key):
-		var node: Node3D = parts[key]
-		var rest: Transform3D = _rest[key]
-		node.transform = Transform3D(rest.basis * Basis.from_euler(turn * (PI / 180.0)), rest.origin + move)

@@ -8,6 +8,7 @@
 #   run.sh shot <scene> <out.png> [k=v]  screenshot; see game/tests/shot.gd
 #   run.sh blender <script.py> [args...] background Blender
 #   run.sh film [k=v ...]               play and save frames; see game/tests/film.gd
+#   run.sh cut id=<id> level=<level> out=<path> [k=v]  a cutscene in frames; see game/tests/cut.gd
 #   run.sh bake <scene>                  bake and save a level's navigation
 #   run.sh check                         compile every script
 #   run.sh balance [k=v ...]             bot fights and a report; see game/tests/balance.gd
@@ -52,6 +53,7 @@ case $cmd in
 	shot) shared; slot; hidden --script res://tests/shot.gd -- "$@" ;;
 	bake) shared; slot; timeout "$limit" "$godot" --headless --path "$game" --script res://tests/bake.gd -- "$@" ;;
 	film) shared; slot; hidden --script res://tests/film.gd -- "$@" ;;
+	cut) shared; slot; hidden --fixed-fps 30 --disable-vsync --script res://tests/cut.gd -- "$@" ;;
 	check) shared; slot; timeout "$limit" "$godot" --headless --path "$game" --script res://tests/check.gd ;;
 	balance) shared; slot; timeout "${LIMIT:-3600}" "$godot" --headless --fixed-fps 60 --path "$game" --script res://tests/balance.gd -- "$@" ;;
 	blender) slot "1 2"; script=$1; shift; timeout "$limit" "$blender" --background --factory-startup \
