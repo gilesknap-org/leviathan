@@ -51,7 +51,7 @@ Textures: `res://world/textures/<material>/{albedo,normal,orm}.jpg` (OpenGL norm
 
 `mat_concrete` `mat_steel_painted_teal` `mat_steel_painted_cream` `mat_steel_painted_red` `mat_steel_painted_grey` `mat_steel_bare`
 `mat_steel_tread` (chequer plate) `mat_grating` `mat_rust` `mat_hazard` `mat_brass` `mat_rubber` `mat_timber` `mat_rock` `mat_fabric` `mat_sign`
-(blank enamel) `mat_bone` `mat_growth` `mat_amber`, and without textures `mat_glass` `mat_emissive_warm` `mat_emissive_cold` `mat_emissive_red`
+(blank enamel) `mat_tile` (white glazed, 12.5 cm) `mat_bone` `mat_growth` `mat_amber`, and without textures `mat_glass` `mat_emissive_warm` `mat_emissive_cold` `mat_emissive_red`
 `mat_emissive_green`. Names starting `own_` (posters, signs, dials, screens) carry their own drawn texture: leave those alone.
 
 **Vertex colour (COLOR_0, linear data, not a tint):** R = edge wear (1 on bevels), G = grime and occlusion (0 clean and open, 1 buried),
@@ -102,6 +102,7 @@ The preview renders here use: `wear = saturate((R + noise - 1) * 3.5)` toward ba
 | `floor_edge` | 4 x 0.31 x 0.3 | cell centre, trim on the -Z edge |  | 128 | Trim for an open slab edge: hazard nosing and concrete fascia. No collision above the floor. |
 | `floor_grating` | 4 x 0.15 x 4 | cell centre, walking surface at y = 0 |  | 1812 | Open steel grating on joists; light and sound pass through. Hang it over a void or over ceiling_open. |
 | `floor_plate` | 4 x 0.15 x 4 | cell centre, walking surface at y = 0 |  | 760 | Tread-plate floor, four bolted plates on a slab. |
+| `floor_tiled` | 4 x 0.15 x 4 | cell centre, walking surface at y = 0 |  | 760 | White-tiled wet-room floor, worn and chipped, with a brass drain in the middle and patches where tiles are gone. |
 | `ladder` | 0.61 x 4 x 0.23 | floor centre under the ladder, climber faces -Z | stack every 4 m; rungs 0.3 m; Area3D for climbing is the level's job | 864 | Steel wall ladder, 4 m, stand-offs reach 0.2 m behind. |
 | `ladder_head` | 0.72 x 1.22 x 0.63 | top landing: deck height at the ladder head | put at the top of a ladder | 528 | Grab rails for the top of a ladder, 1.1 m above the deck. |
 | `lift_cage` | 2.93 x 3.54 x 2.8 | floor centre of the cage | 2.8 x 2.8 m, 2.6 m clear; open at -Z and +Z: add lift_gate at z = -1.4 and +1.4; markers `light`, `lever`; rope eye at 3.35 m; nodes `lamp`, `light`, `lever` | 2808 | Pit cage for the shaft: tread floor, lattice sides, bell-top, control box. Floor is one moving body: parent the player or use an AnimatableBody. |
@@ -131,6 +132,10 @@ The preview renders here use: `wear = saturate((R + noise - 1) * 3.5)` toward ba
 | `wall_doorway_big` | 4 x 4.02 x 0.46 | cell centre, wall on the -Z edge | clear 3.6 x 3.2 m; door_blast at z = -2 | 639 | Vehicle doorway, 3.6 x 3.2 m. Takes door_blast. |
 | `wall_pipes` | 4 x 4 x 0.71 | cell centre, wall on the -Z edge | valve wheels at 1.1 m | 2662 | Room wall carrying four service pipes with brackets, flanges and a brass valve. |
 | `wall_solid` | 4 x 4 x 0.42 | cell centre, wall on the -Z edge | props against wall at z = -1.6 | 1262 | Plain room wall: ribbed teal wainscot, cream panels, cast concrete above. |
+| `wall_tiled` | 4 x 4 x 0.62 | cell centre, wall on the -Z edge | props against wall at z = -1.6 | 1686 | White-tiled wall for washrooms and the kitchen: coved skirting, teal band, tiles fallen away in patches. |
+| `wall_tiled_doorway` | 4 x 4.02 x 0.46 | cell centre, wall on the -Z edge | clear 2.0 x 2.6 m; door_bulkhead at z = -2 | 1143 | Doorway, 2 x 2.6 m, for tiled rooms. Takes door_bulkhead. |
+| `wall_upper` | 4 x 4 x 0.42 | cell centre, wall on the -Z edge | props against wall at z = -1.6 | 1188 | Upper-storey wall: riveted cream panels from the floor up, no kerb or wainscot. Stack it on wall_solid in tall halls, or use it upstairs. |
+| `wall_upper_window` | 4 x 4 x 0.5 | cell centre, wall on the -Z edge | opening 2.4 x 1.4 m, sill 1.25 m; nodes `glass` | 1752 | Upper-storey wall with the marine window, for galleries and offices that look down into a hall. Glass is a separate node. |
 | `wall_vent` | 4 x 4.02 x 0.5 | cell centre, wall on the -Z edge | crawl opening 1.2 x 1.2 m at floor level; nodes `grille` | 2387 | Room wall with a crawl opening. The grille is node `grille`; hide or drop it to open. |
 | `wall_window` | 4 x 4 x 0.5 | cell centre, wall on the -Z edge | opening 2.4 x 1.4 m, sill 1.25 m; nodes `glass` | 1880 | Marine window, 2.4 x 1.4 m, armoured glass in a bolted frame. Glass is a separate node. |
 

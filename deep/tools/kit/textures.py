@@ -239,7 +239,41 @@ def build(want):
         col = col * (1 - vein[..., None] * .8) + np.array([.28, .04, .02]) * vein[..., None] * .8
         save("mat_amber", col, normal_from(-vein * .5 + n * .3, s / 130), 1, .16 + .15 * n, 0)
 
+    def tile():  # 16 glazed tiles per 2 m: crazed, chipped at the edges, dirt in the grout
+        s, n = 2048, 16
+        c = s // n
+        yy, xx = np.mgrid[0:s, 0:s]
+        iy, ix = yy // c, xx // c
+        rng = np.random.default_rng(77)
+        per = lambda: rng.random((n, n)).astype(np.float32)[iy, ix]
+        u, v = (xx % c + .5) / c - .5, (yy % c + .5) / c - .5
+        edge = .5 - np.maximum(np.abs(u), np.abs(v))  # distance to the tile edge in tile widths
+        fine, broad = noise(s, 40, 71, 5), noise(s, 5, 72, 6)
+        bite = np.where(per() > .86, .11, .0) * np.clip(noise(s, 26, 73, 4) - .5, 0, 1) * 3.2  # a few tiles have bitten edges
+        grout = np.clip((.022 - edge) * c / 1.6 + .5, 0, 1)
+        chip = np.clip((bite + .022 - edge + (fine - .5) * .02) * c / 2.5, 0, 1) * (1 - grout)
+        d, _ = worley(s, 260, 74)
+        cracked = per() > .92
+        crack = np.exp(-(d / .0011) ** 2) * cracked * (1 - grout)
+        craze = np.exp(-(worley(s, 2600, 75)[0] / .0007) ** 2) * (per() > .7) * (1 - grout)
+        pillow = np.clip((edge - .02) / .07, 0, 1) ** .5
+        streak = ndi.gaussian_filter(noise(s, 64, 76, 4), (s / 18, 1.5), mode="wrap")
+        streak = np.clip((streak - streak.min()) / np.ptp(streak) * 2 - 1.05, 0, 1)
+        hue = per()
+        glaze = np.array([.87, .875, .84]) * (.92 + .08 * per())[..., None] * (1 - np.array([.0, .01, .045]) * hue[..., None])
+        dirt = np.clip(.12 * broad + .5 * np.exp(-edge / .04) * (.4 + .8 * broad) + .5 * streak, 0, .85)
+        col = glaze * (1 - dirt[..., None] * np.array([.42, .52, .68]))
+        col *= 1 - (.5 * crack + .16 * craze)[..., None] * np.array([.8, .95, 1.1])
+        body = np.array([.50, .40, .31]) * (.7 + .5 * fine)[..., None]
+        col = col * (1 - chip[..., None]) + body * chip[..., None]
+        col = col * (1 - grout[..., None]) + np.array([.27, .25, .21]) * (.6 + .7 * fine)[..., None] * grout[..., None]
+        tilt = ((per() - .5) * u + (per() - .5) * v) * .5
+        h = (pillow * .6 + tilt) * (1 - grout) * (1 - chip) + chip * (.15 + .2 * fine) - crack * .15 + noise(s, 48, 78, 2) * .05
+        rough = (.16 + .3 * dirt + .1 * broad) * (1 - grout) + .9 * grout
+        save("mat_tile", col, normal_from(blur(h, 1.2), 9), 1 - .5 * grout, rough * (1 - chip) + .85 * chip, 0)
+
     jobs = dict(
+        mat_tile=tile,
         mat_concrete=concrete, mat_steel_bare=bare, mat_grating=grating, mat_rust=rust, mat_brass=brass, mat_steel_tread=tread,
         mat_rubber=rubber, mat_timber=timber, mat_rock=rock, mat_fabric=fabric, mat_bone=bone, mat_growth=flesh, mat_amber=amber,
         mat_steel_painted_teal=lambda: paint("mat_steel_painted_teal", 2048, (80, 119, 120), "PaintedMetal004", .68),

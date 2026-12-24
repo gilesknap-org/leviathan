@@ -51,7 +51,7 @@ Textures: `res://world/textures/<material>/{albedo,normal,orm}.jpg` (OpenGL norm
 
 `mat_concrete` `mat_steel_painted_teal` `mat_steel_painted_cream` `mat_steel_painted_red` `mat_steel_painted_grey` `mat_steel_bare`
 `mat_steel_tread` (chequer plate) `mat_grating` `mat_rust` `mat_hazard` `mat_brass` `mat_rubber` `mat_timber` `mat_rock` `mat_fabric` `mat_sign`
-(blank enamel) `mat_bone` `mat_growth` `mat_amber`, and without textures `mat_glass` `mat_emissive_warm` `mat_emissive_cold` `mat_emissive_red`
+(blank enamel) `mat_tile` (white glazed, 12.5 cm) `mat_bone` `mat_growth` `mat_amber`, and without textures `mat_glass` `mat_emissive_warm` `mat_emissive_cold` `mat_emissive_red`
 `mat_emissive_green`. Names starting `own_` (posters, signs, dials, screens) carry their own drawn texture: leave those alone.
 
 **Vertex colour (COLOR_0, linear data, not a tint):** R = edge wear (1 on bevels), G = grime and occlusion (0 clean and open, 1 buried),
