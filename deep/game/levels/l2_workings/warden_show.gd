@@ -19,7 +19,7 @@ func begin(level: Level) -> void:
 	_warden.told(_small[0].global_position, 0.6)
 
 func _bring(id: StringName, spot: Node3D) -> Enemy:
-	var e: Enemy = (load("res://enemies/%s.tscn" % id) as PackedScene).instantiate()
+	var e: Enemy = ShowWarden.new() if id == &"warden" else (load("res://enemies/%s.tscn" % id) as PackedScene).instantiate()
 	add_child(e)
 	e.global_transform = Transform3D(Basis(Vector3.UP, spot.global_rotation.y), spot.global_position + Vector3.UP * 0.05)
 	e.reset_physics_interpolation()
