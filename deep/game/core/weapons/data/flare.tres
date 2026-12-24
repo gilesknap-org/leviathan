@@ -7,7 +7,7 @@
 script = ExtResource("2")
 id = &"long_burn"
 title = "Long burn"
-text = "Burns for half as long again."
+text = "Burns 50% longer."
 cost = 2
 multiply = {"vent_time": 1.5}
 add = {}

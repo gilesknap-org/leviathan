@@ -78,7 +78,8 @@ class Play:
 def arrival(P):
     L = P.L
     L.start(-13, 25.05, 126.6, 0)
-    L.node("Ladder", (-13, 13.6, 123.9), 0, name="Rope", size=(1.1, 14.2, 1.5), rungs=False)
+    # It hangs off the lip of the ledge: walk on and you slide down it, let go of the keys and you hold on, turn round and you can climb back
+    L.node("Ladder", (-13, 13.6, 124.2), 180, name="Rope", size=(1.1, 11.9, 1.5), rungs=False)
     L.link((-13, 25.0, 125.6), (-13, 13.45, 122.0), enemies=False)
     L.zone("Wake", (-22, 8, 86), (12, 50, 132), "", announce=False, ambience="body", music="silence")
     L.zone("Court", (-18, 8, 54), (18, 26, 86), "", announce=False, ambience="body", music="silence", objective="")

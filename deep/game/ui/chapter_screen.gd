@@ -23,6 +23,6 @@ func _build() -> void:
 			menu.add_child(Look.label("            %d of %d hidden places" % [int(done.get("secrets", 0)), int(done.get("of", 0))], 18, Look.DIM))
 
 func _play(id: StringName) -> void:
-	confirm("Going back starts again from there. Later chapters stay open, but your place in this one is lost.", "Go back", func() -> void:
+	confirm("Restart this chapter? This replaces your last checkpoint. Later chapters stay open.", "Restart chapter", func() -> void:
 		if Game.read_save():
 			Game.replay_level(id))

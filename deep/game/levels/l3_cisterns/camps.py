@@ -187,12 +187,12 @@ def laboratory(L):
     L.set(groves.library, 14.9, y, 30.0, 95); L.piece("tarp_hanging", 24.9, y + 2.1, 26.2, 75, collide=False)
     L.piece("growth_medium", 27.0, y + .02, 34.7, 40, scale=.8, collide=False)
     L.piece("vance_desk", 16.6, y, 31.6, 35); L.piece("chair", 17.3, y, 30.6, 40)
-    dx, dz = local(16.6, 31.6, 35, .42, -.1); L.light("fill", dx, y + 1.15, dz, energy=2.8, reach=9, color="ffb066", fog=.12, priority=3)
+    dx, dz = local(16.6, 31.6, 35, .42, -.1); L.light("fill", dx, y + 1.15, dz, energy=2.8, reach=9, color="ffb066", fog=.12, shadow=False)
     # Her chart of drift, on its frame, and round it the drawings
     bx, bz, ba = 19.6, 22.9, 188
     put(L, props.board(2.1, 1.45), bx, y, bz, ba, solid=True, name="Board")
     px, pz = local(bx, bz, ba, .0, -.05); L.piece("drift_chart", px, y + 2.04, pz, ba, collide=False)
-    lantern(L, 21.3, y + .02, 23.7, energy=2.4, reach=8, shadow=True)
+    lantern(L, 21.3, y + .02, 23.7, energy=2.4, reach=8, shadow=False)
     bx, bz, ba = 25.5, 23.2, 164
     put(L, props.board(1.7, 1.2), bx, y, bz, ba, solid=True, name="Board")
     for w, ax, ay, ww, hh, r in (("hand", -.55, 1.45, .42, .54, 2), ("pale", 0, 1.38, .42, .54, -2), ("rings", .55, 1.44, .42, .54, 3)): px, pz = local(bx, bz, ba, ax, -.035); paper(L, w, px, y + ay, pz, ba, ww, hh, roll=r)
@@ -214,7 +214,7 @@ def laboratory(L):
     put(L, props.canopy(2.9, 2.3, 2.2), 26.5, y, 25.5, 62, name="Canopy")
     # Vance, at the wall. She sits with her back to the opening: hand and hair first, her face only from the far side.
     vx, vz = local(HER[0], HER[2], HER_YAW, .665, -.365); L.node("CisternVance", (vx, y - .06, vz), 0, name="Vance")
-    hx, hz = local(HER[0], HER[2], HER_YAW, .335, -.345); L.node("CisternHandlight", (hx, y + 1.0, hz), HER_YAW, name="HandLight", size=2.2)
+    hx, hz = local(HER[0], HER[2], HER_YAW, .335, -.2); L.node("CisternHandlight", (hx, y + 1.0, hz), HER_YAW, name="HandLight", size=2.2)
     # One low lamp before her and on the room's side, so that half her face is warm and half is the wall's
     lantern(L, 30.95, y, 32.75, energy=2.3, reach=4.6, shadow=True)
     L.light("bio", 29.7, y + 1.5, 33.55, reach=2.8, energy=1.5, color="6fd8ff", fog=.05)
@@ -227,6 +227,7 @@ WALL, WALL_YAW = (27.9, 35.1, 35.4), 205
 
 
 def passage(L):
+    glow(L, 1.6, 28.6, 33.4, 7, 1.8, "3fa8d8"); glow(L, -4.6, 27.6, 28.0, 6, 1.4, "35d8d0"); glow(L, 28.6, 33.8, 46.5, 6, 1.4, "ff8a60"); glow(L, 17.4, 28.2, 63.0, 6, 1.3, "6fb8ff")
     for x, y, z, r, e in ((28.8, 34.4, 38.2, 8, 1.6), (30, 33, 45, 9, 1.5), (26, 31, 53, 9, 1.4), (19.5, 29.2, 60, 9, 1.2), (14.6, 26.8, 68, 9, 1.0), (9.8, 25.6, 78, 9, .8)):
         L.light("blood", x, y, z, reach=r, energy=e, color="ff8a50")
     # The lake: a luminous cavern round one dark thing. Pale mist at both sides and along the water, threads over the

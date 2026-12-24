@@ -2,6 +2,8 @@
 its back against +Z, let down on to the rock by itself."""
 import math
 
+import numpy as np
+
 import camps
 import props
 
@@ -87,6 +89,13 @@ def two_cups(s):
     """A table laid for two. One cup has been drunk from, every day; the other chair faces the rock."""
     s.on("table_mess", 0, 0, 0, ("mug", -.6, -.35, 0), ("mug", .6, .35, 0), ("sketchbook", -.25, -.3, 10), ("jar_glow", 0, .05), ("tin", .2, .3), ("jar_specimen", .15, -.1), ("book", -.7, .25), ("book", -.68, .27, 30), ("papers", .45, -.25, 20), top=.79)
     s.piece("chair", -.55, -1.05, 175, loose=.6); s.piece("chair", .55, 1.05, 0, loose=0); s.piece("papers", -1.2, -.6, 50, loose=1); s.piece("book", 1.25, -.3, 15, loose=1)
+    camps.lantern(s.L, *s.to(-.1, .32, .79), energy=2.0, reach=5.5, shadow=False)
+
+
+def drawing_seat(s):
+    """Where she sat to draw the water. 2.5 m; she looked towards -Z."""
+    s.piece("chair", 0, .5, 180, loose=.5); s.on("crate_wood_small", .75, .35, 15, ("jar_glow", -.1, .05), ("mug", .14, -.08)); s.piece("sketchbook", -.1, -.35, 170, loose=.6); s.piece("papers", -.8, -.1, 30, loose=1); s.piece("papers", .55, -.55, 100, loose=1); s.piece("survey_post", -1.1, .6, 0, tilt=(3, 5)); s.piece("bottle", 1.05, .7); s.piece("shell_cluster", -1.0, -.7, 0, loose=1, collide=False); s.piece("shell_cluster", 1.3, -.4, 80, loose=1, collide=False, scale=.7); s.piece("book", .3, -.8, 40, loose=1)
+    camps.glow(s.L, *s.to(.7, -.1, 1.0), 4.5, 1.2, "ffb066")
 
 
 def combed(s):
@@ -131,7 +140,7 @@ def bunting(L, a, b, pics, sag=.35):
     camps.put(L, props.line(a, b, sag), 0, 0, 0, name="Bunting"); yaw = -math.degrees(math.atan2(b[2] - a[2], b[0] - a[0]))
     for i, w in enumerate(pics):
         t = (i + .7) / (len(pics) + .4)
-        camps.paper(L, w, *(a[k] + (b[k] - a[k]) * t - (sag * 4 * t * (1 - t) + .2 if k == 1 else 0) for k in range(3)), yaw + 180 + (i % 3 - 1) * 6, .26, .34, roll=(i % 2) * 5 - 2)
+        camps.paper(L, w, *(a[k] + (b[k] - a[k]) * t - (sag * 4 * t * (1 - t) + .2 if k == 1 else 0) for k in range(3)), yaw + 180 * (i % 2) + (i % 3 - 1) * 6, .26, .34, roll=(i % 2) * 5 - 2)
 
 
 PLACES = [
@@ -148,6 +157,7 @@ PLACES = [
     # The rib stair and the gallery
     (seam, -29.9, 21.6, -11.4, 80), (bed, -31.0, 24.2, 5.0, 90, dict(tall=False)), (sample_stop, -25.6, 26.6, 12.0, 60),
     (bed, -14.0, 33.2, 17.0, 90, dict(color=BLUE)), (bed, 12.4, 33.2, 15.6, -120, dict(color=TEAL)), (shells, -11.6, 33.2, 28.4, 50), (bed, 4.4, 33.2, 30.6, 5, dict(color=GREEN)), (sample_stop, 13.4, 33.2, 20.6, -90),
+    (drawing_seat, 6.6, 33.2, 23.6, 95), (drawing_seat, -9.4, 17.8, -28.6, 60), (shells, 8.6, 33.2, 16.6, 200, dict(color=BLUE)),
     # The way down to the lake, and the ends of the shore
     (seam, 30.9, 32.3, 42.0, -90), (bed, 17.4, 26.0, 63.4, -60, dict(tall=False, color=CORAL)), (bed, -25.0, 23.2, 90.0, 60, dict(color=BLUE)), (bed, 24.6, 23.2, 91.0, -60, dict(color=TEAL)), (shells, -17.6, 23.2, 83.6, 20), (shells, 18.8, 23.2, 83.8, -20),
 ]
@@ -157,7 +167,9 @@ def everywhere(L):
     for build, x, y, z, yaw, *more in PLACES:
         L.set(build, x, y, z, yaw, ground=True, **(more[0] if more else {}))
     for x, y, z, w, k in ((1.6, 1.0, 12.8, 5, .95), (11.4, 6.4, -18.4, 25, .8), (-18.4, 22.9, -20.6, -35, 1.1), (12.6, 36.6, 23.6, 80, 1.2), (-2.6, 30.2, 30.6, 20, .8)):
-        L.piece("thread_curtain", x, y, z, w, scale=k, collide=False)
+        # Its root belongs in the roof
+        col = L.sample((x - .1, y - .5, z - .1), (2, 60, 2), .2)[0][0, :, 0]; hit = np.nonzero((col[:-1] < 0) & (col[1:] >= 0))[0]
+        if len(hit): L.piece("thread_curtain", x, y - .5 + .2 * float(hit[0]) + .25, z, w, scale=(k, k * 1.25, k), collide=False)
     # Where feet have gone
     for p in (((-14, 5, 61), (-13, 5, 57), (-14, 5, 54)), ((-15, 17.8, -28), (-9, 17.8, -28.6), (-3, 17.8, -33.6), (1, 17.8, -36)), ((14.5, 17.8, -32), (9, 17.8, -33.6), (1, 17.8, -36)), ((2, 17.9, -40), (2.4, 17.9, -43.6), (1.4, 17.9, -48.0)), ((-15.5, 17.8, -24), (-13, 17.8, -27)),
             ((31, 3.4, 5), (37, 3.4, 4), (40, 3.4, -4)), ((36, 11, -27), (35, 11, -31), (37, 11, -36)), ((-10, 33.2, 24), (-6, 33.2, 28), (2, 33.2, 28.6), (12, 33.2, 23.5)), ((16, 33.4, 25.5), (21.6, 33.4, 26.2), (25.2, 33.4, 29.4), (26.8, 33.4, 31.9)), ((22.6, 33.4, 28), (23, 33.4, 24), (23, 33.4, 18.2)), ((1.4, 17.9, -48), (1.8, 17.9, -51), (1.8, 17.9, -54)), ((8, 23.2, 84), (4, 23.2, 89), (0, 23.2, 94))):

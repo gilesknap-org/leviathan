@@ -37,7 +37,7 @@ void fragment() {
 	EMISSION = light * slow * (rim * 0.30 + spots * 0.10 + below * (0.012 + gills * 0.02) * r);
 	if (shy > 0.0) {
 		float mouth = smoothstep(0.9, 1.05, UV.y);
-		ALBEDO = flesh * (0.7 + 0.9 * r) * (0.7 + 0.6 * fine);
+		ALBEDO = flesh * (1.3 + 1.6 * r) * (0.7 + 0.6 * fine);
 		EMISSION = light * slow * open * (mouth * 0.55 + smoothstep(0.7, 1.0, r) * 0.05);
 	}
 	ROUGHNESS = 0.32 + 0.3 * fine;

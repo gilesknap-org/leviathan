@@ -21,7 +21,7 @@ func _build() -> void:
 	var s := level.secrets()
 	var rows: Array = [
 		["Time", clock(Game.seconds - float(start.get("seconds", 0.0)))],
-		["Put down", "%d" % since.call("kills")],
+		["Enemies killed", "%d" % since.call("kills")],
 		["Shots that landed", "%d %%" % roundi(100.0 * since.call("hits") / maxf(since.call("shots"), 1.0))],
 		["Deaths", "%d" % since.call("deaths")],
 		["Hidden places", "%d of %d" % [s.x, s.y]],

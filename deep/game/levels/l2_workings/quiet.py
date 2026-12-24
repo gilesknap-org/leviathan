@@ -11,15 +11,15 @@ POST = (-1.0, 0.2, -38.0)
 
 
 def rock(L):
-    L.tunnel([(22, 0, 37), (31, 0, 42), (36, 0, 46)], radius=2.6, wet=0.3); L.chamber((36.4, 1.8, 47), (4.2, 3.2, 4.6), floor=0, wet=0.3)
+    L.tunnel([(22, 0, 37), (31, 0, 42), (36, 0, 46)], radius=2.6, wet=0.3); L.chamber((35.4, 1.8, 47), (3.6, 3.2, 4.6), floor=0, wet=0.3)     # rock closes round the door
     L.tunnel([(-1, 0.2, -29), (-1.6, 0.2, -33), (-1, 0.2, -36.8)], radius=1.35, wet=0.6, flesh=0.1)
 
 
 def build(L):
-    L.puzzle("switchyard", *YARD, -90)
+    L.puzzle("switchyard", *YARD, -90, lamp=False); L.light("caged", 38.1, 2.75, 48.7, color="ffc04a", energy=3.4, reach=8, priority=1)     # the lamp, clear of the rock
     L.puzzle("post_2", *POST, 0)
     m = Mesh()
-    sign(m, "w_switch", 23.6, 2.55, 36.2, 20); sign(m, "w_switch", 39.45, 3.2, 47.0, 90, scale=0.9); sign(m, "n_incline", 13.4, 1.5, 38.0, 10, posts=1.5)
+    sign(m, "w_switch", 23.6, 2.55, 36.2, 20); sign(m, "w_switch", 38.2, 3.1, 47.0, 90, scale=0.9); sign(m, "n_incline", 13.4, 1.5, 38.0, 10, posts=1.5)
     k = Mesh()
     for x in (-1.3, 1.3):
         k.beam("wood_dark", (x, 0, 0.1), (x, 3.1, 0.1), (0.14, 0.14), grime=0.4)
