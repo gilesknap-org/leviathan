@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# The only way to launch Godot or Blender here. Caps how many run at once and
+# renders on a hidden display with the real GPU.
+#
+#   run.sh import                        import assets (exclusive)
+#   run.sh headless <godot args...>      no rendering, e.g. --script res://tests/foo.gd
+#   run.sh render <godot args...>        real renderer on a hidden display
+#   run.sh shot <scene> <out.png> [k=v]  screenshot; see game/tests/shot.gd
+#   run.sh blender <script.py> [args...] background Blender
+#   run.sh test [names...]               headless checks
+set -euo pipefail
+here=$(cd -- "$(dirname -- "$0")" && pwd)
+game="$here/../game"
+godot=${GODOT:-$HOME/.local/bin/godot}
+blender=${BLENDER:-$HOME/.local/bin/blender}
+limit=${LIMIT:-600}
+locks=${XDG_RUNTIME_DIR:-/tmp}/deep-locks
+mkdir -p "$locks"
+size=${SIZE:-1600x900}
+
+# Take one of three slots.
+slot() {
+	while true; do
+		for i in 1 2 3; do
+			exec 9>"$locks/slot$i"
+			flock -n 9 && return
+		done
+		sleep 1
+	done
+}
+# Imports write .godot, so nothing else may read it meanwhile.
+shared() { exec 8>"$locks/import"; flock -s 8; }
+exclusive() { exec 8>"$locks/import"; flock -x 8; }
+hidden() {
+	timeout "$limit" xvfb-run -a -s "-screen 0 2560x1440x24" "$godot" --path "$game" \
+		--audio-driver Dummy --resolution "$size" "$@" 2> >(grep -vE 'xic|display_server_x11' >&2)
+}
+
+cmd=${1:?command}; shift
+case $cmd in
+	import) exclusive; slot; timeout "$limit" "$godot" --headless --path "$game" --import "$@" ;;
+	headless) shared; slot; timeout "$limit" "$godot" --headless --path "$game" "$@" ;;
+	render) shared; slot; hidden "$@" ;;
+	shot) shared; slot; hidden --script res://tests/shot.gd -- "$@" ;;
+	blender) slot; script=$1; shift; timeout "$limit" "$blender" --background --factory-startup \
+		--python-exit-code 1 --python "$script" -- "$@" ;;
+	test) shared; slot; timeout "$limit" "$godot" --headless --path "$game" --script res://tests/run_all.gd -- "$@" ;;
+	*) echo "unknown command $cmd" >&2; exit 2 ;;
+esac
