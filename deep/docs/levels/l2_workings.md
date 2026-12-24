@@ -73,7 +73,7 @@ Both load `res://puzzles/<id>/<id>.tscn` when it exists; until then a stand-in w
 
 ## The lighter half
 
-- **The hoist to the Kettle** stands beside the safe room at (2.1, 0, 39.7): `KettleHoist`, an `Interactable` that says "Out of order" until flag `kettle_hoist` is set. Connect its `used` signal to change level.
+- **The hoist to the Kettle** stands beside the safe room at (2.1, 0, 39.7): `KettleHoist`, an `Interactable` that says "Out of order" until flag `kettle_hoist` is set. Nothing on this branch sets it: the Kettle has to. Connect its `used` signal to change level.
 - **Anselm** hides behind boards in the south wall of the timber store, (-65.6, 0, 54.6). A thread of red wool leads there. Once the store is quiet (`l2_store_quiet`) he can be knocked up:
   he speaks (`chatter.anselm.found`, ans_01), the boards come down, and he can be sent to the Kettle: flag `saved_anselm`. He leaves 3 amber, an injector, 8 shells and 24 rivets.
   His model is loaded from `res://models/people/anselm.glb` when it exists; until then a stand-in sits there.
@@ -92,15 +92,15 @@ Every tunnel has pit props or steel sets, an air pipe and cables. The Bore itsel
 | Path (tease) | 2 skitters | open cave under the timber bridge; one of three holes |
 | Blasting Store | 1 host, playing dead beside the Breacher | teaches point-blank shells |
 | East pit | 3 skitters, then 2 hosts + 1 | five entrances on three levels, rig 1 can be started from the bench, barrels |
-| East terrace | 1 host, then host + 2 skitters, then 2 hosts | rig 2 in the middle, drop back to the pit |
+| East terrace | 1 host, then 2 skitters, then host + skitter | rig 2 in the middle, drop back to the pit |
 | The healed cut | 4 skitters and a host once the fuse is out | the only way back is through them |
 | Timber b3 | 1 host | |
 | Timber b2 | 1 spitter down a lit 12 m gallery, then 2 skitters behind | first meeting, alone, with props either side |
-| Store | spitter + 2, hosts 2 + 2, spitter + 1 | floor and deck, stacks for cover, four props that acid brings down |
+| Store | spitter + 2 skitters, 2 hosts + 1, spitter + 1 | floor and deck, stacks for cover, four props that acid brings down |
 | Upper galleries | 1 stalker walking a round between two exits | can be crept past |
 | Timber way out | 3 skitters | |
 | Tank, behind bars | a warden kills four skitters and leaves | nobody is in danger; it takes no notice of the player |
-| Settling hall | the warden, in brine | wide room, barrel, tank to circle; can be run past |
+| Settling hall | the warden, in brine | wide room, barrel, tank to circle; can be run past. It sleeps until the player is in the hall |
 | Pump House | 2 hosts + 1 spitter | starts when the fuse comes out; three doors |
 | Culvert | 2 skitters | |
 | Yard | after fuse 1: 3 skitters, 2 hosts + 1; after fuse 2: 2 hosts + spitter, 4 skitters | the hub is not safe for ever; the office is |
@@ -129,7 +129,12 @@ stop when Pump Four does (tally, chalk, Orme's memo, `cs_pump_four`): another pu
 
 Flags: `l2_seen_yard`, `l2_fuse_{east,timber,sump}`, `l2_carrying`, `l2_fitted_*`, `l2_power`, `l2_riding`, `l2_rig1`, `l2_rig2`, `l2_pump_seen`, `l2_tank_seen`, `l2_foreman_dead`, `l2_met_foreman`, `l2_store_quiet`, `l2_culvert`; shared: `puzzle_switchyard`, `puzzle_post_2`, `saved_anselm`, `keep_wool`, `keep_dominoes`, `kettle_hoist`.
 
-The spitter, the stalker and the terrace are asleep and switched off until the player is near (`SLEEPERS`). A fall into the Bore costs 25 health and returns the player to the last firm footing.
+**Checkpoints:** the office, pit, bench, store, Sump landing, Pump House, after each fuse is fitted, and the lift floor as the lift stops. Each brings health up to 60 to 90, so nobody is saved half dead.
+
+**Tests:** `test/walk.gd` plays the level from arrival to exit with a bot (`calm=1` cannot be hurt; without it the bot tries again from its checkpoint, as a player would). `test/pieces.gd` uses the puzzle doors,
+tubs, bolt, fuse board, drills, hoist, Anselm, keepsakes and the four secrets that need the hook, and says which failed.
+
+The spitter, the stalker, the terrace and the Warden are asleep and switched off until the player is near (`SLEEPERS`). A fall into the Bore costs 25 health and returns the player to the last firm footing, a body's width in from the edge.
 
 ## Texts
 
