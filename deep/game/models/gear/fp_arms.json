@@ -1,0 +1,35 @@
+{
+ "id": "fp_arms",
+ "fps": 30,
+ "clips": {
+  "idle": {
+   "length": 4.0,
+   "loop": true
+  },
+  "use": {
+   "length": 0.8,
+   "loop": false,
+   "contact": 0.28
+  },
+  "shove": {
+   "length": 0.6,
+   "loop": false,
+   "contact": 0.19
+  },
+  "draw": {
+   "length": 0.4,
+   "loop": false,
+   "ready": 0.3
+  },
+  "holster": {
+   "length": 0.3,
+   "loop": false
+  },
+  "sprint": {
+   "length": 0.6667,
+   "loop": true
+  }
+ },
+ "nodes": {},
+ "tris": 15090
+}
