@@ -1,6 +1,6 @@
 class_name EnemyModel extends Node3D
-# The visible creature. Uses res://models/creatures/<id>.glb (with its .json) when present,
-# otherwise a PlaceholderRig. Owns hitboxes, clips, limb loss and the fall of the body.
+# The visible creature: res://models/creatures/<id>.glb with its .json. Owns hitboxes, clips,
+# limb loss and the fall of the body.
 
 const DIR := "res://models/creatures/"
 ## How much brighter than the steady light a running pulse is.
@@ -11,7 +11,6 @@ var body: Enemy
 var info := {}
 var player: AnimationPlayer
 var skeleton: Skeleton3D
-var rig: PlaceholderRig
 var hitboxes: Array[Hitbox] = []
 
 var _scene: Node3D
@@ -35,18 +34,11 @@ var _lit := 0.0
 func setup(owner_body: Enemy) -> void:
 	body = owner_body
 	_silent = DisplayServer.get_name() == "headless"
-	var path := "%s%s.glb" % [DIR, body.id]
 	if FileAccess.file_exists("%s%s.json" % [DIR, body.id]):
 		var data: Variant = JSON.parse_string(FileAccess.get_file_as_string("%s%s.json" % [DIR, body.id]))
 		if data is Dictionary:
 			info = data
-	if ResourceLoader.exists(path):
-		_use_scene((load(path) as PackedScene).instantiate())
-	else:
-		rig = PlaceholderRig.make(body.id)
-		add_child(rig)
-		for box: Dictionary in rig.boxes:
-			_add_box(rig.joints[box.joint], box.at, box.size, box.part, box.mult)
+	_use_scene((load("%s%s.glb" % [DIR, body.id]) as PackedScene).instantiate())
 	_glow.light_energy = 0.0
 	_glow.omni_range = 2.5
 	_glow.light_color = Color("ffb04a") if body.blood == &"blood" else Color("8fd0ff")
@@ -153,12 +145,10 @@ func disable_hitboxes() -> void:
 # ---- clips -------------------------------------------------------------
 
 func has_clip(clip: StringName) -> bool:
-	return player.has_animation(clip) if player else rig != null and rig.has_clip(clip)
+	return player != null and player.has_animation(clip)
 
 func length(clip: StringName) -> float:
-	if player:
-		return player.get_animation(clip).length if player.has_animation(clip) else 0.5
-	return rig.length(clip) if rig else 0.5
+	return player.get_animation(clip).length if has_clip(clip) else 0.5
 
 func contact(clip: StringName) -> float:
 	if info.get(clip) is Dictionary:
@@ -166,7 +156,7 @@ func contact(clip: StringName) -> float:
 		for key: String in ["takeoff", "launch", "release", "contact", "tell"]:
 			if info[clip].has(key):
 				return float(info[clip][key])
-	return rig.contact(clip) if rig else length(clip) * 0.45
+	return length(clip) * 0.45
 
 func play(clip: StringName, speed := 1.0) -> void:
 	if not has_clip(clip):
@@ -174,13 +164,10 @@ func play(clip: StringName, speed := 1.0) -> void:
 	_action = clip
 	_action_left = length(clip) / speed
 	_contact_in = -1.0
-	if player:
-		player.speed_scale = 1.0
-		if player.current_animation == clip:
-			player.stop(true)
-		player.play(clip, -1, speed)
-	else:
-		rig.play(clip, speed)
+	player.speed_scale = 1.0
+	if player.current_animation == clip:
+		player.stop(true)
+	player.play(clip, -1, speed)
 
 ## Play an attack so that its contact frame arrives after `windup` seconds.
 func play_attack(clip: StringName, windup: float) -> void:
@@ -221,18 +208,15 @@ func move(speed: float, delta: float) -> void:
 			# The strike itself plays at its authored speed.
 			player.speed_scale = 1.0
 			player.play(player.current_animation, -1, 1.0)
-	if player and _action_left <= 0.0:
+	if _action_left <= 0.0:
 		_action = &""
-		_locomotion(speed)
-	elif not player and _action_left <= 0.0:
-		_action = &""
+		if player:
+			_locomotion(speed)
 	for f in _followers:
 		if f[0].collision_layer:
 			_place(f)
 	if _silent:
 		return
-	if rig:
-		rig.advance(delta, speed, body)
 	_spring(delta)
 
 func _locomotion(speed: float) -> void:
@@ -272,8 +256,6 @@ func _spring(delta: float) -> void:
 	var glow := 1.0 - _tell / _tell_span if _tell > 0.0 else 0.0
 	_glow.visible = glow > 0.02
 	_glow.light_energy = glow * glow * 2.6
-	if rig:
-		rig.glow(glow)
 	if glow != _lit:
 		_lit = glow
 		_shine(1.0 + glow * 4.0)
@@ -341,8 +323,6 @@ func detach(part: StringName, direction: Vector3) -> void:
 		_shed(part, direction, 0.14, 25.0, &"plate_drop")
 	elif skeleton and body.loose_parts.has(part):
 		_shed(body.loose_parts[part], direction, 0.09, 25.0, &"gib", true)
-	elif rig:
-		rig.detach(part, direction * 4.0 + Vector3.UP * 2.5)
 	elif _hider:
 		_hider.hide_bone(RigHitboxes.bone_for(self, part))
 
@@ -351,9 +331,7 @@ func restore(part: StringName) -> void:
 	for box in hitboxes:
 		if is_instance_valid(box) and box.part == part:
 			box.collision_layer = Layers.HITBOX
-	if rig:
-		rig.restore(part)
-	elif _hider:
+	if _hider:
 		_hider.show_bone(RigHitboxes.bone_for(self, part))
 
 # ---- death -------------------------------------------------------------
@@ -362,9 +340,6 @@ func die(hit: Hit) -> void:
 	_glow.visible = false
 	_tell = 0.0
 	if _silent:
-		return
-	if rig:
-		rig.fall(body.global_basis.inverse() * hit.direction, hit.force)
 		return
 	_cool()
 	if player and skeleton and body.goes_limp(hit):

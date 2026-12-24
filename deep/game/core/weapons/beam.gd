@@ -37,7 +37,7 @@ func tick(delta: float) -> void:
 		_clock = 0.0
 		if active:
 			Sfx.play(&"arc_lance_fire")
-			arsenal.hands.hold(&"fire_loop")
+			arsenal.hands.hold(&"fire_hold")
 			_sound = Sfx.loop(&"arc_lance_loop", arsenal.hands)
 		else:
 			if arsenal.venting <= 0.0 and arsenal.current == &"arc_lance":

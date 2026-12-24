@@ -804,6 +804,8 @@ func _die(hit: Hit) -> void:
 	model.disable_hitboxes()
 	if hit.source is Player:
 		Game.stats.kills += 1
+		if faction != WARDEN:
+			Game.measure(id)
 		if hit.weak:
 			_reward(hit)
 	speak(&"death")

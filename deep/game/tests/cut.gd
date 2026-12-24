@@ -1,8 +1,9 @@
 extends SceneTree
 # Play one cutscene in its level and save frames spread over it, to look at the staging:
 #   run.sh cut id=cs_eye level=l3_cisterns out=/abs/dir/eye [frames=8]
-# Time runs as fast as the frames can be drawn. at=1,5,9 picks the moments instead; skip=3 holds
-# the skip button from then on. Prints each shot, line and hand back with its time, and warns when
+# Time runs as fast as it can. at=1,5,9 picks the moments instead; skip=3 holds
+# the skip button from then on. call=_power starts it through a method of the level, place=x,y,z,yaw
+# puts the player there first, flags=a,b sets flags. Prints each shot, line and hand back with its time, and warns when
 # the camera is inside or behind something solid or an enemy is in the picture.
 
 func _init() -> void:

@@ -27,6 +27,8 @@ func run() -> Array[String]:
 	_assist()
 	_springs()
 	_pickups(arena)
+	await _eye(arena)
+	_register()
 	_winch(arena)
 	_cues()
 	_loadout()
@@ -81,7 +83,7 @@ func _rigs(arena: Level) -> void:
 			check(e.model.part_node(StringName(e.model.info.plates[plate])) != null, "%s has nothing under %s" % [id, plate])
 		_two_clips(e.model.player, &"charge", &"charge_loop", id)
 		e.queue_free()
-	for id: StringName in [&"host", &"skitter", &"stalker", &"warden", &"foreman", &"brood"]:
+	for id: StringName in [&"host", &"skitter", &"spitter", &"stalker", &"warden", &"foreman", &"brood"]:
 		var e: Enemy = arena.spawn(id, Vector3(0, 0.05, 10), false)
 		e.set_physics_process(false)
 		check(e.model.skeleton != null, "%s has no model of its own" % id)
@@ -96,7 +98,7 @@ func _rigs(arena: Level) -> void:
 		var held := FpModel.new()
 		arena.add_child(held)
 		held.setup(id)
-		_two_clips(held.player, &"fire", &"fire_loop", id)
+		_two_clips(held.player, &"fire", &"fire_hold", id)
 		held.queue_free()
 
 ## Lies where it is put, gets up before it does anything else, and loses its hook and head whole.
@@ -337,6 +339,55 @@ func _save() -> void:
 	SaveFile.erase()
 	SaveFile.path = old
 	Game.difficulty = Tuning.STANDARD
+
+## Tall, but never with a head through the ceiling.
+func _eye(arena: Level) -> void:
+	var player := arena.player
+	var motor := player.motor
+	var steel := StandardMaterial3D.new()
+	arena.solid(Vector3(20, 1, 6), Vector3(100, -0.5, 0), steel)
+	for spot: Array in [[94.0, 1.83], [98.0, 1.95], [102.0, 2.1]]:
+		arena.solid(Vector3(3, 0.3, 6), Vector3(spot[0], spot[1] + 0.15, 0), steel)
+	await get_tree().physics_frame
+	player.place(Transform3D(Basis.IDENTITY, Vector3(106, 0.02, 0)))
+	for i in 40:
+		await get_tree().physics_frame
+	near(motor.eye, PlayerMotor.EYE, "eye height in the open")
+	for spot: Array in [[94.0, 1.83], [98.0, 1.95], [102.0, 2.1]]:
+		player.place(Transform3D(Basis.IDENTITY, Vector3(spot[0], 0.02, 0)))
+		if spot[1] > 2.0:
+			player.velocity.y = 5.0
+		var gap := INF
+		for i in 30:
+			await get_tree().physics_frame
+			gap = minf(gap, spot[1] - player.eye_position().y)
+			check(motor.eye > PlayerMotor.EYE_LOW - 0.01, "the eye sank to %.2f under a ceiling at %.2f" % [motor.eye, spot[1]])
+		check(gap > 0.1, "the eye came within %.2f m of a ceiling at %.2f" % [gap, spot[1]])
+	player.place(Transform3D(Basis.IDENTITY, Vector3(0, 0.05, 3)))
+
+func _register() -> void:
+	var was := Game.measured.duplicate(true)
+	var knew: Variant = Game.flag(&"revealed")
+	Game.measured = {}
+	Game.measure(&"skitter")
+	check(not HeightRegister.open_to_read(), "the register opened before Mr Lamb had measured anybody")
+	Game.measure(&"biscuit")
+	Game.measure(&"biscuit")
+	Game.measure(&"island")
+	check(HeightRegister.open_to_read() and int(Game.measured.biscuit.times) == 2, "the register does not keep its measurements")
+	for id: String in Game.measured:
+		Game.measured[id]["later"] = true
+	Game.set_flag(&"revealed", false)
+	check(Game.measured_so_far().is_empty(), "a replay shows later heights")
+	Game.set_flag(&"revealed")
+	check(Game.measured_so_far().size() == 2, "after the Eye the register shows %s" % [Game.measured_so_far()])
+	Game.measure(&"island")
+	check("island" in Game.measured_so_far(), "the island was measured and stays hidden")
+	for entry: Dictionary in HeightRegister.entries():
+		check(entry.name and entry.remark and (entry.heights or entry.id == "island"), "%s is incomplete in the register" % entry.id)
+	check(HeightRegister.in_feet(1.98) == "6 ft 6" and HeightRegister.in_feet(1.30) == "4 ft 3", "feet and inches are wrong")
+	Game.measured = was
+	Game.set_flag(&"revealed", knew)
 
 func _bindings() -> void:
 	for code: Variant in [KEY_Q, "m1", "wu", "b9", "a5+"]:
