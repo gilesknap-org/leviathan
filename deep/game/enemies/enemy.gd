@@ -186,6 +186,10 @@ func _to(next: State) -> void:
 		AttackTokens.release(self)
 	state = next
 	state_time = 0.0
+	# A barrel or a press can start the hunt without alert() ever being called.
+	if is_hunting():
+		wake()
+		_set_fighting(true)
 
 func is_hunting() -> bool:
 	return state in [State.HUNT, State.ATTACK, State.RECOVER, State.STAGGER, State.SPECIAL]
