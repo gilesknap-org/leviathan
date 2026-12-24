@@ -347,7 +347,7 @@ def build(want):
         n, m = noise(s, 4, 101, 6), noise(s, 14, 102, 4)
         fold = 1 - np.abs(noise(s, 9, 103, 4) - .5) * 2
         blue = np.maximum(veins(s, 26, 104, .0065), .55 * veins(s, 140, 105, .0035)) * np.clip(noise(s, 6, 106, 3) * 1.8 - .4, 0, 1)
-        col = np.array([.80, .50, .46]) * (1 - n[..., None]) + np.array([.90, .78, .69]) * n[..., None]
+        col = np.array([.86, .62, .57]) * (1 - n[..., None]) + np.array([.93, .84, .76]) * n[..., None]
         col = col * (.86 + .2 * m)[..., None] * (1 - .22 * np.clip(.55 - fold, 0, 1) * 2)[..., None]
         col = col * (1 - .5 * blue[..., None]) + np.array([.30, .42, .66]) * .5 * blue[..., None]
         h = fold * .7 + m * .35 + blue * .12
@@ -383,7 +383,7 @@ def build(want):
         n = noise(s, 4, 132, 5)
         col = np.array([.80, .81, .78]) * (.84 + .16 * f + .10 * (n - .5))[..., None]
         col = col * (1 - np.clip(n - .55, 0, 1)[..., None] * np.array([.42, .32, .2]))
-        save("mat_cartilage", col, normal_from(f * .6 + n * .5, s / 110), .9 + .1 * f, .28 + .22 * n, 0)
+        save("mat_cartilage", col, normal_from(f * .22 + n * .5, s / 110), .9 + .1 * f, .28 + .22 * n, 0)
 
     def thread_glow():  # beads of light on a silk thread; V runs down it
         s = 512

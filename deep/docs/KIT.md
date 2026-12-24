@@ -117,6 +117,12 @@ The preview renders here use: `wear = saturate((R + noise - 1) * 3.5)` toward ba
 | `floor_grating` | 4 x 0.15 x 4 | cell centre, walking surface at y = 0 |  | 1812 | Open steel grating on joists; light and sound pass through. Hang it over a void or over ceiling_open. |
 | `floor_plate` | 4 x 0.15 x 4 | cell centre, walking surface at y = 0 |  | 760 | Tread-plate floor, four bolted plates on a slab. |
 | `floor_tiled` | 4 x 0.15 x 4 | cell centre, walking surface at y = 0 |  | 760 | White-tiled wet-room floor, worn and chipped, with a brass drain in the middle and patches where tiles are gone. |
+| `fold_ceiling` | 4 x 0.6 x 4 | cell centre, at floor height of the storey above minus 4 (place it like ceiling_* pieces) | edges match each other at y = 3.7. Hang threads from the low points: markers `thread_1` to `thread_4`; nodes `thread_1`, `thread_2`, `thread_3`, `thread_4` | 880 | Ceiling of slow drapery, 4 x 4 m, for low sea caves. |
+| `fold_pillar` | 1.7 x 4 x 1.7 | floor centre; 4 m high, stackable | stack at 4 m; ends match each other | 960 | Column of folds, 1.7 m thick. Hides the corner where two fold walls meet, or stands alone and breaks a sight line. |
+| `fold_wall` | 4 x 4 x 0.48 | cell floor centre; the wall is on the -Z edge, its crests reach z = -1.2 | same edges as every fold piece, left, right, up and down: mix freely, stack at 4 m. One-sided: rock belongs behind it | 840 | Living stone in long pale folds, 4 x 4 m. The plain one: use it most. |
+| `fold_wall_ledge` | 4 x 4 x 1.18 | cell floor centre; the wall is on the -Z edge, its crests reach z = -1.2 | ledge top at y = 1.0, 0.9 m deep: climbable. same edges as every fold piece, left, right, up and down: mix freely, stack at 4 m. One-sided: rock belongs behind it | 1200 | Folds that belly out into a smooth ledge, 3 m long and 1 m up. A way onto higher ground, or a seat. |
+| `fold_wall_niche` | 4 x 4 x 1.09 | cell floor centre; the wall is on the -Z edge, its crests reach z = -1.2 | niche 1.5 m wide, 0.9 m deep, floor at y = 0.85: jars, a sleeper, a lamp. Marker `item`. same edges as every fold piece, left, right, up and down: mix freely, stack at 4 m. One-sided: rock belongs behind it; nodes `item` | 1824 | Folds parted round a niche at chest height. |
+| `fold_wall_smooth` | 4 x 4 x 0.47 | cell floor centre; the wall is on the -Z edge, its crests reach z = -1.2 | flat face at z = -1.35, x -1.0 to 1.0, up to y = 1.5: stand vance_body there (its wall plane at z = -1.35). same edges as every fold piece, left, right, up and down: mix freely, stack at 4 m. One-sided: rock belongs behind it | 1024 | Folds that open round a smooth, flat place, body warm. Where Dr Vance laid her hand. |
 | `ladder` | 0.61 x 4 x 0.23 | floor centre under the ladder, climber faces -Z | stack every 4 m; rungs 0.3 m; Area3D for climbing is the level's job | 864 | Steel wall ladder, 4 m, stand-offs reach 0.2 m behind. |
 | `ladder_head` | 0.72 x 1.22 x 0.63 | top landing: deck height at the ladder head | put at the top of a ladder | 528 | Grab rails for the top of a ladder, 1.1 m above the deck. |
 | `lift_cage` | 2.93 x 3.54 x 2.8 | floor centre of the cage | 2.8 x 2.8 m, 2.6 m clear; open at -Z and +Z: add lift_gate at z = -1.4 and +1.4; markers `light`, `lever`; rope eye at 3.35 m; nodes `lamp`, `light`, `lever` | 2808 | Pit cage for the shaft: tread floor, lattice sides, bell-top, control box. Floor is one moving body: parent the player or use an AnimatableBody. |
@@ -201,12 +207,15 @@ The preview renders here use: `wear = saturate((R + noise - 1) * 3.5)` toward ba
 | `floodlight` | 1.25 x 1.95 x 1.06 | floor centre | nodes `head` (tilts about X) and `lamp` inside it; nodes `head`, `lamp`, `light` | 1558 | Twin work floodlight on a tripod, 1.9 m. Cold, throws a hard beam toward -Z. |
 | `fork_box` | 0.42 x 0.31 x 0.33 | floor centre |  | 1420 | Case of eight tuning forks in green felt, 0.42 x 0.26 m. One place is empty. |
 | `fork_hero` | 0.12 x 0.42 x 0.2 | floor centre | node `fork` lifts off; marker `item`; nodes `fork`, `item` | 640 | The fork: large, blued steel worn bright by one thumb, standing on its resonator box. This is what she leaves you. |
+| `frond_glow` | 1.82 x 0.8 x 1.79 | on the surface it grows from | node `glow` (leaf tips); marker `light`; no collision; nodes `glow`, `light` | 1196 | Clump of light-shedding fronds, 1 m high and 1.8 m across. For banks and ledges. |
+| `frond_tall` | 3.16 x 1.79 x 4.01 | on the surface it grows from | node `glow` (leaf tips); marker `light`; no collision; nodes `glow`, `light` | 800 | Three great fronds, 2.6 m high, that lean over a path like street lamps. |
 | `gas_bottle` | 0.23 x 1.3 x 0.23 | floor centre |  | 566 | Single red gas bottle, 1.3 m. Can be made explosive. |
 | `gas_bottles` | 0.64 x 1.46 x 0.62 | floor centre |  | 2256 | Two gas bottles chained to a trolley: oxygen and acetylene, with hoses. |
 | `generator` | 2.6 x 1.55 x 0.96 | floor centre | marker `exhaust`; marker `smoke`; nodes `smoke` | 3540 | Diesel generating set on a skid, 2.6 x 1.6 x 1.1 m. |
 | `growth_large` | 4.58 x 0.58 x 4.89 | on the surface it grows from, +Y out of it; tilt freely onto walls and ceilings | nodes `beads` | 5990 | Swollen mass with long roots, 4.5 m across, 0.6 m deep. Covers a wall section or fills a corner. |
 | `growth_medium` | 2.28 x 0.25 x 2.3 | on the surface it grows from, +Y out of it; tilt freely onto walls and ceilings | nodes `beads` | 3578 | Creeping mass, 2 m across: good at the foot of a wall, over a door frame or round a pipe. |
 | `growth_small` | 0.81 x 0.1 x 0.89 | on the surface it grows from, +Y out of it; tilt freely onto walls and ceilings | nodes `beads` | 2014 | Veined patch with beads of amber, 0.8 m across. |
+| `growth_stump` | 3.45 x 0.68 x 3.33 | floor centre | marker `item` in the middle of the cut; nodes `item` | 836 | A pillar of the living stone, sheared off at 0.6 m: hundreds of growth rings, one of them scarred. 2.4 m across. Count them and you know how old it is. |
 | `growth_web` | 2.51 x 3.02 x 0.34 | floor centre of a 2.2 x 2.8 m opening | blocks a doorway or corridor; remove when burnt or cut; nodes `beads` | 4432 | Curtain of sinew strung across an opening, with amber nodes. A soft barrier you can see through. Has collision. |
 | `jar_glow` | 0.12 x 0.18 x 0.12 | floor centre | node `glow`; marker `light`; nodes `glow`, `light` | 412 | Specimen jar with a live glowing thread. Use one instead of a lamp. |
 | `jar_specimen` | 0.1 x 0.15 x 0.1 | floor centre |  | 494 | Specimen jar with a coiled shell. |
@@ -216,6 +225,8 @@ The preview renders here use: `wear = saturate((R + noise - 1) * 3.5)` toward ba
 | `lamp_desk` | 0.18 x 0.41 x 0.34 | floor centre | nodes `lamp`, `light` | 302 | Bent brass desk lamp, warm. |
 | `lamp_strip` | 0.2 x 0.16 x 1.3 | ceiling plane, centre | 1.3 m long, hangs 0.12 m; nodes `lamp`, `light` | 500 | Twin fluorescent batten, cold. Fix flush to a ceiling, or hang it from the two eyes. |
 | `lamp_wall` | 0.39 x 0.24 x 0.5 | mounting point on the wall, back at z = 0 | mount at 2.3 to 2.8 m; nodes `lamp`, `light` | 620 | Shaded wall lamp on a swan-neck, warm. Workhorse light for rooms. |
+| `lily_pad_large` | 4.04 x 1.83 x 3.95 | centre, at the water line; the top is 0.05 m up | node `glow` (veins); marker `light`; collision is a flat disc you can stand on. Its stalk goes down 1.6 m; nodes `glow`, `light` | 1764 | Floating pad, 4 m across. Bears a fight. |
+| `lily_pad_small` | 2.01 x 1.81 x 2.02 | centre, at the water line; the top is 0.05 m up | node `glow` (veins); marker `light`; collision is a flat disc you can stand on. Its stalk goes down 1.6 m; nodes `glow`, `light` | 1252 | Floating pad, 2 m across, its veins alight. A stepping stone; let it dip as the player lands. |
 | `locker_closed` | 1.22 x 1.83 x 0.54 | floor centre |  | 2540 | Bank of three shut steel lockers, 1.2 x 1.8 m. |
 | `locker_open` | 1.22 x 1.83 x 0.84 | floor centre | nodes `door` | 2932 | Bank of three: one hanging open with a coat, boots and a photo inside, one ajar (node `door`, hinge at its origin). |
 | `medicine_cabinet` | 0.6 x 0.7 x 0.24 | centre of the back, on the wall | node `door`, hinge on the viewer's right; injector shelf at marker `item`; nodes `door`, `item` | 1224 | Cream wall cabinet with a red cross, 0.6 x 0.7 m. Open `door` (rotate Y by -110) to show the shelves; for injectors. |
@@ -254,6 +265,8 @@ The preview renders here use: `wear = saturate((R + noise - 1) * 3.5)` toward ba
 | `rib_straight` | 1.19 x 4.09 x 1.03 | floor centre | 4 m; stack or stand in rows every 4 m | 2472 | Pale fluted shaft, 4 m. Column of a temple, or something else. |
 | `rope_ladder` | 0.52 x 4.04 x 0.4 | top edge, hangs down 4 m; rungs along X | hang from a ledge; 13 rungs, 0.3 m apart | 1564 | Rope ladder, 4 m, with wooden rungs. |
 | `sandbags` | 1.91 x 0.78 x 0.6 | floor centre |  | 2300 | Sandbag wall, 1.8 m long, waist high, straight. Cover to crouch behind. |
+| `shell_cluster` | 0.59 x 0.2 x 0.64 | on the surface, +Y out of it; tilt freely onto walls |  | 1076 | Knot of coiled shells, limpets and barnacles, 0.6 m across. She had one in a jar. |
+| `shell_cluster_large` | 1.56 x 0.49 x 1.65 | on the surface, +Y out of it; tilt freely onto walls |  | 2002 | Shell bank, 1.6 m across. |
 | `sign_arrow` | 0.35 x 0.35 x 0.02 | centre of the back, on the wall |  | 112 | Yellow arrow plate. Points to the viewer's left as built; roll it 180 degrees about Z for right, 90 for up or down. |
 | `sign_authorised` | 0.64 x 0.48 x 0.02 | centre of the back, on the wall |  | 112 | AUTHORISED STAFF ONLY. If you are lost, stay where you are. Somebody will come. |
 | `sign_days` | 0.96 x 0.72 x 0.02 | centre of the back, on the wall |  | 112 | THIS STATION HAS WORKED 000 DAYS WITHOUT AN INCIDENT. |
@@ -277,6 +290,8 @@ The preview renders here use: `wear = saturate((R + noise - 1) * 3.5)` toward ba
 | `tape_recorder` | 0.44 x 0.14 x 0.54 | floor centre | nodes `reel_l`, `reel_r` spin about Y; node `lamp` is the record light; nodes `reel_l`, `reel_r`, `lamp` | 1982 | Portable reel-to-reel recorder in a leather case, microphone on its lead. Runs a recording. |
 | `tarp_covered` | 1.7 x 1.02 x 1.31 | floor centre |  | 1312 | Tarpaulin roped over something crate-sized, 1.6 x 1.2 x 1.05 m. |
 | `tarp_hanging` | 2.16 x 1.97 x 0.2 | centre of the top edge, hangs down 2 m |  | 1164 | Torn sheet hanging from a rail, 2 x 2 m. Blocks sight, not shots; no collision. |
+| `thread_curtain` | 2.5 x 3.04 x 0.3 | top end, at the ceiling; hangs down -Y | node `glow`; marker `light`; no collision: walk through it; nodes `glow`, `light` | 1502 | Curtain of 22 glowing threads, 2.4 m wide, 1.2 to 3.2 m long. Hang several edge to edge. |
+| `thread_single` | 0.12 x 3.06 x 0.1 | top end, at the ceiling; hangs down -Y | node `glow`; marker `light` near the tip; nodes `glow`, `light` | 134 | One hanging thread of light, 3 m, beaded toward the tip. Cheap: scatter it freely. |
 | `toolbox` | 0.46 x 0.37 x 0.49 | floor centre |  | 502 | Open cantilever toolbox with tools. |
 | `vance_boat` | 1.34 x 1.21 x 3.44 | keel under the middle; bow at -Z. Draws 0.18 m: put the water at y = 0.18 | node `lamp`; marker `light`; node `oars` can be hidden; nodes `oars`, `lamp`, `light` | 2405 | Her clinker dinghy, 3.3 x 1.3 m, with oars shipped, a lantern at the bow and a folded blanket on the stern seat. |
 | `vance_body` | 1.11 x 1.06 x 0.75 | floor, on the wall plane (wall at z = 0), under her shoulder | she faces the viewer's left; palm on the wall at x = 0.33, y = 1.0; marker `palm`; marker `lap`; nodes `palm`, `lap` | 9930 | Dr Vance. She sat down against the wall in her waxed jacket, laid her palm and her cheek on it, and stayed. Five months dry, eyes closed, at peace. |
@@ -321,11 +336,15 @@ Built by `assemble.py` from the exported files only, lit with Cycles. The figure
 
 ![kit_test_bench](art/kit_test_bench.jpg)
 
+![kit_test_cave](art/kit_test_cave.jpg)
+
 ![kit_test_corridor](art/kit_test_corridor.jpg)
 
 ![kit_test_hall](art/kit_test_hall.jpg)
 
 ![kit_test_junction](art/kit_test_junction.jpg)
+
+![kit_test_lab](art/kit_test_lab.jpg)
 
 ![kit_test_mine](art/kit_test_mine.jpg)
 
