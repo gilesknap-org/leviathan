@@ -1,0 +1,143 @@
+{
+  "_format": "direct: rare in-play lines. cutscenes: ordered lines, wait = silence before the line. recordings: found audio. Each line's voice is res://audio/voice/<id>.ogg. 'do' is what the voice performs; show only 'text'.",
+  "names": {"marlow": "MARLOW", "tully": "TULLY", "iri": "DR VANCE", "call": "RADIO", "halden": "STATION NINE", "dunmore": "FOREMAN DUNMORE"},
+  "direct": {
+    "d1_airlock": {"who": "tully", "text": "I will patch the hull. You find the power. Shout if you are being eaten."},
+    "d1_hub": {"who": "tully", "text": "Three breakers. Dormitories, workshop, service tunnel. Any order you like."},
+    "d1_rivet": {"who": "tully", "text": "Rivet gun. Aim for the soft parts. I assume they have soft parts."},
+    "d1_light": {"who": "tully", "text": "They stopped at the edge of the light. Interesting. Try a flare."},
+    "d1_thump": {"who": "tully", "text": "That thumping? The drawings say Pump Four. It is five levels down."},
+    "d1_stalker": {"who": "tully", "do": "[whispering] Stand still, Marlow. I do not think it can see.", "text": "Stand still, Marlow. I do not think it can see."},
+    "d1_lift": {"who": "tully", "text": "The call is coming from below. Of course it is."},
+    "d2_hub": {"who": "tully", "text": "The lift is missing three fuses. East face, timber store, sump. None of them look nice."},
+    "d2_grapple": {"who": "tully", "text": "Hook launcher. It will hold your weight. I have done the sums twice."},
+    "d2_spitter": {"who": "tully", "text": "The fat ones are full of acid. Keep your distance and shoot the lantern."},
+    "d2_warden": {"who": "tully", "text": "Marlow. The pale one went for the others first."},
+    "d2_boss": {"who": "tully", "text": "The plates come off. Pull them off."},
+    "d3_tide": {"who": "tully", "text": "The water is rising. Also falling. I suggest the times in between."},
+    "d3_stalker": {"who": "tully", "do": "[whispering] Do not run. It hears you run.", "text": "Do not run. It hears you run."},
+    "d3_lab": {"who": "tully", "text": "Vance kept a laboratory above the middle pool. She had the good view."},
+    "d4_escort": {"who": "tully", "text": "The pale ones are following you. I believe we have been promoted."},
+    "d4_breath": {"who": "tully", "text": "Breathing in. Hold on to something."},
+    "d4_brood": {"who": "tully", "text": "That is the infection. Burn it out."},
+    "d4_rig": {"who": "halden", "text": "Attention! Automated drilling will reach the primary deposit in forty minutes. Well done, everyone!"},
+    "d5_slow": {"who": "tully", "text": "Eleven seconds between beats now. She is slowing down."},
+    "d5_sacs": {"who": "tully", "text": "It feeds through the sacs. Take those first."},
+    "d5_run": {"who": "tully", "text": "Up. She is going up. We should also go up."}
+  },
+  "cutscenes": {
+    "cs_landing": [
+      {"id": "land_01", "who": "call", "wait": 3.0, "text": "Please. Is anyone there? It hurts."},
+      {"id": "land_02", "who": "marlow", "wait": 1.4, "text": "Play it again."},
+      {"id": "land_03", "who": "tully", "wait": 0.4, "text": "That will be nineteen times."},
+      {"id": "land_04", "who": "marlow", "wait": 0.5, "text": "She never says who she is."},
+      {"id": "land_05", "who": "tully", "wait": 0.4, "text": "Or where. Or what hurts. It is a poor distress call. I would mark it down."},
+      {"id": "land_06", "who": "marlow", "wait": 0.9, "text": "Station Nine. What's on file?"},
+      {"id": "land_07", "who": "tully", "wait": 0.4, "text": "Halden Deep. Mining. Forty-one crew. Last supply boat, five months ago."},
+      {"id": "land_08", "who": "marlow", "wait": 0.6, "text": "Five months. And nobody wondered?"},
+      {"id": "land_09", "who": "tully", "wait": 0.4, "text": "Somebody did. They sent us. We were the lowest bid."},
+      {"id": "land_10", "who": "tully", "wait": 2.2, "text": "Marlow. The jetty is not where the chart puts it."},
+      {"id": "land_11", "who": "marlow", "wait": 0.3, "text": "Then the chart's wrong."},
+      {"id": "land_12", "who": "tully", "wait": 0.5, "text": "It is three metres wrong."},
+      {"id": "land_13", "who": "marlow", "wait": 1.0, "text": "Take us in. Half an hour, in and out."},
+      {"id": "land_14", "who": "tully", "wait": 0.5, "text": "It has never once been half an hour."},
+      {"id": "land_15", "who": "marlow", "wait": 3.5, "do": "[shouting over a storm] Cable's gone! Hold on!", "text": "Cable's gone! Hold on!"}
+    ],
+    "cs_power": [
+      {"id": "power_01", "who": "halden", "wait": 3.0, "text": "Good morning, Station Nine! It's a beautiful day to dig deep. Days since last incident: one hundred and fifty-two."},
+      {"id": "power_02", "who": "tully", "wait": 0.8, "text": "The lights are on. I call that good."},
+      {"id": "power_03", "who": "marlow", "wait": 0.6, "do": "[quietly] Listen.", "text": "Listen."},
+      {"id": "power_04", "who": "tully", "wait": 1.8, "text": "That is not the generator."}
+    ],
+    "cs_descent": [
+      {"id": "desc_01", "who": "marlow", "wait": 1.5, "text": "Power for the winch, we said. Pull her off the rocks and go home."},
+      {"id": "desc_02", "who": "tully", "wait": 0.6, "text": "We did say that."},
+      {"id": "desc_03", "who": "call", "wait": 1.6, "text": "Please. Is anyone there?"},
+      {"id": "desc_04", "who": "marlow", "wait": 2.0, "do": "[sighs] Going down.", "text": "Going down."}
+    ],
+    "cs_pump_four": [
+      {"id": "pump_01", "who": "marlow", "wait": 1.2, "text": "That's Pump Four?"},
+      {"id": "pump_02", "who": "tully", "wait": 0.5, "text": "That is most of Pump Four. The rest is in that bucket."},
+      {"id": "pump_03", "who": "marlow", "wait": 0.6, "text": "How long's it been like this?"},
+      {"id": "pump_04", "who": "tully", "wait": 0.6, "text": "The tag says eleven years."},
+      {"id": "pump_05", "who": "tully", "wait": 4.0, "do": "[quietly] Then what is that?", "text": "Then what is that?"}
+    ],
+    "cs_foreman": [
+      {"id": "fore_01", "who": "marlow", "wait": 1.5, "text": "Dunmore? Dunmore, can you hear me?"},
+      {"id": "fore_02", "who": "dunmore", "wait": 1.8, "do": "[choking, slurred, barely human] Back… to… work.", "text": "Back… to… work."}
+    ],
+    "cs_lift": [
+      {"id": "lift_01", "who": "marlow", "wait": 2.0, "text": "Those arches. Halden's brochure says it's a temple."},
+      {"id": "lift_02", "who": "tully", "wait": 0.6, "text": "I counted them on the way down. Twenty-six. In pairs. Evenly spaced."},
+      {"id": "lift_03", "who": "marlow", "wait": 0.5, "text": "So?"},
+      {"id": "lift_04", "who": "tully", "wait": 0.7, "text": "So nothing. I like counting."},
+      {"id": "lift_05", "who": "tully", "wait": 2.6, "text": "They get smaller towards one end."}
+    ],
+    "cs_lab": [
+      {"id": "lab_01", "who": "marlow", "wait": 2.5, "do": "[softly] Tully. It's her. It's Vance.", "text": "Tully. It's her. It's Vance."},
+      {"id": "lab_02", "who": "tully", "wait": 0.8, "text": "How long?"},
+      {"id": "lab_03", "who": "marlow", "wait": 1.0, "text": "Months."},
+      {"id": "lab_04", "who": "tully", "wait": 1.2, "text": "Marlow. That is not possible."},
+      {"id": "lab_05", "who": "marlow", "wait": 0.4, "text": "Why not?"},
+      {"id": "lab_06", "who": "tully", "wait": 0.7, "text": "Because she is on the radio."},
+      {"id": "lab_07", "who": "call", "wait": 2.4, "text": "Please. Is anyone there? It hurts."},
+      {"id": "lab_08", "who": "marlow", "wait": 1.6, "do": "[barely a whisper] That's not the radio.", "text": "That's not the radio."}
+    ],
+    "cs_eye": [
+      {"id": "eye_01", "who": "marlow", "wait": 9.0, "do": "[stunned, a breath] Oh.", "text": "Oh."},
+      {"id": "eye_02", "who": "tully", "wait": 2.6, "text": "Marlow. I would like to correct my report on the island."},
+      {"id": "eye_03", "who": "marlow", "wait": 1.2, "do": "[awed, quiet] It's not an island.", "text": "It's not an island."},
+      {"id": "eye_04", "who": "call", "wait": 3.0, "text": "Please."},
+      {"id": "eye_05", "who": "marlow", "wait": 1.4, "do": "[gently] I'm here. We're here.", "text": "I'm here. We're here."},
+      {"id": "eye_06", "who": "call", "wait": 1.8, "text": "It hurts."},
+      {"id": "eye_07", "who": "marlow", "wait": 1.2, "do": "[gently] I know it does.", "text": "I know it does."},
+      {"id": "eye_08", "who": "marlow", "wait": 2.0, "text": "Tully. That drill of Halden's. Where's it headed?"},
+      {"id": "eye_09", "who": "tully", "wait": 1.0, "text": "Towards the thumping."},
+      {"id": "eye_10", "who": "marlow", "wait": 1.4, "do": "[resolved] Then so are we.", "text": "Then so are we."}
+    ],
+    "cs_warden": [
+      {"id": "ward_01", "who": "marlow", "wait": 1.0, "do": "[whispering] Don't move.", "text": "Don't move."},
+      {"id": "ward_02", "who": "tully", "wait": 0.4, "do": "[whispering] I was not going to.", "text": "I was not going to."},
+      {"id": "ward_03", "who": "marlow", "wait": 5.0, "do": "[quiet, ashamed] How many of those did I kill?", "text": "How many of those did I kill?"},
+      {"id": "ward_04", "who": "tully", "wait": 0.8, "text": "Do you want the number?"},
+      {"id": "ward_05", "who": "marlow", "wait": 1.5, "text": "No."}
+    ],
+    "cs_heart": [
+      {"id": "heart_01", "who": "marlow", "wait": 3.0, "do": "[breathless] There it is. Pump Four.", "text": "There it is. Pump Four."},
+      {"id": "heart_02", "who": "tully", "wait": 1.0, "text": "And there is the drill. And there is what is eating around the drill."},
+      {"id": "heart_03", "who": "marlow", "wait": 1.2, "text": "One thing at a time."}
+    ],
+    "cs_bore": [
+      {"id": "bore_01", "who": "marlow", "wait": 1.5, "text": "If we pull it, she bleeds."},
+      {"id": "bore_02", "who": "tully", "wait": 0.6, "text": "If we do not, she stops. I have worked it out four ways."},
+      {"id": "bore_03", "who": "marlow", "wait": 0.6, "text": "And?"},
+      {"id": "bore_04", "who": "tully", "wait": 1.0, "text": "Pull it."},
+      {"id": "bore_05", "who": "marlow", "wait": 9.0, "do": "[pleading, quiet] Come on. Nine seconds. Come on.", "text": "Come on. Nine seconds. Come on."},
+      {"id": "bore_06", "who": "tully", "wait": 1.0, "text": "Ten. Eleven."},
+      {"id": "bore_07", "who": "marlow", "wait": 1.2, "text": "Give me the spanner."},
+      {"id": "bore_08", "who": "marlow", "wait": 4.0, "do": "[close to tears] Like this. Remember? Like this.", "text": "Like this. Remember? Like this."}
+    ],
+    "cs_ending": [
+      {"id": "end_01", "who": "tully", "wait": 6.0, "text": "Half an hour, you said."},
+      {"id": "end_02", "who": "marlow", "wait": 0.8, "do": "[tired, fond] Near enough.", "text": "Near enough."},
+      {"id": "end_03", "who": "tully", "wait": 0.8, "text": "What do we tell Halden?"},
+      {"id": "end_04", "who": "marlow", "wait": 1.4, "text": "Tell them the station's lost."},
+      {"id": "end_05", "who": "tully", "wait": 0.8, "text": "And the island?"},
+      {"id": "end_06", "who": "marlow", "wait": 1.6, "do": "[smiling] Also lost.", "text": "Also lost."},
+      {"id": "end_07", "who": "call", "wait": 7.0, "do": "Thank you…", "text": "Thank you."},
+      {"id": "end_08", "who": "tully", "wait": 2.6, "do": "[quietly amazed] Vance never taught her that one.", "text": "Vance never taught her that one."}
+    ]
+  },
+  "recordings": {
+    "iri_01": {"who": "iri", "title": "Vance, day 12", "text": "Vance, day twelve. The wall in the pump gallery is thirty-one degrees. I told Dunmore rock doesn't do that. He says rock does what Halden tells it."},
+    "iri_02": {"who": "iri", "title": "Vance, day 40", "text": "Day forty. I timed Pump Four again. Nine seconds, as steady as you like, for weeks. This morning they blasted in the east spur. For an hour afterwards, it was six."},
+    "iri_03": {"who": "iri", "title": "Vance, day 58", "text": "Day fifty-eight. They cut four metres out of the east face on Monday. By Friday it was three. Dunmore has blamed the tape measure."},
+    "dunmore_01": {"who": "dunmore", "title": "Foreman's log, shift 9", "text": "Shift nine. Lads won't go in the east spur. Say the wall's sweating. I told them, amber pays double and sweat's free."},
+    "dunmore_02": {"who": "dunmore", "title": "Foreman's log, shift 31", "do": "[tired, uneasy] Shift thirty-one. Something's got into Petrie. He won't put the cutter down. I'll go and have a word with him.", "text": "Shift thirty-one. Something's got into Petrie. He won't put the cutter down. I'll go and have a word with him."},
+    "iri_04": {"who": "iri", "title": "Vance, day 77", "text": "Day seventy-seven. The pale ones only come where we've dug. They don't eat. They don't nest. They carry the small ones off, and they wear themselves out doing it. I don't think they're hunting us. I think we're in the way."},
+    "iri_05": {"who": "iri", "title": "Vance, day 90", "text": "Day ninety. I hum when I work. Today something hummed back, a fifth below. I've decided not to put that in the report."},
+    "iri_06": {"who": "iri", "title": "Vance, day 103", "text": "Day one hundred and three. The chart doesn't lie. Forty kilometres since the spring. And it stops at night. Islands don't stop at night."},
+    "iri_07": {"who": "iri", "speed": 0.85, "title": "Vance, day 118", "do": "[warm, embarrassed] I've been teaching it words. That isn't science, it's loneliness. Hello. Please. Is anyone there. It likes the questions best. The voice goes up at the end.", "text": "I've been teaching it words. That isn't science, it's loneliness. Hello. Please. Is anyone there. It likes the questions best. The voice goes up at the end."},
+    "iri_08": {"who": "iri", "speed": 0.75, "title": "Vance, last recording", "do": "[weak, in pain, very gentle] If you're hearing this… I didn't reach the drill. It's going down, towards the sound. Somebody has to stop it. … I taught her to ask for help. I should have taught her something nicer. … Take the fork. Strike it every nine seconds. She'll know you're with me.", "text": "If you're hearing this, I didn't reach the drill. It's going down towards the sound. Somebody has to stop it. I taught her to ask for help. I should have taught her something nicer. Take the fork. Strike it every nine seconds. She'll know you're with me."}
+  }
+}
