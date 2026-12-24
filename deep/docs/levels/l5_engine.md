@@ -16,4 +16,4 @@ places seen in earlier levels, now lit and healing, out of the blowhole into daw
 `cs_ending` aboard the *Nellie*: the island raises its head, looks back once, dives. Credits, with statistics
 (secrets, wardens killed and saved). After the credits the menu shows open sea at dawn and the title LEVIATHAN.
 
-**Direct lines:** d5_slow, d5_sacs, d5_run.
+**Direct lines:** d5_slow, d5_sacs.

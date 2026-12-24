@@ -18,4 +18,4 @@ As each node dies its lamp tissue clears from amber to blue, the music opens out
 Halden's rig is heard and felt drilling nearer through the level (`d4_rig`): its pipes and cables pierce the walls, with
 cheerful signs still attached. Finale: a running fight along the rig's bore tunnel as it carves ahead of you.
 
-**Direct lines:** d4_escort, d4_breath, d4_brood, d4_rig.
+**Direct lines:** d4_breath, d4_brood, d4_rig.

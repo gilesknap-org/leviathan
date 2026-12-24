@@ -27,4 +27,4 @@ Then the lift falls through the last ribs (`cs_lift`).
 **Clues.** Arches evenly spaced in pairs, shrinking towards one end. The healed cut (iri_03 beside it). Brochure for the
 "First People's Temple". Company thermometer signs, hotter the deeper you go. Wardens carry parasites away. Miners' tally
 of the thump that stops matching Pump Four's maintenance log.
-**Recordings:** iri_03, dunmore_01, dunmore_02, iri_04. **Direct lines:** d2_hub, d2_grapple, d2_spitter, d2_warden, d2_boss.
+**Recordings:** iri_03, dunmore_01, dunmore_02, iri_04. **Direct lines:** d2_hub, d2_grapple, d2_spitter, d2_boss.
