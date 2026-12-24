@@ -63,7 +63,9 @@ func run() -> Array[String]:
 		await get_tree().process_frame
 	check(not get_tree().paused and Game.level != level, "the new chapter starts paused")
 	# One flick of the stick, reported many times, moves a setting one step.
-	var row := SettingRow.new(&"quality", "")
+	var was: Variant = Settings.values[&"fov"]
+	Settings.values[&"fov"] = 0
+	var row := SettingRow.new(&"fov", "")
 	add_child(row)
 	var nudged := []
 	row.options = ["a", "b", "c", "d"]
@@ -76,6 +78,7 @@ func run() -> Array[String]:
 		row._gui_input(stick)
 	check(nudged.size() == 1, "one flick of the stick changed a setting %d times" % nudged.size())
 	row.queue_free()
+	Settings.put(&"fov", was)
 	SaveFile.erase()
 	SaveFile.path = old
 	Game.level_paths = {}
