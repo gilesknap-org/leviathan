@@ -32,6 +32,7 @@ in the music, layer synthesis with recordings from these CC0 collections:
 - Big scary troll sounds, by Darsycho. https://opengameart.org/content/big-scary-troll-sounds CC0 1.0 (as stated on the page when downloaded). Processed layers in `game/audio`.
 - break pumpkin, by TinyWorlds. https://opengameart.org/content/break-pumpkin CC0 1.0 (as stated on the page when downloaded). Processed layers in `game/audio`.
 - Breaking Rock, by themightyglider. https://opengameart.org/content/breaking-rock CC0 1.0 (as stated on the page when downloaded). Processed layers in `game/audio`.
+- Buzzsaw Sound Effect, by Spring Spring. https://opengameart.org/content/buzzsaw-sound-effect CC0 1.0 (as stated on the page when downloaded). Processed layers in `game/audio`.
 - Cave In, by StarNinjas. https://opengameart.org/content/cave-in CC0 1.0 (as stated on the page when downloaded). Processed layers in `game/audio`.
 - CC0 Deep Monster Roar, by trazzz123. https://opengameart.org/content/cc0-deep-monster-roar CC0 1.0 (as stated on the page when downloaded). Processed layers in `game/audio`.
 - Chain winch sounds, by bart. https://opengameart.org/content/chain-winch-sounds CC0 1.0 (as stated on the page when downloaded). Processed layers in `game/audio`.

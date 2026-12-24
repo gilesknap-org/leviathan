@@ -22,10 +22,10 @@ def piano(r, m, sec=6.0, vel=.7, prep=0.0, mute=0.0):
         if f > 11000:
             break
         a = abs(np.sin(np.pi * k * strike)) / k ** (1.9 - bright) * np.exp(-f / (2200 + 5200 * vel))
-        d = 11 * 2 ** (-(m - 40) / 17) / (1 + .22 * k) * (1 - .82 * mute)
+        d = 21 * 2 ** (-(m - 40) / 19) / (1 + .2 * k) * (1 - .9 * mute)
         for c, w in ((-.35, .5), (.4, .5)):
             p = r.uniform(0, .6)
-            out += w * a * np.sin(TAU * f * 2 ** (c * r.uniform(.6, 1.4) / 1200) * t + p) * (.72 * 10 ** (-3 * t / max(.08, d * .45)) + .28 * 10 ** (-3 * t / max(.12, d * 1.6)))
+            out += w * a * np.sin(TAU * f * 2 ** (c * r.uniform(.6, 1.4) / 1200) * t + p) * (.62 * 10 ** (-3 * t / max(.08, d * .45)) + .38 * 10 ** (-3 * t / max(.12, d * 1.6)))
     if prep:
         for q in (1.42, 2.73, 3.36, 4.61, 5.87, 7.4):
             q *= r.uniform(.97, 1.03)

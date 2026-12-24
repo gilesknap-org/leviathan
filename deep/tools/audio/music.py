@@ -87,7 +87,7 @@ def level(x, l):
     return x * db(l - lufs(x))
 
 
-TILT = [(18, -40), (26, -14), (36, -6), (55, -2), (90, 0), (180, 0), (320, -1.5), (700, 0), (2600, 1.5), (7000, 2), (12000, 1), (20000, -6)]
+TILT = [(18, -40), (26, -15), (36, -8), (55, -4), (85, -1), (130, 0), (180, 0), (320, -1.5), (700, 0), (2600, 1.5), (7000, 2), (12000, 1), (20000, -6)]
 
 
 def master(name, x, target, note, tempo="", bpm=0, beats=0, loop=True, eq_=TILT, glue=1.25):
@@ -101,6 +101,7 @@ def master(name, x, target, note, tempo="", bpm=0, beats=0, loop=True, eq_=TILT,
     note_book(name, "music", loop, note, tempo, bpm, beats)
 
 
+BRIGHT = [(18, -40), (26, -15), (36, -7), (55, -3), (90, 0), (180, 0), (700, .5), (2600, 4), (7000, 6), (12000, 5), (20000, -4)]      # for the two big scenes
 STEM = {"calm": -22.5, "tense": -20.5, "combat": -18}
 
 
@@ -606,7 +607,7 @@ def reveal():
     x = S.mix()
     x *= curve([(0, 0), (.02, 1), (.86, 1), (1, 0)], len(x))[:, None] ** 1.2
     x = x[:n_(94)]
-    master("reveal", fade(x, .5, 4), -20.5, "The Eye. 18 s of almost nothing, a voice sings the whole motif at 18 s, harmony from 36 s, full bloom in D major at 54 s (put the title card there), fades from 80 s.", "80 bpm, starts on a thump", 80, 4, False)
+    master("reveal", fade(x, .5, 4), -20.5, "The Eye. 18 s of almost nothing, a voice sings the whole motif at 18 s, harmony from 36 s, full bloom in D major at 54 s (put the title card there), fades from 80 s.", "80 bpm, starts on a thump", 80, 4, False, BRIGHT)
 
 
 @piece("ending")
@@ -619,6 +620,8 @@ def ending():
     # 0-27 s: alone. The tune in single notes, with the holes left in.
     for t0, m, l in ((2.0, 62, -23), (5.0, 69, -23), (9.8, 70, -23), (11.2, 69, -24), (14.0, 65, -24), (19.0, 55, -26), (19.05, 62, -25), (23.0, 57, -26), (23.05, 61, -25)):
         S.hit(p1(r, m, 0), t0, l, r.uniform(-.2, .2), hall=.4)
+    S.hit(lp(colour(30, r, -1.6), 260) * curve([(0, 0), (.3, 1), (.8, 1), (1, 0)], n_(30)), 0, -42, 0, cave=.6)      # the hull, the water: not quite silence
+    S.hit(sub(38, 27, .4, 10, 6), 1, -44)
     # 27-54 s: she takes it up
     prog = [(27, 9, 38, (57, 62)), (36, 9, 34, (58, 62, 65)), (45, 4.5, 43, (58, 62, 67)), (49.5, 4.5, 45, (57, 61, 64, 69)),
             (54, 4.5, 38, (62, 66, 69)), (58.5, 4.5, 43, (62, 67, 71)), (63, 4.5, 47, (62, 66, 71)), (67.5, 4.5, 45, (61, 64, 69)), (72, 4.5, 43, (59, 62, 67, 71)), (76.5, 4.5, 38, (57, 62, 66, 69)),
@@ -650,7 +653,7 @@ def ending():
     for t0, m, l in ((109.5, 62, -25), (111.1, 69, -25), (113.4, 66, -26), (116.0, 74, -28)):
         S.hit(p1(r, m, 0), t0, l, .1, hall=.4, cathedral=.2)
     x = S.mix()[:n_(122)]
-    master("ending", fade(x, .02, 5), -21, "0 s alone at the piano, 27 s she breathes and the strings enter, 54 s the tune in D major, 72 s out into the air, 99 s she looks back and dives, last note at 116 s.", "80 bpm, starts on a thump", 80, 4, False)
+    master("ending", fade(x, .02, 5), -21, "0 s alone at the piano, 27 s she breathes and the strings enter, 54 s the tune in D major, 72 s out into the air, 99 s she looks back and dives, last note at 116 s.", "80 bpm, starts on a thump", 80, 4, False, BRIGHT)
 
 
 @piece("death_sting")

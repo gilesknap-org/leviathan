@@ -684,7 +684,7 @@
   "loop": false,
   "distance": 45,
   "volume_db": -4,
-  "loudness": -14.0,
+  "loudness": -14.7,
   "seconds": 2.6
  },
  "foreman_alert": {
@@ -692,31 +692,31 @@
   "loop": false,
   "distance": 90,
   "volume_db": 0,
-  "loudness": -10.5,
-  "seconds": 3.7
+  "loudness": -10.8,
+  "seconds": 2.92
  },
  "foreman_attack": {
   "variants": 4,
   "loop": false,
   "distance": 60,
   "volume_db": 0,
-  "loudness": -9.6,
-  "seconds": 0.95
+  "loudness": -9.8,
+  "seconds": 0.9
  },
  "foreman_hurt": {
   "variants": 3,
   "loop": false,
   "distance": 60,
   "volume_db": 0,
-  "loudness": -9.7,
-  "seconds": 0.75
+  "loudness": -9.8,
+  "seconds": 0.69
  },
  "foreman_death": {
   "variants": 1,
   "loop": false,
   "distance": 120,
   "volume_db": 0,
-  "loudness": -13.8,
+  "loudness": -14.2,
   "seconds": 7.87
  },
  "foreman_step": {
@@ -740,7 +740,7 @@
   "loop": true,
   "distance": 60,
   "volume_db": -3,
-  "loudness": -8.6,
+  "loudness": -10.7,
   "seconds": 3.0
  },
  "brood_idle": {
@@ -948,8 +948,8 @@
   "loop": false,
   "distance": 60,
   "volume_db": -4,
-  "loudness": -14.1,
-  "seconds": 8.03
+  "loudness": -14.3,
+  "seconds": 6.87
  },
  "distant_knock": {
   "variants": 4,
@@ -1132,7 +1132,7 @@
   "loop": true,
   "distance": 0,
   "volume_db": 0,
-  "loudness": -17.5,
+  "loudness": -17.6,
   "seconds": 72.0,
   "bpm": 160,
   "beats_per_bar": 4
@@ -1210,7 +1210,7 @@
   "loop": true,
   "distance": 0,
   "volume_db": 0,
-  "loudness": -18.0,
+  "loudness": -18.1,
   "seconds": 72.0,
   "bpm": 120,
   "beats_per_bar": 6
