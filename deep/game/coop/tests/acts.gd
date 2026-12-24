@@ -600,7 +600,7 @@ func hostile() -> void:
 		await wait(1.0)
 	await meet("sent")
 	print("ERRORS over")
-	await wait(1.2 + Coop.link.round_trip)
+	await wait(1.2)
 	if host:
 		check(level == was.level and is_instance_valid(level), "the host is still in its level")
 		check(me.alive and me.health == 100.0, "unhurt")
@@ -610,3 +610,4 @@ func hostile() -> void:
 		check(Game.loadout.to_dict() == was.loadout, "and what the host carries")
 		check(Coop.people.theirs.injectors <= Loadout.MAX_INJECTORS and Coop.people.theirs.reserve.rivets <= Loadout.MAX_RESERVE[&"rivets"], "nobody carries more than fits")
 	check(Coop.together(), "and the two are still together")
+	await meet("over")
