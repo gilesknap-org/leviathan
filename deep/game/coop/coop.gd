@@ -201,8 +201,7 @@ func _begin(as_guest: bool) -> void:
 func _end() -> void:
 	if not active:
 		return
-	if is_instance_valid(people.partner):
-		people.partner.queue_free()
+	people._send_away()
 	active = false
 	guest = false
 	paired = false

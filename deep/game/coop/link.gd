@@ -158,9 +158,10 @@ func _say_auth(id: int, what: Dictionary) -> void:
 	api().send_auth(id, JSON.stringify(what).to_utf8_buffer())
 
 func _on_auth(id: int, bytes: PackedByteArray) -> void:
-	var said: Variant = JSON.parse_string(bytes.get_string_from_utf8()) if bytes.size() < 1024 else null
-	if not said is Dictionary:
-		said = {}
+	var json := JSON.new()
+	var said := {}
+	if bytes.size() < 1024 and json.parse(bytes.get_string_from_utf8()) == OK and json.data is Dictionary:
+		said = json.data
 	if state == JOINING and id == 1:
 		if said.get("ok") is bool and said.ok:
 			api().complete_auth(1)
@@ -170,14 +171,17 @@ func _on_auth(id: int, bytes: PackedByteArray) -> void:
 		return
 	if state != HOSTING:
 		return
-	var why := _judge(said)
+	# Refused unless found to be in order: an error on the way must not let anybody in.
+	var why := "The other game did not understand the greeting."
+	if said.get("protocol") is float and said.get("build") is String and said.get("token") is String:
+		why = _judge(int(said.protocol), said.build, said.token)
 	_say_auth(id, {ok = why.is_empty(), why = why})
 	if why:
 		await get_tree().create_timer(1.0).timeout
 		if state == HOSTING and id in api().get_authenticating_peers():
 			api().disconnect_peer(id)
 		return
-	var token := str(said.token)
+	var token: String = said.token
 	if other and token == _seat:
 		# The same person again: their old connection has not noticed yet that it is dead.
 		var old := other
@@ -186,14 +190,13 @@ func _on_auth(id: int, bytes: PackedByteArray) -> void:
 	_seat = token
 	api().complete_auth(id)
 
-func _judge(said: Dictionary) -> String:
-	if said.get("protocol") != float(PROTOCOL) or not said.get("build") is String or not said.get("token") is String \
-			or said.build != CoopBuild.id():
+func _judge(protocol: int, build: String, token: String) -> String:
+	if protocol != PROTOCOL or build != CoopBuild.id():
 		return "The two games are not the same version. This one is %s, the other is %s. Update both to the same one." \
-			% [str(said.get("build", "unknown")).left(12), CoopBuild.id()]
-	if said.token.length() != 32 or not said.token.is_valid_hex_number():
+			% [build.left(12), CoopBuild.id()]
+	if token.length() != 32 or not token.is_valid_hex_number():
 		return "The other game did not understand the greeting."
-	if other and said.token != _seat:
+	if other and token != _seat:
 		return "That game already has two players."
 	return ""
 

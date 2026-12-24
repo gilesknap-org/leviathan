@@ -25,7 +25,7 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(folder)
 	var port := 30000 + OS.get_process_id() % 20000
 	line = PairLine.new(port + 1, port, options.delay / 1000.0, options.jitter / 1000.0, options.loss / 100.0)
-	var plan: String = options.only if options.only else ",".join(PLAN)
+	var plan := ",".join(_needed(options.only.split(",")) if options.only else PLAN)
 	var host := _start("host", port, plan)
 	var guest := _start("guest", port + 1, plan)
 	var again := -1
@@ -46,11 +46,20 @@ func _run() -> void:
 	print("line: %d ms each way, %d%% lost each way; %d packets carried, %d dropped" % [options.delay, options.loss, line.carried, line.dropped])
 	print("PAIR FAILED %d" % _failed if _failed else "PAIR PASSED, %d checks in %d s" % [_checks, (Time.get_ticks_msec() - started) / 1000])
 	for file in DirAccess.get_files_at(folder):
-		if not _failed:
+		if not _failed and not OS.has_environment("KEEP"):
 			DirAccess.remove_absolute(folder.path_join(file))
 	if _failed:
 		print("logs are in ", folder)
 	quit(1 if _failed else 0)
+
+## Everything needs the two to have joined, and what lies behind the door needs it open.
+func _needed(only: PackedStringArray) -> Array[String]:
+	var out: Array[String] = []
+	var inside := "fight" in only or "down" in only
+	for act in PLAN:
+		if act in only or act == "join" or act == "doors" and (inside or "both_down" in only) or act == "fight" and inside:
+			out.append(act)
+	return out
 
 var _failed := 0
 var _checks := 0

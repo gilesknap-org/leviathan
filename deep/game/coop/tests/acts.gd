@@ -5,7 +5,7 @@ var side: SceneTree
 var host: bool:
 	get: return side.who == "host"
 var me: CoopPlayer:
-	get: return (Game.level as Level).player as CoopPlayer
+	get: return level.player as CoopPlayer if is_instance_valid(Game.level) else null
 var partner: CoopPartner:
 	get: return Coop.people.partner
 var level: Level:
@@ -77,12 +77,17 @@ func face(at: Vector3) -> void:
 ## Walk there on foot, in a straight line.
 func walk(to: Vector3, near := 0.5, longest := 14.0) -> bool:
 	key(KEY_W, true)
+	var start := level
 	var there := await until(func() -> bool:
+		if not is_instance_valid(level) or level != start or not me:
+			return true
 		var way := (to - me.global_position) * Vector3(1, 0, 1)
 		if way.length() > 0.05:
 			me.view.set_facing(atan2(-way.x, -way.z))
 		return way.length() < near, longest)
 	key(KEY_W, false)
+	if not is_instance_valid(start) or level != start:
+		return check(false, "the level went away while walking to %s" % to)
 	if not there:
 		var by := me.get_last_slide_collision()
 		check(false, "walks to %s; stuck at %s against %s, control %s, menu %s, mode %d, way %s" % [to, me.global_position,
@@ -210,7 +215,19 @@ func move() -> void:
 	var apart := absf((count.now - count.real) - (Coop.clock() - Time.get_unix_time_from_system()))
 	check(apart < 0.03, "the shared clocks agree (%.1f ms apart)" % (apart * 1000.0))
 
+## Keeps the one behind the door from coming out before its act.
+func hold_resident(on: bool) -> void:
+	if host:
+		var who: Enemy = level.get_node("Fight/Resident")
+		if on and who.process_mode != Node.PROCESS_MODE_DISABLED:
+			who.process_mode = Node.PROCESS_MODE_DISABLED
+			who.senses.close()
+		elif not on and who.process_mode == Node.PROCESS_MODE_DISABLED:
+			who.process_mode = Node.PROCESS_MODE_INHERIT
+			who.senses.setup(who)
+
 func doors() -> void:
+	hold_resident(true)
 	var switch: Switch = level.get_node("PowerSwitch")
 	var door: Door = level.get_node("Door")
 	await meet("go")
@@ -239,6 +256,7 @@ func doors() -> void:
 	await compare("doors")
 
 func things() -> void:
+	hold_resident(true)
 	await meet("go")
 	# A pickup that the level put there is enough for both.
 	var rivets := Game.loadout.reserve.get(&"rivets", 0) as int
@@ -319,6 +337,9 @@ func click(on: bool) -> void:
 
 func fight() -> void:
 	var zone: EncounterZone = level.get_node("Fight")
+	# Neither is meant to fall yet.
+	me.invulnerable = true
+	hold_resident(false)
 	var door: Door = level.get_node("Door")
 	await meet("go")
 	Game.loadout.loaded[&"rivet_gun"] = 12
@@ -340,8 +361,6 @@ func fight() -> void:
 	bot.setup(me, &"competent", 5 if host else 9)
 	add_child(bot)
 	bot.goal = Vector3(-1.5 if host else 1.5, 0, -6)
-	# Neither is meant to fall yet.
-	me.invulnerable = true
 	var worst := 0.0
 	var fair := 0
 	var from := Time.get_ticks_msec()
