@@ -252,7 +252,7 @@ class Part:
         g.copyFromArray(d, tolerance=0)
         v, q = g.convertToQuads(0.0)
         v = (v * self.h + lo).astype(F)
-        return v, q[:, ::-1].astype(np.int32), self.weights(v)
+        return v, q.astype(np.int32), self.weights(v)
 
 
 def from_mesh(v, tris, h, band=6):
