@@ -72,7 +72,13 @@ def boat_camp(L):
     """The one place down here somebody made a home of. Boat, stove, bed, washing, and a festoon over it all."""
     y = 17.9
     groves.deck(L, 3.5, y, -48.0, 2)
-    L.set(groves.bed, 6.9, y, -42.0, -60, ground=True, color="35d8d0", tall=False); L.piece("plant_pots", -4.4, y, -47.5, 80); L.piece("cable_reel", -3.4, y, -42.7, 30); L.piece("tarp_hanging", 8.6, y + 2.1, -50.4, -70, collide=False)
+    # Boards from the door to the stove, a rug by the boat, and beds of things she grew where the gravel was
+    L.carve_box((1.2, y - .32, -46.05), (2.7, y + .04, -40.0))
+    for z in (-44.0, -41.5): L.piece("jetty_deck", 1.95, y + .03 - (.005 if z > -43 else 0), z, 0, scale=(.36, 1, 1.0 if z < -43 else .75))
+    L.piece("vance_rug", -.6, y + .01, -46.9, 20, collide=False); L.piece("chair", -.4, y, -47.6, 160); L.piece("book", -.9, y + .03, -46.6, 60, collide=False)
+    L.set(groves.bed, -1.6, y, -42.3, 25, ground=True, color="ff9070", tall=False); L.piece("plant_pots", .1, y, -43.4, 10); L.piece("plant_pots", 4.0, y, -42.6, -15); L.piece("plant_pots", 5.6, y, -44.6, 78)
+    for x, z, top, up in ((-1.8, -47.8, 23.3, 2.4), (4.9, -45.0, 24.1, 2.6), (.4, -45.2, 23.5, 2.5)): groves.hanging(L, x, top, z, y + up)
+    L.set(groves.bed, 6.4, y, -42.8, -60, ground=True, color="35d8d0", tall=False); L.piece("plant_pots", -4.4, y, -47.5, 80); L.piece("cable_reel", -3.4, y, -42.7, 30); L.piece("tarp_hanging", 8.6, y + 2.1, -50.4, -70, collide=False)
     L.piece("vance_boat", -2.6, y, -45.6, 32, tilt=(0, 3))
     bx, bz = local(-2.6, -45.6, 32, 0, -1.5); L.light("fill", bx, y + 1.25, bz, energy=1.6, reach=6, color="ffb066", fog=.1)
     put(L, props.canopy(), 6.0, y, -48.0, 8, name="Canopy")
@@ -167,11 +173,19 @@ def gallery(L):
 
 def laboratory(L):
     y = 33.4
-    groves.deck(L, 17.4, y, 33.2, 2); groves.deck(L, 27.4, y, 25.6)
+    # Two rooms made out of one cave: books facing the door, and behind them boards, lamps and everything within reach of the desk
+    groves.deck(L, 17.4, y, 33.2, 2); groves.deck(L, 17.4, y, 29.2, 2); groves.deck(L, 27.4, y, 25.6)
+    L.set(groves.library, 19.0, y, 28.0, 0); L.piece("vance_rug", 20.6, y + .03, 30.6, 95, collide=False)
+    for x, z in ((17.2, 28.0), (23.2, 28.6), (23.2, 32.0), (16.0, 32.6)): L.piece("jetty_post", x, y + 2.05, z, x * 40)
+    P = [(17.2, y + 2.85, 28.0), (23.2, y + 2.85, 28.6), (23.2, y + 2.85, 32.0), (16.0, y + 2.85, 32.6)]
+    for a, b in ((P[0], P[1]), (P[1], P[2]), (P[2], P[3]), (P[3], P[0]), (P[1], (27.6, y + 2.7, 26.6))): groves.festoon(L, a, b)
+    for x, z, top, up in ((18.6, 31.2, 39.4, 2.5), (21.4, 29.2, 40.4, 2.7), (22.4, 31.0, 39.4, 2.4), (25.0, 27.2, 39.8, 2.6), (16.4, 27.0, 39.2, 2.4), (20.0, 25.2, 39.6, 2.8)): groves.hanging(L, x, top, z, y + up)
+    L.piece("jars_shelf", 21.6, y + 1.6, 34.2, 0, collide=False); L.piece("jars_shelf", 19.3, y + 1.75, 33.95, 0, collide=False); glow(L, 20.6, y + 1.7, 33.7, 2.6, .5, "35d8ff")
+    for w, x, h, z, a in (("hand", 18.4, 1.3, 27.74, 0), ("pale", 19.7, 1.62, 27.74, 0)): paper(L, w, x, y + h, z, a, .26, .34, roll=3)
     groves.bunting(L, (14.4, 36.1, 27.4), (23.6, 36.5, 33.6), ("hand", "rings", "breath", "pale", "chart", "hand", "rings")); groves.bunting(L, (20.6, 36.6, 22.6), (28.4, 36.2, 28.8), ("pale", "breath", "rings", "hand", "chart"))
     for x, z, h, w in ((14.4, 27.4, 0, 70), (28.4, 28.8, 0, 100)): L.piece("jetty_post", x, y + 2.0, z, w)
-    L.set(groves.library, 15.0, y, 28.4, 80); L.piece("tarp_hanging", 25.2, y + 2.1, 24.2, 90, collide=False)
-    L.piece("frond_glow", 25.9, y - .02, 34.2, 30, scale=.6, collide=False); L.piece("growth_medium", 26.2, y + .02, 34.0, 40, collide=False); L.piece("growth_large", 28.6, y + .02, 33.6, 200, scale=.6, collide=False)
+    L.set(groves.library, 14.9, y, 30.0, 95); L.piece("tarp_hanging", 24.9, y + 2.1, 26.2, 75, collide=False)
+    L.piece("growth_medium", 27.0, y + .02, 34.7, 40, scale=.8, collide=False)
     L.piece("vance_desk", 16.6, y, 31.6, 35); L.piece("chair", 17.3, y, 30.6, 40)
     dx, dz = local(16.6, 31.6, 35, .42, -.1); L.light("fill", dx, y + 1.15, dz, energy=2.8, reach=9, color="ffb066", fog=.12, priority=3)
     # Her chart of drift, on its frame, and round it the drawings
@@ -179,11 +193,11 @@ def laboratory(L):
     put(L, props.board(2.1, 1.45), bx, y, bz, ba, solid=True, name="Board")
     px, pz = local(bx, bz, ba, .0, -.05); L.piece("drift_chart", px, y + 2.04, pz, ba, collide=False)
     lantern(L, 21.3, y + .02, 23.7, energy=2.4, reach=8, shadow=True)
-    bx, bz, ba = 26.6, 22.9, 158
+    bx, bz, ba = 25.5, 23.2, 164
     put(L, props.board(1.7, 1.2), bx, y, bz, ba, solid=True, name="Board")
     for w, ax, ay, ww, hh, r in (("hand", -.55, 1.45, .42, .54, 2), ("pale", 0, 1.38, .42, .54, -2), ("rings", .55, 1.44, .42, .54, 3)): px, pz = local(bx, bz, ba, ax, -.035); paper(L, w, px, y + ay, pz, ba, ww, hh, roll=r)
     # Her bed
-    L.piece("vance_cot", 26.9, y, 25.6, 62); L.piece("vance_rug", 25.4, y, 26.8, 150, collide=False); L.piece("crate_wood", 28.0, y - .1, 24.6, 15); lantern(L, 28.0, y + .8, 24.6, energy=1.8, reach=7, shadow=False); L.piece("photo_frame", 27.75, y + .8, 24.8, 130, collide=False); L.piece("boots", 25.6, y, 25.4, 120, collide=False)
+    L.piece("vance_cot", 26.9, y, 25.6, 62); L.piece("vance_rug", 25.4, y, 26.8, 150, collide=False); L.piece("crate_wood", 28.0, y - .1, 27.0, 15); lantern(L, 28.0, y + .8, 27.0, energy=1.8, reach=7, shadow=False); L.piece("photo_frame", 27.8, y + .8, 27.15, 110, collide=False); L.piece("boots", 25.6, y, 25.4, 120, collide=False)
     # Things she grew, and what she looked at them with
     L.piece("table_long", 21.6, y, 33.3, 4); L.piece("plant_pots", 19.2, y + .02, 33.5, 0); L.light("fill", 19.2, y + .95, 33.7, energy=1.6, reach=4.5, color="fff0c8", shadow=False)
     L.piece("microscope", 20.9, y + .77, 33.2, 170, collide=False); L.piece("sketchbook", 21.45, y + .77, 33.2, 186, collide=False); L.piece("flashcards", 22.15, y + .77, 33.25, 176, collide=False)
@@ -193,10 +207,13 @@ def laboratory(L):
     lantern(L, 22.95, y + .78, 33.2, energy=1.9, reach=7, shadow=False); lantern(L, 21.0, 36.2, 28.2, energy=2.2, reach=11, cord=1.6)
     L.piece("shelf", 27.6, y, 28.2, 98); put(L, props.board(1.1, .75), 24.1, y, 33.5, 48, solid=True, name="Board"); px, pz = local(24.1, 33.5, 48, 0, -.03); L.piece("pressed_plants", px, y + 1.42, pz, 48, collide=False)
     put(L, props.horn(), 24.6, y, 29.2, -150, name="Horn"); L.piece("tape_recorder", 23.9, y, 30.2, 200, collide=False)
-    # Vance, at the wall. Her model stands on the wall plane, 0.35 m behind where the older figure knelt.
-    vx, vz = local(HER[0], HER[2], HER_YAW, .665, -.365); L.piece("vance_body", vx, y - .06, vz, 0, collide=False)
+    # Vance, at the wall. She sits with her back to the opening: hand and hair first, her face only from the far side.
+    vx, vz = local(HER[0], HER[2], HER_YAW, .665, -.365); L.node("CisternVance", (vx, y - .06, vz), 0, name="Vance")
     hx, hz = local(HER[0], HER[2], HER_YAW, .335, -.345); L.node("CisternHandlight", (hx, y + 1.0, hz), HER_YAW, name="HandLight", size=2.2)
-    lx, lz = local(HER[0], HER[2], HER_YAW, -.75, .35); lantern(L, lx, y, lz, energy=1.9, reach=6.5)
+    # One low lamp before her and on the room's side, so that half her face is warm and half is the wall's
+    lantern(L, 30.95, y, 32.75, energy=2.3, reach=4.6, shadow=True)
+    L.light("bio", 29.7, y + 1.5, 33.55, reach=2.8, energy=1.5, color="6fd8ff", fog=.05)
+    put(L, props.bedroll(), 29.0, y - .03, 33.2, 82, name="Bedroll"); L.piece("mug", 30.62, y, 33.0, 40, collide=False); L.piece("sketchbook", 30.35, y, 32.85, 200, collide=False); L.piece("book", 29.7, y, 32.75, 30, collide=False)
     L.node("CisternMembrane", (*WALL,), WALL_YAW, name="Wall")
 
 

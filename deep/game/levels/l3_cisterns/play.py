@@ -106,7 +106,7 @@ def finds(L):
     P("injector", 6.4, 17.95, -50.3, 1, name="InjectorCamp"); P("rivets", -.2, 17.95, -50.6, 18, name="RivetsCamp"); P("shells", 3.7, 17.95, -50.4, 4, name="ShellsCamp"); P("amber", -4.6, 17.95, -44.2, 4, name="AmberCamp")
     P("shells", -15.4, 21.55, -4.9, 4, name="ShellsWindow", reach=False); P("rivets", -25.0, 27.0, 13.2, 12, name="RivetsRibs"); P("amber", -14.6, 27.0, 8.4, 3, name="AmberLedge")
     P("rivets", 10.6, 33.25, 24.4, 18, name="RivetsGallery"); P("injector", 11.4, 33.25, 27.6, 1, name="InjectorGallery"); P("shells", -14.2, 33.25, 18.4, 6, name="ShellsGallery"); P("amber", 7.0, 33.25, 12.4, 3, name="AmberGallery")
-    P("rivets", 25.4, 33.45, 28.2, 24, name="RivetsLab"); P("shells", 14.6, 33.45, 28.6, 8, name="ShellsLab"); P("injector", 23.0, 33.45, 22.4, 1, name="InjectorLab"); P("flare", 26.8, 33.45, 29.8, 2, name="FlaresLab")
+    P("rivets", 24.6, 33.45, 27.4, 24, name="RivetsLab"); P("shells", 14.6, 33.45, 26.9, 8, name="ShellsLab"); P("injector", 23.0, 33.45, 22.4, 1, name="InjectorLab"); P("flare", 26.8, 33.45, 29.8, 2, name="FlaresLab")
     P("rivets", 14.0, 24.6, 69.6, 24, name="RivetsLake"); P("shells", 12.4, 24.1, 74.5, 8, name="ShellsLake"); P("injector", 9.0, 23.4, 80.5, 1, name="InjectorLake")
     # Secrets
     S = L.secret
@@ -153,12 +153,13 @@ def laboratory(L):
     L.log("Iri08", *at(-.62, .0, .02), recording="iri_08", yaw=yaw + 30, reach=False)
     wx, wy, wz = camps.WALL
     L.node("CisternStrike", (wx, wy - .7, wz), camps.WALL_YAW, name="Strike", verb="Strike the tuning fork", needs_flag="l3_fork", hold_time=.6, extra_reach=1.0, children=[dict(type="Marker3D", name="UsePoint", pos=(0, 0, .9), yaw=0)])
-    # cs_lab. Low and close: her hand first, then her, then what she was listening to, then the wall alone.
-    L.node("Node3D", (0, 0, 0), name="LabMarks", children=[spot("LookHand", *at(.36, .98, -.30)), spot("LookHer", *at(.42, .72, -.12)), spot("LookWide", *at(.1, .75, .0)), spot("LookWall", wx + .2, wy - .1, wz)])
+    # cs_lab. Her back and the lit hand; the hand; only then her face; then what she was listening to, and the wall alone.
+    L.node("Node3D", (0, 0, 0), name="LabMarks", children=[spot("LookHand", *at(.36, .98, -.30)), spot("LookHer", *at(.42, .72, -.12)), spot("LookFace", *at(.52, .84, -.14)), spot("LookWide", *at(.1, .75, .0)), spot("LookWall", wx + .2, wy - .1, wz)])
     L.node("Cutscene", (0, 0, 0), name="CsLab", id="cs_lab", flag_after="l3_found", children=[
-        shot("A", at(-.9, 1.55, 2.7), "LookHer", 0, 1.0, True, 46), shot("B", at(-.55, 1.15, 1.35), "LookHer", 7.5, 1.0, False, 40),
-        shot("C", at(-.25, 1.22, .32), "LookHand", 0, .6, True, 38), shot("D", at(-.05, 1.16, .22), "LookHand", 6.0, .4, False, 34),
-        shot("E", at(-1.7, 1.5, 2.2), "LookWide", 0, .4, True, 50), shot("F", at(-.9, 1.45, 3.0), "LookWall", 5.0, 14.0, False, 46)])
+        shot("A", at(2.4, 1.5, 1.7), "LookHer", 0, .6, True, 44), shot("B", at(1.35, 1.2, 1.15), "LookHand", 5.4, .4, False, 38),
+        shot("C", at(-.25, 1.22, .32), "LookHand", 0, .4, True, 38), shot("D", at(-.05, 1.16, .22), "LookHand", 3.4, .2, False, 34),
+        shot("E", at(-1.15, 1.1, 1.75), "LookFace", 0, .5, True, 40), shot("F", at(-.8, .95, 1.05), "LookFace", 5.2, .4, False, 34),
+        shot("G", at(-1.7, 1.5, 2.2), "LookWide", 0, .4, True, 50), shot("H", at(-.9, 1.45, 3.0), "LookWall", 5.0, 14.0, False, 46)])
 
 
 def finale(L):

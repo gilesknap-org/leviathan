@@ -112,7 +112,9 @@ behind her boat camp, past the stove. Until the scenes exist each is a lamplit r
 
 ## Staging
 
-`cs_lab`: her hand, her, what she listened to, then the wall by itself; `lab_07` plays from the wall as a positional
+`cs_lab`: she sits with her back to the opening, so her hair and the lit hand come first, then the hand close, and only then her
+face, half warm from one low lamp and half cool from the wall; then what she listened to, and the wall by itself. Her model is
+`res://models/people/vance.glb` as soon as it exists, else the kit's `vance_body` (`cistern_vance.gd`). `lab_07` plays from the wall as a positional
 sound with no radio on it. Striking the fork parts the membrane. `cs_eye`: black water; a slit; then the lids open over
 five seconds and nine seconds pass before the first word. She blinks once, slowly, and the title stands in the dark of it. Then she breathes out: a drawn-in hush, then the air
 of the whole cavern goes up, with stones, caps, spray and Marlow, into white, and the level ends (Topside is next). 24 m globe radius, some 27 m between the lids. If

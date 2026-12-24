@@ -76,6 +76,19 @@ def library(s):
     camps.glow(s.L, *s.to(1.5, -.3, 1.2), 5, 1.3, "ffb066")
 
 
+def festoon(L, a, b, warm=1.3):
+    """A string of small lamps between two points, and the light they give."""
+    run = math.dist((a[0], a[2]), (b[0], b[2])); yaw = -math.degrees(math.atan2(b[2] - a[2], b[0] - a[0]))
+    L.piece("string_lights", *a, yaw, scale=(run / 4.0, 1, 1), collide=False)
+    L.light("fill", (a[0] + b[0]) / 2, a[1] - .6, (a[2] + b[2]) / 2, energy=warm, reach=5.5, color="ffc27a", fog=.05, shadow=False)
+
+
+def hanging(L, x, top, z, y, scale=.42):
+    """Something she grew, in a pot at height y on a cord from the roof at `top`."""
+    camps.put(L, props.line((x, top + .3, z), (x + .01, y + .2, z), 0), 0, 0, 0, name="Cord"); camps.put(L, props.pot(.13), x, y, z, 0, name="Pot")
+    L.piece("frond_glow" if (x * 7) % 2 < 1.3 else "frond_tall", x, y + .18, z, (x * 97) % 360, scale=scale, collide=False)
+
+
 def deck(L, x, y, z, bays=1, along="x"):
     """Boards let into the floor, 4 m to a bay: she lived on these."""
     for i in range(bays):
@@ -117,5 +130,7 @@ def everywhere(L):
         L.piece("thread_curtain", x, y, z, w, scale=k, collide=False)
     # Where feet have gone
     for p in (((-14, 5, 61), (-13, 5, 57), (-14, 5, 54)), ((-15, 17.8, -28), (-9, 17.8, -28.6), (-3, 17.8, -33.6), (1, 17.8, -36)), ((14.5, 17.8, -32), (9, 17.8, -33.6), (1, 17.8, -36)), ((2, 17.9, -40), (2.4, 17.9, -43.6), (1.4, 17.9, -48.0)), ((-15.5, 17.8, -24), (-13, 17.8, -27)),
-            ((31, 3.4, 5), (37, 3.4, 4), (40, 3.4, -4)), ((36, 11, -27), (35, 11, -31), (37, 11, -36)), ((-10, 33.2, 24), (-6, 33.2, 28), (2, 33.2, 28.6), (12, 33.2, 23.5)), ((16, 33.4, 25.5), (21, 33.4, 28), (25.4, 33.4, 30.6), (28.6, 33.4, 32.4)), ((22.6, 33.4, 28), (23, 33.4, 24), (23, 33.4, 18.2)), ((1.4, 17.9, -48), (1.8, 17.9, -51), (1.8, 17.9, -54)), ((8, 23.2, 84), (4, 23.2, 89), (0, 23.2, 94))):
+            ((31, 3.4, 5), (37, 3.4, 4), (40, 3.4, -4)), ((36, 11, -27), (35, 11, -31), (37, 11, -36)), ((-10, 33.2, 24), (-6, 33.2, 28), (2, 33.2, 28.6), (12, 33.2, 23.5)), ((16, 33.4, 25.5), (21.6, 33.4, 26.2), (25.2, 33.4, 29.4), (26.8, 33.4, 31.9)), ((22.6, 33.4, 28), (23, 33.4, 24), (23, 33.4, 18.2)), ((1.4, 17.9, -48), (1.8, 17.9, -51), (1.8, 17.9, -54)), ((8, 23.2, 84), (4, 23.2, 89), (0, 23.2, 94))):
         L.path(*p, width=1.7)
+    # Swept ground: round her stove and boat, and all the way to where she sits
+    L.path((-2.0, 17.9, -43.4), (5.6, 17.9, -43.8), width=3.6); L.path((26.8, 33.4, 31.9), (28.7, 33.4, 31.7), (30.6, 33.4, 32.0), (31.4, 33.4, 32.9), width=2.8)
