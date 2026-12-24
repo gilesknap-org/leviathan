@@ -7,7 +7,7 @@
 script = ExtResource("2")
 id = &"extractor"
 title = "Spring extractor"
-text = "Reloads a third faster."
+text = "Cuts reload time by a third."
 cost = 4
 multiply = {"reload_time": 0.68}
 add = {}
@@ -37,7 +37,7 @@ effect = &""
 script = ExtResource("2")
 id = &"twin"
 title = "Twin trigger"
-text = "Aim, then fire: both barrels at once."
+text = "Fire while aiming to shoot both barrels at once."
 cost = 5
 multiply = {}
 add = {}

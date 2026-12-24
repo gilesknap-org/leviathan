@@ -6,9 +6,9 @@ enum { STORY, STANDARD, NIGHTMARE }
 
 const NAMES: Array[String] = ["Story", "Standard", "Nightmare"]
 const BLURBS: Array[String] = [
-	"For the mystery. Things still bite.",
-	"The way it is meant to be. You will die.",
-	"Less ammunition, faster teeth, no second chances.",
+	"More ammunition. Things still bite, but it hurts less.",
+	"Enemies hit hard. Keep an injector handy.",
+	"Less ammunition. Faster enemies with a harder bite.",
 ]
 
 const BASE: Array[Dictionary] = [

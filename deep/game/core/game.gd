@@ -210,7 +210,7 @@ func _enter(id: StringName, fade := 0.8) -> void:
 		return
 	var path := level_path(id)
 	if not ResourceLoader.exists(path):
-		toast.emit("This level is not built yet.", &"warning")
+		toast.emit("This chapter is unavailable. Choose another from Chapters.", &"warning")
 		return
 	_busy = true
 	level_id = id
