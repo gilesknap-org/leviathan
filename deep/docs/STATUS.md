@@ -1,6 +1,6 @@
 # Status
 
-Branch `revamp` on the `gilesknap-org` fork. The director keeps this file current. Last update 2026-12-24 18:50, level 5 started.
+Branch `revamp` on the `gilesknap-org` fork. The director keeps this file current. Last update 2026-12-24 19:50.
 
 ## If work stopped, resume here
 1. `git fetch`, then `deep/tools/art_sync.sh` and `deep/tools/run.sh import`. Artists push to `art/creatures-a`, `art/creatures-b`, `art/gear`, `art/kit`, `art/audio`, `art/setpieces`; QA to `qa/balance`; level 5 is built on nuc2 on `level/l5` (merge it, then render its views here).
@@ -17,7 +17,9 @@ Branch `revamp` on the `gilesknap-org` fork. The director keeps this file curren
 - Levels 1 to 5 (one builder each); menus and remaining screens; host, spitter, foreman, brood; other weapons, Tully; boat, Eye, heart, creature; story props; QA and balance.
 
 - The lighter half (docs/PEOPLE.md): `level/kettle` and `level/heights` on nuc1, `art/people` on nuc2.
+- `topside` (this PC, shared checkout).
+- Two players (docs/COOP.md): `coop/net` on nuc2, `coop/puzzles` on nuc1. Builders place the puzzles in the levels afterwards.
 
 ## To do
-- Levels `topside` and `garden` (briefs in docs/levels): start when a builder is free. Copy review and voices for the new lines (`chatter` and the new `cs_*` in script.json).
+- Level `garden` (brief in docs/levels): start when a builder is free. Copy review and voices for the new lines (`chatter` and the new `cs_*` in script.json).
 - Cutscene staging (`cs_*` in core/script.json); Astra's review of logs, signs, menus and prompts; full bot runs; tuning; performance on High at 1440p; Linux and Windows builds with a launcher; a short player guide.

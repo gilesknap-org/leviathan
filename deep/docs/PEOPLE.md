@@ -43,6 +43,9 @@ wobbly run. Curious, greedy, steals small things (above all Tully's left wrench)
 truce (`cs_warden` at the start of the Fever). Follows Marlow in Topside, the Fever and the Garden. It cannot die: in danger it curls into a ball. It
 finds secrets by pointing, frightens single skitters, and can be stroked. At the end it goes home.
 
+**Decided by Giles:** all five always survive. If the player never finds Dobbs or Anselm, they make their own way out and turn up at the beach camp; finding them earns a
+warmer camp and ending, never a punishment. Biscuit always goes home to her at the end.
+
 ## The Kettle
 
 The old staff canteen: low ceiling, steam, fairy lights, mismatched lamps, bunting made from hazard tape, a great stove with a
