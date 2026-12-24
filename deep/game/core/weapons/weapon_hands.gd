@@ -115,6 +115,16 @@ func _present(id: StringName) -> void:
 	for key: StringName in models:
 		models[key].visible = key == id
 
+## Have every carried weapon loaded and drawn once.
+func warm() -> void:
+	for id: StringName in Game.loadout.weapons:
+		if WeaponData.load_id(id).slot > 0:
+			_model(id).show()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	for key: StringName in models:
+		models[key].visible = key == shown
+
 func lower() -> void:
 	_lower_to = 1.0
 	_lower_rate = 8.0

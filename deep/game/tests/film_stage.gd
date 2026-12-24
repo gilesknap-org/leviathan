@@ -27,7 +27,11 @@ func film(args: PackedStringArray) -> void:
 		Game.loadout = kit
 	if opt.has("seed"):
 		seed(int(opt.seed))
-	get_tree().change_scene_to_file(opt.scene)
+	if opt.has("enter"):
+		# The way the game does it: black, load, warm up, fade.
+		await Game._enter(StringName(opt.enter), 0.1)
+	else:
+		get_tree().change_scene_to_file(opt.scene)
 	for i in 4:
 		await get_tree().process_frame
 	var player: Player = get_tree().get_first_node_in_group(&"player")
@@ -79,8 +83,17 @@ func film(args: PackedStringArray) -> void:
 	var times: PackedStringArray = opt.at.split(",")
 	var clock := 0.0
 	var shot := 0
+	var watch := Stopwatch.new()
+	add_child(watch)
+	var view := get_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(view, true)
+	var worst := 0.0
+	var last := Time.get_ticks_usec()
 	while shot < times.size():
 		await get_tree().process_frame
+		var now := Time.get_ticks_usec()
+		worst = maxf(worst, (now - last) / 1000.0)
+		last = now
 		clock += get_process_delta_time() / maxf(Engine.time_scale, 0.01)
 		for act: Array in actions.duplicate():
 			if clock >= act[0]:
@@ -90,9 +103,14 @@ func film(args: PackedStringArray) -> void:
 			await RenderingServer.frame_post_draw
 			var path := "%s_%d.png" % [opt.out, shot]
 			get_viewport().get_texture().get_image().save_png(path)
-			print("FRAME %s t=%.2f fps=%d hp=%s draws=%d" % [path, clock, Engine.get_frames_per_second(), str(player.health) if player else "-",
+			var lap := watch.lap()
+			print("FRAME %s t=%.2f fps=%d worst=%.0fms gpu=%.1fms render=%.1fms script=%.1fms tick=%.1fms hp=%s draws=%d" % [path, clock, Engine.get_frames_per_second(), worst,
+				RenderingServer.viewport_get_measured_render_time_gpu(view), RenderingServer.viewport_get_measured_render_time_cpu(view) + RenderingServer.get_frame_setup_time_cpu(),
+				lap[0], lap[1], str(player.health) if player else "-",
 				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
 			shot += 1
+			worst = 0.0
+			last = Time.get_ticks_usec()
 
 ## A save part way through (or after the reveal), for looking at menus.
 func _pretend(after: bool) -> void:
