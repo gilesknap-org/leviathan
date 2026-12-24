@@ -28,7 +28,7 @@ func _run() -> void:
 	SaveFile.path = "user://film_topside.json"
 	SaveFile.erase()
 	Game.level_id = &"topside"
-	Game.loadout = null
+	Game.loadout = Loadout.new()
 	change_scene_to_file("res://levels/topside/topside.tscn")
 	for i in 20:
 		await physics_frame

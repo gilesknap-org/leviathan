@@ -36,7 +36,7 @@ func play(args: PackedStringArray) -> void:
 	seed(int(opt.seed))
 	trace = opt.has("trace")
 	Game.level_id = &"topside"
-	Game.loadout = null  # the level's own test_loadout
+	Game.loadout = Loadout.new()
 	get_tree().change_scene_to_file("res://levels/topside/topside.tscn")
 	for i in 20:
 		await get_tree().physics_frame
