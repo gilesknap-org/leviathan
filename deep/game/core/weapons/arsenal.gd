@@ -216,12 +216,14 @@ func _pull() -> void:
 func _aim(delta: float) -> void:
 	var want := false
 	if player.controlled and data and data.kind in [WeaponData.Kind.GUN, WeaponData.Kind.BEAM]:
-		if Settings.on(&"toggle_aim"):
+		if Settings.on(&"toggle_aim") or Controls.aim_is_click():
 			if Input.is_action_just_pressed(&"aim"):
 				_aim_latch = not _aim_latch
 			want = _aim_latch
 		else:
 			want = Input.is_action_pressed(&"aim")
+	if reloading() or wheel_open or _next or Input.is_action_just_pressed(&"sprint"):
+		_aim_latch = false
 	want = want and not reloading() and _busy <= 0.0 and not wheel_open
 	aiming = want
 	var time := data.aim_time if data else 0.16

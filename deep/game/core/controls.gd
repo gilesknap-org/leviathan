@@ -13,21 +13,21 @@ const TABLE := {
 	look_left = ["Look left", [], ["a2-"]],
 	look_right = ["Look right", [], ["a2+"]],
 	fire = ["Fire", ["m1"], ["a5+"]],
-	aim = ["Aim", ["m2"], ["a4+"]],
+	aim = ["Aim", ["m2"], ["b8"]],
 	reload = ["Reload", [KEY_R], ["b2"]],
 	interact = ["Use", [KEY_E], ["b2"]],
 	jump = ["Jump / climb", [KEY_SPACE], ["b0"]],
-	sprint = ["Sprint", [KEY_SHIFT], ["b7"]],
-	crouch = ["Crouch / slide", [KEY_CTRL], ["b1"]],
+	sprint = ["Sprint", [KEY_SHIFT], ["b9"]],
+	crouch = ["Crouch / slide", [KEY_CTRL], ["b7"]],
 	dash = ["Dash", [KEY_Q, KEY_ALT], ["b9"]],
-	melee = ["Spanner strike", [KEY_V, "m4"], ["b8"]],
+	melee = ["Spanner strike", [KEY_V, "m4"], ["b1"]],
 	grapple = ["Grapple", [KEY_C, "m3"], ["b10"]],
-	flare = ["Throw flare", [KEY_G], ["b13"]],
+	flare = ["Throw flare", [KEY_G], ["a4+"]],
 	heal = ["Injector", [KEY_X], ["b11"]],
 	lamp = ["Lamp", [KEY_F], ["b12"]],
 	sense = ["Get bearings", [KEY_TAB], ["b14"]],
 	weapon_wheel = ["Weapons", [KEY_Z], ["b3"]],
-	weapon_next = ["Next weapon", ["wd"], []],
+	weapon_next = ["Next weapon", ["wd"], ["b13"]],
 	weapon_prev = ["Previous weapon", ["wu"], []],
 	weapon_1 = ["Spanner", [KEY_1], []],
 	weapon_2 = ["Rivet gun", [KEY_2], []],
@@ -36,13 +36,34 @@ const TABLE := {
 	journal = ["Journal", [KEY_J], ["b4"]],
 	pause = ["Pause", [KEY_ESCAPE], ["b6"]],
 }
+# The pad column above is the classic Halo layout, with this game's extra moves on the buttons
+# Halo leaves free. These are the differences of the others.
+const LAYOUTS: Array[Dictionary] = [
+	{},
+	{aim = ["a4+"], sprint = ["b7"], crouch = ["b1"], melee = ["b8"], flare = ["b13"], weapon_next = []},
+]
+enum { HALO, MODERN }
 # Menu page turning; not remappable.
 const MENU := {tab_left = [KEY_Q, "b9"], tab_right = [KEY_E, "b10"]}
 const FIXED: Array[StringName] = [&"pause", &"look_up", &"look_down", &"look_left", &"look_right"]
 
 static var pad_active := false
+static var pad_layout := HALO
 static var pad_name := ""
 static var pad_id := 0
+
+## The bindings an action has before anyone changes it. device: 0 keyboard and mouse, 1 pad.
+static func defaults(id: String, device: int) -> Array:
+	return LAYOUTS[pad_layout].get(id, TABLE[id][2]) if device == 1 else TABLE[id][1]
+
+## Two actions on one button of the device in use.
+static func same_button(a: StringName, b: StringName) -> bool:
+	var code: Variant = current_code(a)
+	return code != null and code == current_code(b)
+
+## Aiming with a stick click is a press, as holding one down while steering with it is not possible.
+static func aim_is_click() -> bool:
+	return pad_active and current_code(&"aim") in ["b7", "b8"]
 
 static func install(overrides: Dictionary) -> void:
 	for id: String in TABLE:
@@ -51,7 +72,7 @@ static func install(overrides: Dictionary) -> void:
 		InputMap.action_erase_events(id)
 		for device in 2:
 			var key := "%s/%d" % [id, device]
-			for code: Variant in overrides.get(key, TABLE[id][device + 1]):
+			for code: Variant in overrides.get(key, defaults(id, device)):
 				var event := decode(code)
 				if event:
 					InputMap.action_add_event(id, event)
@@ -61,7 +82,7 @@ static func install(overrides: Dictionary) -> void:
 			for code: Variant in MENU[id]:
 				InputMap.action_add_event(id, decode(code))
 	# Triggers should respond early but not chatter.
-	for id: StringName in [&"fire", &"aim"]:
+	for id: StringName in [&"fire", &"aim", &"flare"]:
 		InputMap.action_set_deadzone(id, 0.35)
 
 static func decode(code: Variant) -> InputEvent:

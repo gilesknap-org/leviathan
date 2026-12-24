@@ -1,0 +1,117 @@
+extends Node
+# The controller, driven by real pad events: the Halo layout, and what aim assist does.
+
+var _bad: Array[String] = []
+var _player: Player
+
+func run() -> Array[String]:
+	get_tree().change_scene_to_file("res://tests/arena.tscn")
+	await _ticks(20)
+	_player = get_tree().get_first_node_in_group(&"player")
+	_player.invulnerable = true
+	Game.loadout.weapons.assign([&"spanner", &"rivet_gun", &"breacher"])
+	Game.loadout.loaded = {rivet_gun = 12, breacher = 2}
+	Game.loadout.flares = 2
+	_player.arsenal.select(&"rivet_gun")
+	await _ticks(60)
+	var was := Settings.num(&"pad_layout")
+	Settings.put(&"pad_layout", 0)
+	await _layout()
+	await _follow()
+	_axis(JOY_AXIS_LEFT_X, 0.0)
+	_axis(JOY_AXIS_LEFT_Y, 0.0)
+	Settings.put(&"pad_layout", int(was))
+	Controls.pad_active = false
+	return _bad
+
+func _layout() -> void:
+	_axis(JOY_AXIS_TRIGGER_RIGHT, 1.0)
+	await _ticks(4)
+	_axis(JOY_AXIS_TRIGGER_RIGHT, 0.0)
+	_check(Controls.pad_active, "a trigger did not switch to the controller")
+	_check(_player.arsenal.loaded() == 11, "the right trigger did not fire")
+	await _ticks(20)
+	_button(JOY_BUTTON_RIGHT_STICK, true)
+	await _ticks(3)
+	_button(JOY_BUTTON_RIGHT_STICK, false)
+	await _ticks(20)
+	_check(_player.arsenal.aiming, "a click of the right stick did not zoom, or did not stay")
+	_button(JOY_BUTTON_RIGHT_STICK, true)
+	await _ticks(3)
+	_button(JOY_BUTTON_RIGHT_STICK, false)
+	await _ticks(20)
+	_check(not _player.arsenal.aiming, "a second click did not zoom out")
+	_axis(JOY_AXIS_TRIGGER_LEFT, 1.0)
+	await _ticks(4)
+	_axis(JOY_AXIS_TRIGGER_LEFT, 0.0)
+	await _ticks(60)
+	_check(Game.loadout.flares == 1, "the left trigger did not throw a flare")
+	_axis(JOY_AXIS_LEFT_Y, -1.0)
+	await _ticks(10)
+	_button(JOY_BUTTON_LEFT_SHOULDER, true)
+	await _ticks(10)
+	_check(_player.motor.sprinting and _player.motor.dash_ready <= 0.0, "left bumper going forward should run, not dash")
+	_button(JOY_BUTTON_LEFT_SHOULDER, false)
+	_axis(JOY_AXIS_LEFT_Y, 0.0)
+	await _ticks(30)
+	_axis(JOY_AXIS_LEFT_X, 1.0)
+	await _ticks(10)
+	_button(JOY_BUTTON_LEFT_SHOULDER, true)
+	await _ticks(3)
+	_button(JOY_BUTTON_LEFT_SHOULDER, false)
+	_check(_player.motor.dash_ready > 0.0, "left bumper going sideways should dash")
+	_axis(JOY_AXIS_LEFT_X, 0.0)
+	await _ticks(60)
+	_button(JOY_BUTTON_LEFT_STICK, true)
+	await _ticks(10)
+	_check(_player.motor.crouched, "left stick click did not crouch")
+	_button(JOY_BUTTON_LEFT_STICK, false)
+	await _ticks(20)
+	_check(not _player.motor.crouched, "letting go of the left stick did not stand up")
+
+## Strafe past a still target without touching the right stick: how far does the aim drift off it?
+func _follow() -> void:
+	for f: Node in get_tree().get_nodes_in_group(&"flare"):
+		f.queue_free()
+	var drift := {}
+	for strength: float in [0.0, 1.0]:
+		Settings.values.aim_assist = strength
+		_player.global_position = Vector3(-2, 0.05, 17)
+		_player.velocity = Vector3.ZERO
+		var foe: Enemy = Game.level.spawn(&"host", Vector3(-2, 0.05, 9.5), false)
+		await _ticks(5)
+		foe.set_physics_process(false)
+		var to := foe.aim_point() - _player.view.camera.global_position
+		_player.view.set_facing(atan2(-to.x, -to.z), atan2(to.y, Vector2(to.x, to.z).length()))
+		await _ticks(5)
+		_axis(JOY_AXIS_LEFT_X, 0.7)
+		await _ticks(30)
+		_axis(JOY_AXIS_LEFT_X, 0.0)
+		to = foe.aim_point() - _player.view.camera.global_position
+		drift[strength] = rad_to_deg(_player.view.forward().angle_to(to))
+		foe.queue_free()
+		await _ticks(5)
+	print("     drift while strafing: %.1f degrees without help, %.1f with" % [drift[0.0], drift[1.0]])
+	Settings.values.aim_assist = Settings.DEFAULTS.aim_assist
+	_check(drift[1.0] < drift[0.0] * 0.75, "aim assist does not carry the aim along")
+	_check(drift[1.0] > drift[0.0] * 0.2, "aim assist aims by itself")
+
+func _axis(axis: JoyAxis, value: float) -> void:
+	var e := InputEventJoypadMotion.new()
+	e.axis = axis
+	e.axis_value = value
+	Input.parse_input_event(e)
+
+func _button(index: JoyButton, on: bool) -> void:
+	var e := InputEventJoypadButton.new()
+	e.button_index = index
+	e.pressed = on
+	Input.parse_input_event(e)
+
+func _ticks(count: int) -> void:
+	for i in count:
+		await get_tree().physics_frame
+
+func _check(ok: bool, text: String) -> void:
+	if not ok:
+		_bad.append(text)

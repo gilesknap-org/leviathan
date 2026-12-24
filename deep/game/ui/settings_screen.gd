@@ -149,6 +149,8 @@ func _aim() -> void:
 	_row(&"toggle_crouch", "Crouch").choices(["Hold", "Press"], [false, true])
 
 func _buttons() -> void:
+	_row(&"pad_layout", "Controller layout", "Halo: right trigger fires, left trigger throws a flare, B strikes, X reloads and uses, Y changes weapon, left stick crouches, right stick zooms, left bumper sprints and dashes, right bumper is the grapple.\n\nModern: left trigger aims, left stick sprints, B crouches, right stick strikes.").choices(["Halo", "Modern"])
+	_rows.add_child(space(10))
 	for id: String in Controls.TABLE:
 		if StringName(id) in Controls.FIXED:
 			continue
