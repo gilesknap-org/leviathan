@@ -81,7 +81,7 @@ func flag(id: StringName) -> Variant:
 	return flags.get(String(id), false)
 
 func set_flag(id: StringName, value: Variant = true) -> void:
-	if flags.get(String(id)) == value:
+	if flags.get(String(id)) == value or (Coop.guest and not Coop.telling):
 		return
 	flags[String(id)] = value
 	flag_changed.emit(id, value)
@@ -90,7 +90,7 @@ func title() -> String:
 	return "LEVIATHAN" if flag(&"revealed") else "STATION NINE"
 
 func set_objective(text: String) -> void:
-	if text == objective:
+	if text == objective or (Coop.guest and not Coop.telling):
 		return
 	objective = text
 	objective_changed.emit(text)
@@ -196,6 +196,7 @@ func next_level() -> void:
 		to_scene("res://ui/credits.tscn")
 
 func to_title() -> void:
+	Coop.leave()
 	to_scene(TITLE_SCENE)
 
 func to_scene(path: String) -> void:
@@ -280,6 +281,8 @@ func restore(data: Dictionary) -> void:
 	seconds = data.seconds
 
 func save() -> bool:
+	if Coop.guest:
+		return false
 	if is_instance_valid(level) and level.has_method("save_state"):
 		level_states[String(level_id)] = level.save_state()
 	return SaveFile.write(snapshot())

@@ -69,13 +69,15 @@ func clear() -> void:
 
 ## Freeze time for a moment on a heavy hit.
 func hit_stop(seconds: float, scale_ := 0.05) -> void:
-	if Settings.on(&"reduce_motion") or _off or seconds <= _stop_left:
+	if Settings.on(&"reduce_motion") or _off or seconds <= _stop_left or Coop.active:
 		return
 	_stop_left = seconds
 	Engine.time_scale = scale_
 
 ## Slow the world, for the weapon wheel. 1 restores it.
 func slow_motion(scale_: float) -> void:
+	if Coop.active:
+		return
 	_base_scale = scale_
 	if _stop_left <= 0.0:
 		Engine.time_scale = scale_

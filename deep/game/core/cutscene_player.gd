@@ -62,7 +62,7 @@ func _process(delta: float) -> void:
 	if Input.is_action_pressed(&"interact") or Input.is_action_pressed(&"jump"):
 		_hint_for = 2.0
 		_skip += delta
-		if _skip >= SKIP_TIME:
+		if _skip >= SKIP_TIME and Coop.may_skip():
 			_finish()
 	else:
 		_skip = maxf(_skip - delta * 3.0, 0.0)
