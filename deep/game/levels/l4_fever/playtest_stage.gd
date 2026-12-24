@@ -154,6 +154,8 @@ func ride() -> void:
 # ---- the whole level -----------------------------------------------------
 
 ## name, where to go, then what to do there: a flag to wait for, "node X" (feeders, then burn), "ride", or nothing.
+const PETAL := Vector3(-74.8, 17.3, 3.1)
+const BEYOND := Vector3(-72.4, 19.4, 9.0)
 const ROUTE := [
 	["rope", Vector3(-13, 13.5, 121), "leap"],
 	["court", Vector3(0, 9.5, 74), "warden_truce"],
@@ -162,8 +164,8 @@ const ROUTE := [
 	["relay", Vector3(35, 0, 20), ""],
 	["garden floor", Vector3(-60, -1, 6), ""],
 	["garden shelf", Vector3(-50, 10.5, 2), ""],
-	["third petal", Vector3(-74.8, 17.3, 3.1), ""],
-	["garden gap", Vector3(-72.4, 19.4, 9.0), "leap"],
+	["third petal", PETAL, ""],
+	["garden gap", BEYOND, "leap"],
 	["garden top", Vector3(-59, 26, 16.8), "node GardenNode"],
 	["slide", Vector3(-19, 9.6, 21), ""],
 	["dock", Vector3(49, -2.9, 9), "ride"],
@@ -255,13 +257,21 @@ func _grant(r: Array) -> void:
 	elif r[2] and r[2] not in ["ride", "finished", "leap"]:
 		Game.set_flag(StringName(r[2]))
 
+## Up in the gardens there is a gap that only a jump crosses. After a fall it has to be crossed again.
+func _again(to: Vector3) -> void:
+	if to.x < -45.0 and to.y > 18.3 and p.global_position.y < 17.0 and p.alive:
+		await _go("third petal", PETAL, 75.0)
+		await _leap(BEYOND, "garden gap")
+
 func _go(id: String, to: Vector3, limit: float) -> void:
+	if id != "third petal":
+		await _again(to)
 	bot.active = true
 	bot.goal = to
-	var best := INF
+	var here := p.global_position
 	var stuck := 0.0
 	var time := 0.0
-	while p.alive:
+	while p.alive and not level.finished:
 		await _tick()
 		var delta := 1.0 / Engine.physics_ticks_per_second
 		if Story.in_cutscene:
@@ -272,15 +282,16 @@ func _go(id: String, to: Vector3, limit: float) -> void:
 			print("       %5.0f s waited in vain: %s" % [clock, _who()])
 		if left < 2.4 and (not Game.in_combat() or time > limit):
 			return
-		if left < best - 0.3 or Game.in_combat():
-			best = minf(best, left)
+		# Stuck is standing still: a spiral stair leads away from its top half the time
+		if p.global_position.distance_to(here) > 1.2 or Game.in_combat():
+			here = p.global_position
 			stuck = 0.0
 		stuck += delta
 		if options.has("trace") and stuck > 1.5 and fmod(stuck, 1.0) < delta:
 			print("       %5.0f s held up at %s, next %s" % [clock, p.global_position.snapped(Vector3.ONE * 0.1), bot._path[0].snapped(Vector3.ONE * 0.1) if bot._path else "no path"])
 		if stuck > 3.0 and fmod(stuck, 1.5) < delta:
 			bot.tap("jump")
-		if stuck > 14.0 or time > limit:
+		if stuck > 9.0 or time > limit:
 			moved += 1
 			print("MOVED  %5.0f s from %s, %.1f m short of %s%s" % [clock, p.global_position.snapped(Vector3.ONE * 0.1), left, id, ", in combat: %s" % [_foes()] if Game.in_combat() else ""])
 			for e: Enemy in get_tree().get_nodes_in_group(&"enemy"):
@@ -327,7 +338,7 @@ func _do(r: Array) -> void:
 
 ## Run at it, jump where the floor ends, and hold on until there is floor again.
 func _leap(to: Vector3, id: String) -> void:
-	bot.active = false
+	_hands_off()
 	var space := p.get_world_3d().direct_space_state
 	var time := 0.0
 	while time < 9.0 and p.alive:
@@ -349,9 +360,14 @@ func _leap(to: Vector3, id: String) -> void:
 		put(to + Vector3.UP * 0.4)
 		await step(20)
 
+## The bot lets go of its keys at once, or its late release would undo the first key pressed here.
+func _hands_off() -> void:
+	bot.active = false
+	bot.release_all()
+
 ## In through the door, solve it, out again. There is no navigation mesh inside, on purpose.
 func _puzzle(room: PuzzleRoom) -> void:
-	bot.active = false
+	_hands_off()
 	for z: float in [1.6, -room.size.z * 0.4, 1.4]:
 		var aim := room.to_global(Vector3(0, 0, z))
 		var time := 0.0
@@ -400,7 +416,7 @@ func _burn(node: FeverNode, stand: Vector3) -> void:
 				bot.active = true
 				await _tick()
 				continue
-			bot.active = false
+			_hands_off()
 			var d := at - p.view.aim_origin()
 			p.view.set_facing(atan2(-d.x, -d.z), atan2(d.y, Vector2(d.x, d.z).length()))
 			await _tick()
@@ -424,7 +440,7 @@ func _burn(node: FeverNode, stand: Vector3) -> void:
 			moved += 1
 	await _go("the node", stand, 120.0)
 	await step(80)
-	bot.active = false
+	_hands_off()
 	var use: Interactable = node.get_node("Use")
 	var time := 0.0
 	while not Game.flag(node.flag) and time < 40.0 and p.alive:
@@ -442,7 +458,7 @@ func _burn(node: FeverNode, stand: Vector3) -> void:
 		node.burn()
 
 func _ride_home() -> void:
-	bot.active = false
+	_hands_off()
 	var canal: FeverCanal = level.find_child("Canal", true, false)
 	var c: FeverClot
 	var time := 0.0

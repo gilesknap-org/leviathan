@@ -40,6 +40,7 @@ var _wait := 0.0
 var _met := false
 var _cilia: Array[ShaderMaterial] = [load("res://levels/l4_fever/materials/cilia.tres"), load("res://levels/l4_fever/materials/cilia_sick.tres")]
 var _siege_wait := 0.0
+var _held := {}
 var _lanterns: Array[Node3D] = []
 var _lit_from := Vector3.INF
 
@@ -349,10 +350,21 @@ func _siege(at: Vector3) -> void:
 	var zone := find_child("Hold", true, false) as EncounterZone
 	if _siege_wait > 0.0 or not zone or not zone.running:
 		return
-	_siege_wait = 3.0
+	_siege_wait = 5.0
 	for e: Enemy in zone._alive:
-		if is_instance_valid(e) and e.alive and not e.is_hunting():
+		if not is_instance_valid(e) or not e.alive:
+			continue
+		if not e.is_hunting():
 			e.told(at, randf_range(0.0, 1.0))
+		# Wedged on some ledge, far off and unseen: it finds another way in
+		var was: Vector3 = _held.get(e.get_instance_id(), Vector3.INF)
+		_held[e.get_instance_id()] = e.global_position
+		if e.global_position.distance_to(was) < 0.6 and e.global_position.distance_to(at) > 14.0 and not EncounterZone._seen(get_viewport().get_camera_3d(), e.global_position):
+			var door := zone._entrance(e.id)
+			if door.global_position.distance_to(at) > 10.0:
+				e.global_position = door.global_position + Vector3.UP * 0.2
+				e.velocity = Vector3.ZERO
+				e.reset_physics_interpolation()
 
 func _close_behind(s: float) -> void:
 	for id: String in CLOSING:
