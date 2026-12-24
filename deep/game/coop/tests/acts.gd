@@ -117,11 +117,18 @@ func digest() -> Dictionary:
 
 func compare(name_: String) -> void:
 	await wait(0.8 + Coop.link.round_trip)
-	var mine := digest()
-	var theirs := await swap(name_, mine)
+	var mine := {}
+	var theirs := {}
+	# Something may be on its way at the very moment of looking. It has two more chances to arrive.
+	for turn in 3:
+		mine = digest()
+		theirs = await swap("%s%d" % [name_, turn], mine)
+		mine.erase("checkpoint")
+		theirs.erase("checkpoint")
+		if mine == theirs or theirs.is_empty():
+			break
+		await wait(0.7 + Coop.link.round_trip)
 	for k: String in mine:
-		if k == "checkpoint":
-			continue
 		check(mine[k] == theirs.get(k), "both agree on %s%s" % [k, "" if mine[k] == theirs.get(k) else ": %s here, %s there" % [mine[k], theirs.get(k)]])
 
 func settled() -> bool:
@@ -362,23 +369,20 @@ func fight() -> void:
 	add_child(bot)
 	bot.goal = Vector3(-1.5 if host else 1.5, 0, -6)
 	var worst := 0.0
-	var fair := 0
 	var from := Time.get_ticks_msec()
 	while not zone.done and Time.get_ticks_msec() - from < 80000:
 		await get_tree().physics_frame
 		for e: Enemy in get_tree().get_nodes_in_group(&"enemy"):
 			bodies[e.get_instance_id()] = true
 			if not host and e.alive and Coop.foes._tracks.has(Coop.foes.id_of(e)):
-				var step := e.velocity.length() / 60.0
-				worst = maxf(worst, step)
-				fair += int(step < 0.5)
+				worst = maxf(worst, e.velocity.length())
 	bot.queue_free()
 	check(zone.done, "the fight ends for both")
 	check(await until(func() -> bool: return not door.sealed), "the door is free again")
 	note("%d hits, %d kills by this one; %d bodies seen" % [hits[0], hits[1], bodies.size()])
 	if not host:
 		check(hits[0] > 0, "the guest's shots land")
-		check(worst < 1.2, "no enemy jumps about (%.2f m in a tick at most)" % worst)
+		check(worst < 35.0, "no enemy jumps about (%.1f m/s at most)" % worst)
 	var theirs := await swap("count", {bodies = bodies.size()})
 	# Four and a resident for one; a dead host may let a skitter out.
 	check(bodies.size() >= 7, "there were more of them than for one (%d, against 5)" % bodies.size())

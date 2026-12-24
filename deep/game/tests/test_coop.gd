@@ -48,9 +48,15 @@ func _track() -> void:
 	track.add(1.0, Vector3.ZERO)
 	track.add(1.1, Vector3(1, 0, 0))
 	check(track.sample(1.05).origin.is_equal_approx(Vector3(0.5, 0, 0)), "halfway in time is halfway there")
-	check(track.sample(9.0).origin.x < 2.1, "a guess ahead is a short one")
-	track.add(1.2, Vector3(50, 0, 0))
-	check(track.sample(1.15).origin.x == 50.0 and track.jumped, "a leap is not drawn out")
+	var guess := track.sample(1.15).origin.x
+	check(guess > 1.1 and guess < 2.1, "a guess ahead is a short one")
+	track.add(1.2, Vector3(1, 0, 1))
+	check(track.sample(1.15).origin.is_equal_approx(Vector3(guess, 0, 0)), "being wrong about it is not a jump")
+	track.add(1.15, Vector3(9, 9, 9))
+	track.add(1.9, Vector3(1, 0, 1))
+	check(track.sample(1.85).origin.distance_to(Vector3(1, 0, 1)) < 0.01, "and is soon forgotten, as is what came too late")
+	track.add(2.0, Vector3(50, 0, 0))
+	check(track.sample(1.95).origin.x == 50.0 and track.jumped, "a leap is not drawn out")
 
 func _waves() -> void:
 	var ids: Array[StringName] = [&"skitter", &"skitter", &"skitter", &"skitter"]

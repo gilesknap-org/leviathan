@@ -33,8 +33,8 @@ var _speed := Vector3.ZERO
 
 func _init() -> void:
 	super()
-	for part: Node in [view.camera, view.lamp, view.hands, view._fill, view]:
-		part.free()
+	_scrap(view, [])
+	view.free()
 	view = CoopPartnerView.new()
 
 func _ready() -> void:
@@ -58,23 +58,23 @@ func _ready() -> void:
 func _physics_process(_delta: float) -> void:
 	pass
 
-## The parts of a Player that are never put to work here still have to be thrown away.
+## The parts of a Player that are never put to work here still have to be thrown away, and so do
+## the parts that those made for themselves and never hung anywhere.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
-		view.camera.free()
-		view.lamp.free()
-		view.hands.free()
-		view._fill.free()
 		var a := arsenal
-		a.hands._off_hand.free()
-		a.hands._flash.free()
-		a.beam._arc.free()
-		a.beam._light.free()
-		a.grapple._rope.free()
-		a.grapple._hook.free()
-		sound._heart.free()
-		for part: Node in [a.hands, a.gun, a.beam, a.spanner, a.flares, a.grapple, motor, arsenal, interact, sound]:
+		var parts: Array[Node] = [a.hands, a.gun, a.beam, a.spanner, a.flares, a.grapple, motor, a, interact, sound]
+		for part: Node in parts + ([view] as Array[Node]):
+			_scrap(part, parts)
+		for part in parts:
 			part.free()
+
+static func _scrap(of: Node, but: Array[Node]) -> void:
+	for p in of.get_property_list():
+		if p.usage & PROPERTY_USAGE_SCRIPT_VARIABLE and p.type == TYPE_OBJECT:
+			var part: Variant = of.get(p.name)
+			if is_instance_valid(part) and part is Node and not part.get_parent() and part != of and part not in but and not part is Player:
+				part.free()
 
 func heard(sent: float, ride: Node3D, at: Vector3, yaw: float, speed: Vector3, pitch: float, eye: float, flags_: int, health_: int,
 		weapon_: int, mode: int, head: Vector3) -> void:

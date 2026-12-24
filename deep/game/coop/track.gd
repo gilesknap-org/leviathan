@@ -17,6 +17,9 @@ var marks: Array[Mark] = []
 ## True when the last step was a jump rather than a movement.
 var jumped := false
 
+var _asked := 0.0
+var _slip := Vector3.ZERO
+
 func add(time: float, at: Vector3, turn := Quaternion.IDENTITY, ride: Node3D = null) -> void:
 	if marks and time <= marks[-1].time:
 		return
@@ -25,9 +28,14 @@ func add(time: float, at: Vector3, turn := Quaternion.IDENTITY, ride: Node3D = n
 	m.at = at
 	m.turn = turn
 	m.ride = ride
+	# Shown by guesswork at the moment: what was wrong about it is worked off, not jumped over.
+	var guessed := marks.size() > 1 and _asked > marks[-1].time
+	var before := _at(_asked).origin if guessed else Vector3.ZERO
 	marks.append(m)
 	if marks.size() > 24:
 		marks.pop_front()
+	if guessed:
+		_slip = (_slip + before - _at(_asked).origin).limit_length(3.0)
 
 func empty() -> bool:
 	return marks.is_empty()
@@ -37,8 +45,18 @@ func last() -> Mark:
 
 func clear() -> void:
 	marks.clear()
+	_slip = Vector3.ZERO
 
 func sample(time: float) -> Transform3D:
+	_slip *= exp(-10.0 * clampf(time - _asked, 0.0, 1.0))
+	_asked = time
+	var out := _at(time)
+	if jumped:
+		_slip = Vector3.ZERO
+	out.origin += _slip
+	return out
+
+func _at(time: float) -> Transform3D:
 	jumped = false
 	while marks.size() > 2 and marks[1].time <= time:
 		marks.pop_front()
