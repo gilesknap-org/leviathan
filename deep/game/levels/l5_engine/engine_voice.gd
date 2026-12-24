@@ -1,29 +1,37 @@
 class_name EngineVoice
-# The phrases Dr Vance learned, as steps 0 (lowest) to 4 (highest), and the two voices that sound them: iron, and her.
-# A STAND-IN until branch puzzles/quiet brings the real phrases and player. Everything in this level asks here and nowhere else,
-# so fitting the real ones means changing this file only.
+# The phrases Dr Vance learned, as steps 0 (lowest) to 6 (highest), and the two voices that sound them: iron, and her.
+# puzzles/phrases.json is the one place the phrases are written. What stands here is the same thing for a game without that file.
+# The seventh word, THANK YOU, needs a note that no iron has: only she can say it.
 
+const NOTES: Array[String] = ["D", "F", "G", "A", "Bb", "C", "D2"]
 const PHRASES := {
-	hello = [0, 3, 2],
-	here = [3, 3, 0],
-	please = [1, 2, 4, 3],
-	go = [0, 2, 3, 4],
-	thank_you = [3, 4, 3, 1, 0],
+	hello = ["D", "A", "Bb"],
+	here = ["Bb", "A", "F"],
+	please = ["F", "G", "D2"],
+	go = ["D2", "C", "A"],
 }
 const WORDS := {hello = "HELLO", here = "HERE", please = "PLEASE", go = "GO"}
-## D F G A C, in semitones from the D the sounds are recorded at.
-const PITCH: Array[float] = [0.0, 3.0, 5.0, 7.0, 10.0]
-## A note is never told by pitch alone, nor by colour: each has a shape and stands at its own height.
-const SHAPES: Array[String] = ["bar", "ring", "square", "triangle", "star"]
-const TINT: Array[Color] = [Color("ff8a5a"), Color("ffc070"), Color("9fe8b0"), Color("7fc8ff"), Color("d0a8ff")]
+## In semitones from the D the sounds are recorded at.
+const PITCH: Array[float] = [0.0, 3.0, 5.0, 7.0, 8.0, 10.0, 12.0]
+## A note is never told by pitch alone, nor by colour: each has a shape and stands at its own height. As in puzzles/core/note_shape.gd.
+const SHAPES: Array[String] = ["round", "cross", "square", "triangle", "crescent", "diamond", "star"]
+const TINT: Array[Color] = [Color("e8a24a"), Color("5cc4b8"), Color("8fbf7a"), Color("7fb4d8"), Color("a996dc"), Color("e07f86"), Color("f0f0e4")]
+const FILE := "res://puzzles/phrases.json"
+
+static var _phrases := {}
 
 static func phrase(id: String) -> Array:
-	return PHRASES[id]
+	if _phrases.is_empty():
+		var written: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FILE)).words if FileAccess.file_exists(FILE) else {}
+		for word: String in PHRASES:
+			var notes: Array = written[word].notes.map(func(n: Array) -> String: return n[0]) if written.has(word) else PHRASES[word]
+			_phrases[word] = notes.map(func(n: String) -> int: return NOTES.find(n))
+	return _phrases[id]
 
 ## Which phrase, if any, the last notes struck make up.
 static func heard(notes: Array[int]) -> String:
 	for id: String in PHRASES:
-		var p: Array = PHRASES[id]
+		var p := phrase(id)
 		if notes.size() >= p.size() and Array(notes.slice(-p.size())) == p:
 			return id
 	return ""
@@ -38,31 +46,46 @@ static func hers(step: int, parent: Node, at: Vector3, volume := 0.0) -> void:
 	if p:
 		p.pitch_scale = pow(2.0, PITCH[step] / 12.0)
 
-## A mark of the given note, flat, facing +Z.
+## A mark of the given note, cut from a sheet, facing +Z.
 static func mark(step: int, size: float, material: Material) -> Node3D:
-	var n := Node3D.new()
-	var parts: Array = []
-	match SHAPES[step]:
-		"bar":
-			parts = [[Vector3(1.0, 0.3, 0.12), 0.0]]
-		"square":
-			parts = [[Vector3(0.74, 0.74, 0.12), 0.0]]
-		"star":
-			parts = [[Vector3(1.0, 0.24, 0.12), 0.0], [Vector3(1.0, 0.24, 0.12), PI / 3.0], [Vector3(1.0, 0.24, 0.12), -PI / 3.0]]
-	for part: Array in parts:
-		var box := BoxMesh.new()
-		box.size = part[0] * size
-		var piece := Build.part(n, box, material, Vector3.ZERO)
-		piece.rotation.z = part[1]
-	if SHAPES[step] == "ring":
-		var ring := TorusMesh.new()
-		ring.inner_radius = size * 0.26
-		ring.outer_radius = size * 0.48
-		ring.rings = 24
-		ring.ring_segments = 8
-		Build.part(n, ring, material, Vector3.ZERO).rotation.x = PI / 2.0
-	elif SHAPES[step] == "triangle":
-		var tri := PrismMesh.new()
-		tri.size = Vector3(0.95, 0.84, 0.12) * size
-		Build.part(n, tri, material, Vector3.ZERO)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var line := _outline(SHAPES[step])
+	st.set_normal(Vector3.BACK)
+	for i in Geometry2D.triangulate_polygon(line):
+		st.set_uv(line[i])
+		st.add_vertex(Vector3(line[i].x, line[i].y, 0.0) * size)
+	var n := MeshInstance3D.new()
+	n.mesh = st.commit()
+	n.material_override = material
 	return n
+
+static func _outline(shape: String) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	match shape:
+		"round":
+			for i in 24:
+				out.append(Vector2.from_angle(TAU * i / 24.0) * 0.44)
+		"square":
+			for c: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+				out.append(c * 0.39)
+		"cross":
+			for i in 4:
+				var arm := Vector2.from_angle(PI * 0.5 * i)
+				var side := arm.orthogonal() * -0.17
+				out.append_array([arm * 0.17 - side, arm * 0.5 - side, arm * 0.5 + side])
+		"triangle":
+			for i in 3:
+				out.append(Vector2.from_angle(PI * 0.5 + TAU * i / 3.0) * 0.56 - Vector2(0, 0.08))
+		"diamond":
+			for c: Vector2 in [Vector2(0, -0.58), Vector2(0.36, 0), Vector2(0, 0.58), Vector2(-0.36, 0)]:
+				out.append(c)
+		"star":
+			for i in 10:
+				out.append(Vector2.from_angle(PI * 0.5 + TAU * i / 10.0) * (0.56 if i % 2 == 0 else 0.24))
+		"crescent":
+			for i in 17:
+				out.append(Vector2.from_angle(lerpf(PI * 0.32, PI * 1.68, i / 16.0)) * 0.5)
+			for i in range(1, 14):
+				out.append(Vector2(0.2, 0) + Vector2.from_angle(lerpf(PI * 1.551, PI * 0.449, i / 14.0)) * 0.4255)
+	return out

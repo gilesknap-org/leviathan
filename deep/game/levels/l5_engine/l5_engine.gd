@@ -132,7 +132,7 @@ func _find_brood() -> void:
 			brood = child
 	if not brood or fight.done:
 		return
-	brood.perches = $Play/Perches
+	($Play/Perches as EnginePerches).follow(brood)
 	brood.process_mode = Node.PROCESS_MODE_DISABLED
 	brood.phase_changed.connect(_on_phase)
 	brood.died.connect(func(_e: Enemy) -> void: _brood_dead())
@@ -175,6 +175,7 @@ func _crack_shell() -> void:
 	create_tween().tween_method(func(v: float) -> void: m.set_shader_parameter(&"gone", v), 0.0, 1.1, 1.4)
 
 func _on_phase(phase: int) -> void:
+	($Play/Perches as EnginePerches).phase(phase)
 	if phase == 2:
 		Game.set_objective("Climb after it")
 		if Game.flag(&"warden_truce"):

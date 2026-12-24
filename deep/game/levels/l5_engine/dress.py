@@ -100,7 +100,7 @@ def post(L, m):
     for s in (-1, 1):
         k.rod("brass", (s * 1.05, -0.05, 0.28), (s * 1.0, 1.95, 0.0), 0.022, 8); k.rod("brass", (s * 1.05, -0.05, -0.28), (s * 1.0, 1.95, 0.0), 0.022, 8)
     k.rod("brass", (-1.08, 1.92, 0.0), (1.08, 1.92, 0.0), 0.024, 10)
-    for i in range(5): k.rod("steel", ((i - 2) * 0.42, 1.92, 0.0), ((i - 2) * 0.42, 1.0 + i * 0.16, 0.0), 0.006, 5)
+    for i in range(7): k.rod("steel", ((i - 3) * 0.32, 1.92, 0.0), ((i - 3) * 0.32, 0.92 + i * 0.13, 0.0), 0.006, 5)
     m.merge(k, POST, 180)
     on = lambda dx, dz, up=0.0: (x + dx, stand(x + dx, z + dz) + up, z + dz)
     model(L, "props/vance_rug", *on(0.3, -1.5, 0.02), 172); L.piece("chair", *on(0.2, -1.7), 172); L.piece("crate_wood_small", *on(1.5, -0.9), 20); model(L, "props/flashcards", *on(1.5, -0.85, 0.46), 14)
@@ -110,9 +110,9 @@ def post(L, m):
 
 
 def last_words(m):
-    """What holds the five irons at the wound, and the shelf the cards lean on."""
+    """What holds the seven irons at the wound, and the shelf the cards lean on."""
     c = rig(13.6, 0, 18.2); to = lambda x, y, z: c + S60 * x + (0, y, 0) + E60 * z
-    q = [to(*IRONS[i * 3:i * 3 + 3]) for i in range(5)]; arc = [to(-1.5, -0.62, 0.30)] + [p + (0, 0.17, 0) - E60 * 0.10 for p in q] + [to(0.30, 1.42, -0.1)]
+    q = [to(*IRONS[i * 3:i * 3 + 3]) for i in range(7)]; arc = [to(-1.5, -0.62, 0.30)] + [p + (0, 0.17, 0) - E60 * 0.10 for p in q] + [to(0.62, 1.40, -0.1)]
     m.tube("steel_dark", smooth_path([np.array(p) for p in arc], 0.1), 0.045, 8, grime=0.4)
     for p in q: m.rod("steel_dark", p + (0, 0.17, 0) - E60 * 0.10, p + (0, 0.05, 0), 0.02, 6)
     s = to(1.55, 0.08, 0.32); m.box("steel_dark", (1.62, 0.04, 0.20), s, 48, bevel=0.01, grime=0.4)

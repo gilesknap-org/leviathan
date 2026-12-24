@@ -1,5 +1,5 @@
 class_name EngineChime extends Node3D
-# Five pieces of iron that ring at five heights. Struck with the spanner or by hand. Each carries its own mark.
+# Seven pieces of iron that ring at seven heights. Struck with the spanner or by hand. Each carries its own mark.
 # `spots` places them, x y z for each, in this node's own space; a player stands on its +Z side.
 
 signal struck(step: int)
@@ -15,14 +15,14 @@ signal struck(step: int)
 
 var _glow: Array[StandardMaterial3D] = []
 var _bars: Array[Node3D] = []
-var _light: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0]
+var _light: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
 var _hint := -1
 var _ready_at := 0
 
 func _ready() -> void:
 	var body: Material = load("res://world/materials/%s.tres" % ("brass" if brass else "steel_dark"))
-	for i in 5:
-		var at := Vector3(spots[i * 3], spots[i * 3 + 1], spots[i * 3 + 2]) if spots.size() >= 15 else Vector3((i - 2) * 0.42, 0.9 + i * 0.16, 0.0)
+	for i in 7:
+		var at := Vector3(spots[i * 3], spots[i * 3 + 1], spots[i * 3 + 2]) if spots.size() >= 21 else Vector3((i - 3) * 0.32, 0.82 + i * 0.13, 0.0)
 		var bar := EngineLug.new()
 		bar.step = i
 		bar.chime = self
@@ -30,7 +30,7 @@ func _ready() -> void:
 		add_child(bar)
 		bar.position = at
 		# The longer the iron, the lower it speaks
-		var long := 0.62 - i * 0.085
+		var long := 0.62 - i * 0.062
 		var rod := CylinderMesh.new()
 		rod.top_radius = 0.052
 		rod.bottom_radius = 0.052
@@ -49,7 +49,7 @@ func _ready() -> void:
 		m.emission = EngineVoice.TINT[i]
 		m.emission_energy_multiplier = 0.1
 		_glow.append(m)
-		var sign_ := EngineVoice.mark(i, 0.22, m)
+		var sign_ := EngineVoice.mark(i, 0.20, m)
 		bar.add_child(sign_)
 		sign_.position.z = 0.075
 		_bars.append(bar)
@@ -86,7 +86,7 @@ func hint(step: int) -> void:
 	_hint = step
 
 func _process(delta: float) -> void:
-	for i in 5:
+	for i in 7:
 		_light[i] = move_toward(_light[i], 0.0, delta * 0.6)
 		var soft := 0.35 + 0.35 * sin(Time.get_ticks_msec() * 0.004) if i == _hint else 0.0
 		_glow[i].emission_energy_multiplier = 0.1 + 4.0 * maxf(_light[i], soft)

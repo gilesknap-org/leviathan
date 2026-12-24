@@ -11,7 +11,7 @@ func _ready() -> void:
 	set_meta(&"surface", &"metal")
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
-	box.size = Vector3(0.34, 0.6, 0.26)
+	box.size = Vector3(0.29, 0.52, 0.26)
 	shape.shape = box
 	shape.position.y = -0.08
 	add_child(shape)

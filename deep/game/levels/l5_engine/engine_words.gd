@@ -69,9 +69,9 @@ func _card(i: int) -> Node3D:
 	_inks.append(ink)
 	var phrase := EngineVoice.phrase(ORDER[i])
 	for k in phrase.size():
-		var mark := EngineVoice.mark(phrase[k], 0.052, ink)
+		var mark := EngineVoice.mark(phrase[k], 0.060, ink)
 		card.add_child(mark)
-		mark.position = Vector3((k - (phrase.size() - 1) * 0.5) * 0.068, -0.15 + phrase[k] * 0.052, 0.006)
+		mark.position = Vector3((k - (phrase.size() - 1) * 0.5) * 0.085, -0.15 + phrase[k] * 0.034, 0.006)
 	return card
 
 func begin() -> void:

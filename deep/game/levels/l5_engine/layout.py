@@ -59,6 +59,8 @@ class Engine(Level):
             if p.get("drop") and p["collide"]:
                 q = np.array(p["pos"]); t = np.clip(((q - A) * E).sum(1) / np.maximum((E * E).sum(1), 1e-6), 0, 1); d = q - A - t[:, None] * E
                 if np.any((np.hypot(d[:, 0], d[:, 2]) < 1.25) & (np.abs(d[:, 1]) < 1.5)): gone.add(id(p))
+        # Three that the checker found hanging where the rock curves away under one corner
+        for q in ((30.0, 1.7, -15.9), (-76.9, 7.6, 7.5), (-56.5, 119.7, -185.4)): gone |= {id(p) for p in self.pieces if np.abs(np.array(p["pos"], float) - q).max() < 0.6}
         gone |= {id(p) for p in self.pieces if "ride" in p and id(p["ride"]) in gone}
         print("settled:", sum(bool(p.get("drop")) for p in self.pieces), "stand on rock,", len(gone), "taken away"); self.pieces = [p for p in self.pieces if id(p) not in gone]
         # The checker looks for floor under every piece; these hang on walls, and walls.py has found the rock behind each

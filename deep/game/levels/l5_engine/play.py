@@ -12,7 +12,7 @@ from rock import HOLE, SEA, topside
 from steel import S60, E60, rig
 
 SKIT, FOOT = ["skitter"], ["host", "spitter", "stalker", "skitter"]
-IRONS = [-1.36, -0.18, 0.34, -1.26, 0.30, 0.26, -1.02, 0.72, 0.16, -0.66, 1.06, 0.06, -0.20, 1.26, 0.0]
+IRONS = [float(v) for a in range(7) for v in (1.42 * math.cos(math.radians(194 - 19.5 * a)), 1.34 * math.sin(math.radians(194 - 19.5 * a)), 0.34 * min(math.cos(math.radians(194 - 19.5 * a)), 0) ** 2)]    # low to high, round the collar
 # Aboard the Nellie, seat height 0.45 over a deck at 0.97: where each sits, and which way they face (the island is to port)
 SEATS = dict(olwen=(1.72, 1.42, 1.75, 78), lamb=(1.70, 1.42, 3.05, 92), dobbs=(1.72, 1.42, 3.85, 84), anselm=(1.05, 1.42, 6.25, 74), kit=(-0.75, 1.92, -4.75, 80), marlow=(-1.55, 1.42, 2.15, 92), tully=(-1.55, 1.42, 2.95, 86))
 POST = (2.2, 33.1, -11.0)
@@ -148,7 +148,7 @@ def boss(L):
     fight(L, "BroodFight", (-34, -4, -34), (34, 26, 34), spawns=spawn, residents=[("brood", *q, 180 + 60, {})], trigger=2, min_distance=9.0)
     kids = []
     for r, y in ((17.2, 8.0), (21.0, 17.05)): w = rig(r, 0, y); kids.append(dict(type="Marker3D", name=f"Perch{int(y)}", pos=p3(w), yaw=yaw_to((0, 0, 0), w)))
-    L.node("Node3D", (0, 0, 0), name="Perches", children=kids)
+    L.node("EnginePerches", (0, 0, 0), name="Perches", children=kids)
     for k, (phi, r) in enumerate(((140, 27), (-60, 27), (180, 27))): L.node("Marker3D", p3(at(phi, r, 2.3 if phi in (140, 180) else 0.1)), phi, name=f"RingAlly{k}")
     # Hooks round the ring, then up
     for k, (phi, r, y) in enumerate(((-25, 21, 11.6), (28, 22.5, 12.2), (64, 27.0, 12.4), (95, 23, 12.2), (150, 22, 11), (-90, 21, 11.2), (-150, 22, 11.0))): L.node("GrapplePoint", p3(at(phi, r, y)), name=f"HookRing{k}")
@@ -168,7 +168,7 @@ def wound(L):
     yaw = yaw_to((0, 0, 0), -np.array([H.AXIS[0], 0, H.AXIS[2]])); pitch = 90 - 33
     # Local +Y runs up the bore
     L.node("EngineBore", p3(w), yaw, pitch=pitch, name="TheBore"); L.node("EngineRhythm", p3(w + H.AXIS * 0.55), yaw, pitch=pitch, name="TheCollar"); L.node("EnginePull", p3(w + H.AXIS * 2.35 - (0, 0.35, 0)), name="ThePull"); L.node("EngineHeart", (0, 0, 0), name="TheHeart")
-    # The five irons left standing round the collar, lowest to highest, and Dr Vance's cards on the other side
+    # The seven irons left standing round the collar, lowest to highest, and Dr Vance's cards on the other side
     c = rig(13.6, 0, 18.2); L.node("EngineWords", p3(c + S60 * 1.55 + E60 * 0.35 + (0, 0.35, 0)), 48, pitch=-14, name="Words", chime="@LastChime"); L.node("EngineChime", p3(c), 60, name="LastChime", spots=IRONS)
     a, b = rig(29, 2.7), np.array([30.1, 17.0, 15.7]); m = (a + b) / 2; L.node("EngineBridge", p3(m), yaw_to(a, b), name="Bridge", mesh_name="DrillBridge", size=(3.6, 0.3, 6.6), away=(6.5, -0.6, 3.0), flag="l5_brood_dead"); L.link(p3(rig(27.5, 2.7, 17)), (32, 17, 15.7), both=True, kind="bridge")
 
