@@ -1,0 +1,25 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/kit.gdshader" id="1_exvda"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_growth/albedo.jpg" id="2_eg4ds"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_0dycy"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_growth/normal.jpg" id="4_tbwe0"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_growth/orm.jpg" id="5_ccw6v"]
+
+[resource]
+resource_name = "mat_growth"
+render_priority = 0
+shader = ExtResource("1_exvda")
+shader_parameter/albedo_map = ExtResource("2_eg4ds")
+shader_parameter/normal_map = ExtResource("4_tbwe0")
+shader_parameter/orm_map = ExtResource("5_ccw6v")
+shader_parameter/noise = ExtResource("3_0dycy")
+shader_parameter/paint = null
+shader_parameter/mean = null
+shader_parameter/repaint = null
+shader_parameter/brightness = null
+shader_parameter/wear = 0.0
+shader_parameter/grime = null
+shader_parameter/streaks = 0.0
+shader_parameter/wetness = 0.4
+shader_parameter/bare_color = null

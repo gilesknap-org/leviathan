@@ -1,0 +1,8 @@
+numpy
+scipy
+numba
+soundfile
+soxr
+pyloudnorm
+matplotlib
+py7zr

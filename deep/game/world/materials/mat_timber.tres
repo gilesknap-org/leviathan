@@ -1,0 +1,25 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/kit.gdshader" id="1_6orb3"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_timber/albedo.jpg" id="2_03viu"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_uj6vs"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_timber/normal.jpg" id="4_kem3t"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_timber/orm.jpg" id="5_qe6c5"]
+
+[resource]
+resource_name = "mat_timber"
+render_priority = 0
+shader = ExtResource("1_6orb3")
+shader_parameter/albedo_map = ExtResource("2_03viu")
+shader_parameter/normal_map = ExtResource("4_kem3t")
+shader_parameter/orm_map = ExtResource("5_qe6c5")
+shader_parameter/noise = ExtResource("3_uj6vs")
+shader_parameter/paint = null
+shader_parameter/mean = null
+shader_parameter/repaint = null
+shader_parameter/brightness = null
+shader_parameter/wear = 0.0
+shader_parameter/grime = null
+shader_parameter/streaks = null
+shader_parameter/wetness = null
+shader_parameter/bare_color = null

@@ -1,0 +1,25 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/kit.gdshader" id="1_8dh03"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_steel_painted_teal/albedo.jpg" id="2_0ke04"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_eucu8"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_steel_painted_teal/normal.jpg" id="4_kxceh"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_steel_painted_teal/orm.jpg" id="5_r7thp"]
+
+[resource]
+resource_name = "mat_lower-mustard"
+render_priority = 0
+shader = ExtResource("1_8dh03")
+shader_parameter/albedo_map = ExtResource("2_0ke04")
+shader_parameter/normal_map = ExtResource("4_kxceh")
+shader_parameter/orm_map = ExtResource("5_r7thp")
+shader_parameter/noise = ExtResource("3_eucu8")
+shader_parameter/paint = Color(0.627451, 0.43137255, 0.13333334, 1)
+shader_parameter/mean = Color(0.2901961, 0.43137255, 0.43137255, 1)
+shader_parameter/repaint = true
+shader_parameter/brightness = null
+shader_parameter/wear = null
+shader_parameter/grime = null
+shader_parameter/streaks = null
+shader_parameter/wetness = null
+shader_parameter/bare_color = null

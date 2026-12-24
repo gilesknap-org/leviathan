@@ -1,0 +1,76 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://core/weapons/weapon_data.gd" id="1"]
+[ext_resource type="Script" path="res://core/weapons/upgrade_data.gd" id="2"]
+
+[sub_resource type="Resource" id="sink"]
+script = ExtResource("2")
+id = &"sink"
+title = "Heat sink"
+text = "Runs a third longer before it must vent."
+cost = 4
+multiply = {"heat_rate": 0.72}
+add = {}
+effect = &""
+
+[sub_resource type="Resource" id="fork"]
+script = ExtResource("2")
+id = &"fork"
+title = "Forked tines"
+text = "The arc jumps to two more targets."
+cost = 4
+multiply = {}
+add = {"pierce": 2}
+effect = &""
+
+[sub_resource type="Resource" id="overcharge"]
+script = ExtResource("2")
+id = &"overcharge"
+title = "Overcharge"
+text = "The longer it burns, the harder it burns."
+cost = 5
+multiply = {}
+add = {}
+effect = &"overcharge"
+
+[sub_resource type="Resource" id="blast_vent"]
+script = ExtResource("2")
+id = &"blast_vent"
+title = "Blast vent"
+text = "Overheating throws back everything near you."
+cost = 4
+multiply = {}
+add = {}
+effect = &"vent_blast"
+
+[resource]
+script = ExtResource("1")
+id = &"arc_lance"
+title = "Arc lance"
+blurb = "Halden issue, for splitting amber. Mind the water."
+kind = 2
+slot = 4
+damage = 62.0
+hit_kind = &"arc"
+reach = 13.0
+falloff_start = 30.0
+falloff_end = 40.0
+stagger = 26.0
+force = 0.5
+interval = 0.1
+automatic = true
+spread = 0.0
+spread_aim = 0.0
+recoil = 0.0
+recoil_side = 0.0
+aim_fov = 0.82
+draw_time = 0.5
+noise = 24.0
+magazine = 0
+shake = 0.05
+rumble_weak = 0.55
+rumble_strong = 0.15
+rumble_time = 0.12
+flash_color = Color(0.557, 0.796, 1.000, 1)
+flash_energy = 2.4
+upgrades = Array[ExtResource("2")]([SubResource("sink"), SubResource("fork"), SubResource("overcharge"), SubResource("blast_vent")])

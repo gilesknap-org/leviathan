@@ -1,0 +1,277 @@
+extends Node
+# Game state, flags, difficulty, saving and moving between levels.
+
+signal flag_changed(flag: StringName, value: Variant)
+## Anything enemies can hear. `radius` is how far it carries in the open.
+signal noise_made(position: Vector3, radius: float, source: Node)
+signal objective_changed(text: String)
+signal toast(text: String, icon: StringName)
+signal item_taken(icon: StringName, text: String)
+signal checkpoint_reached
+signal secret_found(title: String, found: int, total: int)
+signal log_opened(id: StringName, title: String, text: String)
+signal boss_changed(boss: Node)
+signal level_started(level: Node)
+
+const LEVELS: Array[Dictionary] = [
+	{id = &"l1_station", title = "Station Nine", after = "Station Nine"},
+	{id = &"l2_workings", title = "The Workings", after = "The Workings"},
+	{id = &"l3_cisterns", title = "The Cisterns", after = "The Cisterns"},
+	{id = &"l4_fever", title = "The Fever", after = "The Fever"},
+	{id = &"l5_engine", title = "The Engine", after = "The Engine"},
+]
+const TITLE_SCENE := "res://ui/title.tscn"
+
+var flags := {warden_truce = false, revealed = false}
+var difficulty := Tuning.STANDARD:
+	set(value):
+		difficulty = clampi(value, 0, 2)
+		Tuning.difficulty = difficulty
+var loadout := Loadout.new()
+var level: Node
+var level_id := &""
+var checkpoint_id := ""
+var level_states := {}
+var level_starts := {}
+var reached: Array = []
+var completed := {}
+var stats := {kills = 0, deaths = 0, shots = 0, hits = 0, damage_taken = 0.0}
+var seconds := 0.0
+## Everything read or heard: [{id, title, text}].
+var journal: Array = []
+var objective := ""
+var boss: Node:
+	set(value):
+		boss = value
+		boss_changed.emit(value)
+
+## Below 1 while wind or machinery covers sound; WindVolume and levels set it.
+var hearing_scale := 1.0
+
+var _fighting := {}
+var _calm_for := 100.0
+var _transit: Transit
+var _packed: PackedScene
+var _packed_path := ""
+var _busy := false
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_transit = Transit.new()
+	add_child(_transit)
+	log_opened.connect(_keep_log)
+
+func _process(delta: float) -> void:
+	if get_tree().paused:
+		return
+	if is_instance_valid(level):
+		seconds += delta
+	if in_combat():
+		_calm_for = 0.0
+	else:
+		_calm_for += delta
+
+# ---- flags -------------------------------------------------------------
+
+func flag(id: StringName) -> Variant:
+	return flags.get(String(id), false)
+
+func set_flag(id: StringName, value: Variant = true) -> void:
+	if flags.get(String(id)) == value:
+		return
+	flags[String(id)] = value
+	flag_changed.emit(id, value)
+
+func title() -> String:
+	return "LEVIATHAN" if flag(&"revealed") else "STATION NINE"
+
+func set_objective(text: String) -> void:
+	if text == objective:
+		return
+	objective = text
+	objective_changed.emit(text)
+
+func _keep_log(id: StringName, title_: String, text: String) -> void:
+	for entry: Dictionary in journal:
+		if entry.id == String(id):
+			return
+	journal.append({id = String(id), title = title_, text = text})
+
+# ---- combat and noise --------------------------------------------------
+
+func make_noise(position: Vector3, radius: float, source: Node = null) -> void:
+	if radius > 0.0:
+		noise_made.emit(position, radius, source)
+
+func enter_combat(who: Node) -> void:
+	_fighting[who.get_instance_id()] = who
+
+func leave_combat(who: Node) -> void:
+	_fighting.erase(who.get_instance_id())
+
+func in_combat() -> bool:
+	for id: int in _fighting.keys():
+		if not is_instance_id_valid(id):
+			_fighting.erase(id)
+	return not _fighting.is_empty()
+
+## Seconds since the last fight ended.
+func calm_for() -> float:
+	return 0.0 if in_combat() else _calm_for
+
+# ---- level flow --------------------------------------------------------
+
+## Tests point ids at other scenes here.
+var level_paths := {}
+
+func level_path(id: StringName) -> String:
+	return level_paths[id] if level_paths.has(id) else "res://levels/%s/%s.tscn" % [id, id]
+
+func level_index(id: StringName) -> int:
+	for i in LEVELS.size():
+		if LEVELS[i].id == id:
+			return i
+	return -1
+
+func new_game(difficulty_: int) -> void:
+	difficulty = difficulty_
+	flags = {warden_truce = false, revealed = false}
+	loadout = Loadout.new()
+	level_states = {}
+	level_starts = {}
+	reached = []
+	completed = {}
+	journal = []
+	seconds = 0.0
+	stats = {kills = 0, deaths = 0, shots = 0, hits = 0, damage_taken = 0.0}
+	start_level(LEVELS[0].id)
+
+## Enter a level from its beginning with the current loadout.
+func start_level(id: StringName) -> void:
+	level_states.erase(String(id))
+	level_starts[String(id)] = {loadout = loadout.to_dict(), flags = flags.duplicate(true), stats = stats.duplicate(), seconds = seconds}
+	if String(id) not in reached:
+		reached.append(String(id))
+	checkpoint_id = ""
+	await _enter(id)
+	save()
+
+## Replay a level reached before, as it was first entered.
+func replay_level(id: StringName) -> void:
+	var start: Dictionary = level_starts.get(String(id), {})
+	loadout = Loadout.from_dict(start.get("loadout", {}))
+	var seen: bool = flag(&"revealed")
+	flags = start.get("flags", flags).duplicate(true)
+	flags["seen_reveal"] = seen or flag(&"seen_reveal")
+	start_level(id)
+
+func continue_game() -> void:
+	if read_save():
+		await _enter(level_id)
+
+## Back to the last checkpoint after death. Progress since then is lost.
+func retry() -> void:
+	stats.deaths += 1
+	var deaths: int = stats.deaths
+	var data := SaveFile.read()
+	if StringName(data.level) == level_id and data.level:
+		restore(data)
+		stats.deaths = deaths
+	else:
+		var start: Dictionary = level_starts.get(String(level_id), {})
+		if start:
+			loadout = Loadout.from_dict(start.get("loadout", {}))
+		level_states.erase(String(level_id))
+	await _enter(level_id, 0.25)
+
+func next_level() -> void:
+	var index := level_index(level_id)
+	if index >= 0 and index + 1 < LEVELS.size() and ResourceLoader.exists(level_path(LEVELS[index + 1].id)):
+		start_level(LEVELS[index + 1].id)
+	else:
+		to_scene("res://ui/credits.tscn")
+
+func to_title() -> void:
+	to_scene(TITLE_SCENE)
+
+func to_scene(path: String) -> void:
+	if _busy:
+		return
+	_busy = true
+	await _transit.close(0.6)
+	_leave()
+	get_tree().change_scene_to_file(path)
+	await get_tree().process_frame
+	await _transit.open(0.8)
+	_busy = false
+
+func _enter(id: StringName, fade := 0.8) -> void:
+	if _busy:
+		return
+	var path := level_path(id)
+	if not ResourceLoader.exists(path):
+		toast.emit("This level is not built yet.", &"warning")
+		return
+	_busy = true
+	level_id = id
+	await _transit.close(fade)
+	_leave()
+	if _packed_path != path:
+		_packed = await _transit.load_scene(path)
+		_packed_path = path
+	if _packed:
+		get_tree().change_scene_to_packed(_packed)
+		for i in 3:
+			await get_tree().process_frame
+	await _transit.open(fade)
+	_busy = false
+
+func _leave() -> void:
+	get_tree().paused = false
+	Engine.time_scale = 1.0
+	_fighting.clear()
+	hearing_scale = 1.0
+	AttackTokens.clear()
+	boss = null
+	objective = ""
+	Settings.forget_environments()
+	Settings.muffle(0.0)
+	Story.stop()
+	Fx.clear()
+
+# ---- saving ------------------------------------------------------------
+
+func snapshot() -> Dictionary:
+	return {
+		difficulty = difficulty, level = String(level_id), checkpoint = checkpoint_id, flags = flags.duplicate(true),
+		loadout = loadout.to_dict(), level_states = level_states.duplicate(true),
+		level_starts = level_starts.duplicate(true), reached = reached.duplicate(), completed = completed.duplicate(true),
+		stats = stats.duplicate(), journal = journal.duplicate(true), seconds = seconds,
+	}
+
+func restore(data: Dictionary) -> void:
+	difficulty = int(data.difficulty)
+	level_id = StringName(data.level)
+	checkpoint_id = str(data.checkpoint)
+	flags = {warden_truce = false, revealed = false}
+	flags.merge(data.flags, true)
+	loadout = Loadout.from_dict(data.loadout)
+	level_states = data.level_states
+	level_starts = data.level_starts
+	reached = data.reached
+	completed = data.completed
+	journal = data.journal
+	stats.merge(data.stats, true)
+	seconds = data.seconds
+
+func save() -> bool:
+	if is_instance_valid(level) and level.has_method("save_state"):
+		level_states[String(level_id)] = level.save_state()
+	return SaveFile.write(snapshot())
+
+func read_save() -> bool:
+	var data := SaveFile.read()
+	if not data.level:
+		return false
+	restore(data)
+	return true

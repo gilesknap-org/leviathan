@@ -1,0 +1,50 @@
+class_name Tuning
+# Every difficulty number in one place. `value(key)` reads the current difficulty;
+# `value(key, id)` lets an enemy override it.
+
+enum { STORY, STANDARD, NIGHTMARE }
+
+const NAMES: Array[String] = ["Story", "Standard", "Nightmare"]
+const BLURBS: Array[String] = [
+	"For the mystery. Things still bite.",
+	"The way it is meant to be. You will die.",
+	"Less ammunition, faster teeth, no second chances.",
+]
+
+const BASE: Array[Dictionary] = [
+	{
+		enemy_damage = 0.55, enemy_health = 0.8, player_damage = 1.15, windup = 1.3, cooldown = 1.5,
+		speed = 0.9, reaction = 0.7, melee_tokens = 1, ranged_tokens = 1, attack_gap = 1.1, stagger = 0.75,
+		lead = 0.3, flank = 0.3, sight = 0.85, release_chance = 0.2, injector_heal = 60.0,
+		ammo_pickup = 1.4, clean_kill_ammo = 4, grace_health = 25.0,
+	},
+	{
+		enemy_damage = 1.0, enemy_health = 1.0, player_damage = 1.0, windup = 1.0, cooldown = 1.0,
+		speed = 1.0, reaction = 0.4, melee_tokens = 2, ranged_tokens = 2, attack_gap = 0.5, stagger = 1.0,
+		lead = 0.75, flank = 0.65, sight = 1.0, release_chance = 0.45, injector_heal = 45.0,
+		ammo_pickup = 1.0, clean_kill_ammo = 3, grace_health = 12.0,
+	},
+	{
+		enemy_damage = 1.4, enemy_health = 1.15, player_damage = 1.0, windup = 0.85, cooldown = 0.7,
+		speed = 1.1, reaction = 0.22, melee_tokens = 2, ranged_tokens = 3, attack_gap = 0.28, stagger = 1.25,
+		lead = 1.0, flank = 0.9, sight = 1.2, release_chance = 0.7, injector_heal = 40.0,
+		ammo_pickup = 0.7, clean_kill_ammo = 2, grace_health = 0.0,
+	},
+]
+
+# Per enemy, per difficulty: [story, standard, nightmare].
+const PER_ENEMY := {
+	skitter = {leap_cooldown = [4.5, 2.8, 1.9], light_fear = [1.0, 0.8, 0.5], climb = [0.3, 0.6, 0.8]},
+	host = {sprint_range = [6.0, 10.0, 15.0], sprint_time = [1.4, 2.4, 3.5]},
+	spitter = {spit_cooldown = [5.0, 3.2, 2.2], volley = [1, 1, 2]},
+	stalker = {feints = [0.6, 0.4, 0.3], memory = [4.0, 7.0, 11.0], retreat_time = [9.0, 6.0, 4.0]},
+	warden = {charge_cooldown = [8.0, 5.5, 4.0], armour = [0.3, 0.15, 0.1]},
+	foreman = {summon = [1, 2, 3], vent_time = [5.0, 3.6, 2.6]},
+}
+
+static var difficulty := STANDARD
+
+static func value(key: StringName, id: StringName = &"") -> float:
+	if id and PER_ENEMY.has(id) and PER_ENEMY[id].has(key):
+		return PER_ENEMY[id][key][difficulty]
+	return BASE[difficulty].get(key, 1.0)

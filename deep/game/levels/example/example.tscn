@@ -1,0 +1,327 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/level/level.gd" id="1_71hse"]
+[ext_resource type="PackedScene" path="res://levels/example/rock.scn" id="2_wm3fi"]
+[ext_resource type="PackedScene" path="res://levels/example/geo.scn" id="3_lna8m"]
+[ext_resource type="NavigationMesh" path="res://levels/example/nav.res" id="4_v1q03"]
+[ext_resource type="Script" path="res://world/world_fx.gd" id="5_ehq8o"]
+[ext_resource type="Script" path="res://world/lights/light_fixture.gd" id="6_bsxpj"]
+[ext_resource type="Material" path="res://world/materials/water.tres" id="7_rpwm3"]
+[ext_resource type="Script" path="res://core/level/door.gd" id="8_mk0av"]
+[ext_resource type="ArrayMesh" path="res://world/kit/door_bulkhead_l.res" id="9_fxlup"]
+[ext_resource type="Script" path="res://world/twin_leaf.gd" id="10_xsemh"]
+[ext_resource type="ArrayMesh" path="res://world/kit/door_bulkhead_r.res" id="11_drxxg"]
+[ext_resource type="ArrayMesh" path="res://world/kit/door_bulkhead_red.res" id="12_wo7fu"]
+[ext_resource type="ArrayMesh" path="res://world/kit/door_bulkhead_green.res" id="13_mcb5y"]
+[ext_resource type="ArrayMesh" path="res://world/kit/door_blast_l.res" id="14_k3nme"]
+[ext_resource type="ArrayMesh" path="res://world/kit/door_blast_r.res" id="15_04ye6"]
+[ext_resource type="Script" path="res://core/level/water_volume.gd" id="16_dgu3u"]
+[ext_resource type="Script" path="res://core/level/zone.gd" id="17_8roi8"]
+[ext_resource type="Script" path="res://core/level/pickup.gd" id="18_0762y"]
+[ext_resource type="Script" path="res://core/level/encounter_zone.gd" id="19_2o4b0"]
+[ext_resource type="Script" path="res://core/level/spawn_point.gd" id="20_ps4lb"]
+
+[sub_resource type="Gradient" id="Gradient_odrgt"]
+interpolation_mode = 2
+offsets = PackedFloat32Array(0, 0.22, 0.6, 1)
+colors = PackedColorArray(0.0054901964, 0.006862745, 0.01372549, 1, 0.21098039, 0.21872549, 0.23745099, 1, 0.6, 0.57411766, 0.5364706, 1, 1, 0.95686275, 0.89411765, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_0s6mt"]
+gradient = SubResource("Gradient_odrgt")
+
+[sub_resource type="Environment" id="Environment_52djh"]
+background_mode = 1
+ambient_light_source = 2
+ambient_light_color = Color(0.2, 0.24705882, 0.28235295, 1)
+ambient_light_sky_contribution = 0.0
+ambient_light_energy = 2.2
+tonemap_mode = 4
+tonemap_exposure = 1.55
+ssr_enabled = true
+ssr_max_steps = 48
+ssr_depth_tolerance = 0.35
+ssao_enabled = true
+ssao_radius = 1.1
+ssao_intensity = 2.2
+ssao_light_affect = 0.12
+ssil_enabled = true
+ssil_radius = 4.0
+ssil_intensity = 0.9
+sdfgi_enabled = true
+sdfgi_use_occlusion = true
+sdfgi_read_sky_light = false
+sdfgi_bounce_feedback = 0.45
+sdfgi_cascades = 5
+sdfgi_min_cell_size = 0.25
+sdfgi_energy = 1.4
+glow_enabled = true
+glow_intensity = 0.75
+glow_strength = 1.05
+glow_bloom = 0.03
+glow_hdr_threshold = 1.1
+glow_hdr_scale = 1.6
+fog_enabled = true
+fog_light_color = Color(0.101960786, 0.13725491, 0.16862746, 1)
+fog_density = 0.014
+fog_sky_affect = 0.0
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.0117
+volumetric_fog_albedo = Color(0.6039216, 0.627451, 0.65882355, 1)
+volumetric_fog_gi_inject = 0.35
+volumetric_fog_anisotropy = 0.45
+volumetric_fog_length = 56.0
+volumetric_fog_detail_spread = 1.6
+volumetric_fog_ambient_inject = 0.05
+volumetric_fog_temporal_reprojection_amount = 0.92
+adjustment_enabled = true
+adjustment_contrast = 1.06
+adjustment_saturation = 1.02
+adjustment_color_correction = SubResource("GradientTexture1D_0s6mt")
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_gyyug"]
+size = Vector2(9, 12)
+subdivide_width = 2
+subdivide_depth = 3
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_y2lud"]
+size = Vector3(0.924, 2.4299998, 0.278)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_aegvm"]
+size = Vector3(0.924, 2.4299998, 0.278)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2snuh"]
+size = Vector3(1.895, 3.02, 0.40755284)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jasvs"]
+size = Vector3(1.895, 3.02, 0.5031413)
+
+[node name="Example" type="Node3D" unique_id=8304238]
+script = ExtResource("1_71hse")
+level_id = &"example"
+title = "Worked example"
+
+[node name="Rock" type="Node3D" parent="." unique_id=138267989 instance=ExtResource("2_wm3fi")]
+
+[node name="Geo" type="Node3D" parent="." unique_id=1268905500 instance=ExtResource("3_lna8m")]
+
+[node name="Navigation" type="NavigationRegion3D" parent="." unique_id=1262865376]
+navigation_mesh = ExtResource("4_v1q03")
+
+[node name="Environment" type="WorldEnvironment" parent="." unique_id=398175676]
+environment = SubResource("Environment_52djh")
+
+[node name="World" type="Node3D" parent="." unique_id=521503857 node_paths=PackedStringArray("environment")]
+script = ExtResource("5_ehq8o")
+environment = NodePath("../Environment")
+preset = "cave"
+
+[node name="Lights" type="Node3D" parent="." unique_id=1590237264]
+
+[node name="Light_amber" type="Node3D" parent="Lights" unique_id=1059484638]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0.5, -7)
+script = ExtResource("6_bsxpj")
+kind = "amber"
+
+[node name="Light_caged" type="Node3D" parent="Lights" unique_id=806724090]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 1.6, 5.4)
+script = ExtResource("6_bsxpj")
+
+[node name="Light_fill" type="Node3D" parent="Lights" unique_id=167909480]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 4, 0)
+script = ExtResource("6_bsxpj")
+kind = "fill"
+energy = 1.2
+reach = 16.0
+
+[node name="Light_flood" type="Node3D" parent="Lights" unique_id=776452379]
+transform = Transform3D(0.49999997, 0, -0.86602545, 0, 1, 0, 0.86602545, 0, 0.49999997, 15, -1, 5)
+script = ExtResource("6_bsxpj")
+kind = "flood"
+
+[node name="Light_fill2" type="Node3D" parent="Lights" unique_id=1340804001]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, 2, -4)
+script = ExtResource("6_bsxpj")
+kind = "fill"
+energy = 1.0
+reach = 14.0
+
+[node name="Light_shaft" type="Node3D" parent="Lights" unique_id=1807374275]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, 7, -4)
+script = ExtResource("6_bsxpj")
+kind = "shaft"
+reach = 22.0
+
+[node name="Light_bio" type="Node3D" parent="Lights" unique_id=1452425392]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, -1, 6)
+script = ExtResource("6_bsxpj")
+kind = "bio"
+
+[node name="Light_caged2" type="Node3D" parent="Lights" unique_id=152972420]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 3.6, -8)
+script = ExtResource("6_bsxpj")
+
+[node name="Water" type="Node3D" parent="." unique_id=399833818]
+
+[node name="Water_water" type="MeshInstance3D" parent="Water" unique_id=887477619 groups=["water"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.5, -1.35, 4)
+material_override = ExtResource("7_rpwm3")
+cast_shadow = 0
+extra_cull_margin = 2.0
+gi_mode = 0
+mesh = SubResource("PlaneMesh_gyyug")
+metadata/depth = 2.0
+metadata/kind = &"water"
+
+[node name="Decals" type="Node3D" parent="." unique_id=1833937921]
+
+[node name="Effects" type="Node3D" parent="." unique_id=1893184432]
+
+[node name="Props" type="Node3D" parent="." unique_id=1996013528]
+
+[node name="Play" type="Node3D" parent="." unique_id=1138089670]
+
+[node name="StoreDoor" type="Node3D" parent="Play" unique_id=483548785]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 4, 0, 6)
+script = ExtResource("8_mk0av")
+size = Vector3(2, 2.6, 0.46)
+slide = Vector3(-0.92, 0, 0)
+
+[node name="Panel" type="AnimatableBody3D" parent="Play/StoreDoor" unique_id=393057191]
+collision_mask = 0
+sync_to_physics = false
+metadata/surface = &"metal"
+
+[node name="Model" type="MeshInstance3D" parent="Play/StoreDoor/Panel" unique_id=506840593]
+mesh = ExtResource("9_fxlup")
+
+[node name="Shape" type="CollisionShape3D" parent="Play/StoreDoor/Panel" unique_id=1070386307]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.468, 1.23, 0)
+shape = SubResource("BoxShape3D_y2lud")
+
+[node name="Twin" type="AnimatableBody3D" parent="Play/StoreDoor" unique_id=1571177399]
+collision_mask = 0
+sync_to_physics = false
+script = ExtResource("10_xsemh")
+metadata/surface = &"metal"
+
+[node name="Model" type="MeshInstance3D" parent="Play/StoreDoor/Twin" unique_id=3320425]
+mesh = ExtResource("11_drxxg")
+
+[node name="Shape" type="CollisionShape3D" parent="Play/StoreDoor/Twin" unique_id=1925236301]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.468, 1.23, 0)
+shape = SubResource("BoxShape3D_aegvm")
+
+[node name="Lamp_red" type="MeshInstance3D" parent="Play/StoreDoor" unique_id=1552269122]
+mesh = ExtResource("12_wo7fu")
+
+[node name="Lamp_green" type="MeshInstance3D" parent="Play/StoreDoor" unique_id=515354948]
+mesh = ExtResource("13_mcb5y")
+
+[node name="Door_m6_m4" type="Node3D" parent="Play" unique_id=1281365195]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -4)
+script = ExtResource("8_mk0av")
+size = Vector3(3.6, 3.2, 0.6)
+slide = Vector3(0, 0, 0)
+swing = 100.0
+open_time = 1.6
+
+[node name="Panel" type="AnimatableBody3D" parent="Play/Door_m6_m4" unique_id=1483572697]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.76, 0, -0.22)
+collision_mask = 0
+sync_to_physics = false
+metadata/surface = &"metal"
+
+[node name="Model" type="MeshInstance3D" parent="Play/Door_m6_m4/Panel" unique_id=412395647]
+mesh = ExtResource("14_k3nme")
+
+[node name="Shape" type="CollisionShape3D" parent="Play/Door_m6_m4/Panel" unique_id=1630846341]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.89750004, 1.53, 0.1562236)
+shape = SubResource("BoxShape3D_2snuh")
+
+[node name="Twin" type="AnimatableBody3D" parent="Play/Door_m6_m4" unique_id=556490911]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.76, 0, -0.22)
+collision_mask = 0
+sync_to_physics = false
+script = ExtResource("10_xsemh")
+metadata/surface = &"metal"
+
+[node name="Model" type="MeshInstance3D" parent="Play/Door_m6_m4/Twin" unique_id=2010028963]
+mesh = ExtResource("15_04ye6")
+
+[node name="Shape" type="CollisionShape3D" parent="Play/Door_m6_m4/Twin" unique_id=1421410154]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.89750004, 1.53, 0.20401782)
+shape = SubResource("BoxShape3D_jasvs")
+
+[node name="Pool0" type="Area3D" parent="Play" unique_id=98923548]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.5, -1.35, 4)
+collision_layer = 32
+collision_mask = 6
+script = ExtResource("16_dgu3u")
+size = Vector3(9, 2, 12)
+
+[node name="PlayerStart" type="Marker3D" parent="Play" unique_id=364821651]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -6, 0.05, 4)
+
+[node name="Store" type="Area3D" parent="Play" unique_id=135897551]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 2, 4)
+collision_layer = 32
+collision_mask = 2
+script = ExtResource("17_8roi8")
+title = "Store"
+size = Vector3(12, 4, 8)
+
+[node name="Pickup_rivets_0" type="Node3D" parent="Play" unique_id=1706397381]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.96, 7.05)
+script = ExtResource("18_0762y")
+
+[node name="Cave" type="Area3D" parent="Play" unique_id=1385352597]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 1.5, 1)
+collision_layer = 32
+collision_mask = 2
+script = ExtResource("19_2o4b0")
+waves = PackedStringArray("skitter*2")
+nightmare_waves = PackedStringArray()
+size = Vector3(14, 5, 14)
+
+[node name="Spawn0" type="Marker3D" parent="Play/Cave" unique_id=1678708659]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 8, -2.45, -4)
+script = ExtResource("20_ps4lb")
+
+[node name="Links" type="Node3D" parent="." unique_id=868730605]
+
+[node name="Link_drop" type="NavigationLink3D" parent="Links" unique_id=1035815306]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.5, -1, -3)
+bidirectional = false
+end_position = Vector3(3.5, -11, -1)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop2" type="NavigationLink3D" parent="Links" unique_id=750749595]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.25, -1.1556559, 0.6499996)
+end_position = Vector3(0, -1, 1.15)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop3" type="NavigationLink3D" parent="Links" unique_id=1693502086]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.45, 1.7443442, -6.05)
+bidirectional = false
+end_position = Vector3(0.08019447, -2.6, 1.3497553)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop4" type="NavigationLink3D" parent="Links" unique_id=1289159889]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.15, -0.85565567, 5.75)
+end_position = Vector3(1.223114, -1.1888301, -0.2564144)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop5" type="NavigationLink3D" parent="Links" unique_id=1646965315]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.949999, -1.305656, 2.25)
+end_position = Vector3(-0.29999924, -0.64485633, 1.1794248)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"

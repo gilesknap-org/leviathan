@@ -1,0 +1,1038 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/l3_cisterns/l3_cisterns.gd" id="1_4g143"]
+[ext_resource type="PackedScene" path="res://levels/l3_cisterns/rock.scn" id="2_xsi65"]
+[ext_resource type="PackedScene" path="res://levels/l3_cisterns/geo.scn" id="3_eu2if"]
+[ext_resource type="NavigationMesh" path="res://levels/l3_cisterns/nav.res" id="4_wfdsf"]
+[ext_resource type="Script" path="res://world/world_fx.gd" id="5_h88lj"]
+[ext_resource type="Script" path="res://world/lights/light_fixture.gd" id="6_200kj"]
+[ext_resource type="Material" path="res://world/materials/tidal.tres" id="7_7v5i4"]
+[ext_resource type="Script" path="res://levels/l3_cisterns/cistern_pool.gd" id="8_yd68d"]
+[ext_resource type="Script" path="res://levels/l3_cisterns/cistern_fall.gd" id="9_6pmmt"]
+[ext_resource type="Script" path="res://levels/l3_cisterns/cistern_spill.gd" id="10_bmkwr"]
+
+[sub_resource type="Gradient" id="Gradient_hs140"]
+interpolation_mode = 2
+offsets = PackedFloat32Array(0, 0.22, 0.6, 1)
+colors = PackedColorArray(0.0013725491, 0.006862745, 0.016470589, 1, 0.2027451, 0.21872549, 0.24294117, 1, 0.56, 0.59294116, 0.6, 1, 0.93333334, 0.9882353, 1, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_jv76y"]
+gradient = SubResource("Gradient_hs140")
+
+[sub_resource type="Environment" id="Environment_wbajp"]
+background_mode = 1
+ambient_light_source = 2
+ambient_light_color = Color(0.10980392, 0.24313726, 0.29803923, 1)
+ambient_light_sky_contribution = 0.0
+ambient_light_energy = 2.4
+tonemap_mode = 4
+tonemap_exposure = 1.55
+ssr_enabled = true
+ssr_max_steps = 48
+ssr_depth_tolerance = 0.35
+ssao_enabled = true
+ssao_radius = 1.1
+ssao_intensity = 2.2
+ssao_light_affect = 0.12
+ssil_enabled = true
+ssil_radius = 4.0
+ssil_intensity = 0.9
+sdfgi_enabled = true
+sdfgi_use_occlusion = true
+sdfgi_read_sky_light = false
+sdfgi_bounce_feedback = 0.45
+sdfgi_cascades = 5
+sdfgi_min_cell_size = 0.25
+sdfgi_energy = 1.5
+glow_enabled = true
+glow_intensity = 0.75
+glow_strength = 1.05
+glow_bloom = 0.03
+glow_hdr_threshold = 1.1
+glow_hdr_scale = 1.6
+fog_enabled = true
+fog_light_color = Color(0.039215688, 0.14117648, 0.1882353, 1)
+fog_density = 0.013
+fog_sky_affect = 0.0
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.0126
+volumetric_fog_albedo = Color(0.4392157, 0.65882355, 0.72156864, 1)
+volumetric_fog_gi_inject = 0.35
+volumetric_fog_anisotropy = 0.45
+volumetric_fog_length = 56.0
+volumetric_fog_detail_spread = 1.6
+volumetric_fog_ambient_inject = 0.05
+volumetric_fog_temporal_reprojection_amount = 0.92
+adjustment_enabled = true
+adjustment_contrast = 1.05
+adjustment_saturation = 1.12
+adjustment_color_correction = SubResource("GradientTexture1D_jv76y")
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_7okd5"]
+size = Vector2(44, 46)
+subdivide_width = 11
+subdivide_depth = 11
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_icsgi"]
+size = Vector2(15, 16)
+subdivide_width = 3
+subdivide_depth = 4
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_smm7n"]
+size = Vector2(24, 16)
+subdivide_width = 6
+subdivide_depth = 4
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_qe3wm"]
+size = Vector2(12.2, 12)
+subdivide_width = 3
+subdivide_depth = 3
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_43f6y"]
+size = Vector2(20.5, 13.6)
+subdivide_width = 5
+subdivide_depth = 3
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_2t8ox"]
+size = Vector2(17, 12)
+subdivide_width = 4
+subdivide_depth = 3
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_ll1tr"]
+size = Vector2(15, 12)
+subdivide_width = 3
+subdivide_depth = 3
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_yuvst"]
+size = Vector2(68, 50)
+subdivide_width = 17
+subdivide_depth = 12
+
+[node name="L3Cisterns" type="Node3D" unique_id=1853204085]
+script = ExtResource("1_4g143")
+level_id = &"l3_cisterns"
+title = "The Cisterns"
+
+[node name="Rock" type="Node3D" parent="." unique_id=930571523 instance=ExtResource("2_xsi65")]
+
+[node name="Geo" type="Node3D" parent="." unique_id=48596326 instance=ExtResource("3_eu2if")]
+
+[node name="Navigation" type="NavigationRegion3D" parent="." unique_id=1871515386]
+navigation_mesh = ExtResource("4_wfdsf")
+
+[node name="Environment" type="WorldEnvironment" parent="." unique_id=1339162251]
+environment = SubResource("Environment_wbajp")
+
+[node name="World" type="Node3D" parent="." unique_id=717910895 node_paths=PackedStringArray("environment")]
+script = ExtResource("5_h88lj")
+environment = NodePath("../Environment")
+preset = "cistern"
+strength = 0.5
+breath_period = 36.0
+tide_period = 36.0
+tide_height = 2.5
+dust = 0.35
+ceiling_dust = false
+
+[node name="Lights" type="Node3D" parent="." unique_id=88481415]
+
+[node name="Light_fill" type="Node3D" parent="Lights" unique_id=1528911733]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 30, 0)
+script = ExtResource("6_200kj")
+kind = "fill"
+color = Color(0.22745098, 0.47843137, 0.59607846, 1)
+energy = 1.0
+reach = 22.0
+
+[node name="Light_fill2" type="Node3D" parent="Lights" unique_id=99669651]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, 5)
+script = ExtResource("6_200kj")
+kind = "fill"
+color = Color(0.22745098, 0.47843137, 0.59607846, 1)
+energy = 1.0
+reach = 22.0
+
+[node name="Light_fill3" type="Node3D" parent="Lights" unique_id=1608449715]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 44, 0)
+script = ExtResource("6_200kj")
+kind = "fill"
+color = Color(0.22745098, 0.47843137, 0.59607846, 1)
+energy = 1.0
+reach = 22.0
+
+[node name="Light_fill4" type="Node3D" parent="Lights" unique_id=1069782850]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 22, -26)
+script = ExtResource("6_200kj")
+kind = "fill"
+color = Color(0.22745098, 0.47843137, 0.59607846, 1)
+energy = 1.0
+reach = 22.0
+
+[node name="Light_fill5" type="Node3D" parent="Lights" unique_id=267442984]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 36, 20)
+script = ExtResource("6_200kj")
+kind = "fill"
+color = Color(0.22745098, 0.47843137, 0.59607846, 1)
+energy = 1.0
+reach = 22.0
+
+[node name="Light_fill6" type="Node3D" parent="Lights" unique_id=1348587454]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38, 8, 4)
+script = ExtResource("6_200kj")
+kind = "fill"
+color = Color(0.22745098, 0.47843137, 0.59607846, 1)
+energy = 1.0
+reach = 22.0
+
+[node name="Light_fill7" type="Node3D" parent="Lights" unique_id=124878130]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 14, -31)
+script = ExtResource("6_200kj")
+kind = "fill"
+color = Color(0.22745098, 0.47843137, 0.59607846, 1)
+energy = 1.0
+reach = 22.0
+
+[node name="Light_fill8" type="Node3D" parent="Lights" unique_id=300688674]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 9, 6)
+script = ExtResource("6_200kj")
+kind = "fill"
+color = Color(0.22745098, 0.47843137, 0.59607846, 1)
+energy = 1.0
+reach = 22.0
+
+[node name="Light_fill9" type="Node3D" parent="Lights" unique_id=1131077839]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46, 13, -13)
+script = ExtResource("6_200kj")
+kind = "fill"
+color = Color(0.22745098, 0.47843137, 0.59607846, 1)
+energy = 1.0
+reach = 22.0
+
+[node name="Light_fill10" type="Node3D" parent="Lights" unique_id=227655999]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 36, 28)
+script = ExtResource("6_200kj")
+kind = "fill"
+color = Color(0.22745098, 0.47843137, 0.59607846, 1)
+energy = 1.0
+reach = 22.0
+
+[node name="Light_fill11" type="Node3D" parent="Lights" unique_id=2044765983]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 34, 100)
+script = ExtResource("6_200kj")
+kind = "fill"
+color = Color(0.22745098, 0.47843137, 0.59607846, 1)
+energy = 1.0
+reach = 22.0
+
+[node name="Light_fill12" type="Node3D" parent="Lights" unique_id=81848886]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 26, 0)
+script = ExtResource("6_200kj")
+kind = "fill"
+color = Color(0.22745098, 0.47843137, 0.59607846, 1)
+energy = 1.0
+reach = 22.0
+
+[node name="Light_fill13" type="Node3D" parent="Lights" unique_id=300613045]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 20, -46)
+script = ExtResource("6_200kj")
+kind = "fill"
+color = Color(0.22745098, 0.47843137, 0.59607846, 1)
+energy = 1.0
+reach = 22.0
+
+[node name="Light_fill14" type="Node3D" parent="Lights" unique_id=1571776812]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 9, 60)
+script = ExtResource("6_200kj")
+kind = "fill"
+color = Color(0.22745098, 0.47843137, 0.59607846, 1)
+energy = 1.0
+reach = 22.0
+
+[node name="Light_fill15" type="Node3D" parent="Lights" unique_id=1800672432]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 3, 37)
+script = ExtResource("6_200kj")
+kind = "fill"
+color = Color(0.22745098, 0.47843137, 0.59607846, 1)
+energy = 1.0
+reach = 22.0
+
+[node name="Light_fill16" type="Node3D" parent="Lights" unique_id=145279989]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 32, 45)
+script = ExtResource("6_200kj")
+kind = "fill"
+color = Color(0.22745098, 0.47843137, 0.59607846, 1)
+energy = 1.0
+reach = 22.0
+
+[node name="Light_fill17" type="Node3D" parent="Lights" unique_id=1304476870]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 28, 62)
+script = ExtResource("6_200kj")
+kind = "fill"
+color = Color(0.22745098, 0.47843137, 0.59607846, 1)
+energy = 1.0
+reach = 22.0
+
+[node name="Water" type="Node3D" parent="." unique_id=175803214]
+
+[node name="Water_tidal" type="MeshInstance3D" parent="Water" unique_id=615486764 groups=["tidal", "water"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3)
+material_override = ExtResource("7_7v5i4")
+cast_shadow = 0
+extra_cull_margin = 2.0
+gi_mode = 0
+mesh = SubResource("PlaneMesh_7okd5")
+metadata/depth = 2.0
+metadata/kind = &"tidal"
+
+[node name="Water_tidal2" type="MeshInstance3D" parent="Water" unique_id=1874323316 groups=["tidal", "water"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, 38)
+material_override = ExtResource("7_7v5i4")
+cast_shadow = 0
+extra_cull_margin = 2.0
+gi_mode = 0
+mesh = SubResource("PlaneMesh_icsgi")
+metadata/depth = 2.0
+metadata/kind = &"tidal"
+
+[node name="Water_tidal3" type="MeshInstance3D" parent="Water" unique_id=280515868 groups=["tidal", "water"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 16.4, -26)
+material_override = ExtResource("7_7v5i4")
+cast_shadow = 0
+extra_cull_margin = 2.0
+gi_mode = 0
+mesh = SubResource("PlaneMesh_smm7n")
+metadata/depth = 2.0
+metadata/kind = &"tidal"
+
+[node name="Water_tidal4" type="MeshInstance3D" parent="Water" unique_id=1156524775 groups=["tidal", "water"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.5, 2.2, 6)
+material_override = ExtResource("7_7v5i4")
+cast_shadow = 0
+extra_cull_margin = 2.0
+gi_mode = 0
+mesh = SubResource("PlaneMesh_qe3wm")
+metadata/depth = 2.0
+metadata/kind = &"tidal"
+
+[node name="Water_tidal5" type="MeshInstance3D" parent="Water" unique_id=11190372 groups=["tidal", "water"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49.75, 8.3, -13.6)
+material_override = ExtResource("7_7v5i4")
+cast_shadow = 0
+extra_cull_margin = 2.0
+gi_mode = 0
+mesh = SubResource("PlaneMesh_43f6y")
+metadata/depth = 2.0
+metadata/kind = &"tidal"
+
+[node name="Water_tidal6" type="MeshInstance3D" parent="Water" unique_id=1213211256 groups=["tidal", "water"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 31.9, 22)
+material_override = ExtResource("7_7v5i4")
+cast_shadow = 0
+extra_cull_margin = 2.0
+gi_mode = 0
+mesh = SubResource("PlaneMesh_2t8ox")
+metadata/depth = 2.0
+metadata/kind = &"tidal"
+
+[node name="Water_tidal7" type="MeshInstance3D" parent="Water" unique_id=1337732925 groups=["tidal", "water"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, 26)
+material_override = ExtResource("7_7v5i4")
+cast_shadow = 0
+extra_cull_margin = 2.0
+gi_mode = 0
+mesh = SubResource("PlaneMesh_ll1tr")
+metadata/depth = 2.0
+metadata/kind = &"tidal"
+
+[node name="Water_tidal8" type="MeshInstance3D" parent="Water" unique_id=271146121 groups=["tidal", "water"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 22.7, 109)
+material_override = ExtResource("7_7v5i4")
+cast_shadow = 0
+extra_cull_margin = 2.0
+gi_mode = 0
+mesh = SubResource("PlaneMesh_yuvst")
+metadata/depth = 2.0
+metadata/kind = &"tidal"
+
+[node name="Decals" type="Node3D" parent="." unique_id=760895862]
+
+[node name="Effects" type="Node3D" parent="." unique_id=750356165]
+
+[node name="Props" type="Node3D" parent="." unique_id=1692651340]
+
+[node name="Play" type="Node3D" parent="." unique_id=338417680]
+
+[node name="LowerPool" type="Area3D" parent="Play" unique_id=1913927123 groups=["tidal"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3)
+collision_layer = 32
+collision_mask = 6
+script = ExtResource("8_yd68d")
+bed = -1.7
+shore = Vector3(0, -4, 0)
+shore_radii = Vector3(26, 28, 0)
+size = Vector3(44, 3.6, 46)
+
+[node name="DipPool" type="Area3D" parent="Play" unique_id=670500865 groups=["tidal"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, 38)
+collision_layer = 32
+collision_mask = 6
+script = ExtResource("8_yd68d")
+bed = -1.2
+shore = Vector3(-6.5, 36, 0)
+shore_radii = Vector3(9, 10, 0)
+size = Vector3(15, 3.6, 16)
+
+[node name="MiddlePool" type="Area3D" parent="Play" unique_id=1374174312 groups=["tidal"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 16.4, -26)
+collision_layer = 32
+collision_mask = 6
+script = ExtResource("8_yd68d")
+bed = 14.8
+shore = Vector3(4, -26.5, 0)
+shore_radii = Vector3(13, 9.5, 0)
+size = Vector3(24, 3.6, 16)
+
+[node name="StairPool" type="Area3D" parent="Play" unique_id=501716561 groups=["tidal"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.5, 2.2, 6)
+collision_layer = 32
+collision_mask = 6
+script = ExtResource("8_yd68d")
+bed = 0.2
+shore = Vector3(-35.5, 6, 0)
+shore_radii = Vector3(7, 7, 0)
+size = Vector3(12.2, 3.6, 12)
+
+[node name="WellPool" type="Area3D" parent="Play" unique_id=1629705794 groups=["tidal"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49.75, 8.3, -13.6)
+collision_layer = 32
+collision_mask = 6
+script = ExtResource("8_yd68d")
+bed = 5.8
+shore = Vector3(-51, -12.5, 0)
+shore_radii = Vector3(14, 9, 0)
+size = Vector3(20.5, 3.6, 13.6)
+
+[node name="UpperPool" type="Area3D" parent="Play" unique_id=984919960 groups=["tidal"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 31.9, 22)
+collision_layer = 32
+collision_mask = 6
+script = ExtResource("8_yd68d")
+bed = 30.5
+shore = Vector3(-3, 22, 0)
+shore_radii = Vector3(9.5, 7, 0)
+size = Vector3(17, 3.6, 12)
+
+[node name="GrottoPool" type="Area3D" parent="Play" unique_id=1441498653 groups=["tidal"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, 26)
+collision_layer = 32
+collision_mask = 6
+script = ExtResource("8_yd68d")
+bed = -1.7
+shore = Vector3(6, 22, 0)
+shore_radii = Vector3(9, 9, 0)
+size = Vector3(15, 3.6, 12)
+
+[node name="BlackLake" type="Area3D" parent="Play" unique_id=903064332]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 22.7, 110)
+collision_layer = 32
+collision_mask = 6
+script = ExtResource("8_yd68d")
+bed = 19.5
+size = Vector3(68, 3.6, 52)
+
+[node name="PlayerStart" type="Marker3D" parent="Play" unique_id=1579506562]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 5.05, 58)
+
+[node name="LowerGlass" type="ReflectionProbe" parent="Play" unique_id=991611443]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -2)
+blend_distance = 3.0
+max_distance = 60.0
+size = Vector3(50, 22, 50)
+box_projection = true
+
+[node name="MiddleGlass" type="ReflectionProbe" parent="Play" unique_id=563271193]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 20, -26)
+blend_distance = 3.0
+max_distance = 60.0
+size = Vector3(42, 13, 26)
+box_projection = true
+
+[node name="UpperGlass" type="ReflectionProbe" parent="Play" unique_id=455731026]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 36, 21)
+blend_distance = 3.0
+max_distance = 60.0
+size = Vector3(36, 12, 24)
+box_projection = true
+
+[node name="Fall" type="Node3D" parent="Play" unique_id=2062899294]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 49, 0)
+script = ExtResource("9_6pmmt")
+
+[node name="Spill" type="Node3D" parent="Play" unique_id=1283208150]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -1.5, 16.95, -16.2)
+script = ExtResource("10_bmkwr")
+width = 3.2
+fall = 16.5
+
+[node name="Links" type="Node3D" parent="." unique_id=560314837]
+
+[node name="Link_drop" type="NavigationLink3D" parent="Links" unique_id=596250734]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6752663, 17.962658, -33.015316)
+bidirectional = false
+end_position = Vector3(-0.4667759, -2.1998386, 1.3331184)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop2" type="NavigationLink3D" parent="Links" unique_id=2106012641]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4580688, 17.912659, -31.715317)
+bidirectional = false
+end_position = Vector3(0.19800973, -2.6179647, 1.1030235)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop3" type="NavigationLink3D" parent="Links" unique_id=334005716]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6580696, 17.962658, -22.515316)
+bidirectional = false
+end_position = Vector3(-0.0026960373, -2.2781105, -1.2589207)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop4" type="NavigationLink3D" parent="Links" unique_id=975307235]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.0580673, 17.862658, -25.155315)
+bidirectional = false
+end_position = Vector3(1.4000015, -2.5999985, 0)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop5" type="NavigationLink3D" parent="Links" unique_id=652466867]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.275265, 17.862658, -32.88198)
+bidirectional = false
+end_position = Vector3(0.3195448, -2.6276855, 1.0649929)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop6" type="NavigationLink3D" parent="Links" unique_id=1043972050]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.64193, 10.962658, -27.215317)
+bidirectional = false
+end_position = Vector3(-0.49975204, -1.981925, 1.2302074)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop7" type="NavigationLink3D" parent="Links" unique_id=1951588585]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.741932, 11.162658, -25.315315)
+bidirectional = false
+end_position = Vector3(-0.047290802, -1.3000002, 1.3472939)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop8" type="NavigationLink3D" parent="Links" unique_id=309803280]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.875263, 11.062657, -24.94865)
+end_position = Vector3(1.3237152, -1.0313416, 0.061857224)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop9" type="NavigationLink3D" parent="Links" unique_id=843941467]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.741932, 17.962658, -25.115314)
+bidirectional = false
+end_position = Vector3(-0.4782486, -2.2391243, -1.4608765)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop10" type="NavigationLink3D" parent="Links" unique_id=894859558]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.34193, 18.062658, -22.615314)
+bidirectional = false
+end_position = Vector3(-0.5187416, -3.0146675, -1.0362949)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop11" type="NavigationLink3D" parent="Links" unique_id=155363294]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.941933, 1.9126575, -18.515316)
+bidirectional = false
+end_position = Vector3(-1.2000046, -3.15, 0.29999924)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop12" type="NavigationLink3D" parent="Links" unique_id=1021979880]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.408596, 1.9126575, -21.548649)
+bidirectional = false
+end_position = Vector3(-0.44029617, -3.0967035, 1.5333328)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop13" type="NavigationLink3D" parent="Links" unique_id=1672400587]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.65807, -0.48734248, -21.815315)
+end_position = Vector3(1.2020054, -0.63133764, 0.128191)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop14" type="NavigationLink3D" parent="Links" unique_id=903637572]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.3419304, 17.862658, -19.515314)
+bidirectional = false
+end_position = Vector3(-0.1548438, -2.252286, -1.1685696)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop15" type="NavigationLink3D" parent="Links" unique_id=1619893507]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.958069, -0.5873425, -4.215317)
+end_position = Vector3(0.108169556, -0.6058196, -1.1782184)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop16" type="NavigationLink3D" parent="Links" unique_id=1943420402]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.791403, 2.0626574, -9.415316)
+bidirectional = false
+end_position = Vector3(1.245779, -2.9324956, 0.3722582)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop17" type="NavigationLink3D" parent="Links" unique_id=1003676558]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.741932, 2.0626574, -5.6153164)
+bidirectional = false
+end_position = Vector3(-1.2134914, -2.5097766, -0.33077526)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop18" type="NavigationLink3D" parent="Links" unique_id=1378377880]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.25807, 2.1626577, -1.7153149)
+bidirectional = false
+end_position = Vector3(1.1670494, -3.1727471, -0.41667295)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop19" type="NavigationLink3D" parent="Links" unique_id=1255327362]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.941933, 1.7626575, -1.9486485)
+bidirectional = false
+end_position = Vector3(-1.3347588, -2.8339033, -0.19885874)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop20" type="NavigationLink3D" parent="Links" unique_id=63078683]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.941933, 2.1126575, 4.3846836)
+bidirectional = false
+end_position = Vector3(-1.3870897, -2.462251, 0.20000267)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop21" type="NavigationLink3D" parent="Links" unique_id=3058975]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.75807, 16.162659, 0.8846855)
+end_position = Vector3(-1.1499662, -0.7491369, 0.3931539)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop22" type="NavigationLink3D" parent="Links" unique_id=955717809]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.858068, 2.1126575, 4.6846848)
+bidirectional = false
+end_position = Vector3(0.37925816, -1.6467913, 1.1238565)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop23" type="NavigationLink3D" parent="Links" unique_id=1021359121]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.791403, 2.0126574, 7.318018)
+end_position = Vector3(0.8650055, -0.58740747, 0.8457298)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop24" type="NavigationLink3D" parent="Links" unique_id=1881520689]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.158072, 3.5126576, 5.6846848)
+bidirectional = false
+end_position = Vector3(-1.0909843, -3.15, -0.36366415)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop25" type="NavigationLink3D" parent="Links" unique_id=1451774078]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.041931, 0.26265752, 6.3846855)
+end_position = Vector3(-0.13706684, -0.6776209, -1.2261481)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop26" type="NavigationLink3D" parent="Links" unique_id=757568667]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.64193, 3.5626576, 7.984686)
+end_position = Vector3(-1.1425304, -0.6656704, -0.39999962)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop27" type="NavigationLink3D" parent="Links" unique_id=1764369620]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.1419296, 2.2126575, 9.784685)
+bidirectional = false
+end_position = Vector3(1.3957767, -2.0010562, -0.20563412)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop28" type="NavigationLink3D" parent="Links" unique_id=540082916]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.7914047, 2.0626574, 9.518019)
+bidirectional = false
+end_position = Vector3(0.6684241, -3.3999999, -0.9357929)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop29" type="NavigationLink3D" parent="Links" unique_id=247336079]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.0580673, 1.9626575, 10.3846855)
+bidirectional = false
+end_position = Vector3(0.0972324, -3.2528822, -1.2184143)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop30" type="NavigationLink3D" parent="Links" unique_id=1274497124]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.25807, 33.16266, 16.284687)
+end_position = Vector3(0.18118763, -1.2945805, 1.202486)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop31" type="NavigationLink3D" parent="Links" unique_id=605030982]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6580696, 33.16266, 13.784687)
+end_position = Vector3(0.04236102, -0.68847275, -1.2000046)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop32" type="NavigationLink3D" parent="Links" unique_id=1239667073]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45806885, 33.262657, 15.684685)
+bidirectional = false
+end_position = Vector3(-0.1549499, -1.4490395, 1.2854252)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop33" type="NavigationLink3D" parent="Links" unique_id=1767090796]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.1419296, 33.21266, 18.484688)
+bidirectional = false
+end_position = Vector3(-0.9704125, -1.7322388, 0.8813381)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop34" type="NavigationLink3D" parent="Links" unique_id=883381728]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.924736, 5.3626575, 18.38469)
+bidirectional = false
+end_position = Vector3(0.4249606, -3.1416879, -1.0567245)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop35" type="NavigationLink3D" parent="Links" unique_id=1982851303]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.558069, 4.0626574, 16.534687)
+bidirectional = false
+end_position = Vector3(0.7589941, -1.8999996, -0.94269276)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop36" type="NavigationLink3D" parent="Links" unique_id=368099277]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.1419296, 5.8126574, 18.718018)
+bidirectional = false
+end_position = Vector3(-0.2744174, -3.6499996, -1.1537933)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop37" type="NavigationLink3D" parent="Links" unique_id=779884720]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.84193, 4.762657, 17.484688)
+bidirectional = false
+end_position = Vector3(-1.2035942, -2.6999998, -0.72966385)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop38" type="NavigationLink3D" parent="Links" unique_id=1844670710]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.34193, 3.1626575, 16.084682)
+bidirectional = false
+end_position = Vector3(-0.49523926, -1.5774276, -1.1144714)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop39" type="NavigationLink3D" parent="Links" unique_id=228228568]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6580696, 30.662659, 22.784687)
+bidirectional = false
+end_position = Vector3(-0.8410406, -4.896488, 0.8038807)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop40" type="NavigationLink3D" parent="Links" unique_id=771807685]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.772354, 5.9626575, 17.384686)
+bidirectional = false
+end_position = Vector3(0, -3.7999997, -1.1499996)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop41" type="NavigationLink3D" parent="Links" unique_id=1820523008]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.741932, 6.062658, 20.584682)
+end_position = Vector3(-0.3999977, -0.8212323, 1.2020512)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop42" type="NavigationLink3D" parent="Links" unique_id=1377024734]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1419296, 5.7626576, 17.684689)
+bidirectional = false
+end_position = Vector3(0.18905652, -3.6, -1.1343536)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop43" type="NavigationLink3D" parent="Links" unique_id=396624694]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.65807, 31.262657, 22.984684)
+end_position = Vector3(-1.2359467, -0.73594284, -0.015672684)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop44" type="NavigationLink3D" parent="Links" unique_id=1786662428]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.341934, 33.16266, 22.25135)
+bidirectional = false
+end_position = Vector3(-1.310914, -1.5787354, 0.004125595)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop45" type="NavigationLink3D" parent="Links" unique_id=2021013237]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.458069, 32.96266, 27.184685)
+end_position = Vector3(0.99604607, -0.51384354, -0.2158165)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop46" type="NavigationLink3D" parent="Links" unique_id=1615324736]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.25807, 0.11265755, 39.684685)
+end_position = Vector3(0.6644478, -0.9359149, -1.0192032)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop47" type="NavigationLink3D" parent="Links" unique_id=998143843]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3580704, 23.26266, 93.98468)
+bidirectional = false
+end_position = Vector3(0.011075497, -1.5914421, 1.33461)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop48" type="NavigationLink3D" parent="Links" unique_id=1036489120]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.470501, 23.26266, 93.54183)
+bidirectional = false
+end_position = Vector3(-0.03124547, -1.5327854, 1.4385147)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop49" type="NavigationLink3D" parent="Links" unique_id=408593253]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.74378204, 23.26266, 93.41326)
+bidirectional = false
+end_position = Vector3(-0.03338301, -1.406744, 1.2623138)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop50" type="NavigationLink3D" parent="Links" unique_id=793622765]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.041931, 23.26266, 94.08469)
+bidirectional = false
+end_position = Vector3(-0.25327158, -2.0928974, 1.2928848)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop51" type="NavigationLink3D" parent="Links" unique_id=1463788591]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.34696, 25.662659, 92.16245)
+bidirectional = false
+end_position = Vector3(0.037302017, -2.1630096, 1.2308197)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop52" type="NavigationLink3D" parent="Links" unique_id=1210831514]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.36918, 25.512657, 92.006905)
+bidirectional = false
+end_position = Vector3(0.03907776, -2.0464878, 1.1777725)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop53" type="NavigationLink3D" parent="Links" unique_id=1955574985]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.958069, 25.312658, 88.78468)
+bidirectional = false
+end_position = Vector3(0.7862148, -1.8573303, 0.85689545)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop54" type="NavigationLink3D" parent="Links" unique_id=859244119]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.34193, 23.26266, 95.38468)
+bidirectional = false
+end_position = Vector3(-0.6000023, -1.5, 1.2000046)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop55" type="NavigationLink3D" parent="Links" unique_id=869520862]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.84193, 23.312658, 98.48469)
+bidirectional = false
+end_position = Vector3(-0.13453865, -1.5830917, 1.2999954)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop56" type="NavigationLink3D" parent="Links" unique_id=508514919]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.058069, 23.362658, 95.25135)
+bidirectional = false
+end_position = Vector3(0.029924393, -2.0401497, 1.3600998)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop57" type="NavigationLink3D" parent="Links" unique_id=59541793]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.458069, 23.412659, 103.98469)
+bidirectional = false
+end_position = Vector3(1.2000008, -1.5500011, 0.19998932)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop58" type="NavigationLink3D" parent="Links" unique_id=547624161]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.25807, 23.312658, 100.98468)
+end_position = Vector3(-0.094112396, -1.2001839, 1.3617554)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop59" type="NavigationLink3D" parent="Links" unique_id=810210871]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.65807, 23.362658, 99.48468)
+bidirectional = false
+end_position = Vector3(1.0543289, -1.7604561, 1.0389404)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop60" type="NavigationLink3D" parent="Links" unique_id=673176232]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.675262, 23.312658, 102.184685)
+bidirectional = false
+end_position = Vector3(-0.83932495, -1.4305248, 1.015564)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop61" type="NavigationLink3D" parent="Links" unique_id=149168225]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.541931, 23.462658, 99.78469)
+bidirectional = false
+end_position = Vector3(-1.2948914, -1.8525543, 1.0102158)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop62" type="NavigationLink3D" parent="Links" unique_id=2020111235]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.841934, 21.712658, 130.88467)
+end_position = Vector3(0.2179966, -1.2216148, -1.1670227)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop63" type="NavigationLink3D" parent="Links" unique_id=107669481]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5419312, 20.762657, 132.58469)
+bidirectional = false
+end_position = Vector3(0.03139615, -1.461628, 1.199997)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop64" type="NavigationLink3D" parent="Links" unique_id=211835441]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6752663, 21.012657, 133.05136)
+bidirectional = false
+end_position = Vector3(-0.4421091, -1.4242821, 1.2035217)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop65" type="NavigationLink3D" parent="Links" unique_id=551332012]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.40807, 22.51266, 133.38469)
+end_position = Vector3(-0.7364254, -0.7986736, -1.2162323)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop66" type="NavigationLink3D" parent="Links" unique_id=65766373]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1580696, 20.86266, 132.5347)
+bidirectional = false
+end_position = Vector3(-0.50905657, -1.3954716, 1.2817993)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop67" type="NavigationLink3D" parent="Links" unique_id=2048911608]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.508072, 20.462658, 133.58469)
+end_position = Vector3(0.056301594, -1.128952, 1.2711792)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop68" type="NavigationLink3D" parent="Links" unique_id=1118476169]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.84193, 21.712658, 107.88468)
+end_position = Vector3(-1.1719494, -0.45792198, -0.15610504)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop69" type="NavigationLink3D" parent="Links" unique_id=855502280]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.85807, 20.812658, 97.78468)
+end_position = Vector3(-0.05286503, -0.6921444, 1.3718948)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop70" type="NavigationLink3D" parent="Links" unique_id=2104076181]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.45807, 21.412659, 129.38467)
+end_position = Vector3(-0.40696907, -0.6534653, -1.1320648)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop71" type="NavigationLink3D" parent="Links" unique_id=778284940]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.241928, 20.162659, 144.98468)
+end_position = Vector3(0.0001347065, -1.1787548, -1.3057098)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop72" type="NavigationLink3D" parent="Links" unique_id=1558267438]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6580696, 19.562658, 144.1847)
+end_position = Vector3(-0.4712801, -0.93250084, -1.1819)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"
+
+[node name="Link_drop73" type="NavigationLink3D" parent="Links" unique_id=1762518156]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.15807, 20.812658, 140.48468)
+end_position = Vector3(0.5034609, -0.78216743, -1.0259705)
+enter_cost = 2.0
+travel_cost = 1.6
+metadata/kind = &"drop"

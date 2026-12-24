@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/fungus.gdshader" id="1_wnymc"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="2_2jb7l"]
+
+[resource]
+resource_name = "fungus_cap"
+render_priority = 0
+shader = ExtResource("1_wnymc")
+shader_parameter/noise = ExtResource("2_2jb7l")
+shader_parameter/crown = null
+shader_parameter/rim_color = null
+shader_parameter/glow = null
+shader_parameter/energy = null

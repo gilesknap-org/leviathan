@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://world/textures/signs/sign_days.webp" id="1_s38nw"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="2_0bm3q"]
+
+[resource]
+resource_name = "sign_days"
+albedo_texture = ExtResource("1_s38nw")
+roughness = 0.5
+roughness_texture = ExtResource("2_0bm3q")

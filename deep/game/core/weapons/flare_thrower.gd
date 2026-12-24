@@ -1,0 +1,32 @@
+class_name FlareThrower extends Node
+# Throws flares with a real arc.
+
+const SPEED := 13.0
+
+var arsenal: Arsenal
+
+func setup(owner_arsenal: Arsenal) -> void:
+	arsenal = owner_arsenal
+
+func throw() -> bool:
+	if Game.loadout.flares <= 0:
+		Sfx.play(&"ui_deny")
+		return false
+	Game.loadout.flares -= 1
+	Game.loadout.changed.emit()
+	arsenal.gesture(&"throw", 0.45)
+	var player := arsenal.player
+	var data := arsenal.info(&"flare")
+	var flare := Flare.new()
+	flare.burn_time = data.vent_time
+	flare.reach = data.reach
+	flare.incendiary = arsenal.has_effect(&"flare", &"incendiary")
+	flare.thrower = player
+	var ahead := player.view.forward()
+	player.get_parent().add_child(flare)
+	flare.global_position = player.view.aim_origin() + ahead * 0.35 + player.view.camera.global_basis.x * -0.2
+	flare.reset_physics_interpolation()
+	flare.linear_velocity = ahead * SPEED + Vector3.UP * 2.2 + player.velocity * 0.5
+	flare.angular_velocity = player.view.camera.global_basis.x * -11.0
+	Sfx.play(&"flare_strike")
+	return true
