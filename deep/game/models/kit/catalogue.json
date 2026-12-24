@@ -1,4 +1,279 @@
 {
+ "beam": {
+  "use": "Riveted plate girder, 4 m. Rotate 90 for the other way.",
+  "size": [
+   4.0,
+   0.41,
+   0.3
+  ],
+  "tris": 704,
+  "materials": [
+   "mat_steel_painted_teal"
+  ],
+  "origin": "cell centre; beam runs along X at 3.4 to 3.8 m",
+  "sockets": "spans pillar to pillar over one cell",
+  "yaw": 25,
+  "min": [
+   -2.0,
+   3.39,
+   -0.15
+  ],
+  "max": [
+   2.0,
+   3.8,
+   0.15
+  ],
+  "nodes": [
+   "beam"
+  ]
+ },
+ "bridge_broken": {
+  "use": "The same bridge snapped off half way: splintered boards, bent girders, trailing wires.",
+  "size": [
+   3.63,
+   2.95,
+   2.97
+  ],
+  "tris": 2376,
+  "materials": [
+   "mat_rust",
+   "mat_steel_bare",
+   "mat_timber"
+  ],
+  "origin": "cell centre, deck at y = 0",
+  "sockets": "sound at +Z, broken off at about z = -0.3; gap to the next broken span (turned 180) is 3.4 m: too far to walk, a jump or grapple",
+  "yaw": 215,
+  "min": [
+   -1.82,
+   -1.9,
+   -0.95
+  ],
+  "max": [
+   1.82,
+   1.05,
+   2.02
+  ],
+  "nodes": [
+   "bridge_broken"
+  ]
+ },
+ "bridge_span": {
+  "use": "Timber-decked girder bridge, 4 x 3 m, wire rails on steel posts.",
+  "size": [
+   3.06,
+   1.74,
+   4.04
+  ],
+  "tris": 3172,
+  "materials": [
+   "mat_hazard",
+   "mat_rust",
+   "mat_steel_bare",
+   "mat_timber"
+  ],
+  "origin": "cell centre, deck at y = 0",
+  "sockets": "3 m wide; joins bridge_span end to end at the cell edge",
+  "yaw": 215,
+  "min": [
+   -1.53,
+   -0.64,
+   -2.02
+  ],
+  "max": [
+   1.53,
+   1.1,
+   2.02
+  ],
+  "nodes": [
+   "bridge_span"
+  ]
+ },
+ "catwalk_corner": {
+  "use": "Quarter turn, open at -Z and +X.",
+  "size": [
+   3.0,
+   1.28,
+   3.0
+  ],
+  "tris": 1676,
+  "materials": [
+   "mat_grating",
+   "mat_hazard",
+   "mat_steel_bare",
+   "mat_steel_painted_teal"
+  ],
+  "origin": "cell centre, deck at y = 0: place at any height",
+  "sockets": "deck 2 m wide, rails 1.1 m; ends meet at the cell edge",
+  "yaw": 205,
+  "min": [
+   -1.0,
+   -0.16,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   1.12,
+   1.0
+  ],
+  "nodes": [
+   "catwalk_corner"
+  ]
+ },
+ "catwalk_end": {
+  "use": "Dead end platform: open at -Z, railed on three sides.",
+  "size": [
+   2.0,
+   1.28,
+   3.0
+  ],
+  "tris": 1282,
+  "materials": [
+   "mat_grating",
+   "mat_hazard",
+   "mat_steel_bare",
+   "mat_steel_painted_teal"
+  ],
+  "origin": "cell centre, deck at y = 0: place at any height",
+  "sockets": "deck 2 m wide, rails 1.1 m; ends meet at the cell edge",
+  "yaw": 205,
+  "min": [
+   -1.0,
+   -0.16,
+   -2.0
+  ],
+  "max": [
+   1.0,
+   1.12,
+   1.0
+  ],
+  "nodes": [
+   "catwalk_end"
+  ]
+ },
+ "catwalk_stairs": {
+  "use": "Open steel stair, one storey, with a landing at the top. Use between floors or catwalk levels.",
+  "size": [
+   2.0,
+   5.37,
+   8.12
+  ],
+  "tris": 2936,
+  "materials": [
+   "mat_grating",
+   "mat_hazard",
+   "mat_steel_bare",
+   "mat_steel_painted_teal"
+  ],
+  "origin": "centre of the lower cell at the lower deck; climbs 4 m toward -Z over two cells",
+  "sockets": "foot at z = +2, head at z = -6; collision is a 33.7 degree ramp",
+  "yaw": 205,
+  "min": [
+   -1.0,
+   -0.25,
+   -6.0
+  ],
+  "max": [
+   1.0,
+   5.12,
+   2.12
+  ],
+  "nodes": [
+   "catwalk_stairs"
+  ]
+ },
+ "catwalk_straight": {
+  "use": "Grating walkway along Z with rails both sides.",
+  "size": [
+   2.0,
+   1.28,
+   4.0
+  ],
+  "tris": 1356,
+  "materials": [
+   "mat_grating",
+   "mat_hazard",
+   "mat_steel_bare",
+   "mat_steel_painted_teal"
+  ],
+  "origin": "cell centre, deck at y = 0: place at any height",
+  "sockets": "deck 2 m wide, rails 1.1 m; ends meet at the cell edge",
+  "yaw": 205,
+  "min": [
+   -1.0,
+   -0.16,
+   -2.0
+  ],
+  "max": [
+   1.0,
+   1.12,
+   2.0
+  ],
+  "nodes": [
+   "catwalk_straight"
+  ]
+ },
+ "catwalk_straight_open": {
+  "use": "Straight walkway, rail on the -X side only: against a wall, or for a jump.",
+  "size": [
+   2.0,
+   1.28,
+   4.0
+  ],
+  "tris": 1142,
+  "materials": [
+   "mat_grating",
+   "mat_hazard",
+   "mat_steel_bare",
+   "mat_steel_painted_teal"
+  ],
+  "origin": "cell centre, deck at y = 0: place at any height",
+  "sockets": "deck 2 m wide, rails 1.1 m; ends meet at the cell edge",
+  "yaw": 205,
+  "min": [
+   -1.0,
+   -0.16,
+   -2.0
+  ],
+  "max": [
+   1.0,
+   1.12,
+   2.0
+  ],
+  "nodes": [
+   "catwalk_straight_open"
+  ]
+ },
+ "catwalk_t": {
+  "use": "T junction: open at -Z, +Z and +X.",
+  "size": [
+   3.0,
+   1.28,
+   4.0
+  ],
+  "tris": 1898,
+  "materials": [
+   "mat_grating",
+   "mat_hazard",
+   "mat_steel_bare",
+   "mat_steel_painted_teal"
+  ],
+  "origin": "cell centre, deck at y = 0: place at any height",
+  "sockets": "deck 2 m wide, rails 1.1 m; ends meet at the cell edge",
+  "yaw": 205,
+  "min": [
+   -1.0,
+   -0.16,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   1.12,
+   2.0
+  ],
+  "nodes": [
+   "catwalk_t"
+  ]
+ },
  "ceiling_light": {
   "use": "Cast ceiling with a recessed strip-light trough. Node `tube` is the emissive part: hide it or swap its material to kill the light.",
   "size": [
@@ -649,6 +924,483 @@
   ],
   "nodes": [
    "ladder_head"
+  ]
+ },
+ "lift_cage": {
+  "use": "Pit cage for the shaft: tread floor, lattice sides, bell-top, control box. Floor is one moving body: parent the player or use an AnimatableBody.",
+  "size": [
+   2.93,
+   3.54,
+   2.8
+  ],
+  "tris": 2808,
+  "materials": [
+   "mat_brass",
+   "mat_emissive_warm",
+   "mat_hazard",
+   "mat_steel_bare",
+   "mat_steel_painted_grey",
+   "mat_steel_painted_red",
+   "mat_steel_painted_teal",
+   "mat_steel_tread"
+  ],
+  "origin": "floor centre of the cage",
+  "sockets": "2.8 x 2.8 m, 2.6 m clear; open at -Z and +Z: add lift_gate at z = -1.4 and +1.4; markers `light`, `lever`; rope eye at 3.35 m",
+  "yaw": 25,
+  "min": [
+   -1.47,
+   -0.11,
+   -1.4
+  ],
+  "max": [
+   1.47,
+   3.43,
+   1.4
+  ],
+  "nodes": [
+   "lift_cage",
+   "lamp",
+   "light",
+   "lever"
+  ]
+ },
+ "lift_gate": {
+  "use": "Sliding lattice gate, 2.6 x 2.1 m, in its own frame.",
+  "size": [
+   2.8,
+   2.72,
+   0.16
+  ],
+  "tris": 1016,
+  "materials": [
+   "mat_brass",
+   "mat_hazard",
+   "mat_steel_bare"
+  ],
+  "origin": "floor centre of the opening",
+  "sockets": "fits lift_cage ends and wall_doorway_big; node `gate` slides up 2.1 m or sideways 2.5 m",
+  "yaw": 25,
+  "min": [
+   -1.4,
+   0.0,
+   -0.08
+  ],
+  "max": [
+   1.4,
+   2.72,
+   0.08
+  ],
+  "nodes": [
+   "lift_gate",
+   "gate"
+  ]
+ },
+ "mine_set_broken": {
+  "use": "Failed timber set: one leg snapped, cap hanging. Duck under or go round; blocks half the tunnel.",
+  "size": [
+   3.98,
+   3.14,
+   1.69
+  ],
+  "tris": 917,
+  "materials": [
+   "mat_rock",
+   "mat_timber"
+  ],
+  "origin": "floor centre of the set, across the tunnel",
+  "sockets": "clear 2.8 x 2.75 m; use at z = -1 and +1 of a tunnel cell",
+  "yaw": 25,
+  "min": [
+   -1.63,
+   -0.07,
+   -0.85
+  ],
+  "max": [
+   2.35,
+   3.07,
+   0.84
+  ],
+  "nodes": [
+   "mine_set_broken"
+  ]
+ },
+ "mine_set_steel": {
+  "use": "Rolled steel arch set with fish-plates, for the deeper, richer drives.",
+  "size": [
+   3.22,
+   3.0,
+   2.0
+  ],
+  "tris": 1152,
+  "materials": [
+   "mat_rust",
+   "mat_steel_bare"
+  ],
+  "origin": "floor centre of the set, across the tunnel",
+  "sockets": "clear 2.8 x 2.75 m; use at z = -1 and +1 of a tunnel cell",
+  "yaw": 25,
+  "min": [
+   -1.61,
+   0.0,
+   -1.0
+  ],
+  "max": [
+   1.61,
+   3.0,
+   1.0
+  ],
+  "nodes": [
+   "mine_set_steel"
+  ]
+ },
+ "mine_set_timber": {
+  "use": "Timber pit-prop set: two raked legs, cap, wedges, lagging boards behind.",
+  "size": [
+   3.4,
+   3.12,
+   1.71
+  ],
+  "tris": 960,
+  "materials": [
+   "mat_rust",
+   "mat_timber"
+  ],
+  "origin": "floor centre of the set, across the tunnel",
+  "sockets": "clear 2.8 x 2.75 m; use at z = -1 and +1 of a tunnel cell",
+  "yaw": 25,
+  "min": [
+   -1.7,
+   -0.03,
+   -0.89
+  ],
+  "max": [
+   1.7,
+   3.09,
+   0.83
+  ],
+  "nodes": [
+   "mine_set_timber"
+  ]
+ },
+ "mine_tunnel_corner": {
+  "use": "Rock tunnel quarter turn: open at -Z and +X.",
+  "size": [
+   4.0,
+   4.0,
+   4.0
+  ],
+  "tris": 596,
+  "materials": [
+   "mat_rock"
+  ],
+  "origin": "cell centre",
+  "sockets": "open ends: rough arch 3.4 m wide, 3.1 m high; timber or steel sets fit every 2 m",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.15,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   3.85,
+   2.0
+  ],
+  "nodes": [
+   "mine_tunnel_corner"
+  ]
+ },
+ "mine_tunnel_cross": {
+  "use": "Rock tunnel crossing.",
+  "size": [
+   4.0,
+   4.0,
+   4.0
+  ],
+  "tris": 458,
+  "materials": [
+   "mat_rock"
+  ],
+  "origin": "cell centre",
+  "sockets": "open ends: rough arch 3.4 m wide, 3.1 m high; timber or steel sets fit every 2 m",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.15,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   3.85,
+   2.0
+  ],
+  "nodes": [
+   "mine_tunnel_cross"
+  ]
+ },
+ "mine_tunnel_end": {
+  "use": "Rock tunnel working face: open at -Z only.",
+  "size": [
+   4.0,
+   4.0,
+   4.0
+  ],
+  "tris": 610,
+  "materials": [
+   "mat_rock"
+  ],
+  "origin": "cell centre",
+  "sockets": "open ends: rough arch 3.4 m wide, 3.1 m high; timber or steel sets fit every 2 m",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.15,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   3.85,
+   2.0
+  ],
+  "nodes": [
+   "mine_tunnel_end"
+  ]
+ },
+ "mine_tunnel_straight": {
+  "use": "Rock tunnel, 4 m run.",
+  "size": [
+   4.0,
+   4.0,
+   4.0
+  ],
+  "tris": 588,
+  "materials": [
+   "mat_rock"
+  ],
+  "origin": "cell centre",
+  "sockets": "open ends: rough arch 3.4 m wide, 3.1 m high; timber or steel sets fit every 2 m",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.15,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   3.85,
+   2.0
+  ],
+  "nodes": [
+   "mine_tunnel_straight"
+  ]
+ },
+ "mine_tunnel_t": {
+  "use": "Rock tunnel T: open at -Z, +Z and +X.",
+  "size": [
+   4.0,
+   4.0,
+   4.0
+  ],
+  "tris": 506,
+  "materials": [
+   "mat_rock"
+  ],
+  "origin": "cell centre",
+  "sockets": "open ends: rough arch 3.4 m wide, 3.1 m high; timber or steel sets fit every 2 m",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.15,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   3.85,
+   2.0
+  ],
+  "nodes": [
+   "mine_tunnel_t"
+  ]
+ },
+ "pillar": {
+  "use": "Cast square column, 0.7 m, with steel collars and hazard paint. Hides a player.",
+  "size": [
+   0.82,
+   4.0,
+   0.82
+  ],
+  "tris": 1076,
+  "materials": [
+   "mat_concrete",
+   "mat_hazard",
+   "mat_steel_bare"
+  ],
+  "origin": "floor centre",
+  "sockets": "4 m high; put on cell corners or centres",
+  "yaw": 30,
+  "min": [
+   -0.41,
+   0.0,
+   -0.41
+  ],
+  "max": [
+   0.41,
+   4.0,
+   0.41
+  ],
+  "nodes": [
+   "pillar"
+  ]
+ },
+ "pillar_steel": {
+  "use": "Riveted I-section stanchion, 0.34 m, teal.",
+  "size": [
+   0.56,
+   4.0,
+   0.5
+  ],
+  "tris": 916,
+  "materials": [
+   "mat_steel_bare",
+   "mat_steel_painted_teal"
+  ],
+  "origin": "floor centre",
+  "sockets": "4 m high",
+  "yaw": 30,
+  "min": [
+   -0.28,
+   0.0,
+   -0.25
+  ],
+  "max": [
+   0.28,
+   4.0,
+   0.25
+  ],
+  "nodes": [
+   "pillar_steel"
+  ]
+ },
+ "rail_buffer": {
+  "use": "Buffer stop: raked timbers, hazard beam and two rubber heads.",
+  "size": [
+   1.4,
+   1.03,
+   2.0
+  ],
+  "tris": 1008,
+  "materials": [
+   "mat_hazard",
+   "mat_rubber",
+   "mat_rust",
+   "mat_steel_bare",
+   "mat_timber"
+  ],
+  "origin": "floor centre, track arrives from +Z",
+  "sockets": "place where the rail ends",
+  "yaw": 30,
+  "min": [
+   -0.7,
+   -0.03,
+   -1.0
+  ],
+  "max": [
+   0.7,
+   1.0,
+   1.0
+  ],
+  "nodes": [
+   "rail_buffer"
+  ]
+ },
+ "rail_curve": {
+  "use": "Tight quarter turn in one cell.",
+  "size": [
+   2.57,
+   0.16,
+   2.55
+  ],
+  "tris": 1130,
+  "materials": [
+   "mat_rust",
+   "mat_steel_bare",
+   "mat_timber"
+  ],
+  "origin": "cell centre, on the floor",
+  "sockets": "gauge 0.76 m; rail top 0.13 m; no collision, walk straight over it; joins the -Z edge to the +X edge, radius 2 m",
+  "yaw": 30,
+  "min": [
+   -0.56,
+   -0.03,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   0.13,
+   0.55
+  ],
+  "nodes": [
+   "rail_curve"
+  ]
+ },
+ "rail_curve_wide": {
+  "use": "Easy quarter turn over 2 x 2 cells, for runaway minecarts.",
+  "size": [
+   6.59,
+   0.16,
+   6.65
+  ],
+  "tris": 2740,
+  "materials": [
+   "mat_rust",
+   "mat_steel_bare",
+   "mat_timber"
+  ],
+  "origin": "centre of the first cell; covers 2 x 2 cells toward -Z and +X",
+  "sockets": "gauge 0.76 m; rail top 0.13 m; no collision, walk straight over it; enters at the +Z edge of its own cell, leaves by the +X edge of the cell one along, one ahead; radius 6 m",
+  "yaw": 30,
+  "min": [
+   -0.59,
+   -0.03,
+   -4.65
+  ],
+  "max": [
+   6.0,
+   0.13,
+   2.0
+  ],
+  "nodes": [
+   "rail_curve_wide"
+  ]
+ },
+ "rail_straight": {
+  "use": "Mine rail on timber sleepers, 4 m along Z.",
+  "size": [
+   1.33,
+   0.16,
+   4.0
+  ],
+  "tris": 908,
+  "materials": [
+   "mat_rust",
+   "mat_steel_bare",
+   "mat_timber"
+  ],
+  "origin": "cell centre, on the floor",
+  "sockets": "gauge 0.76 m; rail top 0.13 m; no collision, walk straight over it",
+  "yaw": 30,
+  "min": [
+   -0.66,
+   -0.03,
+   -2.0
+  ],
+  "max": [
+   0.66,
+   0.13,
+   2.0
+  ],
+  "nodes": [
+   "rail_straight"
   ]
  },
  "vent_duct_corner": {
