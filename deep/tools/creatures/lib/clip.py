@@ -35,7 +35,7 @@ class Clips:
         write_action(self.rig, name, poses)
         self.poses[name] = poses
         self.meta[name] = dict(length=round(n / FPS, 3), **({"loop": True} if loop else {}), **meta)
-        print(f"  {name:9s} {n / FPS:.2f}s  lowest {min(lows) * 100:+.1f} .. {max(lows) * 100:+.1f} cm", flush=True)
+        print(f"  {name:9s} {n / FPS:.2f}s  lowest {min(lows) * 100:+.1f} .. {max(lows) * 100:+.1f} cm  (lowest at {np.argmin(lows) / FPS:.2f} s)", flush=True)
 
     def write(self, path, **extra):
         path.write_text(json.dumps({**self.meta, **extra}, indent=1) + "\n")

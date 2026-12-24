@@ -5,7 +5,7 @@ import numpy as np
 import bpy
 from . import look
 
-MASKS = ("cav", "blood", "grime", "glow")
+MASKS = ("cav", "blood", "grime", "glow", "flush", "stubble")
 
 
 def tri_edges(q):
@@ -398,6 +398,7 @@ def bake(low, highs, hi_mat, size, outdir, tag, extrude=0.006, emission=True, on
     low.select_set(True)
     bpy.context.view_layer.objects.active = low
     out = {}
+    again = []
     for ch in only or ("normal", "albedo", "orm") + (("emit",) if emission else ()):
         im = bpy.data.images.new(f"{tag}_{ch}", size, size, float_buffer=True, alpha=False)
         im.colorspace_settings.name = "Non-Color"
@@ -405,10 +406,25 @@ def bake(low, highs, hi_mat, size, outdir, tag, extrude=0.006, emission=True, on
         tex.image = im
         look.use(hi_mat, "preview" if ch == "normal" else ch)
         sc.cycles.samples = 6
-        bpy.ops.object.bake(type="NORMAL" if ch == "normal" else "EMIT", use_clear=False)
-        px = np.empty(size * size * 4, np.float32)
-        im.pixels.foreach_get(px)
-        out[ch] = px.reshape(size, size, 4)[..., :3].copy()
+        def shot(ext):
+            sc.render.bake.cage_extrusion, sc.render.bake.max_ray_distance = ext, ext * 4
+            bpy.ops.object.bake(type="NORMAL" if ch == "normal" else "EMIT", use_clear=False)
+            px = np.empty(size * size * 4, np.float32)
+            im.pixels.foreach_get(px)
+            return px.reshape(size, size, 4)[..., :3].copy()
+        px = shot(extrude)
+        # Rays that started under the surface see nothing: fill those from a wider cage.
+        gone = px.sum(-1) < (.05 if ch == "normal" else 1e-5)
+        if ch != "emit" and gone.any():
+            wide = shot(extrude * 4)
+            px[gone] = wide[gone]
+            ch == "normal" and print(f"  {gone.mean():.1%} of texels needed the wide cage")
+            if ch == "normal":
+                again = gone
+        elif ch == "emit" and len(again):
+            wide = shot(extrude * 4)
+            px[again] = wide[again]
+        out[ch] = px
         bpy.data.images.remove(im)
         print(f"  baked {tag} {ch}", flush=True)
     look.use(hi_mat, "preview")
