@@ -1,0 +1,90 @@
+{
+ "id": "tully",
+ "fps": 30,
+ "height": 1.2,
+ "radius": 0.34,
+ "head_bone": "head",
+ "clips": {
+  "idle": {
+   "length": 4.0,
+   "loop": true
+  },
+  "idle_look": {
+   "length": 5.0,
+   "loop": true
+  },
+  "walk": {
+   "length": 0.9,
+   "loop": true,
+   "step_l": 0.0,
+   "step_r": 0.45,
+   "speed": 0.667
+  },
+  "run": {
+   "length": 0.5667,
+   "loop": true,
+   "step_l": 0.0,
+   "step_r": 0.2833,
+   "speed": 2.273
+  },
+  "talk_a": {
+   "length": 3.0,
+   "loop": true
+  },
+  "talk_b": {
+   "length": 3.0,
+   "loop": true
+  },
+  "point": {
+   "length": 1.6,
+   "loop": false,
+   "extended": 0.42
+  },
+  "work": {
+   "length": 4.0,
+   "loop": true,
+   "spark_on": 0.5,
+   "spark_off": 3.2
+  },
+  "startled": {
+   "length": 1.2,
+   "loop": false,
+   "peak": 0.12
+  },
+  "sad": {
+   "length": 4.0,
+   "loop": true
+  },
+  "brave_pose": {
+   "length": 2.4,
+   "loop": false,
+   "planted": 0.5
+  },
+  "hit": {
+   "length": 0.5,
+   "loop": false
+  },
+  "down": {
+   "length": 1.5,
+   "loop": false,
+   "land": 0.62
+  },
+  "revive": {
+   "length": 2.2,
+   "loop": false,
+   "eye_open": 0.45,
+   "stand": 1.75
+  },
+  "sit": {
+   "length": 4.0,
+   "loop": true
+  }
+ },
+ "nodes": {
+  "eye_light": "eye",
+  "torch_tip": "forearm_l",
+  "chest": "torso"
+ },
+ "seat_height": 0.26,
+ "tris": 21866
+}

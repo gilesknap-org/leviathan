@@ -10,7 +10,7 @@ from anim import Clip, Hand, V, bump, ringing, wave, tr, pose, padd, pmix
 ID = 'fp_breacher'
 T = Matrix.Translation
 LEFT = Matrix(((0, 0, -1), (-1, 0, 0), (0, 1, 0))).to_4x4()
-HOLD = T((.150, .345, -.182)) @ rot(2.5, -5, 7.5)
+HOLD = T((.168, .398, -.222)) @ rot(2.5, -4, 4)
 BX, BZ, BY = .0178, .064, .086      # bore offset, height, breech face
 HINGE = T((0, .076, .016))
 BONES = {
@@ -41,7 +41,7 @@ def shell(k, bone, x):
 def model(k):
     # -- frame
     body = [(-.050, .036), (-.034, .012), (.060, .004), (.074, .003), (.0855, .010), (.0855, .080), (.070, .0895), (-.004, .0895), (-.030, .076), (-.050, .052)]
-    f = k.prism(body, -.0320, .0320, 'dark', bevel=0)
+    f = k.prism(body, -.0320, .0320, 'redmine', bevel=0)
     top = k.box((0, .02, .098), (.024, .070, .018), 'dark', bevel=0)
     k.cut(f, top)
     k.bevel(f, .0036, 2)

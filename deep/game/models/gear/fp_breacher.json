@@ -1,0 +1,64 @@
+{
+ "id": "fp_breacher",
+ "fps": 30,
+ "clips": {
+  "idle": {
+   "length": 4.0,
+   "loop": true
+  },
+  "fire": {
+   "length": 0.5667,
+   "loop": false,
+   "recoil_peak": 0.036,
+   "recoil_end": 0.46
+  },
+  "fire_b": {
+   "length": 0.5667,
+   "loop": false,
+   "recoil_peak": 0.036,
+   "recoil_end": 0.46
+  },
+  "fire_empty": {
+   "length": 0.4,
+   "loop": false,
+   "click": 0.05
+  },
+  "reload": {
+   "length": 1.9333,
+   "loop": false,
+   "open": 0.29,
+   "eject": 0.32,
+   "insert": 1.185,
+   "close": 1.465,
+   "ready": 1.62
+  },
+  "draw": {
+   "length": 0.6,
+   "loop": false,
+   "ready": 0.46
+  },
+  "holster": {
+   "length": 0.4,
+   "loop": false
+  },
+  "sprint": {
+   "length": 0.6667,
+   "loop": true
+  },
+  "inspect": {
+   "length": 3.4,
+   "loop": false
+  },
+  "melee": {
+   "length": 0.6667,
+   "loop": false,
+   "contact": 0.22
+  }
+ },
+ "nodes": {
+  "muzzle": "barrels",
+  "eject": "barrels"
+ },
+ "magazine": 2,
+ "tris": 27191
+}

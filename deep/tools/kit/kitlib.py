@@ -47,6 +47,8 @@ MATERIALS = {
     "mat_membrane": ((202, 140, 132), 0, .25, {"alpha": .72, "two": True}),
     "mat_cartilage": ((206, 206, 200), 0, .35, {}),
     "mat_thread_glow": ((150, 226, 232), 0, .4, {"emit": (90, 210, 226), "strength": 2.5}),
+    "mat_papers": ((216, 204, 176), 0, .85, {}),
+    "mat_crystal": ((166, 190, 214), 0, .15, {}),
     "mat_glass": ((168, 184, 180), 0, .08, {"alpha": .16}),
     "mat_emissive_warm": ((255, 226, 176), 0, .4, {"emit": (255, 206, 138), "strength": 6}),
     "mat_emissive_cold": ((214, 238, 255), 0, .4, {"emit": (190, 226, 255), "strength": 6}),

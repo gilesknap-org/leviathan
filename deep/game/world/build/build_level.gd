@@ -463,7 +463,8 @@ func _links(top: Node, stage: Node3D) -> void:
 		if out.dot(mid - edges[key][2]) < 0.0:
 			out = -out
 		var over := mid + out * 1.15 + Vector3.UP * 0.9
-		if space.intersect_ray(PhysicsRayQueryParameters3D.create(mid + Vector3.UP * 0.9, over, 1)):
+		# Low as well as high: the mesh floats up to 0.2 m over the deck, enough for one ray to clear a handrail
+		if [0.4, 0.9].any(func(h: float) -> bool: return not space.intersect_ray(PhysicsRayQueryParameters3D.create(mid + Vector3.UP * h, mid + out * 1.15 + Vector3.UP * h, 1)).is_empty()):
 			continue
 		var down := space.intersect_ray(PhysicsRayQueryParameters3D.create(over, over - Vector3.UP * 6.4, 1))
 		if not down or mid.y - down.position.y < 0.7:
