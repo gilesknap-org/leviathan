@@ -13,7 +13,7 @@ func _use(_player: Player) -> void:
 	CisternSound.once("fork", self, 2.0, 8.0)
 	wall.ring()
 	await get_tree().create_timer(2.8, false).timeout
-	if CisternPuzzle.built("cards") and not Game.flag(&"puzzle_cards"):
+	if not Game.flag(&"puzzle_cards"):
 		# It hears, but one note is not a word yet
 		wall.ring()
 		Game.set_objective("Read Vance's word cards")

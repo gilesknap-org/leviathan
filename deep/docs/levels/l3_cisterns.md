@@ -28,7 +28,7 @@ wall opens: **the Eye**, 25 m across. `cs_eye`. Title card LEVIATHAN, set the fl
 # As built
 
 Built by `build.sh level l3_cisterns` from `layout.py` (caves, water, views), `camps.py` (everything placed by hand),
-`props.py` (Vance's things), `play.py` (zones, fights, finds, words, scenes). Metres; the bell stands at the origin,
+`props.py` (Vance's things), `groves.py` (sets that keep any place from being bare), `play.py` (zones, fights, finds, words, scenes). Metres; the bell stands at the origin,
 south is +z. Pool levels are means; every pool moves ±1.25 m on 36 s.
 
 ## Map
@@ -81,7 +81,16 @@ glow over the upper pool. Warm light means Vance everywhere until the passage, w
 | Upper gallery | 3 waves, a stalker last | round a pool, two pale arches for cover, two ways in |
 | Black lake | 74 s stand | five small waves come for you; far more only run past. It ends by itself |
 
+Stalkers and wardens keep their own ground: they hear nothing outside it and give up on whoever leaves it. The camp is
+always safe from the terrace's warden. Those that come in waves do the opposite: whoever loses you comes looking again
+(`cistern_ground.gd`).
+
 Entering a new place is quiet: silence or calm music, no attackers in view for the first seconds.
+
+## Tests
+
+`test/walk.gd` tries each way with swimming, tides and the grapple; `test/run.gd` has a bot play from the wreck to the exit by the
+choir with keys and mouse (`calm=1` cannot be hurt; `from=`, `to=`, `skill=`, `seed=`).
 
 ## Secrets, easiest first
 
@@ -95,15 +104,16 @@ Entering a new place is quiet: silence or calm music, no attackers in view for t
 
 **Kit's kite** (`keep_kite`) came down the fall and lodged on the spire inside the light; its tail of bows can be made out
 from the shore. **The photograph of the crew** (`keep_photo`) stands where Vance first slept, behind the low door.
-Space is reserved for two quiet puzzles (docs/PUZZLES.md): `cards` in the room north of the laboratory, 8 x 6 x 4, on the
-main route (the wall opens only once `puzzle_cards` is set, but only if the scene exists), and `locks`, 16 x 12 x 9, off the
-top of the drowned stair. `cistern_puzzle.gd` brings each scene in by itself when `res://puzzles/<id>/<id>.tscn` arrives.
+Two quiet puzzles (docs/PUZZLES.md) have their places through `puzzle()`: `cards`, in the room north of the laboratory, on
+the main route: the first stroke of the fork rings and nothing opens, the cards say what to say, the second stroke opens the
+wall. `locks`, optional, in Station Nine's old sluice house off the top of the drowned stair; its door is shut until the
+drowned men are dealt with. Until the scenes exist each is a lamplit room with a switch.
 
 ## Staging
 
 `cs_lab`: her hand, her, what she listened to, then the wall by itself; `lab_07` plays from the wall as a positional
 sound with no radio on it. Striking the fork parts the membrane. `cs_eye`: black water; a slit; then the lids open over
-five seconds and nine seconds pass before the first word. After the title card she breathes out: a drawn-in hush, then the air
+five seconds and nine seconds pass before the first word. She blinks once, slowly, and the title stands in the dark of it. Then she breathes out: a drawn-in hush, then the air
 of the whole cavern goes up, with stones, caps, spray and Marlow, into white, and the level ends (Topside is next). 24 m globe radius, some 27 m between the lids. If
 `models/setpieces/eye.glb` arrives with an `open` clip it is used instead of the built Eye.
 
@@ -113,9 +123,9 @@ of the whole cavern goes up, with stones, caps, spray and Marlow, into white, an
 (The wreck, dip, passage and lake show none.)
 
 **Objectives:** Find a way up from the water. Reach Vance's laboratory, above the pools. Take her tuning fork. Strike
-the fork at the wall. Read Vance's word cards (only if the card puzzle is unsolved). Follow the passage.
+the fork at the wall. Read Vance's word cards (only if the card puzzle is unsolved by then). Follow the passage.
 
-**Prompts and items:** Strike the tuning fork (twice: the wall, the pipe). Tuning fork (item).
+**Prompts and items:** Something is still moving in the water (the sluice door, locked). Strike the tuning fork (twice: the wall, the pipe). Tuning fork (item).
 Kit's kite, Photograph of the crew (keepsakes).
 
 **Secrets:** The low door. Above high water. Inside the light. A fifth below. Facing the wall.

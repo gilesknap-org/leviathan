@@ -3,6 +3,7 @@ import math
 
 import numpy as np
 
+import groves
 import kit
 import props
 from solids import Mesh, euler, yaw_matrix
@@ -34,6 +35,7 @@ def local(x, z, yaw, dx, dz):
 
 def dress(L):
     wreck(L); pools(L); boat_camp(L); lance_camp(L); choir(L); terrace(L); ribs(L); gallery(L); laboratory(L); passage(L); puzzle_rooms(L)
+    groves.everywhere(L)
 
 
 def glow(L, x, y, z, reach=9.0, energy=1.6, color="2fa8ff", kind="bio", fog=.10):
@@ -69,6 +71,8 @@ def pools(L):
 def boat_camp(L):
     """The one place down here somebody made a home of. Boat, stove, bed, washing, and a festoon over it all."""
     y = 17.9
+    groves.deck(L, 3.5, y, -48.0, 2)
+    L.set(groves.bed, 6.9, y, -42.0, -60, ground=True, color="35d8d0", tall=False); L.piece("plant_pots", -4.4, y, -47.5, 80); L.piece("cable_reel", -3.4, y, -42.7, 30); L.piece("tarp_hanging", 8.6, y + 2.1, -50.4, -70, collide=False)
     L.piece("vance_boat", -2.6, y, -45.6, 32, tilt=(0, 3))
     bx, bz = local(-2.6, -45.6, 32, 0, -1.5); L.light("fill", bx, y + 1.25, bz, energy=1.6, reach=6, color="ffb066", fog=.1)
     put(L, props.canopy(), 6.0, y, -48.0, 8, name="Canopy")
@@ -94,11 +98,12 @@ def boat_camp(L):
 
 
 def puzzle_rooms(L):
-    """Both stay furnished lightly: the puzzles bring what they need (cistern_puzzle.gd)."""
-    L.node("CisternPuzzle", (23, 33.4, 20.6), 0, name="PuzzleCards", id="cards")
-    lantern(L, 20.0, 35.9, 19.6, energy=2.6, reach=9, cord=1.4); glow(L, 23, 35.5, 15, 7, .6, "ffb066")
-    L.node("CisternPuzzle", (-49.3, 11.2, -26.5), 90, name="PuzzleLocks", id="locks")
-    lantern(L, -50.6, 11.22, -29.4, energy=2.6, reach=10); glow(L, -58, 15, -22, 13, 2.2, "2f9fff"); glow(L, -57, 16, -31, 13, 2.2, "35d8d0")
+    L.puzzle("cards", 23, 33.4, 18.0, 0, after=["GalleryFight"])
+    # Station Nine's old sluice house, shut until the stair is quiet
+    L.fill_box((-50.1, 10.4, -33.5), (-49.4, 16.8, -23.6))
+    L.puzzle("locks", -50.5, 11.2, -28.5, 90, after=["Drowned"], lamp=False); L.light("caged", -49.15, 14.05, -27.0, color="ffc04a", energy=2.6, reach=7); L.piece("wall_door", -48.0, 11.2, -28.5, 90)
+    L.door(-50.0, -28.5, "z", y=11.2, leaf="door_bulkhead", name="SluiceDoor", needs_flag="l3_stair_quiet", locked_text="Something is still moving in the water")
+    glow(L, -46.4, 13.6, -25.2, 7, 1.4, "35d8d0")
 
 
 def lance_camp(L):
@@ -122,6 +127,9 @@ def choir(L):
     put(L, props.horn(), 45.8, y - .02, 2.2, 40, name="Horn"); L.piece("tape_recorder", 44.7, y + .53, 1.0, 280, scale=.9, collide=False); L.piece("bench", 44.7, y + .06, .9, 100); L.piece("mug", 44.8, y + .53, .2, 0, collide=False)
     lantern(L, 44.6, y + .53, 1.7, energy=1.7, reach=6.5)
     put(L, props.forks(), 58.0, 6.22, -22.1, 40, name="Forks"); L.piece("crate_wood", 60.4, 6.2, -22.0, 30); lantern(L, 60.4, 7.1, -22.0, energy=1.6, reach=6)
+    for x, y, z, w in ((46.9, 5.2, -13.6, -80), (40.2, 8.2, -23.4, 20), (27.0, 6.4, -13.0, 95), (29.9, 9.6, -21.4, -70)): L.set(groves.sample_stop, x, y, z, w, ground=True)
+    for x, y, z in ((43.7, 8.6, -14.6), (41.2, 10.6, -22.4), (28.2, 9.8, -13.2), (29.4, 12.0, -21.0)): glow(L, x, y, z, 7.5, 2.6, "6fd0ff", fog=.35)
+    L.set(groves.bed, 48.0, 5.0, -10.4, -110, ground=True, color="35ffb0", tall=False); L.set(groves.seam, 26.2, 5.8, -9.8, 90, ground=True)
     for i, x in enumerate((32.6, 37.4, 42.2)): L.piece("pale_arch", x, 2.0, 4, 90, scale=(1.38, 1.22, 1.0), collide=False)
 
 
@@ -158,6 +166,11 @@ def gallery(L):
 
 def laboratory(L):
     y = 33.4
+    groves.deck(L, 17.4, y, 33.2, 2); groves.deck(L, 27.4, y, 25.6)
+    groves.bunting(L, (14.4, 36.1, 27.4), (23.6, 36.5, 33.6), ("hand", "rings", "breath", "pale", "chart", "hand", "rings")); groves.bunting(L, (20.6, 36.6, 22.6), (28.4, 36.2, 28.8), ("pale", "breath", "rings", "hand", "chart"))
+    for x, z, h, w in ((14.4, 27.4, 0, 70), (28.4, 28.8, 0, 100)): L.piece("jetty_post", x, y + 2.0, z, w)
+    L.set(groves.library, 15.0, y, 28.4, 80); L.piece("tarp_hanging", 25.2, y + 2.1, 24.2, 90, collide=False)
+    L.piece("frond_glow", 25.9, y - .02, 34.2, 30, scale=.6, collide=False); L.piece("growth_medium", 26.2, y + .02, 34.0, 40, collide=False); L.piece("growth_large", 28.6, y + .02, 33.6, 200, scale=.6, collide=False)
     L.piece("vance_desk", 16.6, y, 31.6, 35); L.piece("chair", 17.3, y, 30.6, 40)
     dx, dz = local(16.6, 31.6, 35, .42, -.1); L.light("fill", dx, y + 1.15, dz, energy=2.8, reach=9, color="ffb066", fog=.12, priority=3)
     # Her chart of drift, on its frame, and round it the drawings

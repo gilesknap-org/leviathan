@@ -10,7 +10,7 @@ TO_LAB = "Reach Vance's laboratory, above the pools"
 def fill(L):
     L.settings["level"] = dict(theme="l3", first_objective=WAY_UP, test_loadout=dict(
         weapons=["spanner", "rivet_gun", "breacher", "grapple"], reserve=dict(rivets=48, shells=10), loaded=dict(rivet_gun=12, breacher=2), injectors=2, flares=3))
-    zones(L); hooks(L); wind(L); fights(L); finds(L); keepsakes(L); words(L); laboratory(L); finale(L)
+    zones(L); hooks(L); wind(L); fights(L); grounds(L); finds(L); keepsakes(L); words(L); laboratory(L); finale(L)
 
 
 def zones(L):
@@ -43,6 +43,7 @@ def hooks(L):
     G("HookLight", -1.6, 28.2, 0.9); G("HookWindow", -11.6, 24.2, -3.6); G("HookLedge", -11.4, 30.2, 6.4); G("HookHollow", 11.4, 5.6, -18.6)
     # Swimming and climbing links, for whatever hunts you and for the checker
     for a, b in (((-31, 3.8, 6), (-34, .3, 6)), ((-38.4, .3, 4), (-39.8, 5.6, 2.4)), ((-46, 9.8, -7.4), (-46, 6.4, -10.2)), ((-46, 6.4, -17.6), (-46, 10.2, -19.6))): L.link(a, b, both=True, kind="jump")
+    L.link((-60.2, 8.5, -8.9), (-63.2, 9.9, -7.9), both=True, kind="crawl", enemies=False)
 
 
 def wind(L):
@@ -58,14 +59,14 @@ def fights(L):
     # The threads: two that spit from their holes, each sheltering the other
     E("Threads", (-14, 4.6, -17), (13.4, 17, 3.2), [], [], [("spitter", 21.0, 8.45, -7, 90), ("spitter", -18.3, 12.95, -9, -90)])
     # The stair: drowned men on the bed of the second lock, who wake to feet
-    E("Drowned", (-53, 5.5, -21), (-39.4, 14, -9.2), ["skitter*2"], [(-46.3, 11, -24, 180), (-45.5, 9.4, -6.4, 0), (-54, 6, -11.8, -90)], [("host", -48.5, 6.35, -15.5, 40), ("host", -43.8, 6.35, -11.6, 200), ("host", -46.6, 6.35, -17.0, 100)], trigger=2)
+    E("Drowned", (-53, 5.5, -21), (-39.4, 14, -9.2), ["skitter*2"], [(-46.3, 11, -24, 180), (-45.5, 9.4, -6.4, 0), (-54, 6, -11.8, -90)], [("host", -48.5, 6.35, -15.5, 40), ("host", -43.8, 6.35, -11.6, 200), ("host", -46.6, 6.35, -17.0, 100)], trigger=2, flag_on_complete="l3_stair_quiet")
     for n in L.nodes[-1]["children"]:
         if n["type"] == "Resident": n["dormant"] = True
     # The choir: one that walks the nave, one in the loft. Neither can see
     E("Nave", (27.6, 2, -5), (49, 16, 14), [], [], [("stalker", 41.5, 3.45, 9.0, 60)], trigger=2)
-    E("Loft", (25, 10, -39), (44, 20, -23.6), [], [], [("stalker", 38.5, 11.05, -28.0, 200)], trigger=2)
+    E("LoftFight", (25, 10, -39), (44, 20, -23.6), [], [], [("stalker", 38.5, 11.05, -28.0, 200)], trigger=2)
     route(L, "Nave", "NaveWalk", [(43.5, 3.4, 9.5), (46.2, 3.4, 2.5), (40.5, 3.4, -2.2), (33.8, 3.4, -2.0), (31.2, 3.4, 5.0), (37.5, 3.4, 10.5)])
-    route(L, "Loft", "LoftWalk", [(39.8, 11, -28.0), (39.0, 11, -35.6), (30.0, 11, -34.2), (29.0, 11, -27.6)])
+    route(L, "LoftFight", "LoftWalk", [(39.8, 11, -28.0), (39.0, 11, -35.6), (30.0, 11, -34.2), (29.0, 11, -27.6)])
     # The middle terrace: a pale one keeps it. What comes later hates it more than it hates you
     E("Keeper", (-19, 17, -38), (19, 25, -15), [], [], [("warden", 6.0, 17.85, -33.4, 90)], trigger=2)
     route(L, "Keeper", "KeeperWalk", [(12.5, 17.8, -33.0), (15.6, 17.8, -26.0), (12.5, 17.8, -33.0), (0.5, 17.8, -33.6), (-6.0, 17.8, -28.6), (-9.0, 17.8, -22.0), (-6.0, 17.8, -28.6), (0.5, 17.8, -33.6)])
@@ -75,7 +76,15 @@ def fights(L):
     E("Ribs", (-33, 17, -20), (-15, 32, 24), [], [], [("warden", -28.6, 22.4, -5.5, 180)], trigger=2)
     route(L, "Ribs", "RibWalk", [(-28.6, 22.2, -5.5), (-28.6, 24.4, 4), (-24.2, 27.1, 14.6), (-28.6, 24.4, 4), (-28.6, 22.2, -5.5), (-24.2, 19.7, -16)])
     # The gallery: the hardest ordinary fight of the level, round a pool that opens a hole in its floor
-    E("GalleryFight", (-16, 32.6, 11), (6.0, 40, 32), ["skitter*3", "host*2, skitter", "stalker"], [(-13.5, 31.6, 23.8, -110), (15.5, 33.4, 25.4, 60), (8.5, 33.25, 13.2, 160), (-13, 33.25, 14.5, -120)], next_when_left=1, wave_delay=2.6)
+    E("GalleryFight", (-16, 32.6, 11), (6.0, 40, 32), ["skitter*3", "host*2, skitter", "stalker"], [(-13.5, 31.6, 23.8, -110), (12.8, 33.25, 16.4, 100), (8.5, 33.25, 13.2, 160), (-13, 33.25, 14.5, -120)], next_when_left=1, wave_delay=2.6)
+
+
+def grounds(L):
+    """Who keeps to their own ground, and who comes back to finish it. See cistern_ground.gd."""
+    for zone, lo, hi in (("Nave", (24.4, 1, -26), (66, 20, 16)), ("LoftFight", (23, 9.4, -48), (46, 22, -21)), ("Keeper", (-22, 13, -39.6), (22, 30, -11)), ("Ribs", (-36, 16.4, -26), (-8, 35, 26))):
+        L.node("CisternGround", tuple((a + b) / 2 for a, b in zip(lo, hi)), name=zone + "Ground", zone="@" + zone, size=[b - a for a, b in zip(lo, hi)])
+    for zone in ("ShoreFight", "Drowned", "TerraceFight", "GalleryFight"):
+        L.node("CisternGround", (0, 0, 0), name=zone + "Ground", zone="@" + zone, keep=False)
 
 
 def route(L, zone, name, points):
@@ -90,9 +99,9 @@ def finds(L):
     P = L.pickup
     # On the ways
     P("rivets", -17.4, 5.0, 60.8, 12, name="RivetsWreck"); P("shells", -9.4, 5.0, 60.2, 4, name="ShellsWreck"); P("flare", -9.0, 5.0, 57.6, 2, name="FlaresWreck")
-    P("rivets", 17.5, 2.05, 11.5, 12, name="RivetsShore"); P("injector", -19.4, 2.05, 11.0, 1, name="InjectorShore"); P("rivets", -28.8, 3.65, 5.2, 12, name="RivetsStair"); P("shells", -45.4, 9.6, -6.2, 4, name="ShellsStair", reach=False); P("amber", -36.6, .3, 9.4, 3, name="AmberLock", reach=False)
+    P("rivets", 17.5, 2.05, 11.5, 18, name="RivetsShore"); P("injector", -19.4, 2.05, 11.0, 1, name="InjectorShore"); P("rivets", -28.8, 3.65, 5.2, 12, name="RivetsStair"); P("shells", -45.4, 9.6, -6.2, 4, name="ShellsStair", reach=False); P("amber", -36.6, .3, 9.4, 3, name="AmberLock", reach=False)
     P("rivets", -8.6, 5.25, -13.4, 12, name="RivetsColumn", reach=False); P("amber", 10.4, 10.45, -10.2, 3, name="AmberColumn", reach=False); P("shells", -12.6, 12.95, -1.6, 4, name="ShellsPerch", reach=False); P("amber", -13.2, 12.95, .6, 3, name="AmberPerch", reach=False)
-    P("rivets", 46.4, 3.45, 9.2, 12, name="RivetsNave"); P("flare", 31.4, 3.45, 10.6, 2, name="FlaresNave"); P("injector", 27.7, 5.9, -10.4, 1, name="InjectorChoir"); P("amber", 44.8, 6.6, -17.0, 3, name="AmberChoir"); P("shells", 29.6, 11.05, -35.6, 6, name="ShellsLoft"); P("rivets", 40.6, 11.05, -31.4, 12, name="RivetsLoft")
+    P("rivets", 46.4, 3.45, 9.2, 18, name="RivetsNave"); P("rivets", 42.6, 7.3, -19.6, 12, name="RivetsLow"); P("shells", 28.2, 8.4, -17.2, 2, name="ShellsHigh"); P("flare", 31.4, 3.45, 10.6, 2, name="FlaresNave"); P("injector", 27.7, 5.9, -10.4, 1, name="InjectorChoir"); P("amber", 44.8, 6.6, -17.0, 3, name="AmberChoir"); P("shells", 29.6, 11.05, -35.6, 6, name="ShellsLoft"); P("rivets", 40.6, 11.05, -31.4, 18, name="RivetsLoft")
     P("weapon", -69.0, 10.9, -6.6, name="ArcLance", item="arc_lance", yaw=90, reach=False); P("flare", -67.6, 11.1, -10.4, 2, name="FlaresLance", reach=False); P("amber", -63.8, 9.95, -3.6, 4, name="AmberLance", reach=False); P("rivets", -69.2, 10.85, -7.9, 12, name="RivetsLance", reach=False)
     P("rivets", 9.6, 17.85, -34.0, 18, name="RivetsTerrace"); P("shells", -16.8, 17.85, -27.8, 6, name="ShellsTerrace"); P("injector", 5.2, 14.85, -25.4, 1, name="InjectorPoolBed"); P("amber", 9.2, 14.85, -24.6, 3, name="AmberPoolBed")
     P("injector", 5.6, 17.95, -50.3, 1, name="InjectorCamp"); P("rivets", 1.9, 17.95, -51.0, 18, name="RivetsCamp"); P("shells", 2.6, 17.95, -51.2, 4, name="ShellsCamp"); P("amber", -4.6, 17.95, -44.2, 4, name="AmberCamp")
@@ -141,7 +150,7 @@ def laboratory(L):
     x, y, z = camps.HER; yaw = camps.HER_YAW
     at = lambda dx, up, dz: (lambda q: (q[0], y + up, q[1]))(camps.local(x, z, yaw, dx, dz))
     L.node("CisternFlag", (x - .6, y + 1.4, z - 1.2), name="AtHer", size=[4.4, 2.8, 4.0], flag="l3_at_her")
-    L.node("Pickup", at(-.42, .0, .12), 30, name="Fork", kind="key", item="tuning_fork", title="Tuning fork", flag_on_take="l3_fork", objective_on_take="Strike the fork at the wall", needs_flag="l3_found"); L.mark("fork", x - .8, y, z - 1.4, kind="pickup")
+    L.node("Pickup", at(-.42, .0, .12), 30, name="Fork", kind="key", item="tuning_fork", title="Tuning fork", flag_on_take="l3_fork", objective_on_take="Strike the fork at the wall", needs_flag="l3_found", extra_reach=.8); L.mark("fork", x - .8, y, z - 1.4, kind="pickup")
     L.log("Iri08", *at(-.62, .0, .02), recording="iri_08", yaw=yaw + 30, reach=False)
     wx, wy, wz = camps.WALL
     L.node("CisternStrike", (wx, wy - .7, wz), camps.WALL_YAW, name="Strike", verb="Strike the tuning fork", needs_flag="l3_fork", hold_time=.6, extra_reach=1.0, children=[dict(type="Marker3D", name="UsePoint", pos=(0, 0, .9), yaw=0)])

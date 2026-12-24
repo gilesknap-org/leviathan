@@ -150,11 +150,9 @@ def rock(L):
     L.chamber((30.2, 34.7, 32.2), (2.6, 2.4, 2.2), floor=33.4, rough=0.4, wet=0.3, flesh=0.4)
     L.hall((31.2, 34.6, 34.93), (1.35, 1.9, 0.95), op=FILL, round=0.25, blend=0.35, rough=0.12, wet=0.5, flesh=0.6)      # the wall under her hand
 
-    # Room for the two quiet puzzles (docs/PUZZLES.md): her card room behind the laboratory, and the small locks off the stair
-    L.tunnel([(23, 33.4, 24), (23, 33.4, 20.4)], radius=1.7, wet=0.1)
-    L.hall((23, 35.55, 17.3), (4.5, 2.35, 3.6), round=1.0, rough=0.25, wet=0.1)
-    L.tunnel([(-46.4, 11.2, -25.5), (-50, 11.2, -26.5)], radius=1.8, wet=0.7)
-    L.hall((-55.2, 15.9, -26.5), (6.6, 4.9, 8.5), round=2.2, rough=0.5, wet=0.8, mineral=0.6)
+    # The two quiet puzzles (docs/PUZZLES.md): her card room behind the laboratory, and the small locks off the stair
+    L.tunnel([(23, 33.4, 24), (23, 33.4, 17.8)], radius=1.7, wet=0.1)
+    L.tunnel([(-46.4, 11.2, -25.5), (-49.4, 11.2, -28.4)], radius=1.95, wet=0.7)
 
     # ---- The passage and the black lake
     L.tunnel([(26.5, 33.4, 32.5), (30, 32.6, 40), (28, 30.4, 50), (20.5, 27.6, 58), (15, 25.0, 67), (10, 23.6, 77), (8, 23.2, 86)], radius=2.3, stretch=1.2, rough=0.5, wet=0.8, flesh=0.75)
@@ -209,16 +207,16 @@ def make():
             ((-34, 24, 80), (34, 52, 119), 0.17, (0.8, 2.6)), ((9, 1, -26), (18, 7, -17), 0.5, (0.3, 0.7))):
         L.scatter("kelp", density, lo=lo, hi=hi, scale=size, cluster=0.55, **down)
     L.scatter("stalactite", 0.05, up=(-1, -0.7), scale=(0.6, 2.2), cluster=0.4, far=60)
-    L.scatter("fungus", 0.10, up=(0.3, 1), mask=("wet", 0.5), cluster=0.65, align=0.5)
-    L.scatter("fungus_shelf", 0.06, up=(-0.2, 0.3), mask=("wet", 0.4), cluster=0.6, align=1.0)
-    L.scatter("rock_b", 0.05, up=(0.8, 1), align=0.6, scale=(0.4, 1.3), cluster=0.5)
-    L.scatter("pebbles", 0.2, up=(0.8, 1), align=0.8)
+    L.litter(None, None, plants=0.5)
+    L.scatter("shell_cluster", 0.06, up=(0.6, 1), mask=("wet", 0.35), scale=(0.5, 1.4), edge=0.8, cluster=0.5, align=0.7)
+    L.scatter("frond_glow", 0.035, up=(0.6, 1), mask=("wet", 0.5), scale=(0.35, 0.9), cluster=0.6, edge=0.8, align=0.3, far=60)
+    L.scatter("amber_lump", 0.2, mask=("mineral", 0.75), align=0.9)
     for x, y, z in ((0, 30, 0), (0, 10, 5), (0, 44, 0), (0, 22, -26), (0, 36, 20), (38, 8, 4), (35, 14, -31), (-36, 9, 6), (-46, 13, -13), (21, 36, 28), (0, 34, 100), (-28, 26, 0), (2.5, 20, -46), (-14, 9, 60), (-6, 3, 37), (28, 32, 45), (18, 28, 62)):
         L.light("fill", x, y, z, reach=24, energy=2.2, color="4a8ea8")
     for f in (("low", -3, 7), ("choir and stair", 5, 13), ("middle", 14, 20), ("ribs", 20, 30), ("upper", 30, 36), ("lake", 19, 27)):
         L.floor_map(*f)
     for n, x, y, z in (("shore", 0, 2, 14), ("low door", 20.5, 2.4, 37), ("terrace", -10, 17.8, -26), ("boat camp", 2.5, 17.9, -46), ("nave", 38, 3.4, 4), ("loft", 34.5, 11, -31), ("fifth", 59, 6.2, -20.5),
-            ("lance camp", -66, 9.9, -7), ("gallery", 8, 33.2, 22), ("lab", 21, 33.4, 28), ("lake", 0, 23.2, 88), ("card room", 23, 33.4, 18), ("small locks", -54, 11.2, -26.5)):
+            ("lance camp", -66, 9.9, -7), ("gallery", 8, 33.2, 22), ("lab", 21, 33.4, 28), ("lake", 0, 23.2, 88), ("card room", 23, 33.4, 21.6), ("small locks", -48.4, 11.2, -28.0)):
         L.mark(n, x, y, z)
     E = 1.65
     for name, x, y, z, tx, ty, tz in (
@@ -231,6 +229,6 @@ def make():
             ("h1_gallery", 9, 33.2, 27, -8, 33, 14), ("h2_gallery_back", -12, 33.2, 20, 10, 34, 24), ("h3_edge", 3, 33.2, 13.5, 0, 14, -16), ("h4_lab", 15, 33.4, 25, 26, 34.4, 30), ("h5_lab_back", 26, 33.4, 31, 15, 35, 24), ("h6_drain", 0, 27, 32, 5, 28, 36),
             ("i1_passage", 29, 32.8, 38, 28, 31, 50), ("i2_passage2", 16, 25.6, 65, 10, 24, 78), ("j1_lake", 8, 23.2, 85, 0, 30, 128), ("j4_eye", 3, 23.2, 95.5, 0, 34, 119), ("j5_eye_far", 9, 23.4, 84.5, 0, 30, 119), ("j2_lake_w", 18, 23.2, 88, -24, 26, 92), ("j3_lake_back", -4, 23.2, 96, 8, 26, 78),
             ("s1_low_door", 18, 2.4, 34, 22, 3.6, 39), ("c6_drum", -8.0, 17.8, -28.0, -10.4, 19, -31.2), ("c7_camp_table", 1.2, 17.9, -46.5, 3.6, 18.7, -50), ("d6_lance_bench", -65.5, 9.9, -5.2, -69.5, 10.9, -6.6), ("e7_post", 47.6, 3.4, 2.6, 45.4, 4.2, -1.2),
-            ("h7_chart", 18.9, 33.4, 26.0, 19.8, 34.7, 22.9), ("h8_her", 28.2, 33.4, 30.0, 30.0, 34.1, 33.9), ("h9_her_close", 29.7, 32.9, 32.0, 30.6, 34.0, 33.8), ("h9_plants", 21.4, 33.4, 30.6, 21.8, 34.1, 33.6), ("i3_wall", 26.0, 33.4, 30.8, 27.9, 35.0, 35.4), ("s3_light", 0.6, 25.4, 1.2, -12, 22, -12), ("p1_cards", 23, 33.4, 22.5, 23, 34.6, 15), ("p2_locks", -49.5, 11.2, -26.5, -58, 12.5, -25), ("s5_cards", 2.6, 27, 34.4, 3, 28.0, 38.2), ("s2_high_ledge", 8, -0.5, -16, 14, 3, -22)):
+            ("h7_chart", 18.9, 33.4, 26.0, 19.8, 34.7, 22.9), ("h8_her", 28.2, 33.4, 30.0, 30.0, 34.1, 33.9), ("h9_her_close", 29.7, 32.9, 32.0, 30.6, 34.0, 33.8), ("h9_plants", 21.4, 33.4, 30.6, 21.8, 34.1, 33.6), ("i3_wall", 26.0, 33.4, 30.8, 27.9, 35.0, 35.4), ("s3_light", 0.6, 25.4, 1.2, -12, 22, -12), ("p1_cards", 22.6, 33.4, 25.4, 23, 34.6, 18), ("p2_locks", -46.2, 11.2, -24.6, -50.5, 12.4, -28.6), ("s5_cards", 2.6, 27, 34.4, 3, 28.0, 38.2), ("s2_high_ledge", 8, -0.5, -16, 14, 3, -22)):
         L.view(name, (x, y + E, z), (tx, ty, tz), 74)
     return L
