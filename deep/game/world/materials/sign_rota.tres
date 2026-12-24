@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://world/textures/signs/sign_rota.webp" id="1_4c0aq"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="2_5tbn4"]
+
+[resource]
+resource_name = "sign_rota"
+albedo_texture = ExtResource("1_4c0aq")
+roughness = 0.5
+roughness_texture = ExtResource("2_5tbn4")

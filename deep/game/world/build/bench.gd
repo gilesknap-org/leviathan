@@ -1,0 +1,53 @@
+extends SceneTree
+# Frame times for every view of a level on each tier: bench.gd -- <level> <build dir> [tiers e.g. 0123]
+
+func _init() -> void:
+	_run.call_deferred()
+
+func _v(a: Array) -> Vector3:
+	return Vector3(a[0], a[1], a[2])
+
+func _run() -> void:
+	var args := OS.get_cmdline_user_args()
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(args[1] + "/level.json"))
+	var settings := root.get_node_or_null("Settings")
+	if settings:
+		settings.volatile = true
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	Engine.max_fps = 0
+	var level: Node = (load("res://levels/%s/%s.tscn" % [args[0], args[0]]) as PackedScene).instantiate()
+	root.add_child(level)
+	current_scene = level
+	await process_frame
+	var cam := Camera3D.new()
+	cam.far = 900.0
+	root.add_child(cam)
+	cam.make_current()
+	var view_rid := root.get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(view_rid, true)
+	print("size ", root.size, "  adapter ", RenderingServer.get_video_adapter_name())
+	for digit in (args[2] if args.size() > 2 and args[2] else "0123"):
+		Quality.set_tier(int(digit), self)
+		var total := 0.0
+		var worst := 0.0
+		var count := 0
+		for view: Dictionary in data.views:
+			cam.fov = 74.0
+			cam.look_at_from_position(_v(view.eye), _v(view.target) + Vector3(0.001, 0, 0.001))
+			for i in 60:
+				await process_frame
+			var times: Array[float] = []
+			var cpu := 0.0
+			for i in 50:
+				await process_frame
+				times.append(RenderingServer.viewport_get_measured_render_time_gpu(view_rid))
+				cpu += RenderingServer.viewport_get_measured_render_time_cpu(view_rid) + RenderingServer.get_frame_setup_time_cpu()
+			times.sort()
+			var gpu := times[25]
+			total += gpu
+			worst = maxf(worst, gpu)
+			count += 1
+			print("BENCH tier %s  %-22s gpu %6.2f ms  cpu %5.2f ms  draws %5d  tris %8d" % [digit, view.name, gpu, cpu / 50.0,
+				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
+		print("BENCH tier %s  mean %.2f ms  worst %.2f ms  video memory %d MB" % [digit, total / count, worst, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576])
+	quit()

@@ -1,0 +1,23 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/flesh.gdshader" id="1_q6e4f"]
+[ext_resource type="Texture2D" path="res://world/textures/flesh/albedo.webp" id="2_kbf1g"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_o4ake"]
+[ext_resource type="Texture2D" path="res://world/textures/flesh/nrh.webp" id="4_25oy3"]
+
+[resource]
+resource_name = "sac"
+render_priority = 0
+shader = ExtResource("1_q6e4f")
+shader_parameter/albedo_map = ExtResource("2_kbf1g")
+shader_parameter/nrh_map = ExtResource("4_25oy3")
+shader_parameter/noise = ExtResource("3_o4ake")
+shader_parameter/tint = Color(0.84705883, 0.6901961, 0.4392157, 1)
+shader_parameter/albedo_mix = 0.45
+shader_parameter/scale = 1.8
+shader_parameter/relief = null
+shader_parameter/roughness = 0.2
+shader_parameter/translucency = 0.9
+shader_parameter/glow = Color(1, 0.6901961, 0.2509804, 1)
+shader_parameter/glow_energy = 0.35
+shader_parameter/swell = 0.02

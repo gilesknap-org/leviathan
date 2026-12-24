@@ -1,0 +1,167 @@
+class_name WorldMaterials
+# Every named world material. Meshes and kits only carry the name; this decides how it looks.
+# Change a line, then run deep/tools/world/build.sh materials.
+
+const DIR := "res://world/materials/"
+const TEX := "res://world/textures/"
+const SHADERS := "res://world/shaders/"
+
+# station.gdshader: tint, texture set, then overrides
+const STATION := {
+	"paint_cream": ["cfc6a8", "paint", {}],
+	"paint_mint": ["9db8a4", "paint", {}],
+	"paint_green": ["35564a", "paint", {}],
+	"paint_mustard": ["b07a26", "paint", {}],
+	"paint_teal": ["2c6468", "paint", {}],
+	"paint_orange": ["c05a22", "paint", {chips = 0.4}],
+	"paint_red": ["8e2a20", "paint", {chips = 0.4}],
+	"paint_blue": ["2a4a63", "paint", {chips = 0.5, grime = 1.2}],
+	"paint_yellow": ["c98f1e", "paint", {chips = 0.45}],
+	"paint_grey": ["7f8683", "paint", {}],
+	"paint_stripe": ["c4902a", "paint", {chips = 0.5}],
+	"steel": ["8d9290", "metal", {metallic = 0.9, roughness = 0.42, chips = 0.0, relief = 0.35}],
+	"steel_dark": ["41474a", "metal", {metallic = 0.8, roughness = 0.5, chips = 0.12, relief = 0.4}],
+	"steel_galv": ["8a9698", "metal", {metallic = 0.75, roughness = 0.5, chips = 0.2, grime = 1.2}],
+	"copper": ["a35c38", "metal", {metallic = 0.9, roughness = 0.4, chips = 0.0}],
+	"brass": ["a88443", "metal", {metallic = 0.9, roughness = 0.35, chips = 0.0}],
+	"rust": ["9a5c3c", "rust", {albedo_mix = 1.0, roughness = 0.9, wear = 0.3, relief = 1.0}],
+	"floor_plate": ["5d6365", "tread", {metallic = 0.75, roughness = 0.45, scale = 1.0, relief = 1.4, chips = 0.0, wear = 0.6}],
+	"concrete": ["8b8a86", "concrete", {albedo_mix = 1.0, scale = 0.28, roughness = 0.85, relief = 1.2, wear = 0.35, chips = 0.0, under = "a09d97", under_metal = 0.0}],
+	"lino_cream": ["b5aa8a", "concrete", {roughness = 0.34, relief = 0.15, wear = 0.3, chips = 0.0, under = "6b6453", under_metal = 0.0, rough_map = 0.35}],
+	"lino_dark": ["2e3a38", "concrete", {roughness = 0.32, relief = 0.15, wear = 0.3, chips = 0.0, under = "6b6453", under_metal = 0.0, rough_map = 0.35}],
+	"lino_green": ["4c6355", "concrete", {roughness = 0.36, relief = 0.15, wear = 0.3, chips = 0.0, under = "6b6453", under_metal = 0.0, rough_map = 0.35}],
+	"tile_white": ["bfc4bb", "concrete", {roughness = 0.2, relief = 0.12, tile = 0.15, wear = 0.0, chips = 0.0, rough_map = 0.25}],
+	"tile_green": ["31594f", "concrete", {roughness = 0.2, relief = 0.12, tile = 0.15, wear = 0.0, chips = 0.0, rough_map = 0.25}],
+	"wood": ["a07850", "wood", {albedo_mix = 1.0, scale = 0.9, roughness = 0.65, wear = 0.4, chips = 0.0, under = "b39a78", under_metal = 0.0}],
+	"wood_dark": ["5c4430", "wood", {albedo_mix = 1.0, scale = 0.9, roughness = 0.6, wear = 0.5, chips = 0.0, under = "8d7252", under_metal = 0.0}],
+	"wood_wet": ["6f6455", "wood", {albedo_mix = 1.0, scale = 0.7, roughness = 0.6, wear = 0.3, chips = 0.0, under = "7d7263", under_metal = 0.0, wetness = 0.55, relief = 1.0}],
+	"rubber": ["1c1d1e", "concrete", {roughness = 0.75, relief = 0.2, wear = 0.0, chips = 0.0}],
+	"cable_red": ["7a1e18", "concrete", {roughness = 0.5, relief = 0.1, wear = 0.0, chips = 0.0}],
+	"cable_yellow": ["a87a1c", "concrete", {roughness = 0.5, relief = 0.1, wear = 0.0, chips = 0.0}],
+	"plastic_orange": ["b85a1f", "concrete", {roughness = 0.42, relief = 0.1, wear = 0.1, chips = 0.0, under = "caa07a", under_metal = 0.0}],
+	"plastic_beige": ["a89b7f", "concrete", {roughness = 0.5, relief = 0.1, wear = 0.1, chips = 0.0, under = "caa07a", under_metal = 0.0}],
+	"ceramic": ["c9c9bd", "concrete", {roughness = 0.14, relief = 0.05, wear = 0.0, chips = 0.0, rough_map = 0.2}],
+	"fabric_white": ["a8a495", "fabric", {roughness = 0.95, wear = 0.0, chips = 0.0, streaks = 0.0, scale = 2.0, relief = 0.8}],
+	"fabric_blanket": ["7a3b30", "fabric", {roughness = 0.95, wear = 0.0, chips = 0.0, streaks = 0.0, scale = 2.0, relief = 1.0}],
+	"tarp": ["3d5560", "fabric", {roughness = 0.5, wear = 0.0, chips = 0.0, streaks = 0.0, scale = 1.0, relief = 0.5, wetness = 0.3}],
+	"leather": ["4a3322", "concrete", {roughness = 0.55, wear = 0.4, chips = 0.0, under = "7a5a3c", under_metal = 0.0}],
+	"rope": ["8a7450", "fabric", {roughness = 0.95, wear = 0.0, chips = 0.0, scale = 3.0}],
+	"cardboard": ["8a6c48", "concrete", {roughness = 0.9, wear = 0.3, chips = 0.0, under = "a58a64", under_metal = 0.0}],
+	"paper": ["b9b19a", "concrete", {roughness = 0.95, wear = 0.0, chips = 0.0, relief = 0.1, grime = 0.6}],
+	"food": ["5a4a2a", "concrete", {roughness = 0.6, wear = 0.0, chips = 0.0}],
+	"mirror": ["c8d0d0", "concrete", {metallic = 1.0, roughness = 0.06, relief = 0.05, wear = 0.0, chips = 0.0, rough_map = 0.1, no_colors = true}],
+	"window_dark": ["0c1114", "concrete", {roughness = 0.08, relief = 0.05, wear = 0.0, chips = 0.0, rough_map = 0.2}],
+	"glass_dark": ["0e1416", "concrete", {roughness = 0.07, relief = 0.05, wear = 0.0, chips = 0.0, rough_map = 0.2}],
+}
+# emissive.gdshader: tint, energy, picture. LightFixture sets how lit and what colour each one is.
+const EMISSIVE := {
+	"lamp_glass": ["ffffff", 7.0, ""],
+	"lamp_off": ["30342f", 0.0, ""],
+	"lamp_red": ["ff2a14", 5.0, ""],
+	"lamp_amber": ["ffa030", 3.5, ""],
+	"lamp_flood": ["fff0d0", 14.0, ""],
+	"window_lit": ["ffb860", 0.35, ""],
+	"screen": ["ffffff", 1.5, "signs/screen.webp"],
+	"screen_seismic": ["ffffff", 1.6, "signs/screen_seismic.webp"],
+	"screen_vending": ["ffffff", 1.2, "signs/screen_vending.webp"],
+}
+# flesh.gdshader
+const LIVING := {
+	"flesh_prop": ["c98a80", {albedo_mix = 1.0, scale = 1.4, translucency = 0.6, glow_energy = 0.05, swell = 0.012}],
+	"sac": ["d8b070", {albedo_mix = 0.45, scale = 1.8, translucency = 0.9, glow = "ffb040", glow_energy = 0.35, swell = 0.02, roughness = 0.2}],
+	"bone": ["cfc5b0", {albedo_mix = 0.0, scale = 0.5, relief = 0.5, translucency = 0.25, swell = 0.0, roughness = 0.5}],
+	"kelp": ["2c3a22", {albedo_mix = 0.3, scale = 2.0, translucency = 0.4, swell = 0.0, roughness = 0.3}],
+	"root": ["4a3428", {albedo_mix = 0.4, scale = 2.0, translucency = 0.1, swell = 0.0, roughness = 0.7}],
+	"fungus_stem": ["b8c8b0", {albedo_mix = 0.0, translucency = 0.9, glow = "38c8a0", glow_energy = 0.25, swell = 0.0}],
+	"fungus_cap": ["4fae98", {albedo_mix = 0.0, translucency = 0.9, glow = "20e0b0", glow_energy = 1.1, swell = 0.002, roughness = 0.3}],
+}
+# rock.gdshader variants, one per mood
+const ROCK := {
+	"rock": {},
+	"rock_wet": {rain = 0.75, wet_bias = 0.15, wall_tint = "8d99a6", band_tint = "a39a8c"},
+	"rock_prop": {wall_scale = 0.5, ground_scale = 0.6},
+	"rock_living": {flesh_bias = 0.0, vein_energy = 0.3, breathe = 0.12},
+}
+const WATER := {
+	"water": {},
+	"sea": {shallow = "16302f", deep = "02080b", clarity = 0.9, ripple = 0.9, ripple_scale = 0.16, swell = 0.35, foam = 1.0, foam_width = 0.9, rain = 1.0, flow = Vector2(0.03, 0.05), caustic_energy = 0.0},
+	"brine": {shallow = "5a0a08", deep = "150102", clarity = 3.2, foam_color = "a0584c", caustic_energy = 0.25, glow = "8a1408", glow_energy = 0.05},
+	"acid": {shallow = "7a9a10", deep = "1a2a02", clarity = 4.0, foam_color = "d8e88a", foam = 1.0, caustic_energy = 0.3, glow = "9ad018", glow_energy = 0.5, ripple = 0.6},
+	"tidal": {shallow = "0e3a40", deep = "010a10", clarity = 0.7, caustic_energy = 1.4},
+}
+
+static var _cache := {}
+
+static func find(id: String) -> Material:
+	if not _cache.has(id):
+		var path := DIR + id + ".tres"
+		_cache[id] = load(path) if ResourceLoader.exists(path) else null
+		if not _cache[id]:
+			push_warning("No world material named %s" % id)
+	return _cache[id]
+
+static func names() -> Array:
+	return STATION.keys() + EMISSIVE.keys() + LIVING.keys() + ROCK.keys() + WATER.keys() + ["amber", "glass", "glass_green", "grate", "mesh_wire"]
+
+static func _value(v: Variant) -> Variant:
+	return Color(v) if v is String else v
+
+static func _tex(path: String) -> Texture2D:
+	return load(TEX + path)
+
+static func _shader(file: String, params: Dictionary) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load(SHADERS + file)
+	for key: String in params:
+		m.set_shader_parameter(key, _value(params[key]))
+	return m
+
+## Builds one material from the tables above, or null.
+static func make(id: String) -> Material:
+	if STATION.has(id):
+		var row: Array = STATION[id]
+		var m := _shader("station.gdshader", {tint = row[0], noise = _tex("noise/noise.webp"), nrh_map = _tex(row[1] + "/nrh.webp")}.merged(row[2]))
+		m.set_shader_parameter("albedo_map", _tex(row[1] + "/albedo.webp"))
+		return m
+	if EMISSIVE.has(id):
+		var row: Array = EMISSIVE[id]
+		var m := _shader("emissive.gdshader", {tint = row[0], energy = row[1]})
+		if row[2]:
+			m.set_shader_parameter("picture", _tex(row[2]))
+		return m
+	if LIVING.has(id):
+		return _shader("flesh.gdshader", {tint = LIVING[id][0], noise = _tex("noise/noise.webp"), albedo_map = _tex("flesh/albedo.webp"), nrh_map = _tex("flesh/nrh.webp")}.merged(LIVING[id][1]))
+	if ROCK.has(id):
+		return _shader("rock.gdshader", {noise = _tex("noise/noise.webp"), wall_albedo = _tex("rock_strata/albedo.webp"), wall_nrh = _tex("rock_strata/nrh.webp"),
+			ground_albedo = _tex("rock_ground/albedo.webp"), ground_nrh = _tex("rock_ground/nrh.webp"), flesh_albedo = _tex("flesh/albedo.webp"), flesh_nrh = _tex("flesh/nrh.webp")}.merged(ROCK[id]))
+	if WATER.has(id):
+		return _shader("water.gdshader", {ripples = _tex("noise/water.webp"), caustics = _tex("noise/caustics.webp")}.merged(WATER[id]))
+	match id:
+		"amber":
+			return _shader("amber.gdshader", {noise = _tex("noise/noise.webp")})
+		"glass", "glass_green":
+			var g := StandardMaterial3D.new()
+			g.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			g.albedo_color = Color(0.45, 0.55, 0.52, 0.13) if id == "glass" else Color(0.08, 0.22, 0.10, 0.7)
+			g.roughness = 0.06
+			g.metallic_specular = 0.8
+			g.roughness_texture = _tex("noise/noise.webp")
+			g.uv1_triplanar = true
+			g.uv1_scale = Vector3.ONE * 0.4
+			return g
+		"grate", "mesh_wire":
+			var g := StandardMaterial3D.new()
+			g.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+			g.alpha_scissor_threshold = 0.4
+			g.albedo_texture = _tex("noise/grate.png" if id == "grate" else "noise/wire.png")
+			g.metallic = 0.8
+			g.roughness = 0.5
+			return g
+	# Any picture in textures/signs is a material of its own
+	if ResourceLoader.exists(TEX + "signs/%s.webp" % id):
+		var s := StandardMaterial3D.new()
+		s.albedo_texture = _tex("signs/%s.webp" % id)
+		s.roughness = 0.5
+		s.roughness_texture = _tex("noise/noise.webp")
+		return s
+	return null

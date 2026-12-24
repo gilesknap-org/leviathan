@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://world/textures/signs/sign_authorised.webp" id="1_0kjpi"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="2_f1osd"]
+
+[resource]
+resource_name = "sign_authorised"
+albedo_texture = ExtResource("1_0kjpi")
+roughness = 0.5
+roughness_texture = ExtResource("2_f1osd")
