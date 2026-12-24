@@ -5,6 +5,7 @@ extends SceneTree
 #   <id>.tscn  the level: everything above plus lights, water, decals, effects and gameplay nodes
 
 const FAR_KIT := 95.0
+const WALK_ROUND := ["table_mess"]
 
 var id: String
 var dir: String
@@ -242,6 +243,15 @@ func _navigation() -> void:
 		for c: Array in q.corners:
 			corners.append(Vector3(c[0], 0, c[1]))
 		source.add_projected_obstruction(corners, q.y - 1.0, q.height + 1.0, true)
+	# Everyone walks round these: a path over the top gets a person caught between bench and table
+	for batch: Dictionary in data.kit:
+		if batch.mesh in WALK_ROUND:
+			var size: AABB = (load("res://world/kit/%s.res" % batch.mesh) as Mesh).get_aabb()
+			for a: Array in batch.xf:
+				var foot := PackedVector3Array()
+				for c: Vector2 in [Vector2.ZERO, Vector2(1, 0), Vector2.ONE, Vector2(0, 1)]:
+					foot.append(_xf(a) * (size.position + Vector3(size.size.x * c.x, 0, size.size.z * c.y)))
+				source.add_projected_obstruction(foot, _xf(a).origin.y - 0.2, size.size.y + 0.6, false)
 	NavigationServer3D.bake_from_source_geometry_data(nav, source)
 	ResourceSaver.save(nav, folder + "nav.res", ResourceSaver.FLAG_COMPRESS)
 	print("navigation: %d polygons" % nav.get_polygon_count())
@@ -463,7 +473,8 @@ func _links(top: Node, stage: Node3D) -> void:
 		if out.dot(mid - edges[key][2]) < 0.0:
 			out = -out
 		var over := mid + out * 1.15 + Vector3.UP * 0.9
-		if space.intersect_ray(PhysicsRayQueryParameters3D.create(mid + Vector3.UP * 0.9, over, 1)):
+		# Low as well as high: the mesh floats up to 0.2 m over the deck, enough for one ray to clear a handrail
+		if [0.4, 0.9].any(func(h: float) -> bool: return not space.intersect_ray(PhysicsRayQueryParameters3D.create(mid + Vector3.UP * h, mid + out * 1.15 + Vector3.UP * h, 1)).is_empty()):
 			continue
 		var down := space.intersect_ray(PhysicsRayQueryParameters3D.create(over, over - Vector3.UP * 6.4, 1))
 		if not down or mid.y - down.position.y < 0.7:

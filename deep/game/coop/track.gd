@@ -2,6 +2,11 @@ class_name CoopTrack extends RefCounted
 # Where something on the other machine has been, for showing it smoothly a moment later.
 
 const GUESS := 0.1
+const SILENCE := 0.3
+## What is shown wrongly is put right no faster than this, in metres a second.
+const CATCH_UP := 12.0
+## Further off than this is not worth walking.
+const TOO_FAR := 7.0
 
 class Mark:
 	var time := 0.0
@@ -18,11 +23,16 @@ var marks: Array[Mark] = []
 var jumped := false
 
 var _asked := 0.0
+var _shown := Vector3.ZERO
+var _leapt := false
 var _slip := Vector3.ZERO
 
 func add(time: float, at: Vector3, turn := Quaternion.IDENTITY, ride: Node3D = null) -> void:
 	if marks and time <= marks[-1].time:
 		return
+	# Things at rest are seldom spoken of. It has only just begun to move, not crept all this while.
+	if marks and time - marks[-1].time > SILENCE:
+		add(time - 0.05, marks[-1].at, marks[-1].turn, marks[-1].ride)
 	var m := Mark.new()
 	m.time = time
 	m.at = at
@@ -35,7 +45,7 @@ func add(time: float, at: Vector3, turn := Quaternion.IDENTITY, ride: Node3D = n
 	if marks.size() > 24:
 		marks.pop_front()
 	if guessed:
-		_slip = (_slip + before - _at(_asked).origin).limit_length(3.0)
+		_cover(_slip + before - _at(_asked).origin)
 
 func empty() -> bool:
 	return marks.is_empty()
@@ -46,15 +56,28 @@ func last() -> Mark:
 func clear() -> void:
 	marks.clear()
 	_slip = Vector3.ZERO
+	_asked = 0.0
 
 func sample(time: float) -> Transform3D:
-	_slip *= exp(-10.0 * clampf(time - _asked, 0.0, 1.0))
+	var step := time - _asked
+	var hitch := _asked > 0.0 and (step < -0.02 or step > 0.1)
+	_slip = _slip.move_toward(Vector3.ZERO, minf(_slip.length() * 8.0, CATCH_UP) * clampf(step, 0.0, 0.1))
 	_asked = time
 	var out := _at(time)
+	if hitch and not jumped:
+		# This machine stood still for a moment, or its clock was put right.
+		_cover(_shown - out.origin)
+	jumped = jumped or _leapt
+	_leapt = false
 	if jumped:
 		_slip = Vector3.ZERO
 	out.origin += _slip
+	_shown = out.origin
 	return out
+
+func _cover(gap: Vector3) -> void:
+	_leapt = gap.length() > TOO_FAR
+	_slip = gap
 
 func _at(time: float) -> Transform3D:
 	jumped = false

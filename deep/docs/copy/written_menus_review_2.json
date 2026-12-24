@@ -1,0 +1,35 @@
+{
+  "changes": [
+    {
+      "where": "deep/game/ui/title.gd:46",
+      "branch": "revamp",
+      "old": "Your latest save could not be read. Continue uses the one before it.",
+      "new": "Your latest save could not be read. Choose Continue to load the backup.",
+      "why": "Names the button and tells the player which save will open."
+    },
+    {
+      "where": "deep/game/ui/hints.gd:39",
+      "branch": "revamp",
+      "old": "Tap {weapon_wheel} for your last weapon. Hold it to choose.",
+      "new": "Tap {weapon_wheel} to switch weapons. Hold to choose.",
+      "why": "A first tap can select the next weapon if there is no previous one."
+    },
+    {
+      "where": "deep/game/ui/hints.gd:43",
+      "branch": "revamp",
+      "old": "Press {sprint} while moving forward to sprint. Press it again to dash.",
+      "new": "Move forwards and press {sprint} to sprint. Press again to dash.",
+      "why": "Puts the movement first so the first press starts a sprint."
+    },
+    {
+      "where": "deep/game/core/weapons/data/grapple.tres:10",
+      "branch": "revamp",
+      "old": "Adds 40% more force to the hit.",
+      "new": "Hits with 40% more force. Hauls you in 40% faster.",
+      "why": "The same multiplier increases impact force and winch speed."
+    }
+  ],
+  "inconsistent_names": [],
+  "spoilers": [],
+  "missing": []
+}

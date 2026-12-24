@@ -18,7 +18,32 @@ func run() -> Array[String]:
 	_waves()
 	await _solo()
 	await _door()
+	_words()
+	_failed_write()
 	return bad
+
+func _words() -> void:
+	check(CoopScreen.waiting([]).contains("No address found"), "without a network the pause menu says so")
+	check(CoopScreen.waiting(["10.0.0.4", "10.0.0.5"]).contains("10.0.0.4 or 10.0.0.5"), "and otherwise gives the addresses")
+	check(Coop.skip_hint() == Coop.SKIP and not Coop.partner_skips(), "alone, a scene is skipped as it always was")
+	var solo := CoopScreen.exit_warning()
+	check(not solo.contains("Moss") and not solo.contains("Marlow"), "alone, leaving mentions nobody else")
+	for text: String in ["…"]:
+		check(Look.font(&"SemiBold").has_char(text.unicode_at(0)), "the font has %s" % text)
+
+## Carrying on alone when the disk will not take the save.
+func _failed_write() -> void:
+	var was := CoopTale.SAVE
+	var kept := FileAccess.get_file_as_string(was) if FileAccess.file_exists(was) else ""
+	var solo := SaveFile.path
+	# A folder where the temporary file should go: writing fails.
+	DirAccess.make_dir_absolute(was + ".tmp")
+	Coop.tale._copy = {level = "l1_station"}
+	check(not Coop.tale.carry_on(), "a failed write is noticed")
+	check(SaveFile.path == solo and not Game.is_busy(), "and nothing has changed")
+	check((FileAccess.get_file_as_string(was) if FileAccess.file_exists(was) else "") == kept, "the save that was there still is")
+	DirAccess.remove_absolute(was + ".tmp")
+	Coop.tale._copy = {}
 
 func _addresses() -> void:
 	for text: String in ["192.168.1.20", " 10.0.0.4 ", "nellie-pc", "192.168.1.20:3000", "localhost"]:
@@ -53,10 +78,43 @@ func _track() -> void:
 	track.add(1.2, Vector3(1, 0, 1))
 	check(track.sample(1.15).origin.is_equal_approx(Vector3(guess, 0, 0)), "being wrong about it is not a jump")
 	track.add(1.15, Vector3(9, 9, 9))
-	track.add(1.9, Vector3(1, 0, 1))
-	check(track.sample(1.85).origin.distance_to(Vector3(1, 0, 1)) < 0.01, "and is soon forgotten, as is what came too late")
-	track.add(2.0, Vector3(50, 0, 0))
-	check(track.sample(1.95).origin.x == 50.0 and track.jumped, "a leap is not drawn out")
+	for i in 4:
+		track.add(1.4 + i * 0.2, Vector3(1, 0, 1))
+	for i in 36:
+		track.sample(1.25 + i / 60.0)
+	check(track.sample(1.85).origin.distance_to(Vector3(1, 0, 1)) < 0.05, "and is soon forgotten, as is what came too late")
+	track.add(2.1, Vector3(50, 0, 0))
+	check(track.sample(2.05).origin.x == 50.0 and track.jumped, "a leap is not drawn out")
+	for frozen: float in [0.2, 0.5, 0.7]:
+		var most := _freeze(frozen)
+		check(most < 25.0, "after %.1f s of standing still, what runs is caught up with, not leapt after (%.1f m/s)" % [frozen, most])
+	var sleeper := CoopTrack.new()
+	sleeper.add(1.0, Vector3.ZERO)
+	sleeper.add(2.0, Vector3(0.3, 0, 0))
+	check(sleeper.sample(1.9).origin == Vector3.ZERO, "what lay still until now did not creep")
+
+## The highest speed seen of something running at 8 m/s, back and forth, when this machine stands
+## still for a moment and all the messages of that time come in a frame after it wakes.
+func _freeze(length: float) -> float:
+	var track := CoopTrack.new()
+	var where := func(t: float) -> Vector3: return Vector3(absf(fposmod(t * 8.0, 20.0) - 10.0), 0, 0)
+	var said := 0.9
+	var most := 0.0
+	var was := Vector3.INF
+	var now := 1.0
+	var before := 1.0
+	for tick in 240:
+		now += 1.0 / 60.0 + (length if tick == 100 else 0.0)
+		if tick != 100:
+			while said < now - 0.02:
+				track.add(said, where.call(said))
+				said += 0.05
+		var at := track.sample(now - 0.1).origin
+		if tick > 10:
+			most = maxf(most, at.distance_to(was) / maxf(now - before, 1.0 / 60.0) if not track.jumped else INF)
+		was = at
+		before = now
+	return most
 
 func _waves() -> void:
 	var ids: Array[StringName] = [&"skitter", &"skitter", &"skitter", &"skitter"]
@@ -134,7 +192,7 @@ func _door() -> void:
 	var friend := await _call(me)
 	check(friend.inside and Coop.link.other != 0, "the same version is let in")
 	var third := await _call(me.merged({token = "b".repeat(32)}, true))
-	check(not third.inside and str(third.answer.get("why", "")).contains("two players"), "a third is told that it is full")
+	check(not third.inside and str(third.answer.get("why", "")).contains("full"), "a third is told that it is full")
 	third.close()
 	# Bytes that are no message at all, from someone who is in.
 	for junk: PackedByteArray in [PackedByteArray([]), PackedByteArray([0]), PackedByteArray([0, 9, 9, 9, 9, 9]), PackedByteArray([32, 1, 2, 3])]:

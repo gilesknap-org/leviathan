@@ -4,10 +4,10 @@ class_name CoopScreen extends Screen
 func _build() -> void:
 	var menu := _menu("Two players", "On your home network")
 	menu.add_child(_wide(button("Host a game", _host, true, 32)))
-	menu.add_child(_note("Your story, your save. You are Marlow; the other player is Moss."))
+	menu.add_child(_note("You play Marlow. Your partner plays Moss. This PC saves your two-player game separately."))
 	menu.add_child(space(10))
 	menu.add_child(_wide(button("Join a game", func() -> void: push(CoopJoinScreen.new()), true, 32)))
-	menu.add_child(_note("Both PCs need the same version, which is %s here." % CoopBuild.id()))
+	menu.add_child(_note("Both PCs need the same version. This PC has %s." % CoopBuild.id()))
 
 func _host() -> void:
 	var wrong := Coop.open_game()
@@ -40,15 +40,32 @@ static func _note(text: String) -> Label:
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return l
 
+static func waiting(addresses: Array[String]) -> String:
+	if addresses.is_empty():
+		return "Waiting for a partner. No address found. Check your network connection."
+	return "Waiting for a partner. Your address is %s." % " or ".join(addresses)
+
+## What leaving for the title screen costs, in a solo game too.
+static func exit_warning() -> String:
+	if Coop.guest:
+		return "Return to the title screen? You will leave the game. Marlow keeps the save."
+	if Coop.link.other:
+		return "Return to the title screen? Moss will be disconnected. Progress since the last checkpoint will be lost."
+	return "Return to the title screen? Progress since the last checkpoint will be lost."
+
 ## The pause menu's co-op lines: who is here, how to find this game, and going on alone.
 static func add_to_pause(on: Screen, menu: VBoxContainer) -> void:
 	if Coop.link.other:
-		menu.add_child(_note("%s is with you. The world does not wait while this is open." % Coop.partner_name()))
+		menu.add_child(_note("%s is with you. The game keeps running while this menu is open." % Coop.partner_name()))
 	elif Coop.host:
-		menu.add_child(_note("Nobody has joined. This PC is at %s." % " or ".join(CoopLan.mine())))
+		menu.add_child(_note(waiting(CoopLan.mine())))
 		if Coop.paired:
 			menu.add_child(on.button("Carry on alone", func() -> void:
-				on.confirm("Go back to the last checkpoint, with a way through for one?", "Carry on", func() -> void:
+				if not Coop.tale.is_layered():
+					on.close()
+					Coop.tale.go_alone()
+					return
+				on.confirm("Restart from the last checkpoint alone? You lose progress since then.", "Carry on", func() -> void:
 					on.close()
 					Coop.tale.go_alone())))
 	menu.add_child(space(8))

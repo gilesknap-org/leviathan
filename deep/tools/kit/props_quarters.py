@@ -35,7 +35,7 @@ def locker_closed(a):
     p.col((-.61, -.25, 0), (.61, .27, 1.83))
 
 
-@prop(ao=.6)
+@prop(ao=.6, budget=5000)
 def locker_open(a):
     """Bank of three: one hanging open with a coat, boots and a photo inside, one ajar (node `door`, hinge at its origin)."""
     p = a.part()
@@ -50,9 +50,11 @@ def locker_open(a):
         locker_door(q)
     # contents
     p.tube([(-.18, 0, 1.35), (.18, 0, 1.35)], .008, STEEL, 6)
-    p.prism([(-.12, 0), (-.16, .55), (-.08, .72), (.08, .72), (.15, .55), (.13, .02), (.05, .04), (0, 0)], .14, FAB, .04, "xz", (0, 0, .6))
+    from bits import boot, garment, home
+    garment(p, 0, 0, 1.34, .31, .74, home("wax"), 3)
     for s in (-1, 1):
-        p.box((s * .07, .04, .16), (.09, .24, .08), RUB, .025), p.cyl((s * .07, -.02, .27), .048, .2, RUB, seg=9, bevel=.012)
+        with p.at((s * .068, .03, .10), rot(0, 0, s * 4)):
+            boot(p, slouch=.5, seed=s)
     p.cyl((.08, 0, 1.49), .06, .12, PRED, seg=10), p.box((-.07, 0, 1.46), (.12, .16, .06), CREAM, .006)
     p.box((0, 0, 1.815), (1.22, .5, .03), GREY, .008)
     p.col((-.61, -.25, 0), (.61, .25, 1.83))
@@ -79,7 +81,8 @@ def mattress(p, z, tidy=True, seed=0):
             fs.append((q, q + 1, q + nx + 2, q + nx + 1))
     p.mesh(vs, fs, FAB)
     p.mesh([V(*v) - V(0, 0, .006) for v in vs], [f[::-1] for f in fs], FAB)
-    p.blob((.03 * seed, .72, z + .16), .2, SIGN, 2, .12, 2, (1.35, .72, .42), seed)
+    with p.soft():
+        p.blob((.03 * seed, .72, z + .16), .2, SIGN, 3, .12, 2, (1.35, .72, .42), seed)
 
 
 @prop(origin="floor centre, long side along Z, head at -Z", ao=.8, budget=5000, yaw=60)

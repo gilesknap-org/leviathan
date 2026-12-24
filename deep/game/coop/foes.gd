@@ -21,8 +21,13 @@ var _ids := {}
 var _foes := {}
 var _tracks := {}
 var _speeds := {}
+## Host: the last word about each, and how often it has been said.
+var _said := {}
+var _same := {}
 ## Not yet shown where it is.
 var _new := {}
+## Known of, but not yet reported on.
+var _fresh := {}
 var _followed := 0.0
 var _shots := {}
 var _next := 1
@@ -51,6 +56,9 @@ func enter(level: Level) -> void:
 	_tracks.clear()
 	_speeds.clear()
 	_new.clear()
+	_fresh.clear()
+	_said.clear()
+	_same.clear()
 	_shots.clear()
 	_next = 1
 	_boss = 0
@@ -100,7 +108,7 @@ func _announce(id: int) -> void:
 	if e and e.alive:
 		# One that the level came with is known by its place, any other by its kind.
 		var path := CoopWorld.path_of(e) if e.owner else ""
-		_born.rpc_id(Coop.link.other, Coop.tale.epoch, Coop.link.clock(), id, path, String(e.id), e.global_transform, e.dormant, e.lost.keys(), e.max_health)
+		_born.rpc_id(Coop.link.other, Coop.tale.epoch, Coop.link.stamp(), id, path, String(e.id), e.global_transform, e.dormant, e.lost.keys(), e.max_health)
 
 func greet() -> void:
 	for id: int in _foes:
@@ -159,11 +167,11 @@ func _physics_process(delta: float) -> void:
 		_send()
 
 func _send() -> void:
-	var now := Coop.link.clock()
+	var now := Coop.link.stamp()
 	var out := PackedFloat32Array()
 	for id: int in _foes:
 		var e := foe(id) as Enemy
-		if not e or not e.alive and _tick % 30 != 0 or e.dormant and (_tick / 3 + id) % 20 != 0:
+		if not e:
 			continue
 		var turn := e.global_basis.get_rotation_quaternion()
 		if turn.w < 0.0:
@@ -176,7 +184,13 @@ func _send() -> void:
 		var at := e.global_position
 		var speed := Vector2(e.velocity.x, e.velocity.z).length()
 		# Health in 0..1 and the flags share a float: whole part and fraction.
-		out.append_array([id, at.x, at.y, at.z, turn.x, turn.y, turn.z, speed, flags + clampf(e.health / maxf(e.max_health, 1.0), 0.0, 1.0) * 0.99])
+		var now_is := [id, at.x, at.y, at.z, turn.x, turn.y, turn.z, speed, flags + clampf(e.health / maxf(e.max_health, 1.0), 0.0, 1.0) * 0.99]
+		# Nothing new is said twice more, should the last word be lost, and then once a second.
+		_same[id] = _same.get(id, 0) + 1 if now_is == _said.get(id) else 0
+		_said[id] = now_is
+		if _same[id] > 2 and (_tick / 3 + id) % 20 != 0:
+			continue
+		out.append_array(now_is)
 		if out.size() >= CHUNK * STRIDE:
 			_are.rpc_id(Coop.link.other, Coop.tale.epoch, now, out)
 			out = PackedFloat32Array()
@@ -206,6 +220,7 @@ func _born(at: int, sent: float, id: int, path: String, kind: String, place: Tra
 			return
 		_making = true
 		e = (load(scene) as PackedScene).instantiate()
+		e.dormant = dormant
 		Game.level.add_child(e)
 		_making = false
 		_quieten(e)
@@ -214,7 +229,8 @@ func _born(at: int, sent: float, id: int, path: String, kind: String, place: Tra
 	e.max_health = max_health
 	e.health = max_health
 	if e.dormant and not dormant:
-		e.dormant = false
+		_wake(e)
+		e.model.release()
 		e.model.freeze(false)
 	for part: StringName in lost:
 		e.lost[part] = true
@@ -224,6 +240,7 @@ func _born(at: int, sent: float, id: int, path: String, kind: String, place: Tra
 	_tracks[id] = CoopTrack.new()
 	_tracks[id].add(sent, place.origin, place.basis.get_rotation_quaternion())
 	_new[id] = true
+	_fresh[id] = true
 	_speeds[id] = 0.0
 
 ## All that are left. Anything else the level came with has been dealt with already.
@@ -246,13 +263,20 @@ func _are(at: int, sent: float, all: PackedFloat32Array) -> void:
 		if not e:
 			continue
 		var w := sqrt(maxf(1.0 - all[i + 4] ** 2 - all[i + 5] ** 2 - all[i + 6] ** 2, 0.0))
+		# News of it was held up. It is where it is by now, and did not dash there.
+		if _fresh.erase(id) and sent - _tracks[id].last().time > CoopTrack.SILENCE:
+			_tracks[id].clear()
+			_new[id] = true
 		_tracks[id].add(sent, Vector3(all[i + 1], all[i + 2], all[i + 3]), Quaternion(all[i + 4], all[i + 5], all[i + 6], w).normalized())
 		_speeds[id] = all[i + 7]
 		var flags := int(all[i + 8])
 		if not e.alive:
 			continue
 		e.health = (all[i + 8] - flags) / 0.99 * e.max_health
-		e.dormant = flags & DORMANT != 0
+		if flags & DORMANT:
+			e.dormant = true
+		else:
+			_wake(e)
 		e.wet = int(flags & WET != 0)
 		e.model.visible = flags & HIDDEN == 0
 		e._set_fighting(flags & FIGHTING != 0)
@@ -298,6 +322,13 @@ func _does(at: int, id: int, what: StringName, args: Array) -> void:
 			if what == &"detach":
 				e.lost[args[0]] = true
 			e.model.callv(what, args)
+
+## The host says separately how it gets up, so not by way of wake().
+func _wake(e: Enemy) -> void:
+	if e._lying:
+		e._lying = false
+		e.collision_layer = Layers.ENEMY
+	e.dormant = false
 
 func _end(e: Enemy) -> void:
 	if not e.alive:

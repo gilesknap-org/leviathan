@@ -80,6 +80,6 @@ func _strike_world(eye: Vector3, ahead: Vector3, data: WeaponData, space: Physic
 	if found.collider.has_method("take_hit"):
 		found.collider.take_hit(hit)
 	var kind := Surfaces.of(found.collider)
-	Fx.burst(&"sparks" if kind in [&"metal", &"grate"] else &"chips", found.position, found.normal)
+	Fx.burst({&"metal": &"sparks", &"grate": &"sparks", &"wood": &"splinters", &"grass": &"blades", &"dirt": &"soil", &"sand": &"sand"}.get(kind, &"chips"), found.position, found.normal)
 	Sfx.play(StringName("spanner_hit_" + kind), found.position)
 	return true

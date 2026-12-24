@@ -173,7 +173,7 @@ func inject() -> bool:
 	Game.loadout.changed.emit()
 	_healing = Tuning.value(&"injector_heal")
 	_heal_time = 1.0
-	arsenal.gesture(&"inject", 0.75)
+	arsenal.gesture(&"injector")
 	Sfx.play(&"injector")
 	healed.emit()
 	return true

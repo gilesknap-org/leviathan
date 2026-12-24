@@ -24,7 +24,7 @@ for m in re.finditer(r'(notice|way|heat)\("(\w+)", (.+?)(?:, (?:bg|bar|seed|h|si
 for m in re.finditer(r'decal\("(\w+)", rough_text\(.+?\[(.+?)\], \d', (HERE / "signs.py").read_text()):
     out.append(f"- `{m[1]}` (painted): " + " / ".join(re.findall(r'"([^"]+)"', m[2])))
 out.append("- `p_temple` (poster): " + " / ".join(re.findall(r'text\(d, .+?, "([^"]+)"', (HERE / "signs.py").read_text().split("def temple")[1].split("def main")[0])))
-out += ["- Shared signs used: " + ", ".join(sorted(set(re.findall(r'"((?:sign|poster|chalk|tally)\w*)"', "".join((HERE / f).read_text() for f in ("dress.py", "crews.py")))))) + "\n", "### Logs\n"]
+out += ["- Shared signs used: " + ", ".join(sorted(set(re.findall(r'"((?:sign|poster|chalk|tally|noticeboard)\w*)"', "".join((HERE / f).read_text() for f in ("dress.py", "crews.py")))))) + "\n", "- `sign_pump4` (shared, on the dismantled pump): ABOUT THAT THUMP / It is Pump Four, five levels down. / It is meant to do that. / Kindly stop ringing Maintenance. / H. Orme, Chief Engineer. The five thermometers all say ROCK TEMPERATURE and show a degree mark.\n", "### Logs\n"]
 for n in L.nodes:
     if n["type"] == "LogEntry" and n.get("text"):
         out.append(f"**{n['title']}** (`{n['name']}`)\n\n> " + n["text"].replace("\n", "\n> ") + "\n")

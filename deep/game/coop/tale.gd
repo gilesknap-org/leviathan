@@ -25,6 +25,7 @@ var _copy := {}
 var _alone := 0.0
 var _heart := 0.0
 var _layered := false
+var _alone_now := false
 var _scene := &""
 var _over := &""
 var _holding := 0.0
@@ -122,8 +123,14 @@ func _saved(copy: Dictionary, reached: bool) -> void:
 func go_alone() -> void:
 	Coop.paired = false
 	if _layered:
-		Game.toast.emit("Carrying on alone", &"")
+		_alone_now = true
 		Game.continue_game()
+	else:
+		Game.toast.emit("Carrying on alone", &"")
+
+## The running level is laid out differently for one and for two.
+func is_layered() -> bool:
+	return _layered
 
 func layered() -> void:
 	_layered = true
@@ -132,13 +139,20 @@ func layered() -> void:
 func can_carry_on() -> bool:
 	return not _copy.is_empty()
 
-func carry_on() -> void:
-	var copy := SaveFile.upgrade(_copy)
+## Returns false, with nothing lost, when the save could not be written.
+func carry_on() -> bool:
 	Coop.link.close()
 	use_coop_save()
-	SaveFile.write(copy)
+	if not SaveFile.write(SaveFile.upgrade(_copy)):
+		use_solo_save()
+		return false
 	Coop.paired = false
 	Game.continue_game()
+	return true
+
+## Carrying on alone would write over a two-player game hosted on this machine.
+func would_replace() -> bool:
+	return FileAccess.file_exists(SAVE) or FileAccess.file_exists(SAVE + ".bak")
 
 ## Guest: the host is gone. Offer to go on alone.
 func _on_lost(_text: String) -> void:
@@ -165,6 +179,18 @@ func _on_left() -> void:
 	_met = false
 	_their_done = false
 	_their_hold = false
+	if not Coop.guest and is_instance_valid(Game.level):
+		_say_they_left()
+
+func _say_they_left() -> void:
+	# Notices do not show in a scene or while loading.
+	while Story.in_cutscene or Game.is_busy():
+		await get_tree().process_frame
+	if not _leads() or Coop.link.other:
+		return
+	Game.toast.emit("%s left the game" % Coop.partner_name(), &"")
+	if Coop.paired and _layered:
+		Game.toast.emit("Solo routes open at a checkpoint if %s stays away" % Coop.partner_name(), &"")
 
 func _on_entering(_id: StringName) -> void:
 	if not Coop.active:
@@ -220,6 +246,11 @@ func _on_started(level: Level) -> void:
 		_arrived.rpc_id(1, epoch)
 	elif _wants_in == epoch:
 		_welcome()
+	if _alone_now:
+		_alone_now = false
+		while Game.is_busy():
+			await get_tree().process_frame
+		Game.toast.emit("Carrying on alone. Solo routes are open.", &"")
 
 var _wants_in := -1
 
@@ -423,9 +454,18 @@ func may_skip() -> bool:
 	_holding = 0.25
 	return _leads() and (_their_hold or not Coop.link.other)
 
-## The partner is holding the button and waiting for this one, for the hint on screen.
+## The partner is holding the button and waiting for this one.
 func partner_skips() -> bool:
-	return _their_hold
+	return _their_hold and Coop.link.other != 0
+
+func skip_hint() -> String:
+	if not Coop.link.other:
+		return Coop.SKIP
+	if _their_hold:
+		return "%s is waiting to skip. Hold {interact} to agree" % Coop.partner_name()
+	if _holding > 0.0:
+		return "Waiting for %s to hold {interact} too" % Coop.partner_name()
+	return "Both players must hold {interact} to skip"
 
 @rpc("any_peer", "call_remote", "reliable")
 func _hold(on: bool) -> void:

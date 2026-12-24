@@ -11,6 +11,8 @@ signal changed
 signal pointed(player: Player, at: Vector3)
 signal gestured(player: Player, what: StringName)
 
+const SKIP := "Hold {interact} to skip"
+
 ## A two-player session is on, whether or not the partner is here at this moment.
 var active := false
 ## This machine is the second one. The host decides; this one asks and shows.
@@ -166,6 +168,13 @@ func bench_is_theirs(who: Player) -> bool:
 ## Whether a skipped cutscene may end: both must be holding the button.
 func may_skip() -> bool:
 	return tale.may_skip() if active else true
+
+## What a cutscene says about skipping it, and whether the partner is waiting for an answer.
+func skip_hint() -> String:
+	return tale.skip_hint() if active else SKIP
+
+func partner_skips() -> bool:
+	return active and tale.partner_skips()
 
 ## Whether to leave the finished level: when both are ready.
 func may_move_on() -> bool:

@@ -7,10 +7,16 @@ const EDGE := 70.0
 
 var _font := Look.font(&"SemiBold")
 var _shown := 0.0
+var _lesson := PromptLabel.new()
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+
+func _ready() -> void:
+	_lesson.set_text("Tap {sense} to point. Hold for gestures.", 23)
+	_lesson.modulate.a = 0.0
+	add_child(_lesson)
 
 func _process(delta: float) -> void:
 	visible = Coop.active and not Story.in_cutscene
@@ -20,7 +26,12 @@ func _process(delta: float) -> void:
 	if is_instance_valid(partner) and (partner.health < 60.0 or partner.down or Game.in_combat()):
 		_shown = 2.0
 	_shown = maxf(_shown - delta, 0.0)
+	_lesson.position = Vector2((size.x - _lesson.size.x) * 0.5, size.y * 0.8)
+	_lesson.modulate.a = move_toward(_lesson.modulate.a, 1.0 if _teaching() else 0.0, delta * 3.0)
 	queue_redraw()
+
+func _teaching() -> bool:
+	return Coop.signs.teach > 0.0 and Coop.together() and not Coop.signs.choosing and not Game.in_combat() and not Game.is_busy()
 
 func _draw() -> void:
 	var camera := get_viewport().get_camera_3d()
@@ -64,7 +75,7 @@ func _partner(camera: Camera3D, partner: CoopPartner) -> void:
 		if calls:
 			_text(at + Vector2(0, -14), "%s is down" % Coop.partner_name(), 20, colour)
 	if not Coop.people.present():
-		_text(Vector2(size.x * 0.5, 60), "Waiting for %s's PC..." % Coop.partner_name(), 20, Look.DIM)
+		_text(Vector2(size.x * 0.5, 60), "Waiting for a reply from %s…" % Coop.partner_name(), 20, Look.DIM)
 
 func _mark(camera: Camera3D, m: Dictionary) -> void:
 	var spot := _on_screen(camera, m.at)

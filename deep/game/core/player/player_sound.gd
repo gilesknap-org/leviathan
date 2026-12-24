@@ -63,7 +63,10 @@ func _on_step(strength: float) -> void:
 func _on_landed(speed: float) -> void:
 	if speed < 3.0:
 		return
-	Sfx.play(StringName("land_" + surface()), null, clampf(-16.0 + speed, -12.0, 0.0))
+	var ground := surface()
+	Sfx.play(StringName("land_" + ground), null, clampf(-16.0 + speed, -12.0, 0.0))
+	# The thud is the same everywhere; what is underfoot tells grass from sand from plate.
+	Sfx.play(StringName("step_" + ground + "_run"), player.global_position + Vector3.UP * 0.1, clampf(-9.0 + speed, -4.0, 3.0))
 	Settings.rumble(0.1, clampf(speed / 18.0, 0.1, 0.7), 0.12)
 	Game.make_noise(player.global_position, clampf(speed * 1.3, 4.0, 16.0), player)
 

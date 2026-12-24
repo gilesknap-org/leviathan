@@ -11,4 +11,4 @@ func can_use(player: Player) -> bool:
 	return who.down and Coop.mine(player) and Coop.people.present()
 
 func prompt(_player: Player) -> String:
-	return "Hold {interact} Help %s up" % Coop.partner_name()
+	return "Hold {interact} to help %s up" % Coop.partner_name()

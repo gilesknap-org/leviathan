@@ -76,13 +76,25 @@ func _process(delta: float) -> void:
 	if theme and Game.calm_for() < LINGER and is_instance_valid(Game.level):
 		want = &"combat" if Game.in_combat() or state == &"combat" else _base
 	state = want
+	var heard := stem(state, _players.keys())
 	for id: StringName in _players:
 		var p: AudioStreamPlayer = _players[id]
-		# A theme with a single recording plays it whatever happens.
-		var target := 1.0 if id == state or id == &"whole" and state != &"silence" else 0.0
+		var target := 1.0 if id == heard else 0.0
 		var now := db_to_linear(p.volume_db)
 		var fade: float = FADE.get(String(state), 2.0)
 		p.volume_db = linear_to_db(clampf(move_toward(now, target, delta / fade), 0.0001, 1.0))
+
+## Which of the recordings a theme has serves a state. Peaceful places lack the fierce ones, so
+## the next one down stands in.
+static func stem(wanted: StringName, have: Array) -> StringName:
+	if wanted == &"silence":
+		return &""
+	if &"whole" in have:
+		return &"whole"
+	for i in range(STATES.find(wanted), -1, -1):
+		if STATES[i] in have:
+			return STATES[i]
+	return &""
 
 func set_theme(id: StringName) -> void:
 	if id == theme:

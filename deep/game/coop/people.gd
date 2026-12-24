@@ -140,7 +140,7 @@ func _send(me: CoopPlayer) -> void:
 	for i in bits.size():
 		flags |= int(bits[i]) << i
 	_pack.clear()
-	_pack.put_double(Coop.link.clock())
+	_pack.put_double(Coop.link.stamp())
 	_pack.put_u16(Coop.tale.epoch & 0xffff)
 	_pack.put_16(ride)
 	for value: float in [at.x, at.y, at.z, me.view.yaw]:

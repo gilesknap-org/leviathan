@@ -3,6 +3,7 @@
 Blender axes while building: X right, Y forward (Godot -Z), Z up, metres.
 Vertex colour (COLOR_0, linear): R edge wear, G grime and occlusion, B wetness, A 1.
 """
+import contextlib
 import math
 import random
 import sys
@@ -165,9 +166,17 @@ class Part:
         self.rng = random.Random(zlib.crc32(name.encode()))
         self.wet = []  # (function of position) -> 0..1
         self.max_angle = 58
+        self.softs = []  # vertex ranges that stay smooth over folds, see soft()
         self.no_ao = False
         self.shapes = {}  # name -> function(vertex) for blend shapes
         self.thin = None  # function(position) -> 0..1, translucency where it cannot be measured (open sheets)
+
+    @contextlib.contextmanager
+    def soft(self):
+        """with p.soft(): cloth and other soft things added here are smooth over their folds, sharp only at a hem."""
+        k = len(self.verts)
+        yield
+        self.softs.append((k, len(self.verts)))
 
     # -- placement -----------------------------------------------------------------------------
     def at(self, pos=(0, 0, 0), r=None):
@@ -640,7 +649,14 @@ def to_object(part, tree, ao_dist, collection):
     me.update()
     # Weld nothing: parts are separate shells. Smooth across bevels, sharp at real corners.
     me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
+    hem = []
+    if part.softs:
+        me.set_sharp_from_angle(angle=math.radians(110))
+        hem = [e.use_edge_sharp for e in me.edges]
     me.set_sharp_from_angle(angle=math.radians(part.max_angle))
+    for e, h in zip(me.edges, hem):
+        if any(a <= e.vertices[0] < b for a, b in part.softs):
+            e.use_edge_sharp = h
     ob = bpy.data.objects.new(part.name, me)
     collection.objects.link(ob)
     ob.location = pv - (part.parent.pivot if part.parent else Vector())
@@ -709,6 +725,18 @@ def paint(part, ob, tree, ao_dist, wetness):
             data[li * 4] = w.data[li].value
             data[li * 4 + 1] = g
             data[li * 4 + 2] = b
+    if part.softs:  # cloth: occlusion runs smoothly over the vertex, faces the other way (inside a hem) apart
+        at = {}
+        for poly in me.polygons:
+            for li in poly.loop_indices:
+                vi = me.loops[li].vertex_index
+                if any(a <= vi < b for a, b in part.softs):
+                    at.setdefault(tuple(round(c, 4) for c in me.vertices[vi].co), []).append((li, poly.normal.copy()))
+        green = data[1::4].copy()
+        for corners in at.values():
+            for li, n in corners:
+                near = [green[lj] for lj, m in corners if n.dot(m) > .1]
+                data[li * 4 + 1] = sum(near) / len(near) if near else green[li]
     col.data.foreach_set("color", data)
     me.color_attributes.active_color = col
     me.color_attributes.render_color_index = 0

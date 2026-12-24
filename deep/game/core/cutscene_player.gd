@@ -7,7 +7,7 @@ const SKIP_TIME := 0.9
 
 var _top := ColorRect.new()
 var _bottom := ColorRect.new()
-var _hint: Control
+var _hint := PromptLabel.new()
 var _ring: ColorRect
 var _camera := Camera3D.new()
 var _running := false
@@ -34,8 +34,7 @@ func _init() -> void:
 	_camera.top_level = true
 
 func _ready() -> void:
-	_hint = PromptLabel.new()
-	(_hint as PromptLabel).set_text("Hold {interact} to skip", 20)
+	_hint.set_text(Coop.skip_hint(), 20)
 	_hint.modulate.a = 0.0
 	add_child(_hint)
 	_ring = ColorRect.new()
@@ -59,6 +58,9 @@ func _process(delta: float) -> void:
 		_ring.size.x = 0.0
 		return
 	_elapsed += delta
+	_hint.set_text(Coop.skip_hint(), 20)
+	if Coop.partner_skips():
+		_hint_for = 2.0
 	if Input.is_action_pressed(&"interact") or Input.is_action_pressed(&"jump"):
 		_hint_for = 2.0
 		_skip += delta
