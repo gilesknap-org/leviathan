@@ -7,7 +7,7 @@ LOGS = {
     "radio": ("Radio log", "06:10  Fault. Set is sending the same message over and over.\n06:20  Same words. The gaps keep changing.\n06:35  Pulled the fuse.\n06:36  Still going. Have written it up as a damaged transmitter."),
     "canteen": ("Note on a dinner plate", "Bex, yours is in the oven. Sirens again. Probably another drill.\nBack in five. Don't let Col have my pudding."),
     "barricade": ("Scrap of card, taped to a table", "We put everything we had against the workings door.\nThen Hal counted heads and there were too many."),
-    "bunk": ("Letter, not posted", "You asked how I sleep. Badly, then too well. There's a pump somewhere under us and after a month you breathe along with it. Everybody does. You can hear the whole dormitory doing it.\n\nI'll be home by spring. I'll sleep on the shed roof if I have to."),
+    "bunk": ("Letter, not posted", "You asked how I sleep. Badly, then too well. After a month you breathe in time with the pump. You can hear the whole dormitory doing it.\n\nI'll be home by spring. I'll sleep on the shed roof if I have to."),
     "scratches": ("Written small, behind the wardrobe", "Nine. Nine. Nine. Nine.\nI counted all night and it never missed.\nIf it stops I am going to scream, and if it doesn't I am going to scream."),
     "washroom": ("Works order 311", "Fault: hot tap runs salt.\nFault: cold tap runs hot.\nAction: none. Plumbing is not connected to anything on that side."),
     "foreman": ("Foreman's note, workshop", "Rivet guns stay on the bench. I don't care what you think you saw in the vents.\n\nUNDERNEATH, ANOTHER HAND: Take one. Take two."),
@@ -17,6 +17,6 @@ LOGS = {
     "safe": ("Chalked inside the door", "Lights on. Door shut. They don't like the lights.\nWait for the boat.\n\nBELOW: What boat?"),
     "pump": ("Pump hall handover", "Pumps 1 to 3 cold since Friday. No draw, no power, stone dead.\nYou can still feel it through your boots. Must be 4.\nSomebody go down and look at 4."),
     "arch": ("Halden visitor card", "THE FIRST ARCH. Discovered by our own Shaft Team B!\nExperts agree it is at least four thousand years old, and probably a temple.\nPlease do not touch. Please do not lean. Please do not listen."),
-    "lift": ("Winch man's tally", "Down, 14. Up, 9.\nDown, 6. Up, 2.\nDown, 1, Dr Vance, with a case of instruments. Said not to wait.\nWaited."),
-    "light": ("Keeper's last entry", "Lit the lamp at dusk as always. Took my bearing off the north star, as always.\nSame lamp. Same star. Eleven degrees out.\nLeft it burning. Somebody out there may know where we are. I don't."),
+    "lift": ("Winchman's tally", "Down, 14. Up, 9.\nDown, 6. Up, 2.\nDown, 1, Dr Vance, with a case of instruments. Said not to wait.\nWaited."),
+    "light": ("Keeper's last entry", "Lit the lamp at dusk. Took my usual bearing off the North Star.\nSame lamp. Same star. Eleven degrees out.\nLeft it burning. Somebody out there may know where we are. I don't."),
 }

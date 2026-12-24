@@ -87,8 +87,8 @@ def save(img, name, q=82):
     img.save(OUT / f"{name}.webp", quality=q, method=6); print(name, img.size, (OUT / f"{name}.webp").stat().st_size // 1024, "KB")
 
 
-def cards():
-    for word in ("HELLO", "PLEASE", "YES", "NO", "LIGHT", "WATER", "SLEEP", "SORRY"):
+def cards(words=("HELLO", "PLEASE", "YES", "NO", "LIGHT", "WATER", "SLEEP", "SORRY")):
+    for word in words:
         img = paper(512, 320, (222, 212, 184), .8); p = Pen(img, (30, 32, 44), dry=.12)
         h = min(130, 400 / (len(word) * .8)); p.text(word, 256 + h * .08, 143 - h / 2, h, 13, center=True); p.done()
         q = Pen(img, (150, 88, 30))
@@ -200,5 +200,19 @@ def notes():
         save(p.done(), f"notes_{i}")
 
 
+def copies():
+    """For whoever missed a listening post: what came back there, as shapes at their heights. The word is not on it."""
+    for name, where, notes in (("hello", "STATION NINE, LANDING", (("round", 0), ("triangle", 7), ("crescent", 8))), ("here", "THE WORKINGS, GALLERY", (("crescent", 8), ("triangle", 7), ("cross", 3)))):
+        img = paper(720, 480, (232, 224, 198), .6); at = [(150 + i * 200, 285 - h / 12 * 190) for i, (_, h) in enumerate(notes)]
+        p = Pen(img, (92, 90, 96), 2.4); p.line([(40, 285), (680, 285)], 2.4); p.line([(40, 95), (680, 95)], 2.4); p.line(at, 3.5); p.done(); p = Pen(img, (38, 34, 40), 4, .05)
+        for (x, y), (s, _) in zip(at, notes):
+            r = 44
+            if s == "round": p.d.ellipse((x - r, y - r, x + r, y + r), fill=255)
+            elif s == "triangle": p.d.polygon([(x, y - r), (x + r * 1.05, y + r * .8), (x - r * 1.05, y + r * .8)], fill=255)
+            elif s == "cross": p.d.rectangle((x - r, y - r * .36, x + r, y + r * .36), fill=255); p.d.rectangle((x - r * .36, y - r, x + r * .36, y + r), fill=255)
+            else: p.d.ellipse((x - r, y - r, x + r, y + r), fill=255); p.d.ellipse((x - r * .45, y - r * .8, x + r * 1.2, y + r * .8), fill=0)
+        p.done(); q = Pen(img, (158, 50, 34), 3); q.text(where, 60, 385, 32, 3.4); q.done(); save(img, "copy_" + name)
+
+
 OUT.mkdir(exist_ok=True)
-cards(); chart(); rings(); hand(); pale(); crew(); breath(); notes()
+cards(); chart(); rings(); hand(); pale(); crew(); breath(); notes(); cards(("HERE",)); copies()

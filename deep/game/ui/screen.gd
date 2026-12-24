@@ -9,6 +9,7 @@ var _footer := PromptLabel.new()
 var _last_focus: Control
 var _child: Screen
 var _backdrop: ColorRect
+var _trouble := Look.label("", 24, Look.AMBER)
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -20,6 +21,12 @@ func _ready() -> void:
 	_footer.offset_top = -84
 	_footer.offset_bottom = -44
 	add_child(_footer)
+	_trouble.set_anchors_preset(PRESET_BOTTOM_LEFT)
+	_trouble.offset_left = 120
+	_trouble.offset_top = -140
+	_trouble.offset_bottom = -104
+	add_child(_trouble)
+	Game.chapter_failed.connect(complain)
 	Settings.device_changed.connect(_on_device)
 	_on_device()
 	modulate.a = 0.0
@@ -36,6 +43,17 @@ func back() -> void:
 
 func close() -> void:
 	queue_free()
+
+## Say what went wrong, on the screen where it was asked for.
+func complain(text: String) -> void:
+	if is_queued_for_deletion() or _child and not _child.is_queued_for_deletion():
+		return
+	_trouble.text = text
+	Sfx.play(&"ui_deny")
+
+func set_footer(text: String) -> void:
+	footer = text
+	_on_device()
 
 func _on_device() -> void:
 	_footer.visible = not footer.is_empty()
