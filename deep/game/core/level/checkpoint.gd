@@ -32,6 +32,9 @@ func _physics_process(_delta: float) -> void:
 	# Wait out a fight that spilled in here.
 	if used or not has_player() or Game.in_combat():
 		return
+	var level := Game.level as Level
+	if level and level.player and not level.player.alive:
+		return
 	if needs_flag and not Game.flag(needs_flag):
 		return
 	activate()
