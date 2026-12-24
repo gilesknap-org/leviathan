@@ -136,9 +136,9 @@ def sump(L):
     L.pickup("key", 12.0, -7.95, 80.9, None, name="FuseSump", item="fuse_sump", title="Fuse", flag_on_take="l2_fuse_sump")
     L.pickup("weapon", 3.6, -8.36, 21.0, None, name="GrappleSump", item="grapple", direct_on_take="d2_grapple")
     L.log("LogPump", 17.6, -8.0, 84.6, title="Pump Four, service tag", text="Stripped for seals. Seals on order.\n\nH. Orme\n\nBelow, in pencil: STILL on order.\nBelow that, in another hand: eleven years, Harold.")
-    L.log("LogDunmore02", -7.6, -8.45, 58.0, recording="dunmore_02"); L.log("LogIri04", 28.4, -8.95, 90.4, recording="iri_04")
+    L.log("LogDunmore02", -7.85, -8.45, 58.0, recording="dunmore_02"); L.log("LogIri04", 28.4, -8.95, 90.4, recording="iri_04")
     L.log("LogOrme", 22.4, -7.85, 81.0, title="H. Orme, to the Director", text="I am asked once a week to do something about the thump.\n\nPump Four has not turned since I took it apart. Pumps One to Three make a whine, not a thump. I have written this down so that when somebody asks again I can hand them the paper.\n\nIt will be the tide in the lower cisterns. I have not been to look. The brine is up to my waist and it is warm.")
-    for k, x, y, z, n in (("rivets", 22.8, -7.92, 69.6, 18), ("rivets", 0.6, -10.2, 84.0, 18), ("rivets", -7.6, -9.0, 58.0, 18), ("shells", -4.6, -9.6, 34.0, 4), ("shells", 9.2, -7.88, 88.6, 7), ("injector", 23.0, -7.9, 80.9, 1), ("rivets", 20.2, -8.8, 90.8, 21), ("rivets", 31.0, -10.2, 97.2, 15), ("shells", 41.4, -10.2, 90.0, 6), ("flare", 7.6, -10.2, 96.6, 1), ("amber", 37.0, -10.2, 89.6, 1), ("amber", 10.0, -8.8, 90.6, 1), ("amber", -8.6, -9.6, 44.0, 1), ("rivets", 4.8, -8.68, 21.6, 18)):
+    for k, x, y, z, n in (("rivets", 22.8, -7.92, 69.6, 18), ("rivets", 0.6, -10.2, 84.0, 18), ("rivets", -8.6, -9.6, 60.4, 18), ("shells", -4.6, -9.6, 34.0, 4), ("shells", 9.2, -7.88, 88.6, 7), ("injector", 23.0, -7.9, 80.9, 1), ("rivets", 20.2, -8.8, 90.8, 21), ("rivets", 31.0, -10.2, 97.2, 15), ("shells", 41.4, -10.2, 90.0, 6), ("flare", 7.6, -10.2, 96.6, 1), ("amber", 37.0, -10.2, 89.6, 1), ("amber", 10.0, -8.8, 90.6, 1), ("amber", -8.6, -9.6, 44.0, 1), ("rivets", 1.4, -9.6, 20.0, 18)):
         L.pickup(k, x, y, z, n)
     L.node("ExplosiveBarrel", (30.6, -10.2, 86.6), name="BarrelSettling"); L.node("GrapplePoint", at(12, 14.4, -2.6), name="HookLedge")
 
