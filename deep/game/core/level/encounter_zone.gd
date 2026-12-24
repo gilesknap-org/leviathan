@@ -52,9 +52,13 @@ func save_key() -> String:
 	return Persistent.key(self)
 
 func save_state() -> Variant:
-	return true if done else null
+	# A fight begun by a flag or a script has nothing left to start it again after a reload.
+	return true if done else ("running" if running and trigger != Trigger.ON_ENTER else null)
 
-func load_state(_value: Variant) -> void:
+func load_state(value: Variant) -> void:
+	if value is String:
+		start.call_deferred()
+		return
 	done = true
 	for e in _alive:
 		e.queue_free()
