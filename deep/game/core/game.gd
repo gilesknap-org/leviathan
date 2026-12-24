@@ -12,6 +12,10 @@ signal secret_found(title: String, found: int, total: int)
 signal log_opened(id: StringName, title: String, text: String)
 signal boss_changed(boss: Node)
 signal level_started(level: Node)
+## A level is about to be loaded: everything it needs is set.
+signal entering(id: StringName)
+## Leaving the levels for another scene, such as the title.
+signal leaving_for(path: String)
 
 const LEVELS: Array[Dictionary] = [
 	{id = &"l1_station", title = "Station Nine", after = "Station Nine"},
@@ -198,12 +202,21 @@ func to_scene(path: String) -> void:
 	if _busy:
 		return
 	_busy = true
+	leaving_for.emit(path)
 	await _transit.close(0.6)
 	_leave()
 	get_tree().change_scene_to_file(path)
 	await get_tree().process_frame
 	await _transit.open(0.8)
 	_busy = false
+
+## True from the moment a level or scene is asked for until it has appeared.
+func is_busy() -> bool:
+	return _busy
+
+## Load a level as things stand, without starting it afresh or saving.
+func enter_level(id: StringName) -> void:
+	await _enter(id)
 
 func _enter(id: StringName, fade := 0.8) -> void:
 	if _busy:
@@ -214,6 +227,7 @@ func _enter(id: StringName, fade := 0.8) -> void:
 		return
 	_busy = true
 	level_id = id
+	entering.emit(id)
 	await _transit.close(fade)
 	_leave()
 	if _packed_path != path:

@@ -4,6 +4,8 @@ class_name Level extends Node3D
 
 signal began
 signal zone_entered(zone: Zone, first: bool)
+## The outro is over and the summary is about to show.
+signal ended
 
 @export var level_id := &""
 @export var title := ""
@@ -90,11 +92,16 @@ func _start_transform() -> Transform3D:
 
 func enter_zone(next: Zone) -> bool:
 	zone = next
-	var first := not _seen_zones.has(String(next.name))
-	_seen_zones[String(next.name)] = true
+	var first := see_zone(next)
 	if first and next.title and next.announce and hud:
 		hud.show_place(next.title)
 	zone_entered.emit(next, first)
+	return first
+
+## True the first time anybody comes to a zone.
+func see_zone(next: Zone) -> bool:
+	var first := not _seen_zones.has(String(next.name))
+	_seen_zones[String(next.name)] = true
 	return first
 
 ## Cross-fade the main fog, ambient and exposure values to those of another Environment.
@@ -173,4 +180,5 @@ func finish() -> void:
 	player.set_control(false)
 	var s := secrets()
 	Game.completed[String(level_id)] = {secrets = s.x, of = s.y}
+	ended.emit()
 	hud.show_summary(self)
