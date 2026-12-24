@@ -19,7 +19,7 @@ const BASE: Array[Dictionary] = [
 		ammo_pickup = 1.4, clean_kill_ammo = 4, grace_health = 25.0,
 	},
 	{
-		enemy_damage = 1.75, enemy_health = 1.0, player_damage = 1.0, windup = 0.95, cooldown = 0.85,
+		enemy_damage = 1.7, enemy_health = 1.0, player_damage = 1.0, windup = 0.95, cooldown = 0.85,
 		speed = 1.0, reaction = 0.3, melee_tokens = 2, ranged_tokens = 2, attack_gap = 0.15, stagger = 1.0,
 		lead = 0.9, flank = 0.75, sight = 1.0, release_chance = 0.45, injector_heal = 45.0,
 		ammo_pickup = 1.0, clean_kill_ammo = 3, grace_health = 12.0,
