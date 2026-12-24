@@ -110,6 +110,7 @@ func _ready() -> void:
 		"embers": _embers()
 		"fog": _fog()
 		"shaft": _shaft()
+		"beam": _shaft(1.0)
 		"haze": _haze()
 		"waterfall": _waterfall()
 	set_process(kind in ["rain"])
@@ -285,7 +286,8 @@ func _fog() -> void:
 	add_child(f)
 
 ## A visible cone of light. size: radius at top, length, radius at foot. Aim it with the node's rotation (down by default).
-func _shaft() -> void:
+## tail: 1 lets the light die away before its far end, for a beam that meets nothing.
+func _shaft(tail := 0.0) -> void:
 	var c := MeshInstance3D.new()
 	var mesh := CylinderMesh.new()
 	mesh.top_radius = size.x
@@ -299,6 +301,7 @@ func _shaft() -> void:
 	m.set_shader_parameter("noise", load("res://world/textures/noise/noise.webp"))
 	m.set_shader_parameter("color", _tone(Color(0.6, 0.75, 0.9)))
 	m.set_shader_parameter("energy", 0.22 * amount)
+	m.set_shader_parameter("tail", tail)
 	mesh.material = m
 	c.mesh = mesh
 	c.position.y = -size.y * 0.5

@@ -65,7 +65,7 @@ def write_kit(names=None):
     blob, table = Blob(BUILD / "kit/kit.bin"), {}
     if names is None:
         names = list(kit.PIECES)
-        names += [f"{n}@{t}" for n in kit.PIECES if n.startswith("wall_") or n in ("door_leaf", "ceil_panel", "locker", "counter") for t in kit.THEMES if _themed(kit, n, t)]
+        names += [f"{n}@{t}" for n in kit.PIECES if n.startswith("wall_") or n in ("door_leaf", "ceil_panel", "locker", "counter", "container") for t in kit.THEMES if _themed(kit, n, t)]
     for name in names:
         m, collide, far = kit.build(name)
         lo, hi = m.bounds()

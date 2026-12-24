@@ -8,5 +8,5 @@ render_priority = 0
 shader = ExtResource("1_cdn7o")
 shader_parameter/tint = Color(1, 1, 1, 1)
 shader_parameter/off_color = null
-shader_parameter/energy = 7.0
+shader_parameter/energy = 3.6
 shader_parameter/flicker = null

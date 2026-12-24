@@ -436,8 +436,11 @@ func _links(top: Node, stage: Node3D) -> void:
 	NavigationServer3D.map_set_use_async_iterations(map, false)
 	NavigationServer3D.region_set_use_async_iterations(region.get_rid(), false)
 	region.navigation_mesh = region.navigation_mesh
-	for i in 6:
+	# On a busy machine the map can take a while to appear, and queries before that find nothing
+	for i in 600:
 		await physics_frame
+		if i >= 6 and NavigationServer3D.map_get_iteration_id(map) > 0:
+			break
 	NavigationServer3D.map_force_update(map)
 	var nav := region.navigation_mesh
 	var points := nav.get_vertices()
@@ -489,4 +492,6 @@ func _link(holder: Node, a: Vector3, b: Vector3, both: bool, what: String) -> vo
 	l.travel_cost = 1.6
 	l.enter_cost = 2.0
 	l.set_meta(&"kind", StringName(what))
+	if what == "crawl":
+		l.navigation_layers = 2
 	holder.add_child(l, true)

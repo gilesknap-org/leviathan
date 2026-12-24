@@ -3,7 +3,7 @@ class_name WorldLook
 
 const PRESETS := {
 	# Night storm on the shore: cold, open, readable by moon and floodlights
-	storm = {sky = true, ambient = "33475a", ambient_energy = 2.29, sky_share = 0.35, fog = "141d26", fog_density = 0.010, volume = 0.018, volume_color = "8fa8bd",
+	storm = {sky = true, ambient = "33475a", ambient_energy = 2.29, sky_share = 0.35, fog = "141d26", fog_density = 0.0055, volume = 0.011, volume_color = "8fa8bd",
 		exposure = 1.42, contrast = 1.06, saturation = 0.92, shadows = "0a1220", lights = "f4f6ff", sdfgi = 1.0},
 	# Station on emergency power: near black, warm pools
 	station = {ambient = "2a3438", ambient_energy = 1.7, fog = "141a1d", fog_density = 0.006, volume = 0.020, volume_color = "9a9c98",

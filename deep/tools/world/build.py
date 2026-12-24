@@ -19,9 +19,9 @@ from solids import Mesh, euler, yaw_matrix
 GAME = Path(__file__).resolve().parents[2] / "game"
 SURFACES = {"jetty": "wood", "crate_wood": "wood", "table": "wood", "floor_grate": "grate", "floor_tile": "stone", "floor_lino": "stone",
     "floor_white": "stone", "floor_concrete": "stone", "wall_concrete": "stone", "wall_tile": "stone", "rock": "stone", "boulder": "stone",
-    "stalagmite": "stone", "rubble": "stone", "container": "metal", "bunk": "metal", "pale": "stone", "growth": "flesh",
+    "stalagmite": "stone", "rubble": "stone", "container": "metal", "bunk": "metal", "pale": "stone", "growth": "flesh", "egg": "flesh", "body_bag": "flesh", "table_mess": "wood", "pallet": "wood", "sandbags": "dirt", "tarp": "wood", "rib_": "stone",
     "corridor_corner": "metal"}
-HUNG = ["corner", "ceil", "duct", "ladder", "vent_grille", "door_b", "lamp_caged", "lamp_tube", "lamp_emergency", "speaker", "clock", "sink", "breaker_lever", "pale_arch", "pale_rib", "jetty_deck", "jetty_post", "cutter", "lift_cage"]
+HUNG = ["corner", "ceil", "duct", "ladder", "vent_grille", "door_b", "lamp_caged", "lamp_tube", "lamp_emergency", "speaker", "clock", "sink", "breaker_lever", "pale_arch", "pale_rib", "jetty_deck", "jetty_post", "cutter", "lift_cage", "pit_cage", "lift_gate_bars", "sign_", "poster_", "notice", "medicine", "fan_", "switchboard", "pipe_", "tarp_hanging", "growth_web", "boulder", "station_block", "tank_big", "radio_mast", "lighthouse", "stalactite", "beam", "catwalk", "bridge"]
 
 
 def surface_of(name):

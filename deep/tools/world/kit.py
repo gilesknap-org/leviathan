@@ -12,11 +12,11 @@ from solids import Mesh, euler, fillet, smooth_path, yaw_matrix
 
 PIECES = {}
 THEMES = {
-    "green": {"paint_upper": "paint_mint", "paint_lower": "paint_green"},
+    "green": {"paint_blue": "paint_green", "paint_upper": "paint_mint", "paint_lower": "paint_green"},
     "mustard": {"paint_upper": "paint_cream", "paint_lower": "paint_mustard"},
     "teal": {"paint_upper": "paint_cream", "paint_lower": "paint_teal"},
-    "red": {"paint_upper": "paint_grey", "paint_lower": "paint_red"},
-    "orange": {"paint_upper": "paint_grey", "paint_lower": "paint_orange"},
+    "red": {"paint_blue": "paint_red", "paint_upper": "paint_grey", "paint_lower": "paint_red"},
+    "orange": {"paint_blue": "paint_orange", "paint_upper": "paint_grey", "paint_lower": "paint_orange"},
     "raw": {"paint_upper": "steel", "paint_lower": "steel_dark"},
     "white": {"paint_upper": "tile_white", "paint_lower": "tile_green"},
 }

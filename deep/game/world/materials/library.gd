@@ -57,13 +57,13 @@ const STATION := {
 }
 # emissive.gdshader: tint, energy, picture. LightFixture sets how lit and what colour each one is.
 const EMISSIVE := {
-	"lamp_glass": ["ffffff", 7.0, ""],
+	"lamp_glass": ["ffffff", 3.6, ""],
 	"lamp_off": ["30342f", 0.0, ""],
 	"lamp_red": ["ff2a14", 5.0, ""],
 	"lamp_green": ["30ff70", 4.0, ""],
 	"lamp_amber": ["ffa030", 3.5, ""],
 	"lamp_flood": ["fff0d0", 14.0, ""],
-	"window_lit": ["ffb860", 0.35, ""],
+	"window_lit": ["ffb860", 1.4, ""],
 	"screen": ["ffffff", 1.5, "signs/screen.webp"],
 	"screen_seismic": ["ffffff", 1.6, "signs/screen_seismic.webp"],
 	"screen_vending": ["ffffff", 1.2, "signs/screen_vending.webp"],
@@ -89,7 +89,7 @@ const KIT := {
 	"mat_concrete": {}, "mat_steel_painted_teal": {}, "mat_steel_painted_cream": {}, "mat_steel_painted_red": {}, "mat_steel_painted_grey": {},
 	"mat_steel_bare": {wear = 0.4}, "mat_steel_tread": {wear = 0.8}, "mat_grating": {wear = 0.6}, "mat_rust": {wear = 0.3}, "mat_hazard": {}, "mat_brass": {wear = 0.0},
 	"mat_rubber": {wear = 0.0}, "mat_timber": {wear = 0.0}, "mat_fabric": {wear = 0.0, streaks = 0.0}, "mat_sign": {wear = 0.5}, "mat_bone": {wear = 0.0, streaks = 0.0},
-	"mat_growth": {wear = 0.0, streaks = 0.0, wetness = 0.4}, "mat_rock": {wear = 0.0, streaks = 0.0},
+	"mat_tile": {wear = 0.0}, "mat_growth": {wear = 0.0, streaks = 0.0, wetness = 0.4}, "mat_rock": {wear = 0.0, streaks = 0.0},
 	"mat_lower-green": {map = "mat_steel_painted_teal", repaint = true, mean = "4a6e6e", paint = "35564a"},
 	"mat_lower-mustard": {map = "mat_steel_painted_teal", repaint = true, mean = "4a6e6e", paint = "a06e22"},
 	"mat_lower-orange": {map = "mat_steel_painted_teal", repaint = true, mean = "4a6e6e", paint = "a84e20"},

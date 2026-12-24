@@ -119,12 +119,12 @@ class Level:
     # ---- Station ---------------------------------------------------------------------------
     def room(self, name, x0, z0, x1, z1, y=0.0, h=4.0, wall="wall_panel", floor="floor_plate", ceil="ceil_panel",
              upper=None, skip=(), carve=True, corners=True, margin=0.35, circuit="", lit=1.0, lamp=None):
-        """Rectangle on the 4 m grid. wall, floor, ceil: a piece name or {name: weight}. h: a multiple of 4.
+        """Rectangle on the 4 m grid. wall, floor, ceil: a piece name or {name: weight}. h: a multiple of 4. floor may also be a function (column, row) -> (piece, yaw), for laid-out floors.
         skip: edges left as bare rock, from "nsew". Every ceil_light tile brings its own lamp: circuit ties them to a power
         circuit, lit is the share that works, lamp is a dict of LightFixture fields."""
         assert all(abs(v / GRID - round(v / GRID)) < 1e-6 for v in (x0, z0, x1, z1)), f"{name} is off the grid"
         self.rooms.append(dict(name=name, x0=x0, z0=z0, x1=x1, z1=z1, y=y, h=h, wall=wall, floor=floor, ceil=ceil,
-            upper=upper or ("wall_concrete" if "wall_panel" in str(wall) else wall), skip=skip, corners=corners, circuit=circuit, lit=lit, lamp=lamp or {}))
+            upper=upper or ("wall_upper" if "wall_panel" in str(wall) else wall), skip=skip, corners=corners, circuit=circuit, lit=lit, lamp=lamp or {}))
         if carve:
             self.carve_box((x0 - margin, y - 0.3, z0 - margin), (x1 + margin, y + h + 0.35, z1 + margin))
         return self.rooms[-1]
@@ -134,13 +134,19 @@ class Level:
         "door_blast": dict(size=(3.6, 3.2, 0.6), slide=(0, 0, 0), swing=100.0, hinge=(-1.76, 0, -0.22), open_time=1.6)}
     CLEAR = {"door": (2.0, 0, 2.6), "big": (3.6, 0, 3.2), "open": (3.0, 0, 3.1), "broken": (2.6, 0, 2.6), "gap": (4.0, 0, 4.0), "crawl": (1.2, 0, 1.2), "window": (2.6, 1.1, 2.8)}
 
-    def door(self, x, z, axis, y=0.0, kind="door", depth=0.7, leaf=None, yaw=None, **node):
+    def door(self, x, z, axis, y=0.0, kind="door", depth=0.7, leaf=None, yaw=None, through=None, **node):
         """Opening in the wall segment centred on (x, z), in every room that shares it. axis: the direction the wall runs, "x" or "z".
         kind: door 2 x 2.6 m, big 3.6 x 3.2, open (corridor throat), window, broken, crawl (1.2 m vent), gap (no wall).
-        leaf: "door_bulkhead" slides in a door, "door_blast" swings in a big one, toward -Z of its yaw. Other fields go to core/level/door.gd."""
+        leaf: "door_bulkhead" slides in a door, "door_blast" swings in a big one, toward -Z of its yaw. Other fields go to core/level/door.gd.
+        through: where a crawl lets you stand up again, if not 1.2 m beyond the wall. Only the checker uses that link; enemies are too tall."""
         leaf = {"door_leaf": "door_bulkhead", "blast_door": "door_blast"}.get(leaf, leaf)
         kind = {"vent": "crawl"}.get(kind, "big" if leaf == "door_blast" else kind)
         self.openings.append(dict(x=x, z=z, axis=axis, y=y, kind=kind))
+        if kind == "crawl":
+            a, b = ((x, y, z - 1.2), (x, y, z + 1.2)) if axis == "x" else ((x - 1.2, y, z), (x + 1.2, y, z))
+            if through:
+                a, b = max((a, b), key=lambda p: math.dist(p, through)), through
+            self.link(a, b, both=True, kind="crawl")
         wide, lo_y, hi_y = self.CLEAR.get(kind, (2.0, 0, 2.6)); w = wide / 2 + 0.05
         if axis == "x":
             self.carve_box((x - w, y + lo_y - 0.02, z - depth), (x + w, y + hi_y + 0.05, z + depth))
@@ -225,7 +231,8 @@ class Level:
                     if any(o["kind"] == "hole" and o["y"] == y and abs(o["x"] - cx) < 1 and abs(o["z"] - cz) < 1 for o in self.openings):
                         continue
                     if r["floor"]:
-                        self.piece(self._pick(r["floor"]), cx, y, cz, 90 * int(self.rng.integers(4)), collide=False)
+                        tile, turn = r["floor"](i, k) if callable(r["floor"]) else (self._pick(r["floor"]), 0)
+                        self.piece(tile, cx, y, cz, turn, collide=False)
                         self.colliders.append(((cx - 2, y - 0.3, cz - 2), (cx + 2, y, cz + 2)))
                     if r["ceil"] and not any(o["kind"] == "skylight" and abs(o["x"] - cx) < 1 and abs(o["z"] - cz) < 1 and y < o["y"] <= y + h + 1 for o in self.openings):
                         tile, turn = self._pick(r["ceil"]), 90 * int(self.rng.integers(4))
@@ -251,6 +258,9 @@ class Level:
                             cx, cz = x + nx * 0.05, z + nz * 0.05
                             self.occluders.append([(cx - ax, yy, cz - az), (cx + ax, yy, cz + az), (cx + ax, yy + 4, cz + az), (cx - ax, yy + 4, cz - az)])
                         theme = r["wall"].partition("@")[2] if isinstance(r["wall"], str) else next(iter(r["wall"])).partition("@")[2]
+                        if hit and "wall_tile" in str(r["wall"]) and hit[0]["kind"] == "door":
+                            self.piece("wall_tile_door", x, yy, z, yaw)
+                            continue
                         piece = "wall_" + hit[0]["kind"] + ("@" + theme if theme else "") if hit else self._pick(r["wall"] if level == 0 else r["upper"])
                         self.piece(piece, x, yy, z, yaw)
             if r["corners"]:
@@ -432,7 +442,7 @@ class Level:
         """Navigation link for a drop or a jump."""
         self.links.append(dict(a=a, b=b, both=both, kind=kind))
 
-    def view(self, name, eye, target, fov=70):
+    def view(self, name, eye, target, fov=63):
         """A camera for `build.sh views`, and for the frame-time bench."""
         self.views.append(dict(name=name, eye=eye, target=target, fov=fov))
 

@@ -1,6 +1,6 @@
 extends SceneTree
 # Renders the views named in a layout: views.gd -- <level> <build dir> [pattern] [k=v...]
-# power=1 switches the "power" circuit on first. tier=0..3 picks quality. frames=70.
+# power=1 switches every circuit on first. tier=0..3 picks quality. frames=70.
 
 func _init() -> void:
 	_run.call_deferred()
@@ -25,6 +25,7 @@ func _run() -> void:
 	var level: Node = (load("res://levels/%s/%s.tscn" % [args[0], args[0]]) as PackedScene).instantiate()
 	if level.has_meta(&"viewing") or "viewing" in level:
 		level.set("viewing", true)
+	level.set("intro_cutscene", &"")
 	root.add_child(level)
 	current_scene = level
 	await process_frame
@@ -37,7 +38,9 @@ func _run() -> void:
 	if opt.has("occ"):
 		root.use_occlusion_culling = opt.occ == "1"
 	if opt.has("power"):
-		WorldFx.current.set_power("power", true)
+		for lamp in root.find_children("*", "LightFixture", true, false):
+			if lamp.group:
+				WorldFx.current.set_power(lamp.group, true)
 		WorldFx.current.swap_look("station", "station_lit", 0.01)
 	var last := Vector3.INF
 	for view: Dictionary in data.views:

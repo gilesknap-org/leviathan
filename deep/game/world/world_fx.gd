@@ -13,6 +13,9 @@ signal beat(strength: float)
 @export_range(0.0, 1.0) var strength := 0.35
 ## Seconds for a full breath in and out; 0 for none. Phase starts with the level.
 @export var breath_period := 0.0
+## The knock itself: thump_far, thump_mid or thump_near (docs/AUDIO.md). Empty if the level plays its own.
+@export var thump_sound := &""
+@export var thump_db := -6.0
 @export var tide_period := 0.0
 @export var tide_height := 0.0
 @export var dust := 0.5
@@ -107,11 +110,24 @@ func _process(delta: float) -> void:
 static func _envelope(t: float) -> float:
 	return clampf(exp(-pow((t - 0.10) / 0.09, 2.0)) + 0.55 * exp(-pow((t - 0.46) / 0.13, 2.0)) if t < 1.2 else 0.0, 0.0, 1.0)
 
+## Beats now, out of turn and as hard as you like, and counts the next interval from here.
+func knock(force: float) -> void:
+	since = 0.0
+	var usual := strength
+	strength = force
+	_thump()
+	await get_tree().create_timer(1.2, false).timeout
+	strength = usual
+
 func _thump() -> void:
 	beat.emit(strength)
 	var cam := get_viewport().get_camera_3d()
 	if not cam:
 		return
+	var sfx := get_node_or_null("/root/Sfx")
+	if thump_sound and sfx:
+		# Wind and rain cover most of it out of doors
+		sfx.play(thump_sound, null, thump_db + 12.0 * maxf(strength - 0.5, 0.0) - (9.0 if WorldLook.PRESETS[_to].get("sky", false) else 0.0))
 	for lamp: LightFixture in get_tree().get_nodes_in_group(&"light_fixtures"):
 		if lamp._hang and lamp.global_position.distance_squared_to(cam.global_position) < 900.0:
 			lamp.sway(Vector2(randf_range(-1, 1), randf_range(-1, 1)) * 0.34 * strength)

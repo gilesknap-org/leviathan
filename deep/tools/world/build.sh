@@ -18,8 +18,8 @@ case ${1:?command} in
 	setup) uv venv --allow-existing --python 3.12 .tools/venv && uv pip install --python "$py" numpy scipy scikit-image numba pillow meshoptimizer ;;
 	textures) "$py" import_settings.py; "$run" import ;;
 	materials) "$run" headless --script res://world/build/make_materials.gd ;;
-	kit) "$py" -c "import export; export.write_kit()"; "$run" headless --script res://world/build/bake_kit.gd -- "$here/.tools/build/kit"; "$run" headless --script res://world/build/adopt_kit.gd ;;
-	adopt) "$run" headless --script res://world/build/adopt_kit.gd ;;
+	kit) "$0" materials; "$py" -c "import export; export.write_kit()"; "$run" headless --script res://world/build/bake_kit.gd -- "$here/.tools/build/kit"; "$run" headless --script res://world/build/adopt_kit.gd ;;
+	adopt) "$0" materials; "$run" headless --script res://world/build/adopt_kit.gd ;;
 	level) "$py" build.py "$2" "${3:-all}"; SIZE=320x180 "$run" render --script res://world/build/build_level.gd -- "$2" "$here/.tools/build/$2" ;;
 	check) "$run" headless --script res://world/build/check_level.gd -- "$2" "$here/.tools/build/$2" ;;
 	views) mkdir -p ".tools/build/$2/views"; SIZE=${SIZE:-1600x900} "$run" render --script res://world/build/views.gd -- "$2" "$here/.tools/build/$2" "${3:-}" ;;
