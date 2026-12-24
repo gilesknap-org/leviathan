@@ -45,18 +45,24 @@ the light is in group `sun`. The level reacts to flag `puzzle_lens` alone: beams
 - **Biscuit** is `res://people/biscuit/biscuit.tscn`, for any level: put it down, `set_following(true)`. It looks at `biscuit_likes` markers, points at `biscuit_spot` markers (metadata `flag`: stop when set), steals the wrench, can be stroked,
   curls up in a fight and cannot die. It uses `res://models/people/biscuit.glb` when there is one and a small warden until then.
 - `SurvivorMark` loads `res://people/<name>.tscn` when it exists; until then a stand-in in a coat says the camp chatter. Lines about Biscuit wait until there is a Biscuit.
+  Mr Lamb also has `chatter.measure.camp` (`msr_19` to `msr_23`) once Biscuit is free: after the rest, or at once if Biscuit is beside him. It ends by calling `Game.measure` for the island and for Biscuit when core has it.
+  A real `lamb.tscn` has to do the same itself.
 
-## Every word a player can read (draft, for the copy editor)
+## Every word a player can read (reviewed 24 December 2026)
 
 **Zones:** Topside. The Beach Camp. Station Nine. The Lighthouse. The First Houses. Kite Hill. Relief Bore 1. The Blowhole.
 
-**Objectives:** Follow the smoke. / Show her the sun from the lighthouse, and stop the drill on the west hill. / Climb the lighthouse and show her the sun. / Stop the drill on the west hill. / Something is crying on the saddle, below the crater. /
-Lift the mast. / Go down the blowhole as she breathes in. / Haul again when the water comes up (1 of 3). / The *Nellie* is afloat.
+**Objectives:** Follow the smoke. / Take the rope by the fire. / Turn the lighthouse lens to the sun. Stop the west hill drill. / Turn the lighthouse lens to the sun. / Stop the drill on the west hill. / Follow the cries below the crater. /
+Lift the mast. / Go down the blowhole as she breathes in.
 
-**Prompts:** Talk to Olwen (Kit, Lamb, Dobbs, Anselm). / Haul on the winch line. / Haul (the water is going out). / Fly Kit's kite. / Peg the string down. / Turn the lens to the sun. / Draw the drill out of her. / Not while they are here. /
-Lift the mast. / Shut tight. The drill hurts her, and she has not seen the sun. / Shut tight. The drill hurts her. / Shut tight. She has not seen the sun. / You need a rope for this. / Something is crying on the path behind you. / Wait for her to breathe in. / Go down with her breath. / Stroke Biscuit.
+**Notices** (off to the side; the objective stays): She moved. Haul again when the water rises (1 of 3; 2 of 3). / The Nellie is afloat.
+
+**Prompts:** Talk to Olwen (Kit, Lamb, Dobbs, Anselm). / Haul on the winch line. / Wait for the water to rise. / Fly Kit's kite. / Peg the string down. / Turn the lens to the sun. / Draw the drill out of her. / Clear the drill site first. /
+Lift the mast. / Stop the west hill drill and turn the lighthouse lens. / Stop the drill on the west hill. / Turn the lighthouse lens to the sun. / Fetch the rope by the campfire. / Follow the cries to the fallen mast. / Wait for her to breathe in. / Climb down the rope. / Stroke Biscuit.
 
 **Things:** Rope. (The game writes "Take rope".) On the back of Kit's photograph: Our island. K.
+
+**Signs and pages in the scenery:** SERVICE TUNNEL, over the door in the foot of the cliff behind the camp. The kit's gas warning sign, by the picnic table on the pitch road. An open sketchbook by the first shelter in the camp.
 
 **Secrets:** The Sea's Own Room. / Nothing At All. / Bath With a View. / Somebody's Good Place. / How You Got Here. / The Best Seat.
 
@@ -65,9 +71,9 @@ Lift the mast. / Shut tight. The drill hurts her, and she has not seen the sun. 
 - *Paper in a bottle.* HELLO. IF YOU FIND THIS I AM ON AN ISLAND. IT IS A GOOD ISLAND. YOU DO NOT NEED TO COME AND GET ME I AM ONLY SEEING HOW FAR THE BOTTLE GOES. / LOVE, KIT (9) / P.S. IT WENT FOUR FEET.
 - *Surveyor's field book.* 12 March. Post 7 has moved two metres east. / 13 March. Checked the post. The post has not moved. Checked the hill. / 14 March. I have told Mr Lamb the post moved.
 - *Day Shift 3, Night Shift 3.* Match abandoned at 70 minutes. The Night Shift say their goal was over there when they started. / The referee has measured it and the Night Shift are correct. / There will be no more football until somebody can explain the pitch.
-- *Keeper's log, the last page.* The company does not need a light here any more. There are no rocks left for a ship to hit. I have not told them there were never any rocks. / What the ships hit, in the old days, was always somewhere else by morning.
-- *The carved stone.* The whole island, cut by somebody who can never have seen it from the air. The bay. The long back of the hill. The two horns at the north end. / In the middle, where the crater is, they have carved an eye. / It is shut. Under it is a row of
-  small people, holding hands, and none of them looks worried.
+- *Keeper's log, the lighthouse.* Head office say we can put the light out. No rocks left, they say. / There never were any rocks. / What the ships hit, in the old days, was always somewhere else by morning.
+- *The carved stone.* The island from above. The bay, the long hill, the two horns to the north. / Where the crater is, a closed eye. Under it a row of people holding hands. / Nobody looks worried.
+- *Pinned under a stone* (by the kite). Keep the string steep and steady. K.
 - *Relief Bore 1: drill record.* 40 m. Good going. Hard, then soft, then hard. / 41 m. Struck water. Water is warm. / 41 m. Water is red. Iron, says Mr Lamb. / 41 m. The hill jumped. All stop. / Mr Lamb says resume. / Mr Lamb was sick behind the generator and
   then said resume.
 

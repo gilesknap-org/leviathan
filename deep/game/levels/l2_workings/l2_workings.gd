@@ -148,7 +148,8 @@ func _mind_the_edge(delta: float) -> void:
 	elif player.is_on_floor() and player.velocity.length() < 7.0:
 		var floor_at := NavigationServer3D.map_get_closest_point(get_world_3d().navigation_map, player.global_position)
 		if floor_at.distance_to(player.global_position) < 0.7 and floor_at.y > depth + 0.1:
-			_footing = player.global_position
+			# The mesh keeps a body's width from every edge; the player does not
+			_footing = floor_at
 	for e: Enemy in get_tree().get_nodes_in_group(&"enemy"):
 		if e.alive and e.global_position.y < depth:
 			e.take_hit(Hit.make(9999.0, &"blast", null, e.global_position, Vector3.UP))

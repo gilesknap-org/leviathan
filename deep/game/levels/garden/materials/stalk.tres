@@ -1,0 +1,24 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://levels/garden/bloom.gdshader" id="1_b57fb"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="2_ndnk3"]
+[ext_resource type="Texture2D" path="res://levels/l4_fever/textures/veins.webp" id="3_oe3v3"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_b57fb")
+shader_parameter/rings = null
+shader_parameter/walkers = null
+shader_parameter/wounds = null
+shader_parameter/mended = null
+shader_parameter/veins = ExtResource("3_oe3v3")
+shader_parameter/noise = ExtResource("2_ndnk3")
+shader_parameter/skin = Color(0.7254902, 0.5411765, 0.57254905, 1)
+shader_parameter/dense = Color(0.3529412, 0.20392157, 0.28235295, 1)
+shader_parameter/lamp = null
+shader_parameter/own = 0.3
+shader_parameter/stray = 0.3
+shader_parameter/energy = 0.16
+shader_parameter/scale = null
+shader_parameter/swell = 0.04
+shader_parameter/flutter = null

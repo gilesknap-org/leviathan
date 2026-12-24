@@ -24,7 +24,7 @@ TERRACE = 17.5
 
 # Trodden ways: x, y, z, along the middle. y None keeps the lie of the land.
 WAYS = {
-    "bank": [(103, -0.6, 0), (97, 0.4, 3), (90, 2.2, 6.5), (84, 4.2, 10.5), (78, 7.6, 9.6)],
+    "bank": [(103, -0.6, 0), (97, 0.4, 3), (92, 2.2, 5.5), (86, 4.4, 9.0), (80.5, 6.4, 9.8), (76.5, 7.8, 9.6)],
     "north": [(64, 17.6, -14), (68, 19.0, -24), (73, 21.8, -33), (76, 23.2, -42), (75, 22.6, -52), (69, 23.6, -63), (64, 26.0, -74), (60, 25.6, -84)],
     "cape": [(55, 25.4, -102), (47, 29.2, -109), (36, 31.2, -115), (22, 30.2, -123), (4, 30.0, -125), (-14, 29.0, -122), (-28, 30.0, -112), (-36, 31.0, -99)],
     "west": [(-46, 31.4, -76), (-48, 33.2, -62), (-42, 35.6, -47), (-37, 38.0, -30), (-33, 41.5, -12), (-30, 43.0, 0), (-28, 43.5, 9)],
@@ -35,6 +35,11 @@ WAYS = {
     "lip": [(-11, 45.4, 23), (-7, 47.6, 27), (-1, 51.0, 29), (5, 54.2, 26), (8.5, 55.4, 20)],
 }
 WIDTH = {"bank": 3.2, "gate": 1.7, "lip": 1.3}
+
+PITS = [(22.0, 142.0), (-84.0, 19.0)]
+
+# Two flights and a landing, from the beach road up to the yard, along z = 9.3: x, y
+STEPS = [(62.4, 17.45), (68.8, 12.3), (70.6, 12.3), (76.6, 7.65)]
 
 # Tide pools: x, z, radius across and along, and a first guess at the surface (Land.pool has the real one)
 POOLS = [(96, 44, 3.4, 2.2, -0.35), (102, 50, 2.6, 3.4, -0.85), (95, 53, 2.2, 1.7, -0.25), (106, 39, 3.0, 2.0, -1.25), (99, 34, 2.4, 1.8, -0.6),
@@ -109,7 +114,9 @@ class Land:
             # The water finds its own level, just under the lowest part of the edge
             y = float(np.percentile(h[(d > 1.0) & (d < 1.35)], 22)) - 0.04; self.pool.append(y)
             t = smooth(2.1, 1.25, d); h = h + (np.maximum(h, y + 0.12) - h) * t
-            h = h + (np.minimum(h, y - 0.62 * (1 - np.clip(d, 0, 1) ** 2) - 0.05) - h) * smooth(1.05, 0.9, d)
+            floor = y - 0.62 * (1 - np.clip(d, 0, 1) ** 2) - 0.05
+            if y > SEA + 0.45: floor = np.maximum(floor, SEA + 0.33)     # or the sea shows through the bottom
+            h = h + (np.minimum(h, floor) - h) * smooth(1.05, 0.9, d)
             self.sand *= 1 - 0.8 * smooth(1.6, 1.2, d)
         # Camp: level, dry, out of the wind
         d = np.hypot((X - CAMP[0]) / 1.0, (Z - CAMP[1]) / 1.7); t = smooth(8.5, 5.0, d); h = h + (0.55 + 0.05 * n(5, 13) - h) * t
@@ -141,6 +148,10 @@ class Land:
         flat = (np.abs(np.abs(X - 47) / 25) ** 3 + np.abs((Z - 10) / 37) ** 3) ** (1 / 3)
         self.yard = smooth(1.0, 0.93, flat); self.yard[X > 73] = 0
         q = np.abs((X - 84.2) / 6.4) < 1; q &= np.abs(Z - 16) < 3.9; h = np.where(q, np.minimum(h, 2.9), h)
+        # Under the steps from the beach road to the yard
+        on = smooth(3.0, 1.5, np.abs(Z - 9.3)) * smooth(61.6, 62.4, X) * smooth(77.6, 76.8, X); h = h + (np.interp(X, [s[0] for s in STEPS], [s[1] for s in STEPS]) - 0.45 - h) * on
+        # Two pockets under the cliffs that nobody could climb out of (find_pits.py finds them)
+        for px, pz in PITS: h = np.where(np.hypot(X - px, Z - pz) < 4.5, ndimage.grey_closing(h, 15), h)
         # Nobody sees the sea bed: sink it into chunks that are never built
         h = np.where(h < -13, np.minimum(h, -13 - (-13 - h) * 6), h)
         self.h = np.maximum(h, -30).astype(np.float32); self.turf(n)

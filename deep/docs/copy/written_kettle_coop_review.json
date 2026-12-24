@@ -1,0 +1,294 @@
+{
+  "changes": [
+    {
+      "part": "kettle",
+      "where": "deep/game/levels/kettle/kettle_exit.gd:8",
+      "old": "Go up to the Heights",
+      "new": "to go up to the Heights",
+      "why": "This follows Hold and the button.",
+      "painted": false
+    },
+    {
+      "part": "kettle",
+      "where": "deep/game/levels/kettle/kettle_exit.gd:8",
+      "old": "The way up. Not tonight",
+      "new": "The way to the Heights is shut",
+      "why": "Name the destination when this door is shut.",
+      "painted": false
+    },
+    {
+      "part": "kettle",
+      "where": "deep/game/levels/kettle/kettle_exit.gd:9",
+      "old": "Take the cable car",
+      "new": "to take the cable car",
+      "why": "This follows Hold and the button.",
+      "painted": false
+    },
+    {
+      "part": "kettle",
+      "where": "deep/game/levels/kettle/kettle_exit.gd:9",
+      "old": "The cable car. Not until it is running",
+      "new": "The cable car is out of service",
+      "why": "On the hoist visit there is no way to start it here.",
+      "painted": false
+    },
+    {
+      "part": "kettle",
+      "where": "deep/game/levels/kettle/layout.py:174",
+      "old": "Clock is wrong.\\nIt is comforting to know by how much.\\n(4 h 10 min)",
+      "new": "Clock wrong by\\n4 hours 10 minutes.\\nNice to know.",
+      "why": "Give the oddly precise figure room on the card.",
+      "painted": false
+    },
+    {
+      "part": "kettle",
+      "where": "deep/game/levels/kettle/layout.py:241",
+      "old": "FED TODAY:  4",
+      "new": "FED TODAY:  lost count",
+      "why": "Dobbs may still be on the big wheel.",
+      "painted": false
+    },
+    {
+      "part": "kettle",
+      "where": "deep/game/levels/kettle/layout.py:323",
+      "old": "HEIGHTS (closed: weather)\\nMAST (closed: gulls)\\nCABLE CAR (closed: Tuesday)",
+      "new": "YESTERDAY’S CLOSURES\\nHeights: weather\\nMast: gulls\\nCable car: Tuesday",
+      "why": "Keep the joke without telling players both exits are shut.",
+      "painted": false
+    },
+    {
+      "part": "kettle",
+      "where": "deep/game/levels/kettle/layout.py:336",
+      "old": "No darts. They were lent to somebody.",
+      "new": "Find the box of darts. Somebody borrowed it.",
+      "why": "Name the keepsake that unlocks the board.",
+      "painted": false
+    },
+    {
+      "part": "kettle",
+      "where": "deep/game/people/meals.gd:7",
+      "old": "10 more health, as far as the next stop",
+      "new": "10 extra health for the next level",
+      "why": "A checkpoint does not end the benefit.",
+      "painted": false
+    },
+    {
+      "part": "kettle",
+      "where": "deep/game/people/meals.gd:8",
+      "old": "a quicker dash, as far as the next stop",
+      "new": "dash again sooner in the next level",
+      "why": "Tea cuts the wait between dashes.",
+      "painted": false
+    },
+    {
+      "part": "kettle",
+      "where": "deep/game/people/darts.gd:96",
+      "old": "Hold {fire} to steady, let go to throw",
+      "new": "Hold {fire} to steady. Let go to throw",
+      "why": "Separate the two actions.",
+      "painted": false
+    },
+    {
+      "part": "kettle",
+      "where": "deep/game/people/domino_table.gd:300",
+      "old": "Yours, by %d.  Won in all: %d",
+      "new": "You win by %d.  Total wins: %d",
+      "why": "Distinguish the margin from the running tally.",
+      "painted": false
+    },
+    {
+      "part": "kettle",
+      "where": "deep/game/people/domino_table.gd:320",
+      "old": "\"{fire} Lay it      {interact} Leave\"",
+      "new": "\"{move_left} {move_right} Choose end      {fire} Lay it      {interact} Leave\"",
+      "why": "Show how to switch ends while both are available.",
+      "painted": false
+    },
+    {
+      "part": "kettle",
+      "where": "deep/game/people/scores.gd:7",
+      "old": "Darts, three",
+      "new": "Three darts",
+      "why": "Read the event name in the order players say it.",
+      "painted": false
+    },
+    {
+      "part": "kettle",
+      "where": "deep/game/people/scores.gd:8",
+      "old": "Dominoes, won",
+      "new": "Dominoes (wins)",
+      "why": "Make clear that the board counts games won.",
+      "painted": false
+    },
+    {
+      "part": "coop",
+      "where": "deep/game/coop/puzzles/latch.gd:6",
+      "old": "Throw latch",
+      "new": "to flip the latch",
+      "why": "The player holds the button to move a lever.",
+      "painted": false
+    },
+    {
+      "part": "coop",
+      "where": "deep/game/coop/puzzles/two_hander.gd:37",
+      "old": "\"heave\"",
+      "new": "\"to pull this handle\"",
+      "why": "Each player can take one handle and a lone player can still open the door.",
+      "painted": false
+    },
+    {
+      "part": "coop",
+      "where": "deep/game/coop/puzzles/live_shutter.gd:26",
+      "old": "crank up",
+      "new": "to raise the shutter",
+      "why": "Name what the crank moves.",
+      "painted": false
+    },
+    {
+      "part": "coop",
+      "where": "deep/game/coop/puzzles/crane.gd:40",
+      "old": "\"drive\"",
+      "new": "\"to steer the hook\"",
+      "why": "The lever moves the hook while the operator stays put.",
+      "painted": false
+    },
+    {
+      "part": "coop",
+      "where": "deep/game/coop/puzzles/crane.gd:47",
+      "old": "Bring the hook",
+      "new": "Call the hook here",
+      "why": "Distinguish the call button from the steering lever.",
+      "painted": false
+    },
+    {
+      "part": "coop",
+      "where": "deep/game/coop/puzzles/valve_set.gd:156",
+      "old": "shut this wheel",
+      "new": "to shut this valve",
+      "why": "The wheel turns and the valve shuts.",
+      "painted": false
+    },
+    {
+      "part": "coop",
+      "where": "deep/game/coop/puzzles/valve_set.gd:156",
+      "old": "open this wheel",
+      "new": "to open this valve",
+      "why": "Use the same noun for both positions.",
+      "painted": false
+    },
+    {
+      "part": "coop",
+      "where": "deep/game/coop/puzzles/valve_set.gd:185",
+      "old": "work the drain",
+      "new": "to drain the room",
+      "why": "Tell the player on the cards side what the handle does.",
+      "painted": false
+    },
+    {
+      "part": "coop",
+      "where": "deep/game/coop/puzzles/valve_set.gd:186",
+      "old": "open the main",
+      "new": "to open the main valve",
+      "why": "Name the valve so the pair can distinguish it from the five small ones.",
+      "painted": false
+    },
+    {
+      "part": "coop",
+      "where": "deep/game/coop/puzzles/valve_set.gd:186",
+      "old": "close the main",
+      "new": "to shut the main valve",
+      "why": "Match the smaller valves.",
+      "painted": false
+    },
+    {
+      "part": "coop",
+      "where": "deep/game/levels/coop_test/room_5.gd:19",
+      "old": "Open the chute",
+      "new": "to open the chute",
+      "why": "The lever requires a hold.",
+      "painted": false
+    },
+    {
+      "part": "coop",
+      "where": "deep/game/levels/coop_test/room_5.gd:21",
+      "old": "Pull the hopper chain",
+      "new": "to pull the hopper chain",
+      "why": "This follows Hold and the button.",
+      "painted": false
+    },
+    {
+      "part": "coop",
+      "where": "deep/game/coop/puzzles/sluice.gd:58",
+      "old": "send water over",
+      "new": "to lower the water here",
+      "why": "The paddle lowers this side even when the player is on the landing.",
+      "painted": false
+    },
+    {
+      "part": "coop",
+      "where": "deep/game/coop/puzzles/step_lines.gd:42",
+      "old": "\"turn\"",
+      "new": "\"to turn your wheel\"",
+      "why": "Each player controls a separate wheel.",
+      "painted": false
+    },
+    {
+      "part": "coop",
+      "where": "deep/game/coop/ui/join_screen.gd:49",
+      "old": "   (another version: %s)",
+      "new": "   (different version: %s)",
+      "why": "Flag the mismatch before the player tries to join.",
+      "painted": false
+    },
+    {
+      "part": "coop",
+      "where": "deep/game/coop/ui/note_screen.gd:23",
+      "old": "All right",
+      "new": "Back",
+      "why": "The button returns to the menu where the player can try again.",
+      "painted": false
+    },
+    {
+      "part": "coop",
+      "where": "deep/game/coop/ui/coop_hud.gd:67",
+      "old": "Waiting for %s's PC...",
+      "new": "Waiting for a reply from %s…",
+      "why": "Avoid the awkward possessive on Moss and name the delay.",
+      "painted": false
+    },
+    {
+      "part": "kettle",
+      "where": "deep/game/people/meal.gd:13",
+      "old": "verb = \"%s: %s\"",
+      "new": "verb = \"Choose one   %s: %s\"",
+      "why": "Taking one meal puts the others away for the visit.",
+      "painted": false
+    }
+  ],
+  "mismatches": [
+    "Kettle draft, Visits and Prompts. The Workings end actually says ‘Ride up to the Kettle’ (deep/game/levels/l2_workings/friends.py:103). The longer draft line belongs to the reusable hoist. The Kettle end matches.",
+    "Kettle draft, Records. The worn Halden Holiday can play on the first visit. Returning the record unlocks the other three and starts the second track by default (deep/game/people/jukebox.gd:43–61).",
+    "Kettle draft, Hall. The FED TODAY slate is in the kitchen. The text list omits THE KETTLE, FOOD ONLY, MAKE A SELECTION, the score rows, game controls and the shared posters and chalk. The proposed spoken lines are explicitly unimplemented.",
+    "COOP_PUZZLES.md:44 says a single tap always unclips. With either player hanging, aim clear and tap twice within 0.4 seconds (deep/game/coop/puzzles/line_tool.gd:168–178).",
+    "COOP_PUZZLES.md:678 omits the hold on latches, the five valves and both hopper controls. The game adds Hold and the bound button automatically (deep/game/core/level/interactable.gd:38).",
+    "COOP_PUZZLES.md:680–682 matches the single shared objective, signs and lack of written room hints. The ten rooms live in coop_test. The other design sketches have no corresponding room copy here."
+  ],
+  "continuity": [
+    "deep/game/levels/kettle/layout.py:22–23,132–141 and things.py:160. The draft correctly counts 40 crew labels. The comment promises 41. The rack has 42 hooks, MAR takes index 40 and index 41 stays empty. Add IRI and move MAR to index 41 if the full crew is intended. Keep Marlow off the crew count. The tables, family poster and photograph all give 41.",
+    "deep/game/levels/kettle/layout.py:240–242. A fixed four on visit two ignores saved_dobbs. Prefer a flag-driven count of three or four if available. The replacement works either way. ‘Everyone’ can mean everyone present.",
+    "deep/game/levels/kettle/layout.py:448–451,508. Keep Dobbs’s 143 days and eleven minutes, and Kit’s railway, clock and waterwheel in that order. Nine seconds matches the thump.",
+    "PEOPLE.md and the frozen Kettle draft place all three room visits before the Eye. The later reunion is on the beach. Keep camp conversations out of the room if a later return is added.",
+    "deep/game/coop/link.gd:68–229. All 14 connection error sites match the earlier written_menus_review.json originals, including both timeouts and both greeting failures. Retain those pending edits once. The version arguments reach Moss in local then host order."
+  ],
+  "spoilers": [
+    "No explicit pre-Eye reveal found. The shared chalk at deep/game/levels/kettle/layout.py:527 can still mean an echo. Keep the earlier shared texture edit in written_levels_review.json. The figure waving back is outside the window and Gladys is the boiler."
+  ],
+  "missing": [
+    "deep/game/levels/kettle/layout.py:405–410. No measuring prompt or register interaction found in this checkout. HEIGHTS_REGISTER.md calls for ‘Stand against the door’ at the bunk corridor. Check the separate integration before adding it twice.",
+    "deep/game/levels/kettle/kettle_exit.gd:24–25. On visit three both ordinary exits close. Point either door at the working route with ‘Take the food hoist in the kitchen’. This needs a visit check.",
+    "deep/game/coop/puzzles/power_socket.gd:52–55,88. Both players see ‘Unplug’. Only the occupant can do it. Offer ‘Unplug’ to that player alone and show ‘Socket in use’ without a button to the other.",
+    "deep/game/coop/lan.gd:27–46. Discovery can fail silently. If the search cannot start, replace the endless search with ‘Could not search for games. Enter the address shown on the host PC.’ If the host cannot advertise, show ‘Your game may not appear in the list. Give Moss the address below.’",
+    "deep/game/coop/puzzles/line_tool.gd:113–138,168–178 and fork_tool.gd:59,103–105. The controls list calls these Grapple and Spanner strike. If playtests show a gap, give each player a controls reference outside the rooms. ‘Tap {grapple} to clip on.’ ‘Press {crouch} on the ground to brace.’ ‘Hold {grapple} to climb.’ ‘Aim clear and tap {grapple} twice to unclip while anyone’s hanging.’ ‘Aim at a frill and press {melee} to strike your fork.’ ‘Face each other and both hold {interact} to swap forks.’ Keep the solutions visual.",
+    "deep/game/coop/puzzles/two_hander.gd:67–71. If both players are present, add ‘Pull one handle each’ when the first player is left waiting. Keep the single-handle prompt when alone."
+  ]
+}

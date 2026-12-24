@@ -37,8 +37,9 @@ func _configure() -> void:
 func _ready_more() -> void:
 	Game.flag_changed.connect(_on_flag)
 
-func _on_flag(flag_id: StringName, _value: Variant) -> void:
-	if flag_id == &"warden_truce" and alive:
+func _on_flag(flag_id: StringName, value: Variant) -> void:
+	if flag_id == &"warden_truce" and value and alive:
+		Game.measure(id)
 		_set_fighting(false)
 		if senses.target is Player:
 			senses.target = null

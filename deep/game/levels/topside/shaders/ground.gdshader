@@ -73,7 +73,7 @@ void fragment() {
 	// Moss, thatch and short blades, for the eye that looks at its feet
 	float thatch = texture(noise, wpos.xz * vec2(2.3, 1.9)).x * 0.5 + texture(noise, wpos.zx * vec2(7.9, 6.1)).y * 0.5;
 	turf *= mix(1.0, mix(0.45, 1.5, smoothstep(0.32, 0.68, thatch)), smoothstep(40.0, 8.0, dist));
-	turf = mix(turf, vec3(0.42, 0.36, 0.18), smoothstep(0.60, 0.72, texture(noise, wpos.xz * 1.1 + 0.3).z) * 0.5);
+	turf = mix(turf, vec3(0.36, 0.34, 0.14), smoothstep(0.60, 0.80, texture(noise, wpos.xz * 1.1 + 0.3).z) * 0.22);
 	vec2 erh;
 	vec3 en = sample_nrh(earth_nrh, pl, 0.42, n, 0.8, erh);
 	col = mix(col, turf, grass); wn = normalize(mix(wn, en, grass)); rough = mix(rough, 0.95, grass);
@@ -83,7 +83,7 @@ void fragment() {
 	vec3 e = mix(sample_color(earth_albedo, pl, 0.42).rgb, sample_color(earth_albedo, pl, 0.137).rgb, smoothstep(0.38, 0.62, mid.y));
 	e = min(e, vec3(0.42)) ;
 	float path = smoothstep(0.25, 0.6, mask.g + (erh.y - 0.5) * 0.5) * smoothstep(0.55, 0.75, n.y);
-	col = mix(col, e * vec3(1.25, 1.02, 0.78) * mix(0.8, 1.15, mid.x), path * 0.9); wn = normalize(mix(wn, en, path)); rough = mix(rough, 0.93, path);
+	col = mix(col, e * vec3(1.25, 1.02, 0.78) * mix(0.8, 1.15, mid.x), path * 0.9); wn = normalize(mix(wn, mix(n, en, 0.5), path)); rough = mix(rough, 0.93, path);
 
 	// Sand: rippled, dark where it is wet, shells in the hollows
 	float sand = smoothstep(0.3, 0.7, mask.b + (rh.y - 0.5) * 0.4) * smoothstep(0.55, 0.8, n.y);

@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://levels/l5_engine/grown.gdshader" id="1_yfiyn"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="2_fqmb1"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_yfiyn")
+shader_parameter/noise = ExtResource("2_fqmb1")
+shader_parameter/base = Color(0.5411765, 0.2901961, 0.32941177, 1)
+shader_parameter/light = Color(1, 0.5647059, 0.627451, 1)
+shader_parameter/energy = 0.9

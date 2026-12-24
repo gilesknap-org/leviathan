@@ -73,6 +73,9 @@ for i in range(4):
 for i in range(2):
     splat(30, 0.9, (0.24, 0.20, 0.16), (0.62, 0.58, 0.48), f"ichor_{i}", 0.3)
 splat(26, 0.92, (0.35, 0.55, 0.05), (0.75, 0.95, 0.15), "acid", 0.6)
+# Decals glow by this one, which transparency does not mask
+acid = np.asarray(Image.open(OUT / "acid.png"), float) / 255
+Image.fromarray((acid[..., :3] * acid[..., 3:] * 255).astype("u1")).save(OUT / "acid_glow.png", optimize=True)
 m = noise(n, 6, 5)
 hole = step(0.16, 0.10, r + (m - 0.5) * 0.05)
 halo = step(0.42, 0.14, r + (m - 0.5) * 0.35)

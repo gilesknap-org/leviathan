@@ -140,6 +140,7 @@ func _resume(from: int) -> int:
 	return next
 
 var _dead := false
+var _stood := Vector3.ZERO
 var _last := 100.0
 func _note_health(v: float) -> void:
 	hurt += maxf(_last - v, 0.0)
@@ -227,6 +228,11 @@ func _step(step: Array, player: Player, bot: Bot, level: Level) -> void:
 		if Story.in_cutscene:
 			continue
 		time += delta
+		if player.is_on_floor():
+			_stood = player.global_position
+		elif player.global_position.y < _stood.y - 2.0:
+			print("WALK   fell from %s" % _stood.snapped(Vector3.ONE * 0.1))
+			_stood.y = -INF
 		for door: Door in level.find_children("*", "Door", true, false):
 			if not door.is_open and door.global_position.distance_to(player.global_position) < 2.4:
 				door._set_open(true)

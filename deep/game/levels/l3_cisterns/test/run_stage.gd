@@ -25,12 +25,60 @@ const ROUTE := [
 	["the stand", "clear", Vector3(3, 23.2, 90), "Stand"],
 ]
 
+## Game seconds without getting nearer the mark, killing something or finishing a step. Then the run ends where it is.
+const PATIENCE := 60.0
+
+var stalled := false
+var _mark := Vector3.INF
+var _title := ""
+var _near := INF
+var _foes := 0
+var _idle := 0.0
+var _beat := 0.0
+
+func _aim_for(s: Array) -> void:
+	_title = s[0]
+	_mark = s[2]
+	_near = INF
+	_idle = 0.0
+
+func _tick() -> void:
+	await super()
+	if dead or Story.in_cutscene or not is_instance_valid(_player):
+		return
+	var foes := get_tree().get_nodes_in_group(&"enemy").size()
+	var gap := _player.global_position.distance_to(_mark) if _mark != Vector3.INF else INF
+	_idle += 1.0 / 60.0
+	if gap < _near - 0.5 or foes < _foes:
+		_near = minf(gap, _near)
+		_idle = 0.0
+	_foes = foes
+	_beat += 1.0 / 60.0
+	if _beat > 15.0:
+		_beat = 0.0
+		_say("... to '%s', %s" % [_title, _state()])
+	if _idle > PATIENCE:
+		stalled = true
+		dead = true
+		print("RUN STALLED at %s going to '%s' after %.0f s, %s" % [_here(), _title, clock, _state()])
+
 ## Afloat, the way still runs along the bed below: judge it from above.
 class Swimmer extends Walker:
 	func _way() -> Vector3:
 		while _path.size() > 1 and ((_path[0] - player.global_position) * Vector3(1, 0, 1)).length() < 0.9 and absf(_path[0].y - player.global_position.y) < 4.0:
 			_path.remove_at(0)
+		# Comes up for air, and out at the bank
+		var swim: CisternSwim = Game.level.find_children("*", "CisternSwim", true, false)[0]
+		if swim.under:
+			tap("jump", 0.25)
 		return super()
+
+	## A pale one that minds its own business is left to it, as the rules of the house say.
+	func _look_around(delta: float) -> void:
+		super(delta)
+		for e: Variant in _known.keys():
+			if is_instance_valid(e) and e.id == &"warden" and not e.is_hunting():
+				_known.erase(e)
 
 func play(args: PackedStringArray) -> void:
 	var opt := {from = "0", to = "99", skill = "competent", seed = "1"}
@@ -76,6 +124,7 @@ func play(args: PackedStringArray) -> void:
 	for i in range(from, mini(ROUTE.size(), int(opt.to) + 1)):
 		var began := clock
 		var s: Array = ROUTE[i]
+		_aim_for(s)
 		if s[1] == "ring":
 			await _ring(s)
 		elif s[1] == "veil":
@@ -90,9 +139,13 @@ func play(args: PackedStringArray) -> void:
 		if not dead:
 			await _gather()
 		if dead:
-			print("RUN FAILED: died on the way to '%s' after %.0f s, hurt %d" % [s[0], clock, hurt])
+			if not stalled:
+				print("RUN FAILED: died on the way to '%s' after %.0f s, hurt %d" % [s[0], clock, hurt])
 			return
 		_say("%-20s %4.0f s, %s" % [s[0], clock - began, _state()])
+	if int(opt.to) < ROUTE.size() - 1:
+		print("RUN PART %s to %s passed in %.0f s, hurt %d, stuck %d" % [opt.from, opt.to, clock, hurt, stuck])
+		return
 	var wait := 0.0
 	while int(opt.to) >= ROUTE.size() and not _level.finished and wait < 200.0 and not dead:
 		await _tick()

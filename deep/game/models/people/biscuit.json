@@ -1,0 +1,139 @@
+{
+	"height": 0.62,
+	"height_shoulder": 0.32,
+	"radius": 0.16,
+	"length": 0.72,
+	"radius_curled": 0.15,
+	"head_bone": "head",
+	"mouth_bone": "mouth",
+	"weak_bones": [],
+	"scale_from_author": 0.3333333333333333,
+	"meshes": {
+		"body": "body",
+		"frills": "frills"
+	},
+	"glow_mesh": "frills",
+	"glow_material": "biscuit_2",
+	"flow_uv2": true,
+	"notes": "glow is a suggested emission multiplier for glow_material (1 = as exported); frills and eyes share it. Held things hang from the bone mouth, jaw_hold degrees open.",
+	"idle": {
+		"glow": 0.6,
+		"length": 4.0,
+		"loop": true
+	},
+	"idle_curious": {
+		"glow": 0.85,
+		"length": 3.6,
+		"loop": true
+	},
+	"walk": {
+		"speed": 0.52,
+		"glow": 0.7,
+		"length": 0.6,
+		"loop": true
+	},
+	"run": {
+		"speed": 2.5,
+		"glow": 1.0,
+		"stumble": 1.08,
+		"length": 2.0,
+		"loop": true
+	},
+	"sit_down": {
+		"glow": 0.6,
+		"length": 1.0,
+		"loop": false
+	},
+	"sit": {
+		"glow": 0.65,
+		"length": 4.0,
+		"loop": true
+	},
+	"sit_up": {
+		"glow": 0.6,
+		"length": 0.8,
+		"loop": false
+	},
+	"sleep": {
+		"glow": 0.2,
+		"length": 4.0,
+		"loop": true
+	},
+	"lie_down": {
+		"glow": 0.4,
+		"length": 1.5,
+		"loop": false
+	},
+	"wake": {
+		"glow": 0.5,
+		"length": 1.4,
+		"loop": false
+	},
+	"sniff": {
+		"glow": 0.7,
+		"length": 2.6,
+		"loop": false
+	},
+	"point": {
+		"glow": 1.0,
+		"hold": [
+			0.7,
+			2.6
+		],
+		"length": 3.0,
+		"loop": false
+	},
+	"steal": {
+		"contact": 0.68,
+		"glow": 1.0,
+		"jaw_hold": 14,
+		"length": 2.2,
+		"loop": false
+	},
+	"happy": {
+		"glow": 1.0,
+		"length": 2.0,
+		"loop": true
+	},
+	"scared": {
+		"glow": 0.15,
+		"length": 2.0,
+		"loop": true
+	},
+	"curl": {
+		"closed": 0.42,
+		"glow": 0.1,
+		"length": 0.9,
+		"loop": false
+	},
+	"curled": {
+		"glow": 0.1,
+		"radius": 0.15,
+		"length": 2.0,
+		"loop": true
+	},
+	"uncurl": {
+		"peek": 0.9,
+		"glow": 0.5,
+		"length": 2.0,
+		"loop": false
+	},
+	"stroke": {
+		"glow": 0.95,
+		"length": 3.0,
+		"loop": true
+	},
+	"jump": {
+		"takeoff": 0.3,
+		"land": 0.74,
+		"height": 0.28,
+		"glow": 1.0,
+		"length": 1.1,
+		"loop": false
+	},
+	"shake": {
+		"glow": 0.9,
+		"length": 1.9,
+		"loop": false
+	}
+}
