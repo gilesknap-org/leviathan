@@ -1,0 +1,142 @@
+extends Node
+# Two-player parts that one process can check: who is let in, what is accepted from the other
+# machine, smoothing, the size of fights, and solo levels without the co-op layer. Playing
+# together is checked by coop/tests/pair.gd.
+
+const PORT := 29893
+
+var bad: Array[String] = []
+
+func check(ok: bool, what: String) -> void:
+	if not ok:
+		bad.append(what)
+
+func run() -> Array[String]:
+	_addresses()
+	_plain()
+	_track()
+	_waves()
+	await _solo()
+	await _door()
+	return bad
+
+func _addresses() -> void:
+	for text: String in ["192.168.1.20", " 10.0.0.4 ", "nellie-pc", "192.168.1.20:3000", "localhost"]:
+		check(not CoopLan.parse(text, 5).is_empty(), "'%s' is an address" % text)
+	for text: String in ["", "192.168.1", "192.168.1.999", "10.0.0.4:99999", "10.0.0.4:x", "a b", "http://x", "../etc", "$(x)"]:
+		check(CoopLan.parse(text, 5).is_empty(), "'%s' is no address" % text)
+	check(CoopLan.parse("10.0.0.4:3000", 5) == {host = "10.0.0.4", port = 3000}, "the port is read")
+	for ip: String in ["192.168.0.3", "10.1.2.3", "172.16.0.1", "172.31.9.9", "127.0.0.1", "::ffff:192.168.0.3", "fe80::1"]:
+		check(CoopLan.is_home(ip), "%s is at home" % ip)
+	for ip: String in ["8.8.8.8", "172.32.0.1", "192.169.0.1", "::ffff:8.8.8.8", "2001:db8::1", ""]:
+		check(not CoopLan.is_home(ip), "%s is not at home" % ip)
+	check(Coop.join("8.8.8.8") != "", "an address outside is refused")
+	check(not Coop.active and Coop.link.state == CoopLink.OFF, "and nothing is left open")
+
+func _plain() -> void:
+	var node := Node.new()
+	for value: Variant in [null, 3, "x", Vector3.ONE, [1, [2, {a = 3}]], PackedFloat32Array([1.0])]:
+		check(CoopLink.plain(value), "%s may cross" % [value])
+	for value: Variant in [node, NAN, Vector3(INF, 0, 0), [1, [node]], {a = node}, [[[[[[[1]]]]]]], "x".repeat(5000), Callable(node, &"free"), range(600)]:
+		check(not CoopLink.plain(value), "%s may not cross" % [str(value).left(30)])
+	node.free()
+	check(not CoopEcho._fits(&"burst", [&"nonsense", Vector3.ZERO, Vector3.UP, 1.0]), "an unknown effect is dropped")
+	check(not CoopEcho._fits(&"gibs", [Vector3.ZERO, Vector3.UP, 9000, false, 1.0]), "nine thousand gibs are dropped")
+
+func _track() -> void:
+	var track := CoopTrack.new()
+	track.add(1.0, Vector3.ZERO)
+	track.add(1.1, Vector3(1, 0, 0))
+	check(track.sample(1.05).origin.is_equal_approx(Vector3(0.5, 0, 0)), "halfway in time is halfway there")
+	check(track.sample(9.0).origin.x < 2.1, "a guess ahead is a short one")
+	track.add(1.2, Vector3(50, 0, 0))
+	check(track.sample(1.15).origin.x == 50.0 and track.jumped, "a leap is not drawn out")
+
+func _waves() -> void:
+	var ids: Array[StringName] = [&"skitter", &"skitter", &"skitter", &"skitter"]
+	var more := CoopScaling.wave(ids, null)
+	check(more.size() == 6 and more.any(func(id: StringName) -> bool: return id != &"skitter"), "four become six, of more kinds: %s" % [more])
+	var alone: Array[StringName] = [&"warden"]
+	check(CoopScaling.wave(alone, null) == alone, "a warden stays the only one")
+	check(Coop.wave(ids, null) == ids, "one player meets what the level says")
+
+func _solo() -> void:
+	var level := Level.new()
+	for group: StringName in [&"coop_only", &"solo_only"]:
+		var node := Node3D.new()
+		node.name = String(group)
+		node.add_to_group(group)
+		node.add_child(Node3D.new())
+		level.add_child(node)
+	Coop.prepare(level)
+	check(level.get_node_or_null("coop_only") == null and level.get_node_or_null("solo_only") != null, "alone, only the solo layer is there")
+	level.free()
+	check(Coop.may_skip() and Coop.may_move_on(), "alone, nobody is waited for")
+	check(not Coop.relay(self, Hit.make(1.0, &"rivet", null, Vector3.ZERO, Vector3.UP)), "alone, hits land here")
+	check(SaveFile.path == "user://save.json", "alone, the solo save is used")
+	await get_tree().process_frame
+
+# ---- who is let in -----------------------------------------------------
+
+## A bare connection, as somebody else's program might make.
+class Caller:
+	var api := SceneMultiplayer.new()
+	var peer := ENetMultiplayerPeer.new()
+	var answer := {}
+	var inside := false
+	var over := false
+
+	func _init(port: int, says: PackedByteArray) -> void:
+		peer.create_client("127.0.0.1", port)
+		api.auth_callback = func(_id: int, bytes: PackedByteArray) -> void:
+			answer = JSON.parse_string(bytes.get_string_from_utf8())
+			if answer.ok:
+				api.complete_auth(1)
+		api.peer_authenticating.connect(func(_id: int) -> void: api.send_auth(1, says))
+		api.connected_to_server.connect(func() -> void: inside = true)
+		api.server_disconnected.connect(func() -> void: over = true)
+		api.peer_authentication_failed.connect(func(_id: int) -> void: over = true)
+		api.multiplayer_peer = peer
+
+	func close() -> void:
+		peer.close()
+
+func _call(says: Variant, wait := 0.5) -> Caller:
+	var bytes: PackedByteArray = says if says is PackedByteArray else JSON.stringify(says).to_utf8_buffer()
+	var caller := Caller.new(PORT, bytes)
+	var until := Time.get_ticks_msec() + wait * 1000
+	while Time.get_ticks_msec() < until and not caller.inside:
+		caller.api.poll()
+		await get_tree().process_frame
+	return caller
+
+func _door() -> void:
+	var state := [Game.level_id, SaveFile.path]
+	check(Coop.open_game(PORT) == "", "a game can be opened")
+	check(SaveFile.path != "user://save.json", "with a save of its own")
+	var me := {protocol = CoopLink.PROTOCOL, build = CoopBuild.id(), token = "a".repeat(32)}
+	var wrong := await _call(me.merged({build = "0.0-old"}, true))
+	check(not wrong.inside and str(wrong.answer.get("why", "")).contains("same version"), "another version is turned away with a reason: %s" % wrong.answer)
+	wrong.close()
+	for junk: Variant in [PackedByteArray([0, 255, 3, 9]), "[1,2]".to_utf8_buffer(), {protocol = "1", build = 5, token = []}, {ok = true}, me.merged({protocol = 1.5e300}, true), me.merged({token = 7}, true), me.merged({token = "zz"}, true),
+			("[".repeat(900)).to_utf8_buffer(), var_to_bytes_with_objects(Resource.new())]:
+		var caller := await _call(junk, 0.25)
+		check(not caller.inside, "%s does not open the door" % [str(junk).left(40)])
+		caller.close()
+	check(Coop.link.other == 0, "nobody is in yet")
+	var friend := await _call(me)
+	check(friend.inside and Coop.link.other != 0, "the same version is let in")
+	var third := await _call(me.merged({token = "b".repeat(32)}, true))
+	check(not third.inside and str(third.answer.get("why", "")).contains("two players"), "a third is told that it is full")
+	third.close()
+	# Bytes that are no message at all, from someone who is in.
+	for junk: PackedByteArray in [PackedByteArray([]), PackedByteArray([0]), PackedByteArray([0, 9, 9, 9, 9, 9]), PackedByteArray([32, 1, 2, 3])]:
+		friend.peer.set_target_peer(1)
+		friend.peer.put_packet(junk)
+	var first := Coop.link.other
+	var again := await _call(me)
+	check(again.inside and Coop.link.other != first, "the same person gets their own seat back")
+	friend.close()
+	again.close()
+	Coop.leave()
+	check(not Coop.active and SaveFile.path == state[1], "and closed again, back to the solo save")
