@@ -117,7 +117,7 @@ def save(name, albedo, normal, ao, rough, metal):
     d = OUT / name
     d.mkdir(parents=True, exist_ok=True)
     s = albedo.shape[0]
-    full = lambda v: np.broadcast_to(np.asarray(v, np.float32), (s, s))
+    full = lambda v: np.broadcast_to(np.asarray(v, np.float32), albedo.shape[:2])
     for f, a, q in (("albedo", albedo, 88), ("normal", normal, 90), ("orm", np.stack([full(ao), full(rough), full(metal)], -1), 86)):
         Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)).save(d / f"{f}.jpg", quality=q, subsampling=0 if f == "normal" else 2)
     print(name, s)
@@ -272,7 +272,130 @@ def build(want):
         rough = (.16 + .3 * dirt + .1 * broad) * (1 - grout) + .9 * grout
         save("mat_tile", col, normal_from(blur(h, 1.2), 9), 1 - .5 * grout, rough * (1 - chip) + .85 * chip, 0)
 
+    def home():
+        """Atlas for the one lived-in place: 6 x 4 cells of 256, in the order of kitlib.HOME."""
+        c = 256
+        yy, xx = np.mgrid[0:c, 0:c].astype(np.float32)
+        A, H, R = [], [], []
+
+        def cell(rgb, h, r):
+            A.append(np.broadcast_to(np.asarray(rgb, np.float32), (c, c, 3))), H.append(np.broadcast_to(np.asarray(h, np.float32), (c, c))), R.append(np.broadcast_to(np.float32(r), (c, c)))
+        rgb = lambda *v: np.array(v, np.float32) / 255
+        N = lambda k, seed, o=4: noise(c, k, seed, o)
+        weave = .5 + .25 * np.sin(xx * np.pi / 2) * np.cos(yy * np.pi / 2) + .25 * N(64, 1, 2)
+
+        def cloth(col, seed, h=weave, k=.25, r=.9):
+            cell(col * (1 - k + 2 * k * (.5 * h + .5 * N(8, seed)))[..., None], h, r)
+
+        def knit(col, seed, w=16, t=12):
+            row, u = (yy % t) / t, (xx % w) / w * 2 - 1
+            v = np.cos((row - np.abs(u) * .7) * 2 * np.pi) * .5 + .5
+            h = v * np.clip(1.2 - np.abs(np.abs(u) - .5) * 1.7, 0, 1)
+            cell(col * (.55 + .55 * h + .12 * (N(10, seed) - .5))[..., None], h, .95)
+        # plaid: ochre and navy over a brick red
+        a, b = np.minimum(((xx // 32) % 4 == 1) + 0., 1), np.minimum(((yy // 32) % 4 == 1) + 0., 1)
+        la, lb = ((xx % 128) // 6 == 15) + 0., ((yy % 128) // 6 == 15) + 0.
+        p = rgb(142, 52, 38) * (1 - .5 * (a + b) / 2)[..., None] + rgb(26, 36, 60) * (.5 * (a + b) / 2)[..., None]
+        p = p * (1 - .6 * np.maximum(la, lb))[..., None] + rgb(214, 160, 66) * (.6 * np.maximum(la, lb))[..., None]
+        cloth(p, 2)
+        knit(rgb(214, 200, 168), 3), knit(np.where(((yy // 24) % 5 < 1)[..., None], rgb(214, 196, 160), rgb(156, 78, 44)), 4)
+        cr = 1 - np.abs(N(7, 5, 5) - .5) * 2  # waxed cotton: creases rubbed pale
+        cell(rgb(74, 66, 40) * (.72 + .3 * N(9, 6))[..., None] + rgb(70, 62, 44) * (np.clip(cr - .86, 0, 1) * 1.1)[..., None], cr * .5 + weave * .15, .55 + .2 * N(6, 7))
+        cell(rgb(66, 50, 38) * (.62 + .5 * (.5 + .5 * np.sin(xx * 2 * np.pi / 8)) + .1 * N(8, 8))[..., None], .5 + .5 * np.sin(xx * 2 * np.pi / 8), .95)
+        cloth(rgb(178, 164, 130), 9, k=.18)
+
+        def leaf(col, col2, seed):
+            u = (xx - c / 2) / (c / 2)
+            rib = np.exp(-(u / .03) ** 2)
+            side = np.exp(-((((yy + np.abs(u) * 90) % 30) - 15) / 1.8) ** 2) * (1 - rib)
+            t = N(9, seed)[..., None]
+            cell((col * (1 - t) + col2 * t) * (.8 + .25 * N(40, seed + 1, 2))[..., None] + (.13 * rib + .06 * side)[..., None], .5 - .4 * rib - .2 * side, .45)
+        leaf(rgb(52, 92, 38), rgb(88, 124, 52), 10), leaf(rgb(118, 142, 70), rgb(160, 164, 92), 12)
+        cell(rgb(166, 88, 56) * (.8 + .3 * N(12, 14))[..., None] + .10 * (np.clip(N(6, 15, 6) - .62, 0, 1) * 3)[..., None], N(50, 16, 3) * .3, .9)
+
+        def enamel(col, seed, speck=0):
+            chips = np.clip((N(14, seed, 5) - .83) * 14, 0, 1)
+            e = col * (.93 + .1 * N(5, seed + 1))[..., None]
+            if speck:
+                e = e * (1 - .6 * np.clip((N(90, seed + 2, 1) - .78) * 9, 0, 1))[..., None]
+            cell(e * (1 - chips[..., None]) + rgb(34, 28, 26) * chips[..., None], 1 - chips * .8, .22 + .5 * chips)
+        enamel(rgb(46, 78, 116), 20), enamel(rgb(224, 214, 186), 23, 1)
+        cell(rgb(126, 98, 72) * (.74 + .4 * N(7, 26))[..., None] * (1 - .18 * (1 - np.abs(N(12, 27, 5) - .5) * 2) ** 6)[..., None], 1 - np.abs(N(16, 28, 5) - .5), .75)
+        st = ndi.gaussian_filter(np.random.default_rng(3).random((c, c)).astype(np.float32), (40, .7), mode="wrap")
+        st = (st - st.min()) / np.ptp(st)
+        cell(rgb(104, 88, 74) * (.42 + .75 * st)[..., None], st, .6)
+        cell(rgb(150, 112, 70) * (.9 + .14 * N(30, 30, 3))[..., None], .5 + .2 * N(60, 31, 2), .9), cell(rgb(226, 214, 184) * (.92 + .1 * N(7, 32))[..., None], .5 + .1 * N(60, 33, 2), .9)
+        tw = .5 + .5 * np.sin((xx + yy * .6) * 2 * np.pi / 22)
+        cell(rgb(164, 134, 86) * (.45 + .6 * tw + .2 * (N(60, 34, 2) - .5))[..., None], tw, .95)
+        cell(rgb(88, 52, 30) * (.75 + .4 * N(8, 35))[..., None], N(60, 36, 3) * .5, .5)
+        cloth(np.where(((xx // 18) % 4 < 2)[..., None], rgb(222, 216, 200), rgb(92, 122, 150)), 37), cloth(rgb(216, 210, 194), 38, k=.12)
+        cell(rgb(42, 74, 58) * (.8 + .3 * N(60, 39, 2))[..., None], N(80, 40, 1), 1)
+        cell(rgb(52, 38, 28) * (.5 + .8 * N(28, 41, 4))[..., None], N(28, 41, 4), .95)
+        ok = ndi.gaussian_filter(np.random.default_rng(42).random((c, c)).astype(np.float32), (46, 1.5), mode="wrap")
+        ok = np.clip((ok - ok.mean()) / ok.std() * .2 + .5, 0, 1)
+        cell(rgb(146, 92, 50) * (.62 + .5 * ok + .18 * (N(5, 43) - .5))[..., None], ok * .5, .5 - .12 * ok), enamel(rgb(150, 42, 32), 44)
+        cloth(rgb(62, 84, 108), 46, k=.3)
+        g = lambda L: np.concatenate([np.concatenate(L[r * 6:r * 6 + 6], 1) for r in range(4)], 0)
+        save("mat_home", g(A), np.concatenate([np.concatenate([normal_from(h, 1.6) for h in H[r * 6:r * 6 + 6]], 1) for r in range(4)], 0), .8 + .2 * g(H), g(R), 0)
+
+    def veins(s, cells, seed, width):
+        d, _ = worley(s, cells, seed)
+        return np.exp(-(d / width) ** 2)
+
+    def flesh_healthy():  # rose and ivory, folded like the inside of a cheek, blue threads under the skin
+        s = 1024
+        n, m = noise(s, 4, 101, 6), noise(s, 14, 102, 4)
+        fold = 1 - np.abs(noise(s, 9, 103, 4) - .5) * 2
+        blue = np.maximum(veins(s, 26, 104, .0065), .55 * veins(s, 140, 105, .0035)) * np.clip(noise(s, 6, 106, 3) * 1.8 - .4, 0, 1)
+        col = np.array([.80, .50, .46]) * (1 - n[..., None]) + np.array([.90, .78, .69]) * n[..., None]
+        col = col * (.86 + .2 * m)[..., None] * (1 - .22 * np.clip(.55 - fold, 0, 1) * 2)[..., None]
+        col = col * (1 - .5 * blue[..., None]) + np.array([.30, .42, .66]) * .5 * blue[..., None]
+        h = fold * .7 + m * .35 + blue * .12
+        save("mat_flesh_healthy", col, normal_from(blur(h, 1.5), s / 28), .7 + .3 * fold, .30 + .18 * m, 0)
+
+    def flesh_infected():  # purple to black, weeping, crusted with amber
+        s = 1024
+        n, m = noise(s, 5, 111, 6), noise(s, 20, 112, 4)
+        d, i = worley(s, 260, 113)
+        pock = np.clip(d * 26, 0, 1)
+        vein = np.maximum(veins(s, 30, 114, .010), .6 * veins(s, 160, 115, .004))
+        crust = np.clip((noise(s, 7, 116, 6) - .60) * 7, 0, 1)
+        col = np.array([.27, .10, .20]) * (1 - n[..., None]) + np.array([.07, .035, .07]) * n[..., None]
+        col = col * (.55 + .6 * pock)[..., None] * (1 - .5 * vein[..., None]) + np.array([.30, .03, .07]) * (vein * .35)[..., None]
+        amb = np.array([.78, .34, .05]) * (.45 + .8 * m * pock)[..., None]
+        col = col * (1 - crust[..., None]) + amb * crust[..., None]
+        h = pock * .5 + vein * .3 + crust * (.5 + .5 * m) + n * .3
+        save("mat_flesh_infected", col, normal_from(blur(h, 1), s / 30), .5 + .5 * pock, (.24 + .3 * m) * (1 - crust) + .5 * crust, 0)
+
+    def membrane():  # thin skin with a tree of vessels in it
+        s = 1024
+        n = noise(s, 5, 121, 5)
+        big, mid, fine = veins(s, 12, 127, .008), veins(s, 60, 123, .0045), veins(s, 340, 124, .0022)
+        v = np.maximum.reduce([big, mid * .7, fine * .45])
+        col = np.array([.86, .60, .55]) * (.75 + .35 * n)[..., None]
+        col = col * (1 - .75 * v[..., None]) + np.array([.46, .12, .16]) * .75 * v[..., None]
+        save("mat_membrane", col, normal_from(blur(v, 1.5) + n * .5, s / 60), 1, .22 + .15 * n, 0)
+
+    def cartilage():  # blue ivory, polished, fibres along V
+        s = 1024
+        f = ndi.gaussian_filter(np.random.default_rng(131).random((s, s)).astype(np.float32), (90, 1.6), mode="wrap")
+        f = (f - f.min()) / np.ptp(f)
+        n = noise(s, 4, 132, 5)
+        col = np.array([.80, .81, .78]) * (.84 + .16 * f + .10 * (n - .5))[..., None]
+        col = col * (1 - np.clip(n - .55, 0, 1)[..., None] * np.array([.42, .32, .2]))
+        save("mat_cartilage", col, normal_from(f * .6 + n * .5, s / 110), .9 + .1 * f, .28 + .22 * n, 0)
+
+    def thread_glow():  # beads of light on a silk thread; V runs down it
+        s = 512
+        yy, xx = np.mgrid[0:s, 0:s] / s
+        n = noise(s, 8, 141, 4)
+        bead = np.exp(-(((yy * 16) % 1 - .5) / .16) ** 2) * (.5 + .5 * noise(s, 16, 142, 1))
+        g = .25 + .9 * bead + .2 * n
+        col = np.array([.30, .86, .90]) * g[..., None] + np.array([.55, .30, .25]) * (bead ** 2)[..., None]
+        save("mat_thread_glow", col, normal_from(bead * .5, s / 60), 1, .35, 0)
+
     jobs = dict(
+        mat_home=home, mat_flesh_healthy=flesh_healthy, mat_flesh_infected=flesh_infected, mat_membrane=membrane, mat_cartilage=cartilage, mat_thread_glow=thread_glow,
         mat_tile=tile,
         mat_concrete=concrete, mat_steel_bare=bare, mat_grating=grating, mat_rust=rust, mat_brass=brass, mat_steel_tread=tread,
         mat_rubber=rubber, mat_timber=timber, mat_rock=rock, mat_fabric=fabric, mat_bone=bone, mat_growth=flesh, mat_amber=amber,

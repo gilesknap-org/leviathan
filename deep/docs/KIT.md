@@ -56,9 +56,21 @@ Textures: `res://world/textures/<material>/{albedo,normal,orm}.jpg` (OpenGL norm
 (blank enamel) `mat_tile` (white glazed, 12.5 cm) `mat_bone` `mat_growth` `mat_amber`, and without textures `mat_glass` `mat_emissive_warm` `mat_emissive_cold` `mat_emissive_red`
 `mat_emissive_green`. Names starting `own_` (posters, signs, dials, screens) carry their own drawn texture: leave those alone.
 
+`mat_home` is an atlas (6 x 4 cells) of knitwear, plaid, waxed cotton, enamel, oak, clay, leaves, paper and rope for Dr Vance's camp. Its UVs stay inside one cell,
+so never tile, scroll or triplanar-map it.
+
+**Living materials:** `mat_flesh_healthy` `mat_flesh_infected` `mat_membrane` (alpha blended at 0.72, draw both sides) `mat_cartilage` (fibres run along V)
+and `mat_thread_glow` (emissive, V runs down the thread; textured, so tint or pulse it by multiplying emission).
+Swap `mat_flesh_infected` for `mat_flesh_healthy` on any piece to heal it: the UVs are the same.
+
 **Vertex colour (COLOR_0, linear data, not a tint):** R = edge wear (1 on bevels), G = grime and occlusion (0 clean and open, 1 buried),
 B = wetness (floor patches and the foot of walls; it repeats every 4 m so neighbours match). Godot's importer sets `vertex_color_use_as_albedo` on the
 raw materials, so an unreplaced material shows red edges and green hollows: that means a name was missed.
+
+**On the four living materials B is translucency, not wetness:** 0 = thick, 1 = thin enough for a light behind it to glow through. Measured through the mesh.
+Treat all living surfaces as wet: roughness comes from the texture. `mat_thread_glow` ignores the vertex colour.
+
+**Blend shapes.** Pieces that move by muscle carry a glTF morph target, a Godot blend shape on the main mesh: `mesh.set("blend_shapes/open", 0..1)`. Named in the tables.
 
 The preview renders here use: `wear = saturate((R + noise - 1) * 3.5)` toward bare metal; `albedo *= lerp(1, (.17,.145,.115), saturate(G + (noise - .5) * .35))`;
 `wet = saturate((B + noise - .62) * 2.2)`, `roughness *= 1 - .8 * wet`, `albedo *= lerp(1, .52, wet)`. `noise` is world-space fBm at about 9 per metre.
@@ -153,6 +165,8 @@ The preview renders here use: `wear = saturate((R + noise - 1) * 3.5)` toward ba
 
 ![Props sheet 3](art/props_sheet_3.jpg)
 
+![Props sheet 4](art/props_sheet_4.jpg)
+
 
 | Name | Size | Origin | Sockets, nodes and motion | Tris | Use |
 | --- | --- | --- | --- | --- | --- |
@@ -176,12 +190,17 @@ The preview renders here use: `wear = saturate((R + noise - 1) * 3.5)` toward ba
 | `crate_wood_broken` | 1.26 x 0.9 x 1.44 | floor centre |  | 2756 | Split-open crate with straw-coloured packing and tins spilling out. |
 | `crate_wood_small` | 0.65 x 0.45 x 0.53 | floor centre |  | 1582 | Small timber crate, step height. |
 | `desk` | 1.5 x 1.12 x 0.75 | floor centre |  | 1866 | Steel office desk, 1.5 x 0.75 m, linoleum top, with typewriter, papers and a mug. Good place for a log. |
+| `drift_chart` | 1.92 x 1.42 x 0.05 | centre of the top edge, back at z = 0; hangs 1.2 m |  | 494 | Her chart of drift, 1.8 x 1.2 m, painted canvas on a pole: a track along the coast with a small moon at every night's rest. |
 | `drill_rig` | 1.72 x 2.22 x 4.7 | floor centre of the crawler; the drill points to -Z | nodes `boom` (pivot at the shoulder) > `bit` (spins about Z); tip at z = -3.4, y = 1.75; marker `tip`; nodes `lamp`, `boom`, `bit`, `tip` | 6888 | Crawler drill rig, 1.7 x 2.3 x 5 m: tracks, canopy, boom with a long feed and a three-cone bit. Big, solid cover, and a threat when it starts. |
 | `eggs_large` | 3.95 x 1.38 x 4.08 | on the surface it grows from, +Y out of it; tilt freely onto walls and ceilings | node `eggs`; marker `spawn` for skitters; nodes `eggs`, `spawn` | 7698 | Nest: fifteen eggs up to 1 m, several burst, on a swollen mass 2.5 m wide. A landmark and a threat. |
 | `eggs_medium` | 2.16 x 0.76 x 1.92 | on the surface it grows from, +Y out of it; tilt freely onto walls and ceilings | node `eggs`; nodes `eggs` | 3970 | Seven eggs in a web of roots, 0.65 m high, one already open. |
 | `eggs_small` | 0.9 x 0.42 x 0.8 | on the surface it grows from, +Y out of it; tilt freely onto walls and ceilings | node `eggs` is the amber: pulse its emission, or hide it when shot; nodes `eggs` | 2158 | Three eggs, 0.35 m high. |
 | `fan_large` | 2.4 x 2.4 x 0.5 | centre of the fan, 2.4 m square frame, axis along Z | node `blades` spins about Z; frame fits a 2.4 m hole; stack centre at y = 1.2; nodes `blades` | 2222 | Ventilation fan, 2.4 m, ring housing, guard bars on the front. Put a light behind the blades. |
+| `flashcards` | 0.68 x 0.01 x 0.25 | floor centre |  | 60 | Word cards for an echo, dealt on a table: HELLO, PLEASE, and blanks she had not got to. |
+| `flashcards_line` | 1.7 x 0.24 x 0.03 | centre of the string, on the wall; 1.7 m between its nails |  | 276 | The same cards pegged along a string: HELLO, PLEASE, blank, blank. |
 | `floodlight` | 1.25 x 1.95 x 1.06 | floor centre | nodes `head` (tilts about X) and `lamp` inside it; nodes `head`, `lamp`, `light` | 1558 | Twin work floodlight on a tripod, 1.9 m. Cold, throws a hard beam toward -Z. |
+| `fork_box` | 0.42 x 0.31 x 0.33 | floor centre |  | 1420 | Case of eight tuning forks in green felt, 0.42 x 0.26 m. One place is empty. |
+| `fork_hero` | 0.12 x 0.42 x 0.2 | floor centre | node `fork` lifts off; marker `item`; nodes `fork`, `item` | 640 | The fork: large, blued steel worn bright by one thumb, standing on its resonator box. This is what she leaves you. |
 | `gas_bottle` | 0.23 x 1.3 x 0.23 | floor centre |  | 566 | Single red gas bottle, 1.3 m. Can be made explosive. |
 | `gas_bottles` | 0.64 x 1.46 x 0.62 | floor centre |  | 2256 | Two gas bottles chained to a trolley: oxygen and acetylene, with hoses. |
 | `generator` | 2.6 x 1.55 x 0.96 | floor centre | marker `exhaust`; marker `smoke`; nodes `smoke` | 3540 | Diesel generating set on a skid, 2.6 x 1.6 x 1.1 m. |
@@ -189,6 +208,9 @@ The preview renders here use: `wear = saturate((R + noise - 1) * 3.5)` toward ba
 | `growth_medium` | 2.28 x 0.25 x 2.3 | on the surface it grows from, +Y out of it; tilt freely onto walls and ceilings | nodes `beads` | 3578 | Creeping mass, 2 m across: good at the foot of a wall, over a door frame or round a pipe. |
 | `growth_small` | 0.81 x 0.1 x 0.89 | on the surface it grows from, +Y out of it; tilt freely onto walls and ceilings | nodes `beads` | 2014 | Veined patch with beads of amber, 0.8 m across. |
 | `growth_web` | 2.51 x 3.02 x 0.34 | floor centre of a 2.2 x 2.8 m opening | blocks a doorway or corridor; remove when burnt or cut; nodes `beads` | 4432 | Curtain of sinew strung across an opening, with amber nodes. A soft barrier you can see through. Has collision. |
+| `jar_glow` | 0.12 x 0.18 x 0.12 | floor centre | node `glow`; marker `light`; nodes `glow`, `light` | 412 | Specimen jar with a live glowing thread. Use one instead of a lamp. |
+| `jar_specimen` | 0.1 x 0.15 x 0.1 | floor centre |  | 494 | Specimen jar with a coiled shell. |
+| `jars_shelf` | 1.1 x 0.56 x 0.2 | centre of the back, on the wall, at the shelf board | node `glow`; marker `light`; nodes `glow`, `light` | 2504 | Plank shelf on rope with seven jars, three of them alight. 1.1 m wide. |
 | `lamp_cage` | 0.32 x 0.3 x 0.19 | mounting point on the wall, back at z = 0 | mount on wall or ceiling (yaw/pitch freely); nodes `lamp`, `light` | 884 | Caged bulkhead lamp, warm. Works on walls and ceilings. |
 | `lamp_cage_red` | 0.32 x 0.3 x 0.19 | mounting point on the wall, back at z = 0 | mount on wall or ceiling; nodes `lamp`, `light` | 884 | Caged emergency lamp, red. |
 | `lamp_desk` | 0.18 x 0.41 x 0.34 | floor centre | nodes `lamp`, `light` | 302 | Bent brass desk lamp, warm. |
@@ -197,19 +219,23 @@ The preview renders here use: `wear = saturate((R + noise - 1) * 3.5)` toward ba
 | `locker_closed` | 1.22 x 1.83 x 0.54 | floor centre |  | 2540 | Bank of three shut steel lockers, 1.2 x 1.8 m. |
 | `locker_open` | 1.22 x 1.83 x 0.84 | floor centre | nodes `door` | 2932 | Bank of three: one hanging open with a coat, boots and a photo inside, one ajar (node `door`, hinge at its origin). |
 | `medicine_cabinet` | 0.6 x 0.7 x 0.24 | centre of the back, on the wall | node `door`, hinge on the viewer's right; injector shelf at marker `item`; nodes `door`, `item` | 1224 | Cream wall cabinet with a red cross, 0.6 x 0.7 m. Open `door` (rotate Y by -110) to show the shelves; for injectors. |
+| `microscope` | 0.14 x 0.38 x 0.21 | floor centre |  | 1142 | Brass and black field microscope, 0.34 m. |
 | `minecart` | 1.18 x 1.14 x 2.02 | floor centre between the rails, wheels at rail top (0.13 m) | 0.76 m gauge, runs along Z | 2422 | Empty riveted ore tub, 1.1 x 1.2 x 1.7 m. |
 | `minecart_ore` | 1.18 x 1.31 x 2.02 | floor centre between the rails, wheels at rail top (0.13 m) | 0.76 m gauge, runs along Z; nodes `amber` | 2832 | Tub heaped with rock and glowing red amber. |
 | `minecart_tipped` | 2.05 x 1.22 x 2.02 | floor centre |  | 2892 | Tub on its side with its load spilled. Low cover. |
 | `monitor_bank` | 1.8 x 1.9 x 0.81 | floor centre | node `screens` holds the lit faces; nodes `screens` | 4580 | Rack of six monitors, 1.7 x 1.9 m, on a steel stand. |
+| `mug` | 0.09 x 0.09 x 0.08 | floor centre |  | 210 | Blue enamel mug, tea gone cold. |
 | `notice_geothermal` | 0.3 x 0.4 x 0.05 | centre of the back, on the wall |  | 140 | Typed survey notice: the walls are warm, that is ordinary, please do not listen to them. Level 1 clue. |
 | `noticeboard` | 1.7 x 1.09 x 0.03 | centre of the back, on the wall |  | 178 | Cork board, 1.6 x 1 m: shift rota with a night shift going sick, a memo about Pump Four, a tide table that runs too fast. |
 | `pallet` | 1.34 x 0.14 x 1.2 | floor centre |  | 572 | Timber pallet, 1.34 x 1.2 m. |
+| `photo_frame` | 0.19 x 0.15 x 0.1 | floor centre |  | 202 | Two people and a boat on a beach, in a small brass frame. |
 | `pipe_bend` | 0.75 x 0.47 x 0.75 | where the two axes meet | flange faces at z = +0.5 and x = +0.5 | 948 | Flanged 90 degree bend. |
 | `pipe_broken` | 0.47 x 0.48 x 0.81 | pipe axis at the good flange face centre + 0.5 m | sound flange at z = +0.5, torn end near z = -0.25; marker `leak`; nodes `leak` | 516 | Burst main: torn, peeled end. Put a steam or water jet on marker `leak`. |
 | `pipe_stand` | 0.4 x 0.78 x 0.24 | floor centre | holds a 0.3 m pipe with its axis at 0.6 m | 280 | Floor saddle for pipe_* pieces. |
 | `pipe_straight` | 0.47 x 0.47 x 2.03 | pipe axis, centre of its length | 0.3 m pipe along Z, 2 m between flange faces | 808 | Flanged main, 2 m. |
 | `pipe_t` | 0.75 x 0.47 x 1.03 | where the axes meet | flange faces at z = +-0.5 and x = +0.5 | 1180 | Flanged tee. |
 | `pipe_valve` | 0.47 x 1.06 x 1.03 | pipe axis, centre | flange faces at z = +-0.5; node `wheel` turns about Y; nodes `wheel` | 1786 | Gate valve, 1 m long, with a red hand wheel on top. For puzzles: turn `wheel`. |
+| `plant_pots` | 1.29 x 1.03 x 0.52 | floor centre | node `lamp` is the lit strip; marker `light`; nodes `lamp`, `light` | 2782 | A tray of seedlings and grown plants under a lamp on a bent pipe, 1.2 m wide. She kept them going; somebody still does. |
 | `poster_deeper_together` | 0.6 x 0.85 x 0.05 | centre of the back, on the wall |  | 140 | DEEPER, TOGETHER: three beaming miners in a shaft of light. |
 | `poster_family` | 0.6 x 0.85 x 0.05 | centre of the back, on the wall |  | 140 | 41 OF US. ONE FAMILY. |
 | `poster_pump_four` | 0.6 x 0.85 x 0.05 | centre of the back, on the wall |  | 140 | HEAR A THUMP? IT'S ONLY PUMP FOUR! A smiling pump. Hang it wherever the thump is loudest. |
@@ -218,6 +244,7 @@ The preview renders here use: `wear = saturate((R + noise - 1) * 3.5)` toward ba
 | `poster_temple` | 0.6 x 0.85 x 0.06 | centre of the back, on the wall |  | 140 | TEMPLE OF THE FIRST PEOPLE: Sunday tours under the pale arches. Level 2 clue. |
 | `poster_tidy_shaft` | 0.6 x 0.85 x 0.04 | centre of the back, on the wall |  | 140 | A TIDY SHAFT IS A HAPPY SHAFT. |
 | `poster_warm_walls` | 0.6 x 0.85 x 0.06 | centre of the back, on the wall |  | 140 | WARM WALLS ARE HAPPY WALLS: geothermal comfort. |
+| `pressed_plants` | 0.98 x 0.57 x 0.03 | centre of the back, on the wall |  | 436 | Three pressed plants on a cork board, 0.95 x 0.55 m, labelled by hand. |
 | `pump` | 3.52 x 2.62 x 1.62 | floor centre of the bed plate | node `shaft` spins about X; suction flange at x = -1.75, y = 0.85; discharge flange at y = 2.6, z = -0.52; takes pipe_* pieces; nodes `shaft` | 7138 | Pump, 3.4 x 2.6 x 1.5 m: finned motor, guarded coupling, volute casing. The company's pride. Use several in the pump hall. |
 | `pump_four_dismantled` | 3.59 x 1.69 x 2.25 | floor centre of the bed plate |  | 3380 | Pump Four as it really is: stripped and rusted through for years. Casing split, impeller on the floor, pipe stub open to the air. Same footprint as pump, same number plate. |
 | `radio_transmitter` | 1.4 x 2.4 x 0.86 | floor centre | node `screens` is the lit dial; stand 0.6 m in front; nodes `screens` | 3438 | The station's transmitter on its own table, 1.3 x 1.75 m: tuning dial, meters, valves glowing behind a grille, microphone, headset. The call comes from here. |
@@ -225,6 +252,7 @@ The preview renders here use: `wear = saturate((R + noise - 1) * 3.5)` toward ba
 | `rib_broken` | 3.09 x 2.65 x 1.66 | floor at the foot |  | 3714 | Snapped rib: a leaning 2.2 m stump with a porous core, and the piece that fell. |
 | `rib_curved` | 4.54 x 5.52 x 1.44 | floor under the crown; foot at x = -3.6 | half arch, 5.2 m high: a second one turned 180 meets it at the crown. Repeat every 4 m, all curved the same way | 2966 | Half of a great pale arch, 5.2 m high, 3.6 m reach. Spaced evenly it reads as a nave, then as a rib cage. |
 | `rib_straight` | 1.19 x 4.09 x 1.03 | floor centre | 4 m; stack or stand in rows every 4 m | 2472 | Pale fluted shaft, 4 m. Column of a temple, or something else. |
+| `rope_ladder` | 0.52 x 4.04 x 0.4 | top edge, hangs down 4 m; rungs along X | hang from a ledge; 13 rungs, 0.3 m apart | 1564 | Rope ladder, 4 m, with wooden rungs. |
 | `sandbags` | 1.91 x 0.78 x 0.6 | floor centre |  | 2300 | Sandbag wall, 1.8 m long, waist high, straight. Cover to crouch behind. |
 | `sign_arrow` | 0.35 x 0.35 x 0.02 | centre of the back, on the wall |  | 112 | Yellow arrow plate. Points to the viewer's left as built; roll it 180 degrees about Z for right, 90 for up or down. |
 | `sign_authorised` | 0.64 x 0.48 x 0.02 | centre of the back, on the wall |  | 112 | AUTHORISED STAFF ONLY. If you are lost, stay where you are. Somebody will come. |
@@ -241,13 +269,23 @@ The preview renders here use: `wear = saturate((R + noise - 1) * 3.5)` toward ba
 | `sign_way_shaft` | 1.6 x 0.35 x 0.02 | centre of the back, on the wall | sign_arrow at x = +-0.98 | 112 | Wayfinding plate: SHAFT. Butt a sign_arrow against either end (centres 0.98 m apart). |
 | `sign_way_workshop` | 1.6 x 0.35 x 0.02 | centre of the back, on the wall | sign_arrow at x = +-0.98 | 112 | Wayfinding plate: WORKSHOP. Butt a sign_arrow against either end (centres 0.98 m apart). |
 | `sign_wet_floor` | 0.56 x 0.42 x 0.02 | centre of the back, on the wall |  | 112 | CAUTION, FLOOR WET ALWAYS. |
+| `sketchbook` | 0.42 x 0.04 x 0.3 | floor centre |  | 140 | Her sketchbook, open: one of the pale ones, asleep. |
+| `string_lights` | 4 x 0.57 x 0.06 | left end; runs 4 m along +X, sags 0.45 m. Chain them end to end | node `bulbs`; every bulb is one mesh. One light near the middle is enough; nodes `bulbs` | 1174 | A festoon of twelve warm bulbs. Someone wanted this cave to look like a harbour at Christmas. |
 | `survey_post` | 0.31 x 1.26 x 0.32 | floor centre, face toward -Z |  | 493 | Shoreline or pit survey post, 1.25 m: banded stake, brass datum, orange paint ring. Use pairs to show that something has moved. |
 | `switchboard` | 2.5 x 2.98 x 0.52 | floor centre of the back edge, back at z = 0 | node `main_switch` turns about X (0 down, -120 up); lamps `lamps_off`, `lamps_on`; nodes `lamps_off`, `lamps_on`, `main_switch` | 9850 | Big wall switchboard, 2.4 x 2.3 m: the set piece for bringing the power back. Throw `main_switch`, hide `lamps_off`, show `lamps_on`. |
 | `table_mess` | 2.02 x 0.87 x 1.52 | floor centre |  | 1926 | Mess table with two benches, 2 x 1.5 m, dinner abandoned: trays, mugs, tins, a card game. |
+| `tape_recorder` | 0.44 x 0.14 x 0.54 | floor centre | nodes `reel_l`, `reel_r` spin about Y; node `lamp` is the record light; nodes `reel_l`, `reel_r`, `lamp` | 1982 | Portable reel-to-reel recorder in a leather case, microphone on its lead. Runs a recording. |
 | `tarp_covered` | 1.7 x 1.02 x 1.31 | floor centre |  | 1312 | Tarpaulin roped over something crate-sized, 1.6 x 1.2 x 1.05 m. |
 | `tarp_hanging` | 2.16 x 1.97 x 0.2 | centre of the top edge, hangs down 2 m |  | 1164 | Torn sheet hanging from a rail, 2 x 2 m. Blocks sight, not shots; no collision. |
 | `toolbox` | 0.46 x 0.37 x 0.49 | floor centre |  | 502 | Open cantilever toolbox with tools. |
+| `vance_boat` | 1.34 x 1.21 x 3.44 | keel under the middle; bow at -Z. Draws 0.18 m: put the water at y = 0.18 | node `lamp`; marker `light`; node `oars` can be hidden; nodes `oars`, `lamp`, `light` | 2405 | Her clinker dinghy, 3.3 x 1.3 m, with oars shipped, a lantern at the bow and a folded blanket on the stern seat. |
+| `vance_body` | 1.11 x 1.06 x 0.75 | floor, on the wall plane (wall at z = 0), under her shoulder | she faces the viewer's left; palm on the wall at x = 0.33, y = 1.0; marker `palm`; marker `lap`; nodes `palm`, `lap` | 9930 | Dr Vance. She sat down against the wall in her waxed jacket, laid her palm and her cheek on it, and stayed. Five months dry, eyes closed, at peace. |
+| `vance_cot` | 0.82 x 0.51 x 1.92 | floor centre, long side along Z, head at -Z |  | 1308 | Folding camp cot, 0.75 x 1.95 m, made up with a plaid blanket and a book left face down. |
+| `vance_desk` | 1.1 x 1.08 x 0.6 | floor centre | node `lamp` is the flame; marker `light`; marker `item` for a recording; nodes `lamp`, `light`, `item` | 1246 | Folding field desk, 1.1 x 0.6 m, lamp-lit: notes on Pump Four, a tune, a pot of pencils. |
+| `vance_rug` | 1.6 x 0.02 x 1 | floor centre |  | 192 | Woven rug, 1.6 x 1 m, curled at one corner. |
+| `vance_stove` | 0.7 x 2 x 0.78 | floor centre | node `glow` is the fire behind the door; marker `light`; marker `steam` over the kettle spout; nodes `glow`, `light`, `steam` | 1396 | Pot-bellied enamel stove, 0.5 m wide, with its flue, a kettle on top and a glow behind the mica. The warmest thing in the cave. |
 | `vending_machine` | 0.92 x 1.9 x 0.78 | floor centre | node `lamp` is the lit front; marker `light`; nodes `lamp`, `light` | 1198 | FIZZ HOPPER, the drink that goes down. 0.9 x 1.9 m, lit front. A useful pool of colour in a dark mess hall. |
+| `washing_line` | 3 x 0.79 x 0.14 | centre of the line, between its 3 m apart ends |  | 1352 | Washing, long dry: a striped shirt, a jumper, odd socks and a towel on 3 m of rope. |
 | `workbench` | 2.47 x 2.12 x 1 | floor centre | stand 0.7 m in front (-Z); marker `item` is where a weapon lies; `light` above; amber in node `amber`; nodes `amber`, `lamp`, `item`, `light` | 6998 | Upgrade station: timber-topped steel bench with vice, drill press, tool board, lamp and a rack of glowing amber cells. The cells and the lamp make it easy to spot across a dark room. |
 
 

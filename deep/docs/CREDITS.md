@@ -42,7 +42,7 @@ Resized, recoloured and combined by `tools/kit/textures.py`.
 | ambientCG, Rock030 | https://ambientcg.com/a/Rock030 | mat_rock |
 | ambientCG, Fabric030 | https://ambientcg.com/a/Fabric030 | mat_fabric |
 
-`mat_tile`, `mat_growth`, `mat_amber`, all models, signs, posters and decals are original.
+`mat_tile`, `mat_growth`, `mat_amber`, `mat_home`, `mat_flesh_healthy`, `mat_flesh_infected`, `mat_membrane`, `mat_cartilage`, `mat_thread_glow`, all models, signs, posters, handwritten papers, charts and decals are original.
 
 Fonts drawn into the signs, posters, dials and screens by `tools/kit/art.py` (pictures only; no font file is shipped), all from https://fonts.google.com:
 Bebas Neue, Barlow Condensed, Lobster, Passion One, Alfa Slab One, Reenie Beanie and VT323 (SIL Open Font Licence 1.1), Special Elite (Apache Licence 2.0).

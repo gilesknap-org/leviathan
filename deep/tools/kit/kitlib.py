@@ -41,12 +41,36 @@ MATERIALS = {
     "mat_amber": ((214, 108, 22), 0, .2, {"emit": (214, 90, 14), "strength": .35}),
     "mat_sign": ((222, 216, 200), 0, .5, {}),
     "mat_tile": ((200, 200, 189), 0, .25, {}),
+    "mat_home": ((150, 132, 104), 0, .8, {}),
+    "mat_flesh_healthy": ((196, 138, 128), 0, .35, {}),
+    "mat_flesh_infected": ((58, 30, 50), 0, .4, {}),
+    "mat_membrane": ((202, 140, 132), 0, .25, {"alpha": .72, "two": True}),
+    "mat_cartilage": ((206, 206, 200), 0, .35, {}),
+    "mat_thread_glow": ((150, 226, 232), 0, .4, {"emit": (90, 210, 226), "strength": 2.5}),
     "mat_glass": ((168, 184, 180), 0, .08, {"alpha": .16}),
     "mat_emissive_warm": ((255, 226, 176), 0, .4, {"emit": (255, 206, 138), "strength": 6}),
     "mat_emissive_cold": ((214, 238, 255), 0, .4, {"emit": (190, 226, 255), "strength": 6}),
     "mat_emissive_red": ((255, 90, 60), 0, .4, {"emit": (255, 40, 18), "strength": 5}),
     "mat_emissive_green": ((120, 255, 160), 0, .4, {"emit": (70, 255, 130), "strength": 3}),
 }
+
+
+# mat_home is an atlas of 6 x 4 cells of cloth, enamel, leaves and clay: write the material as "mat_home:plaid".
+HOME = ("plaid knit_cream knit_rust wax cord canvas  leaf leaf_pale clay enamel_blue enamel_cream skin  "
+        "hair board paper rope leather stripe  linen felt soil oak enamel_red wool_blue").split()
+CELL = .5  # metres that one cell covers at full size
+FLESH = {"mat_flesh_healthy", "mat_flesh_infected", "mat_membrane", "mat_cartilage"}  # B is translucency on these
+
+
+def fit_cell(uvs, cell):
+    """Fit one primitive's box-projected UVs into its atlas cell, shrinking them only if they are too big."""
+    cell, _, fine = cell.partition("*")  # "knit_cream*3" = three times finer
+    i = HOME.index(cell)
+    us, vs = [u for f in uvs for u, _ in f], [v for f in uvs for _, v in f]
+    w, h = max(max(us) - min(us), 1e-6), max(max(vs) - min(vs), 1e-6)
+    k = min(float(fine or 1) / (CELL * UV_SCALE), .96 / w, .96 / h)
+    cu, cv = (max(us) + min(us)) / 2, (max(vs) + min(vs)) / 2
+    return [[((i % 6 + .5 + (u - cu) * k) / 6, 1 - (i // 6 + .5 - (v - cv) * k) / 4) for u, v in f] for f in uvs]
 
 
 def linear(c):
@@ -87,7 +111,7 @@ def material(name, image=None, emissive=None):
     if "alpha" in extra:
         s.inputs["Alpha"].default_value = extra["alpha"]
         m.surface_render_method = "BLENDED"
-    m.use_backface_culling = True
+    m.use_backface_culling = not extra.get("two")
     return m
 
 
@@ -140,6 +164,8 @@ class Part:
         self.wet = []  # (function of position) -> 0..1
         self.max_angle = 58
         self.no_ao = False
+        self.shapes = {}  # name -> function(vertex) for blend shapes
+        self.thin = None  # function(position) -> 0..1, translucency where it cannot be measured (open sheets)
 
     # -- placement -----------------------------------------------------------------------------
     def at(self, pos=(0, 0, 0), r=None):
@@ -155,6 +181,8 @@ class Part:
         flip = m.determinant() < 0
         bm.verts.index_update()
         layer = bm.loops.layers.uv.get("UVMap")
+        mat, _, cell = mat.partition(":")
+        first = len(self.uvs)
         for v in bm.verts:
             self.verts.append(m @ v.co)
         ox, oy = uvoff or (0, 0)
@@ -187,6 +215,8 @@ class Part:
                 self.uvs.append(uvs)
             w = wear if wear is not None else (1.0 if f in bev else 0.0)
             self.wear.append([w] * len(loops))
+        if cell:
+            self.uvs[first:] = fit_cell(self.uvs[first:], cell)
         bm.free()
 
     def _bevel(self, bm, w, seg=1, edges=None, angle=30):
@@ -620,6 +650,13 @@ def to_object(part, tree, ao_dist, collection):
         lay = bm.loops.layers.uv.active
         bm.to_mesh(me)
         bm.free()
+    if part.shapes:  # blend shapes and modifiers do not mix
+        ob.shape_key_add(name="Basis")
+        for name, fn in part.shapes.items():
+            key = ob.shape_key_add(name=name, from_mix=False)
+            for i, v in enumerate(part.verts):
+                key.data[i].co = Vector(fn(v)) - pv
+        return ob
     mod = ob.modifiers.new("wn", "WEIGHTED_NORMAL")
     mod.keep_sharp, mod.weight, mod.mode = True, 60, "FACE_AREA_WITH_ANGLE"
     return ob
@@ -634,6 +671,7 @@ def paint(part, ob, tree, ao_dist, wetness):
     cache = {}
     data = np.ones(len(me.loops) * 4, np.float32)
     own = [m.name.startswith("own_") for m in me.materials]
+    flesh = [m.name in FLESH for m in me.materials]
     for poly in me.polygons:
         if own[poly.material_index]:  # keeps its own texture: must stay white, viewers multiply by COLOR_0
             continue
@@ -657,7 +695,13 @@ def paint(part, ob, tree, ao_dist, wetness):
                 floor = max(0, 1 - max(p.z, 0) / .5) * .22 if n.z < .5 else 0
                 blot = .5 + .5 * noise.noise(Vector((math.sin(p.x * math.pi / 2) * 2, math.sin(p.y * math.pi / 2) * 2, p.z * 1.3)))
                 g = min(1, occ + floor * blot + .10 * blot)
-                wet = max([fn(p, n) for fn in part.wet + wetness] + [0])
+                if flesh[poly.material_index]:  # light passes where the piece is thin
+                    wet = part.thin(p) if part.thin else 0
+                    if tree and not part.thin:
+                        hit = tree.ray_cast(p.lerp(poly.center + pv, .16) - n * .004, -n, .5)
+                        wet = 1 - hit[3] / .5 if hit[0] is not None else 0
+                else:
+                    wet = max([fn(p, n) for fn in part.wet + wetness] + [0])
                 cache[k] = (g, max(0, min(1, wet)))
             g, b = cache[k]
             data[li * 4] = w.data[li].value
@@ -817,10 +861,18 @@ def clear():
 
 def export(a, path):
     clear()
-    _, stats = a.build()
+    obs, stats = a.build()
+    morph = any(p.shapes for p in a.parts)
+    if morph:  # the exporter cannot apply modifiers and keep blend shapes, so apply them here
+        dg = bpy.context.evaluated_depsgraph_get()
+        for o in obs:
+            if o.type == "MESH" and o.modifiers:
+                me = bpy.data.meshes.new_from_object(o.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg)
+                o.modifiers.clear()
+                o.data = me
     bpy.ops.export_scene.gltf(
-        filepath=str(path), export_format="GLB", export_yup=True, export_apply=True, export_normals=True, export_tangents=False,
+        filepath=str(path), export_format="GLB", export_yup=True, export_apply=not morph, export_normals=True, export_tangents=False,
         export_vertex_color="ACTIVE", export_all_vertex_colors=True, export_active_vertex_color_when_no_material=True,
-        export_materials="EXPORT", export_image_format="AUTO", export_animations=False, export_skins=False, export_morph=False,
+        export_materials="EXPORT", export_image_format="AUTO", export_animations=False, export_skins=False, export_morph=morph, export_morph_normal=True,
         export_cameras=False, export_lights=False, export_extras=False)
     return stats

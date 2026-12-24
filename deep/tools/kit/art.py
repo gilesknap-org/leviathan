@@ -590,6 +590,207 @@ def _(w, h):
     return aged(c.out(), 8, False, .6)
 
 
+# -- Dr Vance's papers --------------------------------------------------------------------------------
+PENCIL, SEPIA, INKB = (74, 70, 72), (104, 74, 50), (38, 50, 86)
+
+
+def pencil(c, pts, col=PENCIL, w=1.6, seed=0, wob=1.6, passes=2):
+    """Hand-drawn line: resampled, wobbled, gone over twice."""
+    rng = random.Random(seed + len(pts) * 7 + int(pts[0][0]))
+    for k in range(passes):
+        out, ph = [], rng.uniform(0, 9)
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+            n = max(1, int(math.hypot(x1 - x0, y1 - y0) / 7))
+            for i in range(n):
+                t = i / n
+                out.append((x0 + (x1 - x0) * t + wob * math.sin(ph + len(out) * .45), y0 + (y1 - y0) * t + wob * math.cos(ph * 1.7 + len(out) * .37)))
+        out.append(pts[-1])
+        c.line(out, col, w * (1 if k == 0 else .6))
+
+
+def curve(cx, cy, rx, ry, a0, a1, n=24, spin=0):
+    s, k = math.sin(spin), math.cos(spin)
+    out = []
+    for i in range(n + 1):
+        t = math.radians(a0 + (a1 - a0) * i / n)
+        x, y = rx * math.cos(t), ry * math.sin(t)
+        out.append((cx + x * k - y * s, cy + x * s + y * k))
+    return out
+
+
+def scribble(c, x, y, w, lines, col=INKB, size=22, gap=26):
+    for i, t in enumerate(lines):
+        c.text(x, y + i * gap, t, "hand", size, col, "lm", width=w)
+
+
+def hatch(c, x, y, w, h, n, col=(150, 142, 134)):
+    for i in range(n):
+        c.line([(x + w * i / n, y + h), (x + w * i / n + h * .5, y)], col, 1)
+
+
+@art("vance_papers", 1024, 1024, None)
+def _(w, h):
+    P1, P2 = (234, 224, 198), (226, 214, 184)
+    c = Card(w, h, P2)
+    # sketchbook spread 0..512 x 0..384
+    c.rect(0, 0, 255, 384, P1), c.rect(257, 0, 512, 384, P1), c.rect(250, 0, 262, 384, (190, 176, 148))
+    x, y = 122, 150  # the pale one, resting
+    pencil(c, curve(x, y, 78, 44, 175, 365)), pencil(c, curve(x - 14, y - 4, 56, 30, 180, 350)), pencil(c, curve(x - 62, y + 14, 34, 40, 90, 290, spin=.3))
+    for k in range(5):
+        pencil(c, curve(x - 10 + k * 20, y - 4, 10, 40 - k * 4, 200, 330), seed=k)
+    for k, (dx, l) in enumerate(((-52, 60), (-24, 66), (14, 64), (48, 58), (70, 46))):
+        pencil(c, [(x + dx, y + 14), (x + dx - 12 + k * 6, y + 36), (x + dx - 4 + k * 4, y + 14 + l)], seed=k + 9)
+    hatch(c, x - 40, y + 8, 90, 26, 16)
+    scribble(c, 22, 262, 220, ["it was asleep, I think", "the plates are warm", "carries its dead home", "I sat with it an hour"])
+    for i in range(3):  # shells and a frond on the right page
+        px_, py = 330 + i * 62, 74 + (i % 2) * 26
+        for k in range(4):
+            pencil(c, curve(px_, py, 24 - k * 6, 20 - k * 5, 0, 330), seed=i * 5 + k, w=1.2)
+    pencil(c, [(384, 330), (380, 270), (392, 210), (420, 160)])
+    for k in range(9):
+        t = k / 9
+        for s_ in (-1, 1):
+            pencil(c, [(384 + 20 * t * t * 1.6, 330 - 165 * t), (384 + s_ * (46 - 34 * t), 312 - 165 * t)], w=1.1, seed=k)
+    scribble(c, 276, 130, 220, ["gives light when touched"], size=20), scribble(c, 276, 356, 220, ["Middle Pool, day 71"], size=20)
+    # notes 512..1024 x 0..384
+    c.rect(514, 0, 766, 384, (238, 232, 214)), c.rect(770, 0, 1024, 384, (232, 226, 206))
+    c.text(526, 26, "Pump Four, my own timing", "hand", 24, INKB, "lm")
+    for k in range(14):  # pulse trace, one night
+        x0, y0 = 528 + (k % 7) * 33, 84 + (k // 7) * 74
+        c.line([(x0, y0), (x0 + 10, y0), (x0 + 13, y0 - 30), (x0 + 17, y0 + 14), (x0 + 21, y0), (x0 + 33, y0)], RED, 1.8)
+    scribble(c, 526, 206, 230, ["9 s.  9 s.  9 s.", "after blasting: 6 s", "next morning: 9 s", "", "machines do not flinch."], size=26, gap=32)
+    for k in range(5):
+        c.line([(784, 60 + k * 12), (1010, 60 + k * 12)], INK, 1)
+    for k, (dx, dy) in enumerate(((20, 24), (62, 12), (110, 36), (160, 48), (204, 60))):
+        c.disc(790 + dx, 60 + dy, 7, INK if k < 3 else None, INK, 2, ry=5), c.line([(797 + dx, 60 + dy), (797 + dx, 26 + dy)], INK, 1.6)
+    scribble(c, 786, 150, 226, ["I hum this", "it hums that", "always a fifth below", "", "try words?", "who taught it manners"], size=26, gap=33)
+    # flashcards, 256 x 160 each
+    for i, t in enumerate(("HELLO", "PLEASE", "", "")):
+        x0 = i * 256
+        c.rect(x0 + 1, 386, x0 + 255, 543, (240, 232, 210) if i != 3 else (226, 210, 176)), c.rect(x0 + 9, 394, x0 + 247, 535, None, 6, RED if i < 2 else (196, 180, 150), 3)
+        if t:
+            c.text(x0 + 128, 466, t, "slab", 60, INK, width=212)
+    # photograph 0..256 x 544..736: two people and a boat on a beach
+    c.rect(0, 544, 256, 736, (236, 228, 208)), c.rect(12, 556, 244, 724, (190, 166, 130)), c.rect(12, 640, 244, 668, (150, 126, 94)), c.rect(12, 668, 244, 724, (206, 184, 148))
+    c.poly([(150, 676), (232, 670), (222, 694), (162, 696)], (92, 72, 52)), c.line([(188, 672), (190, 590)], (92, 72, 52), 3), c.poly([(192, 594), (192, 662), (226, 658)], (222, 206, 176))
+    for x0, k, d in ((78, 1.0, (70, 52, 40)), (112, .62, (110, 84, 62))):
+        c.poly([(x0 - 13 * k, 708), (x0 - 16 * k, 652 + (1 - k) * 60), (x0 + 16 * k, 652 + (1 - k) * 60), (x0 + 13 * k, 708)], d), c.disc(x0, 640 + (1 - k) * 62, 11 * k, (214, 188, 150))
+        c.d.pieslice([(x0 - 13 * k) * SS, (640 + (1 - k) * 62 - 14 * k) * SS, (x0 + 13 * k) * SS, (640 + (1 - k) * 62 + 12 * k) * SS], 170, 370, fill=(74, 48, 34))
+    c.line([(92, 672), (104, 684)], (70, 52, 40), 5)
+    # pressed plants, three sheets 256 x 340 from (256, 544)
+    G = [(96, 104, 52), (126, 98, 58), (74, 96, 70)]
+    for i in range(3):
+        x0, y0 = 256 + i * 256, 544
+        c.rect(x0 + 1, y0, x0 + 255, y0 + 340, (238, 230, 206)), c.rect(x0 + 60, y0 + 296, x0 + 240, y0 + 328, (250, 244, 224), 0, (170, 150, 120), 1)
+        c.text(x0 + 150, y0 + 312, ("no Latin name yet", "likes the warm wall", "opens at low tide")[i], "hand", 24, INKB, width=170)
+        cx, g = x0 + 128, G[i]
+        stem = [(cx + 14 * math.sin(t * 2.2 + i), y0 + 280 - 236 * t) for t in [k / 16 for k in range(17)]]
+        c.line(stem, g, 4)
+        for k in range(3, 17):
+            sx, sy = stem[k]
+            for s_ in (-1, 1):
+                if i == 0:
+                    L = 64 * math.sin(math.pi * k / 18)
+                    c.poly([(sx, sy), (sx + s_ * L * .5, sy - 16), (sx + s_ * L, sy - 10), (sx + s_ * L * .5, sy - 2)], g)
+                elif i == 1 and k % 3 == 0:
+                    c.d.polygon(c.s(curve(sx + s_ * 34, sy - 12, 32, 17, 0, 360, spin=-s_ * .5)), fill=g), c.line([(sx, sy), (sx + s_ * 60, sy - 24)], (90, 66, 40), 1.5)
+                elif i == 2:
+                    c.line([(sx, sy), (sx + s_ * 30, sy - 22), (sx + s_ * (44 - k), sy - 44)], g, 2.4), c.disc(sx + s_ * (44 - k), sy - 46, 4, (150, 176, 150))
+        for yy_ in (70, 200):
+            c.rect(cx - 26, y0 + yy_, cx + 26, y0 + yy_ + 9, (246, 240, 222), 0, (204, 192, 160), 1)
+    # jar labels, 128 x 64
+    for i, t in enumerate(("pool 1", "pool 2", "warm!", "sings", "day 64", "do not eat", "asleep", "mine")):
+        x0, y0 = i % 2 * 128, 740 + i // 2 * 70
+        c.rect(x0 + 3, y0 + 3, x0 + 125, y0 + 65, (240, 230, 200), 6, RED, 2), c.text(x0 + 64, y0 + 35, t, "hand", 34, INKB, width=104)
+    # strips: a ruler and a spare lined page
+    c.rect(256, 886, 1024, 1024, (232, 224, 200))
+    for k in range(6):
+        c.line([(262, 908 + k * 20), (1018, 908 + k * 20)], (170, 186, 200), 1)
+    scribble(c, 280, 900, 720, ["Supplies: tea (last), film, lamp oil, pencils, patience", "Tell the station about the drill. Tell them again.", "It stops when I stop. It waits for me to start.", "If anyone finds this, please water the plants."], size=30, gap=32)
+    return aged(c.out(), 21, True, .35)
+
+
+@art("vance_chart", 1024, 683, None)
+def _(w, h):
+    """Her chart of drift: a coast, a track that hugs it, and a small moon at every night's rest."""
+    c = Card(w, h, (214, 200, 164))
+    for k in range(1, 8):
+        c.line([(k * 128, 24), (k * 128, h - 24)], (188, 176, 146), 1)
+    for k in range(1, 5):
+        c.line([(24, k * 136), (w - 24, k * 136)], (188, 176, 146), 1)
+    c.rect(22, 22, w - 22, h - 22, None, 0, INKB, 2), c.rect(28, 28, w - 28, h - 28, None, 0, INKB, 1)
+    rng = random.Random(8)
+    coast = []
+    for i in range(120):
+        t = i / 119
+        coast.append((40 + 940 * t, 250 - 120 * math.sin(t * 3.0 + .2) + 34 * math.sin(t * 17) + rng.uniform(-6, 6) + 120 * t))
+    c.poly([(40, 34), *coast, (990, 34)], (198, 178, 132))
+    c.line(coast, INK, 3.2)
+    for k in range(3):
+        c.line([(x, y + 9 + k * 8) for x, y in coast], (120, 140, 156), 1)
+    for x, y, r in ((300, 330, 20), (560, 300, 22), (596, 326, 10), (842, 400, 16)):
+        pts = [(x + math.cos(a) * r * rng.uniform(.7, 1.2), y + math.sin(a) * r * .7 * rng.uniform(.7, 1.2)) for a in [math.tau * j / 14 for j in range(14)]]
+        c.poly(pts, (198, 178, 132)), c.line([*pts, pts[0]], INK, 2)
+    # the track
+    tr = [(90 + 860 * t, 520 - 110 * math.sin(t * 3.1) + 40 * math.sin(t * 9.4) + 40 * t) for t in [i / 60 for i in range(61)]]
+    for i in range(0, 60, 1):
+        if i % 2 == 0:
+            c.line([tr[i], tr[i + 1]], RED, 3.4)
+    for n, i in enumerate(range(3, 60, 6)):
+        (x, y), (x2, y2) = tr[i], tr[i + 1]
+        a = math.atan2(y2 - y, x2 - x)
+        c.disc(x, y, 11, (240, 232, 208), INKB, 2), c.disc(x + 4, y - 3, 8, (214, 200, 164))  # a moon: she slept here
+        c.text(x, y + 25, f"{(n * 11) % 30 + 1}/{4 + n // 3}", "hand", 24, INKB)
+        # the island itself, always the same way round
+        ox, oy = x + 30 * math.sin(a), y - 34
+        c.d.polygon(c.s(curve(ox, oy, 15, 6.5, 0, 360, spin=a)), outline=INK, width=3)
+    c.text(74, 74, "DRIFT", "hand", 74, INKB, "lm"), c.text(76, 124, "since spring, by the stars", "hand", 34, INKB, "lm")
+    c.text(150, 630, "forty kilometres", "hand", 40, INKB, "lm"), c.text(400, 634, "never at night. not an inch.", "hand", 34, RED, "lm")
+    c.text(560, 84, "why does it", "hand", 34, INKB), c.text(560, 114, "follow the coast?", "hand", 34, INKB)
+    cx, cy = 930, 92
+    for i in range(8):
+        a, r = math.tau * i / 8 - math.pi / 2, 40 if i % 2 == 0 else 20
+        c.poly([(cx + math.cos(a) * r, cy + math.sin(a) * r), (cx + math.cos(a + .3) * 9, cy + math.sin(a + .3) * 9), (cx + math.cos(a - .3) * 9, cy + math.sin(a - .3) * 9)], INKB)
+    c.text(cx, cy - 52, "N", "hand", 30, INKB)
+    im = np.asarray(aged(c.out(), 33, True, .8), np.float32)
+    yy, xx = np.mgrid[0:h, 0:w]
+    im *= (.95 + .05 * np.sin(xx * 2.1) * np.sin(yy * 2.1))[..., None]  # canvas
+    return Image.fromarray(np.clip(im, 0, 255).astype(np.uint8))
+
+
+@art("growth_rings", 1024, 1024, None)
+def _(w, h):
+    """End grain of a pillar that turns out to have grown: rings in pairs, thick and thin, one for every year."""
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    x, y = xx / 512 - 1.06, yy / 512 - .97
+    a = np.arctan2(y, x)
+    r = np.hypot(x, y) * (1 + .035 * np.sin(a * 3 + 1) + .025 * np.sin(a * 7) + .02 * np.sin(a * 13 + 2)) + .035 * (noise(h, w, 240, 61) - .5)
+    ph = r * 34 + 1.6 * np.sin(r * 9)
+    f = ph % 1
+    dark = np.exp(-((f - .5) / .10) ** 2) + .45 * np.exp(-((f - .82) / .05) ** 2)
+    n, fine = noise(h, w, 200, 62), noise(h, w, 6, 63, 3)
+    scar = np.exp(-((r - .62) / .012) ** 2) * (np.abs(a - .6) < .7)
+    col = np.array([206, 194, 168], np.float32) * (.86 + .16 * n + .08 * fine)[..., None]
+    col = col * (1 - .52 * np.clip(dark, 0, 1)[..., None] * np.array([.75, .95, 1.15])) * (1 - .5 * scar)[..., None]
+    rad = np.exp(-((np.sin(a * 23 + 3 * noise(h, w, 90, 64))) / .05) ** 2) * (r > .12)
+    col = col * (1 - .10 * rad)[..., None] * (1 - .45 * np.exp(-(r / .07) ** 2))[..., None]
+    return Image.fromarray(np.clip(col, 0, 255).astype(np.uint8))
+
+
+STAKES = {"walls": ("PLEASE DO NOT", "TOUCH THE WALLS", "They are drying!", MUST), "progress": ("PARDON OUR", "PROGRESS", "Tomorrow comes through here", CREAM),
+          "smile": ("YOU ARE NOW", "4 KM DEEP", "Smile! It suits you.", CREAM), "bucket": ("AMBER IS MONEY", "MIND THE DRIPS", "One drop, one hour's pay", MUST)}
+for _k, (_a, _b, _c, _bg) in STAKES.items():
+    @art(f"stake_{_k}", 512, 320, "enamel", .7)
+    def _(w, h, a=_a, b=_b, t=_c, bg=_bg):
+        c = Card(w, h, bg)
+        c.rect(10, 10, w - 10, h - 10, None, 14, TEAL if bg == CREAM else INK, 8)
+        c.text(256, 74, a, "bebas", 66, INK, width=440), c.text(256, 154, b, "slab", 62, RED if bg == CREAM else INK, width=450)
+        c.text(256, 222, t, "script", 38, TEAL if bg == CREAM else RED, width=440)
+        logo(c, 60, 272, 20, INK, bg), c.text(92, 274, "HALDEN DEEP", "bebas", 34, INK, "lm"), c.disc(446, 266, 26, MUST if bg == CREAM else CREAM), c.disc(437, 260, 3, INK), c.disc(455, 260, 3, INK)
+        c.d.arc([(432) * SS, 256 * SS, 460 * SS, 282 * SS], 20, 160, fill=INK, width=3 * SS)
+        return c
+
+
 # -- decals ----------------------------------------------------------------------------------------
 def decal(name, w, h):
     def wrap(fn):
