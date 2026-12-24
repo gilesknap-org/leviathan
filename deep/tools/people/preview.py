@@ -56,18 +56,41 @@ def light(loc, energy, color, size, target):
     o.rotation_euler = (Vector(target) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler()
 
 
-def stage(s, bright=1.0):
+def lamplit(at):
+    """One warm lamp to the left, a breath of cold from behind, dark beyond: the Kettle, or her camp."""
+    for o in [o for o in bpy.data.objects if o.type == 'LIGHT']:
+        bpy.data.objects.remove(o)
+    bg = sc.world.node_tree.nodes['Background'].inputs
+    bg[0].default_value, bg[1].default_value = (.032, .026, .024, 1), 1.0
+    at = np.asarray(at, float)
+    light(at + [.95, 1.05, .55], 21, (1, .66, .36), .16, at)
+    light(at + [-1.5, 1.3, .1], 5.5, (1, .70, .48), 1.2, at)
+    light(at + [-.9, -1.3, .9], 16, (.55, .72, 1), .5, at)
+    light(at + [1.2, -1.1, .5], 9, (1, .72, .45), .5, at)
+    me = bpy.data.meshes.new('wall')
+    me.from_pydata([(-4, -1.6, -1), (4, -1.6, -1), (4, -1.6, 4), (-4, -1.6, 4)], [], [(0, 1, 2, 3)])
+    w = bpy.data.objects.new('wall', me)
+    sc.collection.objects.link(w)
+    m = bpy.data.materials.new('wall')
+    m.use_nodes = True
+    b = m.node_tree.nodes['Principled BSDF']
+    b.inputs['Base Color'].default_value, b.inputs['Roughness'].default_value = (.10, .062, .040, 1), .8
+    me.materials.append(m)
+    light(at + [.3, -1.1, .3], 5, (1, .62, .32), .3, at + [.2, -1.6, .1])
+
+
+def stage(s, bright=1.0, high=0.0):
     """A warm lamp high on one side, dim blue fill, a rim from behind."""
     w = bpy.data.worlds.new('w')
     sc.world = w
     w.use_nodes = True
     w.node_tree.nodes['Background'].inputs[0].default_value = (.050, .046, .048, 1)
     w.node_tree.nodes['Background'].inputs[1].default_value = 2.6 * bright
-    t = (0, 0, s)
-    light((2.0 * s, 3.2 * s, 2.9 * s), 175 * s * s * bright, (1, .80, .58), .8 * s, t)
-    light((-3.4 * s, 2.0 * s, 1.6 * s), 60 * s * s * bright, (.62, .75, 1), 2.2 * s, t)
-    light((-2.0 * s, -3.4 * s, 3.2 * s), 190 * s * s * bright, (1, .86, .70), 1.0 * s, t)
-    light((3.4 * s, -2.5 * s, 1.8 * s), 90 * s * s * bright, (.6, .78, 1), 1.2 * s, t)
+    t = (0, 0, s + high)
+    light((2.0 * s, 3.2 * s, 2.9 * s + high), 175 * s * s * bright, (1, .80, .58), .8 * s, t)
+    light((-3.4 * s, 2.0 * s, 1.6 * s + high), 60 * s * s * bright, (.62, .75, 1), 2.2 * s, t)
+    light((-2.0 * s, -3.4 * s, 3.2 * s + high), 190 * s * s * bright, (1, .86, .70), 1.0 * s, t)
+    light((3.4 * s, -2.5 * s, 1.8 * s + high), 90 * s * s * bright, (.6, .78, 1), 1.2 * s, t)
     me = bpy.data.meshes.new('floor')
     r = 30 * s
     me.from_pydata([(-r, -r, 0), (r, -r, 0), (r, r, 0), (-r, r, 0)], [], [(0, 1, 2, 3)])
@@ -101,7 +124,7 @@ def bounds():
     dg = bpy.context.evaluated_depsgraph_get()
     lo, hi = np.full(3, 1e9), np.full(3, -1e9)
     for o in bpy.data.objects:
-        if o.type != 'MESH' or o.name == 'floor' or o.hide_render:
+        if o.type != 'MESH' or o.name in ('floor', 'wall') or o.hide_render:
             continue
         e = o.evaluated_get(dg)
         me = e.to_mesh()
@@ -126,6 +149,17 @@ def aim(cam, at, az, el, dist, lens=60):
     cam.data.clip_start = .01
     cam.location = np.asarray(at) + d * dist
     cam.rotation_euler = (-Vector(d)).to_track_quat('-Z', 'Y').to_euler()
+    lamp = bpy.data.objects.get('hand lamp')                 # whoever looks carries a small lamp: it puts the glint in the eyes
+    if dist < 2 and 'nolamp' not in opt:
+        if lamp is None:
+            light((0, 0, 0), 1.0, (1, .86, .68), .11, (0, 0, 1))
+            lamp = next(o for o in bpy.data.objects if o.type == 'LIGHT' and abs(o.data.size - .11) < 1e-6)
+            lamp.name = 'hand lamp'
+        side = np.array([-d[1], d[0], 0])
+        at_ = np.asarray(at) + d * dist * .9 - side * .16 * dist + np.array([0, 0, .20 * dist])
+        lamp.location = at_
+        lamp.data.energy = 2.4 * dist ** 2
+        lamp.rotation_euler = (Vector(at) - Vector(at_)).to_track_quat('-Z', 'Y').to_euler()
 
 
 def fit(cam, lo, hi, az, el, aspect=1.0, lens=60, pad=1.06):
@@ -216,7 +250,7 @@ def sheet(arm, want, n, res):
     d = ray(az, el)
     right = np.array([-np.cos(np.radians(az)), np.sin(np.radians(az)), 0])
     up = np.cross(right, -d)
-    src = [o for o in bpy.data.objects if o.type == 'MESH' and o.name != 'floor' and not o.hide_render]
+    src = [o for o in bpy.data.objects if o.type == 'MESH' and o.name not in ('floor', 'wall') and not o.hide_render]
     poses, lo, hi = [], np.full(2, 1e9), np.full(2, -1e9)
     for name in want:
         f0, f1 = play(arm, name)
@@ -324,10 +358,13 @@ if __name__ == '__main__':
     sc.frame_set(0)
     lo, hi = bounds()
     size = float((hi - lo).max())
-    cam = stage(max(.12, size / 2), float(opt.get('bright', 1)))
+    cam = stage(max(.12, size / 2), float(opt.get('bright', 1)), max(0.0, float(lo[2])))      # a bust hangs in the air
     if opt.get('nofloor'):
         bpy.data.objects.remove(bpy.data.objects['floor'])
     os.makedirs(ART, exist_ok=True)
+    if mode in ('face', 'art') or 'lamp' in opt:
+        a_, b_ = head_at(arm)
+        lamplit(a_ * .35 + b_ * .65)
     if mode in ('turn', 'shot', 'face') and start in clips:
         t = float(opt.get('t', 0)) * FPS
         sc.frame_set(int(t), subframe=t % 1)
