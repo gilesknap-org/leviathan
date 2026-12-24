@@ -88,8 +88,18 @@ Checkpoints: reception, canteen, safe room (heals), pump hall, first landing, li
 | Chalk counts: it never stops, it never speeds up | nerves |
 
 Other moments: dinner left on the tables; a barricade facing the wrong way, with bodies behind it; a dormitory in bags in the cold store; dead men's boots in pairs;
-a piano sent back; the lift tally that comes up short.
+a wardrobe and a long table piled against a wall that broke anyway; a card game left under a lit lamp; a piano sent back; the lift tally that comes up short.
 
+
+## Measured
+
+| Run | Result | State of the level |
+| --- | --- | --- |
+| Bot, taking no harm | 612 s to the lift, 1 stuck place | before the boiler room, listening post and dressing |
+| Bot, taking harm, Standard | 457 s, no deaths, 159 health lost, all seven fights won | the same |
+| Bot, from the main switch on | both puzzle rooms solved through their stand-ins, lift reached | with the puzzle rooms, before the dressing |
+
+Frame times have not been measured yet, and no full run has been made since the puzzle rooms and the dressing went in.
 
 ## Every word a player reads
 

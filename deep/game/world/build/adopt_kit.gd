@@ -37,7 +37,7 @@ const TABLE := {
 	"barrel": {from = "barrel_rusty"}, "bunk": {from = "bunk", place = "turn"}, "locker": {from = "locker_closed"}, "vending": {from = "vending_machine"},
 	"mine_cart": {from = "minecart"}, "growth": {from = "growth_medium"}, "egg_sacs": {from = "eggs_small"}, "lamp_flood": {from = "floodlight"},
 	"lamp_emergency": {from = "lamp_cage_red"}, "lamp_tube": {from = "lamp_strip", place = "turn"},
-	"body_bag": {from = "body_bag", flip = ["mat_rubber"]},
+	"body_bag": {from = "body_bag"},
 	"fan_large": {from = "fan_large", parts = {"blades": "fan_blades"}},
 	"pump": {from = "pump", parts = {"shaft": "pump_shaft"}},
 	"switchboard": {from = "switchboard", parts = {"main_switch": "switchboard_lever", "lamps_off": "switchboard_off", "lamps_on": "switchboard_on"}},
