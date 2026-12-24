@@ -74,7 +74,7 @@ func _hold_item(clip: StringName) -> void:
 		for pair: Array in [[&"inject", "injector"], [&"throw", "flare"]]:
 			var item := PickupModels.find(["pickup_" + pair[1]] as Array[String])
 			if item:
-				arms.put_in_hand(item, Transform3D(Basis.from_euler(Vector3(PI / 2, 0, 0)), Vector3(0, 0.09, 0.035)))
+				arms.put_in_hand(item, Transform3D(Basis.from_euler(Vector3(PI / 2, 0, 0)), Vector3(0, 0.065, 0.035)))
 				_items[pair[0]] = item
 	for key: StringName in _items:
 		_items[key].visible = key == clip
@@ -178,6 +178,8 @@ func gesture(clip: StringName, time: float) -> void:
 	borrow(&"arms", time)
 	_hold_item(clip)
 	_model(&"arms").play(&"use", time)
+	if clip == &"throw" and _items.has(clip):
+		create_tween().tween_callback(_items[clip].hide).set_delay(time * 0.35)
 
 func muzzle_position() -> Vector3:
 	if shown and models.has(shown):
