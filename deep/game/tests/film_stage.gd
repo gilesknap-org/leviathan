@@ -148,6 +148,10 @@ func _act(what: String) -> void:
 	if what.begins_with("kill/"):
 		_kill(StringName(what.split("/")[1]), _vec(what.split("/")[2]))
 		return
+	if what.begins_with("hurt/"):
+		var victim: Player = get_tree().get_first_node_in_group(&"player")
+		victim.health = maxf(victim.health - float(what.get_slice("/", 1)), 1.0)
+		return
 	var on := not what.begins_with("!")
 	what = what.trim_prefix("!")
 	if what.contains("/"):

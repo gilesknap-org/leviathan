@@ -202,8 +202,28 @@ def fever(sick):
     P.light("POINT", (0, 11, 2), 30, (.6, .8, 1), .3)
 
 
-SCENES = {"fever": lambda: fever(True), "healed": lambda: fever(False), "lab": lambda: cave(True), "cave": lambda: cave(False), "workshop": workshop, "bench": workshop, "washroom": washroom, "hall": hall, "mine": mine, "mine_cross": mine}
+def rig():
+    """Four by three decks round the bore, over a dark drop."""
+    for i in range(4):
+        for j in range(3):
+            put("rig_deck_well" if (i, j) == (1, 1) else "rig_deck_torn" if (i, j) == (3, 0) else "rig_deck", i, j)
+    for i in range(3):
+        put("rig_rail", i, 2)
+    put("rig_rail_corner", 3, 2), put("rig_rail", 3, 1, E), put("rig_rail", 0, 0, W), put("rig_rail_gate", 0, 1, W), put("rig_rail", 0, 2, W)
+    for k in (0, 1):
+        put("rig_tower", 1, 1, k=k)
+        put("bore_shaft", 1, 1, 0, k=k, dz=-.8)
+    put("bore_shaft", 1, 1, 0, k=-1, dz=-.8), put("bore_head", 1, 1, 0, k=-1, dz=-.8)
+    put("rig_cabin", 3, 2, 150, dx=-.3, dy=-.1), put("feed_valve_1", 0, 2, 180, dx=.6, dy=.7), put("pump_bank", 2, 2, 180, dx=-1.0, dy=1.0), put("escape_capsule", 3, 1, 120, dx=.2, dy=-.6)
+    put("hose_reel", 0, 1, 230, dx=-.6, dy=.2), put("floodlight_array", 0, 0, 200, dx=-1.0, dy=-1.0), put("crane_hook", 2, 0, 30, dx=.6, dy=1.6, dz=7.6), put("cargo_net", 2, 0, 0, dx=.6, dy=1.6, dz=3.02)
+    put("drill_pipe_stack", 0, 1, 0, dx=.2, dy=-2.2), put("amber_tank", 2, 1, 200, dx=.4, dy=1.2)
+    P.light("SPOT", (-1, -.4, 5.6), 2600, (1, .86, .66), .5, (6, 6, .5), 100), P.light("POINT", (11.8, 7.8, 2.3), 40, WARM, .2), P.light("POINT", (4, 4, -5), 500, (1, .45, .12), 1.5)
+    P.light("AREA", (5, 14, 9), 900, (.4, .7, 1), 6, (5, 4, 0)), P.light("POINT", (12.0, 3.6, 3.6), 30, (1, .2, .1), .1), P.light("POINT", (6.5, 3.6, 5.5), 60, COLD, .3)
+
+
+SCENES = {"rig": rig, "fever": lambda: fever(True), "healed": lambda: fever(False), "lab": lambda: cave(True), "cave": lambda: cave(False), "workshop": workshop, "bench": workshop, "washroom": washroom, "hall": hall, "mine": mine, "mine_cross": mine}
 SHOTS = {
+    "rig": ((3.2, -1.7, 1.75), (6.2, 5.6, 1.9), 17, [((5.0, 1.6), 200)]),
     "fever": ((3.0, -1.7, 1.8), (4.4, 7, 2.0), 17, [((6.6, 3.0), 200)]),
     "healed": ((3.0, -1.7, 1.8), (4.4, 7, 2.0), 17, [((6.6, 3.0), 200)]),
     "lab": ((3.2, -.9, 1.6), (4.3, 5, 1.0), 20, []),

@@ -27,6 +27,68 @@
    "beam"
   ]
  },
+ "bore_head": {
+  "use": "The business end: a stepped cone of picks 3.4 m across, still wet.",
+  "size": [
+   3.79,
+   3.5,
+   3.86
+  ],
+  "tris": 3242,
+  "materials": [
+   "mat_brass",
+   "mat_rust",
+   "mat_steel_bare",
+   "mat_steel_painted_grey"
+  ],
+  "origin": "axis, at the top flange; points down 3.6 m",
+  "sockets": "under bore_shaft; node `cones` turn; marker `tip`",
+  "yaw": 30,
+  "min": [
+   -1.89,
+   -3.5,
+   -1.93
+  ],
+  "max": [
+   1.89,
+   0.0,
+   1.93
+  ],
+  "nodes": [
+   "bore_head",
+   "cones",
+   "tip"
+  ]
+ },
+ "bore_shaft": {
+  "use": "Length of Halden's great bore: a riveted shaft with a screw blade round it.",
+  "size": [
+   2.1,
+   4.12,
+   2.1
+  ],
+  "tris": 1224,
+  "materials": [
+   "mat_rust",
+   "mat_steel_bare"
+  ],
+  "origin": "axis, lower end; 4 m long, blades 2.1 m across",
+  "sockets": "stack at 4 m; one full turn per length, so the blades join. Spin about Y. No collision on the blades: core 0.75 m",
+  "yaw": 30,
+  "min": [
+   -1.05,
+   -0.06,
+   -1.05
+  ],
+  "max": [
+   1.05,
+   4.06,
+   1.05
+  ],
+  "nodes": [
+   "bore_shaft"
+  ]
+ },
  "bridge_broken": {
   "use": "The same bridge snapped off half way: splintered boards, bent girders, trailing wires.",
   "size": [
@@ -1719,6 +1781,266 @@
   ],
   "nodes": [
    "rail_straight"
+  ]
+ },
+ "rig_cabin": {
+  "use": "Driller's cabin: riveted cream and teal box with raked windows on three sides, a stool, a control bench and a rude sign. Walk in.",
+  "size": [
+   4.5,
+   4.4,
+   3.6
+  ],
+  "tris": 3964,
+  "materials": [
+   "mat_brass",
+   "mat_emissive_green",
+   "mat_emissive_red",
+   "mat_emissive_warm",
+   "mat_glass",
+   "mat_hazard",
+   "mat_rubber",
+   "mat_steel_bare",
+   "mat_steel_painted_cream",
+   "mat_steel_painted_grey",
+   "mat_steel_painted_red",
+   "mat_steel_painted_teal",
+   "mat_steel_tread",
+   "own_dials",
+   "own_rig_plates"
+  ],
+  "origin": "floor centre; 4.2 x 3.2 m, 2.9 m high; big windows face -Z, door on +X",
+  "sockets": "doorway 1.0 x 2.1 m, no door; node `glass`; node `tube`; markers `light`, `desk` (put console or monitor_bank there)",
+  "yaw": 35,
+  "min": [
+   -2.25,
+   0.0,
+   -1.8
+  ],
+  "max": [
+   2.25,
+   4.4,
+   1.8
+  ],
+  "nodes": [
+   "rig_cabin",
+   "glass",
+   "tube",
+   "light",
+   "desk"
+  ]
+ },
+ "rig_deck": {
+  "use": "Drilling-platform deck: chequer plate and a grating drain on heavy girders. The basic one.",
+  "size": [
+   4.0,
+   0.44,
+   4.0
+  ],
+  "tris": 924,
+  "materials": [
+   "mat_grating",
+   "mat_steel_bare",
+   "mat_steel_painted_grey",
+   "mat_steel_painted_teal",
+   "mat_steel_tread"
+  ],
+  "origin": "cell centre, deck at y = 0: place at any height",
+  "sockets": "4 x 4 m, 0.42 m deep; edges butt together. Put rig_rail on open edges",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.42,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   0.02,
+   2.0
+  ],
+  "nodes": [
+   "rig_deck"
+  ]
+ },
+ "rig_deck_torn": {
+  "use": "Deck end ripped open by what is underneath: bent plates, a hanging girder.",
+  "size": [
+   4.08,
+   1.7,
+   3.93
+  ],
+  "tris": 840,
+  "materials": [
+   "mat_grating",
+   "mat_rubber",
+   "mat_rust",
+   "mat_steel_painted_grey",
+   "mat_steel_painted_teal",
+   "mat_steel_tread"
+  ],
+  "origin": "cell centre, deck at y = 0: place at any height",
+  "sockets": "as rig_deck, but the +Z side is torn away; drop 0.3 m at the lip",
+  "yaw": 205,
+  "min": [
+   -2.08,
+   -1.7,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   0.0,
+   1.93
+  ],
+  "nodes": [
+   "rig_deck_torn"
+  ]
+ },
+ "rig_deck_well": {
+  "use": "Deck with a square well in the middle for the drill string, and for falling down.",
+  "size": [
+   4.0,
+   0.54,
+   4.0
+  ],
+  "tris": 1088,
+  "materials": [
+   "mat_hazard",
+   "mat_steel_painted_teal",
+   "mat_steel_tread"
+  ],
+  "origin": "cell centre, deck at y = 0: place at any height",
+  "sockets": "4 x 4 m, 0.42 m deep; edges butt together. Put rig_rail on open edges. The well is 2.16 m square, edged in hazard paint: bore_shaft, crane_hook or a jump goes through it",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.42,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   0.12,
+   2.0
+  ],
+  "nodes": [
+   "rig_deck_well"
+  ]
+ },
+ "rig_rail": {
+  "use": "Platform railing, 4 m, with kick plate.",
+  "size": [
+   4.0,
+   1.2,
+   0.07
+  ],
+  "tris": 270,
+  "materials": [
+   "mat_hazard",
+   "mat_steel_bare"
+  ],
+  "origin": "cell centre, deck at y = 0; stands on the -Z edge",
+  "sockets": "1.15 m high; collision included",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.08,
+   -1.96
+  ],
+  "max": [
+   2.0,
+   1.12,
+   -1.89
+  ],
+  "nodes": [
+   "rig_rail"
+  ]
+ },
+ "rig_rail_corner": {
+  "use": "Railing round an outside corner.",
+  "size": [
+   3.96,
+   1.21,
+   3.96
+  ],
+  "tris": 568,
+  "materials": [
+   "mat_hazard",
+   "mat_steel_bare"
+  ],
+  "origin": "cell centre, deck at y = 0; stands on the -Z and +X edges",
+  "sockets": "1.15 m high; collision included",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.08,
+   -1.96
+  ],
+  "max": [
+   1.96,
+   1.13,
+   2.0
+  ],
+  "nodes": [
+   "rig_rail_corner"
+  ]
+ },
+ "rig_rail_gate": {
+  "use": "Railing with a gap for a ladder or stair, a chain hung across.",
+  "size": [
+   4.0,
+   1.21,
+   0.07
+  ],
+  "tris": 432,
+  "materials": [
+   "mat_hazard",
+   "mat_steel_bare"
+  ],
+  "origin": "cell centre, deck at y = 0; stands on the -Z edge",
+  "sockets": "gap 1.4 m wide in the middle, a chain across it: node `chain`, hide it to open",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.08,
+   -1.96
+  ],
+  "max": [
+   2.0,
+   1.13,
+   -1.89
+  ],
+  "nodes": [
+   "rig_rail_gate",
+   "chain"
+  ]
+ },
+ "rig_tower": {
+  "use": "Section of the derrick: four legs, lattice bracing and a ladder up one side.",
+  "size": [
+   2.6,
+   4.0,
+   2.56
+  ],
+  "tris": 1958,
+  "materials": [
+   "mat_hazard",
+   "mat_steel_bare",
+   "mat_steel_painted_cream",
+   "mat_steel_painted_red"
+  ],
+  "origin": "cell centre; 2.6 x 2.6 m, 4 m high",
+  "sockets": "stack at 4 m to any height; rig_deck_well under it. Clear inside 2.2 m",
+  "yaw": 30,
+  "min": [
+   -1.28,
+   0.0,
+   -1.28
+  ],
+  "max": [
+   1.32,
+   4.0,
+   1.28
+  ],
+  "nodes": [
+   "rig_tower"
   ]
  },
  "scab_bridge": {

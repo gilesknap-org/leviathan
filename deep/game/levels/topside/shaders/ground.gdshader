@@ -69,13 +69,19 @@ void fragment() {
 	vec3 turf = mix(turf_a, turf_b, smoothstep(0.30, 0.72, macro.x * 0.55 + mid.z * 0.45)) * (0.55 + 0.75 * fine.z) * mix(0.82, 1.28, smoothstep(0.35, 0.65, wave));
 	turf = mix(turf, vec3(0.30, 0.15, 0.17), smoothstep(0.58, 0.70, macro.y * 0.7 + mid.w * 0.3) * 0.55);
 	// Between the blades it is dark
-	turf *= mix(0.62, 1.0, smoothstep(12.0, 55.0, dist));
+	turf *= mix(0.80, 1.0, smoothstep(12.0, 55.0, dist));
+	// Moss, thatch and short blades, for the eye that looks at its feet
+	float thatch = texture(noise, wpos.xz * vec2(2.3, 1.9)).x * 0.5 + texture(noise, wpos.zx * vec2(7.9, 6.1)).y * 0.5;
+	turf *= mix(1.0, mix(0.45, 1.5, smoothstep(0.32, 0.68, thatch)), smoothstep(40.0, 8.0, dist));
+	turf = mix(turf, vec3(0.42, 0.36, 0.18), smoothstep(0.60, 0.72, texture(noise, wpos.xz * 1.1 + 0.3).z) * 0.5);
 	vec2 erh;
 	vec3 en = sample_nrh(earth_nrh, pl, 0.42, n, 0.8, erh);
 	col = mix(col, turf, grass); wn = normalize(mix(wn, en, grass)); rough = mix(rough, 0.95, grass);
 
 	// Trodden earth and the yard's gravel
-	vec3 e = sample_color(earth_albedo, pl, 0.42).rgb;
+	// Two sizes of it, swapped by the metre, so that nobody sees it repeat
+	vec3 e = mix(sample_color(earth_albedo, pl, 0.42).rgb, sample_color(earth_albedo, pl, 0.137).rgb, smoothstep(0.38, 0.62, mid.y));
+	e = min(e, vec3(0.42)) ;
 	float path = smoothstep(0.25, 0.6, mask.g + (erh.y - 0.5) * 0.5) * smoothstep(0.55, 0.75, n.y);
 	col = mix(col, e * vec3(1.25, 1.02, 0.78) * mix(0.8, 1.15, mid.x), path * 0.9); wn = normalize(mix(wn, en, path)); rough = mix(rough, 0.93, path);
 
@@ -110,7 +116,7 @@ void fragment() {
 	ALBEDO = col;
 	ROUGHNESS = rough;
 	SPECULAR = 0.4;
-	AO = open * mix(0.75, 1.0, rh.y);
+	AO = mix(0.35, 1.0, open) * mix(0.8, 1.0, rh.y);
 	AO_LIGHT_AFFECT = 0.25;
 	NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
 }

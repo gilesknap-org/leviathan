@@ -636,7 +636,12 @@ def main():
     weights_all(base, sl, bl)
     # bake
     lows = [base, sl, bl, hw, gg]
+    # the glove runs on inside the bellows, so bake the bellows well away from it
+    away = Matrix.Translation((1, 0, 0))
+    bh.data.transform(away)
+    bl.data.transform(away)
     low = joined_copy([base, sl, bl])
+    bl.data.transform(away.inverted())
     for o in (base, sl, bl):
         o.hide_render = True
     bake.bake(low, 'arms', size, high=[hi, sh, bh], extrude=.0045, ray=.012, samples=20,

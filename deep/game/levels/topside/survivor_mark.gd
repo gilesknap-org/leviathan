@@ -13,7 +13,7 @@ signal talked
 
 var _talk: Interactable
 var _body: Node3D
-var _next := 0
+var _said: Array[int] = []
 var _busy := false
 var _time := randf() * 9.0
 
@@ -39,21 +39,29 @@ func _ready() -> void:
 func _on_talk(_p: Player) -> void:
 	if _busy:
 		return
-	var sets: Array = Story.script_data.get("chatter", {}).get(String(who), {}).get("camp", []) if "script_data" in Story else []
-	if sets.is_empty():
-		talked.emit()
-		return
-	if _next >= sets.size():
+	var entries := _what_to_say()
+	if entries.is_empty():
 		_nod()
+		talked.emit()
 		return
 	_busy = true
 	_talk.enabled = false
-	for entry: Dictionary in sets[_next]:
+	for entry: Dictionary in entries:
 		await Story.say_line(entry)
-	_next += 1
 	_busy = false
 	_talk.enabled = true
 	talked.emit()
+
+## The next thing not yet said. What is about Biscuit waits until there is one.
+func _what_to_say() -> Array:
+	var sets: Array = Story.script_data.get("chatter", {}).get(String(who), {}).get("camp", [])
+	for i in sets.size():
+		var about := " ".join((sets[i] as Array).map(func(e: Dictionary) -> String: return e.text))
+		if i in _said or ((about.contains("Biscuit") or about.contains("little one")) and not Game.flag(&"topside_biscuit")):
+			continue
+		_said.append(i)
+		return sets[i]
+	return []
 
 func _nod() -> void:
 	var t := create_tween()

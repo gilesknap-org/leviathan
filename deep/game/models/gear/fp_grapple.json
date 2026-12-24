@@ -1,0 +1,61 @@
+{
+ "id": "fp_grapple",
+ "fps": 30,
+ "clips": {
+  "idle": {
+   "length": 4.0,
+   "loop": true
+  },
+  "fire": {
+   "length": 0.5,
+   "loop": false,
+   "recoil_peak": 0.04,
+   "recoil_end": 0.34,
+   "hook_away": 0.0
+  },
+  "fire_loop": {
+   "length": 0.6667,
+   "loop": true
+  },
+  "fire_empty": {
+   "length": 0.3667,
+   "loop": false,
+   "click": 0.05
+  },
+  "reload": {
+   "length": 1.8,
+   "loop": false,
+   "hook_home": 0.52,
+   "insert": 0.52,
+   "close": 1.12,
+   "ready": 1.45
+  },
+  "draw": {
+   "length": 0.5,
+   "loop": false,
+   "ready": 0.36
+  },
+  "holster": {
+   "length": 0.3667,
+   "loop": false
+  },
+  "sprint": {
+   "length": 0.6667,
+   "loop": true
+  },
+  "inspect": {
+   "length": 2.8,
+   "loop": false
+  },
+  "melee": {
+   "length": 0.5333,
+   "loop": false,
+   "contact": 0.19
+  }
+ },
+ "nodes": {
+  "muzzle": "weapon",
+  "line": "hook"
+ },
+ "tris": 24172
+}

@@ -19,6 +19,7 @@ func run() -> Array[String]:
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	await _damage(arena)
+	await _rigs(arena)
 	_tokens(arena)
 	_assist()
 	_springs()
@@ -64,6 +65,31 @@ func _damage(arena: Level) -> void:
 	player.take_hit(Hit.make(500, &"melee", null, Vector3.ZERO, Vector3.BACK))
 	check(player.alive and player.health <= Tuning.value(&"grace_health") + 0.1, "a single blow killed from full health")
 	player.health = 100.0
+
+## The importer renames some bones and clips, so ask the imported models for what we rely on.
+func _rigs(arena: Level) -> void:
+	for id: StringName in [&"foreman", &"warden"]:
+		var e: Enemy = arena.spawn(id, Vector3(0, 0.05, 10), false)
+		e.dormant = true
+		await get_tree().physics_frame
+		for plate: String in e.model.info.get("plates", {}):
+			check(e.model.part_node(StringName(plate)) != null, "%s has no hitbox for %s" % [id, plate])
+			check(e.model.part_node(StringName(e.model.info.plates[plate])) != null, "%s has nothing under %s" % [id, plate])
+		_two_clips(e.model.player, &"charge", &"charge_loop", id)
+		e.queue_free()
+	for id: StringName in [&"arc_lance", &"grapple"]:
+		var held := FpModel.new()
+		arena.add_child(held)
+		held.setup(id)
+		_two_clips(held.player, &"fire", &"fire_loop", id)
+		held.queue_free()
+
+func _two_clips(from: AnimationPlayer, once: StringName, loop: StringName, who: StringName) -> void:
+	if not from.has_animation(once) or not from.has_animation(loop):
+		check(false, "%s lacks %s or %s" % [who, once, loop])
+		return
+	check(from.get_animation(once).loop_mode == Animation.LOOP_NONE, "%s: %s repeats" % [who, once])
+	check(from.get_animation(loop).loop_mode == Animation.LOOP_LINEAR, "%s: %s does not repeat" % [who, loop])
 
 func _tokens(arena: Level) -> void:
 	AttackTokens.clear()

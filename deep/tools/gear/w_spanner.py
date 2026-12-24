@@ -10,7 +10,7 @@ from anim import Clip, Hand, V, bump, ringing, wave, tr, pose, padd, pmix, aim, 
 ID = 'fp_spanner'
 T = Matrix.Translation
 HEAD = T((0, .292, .002)) @ rot(-17)            # jaw frame: +Y out of the opening, +Z towards the fixed jaw
-HOLD = aim((.190, .345, -.215), (-.10, .60, .56), (-.62, -.62, .42))
+HOLD = aim((.205, .390, -.246), (-.10, .60, .56), (-.62, -.62, .42))
 BONES = {'jaw': ('weapon', HEAD)}
 EMPTIES = {'muzzle': ('weapon', HEAD @ T((0, .035, .028)))}
 
@@ -173,7 +173,7 @@ def clips(k):
         s = wave(t, P, 1, .62)
         return tr((-.225 + .025 * s, .285 + .085 * s, -.290 + .045 * s + .010 * wave(t, P, 2)), (30 + 16 * s, -72, 14))
     ts = [i / 60 for i in range(41)]
-    spr = Clip('sprint', P, run, right=Hand('r', rk), left=Hand('l', [(t, 'cam', pump(t), anim.FIST, 'lin') for t in ts]), loop=True)
+    spr = Clip('sprint', P, run, right=Hand('r', rk), left=Hand('l', [(t, 'cam', pump(t), pmix(anim.RELAX, anim.FIST, dict(thumb=0, index=.35, middle=.45, ring=.5, pinky=.5)), 'lin') for t in ts]), loop=True)
     # inspect: lay it across the left palm, thumb the worm, jaw closes a little
     LAY = aim((.150, .330, -.120), (-.88, .30, .16), (-.10, -.55, .80))
     LAY2 = aim((.148, .325, -.112), (-.90, .28, .12), (-.05, -.30, .95))
