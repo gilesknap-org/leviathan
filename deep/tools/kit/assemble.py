@@ -177,8 +177,35 @@ def cave(camp):
             P.light("POINT", (x, y, z), w, (.45, .9, 1), .25)
 
 
-SCENES = {"lab": lambda: cave(True), "cave": lambda: cave(False), "workshop": workshop, "bench": workshop, "washroom": washroom, "hall": hall, "mine": mine, "mine_cross": mine}
+def fever(sick):
+    """Three by three cells of the living interior round one node, sick or healed, with Halden's plumbing in it."""
+    ground("mat_flesh_healthy", -2.4, -2.4, 10.4, 10.4, 0, .08)
+    w = "flesh_wall_infected" if sick else "flesh_wall"
+    for i in range(3):
+        for z in (0, 1):
+            for n, i0, j0, y in ((w, i, 2, N), ("flesh_wall", 0, i, W), (w if i else "flesh_wall", 2, i, E)):
+                if not (z == 0 and (y, i) in ((N, 0), (W, 1), (E, 1))):
+                    put(n, i0, j0, y, k=z)
+        for j in range(3):
+            put("fold_ceiling", i, j, 90 * ((i + j) % 2), k=1)
+    put("valve_door" if sick else "valve_door_open", 0, 2, 0, dy=1.75), put("warden_alcove", 2, 1, E + 180, dx=1.45), put("vessel_tunnel", 0, 1, 90, dx=-3.6), put("valve_door_open", 0, 1, 90, dx=-1.7)
+    put("cartilage_arch_large", 1, 0, 0, dy=.6)
+    put("infected_node" if sick else "infected_node_healed", 1, 1, 160, dx=.6, dy=1.4)
+    s = "hanging_sac_infected" if sick else "hanging_sac"
+    put(s, 0, 1, dx=.9, dy=.6, dz=4.6), put(s, 2, 1, dx=-.6, dy=1.6, dz=4.4), put("hanging_sacs" if not sick else s, 0, 2, dx=.4, dy=-.6, dz=5), put("membrane_curtain", 2, 2, 30, dx=-.4, dy=.2, dz=3.6)
+    put("drill_pipe_wound", 1, 2, 180, dx=1.4, dy=1.25, dz=2.6), put("amber_tank", 2, 2, 200, dx=.1, dy=.3), put("sign_stake_walls", 2, 1, 165, dx=-.7, dy=-.5), put("sign_stake_bucket", 2, 2, 190, dx=-1.0, dy=-.9)
+    put("cable_clamp", 0, 0, 90, dx=1.4 - 2.75, dy=1.3, dz=1.9), put("tissue_ledge", 1, 2, 180, dx=-1.2, dy=1.3, dz=1.4)
+    c = (1, .5, .15) if sick else (.45, .85, 1)
+    for x, y, z, e in ((4.6, 3.9, 1.6, 45), (.9, 4.6, 3.5, 20), (7.4, 5.6, 3.3, 20), (.4, 7.4, 3.4, 16)):
+        P.light("POINT", (x, y, z), e, c, .3)
+    P.light("POINT", (8.1, 7.2, 1), 12, (1, .5, .15), .2), P.light("POINT", (8.4, 4, 2.2), 14, (.45, .85, 1), .2), P.light("AREA", (4, -1, 5), 120, (1, .75, .65), 3, (4, 6, 1)), P.light("POINT", (-4, 4, 1.8), 40, (1, .6, .5), .3)
+    P.light("POINT", (0, 11, 2), 30, (.6, .8, 1), .3)
+
+
+SCENES = {"fever": lambda: fever(True), "healed": lambda: fever(False), "lab": lambda: cave(True), "cave": lambda: cave(False), "workshop": workshop, "bench": workshop, "washroom": washroom, "hall": hall, "mine": mine, "mine_cross": mine}
 SHOTS = {
+    "fever": ((3.0, -1.7, 1.8), (4.4, 7, 2.0), 17, [((6.6, 3.0), 200)]),
+    "healed": ((3.0, -1.7, 1.8), (4.4, 7, 2.0), 17, [((6.6, 3.0), 200)]),
     "lab": ((3.2, -.9, 1.6), (4.3, 5, 1.0), 20, []),
     "cave": ((9.2, -1.9, 2.0), (3.0, 3.6, .9), 19, [((6.9, 4.9), 200)]),
     "workshop": ((9.3, -.9, 1.7), (1.0, 4.6, 1.2), 20, [((5.2, 2.0), 30)]),

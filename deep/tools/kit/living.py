@@ -74,3 +74,13 @@ def cone(p, c, r, h, m, mat=BONE, hole=0.0, seg=8, seed=0):
             fs = [(i, (i + 1) % seg, seg) for i in range(seg)]
         uv = [(math.atan2(v.y, v.x) * r * .5 + seed * .13, v.length * .9) for v in vs]
         p.mesh(vs, fs, mat, uv, .15)
+
+
+def scab(p, c, r, mat, seed, h=.05, n=8, m=None):
+    """Irregular crust plate, domed, with a broken edge. 3 n triangles."""
+    g = [r * (1 + .45 * n3(math.cos(TAU * i / n) * 1.3, math.sin(TAU * i / n) * 1.3, 0, seed)) * (1.12 if i % 2 else .94) for i in range(n)]
+    with p.at(c, m):
+        vs = [(math.cos(TAU * i / n) * k, math.sin(TAU * i / n) * k, -h * .6) for i, k in enumerate(g)]
+        vs += [(math.cos(TAU * i / n + .1) * k * .78, math.sin(TAU * i / n + .1) * k * .78, h * (.8 + .5 * n3(i, seed, 0))) for i, k in enumerate(g)] + [(r * .1, 0, h * 1.15)]
+        fs = [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)] + [(n + i, n + (i + 1) % n, 2 * n) for i in range(n)]
+        p.mesh(vs, fs, mat, [(x * .5 + seed * .17, y * .5 + seed * .31) for x, y, _ in vs], 0)
