@@ -78,7 +78,7 @@ Iri Vance's tuning fork had a twin, a fifth below. Each player carries one. **Hi
 
 # Station Nine
 
-*The layout is not in the repository yet: places are given by the brief and need checking against it.*
+*Coordinates are those of `levels/l1_station/layout.py`. "Fits" means the greybox goes in as it is; otherwise what must be cut is said.*
 
 ## 1. The Window Cleaner ▶ `coop_test` room 1
 
@@ -103,7 +103,10 @@ Teaches: brace, lower, haul, swing, change places.
 - **Failure costs.** A splash, a yelp, back on the gantry you fell from. Four seconds. Latches stay down.
 - **Reset.** None needed: latches and drawbridge only ever go one way.
 - **Not alone, not jammed.** Nobody can hang where the latches are without a braced partner: no ring is in throwing distance. Every latch is reachable from every state; the pit always gives you back.
-- **Place.** The upper shaft, where the solo player walks down the maintenance stair. **Replaces** that stair (`solo_only`). Wants a shaft 10 m wide, 9 m deep, with a gantry on two sides.
+- **Place.** `shaft()`, the overlook deck (x -3.6 to 7.6, y 0, open edge at z -66). **Replaces** the two flights to the landings at (-9.4, -4, -72) and (-10, -8, -81.8), `solo_only`, and the ladder stays.
+  Take a 5 m gap out of the rail at x 0. Latches on brackets at (-4.6, -3.2, -70), (4.6, -5.6, -70) and, under the deck between the struts, (0.5, -7.4, -66.6). The hatch becomes a gate in the rail of the first landing at
+  (-7.9, -4, -72). The far gantry is the *second* landing, so A drops 8 m on the line and is hauled on to it: longer than in the greybox, and inside the 24 m of drum (18 m). The shaft is 46 m deep and not live: put the
+  `FallCatcher` at y -16, above the lift balcony, and say "the drop" for "the floor". Post 1 and the shrine ladder hang off the first landing and stay open to both.
 
 ## 2. The Labelled Room ▶ room 2
 
@@ -123,7 +126,9 @@ Teaches: brace, lower, haul, swing, change places.
 - **Failure costs.** A wet, loud ten seconds. At chest height the tunnel dumps by itself and the wheels spring back.
 - **Reset.** The dump, or the drain. Cards, crests and spokes are dealt afresh for each new game, kept in the save, so a walkthrough or a second go does not help.
 - **Not alone, not jammed.** The shutters fall when both halves are occupied and lift when either is empty; the wheels are locked until they are down, so one patient person cannot walk round.
-- **Place.** The flooded service tunnel and its control room. **Replaces** the breaker switch of that spur.
+- **Place.** `Valves`, (-20 to -8, y -4, z -52 to -44), 12 by 8 m where the greybox has 14 by 11: glass along z -48, control half to the north (z -52, where the switchboard already is), wheels on the south wall round the
+  tunnel breaker. Move the drain handle to x -9 and the cards to x -19 to keep them too far apart to read and drain at once. **Replaces** `BreakerTunnel`'s hold: the breaker frees when the main settles. The enemies of
+  `TunnelFight` must be dead first, so close the shutters on its flag.
 
 ## 3. Live Wire ▶ room 3
 
@@ -143,14 +148,16 @@ Teaches: brace, lower, haul, swing, change places.
 - **Failure costs.** Two seconds of dark while the breaker resets, a shutter closing (softly, it never traps or cuts), and whatever that does to your dignity.
 - **Reset.** The breaker does it. Unplug and start from any point.
 - **Not alone, not jammed.** Current needs somebody plugged in and somebody else at the far end. Shutters can always be lifted by hand from inside, towards the start.
-- **Place.** Service tunnel, between the control room and the breaker. **Replaces** the walk through it; skitters keep off while B's suit lamp is live, which is why it matters.
+- **Place.** `tunnel()`, (1, -4, -26) round the bend to (-9, -4, -50). Water at y -4.95 is already waist deep from x 3 on; add its volume to the group `live_water`. First live socket on the Sump wall by the opening,
+  (-0.4, -2.7, -24.4). The bends measure 31 m, the drum is 24: so the second socket goes at (2.4, -4.9, -44.6), 22 m in, and the exit shutter beyond it at (-3, -5.3, -49.3). It is one lane, not two: A follows B's way with the
+  roles changed, and there is no turning back round a pillar unless the tunnel is widened at (7, -6, -37) to 7 m with a rock in the middle. **Replaces** the walk through it; skitters keep off while B's suit lamp is live, which is why it matters.
 
 ## 4. Cargo ▶ room 4
 
 ```
       cab (driver, sees the whole yard from above)        2nd cab
       =======[trolley]====================================
-                 |  hook, with a running ring
+                 |  hook, with an anchor ring
                 (B) hangs, owns the height               hatch in a walled court
         #### containers ####   steam   #### wall 5 m ####  [ ]
 ```
@@ -164,7 +171,10 @@ Teaches: brace, lower, haul, swing, change places.
 - **Failure costs.** Drop and walk back to the hook, which comes when called. Ten seconds.
 - **Reset.** A call button at each cab brings the hook home.
 - **Not alone, not jammed.** The hook cannot be reached from the cab in the time the crane stays put: the cab's lever is a dead man's handle. Both cabs always work.
-- **Place.** The workshop's gantry crane, over the yard to the upper lift. **Replaces** the yard gate.
+- **Place.** `pumps()`, not the workshop, which is only 8 m high with no lower floor. The pump hall is 24 by 24 m, floor y -4, walkway y 0, ceiling y 8. First cab on the west walkway at (22, 0, -69), rails along z from -66 to
+  -77 at y 6, x 25 to 38. The court is the floor under the switch gallery: a wall to y 0 at z -79 from x 34 to 43.6, a ladder up to the gallery at (43, -4, -83.4), second cab at (37, 0, -86). **Replaces** the stair at (40, -4, -72.8)
+  and the north walkway (z -84 to -87.6, x 24 to 36), both `solo_only`, as the way to the main switch. The floor is 4 m down, not 7, so shorten the crane's `top` with it. It is over before `cs_power`, so the fight never meets it;
+  leave the ladder and lower the wall when `l1_awake` is set.
 
 ---
 
@@ -388,7 +398,7 @@ Tide ±1.25 m on 36 s.
 
 # Topside
 
-*No layout yet. Places by the brief; each entry says what it wants.*
+*Coordinates are those of `levels/topside`; the ground's height is `land.at(x, z)`. None of these three has a greybox.*
 
 ## 16. Leading
 
@@ -398,7 +408,8 @@ Tide ±1.25 m on 36 s.
 - **Complication.** The last pitch has no ring: the leader must haul the partner past them and be led through, hand over hand.
 - **Swap.** Every pitch. **Failure:** you fall as far as your partner lets you, and swing. **Reset:** none.
 - **Not alone, not jammed.** Rings are spaced further apart than a lone line can pass; ledges at every ring; walk down any time.
-- **Place.** The seabird cliffs, up to the blowhole. **Replaces** the solo ladder of roots. Wants 25 m of face with five ledges.
+- **Place.** From the west road at (-46, 31, -76) nothing is steep enough; the face to use is the seaward side of the west edge, by the quiet bench (-71, -8), up to the saddle road at (-37, 38, -30). It has to be built: five
+  ledges on 25 m of hide. **Replaces** the west road between those points for two players, or stays a second way for those who like it. Ask the level's builder which.
 
 ```
      (o)3   <- B leads
@@ -416,7 +427,8 @@ Tide ±1.25 m on 36 s.
 - **Swap.** The second crossing is flown from the far side on the in-breath.
 - **Failure costs.** A soft landing in a tide pool with an indignant crab. **Reset:** Kit reels it in, commentating.
 - **Not alone, not jammed.** Nobody can fly it from underneath; the cleft can be walked round by the beach back to the start.
-- **Place.** The cleft between the camp and the settlers' huts. **Replaces** the plank bridge. Wants a gap of 18 m and a drop to water.
+- **Place.** Kit's kite is a finished toy on its own hill (40, 26, 100) with a 46 m string, and its photograph should stay as it is. The crossing wants a *second*, bigger kite: at the cape, (22, 30, -123) to the ring of stones at
+  (3, 30, -123), by cutting an 18 m cleft down to the sea there. Nothing is replaced unless the cape road is cut; the least certain place in this file.
 
 ```
    grass >>> [flyer A]----------\   gap 18 m   /[huts]
@@ -430,7 +442,7 @@ Tide ±1.25 m on 36 s.
 - **Insight.** **To push it, let go.** Straightening means the other eases off, not that you pull more.
 - **Complication.** Parasites close in. At each notch a wedge can be kicked in, so one can hold two lines round a ring and shoot one-handed while the other fights; but the wedge is on the wrong side for whoever thought of it.
 - **Swap.** At each wedge. **Failure:** it settles back one notch, never on to Biscuit. **Reset:** the wedges.
-- **Not alone, not jammed.** One line alone only drags it. **Place.** The fallen mast. **Replaces** the single winch before `cs_biscuit`.
+- **Not alone, not jammed.** One line alone only drags it. **Place.** The fallen mast at the saddle, (-29, 43.5, 8); it lies from (-38, 15) to (-22.4, 7) in x and z. **Replaces** the `Lift` hold before `cs_biscuit`, after `BiscuitFight`.
 
 ```
     A ))----\  mast  /----(( B
@@ -457,7 +469,9 @@ Tide ±1.25 m on 36 s.
 - **Complication.** The third pair is crossed: B's way on is a *lid* and A's is a *bridge*. The tools are in the wrong hands, on opposite sides of a gap. The paths all but touch here, for the first time: near enough to lean over and trade forks.
 - **Swap.** Every step. **Failure costs.** The tissue sags under you slowly enough to run back; if not, a warm bath, a sizzle, and your last ear. Five seconds.
 - **Reset.** It lets go by itself after four seconds. **Not alone, not jammed.** From an ear to the far end of the bridge it moves is seven seconds' sprint; the note lasts four. Every ear can be walked back to.
-- **Place.** The breathing hall, on the way to the first node. **Replaces** the first wind jump.
+- **Place.** The breathing hall's floor and gallery are open round space, so the two straight paths of the greybox do not fit in one piece. Lay them round the gallery (radius 27.6, y 9.5): the gaps at 316 to 337 and 38 to 58 degrees
+  are 10 m, just what a 10 to 12 m bridge or lid wants. A takes the outer half of the shelf and B the inner, with a low wall of tissue between; the north shelf is where the paths meet and forks change hands. **Replaces** the wind
+  jump over those two gaps; the wind must leave the shelves alone while a player stands on a bridge. Nothing on the floor changes.
 
 ## 20. Canon ▶ room 9
 
@@ -476,7 +490,8 @@ Tide ±1.25 m on 36 s.
 - **Swap.** Whoever was sent is now the one who calls. Whoever goes first must carry the high fork, which the pair may find out by trying the other way. **Failure costs.** A valve closes *in front* of you, never on you, and hoots.
   Six seconds. **Reset:** they close by themselves.
 - **Not alone, not jammed.** From the near ear to the first valve is further than the note lasts. There is a pocket between every two valves, and while anyone is in the passage the far ear stays awake for them.
-- **Place.** Between the breathing hall and the canal. **Replaces** the timed breath valves. The four valves are tuned: done right it is the first line of the garden's song.
+- **Place.** The passage from the hall to the dock, (28, 0, 0) to (48, -2.8, 9): 22 m long and 5 m wide, where the greybox run is 24 m. The near ear goes in the hall round the lobe at (24, 0, -6), the far ear in the dock at
+  (45, -2, 14). **Replaces** the plain walk; there are no timed valves there today. The four valves are tuned: done right it is the first line of the garden's song.
 
 ## 21. The Nerve
 
@@ -484,7 +499,8 @@ Tide ±1.25 m on 36 s.
 - **Insight.** **She's counting us in.** Nine seconds is how long you have to be anywhere else.
 - **Complication.** In the nursery it is dark, one flare each: the partner lights *your* ear, not their own.
 - **Swap.** High and low ears change sides after each chord. **Failure:** the count starts again from where it was, not from nought.
-- **Not alone.** Half a second, two forks. If the partner is down the ear stays patient. **Place.** All three nodes. **Replaces** the burn switch.
+- **Not alone.** Half a second, two forks. If the partner is down the ear stays patient. **Place.** `GardenNode` (-59.4, 26, 14.4) and `CanalNode` (17.6, -5, -63). **Replaces** the hold that burns them; the feeders stay.
+  The nursery's nerve (-41, -14.2, -89.5) is already the quiet puzzle `rhythm`: with two players either that builder gives it the dark chord, or The Nerve happens twice and the complication moves to the canal.
 
 ```
    [high ear]      (node)      [low ear]     swap ends each beat
@@ -495,7 +511,7 @@ Tide ±1.25 m on 36 s.
 - The vein ride on a clot. High stiffens flaps on the left bank, low opens side channels on the right; the current does the rest.
 - **Knows.** The one in front sees the next fork; the one behind sees which flaps are still answering. **Insight.** **Close it behind us and the river has to push.**
 - **Swap.** The clot turns end for end at every rapid. **Failure:** the dull branch, which is safe and has no amber. **Not alone:** one fork steers one bank. **Not jammed:** every branch leads down.
-- **Place.** The canal. **Replaces** steering by leaning.
+- **Place.** `Canal`, forks at (92, -3.8, -14) and (72, -5.8, -82). **Replaces** steering by leaning.
 
 ```
    ~~~~\__flaps (high)__/~~~~>  main
@@ -631,7 +647,7 @@ moving parts' names. `deep/game/levels/coop_test/room_N.gd` is a worked example 
 | `Mover` | `size`, `travel`, `seconds`: gate, hatch, drawbridge | `open()`; `arrived`. Never shuts on anyone |
 | `TwoHander` | `width`, `height`; handles are on its +Z side | `opened` |
 | `CounterLift` | `other` (the skip), `rise`, `deck`, `ring_at` | `ask("dump")`, `ask("fill")`; `arrived` |
-| `Crane` | `half_width`, `length`, `top`, then `add_cab(id, place, turn)` | the hook's running ring is `ring` |
+| `Crane` | `half_width`, `length`, `top`, then `add_cab(id, place, turn)` | the hook's anchor ring is `ring` |
 | `ValveSet` | `length`, `half`; set `sealed` while both halves are occupied | `routed`, `solved` |
 | `Sluice` | `lock_a`, `lock_b`, `bore`, `tide`, `period`, `most`, then `add_paddle(lock, id, place)` | `level(lock)` |
 | `Ear` | `wants` high, low, deep or any; `holds` | `sung(note, slot)`, `note("high")` from 0 to 1 |

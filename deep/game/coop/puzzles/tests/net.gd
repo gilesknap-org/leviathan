@@ -1,0 +1,54 @@
+extends SceneTree
+# Two real processes play the rooms of coop_test together through the game's own co-op session, over a line that can be made
+# slow and lossy. Prints what both sides say.
+#   run.sh headless --script res://coop/puzzles/tests/net.gd -- rooms=1+2 [delay=40] [loss=2]
+
+const PairLine := preload("res://coop/tests/pair_line.gd")
+
+var _failed := 0
+
+func _init() -> void:
+	_run.call_deferred()
+
+func _run() -> void:
+	var o := {rooms = "1", delay = "0", loss = "0", most = "240"}
+	for arg in OS.get_cmdline_user_args():
+		o[arg.get_slice("=", 0)] = arg.get_slice("=", 1)
+	var started := Time.get_ticks_msec()
+	var folder := OS.get_cache_dir().path_join("coop_puzzles_%d" % OS.get_process_id())
+	DirAccess.make_dir_recursive_absolute(folder)
+	var port := 30000 + OS.get_process_id() % 20000
+	var line := PairLine.new(port + 1, port, float(o.delay) / 1000.0, 0.0, float(o.loss) / 100.0)
+	var ids: Array[int] = []
+	for who: String in ["host", "guest"]:
+		OS.set_environment("XDG_DATA_HOME", folder.path_join("data_" + who))
+		ids.append(OS.create_process(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"),
+			"--log-file", folder.path_join(who + ".log"), "--script", "res://coop/puzzles/tests/net_side.gd", "--", who,
+			str(port if who == "host" else port + 1), o.rooms, str(int(float(o.delay) * 0.12) + 10)]))
+	while Time.get_ticks_msec() - started < float(o.most) * 1000.0 and ids.any(func(id: int) -> bool: return OS.is_process_running(id)):
+		line.pump()
+		OS.delay_usec(500)
+	for id in ids:
+		if OS.is_process_running(id):
+			print("FAIL net: a process did not finish")
+			_failed += 1
+			OS.kill(id)
+	for who: String in ["host", "guest"]:
+		var path := folder.path_join(who + ".log")
+		var text := FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else ""
+		var seen := {}
+		var lines := text.split("\n")
+		for i in lines.size():
+			var t := lines[i]
+			if t.begins_with("ok") or t.begins_with("FAIL") or t.begins_with("      ") and not t.contains("at: ") and not t.contains("["):
+				print("%-6s%s" % [who, t])
+				_failed += int(t.begins_with("FAIL"))
+			elif (t.contains("SCRIPT ERROR") or t.begins_with("ERROR:")) and not t.contains("still in use") and not seen.has(t):
+				seen[t] = true
+				print("%-6s%s  %s" % [who, t, lines[i + 1].strip_edges() if i + 1 < lines.size() else ""])
+				_failed += 1
+		if not text.contains("DONE"):
+			print("FAIL %s stopped early; log %s" % [who, path])
+			_failed += 1
+	print("net rooms %s, %s ms, %s%% lost: %s in %d s" % [o.rooms, o.delay, o.loss, "FAILED %d" % _failed if _failed else "PASSED", (Time.get_ticks_msec() - started) / 1000])
+	quit(1 if _failed else 0)
