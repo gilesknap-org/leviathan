@@ -27,6 +27,10 @@ for o in bpy.data.objects:
         print(o.name, "tris", sum(len(p.vertices) - 2 for p in o.data.polygons), "dims", tuple(round(x, 3) for x in o.dimensions),
               "max infl", max((sum(g.weight > 0 for g in v.groups) for v in o.data.vertices), default=0))
 z, dist, yaw, scale = VIEW[cid]
+if cid == "corpse_miner":
+    # The poses share an origin; lay them out side by side.
+    for o, x in zip(sorted((o for o in bpy.data.objects if o.type == "MESH"), key=lambda o: o.name), (-1.5, 0, 1.5)):
+        o.location.x += x
 
 
 def play(name):

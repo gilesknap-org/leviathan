@@ -34,8 +34,8 @@ func _configure() -> void:
 	charge_speed = 12.0
 	stun_time = 3.2
 	plates = [&"plate_chest", &"plate_arm_l", &"plate_arm_r", &"plate_back"]
-	_saw = Attack.make({clip = &"attack_a", damage = 26.0, far = 3.9, reach = 4.2, arc = 130.0, windup = 0.85, recovery = 0.7, cooldown = 0.6, force = 11.0,
-		tracking = 0.6, needs_token = false, sound = &"foreman_saw_tell", weight = 2.0})
+	_saw = Attack.make({clip = &"attack_a", damage = 26.0, far = 3.9, reach = 2.7, arc = 130.0, windup = 0.85, recovery = 0.7, cooldown = 0.6, force = 11.0,
+		lunge = 8.0, lunge_time = 0.32, tracking = 0.6, needs_token = false, sound = &"foreman_saw_tell", weight = 2.0})
 	_slam = Attack.make({clip = &"attack_b", damage = 32.0, far = 4.8, reach = 3.2, arc = 80.0, windup = 1.1, recovery = 1.2, cooldown = 5.0, force = 13.0,
 		tracking = 0.6, needs_token = false, sound = &"foreman_slam_tell"})
 	_slag = Attack.make({clip = &"throw", damage = 21.0, near = 7.0, far = 30.0, windup = 1.5, active = 0.0, recovery = 0.8, cooldown = 4.5, tracking = 1.0,

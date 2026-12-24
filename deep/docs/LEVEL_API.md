@@ -12,7 +12,7 @@ Everything here lives in `deep/game/core/level/` and is a plain script you attac
 3. A `WorldEnvironment`. Author it at full quality: quality settings only ever switch effects off.
 4. Solid things on **layer 1** (`StaticBody3D`). Say what they are made of: metadata `surface`, or a group
    `surface_stone`, on the collider or any of its first three parents. Kinds: `metal` (default), `stone`, `wood`, `water`, `flesh`, `grate`,
-   `dirt`, `glass`. This drives footsteps, impacts, decals and how far steps carry.
+   `dirt`, `glass`, `grass`, `sand`. This drives footsteps, impacts, decals and how far steps carry.
 5. A `NavigationRegion3D` anywhere. Left empty, it is baked from the level's static colliders when the level loads. For a
    big level bake it once and save it: `deep/tools/run.sh bake res://levels/<id>/<id>.tscn` (see below).
 6. Run it: `deep/tools/run.sh film scene=res://levels/<id>/<id>.tscn out=/tmp/shot at=2,5 place=0,0,4 face=90,0`.
@@ -78,9 +78,9 @@ Signals: `started`, `wave_started(index)`, `completed`. A finished encounter sta
 `SpawnPoint` adds `kinds` ("skitter"), `on_surface` (+Y of the marker is the wall or ceiling normal; skitters cling there), `cue` (sound heard half a second before) and
 `enabled`. Give every fight **at least three entrances**, no two in one view: vents, holes, doors, ceilings.
 
-Any `Enemy` has `patrol` (a node whose Marker3D children are walked in order), `dormant` (lies still until it hears or sees something, or `wake()`), and `faction`.
+Any `Enemy` has `patrol` (a node whose Marker3D children are walked in order), `dormant` (lies still until it hears or sees something, or `wake()`; a host lies face down, can be walked over, and takes two seconds to get up: leave 2 m of floor), and `faction`.
 **Bosses.** `foreman` and `brood` are ordinary enemies placed as residents of an encounter, with a health bar and phases. They call for help through that encounter, so give it entrances.
-`Brood.perches` is a node whose Marker3D children are the places it moves between.
+`Brood.perches` is a node whose Marker3D children are the places it moves between. Her blows reach 5.6 m, a neck strike 6.7 m, and a slam's wave 9.4 m (14.4 m in the last phase): beyond that she spits, lays, and after five seconds moves to a perch nearer the player, so spread them round the room. Give her about 7 m of height.
 
 Parasites and wardens fight each other; `Game.set_flag(&"warden_truce")` makes wardens allies.
 
@@ -111,11 +111,11 @@ view, which is right for short ones.
 ## Music and sound
 
 `Level.theme` = `&"l2"` plays that level's calm, tense and combat stems in step, joined to the thump when `WorldFx.interval` is 9 s; combat takes over and lets go by itself. A theme named in
-`docs/AUDIO.md` (`&"fever"`, `&"reveal"`) works too; `reveal` and `ending` play once. A boss brings its own music and gives the level's back. `Music.set_state(&"silence")` for the moments
+`docs/AUDIO.md` (`&"fever"`, `&"reveal"`) works too; `reveal` and `ending` play once. A theme without a stem (`kettle`, `garden`) plays its next calmer one. A boss brings its own music and gives the level's back. `Music.set_state(&"silence")` for the moments
 that matter, `Music.sting(&"victory_sting")` over everything.
-`Zone.ambience` is one of the `amb_` names in `docs/AUDIO.md`. `Sfx.play(&"name", position)` once, `Sfx.loop(&"name", node)` until the returned player is freed. Volume and distance come from the audio
+`Zone.ambience` is one of the `amb_` names in `docs/AUDIO.md`. `Sfx.play(&"name", position)` once, `Sfx.loop(&"name", node)` until the returned player is freed. `phrase_*`, `garden_note` and `sunbeam` always play in tune; ask for one note with `Sfx.play(&"garden_note_3")`. Volume and distance come from the audio
 manifest; events without a recording of their own borrow one (the table in `core/sfx.gd`). Missing files are silent, never an error.
-Surfaces, as `surface` metadata on a collider: `metal stone wood water flesh grate dirt glass` (`rock`, `concrete`, `grating` also work).
+Surfaces, as `surface` metadata on a collider: `metal stone wood water flesh grate dirt glass grass sand` (`rock`, `concrete`, `grating` also work).
 
 ## Your level script
 

@@ -78,7 +78,8 @@ class Play:
 def arrival(P):
     L = P.L
     L.start(-13, 25.05, 126.6, 0)
-    L.node("Ladder", (-13, 13.6, 123.9), 0, name="Rope", size=(1.1, 14.2, 1.5), rungs=False)
+    # It hangs off the lip of the ledge: walk on and you slide down it, let go of the keys and you hold on, turn round and you can climb back
+    L.node("Ladder", (-13, 13.6, 124.2), 180, name="Rope", size=(1.1, 11.9, 1.5), rungs=False)
     L.link((-13, 25.0, 125.6), (-13, 13.45, 122.0), enemies=False)
     L.zone("Wake", (-22, 8, 86), (12, 50, 132), "", announce=False, ambience="body", music="silence")
     L.zone("Court", (-18, 8, 54), (18, 26, 86), "", announce=False, ambience="body", music="silence", objective="")
@@ -99,7 +100,7 @@ def arrival(P):
 
 def hub(P):
     L = P.L
-    L.zone("Hall", (-34, -2, -30), (34, 36, 32), "The Breathing Hall", ambience="body", music="calm", direct="d4_breath", objective="Three amber lamps hold the gate shut")
+    L.zone("Hall", (-34, -2, -30), (34, 36, 32), "The Breathing Hall", ambience="body", music="calm", direct="d4_breath", objective="Heal the gardens, nursery and canal. Watch the lamps above the gate")
     L.node("TriggerVolume", (0, 11.5, 27), name="HubSeen", size=[16, 5, 7])
     L.checkpoint("HallFloor", 14, 0, 21, 0, size=(9, 3, 8))
     ring = lambda r, a, y: ring_at((0, 0), r, a, y)
@@ -108,12 +109,12 @@ def hub(P):
     high = [(*ring(26.5, a, 9.5), 180 - a, "spitter") for a in (350, 28, 75, 280, 300)]
     P.fight("Welcome", (-26, -1, -26), (26, 6, 17), ["skitter*4", "spitter*2, skitter*3"], floor=floor + high, walls=walls, min_distance=12)
     P.fight("Hold", (-32, -1, -32), (32, 14, 32), ["skitter*6, host*2", "spitter*2, host*2, skitter*4", "stalker, host*3, skitter*5"], floor=floor + high, walls=walls, trigger=1, start_flag="l4_lamps", next_when_left=2,
-        flag_on_complete="l4_gate", objective_on_complete="The gate is letting go", nightmare_waves=["foreman, skitter*4"], min_distance=12)
+        flag_on_complete="l4_gate", objective_on_complete="Go through the gate", nightmare_waves=["foreman, skitter*4"], min_distance=12)
     L.node("FeverValve", (0, 1.9, -31.5), name="Gate", radius=3.3, flag="l4_gate", sick=True, speed=0.16)
     L.node("ObjectiveMarker", (0, 2, -30), name="GateMarker", active=False, when_flag="l4_gate", until_flag="l4_bore")
     # Way home from the canal and from the nursery: healed valves
     L.node("FeverValve", (25.0, -0.2, -31.0), math.degrees(math.atan2(4.5, -11)), name="CanalHome", radius=2.9, flag="l4_canal", sick=True)
-    L.node("FeverValve", (-30.4, 11.2, 19.6), -90, name="SlideHome", radius=2.5, flag="l4_garden", sick=True)
+    L.node("FeverValve", (-28.2, 14.2, 20.0), 105, name="SlideHome", radius=2.5, flag="l4_garden", sick=True)
     for i, (r, a, y, k, n) in enumerate(((24, 48, 0, "rivets", 12), (25, 262, 0, "shells", 4), (28, 345, 9.5, "injector", 1), (29, 285, 9.5, "rivets", 10), (28.5, 86, 9.5, "shells", 4), (25.5, 198, 0, "flare", 2), (11, 84, 0.0, "rivets", 8))):
         x, y, z = ring(r, a, y); L.pickup(k, x, y + 0.05, z, n, name=f"Hall{i}", reach=False)
     x, y, z = ring(31, 128, 11.2); L.secret("WindShelf", (x - 3, y, z - 3), (x + 3, y + 3, z + 3), "Carried", reach=False); L.pickup("amber", x, y + 0.05, z, 3, name="WindShelfAmber", reach=False)
@@ -163,7 +164,7 @@ def nursery(P):
     L.node("ObjectiveMarker", (x, y + 1.5, z - 5), name="NerveMarker", active=False, when_flag="l4_hub", until_flag="l4_nursery")
     for i, (px, py, pz, k, n) in enumerate(((-28.6, -14.1, -52.5, "flare", 3), (-19, -15, -62, "shells", 6), (-45.5, -15, -68, "rivets", 12), (-30, -15, -82, "injector", 1), (-46, -14.2, -86, "rivets", 12))):
         L.pickup(k, px, py + 0.05, pz, n, name=f"Nursery{i}", reach=False)
-    L.secret("Crack", (-20, -16, -95.5), (-12, -11, -88.8), "Not Hers", reach=False); L.log("LogIri", -16.5, -15.15, -93, "Pinned under a stone, in Vance's hand", TEXT["iri"], reach=False); L.pickup("amber", -14.4, -15.15, -92.4, 3, name="CrackAmber", reach=False)
+    L.secret("Crack", (-20, -16, -95.5), (-12, -11, -88.8), "The First Core", reach=False); L.log("LogIri", -16.5, -15.15, -93, "Pinned under a stone, in Vance's hand", TEXT["iri"], reach=False); L.pickup("amber", -14.4, -15.15, -92.4, 3, name="CrackAmber", reach=False)
 
 
 def ride(P):
@@ -233,7 +234,7 @@ TEXT = dict(
     survey="Prepared for Halden Deep before Station Nine was built.\n\nDensity: as sea water.\nTemperature at depth: 37 degrees, summer and winter.\nInterval between tremors: nine seconds.\nPosition: see attached. Then see attached again a week later.\n\nOur advice is not to dig.\n\n(Stamped across the page: SITE APPROVED)",
     tin="Day 6 in here. The sick wall shut behind me. The clean wall hasn't.\n\nPut my cut hand on it to sleep. Woke up and the cut was gone.\n\nShe mends whatever she is allowed to. Tell the doctor she was right.\n\nPetrie",
     line="Mon  2,000 litres\nTue  2,000 litres\nWed  1,400. Pressure dropping.\nThu  Turned the pump up as instructed.\nFri  900. It has gone a funny colour.\nSat  Turned the pump up as instructed.\nSun  Nothing. Then a lot of something else.",
-    iri="The amber was never hers.\n\nIt was asleep in the first core we took, a seed in a scab, and we drilled straight through the scab. Everything it has grown since, it has grown along our holes.\n\nSo there is a root, and it is where the drill is. Take that out and I believe she can do the rest. I have watched her close a wound the size of a church.\n\nI. Vance",
+    iri="Red amber is her blood, clotted hard enough to blunt a drill.\n\nThe infection came in through our boreholes. It leads back to the drill.\n\nPull the drill out and I think she can do the rest. I've seen her close a wound the size of a church.\n\nI. Vance",
     memo="The new rig needs nobody aboard. That was rather the point of it.\n\nIt will carry on to the bottom whatever happens on the surface, and the bottom is where the value is.\n\nStaff on Station Nine are thanked for their patience. There is no need to tell them.",
 )
 

@@ -155,14 +155,17 @@ func ride() -> void:
 
 ## name, where to go, then what to do there: a flag to wait for, "node X" (feeders, then burn), "ride", or nothing.
 const ROUTE := [
+	["rope", Vector3(-13, 13.5, 121), "leap"],
 	["court", Vector3(0, 9.5, 74), "warden_truce"],
 	["balcony", Vector3(0, 9.5, 27), "l4_hub"],
 	["hall floor", Vector3(6, 0, 12), ""],
 	["relay", Vector3(35, 0, 20), ""],
 	["garden floor", Vector3(-60, -1, 6), ""],
 	["garden shelf", Vector3(-50, 10.5, 2), ""],
+	["third petal", Vector3(-74.8, 17.3, 3.1), ""],
+	["garden gap", Vector3(-72.4, 19.4, 9.0), "leap"],
 	["garden top", Vector3(-59, 26, 16.8), "node GardenNode"],
-	["slide", Vector3(-24, 9.6, 12.5), ""],
+	["slide", Vector3(-19, 9.6, 21), ""],
 	["dock", Vector3(49, -2.9, 9), "ride"],
 	["basin", Vector3(20.5, -5.2, -62), "node CanalNode"],
 	["hall again", Vector3(18, 0, -18), ""],
@@ -192,7 +195,7 @@ class Walker extends Bot:
 			var result := NavigationPathQueryResult3D.new()
 			NavigationServer3D.query_path(query, result)
 			_path = result.path
-		while _path.size() > 1 and _path[0].distance_to(player.global_position) < 1.0:
+		while _path.size() > 1 and _path[0].distance_to(player.global_position) < 0.7:
 			_path.remove_at(0)
 		return (_path[0] - player.global_position) * Vector3(1, 0, 1) if _path else Vector3.ZERO
 
@@ -222,8 +225,11 @@ func walk() -> void:
 		if i == first and i:
 			put(ROUTE[i - 1][1] + Vector3.UP * 0.3)
 			await step(10)
-		await _go(r[0], r[1], 130.0)
-		await _do(r)
+		if r[2] == "leap":
+			await _leap(r[1], r[0])
+		else:
+			await _go(r[0], r[1], 75.0)
+			await _do(r)
 		if not p.alive:
 			break
 		print("STEP   %5.0f s %s, wardens %d" % [clock, r[0], (level as Node).escort.living().size()])
@@ -246,7 +252,7 @@ func _grant(r: Array) -> void:
 		(level.find_child(r[2].substr(5), true, false) as FeverNode).burn()
 	elif r[2] == "puzzle":
 		Game.set_flag(&"puzzle_rhythm")
-	elif r[2] and r[2] not in ["ride", "finished"]:
+	elif r[2] and r[2] not in ["ride", "finished", "leap"]:
 		Game.set_flag(StringName(r[2]))
 
 func _go(id: String, to: Vector3, limit: float) -> void:
@@ -262,12 +268,16 @@ func _go(id: String, to: Vector3, limit: float) -> void:
 			continue
 		time += delta
 		var left := p.global_position.distance_to(to)
+		if left < 2.4 and time > limit:
+			print("       %5.0f s waited in vain: %s" % [clock, _who()])
 		if left < 2.4 and (not Game.in_combat() or time > limit):
 			return
 		if left < best - 0.3 or Game.in_combat():
 			best = minf(best, left)
 			stuck = 0.0
 		stuck += delta
+		if options.has("trace") and stuck > 1.5 and fmod(stuck, 1.0) < delta:
+			print("       %5.0f s held up at %s, next %s" % [clock, p.global_position.snapped(Vector3.ONE * 0.1), bot._path[0].snapped(Vector3.ONE * 0.1) if bot._path else "no path"])
 		if stuck > 3.0 and fmod(stuck, 1.5) < delta:
 			bot.tap("jump")
 		if stuck > 14.0 or time > limit:
@@ -279,6 +289,14 @@ func _go(id: String, to: Vector3, limit: float) -> void:
 			put(to + Vector3.UP * 0.3)
 			await step(20)
 			return
+
+## Who is left in every fight that is running, and where.
+func _who() -> String:
+	var out := PackedStringArray(["hunting " + str(_foes())])
+	for zone: EncounterZone in level.find_children("*", "EncounterZone", true, false):
+		if zone.running:
+			out.append("%s wave %d, %d left: %s" % [zone.name, zone.wave, zone.remaining(), ", ".join(zone._alive.map(func(e: Enemy) -> String: return "%s %s%s" % [e.name, e.global_position.snapped(Vector3.ONE * 0.1), "" if e.is_hunting() else " idle"]))])
+	return "; ".join(out)
 
 func _foes() -> Array:
 	return get_tree().get_nodes_in_group(&"enemy").filter(func(e: Enemy) -> bool: return e.alive and e.is_hunting() and e.hostile_to_player()).map(func(e: Enemy) -> String: return "%s %s" % [e.name, e.global_position.snapped(Vector3.ONE)])
@@ -302,18 +320,42 @@ func _do(r: Array) -> void:
 			return
 		time += 1.0 / Engine.physics_ticks_per_second
 		await _tick()
-	print("NEVER  %s after %.0f s, foes %s" % [what, time, _foes()])
+	print("NEVER  %s after %.0f s, foes %s" % [what, time, _who()])
 	if what != "finished":
 		Game.set_flag(StringName(what))
 	moved += 1
 
+## Run at it, jump where the floor ends, and hold on until there is floor again.
+func _leap(to: Vector3, id: String) -> void:
+	bot.active = false
+	var space := p.get_world_3d().direct_space_state
+	var time := 0.0
+	while time < 9.0 and p.alive:
+		look(to)
+		key("forward", true)
+		key("sprint", to.y > p.global_position.y - 3.0)
+		var ahead := p.global_position + ((to - p.global_position) * Vector3(1, 0, 1)).normalized() * 0.5 + Vector3.UP * 0.5
+		if p.motor.on_ground and to.y > p.global_position.y - 3.0 and not space.intersect_ray(PhysicsRayQueryParameters3D.create(ahead, ahead + Vector3.DOWN * 1.6, Layers.WORLD)):
+			tap("jump")
+		await _tick()
+		time += 1.0 / Engine.physics_ticks_per_second
+		if ((p.global_position - to) * Vector3(1, 0, 1)).length() < 1.2 and p.motor.on_ground and absf(p.global_position.y - to.y) < 2.0:
+			break
+	release()
+	bot.active = true
+	if time >= 9.0:
+		moved += 1
+		print("MOVED  %5.0f s, leap %s ended at %s" % [clock, id, p.global_position.snapped(Vector3.ONE * 0.1)])
+		put(to + Vector3.UP * 0.4)
+		await step(20)
+
 ## In through the door, solve it, out again. There is no navigation mesh inside, on purpose.
 func _puzzle(room: PuzzleRoom) -> void:
 	bot.active = false
-	for z: float in [-room.size.z * 0.4, 1.4]:
+	for z: float in [1.6, -room.size.z * 0.4, 1.4]:
 		var aim := room.to_global(Vector3(0, 0, z))
 		var time := 0.0
-		while (p.global_position - aim).slide(Vector3.UP).length() > 0.8 and time < 12.0:
+		while (p.global_position - aim).slide(Vector3.UP).length() > 0.5 and time < 12.0:
 			look(aim)
 			key("forward", true)
 			time += 1.0 / Engine.physics_ticks_per_second
@@ -321,7 +363,7 @@ func _puzzle(room: PuzzleRoom) -> void:
 		release()
 		if time >= 12.0:
 			moved += 1
-			print("MOVED  %5.0f s, could not walk %s the puzzle room" % [clock, "into" if z < 0.0 else "out of"])
+			print("MOVED  %5.0f s, could not walk %s the puzzle room, stood at %s, floor %s" % [clock, "into" if z < 0.0 else "out of", p.global_position.snapped(Vector3.ONE * 0.1), p.is_on_wall()])
 			put(aim + Vector3.UP * 0.2)
 		if z < 0.0:
 			if not room.built():
@@ -351,7 +393,7 @@ func _burn(node: FeverNode, stand: Vector3) -> void:
 			print("BLIND  no place to shoot %s at %s from" % [f.name, at.snapped(Vector3.ONE * 0.1)])
 			f.smash()
 			continue
-		await _go(f.name, from, 90.0)
+		await _go(f.name, from, 40.0)
 		var shots := 0
 		while is_instance_valid(f) and f.health > 0.0 and shots < 25 and p.alive:
 			if Game.in_combat():
@@ -438,3 +480,23 @@ func _ride_home() -> void:
 	print("RIDE   %5.0f s at %s, clot %s" % [clock, p.global_position.snapped(Vector3.ONE * 0.1), c.branch])
 	release()
 	bot.active = true
+
+## The hall's own way into Relay Four, on foot, and what is in it.
+func mouth() -> void:
+	var space := p.get_world_3d().direct_space_state
+	for x in range(18, 28):
+		var from := Vector3(x, 1.0, 19.0 + minf(x - 18, 7) * 0.4)
+		var down := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 4, Layers.WORLD))
+		var up := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + Vector3.UP * 6, Layers.WORLD))
+		print("   x %d floor %.2f %s, roof %.2f %s" % [x, down.position.y if down else -9.0, level.get_path_to(down.collider) if down else "", up.position.y if up else 99.0, level.get_path_to(up.collider) if up else ""])
+	put(Vector3(16, 0.4, 17.5))
+	await step(20)
+	for to: Vector3 in [Vector3(22, 0, 20.4), Vector3(26, 0, 21.8), Vector3(34, 0, 22)]:
+		for i in 60 * 5:
+			look(to)
+			key("forward", true)
+			await step()
+			if ((p.global_position - to) * Vector3(1, 0, 1)).length() < 0.7:
+				break
+		say("towards %s" % to)
+	release()

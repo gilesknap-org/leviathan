@@ -178,6 +178,8 @@ func _step(step: Array, player: Player, bot: Bot, level: Level) -> void:
 	var time := 0.0
 	var still := Vector3.INF
 	var stuck := 0.0
+	var held_at := Vector3.INF
+	var held := 0.0
 	while true:
 		await get_tree().physics_frame
 		var delta := 1.0 / Engine.physics_ticks_per_second
@@ -205,6 +207,16 @@ func _step(step: Array, player: Player, bot: Bot, level: Level) -> void:
 			still = player.global_position
 			stuck = 0.0
 		stuck += delta
+		# Somebody who cannot die can be held against a wall for ever: step out of it, and say so.
+		if player.global_position.distance_to(held_at) > 1.5 or not _pressed(player):
+			held_at = player.global_position
+			held = 0.0
+		held += delta
+		if held > 15.0 and player.invulnerable:
+			held = 0.0
+			var out := NavigationServer3D.map_get_closest_point(player.get_world_3d().navigation_map, player.global_position + Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU) * 6.0)
+			print("WALK   HELD at %s; moved to %s" % [player.global_position.snapped(Vector3.ONE * 0.1), out.snapped(Vector3.ONE * 0.1)])
+			player.global_position = out + Vector3.UP * 0.2
 		if left < 2.2 and not _pressed(player):
 			break
 		if stuck > 7.0:

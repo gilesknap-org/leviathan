@@ -26,8 +26,8 @@ func _ready() -> void:
 	_threads.position.y = size.y
 	add_child(_threads)
 	_light.light_color = Color("5fd8ff")
-	_light.light_energy = 2.4
-	_light.omni_range = 6.0
+	_light.light_energy = 1.3
+	_light.omni_range = 4.2
 	_light.position = Vector3(0, size.y * 0.55, 0.9)
 	add_child(_light)
 	var body := StaticBody3D.new()
@@ -52,7 +52,7 @@ func _on_flag(id: StringName, value: Variant) -> void:
 		return
 	CisternSound.once("part", self, -2.0, 9.0)
 	var tween := create_tween()
-	tween.tween_property(_light, "light_energy", 7.0, 0.8)
+	tween.tween_property(_light, "light_energy", 5.0, 0.8)
 	tween.tween_property(_threads, "scale:y", LEFT, TIME).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-	tween.parallel().tween_property(_light, "light_energy", 1.6, TIME)
+	tween.parallel().tween_property(_light, "light_energy", 0.8, TIME)
 	tween.tween_callback(func() -> void: _shape.disabled = true)

@@ -3,6 +3,10 @@ class_name BodyMap
 # bone's own space. Hitboxes and ragdolls are both made from it. Measured once per creature.
 
 const MOST := 20
+## A creature with a part longer than this gets finer boxes: folded into twenty, it is mostly air.
+const GIANT := 3.5
+const GIANT_MOST := 40
+const GIANT_LEAST := 0.45
 ## Share of a bone's outermost points to ignore on each side: spikes, claws and webs.
 const TRIM := 0.05
 
@@ -14,9 +18,10 @@ class Part:
 static var _known := {}
 
 ## `without` names meshes to leave out: plates and what they cover are measured with single().
-static func parts(id: StringName, skeleton: Skeleton3D, without: Array = []) -> Array[Part]:
+## `keep` is a bone that has a box of its own however small.
+static func parts(id: StringName, skeleton: Skeleton3D, without: Array = [], keep := -1) -> Array[Part]:
 	if not _known.has(id):
-		_known[id] = _measure(skeleton, without)
+		_known[id] = _measure(skeleton, without, keep)
 	return _known[id]
 
 ## One separate mesh, on the bone that carries most of it.
@@ -32,7 +37,7 @@ static func single(skeleton: Skeleton3D, node: MeshInstance3D) -> Part:
 			out.box = boxes[bone]
 	return out
 
-static func _measure(skeleton: Skeleton3D, without: Array) -> Array[Part]:
+static func _measure(skeleton: Skeleton3D, without: Array, keep: int) -> Array[Part]:
 	var boxes := {}
 	for node: MeshInstance3D in skeleton.find_children("*", "MeshInstance3D", true, false):
 		if node.skin and node.mesh is ArrayMesh and String(node.name) not in without:
@@ -41,15 +46,16 @@ static func _measure(skeleton: Skeleton3D, without: Array) -> Array[Part]:
 	var least := 0.0
 	for box: AABB in boxes.values():
 		least = maxf(least, box.get_longest_axis_size())
-	least *= 0.22
+	var most := GIANT_MOST if least > GIANT else MOST
+	least = GIANT_LEAST if least > GIANT else least * 0.22
 	# Children come after their parents, so walk backwards and fold small bones inwards.
 	for bone in range(skeleton.get_bone_count() - 1, -1, -1):
-		if boxes.has(bone) and (boxes[bone] as AABB).get_longest_axis_size() < least:
+		if bone != keep and boxes.has(bone) and (boxes[bone] as AABB).get_longest_axis_size() < least:
 			_fold(skeleton, bone, boxes)
-	while boxes.size() > MOST:
+	while boxes.size() > most:
 		var smallest := -1
 		for bone: int in boxes:
-			if _parent(skeleton, bone, boxes) >= 0 and (smallest < 0 or boxes[bone].get_longest_axis_size() < boxes[smallest].get_longest_axis_size()):
+			if bone != keep and _parent(skeleton, bone, boxes) >= 0 and (smallest < 0 or boxes[bone].get_longest_axis_size() < boxes[smallest].get_longest_axis_size()):
 				smallest = bone
 		if smallest < 0:
 			break

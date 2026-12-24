@@ -56,6 +56,7 @@ def shape(grid, prop, ox, oy, oz, h, rings, vaults, seed):
                     if l > 36.0:                 # one long piece: let its rings fade at both ends
                         c *= _step(0.0, 1.5, min(t, 1.0 - t) * math.sqrt(l))
                     v = c * c * c * q[9] * _step(q[7] + 3.0, q[7] + 1.4, r)
+                    v *= 0.12 + 0.88 * _step(-1.05, -0.35, gy)          # no steps underfoot, least of all on a slope
                     near = max(near, v)
                 rib = 0.0
                 for n in range(vaults.shape[0]):
@@ -67,7 +68,7 @@ def shape(grid, prop, ox, oy, oz, h, rings, vaults, seed):
                     a = math.atan2(pz, px) * q[6] / (2 * math.pi) + q[8] + big * 0.25
                     c = 0.5 + 0.5 * math.cos(2 * math.pi * a)
                     c = c * c; c = c * c; c = c * c
-                    rib = max(rib, c * q[7] * _step(1.25, 1.1, r))
+                    rib = max(rib, c * q[7] * _step(1.17, 1.03, r))          # and no further, or they would stop up the passages outside
                 s = s * (1.0 - 0.55 * min(near / 0.5, 1.0)) + near + rib
                 if sick > 0.02:
                     g1, g2 = field.cells(x * 0.40, y * 0.46, z * 0.40, seed + 30)
