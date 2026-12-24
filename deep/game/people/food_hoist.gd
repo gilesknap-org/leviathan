@@ -34,7 +34,7 @@ func use_point() -> Vector3:
 	return _point.global_position if _point else to_global(Vector3(0, 1.25, 0.55))
 
 func can_use(player: Player) -> bool:
-	if returns and not Game.away or not returns and not Game.level_exists(destination):
+	if returns and not Game.away or not returns and not Game.has_level(destination):
 		return false
 	return super(player) and not Game.in_combat()
 
@@ -51,7 +51,7 @@ func _use(player: Player) -> void:
 ## comes back to the nearest checkpoint.
 static func join(level: Node) -> void:
 	var hoist := level.find_child("KettleHoist", true, false) as Interactable
-	if not hoist or hoist is FoodHoist or not Game.level_exists(&"kettle"):
+	if not hoist or hoist is FoodHoist or not Game.has_level(&"kettle"):
 		return
 	if hoist.needs_flag:
 		Game.set_flag(hoist.needs_flag)

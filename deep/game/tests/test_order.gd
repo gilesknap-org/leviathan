@@ -36,17 +36,17 @@ func now_in(id: StringName) -> Level:
 func plain(value: Variant) -> Variant:
 	return JSON.parse_string(JSON.stringify(value))
 
-## Play from the start to the end and list what was entered.
+## With these of the planned levels built, the order of play from start to end.
 func walk(built: Array[StringName]) -> Array[StringName]:
 	Game.level_paths = {}
 	for entry: Dictionary in Game.LEVELS:
-		Game.level_paths[entry.id] = copy_as(entry.id) if entry.id in built else ""
+		Game.level_paths[entry.id] = copy_as(entry.id) if entry.id in built or not entry.get("planned", false) else ""
 	Game.step = 0
 	var out: Array[StringName] = []
-	var at := Game._built_after(-1)
+	var at := 0
 	while at >= 0 and out.size() < 20:
 		out.append(Game.LEVELS[at].id)
-		at = Game._built_after(at)
+		at = Game._after(at)
 	return out
 
 func run() -> Array[String]:
@@ -55,12 +55,14 @@ func run() -> Array[String]:
 	SaveFile.erase()
 	var all: Array[StringName] = [&"l1_station", &"kettle", &"heights", &"kettle", &"l2_workings", &"l3_cisterns", &"topside", &"l4_fever", &"garden", &"l5_engine"]
 	check(walk(all) == all, "the full order is wrong: %s" % [walk(all)])
-	check(walk([&"l1_station", &"kettle", &"l2_workings", &"l5_engine"]) == ([&"l1_station", &"kettle", &"l2_workings", &"l5_engine"] as Array[StringName]),
-		"missing levels are not passed over, or the Kettle follows itself")
-	check(walk([&"l2_workings", &"l3_cisterns"]) == ([&"l2_workings", &"l3_cisterns"] as Array[StringName]), "a game without its first level does not start")
+	var main: Array[StringName] = [&"l1_station", &"l2_workings", &"l3_cisterns", &"l4_fever", &"l5_engine"]
+	check(walk([]) == main, "levels not built yet are not passed over")
+	var once := main.duplicate()
+	once.insert(1, &"kettle")
+	check(walk([&"kettle"]) == once, "the Kettle follows itself while the Heights are not built")
 
 	# Through the Kettle twice, with a save and a continue in the second.
-	walk([&"l1_station", &"kettle", &"heights", &"l2_workings"])
+	walk([&"kettle", &"heights"])
 	Game.new_game(Tuning.STANDARD)
 	await settle()
 	check(now_in(&"l1_station") != null, "a new game does not start at the first level")

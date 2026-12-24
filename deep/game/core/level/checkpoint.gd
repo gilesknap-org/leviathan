@@ -8,6 +8,8 @@ signal reached
 @export var restore_health := 0.0
 
 var used := false
+var _again := 0.0
+var _told := false
 
 func _ready() -> void:
 	add_to_group(&"checkpoint")
@@ -28,9 +30,10 @@ func spawn_transform() -> Transform3D:
 			return child.global_transform
 	return global_transform
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	_again -= delta
 	# Wait out a fight that spilled in here.
-	if used or not has_player() or Game.in_combat():
+	if used or _again > 0.0 or not has_player() or Game.in_combat():
 		return
 	if needs_flag and not Game.flag(needs_flag):
 		return
@@ -45,7 +48,12 @@ func activate() -> void:
 			level.player.health_changed.emit(restore_health)
 		Game.loadout.health = level.player.health
 	Game.checkpoint_id = save_key()
-	Game.save()
-	Sfx.play(&"checkpoint")
-	Game.checkpoint_reached.emit()
-	reached.emit()
+	if Game.save():
+		Sfx.play(&"checkpoint")
+		Game.checkpoint_reached.emit()
+	else:
+		used = false
+		_again = 15.0
+	if not _told:
+		_told = true
+		reached.emit()

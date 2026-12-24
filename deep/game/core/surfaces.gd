@@ -2,7 +2,7 @@ class_name Surfaces
 # What a collider is made of. Set `surface` metadata on the collider (or a parent),
 # or put it in a group named "surface_<name>". Default is metal.
 
-const NAMES: Array[StringName] = [&"metal", &"stone", &"wood", &"water", &"flesh", &"grate", &"dirt", &"glass"]
+const NAMES: Array[StringName] = [&"metal", &"stone", &"wood", &"water", &"flesh", &"grate", &"dirt", &"glass", &"grass", &"sand"]
 
 const SAME := {rock = &"stone", concrete = &"stone", grating = &"grate", tile = &"stone", timber = &"wood"}
 

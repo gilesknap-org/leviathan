@@ -4,7 +4,7 @@ class_name UpgradeBench extends Interactable
 func _ready() -> void:
 	super()
 	if verb == "Use":
-		verb = "Work at the bench"
+		verb = "Use workbench"
 	if find_children("*", "MeshInstance3D", true, false).is_empty():
 		_build()
 

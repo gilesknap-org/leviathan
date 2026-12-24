@@ -15,7 +15,7 @@ func _build() -> void:
 	for i in Game.LEVELS.size():
 		var id := String(Game.LEVELS[i].id)
 		# Once each, though play may pass through more than once.
-		if id in listed or not Game.level_exists(StringName(id)):
+		if id in listed or not Game.has_level(StringName(id)):
 			continue
 		listed.append(id)
 		var open: bool = id in data.reached
@@ -28,6 +28,6 @@ func _build() -> void:
 			menu.add_child(Look.label("            %d of %d hidden places" % [int(done.get("secrets", 0)), int(done.get("of", 0))], 18, Look.DIM))
 
 func _play(id: StringName) -> void:
-	confirm("Going back starts again from there. Later chapters stay open, but your place in this one is lost.", "Go back", func() -> void:
+	confirm("Restart this chapter? This replaces your last checkpoint. Later chapters stay open.", "Restart chapter", func() -> void:
 		if Game.read_save():
 			Game.replay_level(id))

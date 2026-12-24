@@ -12,22 +12,26 @@ signal secret_found(title: String, found: int, total: int)
 signal log_opened(id: StringName, title: String, text: String)
 signal boss_changed(boss: Node)
 signal level_started(level: Node)
+## A chapter could not be opened. The menu that asked for it says so.
+signal chapter_failed(text: String)
 
-## The order of play. A level may come more than once (`step` says which time this is), and one
-## whose scene does not exist yet is passed over.
+## The order of play. A level may come more than once (`step` says which time this is). A `planned`
+## one is passed over while its scene does not exist.
 const LEVELS: Array[Dictionary] = [
 	{id = &"l1_station", title = "Station Nine", after = "Station Nine"},
-	{id = &"kettle", title = "The Kettle", after = "The Kettle"},
-	{id = &"heights", title = "Halden Heights", after = "Halden Heights"},
-	{id = &"kettle", title = "The Kettle", after = "The Kettle"},
+	{id = &"kettle", title = "The Kettle", after = "The Kettle", planned = true},
+	{id = &"heights", title = "Halden Heights", after = "Halden Heights", planned = true},
+	{id = &"kettle", title = "The Kettle", after = "The Kettle", planned = true},
 	{id = &"l2_workings", title = "The Workings", after = "The Workings"},
 	{id = &"l3_cisterns", title = "The Cisterns", after = "The Cisterns"},
-	{id = &"topside", title = "Topside", after = "Topside"},
+	{id = &"topside", title = "Topside", after = "Topside", planned = true},
 	{id = &"l4_fever", title = "The Fever", after = "The Fever"},
-	{id = &"garden", title = "The Garden", after = "The Garden"},
+	{id = &"garden", title = "The Garden", after = "The Garden", planned = true},
 	{id = &"l5_engine", title = "The Engine", after = "The Engine"},
 ]
 const TITLE_SCENE := "res://ui/title.tscn"
+const UNAVAILABLE := "This chapter is unavailable. Choose another from Chapters."
+const SAVE_FAILED := "Could not save. Check free space and try again."
 
 var flags := {warden_truce = false, revealed = false}
 var difficulty := Tuning.STANDARD:
@@ -49,6 +53,7 @@ var completed := {}
 var stats := {kills = 0, deaths = 0, shots = 0, hits = 0, damage_taken = 0.0}
 var seconds := 0.0
 ## Everything read or heard: [{id, title, text}].
+## `later` marks what was found further on than the chapter being replayed.
 var journal: Array = []
 var objective := ""
 var boss: Node:
@@ -58,6 +63,8 @@ var boss: Node:
 
 ## Below 1 while wind or machinery covers sound; WindVolume and levels set it.
 var hearing_scale := 1.0
+## Something the title screen has to tell the player when it opens.
+var trouble := ""
 
 var _fighting := {}
 var _calm_for := 100.0
@@ -95,7 +102,11 @@ func set_flag(id: StringName, value: Variant = true) -> void:
 	flag_changed.emit(id, value)
 
 func title() -> String:
-	return "LEVIATHAN" if flag(&"revealed") else "STATION NINE"
+	return "LEVIATHAN" if knows(flags) else "STATION NINE"
+
+## Whether whoever holds these flags has ever seen the Eye open, on this run or before a replay.
+static func knows(of: Dictionary) -> bool:
+	return of.get("revealed", false) or of.get("seen_reveal", false)
 
 func set_objective(text: String) -> void:
 	if text == objective:
@@ -106,8 +117,13 @@ func set_objective(text: String) -> void:
 func _keep_log(id: StringName, title_: String, text: String) -> void:
 	for entry: Dictionary in journal:
 		if entry.id == String(id):
+			entry.erase("later")
 			return
 	journal.append({id = String(id), title = title_, text = text})
+
+## What the journal shows. On a replay, later finds stay hidden until the Eye opens again.
+func read_so_far() -> Array:
+	return journal.filter(func(entry: Dictionary) -> bool: return flag(&"revealed") or not entry.get("later", false))
 
 # ---- combat and noise --------------------------------------------------
 
@@ -139,7 +155,7 @@ var level_paths := {}
 func level_path(id: StringName) -> String:
 	return level_paths[id] if level_paths.has(id) else "res://levels/%s/%s.tscn" % [id, id]
 
-func level_exists(id: StringName) -> bool:
+func has_level(id: StringName) -> bool:
 	return ResourceLoader.exists(level_path(id))
 
 ## This time round if it is the level being played, otherwise the first time it comes.
@@ -162,29 +178,38 @@ func new_game(difficulty_: int) -> void:
 	journal = []
 	seconds = 0.0
 	stats = {kills = 0, deaths = 0, shots = 0, hits = 0, damage_taken = 0.0}
-	step = 0
-	var first := _built_after(-1)
-	start_level(LEVELS[maxi(first, 0)].id, maxi(first, 0))
+	start_level(LEVELS[0].id, 0)
 
 ## Enter a level from its beginning with the current loadout. `at` is its place in LEVELS.
 func start_level(id: StringName, at := -1) -> void:
+	if not has_level(id):
+		chapter_failed.emit(UNAVAILABLE)
+		return
 	step = at if at >= 0 else maxi(level_index(id), 0)
 	away = {}
 	level_states.erase(String(id))
-	level_starts[String(id)] = {loadout = loadout.to_dict(), flags = flags.duplicate(true), stats = stats.duplicate(), seconds = seconds, step = step}
+	level_starts[String(id)] = {loadout = loadout.to_dict(), flags = flags.duplicate(true), stats = stats.duplicate(), seconds = seconds, step = step,
+		read = read_so_far().map(func(entry: Dictionary) -> String: return entry.id)}
 	if String(id) not in reached:
 		reached.append(String(id))
 	checkpoint_id = ""
-	await _enter(id)
-	save()
+	if await _enter(id):
+		save()
 
 ## Replay a level reached before, as it was first entered.
 func replay_level(id: StringName) -> void:
+	if not has_level(id):
+		chapter_failed.emit(UNAVAILABLE)
+		return
 	var start: Dictionary = level_starts.get(String(id), {})
 	loadout = Loadout.from_dict(start.get("loadout", {}))
-	var seen: bool = flag(&"revealed")
+	var seen := knows(flags)
 	flags = start.get("flags", flags).duplicate(true)
-	flags["seen_reveal"] = seen or flag(&"seen_reveal")
+	flags["seen_reveal"] = seen or knows(flags)
+	if start.has("read"):
+		for entry: Dictionary in journal:
+			if entry.id not in start.read:
+				entry["later"] = true
 	start_level(id, int(start.get("step", -1)))
 
 func continue_game() -> void:
@@ -206,32 +231,36 @@ func retry() -> void:
 		level_states.erase(String(level_id))
 	await _enter(level_id, 0.25)
 
-func next_level() -> void:
-	var index := level_index(level_id)
-	var next := _built_after(index) if index >= 0 else -1
-	if next >= 0:
-		start_level(LEVELS[next].id, next)
-	else:
-		to_scene("res://ui/credits.tscn")
-
-## The next place in LEVELS that can be played, or -1. A level never follows itself, which it
-## otherwise would when what lies between is not built.
-func _built_after(index: int) -> int:
+## The place in LEVELS after `index`, or -1. Passes over planned levels that are not built yet, and
+## over a second turn of the same level when nothing lies between.
+func _after(index: int) -> int:
 	for i in range(index + 1, LEVELS.size()):
-		if level_exists(LEVELS[i].id) and (index < 0 or LEVELS[i].id != LEVELS[index].id):
+		var planned: bool = LEVELS[i].get("planned", false)
+		if LEVELS[i].id != LEVELS[index].id and (has_level(LEVELS[i].id) or not planned):
 			return i
 	return -1
+
+## The chapter after this one, or nothing after the last.
+func next_id() -> StringName:
+	var next := _after(level_index(level_id)) if level_index(level_id) >= 0 else -1
+	return LEVELS[next].id if next >= 0 else &""
+
+func next_level() -> void:
+	if next_id():
+		start_level(next_id(), _after(level_index(level_id)))
+	else:
+		to_scene("res://ui/credits.tscn")
 
 ## Look in on another level and come back with `come_back`. The level left is kept as it is; the
 ## player returns to its last checkpoint, so reach one first.
 func visit(id: StringName) -> void:
-	if _busy or away or not level_exists(id):
+	if _busy or away or not has_level(id):
 		return
 	save()
 	away = {level = String(level_id), checkpoint = checkpoint_id}
 	checkpoint_id = ""
-	await _enter(id)
-	save()
+	if await _enter(id):
+		save()
 
 func come_back() -> void:
 	if _busy or not away:
@@ -240,8 +269,8 @@ func come_back() -> void:
 	checkpoint_id = str(away.checkpoint)
 	var id := StringName(str(away.level))
 	away = {}
-	await _enter(id)
-	save()
+	if await _enter(id):
+		save()
 
 func to_title() -> void:
 	to_scene(TITLE_SCENE)
@@ -257,27 +286,37 @@ func to_scene(path: String) -> void:
 	await _transit.open(0.8)
 	_busy = false
 
-func _enter(id: StringName, fade := 0.8) -> void:
+func _enter(id: StringName, fade := 0.8) -> bool:
 	if _busy:
-		return
+		return false
 	var path := level_path(id)
-	if not ResourceLoader.exists(path):
-		toast.emit("This level is not built yet.", &"warning")
-		return
+	if not has_level(id):
+		chapter_failed.emit(UNAVAILABLE)
+		return false
 	_busy = true
+	var before := level_id
 	level_id = id
 	await _transit.close(fade)
 	_leave()
 	if _packed_path != path:
 		_packed = await _transit.load_scene(path)
 		_packed_path = path
-	if _packed:
-		get_tree().change_scene_to_packed(_packed)
+	var ok := _packed != null and get_tree().change_scene_to_packed(_packed) == OK
+	if ok:
 		for i in 3:
 			await get_tree().process_frame
 		await Warmup.run(level as Level)
+	else:
+		_packed_path = ""
+		level_id = before
+		if is_instance_valid(level):
+			trouble = UNAVAILABLE
+			get_tree().change_scene_to_file(TITLE_SCENE)
 	await _transit.open(fade)
 	_busy = false
+	if not ok:
+		chapter_failed.emit(UNAVAILABLE)
+	return ok
 
 func _leave() -> void:
 	get_tree().paused = false
@@ -322,7 +361,18 @@ func restore(data: Dictionary) -> void:
 func save() -> bool:
 	if is_instance_valid(level) and level.has_method("save_state"):
 		level_states[String(level_id)] = level.save_state()
-	return SaveFile.write(snapshot())
+	var ok := SaveFile.write(snapshot())
+	if not ok:
+		toast.emit(SAVE_FAILED, &"warning")
+	return ok
+
+## Note a finished chapter in the save without moving the place to continue from.
+func save_completed() -> void:
+	var data := SaveFile.read()
+	if data.level:
+		data.completed = completed
+		if not SaveFile.write(data):
+			toast.emit(SAVE_FAILED, &"warning")
 
 func read_save() -> bool:
 	var data := SaveFile.read()

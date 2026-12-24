@@ -29,6 +29,54 @@ func press(action: StringName) -> void:
 func screen() -> Screen:
 	return (Game.level as Level).hud._open as Screen if Game.level else null
 
+## A checkpoint that cannot save says so, and works once it can.
+func _checkpoint(level: Level) -> void:
+	var good := SaveFile.path
+	var saved := [0]
+	var count := func() -> void: saved[0] += 1
+	Game.checkpoint_reached.connect(count)
+	var point := Checkpoint.new()
+	level.add_child(point)
+	SaveFile.path = "user://no_such_folder/save.json"
+	point.activate()
+	check(saved[0] == 0 and not point.used, "a failed save was announced as progress saved")
+	SaveFile.path = good
+	point.activate()
+	check(saved[0] == 1 and point.used, "the checkpoint did not save at the second try")
+	Game.checkpoint_reached.disconnect(count)
+	point.queue_free()
+	Game.checkpoint_id = ""
+	Game.save()
+	await get_tree().process_frame
+
+## Later finds stay in the save but out of sight until the Eye opens again.
+func _replay() -> void:
+	Game.set_flag(&"revealed")
+	if Game.journal.is_empty():
+		Game.journal.append({id = "page", title = "A page", text = "Words"})
+	var held := Game.journal.size()
+	Game.replay_level(&"l1_station")
+	await settle()
+	check(Game.title() == "LEVIATHAN" and not Game.flag(&"revealed"), "a replay forgot the name of the game")
+	check(Game.journal.size() == held and Game.read_so_far().is_empty(), "a replay shows later journal entries")
+	check(SaveFile.read().journal.size() == held, "a replay lost journal entries from the save")
+	Game.log_opened.emit(&"page", "A page", "Words")
+	check(Game.read_so_far().size() == 1, "a page found again stays hidden")
+	Game.journal[0]["later"] = true
+	Game.set_flag(&"revealed")
+	check(Game.read_so_far().size() == held, "the Eye opened and the journal stayed shut")
+	var r := Story.line("recordings", &"iri_01")
+	Game.journal.append({id = "iri_01", title = r.title, text = r.text})
+	var book := JournalScreen.new()
+	Game.level.hud._root.add_child(book)
+	await wait(0.1)
+	check("Listen" in book.footer, "a recording cannot be listened to")
+	book._listen(Game.journal[-1])
+	check("Stop" in book.footer, "nothing says how to stop a recording")
+	book._show(Game.journal[0])
+	check(book.footer == JournalScreen.BACK, "a page offers to be listened to")
+	book.queue_free()
+
 func run() -> Array[String]:
 	var old := SaveFile.path
 	SaveFile.path = "user://test_flow.json"
@@ -84,9 +132,12 @@ func run() -> Array[String]:
 		s.queue_free()
 	level.hud.open_bench(level.player)
 	await wait(0.1)
-	Game.loadout.amber = 3
+	Game.loadout.amber = 1
 	var row := Screen.first_focus(screen())
 	check(row is UpgradeRow, "bench has no upgrades")
+	await press(&"ui_accept")
+	check((screen() as BenchScreen)._hint.text == "You need 2 more red amber.", "the bench did not say what is missing")
+	Game.loadout.amber = 3
 	await press(&"ui_accept")
 	check(Game.loadout.has_upgrade(&"rivet_gun", &"magazine") and Game.loadout.amber == 0, "the bench did not sell")
 	check(level.player.arsenal.info(&"rivet_gun").magazine == 18, "the upgrade did nothing")
@@ -105,10 +156,20 @@ func run() -> Array[String]:
 	check(level != null and level.player.alive and level.player.health == 100.0, "retry did not restart")
 	check(not Game.loadout.has_weapon(&"rivet_gun"), "retry kept things picked up since the save")
 	check(int(Game.stats.deaths) == 1, "the death was not counted")
+	await _checkpoint(level)
 	level.finish()
 	await wait(0.4)
 	check(screen() is Summary, "no summary")
+	check(SaveFile.read().completed.has("l1_station"), "a finished chapter was not noted in the save")
+	var next: String = Game.level_paths[&"l2_workings"]
+	Game.level_paths[&"l2_workings"] = "res://nowhere.tscn"
 	await press(&"ui_accept")
+	await wait(0.2)
+	var summary := screen() as Summary
+	check(summary != null and summary._leave.visible and summary._trouble.text != "", "a missing chapter was not reported on the summary")
+	Game.level_paths[&"l2_workings"] = next
+	if summary:
+		summary._go_on()
 	await settle()
 	check("l2_workings" in Game.reached, "finishing did not open the next level")
 	level = stand_in.call(&"l2_workings")
@@ -118,11 +179,20 @@ func run() -> Array[String]:
 	var title := get_tree().current_scene as Screen
 	check(title != null and title.scene_file_path == Game.TITLE_SCENE, "did not reach the title")
 	if title:
+		var chapters := title.push(ChapterScreen.new()) as ChapterScreen
+		await wait(0.1)
+		Game.level_paths[&"l1_station"] = "res://nowhere.tscn"
+		Game.replay_level(&"l1_station")
+		check(chapters._trouble.text == Game.UNAVAILABLE and (title as Screen)._trouble.text == "", "a missing chapter was not reported where it was asked for")
+		Game.level_paths[&"l1_station"] = "res://tests/example_level.tscn"
+		chapters.close()
+		await wait(0.2)
 		var first := Screen.first_focus(title) as Button
 		check(first and first.text == "Continue", "title does not offer to continue")
 		await press(&"ui_accept")
 		await settle()
 		check(Game.level != null, "continue did not load the level")
+		await _replay()
 	SaveFile.erase()
 	SaveFile.path = old
 	Game.level_paths = {}

@@ -3,7 +3,7 @@ class_name Secret extends TriggerVolume
 
 signal discovered
 
-@export var title := "Secret"
+@export var title := "Hidden place"
 
 var found := false
 

@@ -64,7 +64,7 @@ func _warm() -> void:
 		env.fog_density = 0.002
 		env.volumetric_fog_density = 0.012
 		env.volumetric_fog_albedo = Color("d8b48c")
-		env.tonemap_exposure = 1.2
+		env.tonemap_exposure = 1.4
 		world.environment = env
 	for body: Node in find_children("Body_metal", "StaticBody3D", true, false):
 		body.set_meta(&"surface", &"wood")
@@ -84,7 +84,7 @@ func _start() -> void:
 		# Let in, while the scene was looking the other way.
 		player.place(stop.spawn_transform())
 	stop.activate()
-	next_way = "up" if visit == 1 and Game.level_exists(&"heights") else "down"
+	next_way = "up" if visit == 1 and Game.has_level(&"heights") else "down"
 	if visit == 3:
 		next_way = ""
 	_power()

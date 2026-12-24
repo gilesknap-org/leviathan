@@ -2,6 +2,8 @@ extends SceneTree
 # A bot plays the level from arrival to exit and reports. run.sh headless --fixed-fps 60 --script res://levels/l1_station/test/playthrough.gd --
 #   from=0 to=99     steps of walk_stage.gd to play (the ones before `from` are granted)
 #   calm=1           the player cannot be hurt: tests the route, not the fights
+#   falls=1          no walk: put the player over every deep drop instead (falls.gd)
+#   wedge=1          no walk: why the walker stops at a place (wedge.gd)
 #   skill=average    or competent       seed=1
 
 func _init() -> void:
@@ -9,7 +11,9 @@ func _init() -> void:
 
 func _run() -> void:
 	await process_frame
-	var stage: Node = load("res://levels/l1_station/test/walk_stage.gd").new()
+	var args := OS.get_cmdline_user_args()
+	var which := "falls" if "falls=1" in args else ("wedge" if "wedge=1" in args else "walk_stage")
+	var stage: Node = load("res://levels/l1_station/test/%s.gd" % which).new()
 	root.add_child(stage)
-	await stage.play(OS.get_cmdline_user_args())
+	await stage.play(args)
 	quit()

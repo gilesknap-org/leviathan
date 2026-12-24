@@ -3,6 +3,9 @@ class_name SaveFile
 
 const VERSION := 1
 static var path := "user://save.json"
+## What the last read() found: &"none", &"good", &"backup" when only the older copy could be
+## read, &"lost" when there is a save but none of it can be.
+static var condition := &"none"
 
 const DEFAULTS := {
 	version = VERSION, difficulty = 1, level = "", step = 0, away = {}, checkpoint = "", flags = {}, loadout = {},
@@ -18,8 +21,13 @@ static func write(data: Dictionary) -> bool:
 	if not file:
 		push_warning("Cannot write save: %s" % error_string(FileAccess.get_open_error()))
 		return false
-	file.store_string(JSON.stringify(data, "\t"))
+	var text := JSON.stringify(data, "\t")
+	file.store_string(text)
 	file.close()
+	# A full disk only shows in what is missing afterwards.
+	if FileAccess.get_file_as_string(path + ".tmp") != text:
+		push_warning("The save was not written whole")
+		return false
 	var dir := DirAccess.open(path.get_base_dir())
 	if FileAccess.file_exists(path):
 		dir.rename(path, path + ".bak")
@@ -27,11 +35,13 @@ static func write(data: Dictionary) -> bool:
 
 ## Always returns a complete dictionary; empty `level` means nothing usable was found.
 static func read() -> Dictionary:
+	condition = &"lost" if exists() else &"none"
 	for candidate: String in [path, path + ".bak"]:
 		if not FileAccess.file_exists(candidate):
 			continue
 		var json := JSON.new()
 		if json.parse(FileAccess.get_file_as_string(candidate)) == OK and json.data is Dictionary:
+			condition = &"good" if candidate == path else &"backup"
 			return upgrade(json.data)
 	return DEFAULTS.duplicate(true)
 
