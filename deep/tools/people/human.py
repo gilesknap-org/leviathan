@@ -23,6 +23,12 @@ BONEMAP = {'hips': 'root pelvis spine05', 'spine': 'spine04 spine03', 'chest': '
            'fingers1': 'finger3-1 finger4-1 finger5-1', 'fingers2': 'finger3-2 finger3-3 finger4-2 finger4-3 finger5-2 finger5-3', 'thigh': 'upperleg01 upperleg02', 'shin': 'lowerleg01 lowerleg02', 'foot': 'foot'}
 SIDED = ('shoulder', 'upperarm', 'forearm', 'hand', 'thumb1', 'thumb2', 'index1', 'index2', 'fingers1', 'fingers2', 'thigh', 'shin', 'foot', 'toe')
 HAIR = 3                                                       # texture set of the alpha cards
+# what is sewn to what: these pieces belong to the garment named; every other piece is an object of its own
+PART_OF = dict(olwen=dict(cuffs='suit', collar='suit', buttons='suit', ties='apron', soles='boots', laces='boots'),
+               kit=dict(collar='shirt', cuffs='shirt', pocket='shirt', pencils='shirt', waist='trousers', charts='tube', strap='tube', soles='boots', laces='boots'),
+               lamb=dict(collar='shirt', cuffs='shirt', garters='shirt', buttons='waistcoat', pocket='waistcoat', pens='waistcoat', soles='shoe', laces='shoe', wsole='welly'),
+               dobbs=dict(collar='shirt', waist='trousers', rib='cardigan', buttons='cardigan', soles='slippers', phones='headphones'),
+               anselm=dict(rib='jumper', soles='boots', laces='boots'))
 SHAPES = ('mouth_open', 'mouth_o', 'smile', 'sad', 'blink_r', 'blink_l', 'eyes_wide', 'brow_up', 'brow_down', 'press')
 
 
@@ -136,7 +142,8 @@ class Human(common.Model):
         self.X, self.fk = X, head / 1000
         self.fo = (self.eye['r'][0] + self.eye['l'][0]) / 2 * np.array([0, 1, 1])
         self.eye = {s: (self.to_head(X.ball[s]), np.array([0, 1.0, 0])) for s in 'rl'}
-        self.height = float(v[:13380, 2].max())
+        self.height = float(v[:13380, 2].max())                      # of the base, by which clothes and motion are measured
+        self.stature = float(self.to_head(X.v[~X.inside])[:, 2].max())      # of the person: to the crown, in shoes, without hair
         bones = [(b, p, tuple(seg[b][0]), tuple(seg[b][1]), FW if b not in ('root', 'foot_r', 'foot_l', 'toe_r', 'toe_l') else UP) for b, p in order]
         for s in ('_r', '_l'):
             p, a = self.eye[s[1]]
@@ -336,8 +343,9 @@ class Human(common.Model):
         self.parts.append(P)
         return P
 
-    def cloth(self, name, d, color, relief=None, tris=None, tset=0, uvw=1.0, crevice=.8, weight=None, obj='body'):
-        """A piece from dress.py. With hv it is baked from its finely draped original."""
+    def cloth(self, name, d, color, relief=None, tris=None, tset=0, uvw=1.0, crevice=.8, weight=None, obj=None):
+        """A piece from dress.py. With hv it is baked from its finely draped original. It becomes an object of its own, or part of the one PART_OF names."""
+        obj = obj or PART_OF.get(self.name.split('_')[0], {}).get(name, name)
         hi = (d['hv'].astype(F), d['hv'].astype(F), d['hf'], d['huv']) if 'hv' in d else None
         if 'p' in d:                                                 # a garment of Fit.garment is a clean mesh already
             tris = None
@@ -364,7 +372,7 @@ class Human(common.Model):
         H = flesh.Hands(self.canon, mh.joints(self.canon))
         tips = np.array([P[3] for _, _, P, _, _ in H.fingers])
         near = lambda v, C: 1 + 2.5 * sstep(.16, .06, np.linalg.norm(C[:, None] - tips[None], axis=2).min(1))
-        p = self.layer('arms', f, uv, v, W[u], tris, C, None, near, 'body', tset, uvw, 2, color=lambda q: (*H.color(q.C, look, **kw), 0.0), relief=lambda q: H.height(q.C, look))
+        p = self.layer('arms', f, uv, v, W[u], tris, C, None, near, 'arms', tset, uvw, 2, color=lambda q: (*H.color(q.C, look, **kw), 0.0), relief=lambda q: H.height(q.C, look))
         return p
 
     # -- assembling ------------------------------------------------------------------------------
@@ -518,9 +526,12 @@ class Human(common.Model):
             self.me.normals_split_custom_set(nor.reshape(-1, 3).tolist())
             self.me.update()
 
-    def tress(self, q, bone='head'):
+    def tress(self, q, bone='head', obj='hair', shapes=False):
         """Cards of hair, on the sheet painted for this person."""
-        P = Part(self.to_head(q.v), q.f, q.uv, q.st, 'any', bone, obj='hair', uvw=1, name=q.name)
+        P = Part(self.to_head(q.v), q.f, q.uv, q.st, 'any', bone, obj=obj, uvw=1, name=q.name)
+        if shapes:                                                  # a beard goes with the jaw
+            D = {k: hair.follow(self.X, q, d) * self.fk for k, d in self.D.items()}
+            P.shapes = {k: d for k, d in D.items() if np.abs(d).max() > 2e-5}
         P.tset, P.C, P.nrm = HAIR, q.v, q.nrm.astype(F)
         self.parts.append(P)
         return P

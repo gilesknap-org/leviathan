@@ -232,12 +232,13 @@ def hair_height(q):
     return (noise(q * k(1.7, 1), 1, 0) * .5 + noise(q * k(.6, 1), 1, 2) * .9) * .28
 
 
-def cap(X, S, to, thick=5.0, seed=2, back=-200, rough=1.0, groove=None):
-    """The mass of combed hair: the scalp raised, with strands running to a gathering place. C holds strand_space."""
+def cap(X, S, to, thick=5.0, seed=2, back=-200, rough=1.0, groove=None, edge=None):
+    """The mass of combed hair: the scalp raised, with strands running to a gathering place. C holds strand_space.
+    edge(C): height over its border, if that is not the hairline."""
     import lowpoly
     from flesh import LINE
     C = X.C
-    h = C[:, 2] - np.interp(C[:, 1], *LINE.T)
+    h = edge(C) if edge else C[:, 2] - np.interp(C[:, 1], *LINE.T)
     h = h + 2.2 * noise(C.astype(F), .16, seed) + 1.2 * noise(C.astype(F), .5, seed + 1)
     keep = (h[X.f].min(1) > 1.5) & ~X.inside[X.f].any(1) & (C[X.f][:, :, 1].min(1) > back)
     f, uv = X.f[keep], X.uv[keep]

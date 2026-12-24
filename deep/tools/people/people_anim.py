@@ -27,6 +27,18 @@ def unit(v):
 class People(Body):
     """Body for a Human: feet that roll over the ball, hands aimed in the world or left to the wrist, fingers, eyes and face."""
 
+    CALM = dict(work=.85, startled=.85, walk=1.0)
+
+    def clip(self, name, length, loop=False, fn=None, **k):
+        """Head and neck are kept gentle everywhere: a performance of the face may be laid over them."""
+        c = self.CALM.get(name, .55)
+
+        def soft(t, Q):
+            fn(t, Q)
+            for key in ('hd', 'nk'):
+                Q[key][:] = self.base[key] + (Q[key] - self.base[key]) * c
+        return super().clip(name, length, loop, fn=soft if fn else None, **k)
+
     def solve(self, q):
         rig, m = self.rig, self.m
         p = rig.pose()
@@ -193,10 +205,38 @@ def walk(body, T, speed, lift=.085, sway=1.0, swing=.20, duty=.60, lean=2.0, **m
         Q['nk'] += st(lean * .7 - .8 * C(2 * ph - .1), 3 * C(ph - .03), 0)
         Q['hd'] += st(lean * .5, 1.5 * C(ph - .06), 1.2 * sway * S(ph - .05))
         Q['br'][:, 0] += -C(ph) * .5
+        face(Q, t, (.45,))
         if 'extra' in more:
             more['extra'](t, Q)
     toe = {k: ('foot_' + k[1], body.ball[k[1]]) for k in ('fr', 'fl')}
     body.clip('walk', T, True, fn=f, floor=False, check=(toe, speed, f), info=dict(speed=round(speed, 2)))
+
+
+def sit(body, L=8.0, seat=.46, hands=None, foot=None, lean=0.0):
+    """In a chair whose front edge is under the knees. Hands rest on the thighs unless hands(t, Q, lap) places them; lap is a wrist's place over the right thigh."""
+    h = body.h
+    lap = G(.135 * h, .190 * h, seat + .205 * h)
+
+    def f(t, Q):
+        Q['br'][:, 0] += -C(2 * t / L)
+        Q['pel'] += st(.004 * S(t / L), -.10, seat + .125 * h - body.rig.head[body.rig.ix['hips']][2])
+        Q['pr'] += st(6, 0, 0)
+        Q['sp'] += st(-4 + lean + .8 * S(t / L), 1.2 * S(t / L + .2), 0)
+        for s, x in (('r', 1), ('l', -1)):
+            Q['f' + s] += st(.04 * x, .36, 0) * h
+            Q['h' + s][:] = lap * [x, 1, 1] + st(0, 0, .002 * -C(2 * t / L))
+            Q['h' + s + 'f'][:], Q['h' + s + 'u'][:], Q['h' + s + 'w'][:] = G(-.22 * x, .95, -.12), G(-1.0 * x, -.15, .25), 1
+            Q['h' + s + 'p'] += G(.25, 0, 0)
+            Q['g' + s][:] = G(14, 18, 4, .1)
+        look = hold(t, L * .30, L * .38, L * .58, L * .68)
+        Q['hd'] += st(2 * look, 12 * look + 2 * S(t / L), 3 * look)
+        Q['eye'] += st(4 * look, 0)
+        face(Q, t, (L * .12, L * .33, L * .66, L * .85), smile=.10 * look, brow_up=.15 * look)
+        if hands:
+            hands(t, Q, lap)
+        if foot:
+            foot(t, Q)
+    body.clip('sit', L, True, fn=f, floor=False, info=dict(seat_height=seat, seated=True))
 
 
 def olwen(M, only=None):
@@ -388,6 +428,7 @@ def olwen(M, only=None):
         Q['gr'] += G(10, 10, 6, 0)
         Q['gl'] += G(10, 10, 6, 0)
         face(Q, t, (.45,), smile=-.05)
+    sit(body, 8.0)
     walk(body, 1.06, 1.02 * h, sway=1.5, swing=.15, lean=2.5, extra=heavy)
     faces(M, body.finish())
     return body.clips

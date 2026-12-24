@@ -1,6 +1,6 @@
 """How Kit, Lamb, Dobbs and Anselm move. The words are those of people_anim.py: places on a figure 1.63 m tall, scaled to each."""
 import numpy as np
-from people_anim import C, FACE, G, MX, S, bump, face, faces, fit, hold, ramp, settle, st, walk
+from people_anim import C, FACE, G, MX, S, bump, face, faces, fit, hold, ramp, settle, sit, st, walk
 
 BOTH = (('r', 1), ('l', -1))
 
@@ -176,6 +176,16 @@ def kit(M, only=None):
         face(Q, t, (.9, 2.9, 4.2, 5.5), press=.4 * d, brow_down=.25 * d, smile=.35 * (1 - d))
     clip('work', L7, True, fn=f, floor=False, info=dict(at='chart table', table_height=table, table_edge=.28))
 
+    # --- habit: the glasses have slid down again
+    def f(t, Q):
+        settle(Q, t, 2.4, .5, 1)
+        push(Q, t, .25, .7)
+    clip('habit', 2.4, fn=f, floor=False)
+
+    def jiggle(t, Q):
+        Q['frr'][:, 0] -= 7 * np.maximum(S(t / .5), 0) * hold(t, 1.0, 1.3, 6.6, 7.0)
+    sit(body, 8.0, foot=jiggle, lean=-4)
+
     def bounce(t, Q):
         face(Q, t, (.4,), smile=.08)
     walk(body, 1.0, 1.16 * h, lift=.095, sway=.8, swing=.24, lean=3.0, extra=bounce)
@@ -309,7 +319,26 @@ def lamb(M, only=None):
         Q['hd'] += st(-12 - 2 * hit, np.interp(x, [.06, .235], [2, -7]), 0)
         Q['eye'] += st(0, -9)
         face(Q, t, (.8, 3.2), press=.25 + .3 * hit, brow_up=.2 * slide_)
-    clip('work', L7, True, fn=f, floor=False, info=dict(at='desk', table_height=table, table_edge=.26, pad=[.235, .47], form=[.06, .47], stamps=[1.22, 3.62], show=['stamp'], hide=['clipboard']))
+    clip('work', L7, True, fn=f, floor=False, info=dict(at='desk', table_height=table, table_edge=.26, pad=[.235, .47], form=[.06, .47], stamps=[1.22, 3.62], show=['lamb_stamp'], hide=['lamb_clipboard', 'lamb_pen']))
+
+    # --- habit: three boxes, three ticks
+    def f(t, Q):
+        settle(Q, t, 3.6, .3, 1)
+        g = hold(t, .1, .6, 2.9, 3.5)
+        aim(Q, 'l', 1.0, hug['goal'] + (read['goal'] - hug['goal']) * g[:, None], hug['f'] + (read['f'] - hug['f']) * g[:, None], hug['u'] + (read['u'] - hug['u']) * g[:, None], hug['pole'], hug['grip'])
+        k = np.floor(np.clip((t - .75) / .65, 0, 2.999))
+        c = np.clip((t - .75) / .65, 0, 3) - k
+        tick = np.interp(c, [0, .25, .45, 1], [0, -1, .0, 0]) * (t < 2.7)
+        aim(Q, 'r', g, P(.080, .325, 1.175) + st(.022 * np.interp(c, [0, .25, .5, 1], [0, .4, -1, 0]), 0, .014 * tick - .014 * k + .012 * np.interp(c, [.4, .7, 1], [0, 1, 0])), G(-.48, .70, -.40), G(-.55, -.05, .85), (.35, 0, 0), pen)
+        Q['nk'] += st(-9 * g, 0, 0)
+        Q['hd'] += st(-12 * g, 0, 0)
+        Q['eye'] += st(0, -9 * g)
+        face(Q, t, (.5, 2.9), press=.25 * g, brow_up=.3 * bump(t, 2.6, 3.4))
+    clip('habit', 3.6, fn=f, floor=False)
+
+    def desk(t, Q, lap):
+        aim(Q, 'l', 1.0, lap * MX + st(.055, .02, .045) * h, G(.60, .75, .10), G(.30, -.25, .90), (.2, 0, 0), hug['grip'])
+    sit(body, 8.0, hands=desk, lean=3)
 
     def limp(t, Q):                                                 # one heel is a wellington's
         aim(Q, 'l', 1.0, **hug)
@@ -324,7 +353,7 @@ def dobbs(M, only=None):
     body = fit(M, dict(face=[.12 if s in ('smile', 'brow_up') else 0 for s in FACE], sp=(-6, 0, 0), nk=(-7, 0, 0), hd=(9, 0, 0), pel=(0, -.012, -.030)), only=only)
     h, clip = body.h, body.clip
     P = lambda x, y, z: G(x, y, z) * h
-    cup = dict(goal=P(.135, .245, 1.215), f=G(-.42, -.25, .87), u=G(-.75, .45, -.30), pole=(.2, 0, -.2), grip=G(30, 36, 18, 0))       # the headphone on his collarbone
+    cup = dict(goal=P(.135, .235, 1.160), f=G(-.42, -.25, .87), u=G(-.75, .45, -.30), pole=(.2, 0, -.2), grip=G(30, 36, 18, 0))       # the headphone on his collarbone
     ear = dict(goal=P(.150, .175, 1.350), f=G(-.35, -.35, .87), u=G(-.35, .90, .10), pole=(.7, .2, 0), grip=G(26, 34, 14, 0))
     tremble = lambda t: .0016 * S(t * 5.5)
 
@@ -421,6 +450,25 @@ def dobbs(M, only=None):
         Q['eye'] += st(-3 * S(t / 2.4), -7 + 7 * found)
         face(Q, t, (1.1, 3.5, 4.4), blink=.75 * hold(t, 4.9, 5.2, 6.0, 6.3), brow_down=.2 * (1 - found), brow_up=.45 * found, smile=.22 * found)
     clip('work', L7, True, fn=f, floor=False, info=dict(at='radio', dial=[round(float(dial[0]), 3), round(float(dial[1]), 3), round(float(dial[2]), 3)], table_edge=.30))
+
+    # --- habit: settles the headphones, then lifts a cup to his ear, in case
+    def f(t, Q):
+        settle(Q, t, 4.4, .4, 1)
+        a, b = hold(t, .1, .7, 1.4, 1.9), hold(t, 1.3, 1.9, 3.1, 4.2)
+        aim(Q, 'r', a, **cup)
+        aim(Q, 'l', hold(t, .1, .7, 1.3, 2.0), cup['goal'] * MX, cup['f'] * MX, cup['u'] * MX, cup['pole'], cup['grip'])
+        for s in 'rl':
+            Q['h' + s][:, 2] += .012 * h * bump(t, .7, 1.3)
+        aim(Q, 'r', b, ear['goal'], ear['f'], ear['u'], ear['pole'], ear['grip'])
+        Q['hr'][:, 2] += tremble(t)
+        Q['hd'] += st(-3 * b, 8 * b, 7 * b)
+        face(Q, t, (.5, 3.4), blink=.5 * hold(t, 2.0, 2.4, 2.9, 3.2), brow_up=.35 * b)
+    clip('habit', 4.4, fn=f, floor=False)
+
+    def folded(t, Q, lap):
+        aim(Q, 'r', 1.0, G(.060 * h, lap[1] + .01, lap[2] + .035), G(-.88, .42, -.10), G(-.05, .1, 1), (.3, 0, 0), G(28, 32, 10, 0))
+        aim(Q, 'l', 1.0, G(-.060 * h, lap[1] + .02, lap[2] + .008), G(.88, .42, -.08), G(.05, .1, 1), (.3, 0, 0), G(20, 26, 8, 0))
+    sit(body, 9.0, hands=folded, lean=2)
 
     walk(body, 1.2, .72 * h, lift=.050, sway=.9, swing=.09, duty=.66, lean=3.0)
     faces(M, body.finish())
@@ -544,6 +592,24 @@ def anselm(M, only=None):
         Q['eye'] += st(0, -8 + 8 * up)
         face(Q, t, (1.2, 3.5, 5.4, 7.0), smile=.18 * up + .06, brow_up=.2 * up)
     clip('work', L7, True, fn=f, floor=False, info=dict(at='chair', seat_height=seat, seated=True))
+
+    # --- habit: holds the knitting up and counts
+    def f(t, Q):
+        settle(Q, t, 4.0, .5, 1)
+        up = hold(t, .3, .9, 3.0, 3.8)
+        knit(Q, t, 1.0)
+        for s, x in BOTH:
+            Q['h' + s] += st(.03 * x, .05, .14) * h * up[:, None]
+        Q['nk'] += st(-6 * (1 - up), 0, 0)
+        Q['hd'] += st(-8 * (1 - up) - 1.5 * S(t / .6) * up, 3 * S(t / 2.0) * up, 4 * up)
+        Q['eye'] += st(3 * S(t / 1.2) * up, -8 * (1 - up) + 2 * up)
+        face(Q, t, (1.0, 3.2), press=.2 * up, smile=.25 * hold(t, 2.4, 2.8, 3.4, 3.9))
+    clip('habit', 4.0, fn=f, floor=False)
+
+    def rest(t, Q, lap):
+        for s, x in BOTH:
+            aim(Q, s, 1.0, G(lap[0] * 1.05 * x, lap[1] - .01, lap[2] + .075), F_ * [x, 1, 1], U_, (.5, 0, 0), G(62, 70, 34, .3))
+    sit(body, 8.0, hands=rest)
 
     def carry(t, Q):
         aim(Q, 'l', .9, P(-.120, .235, 1.015), F_ * MX, U_, (.4, 0, 0), G(62, 70, 34, .2))

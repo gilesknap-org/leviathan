@@ -3,7 +3,7 @@
 set -euo pipefail
 here=$(cd -- "$(dirname -- "$0")" && pwd); id=$1; out=$(realpath -m "$2"); shift 2
 work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
-mkdir "$work/people"; cp "$here/../../game/models/people/$id.glb" "$work/people/"
+mkdir "$work/people"; cp "$here/../../game/models/people/$id".{glb,json} "$work/people/"
 printf 'config_version=5\n[application]\nconfig/name="photo"\n[rendering]\ntextures/vram_compression/import_etc2_astc=false\n' >"$work/project.godot"
 cp "$here/photo.gd" "$work/"; cp "$here/../../game/world/textures/mat_timber/albedo.jpg" "$work/wood.jpg"
 "$here/../run.sh" headless --path "$work" --import 2>&1 | grep -iE "error" || true

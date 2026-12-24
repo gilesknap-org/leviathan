@@ -70,11 +70,11 @@ def dobbs(m, d):
     m.cloth('trousers', d['trousers'], paint.cloth((106, 90, 68), (150, 132, 106), wear=.7, dirt=.25, low=.35), paint.cord(), 1500, uvw=.7)
     m.cloth('waist', d['waist'], paint.leather((62, 42, 30), (120, 88, 62)), paint.grain, 90, uvw=.6)
     m.cloth('cardigan', d['cardigan'], paint.wool(wine, .0052, dirt=.16), paint.knit(.0052, .0008), 2700, uvw=1)
-    m.cloth('rib', d['rib'], paint.wool((104, 44, 42), .0048, dirt=.16), paint.knit(.0048, .0008, ribs=2), 620, uvw=.9)
+    m.cloth('rib', d['rib'], paint.wool((104, 44, 42), .0048, dirt=.16), paint.knit(.0048, .0008, ribs=2), 900, uvw=.9)
     m.cloth('buttons', d['buttons'], paint.plain((150, 112, 68), .3), None, 130, uvw=.6)
     m.cloth('slippers', d['slippers'], paint.cloth((62, 74, 100), (110, 120, 140), wear=.7, dirt=.4, rough=.95, extra=paint.flannel((40, 40, 60), (170, 150, 110), .03)), paint.canvas(), 440, uvw=.7)
     m.cloth('soles', d['soles'], paint.plain((126, 104, 78), .9, vary=.3), None, 240, uvw=.4)
-    m.cloth('phones', d['phones'], paint.plain((32, 30, 29), .42, vary=.2), None, 620, uvw=.9)
+    m.cloth('phones', d['phones'], paint.plain((32, 30, 29), .42, vary=.2), None, None, uvw=.9)
 
 
 def anselm(m, d):

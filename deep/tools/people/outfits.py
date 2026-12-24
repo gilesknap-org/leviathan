@@ -373,6 +373,17 @@ def dobbs(fit):
         N[1:-1] = unit(N[1:-1] * .5 + (N[:-2] + N[2:]) * .25)
     r = ribbon(P, N, .036, .0055)
     rib = [piece(*r, fit.borrow(r[0], 'chest', 'shoulder', 'spine', 'hips', 'thigh', src=card))]
+    n_ = len(E)                                                    # and a ribbed hem from front to front
+    H_ = o[(best[1] - 2):(best[0] + n_ + 2)] if best[0] + n_ > best[1] else o[(best[1] - 2 - n_):(best[0] + 2)]
+    H_ = smooth_path(H_[::3], 72)
+    H_[:, 2] = np.convolve(np.pad(H_[:, 2], 8, 'edge'), np.ones(17) / 17, 'valid') + .010
+    for _ in range(6):
+        H_[1:-1] = H_[1:-1] * .5 + (H_[:-2] + H_[2:]) * .25
+    N_ = on.n[on.near(H_)] * [1, 1, .2]
+    for _ in range(6):
+        N_[1:-1] = unit(N_[1:-1] * .5 + (N_[:-2] + N_[2:]) * .25)
+    r = ribbon(H_ + unit(N_) * .001, unit(N_), .052, .0065)
+    rib.append(piece(*r, fit.borrow(r[0], 'spine', 'hips', 'thigh', src=card)))
     for s in ('_r', '_l'):
         a, b = [np.asarray(m.seg[k_ + s][0], float) for k_ in ('forearm', 'hand')]
         lo = sorted(boundary(card['hf']), key=len)

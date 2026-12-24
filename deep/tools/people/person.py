@@ -11,9 +11,13 @@ from build import log
 import flesh
 import hair
 import dress
+import outfits
+import props
+import standins
+import worn
 import heads
 import paint
-from cast import CAST
+from cast import CAST, TALL
 from flesh import F, fbm, noise, sstep
 from human import Human, export
 from wear import Fit
@@ -51,8 +55,8 @@ def olwen(m):
     m.piece(ex['lashes'], plain((34, 24, 19)), obj='head', shapes=True, uvw=.4, stack=1)
     m.piece(ex['brows'], brow_look((92, 64, 46), (120, 90, 66), .15), obj='head', shapes=True, uvw=1, stack=6)
     sc = lambda q: (*heads.paint_scarf(q), 0.0)
-    m.piece(ex['scarf'], sc, weave, tris=1400, uvw=.8)
-    m.piece(ex['knot'], lambda q: (*heads.paint_scarf(q, flat=q.uv * 1000), 0.0), lambda q: fbm(q.C.astype(F), .12, 3, .5, 7) * F(.00022), tris=560, uvw=.8).crevice = .12
+    m.piece(ex['scarf'], sc, weave, tris=1400, uvw=.8, obj='headgear')
+    m.piece(ex['knot'], lambda q: (*heads.paint_scarf(q, flat=q.uv * 1000), 0.0), lambda q: fbm(q.C.astype(F), .12, 3, .5, 7) * F(.00022), tris=560, uvw=.8, obj='headgear').crevice = .12
     m.tress(ex['tress'])
     if BUST:
         return
@@ -87,18 +91,81 @@ def vance(m, alive=False):
     m.tress(ex['tress'])
 
 
-INFO = dict(olwen=dict(ladle_bone='ladle'))
+def strands_of(X):
+    return lambda q: (*hair.hair_color(q.C.astype(F), np.ones(len(q.C), F), X.hairs[0], [.35 * a + .65 * b for a, b in zip(X.hairs[0], X.hairs[1])], X.hairs[2] * .4, root=.8), 0.0)
+
+
+def stand_in(m, face=4200, cap=900):
+    """A plain head from standins.py: face, hair, beard, glasses and hat, each an object of its own."""
+    X, who = m.X, m.name
+    small = getattr(standins, who)(1)
+    ex = {q.name: q for q in getattr(standins, who + '_extras')(small)}
+    ridge = lambda q: hair.hair_height(q.C.astype(F)) * F(.001)
+    brow = X.look['brow']
+    top = (lambda C: standins.hat_line(C) < 12) if 'hat' in ex else (lambda C: C[:, 2] < np.interp(C[:, 1], *flesh.LINE.T) + 18)
+    m.head(face, keep=lambda C: top(C) & ~((np.hypot(C[:, 0], .8 * (C[:, 1] + 55)) > 62) & (C[:, 2] < -128)))        # the neck, and no shoulders: a collar hides its end
+    m.piece(ex['lashes'], plain((30, 24, 20) if who != 'anselm' else (70, 46, 32)), obj='head', shapes=True, uvw=.4, stack=1)
+    m.piece(ex['brows'], brow_look([.75 * c for c in brow], [min(1.25 * c + 8, 255) for c in brow], .1), obj='head', shapes=True, uvw=1, stack=6)
+    if who == 'dobbs':
+        m.piece(ex['cap'], standins.paint_crop(X), standins.curls, tris=cap, uvw=.7)
+    elif 'cap' in ex:
+        m.piece(ex['cap'], strands_of(X), ridge, tris=cap, uvw=.55)
+    m.tress(ex['tress'])
+    if 'beardmass' in ex:
+        m.piece(ex['beardmass'], strands_of(X), ridge, tris=900, uvw=.6, obj='beard', shapes=True)
+    if 'beard' in ex:
+        m.tress(ex['beard'], obj='beard', shapes=True)
+    if 'glasses' in ex:
+        m.piece(ex['glasses'], standins.paint_glasses, obj='glasses', uvw=1.2)
+    if 'hat' in ex:
+        m.piece(ex['hat'], standins.paint_hat, standins.knit_hat, tris=1300, uvw=1, obj='headgear')
+
+
+def dressed(m, start, *things, **skin):
+    """Clothes from outfits.py, what is carried from props.py, and the arms that show: from `start`, 0 shoulder, 1 elbow, 2 wrist."""
+    fit = Fit(m)
+    d = getattr(outfits, m.name)(fit)
+    for f in things:
+        d.update(f(m))
+    for q in d.values():                                            # a prop may have brought a bone
+        for k in ('W', 'hW'):
+            if k in q:
+                q[k] = np.pad(q[k], ((0, 0), (0, len(m.names) - q[k].shape[1])))
+    stand_in(m)
+    m.arms(2000, m.X.look, start=start, **skin)
+    getattr(worn, m.name)(m, d)
+    worn.props(m, d)
+
+
+def dobbs(m):
+    dressed(m, 1.52)
+
+
+def kit(m):
+    dressed(m, 1.15, props.pencil, ink=.5)
+
+
+def lamb(m):
+    dressed(m, 1.55, props.clipboard, props.stamp)
+
+
+def anselm(m):
+    dressed(m, 1.22, props.knitting, dirt=.15)
+
+
+INFO = dict(olwen=dict(ladle_bone='ladle', habit_clip='work'), dobbs=dict(habit_clip='habit'), kit=dict(habit_clip='habit'), lamb=dict(habit_clip='habit', hidden=['lamb_stamp']), anselm=dict(habit_clip='habit'))
 
 if __name__ == '__main__':
     args = sys.argv[sys.argv.index('--') + 1:]
     BUST = 'bust' in args
     who, opt = args[0], dict(a.split('=', 1) for a in args[1:] if '=' in a)
     alive = {'alive': True} if 'alive' in args else {}
-    X = getattr(heads, who)(2, **alive)
+    X = getattr(heads, who, None) and getattr(heads, who)(2, **alive) or getattr(standins, who)(2)
     m = Human(who + ('_alive' if alive else ''), CAST[who], X)
     size = int(opt.get('size', 2048))
     m.sizes = {0: size, 1: size, 2: size // 2, 3: 2048}
     globals()[who](m, **alive)
+    assert abs(m.stature - TALL[who]) < .003, (who, m.stature)
     m.make(args, None)
     m.armature()
     m.build_objects()
@@ -109,6 +176,6 @@ if __name__ == '__main__':
         act = getattr(people_anim, who, None) or getattr(cast_anim, who, None)
         clips = act(m, opt['only'].split(',') if 'only' in opt else None) if act else {}
     r = lambda p: [round(float(p[0]), 3), round(float(p[2]), 3), round(float(-p[1]), 3)]                     # as Godot sees it
-    export(m, dict(height=round(m.height, 3), radius=.28, head_bone='head', jaw_shape='mouth_open', eye_bones=['eye_r', 'eye_l'], eye_height=round(float(m.eye['r'][0][2]), 3), hand_bones=['prop_r', 'prop_l'],
+    export(m, dict(height=round(m.stature, 2), radius=.28, head_bone='head', head_objects=[f'{who}_{x}' for x in ('head', 'hair', 'beard', 'glasses', 'headgear') if x in m.objs], jaw_shape='mouth_open', eye_bones=['eye_r', 'eye_l'], eye_height=round(float(m.eye['r'][0][2]), 3), hand_bones=['prop_r', 'prop_l'],
                    mouth=r(m.to_head((0, 30, -69))), skin_material=f'{m.name}_2', hair_material=f'{m.name}_4',
                    notes='Set the blend shape mouth_open (0-1) from the voice in the mixer_applied signal of the AnimationPlayer, every frame; clips never open the mouth. prop_r and prop_l lie in the grip, x from palm to back, y toward the thumb.', **INFO.get(who, {}), **clips))

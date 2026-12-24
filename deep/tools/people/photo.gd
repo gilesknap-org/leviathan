@@ -65,6 +65,11 @@ func _run() -> void:
 		player.play(opt.get("clip", "idle"))
 		player.seek(float(opt.get("t", "0")), true)
 		player.pause()
+	var info: Variant = JSON.parse_string(FileAccess.get_file_as_string(args[0].get_basename() + ".json"))
+	if info is Dictionary:                                            # props that this clip needs or puts away
+		var now: Dictionary = info.get(opt.get("clip", "idle"), {})
+		for m: MeshInstance3D in person.find_children("*", "MeshInstance3D", true, false):
+			m.visible = (String(m.name) not in info.get("hidden", []) or String(m.name) in now.get("show", [])) and String(m.name) not in now.get("hide", [])
 	if opt.has("mouth"):
 		await process_frame
 		for m: MeshInstance3D in person.find_children("*", "MeshInstance3D", true, false):
