@@ -7,6 +7,8 @@ class_name Handle extends Interactable
 
 ## The player of this machine who has it.
 var holder: Player
+## Shown to whoever has it, in place of the prompt.
+var waiting := ""
 var _piece: CoopPiece
 var _sent := Vector2.INF
 
@@ -21,7 +23,7 @@ func _ready() -> void:
 	_piece = up
 
 func prompt(player: Player) -> String:
-	return super(player)
+	return waiting if waiting and holder == player else super(player)
 
 func _physics_process(_delta: float) -> void:
 	if holder == null:

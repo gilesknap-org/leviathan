@@ -39,7 +39,7 @@ func _ready() -> void:
 		_wheels.append(wheel)
 		var h := Handle.new()
 		h.name = "Turn%d" % i
-		h.verb = "turn"
+		h.verb = "to turn your wheel"
 		h.position.z = 0.1
 		post.add_child(h)
 		_handles.append(h)

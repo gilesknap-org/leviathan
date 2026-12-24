@@ -41,7 +41,7 @@ A steel line on each suit's winch, sharing one drum. The same button as the grap
 | | Mouse and keyboard | Controller (Halo) | What it does |
 | --- | --- | --- | --- |
 | **Clip** | tap C or middle mouse | tap RB | Fires at the ring or the partner in the bracket, up to 14 m. |
-| **Unclip** | tap again, nothing in the bracket | same | Lets go, from either end, at any time. It is back on the drum in a moment, however it was strung. |
+| **Unclip** | tap again, nothing in the bracket | same | Lets go, from either end. While anybody hangs on it, it takes two taps within 0.4 s, so that nobody is dropped by accident. It is back on the drum in a moment, however it was strung. |
 | **Brace** | crouch, on the ground | left stick click | Feet planted. You cannot be pulled over. Press again, or jump, to stand. |
 | **Haul, pay out** | braced: S and W | braced: stick back, forward | Lean back to bring them up, forward to let them down. |
 | **Climb, slip** | hanging: hold C, hold crouch | hanging: hold RB, hold left stick | Move yourself up or down the line. |
@@ -297,7 +297,7 @@ Bore at the origin, north -Z. `at(phi, r, y)` as in `parts.py`; `F` is the lift 
 - **Swap.** The second plug is drilled from the other cab, back towards the first player.
 - **Failure costs.** The wall heals over the last metre: fifteen seconds of drilling. **Reset:** back the rig off, the face closes smooth.
 - **Not alone, not jammed.** The cab cannot see the face or power itself. The rig always reverses.
-- **Place.** East Face pit. A plug of living rock across the bank of spoil at (66 to 70, -2, 4 to 8.6); a third rig on rails from (56, -2, 6.2), yaw -90; live socket on the air-line post (50.6, -0.8, 7.9). **Replaces** the open bank up to the bench. Second plug where the bank climbs to the terrace, (79.5, 3, -12).
+- **Place.** East Face pit. A plug of living rock across the bank of spoil at x 66 to 70, y -2, z 3.6 to 10.6 (the bank reaches the wall since `revamp` 4dceb5d, so the plug must too); a third rig on rails from (56, -2, 6.2), yaw -90; live socket on the air-line post (50.6, -0.8, 7.9). **Replaces** the open bank up to the bench. Second plug where the bank climbs to the terrace, (79.5, 3, -12).
 
 ```
    [socket]A in cab ===rig===> |plug: seam ~~ knot () seam|  B beside the bit
@@ -341,7 +341,7 @@ Tide ±1.25 m on 36 s.
 - **Complication.** The next paddle is on the ledge you were just lifted to, above the last. So each lift must also carry the lifter's *next* place: it is a ladder climbed by two people a rung at a time, and there is one rung where you must give up height you have.
 - **Swap.** Every rung.
 - **Failure costs.** You sink gently. Half a tide, 18 s at the worst, usually 8. **Reset:** leave the paddles alone and the locks level themselves.
-- **Not alone, not jammed.** Alone your raft can only sink. Levels always return to the mean and the lowest paddles are always reachable there.
+- **Not alone, not jammed.** Alone your raft can only sink. Close the front of each lock with a solid plate from 2.1 to 4.8 m (hands reach between bars): a raft left high sinks slowly, and from one at 3 m a lone player could jump to the first ledge. Levels always return to the mean and the lowest paddles are always reachable there.
 - **Place.** The Drowned Stair: lock A is the first shaft, (-35.5, 6), bed 0.2; lock B the second, (-46, -13.5), bed 6.3; the sluice stands in the link tunnel at (-44, 7.4, -0.5). **Replaces** the swim to the ledges at y 5.5 and 10.2 and the rafts. The siphon to the arc lance (-54.5, 5.8, -11.5) opens at lock B's lowest water: a gift for the pair who think of draining it on purpose. Wake the drowned hosts on the first emptying.
 
 ## 13. The Listener
@@ -387,7 +387,8 @@ Tide ±1.25 m on 36 s.
 - **Complication.** The drain is dark and forks. The pumper sees the bubbles come up from above, and so knows which fork the diver is in; the diver does not.
 - **Swap.** The diver opens the grotto from inside: the second dive, for the way on, is longer, and the pump is now at the other end.
 - **Failure costs.** Out of air, the diver is hauled up spluttering by the partner: funny once, quick always. **Reset:** none. **Not alone:** twelve seconds of breath, thirty of drain. **Not jammed:** the line always leads back.
-- **Place.** Upper pool (-3, 31.9, 22), drain (-7, 24), drain room (3, 27, 35). **Replaces** the open way into the laboratory at (12, 33.2, 23.5), closed by a tide gate worked from the drain room.
+- **Place.** Upper pool (-3, 31.9, 22), drain (-7, 24), drain room (3, 27, 35). **Replaces** the open way into the laboratory at (12, 33.2, 23.5), closed by a tide gate worked from the drain room. Since `revamp` 7feaf60 the drain also has a dry way out
+  above the ledge in the bell, (-13.3, 28.9, 8.4): keep it. It lets a stranded diver walk back round, and does not reach the laboratory.
 
 ```
    rim [pump A]~~~~~pool~~~~~ | lab door (tide gate)
@@ -657,7 +658,7 @@ moving parts' names. `deep/game/levels/coop_test/room_N.gd` is a worked example 
 | `FallCatcher` | `size` (hangs below it), `spots` in world space, `hurts` | puts people back on the last spot they stood by |
 | `Handle` | `verb`, `drives` | any `CoopPiece` above it reads `hands(name)` and `stick_of(name)` |
 
-`CoopTools.equip(level, forks)` gives every local player the tools and is only ever called for two. Mark water that shorts the Line with the group `live_water`.
+`CoopTools.equip(level, forks)` gives every local player the tools and is only ever called for two. Call it from the level's `_start()`, while the screen is still black: it loads the launcher's model, which takes about a second. Mark water that shorts the Line with the group `live_water`.
 
 **Distances that keep a gate a gate.** A lone player clears 7 m with a run, a jump and a dash, and gets on to anything up to 3.3 m. So: gaps of 9 m or more, ledges of 3.5 m or more. An ear must be further from the far
 end of what it moves than about 32 m of running, or round a corner with the same effect: four seconds of note, seven metres of reach. The Line reaches 14 m and holds 24.
@@ -671,12 +672,17 @@ carried more than 5 m off.
 
 **Solo.** Every replaced gate keeps its solo version, marked `solo_only`; the co-op pieces are `coop_only`. Nothing here is loaded in a solo game.
 
-## Every text a player reads (draft)
+## Every text a player reads
+
+Reviewed by Astra (`copy/written_kettle_coop_review.json`). The game itself prints "Hold" and the button before a verb, so those begin with "to".
 
 | Where | Text |
 | --- | --- |
-| Handles and switches (after the button) | Plug in · Unplug · Throw latch · Hold: heave · Hold: crank up · Hold: drive · Bring the hook · Hold: work the drain · open this wheel · shut this wheel · Hold: open the main · Hold: close the main · Open the chute · Pull the hopper chain · Hold: send water over · Hold: turn |
+| After "Hold" and the button | to flip the latch · to pull this handle · to raise the shutter · to steer the hook · to open this valve · to shut this valve · to drain the room · to open the main valve · to shut the main valve · to open the chute · to pull the hopper chain · to lower the water here · to turn your wheel |
+| After the button alone | Plug in · Unplug (only for whoever is plugged in) · Call the hook here |
+| Without a button | Socket in use · Pull one handle each (once you have pulled one alone for a moment, with your partner in the game) |
+| Pause menu, only in a game with the Line | Two-player tools (button and title) · THE LINE · Tap {grapple} to clip on. · Press {crouch} on the ground to brace. · Hold {grapple} to climb. · Braced, pull back to haul in and push forward to let out. *(new, not yet reviewed)* · Aim clear and tap {grapple} twice to unclip while anyone’s hanging. · THE FORKS (only where there are forks) · Aim at a frill and press {melee} to strike your fork. · Face each other and both hold {interact} to swap forks. |
 | On the HUD | the distance in metres ("9 m") and the line that is out ("12"); everything else is drawn |
 | Test level only | Two-hander (title) · Get through together (objective) · NO STEP · THANK YOU, BOTH |
 
-There is no text for the Line, the forks or any insight. If players need a sentence, the room is wrong; Kit or the partner may tease, in the level's own dialogue.
+No room explains itself in words, and the tools page tells only which button does what. If players need a sentence, the room is wrong; Kit or the partner may tease, in the level's own dialogue.

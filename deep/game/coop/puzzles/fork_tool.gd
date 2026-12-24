@@ -46,6 +46,30 @@ func setup(who: Player) -> void:
 		_hud = ForkHud.new()
 		add_child(_hud)
 		_hud.setup(self)
+		# Worked out now rather than at the first strike, which it would hold up.
+		for pitch: float in FIFTH.values():
+			tone(pitch)
+		_ready_hands()
+
+## The two forks, for the hand to hold up when one is struck: tall and narrow, short and broad.
+func _ready_hands() -> void:
+	var hands := player.arsenal.hands
+	hands._hold_item(&"")
+	for kind: String in FIFTH:
+		var clip := StringName("fork_" + kind)
+		if hands._items.has(clip):
+			continue
+		var half := 0.014 if kind == "high" else 0.032
+		var long := 0.17 if kind == "high" else 0.12
+		var steel := Build.paint("c8d0d4", 0.45, 0.35)
+		var fork := Node3D.new()
+		Build.part(fork, Build.tube(0.006, 0.007, 0.1, 8), steel, Vector3(0, 0.0, 0))
+		Build.part(fork, Build.block(Vector3(half * 2 + 0.01, 0.012, 0.01), 0.003), steel, Vector3(0, 0.055, 0))
+		for side: float in [-1.0, 1.0]:
+			Build.part(fork, Build.block(Vector3(0.01, long, 0.01), 0.002), steel, Vector3(side * half, 0.055 + long * 0.5, 0))
+		hands._model(&"arms").put_in_hand(fork, Transform3D(Basis.from_euler(Vector3(PI / 2, 0, 0)), Vector3(0, 0.065, 0.035)))
+		fork.hide()
+		hands._items[clip] = fork
 
 func _before(delta: float) -> void:
 	if not is_instance_valid(player):
@@ -69,7 +93,7 @@ func strike(ear: Ear) -> void:
 	ear.ask(&"strike", slot, [note, Coop.clock()])
 	ring(note, player.global_position + Vector3.UP * 1.3, 0.0 if good else -10.0)
 	if player.controlled:
-		player.arsenal.hands.gesture(&"throw", 0.35)
+		player.arsenal.hands.gesture(StringName("fork_" + note), 0.45)
 		# High is a light quick buzz, low a slow heavy one, so the hands can tell them apart as well.
 		Settings.rumble(0.0 if note == "high" else 0.7, 0.8 if note == "high" else 0.0, 0.18 if note == "high" else 0.4)
 	struck.emit(ear, good)

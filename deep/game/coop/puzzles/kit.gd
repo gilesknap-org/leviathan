@@ -22,7 +22,7 @@ static func slab(parent: Node3D, from: Vector3, to: Vector3, colour := "565c60",
 	parent.add_child(body)
 	return body
 
-## Bars stop bodies; sight, bolts and the Line go between them.
+## Bars stop bodies; sight, bolts and the Line go between them. So do hands: a mantle passes, so none in front of a ledge.
 static func bar(parent: Node3D, from: Vector3, to: Vector3) -> void:
 	slab(parent, from, to, "8f9599").collision_layer = Layers.ENEMY
 

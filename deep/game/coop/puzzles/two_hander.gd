@@ -10,6 +10,8 @@ signal opened
 
 var is_open := false
 var strain := 0.0
+## How long somebody here has been pulling on their own.
+var _alone := 0.0
 var _slide := 0.0
 var _leaves: Array[AnimatableBody3D] = []
 var handles: Array[Handle] = []
@@ -34,7 +36,7 @@ func _ready() -> void:
 		_leaves.append(leaf)
 		var h := Handle.new()
 		h.name = "Handle%d" % i
-		h.verb = "heave"
+		h.verb = "to pull this handle"
 		h.position = Vector3(side * (width * 0.5 + 0.35), 1.15, 0.4)
 		Build.part(h, Build.tube(0.035, 0.035, 0.8), Build.paint("e39a3b", 0.5, 0.5))
 		add_child(h)
@@ -74,8 +76,11 @@ func run(delta: float) -> void:
 		_swing(false)
 
 func follow(delta: float) -> void:
+	var mine := handles.any(func(h: Handle) -> bool: return is_instance_valid(h.holder))
+	_alone = _alone + delta if mine and strain < 0.2 and not is_open and Pair.players().size() > 1 else 0.0
 	for h in handles:
 		h.enabled = not is_open
+		h.waiting = "Pull one handle each" if _alone > 0.8 else ""
 		if is_instance_valid(h.holder) and h.holder.controlled and not is_open:
 			Settings.rumble(0.15 + strain * 0.5, strain * 0.3, 0.1)
 	_slide = move_toward(_slide, 1.0 if is_open else 0.0, delta / 0.9)

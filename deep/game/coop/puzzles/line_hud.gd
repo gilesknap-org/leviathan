@@ -70,12 +70,14 @@ func _gauge(centre: Vector2) -> void:
 	var line := tool.line()
 	if not is_instance_valid(line):
 		return
-	var s := _face.size.y / 1080.0
-	var at := centre + Vector2(-128, 0) * s
+	# Read from a sofa as well as from a desk.
+	var s := _face.size.y / 1080.0 * 1.4
+	var at := centre + Vector2(-115, 0) * s
 	var r := 25.0 * s
 	var out := clampf((line.length if line.locked else line.used) / CoopLine.DRUM, 0.0, 1.0)
-	var pale := Color(Look.BONE, 0.75 * _shown)
-	_face.draw_arc(at, r, 0, TAU, 40, Color(Look.INK, 0.45 * _shown), 7 * s, true)
+	var pale := Color(Look.BONE, 0.9 * _shown)
+	# Dark behind it, or pale ink is lost on a wall the lamp is shining on.
+	_face.draw_circle(at, r + 4 * s, Color(Look.INK, 0.55 * _shown), true, -1.0, true)
 	_face.draw_arc(at, r, -PI * 0.5, -PI * 0.5 + TAU * out, 40, pale, 2.5 * s, true)
 	var pull := clampf(tool.tension / 2.0, 0.0, 1.0)
 	if pull > 0.04:
@@ -96,9 +98,10 @@ func _boot(at: Vector2, s: float, ink: Color, planted: bool) -> void:
 	var shape := PackedVector2Array([Vector2(-5, -11), Vector2(2, -11), Vector2(2, -1), Vector2(11, 2), Vector2(11, 6), Vector2(-5, 6)])
 	for i in shape.size():
 		shape[i] = at + shape[i] * s
+	_face.draw_circle(at + Vector2(3, -1) * s, 16 * s, Color(Look.INK, 0.45 * _shown), true, -1.0, true)
 	if planted:
 		_face.draw_colored_polygon(shape, Color(ink, _shown))
 		_face.draw_line(at + Vector2(-8, 9) * s, at + Vector2(14, 9) * s, Color(ink, _shown), 2 * s)
 	else:
 		shape.append(shape[0])
-		_face.draw_polyline(shape, Color(Look.DIM, 0.7 * _shown), 1.5 * s, true)
+		_face.draw_polyline(shape, Color(Look.BONE, 0.6 * _shown), 1.5 * s, true)

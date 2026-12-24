@@ -153,7 +153,7 @@ func follow(delta: float) -> void:
 		_rims[i].rotation.z = lerp_angle(_rims[i].rotation.z, PI * 0.5 if on else 0.0, 1.0 - exp(-6.0 * delta))
 		_rims[i].position.z = lerpf(_rims[i].position.z, 0.22 if on else 0.05, 1.0 - exp(-6.0 * delta))
 		_wheels[i].enabled = sealed and not is_routed and not dumping
-		_wheels[i].verb = "shut this wheel" if on else "open this wheel"
+		_wheels[i].verb = "to shut this valve" if on else "to open this valve"
 		# Waist deep, everything is slower.
 		_wheels[i].hold_time = 0.7 if water < 0.8 else 1.5
 	for i in _needles.size():
@@ -182,8 +182,8 @@ func _furnish() -> void:
 		_wheels.append(use)
 	_papers = Build.joint(self, "Papers", Vector3(-half + 0.1, 1.7, -length * 0.5), Vector3(0, 90, 0))
 	# Drain, five metres from the cards.
-	_drain = _handle("Drain", "work the drain", Vector3(-half + 0.5, 1.1, -length + 0.8), 90.0)
-	_turns = [_handle("Up", "open the main", Vector3(-1.4, 1.2, -length + 0.5), 0.0), _handle("Down", "close the main", Vector3(-2.6, 1.2, -length + 0.5), 0.0)]
+	_drain = _handle("Drain", "to drain the room", Vector3(-half + 0.5, 1.1, -length + 0.8), 90.0)
+	_turns = [_handle("Up", "to open the main valve", Vector3(-1.4, 1.2, -length + 0.5), 0.0), _handle("Down", "to shut the main valve", Vector3(-2.6, 1.2, -length + 0.5), 0.0)]
 	_main_wheel = CoopKit.wheel(self, Vector3(-2.0, 1.75, -length + 0.4), 0.4, 6)
 	for i in 4:
 		_needles.append(CoopKit.dial(self, Vector3(-half + 0.1, 2.2, -length + 2.6 + i * 0.6), 90.0, 0.22))

@@ -14,6 +14,8 @@ func _build() -> void:
 	menu.add_child(button("Resume", close))
 	menu.add_child(button("Journal", func() -> void: push(JournalScreen.new())))
 	menu.add_child(button("Settings", func() -> void: push(SettingsScreen.new())))
+	if ToolsScreen.wanted():
+		menu.add_child(button("Two-player tools", func() -> void: push(ToolsScreen.new())))
 	if Coop.active:
 		CoopScreen.add_to_pause(self, menu)
 	if Coop.host:
