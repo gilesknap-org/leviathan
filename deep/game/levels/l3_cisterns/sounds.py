@@ -91,6 +91,11 @@ def main():
     for _ in range(900):
         i = int(rng.uniform(0, s - 0.1) * SR); p = t(0.03); x[i:i + len(p)] += band(noise(0.03), 300, 2600, 1) * np.exp(-p * 150) * rng.uniform(0.2, 1.6)
     save("stampede", seamless(x), 0.6)
+    # She breathes out. A long hush drawn in first, then all the air in the place at once
+    s = 13.0; q = t(s); drawn = np.exp(-((q - 1.7) / .75) ** 2) * .22; out = np.clip((q - 3.2) / 3.0, 0, 1) ** 1.6 * np.clip((s - q) / 2.5, 0, 1)
+    x = band(noise(s), 500, 2600) * drawn + band(noise(s), 45, 700) * out * slow(s, 3, .7, 1.0) * 1.2 + .30 * band(noise(s), 900, 5000) * out ** 2 * slow(s, 5, .4, 1.0)
+    f = 46 + 26 * np.clip((q - 3.2) / 4, 0, 1); ph = 2 * np.pi * np.cumsum(f) / SR; x += (np.sin(ph) + .5 * np.sin(2.01 * ph) + .3 * np.sin(3.02 * ph)) * out * slow(s, 2, .5, 1.0) * .28
+    save("breath_out", room(fade(x, .2, 1.0), 3.0, .3)[:int(s * SR)], 0.85)
 
 
 main()

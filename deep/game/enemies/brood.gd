@@ -18,7 +18,7 @@ func _configure() -> void:
 	voice_carry = 1.6
 	id = &"brood"
 	title = "The Brood Mother"
-	max_health = 2600.0
+	max_health = 1500.0
 	walk_speed = 0.0
 	run_speed = 0.0
 	turn_speed = 62.0
@@ -31,12 +31,12 @@ func _configure() -> void:
 	senses.sight = 90.0
 	senses.angle = 360.0
 	senses.memory = 600.0
-	breakable_parts = {&"sac_1": 90.0, &"sac_2": 90.0, &"sac_3": 90.0, &"sac_4": 90.0}
+	breakable_parts = {&"sac_1": 48.0, &"sac_2": 48.0, &"sac_3": 48.0, &"sac_4": 48.0}
 	_sweep = Attack.make({clip = &"attack_a", damage = 28.0, far = 7.5, reach = 8.5, arc = 130.0, windup = 1.0, recovery = 0.7, cooldown = 1.5, force = 13.0, height = 0.9,
 		tracking = 0.5, needs_token = false, sound = &"brood_sweep_tell", weight = 2.0})
-	_slam = Attack.make({clip = &"attack_b", damage = 42.0, far = 10.0, reach = 10.5, arc = 24.0, windup = 1.2, recovery = 1.0, cooldown = 2.6, force = 12.0, height = 3.0,
+	_slam = Attack.make({clip = &"attack_b", damage = 36.0, far = 10.0, reach = 10.5, arc = 24.0, windup = 1.2, recovery = 1.0, cooldown = 2.6, force = 12.0, height = 3.0,
 		tracking = 0.62, needs_token = false, sound = &"brood_slam_tell", weight = 2.0})
-	_spew = Attack.make({clip = &"spit", damage = 15.0, near = 6.0, far = 40.0, windup = 1.15, active = 0.0, recovery = 0.7, cooldown = 4.0, tracking = 1.0,
+	_spew = Attack.make({clip = &"spit", damage = 12.0, near = 6.0, far = 40.0, windup = 1.15, active = 0.0, recovery = 0.7, cooldown = 4.6, tracking = 1.0,
 		needs_token = false, sound = &"brood_spew_tell"})
 	attacks = [_sweep, _slam]
 

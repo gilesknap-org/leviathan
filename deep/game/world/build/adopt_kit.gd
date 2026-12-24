@@ -18,7 +18,7 @@ const TABLE := {
 	"wall_window": {from = "wall_window", place = "wall", themes = true},
 	"wall_broken": {from = "wall_breached", place = "wall", themes = true},
 	"wall_crawl": {from = "wall_vent", place = "wall", themes = true, parts = {"grille": ""}},
-	"corner": {from = "wall_corner", place = "corner"},
+	"corner": {from = "wall_corner", place = "corner"}, "corner_upper": {from = "wall_corner_upper", place = "corner"},
 	"floor_plate": {from = "floor_plate"}, "floor_concrete": {from = "floor_concrete"}, "floor_grate": {from = "floor_grating"}, "floor_edge": {from = "floor_edge"},
 	"ceil_panel": {from = "ceiling_plain", place = "ceiling"}, "ceil_beam": {from = "ceiling_plain", place = "ceiling"}, "ceil_pipe": {from = "ceiling_open", place = "ceiling"},
 	"ceil_light": {from = "ceiling_light", place = "ceiling", parts = {"tube": "ceil_light_tube"}},
@@ -74,7 +74,11 @@ func _init() -> void:
 		if not ResourceLoader.exists(path):
 			push_warning("no model " + path)
 			continue
-		var top := (load(path) as PackedScene).instantiate()
+		var scene := load(path) as PackedScene
+		if scene == null:
+			push_error("%s is not imported yet: run.sh import first" % path)
+			continue
+		var top := scene.instantiate()
 		var parts: Dictionary = row.get("parts", {})
 		for node: String in parts:
 			if parts[node]:

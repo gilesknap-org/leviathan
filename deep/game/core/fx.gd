@@ -116,6 +116,14 @@ func burst(kind: StringName, at: Vector3, direction := Vector3.UP, size := 1.0) 
 	free.global_transform = Transform3D(_facing(direction), at).scaled_local(Vector3.ONE * size)
 	free.restart()
 
+## Emit one of everything, too small to see. See Warmup.
+func warm(at: Vector3) -> void:
+	for kind: StringName in ParticleKit.KINDS:
+		burst(kind, at, Vector3.UP, 0.01)
+	for kind: StringName in [&"blood", &"ichor", &"acid", &"scorch", &"hole_metal", &"hole_stone"]:
+		decal(kind, at, Vector3.UP, 0.01)
+	tracer(at, at + Vector3.UP * 2.0, Color("ffc56a"), 240.0, 0.001)
+
 func flash(at: Vector3, color: Color, energy: float, reach: float, time: float) -> void:
 	if _off:
 		return

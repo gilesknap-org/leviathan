@@ -1,4 +1,48 @@
 {
+ "amber_tank": {
+  "use": "Tapped collection tank, 1.9 m: glass cylinder of amber in a steel cradle, fed by a hose spiked into the living wall.",
+  "size": [
+   2.16,
+   2.1,
+   1.01
+  ],
+  "tris": 2522,
+  "materials": [
+   "mat_amber",
+   "mat_brass",
+   "mat_emissive_red",
+   "mat_glass",
+   "mat_hazard",
+   "mat_rubber",
+   "mat_steel_bare",
+   "mat_steel_painted_cream",
+   "mat_steel_painted_grey",
+   "mat_steel_painted_red",
+   "mat_steel_painted_teal",
+   "mat_steel_tread",
+   "own_dials"
+  ],
+  "origin": "floor centre",
+  "sockets": "node `amber` is the liquid (scale Y to drain it, its origin is at the bottom); marker `light`; the hose ends in a spike at 1.3 m to the right: marker `spike`",
+  "yaw": 30,
+  "min": [
+   -0.49,
+   0.0,
+   -0.52
+  ],
+  "max": [
+   1.67,
+   2.1,
+   0.49
+  ],
+  "nodes": [
+   "amber_tank",
+   "glass",
+   "amber",
+   "light",
+   "spike"
+  ]
+ },
  "ammo_box": {
   "use": "Small red-banded steel box with a hinged lid (node `lid`, hinge at the back). For ammunition or upgrades.",
   "size": [
@@ -311,6 +355,38 @@
   ],
   "nodes": [
    "cable_bundle"
+  ]
+ },
+ "cable_clamp": {
+  "use": "Three power cables under a steel clamp, bolted into living flesh, which has swollen round the bolts.",
+  "size": [
+   1.51,
+   1.19,
+   0.23
+  ],
+  "tris": 708,
+  "materials": [
+   "mat_flesh_infected",
+   "mat_hazard",
+   "mat_rubber",
+   "mat_rust",
+   "mat_steel_bare"
+  ],
+  "origin": "centre, on the wall; cables run along X",
+  "sockets": "cable ends at x = -0.75 and 0.75: y = 0.13, 0, -0.13, 0.13 m out. Line them up every 1.5 m",
+  "yaw": 30,
+  "min": [
+   -0.75,
+   -0.58,
+   -0.2
+  ],
+  "max": [
+   0.75,
+   0.62,
+   0.03
+  ],
+  "nodes": [
+   "cable_clamp"
   ]
  },
  "cable_reel": {
@@ -634,6 +710,134 @@
    "desk"
   ]
  },
+ "drift_chart": {
+  "use": "Her chart of drift, 1.8 x 1.2 m, painted canvas on a pole: a track along the coast with a small moon at every night's rest.",
+  "size": [
+   1.92,
+   1.42,
+   0.05
+  ],
+  "tris": 494,
+  "materials": [
+   "mat_brass",
+   "mat_home",
+   "own_vance_chart"
+  ],
+  "origin": "centre of the top edge, back at z = 0; hangs 1.2 m",
+  "sockets": "",
+  "yaw": 28,
+  "min": [
+   -0.96,
+   -1.21,
+   -0.05
+  ],
+  "max": [
+   0.96,
+   0.21,
+   0.0
+  ],
+  "nodes": [
+   "drift_chart"
+  ]
+ },
+ "drill_pipe": {
+  "use": "One length of Halden's drill string. Runs through walls that did not ask for it.",
+  "size": [
+   0.34,
+   4.0,
+   0.34
+  ],
+  "tris": 232,
+  "materials": [
+   "mat_hazard",
+   "mat_rubber",
+   "mat_rust",
+   "mat_steel_bare"
+  ],
+  "origin": "lower end, on its axis; runs up +Y",
+  "sockets": "4 m long, 0.28 m thick: ends meet, stack them; rotate to run it any way",
+  "yaw": 28,
+  "min": [
+   -0.17,
+   0.0,
+   -0.17
+  ],
+  "max": [
+   0.17,
+   4.0,
+   0.17
+  ],
+  "nodes": [
+   "drill_pipe"
+  ]
+ },
+ "drill_pipe_stack": {
+  "use": "Seven lengths of drill pipe chained on timbers, 4 m long.",
+  "size": [
+   1.38,
+   0.75,
+   4.1
+  ],
+  "tris": 1782,
+  "materials": [
+   "mat_hazard",
+   "mat_rubber",
+   "mat_rust",
+   "mat_steel_bare",
+   "mat_timber"
+  ],
+  "origin": "floor centre",
+  "sockets": "1.4 x 0.75 x 4 m. Cover",
+  "yaw": 30,
+  "min": [
+   -0.69,
+   0.0,
+   -2.05
+  ],
+  "max": [
+   0.69,
+   0.75,
+   2.05
+  ],
+  "nodes": [
+   "drill_pipe_stack"
+  ]
+ },
+ "drill_pipe_wound": {
+  "use": "Drill pipe driven through a wall of flesh: the skin has swollen shut on it and is weeping.",
+  "size": [
+   2.08,
+   2.24,
+   2.3
+  ],
+  "tris": 1180,
+  "materials": [
+   "mat_amber",
+   "mat_flesh_infected",
+   "mat_hazard",
+   "mat_rubber",
+   "mat_rust",
+   "mat_steel_bare"
+  ],
+  "origin": "on the wall, where the pipe goes in",
+  "sockets": "the free end matches drill_pipe: marker `end`, 1.6 m out. Node `amber` weeps",
+  "yaw": 35,
+  "min": [
+   -1.05,
+   -1.25,
+   -1.6
+  ],
+  "max": [
+   1.03,
+   0.98,
+   0.7
+  ],
+  "nodes": [
+   "drill_pipe_wound",
+   "amber",
+   "end"
+  ]
+ },
  "drill_rig": {
   "use": "Crawler drill rig, 1.7 x 2.3 x 5 m: tracks, canopy, boom with a long feed and a three-cone bit. Big, solid cover, and a threat when it starts.",
   "size": [
@@ -797,6 +1001,64 @@
    "blades"
   ]
  },
+ "flashcards": {
+  "use": "Word cards for an echo, dealt on a table: HELLO, PLEASE, and blanks she had not got to.",
+  "size": [
+   0.68,
+   0.01,
+   0.25
+  ],
+  "tris": 60,
+  "materials": [
+   "mat_home",
+   "own_vance_papers"
+  ],
+  "origin": "floor centre",
+  "sockets": "",
+  "yaw": 28,
+  "min": [
+   -0.31,
+   0.0,
+   -0.14
+  ],
+  "max": [
+   0.38,
+   0.01,
+   0.11
+  ],
+  "nodes": [
+   "flashcards"
+  ]
+ },
+ "flashcards_line": {
+  "use": "The same cards pegged along a string: HELLO, PLEASE, blank, blank.",
+  "size": [
+   1.7,
+   0.24,
+   0.03
+  ],
+  "tris": 276,
+  "materials": [
+   "mat_home",
+   "own_vance_papers"
+  ],
+  "origin": "centre of the string, on the wall; 1.7 m between its nails",
+  "sockets": "",
+  "yaw": 28,
+  "min": [
+   -0.85,
+   -0.24,
+   -0.05
+  ],
+  "max": [
+   0.85,
+   0.0,
+   -0.02
+  ],
+  "nodes": [
+   "flashcards_line"
+  ]
+ },
  "floodlight": {
   "use": "Twin work floodlight on a tripod, 1.9 m. Cold, throws a hard beam toward -Z.",
   "size": [
@@ -830,6 +1092,135 @@
    "floodlight",
    "head",
    "lamp",
+   "light"
+  ]
+ },
+ "fork_box": {
+  "use": "Case of eight tuning forks in green felt, 0.42 x 0.26 m. One place is empty.",
+  "size": [
+   0.42,
+   0.31,
+   0.33
+  ],
+  "tris": 1420,
+  "materials": [
+   "mat_brass",
+   "mat_home",
+   "mat_rubber",
+   "mat_steel_bare",
+   "own_vance_papers"
+  ],
+  "origin": "floor centre",
+  "sockets": "",
+  "yaw": 28,
+  "min": [
+   -0.21,
+   0.0,
+   -0.14
+  ],
+  "max": [
+   0.21,
+   0.31,
+   0.19
+  ],
+  "nodes": [
+   "fork_box"
+  ]
+ },
+ "fork_hero": {
+  "use": "The fork: large, blued steel worn bright by one thumb, standing on its resonator box. This is what she leaves you.",
+  "size": [
+   0.12,
+   0.42,
+   0.2
+  ],
+  "tris": 640,
+  "materials": [
+   "mat_brass",
+   "mat_home",
+   "mat_rubber",
+   "mat_steel_bare"
+  ],
+  "origin": "floor centre",
+  "sockets": "node `fork` lifts off; marker `item`",
+  "yaw": 28,
+  "min": [
+   -0.06,
+   -0.01,
+   -0.1
+  ],
+  "max": [
+   0.06,
+   0.41,
+   0.1
+  ],
+  "nodes": [
+   "fork_hero",
+   "fork",
+   "item"
+  ]
+ },
+ "frond_glow": {
+  "use": "Clump of light-shedding fronds, 1 m high and 1.8 m across. For banks and ledges.",
+  "size": [
+   1.82,
+   0.8,
+   1.79
+  ],
+  "tris": 1196,
+  "materials": [
+   "mat_cartilage",
+   "mat_membrane",
+   "mat_thread_glow"
+  ],
+  "origin": "on the surface it grows from",
+  "sockets": "node `glow` (leaf tips); marker `light`; no collision",
+  "yaw": 28,
+  "min": [
+   -0.88,
+   -0.06,
+   -0.89
+  ],
+  "max": [
+   0.94,
+   0.74,
+   0.9
+  ],
+  "nodes": [
+   "frond_glow",
+   "glow",
+   "light"
+  ]
+ },
+ "frond_tall": {
+  "use": "Three great fronds, 2.6 m high, that lean over a path like street lamps.",
+  "size": [
+   3.16,
+   1.79,
+   4.01
+  ],
+  "tris": 800,
+  "materials": [
+   "mat_cartilage",
+   "mat_membrane",
+   "mat_thread_glow"
+  ],
+  "origin": "on the surface it grows from",
+  "sockets": "node `glow` (leaf tips); marker `light`; no collision",
+  "yaw": 28,
+  "min": [
+   -1.65,
+   -0.12,
+   -2.39
+  ],
+  "max": [
+   1.51,
+   1.67,
+   1.62
+  ],
+  "nodes": [
+   "frond_tall",
+   "glow",
    "light"
   ]
  },
@@ -1027,6 +1418,36 @@
    "beads"
   ]
  },
+ "growth_stump": {
+  "use": "A pillar of the living stone, sheared off at 0.6 m: hundreds of growth rings, one of them scarred. 2.4 m across. Count them and you know how old it is.",
+  "size": [
+   3.45,
+   0.68,
+   3.33
+  ],
+  "tris": 836,
+  "materials": [
+   "mat_cartilage",
+   "own_growth_rings"
+  ],
+  "origin": "floor centre",
+  "sockets": "marker `item` in the middle of the cut",
+  "yaw": 15,
+  "min": [
+   -1.61,
+   -0.03,
+   -1.66
+  ],
+  "max": [
+   1.85,
+   0.65,
+   1.67
+  ],
+  "nodes": [
+   "growth_stump",
+   "item"
+  ]
+ },
  "growth_web": {
   "use": "Curtain of sinew strung across an opening, with amber nodes. A soft barrier you can see through. Has collision.",
   "size": [
@@ -1055,6 +1476,301 @@
   "nodes": [
    "growth_web",
    "beads"
+  ]
+ },
+ "hanging_sac": {
+  "use": "Lamp of the living interior: a clear sac with a blue heart, 1.6 m long.",
+  "size": [
+   0.83,
+   1.42,
+   0.85
+  ],
+  "tris": 376,
+  "materials": [
+   "mat_flesh_healthy",
+   "mat_membrane",
+   "mat_thread_glow"
+  ],
+  "origin": "at the ceiling; hangs down",
+  "sockets": "node `lamp` is the lit heart; marker `light`. Healing: swap the sick one for the well one, or lerp `lamp` emission from amber to blue",
+  "yaw": 25,
+  "min": [
+   -0.42,
+   -1.42,
+   -0.42
+  ],
+  "max": [
+   0.41,
+   0.0,
+   0.43
+  ],
+  "nodes": [
+   "hanging_sac",
+   "lamp",
+   "light"
+  ]
+ },
+ "hanging_sac_infected": {
+  "use": "The same lamp, sick: amber in it, crust on it.",
+  "size": [
+   0.86,
+   1.45,
+   0.85
+  ],
+  "tris": 565,
+  "materials": [
+   "mat_amber",
+   "mat_flesh_healthy",
+   "mat_flesh_infected",
+   "mat_membrane"
+  ],
+  "origin": "at the ceiling; hangs down",
+  "sockets": "node `lamp` is the lit heart; marker `light`. Healing: swap the sick one for the well one, or lerp `lamp` emission from amber to blue",
+  "yaw": 25,
+  "min": [
+   -0.45,
+   -1.45,
+   -0.42
+  ],
+  "max": [
+   0.41,
+   0.0,
+   0.43
+  ],
+  "nodes": [
+   "hanging_sac_infected",
+   "lamp",
+   "light"
+  ]
+ },
+ "hanging_sacs": {
+  "use": "Bunch of four lamps of different sizes, 2.6 m deep.",
+  "size": [
+   1.86,
+   2.47,
+   1.51
+  ],
+  "tris": 1532,
+  "materials": [
+   "mat_flesh_healthy",
+   "mat_membrane",
+   "mat_thread_glow"
+  ],
+  "origin": "at the ceiling; hangs down",
+  "sockets": "node `lamp` is the lit heart; marker `light`. Healing: swap the sick one for the well one, or lerp `lamp` emission from amber to blue",
+  "yaw": 25,
+  "min": [
+   -0.9,
+   -2.26,
+   -0.7
+  ],
+  "max": [
+   0.96,
+   0.21,
+   0.8
+  ],
+  "nodes": [
+   "hanging_sacs",
+   "lamp",
+   "light"
+  ]
+ },
+ "infected_node": {
+  "use": "The infected organ: a swollen, purple-black heart 2.8 m high, split over burning amber, corded to floor and ceiling. Burn it out.",
+  "size": [
+   3.63,
+   4.13,
+   3.76
+  ],
+  "tris": 8118,
+  "materials": [
+   "mat_amber",
+   "mat_flesh_infected"
+  ],
+  "origin": "floor centre; 3.4 m of roots around it",
+  "sockets": "same footprint as its other two states: swap them. Marker `light`; marker `heart` to aim at. Node `core` is the amber inside: pulse its emission; node `boils` can burst (hide it)",
+  "yaw": 20,
+  "min": [
+   -1.78,
+   -0.07,
+   -1.85
+  ],
+  "max": [
+   1.86,
+   4.05,
+   1.91
+  ],
+  "nodes": [
+   "infected_node",
+   "core",
+   "boils",
+   "light",
+   "heart"
+  ]
+ },
+ "infected_node_burnt": {
+  "use": "The node just after: slumped, charred to a husk, embers in the cracks.",
+  "size": [
+   3.34,
+   2.15,
+   3.57
+  ],
+  "tris": 5572,
+  "materials": [
+   "mat_emissive_red",
+   "mat_rock"
+  ],
+  "origin": "floor centre; 3.4 m of roots around it",
+  "sockets": "same footprint as its other two states: swap them. Marker `light`; marker `heart` to aim at. Node `embers`: fade its emission out over a minute, then hide it",
+  "yaw": 20,
+  "min": [
+   -1.52,
+   -0.05,
+   -1.96
+  ],
+  "max": [
+   1.83,
+   2.1,
+   1.61
+  ],
+  "nodes": [
+   "infected_node_burnt",
+   "embers",
+   "light",
+   "heart"
+  ]
+ },
+ "infected_node_healed": {
+  "use": "The organ well again: rose and ivory, its wounds closed to pale scars, blue threads alight. It is rather beautiful.",
+  "size": [
+   3.41,
+   4.13,
+   3.48
+  ],
+  "tris": 6998,
+  "materials": [
+   "mat_cartilage",
+   "mat_flesh_healthy",
+   "mat_thread_glow"
+  ],
+  "origin": "floor centre; 3.4 m of roots around it",
+  "sockets": "same footprint as its other two states: swap them. Marker `light`; marker `heart` to aim at. Node `glow` is the blue light under the skin; blend shape `breath` on every node",
+  "yaw": 20,
+  "min": [
+   -1.67,
+   -0.07,
+   -1.57
+  ],
+  "max": [
+   1.74,
+   4.05,
+   1.91
+  ],
+  "nodes": [
+   "infected_node_healed",
+   "scars",
+   "glow",
+   "light",
+   "heart"
+  ]
+ },
+ "jar_glow": {
+  "use": "Specimen jar with a live glowing thread. Use one instead of a lamp.",
+  "size": [
+   0.12,
+   0.18,
+   0.12
+  ],
+  "tris": 412,
+  "materials": [
+   "mat_brass",
+   "mat_glass",
+   "mat_thread_glow",
+   "own_vance_papers"
+  ],
+  "origin": "floor centre",
+  "sockets": "node `glow`; marker `light`",
+  "yaw": 28,
+  "min": [
+   -0.06,
+   0.0,
+   -0.06
+  ],
+  "max": [
+   0.06,
+   0.18,
+   0.06
+  ],
+  "nodes": [
+   "jar_glow",
+   "glow",
+   "light"
+  ]
+ },
+ "jar_specimen": {
+  "use": "Specimen jar with a coiled shell.",
+  "size": [
+   0.1,
+   0.15,
+   0.1
+  ],
+  "tris": 494,
+  "materials": [
+   "mat_bone",
+   "mat_brass",
+   "mat_glass",
+   "own_vance_papers"
+  ],
+  "origin": "floor centre",
+  "sockets": "",
+  "yaw": 28,
+  "min": [
+   -0.05,
+   0.0,
+   -0.05
+  ],
+  "max": [
+   0.05,
+   0.15,
+   0.05
+  ],
+  "nodes": [
+   "jar_specimen"
+  ]
+ },
+ "jars_shelf": {
+  "use": "Plank shelf on rope with seven jars, three of them alight. 1.1 m wide.",
+  "size": [
+   1.1,
+   0.56,
+   0.2
+  ],
+  "tris": 2504,
+  "materials": [
+   "mat_bone",
+   "mat_brass",
+   "mat_glass",
+   "mat_home",
+   "mat_thread_glow",
+   "own_vance_papers"
+  ],
+  "origin": "centre of the back, on the wall, at the shelf board",
+  "sockets": "node `glow`; marker `light`",
+  "yaw": 28,
+  "min": [
+   -0.55,
+   -0.05,
+   -0.21
+  ],
+  "max": [
+   0.55,
+   0.51,
+   -0.01
+  ],
+  "nodes": [
+   "jars_shelf",
+   "glow",
+   "light"
   ]
  },
  "lamp_cage": {
@@ -1220,6 +1936,68 @@
    "light"
   ]
  },
+ "lily_pad_large": {
+  "use": "Floating pad, 4 m across. Bears a fight.",
+  "size": [
+   4.04,
+   1.83,
+   3.95
+  ],
+  "tris": 1764,
+  "materials": [
+   "mat_cartilage",
+   "mat_thread_glow"
+  ],
+  "origin": "centre, at the water line; the top is 0.05 m up",
+  "sockets": "node `glow` (veins); marker `light`; collision is a flat disc you can stand on. Its stalk goes down 1.6 m",
+  "yaw": 20,
+  "min": [
+   -2.04,
+   -1.61,
+   -2.07
+  ],
+  "max": [
+   1.99,
+   0.22,
+   1.88
+  ],
+  "nodes": [
+   "lily_pad_large",
+   "glow",
+   "light"
+  ]
+ },
+ "lily_pad_small": {
+  "use": "Floating pad, 2 m across, its veins alight. A stepping stone; let it dip as the player lands.",
+  "size": [
+   2.01,
+   1.81,
+   2.02
+  ],
+  "tris": 1252,
+  "materials": [
+   "mat_cartilage",
+   "mat_thread_glow"
+  ],
+  "origin": "centre, at the water line; the top is 0.05 m up",
+  "sockets": "node `glow` (veins); marker `light`; collision is a flat disc you can stand on. Its stalk goes down 1.6 m",
+  "yaw": 20,
+  "min": [
+   -0.95,
+   -1.61,
+   -1.01
+  ],
+  "max": [
+   1.06,
+   0.2,
+   1.01
+  ],
+  "nodes": [
+   "lily_pad_small",
+   "glow",
+   "light"
+  ]
+ },
  "locker_closed": {
   "use": "Bank of three shut steel lockers, 1.2 x 1.8 m.",
   "size": [
@@ -1321,6 +2099,66 @@
    "medicine_cabinet",
    "door",
    "item"
+  ]
+ },
+ "membrane_curtain": {
+  "use": "Veil of living skin, torn through, with vessels running down it.",
+  "size": [
+   3.12,
+   3.51,
+   0.35
+  ],
+  "tris": 1764,
+  "materials": [
+   "mat_flesh_healthy",
+   "mat_membrane"
+  ],
+  "origin": "middle of the top edge, at the ceiling; hangs 3.3 m",
+  "sockets": "no collision: push through it. 3 m wide",
+  "yaw": 25,
+  "min": [
+   -1.56,
+   -3.42,
+   -0.18
+  ],
+  "max": [
+   1.56,
+   0.09,
+   0.17
+  ],
+  "nodes": [
+   "membrane_curtain"
+  ]
+ },
+ "microscope": {
+  "use": "Brass and black field microscope, 0.34 m.",
+  "size": [
+   0.14,
+   0.38,
+   0.21
+  ],
+  "tris": 1142,
+  "materials": [
+   "mat_brass",
+   "mat_glass",
+   "mat_rubber",
+   "mat_steel_bare"
+  ],
+  "origin": "floor centre",
+  "sockets": "",
+  "yaw": 28,
+  "min": [
+   -0.07,
+   0.0,
+   -0.12
+  ],
+  "max": [
+   0.07,
+   0.38,
+   0.09
+  ],
+  "nodes": [
+   "microscope"
   ]
  },
  "minecart": {
@@ -1453,6 +2291,35 @@
    "screens"
   ]
  },
+ "mug": {
+  "use": "Blue enamel mug, tea gone cold.",
+  "size": [
+   0.09,
+   0.09,
+   0.08
+  ],
+  "tris": 210,
+  "materials": [
+   "mat_home",
+   "mat_rust"
+  ],
+  "origin": "floor centre",
+  "sockets": "",
+  "yaw": 28,
+  "min": [
+   -0.04,
+   0.0,
+   -0.04
+  ],
+  "max": [
+   0.06,
+   0.09,
+   0.04
+  ],
+  "nodes": [
+   "mug"
+  ]
+ },
  "notice_geothermal": {
   "use": "Typed survey notice: the walls are warm, that is ordinary, please do not listen to them. Level 1 clue.",
   "size": [
@@ -1537,6 +2404,36 @@
   ],
   "nodes": [
    "pallet"
+  ]
+ },
+ "photo_frame": {
+  "use": "Two people and a boat on a beach, in a small brass frame.",
+  "size": [
+   0.19,
+   0.15,
+   0.1
+  ],
+  "tris": 202,
+  "materials": [
+   "mat_brass",
+   "mat_home",
+   "own_vance_papers"
+  ],
+  "origin": "floor centre",
+  "sockets": "",
+  "yaw": 28,
+  "min": [
+   -0.09,
+   -0.0,
+   -0.02
+  ],
+  "max": [
+   0.09,
+   0.14,
+   0.08
+  ],
+  "nodes": [
+   "photo_frame"
   ]
  },
  "pipe_bend": {
@@ -1716,6 +2613,39 @@
   "nodes": [
    "pipe_valve",
    "wheel"
+  ]
+ },
+ "plant_pots": {
+  "use": "A tray of seedlings and grown plants under a lamp on a bent pipe, 1.2 m wide. She kept them going; somebody still does.",
+  "size": [
+   1.29,
+   1.03,
+   0.52
+  ],
+  "tris": 2782,
+  "materials": [
+   "mat_brass",
+   "mat_emissive_warm",
+   "mat_home",
+   "mat_timber"
+  ],
+  "origin": "floor centre",
+  "sockets": "node `lamp` is the lit strip; marker `light`",
+  "yaw": 28,
+  "min": [
+   -0.63,
+   0.0,
+   -0.27
+  ],
+  "max": [
+   0.65,
+   1.03,
+   0.25
+  ],
+  "nodes": [
+   "plant_pots",
+   "lamp",
+   "light"
   ]
  },
  "poster_deeper_together": {
@@ -1950,6 +2880,36 @@
    "poster_warm_walls"
   ]
  },
+ "pressed_plants": {
+  "use": "Three pressed plants on a cork board, 0.95 x 0.55 m, labelled by hand.",
+  "size": [
+   0.98,
+   0.57,
+   0.03
+  ],
+  "tris": 436,
+  "materials": [
+   "mat_home",
+   "mat_steel_painted_red",
+   "own_vance_papers"
+  ],
+  "origin": "centre of the back, on the wall",
+  "sockets": "",
+  "yaw": 28,
+  "min": [
+   -0.49,
+   -0.29,
+   -0.03
+  ],
+  "max": [
+   0.49,
+   0.29,
+   -0.0
+  ],
+  "nodes": [
+   "pressed_plants"
+  ]
+ },
  "pump": {
   "use": "Pump, 3.4 x 2.6 x 1.5 m: finned motor, guarded coupling, volute casing. The company's pride. Use several in the pump hall.",
   "size": [
@@ -2173,6 +3133,35 @@
    "rib_straight"
   ]
  },
+ "rope_ladder": {
+  "use": "Rope ladder, 4 m, with wooden rungs.",
+  "size": [
+   0.52,
+   4.04,
+   0.4
+  ],
+  "tris": 1564,
+  "materials": [
+   "mat_home",
+   "mat_timber"
+  ],
+  "origin": "top edge, hangs down 4 m; rungs along X",
+  "sockets": "hang from a ledge; 13 rungs, 0.3 m apart",
+  "yaw": 28,
+  "min": [
+   -0.26,
+   -4.0,
+   -0.04
+  ],
+  "max": [
+   0.26,
+   0.04,
+   0.35
+  ],
+  "nodes": [
+   "rope_ladder"
+  ]
+ },
  "sandbags": {
   "use": "Sandbag wall, 1.8 m long, waist high, straight. Cover to crouch behind.",
   "size": [
@@ -2199,6 +3188,66 @@
   ],
   "nodes": [
    "sandbags"
+  ]
+ },
+ "shell_cluster": {
+  "use": "Knot of coiled shells, limpets and barnacles, 0.6 m across. She had one in a jar.",
+  "size": [
+   0.59,
+   0.2,
+   0.64
+  ],
+  "tris": 1076,
+  "materials": [
+   "mat_bone",
+   "mat_cartilage",
+   "mat_rock"
+  ],
+  "origin": "on the surface, +Y out of it; tilt freely onto walls",
+  "sockets": "",
+  "yaw": 28,
+  "min": [
+   -0.3,
+   -0.01,
+   -0.32
+  ],
+  "max": [
+   0.29,
+   0.18,
+   0.32
+  ],
+  "nodes": [
+   "shell_cluster"
+  ]
+ },
+ "shell_cluster_large": {
+  "use": "Shell bank, 1.6 m across.",
+  "size": [
+   1.56,
+   0.49,
+   1.65
+  ],
+  "tris": 2002,
+  "materials": [
+   "mat_bone",
+   "mat_cartilage",
+   "mat_rock"
+  ],
+  "origin": "on the surface, +Y out of it; tilt freely onto walls",
+  "sockets": "",
+  "yaw": 28,
+  "min": [
+   -0.81,
+   -0.01,
+   -0.78
+  ],
+  "max": [
+   0.75,
+   0.48,
+   0.86
+  ],
+  "nodes": [
+   "shell_cluster_large"
   ]
  },
  "sign_arrow": {
@@ -2402,6 +3451,138 @@
   ],
   "nodes": [
    "sign_pressure"
+  ]
+ },
+ "sign_stake_bucket": {
+  "use": "Halden's cheerful sign on a stake, driven into flesh: \"Amber is money. Mind the drips.\". 1.35 m.",
+  "size": [
+   0.58,
+   1.39,
+   0.43
+  ],
+  "tris": 498,
+  "materials": [
+   "mat_flesh_infected",
+   "mat_hazard",
+   "mat_steel_bare",
+   "mat_steel_painted_cream",
+   "mat_timber",
+   "own_stake_bucket"
+  ],
+  "origin": "floor centre, faces -Z",
+  "sockets": "",
+  "yaw": 20,
+  "min": [
+   -0.35,
+   -0.03,
+   -0.21
+  ],
+  "max": [
+   0.23,
+   1.36,
+   0.21
+  ],
+  "nodes": [
+   "sign_stake_bucket"
+  ]
+ },
+ "sign_stake_progress": {
+  "use": "Halden's cheerful sign on a stake, driven into flesh: \"Pardon our progress. Tomorrow comes through here\". 1.35 m.",
+  "size": [
+   0.58,
+   1.39,
+   0.43
+  ],
+  "tris": 498,
+  "materials": [
+   "mat_flesh_infected",
+   "mat_hazard",
+   "mat_steel_bare",
+   "mat_steel_painted_cream",
+   "mat_timber",
+   "own_stake_progress"
+  ],
+  "origin": "floor centre, faces -Z",
+  "sockets": "",
+  "yaw": 20,
+  "min": [
+   -0.21,
+   -0.03,
+   -0.21
+  ],
+  "max": [
+   0.37,
+   1.36,
+   0.21
+  ],
+  "nodes": [
+   "sign_stake_progress"
+  ]
+ },
+ "sign_stake_smile": {
+  "use": "Halden's cheerful sign on a stake, driven into flesh: \"You are now 4 km deep. Smile! It suits you.\". 1.35 m.",
+  "size": [
+   0.65,
+   1.41,
+   0.43
+  ],
+  "tris": 498,
+  "materials": [
+   "mat_flesh_infected",
+   "mat_steel_bare",
+   "mat_steel_painted_cream",
+   "mat_steel_painted_teal",
+   "mat_timber",
+   "own_stake_smile"
+  ],
+  "origin": "floor centre, faces -Z",
+  "sockets": "",
+  "yaw": 20,
+  "min": [
+   -0.21,
+   -0.03,
+   -0.21
+  ],
+  "max": [
+   0.44,
+   1.37,
+   0.21
+  ],
+  "nodes": [
+   "sign_stake_smile"
+  ]
+ },
+ "sign_stake_walls": {
+  "use": "Halden's cheerful sign on a stake, driven into flesh: \"Please do not touch the walls. They are drying!\". 1.35 m.",
+  "size": [
+   0.63,
+   1.4,
+   0.43
+  ],
+  "tris": 498,
+  "materials": [
+   "mat_flesh_infected",
+   "mat_steel_bare",
+   "mat_steel_painted_cream",
+   "mat_steel_painted_teal",
+   "mat_timber",
+   "own_stake_walls"
+  ],
+  "origin": "floor centre, faces -Z",
+  "sockets": "",
+  "yaw": 20,
+  "min": [
+   -0.4,
+   -0.03,
+   -0.21
+  ],
+  "max": [
+   0.23,
+   1.37,
+   0.21
+  ],
+  "nodes": [
+   "sign_stake_walls"
   ]
  },
  "sign_station_nine": {
@@ -2636,6 +3817,66 @@
    "sign_wet_floor"
   ]
  },
+ "sketchbook": {
+  "use": "Her sketchbook, open: one of the pale ones, asleep.",
+  "size": [
+   0.42,
+   0.04,
+   0.3
+  ],
+  "tris": 140,
+  "materials": [
+   "mat_hazard",
+   "mat_home",
+   "own_vance_papers"
+  ],
+  "origin": "floor centre",
+  "sockets": "",
+  "yaw": 28,
+  "min": [
+   -0.21,
+   0.0,
+   -0.15
+  ],
+  "max": [
+   0.21,
+   0.04,
+   0.15
+  ],
+  "nodes": [
+   "sketchbook"
+  ]
+ },
+ "string_lights": {
+  "use": "A festoon of twelve warm bulbs. Someone wanted this cave to look like a harbour at Christmas.",
+  "size": [
+   4.0,
+   0.57,
+   0.06
+  ],
+  "tris": 1174,
+  "materials": [
+   "mat_emissive_warm",
+   "mat_rubber"
+  ],
+  "origin": "left end; runs 4 m along +X, sags 0.45 m. Chain them end to end",
+  "sockets": "node `bulbs`; every bulb is one mesh. One light near the middle is enough",
+  "yaw": 28,
+  "min": [
+   -0.0,
+   -0.56,
+   -0.03
+  ],
+  "max": [
+   4.0,
+   0.01,
+   0.03
+  ],
+  "nodes": [
+   "string_lights",
+   "bulbs"
+  ]
+ },
  "survey_post": {
   "use": "Shoreline or pit survey post, 1.25 m: banded stake, brass datum, orange paint ring. Use pairs to show that something has moved.",
   "size": [
@@ -2747,6 +3988,47 @@
    "table_mess"
   ]
  },
+ "tape_recorder": {
+  "use": "Portable reel-to-reel recorder in a leather case, microphone on its lead. Runs a recording.",
+  "size": [
+   0.44,
+   0.14,
+   0.54
+  ],
+  "tris": 1982,
+  "materials": [
+   "mat_brass",
+   "mat_emissive_red",
+   "mat_glass",
+   "mat_home",
+   "mat_rubber",
+   "mat_rust",
+   "mat_steel_bare",
+   "mat_steel_painted_cream",
+   "mat_steel_painted_grey",
+   "mat_steel_painted_red",
+   "own_dials"
+  ],
+  "origin": "floor centre",
+  "sockets": "nodes `reel_l`, `reel_r` spin about Y; node `lamp` is the record light",
+  "yaw": 28,
+  "min": [
+   -0.22,
+   0.0,
+   -0.39
+  ],
+  "max": [
+   0.22,
+   0.15,
+   0.15
+  ],
+  "nodes": [
+   "tape_recorder",
+   "reel_l",
+   "reel_r",
+   "lamp"
+  ]
+ },
  "tarp_covered": {
   "use": "Tarpaulin roped over something crate-sized, 1.6 x 1.2 x 1.05 m.",
   "size": [
@@ -2806,6 +4088,68 @@
    "tarp_hanging"
   ]
  },
+ "thread_curtain": {
+  "use": "Curtain of 22 glowing threads, 2.4 m wide, 1.2 to 3.2 m long. Hang several edge to edge.",
+  "size": [
+   2.5,
+   3.04,
+   0.3
+  ],
+  "tris": 1502,
+  "materials": [
+   "mat_flesh_healthy",
+   "mat_thread_glow"
+  ],
+  "origin": "top end, at the ceiling; hangs down -Y",
+  "sockets": "node `glow`; marker `light`; no collision: walk through it",
+  "yaw": 20,
+  "min": [
+   -1.25,
+   -3.02,
+   -0.14
+  ],
+  "max": [
+   1.25,
+   0.02,
+   0.15
+  ],
+  "nodes": [
+   "thread_curtain",
+   "glow",
+   "light"
+  ]
+ },
+ "thread_single": {
+  "use": "One hanging thread of light, 3 m, beaded toward the tip. Cheap: scatter it freely.",
+  "size": [
+   0.12,
+   3.06,
+   0.1
+  ],
+  "tris": 134,
+  "materials": [
+   "mat_flesh_healthy",
+   "mat_thread_glow"
+  ],
+  "origin": "top end, at the ceiling; hangs down -Y",
+  "sockets": "node `glow`; marker `light` near the tip",
+  "yaw": 28,
+  "min": [
+   -0.07,
+   -3.04,
+   -0.04
+  ],
+  "max": [
+   0.05,
+   0.02,
+   0.06
+  ],
+  "nodes": [
+   "thread_single",
+   "glow",
+   "light"
+  ]
+ },
  "toolbox": {
   "use": "Open cantilever toolbox with tools.",
   "size": [
@@ -2836,6 +4180,205 @@
   ],
   "nodes": [
    "toolbox"
+  ]
+ },
+ "vance_boat": {
+  "use": "Her clinker dinghy, 3.3 x 1.3 m, with oars shipped, a lantern at the bow and a folded blanket on the stern seat.",
+  "size": [
+   1.34,
+   1.21,
+   3.44
+  ],
+  "tris": 2405,
+  "materials": [
+   "mat_brass",
+   "mat_emissive_warm",
+   "mat_glass",
+   "mat_home",
+   "mat_steel_painted_cream",
+   "mat_steel_painted_teal",
+   "mat_timber"
+  ],
+  "origin": "keel under the middle; bow at -Z. Draws 0.18 m: put the water at y = 0.18",
+  "sockets": "node `lamp`; marker `light`; node `oars` can be hidden",
+  "yaw": 50,
+  "min": [
+   -0.67,
+   -0.01,
+   -1.78
+  ],
+  "max": [
+   0.67,
+   1.2,
+   1.66
+  ],
+  "nodes": [
+   "vance_boat",
+   "oars",
+   "lamp",
+   "light"
+  ]
+ },
+ "vance_body": {
+  "use": "Dr Vance. She sat down against the wall in her waxed jacket, laid her palm and her cheek on it, and stayed. Five months dry, eyes closed, at peace.",
+  "size": [
+   1.11,
+   1.06,
+   0.75
+  ],
+  "tris": 9930,
+  "materials": [
+   "mat_brass",
+   "mat_hazard",
+   "mat_home"
+  ],
+  "origin": "floor, on the wall plane (wall at z = 0), under her shoulder",
+  "sockets": "she faces the viewer's left; palm on the wall at x = 0.33, y = 1.0; marker `palm`; marker `lap`",
+  "yaw": 22,
+  "min": [
+   -0.34,
+   0.0,
+   -0.74
+  ],
+  "max": [
+   0.76,
+   1.06,
+   0.01
+  ],
+  "nodes": [
+   "vance_body",
+   "palm",
+   "lap"
+  ]
+ },
+ "vance_cot": {
+  "use": "Folding camp cot, 0.75 x 1.95 m, made up with a plaid blanket and a book left face down.",
+  "size": [
+   0.82,
+   0.51,
+   1.92
+  ],
+  "tris": 1308,
+  "materials": [
+   "mat_brass",
+   "mat_home"
+  ],
+  "origin": "floor centre, long side along Z, head at -Z",
+  "sockets": "",
+  "yaw": 60,
+  "min": [
+   -0.41,
+   -0.0,
+   -0.96
+  ],
+  "max": [
+   0.41,
+   0.5,
+   0.96
+  ],
+  "nodes": [
+   "vance_cot"
+  ]
+ },
+ "vance_desk": {
+  "use": "Folding field desk, 1.1 x 0.6 m, lamp-lit: notes on Pump Four, a tune, a pot of pencils.",
+  "size": [
+   1.1,
+   1.08,
+   0.6
+  ],
+  "tris": 1246,
+  "materials": [
+   "mat_brass",
+   "mat_emissive_warm",
+   "mat_glass",
+   "mat_hazard",
+   "mat_home",
+   "mat_rust",
+   "mat_steel_painted_red",
+   "mat_steel_painted_teal",
+   "own_vance_papers"
+  ],
+  "origin": "floor centre",
+  "sockets": "node `lamp` is the flame; marker `light`; marker `item` for a recording",
+  "yaw": 28,
+  "min": [
+   -0.55,
+   0.0,
+   -0.3
+  ],
+  "max": [
+   0.55,
+   1.08,
+   0.3
+  ],
+  "nodes": [
+   "vance_desk",
+   "lamp",
+   "light",
+   "item"
+  ]
+ },
+ "vance_rug": {
+  "use": "Woven rug, 1.6 x 1 m, curled at one corner.",
+  "size": [
+   1.6,
+   0.02,
+   1.0
+  ],
+  "tris": 192,
+  "materials": [
+   "mat_home"
+  ],
+  "origin": "floor centre",
+  "sockets": "",
+  "yaw": 28,
+  "min": [
+   -0.8,
+   0.01,
+   -0.5
+  ],
+  "max": [
+   0.8,
+   0.03,
+   0.5
+  ],
+  "nodes": [
+   "vance_rug"
+  ]
+ },
+ "vance_stove": {
+  "use": "Pot-bellied enamel stove, 0.5 m wide, with its flue, a kettle on top and a glow behind the mica. The warmest thing in the cave.",
+  "size": [
+   0.7,
+   2.0,
+   0.78
+  ],
+  "tris": 1396,
+  "materials": [
+   "mat_brass",
+   "mat_emissive_warm",
+   "mat_home",
+   "mat_rubber"
+  ],
+  "origin": "floor centre",
+  "sockets": "node `glow` is the fire behind the door; marker `light`; marker `steam` over the kettle spout",
+  "yaw": 28,
+  "min": [
+   -0.35,
+   -0.01,
+   -0.31
+  ],
+  "max": [
+   0.35,
+   1.99,
+   0.47
+  ],
+  "nodes": [
+   "vance_stove",
+   "glow",
+   "light",
+   "steam"
   ]
  },
  "vending_machine": {
@@ -2873,6 +4416,93 @@
    "vending_machine",
    "lamp",
    "light"
+  ]
+ },
+ "vessel_gill": {
+  "use": "Slit of a gill, 1.6 m long. Scale it, repeat it in rows; it opens with the breath.",
+  "size": [
+   1.88,
+   0.87,
+   0.58
+  ],
+  "tris": 392,
+  "materials": [
+   "mat_flesh_healthy"
+  ],
+  "origin": "centre of the hole, on the wall",
+  "sockets": "1.0 x 0.24 m slit, breathing: blend shape `flare`",
+  "yaw": 25,
+  "min": [
+   -0.94,
+   -0.43,
+   -0.13
+  ],
+  "max": [
+   0.94,
+   0.43,
+   0.45
+  ],
+  "nodes": [
+   "vessel_gill"
+  ]
+ },
+ "vessel_opening": {
+  "use": "Cut vessel in a wall, 1 m across. Things crawl out of it.",
+  "size": [
+   1.97,
+   1.97,
+   1.31
+  ],
+  "tris": 530,
+  "materials": [
+   "mat_flesh_healthy",
+   "mat_flesh_infected"
+  ],
+  "origin": "centre of the hole, on the wall",
+  "sockets": "1 m wide inside, 1.2 m deep, blind. Marker `spawn` at the back",
+  "yaw": 25,
+  "min": [
+   -0.94,
+   -1.01,
+   -0.11
+  ],
+  "max": [
+   1.03,
+   0.96,
+   1.2
+  ],
+  "nodes": [
+   "vessel_opening",
+   "spawn"
+  ]
+ },
+ "washing_line": {
+  "use": "Washing, long dry: a striped shirt, a jumper, odd socks and a towel on 3 m of rope.",
+  "size": [
+   3.0,
+   0.79,
+   0.14
+  ],
+  "tris": 1352,
+  "materials": [
+   "mat_home",
+   "mat_timber"
+  ],
+  "origin": "centre of the line, between its 3 m apart ends",
+  "sockets": "",
+  "yaw": 28,
+  "min": [
+   -1.5,
+   -0.78,
+   -0.07
+  ],
+  "max": [
+   1.5,
+   0.02,
+   0.07
+  ],
+  "nodes": [
+   "washing_line"
   ]
  },
  "workbench": {

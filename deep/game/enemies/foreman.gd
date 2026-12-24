@@ -24,27 +24,28 @@ func _configure() -> void:
 	mass = 8.0
 	stagger_threshold = 260.0
 	flinch_threshold = 90.0
-	body_radius = 0.85
-	body_height = 2.7
-	eye_height = 2.3
+	body_radius = 1.25
+	body_height = 3.4
+	eye_height = 2.7
 	ring = 4.0
 	senses.sight = 60.0
 	senses.angle = 360.0
 	senses.memory = 60.0
 	charge_speed = 12.0
 	stun_time = 3.2
-	plates = [&"plate_l", &"plate_r", &"plate_back"]
-	_saw = Attack.make({clip = &"attack_a", damage = 30.0, far = 3.0, reach = 3.5, arc = 150.0, windup = 0.85, recovery = 0.7, cooldown = 0.6, force = 11.0,
+	plates = [&"plate_chest", &"plate_arm_l", &"plate_arm_r", &"plate_back"]
+	_saw = Attack.make({clip = &"attack_a", damage = 30.0, far = 3.9, reach = 4.2, arc = 130.0, windup = 0.85, recovery = 0.7, cooldown = 0.6, force = 11.0,
 		tracking = 0.6, needs_token = false, sound = &"foreman_saw_tell", weight = 2.0})
-	_slam = Attack.make({clip = &"attack_b", damage = 38.0, far = 4.5, reach = 2.6, arc = 80.0, windup = 1.1, recovery = 1.2, cooldown = 5.0, force = 13.0,
+	_slam = Attack.make({clip = &"attack_b", damage = 38.0, far = 4.8, reach = 3.2, arc = 80.0, windup = 1.1, recovery = 1.2, cooldown = 5.0, force = 13.0,
 		tracking = 0.6, needs_token = false, sound = &"foreman_slam_tell"})
-	_slag = Attack.make({clip = &"throw", damage = 26.0, near = 7.0, far = 30.0, windup = 1.0, active = 0.0, recovery = 0.8, cooldown = 4.5, tracking = 1.0,
+	_slag = Attack.make({clip = &"throw", damage = 26.0, near = 7.0, far = 30.0, windup = 1.5, active = 0.0, recovery = 0.8, cooldown = 4.5, tracking = 1.0,
 		needs_token = false, sound = &"foreman_slag_tell"})
 	charge = Attack.make({clip = &"charge", damage = 40.0, near = 6.0, far = 24.0, reach = 1.9, arc = 140.0, windup = 1.25, cooldown = 7.0, force = 17.0, tracking = 0.85,
 		needs_token = false, sound = &"foreman_rev"})
 	attacks = [_saw, _slam]
 
 func _combat(delta: float) -> Vector3:
+	model.spin(2.0 if _rest > 0.0 else 4.0)
 	var gap := flat_distance(senses.last_known)
 	_heat += delta * (1.0 if phase < 3 else 1.3)
 	if phase >= 2 and _heat > 16.0:
@@ -60,8 +61,13 @@ func _combat(delta: float) -> Vector3:
 		return Vector3.ZERO
 	if hold_off(gap):
 		face(senses.last_known - global_position, delta)
-		return Vector3.ZERO
+		# Room to swing, and to be seen whole.
+		return -forward() * walk_speed if gap < 3.0 else Vector3.ZERO
 	return walk_to(senses.last_known, run_speed if gap > 6.0 or phase == 3 else lerpf(walk_speed, run_speed, 0.55), delta)
+
+## He leans a long way over whoever he is fighting.
+func hold_off(gap: float) -> bool:
+	return senses.visible and gap < 3.7
 
 func _windup(a: Attack) -> float:
 	return super(a) * (0.82 if phase == 3 else 1.0)
@@ -103,7 +109,7 @@ func _throw_slag() -> void:
 		if senses.target is CharacterBody3D:
 			to += (senses.target as CharacterBody3D).velocity * Vector3(1, 0, 1) * _tune(&"lead") * 0.7
 		to += Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)) * (0.4 + i * 2.2)
-		var s := Spit.lob(eye_position() + forward() * 0.9, to, self, 15.0, &"slag")
+		var s := Spit.lob(model.bone_position("grip_bone") + forward() * 0.4, to, self, 15.0, &"slag")
 		s.damage = _slag.damage * Tuning.value(&"enemy_damage")
 	voice(&"foreman_throw", eye_position(), 3.0)
 
@@ -112,6 +118,7 @@ func _vent() -> void:
 	_heat = 0.0
 	_venting = true
 	dazed = _tune(&"vent_time")
+	model.spin(0.0)
 	open = dazed
 	_attack = null
 	_to(State.STAGGER)
@@ -121,6 +128,7 @@ func _vent() -> void:
 
 func _opened() -> void:
 	open = dazed
+	model.spin(0.0)
 
 func _plate_torn(p: StringName) -> void:
 	open = maxf(open, 2.5)
@@ -138,12 +146,15 @@ func _phase_started() -> void:
 		_slam.cooldown = 3.5
 
 func _soften(hit: Hit) -> float:
-	var weak := hit.part in [&"weak", &"parasite", &"head", &"core"]
+	var weak := hit.part in [&"head", &"parasite"] or hit.part.begins_with("core")
 	if weak and open > 0.0:
 		return hit.damage
 	if hit.kind == &"blast":
 		return hit.damage * 0.9
-	var bare := lost.size() / 3.0
+	if hit.part.begins_with("core"):
+		# Bared for good once its plate is gone.
+		return hit.damage * 0.8
+	var bare := lost.size() / float(plates.size())
 	var share := lerpf(0.3, 0.75, bare) * (1.25 if weak else 1.0)
 	if share < 0.5 and open <= 0.0:
 		ping(hit)

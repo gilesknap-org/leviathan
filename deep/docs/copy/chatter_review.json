@@ -1,0 +1,193 @@
+{
+  "changes": [
+    {
+      "id": "dh_tokens",
+      "old": "The cable car wants three tokens. Arcade, golf, lake. Any order you like.",
+      "new": "Three tokens for the cable car. Arcade, golf, lake.",
+      "why": "Tully already says “Any order you like” after the breakers. Let the player hear the three places last."
+    },
+    {
+      "id": "dt_camp",
+      "old": "There is smoke down the beach. The friendly kind. I detect toast.",
+      "new": "Smoke down the beach. I detect toast.",
+      "why": "Trust Tully’s nose. Give the player the half-second to worry about the smoke."
+    },
+    {
+      "id": "dt_blowhole",
+      "old": "That is the way back in. Wait for her to breathe in.",
+      "new": "The blowhole. Wait for her to breathe in.",
+      "why": "Names the way back even if the player has turned away."
+    },
+    {
+      "id": "hgt_03",
+      "old": "There is a height limit on the big wheel. I do not meet it.",
+      "new": "I am not tall enough for the big wheel.",
+      "why": "A height limit could mean Tully is too tall. The small private disappointment is funnier in one breath."
+    },
+    {
+      "id": "gar_02",
+      "old": "Give it a moment.",
+      "new": "That one is coming straight at you.",
+      "why": "Give Tully a movement to report and let the player spend the next three and a half seconds bracing for it."
+    },
+    {
+      "id": "gar_03",
+      "old": "I was wrong. That one has brought you a pebble.",
+      "new": "It has brought you a pebble.",
+      "why": "The pebble does the whole turn. Leave the space after it for Marlow."
+    },
+    {
+      "id": "end_09",
+      "old": "Biscuit has gone home. With my left wrench.",
+      "new": "All five aboard. Biscuit has gone home. With my left wrench.",
+      "why": "One last headcount from Tully gets all five survivors safely on the Nellie. Keep the wrench as a separate afterthought."
+    },
+    {
+      "id": "end_10",
+      "old": "I'll buy you another.",
+      "new": "I saw you hand it over.",
+      "do": "[fond, just between them] I saw you hand it over.",
+      "why": "Marlow has caught Tully giving Biscuit a present. Let that be the last joke before the two of them decide what to tell Halden."
+    },
+    {
+      "id": "olw_08",
+      "old": "There's a mug with your name on. I'd run out of paint, so it says Mar.",
+      "new": "Your mug's the one that says Mar. Ran out of paint.",
+      "why": "Olwen is telling Marlow which mug to use. Let her get the excuse in quickly."
+    },
+    {
+      "id": "olw_12",
+      "old": "It's a warden. A small one.",
+      "new": "Biscuit.",
+      "why": "With the name settled at the rescue, Marlow can give Olwen a perfectly straight answer."
+    },
+    {
+      "id": "olw_13",
+      "old": "Well, it's had nine biscuits. So that's its name.",
+      "new": "It's had nine. What's it called?",
+      "why": "Olwen hears a request for another biscuit. Give her the last word and leave the muddle alone."
+    },
+    {
+      "id": "olw_14",
+      "old": "Two years I've cooked on this poor creature's back. Nobody ever thought to ask if it was hungry.",
+      "new": "All those dinners I've cooked on her back. Never once asked if she was hungry.",
+      "why": "Two years could be her time in the job, but it invites a second count after five months of peas. Let the cook worry about the one mouth she missed."
+    },
+    {
+      "id": "kit_01",
+      "old": "That thump? Secret railway. Every nine seconds. That's your express service.",
+      "new": "That thump? Secret railway. Trains every nine seconds.",
+      "why": "The timetable is quite daft enough. Save the laugh for the destination."
+    },
+    {
+      "id": "kit_05",
+      "old": "Then it has been nine seconds past for five months.",
+      "new": "Then a minute takes nine minutes.",
+      "why": "At a tick every nine seconds the clock runs slow. Tully can do the sums, and Kit still has a defence."
+    },
+    {
+      "id": "kit_07",
+      "old": "Waterwheel. Final answer. Don't ask me where the water is.",
+      "new": "Waterwheel. I've worked out the diameter.",
+      "why": "Give the surveyor a measurement to be certain of. There is plenty of water about."
+    },
+    {
+      "id": "kit_08",
+      "old": "I did have one other idea. Olwen told me to go and lie down.",
+      "new": "I've drawn it to scale. It goes right through the canteen.",
+      "why": "Let Kit find a small snag in the drawing. An unnamed fourth theory so close to the Eye sounds like a real guess."
+    },
+    {
+      "id": "kit_09",
+      "old": "I'd like it noted that I was going to say animal next.",
+      "new": "I was just about to say animal.",
+      "why": "Leave “I’d like it noted” to Lamb. Kit is still trying to get in first."
+    },
+    {
+      "id": "lam_04",
+      "old": "Under clause nine, any employee who is eaten may carry over their unused leave.",
+      "new": "I've carried everyone's leave over. I'm not strictly allowed to.",
+      "why": "Let Lamb quietly break a rule for the crew before we find out he has kept their requests. The joke about being eaten makes that a hard turn to play."
+    },
+    {
+      "id": "dob_01",
+      "old": "I say! Could you pull that lever? I've been up here since August.",
+      "new": "I say! Could you pull that lever? I think I've had my money's worth.",
+      "do": "[calling down, cheerfully] I say! Could you pull that lever? I think I've had my money's worth.",
+      "why": "Keeps the lever easy to hear. A polite complaint about the length of the ride saves us wondering how he ate up there since August."
+    },
+    {
+      "id": "dob_03",
+      "old": "She said hello today. First time. I was so pleased I put the kettle on.",
+      "new": "I tell her when I'm off to put the kettle on. And when I'm back.",
+      "why": "Keep the call to its few known words until the ending. The little courtesy tells us how faithful he has been."
+    },
+    {
+      "id": "dob_04",
+      "old": "All those months, I was talking to her. I told her about my knees.",
+      "new": "All those months, I was talking to her. I told her about my bad knee.",
+      "why": "Start with just one knee so “the other one” has somewhere to go."
+    },
+    {
+      "id": "ans_02",
+      "old": "I'm knitting you a hat. Don't rush me.",
+      "new": "I'm knitting you a hat. How far down do your ears go?",
+      "why": "“Don’t rush me” sounds like Olwen. Anselm is quietly trying to get the fit right."
+    },
+    {
+      "id": "ans_03",
+      "old": "I drilled the east spur. The whole place shook. I said sorry to the wall. The lads laughed.",
+      "new": "I drilled the east spur. The whole place shook. I kept drilling.",
+      "why": "He can own the thing he did without treating the wall as someone who might hear an apology."
+    },
+    {
+      "id": "ans_04",
+      "old": "I said sorry again. Properly, this time.",
+      "new": "I told her it was me. The east spur. I said I was sorry.",
+      "do": "[softly] I told her it was me. The east spur. I said I was sorry.",
+      "why": "Save the apology for the beach. It still makes sense if the player missed the food hoist."
+    },
+    {
+      "id": "juk_01",
+      "old": "That machine took my coin. It was not a coin. It was part of me.",
+      "new": "The jukebox took a washer. I was using it.",
+      "why": "Tully knows exactly which part went in. Let the second sentence tell us where it came from."
+    },
+    {
+      "id": "juk_03",
+      "old": "We have reached an understanding. It plays, and I leave the room.",
+      "new": "Olwen asked for one. I am learning it.",
+      "why": "Trust Olwen to ask, and to pick the one song missing from Tully’s nine thousand. It matters to Tully to get it right."
+    }
+  ],
+  "cut": [
+    "end_11"
+  ],
+  "add": [
+    {
+      "who": "marlow",
+      "where": "cs_biscuit, after bis_04",
+      "text": "Here. Swap you for a biscuit."
+    },
+    {
+      "who": "tully",
+      "where": "cs_biscuit, after the offer",
+      "text": "It now has both."
+    },
+    {
+      "who": "marlow",
+      "where": "cs_biscuit, as they set off",
+      "text": "Come on then, Biscuit."
+    },
+    {
+      "who": "lamb",
+      "where": "chatter.anselm.k3, new exchange after ans_03",
+      "text": "I only put in for one sock."
+    },
+    {
+      "who": "anselm",
+      "where": "chatter.anselm.k3, answering Lamb",
+      "text": "What'll you wear when it's in the wash?"
+    }
+  ]
+}

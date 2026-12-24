@@ -21,6 +21,7 @@ func run() -> Array[String]:
 	await _damage(arena)
 	_tokens(arena)
 	_assist()
+	_springs()
 	_pickups(arena)
 	_loadout()
 	_save()
@@ -88,6 +89,13 @@ func _tokens(arena: Level) -> void:
 	for n in who:
 		if is_instance_valid(n):
 			n.queue_free()
+
+func _springs() -> void:
+	for delta: float in [0.004, 0.016, 0.1, 0.25]:
+		var at := [Vector3.ZERO, Vector3(0, 1, 3)]
+		for i in ceili(2.0 / delta):
+			at = Spring.settle(at[0], at[1], 320.0, 26.0, delta)
+		check((at[0] as Vector3).length() < 0.01, "a kick does not settle at %d ms a frame" % (delta * 1000))
 
 func _assist() -> void:
 	near(AimAssist.weight(9.0, 2.0, 5.5), 0.0, "no help outside the wide cone")

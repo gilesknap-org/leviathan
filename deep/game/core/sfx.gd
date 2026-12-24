@@ -17,7 +17,7 @@ const ALIAS := {
 	elevator_loop = "lift_loop", elevator_start = "switch", elevator_stop = "lift_stop",
 	door_locked = "switch", lamp_click = "switch", barrel_fuse = "barrel_hiss",
 	acid_burst = "acid_splash", player_burn = "acid_splash", splash = "step_water_run",
-	armour_ping = "rivet_impact_metal", plate_tear = "pipe_burst", charge_crash = "rockfall",
+	armour_ping = "rivet_impact_metal", plate_tear = "pipe_burst", plate_drop = "spanner_hit_metal", charge_crash = "rockfall",
 	gib_burst = "gib", limb_off = "bone_crack", hit_weak = "bone_crack", host_release = "bone_crack",
 	hit_flesh = "rivet_impact_flesh",
 	foreman_slam = "foreman_step", foreman_throw = "foreman_attack", foreman_rev = "foreman_alert",

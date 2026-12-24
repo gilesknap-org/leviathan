@@ -73,7 +73,7 @@ class Mesh:
         c = np.empty((len(v), 4), np.float32)
         for i, value in enumerate((wear, grime, wet, cavity)):
             c[:, i] = value
-        if material in ("rock_prop", "rock"):  # the rock shader's masks: wet, flesh, seam, cavity
+        if material in ("rock_prop", "rock", "old_stone"):  # the rock shader's masks: wet, flesh, seam, cavity
             c[:, 0], c[:, 1], c[:, 2] = wet, 0.0, 0.0
             c[:, 3] *= 0.72
         uv = np.zeros((len(v), 2), np.float32) if uv is None else np.asarray(uv, np.float32)

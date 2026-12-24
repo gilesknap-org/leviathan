@@ -91,11 +91,20 @@ Entering a new place is quiet: silence or calm music, no attackers in view for t
 4. **A fifth below**: a windy pipe behind the loft. Strike the fork (or anything) by its mouth and it answers.
 5. **Facing the wall**: dive the upper pool at low tide. The word cards hang there, turned round.
 
+## Keepsakes and puzzles
+
+**Kit's kite** (`keep_kite`) came down the fall and lodged on the spire inside the light; its tail of bows can be made out
+from the shore. **The photograph of the crew** (`keep_photo`) stands where Vance first slept, behind the low door.
+Space is reserved for two quiet puzzles (docs/PUZZLES.md): `cards` in the room north of the laboratory, 8 x 6 x 4, on the
+main route (the wall opens only once `puzzle_cards` is set, but only if the scene exists), and `locks`, 16 x 12 x 9, off the
+top of the drowned stair. `cistern_puzzle.gd` brings each scene in by itself when `res://puzzles/<id>/<id>.tscn` arrives.
+
 ## Staging
 
 `cs_lab`: her hand, her, what she listened to, then the wall by itself; `lab_07` plays from the wall as a positional
 sound with no radio on it. Striking the fork parts the membrane. `cs_eye`: black water; a slit; then the lids open over
-five seconds and nine seconds pass before the first word. 24 m globe radius, some 27 m between the lids. If
+five seconds and nine seconds pass before the first word. After the title card she breathes out: a drawn-in hush, then the air
+of the whole cavern goes up, with stones, caps, spray and Marlow, into white, and the level ends (Topside is next). 24 m globe radius, some 27 m between the lids. If
 `models/setpieces/eye.glb` arrives with an `open` clip it is used instead of the built Eye.
 
 ## Every text a player reads
@@ -104,9 +113,10 @@ five seconds and nine seconds pass before the first word. 24 m globe radius, som
 (The wreck, dip, passage and lake show none.)
 
 **Objectives:** Find a way up from the water. Reach Vance's laboratory, above the pools. Take her tuning fork. Strike
-the fork at the wall. Follow the passage.
+the fork at the wall. Read Vance's word cards (only if the card puzzle is unsolved). Follow the passage.
 
 **Prompts and items:** Strike the tuning fork (twice: the wall, the pipe). Tuning fork (item).
+Kit's kite, Photograph of the crew (keepsakes).
 
 **Secrets:** The low door. Above high water. Inside the light. A fifth below. Facing the wall.
 
@@ -136,3 +146,4 @@ the fork at the wall. Follow the passage.
 **Lettering in the pictures** (drawn by `pictures.py`): cards HELLO, PLEASE, YES, NO, LIGHT, WATER, SLEEP, SORRY. Chart:
 STATION NINE, 40 KM, NIGHTS, IT STOPS. WHY?, HERE. Rings: PILLAR, MIDDLE POOL. RINGS. ONE A YEAR? STOPPED AT 900. STONE?
 Hand: IT COMES TO MY HAND. Pale one: THEY ONLY TIDY UP. Graph: WATER, AIR, SECONDS, NOT A TIDE THEN.
+Crew photograph: STATION NINE. ALL 41 OF US.

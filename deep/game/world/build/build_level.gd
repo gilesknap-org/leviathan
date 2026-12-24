@@ -236,6 +236,12 @@ func _navigation() -> void:
 	nav.edge_max_error = 1.1
 	nav.detail_sample_distance = 4.0
 	nav.detail_sample_max_error = 0.3
+	# Quiet places: no enemy finds a way in
+	for q: Dictionary in data.get("puzzles", []):
+		var corners := PackedVector3Array()
+		for c: Array in q.corners:
+			corners.append(Vector3(c[0], 0, c[1]))
+		source.add_projected_obstruction(corners, q.y - 1.0, q.height + 1.0, true)
 	NavigationServer3D.bake_from_source_geometry_data(nav, source)
 	ResourceSaver.save(nav, folder + "nav.res", ResourceSaver.FLAG_COMPRESS)
 	print("navigation: %d polygons" % nav.get_polygon_count())
@@ -421,28 +427,15 @@ func _decal(d: Dictionary) -> Decal:
 func _links(top: Node, stage: Node3D) -> void:
 	var holder := _folder(top, "Links")
 	for l: Dictionary in data.links:
-		_link(holder, _v(l.a), _v(l.b), l.both, l.kind)
+		var made_link := _link(holder, _v(l.a), _v(l.b), l.both, l.kind)
+		if not l.get("enemies", true):
+			made_link.navigation_layers = 4
 	for part: String in ["rock", "geo"]:
 		stage.add_child((load(folder + part + ".scn") as PackedScene).instantiate())
-	var region := NavigationRegion3D.new()
-	region.navigation_mesh = load(folder + "nav.res")
-	stage.add_child(region)
-	for i in 4:
-		await physics_frame
+	var nav: NavigationMesh = load(folder + "nav.res")
+	var map := WorldNav.add(stage, nav)
+	await WorldNav.ready(map, nav, self)
 	var space := root.get_world_3d().direct_space_state
-	var map := region.get_navigation_map()
-	NavigationServer3D.map_set_cell_size(map, 0.2)
-	NavigationServer3D.map_set_cell_height(map, 0.1)
-	NavigationServer3D.map_set_use_async_iterations(map, false)
-	NavigationServer3D.region_set_use_async_iterations(region.get_rid(), false)
-	region.navigation_mesh = region.navigation_mesh
-	# On a busy machine the map can take a while to appear, and queries before that find nothing
-	for i in 600:
-		await physics_frame
-		if i >= 6 and NavigationServer3D.map_get_iteration_id(map) > 0:
-			break
-	NavigationServer3D.map_force_update(map)
-	var nav := region.navigation_mesh
 	var points := nav.get_vertices()
 	var edges := {}
 	for p in nav.get_polygon_count():
@@ -457,6 +450,7 @@ func _links(top: Node, stage: Node3D) -> void:
 			var key := Vector2i(mini(a, b), maxi(a, b))
 			edges[key] = null if edges.has(key) else [points[a], points[b], centre]
 	var made: Array[Vector3] = []
+	var one_way: Array[NavigationLink3D] = []
 	for key: Vector2i in edges:
 		if edges[key] == null:
 			continue
@@ -480,10 +474,30 @@ func _links(top: Node, stage: Node3D) -> void:
 		if made.any(func(m: Vector3) -> bool: return m.distance_to(mid) < 3.0):
 			continue
 		made.append(mid)
-		_link(holder, mid, land, mid.y - land.y < 1.3, "drop")
-	print("links: %d authored, %d found" % [data.links.size(), made.size()])
+		var link := _link(holder, mid, land, mid.y - land.y < 1.3, "drop")
+		if not link.bidirectional:
+			one_way.append(link)
+	print("links: %d authored, %d found, %d of them for the player only" % [data.links.size(), made.size(), await _no_return(holder, one_way, stage, map)])
 
-func _link(holder: Node, a: Vector3, b: Vector3, both: bool, what: String) -> void:
+## A drop into a place with no way back up would strand whatever chases the player down it: ladders are for hands. Those
+## links go on layer 3 (value 4), which enemies do not use.
+func _no_return(holder: Node, one_way: Array[NavigationLink3D], stage: Node3D, map: RID) -> int:
+	var copy := holder.duplicate()
+	stage.add_child(copy)
+	var before := NavigationServer3D.map_get_iteration_id(map)
+	while NavigationServer3D.map_get_iteration_id(map) == before:
+		await physics_frame
+	for i in 4:
+		await physics_frame
+	var count := 0
+	for link in one_way:
+		if WorldNav.gap(map, link.position + link.end_position, link.position, 1) > 1.3:
+			link.navigation_layers = 4
+			count += 1
+	copy.queue_free()
+	return count
+
+func _link(holder: Node, a: Vector3, b: Vector3, both: bool, what: String) -> NavigationLink3D:
 	var l := NavigationLink3D.new()
 	l.name = "Link_" + what
 	l.position = a
@@ -495,3 +509,4 @@ func _link(holder: Node, a: Vector3, b: Vector3, both: bool, what: String) -> vo
 	if what == "crawl":
 		l.navigation_layers = 2
 	holder.add_child(l, true)
+	return l

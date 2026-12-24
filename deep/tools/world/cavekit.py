@@ -13,6 +13,7 @@ from scipy import ndimage
 from skimage import measure
 
 import field
+import sets
 import solids
 from field import BOX, CARVE, CYLINDER, ELLIPSOID, FILL, NONE, SEGMENT, TERRAIN, WIDTH, P
 from meshes import simplify
@@ -31,6 +32,7 @@ class Level:
         self.pieces, self.colliders = [], []     # kit placements; plain box colliders
         self.lights, self.waters, self.decals, self.nodes, self.scatters = [], [], [], [], []
         self.custom, self.marks, self.floors, self.links = [], [], [], []
+        self.puzzles, self.paths = [], []        # quiet rooms; walking lines: a, b, half width
         self.settings = {"environment": "station"}
         self.views, self.looks, self.occluders, self.ramps, self.halls = [], [], [], [], {}
         self.rng = np.random.default_rng(seed)
@@ -68,6 +70,8 @@ class Level:
         for a, b in zip(p, p[1:]):
             steep = float(abs(b[1] - a[1]) > 1.2 * math.hypot(b[0] - a[0], b[2] - a[2]))
             r = max(a[3], b[3]) * max(1, stretch)
+            if op == CARVE and floor is not None and not steep:
+                self.paths.append((*a[:3], *b[:3], 0.42 * min(a[3], b[3])))
             aa, bb = a[:3] + (0, lift, 0), b[:3] + (0, lift, 0)
             self._prim(SEGMENT, op, [*aa, *bb, a[3], b[3], stretch, NONE if floor is None or steep else lift, steep],
                 np.minimum(aa, bb) - r, np.maximum(aa, bb) + r, **look)
@@ -109,6 +113,11 @@ class Level:
         t = np.linspace(0, 1, 9)
         pts = [(*(a + (b - a) * u + (0, rise * math.sin(math.pi * u), 0)), radius * (1.25 - 0.4 * math.sin(math.pi * u))) for u in t]
         self.tunnel(pts, floor=None, stretch=1.0, smooth=False, op=FILL, **{"blend": 1.0, **look})
+
+    def path(self, *points, width=1.4):
+        """Where feet go on a cave floor: worn smooth, clear of scatter. Tunnels bring their own; draw the lines that join them across chambers."""
+        p = solids.smooth_path(np.array(points, float), 1.0) if len(points) > 2 else np.array(points, float)
+        self.paths += [(*a, *b, width / 2) for a, b in zip(p, p[1:])]
 
     def carve_box(self, lo, hi):
         self.hards.append([*lo, *hi, CARVE])
@@ -156,6 +165,54 @@ class Level:
             spec = dict(self.LEAVES[leaf]); hinge = spec.pop("hinge"); yaw = (0 if axis == "x" else 90) if yaw is None else yaw
             self.piece(leaf, x, y, z, yaw)
             self.node("Door", (x, y, z), yaw, name=node.pop("name", f"Door_{x:g}_{z:g}".replace("-", "m")), leaves=leaf, hinge=hinge, **(spec | node))
+
+    PUZZLES = {"boiler": (12, 10, 5), "post_1": (6, 6, 4), "railway": (14, 10, 5), "switchyard": (24, 16, 7), "post_2": (8, 8, 5), "cards": (8, 6, 4),
+        "locks": (16, 12, 9), "lens": (9, 9, 8), "ring": (16, 16, 12), "rhythm": (12, 10, 7), "duet": (20, 20, 10)}
+    SHELL, HUSH = 0.4, 14.0
+
+    def puzzle(self, id, x, y, z, yaw=0.0, size=None, after=(), lamp=True):
+        """Keep the place of a quiet puzzle (docs/PUZZLES.md). (x, y, z): the middle of its door on the floor; -Z of yaw leads in, and yaw is a
+        quarter turn. Carves the box and keeps rock, scatter and enemies out of it; the room itself is res://puzzles/<id>/<id>.tscn, or a
+        stand-in with a switch until that exists. Both set the flag puzzle_<id>. Leave 0.4 m free all round for its walls, and bring your own way
+        to the door. The build stops if a fight has an entrance within 14 m, unless `after` names it: a fight that is always over by then.
+        lamp: hang the yellow lamp beside the door outside. size: width, depth, height, if not the one in PUZZLES.md."""
+        w, d, h = size or self.PUZZLES[id]; quarter = round(yaw / 90)
+        assert abs(yaw / 90 - quarter) < 1e-6, f"puzzle {id}: yaw must be a quarter turn"
+        c, s = round(math.cos(math.radians(yaw))), round(math.sin(math.radians(yaw)))
+        spot = lambda a, b: (x + a * c + b * s, z - a * s + b * c)
+        def box(half, near, far, pad_y):
+            (x0, z0), (x1, z1) = spot(-half, near), spot(half, far)
+            return (min(x0, x1), y - pad_y, min(z0, z1)), (max(x0, x1), y + (h + pad_y if half > 1.1 else 2.65), max(z0, z1))
+        lo, hi = box(w / 2 + self.SHELL, self.SHELL, -d - self.SHELL, self.SHELL)
+        self.carve_box(lo, hi)
+        self.carve_box(*box(1.05, 1.0, 0.0, 0.02))
+        self.puzzles.append(dict(id=id, lo=lo, hi=hi, y=y, after=tuple(after), corners=[(*spot(a, b),) for a, b in ((-w / 2 - 0.4, 0.1), (w / 2 + 0.4, 0.1), (w / 2 + 0.4, -d - 0.4), (-w / 2 - 0.4, -d - 0.4))], height=h))
+        self.node("PuzzleRoom", (x, y, z), yaw, name="Puzzle_" + id, id=id, size=(w, h, d))
+        mid = spot(0, -d / 2)
+        self.zone("Quiet_" + id, (lo[0], y, lo[2]), (hi[0], y + h, hi[2]), announce=False, music="calm")
+        out = spot(0, 1.2); self.mark(id, out[0], y, out[1], kind="puzzle")
+        if lamp:
+            p = spot(1.5, self.SHELL + 0.35); self.light("caged", p[0], y + 2.7, p[1], color="ffc04a", energy=2.6, reach=7)
+
+    def check_puzzles(self):
+        """Nothing dangerous may start near a puzzle, and nothing else may stand in its place."""
+        problems = []
+        for q in self.puzzles:
+            lo, hi = np.array(q["lo"]), np.array(q["hi"])
+            gap = lambda p: float(np.linalg.norm(np.maximum(0, np.maximum(lo - p, np.array(p) - hi))))
+            for n in self.nodes:
+                near = [k for k in n.get("children", []) if n["type"] == "EncounterZone" and gap(np.array(n["pos"]) + k["pos"]) < self.HUSH]
+                if n["type"] == "Resident" and gap(n["pos"]) < self.HUSH:
+                    near = [n]
+                if near and n["name"] not in q["after"]:
+                    problems.append(f"{n['name']} brings enemies within {self.HUSH:g} m of the quiet puzzle {q['id']}")
+            for r in self.rooms:
+                if r["x0"] < hi[0] - 0.05 and r["x1"] > lo[0] + 0.05 and r["z0"] < hi[2] - 0.05 and r["z1"] > lo[2] + 0.05 and r["y"] < hi[1] and r["y"] + r["h"] > lo[1]:
+                    problems.append(f"room {r['name']} overlaps the puzzle {q['id']}")
+            for p in self.pieces:
+                if np.all(np.array(p["pos"]) > lo + 0.05) and np.all(np.array(p["pos"]) < hi - 0.05):
+                    problems.append(f"{p['name']} at {p['pos']} stands inside the puzzle {q['id']}")
+        return problems
 
     # ---- Corridors: whole cells of the kit, joined by themselves ----------------------------
     def corridor(self, *cells, y=0.0, theme="", pipes=0.35, circuit="", lit=0.6, lamp=None, ends=()):
@@ -266,7 +323,7 @@ class Level:
             if r["corners"]:
                 for x, z, yaw in ((x0, z0, 180), (x1, z0, 90), (x1, z1, 0), (x0, z1, -90)):
                     for level in range(int(round(h / GRID))):
-                        self.piece("corner", x, y + level * GRID, z, yaw, collide=False)
+                        self.piece("corner_upper" if level else "corner", x, y + level * GRID, z, yaw, collide=False)
 
     # ---- Walkways and runs, built to measure ----------------------------------------------
     def slope(self, a, b, width, thick=0.2, surface="metal"):
@@ -369,12 +426,49 @@ class Level:
         self.decals.append(dict(kind=kind, pos=(x, y, z), size=size, facing=facing, roll=roll, depth=depth, set=set))
 
     def scatter(self, name, density, lo=None, hi=None, up=(-1.0, 1.0), scale=(0.7, 1.3), align=0.0, sink=0.05, mask=None,
-                collide=False, clear=1.0, cluster=0.0, steep=False, far=45.0):
+                collide=False, clear=1.0, cluster=0.0, steep=False, far=45.0, edge=0.0):
         """Spread a prop over rock. density: per square metre. up: allowed range of the normal's y. align: 0 upright to 1
         along the normal. mask: (channel "wet"|"flesh"|"mineral", least value). cluster: 0 even to 1 patchy.
-        clear: distance kept from marks, doors and paths. far: draw distance."""
+        clear: distance kept from marks and doors. far: draw distance. edge: 0 anywhere to 1 only at the foot of walls and big rocks;
+        density is what you get there. Whatever lies on the ground thins out on worn paths by itself."""
         self.scatters.append(dict(name=name, density=density, lo=lo, hi=hi, up=up, scale=scale, align=align, sink=sink, mask=mask,
-            collide=collide, clear=clear, cluster=cluster, far=far))
+            collide=collide, clear=clear, cluster=cluster, far=far, edge=edge))
+
+    def litter(self, lo, hi, amount=1.0, plants=1.0, rocks=1.0):
+        """The usual cover of a cave floor in a box: rubble and stones banked against the walls, pebbles, growth in the damp. Tune with the factors."""
+        box = dict(lo=lo, hi=hi)
+        for name, density, more in (("rubble", 0.10, dict(edge=1.0, scale=(0.5, 1.2), align=0.4)), ("rock_a", 0.10, dict(edge=0.9, scale=(0.4, 1.4), align=0.5, sink=0.12)), ("rock_b", 0.22, dict(edge=0.8, scale=(0.3, 1.2), align=0.6)),
+                ("rock_c", 0.05, dict(edge=1.0, scale=(0.5, 1.2), align=0.4, sink=0.15)), ("pebbles", 0.55, dict(edge=0.55, scale=(0.6, 1.5), align=0.9)), ("stalagmite", 0.06, dict(edge=0.9, scale=(0.4, 1.5), align=0.1))):
+            self.scatter(name, density * amount * rocks, up=(0.7, 1), **box, **more)
+        for name, density, more in (("fungus", 0.30, dict(edge=0.6, cluster=0.6, align=0.5)), ("fungus_tall", 0.07, dict(edge=0.7, cluster=0.5, align=0.2)), ("shell_cluster", 0.10, dict(edge=0.8, cluster=0.4, align=0.7))):
+            self.scatter(name, density * amount * plants, up=(0.5, 1), mask=("wet", 0.35), scale=(0.5, 1.4), **box, **more)
+        self.scatter("fungus_shelf", 0.08 * amount * plants, up=(-0.3, 0.3), mask=("wet", 0.3), cluster=0.5, align=1.0, **box)
+        self.scatter("roots", 0.05 * amount * plants, up=(-1, -0.6), scale=(0.7, 1.6), cluster=0.4, **box)
+
+    def spot(self, x, y, z, yaw=0.0, seed=None, ground=False):
+        """A little frame of its own to put a group of things in; see sets.py."""
+        return sets.Spot(self, x, y, z, yaw, seed, ground)
+
+    def set(self, build, x, y, z, yaw=0.0, seed=None, ground=False, **options):
+        """Place a set: one of sets.py, or your own function of a Spot. ground: on rock, each piece finds the floor."""
+        build(self.spot(x, y, z, yaw, seed, ground), **options)
+
+    def settle(self):
+        """Let pieces marked "drop" down (or up) on to the rock, up to 1.2 m, and lean the low ones with the slope."""
+        for p in self.pieces:
+            if p.get("drop"):
+                x, y, z = p["pos"]; h = 0.05
+                g, _ = self.sample((x, y - 1.2, z), (2, 49, 2), h)
+                if g is None:
+                    continue
+                col = g[0, :, 0]; hit = np.nonzero((col[:-1] >= 0) & (col[1:] < 0))[0]
+                if len(hit):
+                    i = min(hit, key=lambda k: abs(k * h - 1.2)); t = col[i] / (col[i] - col[i + 1])
+                    p["pos"] = (x, float(y - 1.2 + (i + t) * h) - 0.02, z)
+                p["moved"] = p["pos"][1] - y
+        for p in self.pieces:
+            if "ride" in p:
+                x, y, z = p["pos"]; p["pos"] = (x, y + p["ride"].get("moved", 0.0), z)
 
     def mesh(self, build, solid=True, name="", far=0.0, group=""):
         """A one-off solids.Mesh already in level space. solid: gives it exact collision."""
@@ -416,7 +510,7 @@ class Level:
         kids += [dict(type="Resident", name=f"{r[0].capitalize()}{i}", enemy=r[0], pos=(np.array(r[1:4]) - c + (0, 0.05, 0)).tolist(), yaw=r[4]) for i, r in enumerate(residents)]
         self._box("EncounterZone", name, lo, hi, "encounter", False, waves=list(waves), children=kids, **fields)
         for i, s in enumerate(spawns):
-            self.mark("", *s[:3], reach=not (len(s) > 4 and "wall" in s[4]), kind="encounter")
+            self.mark("", *s[:3], reach=not (len(s) > 4 and "wall" in s[4]), kind="spawn")
 
     def pickup(self, kind, x, y, z, amount=None, name=None, yaw=0.0, reach=True, **fields):
         n = sum(p["type"] == "Pickup" for p in self.nodes)
@@ -438,9 +532,9 @@ class Level:
         """A labelled point on the map. reach: the checker must find a way there on foot."""
         self.marks.append(dict(label=label, pos=(x, y, z), reach=reach, kind=kind))
 
-    def link(self, a, b, both=False, kind="drop"):
-        """Navigation link for a drop or a jump."""
-        self.links.append(dict(a=a, b=b, both=both, kind=kind))
+    def link(self, a, b, both=False, kind="drop", enemies=True):
+        """Navigation link for a drop or a jump. enemies=False: only the player takes it."""
+        self.links.append(dict(a=a, b=b, both=both, kind=kind, enemies=enemies))
 
     def view(self, name, eye, target, fov=63):
         """A camera for `build.sh views`, and for the frame-time bench."""
@@ -480,7 +574,7 @@ class Level:
         n, pad = int(round(c / h)), 8
         first, last = np.floor(lo / c).astype(int), np.ceil(hi / c).astype(int)
         started, total = time.time(), 0
-        self.samples = [[] for _ in self.scatters]
+        self.samples = [[] for _ in self.scatters]; self._coarse = (None, None)
         for ix in range(first[0], last[0]):
             for iy in range(first[1], last[1]):
                 for iz in range(first[2], last[2]):
@@ -522,6 +616,9 @@ class Level:
         world = (v * h + org).astype(np.float32)
         masks = field.paint(world, nrm.astype(np.float32), self.seed, wet, fl, mi, flat)
         col = np.concatenate([masks, ao[:, None]], 1).astype(np.float32)
+        foot = np.zeros((len(p), 2), np.float32); low = nrm[:, 1] > 0.35
+        if low.any():
+            foot[low] = np.stack([self._worn(world[low]), self._foot(world[low], org)], 1)
         t = world[idx]
         if (np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]) * nrm[idx[:, 0]]).sum() < 0:
             idx = idx[:, ::-1].copy()
@@ -532,16 +629,47 @@ class Level:
             if not len(idx):
                 return 0
         local = (v * h).astype(np.float32)
-        base = simplify(local, idx, 0.004, attributes=np.concatenate([nrm, col], 1), weights=[0.02] * 3 + [0.02] * 4)
+        base = simplify(local, idx, 0.004, attributes=np.concatenate([nrm, col, foot], 1), weights=[0.02] * 3 + [0.02] * 4 + [0.01] * 2)
         used, inv = np.unique(base, return_inverse=True)
         base = inv.reshape(-1, 3).astype(np.int32)
-        local, nrm, col, world = local[used], nrm[used].astype(np.float32), col[used], world[used]
+        local, nrm, col, world, foot = local[used], nrm[used].astype(np.float32), col[used], world[used], foot[used]
         lods = [(err, simplify(local, base, err)) for err in (0.03, 0.09, 0.3)]
         hull = simplify(local, base, 0.045)
         deep = grid[pad % 3::3, pad % 3::3, pad % 3::3]
-        out.chunk(key, org, local, nrm, col, base, lods, hull, self._occluder(deep, pad, h, org))
-        self._sample_scatter(world, nrm, col, base)
+        out.chunk(key, org, local, nrm, col, base, lods, hull, self._occluder(deep, pad, h, org), foot)
+        self._sample_scatter(world, nrm, col, base, foot)
         return len(base)
+
+    def _worn(self, p):
+        """0 to 1: how much a point lies on a walking line."""
+        out = np.zeros(len(p), np.float32); lo, hi = p.min(0) - 3, p.max(0) + 3
+        wander = None
+        for q in self.paths:
+            a, b, w = np.array(q[:3]), np.array(q[3:6]), q[6]
+            if np.any(np.maximum(a, b) < lo) or np.any(np.minimum(a, b) > hi):
+                continue
+            if wander is None:
+                wander = np.sin(p[:, 0] * 1.3 + 2 * np.sin(p[:, 2] * 0.7)) * 0.16 + np.sin(p[:, 2] * 2.1 + p[:, 0] * 0.6) * 0.10
+            d = b - a; t = np.clip(((p - a) @ d) / max(d @ d, 1e-6), 0, 1)[:, None]; off = p - (a + d * t)
+            r = np.hypot(off[:, 0], off[:, 2]) * (1 + wander)
+            out = np.maximum(out, np.clip((w * 1.5 - r) / (w * 0.9), 0, 1) * (np.abs(off[:, 1]) < 1.4))
+        return out * out * (3 - 2 * out)
+
+    def _foot(self, p, org):
+        """1 at the foot of a wall or a big rock, 0 from three metres out."""
+        o = org - 4.0; h = 0.5
+        if self._coarse[0] != tuple(org):
+            self._coarse = (tuple(org), self.sample(o, (int((self.cell + 8) / h) + 1,) * 3, h, False)[0])
+        g = self._coarse[1]; gap = np.full(len(p), 3.2, np.float32)
+        if g is None:
+            return np.zeros(len(p), np.float32)
+        for r in (3.2, 2.6, 2.0, 1.4, 0.8):
+            hit = np.zeros(len(p), bool)
+            for k in range(8):
+                q = p + (r * math.cos(k * math.pi / 4), 0.9, r * math.sin(k * math.pi / 4))
+                hit |= ndimage.map_coordinates(g, ((q - o) / h).T, order=1, mode="nearest") > 0.1
+            gap[hit] = r
+        return np.clip((3.2 - gap) / 2.4, 0, 1)
 
     def _occluder(self, grid, pad, h, org):
         if not grid.min() < 0.7 < grid.max():
@@ -551,7 +679,7 @@ class Level:
         idx = simplify(v, idx.astype(np.int32), 0.35, lock=False)
         return (v, idx) if len(idx) else None
 
-    def _sample_scatter(self, v, n, col, idx):
+    def _sample_scatter(self, v, n, col, idx, foot):
         if not self.scatters:
             return
         t = v[idx]
@@ -572,6 +700,10 @@ class Level:
                 ok &= np.all(pos >= s["lo"], 1) & np.all(pos <= s["hi"], 1)
             if s["mask"]:
                 ok &= cc[:, {"wet": 0, "flesh": 1, "mineral": 2}[s["mask"][0]]] >= s["mask"][1]
+            ground = nn[:, 1] > 0.5
+            if ground.any():
+                f = (foot[idx[tri]] * w).sum(1)
+                ok &= ~ground | (self.rng.random(count) < (1 - 0.92 * f[:, 0]) * (1 - s["edge"] + s["edge"] * f[:, 1] ** 1.5))
             if s["cluster"]:
                 k = np.array([field.noise(*(q * 0.22), self.seed + 90) for q in pos[ok]]) if ok.any() else np.zeros(0)
                 keep = np.zeros(len(pos), bool); keep[ok] = k > (s["cluster"] - 0.5) * 0.6

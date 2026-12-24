@@ -46,6 +46,14 @@ def between(a, b, limit=None):
     return axis(c, ang)
 
 
+def between_blend(M, w):
+    """Fraction w of rotation M."""
+    from mathutils import Matrix, Quaternion
+    if w > .999:
+        return M
+    return np.array(Quaternion().slerp(Matrix(M.tolist()).to_quaternion(), w).to_matrix())
+
+
 def frame(y, hint):
     y = y / np.linalg.norm(y)
     x = np.cross(y, hint)
@@ -377,6 +385,11 @@ class Body:
         self.torso(p, q)
         for key, l in self.limbs.items():
             goal, D = q[key], pyr(*q[key + 'r'])
+            if l.get('space'):          # carried by a body bone, as far as q[key + 'w'] says
+                w, sp = q[key + 'w'][0], l['space']
+                if w > 0:
+                    goal = goal + w * (p.point(sp, goal) - goal)
+                    D = between_blend(p.D[rig.ix[sp]], w) @ D
             c = goal - D @ (np.asarray(l['tip'], float) - rig.head[rig.ix[l['c']]])
             pole = p.D[rig.ix[l['frame']]] @ (np.asarray(l['pole'], float) + q[key + 'p'])
             if l.get('toe'):

@@ -13,15 +13,29 @@ class Part:
 
 static var _known := {}
 
-static func parts(id: StringName, skeleton: Skeleton3D) -> Array[Part]:
+## `without` names meshes to leave out: plates and what they cover are measured with single().
+static func parts(id: StringName, skeleton: Skeleton3D, without: Array = []) -> Array[Part]:
 	if not _known.has(id):
-		_known[id] = _measure(skeleton)
+		_known[id] = _measure(skeleton, without)
 	return _known[id]
 
-static func _measure(skeleton: Skeleton3D) -> Array[Part]:
+## One separate mesh, on the bone that carries most of it.
+static func single(skeleton: Skeleton3D, node: MeshInstance3D) -> Part:
+	var boxes := {}
+	for s in node.mesh.get_surface_count():
+		_gather(skeleton, node, s, boxes)
+	var out: Part
+	for bone: int in boxes:
+		if not out or (boxes[bone] as AABB).get_volume() > out.box.get_volume():
+			out = Part.new()
+			out.bone = bone
+			out.box = boxes[bone]
+	return out
+
+static func _measure(skeleton: Skeleton3D, without: Array) -> Array[Part]:
 	var boxes := {}
 	for node: MeshInstance3D in skeleton.find_children("*", "MeshInstance3D", true, false):
-		if node.skin and node.mesh is ArrayMesh:
+		if node.skin and node.mesh is ArrayMesh and String(node.name) not in without:
 			for s in node.mesh.get_surface_count():
 				_gather(skeleton, node, s, boxes)
 	var least := 0.0

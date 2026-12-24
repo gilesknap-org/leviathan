@@ -151,8 +151,9 @@ func _place(delta: float) -> void:
 	_phase = fmod(_phase + speed * delta / gap * PI, TAU) if walking else _phase
 	bob = Vector3(cos(_phase) * 0.028, -absf(sin(_phase)) * 0.042 + 0.02, 0) * _bob_weight
 	# Landing spring.
-	_dip_speed += (-_dip * 190.0 - _dip_speed * 21.0) * delta
-	_dip += _dip_speed * delta
+	var dip := Spring.settle(_dip, _dip_speed, 190.0, 21.0, delta)
+	_dip = dip[0]
+	_dip_speed = dip[1]
 	var side := Vector2(player.velocity.x, player.velocity.z).dot(Vector2(cos(yaw), -sin(yaw)))
 	var lean := -side * 0.0036
 	if motor.mode == PlayerMotor.Mode.SLIDE:

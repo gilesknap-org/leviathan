@@ -4,6 +4,8 @@ class_name Spit extends Node3D
 const GRAVITY := 12.0
 
 var velocity := Vector3.ZERO
+## Where it is meant to come down.
+var mark := Vector3.ZERO
 var thrower: Enemy
 var damage := 14.0
 var kind := &"acid"
@@ -17,6 +19,7 @@ var _popped := false
 static func lob(from: Vector3, to: Vector3, who: Enemy, speed := 13.0, kind_ := &"acid") -> Spit:
 	var s := Spit.new()
 	s.thrower = who
+	s.mark = to
 	s.kind = kind_
 	var time := clampf(from.distance_to(to) / speed, 0.45, 1.5)
 	s.velocity = (to - from) / time + Vector3.UP * GRAVITY * time * 0.5

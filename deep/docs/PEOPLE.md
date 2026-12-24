@@ -39,9 +39,12 @@ They know something is wrong with the mine. Until the Eye opens **none of them s
 | **Anselm**, driller, 30s | `anselm` | Enormous, bearded, hand-knitted jumper and hat | Soft voice. Knits. Feels guilty about the east spur. Rescued in the Workings' timber store. |
 
 **Biscuit** (`biscuit`): a baby warden, the size of a spaniel. Ivory plates still soft, oversized feet, big glowing gill-frills that show its mood,
-wobbly run. Curious, greedy, steals small things (above all Tully's left wrench). Found trapped on Topside; freeing it earns the wardens'
+wobbly run. Named by Marlow at the rescue, after a trade that did not go to plan. Curious, greedy, steals small things (above all Tully's left wrench). Found trapped on Topside; freeing it earns the wardens'
 truce (`cs_warden` at the start of the Fever). Follows Marlow in Topside, the Fever and the Garden. It cannot die: in danger it curls into a ball. It
 finds secrets by pointing, frightens single skitters, and can be stroked. At the end it goes home.
+
+**Decided by Giles:** all five always survive. If the player never finds Dobbs or Anselm, they make their own way out and turn up at the beach camp; finding them earns a
+warmer camp and ending, never a punishment. Biscuit always goes home to her at the end.
 
 ## The Kettle
 

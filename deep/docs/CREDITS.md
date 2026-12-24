@@ -26,3 +26,7 @@ Every third-party asset: name, source URL, licence, where used.
 ## People and Biscuit (`deep/game/models/people`)
 
 - **Biscuit**: original. Modelled, painted and animated by script (`deep/tools/people/biscuit.py`) on the warden's own tools.
+
+## Interface
+
+- Lettering: Aileron by Sora Sagano, CC0 1.0, https://dotcolon.net/fonts/aileron (`deep/game/ui/fonts`).

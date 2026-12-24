@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://fvijwvrvl5x0"
-path.s3tc="res://.godot/imported/blood_pool.webp-ca7d88fecaa4de4c0a63322e7fc23320.s3tc.ctex"
+path.bptc="res://.godot/imported/blood_pool.webp-ca7d88fecaa4de4c0a63322e7fc23320.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -12,12 +12,12 @@ metadata={
 [deps]
 
 source_file="res://world/textures/decals/blood_pool.webp"
-dest_files=["res://.godot/imported/blood_pool.webp-ca7d88fecaa4de4c0a63322e7fc23320.s3tc.ctex"]
+dest_files=["res://.godot/imported/blood_pool.webp-ca7d88fecaa4de4c0a63322e7fc23320.bptc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=false
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

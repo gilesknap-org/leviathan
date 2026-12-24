@@ -5,7 +5,7 @@
 Raw takes are cached, so rerunning costs nothing. Every take is transcribed
 locally and the closest to the script (then the more expressive) one is kept.
 """
-import argparse, difflib, json, re, subprocess, sys, time, urllib.error, urllib.request
+import argparse, difflib, json, os, re, subprocess, sys, time, urllib.error, urllib.request
 from pathlib import Path
 
 import numpy as np
@@ -21,8 +21,18 @@ CAST = {  # voice name prefix, stability, treatment
     "call": ("Sarah", .35, "call"),
     "halden": ("Jessica", .5, "tannoy"),
     "dunmore": ("Callum", .4, "tape"),
+    "olwen": ("Alice", .45, "clean"),
+    "kit": ("Laura", .4, "clean"),
+    "lamb": ("Daniel", .5, "clean"),
+    "dobbs": ("Bill", .45, "clean"),
+    "anselm": ("Brian", .45, "clean"),
 }
-SPEED = {"iri": .9, "tully": .95, "call": .85}
+# Said before every line of theirs, as direction.
+MANNER = {
+    "olwen": "[brisk, warm underneath]", "kit": "[eager, very sure of it]", "lamb": "[prim, polite, a little anxious]",
+    "dobbs": "[gentle elderly Englishman, unhurried]", "anselm": "[very soft-spoken, shy]",
+}
+SPEED = {"dobbs": .92, "anselm": .92, "iri": .9, "tully": .95, "call": .85}
 FX = {
     "clean": "acompressor=threshold=-20dB:ratio=3:attack=5:release=120:makeup=2",
     # A quiet ring-modulated double and a small speaker cone.
@@ -47,6 +57,11 @@ def lines():
         for v in scene:
             yield v["id"], v
     yield from s["recordings"].items()
+    for stages in s["chatter"].values():
+        for talks in stages.values():
+            for talk in talks:
+                for v in talk:
+                    yield v["id"], v
 
 
 def call(key, path, body=None):
@@ -63,6 +78,13 @@ def call(key, path, body=None):
                 continue
             sys.exit(f"{path}: HTTP {e.code} {text}")
     sys.exit("gave up on " + path)
+
+
+def spoken(line):
+    """What the voice is given: its own direction, or the character's usual manner."""
+    if "do" in line:
+        return line["do"]
+    return f"{MANNER.get(line['who'], '')} {line['text']}".strip()
 
 
 def words(t):
@@ -95,7 +117,7 @@ def main():
             mp3 = raw / f"{id_}_{name}_{pace}_{take}.mp3"
             if not mp3.exists():
                 mp3.write_bytes(call(key, f"text-to-speech/{voices[name]}?output_format=mp3_44100_128", {
-                    "text": line.get("do", line["text"]), "model_id": MODEL, "seed": 1000 + take,
+                    "text": spoken(line), "model_id": MODEL, "seed": 1000 + take,
                     "voice_settings": {"stability": stability, "similarity_boost": .8, "speed": pace}}))
             # Decode here: some PyAV builds do not match faster-whisper.
             pcm = subprocess.run(["ffmpeg", "-v", "error", "-i", str(mp3), "-f", "f32le", "-ac", "1", "-ar", "16000", "-"],
@@ -119,7 +141,7 @@ def main():
         report[id_] = {"match": round(best[0], 2), "take": best[1], "seconds": round(dur, 2), "heard": best[3]}
         flag = "" if best[0] > .85 else "   <<< CHECK"
         print(f"{id_:12} {best[0]:.2f} {dur:5.2f}s  {best[3][:90]}{flag}", flush=True)
-    (raw / "report.json").write_text(json.dumps(report, indent=1))
+    (raw / f"report-{os.getpid()}.json").write_text(json.dumps(report, indent=1))
 
 
 main()

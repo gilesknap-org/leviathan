@@ -5,7 +5,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
-COLOURS = {"place": (255, 255, 255), "secret": (255, 200, 60), "encounter": (255, 90, 80), "checkpoint": (90, 230, 140), "pickup": (110, 190, 255), "log": (220, 160, 255), "door": (255, 150, 60), "story": (240, 190, 170)}
+COLOURS = {"place": (255, 255, 255), "secret": (255, 200, 60), "encounter": (255, 90, 80), "spawn": (255, 90, 80), "checkpoint": (90, 230, 140), "pickup": (110, 190, 255), "log": (220, 160, 255), "door": (255, 150, 60), "story": (240, 190, 170), "puzzle": (255, 225, 90)}
 STEP = 0.25
 
 
@@ -43,6 +43,9 @@ def draw(L, folder, ppm=8):
             if inside(r["y"]):
                 d.rectangle([*at(r["x0"], r["z0"]), *at(r["x1"], r["z1"])], fill=(90, 130, 135, 50), outline=(190, 220, 220, 255), width=2)
                 d.text(at(r["x0"] + 0.4, r["z0"] + 0.3), r["name"], font=small, fill=(190, 230, 230))
+        for q in L.puzzles:
+            if inside(q["y"]):
+                d.rectangle([*at(q["lo"][0], q["lo"][2]), *at(q["hi"][0], q["hi"][2])], fill=(120, 100, 30, 80), outline=(255, 225, 90, 255), width=2)
         for o in L.openings:
             if inside(o["y"]) and o["kind"] not in ("hole", "skylight"):
                 w = 1.2

@@ -82,16 +82,28 @@ func _zap(data: WeaponData) -> void:
 	var index := 0
 	while index < struck.size():
 		var who := struck[index]
-		var at: Vector3 = who.aim_point()
+		var box := _touched(eye, ahead, data.reach) if index == 0 else null
+		var at: Vector3 = box.global_position if box and box.owner_body == who else who.aim_point()
 		_path.append(at)
 		Fx.burst(&"arc", at, (from - at).normalized())
 		if struck.size() < 3 + data.pierce:
 			var next := _nearest_to(who, struck)
 			if next:
 				struck.append(next)
-		who.take_hit(_hit(data, at, (at - from).normalized(), power * pow(0.7, index)))
+		var hit := _hit(data, at, (at - from).normalized(), power * pow(0.7, index))
+		if box and box.owner_body == who:
+			box.take_hit(hit)
+		else:
+			who.take_hit(hit)
 		from = at
 		index += 1
+
+## The body part the lance is pointed straight at.
+func _touched(eye: Vector3, ahead: Vector3, reach: float) -> Hitbox:
+	var ray := PhysicsRayQueryParameters3D.create(eye, eye + ahead * reach, Layers.HITBOX)
+	ray.collide_with_areas = true
+	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+	return hit.collider as Hitbox if hit else null
 
 func _hit(data: WeaponData, at: Vector3, dir: Vector3, power: float) -> Hit:
 	var hit := Hit.make(data.damage * TICK * power * Tuning.value(&"player_damage"), data.hit_kind, arsenal.player, at, dir, data.force)

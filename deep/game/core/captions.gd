@@ -41,6 +41,7 @@ func show_line(who: String, text: String, seconds: float, id := "") -> void:
 		return
 	var size := Settings.num(&"subtitle_size")
 	_who.text = who
+	_who.visible = who != ""
 	_who.add_theme_font_size_override(&"font_size", int(19 * size))
 	_who.add_theme_color_override(&"font_color", Color("9fb8c4") if id in ["call", "halden"] else Look.AMBER)
 	_text.add_theme_font_size_override(&"font_size", int(31 * size))

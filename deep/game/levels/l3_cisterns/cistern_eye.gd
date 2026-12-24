@@ -73,7 +73,7 @@ func _ready() -> void:
 	_beam.spot_angle = 58.0
 	_beam.spot_attenuation = 0.8
 	_beam.shadow_enabled = true
-	_beam.light_volumetric_fog_energy = 0.4
+	_beam.light_volumetric_fog_energy = 0.28
 	# Two dim lamps close under the brows, so that the folds of the lids can be read
 	for side: float in [-1.0, 1.0]:
 		var rim := OmniLight3D.new()
