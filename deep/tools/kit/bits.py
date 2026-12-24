@@ -3,6 +3,7 @@ from living import *
 from props_vance import home, sheet
 
 PAP = "mat_papers"
+ORANGE = home("clay")
 OAK, LEATH, ROPE, LINEN = home("oak"), home("leather"), home("rope"), home("linen")
 NEWS, ROTA, DRAWING, DARTS, POSTCARD, BIRTHDAY = (2, 2, 254, 350), (258, 2, 510, 350), (514, 2, 766, 254), (770, 2, 1022, 254), (514, 258, 766, 414), (770, 258, 1022, 414)
 PHOTOS = [(i * 128 + 1, 353, i * 128 + 127, 511) for i in range(4)]
@@ -10,7 +11,7 @@ MENU, LOST, LETTER = (514, 418, 766, 766), (770, 418, 1022, 606), (770, 610, 102
 PLAY = [(i * 96 + 1, 513, i * 96 + 95, 647) for i in range(5)]
 MAG, CROSS = (2, 650, 254, 998), (258, 650, 510, 998)
 TINS = [(513 + 128 * i, 897, 639 + 128 * i, 1023) for i in range(4)]
-SET = dict(ao=.7, yaw=28, budget=4500)
+SET = dict(ao=.7, yaw=28, budget=5000)
 
 
 def flat(p, x, y, z, w, h, box, r=0, up=True):
@@ -78,7 +79,7 @@ def boots(p, x, y, z=0, r=0, m="leather", fallen=False):
             p.box((0, .035, .012), (.095, .29, .024), RUB, .004)
 
 
-def hardhat(p, x, y, z, m=HAZ, r=0, tilt=0):
+def hardhat(p, x, y, z, m=ORANGE, r=0, tilt=0):
     with p.at((x, y, z), rot(tilt, 0, r)):
         p.lathe([(.145, 0), (.155, .008), (.12, .02), (.115, .07), (.085, .12), (0, .142)], m, seg=12, squash=1.15, wear=.2)
         p.box((0, 0, .125), (.03, .20, .02), m, .006), p.lathe([(.03, 0), (.028, .02), (0, .022)], STEEL, (0, .115, .075), (0, 1, .3), 8, wear=.3)
