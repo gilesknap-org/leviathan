@@ -25,5 +25,4 @@ void fragment() {
 	ALBEDO = mix(vec3(0.10, 0.17, 0.18), vec3(0.28, 0.38, 0.36), rings * 0.35 + rim * 0.5) * (1.0 - 0.4 * vein);
 	EMISSION = light * (vein * 0.10 + rim * 0.38 + below * 0.04) * (0.8 + 0.5 * pulse);
 	ROUGHNESS = 0.3;
-	if (!FRONT_FACING) NORMAL = -NORMAL;
 }

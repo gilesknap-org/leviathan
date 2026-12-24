@@ -38,5 +38,4 @@ void fragment() {
 	}
 	ROUGHNESS = 0.3 + 0.2 * rings;
 	SPECULAR = 0.5;
-	if (!FRONT_FACING) NORMAL = -NORMAL;
 }
