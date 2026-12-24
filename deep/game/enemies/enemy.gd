@@ -153,6 +153,9 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector3(0, velocity.y - GRAVITY * delta, 0)
 		move_and_slide()
 		return
+	if global_position.y < -500.0:
+		take_hit(Hit.make(99999.0, &"fall", null, global_position, Vector3.UP))
+		return
 	state_time += delta
 	_rest = maxf(_rest - delta, 0.0)
 	_flinch_wait = maxf(_flinch_wait - delta, 0.0)
