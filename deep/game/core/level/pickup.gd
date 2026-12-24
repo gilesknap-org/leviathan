@@ -82,10 +82,14 @@ func _use(player: Player) -> void:
 
 ## Give it to the player. False when there is no room.
 func take(player: Player) -> bool:
-	var text := give(Game.loadout, player)
-	if not text:
-		return false
-	Game.item_taken.emit(StringName(kind) if kind != "weapon" else item, text)
+	if Coop.active:
+		if not Coop.share(self, player):
+			return false
+	else:
+		var text := give(Game.loadout, player)
+		if not text:
+			return false
+		Game.item_taken.emit(StringName(kind) if kind != "weapon" else item, text)
 	Sfx.play(StringName("pickup_" + kind), global_position)
 	Settings.rumble(0.2, 0.0, 0.06)
 	if flag_on_take:
