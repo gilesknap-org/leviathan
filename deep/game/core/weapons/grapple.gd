@@ -76,7 +76,7 @@ func fire() -> void:
 	phase = Phase.FLYING
 	_head = _origin()
 	cooldown = arsenal.info(&"grapple").interval
-	arsenal.hands.gesture(&"grapple", 0.5)
+	arsenal.hands.gesture(&"grapple")
 	Sfx.play(&"grapple_fire")
 	Settings.rumble(0.3, 0.4, 0.08)
 	Game.make_noise(player.global_position, 10.0, player)

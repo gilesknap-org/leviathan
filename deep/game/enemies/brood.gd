@@ -56,7 +56,7 @@ func _configure() -> void:
 		tracking = 0.6, needs_token = false, sound = &"brood_sweep_tell", weight = 2.0})
 	_slam = Attack.make({clip = &"slam", damage = 36.0, far = 8.6, reach = SLAM_AT + 0.6, windup = 1.42, recovery = 1.2, cooldown = 3.6, force = 12.0, height = 3.0,
 		tracking = 0.7, needs_token = false, sound = &"brood_slam_tell"})
-	_spew = Attack.make({clip = &"spit", damage = 9.5, near = 6.0, far = 40.0, windup = 1.28, active = 0.0, recovery = 0.9, cooldown = 4.6, tracking = 1.0,
+	_spew = Attack.make({clip = &"spit", damage = 7.0, near = 6.0, far = 40.0, windup = 1.28, active = 0.0, recovery = 0.9, cooldown = 5.0, tracking = 1.0,
 		needs_token = false, sound = &"brood_spew_tell"})
 	_birth = Attack.make({clip = &"birth", far = 90.0, windup = 2.8, active = 0.0, recovery = 1.0, cooldown = 0.0, tracking = 0.0, needs_token = false, sound = &"brood_lay"})
 	attacks = [_bite, _sweep, _slam]
@@ -74,7 +74,7 @@ func _combat(delta: float) -> Vector3:
 			_climb(nearer)
 			return Vector3.ZERO
 	if far:
-		_cooldowns[&"spit"] = _cooldowns.get(&"spit", 0.0) - delta * 0.6
+		_cooldowns[&"spit"] = _cooldowns.get(&"spit", 0.0) - delta * 0.35
 	_lay -= delta * (0.4 + 0.2 * _sacs_left()) * (1.4 if far else 1.0)
 	if _lay <= 0.0 and _sacs_left() > 0 and _rest <= 0.0 and begin(_birth):
 		_lay = randf_range(9.0, 13.0)

@@ -10,6 +10,7 @@ const DEEP := -10.9
 const SLEEPERS := {
 	&"FightSpitter": AABB(Vector3(-64, -2, 24), Vector3(31, 5.5, 28)),
 	&"FightStalker": AABB(Vector3(-64, 3.6, 16), Vector3(32, 9, 25)),
+	&"FightWarden": AABB(Vector3(29, -12, 76), Vector3(17, 9, 26)),
 	&"FightTerrace": AABB(Vector3(38, 2.4, -34), Vector3(54, 14, 26)),
 }
 const COUNT_LEFT: Array[String] = ["", "Find one more fuse", "Find two more fuses"]
@@ -147,7 +148,8 @@ func _mind_the_edge(delta: float) -> void:
 	elif player.is_on_floor() and player.velocity.length() < 7.0:
 		var floor_at := NavigationServer3D.map_get_closest_point(get_world_3d().navigation_map, player.global_position)
 		if floor_at.distance_to(player.global_position) < 0.7 and floor_at.y > depth + 0.1:
-			_footing = player.global_position
+			# The mesh keeps a body's width from every edge; the player does not
+			_footing = floor_at
 	for e: Enemy in get_tree().get_nodes_in_group(&"enemy"):
 		if e.alive and e.global_position.y < depth:
 			e.take_hit(Hit.make(9999.0, &"blast", null, e.global_position, Vector3.UP))
@@ -238,6 +240,8 @@ func _on_lever(_player: Player) -> void:
 func _on_arrived(stop: int) -> void:
 	if stop == 1:
 		Game.set_objective("Find a way further down")
+		# Kept now: the fight starts within a few steps
+		($Play/CheckFloor as Checkpoint).activate()
 		Story.direct(&"d2_boss")
 
 func _leave() -> void:
@@ -272,7 +276,7 @@ func _drop(swing: SkipSwing) -> void:
 # ---- things to see -------------------------------------------------------
 
 func _pump_scene() -> void:
-	if Game.flag(&"l2_pump_seen") or Story.in_cutscene or Game.in_combat():
+	if Game.flag(&"l2_pump_seen") or Story.in_cutscene or Game.in_combat() or not player.alive:
 		return
 	Game.set_flag(&"l2_pump_seen")
 	var fx := WorldFx.current
@@ -287,6 +291,8 @@ func _pump_scene() -> void:
 		fx.since = fx.interval - Story.voice_length(id, said[0].text) - 1.9)
 	await Story.cutscene(&"cs_pump_four")
 	fx.beating = true
+	if player.alive and not Game.in_combat():
+		($Play/CheckPump as Checkpoint).activate()
 
 func _tank() -> void:
 	if Game.flag(&"l2_tank_seen") or _show:

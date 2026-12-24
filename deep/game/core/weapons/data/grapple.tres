@@ -7,7 +7,7 @@
 script = ExtResource("2")
 id = &"winch"
 title = "Heavy-duty winch"
-text = "Adds 40% more force to the hit."
+text = "Hits with 40% more force. Hauls you in 40% faster."
 cost = 3
 multiply = {"force": 1.4}
 add = {}

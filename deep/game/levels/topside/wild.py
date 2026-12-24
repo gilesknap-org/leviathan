@@ -137,9 +137,9 @@ def along_ways(L):
     # Halden Deep's idea of a picnic: a table by the pitch road, and everything on it weighed down
     s = L.spot(68, g.at(68, 47), 47, -60, seed=3, ground=True); s.piece("table_mess", 0, 0, 0); s.piece("crate_wood_small", 1.6, 0.6, 20); s.piece("sign_no_flame", -1.9, 0.4, 0, y=0.2, tilt=(-20, 0), collide=False)
     # Lighthouse cottage garden
-    s = L.spot(51.5, g.at(51.5, -90), -90, 12, seed=8, ground=True); s.piece("plant_pots", 1.4, 0.2, 170); s.piece("chair", -0.4, 0.6, 200); s.piece("barrel_teal", -1.7, -0.4); s.piece("boots", 0.5, -0.4, 30); L.piece("washing_line", 49.5, g.at(49.5, -86.5) + 1.9, -86.5, 20, collide=False)
+    s = L.spot(54.6, g.at(54.6, -95), -95, 12, seed=8, ground=True); s.piece("plant_pots", 1.4, 0.2, 170); s.piece("chair", -0.4, 0.6, 200); s.piece("barrel_teal", -1.7, -0.4); s.piece("boots", 0.5, -0.4, 30); L.piece("washing_line", 54.4, g.at(54.4, -98.5) + 1.9, -98.5, 20, collide=False)
     m = solids.Mesh()
-    for dx in (-1.45, 1.45): pole(m, 49.5 + dx, g.at(49.5 + dx, -86.5), -86.5 - dx * 0.36, 2.1)
+    for dx in (-1.45, 1.45): pole(m, 54.4 + dx, g.at(54.4 + dx, -98.5), -98.5 - dx * 0.36, 2.1)
     # Signpost where the road from the jetty meets the hill ways
     x, z = 65.5, -10.5; y = g.at(x, z); m.tube("wood", [(x, y - 0.4, z), (x, y + 2.7, z)], 0.06, 8)
     for h, yaw, c in ((2.45, 25, "paint_cream"), (2.1, -160, "paint_cream"), (1.75, 80, "paint_yellow")): r = solids.yaw_matrix(yaw); q = r @ (0, 0, -0.55); m.box(c, (0.03, 0.24, 1.1), (x + q[0], y + h, z + q[2]), yaw, bevel=0.006)

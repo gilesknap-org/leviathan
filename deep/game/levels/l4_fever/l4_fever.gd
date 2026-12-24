@@ -40,6 +40,9 @@ var _wait := 0.0
 var _met := false
 var _cilia: Array[ShaderMaterial] = [load("res://levels/l4_fever/materials/cilia.tres"), load("res://levels/l4_fever/materials/cilia_sick.tres")]
 var _siege_wait := 0.0
+var _held := {}
+var _few := 0.0
+var _count := 0
 var _lanterns: Array[Node3D] = []
 var _lit_from := Vector3.INF
 
@@ -349,10 +352,36 @@ func _siege(at: Vector3) -> void:
 	var zone := find_child("Hold", true, false) as EncounterZone
 	if _siege_wait > 0.0 or not zone or not zone.running:
 		return
-	_siege_wait = 3.0
+	_siege_wait = 5.0
+	# The last few must not sulk on the gallery while the gate waits
+	_few = _few + 5.0 if zone.remaining() == _count else 0.0
+	_count = zone.remaining()
 	for e: Enemy in zone._alive:
-		if is_instance_valid(e) and e.alive and not e.is_hunting():
+		if not is_instance_valid(e) or not e.alive:
+			continue
+		if not e.is_hunting():
 			e.told(at, randf_range(0.0, 1.0))
+		# Wedged on some ledge, far off and unseen: it finds another way in
+		var was: Vector3 = _held.get(e.get_instance_id(), Vector3.INF)
+		_held[e.get_instance_id()] = e.global_position
+		if (e.global_position.distance_to(was) < 0.6 or _few >= 20.0) and e.global_position.distance_to(at) > 14.0 and not EncounterZone._seen(get_viewport().get_camera_3d(), e.global_position):
+			var door: Node3D = zone._entrance(e.id)
+			if _few >= 20.0:
+				door = _floor_entrance(zone, at)
+			if door and door.global_position.distance_to(at) > 10.0:
+				e.global_position = door.global_position + Vector3.UP * 0.2
+				e.velocity = Vector3.ZERO
+				e.reset_physics_interpolation()
+
+## The nearest way in on the hall's floor that nobody is looking at.
+func _floor_entrance(zone: EncounterZone, at: Vector3) -> Node3D:
+	var best: Node3D
+	for door: Node3D in zone.find_children("*", "Marker3D", true, false):
+		var gap := door.global_position.distance_to(at)
+		if door is SpawnPoint and not door.on_surface and door.global_position.y < 3.0 and gap > 10.0 and not EncounterZone._seen(get_viewport().get_camera_3d(), door.global_position):
+			if not best or gap < best.global_position.distance_to(at):
+				best = door
+	return best
 
 func _close_behind(s: float) -> void:
 	for id: String in CLOSING:

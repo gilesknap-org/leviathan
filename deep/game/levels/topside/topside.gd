@@ -2,7 +2,7 @@ extends Level
 # Topside. The light, the sea and the grass are in topside_light.gd; each thing with a mind of its own has its own script.
 # This one joins them up: what the flags do, what she does when the sun reaches her, and the way out.
 
-const TODO := {topside_drill = "Stop the drill on the west hill", puzzle_lens = "Climb the lighthouse and show her the sun", topside_biscuit = "Something is crying on the saddle, below the crater"}
+const TODO := {topside_rope = "Take the rope by the fire", topside_drill = "Stop the drill on the west hill", puzzle_lens = "Turn the lighthouse lens to the sun", topside_biscuit = "Follow the cries below the crater"}
 
 ## Feet this low are out of their depth.
 const DEEP := TopsideLight.SEA - 1.4
@@ -17,6 +17,7 @@ var _feet := ""
 var _dry: Array[Vector3] = []
 var _dry_wait := 0.0
 var _washed := false
+var _lost_wait := 0.0
 var _ground: Image
 var _body_ground: Node
 
@@ -43,6 +44,7 @@ func _start() -> void:
 	(find_child("Blowhole", true, false) as TopsideBlowhole).went_down.connect(_leave)
 	(find_child("Lift", true, false) as Interactable).used.connect(_on_lift)
 	(find_child("DrillStop", true, false) as Interactable).used.connect(_on_drill)
+	(find_child("CampZone", true, false) as TriggerVolume).player_entered.connect(_on_camp)
 	_drill = TopsideSound.loop("drill", find_child("DrillStop", true, false), 0.0, 14.0, 160.0) if not Game.flag(&"topside_drill") else null
 	_meet_biscuit()
 	_sounds()
@@ -72,18 +74,29 @@ func _on_flag(id: StringName, value: Variant) -> void:
 		&"topside_drill", &"topside_biscuit":
 			_next_job()
 		&"topside_nellie":
-			Game.set_objective("The Nellie is afloat")
 			birds.startle(3.0)
+		&"topside_rope":
+			_give_job()
+
+## The smoke has been followed: now it is the rope that matters.
+func _on_camp(_who: Player) -> void:
+	if not Game.flag(&"topside_rope") and not Story.in_cutscene:
+		_give_job()
 
 func _next_job() -> void:
 	await get_tree().create_timer(4.0, false).timeout
 	if Game.in_combat() or Story.in_cutscene:
 		return
-	for id: String in TODO:
-		if not Game.flag(StringName(id)):
-			Game.set_objective(TODO[id])
-			return
-	Game.set_objective("Go down the blowhole as she breathes in")
+	_give_job()
+
+func _give_job() -> void:
+	var left := TODO.keys().filter(func(id: String) -> bool: return not Game.flag(StringName(id)))
+	if left.is_empty():
+		Game.set_objective("Go down the blowhole as she breathes in")
+	elif left.has("puzzle_lens") and left.has("topside_drill") and not left.has("topside_rope"):
+		Game.set_objective("Turn the lighthouse lens to the sun. Stop the west hill drill")
+	else:
+		Game.set_objective(TODO[left[0]])
 
 ## The best thing in the level. Four stones light along the coast; a long pause; and then the shadows start to move.
 func _turn_to_the_sun() -> void:
@@ -96,8 +109,18 @@ func _turn_to_the_sun() -> void:
 	t.tween_property(light, "turned", 1.0, 15.0)
 	t.parallel().tween_method(func(v: float) -> void: Fx.shake(0.10 * sin(v * PI)), 0.0, 1.0, 14.0)
 	await t.finished
-	TopsideSound.flat("morning", self, -6.0, &"Music", false)
 	_next_job()
+	_play_morning()
+
+## A tune of its own for this one minute. The level's theme keeps quiet meanwhile.
+func _play_morning() -> void:
+	var tune := TopsideSound.flat("morning", self, -6.0, &"Music", false)
+	while is_instance_valid(tune) and tune.playing and not Game.in_combat():
+		Music.set_state(&"silence")
+		await get_tree().create_timer(0.5, false).timeout
+	if is_instance_valid(tune):
+		create_tween().tween_property(tune, "volume_db", -60.0, 1.5)
+	Music.set_state(StringName(zone.music) if is_instance_valid(zone) else &"calm")
 
 func _on_drill(_p: Player) -> void:
 	if _drill:
@@ -217,24 +240,37 @@ func _floor(x: float, z: float) -> float:
 	return hit.position.y if hit else 0.0
 
 func _sounds() -> void:
-	TopsideSound.flat("wind", self, -13.0)
-	TopsideSound.flat("larks", self, -24.0)
+	# The bed, sea, wind and larks, is amb_topside, named by the zones. These are the parts that are somewhere
 	for at: Vector3 in [Vector3(112, -2, 40), Vector3(110, -2, -15), Vector3(-100, -2, 0), Vector3(20, -2, -152), Vector3(20, -2, 145)]:
 		var spot := Marker3D.new()
 		spot.position = at
 		add_child(spot)
-		TopsideSound.loop("surf", spot, -2.0, 22.0, 150.0)
+		Sfx.loop(&"sea", spot, -3.0, &"Ambience")
+	for cooking: StringName in [&"stove", &"frying"]:
+		Sfx.loop(cooking, find_child("Stove", true, false))
+	Sfx.loop(&"campfire", find_child("Fire", true, false))
 
 func _process(delta: float) -> void:
 	if not is_instance_valid(player) or not _ground or not _body_ground:
 		return
 	_mind_the_sea(delta)
+	_mind_the_lost(delta)
 	# What is underfoot: turf, sand, or hide
 	var c := _ground.get_pixel(clampi(int((player.global_position.x + 130.0) * 2.0), 0, _ground.get_width() - 1), clampi(int((player.global_position.z + 170.0) * 2.0), 0, _ground.get_height() - 1))
-	var feet := "dirt" if maxf(c.r, maxf(c.g, c.b)) > 0.4 else "stone"
+	var feet := "sand" if c.b > 0.5 else "dirt" if c.g > 0.45 else "grass" if c.r > 0.35 else "stone"
 	if feet != _feet:
 		_feet = feet
 		_body_ground.set_meta(&"surface", StringName(feet))
+
+## A parasite that has fallen through the world would hold its fight open for ever.
+func _mind_the_lost(delta: float) -> void:
+	_lost_wait -= delta
+	if _lost_wait > 0.0:
+		return
+	_lost_wait = 2.0
+	for e: Node3D in get_tree().get_nodes_in_group(&"enemy"):
+		if e.global_position.y < -30.0:
+			e.queue_free()
 
 ## Out of your depth, or over a cliff: the sea puts you back where you last stood in the dry, facing inland.
 func _mind_the_sea(delta: float) -> void:

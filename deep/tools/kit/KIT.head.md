@@ -93,3 +93,9 @@ One model, one draw per material, 1,000 to 5,000 triangles: a corner that tells 
   `drip`, `steam`, `spark`, `dust` where to put an effect.
 - Small things have no collision of their own. Only what a player should not walk through does.
 - One variant per view. Two of the same in sight is where the trick shows; the loose props (`mug`, `chair_fallen`, `tarp_covered`...) break up a repeat.
+- **Names starting `late_` hint at the ending** (the heart letter, the breathing ceiling, the smiling island). Use them only after the player has learned the truth. They carry their own small picture, so nothing in the general `set_*` groups or in `mat_papers` gives it away.
+
+## Pumps
+
+`pump`, `pump_2` and `pump_3` are the running pumps, plated PUMP 1, PUMP 2 and PUMP 3: use each once in a hall. There is no running Pump Four.
+`pump_four_dismantled` is the only model plated PUMP 4 and is a story clue: place it once in the whole game. `pump_spare_dismantled` is the same wreck with a blank plate, for anywhere else.

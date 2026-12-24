@@ -301,7 +301,7 @@
    1.83,
    2.01
   ],
-  "tris": 2660,
+  "tris": 3140,
   "materials": [
    "mat_fabric",
    "mat_rubber",
@@ -2319,6 +2319,163 @@
    "light"
   ]
  },
+ "late_bunk": {
+  "use": "ONLY AFTER THE TRUTH IS OUT. set_bunk_b, but the letter, the magazine and the drawing are the ones about the heart, the breathing ceiling and the smiling island.",
+  "size": [
+   2.56,
+   1.87,
+   1.55
+  ],
+  "tris": 6306,
+  "materials": [
+   "mat_brass",
+   "mat_home",
+   "mat_papers",
+   "mat_rubber",
+   "mat_steel_bare",
+   "mat_steel_painted_grey",
+   "mat_steel_painted_red",
+   "mat_timber",
+   "own_late_papers"
+  ],
+  "origin": "floor, at the wall; the wall is the plane z = 0, everything stands in front of it (-Z)",
+  "sockets": "as set_bunk_b",
+  "yaw": 28,
+  "min": [
+   -1.02,
+   -0.0,
+   -1.52
+  ],
+  "max": [
+   1.54,
+   1.87,
+   0.03
+  ],
+  "nodes": [
+   "late_bunk",
+   "item"
+  ]
+ },
+ "late_drawing": {
+  "use": "ONLY AFTER THE TRUTH IS OUT. Child's drawing of dad's island. It is smiling.",
+  "size": [
+   0.3,
+   0.3,
+   0.01
+  ],
+  "tris": 14,
+  "materials": [
+   "mat_steel_painted_red",
+   "own_late_papers"
+  ],
+  "origin": "the paper's centre, on the wall",
+  "sockets": "0.3 x 0.3 m",
+  "yaw": 0,
+  "min": [
+   -0.15,
+   -0.15,
+   -0.02
+  ],
+  "max": [
+   0.15,
+   0.15,
+   -0.01
+  ],
+  "nodes": [
+   "late_drawing"
+  ]
+ },
+ "late_letter": {
+  "use": "ONLY AFTER THE TRUTH IS OUT. Letter home: everyone is dreaming of the big heart.",
+  "size": [
+   0.26,
+   0.0,
+   0.16
+  ],
+  "tris": 2,
+  "materials": [
+   "own_late_papers"
+  ],
+  "origin": "the paper's centre, on the surface it lies on; top edge to -Z",
+  "sockets": "0.26 x 0.17 m",
+  "yaw": 0,
+  "min": [
+   -0.13,
+   0.0,
+   -0.08
+  ],
+  "max": [
+   0.13,
+   0.0,
+   0.08
+  ],
+  "nodes": [
+   "late_letter"
+  ]
+ },
+ "late_magazine": {
+  "use": "ONLY AFTER THE TRUTH IS OUT. Magazine cover: is your ceiling breathing?",
+  "size": [
+   0.27,
+   0.37,
+   0.01
+  ],
+  "tris": 14,
+  "materials": [
+   "mat_steel_painted_red",
+   "own_late_papers"
+  ],
+  "origin": "the paper's centre, on the wall",
+  "sockets": "0.27 x 0.37 m",
+  "yaw": 0,
+  "min": [
+   -0.14,
+   -0.19,
+   -0.02
+  ],
+  "max": [
+   0.14,
+   0.19,
+   -0.01
+  ],
+  "nodes": [
+   "late_magazine"
+  ]
+ },
+ "late_notices": {
+  "use": "ONLY AFTER THE TRUTH IS OUT. The crew noticeboard with the smiling island, the heart letter and the breathing ceiling on it.",
+  "size": [
+   1.65,
+   1.1,
+   0.16
+  ],
+  "tris": 726,
+  "materials": [
+   "mat_hazard",
+   "mat_home",
+   "mat_papers",
+   "mat_steel_bare",
+   "mat_steel_painted_red",
+   "own_late_papers"
+  ],
+  "origin": "centre of the board, on the wall; hang it with the origin 1.5 m up",
+  "sockets": "as set_notices_a",
+  "yaw": 28,
+  "min": [
+   -0.82,
+   -0.53,
+   -0.16
+  ],
+  "max": [
+   0.82,
+   0.57,
+   0.0
+  ],
+  "nodes": [
+   "late_notices",
+   "item"
+  ]
+ },
  "lily_pad_large": {
   "use": "Floating pad, 4 m across. Bears a fight.",
   "size": [
@@ -2419,9 +2576,10 @@
    1.83,
    0.84
   ],
-  "tris": 2932,
+  "tris": 4754,
   "materials": [
-   "mat_fabric",
+   "mat_brass",
+   "mat_home",
    "mat_rubber",
    "mat_sign",
    "mat_steel_bare",
@@ -3148,7 +3306,7 @@
   ]
  },
  "poster_report": {
-  "use": "SAW SOMETHING ODD? Have a glass of water and a sit down.",
+  "use": "SAW SOMETHING ODD? Have a glass of water and a sit-down.",
   "size": [
    0.6,
    0.85,
@@ -3294,7 +3452,7 @@
   ]
  },
  "pump": {
-  "use": "Pump, 3.4 x 2.6 x 1.5 m: finned motor, guarded coupling, volute casing. The company's pride. Use several in the pump hall.",
+  "use": "Running pump, plate PUMP 1. 3.4 x 2.6 x 1.5 m: finned motor, guarded coupling, volute casing. Stand it beside pump_2 and pump_3; there is no running Pump Four.",
   "size": [
    3.52,
    2.62,
@@ -3327,6 +3485,80 @@
   ],
   "nodes": [
    "pump",
+   "shaft"
+  ]
+ },
+ "pump_2": {
+  "use": "Running pump, plate PUMP 2. Otherwise the same as `pump`.",
+  "size": [
+   3.52,
+   2.62,
+   1.62
+  ],
+  "tris": 7138,
+  "materials": [
+   "mat_brass",
+   "mat_concrete",
+   "mat_hazard",
+   "mat_rubber",
+   "mat_steel_bare",
+   "mat_steel_painted_grey",
+   "mat_steel_painted_red",
+   "mat_steel_painted_teal",
+   "own_dials"
+  ],
+  "origin": "floor centre of the bed plate",
+  "sockets": "node `shaft` spins about X; suction flange at x = -1.75, y = 0.85; discharge flange at y = 2.6, z = -0.52; takes pipe_* pieces",
+  "yaw": 35,
+  "min": [
+   -1.77,
+   0.0,
+   -0.89
+  ],
+  "max": [
+   1.75,
+   2.62,
+   0.72
+  ],
+  "nodes": [
+   "pump_2",
+   "shaft"
+  ]
+ },
+ "pump_3": {
+  "use": "Running pump, plate PUMP 3. Otherwise the same as `pump`.",
+  "size": [
+   3.52,
+   2.62,
+   1.62
+  ],
+  "tris": 7138,
+  "materials": [
+   "mat_brass",
+   "mat_concrete",
+   "mat_hazard",
+   "mat_rubber",
+   "mat_steel_bare",
+   "mat_steel_painted_grey",
+   "mat_steel_painted_red",
+   "mat_steel_painted_teal",
+   "own_dials"
+  ],
+  "origin": "floor centre of the bed plate",
+  "sockets": "node `shaft` spins about X; suction flange at x = -1.75, y = 0.85; discharge flange at y = 2.6, z = -0.52; takes pipe_* pieces",
+  "yaw": 35,
+  "min": [
+   -1.77,
+   0.0,
+   -0.89
+  ],
+  "max": [
+   1.75,
+   2.62,
+   0.72
+  ],
+  "nodes": [
+   "pump_3",
    "shaft"
   ]
  },
@@ -3375,7 +3607,7 @@
   ]
  },
  "pump_four_dismantled": {
-  "use": "Pump Four as it really is: stripped and rusted through for years. Casing split, impeller on the floor, pipe stub open to the air. Same footprint as pump, same number plate.",
+  "use": "STORY CLUE, use it once: Pump Four as it really is, stripped and rusted through for years, and the only thing in the game that wears the plate PUMP 4. Same footprint as `pump`.",
   "size": [
    3.59,
    1.69,
@@ -3407,6 +3639,40 @@
   ],
   "nodes": [
    "pump_four_dismantled"
+  ]
+ },
+ "pump_spare_dismantled": {
+  "use": "A spare pump stripped for parts, its number plate blank. Same footprint as `pump`. For any level but the one with Pump Four.",
+  "size": [
+   3.59,
+   1.69,
+   2.25
+  ],
+  "tris": 3378,
+  "materials": [
+   "mat_brass",
+   "mat_concrete",
+   "mat_fabric",
+   "mat_rubber",
+   "mat_rust",
+   "mat_steel_bare",
+   "mat_steel_painted_teal"
+  ],
+  "origin": "floor centre of the bed plate",
+  "sockets": "",
+  "yaw": 35,
+  "min": [
+   -1.84,
+   -0.34,
+   -1.54
+  ],
+  "max": [
+   1.75,
+   1.34,
+   0.71
+  ],
+  "nodes": [
+   "pump_spare_dismantled"
   ]
  },
  "radio_transmitter": {
@@ -3704,11 +3970,11 @@
  "set_bunk_a": {
   "use": "Somebody's corner, kept nicely: made bed, slippers square, books, drawings from home, a plant doing its best.",
   "size": [
-   2.54,
+   2.53,
    1.9,
-   1.32
+   1.33
   ],
-  "tris": 3033,
+  "tris": 4699,
   "materials": [
    "mat_brass",
    "mat_home",
@@ -3723,9 +3989,9 @@
   "sockets": "2.1 m of wall, 0.95 m deep; head at +X; marker `item` on the shelf",
   "yaw": 28,
   "min": [
-   -1.52,
+   -1.51,
    -0.01,
-   -1.23
+   -1.24
   ],
   "max": [
    1.02,
@@ -3741,10 +4007,10 @@
   "use": "Left in the middle of the night: covers thrown back, one boot, a lamp knocked over, a letter half read.",
   "size": [
    2.56,
-   1.91,
+   1.87,
    1.55
   ],
-  "tris": 3976,
+  "tris": 6306,
   "materials": [
    "mat_brass",
    "mat_home",
@@ -3760,7 +4026,7 @@
   "yaw": 28,
   "min": [
    -1.02,
-   -0.05,
+   -0.0,
    -1.52
   ],
   "max": [
@@ -4077,9 +4343,10 @@
    2.1,
    0.81
   ],
-  "tris": 2528,
+  "tris": 5238,
   "materials": [
    "mat_amber",
+   "mat_brass",
    "mat_home",
    "mat_rubber",
    "mat_steel_painted_cream",
@@ -4109,12 +4376,13 @@
  "set_drying_b": {
   "use": "Wet gear on hot pipes: oilskins, gloves, boots upside down on pegs. The floor under it never dries.",
   "size": [
+   2.27,
    2.28,
-   2.32,
-   0.72
+   0.73
   ],
-  "tris": 3216,
+  "tris": 7418,
   "materials": [
+   "mat_brass",
    "mat_home",
    "mat_rubber",
    "mat_steel_bare",
@@ -4124,9 +4392,9 @@
   "sockets": "2.4 m of wall, 0.7 m deep, 2.1 m high; marker `drip`",
   "yaw": 28,
   "min": [
-   -1.15,
-   -0.05,
-   -0.69
+   -1.13,
+   -0.0,
+   -0.7
   ],
   "max": [
    1.13,
@@ -4217,10 +4485,10 @@
   "use": "Suitcases stacked by a queue that never moved: labels tied on, a teddy on top.",
   "size": [
    1.84,
-   0.92,
+   0.89,
    1.2
   ],
-  "tris": 3968,
+  "tris": 5998,
   "materials": [
    "mat_brass",
    "mat_home",
@@ -4233,12 +4501,12 @@
   "yaw": 28,
   "min": [
    -1.04,
-   -0.02,
+   -0.01,
    -0.92
   ],
   "max": [
    0.8,
-   0.9,
+   0.88,
    0.28
   ],
   "nodes": [
@@ -4250,10 +4518,10 @@
   "use": "One case burst open in the rush: shirts, shoes, a framed photo, a trail toward the door (-Z).",
   "size": [
    2.49,
-   0.5,
-   2.23
+   0.46,
+   2.22
   ],
-  "tris": 2209,
+  "tris": 3481,
   "materials": [
    "mat_brass",
    "mat_home",
@@ -4265,13 +4533,13 @@
   "yaw": 28,
   "min": [
    -1.29,
-   -0.05,
+   -0.01,
    -1.56
   ],
   "max": [
    1.2,
    0.45,
-   0.66
+   0.65
   ],
   "nodes": [
    "set_luggage_b",
@@ -4281,11 +4549,11 @@
  "set_luggage_c": {
   "use": "Bench by the lift with everyone's bags under and on it, coats left hanging, one hat too many.",
   "size": [
-   2.23,
+   2.21,
    1.79,
    1.02
   ],
-  "tris": 5248,
+  "tris": 7822,
   "materials": [
    "mat_brass",
    "mat_home",
@@ -4299,8 +4567,8 @@
   "sockets": "2.2 m of wall, 0.9 m deep",
   "yaw": 28,
   "min": [
-   -1.18,
-   -0.01,
+   -1.16,
+   -0.0,
    -1.01
   ],
   "max": [
@@ -4592,10 +4860,11 @@
    1.03,
    1.3
   ],
-  "tris": 2028,
+  "tris": 2558,
   "materials": [
    "mat_concrete",
    "mat_home",
+   "mat_rubber",
    "mat_rust"
   ],
   "origin": "floor, at the wall; the wall is the plane z = 0, everything stands in front of it (-Z)",
@@ -4711,7 +4980,7 @@
    3.06,
    1.48
   ],
-  "tris": 2610,
+  "tris": 3582,
   "materials": [
    "mat_emissive_warm",
    "mat_glass",
@@ -4816,7 +5085,7 @@
    1.41,
    1.01
   ],
-  "tris": 1542,
+  "tris": 2514,
   "materials": [
    "mat_brass",
    "mat_emissive_warm",

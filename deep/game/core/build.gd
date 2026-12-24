@@ -1,5 +1,5 @@
 class_name Build
-# Small meshes and materials made in code, for placeholders and simple props.
+# Small meshes and materials made in code, for simple props.
 
 static var _materials := {}
 static var _grain: NoiseTexture2D

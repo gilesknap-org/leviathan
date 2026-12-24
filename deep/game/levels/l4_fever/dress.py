@@ -194,6 +194,12 @@ def arrival(L, W):
 
 
 # ---- Gardens ---------------------------------------------------------------------------------
+def relay_way(L, W):
+    """The hall's own way to Relay Four: lit from behind the skin, so that the door is seen from the hall."""
+    lantern(L, W, (22.4, 1.2, 20.7), (0.3, 0.5, -1), 3.6, 1.8); lantern(L, W, (26.5, 1.2, 21.6), (0.1, 0.6, 1), 3.4, 1.8)
+    nodules(L, W, [(18.5, -0.25, 19.2), (22.4, -0.40, 20.7), (25.5, -0.05, 21.6), (30.0, 0, 22)], 3.5, energy=1.8, seed=17)
+
+
 def gardens(L, W):
     x, z = body.GARDEN
     nodules(L, W, [(-30, 0, 0), (-38, -0.4, 1.5), (-49, -1, 2.5)], 4.5, energy=2.2, seed=5)
@@ -237,7 +243,7 @@ def gardens(L, W):
     for a0, a1, r in ((206, 116, 10.7), (106, -8, 10.9), (-22, -84, 11.0), (-118, -170, 9.7), (-184, -268, 9.5)):
         q = []
         for a in np.arange(a0, a1, -4.0):
-            y = next(y0 + (y1 - y0) * (b0 - a) / (b0 - b1) for b0, b1, y0, y1 in ((228, 112, -1, 10.3), (112, -14, 10.5, 10.5), (-14, -92, 10.5, 18), (-108, -176, 18.6, 25.6), (-176, -276, 26, 26)) if b0 >= a >= b1)
+            y = next(y0 + (y1 - y0) * (b0 - a) / (b0 - b1) for b0, b1, y0, y1 in ((228, 114, -1, 10.5), (114, -14, 10.5, 10.5), (-14, -92, 10.5, 18), (-108, -171, 18.6, 26), (-171, -276, 26, 26)) if b0 >= a >= b1)
             hit = W.ray(ring_at((x, z), r, a, y + 1.6), (0, -1, 0), 3.5)
             if hit and abs(hit[0][1] - y) < 0.8:
                 q.append(hit[0] + (0, 0.16, 0))
@@ -381,5 +387,5 @@ def garden(L, W):
 
 def build(L):
     W = Walls(L)
-    for part in (hall, arrival, gardens, nursery, canal, bore):
+    for part in (hall, relay_way, arrival, gardens, nursery, canal, bore):
         part(L, W)

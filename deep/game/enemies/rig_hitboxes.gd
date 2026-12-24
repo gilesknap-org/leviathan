@@ -23,7 +23,9 @@ static func build(model: EnemyModel) -> void:
 	_plates(model)
 	for bone: String in info.get("weak_bones", []):
 		if model.body.breakable_parts.has(StringName(bone)):
-			_sac(model, bone)
+			_sac(model, bone, StringName(bone), 1.0)
+		elif info.get("sac_mesh"):
+			_sac(model, info.sac_mesh, &"weak", 2.0)
 		elif bone not in info.get("plates", {}).values() and find_bone(model.skeleton, [bone]) != bone_for(model, &"head"):
 			_ball(model, find_bone(model.skeleton, [bone]), info.get("weak_radius", radius * 0.5), &"weak", 2.5)
 
@@ -41,14 +43,14 @@ static func _plates(model: EnemyModel) -> void:
 		_ball(model, find_bone(model.skeleton, [core]), model.info.get("core_radius", 0.34), StringName(core), 2.2)
 		model.part_node(StringName(core)).collision_layer = 0
 
-## A soft part with a mesh and a name of its own, which bursts.
-static func _sac(model: EnemyModel, called: String) -> void:
+## A soft part with a mesh of its own, which bursts.
+static func _sac(model: EnemyModel, called: String, name: StringName, multiplier: float) -> void:
 	var mesh := model.skin_mesh(called)
 	var part := BodyMap.single(model.skeleton, mesh) if mesh else null
 	if part:
 		var ball := SphereShape3D.new()
 		ball.radius = part.box.get_longest_axis_size() * 0.55
-		var sac := model.add_shape(model, Vector3.ZERO, ball, StringName(called), 1.0)
+		var sac := model.add_shape(model, Vector3.ZERO, ball, name, multiplier)
 		model.follow(sac, part.bone, part.box.get_center())
 		_uncover(model, sac, ball.radius)
 
@@ -77,7 +79,7 @@ static func _outline(model: EnemyModel) -> void:
 	var plates := {}
 	for bone: String in model.info.get("armor_bones", []):
 		plates[find_bone(model.skeleton, [bone])] = true
-	var apart: Array = model.info.get("plates", {}).keys() + model.info.get("plates", {}).values() + model.info.get("meshes", {}).get("sacs", [])
+	var apart: Array = model.info.get("plates", {}).keys() + model.info.get("plates", {}).values() + model.info.get("meshes", {}).get("sacs", []) + [model.info.get("sac_mesh", "")]
 	for piece in BodyMap.parts(model.body.id, model.skeleton, apart, bone_for(model, &"head") if soft_head else -1):
 		if weak.has(piece.bone):
 			continue

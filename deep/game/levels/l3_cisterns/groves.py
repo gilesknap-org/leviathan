@@ -140,7 +140,7 @@ def bunting(L, a, b, pics, sag=.35):
     camps.put(L, props.line(a, b, sag), 0, 0, 0, name="Bunting"); yaw = -math.degrees(math.atan2(b[2] - a[2], b[0] - a[0]))
     for i, w in enumerate(pics):
         t = (i + .7) / (len(pics) + .4)
-        camps.paper(L, w, *(a[k] + (b[k] - a[k]) * t - (sag * 4 * t * (1 - t) + .2 if k == 1 else 0) for k in range(3)), yaw + 180 * (i % 2) + (i % 3 - 1) * 6, .26, .34, roll=(i % 2) * 5 - 2)
+        camps.paper(L, w, *(a[k] + (b[k] - a[k]) * t - (sag * 4 * t * (1 - t) + .2 if k == 1 else 0) for k in range(3)), yaw + 180 * ((i + 1) % 2) + (i % 3 - 1) * 6, .26, .34, roll=(i % 2) * 5 - 2)
 
 
 PLACES = [
@@ -150,13 +150,13 @@ PLACES = [
     # The shore of the lower pool, all round it
     (wrack, 20.6, 2.0, 11.0, -115), (bed, -20.6, 2.0, 11.4, 120, dict(color=TEAL)), (seam, 21.4, 2.0, -2.4, -85), (bed, 17.6, 2.0, -14.4, -50, dict(color=GREEN)), (shells, -17.8, 2.0, -13.8, 55), (wrack, -21.6, 2.0, -4.6, 85), (bed, 11.2, 2.0, 19.6, 205, dict(color=BLUE, tall=False)), (shells, -11.4, 2.0, 19.4, 150), (sample_stop, 18.9, 2.0, 7.4, -60), (sample_stop, -19.0, 2.0, 6.4, 70),
     # The middle terrace
-    (bed, -7.6, 17.8, -36.0, 10, dict(color=TEAL)), (bed, 10.6, 17.8, -35.6, -15, dict(color=BLUE)), (seam, 17.6, 17.8, -23.6, -90), (bed, -14.6, 17.8, -18.6, 130, dict(color=BLUE)), (shells, 14.0, 17.8, -18.4, -130), (shells, -6.4, 17.8, -24.6, 90, dict(color=TEAL)), (sample_stop, 3.4, 17.8, -35.4, -20), (sample_stop, -13.4, 17.8, -25.8, 80),
+    (bed, -5.4, 17.8, -36.8, 10, dict(color=TEAL, tall=False)), (bed, 10.6, 17.8, -35.6, -15, dict(color=BLUE)), (seam, 17.6, 17.8, -23.6, -90), (bed, -14.6, 17.8, -18.6, 130, dict(color=BLUE)), (shells, 14.0, 17.8, -18.4, -130), (shells, -6.4, 17.8, -24.6, 90, dict(color=TEAL)), (sample_stop, 3.4, 17.8, -35.4, -20), (sample_stop, -13.4, 17.8, -25.8, 80),
     # The choir and its loft
     (bed, 47.0, 3.4, 8.6, -130, dict(color=BLUE)), (bed, 31.0, 3.4, 9.8, 140, dict(color=GREEN)), (seam, 47.4, 3.4, -1.6, -75), (shells, 38.4, 3.4, 12.0, 180, dict(color=TEAL)), (bed, 36.6, 3.4, -4.4, 0, dict(color=TEAL, tall=False)),
     (lost_party, 40.6, 11.0, -34.4, -35), (bed, 27.6, 11.0, -33.4, 60, dict(color=TEAL)), (shells, 29.4, 11.0, -26.2, 130), (seam, 41.8, 11.0, -27.4, -110), (sample_stop, 35.0, 11.0, -36.4, 0),
     # The rib stair and the gallery
     (seam, -29.9, 21.6, -11.4, 80), (bed, -31.0, 24.2, 5.0, 90, dict(tall=False)), (sample_stop, -25.6, 26.6, 12.0, 60),
-    (bed, -14.0, 33.2, 17.0, 90, dict(color=BLUE)), (bed, 12.4, 33.2, 15.6, -120, dict(color=TEAL)), (shells, -11.6, 33.2, 28.4, 50), (bed, 4.4, 33.2, 30.6, 5, dict(color=GREEN)), (sample_stop, 13.4, 33.2, 20.6, -90),
+    (bed, -14.0, 33.2, 17.0, 90, dict(color=BLUE)), (bed, 12.4, 33.2, 15.6, -120, dict(color=TEAL)), (shells, -5.4, 33.2, 30.4, 10), (bed, 4.4, 33.2, 30.6, 5, dict(color=GREEN)), (sample_stop, 13.4, 33.2, 20.6, -90),
     (drawing_seat, 6.6, 33.2, 23.6, 95), (drawing_seat, -9.4, 17.8, -28.6, 60), (shells, 8.6, 33.2, 16.6, 200, dict(color=BLUE)),
     # The way down to the lake, and the ends of the shore
     (seam, 30.9, 32.3, 42.0, -90), (bed, 17.4, 26.0, 63.4, -60, dict(tall=False, color=CORAL)), (bed, -25.0, 23.2, 90.0, 60, dict(color=BLUE)), (bed, 24.6, 23.2, 91.0, -60, dict(color=TEAL)), (shells, -17.6, 23.2, 83.6, 20), (shells, 18.8, 23.2, 83.8, -20),
@@ -166,13 +166,15 @@ PLACES = [
 def everywhere(L):
     for build, x, y, z, yaw, *more in PLACES:
         L.set(build, x, y, z, yaw, ground=True, **(more[0] if more else {}))
+    # Some sets hang over a beach or a ledge: what has no floor under it goes
+    L.pieces[:] = [p for p in L.pieces if not p.get("drop") or (L.sample(tuple(np.add(p["pos"], (-.05, -.8, -.05))), (2, 10, 2), .1)[0] > 0).any()]
     for x, y, z, w, k in ((1.6, 1.0, 12.8, 5, .95), (11.4, 6.4, -18.4, 25, .8), (-18.4, 22.9, -20.6, -35, 1.1), (12.6, 36.6, 23.6, 80, 1.2), (-2.6, 30.2, 30.6, 20, .8)):
         # Its root belongs in the roof
         col = L.sample((x - .1, y - .5, z - .1), (2, 60, 2), .2)[0][0, :, 0]; hit = np.nonzero((col[:-1] < 0) & (col[1:] >= 0))[0]
         if len(hit): L.piece("thread_curtain", x, y - .5 + .2 * float(hit[0]) + .25, z, w, scale=(k, k * 1.25, k), collide=False)
     # Where feet have gone
     for p in (((-14, 5, 61), (-13, 5, 57), (-14, 5, 54)), ((-15, 17.8, -28), (-9, 17.8, -28.6), (-3, 17.8, -33.6), (1, 17.8, -36)), ((14.5, 17.8, -32), (9, 17.8, -33.6), (1, 17.8, -36)), ((2, 17.9, -40), (2.4, 17.9, -43.6), (1.4, 17.9, -48.0)), ((-15.5, 17.8, -24), (-13, 17.8, -27)),
-            ((31, 3.4, 5), (37, 3.4, 4), (40, 3.4, -4)), ((36, 11, -27), (35, 11, -31), (37, 11, -36)), ((-10, 33.2, 24), (-6, 33.2, 28), (2, 33.2, 28.6), (12, 33.2, 23.5)), ((16, 33.4, 25.5), (21.6, 33.4, 26.2), (25.2, 33.4, 29.4), (26.8, 33.4, 31.9)), ((22.6, 33.4, 28), (23, 33.4, 24), (23, 33.4, 18.2)), ((1.4, 17.9, -48), (1.8, 17.9, -51), (1.8, 17.9, -54)), ((8, 23.2, 84), (4, 23.2, 89), (0, 23.2, 94))):
+            ((31, 3.4, 5), (37, 3.4, 4), (40, 3.4, -4)), ((36, 11, -27), (35, 11, -31), (37, 11, -36)), ((-11.6, 33.2, 28.8), (-6, 33.2, 28), (2, 33.2, 28.6), (12, 33.2, 23.5)), ((16, 33.4, 25.5), (21.6, 33.4, 26.2), (25.2, 33.4, 29.4), (26.8, 33.4, 31.9)), ((22.6, 33.4, 28), (23, 33.4, 24), (23, 33.4, 18.2)), ((1.4, 17.9, -48), (1.8, 17.9, -51), (1.8, 17.9, -54)), ((8, 23.2, 84), (4, 23.2, 89), (0, 23.2, 94))):
         L.path(*p, width=1.7)
     # Swept ground: round her stove and boat, and all the way to where she sits
     L.path((-2.0, 17.9, -43.4), (5.6, 17.9, -43.8), width=3.6); L.path((26.8, 33.4, 31.9), (28.7, 33.4, 31.7), (30.6, 33.4, 32.0), (31.4, 33.4, 32.9), width=2.8)
