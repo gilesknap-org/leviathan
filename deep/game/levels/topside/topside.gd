@@ -2,7 +2,7 @@ extends Level
 # Topside. The light, the sea and the grass are in topside_light.gd; each thing with a mind of its own has its own script.
 # This one joins them up: what the flags do, what she does when the sun reaches her, and the way out.
 
-const TODO := {puzzle_lens = "Climb the lighthouse and show her the sun", topside_drill = "Stop the drill on the west hill", topside_biscuit = "Something is crying on the saddle, below the crater"}
+const TODO := {topside_drill = "Stop the drill on the west hill", puzzle_lens = "Climb the lighthouse and show her the sun", topside_biscuit = "Something is crying on the saddle, below the crater"}
 
 var light: TopsideLight
 var birds := TopsideBirds.new()
@@ -39,6 +39,14 @@ func _start() -> void:
 	_drill = TopsideSound.loop("drill", find_child("DrillStop", true, false), 0.0, 14.0, 160.0) if not Game.flag(&"topside_drill") else null
 	_meet_biscuit()
 	_sounds()
+	_pick_up_where_you_were()
+
+## A save made half-way through: what the flags did then has to be done again.
+func _pick_up_where_you_were() -> void:
+	(find_child("Lift", true, false) as Interactable).enabled = Game.flag(&"topside_saddle") and not Game.flag(&"topside_biscuit")
+	(find_child("DrillStop", true, false) as Interactable).enabled = not Game.flag(&"topside_drill")
+	if Game.flag(&"puzzle_lens") or Game.flag(&"topside_drill"):
+		_next_job()
 
 # ---- flags -------------------------------------------------------------
 
@@ -149,6 +157,10 @@ func _prop_mast() -> void:
 	shape.transform = Transform3D(Basis.looking_at(b - a), (a + b) * 0.5)
 	_mast.add_child(shape)
 	add_child(_mast)
+	# The paths run under it. Parasites scramble through; people have to go round or over
+	get_tree().node_added.connect(func(n: Node) -> void:
+		if n is Enemy:
+			_mast.add_collision_exception_with(n))
 
 func _drop_mast(at_once: bool) -> void:
 	_mast.process_mode = Node.PROCESS_MODE_DISABLED

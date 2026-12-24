@@ -122,7 +122,7 @@ def mast(L):
             nxt = {(-1, -1): (1, -1), (1, -1): (1, 1), (1, 1): (-1, 1), (-1, 1): (-1, -1)}[(s, t)]; r = a + d * l * (i + 1) / n + side * nxt[0] * w2 + up * nxt[1] * w2 + bend(i + 1); m.rod("steel_galv", p, r, 0.02, 5)
     e = a + d * l * 0.86 + up * 0.6; m.lathe("paint_cream", [(0, -0.25), (0.9, 0.1), (1.15, 0.35), (1.1, 0.36), (0.86, 0.16), (0, -0.18)], e + side * 0.7, solids.euler(70, 40, 0), 22, grime=0.4)
     for k, (dx, dz) in enumerate(((-6, 3), (5, 4), (3, -7))): t = np.linspace(0, 1, 12)[:, None]; p = a + d * l * 0.7 + up * 0.4; q = np.array([x + dx, g.at(x + dx, z + dz) + 0.04, z + dz]); m.tube("steel_dark", p + (q - p) * t - np.array([0, 0.5, 0]) * 4 * t * (1 - t) * (0.4 + 0.2 * k), 0.016, 5)
-    L.mesh(m, solid=True, name="FallenMast", group="fallen_mast")
+    L.mesh(m, solid=False, name="FallenMast", group="fallen_mast")     # topside.gd gives it a body it can take away
 
 
 def along_ways(L):

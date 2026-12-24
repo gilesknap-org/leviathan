@@ -12,7 +12,7 @@ The brief's clues here: survey posts that "moved", the settlers' carving of an i
 3. **The lighthouse** (east, then north): puzzle `lens` on the gallery. Solve it and four stones light along the coast; a pause; then the shadows start to move. She turns 30 degrees to face the sun, in 15 seconds.
 4. **The drill** (south, then west): the hard fight, then draw the drill out of her. It goes quiet for the first time in the level.
 5. With both done **the blowhole opens** (flag `topside_open`). The one way up to it crosses **the saddle**, where a fallen mast has somebody small under it: fight, lift the mast, `cs_biscuit`. Biscuit follows from here.
-6. **The blowhole.** She sighs mist as she breathes out. Take the rope while she breathes in (27 s for the whole breath, a bit less than half of it usable). Jump in without waiting and she sneezes you out.
+6. **The blowhole.** She sighs mist as she breathes out. Take the rope while she breathes in (27 s for the whole breath, a bit less than half of it usable). Come early and the lid says what is the matter. Jump in without waiting and she sneezes you out.
 
 Three fights and no more: the yard (four asleep in the sun; walk round them if you like), the saddle, the drill. Everything else is exploring: a loop of paths round the whole island, with the station, the first
 houses, the stone ring (puzzle `ring`, optional), Kit's kite, and small things in every far corner.
@@ -50,13 +50,13 @@ the light is in group `sun`. The level reacts to flag `puzzle_lens` alone: beams
 
 **Zones:** Topside. The Beach Camp. Station Nine. The Lighthouse. The First Houses. Kite Hill. Relief Bore 1. The Blowhole.
 
-**Objectives:** Follow the smoke. / Find a way into her: the blowhole, on the crown of the hill. / Climb the lighthouse and show her the sun. / Stop the drill on the west hill. / Something is crying on the saddle, below the crater. /
+**Objectives:** Follow the smoke. / Show her the sun from the lighthouse, and stop the drill on the west hill. / Climb the lighthouse and show her the sun. / Stop the drill on the west hill. / Something is crying on the saddle, below the crater. /
 Lift the mast. / Go down the blowhole as she breathes in. / Haul again when the water comes up (1 of 3). / The *Nellie* is afloat.
 
 **Prompts:** Talk to Olwen (Kit, Lamb, Dobbs, Anselm). / Haul on the winch line. / Haul (the water is going out). / Fly Kit's kite. / Peg the string down. / Turn the lens to the sun. / Draw the drill out of her. / Not while they are here. /
-Lift the mast. / You need a rope for this. / Something is crying on the path behind you. / Wait for her to breathe in. / Go down with her breath. / Stroke Biscuit.
+Lift the mast. / Shut tight. The drill hurts her, and she has not seen the sun. / Shut tight. The drill hurts her. / Shut tight. She has not seen the sun. / You need a rope for this. / Something is crying on the path behind you. / Wait for her to breathe in. / Go down with her breath. / Stroke Biscuit.
 
-**Things:** Anselm's rope.
+**Things:** Rope. (The game writes "Take rope".) On the back of Kit's photograph: Our island. K.
 
 **Secrets:** The Sea's Own Room. / Nothing At All. / Bath With a View. / Somebody's Good Place. / How You Got Here. / The Best Seat.
 

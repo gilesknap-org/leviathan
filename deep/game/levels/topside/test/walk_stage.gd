@@ -102,10 +102,10 @@ func _breath(s: Array) -> void:
 		await _tick()
 		time += 1.0 / 60.0
 		_look(node.global_position)
-		_bot._key("use", node.enabled and node.verb == s[4] and is_instance_valid(_player.interact.target))
+		_bot._key("use", node.enabled and node.ready_to_use() and node.verb == s[4] and is_instance_valid(_player.interact.target))
 	_bot._key("use", false)
 	if uses[0] < s[5]:
 		stuck += 1
-		_say("%s: used %d of %d times, offer '%s' enabled %s, prompt '%s', from %s" % [s[3], uses[0], s[5], node.verb, node.enabled, _player.interact._text, _here()])
+		_say("%s: used %d of %d times, offer '%s' ready %s, prompt '%s', from %s" % [s[3], uses[0], s[5], node.verb, node.ready_to_use(), _player.interact._text, _here()])
 	if s[0] != "down":
 		_hands(true)

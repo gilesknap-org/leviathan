@@ -35,6 +35,7 @@ func _ready() -> void:
 			_beams.append(_beam(mark.global_position))
 			_glints.append(_glint(mark))
 	if Game.flag(&"puzzle_lens"):
+		_crank.enabled = false
 		_show(0.35)
 
 func shine() -> void:
