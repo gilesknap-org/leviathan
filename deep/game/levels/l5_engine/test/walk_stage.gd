@@ -112,6 +112,11 @@ func _tick() -> void:
 	_hop()
 	_push()
 	clock += 1.0 / Engine.physics_ticks_per_second
+	# It pressed "use" and got a bench or a note
+	if get_tree().paused and is_instance_valid(level.hud._open):
+		level.hud._open.queue_free()
+	if fmod(clock, 60.0) < 0.016:
+		at("  ..%s%s" % [" paused" if get_tree().paused else "", " cutscene" if Story.in_cutscene else ""])
 
 ## The bot only walks. Where the way goes over a gap and on at the same height, jump it.
 func _hop() -> void:
@@ -163,6 +168,7 @@ func _step(step: Array) -> void:
 	var time := 0.0
 	var spot := player.global_position
 	var stuck := 0.0
+	var shoves := 0
 	while not deaths:
 		await _tick()
 		if Story.in_cutscene:
@@ -178,8 +184,11 @@ func _step(step: Array) -> void:
 		if left < 2.4 and not Game.in_combat():
 			break
 		if stuck > 8.0:
-			print("WALK   STUCK at %s, %.1f m from '%s'; next corner %s; moved there" % [player.global_position.snapped(Vector3.ONE * 0.1), left, step[0], bot._path[0].snapped(Vector3.ONE * 0.1) if bot._path else null])
-			player.global_position = goal + Vector3.UP * 0.4
+			# On to the next corner, so that one bad step does not hide the rest of the way; three on one leg and it is given up
+			shoves += 1
+			var on: Vector3 = goal if shoves > 3 or bot._path.is_empty() else bot._path[mini(1, bot._path.size() - 1)]
+			print("WALK   STUCK at %s, %.1f m from '%s'; moved to %s" % [player.global_position.snapped(Vector3.ONE * 0.1), left, step[0], on.snapped(Vector3.ONE * 0.1)])
+			player.global_position = on + Vector3.UP * 0.4
 			stuck = 0.0
 		if time > 240.0:
 			print("WALK   gave up on '%s' after 240 s; hunting: %s" % [step[0], get_tree().get_nodes_in_group(&"enemy").filter(func(e: Enemy) -> bool: return e.alive and e.is_hunting()).map(func(e: Enemy) -> String: return "%s %s" % [e.name, e.global_position.snapped(Vector3.ONE)])])

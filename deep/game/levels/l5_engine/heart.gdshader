@@ -76,9 +76,11 @@ void fragment() {
 	if (sick > 0.01) {
 		float t = smoothstep(0.25, 0.75, sick + (rh.y - 0.5) * 0.35);
 		c = mix(c, mix(vec3(0.012, 0.004, 0.018), vec3(0.105, 0.030, 0.105), grain * 1.2), t);
-		float line = 1.0 - abs(mid.z * 2.0 - 1.0), crust = smoothstep(0.90, 0.99, line + (rh.y - 0.5) * 0.1) * t;
+		float line = 1.0 - abs(mid.z * 2.0 - 1.0), crust = smoothstep(0.88, 0.99, line + (rh.y - 0.5) * 0.12) * t, core = smoothstep(0.965, 1.0, line + (rh.y - 0.5) * 0.05) * t;
+		// In patches, so that the dark between them stays dark
+		float patch_ = 0.12 + 0.88 * smoothstep(0.42, 0.60, far.w * 0.7 + mid.x * 0.3); crust *= patch_; core *= patch_;
 		c = mix(c, vec3(0.30, 0.09, 0.01), crust * 0.7);
-		emit += vec3(1.0, 0.30, 0.04) * crust * (0.30 + 0.9 * beat(age - 0.25) * life) * 1.5 * (1.0 - gone);
+		emit += (vec3(0.85, 0.16, 0.02) * crust * (0.4 + 0.6 * grain) + vec3(1.0, 0.52, 0.14) * core * 1.3) * (0.30 + 0.9 * beat(age - 0.25) * life) * 1.5 * (1.0 - gone);
 		rough = mix(rough, 0.16, t * 0.8);
 	}
 	if (hand > 0.0) {

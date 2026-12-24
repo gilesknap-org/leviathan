@@ -86,14 +86,14 @@ She is there from the start, asleep in a shell of resin at the foot of the infec
 
 | Phase | Where | Her | The player |
 | --- | --- | --- | --- |
-| 1 | Lower ring, at(60, 16, 0) | Four sacs, sweep, slam, spew | A full circle to run in, the apex of the heart in the middle to break sight; five stumps and pipe stacks for cover; an outer shelf 2.2 m up that the sweep does not reach; hooks at y 10 all round |
+| 1 | Lower ring, from at(60, 16, 0) | Four sacs, bite, sweep, slam, spew. Whoever keeps out of reach for five seconds is followed: she works her way round the ring, never through the heart (`engine_perches.gd`) | A full circle to run in, the apex of the heart in the middle to break sight; five stumps and pipe stacks for cover; an outer shelf 2.2 m up that the sweep does not reach; hooks at y 10 all round |
 | 2 | On the trunk, at(60, 17, 8) | Two sacs; skitters from below and from the walls | Broken middle ring at y 8: near plates (in reach of the sweep, good angle on the sacs) or far plates (safe from it, open to spew). Hooks, or a stair at phi 125. Wardens hold the ring if there is a truce |
 | 3 | Drill deck, at(60, 21, 17), through its well | One sac; ring shocks | 18 x 16 m, two pipe racks for cover, ladder and three hooks to get up, low boxes to stand on when the shock comes |
 
 ## The quiet stretch
 
 Between two of the feed lines the player walks from the wardens' shelf along a great vessel to the shoulder of the heart, and off again to the north. Nothing hunts here once the auricle's
-feed is shut. On the shoulder stands Dr Vance's last listening post: a rug, a chair, a yellow lamp, five small irons, a tin of cards and a note. One tap on the irons and the heart hums back.
+feed is shut. On the shoulder stands Dr Vance's last listening post: a rug, a chair, a yellow lamp, seven small irons, a tin of cards and a note. One tap on the irons and the heart hums back.
 It teaches, one last time and with nothing at stake, what the finale asks for.
 
 ## The four quiet beats
@@ -101,7 +101,7 @@ It teaches, one last time and with nothing at stake, what the finale asks for.
 1. **First sight.** The membrane is dark, with a slow shadow behind it. It parts on a beat. No music. The balcony is unlit; the heart lights it.
 2. **The silence.** Pulling the bore takes ten seconds of holding on while it fights back in three catches. Then every loop in the level fades, every lamp of hers goes out, the thump does not come. Only the rig's cold lamps stay. Fifteen seconds before Tully speaks.
 3. **The rhythm.** The player strikes the collar with the spanner. A ring of dim lamps round the wound fills in nine seconds, so the time can be seen as well as felt. Three good strokes. A late or early one is not a failure: it does not count.
-4. **The conversation.** Nine seconds of nothing. Then the yellow lamp by the wound comes on, over five hanging irons and Dr Vance's cards. HELLO, HERE, PLEASE, GO. Each iron has a shape and a height as well as a note, so nothing
+4. **The conversation.** Nine seconds of nothing. Then the yellow lamp by the wound comes on, over seven hanging irons and Dr Vance's cards. HELLO, HERE, PLEASE, GO. Each iron has a shape and a height as well as a note, so nothing
    depends on hearing or colour. The card shows the word first; the notes appear under it after nine seconds; after twenty-two the next iron glimmers. No timer, no wrong answer: a wrong note rings and is forgotten.
    She answers each word, faintly, then louder, and a little more of her light comes back each time. After GO, nine seconds, and then her own beat, for the first time without anything driving it.
 
@@ -153,9 +153,12 @@ A walk only counts if it was made after the last build.
 
 | Script | What it answers |
 | --- | --- |
-| `stuck.gd` | From every patch of floor, can a living player get back to the balcony, or, on the way out, to the rope? |
+| `traps.gd` | Falling, leaping and climbing as a player can: is there any place one can get to and never leave? Only the foot of the cliff may be listed; the level puts the player back on the path there |
+| `stuck.gd` | The stricter question, by floor and links alone: which patches have no way out? Most are roofs nobody reaches |
 | `path.gd` | Is each step of the walk joined to the next, and by which links? |
 | `nav.gd -- routes` | Writes the routes that `layout.py` keeps clear of furniture |
+| `climb.gd -- x,y,z x,y,z` | Can a player with no enemies about walk there, and what stops them? |
+| `draws.gd -- x,y,z x,y,z` | What does this view cost to draw, by kind? |
 | `peek.gd -- <node>` | What stands under a node, where, and whether it shows |
 
 **Views to judge on a good card** (`views.py` has them all): 02 first sight, 04, 10 to 14, 25 crown, 30 separator, 45 shelf to heart, 47 last post, 56 auricle, 60 ring, 70 to 73 drill deck and wound,
@@ -163,11 +166,12 @@ A walk only counts if it was made after the last build.
 
 ## Needs from others
 
-* **Quiet puzzles.** `engine_voice.gd` holds stand-in phrases and is the only file that has to change when the real ones exist. What it needs from a shared helper: `phrase(word) -> Array[int]` (iron 0 to 4, low to high),
-  `play(word, at)`, and the shape and height of each iron. The file `audio/goodbye` sings the last phrase and is made again by `sounds.py`.
+* **Quiet puzzles.** The phrases are the real ones, with the same shapes and colours, on seven irons. `engine_voice.gd` reads `puzzles/phrases.json` as soon as that branch is merged and carries a copy until then.
+  THANK YOU has the F sharp no iron has: only she sings it (`audio/goodbye`, made by `sounds.py`).
 * **Core.** The credits want wardens killed and saved and secrets found; the ending shows a tally from what `Game` keeps now. Counters `wardens_killed` and `wardens_saved` are not in core yet.
 * **Menu.** After the credits: open sea at sunset (it was dawn) and the title.
 * **Pipeline, wall pieces.** `build.py` counts a piece fixed to a wall as floating unless its name is in `HUNG`. `layout.py` adds the names at run time; it would be tidier if `L.set` took `hung=True`.
+* **Skitters.** `enemies/skitter.gd:259` turns one normal into another with `Vector3.slerp`, which complains ("axis must be normalized", hundreds of lines in one fight) when the two nearly agree. Patch: `_normal = _normal.lerp(under.normal, 0.35).normalized()`.
 * **Checkpoints.** `restore_health` is a number, and `True` becomes 1. A check in `build.py` that refuses a truth value there would have caught this in two levels.
 * **Pipeline on nuc2.** `run.sh views` expects `xvfb-run`, which is not installed there.
 

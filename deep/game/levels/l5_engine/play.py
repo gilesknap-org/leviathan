@@ -206,10 +206,10 @@ def ending(L):
     L.node("Marker3D", p3(S + (-300, 24, -95)), name="AimHead"); L.node("Marker3D", p3(isle + (0, 14, -20)), name="AimIsland")
     L.node("Cutscene", (0, 0, 0), name="SceneEnding", id="cs_ending", stage="@EndingStage", length=54.0, children=[
         shot(q(34, 5.5, 26), q(-60, 9, 2), travel=0, hold=0.5, fov=40, cut=True), shot(q(26, 4.2, 19), q(-60, 8, 0), travel=6.5, hold=0.4, fov=42),       # the boat, the island against the sun
-        shot(q(-5.6, 2.3, 5.8), q(0.2, 1.75, 3.7), travel=0, hold=0.3, fov=46, cut=True), shot(q(-5.0, 2.2, 4.4), q(0.1, 1.8, 3.9), travel=5.4, hold=0.4, fov=44),   # the faces, lit by it
+        shot(q(-6.2, 3.9, 6.8), q(0.2, 1.5, 3.3), travel=0, hold=0.3, fov=42, cut=True), shot(q(-5.4, 3.6, 4.8), q(0.1, 1.6, 3.6), travel=5.4, hold=0.4, fov=44),   # the faces, lit by it
         shot(q(3.6, 3.0, 5.4), q(-300, 26, -70), travel=0, hold=0.4, fov=44, cut=True), shot(q(3.2, 3.1, 4.8), q(-300, 30, -90), travel=8.0, hold=0.6, fov=36),         # over their shoulders: it rises, and looks
         shot(q(-9, 3.0, -9), q(-300, 26, -96), travel=0, hold=0.4, fov=20, cut=True), shot(q(-9, 3.1, -9), q(-300, 25, -96), travel=6.6, hold=0.4, fov=17),
-        shot(q(-4.4, 2.0, 2.0), q(-0.6, 1.8, 3.6), travel=0, hold=0.3, fov=42, cut=True), shot(q(-4.0, 2.0, 2.3), q(-0.8, 1.8, 3.6), travel=6.0, hold=0.4, fov=40),
+        shot(q(-4.9, 3.2, 0.9), q(-1.0, 1.7, 3.1), travel=0, hold=0.3, fov=38, cut=True), shot(q(-4.5, 3.1, 1.2), q(-1.1, 1.75, 3.0), travel=6.0, hold=0.4, fov=40),
         shot(q(16, 6.5, 14), q(-300, 20, -30), travel=0, hold=0.4, fov=50, cut=True), shot(q(15, 7.5, 13), q(-300, 12, -20), travel=11.0, hold=9.0, fov=46),
         dict(type="CutsceneCue", name="Begin", pos=(0, 0, 0), yaw=0, at=0.0, target="@EndingStage", method="begin"), dict(type="CutsceneCue", name="Rumble", pos=(0, 0, 0), yaw=0, at=9.0, target="@EndingStage", method="rumble_up", fire_on_skip=False),
         dict(type="CutsceneCue", name="Song", pos=(0, 0, 0), yaw=0, at=24.0, target="@EndingStage", method="song", fire_on_skip=False)])

@@ -24,7 +24,7 @@ var _inks: Array[StandardMaterial3D] = []
 var _lamp: OmniLight3D
 
 func _ready() -> void:
-	hide()
+	visible = Game.level != null and bool(Game.level.get(&"viewing"))
 	chime.enabled = false
 	chime.struck.connect(_on_struck)
 	for i in ORDER.size():

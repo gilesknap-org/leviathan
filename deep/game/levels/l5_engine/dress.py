@@ -44,7 +44,7 @@ def lights(L):
     for l in (-6.6, 6.6): p = rig(27.0, l, 20.2); L.light("flood", *p3(p), **aim(p, H.WOUND), reach=24, energy=12, color=COLD, fog=0.8, priority=2)
     L.light("emergency", *p3(rig(33, 0, 49.6)), reach=22, energy=4.0, style="alarm")
     # Balcony and tunnel: dim and soft, so the first look out is the bright thing
-    L.light("fill", 0, 26.4, 80, reach=9, energy=2.2, color=TEAL); L.light("fill", 0.5, 26.2, 69, reach=8, energy=1.3, color="80d0a0"); L.light("fill", 0, 28.5, 52, reach=10, energy=0.8, color=ROSE)
+    L.light("fill", 0, 26.4, 80, reach=9, energy=1.1, color=TEAL); L.light("fill", 0.5, 26.2, 69, reach=8, energy=1.3, color="80d0a0"); L.light("fill", 0, 28.5, 52, reach=10, energy=0.8, color=ROSE)
     L.light("caged", 6.6, 26.6, 50.6, reach=9, energy=3.2, color="ffd9a0", style="dying")
     # East: cold pools with dark between
     for p, r, e in (((14.4, 26.4, 38.6), 9, 4.0), ((22.4, 23.8, 32.6), 10, 4.5), ((26.6, 20.6, 36.2), 8, 3.2)): L.light("caged", *p, reach=r, energy=e, color=WHITE)

@@ -45,7 +45,7 @@ void fragment() {
 	float seen_from = (inverse(MODEL_MATRIX) * vec4(CAMERA_POSITION_WORLD, 1.0)).z * garden;
 	if (seen_from < 0.0) {
 		// From her side: soft green day, and the shadows of leaves
-		float leaf = smoothstep(0.42, 0.62, textureLod(noise, p * vec2(0.16, 0.08) + vec2(TIME * 0.004, 0.2), 2.5).z);
+		float leaf = smoothstep(0.36, 0.66, textureLod(noise, p * vec2(0.09, 0.05) + vec2(TIME * 0.004, 0.2), 0.0).z);
 		EMISSION = mix(vec3(0.16, 0.62, 0.46), vec3(0.75, 0.80, 0.42), m) * (0.42 + 0.12 * pulse) * (1.15 - 0.75 * leaf) * (0.5 + 0.7 * n) * (1.0 - 0.8 * vein) * (1.0 - 0.35 * gather * fold);
 	} else EMISSION = mix(vec3(1.0, 0.34, 0.20), vec3(0.45, 0.02, 0.02), shadow) * (0.10 + 0.75 * pulse) * (0.55 + 0.6 * n) * (1.0 - 0.75 * vein) * (1.0 - 0.6 * shadow);
 	ROUGHNESS = 0.26 + 0.3 * n; SPECULAR = 0.5;
