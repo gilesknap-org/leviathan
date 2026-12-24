@@ -76,7 +76,7 @@ def quarters(s):
 # ---- Her side ------------------------------------------------------------------------------------
 def mending(s):
     """Where the skin has closed over what they left: a helmet, a lamp, a length of pipe, going under. On rock, 3 m."""
-    s.piece("fungus_shelf", 0, 0.3, 0, loose=1); s.heap(0, 0, ("shell_cluster_large",), ("fungus_tall", "fungus", "growth_stump"), ("shell_cluster", "fungus", "fungus", "pebbles", "shell_cluster"), radius=1.5); s.piece(s.pick("helmet", "toolbox", "boots", "lamp_caged"), 0.9, -0.7, 50, loose=1, tilt=(18, 10)); s.light("bio", 0.2, 0.2, 0.9, energy=1.6, reach=5, color="4fe0c0")
+    s.piece("fungus_shelf", 0, 0.3, 0, loose=1); s.heap(0, 0, ("shell_cluster_large",), ("fungus_tall", "fungus", "shell_cluster_large"), ("shell_cluster", "fungus", "fungus", "pebbles", "shell_cluster"), radius=1.5); s.piece(s.pick("helmet", "toolbox", "boots", "lamp_caged"), 0.9, -0.7, 50, loose=1, tilt=(18, 10)); s.light("bio", 0.2, 0.2, 0.9, energy=1.6, reach=5, color="4fe0c0")
 
 
 def bright(s):

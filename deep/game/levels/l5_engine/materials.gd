@@ -16,15 +16,13 @@ func _init() -> void:
 	_save("infection", "heart.gdshader", flesh.merged({squeeze = 0.12}))
 	_save("leaf", "../../world/shaders/flesh.gdshader", flesh.merged({tint = Color("a04a44"), albedo_mix = 1.0, scale = 0.7, translucency = 0.9, glow = Color("ff4a24"), glow_energy = 0.35, swell = 0.05, roughness = 0.3}))
 	_save("hide", "hide.gdshader", {noise = _tex("noise/noise.webp"), albedo_map = _tex("rock_strata/albedo.webp"), nrh_map = _tex("rock_strata/nrh.webp")})
+	_save("rib", "rib.gdshader", {noise = _tex("noise/noise.webp"), nrh_map = _tex("rock_strata/nrh.webp")})
 	_glow("eye", Color("301804"), Color("ffb040"), 2.2)
 	_glow("feed", Color("7a2a06"), Color("ff7a1c"), 2.6)
 	_glow("feed_off", Color("14222a"), Color("2a6a8a"), 0.25)
 	_glow("grass", Color("6a6a2a"), Color("a08a30"), 0.04)
-	_glow("g_teal", Color("0c4a44"), Color("28e6c0"), 1.1)
-	_glow("g_coral", Color("8a2c22"), Color("ff6a4a"), 0.8)
-	_glow("g_gold", Color("8a5a14"), Color("ffc050"), 1.0)
-	_glow("g_violet", Color("3a2060"), Color("a070ff"), 1.0)
-	_glow("g_rose", Color("a85a60"), Color("ff90a0"), 0.35)
+	for g: Array in [["teal", "16504c", "28e6c0", 1.3], ["coral", "7a3028", "ff6a4a", 1.3], ["gold", "6e4c1c", "ffc050", 1.2], ["violet", "38255c", "a070ff", 1.5], ["rose", "8a4a54", "ff90a0", 0.9]]:
+		_save("g_" + str(g[0]), "grown.gdshader", {noise = _tex("noise/noise.webp"), base = Color(str(g[1])), light = Color(str(g[2])), energy = float(g[3])})
 	for file in DirAccess.get_files_at(SIGNS):
 		if file.ends_with(".webp"):
 			var s := StandardMaterial3D.new()

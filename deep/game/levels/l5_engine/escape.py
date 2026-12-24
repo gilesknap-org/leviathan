@@ -32,7 +32,7 @@ def frond(rng, h, mat):
     for k in range(3, n - 1, 1):
         l = 0.22 * h * math.sin(math.pi * min(1, k / 11)) * (1 if k < 11 else 0.4)
         for e in (-1, 1):
-            m.tube(mat, [p[k], p[k] + s * e * l * 0.6 + (0, 0.05 * h, 0), p[k] + s * e * l + (0, -0.02 * h, 0)], 0.007 * h, 4, squash=0.4)
+            m.tube(mat, [p[k], p[k] + s * e * l * 0.6 + (0, 0.05 * h, 0), p[k] + s * e * l + (0, -0.02 * h, 0)], [0.011 * h, 0.008 * h, 0.003 * h], 4, squash=0.4, wear=0.35 + 0.6 * k / n)
     return m
 
 
@@ -40,7 +40,7 @@ def fan(rng, r, mat):
     """Coral, flat as a hand."""
     m = Mesh()
     def grow(p, a, l, w, depth):
-        q = p + np.array([math.sin(a) * l, math.cos(a) * l, rng.uniform(-0.06, 0.06) * l]); m.tube(mat, [p, (p + q) / 2 + rng.uniform(-0.04, 0.04, 3) * l, q], w, 5)
+        q = p + np.array([math.sin(a) * l, math.cos(a) * l, rng.uniform(-0.06, 0.06) * l]); m.tube(mat, [p, (p + q) / 2 + rng.uniform(-0.04, 0.04, 3) * l, q], [w, w * 0.8], 5, wear=max(0.0, 1.0 - depth / 4.0))
         if depth:
             for s in (-1, 1) if depth > 1 else (-1, 0, 1):
                 grow(q, a + s * rng.uniform(0.25, 0.55), l * rng.uniform(0.62, 0.82), w * 0.72, depth - 1)
@@ -79,7 +79,7 @@ def hall(L):
     for k in range(14):
         a = rng.uniform(0, 360); q = at(a, rng.uniform(15, 19), 0) * (1.05, 1, 0.95) + (-28, rng.uniform(70, 92), -128); l = rng.uniform(4, 9); s = at(a + 90, 1.6)
         for j in range(5):
-            o = s * (j - 2) * 0.5; m.tube(MAT + ("g_rose" if j % 2 else "g_violet"), [q + o + (0, l * 0.5, 0), q + o + rng.uniform(-0.3, 0.3, 3), q + o - (0, l * rng.uniform(0.3, 0.6), 0)], 0.03, 5)
+            o = s * (j - 2) * 0.5; m.tube(MAT + ("g_rose" if j % 2 else "g_violet"), [q + o + (0, l * 0.5, 0), q + o + rng.uniform(-0.3, 0.3, 3), q + o - (0, l * rng.uniform(0.3, 0.6), 0)], [0.018, 0.028, 0.012], 5, wear=0.55)
     L.mesh(m, solid=False, name="HallThreads")
 
 
@@ -93,11 +93,11 @@ def bell(L):
 
 def arches(L):
     # The Workings: pairs of arches, boards up the wall, the lift, one round window lit
-    for i in range(8):
-        y = 107.5 + i * 5.4; r = 16.2 - (y - 104) / 45 * 2.4
+    for i in range(6):
+        y = 107.8 + i * 7.0; r = 16.2 - (y - 104) / 45 * 2.4
         for s in (-1, 1):
             m = Mesh(); t = np.linspace(0, 1, 26); p = [bore(180 - s * (8 + 142 * u), r - 0.2 - 0.5 * math.sin(math.pi * u), y + 1.8 * math.sin(math.pi * u) - 2.2 * u ** 2) for u in t]
-            for a, b, w in zip(p, p[1:], 1.0 - 0.72 * t): m.tube("bone", [a, b], w, 12, cap=False, squash=0.8, grime=0.3)
+            for a, b, w in zip(p, p[1:], 1.45 - 1.05 * t): m.tube(MAT + "rib", [a, b], w, 12, cap=False, squash=0.85, grime=0.5, wear=0.2)
             L.mesh(m, solid=False, name=f"Arch{i}{'E' if s > 0 else 'W'}")
     r = 11.6
     legs = [(-8, 40, 110.05, 113.4), (47, 98, 113.4, 117.2), (105, 152, 117.2, 121.0), (158, 205, 121.0, 125.0)]

@@ -7,7 +7,7 @@ import crew
 import parts as P
 import sets
 from parts import at
-from solids import Mesh
+from solids import Mesh, smooth_path
 from steel import E60, S60, rig
 from walls import hang
 
@@ -106,7 +106,7 @@ def drill(L):
     m = Mesh()                  # hoses and cables from the frame, hanging into the well and away under the deck
     for k in range(7):
         a = 0.4 + k * 0.92; u = np.array([math.cos(a), 0, math.sin(a)]); t = np.array([-u[2], 0, u[0]]) * (1 if k % 2 else -1); s = rig(21, 0, 17.05) + u * 3.0; out = 1.1 + 0.7 * ((k * 5) % 3); drop = -2.6 - 1.5 * abs(math.sin(k * 2.2))
-        m.tube("rubber" if k % 3 else "cable_red", [s + u * (out + 0.5) + t * 2.4, s + u * out + t * 1.3, s + u * 0.55 + t * 0.2 + (0, 0.02, 0), s + (0, 0.13, 0), s - u * 0.22 + (0, -0.35, 0), s - u * 0.3 + (0, drop, 0)], 0.032 + 0.018 * (k % 2), 7)
+        m.tube("rubber" if k % 3 else "cable_red", smooth_path([s + u * (out + 0.5) + t * 2.4, s + u * out + t * 1.3, s + u * 0.55 + t * 0.2 + (0, 0.02, 0), s + (0, 0.13, 0), s - u * 0.22 + (0, -0.35, 0), s - u * 0.3 + (0, drop, 0)], 0.25), 0.032 + 0.018 * (k % 2), 7)
     for l, z in ((-7.2, 0.2), (7.2, -0.2)):
         m.tube("rubber", [rig(27.6, l, 30), rig(25, l * 0.96, 24.5), rig(24, l * 0.98, 19.5), rig(25.2, l * 0.95, 17.1), rig(22.6, l * 0.8, 17.06)], 0.05, 7); m.tube("cable_yellow", [rig(27.6, l, 27), rig(23, l * 0.9, 21.5), rig(16.6, l * 0.4, 21.6)], 0.03, 6)
     L.mesh(m, solid=False, name="DrillHoses", far=90)

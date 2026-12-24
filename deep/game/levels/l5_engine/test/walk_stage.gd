@@ -34,6 +34,8 @@ const STEPS := [
 ]
 
 var clock := 0.0
+var _held := 0
+var _held_at := Vector3.ZERO
 var hurt := 0.0
 var deaths := 0
 var calm := false
@@ -108,6 +110,7 @@ func play(args: PackedStringArray) -> void:
 func _tick() -> void:
 	await get_tree().physics_frame
 	_hop()
+	_push()
 	clock += 1.0 / Engine.physics_ticks_per_second
 
 ## The bot only walks. Where the way goes over a gap and on at the same height, jump it.
@@ -119,6 +122,18 @@ func _hop() -> void:
 		return
 	var from := player.global_position + ahead.normalized() * 0.55 + Vector3.UP * 0.4
 	if not player.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 1.6, Layers.WORLD)):
+		bot.tap("jump")
+
+## Held up for a second: do what a person does, try the door, then climb.
+func _push() -> void:
+	if not bot.active or bot.goal == Vector3.INF or Story.in_cutscene or player.global_position.distance_to(_held_at) > 0.7:
+		_held_at = player.global_position
+		_held = 0
+		return
+	_held += 1
+	if _held % 60 == 40:
+		bot.tap("use", 0.3)
+	elif _held % 60 == 0:
 		bot.tap("jump")
 
 func _wait(seconds: float) -> void:
@@ -188,7 +203,7 @@ func _brood() -> void:
 	var fight: EncounterZone = level.get_node("Play/BroodFight")
 	var until := clock + 600.0
 	var said := 0.0
-	bot.goal = Vector3(0, 0, 26)
+	bot.goal = Vector3(0, 0, 23.5)
 	while clock < until and not deaths and not Game.flag(&"l5_brood_dead"):
 		await _tick()
 		if calm and fight.running and is_instance_valid(Game.boss) and clock > said + 12.0:

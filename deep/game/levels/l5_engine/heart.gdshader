@@ -51,8 +51,8 @@ void fragment() {
 	vec3 c = mix(muscle, vec3(0.46, 0.29, 0.20) * (0.45 + grain), fat * 0.62);
 	c = mix(c, vec3(0.20, 0.018, 0.040) * (0.6 + grain), ves * 0.85);
 	// Scars: pale and tight, most of them old
-	float ridge = 1.0 - abs(far.z * 2.0 - 1.0), scar = smoothstep(0.955, 0.985, ridge + (mid.y - 0.5) * 0.04) * (1.0 - ves);
-	c = mix(c, vec3(0.62, 0.44, 0.40), scar * 0.7);
+	float ridge = 1.0 - abs(far.z * 2.0 - 1.0), scar = smoothstep(0.90, 1.0, ridge + (mid.y - 0.5) * 0.10) * smoothstep(0.35, 0.6, mid.x) * (1.0 - ves);
+	c = mix(c, vec3(0.48, 0.30, 0.27), scar * 0.55);
 	c = mix(c, c * vec3(1.25, 0.95, 0.98) + vec3(0.05, 0.012, 0.018), healed);
 	float rough = mix(mix(0.42, 0.22, bh.y), 0.6, scar);
 

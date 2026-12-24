@@ -80,7 +80,7 @@ def make():
     L.settings["rock"] = HERE + "engine_rock"
     L.settings["fx"] = dict(interval=9.0, strength=0.9, breath_period=0.0, dust=0.5, thump_sound="thump_near", thump_db=-3.0)
     L.settings["level"] = dict(theme="l5", first_objective="Go through")
-    for look, lo, hi in (("cistern", (-6, 46, -104), (46, 74, -64)), ("cistern", (-12, 22, 57), (12, 34, 90)), ("fever", (-52, 57, -152), (-6, 106, -106)), ("cistern", (-98, 78, -150), (-60, 126, -114)), ("workings", (-86, 102, -194), (-46, 150, -152)), ("fever", (-84, 4, -14), (-49, 24, 18))): L.look(look, lo, hi, 4.0)
+    for look, lo, hi in (("cistern", (-6, 46, -104), (46, 74, -64)), ("cistern", (-12, 22, 57), (12, 34, 90)), ("workings", (-52, 57, -152), (-6, 106, -106)), ("cistern", (-98, 78, -150), (-60, 126, -114)), ("workings", (-86, 102, -194), (-46, 150, -152)), ("fever", (-84, 4, -14), (-49, 24, 18))): L.look(look, lo, hi, 4.0)
     rock.rock(L); rock.way_out(L)
     import steel, escape, play, dress, aboard, views
     steel.build(L); escape.build(L); play.fill(L); dress.build(L); aboard.build(L); views.build(L)

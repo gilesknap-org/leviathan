@@ -6,7 +6,6 @@ uniform vec3 sun_dir = vec3(-0.97, 0.11, -0.12);
 uniform float swell = 0.5;
 uniform vec2 wake_at = vec2(0.0);
 uniform float wake = 0.0;		// 0 none, 1 ring at its widest
-uniform vec3 far_tint : source_color = vec3(0.85, 0.42, 0.24);
 varying vec3 wpos;
 float lump(vec2 p) {
 	return texture(noise, p * 0.0031 + TIME * vec2(0.0022, 0.0008)).x * 2.2 + texture(noise, p * 0.011 - TIME * vec2(0.003, 0.0014)).y * 0.8 - 1.5;
@@ -33,5 +32,7 @@ void fragment() {
 	float foam = smoothstep(0.62, 0.72, r2.x * 0.6 + r1.z * 0.4) * (smoothstep(0.55, 0.9, lump(p) + 0.1) * 0.25 + ring * 1.2);
 	vec3 col = mix(deep, sky, fres) + vec3(1.0, 0.55, 0.22) * glint + vec3(0.75, 0.55, 0.48) * foam;
 	ALBEDO = vec3(0.0); ROUGHNESS = 1.0; SPECULAR = 0.0;
-	EMISSION = mix(col, far_tint * mix(0.22, 1.0, side), smoothstep(500.0, 2600.0, dist) * 0.85);
+	// The far edge is the colour the sky has there, so the line between them is only a line
+	vec3 away = normalize(vec3(-v.x, 0.001, -v.z)); float there = pow(max(dot(away, normalize(vec3(s.x, 0.0, s.z))) * 0.5 + 0.5, 0.0), 2.2);
+	EMISSION = mix(col, mix(vec3(0.26, 0.17, 0.24), vec3(1.25, 0.42, 0.10), there) * 0.92, smoothstep(500.0, 3000.0, dist) * 0.96);
 }

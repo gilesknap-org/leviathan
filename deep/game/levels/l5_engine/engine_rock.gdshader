@@ -49,14 +49,14 @@ void region(vec3 p, out vec3 stone, out vec3 skin, out vec3 glow, out float ener
 	stone = mix(vec3(0.52, 0.46, 0.50), vec3(0.72, 0.56, 0.54), healed); skin = mix(vec3(0.46, 0.30, 0.37), vec3(0.95, 0.60, 0.58), healed);
 	glow = mix(vec3(1.0, 0.16, 0.06), vec3(1.0, 0.42, 0.32), healed); energy = mix(0.07, 0.30, healed) * life; pattern = 0.0;
 	float g = max(near(p, vec3(22.0, 58.0, -84.0), 27.0), smoothstep(53.0, 58.0, p.z));
-	stone = mix(stone, vec3(0.70, 0.86, 0.80), g); skin = mix(skin, vec3(1.0, 0.74, 0.66), g); glow = mix(glow, vec3(0.20, 0.95, 0.72), g); energy = mix(energy, 0.55, g); pattern = max(pattern, g);
+	stone = mix(stone, vec3(0.70, 0.86, 0.80), g); skin = mix(skin, vec3(1.0, 0.74, 0.66), g); glow = mix(glow, vec3(0.20, 0.95, 0.72), g); energy = mix(energy, 0.26, g); pattern = max(pattern, g);
 	float h = near(p, vec3(-26.0, 76.0, -125.0), 30.0) * (1.0 - g);
-	stone = mix(stone, vec3(1.0, 0.86, 0.80), h); skin = mix(skin, vec3(1.35, 1.02, 0.98), h); glow = mix(glow, vec3(0.55, 0.70, 1.0), h); energy = mix(energy, 0.34, h); pattern = max(pattern, h * 0.5);
+	stone = mix(stone, vec3(1.0, 0.86, 0.80), h); skin = mix(skin, vec3(1.05, 0.84, 0.76), h); glow = mix(glow, vec3(1.0, 0.62, 0.50), h); energy = mix(energy, 0.09, h); pattern = max(pattern, h * 0.5);
 	float b = near(p, vec3(-78.0, 100.0, -132.0), 24.0) * (1.0 - h);
-	stone = mix(stone, vec3(0.55, 0.92, 1.0), b); skin = mix(skin, vec3(0.50, 0.85, 0.95), b); glow = mix(glow, vec3(0.10, 0.75, 1.0), b); energy = mix(energy, 0.45, b); pattern = max(pattern, b * 0.7);
+	stone = mix(stone, vec3(0.55, 0.92, 1.0), b); skin = mix(skin, vec3(0.50, 0.85, 0.95), b); glow = mix(glow, vec3(0.10, 0.75, 1.0), b); energy = mix(energy, 0.30, b); pattern = max(pattern, b * 0.7);
 	float w = smoothstep(108.0, 116.0, p.y) * smoothstep(-150.0, -156.0, p.z);
-	stone = mix(stone, vec3(1.05, 0.78, 0.60), w); skin = mix(skin, vec3(1.25, 0.90, 0.76), w); glow = mix(glow, vec3(1.0, 0.55, 0.22), w); energy = mix(energy, 0.30, w);
-	blood = mix(blood, 0.9, max(max(g, h), max(b, w)));
+	stone = mix(stone, vec3(1.05, 0.78, 0.60), w); skin = mix(skin, vec3(1.25, 0.90, 0.76), w); glow = mix(glow, vec3(1.0, 0.55, 0.22), w); energy = mix(energy, 0.10, w);
+	blood = mix(mix(blood, 0.9, max(g, max(b, w))), 0.45, h);
 }
 varying vec3 wpos;
 varying vec3 wnormal;
@@ -142,12 +142,14 @@ void fragment() {
 		wn = normalize(mix(wn, fn, t));
 		rough = mix(rough, mix(frh.x, 0.12, wet * 0.7), t);
 		SSS_STRENGTH = 0.55 * t;
-		emit += glow * energy * t * frh.y * frh.y * (0.35 + 0.90 * pulse);
+		emit += glow * energy * t * frh.y * frh.y * (0.35 + 0.90 * pulse) * mix(1.0, 0.25 + 1.3 * smoothstep(0.42, 0.66, macro.y), pattern);
 		// Well places are patterned: rings and spots that light one after another
 		if (pattern > 0.0) {
 			float cell = smoothstep(0.60, 0.74, sample_noise(noise, pl, 0.24).z) * smoothstep(0.35, 0.8, frh.y);
 			vec3 hue = mix(glow, mix(vec3(1.0, 0.45, 0.30), vec3(0.72, 0.40, 1.0), smoothstep(0.4, 0.62, macro.y)), smoothstep(0.42, 0.62, macro.w) * 0.8);
-			emit += hue * cell * pattern * t * (0.55 + 0.45 * sin(TIME * 0.8 + macro.x * 22.0) + 0.5 * pulse) * 0.9;
+			// in beds with dark between them, and fading before it turns to noise
+			float bed = smoothstep(0.46, 0.62, sample_noise(noise, pl, 0.034).y) * mix(0.25, 1.0, smoothstep(34.0, 9.0, distance(CAMERA_POSITION_WORLD, wpos)));
+			emit += hue * cell * pattern * bed * t * (0.55 + 0.45 * sin(TIME * 0.8 + macro.x * 22.0) + 0.5 * pulse) * 0.9;
 		}
 	}
 

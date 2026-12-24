@@ -22,14 +22,14 @@ def line(pts, gap):
         for i in range(n): yield a + (b - a) * (i + 0.5) / n, f, s
 
 
-def tube(L, pts, gap=2.4, well=False, arches=True):
+def tube(L, pts, gap=2.4, well=False, arches=True, first=0):
     """The walls of a vein: gills that breathe, a vessel cut across, folds, sacs of light in the roof."""
     for i, (p, f, s) in enumerate(line(pts, gap)):
         eye = p + (0, 1.6, 0); k = i % 6
         for side in (s, -s):
             n = ("vessel_gill", "fungus_shelf", "vessel_opening", "vessel_gill", "shell_cluster", "vessel_gill")[(k + (side is s) * 2) % 6]; hang(L, n, eye + (0, 0.35 * math.sin(i * 2.1), 0), side, sink=0.1, far=5, grow=n in ("shell_cluster",), scale=0.8 + 0.3 * abs(math.sin(i * 1.7)))
         if k in (1, 4): hang(L, "hanging_sac" if well or i % 2 else "hanging_sacs", eye, (0, 1, 0), sink=0.12, far=6, face=(0.01, 0, -1), scale=0.75)
-        if arches and i % 2 == 0: L.piece("cartilage_arch", *p3(p - (0, 0.3, 0)), math.degrees(math.atan2(-f[0], -f[2])), scale=0.98, collide=False)
+        if arches and i % 2 == 0 and i >= first: L.piece("cartilage_arch", *p3(p - (0, 0.3, 0)), math.degrees(math.atan2(-f[0], -f[2])), scale=0.98, collide=False)
 
 
 def build(L):
@@ -37,13 +37,13 @@ def build(L):
 
 
 def arrive(L):
-    L.set(crew.bright, -6.4, 24.1, 82.5, -120, ground=True); L.set(crew.bright, 1.4, 24.1, 82.0, 110, ground=True); L.set(sets.garden, -3.0, 24.1, 85.0, 180, ground=True); tube(L, [(0, 24, 58.5), (1.4, 24, 62), (0.6, 24, 69), (-2, 24.1, 76)], 2.2, well=True)
+    L.set(crew.bright, -6.4, 24.1, 82.5, -120, ground=True); L.set(crew.bright, 1.4, 24.1, 82.0, 110, ground=True); L.set(sets.garden, -3.0, 24.1, 85.0, 180, ground=True); tube(L, [(0, 24, 58.5), (1.4, 24, 62), (0.6, 24, 69), (-2, 24.1, 76)], 2.2, well=True, first=2)
     for x, z in ((-2.6, 77.2), (-0.4, 76.2)): hang(L, "thread_curtain", (x, 25.8, z), (0, 1, 0), sink=0.1, face=(0.2, 0, -1), scale=0.8)
     L.litter((-10, 23, 57), (6, 30, 88), amount=0.35, plants=1.6, rocks=0.3)
 
 
 def ledges(L):
-    for phi, r, y, n, k in ((-18, 47.4, 24.8, "shell_cluster", 0.9), (-25, 43.6, 25.6, "frond_glow", 1.0), (-27, 43.4, 25.9, "fungus_tall", 1.1), (-31, 42.2, 26.7, "shell_cluster_large", 0.8), (-36, 42.6, 27.4, "frond_tall", 0.9), (-37, 42.4, 27.6, "frond_glow", 0.9), (-44, 43.0, 28.6, "growth_stump", 0.7), (-48, 43.4, 29.0, "frond_glow", 1.1), (-49.5, 43.2, 29.1, "fungus_tall", 1.0)):
+    for phi, r, y, n, k in ((-18, 47.4, 24.8, "shell_cluster", 0.9), (-25, 43.6, 25.6, "frond_glow", 1.0), (-27, 43.4, 25.9, "fungus_tall", 1.1), (-31, 42.2, 26.7, "shell_cluster_large", 0.8), (-36, 42.6, 27.4, "frond_tall", 0.9), (-37, 42.4, 27.6, "frond_glow", 0.9), (-44, 43.0, 28.6, "shell_cluster_large", 0.7), (-48, 43.4, 29.0, "frond_glow", 1.1), (-49.5, 43.2, 29.1, "fungus_tall", 1.0)):
         L.piece(n, *p3(at(phi, r, y)), phi * 7, scale=k, collide=False); L.pieces[-1]["drop"] = True
     for i, phi in enumerate(range(-24, -54, -3)): y = 26.4 + (-24 - phi) * 0.11; hang(L, ("vessel_gill", "fungus_shelf", "vessel_opening")[i % 3], at(phi, 40, y + 1.4), at(phi, 1), sink=0.1, scale=1.0 + 0.3 * (i % 2)); hang(L, "vessel_gill", at(phi + 1.5, 39, y + 3.4), at(phi, 1), sink=0.1, scale=1.8)
     tube(L, [at(-52, 42, 29.4), at(-57, 46.5, 30), at(-68, 53, 31.5), at(-83, 53.5, 33), at(-92, 49.5, 33.8)]); tube(L, [(-7, 24, 50), (-13, 24.2, 48.5), at(-19, 45, 24.8)], arches=False); L.set(crew.bright, *p3(at(-81.5, 69.0, 32.9)), -80, ground=True); L.set(sets.resting, *p3(at(-77.2, 68.4, 32.9)), -60, ground=True)

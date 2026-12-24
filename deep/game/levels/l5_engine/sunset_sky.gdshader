@@ -16,5 +16,5 @@ void sky() {
 	col = mix(col, mix(lit, lit * 0.35, smoothstep(0.62, 0.95, a * 0.75 + b * 0.35)), cloud * 0.85);
 	col += vec3(9.0, 4.6, 1.8) * smoothstep(0.99955, 0.99985, dot(d, s)) * (1.0 - cloud * 0.7);
 	float star = pow(texture(noise, d.xz * 3.1 / (d.y + 0.4)).z, 40.0) * smoothstep(0.35, 0.8, h) * (1.0 - side); col += vec3(0.8, 0.9, 1.0) * star * 0.6;
-	COLOR = d.y < 0.0 ? mix(low * 0.55, vec3(0.02, 0.05, 0.08), smoothstep(0.0, -0.25, d.y)) : col;
+	COLOR = d.y < 0.0 ? mix(low * 0.92, vec3(0.02, 0.05, 0.08), smoothstep(-0.02, -0.25, d.y)) : col;
 }

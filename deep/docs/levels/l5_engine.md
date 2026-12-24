@@ -147,6 +147,19 @@ Folder `game/levels/l5_engine`. `layout.py` puts together `rock.py` (caves), `he
 **Flags.** `l5_seen`, `l5_control`, `l5_feed_1..3`, `l5_brood_dead`, `l5_pulled`, `l5_answered`, `l5_out`, and sets `wardens_saved` for the tally. Reads `revealed` and `warden_truce`.
 
 **Playing it without hands.** `run.sh headless --fixed-fps 60 --script res://levels/l5_engine/test/walk.gd -- calm=1 from=crown to="feed 3"`; steps are named in `test/walk_stage.gd`.
+A walk only counts if it was made after the last build.
+
+**Other checks**, all `run.sh headless --script res://levels/l5_engine/test/...`:
+
+| Script | What it answers |
+| --- | --- |
+| `stuck.gd` | From every patch of floor, can a living player get back to the balcony, or, on the way out, to the rope? |
+| `path.gd` | Is each step of the walk joined to the next, and by which links? |
+| `nav.gd -- routes` | Writes the routes that `layout.py` keeps clear of furniture |
+| `peek.gd -- <node>` | What stands under a node, where, and whether it shows |
+
+**Views to judge on a good card** (`views.py` has them all): 02 first sight, 04, 10 to 14, 25 crown, 30 separator, 45 shelf to heart, 47 last post, 56 auricle, 60 ring, 70 to 73 drill deck and wound,
+81 garden, 83 hall, 85 bell, 86 arches, 90 to 92 Topside, 95 to 99 the ending.
 
 ## Needs from others
 
@@ -154,6 +167,8 @@ Folder `game/levels/l5_engine`. `layout.py` puts together `rock.py` (caves), `he
   `play(word, at)`, and the shape and height of each iron. The file `audio/goodbye` sings the last phrase and is made again by `sounds.py`.
 * **Core.** The credits want wardens killed and saved and secrets found; the ending shows a tally from what `Game` keeps now. Counters `wardens_killed` and `wardens_saved` are not in core yet.
 * **Menu.** After the credits: open sea at sunset (it was dawn) and the title.
+* **Pipeline, wall pieces.** `build.py` counts a piece fixed to a wall as floating unless its name is in `HUNG`. `layout.py` adds the names at run time; it would be tidier if `L.set` took `hung=True`.
+* **Checkpoints.** `restore_health` is a number, and `True` becomes 1. A check in `build.py` that refuses a truth value there would have caught this in two levels.
 * **Pipeline on nuc2.** `run.sh views` expects `xvfb-run`, which is not installed there.
 
 ## Text for the copy editor (all drafts)

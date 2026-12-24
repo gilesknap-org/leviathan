@@ -143,7 +143,7 @@ def three(L):
 
 def boss(L):
     L.zone("Ring", (-30, -4, -33), (34, 7, 33), "The Lower Ring", ambience="amb_heart"); q = at(60, 17.6, 0)
-    L.checkpoint("RingEdge", *at(172, 31.5, 2.25), yaw=-120, size=(8, 3, 6), needs_flag="l5_feed_1"); L.node("TriggerVolume", (0, 3.0, 0), name="RingWatch", size=(50, 6.5, 50))
+    L.checkpoint("RingEdge", *at(172, 31.5, 2.25), yaw=-120, size=(8, 3, 6), needs_flag="l5_feed_1"); L.node("TriggerVolume", (0, 3.0, 0), name="RingWatch", size=(62, 6.5, 62))
     spawn = [(*at(170, 30, 2.2), 0, FOOT), (*at(-112, 31, 2.2), 60, FOOT), (*at(20, 30, 0.1), 180, FOOT), (*at(-35, 30, 0.1), 140, FOOT), (*at(110, 33, 2.2), -100, FOOT), (*at(84, 33.5, 9), -90, SKIT), (*at(38, 34, 8), 200, SKIT)]
     fight(L, "BroodFight", (-34, -4, -34), (34, 26, 34), spawns=spawn, residents=[("brood", *q, 180 + 60, {})], trigger=2, min_distance=9.0)
     kids = []
@@ -183,8 +183,8 @@ def way_out(L):
     L.node("EngineLift", p3(rig(16.6, 6.2, 17.0)), name="HeartDraught", radius=2.6, height=25.5, speed=9.5, toss=(-5.5, 0, 2.5), needs_flag=a, streaks=220); L.link(p3(rig(17, 6, 17)), (9, 40, 3), kind="lift", enemies=False)
     L.node("EngineLift", (-29, 58, -128), name="HallDraught", radius=6.0, height=28.5, speed=10.0, toss=(-9.0, 0, -0.6), needs_flag=a, streaks=420); L.link((-27, 58, -126), (-44, 84, -130), kind="lift", enemies=False)
     L.node("EngineRaft", (-71.95, 84.98, -132.6), name="Slab", mesh_name="Raft", size=(5.2, 0.3, 5.2), travel=(0, 23.0, 0), speed=2.9, on_board=True, needs_flag=a); L.link((-68, 85, -132.6), (-72.6, 108, -139.5), kind="raft", enemies=False)
-    L.node("EngineLift", (-80, 80.2, -132), name="BellCatch", radius=6.0, height=7.5, speed=8.0, toss=(7.5, 0, -0.4), needs_flag=a, streaks=120)
-    L.node("EngineLift", (HOLE[0], 104.5, HOLE[1]), name="CatchDraught", radius=8.4, height=22, speed=9.0, toss=(0, 0, 6.5), needs_flag=a, streaks=160)
+    L.node("EngineLift", (-80, 80.2, -132), name="BellCatch", radius=6.0, height=7.5, speed=8.0, toss=(7.5, 0, -0.4), needs_flag=a, streaks=120); L.link((-80, 80.2, -132), (-69, 85, -132.6), kind="lift", enemies=False)
+    L.node("EngineLift", (HOLE[0], 104.5, HOLE[1]), name="CatchDraught", radius=8.4, height=22, speed=9.0, toss=(0, 0, 6.5), needs_flag=a, streaks=160); L.link((HOLE[0], 104.4, HOLE[1]), p3(bore(4, 11.6, 111)), kind="lift", enemies=False)
     L.node("EngineLift", (HOLE[0], 125.0, HOLE[1]), name="LastDraught", radius=6.4, height=47.5, speed=17.0, toss=(-8.5, 0, 0), needs_flag=a, streaks=500); L.link(p3(bore(204, 6, 125.2)), (-78, 167.8, -174), kind="lift", enemies=False)
     for i, (p0, p1, y) in enumerate(((40, 47, 113.4), (98, 105, 117.2), (152, 158, 121.0))): L.link(p3(bore(p0 - 0.5, 11.6, y)), p3(bore(p1 + 0.5, 11.6, y)), both=True, kind="jump")
     for name, p, yaw in (("CrownOut", (-0.6, 41.8, -25), 0), ("GardenOut", (15, 50, -74), 0), ("HallOut", (-54, 84.4, -131), 90), ("ArchesOut", (-70, 110, -158), 0), ("SunOut", (-86, 164.6, -174), 90)): L.checkpoint(name, *p, yaw=yaw, size=(6, 4, 5), needs_flag=a)
