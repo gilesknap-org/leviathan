@@ -151,12 +151,15 @@ func _next_wave(delay: float) -> void:
 	_waiting = true
 	await get_tree().create_timer(delay, false).timeout
 	_waiting = false
+	# A level may end a fight early; nobody else comes then.
+	if done:
+		return
 	wave += 1
 	wave_started.emit(wave)
 	var ids := parse(_all_waves()[wave])
 	_pending += ids.size()
 	for id in ids:
-		if not is_inside_tree():
+		if not is_inside_tree() or done:
 			return
 		await _bring(id)
 		_pending -= 1
@@ -181,7 +184,7 @@ func _bring(id: StringName) -> void:
 	var cue: StringName = spot.cue if spot is SpawnPoint else &"spawn_scrape"
 	Sfx.play(cue, spot.global_position, 3.0)
 	await get_tree().create_timer(0.55, false).timeout
-	if not is_inside_tree():
+	if not is_inside_tree() or done:
 		return
 	var e: Enemy = (load(path) as PackedScene).instantiate()
 	add_child(e)
