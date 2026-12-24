@@ -22,6 +22,7 @@ Branch `revamp` on the `gilesknap-org` fork. The director keeps this file curren
 - Two players (docs/COOP.md): `coop/net` on nuc2, `coop/puzzles` on nuc1. Builders place the puzzles in the levels afterwards.
 
 ## Before calling the game complete (Giles, 2026-12-24)
+- **People must look good.** Giles judged the first humans and Dr Vance poor. Show him Olwen, then Dr Vance (`art/people`), before the other survivors are built.
 - **Astra reviews all copy, spoken and written.** Not finished until done: script.json (first script and `chatter` done), and still to do: recordings and logs, signs, posters, notices, menus, HUD, prompts,
   objectives, zone titles, puzzle hints, credits, end screens, player guide, store of draft texts listed in every docs/levels/*.md, PUZZLES_TEXT.md and COOP_PUZZLES.md. Text painted into textures counts. Any line changed later goes back to Astra.
 
