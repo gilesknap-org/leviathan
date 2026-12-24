@@ -1,0 +1,20 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/membrane.gdshader" id="1_6wr44"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_membrane/albedo.jpg" id="2_rhq6l"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_i0yyu"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_membrane/normal.jpg" id="4_1wt00"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_membrane/orm.jpg" id="5_qi6xr"]
+
+[resource]
+resource_name = "mat_membrane"
+render_priority = 0
+shader = ExtResource("1_6wr44")
+shader_parameter/albedo_map = ExtResource("2_rhq6l")
+shader_parameter/normal_map = ExtResource("4_1wt00")
+shader_parameter/orm_map = ExtResource("5_qi6xr")
+shader_parameter/noise = ExtResource("3_i0yyu")
+shader_parameter/translucency = null
+shader_parameter/blood = null
+shader_parameter/swell = null
+shader_parameter/opacity = null

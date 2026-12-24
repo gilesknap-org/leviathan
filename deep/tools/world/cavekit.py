@@ -31,6 +31,7 @@ class Level:
         self.pieces, self.colliders = [], []     # kit placements; plain box colliders
         self.lights, self.waters, self.decals, self.nodes, self.scatters = [], [], [], [], []
         self.custom, self.marks, self.floors, self.links = [], [], [], []
+        self.puzzles = []
         self.settings = {"environment": "station"}
         self.views, self.looks, self.occluders, self.ramps, self.halls = [], [], [], [], {}
         self.rng = np.random.default_rng(seed)
@@ -156,6 +157,54 @@ class Level:
             spec = dict(self.LEAVES[leaf]); hinge = spec.pop("hinge"); yaw = (0 if axis == "x" else 90) if yaw is None else yaw
             self.piece(leaf, x, y, z, yaw)
             self.node("Door", (x, y, z), yaw, name=node.pop("name", f"Door_{x:g}_{z:g}".replace("-", "m")), leaves=leaf, hinge=hinge, **(spec | node))
+
+    PUZZLES = {"boiler": (12, 10, 5), "post_1": (6, 6, 4), "railway": (14, 10, 5), "switchyard": (24, 16, 7), "post_2": (8, 8, 5), "cards": (8, 6, 4),
+        "locks": (16, 12, 9), "lens": (9, 9, 8), "ring": (16, 16, 12), "rhythm": (12, 10, 7), "duet": (20, 20, 10)}
+    SHELL, HUSH = 0.4, 14.0
+
+    def puzzle(self, id, x, y, z, yaw=0.0, size=None, after=(), lamp=True):
+        """Keep the place of a quiet puzzle (docs/PUZZLES.md). (x, y, z): the middle of its door on the floor; -Z of yaw leads in, and yaw is a
+        quarter turn. Carves the box and keeps rock, scatter and enemies out of it; the room itself is res://puzzles/<id>/<id>.tscn, or a
+        stand-in with a switch until that exists. Both set the flag puzzle_<id>. Leave 0.4 m free all round for its walls, and bring your own way
+        to the door. The build stops if a fight has an entrance within 14 m, unless `after` names it: a fight that is always over by then.
+        lamp: hang the yellow lamp beside the door outside. size: width, depth, height, if not the one in PUZZLES.md."""
+        w, d, h = size or self.PUZZLES[id]; quarter = round(yaw / 90)
+        assert abs(yaw / 90 - quarter) < 1e-6, f"puzzle {id}: yaw must be a quarter turn"
+        c, s = round(math.cos(math.radians(yaw))), round(math.sin(math.radians(yaw)))
+        spot = lambda a, b: (x + a * c + b * s, z - a * s + b * c)
+        def box(half, near, far, pad_y):
+            (x0, z0), (x1, z1) = spot(-half, near), spot(half, far)
+            return (min(x0, x1), y - pad_y, min(z0, z1)), (max(x0, x1), y + (h + pad_y if half > 1.1 else 2.65), max(z0, z1))
+        lo, hi = box(w / 2 + self.SHELL, self.SHELL, -d - self.SHELL, self.SHELL)
+        self.carve_box(lo, hi)
+        self.carve_box(*box(1.05, 1.0, 0.0, 0.02))
+        self.puzzles.append(dict(id=id, lo=lo, hi=hi, y=y, after=tuple(after), corners=[(*spot(a, b),) for a, b in ((-w / 2 - 0.4, 0.1), (w / 2 + 0.4, 0.1), (w / 2 + 0.4, -d - 0.4), (-w / 2 - 0.4, -d - 0.4))], height=h))
+        self.node("PuzzleRoom", (x, y, z), yaw, name="Puzzle_" + id, id=id, size=(w, h, d))
+        mid = spot(0, -d / 2)
+        self.zone("Quiet_" + id, (lo[0], y, lo[2]), (hi[0], y + h, hi[2]), announce=False, music="calm")
+        out = spot(0, 1.2); self.mark(id, out[0], y, out[1], kind="puzzle")
+        if lamp:
+            p = spot(1.5, self.SHELL + 0.35); self.light("caged", p[0], y + 2.7, p[1], color="ffc04a", energy=2.6, reach=7)
+
+    def check_puzzles(self):
+        """Nothing dangerous may start near a puzzle, and nothing else may stand in its place."""
+        problems = []
+        for q in self.puzzles:
+            lo, hi = np.array(q["lo"]), np.array(q["hi"])
+            gap = lambda p: float(np.linalg.norm(np.maximum(0, np.maximum(lo - p, np.array(p) - hi))))
+            for n in self.nodes:
+                near = [k for k in n.get("children", []) if n["type"] == "EncounterZone" and gap(np.array(n["pos"]) + k["pos"]) < self.HUSH]
+                if n["type"] == "Resident" and gap(n["pos"]) < self.HUSH:
+                    near = [n]
+                if near and n["name"] not in q["after"]:
+                    problems.append(f"{n['name']} brings enemies within {self.HUSH:g} m of the quiet puzzle {q['id']}")
+            for r in self.rooms:
+                if r["x0"] < hi[0] - 0.05 and r["x1"] > lo[0] + 0.05 and r["z0"] < hi[2] - 0.05 and r["z1"] > lo[2] + 0.05 and r["y"] < hi[1] and r["y"] + r["h"] > lo[1]:
+                    problems.append(f"room {r['name']} overlaps the puzzle {q['id']}")
+            for p in self.pieces:
+                if np.all(np.array(p["pos"]) > lo + 0.05) and np.all(np.array(p["pos"]) < hi - 0.05):
+                    problems.append(f"{p['name']} at {p['pos']} stands inside the puzzle {q['id']}")
+        return problems
 
     # ---- Corridors: whole cells of the kit, joined by themselves ----------------------------
     def corridor(self, *cells, y=0.0, theme="", pipes=0.35, circuit="", lit=0.6, lamp=None, ends=()):

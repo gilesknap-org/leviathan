@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/thread_glow.gdshader" id="1_gxxsr"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_thread_glow/albedo.jpg" id="2_cf67g"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_thread_glow/normal.jpg" id="3_0tkh6"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_thread_glow/orm.jpg" id="4_b8nh1"]
+
+[resource]
+resource_name = "mat_thread_glow"
+render_priority = 0
+shader = ExtResource("1_gxxsr")
+shader_parameter/albedo_map = ExtResource("2_cf67g")
+shader_parameter/normal_map = ExtResource("3_0tkh6")
+shader_parameter/orm_map = ExtResource("4_b8nh1")
+shader_parameter/tint = null
+shader_parameter/energy = null
+shader_parameter/travel = null

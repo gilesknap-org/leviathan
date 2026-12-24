@@ -172,8 +172,9 @@ func _make_dust() -> void:
 ## Switch a circuit. cascade: seconds over which lamps come on, nearest to `from` first.
 func set_power(circuit: String, on: bool, cascade := 0.0, from := Vector3.ZERO) -> void:
 	_circuits[circuit] = on
-	for lamp: LightFixture in get_tree().get_nodes_in_group("circuit_" + circuit):
-		lamp.power(on, cascade * clampf(lamp.global_position.distance_to(from) / 60.0, 0.0, 1.0) if cascade > 0.0 else 0.0)
+	# LightFixtures and WorldEffects
+	for part: Node3D in get_tree().get_nodes_in_group("circuit_" + circuit):
+		part.call("power", on, cascade * clampf(part.global_position.distance_to(from) / 60.0, 0.0, 1.0) if cascade > 0.0 else 0.0)
 
 func has_power(circuit: String) -> bool:
 	return _circuits.get(circuit, false)
