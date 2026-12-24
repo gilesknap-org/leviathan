@@ -49,7 +49,7 @@ func load_state(_value: Variant) -> void:
 	queue_free()
 
 func take_hit(hit: Hit) -> void:
-	if health <= 0.0:
+	if health <= 0.0 or Coop.relay(self, hit):
 		return
 	if only and String(hit.kind) not in only.replace(" ", "").split(","):
 		return
