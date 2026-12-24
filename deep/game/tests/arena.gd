@@ -137,7 +137,7 @@ func _lights() -> void:
 		add_child(lamp)
 
 func _entrances() -> void:
-	for spec: Array in [[Vector3(-18, 0, -18), ""], [Vector3(18, 0, -13), ""], [Vector3(0, 0, -18.5), ""], [Vector3(-18.5, 0, 6), ""],
+	for spec: Array in [[Vector3(-18, 0, -13), ""], [Vector3(18, 0, -13), ""], [Vector3(0, 0, -18.5), ""], [Vector3(-18.5, 0, 6), ""],
 			[Vector3(18.5, 0, 14), ""], [Vector3(4, 3.1, -18.5), ""]]:
 		var spot := SpawnPoint.new()
 		spot.position = spec[0]
