@@ -155,7 +155,7 @@ def clips(k):
     fire = Clip('fire', .50, None, {'hook': fly, 'reel': lambda t: (0, 0, 0, -2400 * t + 0, 0, 0), 'pawl': lambda t: (0, 0, 0, 22 * bump(t, 0, .05), 0, 0)}, right=rh,
                 left=track(fire_h, .5, lambda t: pmix(trig, hold, anim.ease((t - .15) / .2))), marks={'recoil_peak': .04, 'recoil_end': .34, 'hook_away': 0.})
     T0 = V(fire_h(.5))
-    loop = Clip('fire_loop', .6667, None, {'hook': lambda t: (0, GONE, 0, 0, 0, 0), 'reel': lambda t: (0, 0, 0, 1080 * t / .6667, 0, 0), 'pawl': lambda t: (0, 0, 0, 8 * abs(wave(t, .6667, 6)), 0, 0)}, right=rh,
+    loop = Clip('fire_hold', .6667, None, {'hook': lambda t: (0, GONE, 0, 0, 0, 0), 'reel': lambda t: (0, 0, 0, 1080 * t / .6667, 0, 0), 'pawl': lambda t: (0, 0, 0, 8 * abs(wave(t, .6667, 6)), 0, 0)}, right=rh,
                 left=track(lambda t: T0 + V((.0016 * wave(t, .6667, 5), .012 + .0030 * wave(t, .6667, 4), .010 + .0020 * wave(t, .6667, 7))), .6667, lambda t: trig), loop=True)
     empty = Clip('fire_empty', .36, None, {'reel': lambda t: (0, 0, 0, -12 * bump(t, .03, .03) + 0, 0, 0), 'pawl': lambda t: (0, 0, 0, 18 * bump(t, .03, .03), 0, 0)}, right=rh,
                  left=track(lambda t: (0, -.004 * bump(t, .03, .03), -.002 * bump(t, .03, .03)), .36, lambda t: pmix(hold, trig, bump(t, .02, .05))), marks={'click': .05})

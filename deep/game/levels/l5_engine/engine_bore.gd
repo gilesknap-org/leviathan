@@ -1,0 +1,44 @@
+class_name EngineBore extends Node3D
+# The drill string. The node sits where it enters her with +Y up the bore; the level's own mesh, or bore.glb, hangs from it.
+
+@export var spin := 0.7
+
+var turning := true
+var _pace := 0.0
+var _body: Node3D
+var _hum: Node
+
+func _ready() -> void:
+	_body = Node3D.new()
+	add_child(_body)
+	if ResourceLoader.exists("res://models/setpieces/bore.glb"):
+		_body.add_child((load("res://models/setpieces/bore.glb") as PackedScene).instantiate())
+		(Game.level.find_child("Bore", true, false) as Node3D).hide()
+	else:
+		(Game.level.find_child("Bore", true, false) as Node3D).reparent.call_deferred(_body, true)
+	_hum = Sfx.loop(&"foreman_saw", self, -14.0)
+
+func slide(metres: float) -> void:
+	_body.position.y = metres
+
+## All the way out, with nothing holding it.
+func fly() -> void:
+	var t := create_tween()
+	t.tween_property(_body, "position:y", 12.5, 1.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.tween_callback(func() -> void:
+		Sfx.play(&"blast_door", global_position, 4.0, 0.6)
+		Fx.shake(0.8))
+	t.tween_property(_body, "position:y", 11.6, 0.9).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+
+func gone() -> void:
+	slide(11.6)
+	still()
+
+func still() -> void:
+	turning = false
+	if is_instance_valid(_hum):
+		_hum.queue_free()
+
+func _process(delta: float) -> void:
+	_pace = move_toward(_pace, spin if turning else 0.0, delta * 0.35)
+	_body.rotate_y(_pace * delta)

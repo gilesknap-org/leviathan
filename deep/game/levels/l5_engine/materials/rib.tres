@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://levels/l5_engine/rib.gdshader" id="1_ot5uq"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="2_ukqll"]
+[ext_resource type="Texture2D" path="res://world/textures/rock_strata/nrh.webp" id="3_df31n"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_ot5uq")
+shader_parameter/noise = ExtResource("2_ukqll")
+shader_parameter/nrh_map = ExtResource("3_df31n")

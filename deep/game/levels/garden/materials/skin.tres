@@ -1,0 +1,21 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://levels/garden/skin.gdshader" id="1_uq7tn"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="2_wejap"]
+[ext_resource type="Texture2D" path="res://levels/l4_fever/textures/tissue.webp" id="3_jmr6i"]
+[ext_resource type="Texture2D" path="res://levels/l4_fever/textures/veins.webp" id="4_e2a7c"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_uq7tn")
+shader_parameter/rings = null
+shader_parameter/walkers = null
+shader_parameter/wounds = null
+shader_parameter/mended = null
+shader_parameter/veins = ExtResource("4_e2a7c")
+shader_parameter/tissue = ExtResource("3_jmr6i")
+shader_parameter/noise = ExtResource("2_wejap")
+shader_parameter/scale = null
+shader_parameter/ivory = null
+shader_parameter/glow = null
+shader_parameter/breathe = null

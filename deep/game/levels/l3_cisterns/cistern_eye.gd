@@ -3,6 +3,10 @@ class_name CisternEye extends Node3D
 # (models/setpieces/eye.glb) and carries an "open" clip, that is used and only the lights stay ours.
 
 const RADIUS := 24.0
+## How far the model reaches forward from its centre, at its own size.
+const FRONT := 13.6
+## How bright the light behind the iris is, awake.
+const IRIS_LIGHT := 15.0
 const MODEL := "res://models/setpieces/eye.glb"
 
 @export var open := 0.0:
@@ -30,6 +34,10 @@ var _rims: Array[OmniLight3D] = []
 var _hold := 0.0
 var _off := Vector2.ZERO
 var _clip: AnimationPlayer
+var _bones: Skeleton3D
+var _aim := -1
+var _iris: MeshInstance3D
+var _iris_paint: Array[BaseMaterial3D] = []
 
 func _ready() -> void:
 	var noise: Texture2D = load("res://world/textures/noise/noise.webp")
@@ -46,8 +54,7 @@ func _ready() -> void:
 		var found := made.find_children("*", "AnimationPlayer", true, false)
 		if found and (found[0] as AnimationPlayer).has_animation(&"open"):
 			_clip = found[0]
-			_clip.play(&"open")
-			_clip.pause()
+			_fit(made)
 		else:
 			made.queue_free()
 	if not _clip:
@@ -67,13 +74,13 @@ func _ready() -> void:
 	_glow.position = Vector3(0, 0, -RADIUS - 9.0)
 	_glow.omni_range = 70.0
 	_glow.omni_attenuation = 0.9
-	_glow.light_volumetric_fog_energy = 0.06
+	_glow.light_volumetric_fog_energy = 0.02
 	_beam.position = Vector3(0, 0, -RADIUS - 0.5)
 	_beam.spot_range = 95.0
 	_beam.spot_angle = 58.0
 	_beam.spot_attenuation = 0.8
 	_beam.shadow_enabled = true
-	_beam.light_volumetric_fog_energy = 0.28
+	_beam.light_volumetric_fog_energy = 0.07
 	# Two dim lamps close under the brows, so that the folds of the lids can be read
 	for side: float in [-1.0, 1.0]:
 		var rim := OmniLight3D.new()
@@ -86,6 +93,45 @@ func _ready() -> void:
 		add_child(rim)
 		_rims.append(rim)
 	_push()
+
+## The sculptor's eye: brought up to size, and its gaze, pupil and light put in our hands.
+func _fit(made: Node3D) -> void:
+	made.scale = Vector3.ONE * RADIUS / FRONT
+	_clip.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	_clip.get_animation(&"idle_open").loop_mode = Animation.LOOP_LINEAR
+	_clip.play(&"open")
+	_bones = made.find_children("*", "Skeleton3D", true, false)[0]
+	_aim = _bones.find_bone("aim")
+	for m: MeshInstance3D in made.find_children("*", "MeshInstance3D", true, false):
+		m.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		if m.name.begins_with("eye_iris"):
+			_iris = m
+		if m.name.begins_with("eye_iris") or m.name.begins_with("eye_flecks") or m.name.begins_with("eye_well"):
+			var paint: BaseMaterial3D = m.get_active_material(0).duplicate()
+			paint.set_meta(&"was", paint.emission_energy_multiplier)
+			m.set_surface_override_material(0, paint)
+			_iris_paint.append(paint)
+
+## The clip first, then what the level decides: where she looks, how wide the pupil is, how awake she is.
+func _pose(delta: float) -> void:
+	if open >= 0.999:
+		if _clip.current_animation != &"idle_open":
+			_clip.play(&"idle_open", 0.8)
+		_clip.advance(delta)
+	else:
+		if _clip.current_animation != &"open":
+			_clip.play(&"open")
+		# The sculptor's lids part slowly at first; ours are already a slit at a few hundredths.
+		_clip.seek(pow(open, 0.5) * _clip.current_animation_length, true)
+	var parent := _bones.get_bone_global_pose(_bones.get_bone_parent(_aim)).basis.orthonormalized()
+	var look := parent.inverse() * _bones.global_basis.orthonormalized().inverse() * global_basis.orthonormalized() * Basis.from_euler(Vector3(gaze.y, gaze.x, 0)) \
+		* global_basis.orthonormalized().inverse() * _bones.global_basis.orthonormalized() * parent
+	_bones.set_bone_pose_rotation(_aim, (look * _bones.get_bone_rest(_aim).basis).get_rotation_quaternion())
+	var wide := pupil * 2.0 - 1.0
+	_iris.set(&"blend_shapes/dilate", maxf(wide, 0.0))
+	_iris.set(&"blend_shapes/constrict", maxf(-wide, 0.0))
+	for paint in _iris_paint:
+		paint.emission_energy_multiplier = paint.get_meta(&"was") * lerpf(0.3, IRIS_LIGHT, wake)
 
 func _add(mesh: Mesh, material: Material) -> MeshInstance3D:
 	var m := MeshInstance3D.new()
@@ -119,7 +165,7 @@ func _push() -> void:
 	for m: ShaderMaterial in [_ball, lake]:
 		if m:
 			m.set_shader_parameter("pupil", pupil)
-			m.set_shader_parameter("wake", wake)
+			m.set_shader_parameter("wake", wake * (0.35 if m == lake and _iris else 1.0))
 			m.set_shader_parameter("turn", turn)
 	if lake:
 		lake.set_shader_parameter("eye_open", open)
@@ -131,8 +177,8 @@ func _push() -> void:
 		rim.light_energy = 5.0 + 9.0 * wake
 	_glow.visible = open > 0.001
 	_beam.visible = open > 0.001
-	if _clip:
-		_clip.seek(open * _clip.current_animation_length, true)
+	if _iris:
+		_pose(0.0)
 
 func _process(delta: float) -> void:
 	if open <= 0.01:
@@ -147,4 +193,6 @@ func _process(delta: float) -> void:
 		_hold = randf_range(0.5, 2.4)
 		_off = Vector2(randf_range(-1, 1), randf_range(-0.6, 0.6)) * 0.022
 	gaze = gaze.lerp((aim + _off).clamp(Vector2(-0.45, -0.35), Vector2(0.45, 0.35)), 1.0 - exp(-7.0 * delta))
+	if _iris:
+		_pose(delta)
 	_push()

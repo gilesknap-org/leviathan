@@ -234,7 +234,8 @@ def set_bunk_a(a):
     p = a.part()
     cot(p)
     cover(p, -1.0, .45, .9, .588, home("plaid"), 1, .30, .008), cover(p, .40, .62, .9, .598, home("linen"), 2, .26, .006)
-    p.blob((.76, .44, .62), .26, home("linen"), 2, .1, 2, (.62, 1.05, .32), 3)
+    with p.soft():
+        p.blob((.76, .44, .62), .26, home("linen"), 3, .1, 2, (.62, 1.05, .32), 3)
     p.box((-.72, .48, .625), (.34, .5, .07), home("wool_blue"), .025)
     p.box((.2, .10, 1.30), (1.2, .2, .025), OAK, .005, grain=0)
     for x in (-.3, .7):
@@ -255,9 +256,19 @@ def set_bunk_a(a):
     a.marker("item", (.08, .12, 1.32))
 
 
-@prop(**{**WALLSET}, sockets="2.1 m of wall, 1.6 m deep; head at +X; marker `item` on the bed")
+@prop(**{**WALLSET, "budget": 6800}, sockets="2.1 m of wall, 1.6 m deep; head at +X; marker `item` on the bed")
 def set_bunk_b(a):
     """Left in the middle of the night: covers thrown back, one boot, a lamp knocked over, a letter half read."""
+    bunk_left(a)
+
+
+@prop(**{**WALLSET, "budget": 6800}, sockets="as set_bunk_b")
+def late_bunk(a):
+    """ONLY AFTER THE TRUTH IS OUT. set_bunk_b, but the letter, the magazine and the drawing are the ones about the heart, the breathing ceiling and the smiling island."""
+    bunk_left(a, LATE_DRAWING, LATE_LETTER, LATE_MAG)
+
+
+def bunk_left(a, DRAWING=DRAWING, LETTER=LETTER, MAG=MAG):
     p = a.part()
     cot(p, m=GREY)
 
@@ -267,7 +278,9 @@ def set_bunk_b(a):
         over = max(0, y - .93)
         return x + .07 * n3(r * 5, s * 3, 2) - .25 * over, min(y, .95 + over * .55), max(.015, .615 + heap + .05 * abs(n3(x * 5, y * 6, 4)) - min(over * 1.2, .56))
     sheet(p, thrown, 14, 14, home("wool_blue"), 1.05, 1.5, t=.018)
-    cover(p, .05, .65, .9, .600, home("linen"), 7, .12, .02), p.blob((.70, .60, .64), .26, home("linen"), 2, .22, 2, (.8, .95, .36), 9, r_=rot(8, -18, 25))
+    cover(p, .05, .65, .9, .600, home("linen"), 7, .12, .02)
+    with p.soft():
+        p.blob((.70, .60, .64), .26, home("linen"), 3, .22, 2, (.8, .95, .36), 9, r_=rot(8, -18, 25))
     flat(p, .30, .55, .640, .26, .165, LETTER, 200), flat(p, .20, 1.25, .004, .25, .34, MAG, 150), flat(p, -.30, 1.42, .004, .13, .165, PHOTOS[0], 215)
     boots(p, .62, 1.15, 0, 30, fallen=True)
     crate_lo(p, 1.30, .26, 0, .46, .42, .48), book(p, 1.34, .24, .48, 3, 20), book(p, 1.33, .25, .51, 6, -8), cup(p, 1.18, .36, .48, "enamel_cream", 1), p.lathe([(.022, 0), (.024, .13), (.036, .16), (.036, .19)], PRED, (1.05, .72, .036), (1, .6, 0), 8, cap0=True, cap1=True)
@@ -287,14 +300,12 @@ def set_bunk_b(a):
 def set_luggage_a(a):
     """Suitcases stacked by a queue that never moved: labels tied on, a teddy on top."""
     p = a.part()
+    p.max_angle = 75
     case_(p, 0, 0, 0, .78, .50, .24, "leather", 4, True), case_(p, .03, .02, .24, .68, .44, .20, "wool_blue", -9, True), case_(p, -.04, 0, .44, .55, .38, .17, "canvas", 14, True)
     case_(p, .64, .16, 0, .62, .44, .20, "enamel_red", 84), case_(p, -.66, .10, 0, .58, .40, .19, "board", 70), case_(p, -.90, .16, 0, .50, .36, .17, "leather", 78, tilt=7)
     duffel(p, .10, .60, 0, .78, .17, "canvas", -12), duffel(p, -.62, .62, 0, .60, .14, "wool_blue", 24)
-    F = home("board")
-    with p.at((-.02, .02, .63), rot(-10, 0, 20)):  # bear
-        p.blob((0, 0, .09), .075, F, 2, .1, 2, (1, .85, 1.15), 1), p.blob((0, .01, .21), .058, F, 2, .06, 2, seed=2), p.blob((0, .060, .198), .022, LINEN, 1, wear=0)
-        for s in (-1, 1):
-            p.blob((s * .045, 0, .255), .02, F, 1), p.tube([(s * .06, .01, .14), (s * .10, .06, .09)], .024, F, 8, wear=0), p.tube([(s * .04, .03, .04), (s * .06, .13, .02)], .028, F, 8, wear=0), p.box((s * .02, .058, .222), (.010, .008, .010), RUB, 0)
+    with p.at((-.02, .0, .612), rot(-4, 0, 20)):
+        teddy(p)
     hardhat(p, .16, .60, .27, CREAM, 40), book(p, .70, .62, 0, 1, 30), flat(p, .48, .82, .004, .13, .165, PHOTOS[0], 160)
     for x, y, z in ((.30, .27, .10), (.66, .30, .42)):
         p.tube([(x, y, z + .05), (x + .02, y + .03, z - .02)], .003, ROPE, 3, wear=0), p.box((x + .02, y + .035, z - .05), (.05, .004, .08), home("paper"), 0, rot(6, 8, 0))
@@ -329,7 +340,7 @@ def set_luggage_b(a):
     p.col((-.37, -.32, 0), (.37, .18, .14)), p.col((-1.25, -.36, 0), (-.68, .08, .18))
 
 
-@prop(**WALLSET, sockets="2.2 m of wall, 0.9 m deep")
+@prop(**{**WALLSET, "budget": 8500}, sockets="2.2 m of wall, 0.9 m deep")
 def set_luggage_c(a):
     """Bench by the lift with everyone's bags under and on it, coats left hanging, one hat too many."""
     p = a.part()
@@ -337,8 +348,8 @@ def set_luggage_c(a):
         p.box((0, y, .45), (2.1, .125, .035), OAK, .006, grain=0)
     for x in (-.9, 0, .9):
         p.box((x, .30, .22), (.06, .40, .43), GREY, .006)
-    case_(p, .55, .32, .47, .60, .40, .18, "leather", 0), duffel(p, -.10, .30, .468, .66, .15, "wool_blue", 5), case_(p, -.72, .30, .47, .50, .34, .18, "canvas", 0, True), case_(p, -.70, .30, .65, .36, .28, .13, "enamel_red", 10, True)
-    case_(p, .48, .36, 0, .62, .38, .2, "board", 3), case_(p, -.35, .36, 0, .56, .36, .2, "leather", -4), duffel(p, .30, .78, 0, .8, .17, "canvas", 8), boots(p, -.75, .70, 0, 10)
+    case_(p, .55, .32, .47, .60, .40, .18, "leather", 0, lo=True), duffel(p, -.10, .30, .468, .66, .15, "wool_blue", 5), case_(p, -.72, .30, .47, .50, .34, .18, "canvas", 0, True, lo=True), case_(p, -.70, .30, .65, .36, .28, .13, "enamel_red", 10, True, lo=True)
+    case_(p, .48, .36, 0, .62, .38, .2, "board", 3, lo=True), case_(p, -.35, .36, 0, .56, .36, .2, "leather", -4, lo=True), duffel(p, .30, .78, 0, .8, .17, "canvas", 8), boots(p, -.75, .70, 0, 10)
     p.box((0, .02, 1.72), (2.0, .03, .10), OAK, .006, grain=0)
     for i in range(6):
         x = -.85 + i * .34
@@ -357,6 +368,41 @@ NB = dict(SET, budget=2000, origin="centre of the board, on the wall; hang it wi
 @prop(**NB, sockets="1.7 x 1.3 m, shelf below; marker `item`")
 def set_notices_a(a):
     """Crew noticeboard: rota, darts league, photographs, a child's drawing, a lost boot."""
+    notices(a)
+
+
+@prop(**NB, sockets="as set_notices_a")
+def late_notices(a):
+    """ONLY AFTER THE TRUTH IS OUT. The crew noticeboard with the smiling island, the heart letter and the breathing ceiling on it."""
+    notices(a, LATE_DRAWING, LATE_LETTER, LATE_MAG)
+
+
+LOOSE = dict(SET, budget=60, ao=.2, yaw=0)
+
+
+@prop(**{**LOOSE, "origin": "the paper's centre, on the surface it lies on; top edge to -Z"}, sockets="0.26 x 0.17 m")
+def late_letter(a):
+    """ONLY AFTER THE TRUTH IS OUT. Letter home: everyone is dreaming of the big heart."""
+    flat(a.part(), 0, 0, .003, .26, .1625, LATE_LETTER)
+
+
+@prop(**{**LOOSE, "origin": "the paper's centre, on the wall"}, sockets="0.3 x 0.3 m")
+def late_drawing(a):
+    """ONLY AFTER THE TRUTH IS OUT. Child's drawing of dad's island. It is smiling."""
+    p = a.part()
+    with panel(p, (0, .002, 0)):
+        pin(p, 0, 0, .30, .30, LATE_DRAWING)
+
+
+@prop(**{**LOOSE, "origin": "the paper's centre, on the wall"}, sockets="0.27 x 0.37 m")
+def late_magazine(a):
+    """ONLY AFTER THE TRUTH IS OUT. Magazine cover: is your ceiling breathing?"""
+    p = a.part()
+    with panel(p, (0, .002, 0)):
+        pin(p, 0, 0, .27, .37, LATE_MAG)
+
+
+def notices(a, DRAWING=DRAWING, LETTER=LETTER, MAG=MAG):
     p = a.part()
     board(p, -.8, .8, -.45, .55)
     with panel(p, (0, .021, .05)):

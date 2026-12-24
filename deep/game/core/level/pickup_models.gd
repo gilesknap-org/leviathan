@@ -61,9 +61,7 @@ static func _build(root: Node3D, kind: StringName, item: StringName) -> void:
 					Vector3(cos(i * 2.2) * 0.05, 0.06, sin(i * 2.2) * 0.05), Vector3(i * 23, i * 50, i * 31))
 		&"weapon":
 			var gun := FpModel.new()
-			gun.setup(item)
-			for hand in gun.find_children("hand*", "Node3D", true, false):
-				hand.visible = false
+			gun.setup(item, true)
 			gun.scale = Vector3.ONE * 1.5
 			gun.position.y = 0.3
 			root.add_child(gun)

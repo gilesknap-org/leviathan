@@ -108,7 +108,13 @@ func clear() -> void:
 
 func _set_page(text: String) -> void:
 	_text.text = text
-	_back.reset_size()
+
+## Nothing hangs over a menu.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PAUSED:
+		hide()
+	elif what == NOTIFICATION_UNPAUSED:
+		show()
 
 ## Break speech into readable pages at sentence ends where possible, two lines at most.
 static func paginate(text: String, limit: int) -> PackedStringArray:
