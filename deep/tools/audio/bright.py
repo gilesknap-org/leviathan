@@ -64,7 +64,7 @@ def with_(kind_fn, kind, vel, **kw):
 @piece("kettle")
 def kettle():
     """80 bpm with a lilt, three bars to a thump, 72 bars: nine eight-bar turns with different people playing, two of them barely there."""
-    b = Tune("kettle", 12, 4, 24, .011, .12)
+    b = Tune("kettle", 12, 4, 24, .018, .12)
     r = b.r
     S = Stage(b.sec)
     TA = ["D", "G", "A7", "D", "Bm", "E7", "A", "A7"]
@@ -81,21 +81,22 @@ def kettle():
     C1 = [(62, 2), (69, 2), (70, .5), (69, 1), (66, 2.5), (_, 1), (66, .5), (71, .5), (74, 1), (73, .5), (71, .5), (68, 2), (71, 1), (68, 1),
           (62, 1.5), (69, 2.5), (71, 1), (69, 1), (66, 2), (67, 1.5), (74, 1.5), (73, .5), (71, .5), (69, 3), (_, 1)]
     order = [TA, TA2, TB, TC, TA2, TB, TC, TA, TA2]
-    uke, gtr, man, bass = (with_(pluck, k, v) for k, v in (("ukulele", .55), ("guitar", .5), ("mandolin", .6), ("bass", .6)))
-    con, har = with_(reed, "concertina", .6), with_(reed, "harmonium", .45, swell=(.25, .85))
+    gtr, man, bass = (with_(pluck, k, v) for k, v in (("guitar", .5), ("mandolin", .6), ("bass", .6)))
+    con_, har = with_(reed, "concertina", .6, swell=(.2, .85)), with_(reed, "harmonium", .45, swell=(.25, .85))
     cla, hum_ = with_(pipe, "clarinet", .5), with_(pipe, "lips", .4)
-    small = dict(room=.35, hall=.05)
+    con = lambda r, m, s: con_(r, m - 12, s * 1.12)            # the big old one from behind the stove, an octave down
+    small = dict(room=.5, hall=.08)
 
-    def strum(bar, ch, level, beats=(1, 2.5, 3), up=False, inst=uke, p=-.35):
+    def strum(bar, ch, level, beats=(1, 2.5, 3), p=-.35):
         for q in beats:
             back = q % 1 != 0
             for k, m in enumerate(ch[1:][::-1] if back else ch[1:]):
-                S.hit(inst(r, m + 12 * (inst is uke and m < 57), 1.3), b.at(bar, q) + k * r.uniform(.012, .02), level - 4 * back + r.uniform(-1.5, .5), p + .05 * k, **small)
+                S.hit(gtr(r, m, 2.4), b.at(bar, q) + k * r.uniform(.016, .03), level - 4 * back + r.uniform(-1.5, .5), p + .05 * k, **small)
 
     def walk(bar, ch, nxt, level, busy):
         lo = ch[0] if ch[0] < 48 else ch[0] - 12
         to = nxt[0] if nxt[0] < 48 else nxt[0] - 12
-        S.hit(bass(r, lo, 1.3), b.at(bar), level, .05, room=.2)
+        S.hit(bass(r, lo, 2.2), b.at(bar), level, .05, room=.2)
         S.hit(bass(r, lo + (7 if lo < 41 else -5), 1.1), b.at(bar, 2), level - 1.5, .05, room=.2)
         if busy and r.random() < .55:
             S.hit(bass(r, to + r.choice([-1, 2, -2]), .6), b.at(bar, 3.5 if r.random() < .4 else 3), level - 3, .05, room=.2)
@@ -111,15 +112,14 @@ def kettle():
         quiet = turn in (3, 7)
         for k in range(8):
             if turn in (0, 1, 4, 5, 8):
-                strum(b0 + k, names[k], -31, [(1, 2.5, 3), (1, 3), (.5, 1, 2.5, 3)][r.integers(3)])
+                strum(b0 + k, names[k], -31, [(1, 2.5, 3), (1, 3), (1, 3.5)][r.integers(3)])
             if turn in (2, 6):                         # guitar picks instead
                 for j, q in enumerate((0, .5, 1, 1.5, 2, 2.5, 3, 3.5)):
                     if r.random() < .85:
                         S.hit(gtr(r, names[k][[0, 2, 1, 3, 2, 1, 3, 2][j]] + (12 if names[k][0] < 45 and j == 0 else 0), 1.8), b.at(b0 + k, q), -30 + r.uniform(-2, 1), -.3, **small)
             if turn != 3:
                 walk(b0 + k, names[k], names[k + 1], -27 - 2 * quiet, turn in (1, 4, 5, 8))
-            if turn in (2, 3, 5, 6, 7) and k % 2 == 0 or turn in (3, 7):
-                pad(b0 + k, names[k], 1 if turn in (3, 7) else 2, -36 + 3 * quiet)
+            pad(b0 + k, names[k], 1.15, -35 + 2 * quiet)          # the harmonium never quite stops
         if turn in (1, 2, 4, 5, 6, 8):
             b.bars(S, range(b0, b0 + 8), "6.4.6.4.", lambda r, v: brush(r, 1, .42), -39, .3, room=.3)
             b.bars(S, range(b0, b0 + 8), "..7...7.", lambda r, v: brush(r, 1, .2, .7), -35, .3, room=.35)
@@ -137,7 +137,8 @@ def kettle():
                 S.hit(man(r, m, 1.2), b.at(16 + int(q // 4), 0) + (q % 4 + (b.swing if abs(q % 1 - .5) < .01 else 0) + j * .25) * b.beat, -25.5 - (j > 0) * r.uniform(2, 5), .4, **small)
         q += d
     b.play(S, 24, C1, with_(reed, "harmonium", .5), -25, .05, 1.0, room=.3, hall=.18)
-    b.play(S, 32, A2, cla, -25, -.2, .97, room=.3, hall=.1)
+    low_cla = lambda r, m, s: cla(r, m - 12, s * 1.05)                    # the clarinet's brown bottom octave
+    b.play(S, 32, A2, low_cla, -24.5, -.2, 1, room=.45, hall=.12)
     b.play(S, 32, [(_, 28), (69, 1), (71, .5), (69, .5), (66, 1), (62, 1)], man, -28, .4, **small)
     b.play(S, 40, B1, con, -24, .12, .95, **small)
     b.play(S, 40, [(m - (4 if m % 12 in (7, 11) else 3) if m else m, d) for m, d in B1[:14]], cla, -30, -.35, .95, room=.3, hall=.1)
@@ -155,7 +156,7 @@ def kettle():
         air = sweep(r.normal(0, .3, n), np.clip(f, 200, 9000), 14, "band")
         x = norm(air) * .8 + .5 * np.sin(TAU * np.cumsum(f * (1 + .004 * drift(n, 9, r))) / SR) * rise ** 3
         S.hit(x * curve([(0, 0), (.6, .4), (.88, 1), (.93, .5), (1, 0)], n) ** 1.3, bar * 3, -37, .6, room=.5, hall=.3)
-    master("kettle_calm", S.mix(), -23, "The Kettle. Concertina, ukulele, mandolin, harmonium, brushes, taking turns over 72 bars; two turns are nearly empty. The kettle almost whistles twice. The motif comes right for the first time: D A B A F sharp.",
+    master("kettle_calm", S.mix(), -23, "The Kettle. Concertina, guitar, mandolin, harmonium, clarinet, brushes, taking turns over 72 bars; two turns are nearly empty. The kettle almost whistles twice. The motif comes right for the first time: D A B A F sharp.",
            "80 bpm swung, 4/4, 3 bars per thump, 72 bars", 80, 4, True, WARM, 1.1)
 
 
