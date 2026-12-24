@@ -43,10 +43,17 @@ def motor(p, c, r, L, mat, fins=20, axis=(1, 0, 0)):
         p.box(c + d * r * .97, (L * .92, r * .13, .018), mat, 0, rot(ang, 0, 0), skip="xXy")
 
 
-@prop(ao=1.2, budget=10000, yaw=35, wet=[lambda p, n: max(0, .8 - p.z * 1.6)], origin="floor centre of the bed plate", sockets="node `shaft` spins about X; suction flange at x = -1.75, y = 0.85; discharge flange at y = 2.6, z = -0.52; takes pipe_* pieces")
+PUMP = dict(ao=1.2, budget=10000, yaw=35, wet=[lambda p, n: max(0, .8 - p.z * 1.6)], origin="floor centre of the bed plate", sockets="node `shaft` spins about X; suction flange at x = -1.75, y = 0.85; discharge flange at y = 2.6, z = -0.52; takes pipe_* pieces")
+
+
+@prop(**PUMP)
 def pump(a):
-    """Pump, 3.4 x 2.6 x 1.5 m: finned motor, guarded coupling, volute casing. The company's pride. Use several in the pump hall."""
+    """Running pump, plate PUMP 1. 3.4 x 2.6 x 1.5 m: finned motor, guarded coupling, volute casing. Stand it beside pump_2 and pump_3; there is no running Pump Four."""
     pump_body(a.part(), a, TEAL, 1)
+
+
+for n_ in (2, 3):
+    variant(f"pump_{n_}", "props", f"Running pump, plate PUMP {n_}. Otherwise the same as `pump`.", lambda a, n_=n_: pump_body(a.part(), a, TEAL, n_), **PUMP)
 
 
 def pump_body(p, a, body, number, rusty=False):
@@ -85,7 +92,7 @@ def pump_body(p, a, body, number, rusty=False):
     with panel(p, (c[0] + .42 - .42, .62, .47)):
         p.box((0, 0, .0), (.5, .2, .1), GREY if not rusty else RUST, .01)
         with p.at((0, 0, .052)):
-            label(p, 0, .02, .44, 3)
+            label(p, 0, .02, .44, number - 1)
     with panel(p, (.12, .24, .62)):
         p.box((0, 0, 0), (.24, .34, .06), GREY if not rusty else RUST, .01)
         with p.at((0, 0, .03)):
@@ -109,9 +116,22 @@ def pump_body(p, a, body, number, rusty=False):
             flange(p, (x, y, zz), (0, 0, 1), .31, STEEL, 10, .045, .018)
 
 
-@prop(ao=1.2, budget=10000, yaw=35, wet=[lambda p, n: max(0, .9 - p.z * 1.4)], origin="floor centre of the bed plate")
+STRIPPED = dict(ao=1.2, budget=10000, yaw=35, wet=[lambda p, n: max(0, .9 - p.z * 1.4)], origin="floor centre of the bed plate")
+
+
+@prop(**STRIPPED)
 def pump_four_dismantled(a):
-    """Pump Four as it really is: stripped and rusted through for years. Casing split, impeller on the floor, pipe stub open to the air. Same footprint as pump, same number plate."""
+    """STORY CLUE, use it once: Pump Four as it really is, stripped and rusted through for years, and the only thing in the game that wears the plate PUMP 4. Same footprint as `pump`."""
+    stripped(a, 4)
+
+
+@prop(**STRIPPED)
+def pump_spare_dismantled(a):
+    """A spare pump stripped for parts, its number plate blank. Same footprint as `pump`. For any level but the one with Pump Four."""
+    stripped(a, None)
+
+
+def stripped(a, number):
     p = a.part()
     R = RUST
     p.box((.1, 0, .1), (3.3, 1.35, .2), CON, .03, skip="z", tess=(.6, .6, 0))
@@ -166,7 +186,9 @@ def pump_four_dismantled(a):
         p.bolt((x, y, 0), (0, 0, 1), .03, .05, R)
     p.box((.75, 1.0, .02), (.4, .07, .03), STEEL, .008, rot(0, 0, 35)), p.box((1.35, .85, .03), (.5, .3, .02), FAB, .006, rot(0, 0, -12))
     with panel(p, (-.62, .62, .40)):
-        p.box((0, 0, 0), (.5, .2, .1), R, .01), label(p, 0, .02, .44, 3, .052)
+        p.box((0, 0, 0), (.5, .2, .1), R, .01)
+        if number:
+            label(p, 0, .02, .44, number - 1, .052)
     p.col((-1.75, -.65, 0), (1.72, .65, 1.1)), p.col((.45, -.5, 1.1), (1.7, .5, 1.4)), p.col((-1.0, .7, 0), (.3, 1.7, .6)), p.col((-1.75, .7, 0), (-1.1, 1.2, .55))
 
 
