@@ -85,6 +85,8 @@ func _point() -> Vector3:
 	return _target.hook_point() if _target.is_in_group(&"enemy") else _target.global_position
 
 func _origin() -> Vector3:
+	if arsenal.hands.shown == &"grapple":
+		return arsenal.hands.muzzle_position()
 	return arsenal.player.view.camera.global_transform * Vector3(-0.24, -0.2, -0.4)
 
 func tick(delta: float) -> void:
