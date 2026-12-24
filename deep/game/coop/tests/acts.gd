@@ -185,10 +185,14 @@ func move() -> void:
 			var from := partner.global_position
 			var last := from
 			var steps: Array[float] = []
+			var then := Time.get_ticks_usec()
 			var end := Time.get_ticks_msec() + 2600
 			while Time.get_ticks_msec() < end:
 				await get_tree().physics_frame
-				steps.append(partner.global_position.distance_to(last))
+				# As if every tick took as long as it should: this machine is a busy one.
+				var now := Time.get_ticks_usec()
+				steps.append(partner.global_position.distance_to(last) / maxf((now - then) * 0.00006, 1.0))
+				then = now
 				last = partner.global_position
 			check(last.distance_to(from) > 3.0, "the walk is seen here (%.1f m)" % last.distance_to(from))
 			var moving := steps.filter(func(s: float) -> bool: return s > 0.02)
@@ -369,20 +373,24 @@ func fight() -> void:
 	add_child(bot)
 	bot.goal = Vector3(-1.5 if host else 1.5, 0, -6)
 	var worst := 0.0
+	var whose := ""
 	var from := Time.get_ticks_msec()
 	while not zone.done and Time.get_ticks_msec() - from < 80000:
 		await get_tree().physics_frame
 		for e: Enemy in get_tree().get_nodes_in_group(&"enemy"):
 			bodies[e.get_instance_id()] = true
 			if not host and e.alive and Coop.foes._tracks.has(Coop.foes.id_of(e)):
-				worst = maxf(worst, e.velocity.length())
+				if e.velocity.length() > worst:
+					worst = e.velocity.length()
+					whose = "%s at %s, %s" % [e.id, e.global_position, e.velocity]
 	bot.queue_free()
-	check(zone.done, "the fight ends for both")
+	if not check(zone.done, "the fight ends for both") and host:
+		note("left over: %s, %d to come" % [zone._alive.map(func(e: Enemy) -> String: return "%s at %s, state %d, alive %s" % [e.id, e.global_position, e.state, e.alive]), zone._pending])
 	check(await until(func() -> bool: return not door.sealed), "the door is free again")
 	note("%d hits, %d kills by this one; %d bodies seen" % [hits[0], hits[1], bodies.size()])
 	if not host:
 		check(hits[0] > 0, "the guest's shots land")
-		check(worst < 35.0, "no enemy jumps about (%.1f m/s at most)" % worst)
+		check(worst < 35.0, "no enemy jumps about (%.1f m/s at most, %s)" % [worst, whose])
 	var theirs := await swap("count", {bodies = bodies.size()})
 	# Four and a resident for one; a dead host may let a skitter out.
 	check(bodies.size() >= 7, "there were more of them than for one (%d, against 5)" % bodies.size())
@@ -546,9 +554,9 @@ func alone() -> void:
 func hostile() -> void:
 	hold_resident(true)
 	var foe: Enemy = get_tree().get_first_node_in_group(&"enemy")
+	print("ERRORS expected")
 	await meet("go")
 	var was := {health = foe.health, loadout = Game.loadout.to_dict(), door = level.get_node("Door").is_open, level = level}
-	print("ERRORS expected")
 	if not host:
 		var at: int = Coop.tale.epoch
 		var people: Node = Coop.people

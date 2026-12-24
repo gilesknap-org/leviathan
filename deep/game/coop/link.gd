@@ -32,6 +32,7 @@ var _verdict := ""
 var _token := ""
 var _seat := ""
 var _ahead := 0.0
+var _stamp := 0.0
 var _goal := 0.0
 var _ping := 0.0
 var _spent := {}
@@ -39,6 +40,7 @@ var _second := 0
 var _rounds: Array[float] = []
 
 func _ready() -> void:
+	process_physics_priority = -100
 	add_child(lan)
 	_token = _who_am_i()
 
@@ -294,3 +296,13 @@ func _told_trip(trip: float) -> void:
 
 func clock() -> float:
 	return Time.get_ticks_usec() / 1000000.0 + (_ahead if state == JOINED else 0.0)
+
+## When the tick being worked out now happened. After a hitch several ticks are run in one go;
+## stamped with the time of day, the steps in between would look like one leap to the other side.
+func stamp() -> float:
+	return _stamp
+
+func _physics_process(delta: float) -> void:
+	_stamp += delta
+	var behind := clock() - _stamp
+	_stamp = clock() if absf(behind) > 0.25 else _stamp + behind * minf(delta * 2.0, 1.0)

@@ -2,6 +2,7 @@ class_name CoopTrack extends RefCounted
 # Where something on the other machine has been, for showing it smoothly a moment later.
 
 const GUESS := 0.1
+const SILENCE := 0.3
 
 class Mark:
 	var time := 0.0
@@ -23,6 +24,9 @@ var _slip := Vector3.ZERO
 func add(time: float, at: Vector3, turn := Quaternion.IDENTITY, ride: Node3D = null) -> void:
 	if marks and time <= marks[-1].time:
 		return
+	# Things at rest are seldom spoken of. It has only just begun to move, not crept all this while.
+	if marks and time - marks[-1].time > SILENCE:
+		add(time - 0.05, marks[-1].at, marks[-1].turn, marks[-1].ride)
 	var m := Mark.new()
 	m.time = time
 	m.at = at

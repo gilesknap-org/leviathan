@@ -53,10 +53,15 @@ func _track() -> void:
 	track.add(1.2, Vector3(1, 0, 1))
 	check(track.sample(1.15).origin.is_equal_approx(Vector3(guess, 0, 0)), "being wrong about it is not a jump")
 	track.add(1.15, Vector3(9, 9, 9))
-	track.add(1.9, Vector3(1, 0, 1))
+	for i in 4:
+		track.add(1.4 + i * 0.2, Vector3(1, 0, 1))
 	check(track.sample(1.85).origin.distance_to(Vector3(1, 0, 1)) < 0.01, "and is soon forgotten, as is what came too late")
 	track.add(2.0, Vector3(50, 0, 0))
 	check(track.sample(1.95).origin.x == 50.0 and track.jumped, "a leap is not drawn out")
+	var sleeper := CoopTrack.new()
+	sleeper.add(1.0, Vector3.ZERO)
+	sleeper.add(2.0, Vector3(0.3, 0, 0))
+	check(sleeper.sample(1.9).origin == Vector3.ZERO, "what lay still until now did not creep")
 
 func _waves() -> void:
 	var ids: Array[StringName] = [&"skitter", &"skitter", &"skitter", &"skitter"]

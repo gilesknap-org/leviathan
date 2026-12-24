@@ -21,6 +21,9 @@ var _ids := {}
 var _foes := {}
 var _tracks := {}
 var _speeds := {}
+## Host: the last word about each, and how often it has been said.
+var _said := {}
+var _same := {}
 ## Not yet shown where it is.
 var _new := {}
 var _followed := 0.0
@@ -51,6 +54,8 @@ func enter(level: Level) -> void:
 	_tracks.clear()
 	_speeds.clear()
 	_new.clear()
+	_said.clear()
+	_same.clear()
 	_shots.clear()
 	_next = 1
 	_boss = 0
@@ -100,7 +105,7 @@ func _announce(id: int) -> void:
 	if e and e.alive:
 		# One that the level came with is known by its place, any other by its kind.
 		var path := CoopWorld.path_of(e) if e.owner else ""
-		_born.rpc_id(Coop.link.other, Coop.tale.epoch, Coop.link.clock(), id, path, String(e.id), e.global_transform, e.dormant, e.lost.keys(), e.max_health)
+		_born.rpc_id(Coop.link.other, Coop.tale.epoch, Coop.link.stamp(), id, path, String(e.id), e.global_transform, e.dormant, e.lost.keys(), e.max_health)
 
 func greet() -> void:
 	for id: int in _foes:
@@ -159,11 +164,11 @@ func _physics_process(delta: float) -> void:
 		_send()
 
 func _send() -> void:
-	var now := Coop.link.clock()
+	var now := Coop.link.stamp()
 	var out := PackedFloat32Array()
 	for id: int in _foes:
 		var e := foe(id) as Enemy
-		if not e or not e.alive and _tick % 30 != 0 or e.dormant and (_tick / 3 + id) % 20 != 0:
+		if not e:
 			continue
 		var turn := e.global_basis.get_rotation_quaternion()
 		if turn.w < 0.0:
@@ -176,7 +181,13 @@ func _send() -> void:
 		var at := e.global_position
 		var speed := Vector2(e.velocity.x, e.velocity.z).length()
 		# Health in 0..1 and the flags share a float: whole part and fraction.
-		out.append_array([id, at.x, at.y, at.z, turn.x, turn.y, turn.z, speed, flags + clampf(e.health / maxf(e.max_health, 1.0), 0.0, 1.0) * 0.99])
+		var now_is := [id, at.x, at.y, at.z, turn.x, turn.y, turn.z, speed, flags + clampf(e.health / maxf(e.max_health, 1.0), 0.0, 1.0) * 0.99]
+		# Nothing new is said twice more, should the last word be lost, and then once a second.
+		_same[id] = _same.get(id, 0) + 1 if now_is == _said.get(id) else 0
+		_said[id] = now_is
+		if _same[id] > 2 and (_tick / 3 + id) % 20 != 0:
+			continue
+		out.append_array(now_is)
 		if out.size() >= CHUNK * STRIDE:
 			_are.rpc_id(Coop.link.other, Coop.tale.epoch, now, out)
 			out = PackedFloat32Array()

@@ -443,10 +443,10 @@ func _send_moves() -> void:
 		var turn := at.basis.get_rotation_quaternion()
 		out.append_array([i, at.origin.x, at.origin.y, at.origin.z, turn.x, turn.y, turn.z, turn.w])
 		if out.size() >= CHUNK * 8:
-			_moved.rpc_id(Coop.link.other, Coop.tale.epoch, Coop.link.clock(), out)
+			_moved.rpc_id(Coop.link.other, Coop.tale.epoch, Coop.link.stamp(), out)
 			out = PackedFloat32Array()
 	if out:
-		_moved.rpc_id(Coop.link.other, Coop.tale.epoch, Coop.link.clock(), out)
+		_moved.rpc_id(Coop.link.other, Coop.tale.epoch, Coop.link.stamp(), out)
 
 @rpc("authority", "call_remote", "unreliable", 1)
 func _moved(epoch: int, sent: float, moves: PackedFloat32Array) -> void:
