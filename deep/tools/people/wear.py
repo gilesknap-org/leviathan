@@ -77,6 +77,7 @@ class Fit:
             q = q + move
         uv = panels(p, f, arm, leg, self.m)
         solid = cloth.Solid((self.v, self.skin), *over)
+        n0, f0, uv0 = len(q), f, uv
         n1 = f1 = uv1 = None
         for l in range(3):
             if l:
@@ -92,7 +93,7 @@ class Fit:
         low = relax(q[:n1], f1, 5, .5, 1 - np.clip(k[:n1, 0], 0, 1))
         N = normals(low, tris(f1))
         low = low + N * np.clip(((q[:n1] - low) * N).sum(1).mean() + .0015, 0, .006)      # as full as it was
-        return dict(v=low, f=f1, uv=uv1, W=W[:n1], hv=q, hf=f, huv=uv, hW=W, p=p)
+        return dict(v=low[:n0], f=f0, uv=uv0, W=W[:n0], hv=q, hf=f, huv=uv, hW=W, p=p)
 
     def borrow(self, P, *only, k=6, src=None):
         """Weights for loose cloth from the nearest points of the body or of another garment, blended."""

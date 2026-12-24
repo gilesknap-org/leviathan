@@ -61,7 +61,7 @@ def cuffs(fit, g, op, tall=.046, thick=.011, seed=3, bones=('upperarm',)):
     return add(*ps)
 
 
-def apron(fit, g, top=1.205, waist=.985, hem=.47, bib=.125, side=.255, seed=5):
+def apron(fit, g, over=None, top=1.205, waist=.985, hem=.47, bib=.125, side=.255, seed=5):
     """A canvas bib apron, its neck strap, and its ties with a bow behind."""
     k = fit.m.height / 1.63
     top, waist, hem, bib, side = [a * k for a in (top, waist, hem, bib, side)]
@@ -110,9 +110,10 @@ def apron(fit, g, top=1.205, waist=.985, hem=.47, bib=.125, side=.255, seed=5):
     main = piece(v[:n1], low[1], low[2], weigh(v[:n1]), hv=v, hf=f, huv=uv, hW=weigh(v))
     # straps and ties
     on = cloth.Solid((g['hv'], g['hf']), (v, f))
+    over = cloth.Solid((g['hv'], g['hf']), (v, f), (over['v'], over['f']), keep=lambda p, n: (p[:, 2] < 1.32 * k) | ((n * unit((p - [0, -.01, 1.36 * k]) * [1, 1, .6])).sum(1) > .15)) if over else on
     ps = []
 
-    def tape(P, wide, m=26, gap=.0095, lay=True):
+    def tape(P, wide, m=26, gap=.0095, lay=True, on=on, keep=14):
         P = np.asarray(P, float)
         t = np.linspace(0, len(P) - 1, m)
         from hair import smooth_path
@@ -128,15 +129,15 @@ def apron(fit, g, top=1.205, waist=.985, hem=.47, bib=.125, side=.255, seed=5):
         else:
             N = np.cross(np.gradient(P, axis=0), [1.0, 0, 0])
         del t
-        k = np.linspace(0, m - 1, 14).round().astype(int)          # final already: thin tape does not survive simplifying
+        k = np.linspace(0, m - 1, keep).round().astype(int)          # final already: thin tape does not survive simplifying
         return P[k], unit(N[k])
     neck = boundary(g['hf'])
     back = np.array([0, -.075, 1.385]) * k
     for s in (1, -1):
         a = v[np.argmin(((v - [bib * .86 * s, .3, top]) ** 2).sum(1))]
-        P, N = tape([a + [0, .001, -.012], a + [.004 * s, -.01, .05], np.array([.098 * s, .045, 1.335]) * k, np.array([.085 * s, -.02, 1.385]) * k, np.array([.045 * s, -.062, 1.395]) * k, back], .022)
+        P, N = tape([a + [0, .001, -.012], a + [.004 * s, -.01, .05], np.array([.098 * s, .045, 1.335]) * k, np.array([.085 * s, -.02, 1.385]) * k, np.array([.045 * s, -.062, 1.395]) * k, back], .022, 34, on=over, keep=20)
         r = ribbon(P, N, .022)
-        ps.append(piece(*r, fit.borrow(r[0], 'chest', 'shoulder', 'spine', src=g)))
+        ps.append(piece(*r, fit.borrow(r[0], 'chest', 'shoulder', 'spine', 'upperarm', src=g)))
         e = v[np.argmin(((v - [side * s * .8, 0, waist]) ** 2).sum(1) + (np.abs(v[:, 2] - waist) > .015) * 9 - .5 * v[:, 0] * s)]
         rb = np.interp([2.0, 2.4, 2.8, 3.1], ang, R[iw]) * 0
         A = np.linspace(np.arctan2(abs(e[0]), e[1] - c[1]), 3.10, 7)
@@ -184,6 +185,8 @@ def under(g, top, deep=.013, margin=.035):
         k = .3 * k + .7 * (np.bincount(e[:, 0], k[e[:, 1]], len(v)) + np.bincount(e[:, 1], k[e[:, 0]], len(v))) / deg
     g['hv'] = v - solid.n[j] * (deep * k)[:, None]
     g['v'] = g['v'] - solid.n[j[:len(g['v'])]] * (deep * k)[:len(g['v']), None]
+    seen = (k[g['f']] < .93).any(1)                                # what is well covered is left out of the game's mesh
+    g['f'], g['uv'] = g['f'][seen], g['uv'][seen]
 
 
 def olwen(fit):
@@ -199,7 +202,8 @@ def olwen(fit):
                     ease=lambda p, arm, leg: (.018 + .012 * (leg > 0) * sstep(.9, .5, p[:, 2]) + .012 * np.exp(-((p[:, 2] - .98) / .10) ** 2) * (arm < 1) + .010 * (arm > 0)) * (1 - .6 * top(p, arm)),
                     hold=lambda p, arm, leg: np.maximum(np.maximum(sstep(.21, .16, p[:, 2]), top(p, arm)), sstep(1.80, 1.85, arm)), slack=slack)
     op = loops(g)
-    main, ties = apron(fit, g)
+    coll = collar(fit, g, op['neck'])
+    main, ties = apron(fit, g, coll)                              # the strap goes over the collar
     m = fit.m
     under(g, main)
     skin = g['hv']
@@ -213,7 +217,7 @@ def olwen(fit):
     if 'ladle' not in m.names:
         hang = skin[j] + np.array([.016, -.004, -.075])
         m.add_bone('ladle', 'hips', hang, hang + [0, 0, .08], (0, 1, 0))
-        for d in (g, main, ties):
+        for d in (g, main, ties, coll):
             for k in ('W', 'hW'):
                 if k in d:
                     d[k] = np.pad(d[k], ((0, 0), (0, 1)))
@@ -224,4 +228,4 @@ def olwen(fit):
     turn = np.array([[0, 1.0, 0], [-1, 0, 0], [0, 0, 1]])           # the bowl opens outward
     L['v'] = L['v'] @ turn.T + hang
     up, sole, lace = gear.boots(m)
-    return dict(ladle={**L, 'tint': (.5, .48, .45)}, buttons={**add(*dots), 'tint': (.3, .26, .2)}, boots={**up, 'tint': (.10, .055, .03)}, soles={**sole, 'tint': (.03, .027, .025)}, laces={**lace, 'tint': (.16, .12, .08)}, suit=g, cuffs=cuffs(fit, g, op), collar=collar(fit, g, op['neck']), apron={**main, 'tint': (.42, .38, .30)}, ties={**ties, 'tint': (.40, .36, .28)})
+    return dict(ladle={**L, 'tint': (.5, .48, .45)}, buttons={**add(*dots), 'tint': (.3, .26, .2)}, boots={**up, 'tint': (.10, .055, .03)}, soles={**sole, 'tint': (.03, .027, .025)}, laces={**lace, 'tint': (.16, .12, .08)}, suit=g, cuffs=cuffs(fit, g, op), collar=coll, apron={**main, 'tint': (.42, .38, .30)}, ties={**ties, 'tint': (.40, .36, .28)})

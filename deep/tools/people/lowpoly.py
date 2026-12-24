@@ -73,11 +73,12 @@ def quad_tris(f, uv, v):
     return t, u, np.repeat(np.arange(len(f)), 2)
 
 
-def collapse(poses, tris, uvc, lab, target, weight=None, lock=None):
+def collapse(poses, tris, uvc, lab, target, weight=None, lock=None, limit=.0022):
     """Reduce to `target` triangles by moving points onto a neighbour, cheapest first.
 
     poses: list of (n, 3) positions to respect at once (rest, mouth open, blink...). lab: chart per triangle; borders
-    between charts are only ever shortened along themselves. weight: importance per point.
+    between charts are only ever shortened along themselves. weight: importance per point. limit: no point leaves its old surface
+    by more than this (metres), even if the target is missed.
     Returns tris, uvc, lab over the original point numbers."""
     P = [p.astype(float).tolist() for p in poses]
     n = len(P[0])
@@ -190,15 +191,32 @@ def collapse(poses, tris, uvc, lab, target, weight=None, lock=None):
         push(u)
     count = len(tris)
     p0 = P[0]
+    size = [0.0] * n                                              # area each point speaks for
+    way = {}                                                      # which way round each chart lies on the sheet
+    for t, us, l in zip(tris, uvc.tolist(), lab):
+        nn = cross(sub(p0[t[1]], p0[t[0]]), sub(p0[t[2]], p0[t[0]]))
+        for x in t:
+            size[x] += .5 * (nn[0] ** 2 + nn[1] ** 2 + nn[2] ** 2) ** .5 * (w[t[0]] + w[t[1]] + w[t[2]]) / 3
+        way[l] = way.get(l, 0) + (us[1][0] - us[0][0]) * (us[2][1] - us[0][1]) - (us[1][1] - us[0][1]) * (us[2][0] - us[0][0])
+    place = lambda i, c: fixed.get((i, c)) or uvat[(tris[i][c], lab[i])]
+    turn = lambda a, b, c: (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
     tried = {}
     while count > target and heap:
         c, u, v, s = heapq.heappop(heap)
         if s != stamp[u] or not at[u] or not at[v]:
             continue
+        if c > limit * limit * (size[u] + 1e-9):
+            continue
         shared = [i for i in at[u] if v in tris[i]]
         nu = {y for i in at[u] for y in tris[i]} - {u, v}
         nv = {y for i in at[v] for y in tris[i]} - {u, v}
         ok = len(nu & nv) == len(shared) and len(shared) > 0
+        land = {}                                                 # where v lies on the sheet, on u's side of a seam
+        if ok:
+            for i in shared:
+                uv_ = place(i, tris[i].index(v))
+                if abs(land.setdefault(lab[i], uv_)[0] - uv_[0]) + abs(land[lab[i]][1] - uv_[1]) > 1e-5:
+                    ok = False
         if ok:
             for i in at[u]:
                 if i in shared:
@@ -209,7 +227,13 @@ def collapse(poses, tris, uvc, lab, target, weight=None, lock=None):
                 n1 = cross(sub(p0[q[1]], p0[q[0]]), sub(p0[q[2]], p0[q[0]]))
                 l0, l1 = (n0[0] ** 2 + n0[1] ** 2 + n0[2] ** 2) ** .5, (n1[0] ** 2 + n1[1] ** 2 + n1[2] ** 2) ** .5
                 e = max(sum(x * x for x in sub(p0[q[a]], p0[q[(a + 1) % 3]])) for a in range(3))
-                if l1 < 1e-12 or n0[0] * n1[0] + n0[1] * n1[1] + n0[2] * n1[2] < .35 * l0 * l1 or l1 < .10 * e or (v, lab[i]) not in uvat:
+                if l1 < 1e-12 or n0[0] * n1[0] + n0[1] * n1[1] + n0[2] * n1[2] < .35 * l0 * l1 or l1 < .10 * e or (v, lab[i]) not in uvat or (locked[v] and lab[i] not in land):
+                    ok = False
+                    break
+                old = [place(i, k_) for k_ in range(3)]
+                new = [(land.get(lab[i]) or uvat[(v, lab[i])]) if t[k_] == u else old[k_] for k_ in range(3)]
+                a0, a1 = turn(*old), turn(*new)
+                if a1 * way[lab[i]] <= 0 < a0 * way[lab[i]] or abs(a1) / l1 < .2 * abs(a0) / max(l0, 1e-12):      # folded or squashed on the sheet
                     ok = False
                     break
         if not ok:
@@ -228,12 +252,15 @@ def collapse(poses, tris, uvc, lab, target, weight=None, lock=None):
             qa, qb = Q[k][u], Q[k][v]
             for i in range(10):
                 qb[i] += qa[i]
+        size[v] += size[u]
         for i in shared:
             for x in tris[i]:
                 at[x].discard(i)
             tris[i] = None
             count -= 1
         for i in list(at[u]):
+            if locked[v]:
+                fixed[(i, tris[i].index(u))] = land[lab[i]]
             tris[i] = [v if x == u else x for x in tris[i]]
             at[v].add(i)
         at[u] = set()

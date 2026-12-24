@@ -51,7 +51,7 @@ def olwen(m):
     m.piece(ex['lashes'], plain((34, 24, 19)), obj='head', shapes=True, uvw=.4, stack=1)
     m.piece(ex['brows'], brow_look((92, 64, 46), (120, 90, 66), .15), obj='head', shapes=True, uvw=1, stack=6)
     sc = lambda q: (*heads.paint_scarf(q), 0.0)
-    m.piece(ex['scarf'], sc, weave, tris=1000, uvw=.8)
+    m.piece(ex['scarf'], sc, weave, tris=1400, uvw=.8)
     m.piece(ex['knot'], lambda q: (*heads.paint_scarf(q, flat=q.uv * 1000), 0.0), lambda q: fbm(q.C.astype(F), .12, 3, .5, 7) * F(.00022), tris=560, uvw=.8).crevice = .12
     m.tress(ex['tress'])
     if BUST:
@@ -72,7 +72,7 @@ def olwen(m):
     m.cloth('boots', d['boots'], paint.leather((74, 45, 27), (142, 104, 72)), paint.grain, 480, uvw=.8)
     m.cloth('soles', d['soles'], paint.plain((40, 35, 31), .85, vary=.3), None, 260, uvw=.4)
     m.cloth('laces', d['laces'], paint.plain((112, 88, 60), .9), None, 240, uvw=.4)
-    m.cloth('buttons', d['buttons'], paint.plain((88, 70, 48), .35), None, 100, uvw=.6)
+    m.cloth('buttons', d['buttons'], paint.plain((88, 70, 48), .35), None, 200, uvw=.6)
     m.cloth('ladle', d['ladle'], paint.steel, None, 340, uvw=.8)
 
 
@@ -82,7 +82,7 @@ def vance(m, alive=False):
     m.head(7600, keep=lambda C: C[:, 2] < np.interp(C[:, 1], *flesh.LINE.T) + 16)
     m.piece(ex['lashes'], plain((24, 18, 16)), obj='head', shapes=True, uvw=.4, stack=1)
     m.piece(ex['brows'], brow_look((40, 30, 25), (72, 58, 50), .2), obj='head', shapes=True, uvw=1, stack=6)
-    m.piece(ex['cap'], lambda q: (*hair.hair_color(q.C.astype(F), np.ones(len(q.C), F), *X.hairs), 0.0), lambda q: hair.hair_height(q.C.astype(F)) * F(.001), tris=1100, uvw=.55)
+    m.piece(ex['cap'], lambda q: (*hair.hair_color(q.C.astype(F), np.ones(len(q.C), F), X.hairs[0], [.35 * a + .65 * b for a, b in zip(X.hairs[0], X.hairs[1])], .12, root=.8), 0.0), lambda q: hair.hair_height(q.C.astype(F)) * F(.001), tris=1100, uvw=.55)
     m.piece(ex['bun'], lambda q: (*hair.hair_color(q.C.astype(F), np.ones(len(q.C), F), *X.hairs), 0.0), lambda q: hair.hair_height(q.C.astype(F)) * F(.001), uvw=.55)
     m.tress(ex['tress'])
 

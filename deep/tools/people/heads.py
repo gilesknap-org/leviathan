@@ -5,7 +5,7 @@ from clay import unit
 from face import Face
 from flesh import F, fbm, lin, noise, ridged, sstep
 from hair import Piece, Scalp, cap, eyebrows, lashes, lock, smooth_path
-from tress import DENSE, MEDIUM, card, clear, fall, gather, iron, sweep
+from tress import DENSE, FEATHER, MEDIUM, card, clear, fall, gather, iron, sweep
 
 
 def olwen(fine=1):
@@ -186,7 +186,7 @@ def olwen_hair(X, rng):
             return np.stack([x, -.62 - .5 * t - .3 * k, 1.0 - 1.15 * k - .35 * t + .5 * wob * np.cos(t * 5 + ph)], 1)
         return way
     # (how many, strips, width, lift, how far back the roots go, spread, wave)
-    for n, strips, wide, hi, back, spread, wob in ((46, DENSE, (13, 18), (1.2, 2.8), (0, 3), .10, .06), (40, DENSE + MEDIUM, (9, 17), (3.0, 6.0), (0, 8), .24, .16), (26, MEDIUM + ('s1',), (8, 15), (5.0, 9.5), (0, 9), .38, .30)):
+    for n, strips, wide, hi, back, spread, wob in ((46, (FEATHER, FEATHER, 'd2'), (13, 18), (1.2, 2.8), (0, 3), .10, .06), (40, DENSE + MEDIUM, (9, 17), (3.0, 6.0), (0, 8), .24, .16), (26, MEDIUM + ('s1',), (8, 15), (5.0, 9.5), (0, 9), .38, .30)):
         a = (np.arange(n) + .5) / n * 2 - 1 + rng.uniform(-.7, .7, n) / n
         d = rng.uniform(*back, n)
         root = hairline(a) + np.stack([0 * a, -d, .75 * d * (1 - np.abs(a))], 1) + rng.normal(0, .9, (n, 3)) + [0, 0, .8]
@@ -235,7 +235,7 @@ def vance(fine=1, alive=False):
     """Dr Iri Vance, forties: fine-boned, clever, tired and kind. Found asleep for good, or as she was in the photograph."""
     X = Face(-.22, fine)
     X.gaze, X.iris = (0, 0), (.065, .048, .026)
-    X.hairs = ((32, 25, 22), (76, 60, 50), .24)
+    X.hairs = ((34, 28, 25), (82, 69, 60), .42)
     X.look = dict(tone=(196, 152, 128), flush=.30, nose=.35, freckles=.35, spots=.25, brow=(48, 36, 30), hair=(36, 28, 24), scalp=.95, age=1.0, lip=(160, 98, 88), shade=.7)
     if not alive:
         X.look.update(asleep=1.0, pale=.42, flush=.12, nose=.20, shade=.9, lip=(150, 104, 98))
@@ -301,7 +301,7 @@ def bun_core(b, n):
     e1 = unit(np.cross(n, [0, 0, 1.0]))
     e2 = np.cross(n, e1)
     A, B = np.meshgrid(np.linspace(0, 2 * np.pi, 21), np.linspace(-1.35, 1.35, 9))
-    r = 18.5 * np.cos(B) * (1 + .10 * np.sin(A * 3 + B * 4))
+    r = 20.5 * np.cos(B) * (1 + .10 * np.sin(A * 3 + B * 4))
     P = b + e1 * (np.cos(A) * r)[..., None] + e2 * (np.sin(A) * r * 1.08)[..., None] + n * (np.sin(B) * 12.5 + 1.5 * np.sin(A * 2))[..., None]
     P[:, -1] = P[:, 0]
     i, j = np.meshgrid(np.arange(8), np.arange(20), indexing='ij')
@@ -348,8 +348,13 @@ def vance_hair(X, S, G, b, n, rng):
         P, N = sweep(G, root, comb(root, rng.normal(0, spread, k), wob, sag), reach(root) * rng.uniform(*full, k), m,
                      lambda t: -.6 + h * np.sin(np.minimum(t * rise, 1) * np.pi / 2) + 2.2 * w0 * np.sin(t * np.pi * 2.2 + w0 * 5) * t * (1 - t) * 3 - .25 * h * t ** 3)
         t = np.linspace(0, 1, m)
-        above = floor * np.interp(t, [0, .18], [.05, 1]) + .22 * h[:, None] * sstep(0, .2, t)
-        P, N = clear(S, iron(clear(S, iron(P), above), 2), above, 1), iron(N, 3)
+        q = S.at(root)[0]                                          # air under it, more over the crown and behind the temples, in soft lumps
+        air = (7.5 + 2.2 * np.sin(q[:, 0] * .07 + 1) + 1.6 * np.sin(q[:, 1] * .09))[:, None] * np.sin(np.pi * np.clip(t, 0, 1) ** .8) ** .8 * sstep(0, .22, t)
+        for s in (1, -1):                                          # tucked behind the ears
+            air = air * sstep(16, 58, np.linalg.norm(P - S.at((76 * s, -84, 2))[0], axis=-1))
+        above = floor * np.interp(t, [0, .18], [.05, 1]) + .22 * h[:, None] * sstep(0, .2, t) + air
+        P, N = clear(S, iron(clear(S, iron(P, 3), above), 4), above - 1.2 * sstep(0, .2, t), 1), iron(N, 4)
+        P[:, 1:] = iron(P, 2)[:, 1:]
         for i in range(k):
             cards.append(card(P[i], N[i], rng.uniform(*wide) * np.interp(t, [0, .2, .7, 1], [.7, 1, 1, .7]), rng.choice(strips), rng.uniform(.10, .24), rng.uniform() < .5))
 
@@ -358,18 +363,20 @@ def vance_hair(X, S, G, b, n, rng):
         d = rng.uniform(*back, k)
         up = 1 - np.abs(a) ** 1.5
         return hairline(a) + np.stack([-.18 * d * a, -d * (.55 + .45 * up), .62 * d * up - .012 * d * d * up], 1)
-    def parting(k, off):
+    def parting(k, off, to=-118):
         """Roots down both sides of a crooked parting, from the brow over the crown."""
         t = (np.arange(k) + .5) / k + rng.uniform(-.4, .4, k) / k
-        y = np.interp(t, [0, 1], [22, -118])
+        y = np.interp(t, [0, 1], [25, to])
         p = np.stack([0 * y, y, np.interp(-y, *CROWN)], 1)
         p[:, 0] = parted(p)
         p[:, 0] += np.where(np.arange(k) % 2, 1, -1) * rng.uniform(*off, k)
         return p
     slow, quick = 1.7, 3.2
-    lay(rows(38, (0, 6)), DENSE, (15, 21), (4.0, 7.5), .24, .16, .10, 10, rise=slow)
+    lay(rows(30, (3, 9)), DENSE, (15, 21), (3.6, 6.5), .24, .16, .10, 11, rise=slow)
+    lay(rows(40, (-2.5, 3)), (FEATHER,), (13, 20), (3.4, 7.0), .30, .18, .12, 11, rise=slow)
     lay(rows(18, (14, 46)), DENSE, (18, 25), (7, 9.5), .14, .08, .05, 8)
     lay(parting(46, (0, 3)), DENSE, (17, 24), (8, 11.5), .10, .06, .05, 8, rise=quick)
+    lay(parting(26, (0, 1.5), -40), ('d1', 'd2'), (15, 20), (6, 9), .10, .06, .05, 9, rise=quick)          # close over the scalp at the brow
     lay(parting(28, (2, 26)), DENSE + MEDIUM, (14, 22), (11, 15), .22, .14, .05, 8)
     lay(rows(24, (0, 34)), DENSE + MEDIUM, (11, 19), (9, 15), .30, .40, .30, 10, rise=2.0)
     lay(parting(22, (2, 40)), MEDIUM + ('s1',), (11, 18), (12, 20), .50, .60, .20, 10, (.7, 1.02))
@@ -378,10 +385,10 @@ def vance_hair(X, S, G, b, n, rng):
     # under the ears and up from the nape
     a = np.linspace(-1, 1, 22) + rng.normal(0, .02, 22)
     nape = np.stack([np.sin(a * 1.25) * 66, -92 - 32 * np.cos(a * 1.5), -41 - 25 * np.cos(a * 1.4) + rng.uniform(-4, 5, 22)], 1)
-    for strips, hi in ((DENSE, (3, 5)), (MEDIUM, (5, 9))):
+    for strips, hi, up in ((DENSE, (3, 5), 9), ((FEATHER,), (3, 6), 1), (MEDIUM, (5, 9), -2)):
         h = rng.uniform(*hi, 22)
-        P, N = sweep(G, nape, lambda q, t: (b - n * 6 - q) / 60 + np.stack([.25 * np.sign(nape[:, 0]) * (1 - t), 0 * a, -.35 * (1 - t) + 0 * a], 1), np.linalg.norm(S.at(nape)[0] - b, axis=1) * 1.05, 6, lambda t: -.3 + h * sstep(0, .5, t))
-        cards.extend(card(P[i], N[i], rng.uniform(13, 20), rng.choice(strips), .15, rng.uniform() < .5) for i in range(22))
+        P, N = sweep(G, nape + np.array([0, 0, up]) + rng.normal(0, 1.8, (22, 3)), lambda q, t: (b - n * 6 - q) / 60 + np.stack([.25 * np.sign(nape[:, 0]) * (1 - t), 0 * a, -.35 * (1 - t) + 0 * a], 1), np.linalg.norm(S.at(nape)[0] - b, axis=1) * 1.05, 6, lambda t: -.3 + h * sstep(0, .5, t))
+        cards.extend(card(P[i], N[i], rng.uniform(13, 20), rng.choice(strips), .10, rng.uniform() < .5) for i in range(22))
     # baby hairs along the brow and the nape
     k = 46
     a = np.linspace(-1.02, 1.02, k) + rng.normal(0, .012, k)
@@ -399,12 +406,12 @@ def vance_hair(X, S, G, b, n, rng):
     # the bun: soft turns about its middle, none of them level
     e1 = unit(np.cross(n, [0, 0, 1.0]))
     e2 = np.cross(n, e1)
-    for i in range(30):
-        t = np.linspace(0, 1, 9)
+    for i in range(32):
+        t = np.linspace(0, 1, 8)
         w = rng.uniform(0, 6.3) + t * rng.uniform(2.2, 3.6) * (1 if i % 5 else -1)
         lat, tilt = rng.uniform(-.9, 1.15), rng.uniform(-.5, .5)
         la = lat + tilt * np.sin(w + i)
-        R = rng.uniform(1.0, 1.24)
+        R = rng.uniform(1.06, 1.30) if i % 4 else rng.uniform(1.3, 1.62)            # some turns have worked loose
         o = e1 * (np.cos(w) * np.cos(la))[:, None] * 19.5 + e2 * (np.sin(w) * np.cos(la))[:, None] * 21 + n * (np.sin(la) * 14)[:, None]
         cards.append(card(b + o * R, unit(o), rng.uniform(13, 21) * np.interp(t, [0, .2, .8, 1], [.6, 1, 1, .5]), rng.choice(DENSE if i % 3 else MEDIUM), .20, rng.uniform() < .5))
     for i in range(12):                                             # ends that have worked loose from it

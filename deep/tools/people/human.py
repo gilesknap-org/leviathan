@@ -339,6 +339,8 @@ class Human(common.Model):
     def cloth(self, name, d, color, relief=None, tris=None, tset=0, uvw=1.0, crevice=.8, weight=None, obj='body'):
         """A piece from dress.py. With hv it is baked from its finely draped original."""
         hi = (d['hv'].astype(F), d['hv'].astype(F), d['hf'], d['huv']) if 'hv' in d else None
+        if 'p' in d:                                                 # a garment of Fit.garment is a clean mesh already
+            tris = None
         W = d['W'][:, :len(self.names)]
         p = self.layer(name, d['f'], d['uv'], d['v'], W, tris or 10 ** 9, None, None, weight, obj, tset, uvw, 0, hi=hi, color=color, relief=relief)
         p.crevice, p.fabric = crevice, hi is not None
@@ -886,7 +888,7 @@ def pack(uv, lab, n, G=320, steps=8):
 def reduced(*a):
     """collapse(), remembered on disk: it is the slow step, and most rebuilds do not change the shape."""
     import hashlib
-    h = hashlib.sha1()
+    h = hashlib.sha1(b'3')                                          # raise when collapse() changes
     for x in a:
         for y in (x if isinstance(x, list) else [x]):
             h.update(np.round(np.asarray(0 if y is None else y, float), 6).tobytes())

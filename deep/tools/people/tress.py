@@ -8,6 +8,7 @@ from hair import Piece
 # name: (place on the sheet in 1024ths, strands, clumps)
 STRIPS = dict(d1=(2, 152, 300, 11), d2=(156, 306, 280, 9), d3=(310, 460, 240, 8), m1=(464, 584, 80, 7), m2=(588, 708, 64, 5), s1=(712, 836, 28, 5), w1=(840, 898, 10, 3), b1=(902, 1022, 34, 0))
 DENSE, MEDIUM = ('d1', 'd2', 'd3'), ('m1', 'm2')
+FEATHER = 'd3'                                                      # its roots thin out gradually: for the edge of the hair
 CUT = .36                                                            # alpha below this is not drawn
 
 
@@ -30,7 +31,7 @@ def sheet(dark, light, grey=.2, size=2048, seed=7, root=.55):
             c = int(np.abs(cx - u).argmin())
             w = rng.uniform(.75, 1.7) * (1.25 if name[0] == 'd' and z < .45 else 1) * (.65 if baby else .85 if name[0] in 'ws' else 1)
             end = rng.uniform(.25, 1.0) if baby else np.clip(1 - abs(rng.normal(0, .09 if name[0] == 'd' else .18)) - .55 * abs(u / wide - .5) ** 1.5 * rng.uniform(0, 2), .28, .995)
-            beg = rng.uniform(0, .12) ** 1.0 if baby or z > .35 else rng.uniform(0, .035)      # roots start one by one, not in a row
+            beg = rng.uniform(0, .10) if name == FEATHER else rng.uniform(0, .12) if baby or z > .35 else rng.uniform(0, .035)      # roots start one by one, not in a row
             t = np.clip((v - beg) / (end - beg), 0, 1)
             pull = 0 if baby else rng.uniform(.15, .75) * (1.0 if name[0] in 'ms' else .6)
             bow = rng.normal(0, 9 if baby else 3.4) * t ** 1.6 if name[0] != 'w' else rng.normal(0, 7) * np.sin(t * rng.uniform(2, 6)) * t
@@ -65,27 +66,29 @@ def sheet(dark, light, grey=.2, size=2048, seed=7, root=.55):
 
 
 def card(P, N, wide, strip, arch=.16, flip=False, crop=(0, 1)):
-    """A strip of hair along P with its face along N: three points across, the middle raised. Returns v, f, uv (corner), n (normals), st."""
+    """A strip of hair along P with its face along N: dense ones have a raised middle. Returns v, f, uv (corner), n (normals), st."""
     P, N = np.asarray(P, float), np.asarray(N, float)
     n = len(P)
     T = unit(np.gradient(P, axis=0))
     N = unit(N - T * (N * T).sum(1, keepdims=True))
     B = np.cross(T, N)
     w = np.broadcast_to(np.asarray(wide, float), n)[:, None]
-    v = np.stack([P - B * w / 2, P + N * w * arch, P + B * w / 2], 1).reshape(-1, 3)
-    nn = np.stack([unit(N - B * .22), N, unit(N + B * .22)], 1).reshape(-1, 3)
+    m = 3 if strip in DENSE else 2                                    # thin strips need no middle
+    c = np.linspace(-1, 1, m)
+    v = np.stack([P + B * w / 2 * x + N * w * arch * (1 - abs(x)) for x in c], 1).reshape(-1, 3)
+    nn = np.stack([unit(N + B * .22 * x) for x in c], 1).reshape(-1, 3)
     s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
     s = crop[0] + (crop[1] - crop[0]) * s / s[-1]
     a, b = STRIPS[strip][0] / 1024, STRIPS[strip][1] / 1024
     if flip:
         a, b = b, a
-    U = np.stack([np.tile([a, (a + b) / 2, b], n), np.repeat(s, 3)], 1)
-    i, k = np.meshgrid(np.arange(n - 1), np.arange(2), indexing='ij')
+    U = np.stack([np.tile(a + (b - a) * (c + 1) / 2, n), np.repeat(s, m)], 1)
+    i, k = np.meshgrid(np.arange(n - 1), np.arange(m - 1), indexing='ij')
     i, k = i.reshape(-1), k.reshape(-1)
-    f = np.stack([i * 3 + k, i * 3 + k + 1, i * 3 + k + 4, i * 3 + k + 3], 1)
+    f = np.stack([i * m + k, i * m + k + 1, i * m + m + k + 1, i * m + m + k], 1)
     if np.cross(v[f[0, 1]] - v[f[0, 0]], v[f[0, 2]] - v[f[0, 0]]) @ N[0] < 0:
         f = f[:, ::-1]
-    return v, f, U[f], nn, np.stack([np.repeat(s, 3), np.zeros(n * 3)], 1)
+    return v, f, U[f], nn, np.stack([np.repeat(s, m), np.zeros(n * m)], 1)
 
 
 def gather(cards, name='tress'):
