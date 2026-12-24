@@ -47,7 +47,7 @@ var deaths := 0
 var kills := 0
 
 func play(args: PackedStringArray) -> void:
-	var opt := {from = "0", to = "99", skill = "competent", seed = "1"}
+	var opt := {from = "0", to = "99", skill = "competent", seed = "1", lives = "12"}
 	for a in args:
 		var kv := a.split("=", true, 1)
 		opt[kv[0]] = kv[1] if kv.size() > 1 else "1"
@@ -65,43 +65,81 @@ func play(args: PackedStringArray) -> void:
 	kit.flares = 2
 	kit.current = &"rivet_gun"
 	Game.loadout = kit
+	Story.cutscene_started.connect(func(id: StringName) -> void: print("WALK   %5.0fs cutscene %s" % [clock, id]))
 	get_tree().change_scene_to_file("res://levels/l2_workings/l2_workings.tscn")
 	for i in 20:
 		await get_tree().physics_frame
+	var bot := _arm(opt)
+	if int(opt.from) > 5:
+		kit.give_weapon(&"breacher") if kit.has_method(&"give_weapon") else kit.weapons.append(&"breacher")
+		kit.reserve = {rivets = 48, shells = 8}
+	var i := 0
+	while i <= mini(STEPS.size(), int(opt.to)):
+		if i < int(opt.from):
+			await _grant(STEPS[i], Game.level.player)
+			i += 1
+			continue
+		if i == int(opt.from) and i > 0 and not deaths:
+			Game.level.player.global_position = (STEPS[i - 1][1] as Vector3) + Vector3.UP * 0.2
+		if i < STEPS.size():
+			await _step(STEPS[i], Game.level.player, bot, Game.level)
+		else:
+			await _finale(Game.level.player, bot, Game.level)
+		if not _dead:
+			i += 1
+			continue
+		if deaths > int(opt.lives):
+			print("WALK stopped: %d deaths" % deaths)
+			return
+		bot = await _again(bot, opt)
+		i = _resume(int(opt.from))
+		print("WALK   back at %s, on to '%s'" % [Game.checkpoint_id, STEPS[i][0] if i < STEPS.size() else "the end"])
+	print("WALK end %.0fs, hurt %d, deaths %d" % [clock, hurt, deaths])
+
+func _arm(opt: Dictionary) -> Bot:
 	var level: Level = Game.level
 	var player := level.player
-	print("WALK view turned %s" % player.view.global_rotation_degrees)
 	player.view.global_basis = Basis.IDENTITY
 	player.invulnerable = opt.has("calm")
+	_last = player.health
 	player.health_changed.connect(func(v: float) -> void: _note_health(v))
-	player.died.connect(func(hit: Hit) -> void: print("WALK   died at %s to %s" % [player.global_position.snapped(Vector3.ONE * 0.1), hit.source.name if is_instance_valid(hit.source) else hit.kind]); deaths += 1)
-	Story.cutscene_started.connect(func(id: StringName) -> void: print("WALK   %5.0fs cutscene %s" % [clock, id]))
+	player.died.connect(func(hit: Hit) -> void:
+		print("WALK   %5.0fs died at %s to %s" % [clock, player.global_position.snapped(Vector3.ONE * 0.1), (hit.source.get("id") if hit.source is Enemy else hit.source.name) if is_instance_valid(hit.source) else hit.kind])
+		_dead = true
+		deaths += 1)
 	for zone: EncounterZone in level.find_children("*", "EncounterZone", true, false):
 		zone.started.connect(func() -> void: print("WALK   %5.0fs fight %s, hp %d, rivets %s shells %s" % [clock, zone.name, player.health, Game.loadout.reserve.get("rivets", 0), Game.loadout.reserve.get("shells", 0)]))
 		zone.completed.connect(func() -> void: print("WALK   %5.0fs won %s, hp %d, rivets %s shells %s injectors %d" % [clock, zone.name, player.health, Game.loadout.reserve.get("rivets", 0), Game.loadout.reserve.get("shells", 0), Game.loadout.injectors]))
 	var bot := Bot.new()
-	bot.setup(player, StringName(opt.skill), int(opt.seed))
+	bot.setup(player, StringName(opt.skill), int(opt.seed) + deaths)
 	add_child(bot)
-	if int(opt.from) > 5:
-		kit.give_weapon(&"breacher") if kit.has_method(&"give_weapon") else kit.weapons.append(&"breacher")
-		kit.reserve = {rivets = 48, shells = 8}
-	for i in STEPS.size():
-		var step: Array = STEPS[i]
-		if i > int(opt.to):
-			break
-		if i < int(opt.from):
-			await _grant(step, player)
-			continue
-		if i == int(opt.from) and i > 0:
-			player.global_position = (STEPS[i - 1][1] as Vector3) + Vector3.UP * 0.2
-		await _step(step, player, bot, level)
-		if deaths:
-			print("WALK stopped: dead at step %d" % i)
-			return
-	if int(opt.to) >= STEPS.size() - 1:
-		await _finale(player, bot, level)
-	print("WALK end %.0fs, hurt %d, deaths %d" % [clock, hurt, deaths])
+	return bot
 
+## What "Try again" does on the death screen.
+func _again(bot: Bot, opt: Dictionary) -> Bot:
+	bot.queue_free()
+	_want = null
+	_passed.clear()
+	await get_tree().create_timer(1.0).timeout
+	await Game.retry()
+	_dead = false
+	return _arm(opt)
+
+## Where each checkpoint picks the walk up again, if no mark on the save says later.
+const PICK_UP := {"CheckOffice": "breacher", "CheckPit": "pit", "CheckBench": "terrace", "CheckTimber": "store", "CheckSump": "tank", "CheckPump": "pump house", "CheckBridge": "lift"}
+
+func _resume(from: int) -> int:
+	var next := from
+	var here: String = PICK_UP.get(String(Game.checkpoint_id).get_file(), "")
+	for i in STEPS.size():
+		if STEPS[i][0] == here:
+			next = maxi(next, i)
+	for i in STEPS.size():
+		if STEPS[i][3] and Game.flag(STEPS[i][3]):
+			next = maxi(next, i + 1)
+	return next
+
+var _dead := false
 var _last := 100.0
 func _note_health(v: float) -> void:
 	hurt += maxf(_last - v, 0.0)
@@ -178,11 +216,13 @@ func _step(step: Array, player: Player, bot: Bot, level: Level) -> void:
 	var time := 0.0
 	var still := Vector3.INF
 	var stuck := 0.0
+	var held_at := Vector3.INF
+	var held := 0.0
 	while true:
 		await get_tree().physics_frame
 		var delta := 1.0 / Engine.physics_ticks_per_second
 		clock += delta
-		if deaths:
+		if _dead:
 			return
 		if Story.in_cutscene:
 			continue
@@ -205,6 +245,16 @@ func _step(step: Array, player: Player, bot: Bot, level: Level) -> void:
 			still = player.global_position
 			stuck = 0.0
 		stuck += delta
+		# Somebody who cannot die can be held against a wall for ever: step out of it, and say so.
+		if player.global_position.distance_to(held_at) > 1.5 or not _pressed(player):
+			held_at = player.global_position
+			held = 0.0
+		held += delta
+		if held > 15.0 and player.invulnerable:
+			held = 0.0
+			var out := NavigationServer3D.map_get_closest_point(player.get_world_3d().navigation_map, player.global_position + Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU) * 6.0)
+			print("WALK   HELD at %s; moved to %s" % [player.global_position.snapped(Vector3.ONE * 0.1), out.snapped(Vector3.ONE * 0.1)])
+			player.global_position = out + Vector3.UP * 0.2
 		if left < 2.2 and not _pressed(player):
 			break
 		if stuck > 7.0:
@@ -226,7 +276,7 @@ func _finale(player: Player, bot: Bot, level: Level) -> void:
 	bot.goal = Vector3.INF
 	var fight: EncounterZone = level.get_node("Play/FightForeman")
 	var time := 0.0
-	while time < 420.0 and not deaths:
+	while time < 420.0 and not _dead:
 		await get_tree().physics_frame
 		time += 1.0 / Engine.physics_ticks_per_second
 		clock += 1.0 / Engine.physics_ticks_per_second

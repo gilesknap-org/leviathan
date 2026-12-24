@@ -119,16 +119,21 @@ func _show(index: int, keep := 0) -> void:
 	for i in _weapons.get_child_count():
 		(_weapons.get_child(i) as Button).add_theme_color_override(&"font_color", Look.AMBER if i == index else Color(Look.BONE, 0.6))
 	var data := WeaponData.load_id(_ids[index])
-	_hint.text = data.blurb
+	_about(data)
 	var focus_on: Control
 	for i in data.upgrades.size():
 		var row := UpgradeRow.new(data.upgrades[i], _ids[index])
 		row.chosen.connect(_buy.bind(row, i))
+		row.focus_entered.connect(_about.bind(data))
 		_list.add_child(row)
 		if i == keep:
 			focus_on = row
 	if is_inside_tree() and focus_on:
 		focus_on.grab_focus.call_deferred()
+
+func _about(data: WeaponData) -> void:
+	_hint.text = data.blurb
+	_hint.add_theme_color_override(&"font_color", Look.DIM)
 
 func _set_model(id: StringName) -> void:
 	for c in _stand.get_children():
@@ -156,6 +161,8 @@ func _buy(row: UpgradeRow, index: int) -> void:
 	if not Game.loadout.buy(row.weapon, u.id, u.cost):
 		Sfx.play(&"ui_deny")
 		row.shudder()
+		_hint.text = "You need %d more red amber." % (u.cost - Game.loadout.amber)
+		_hint.add_theme_color_override(&"font_color", Look.AMBER)
 		return
 	Coop.people.bought(row.weapon, u.id)
 	Sfx.play(&"upgrade")

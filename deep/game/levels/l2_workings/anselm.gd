@@ -37,7 +37,7 @@ func _ready() -> void:
 	_knock.position = boards + Vector3(0, 1.2, -0.3)
 	add_child(_knock)
 	_knock.used.connect(func(_p: Player) -> void: _open())
-	_ask.verb = "Send him up to the Kettle"
+	_ask.verb = "Tell Anselm about the Kettle"
 	_ask.once = true
 	_ask.enabled = false
 	_ask.extra_reach = 0.6
@@ -85,7 +85,7 @@ func _thank(player: Player) -> void:
 		var side := Vector3(randf_range(-0.9, 0.9), 0.8, -1.4 - randf() * 0.5)
 		Pickup.drop(owner, to_global(side), gift[0], gift[1])
 	Sfx.play(&"pickup_amber", player.global_position)
-	(Game.level.hud as Hud).notice("Anselm will find his own way up")
+	(Game.level.hud as Hud).notice("Anselm is on his way to the Kettle")
 	_leaving = true
 
 func _process(delta: float) -> void:

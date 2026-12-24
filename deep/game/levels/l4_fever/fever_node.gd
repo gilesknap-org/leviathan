@@ -49,7 +49,7 @@ func _ready() -> void:
 	add_child(_light)
 	_use = Interactable.new()
 	_use.name = "Use"
-	_use.verb = "Burn it out"
+	_use.verb = "Burn out the node"
 	_use.hold_time = hold
 	_use.once = true
 	_use.enabled = false
@@ -78,7 +78,7 @@ func _count(tell: bool) -> void:
 	var n := left()
 	if n > 0:
 		if tell:
-			Game.set_objective("%d feeder%s left" % [n, "" if n == 1 else "s"])
+			Game.set_objective("Break %d more feeder%s" % [n, "" if n == 1 else "s"])
 		return
 	is_open = true
 	_use.enabled = true

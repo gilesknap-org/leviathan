@@ -3,7 +3,8 @@ extends Node
 # A missing sound is silent.
 
 ## Every sound asked for with play(), whether or not there is a recording of it.
-signal played(sound: StringName, at: Variant, volume_db: float, pitch: float, carry: float)
+signal asked(sound: StringName, at: Variant, volume_db: float, pitch: float, carry: float)
+signal played(sound: StringName, at: Variant)
 
 const DIR := "res://audio/sfx/"
 const VOICES := 40
@@ -32,6 +33,7 @@ const ALIAS := {
 	ui_tick = "ui_move", ui_deny = "ui_back", ui_hit = "hit_marker", ui_hit_dull = "hit_marker",
 	ui_hit_weak = "crit_marker", ui_kill = "crit_marker", sense = "stalker_idle", casing = "ui_move",
 	cave = "amb_mine", amb_cave = "amb_mine", amb_hub = "amb_mine", amb_pumps = "amb_shaft", amb_flooded = "amb_cistern",
+	body = "amb_body", heart = "amb_heart", station = "amb_station",
 }
 ## The same for families of names: [prefix, suffix, new prefix, new suffix].
 const FAMILIES := [
@@ -42,9 +44,12 @@ const FAMILIES := [
 	["step_", "", "step_", ""], ["land_", "", "land", "-"], ["pickup_", "", "pickup", "-"],
 	["impact_", "", "rivet_impact_", ""], ["break_", "", "rivet_impact_", ""], ["spanner_hit_", "", "spanner_hit_", ""],
 ]
+## Sounds with a note in them: always played at the pitch they were recorded at. One of a set
+## can be asked for by number: &"garden_note_3".
+const TUNED: Array[String] = ["phrase_", "garden_note", "sunbeam"]
 ## Recordings by surface, best first.
 const GROUNDS := {
-	stone = ["rock", "concrete"], dirt = ["rock"], glass = ["rock", "metal"], wood = ["concrete", "rock"],
+	stone = ["rock", "concrete"], dirt = ["rock"], grass = ["grass", "rock"], sand = ["sand", "rock"], glass = ["rock", "metal"], wood = ["concrete", "rock"],
 	grate = ["grating", "metal"], metal = ["metal"], water = ["water", "flesh"], flesh = ["flesh"],
 }
 
@@ -109,10 +114,16 @@ func _exists(sound: String) -> bool:
 
 ## How far below full a recording is meant to sit, in dB. The world sets the thump itself.
 func level(sound: StringName) -> float:
-	return 0.0 if sound.begins_with("thump_") else float(_facts.get(String(recording(sound)), {}).get("volume_db", 0.0))
+	return 0.0 if sound.begins_with("thump_") else float(_fact(sound, "volume_db", 0.0))
+
+func _fact(sound: StringName, key: String, otherwise: float) -> Variant:
+	var name_ := String(recording(sound))
+	if not _facts.has(name_) and name_.get_slice("_", name_.get_slice_count("_") - 1).is_valid_int():
+		name_ = name_.substr(0, name_.rfind("_"))
+	return _facts.get(name_, {}).get(key, otherwise)
 
 func reach(sound: StringName) -> float:
-	var distance: Variant = _facts.get(String(recording(sound)), {}).get("distance")
+	var distance: Variant = _fact(sound, "distance", 0.0)
 	return float(distance) if distance else 40.0
 
 func variants(sound: StringName) -> Array:
@@ -154,12 +165,14 @@ func pick(sound: StringName) -> AudioStream:
 ## `carry` stretches the distance a positioned sound is heard over.
 ## Returns the player node, or null when the sound does not exist.
 func play(sound: StringName, at: Variant = null, volume_db := 0.0, pitch := 1.0, carry := 1.0) -> Node:
-	played.emit(sound, at, volume_db, pitch, carry)
+	asked.emit(sound, at, volume_db, pitch, carry)
 	var stream := pick(sound) if at == null or not muted else null
 	if not stream:
 		return null
-	pitch *= randf_range(0.95, 1.05)
+	if not TUNED.any(func(start: String) -> bool: return sound.begins_with(start)):
+		pitch *= randf_range(0.95, 1.05)
 	volume_db += level(sound)
+	played.emit(sound, at)
 	if at == null:
 		var flat := _free_flat()
 		flat.stream = stream

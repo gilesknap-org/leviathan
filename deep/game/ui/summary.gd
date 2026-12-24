@@ -2,6 +2,7 @@ class_name Summary extends Screen
 # End of a level: how it went, then on.
 
 var level: Level
+var _leave: Button
 
 func _build() -> void:
 	can_back = false
@@ -49,10 +50,25 @@ func _build() -> void:
 		tween.tween_property(line, "modulate:a", 1.0, 0.25)
 		delay += 0.22
 	box.add_child(space(50))
-	var on := button("Go on", func() -> void:
-		if Coop.may_move_on():
-			close()
-			Game.next_level(), true, 32)
+	var on := button("Go on", _go_on, true, 32)
 	on.size_flags_horizontal = SIZE_SHRINK_BEGIN
 	on.custom_minimum_size.x = 420
 	box.add_child(on)
+	_leave = button("Return to title screen", func() -> void:
+		close()
+		Game.to_title())
+	_leave.size_flags_horizontal = SIZE_SHRINK_BEGIN
+	_leave.custom_minimum_size.x = 420
+	_leave.hide()
+	box.add_child(_leave)
+
+func _go_on() -> void:
+	if Game.next_id() and not Game.has_level(Game.next_id()):
+		complain("The next chapter is unavailable. Choose another from Chapters.")
+		_leave.show()
+		_leave.grab_focus()
+		return
+	if Coop.may_move_on():
+		close()
+		Game.next_level()
+

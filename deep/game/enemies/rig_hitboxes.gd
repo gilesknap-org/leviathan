@@ -22,7 +22,9 @@ static func build(model: EnemyModel) -> void:
 		_outline(model)
 	_plates(model)
 	for bone: String in info.get("weak_bones", []):
-		if bone not in info.get("plates", {}).values():
+		if model.body.breakable_parts.has(StringName(bone)):
+			_sac(model, bone)
+		elif bone not in info.get("plates", {}).values() and find_bone(model.skeleton, [bone]) != bone_for(model, &"head"):
 			_ball(model, find_bone(model.skeleton, [bone]), info.get("weak_radius", radius * 0.5), &"weak", 2.5)
 
 ## Plates that come off, each over a soft core which cannot be hit until it does.
@@ -39,6 +41,29 @@ static func _plates(model: EnemyModel) -> void:
 		_ball(model, find_bone(model.skeleton, [core]), model.info.get("core_radius", 0.34), StringName(core), 2.2)
 		model.part_node(StringName(core)).collision_layer = 0
 
+## A soft part with a mesh and a name of its own, which bursts.
+static func _sac(model: EnemyModel, called: String) -> void:
+	var mesh := model.skin_mesh(called)
+	var part := BodyMap.single(model.skeleton, mesh) if mesh else null
+	if part:
+		var ball := SphereShape3D.new()
+		ball.radius = part.box.get_longest_axis_size() * 0.55
+		var sac := model.add_shape(model, Vector3.ZERO, ball, StringName(called), 1.0)
+		model.follow(sac, part.bone, part.box.get_center())
+		_uncover(model, sac, ball.radius)
+
+## Narrow any box that swallows a sac, so that the sac which is seen is the one that is hit.
+static func _uncover(model: EnemyModel, sac: Hitbox, radius: float) -> void:
+	for box in model.hitboxes:
+		var shape := (box.get_child(0) as CollisionShape3D).shape as BoxShape3D
+		if not shape:
+			continue
+		var at := (box.global_transform.affine_inverse() * sac.global_position).abs()
+		var share := at / (shape.size * 0.5)
+		var side := share.max_axis_index()
+		if share[side] < 1.0:
+			shape.size[side] = maxf((at[side] - radius * 0.6) * 2.0, 0.3)
+
 static func _ball(model: EnemyModel, bone: int, radius: float, part: StringName, multiplier: float) -> void:
 	if bone >= 0:
 		model.follow(model._add_box(model, Vector3.ZERO, Vector3(radius, 0, 0), part, multiplier), bone, Vector3.ZERO)
@@ -47,21 +72,28 @@ static func _outline(model: EnemyModel) -> void:
 	var weak := {}
 	for bone: String in model.info.get("weak_bones", []):
 		weak[find_bone(model.skeleton, [bone])] = true
+	# A head that is a weak point keeps the shape it is seen in.
+	var soft_head: bool = weak.erase(bone_for(model, &"head"))
 	var plates := {}
 	for bone: String in model.info.get("armor_bones", []):
 		plates[find_bone(model.skeleton, [bone])] = true
-	for piece in BodyMap.parts(model.body.id, model.skeleton, model.info.get("plates", {}).keys() + model.info.get("plates", {}).values()):
+	var apart: Array = model.info.get("plates", {}).keys() + model.info.get("plates", {}).values() + model.info.get("meshes", {}).get("sacs", [])
+	for piece in BodyMap.parts(model.body.id, model.skeleton, apart, bone_for(model, &"head") if soft_head else -1):
 		if weak.has(piece.bone):
 			continue
 		var part := &"armour" if plates.has(piece.bone) else part_of(model, piece.bone)
 		var multiplier := 1.0
 		if part == &"head":
-			multiplier = model.info.get("head_multiplier", 1.8)
+			multiplier = model.info.get("head_multiplier", 2.5 if soft_head else 1.8)
 		elif part not in [&"body", &"armour"]:
 			multiplier = LIMB_DAMAGE
+		var solid := piece.box
+		if soft_head and part == &"head":
+			# What sits on the skull is shared between bones and was left out of the measure.
+			solid = solid.grow(0.03).expand(solid.get_center() + Vector3.UP * (solid.size.y * 0.5 + 0.13))
 		var shape := BoxShape3D.new()
-		shape.size = piece.box.size.max(Vector3.ONE * 0.1)
-		model.follow(model.add_shape(model, Vector3.ZERO, shape, part, multiplier), piece.bone, piece.box.get_center())
+		shape.size = solid.size.max(Vector3.ONE * 0.1)
+		model.follow(model.add_shape(model, Vector3.ZERO, shape, part, multiplier), piece.bone, solid.get_center())
 
 ## head, arm_l, arm_r, leg_l, leg_r or body: whichever this bone hangs from.
 static func part_of(model: EnemyModel, bone: int) -> StringName:

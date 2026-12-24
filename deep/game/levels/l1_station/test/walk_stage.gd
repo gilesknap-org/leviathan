@@ -52,6 +52,11 @@ const REACH := 1.5
 ## The test bot, but its paths do not give up after 4096 polygons.
 class Walker extends Bot:
 	var _held := 0.0
+	var _anchor := Vector3.INF
+	var _hops := 0
+	var _since := 0.0
+	var _aside := 0.0
+	var _side := 1.0
 
 	static func path(who: Player, to: Vector3, from := Vector3.INF) -> PackedVector3Array:
 		var query := NavigationPathQueryParameters3D.new()
@@ -70,17 +75,34 @@ class Walker extends Bot:
 		if _path_wait <= 0.0:
 			_path_wait = 0.4
 			_path = path(player, goal)
-		while _path.size() > 1 and _path[0].distance_to(player.global_position) < 1.0:
+		while _path.size() > 1 and _reached(_path[0]):
 			_path.remove_at(0)
-		return (_path[0] - player.global_position) * Vector3(1, 0, 1) if _path else Vector3.ZERO
+		var on := (_path[0] - player.global_position) * Vector3(1, 0, 1) if _path else Vector3.ZERO
+		return on.normalized().cross(Vector3.UP) * _side * 2.0 if _aside > 0.0 else on
 
-	## Held up by something low: hop it, as anyone would.
+	## Close enough to turn for the next corner without cutting this one.
+	func _reached(at: Vector3) -> bool:
+		var off := at - player.global_position
+		return Vector2(off.x, off.z).length() < 0.45 and absf(off.y) < 1.2
+
+	## Held up by something low: hop it, as anyone would. Still there after two hops: try round it, one side and then the other.
 	func _move(delta: float) -> void:
+		_aside -= delta
+		_since += delta
 		super(delta)
-		_held = _held + delta if goal != Vector3.INF and not _target and player.get_real_velocity().length() < 0.6 and player.global_position.distance_to(goal) > 1.6 else 0.0
+		var here := player.global_position
+		if goal == Vector3.INF or _target or here.distance_to(goal) < 1.6 or here.distance_to(_anchor) > 0.4:
+			_anchor = here
+			_held = 0.0
+		_held += delta
 		if _held > 0.7:
 			_held = 0.0
+			_hops = _hops + 1 if _since < 4.0 else 1
+			_since = 0.0
 			tap("jump", 0.35)
+			if _hops % 2 == 0:
+				_aside = 0.7
+				_side = -_side
 
 var trace := false
 var clock := 0.0
@@ -151,7 +173,7 @@ func _jump_in(at: int) -> void:
 			if s[1] == "use":
 				Game.set_flag(StringName(str(node.get("flag"))))
 			if s[3] == "MainSwitch":
-				Story.skip()
+				Story.stop()
 	for k in range(at - 1, -1, -1):
 		if STEPS[k][1] != "clear" and STEPS[k][2] != Vector3.INF:
 			_player.global_position = STEPS[k][2] + Vector3.UP * 0.3

@@ -220,6 +220,7 @@ func _born(at: int, sent: float, id: int, path: String, kind: String, place: Tra
 			return
 		_making = true
 		e = (load(scene) as PackedScene).instantiate()
+		e.dormant = dormant
 		Game.level.add_child(e)
 		_making = false
 		_quieten(e)
@@ -228,7 +229,8 @@ func _born(at: int, sent: float, id: int, path: String, kind: String, place: Tra
 	e.max_health = max_health
 	e.health = max_health
 	if e.dormant and not dormant:
-		e.dormant = false
+		_wake(e)
+		e.model.release()
 		e.model.freeze(false)
 	for part: StringName in lost:
 		e.lost[part] = true
@@ -271,7 +273,10 @@ func _are(at: int, sent: float, all: PackedFloat32Array) -> void:
 		if not e.alive:
 			continue
 		e.health = (all[i + 8] - flags) / 0.99 * e.max_health
-		e.dormant = flags & DORMANT != 0
+		if flags & DORMANT:
+			e.dormant = true
+		else:
+			_wake(e)
 		e.wet = int(flags & WET != 0)
 		e.model.visible = flags & HIDDEN == 0
 		e._set_fighting(flags & FIGHTING != 0)
@@ -317,6 +322,13 @@ func _does(at: int, id: int, what: StringName, args: Array) -> void:
 			if what == &"detach":
 				e.lost[args[0]] = true
 			e.model.callv(what, args)
+
+## The host says separately how it gets up, so not by way of wake().
+func _wake(e: Enemy) -> void:
+	if e._lying:
+		e._lying = false
+		e.collision_layer = Layers.ENEMY
+	e.dormant = false
 
 func _end(e: Enemy) -> void:
 	if not e.alive:
