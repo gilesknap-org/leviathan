@@ -38,12 +38,8 @@ func _physics_process(_delta: float) -> void:
 
 func activate() -> void:
 	used = true
-	var level := Game.level as Level
-	if level and level.player and level.player.alive:
-		if level.player.health < restore_health:
-			level.player.health = restore_health
-			level.player.health_changed.emit(restore_health)
-		Game.loadout.health = level.player.health
+	for player in Coop.players():
+		player.top_up(restore_health)
 	Game.checkpoint_id = save_key()
 	Game.save()
 	Sfx.play(&"checkpoint")

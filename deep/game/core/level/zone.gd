@@ -13,9 +13,21 @@ class_name Zone extends TriggerVolume
 @export var set_flag := &""
 @export var environment: Environment
 
-func _entered(_player: Player) -> void:
+## Somebody else came here first, so its name is still to be shown.
+var unannounced := false
+
+func _entered(player: Player) -> void:
 	var level := Game.level as Level
-	if not level or level.zone == self:
+	if not level:
+		return
+	if not Coop.mine(player):
+		# The place is the partner's to look at, but what it sets going is for both.
+		if Coop.host and level.see_zone(self):
+			unannounced = true
+			_reached()
+			level.zone_entered.emit(self, true)
+		return
+	if level.zone == self:
 		return
 	var first := level.enter_zone(self)
 	Music.set_state(StringName(music))
@@ -24,6 +36,9 @@ func _entered(_player: Player) -> void:
 		level.blend_environment(environment)
 	if not first:
 		return
+	_reached()
+
+func _reached() -> void:
 	Story.enter_zone()
 	if direct:
 		Story.direct(direct)

@@ -31,6 +31,7 @@ func _enter_tree() -> void:
 	Game.level = self
 	if level_id:
 		Game.level_id = level_id
+	Coop.prepare(self)
 
 func _ready() -> void:
 	for world: WorldEnvironment in find_children("*", "WorldEnvironment", true, false):
@@ -49,6 +50,7 @@ func _ready() -> void:
 
 func _begin() -> void:
 	await get_tree().physics_frame
+	await Coop.gather()
 	if first_objective and not Game.objective:
 		Game.set_objective(first_objective)
 	if not Game.checkpoint_id:
@@ -69,7 +71,7 @@ func _exit_tree() -> void:
 # ---- player ------------------------------------------------------------
 
 func _spawn_player() -> void:
-	player = Player.new()
+	player = Coop.new_player()
 	player.name = "Player"
 	var at := _start_transform()
 	player.position = at.origin
@@ -93,8 +95,9 @@ func _start_transform() -> Transform3D:
 func enter_zone(next: Zone) -> bool:
 	zone = next
 	var first := see_zone(next)
-	if first and next.title and next.announce and hud:
+	if (first or next.unannounced) and next.title and next.announce and hud:
 		hud.show_place(next.title)
+	next.unannounced = false
 	zone_entered.emit(next, first)
 	return first
 
@@ -172,7 +175,7 @@ func secrets() -> Vector2i:
 
 ## End the level: outro, summary, then the next one.
 func finish() -> void:
-	if finished:
+	if finished or Coop.guest:
 		return
 	finished = true
 	if outro_cutscene:
