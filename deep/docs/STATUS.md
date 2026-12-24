@@ -16,5 +16,8 @@ Branch `revamp` on the `gilesknap-org` fork. The director keeps this file curren
 ## In progress
 - Levels 1 to 5 (one builder each); menus and remaining screens; host, spitter, foreman, brood; other weapons, Tully; boat, Eye, heart, creature; story props; QA and balance.
 
+- The lighter half (docs/PEOPLE.md): `level/kettle` and `level/heights` on nuc1, `art/people` on nuc2.
+
 ## To do
+- Levels `topside` and `garden` (briefs in docs/levels): start when a builder is free. Copy review and voices for the new lines (`chatter` and the new `cs_*` in script.json).
 - Cutscene staging (`cs_*` in core/script.json); Astra's review of logs, signs, menus and prompts; full bot runs; tuning; performance on High at 1440p; Linux and Windows builds with a launcher; a short player guide.
