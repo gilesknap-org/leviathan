@@ -1,0 +1,97 @@
+{
+	"height": 1.6,
+	"height_reared": 2.6,
+	"radius": 0.55,
+	"length": 2.4,
+	"weak_bones": [
+		"gut"
+	],
+	"head_bone": "head",
+	"eye_bone": "head",
+	"hand_bones": [
+		"hand_r",
+		"hand_l"
+	],
+	"meshes": {
+		"body": "body"
+	},
+	"idle": {
+		"loop": true,
+		"length": 4.0
+	},
+	"walk": {
+		"speed": 1.1,
+		"loop": true,
+		"length": 1.3
+	},
+	"run": {
+		"speed": 7.0,
+		"loop": true,
+		"length": 0.533
+	},
+	"alert": {
+		"length": 1.3,
+		"loop": false
+	},
+	"listen": {
+		"flare": 0.78,
+		"length": 3.2,
+		"loop": false
+	},
+	"roar": {
+		"contact": 0.74,
+		"length": 2.3,
+		"loop": false
+	},
+	"attack_a": {
+		"contact": 0.44,
+		"contacts": [
+			0.44,
+			0.82
+		],
+		"reach": 1.5,
+		"length": 1.467,
+		"loop": false
+	},
+	"attack_b": {
+		"contact": 1.14,
+		"reach": 1.4,
+		"length": 2.0,
+		"loop": false
+	},
+	"leap": {
+		"contact": 0.8,
+		"tell": 0.5,
+		"launch": 0.54,
+		"land": 0.96,
+		"in_place": true,
+		"length": 1.5,
+		"loop": false
+	},
+	"hit": {
+		"length": 0.533,
+		"loop": false
+	},
+	"stagger": {
+		"open": [
+			0.35,
+			1.3
+		],
+		"length": 1.8,
+		"loop": false
+	},
+	"death_a": {
+		"length": 3.0,
+		"loop": false
+	},
+	"death_b": {
+		"length": 2.6,
+		"loop": false
+	},
+	"spawn": {
+		"land": 2.05,
+		"clearance": 3.4,
+		"length": 3.0,
+		"loop": false
+	}
+}
