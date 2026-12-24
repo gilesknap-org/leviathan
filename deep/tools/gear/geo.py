@@ -48,8 +48,12 @@ def arc(cx, cy, r, a0, a1, n=8):
 
 
 class Kit:
-    def __init__(self):
+    def __init__(self, detail=1.):
         self.parts = []
+        self.detail = detail    # below 1: fewer sides on small round parts, for things seen from further away
+
+    def sides(self, seg, r):
+        return seg if self.detail >= 1 or r > .075 or seg < 8 else max(6, round(seg * self.detail))
 
     # -- core -------------------------------------------------------------
     def add(self, bm, mat, bone='weapon', bevel=0., segs=2, angle=32, flat=False, sharp=38):
@@ -155,6 +159,7 @@ class Kit:
     def lathe(self, prof, p, d, mat, bone='weapon', seg=24, bevel=0., segs=1, up=None, cap=True, start=0.,
               sharp=38):
         """prof: [(radius, height)] along d from p."""
+        seg = self.sides(seg, max(r for r, _ in prof))
         bm = bmesh.new()
         aux = bm.loops.layers.uv.new('aux')
         rings = []
@@ -214,6 +219,7 @@ class Kit:
         return self.lathe(prof, p, d, mat, bone, seg, up=up, cap=False)
 
     def torus(self, p, d, R, r, mat, bone='weapon', seg=20, n=8):
+        seg = self.sides(seg, R)
         bm = bmesh.new()
         aux = bm.loops.layers.uv.new('aux')
         g = [[bm.verts.new(((R + r * math.cos(2 * math.pi * j / n)) * math.cos(2 * math.pi * i / seg),
@@ -227,6 +233,7 @@ class Kit:
 
     def tube(self, pts, r, mat, bone='weapon', seg=10, n=6, cap=True, rf=None, closed=False):
         """Swept tube along a spline. rf(t) scales the radius."""
+        seg = self.sides(seg, r)
         p = spline(pts, n, closed) if n > 1 else [V(a) for a in pts]
         bm = bmesh.new()
         aux = bm.loops.layers.uv.new('aux')
@@ -277,7 +284,9 @@ class Kit:
             return self.lathe([(r * 1.02, h * .2), (r * 1.02, h * .82), (r * .82, h)], p, d, mat, bone, 6)
         if kind == 'cap':  # socket head
             return self.lathe([(r, 0), (r, h * .8), (r * .85, h), (r * .5, h), (0, h * .4)],
-                              p, d, mat, bone, 9, cap=False)
+                              p, d, mat, bone, 7, cap=False)
+        if kind == 'rivet' and self.detail < 1:
+            return self.lathe([(r, 0), (r * .74, h * .75), (0, h)], p, d, mat, bone, 6, cap=False, sharp=80)
         if kind == 'rivet':
             return self.lathe([(r, 0), (r * .92, h * .45), (r * .6, h * .85), (0, h)], p, d, mat, bone, 8, cap=False,
                               sharp=70)

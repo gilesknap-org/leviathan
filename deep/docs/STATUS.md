@@ -8,6 +8,7 @@ Branch `revamp` on the `gilesknap-org` fork. The director keeps this file curren
 3. Carry on with the first unfinished line below.
 
 ## Done
+- Level 1: scripted player at "competent" on Standard finishes in 457 s with no deaths (before the puzzle rooms; no frame times yet).
 - World pipeline (docs/WORLD.md), station kit and props (docs/KIT.md), script and voices, Astra's copy review of the script.
 - Core gameplay, weapons, five enemies and the bosses' behaviour (docs/LEVEL_API.md).
 - Sound effects, ambience and music (docs/AUDIO.md). Checked by tools only; nobody has listened.

@@ -1,0 +1,400 @@
+extends Level
+# The Fever. This script keeps what the whole level shares: which places are sick, how far each has healed,
+# and the look of the air. The wind, the ride, the nodes and the chase have scripts of their own here.
+
+const MATERIALS: Array[String] = ["tissue", "veil", "lamp", "rib", "vessel", "sick", "sicklamp", "blood", "cilia", "cilia_sick"]
+## The air where she is well, and where she is not.
+const WELL := {ambient = "50424c", ambient_energy = 1.25, fog = "1c1c38", fog_density = 0.015, volume = 0.018, volume_color = "8f9cd0",
+	exposure = 1.5, contrast = 1.16, saturation = 1.12, shadows = "0a0a1e", lights = "fff4ec", sdfgi = 1.1}
+const ILL := {ambient = "5a4654", ambient_energy = 1.7, fog = "180f28", fog_density = 0.022, volume = 0.024, volume_color = "8c7898",
+	exposure = 1.5, contrast = 1.18, saturation = 1.12, shadows = "0e0418", lights = "ffeedd", sdfgi = 1.1}
+## name: centre, reach of the sickness, flag that heals it. Same order as `patches` in fever.gdshaderinc.
+const PLACES := [
+	{flag = &"l4_garden", at = Vector3(-62, 13, 4), reach = 34.0},
+	{flag = &"l4_nursery", at = Vector3(-40, -11, -88), reach = 48.0},
+	{flag = &"l4_canal", at = Vector3(29, -4, -57), reach = 48.0},
+	{flag = &"l4_gate", at = Vector3(0, 2, -34), reach = 14.0},
+]
+
+## Seconds the cure takes to run from a node to the edge of its place.
+const CURE := 14.0
+const BLUE := Color("8fb8ff")
+## The colour dress.py gives lights of sick places.
+const HOT := Color("ff9434")
+## Valves of the wound, and how far down it the player must be for each to shut behind.
+const CLOSING := {Closing0 = 71.0, Closing1 = 125.0, Closing2 = 173.0}
+
+## Set by the view renderer: nobody is playing.
+var viewing := false
+var healed: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+var escort: FeverEscort
+var rig: FeverRig
+var _materials: Array[ShaderMaterial] = []
+var _ill := -1.0
+var _lamps: Array[MeshInstance3D] = []
+var _footing := Vector3(0, 0.2, 22)
+var _wait := 0.0
+var _met := false
+var _cilia: Array[ShaderMaterial] = [load("res://levels/l4_fever/materials/cilia.tres"), load("res://levels/l4_fever/materials/cilia_sick.tres")]
+var _lanterns: Array[Node3D] = []
+var _lit_from := Vector3.INF
+
+func _ready() -> void:
+	theme = &"l4"
+	var spots := []
+	for p: Dictionary in PLACES:
+		spots.append(Vector4(p.at.x, p.at.y, p.at.z, p.reach))
+	while spots.size() < 8:
+		spots.append(Vector4(0, -900, 0, 1))
+	for id in MATERIALS:
+		var m: ShaderMaterial = load("res://levels/l4_fever/materials/%s.tres" % id)
+		m.set_shader_parameter(&"patches", spots)
+		_materials.append(m)
+	for body: Node in get_node("Rock").find_children("*", "CollisionObject3D", true, false):
+		body.set_meta(&"surface", "flesh")
+	for i in PLACES.size():
+		healed[i] = 1.0 if Game.flag(PLACES[i].flag) else 0.0
+	_show_healing()
+	super()
+
+func _part(id: String) -> Node:
+	return find_child(id, true, false)
+
+func _start() -> void:
+	set_physics_process(true)
+	_footing = player.global_position
+	var canal: FeverCanal = _part("Canal")
+	if canal:
+		canal.valve = _part("GreatValve")
+	rig = _part("Rig")
+	Game.flag_changed.connect(_on_flag)
+	zone_entered.connect(_on_zone)
+	for z: Zone in find_children("*", "Zone", true, false):
+		z.player_left.connect(_out_of.bind(z))
+	_hook(&"HubSeen", func() -> void: Game.set_flag(&"l4_hub"))
+	_hook(&"TheEnd", _end)
+	_hook(&"KinTrigger", func() -> void:
+		if escort.survivors():
+			Game.set_flag(&"l4_side"))
+	for pair: Array in [["GardenNode", "GardenRage"], ["CanalNode", "CanalRage"]]:
+		var node: FeverNode = _part(pair[0])
+		var rage: EncounterZone = _part(pair[1])
+		if node:
+			node.opened.connect(rage.start)
+			node.burnt.connect(_scour.bind(node))
+	for lamp: LightFixture in get_tree().get_nodes_in_group(&"light_fixtures"):
+		for i in PLACES.size():
+			if healed[i] >= 1.0 and lamp.light and lamp.color == HOT and lamp.global_position.distance_to(PLACES[i].at) < PLACES[i].reach * 1.1:
+				lamp.light.light_color = BLUE
+	_make_lamps()
+	escort = FeverEscort.new()
+	escort.name = "Escort"
+	escort.level = self
+	escort.spots = [[Vector3(0, -7, -224), 12.0, Vector3(-3, -7, -218)], [Vector3(0, 0, 0), 34.0, Vector3(1, 0, 23)], [Vector3(-62, 4, 4), 17.0, Vector3(-55, -1, 9)], [Vector3(-62, 28, 4), 14.0, Vector3(-70, 26, 9)],
+		[Vector3(-30, -15, -70), 24.0, Vector3(-27, -15, -60)], [Vector3(50, -2.9, 10), 13.0, Vector3(47, -2.9, 12)], [Vector3(29, -5, -57), 20.0, Vector3(29, -5.2, -48.5)], [Vector3(2, 0, -52), 16.0, Vector3(0, 0, -42)]]
+	add_child(escort)
+	_kin()
+	if rig:
+		rig.through.connect(func() -> void: (_part("LastRing") as FeverValve).shut())
+	if Game.flag(&"l4_bore") and rig:
+		rig.start(rig.distance(player.global_position) + rig.lead)
+
+func _hook(id: StringName, what: Callable) -> void:
+	var t: TriggerVolume = _part(id)
+	if t:
+		t.player_entered.connect(func(_p: Player) -> void: what.call())
+
+# ---- the wardens ---------------------------------------------------------
+
+func _kin() -> void:
+	var truce: bool = Game.flag(&"warden_truce") == true
+	for id: String in ["A", "B", "C", "D"]:
+		var w: Warden = _part("Kin" + id)
+		if not w:
+			continue
+		if truce and id in FeverEscort.NAMES:
+			w.queue_free()
+		elif truce:
+			_tend(w, id)
+		else:
+			w.damaged.connect(func(_h: Hit) -> void: _meet())
+	if truce:
+		await get_tree().physics_frame
+		escort.bring_back()
+	else:
+		_hook(&"Meeting", _meet)
+
+## Two stay behind and see to the wounds.
+func _tend(w: Warden, id: String) -> void:
+	w.patrol = _part("Tend" + id)
+	w.dormant = false
+
+func _meet() -> void:
+	if _met or Story.in_cutscene or not player.alive:
+		return
+	_met = true
+	var kin := {}
+	for id: String in ["A", "B", "C", "D"]:
+		var w: Warden = _part("Kin" + id)
+		w.health = w.max_health
+		w.set_physics_process(false)
+		kin[id] = w
+	var here := Vector3(0, 9.55, 74)
+	player.velocity = Vector3.ZERO
+	create_tween().tween_property(player, "global_position", here, 0.6)
+	player.view.yaw = 0.0
+	var scene: Cutscene = _part("WardenScene")
+	# They close in while nobody dares to speak
+	_walk(kin.A, here + Vector3(-2.2, 0, -3.4), here, 3.6, 0.6)
+	_walk(kin.B, here + Vector3(2.9, 0, -3.0), here, 4.0, 0.9)
+	_walk(kin.C, here + Vector3(-4.6, 0, -6.4), here, 4.2, 0.4)
+	_walk(kin.D, here + Vector3(4.8, 0, -6.8), here, 4.4, 0.7)
+	scene.line_spoken.connect(func(id: StringName) -> void:
+		if id == &"ward_02":
+			_strike.call_deferred(kin, here))
+	await Story.cutscene(&"cs_warden")
+	for id: String in kin:
+		var w: Warden = kin[id]
+		w.rotation.x = 0.0
+		w.set_physics_process(true)
+		if id in FeverEscort.NAMES:
+			escort.adopt(id, w)
+		else:
+			_tend(w, id)
+	Game.set_objective("The wardens are coming too")
+
+func _walk(w: Warden, to: Vector3, look: Vector3, time: float, wait: float) -> void:
+	var way := to - w.global_position
+	var t := create_tween()
+	t.tween_interval(wait)
+	t.tween_callback(func() -> void: w.rotation.y = atan2(-way.x, -way.z))
+	t.tween_method(func(k: float) -> void:
+		if is_instance_valid(w) and Story.in_cutscene:
+			w.global_position = to - way * (1.0 - k)
+			w.model.move(way.length() / time, get_process_delta_time()), 0.0, 1.0, time)
+	t.tween_callback(func() -> void: Sfx.play(&"warden_idle", w.global_position))
+	t.tween_method(func(k: float) -> void:
+		if is_instance_valid(w) and Story.in_cutscene:
+			w.rotation.y = lerp_angle(w.rotation.y, atan2(-(look - to).x, -(look - to).z), k)
+			w.model.move(0.0, get_process_delta_time()), 0.0, 1.0, 8.0).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_EXPO)
+
+## The fork is struck; the nearest answers, then bows; then the others.
+func _strike(kin: Dictionary, here: Vector3) -> void:
+	await get_tree().create_timer(2.4, false).timeout
+	if not Story.in_cutscene:
+		return
+	var hand := Node3D.new()
+	add_child(hand)
+	hand.global_position = here + Vector3(0.2, 1.4, -0.5)
+	FeverSound.once("fork", hand, 2.0, 14.0)
+	Fx.flash(hand.global_position, BLUE, 1.6, 5.0, 2.4)
+	get_tree().create_timer(6.0, false).timeout.connect(hand.queue_free)
+	await get_tree().create_timer(1.7, false).timeout
+	for id: String in ["A", "B", "D", "C"]:
+		var w: Warden = kin[id]
+		if not Story.in_cutscene or not is_instance_valid(w):
+			return
+		if id == "A":
+			Sfx.play(&"warden_song", w.global_position)
+		if w.model.has_clip(&"bow"):
+			w.model.hold(&"bow")
+		else:
+			create_tween().set_trans(Tween.TRANS_SINE).tween_property(w, "rotation:x", -0.3 if id == "A" else -0.2, 1.5)
+		await get_tree().create_timer(1.2 if id == "A" else 0.5, false).timeout
+
+# ---- healing -------------------------------------------------------------
+
+func _on_flag(id: StringName, value: Variant) -> void:
+	if not value:
+		return
+	if id == &"puzzle_rhythm":                   # soothed, not burnt
+		FeverSound.once("cure", self, 0.0, 60.0)
+		Game.set_flag(&"l4_nursery")
+	for i in PLACES.size():
+		if PLACES[i].flag == id:
+			_heal(i)
+
+func burnt() -> int:
+	return int(Game.flag(&"l4_garden") == true) + int(Game.flag(&"l4_nursery") == true) + int(Game.flag(&"l4_canal") == true)
+
+func _heal(i: int) -> void:
+	var p: Dictionary = PLACES[i]
+	var t := create_tween()
+	t.tween_method(func(k: float) -> void:
+		healed[i] = k
+		_show_healing(), healed[i], 1.0, CURE)
+	# The hot lights cool as it reaches them
+	for lamp: LightFixture in get_tree().get_nodes_in_group(&"light_fixtures"):
+		var gap := lamp.global_position.distance_to(p.at)
+		if lamp.light and lamp.color == HOT and gap < p.reach * 1.1:
+			create_tween().tween_property(lamp.light, "light_color", BLUE if sin(lamp.global_position.x * 1.7) > -0.2 else Color("ff8468"), 3.0).set_delay(gap / p.reach * CURE * 0.6)
+	escort.heal()
+	if i < 3:
+		_light_lamps()
+		get_tree().create_timer(3.0, false).timeout.connect(func() -> void:
+			Game.set_objective(["", "Two amber lamps left", "One amber lamp left", "Back to the hall. The gate is waking"][burnt()]))
+
+## Burning a node goes through the small ones round it.
+func _scour(node: FeverNode) -> void:
+	for e: Enemy in get_tree().get_nodes_in_group(&"enemy"):
+		if e.alive and e.faction == Enemy.PARASITE and e.global_position.distance_to(node.global_position) < 24.0:
+			var hit := Hit.make(70.0, &"fire", player, e.global_position + Vector3.UP * 0.5, (e.global_position - node.global_position).normalized())
+			hit.stagger = 300.0
+			e.take_hit(hit)
+
+## Three lamps over the gate, one for each node.
+func _make_lamps() -> void:
+	for i in 3:
+		var m := MeshInstance3D.new()
+		m.name = "GateLamp%d" % i
+		var ball := SphereMesh.new()
+		ball.radius = 0.34
+		ball.height = 0.92
+		ball.radial_segments = 20
+		ball.rings = 12
+		m.mesh = ball
+		m.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		m.position = Vector3((i - 1) * 2.7, 6.2 + (0.7 if i == 1 else 0.0), -28.9)
+		var skin := StandardMaterial3D.new()
+		skin.emission_enabled = true
+		skin.roughness = 0.2
+		m.material_override = skin
+		var l := OmniLight3D.new()
+		l.omni_range = 7.0
+		l.position.z = 0.8
+		m.add_child(l)
+		add_child(m)
+		var from := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(m.position.x, m.position.y, -20), Vector3(m.position.x, m.position.y, -40), Layers.WORLD))
+		if from:
+			m.position = from.position + from.normal * 0.2
+		_lamps.append(m)
+	_light_lamps(true)
+
+func _light_lamps(at_once := false) -> void:
+	for i in _lamps.size():
+		var c := BLUE if i < burnt() else Color("ff8a24")
+		var skin: StandardMaterial3D = _lamps[i].material_override
+		var l: OmniLight3D = _lamps[i].get_child(0)
+		if at_once:
+			skin.albedo_color = c * 0.4
+			skin.emission = c
+			skin.emission_energy_multiplier = 2.2
+			l.light_color = c
+			l.light_energy = 2.6
+		else:
+			var t := create_tween().set_parallel()
+			t.tween_property(skin, "emission", c, 2.0)
+			t.tween_property(l, "light_color", c, 2.0)
+
+# ---- places --------------------------------------------------------------
+
+func _on_zone(entered: Zone, _first: bool) -> void:
+	match String(entered.name):
+		"Wound":
+			rig.start()
+		"Gardens", "Basin":
+			if not Game.flag(&"l4_brood_said"):
+				Game.set_flag(&"l4_brood_said")
+				Story.direct(&"d4_brood")
+
+## Leaving a zone for one the player was inside all along.
+func _out_of(_p: Player, z: Zone) -> void:
+	if zone != z:
+		return
+	for other: Zone in find_children("*", "Zone", true, false):
+		if other != z and other.has_player():
+			other._entered(player)
+			return
+
+func _physics_process(delta: float) -> void:
+	# Her breath holds up whoever lets go of the rope
+	if player and player.global_position.z > 118.0 and player.velocity.y < -6.0:
+		player.velocity.y = -6.0
+	_wait -= delta
+	if _wait > 0.0 or not player or not is_instance_valid(player) or not rig:
+		return
+	_wait = 0.25
+	var at := player.global_position
+	if at.y < -45.0:
+		player.velocity = Vector3.ZERO
+		player.global_position = _footing + Vector3.UP * 0.2
+		player.reset_physics_interpolation()
+	elif player.is_on_floor():
+		_footing = at
+	if burnt() == 3 and not Game.flag(&"l4_lamps") and Vector2(at.x, at.z).length() < 28.0 and at.y > -2.0 and at.y < 16.0:
+		Game.set_flag(&"l4_lamps")
+		Game.set_objective("Hold until the gate lets go")
+	if Game.flag(&"l4_bore"):
+		_close_behind(rig.distance(at))
+
+func _close_behind(s: float) -> void:
+	for id: String in CLOSING:
+		var v: FeverValve = _part(id)
+		if v and v.want and s > CLOSING[id]:
+			v.shut()
+			var ring: float = rig.distance(v.global_position)
+			for w: Warden in escort.living():
+				if rig.distance(w.global_position) < ring + 2.0:
+					escort.fetch(w)
+
+func _end() -> void:
+	if finished or not player.alive:
+		return
+	escort._update()
+	finish()
+
+func _show_healing() -> void:
+	for m in _materials:
+		m.set_shader_parameter(&"healed", healed)
+
+func _process(delta: float) -> void:
+	_ease_air(delta)
+	_light_skin()
+	for hairs in _cilia:
+		hairs.set_shader_parameter(&"wind", FeverBreath.flow)
+
+## The twenty nearest lights behind the tissue go to the shader; the far ones shrink away before they drop off the list.
+func _light_skin() -> void:
+	var cam := get_viewport().get_camera_3d()
+	if not cam or cam.global_position.distance_to(_lit_from) < 1.0:
+		return
+	_lit_from = cam.global_position
+	if _lanterns.is_empty():
+		for n in find_children("Lantern*", "Marker3D", true, false):
+			_lanterns.append(n)
+	var far := {}
+	for n in _lanterns:
+		far[n] = n.global_position.distance_to(_lit_from)
+	_lanterns.sort_custom(func(a: Node3D, b: Node3D) -> bool: return far[a] < far[b])
+	var list := []
+	var last: float = far[_lanterns[20]] if _lanterns.size() > 20 else 999.0
+	for i in 20:
+		if i < _lanterns.size():
+			var n := _lanterns[i]
+			list.append(Vector4(n.global_position.x, n.global_position.y, n.global_position.z, n.get_meta(&"reach", 4.0) * smoothstep(last, last - 9.0, far[n])))
+		else:
+			list.append(Vector4(0, -900, 0, 0.01))
+	for m in _materials:
+		m.set_shader_parameter(&"lanterns", list)
+
+## How sick the air is at a point: 1 in the heart of a sick place, 0 in the healthy ones.
+func illness(at: Vector3) -> float:
+	var worst := 0.0
+	for i in PLACES.size():
+		var p: Dictionary = PLACES[i]
+		worst = maxf(worst, smoothstep(p.reach * 1.05, p.reach * 0.55, at.distance_to(p.at)) * (1.0 - healed[i]))
+	return worst
+
+func _ease_air(delta: float) -> void:
+	var fx := WorldFx.current
+	var cam := get_viewport().get_camera_3d()
+	if not fx or not cam or not fx.environment:
+		return
+	var want := illness(cam.global_position)
+	var to := want if _ill < 0.0 or fx.time < 0.3 else move_toward(_ill, want, delta * 0.4)
+	if absf(to - _ill) < 0.001:
+		return
+	_ill = to
+	WorldLook.blend(fx.environment.environment, WELL, ILL, _ill)
+	for k: String in WELL:
+		fx._live[k] = Color(WELL[k]).lerp(Color(ILL[k]), _ill).to_html(false) if WELL[k] is String else lerpf(WELL[k], ILL[k], _ill)

@@ -27,6 +27,68 @@
    "beam"
   ]
  },
+ "bore_head": {
+  "use": "The business end: a stepped cone of picks 3.4 m across, still wet.",
+  "size": [
+   3.79,
+   3.5,
+   3.86
+  ],
+  "tris": 3242,
+  "materials": [
+   "mat_brass",
+   "mat_rust",
+   "mat_steel_bare",
+   "mat_steel_painted_grey"
+  ],
+  "origin": "axis, at the top flange; points down 3.6 m",
+  "sockets": "under bore_shaft; node `cones` turn; marker `tip`",
+  "yaw": 30,
+  "min": [
+   -1.89,
+   -3.5,
+   -1.93
+  ],
+  "max": [
+   1.89,
+   0.0,
+   1.93
+  ],
+  "nodes": [
+   "bore_head",
+   "cones",
+   "tip"
+  ]
+ },
+ "bore_shaft": {
+  "use": "Length of Halden's great bore: a riveted shaft with a screw blade round it.",
+  "size": [
+   2.1,
+   4.12,
+   2.1
+  ],
+  "tris": 1224,
+  "materials": [
+   "mat_rust",
+   "mat_steel_bare"
+  ],
+  "origin": "axis, lower end; 4 m long, blades 2.1 m across",
+  "sockets": "stack at 4 m; one full turn per length, so the blades join. Spin about Y. No collision on the blades: core 0.75 m",
+  "yaw": 30,
+  "min": [
+   -1.05,
+   -0.06,
+   -1.05
+  ],
+  "max": [
+   1.05,
+   4.06,
+   1.05
+  ],
+  "nodes": [
+   "bore_shaft"
+  ]
+ },
  "bridge_broken": {
   "use": "The same bridge snapped off half way: splintered boards, bent girders, trailing wires.",
   "size": [
@@ -86,6 +148,63 @@
   ],
   "nodes": [
    "bridge_span"
+  ]
+ },
+ "cartilage_arch": {
+  "use": "Three pale ribs with skin stretched between them, 4 m wide and 4 m high.",
+  "size": [
+   4.29,
+   4.15,
+   1.52
+  ],
+  "tris": 1290,
+  "materials": [
+   "mat_cartilage",
+   "mat_membrane"
+  ],
+  "origin": "floor centre, in the plane of the middle rib",
+  "sockets": "clear 3.1 x 3.4 m; repeat every 2 m or 4 m along a passage; pairs with vessel_tunnel and fold_wall",
+  "yaw": 25,
+  "min": [
+   -2.14,
+   -0.06,
+   -0.76
+  ],
+  "max": [
+   2.14,
+   4.09,
+   0.76
+  ],
+  "nodes": [
+   "cartilage_arch"
+  ]
+ },
+ "cartilage_arch_large": {
+  "use": "Great rib, 8.6 m wide and 8 m high, knuckled like a spine at the crown.",
+  "size": [
+   9.77,
+   8.63,
+   1.04
+  ],
+  "tris": 1366,
+  "materials": [
+   "mat_cartilage"
+  ],
+  "origin": "floor centre, in the plane of the rib",
+  "sockets": "clear 7 x 7 m; space them 3 to 4 m apart down the breathing hall",
+  "yaw": 25,
+  "min": [
+   -4.89,
+   -0.06,
+   -0.52
+  ],
+  "max": [
+   4.89,
+   8.57,
+   0.52
+  ],
+  "nodes": [
+   "cartilage_arch_large"
   ]
  },
  "catwalk_corner": {
@@ -749,6 +868,63 @@
    "lamp_open",
    "leaf_l",
    "leaf_r"
+  ]
+ },
+ "flesh_wall": {
+  "use": "fold_wall in living flesh, with its blue threads. For healthy chambers.",
+  "size": [
+   4.0,
+   4.0,
+   0.48
+  ],
+  "tris": 840,
+  "materials": [
+   "mat_flesh_healthy"
+  ],
+  "origin": "cell floor centre; the wall is on the -Z edge, its crests reach z = -1.2",
+  "sockets": "same edges as every fold piece, left, right, up and down: mix freely, stack at 4 m. One-sided: rock belongs behind it",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   0.0,
+   -1.69
+  ],
+  "max": [
+   2.0,
+   4.0,
+   -1.21
+  ],
+  "nodes": [
+   "flesh_wall"
+  ]
+ },
+ "flesh_wall_infected": {
+  "use": "The same folds gone bad: swollen, weeping, crusted with amber.",
+  "size": [
+   4.0,
+   4.0,
+   0.72
+  ],
+  "tris": 2030,
+  "materials": [
+   "mat_amber",
+   "mat_flesh_infected"
+  ],
+  "origin": "cell floor centre; the wall is on the -Z edge, its crests reach z = -1.2",
+  "sockets": "same edges as every fold piece, left, right, up and down: mix freely, stack at 4 m. One-sided: rock belongs behind it",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   0.0,
+   -1.69
+  ],
+  "max": [
+   2.0,
+   4.0,
+   -0.97
+  ],
+  "nodes": [
+   "flesh_wall_infected"
   ]
  },
  "floor_concrete": {
@@ -1607,6 +1783,411 @@
    "rail_straight"
   ]
  },
+ "rig_cabin": {
+  "use": "Driller's cabin: riveted cream and teal box with raked windows on three sides, a stool, a control bench and a rude sign. Walk in.",
+  "size": [
+   4.5,
+   4.4,
+   3.6
+  ],
+  "tris": 3964,
+  "materials": [
+   "mat_brass",
+   "mat_emissive_green",
+   "mat_emissive_red",
+   "mat_emissive_warm",
+   "mat_glass",
+   "mat_hazard",
+   "mat_rubber",
+   "mat_steel_bare",
+   "mat_steel_painted_cream",
+   "mat_steel_painted_grey",
+   "mat_steel_painted_red",
+   "mat_steel_painted_teal",
+   "mat_steel_tread",
+   "own_dials",
+   "own_rig_plates"
+  ],
+  "origin": "floor centre; 4.2 x 3.2 m, 2.9 m high; big windows face -Z, door on +X",
+  "sockets": "doorway 1.0 x 2.1 m, no door; node `glass`; node `tube`; markers `light`, `desk` (put console or monitor_bank there)",
+  "yaw": 35,
+  "min": [
+   -2.25,
+   0.0,
+   -1.8
+  ],
+  "max": [
+   2.25,
+   4.4,
+   1.8
+  ],
+  "nodes": [
+   "rig_cabin",
+   "glass",
+   "tube",
+   "light",
+   "desk"
+  ]
+ },
+ "rig_deck": {
+  "use": "Drilling-platform deck: chequer plate and a grating drain on heavy girders. The basic one.",
+  "size": [
+   4.0,
+   0.44,
+   4.0
+  ],
+  "tris": 924,
+  "materials": [
+   "mat_grating",
+   "mat_steel_bare",
+   "mat_steel_painted_grey",
+   "mat_steel_painted_teal",
+   "mat_steel_tread"
+  ],
+  "origin": "cell centre, deck at y = 0: place at any height",
+  "sockets": "4 x 4 m, 0.42 m deep; edges butt together. Put rig_rail on open edges",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.42,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   0.02,
+   2.0
+  ],
+  "nodes": [
+   "rig_deck"
+  ]
+ },
+ "rig_deck_torn": {
+  "use": "Deck end ripped open by what is underneath: bent plates, a hanging girder.",
+  "size": [
+   4.08,
+   1.7,
+   3.93
+  ],
+  "tris": 840,
+  "materials": [
+   "mat_grating",
+   "mat_rubber",
+   "mat_rust",
+   "mat_steel_painted_grey",
+   "mat_steel_painted_teal",
+   "mat_steel_tread"
+  ],
+  "origin": "cell centre, deck at y = 0: place at any height",
+  "sockets": "as rig_deck, but the +Z side is torn away; drop 0.3 m at the lip",
+  "yaw": 205,
+  "min": [
+   -2.08,
+   -1.7,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   0.0,
+   1.93
+  ],
+  "nodes": [
+   "rig_deck_torn"
+  ]
+ },
+ "rig_deck_well": {
+  "use": "Deck with a square well in the middle for the drill string, and for falling down.",
+  "size": [
+   4.0,
+   0.54,
+   4.0
+  ],
+  "tris": 1088,
+  "materials": [
+   "mat_hazard",
+   "mat_steel_painted_teal",
+   "mat_steel_tread"
+  ],
+  "origin": "cell centre, deck at y = 0: place at any height",
+  "sockets": "4 x 4 m, 0.42 m deep; edges butt together. Put rig_rail on open edges. The well is 2.16 m square, edged in hazard paint: bore_shaft, crane_hook or a jump goes through it",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.42,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   0.12,
+   2.0
+  ],
+  "nodes": [
+   "rig_deck_well"
+  ]
+ },
+ "rig_rail": {
+  "use": "Platform railing, 4 m, with kick plate.",
+  "size": [
+   4.0,
+   1.2,
+   0.07
+  ],
+  "tris": 270,
+  "materials": [
+   "mat_hazard",
+   "mat_steel_bare"
+  ],
+  "origin": "cell centre, deck at y = 0; stands on the -Z edge",
+  "sockets": "1.15 m high; collision included",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.08,
+   -1.96
+  ],
+  "max": [
+   2.0,
+   1.12,
+   -1.89
+  ],
+  "nodes": [
+   "rig_rail"
+  ]
+ },
+ "rig_rail_corner": {
+  "use": "Railing round an outside corner.",
+  "size": [
+   3.96,
+   1.21,
+   3.96
+  ],
+  "tris": 568,
+  "materials": [
+   "mat_hazard",
+   "mat_steel_bare"
+  ],
+  "origin": "cell centre, deck at y = 0; stands on the -Z and +X edges",
+  "sockets": "1.15 m high; collision included",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.08,
+   -1.96
+  ],
+  "max": [
+   1.96,
+   1.13,
+   2.0
+  ],
+  "nodes": [
+   "rig_rail_corner"
+  ]
+ },
+ "rig_rail_gate": {
+  "use": "Railing with a gap for a ladder or stair, a chain hung across.",
+  "size": [
+   4.0,
+   1.21,
+   0.07
+  ],
+  "tris": 432,
+  "materials": [
+   "mat_hazard",
+   "mat_steel_bare"
+  ],
+  "origin": "cell centre, deck at y = 0; stands on the -Z edge",
+  "sockets": "gap 1.4 m wide in the middle, a chain across it: node `chain`, hide it to open",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   -0.08,
+   -1.96
+  ],
+  "max": [
+   2.0,
+   1.13,
+   -1.89
+  ],
+  "nodes": [
+   "rig_rail_gate",
+   "chain"
+  ]
+ },
+ "rig_tower": {
+  "use": "Section of the derrick: four legs, lattice bracing and a ladder up one side.",
+  "size": [
+   2.6,
+   4.0,
+   2.56
+  ],
+  "tris": 1958,
+  "materials": [
+   "mat_hazard",
+   "mat_steel_bare",
+   "mat_steel_painted_cream",
+   "mat_steel_painted_red"
+  ],
+  "origin": "cell centre; 2.6 x 2.6 m, 4 m high",
+  "sockets": "stack at 4 m to any height; rig_deck_well under it. Clear inside 2.2 m",
+  "yaw": 30,
+  "min": [
+   -1.28,
+   0.0,
+   -1.28
+  ],
+  "max": [
+   1.32,
+   4.0,
+   1.28
+  ],
+  "nodes": [
+   "rig_tower"
+  ]
+ },
+ "scab_bridge": {
+  "use": "Bridge of healing tissue under plates of amber scab, 6 x 2 m. Where something was torn, it closes again.",
+  "size": [
+   2.5,
+   0.68,
+   6.78
+  ],
+  "tris": 2124,
+  "materials": [
+   "mat_amber",
+   "mat_flesh_healthy",
+   "mat_flesh_infected"
+  ],
+  "origin": "floor level, middle of the span; runs 6 m along Z between two ledges",
+  "sockets": "nodes `half_a`, `half_b` with blend shape `torn` (1 = drawn back to the banks, 0 = healed): run 1 to 0 to grow it. The box `scab_bridge_col` is the walkway, 1.7 m wide: enable it when healed",
+  "yaw": 35,
+  "min": [
+   -1.26,
+   -0.56,
+   -3.41
+  ],
+  "max": [
+   1.25,
+   0.11,
+   3.37
+  ],
+  "nodes": [
+   "scab_bridge",
+   "half_a",
+   "half_b"
+  ]
+ },
+ "tissue_ledge": {
+  "use": "Shelf of firm tissue. Climb it, fight from it.",
+  "size": [
+   3.26,
+   0.97,
+   1.53
+  ],
+  "tris": 1000,
+  "materials": [
+   "mat_flesh_healthy"
+  ],
+  "origin": "on the wall, middle of the ledge, at its top surface",
+  "sockets": "stand on it at y = 0; 3 m wide, 1.2 m deep. Its back goes 0.3 m into the wall",
+  "yaw": 30,
+  "min": [
+   -1.63,
+   -0.96,
+   -1.23
+  ],
+  "max": [
+   1.63,
+   0.01,
+   0.3
+  ],
+  "nodes": [
+   "tissue_ledge"
+  ]
+ },
+ "tissue_steps": {
+  "use": "Four soft steps grown into a slope.",
+  "size": [
+   2.51,
+   1.31,
+   2.01
+  ],
+  "tris": 1500,
+  "materials": [
+   "mat_flesh_healthy"
+  ],
+  "origin": "floor centre of the foot of the steps; they climb toward -Z",
+  "sockets": "rises 1.2 m in 2.0 m, 2.4 m wide; collision is a smooth ramp. Three of them climb a storey less 0.4 m",
+  "yaw": 215,
+  "min": [
+   -1.25,
+   -0.06,
+   -2.02
+  ],
+  "max": [
+   1.25,
+   1.25,
+   -0.01
+  ],
+  "nodes": [
+   "tissue_steps"
+  ]
+ },
+ "valve_door": {
+  "use": "Iris of muscle in a 4 m frame. Shut; it relaxes when stroked by the right note.",
+  "size": [
+   4.0,
+   4.25,
+   1.0
+  ],
+  "tris": 2024,
+  "materials": [
+   "mat_flesh_healthy"
+  ],
+  "origin": "floor centre, in the plane of the opening; the ring fills 4 x 4 m and matches vessel_tunnel",
+  "sockets": "node `iris` with blend shape `open` (0 shut, 1 open); disable `iris_col` when it passes 0.6. Opening 2.7 m. Heals: swap the materials",
+  "yaw": 25,
+  "min": [
+   -2.0,
+   -0.25,
+   -0.51
+  ],
+  "max": [
+   2.0,
+   4.0,
+   0.49
+  ],
+  "nodes": [
+   "valve_door",
+   "iris"
+  ]
+ },
+ "valve_door_open": {
+  "use": "The same door relaxed for good, one piece, nothing in the way.",
+  "size": [
+   4.0,
+   4.03,
+   1.0
+  ],
+  "tris": 1672,
+  "materials": [
+   "mat_flesh_healthy"
+  ],
+  "origin": "floor centre, in the plane of the opening; the ring fills 4 x 4 m and matches vessel_tunnel",
+  "sockets": "opening 2.7 m",
+  "yaw": 25,
+  "min": [
+   -2.0,
+   -0.03,
+   -0.51
+  ],
+  "max": [
+   2.0,
+   4.0,
+   0.49
+  ],
+  "nodes": [
+   "valve_door_open"
+  ]
+ },
  "vent_duct_corner": {
   "use": "Crawl duct quarter turn, open at -Z and +X.",
   "size": [
@@ -1692,6 +2273,34 @@
   ],
   "nodes": [
    "grille"
+  ]
+ },
+ "vessel_tunnel": {
+  "use": "Four metres of great vessel, 3.4 m wide inside, ringed with muscle. Flat enough underfoot.",
+  "size": [
+   3.88,
+   3.63,
+   4.0
+  ],
+  "tris": 1536,
+  "materials": [
+   "mat_flesh_healthy"
+  ],
+  "origin": "cell centre, floor; runs along Z and joins valve_door and itself",
+  "sockets": "ends match valve_door and each other",
+  "yaw": 25,
+  "min": [
+   -1.94,
+   -0.03,
+   -2.0
+  ],
+  "max": [
+   1.94,
+   3.6,
+   2.0
+  ],
+  "nodes": [
+   "vessel_tunnel"
   ]
  },
  "wall_breached": {
@@ -2166,6 +2775,39 @@
   "nodes": [
    "wall_window",
    "glass"
+  ]
+ },
+ "warden_alcove": {
+  "use": "Resting place of a warden: a scalloped hollow, worn smooth by one great body turning round in it for longer than there have been miners.",
+  "size": [
+   4.74,
+   4.05,
+   3.97
+  ],
+  "tris": 1996,
+  "materials": [
+   "mat_cartilage",
+   "mat_flesh_healthy",
+   "mat_thread_glow"
+  ],
+  "origin": "floor centre of the mouth; it opens to -Z and goes back 3.6 m. The mouth fills a 4 x 4 m wall cell",
+  "sockets": "marker `rest`: a warden lies here, facing out. Clear 3.6 x 3.2 x 3.6 m. One-sided: rock or flesh belongs round it",
+  "yaw": 20,
+  "min": [
+   -2.37,
+   -0.05,
+   -0.32
+  ],
+  "max": [
+   2.37,
+   4.0,
+   3.65
+  ],
+  "nodes": [
+   "warden_alcove",
+   "glow",
+   "rest",
+   "light"
   ]
  }
 }

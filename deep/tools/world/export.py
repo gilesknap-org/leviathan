@@ -39,13 +39,13 @@ class LevelOut:
         self.blob = Blob(self.dir / "data.bin")
         self.chunks, self.info = [], {}
 
-    def chunk(self, key, org, v, n, c, idx, lods, hull, occluder):
+    def chunk(self, key, org, v, n, c, idx, lods, hull, occluder, uv=None):
         # Drop levels of detail that save too little to matter
         keep, last = [], len(idx)
         for err, i in lods:
             if len(i) < last * 0.75:
                 keep.append((err, i)); last = len(i)
-        rec = dict(key=list(key), org=[float(x) for x in org], tris=len(idx), surface=self.blob.surface("rock", v, n, c, idx, lods=keep),
+        rec = dict(key=list(key), org=[float(x) for x in org], tris=len(idx), surface=self.blob.surface("rock", v, n, c, idx, uv, lods=keep),
             hull_i=self.blob.index(hull))
         if occluder:
             rec["occ"] = [self.blob.put(occluder[0], np.float32), self.blob.index(occluder[1])]

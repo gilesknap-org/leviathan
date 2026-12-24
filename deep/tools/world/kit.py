@@ -1163,8 +1163,11 @@ def pale_rib():
 @kit(collide="hull", far=60)
 def rubble():
     m = Mesh(); rng = np.random.default_rng(20)
-    for i in range(16):
-        r = rng.uniform(0.12, 0.42) * (1 - i / 30); a, d = rng.uniform(0, 2 * math.pi), rng.uniform(0, 0.95); m.rock("concrete" if i % 4 == 0 else "rock_prop", r, (d * math.cos(a), r * 0.3 + max(0, 0.45 - d * 0.5), d * math.sin(a)), euler(*rng.uniform(0, 360, 3)), seed=i, detail=2)
+    for i in range(26):
+        slab = i % 4 == 0
+        r = rng.uniform(0.10, 0.40) * (1 - i / 38); a, d = rng.uniform(0, 2 * math.pi), rng.uniform(0, 0.95) ** 0.8
+        m.rock("concrete" if slab else "rock_prop", r * (1.25 if slab else 1.0), (d * math.cos(a), r * 0.25 + max(0, 0.42 - d * 0.5) * rng.uniform(0.3, 1), d * math.sin(a)), euler(rng.uniform(-35, 35), rng.uniform(0, 360), rng.uniform(-35, 35)), seed=60 + i, detail=2, rough=0.62, facet=1.5,
+            squash=(1.2, 0.3, 0.85) if slab else (rng.uniform(0.8, 1.35), rng.uniform(0.55, 0.9), rng.uniform(0.7, 1.1)), grime=0.25)
     for i in range(4):
         a = rng.uniform(0, 2 * math.pi); m.rod("rust", (0.3 * math.cos(a), 0.1, 0.3 * math.sin(a)), (0.9 * math.cos(a), rng.uniform(0.4, 0.9), 0.9 * math.sin(a)), 0.012, 5)
     return m

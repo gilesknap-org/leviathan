@@ -21,6 +21,7 @@ const PARTS := {
 	drain = [["at", Vector3(0, 33.3, 28), 0], ["tide", "low"], ["go", Vector3(-3, 31.5, 23), 8], ["go", Vector3(-7, 30.4, 24), 8, "dive"], ["go", Vector3(-7, 26.4, 24), 8, "dive"], ["go", Vector3(-4, 26.4, 28.5), 8, "dive"], ["go", Vector3(1.4, 27.1, 33), 8]],
 	lowdoor = [["at", Vector3(0, .4, 6), 180], ["tide", "low"], ["nav", Vector3(21, 2.5, 37), 15]],
 	lab = [["at", Vector3(20, 33.6, 27), 180], ["nav", Vector3(28.6, 33.4, 31), 15], ["scene", 60.0], ["wait", 1.0], ["pos"], ["use", "Fork"], ["wait", 1.0], ["use", "Strike"], ["wait", 6.0], ["nav", Vector3(8, 23.2, 84), 40]],
+	eyescene = [["flag", "l3_wall_open"], ["at", Vector3(4, 23.6, 90), 180], ["wait", 1.0], ["reveal"], ["scene", 90.0], ["wait", 2.0], ["look", "Eye"], ["film", 14.0], ["wait", 2.0], ["finished"]],
 	eye = [["flag", "l3_wall_open"], ["at", Vector3(9, 23.6, 80), 180], ["nav", Vector3(4, 23.2, 91), 10], ["stand", 110.0], ["scene", 90.0], ["wait", 9.0], ["finished"]],
 }
 
@@ -100,6 +101,19 @@ func _step(step: Array) -> bool:
 			await _wait(0.2)
 		"go", "nav": return await _go(step)
 		"hook": return await _hook(step[1], step[2])
+		"film":
+			for i in int(step[1]):
+				await _wait(1.0)
+				await _picture("film%02d" % i)
+				print("WALK   %02d at %s" % [i, _at()])
+		"reveal":
+			(level.get_node("Play/Finale") as CisternFinale)._player = player
+			(level.get_node("Play/Finale") as CisternFinale).reveal()
+		"look":
+			var off: Vector3 = level.get_node("Play/" + step[1]).global_position - player.view.aim_origin()
+			player.view.set_facing(atan2(-off.x, -off.z), 0.1)
+			await _wait(0.1)
+			await _picture("look")
 		"use": return await _use(step[1])
 		"scene":
 			var time := 0.0
@@ -112,7 +126,7 @@ func _step(step: Array) -> bool:
 			while Story.in_cutscene and time < step[1]:
 				await _tick()
 				time += 1.0 / 60.0
-				if fmod(time, 3.0) < 0.017:
+				if fmod(time + 0.5, 3.0) < 0.016:
 					await _picture("scene%02d" % int(time))
 			print("WALK   scene took %.1f s" % time)
 			return not Story.in_cutscene
@@ -126,6 +140,15 @@ func _step(step: Array) -> bool:
 					var all := get_tree().get_nodes_in_group(&"enemy")
 					print("WALK   stand %.0f s, %d runners, %d enemies, hp %d, at %s" % [finale.time, finale._runners.size(), all.size(), player.health, _at()])
 					await _picture("stand%02d" % int(time))
+					if opt.has("quick") and time > 23.0:
+						finale.time = maxf(finale.time, CisternFinale.LENGTH - 2.0)
+				var near: Enemy
+				for e: Enemy in get_tree().get_nodes_in_group(&"enemy"):
+					if e.alive and e.global_position.z > 75.0 and (not near or e.global_position.distance_to(player.global_position) < near.global_position.distance_to(player.global_position)):
+						near = e
+				if near:
+					var off := near.aim_point() - player.view.aim_origin()
+					player.view.set_facing(atan2(-off.x, -off.z), 0.0)
 				if opt.has("kill") and fmod(time, 1.0) < 0.017:
 					for e: Enemy in get_tree().get_nodes_in_group(&"enemy"):
 						if e.alive and e not in finale._runners:

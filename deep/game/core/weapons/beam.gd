@@ -37,10 +37,14 @@ func tick(delta: float) -> void:
 		_clock = 0.0
 		if active:
 			Sfx.play(&"arc_lance_fire")
+			arsenal.hands.hold(&"fire_loop")
 			_sound = Sfx.loop(&"arc_lance_loop", arsenal.hands)
-		elif is_instance_valid(_sound):
-			_sound.queue_free()
-			Sfx.play(&"arc_stop")
+		else:
+			if arsenal.venting <= 0.0 and arsenal.current == &"arc_lance":
+				arsenal.hands.stop()
+			if is_instance_valid(_sound):
+				_sound.queue_free()
+				Sfx.play(&"arc_stop")
 	if not active:
 		_path.clear()
 		return

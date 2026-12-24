@@ -338,6 +338,18 @@ def build(want):
         g = lambda L: np.concatenate([np.concatenate(L[r * 6:r * 6 + 6], 1) for r in range(4)], 0)
         save("mat_home", g(A), np.concatenate([np.concatenate([normal_from(h, 1.6) for h in H[r * 6:r * 6 + 6]], 1) for r in range(4)], 0), .8 + .2 * g(H), g(R), 0)
 
+    def papers():  # what the crew pinned up; drawn by art.py
+        a = np.asarray(Image.open(Path(__file__).parent / "art/crew_papers.jpg").convert("RGB"), np.float32) / 255
+        save("mat_papers", a, normal_from(noise(1024, 40, 151, 3), 1.2), 1, .82 + .1 * noise(1024, 9, 152, 3), 0)
+
+    def crystal():  # clouded quartz: milky veils and bright internal cracks
+        s = 1024
+        n, m = noise(s, 5, 161, 6), noise(s, 18, 162, 4)
+        crack = np.maximum(veins(s, 60, 163, .003), .5 * veins(s, 200, 164, .002))
+        col = np.array([.52, .70, .80]) * (1 - n[..., None]) + np.array([.78, .76, .90]) * n[..., None]
+        col = col * (.66 + .42 * m)[..., None] + .28 * crack[..., None]
+        save("mat_crystal", col, normal_from(blur(n, 3) * .4 + crack * .1, s / 60), 1, .10 + .22 * np.clip(m - .4, 0, 1), 0)
+
     def veins(s, cells, seed, width):
         d, _ = worley(s, cells, seed)
         return np.exp(-(d / width) ** 2)
@@ -360,7 +372,7 @@ def build(want):
         pock = np.clip(d * 26, 0, 1)
         vein = np.maximum(veins(s, 30, 114, .010), .6 * veins(s, 160, 115, .004))
         crust = np.clip((noise(s, 7, 116, 6) - .60) * 7, 0, 1)
-        col = np.array([.27, .10, .20]) * (1 - n[..., None]) + np.array([.07, .035, .07]) * n[..., None]
+        col = np.array([.42, .16, .31]) * (1 - n[..., None]) + np.array([.15, .07, .14]) * n[..., None]
         col = col * (.55 + .6 * pock)[..., None] * (1 - .5 * vein[..., None]) + np.array([.30, .03, .07]) * (vein * .35)[..., None]
         amb = np.array([.78, .34, .05]) * (.45 + .8 * m * pock)[..., None]
         col = col * (1 - crust[..., None]) + amb * crust[..., None]
@@ -395,7 +407,7 @@ def build(want):
         save("mat_thread_glow", col, normal_from(bead * .5, s / 60), 1, .35, 0)
 
     jobs = dict(
-        mat_home=home, mat_flesh_healthy=flesh_healthy, mat_flesh_infected=flesh_infected, mat_membrane=membrane, mat_cartilage=cartilage, mat_thread_glow=thread_glow,
+        mat_home=home, mat_flesh_healthy=flesh_healthy, mat_flesh_infected=flesh_infected, mat_membrane=membrane, mat_cartilage=cartilage, mat_thread_glow=thread_glow, mat_papers=papers, mat_crystal=crystal,
         mat_tile=tile,
         mat_concrete=concrete, mat_steel_bare=bare, mat_grating=grating, mat_rust=rust, mat_brass=brass, mat_steel_tread=tread,
         mat_rubber=rubber, mat_timber=timber, mat_rock=rock, mat_fabric=fabric, mat_bone=bone, mat_growth=flesh, mat_amber=amber,

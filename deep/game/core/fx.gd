@@ -163,7 +163,8 @@ func tracer(from: Vector3, to: Vector3, color := Color("ffc56a"), speed := 240.0
 	add_child(node)
 	node.global_transform = Transform3D(_facing(to - from), from)
 	node.scale = Vector3(width, width, 0.01)
-	_tracers.append({node = node, from = from, to = to, at = 0.0, speed = speed, width = width})
+	# From a little way out, or it fills the view as a fat bar beside the muzzle.
+	_tracers.append({node = node, from = from, to = to, at = minf(2.5, from.distance_to(to) * 0.4), speed = speed, width = width})
 
 func _move_tracers(delta: float) -> void:
 	for i in range(_tracers.size() - 1, -1, -1):

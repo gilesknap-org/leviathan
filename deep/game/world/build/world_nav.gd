@@ -23,3 +23,20 @@ static func ready(map: RID, mesh: NavigationMesh, tree: SceneTree) -> void:
 		if NavigationServer3D.map_get_closest_point(map, known).distance_to(known) < 1.0:
 			return
 	push_error("The navigation mesh never reached the map")
+
+## How far short of `b` a walk from `a` ends. layers: 1 what enemies walk, 2 crawls, 4 drops with no way back.
+static func gap(map: RID, a: Vector3, b: Vector3, layers := 7) -> float:
+	var query := NavigationPathQueryParameters3D.new()
+	query.map = map
+	query.start_position = a
+	query.target_position = b
+	# The default gives up after 4096 polygons, which a big cave exceeds
+	query.path_search_max_polygons = 0
+	query.navigation_layers = layers
+	var result := NavigationPathQueryResult3D.new()
+	NavigationServer3D.query_path(query, result)
+	var path := result.path
+	if path.is_empty():
+		return INF
+	var off := path[-1] - b
+	return Vector2(off.x, off.z).length() + maxf(0.0, absf(off.y) - 1.0)

@@ -21,7 +21,7 @@ SURFACES = {"jetty": "wood", "crate_wood": "wood", "table": "wood", "floor_grate
     "floor_white": "stone", "floor_concrete": "stone", "wall_concrete": "stone", "wall_tile": "stone", "rock": "stone", "boulder": "stone",
     "stalagmite": "stone", "rubble": "stone", "container": "metal", "bunk": "metal", "pale": "stone", "growth": "flesh", "egg": "flesh", "body_bag": "flesh", "table_mess": "wood", "pallet": "wood", "sandbags": "dirt", "tarp": "wood", "rib_": "stone",
     "corridor_corner": "metal"}
-HUNG = ["corner", "ceil", "duct", "ladder", "vent_grille", "door_b", "lamp_caged", "lamp_tube", "lamp_emergency", "speaker", "clock", "sink", "breaker_lever", "pale_arch", "pale_rib", "jetty_deck", "jetty_post", "cutter", "lift_cage", "pit_cage", "lift_gate_bars", "sign_", "poster_", "notice", "medicine", "fan_", "switchboard", "pipe_", "tarp_hanging", "growth_web", "boulder", "station_block", "tank_big", "radio_mast", "lighthouse", "stalactite", "beam", "catwalk", "bridge"]
+HUNG = ["corner", "ceil", "duct", "ladder", "vent_grille", "door_b", "lamp_caged", "lamp_tube", "lamp_emergency", "speaker", "clock", "sink", "breaker_lever", "pale_arch", "pale_rib", "jetty_deck", "jetty_post", "cutter", "lift_cage", "pit_cage", "lift_gate_bars", "sign_", "poster_", "notice", "medicine", "fan_", "switchboard", "pipe_", "tarp_hanging", "growth_web", "boulder", "station_block", "tank_big", "radio_mast", "lighthouse", "stalactite", "beam", "catwalk", "bridge", "string_lights", "washing_line", "drift_chart", "pressed_plants", "jars_shelf", "flashcards_line", "rope_ladder"]
 
 
 def surface_of(name):
@@ -109,7 +109,10 @@ def main():
     out = LevelOut(id)
     cache = out.dir / "rock.pkl"
     kit = json.loads((GAME / "world/kit/kit.json").read_text())
+    L.settle()
     batches, boxes, shapes, singles = place(L, kit)
+    if wrong := L.check_puzzles():
+        raise SystemExit("\n".join("Error: " + w for w in wrong))
 
     if mode == "dress" and cache.exists():
         saved = pickle.loads(cache.read_bytes())
@@ -139,7 +142,7 @@ def main():
         customs.append(dict(name=c["name"], pos=org, solid=c["solid"], far=c["far"], group=c["group"], surfaces=out.blob.mesh(c["mesh"], org)))
     data = dict(id=L.id, title=L.title, rock=rock, settings=L.settings, custom=customs,
         kit=[dict(mesh=k[0], xf=v) for k, v in batches.items()], scatter=scatter, boxes=boxes, shapes=shapes, singles=singles,
-        lights=L.lights, waters=L.waters, decals=L.decals, nodes=L.nodes, marks=L.marks, links=L.links, looks=L.looks, views=L.views, occluders=L.occluders, hung=HUNG)
+        lights=L.lights, waters=L.waters, decals=L.decals, nodes=L.nodes, marks=L.marks, links=L.links, looks=L.looks, views=L.views, occluders=L.occluders, hung=HUNG, puzzles=L.puzzles)
     out.info["pieces"] = len(L.pieces)
     out.write(data)
     maps.draw(L, GAME.parent / "docs/levels")

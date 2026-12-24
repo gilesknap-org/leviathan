@@ -1,6 +1,6 @@
 shader_type spatial;
 // Light that has gathered in the wall round a hand.
-render_mode unshaded, blend_add, cull_disabled, shadows_disabled, depth_draw_never;
+render_mode unshaded, blend_add, fog_disabled, cull_disabled, shadows_disabled, depth_draw_never;
 global uniform float pulse;
 uniform sampler2D noise : hint_default_black, filter_linear_mipmap, repeat_enable;
 uniform float energy = 1.0;

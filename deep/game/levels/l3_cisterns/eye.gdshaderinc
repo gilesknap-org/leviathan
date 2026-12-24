@@ -29,8 +29,8 @@ vec3 eye_light(vec3 d, vec3 ray, out float gloss) {
 	iris += vec3(0.02, 0.09, 0.12) * (1.0 - black) * pow(f3.z, 4.0) * smoothstep(0.1, 0.3, r);
 	// Round it: dark blue white, threaded with fine vessels of light
 	float outside = smoothstep(0.98, 1.10, r);
-	float vessel = pow(1.0 - abs(texture(fibres, vec2(a * 5.0, r * 0.16)).x * 2.0 - 1.0), 18.0) * smoothstep(1.05, 1.5, r);
+	float vessel = pow(1.0 - abs(textureLod(fibres, d.xy * 0.55, 3.0).x * 2.0 - 1.0), 22.0) * smoothstep(1.03, 1.25, r);
 	vec3 white = vec3(0.020, 0.075, 0.090) * (0.6 + f3.x * 0.8) + vec3(0.04, 0.40, 0.55) * vessel;
 	gloss = mix(0.02, 0.10, outside);
-	return mix(iris * (0.25 + 1.9 * wake), white * (0.6 + wake), outside);
+	return mix(iris * (0.25 + 1.65 * wake), white * (0.6 + wake), outside);
 }
