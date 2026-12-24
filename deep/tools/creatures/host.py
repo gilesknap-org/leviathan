@@ -1,4 +1,4 @@
-"""Build the host and the corpse: host.py [preview|model|anim|corpse ...]"""
+"""Build the host and the corpse: host.py [preview|model|anim|corpse|corpse_pose ...]"""
 import os
 import sys
 from pathlib import Path
@@ -74,4 +74,7 @@ if __name__ == "__main__":
         host_anim.run()
     if "corpse" in stages:
         import corpse
-        corpse.run()
+        corpse.model()
+    if "corpse" in stages or "corpse_pose" in stages:
+        import corpse
+        corpse.pose()

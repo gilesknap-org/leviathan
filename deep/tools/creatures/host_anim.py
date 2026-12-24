@@ -102,17 +102,32 @@ SOFT = [(["deadhand", "deadhand_tip"], dict(freq=1.5, damp=.16, limit=50)),
         (["fingers_l"], dict(freq=4, damp=.3, limit=14))]
 
 
+def turn(a, b, u):
+    """Rotation part of the way from a to b."""
+    from mathutils import Matrix
+    qa, qb = (Matrix(m.tolist()).to_quaternion() for m in (a, b))
+    return np.array(qa.slerp(qb, float(u)).to_matrix())
+
+
+def fallen(s):
+    """A foot lying on its side behind a man on his face."""
+    return axis_angle(V(0, 1, 0), -62 if s > 0 else 58) @ R(-100, 0, 0)
+
+
+FLAT = dict(sp=(2, 0, 5), ch=(1, 0, 4), nk=(-21, 8, 14), hd=(-6, 14, 44))   # face down: the head hangs to the floor
+
+
 def prone(p, t=0.0, L=1.0, breath=0.0, tw=0.0):
     """Face down, one arm under him, head wrung to the side."""
-    torso(p, x=.02, y=-.34, z=-.83, hip=(-88, 4, 0), sp=(6 + breath, 0, 5), ch=(7 + breath, 0, 4), nk=(6, 8, 14), hd=(4, 14, 44), jaw=10, base=0)
+    torso(p, x=.02, y=-.34, z=-.83, hip=(-88, 4, 0), jaw=10, base=0, **{**FLAT, "sp": V(FLAT["sp"]) + [breath, 0, 0], "ch": V(FLAT["ch"]) + [breath, 0, 0]})
     para(p, 2 * breath)
-    settle(p)
-    K.leg_to(p, 1, V(.20, -1.16, .085), R(-72, 0, -34), V(.75, .0, -.55))
-    K.leg_to(p, -1, V(-.33, -1.02, .080), R(-66, 0, 48), V(-.95, .25, -.25))
-    p.set_world("toe_r", R(-52, 0, -34))
-    p.set_world("toe_l", R(-46, 0, 48))
+    settle(p, mask="torso")
+    K.leg_to(p, 1, V(.20, -1.16, .065), fallen(1), V(.75, .0, -.55))
+    K.leg_to(p, -1, V(-.33, -1.02, .065), fallen(-1), V(-.95, .25, -.25))
+    p.set_world("toe_r", fallen(1))
+    p.set_world("toe_l", fallen(-1))
     p.rot["clavicle_l"] = R(0, 0, 0)
-    K.arm_to(p, -1, V(-.42, .52, .045), V(-.9, -.2, .22))
+    K.arm_to(p, -1, V(-.50, -.08, .045), V(-1, .2, .0))
     p.set_world("hand_l", p.D["forearm_l"])
     K.hook_to(p, V(.62, .02, .075), V(.35, .93, -.03), V(.3, -.4, .9), V(.8, -.3, .4))
     p.rot["deadhand"] = R(0, 0, 0)
@@ -135,6 +150,8 @@ def run():
     legs = ("thigh", "shin", "foot", "toe")
     arms = ("upperarm", "forearm", "hand", "finger", "thumb", "hook", "deadhand", "claw")
     CTX["trunk"] = c.skin.subset([b for b in rig.order if not b.startswith(legs + arms)])
+
+    CTX["torso"] = c.skin.subset(["hips", "spine", "chest", "clavicle_r", "clavicle_l"])
 
     # idle: slack, upright only because something is holding him up -----------
     L = 4.0
@@ -327,26 +344,26 @@ def run():
         m = lambda a, b, u: tuple(blend(a, b, u))
         hp = m((-88, 4, 0), (-60, 5, 0), kneel)
         hp = m(hp, BASE["hip"], rise)
-        sp = m(m((6, 0, 5), (24, 4, 2), lift), (-30, 4, 2), kneel)
+        sp = m(m(FLAT["sp"], (24, 4, 2), lift), (-30, 4, 2), kneel)
         sp = m(sp, BASE["sp"], uncurl)
-        ch = m(m((7 + 4 * tw, 0, 4), (26, 5, 2), lift), (-30, 4, 2), kneel)
+        ch = m(m(V(FLAT["ch"]) + [4 * tw, 0, 0], (26, 5, 2), lift), (-30, 4, 2), kneel)
         ch = m(ch, BASE["ch"], uncurl)
-        nk = m(m((6, 8, 14), (-24, 2, 4), lift), BASE["nk"], head_)
-        hd = m(m((4, 14, 44 + 6 * tw), (-28, 6, 10), lift), BASE["hd"], head_)
+        nk = m(m(FLAT["nk"], (-24, 2, 4), lift), BASE["nk"], head_)
+        hd = m(m(V(FLAT["hd"]) + [0, 0, 6 * tw], (-28, 6, 10), lift), BASE["hd"], head_)
         torso(p, x=.02 * (1 - rise), y=hipy, z=hipz, hip=hp, sp=sp, ch=V(ch) + [1.6 * sh, 0, 0], nk=nk, hd=V(hd) + [2 * sh, 3 * sh, 4 * sh],
               jaw=10 - 6 * uncurl + Key((2.0, 0), (2.16, 26, "out"), (2.46, 20), (2.7, 0))(t), base=0)
         para(p, 6 * tw + 10 * lift * (1 - uncurl))
-        settle(p, contact=1 - Key((.5, 0), (.62, 1))(t))
+        settle(p, contact=1 - Key((.5, 0), (.62, 1))(t), mask="torso")
         # Legs.
         g = Key((.70, 0), (1.18, 1), (L, 1))(t)
         gl = Key((.95, 0), (1.42, 1), (L, 1))(t)
-        for s, u, yaw0, yaw1, start, poleA, ry in ((1, g, -34, -16, V(.20, -1.16, .085), V(.75, 0, -.55), -.08), (-1, gl, 48, 10, V(-.33, -1.02, .080), V(-.95, .25, -.25), .10)):
+        for s, u, yaw1, start, poleA, ry in ((1, g, -16, V(.20, -1.16, .065), V(.75, 0, -.55), -.08), (-1, gl, 10, V(-.33, -1.02, .065), V(-.95, .25, -.25), .10)):
             stand = M(U.ANKLE, s) + V(s * .025, ry, 0)
             curl_ = stand + V(s * .05, -.32 * (1 - rise), .05 * (1 - rise))
             pos = blend(start, curl_, u) + V(0, 0, .10 * math.sin(math.pi * u))
-            pitch = blend(-70, -34 * (1 - rise), u)
-            K.leg_to(p, s, pos + V(0, 0, .03 * (1 - rise) * u), R(float(pitch), 0, float(blend(yaw0, yaw1, u))), blend(poleA, V(s * .25, 1, 0), min(1, u * 1.6)))
-            p.set_world("toe_" + ("r" if s > 0 else "l"), R(float(pitch) * .25 - 14 * (1 - u), 0, float(blend(yaw0, yaw1, u))))
+            pitch = -34 * (1 - rise)
+            K.leg_to(p, s, pos + V(0, 0, .03 * (1 - rise) * u), turn(fallen(s), R(pitch, 0, yaw1), u), blend(poleA, V(s * .25, 1, 0), min(1, u * 1.6)))
+            p.set_world("toe_" + ("r" if s > 0 else "l"), turn(fallen(s), R(pitch * .25, 0, yaw1), u))
         # Arms: flat, then trailing, then swinging in to rest.
         q = p.copy()
         left_arm(p, fwd=4 + 28 * (1 - uncurl), out=3, elbow=24 - 12 * (1 - uncurl), wrist=-8, grip=0)
@@ -354,7 +371,7 @@ def run():
         p.fk()
         fl = Key((.42, 1), (.95, 0), (L, 0))(t)
         if fl > 0:
-            K.arm_to(q, -1, V(-.42, .52, .045 + .30 * (1 - fl)), V(-.9, -.2, .22))
+            K.arm_to(q, -1, V(-.50, -.08, .045 + .30 * (1 - fl)), V(-1, .2, .0))
             q.set_world("hand_l", q.D["forearm_l"])
             K.hook_to(q, V(.62, .02, .075 + .30 * (1 - fl)), V(.35, .93, -.03 - .3 * (1 - fl)), V(.3, -.4, .9), V(.8, -.3, .4))
             from mathutils import Matrix
@@ -380,28 +397,28 @@ def run():
         die = Key((1.1, 0), (1.9, 1), (L, 1))(t)
         kick = Key((1.25, 0), (1.3, 1), (1.8, 0))(t) * math.sin(t * 38)
         hp = blend(blend(V(BASE["hip"]) + [10 * arch, 0, 0], (-14, 6, 6), kn), (-88, 4, 0), fall)
-        sp = blend(blend(V(BASE["sp"]) + [17 * arch + sh, 0, 0], (-4, 5, 3), kn), (5, 0, 5), fall)
-        ch = blend(blend(V(BASE["ch"]) + [26 * arch + 2 * sh, 0, 0], (-16, 5, 3), kn), (6 + 9 * bump, 0, 4), fall)
-        nk = blend(blend(V(BASE["nk"]) + [12 * arch, 0, 0], (-14, 0, 0), kn), (6, 8, 14), fall)
-        hd = blend(blend(V(BASE["hd"]) + [16 * arch, 8 * sh, 0], (-20, -8, 0), kn), (4 + 14 * bump, 14, 44), fall)
+        sp = blend(blend(V(BASE["sp"]) + [17 * arch + sh, 0, 0], (-4, 5, 3), kn), FLAT["sp"], fall)
+        ch = blend(blend(V(BASE["ch"]) + [26 * arch + 2 * sh, 0, 0], (-16, 5, 3), kn), V(FLAT["ch"]) + [9 * bump, 0, 0], fall)
+        nk = blend(blend(V(BASE["nk"]) + [12 * arch, 0, 0], (-14, 0, 0), kn), FLAT["nk"], fall)
+        hd = blend(blend(V(BASE["hd"]) + [16 * arch, 8 * sh, 0], (-20, -8, 0), kn), V(FLAT["hd"]) + [14 * bump, 0, 0], fall)
         torso(p, x=.02 * fall, y=Key((0, 0), (.18, .06), (.70, .06), (1.18, -.12), (L, -.12))(t), z=blend(blend(-.055, -.50, kn), -.82, fall) + .03 * arch, hip=hp, sp=sp, ch=ch, nk=nk, hd=hd,
               jaw=4 + 24 * arch + 6 * fall, base=0)
         para(p, 12 * arch + 2 * sh - 6 * die)
-        settle(p, contact=Key((1.05, 0), (1.18, 1), (L, 1))(t))
-        for s, yaw0, yaw1, end, ry in ((1, -16, -30, V(.18, -.92, .085), -.08), (-1, 10, 42, V(-.27, -.82, .080), .10)):
+        settle(p, contact=Key((1.05, 0), (1.18, 1), (L, 1))(t), mask="torso")
+        for s, yaw0, yaw1, end, ry in ((1, -16, -30, V(.18, -.92, .065), -.08), (-1, 10, 42, V(-.27, -.82, .065), .10)):
             stand = M(U.ANKLE, s) + V(s * .025, ry, 0)
             knee_ = V(s * .15, -.40 + .05 * s, .13)
             u = kn
             pos = blend(blend(stand, knee_, u), end, fall)
-            pit = blend(blend(0, -62, u), -70, fall)
-            K.leg_to(p, s, pos, R(float(pit), 0, float(blend(yaw0, yaw1, u))), blend(V(s * .2, 1, 0), V(s * .7, .1, -.6), fall))
-            p.set_world("toe_" + ("r" if s > 0 else "l"), R(float(pit) * (.2 + .5 * fall), 0, float(blend(yaw0, yaw1, u))))
+            pit = -62 * u
+            K.leg_to(p, s, pos, turn(R(float(pit), 0, float(blend(yaw0, yaw1, u))), fallen(s), fall), blend(V(s * .2, 1, 0), V(s * .7, .1, -.6), fall))
+            p.set_world("toe_" + ("r" if s > 0 else "l"), turn(R(float(pit) * .2, 0, float(blend(yaw0, yaw1, u))), fallen(s), fall))
         left_arm(p, fwd=4 + 18 * arch + 10 * kn, out=3 + 46 * arch, elbow=24 + 30 * arch - 14 * kn, wrist=-8 - 26 * arch, grip=24 * arch)
         hook(p, fwd=-3 - 12 * arch + 12 * kn, out=5 + 48 * arch, elbow=10 + 34 * arch, blade=-24 * arch)
         p.fk()
         if fall > 0:
             q = p.copy()
-            K.arm_to(q, -1, V(-.40, .76, .045), V(-.9, -.2, .22))
+            K.arm_to(q, -1, V(-.50, .14, .045), V(-1, .2, .0))
             q.set_world("hand_l", q.D["forearm_l"])
             K.hook_to(q, V(.60, .28, .075), V(.30, .95, -.03), V(.3, -.4, .9), V(.8, -.3, .4))
             _slerp(p, q, fall ** 1.5)

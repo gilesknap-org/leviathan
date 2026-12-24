@@ -59,7 +59,7 @@ if "turn" in what:
     what.remove("turn")
 if what and what[0] == "close":
     # close <clip> <time fraction> then any number of yaw,pitch,dist,x,y,z
-    f0, f1 = play(what[1]).frame_range
+    f0, f1 = play(what[1]).frame_range if arm else (0, 0)
     bpy.context.scene.frame_set(int(f0 + (f1 - f0) * float(what[2])))
     cam = stage.setup((560, 480), 16, scale=scale)
     ims = []
