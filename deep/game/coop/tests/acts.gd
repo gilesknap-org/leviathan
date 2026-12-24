@@ -618,6 +618,7 @@ func hostile() -> void:
 
 ## Any level of the game: work everything in it that can be worked, and see that both still agree.
 func real() -> void:
+	impatient()
 	if host:
 		check(Coop.open_game(side.port) == "", "the host opens a game")
 		await meet("open")
@@ -632,9 +633,9 @@ func real() -> void:
 		Coop.join("127.0.0.1:%d" % side.port)
 	if not check(await until(func() -> bool: return settled_now() and level != null, 90.0), "both are in %s" % side.real):
 		return
+	await sit_through()
 	await meet("in")
 	me.invulnerable = true
-	await wait(2.0)
 	await compare("start")
 	note("%d things are moved by the host" % Coop.world.movers.size())
 	if host:
@@ -654,8 +655,7 @@ func real() -> void:
 				continue
 			await wait(0.1)
 	await meet("worked")
-	await until(func() -> bool: return not Story.in_cutscene, 20.0)
-	await wait(3.0)
+	await sit_through()
 	await compare("worked")
 	var zones := level.find_children("*", "Area3D", true, false).filter(func(n: Node) -> bool: return n is EncounterZone)
 	for i in mini(zones.size(), 3):
@@ -672,6 +672,26 @@ func real() -> void:
 		note("%s: %s, %d alive" % [zone.name, "won" if zone.done else "still going", Coop.foes.count()])
 	await meet("fought")
 	await compare("fought")
+	var theirs := await swap("scenes", {ids = _scenes})
+	check(theirs.ids == _scenes, "both saw the same scenes: %s, %s" % [_scenes, theirs.ids])
+
+## Any scenes that are playing or about to: see impatient().
+func sit_through() -> void:
+	await wait(2.0)
+	check(await until(func() -> bool: return not Story.in_cutscene, 25.0), "a scene is skipped by both")
+	await wait(1.0)
+
+var _scenes: Array[StringName] = []
+var _impatient := false
+
+## Holds the button through every scene from here on, and remembers which there were.
+func impatient() -> void:
+	_impatient = true
+	Story.cutscene_started.connect(func(id: StringName) -> void: _scenes.append(id))
+
+func _process(_delta: float) -> void:
+	if _impatient and Input.is_physical_key_pressed(KEY_E) != Story.in_cutscene:
+		key(KEY_E, Story.in_cutscene)
 
 func settled_now() -> bool:
 	return Coop.together() and Coop.tale.settled() and not Game.is_busy() and not Story.in_cutscene

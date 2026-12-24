@@ -10,6 +10,8 @@ const REPLY := "NELLIE!"
 const EVERY := 1.0
 const FORGET := 4.0
 
+## For tests: call on this machine only.
+var here_only := false
 ## [{address, port, build, full, seen}]
 var games: Array[Dictionary] = []
 
@@ -65,7 +67,7 @@ func _process(delta: float) -> void:
 	_wait -= delta
 	if _wait <= 0.0:
 		_wait = EVERY
-		for to in _everyone():
+		for to: String in ["127.0.0.1"] if here_only else _everyone():
 			_voice.set_dest_address(to, PORT)
 			_voice.put_packet(CALL.to_utf8_buffer())
 	var news := false

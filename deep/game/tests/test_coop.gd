@@ -120,6 +120,7 @@ func _door() -> void:
 	var state := [Game.level_id, SaveFile.path]
 	check(Coop.open_game(PORT) == "", "a game can be opened")
 	check(SaveFile.path != "user://save.json", "with a save of its own")
+	await _seek()
 	var me := {protocol = CoopLink.PROTOCOL, build = CoopBuild.id(), token = "a".repeat(32)}
 	var wrong := await _call(me.merged({build = "0.0-old"}, true))
 	check(not wrong.inside and str(wrong.answer.get("why", "")).contains("same version"), "another version is turned away with a reason: %s" % wrong.answer)
@@ -146,3 +147,20 @@ func _door() -> void:
 	again.close()
 	Coop.leave()
 	check(not Coop.active and SaveFile.path == state[1], "and closed again, back to the solo save")
+
+## Somebody looking for games on the network finds this one.
+func _seek() -> void:
+	var seeker := CoopLan.new()
+	add_child(seeker)
+	seeker.here_only = true
+	seeker.look()
+	var until := Time.get_ticks_msec() + 3000
+	while seeker.games.is_empty() and Time.get_ticks_msec() < until:
+		await get_tree().process_frame
+	check(seeker.games.size() == 1 and seeker.games[0].port == PORT and seeker.games[0].build == CoopBuild.id() and not seeker.games[0].full,
+		"an open game is found: %s" % [seeker.games])
+	for text: String in ["", "NELLIE!", "NELLIE! 1 2 3 4 5", "NELLIE! x y 0", "NELLIE! 80 abc 7"]:
+		check(not seeker._note(text, "192.168.1.9"), "'%s' is no game" % text)
+	check(not seeker._note("NELLIE! 80 abc 0", "8.8.8.8"), "nor is one from outside")
+	seeker.stop()
+	seeker.queue_free()

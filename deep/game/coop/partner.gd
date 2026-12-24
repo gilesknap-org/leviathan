@@ -60,8 +60,11 @@ func _physics_process(_delta: float) -> void:
 
 ## The parts of a Player that are never put to work here still have to be thrown away, and so do
 ## the parts that those made for themselves and never hung anywhere.
+## Only once out of the tree: water and the like let go of a leaving player, and look at its parts.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
+		if is_inside_tree():
+			get_parent().remove_child(self)
 		var a := arsenal
 		var parts: Array[Node] = [a.hands, a.gun, a.beam, a.spanner, a.flares, a.grapple, motor, a, interact, sound]
 		for part: Node in parts + ([view] as Array[Node]):
