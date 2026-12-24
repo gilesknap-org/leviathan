@@ -986,6 +986,70 @@
    "item"
   ]
  },
+ "frond_glow": {
+  "use": "Clump of light-shedding fronds, 1 m high and 1.8 m across. For banks and ledges.",
+  "size": [
+   1.82,
+   0.8,
+   1.79
+  ],
+  "tris": 1196,
+  "materials": [
+   "mat_cartilage",
+   "mat_membrane",
+   "mat_thread_glow"
+  ],
+  "origin": "on the surface it grows from",
+  "sockets": "node `glow` (leaf tips); marker `light`; no collision",
+  "yaw": 28,
+  "min": [
+   -0.88,
+   -0.06,
+   -0.89
+  ],
+  "max": [
+   0.94,
+   0.74,
+   0.9
+  ],
+  "nodes": [
+   "frond_glow",
+   "glow",
+   "light"
+  ]
+ },
+ "frond_tall": {
+  "use": "Three great fronds, 2.6 m high, that lean over a path like street lamps.",
+  "size": [
+   3.16,
+   1.79,
+   4.01
+  ],
+  "tris": 800,
+  "materials": [
+   "mat_cartilage",
+   "mat_membrane",
+   "mat_thread_glow"
+  ],
+  "origin": "on the surface it grows from",
+  "sockets": "node `glow` (leaf tips); marker `light`; no collision",
+  "yaw": 28,
+  "min": [
+   -1.65,
+   -0.12,
+   -2.39
+  ],
+  "max": [
+   1.51,
+   1.67,
+   1.62
+  ],
+  "nodes": [
+   "frond_tall",
+   "glow",
+   "light"
+  ]
+ },
  "gas_bottle": {
   "use": "Single red gas bottle, 1.3 m. Can be made explosive.",
   "size": [
@@ -1178,6 +1242,36 @@
   "nodes": [
    "growth_small",
    "beads"
+  ]
+ },
+ "growth_stump": {
+  "use": "A pillar of the living stone, sheared off at 0.6 m: hundreds of growth rings, one of them scarred. 2.4 m across. Count them and you know how old it is.",
+  "size": [
+   3.45,
+   0.68,
+   3.33
+  ],
+  "tris": 836,
+  "materials": [
+   "mat_cartilage",
+   "own_growth_rings"
+  ],
+  "origin": "floor centre",
+  "sockets": "marker `item` in the middle of the cut",
+  "yaw": 15,
+  "min": [
+   -1.61,
+   -0.03,
+   -1.66
+  ],
+  "max": [
+   1.85,
+   0.65,
+   1.67
+  ],
+  "nodes": [
+   "growth_stump",
+   "item"
   ]
  },
  "growth_web": {
@@ -1469,6 +1563,68 @@
   "nodes": [
    "lamp_wall",
    "lamp",
+   "light"
+  ]
+ },
+ "lily_pad_large": {
+  "use": "Floating pad, 4 m across. Bears a fight.",
+  "size": [
+   4.04,
+   1.83,
+   3.95
+  ],
+  "tris": 1764,
+  "materials": [
+   "mat_cartilage",
+   "mat_thread_glow"
+  ],
+  "origin": "centre, at the water line; the top is 0.05 m up",
+  "sockets": "node `glow` (veins); marker `light`; collision is a flat disc you can stand on. Its stalk goes down 1.6 m",
+  "yaw": 20,
+  "min": [
+   -2.04,
+   -1.61,
+   -2.07
+  ],
+  "max": [
+   1.99,
+   0.22,
+   1.88
+  ],
+  "nodes": [
+   "lily_pad_large",
+   "glow",
+   "light"
+  ]
+ },
+ "lily_pad_small": {
+  "use": "Floating pad, 2 m across, its veins alight. A stepping stone; let it dip as the player lands.",
+  "size": [
+   2.01,
+   1.81,
+   2.02
+  ],
+  "tris": 1252,
+  "materials": [
+   "mat_cartilage",
+   "mat_thread_glow"
+  ],
+  "origin": "centre, at the water line; the top is 0.05 m up",
+  "sockets": "node `glow` (veins); marker `light`; collision is a flat disc you can stand on. Its stalk goes down 1.6 m",
+  "yaw": 20,
+  "min": [
+   -0.95,
+   -1.61,
+   -1.01
+  ],
+  "max": [
+   1.06,
+   0.2,
+   1.01
+  ],
+  "nodes": [
+   "lily_pad_small",
+   "glow",
    "light"
   ]
  },
@@ -2635,6 +2791,66 @@
    "sandbags"
   ]
  },
+ "shell_cluster": {
+  "use": "Knot of coiled shells, limpets and barnacles, 0.6 m across. She had one in a jar.",
+  "size": [
+   0.59,
+   0.2,
+   0.64
+  ],
+  "tris": 1076,
+  "materials": [
+   "mat_bone",
+   "mat_cartilage",
+   "mat_rock"
+  ],
+  "origin": "on the surface, +Y out of it; tilt freely onto walls",
+  "sockets": "",
+  "yaw": 28,
+  "min": [
+   -0.3,
+   -0.01,
+   -0.32
+  ],
+  "max": [
+   0.29,
+   0.18,
+   0.32
+  ],
+  "nodes": [
+   "shell_cluster"
+  ]
+ },
+ "shell_cluster_large": {
+  "use": "Shell bank, 1.6 m across.",
+  "size": [
+   1.56,
+   0.49,
+   1.65
+  ],
+  "tris": 2002,
+  "materials": [
+   "mat_bone",
+   "mat_cartilage",
+   "mat_rock"
+  ],
+  "origin": "on the surface, +Y out of it; tilt freely onto walls",
+  "sockets": "",
+  "yaw": 28,
+  "min": [
+   -0.81,
+   -0.01,
+   -0.78
+  ],
+  "max": [
+   0.75,
+   0.48,
+   0.86
+  ],
+  "nodes": [
+   "shell_cluster_large"
+  ]
+ },
  "sign_arrow": {
   "use": "Yellow arrow plate. Points to the viewer's left as built; roll it 180 degrees about Z for right, 90 for up or down.",
   "size": [
@@ -3339,6 +3555,68 @@
   ],
   "nodes": [
    "tarp_hanging"
+  ]
+ },
+ "thread_curtain": {
+  "use": "Curtain of 22 glowing threads, 2.4 m wide, 1.2 to 3.2 m long. Hang several edge to edge.",
+  "size": [
+   2.5,
+   3.04,
+   0.3
+  ],
+  "tris": 1502,
+  "materials": [
+   "mat_flesh_healthy",
+   "mat_thread_glow"
+  ],
+  "origin": "top end, at the ceiling; hangs down -Y",
+  "sockets": "node `glow`; marker `light`; no collision: walk through it",
+  "yaw": 20,
+  "min": [
+   -1.25,
+   -3.02,
+   -0.14
+  ],
+  "max": [
+   1.25,
+   0.02,
+   0.15
+  ],
+  "nodes": [
+   "thread_curtain",
+   "glow",
+   "light"
+  ]
+ },
+ "thread_single": {
+  "use": "One hanging thread of light, 3 m, beaded toward the tip. Cheap: scatter it freely.",
+  "size": [
+   0.12,
+   3.06,
+   0.1
+  ],
+  "tris": 134,
+  "materials": [
+   "mat_flesh_healthy",
+   "mat_thread_glow"
+  ],
+  "origin": "top end, at the ceiling; hangs down -Y",
+  "sockets": "node `glow`; marker `light` near the tip",
+  "yaw": 28,
+  "min": [
+   -0.07,
+   -3.04,
+   -0.04
+  ],
+  "max": [
+   0.05,
+   0.02,
+   0.06
+  ],
+  "nodes": [
+   "thread_single",
+   "glow",
+   "light"
   ]
  },
  "toolbox": {

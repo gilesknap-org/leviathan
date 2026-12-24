@@ -1,5 +1,6 @@
 """Proof that the kit fits: rooms, a corridor loop, a stair, a mine and a hall built only from exported glbs.
 assemble.py <out dir> [shot ...]"""
+import math
 import sys
 from pathlib import Path
 
@@ -110,8 +111,76 @@ def mine():
         P.light("POINT", p, e * 4, c, .12)
 
 
-SCENES = {"workshop": workshop, "bench": workshop, "washroom": washroom, "hall": hall, "mine": mine, "mine_cross": mine}
+def ground(mat, x0, y0, x1, y1, z=0, rough=.10):
+    """Rough floor in one of the kit's materials."""
+    import bpy
+    n = 24
+    vs = [(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * j / n, z + rough * math.sin(i * 1.3 + j * .7) * math.sin(j * 1.1 - i * .4)) for j in range(n + 1) for i in range(n + 1)]
+    me = bpy.data.meshes.new("ground")
+    me.from_pydata(vs, [], [(j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i) for j in range(n) for i in range(n)])
+    uv = me.uv_layers.new()
+    for l in me.loops:
+        uv.data[l.index].uv = [c * .5 for c in vs[l.vertex_index][:2]]
+    c = me.color_attributes.new("Color", "FLOAT_COLOR", "CORNER")
+    for d in c.data:
+        d.color = (0, .2, .55, 1)
+    me.materials.append(bpy.data.materials.new(mat + "_ground"))
+    o = bpy.data.objects.new("ground", me)
+    for f in me.polygons:
+        f.use_smooth = True
+    bpy.context.scene.collection.objects.link(o)
+    o.material_slots[0].material = P.textured(mat, o.material_slots[0].material)
+
+
+def water(x0, y0, x1, y1, z):
+    import bpy
+    bpy.ops.mesh.primitive_plane_add(size=1, location=((x0 + x1) / 2, (y0 + y1) / 2, z))
+    o = bpy.context.object
+    o.scale = (x1 - x0, y1 - y0, 1)
+    m = bpy.data.materials.new("water")
+    m.use_nodes = True
+    b = m.node_tree.nodes["Principled BSDF"]
+    b.inputs["Base Color"].default_value, b.inputs["Roughness"].default_value, b.inputs["Alpha"].default_value = (.01, .06, .07, 1), .06, .75
+    o.data.materials.append(m)
+
+
+def cave(camp):
+    """Three by two cells of folded stone: a pool with pads, and Dr Vance's camp on the bank."""
+    ground("mat_rock", -2.4, -2.4, 10.4, 6.4, 0, .012 if camp else .10)
+    for i, w in enumerate(("fold_wall_niche", "fold_wall_smooth", "fold_wall")):
+        put(w, i, 1)
+    put("fold_wall_ledge", 0, 1, W), put("fold_wall", 0, 0, W), put("fold_wall", 2, 1, E), put("fold_wall_niche", 2, 0, E)
+    put("fold_pillar", 0, 1, dx=-1.55, dy=1.55), put("fold_pillar", 2, 1, dx=1.6, dy=1.6)
+    for i in range(3):
+        for j in range(2):
+            put("fold_ceiling", i, j, 90 * ((i + j) % 2))
+    if camp:
+        put("vance_body", 1, 1, 180, dy=1.35)
+        put("vance_cot", 0, 1, 90, dx=.4, dy=.7), put("vance_stove", 2, 1, 160, dx=.6, dy=.7), put("vance_desk", 2, 1, 120, dx=-.6, dy=-1.5), put("microscope", 2, 1, 130, dx=-.42, dy=-1.75, dz=.755)
+        put("vance_rug", 1, 0, 5, dx=.1, dy=2.2, dz=.02), put("plant_pots", 1, 1, 180, dx=2.1, dy=1.1), put("tape_recorder", 1, 1, 200, dx=-1.2, dy=.6), put("fork_hero", 0, 1, 160, dx=-.1, dy=1.75, dz=.86)
+        put("jar_glow", 0, 1, 180, dx=.35, dy=1.7, dz=.86), put("string_lights", 0, 1, 12, dx=-.6, dy=.6, dz=3.1), put("string_lights", 1, 1, -8, dx=-.7, dy=1.4, dz=3.1), put("washing_line", 0, 0, 80, dx=-.8, dy=1.2, dz=2.3)
+        put("drift_chart", 0, 1, 180, dx=2.1, dy=1.18, dz=2.6), put("flashcards", 1, 1, 10, dx=.1, dy=-1.8, dz=.045), put("mug", 1, 1, 0, dx=.6, dy=-1.5, dz=.045)
+        P.light("POINT", (8.6, 3.9, .7), 14, (1, .45, .18), .1), P.light("POINT", (7.5, 2.9, 1.25), 14, WARM, .06), P.light("AREA", (4, .5, 3.2), 30, (1, .75, .5), 1.5, (4, 5, .5)), P.light("POINT", (5.9, 5, .95), 10, WARM, .3)
+        for x in (.8, 2.6, 4.6, 6.4):
+            P.light("POINT", (x, 4.8, 2.6), 9, (1, .7, .38), .06)
+        P.light("POINT", (.3, 5.7, 1.1), 3, (.5, .9, 1), .08)
+    else:
+        water(-2.4, -2.4, 10.4, 4.2, .35)
+        put("lily_pad_large", 1, 0, 200, dx=1.4, dy=.3, dz=.35), put("lily_pad_small", 0, 0, 100, dx=.6, dy=.9, dz=.35), put("lily_pad_small", 2, 0, 10, dx=.7, dy=1.8, dz=.35)
+        put("vance_boat", 1, 1, 100, dx=1.2, dy=-.3, dz=.17), put("growth_stump", 2, 1, 200, dx=-.2, dy=-.1)
+        put("thread_curtain", 1, 1, 180, dx=-1.0, dy=.4, dz=3.5), put("thread_curtain", 0, 0, 100, dx=-.6, dy=1, dz=3.5)
+        for i, (x, y) in enumerate(((3, 0), (3.6, .8), (6, -.4), (6.6, .4), (1.6, 2.6), (8.7, 1))):
+            put("thread_single", 0, 0, 50 * i, dx=x, dy=y, dz=3.45)
+        put("frond_tall", 0, 1, 200, dx=.6, dy=.9, dz=.3), put("frond_glow", 2, 1, 0, dx=1.2, dy=-.9), put("frond_glow", 1, 1, 60, dx=-.3, dy=1.0)
+        put("shell_cluster_large", 1, 1, 0, dx=.2, dy=1.0), put("shell_cluster", 2, 1, 90, dx=-1.3, dy=.9)
+        for x, y, z, w in ((3, 0, 1.2, 16), (6, 0, 1.2, 14), (.5, 4.2, 1.8, 14), (3, 4.2, 1.6, 18), (8.6, 3, 1, 10), (5.4, .3, 1.0, 14), (0, .6, 1.2, 12)):
+            P.light("POINT", (x, y, z), w, (.45, .9, 1), .25)
+
+
+SCENES = {"lab": lambda: cave(True), "cave": lambda: cave(False), "workshop": workshop, "bench": workshop, "washroom": washroom, "hall": hall, "mine": mine, "mine_cross": mine}
 SHOTS = {
+    "lab": ((3.2, -.9, 1.6), (4.3, 5, 1.0), 20, []),
+    "cave": ((9.2, -1.9, 2.0), (3.0, 3.6, .9), 19, [((6.9, 4.9), 200)]),
     "workshop": ((9.3, -.9, 1.7), (1.0, 4.6, 1.2), 20, [((5.2, 2.0), 30)]),
     "bench": ((2.6, 1.6, 1.7), (-.3, 5.4, 1.1), 22, []),
     "washroom": ((5.2, -1.2, 1.7), (-.6, 1.2, 1.0), 20, []),

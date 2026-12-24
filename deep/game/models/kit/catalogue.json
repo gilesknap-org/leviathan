@@ -900,6 +900,179 @@
    "floor_tiled"
   ]
  },
+ "fold_ceiling": {
+  "use": "Ceiling of slow drapery, 4 x 4 m, for low sea caves.",
+  "size": [
+   4.0,
+   0.6,
+   4.0
+  ],
+  "tris": 880,
+  "materials": [
+   "mat_cartilage"
+  ],
+  "origin": "cell centre, at floor height of the storey above minus 4 (place it like ceiling_* pieces)",
+  "sockets": "edges match each other at y = 3.7. Hang threads from the low points: markers `thread_1` to `thread_4`",
+  "yaw": 20,
+  "min": [
+   -2.0,
+   3.11,
+   -2.0
+  ],
+  "max": [
+   2.0,
+   3.71,
+   2.0
+  ],
+  "nodes": [
+   "fold_ceiling",
+   "thread_1",
+   "thread_2",
+   "thread_3",
+   "thread_4"
+  ]
+ },
+ "fold_pillar": {
+  "use": "Column of folds, 1.7 m thick. Hides the corner where two fold walls meet, or stands alone and breaks a sight line.",
+  "size": [
+   1.7,
+   4.0,
+   1.7
+  ],
+  "tris": 960,
+  "materials": [
+   "mat_cartilage"
+  ],
+  "origin": "floor centre; 4 m high, stackable",
+  "sockets": "stack at 4 m; ends match each other",
+  "yaw": 205,
+  "min": [
+   -0.85,
+   0.0,
+   -0.85
+  ],
+  "max": [
+   0.85,
+   4.0,
+   0.85
+  ],
+  "nodes": [
+   "fold_pillar"
+  ]
+ },
+ "fold_wall": {
+  "use": "Living stone in long pale folds, 4 x 4 m. The plain one: use it most.",
+  "size": [
+   4.0,
+   4.0,
+   0.48
+  ],
+  "tris": 840,
+  "materials": [
+   "mat_cartilage"
+  ],
+  "origin": "cell floor centre; the wall is on the -Z edge, its crests reach z = -1.2",
+  "sockets": "same edges as every fold piece, left, right, up and down: mix freely, stack at 4 m. One-sided: rock belongs behind it",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   0.0,
+   -1.69
+  ],
+  "max": [
+   2.0,
+   4.0,
+   -1.21
+  ],
+  "nodes": [
+   "fold_wall"
+  ]
+ },
+ "fold_wall_ledge": {
+  "use": "Folds that belly out into a smooth ledge, 3 m long and 1 m up. A way onto higher ground, or a seat.",
+  "size": [
+   4.0,
+   4.0,
+   1.18
+  ],
+  "tris": 1200,
+  "materials": [
+   "mat_cartilage"
+  ],
+  "origin": "cell floor centre; the wall is on the -Z edge, its crests reach z = -1.2",
+  "sockets": "ledge top at y = 1.0, 0.9 m deep: climbable. same edges as every fold piece, left, right, up and down: mix freely, stack at 4 m. One-sided: rock belongs behind it",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   0.0,
+   -1.69
+  ],
+  "max": [
+   2.0,
+   4.0,
+   -0.5
+  ],
+  "nodes": [
+   "fold_wall_ledge"
+  ]
+ },
+ "fold_wall_niche": {
+  "use": "Folds parted round a niche at chest height.",
+  "size": [
+   4.0,
+   4.0,
+   1.09
+  ],
+  "tris": 1824,
+  "materials": [
+   "mat_cartilage"
+  ],
+  "origin": "cell floor centre; the wall is on the -Z edge, its crests reach z = -1.2",
+  "sockets": "niche 1.5 m wide, 0.9 m deep, floor at y = 0.85: jars, a sleeper, a lamp. Marker `item`. same edges as every fold piece, left, right, up and down: mix freely, stack at 4 m. One-sided: rock belongs behind it",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   0.0,
+   -2.33
+  ],
+  "max": [
+   2.0,
+   4.0,
+   -1.24
+  ],
+  "nodes": [
+   "fold_wall_niche",
+   "item"
+  ]
+ },
+ "fold_wall_smooth": {
+  "use": "Folds that open round a smooth, flat place, body warm. Where Dr Vance laid her hand.",
+  "size": [
+   4.0,
+   4.0,
+   0.47
+  ],
+  "tris": 1024,
+  "materials": [
+   "mat_cartilage"
+  ],
+  "origin": "cell floor centre; the wall is on the -Z edge, its crests reach z = -1.2",
+  "sockets": "flat face at z = -1.35, x -1.0 to 1.0, up to y = 1.5: stand vance_body there (its wall plane at z = -1.35). same edges as every fold piece, left, right, up and down: mix freely, stack at 4 m. One-sided: rock belongs behind it",
+  "yaw": 205,
+  "min": [
+   -2.0,
+   0.0,
+   -1.69
+  ],
+  "max": [
+   2.0,
+   4.0,
+   -1.22
+  ],
+  "nodes": [
+   "fold_wall_smooth"
+  ]
+ },
  "ladder": {
   "use": "Steel wall ladder, 4 m, stand-offs reach 0.2 m behind.",
   "size": [
