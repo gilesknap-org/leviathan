@@ -1,6 +1,7 @@
 """Plain descriptions for tag.py."""
 FAIL = ["8-bit video game beep", "a pure sine wave test tone", "white noise static", "a cartoon sound effect", "a person talking",
-        "a synthesizer beep", "laser gun", "a drum hit"]
+        "a synthesizer beep", "laser gun", "a drum hit",
+        "chiptune video game music", "cheap electronic dance music", "a test recording of static hum"]
 WANT = {
     "rivet_fire": "a single gunshot", "breacher_fire": "a loud shotgun blast", "rivet_impact_rock": "a bullet hitting rock",
     "rivet_impact_metal": "a bullet hitting metal", "rivet_impact_flesh": "a wet flesh impact", "rivet_reload": "reloading a gun",
@@ -46,4 +47,13 @@ WANT = {
     "rockfall": "rocks falling", "explosion": "an explosion", "barrel_hiss": "steam hissing", "pickup": "handling equipment and cloth", "pickup_amber": "a glass chime",
     "log_open": "pressing play on a tape recorder", "bench_upgrade": "working on metal in a workshop", "ui_move": "a click", "ui_accept": "a soft piano note", "ui_back": "a soft piano note",
     "checkpoint": "a calm low piano chord", "secret": "a gentle music box melody", "objective": "a dark low piano note", "thunder": "thunder",
+    "station_calm": "dark ambient horror game soundtrack", "station_tense": "suspenseful tense film score with strings", "station_combat": "aggressive industrial percussion action music",
+    "workings_calm": "dark ambient horror game soundtrack", "workings_tense": "suspenseful tense film score with strings", "workings_combat": "aggressive industrial percussion action music",
+    "cisterns_calm": "dark ambient horror game soundtrack", "cisterns_tense": "suspenseful tense film score with strings", "cisterns_combat": "aggressive industrial percussion action music",
+    "fever_calm": "dark ambient horror game soundtrack", "fever_tense": "suspenseful tense film score with strings", "fever_combat": "aggressive industrial percussion action music",
+    "engine_calm": "dark ambient horror game soundtrack", "engine_tense": "suspenseful tense film score with strings", "engine_combat": "aggressive industrial percussion action music",
+    "boss_foreman": "aggressive industrial percussion action music", "boss_brood": "aggressive industrial percussion action music", "title": "melancholic sparse piano over dark ambient drones", "reveal": "awe-inspiring orchestral film score with choir",
+    "ending": "emotional orchestral film score with choir", "death_sting": "a dark cinematic hit", "victory_sting": "a triumphant orchestral ending",
+    "amb_storm": "rain and wind in a storm", "amb_station": "the hum of an empty industrial building", "amb_mine": "wind in a large dark cave", "amb_shaft": "howling wind in a tunnel",
+    "amb_cistern": "water dripping in a cave", "amb_body": "deep breathing and wet gurgling", "amb_heart": "low rumbling drone",
 }
