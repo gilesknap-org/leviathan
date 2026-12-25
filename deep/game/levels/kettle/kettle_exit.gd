@@ -17,7 +17,7 @@ func _ready() -> void:
 	_build()
 
 func use_point() -> Vector3:
-	return to_global(Vector3(0, 1.15, -0.12))
+	return to_global(Vector3(0, 1.5, -0.12))
 
 func is_the_way() -> bool:
 	var next := (Game.level as Level).get("next_way") as String if Game.level else ""

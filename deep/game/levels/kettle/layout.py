@@ -334,13 +334,13 @@ def snug(L):
     m.box("fabric_blanket", (0.5, 0.05, 0.62), (12.74, UP + 0.74, 5.35), euler(-40, -140), bevel=0.02, wear=0.0); m.box("paint_mustard", (0.44, 0.03, 0.2), (12.74, UP + 0.77, 5.35), euler(-40, -140), bevel=0.01, wear=0.0)
     L.mesh(m, solid=False, name="Knitted", group="keep_wool")
     # Kit's corner: north-east
-    add(L, things.chart_table(), 12.55, UP, 3.0, 90, "ChartTable", box=(1.7, 0.92, 0.95))
-    L.light("desk", 12.75, UP + 0.99, 2.35, 200, energy=0.6); pendant(L, 12.5, 2.35, 3.1, energy=2.0, reach=3.4)
-    L.piece("cabinet", 13.62, UP, 1.7, 90); L.piece("cabinet", 13.62, UP, 1.2, 90); L.piece("chair", 11.55, UP, 2.7, 70)
+    # The puzzle `charts` is Kit's desk. Its origin is on the floor where the player stands, 1.3 m before the board, which backs on to the east wall.
+    L.node("Marker3D", (11.3, UP, 3.1), -90, name="ChartsSpot")
+    pendant(L, 12.5, 2.35, 3.1, energy=2.0, reach=3.4); L.piece("cabinet", 13.62, UP, 1.7, 90); L.piece("cabinet", 13.62, UP, 1.2, 90)
     m = Mesh()
-    for y in (UP + 1.25, UP + 1.65):
+    for y in (UP + 1.74, UP + 2.1):   # over the desk's own shelf and lamp
         m.span("wood", (13.76, y - 0.03, 2.2), (14.0, y, 4.6), bevel=0.006)
-    n, _ = things.books(26); m.merge(n, (13.88, UP + 1.25, 2.3), -90); n, _ = things.books(20, 0.23); m.merge(n, (13.88, UP + 1.65, 3.4), -90)
+    n, _ = things.books(26); m.merge(n, (13.88, UP + 1.74, 2.3), -90); n, _ = things.books(20, 0.23); m.merge(n, (13.88, UP + 2.1, 3.4), -90)
     L.mesh(m, solid=False, name="KitShelves")
     note(L, "WAYS OUT\n1.  Up\n2.  Not up", 13.955, 2.53, 5.05, 90, (0.34, 0.28), "slate")
     note(L, "YESTERDAY’S CLOSURES\nHeights: weather\nMast: gulls\nCable car: Tuesday", 13.955, 2.02, 5.1, 90, (0.32, 0.2))
@@ -506,14 +506,14 @@ def lived_in(L):
     for x, z, yaw in ((3.1, 2.9, 0), (5.9, 2.9, 180), (3.9, 5.6, 180), (6.5, 5.6, 0)):
         L.set(lived.supper_over, x, 0, z, yaw)
     L.set(lived.pantry, 0.92, 0, -0.95, -90); L.set(lived.mending, 8.55, 0, 2.2, 90); L.set(lived.keep_warm, 8.55, 0, -0.75, 90)
-    L.set(lived.reading, 11.3, UP, 3.75, 30); L.set(lived.reading, 13.6, UP, 4.75, 200); L.set(lived.reading, -3.0, 0, 7.15, 80)
+    L.set(lived.reading, 9.5, UP, 3.3, 30); L.set(lived.reading, 13.65, UP, 4.95, 200); L.set(lived.reading, -3.0, 0, 7.15, 80)
     L.set(lived.greens, 13.45, UP, 9.3, 0); L.set(lived.greens, 0.45, 0, 5.35, -90)
     L.set(lived.fixing_radio, -2.25, 0.76, 3.0, 90)
     L.piece("set_tea_b", 10.05, UP, 8.55, 90); L.piece("set_notices_a", -3.4, 1.55, 6.02, 180, collide=False); L.piece("set_notices_b", 11.98, UP + 1.6, -1.35, 90, collide=False)
     # Round the window: things to look at while not looking out
     for i, (name, dz) in enumerate((("plant_pots", 5.72), ("bottle", 6.15), ("photo_frame", 6.5), ("tin", 6.75), ("shell_cluster", 7.05))):
         L.piece(name, 13.86, 1.17, dz, 90 + i * 9, {"plant_pots": 0.34, "shell_cluster": 0.35}.get(name, 0.9), collide=False)
-    pic("photo_frame", 0.32, 1.62, 8.4, -70); pic("photo_frame", 13.62, UP + 1.33, 1.25, 80); pic("sketchbook", 12.35, UP + 0.98, 3.65, 60); pic("pressed_plants", 13.97, 1.95, 9.05, 90); pic("washing_line", 7.95, 2.62, 0.62, 0)
+    pic("photo_frame", 0.32, 1.62, 8.4, -70); pic("photo_frame", 13.62, UP + 1.33, 1.25, 80); pic("sketchbook", 13.6, UP + 1.33, 1.72, 60); pic("pressed_plants", 13.97, 1.95, 9.05, 90); pic("washing_line", 7.95, 2.62, 0.62, 0)
     pic("sketchbook", 12.62, UP + 0.455, 7.05, 30); pic("vance_rug", 7.95, 0.0, 1.3, 0)
     # Kit's three theories, one a visit. Each is crossed out by the next
     for i, (text, when) in enumerate((("THE THUMP\n\nSecret railway.\nEvery 9 seconds.\nQ.E.D.", "stage>=1"), ("THE THUMP\n\nNot a railway.\nVery big clock.\nQ.E.D.", "stage>=2"), ("THE THUMP\n\nNot a clock.\nWaterwheel, 31 m.\nQ.E.D.", "stage>=3"))):
@@ -537,7 +537,6 @@ def lived_in(L):
         L.decal("stain", x, 0.02, z, (w, w * 0.8), roll=RNG.uniform(0, 360))
     L.decal("tally_many", 0.03, 2.35, 5.2, (0.9, 0.5), "w"); L.decal("chalk_goodnight", -5.9, 1.8, 6.02, (0.7, 0.4), "n"); L.decal("chalk_lights", 11.98, UP + 1.5, -1.2, (0.6, 0.4), "e")
     note(L, "GROWTH CHART\n(peas)", 0.03, 1.15, 5.35, -90, (0.2, 0.1)); note(L, "Please water.\nPlease do not talk\nabout the sun.", 13.45, UP + 1.32, 9.965, 0, (0.22, 0.15))
-    L.node("Marker3D", (12.55, UP + 0.93, 3.0), 90, name="ChartsSpot")
 
 
 def staff(L):
@@ -583,7 +582,7 @@ def people(L):
     def who(name, x, y, z, yaw, when="", **kw):
         L.node("Survivor", (x, y, z), yaw, name=name.capitalize(), who=name, **({"groups": [when]} if when else {}), **kw)
     who("olwen", 3.5, 0, -1.52, 180, turn=12)
-    who("kit", 13.35, UP, 3.05, 90, turn=30)
+    who("kit", 13.05, UP, 4.52, 0, turn=60)   # at the end of the desk
     who("lamb", 7.4, 0, 8.95, 0, turn=25)
     who("dobbs", -1.5, 0, 2.75, 90, "saved_dobbs", turn=150)
     who("anselm", 8.35, 0, 0.95, 35, "saved_anselm", turn=110)

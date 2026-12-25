@@ -11,6 +11,12 @@ var next_way := "up"
 var visit := 1
 
 const ARRIVALS: Array[String] = ["StopDoor", "StopStaff", "StopHoist"]
+## By the way on. Nothing here is urgent.
+const GOALS := {
+	"up": "Get warm. Then go up to the Heights",
+	"down": "See who's home. Then take the cable car",
+	"": "See who's home. Then take the food hoist back down",
+}
 const SCRATCH := &"kettle_scratch"
 
 ## The player is in and everything is in its place.
@@ -43,10 +49,12 @@ func _ready() -> void:
 	# A returning visitor finds everyone's door open and no form to fill in.
 	if visit > 1:
 		intro_cutscene = &""
+	next_way = ["up" if Game.has_level(&"heights") else "down", "down", ""][visit - 1]
+	first_objective = GOALS[next_way]
 	super()
 	Game.flag_changed.connect(func(_flag: StringName, _value: Variant) -> void: When.apply(self))
 
-## Kit's survey sheets: a quiet puzzle by another hand (docs/PUZZLES.md), on the chart table once it exists.
+## Kit's survey sheets: a quiet puzzle by another hand (docs/PUZZLES.md), which brings its own desk.
 func _lay_charts() -> void:
 	var path := "res://puzzles/charts/charts.tscn"
 	var spot := find_child("ChartsSpot", true, false)
@@ -80,13 +88,12 @@ func _start() -> void:
 	Holster.attach(player)
 	var stop := find_child(ARRIVALS[visit - 1], true, false) as Checkpoint
 	var door := find_child("FrontDoor", true, false) as KettleDoor
-	if visit == 1 and not stop.used:
-		# Let in, while the scene was looking the other way.
-		player.place(stop.spawn_transform())
-	stop.activate()
-	next_way = "up" if visit == 1 and Game.has_level(&"heights") else "down"
-	if visit == 3:
-		next_way = ""
+	# Not when a save has put the player back somewhere else in the room.
+	if not Game.checkpoint_id:
+		if visit == 1:
+			# Let in, while the scene was looking the other way.
+			player.place(stop.spawn_transform())
+		stop.activate()
 	_power()
 	for meal: Meal in get_tree().get_nodes_in_group(&"meal"):
 		meal.open(StringName("ate_k%d" % visit))

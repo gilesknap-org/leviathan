@@ -65,7 +65,7 @@ The opening from the hall to the bunk corridor is exactly 2.00 m high (`DOOR` in
 
 ## Kit's charts
 
-`res://puzzles/charts/charts.tscn` (docs/PUZZLES.md) is laid on the chart table by itself once it exists, at the marker `ChartsSpot`: origin on the table top, the player to the west at -Z of the marker.
+`res://puzzles/charts/charts.tscn` (docs/PUZZLES.md) is Kit's desk. It stands at the marker `ChartsSpot`: on the floor, 1.3 m in front of its board, -Z towards the board, which backs on to the east wall. Kit works at its south end.
 
 ## Views for judging the light
 
@@ -74,6 +74,8 @@ The opening from the hall to the bunk corridor is exactly 2.00 m high (`DOOR` in
 ## Text for the copy editor
 
 All drafts. Signs and notes are in `levels/kettle/layout.py`; search for the words.
+
+**Objectives.** Get warm. Then go up to the Heights / See who's home. Then take the cable car / See who's home. Then take the food hoist back down.
 
 **Prompts.** Held (the game prints "Hold" and the button first): to go up to the Heights / to take the cable car / to ride up to the Kettle (the reusable hoist; the Workings' own says "Ride up to the Kettle") / to go back down to the Workings.
 Shut: The way to the Heights is shut / The cable car is out of service / on the hoist visit, at both doors: Take the food hoist in the kitchen. Stand against the door / Go on / Step away /
