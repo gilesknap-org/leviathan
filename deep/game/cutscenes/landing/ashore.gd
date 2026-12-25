@@ -43,7 +43,7 @@ func build(_scene: Staging, player: Player) -> void:
 	_sweep.hide()
 	add_child(_arc)
 	_arc.light_color = Color("b9d6ff")
-	_arc.omni_range = 5.5
+	_arc.omni_range = 6.5
 	_arc.omni_attenuation = 0.8
 	_arc.light_volumetric_fog_energy = 0.0
 	_arc.hide()
@@ -115,8 +115,8 @@ func _burn(t: float) -> void:
 	var boat := Game.level.get_node_or_null("Play/Nellie") as Node3D
 	if boat:
 		# Outside the stern, on our side of the seam
-		_arc.global_position = boat.to_global(NellieAshore.SEAM + Vector3(0.12, -0.12, 0.75))
-	_arc.light_energy = on * (3.4 + 0.35 * sin(t * 61.0) + 0.25 * sin(t * 97.0))
+		_arc.global_position = boat.to_global(NellieAshore.SEAM + Vector3(3.0, 0.15, 1.1))
+	_arc.light_energy = on * (6.0 + 0.35 * sin(t * 61.0) + 0.25 * sin(t * 97.0))
 
 func eye() -> Transform3D:
 	return _eye

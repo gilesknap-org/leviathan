@@ -35,6 +35,7 @@ var _out := false
 var _was_out := false
 var _ear := Vector3.ZERO
 var _came := Transform3D.IDENTITY
+var _her_lamps := {}
 var _look := Vector2.ZERO
 var _mouse := Vector2.ZERO
 var _far := 600.0
@@ -63,6 +64,10 @@ func _direct() -> void:
 	for voice: AudioStreamPlayer3D in _loops:
 		_sound.add(voice, 0.0, 15.5, false, -9.0, 2.0)
 	_outside.build(_helm, _sea)
+	for lamp: Light3D in _outside._lamps:
+		_her_lamps[lamp] = lamp.light_energy
+	_helm.hands.cover((_outside._coat.find_child("coat", true, false) as MeshInstance3D).material_override)
+	_helm.hands.seen_from_outside(false)
 	_wreck.build(self, _helm, _beats)
 	_ashore.build(self, marlow())
 	_far = _camera.far
@@ -103,6 +108,10 @@ func _noises() -> void:
 			# What the thunder after the great flash shakes on the shelf
 			[40.3, &"cup", -9.0], [40.44, &"pipe_scratch", -17.0], [40.8, &"cup", -14.0], [41.3, &"bandstand_creak", -14.0]]:
 		sound(HEAD + noise[0], noise[1], _helm.boat, noise[2])
+	if FLOWN:
+		# The roll throws the cabin door shut behind us, and the storm out
+		sound(HEAD + LandingHood.EYES - 0.02, &"door_close", _helm.boat, 0.0)
+		sound(HEAD + LandingHood.EYES + 0.05, &"spanner_hit_metal", _helm.boat, -16.0)
 
 # ---- every frame -------------------------------------------------------
 
@@ -162,12 +171,16 @@ func _frame() -> void:
 	if _out:
 		eye = global_transform * _outside.eye
 		fov = _outside.fov
+		_camera.near = _outside.near
 		_came = seat.affine_inverse() * eye
 	elif FLOWN and t < LandingHood.CLEAR and _came != Transform3D.IDENTITY:
 		# The last hand's breadth into the head: no jump in the strip beside the hood
 		eye = seat * Transform3D.IDENTITY.interpolate_with(_came, LandingHood.to_go(t) / LandingHood.to_go(LandingHood.EYES + 0.0001))
 	if FLOWN:
 		_hood.at(t)
+		# What only the outside sees has to be gone before the strip beside the hood is Marlow's
+		for lamp: Light3D in _her_lamps:
+			lamp.light_energy = _her_lamps[lamp] * (1.0 - smoothstep(LandingHood.SHUTS - 0.2, LandingHood.EYES - 0.05, t) if t < 1.0 else 1.0)
 	_hear(eye.origin, t)
 	_island.at(t, to_local(eye.origin))
 	_camera.global_transform = eye
@@ -188,7 +201,9 @@ func _hear(at: Vector3, t: float) -> void:
 ## Out of the wheelhouse or back into it. Clock, boat and sea know nothing of it.
 func _cut(out: bool) -> void:
 	_out = out
-	_camera.near = 0.15 if out else 0.04
+	_helm.hands.seen_from_outside(out)
+	if not out:
+		_camera.near = 0.04
 	for part: Node in [_sea, _storm, _island, _helm]:
 		if part.has_method(&"outside"):
 			part.call(&"outside", out)

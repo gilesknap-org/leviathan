@@ -9,8 +9,8 @@ const OLD := AABB(Vector3(-1.26, 2.3535, -3.17), Vector3(2.51, 0.4265, 0.67))
 const SPAN := 125.0
 const SIZES: Array[float] = [0.05, 0.057, 0.057, 0.057, 0.057, 0.05, 0.0835]
 ## The middle of the grab rail over the starboard end of the board, and half its length.
-const GRAB := Vector3(1.04, 2.74, -2.5)
-const GRAB_HALF := 0.17
+const GRAB := Vector3(0.95, 2.72, -2.70)
+const GRAB_HALF := 0.15
 const LEVER_FOOT := Vector3(0.985, 2.43, -2.8)
 
 var _needles: Array[Node3D] = []

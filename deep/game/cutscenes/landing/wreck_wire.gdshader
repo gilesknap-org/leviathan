@@ -6,7 +6,7 @@ uniform vec3 lamp;                 // in the world
 uniform float taut = 0.0;          // 0 hanging, 1 about to go
 uniform float loose = 0.0;         // 1 once it has parted
 uniform float links = 24.0;
-const float THIN = 1.5 / 720.0;    // never narrower than this much of the picture's height, or the rain hides it
+const float THIN = 1.15 / 720.0;    // never narrower than this much of the picture's height, or the rain hides it
 varying float place;               // 0 at her bow, 1 at the post
 varying vec3 axis;
 varying vec3 here;
@@ -26,12 +26,12 @@ void fragment() {
 	vec3 mid = v + l / far;
 	mid = normalize(mid - axis * dot(mid, axis) + v * 0.02);
 	vec3 n = (INV_VIEW_MATRIX * vec4(normalize(NORMAL), 0.0)).xyz;
-	float line = pow(max(dot(n, mid), 0.0), 9.0);
+	float line = pow(max(dot(n, mid), 0.0), 14.0);
 	float lay = 0.82 + 0.18 * sin(place * 420.0);      // the strands
 	float near = 1.0 / (1.0 + far * far / 60.0);
 	float tail = loose * smoothstep(0.55, 1.0, place);
 	ALBEDO = vec3(0.055, 0.045, 0.036);
 	METALLIC = 0.5;
 	ROUGHNESS = 0.4;
-	EMISSION = vec3(1.0, 0.56, 0.19) * (0.05 + line * lay) * (0.55 + 0.8 * taut + 0.7 * loose + 1.6 * tail) * (0.35 + near);
+	EMISSION = vec3(1.0, 0.47, 0.12) * (0.02 + line * lay) * (0.22 + 0.75 * taut * (1.0 - loose) + 0.16 * loose + 0.7 * tail) * (0.4 + near);
 }
