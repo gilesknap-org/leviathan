@@ -7,7 +7,7 @@ extends Staging
 const FAR_OUT := Vector3(-2850, 0, -930)
 ## The storyboard counts from the first picture. The parts' clock, and every time in here and in them, counts from the first
 ## one in the wheelhouse, so much later: _now() is that.
-const HEAD := 7.0
+const HEAD := LandingOutside.HEAD
 ## When each line is said.
 const CUES := {
 	&"land_02": 2.0, &"land_03": 3.2, &"land_01": 5.5, &"land_04": 12.5, &"land_05": 15.0, &"land_06": 18.5, &"land_07": 21.0, &"land_08": 28.5,
@@ -54,7 +54,7 @@ func _direct() -> void:
 	_storm.indoors(true)
 	_storm.environment.ambient_light_energy = 0.5
 	for voice: AudioStreamPlayer3D in _loops:
-		_sound.add(voice, 0.0, 12.0)
+		_sound.add(voice, 0.0, 15.5)
 	_outside.build(_helm, _sea)
 	_wreck.build(self, _helm, _beats)
 	_ashore.build(self, marlow())
@@ -64,9 +64,9 @@ func _direct() -> void:
 	_camera.near = 0.04
 	_camera.environment = _storm.environment
 	_sound.add(loop(&"radio_hiss", _helm.boat.find_child("radio", true, false), -6.0), 0.0, HelmSound.NEVER, true)
-	_sound.add(loop(&"sea", _helm.course, -4.0), 0.0, 9.0)
-	_sound.add(loop(&"grass_wind", _helm.course), -16.0, -1.0)
-	_sound.add(loop(&"waterfall_loop", _helm.course), -20.0, -8.0)
+	_sound.add(loop(&"sea", _helm.course, -4.0), 0.0, 12.5)
+	_sound.add(loop(&"grass_wind", _helm.course), -16.0, 2.0)
+	_sound.add(loop(&"waterfall_loop", _helm.course), -20.0, -4.0)
 	var engine := loop(&"boat_engine", _helm.boat)
 	_sound.add(engine, 0.0, -3.0, true)
 	act(HEAD + _beats.strike, func() -> void: if engine: engine.stop())

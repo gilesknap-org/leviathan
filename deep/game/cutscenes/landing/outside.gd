@@ -6,8 +6,10 @@ class_name LandingOutside extends Node3D
 const MARLOW: PackedScene = preload("res://models/setpieces/helmsman.glb")
 const CABIN := 1.8
 const HERE := "res://cutscenes/landing/"
+## How long A lasts. Everything after it, picture, voice and sound, counts from its end: this is the one place to change it.
+const HEAD := 7.0
 ## Screen seconds from the first picture.
-const SHOTS := {&"a": Vector2(0.0, 7.0), &"b": Vector2(30.5, 34.0), &"c": Vector2(41.8, 47.0), &"d": Vector2(56.5, 60.0)}
+const SHOTS := {&"a": Vector2(0.0, HEAD), &"b": Vector2(HEAD + 23.5, HEAD + 27.0), &"c": Vector2(HEAD + 34.8, HEAD + 40.0), &"d": Vector2(HEAD + 49.5, HEAD + 53.0)}
 ## Upright angle of view, in degrees.
 const LENS := {&"a": 37.0, &"b": 32.0, &"c": 34.0, &"d": 36.0}
 ## The lens stays this far over the water below it.

@@ -107,7 +107,7 @@ func _light(scene: Staging) -> void:
 	# Low, so that the dark outside can be seen: one tired bulb, the two sets, the gauges.
 	var bulb := scene.lamp(Vector3(0.0, 3.4, -1.85), Color("ffb066"), 0.5, 3.4, boat, true)
 	bulb.shadow_bias = 0.03
-	bulb.light_size = 0.03
+	bulb.shadow_blur = 1.6
 	_lamps.append([bulb, bulb.light_energy])
 	for spec: Array in [[Vector3(-0.31, 2.62, -2.5), "4dffa8", 0.05, 1.0], [Vector3(-0.8, 2.66, -2.6), "ffb45a", 0.25, 1.0],
 			[Vector3(0.62, 2.62, -2.88), "ffc98a", 0.3, 0.8], [Vector3(0.42, 3.36, -2.3), "ffbe80", 0.45, 1.6]]:
@@ -197,7 +197,7 @@ func _furnish() -> void:
 # ---- the way ------------------------------------------------------------
 
 ## The clock is nought at the first picture in here, and the cameras outside have been running for a while by then.
-const BEFORE := 7.5
+const BEFORE := LandingOutside.HEAD + 0.5
 
 func _place(t: float) -> Transform3D:
 	if t < float(beats.approach):
@@ -423,8 +423,9 @@ const TULLY_LOOK := [[0.0, 0.0, OUT], [3.0, 0.6, US], [5.5, 0.5, Vector3(-0.82, 
 const TULLY_STEP := [[0.0, 0.0, Vector3.ZERO], [33.0, 0.7, Vector3(0.04, 0.2, -0.03)], [33.6, 1.0, Vector3(0.32, 0.2, -0.16)], [44.0, 0.9, Vector3(0.04, 0.2, -0.03)], [44.8, 0.5, Vector3.ZERO]]
 const POINT := Vector2(35.2, 41.0)
 const POINT_OUT := 0.42
-## The claw goes a little under the lamp it means, in radians.
-const UNDER := 0.12
+## The claw ends a little under the lamp it means; its tip lies to the right of the joint that is aimed. In radians.
+const UNDER := 0.17
+const ASIDE := 0.13
 
 func _set_eye(t: float) -> void:
 	var look: Vector2 = track(GAZE, t)
@@ -455,7 +456,7 @@ func _set_tully(t: float) -> void:
 	if _aim.weight > 0.0:
 		var seat := boat.global_transform * eye
 		var way_ := (_jetty_lamp.global_position - seat.origin).normalized()
-		_aim.target = _aim.along(seat.origin, way_.rotated(seat.basis.x.normalized(), -UNDER))
+		_aim.target = _aim.along(seat.origin, way_.rotated(seat.basis.y.normalized(), ASIDE).rotated(seat.basis.x.normalized(), -UNDER))
 	# The arm goes out and stays out.
 	if t > POINT.x and t < POINT.y + 1.0:
 		if tully.player.current_animation != "point" and t < POINT.y:
