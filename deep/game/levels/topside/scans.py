@@ -68,9 +68,4 @@ def pieces(S):
         "crags_north": lambda: cliff(*layers, 30000, at=(98, 10, -47), yaw=-91, size=(34, 21), reach=20, foot=0.8, flip=True),
         # Over the yard
         "crags_yard": lambda: cliff(*layers, 30000, at=(33, 29, 15), yaw=-90, size=(48, 24), reach=22, foot=17.5),
-        # The path to the crater goes up under this one
-        "crags_gate": lambda: cliff(*coast, 12000, at=(-27, 52, 13), yaw=107, size=(16, 14), reach=16, foot=47.5, part=(.4, .8)),
-        # The bank over the south lawn, and the one behind the keeper's cottage
-        "crags_bank": lambda: cliff(*layers, 26000, at=(9, 37, 99), yaw=-160, size=(36, 20), reach=36, foot=26.0),
-        "crags_cottage": lambda: cliff(*coast, 20000, at=(61, 33.5, -87), yaw=-90, size=(28, 14), reach=24, foot=26.0, part=(.2, .8), flip=True),
     }
