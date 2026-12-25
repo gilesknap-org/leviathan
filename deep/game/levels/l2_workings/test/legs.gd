@@ -5,9 +5,12 @@ extends Bot
 ## Straight there, whatever the paths say: for the lift's platform and puzzle rooms, which have none.
 var straight := Vector3.INF
 var fumbles := 0
+## In a quiet room with the hands empty: what is only heard through the door is let be.
+var calm := false
 
 var _spot := Vector3.INF
 var _slow := 0.0
+var _lost := 0.0
 var _aside := Vector3.ZERO
 var _aside_left := 0.0
 var _jump_wait := 0.0
@@ -22,7 +25,9 @@ func _physics_process(delta: float) -> void:
 	var way := _way()
 	if way.length() < 0.6:
 		_slow = 0.0
+		_over_the_top(delta)
 		return
+	_lost = 0.0
 	if player.motor.on_ground and _jump_wait <= 0.0 and _gap(way):
 		tap("jump", 0.15)
 		_jump_wait = 0.8
@@ -39,6 +44,27 @@ func _physics_process(delta: float) -> void:
 		print("FOOT     held up at %s, going %s; steps aside" % [player.global_position.snapped(Vector3.ONE * 0.1), way.snapped(Vector3.ONE * 0.1)])
 		_aside = way.normalized().rotated(Vector3.UP, [PI * 0.5, -PI * 0.5, PI, PI * 0.75][fumbles % 4]) * 2.0
 		_aside_left = 0.7
+
+## In among crates, where the paths end short of the goal: a person jumps out over them.
+func _over_the_top(delta: float) -> void:
+	var to := (goal - player.global_position) * Vector3(1, 0, 1) if goal != Vector3.INF else Vector3.ZERO
+	_lost = _lost + delta if to.length() > 3.0 else 0.0
+	if _lost < 2.0:
+		return
+	_lost = 1.0
+	fumbles += 1
+	print("FOOT     no path on from %s; jumps out" % player.global_position.snapped(Vector3.ONE * 0.1))
+	_aside = to.normalized().rotated(Vector3.UP, [0.0, 0.8, -0.8, 1.6, -1.6][fumbles % 5]) * 2.0
+	_aside_left = 1.2
+	tap("jump", 0.15)
+	_jump_wait = 0.5
+
+func _choose(delta: float) -> void:
+	if calm:
+		for e: Enemy in _known.keys():
+			if not is_instance_valid(e) or not _known[e].get("clear", false):
+				_known.erase(e)
+	super(delta)
 
 ## Nothing underfoot a stride ahead, and the way goes on further off.
 func _gap(way: Vector3) -> bool:
