@@ -120,6 +120,8 @@ func _on_closed() -> void:
 	_open = null
 	layer = 10
 	if is_inside_tree():
+		if is_instance_valid(player):
+			player.back_at = Engine.get_physics_frames()
 		# A reload asked for from this screen keeps the old level frozen while it fades.
 		get_tree().paused = Game.is_busy()
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

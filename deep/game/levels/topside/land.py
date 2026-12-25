@@ -193,6 +193,22 @@ class Land:
 KEEP = HERE.parents[2] / "tools/world/.tools/build/topside/land.npz"
 
 
+def floor(L, x, z, y=None, far=1.2):
+    """Height of the rock itself at (x, z), which is a few decimetres rougher than Land.at: what small things are set down on."""
+    y = L.land.at(x, z) if y is None else y; h = 0.05
+    g, _ = L.sample((x, y - far, z), (2, int(2 * far / h) + 1, 2), h); c = g[0, :, 0]; hit = np.nonzero((c[:-1] >= 0) & (c[1:] < 0))[0]
+    if not len(hit):
+        return float(y)
+    i = min(hit, key=lambda k: abs(k * h - far)); return float(y - far + (i + c[i] / (c[i] - c[i + 1])) * h)
+
+
+def lie(L, x, z, d=0.25):
+    """That place, and how a flat thing lies there: a basis whose middle column stands off the rock."""
+    a, b = [np.array([2 * d if k == 0 else 0, floor(L, x + d * (k == 0), z + d * (k == 2)) - floor(L, x - d * (k == 0), z - d * (k == 2)), 2 * d if k == 2 else 0]) for k in (0, 2)]
+    a /= np.linalg.norm(a); up = np.cross(b, a); up /= np.linalg.norm(up)
+    return np.array([x, floor(L, x, z), z]), np.stack([a, up, np.cross(a, up)], 1)
+
+
 def load():
     """The finished ground, from the last run when nothing that shapes it has changed."""
     made = max((HERE / f).stat().st_mtime for f in ("land.py", "ground.npz"))
