@@ -882,7 +882,7 @@ func pipe_ends(it: Item) -> Array:
 			if not fans.has(v):
 				fans[v] = PackedInt32Array()
 			fans[v].append(t)
-	var out: Array = []
+	var discs: Array = []
 	for v: int in fans:
 		var list: PackedInt32Array = fans[v]
 		if list.size() < 6 or list.size() > 24:
@@ -900,8 +900,16 @@ func pipe_ends(it: Item) -> Array:
 				break
 			for k in 3:
 				r = maxf(r, c.distance_to(g.points[g.tris[t + k]]))
-		if not flat or r < 0.02:
-			continue
+		if flat and r >= 0.02:
+			discs.append([c, way, r])
+	# A sheet of many small squares, like the sea, is nothing but flat fans; asking each would take minutes
+	if discs.size() > 64:
+		return []
+	var out: Array = []
+	for disc: Array in discs:
+		var c: Vector3 = disc[0]
+		var way: Vector3 = disc[1]
+		var r: float = disc[2]
 		# The pipe goes on behind it, as wide as it is here, and nothing is in front
 		var ahead := -INF
 		var behind := INF
