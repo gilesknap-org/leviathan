@@ -254,7 +254,7 @@ func _walk(goal: Vector3, title: String, within := REACH) -> void:
 		if Vector2(gap.x, gap.z).length() < within and absf(gap.y) < 1.6 and _player.is_on_floor() and not _busy():
 			break
 		if trace and fmod(seconds, 4.0) < 1.0 / 60.0:
-			_say("   %s, %s" % [_state(), title])
+			_say("   %s, %s, goal %s, %s" % [_state(), title, _bot.goal.snapped(Vector3.ONE * 0.1), "in combat" if Game.in_combat() else "quiet"])
 		# A fight, but nobody in sight: go and look for them
 		alone = alone + 1.0 / 60.0 if Game.in_combat() and not is_instance_valid(_bot._target) else 0.0
 		_bot.goal = _nearest_foe(goal) if alone > 6.0 else goal

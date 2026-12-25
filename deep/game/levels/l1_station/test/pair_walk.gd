@@ -190,11 +190,8 @@ func _meet(what: String) -> void:
 
 ## Show each other a value; returns theirs.
 func _swap(what: String, mine: Variant) -> Variant:
-	var base := folder.path_join(("note_%d_%s" % [retries, what]).validate_filename().replace(" ", "_") + ".")
-	var file := FileAccess.open(base + "tmp%d" % int(host), FileAccess.WRITE)
-	file.store_var(mine)
-	file.close()
-	DirAccess.rename_absolute(base + "tmp%d" % int(host), base + str(int(host)))
+	_note(what, mine)
+	var base := _base(what)
 	var other := base + str(int(not host))
 	var from := Time.get_ticks_msec()
 	while not FileAccess.file_exists(other):
@@ -203,6 +200,21 @@ func _swap(what: String, mine: Variant) -> Variant:
 			return null
 		await _tick()
 	return FileAccess.open(other, FileAccess.READ).get_var()
+
+func _base(what: String) -> String:
+	return folder.path_join(("note_%d_%s" % [retries, what]).validate_filename().replace(" ", "_") + ".")
+
+## Say something without waiting for the answer.
+func _note(what: String, mine: Variant = true) -> void:
+	var base := _base(what)
+	var file := FileAccess.open(base + "tmp%d" % int(host), FileAccess.WRITE)
+	file.store_var(mine)
+	file.close()
+	DirAccess.rename_absolute(base + "tmp%d" % int(host), base + str(int(host)))
+
+## Whether the other one has said it.
+func _noted(what: String) -> bool:
+	return FileAccess.file_exists(_base(what) + str(int(not host)))
 
 func _digest() -> Dictionary:
 	var doors := {}
@@ -260,6 +272,16 @@ func _press_key(code: Key, on: bool) -> void:
 	event.keycode = code
 	event.pressed = on
 	Input.parse_input_event(event)
+
+## Look at the other one and tap; again if that missed.
+func _clip(tool: LineTool, line: CoopLine) -> bool:
+	for i in 4:
+		await _look_until(func() -> Vector3: return CoopLine.chest(_pal()), func() -> bool: return tool.target == _pal(), 3.0)
+		await _tap_key(KEY_C)
+		if await _until(line.strung, 2.0):
+			return true
+		_say("   the tap missed: in view %s, partner %.1f m off" % [tool.target, _pal().global_position.distance_to(_player.global_position)])
+	return false
 
 func _tap_key(code: Key) -> void:
 	_press_key(code, true)
@@ -339,6 +361,8 @@ func _both_jump_in(at: int) -> void:
 		for i in at:
 			if STEPS[i][1] == "puzzle":
 				Game.set_flag(StringName("puzzle_" + (_find(STEPS[i][3]) as PuzzleRoom).id))
+		if at > 17:
+			(_level.get_node(^"Play/PairTunnel") as PairTunnel).release.take(true, true)
 		await _jump_in(at)
 		# Come back here, with what they have now, and not to the beginning.
 		var near: Checkpoint
@@ -354,6 +378,11 @@ func _both_jump_in(at: int) -> void:
 			if STEPS[k][1] != "clear" and STEPS[k][2] != Vector3.INF:
 				_player.global_position = STEPS[k][2] + Vector3(0.8, 0.3, 0)
 				break
+	if at > 0 and not CoopLine.current:
+		# The Line comes from the jetty.
+		if host:
+			Game.set_flag(CoopTools.HAVE_LINE)
+		CoopTools.equip(_level)
 	for i in 60:
 		await get_tree().physics_frame
 	await _until(func() -> bool: return not Story.in_cutscene, 40.0)
@@ -371,6 +400,14 @@ func _both_jump_in(at: int) -> void:
 func _step(s: Array) -> void:
 	if s[1] == "leap":
 		await _line()
+	elif s[0] == "tunnel" and not Game.flag(PairTunnel.SOLVED):
+		await _wires()
+	elif s[0] == "tunnel breaker" and not Game.flag(PairValves.SOLVED):
+		await _plates()
+		await _step(s)
+	elif s[0] == "stairs one":
+		await _window_cleaner()
+		await super(s)
 	elif s[1] == "take" and not _find(s[3]):
 		return  # the other one has it, and so have both
 	elif s[1] in ["use", "take"] and not _my_turn():
@@ -449,9 +486,7 @@ func _line() -> void:
 			wet[0] += 1
 			_say("in the sea at %s, hanging %s, on the Line %s" % [_here(), tool.hanging, tool.on_line()]))
 	if holds:
-		await _look_until(func() -> Vector3: return CoopLine.chest(_pal()), func() -> bool: return tool.target == _pal(), 3.0)
-		await _tap_key(KEY_C)
-		_good(await _until(line.strung, 3.0), "one tap clips on")
+		_good(await _clip(tool, line), "one tap clips on")
 		await _tap_key(KEY_CTRL)
 		_good(await _until(func() -> bool: return tool.braced, 2.0), "and one braces")
 		await _meet("braced")
@@ -493,6 +528,315 @@ func _line() -> void:
 	_hands(true)
 	await _leap(Vector3(1.4 if holds else 2.8, 0, 71.6), Vector3(1.4 if holds else 2.8, 0, 65), "the step")
 	await _walk(Vector3(2, 0, 57), "the shore half")
+
+## The flooded tunnel: one at the socket keeps the Line tight, the other wades from shutter to shutter; then they change over.
+func _wires() -> void:
+	var room: PairTunnel = _level.get_node(^"Play/PairTunnel")
+	var first := _my_turn()
+	var shorts := [0]
+	var line := CoopLine.current
+	line.shorted.connect(func(_at: Vector3) -> void: shorts[0] += 1)
+	_good(is_instance_valid(room.hatch) and room.shutters.all(func(s: LiveShutter) -> bool: return s.t < 0.05), "the shutters are dead and the hatch is bolted")
+	await _walk(Vector3(-1.5, -4, -24.6) if first else Vector3(-3.0, -4, -25.6), "the socket", 0.5)
+	_hands(false)
+	await _meet("clip")
+	var tool := LineTool.of(_player)
+	if first:
+		_good(await _clip(tool, line), "clipped on")
+		await _plug(room.sockets[0])
+	await _meet("plugged")
+	if first:
+		await _mind_slack("through")
+		_good(await _until(func() -> bool: return room.sockets[1].user == 1 - Pair.slot_of(_player), 2.0), "the other is plugged in at the second socket")
+		await _tap_key(KEY_SPACE)
+		_good(await _until(func() -> bool: return room.sockets[0].user < 0, 2.0), "and this one lets go of the first")
+		await _wade([Vector3(5.6, -5.9, -29.6), Vector3(8.0, -6.5, -34.6), Vector3(6.9, -6.6, -40.0), Vector3(4.2, -6.6, -43.4), Vector3(1.0, -6.5, -46.6), room.place(2, Vector3(0.8, 0.1, -1.2)).origin])
+		_hands(false)
+		_good(await _press(room.release.use.use_point(), func() -> bool: return room.release.on, room.release.hold_time), "the release is in reach, from %s" % _here())
+		_note("released")
+	else:
+		await _wade([Vector3(5.6, -5.9, -29.6), Vector3(8.0, -6.5, -34.6), Vector3(6.9, -6.6, -40.0), room.place(1, Vector3(0.8, 0.1, -1.2)).origin])
+		await _plug(room.sockets[1])
+		_note("through")
+		await _mind_slack("released")
+		await _tap_key(KEY_SPACE)
+	_good(await _until(func() -> bool: return bool(Game.flag(PairTunnel.SOLVED)), 3.0), "the shutters are open for good; the Line touched the water %d times" % shorts[0])
+	await _look_until(func() -> Vector3: return _player.global_position + Vector3(0, 9, 1), func() -> bool: return tool.target == null, 1.0)
+	if first and line.strung():
+		await _tap_key(KEY_C)
+	_good(await _until(func() -> bool: return not line.strung(), 3.0), "the Line is put away")
+	_hands(true)
+	_good(await _until(func() -> bool: return room.shutters.all(func(s: LiveShutter) -> bool: return s.t > 0.95), 6.0), "all three stay up")
+	await _clear(Vector3(-2.6, -5.9, -48.7), _find("TunnelFight"), "tunnel")
+	_good(not is_instance_valid(room.hatch), "the hatch is open")
+
+## The valve room: one has wheels and today's crest, the other the cards; each knows only what its own machine shows there.
+func _plates() -> void:
+	var room: PairValves = _level.get_node(^"Play/PairValves")
+	var v := room.valves
+	var south := _my_turn()
+	_good(not room.breaker.ready_to_use(), "the breaker is locked")
+	await _walk(Vector3(-10, -4, -50), "the valve room", 0.5)
+	if south:
+		await _walk(Vector3(-10, -4, -46.4), "through the glass wall", 0.4)
+		await _walk(Vector3(-13, -4, -46.2), "the wheels", 0.5)
+	else:
+		await _walk(Vector3(-13.6, -4, -50.4), "the cards", 0.5)
+	_hands(false)
+	if not _good(await _ticks_until(func() -> bool: return v.sealed, 8.0), "the glass door shuts behind them, from %s" % _here()):
+		stuck += 1
+		return
+	await _meet("shut in")
+	# "Mine has a fish on it."
+	var crest: int = await _swap("crest", v._today if south else -1)
+	var open_these := []
+	for spokes in range(3, 8):
+		if not south and v._cards[crest] >> v._spokes.find(spokes) & 1:
+			open_these.append(spokes)
+	# "Then open the ones with three, five and six."
+	var told: Array = await _swap("spokes", open_these)
+	if south:
+		for i in ValveSet.WHEELS:
+			if v._spokes[i] in told:
+				var wheel := v._wheels[i]
+				await _walk(Vector3(wheel.global_position.x, -4, -45.9), "wheel %d" % i, 0.5)
+				_hands(false)
+				_good(await _press(wheel.use_point(), func() -> bool: return v.open_ >> i & 1 == 1, wheel.hold_time), "wheel %d with %d spokes turns, from %s" % [i, v._spokes[i], _here()])
+	_good(await _ticks_until(func() -> bool: return v.is_routed, 40.0), "the right wheels are open")
+	if south:
+		await _walk(Vector3(-15.1, -4, -46.2), "the needle", 0.5)
+		_hands(false)
+		_look(Vector3(-15.1, -2.2, -48))
+	else:
+		await _walk(Vector3(-18.2, -4, -50.0), "the main valve", 0.4)
+		_hands(false)
+		for i in 12:
+			if v.done:
+				break
+			var h: Handle = v._turns[0] if v.main < v._band else v._turns[1]
+			if absf(v.main - v._band) > 0.03:
+				await _look_until(h.use_point, func() -> bool: return _player.interact.target == h, 2.0)
+				var was := v.main
+				_good(await _press_long(h.use_point(), func() -> bool: return absf(v.main - v._band) < 0.02, 10.0), "%s: %.2f to %.2f of %.2f, from %s, in view %s" % [h.name, was, v.main, v._band, _here(), _player.interact.target])
+			_bot._key("use", false)
+			for k in 100:
+				await _tick()
+	_good(await _ticks_until(func() -> bool: return bool(Game.flag(PairValves.SOLVED)), 40.0), "the main has settled, at %.2f" % v.main)
+	_good(await _ticks_until(func() -> bool: return room.door.t >= 1.0 and v.water < 0.1, 10.0), "the glass door is open and the water gone")
+	_good(room.breaker.ready_to_use(), "the breaker is free")
+	_hands(true)
+
+## The upper shaft: one is the winch and calls nothing, the other is the jib and says how high.
+func _window_cleaner() -> void:
+	var room: PairShaft = _level.get_node(^"Play/PairShaft")
+	var line := CoopLine.current
+	var tool := LineTool.of(_player)
+	var above := _my_turn()
+	_good(not room.cradle.wanted, "the cradle is down")
+	await _walk(Vector3(-0.6, 0, -65.0) if above else Vector3(0.4, 0, -65.0), "the lip", 0.4)
+	_hands(false)
+	await _meet("lip")
+	if above:
+		if not _good(await _clip(tool, line), "clipped on at the lip"):
+			stuck += 1
+		await _tap_key(KEY_CTRL)
+		await _meet("firm")
+		await _meet("hanging")
+	else:
+		await _meet("firm")
+		await _off_the_edge(tool, Vector3(0.4, 0, -70))
+		await _meet("hanging")
+	for i in room.latches.size():
+		var l := room.latches[i]
+		if above:
+			await _reel_to(l.position.y - 1.25)
+			_note("height%d" % i)
+			_good(await _ticks_until(func() -> bool: return l.on, 60.0), "latch %d is thrown" % (i + 1))
+		else:
+			await _ticks_until(func() -> bool: return _noted("height%d" % i), 30.0)
+			_good(await _swing_to(l.use.use_point(), func() -> bool: return l.on, 45.0), "latch %d is in reach, last from %s" % [i + 1, _here()])
+		await _meet("latch%d" % i)
+	# Up again, and over to the cradle
+	if above:
+		await _reel_to(-4.5)
+	await _meet("up")
+	_good(await _ticks_until(func() -> bool: return room.cradle.is_open(), 12.0), "the cradle is up")
+	var on_deck := func(p: Node3D) -> bool: return p.global_position.z < room.HI.z + 0.2 and p.global_position.x < room.HI.x + 0.3 and absf(p.global_position.y - room.HI.y) < 0.4
+	if above:
+		_good(await _ticks_until(func() -> bool: return on_deck.call(_pal()) and _noted("landed"), 60.0), "the other is on the cradle, at %s" % _pal().global_position.snapped(Vector3.ONE * 0.1))
+		await _tap_key(KEY_CTRL)
+		await _meet("loose")
+		await _straight_to(Vector3(-1.4, 0, -65.2))
+		await _meet("firm there")
+		_look(Vector3(-2.4, 1.4, -71))
+		_bot._key("forward", true)
+		_good(await _ticks_until(func() -> bool: return tool.hanging or on_deck.call(_player), 5.0), "steps into nothing: hanging %s, %s" % [tool.hanging, _here()])
+		await _meet("below")
+		var time := 0.0
+		while time < 25.0 and not (_player.is_on_floor() and on_deck.call(_player)):
+			_look(Vector3(-2.4, -3.0, -74))
+			_bot._key("forward", true)
+			await _tick()
+			time += 1.0 / 60.0
+		_bot.release_all()
+		_good(on_deck.call(_player), "and so is this one, hauled up: %s" % _here())
+		await _meet("both")
+	else:
+		var swung := 0
+		while swung < 5 and not (on_deck.call(_player) and _player.is_on_floor()):
+			swung += 1
+			_say("   swing %d from %s" % [swung, _here()])
+			await _swing_over(func() -> bool: return _player.global_position.z < room.HI.z + 1.2 and _player.velocity.z < -1.5 and _player.global_position.x < room.HI.x, func() -> bool: return on_deck.call(_player) and _player.is_on_floor(), 16.0)
+		_good(on_deck.call(_player), "swung on to the cradle in %d goes: %s" % [swung, _here()])
+		_note("landed")
+		await _meet("loose")
+		await _straight_to(Vector3(-2.4, -4, -70.6))
+		# The jump let go of the Line.
+		_good(line.strung() or await _clip(tool, line), "clipped on again from the cradle")
+		await _tap_key(KEY_CTRL)
+		_good(await _ticks_until(func() -> bool: return tool.braced, 2.0), "and braces there")
+		await _meet("firm there")
+		await _meet("below")
+		_press_key(KEY_S, true)
+		_good(await _ticks_until(func() -> bool: return on_deck.call(_pal()) and _pal().motor.on_ground, 25.0), "hauled the other up to %s" % _pal().global_position.snapped(Vector3.ONE * 0.1))
+		_press_key(KEY_S, false)
+		await _tap_key(KEY_CTRL)
+		await _meet("both")
+	if above and line.strung():
+		await _look_until(func() -> Vector3: return _player.global_position + Vector3(3, 9, -3), func() -> bool: return tool.target == null, 1.5)
+		await _tap_key(KEY_C)
+	_good(await _until(func() -> bool: return not line.strung(), 3.0), "the Line is put away")
+	await _straight_to(Vector3(-4.4 if above else -3.4, -4, -73.0))
+	await _straight_to(Vector3(-7.4 if above else -6.4, -4, -73.0))
+	await _straight_to(Vector3(-9.6 if above else -8.8, -4, -72.8))
+	_hands(true)
+
+func _off_the_edge(tool: LineTool, toward: Vector3) -> void:
+	await _look_until(func() -> Vector3: return toward + Vector3.UP * 1.4, func() -> bool: return false, 0.5)
+	_bot._key("forward", true)
+	_good(await _ticks_until(func() -> bool: return tool.hanging, 5.0), "stepped off and hangs, at %s" % _here())
+	_bot._key("forward", false)
+
+## The winch: until the other one's feet are at this height.
+func _reel_to(y: float) -> void:
+	var time := 0.0
+	while time < 20.0:
+		var off := _pal().global_position.y - y
+		if absf(off) < 0.12:
+			break
+		_hold_key(KEY_W, off > 0.0)
+		_hold_key(KEY_S, off < 0.0)
+		await _tick()
+		time += 1.0 / 60.0
+	_hold_key(KEY_W, false)
+	_hold_key(KEY_S, false)
+
+## The jib: lean the way it swings, along the way to the thing, and take hold when it is near.
+func _swing_to(point: Vector3, done: Callable, longest: float) -> bool:
+	var time := 0.0
+	while not done.call():
+		if time > longest:
+			_bot.release_all()
+			return false
+		_look(point)
+		var to := point - _player.view.aim_origin()
+		var flat := Vector3(to.x, 0, to.z).normalized()
+		var v := _player.velocity.dot(flat)
+		_bot._key("forward", v > -0.05 or to.length() < 1.6)
+		_bot._key("back", v <= -0.05 and to.length() >= 1.6)
+		var thing := _player.interact.target
+		_bot._key("use", is_instance_valid(thing) and (thing.use_point() as Vector3).distance_to(point) < 0.6)
+		await _tick()
+		time += 1.0 / 60.0
+	_bot.release_all()
+	return true
+
+## Swing along -Z until it is the moment, and jump.
+func _swing_over(now: Callable, done: Callable, longest: float) -> void:
+	var time := 0.0
+	while time < longest and not done.call():
+		_look(_player.global_position + Vector3(0, 1.4, -8))
+		var v := _player.velocity.z
+		_bot._key("forward", v < 0.05)
+		_bot._key("back", v >= 0.05)
+		if now.call():
+			_say("   jumps at %s, %.1f m/s" % [_here(), _player.velocity.length()])
+			_bot._key("back", false)
+			_bot._key("forward", true)
+			_bot._key("jump", true)
+			for i in 6:
+				await _tick()
+			_bot._key("jump", false)
+			for i in 90:
+				await _tick()
+				time += 1.0 / 60.0
+				if done.call():
+					break
+			_say("   and is at %s" % _here())
+			break
+		await _tick()
+		time += 1.0 / 60.0
+	_bot.release_all()
+
+## Where the way finder knows no way: straight there.
+func _straight_to(to: Vector3) -> void:
+	_hands(false)
+	var time := 0.0
+	while time < 8.0 and Vector2(to.x - _player.global_position.x, to.z - _player.global_position.z).length() > 0.35:
+		_look(Vector3(to.x, _player.global_position.y + 1.5, to.z) + (to - _player.global_position) * Vector3(0.3, 0, 0.3))
+		_bot._key("forward", time > 0.5)
+		await _tick()
+		time += 1.0 / 60.0
+	_bot._key("forward", false)
+	if time >= 8.0:
+		_help(to, "straight on")
+
+## Nothing tells the way finder of the glass wall in the valve room: between its two halves lies the glass door.
+func _walk(goal: Vector3, title: String, within := REACH) -> void:
+	var here := _player.global_position
+	if _behind_glass(here) != _behind_glass(goal) and here.y < -2.0 and goal.y < -2.0:
+		var south := 1.0 if _behind_glass(goal) else -1.0
+		await super(Vector3(-10, -4, PairValves.WALL - south * 1.4), title, 0.4)
+		await super(Vector3(-10, -4, PairValves.WALL + south * 1.4), title, 0.4)
+	await super(goal, title, within)
+
+func _behind_glass(at: Vector3) -> bool:
+	return at.x > PairValves.LO.x and at.x < PairValves.HI.x and at.z > PairValves.WALL and at.z < PairValves.HI.z and at.y < -2.0 and at.y > PairValves.LO.y - 0.5
+
+func _plug(socket: PowerSocket) -> void:
+	_hands(false)
+	_good(await _press(socket._use.use_point(), func() -> bool: return socket.user == Pair.slot_of(_player), 0.0), "plugged in at %s, from %s" % [socket.name, _here()])
+
+func _wade(way: Array) -> void:
+	for at: Vector3 in way:
+		var room: PairTunnel = _level.get_node(^"Play/PairTunnel")
+		_say("   wading to %s from %s; shutters %s, alive '%s'" % [at.snapped(Vector3.ONE * 0.1), _here(), room.shutters.map(func(x: LiveShutter) -> float: return snappedf(x.t, 0.1)), CoopLine.current.energised()])
+		var stuck_was := stuck
+		await _walk(at, "wading", 0.7)
+		if stuck > stuck_was:
+			var l := CoopLine.current
+			_say("   Line %.1f out, %.1f used, tripped %.1f, alive '%s', bends %d" % [l.length, l.used, l.tripped, l.energised(), l.path.bends.size()])
+
+## At the socket: a little slack for the walker, and never enough to touch the water.
+func _mind_slack(until: String) -> void:
+	var time := 0.0
+	while not _noted(until) and time < 150.0:
+		var l := CoopLine.current
+		var spare := l.length - l.used
+		_hold_key(KEY_W, spare < 0.15)
+		_hold_key(KEY_S, spare > 0.35)
+		if fmod(time, 8.0) < 1.0 / 60.0:
+			_say("   Line %.1f out, %.1f used, tripped %.1f, alive '%s', bends %d, partner %s" % [l.length, l.used, l.tripped, l.energised(), l.path.bends.size(), _pal().global_position.snapped(Vector3.ONE * 0.1)])
+		await _tick()
+		time += 1.0 / 60.0
+	_hold_key(KEY_W, false)
+	_hold_key(KEY_S, false)
+
+var _held_keys := {}
+func _hold_key(code: Key, on: bool) -> void:
+	if _held_keys.get(code, false) != on:
+		_held_keys[code] = on
+		_press_key(code, on)
 
 func _look_until(at: Callable, done: Callable, longest: float) -> void:
 	var time := 0.0

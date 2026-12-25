@@ -1,0 +1,133 @@
+class_name PairTunnel extends Node3D
+# Live Wire in the service tunnel, for two (group coop_only): the shutters in its bulkheads are dead, and open only near a
+# suit at the far end of a live Line. One is plugged in and owns the slack; the other wades. Then they change over: the
+# second socket is past the second shutter, and what opens everything for good is past the third. Only then does the
+# tunnel's fight begin. Nothing hurts anybody before that. The course's room is levels/coop_test/room_3.gd.
+
+const SOLVED := &"l1_live"
+## Floor centre and yaw of the bulkheads, as in pair.py; -Z leads on.
+const BULKHEADS := [[Vector3(6.7, -6.26, -31.6), -29.0], [Vector3(5.8, -6.63, -41.5), 40.0], [Vector3(-0.9, -6.3, -47.9), 57.0]]
+## As the level has the water, and as two find it: a Line that ends at somebody's belt must hang clear of it.
+const DEEP := -4.95
+const LOW := -6.25
+## Where they come back to, short of the first shutter.
+const BACK := Vector3(4.2, -5.5, -28.0)
+const PAUSE := 1.5
+
+var sockets: Array[PowerSocket] = []
+var shutters: Array[LiveShutter] = []
+var release: Latch
+var hatch: Node3D
+var water: WaterVolume
+
+var _fight: EncounterZone
+var _kept: Checkpoint
+var _alone := 0.0
+
+func _ready() -> void:
+	sockets.append(_socket("Socket1", Vector3(-0.42, -2.7, -24.4), -90.0))
+	for i in BULKHEADS.size():
+		var s := LiveShutter.new()
+		s.name = "Shutter%d" % (i + 1)
+		s.size = Vector3(2.3, 2.7, 0.14)
+		s.crank_side = -1 if i < 2 else 0
+		s.open_for_good = SOLVED
+		s.transform = place(i, Vector3(0, 1.36, 0.27))
+		add_child(s)
+		shutters.append(s)
+	var far := place(1, Vector3(1.45, 1.3, -0.3))
+	sockets.append(_socket("Socket2", far.origin, BULKHEADS[1][1] + 180.0))
+	release = Latch.new()
+	release.name = "Release"
+	release.verb = "to open the shutters for good"
+	release.transform = place(2, Vector3(1.45, 1.2, -0.27)).rotated_local(Vector3.UP, PI)
+	add_child(release)
+	release.thrown.connect(_opened)
+	_hatch()
+	_drain.call_deferred()
+	_hold_the_fight.call_deferred()
+
+func _physics_process(delta: float) -> void:
+	# With nobody at the other end there is no other way through.
+	_alone = _alone + delta if Coop.active and Coop.host and not Coop.together() else 0.0
+	if _alone > CoopTale.ALONE and not release.on:
+		release.take(true, false)
+
+## A place in the space of one bulkhead.
+func place(which: int, at: Vector3) -> Transform3D:
+	return Transform3D(Basis(Vector3.UP, deg_to_rad(BULKHEADS[which][1])), BULKHEADS[which][0]) * Transform3D(Basis.IDENTITY, at)
+
+func _socket(id: String, at: Vector3, turn: float) -> PowerSocket:
+	var s := PowerSocket.new()
+	s.name = id
+	s.position = at
+	s.rotation_degrees.y = turn
+	add_child(s)
+	return s
+
+func _drain() -> void:
+	for sheet: Node3D in get_tree().get_nodes_in_group(&"water"):
+		if absf(sheet.global_position.y - DEEP) < 0.01:
+			sheet.global_position.y = LOW
+			if sheet is WaterVolume:
+				water = sheet
+				water.add_to_group(&"live_water")
+
+## The other way to the breaker, down the ladder from the safe room, is bolted from below until this is done.
+func _hatch() -> void:
+	hatch = Node3D.new()
+	hatch.name = "Hatch"
+	hatch.position = Vector3(-18, 0.0, -46)
+	add_child(hatch)
+	var steel := load("res://world/materials/grate.tres") as Material
+	Build.part(hatch, Build.block(Vector3(3.9, 0.06, 3.9), 0.01), steel, Vector3(0, -0.04, 0))
+	for x: float in [-1.0, 0.0, 1.0]:
+		Build.part(hatch, Build.block(Vector3(0.12, 0.1, 3.9), 0.01), Build.paint("4a5055", 0.7, 0.5), Vector3(x, -0.12, 0))
+	var body := StaticBody3D.new()
+	body.collision_layer = Layers.WORLD
+	body.collision_mask = 0
+	body.set_meta(&"surface", &"metal")
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(4, 0.2, 4)
+	shape.shape = box
+	body.add_child(shape)
+	body.position.y = -0.11
+	hatch.add_child(body)
+	var use := Interactable.new()
+	use.name = "Use"
+	use.needs_flag = SOLVED
+	use.locked_text = "Bolted from below"
+	use.position = Vector3(0, 0.1, -1.4)
+	hatch.add_child(use)
+
+func _hold_the_fight() -> void:
+	_fight = get_node_or_null(^"../TunnelFight") as EncounterZone
+	_kept = Checkpoint.new()
+	_kept.name = "Kept"
+	_kept.needs_flag = SOLVED
+	_kept.size = Vector3(0.1, 0.1, 0.1)
+	_kept.position = BACK + Vector3.UP * 20.0
+	var mark := Marker3D.new()
+	mark.position = Vector3.DOWN * 20.0
+	mark.rotation.y = deg_to_rad(-45.0)
+	_kept.add_child(mark)
+	add_child(_kept)
+	if not Game.flag(SOLVED) and _fight:
+		_fight.trigger = EncounterZone.Trigger.MANUAL
+	else:
+		hatch.queue_free()
+
+## Thrown just now, on either machine, or found so in a save.
+func _opened() -> void:
+	if is_instance_valid(hatch):
+		hatch.queue_free()
+	if Game.flag(SOLVED):
+		return
+	Game.set_flag(SOLVED)
+	if Coop.guest or not is_instance_valid(_fight):
+		return
+	# Kept before the fight, or a fall in it would cost the whole tunnel.
+	_kept.activate()
+	await get_tree().create_timer(PAUSE, false).timeout
+	_fight.start()
