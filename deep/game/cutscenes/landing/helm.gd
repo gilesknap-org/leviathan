@@ -14,7 +14,7 @@ const RIM := 0.3
 const GLASS := 1 << 17
 ## Where the hands like to be on the rim, in degrees round from starboard, and how far from it they let it carry them.
 const LIKES := [128.0, 52.0]
-const GIVES := 36.0
+const GIVES := 26.0
 ## From one gap between the spokes to the next.
 const SPOKES := 60.0
 const REGRIP := 0.46
@@ -106,8 +106,8 @@ func _light(scene: Staging) -> void:
 	bulb.shadow_bias = 0.03
 	bulb.light_size = 0.03
 	_lamps.append([bulb, bulb.light_energy])
-	for spec: Array in [[Vector3(-0.31, 2.62, -2.5), "4dffa8", 0.1, 1.0], [Vector3(-0.8, 2.66, -2.6), "ffb45a", 0.25, 1.0],
-			[Vector3(0.62, 2.62, -2.88), "ffc98a", 0.3, 0.8], [Vector3(0.42, 3.36, -2.3), "ffbe80", 0.3, 1.5]]:
+	for spec: Array in [[Vector3(-0.31, 2.62, -2.5), "4dffa8", 0.05, 1.0], [Vector3(-0.8, 2.66, -2.6), "ffb45a", 0.25, 1.0],
+			[Vector3(0.62, 2.62, -2.88), "ffc98a", 0.3, 0.8], [Vector3(0.42, 3.36, -2.3), "ffbe80", 0.45, 1.6]]:
 		var l := scene.lamp(spec[0], Color(spec[1] as String), spec[2], spec[3], boat)
 		_lamps.append([l, l.light_energy])
 	_chart_lamp = SpotLight3D.new()
@@ -149,6 +149,8 @@ func _furnish() -> void:
 	for x: float in [-0.12, 0.12]:
 		_box(FLAP + Vector3(x, -0.13, -0.08), Vector3(0.02, 0.02, 0.3), WorldMaterials.find("steel"), Vector3(42, 0, 0))
 	_kit("crate_wood_small", Vector3(TULLY_AT.x, 1.543, TULLY_AT.z), Vector3.ZERO, 0.79)
+	# A taller one beside it, to point from.
+	_kit("crate_wood_small", Vector3(TULLY_AT.x + 0.35, 1.543, TULLY_AT.z - 0.16)).scale = Vector3(0.79, 1.232, 0.79)
 	var player := _kit("tape_recorder", RECORDER, Vector3(0, 14, 0), 0.5)
 	player.name = "recorder"
 	mug.mesh = load(KIT % "mug")
@@ -245,6 +247,11 @@ func _plan_course() -> void:
 		speed += pull * TICK
 		turn += speed * TICK
 		_turns[i] = turn
+	# Behind the water on the glass she is put alongside. Her tilt goes over into the calmer one instead of jumping.
+	var there := ceili(float(beats.approach) / TICK)
+	var before := _rides[there - 1]
+	for i in range(there, mini(there + 24, _rides.size())):
+		_rides[i] = before.interpolate_with(_rides[i], smoothstep(0.0, 1.0, float(i - there + 1) / 24.0))
 
 func _sample(t: float) -> Array:
 	var f := clampf(t / TICK, 0.0, _turns.size() - 1.001)
@@ -437,7 +444,7 @@ const ON_CHART := Vector3(-0.09, 2.38, -2.4)
 const TULLY_LOOK := [[0.0, 0.0, OUT], [3.0, 0.6, US], [5.5, 0.5, Vector3(-0.82, 2.7, -2.9)], [8.6, 0.7, US], [10.0, 0.7, OUT], [13.9, 0.5, ON_CHART], [14.9, 0.6, US],
 	[17.0, 0.8, OUT], [19.6, 0.7, ON_CHART], [24.2, 0.7, US], [26.6, 0.8, OUT], [28.8, 0.7, ON_CHART], [31.2, 0.6, US], [33.4, 0.8, OUT],
 	[42.1, 0.5, US], [44.4, 0.8, OUT], [48.2, 0.5, US], [50.0, 0.6, OUT]]
-const TULLY_STEP := [[0.0, 0.0, Vector3.ZERO], [33.2, 1.6, Vector3(0.32, 0.2, -0.16)], [44.0, 1.2, Vector3.ZERO]]
+const TULLY_STEP := [[0.0, 0.0, Vector3.ZERO], [33.0, 0.7, Vector3(0.04, 0.2, -0.03)], [33.6, 1.0, Vector3(0.32, 0.2, -0.16)], [44.0, 0.9, Vector3(0.04, 0.2, -0.03)], [44.8, 0.5, Vector3.ZERO]]
 const POINT := Vector2(35.2, 41.0)
 const POINT_OUT := 0.42
 
@@ -451,7 +458,7 @@ func _set_eye(t: float) -> void:
 	place += Vector3(tilt.z * 0.22, breath * 0.007 - absf(tilt.z) * 0.03, -tilt.x * 0.16 + breath * 0.004) * still
 	var wander := Vector2(sin(t * 0.71) * 0.5 + sin(t * 1.9 + 1.0) * 0.16, sin(t * 0.53 + 1.0) * 0.4 + breath * 0.25 + sin(t * 2.3) * 0.1) * still
 	var turned := Basis.from_euler(Vector3(deg_to_rad(look.y + wander.y), deg_to_rad(look.x + wander.x), 0))
-	var upright := Basis.from_euler(Vector3(-tilt.x * 0.3, 0, -tilt.z * (0.45 if still == 1.0 else 0.9)))
+	var upright := Basis.from_euler(Vector3(-tilt.x * (0.5 if still == 1.0 else 0.8), 0, -tilt.z * (0.5 if still == 1.0 else 0.9)))
 	eye = Transform3D(upright * turned, place)
 	fov = Settings.vertical_fov()
 
@@ -459,7 +466,8 @@ func _set_tully(t: float) -> void:
 	tully.position = TULLY_AT + (track(TULLY_STEP, t) as Vector3)
 	var tilt := boat.rotation
 	var lean := smoothstep(34.8, 35.6, t) - smoothstep(41.0, 42.0, t)
-	tully.rotation = Vector3(-tilt.x * 0.55 + lean * 0.17, deg_to_rad(track(TULLY_TURN, t)), -tilt.z * 0.55)
+	# The arm stays on the lamp, whatever the bow does.
+	tully.rotation = Vector3(-tilt.x * lerpf(0.55, 1.0, lean) + lean * 0.17, deg_to_rad(track(TULLY_TURN, t)), -tilt.z * 0.55)
 	var head := tully.transform.affine_inverse() * (track(TULLY_LOOK, t) as Vector3) - Vector3(0, 1.0, 0)
 	var way := head.normalized()
 	_head.look = Vector2(clampf(atan2(-way.x, -way.z), -1.2, 1.2), clampf(asin(way.y), -0.6, 0.6))

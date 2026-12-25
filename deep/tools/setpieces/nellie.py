@@ -359,7 +359,8 @@ def build_cabin():
     for y in (.95, 1.85, 2.75):
         c.box(2 * WX - .12, .06, .07, 0, y, ROOF - .07, "cream", .01)
     c.tube([(-1.3, .5, ROOF - .06), (-1.3, 3.1, ROOF - .06), (-.8, 3.38, ROOF - .1)], .014, "steel", 6)
-    c.tube([(.9, .45, ROOF - .06), (.88, 2.0, ROOF - .055), (.9, 3.36, ROOF - .1), (1.0, 3.33, ROOF - .5)], .011, "black", 6)
+    c.tube([(.9, .45, ROOF - .06), (.88, 2.0, ROOF - .055), (.9, 3.36, ROOF - .1), (.9, 3.37, ROOF - .16)], .011, "black", 6)
+    c.box(.07, .05, .06, .9, 3.37, ROOF - .17, "steel")
     # console: a cabinet, a sloped panel and a flat top under the glass
     cy = 2.93
     c.box(2 * WX - .16, .56, .80, 0, cy, z + .40, "mint", .012)
