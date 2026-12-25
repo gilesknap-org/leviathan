@@ -35,7 +35,7 @@ func coop_told(what: StringName, value: Variant) -> void:
 			pilot.tap(id)
 	if value[6] > _seen:
 		_seen = value[6]
-		pilot._using = CoopWorld.node_at(value[7]) as Interactable
+		pilot._using = CoopWorld.node_at(value[7]) as Node3D
 		pilot._use_time = 0.0
 	elif value[6] == 0:
 		pilot._using = null

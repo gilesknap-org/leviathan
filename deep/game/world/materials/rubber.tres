@@ -1,17 +1,19 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_r02is"]
-[ext_resource type="Texture2D" path="res://world/textures/concrete/albedo.webp" id="2_5iodx"]
-[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_ada6k"]
-[ext_resource type="Texture2D" path="res://world/textures/concrete/nrh.webp" id="4_b6aac"]
+[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_5iodx"]
+[ext_resource type="Texture2D" path="res://world/textures/concrete/albedo.webp" id="2_ada6k"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_b6aac"]
+[ext_resource type="Texture2D" path="res://world/textures/concrete/nrh.webp" id="4_luwyy"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_wear/wear.webp" id="5_msa3o"]
 
 [resource]
 resource_name = "rubber"
 render_priority = 0
-shader = ExtResource("1_r02is")
-shader_parameter/albedo_map = ExtResource("2_5iodx")
-shader_parameter/nrh_map = ExtResource("4_b6aac")
-shader_parameter/noise = ExtResource("3_ada6k")
+shader = ExtResource("1_5iodx")
+shader_parameter/wear_map = ExtResource("5_msa3o")
+shader_parameter/albedo_map = ExtResource("2_ada6k")
+shader_parameter/nrh_map = ExtResource("4_luwyy")
+shader_parameter/noise = ExtResource("3_b6aac")
 shader_parameter/tint = Color(0.10980392, 0.11372549, 0.11764706, 1)
 shader_parameter/albedo_mix = null
 shader_parameter/scale = null

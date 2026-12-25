@@ -11,6 +11,8 @@ class_name Afloat extends RefCounted
 #   mended      true once nothing is left: from then on the test floating holds it to that
 #   shell       beginnings of names of meshes that are its floor and walls: Geo/Hall
 #   whole       nodes that are one thing, however many loose meshes they are made of: Play/Wheel
+#   grown       scattered pieces that grow out of a wall or roof as well as a floor: held where they are rooted, and nowhere else
+#   hangs       beginnings of names of meshes that hang on a thread of their own: a hold at the very top does, however long
 #   exceptions  held by nothing and right so: {name, at (or not), why}
 # How to work with it: docs/FLOATING.md.
 
@@ -19,7 +21,7 @@ const TOUCH := 0.02
 const SHELL: Array[String] = ["wall", "floor", "ceil", "corner", "corridor", "flight"]
 ## Kit pieces that are fixed to something: one honest contact anywhere will do. The rest have to stand.
 const FIXED: Array[String] = ["door", "ladder", "vent_grille", "lamp_caged", "lamp_tube", "lamp_emergency", "corridor_tube", "speaker", "clock", "sink", "breaker", "medicine",
-	"sign_", "poster_", "notice", "fan_", "switchboard", "pipe_", "tarp_hanging", "growth", "stalactite", "fungus_shelf", "pillar", "roots", "beam", "pale_", "rib_", "jetty", "station_block",
+	"sign_", "poster_", "notice", "fan_", "switchboard", "pipe_", "tarp_hanging", "growth", "stalactite", "fungus_shelf", "pillar", "roots", "set_roots", "thread_", "beam", "pale_", "rib_", "jetty", "station_block",
 	"radio_mast", "lift_", "pit_cage", "drift_chart", "pressed_plants", "jars_shelf", "stall_door", "amber", "pebbles", "duct", "window", "kelp", "strut", "pump_shaft"]
 ## Kit pieces that go from one place to another and need holding at both ends.
 const LONG: Array[String] = ["duct", "pipe_straight", "pipe_long", "catwalk", "bridge", "rope_ladder", "beam", "jetty_deck"]
@@ -48,8 +50,9 @@ class Item:
 	var name := ""
 	var node: Node3D
 	var parts: Array = []           # [Geom, Transform3D]
-	var rule := &"stand"            # ground, stand, fixed, line
+	var rule := &"stand"            # ground, stand, fixed, line, grown
 	var long := false
+	var hangs := false
 	var small := false              # belongs to a scatter
 	var index := 0
 	var body: RID
@@ -76,6 +79,8 @@ var _geoms := {}
 var _split := {}
 var _models := {}
 var _lines := RegEx.create_from_string(LINES)
+## A kit mesh that was saved with the level has no file to be named by; its node is Kit_string_lights_47.
+var _node_piece := RegEx.create_from_string("^(?:Kit|Scatter)_(.+)_[0-9]+$")
 ## The rock alone, seen from the outside only: what is behind it is out of sight.
 var _front: RID
 var _front_bodies: Array[RID] = []
@@ -238,7 +243,7 @@ func _collect_multi(node: MultiMeshInstance3D) -> void:
 	if not mm or not mm.mesh or not _solid_look(node, mm.mesh):
 		return
 	var from_kit := mm.mesh.resource_path.get_file().get_basename()
-	var piece := from_kit if from_kit else String(node.name)
+	var piece := from_kit if from_kit else _node_piece.sub(node.name, "$1")
 	var n := mm.visible_instance_count if mm.visible_instance_count >= 0 else mm.instance_count
 	# Grass and the like: too many to look at each, and nobody would see one. A sample tells whether the lot sits right.
 	var stride := maxi(1, n / 1500)
@@ -270,6 +275,8 @@ func _kit_rule(it: Item, piece: String) -> void:
 		it.rule = &"fixed"
 	elif STRUNG.any(starts):
 		it.rule = &"line"
+	if _own.get("grown", []).has(plain):
+		it.rule = &"grown"
 	it.long = LONG.any(starts) or it.rule == &"line"
 
 func _collect_mesh(node: MeshInstance3D) -> void:
@@ -313,6 +320,7 @@ func _collect_mesh(node: MeshInstance3D) -> void:
 		if SHELLS.any(func(s: String) -> bool: return s in path) or _own.get("shell", []).any(func(s: String) -> bool: return path.begins_with(s)):
 			it.rule = &"ground"
 		it.long = not String(node.name).begins_with("Holds")
+		it.hangs = _own.get("hangs", []).any(func(s: String) -> bool: return path.begins_with(s))
 		it.parts.append([pieces[i], node.global_transform])
 		_add(it)
 
@@ -583,9 +591,33 @@ func _holds(it: Item) -> bool:
 	if it.rule == &"stand" and not _stands(it, at):
 		it.why = "tips"
 		return false
-	if it.long and not _spans(it, at):
+	if it.rule == &"grown" and not _is_rooted(it, at):
+		it.why = "air"
+		it.note = "touches something, but not where it is rooted"
+		return false
+	if it.long and not (it.hangs and _hangs(it, at)) and not _spans(it, at):
 		return false
 	return true
+
+## A plant is held at its foot, which is where its own origin is; a leaf against a wall holds nothing.
+func _is_rooted(it: Item, at: PackedVector3Array) -> bool:
+	var foot: Vector3 = (it.parts[0][1] as Transform3D).origin
+	var near := maxf(0.12, 0.2 * it.box.size.length())
+	for p in at:
+		if p.distance_to(foot) < near:
+			return true
+	return false
+
+## Held in the top tenth of it, or its top is gone into the rock.
+func _hangs(it: Item, at: PackedVector3Array) -> bool:
+	for p in at:
+		if p.y > it.box.end.y - maxf(0.1, it.box.size.y * 0.1):
+			return true
+	var top := Vector3(0, -INF, 0)
+	for p in (it.parts[0][0] as Geom).points:
+		var w: Vector3 = it.parts[0][1] * p
+		top = w if w.y > top.y else top
+	return _buried(it.index, top)
 
 ## Its weight is over what it stands on, give or take a little.
 func _stands(it: Item, at: PackedVector3Array) -> bool:
@@ -618,7 +650,8 @@ func _spans(it: Item, at: PackedVector3Array) -> bool:
 		it.why = "end"
 		return false
 	var thick := thickness(g, xf, length)
-	var limit := carries(thick)
+	# A pole that stands, or hangs, straight carries itself twice as far as one that lies
+	var limit := carries(thick) * (2.0 if size.y > length * 0.97 else 1.0)
 	var far := _reach(_points(g, xf), at)
 	if far.dist > limit:
 		# What has gone into the rock needs no holding
@@ -754,7 +787,7 @@ func _is_afloat(it: Item) -> bool:
 ## Something to be seen of which next to nothing shows.
 func _sunk(i: int) -> void:
 	var it := items[i]
-	if it.small or it.rule != &"stand" or not it.held or it.touching.is_empty():
+	if it.small or it.rule != &"stand" or not it.held or it.touching.is_empty() or _is_afloat(it):
 		return
 	var over := 0
 	var all := 0

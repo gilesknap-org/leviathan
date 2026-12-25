@@ -3,6 +3,8 @@ class_name GardenShy extends Interactable
 
 var kind := "bloom_a"
 var size := 1.0
+## Which way is up where it grows, for whoever sets it down.
+var ground := Vector3.UP
 var _mesh: MeshInstance3D
 var _shut := 0.0
 var _afraid := 0.0
@@ -13,6 +15,10 @@ func _ready() -> void:
 	super()
 	verb = "Touch"
 	_mesh = GardenLife.mesh_of(kind)
+	# The low ones lie as the ground does, the others stand up from it; all go a little way into it
+	var up := basis.inverse() * Vector3.UP.slerp(ground, 0.9 if kind == "star" else 0.3)
+	_mesh.basis = Basis(Quaternion(Vector3.UP, up))
+	_mesh.position.y = -0.05 * size
 	_mesh.scale = Vector3.ONE * size
 	add_child(_mesh)
 	var p := Marker3D.new()

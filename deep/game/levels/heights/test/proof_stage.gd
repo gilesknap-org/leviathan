@@ -450,3 +450,135 @@ func _runs(level: Level, runs: Array) -> void:
 				break
 		if ok:
 			print("PROOF held %s: PASSED in %.1f s, from %s to %s" % [run[0], time, from.snapped(Vector3.ONE * 0.1), p.global_position.snapped(Vector3.ONE * 0.1)])
+
+# ---- can anybody be trapped in the lake? ---------------------------------
+
+## Where a strict walk stuck once, and round it: the swans' track, the bank by the jetty and the tower, the tunnel's mouth.
+const LAKE := [Vector3(-18.2, -1.55, 24.0), Vector3(-20.4, -1.55, 25.6), Vector3(-17.0, -1.55, 19.6), Vector3(-15.0, -1.1, 15.2),
+	Vector3(-19.0, -1.1, 14.2), Vector3(-26.0, -1.4, 15.0), Vector3(-15.6, -1.2, 26.0), Vector3(-23.2, -1.55, 28.0), Vector3(-22.6, -1.55, 22.0)]
+
+func _escape0(level: Level) -> void:
+	await _escape(level, LAKE.slice(0, 3))
+
+func _escape1(level: Level) -> void:
+	await _escape(level, LAKE.slice(3, 6))
+
+func _escape2(level: Level) -> void:
+	await _escape(level, LAKE.slice(6))
+
+func _hold(key: Key, on: bool) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = key
+	event.keycode = key
+	event.pressed = on
+	Input.parse_input_event(event)
+
+## Out: standing on the promenade, the beach's top or the jetty.
+func _on_land(p: Player) -> bool:
+	return p.is_on_floor() and p.global_position.y > -0.35 and p.global_position.z < 18.0
+
+## Real keys held down, forward and a jump every 0.8 s. `to` is a heading, or with `aim` a spot to keep facing. Returns [seconds to dry land or INF, furthest from the start].
+func _try(p: Player, from: Vector3, to: Vector3, aim: bool, jump: bool, limit: float) -> Array:
+	p.global_position = from
+	p.velocity = Vector3.ZERO
+	p.reset_physics_interpolation()
+	for i in 20:
+		await get_tree().physics_frame
+	var start := p.global_position
+	var far := 0.0
+	var out := INF
+	_hold(KEY_W, true)
+	for i in int(limit * 60.0):
+		var dir := (to - p.global_position) if aim else to
+		p.view.set_facing(atan2(-dir.x, -dir.z), 0.0)
+		if jump and i % 48 == 0:
+			_hold(KEY_SPACE, true)
+		if jump and i % 48 == 20:
+			_hold(KEY_SPACE, false)
+		await get_tree().physics_frame
+		far = maxf(far, start.distance_to(p.global_position))
+		if _on_land(p):
+			out = i / 60.0
+			break
+	_hold(KEY_W, false)
+	_hold(KEY_SPACE, false)
+	return [out, far]
+
+func _escape(level: Level, spots: Array) -> void:
+	var p := level.player
+	for at: Vector3 in spots:
+		var land := 0
+		var loose := 0
+		var worst := 0.0
+		var row := []
+		for d in 16:
+			var got: Array = await _try(p, at, Vector3.FORWARD.rotated(Vector3.UP, d * TAU / 16.0), false, true, 12.0)
+			land += int(got[0] < INF)
+			loose += int(got[1] > 4.0)
+			worst = maxf(worst, got[0] if got[0] < INF else 0.0)
+			row.append("%s%.0f" % ["*" if got[0] < INF else "", got[0] if got[0] < INF else got[1]])
+		print("PROOF escape %s, one heading for 12 s: %d of 16 on land (slowest %.1f s), %d of 16 more than 4 m away. Each: *seconds to land, or metres got: %s" % [at, land, worst, loose, " ".join(row)])
+		for goal: Array in [["beach", Vector3(-6, 0, 8)], ["jetty", Vector3(-12, 0, 15.5)], ["bank straight ahead", Vector3(at.x, 0, 8)]]:
+			for jump: bool in [true, false]:
+				var got: Array = await _try(p, at, goal[1], true, jump, 30.0)
+				print("PROOF escape %s facing the %s, %s: %s" % [at, goal[0], "forward and jump" if jump else "forward only", "on land in %.1f s" % got[0] if got[0] < INF else "NOT in 30 s, got %.1f m, at %s" % [got[1], p.global_position.snapped(Vector3.ONE * 0.1)]])
+
+## The same with the Tunnel of Love's stalker roused and after the player; and what becomes of one who only stands there.
+func _love(level: Level) -> void:
+	var p := level.player
+	var zone := level.get_node("Play/FightLove") as EncounterZone
+	for at: Vector3 in [LAKE[0], LAKE[1], LAKE[7]]:
+		var land := 0
+		var fighting := 0
+		var row := []
+		for d in 16:
+			await _rouse(p, zone)
+			fighting += int(zone.running)
+			var got: Array = await _try(p, at, Vector3.FORWARD.rotated(Vector3.UP, d * TAU / 16.0), false, true, 8.0)
+			land += int(got[0] < INF)
+			row.append("%s%.0f" % ["*" if got[0] < INF else "", got[0] if got[0] < INF else got[1]])
+		print("PROOF love %s, stalker after them (%d of 16 with the fight on), one heading for 8 s: %d of 16 on land: %s" % [at, fighting, land, " ".join(row)])
+		for goal: Array in [["beach", Vector3(-6, 0, 8)], ["jetty", Vector3(-12, 0, 15.5)], ["bank straight ahead", Vector3(at.x, 0, 8)]]:
+			await _rouse(p, zone)
+			var got: Array = await _try(p, at, goal[1], true, true, 30.0)
+			print("PROOF love %s facing the %s: %s, fight on %s, %s" % [at, goal[0], "on land in %.1f s" % got[0] if got[0] < INF else "NOT in 30 s, at %s" % p.global_position, zone.running, _who()])
+
+func _stand(level: Level) -> void:
+	var p := level.player
+	var zone := level.get_node("Play/FightLove") as EncounterZone
+	await _rouse(p, zone)
+	p.global_position = LAKE[0]
+	for i in 60 * 150:
+		await get_tree().physics_frame
+		if i % 600 == 0:
+			print("PROOF stand %3d s: player %s, fight on %s, in combat %s, %s" % [i / 60, p.global_position.snapped(Vector3.ONE * 0.1), zone.running, Game.in_combat(), _who()])
+
+func _rouse(p: Player, zone: EncounterZone) -> void:
+	p.global_position = Vector3(-26.5, -1.5, 33.0)
+	p.velocity = Vector3.ZERO
+	for i in 30:
+		await get_tree().physics_frame
+	for e: Enemy in get_tree().get_nodes_in_group(&"enemy"):
+		if zone.is_ancestor_of(e) or e.id == &"stalker" and e.global_position.distance_to(p.global_position) < 30.0:
+			zone._point_at_player(e, 0.0)
+	await get_tree().physics_frame
+
+func _who() -> String:
+	var out := PackedStringArray()
+	for e: Enemy in get_tree().get_nodes_in_group(&"enemy"):
+		if e.alive and e.global_position.distance_to(Game.level.player.global_position) < 45.0 and e.id == &"stalker":
+			out.append("%s %s %.1f m off, hunting %s" % [e.id, e.global_position.snapped(Vector3.ONE * 0.1), e.global_position.distance_to(Game.level.player.global_position), e.is_hunting()])
+	return ", ".join(out)
+
+## The jamb of the tunnel's south gate, where a strict walk stuck once.
+func _jamb(level: Level) -> void:
+	_plan(level, Vector3(-27, -0.9, 36), Vector3(-21, -0.9, 43))
+	await _escape(level, [Vector3(-23.41, -1.55, 38.32)])
+	await _runs(level, [["in by the south gate from the jamb, straight at the next point", Vector3(-23.41, -1.55, 38.32), [[Vector3(-24.6, -1.4, 39.6), "fp"]]],
+		["in by the south gate from the jamb, to the island", Vector3(-23.41, -1.55, 38.32), [[Vector3(-23.4, -1.5, 40.3), "f"], [Vector3(-26.2, -1.5, 40.2), "f"], [Vector3(-26.2, 0.2, 36.2), "fj"]]]])
+
+## The arcade floor where a strict walk stuck once: how far one gets from it, each way.
+func _arcade(level: Level) -> void:
+	_plan(level, Vector3(11.5, 1.1, 29.5), Vector3(20, 1.1, 37))
+	await _escape(level, [Vector3(14.7, 0.65, 32.56), Vector3(14.3, 0.8, 34.6), Vector3(12.6, 0.65, 31.0)])
+	await _runs(level, [["arcade, from where the bot stuck to the token, forward only", Vector3(14.7, 0.65, 32.56), [[Vector3(14.3, 0.7, 34.7), "f"], [Vector3(15.6, 0.7, 36.5), "f"], [Vector3(17.2, 0.7, 38.5), "f"], [Vector3(20.0, 0.7, 39.4), "f"]]]])

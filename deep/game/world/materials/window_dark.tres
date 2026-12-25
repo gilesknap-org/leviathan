@@ -1,17 +1,19 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_qmga4"]
-[ext_resource type="Texture2D" path="res://world/textures/concrete/albedo.webp" id="2_uyvc6"]
-[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_ppkxd"]
-[ext_resource type="Texture2D" path="res://world/textures/concrete/nrh.webp" id="4_pvqkr"]
+[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_uyvc6"]
+[ext_resource type="Texture2D" path="res://world/textures/concrete/albedo.webp" id="2_ppkxd"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_pvqkr"]
+[ext_resource type="Texture2D" path="res://world/textures/concrete/nrh.webp" id="4_lket1"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_wear/wear.webp" id="5_kh02v"]
 
 [resource]
 resource_name = "window_dark"
 render_priority = 0
-shader = ExtResource("1_qmga4")
-shader_parameter/albedo_map = ExtResource("2_uyvc6")
-shader_parameter/nrh_map = ExtResource("4_pvqkr")
-shader_parameter/noise = ExtResource("3_ppkxd")
+shader = ExtResource("1_uyvc6")
+shader_parameter/wear_map = ExtResource("5_kh02v")
+shader_parameter/albedo_map = ExtResource("2_ppkxd")
+shader_parameter/nrh_map = ExtResource("4_lket1")
+shader_parameter/noise = ExtResource("3_pvqkr")
 shader_parameter/tint = Color(0.047058824, 0.06666667, 0.078431375, 1)
 shader_parameter/albedo_mix = null
 shader_parameter/scale = null

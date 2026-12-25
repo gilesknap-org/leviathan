@@ -60,6 +60,9 @@ Notes run out as bright rings through ground and plants. Cuts are scorched and r
 - Nobody is hurt by falling: in the hollow the air bears you up, and there is a way back on foot from its floor.
 - The strider sets off when somebody has stood on its back for a second and a half, waits at either end, and comes back for whoever is at the other one.
 - For two players: every way is wide enough for two, nothing divides them, the strider's back is 6 m across.
+- Nothing hangs in the air (`docs/FLOATING.md`). Lamps hang on threads, and every thread goes up to the roof above itself (`gdress.bunch`); a flower's head sits on its stalk; a plant with several stems
+  has them reach well below its origin, for slopes. In `afloat.json`, `grown` names the plants that grow out of walls and roofs: they are held at the foot. The picnic basket does hang, a hand's breadth
+  off the ground, on Olwen's rope. Fish swim.
 
 ## The three cuts
 

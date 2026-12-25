@@ -2,11 +2,11 @@ extends SceneTree
 # Plays the co-op game with two real processes joined over localhost, through a line that can be
 # made slow and lossy, and checks that both agree.
 #   GODOT=... deep/tools/run.sh headless --script res://coop/tests/pair.gd -- [delay=40] [loss=2] [only=move,doors]
-#   ... -- level=l2_workings      a level of the game instead: every switch, door and lift, and some fights
+#   ... -- level=l2_workings      a level of the game instead: every switch, door, lift and ladder, and some fights
 # delay is milliseconds each way; loss is per cent of packets, each way.
 
 const PairLine := preload("res://coop/tests/pair_line.gd")
-const PLAN: Array[String] = ["join", "move", "doors", "things", "fight", "down", "both_down", "next", "rejoin", "alone"]
+const PLAN: Array[String] = ["join", "move", "ladder", "doors", "things", "fight", "down", "both_down", "next", "rejoin", "alone"]
 ## Played only when asked for, as it leaves the two at odds.
 const EXTRA: Array[String] = ["hostile"]
 

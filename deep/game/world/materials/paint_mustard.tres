@@ -1,17 +1,19 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_vdhi3"]
-[ext_resource type="Texture2D" path="res://world/textures/paint/albedo.webp" id="2_7jde0"]
-[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_5n5tb"]
-[ext_resource type="Texture2D" path="res://world/textures/paint/nrh.webp" id="4_n2ws8"]
+[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_7jde0"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_enamel/albedo.webp" id="2_5n5tb"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_n2ws8"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_enamel/nrh.webp" id="4_ya54n"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_wear/wear.webp" id="5_05ni3"]
 
 [resource]
 resource_name = "paint_mustard"
 render_priority = 0
-shader = ExtResource("1_vdhi3")
-shader_parameter/albedo_map = ExtResource("2_7jde0")
-shader_parameter/nrh_map = ExtResource("4_n2ws8")
-shader_parameter/noise = ExtResource("3_5n5tb")
+shader = ExtResource("1_7jde0")
+shader_parameter/wear_map = ExtResource("5_05ni3")
+shader_parameter/albedo_map = ExtResource("2_5n5tb")
+shader_parameter/nrh_map = ExtResource("4_ya54n")
+shader_parameter/noise = ExtResource("3_n2ws8")
 shader_parameter/tint = Color(0.6901961, 0.47843137, 0.14901961, 1)
 shader_parameter/albedo_mix = null
 shader_parameter/scale = null

@@ -15,6 +15,8 @@ signal arrived(at_far: bool)
 const PROPS := "res://levels/garden/props/"
 const BODY := "res://levels/garden/creatures/strider.glb"
 const SCALE := 4.0
+## Its back under each plant that rides on it, measured on the model: how high, and which way it leans (x, z).
+const SEATS: Array[Vector3] = [Vector3(0.21, 0.77, 0.19), Vector3(0.24, -0.8, 0.33), Vector3(0.28, 1.31, 0.38), Vector3(0.29, -0.99, 0.46), Vector3(0.29, 1.19, 0.21), Vector3(0.29, -1.39, 0.19), Vector3(0.31, 1.37, 0.0), Vector3(0.3, -1.34, 0.12), Vector3(0.3, 1.29, -0.15), Vector3(0.29, -1.44, -0.28), Vector3(0.28, 1.1, -0.43), Vector3(0.29, -1.15, -0.42), Vector3(0.22, 0.85, -0.41), Vector3(0.23, -0.87, -0.27)]
 const LEGS: Array[String] = ["f_l", "f_r", "b_l", "b_r"]
 const NECK: Array[StringName] = [&"neck1", &"neck2", &"neck3", &"neck4", &"neck5"]
 const LAMP := Vector3(0, 6.6, -8.3)
@@ -113,8 +115,11 @@ func _dress() -> void:
 	for i in 14:
 		var a := (0.29 + 0.42 * (i / 2) / 6.0) * PI * (1.0 if i % 2 else -1.0) + dice.randf_range(-0.05, 0.05)
 		var plant := _part(["bloom_a", "fern", "star", "bloom_b", "fern", "beads", "bloom_c"][(i * 3) % 7])
-		plant.position = Vector3(sin(a) * 2.75, 0.18, -cos(a) * 3.15)
+		var seat := SEATS[i]
+		plant.position = Vector3(sin(a) * 2.75, seat.x - 0.02, -cos(a) * 3.15)
 		plant.rotation = Vector3(0, dice.randf() * TAU, -sin(a) * 0.25)
+		if plant.name in [&"star", &"beads"]:		# what lies flat has to lie as the back does
+			plant.basis = Basis(Quaternion(Vector3.UP, Vector3(seat.y, 1.0, seat.z).normalized())) * Basis(Vector3.UP, plant.rotation.y)
 		plant.scale = Vector3.ONE * dice.randf_range(0.28, 0.46)
 		_look.add_child(plant)
 
