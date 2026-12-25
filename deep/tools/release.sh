@@ -45,6 +45,8 @@ mkdir "$linux" "$windows"
 say "importing $version"
 "$here/run.sh" import > "$out/import.log" 2>&1 || die "import, see $out/import.log"
 
+python3 "$here/release/missing.py" "$GAME" || die "the files above are not in $commit"
+
 # ---- both builds ----
 build() { # preset, file, log
 	say "building for $1"
