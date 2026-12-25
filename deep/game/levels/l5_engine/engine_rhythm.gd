@@ -38,7 +38,7 @@ func _ready() -> void:
 		_glow.append(m)
 		_lamps.append(Build.part(self, Build.ball(Vector3.ONE * 0.17, 12), m, Vector3(cos(a) * 2.85, -0.1, -sin(a) * 2.85)))
 	_touch = Interactable.new()
-	_touch.verb = "Strike the iron"
+	_touch.verb = "Strike the collar"
 	_touch.enabled = false
 	_touch.extra_reach = 1.2
 	add_child(_touch)

@@ -70,12 +70,11 @@ def rise():
 
 
 def goodbye():
-    """THANK YOU, as she says it: the notes of EngineVoice.PHRASES.thank_you, very low and slow, by something with no words."""
-    import re
-    steps = [int(v) for v in re.search(r"thank_you = \[([0-9, ]+)\]", (Path(__file__).parent / "engine_voice.gd").read_text()).group(1).split(",")]; hz = [73.42 * 2 ** (n / 12) for n in (0, 3, 5, 7, 10)]
+    """THANK YOU, as she says it: A, F sharp, high D (puzzles/phrases.json), very low and slow, by something with no words. The F sharp is the note nobody had."""
+    steps, hz = (0, 1, 2), [73.42 * 2 ** (n / 12) for n in (7, 4, 12)]
     parts, at = [], 0.0
     for k, n in enumerate(steps):
-        d = 4.6 if k == len(steps) - 1 else 2.3; parts.append((at, hz[n] * 0.97, hz[n], d)); at += d * 0.86
+        d = 6.4 if k == len(steps) - 1 else 2.9; parts.append((at, hz[n] * 0.97, hz[n], d)); at += d * 0.86
     x = np.zeros(int(SR * (at + 1.5)))
     for at, f0, f1, d in parts:
         s = t(d); f = np.interp(s, (0, d * 0.35, d), (f0 * 0.97, f1, f1 * 0.985)); ph = 2 * np.pi * np.cumsum(f * (1 + 0.006 * np.sin(2 * np.pi * 4.3 * s) * np.minimum(1, s))) / SR
