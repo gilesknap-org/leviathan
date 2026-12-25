@@ -15,7 +15,8 @@ var lean := Vector3.ZERO
 var stick := Vector2.ZERO
 var _tap := {}
 var _hold := {}
-var _using: Interactable
+## An Interactable, or a Ladder, which is used like one.
+var _using: Node3D
 var _use_time := 0.0
 var _gripping: Handle
 var _keys := {}
@@ -69,7 +70,7 @@ func _physics_process(delta: float) -> void:
 		_press(down, fresh, push)
 
 ## Whether the game shows this player the prompt for `thing` and would give it to them now.
-func offered(thing: Interactable) -> bool:
+func offered(thing: Node3D) -> bool:
 	if m:
 		return player.interact._look() == thing and "{interact}" in thing.prompt(player)
 	return player.interact.target == thing and player.interact.busy()
@@ -129,7 +130,7 @@ func hold(action: StringName, on := true) -> void:
 	else:
 		_hold.erase(action)
 
-func use(thing: Interactable) -> void:
+func use(thing: Node3D) -> void:
 	used[CoopWorld.path_of(thing)] = used.get(CoopWorld.path_of(thing), 0) + 1
 	_using = thing
 	_use_time = 0.0
