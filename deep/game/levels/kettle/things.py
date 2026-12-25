@@ -115,20 +115,6 @@ def bell():
     return m
 
 
-def chart_table():
-    m = Mesh()
-    m.box("wood", (1.7, 0.035, 0.95), (0, 0.9, 0.03), euler(-9), bevel=0.008)
-    m.span("wood_dark", (-0.85, 0.79, -0.5), (0.85, 0.825, -0.44), bevel=0.006)
-    for x in (-0.74, 0.74):
-        m.beam("wood_dark", (x, 0, -0.36), (x, 0.87, 0.36), (0.06, 0.05)); m.beam("wood_dark", (x, 0, 0.36), (x, 0.83, -0.36), (0.06, 0.05))
-    m.rod("wood_dark", (-0.74, 0.43, 0), (0.74, 0.43, 0), 0.02)
-    m.box("paper", (1.15, 0.003, 0.72), (-0.1, 0.921, 0.03), euler(-9, 2), bevel=0.0005)
-    m.box("paper", (0.5, 0.003, 0.36), (0.45, 0.935, -0.02), euler(-9, -14), bevel=0.0005)
-    for i in range(4):
-        m.rod("paper", (-0.7 + i * 0.09, 0.03, 0.28), (-0.68 + i * 0.09, 0.78, 0.33), 0.03)
-    return m
-
-
 def armchair(cloth="fabric_blanket"):
     m = Mesh()
     m.box(cloth, (0.62, 0.2, 0.62), (0, 0.36, -0.03), bevel=0.06, wear=0.0)

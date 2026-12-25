@@ -14,6 +14,8 @@ var spots: Array[Vector3] = []
 @export var ledge := 2.6
 var _last := {}
 var _out := {}
+## Where each was when caught.
+var _where := {}
 
 func _init() -> void:
 	collision_layer = Layers.TRIGGER
@@ -48,7 +50,10 @@ func _physics_process(delta: float) -> void:
 					if absf(spot.y - p.global_position.y) < 0.8 and Vector2(spot.x - p.global_position.x, spot.z - p.global_position.z).length() < ledge:
 						_last[p.get_instance_id()] = spot
 			var id := p.get_instance_id()
-			if _out.has(id):
+			if _out.has(id) and p.global_position.distance_to(_where[id]) > size.y + 4.0:
+				# Somebody else has moved them meanwhile, such as a checkpoint: not ours to put back any more.
+				_out.erase(id)
+			elif _out.has(id):
 				_out[id] -= delta
 				p.velocity = Vector3(0, minf(p.velocity.y, 0.0), 0) * 0.5
 				if _out[id] <= 0.0:
@@ -59,6 +64,7 @@ func _physics_process(delta: float) -> void:
 
 func _catch(p: Player) -> void:
 	_out[p.get_instance_id()] = wait
+	_where[p.get_instance_id()] = p.global_position
 	var at := Vector3(p.global_position.x, global_position.y, p.global_position.z)
 	Fx.burst(&"splash", at, Vector3.UP, 2.0)
 	Sfx.play(sound, at)

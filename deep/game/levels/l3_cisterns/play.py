@@ -28,7 +28,7 @@ def zones(L):
     Z("BlackLake", (-50, 15, 83.2), (50, 58, 140), "", music="silence", ambience="cave")
     C = L.checkpoint
     C("Shore", 0, 6.0, 19.6, 0, size=(8, 3, 5)); C("StairFoot", -45, 8.6, -4.5, 20, size=(4, 3, 5)); C("Lance", -65, 9.9, -7, 90, size=(6, 3, 6)); C("Loft", 34.5, 11, -33, 180, size=(8, 3, 6))
-    C("Terrace", -13.5, 17.8, -28, -90, size=(7, 4, 8)); C("TerraceEast", 13.0, 17.8, -30.5, 90, size=(5, 4, 6), restore_health=60.0); C("Camp", 2.4, 17.9, -44, 0, size=(9, 4, 7), restore_health=70.0)
+    C("Terrace", -13.5, 17.8, -28, -90, size=(7, 4, 8)); C("TerraceEast", 15.4, 17.2, -34.4, 90, size=(7, 4, 6), restore_health=60.0); C("RibFoot", -22.4, 18.6, -18.9, 150, size=(5, 4, 5), restore_health=60.0); C("Camp", 2.4, 17.9, -44, 0, size=(9, 4, 7), restore_health=70.0)
     C("Gallery", 6.5, 33.2, 23.5, 0, size=(8, 4, 7)); C("LabDoor", 17.0, 33.4, 26.5, -90, size=(5, 4, 6), restore_health=60.0); C("Lake", 12.5, 24.4, 72, 160, size=(6, 5, 7), restore_health=100.0)
     M = lambda name, x, y, z, **k: L.node("ObjectiveMarker", (x, y, z), name=name, **k)
     # The hint leads to whichever way up is nearest, and never says which is best
@@ -106,7 +106,7 @@ def finds(L):
     P("rivets", 9.6, 17.85, -34.0, 18, name="RivetsTerrace"); P("shells", -16.8, 17.85, -27.8, 6, name="ShellsTerrace"); P("injector", 5.2, 14.85, -25.4, 1, name="InjectorPoolBed"); P("amber", 9.2, 14.85, -24.6, 3, name="AmberPoolBed")
     P("rivets", 15.4, 17.85, -29.6, 12, name="RivetsEast"); P("rivets", 26.0, 14.9, -44.8, 12, name="RivetsLoftOut"); P("injector", 24.8, 14.95, -45.4, 1, name="InjectorLoftOut")
     P("injector", 6.4, 17.95, -50.3, 1, name="InjectorCamp"); P("rivets", -.2, 17.95, -50.6, 18, name="RivetsCamp"); P("shells", 3.7, 17.95, -50.4, 4, name="ShellsCamp"); P("amber", -1.3, 17.95, -44.2, 4, name="AmberCamp")
-    P("shells", -15.4, 21.55, -4.9, 4, name="ShellsWindow", reach=False); P("rivets", -25.0, 27.0, 13.2, 12, name="RivetsRibs"); P("amber", -14.6, 27.0, 8.4, 3, name="AmberLedge")
+    P("shells", -15.4, 21.55, -4.9, 4, name="ShellsWindow", reach=False); P("injector", -20.4, 18.1, -21.4, 1, name="InjectorRibs"); P("shells", -21.2, 18.25, -21.0, 4, name="ShellsRibs"); P("rivets", -25.0, 27.0, 13.2, 12, name="RivetsRibs"); P("amber", -14.6, 27.0, 8.4, 3, name="AmberLedge")
     P("rivets", 10.6, 33.25, 24.4, 18, name="RivetsGallery"); P("injector", 11.4, 33.25, 27.6, 1, name="InjectorGallery"); P("shells", -14.2, 33.25, 18.4, 6, name="ShellsGallery"); P("amber", 7.0, 33.25, 12.4, 3, name="AmberGallery")
     P("rivets", 26.0, 33.45, 28.2, 24, name="RivetsLab"); P("shells", 14.6, 33.45, 26.9, 8, name="ShellsLab"); P("injector", 23.0, 33.45, 22.4, 1, name="InjectorLab"); P("flare", 26.8, 33.45, 29.8, 2, name="FlaresLab")
     P("rivets", 14.0, 24.6, 69.6, 24, name="RivetsLake"); P("shells", 12.4, 24.1, 74.5, 8, name="ShellsLake"); P("injector", 9.0, 23.4, 80.5, 1, name="InjectorLake")

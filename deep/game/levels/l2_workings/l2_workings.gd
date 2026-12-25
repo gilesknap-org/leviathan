@@ -29,6 +29,7 @@ var _footing := Vector3.ZERO
 var _footing_wait := 0.0
 var _switchyard: Door
 var _lull := 0.0
+var _still := {}
 var _asleep: Array[StringName] = []
 
 func _enter_tree() -> void:
@@ -161,12 +162,36 @@ func _mind_the_edge(delta: float) -> void:
 			# The mesh keeps a body's width from every edge; the player does not
 			_footing = floor_at
 	for e: Enemy in get_tree().get_nodes_in_group(&"enemy"):
+		if e.alive:
+			_unstick(e)
 		if e.alive and e.global_position.y < depth:
 			e.take_hit(Hit.make(9999.0, &"blast", null, e.global_position, Vector3.UP))
 
-## Anything on foot below this has fallen: into the Bore, or later into the hole in the lift floor.
+## Anything on foot below this has fallen: into the Bore, later into the hole in the lift floor, at last past the lift itself.
 func _bottom() -> float:
-	return DEEP if lift.stop == 0 else -39.0
+	return DEEP if lift.stop == 0 else WorkingsLift.STOPS[lift.stop] - 3.0
+
+## The lift is no part of the navigation mesh, and an enemy that has jumped on to it, or wedged itself in a corner,
+## would keep a fight open for good. After a while in one place it is put back on the nearest walkable ground.
+func _unstick(e: Enemy) -> void:
+	var id := e.get_instance_id()
+	var was: Array = _still.get(id, [Vector3.INF, 0.0])
+	# A stalker hangs still on purpose
+	if not e.is_hunting() or e is Boss or e is Stalker or e.global_position.distance_to(was[0]) > 0.6:
+		_still[id] = [e.global_position, 0.0]
+		return
+	was[1] += 0.25
+	if was[1] < 12.0:
+		return
+	_still.erase(id)
+	var ground := NavigationServer3D.map_get_closest_point(get_world_3d().navigation_map, e.global_position)
+	if ground.distance_to(e.global_position) < 0.7:
+		if e.senses.visible:
+			return
+		# On good ground already: a step towards the player clears whatever it is caught on
+		ground = NavigationServer3D.map_get_closest_point(get_world_3d().navigation_map, e.global_position.move_toward(player.global_position, 2.0))
+	e.global_position = ground + Vector3.UP * 0.1
+	e.reset_physics_interpolation()
 
 ## A fall into the Bore costs blood and puts you back where you last stood.
 func _climb_back() -> void:

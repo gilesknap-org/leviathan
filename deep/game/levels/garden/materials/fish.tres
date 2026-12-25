@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://levels/garden/fish.gdshader" id="1_1r3l4"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_1r3l4")
+shader_parameter/rings = null
+shader_parameter/walkers = null
+shader_parameter/wounds = null
+shader_parameter/mended = null
+shader_parameter/middle = null
+shader_parameter/reach = null
+shader_parameter/lap = null
+shader_parameter/energy = null

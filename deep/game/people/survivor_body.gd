@@ -49,7 +49,11 @@ func _use_model(model: Node3D) -> void:
 		_player.playback_default_blend_time = 0.35
 		for clip in _player.get_animation_list():
 			_player.get_animation(clip).loop_mode = Animation.LOOP_NONE if StringName(clip) in ONCE else Animation.LOOP_LINEAR
+	# A finished face follows its recorded lines by itself; a simpler one opens with the loudness.
+	var lips := Lips.give(model, who)
 	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		if lips:
+			break
 		for i in mesh.get_blend_shape_count():
 			var shape := String((mesh.mesh as ArrayMesh).get_blend_shape_name(i)).to_lower()
 			if "mouth" in shape or "jaw" in shape or "open" in shape:
@@ -58,7 +62,7 @@ func _use_model(model: Node3D) -> void:
 		_pose = HeadPose.new()
 		_pose.name = "HeadPose"
 		bones.add_child(_pose)
-		_pose.jaws = _shapes.is_empty()
+		_pose.jaws = not lips and _shapes.is_empty()
 
 ## Start a clip. Returns its length; `restart` plays it from the beginning even if it is on.
 func play(clip: StringName, restart := false) -> float:

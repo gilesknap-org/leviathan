@@ -53,6 +53,8 @@ var step := 0
 ## On a side visit, where to go back to: {level, checkpoint}. Otherwise empty.
 var away := {}
 var checkpoint_id := ""
+## Levels whose opening scene has been watched, so that dying does not bring it back.
+var openings := {}
 var level_states := {}
 var level_starts := {}
 var reached: Array = []
@@ -202,6 +204,7 @@ func new_game(difficulty_: int) -> void:
 	completed = {}
 	journal = []
 	measured = {}
+	openings = {}
 	seconds = 0.0
 	stats = {kills = 0, deaths = 0, shots = 0, hits = 0, damage_taken = 0.0}
 	start_level(chapters()[0].id, 0)
@@ -230,6 +233,7 @@ func replay_level(id: StringName) -> void:
 		return
 	var start: Dictionary = level_starts.get(String(id), {})
 	loadout = Loadout.from_dict(start.get("loadout", {}))
+	openings.erase(String(id))
 	var seen := knows(flags)
 	flags = start.get("flags", flags).duplicate(true)
 	flags["seen_reveal"] = seen or knows(flags)
@@ -387,7 +391,7 @@ func snapshot() -> Dictionary:
 		difficulty = difficulty, level = String(level_id), step = step, away = away.duplicate(), checkpoint = checkpoint_id, flags = flags.duplicate(true),
 		loadout = loadout.to_dict(), level_states = level_states.duplicate(true),
 		level_starts = level_starts.duplicate(true), reached = reached.duplicate(), completed = completed.duplicate(true),
-		stats = stats.duplicate(), journal = journal.duplicate(true), measured = measured.duplicate(true), seconds = seconds,
+		stats = stats.duplicate(), journal = journal.duplicate(true), measured = measured.duplicate(true), openings = openings.duplicate(), seconds = seconds,
 	}
 
 func restore(data: Dictionary) -> void:
@@ -405,6 +409,7 @@ func restore(data: Dictionary) -> void:
 	completed = data.completed
 	journal = data.journal
 	measured = data.measured
+	openings.merge(data.openings)
 	stats.merge(data.stats, true)
 	seconds = data.seconds
 
@@ -418,11 +423,12 @@ func save() -> bool:
 		toast.emit(SAVE_FAILED, &"warning")
 	return ok
 
-## Note a finished chapter in the save without moving the place to continue from.
+## Note a finished chapter, or an opening watched, without moving the place to continue from.
 func save_completed() -> void:
 	var data := SaveFile.read()
 	if data.level:
 		data.completed = completed
+		data.openings = openings
 		if not SaveFile.write(data):
 			toast.emit(SAVE_FAILED, &"warning")
 

@@ -122,7 +122,7 @@ Everything a player can read on this level, except the lines in `core/script.jso
 
 **Places** (`play.py`): The Breathing Hall, Relay Four, The Hanging Gardens, The Nursery, The Canal, The Choked Basin, The Wound.
 
-**Objectives** (`layout.py`, `play.py`, `l4_fever.gd`, `fever_node.gd`): Go down the rope and follow the beat; Heal the gardens, nursery and canal. Watch the lamps above the gate; Go through the gate; Shoot the feeders, then burn the node; Go quietly. Something here is frightened; Ride a clot. Lean to steer; Follow the rig; Head into the hall with the wardens; Defend the hall until the gate opens; Break %d more feeder%s; Burn out the node; Heal two more areas. Two lamps are still amber; Heal the last area. One lamp is still amber; Return to the Breathing Hall.
+**Objectives** (`layout.py`, `play.py`, `l4_fever.gd`, `fever_node.gd`): Go down the rope and follow the beat; Heal the gardens, nursery and canal. Watch the lamps above the gate; Go through the gate; Shoot the feeders, then burn the node; Go quietly. Something here is frightened; Ride a clot. Lean to steer; Follow the rig; Go past the wardens into the hall; Defend the hall until the gate opens; Break %d more feeder%s; Burn out the node; Heal two more areas. Two lamps are still amber; Heal the last area. One lamp is still amber; Return to the Breathing Hall.
 
 **Prompt** (`fever_node.gd`): Burn out the node.
 

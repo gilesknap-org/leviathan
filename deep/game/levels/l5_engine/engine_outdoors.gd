@@ -38,10 +38,10 @@ func _ready() -> void:
 	_env.glow_hdr_threshold = 1.2
 	_env.ssao_enabled = true
 	_env.fog_enabled = true
-	_env.fog_light_color = Color("e08a5a")
-	_env.fog_density = 0.0011
+	_env.fog_light_color = Color("a86a5c")
+	_env.fog_density = 0.0008
 	_env.fog_sky_affect = 0.0
-	_env.fog_sun_scatter = 0.35
+	_env.fog_sun_scatter = 0.12
 	_sun.light_color = Color("ffa462")
 	_sun.light_energy = 3.0
 	_sun.shadow_enabled = true

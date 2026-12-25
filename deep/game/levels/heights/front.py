@@ -62,7 +62,7 @@ def ground(L, B):
 
 
 def beach(L, B):
-    s = B("sand", "dirt")
+    s = B("sand", "sand")
     xs, zs = np.arange(-62, 62.1, 1.0), np.concatenate([[4.5, 5.5], np.arange(6.5, 52, 1.0)])
     grid(s, "sand", xs, zs, seabed, holes=lambda x, z: z > edge(x=min(abs(x), 63), y=0) + 3.0 if abs(x) < 63 else True)
     L.water(-63, 9.5, 63, 52, WATER, "water", depth=0.9, shallow="35d6d0", deep="0a6fb0", clarity=0.55, foam_color="ffffff", foam=0.9, ripple=0.45, caustic_energy=1.6)

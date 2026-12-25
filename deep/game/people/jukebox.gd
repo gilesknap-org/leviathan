@@ -49,7 +49,7 @@ func complete() -> bool:
 	return People.kept(&"record")
 
 func use_point() -> Vector3:
-	return to_global(Vector3(0, 1.0, -0.35))
+	return to_global(Vector3(0, 1.3, -0.35))
 
 func _next() -> int:
 	if not complete():

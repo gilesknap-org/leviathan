@@ -11,17 +11,17 @@ const STEPS := [
 	["pier back", Vector3(18, 0.6, 18), "", "", ""],
 	["tea room", Vector3(-7, 0, -9), "", "", ""],
 	["wheel", Vector3(-36, 0, 6.4), "", "", ""],
-	["lever", Vector3(-36, 0, 7.6), "Wheel/Lever", "saved_dobbs", "wait"],
+	["lever", Vector3(-36, 0, 7.6), "Wheel/Lever", "saved_dobbs", "hold"],
 	["tower", Vector3(-12.2, 1.4, 29), "", "", ""],
 	["jetty", Vector3(-12, -0.2, 16), "", "", ""],
 	["lake token", Vector3(-34, 0.19, 36.2), "TokenLake", "heights_token_lake", ""],
 	["back to land", Vector3(-12, 0, 8), "", "", ""],
 	["golf", Vector3(21, 0.6, -10.6), "", "", ""],
-	["model village", Vector3(23.6, 0.6, -23.2), "Puzzle_railway/Switch", "puzzle_railway", "room"],
+	["model village", Vector3(23.6, 0.6, -23.2), "", "puzzle_railway", "room"],
 	["golf token", Vector3(26.7, 0.6, -22.3), "RailwayToken", "heights_token_golf", ""],
 	["parade", Vector3(8, 0, -0.5), "", "heights_parade_done", "wait"],
 	["slot", Vector3(3, 3.4, -25.6), "TokenSlot", "heights_paid", ""],
-	["cable car", Vector3(6, 3.4, -31.4), "", "", "finish"],
+	["cable car", Vector3(6, 3.4, -27.6), "", "", "finish"],
 ]
 
 var clock := 0.0
@@ -35,7 +35,7 @@ func play(args: PackedStringArray) -> void:
 		var kv := a.split("=", true, 1)
 		opt[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	Settings.volatile = true
-	SaveFile.path = "user://walk_heights_%s.json" % opt.from
+	SaveFile.path = "user://walk_heights_%s_%s.json" % [opt.from, opt.seed]
 	SaveFile.erase()
 	seed(int(opt.seed))
 	Game.level_id = &"heights"
@@ -118,7 +118,7 @@ func _step(step: Array, player: Player, bot: Bot, level: Level) -> void:
 			print("WALK   gave up on '%s' after 240 s, at %s, in combat %s" % [step[0], player.global_position.snapped(Vector3.ONE * 0.1), Game.in_combat()])
 			break
 	if step[4] == "room":
-		await _straight(player, bot, Vector3(23.6, 0.6, -33.6))
+		await _railway(player, bot, level)
 	if step[2]:
 		var node := level.get_node_or_null("Play/" + step[2])
 		if node is Interactable and (node as Interactable).can_use(player):
@@ -133,9 +133,15 @@ func _step(step: Array, player: Player, bot: Bot, level: Level) -> void:
 		"shoot":
 			await _shoot(player, bot, level)
 			await _until(step[3], 200.0)
+		"hold":
+			bot.active = false
+			await _until(step[3], 90.0)
+			bot.active = true
 		"wait":
-			await _until(step[3], 700.0)
+			await _until(step[3], 420.0)
 		"finish":
+			await _straight(player, bot, Vector3(6, 3.4, -31.4))
+			print("WALK   on foot as far as %s" % player_at().snapped(Vector3.ONE * 0.1))
 			bot.goal = Vector3.INF
 			var t := 0.0
 			while not level.finished and t < 40.0:
@@ -145,6 +151,21 @@ func _step(step: Array, player: Player, bot: Bot, level: Level) -> void:
 	for i in 10:
 		await _tick()
 	print("WALK %5.0fs reached %-13s in %3.0f s  hp %3d%s" % [clock, step[0], time, player.health, "" if not step[3] or Game.flag(step[3]) else "  FLAG %s MISSING" % step[3]])
+
+## Through the door of the real puzzle room to its table, and let it be solved move by move.
+func _railway(player: Player, bot: Bot, level: Level) -> void:
+	var room := level.get_node("Play/Puzzle_railway") as PuzzleRoom
+	var puzzle := room.get_child(0) as QuietPuzzle
+	if not puzzle:
+		print("WALK   no real railway puzzle here")
+		return
+	await _straight(player, bot, room.to_global(Vector3(0, 0, -1.2)))
+	print("WALK   inside at %s, floor %.3f above the door sill, room occupied %s" % [player_at().snapped(Vector3.ONE * 0.01), player_at().y - room.global_position.y, puzzle.occupied()])
+	var token := level.get_node("Play/RailwayToken") as Node3D
+	print("WALK   token shown before: %s; next move: %s" % [token.is_visible_in_tree(), puzzle.next_move()])
+	puzzle.solve()
+	await _until("puzzle_railway", 150.0)
+	print("WALK   solved %s; token shown after: %s" % [puzzle.is_solved, token.is_visible_in_tree()])
 
 ## Into a room the navigation mesh does not know: face it and walk.
 func _straight(player: Player, bot: Bot, to: Vector3) -> void:
@@ -164,9 +185,18 @@ func _straight(player: Player, bot: Bot, to: Vector3) -> void:
 
 func _until(flag: String, limit: float) -> void:
 	var t := 0.0
+	var bot := get_children().filter(func(n: Node) -> bool: return n is Bot)[0] as Bot
+	var still := 0.0
+	var was := player_at()
 	while not Game.flag(flag) and t < limit and not deaths:
 		await _tick()
 		t += 1.0 / 60.0
+		still += 1.0 / 60.0
+		if player_at().distance_to(was) > 1.0:
+			was = player_at()
+			still = 0.0
+		if still > 1.5 and bot.active and fmod(still, 0.8) < 0.017:
+			bot.tap("jump")
 		if fmod(t, 40.0) < 0.017 and t > 1.0:
 			print("WALK     %3.0f s: player %s hp %d, hunting: %s" % [t, player_at().snapped(Vector3.ONE * 0.1), Game.level.player.health, get_tree().get_nodes_in_group(&"enemy").filter(func(e: Enemy) -> bool: return e.alive and e.is_hunting()).map(func(e: Enemy) -> String: return "%s %s hp %d" % [e.name, e.global_position.snapped(Vector3.ONE * 0.1), e.health])])
 	print("WALK   waited %.0f s for %s" % [t, flag])

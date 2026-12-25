@@ -6,7 +6,9 @@
 	"weak_bones": [
 		"gut"
 	],
+	"weak_radius": 0.23,
 	"head_bone": "head",
+	"head_multiplier": 1.2,
 	"eye_bone": "head",
 	"hand_bones": [
 		"hand_r",

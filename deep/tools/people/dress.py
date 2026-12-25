@@ -164,7 +164,7 @@ def apron(fit, g, over=None, top=1.205, waist=.985, hem=.47, bib=.125, side=.255
     return main, add(*ps)
 
 
-def under(g, top, deep=.013, margin=.035):
+def under(g, top, deep=.013, margin=.035, spare=0.0):
     """Draw a garment in where another covers it, so that it never shows through when they move."""
     solid = cloth.Solid((top['hv'], top['hf']))
     rim = np.concatenate([top['hv'][l] for l in boundary(top['hf'])])
@@ -185,7 +185,7 @@ def under(g, top, deep=.013, margin=.035):
         k = .3 * k + .7 * (np.bincount(e[:, 0], k[e[:, 1]], len(v)) + np.bincount(e[:, 1], k[e[:, 0]], len(v))) / deg
     g['hv'] = v - solid.n[j] * (deep * k)[:, None]
     g['v'] = g['v'] - solid.n[j[:len(g['v'])]] * (deep * k)[:len(g['v']), None]
-    seen = (k[g['f']] < .93).any(1)                                # what is well covered is left out of the game's mesh
+    seen = ((k < .93) | (edge < spare))[g['f']].any(1)                                # what is well covered is left out of the game's mesh
     g['f'], g['uv'] = g['f'][seen], g['uv'][seen]
 
 

@@ -4,8 +4,8 @@ class_name Meals extends Node
 # Lives under Game, so that it works in every level. Flags: meal, meal_level.
 
 const MENU := {
-	&"soup": {title = "Soup", good = "10 more health, as far as the next stop"},
-	&"tea": {title = "Strong tea", good = "a quicker dash, as far as the next stop"},
+	&"soup": {title = "Soup", good = "10 extra health for the next level"},
+	&"tea": {title = "Strong tea", good = "dash again sooner in the next level"},
 	&"toast": {title = "Toast", good = "one more injector, wrapped in a napkin"},
 }
 const SOUP := 10.0

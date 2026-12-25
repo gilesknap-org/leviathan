@@ -173,7 +173,7 @@ const ROUTE := [
 	["hall again", Vector3(18, 0, -18), ""],
 	["nursery", Vector3(-30, -15, -58), ""],
 	["nerve", Vector3(-41, -14.2, -87.6), "puzzle"],
-	["hold", Vector3(3, 0, 8), "l4_gate"],
+	["hold", Vector3(12, 0, 13), "l4_gate"],
 	["wound", Vector3(4, 0, -56), "l4_bore"],
 	["bore 1", Vector3(6.5, -1.2, -94), ""],
 	["bore 2", Vector3(-3, -3.8, -145), ""],
@@ -242,6 +242,10 @@ func walk() -> void:
 	bot.setup(p, StringName(options.get("skill", "competent")), int(options.get("seed", 1)))
 	add_child(bot)
 	var first := int(options.get("from", 0))
+	# Starting part-way: what is behind is won, and the two wardens have come along
+	for id: String in {Welcome = 4, GardenFight = 10, GardenRage = 10, Rapids = 13, ValveRoom = 13, FineVessel = 13, BasinFight = 13, CanalRage = 13}:
+		if first >= {Welcome = 4, GardenFight = 10, GardenRage = 10, Rapids = 13, ValveRoom = 13, FineVessel = 13, BasinFight = 13, CanalRage = 13}[id]:
+			(level.find_child(id, true, false) as EncounterZone).done = true
 	for i in ROUTE.size():
 		var r: Array = ROUTE[i]
 		if i < first:
@@ -250,6 +254,8 @@ func walk() -> void:
 		if i == first and i:
 			put(ROUTE[i - 1][1] + Vector3.UP * 0.3)
 			await step(10)
+			if first > 1:
+				await (level as Node)._kin()
 		if r[2] == "leap":
 			await _leap(r[1], r[0])
 		else:
@@ -502,7 +508,7 @@ func _burn(node: FeverNode, stand: Vector3) -> void:
 		time += 1.0 / Engine.physics_ticks_per_second
 		var d := use.use_point() - p.view.aim_origin()
 		p.view.set_facing(atan2(-d.x, -d.z), atan2(d.y, Vector2(d.x, d.z).length()))
-		key("use", true)
+		key("use", p.interact.target == use)
 		key("forward", p.global_position.distance_to(use.global_position) > 2.6)
 		if fmod(time, 1.5) < 0.02 and time > 1.0 and p.global_position.distance_to(use.global_position) > 3.4:
 			tap("jump")

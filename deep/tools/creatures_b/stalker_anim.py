@@ -449,5 +449,5 @@ def make(M):
     for k, c in ((a.name, a) for a in __import__('bpy').data.actions):
         info[k]['length'] = round((c.frame_range[1] - c.frame_range[0]) / 30, 3)
         info[k].setdefault('loop', False)
-    return dict(height=1.6, height_reared=2.6, radius=.55, length=2.4, weak_bones=['gut'], head_bone='head',
+    return dict(height=1.6, height_reared=2.6, radius=.55, length=2.4, weak_bones=['gut'], weak_radius=.23, head_bone='head', head_multiplier=1.2,
                 eye_bone='head', hand_bones=['hand_r', 'hand_l'], meshes=dict(body='body'), **info)

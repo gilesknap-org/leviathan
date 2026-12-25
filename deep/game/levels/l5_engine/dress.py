@@ -9,7 +9,7 @@ import heart as H
 import parts as P
 from parts import MAT, at
 from heart import stand
-from play import IRONS, POST
+from play import HOOKS, IRONS, POST
 from solids import Mesh, euler, smooth_path
 from steel import S60, E60, rig
 
@@ -44,7 +44,7 @@ def lights(L):
     for l in (-6.6, 6.6): p = rig(27.0, l, 20.2); L.light("flood", *p3(p), **aim(p, H.WOUND), reach=24, energy=12, color=COLD, fog=0.8, priority=2)
     L.light("emergency", *p3(rig(33, 0, 49.6)), reach=22, energy=4.0, style="alarm")
     # Balcony and tunnel: dim and soft, so the first look out is the bright thing
-    L.light("fill", 0, 26.4, 80, reach=9, energy=2.2, color=TEAL); L.light("fill", 0.5, 26.2, 69, reach=8, energy=1.3, color="80d0a0"); L.light("fill", 0, 28.5, 52, reach=10, energy=0.8, color=ROSE)
+    L.light("fill", 0, 26.4, 80, reach=9, energy=1.1, color=TEAL); L.light("fill", 0.5, 26.2, 69, reach=8, energy=1.3, color="80d0a0"); L.light("fill", 0, 28.5, 52, reach=10, energy=0.8, color=ROSE)
     L.light("caged", 6.6, 26.6, 50.6, reach=9, energy=3.2, color="ffd9a0", style="dying")
     # East: cold pools with dark between
     for p, r, e in (((14.4, 26.4, 38.6), 9, 4.0), ((22.4, 23.8, 32.6), 10, 4.5), ((26.6, 20.6, 36.2), 8, 3.2)): L.light("caged", *p, reach=r, energy=e, color=WHITE)
@@ -75,7 +75,7 @@ def lights(L):
     q = at(125, 37, 8); L.light("flood", *p3(q), **aim(q, at(130, 26, 1)), reach=24, energy=9, color=COLD, fog=0.8)
     # Way out: every place in its own colour, warmer and lighter as it climbs
     for p, r, e, c in (((0, 45.6, -39), 9, 2.4, "ffb098"), ((5, 48.2, -55), 9, 2.4, TEAL), ((14, 53, -70), 10, 2.4, TEAL), ((22, 62, -84), 24, 4.0, "ffd2a0"), ((31, 54, -78), 12, 3.0, "40e0d0"), ((12, 54, -92), 12, 2.8, "ff9a70"), ((3, 53.4, -100), 9, 2.2, "a070ff"), ((-12, 60, -114), 10, 2.4, TEAL)): L.light("fill", *p, reach=r, energy=e, color=c)
-    for p, r, e, c in (((-28, 62, -128), 24, 1.8, "ff9a7a"), ((-28, 98, -128), 20, 3.0, "ffe0b0"), ((-55, 86.4, -131), 10, 2.4, TEAL)): L.light("fill", *p, reach=r, energy=e, color=c)
+    for p, r, e, c in (((-28, 62, -128), 24, 1.4, "8a78e0"), ((-28, 98, -128), 20, 3.0, "ffe0b0"), ((-55, 86.4, -131), 10, 2.4, TEAL)): L.light("fill", *p, reach=r, energy=e, color=c)
     L.light("shaft", -28, 103, -128, reach=52, energy=110, angle=16, fog=3, color="ffe0b8", priority=4); L.light("shaft", -80, 122, -132, reach=44, energy=110, angle=17, fog=3, color="bfe4ff", priority=3); L.light("fill", -80, 88, -132, reach=22, energy=3.0, color="40c8e0"); L.light("fill", -80, 108, -132, reach=22, energy=3.0, color="a0d8f0"); L.light("fill", -72.4, 111, -150, reach=10, energy=2.2, color="ffcf9a")
     L.light("fill", -66, 108, -174, reach=20, energy=1.2, color="d89a70"); L.light("fill", -66, 140, -174, reach=22, energy=2.6, color="ffc080"); L.light("shaft", -66, 166, -174, reach=62, energy=130, angle=11, fog=3, color="ffc27a", priority=4)
     for p in (0, 45, 100, 155): 
@@ -100,7 +100,10 @@ def post(L, m):
     for s in (-1, 1):
         k.rod("brass", (s * 1.05, -0.05, 0.28), (s * 1.0, 1.95, 0.0), 0.022, 8); k.rod("brass", (s * 1.05, -0.05, -0.28), (s * 1.0, 1.95, 0.0), 0.022, 8)
     k.rod("brass", (-1.08, 1.92, 0.0), (1.08, 1.92, 0.0), 0.024, 10)
-    for i in range(5): k.rod("steel", ((i - 2) * 0.42, 1.92, 0.0), ((i - 2) * 0.42, 1.0 + i * 0.16, 0.0), 0.006, 5)
+    for c, up in HOOKS: k.rod("steel", ((c - 3.5) * 0.29, 1.92, 0.0), ((c - 3.5) * 0.29, 0.92 + up * 0.065, 0.0), 0.006, 5)
+    k.rod("cable_yellow", (-1.5 * 0.29, 1.92, 0.0), (-1.5 * 0.29, 1.80, 0.02), 0.012, 6)    # the hook with nothing on it but wool
+    k.box("wood", (1.56, 0.03, 0.12), (0, 0.16, 0.45), bevel=0.006, grime=0.3)
+    for s in (-0.7, 0.7): k.rod("brass", (s, 0.15, 0.45), (s * 1.45, 0.42, 0.21), 0.012, 6); k.rod("brass", (s, 0.15, 0.42), (s, -0.05, 0.36), 0.012, 6)
     m.merge(k, POST, 180)
     on = lambda dx, dz, up=0.0: (x + dx, stand(x + dx, z + dz) + up, z + dz)
     model(L, "props/vance_rug", *on(0.3, -1.5, 0.02), 172); L.piece("chair", *on(0.2, -1.7), 172); L.piece("crate_wood_small", *on(1.5, -0.9), 20); model(L, "props/flashcards", *on(1.5, -0.85, 0.46), 14)
@@ -110,9 +113,9 @@ def post(L, m):
 
 
 def last_words(m):
-    """What holds the five irons at the wound, and the shelf the cards lean on."""
+    """What holds the seven irons at the wound, and the shelf the cards lean on."""
     c = rig(13.6, 0, 18.2); to = lambda x, y, z: c + S60 * x + (0, y, 0) + E60 * z
-    q = [to(*IRONS[i * 3:i * 3 + 3]) for i in range(5)]; arc = [to(-1.5, -0.62, 0.30)] + [p + (0, 0.17, 0) - E60 * 0.10 for p in q] + [to(0.30, 1.42, -0.1)]
+    q = [to(*IRONS[i * 3:i * 3 + 3]) for i in range(7)]; arc = [to(-1.5, -0.62, 0.30)] + [p + (0, 0.17, 0) - E60 * 0.10 for p in q] + [to(0.62, 1.40, -0.1)]
     m.tube("steel_dark", smooth_path([np.array(p) for p in arc], 0.1), 0.045, 8, grime=0.4)
     for p in q: m.rod("steel_dark", p + (0, 0.17, 0) - E60 * 0.10, p + (0, 0.05, 0), 0.02, 6)
     s = to(1.55, 0.08, 0.32); m.box("steel_dark", (1.62, 0.04, 0.20), s, 48, bevel=0.01, grime=0.4)

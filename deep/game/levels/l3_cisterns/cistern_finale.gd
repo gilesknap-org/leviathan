@@ -36,7 +36,7 @@ func begin(player: Player) -> void:
 	if _rumble:
 		_rumble.position = to_local(Vector3(0, 27, 122))
 	await get_tree().create_timer(4.0, false).timeout
-	if not is_inside_tree():
+	if not is_inside_tree() or _ended:
 		return
 	Music.set_state(&"combat")
 	stand.start()
@@ -142,6 +142,11 @@ func _stop() -> void:
 
 func reveal() -> void:
 	running = false
+	_ended = true
+	# Whatever still hunts far off would keep her name off the screen
+	for e: Enemy in get_tree().get_nodes_in_group(&"enemy"):
+		if e.alive and e.is_hunting():
+			_calm(e)
 	WorldFx.current.interval = 9.0
 	Game.set_objective("")
 	await Story.cutscene(&"cs_eye")
