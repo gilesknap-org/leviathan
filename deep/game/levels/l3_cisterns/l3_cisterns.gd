@@ -128,6 +128,7 @@ func _dress_rock() -> void:
 		if value != null:
 			_rock.set_shader_parameter(p.name, value)
 	_rock.set_shader_parameter("brightness", 1.2)
+	_rock.set_shader_parameter("relief", 1.5)
 	_rock.set_shader_parameter("wall_tint", Color("6f8794"))
 	_rock.set_shader_parameter("band_tint", Color("8fa09a"))
 	_rock.set_shader_parameter("ground_tint", Color("7c8c92"))

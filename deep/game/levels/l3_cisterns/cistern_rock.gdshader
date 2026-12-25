@@ -106,11 +106,11 @@ void fragment() {
 	float away = length(wpos - CAMERA_POSITION_WORLD);
 	float ground = smoothstep(0.55, 0.82, n.y + (mid.x - 0.5) * 0.35);
 
-	float bed = 0.0, foot = 0.0;
+	float bed = 0.0, foot = 0.0, loose = 0.0;
 	if (ground > 0.02) {
-		// Broken stone, with the bedrock showing through in patches some metres across
+		// Broken stone, with the bedrock showing through in small patches
 		foot = clamp(UV.y + (mid.y - 0.5) * 0.5, 0.0, 1.0);
-		bed = smoothstep(0.57, 0.74, texture(noise, wpos.xz * 0.031 + 0.37).x + (mid.w - 0.5) * 0.20 - foot * 0.08);
+		bed = smoothstep(0.74, 0.82, texture(noise, wpos.xz * 0.070 + 0.37).x + (mid.w - 0.5) * 0.25 - foot * 0.08);
 	}
 
 	vec3 albedo = vec3(0.1); vec3 wn = n; vec2 rh = vec2(0.8, 0.5);
@@ -122,6 +122,7 @@ void fragment() {
 			vec3 f = stone_far(pl, n, macro, mid, relief, fn, frh);
 			albedo = mix(albedo, f, far); wn = normalize(mix(wn, fn, far)); rh = mix(rh, frh, far);
 		}
+		albedo *= mix(mix(0.70, 0.40, bed), 1.10, smoothstep(0.20, 0.70, rh.y));
 		// Trodden and wet, a floor of the same stone is darker than the wall
 		albedo *= mix(1.0, 0.72, ground);
 	}
@@ -132,16 +133,22 @@ void fragment() {
 		// Small stones in drifts, for as far as they can be told apart
 		float drift = smoothstep(9.0, 5.0, away) * smoothstep(0.40, 0.62, mid.z + (macro.w - 0.5) * 0.5 + (0.5 - gh.y) * 0.4);
 		if (drift > 0.01) {
-			vec2 sh;
-			vec3 sn = sample_nrh(pebble_nrh, pl, 0.95, n, relief * 1.2, sh);
-			vec3 small = sample_color(pebble_albedo, pl, 0.95).rgb;
-			float k = smoothstep(0.25, 0.55, drift * 0.8 + (sh.y - gh.y) * 0.5);
-			g = mix(g, small * vec3(1.0, 0.96, 0.90) * mix(0.35, 1.60, smoothstep(0.05, 0.7, sh.y)), k); gn = normalize(mix(gn, sn, k)); gh = mix(gh, sh, k);
+			// From a fingernail to a fist, with grit in between
+			vec2 sh; vec2 bh;
+			vec3 sn = sample_nrh(pebble_nrh, pl, 1.80, n, relief, sh);
+			vec3 bn = sample_nrh(pebble_nrh, pl, 0.52, n, relief * 1.2, bh);
+			float big = smoothstep(0.52, 0.68, bh.y * 0.7 + 0.5 * smoothstep(0.35, 0.70, mid.w + (macro.z - 0.5) * 0.5));
+			vec3 stones = mix(sample_color(pebble_albedo, pl, 1.80).rgb * 0.8, sample_color(pebble_albedo, pl, 0.52).rgb, big);
+			sn = normalize(mix(sn, bn, big)); sh = mix(sh, bh, big);
+			loose = drift * smoothstep(0.22, 0.46, sh.y + drift * 0.15 - gh.y * 0.25);
+			g = mix(g, stones * vec3(1.0, 0.96, 0.90) * mix(0.35, 1.45, smoothstep(0.05, 0.7, sh.y)), loose);
+			gn = normalize(mix(gn, sn, loose)); gh = mix(gh, vec2(max(sh.x, 0.72), sh.y), loose);
 		}
 		g *= ground_tint * mix(0.65, 1.35, macro.y) * mix(1.0, 0.74, foot);
-		float b = smoothstep(0.35, 0.65, bed + (rh.y - gh.y) * 0.7);
-		float t = clamp(ground * (1.0 - b) * 1.6 + (gh.y - rh.y) * 0.8 - 0.25, 0.0, 1.0) * smoothstep(0.02, 0.2, ground);
-		albedo = mix(albedo, g, t); wn = normalize(mix(wn, gn, t)); rh = mix(rh, gh, t);
+		float b = smoothstep(0.42, 0.60, bed + (rh.y - gh.y) * 0.7);
+		float t = clamp(ground * (1.0 - b) * 2.2 + (gh.y - rh.y) * 0.8 - 0.25, 0.0, 1.0) * smoothstep(0.02, 0.2, ground);
+		// Dirt gathers where the bedrock comes through
+		albedo = mix(albedo, g, t) * (1.0 - 1.8 * b * (1.0 - b)); wn = normalize(mix(wn, gn, t)); rh = mix(rh, gh, t);
 	}
 	float open = min(mask.a / 0.72, 1.0), edge = max(mask.a - 0.72, 0.0) / 0.28;
 	albedo = pow(albedo, vec3(contrast)) * brightness;
@@ -169,7 +176,8 @@ void fragment() {
 		shoreline += 0.16 * exp(-abs(h - tide_reach + ragged) * 14.0) * smoothstep(0.35, 0.7, mid.y);
 	}
 	float level = n.y > 0.75 ? smoothstep(0.66, 0.12, rh.y + macro.x * 0.55 - 0.22 - wet * 0.32) * smoothstep(0.25, 0.7, wet) : 0.0;
-	float film = wet * (0.55 + 0.45 * mid.y);
+	// Loose stones drain: they only stay wet beside standing water
+	float film = wet * (0.55 + 0.45 * mid.y) * (1.0 - 0.7 * loose * smoothstep(0.90, 0.70, wet) * (1.0 - level));
 	albedo *= mix(1.0, 0.42, max(film, level));
 	rough = mix(rough, 0.24, film * 0.85);
 	if (wet > 0.15 && n.y < 0.6) {
