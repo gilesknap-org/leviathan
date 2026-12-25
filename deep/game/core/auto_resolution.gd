@@ -36,6 +36,8 @@ var _scene: Node
 signal stepped
 
 func _ready() -> void:
+	# Where it was the last time: no need to find that out again in the first seconds of every game
+	step = clampi(int(Settings.num(&"auto_step")), 0, STEPS.size() - 1)
 	active = active
 
 func scale() -> float:
@@ -53,7 +55,7 @@ func _process(delta: float) -> void:
 	var tree := get_tree()
 	if tree.current_scene != _scene:
 		_scene = tree.current_scene
-		_wait = 4.0
+		_wait = 2.0
 	if not Game.level or tree.paused or delta > 0.25:
 		_forget()
 		return
@@ -104,6 +106,8 @@ func _guess(busy: float, to: int) -> float:
 
 func _go(to: int) -> void:
 	step = to
+	Settings.values.auto_step = step
+	Settings.save()
 	_full = 0
 	_good = 0.0
 	_wait = 1.0

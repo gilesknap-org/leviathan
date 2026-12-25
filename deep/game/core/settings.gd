@@ -19,6 +19,8 @@ const DEFAULTS := {
 	subtitles = true, subtitle_size = 1.0, reduce_motion = false, shake = 1.0, colour_safe = false,
 	head_bob = 1.0, hud_size = 1.25,
 	bindings = {}, pad_layout = 0,
+	# Not the player's: see AutoResolution
+	auto_step = 0,
 }
 # resolution: share of the screen's in each direction, 0 for automatic.
 # Low, Medium, High, Ultra.
@@ -217,6 +219,8 @@ func _apply_scale() -> void:
 	var view := get_viewport()
 	# FSR 1 and not 2, which needs its own version of every shader: a pause at the first change, and at much that is new to the eye.
 	view.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if scale < 0.99 else Viewport.SCALING_3D_MODE_BILINEAR
+	# Of 0 to 2, 2 the softest. The engine's 0.2 makes thin rails and gratings shimmer twice as much as at full size.
+	view.fsr_sharpness = 2.0
 	view.scaling_3d_scale = scale
 
 func _apply_viewport() -> void:
