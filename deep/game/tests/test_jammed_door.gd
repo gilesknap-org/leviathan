@@ -23,6 +23,7 @@ func begin(flags: Dictionary, state := {}, armed := false) -> Level:
 	return Game.level
 
 func run() -> Array[String]:
+	var old := SaveFile.path
 	SaveFile.path = "user://test_jammed.json"
 	SaveFile.erase()
 	Settings.volatile = true
@@ -59,4 +60,5 @@ func run() -> Array[String]:
 			(level.find_child("Spanner", true, false) as Pickup).take(level.player)
 			check(Game.objective == "Three", "the spanner taken late changes the objective to %s" % Game.objective)
 	SaveFile.erase()
+	SaveFile.path = old
 	return bad
