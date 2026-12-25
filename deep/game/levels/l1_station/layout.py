@@ -362,6 +362,8 @@ class Build:
             L.light("emergency", x, y, z, yaw)
         L.zone("Dormitories", (-42, -0.5, -41), (-8.1, 3.9, -12), "Dormitories", ambience="amb_station", music="tense")
         L.encounter("WashroomBite", (-19.6, 0, -27.6), (-12.4, 3, -20.4), residents=[("skitter", -16.0, 0, -22.9, 20)], hunting=True, direct_on_complete="d1_thump")
+        # A save close before each fight the breakers start: a death there costs a minute at most
+        L.checkpoint("CheckCommon", -26.2, 0, -30, 90)
         L.encounter("CommonFight", (-39, 0, -31), (-29, 3.4, -21), ["skitter*2", "host"], spawns=[(-36, 0.3, -15.4, 180), (-34, 0, -17.6, 180), (-26, 0, -34, 90), (-14, 0, -30, 90)], trigger=1, start_flag="l1_dorms", next_when_left=1)
         L.pickup("rivets", -36.4, 1.06, -31.0, 10, name="RivetsCommon"); L.pickup("injector", -30.6, 0.86, -22.2, 1, name="InjectorCommon")
 
@@ -389,6 +391,7 @@ class Build:
             L.light("caged", (30.4, 31.8, 33.4, 34)[i], (2.6, 1.6, 0.2, -1.3)[i], (-43, -48, -54, -60)[i], group="main", reach=8)
         L.light("emergency", 20.45, 2.9, -32.2, -90); L.light("emergency", 35.55, 2.9, -36.4, 90); L.light("fill", 28, 5, -32, reach=14, energy=0.6, color="b09070")
         L.zone("Workshop", (12.1, -0.5, -40), (45, 8, -24), "Workshop", ambience="amb_station", music="tense")
+        L.checkpoint("CheckShop", 16.5, 0, -30, -90); L.checkpoint("CheckGantry", 34, 4, -33.5, 0, size=(3, 3, 4))
         L.encounter("ShopFight", (20.5, 0, -39.5), (35.5, 7.5, -24.5), ["skitter*2", "skitter*2, host"], spawns=[(35.1, 0, -26, 90), (14, 0, -30, -90), (21.8, 4, -38, 180), (34, 4, -38, 180)], trigger=1, start_flag="l1_gun", next_when_left=1)
 
     # ---- 6. Under the floor: the flooded service tunnel ----
@@ -426,6 +429,7 @@ class Build:
         # Up into the safe room
         L.door(-18, -46, "x", y=0, kind="hole"); L.door(-18, -46, "x", y=0, kind="skylight"); L.piece("ladder", -18, -4, -47.55, 0); L.piece("ladder_head", -18, 0, -47.55, 0); L.node("Ladder", (-18, -4, -47.4), 0, name="LadderSafe", size=(0.8, 4.5, 0.8)); L.rail((-16, 0, -48), (-16, 0, -44.5)); L.rail((-19.6, 0, -48), (-18.85, 0, -48)); L.rail((-17.15, 0, -48), (-16, 0, -48))
         L.look("flooded", (-3.8, -7, -52), (18, -2.2, -27)); L.zone("Tunnel", (-20, -8, -52), (19, -0.4, -20), "Service tunnel", ambience="amb_mine", music="tense")
+        L.checkpoint("CheckValves", -10.2, -4, -49.8, 90, size=(3.6, 3, 3.6))
         L.encounter("TunnelFight", (-4, -7, -51), (10, -2, -36), ["host", "skitter*2"], spawns=[(-6.4, -4, -50, -90), (-3, -5.2, -49.4, -90), (2.4, -4.4, -26.6, 180)], next_when_left=0)
 
     # ---- 7. Safe room, overlook ----

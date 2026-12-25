@@ -47,6 +47,9 @@ to do stands in the objective; Tab and the map do the rest.
 The spanner lies on the desk under its own lamp. That first skitter holds back a little and is slower to strike (`shy`, `slow_to_strike`). Whoever leaves
 the workshop without the rivet gun finds a second one in the pump hall.
 
+**Saves.** One lies at the door of the common room, of the workshop, on the workshop's gantry and at the tunnel's valves, each a few steps before a breaker or the gun
+brings on a fight. After a death the player has at least half health (`Game.RETRY_HEALTH`), except on Nightmare.
+
 **Quiet places.** `Puzzle_boiler` and `Puzzle_post_1` load `res://puzzles/<id>/`; both real rooms are in. Each lays its own steel sill over the gap the cave leaves outside its door, and saves the game when solved. The boiler room opens only after the pump hall
 fight, and nothing is left alive near it; the post has no enemy within 14 m.
 
@@ -59,7 +62,7 @@ Kettle, whose own scene (`cs_kettle`) starts at this door.
 | Where | Who | Starts | Shape of the space |
 | --- | --- | --- | --- |
 | Washroom | 1 skitter, waiting | noticed | small room off the dormitory passage, one door |
-| Common room | 2 skitters, 1 host | dormitory breaker | tables to circle; they come through the torn wall and two doors. Spanner only, if this wing is taken first |
+| Common room | 2 skitters, 1 host | dormitory breaker | tables to circle; they come through the torn wall and two doors. Without the rivet gun the host stays away (not on Nightmare) |
 | Workshop | 2 skitters; then 2 and a host | taking the rivet gun | machines for cover, gantry 4 m up, three ways in |
 | Canteen | 3 skitters; then a host and a skitter | the second breaker | balcony on two sides, ladder hole, three doors |
 | Service tunnel | host; then 2 skitters | the bend | knee-deep water, from both ends |

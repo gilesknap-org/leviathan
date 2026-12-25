@@ -31,7 +31,7 @@ A bare `TriggerVolume` is the general-purpose trigger.
 | Class | Exports | Signals and notes |
 | --- | --- | --- |
 | `Zone` | `title`, `announce`, `ambience`, `music` (silence/calm/tense), `direct`, `objective`, `set_flag`, `environment` | First entry shows the title, and lets the map show it; opens Story's 25 s quiet window and asks for the `direct` line. Every entry sets ambience and resting music. `environment` cross-fades fog, ambient and exposure to another Environment. Tile zones so the player is always in one. |
-| `Checkpoint` | `size`, `needs_flag`, `restore_health` | Saves once, never during a fight. A child `Marker3D` is where and which way the player returns. `reached` |
+| `Checkpoint` | `size`, `needs_flag`, `restore_health` | Saves once, never during a fight. After a death the player has at least half health, except on Nightmare. A child `Marker3D` is where and which way the player returns. `reached` |
 | `Secret` | `title` | Counted for the end summary. `discovered` |
 | `WaterVolume` | `size` (hangs **below** the node; the node's Y is the surface) | Slows, splashes, conducts the arc lance, carries sound. Move the node in `_physics_process` for tides. |
 | `WindVolume` | `force` (m/s²), `active`, `blow_time`, `still_time`, `masks_noise` | Pushes the player, and hides their noise while it blows. Up-force above 20 lifts. `blowing(on)`, `strength` |

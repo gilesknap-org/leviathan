@@ -176,6 +176,7 @@ Made by `texts.py`; edit the sources, not this list.
 - `c_sorry` (painted): SORRY
 - `c_dunmore` (painted): BACK TO WORK / BACK TO WORK / BACK TO WO
 - `p_temple` (poster): THE FIRST PEOPLE'S / TEMPLE / Carved by hand! Nobody knows whose. / Tours every second Sunday. Bring a jumper.
+- Name plates (`names.py`): SHIFT OFFICE, BLASTING STORE, PUMP HOUSE, UPPER LANDING, and MARSHALLING YARD on every way back.
 - Shared signs used: chalk_arrow, chalk_count, chalk_goodnight, noticeboard, poster_amber, poster_down, poster_pump_four, poster_sleep, poster_tidy_shaft, sign_days, sign_no_flame, sign_shaftdanger, sign_stake_progress, sign_stake_walls, sign_warm, sign_wet_floor, tally, tally_many
 
 - `sign_pump4` (shared, on the dismantled pump): ABOUT THAT THUMP / It is Pump Four, five levels down. / It is meant to do that. / Kindly stop ringing Maintenance. / H. Orme, Chief Engineer. The five thermometers all say ROCK TEMPERATURE and show a degree mark.

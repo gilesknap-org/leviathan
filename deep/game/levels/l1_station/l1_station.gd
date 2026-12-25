@@ -22,6 +22,12 @@ func _ready() -> void:
 		for check: Checkpoint in find_children("*", "Checkpoint", true, false):
 			if check.name != &"CheckSafe":
 				check.restore_health = 0.0
+	else:
+		# Whoever takes the dormitories first has only the spanner: no host then
+		var common := find_child("CommonFight") as EncounterZone
+		common.started.connect(func() -> void:
+			if not Game.loadout.has_weapon(&"rivet_gun"):
+				common.waves = PackedStringArray(["skitter*2"]))
 	super()
 
 func _start() -> void:

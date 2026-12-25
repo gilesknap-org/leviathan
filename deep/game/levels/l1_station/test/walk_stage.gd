@@ -109,6 +109,7 @@ var clock := 0.0
 var hurt := 0.0
 var stuck := 0
 var dead := false
+var saved := 0.0
 
 var _bot: Bot
 var _player: Player
@@ -140,7 +141,11 @@ func play(args: PackedStringArray) -> void:
 	_player.health_changed.connect(_note_health)
 	_player.died.connect(func(hit: Hit) -> void:
 		dead = true
+		_say("%.0f s since the last save, %s, %s" % [clock - saved, Game.checkpoint_id, _state()])
 		_say("DIED at %s to %s" % [_here(), hit.source.name if is_instance_valid(hit.source) else str(hit.kind)]))
+	Game.checkpoint_reached.connect(func() -> void:
+		saved = clock
+		_say("saved %s, %s" % [Game.checkpoint_id, _state()]))
 	Story.cutscene_started.connect(func(id: StringName) -> void: _say("cutscene %s" % id))
 	for zone: EncounterZone in _level.find_children("*", "EncounterZone", true, false):
 		zone.started.connect(func() -> void: _say("fight %s, %s" % [zone.name, _state()]))
