@@ -121,12 +121,12 @@ She breathes in. Everything loose lifts. Behind the player the sea comes in from
 
 **Played by hand, 25 December.** Until then the walk moved its bot on wherever it was held up, and on the way out that hid a real fault: the updraught in the breathing hall set the player down half a metre short of its ledge, every time.
 It now goes 3.5 m higher and throws further. Every updraught also takes hold of whoever runs into it; before, the one at the heart let a runner out on its far side, down to the ring. `walk.gd` now plays these three legs with forward,
-sprint and jump alone (`test/hands.gd`) and prints NOT THERE if one fails. Without help the way out takes the bot 53 s. A jump onto the bore no longer counts as being carried up: the bot then stood on it and waited for the breath until the water came.
+sprint and jump alone (`test/hands.gd`) and prints NOT THERE if one fails. Without help the way out takes the bot 53 s. A jump onto the bore no longer counts as being carried up: the bot then stood on it and waited for the breath until the water came. At feed 2 the fight bot sometimes came by the south ledge, jumped where the way turns and slid off sideways into the brine, round and round until its time was up; now it takes the corner by hand after 20 s without headway. People are not held up there: the jump from the ledge 8 of 8, from the brine by the north bank to the feed 8 of 8.
 
 ## Walked with keys only
 
 `walk.gd -- pure=1` (calm, 36 rivets, 6 shells, 1 injector) never places the player, opens, presses, strikes or gives anything: it holds keys, and takes neither the hook nor the crawlways. It prints MOVED if anything carries the player
-a long way in one step (only two scenes do: the first, back to the rail, and the one at the bore), FELL, every climb, REFUSED for a climb that only the ceiling rule of `player_motor.gd` forbids, and ends with BLOCK where it cannot get on.
+a long way in one step (only two scenes do: the first, back to the rail, and the one at the bore), FELL, every climb, REFUSED for a climb that only the ceiling rule of `player_motor.gd` forbids, and ends with BLOCK where it cannot get on. They are 9.5 m and 6.1 m, to where the scene's camera comes to rest.
 
 Everywhere the older walks had put the bot, read from their traces, and what hands make of it:
 
@@ -249,7 +249,9 @@ For the same reason the head floods reach 40 m instead of 46 and the drill flood
   and half they are a curtain of streaks; and the hall of the arches is laid in black and brown beds.
 - `scans.py`: one scanned wall, behind the yard. The sea cliff was tried and left out: nobody sees it from the water, and from the edge one looks behind the patch.
 - `engine_stones.gd` gives the shared boulders, red desert stone, the colour of the ground they lie on: a dull yellow-brown on the shore, the Engine's red-brown inside. All four scans of the kit are listed in `layout.py` and `materials.gd` (b, c, d, e); one that is missed stays pink.
-- `crumbs.py`: carving leaves crumbs of rock that hang on nothing (646 here, most of them in a line over the sea beside the land). Run it after each `build.sh level l5_engine
+- The daylight down the blowhole (the `shaft` over the arches) is set at level start in `_thin_daylight()`: a softer edge than the fixture has, and half as much of it in the air.
+- `sunset_sky.gdshader`: the stars are one to a cell of the sky, most cells empty. They came out of the tiled noise picture before, in the same clump over and over. Topside's sky has no stars.
+- `crumbs.py`: carving leaves crumbs, 646 here. Counted again: 49 of them were lumps that hang on nothing, 30 of those over the sea and 19 inside; the other 597 were bubbles shut in the rock, which nobody ever sees. Run it after each `build.sh level l5_engine
   rock`, then build with `dress`.
 
 ## How long the start takes
@@ -274,7 +276,19 @@ the processor unpacks each at some 0.1 s for 2048 x 2048 before the level may go
 ## Needs from others
 
 - **The float scan does not look at the rock itself.** Crumbs of carved rock can hang in the air of any level. `game/levels/l5_engine/crumbs.py` finds and removes them from
-  `.tools/build/<id>/rock` in some seconds; made general (the folder as an argument, no `LAND`), it belongs in `build.py` after the carving.
+  `.tools/build/<id>/rock` in some seconds; made general (the folder as an argument, no `LAND`), it belongs in `build.py` after the carving. On 25 December the built rock of the other levels had these lumps, all in sight of the floor unless said: Station Nine 37, Workings 117 (114 in sight), Cisterns 91, Fever 3, Topside 105 (94), Garden 1, Heights 83 (82). Half of them are shorter than 30 cm. Nothing was taken out there.
+- **For one frame after a scene the picture shows where the player stood before it** (`core/player/player.gd`, `place()`). A scene ends on a timer, and timers run after the view has moved for that frame, so the frame is drawn from the old place: 9.5 m back after `cs_heart`, 6.1 m to the side after the first half of `cs_bore`. The same must hold for every scene with a `player_after` (biscuit, descent, eye, foreman, heights, kettle, lab, power, pump_four, topside, warden); measured only here. The Engine does it for itself in `_scene()`. For all of them, at the end of `Player.place()`:
+
+  ```gdscript
+  	_open_eyes()
+  	_open_eyes.call_deferred()
+
+  ## At once, for a scene that ends on a timer, after the view has moved; and again deferred, for one that is skipped, before it moves.
+  ## Only deferred is too late for the timer: the drawing side has the camera already. The smoothed position is a step behind, so not that.
+  func _open_eyes() -> void:
+  	view._process(0.0)
+  	view.global_position = global_position + Vector3.UP * motor.eye
+  ```
 
 * **Quiet puzzles.** Notes, lengths, shapes and colours come from `puzzles/phrases.json` through `Phrases`, `NoteShape` and `PuzzleSound`; nothing is copied here. The irons speak in the posts' brass voice, she in her own.
   THANK YOU has the F sharp no iron has: only she sings it, as she dives in `cs_ending` (`audio/goodbye`, made by `sounds.py`). The word stands nowhere in this level. `core/phrase_strip.gd` would print it if the fifth phrase
