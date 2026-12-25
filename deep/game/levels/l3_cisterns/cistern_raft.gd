@@ -70,6 +70,17 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_ride(delta)
+	for player: Player in get_tree().get_nodes_in_group(&"player"):
+		_let_through(player)
+
+## A soft thing: whoever is under it comes up through it. Otherwise the falling tide would press them into the rock.
+func _let_through(player: Player) -> void:
+	var off := player.global_position - global_position
+	var through := player in get_collision_exceptions()
+	if through and (off.y > -0.35 or Vector2(off.x, off.z).length() > radius + 0.45):
+		remove_collision_exception_with(player)
+	elif not through and off.y < -0.9 and Vector2(off.x, off.z).length() < radius - 0.2:
+		add_collision_exception_with(player)
 
 func _ride(delta: float) -> void:
 	var load_ := 0.07 if _pad.has_player() else 0.0

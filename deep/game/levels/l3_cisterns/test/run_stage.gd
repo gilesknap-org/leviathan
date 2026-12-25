@@ -77,7 +77,7 @@ func play(args: PackedStringArray) -> void:
 		var kv := a.split("=", true, 1)
 		opt[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	Settings.volatile = true
-	SaveFile.path = "user://run_l3%s.json" % opt.get("way", "")
+	SaveFile.path = "user://run_l3%s%s.json" % [opt.get("way", ""), opt.seed]
 	seed(int(opt.seed))
 	trace = opt.has("trace")
 	Game.level_id = &"l3_cisterns"

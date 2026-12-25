@@ -112,6 +112,9 @@ choir with keys and mouse (`calm=1` cannot be hurt; `from=`, `to=`, `skill=`, `s
 `test/hands.gd way=choir|stair|threads calm=1` goes from the wreck to the exit with keys and mouse only: it never moves the player, sets a flag or a tide, and ends with BLOCK
 where it cannot go on. It logs every place it was held up (STICK) and every climb. `way=perches` and `way=sides` try the rings past the terrace, the low door and the lance shelf.
 `way=touch` is the exception: it is put down near each thing, then walks up and does by hand what no way passes: the choir door's rivets, the tide locks, the humming pipe, the two reels.
+`way=lock out=0..4` measures how long it takes to get out of the drowned stair's two locks from three places at eight states of the tide. The first lock can be left
+at any tide by a rock stair on the shore side (at most 5 s); up to the far ledge it takes the raft and high water. The second lock is left on the water, at most half a minute's wait.
+A raft lets whoever is under it come up through it, so that the falling tide cannot press a swimmer into the bed.
 
 ## Secrets, easiest first
 
