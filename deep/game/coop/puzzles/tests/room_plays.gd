@@ -117,9 +117,10 @@ func use(p: Pilot, thing: Interactable, most := 5.0) -> bool:
 	return ok
 
 func grip(p: Pilot, thing: Handle) -> void:
-	p.look = thing.use_point()
 	p.grip(thing)
-	await ticks(2 + lag)
+	if not await until(func() -> bool: return held(thing), 1.0 + lag / 20.0):
+		fail("%s could not take hold of %s from %s" % [p.player.name, thing.name, at(p)])
+	await ticks(2)
 
 func clip(p: Pilot, thing: Node3D) -> bool:
 	p.look = CoopLine.chest(thing) if thing is CharacterBody3D else thing.global_position
@@ -131,6 +132,19 @@ func clip(p: Pilot, thing: Node3D) -> bool:
 	if not ok:
 		fail("%s has no line on %s from %s: target %s, refused %s" % [p.player.name, thing.name, at(p), tool(p).target, tool(p).refused])
 	return ok
+
+## Unclip, as anybody does: look where there is nothing to clip to, and tap.
+func let_line_go(p: Pilot) -> bool:
+	for way: Vector3 in [Vector3(0, 6, 2), Vector3(2, 6, -2), Vector3(-2, 6, 0), Vector3(0, -6, 2)]:
+		if not level.line.strung():
+			break
+		p.look = eye(p) + way
+		await ticks(4 + lag)
+		if not tool(p).target:
+			p.tap(&"grapple")
+			await ticks(8 + lag)
+	p.look = Vector3.INF
+	return check(not level.line.strung(), "%s could not let the line go at %s" % [p.player.name, at(p)])
 
 func brace(p: Pilot, on := true) -> void:
 	if tool(p).braced != on:
@@ -349,8 +363,7 @@ func play_3() -> bool:
 	await go(b, [Vector3(4, 0, -7), Vector3(4, 0, -5), Vector3(4.8, 0, -4.4)])
 	await go(a, [Vector3(0.6, 0, -2.6)])
 	if level.line.strung():
-		level.line.ask(&"stow", 0)
-		await ticks(3)
+		await let_line_go(a if level.line.holds(0) else b)
 	if not await clip(b, a.player):
 		return false
 	await use(b, room.sockets[1]._use)
@@ -369,7 +382,7 @@ func play_3() -> bool:
 	b.tap(&"jump")
 	await ticks(5)
 	if level.line.strung():
-		level.line.ask(&"stow", 0)
+		await let_line_go(b if level.line.holds(1) else a)
 	return await go(b, [Vector3(4, 0, -5), Vector3(4, -0.6, -16), Vector3(1.4, -0.6, -17), Vector3(1.4, -0.6, -20.5)])
 
 ## Drive the hook to a place, in the crane's own terms.
@@ -594,6 +607,7 @@ func _step_off(p: Pilot, up: float, ledge: Vector3, most := 16.0) -> bool:
 		return false
 	# Over a slow line they hear of it late and slide on. Back to the spot, or the next wheel is out of reach.
 	await ticks(12 + lag)
+	await until(func() -> bool: return grounded(p), 1.0)
 	return Vector2(at(p).x - ledge.x, at(p).z - ledge.z).length() < 0.8 or await go(p, [ledge])
 
 func play_7() -> bool:

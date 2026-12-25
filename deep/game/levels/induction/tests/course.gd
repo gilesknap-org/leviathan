@@ -15,14 +15,6 @@ var patience := 30.0
 ## Announcements this machine has said aloud, with how long the recording was.
 var heard := {}
 
-func _spawn(level: CoopTest) -> void:
-	var p := NetPlayer.new()
-	p.name = "Player"
-	var at := level._start_transform()
-	p.position = at.origin
-	level.add_child(p)
-	level.player = p
-
 func _say(good: bool, text: String) -> bool:
 	print(("ok   " if good else "FAIL ") + text)
 	return good
@@ -39,7 +31,6 @@ func _join(port: int) -> bool:
 
 func play(args: PackedStringArray) -> void:
 	hosting = args[0] == "host"
-	CoopTest.spawner = _spawn
 	if hosting:
 		if not _say(Coop.open_game(int(args[1])) == "", "the host opens a game"):
 			return
@@ -102,6 +93,9 @@ func play(args: PackedStringArray) -> void:
 		last = i
 	if asked == ids:
 		_check_heard()
+		var never := course.find_children("*", "Interactable", true, false).map(func(n: Node) -> String: return CoopWorld.path_of(n)).filter(
+			func(path: String) -> bool: return not Pilot.used.has(path))
+		print("      used %d things; not needed for this way through: %s" % [Pilot.used.size(), ", ".join(never)])
 	await _seen()
 
 ## Once both have seen the end of it, on each machine.
@@ -127,7 +121,7 @@ func _walk(i: int) -> void:
 	if is_instance_valid(course.line):
 		plays.check(course.line.get_children().all(func(n: Node) -> bool: return not n is LineView or n.global_position == Vector3.ZERO), "the rope is drawn away from its ends")
 	if plays.level.line and plays.level.line.strung():
-		plays.level.line.ask(&"stow", 0)
+		await plays.let_line_go(plays.a if plays.level.line.holds(0) else plays.b)
 	for part: Array in [[before, [before.exit + Vector3(0, 0, 4.6), before.exit + Vector3(0, 0, 1.2)] if before.door else [before.exit]],
 			[course.get_node("Way%d" % i), course.get_node("Way%d" % i).path()], [course.stretches[i].node, [Vector3(0, 0, -1.4)]]]:
 		plays.room = part[0]

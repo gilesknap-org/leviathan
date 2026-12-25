@@ -39,6 +39,7 @@ func hold(action: StringName, on := true) -> void:
 		_hold.erase(action)
 
 func use(thing: Interactable) -> void:
+	used[CoopWorld.path_of(thing)] = used.get(CoopWorld.path_of(thing), 0) + 1
 	_use_id += 1
 	_use_path = CoopWorld.path_of(thing)
 	look = thing.use_point()
@@ -49,8 +50,8 @@ func using() -> bool:
 	return _use_path != ""
 
 func grip(handle: Handle) -> void:
+	used[CoopWorld.path_of(handle)] = used.get(CoopWorld.path_of(handle), 0) + 1
 	look = handle.use_point()
-	hold(&"interact")
 	_grip_path = CoopWorld.path_of(handle)
 
 func let_go() -> void:
