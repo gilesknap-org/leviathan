@@ -16,7 +16,22 @@ func _ready() -> void:
 		add_child((load(path) as PackedScene).instantiate())
 	else:
 		_stand_in()
+	add_child(keep(id, size, Vector3(0, size.y * 0.5, -size.z * 0.5), Vector3(0, 0.05, -1.2)))
 	_sill()
+
+## The answer is kept the moment it is found: the next checkpoint may be a long walk away. `at` is the middle of the place, and
+## `stand` where a save puts the player back, facing out.
+static func keep(puzzle: String, box: Vector3, at: Vector3, stand: Vector3) -> Checkpoint:
+	var save := Checkpoint.new()
+	save.name = "Solved"
+	save.needs_flag = StringName("puzzle_" + puzzle)
+	save.size = box
+	save.position = at
+	var mark := Marker3D.new()
+	mark.position = stand - at
+	mark.rotation.y = PI
+	save.add_child(mark)
+	return save
 
 ## Carving the doorway can leave a trench between the level's floor and the room's: lay a steel sill over it. Only where a drop is found
 ## with level floor beyond it, so a level's own sill or ramp is left alone. Comes last: walks look for the puzzle as the first child.

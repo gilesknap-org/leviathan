@@ -38,7 +38,7 @@ func _build() -> void:
 	box.add_child(line)
 	box.add_child(space(14))
 	box.add_child(Look.label(lesson[0], 56, Look.BONE, &"Light"))
-	var advice := Look.label(lesson[1], 26, Look.DIM)
+	var advice := Look.label(lesson[1], 32, Look.BONE)
 	advice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(advice)
 	box.add_child(space(54))

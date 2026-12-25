@@ -1,6 +1,6 @@
 {
  "_format": "direct: rare in-play lines. cutscenes: ordered lines, wait = silence before the line. recordings: found audio. Each line's voice is res://audio/voice/<id>.ogg. 'do' is what the voice performs; show only 'text'. chatter: optional talk with the survivors, <who>.<stage> = list of conversations; see docs/PEOPLE.md.",
- "names": {"marlow": "MARLOW", "tully": "TULLY", "iri": "DR VANCE", "call": "RADIO", "halden": "STATION NINE", "dunmore": "FOREMAN DUNMORE", "olwen": "OLWEN", "kit": "KIT", "lamb": "MR LAMB", "dobbs": "MR DOBBS", "anselm": "ANSELM"},
+ "names": {"marlow": "MARLOW", "tully": "TULLY", "iri": "DR VANCE", "call": "RADIO", "halden": "LOUDSPEAKER", "dunmore": "FOREMAN DUNMORE", "olwen": "OLWEN", "kit": "KIT", "lamb": "MR LAMB", "dobbs": "MR DOBBS", "anselm": "ANSELM"},
  "direct": {
   "d1_airlock": {"who": "tully", "text": "I will patch the Nellie. You find power for the winch."},
   "d1_hub": {"who": "tully", "text": "Three breakers. Dormitories, workshop, service tunnel. Any order you like."},

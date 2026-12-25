@@ -36,6 +36,7 @@ var _paper: ShaderMaterial
 
 func _ready() -> void:
 	theme = &"garden"
+	first_objective = "Follow the path down"
 	for i in 6:
 		_rings.append(Vector4(0, -900, 0, -1))
 	var cuts := []
@@ -69,7 +70,9 @@ func _start() -> void:
 	Game.flag_changed.connect(_on_flag)
 	strider.arrived.connect(func(far: bool) -> void:
 		if far:
-			Game.set_objective(""))
+			Game.set_objective("Follow the heartbeat"))
+	# Leaving the quiet room draws the weapon again; it goes back down
+	player.arsenal.weapon_changed.connect(func(_id: StringName) -> void: _lowered = false)
 	_bring_biscuit()
 	_hook(&"Arrive", _arrive)
 	_hook(&"Leave", _end)

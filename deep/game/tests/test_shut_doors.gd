@@ -32,11 +32,13 @@ func run() -> Array[String]:
 		arena.add_child(door)
 		doors.append(door)
 	doors[1].seal(true)
-	NavBake.bake(arena.find_children("*", "NavigationRegion3D", true, false)[0])
+	# A second bake soon after the first can be lost inside the server. No level makes two.
 	var map := arena.get_world_3d().navigation_map
-	for i in 600:
+	for i in 300:
+		if i % 60 == 0:
+			NavBake.bake(arena.find_children("*", "NavigationRegion3D", true, false)[0])
 		await ticks(1)
-		if NavigationServer3D.map_get_closest_point(map, Vector3(120, 0, -4)).distance_to(Vector3(120, 0, -4)) < 1.0:
+		if [100, 120].all(func(x: int) -> bool: return NavigationServer3D.map_get_closest_point(map, Vector3(x, 0, -4)).distance_to(Vector3(x, 0, -4)) < 1.0):
 			break
 	var player := arena.player
 	player.invulnerable = true
@@ -58,6 +60,8 @@ func run() -> Array[String]:
 			opened = i
 		for k in 2:
 			hosts[k].senses.stale = 0.0
+		# Up the wall instead of through the door is a fair choice, but not the one on trial.
+		hosts[0].set(&"_climb_wait", 5.0)
 		if opened >= 0 and i > opened + 150:
 			break
 	if opened < 0:
@@ -70,6 +74,11 @@ func run() -> Array[String]:
 	doors[1].automatic = true
 	if doors[1].yields():
 		bad.append("a door that works by itself is not to be opened by hand")
+	var safe := Door.new()
+	safe.name = &"DoorSafe"
+	arena.add_child(safe)
+	if safe.yields():
+		bad.append("a hunter could open the safe room")
 	Game.reached = []
 	arena.queue_free()
 	return bad

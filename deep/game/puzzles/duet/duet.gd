@@ -525,9 +525,9 @@ func _plants() -> void:
 				var petal := _petal(0.2, paint)
 				petal.transform = Transform3D(Basis(Vector3.BACK, TAU * q / 6.0) * Basis(Vector3.RIGHT, 0.35), Vector3(0, tall, 0))
 				stalk.add_child(petal)
-	Shell.light(self, Vector3(0, 7.4, -13.0), Color("cfe9d8"), 3.0, 14.0, true)
+	Shell.light(self, Vector3(0, 7.4, -13.0), Color("cfe9d8"), 6.5, 18.0, true)
 	Shell.light(self, Vector3(0, 0.8, -14.6), Color("66d6c0"), 1.6, 8.0)
-	Shell.light(self, Vector3(-3.5, 3.6, -4.0), Color("ffdcae"), 1.3, 8.0)
+	Shell.light(self, Vector3(-3.5, 3.6, -4.0), Color("ffdcae"), 3.0, 10.0)
 	var motes := WorldEffect._emitter(90, 9.0, Vector3(8, 3, 8), Vector2(0.03, 0.03), WorldEffect._dot(Color(1.0, 0.93, 0.7, 0.8), true))
 	motes.position = Vector3(0, 3.0, -10.5)
 	var pm: ParticleProcessMaterial = motes.process_material

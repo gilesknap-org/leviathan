@@ -29,6 +29,7 @@ static func run(level: Level) -> void:
 	Fx.warm(camera.global_transform * Vector3(0, 0, -2))
 	for i in 3:
 		await tree.process_frame
+	Fx.warmed()
 	for node in shown:
 		if is_instance_valid(node):
 			node.queue_free()

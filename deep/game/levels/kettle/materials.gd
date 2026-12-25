@@ -9,6 +9,8 @@ const CLEAN := {
 	"teal": ["paint_teal", {streaks = 0.1, grime = 0.5, chips = 0.15}],
 	"red": ["paint_red", {tint = "96352a", streaks = 0.1, grime = 0.5, chips = 0.15}],
 	"blue": ["paint_blue", {tint = "3a5d74", streaks = 0.15, grime = 0.6, chips = 0.2}],
+	# Floors, beams and rails: waxed for forty years, so they give some of the lamplight back
+	"timber": ["wood_dark", {tint = "7f6146", roughness = 0.46, grime = 0.55, streaks = 0.1}],
 	"tile": ["tile_white", {tint = "cfccb8", streaks = 0.06, grime = 0.35}],
 }
 

@@ -41,7 +41,7 @@ func _which_visit() -> int:
 	return 1
 
 func _ready() -> void:
-	_warm()
+	_boards()
 	_lay_charts()
 	When.apply(self)
 	jukebox = find_child("Jukebox", true, false)
@@ -60,20 +60,10 @@ func _lay_charts() -> void:
 	var spot := find_child("ChartsSpot", true, false)
 	if spot and ResourceLoader.exists(path):
 		spot.add_child((load(path) as PackedScene).instantiate())
+		spot.add_child(PuzzleRoom.keep("charts", Vector3(4, 3, 4), Vector3(0, 1.4, 0), Vector3(0, 0.05, 0)))
 
-## Lower exposure and a warmer grade than the station the look is borrowed from.
-func _warm() -> void:
-	var world := get_node_or_null("Environment") as WorldEnvironment
-	if world:
-		var env := world.environment.duplicate() as Environment
-		env.ambient_light_color = Color("6a5038")
-		env.ambient_light_energy = 1.15
-		env.fog_light_color = Color("2c1f14")
-		env.fog_density = 0.002
-		env.volumetric_fog_density = 0.012
-		env.volumetric_fog_albedo = Color("d8b48c")
-		env.tonemap_exposure = 1.4
-		world.environment = env
+## Underfoot it is all boards, whatever the pieces are made of.
+func _boards() -> void:
 	for body: Node in find_children("Body_metal", "StaticBody3D", true, false):
 		body.set_meta(&"surface", &"wood")
 

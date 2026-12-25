@@ -3,6 +3,7 @@
 Things that come and go with the story carry a group named after its condition, such as "keep_record", "!saved_dobbs"
 or "stage>=2"; kettle.gd shows and hides them. See When in people/when.gd.
 """
+import math
 import sys
 from pathlib import Path
 
@@ -26,10 +27,11 @@ CREW = ("OLWEN KIT LAMB DOBBS ANSELM IDRIS MAGS TOVE BRAM PILAR SOREN ESTHER HAM
 
 def make():
     L = Level("kettle", "The Kettle", seed=41)
-    L.settings["environment"] = "station_lit"
+    L.settings["environment"] = "kettle"
     L.settings["level"] = {"intro_cutscene": "cs_kettle", "theme": "kettle"}
     hall(L); kitchen(L); boiler_nook(L); snug(L); lamb(L); bunks(L); radio(L); landing(L); staff(L); window_shaft(L); lived_in(L)
     people(L); routes(L); views(L)
+    shell.repaint(L, {"wood_dark": "timber"})
     return L
 
 
@@ -124,7 +126,7 @@ def hall(L):
             cloth.lathe("glass", [(0.028, 0.066), (0.04, 0.1), (0.024, 0.16), (0.022, 0.2)], (x, 0.779, z), seg=18)
     L.mesh(cloth, solid=False, name="Cloths")
     for z, x in ((2.9, 3.0), (2.9, 6.2), (5.6, 4.6)):
-        L.light("fill", x, 0.98, z, color="ff9a48", energy=0.55, reach=2.2, style="flicker" if z > 5 else "")
+        L.light("fill", x, 1.2, z, color="ff9a48", energy=0.45, reach=2.6, style="flicker" if z > 5 else "")
     note(L, "RESERVED\nNight shift", 7.0, 0.86, 2.62, 100, (0.12, 0.08), "tent")
 
     pendant(L, 3.4, 2.15, 2.9); pendant(L, 5.8, 2.15, 2.9, "kettle_b"); pendant(L, 4.6, 2.15, 5.6); pendant(L, 2.9, 2.3, 8.3, energy=3.4)
@@ -312,6 +314,8 @@ def snug(L):
     ceiling(m, 9, 0, 14, 10, TOP, beams=(1.6, 4.0, 6.0, 8.4), along="x", size=(0.16, 0.14))
     shell.porthole(m, 14.03, 2.0, 6.4)
     m.span("wood", (13.72, 1.12, 5.5), (14.0, 1.17, 7.3), bevel=0.012)   # sill
+    for lo, hi in (((13.93, 1.1, 5.5), (14.06, 1.21, 7.3)), ((13.93, 2.79, 5.5), (14.06, 2.9, 7.3)), ((13.93, 1.21, 5.5), (14.06, 2.79, 5.61)), ((13.93, 1.21, 7.19), (14.06, 2.79, 7.3))):
+        m.span("wood_dark", lo, hi, bevel=0.012)   # its frame, over the edges of the plate
     L.mesh(m, name="Snug")
     glass = Mesh(); glass.quad("glass", 1.26, 1.26, (14.03, 2.0, 6.4), 90); L.mesh(glass, solid=False, name="Glass")
     L.colliders.append(((13.98, 1.1, 5.5), (14.1, 2.9, 7.3)))
@@ -420,8 +424,8 @@ def bunks(L):
     for x0 in (-6.6, -3.9):
         m.rod("brass", (x0, 2.12, 7.46), (x0 + 2.1, 2.12, 7.46), 0.012)
     m.tube("rope", [(-0.3, 2.42, 6.55), (-2.4, 2.3, 6.6), (-4.4, 2.42, 6.65)], 0.004, 5)   # washing
-    for i, (c, w, h) in enumerate((("fabric_white", 0.46, 0.5), ("fabric_blanket", 0.3, 0.36), ("fabric_white", 0.22, 0.26), ("paint_mustard", 0.46, 0.5), ("tarp", 0.36, 0.56), ("fabric_white", 0.1, 0.24), ("fabric_blanket", 0.1, 0.24))):
-        x = -0.8 - i * 0.52; m.box(c, (0.018, h, w) if i % 2 else (0.02, h, w), (x, 2.33 - h / 2, 6.58), euler(0, RNG.uniform(-14, 14), 2), bevel=0.006, wear=0.0, grime=0.2)
+    for i, (c, w, h) in enumerate((("fabric_white", 0.46, 0.5), ("fabric_blanket", 0.3, 0.36), ("fabric_white", 0.22, 0.26), ("fabric_blanket", 0.46, 0.5), ("tarp", 0.36, 0.56), ("fabric_white", 0.1, 0.24), ("fabric_blanket", 0.1, 0.24))):
+        x = -0.8 - i * 0.55; shell.cloth(m, c, w, h, x, 2.42 - 0.12 * math.sin(math.pi * (-0.3 - x) / 4.1), 6.58, RNG.uniform(-6, 6), seed=i)
     m.box("fabric_white", (0.4, 0.09, 0.3), (-6.2, 0.63, 7.95), 90, bevel=0.04, wear=0.0)
     L.mesh(m, solid=False, name="Curtains")
     L.light("fill", -5.4, 1.0, 7.75, color="ffa458", energy=0.8, reach=2.6); pendant(L, -3.2, 2.05, 6.7, energy=2.2, reach=3.0, scale_by=0.75); pendant(L, -6.0, 2.05, 6.7, "kettle_c", energy=2.2, reach=3.0, scale_by=0.75)

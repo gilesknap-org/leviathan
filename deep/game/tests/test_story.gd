@@ -45,4 +45,26 @@ func run() -> Array[String]:
 	Story.stop()
 	Story.set_process(true)
 	foe.queue_free()
+	await _skipped()
 	return bad
+
+## What a scene moves stands where the end of the scene puts it, also when it is skipped in the middle of the movement.
+func _skipped() -> void:
+	var lamp := Node3D.new()
+	add_child(lamp)
+	var camera := Camera3D.new()
+	add_child(camera)
+	var scene := Staging.new()
+	scene.temporary = true
+	add_child(scene)
+	scene.begin(camera)
+	scene.create_tween().tween_property(lamp, "position:x", 100.0, 5.0)
+	for i in 5:
+		await get_tree().process_frame
+	scene.end(camera)
+	lamp.position = Vector3.ZERO
+	for i in 3:
+		await get_tree().process_frame
+	check(lamp.position == Vector3.ZERO, "a skipped scene moved something after its end")
+	lamp.queue_free()
+	camera.queue_free()

@@ -39,7 +39,7 @@ var _flash_time := 0.0
 func setup(owner_player: Player) -> void:
 	player = owner_player
 	var quad := QuadMesh.new()
-	quad.size = Vector2.ONE * 0.34
+	quad.size = Vector2.ONE * 0.25
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD

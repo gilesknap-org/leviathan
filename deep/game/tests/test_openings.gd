@@ -3,8 +3,7 @@ extends Node
 # back, choosing the chapter again does. And the button held to skip it does nothing else.
 
 var bad: Array[String] = []
-var _begun := 0.0
-var _took := -1.0
+var _shown := false
 
 func ticks(count: int) -> void:
 	for i in count:
@@ -24,12 +23,11 @@ func run() -> Array[String]:
 	Game.level_paths = {&"l1_station": "res://tests/example_level.tscn"}
 	get_tree().node_added.connect(_give_it_one)
 	Story.cutscene_started.connect(_on_start)
-	Story.cutscene_finished.connect(_on_end)
 	Game.new_game(Tuning.STANDARD)
 	await settled()
 	var level := Game.level as Level
-	if _took < 0.5:
-		bad.append("the opening of a new game took %.2f s" % _took)
+	if not _shown:
+		bad.append("a new game did not show its opening")
 	# Interact is still down from skipping.
 	var used := [0]
 	var thing := Interactable.new()
@@ -48,7 +46,7 @@ func run() -> Array[String]:
 	if used[0] != 1:
 		bad.append("after skipping, a fresh press used the thing in view %d times" % used[0])
 	for way: String in ["dying", "coming back", "choosing the chapter again"]:
-		_took = -1.0
+		_shown = false
 		match way:
 			"dying": Game.retry()
 			"coming back":
@@ -57,11 +55,10 @@ func run() -> Array[String]:
 			_: Game.replay_level(&"l1_station")
 		await settled()
 		Input.action_release(&"interact")
-		if (_took > 0.5) != (way == "choosing the chapter again"):
-			bad.append("%s: the opening took %.2f s" % [way, _took])
+		if _shown != (way == "choosing the chapter again"):
+			bad.append("%s: the opening was%s shown" % [way, "" if _shown else " not"])
 	get_tree().node_added.disconnect(_give_it_one)
 	Story.cutscene_started.disconnect(_on_start)
-	Story.cutscene_finished.disconnect(_on_end)
 	SaveFile.erase()
 	SaveFile.path = old
 	Game.level_paths = {}
@@ -75,7 +72,5 @@ func _give_it_one(node: Node) -> void:
 		(node as Level).intro_cutscene = &"cs_power"
 
 func _on_start(_id: StringName) -> void:
-	_begun = Time.get_ticks_msec() / 1000.0
-
-func _on_end(_id: StringName) -> void:
-	_took = Time.get_ticks_msec() / 1000.0 - _begun
+	# The player sets this as it begins: false when the scene is put straight in its last state.
+	(func() -> void: _shown = Story._player._running).call_deferred()

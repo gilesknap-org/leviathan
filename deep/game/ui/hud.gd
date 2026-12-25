@@ -15,6 +15,7 @@ var _place := VBoxContainer.new()
 var _place_fade: Tween
 var _notices := VBoxContainer.new()
 var _objective := VBoxContainer.new()
+var _objective_head := Look.label("OBJECTIVE", 15, Look.AMBER, &"SemiBold", 3)
 var _objective_text: Label
 var _objective_tween: Tween
 var _boss := BossBar.new()
@@ -66,19 +67,25 @@ func _ready() -> void:
 		notice("%s   %d of %d hidden places" % [title, found, total], Look.AMBER))
 	Game.log_opened.connect(_on_log)
 	Game.boss_changed.connect(_boss.follow)
+	Settings.pad_lost.connect(_stop_for_player)
 	Story.cutscene_started.connect(_on_scene)
 	Story.cutscene_finished.connect(_on_scene_over)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _open or not player.alive or Story.in_cutscene:
+	if _open or not player.alive:
 		return
 	if event.is_action_pressed(&"pause"):
 		open_screen("res://ui/pause_menu.gd")
-	elif event.is_action_pressed(&"journal"):
+	elif event.is_action_pressed(&"journal") and not Story.in_cutscene:
 		open_screen("res://ui/journal_screen.gd")
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready() and not _open and player.alive and not Settings.volatile and not Story.in_cutscene:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready() and not Settings.volatile:
+		_stop_for_player()
+
+## Nobody is at the controls. Scenes wait too.
+func _stop_for_player() -> void:
+	if not _open and player.alive:
 		open_screen("res://ui/pause_menu.gd")
 
 # ---- screens -----------------------------------------------------------
@@ -96,11 +103,14 @@ func open_screen(path: String, args := {}) -> Control:
 	_root.add_child(_open)
 	_open.tree_exited.connect(_on_closed)
 	get_tree().paused = true
+	# Over the bars and the black of a scene.
+	layer = 55
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN if Controls.pad_active else Input.MOUSE_MODE_VISIBLE
 	return _open
 
 func _on_closed() -> void:
 	_open = null
+	layer = 10
 	if is_inside_tree():
 		# A reload asked for from this screen keeps the old level frozen while it fades.
 		get_tree().paused = Game.is_busy()
@@ -163,7 +173,7 @@ func _build_notices() -> void:
 	_objective.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	_objective.position = Vector2(64, 56)
 	_objective.modulate.a = 0.0
-	_objective.add_child(Look.label("OBJECTIVE", 14, Look.AMBER, &"SemiBold", 3))
+	_objective.add_child(_objective_head)
 	_objective_text = Look.label("", 26)
 	_objective_text.add_theme_color_override(&"font_shadow_color", Color(0, 0, 0, 0.7))
 	_objective.add_child(_objective_text)
@@ -179,7 +189,7 @@ func _build_notices() -> void:
 	_root.add_child(_place)
 
 func notice(text: String, color := Look.BONE, time := 2.8) -> void:
-	var l := Look.label(text, 21, color, &"SemiBold")
+	var l := Look.label(text, Look.play_size(21), color, &"SemiBold")
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	l.add_theme_color_override(&"font_shadow_color", Color(0, 0, 0, 0.75))
 	l.modulate.a = 0.0
@@ -202,6 +212,8 @@ func _show_objective(time: float) -> void:
 		_after_scene[&"objective"] = _show_objective.bind(time)
 		return
 	_objective_text.text = Game.objective
+	_objective_head.add_theme_font_size_override(&"font_size", Look.play_size(15))
+	_objective_text.add_theme_font_size_override(&"font_size", Look.play_size(26))
 	if _objective_tween:
 		_objective_tween.kill()
 	_objective_tween = create_tween()
@@ -212,7 +224,7 @@ func _show_objective(time: float) -> void:
 func _on_focus(target: Node, text: String) -> void:
 	prompt.visible = target != null
 	if target:
-		prompt.set_text(text, 23)
+		prompt.set_text(text, Look.play_size(23))
 
 func show_title(text: String) -> void:
 	_announce(text.to_upper(), 66, 3.5)

@@ -1,8 +1,10 @@
 class_name Hints extends PromptLabel
-# Says once per game how a shared button works, when it first matters and nothing is going on.
+# Says once per game what a button does, when it first matters and nothing is going on. Only the way
+# to heal is worth saying in a fight.
 
 const SHOWN_FOR := 7.0
 const WALKED := 4.0
+const HURT := 45.0
 
 var player: Player
 
@@ -20,6 +22,7 @@ func setup(owner_player: Player) -> void:
 	grow_horizontal = Control.GROW_DIRECTION_BOTH
 	offset_top = -400
 	offset_bottom = -400
+	Settings.device_changed.connect(_on_device)
 
 func _process(delta: float) -> void:
 	modulate.a = move_toward(modulate.a, 1.0 if _left > 0.0 else 0.0, delta * 4.0)
@@ -28,25 +31,58 @@ func _process(delta: float) -> void:
 		# Done once is understood.
 		if _about.any(func(a: StringName) -> bool: return Input.is_action_just_pressed(a)):
 			_left = minf(_left, 1.5)
+		if not player.alive or Game.in_combat() and not &"heal" in _about:
+			_left = 0.0
 		return
 	_gap -= delta
+	_watch()
+	if player.health < HURT and Game.loadout.injectors > 0 and player.alive and player.controlled and not Game.flag(&"hint_heal"):
+		_say(&"hint_heal", "{heal} Use an injector to heal", [&"heal"])
+		return
 	if _gap > 0.0 or not player.alive or not player.controlled or Story.in_cutscene or Game.in_combat():
 		return
 	_walked += Vector2(player.velocity.x, player.velocity.z).length() * delta
 	if _walked > WALKED and not Game.flag(&"hint_sprint"):
 		_say(&"hint_sprint", sprint_text(), [&"sprint", &"dash"])
+	elif player.arsenal.current == &"spanner" and not Game.flag(&"hint_swing"):
+		_say(&"hint_swing", "{fire} Swing the spanner", [&"fire"])
+	elif player.arsenal.current == &"rivet_gun" and not Game.flag(&"hint_aim"):
+		_say(&"hint_aim", "{fire} Shoot   {aim} Aim for the glowing parts", [&"aim"])
 	elif player.arsenal.owned().size() > 1 and not Game.flag(&"hint_wheel"):
 		_say(&"hint_wheel", "Tap {weapon_wheel} to switch weapons. Hold to choose.", [&"weapon_wheel"])
 
+## Nobody needs telling what they have just done.
+func _watch() -> void:
+	if not player.controlled or player.arsenal.wheel_open:
+		return
+	var held := player.arsenal.current
+	if held == &"spanner" and Input.is_action_just_pressed(&"fire"):
+		_known(&"hint_swing")
+	elif held == &"rivet_gun" and Input.is_action_just_pressed(&"aim"):
+		_known(&"hint_aim")
+	if Input.is_action_just_pressed(&"weapon_wheel"):
+		_known(&"hint_wheel")
+	if Input.is_action_just_pressed(&"heal"):
+		_known(&"hint_heal")
+
+func _known(flag: StringName) -> void:
+	if not Game.flag(flag):
+		Game.set_flag(flag)
+
+## The words differ as well as the pictures.
+func _on_device() -> void:
+	if _left > 0.0 and &"sprint" in _about:
+		set_text(sprint_text(), Look.play_size(23))
+
 static func sprint_text() -> String:
 	if Controls.pad_active and Controls.same_button(&"sprint", &"dash"):
-		return "Move forwards and press {sprint} to sprint. Press again to dash."
+		return "{jump} Jump   {sprint} Sprint while moving forwards. Press again to dash."
 	var latched := Controls.pad_active or Settings.on(&"toggle_sprint")
-	return "%s {sprint} to sprint. Press {dash} to dash." % ("Press" if latched else "Hold")
+	return "{jump} Jump   {sprint} %s   {dash} Dash" % ("Sprint" if latched else "Hold to sprint")
 
 func _say(flag: StringName, text: String, about: Array[StringName]) -> void:
 	Game.set_flag(flag)
-	set_text(text, 23)
+	set_text(text, Look.play_size(23))
 	# Zero width about the middle: it grows both ways from there.
 	offset_left = 0
 	offset_right = 0

@@ -19,6 +19,7 @@ func run() -> Array[String]:
 	Game.flags = {warden_truce = false, revealed = false}
 	Game.checkpoint_id = ""
 	Game.level_states = {}
+	Game.objective = ""
 	var level: Level = load(Example).instantiate()
 	add_child(level)
 	await wait(0.4)

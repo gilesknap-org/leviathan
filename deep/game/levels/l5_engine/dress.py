@@ -9,7 +9,7 @@ import heart as H
 import parts as P
 from parts import MAT, at
 from heart import stand
-from play import HOOKS, IRONS, POST
+from play import HOOKS, LAST, POST
 from solids import Mesh, euler, smooth_path
 from steel import S60, E60, rig
 
@@ -52,7 +52,7 @@ def lights(L):
     L.light("fill", 36, 21.5, 13, reach=16, energy=1.4, color=COLD)
     L.light("desk", 36.4, 18.82, 38.8, yaw=30); L.light("caged", 34, 21.2, 34, reach=9, energy=4.2, color="ffc98a", shadow="on"); L.light("caged", 49.5, 21.6, 29.5, reach=7, energy=3.0, color="ffc98a")
     # Control deck: the only calm, warm-white room
-    L.light("caged", 38.0, 23.0, -9.8, reach=10, energy=4.2, color=WHITE); L.light("caged", 38.0, 23.0, -18, reach=10, energy=4.2, color=WHITE); L.light("screen", 42.0, 21.4, -14.0, yaw=-90, reach=5, energy=1.4)
+    L.light("caged", 38.0, 23.0, -9.8, reach=10, energy=4.2, color=WHITE); L.light("caged", 38.0, 23.0, -18, reach=10, energy=4.2, color=WHITE); L.light("screen", 42.0, 21.4, -14.0, yaw=-90, reach=5, energy=0.35)
     for phi, y in ((131, 20.6), (146, 14.6), (158, 9.6)): q = at(phi, 38.8, y); L.light("caged", *p3(q), reach=12, energy=4.4, color=WHITE)
     # Vein to the crown, crown
     for p in ((46, 23.4, -27), (36, 31.5, -39.5), (24, 38.6, -43)): L.light("bio", *p, reach=9, energy=2.0, color=TEAL)
@@ -94,16 +94,20 @@ def model(L, path, x, y, z, yaw=0, glow=None, name=None, **set):
     L.node("EngineProp", (x, y, z), yaw, path=path, **({"glow": glow} if glow else {}), **set)
 
 
-def post(L, m):
-    """Dr Vance's last listening post, on the shoulder of the heart. The yellow lamp means what it always means."""
-    x, y, z = POST; k = Mesh()
+def frame(k, metal):
+    """What the seven irons hang from, with the empty hook, and the shelf for the cards. engine_chime.gd hangs the irons to match."""
     for s in (-1, 1):
-        k.rod("brass", (s * 1.05, -0.05, 0.28), (s * 1.0, 1.95, 0.0), 0.022, 8); k.rod("brass", (s * 1.05, -0.05, -0.28), (s * 1.0, 1.95, 0.0), 0.022, 8)
-    k.rod("brass", (-1.08, 1.92, 0.0), (1.08, 1.92, 0.0), 0.024, 10)
+        k.rod(metal, (s * 1.05, -0.05, 0.28), (s * 1.0, 1.95, 0.0), 0.022, 8); k.rod(metal, (s * 1.05, -0.05, -0.28), (s * 1.0, 1.95, 0.0), 0.022, 8)
+    k.rod(metal, (-1.08, 1.92, 0.0), (1.08, 1.92, 0.0), 0.024, 10)
     for c, up in HOOKS: k.rod("steel", ((c - 3.5) * 0.29, 1.92, 0.0), ((c - 3.5) * 0.29, 0.92 + up * 0.065, 0.0), 0.006, 5)
     k.rod("cable_yellow", (-1.5 * 0.29, 1.92, 0.0), (-1.5 * 0.29, 1.80, 0.02), 0.012, 6)    # the hook with nothing on it but wool
     k.box("wood", (1.56, 0.03, 0.12), (0, 0.16, 0.45), bevel=0.006, grime=0.3)
-    for s in (-0.7, 0.7): k.rod("brass", (s, 0.15, 0.45), (s * 1.45, 0.42, 0.21), 0.012, 6); k.rod("brass", (s, 0.15, 0.42), (s, -0.05, 0.36), 0.012, 6)
+    for s in (-0.7, 0.7): k.rod(metal, (s, 0.15, 0.45), (s * 1.45, 0.42, 0.21), 0.012, 6); k.rod(metal, (s, 0.15, 0.42), (s, -0.05, 0.36), 0.012, 6)
+
+
+def post(L, m):
+    """Dr Vance's last listening post, on the shoulder of the heart. The yellow lamp means what it always means."""
+    x, y, z = POST; k = Mesh(); frame(k, "brass")
     m.merge(k, POST, 180)
     on = lambda dx, dz, up=0.0: (x + dx, stand(x + dx, z + dz) + up, z + dz)
     model(L, "props/vance_rug", *on(0.3, -1.5, 0.02), 172); L.piece("chair", *on(0.2, -1.7), 172); L.piece("crate_wood_small", *on(1.5, -0.9), 20); model(L, "props/flashcards", *on(1.5, -0.85, 0.46), 14)
@@ -113,13 +117,8 @@ def post(L, m):
 
 
 def last_words(m):
-    """What holds the seven irons at the wound, and the shelf the cards lean on."""
-    c = rig(13.6, 0, 18.2); to = lambda x, y, z: c + S60 * x + (0, y, 0) + E60 * z
-    q = [to(*IRONS[i * 3:i * 3 + 3]) for i in range(7)]; arc = [to(-1.5, -0.62, 0.30)] + [p + (0, 0.17, 0) - E60 * 0.10 for p in q] + [to(0.62, 1.40, -0.1)]
-    m.tube("steel_dark", smooth_path([np.array(p) for p in arc], 0.1), 0.045, 8, grime=0.4)
-    for p in q: m.rod("steel_dark", p + (0, 0.17, 0) - E60 * 0.10, p + (0, 0.05, 0), 0.02, 6)
-    s = to(1.55, 0.08, 0.32); m.box("steel_dark", (1.62, 0.04, 0.20), s, 48, bevel=0.01, grime=0.4)
-    for l in (0.95, 2.15): m.rod("steel_dark", to(l, 0.06, 0.32), to(l * 0.86, -0.5, -0.1), 0.03, 6)
+    """The last instrument, by the wound: the same frame in iron. Its lamp and its cards come with the words (engine_words.gd)."""
+    k = Mesh(); frame(k, "steel_dark"); k.rod("steel", (-0.85, 1.92, 0.0), (-0.85, 1.62, 0.1), 0.006, 5); m.merge(k, *LAST)
 
 
 def air(L):

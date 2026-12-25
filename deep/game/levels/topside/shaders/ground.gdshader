@@ -12,8 +12,8 @@ uniform sampler2D earth_nrh : hint_default_white, filter_linear_mipmap_anisotrop
 uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
 uniform vec3 hide_dark : source_color = vec3(0.30, 0.29, 0.29);
 uniform vec3 hide_light : source_color = vec3(0.70, 0.66, 0.60);
-uniform vec3 turf_a : source_color = vec3(0.27, 0.40, 0.10);
-uniform vec3 turf_b : source_color = vec3(0.52, 0.52, 0.18);
+uniform vec3 turf_a : source_color = vec3(0.26, 0.33, 0.12);
+uniform vec3 turf_b : source_color = vec3(0.46, 0.45, 0.21);
 uniform vec3 sand_a : source_color = vec3(0.78, 0.66, 0.50);
 uniform vec3 weed : source_color = vec3(0.16, 0.15, 0.06);
 uniform float sea_level = -2.6;
@@ -57,7 +57,7 @@ void fragment() {
 	col = mix(col, mix(vec3(0.46, 0.42, 0.24), vec3(0.60, 0.33, 0.08), smoothstep(0.55, 0.7, macro.z)), lichen * 0.42);
 	// Bird-white under the ledges of the cliffs
 	float white = smoothstep(0.50, 0.66, texture(noise, vec2(run * 0.19 + mid.x * 0.4, wpos.y * 0.05 + mid.y * 0.3)).z * 0.75 + fine.x * 0.25) * smoothstep(0.56, 0.66, texture(noise, wpos.xz * 0.011 + wpos.y * 0.02).w) * steep * smoothstep(5.0, 9.0, wpos.y);
-	col = mix(col, vec3(0.62, 0.60, 0.54), white * 0.42);
+	col = mix(col, vec3(0.56, 0.54, 0.49), white * 0.26);
 	float rough = mix(0.72, 0.98, rh.x);
 	col *= mix(0.40, 1.0, smoothstep(0.1, 0.9, open)) * (1.0 + 0.45 * edge * smoothstep(0.35, 0.65, rh.y));
 

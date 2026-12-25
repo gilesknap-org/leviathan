@@ -41,6 +41,8 @@ func _where(feeds: int) -> Vector3:
 		return (level.get_node("Play/RopeUse") as Node3D).global_position
 	if Game.flag(&"l5_answered"):
 		return _way_out()
+	if (level.words as EngineWords).at >= 0:
+		return (level.get_node("Play/LastChime") as Node3D).global_position + Vector3.UP
 	if Game.flag(&"l5_brood_dead"):
 		return (level.pull as Node3D).global_position
 	if feeds == 3:

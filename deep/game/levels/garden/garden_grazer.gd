@@ -34,6 +34,10 @@ func _ready() -> void:
 		kid.scale = Vector3.ONE * (1.25 - 0.2 * i)
 		_kids.append({model = kid, at = Vector3.INF, yaw = 0.0, turn = i * 2.6, near = 0.0, met = false})
 
+## It has found its ground, so it may be left to itself.
+func settled() -> bool:
+	return _home != Vector3.INF
+
 func _physics_process(delta: float) -> void:
 	_tick -= delta
 	if _home == Vector3.INF:
