@@ -6,12 +6,12 @@ extends SceneTree
 const DARK := {
 	"crate_wood": 0.85, "crate_wood_small": 0.8, "crate_stack": 0.85, "crate_steel": 0.8, "crate_wood_broken": 0.7, "reception_desk": 0.85, "counter": 0.8, "stove": 0.8,
 	"shelf": 0.55, "desk": 0.55, "cabinet": 0.85, "vending": 0.85, "locker": 0.85, "locker_open": 0.8, "fridge": 0.85, "workbench": 0.6, "generator": 0.7, "pillar": 0.75,
-	"table_mess": 0.40, "table_long": 0.35, "bench": 0.45, "chair": 0.35, "chair_fallen": 0.4, "bunk": 0.5, "barrel": 0.75, "sandbags": 0.8, "tarp_covered": 0.7, "rubble": 0.55, "rock_c": 0.6,
+	"table_mess": 0.40, "table_long": 0.35, "bench": 0.45, "chair": 0.35, "chair_fallen": 0.4, "bunk": 0.5, "barrel": 0.75, "sandbags": 0.8, "tarp_covered": 0.7, "rubble": 0.55, "rubble_rock": 0.55, "rock_c": 0.6,
 	"radio_transmitter": 0.6, "gas_bottles": 0.6, "gas_bottle": 0.55, "body_bag": 0.6, "shroud": 0.55, "toolbox": 0.5, "ammo_box": 0.5, "boots": 0.4, "vent_duct": 0.5,
 	"cable_reel": 0.6, "console": 0.8, "breaker": 0.7, "switchboard": 0.7, "drill_press": 0.6, "lathe_machine": 0.7, "sink": 0.4, "toilet": 0.6, "crate_fish": 0.7,
 }
 ## Round feet, and how much of the piece's width they take
-const ROUND := {"rubble": 0.72, "rock_c": 0.8, "barrel": 0.95, "chair": 0.8, "chair_fallen": 0.7, "body_bag": 0.9, "cable_reel": 0.95, "tarp_covered": 0.95}
+const ROUND := {"rubble": 0.72, "rubble_rock": 0.72, "rock_c": 0.8, "barrel": 0.95, "chair": 0.8, "chair_fallen": 0.7, "body_bag": 0.9, "cable_reel": 0.95, "tarp_covered": 0.95}
 const Outline := preload("res://world/build/outline.gd")
 const REACH := 0.42
 const HEIGHT := 0.34
