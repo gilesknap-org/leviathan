@@ -31,6 +31,10 @@ Every third-party asset: name, source URL, licence, where used.
   `base/face.npz`. Builds under the clothes, hands, skeleton and skin weights start from the **MakeHuman** base mesh and targets
   (CC0 1.0, https://github.com/makehumancommunity/makehuman), kept as `base/human.npz`.
 
+## Setpieces (`deep/game/models/setpieces`)
+
+Boat, island, Eye, heart, bore, creature, rib arches and tissue pieces are original, with no third-party meshes or textures (`deep/tools/setpieces`).
+
 ## Interface
 
 - Lettering: Aileron by Sora Sagano, CC0 1.0, https://dotcolon.net/fonts/aileron (`deep/game/ui/fonts`).
