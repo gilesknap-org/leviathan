@@ -21,13 +21,13 @@ var _spot := SpotLight3D.new()
 var _sea: LandingSea
 var _lit: OmniLight3D
 var _island := 36.0
-var _approach := 43.7
+var _approach := 51.0
 
 func build(scene: Node3D, beats: Dictionary) -> void:
 	for s in scene.find_children("*", "LandingSea", true, false):
 		_sea = s
 	_island = beats.get(&"island", 36.0)
-	_approach = beats.get(&"approach", 43.7)
+	_approach = beats.get(&"approach", 51.0)
 	var land: Node3D = MODEL.instantiate()
 	add_child(land)
 	land.rotation_degrees.y = -90.0
@@ -118,11 +118,11 @@ func _light_up(land: Node3D) -> void:
 		return to_local((land.find_child(name_, true, false) as Node3D).global_position)
 	# The one that can be seen from far off stands on the end of the jetty; the others come out of the rain behind it
 	_lamp(Vector3(-13.4, 7.6, 109.4), amber, 0.20, 1.5, 17.0, 9.0)
-	_lamp(place.call("lamp_jetty"), amber, 0.18, 1.1, _approach - 1.0, 2.5)
-	_lamp(Vector3(-13.4, 7.4, 98.5), amber, 0.18, 1.0, _approach - 0.2, 2.5)
+	_lamp(place.call("lamp_jetty"), amber, 0.18, 1.1, _approach - 8.0, 3.0)
+	_lamp(Vector3(-13.4, 7.4, 98.5), amber, 0.18, 1.0, _approach - 6.5, 3.0)
 	_lamp(place.call("lamp_yard_1"), Color("ffc983"), 0.22, 1.7, _island + 0.08, 0.15)
 	_lamp(place.call("lamp_yard_2"), Color("ffc983"), 0.22, 1.7, _island + 0.08, 0.15)
-	_lamp(place.call("lamp_mast"), Color("ff3a22"), 0.20, 0.7, _approach + 1.0, 3.0)
+	_lamp(place.call("lamp_mast"), Color("ff3a22"), 0.20, 0.7, _approach - 5.0, 3.0)
 	_lit = OmniLight3D.new()
 	_lit.light_color = amber
 	_lit.light_energy = 4.0

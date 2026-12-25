@@ -1,310 +1,193 @@
 extends Staging
-# The Nellie comes in, half an hour before the game begins. A set of its own far out at sea, clear of the level:
-# the boat's bow is -Z, the island lies at the middle with its landing towards +Z, the water is at 0.
-# Marlow has no body yet, so the camera sits where Marlow sits and never shows the helm seat.
+# The Nellie comes in, half an hour before the game begins, seen by Marlow from the helm seat to the jetty planks in one
+# take. This is the timetable and what joins the parts in cutscenes/landing/: the helm, the sea with its storm and island,
+# the wreck, and the coming to. The set lies far out at sea, clear of the level: the bow is -Z, the island in the middle
+# with its landing towards +Z, calm water at 0. The coming to is in the level itself.
 
-const NELLIE: PackedScene = preload("res://models/setpieces/nellie.glb")
-const ISLAND: PackedScene = preload("res://models/setpieces/island.glb")
 const FAR_OUT := Vector3(0, 0, 3000)
-## Where the cable is made fast, on the end of the jetty.
-const POST := Vector3(-14.0, 3.42, 108.6)
-const BOW := Vector3(0, 2.75, -6.7)
-const BEAM := """shader_type spatial;
-render_mode unshaded, blend_add, cull_disabled, shadows_disabled, fog_disabled, depth_draw_never;
-uniform sampler2D ramp;
-void fragment() {
-	float middle = abs(dot(normalize(NORMAL), normalize(VIEW)));
-	ALBEDO = vec3(1.0, 0.93, 0.75);
-	ALPHA = texture(ramp, UV).a * middle * middle * 0.16;
-}"""
+const PARTS := "res://cutscenes/landing/%s.gd"
+## When each line is said.
+const CUES := {
+	&"land_02": 2.0, &"land_03": 3.2, &"land_01": 5.5, &"land_04": 12.5, &"land_05": 15.0, &"land_06": 18.5, &"land_07": 21.0, &"land_08": 28.5,
+	&"land_09": 31.7, &"land_10": 36.8, &"land_11": 40.7, &"land_12": 42.7, &"land_13": 45.2, &"land_14": 48.4, &"land_15": 57.0,
+}
+const CABLE := 56.5
+const ASHORE_AFTER := 3.26
+## How far the player may look round from the seat, in radians, and how soon the view comes back.
+const LOOK := Vector2(0.35, 0.2)
+const RETURN := 1.1
 
-## Goes where the boat goes, level; the boat itself rolls on it.
-var _track := Node3D.new()
-var _boat: Node3D
-var _tully: Actor
-var _island: Node3D
-var _air: Environment
-var _legs: Array[Array] = []
-var _swing := 0.0
-var _rough := 1.0
-var _wipers: Array[Array] = []
-var _wheel: Node3D
-var _wheel_was: Basis
-var _outside: Array[Node3D] = []
-var _inside: Array[Node3D] = []
-var _beam := Node3D.new()
-var _beacon: StandardMaterial3D
-var _cable := MeshInstance3D.new()
-var _loose := -1.0
+var _beats := {}
+var _helm := LandingHelm.new()
+var _sea := LandingSea.new()
+var _storm := LandingStorm.new()
+var _island := LandingIsland.new()
+var _wreck: Node3D
+var _ashore: Node3D
+var _look := Vector2.ZERO
+var _mouse := Vector2.ZERO
 var _far := 600.0
+var _near := 0.05
+var _landed := false
 
 func _direct() -> void:
+	bars = 0.0
 	position = FAR_OUT
-	pauses = {&"land_15": 5.6}
-	tail = 1.3
-	_set_sea()
-	_set_island()
-	_set_boat()
+	_keep_time()
+	_wreck = _part("wreck")
+	_ashore = _part("ashore")
+	var strike: float = _wreck.STRIKE if _wreck else 2.7
+	var black: float = _wreck.BLACK if _wreck else 3.24
+	var ashore := CABLE + black + ASHORE_AFTER
+	_beats = {outside = 0.0, cabin = 0.0, file = 18.5, island = 36.0, approach = 51.0, cable = CABLE, strike = CABLE + strike, black = CABLE + black,
+		ashore = ashore, control = ashore + (_ashore.LENGTH if _ashore else 0.5)}
+	# It ends by its own clock, see _process(): the voices may have put that right on the way.
+	length = _beats.control + 3.0
+	for part: Node3D in [_sea, _storm, _island, _helm]:
+		add_child(part)
+	_sea.build(self, _beats)
+	_island.build(self, _beats)
+	_helm.build(self, _beats, _sea, _storm)
+	_storm.build(self, _helm.boat, _beats)
+	_storm.indoors(true)
+	_storm.environment.ambient_light_energy = 0.5
+	if _wreck:
+		_wreck.build(self, _helm, _beats)
+	if _ashore:
+		_ashore.build(self, marlow())
 	_far = _camera.far
+	_near = _camera.near
 	_camera.far = 1500.0
-	_camera.environment = _air
-	loop(&"radio_hiss", _boat.find_child("radio", true, false), -4.0)
-	loop(&"sea", _track, -4.0)
-	var engine := loop(&"boat_engine", _boat) as AudioStreamPlayer3D
+	_camera.near = 0.04
+	_camera.environment = _storm.environment
+	loop(&"radio_hiss", _helm.boat.find_child("radio", true, false), -6.0)
+	loop(&"sea", _helm.course, -4.0)
+	var engine := loop(&"boat_engine", _helm.boat)
+	act(_beats.strike, func() -> void: if engine: engine.stop())
+	_noises()
+	# Everything is placed by _frame(); this makes the camera ours.
+	shot(0.0, Vector3.ZERO, Vector3.FORWARD)
 
-	# A small light on a great deal of water, and somebody's voice.
-	_legs.append([0.0, Vector3(-6, 0, 430), Vector3(-6, 0, 385), on(&"land_02")])
-	shot(0.0, Vector3(15, 2.6, 31), Vector3(-1.5, 4.0, -20), {to = Vector3(10.5, 3.3, 24), look_to = Vector3(0, 5.5, -30), fov = 40.0, ride = _track, ease = 1.0})
-	sound(1.2, &"thunder", null, -8.0)
-	# Nineteen times. Tully listens beside the set.
-	var cabin := on(&"land_02", -1.0)
-	act(cabin, _indoors.bind(true))
-	shot(cabin, Vector3(0.74, 2.98, -1.3), Vector3(-0.75, 2.68, -2.3), {to = Vector3(0.46, 2.94, -1.42), look_to = Vector3(-0.74, 2.7, -2.2), fov = 44.0, fov_to = 38.0, focus = 1.6, ride = _boat})
-	act(on(&"land_03", -0.4), _turn.bind(-38.0))
-	# What is on file, by the chart lamp.
-	var file := on(&"land_06", -0.5)
-	act(file, func() -> void: _tully.rotation_degrees.y = -16.0)
-	shot(file, Vector3(0.14, 3.0, -3.06), Vector3(-0.82, 2.66, -1.6), {to = Vector3(-0.06, 2.93, -2.94), look_to = Vector3(-0.8, 2.7, -1.6), fov = 42.0, fov_to = 37.0, focus = 1.5, ride = _boat})
-	act(on(&"land_09", -0.2), _turn.bind(-34.0))
-	# The island, through the glass.
-	var glass := on(&"land_10", -1.5)
-	_legs.append([glass, Vector3(-13, 0, 222), Vector3(-14, 0, 160), after(&"land_14", 1.0)])
-	act(glass, _to_window)
-	shot(glass, Vector3(0.42, 3.12, -1.05), Vector3(-0.2, 2.86, -5.0), {to = Vector3(0.36, 3.1, -1.3), look_to = Vector3(-0.16, 2.92, -5.0), fov = 52.0, fov_to = 47.0, ride = _boat})
-	act(on(&"land_10", 0.9), func() -> void: _tully.play(&"point"))
-	# Half an hour later, alongside, or nearly.
-	fade(after(&"land_14", 0.3), 0.6, 0.5, 0.6)
-	var jetty := after(&"land_14", 1.1)
-	_legs.append([jetty, Vector3(-9.3, 0, 119.0), Vector3(-9.6, 0, 118.4), on(&"land_15", -0.7)])
-	act(jetty, _alongside)
-	shot(jetty, Vector3(-21.5, 3.3, 124.5), Vector3(-11.4, 3.6, 113.5), {to = Vector3(-20.6, 3.2, 122.9), look_to = Vector3(-11.8, 3.5, 112.5), fov = 50.0, ease = 1.0})
-	sound(jetty + 1.8, &"metal_groan", null, -2.0)
-	sound(jetty + 3.4, &"thunder", null, 0.0)
-	act(on(&"land_15", -0.7), _part)
-	sound(on(&"land_15", 0.9), &"metal_groan", null, 2.0)
-	# She strikes, and that is all anybody sees of it.
-	sound(after(&"land_15", 0.1), &"rockfall", null, 4.0)
-	sound(after(&"land_15", 0.16), &"pipe_burst", null, 2.0)
-	act(after(&"land_15", 0.16), engine.stop)
-	fade(after(&"land_15", 0.18), 0.06, 30.0, 0.0)
+## Turns the times the lines are wanted at into silences between them.
+func _keep_time() -> void:
+	var clock := 0.0
+	var waits := {}
+	for entry: Dictionary in Story.script_data.cutscenes[String(id)]:
+		var line := StringName(entry.id)
+		waits[line] = maxf(CUES[line] - clock, 0.05)
+		clock += waits[line] + Story.voice_length(line, entry.text) + 0.15
+	pauses = waits
 
-func _settle() -> void:
-	_camera.far = _far
-	_camera.environment = null
+func _part(name_: String) -> Node3D:
+	var path := PARTS % name_
+	if not ResourceLoader.exists(path):
+		return null
+	var out: Node3D = (load(path) as GDScript).new()
+	add_child(out)
+	return out
 
-# ---- the set -----------------------------------------------------------
+func marlow() -> Player:
+	return (Game.level as Level).player
 
-func _set_sea() -> void:
-	_air = get_world_3d().environment.duplicate()
-	_air.sdfgi_enabled = false
-	_air.fog_density = 0.0016
-	var water: ShaderMaterial = WorldMaterials.make("sea")
-	water.set_shader_parameter(&"swell", 0.55)
-	water.set_shader_parameter(&"foam_width", 0.35)
-	for spread: Vector3 in [Vector3(260, 170, 0.0), Vector3(2600, 120, -0.9)]:
-		var plane := PlaneMesh.new()
-		plane.size = Vector2(spread.x, spread.x)
-		plane.subdivide_width = int(spread.y)
-		plane.subdivide_depth = int(spread.y)
-		var sheet := MeshInstance3D.new()
-		sheet.mesh = plane
-		sheet.material_override = water
-		sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		sheet.position.y = spread.z
-		sheet.extra_cull_margin = 4.0
-		(_track if spread.x < 1000.0 else self as Node3D).add_child(sheet)
-
-func _set_island() -> void:
-	_island = ISLAND.instantiate()
-	add_child(_island)
-	_island.rotation_degrees.y = -90.0
-	for spec: Array in [["lamp_jetty", "ffcf8a", 9.0, 26.0], ["lamp_yard_1", "ffcf8a", 12.0, 34.0], ["lamp_yard_2", "ffcf8a", 12.0, 34.0], ["lamp_mast", "ff3a22", 3.0, 16.0]]:
-		var at := _island.find_child(spec[0], true, false) as Node3D
-		if at:
-			lamp(Vector3.ZERO, Color(spec[1]), spec[2], spec[3], at)
-			_bulb(at, Color(spec[1]), 0.22, 14.0)
-	var tower := _island.find_child("lamp_lighthouse", true, false) as Node3D
-	if not tower:
-		return
-	tower.add_child(_beam)
-	_beacon = _bulb(tower, Color("fff0c8"), 0.8, 3.0)
-	var light := SpotLight3D.new()
-	light.light_color = Color("fff0c8")
-	light.light_energy = 60.0
-	light.spot_range = 420.0
-	light.spot_angle = 6.0
-	light.spot_attenuation = 0.4
-	_beam.add_child(light)
-	var cone := CylinderMesh.new()
-	cone.top_radius = 0.7
-	cone.bottom_radius = 9.0
-	cone.height = 260.0
-	cone.radial_segments = 24
-	cone.cap_top = false
-	cone.cap_bottom = false
-	var ramp := GradientTexture2D.new()
-	ramp.gradient = Gradient.new()
-	ramp.gradient.offsets = PackedFloat32Array([0.0, 0.12, 0.5])
-	ramp.gradient.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0.4), Color(1, 1, 1, 0)])
-	ramp.fill_to = Vector2(0, 1)
-	var haze := ShaderMaterial.new()
-	haze.shader = Shader.new()
-	haze.shader.code = BEAM
-	haze.set_shader_parameter(&"ramp", ramp)
-	var shaft := MeshInstance3D.new()
-	shaft.mesh = cone
-	shaft.material_override = haze
-	shaft.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	shaft.rotation_degrees.x = 90.0
-	shaft.position.z = -130.0
-	_beam.add_child(shaft)
-
-func _set_boat() -> void:
-	add_child(_track)
-	_boat = NELLIE.instantiate()
-	_track.add_child(_boat)
-	for hidden: String in ["searchlight_beam"]:
-		var node := _boat.find_child(hidden, true, false) as Node3D
-		if node:
-			node.hide()
-	for side: String in ["wiper_l", "wiper_r"]:
-		var arm := _boat.find_child(side, true, false) as Node3D
-		_wipers.append([arm, arm.basis])
-	_wheel = _boat.find_child("wheel", true, false)
-	_wheel_was = _wheel.basis
-	# Low, so that the dark outside can be seen: one tired bulb, the chart lamp, the two sets.
-	lamp(Vector3(0, 3.42, -1.85), Color("ffb066"), 0.14, 3.2, _boat)
-	lamp(Vector3(-1.1, 2.86, -1.05), Color("ffc27a"), 0.6, 1.7, _boat)
-	lamp(Vector3(-0.14, 2.66, -2.45), Color("4dffa8"), 0.32, 1.5, _boat)
-	lamp(Vector3(-0.8, 2.66, -2.5), Color("ffb45a"), 0.2, 1.0, _boat)
-	for spec: Array in [["lamp_mast", "fff2d8", 1.6, 9.0], ["lamp_port", "ff2a1c", 1.4, 5.0], ["lamp_starboard", "2aff7a", 1.2, 5.0], ["lamp_stern", "fff2d8", 1.0, 5.0],
-			["lamp_deck_port", "ffe2b4", 3.0, 8.0], ["lamp_deck_starboard", "ffe2b4", 3.0, 8.0]]:
-		var at := _boat.find_child(spec[0], true, false) as Node3D
-		if at:
-			_outside.append(lamp(Vector3.ZERO, Color(spec[1]), spec[2], spec[3], at))
-			_bulb(at, Color(spec[1]), 0.05, 10.0)
-	var search := SpotLight3D.new()
-	search.light_color = Color("fff4de")
-	search.light_energy = 26.0
-	search.spot_range = 130.0
-	search.spot_angle = 9.0
-	search.spot_attenuation = 0.7
-	search.light_volumetric_fog_energy = 2.2
-	search.position = Vector3(0.45, 4.4, -3.4)
-	search.rotation_degrees.x = -4.0
-	_boat.add_child(search)
-	_tully = actor(TULLY, Vector3(-0.72, 1.93, -1.8), 0.0, &"tully", _boat)
-	_tully.settle_into(&"sit", 0.0)
-	# Rain: all round when we are out in it, only beyond the glass when we are not.
-	var rain := WorldEffect.new()
-	rain.kind = "rain"
-	rain.size = Vector3(900, 80, 900)
-	rain.position = Vector3(0, 0, 250)
-	add_child(rain)
-	_outside.append(rain)
-	for spot: Array in [[Vector3(0, 9, -11.5), Vector3(8, 9, 6)], [Vector3(-9, 9, -1), Vector3(5.5, 9, 7)], [Vector3(9, 9, -1), Vector3(5.5, 9, 7)]]:
-		var sheet := WorldEffect.new()
-		sheet.kind = "rain_column"
-		sheet.position = spot[0]
-		sheet.size = spot[1]
-		sheet.amount = 5.0
-		_track.add_child(sheet)
-		_inside.append(sheet)
-	var rope := CylinderMesh.new()
-	rope.top_radius = 0.022
-	rope.bottom_radius = 0.022
-	rope.height = 1.0
-	rope.radial_segments = 6
-	_cable.mesh = rope
-	_cable.material_override = Build.paint("15171a", 0.6, 0.5)
-	_cable.hide()
-	add_child(_cable)
-	_indoors(false)
-
-func _bulb(under: Node3D, color: Color, size: float, power: float) -> StandardMaterial3D:
-	var ball := SphereMesh.new()
-	ball.radius = size
-	ball.height = size * 2.0
-	ball.radial_segments = 12
-	ball.rings = 6
-	var glow := StandardMaterial3D.new()
-	glow.albedo_color = Color.BLACK
-	glow.emission_enabled = true
-	glow.emission = color
-	glow.emission_energy_multiplier = power
-	glow.disable_fog = true
-	var dot := MeshInstance3D.new()
-	dot.mesh = ball
-	dot.material_override = glow
-	dot.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	under.add_child(dot)
-	return glow
-
-# ---- what happens ------------------------------------------------------
-
-func _indoors(on_: bool) -> void:
-	for node in _outside:
-		node.visible = not on_
-	for node in _inside:
-		node.visible = on_
-	_air.ambient_light_energy = 0.5 if on_ else 1.7
-
-func _turn(yaw: float) -> void:
-	_tully.create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT).tween_property(_tully, "rotation_degrees:y", yaw, 0.7)
-
-func _to_window() -> void:
-	# On a box, or there would be nothing to see out of.
-	_tully.position = Vector3(-0.3, 1.9, -2.38)
-	_tully.rotation_degrees.y = 4.0
-	_tully.settle_into(&"idle", 0.0)
-
-func _alongside() -> void:
-	_indoors(false)
-	_rough = 2.1
-	_cable.show()
-	_tully.position = Vector3(-0.72, 1.93, -1.8)
-
-## The cable goes, and the sea has her.
-func _part() -> void:
-	_loose = 0.0
-	Sfx.play(&"pipe_burst", null, 0.0)
+func _noises() -> void:
+	var cabin := _helm.boat
+	sound(0.9, &"deckchair", cabin, -12.0)
+	sound(5.38, &"log_open", cabin, -6.0)
+	sound(5.38, &"switch", cabin, -8.0)
+	sound(13.6, &"pipe_scratch", cabin, -22.0)
+	sound(14.45, &"cup", cabin, -4.0)
+	sound(19.72, &"switch", cabin, -4.0)
+	sound(20.85, &"cup", cabin, -12.0)
+	sound(25.0, &"bandstand_creak", cabin, -10.0)
+	sound(46.9, &"switch", cabin, -8.0)
 
 # ---- every frame -------------------------------------------------------
 
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and _playing:
+		_mouse += (event as InputEventMouseMotion).screen_relative
+
 func _process(delta: float) -> void:
-	_sail(delta)
+	_look_round(delta)
 	super(delta)
+	if _time >= _beats.control:
+		set_process(false)
+		Story.end_cutscene()
 
-func _sail(delta: float) -> void:
-	_swing = pow(clampf(inverse_lerp(on(&"land_15", -0.7), after(&"land_15", 0.15), _time), 0.0, 1.0), 1.6)
-	for leg in _legs:
-		if _time >= leg[0]:
-			_track.position = (leg[1] as Vector3).lerp(leg[2], clampf(inverse_lerp(leg[0], leg[3], _time), 0.0, 1.0))
-	_track.position += Vector3(-2.6, 0, -4.4) * _swing
-	_track.rotation.y = deg_to_rad(34.0) * _swing
+func _look_round(delta: float) -> void:
+	var flip := -1.0 if Settings.on(&"invert_y") else 1.0
+	var by := _mouse * PlayerView.MOUSE * Settings.num(&"mouse_sensitivity")
+	_mouse = Vector2.ZERO
+	var stick := Vector2(Input.get_action_raw_strength(&"look_right") - Input.get_action_raw_strength(&"look_left"),
+		Input.get_action_raw_strength(&"look_down") - Input.get_action_raw_strength(&"look_up"))
+	stick = PlayerView.shape_stick(stick, Settings.num(&"dead_zone"), Settings.num(&"outer_zone"), Settings.num(&"pad_curve"))
+	by += stick * delta * 1.1
+	# The further round, the heavier; let go, and it comes back.
+	var room := Vector2(1.0 - pow(absf(_look.x) / LOOK.x, 2.0), 1.0 - pow(absf(_look.y) / LOOK.y, 2.0))
+	_look += Vector2(-by.x * (room.x if -by.x * _look.x > 0.0 else 1.0), -by.y * flip * (room.y if -by.y * flip * _look.y > 0.0 else 1.0))
+	_look = _look.clamp(-LOOK, LOOK)
+	_look *= exp(-RETURN * delta)
+	if _time > _beats.cable - 0.6:
+		_look *= exp(-7.0 * delta)
+
+func _frame() -> void:
 	var t := _time
-	_boat.position.y = (sin(t * 0.9) * 0.16 + sin(t * 1.43 + 1.0) * 0.08) * _rough
-	_boat.rotation = Vector3(sin(t * 0.83 + 0.6) * 0.035 + sin(t * 1.7) * 0.008, sin(t * 0.31) * 0.02, sin(t * 0.67) * 0.05 + sin(t * 1.31 + 2.0) * 0.015) * _rough
-	_boat.rotation.z -= deg_to_rad(11.0) * _swing
-	var sweep := (0.5 - 0.5 * cos(t * 3.6)) * deg_to_rad(66.0)
-	for arm in _wipers:
-		(arm[0] as Node3D).basis = (arm[1] as Basis) * Basis(Vector3.BACK, sweep)
-	_wheel.basis = _wheel_was * Basis(Vector3.BACK, sin(t * 0.67 + 0.8) * 0.28 + sin(t * 1.9) * 0.05)
-	_beam.global_basis = Basis(Vector3.UP, t * 0.62 + 2.2)
-	if _beacon:
-		var facing := maxf((-_beam.global_basis.z).dot((_camera.global_position - _beam.global_position).normalized()), 0.0)
-		_beacon.emission_energy_multiplier = 3.0 + pow(facing, 60.0) * 90.0
-	if _cable.visible:
-		_string(delta)
+	if t >= _beats.black and not _landed:
+		_landed = true
+		_leave_sea()
+	if _landed:
+		if _ashore:
+			_ashore.at(t - _beats.ashore)
+			_camera.global_transform = _ashore.eye()
+			_camera.fov = _ashore.fov()
+		return
+	var boat := global_transform.affine_inverse() * _helm.boat.global_transform
+	_helm.at(t)
+	if _wreck and t >= _beats.approach:
+		_wreck.at(t - _beats.cable)
+	_helm.dress()
+	boat = global_transform.affine_inverse() * _helm.boat.global_transform
+	_sea.at(t, boat)
+	_storm.at(t, boat)
+	var eye := _helm.boat.global_transform * _helm.eye
+	eye.basis = eye.basis.orthonormalized() * Basis.from_euler(Vector3(_look.y, _look.x, 0))
+	_island.at(t, to_local(eye.origin))
+	_camera.global_transform = eye
+	_camera.fov = _helm.fov
 
-func _string(delta: float) -> void:
-	var from := to_local(_boat.to_global(BOW))
-	var to := POST
-	if _loose >= 0.0:
-		_loose += delta
-		# The free end goes back over the bow and into the water.
-		var far := minf(_loose * 2.4, 1.0)
-		to = POST.lerp(from + Vector3(4.0, -2.2, 5.0), far) + Vector3.UP * sin(far * PI) * 5.0
-	var along := to - from
-	_cable.position = (from + to) * 0.5
-	_cable.basis = Basis(Quaternion(Vector3.UP, along.normalized())) * Basis.from_scale(Vector3(1, along.length(), 1))
+## In the black: the set is put away, and the camera is the level's again.
+func _leave_sea() -> void:
+	_storm.indoors(false)
+	for part: Node3D in [_sea, _storm, _island, _helm]:
+		part.hide()
+		part.process_mode = Node.PROCESS_MODE_DISABLED
+	_give_back()
+
+func _give_back() -> void:
+	_camera.far = _far
+	_camera.near = _near
+	_camera.environment = null
+
+func darkness() -> float:
+	var out := super()
+	if _time < 0.0:
+		return 1.0
+	out = maxf(out, 1.0 - smoothstep(0.1, 1.1, _time))
+	if _beats and _time >= _beats.black:
+		out = maxf(out, _ashore.darkness(_time - _beats.ashore) if _ashore else 1.0)
+	elif _wreck and _beats and _time >= _beats.cable:
+		out = maxf(out, _wreck.darkness(_time - _beats.cable))
+	return out
+
+func shot_name() -> String:
+	var out := ""
+	for beat: StringName in _beats:
+		if _time >= _beats[beat]:
+			out = beat
+	return out
+
+func _settle() -> void:
+	for part in [_wreck, _ashore]:
+		if part:
+			part.finish()
+	_give_back()

@@ -34,6 +34,7 @@ var _seas: Array[Array] = []
 var _throws: Array[Vector4] = [Vector4(-99, 0, 0, 0), Vector4(-99, 0, 0, 1), Vector4(-99, 0, 0, 2), Vector4(-99, 0, 0, 3)]
 var _turn := 0
 var _slop := 0.0
+var _moons: Array[DirectionalLight3D] = []
 var _time := -1.0
 var _was := Vector3.INF
 var _sea: LandingSea
@@ -58,6 +59,7 @@ func build(scene: Node3D, boat: Node3D, beats: Dictionary) -> void:
 	_make_glass()
 	_make_lamps()
 	_soak()
+	_no_moon()
 	if scene is Staging:
 		(scene as Staging).loop(&"amb_storm", boat, -9.0)
 
@@ -230,6 +232,23 @@ func _soak() -> void:
 		_hull.set_shader_parameter(&"foam_map", load(HERE + "sea_foam.webp"))
 		hull.material_override = _hull
 
+## The level's own moon reaches out here as well, and there is none in this sky. It is given back when we leave the sea, or are
+## taken away from it.
+func _no_moon() -> void:
+	for light: DirectionalLight3D in get_tree().root.find_children("*", "DirectionalLight3D", true, false):
+		if light != _bolt and light.visible:
+			light.hide()
+			_moons.append(light)
+
+func _moon_back() -> void:
+	for light in _moons:
+		if is_instance_valid(light):
+			light.show()
+	_moons.clear()
+
+func _exit_tree() -> void:
+	_moon_back()
+
 func _make_lamps() -> void:
 	for spec: Array in [["lamp_mast", "fff2d8"], ["lamp_port", "ff2a1c"], ["lamp_starboard", "2aff7a"], ["lamp_stern", "fff2d8"]]:
 		var at := _boat.find_child(spec[0], true, false) as Node3D
@@ -267,9 +286,10 @@ func _make_lamps() -> void:
 
 # ---- what happens ------------------------------------------------------
 
-## False for a picture from outside. Nothing changes but the rain, which then falls closer.
-func indoors(_on: bool) -> void:
-	pass
+## False when the sea is left behind.
+func indoors(on: bool) -> void:
+	if not on:
+		_moon_back()
 
 ## How bright the lightning is at a moment, 0 to 1.
 func flash(t: float) -> float:
@@ -294,6 +314,9 @@ func throw(t: float, hard: float, side := 0.0) -> void:
 
 func at(t: float, boat: Transform3D) -> void:
 	var step := t - _time
+	# The level may still be fading in its own light
+	for light in _moons:
+		light.visible = false
 	var world := global_transform * boat
 	_sky.position = boat.origin
 	# Lightning

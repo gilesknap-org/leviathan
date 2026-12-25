@@ -4,7 +4,11 @@ render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled, fog_dis
 #include "storm_air.gdshaderinc"
 uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
 varying vec3 world;
-void vertex() { world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+void vertex() {
+	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	// Behind everything, however near the camera's far plane is
+	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(world, 1.0); POSITION.z = POSITION.w * 1e-7;
+}
 float cloud(vec2 p, float t) {
 	float a = texture(noise, p * 0.037 + vec2(0.0, t)).x, b = texture(noise, p * 0.101 + vec2(t * 0.4, t * 1.5) + a * 0.05).y;
 	float c = texture(noise, p * 0.27 + vec2(-t, t * 2.2) + b * 0.04).z, e = texture(noise, p * 0.71 + vec2(t, t * 3.0)).x;

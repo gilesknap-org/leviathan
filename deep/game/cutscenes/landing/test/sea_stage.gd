@@ -1,6 +1,6 @@
 extends Node
 
-const BEATS := {outside = 0.0, cabin = 0.0, file = 18.5, island = 36.0, approach = 43.7, cable = 56.5, strike = 59.2, black = 59.5}
+const BEATS := {outside = 0.0, cabin = 0.0, file = 18.5, island = 36.0, approach = 51.0, cable = 56.5, strike = 59.2, black = 59.5}
 
 func _course(t: float) -> Vector4:
 	if t > 50.9:

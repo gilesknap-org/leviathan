@@ -15,7 +15,25 @@ from kit import T, Kit, weathered
 from lib import TAU, fbm, gauss, smooth
 
 RNG = np.random.default_rng(14)
-hull, house, cabin, gear = Kit(), Kit(), Kit(), Kit()   # static parts
+
+
+class Fine(Kit):
+    """For what fills the screen from the helm seat: everything round has twice the sides."""
+
+    def lathe(self, prof, x=0, y=0, z=0, paint="steel", sides=16, *a, **k):
+        super().lathe(prof, x, y, z, paint, max(sides * 2, 14), *a, **k)
+
+    def ring(self, R, r, x=0, y=0, z=0, paint="rubber", sides=20, sec=8, *a, **k):
+        super().ring(R, r, x, y, z, paint, max(sides * 2, 32), sec * 2, *a, **k)
+
+    def tube(self, pts, r, paint="steel", sides=6, *a, **k):
+        super().tube(pts, r, paint, sides if sides < 5 else sides * 2, *a, **k)
+
+    def disc(self, r, x=0, y=0, z=0, paint="dial", sides=20, *a, **k):
+        super().disc(r, x, y, z, paint, sides * 2, *a, **k)
+
+
+hull, house, cabin, gear = Kit(), Kit(), Fine(), Kit()   # static parts
 NODES = {}                                              # name -> (kit, matrix, atlas)
 
 # ---------------------------------------------------------------- hull form
@@ -492,9 +510,9 @@ def build_cabin():
 
 
 def wheel():
-    k = Kit()
+    k = Fine()
     R = .30
-    k.ring(R, .017, 0, 0, 0, "wood", 28, 7, "y")
+    k.ring(R, .017, 0, 0, 0, "wood", 36, 8, "y")
     k.cyl(.055, .06, 0, 0, 0, "brass", 14, "y", c=.012)
     for i in range(6):
         with k.push(Matrix.Rotation(TAU * i / 6, 4, "Y")):
