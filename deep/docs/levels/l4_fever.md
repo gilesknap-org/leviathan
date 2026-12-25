@@ -49,7 +49,7 @@ the canal is a one-way ride which ends back at the hall when its node is cured.
 
 | # | Space | Mood | What happens |
 | --- | --- | --- | --- |
-| 1 | Blowhole, duct | held breath | A ledge, a rope down from the daylight of Topside, Biscuit along. Quiet. First rose light, first slow swelling of a wall. |
+| 1 | Blowhole, duct | held breath | A ledge, a rope down from the daylight of Topside, Biscuit along. The first look runs across the shaft and down a red throat to the blue light of the court. Quiet. First rose light, first slow swelling of a wall. |
 | 2 | Court | awe | Four wardens in niches round the player. `cs_warden`: Biscuit earns the truce (`BiscuitMark` stands at Marlow's feet for the companion). Two come along. |
 | 3 | Balcony | the reveal | Whole hall in view: lit lobes, windpipe, the scabbed gate N with three amber lamps, the three ways. First breath. |
 | 4 | Hall floor | first fight | Skitters off the walls, two spitters on the gallery. The wardens show what they are for. |
@@ -74,7 +74,8 @@ swing counts). When it burns: the front of healing runs outward from it across w
 enemies near are staggered, the fight ends, the music opens out and a way home opens.
 
 1. **Gardens.** Vertical. Petal stair up the wall with three breaks: a jump, a grapple, the updraught. Cover is the stem of
-   each petal; height belongs to the spitters first and to the player afterwards. Feeders at four heights. Home: slide to the gallery.
+   each petal; height belongs to the spitters first and to the player afterwards. Feeders at four heights. A great root leads round to the foot of the stair
+   and runs up every climb as a banister; only the gaps are open. Home: slide to the gallery.
 2. **Canal.** Ride a clot; it is steered by standing on the side you want. Fork 1: *rapids* (fast, brood on the banks) or
    *slow water* (quiet, a veil with a secret). Great valve: wait for the beat among wall-crawlers. Fork 2: *Halden's
    pipes* (steam, a supply cage) or the *fine vessel* (close, dark, sick). Both reach the choked basin: a fight round three
@@ -101,6 +102,51 @@ openings (cover), gutters of moving blood to the windpipe, cilia that lean with 
 floor, new skin and cut vessels in the bore. The sick kinds are black-violet with amber tips and turn healthy when the cure passes. **Tended wounds**:
 a cut closed with threads of cartilage and packed with blue lamps, wherever Halden's works meet a place wardens can reach. **People:** a repair gang
 under Line 4, the product being bottled, a tea break on a lung, a cart that somebody ran from, half-mended pumps and a bed in the bore.
+
+## Played by the bot (25 December)
+
+`tools/run.sh headless --fixed-fps 60 --script res://levels/l4_fever/playtest.gd -- walk trace=1 lean=1 [mortal=1] [seed=2]`: from the start to the exit.
+Other tests of the same script: `pickups` (a way on foot to everything that can be picked up), `stair` (the garden from floor to top, seven ways),
+`nerve` (in and out of the puzzle room), `siege` (a save in the middle of the siege), `ride`, `updraught`, `gaps`.
+
+### Is there enough ammunition?
+
+`lean=1`: the bot gets nothing from the script. It starts with 36 rivets, 6 shells and 1 injector (an estimate of what is left after Topside) and picks up what
+lies within 12 m, or within 30 m when it has fewer than 12 rivets and nothing hunts it. It cannot be hurt. Both walks reached the exit, were never moved by
+the script and never ran dry.
+
+What was left at the end of each fight, as a share of what the bot held at its start and picked up in it (a shell counts as 5 rivets). In brackets: what still lay within 30 m, in rivets.
+
+| Fight | Seed 1 (929 s) | Seed 2 (850 s) |
+| --- | --- | --- |
+| Welcome | 69% (64) | 94% (118) |
+| Garden | 61% (63) | 29% (93) |
+| Garden, after the node | 100% (60) | 94% (33) |
+| Great valve | 83% (216) | 71% (228) |
+| Basin | 55% (186) | 66% (252) |
+| Basin, after the node | 71% (159) | 93% (119) |
+| Siege | 38% (228) | 50% (146) |
+| Bore 1 | 84% (103) | 82% (100) |
+| Bore 2 | 88% (90) | 74% (73) |
+
+The siege's own supplies appear in the hall once all three areas are healed. If a player has nothing left at all, a shut node throws out 14 rivets now and then.
+
+### Can it be survived?
+
+`lean=1 mortal=1 retry=1`: Standard difficulty, no help with ammunition, and after a death the bot tries again from its last save as the game does.
+
+| Walk | Exit | Time | Deaths | Restarted at |
+| --- | --- | --- | --- | --- |
+| Seed 1 | yes | 1199 s | 3: canal before the basin, basin, bore 2 | DockSave twice, BoreSave |
+| Seed 2 | yes | 1224 s | 1: basin | DockSave |
+
+The script helped twice in seed 1 (feeders) and once in seed 2 (put on its spot), never in a fight.
+
+`at=<save>`: the bot comes to that save with 10 health, 3 rivets and nothing else, and starts again from it. Tried at HallFloor, GardenDoor, DockSave, Solved,
+BoreMouth, BoreSave and BoreSave2: none is a trap. BoreSave2 was the hardest, so it now gives 100 health instead of 60 (the walks above are from before that);
+since then both seeds get past the last fight from it at the first try, without winning it.
+
+Frame time, High at 1440p, over the level's views without fights, before staging was merged in: mean 5.1 ms, worst 6.1 ms.
 
 ## Secrets, plain to subtle
 

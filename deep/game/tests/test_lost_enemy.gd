@@ -45,8 +45,41 @@ func run() -> Array[String]:
 	check(not e.alive if is_instance_valid(e) else true, "it falls for ever")
 	check(fight.done, "the encounter never ends")
 	await close_arena()
+	await _behind_a_wall()
 	await _in_plain_sight()
 	return bad
+
+## Shut in where nobody sees it, it comes in again by an entrance; twice, and then it is let go.
+func _behind_a_wall() -> void:
+	await open_arena()
+	arena.player.invulnerable = true
+	var fight := EncounterZone.new()
+	fight.trigger = EncounterZone.Trigger.MANUAL
+	fight.flag_on_complete = &"test_astray"
+	var door := Marker3D.new()
+	door.position = Vector3(4, 0.2, 4)
+	fight.add_child(door)
+	var e: Enemy = load("res://enemies/host.tscn").instantiate()
+	fight.add_child(e)
+	arena.add_child(fight)
+	fight.start()
+	var deep := Vector3(0, -80, 0)
+	var came := 0
+	Engine.time_scale = 8.0
+	for i in 3000:
+		if not is_instance_valid(e) or e.is_queued_for_deletion() or fight.done:
+			break
+		if e.global_position.y > -60.0:
+			if i:
+				came += 1
+			e.global_position = deep
+		e.velocity = Vector3.ZERO
+		await ticks(1)
+	Engine.time_scale = 1.0
+	await ticks(3)
+	check(came == 2, "one who is lost came back %d times, not twice" % came)
+	check(fight.done, "one who is lost for good holds the fight open")
+	await close_arena()
 
 ## Topside takes away whoever is lost on another hill, but not while the player looks at them.
 func _in_plain_sight() -> void:

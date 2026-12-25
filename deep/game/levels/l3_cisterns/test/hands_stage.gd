@@ -1,0 +1,470 @@
+extends "res://levels/l3_cisterns/test/run_stage.gd"
+# The playthrough without any help. Where run_stage.gd would move the player, press a thing for them, set a flag or let a puzzle
+# solve itself, this presses keys instead, and if that does not do it, it says BLOCK and ends where it stands.
+# way=perches: by the rings to the rib stair's upper window, past the terrace. way=sides: the low door and the lance shelf, in and out again.
+# The tide is waited for, not set. Steps of its own: stair (the drowned stair), threads (the grapple).
+
+const START := 4
+const REST := 8
+const STAIR := [
+	["nav", Vector3(-24, 3.0, 5)], ["nav", Vector3(-31, 3.8, 6)],
+	["swim", Vector3(-37.9, 3.6, 4.4)], ["swim", Vector3(-40.4, 5.8, 2.0)], ["swim", Vector3(-44, 7.8, -0.5)], ["nav", Vector3(-46, 9.8, -7)],
+	["swim", Vector3(-46, 9.4, -13)], ["swim", Vector3(-46.3, 10.8, -22)], ["nav", Vector3(-15, 17.8, -29)],
+]
+const FOOT := Vector3(-7, 1.0, -8)
+const PERCHES := [["HookFirst", Vector3(-8.5, 5.2, -13)], ["HookSecond", Vector3(10, 10.4, -9.5)], ["HookPerch", Vector3(-12.2, 12.9, -0.5)],
+	["HookWindow", Vector3(-15, 21.5, -4.4)], ["HookLedge", Vector3(-14.4, 27, 7.5)]]
+const THREADS := [["HookFirst", Vector3(-8.5, 5.2, -13)], ["HookSecond", Vector3(10, 10.4, -9.5)], ["HookLip", Vector3(3, 15.8, -21)]]
+
+var _swim: CisternSwim
+var _spent := 0.0
+var _been_up := false
+var _up_now := false
+var _climbing := false
+
+func play(args: PackedStringArray) -> void:
+	var way := "choir"
+	for a in args:
+		if a.begins_with("way="):
+			way = a.trim_prefix("way=")
+	if way != "choir":
+		var own: Array = [[way, way, Vector3.INF, ""]]
+		route = ROUTE.slice(0, START) + own + ([] if way == "sides" else ROUTE.slice(11 if way == "perches" else REST))
+	else:
+		route = ROUTE.slice(0, START + 1) + [["nave rivets", "pick", Vector3(44.6, 3.4, 8.4), "RivetsNave"], ["nave flares", "pick", Vector3(35.8, 3.4, 10.8), "FlaresNave"]] + ROUTE.slice(START + 1)
+	await super(args)
+
+func _enter() -> void:
+	Game.loadout.give_weapon(&"grapple")
+	await super()
+	_swim = _level.find_children("*", "CisternSwim", true, false)[0]
+
+func _do(s: Array) -> bool:
+	if _opt.has("at"):
+		var p: Array = Array(String(_opt.at).split_floats(","))
+		var q: Array = Array(String(_opt.goal).split_floats(","))
+		await _replay(Vector3(p[0], p[1], p[2]), Vector3(q[0], q[1], q[2]))
+		dead = true
+		stalled = true
+		return false
+	return await super(s)
+
+func _step(s: Array) -> void:
+	match s[1]:
+		"stair": await _stair()
+		"threads": await _threads()
+		"perches": await _threads(PERCHES)
+		"sides": await _sides()
+		"pick":
+			var had := [Game.loadout.reserve.get("rivets", 0), Game.loadout.flares]
+			var there := is_instance_valid(_find(s[3]))
+			await _walk(s[2], s[0], 0.8)
+			_say("   %s: there before %s, there after %s, rivets and flares %s then %s" % [s[3], there, is_instance_valid(_find(s[3])), had, [Game.loadout.reserve.get("rivets", 0), Game.loadout.flares]])
+		_: await super(s)
+
+func _tick() -> void:
+	await super()
+	if _player:
+		_note_climb()
+	if _swim and _swim.under and _swim.breath <= 0.0:
+		_spent += 1.0 / 60.0
+		if fmod(_spent, 1.0) < 1.0 / 60.0:
+			_say("out of breath at %s, %.0f s in all" % [_here(), _spent])
+
+## Every climb, and every ledge the hand would reach but for the ceiling over it.
+func _note_climb() -> void:
+	var m := _player.motor
+	if m.mode == PlayerMotor.Mode.MANTLE:
+		if not _up_now:
+			_say("climb from %s to %s" % [m._mantle_from.snapped(Vector3.ONE * 0.1), m._mantle_to.snapped(Vector3.ONE * 0.1)])
+		_up_now = true
+		return
+	_up_now = false
+	if m.mode != PlayerMotor.Mode.WALK or not _bot._down.has("jump"):
+		return
+	var dir := (_player.view.forward() * Vector3(1, 0, 1)).normalized()
+	if m._find_ledge(dir) != Vector3.INF:
+		return
+	var space := _player.get_world_3d().direct_space_state
+	var feet := _player.global_position
+	for y: float in [0.55, 1.1, 1.6]:
+		var wall := space.intersect_ray(PhysicsRayQueryParameters3D.create(feet + Vector3.UP * y, feet + Vector3.UP * y + dir * (PlayerMotor.RADIUS + PlayerMotor.MANTLE_REACH), Layers.WORLD))
+		if not wall:
+			continue
+		if absf((wall.normal as Vector3).y) > 0.35:
+			return
+		var over: Vector3 = wall.position + dir * 0.28
+		var top := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(over.x, feet.y + PlayerMotor.MANTLE_MAX + 0.1, over.z), Vector3(over.x, feet.y + 0.45, over.z), Layers.WORLD))
+		if not top or (top.normal as Vector3).y < 0.7:
+			return
+		var ledge: Vector3 = top.position + Vector3.UP * 0.02
+		if m._fits(ledge, PlayerMotor.CROUCH_HEIGHT) and m._fits(Vector3(feet.x, ledge.y, feet.z), PlayerMotor.CROUCH_HEIGHT):
+			_say("REFUSED climb from %s to %s" % [feet.snapped(Vector3.ONE * 0.1), ledge.snapped(Vector3.ONE * 0.1)])
+		return
+
+func _block(what: String) -> void:
+	if dead:
+		return
+	stuck += 1
+	stalled = true
+	dead = true
+	_hands(false)
+	print("BLOCK way ahead %s, walls %s" % [Array(_bot._path.slice(0, 4)).map(func(p: Vector3) -> Vector3: return p.snapped(Vector3.ONE * 0.1)), _touching()])
+	print("BLOCK %s; %s, on floor %s, afloat %s, tide %.1f, in combat %s" % [what, _state(), _player.is_on_floor(), _swim.afloat, WorldFx.tide, Game.in_combat()])
+
+func _touching() -> Array:
+	var out := []
+	for i in _player.get_slide_collision_count():
+		var c := _player.get_slide_collision(i)
+		out.append("%s n %s" % [(c.get_collider() as Node).name, c.get_normal().snapped(Vector3.ONE * 0.1)])
+	return out
+
+## at=x,y,z to=x,y,z: put down at a spot where a walk stuck, hold forward (and jump now and then) in twelve directions, and say how far each gets.
+func _replay(at: Vector3, to: Vector3) -> void:
+	_hands(false)
+	for d in 13:
+		for jump: bool in [false, true]:
+			_player.global_position = at
+			_player.velocity = Vector3.ZERO
+			_player.reset_physics_interpolation()
+			for i in 20:
+				await get_tree().physics_frame
+			var from := _player.global_position
+			var dir := ((to - from) * Vector3(1, 0, 1)).normalized() if d == 0 else Vector3.FORWARD.rotated(Vector3.UP, (d - 1) * TAU / 12.0)
+			_player.view.set_facing(atan2(-dir.x, -dir.z), 0.0)
+			_bot._key("forward", true)
+			for i in 150:
+				_bot._key("jump", jump and i % 45 < 20)
+				await get_tree().physics_frame
+			_bot.release_all()
+			var gone := _player.global_position - from
+			print("WALK replay %s%s from %s: %.1f m on, now %s" % ["to the goal" if d == 0 else "%d degrees" % ((d - 1) * 30), " jumping" if jump else "", from.snapped(Vector3.ONE * 0.1), gone.dot(dir), _here()])
+
+# ---- where the other walk helps ----------------------------------------
+
+## The walk of the other test, but where that one gives up and moves the player, this steps off by keys to one side and another,
+## says where, and calls it a block after six tries. Knocked off the terrace into the bell, it climbs the drowned stair again.
+func _walk(goal: Vector3, title: String, within := REACH) -> void:
+	_hands(true)
+	_bot.goal = goal
+	var best := INF
+	var still := 0.0
+	var alone := 0.0
+	var seconds := 0.0
+	var sticks := 0
+	while not dead:
+		await _tick()
+		if Story.in_cutscene:
+			continue
+		seconds += 1.0 / 60.0
+		_been_up = _been_up or _player.global_position.y > 17.0
+		if _been_up and not _climbing and _player.global_position.y < 13.0 and goal.y > 16.0 and _player.global_position.x < 24.0:
+			_say("   down in the bell at %s: up the drowned stair again" % _here())
+			_climbing = true
+			await _stair()
+			_climbing = false
+			_hands(true)
+			best = INF
+			still = 0.0
+			seconds = 0.0
+			continue
+		var gap := _player.global_position - goal
+		if Vector2(gap.x, gap.z).length() < within and absf(gap.y) < 1.6 and _player.is_on_floor() and not _busy():
+			break
+		alone = alone + 1.0 / 60.0 if Game.in_combat() and not is_instance_valid(_bot._target) else 0.0
+		_bot.goal = _nearest_foe(goal) if alone > 6.0 else goal
+		if _busy() and alone <= 6.0:
+			still = 0.0
+			best = INF
+			continue
+		var door := _door_ahead()
+		if door:
+			await _open(door)
+			continue
+		var left := _left(_bot.goal)
+		still += 1.0 / 60.0
+		if left < best - 0.3:
+			best = left
+			still = 0.0
+		if still < 12.0 and seconds < 300.0:
+			continue
+		sticks += 1
+		print("STICK %d at %s going to '%s' %s, %.1f m left, way ahead %s, touching %s, tide %.1f" % [sticks, _here(), title, goal, _left(goal), Array(_bot._path.slice(0, 3)).map(func(p: Vector3) -> Vector3: return p.snapped(Vector3.ONE * 0.1)), _touching(), WorldFx.tide])
+		if sticks > 6 or seconds > 300.0:
+			_block("going to '%s' %s, %.1f m left" % [title, goal, _left(goal)])
+			return
+		_hands(false)
+		await _steer(_player.global_position + Vector3(cos(sticks * 2.4), 0, sin(sticks * 2.4)) * 2.0, 0.4, 2.0)
+		_hands(true)
+		still = 0.0
+		best = INF
+	_bot.goal = Vector3.INF
+
+func _open(door: Door) -> void:
+	_hands(false)
+	var side := signf(door.to_local(_player.global_position).z)
+	if not await _press(door.to_global(Vector3(0, 1.15, side * (door.size.z * 0.5 + 0.12))), func() -> bool: return door.is_open, 0.0):
+		_block("door %s will not open" % door.name)
+	_hands(true)
+
+func _use(s: Array) -> void:
+	var node := _find(s[3])
+	if not node:
+		_block("nothing called %s" % s[3])
+		return
+	var spent := [false]
+	if node is Interactable:
+		(node as Interactable).used.connect(func(_p: Player) -> void: spent[0] = true)
+	for i in 3:
+		await _walk(s[2], s[0], 1.1)
+		if dead:
+			return
+		_hands(false)
+		var point: Vector3 = node.call("use_point") if node.has_method(&"use_point") else node.global_position
+		if await _press(point, func() -> bool: return not is_instance_valid(node) or spent[0] or not node.is_inside_tree(), float(node.get("hold_time")) if node.get("hold_time") != null else 0.0):
+			_hands(true)
+			return
+		_say("missed %s from %s, prompt '%s'" % [s[3], _here(), _player.interact._text])
+	_block("could not use %s" % s[3])
+
+## The cards: takes each strip off the string and hangs it, by looking and pressing.
+func _puzzle(room: PuzzleRoom, title: String) -> void:
+	await _walk(room.to_global(Vector3(0, 0, 1.2)), title, 0.6)
+	if dead:
+		return
+	_hands(false)
+	var puzzle := room.get_child(0) as QuietPuzzle
+	for p: Vector3 in [Vector3(0, 0, -1.2), Vector3(-2.2, 0, -1.7)]:
+		await _steer(room.to_global(p), 0.3, 8.0)
+	var moves := 0
+	while not puzzle.is_solved and not dead:
+		var move := puzzle.next_move()
+		var strip: CarryPiece = move[0]
+		var slot := strip.carry.slots[int(move[1])]
+		var from := room.to_local(strip.global_position)
+		var to := room.to_local(slot.global_position)
+		await _steer(room.to_global(Vector3(-2.5, 0, clampf(from.z, -4.6, -1.5))), 0.3, 8.0)
+		if not await _touch(puzzle, strip, func() -> bool: return strip.carry.held == strip):
+			_block("could not take %s, prompt '%s'" % [strip.name, _player.interact._text])
+			return
+		await _steer(room.to_global(Vector3(-2.4, 0, -4.6)), 0.4, 8.0)
+		await _steer(room.to_global(Vector3(to.x, 0, -4.6)), 0.3, 8.0)
+		if not await _touch(puzzle, slot, func() -> bool: return strip.carry.held == null):
+			_block("could not hang %s, prompt '%s'" % [strip.name, _player.interact._text])
+			return
+		moves += 1
+		_idle = 0.0
+		_say("   %s hung" % strip.name)
+		await _steer(room.to_global(Vector3(-2.4, 0, -4.6)), 0.4, 8.0)
+	_say("   the cards by hand, %d strips" % moves)
+	for p: Vector3 in [Vector3(-2.2, 0, -1.7), Vector3(0, 0, -1.2), Vector3(0, 0, 1.2)]:
+		if not await _steer(room.to_global(p), 0.4, 10.0):
+			_block("could not leave the card room")
+	_bot.release_all()
+	_hands(true)
+
+## Look at a piece until it answers, then press.
+func _touch(puzzle: QuietPuzzle, piece: PuzzlePiece, done: Callable) -> bool:
+	for i in 360:
+		if done.call():
+			_bot._key("use", false)
+			return true
+		_look(piece.global_transform * piece.box.get_center())
+		_bot._key("use", puzzle.aimed == piece and _player.interact.target == piece and i % 40 < 12)
+		await _tick()
+	_bot._key("use", false)
+	return false
+
+func _clear(post: Vector3, zone: EncounterZone, title: String) -> void:
+	await super(post, zone, title)
+	if not zone.done:
+		_block("%s was not won" % zone.name)
+
+# ---- hands and feet ----------------------------------------------------
+
+## Look at a point, hold forward, jump or dive as the water asks. True on arriving.
+func _steer(goal: Vector3, within := 0.6, limit := 10.0) -> bool:
+	var time := 0.0
+	var best := INF
+	var still := 0.0
+	while time < limit and not dead:
+		var to := goal - _player.global_position
+		var flat := Vector2(to.x, to.z).length()
+		if flat < within and absf(to.y) < 1.6:
+			break
+		var eye := _player.view.aim_origin()
+		_look(Vector3(goal.x, eye.y - 0.1 * flat, goal.z))
+		_bot._key("forward", flat > within * 0.6 and absf(wrapf(atan2(-to.x, -to.z) - _player.view.yaw, -PI, PI)) < 0.8)
+		if flat < best - 0.1:
+			best = flat
+			still = 0.0
+		still += 1.0 / 60.0
+		var hop := still > 0.4 and fmod(still, 0.6) < 0.15 and not _player.motor.mode == PlayerMotor.Mode.MANTLE
+		_bot._key("jump", _swim.under and to.y > 0.3 or hop)
+		await _tick()
+		time += 1.0 / 60.0
+	_bot.release_all()
+	var off := goal - _player.global_position
+	return Vector2(off.x, off.z).length() < within + 0.4 and absf(off.y) < 2.0
+
+## Whatever has come is dealt with before going on.
+func _settle() -> void:
+	var time := 0.0
+	_hands(true)
+	while _busy() and time < 60.0 and not dead:
+		_bot.goal = Vector3.INF if is_instance_valid(_bot._target) else _nearest_foe(_player.global_position)
+		await _tick()
+		time += 1.0 / 60.0
+	_bot.goal = Vector3.INF
+	_hands(false)
+
+func _wait_tide(high: bool) -> void:
+	var time := 0.0
+	while time < 40.0 and not dead and (WorldFx.tide < 0.9 if high else WorldFx.tide > -0.9):
+		await _tick()
+		_idle = 0.0
+		time += 1.0 / 60.0
+
+func _stair(upto := STAIR.size(), from := 0) -> void:
+	var i := from
+	var tries := 0
+	var tries_all := 0
+	while i < upto and not dead:
+		var leg: Array = STAIR[i]
+		_aim_for(["leg %d" % i, "", leg[1]])
+		if leg[0] == "nav":
+			await _walk(leg[1], "leg %d" % i, 1.2)
+			i += 1
+			continue
+		await _settle()
+		# Ride the raft up, and leave it, or the ledge of the second lock, near the top of the tide
+		if i in [3, 6]:
+			await _wait_tide(true)
+		if await _steer(leg[1], 0.8, 12.0):
+			_say("   leg %d of the stair, %s, tide %.1f, tries %d" % [i, _here(), WorldFx.tide, tries])
+			i += 1
+			tries = 0
+			continue
+		tries += 1
+		_say("   leg %d missed: at %s, wanted %s, tide %.1f" % [i, _here(), leg[1], WorldFx.tide])
+		if tries > 4:
+			_block("leg %d of the drowned stair %s" % [i, leg[1]])
+		if i == 3:
+			i = 2
+			tries_all += 1
+			if tries_all > 4:
+				_block("the first lock's ledge %s" % leg[1])
+	_hands(true)
+
+func _sides() -> void:
+	await _walk(Vector3(21, 2.5, 37), "behind the low door")
+	_say("   behind the low door, %s" % _here())
+	await _walk(Vector3(17, 2, 8), "out of the low door again")
+	_say("   out again, %s" % _here())
+	await _stair(6)
+	for leg: Array in [["in", [Vector3(-48.5, 6.4, -12.5), Vector3(-54.5, 5.8, -11.5), Vector3(-58.5, 7.4, -9.5), Vector3(-63, 9.9, -8), Vector3(-68, 9.9, -6.8)]],
+			["out", [Vector3(-62, 9.9, -8), Vector3(-58.5, 7.4, -9.5), Vector3(-54.5, 5.8, -11.5), Vector3(-48.5, 6.4, -12.5)]]]:
+		for k in 5:
+			await _settle()
+			await _wait_tide(false)
+			var there := true
+			for p: Vector3 in leg[1]:
+				there = await _steer(p, 0.8, 8.0) and there
+			_say("   the lance shelf, %s: %s, now %s, tide %.1f" % [leg[0], there, _here(), WorldFx.tide])
+			if there:
+				break
+			if k == 4:
+				_block("the lance shelf, way %s" % leg[0])
+	await _stair(8, 6)
+	_hands(true)
+
+func _threads(rings := THREADS) -> void:
+	var falls := 0
+	var i := 0
+	await _to_foot()
+	while i < rings.size() and not dead:
+		var stand: Vector3 = FOOT if i == 0 else rings[i - 1][1]
+		await _settle()
+		if _player.global_position.y < stand.y - 3.0:
+			falls += 1
+			_say("   fell to %s" % _here())
+			if falls > 6:
+				_block("the threads, hook %s" % rings[i][0])
+			i = 0
+			await _to_foot()
+			continue
+		if await _hook(rings[i][0], rings[i][1], stand):
+			_say("   %s, now at %s, tide %.1f" % [rings[i][0], _here(), WorldFx.tide])
+			i += 1
+		else:
+			_say("   %s missed, now at %s, tide %.1f" % [rings[i][0], _here(), WorldFx.tide])
+			falls += 1
+			if falls > 6:
+				_block("the threads, hook %s" % rings[i][0])
+	_say("   up the threads, %d misses" % falls)
+	if rings == PERCHES:
+		_hands(true)
+		return
+	# Over the lip, across the pool and up its beach
+	for p: Vector3 in [Vector3(3.5, 16, -23.5), Vector3(6, 16, -27), Vector3(11.5, 16.6, -28), Vector3(16.6, 17.8, -28.6)]:
+		var there := false
+		for k in 4:
+			there = there or await _steer(p, 0.9, 12.0)
+		_say("   pool: at %s for %s, on floor %s, tide %.1f" % [_here(), p, _player.is_on_floor(), WorldFx.tide])
+		if not there:
+			_block("crossing the middle pool to %s" % p)
+	_hands(true)
+
+## The foot of the first thread is in the water, more or less of it: swim there or wade.
+func _to_foot() -> void:
+	_hands(false)
+	for from: Vector3 in [Vector3(-1, 0, 4), Vector3(-6, 0, -2), FOOT]:
+		for k in 4:
+			if await _steer(Vector3(from.x, _player.global_position.y, from.z), 0.8, 12.0):
+				break
+			if k == 3:
+				_block("swimming to the threads' foot, %s" % from)
+
+func _hook(id: String, land: Vector3, stand: Vector3) -> bool:
+	var point := _find(id) as Node3D
+	var grapple := _player.arsenal.grapple
+	if stand == FOOT:
+		stand.y = _player.global_position.y
+	var time := 0.0
+	# Take aim from where one stands; if the ring does not answer there, step about the ledge
+	while grapple.candidate() != point and time < 20.0 and not dead:
+		_look(point.global_position)
+		await _tick()
+		time += 1.0 / 60.0
+		if fmod(time, 2.0) < 1.0 / 60.0:
+			var turn := time * 2.4
+			await _steer(stand + Vector3(cos(turn), 0, sin(turn)) * 0.8, 0.3, 1.5)
+	if grapple.candidate() != point:
+		_say("   %s does not answer from %s" % [id, _here()])
+		return false
+	_bot._key("grapple", true)
+	await _tick()
+	await _tick()
+	_bot._key("grapple", false)
+	time = 0.0
+	var flown := false
+	while time < 6.0 and not dead:
+		await _tick()
+		time += 1.0 / 60.0
+		var hauled := _player.motor.mode == PlayerMotor.Mode.HOOK
+		flown = flown or hauled
+		if not flown or hauled:
+			continue
+		var off := (land - _player.global_position) * Vector3(1, 0, 1)
+		var want := off - _player.velocity * Vector3(1, 0, 1) * 0.35
+		_look(Vector3(land.x, _player.view.aim_origin().y - off.length() * 0.5, land.z))
+		var ahead := want.dot(_player.view.forward())
+		_bot._key("forward", ahead > 0.3)
+		_bot._key("back", ahead < -0.3)
+		_bot._key("jump", ahead > 0.3 and land.y > _player.global_position.y + 0.3)
+		if (_player.is_on_floor() or _swim.afloat) and off.length() < 1.6:
+			break
+	_bot.release_all()
+	for i in 20:
+		await _tick()
+	return absf(_player.global_position.y - land.y) < 2.2

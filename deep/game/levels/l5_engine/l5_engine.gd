@@ -15,6 +15,7 @@ var rhythm: EngineRhythm
 var words: EngineWords
 var escape: EngineEscape
 var brood: Brood
+var bags: EngineBags
 var fight: EncounterZone
 var _allies: Array[Enemy] = []
 var _leaving := false
@@ -48,6 +49,11 @@ func _start() -> void:
 	rhythm.kept.connect(_kept)
 	words.finished.connect(_said_go)
 	_find_brood()
+	# Whoever waits in one place does not hear every shot fired in another: one rivet in the gallery used to wake four fights
+	for resident: Enemy in find_children("*", "Enemy", true, false):
+		if resident.get_parent() is EncounterZone and resident != brood:
+			resident.senses.hearing *= 0.4
+	add_child(EngineRest.new())
 	_restore()
 	var bearings := EngineBearings.new()
 	add_child(bearings)
@@ -189,6 +195,9 @@ func _wake_brood() -> void:
 	brood.process_mode = Node.PROCESS_MODE_INHERIT
 	_sleep(false)
 	fight.start()
+	bags = EngineBags.new()
+	add_child(bags)
+	bags.begin(fight, player)
 
 func _crack_shell() -> void:
 	var shell := find_child("Shell", true, false) as MeshInstance3D
@@ -204,6 +213,7 @@ func _crack_shell() -> void:
 
 func _on_phase(phase: int) -> void:
 	($Play/Perches as EnginePerches).phase(phase)
+	bags.phase(phase)
 	if phase == 2:
 		Game.set_objective("Climb after the Brood Mother")
 		if Game.flag(&"warden_truce"):

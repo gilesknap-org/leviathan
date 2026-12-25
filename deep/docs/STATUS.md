@@ -1,6 +1,6 @@
 # Status
 
-Branch `revamp` on the `gilesknap-org` fork. The director keeps this file current. Last update 2026-12-25 02:50.
+Branch `revamp` on the `gilesknap-org` fork. The director keeps this file current. Last update 2026-12-25 04:35.
 
 ## If work stopped, resume here
 1. Work happens on `staging` first (the director's worktree, `.claude/worktrees/director`). Merge what is newer on `revamp` and the branches below into it, `deep/tools/run.sh import`, commit the generated `.import` files, push.
@@ -10,9 +10,9 @@ Branch `revamp` on the `gilesknap-org` fork. The director keeps this file curren
 
 `eebc689a` and `1d146b7b` are finished builds kept in `deep/build/`. In both, a controller cannot press accept or back in the menus.
 
-`ba3efd3b` is the second Christmas build: solo only, made from a commit that passed every suite and the campaign on NUC1. It has the controller menus, the first ten minutes tuned, the ending with all five, the bore scene, the heart open where people walk, and every level's last fixes. The release builder checks the finished program, then switches the menu entry.
+`ba3efd3b` is the second Christmas build: solo only, kept as the fallback. Level 4 can leave a player with nothing to shoot in it.
 
-The third build adds two-player mode: `coop/induction`, brought up to `ba3efd3b`, once its solo and pair tests pass. Its Linux and Windows halves must come from one `release.sh` run, because both computers compare versions.
+**`0e4361d1` is the third Christmas build, and the one installed.** The whole solo game and the two-player course. It passed all 42 suites and the campaign on NUC1. The finished programs passed the campaign on both packs, a pretend controller through the menus, and two copies joining, leaving and joining again.
 
 ## Done
 - World, kit, script, voices, sound and music; core play, weapons, enemies, bosses; all creatures; eight levels and the Kettle, joined in story order from the jetty to the credits.
@@ -22,11 +22,10 @@ The third build adds two-player mode: `coop/induction`, brought up to `ba3efd3b`
 - Astra has reviewed the script and all written text sent so far (docs/copy). Any line changed later goes back to Astra.
 
 ## In progress
-- `coop/induction` (NUC2): merging staging and `qa/coop`, then Marlow's and Moss's models as the two players.
-- Level 4: a calm and a mortal walk, start to exit, on the new garden stair.
+- Level 5 (NUC2): a mortal walk that restarts from its saves, and enemies that get stuck on the heart's side and keep the fight music on. For a later build.
 
 ## Never yet tried
-Windows, a real controller, rumble, two real PCs. Most of the sound has not been heard by a person.
+Windows, a real controller, rumble, two people on two PCs, the course's puzzles in the finished program. Most of the sound has not been heard by a person.
 
 This repository is public: no Unreal or MetaHuman file goes in. Faces are Godot's own.
 

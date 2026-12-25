@@ -119,6 +119,10 @@ She breathes in. Everything loose lifts. Behind the player the sea comes in from
 | 6 | The **blowhole** | thrown out | 6 s |
 | 7 | **Topside** at sunset, down to the rope and the *Nellie* | run, no danger | 20 s |
 
+**Played by hand, 25 December.** Until then the walk moved its bot on wherever it was held up, and on the way out that hid a real fault: the updraught in the breathing hall set the player down half a metre short of its ledge, every time.
+It now goes 3.5 m higher and throws further. Every updraught also takes hold of whoever runs into it; before, the one at the heart let a runner out on its far side, down to the ring. `walk.gd` now plays these three legs with forward,
+sprint and jump alone (`test/hands.gd`) and prints NOT THERE if one fails. Without help the way out takes the bot 53 s.
+
 ## Secrets, easiest first
 
 1. *Lost property* (mud house, a locker room behind the drying coats). 2. *Under the balcony* (service bridge, a ledge only seen looking back). 3. *The side vein* (west, a slit that opens on the beat).
@@ -161,12 +165,30 @@ A walk only counts if it was made after the last build.
 | `path.gd` | Is each step of the walk joined to the next, and by which links? |
 | `nav.gd -- routes` | Writes the routes that `layout.py` keeps clear of furniture |
 | `climb.gd -- x,y,z x,y,z` | Can a player with no enemies about walk there, and what stops them? |
+| `leap.gd -- [out] [keen] x,y,z x,y,z` | Can hands do it: straight through these points with forward, sprint and jump, no path and no help? `out` has the breath rising |
+| `rest.gd` | Does a hunter with no way to the player go home, and hear again later? |
 | `again.gd` | Continue from the late saves (the ring, the drill deck once she has answered, under the sky): is everything as it should be? |
 | `draws.gd -- x,y,z x,y,z` | What does this view cost to draw, by kind? |
 | `peek.gd -- <node>` | What stands under a node, where, and whether it shows |
 
 **Views to judge on a good card** (`views.py` has them all): 02 first sight, 04, 10 to 14, 25 crown, 30 separator, 45 shelf to heart, 47 last post, 56 auricle, 60 ring, 70 to 73 drill deck and wound,
 81 garden, 83 hall, 85 bell, 86 arches, 90 to 92 Topside, 95 to 99 the ending.
+
+## Ammunition
+
+Reckoned for somebody who arrives with 36 rivets, 6 shells and 1 injector and who missed the arc lance (it lies on one of three ways through the Cisterns). `walk.gd -- calm=1 honest=1` starts with just that, gives
+nothing on the way, leaves the Brood Mother to be shot, and prints rivets, shells and injectors at every save, at both ends of every fight and whenever the guns are empty. `rivets=`, `shells=` and `lance=1` change the start.
+Before Christmas the walk always began with 72 rivets and 14 shells and knocked her phases off itself, so it could not show that the first two fights emptied the guns, nor that one could reach her with ten rivets.
+
+* **On the way.** Rivets and shells before or in every fight. In the first full walk after this the guns never ran dry before her, and the bot reached her with 64 rivets and 13 shells instead of 10 and 1.
+* **The Brood Mother** (`engine_bags.gd`). Two bags come down from the rig as she wakes, more where she goes at each phase, and one more whenever the player is under 14 rivets with none lying near. Shells are not counted: they do nothing
+  at 15 m. Without this the fight could truly end in nothing: with her sacs burst no skitters come, so there is nothing to beat with the spanner for rivets.
+* **One fight at a time.** Residents of a fight hear shots at two fifths of the usual distance until somebody comes near. A rivet carries 34 m, and one in the gallery used to wake the yard, the bridge and the crown.
+* **Two walks from start to exit with only that** (seeds 1 and 2, nobody hurt by anything, nothing given): the guns were never both empty. Before the Brood Mother never under 47 and 53 % of full; she was reached with 72 rivets and 10 shells,
+  and with 34 and 14, and died with 17 and 17, and 22 and 16, left over.
+* **With real damage and restarts** (`lives=40`, no `calm`): no save leaves the player poor. The ring before the Brood Mother saves full health, 66 rivets and 12 to 18 shells. The bot died once in the separator and four times to her, always in her
+  third phase and without an injector; now one comes down at her second and third phase for whoever has none.
+* **Stranded hunters** (`engine_rest.gd`, `test/rest.gd`). Whoever has had no way to the player for six seconds, and is not looking them in the eye, is back in their place and at rest until there is a way again or something hurts them.
 
 ## Needs from others
 

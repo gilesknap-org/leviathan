@@ -80,7 +80,7 @@ Lift the mast. / Stop the west hill drill and turn the lighthouse lens. / Stop t
 
 All with `run.sh` (add `--fixed-fps 60` to the headless ones); each script starts with how to call it.
 
-- `test/playthrough.gd`: plays the level with keys and mouse; `calm=1` cannot be hurt, `side=1` goes to the optional places too.
+- `test/playthrough.gd`: plays the level with keys and mouse; `calm=1` cannot be hurt, `side=1` goes to the optional places too. The lens is solved with mouse and keys. `honest=1` never moves the walker along or works anything for it. `tour=1` takes the fights away and goes to every pickup, secret and thing to press or read, and solves the ring by hand.
 - `test/lamp.gd`: in at the lamp room's door, the real puzzle solved, out again, and whether the island turned.
 - `test/rules.gd`: objectives, saving, the sea, strays, who says what about Biscuit.
 - `test/film.gd`: pictures of the staged moments.

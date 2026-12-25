@@ -1,6 +1,6 @@
 extends "res://levels/l1_station/test/walk_stage.gd"
 # Plays Topside with keys and mouse only, using level 1's walker. One more kind of step:
-#   lamp     go in at the lamp room's door, let the puzzle solve itself, come out and watch
+#   lamp     go in at the lamp room's door, solve it by hand, come out and watch
 #   breath   walk there, wait until Play/<extra>'s offer reads <fifth>, then use it; <sixth> times
 
 const ROUTE := [
@@ -27,6 +27,8 @@ const SIDE := [
 	["the west", "go", Vector3(-68, 25, -8), ""],
 ]
 
+var climbs := 0
+var _climbing := false
 var _steps: Array[Vector3] = []
 
 ## Turns corners tighter than level 1's walker: the lighthouse stair is narrow.
@@ -45,6 +47,47 @@ class Climber extends Walker:
 			return left * Vector3(1, 0, 1)
 		return (_path[0] - player.global_position) * Vector3(1, 0, 1) if _path else Vector3.ZERO
 
+## Puzzle rooms have no paths, so the hands walk straight.
+class RoomHands extends "res://puzzles/test/hands.gd":
+	func walk(goal: Vector3, close := 0.35, limit := 14.0) -> bool:
+		var time := 0.0
+		while time < limit:
+			var here := player.global_position
+			if Vector2(here.x - goal.x, here.z - goal.z).length() < close:
+				still()
+				return true
+			var to := Vector3(goal.x, here.y + 1.5, goal.z)
+			turn(to)
+			key(KEY_W, absf(off(to).x) < 0.4)
+			await tick()
+			time += get_process_delta_time()
+		still()
+		return false
+
+	## The ring: in front of the stone, and round the side of the middle nearest the door.
+	func stand_for(piece: PuzzlePiece) -> Vector3:
+		if puzzle.has_method(&"stand_for"):
+			return super(piece)
+		if piece is KeyPiece:
+			return piece.global_position + piece.global_basis.z * 1.5
+		return puzzle.to_global(RingPuzzle.CENTRE + Vector3(0, 0, 1.9))
+
+	func reach(piece: PuzzlePiece) -> bool:
+		if puzzle is RingPuzzle and player.interact.target != piece:
+			await _round(puzzle.to_local(stand_for(piece)) - RingPuzzle.CENTRE)
+		return await super(piece)
+
+	func _round(to: Vector3) -> void:
+		for i in 12:
+			var at := puzzle.to_local(player.global_position) - RingPuzzle.CENTRE
+			# Angles from the door's side, so that nobody goes behind the middle, where the flat stone lies
+			var a := atan2(at.x, at.z)
+			var b := atan2(to.x, to.z)
+			if absf(b - a) < 0.5:
+				return
+			a = move_toward(a, b, 0.5)
+			await walk(puzzle.to_global(RingPuzzle.CENTRE + Vector3(sin(a), 0, cos(a)) * 3.6), 0.5)
+
 ## The height of a step is a guess in the table: stand on what is there. Indoors and on decks the table is right.
 func _walk(goal: Vector3, title: String, within := REACH) -> void:
 	if goal.y < 28.5 or goal.y > 45.0:
@@ -55,16 +98,28 @@ func _walk(goal: Vector3, title: String, within := REACH) -> void:
 
 func _tick() -> void:
 	await super()
+	var climbing := _player.motor.mode == PlayerMotor.Mode.MANTLE
+	if climbing and not _climbing:
+		climbs += 1
+		_say("climbs a ledge from %s to %s" % [_here(), _player.motor._mantle_to.snapped(Vector3.ONE * 0.1)])
+	_climbing = climbing
 	if fmod(clock, 0.5) < 1.0 / 60.0:
 		_steps.append(_here())
 		if _steps.size() > 16:
 			_steps.pop_front()
+
+## With honest=1 nobody is moved along and nothing is worked for the walker: a step that fails is left at that.
+var honest := false
 
 func _help(goal: Vector3, title: String) -> void:
 	_say("   lately at %s" % [_steps])
 	var way := Walker.path(_player, goal)
 	var hit := _player.get_last_slide_collision()
 	_say("   way on %s, floor %s, blocked by %s at %s" % [Array(way.slice(0, 4)).map(func(p: Vector3) -> Vector3: return p.snapped(Vector3.ONE * 0.1)), _player.is_on_floor(), hit.get_collider().get_path() if hit else "nothing", hit.get_position().snapped(Vector3.ONE * 0.1) if hit else ""])
+	if honest:
+		stuck += 1
+		_say("BLOCKED at %s on the way to '%s' %s, %.1f m left" % [_here(), title, goal, _left(goal)])
+		return
 	super(goal, title)
 
 func _clear(post: Vector3, zone: EncounterZone, title: String) -> void:
@@ -85,6 +140,7 @@ func play(args: PackedStringArray) -> void:
 	SaveFile.erase()
 	seed(int(opt.seed))
 	trace = opt.has("trace")
+	honest = opt.has("honest")
 	Game.level_id = &"topside"
 	Game.loadout = Loadout.new()
 	get_tree().change_scene_to_file("res://levels/topside/topside.tscn")
@@ -107,6 +163,9 @@ func play(args: PackedStringArray) -> void:
 	_bot = Climber.new()
 	_bot.setup(_player, StringName(opt.skill), int(opt.seed))
 	add_child(_bot)
+	if opt.has("tour"):
+		await _tour(opt.get("only", ""))
+		return
 	var steps: Array = ROUTE.duplicate()
 	if opt.has("side"):
 		steps = ROUTE.slice(0, 2) + SIDE + ROUTE.slice(2)
@@ -132,7 +191,7 @@ func play(args: PackedStringArray) -> void:
 		if _level.finished:
 			break
 		await _tick()
-	print("WALK %s in %.0f s, hurt %d, stuck %d, secrets %d" % ["COMPLETE" if _level.finished and not stuck else ("finished with help" if _level.finished else "NOT FINISHED"), clock, hurt, stuck, _secrets()])
+	print("WALK %s in %.0f s, hurt %d, stuck %d, climbs %d, secrets %d" % ["COMPLETE" if _level.finished and not stuck else ("finished with help" if _level.finished else "NOT FINISHED"), clock, hurt, stuck, climbs, _secrets()])
 
 func _secrets() -> int:
 	return _level.find_children("*", "Secret", true, false).filter(func(s: Node) -> bool: return s.get("found") == true).size()
@@ -151,27 +210,140 @@ func _grant(s: Array, last: bool) -> void:
 			Story.stop()
 			_player.global_position = Vector3(-42, _level._floor(-42, 32) + 0.1, 32)
 
+## Into the lamp room and out again on foot, and every slat and prism moved by hand.
 func _lamp(s: Array) -> void:
-	var room := _level.find_child("Puzzle_lens")
-	var puzzle: Node = room.get_child(0) if room.get_child_count() else null
-	if not puzzle or not puzzle.has_method(&"solve"):
-		await _step([s[0], "take", s[2] + Vector3(0, 0, -2.3), s[3]])
-		return
+	var room: PuzzleRoom = _level.find_child("Puzzle_lens")
 	await _walk(s[2], "the lamp room's door", 0.4)
-	await _walk(s[2] + Vector3(0, 0, -3.6), "the lamp room", 0.4)
-	if not puzzle.call(&"occupied"):
-		stuck += 1
-		_say("not in the lamp room, from %s" % _here())
-	puzzle.call(&"solve")
-	while not Game.flag(&"puzzle_lens"):
-		await _tick()
+	await _by_hand(room, [Vector3(-2.2, 0, -2.6)], [Vector3(1.7, 0, -3.0)])
 	for i in 360:
 		await _tick()
 	_say("'%s'" % Game.objective)
-	await _walk(s[2], "out of the lamp room", 0.4)
 	for i in 1500:
 		await _tick()
 	_say("the island has turned %.2f; '%s'" % [_level.light.turned, Game.objective])
+
+## Solves the puzzle in a room with mouse and keys. In and out are places to pass on the way, in the room's own terms.
+func _by_hand(room: PuzzleRoom, ways_in: Array, ways_out: Array) -> void:
+	var puzzle: QuietPuzzle = room.get_child(0)
+	var hands := RoomHands.new()
+	add_child(hands)
+	hands.setup(_player, puzzle, false)
+	_hands(false)
+	for at: Vector3 in [Vector3(0, 0, -1.2)] + ways_in:
+		if not await hands.walk(room.to_global(at)):
+			hands.trouble.append("cannot walk to %s in the room, at %s" % [at, _here()])
+	if not puzzle.occupied():
+		hands.trouble.append("the room does not know anybody is in it")
+	var moves := 0
+	var idle := 0
+	while not puzzle.is_solved and moves < 80 and idle < 1200 and hands.trouble.size() < 4 and not dead:
+		var move := puzzle.next_move()
+		if not move:
+			idle += 1
+			await _tick()
+			continue
+		moves += 1
+		if not await hands.make(move, moves % 2 == 0):
+			hands.trouble.append("move %d, %s to %d, ended at %d" % [moves, move[0].name, move[1], move[0].value])
+	_say("%s %s by hand in %d moves" % [room.id, "solved" if puzzle.is_solved else "NOT SOLVED", moves])
+	for i in 200:
+		await _tick()
+	for at: Vector3 in ways_out + [Vector3(0, 0, -1.2), Vector3(0, 0, 0.9)]:
+		if not await hands.walk(room.to_global(at)):
+			hands.trouble.append("cannot walk out by %s, at %s" % [at, _here()])
+	for t: String in hands.trouble:
+		_say("   trouble: %s" % t)
+	stuck += hands.trouble.size()
+	hands.queue_free()
+	_hands(true)
+
+## With the fights taken away: on foot to every pickup, secret and thing to press or read, nearest first, and the ring by hand.
+func _tour(only: String) -> void:
+	honest = true
+	for zone: Node in _level.find_children("*", "EncounterZone", true, false):
+		zone.queue_free()
+	for e: Node in get_tree().get_nodes_in_group(&"enemy"):
+		e.queue_free()
+	# The opening scene has to let go first, and the paths take some seconds to be there
+	while clock < 3.0 or Story.in_cutscene or not _player.controlled or Walker.path(_player, Vector3(64, 14, 4)).is_empty():
+		await _tick()
+	var left: Array[Node3D] = []
+	for n: Node in _level.find_children("*", "Pickup", true, false) + _level.find_children("*", "Secret", true, false) + get_tree().get_nodes_in_group(&"interactable"):
+		if n is Node3D and n not in left and not n is PuzzlePiece and not n is Door and (only.is_empty() or str(n.name) in only.split(",")):
+			left.append(n)
+	var all := left.size()
+	var missed: Array[String] = []
+	while left and not dead:
+		left = left.filter(func(n: Variant) -> bool: return is_instance_valid(n) and n.is_inside_tree())
+		if left.is_empty():
+			break
+		left.sort_custom(func(a: Node3D, b: Node3D) -> bool: return a.global_position.distance_to(_player.global_position) < b.global_position.distance_to(_player.global_position))
+		var n: Node3D = left.pop_front()
+		var title := str(n.name)
+		var at := n.global_position
+		if not await _visit(n):
+			missed.append(title)
+			_say("MISSED %s (%s) at %s, from %s, prompt '%s'" % [title, n.get_class() if not n.get_script() else (n.get_script() as Script).get_global_name(), at.snapped(Vector3.ONE * 0.1), _here(), _player.interact._text])
+		elif trace:
+			_say("%s at %s" % [title, _here()])
+	if only.is_empty() or "ring" in only.split(","):
+		var room: PuzzleRoom = _level.find_child("Puzzle_ring")
+		for at: Vector3 in [Vector3(64, 14, 4), Vector3(64, 26, -74), Vector3(22, 30, -121)] if only else []:
+			await _walk(at, "the way to the ring")
+		await _walk(room.to_global(Vector3(0, 0, 1.6)), "the ring", 0.5)
+		await _by_hand(room, [Vector3(0, 0, -3.0)], [Vector3(0, 0, -3.0)])
+	print("TOUR %d of %d things reached in %.0f s, trouble %d, missed %s" % [all - missed.size(), all, clock, stuck, missed])
+
+func _visit(n: Node3D) -> bool:
+	var at := n.global_position
+	# With full pockets nothing can be taken
+	Game.loadout.reserve.clear()
+	Game.loadout.injectors = 0
+	Game.loadout.flares = 0
+	if n is Secret and n.found:
+		return true
+	var hit := n.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3.UP * 0.3, at + Vector3.DOWN * 4.0, Layers.WORLD))
+	var floor_ := NavigationServer3D.map_get_closest_point(n.get_world_3d().navigation_map, hit.position if hit else at)
+	_hands(true)
+	_bot.goal = floor_
+	var time := 0.0
+	var still := 0.0
+	var best := INF
+	var close := 0.45 if n is Pickup or n is Secret else 1.0
+	while not dead and still < 8.0 and time < 120.0:
+		await _tick()
+		if Story.in_cutscene:
+			continue
+		time += 1.0 / 60.0
+		still += 1.0 / 60.0
+		if not is_instance_valid(n) or not n.is_inside_tree() or (n is Secret and n.found):
+			return true
+		if (_player.global_position - floor_).length() < close + 0.3:
+			break
+		var gap := _left(floor_)
+		if gap < best - 0.3:
+			best = gap
+			still = 0.0
+		if trace and fmod(time, 2.0) < 1.0 / 60.0:
+			_say("   %s at %s, to %s, %.1f m left, best %.1f, path of %d" % [n.name, _here(), floor_, gap, best, Walker.path(_player, floor_).size()])
+	_bot.goal = Vector3.INF
+	_hands(false)
+	var ok := false
+	for i in 150:
+		if not is_instance_valid(n) or not n.is_inside_tree() or (n is Secret and n.found) or _player.interact.target == n:
+			ok = true
+			break
+		_look(n.call("use_point") if n.has_method(&"use_point") else at)
+		await _tick()
+	# Something small beside it may be taken first; a pickup must really be had
+	if ok and is_instance_valid(n) and n is Pickup and n.is_inside_tree():
+		_bot._key("use", true)
+		for i in 20:
+			await _tick()
+		_bot._key("use", false)
+		ok = not is_instance_valid(n) or not n.is_inside_tree()
+	_hands(true)
+	return ok
 
 func _breath(s: Array) -> void:
 	await _walk(s[2], s[0], 0.9)

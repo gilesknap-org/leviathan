@@ -120,11 +120,11 @@ def hub(P):
     # Way home from the canal and from the nursery: healed valves
     L.node("FeverValve", (25.0, -0.2, -31.0), math.degrees(math.atan2(4.5, -11)), name="CanalHome", radius=2.9, flag="l4_canal", sick=True)
     L.node("FeverValve", (-28.2, 12.4, 20.0), 105, name="SlideHome", radius=2.5, flag="l4_garden", sick=True)
-    for i, (r, a, y, k, n) in enumerate(((24, 48, 0, "rivets", 12), (25, 262, 0, "shells", 4), (28, 345, 9.5, "injector", 1), (29, 285, 9.5, "rivets", 10), (28.5, 86, 9.5, "shells", 4), (25.5, 198, 0, "flare", 2), (11, 84, 0.0, "rivets", 8))):
+    for i, (r, a, y, k, n) in enumerate(((24, 48, 0, "rivets", 18), (25, 262, 0, "shells", 6), (28, 345, 9.5, "injector", 1), (29, 285, 9.5, "rivets", 14), (28.5, 86, 9.5, "shells", 4), (25.5, 198, 0, "flare", 2), (14, 84, 0.0, "rivets", 14))):
         x, y, z = ring(r, a, y); L.pickup(k, x, y + 0.05, z, n, name=f"Hall{i}", reach=False)
     x, y, z = ring(31, 128, 11.2); L.secret("WindShelf", (x - 3, y, z - 3), (x + 3, y + 3, z + 3), "Carried", reach=False); L.pickup("amber", x, y + 0.05, z, 3, name="WindShelfAmber", reach=False)
-    for a, k, n in ((112, "rivets", 24), (158, "injector", 1), (205, "shells", 8)):          # for the siege
-        x, y, z = ring(13.5, a, 0.0); L.pickup(k, x, y + 0.05, z, n, name=f"Siege_{k}", reach=False)
+    for i, (a, k, n) in enumerate(((112, "rivets", 36), (158, "injector", 1), (205, "shells", 12), (300, "rivets", 36), (28, "shells", 10), (335, "rivets", 36))):          # for the siege
+        x, y, z = ring(13.5, a, 0.0); L.pickup(k, x, y + 0.05, z, n, name=f"Siege{i}", reach=False)
     L.secret("Nest", (2, 14, -46), (11, 19, -36), "The Small Ones", reach=False)
     for i, (dx, dz, yaw) in enumerate(((-2.2, -1.5, 160), (0.2, -2.4, 185), (2.0, -1.1, 215), (-0.6, -0.6, 120))):
         L.node("FeverInfant", (6.4 + dx, 14.82, -40.5 + dz), yaw, name=f"Infant{i}")
@@ -136,7 +136,7 @@ def hub(P):
     # Relay Four
     L.zone("Relay", (30, -1, 15), (42, 6, 25), "Relay Four", ambience="station", music="silence")
     L.node("UpgradeBench", (33.0, 0, 18.25), 90, name="Bench"); L.checkpoint("RelaySave", 36, 0, 20, 90, size=(6, 3, 6), restore_health=70)
-    L.pickup("shells", 33.0, 0.98, 19.65, 6, name="RelayShells"); L.pickup("rivets", 39.4, 0.95, 20.2, 16, name="RelayRivets"); L.pickup("injector", 35.5, 0.79, 23.0, 1, name="RelayInjector")
+    L.pickup("shells", 33.0, 0.98, 19.65, 6, name="RelayShells"); L.pickup("rivets", 39.4, 0.95, 20.2, 30, name="RelayRivets"); L.pickup("injector", 35.5, 0.79, 23.0, 1, name="RelayInjector")
     L.log("LogWho", 35.2, 0.80, 23.0, "Telex, head office to Relay Four", TEXT["who"])
     L.log("LogSurvey", 34.4, 1.02, 16.9, "Site survey, first page", TEXT["survey"])
 
@@ -154,7 +154,7 @@ def gardens(P):
     P.fight("GardenRage", (x - 13, 24, z - 13), (x + 13, 34, z + 13), ["skitter*4, spitter"], floor=floor, walls=[((x, 28, z), at(a, 0.15, 1)) for a in (80, 170, 250, 340)], trigger=2, min_distance=4)
     for i, (a, y, r) in enumerate(((95, 14.6, 9.0), (262, 23.2, 9.0), (176, 29.8, 8.6))):
         q = at(a, y, r); L.node("GrapplePoint", q, name=f"GardenHook{i}")
-    for i, (a, y, k, n) in enumerate(((250, -1, "rivets", 12), (330, -1, "shells", 4), (10, 10.5, "rivets", 10), (-88, 18, "injector", 1), (-150, 22.6, "shells", 4), (-255, 26, "rivets", 12))):
+    for i, (a, y, k, n) in enumerate(((250, -1, "rivets", 24), (330, -1, "shells", 6), (10, 10.5, "rivets", 24), (-88, 18, "injector", 1), (-150, 22.6, "shells", 6), (-255, 26, "rivets", 30), (60, -1, "rivets", 20), (75, 10.5, "shells", 6))):
         q = at(a, y, 11.0); L.pickup(k, q[0], q[1] + 0.05, q[2], n, name=f"Garden{i}", reach=False)
     d = np.array([-5.0, 0, -2.0]); L.node("FeverValve", (x - 14.2, 11.9, z - 7.5), math.degrees(math.atan2(d[0], d[2])), name="CellDoor", radius=1.9, flag="l4_garden", sick=True)
     L.secret("Cell", (x - 26.5, 10, z - 15), (x - 17.6, 16, z - 7), "What the Garden Kept", reach=False)
@@ -169,7 +169,7 @@ def nursery(P):
     x, y, z = body.NERVE
     L.checkpoint("NerveSave", x, y, z + 3.5, 0, size=(5, 3, 3), restore_health=100)
     L.node("ObjectiveMarker", (x, y + 1.5, z - 5), name="NerveMarker", active=False, when_flag="l4_hub", until_flag="l4_nursery")
-    for i, (px, py, pz, k, n) in enumerate(((-28.6, -14.1, -52.5, "flare", 3), (-19, -15, -62, "shells", 6), (-45.5, -15, -68, "rivets", 12), (-30, -15, -82, "injector", 1), (-46, -14.2, -86, "rivets", 12))):
+    for i, (px, py, pz, k, n) in enumerate(((-28.6, -14.1, -52.5, "flare", 3), (-19, -15, -62, "shells", 8), (-45.5, -15, -68, "rivets", 24), (-30, -15, -82, "injector", 1), (-46, -14.2, -86, "rivets", 24))):
         L.pickup(k, px, py + 0.05, pz, n, name=f"Nursery{i}", reach=False)
     L.secret("Crack", (-20, -16, -95.5), (-12, -11, -88.8), "The First Core", reach=False); L.log("LogIri", -16.5, -15.15, -93, "Pinned under a stone, in Vance's hand", TEXT["iri"], reach=False); L.pickup("amber", -14.4, -15.15, -92.4, 3, name="CrackAmber", reach=False)
 
@@ -181,11 +181,11 @@ def ride(P):
     L.zone("Pipes", (31, -8, -104), (72, 3, -76), "", announce=False, ambience="body", music="tense")
     L.zone("Basin", (13, -9, -72), (45, 7, -43), "The Choked Basin", ambience="body", music="tense", objective="Shoot the feeders, then burn the node")
     L.checkpoint("DockSave", 46.5, -2.8, 9.5, -90, size=(5, 3, 6), restore_health=100); L.checkpoint("BasinSave", 28, -5.2, -48.6, 0, size=(12, 3, 4), restore_health=70)
-    L.pickup("rivets", 46, -2.85, 14, 12, name="DockRivets"); L.pickup("injector", 47.2, -2.85, 14.6, 1, name="DockInjector"); L.pickup("shells", 53, -2.85, 4.4, 4, name="DockShells")
+    L.pickup("rivets", 46, -2.85, 14, 30, name="DockRivets"); L.pickup("injector", 47.2, -2.85, 14.6, 1, name="DockInjector"); L.pickup("shells", 53, -2.85, 4.4, 6, name="DockShells")
     # The rapids: off the walls and onto the clot
     P.fight("Rapids", (99, -8, -56), (112, 2, -26), ["skitter*3", "skitter*2"], walls=[((104, -3, -36), (1, .2, 0)), ((105, -3, -44), (-1, .3, 0)), ((104, -3, -52), (1, .4, 0)), ((102, -3, -58), (-1, .3, .2))], floor=[], min_distance=5)
     P.fight("ValveRoom", (80, -8, -80), (100, 7, -60), ["skitter*3", "spitter, skitter*2"], floor=[(83, -5.0, -63.4, 0, "spitter, host"), (89.5, -5.0, -62.4, 0, "spitter, host")], walls=[((90, 0, -71), (math.sin(a), .3, math.cos(a))) for a in (.5, 1.6, 2.7, 3.9, 5.2)], min_distance=5)
-    L.pickup("injector", 90.5, -4.95, -61.6, 1, name="ValveInjector", reach=False); L.pickup("rivets", 85, -4.95, -62.8, 12, name="ValveRivets", reach=False)
+    L.pickup("injector", 90.5, -4.95, -61.6, 1, name="ValveInjector", reach=False); L.pickup("rivets", 85, -4.95, -62.8, 24, name="ValveRivets", reach=False)
     # Pipes: a torn line blows across the blood. The bay beside it
     for i, (px, py, pz, yaw) in enumerate(((57.5, -4.4, -95.2, 180), (42.8, -4.4, -95.0, 200))):
         L.node("FeverSteam", (px, py, pz + 2.6), yaw, name=f"Jet{i}", size=[1.6, 1.8, 6.0], offset=i * 2.4)
@@ -199,7 +199,7 @@ def ride(P):
     walls = [(c, d(a, y)) for a, y in ((0, .3), (60, .4), (130, .3), (190, .35), (265, .4), (310, .3))]
     P.fight("BasinFight", (15, -8, -70), (43, 5, -45), ["host*2, skitter*3", "spitter*2, skitter*4", "host*2, stalker"], floor=floor, walls=walls, min_distance=6)
     P.fight("CanalRage", (15, -8, -70), (43, 5, -45), ["skitter*5, host"], floor=floor, walls=walls, trigger=2, min_distance=6)
-    for i, (px, py, pz, k, n) in enumerate(((23, -5.15, -48.8, "rivets", 14), (35, -5.15, -48.4, "shells", 6), (41, -4.75, -57, "injector", 1), (17.6, -5.1, -56, "rivets", 12))):
+    for i, (px, py, pz, k, n) in enumerate(((23, -5.15, -48.8, "rivets", 30), (35, -5.15, -48.4, "shells", 10), (41, -4.75, -57, "injector", 1), (17.6, -5.1, -56, "rivets", 36), (39.5, -5.0, -52, "rivets", 24))):
         L.pickup(k, px, py, pz, n, name=f"Basin{i}", reach=False)
 
 
@@ -223,9 +223,9 @@ def bore(P):
         x, y, z = at(q); L.node("FeverSteam", (x + off - 2.2, y + 1.2, z), yaw, name=f"BoreJet{i}", size=[1.7, 2.4, 5.4], offset=i * 1.9, blow=2.4, rest=2.8)
     for i, q in enumerate((58, 112, 160)):
         x, y, z = at(q); f = at(q + 1) - at(q - 1); L.node("FeverValve", (x, y + 2.6, z), math.degrees(math.atan2(f[0], f[2])), name=f"Closing{i}", radius=5.4, sick=False, start_open=True, speed=0.4)
-    for i, (q, off, k, n) in enumerate(((30, -2.8, "rivets", 16), (31, -3.1, "shells", 6), (76, 2.6, "injector", 1), (100, -2.4, "rivets", 12), (116, -2.6, "shells", 6), (139, 2.4, "rivets", 14), (164, -2.6, "injector", 1), (166, -2.4, "shells", 6))):
+    for i, (q, off, k, n) in enumerate(((30, -2.8, "rivets", 36), (31, -3.1, "shells", 8), (76, 2.6, "injector", 1), (54, 2.4, "rivets", 24), (100, -2.4, "rivets", 30), (116, -2.6, "shells", 8), (139, 2.4, "rivets", 30), (164, -2.6, "injector", 1), (166, -2.4, "shells", 8), (172, 2.4, "rivets", 30))):
         x, y, z = side(q, off); L.pickup(k, x, y + 0.05, z, n, name=f"Bore{i}", reach=False)
-    L.checkpoint("BoreSave", *at(64), 0, size=(8, 5, 4), restore_health=60); L.checkpoint("BoreSave2", *at(116), 0, size=(8, 5, 4), restore_health=60)
+    L.checkpoint("BoreSave", *at(64), 0, size=(8, 5, 4), restore_health=60); L.checkpoint("BoreSave2", *at(116), 0, size=(8, 5, 4), restore_health=100)
     L.secret("Memo", (11, -4, -121), (19, 2, -113), "Thanked for Their Patience", reach=False); L.log("LogMemo", 15.0, -1.36, -117.0, "Halden Deep staff bulletin, not for circulation", TEXT["memo"], reach=False); L.pickup("amber", 15.8, -1.36, -117.8, 3, name="MemoAmber", reach=False)
     # The way the wardens know: only a living escort opens it
     L.node("FeverValve", (-11.5, -4.6, -206), math.degrees(math.atan2(-7, -4)), name="KinWay", radius=2.5, flag="l4_side"); L.pickup("injector", -19.6, -5.35, -217, 1, name="KinInjector", reach=False); L.pickup("amber", -20.4, -5.3, -219, 3, name="KinAmber", reach=False); L.pickup("rivets", -19, -5.2, -222, 20, name="KinRivets", reach=False)

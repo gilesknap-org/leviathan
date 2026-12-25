@@ -88,8 +88,10 @@ Each healed cut saves the game at the last checkpoint, and how the two flowers s
 
 All with `run.sh headless --fixed-fps 60 --script res://levels/garden/playtest.gd -- <words>`, one at a time.
 
+- `run.sh headless --fixed-fps 60 --script res://levels/garden/test/calm.gd --` is the proof that it can be played: started by the game itself, keys and mouse movements only, a player who can die. The script never
+  moves or turns the player, uses anything or sets a flag; it stops at the first BLOCK, and tells every flag, save, hop and climb. `more=1` adds the three secrets, a fall into the hollow and the way back up.
 - `walk`: from the start to the exit with real key presses: turning the flowers, standing on a cushion, playing the duet's flowers on its own floor and walking out again, stepping on to the strider, the last
-  fight, the thin wall. The player is invulnerable. `from=6` starts at a later step, `to=4` stops after one.
+  fight, the thin wall. The player is invulnerable and turned by the script. `from=6` starts at a later step, `to=4` stops after one.
 - `walk reload=1`: the same, but at every checkpoint the level is thrown away and opened from the save file, and what matters must be as it was: cuts, dishes, ring, strider's end, duet, fight, objective, the
   player on the mark and Biscuit beside them.
 - `walk alone=1 from=4 to=4`: the water with no Biscuit in the level.

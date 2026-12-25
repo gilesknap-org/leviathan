@@ -14,6 +14,7 @@ const HERE := "res://levels/l4_fever/"
 var is_open := false
 var _use: Interactable
 var _petals: ShaderMaterial
+var _dry := 4.0
 var _light: OmniLight3D
 var _open := 0.0
 var _burn := 0.0
@@ -105,8 +106,27 @@ func burn() -> void:
 func _after() -> void:
 	set_process(true)
 
+## A feeder out of reach takes a round. Somebody without any would be here for ever, so she coughs up some she has swallowed.
+func _cough(delta: float) -> void:
+	_dry -= delta
+	if _dry > 0.0 or not Game.level or not Game.level.player or Game.in_combat():
+		return
+	_dry = 4.0
+	var p: Player = Game.level.player
+	var load_ := Game.loadout
+	if left() == 0 or not p.alive or p.global_position.distance_to(global_position) > 16.0 or absf(p.global_position.y - global_position.y) > 5.0:
+		return
+	if p.arsenal.loaded(&"rivet_gun") + p.arsenal.loaded(&"breacher") + int(load_.reserve.get("rivets", 0)) + int(load_.reserve.get("shells", 0)) > 0:
+		return
+	_dry = 20.0
+	var way := (p.global_position - global_position) * Vector3(1, 0, 1)
+	Pickup.drop(get_parent(), global_position + way.normalized() * minf(way.length() * 0.6, 2.4) + Vector3.UP * 1.2, &"rivets", 14)
+	Sfx.play(&"sac_burst", global_position)
+
 func _process(delta: float) -> void:
 	var burnt_out: bool = Game.flag(flag) == true
+	if not burnt_out and not is_open:
+		_cough(delta)
 	_open = move_toward(_open, 1.0 if is_open or burnt_out else 0.0, delta * 0.7)
 	_burn = move_toward(_burn, 1.0 if burnt_out else 0.0, delta * 0.35)
 	_petals.set_shader_parameter(&"open", _open)

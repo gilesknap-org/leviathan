@@ -105,7 +105,7 @@ def timber(L):
     fight(L, "FightStalker", (-61, 5, 23), (-36, 8.4, 38), (), [], [("stalker", -50, 5.4, 26.5, 180, dict(patrol="@StalkerWalk"))])
     fight(L, "FightTimberOut", (-39.6, 5.4, 33.6), (-36.4, 8, 37.6), ["skitter*3"], [(-50, 5.4, 30, -90), (-49.4, 5.9, 20, 180), (-60, 5.4, 25, -90)], trigger=1, start_flag="l2_fuse_timber")
     L.node("Ladder", (-47.0, 0, 27.5), -90, name="LadderUp", size=(1.0, 5.6, 0.7))
-    L.pickup("key", -37.8, 6.18, 36.9, None, name="FuseTimber", item="fuse_timber", title="Fuse", flag_on_take="l2_fuse_timber")
+    L.pickup("key", -37.0, 6.39, 36.85, None, name="FuseTimber", item="fuse_timber", title="Fuse", flag_on_take="l2_fuse_timber")
     L.pickup("weapon", -44.6, 6.5, 15.2, None, name="GrappleTimber", item="grapple", direct_on_take="d2_grapple")
     for i, (x, z, y, yaw) in enumerate(((-45, 34.75, 0, 0), (-48.75, 42, 0, 90), (-51.2, 32.4, 0, 90), (-56, 37.25, 0, 0), (-44, 26.2, 5.4, 0), (-56, 23.8, 5.4, 0))):
         prop(L, f"Prop{i}", x, z, y, 2.6 if y == 0 else 2.4, yaw)
@@ -135,8 +135,8 @@ def sump(L):
     L.checkpoint("CheckPump", 18, -8.8, 82.4, yaw=180, size=(4, 4, 3), restore_health=80)
     L.node("TriggerVolume", (16, -7, 84.6), name="PumpWatch", size=(9, 3.5, 5))
     pump_scene(L)
-    L.pickup("key", 12.0, -7.95, 80.9, None, name="FuseSump", item="fuse_sump", title="Fuse", flag_on_take="l2_fuse_sump")
-    L.pickup("weapon", 3.6, -8.36, 21.0, None, name="GrappleSump", item="grapple", direct_on_take="d2_grapple")
+    L.pickup("key", 12.0, -7.36, 81.0, None, name="FuseSump", item="fuse_sump", title="Fuse", flag_on_take="l2_fuse_sump")
+    L.pickup("weapon", 3.5, -8.74, 20.95, None, name="GrappleSump", item="grapple", direct_on_take="d2_grapple")
     L.log("LogPump", 17.6, -8.0, 84.6, title="Pump Four, service tag", text="Stripped for seals. Seals on order.\n\nH. Orme\n\nBelow, in pencil: STILL on order.\nBelow that, in another hand: eleven years, Harold.")
     L.log("LogDunmore02", -7.85, -8.45, 58.0, recording="dunmore_02"); L.log("LogIri04", 28.4, -8.95, 90.4, recording="iri_04")
     L.log("LogOrme", 22.4, -7.85, 81.0, title="H. Orme, to the Director", text="Pump Four has not turned since I took it apart. One to Three whine. They do not thump.\n\nNext time somebody asks, give them this sheet.\n\nIt will be the tide in the lower cisterns. I have not been to look. The brine is up to my waist and it is warm.")
@@ -175,7 +175,7 @@ def finale(L):
         L.node("SkipSwing", (0, F + 9.5, z), name="Swing" + name, load_mesh="Skip" + name, side=1.0 if name == "North" else -1.0)
     for i, phi in enumerate((45, 135, -45, -135)):
         L.node("GrapplePoint", at(phi, 13.6, F + 8.6), name=f"HookArena{i}")
-    for k, phi, r, y, n in (("shells", 58, 13.0, 1.22, 8), ("shells", -62, 12.6, 1.22, 8), ("rivets", 20, 15.8, 0, 27), ("rivets", -28, 15.6, 0, 27), ("injector", 96, 14.6, 4.42, 1), ("injector", -96, 14.6, 4.42, 1), ("rivets", 74, 14.8, 4.42, 21), ("rivets", -74, 14.8, 4.42, 21), ("shells", 160, 15.6, 0, 8), ("amber", 176, 23, 0, 2)):
+    for k, phi, r, y, n in (("shells", 58, 13.0, 1.22, 8), ("shells", -62, 12.6, 1.22, 8), ("rivets", 26.4, 15.5, 0, 27), ("rivets", -28, 15.6, 0, 27), ("injector", 96, 14.6, 4.42, 1), ("injector", -96, 14.6, 4.42, 1), ("rivets", 74, 14.8, 4.42, 21), ("rivets", -74, 14.8, 4.42, 21), ("shells", 160, 15.6, 0, 8), ("amber", 176, 23, 0, 2)):
         q = at(phi, r, F + y); L.pickup(k, *q, n)
     L.node("Cutscene", (0, 0, 0), name="SceneForeman", id="cs_foreman", children=[
         dict(name="Dark", **shot((0.6, F + 1.5, -8.6), (0, F + 1.8, -20), hold=2.6, cut=True, fov=50.0)),

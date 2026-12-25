@@ -109,6 +109,9 @@ Entering a new place is quiet: silence or calm music, no attackers in view for t
 `test/walk.gd` tries each way with swimming, tides and the grapple; `test/run.gd` has a bot play from the wreck to the exit by the
 choir with keys and mouse (`calm=1` cannot be hurt; `from=`, `to=`, `skill=`, `seed=`).
 
+`test/hands.gd way=choir|stair|threads calm=1` goes from the wreck to the exit with keys and mouse only: it never moves the player, sets a flag or a tide, and ends with BLOCK
+where it cannot go on. It logs every place it was held up (STICK) and every climb. `way=perches` and `way=sides` try the rings past the terrace, the low door and the lance shelf.
+
 ## Secrets, easiest first
 
 1. **Above high water**: a hollow in the bell wall you can only float up to at high tide, or grapple to.

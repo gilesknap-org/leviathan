@@ -83,10 +83,14 @@ func _physics_process(delta: float) -> void:
 	if StringName(kind) not in AUTO or _refused > 0.0:
 		return
 	for player: Player in get_tree().get_nodes_in_group(&"player"):
-		if player.alive and global_position.distance_to(player.global_position + Vector3.UP * 0.4) < 1.15:
+		if player.alive and within(global_position, player.global_position):
 			if not take(player) or left > 0:
 				_refused = 1.0
 				_say_full()
+
+## Near enough to be picked up in passing: from the shins to the chest, so that a shelf will do as well as the floor.
+static func within(at: Vector3, feet: Vector3) -> bool:
+	return at.distance_to(Geometry3D.get_closest_point_to_segment(at, feet + Vector3.UP * 0.4, feet + Vector3.UP * 1.4)) < 1.15
 
 func _say_full() -> void:
 	var now := Time.get_ticks_msec() * 0.001
