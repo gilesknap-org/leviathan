@@ -11,7 +11,7 @@ const GIFT := Vector2(0.38, -9.62)
 const AFTER := Vector2(0.3, -8.3)
 ## The grown ones graze either side of the path; the young one ends beside the first.
 const HERD: Array[Vector2] = [Vector2(2.3, -19.1), Vector2(-2.9, -19.8)]
-const BESIDE := Vector2(0.6, -17.8)
+const BESIDE := Vector2(0.85, -17.8)
 
 var _young: Node3D
 var _stone: MeshInstance3D
