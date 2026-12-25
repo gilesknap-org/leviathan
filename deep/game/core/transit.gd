@@ -28,7 +28,9 @@ func open(time: float) -> void:
 	_cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 func load_scene(path: String) -> PackedScene:
-	if ResourceLoader.load_threaded_request(path, "", true) != OK:
+	# One loading thread, not several: with several, two of them could load the same rock at once, and Godot crashed.
+	# Without a screen there is nothing to keep moving, so it loads in one go.
+	if DisplayServer.get_name() == "headless" or ResourceLoader.load_threaded_request(path) != OK:
 		return load(path)
 	var progress := []
 	while ResourceLoader.load_threaded_get_status(path, progress) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:

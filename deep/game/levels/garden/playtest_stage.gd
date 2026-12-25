@@ -7,8 +7,9 @@ const SCENE := "res://levels/garden/garden.tscn"
 const ROUTE := [
 	["the edge", Vector3(0, 0, -14), ""],
 	["the lip", Vector3(-3, 0.6, -44), ""],
-	["cut of light", Vector3(30.0, -5.7, -60.6), "use MendLight"],
-	["cut of water", Vector3(30.6, -5.7, -75.4), "use MendWater"],
+	["the first flower", Vector3(27.4, -5.7, -58.2), "turn DishA 1"],
+	["the second flower", Vector3(28.4, -5.7, -64.2), "turn DishB 2 garden_light"],
+	["the cushion", Vector3(28.2, -5.7, -72.2), "stand garden_water"],
 	["the duet's door", Vector3(-34.0, -6, -74), "puzzle"],
 	["the gate", Vector3(0, -6, -100), "wait gate"],
 	["the near shelf", Vector3(0, -4, -134), ""],
@@ -101,7 +102,7 @@ func walk() -> void:
 	for i in ROUTE.size():
 		var r: Array = ROUTE[i]
 		if i < first:
-			for f: Array in [["use MendLight", &"garden_light"], ["use MendWater", &"garden_water"], ["puzzle", &"puzzle_duet"]]:
+			for f: Array in [["turn DishB 2 garden_light", &"garden_light"], ["stand garden_water", &"garden_water"], ["puzzle", &"puzzle_duet"]]:
 				if r[2] == f[0]:
 					Game.set_flag(f[1])
 			continue
@@ -134,6 +135,38 @@ func _do(r: Array) -> void:
 		print("       used %s by hand: %s (%.1f m away)" % [it.name, it.spent and not before, d.length()])
 		if not it.spent:
 			it.use(p)
+	elif what.begins_with("turn "):
+		var words := what.split(" ")
+		var it: GardenDish = level.find_child(words[1], true, false)
+		bot.active = false
+		bot.release_all()
+		for n in int(words[2]):
+			var was := it.value
+			var d := it.use_point() - p.eye_position()
+			p.view.set_facing(atan2(-d.x, -d.z), asin(d.normalized().y))
+			await step(6)
+			key("use", true)
+			await step(4)
+			key("use", false)
+			await step(50)
+			print("       turned %s by hand: %s (%.1f m away)" % [it.name, it.value != was, d.length()])
+		await step(120)
+		if words.size() > 3:
+			print("       %s mended by its light: %s" % [words[3], Game.flag(StringName(words[3]))])
+			Game.set_flag(StringName(words[3]))
+	elif what.begins_with("stand "):
+		bot.active = false
+		bot.release_all()
+		var flag := StringName(what.substr(6))
+		var began := clock
+		while clock - began < 25.0 and not Game.flag(flag):
+			await step()
+		print("       %s: %s after %.0f s on the cushion, Biscuit %.1f m from the other" % [flag, Game.flag(flag), clock - began, level.biscuit.global_position.distance_to(level.mending.pads[1].global_position)])
+		if not Game.flag(flag):               # alone: run across while the first is still down
+			await _go("the other cushion", level.mending.pads[1].global_position, 8.0)
+			await step(240)
+			print("       alone, across to the other: %s" % Game.flag(flag))
+			Game.set_flag(flag)
 	elif what == "puzzle":
 		Game.set_flag(&"puzzle_duet")          # the room is another helper's; only its door is tested here
 	elif what == "wait gate":

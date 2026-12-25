@@ -28,10 +28,10 @@ def way(name, title, sub, bg, seed, w=768, h=256):
 
 
 way("s_deeper", "DEEPER TOGETHER", "HALDEN DEEP MINING  \u00b7  DEPOSIT FOUR", TEAL, 3, 1536, 288)
-way("s_feed1", "FEED LINE 1", "SEPARATOR", RED, 4); way("s_feed2", "FEED LINE 2", "THE WET SIDE", RED, 5); way("s_feed3", "FEED LINE 3", "THE TOP", RED, 6)
+way("s_feed1", "FEED LINE 1", "SEPARATOR", RED, 4); way("s_feed2", "FEED LINE 2", "THE AURICLE", RED, 5); way("s_feed3", "FEED LINE 3", "THE CROWN", RED, 6)
 notice("s_lookout", "VIEWING PLATFORM", ["Please do not wave.", "It does not wave back.", "Rail out of order"], seed=7)
-notice("s_auto", "FULLY AUTOMATIC", ["This drill needs nobody.", "Thank you for", "your interest."], bar=ORANGE, seed=8)
+notice("s_auto", "FULLY AUTOMATIC", ["This drill needs nobody.", "We appreciate", "your interest."], bar=ORANGE, seed=8)
 notice("s_hands", "KEEP CLEAR", ["Loader starts", "without warning.", "So does everything else."], bar=RED, seed=9)
 notice("s_noise", "QUIET, PLEASE", ["Hearing protection", "is provided by the", "thing in the middle."], bar=TEAL, seed=10)
 notice("s_lost", "LOST PROPERTY", ["Hats 41, gloves 77,", "left boots 12.", "People: see front desk"], bar=MUSTARD, seed=11)
-notice("s_valves", "FEED VALVES", ["1 Separator, down", "2 Wet side, west", "3 The top, up"], bar=RED, seed=12)
+notice("s_valves", "FEED VALVES", ["1 Separator, down", "2 Auricle, west", "3 Crown, up"], bar=RED, seed=12)

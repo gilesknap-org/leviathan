@@ -64,7 +64,7 @@ func _engine() -> void:
 	# Out in the sun
 	await open(ENGINE, feeds.merged({l5_brood_dead = true, l5_pulled = true, l5_answered = true, l5_out = true}), "Play/SunOut")
 	check(not place.get(&"escape").running, "the sea comes up again under a player who is already out")
-	check(Game.objective == "Down to the Nellie", "objective after a reload in the sun: " + Game.objective)
+	check(Game.objective == "Take the rope down to the Nellie", "objective after a reload in the sun: " + Game.objective)
 	await close()
 	# The slab goes up without anyone on it
 	await open(ENGINE, feeds.merged({l5_brood_dead = true, l5_answered = true}), "Play/HallOut")

@@ -34,6 +34,7 @@ window/stretch/aspect="expand"
 3d_physics/layer_5="interactable"
 3d_physics/layer_6="trigger"
 3d_physics/layer_7="debris"
+3d_physics/layer_8="sleeper"
 
 [physics]
 

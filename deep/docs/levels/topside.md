@@ -52,13 +52,13 @@ the light is in group `sun`. The level reacts to flag `puzzle_lens` alone: beams
 
 **Zones:** Topside. The Beach Camp. Station Nine. The Lighthouse. The First Houses. Kite Hill. Relief Bore 1. The Blowhole.
 
-**Objectives:** Follow the smoke. / Take the rope by the fire. / Turn the lighthouse lens to the sun. Stop the west hill drill. / Turn the lighthouse lens to the sun. / Stop the drill on the west hill. / Follow the cries below the crater. /
+**Objectives:** Follow the smoke. / Take the rope by the fire. / Turn the lighthouse lens towards the sun. Stop the west hill drill. / Turn the lighthouse lens towards the sun. / Stop the drill on the west hill. / Follow the cries below the crater. /
 Lift the mast. / Go down the blowhole as she breathes in.
 
 **Notices** (off to the side; the objective stays): She moved. Haul again when the water rises (1 of 3; 2 of 3). / The Nellie is afloat.
 
-**Prompts:** Talk to Olwen (Kit, Lamb, Dobbs, Anselm). / Haul on the winch line. / Wait for the water to rise. / Fly Kit's kite. / Peg the string down. / Turn the lens to the sun. / Draw the drill out of her. / Clear the drill site first. /
-Lift the mast. / Stop the west hill drill and turn the lighthouse lens. / Stop the drill on the west hill. / Turn the lighthouse lens to the sun. / Fetch the rope by the campfire. / Follow the cries to the fallen mast. / Wait for her to breathe in. / Climb down the rope. / Stroke Biscuit.
+**Prompts:** Talk to Olwen (Kit, Lamb, Dobbs, Anselm). / Haul on the winch line. / Wait for the water to rise. / Fly Kit's kite. / Peg the string down. / Turn the lens towards the sun. / Draw the drill out of her. / Clear the drill site first. /
+Lift the mast. / Stop the west hill drill and turn the lighthouse lens. / Stop the drill on the west hill. / Turn the lighthouse lens towards the sun. / Fetch the rope by the campfire. / Follow the cries to the fallen mast. / Wait for her to breathe in. / Climb down the rope. / Stroke Biscuit.
 
 **Things:** Rope. (The game writes "Take rope".) On the back of Kit's photograph: Our island. K.
 

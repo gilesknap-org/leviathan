@@ -85,7 +85,7 @@ def gardens(L):
     for a0, a1, y0, y1, w in ((228, 114, -1, 10.5, 5.2), (112, -14, 10.5, 10.5, 4.8), (-14, -92, 10.5, 18, 4.6), (-108, -171, 18.6, 26, 4.6), (-172, -276, 26, 26, 5.0)):
         L.arc((x, z), 12.9 if y0 < 18.5 else 11.6, a0, a1, y0, y1, width=w, thick=1.7)
     # Its foot is at the far side of the way in, so there is a way up on to it from the middle of the floor as well
-    L.shelf(ring_at((x, z), 6.8, 206, -1.25), ring_at((x, z), 11.8, 206, 1.25), 4.6, 1.8)
+    L.shelf(ring_at((x, z), 5.4, 206, -1.3), ring_at((x, z), 11.0, 206, 1.3), 4.6, 1.8)
     # Out at the top, and the slide back to the hall
     L.duct([(-52, 26, 7), (-46, 25.2, 14), (-38, 20.1, 21), (-31, 14.9, 20.6), (-22.5, 9.5, 18.4)], radius=2.1, ring=0.06)
     # Hidden cell behind the garden's west wall

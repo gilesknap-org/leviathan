@@ -44,19 +44,19 @@ uniform float healed = 0.0;
 float near(vec3 p, vec3 c, float r) { return smoothstep(r + 5.0, r - 3.0, distance(p, c)); }
 
 // tint of rock and skin, colour and strength of the light in the veins
-void region(vec3 p, out vec3 stone, out vec3 skin, out vec3 glow, out float energy, out float pattern, out float blood) {
+void region(vec3 p, out vec3 stone, out vec3 skin, out vec3 glow, out float energy, out float pattern, out float blood, out float vault) {
 	blood = mix(0.42, 0.72, healed);
 	stone = mix(vec3(0.52, 0.46, 0.50), vec3(0.72, 0.56, 0.54), healed); skin = mix(vec3(0.46, 0.30, 0.37), vec3(0.95, 0.60, 0.58), healed);
 	glow = mix(vec3(1.0, 0.16, 0.06), vec3(1.0, 0.42, 0.32), healed); energy = mix(0.07, 0.30, healed) * life; pattern = 0.0;
 	float g = max(near(p, vec3(22.0, 58.0, -84.0), 27.0), smoothstep(53.0, 58.0, p.z));
 	stone = mix(stone, vec3(0.70, 0.86, 0.80), g); skin = mix(skin, vec3(1.0, 0.74, 0.66), g); glow = mix(glow, vec3(0.20, 0.95, 0.72), g); energy = mix(energy, 0.26, g); pattern = max(pattern, g);
 	float h = near(p, vec3(-26.0, 76.0, -125.0), 30.0) * (1.0 - g);
-	stone = mix(stone, vec3(1.0, 0.86, 0.80), h); skin = mix(skin, vec3(1.05, 0.84, 0.76), h); glow = mix(glow, vec3(1.0, 0.62, 0.50), h); energy = mix(energy, 0.09, h); pattern = max(pattern, h * 0.5);
+	vault = h; stone = mix(stone, vec3(0.62, 0.52, 0.60), h); skin = mix(skin, mix(vec3(0.42, 0.30, 0.42), vec3(0.86, 0.66, 0.62), smoothstep(62.0, 100.0, p.y)), h); glow = mix(glow, vec3(1.0, 0.66, 0.34), h); energy = mix(energy, 0.06, h); pattern = max(pattern, h * 0.4);
 	float b = near(p, vec3(-78.0, 100.0, -132.0), 24.0) * (1.0 - h);
 	stone = mix(stone, vec3(0.55, 0.92, 1.0), b); skin = mix(skin, vec3(0.50, 0.85, 0.95), b); glow = mix(glow, vec3(0.10, 0.75, 1.0), b); energy = mix(energy, 0.30, b); pattern = max(pattern, b * 0.7);
 	float w = smoothstep(108.0, 116.0, p.y) * smoothstep(-150.0, -156.0, p.z);
 	stone = mix(stone, vec3(1.05, 0.78, 0.60), w); skin = mix(skin, vec3(1.25, 0.90, 0.76), w); glow = mix(glow, vec3(1.0, 0.55, 0.22), w); energy = mix(energy, 0.10, w);
-	blood = mix(mix(blood, 0.9, max(g, max(b, w))), 0.45, h);
+	blood = mix(mix(blood, 0.9, max(g, max(b, w))), 0.18, h);
 }
 varying vec3 wpos;
 varying vec3 wnormal;
@@ -81,7 +81,7 @@ void fragment() {
 	float flesh = clamp(mask.g + flesh_bias, 0.0, 1.0);
 	float ground = smoothstep(0.55, 0.82, n.y + (mid.x - 0.5) * 0.35);
 
-	vec3 stone, skin, glow; float energy, pattern, blood; region(wpos, stone, skin, glow, energy, pattern, blood);
+	vec3 stone, skin, glow; float energy, pattern, blood, vault; region(wpos, stone, skin, glow, energy, pattern, blood, vault);
 	float grass = smoothstep(156.0, 160.0, wpos.y) * smoothstep(0.55, 0.85, n.y + (mid.y - 0.5) * 0.5);
 	vec3 albedo = vec3(0.0); vec3 wn = n; vec2 rh = vec2(0.8, 0.5);
 	if (ground < 0.98) {
@@ -142,7 +142,14 @@ void fragment() {
 		wn = normalize(mix(wn, fn, t));
 		rough = mix(rough, mix(frh.x, 0.12, wet * 0.7), t);
 		SSS_STRENGTH = 0.55 * t;
-		emit += glow * energy * t * frh.y * frh.y * (0.35 + 0.90 * pulse) * mix(1.0, 0.25 + 1.3 * smoothstep(0.42, 0.66, macro.y), pattern);
+		emit += glow * energy * t * frh.y * frh.y * (0.35 + 0.90 * pulse) * mix(1.0, 0.06 + 1.6 * smoothstep(0.50, 0.70, macro.y), pattern);
+		// The great hall: light climbs its walls from floor to crown, as the blood would
+		if (vault > 0.01) {
+			float round_ = atan(wpos.z + 128.0, wpos.x + 28.0) / 6.2832;
+			float flute = pow(1.0 - abs(texture(noise, vec2(round_ * 3.0 + (macro.x - 0.5) * 0.10, wpos.y * 0.004)).x * 2.0 - 1.0), 16.0);
+			float climb = 0.10 + pow(0.5 + 0.5 * sin(wpos.y * 0.20 - TIME * 0.9 + texture(noise, vec2(round_ * 2.0, 0.3)).y * 9.0), 4.0);
+			emit += mix(vec3(1.0, 0.58, 0.24), vec3(0.85, 0.42, 0.80), smoothstep(0.4, 0.6, macro.w)) * flute * climb * vault * t * (0.5 + 0.5 * frh.y) * 1.1 * smoothstep(0.75, 0.35, abs(n.y));
+		}
 		// Well places are patterned: rings and spots that light one after another
 		if (pattern > 0.0) {
 			float cell = smoothstep(0.60, 0.74, sample_noise(noise, pl, 0.24).z) * smoothstep(0.35, 0.8, frh.y);

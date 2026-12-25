@@ -97,6 +97,22 @@ def vein(L):
 def crown(L):
     L.set(crew.winch, -5.4, 40, -2.2, -90); L.set(crew.spares, 9.2, 40, -8.2, 105); L.set(sets.tea_break, -4.2, 40, -8.8, 150); L.piece("barrel_teal", 9.2, 40, 1.6, 0); L.piece("gas_bottles", 9.6, 40, -1.2, 80); L.piece("cable_bundle", 6.2, 40, 6.6, 20); L.piece("cable_reel", -2.2, 40, 7.0, 10); L.piece("toolbox", 1.6, 40, 7.0, 170); L.decal("stain", -3.6, 40.05, -1, (2.4, 2)); L.decal("blood_pool", 6.4, 40.05, -8.6, (1.6, 1.4))
     L.piece("lamp_flood", 9.0, 40, 7.0, 220); L.piece("lamp_flood", -5.6, 40, 5.2, 130); L.piece("rope_ladder", 11.0, 40, -5.6, 75, collide=False)
+    # Worked on for months: bolted plates over the worn places, a striped ring round the well, hoses and cable run where they were wanted
+    m = Mesh(); rng = np.random.default_rng(31)
+    for i in range(28):
+        a = i * 2 * math.pi / 28; b = a + math.pi / 28; u = lambda t, r: np.array([1.3 + r * math.cos(t), 40.012, -3 + r * math.sin(t)])
+        m.beam("paint_yellow" if i % 2 else "steel_dark", u(a, 4.72), u(b + 0.11, 4.72), (0.34, 0.012), wear=0.7, grime=0.5)
+    for x, z, yaw, w, d in ((8.0, -9.6, 8, 2.2, 1.4), (7.6, 2.4, 96, 1.8, 1.2), (-4.6, 1.8, 84, 2.0, 1.2), (3.2, 6.6, 3, 2.4, 1.2), (-3.0, -10.4, -6, 1.9, 1.3), (8.8, -4.4, 88, 1.6, 1.2)):
+        m.box("floor_plate" if (x + z) > 4 else "rust", (w, 0.022, d), (x, 40.012, z), yaw, bevel=0.006, wear=0.8, grime=0.6)
+        for sx in (-1, 1):
+            for sz in (-1, 1): c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw)); q = (sx * (w / 2 - 0.1), sz * (d / 2 - 0.1)); m.lathe("steel", [(0.0, 0.02), (0.028, 0.02), (0.034, 0.0)], (x + q[0] * c + q[1] * s, 40.022, z - q[0] * s + q[1] * c), None, 6)
+    for mat, r, pts in (("rubber", 0.05, [(-5.4, -3.2), (-4.4, -6.4), (-1.6, -9.2), (3.0, -9.0), (6.8, -7.0), (8.6, -7.6)]), ("rubber", 0.05, [(-5.2, -3.0), (-4.1, -6.6), (-1.4, -9.5), (3.4, -9.3), (6.4, -6.4), (6.0, -3.6), (5.5, -2.6)]), ("cable_yellow", 0.022, [(9.0, 6.8), (7.4, 5.6), (3.6, 5.4), (0.2, 4.6), (-3.6, 4.6), (-5.2, 5.0)]), ("cable_red", 0.022, [(-2.4, 6.8), (-1.2, 5.6), (2.0, 5.9), (5.8, 5.0), (7.0, 4.4)]), ("cable_red", 0.022, [(9.2, 1.4), (7.9, -0.6), (7.6, -3.4), (8.3, -6.0), (9.0, -7.9)])):
+        m.tube(mat, smooth_path([np.array((x + rng.uniform(-.15, .15), 40.0 + r + 0.012, z + rng.uniform(-.15, .15))) for x, z in pts], 0.25), r, 7, grime=0.4)
+    # Chain falls and work lamps slung from the deck stays
+    for x, z, h in ((6.6, -7.2, 1.9), (-3.4, 3.0, 2.3), (6.9, 3.6, 2.1)):
+        m.rod("steel", (x, 40 + h, z), (x * 1.1, 54, z * 1.1), 0.014, 5); m.box("paint_orange", (0.2, 0.34, 0.2), (x, 40 + h, z), 20, bevel=0.03, wear=0.7); m.tube("steel", [(x, 39.85 + h, z), (x + 0.05, 39.72 + h, z), (x + 0.02, 39.62 + h, z), (x - 0.05, 39.64 + h, z)], 0.02, 6)
+    L.mesh(m, solid=False, name="CrownWork", far=60)
+    for x, z, s in ((6.8, 1.0, 2.0), (-4.0, -5.6, 1.6), (4.0, -10.6, 2.2), (0.6, 6.4, 1.4)): L.decal("stain", x, 40.05, z, (s, s * 0.8))
 
 
 def drill(L):

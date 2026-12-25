@@ -23,7 +23,7 @@ func _ready() -> void:
 				c.queue_free()
 		_build_drum()
 		_crank.name = "Crank"
-		_crank.verb = "Turn the lens to the sun"
+		_crank.verb = "Turn the lens towards the sun"
 		_crank.hold_time = 1.6
 		_crank.once = true
 		_crank.position = Vector3(0, -0.8, 1.75)

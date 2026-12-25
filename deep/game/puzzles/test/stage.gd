@@ -48,6 +48,7 @@ func _ready() -> void:
 		var day := TopsideLight.new()
 		add_child(day)
 		day._light(self)
+		day.set_process(false)
 		var to := Vector3(0.45, 0.84, 1.0).normalized()
 		day.sun.basis = Basis.looking_at(-to)
 		day.sun.light_energy = 2.8
