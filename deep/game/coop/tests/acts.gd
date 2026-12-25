@@ -133,11 +133,21 @@ func compare(name_: String) -> void:
 		theirs = await swap("%s%d" % [name_, turn], mine)
 		mine.erase("checkpoint")
 		theirs.erase("checkpoint")
-		if mine == theirs or theirs.is_empty():
+		if _alike(mine, theirs) or theirs.is_empty():
 			break
 		await wait(0.7 + Coop.link.round_trip)
 	for k: String in mine:
-		check(mine[k] == theirs.get(k), "both agree on %s%s" % [k, "" if mine[k] == theirs.get(k) else ": %s here, %s there" % [mine[k], theirs.get(k)]])
+		check(_alike(mine[k], theirs.get(k)), "both agree on %s%s" % [k, "" if _alike(mine[k], theirs.get(k)) else ": %s here, %s there" % [mine[k], theirs.get(k)]])
+
+## What is moving is looked at a moment apart, so lengths and angles may differ by a little.
+func _alike(a: Variant, b: Variant) -> bool:
+	if a is float and b is float:
+		return absf(a - b) < 0.15
+	if a is Array and b is Array:
+		return a.size() == b.size() and range(a.size()).all(func(i: int) -> bool: return _alike(a[i], b[i]))
+	if a is Dictionary and b is Dictionary:
+		return a.size() == b.size() and a.keys().all(func(k: Variant) -> bool: return b.has(k) and _alike(a[k], b[k]))
+	return typeof(a) == typeof(b) and a == b
 
 func settled() -> bool:
 	return await until(settled_now, 40.0)
@@ -958,10 +968,11 @@ func _bosses() -> void:
 	check(await until(func() -> bool: return Game.boss == null), "and its bar is gone")
 	await sit_through()
 
-## In the middle of a fight: every enemy is there for both, in one place, as badly hurt.
+## In the middle of a fight: every enemy is there for both, in one place, as badly hurt. The guest sees all a moment later, so
+## one that is just dropping in or being hit may differ once; twice running is wrong.
 func _same_foes(fight: String) -> void:
-	var worst := ""
-	for turn in 4:
+	var worst := {}
+	for turn in 5:
 		await meet("%s_foes%d" % [fight, turn])
 		var mine := {}
 		for id: int in Coop.foes.roll():
@@ -969,16 +980,22 @@ func _same_foes(fight: String) -> void:
 			if e:
 				mine[id] = [e.global_position, e.health / e.max_health]
 		var theirs := await swap("%s_foes%d" % [fight, turn], mine)
-		worst = ""
-		for id: int in mine:
-			if not theirs.has(id):
-				worst += " %d is only here" % id
+		var wrong := {}
+		for id: int in mine.keys() + theirs.keys():
+			if not theirs.has(id) or not mine.has(id):
+				wrong[id] = "%d is only %s" % [id, "here" if mine.has(id) else "there"]
 			elif mine[id][0].distance_to(theirs[id][0]) > 3.0 or absf(mine[id][1] - theirs[id][1]) > 0.15:
-				worst += " %d: %s here, %s there" % [id, mine[id], theirs[id]]
-		if not worst and mine.size() == theirs.size():
+				wrong[id] = "%d: %s here, %s there" % [id, mine[id], theirs[id]]
+		var again := {}
+		for id: int in wrong:
+			if worst.has(id) or turn == 0:
+				again[id] = wrong[id]
+		worst = wrong
+		if turn > 0 and again.is_empty() or wrong.is_empty():
+			worst = {}
 			break
 		await wait(0.4)
-	check(worst.is_empty(), "%s: every enemy is in the same place and as badly hurt for both%s" % [fight, worst])
+	check(worst.is_empty(), "%s: every enemy is in the same place and as badly hurt for both %s" % [fight, ", ".join(PackedStringArray(worst.values()))])
 
 ## Any scenes that are playing or about to: see impatient().
 func sit_through() -> void:

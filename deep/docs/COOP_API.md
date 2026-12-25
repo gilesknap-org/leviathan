@@ -100,5 +100,5 @@ Anything of your own with `take_hit(hit)`: make its first line `if Coop.relay(se
 `GODOT=~/tools/godot-4.7.2 deep/tools/run.sh headless --script res://coop/tests/pair.gd -- delay=40 loss=2` plays two real processes against each other.
 Add `only=doors,fight` for a part of it, `only=hostile` for a guest that sends rubbish, or `level=l2_workings` to work every switch, door and lift in a level of the game and compare.
 A `level=` run also climbs every ladder, plays the first three fights and the level's own boss, and should end in PASSED. It works for every level.
-`run.sh test coop` checks who may join and what is accepted. Import first when classes or assets are new.
+`run.sh test coop` checks who may join and what is accepted. Runs side by side on one machine do not see each other: `run.sh` gives each its own `COOP_FIND_PORT`. Import first when classes or assets are new.
 By hand, start the game twice: Two players, Host a game; then Join a game, address `127.0.0.1`.
