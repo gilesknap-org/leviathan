@@ -82,7 +82,7 @@ func film() -> void:
 		step.call(t)
 		await get_tree().process_frame
 		await RenderingServer.frame_post_draw
-		root.get_texture().get_image().save_jpg("%s/%s_%05.1f.jpg" % [opt.out, opt.view, t], 0.93)
+		root.get_texture().get_image().save_jpg("%s/%s_%06.2f.jpg" % [opt.out, opt.view, t], 0.93)
 		n += 1
 		print("SHOT %.1f slam %.2f boat %s" % [t, sea.slam(t), boat.transform.origin.snapped(Vector3.ONE * 0.1)])
 
@@ -98,11 +98,12 @@ func _bench(times: Array, step: Callable, storm: Node3D, island: Node3D, sea: No
 			for part: Node3D in [sea, storm, island]:
 				part.visible = not hide_.has(part)
 			var got: Array[float] = []
-			for i in 45:
-				step.call(t + i * 0.001)
-				await get_tree().process_frame
+			step.call(t)
+			await get_tree().process_frame
+			# Drawn and not shown: a hidden display shows so slowly that the card goes to sleep and every time comes out too long
+			for i in 60:
 				RenderingServer.force_draw(false, 0.011)
-				if i > 20:
+				if i > 35:
 					got.append(RenderingServer.viewport_get_measured_render_time_gpu(view))
 			got.sort()
 			line += "  %s %.2f" % ["all" if hide_.is_empty() else "without " + ",".join(hide_.map(func(p: Node) -> String: return p.get_script().get_global_name().trim_prefix("Landing"))), got[got.size() / 2]]

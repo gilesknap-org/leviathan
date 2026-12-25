@@ -31,7 +31,7 @@ void vertex() {
 	vec3 edge = abs(at - middle) / (box * 0.5);
 	float near = smoothstep(0.5, 1.8, d) * (1.0 - smoothstep(0.75, 1.0, max(edge.x, max(edge.y, edge.z))));
 	// What light it has: the sky's little, and whichever lamp it falls through
-	vec3 c = sky_glow(vec3(0.0, 0.4, -1.0)) * 1.1 + BOLT * flash * 0.055;
+	vec3 c = sky_glow(vec3(0.0, 0.4, -1.0)) * 1.1 + BOLT * flash * 0.11;
 	c += LANTERN * (in_search(at) * 1.5 + in_beam(at) * 0.20);
 	vec3 lamp = a - vec3(0.0, 3.75, -3.95);
 	c += vec3(1.0, 0.82, 0.58) * 0.24 / (0.4 + dot(lamp, lamp) * 0.55) * step(a.z, -3.5);

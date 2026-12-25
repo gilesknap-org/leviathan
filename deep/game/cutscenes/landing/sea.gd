@@ -5,14 +5,15 @@ class_name LandingSea extends Node3D
 const HERE := "res://cutscenes/landing/"
 const G := 9.81
 ## metres trough to crest, metres long, degrees off +Z, radians. The phases are chosen for the scene: on her course the Nellie
-## climbs at the start, goes over at 1.5 s, and lies nearly level from 35.7 to 37.5, when the island is lit.
+## climbs at the start, goes over at 1.6 s, and at 36 lies nearly level in a trough, with the next crest rising in front of the
+## lighthouse but not of the jetty's lamp.
 const SWELL: Array[Vector4] = [
-	Vector4(4.7, 92.0, 6.0, 4.72), Vector4(2.5, 73.0, -15.0, 1.56), Vector4(1.5, 50.0, 24.0, 2.64), Vector4(0.90, 34.0, -31.0, 3.62),
-	Vector4(0.50, 22.0, 38.0, 3.57), Vector4(0.32, 15.0, -9.0, 0.94), Vector4(0.18, 10.0, 58.0, 3.35)]
+	Vector4(6.3, 118.0, 6.0, 4.95), Vector4(2.8, 92.0, -15.0, 1.33), Vector4(1.3, 58.0, 24.0, 4.92), Vector4(0.70, 36.0, -31.0, 1.18),
+	Vector4(0.42, 22.0, 38.0, 3.68), Vector4(0.30, 15.0, -9.0, 5.26), Vector4(0.16, 10.0, 58.0, 4.62)]
 # These four are also in sea_waves.gdshaderinc
 const PEAK := 1.5
 const MEAN := 0.3674
-const LEE := Vector2(125.0, 330.0)
+const LEE := Vector2(95.0, 230.0)
 const CALM := 0.24
 ## Half the hull's width by height (rows, -1.6 to 3.0) and length (bow -7.3 to stern 7.45), a third of a metre to the unit.
 const HULL: Array[PackedFloat32Array] = [
@@ -136,7 +137,7 @@ func ride(x: float, z: float, yaw: float, t: float) -> Transform3D:
 			pitch += h * along / 180.0
 			roll += h * side / 28.9
 	# She is heavy: she answers less than the water asks, and rolls less than she climbs
-	var tilt := Basis.from_euler(Vector3(-atan(pitch) * 0.92, 0, atan(roll) * 0.7))
+	var tilt := Basis.from_euler(Vector3(-atan(pitch) * 0.88, 0, atan(roll) * 0.7))
 	return Transform3D(turn * tilt, Vector3(x, lift * 0.94, z))
 
 ## How hard the bow has just met the water, 0 to 1, as of the last at().

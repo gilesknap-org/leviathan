@@ -45,7 +45,7 @@ func build(scene: Node3D, boat: Node3D, beats: Dictionary) -> void:
 	var island := _island
 	var cable: float = beats.get(&"cable", 56.5)
 	_strokes = [[0.9, 0.34, -34.0, 0.16, 0.7, 2.6, -8.0], [8.9, 0.20, 62.0, 0.12, 0.6, 4.2, -14.0], [15.4, 0.30, -58.0, 0.15, 0.7, 3.4, -11.0],
-		[24.6, 0.16, 48.0, 0.10, 0.6, 5.0, -16.0], [island, 1.0, 58.0, 0.62, 1.7, 1.5, -3.0], [47.2, 0.26, -70.0, 0.15, 0.7, 3.0, -10.0],
+		[24.6, 0.16, 48.0, 0.10, 0.6, 5.0, -16.0], [island, 1.0, 13.0, 0.40, 1.7, 1.5, -3.0], [47.2, 0.26, -70.0, 0.15, 0.7, 3.0, -10.0],
 		[cable + 0.55, 0.62, 40.0, 0.30, 0.8, 0.7, 0.0], [cable + 2.1, 0.45, -30.0, 0.25, 0.7, 0.6, 0.0]]
 	_seas = [[1.15, 1.0, -0.3], [13.6, 0.55, 0.5], [27.2, 0.45, -0.6], [31.0, 0.5, 0.4], [BLIND - 0.42, 1.0, 0.0], [cable + 1.3, 0.8, 0.7]]
 	_make_air()
@@ -55,6 +55,7 @@ func build(scene: Node3D, boat: Node3D, beats: Dictionary) -> void:
 	_make_water()
 	_make_glass()
 	_make_lamps()
+	_soak()
 	if scene is Staging:
 		(scene as Staging).loop(&"amb_storm", boat, -9.0)
 
@@ -174,6 +175,7 @@ func _make_water() -> void:
 func _make_glass() -> void:
 	_glass = StormAir.material(HERE + "storm_glass.gdshader")
 	_glass.set_shader_parameter(&"foam_map", load(HERE + "sea_foam.webp"))
+	_glass.set_shader_parameter(&"noise", load(NOISE))
 	_glass.set_shader_parameter(&"reach", REACH)
 	_glass.set_shader_parameter(&"pace", PACE)
 	_glass.render_priority = 20
@@ -212,6 +214,15 @@ func _bulb(under: Node3D, color: Color, size: float, power: float) -> void:
 	_quiet(dot)
 	under.add_child(dot)
 
+## Her paint is wet and it is night: the inside of the bulwarks is white in the model and would pull the eye.
+func _soak() -> void:
+	var hull := _boat.find_child("hull", true, false) as MeshInstance3D
+	if hull and hull.mesh.surface_get_material(0) is BaseMaterial3D:
+		var wet := hull.mesh.surface_get_material(0).duplicate() as BaseMaterial3D
+		wet.albedo_color = Color(0.36, 0.40, 0.42)
+		wet.roughness = 0.45
+		hull.material_override = wet
+
 func _make_lamps() -> void:
 	for spec: Array in [["lamp_mast", "fff2d8"], ["lamp_port", "ff2a1c"], ["lamp_starboard", "2aff7a"], ["lamp_stern", "fff2d8"]]:
 		var at := _boat.find_child(spec[0], true, false) as Node3D
@@ -220,7 +231,7 @@ func _make_lamps() -> void:
 	# Two lamps under the roof's edge, on the foredeck and the rain in front of it
 	var fore := SpotLight3D.new()
 	fore.light_color = Color("ffdfae")
-	fore.light_energy = 0.75
+	fore.light_energy = 0.42
 	fore.spot_range = 9.0
 	fore.spot_angle = 62.0
 	fore.spot_attenuation = 1.1
@@ -239,6 +250,7 @@ func _make_lamps() -> void:
 	_on_boat.add_child(_search)
 	_bolt.light_color = Color(0.70, 0.82, 1.0)
 	_bolt.light_energy = 0.0
+	_bolt.light_specular = 0.04
 	_bolt.shadow_enabled = Quality.tier >= Quality.MEDIUM
 	_bolt.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	_bolt.directional_shadow_max_distance = 26.0
@@ -292,7 +304,7 @@ func at(t: float, boat: Transform3D) -> void:
 	StormAir.tell(&"flash", bright)
 	StormAir.tell(&"flash_dir", from)
 	# The rain draws aside for the island and shuts again
-	StormAir.tell(&"rain_far", lerpf(0.0044, 0.0017, smoothstep(_island - 0.8, _island, t) * (1.0 - smoothstep(_island + 1.6, _island + 4.5, t)) + 0.35 * smoothstep(_island + 7.0, _island + 11.0, t)))
+	StormAir.tell(&"rain_far", lerpf(0.0044, 0.0010, smoothstep(_island - 0.8, _island, t) * (1.0 - smoothstep(_island + 1.6, _island + 4.5, t)) + 0.35 * smoothstep(_island + 7.0, _island + 11.0, t)))
 	_bolt.visible = bright > 0.004 or t < 0.3
 	_bolt.light_energy = maxf(bright, 0.0001) * 1.5
 	_bolt.global_basis = Basis.looking_at(-(from + Vector3(0, 0.35, 0)).normalized())
@@ -315,6 +327,7 @@ func at(t: float, boat: Transform3D) -> void:
 			struck = lands
 	_glass.set_shader_parameter(&"drench", clampf(soaked * 1.25 - 0.25, 0.0, 1.0))
 	_glass.set_shader_parameter(&"drench_at", struck)
+	_glass.set_shader_parameter(&"hold", 0.62 if absf(struck - BLIND) < 0.2 else 0.10)
 	# Wipers
 	var lean := -REACH * cos(t * PACE)
 	for arm in _wipers:

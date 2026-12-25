@@ -6,9 +6,12 @@ render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabl
 uniform vec4 throws[4];                     // when, how hard, to which side (-1 to 1), a number of its own
 uniform mat4 from_boat;
 uniform sampler2D sheets : filter_linear_mipmap, repeat_disable;
+uniform sampler2D depth_map : hint_depth_texture, filter_nearest, repeat_disable;
 uniform vec3 fore_light = vec3(1.0, 0.82, 0.58);
 varying vec3 lit;
 varying float solid;
+varying float worn;
+varying float far;
 varying vec2 uv;
 varying flat float torn;
 
@@ -20,7 +23,7 @@ void vertex() {
 	float id = floor(VERTEX.x + 0.5); vec2 corner = VERTEX.yz * 2.0 - 1.0;
 	int which = int(mod(id, 4.0)); vec4 w = throws[which];
 	vec3 h = hash3(id * 2.13 + w.w * 7.0), g = hash3(id * 0.71 + 90.0 + w.w * 3.0);
-	bool drop = h.x > 0.17;
+	bool drop = h.x > 0.12;
 	float age = clock - w.x - h.y * 0.22, life = drop ? 1.5 : 1.25;
 	float hard = w.y;
 	float side = g.x < 0.5 + 0.35 * w.z ? 1.0 : -1.0;
@@ -36,7 +39,7 @@ void vertex() {
 	float gap = out_of_house(p);
 	float alpha = step(0.0, age) * smoothstep(life, life * 0.45, age) * smoothstep(0.0, 0.07, age) * step(0.01, hard);
 	alpha *= drop ? step(0.12, gap) * step(0.05, out_of_house(p2)) : smoothstep(size * 0.35, size * 0.95 + 0.1, gap);
-	alpha *= drop ? 0.8 : 0.62 * mix(0.6, 1.0, hard);
+	alpha *= drop ? 0.8 : 0.36 * mix(0.6, 1.0, hard);
 	vec3 wp = (from_boat * vec4(p, 1.0)).xyz, wq = (from_boat * vec4(p2, 1.0)).xyz;
 	vec3 to = CAMERA_POSITION_WORLD - wp; float d = length(to); vec3 up = normalize(wq - wp + 1e-5);
 	vec3 across = normalize(cross(up, to));
@@ -51,17 +54,24 @@ void vertex() {
 		placed = wp + (a2 * corner.x + u2 * corner.y * 1.15) * size;
 	}
 	if (alpha < 0.004) placed = CAMERA_POSITION_WORLD + INV_VIEW_MATRIX[2].xyz * 50.0;
-	vec3 c = sky_glow(vec3(0.0, 1.0, 0.0)) * 3.2 + sky_glow(vec3(0.0, 0.2, -1.0)) * 1.2 + BOLT * flash * 0.16;
+	vec3 c = sky_glow(vec3(0.0, 1.0, 0.0)) * 2.0 + sky_glow(vec3(0.0, 0.2, -1.0)) * 1.2 + BOLT * flash * 0.16;
 	c += LANTERN * (in_search(wp) * 1.3 + in_beam(wp) * 0.35);
 	vec3 lamp = p - vec3(0.0, 3.75, -3.95);
-	c += fore_light * 0.42 / (0.7 + dot(lamp, lamp) * 0.30);
+	c += fore_light * 0.14 / (0.7 + dot(lamp, lamp) * 0.30);
 	lit = c * vec3(0.86, 0.95, 1.0) * (0.75 + 0.5 * g.z);
+	worn = clamp(age / life, 0.0, 1.0); far = -(VIEW_MATRIX * vec4(placed, 1.0)).z;
 	solid = alpha; torn = drop ? 0.0 : 1.0;
 	uv = drop ? corner : vec2(corner.x, -corner.y) * 0.25 + 0.25 + 0.5 * vec2(step(0.5, h.z), step(0.5, g.y));
 	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(placed, 1.0);
 }
 void fragment() {
 	float a = torn > 0.5 ? texture(sheets, uv).r : (1.0 - uv.x * uv.x) * (1.0 - uv.y * uv.y);
-	ALBEDO = lit * (0.7 + 0.45 * a);
+	if (torn > 0.5) {
+		// The sheet wears through as it flies
+		a = clamp((a - 0.16 - 0.62 * worn) * 1.5, 0.0, 1.0);
+		vec4 b = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, texture(depth_map, SCREEN_UV).r, 1.0);
+		a *= smoothstep(0.0, 0.45, -b.z / b.w - far);
+	}
+	ALBEDO = lit * (0.22 + 0.85 * a * a);
 	ALPHA = clamp(a * solid, 0.0, 1.0);
 }

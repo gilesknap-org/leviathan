@@ -28,12 +28,12 @@ void fragment() {
 	vec3 world = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, v = (INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz;
 	vec2 run = deck + vec2(0.0, -clock * 1.6 * smoothstep(0.02, 0.15, deep));
 	float lace = texture(foam_map, run / 2.4).r, small = texture(foam_map, run / 0.9 + 0.3).r;
-	float white = smoothstep(0.75, 0.35, 1.0 - deep * 2.4) * smoothstep(0.25, 0.75, lace * 0.6 + small * 0.45);
+	float white = smoothstep(0.75, 0.35, 1.0 - deep * 2.4) * smoothstep(0.45, 0.95, lace * 0.6 + small * 0.45) * 0.8;
 	vec3 n = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz + vec3(lace - 0.5, 0.0, small - 0.5) * 0.35);
 	float f = 0.02 + 0.98 * pow(1.0 - max(dot(n, v), 0.0), 5.0);
 	vec3 above = sky_glow(vec3(0.0, 1.0, 0.0)) + BOLT * flash * 0.05;
 	EMISSION = mix(sky_glow(reflect(-v, n)) * f + above * vec3(0.06, 0.12, 0.12), vec3(0.75, 0.82, 0.84) * above * 1.3, white);
-	ALBEDO = mix(vec3(0.01, 0.02, 0.022), vec3(0.6, 0.66, 0.68), white);
+	ALBEDO = mix(vec3(0.01, 0.02, 0.022), vec3(0.20, 0.23, 0.24), white);
 	ROUGHNESS = mix(0.08, 0.7, white);
 	ALPHA = clamp(max(deep * 5.0, white) + 0.12, 0.0, 0.96);
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
