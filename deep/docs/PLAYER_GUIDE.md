@@ -34,7 +34,8 @@ Change most keys and buttons in **Settings > Buttons**. Look and Pause are fixed
 | Next weapon             | Wheel down             | D-pad left                       |
 | Previous weapon         | Wheel up               | Weapon wheel                     |
 | Choose a weapon         | 1, 2, 3, 4             | Weapon wheel                     |
-| Journal                 | J                      | View                             |
+| Map                     | M                      | View                             |
+| Journal                 | J                      | View, then left bumper           |
 | Pause                   | Esc                    | Menu                             |
 | Skip a scene            | Hold E                 | Hold X                           |
 
@@ -49,6 +50,8 @@ Changing layout resets your controller buttons.
 ## Staying alive
 
 - Lost? Use **Show objective** to see what to do and which way to go.
+- The map shows where you have been, with the names of the rooms. Red is you, orange is the objective, and the flag is your last save.
+  Look at other floors with R and F, or D-pad up and down.
 - Use an injector when you’re hurt. It takes a second to work, so don’t wait until the last moment.
 - Watch and listen for a warning, then dash clear.
 - Running and shooting are loud. Crouching is quiet.
