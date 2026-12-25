@@ -118,7 +118,7 @@ func _nearest_in_cone(eye: Vector3, ahead: Vector3, reach: float) -> Node3D:
 	var best: Node3D
 	var least := CONE
 	for e: Node3D in get_tree().get_nodes_in_group(&"enemy"):
-		if not e.targetable():
+		if not e.targetable() or not e.hostile_to_player():
 			continue
 		var to: Vector3 = e.aim_point() - eye
 		if to.length() > reach + e.aim_radius():
@@ -133,7 +133,7 @@ func _nearest_to(who: Node3D, taken: Array[Node3D]) -> Node3D:
 	var best: Node3D
 	var least := CHAIN_WET if who.is_wet() else CHAIN
 	for e: Node3D in get_tree().get_nodes_in_group(&"enemy"):
-		if e in taken or not e.targetable():
+		if e in taken or not e.targetable() or not e.hostile_to_player():
 			continue
 		var gap: float = who.global_position.distance_to(e.global_position)
 		if gap < least:

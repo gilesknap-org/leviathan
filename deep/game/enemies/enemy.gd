@@ -168,6 +168,9 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector3(0, velocity.y - GRAVITY * delta, 0)
 		move_and_slide()
 		return
+	if global_position.y < -500.0:
+		take_hit(Hit.make(99999.0, &"fall", null, global_position, Vector3.UP))
+		return
 	state_time += delta
 	_rest = maxf(_rest - delta, 0.0)
 	_flinch_wait = maxf(_flinch_wait - delta, 0.0)
@@ -206,6 +209,10 @@ func _to(next: State) -> void:
 		AttackTokens.release(self)
 	state = next
 	state_time = 0.0
+	# A barrel or a press can start the hunt without alert() ever being called.
+	if is_hunting():
+		wake()
+		_set_fighting(true)
 
 func is_hunting() -> bool:
 	return state in [State.HUNT, State.ATTACK, State.RECOVER, State.STAGGER, State.SPECIAL]
@@ -502,7 +509,7 @@ func _touches(a: Attack, node: Node3D) -> bool:
 
 func deal(node: Node3D, a: Attack) -> void:
 	var dir := (node.global_position - global_position).normalized()
-	var damage := a.damage * (Tuning.value(&"enemy_damage") if node is Player else 1.0)
+	var damage := a.damage * (_tune(&"enemy_damage") if node is Player else 1.0)
 	var hit := Hit.make(damage, a.kind, self, node.aim_point(), dir, a.force)
 	hit.stagger = a.damage * 1.5
 	node.take_hit(hit)

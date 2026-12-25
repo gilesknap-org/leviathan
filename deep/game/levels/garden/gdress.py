@@ -91,21 +91,22 @@ def ground(L, lo, hi, k=1.0, tall=1.0, far=34):
     s("fan_big", 0.014 * tall, up=(0.6, 1), scale=(0.7, 1.3), align=0.2, clear=2.4, edge=0.7, far=70)
     s("fern", 0.075, up=(0.6, 1), scale=(0.6, 1.4), align=0.4, cluster=0.5, clear=1.4, far=40)
     s("fern_big", 0.018 * tall, up=(0.7, 1), scale=(0.7, 1.3), align=0.2, clear=2.4, edge=0.4, far=60)
-    s("bloom_a", 0.050, up=(0.65, 1), scale=(0.6, 1.4), align=0.3, clear=1.6, far=50)
-    s("bloom_b", 0.018 * tall, up=(0.7, 1), scale=(0.6, 1.3), align=0.2, clear=2.6, far=75)
-    s("kelp", 0.011 * tall, up=(0.7, 1), scale=(0.45, 1.1), align=0.1, clear=2.0, cluster=0.5, edge=0.3, far=75)
+    s("bloom_a", 0.050, up=(0.65, 1), scale=(0.6, 1.4), align=0.3, clear=2.2, far=50)
+    s("bloom_b", 0.020 * tall, up=(0.7, 1), scale=(0.6, 1.3), align=0.2, clear=3.6, far=75)
+    s("kelp", 0.016 * tall, up=(0.7, 1), scale=(0.45, 1.1), align=0.1, clear=2.6, cluster=0.5, edge=0.3, far=75)
 
 
-def walls(L, lo, hi, k=1.0, far=60, long=1.0):
-    box = dict(lo=lo, hi=hi); s = lambda name, d, **kw: L.scatter(OWN + name, d * k, **box, **kw)
+def walls(L, lo, hi, k=1.0, far=60, long=1.0, high=99.0):
+    """high: above this the long hanging things may grow; under a lower roof they would hang in people's faces."""
+    box = dict(lo=lo, hi=hi); s = lambda name, d, **kw: L.scatter(OWN + name, d * k, **{**box, **kw}); top = dict(lo=(lo[0], high, lo[2])); mid = dict(lo=(lo[0], min(high - 3.0, 90.0), lo[2]))
     s("plate", 0.045, up=(-0.3, 0.45), scale=(0.6, 1.9), align=1.0, sink=0.05, clear=0.0, cluster=0.45, far=far)
     s("beads", 0.12, up=(-0.8, 0.3), scale=(0.8, 2.2), align=1.0, clear=0.0, cluster=0.62, far=26)
     s("fan", 0.02, up=(-0.2, 0.5), scale=(0.7, 1.7), align=0.8, clear=0.0, cluster=0.5, far=far)
     s("bloom_a", 0.022, up=(-0.3, 0.5), scale=(0.6, 1.6), align=0.75, clear=0.0, cluster=0.5, far=far)
     s("threads", 0.030, up=(-1, -0.6), scale=(0.6, 1.3), align=1.0, clear=0.0, far=far)
-    s("threads_long", 0.012 * long, up=(-1, -0.7), scale=(0.7, 1.4), align=1.0, clear=0.0, far=far + 30)
-    s("lanterns", 0.012, up=(-1, -0.55), scale=(0.7, 1.3), align=1.0, clear=0.0, far=far + 20)
-    s("lanterns_big", 0.0035 * long, up=(-1, -0.7), scale=(0.7, 1.3), align=1.0, clear=0.0, far=far + 50)
+    s("threads_long", 0.012 * long, **top, up=(-1, -0.7), scale=(0.7, 1.4), align=1.0, clear=0.0, far=far + 30)
+    s("lanterns", 0.012, **mid, up=(-1, -0.55), scale=(0.7, 1.3), align=1.0, clear=0.0, far=far + 20)
+    s("lanterns_big", 0.0035 * long, **top, up=(-1, -0.7), scale=(0.7, 1.3), align=1.0, clear=0.0, far=far + 50)
 
 
 def tear(L, W):
@@ -123,7 +124,7 @@ def tear(L, W):
 
 
 def edge(L, W):
-    ground(L, (-30, -1.5, -27), (18, 3, -0.5), 1.15); walls(L, (-30, 0.5, -27), (18, 15, 1), 1.4)
+    ground(L, (-30, -1.5, -27), (18, 3, -0.5), 1.15); walls(L, (-30, 0.5, -27), (18, 15, 1), 1.4, high=8.0)
     for i, (x, z, h, s) in enumerate(((-7.6, -12.5, 6.4, 3.3), (8.4, -19.0, 7.0, 3.6), (12.6, -9.4, 4.8, 2.5), (-11.5, -21, 4.2, 2.3), (5.2, -6.0, 2.6, 1.5))):
         tree(L, W, x, z, 4, h, s, 101 + i, light=3.6)
     hangers(L, W, [(-2, 6, -15), (5, 6, -11), (-9, 5, -16), (1, 6, -21)], "EdgeLamps", 7, 1.6, 3.4, 0.36, 3.2)
@@ -153,7 +154,7 @@ def along(L, W, path, step=5.0, energy=2.4, reach=9.0, height=1.8):
 
 
 def meadow(L, W):
-    ground(L, (-52, -9, -106), (40, 3.5, -40), 1.0); walls(L, (-52, -4.5, -108), (42, 28, -38), 0.85, 75)
+    ground(L, (-52, -9, -106), (40, 3.5, -40), 1.0); walls(L, (-52, -4.5, -108), (42, 28, -38), 0.85, 75, high=9.0)
     for i, (x, z, h, s) in enumerate(((9, -83, 12.5, 6.4), (-11, -90, 9.6, 5.0), (14, -59, 8.0, 4.2), (-15, -65, 7.2, 3.8), (-28, -71, 6.4, 3.3), (21, -92, 9.0, 4.6), (3.4, -57.5, 4.6, 2.5), (-21, -57, 5.4, 2.9), (15.5, -80, 5.6, 3.0), (-6.5, -99, 6.6, 3.4), (26.5, -86.5, 5.4, 2.8), (-13.5, -44.6, 3.8, 2.1), (9.6, -44.4, 4.4, 2.3))):
         tree(L, W, x, z, 3.0, h, s, 121 + i, light=4.2 if h > 7 else 2.8)
     spots = [ring_at((0, -74), r, a, 8) for a, r in ((0, 6), (62, 15), (120, 21), (175, 13), (235, 19), (300, 15), (28, 22), (335, 23), (90, 28), (270, 28))]
@@ -182,7 +183,7 @@ def meadow(L, W):
 
 
 def hollow(L, W):
-    ground(L, (-46, -26, -226), (46, -9.5, -120), 0.62, 1.5, 44); ground(L, (-46, -9.5, -226), (46, 12, -126), 1.0, 0.25, 50); walls(L, (-46, -22, -228), (46, 28, -124), 0.62, 95, 1.4)
+    ground(L, (-46, -26, -226), (46, -9.5, -120), 0.62, 1.5, 44); ground(L, (-46, -9.5, -226), (46, 12, -126), 1.0, 0.25, 50); walls(L, (-46, -22, -228), (46, 28, -124), 0.62, 95, 1.4, high=7.0)
     for i, (x, z, h, s) in enumerate(((-17, -160, 13, 6.4), (16.5, -165, 11, 5.4), (-17, -197, 14, 6.8), (16, -200, 12, 5.8), (-29, -176, 9, 4.6), (29, -178, 9.5, 4.8), (-6, -148, 7, 3.6), (27, -148, 6, 3.2))):
         tree(L, W, x, z, -16, h, s, 151 + i, light=5.0)
     for i, (x, y, z, h, s) in enumerate(((-6.6, -1, -129.5, 4.6, 2.4), (6.4, -1, -130, 5.2, 2.7), (-6.4, -1, -222.6, 4.8, 2.5), (6.6, -1, -221.8, 4.4, 2.3), (-33, 3, -168, 6.0, 3.1), (33.4, -3, -180, 6.2, 3.2), (34, 9, -161, 5.0, 2.7), (-31.6, 12, -193, 5.4, 2.8))):
@@ -202,24 +203,70 @@ def hollow(L, W):
     glow(L, -51, -13.8, -129, 3.4, 8.5, gbody.ROSE)
 
 
+def basket(L, W):
+    """Olwen's basket, a hand's breadth off the ground: that was all her rope. Gives back where the rope is tied."""
+    a, b, h = 0.40, 0.27, 0.26; o = W.ray((-9, 0, -249), (0, -1, 0), 9)[0] + (0, 0.1, 0); R = solids.yaw_matrix(24)
+    hull, m = solids.Mesh(), solids.Mesh(); q = np.linspace(0, 2 * math.pi, 65)[:-1]
+    hull.lathe("wood_dark", [(0.0, 0.0), (a * 0.86, 0.0), (a * 0.96, h - 0.04), (a * 0.92, h - 0.04), (a * 0.82, 0.03), (0.0, 0.03)], o, R, seg=32, squash=b / a, grime=0.5)
+    ring = lambda k, y, w=0.0: np.stack([np.cos(q) * (a * k + w), np.full(64, y), np.sin(q) * (b * k + w)], 1) @ R.T + o
+    for i in range(11):                                          # withies, in and out of the uprights by turns
+        m.tube("rope", ring(0.88 + 0.12 * i / 10, 0.012 + i * 0.0205, 0.006 * np.sin(q * 16 + i * math.pi)), 0.0125, 6, closed=True, cap=False, grime=0.35 + 0.2 * (i % 2))
+    for k in (0.99, 1.02):
+        m.tube("wood", ring(k, h - 0.035), 0.013, 7, closed=True, cap=False, grime=0.3)
+    t = np.linspace(0, math.pi, 26)
+    for w in (-0.013, 0.013):                                    # the handle, two withies twisted
+        m.tube("wood", np.stack([w * np.cos(t * 9), h - 0.05 + 0.33 * np.sin(t) ** 0.8, np.cos(t) * b * 1.02 + w * np.sin(t * 9)], 1) @ R.T + o, 0.013, 7, grime=0.3)
+    top = o + (0, h + 0.30, 0)
+    for y in (-0.03, 0.0, 0.035):
+        m.tube("rope", [top + (-0.03, y, 0), top + (0.03, y + 0.012, 0)], 0.027, 8)
+    # A checked cloth, laid in and hanging over the rim
+    nx, nz = 26, 20; u, v = np.meshgrid(np.linspace(-1.32, 1.32, nx + 1), np.linspace(-1.36, 1.36, nz + 1), indexing="ij"); d = np.maximum(np.hypot(u, v), 1e-6)
+    over = np.clip(d - 0.93, 0, None); k = np.where(d > 0.93, (1.10 + 0.10 * over + 0.03 * np.sin(np.arctan2(v, u) * 9) * np.minimum(over * 4, 1)) / d, 1.0)
+    y = h - 0.075 + 0.012 * np.sin(u * 7 + v * 3) * np.cos(v * 6) + 0.115 * np.clip((d - 0.7) / 0.23, 0, 1) ** 2 * (d <= 0.93)
+    y = np.where(d > 0.93, h + 0.045 - over * 0.30, y); P = np.stack([u * k * a, y, v * k * b], -1)
+    N = np.cross(np.gradient(P, axis=1), np.gradient(P, axis=0)); N /= np.maximum(np.linalg.norm(N, axis=-1, keepdims=True), 1e-9)
+    for name, odd in (("fabric_white", 0), ("fabric_blanket", 1)):
+        V, M, F = [], [], []
+        for i in range(nx):
+            for j in range(nz):
+                if (i + j) % 2 == odd:
+                    c = len(V); F += [(c, c + 1, c + 2), (c, c + 2, c + 3)]
+                    for e in ((i, j), (i, j + 1), (i + 1, j + 1), (i + 1, j)):
+                        V.append(P[e]); M.append(N[e])
+        V, M, F = np.array(V) @ R.T + o, np.array(M) @ R.T, np.array(F)
+        m.add(name, V, M, F); m.add(name, V - M * 0.003, -M, F[:, ::-1])
+    # Four sandwiches in paper and string, and the flask
+    put = lambda x, y, z, turn: (o + R @ np.array([x, h - 0.05 + y, z]), R @ solids.yaw_matrix(turn))
+    for x, y, z, turn in ((0.17, 0.0, 0.07, 8), (0.18, 0.0, -0.08, -6), (0.17, 0.05, 0.0, 84), (0.27, 0.0, 0.0, 95)):
+        c, r = put(x, y, z, turn); m.box("paper", (0.15, 0.05, 0.11), c, r, bevel=0.012, grime=0.15)
+        m.box("rope", (0.153, 0.053, 0.004), c, r, bevel=0.001); m.box("rope", (0.004, 0.053, 0.113), c, r, bevel=0.001)
+    c, r = put(0.01, 0.02, -0.17, 0); lay = r @ solids.euler(z=90)
+    m.lathe("paint_mint", [(0.0, -0.13), (0.042, -0.13), (0.044, -0.12), (0.044, 0.07), (0.030, 0.09)], c, lay, seg=20, grime=0.2); m.lathe("steel", [(0.034, 0.075), (0.036, 0.145), (0.030, 0.155), (0.0, 0.155)], c, lay, seg=20)
+    L.mesh(hull, name="Basket"); L.mesh(m, solid=False, name="Picnic")
+    return top
+
+
 def rope(L, W):
     along(L, W, [(0, -4, -222), (-2, -4, -228), (-4, -4, -237)], 4.5)
-    ground(L, (-24, -5.5, -258), (8, 0, -234), 1.2); walls(L, (-24, -3, -258), (8, 9, -234), 1.2)
+    ground(L, (-24, -5.5, -258), (8, 0, -234), 1.2); walls(L, (-24, -3, -258), (8, 9, -234), 1.2, high=4.5)
     for i, (x, z, h, s) in enumerate(((-14.5, -240, 4.6, 2.5), (0.5, -240.5, 5.0, 2.7), (-14.4, -251.5, 3.4, 1.9))):
         tree(L, W, x, z, -1, h, s, 191 + i, light=3.0)
     lamps(L, W, gbody.ROPE, -1.8, (20, 70, 200, 250, 300), 2.8, 10, 1.8)
     # Daylight, and the rope in it
     m = solids.Mesh(); q = np.linspace(0, 2 * math.pi, 25)[:-1]; v = np.array([[-9, 49.5, -249]] + [[-9 + math.cos(k) * 2.6, 49.5, -249 + math.sin(k) * 2.6] for k in q])
     f = np.array([[0, 1 + i, 1 + (i + 1) % 24] for i in range(24)]); m.add(SKYSHEET, v, np.tile([0, -1, 0], (25, 1)), f); m.add(SKYSHEET, v, np.tile([0, -1, 0], (25, 1)), f[:, ::-1])
-    t = np.linspace(0, 1, 40); m.tube("rope", np.stack([-9 + 0.05 * np.sin(t * 9), 49 - 52.2 * t, -249 + 0.05 * np.cos(t * 7)], 1), 0.024, 7, cap=True, grime=0.3)
+    at = basket(L, W); t = np.linspace(0, 1, 40)
+    m.tube("rope", np.stack([-9 + 0.05 * np.sin(t * 9) * (1 - t), 49 + (at[1] - 49) * t, -249 + 0.05 * np.cos(t * 7) * (1 - t)], 1), 0.024, 7, cap=True, grime=0.3)
     L.mesh(m, solid=False, name="Daylight")
-    L.light("shaft", -9, 47, -249, energy=90.0, reach=58.0, angle=7.0, color="fff0d2", fog=2.4, priority=4.0)
-    glow(L, -9, 4, -249, 4.0, 11, "ffe9c8"); glow(L, -9, -1.8, -249, 3.0, 7, "ffe9c8")
+    L.light("shaft", -9, 30, -249, energy=70.0, reach=40.0, angle=8.0, color="fff0d2", fog=2.4, priority=4.0)
+    L.light("spot", -9, 9, -249, energy=11.0, reach=17.0, angle=22.0, color="fff0d2", fog=1.8, shadow="on", priority=4.0)
+    L.effect("shaft", -9, 16, -249, size=(1.5, 20.0, 3.4), color="fff0d2", amount=2.2)
+    glow(L, -9, 4, -249, 6.0, 12, "fff0d8"); glow(L, -9, -1.8, -249, 1.6, 7, "ffe9c8")
     along(L, W, [(1, -4, -254), (5, -4.3, -261), (4, -5, -270)], 5.0)
 
 
 def last(L, W):
-    ground(L, (-26, -7, -303), (28, -1, -268), 1.0); walls(L, (-26, -4, -304), (28, 15, -268), 1.0)
+    ground(L, (-26, -7, -303), (28, -1, -268), 1.0); walls(L, (-26, -4, -304), (28, 15, -268), 1.0, high=4.5)
     for i, (x, z, h, s) in enumerate(((-8, -281, 6.6, 3.4), (13, -294, 7.4, 3.8), (-12, -297.5, 5.6, 2.9), (17.5, -279, 5.0, 2.7), (-3.4, -273.6, 3.6, 2.0))):
         tree(L, W, x, z, 0, h, s, 201 + i, light=3.6)
     hangers(L, W, [ring_at((2, -288), r, a, 2) for a, r in ((0, 9), (70, 10), (140, 9), (210, 11), (285, 10))], "LastLamps", 7, 1.9, 5.0, 0.44, 3.8)
@@ -229,7 +276,7 @@ def last(L, W):
     # The thin wall throws its own light up the passage
     x, y, z = gbody.PAPER
     paper(L)
-    glow(L, x, y, z + 2.2, 6.0, 15, "ff9a5c", fog=1.2); glow(L, x, y, z - 5, 5.0, 12, "ff7a4c", fog=1.0)
+    glow(L, x, y + 1.0, z + 5.0, 4.0, 14, "ff9a5c", fog=1.2); glow(L, x, y, z - 5, 5.0, 12, "ff7a4c", fog=1.0)
     glow(L, 26, -2.4, -280, 1.2, 7, "ff8a6a"); glow(L, -23, -2.6, -298, 1.2, 7, "ff8a6a")
 
 

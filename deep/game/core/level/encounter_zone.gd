@@ -52,9 +52,13 @@ func save_key() -> String:
 	return Persistent.key(self)
 
 func save_state() -> Variant:
-	return true if done else null
+	# A fight begun by a flag or a script has nothing left to start it again after a reload.
+	return true if done else ("running" if running and trigger != Trigger.ON_ENTER else null)
 
-func load_state(_value: Variant) -> void:
+func load_state(value: Variant) -> void:
+	if value is String:
+		start.call_deferred()
+		return
 	done = true
 	for e in _alive:
 		e.queue_free()
@@ -67,14 +71,16 @@ func _on_flag(id: StringName, value: Variant) -> void:
 func _entered(_player: Player) -> void:
 	if trigger == Trigger.ON_ENTER:
 		start()
+	if running:
+		_lock(true)
 
 func start() -> void:
 	if running or done or Coop.guest:
 		return
 	running = true
-	for door in lock_doors:
-		if door:
-			door.seal(true)
+	# A resident may notice the player from outside; the doors then wait until they come in.
+	if has_player() or trigger != Trigger.ON_ENTER:
+		_lock(true)
 	if wake_residents:
 		for e in _alive:
 			_point_at_player(e, randf_range(0.0, 0.8))
@@ -83,6 +89,11 @@ func start() -> void:
 		_next_wave(0.3)
 	else:
 		_check()
+
+func _lock(on: bool) -> void:
+	for door in lock_doors:
+		if door and door.sealed != on:
+			door.seal(on)
 
 func remaining() -> int:
 	return _alive.size() + _pending
@@ -140,12 +151,15 @@ func _next_wave(delay: float) -> void:
 	_waiting = true
 	await get_tree().create_timer(delay, false).timeout
 	_waiting = false
+	# A level may end a fight early; nobody else comes then.
+	if done:
+		return
 	wave += 1
 	wave_started.emit(wave)
 	var ids := Coop.wave(parse(_all_waves()[wave]), self)
 	_pending += ids.size()
 	for id in ids:
-		if not is_inside_tree():
+		if not is_inside_tree() or done:
 			return
 		await _bring(id)
 		_pending -= 1
@@ -170,7 +184,7 @@ func _bring(id: StringName) -> void:
 	var cue: StringName = spot.cue if spot is SpawnPoint else &"spawn_scrape"
 	Sfx.play(cue, spot.global_position, 3.0)
 	await get_tree().create_timer(0.55, false).timeout
-	if not is_inside_tree():
+	if not is_inside_tree() or done:
 		return
 	var e: Enemy = (load(path) as PackedScene).instantiate()
 	add_child(e)
@@ -230,9 +244,7 @@ static func _seen(camera: Camera3D, at: Vector3) -> bool:
 func _complete() -> void:
 	done = true
 	running = false
-	for door in lock_doors:
-		if door:
-			door.seal(false)
+	_lock(false)
 	if flag_on_complete:
 		Game.set_flag(flag_on_complete)
 	if objective_on_complete:

@@ -1,5 +1,5 @@
 extends SceneTree
-# Runs every res://tests/test_*.gd (or the names given). Each extends Node, does its
+# Runs every res://tests/test_*.gd and campaign.gd (or the names given). Each extends Node, does its
 # work in `func run() -> Array[String]` (may await) and returns failure messages.
 
 func _init() -> void:
@@ -10,7 +10,7 @@ func _run() -> void:
 	var names := OS.get_cmdline_user_args()
 	var failed := 0
 	for file in DirAccess.get_files_at("res://tests"):
-		if not file.begins_with("test_") or not file.ends_with(".gd"):
+		if not file.ends_with(".gd") or not (file.begins_with("test_") or file == "campaign.gd"):
 			continue
 		var title := file.trim_prefix("test_").trim_suffix(".gd")
 		if names and title not in names:

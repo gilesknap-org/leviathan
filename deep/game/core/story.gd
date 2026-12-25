@@ -155,7 +155,9 @@ func say_line(entry: Dictionary) -> void:
 func stop() -> void:
 	_token += 1
 	_speaking = false
-	_recording = &""
+	if _recording:
+		_recording = &""
+		Music.duck(false)
 	_pending = &""
 	_voice.stop()
 	_captions.clear()

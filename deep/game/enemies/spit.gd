@@ -77,7 +77,7 @@ func take_hit(_hit: Hit) -> void:
 func _burst(at: Vector3, normal: Vector3) -> void:
 	_popped = true
 	if kind != &"acid":
-		Fx.explosion(at + normal * 0.2, 2.6, damage, thrower)
+		Fx.explosion(at + normal * 0.2, 2.6, damage, thrower if is_instance_valid(thrower) else null)
 		queue_free()
 		return
 	Fx.burst(&"acid", at, normal, 1.0)

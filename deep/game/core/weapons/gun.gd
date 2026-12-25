@@ -109,6 +109,8 @@ func _soft_spot(space: PhysicsDirectSpaceState3D, first: Hitbox, at: Vector3, di
 			break
 		skip.append(found.rid)
 		var next := found.collider as Hitbox
-		if next and next.owner_body == first.owner_body and next.multiplier > best.multiplier:
+		# Never through to the far side: a chest shot is no hit on what clings to the back.
+		if next and next.owner_body == first.owner_body and next.multiplier > best.multiplier \
+				and dir.dot(next.global_position - first.owner_body.global_position) < 0.08:
 			best = next
 	return best

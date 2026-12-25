@@ -19,11 +19,18 @@ signal leaving_for(path: String)
 ## A chapter could not be opened. The menu that asked for it says so.
 signal chapter_failed(text: String)
 
+## The order of play. A level may come more than once (`step` says which time this is). A `planned`
+## one is passed over while its scene does not exist.
 const LEVELS: Array[Dictionary] = [
 	{id = &"l1_station", title = "Station Nine", after = "Station Nine"},
+	{id = &"kettle", title = "The Kettle", after = "The Kettle", planned = true},
+	{id = &"heights", title = "Halden Heights", after = "Halden Heights", planned = true},
+	{id = &"kettle", title = "The Kettle", after = "The Kettle", planned = true},
 	{id = &"l2_workings", title = "The Workings", after = "The Workings"},
 	{id = &"l3_cisterns", title = "The Cisterns", after = "The Cisterns"},
+	{id = &"topside", title = "Topside", after = "Topside", planned = true},
 	{id = &"l4_fever", title = "The Fever", after = "The Fever"},
+	{id = &"garden", title = "The Garden", after = "The Garden", planned = true},
 	{id = &"l5_engine", title = "The Engine", after = "The Engine"},
 ]
 const TITLE_SCENE := "res://ui/title.tscn"
@@ -38,6 +45,10 @@ var difficulty := Tuning.STANDARD:
 var loadout := Loadout.new()
 var level: Node
 var level_id := &""
+## Where in LEVELS the player has got to.
+var step := 0
+## On a side visit, where to go back to: {level, checkpoint}. Otherwise empty.
+var away := {}
 var checkpoint_id := ""
 var level_states := {}
 var level_starts := {}
@@ -72,6 +83,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_transit = Transit.new()
 	add_child(_transit)
+	add_child(Meals.new())
 	log_opened.connect(_keep_log)
 
 func _process(delta: float) -> void:
@@ -163,7 +175,10 @@ func level_path(id: StringName) -> String:
 func has_level(id: StringName) -> bool:
 	return ResourceLoader.exists(level_path(id))
 
+## This time round if it is the level being played, otherwise the first time it comes.
 func level_index(id: StringName) -> int:
+	if LEVELS[step].id == id:
+		return step
 	for i in LEVELS.size():
 		if LEVELS[i].id == id:
 			return i
@@ -181,15 +196,17 @@ func new_game(difficulty_: int) -> void:
 	measured = {}
 	seconds = 0.0
 	stats = {kills = 0, deaths = 0, shots = 0, hits = 0, damage_taken = 0.0}
-	start_level(LEVELS[0].id)
+	start_level(LEVELS[0].id, 0)
 
-## Enter a level from its beginning with the current loadout.
-func start_level(id: StringName) -> void:
+## Enter a level from its beginning with the current loadout. `at` is its place in LEVELS.
+func start_level(id: StringName, at := -1) -> void:
 	if not has_level(id):
 		chapter_failed.emit(UNAVAILABLE)
 		return
+	step = at if at >= 0 else maxi(level_index(id), 0)
+	away = {}
 	level_states.erase(String(id))
-	level_starts[String(id)] = {loadout = loadout.to_dict(), flags = flags.duplicate(true), stats = stats.duplicate(), seconds = seconds,
+	level_starts[String(id)] = {loadout = loadout.to_dict(), flags = flags.duplicate(true), stats = stats.duplicate(), seconds = seconds, step = step,
 		read = read_so_far().map(func(entry: Dictionary) -> String: return entry.id),
 		measured = measured_so_far()}
 	if String(id) not in reached:
@@ -216,7 +233,7 @@ func replay_level(id: StringName) -> void:
 		for who: String in measured:
 			if who not in start.measured:
 				measured[who]["later"] = true
-	start_level(id)
+	start_level(id, int(start.get("step", -1)))
 
 func continue_game() -> void:
 	if read_save():
@@ -237,16 +254,50 @@ func retry() -> void:
 		level_states.erase(String(level_id))
 	await _enter(level_id, 0.25)
 
+## The place in LEVELS after `index`, or -1. Passes over planned levels that are not built yet, and
+## over a second turn of the same level when nothing lies between.
+func _after(index: int) -> int:
+	for i in range(index + 1, LEVELS.size()):
+		var planned: bool = LEVELS[i].get("planned", false)
+		if LEVELS[i].id != LEVELS[index].id and (has_level(LEVELS[i].id) or not planned):
+			return i
+	return -1
+
 ## The chapter after this one, or nothing after the last.
 func next_id() -> StringName:
-	var index := level_index(level_id)
-	return LEVELS[index + 1].id if index >= 0 and index + 1 < LEVELS.size() else &""
+	var next := _after(level_index(level_id)) if level_index(level_id) >= 0 else -1
+	return LEVELS[next].id if next >= 0 else &""
 
 func next_level() -> void:
 	if next_id():
-		start_level(next_id())
+		start_level(next_id(), _after(level_index(level_id)))
 	else:
 		to_scene("res://ui/credits.tscn")
+
+## A level or a screen is being changed. Nothing may pause the game or start another change meanwhile.
+func is_busy() -> bool:
+	return _busy
+
+## Look in on another level and come back with `come_back`. The level left is kept as it is; the
+## player returns to its last checkpoint, so reach one first.
+func visit(id: StringName) -> void:
+	if _busy or away or not has_level(id):
+		return
+	save()
+	away = {level = String(level_id), checkpoint = checkpoint_id}
+	checkpoint_id = ""
+	if await _enter(id):
+		save()
+
+func come_back() -> void:
+	if _busy or not away:
+		return
+	save()
+	checkpoint_id = str(away.checkpoint)
+	var id := StringName(str(away.level))
+	away = {}
+	if await _enter(id):
+		save()
 
 func to_title() -> void:
 	Coop.leave()
@@ -264,10 +315,6 @@ func to_scene(path: String) -> void:
 	await _transit.open(0.8)
 	_busy = false
 
-## True from the moment a level or scene is asked for until it has appeared.
-func is_busy() -> bool:
-	return _busy
-
 ## Load a level as things stand, without starting it afresh or saving.
 func enter_level(id: StringName) -> void:
 	await _enter(id)
@@ -281,6 +328,8 @@ func _enter(id: StringName, fade := 0.8) -> bool:
 		return false
 	_busy = true
 	var before := level_id
+	# The old level must not play on under the fade: its damage would land on the restored loadout.
+	get_tree().paused = true
 	level_id = id
 	entering.emit(id)
 	await _transit.close(fade)
@@ -307,6 +356,9 @@ func _enter(id: StringName, fade := 0.8) -> bool:
 	return ok
 
 func _leave() -> void:
+	# The level being left stays in the tree while the next one loads. It must not open menus or pause the game.
+	if is_instance_valid(level):
+		level.process_mode = Node.PROCESS_MODE_DISABLED
 	get_tree().paused = false
 	Engine.time_scale = 1.0
 	_fighting.clear()
@@ -323,7 +375,7 @@ func _leave() -> void:
 
 func snapshot() -> Dictionary:
 	return {
-		difficulty = difficulty, level = String(level_id), checkpoint = checkpoint_id, flags = flags.duplicate(true),
+		difficulty = difficulty, level = String(level_id), step = step, away = away.duplicate(), checkpoint = checkpoint_id, flags = flags.duplicate(true),
 		loadout = loadout.to_dict(), level_states = level_states.duplicate(true),
 		level_starts = level_starts.duplicate(true), reached = reached.duplicate(), completed = completed.duplicate(true),
 		stats = stats.duplicate(), journal = journal.duplicate(true), measured = measured.duplicate(true), seconds = seconds,
@@ -332,6 +384,8 @@ func snapshot() -> Dictionary:
 func restore(data: Dictionary) -> void:
 	difficulty = int(data.difficulty)
 	level_id = StringName(data.level)
+	step = clampi(int(data.step), 0, LEVELS.size() - 1)
+	away = data.away
 	checkpoint_id = str(data.checkpoint)
 	flags = {warden_truce = false, revealed = false}
 	flags.merge(data.flags, true)

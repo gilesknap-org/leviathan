@@ -95,6 +95,13 @@ static func door_frame(m: Mold, trim: String) -> void:
 		m.block(trim, Vector3(0.1, DOOR.y + 0.08, THICK + 0.08), Vector3(s * (DOOR.x * 0.5 + 0.045), (DOOR.y + 0.08) * 0.5, THICK * 0.5), 0.015)
 	m.block(trim, Vector3(DOOR.x + 0.2, 0.1, THICK + 0.08), Vector3(0, DOOR.y + 0.045, THICK * 0.5), 0.015)
 
+## Where the wall of a cave of this size is, at an angle about its middle and a height.
+static func cave_wall(size: Vector3, a: float, y: float) -> Vector3:
+	var part := clampf(y / size.y, 0.0, 0.98)
+	var close := 1.0 if part < 0.62 else cos(asin((part - 0.62) / 0.38))
+	var k := pow(pow(absf(cos(a)), 5.0) + pow(absf(sin(a)), 5.0), -0.2) * pow(close, 0.6)
+	return Vector3(cos(a) * k * size.x * 0.5, y, sin(a) * k * size.z * 0.5 - size.z * 0.5)
+
 ## A hollow in the rock with a flat floor. Rounder with `round` near 1; `rough` metres of unevenness.
 static func cave(m: Mold, size: Vector3, material: String, rough := 0.35, seed_ := 1, sky := false, detail := 0.42) -> void:
 	var noise := FastNoiseLite.new()

@@ -1,0 +1,220 @@
+class_name Kettle extends Level
+# Olwen's canteen. One scene, three visits (stages k1, k2, k3), told apart by where the story is and by
+# what has been brought back. No fighting here: hands are lowered and the game is saved on the way in.
+
+## Read by People.stage(): the test and the film camera may set it, otherwise it follows the story.
+@export var chatter_stage := &""
+@export var serves_meals := true
+## Which KettleExit leads on.
+var next_way := "up"
+## 1, 2 or 3.
+var visit := 1
+
+const ARRIVALS: Array[String] = ["StopDoor", "StopStaff", "StopHoist"]
+const SCRATCH := &"kettle_scratch"
+
+## The player is in and everything is in its place.
+var settled := false
+var jukebox: Jukebox
+var pale: PalePasser
+var _listening := false
+
+func _enter_tree() -> void:
+	super()
+	visit = _which_visit()
+	chatter_stage = StringName("k%d" % visit)
+
+func _which_visit() -> int:
+	if chatter_stage:
+		return clampi(int(String(chatter_stage).trim_prefix("k")), 1, 3)
+	if Game.away:
+		return 3
+	for i in Game.step:
+		if Game.LEVELS[i].id == &"kettle":
+			return 2
+	return 1
+
+func _ready() -> void:
+	_warm()
+	_lay_charts()
+	When.apply(self)
+	jukebox = find_child("Jukebox", true, false)
+	pale = find_child("Pale", true, false)
+	# A returning visitor finds everyone's door open and no form to fill in.
+	if visit > 1:
+		intro_cutscene = &""
+	super()
+	Game.flag_changed.connect(func(_flag: StringName, _value: Variant) -> void: When.apply(self))
+
+## Kit's survey sheets: a quiet puzzle by another hand (docs/PUZZLES.md), on the chart table once it exists.
+func _lay_charts() -> void:
+	var path := "res://puzzles/charts/charts.tscn"
+	var spot := find_child("ChartsSpot", true, false)
+	if spot and ResourceLoader.exists(path):
+		spot.add_child((load(path) as PackedScene).instantiate())
+
+## Lower exposure and a warmer grade than the station the look is borrowed from.
+func _warm() -> void:
+	var world := get_node_or_null("Environment") as WorldEnvironment
+	if world:
+		var env := world.environment.duplicate() as Environment
+		env.ambient_light_color = Color("6a5038")
+		env.ambient_light_energy = 1.15
+		env.fog_light_color = Color("2c1f14")
+		env.fog_density = 0.002
+		env.volumetric_fog_density = 0.012
+		env.volumetric_fog_albedo = Color("d8b48c")
+		env.tonemap_exposure = 1.4
+		world.environment = env
+	for body: Node in find_children("Body_metal", "StaticBody3D", true, false):
+		body.set_meta(&"surface", &"wood")
+
+func _start_transform() -> Transform3D:
+	if not Game.checkpoint_id and visit > 1:
+		var stop := find_child(ARRIVALS[visit - 1], true, false) as Checkpoint
+		if stop:
+			return stop.spawn_transform()
+	return super()
+
+func _start() -> void:
+	Holster.attach(player)
+	var stop := find_child(ARRIVALS[visit - 1], true, false) as Checkpoint
+	var door := find_child("FrontDoor", true, false) as KettleDoor
+	if visit == 1 and not stop.used:
+		# Let in, while the scene was looking the other way.
+		player.place(stop.spawn_transform())
+	stop.activate()
+	next_way = "up" if visit == 1 and Game.has_level(&"heights") else "down"
+	if visit == 3:
+		next_way = ""
+	_power()
+	for meal: Meal in get_tree().get_nodes_in_group(&"meal"):
+		meal.open(StringName("ate_k%d" % visit))
+	jukebox.changed.connect(_on_record)
+	_on_record(jukebox.index)
+	if visit == 1:
+		door.open()
+	_watch_window()
+	_house_sounds()
+	if visit == 1 and not Game.flag(SCRATCH):
+		_threat()
+	settled = true
+
+## Half the lights, then most, then all of them.
+func _power() -> void:
+	for row: Array in [["kettle_b", visit >= 2], ["kettle_c", visit >= 3], ["dobbs", People.saved(&"dobbs")]]:
+		WorldFx.current.set_power(row[0], row[1], 0.0)
+
+func _on_record(index: int) -> void:
+	var lights := find_child("PartyLights", true, false) as PartyLights
+	if lights:
+		lights.wanted = 1.0 if index >= 0 else 0.0
+
+	_music()
+
+## The room's own music, unless the jukebox is on or everyone is listening for something.
+func _music() -> void:
+	var state := "silence" if _listening or jukebox.index >= 0 else "calm"
+	for z: Zone in find_children("*", "Zone", true, false):
+		z.music = state
+	Music.set_state(StringName(state))
+
+## Gladys, and now and then a mug put down, the kettle coming to the boil, or Tully's door.
+func _house_sounds() -> void:
+	HouseSound.loop(&"stove", find_child("Boiler", true, false))
+	var round := 0
+	while true:
+		await get_tree().create_timer(randf_range(14.0, 30.0), false).timeout
+		if not is_inside_tree():
+			return
+		if not quiet() or _listening:
+			continue
+		round += 1
+		if round % 6 == 3:
+			HouseSound.play(&"kettle_whistle", find_child("TheKettle", true, false), -6.0)
+		elif round % 6 == 5:
+			HouseSound.play(&"cat_flap", find_child("CatFlap", true, false))
+		else:
+			var people := get_tree().get_nodes_in_group(&"survivor").filter(func(p: Node) -> bool: return (p as Node3D).visible)
+			HouseSound.play(&"cup", people.pick_random())
+
+func quiet() -> bool:
+	return not Chat.busy() and not TableGame.playing() and not Story.in_cutscene
+
+# ---- the pipes, once ---------------------------------------------------
+
+func _threat() -> void:
+	var wait := 55.0
+	while wait > 0.0:
+		await get_tree().create_timer(0.5, false).timeout
+		if not is_inside_tree():
+			return
+		wait -= 0.5 if quiet() else 0.0
+	Game.set_flag(SCRATCH)
+	await scratch()
+
+## Something goes along the pipes from the staff corridor to the bunks. Everyone stops. Olwen goes on stirring first.
+func scratch() -> void:
+	var path: Array[Vector3] = [Vector3(10.8, 2.9, -3.0), Vector3(8.6, 3.0, 0.2), Vector3(4.6, 3.1, 1.2), Vector3(0.6, 3.1, 4.5), Vector3(-4.0, 2.6, 6.7)]
+	var claw := Node3D.new()
+	add_child(claw)
+	claw.global_position = path[0]
+	var people := get_tree().get_nodes_in_group(&"survivor").filter(func(p: Node) -> bool: return (p as Node3D).visible)
+	jukebox.hush(true)
+	_listening = true
+	_music()
+	HouseSound.play(&"scratch", claw, 2.0)
+	for p: Survivor in people:
+		p.startle(claw.global_position)
+	_dip(0.35)
+	for i in range(1, path.size()):
+		var tween := create_tween()
+		tween.tween_property(claw, "global_position", path[i], 1.5)
+		await tween.finished
+		for p: Survivor in people:
+			p.startle(claw.global_position)
+	await get_tree().create_timer(1.8, false).timeout
+	_dip(1.0)
+	for p: Survivor in people:
+		if p.who == &"olwen":
+			p.calm()
+	await get_tree().create_timer(1.6, false).timeout
+	for p: Survivor in people:
+		if p.who != &"olwen":
+			p.calm()
+	jukebox.hush(false)
+	_listening = false
+	_music()
+	claw.queue_free()
+
+func _dip(to: float) -> void:
+	for lamp: LightFixture in get_tree().get_nodes_in_group(&"light_fixtures"):
+		if lamp.global_position.x < 14.5 and lamp.global_position.z < 10.0:
+			if not lamp.has_meta(&"full"):
+				lamp.set_meta(&"full", lamp.base_energy)
+			create_tween().tween_property(lamp, "base_energy", float(lamp.get_meta(&"full")) * to, 0.7)
+
+# ---- the round window --------------------------------------------------
+
+## Once a visit, for whoever stands looking out long enough.
+func _watch_window() -> void:
+	var patience := 5.0
+	while patience > 0.0:
+		await get_tree().create_timer(0.4, false).timeout
+		if not is_inside_tree() or not player.alive:
+			return
+		var to := pale.global_position - player.eye_position()
+		var looking := player.global_position.x > 9.0 and to.length() < 13.0 and (-player.view.camera.global_basis.z).dot(to.normalized()) > 0.9
+		patience = patience - 0.4 if looking and quiet() else 5.0
+	pale.go()
+
+# ---- leaving -----------------------------------------------------------
+
+## No summary: it is a place, not a level to be marked.
+func finish() -> void:
+	if finished:
+		return
+	finished = true
+	player.set_control(false)
+	Game.completed[String(level_id)] = {secrets = 0, of = 0}
+	Game.next_level()

@@ -75,6 +75,9 @@ func _dying(hit: Hit) -> void:
 	super(hit)
 	Fx.hit_stop(0.18, 0.08)
 	Fx.shake(1.0, global_position, 40.0)
+	# The body stays; the fight and its music are over.
+	if Game.boss == self:
+		Game.boss = null
 
 func _exit_tree() -> void:
 	super()

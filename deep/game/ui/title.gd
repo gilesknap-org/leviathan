@@ -56,6 +56,7 @@ func _build() -> void:
 	list.add_child(button("Settings", func() -> void: push(SettingsScreen.new())))
 	list.add_child(button("Credits", func() -> void: Game.to_scene("res://ui/credits.tscn")))
 	list.add_child(button("Quit", get_tree().quit))
+	_stamp()
 	Music.set_theme(&"title")
 	Music.set_state(&"calm")
 	Music.set_ambience(&"amb_storm")
@@ -65,6 +66,16 @@ func _ready() -> void:
 	if Game.trouble:
 		complain(Game.trouble)
 		Game.trouble = ""
+
+## Which build this is, in the corner. release.sh writes the file; there is none when run from source.
+func _stamp() -> void:
+	if not FileAccess.file_exists("res://build.txt"):
+		return
+	var l := Look.label(FileAccess.get_file_as_string("res://build.txt").strip_edges(), 15, Look.DIM)
+	l.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT, PRESET_MODE_MINSIZE, 44)
+	l.grow_horizontal = GROW_DIRECTION_BEGIN
+	l.grow_vertical = GROW_DIRECTION_BEGIN
+	add_child(l)
 
 func _note(text: String) -> Control:
 	var l := Look.label(text, 20, Look.AMBER)

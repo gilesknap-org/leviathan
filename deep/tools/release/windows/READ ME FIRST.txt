@@ -1,0 +1,37 @@
+STATION NINE
+
+TO PLAY
+  1. Right-click the zip file and choose Extract All. The game will not
+     start from inside the zip.
+  2. Open the new folder and double-click "Station Nine" (or
+     "Station Nine.exe"). Keep everything in the folder together.
+
+IF WINDOWS SAYS "WINDOWS PROTECTED YOUR PC"
+  Windows shows this for any program whose maker has not paid for a
+  certificate. It says "Unknown publisher". This game has no certificate.
+  If you got the zip straight from the person who made it:
+    1. Click "More info".
+    2. Click "Run anyway".
+  You should only have to do this once. If you got it from anywhere
+  else, do not run it.
+
+HOW TO PLAY
+  See PLAYER GUIDE.txt. Headphones are a good idea.
+
+IF IT RUNS SLOWLY
+  Choose Settings, then Picture, and set Quality to Medium or Low.
+
+IF IT CRASHES OR WILL NOT START
+  Update your graphics driver first.
+  The game writes down what went wrong. To find the file, press the
+  Windows key and R together, paste this line and press Enter:
+
+    %APPDATA%\Godot\app_userdata\Station Nine\logs
+
+  Open godot.log. It is for the last time you played. Older ones are
+  beside it, with the date in their names. Copy it before you start the
+  game again, and send it with a line about what you were doing.
+
+YOUR SAVED GAME
+  It is save.json in %APPDATA%\Godot\app_userdata\Station Nine
+  Replacing the game folder with a newer version does not touch it.
