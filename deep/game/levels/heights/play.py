@@ -8,7 +8,7 @@ import golf
 import rides
 from make import ball, box, rod
 from palette import M
-from front import SLIDE
+from front import HELTER_LADDER, SLIDE
 from town import G, T
 
 SWANS = [[-12, 18.4], [-3, 21.5], [-1, 29], [-4, 37], [-13, 41], [-24, 40.5], [-30, 39.5], [-37.5, 39.3], [-42.8, 37.8], [-43.9, 34.8], [-43.2, 31.8], [-37.5, 30.2], [-30, 29.9], [-24, 29.5], [-20, 24.5], [-17, 19.6]]
@@ -111,7 +111,15 @@ def keepsakes(L, B):
     L.node("Keepsake", (x, y + 0.08, z), name="Darts", flag="keep_darts", shown="air__keep_darts", verb="Take the darts, one careful owner"); L.mark("darts", x, y, z, kind="pickup")
 
 
+def stand(B, x, y, z, top):
+    """A small lectern: somewhere for a book to lie."""
+    a = B("stands", solid=False); a.lathe(M("jade"), [(0, 0), (0.18, 0), (0.18, 0.03), (0.035, 0.07), (0.035, top - y - 0.01), (0, top - y - 0.01)], (x, y, z), seg=10, wear=0.2); box(a, "timber", (x - 0.2, top - 0.03, z - 0.16), (x + 0.2, top, z + 0.16), 0.008)
+
+
 def things(L, B):
+    stand(B, -34.6, 0.01, -12.9, 0.9); stand(B, -29.0, 0.19, 34.7, 1.0); stand(B, -6.6, T + 0.03, -28.6, T + 0.8)
+    for x, z, lo, hi in ((20.5, 38.7, 1.67, 1.84), (26.7, -23.1, 1.57, 1.64), (-34, 35, 1.12, 1.24)):       # each token stands on a pin
+        B("stands", solid=False).lathe(M("brass"), [(0, 0), (0.07, 0), (0.05, 0.02), (0.012, 0.03), (0.012, hi - lo), (0, hi - lo)], (x, lo, z), seg=10, wear=0)
     L.node("HeightsToken", (20.5, 1.95, 38.7), name="TokenArcade", which="arcade", after="heights_arcade_done")
     L.node("HeightsToken", (26.7, 1.75, -23.1), name="RailwayToken", which="golf", after="puzzle_railway")
     L.node("HeightsToken", (-34, 1.35, 35.0), name="TokenLake", which="lake")
@@ -122,16 +130,16 @@ def things(L, B):
             ("rivets", -46.6, -0.2, 26.4, 10), ("rivets", -28.2, 0.19, 33.2, 8), ("flare", -45.6, -0.2, 42.8, 1), ("rivets", 36.6, 0.6, -18.8, 8), ("rivets", -6.6, T + 0.8, -28.6, 10), ("rivets", -33.6, 0, -12.8, 14), ("injector", 6.8, 0.46, 12.6, 1), ("rivets", 2.8, 0.46, 9.6, 12), ("rivets", -16.6, 0, 9.0, 10), ("flare", 48.6, 0, -4.2, 1), ("rivets", 34.6, 0.66, -3.5, 10), ("rivets", 11.9, T, -16.2, 14), ("injector", 0.2, T, -23.4, 1)):
         if n:
             L.pickup(k, x, y, z, n, reach=not (k == "rivets" and x == 34.6))
-    for i, (x, y, z) in enumerate(((-11.6, 1.55, 28.6), (18.6, -1.6, 38.2), (-3.0, G, -40.6), (45.4, 0, -36.4), (50.6, 7.25, 15.9), (-28.6, 0, -13.2))):
+    for i, (x, y, z) in enumerate(((-11.6, 1.37, 28.6), (18.6, -1.6, 38.2), (-3.0, G, -40.6), (45.4, 0, -36.4), (50.6, 7.2, 15.9), (-28.6, 0, -13.2))):
         L.pickup("amber", x, y, z, 1, reach=i not in (0, 4))
     keepsakes(L, B)
     L.secret("SecretTower", (-13.8, 0.6, 27.4), (-10.2, 3.6, 30.6), "Back in Five Minutes", reach=False); L.secret("SecretUnder", (8, -2, 30), (22, 0.1, 40), "Under the Boardwalk"); L.secret("SecretControl", (-5, G, -42), (9, G + 2.6, -38.5), "Sky Control")
     L.secret("SecretHelter", (48, 7, 12.6), (52, 10, 16.4), "Top of the Slide", reach=False); L.secret("SecretDucks", (27, 0.6, 40.2), (37.6, 3, 41.8), "Behind the Ducks")
-    L.node("Ladder", (48.4, 0.02, 14.0), 90, name="LadderHelter", size=(1.2, 7.4, 0.6)); L.link((49.4, 0.05, 14.2), (50.4, 7.2, 13.6), both=True, kind="climb", enemies=False)
-    L.log("LogSky", 5.2, G + 0.94, -39.0, title="Sky Control, standing orders", text="1. Bring the sun up at eight. Smoothly.\n2. If it sticks, wait. If it still sticks, say it is evening.\n3. North sky. Crack filled 2 Mar, 14 Apr, 9 Jun, 1 Aug.\n4. Same length every time. I have measured it myself.\n5. Gulls off at six.\n\nC. Lamb, Welfare")
+    L.node("Ladder", HELTER_LADDER[0], HELTER_LADDER[1], name="LadderHelter", size=(1.2, 7.4, 0.6)); L.link((49.4, 0.05, 14.2), (50.4, 7.2, 13.6), both=True, kind="climb", enemies=False)
+    L.log("LogSky", 5.2, G + 0.92, -39.0, title="Sky Control, standing orders", text="1. Bring the sun up at eight. Smoothly.\n2. If it sticks, wait. If it still sticks, say it is evening.\n3. North sky. Crack filled 2 Mar, 14 Apr, 9 Jun, 1 Aug.\n4. Same length every time. I have measured it myself.\n5. Gulls off at six.\n\nC. Lamb, Welfare")
     L.log("LogParade", -34.6, 0.9, -12.9, title="Parade supervisor's book", text="Mon: Haldie waved.\nTue: Haldie waved. Arm still going at midnight.\nWed: asked Haldie to stop. Haldie waved.\nThu: took his fuse out. Put it in my pocket.\nFri: Haldie waved.\n\nFuse is in my pocket.")
-    L.log("LogLifeguard", -12.6, 1.62, 29.4, title="Lifeguard's log", text="09:00  One bather.\n09:10  No bathers.\n09:15  Asked the bather's wife. She says he does not swim.\n09:30  The swans have gone round without being switched on. Going out to look. Back in five minutes.")
-    L.log("LogDinner", -17.0, T + 0.95, -30.4, title="Show home No. 2, visitors' card", text="Do sit down! Dinner is always ready.\n\nMother, Father and Little Tom are here to show you how much room there is. The fourth chair is for you.\n\n(In pencil) Why is the chair warm?")
+    L.log("LogLifeguard", -12.6, 1.23, 29.4, title="Lifeguard's log", text="09:00  One bather.\n09:10  No bathers.\n09:15  Asked the bather's wife. She says he does not swim.\n09:30  The swans have gone round without being switched on. Going out to look. Back in five minutes.")
+    L.log("LogDinner", -17.0, T + 0.9, -30.4, title="Show home No. 2, visitors' card", text="Do sit down! Dinner is always ready.\n\nMother, Father and Little Tom are here to show you how much room there is. The fourth chair is for you.\n\n(In pencil) Why is the chair warm?")
     L.log("LogLove", -29.0, 1.0, 34.7, title="Notice to swan operators", text="Fourteen couples went in on Saturday. Thirteen and a half came out.\n\nDo not count aloud in front of the queue.")
 
 

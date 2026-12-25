@@ -118,7 +118,7 @@ def hole(L, B, i, h):
         top = float(max(height(h, x0, z0), height(h, x1, z1), height(h, (x0 + x1) / 2, (z0 + z1) / 2))) if "along" in h and x0 == x1 else 0.0
         long = math.dist((x0, z0), (x1, z1)); parts = max(1, round(long)); p, q = np.array([x0, z0]), np.array([x1, z1])
         for j in range(parts):
-            u, v_ = p + (q - p) * j / parts, p + (q - p) * (j + 1) / parts; mid = (u + v_) / 2; o = float(height(h, *mid)) if "along" in h else 0.0
+            u, v_ = p + (q - p) * (j + 0.003) / parts, p + (q - p) * (j + 0.997) / parts; mid = (u + v_) / 2; o = float(height(h, *mid)) if "along" in h else 0.0
             wall(k, "white" if (j + n) % 2 else ("coral" if i % 2 == 0 else "butter"), u, v_, Y - 0.05, Y + 0.17 + o, 0.12)
     x, z = h["cup"]; y = Y + 0.035 + float(height(h, x, z))
     if "goal" not in h:
@@ -138,7 +138,7 @@ def tree(B, x, z, y):
     for k, (dy, r, c) in enumerate(((1.5, 0.95, "green"), (2.25, 0.75, "jade"), (2.95, 0.5, "green"))):
         ball(a, c, r, (x + 0.1 * math.sin(k * 2 + x), y + dy, z + 0.1 * math.cos(k * 3 + z)), (1, 0.72, 1))
     for k in range(7):
-        t = k * 2.4; ball(a, "red", 0.07, (x + 0.85 * math.cos(t), y + 1.45 + 0.17 * k * 0.6, z + 0.85 * math.sin(t)), detail=1)
+        t = k * 2.4; h = 1.45 + 0.1 * k; dy, r = (1.5, 0.95) if h < 1.95 else (2.25, 0.75); q = 0.97 * r * math.sqrt(1 - ((h - dy) / (0.72 * r)) ** 2); n = 0 if dy < 2 else 1; ball(a, "red", 0.07, (x + 0.1 * math.sin(n * 2 + x) + q * math.cos(t), y + h, z + 0.1 * math.cos(n * 3 + z) + q * math.sin(t)), detail=1)
 
 
 def clubhouse(B):
@@ -149,7 +149,7 @@ def clubhouse(B):
         box(s, ["green", "white"][k % 2], (x0 - 0.5 + k * 0.5, Y + 2.7 + k * 0.25, z0 - 0.5 + k * 0.5), (x1 + 0.5 - k * 0.5, Y + 2.95 + k * 0.25, z1 + 0.5 - k * 0.5), 0.03)
     sign(a, "club", (x1 + 0.56, Y + 2.55, -11.4), yaw=-90, back="green")
     for i in range(6):                                                    # a rack of putters nobody took back
-        rod(s, "steel", (18.9, Y + 0.05, -9.2 + i * 0.12), (18.9, Y + 0.95, -9.3 + i * 0.12), 0.012, 5)
+        rod(s, "steel", (18.2 + i * 0.12, Y - 0.02, -9.3), (18.2 + i * 0.12, Y + 0.95, -9.52), 0.012, 5); box(s, "steel", (18.18 + i * 0.12, Y - 0.01, -9.32), (18.22 + i * 0.12, Y + 0.04, -9.2), 0.005)
 
 
 def mill(B, x, z):
@@ -157,7 +157,7 @@ def mill(B, x, z):
     for s in (-1, 1):                                                     # a tunnel for the ball, and the tower on top
         box(m, "brick", (x + (w if s > 0 else -1.3), Y, z - 0.95), (x + (1.3 if s > 0 else -w), Y + 0.7, z + 0.95), 0.03)
     box(m, "brick", (x - 1.35, Y + 0.6, z - 1.0), (x + 1.35, Y + 1.0, z + 1.0), 0.04)
-    m.lathe(M("lilac"), [(0, 1.0), (1.2, 1.0), (0.85, 3.9), (0, 3.9)], (x, Y, z), seg=8, wear=0.2); m.lathe(M("plum"), [(1.05, 3.85), (0.9, 4.2), (0.3, 5.0), (0, 5.1)], (x, Y, z), seg=8, wear=0)
+    m.lathe(M("lilac"), [(0, 1.0), (1.2, 1.0), (0.85, 3.9), (0, 3.9)], (x, Y, z), seg=8, wear=0.2); m.lathe(M("plum"), [(0, 3.86), (1.05, 3.85), (0.9, 4.2), (0.3, 5.0), (0, 5.1)], (x, Y, z), seg=8, wear=0)
     for sx in (-0.3, 0.3):                                                # the windows are eyes
         ball(a, "neon_yellow", 0.17, (x + sx, Y + 3.2, z + 0.83), (1, 1.3, 0.4)); ball(a, "ink", 0.07, (x + sx, Y + 3.17, z + 0.9), (1, 1.4, 0.5), 1)
     for i in range(7):
@@ -184,7 +184,7 @@ def mine(B):
         a.cyl(M("ink"), 0.24, 0.012, (18.4, Y + 0.03, z), seg=18); a.lathe(M("butter"), [(0.24, 0), (0.29, 0), (0.29, 0.02), (0.24, 0.02)], (18.4, Y + 0.03, z), seg=18, wear=0)
         for s in (-1, 1):
             m.beam(M("steel"), (18.68, Y, z + s * 0.32), (18.86, Y + 1.5, z + s * 0.08), (0.05, 0.05)); m.beam(M("steel"), (19.2, Y, z + s * 0.32), (18.94, Y + 1.5, z + s * 0.08), (0.05, 0.05))
-        a.cyl(M("red"), 0.2, 0.05, (18.9, Y + 1.5, z - 0.025), rot=euler(x=90), seg=16)
+        a.cyl(M("red"), 0.2, 0.05, (18.9, Y + 1.5, z - 0.025), rot=euler(x=90), seg=16); rod(a, "brass", (18.9, Y + 1.5, z - 0.11), (18.9, Y + 1.5, z + 0.11), 0.03, 6)
     for z, c, w in ((-22.95, "butter", 0.5), (-22, "coral", 0.65), (-21.05, "mint", 0.5)):
         box(m, c, (19.05, Y + 0.55, z - w / 2), (19.5, Y + 1.0, z + w / 2)); m.prism(M("navy"), [(-w / 2 - 0.05, 0), (w / 2 + 0.05, 0), (0, 0.25)], 0.5, (19.27, Y + 1.0, z), euler(y=90)); box(a, "window", (19.04, Y + 0.65, z - 0.1), (19.05, Y + 0.85, z + 0.1), 0.0)
 
@@ -209,7 +209,13 @@ def village(L, B):
         for sx in (-0.5, 0.5):
             box(a, "window", (q + sx - 0.2, y + 3.35, f), (q + sx + 0.2, y + 3.85, f + 0.02), 0.0); box(a, "white", (q + sx - 0.02, y + 3.35, f), (q + sx + 0.02, y + 3.85, f + 0.04), 0.0)
     drum(s, ["red", "white"], 0.5, y + h, y + h + 1.6, (x, 0, z), 14); cone(s, "navy", 0.75, 1.1, (x, y + h + 1.6, z), 14); ball(a, "gold", 0.14, (x, y + h + 2.8, z)); a.cyl(M("white"), 0.36, 0.05, (x, y + h + 0.9, z + 0.48), rot=euler(x=90), seg=18); rod(a, "ink", (x, y + h + 0.9, z + 0.55), (x + 0.2, y + h + 1.02, z + 0.55), 0.02, 5); rod(a, "ink", (x, y + h + 0.9, z + 0.55), (x, y + h + 1.18, z + 0.55), 0.015, 5)
-    sign(a, "village", (x, y + 3.55, z + 0.42)); bulbs(a, [(x - 1.15, y + 0.1, z + 0.36), (x - 1.15, y + 2.75, z + 0.36), (x + 1.15, y + 2.75, z + 0.36), (x + 1.15, y + 0.1, z + 0.36)], 0.3)
+    # Small fittings for the railway inside, whose own parts stop just short of each other: res://puzzles/railway/railway.gd HUB, POINTS, fair
+    t = B("railway_fittings", solid=False); vx, vy, vz = VILLAGE; q = np.array([vx - 2.35, vy + 0.80, vz - 3.58]); rod(t, "brass", q + (0, 0.006, 0.008), q - (0, 0.084, 0.112), 0.016, 8)
+    for px, pz in ((-0.95, -5.7), (0.55, -6.5), (0.55, -4.9)):
+        box(t, "brass", (vx + px + 0.02, vy + 0.81, vz + pz - 0.025), (vx + px + 0.08, vy + 0.87, vz + pz + 0.025), 0.004)
+    rod(t, "coral", (vx + 0.07, vy + 0.80, vz - 5.86), (vx + 0.07, vy + 1.13, vz - 5.86), 0.012, 6)
+    rod(t, "steel", (vx - 0.3, vy + 1.18, vz - 4.51), (vx - 0.3, vy + 1.18, vz - 4.39), 0.008, 6)
+    sign(a, "village", (x, y + 3.55, z + 0.42)); rod(a, "steel", (x + 1.5, y + 2.72, z - 0.15), (x + 1.5, y + 2.72, z + 0.48), 0.025, 6); bulbs(a, [(x - 1.15, y + 0.1, z + 0.36), (x - 1.15, y + 2.75, z + 0.36), (x + 1.15, y + 2.75, z + 0.36), (x + 1.15, y + 0.1, z + 0.36)], 0.3)
     for sx in (-1.7, 1.7):                                                # the yellow lamps: safe in here
         rod(s, "gold", (x + sx, y, z + 0.7), (x + sx, y + 2.1, z + 0.7), 0.05); ball(a, "bulb", 0.2, (x + sx, y + 2.3, z + 0.7))
 
