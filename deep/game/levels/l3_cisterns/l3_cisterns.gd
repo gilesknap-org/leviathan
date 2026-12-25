@@ -199,6 +199,10 @@ func _own_materials() -> Dictionary:
 	board.set_shader_parameter("rain", 0.0)
 	board.set_shader_parameter("grime", 0.15)
 	board.set_shader_parameter("shine", 0.55)
+	# Dry and trodden, not soaked like the jetty's
+	board.set_shader_parameter("soaked", 0.0)
+	board.set_shader_parameter("grain", 0.0)
+	board.set_shader_parameter("depth", 1.0)
 	own[WorldMaterials.find("scan_pier_planks")] = board
 	return own
 
