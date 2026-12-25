@@ -5,6 +5,8 @@ class_name LiveShutter extends Mover
 @export var near := 4.5
 ## Side of the hand crank, or 0 for none. +1 is this node's +Z.
 @export var crank_side := 0
+## Once this flag is set it is up for good.
+@export var open_for_good := &""
 
 var _lamp: StandardMaterial3D
 
@@ -17,6 +19,11 @@ func _init() -> void:
 
 func _ready() -> void:
 	super()
+	# Slats, and a worn yellow foot
+	for side: float in [-1.0, 1.0]:
+		for y in range(1, int(size.y / 0.27)):
+			Build.part(body, Build.block(Vector3(size.x - 0.04, 0.05, 0.03), 0.01), Build.paint("3a464f", 0.7, 0.5), Vector3(0, size.y * -0.5 + 0.27 * y, side * size.z * 0.5))
+		Build.part(body, Build.block(Vector3(size.x - 0.02, 0.14, 0.03), 0.01), Build.paint("b98a25", 0.3, 0.7), Vector3(0, size.y * -0.5 + 0.08, side * size.z * 0.5))
 	_lamp = Build.paint("5ab4ff", 0.0, 0.3, 2.5).duplicate()
 	for z: float in [-0.25, 0.25]:
 		Build.part(self, Build.ball(Vector3.ONE * 0.1, 8), _lamp, Vector3(size.x * 0.5 - 0.2, size.y * 0.5 + 0.25, z))
@@ -38,7 +45,7 @@ func fed() -> bool:
 	return who != "" and line.where(who).distance_to(global_position) < near
 
 func run(delta: float) -> void:
-	wanted = fed() or hands("Crank") > 0
+	wanted = fed() or hands("Crank") > 0 or open_for_good != &"" and bool(Game.flag(open_for_good))
 	super(delta)
 
 func follow(delta: float) -> void:

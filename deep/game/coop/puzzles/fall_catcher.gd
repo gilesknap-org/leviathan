@@ -7,6 +7,8 @@ signal caught(player: Player)
 @export var size := Vector3(10, 1, 10)
 @export var wait := 0.8
 @export var sound := &"splash"
+## Water. Without it they just never land.
+@export var splashes := true
 @export var hurts := 0.0
 ## Leave whoever hangs from the Line alone: they are held already, and may dip a foot.
 @export var spares_hanging := false
@@ -78,7 +80,8 @@ func _catch(p: Player) -> void:
 	_out[p.get_instance_id()] = wait
 	_where[p.get_instance_id()] = p.global_position
 	var at := Vector3(p.global_position.x, global_position.y, p.global_position.z)
-	Fx.burst(&"splash", at, Vector3.UP, 2.0)
+	if splashes:
+		Fx.burst(&"splash", at, Vector3.UP, 2.0)
 	Sfx.play(sound, at)
 	Settings.rumble(0.7, 0.4, 0.3)
 	if is_instance_valid(CoopLine.current) and CoopLine.current.holds(Pair.slot_of(p)):

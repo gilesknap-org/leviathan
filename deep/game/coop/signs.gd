@@ -73,6 +73,10 @@ func _point_ahead(me: CoopPlayer) -> void:
 	var eye := me.view.aim_origin()
 	var ray := PhysicsRayQueryParameters3D.create(eye, eye + me.view.forward() * REACH, Layers.WORLD | Layers.ENEMY)
 	var hit := me.get_world_3d().direct_space_state.intersect_ray(ray)
+	# Through a pane, at what is behind it.
+	while hit and (hit.collider as Node).is_in_group(&"pane"):
+		ray.exclude += [hit.rid]
+		hit = me.get_world_3d().direct_space_state.intersect_ray(ray)
 	if hit:
 		point(me, hit.position + hit.normal * 0.06)
 
