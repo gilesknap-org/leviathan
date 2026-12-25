@@ -21,7 +21,9 @@ Planes planes(vec3 p, vec3 n, vec3 dx, vec3 dy) {
 	o.a = ivec3(ma); o.b = ivec3(me);
 	vec2 w = clamp((vec2(m[ma], m[me]) - 0.5773) / (1.0 - 0.5773), 0.0, 1.0);
 	w = pow(w, vec2(0.75)) + vec2(1e-4, 0.0);
-	o.wa = w.x / (w.x + w.y); o.wb = 1.0 - o.wa;
+	o.wb = w.y / (w.x + w.y);
+	// A second plane that hardly shows is not worth reading
+	o.wb = max(o.wb - 0.12, 0.0) / 0.76 * (o.wb < 0.5 ? 1.0 : 0.0) + (o.wb < 0.5 ? 0.0 : 0.5); o.wa = 1.0 - o.wb;
 	return o;
 }
 

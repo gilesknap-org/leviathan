@@ -1,17 +1,19 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_ohpa0"]
-[ext_resource type="Texture2D" path="res://world/textures/metal/albedo.webp" id="2_rulf6"]
-[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_v727h"]
-[ext_resource type="Texture2D" path="res://world/textures/metal/nrh.webp" id="4_k56hh"]
+[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_rulf6"]
+[ext_resource type="Texture2D" path="res://world/textures/metal/albedo.webp" id="2_v727h"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_k56hh"]
+[ext_resource type="Texture2D" path="res://world/textures/metal/nrh.webp" id="4_musyn"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_wear/wear.webp" id="5_rvv62"]
 
 [resource]
 resource_name = "steel"
 render_priority = 0
-shader = ExtResource("1_ohpa0")
-shader_parameter/albedo_map = ExtResource("2_rulf6")
-shader_parameter/nrh_map = ExtResource("4_k56hh")
-shader_parameter/noise = ExtResource("3_v727h")
+shader = ExtResource("1_rulf6")
+shader_parameter/wear_map = ExtResource("5_rvv62")
+shader_parameter/albedo_map = ExtResource("2_v727h")
+shader_parameter/nrh_map = ExtResource("4_musyn")
+shader_parameter/noise = ExtResource("3_k56hh")
 shader_parameter/tint = Color(0.5529412, 0.57254905, 0.5647059, 1)
 shader_parameter/albedo_mix = null
 shader_parameter/scale = null

@@ -1,23 +1,27 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://world/shaders/kit.gdshader" id="1_k1v3n"]
-[ext_resource type="Texture2D" path="res://world/textures/mat_concrete/albedo.jpg" id="2_jjtnu"]
-[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_xsy6m"]
-[ext_resource type="Texture2D" path="res://world/textures/mat_concrete/normal.jpg" id="4_78lf0"]
-[ext_resource type="Texture2D" path="res://world/textures/mat_concrete/orm.jpg" id="5_fnuli"]
+[ext_resource type="Shader" path="res://world/shaders/kit.gdshader" id="1_xsy6m"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_concrete/albedo.jpg" id="2_78lf0"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_enamel/nrh.webp" id="3_fnuli"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="4_k1g22"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_concrete/normal.jpg" id="5_mopm0"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_concrete/orm.jpg" id="6_adgod"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_wear/wear.webp" id="7_ank2y"]
 
 [resource]
 resource_name = "mat_concrete"
 render_priority = 0
-shader = ExtResource("1_k1v3n")
-shader_parameter/albedo_map = ExtResource("2_jjtnu")
-shader_parameter/normal_map = ExtResource("4_78lf0")
-shader_parameter/orm_map = ExtResource("5_fnuli")
-shader_parameter/noise = ExtResource("3_xsy6m")
+shader = ExtResource("1_xsy6m")
+shader_parameter/wear_map = ExtResource("7_ank2y")
+shader_parameter/albedo_map = ExtResource("2_78lf0")
+shader_parameter/normal_map = ExtResource("5_mopm0")
+shader_parameter/orm_map = ExtResource("6_adgod")
+shader_parameter/noise = ExtResource("4_k1g22")
+shader_parameter/painted = null
 shader_parameter/paint = null
-shader_parameter/mean = null
-shader_parameter/repaint = null
+shader_parameter/enamel_nrh = ExtResource("3_fnuli")
 shader_parameter/brightness = null
+shader_parameter/adrift = true
 shader_parameter/wear = null
 shader_parameter/grime = null
 shader_parameter/streaks = null

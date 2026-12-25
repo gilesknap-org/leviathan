@@ -344,6 +344,10 @@ func _level() -> void:
 		m.transform = _xf(s.xf)
 		m.add_to_group(s.group, true)
 		singles.add_child(m, true)
+	if data.get("crags"):
+		var crags := _folder(top, "Crags")
+		for c: Dictionary in data.crags:
+			crags.add_child(_crag(c))
 	var play := _folder(top, "Play")
 	var LevelNodes: GDScript = load("res://world/build/level_nodes.gd")
 	for n: Dictionary in data.nodes:
@@ -388,6 +392,28 @@ func _fill(node: Object, values: Dictionary) -> void:
 			push_error("%s has no property %s" % [node, key])
 		node.set(key, v)
 
+## Scanned rock over the level's own, with a shape of its own so that nothing goes through it.
+func _crag(c: Dictionary) -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	m.name = c.name
+	m.mesh = load(folder + c.name + ".res")
+	m.gi_mode = GeometryInstance3D.GI_MODE_STATIC
+	if c.far > 0.0:
+		m.visibility_range_end = c.far
+		m.visibility_range_end_margin = c.far * 0.1
+	if c.solid:
+		var body := StaticBody3D.new()
+		body.name = "Body"
+		body.collision_layer = Layers.WORLD
+		body.collision_mask = 0
+		body.set_meta(&"surface", &"rock")
+		var shape := CollisionShape3D.new()
+		shape.name = "Shape"
+		shape.shape = load(folder + c.name + "_shape.res")
+		body.add_child(shape)
+		m.add_child(body)
+	return m
+
 func _water(w: Dictionary) -> MeshInstance3D:
 	var size := Vector2(w.hi[0] - w.lo[0], w.hi[1] - w.lo[1])
 	var mesh := PlaneMesh.new()
@@ -419,7 +445,7 @@ func _decal(d: Dictionary) -> Decal:
 	var node := Decal.new()
 	node.name = "Decal_" + d.kind
 	node.texture_albedo = load("res://world/textures/decals/%s.webp" % d.kind)
-	if d.kind.begins_with("blood"):
+	if d.kind.begins_with("blood") or d.kind == "puddle":
 		node.texture_orm = load("res://world/textures/decals/wet_orm.png")
 	node.size = Vector3(d.size[0], d.depth * 2.0, d.size[1])
 	var dirs := {"down": Vector3.DOWN, "up": Vector3.UP, "n": Vector3.FORWARD, "s": Vector3.BACK, "e": Vector3.RIGHT, "w": Vector3.LEFT}

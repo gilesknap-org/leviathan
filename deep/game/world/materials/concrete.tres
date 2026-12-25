@@ -1,20 +1,22 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_4y220"]
-[ext_resource type="Texture2D" path="res://world/textures/concrete/albedo.webp" id="2_lfleg"]
-[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_p4m3k"]
-[ext_resource type="Texture2D" path="res://world/textures/concrete/nrh.webp" id="4_3jrdx"]
+[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_lfleg"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_slab/albedo.webp" id="2_p4m3k"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_3jrdx"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_slab/nrh.webp" id="4_japnr"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_wear/wear.webp" id="5_5s2qc"]
 
 [resource]
 resource_name = "concrete"
 render_priority = 0
-shader = ExtResource("1_4y220")
-shader_parameter/albedo_map = ExtResource("2_lfleg")
-shader_parameter/nrh_map = ExtResource("4_3jrdx")
-shader_parameter/noise = ExtResource("3_p4m3k")
-shader_parameter/tint = Color(0.54509807, 0.5411765, 0.5254902, 1)
+shader = ExtResource("1_lfleg")
+shader_parameter/wear_map = ExtResource("5_5s2qc")
+shader_parameter/albedo_map = ExtResource("2_p4m3k")
+shader_parameter/nrh_map = ExtResource("4_japnr")
+shader_parameter/noise = ExtResource("3_3jrdx")
+shader_parameter/tint = Color(0.7058824, 0.69411767, 0.67058825, 1)
 shader_parameter/albedo_mix = 1.0
-shader_parameter/scale = 0.28
+shader_parameter/scale = 0.3
 shader_parameter/relief = 1.2
 shader_parameter/metallic = null
 shader_parameter/roughness = 0.85
