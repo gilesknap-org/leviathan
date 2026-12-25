@@ -37,7 +37,7 @@ balcony, and the ladder into the safe room. Main power also opens a rock passage
 | `puzzle_post_1` | the listening post | nothing here: Vance's first phrase |
 | `l1_lift` | lift switch | `cs_descent`, end of level |
 
-**Quiet places.** `Puzzle_boiler` and `Puzzle_post_1` load `res://puzzles/<id>/` when it exists, else an empty room with a switch. The boiler room opens only after the pump hall
+**Quiet places.** `Puzzle_boiler` and `Puzzle_post_1` load `res://puzzles/<id>/`; both real rooms are in. Each lays its own steel sill over the gap the cave leaves outside its door, and saves the game when solved. The boiler room opens only after the pump hall
 fight, and nothing is left alive near it; the post has no enemy within 14 m.
 
 **The ending.** The lift stops at the first landing. `cs_descent` rides down a dark well to a shut steel door with warm light round its edges, a doormat,
@@ -69,8 +69,10 @@ Kettle, whose own scene (`cs_kettle`) starts at this door.
 
 ## Finds
 
-156 rivets, 10 flares, 7 injectors and 23 red amber, plus what enemies drop. Rivet gun in the workshop, spanner at reception. Bench in the safe room.
-Checkpoints: reception, canteen, safe room (heals), pump hall, first landing, lift station.
+156 rivets, 10 flares, 8 injectors and 23 red amber, plus what enemies drop. Rivet gun in the workshop, spanner at reception. Bench in the safe room.
+Checkpoints: reception, canteen, safe room (heals fully), pump hall, first landing, lift station; the others top health up to 80, so one stalker lunge never decides a retry. Not on Nightmare. The pump hall one saves again once the boiler is thawed.
+
+No ordinary fight waits for a lost enemy: every few seconds the idle are told where the player is, and one that has wedged itself out of sight comes in again by an entrance.
 
 ## What it says without words, and what a player will take it for
 
