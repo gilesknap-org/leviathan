@@ -1,6 +1,6 @@
 extends Node
 
-const BEATS := {outside = 0.0, cabin = 0.0, file = 18.5, island = 36.0, approach = 43.7, cable = 56.5, strike = 59.2, black = 59.5}
+const BEATS := {outside = 0.0, cabin = 0.0, file = 18.5, island = 36.0, approach = 51.0, cable = 56.5, strike = 59.2, black = 59.5}
 
 func _course(t: float) -> Vector4:
 	if t > 50.9:
@@ -92,19 +92,22 @@ func _bench(times: Array, step: Callable, storm: Node3D, island: Node3D, sea: No
 	RenderingServer.viewport_set_measure_render_time(view, true)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	print("size ", root.size, " ", RenderingServer.get_video_adapter_name())
+	var sets: Array[Array] = [[], [sea], [storm], [island], [sea, storm, island]]
 	for t: float in times:
-		var line := "RES t %5.1f" % t
-		for hide_: Array in [[], [sea], [storm], [island], [sea, storm, island]]:
-			for part: Node3D in [sea, storm, island]:
-				part.visible = not hide_.has(part)
-			var got: Array[float] = []
-			step.call(t)
-			await get_tree().process_frame
-			# Drawn and not shown: a hidden display shows so slowly that the card goes to sleep and every time comes out too long
-			for i in 60:
-				RenderingServer.force_draw(false, 0.011)
-				if i > 35:
-					got.append(RenderingServer.viewport_get_measured_render_time_gpu(view))
-			got.sort()
-			line += "  %s %.2f" % ["all" if hide_.is_empty() else "without " + ",".join(hide_.map(func(p: Node) -> String: return p.get_script().get_global_name().trim_prefix("Landing"))), got[got.size() / 2]]
-		print(line)
+		var best: Array[float] = [99.0, 99.0, 99.0, 99.0, 99.0]
+		step.call(t)
+		# The card changes its clocks as it likes, so every set is measured several times in turn and its best kept
+		for turn in 6:
+			for n in sets.size():
+				for part: Node3D in [sea, storm, island]:
+					part.visible = not sets[n].has(part)
+				await get_tree().process_frame
+				var got: Array[float] = []
+				# Drawn and not shown: a hidden display shows so slowly that the card goes to sleep and every time comes out too long
+				for i in 24:
+					RenderingServer.force_draw(false, 0.011)
+					if i > 8:
+						got.append(RenderingServer.viewport_get_measured_render_time_gpu(view))
+				got.sort()
+				best[n] = minf(best[n], got[got.size() / 2])
+		print("RES t %5.1f  all %.2f  without sea %.2f  without storm %.2f  without island %.2f  without all three %.2f" % ([t] + best))

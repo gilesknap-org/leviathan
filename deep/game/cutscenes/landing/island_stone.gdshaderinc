@@ -39,12 +39,15 @@ void fragment() {
 	float shine = pow(max(dot(n, normalize(l + v)), 0.0), 26.0) * (0.25 + 1.3 * smoothstep(0.45, 0.75, run));
 	vec3 above = sky_glow(vec3(0.0, 1.0, 0.0)) * (0.5 + 0.5 * n.y);
 	float edge = pow(1.0 - abs(dot(normalize(up_normal), v)), 5.0) * smoothstep(-0.2, 0.5, up_normal.y);
-	vec3 col = base * (above * 0.9 + BOLT * flash * (lit * 0.9 + 0.012)) + BOLT * flash * (shine * 0.55 + edge * 0.40);
+	// Not every edge: only where water stands on it
+	float broken = smoothstep(0.50, 0.70, texture(noise, vec2(p.x + p.z * 0.6, p.y * 0.8) * 0.043).y * 0.6 + run * 0.4) * smoothstep(0.35, 0.75, n.y);
+	vec3 col = base * (above * 0.9 + BOLT * flash * (lit * 0.9 + 0.012)) + BOLT * flash * (shine * mix(0.12, 0.55, broken) + edge * broken * 0.30);
 	if (painted && !far_mass) col += texture(emit_map, UV).rgb * windows * vec3(2.6, 2.2, 1.7);
 	col = far_rain(col, CAMERA_POSITION_WORLD, world);
 	col = mix(sky_glow(normalize(world - CAMERA_POSITION_WORLD)), col, known);
-	// The hill has no top that can be seen
+	// The hill has no top that can be seen, but by night it stays a darker bulk against the cloud
 	if (far_mass) {
+		col *= mix(1.0, mix(0.66, 1.0, smoothstep(0.0, 0.35, flash)), known);
 		float lid = smoothstep(190.0, 340.0, p.y + (texture(noise, p.xz * 0.0021 + clock * 0.0015).y - 0.5) * 120.0);
 		vec3 d = normalize(world - CAMERA_POSITION_WORLD);
 		col = mix(col, sky_glow(d) * 0.95 + BOLT * flash * 0.10, lid);

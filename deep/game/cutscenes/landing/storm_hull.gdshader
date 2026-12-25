@@ -1,0 +1,59 @@
+shader_type spatial;
+// The Nellie's hull in this weather: her own paint, soaked and dark, with plates and welds on the inside of the bulwarks and
+// water always running down them, more of it after each sea.
+render_mode diffuse_burley, specular_schlick_ggx, fog_disabled;
+#include "storm_air.gdshaderinc"
+uniform sampler2D color_map : source_color, filter_linear_mipmap_anisotropic;
+uniform sampler2D normal_map : hint_normal, filter_linear_mipmap_anisotropic;
+uniform sampler2D orm_map : filter_linear_mipmap_anisotropic;
+uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
+uniform sampler2D foam_map : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float slosh = 0.0;                  // how much sea is running off her just now, 0 to 1
+varying vec3 boat;
+varying vec3 out_of;
+void vertex() {
+	boat = (to_boat * MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	out_of = normalize((to_boat * MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+}
+float running(vec2 p) {
+	return texture(noise, vec2(p.x * 0.9 + p.y * 0.05, p.y * 0.16 + clock * 0.23)).x * 0.6 + texture(noise, vec2(p.x * 2.3, p.y * 0.35 + clock * 0.47)).y * 0.4;
+}
+void fragment() {
+	vec3 orm = texture(orm_map, UV).rgb;
+	vec3 paint = texture(color_map, UV).rgb;
+	// Inside the bulwarks: normals that look inboard or aft, above the deck
+	float inside = smoothstep(0.1, 0.5, max(-out_of.x * sign(boat.x), out_of.z)) * step(boat.z, -3.0) * smoothstep(1.35, 1.6, boat.y);
+	float girth = abs(boat.x) + boat.z * 0.9 + 9.0;    // from the stem aft along her side
+	vec2 p = vec2(girth * sign(boat.x), boat.y);
+	float seam = girth / 0.92, k = fract(seam) - 0.5;
+	float w = fwidth(seam) + 0.012;
+	float weld = smoothstep(w * 1.6, w * 0.4, abs(k)) * inside;
+	float strake = smoothstep(0.022, 0.008, abs(boat.y - 2.16 - 0.022 * (-boat.z - 4.0))) * inside;
+	float plate = fract(sin(floor(seam + 0.5) * 78.2 + sign(boat.x) * 3.1) * 437.5);
+	// Water: how it lies and which way it leans
+	const float e = 0.012;
+	float h = running(p);
+	vec2 lean = vec2(running(p + vec2(e, 0.0)) - h, running(p + vec2(0.0, e)) - h) / e;
+	float lace = texture(foam_map, vec2(p.x * 0.8, p.y * 0.42 + clock * 0.55)).r;
+	float film = smoothstep(0.42 - slosh * 0.2, 0.62 - slosh * 0.2, h);
+	film *= 1.0 - 0.8 * smoothstep(0.5, 0.9, abs(out_of.y));   // it runs on what stands up, and lies still on the rail
+	float white = smoothstep(1.12 - slosh * 0.50, 1.42 - slosh * 0.42, lace * 0.7 + h * 0.75) * step(0.02, slosh) * max(inside, smoothstep(0.7, 0.9, out_of.y));
+	vec3 m = texture(normal_map, UV).xyz; m.xy = m.xy * 2.0 - 1.0; m.z = sqrt(max(1.0 - dot(m.xy, m.xy), 0.0));
+	vec3 n = normalize(TANGENT * m.x + BINORMAL * m.y + NORMAL * m.z);
+	vec3 up = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz), along = normalize(cross(up, n) + 1e-4);
+	n = normalize(n - (along * lean.x * 0.07 + up * lean.y * 0.20) * film * mix(0.4, 1.0, inside) + up * (weld * k * 6.0 + strake * 0.5));
+	vec3 wn = (INV_VIEW_MATRIX * vec4(n, 0.0)).xyz, wv = (INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz;
+	vec3 r = reflect(-wv, wn);
+	float f = 0.03 + 0.97 * pow(1.0 - max(dot(wn, wv), 0.0), 5.0);
+	vec3 above = sky_glow(vec3(0.0, 1.0, 0.0));
+	// The sky low down is the brightest thing there is, and a film of water that leans a little finds it
+	float sheen = film * smoothstep(-0.05, 0.55, wn.y + lean.y * 0.05);
+	vec3 col = sky_glow(r) * f * 0.6 + above * (sheen * 0.16 + 0.05 * weld + 0.07 * strake) * max(inside, 0.15);
+	col += LANTERN * in_beam((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz) * sheen * 0.10 * inside;
+	col += above * vec3(0.75, 0.82, 0.84) * white * 0.7;
+	ALBEDO = mix(paint * vec3(0.135, 0.155, 0.165) * mix(1.0, 0.80 + 0.35 * plate, inside) * (1.0 - 0.45 * weld), vec3(0.20, 0.23, 0.24), white);
+	ROUGHNESS = mix(mix(0.45, mix(0.34, 0.20, inside), film), 0.7, white);
+	METALLIC = orm.b * 0.5; SPECULAR = 0.5; AO = orm.r;
+	EMISSION = col;
+	NORMAL = n;
+}
