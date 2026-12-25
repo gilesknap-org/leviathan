@@ -8,11 +8,14 @@ const HIGH := 2
 const ULTRA := 3
 
 # shadows: lamps that may cast shadows at once. fog: volumetric grid. particles: share of the full amount.
+# The uneven widths of the mist's grid are on purpose. The engine fits the grid to the shape of the picture and rounds down; from 64, 96 or
+# 128 the result lay on the edge, so that a change of resolution made it 99 instead of 100 high. The mist was then thrown away: one
+# picture with a white sky, and seconds until it had grown back. tests/test_smooth.gd checks these for all usual screens.
 const TIERS: Array[Dictionary] = [
-	{shadows = 2, shadow_range = 14.0, fog = Vector2i(48, 32), particles = 0.35, lod = 3.0, scatter = 0.6, probes = false},
-	{shadows = 5, shadow_range = 20.0, fog = Vector2i(64, 48), particles = 0.6, lod = 2.0, scatter = 0.8, probes = true},
-	{shadows = 9, shadow_range = 28.0, fog = Vector2i(96, 64), particles = 1.0, lod = 1.2, scatter = 1.0, probes = true},
-	{shadows = 16, shadow_range = 40.0, fog = Vector2i(128, 96), particles = 1.0, lod = 0.8, scatter = 1.3, probes = true},
+	{shadows = 2, shadow_range = 14.0, fog = Vector2i(46, 32), particles = 0.35, lod = 3.0, scatter = 0.6, probes = false},
+	{shadows = 5, shadow_range = 20.0, fog = Vector2i(67, 48), particles = 0.6, lod = 2.0, scatter = 0.8, probes = true},
+	{shadows = 9, shadow_range = 28.0, fog = Vector2i(97, 64), particles = 1.0, lod = 1.2, scatter = 1.0, probes = true},
+	{shadows = 16, shadow_range = 40.0, fog = Vector2i(129, 96), particles = 1.0, lod = 0.8, scatter = 1.3, probes = true},
 ]
 
 static var tier := HIGH

@@ -8,6 +8,7 @@ func run() -> Array[String]:
 	_cards()
 	_limits()
 	_judgement()
+	_mist()
 	return bad
 
 func _want(ok: bool, what: String) -> void:
@@ -61,4 +62,32 @@ func _judgement() -> void:
 	auto.judge(10.0, 16.67)
 	auto.judge(16.5, 16.67)
 	_want(auto.step == 0, "one full second changed the resolution")
+	Story.in_cutscene = true
+	_play(auto, 60.0, 10)
+	Story.in_cutscene = false
+	_want(auto.step == 0, "the resolution changed in the middle of a scene")
 	auto.free()
+
+## The engine throws the mist away when its grid changes, and the grid is fitted to the picture's shape in whole dots. So no step may change
+## it. The sums are the engine's own (render_forward_clustered.cpp, _update_volumetric_fog), rounding and all.
+func _mist() -> void:
+	var scales: Array[float] = AutoResolution.STEPS.duplicate()
+	for percent in range(50, 101, 5):
+		scales.append(percent / 100.0)
+	for tier in Quality.TIERS.size():
+		for screen: Vector2i in [
+			Vector2i(1280, 720), Vector2i(1366, 768), Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440), Vector2i(3840, 2160),
+			Vector2i(5120, 2880), Vector2i(1280, 800), Vector2i(1440, 900), Vector2i(1680, 1050), Vector2i(1920, 1200), Vector2i(2560, 1600),
+			Vector2i(2880, 1800), Vector2i(3840, 2400), Vector2i(2560, 1080), Vector2i(3440, 1440), Vector2i(3840, 1600), Vector2i(5120, 1440),
+			Vector2i(2256, 1504), Vector2i(3000, 2000), Vector2i(1024, 768),
+		]:
+			var made := {}
+			for scale in scales:
+				made[_grid(Vector2i(int(screen.x * scale), int(screen.y * scale)), Quality.TIERS[tier].fog.x)] = scale
+			_want(made.size() == 1, "quality %d on %dx%d: the mist is thrown away when the resolution changes, %s" % [tier, screen.x, screen.y, made])
+
+func _grid(picture: Vector2i, size: int) -> Vector2i:
+	# Packed, for the engine reckons this in 32 bits
+	var ratio := PackedFloat32Array([float(picture.x) / float((picture.x + picture.y) / 2)])
+	var fitted := PackedFloat32Array([size * ratio[0], size / ratio[0]])
+	return Vector2i(int(fitted[0]), int(fitted[1]))
