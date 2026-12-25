@@ -491,7 +491,8 @@ func _steam(room: PuzzleRoom, title: String) -> void:
 	if not _good(await _ticks_until(func() -> bool: return bool(Game.flag(&"puzzle_boiler")) and p.is_solved, 12.0), "the shaft door thaws for the %s: %s" % ["one at the pipes" if pipes else "one at the desk", p.flow.out]):
 		stuck += 1
 	await _meet("steam done")
-	_good(p.flow.out.door == 4.0 and p.flow.out.urn == 2.0 and desk.whole(), "and the steam stays on")
+	# The desk tells the pipes on its next tick.
+	_good(await _ticks_until(func() -> bool: return p.flow.out.door == 4.0 and p.flow.out.urn == 2.0 and desk.whole(), 2.0), "and the steam stays on")
 	if pipes:
 		await _ticks_until(func() -> bool: return _noted("steam out"), 30.0)
 	await fingers.walk(room.to_global(Vector3(0, 0, -1.4)))

@@ -40,6 +40,9 @@ def add(L):
             m.box("concrete", [b - a for a, b in zip(lo, hi)], turn @ mid + (x, y, z), turn, grime=0.5, wet=0.4)
         L.mesh(m, name=f"Bulkhead{n}")
     L.node("PairTunnel", (0, 0, 0), name="PairTunnel", groups=["coop_only"])
+    # Two have the water 1.3 m lower (LOW in pair_tunnel.gd). What drifts on it would hang in the second shutter
+    bag, = (p for p in L.pieces if p["name"] == "body_bag" and abs(p["pos"][0] - 6.2) < 0.1 and abs(p["pos"][2] + 41) < 0.1)
+    bag["layer"] = "solo_only"; L.piece("body_bag", 9.6, -6.3, -37.6, 12, tilt=(0, 6), collide=False, layer="coop_only")
     # Where two come back to once the shutters are open, short of the first. Not in the group, or whoever goes on alone from
     # this save would find it gone and begin at the jetty; the flag is only ever set by two, so one player never saves here
     L.checkpoint("CheckTunnel", 4.2, -5.5, -28.0, -45, needs_flag="l1_live")
