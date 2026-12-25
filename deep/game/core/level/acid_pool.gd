@@ -2,6 +2,8 @@ class_name AcidPool extends Area3D
 # Burning ground. Hurts anything but parasites standing in it, then dries.
 
 const DAMAGE := 13.0
+## Held here, or it goes with the last pool and the next one has it prepared again: 60 ms.
+const SHADER := preload("res://core/shaders/acid_pool.gdshader")
 
 var radius := 1.6
 var life := 7.0
@@ -46,7 +48,7 @@ func _ready() -> void:
 		var quad := PlaneMesh.new()
 		quad.size = Vector2.ONE * radius * 2.4
 		var mat := ShaderMaterial.new()
-		mat.shader = load("res://core/shaders/acid_pool.gdshader")
+		mat.shader = SHADER
 		quad.material = mat
 		_disc.mesh = quad
 		_disc.position.y = 0.03
