@@ -165,7 +165,8 @@ def hall(L):
     for i in range(6):
         x = 0.55 + i * 0.3
         m.tube("brass", [(x, 1.68, 9.95), (x, 1.66, 9.87), (x, 1.71, 9.85)], 0.007, 6)
-        if i in (0, 2, 3, 5):   # coats, long unworn
+        if i in (0, 2, 3, 5):   # coats, long unworn, by their loops
+            m.tube("rope", [(x, 1.665, 9.87), (x, 1.56, 9.88)], 0.004, 5)
             c = ("tarp", "fabric_blanket", "paint_mustard", "leather")[i % 4]
             m.box(c, (0.34, 0.5, 0.11), (x, 1.36, 9.88), euler(-3, 0, RNG.uniform(-3, 3)), bevel=0.05, wear=0.0, grime=0.4)
             m.box(c, (0.4, 0.55, 0.13), (x, 0.92, 9.87), euler(-2), bevel=0.05, wear=0.0, grime=0.5)
@@ -190,7 +191,7 @@ def hall(L):
     L.pickup("rivets", 4.15, 0, 8.8, 12, name="Rivets"); L.pickup("rivets", 5.72, 0, 8.8, 12, name="RivetsLate", groups=["stage>=2"]); L.pickup("shells", 4.9, 0, 8.75, 4, name="Shells", groups=["stage>=3"])
     pendant(L, 4.95, 2.3, 8.9, "kettle_b", energy=2.6)
     # Little lights round the edges, more each time
-    L.node("FairyLights", (0.12, 2.86, 0.14), name="Fairy", to=(8.7, 0, 0), nails=5); L.node("FairyLights", (8.86, 2.76, 0.3), name="FairyBeam", to=(0, 0, 9.4), nails=6)
+    L.node("FairyLights", (0.12, 2.86, 0.14), name="Fairy", to=(8.7, 0, 0), nails=5); L.node("FairyLights", (8.874, 2.9, 0.3), name="FairyBeam", to=(0, 0, 9.4), nails=6)
     L.node("FairyLights", (0.12, 2.86, 9.86), name="FairySouth", to=(8.7, 0, 0), nails=5, circuit="kettle_b"); L.node("FairyLights", (0.14, 2.86, 0.2), name="FairyWest", to=(0, 0, 9.6), nails=5, circuit="kettle_c")
     # The kettle's own sign at k2, cake at k3, flags when there is something to celebrate
     note(L, "THE KETTLE", 7.45, 2.45, 9.96, 0, (1.7, 0.44), "painted", when="stage>=2")
@@ -198,6 +199,10 @@ def hall(L):
     for a, b in (((0.1, 2.85, 0.3), (8.8, 2.9, 4.2)), ((0.1, 2.85, 9.6), (8.8, 2.9, 5.8))):
         L.mesh(things.bunting(a, b, 26, 0.3), solid=False, name="Bunting", group="stage>=3")
     L.mesh(things.bunting((1.4, 2.87, 0.5), (8.3, 2.87, 9.5), 30, 0.34, ("paint_yellow", "rubber")), solid=False, name="TapeBunting")
+    m = Mesh()
+    for x, z in ((1.4, 0.5), (8.3, 9.5)):
+        m.rod("rope", (x, 2.865, z), (x, TOP + 0.01, z), 0.004)
+    L.mesh(m, solid=False, name="BuntingNails")
     L.node("Cake", (3.6, 1.03, 0.18), name="Cake", groups=["stage>=3"])
 
 
@@ -218,8 +223,8 @@ def measuring(L):
     # A little apart, on the wall itself
     line = Mesh(); line.beam("rubber", (0.0006, 1.70, 7.93), (0.0006, 1.70, 8.0), (0.0022, 0.0006), up=(1, 0, 0), bevel=0.0002); L.mesh(line, solid=False, name="PencilLine")
     note(L, "Dr V.  1.70", 0.0015, 1.72, 7.98, -90, (0.11, 0.024), "pencil"); note(L, "(mark kept)", 0.0015, 1.675, 7.98, -90, (0.09, 0.018), "pencil")
-    note(L, "MEASURING.  C. LAMB.\nFor the coffins\nlifejackets", 0.03, 2.33, 7.67, -90, (0.34, 0.15), "card")
-    m = Mesh(); m.beam("rubber", (0.0335, 2.332, 7.55), (0.0335, 2.328, 7.79), (0.004, 0.0006), up=(1, 0, 0), bevel=0.0002); L.mesh(m, solid=False, name="CrossedOut")
+    note(L, "MEASURING.  C. LAMB.\nFor the coffins\nlifejackets", 0.005, 2.33, 7.67, -90, (0.34, 0.15), "card")
+    m = Mesh(); m.beam("rubber", (0.0085, 2.332, 7.55), (0.0085, 2.328, 7.79), (0.004, 0.0006), up=(1, 0, 0), bevel=0.0002); L.mesh(m, solid=False, name="CrossedOut")
     L.node("MeasureDoor", (0.03, 0, 7.67), -90, name="Measure", corner=(6.1, 0, 8.75), stand=(1.5, 0, 7.45))
 
 
@@ -248,6 +253,8 @@ def kitchen(L):
         for x in (3.6, 5.2, 6.8):
             m.beam("steel_dark", (x, y - 0.03, -3.36), (x, y - 0.17, -3.58), (0.02, 0.02))
     m.rod("steel", (2.0, 2.55, -1.9), (5.2, 2.55, -1.9), 0.014)
+    for x in (2.05, 3.6, 5.15):
+        m.rod("steel", (x, 2.55, -1.9), (x, TOP + 0.01, -1.9), 0.007)
     for i in range(9):   # pans and ladles on a rail
         x = 2.2 + i * 0.35
         m.tube("steel", [(x, 2.56, -1.9), (x, 2.5, -1.9)], 0.004, 5)
@@ -261,7 +268,7 @@ def kitchen(L):
     clutter(L, 3.6, 6.9, 1.55, -3.45, "tin tin tin tin tin", gap=0.082); clutter(L, 3.6, 6.9, 1.95, -3.45, "tin tin bottle tin"); clutter(L, 3.6, 5.6, 2.35, -3.45, "tin tin tin", gap=0.082)
     for i in range(7):
         add(L, things.jar(("food", "leather", "paint_mustard", "paint_red", "paper")[i % 5], 0.05, 0.13 + 0.03 * (i % 3)), 5.8 + i * 0.15, 2.35, -3.45, name="Jar")
-    note(L, "PEAS", 4.3, 1.6, -3.318, 180, (0.16, 0.06), "tape"); note(L, "PEAS (OTHER)", 5.9, 2.0, -3.318, 180, (0.24, 0.06), "tape"); note(L, "NOT PEAS", 4.6, 2.4, -3.318, 180, (0.2, 0.06), "tape")
+    note(L, "PEAS", 4.3, 1.535, -3.318, 180, (0.16, 0.06), "tape"); note(L, "PEAS (OTHER)", 5.9, 1.935, -3.318, 180, (0.24, 0.06), "tape"); note(L, "NOT PEAS", 4.6, 2.335, -3.318, 180, (0.2, 0.06), "tape")
     note(L, "FED TODAY:  3", 6.31, 2.45, 0.035, 180, (0.7, 0.24), "slate", when="stage=1")
     note(L, "FED TODAY:  lost count", 6.31, 2.45, 0.035, 180, (0.7, 0.24), "slate", when="stage=2")
     note(L, "FED TODAY:  everyone", 6.31, 2.45, 0.035, 180, (0.7, 0.24), "slate", when="stage>=3")
@@ -287,8 +294,8 @@ def boiler_nook(L):
     L.mesh(m, name="Nook")
     add(L, things.boiler(), 7.85, 0, -1.55, 180, "Boiler", box=(1.05, 2.3, 1.05))
     m = Mesh()
-    m.tube("copper", [(7.85, 2.28, -1.55), (7.85, 2.55, -1.55), (8.5, 2.55, -1.55), (8.95, 2.55, -1.0), (8.95, 2.55, -0.1)], 0.055, 12)
-    m.tube("copper", [(8.4, 0.3, -1.5), (8.8, 0.3, -1.5), (8.95, 0.3, -1.3), (8.95, 0.3, -0.1)], 0.04, 10)
+    m.tube("copper", [(7.85, 2.28, -1.55), (7.85, 2.55, -1.55), (8.5, 2.55, -1.55), (8.95, 2.55, -1.0), (8.95, 2.55, -0.03)], 0.055, 12)
+    m.tube("copper", [(8.3, 0.3, -1.5), (8.8, 0.3, -1.5), (8.95, 0.3, -1.3), (8.95, 0.3, -0.03)], 0.04, 10)
     for i in range(3):   # socks on the pipe
         m.box(("fabric_white", "fabric_blanket", "paint_mustard")[i], (0.012, 0.24, 0.09), (8.95, 2.38, -0.75 + i * 0.2), euler(0, 0, 3), bevel=0.004, wear=0.0)
         m.box(("fabric_white", "fabric_blanket", "paint_mustard")[i], (0.012, 0.08, 0.17), (8.95, 2.24, -0.79 + i * 0.2), euler(0, 0, 3), bevel=0.004, wear=0.0)
@@ -423,7 +430,7 @@ def bunks(L):
             m.box(("fabric_blanket", "tarp")[i // 2], (0.075, 1.95, 0.05), (x + (k if i % 2 == 0 else -k) * 0.068, 1.12, 7.46 + 0.02 * (k % 2)), (k % 2) * 30 - 15, bevel=0.02, wear=0.0, grime=0.3)
     for x0 in (-6.6, -3.9):
         m.rod("brass", (x0, 2.12, 7.46), (x0 + 2.1, 2.12, 7.46), 0.012)
-    m.tube("rope", [(-0.3, 2.42, 6.55), (-2.4, 2.3, 6.6), (-4.4, 2.42, 6.65)], 0.004, 5)   # washing
+    line = Mesh(); line.tube("rope", [(-0.3, 2.42, 6.55)] + [(x, 2.42 - 0.12 * math.sin(math.pi * (-0.3 - x) / 4.1), 6.58) for x in np.linspace(-0.8, -4.25, 12)], 0.004, 5); L.mesh(line, solid=False, name="Rope")   # washing
     for i, (c, w, h) in enumerate((("fabric_white", 0.46, 0.5), ("fabric_blanket", 0.3, 0.36), ("fabric_white", 0.22, 0.26), ("fabric_blanket", 0.46, 0.5), ("tarp", 0.36, 0.56), ("fabric_white", 0.1, 0.24), ("fabric_blanket", 0.1, 0.24))):
         x = -0.8 - i * 0.55; shell.cloth(m, c, w, h, x, 2.42 - 0.12 * math.sin(math.pi * (-0.3 - x) / 4.1), 6.58, RNG.uniform(-6, 6), seed=i)
     m.box("fabric_white", (0.4, 0.09, 0.3), (-6.2, 0.63, 7.95), 90, bevel=0.04, wear=0.0)
@@ -433,6 +440,7 @@ def bunks(L):
     note(L, "NIGHT SHIFT SLEEPING", -4.25, 1.72, 7.375, 0, (0.3, 0.08), "sign"); note(L, "NIGHT SHIFT STILL SLEEPING.\nWe have checked.", -4.2, 1.56, 7.37, 0, (0.2, 0.08))
     note(L, "This bunk:  KIT\nThat bunk:  also Kit\n(books)", -1.55, 1.6, 7.375, 0, (0.22, 0.14))
     n, _ = things.books(14); add(L, n, -3.4, 1.55, 8.2, 0, "BunkBooks")
+    m = Mesh(); m.span("wood_dark", (-3.9, 1.525, 8.1), (-2.85, 1.55, 8.5), bevel=0.005); L.mesh(m, solid=False, name="BunkShelf")
     L.piece("boots", -4.1, 0, 7.2, 10, collide=False); L.piece("poster_red_amber", -2.2, 1.6, 6.02, 180, collide=False)
     note(L, "TO THE CABLE CAR", -6.96, 2.32, 6.7, -90, (0.8, 0.18), "sign")
     L.node("KettleExit", (-7.0, 0, 6.7), -90, name="ToCableCar", way="down")
@@ -550,7 +558,11 @@ def staff(L):
     wall(m, "z", 10.0, -8.0, -0.1, y, 2.95, 1, **kw); wall(m, "z", 12.0, -8.0, -0.1, y, 2.95, -1, **kw)
     wall(m, "x", -8.0, 10.0, 12.0, y, 2.95, 1, holes=[(10.25, 11.35, y, y + 2.12)], **kw); wall(m, "x", -0.1, 10.0, 12.0, y, 2.95, -1, holes=[(10.2, 11.4, y, y + 2.1)], **kw)
     ceiling(m, 10.0, -8.0, 12.0, -0.1, 2.95, beams=(-6.4, -4.3, -2.2), along="x", size=(0.14, 0.1))
-    m.tube("copper", [(10.09, 2.75, -7.95), (10.09, 2.75, -0.15)], 0.035, 10); m.tube("steel_galv", [(10.08, 2.62, -7.95), (10.08, 2.62, -0.15)], 0.025, 8)
+    m.tube("copper", [(10.09, 2.75, -8.03), (10.09, 2.75, -0.07)], 0.035, 10); m.tube("steel_galv", [(10.08, 2.62, -8.03), (10.08, 2.62, -0.07)], 0.025, 8)
+    for z in (-7.0, -5.2, -3.4, -1.4):   # brackets
+        m.span("steel_dark", (9.99, 2.56, z - 0.02), (10.012, 2.8, z + 0.02), bevel=0.002)
+        for y1, x1 in ((2.594, 10.115), (2.714, 10.135)):
+            m.span("steel_dark", (10.0, y1 - 0.012, z - 0.015), (x1, y1 + 0.002, z + 0.015), bevel=0.002)
     L.mesh(m, name="Staff")
     pendant(L, 10.8, 2.4, -1.6, energy=2.4, reach=3.2, scale_by=0.75); pendant(L, 10.8, 2.4, -5.8, "kettle_b", energy=2.2, reach=3.2, scale_by=0.75)
     L.light("fill", 10.8, 1.7, -7.2, color="8fb0c8", energy=0.6, reach=3.4)
@@ -570,10 +582,10 @@ def window_shaft(L):
     for z in (4.6, 8.2):
         m.tube("steel_dark", [(20.0, -16, z), (20.0, 13, z)], 0.07, 8)
         for y in range(-14, 13, 2):
-            m.beam("steel_dark", (20.0, y, z), (17.4, y + 0.6, z), (0.1, 0.1))
-    m.tube("steel", [(21.6, -16, 6.4), (21.6, 13, 6.4)], 0.025, 6)
+            m.beam("steel_dark", (20.0, y, z), (17.4, y + 0.6, z), (0.13, 0.13))
+    rope = Mesh(); rope.tube("steel", [(21.6, -17.5, 6.4), (21.6, 15, 6.4)], 0.025, 6); L.mesh(rope, solid=False, name="Rope")
     for y, z in ((3.6, 3.0), (3.6, 4.4), (-1.0, 8.6), (6.4, 8.9), (-5.5, 5.0), (0.8, 5.4), (0.8, 6.8), (-1.0, 4.0), (2.4, 8.0), (-2.6, 6.2), (3.6, 7.0)):   # windows across the way, some still lit
-        m.box("window_lit" if y != 3.6 or z < 4 else "window_dark", (0.1, 0.9, 0.7), (27.3, y, z), bevel=0.01); m.box("steel_dark", (0.12, 1.06, 0.86), (27.36, y, z), bevel=0.02)
+        m.box("window_lit" if y != 3.6 or z < 4 else "window_dark", (0.1, 0.9, 0.7), (27.3, y, z), bevel=0.01); m.box("steel_dark", (1.5, 1.06, 0.86), (28.05, y, z), bevel=0.02)
     L.mesh(m, solid=False, name="ShaftWorks")
     L.light("shaft", 22.5, 12.5, 6.4, reach=30, energy=26); L.light("fill", 20.0, 3.4, 9.2, color="8fb4d0", energy=2.0, reach=11); L.light("fill", 24.5, 0.0, 4.0, color="ff9a4a", energy=1.4, reach=9)
     L.light("caged", 19.0, 4.6, 4.7, energy=2.6); L.light("amber", 23.0, -11, 6.4, energy=4.0, reach=12)

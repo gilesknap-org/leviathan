@@ -159,7 +159,7 @@ func _stand_in(top: Node3D) -> void:
 	Build.part(_disc, Build.tube(0.17, 0.17, 0.005, 40), Build.paint("0c0b0c", 0.2, 0.2))
 	Build.part(_disc, Build.tube(0.055, 0.055, 0.007, 30), Build.paint("c8743a", 0.0, 0.6))
 	Build.part(_disc, Build.block(Vector3(0.09, 0.009, 0.012), 0.002), Build.paint("efe2bd", 0.0, 0.6), Vector3(0.02, 0.001, 0))
-	Build.part(top, Build.block(Vector3(0.62, 0.1, 0.03), 0.008), Build.paint("1c1410", 0.0, 0.4), Vector3(0, 0.845, -0.335))
+	Build.part(top, Build.block(Vector3(0.62, 0.1, 0.07), 0.008), Build.paint("1c1410", 0.0, 0.4), Vector3(0, 0.845, -0.315))
 	for i in 4:
 		Build.part(top, Build.block(Vector3(0.09, 0.03, 0.03), 0.006), _neon(["ffd98a", "ff8a4a", "ffd98a", "ff8a4a"][i]), Vector3((i - 1.5) * 0.13, 0.755, -0.31), Vector3(-20, 0, 0))
 	for i in 7:

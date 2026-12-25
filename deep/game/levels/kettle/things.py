@@ -52,7 +52,7 @@ def sink():
     for x in (-0.38, 0.38):
         m.beam("steel_dark", (x, 0, 0.18), (x, 0.66, 0.18), (0.04, 0.04)); m.beam("steel_dark", (x, 0, -0.18), (x, 0.66, -0.18), (0.04, 0.04))
     for x in (-0.1, 0.1):
-        m.tube("brass", [(x, 1.16, 0.25), (x, 1.16, 0.1), (x, 1.1, 0.06)], 0.013, 8); m.box("brass", (0.07, 0.012, 0.012), (x, 1.2, 0.16), bevel=0.003); m.rod("brass", (x, 1.16, 0.16), (x, 1.2, 0.16), 0.007)
+        m.tube("brass", [(x, 1.16, 0.3), (x, 1.16, 0.1), (x, 1.1, 0.06)], 0.013, 8); m.box("brass", (0.07, 0.012, 0.012), (x, 1.2, 0.16), bevel=0.003); m.rod("brass", (x, 1.16, 0.16), (x, 1.2, 0.16), 0.007)
     for i in range(6):   # plates, drying
         m.lathe("ceramic", [(0, 0), (0.07, 0.0), (0.115, 0.018), (0.11, 0.022), (0, 0.006)], (0.2 + i * 0.035, 0.98, 0.02), euler(0, 0, 82), seg=24)
     m.span("wood", (0.12, 0.9, -0.2), (0.45, 0.915, 0.2), bevel=0.004)
@@ -91,7 +91,7 @@ def boiler():
     m.beam("paint_red", (0, 1.38, -0.535), (0.05, 1.43, -0.535), (0.008, 0.003))
     m.rod("brass", (-0.24, 1.12, -0.44), (-0.28, 1.12, -0.62), 0.016)
     m.rod("brass", (-0.28, 1.12, -0.6), (-0.28, 1.05, -0.6), 0.012)
-    m.box("paint_red", (0.09, 0.012, 0.014), (-0.28, 1.15, -0.57))
+    m.rod("brass", (-0.27, 1.12, -0.57), (-0.27, 1.15, -0.57), 0.006); m.box("paint_red", (0.09, 0.012, 0.014), (-0.28, 1.15, -0.57))
     return m
 
 
@@ -139,7 +139,7 @@ def stool(h=0.5, mat="wood"):
 
 def standing_lamp():
     m = Mesh()
-    m.lathe("brass", [(0, 0), (0.15, 0), (0.15, 0.02), (0.03, 0.04), (0.013, 0.06), (0.013, 1.42), (0, 1.42)], seg=20)
+    m.lathe("brass", [(0, 0), (0.15, 0), (0.15, 0.02), (0.03, 0.04), (0.013, 0.06), (0.013, 1.61), (0, 1.61)], seg=20)
     return m
 
 
@@ -147,6 +147,8 @@ def mug_rack(cols=7, rows=6, dx=0.165, dy=0.2):
     """Board and hooks, one for each of the crew and one to spare. Back at z = 0, facing -Z, origin at its foot."""
     m = Mesh(); w, h = cols * dx + 0.08, rows * dy + 0.08
     m.span("wood_dark", (-w / 2, 0, -0.03), (w / 2, h, 0), bevel=0.01)
+    for s in (-1, 1):   # the battens it is screwed to
+        m.span("wood_dark", (s * w * 0.4 - 0.03, 0.05, -0.005), (s * w * 0.4 + 0.03, h - 0.05, 0.036), bevel=0.004)
     spots = []
     for r in range(rows):
         y = h - 0.1 - r * dy

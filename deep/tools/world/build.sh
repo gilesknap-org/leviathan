@@ -7,6 +7,7 @@
 #   build.sh adopt            import, then only the second half: after new files arrive in res://models
 #   build.sh pieces <out.png> <name[/degrees]>...   a picture of kit pieces side by side
 #   build.sh level <id> [rock|dress]   whole level; "dress" reuses the last rock, which is most of the time
+#   build.sh mend <id>        set down, fix or brace whatever hangs in the air (rests.json); then build again with "dress"
 #   build.sh check <id>       reach every mark on foot, headroom, leaks
 #   build.sh views <id> [pattern]      render the views listed in layout.py to .tools/build/<id>/views
 #   build.sh bench <id>       GPU and CPU frame times for those views at 1440p on each quality tier
@@ -19,10 +20,11 @@ case ${1:?command} in
 	setup) uv venv --allow-existing --python 3.12 .tools/venv && uv pip install --python "$py" numpy scipy scikit-image numba pillow meshoptimizer ;;
 	textures) "$py" import_settings.py; "$run" import ;;
 	materials) "$run" headless --script res://world/build/make_materials.gd ;;
-	kit) "$0" materials; "$py" -c "import export; export.write_kit()"; "$run" headless --script res://world/build/bake_kit.gd -- "$here/.tools/build/kit"; "$run" headless --script res://world/build/adopt_kit.gd ;;
-	adopt) "$run" import; "$0" materials; "$run" headless --script res://world/build/adopt_kit.gd ;;
+	kit) "$0" materials; "$py" -c "import export; export.write_kit()"; "$run" headless --script res://world/build/bake_kit.gd -- "$here/.tools/build/kit"; "$run" headless --script res://world/build/adopt_kit.gd; "$run" headless --script res://world/build/feet.gd ;;
+	adopt) "$run" import; "$0" materials; "$run" headless --script res://world/build/adopt_kit.gd; "$run" headless --script res://world/build/feet.gd ;;
 	pieces) "$run" render --script res://world/build/pieces.gd -- "$(realpath -m "$2")" "${@:3}" ;;
-	level) "$py" build.py "$2" "${3:-all}"; SIZE=320x180 "$run" render --script res://world/build/build_level.gd -- "$2" "$here/.tools/build/$2" ;;
+	level) "$py" build.py "$2" "${3:-all}"; "$run" headless --script res://world/build/build_level.gd -- "$2" "$here/.tools/build/$2" ;;
+	mend) "$run" headless --script res://world/build/mend.gd -- "$2" ;;
 	check) "$run" headless --script res://world/build/check_level.gd -- "$2" "$here/.tools/build/$2" ;;
 	views) mkdir -p ".tools/build/$2/views"; SIZE=${SIZE:-1600x900} "$run" render --script res://world/build/views.gd -- "$2" "$here/.tools/build/$2" "${3:-}" ;;
 	bench) SIZE=2560x1440 "$run" render --script res://world/build/bench.gd -- "$2" "$here/.tools/build/$2" "${3:-}" ;;
