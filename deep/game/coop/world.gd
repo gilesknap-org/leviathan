@@ -334,7 +334,8 @@ func show(node: Node, value: Variant) -> void:
 	elif value == null:
 		return
 	elif node is EncounterZone:
-		if not node.done:
+		# "running" is for saves; _show_live() says so here.
+		if not node.done and value is bool:
 			node.done = true
 			node.running = false
 			for door: Door in node.lock_doors:
