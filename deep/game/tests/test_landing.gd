@@ -54,10 +54,15 @@ func _watch(level: Level, until: float) -> void:
 		bad.append("the scene did not begin")
 		return
 	var time := 0.0
+	var heard := false
 	while Story.in_cutscene and time < minf(until, 200.0):
 		time = minf(time + 0.4, until)
 		scene._time = maxf(scene._time, time)
 		await get_tree().process_frame
+		if Story.in_cutscene and (WorldFx.current.beating or (scene._now() < scene._beats.black and Music._ambience_name)):
+			heard = true
+	if heard:
+		bad.append("the level was heard behind the scene")
 	if until == INF and Story.in_cutscene:
 		bad.append("the scene did not come to an end")
 	Story.end_cutscene()
@@ -76,5 +81,6 @@ func _state(level: Level) -> Dictionary:
 		"camera in use": view.camera.current, "control": player.controlled, "health": player.health, "lamp": view.lamp.visible, "hands": view.hands.visible,
 		"weapon": Game.loadout.current, "flags": Game.flags.duplicate(), "objective": Game.objective, "things in the level": level.get_child_count(),
 		"sound effects on the buses": effects, "loudness": AudioServer.get_bus_volume_db(0), "speed of time": Engine.time_scale,
+		"the knock": WorldFx.current.beating, "the weather": Music._ambience_name,
 		"environment": get_viewport().get_camera_3d().environment, "nodes of the Nellie": level.find_child("Nellie", true, false).find_children("*", "", true, false).size(),
 	}

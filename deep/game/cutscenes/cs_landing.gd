@@ -142,8 +142,18 @@ func _look_round(delta: float) -> void:
 	if _now() > _beats.cable - 0.6 or _out:
 		_look *= exp(-7.0 * delta)
 
+## Nothing of the level is heard behind the scene: no knock and no words for one before the player has the controls,
+## and none of its weather before the jetty.
+func _hold_level(quiet: bool) -> void:
+	var world := WorldFx.current
+	if world:
+		world.beating = false
+	var zone := (Game.level as Level).zone
+	Music.set_ambience(&"" if quiet else (zone.ambience if zone else &"amb_storm"))
+
 func _frame() -> void:
 	var t := _now()
+	_hold_level(t < _beats.black)
 	if t >= _beats.black and not _landed:
 		_landed = true
 		_leave_sea()
@@ -241,6 +251,10 @@ func shot_name() -> String:
 	return "outside " + outside if outside else out
 
 func _settle() -> void:
+	_hold_level(false)
+	if WorldFx.current:
+		WorldFx.current.beating = true
+		WorldFx.current.since = 0.0
 	_wreck.finish()
 	_ashore.finish()
 	_give_back()
