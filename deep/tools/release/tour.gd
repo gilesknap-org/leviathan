@@ -11,7 +11,15 @@ func _process(_d: float) -> void:
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var game := get_node("/root/Game")
+	# No window manager here to make a full screen of it
+	var window := get_window()
+	window.mode = Window.MODE_WINDOWED
+	window.borderless = true
+	window.size = DisplayServer.screen_get_size()
+	window.position = Vector2i.ZERO
 	await get_tree().create_timer(4.0).timeout
+	var set_to: Dictionary = get_node("/root/Settings").values
+	print("TOUR picture %s, quality %s, resolution %s" % [get_viewport().get_texture().get_size(), set_to.quality, set_to.resolution])
 	var seen: Array = []
 	var places: Array = game.LEVELS.duplicate()
 	# The two-player course, in the builds that have one.

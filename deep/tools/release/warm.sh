@@ -4,7 +4,7 @@
 # The first time a level is drawn on a computer, the graphics driver needs a while to get ready. This does that for a
 # build before anyone plays: it visits every level on a screen nobody sees, in a home of its own, and gives the menu
 # entry's folder only the prepared shaders. Run it after fetch.sh. Pictures and times are left in deep/build/tour. No
-# save is touched. If a level's picture at the dearest settings is glaring white, magenta or black, it says so and stops.
+# save is touched. A copy of the player's settings is used, on a screen as large as SCREEN says (3840x2160 without it). If a level's picture at the dearest settings is glaring white, magenta or black, it says so and stops.
 set -euo pipefail
 here=$(cd -- "$(dirname -- "$0")" && pwd)
 build=$(dirname "$(git -C "$here" rev-parse --path-format=absolute --git-common-dir)")/deep/build
@@ -12,11 +12,12 @@ tour="$build/tour"
 mine="$tour/home/godot/app_userdata/Station Nine"
 theirs="${XDG_DATA_HOME:-$HOME/.local/share}/leviathan-play/godot/app_userdata/Station Nine"
 rm -rf "$tour"
-mkdir -p "$tour/home"
+mkdir -p "$mine"
+[ ! -f "$theirs/settings.cfg" ] || cp "$theirs/settings.cfg" "$mine/"
 ln "$(readlink -f "$build/${1:-latest}")"/StationNine-linux/StationNine.{x86_64,pck} "$tour/"
 # The finished program reads this file beside it, and that is the way in.
 printf '[autoload]\nTour="*%s"\n[application]\nrun/flush_stdout_on_print=true\nrun/flush_stdout_on_print.release=true\n' "$here/tour.gd" > "$tour/override.cfg"
-TOUR_SHOTS="$tour" XDG_DATA_HOME="$tour/home" LIMIT=1200 xvfb-run -a -s "-screen 0 1920x1080x24" \
+TOUR_SHOTS="$tour" XDG_DATA_HOME="$tour/home" LIMIT=1200 xvfb-run -a -s "-screen 0 ${SCREEN:-3840x2160}x24" \
 	"$here/../run.sh" shown "$tour/StationNine.x86_64" --audio-driver Dummy > "$tour/log" 2>&1 || true
 grep -E "^TOUR|^(SCRIPT |USER )?ERROR" "$tour/log"
 grep -q "^TOUR DONE" "$tour/log" || { echo "the tour did not finish, see $tour/log" >&2; exit 1; }
