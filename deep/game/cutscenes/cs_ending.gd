@@ -10,7 +10,7 @@ const PEOPLE := "res://models/people/%s.glb"
 ## Bench height on the port side, where Tully sits.
 const BENCH := 1.40
 ## In the boat's space, where their feet are. Whoever has a clip for it sits.
-const PLACES := {olwen = Vector3(1.22, 0.96, 1.86), dobbs = Vector3(1.70, 0.94, 2.62), kit = Vector3(1.70, 0.94, 3.5), lamb = Vector3(1.05, 1.0, 4.35), anselm = Vector3(1.15, 1.04, 5.3)}
+const PLACES := {olwen = Vector3(1.22, 0.96, 1.70), dobbs = Vector3(1.70, 0.94, 2.35), kit = Vector3(1.70, 0.94, 3.02), lamb = Vector3(1.70, 0.94, 3.69), anselm = Vector3(1.30, 0.96, 4.40)}
 ## Over Tully's shoulder, to where her head will be.
 const SHOULDER := Vector3(-0.12, 2.26, 3.16)
 const AHEAD := Vector3(-9.0, 2.62, -1.45)
@@ -50,7 +50,7 @@ func _direct() -> void:
 	act(6.3, _turn.bind(58.0))
 	# All of them.
 	act(on(&"end_09", -2.7), _turn.bind(86.0))
-	_cut(on(&"end_09", -2.7), Vector3(-0.85, 2.0, 3.35), Vector3(1.45, 2.14, 2.55), {to = Vector3(-0.8, 2.05, 2.85), fov = 42.0, focus = 2.4})
+	_cut(on(&"end_09", -2.7), Vector3(-0.9, 2.0, 3.10), Vector3(1.45, 2.14, 3.02), {to = Vector3(-0.8, 2.03, 2.95), fov = 43.0, focus = 2.4})
 	_cut(on(&"end_09", 1.6), Vector3(-3.35, 2.2, 3.5), Vector3(-1.55, 2.05, 3.05), {to = Vector3(-3.1, 2.18, 3.4), fov = 33.0, focus = 1.8})
 	# What do we tell Halden.
 	_cut(on(&"end_03", -1.2), SHOULDER, AHEAD, {fov = 46.0})
@@ -59,7 +59,7 @@ func _direct() -> void:
 	act(rise, _her.rise)
 	act(rise, _stage.rumble_up)
 	var seen := rise + 2.8
-	_cut(seen, Vector3(-0.8, 2.05, 2.85), Vector3(1.45, 2.30, 2.6), {fov = 43.0, focus = 2.4})
+	_cut(seen, Vector3(-0.9, 2.05, 3.0), Vector3(1.45, 2.30, 3.0), {fov = 45.0, focus = 2.4})
 	for who: StringName in PLACES:
 		act(seen - 0.4, _up.bind(who))
 	shot(seen + 2.4, _at + Vector3(-8, 3.0, -5), _at + Vector3(-300, 34, -196), {look_to = _at + Vector3(-300, 58, -226), fov = 27.0, fov_to = 25.0})
@@ -70,10 +70,12 @@ func _direct() -> void:
 	act(look, _clear.bind(0.7))
 	shot(look, _at + Vector3(-9, 3, -9), _at + Vector3(-215, 44, -212), {to = _at + Vector3(-9, 3.4, -9), look_to = _at + Vector3(-172, 41, -200), fov = 24.0, fov_to = 16.0})
 	var wave := look + 9.4
-	_cut(wave, Vector3(-0.95, 1.95, 3.1), Vector3(1.45, 2.32, 2.6), {to = Vector3(-1.05, 1.95, 2.9), fov = 45.0, focus = 2.5})
+	_cut(wave, Vector3(-0.95, 1.95, 3.05), Vector3(1.45, 2.34, 3.0), {to = Vector3(-1.05, 1.95, 2.98), fov = 46.0, focus = 2.5})
 	act(wave + 0.2, _do.bind(&"olwen", &"wave"))
 	act(wave + 0.7, _do.bind(&"kit", &"wave"))
 	act(wave + 1.1, _do.bind(&"dobbs", &"wave"))
+	act(wave + 1.4, _do.bind(&"lamb", &"wave"))
+	act(wave + 0.4, _do.bind(&"anselm", &"wave"))
 	# Down, all of her, to the tail. And there is the sun.
 	var dive := wave + 3.7
 	act(dive, _her.dive)
@@ -85,7 +87,7 @@ func _direct() -> void:
 	act(radio, _her.hide)
 	sound(on(&"end_07", -1.3), &"radio_hiss", _boat, -8.0)
 	_cut(radio, Vector3(-0.05, 2.86, -1.75), Vector3(-0.72, 2.72, -2.95), {to = Vector3(-0.32, 2.80, -2.12), fov = 44.0})
-	_cut(after(&"end_07", 0.1), Vector3(-0.35, 2.3, 3.0), Vector3(1.7, 2.5, 2.95), {to = Vector3(-0.2, 2.3, 2.97), fov = 32.0, focus = 1.9})
+	_cut(after(&"end_07", 0.1), Vector3(-0.35, 2.3, 2.66), Vector3(1.7, 2.5, 2.70), {to = Vector3(-0.2, 2.3, 2.66), fov = 32.0, focus = 1.9})
 	_cut(on(&"end_08", -0.7), Vector3(-3.05, 2.18, 3.3), Vector3(-1.55, 2.1, 3.02), {to = Vector3(-2.95, 2.18, 3.25), fov = 34.0, focus = 1.6})
 	# A small boat.
 	shot(after(&"end_08", 0.8), _at + Vector3(30, 5.0, 17), _at + Vector3(-60, 7.0, -4), {to = _at + Vector3(40, 9.0, 22), fov = 40.0, fov_to = 44.0})
