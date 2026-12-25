@@ -37,6 +37,13 @@ func run() -> Array[String]:
 		for m in held.search_all(texts[path]):
 			if left_out.call(m.get_string(1)):
 				bad.append("%s needs %s, which is left out of the finished game" % [path, m.get_string(1)])
+	for level: Dictionary in Game.LEVELS + [Game.COURSE]:
+		var needs := Transit.needs_of(level.id)
+		if needs.is_empty():
+			bad.append("%s has no list of what to read ahead: tools/needs.sh %s" % [level.id, level.id])
+		for path in needs:
+			if not ResourceLoader.exists(path) or left_out.call(path):
+				bad.append("%s reads %s ahead, which is not there: tools/needs.sh %s" % [level.id, path, level.id])
 	return bad
 
 func _list(folder: String, into: Array[String]) -> void:

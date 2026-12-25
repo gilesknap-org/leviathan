@@ -13,6 +13,10 @@ const NEARER := 4.0
 const WALKED := 4.0
 const HURT := 45.0
 
+## How far above the bottom of the screen; lower while aiming, out of the way of the ring.
+const HEIGHT := 400.0
+const HEIGHT_AIMING := 306.0
+
 var player: Player
 
 const SENSE := "{sense} Show the objective and where to go"
@@ -37,11 +41,16 @@ func setup(owner_player: Player) -> void:
 	alignment = BoxContainer.ALIGNMENT_CENTER
 	set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	grow_horizontal = Control.GROW_DIRECTION_BOTH
-	offset_top = -400
-	offset_bottom = -400
+	_place()
 	Settings.device_changed.connect(_on_device)
 
+func _place() -> void:
+	var height := lerpf(HEIGHT, HEIGHT_AIMING, player.arsenal.aim_amount)
+	offset_top = -height
+	offset_bottom = -height
+
 func _process(delta: float) -> void:
+	_place()
 	modulate.a = move_toward(modulate.a, 1.0 if _left > 0.0 else 0.0, delta * 4.0)
 	if _left > 0.0:
 		_left -= delta
@@ -51,13 +60,16 @@ func _process(delta: float) -> void:
 		if not player.alive or Game.in_combat() and not &"heal" in _about:
 			_left = 0.0
 		return
+	# The chapter is named after its opening scene, and the hints wait for that.
+	if Story.in_cutscene:
+		return
 	_gap -= delta
 	_watch()
 	_mind_the_way(delta)
 	if player.health < HURT and Game.loadout.injectors > 0 and player.alive and player.controlled and not _knows(&"hint_heal"):
 		_say(&"hint_heal", "{heal} Use an injector to heal", [&"heal"])
 		return
-	if _gap > 0.0 or not player.alive or not player.controlled or Story.in_cutscene or Game.in_combat():
+	if _gap > 0.0 or not player.alive or not player.controlled or Game.in_combat():
 		return
 	_walked += Vector2(player.velocity.x, player.velocity.z).length() * delta
 	if _walked > WALKED and not _knows(&"hint_sprint"):
@@ -75,7 +87,7 @@ func _process(delta: float) -> void:
 
 ## How long they have been getting no nearer to what they are after, on foot and in peace.
 func _mind_the_way(delta: float) -> void:
-	if not player.alive or not player.controlled or Story.in_cutscene or Game.in_combat():
+	if not player.alive or not player.controlled or Game.in_combat():
 		return
 	if Input.is_action_just_pressed(&"sense"):
 		_astray = 0.0
