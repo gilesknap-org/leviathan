@@ -18,6 +18,7 @@ const MISSING: Array[String] = ["", "One fuse missing", "Two fuses missing", "Th
 
 @onready var lift: WorkingsLift = $Play/Lift
 @onready var lever: Interactable = $Play/LiftLever
+@onready var _lever_verb := lever.verb
 @onready var board: Interactable = $Play/FuseBoardUse
 @onready var foreman_fight: EncounterZone = $Play/FightForeman
 
@@ -37,6 +38,7 @@ var _boss_at := Vector3.ZERO
 var _boss_held := 0.0
 var _boss_push := 0.0
 var _asleep: Array[StringName] = []
+var _begun := false
 
 func _enter_tree() -> void:
 	super()
@@ -101,6 +103,7 @@ func _restore() -> void:
 	for id: StringName in SLEEPERS:
 		_asleep.append(id)
 		_rouse(_fight(id), false)
+	_begun = true
 
 func _fight(id: StringName) -> EncounterZone:
 	return get_node("Play/" + id) as EncounterZone
@@ -122,8 +125,10 @@ func _rouse(fight: EncounterZone, on: bool) -> void:
 			e.senses.close()
 
 func _look_in() -> void:
+	if Coop.guest:
+		return
 	for id: StringName in _asleep.duplicate():
-		if (SLEEPERS[id] as AABB).has_point(player.global_position):
+		if Coop.players().any(func(p: Player) -> bool: return (SLEEPERS[id] as AABB).has_point(p.global_position)):
 			_asleep.erase(id)
 			_rouse(_fight(id), true)
 
@@ -134,7 +139,7 @@ func _free_boss(delta: float) -> void:
 	if _boss_push > 0.0:
 		_boss_push -= delta
 		_boss.move_and_collide((_boss.global_position * Vector3(1, 0, 1)).normalized() * 3.0 * delta)
-	elif _boss.global_position.distance_to(_boss_at) > 0.6 or _boss.global_position.distance_to(player.global_position) < 5.0:
+	elif _boss.global_position.distance_to(_boss_at) > 0.6 or _boss.global_position.distance_to(_nearest(_boss.global_position).global_position) < 5.0:
 		_boss_at = _boss.global_position
 		_boss_held = 0.0
 	elif _boss.state != Enemy.State.STAGGER:
@@ -143,12 +148,23 @@ func _free_boss(delta: float) -> void:
 		_boss_held = 0.0
 		_boss_push = 0.6
 
+func _nearest(at: Vector3) -> Player:
+	var near := player
+	for p in Coop.players():
+		if p.alive and (not near.alive or at.distance_to(p.global_position) < at.distance_to(near.global_position)):
+			near = p
+	return near
+
 func _physics_process(delta: float) -> void:
+	# Two begin when both are there. Until then nobody sleeps, and whoever lies deep counts as fallen.
+	if not _begun:
+		return
 	_mind_the_edge(delta)
 	_shut_out()
 	_free_boss(delta)
-	if lift.moving and lift.stop == 1 and lift.position.y > -3.0 and player.global_position.y > -1.0 and not lift.carries(player):
+	if lift.moving and lift.stop == 1 and lift.position.y > -3.0 and Coop.players().any(func(p: Player) -> bool: return p.global_position.y > -1.0 and not lift.carries(p)):
 		lift.recall()
+	lever.verb = _lever_verb if _all_aboard() else "Wait for " + Coop.partner_name()
 	for i in _bits.size():
 		var bit := _bits[i]
 		var on := bool(Game.flag("l2_rig%d" % (i + 1)))
@@ -162,8 +178,8 @@ func _physics_process(delta: float) -> void:
 				if is_instance_valid(_drones[i]):
 					_drones[i].queue_free()
 				_drones.erase(i)
-	if lift.stop == 1 and not lift.moving and not foreman_fight.running and not foreman_fight.done and not Story.in_cutscene:
-		if player.alive and Vector2(player.global_position.x, player.global_position.z).length() > 7.0:
+	if Coop.host and lift.stop == 1 and not lift.moving and not foreman_fight.running and not foreman_fight.done and not Story.in_cutscene:
+		if Coop.players().any(func(p: Player) -> bool: return p.alive and Vector2(p.global_position.x, p.global_position.z).length() > 7.0):
 			_meet_foreman()
 
 func _mind_the_edge(delta: float) -> void:
@@ -195,12 +211,14 @@ func _mind_the_edge(delta: float) -> void:
 
 ## Weapons stay down in the Switchyard, so its door shuts behind a player who is being followed, and pushes out whoever is on the sill.
 func _shut_out() -> void:
-	if not _switchyard:
+	if not _switchyard or Coop.guest:
 		return
-	var here := _switchyard.to_local(player.global_position)
-	if here.z > -0.4 or here.z < -17.0 or absf(here.x) > 12.5:
+	var within := func(sill: float) -> bool: return Coop.players().any(func(p: Player) -> bool:
+		var here := _switchyard.to_local(p.global_position)
+		return here.z <= sill and here.z >= -17.0 and absf(here.x) <= 12.5)
+	if not within.call(-0.4):
 		_shut_once = false
-	if _shut_once or not _switchyard.is_open or here.z > -1.3 or here.z < -17.0 or absf(here.x) > 12.5:
+	if _shut_once or not _switchyard.is_open or not within.call(-1.3):
 		return
 	var after := get_tree().get_nodes_in_group(&"enemy").filter(func(e: Enemy) -> bool:
 		return e.alive and e.is_hunting() and e.hostile_to_player() and e.global_position.distance_to(_switchyard.global_position) < 12.0)
@@ -318,8 +336,15 @@ func _on_zone(entered: Zone, first: bool) -> void:
 
 # ---- lift ----------------------------------------------------------------
 
+## Two go down together. One who is on the floor is waited for as well: help them up first.
+func _all_aboard() -> bool:
+	return not Coop.partner_of(player) or Coop.players().all(func(p: Player) -> bool: return lift.carries(p))
+
 func _on_lever(_player: Player) -> void:
 	if lift.moving:
+		return
+	if not _all_aboard():
+		Sfx.play(&"ui_deny", lever.use_point())
 		return
 	if lift.stop == 0:
 		Game.set_flag(&"l2_riding")
@@ -361,7 +386,7 @@ func _meet_foreman() -> void:
 	for child in foreman_fight.get_children():
 		if child is Boss:
 			(child as Boss).wake()
-			(child as Boss).told(player.global_position, 0.1)
+			(child as Boss).told(_nearest(child.global_position).global_position, 0.1)
 
 func _drop(swing: SkipSwing) -> void:
 	if swing.ready_to_swing():
