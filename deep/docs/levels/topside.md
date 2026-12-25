@@ -39,7 +39,8 @@ builds for itself: the lens room has a "Lens" and a "Mark2" too. Without `lens.t
 
 ## What the place is made of
 
-- `land.py` shapes the hills; the rock builder makes them; `ground.gdshader` paints turf, sand, bark-like hide and paths; `topside_meadow.gd` grows about eight kinds of plant round the camera, bending in the wind and away from feet.
+- `land.py` shapes the hills; the rock builder makes them; `ground.gdshader` paints turf, sand, bark-like hide and paths; `topside_meadow.gd` grows about eight kinds of plant round the camera, bending in the wind and away from feet. Only slices of plants that can show are put down, and flowers have simple heads beyond 17 m: grass is the dearest thing in the views over the hills.
+- **The cliffs are scans** ([LOOK.md](../LOOK.md)). `scans.py` presses them onto the rock and drops blocks at the foot of the beach cliff; `layout.py` puts them into the level by name (`crags_*`); `materials.gd` writes their own pale gold materials to `materials/`. After changing them: `materials.gd`, `scan_models.py`, `adopt_scans.gd`, dress, mend, dress. The bare ground between them has the same stone from `stone.gdshaderinc`. `topside_light.gd` tints the shared boulders to match, and gives the painted walls less wear: out of doors the shared stains show as level rows.
 - **She breathes.** Ground, grass and everything that stands on it rise and fall together with a 27 s breath; the sea does the opposite, by 22 cm. The *Nellie*'s winch uses it: haul as the water comes up, three times.
 - **Nothing hangs in the air** ([FLOATING.md](../FLOATING.md)). Put things down with `land.floor(L, x, z)`, the height of the rock as built, or `land.lie(L, x, z, d)`, its tilt; `L.land.at` is the plan of the hills and is up to half a metre off. `afloat.json` holds the few exceptions with their reasons. `rests.json` is the mender's and goes by the numbered names of things: after adding a pickup or a piece, mend again.
 - **Nobody is left at the foot of the cliffs.** Somebody who has stood more than five seconds low down by the sea, where no way leads back to the beach, is taken by a wave and wakes on the beach (`_mind_the_sea`, `_cut_off`).
@@ -96,6 +97,7 @@ Last measured on 25 December 2026, an average player on Standard: the Biscuit fi
 |---|---|---|---|
 | `dt_turn` | the shadows start to move after the lens | Tully | "The sun is not moving. We are." |
 | `dt_drill` | five seconds after the drill stops | Tully | "Listen. Larks." |
+| `dt_wreck_1` to `_4` | the first time somebody stands within 15 m of the wreck or the winch, before the first pull, into silence | Marlow, Tully | "I owe that chart an apology." / "She took the jetty three metres with her." / "And the wave?" / "I believe she turned over in her sleep." |
 | `dt_afloat` | the *Nellie* floats | Tully | "She floats. I withdraw several remarks." |
 | `dt_sneezed` | you fall in the blowhole and are sneezed out | Tully | "Twice in one morning. She will think you are doing it on purpose." |
 | `dt_posts` | the first survey post beside its old hole | Tully | "The post has not moved. I would like that noted." |

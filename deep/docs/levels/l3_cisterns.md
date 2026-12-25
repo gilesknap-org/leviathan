@@ -76,6 +76,7 @@ roots over the join. They are coloured like root and stone on purpose: nothing h
 ## What grows here
 
 The rule of docs/DRESSING.md, met mostly by nature; Vance's camps are the warm islands in it. `reef.py` walks every route (`ROUTES`), looks for the rock on both sides and plants what it finds room for, so a change of the carving moves the growth with it:
+- **Stone** (`cistern_rock.gdshader`): the scanned stone of docs/LOOK.md, with a cheaper face of its own beyond 22 to 27 m. Underfoot lies gravel with stones from a fingernail to a fist in drifts; bare rock shows only in small patches. Loose stones are dull and wet only beside standing water. Scanned boulders and boards get this level's tint at run time (`_dress_things` in `l3_cisterns.gd`), so the shared materials stay as they are.
 - **Reef** (`cistern_reef.gd`): colonies of ruffled, lit shelves with threads under the rims, and tubes at the wall's foot that draw in when the player comes close. Large ones only above head height; nothing collides. Colour goes from blue at the wreck through green to coral on the way to the lake.
 - **Wall foot and water's edge:** a group of stones, shells, fronds or amber in three sizes; low ones only along pools and drops, so that the wide views keep something near.
 - **Pads** (`cistern_pads.gd`): small caps in companies on every pool, riding the tide, sliding aside for a swimmer. The large ones that bear weight are `CisternRaft`.

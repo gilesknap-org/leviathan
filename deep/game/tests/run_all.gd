@@ -9,6 +9,10 @@ func _run() -> void:
 	await process_frame
 	var names := OS.get_cmdline_user_args()
 	var failed := 0
+	for title in names:
+		if title != "campaign" and not FileAccess.file_exists("res://tests/test_%s.gd" % title):
+			print("FAIL ", title, ": no such test")
+			failed += 1
 	for file in DirAccess.get_files_at("res://tests"):
 		if not file.ends_with(".gd") or not (file.begins_with("test_") or file == "campaign.gd"):
 			continue
