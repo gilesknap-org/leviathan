@@ -604,7 +604,10 @@ Nobody can fail here. The puzzles are ways of paying attention together.
 
 # Beside the quiet puzzles
 
-[PUZZLES.md](PUZZLES.md) has twelve calm rooms that one player solves; two may solve them side by side and nothing here replaces them. To keep the two kinds apart:
+[PUZZLES.md](PUZZLES.md) has twelve calm rooms. The seven on the main way are not for two to solve side by side: with two, **each has half of the same puzzle**, one sees or reaches what the
+other cannot, and both have something to work out. The room, the answer and the story stay those of one player. When one of the two has gone, the puzzle is the one for one player again, with everything
+as it lay. The five optional ones stay as they are. Done so far: `boiler`, Station Nine's steam pipes (`puzzles/boiler/steam_desk.gd`). There the wall of pipes shows where steam gets out and not how much
+there is; a desk by the door, its back to the pipes, has the gauges, a lever that lets the steam in only while it is held, and the tap of the pipe to the tea urn. To keep the two kinds apart:
 
 - **Yellow lamp means safe and unhurried.** Only the quiet rooms and the Garden have one. Nothing in the rooms above does, because steam, acid and tides are not unhurried.
 - **The Lock-keepers and `locks`** share an idea, water moved between shafts. `locks` is a small optional model with a lamp-boat; The Lock-keepers is the way through. If a player meets `locks` first it is a fair hint, so put it before.

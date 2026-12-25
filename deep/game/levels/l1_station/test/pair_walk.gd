@@ -422,26 +422,110 @@ func _step(s: Array) -> void:
 
 ## One goes in and works it, the other waits outside.
 func _puzzle_for_two(room: PuzzleRoom, title: String) -> void:
+	if room.id == "boiler":
+		await _steam(room, title)
+		return
 	if _my_turn():
 		await _puzzle(room, title)
 		return
 	await _walk(room.to_global(Vector3(1.0, 0, 2.4)), title, 1.4)
+
+## Into a quiet room on one's own feet; returns this player's hands.
+func _come_in(room: PuzzleRoom, title: String) -> Fingers:
+	await _walk(room.to_global(Vector3(0, 0, 1.2)), title, 0.8)
+	for door: Door in _level.find_children("*", "Door", true, false):
+		if not door.is_open and door.global_position.distance_to(room.global_position) < 2.0:
+			await _open(door)
+	await _straight(room, -1.4, title)
+	_hands(false)
+	var fingers := Fingers.new()
+	add_child(fingers)
+	fingers.setup(_player, room.get_child(0), false)
+	return fingers
+
+## The steam pipes: one at the wall sees leaks and no numbers, the other at the desk has the lever, the tap and the gauges.
+func _steam(room: PuzzleRoom, title: String) -> void:
+	var p: BoilerPuzzle = room.get_child(0)
+	var desk := p.desk
+	var pipes := _my_turn()
+	if not _good(desk != null and not desk.whole(), "there is a desk, and the gauges are there"):
+		stuck += 1
+		return
+	if not pipes:
+		await _ticks_until(func() -> bool: return _noted("steam room"), 30.0)
+	var fingers := await _come_in(room, title)
+	if pipes:
+		await fingers.walk(room.to_global(Vector3(0, 0, -7.6)))
+		_note("steam room")
+	else:
+		await fingers.walk(room.to_global(Vector3(3.75, 0, -1.25)))
+	await _meet("steam places")
+	_good(p.flow.legs.is_empty() and p.flow.leaks.is_empty(), "no steam yet")
+	if pipes:
+		_good(await _ticks_until(func() -> bool: return not p.flow.leaks.is_empty(), 10.0), "it leaks")
+		await _lay(p, fingers, BoilerPuzzle.TEMPTING)
+		_good(await _ticks_until(func() -> bool: return p.flow.leaks.is_empty() and p.flow.legs.size() > 0, 3.0), "and now it does not")
+		_note("steam tight")
+		await _meet("steam read once")
+		await _lay(p, fingers, BoilerPuzzle.RIGHT)
+		_note("steam urn")
+		await _meet("steam read twice")
+		_good(await _ticks_until(func() -> bool: return p.flow.legs.is_empty(), 4.0), "dark again")
+	else:
+		await _let_in(desk, "steam tight")
+		_good(desk.gauges.door.reading == 4.0 and desk.gauges.oil.reading == 4.0, "the first way: %.0f and %.0f" % [desk.gauges.door.reading, desk.gauges.oil.reading])
+		await _meet("steam read once")
+		await _let_in(desk, "steam urn")
+		_good(desk.gauges.oil.reading == 4.0 and p.flow.shut, "with the urn joined up and its tap shut, the oil still has %.0f" % desk.gauges.oil.reading)
+		await _meet("steam read twice")
+		_bot._key("use", false)
+		await fingers.walk(room.to_global(Vector3(2.5, 0, -1.2)))
+		_good(await _press(desk._use.use_point(), func() -> bool: return desk.tap, 0.0), "the tap is open")
+		await fingers.walk(room.to_global(Vector3(3.75, 0, -1.25)))
+	await _meet("steam tap")
+	_good(not p.is_solved, "nothing is right without steam")
+	if not pipes:
+		_good(await _press_long(desk._handle.use_point(), func() -> bool: return bool(Game.flag(&"puzzle_boiler")), 10.0), "steam, held")
+	if not _good(await _ticks_until(func() -> bool: return bool(Game.flag(&"puzzle_boiler")) and p.is_solved, 12.0), "the shaft door thaws for the %s: %s" % ["one at the pipes" if pipes else "one at the desk", p.flow.out]):
+		stuck += 1
+	await _meet("steam done")
+	_good(p.flow.out.door == 4.0 and p.flow.out.urn == 2.0 and desk.whole(), "and the steam stays on")
+	if pipes:
+		await _ticks_until(func() -> bool: return _noted("steam out"), 30.0)
+	await fingers.walk(room.to_global(Vector3(0, 0, -1.4)))
+	fingers.queue_free()
+	await _straight(room, 1.2, title)
+	await _walk(room.to_global(Vector3(1.4 if pipes else -1.0, 0, 3.0)), title, 1.2)
+	_note("steam out")
+	_hands(true)
+
+## Hold the lever until the other says so, and long enough to read by.
+func _let_in(desk: SteamDesk, until: String) -> void:
+	_good(await _press_long(desk._handle.use_point(), func() -> bool: return _noted(until), 150.0), "the lever is held until '%s'" % until)
+	var time := 0.0
+	while time < 1.0:
+		_look(desk._handle.use_point())
+		_bot._key("use", true)
+		await _tick()
+		time += 1.0 / 60.0
+
+## Turn the pipes, by hand, until they lie as drawn.
+func _lay(p: BoilerPuzzle, fingers: Fingers, plan: Array) -> void:
+	for y in BoilerPuzzle.H:
+		for x in BoilerPuzzle.W:
+			var tile := p.piece(BoilerPuzzle.tile_name(Vector2i(x, y)))
+			if plan[y][x] != " " and BoilerPuzzle.TURNS[BoilerPuzzle.KINDS[y][x]][tile.value] != plan[y][x]:
+				await fingers.make([tile, BoilerPuzzle.TURNS[BoilerPuzzle.KINDS[y][x]].find(plan[y][x])], (x + y) % 2 == 1)
+	if fingers.trouble:
+		_good(false, "%s" % [fingers.trouble])
 
 ## With this player's own hands, piece by piece, as the other one hears and sees it.
 func _puzzle(room: PuzzleRoom, title: String) -> void:
 	if not room.built():
 		await super(room, title)
 		return
-	await _walk(room.to_global(Vector3(0, 0, 1.2)), title, 0.6)
-	for door: Door in _level.find_children("*", "Door", true, false):
-		if not door.is_open and door.global_position.distance_to(room.global_position) < 2.0:
-			await _open(door)
-	await _straight(room, -1.4, title)
-	_hands(false)
 	var puzzle: QuietPuzzle = room.get_child(0)
-	var fingers := Fingers.new()
-	add_child(fingers)
-	fingers.setup(_player, puzzle, false)
+	var fingers := await _come_in(room, title)
 	var flag := StringName("puzzle_" + room.id)
 	var moves := 0
 	var began := clock

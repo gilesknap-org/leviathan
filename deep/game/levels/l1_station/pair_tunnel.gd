@@ -119,7 +119,7 @@ func _hold_the_fight() -> void:
 	_fight = get_node_or_null(^"../TunnelFight") as EncounterZone
 	if not Game.flag(SOLVED) and _fight:
 		_fight.trigger = EncounterZone.Trigger.MANUAL
-	else:
+	elif is_instance_valid(hatch):
 		hatch.queue_free()
 
 ## Thrown just now, on either machine, or found so in a save.
