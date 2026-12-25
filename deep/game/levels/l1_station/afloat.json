@@ -1,8 +1,8 @@
 {
-	"mended": false,
+	"mended": true,
 	"exceptions": [
 		{
-			"name": "cutter",
+			"name": "Play/Nellie",
 			"why": "a boat, afloat at the jetty"
 		},
 		{

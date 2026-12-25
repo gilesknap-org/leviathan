@@ -2,6 +2,12 @@ class_name Warmup
 # Draws everything a level can throw at you once, tiny, while the screen is still black, so the
 # first shot and the first monster do not stall on loading and shader work.
 
+## What comes in later and is asked for by a level's own script.
+const LATER := {
+	&"topside": ["res://people/biscuit/biscuit.tscn", BiscuitModel.REAL], &"garden": ["res://people/biscuit/biscuit.tscn", BiscuitModel.REAL],
+	&"l4_fever": ["res://people/biscuit/biscuit.tscn", BiscuitModel.REAL],
+}
+
 ## Kept so that a model is not dropped and read again between waves.
 static var _held: Array[Resource] = []
 
@@ -27,12 +33,40 @@ static func run(level: Level) -> void:
 	if level.player:
 		await level.player.arsenal.hands.warm()
 	Fx.warm(camera.global_transform * Vector3(0, 0, -2))
+	var acid := AcidPool.new()
+	acid.radius = 0.01
+	acid.monitoring = false
+	acid.set_physics_process(false)
+	camera.add_child(acid)
+	acid.position = Vector3(0, 0, -2)
+	shown.append(acid)
 	for i in 3:
 		await tree.process_frame
 	Fx.warmed()
 	for node in shown:
 		if is_instance_valid(node):
 			node.queue_free()
+	_fetch(level)
+
+## Read the people and things of the cutscenes, and what else comes later, one after another while the game goes on.
+static func _fetch(level: Level) -> void:
+	var paths: Array = LATER.get(level.level_id, []).duplicate()
+	for script: GDScript in Story.cutscene_scripts():
+		while script:
+			for value: Variant in script.get_script_constant_map().values():
+				if value is String and String(value).get_extension() in ["glb", "tscn", "res"] and value not in paths and ResourceLoader.exists(value):
+					paths.append(value)
+			script = script.get_base_script()
+	var tree := level.get_tree()
+	for path: String in paths:
+		if ResourceLoader.load_threaded_request(path) != OK:
+			continue
+		while ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			await tree.process_frame
+		var res := ResourceLoader.load_threaded_get(path)
+		if not is_instance_valid(level) or Game.level != level:
+			return
+		_held.append(res)
 
 static func _hold(path: String) -> Resource:
 	if not ResourceLoader.exists(path):

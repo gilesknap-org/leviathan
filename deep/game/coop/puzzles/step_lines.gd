@@ -29,6 +29,8 @@ func _ready() -> void:
 		var post := Build.joint(self, "Post%d" % i)
 		post.transform = wheel_a if i == 0 else wheel_b
 		Build.part(post, Build.tube(0.18, 0.18, 1.3), Build.paint("4a5055", 0.7, 0.5), Vector3(0, -0.65, -0.3))
+		Build.part(post, Build.tube(0.04, 0.04, 1.05), Build.paint("4a5055", 0.7, 0.5), Vector3(0, 0.45, -0.17))
+		Build.part(post, Build.tube(0.035, 0.035, 0.2), Build.paint("4a5055", 0.7, 0.5), Vector3(0, -0.02, -0.1), Vector3(90, 0, 0))
 		var wheel := Build.joint(post, "Wheel")
 		var rim := TorusMesh.new()
 		rim.inner_radius = 0.36

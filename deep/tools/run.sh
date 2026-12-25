@@ -42,6 +42,11 @@ slot() {
 		sleep 1
 	done
 }
+# An export takes some 15 GB of memory, so it runs with no other job beside it.
+all_slots() {
+	local i fd
+	for i in $(seq 1 "$slots"); do exec {fd}>"$locks/slot$i"; until flock -n "$fd"; do sleep 1; done; done
+}
 # Imports write this checkout's .godot, so nothing else may read it meanwhile.
 # Everyone passes the gate, so a waiting import is next instead of last.
 shared() { exec 7>"$tree.gate"; flock -x 7; exec 8>"$tree.import"; flock -s 8; exec 7>&-; }
@@ -53,6 +58,8 @@ hidden() {
 		--audio-driver Dummy --resolution "$size" "$@" 2> >(grep -vE 'xic|display_server_x11' >&2)
 }
 
+# If memory runs out, our job goes, not somebody's desktop.
+echo 800 2>/dev/null > /proc/self/oom_score_adj || true
 cmd=${1:?command}; shift
 case $cmd in
 	import) exclusive; slot; timeout "$limit" "$godot" --headless --path "$game" --import "$@" ;;
@@ -67,7 +74,7 @@ case $cmd in
 	blender) slot "1 2"; script=$1; shift; timeout "$limit" "$blender" --background --factory-startup \
 		--python-exit-code 1 --python "$script" -- "$@" ;;
 	test) shared; slot; timeout "$limit" "$godot" --headless --path "$game" --script res://tests/run_all.gd -- "$@" ;;
-	export) exclusive; slot; "$here/release/hidden.sh" timeout "$limit" "$godot" --audio-driver Dummy --verbose --path "$game" --export-release "$@" ;;
+	export) exclusive; all_slots; "$here/release/hidden.sh" timeout "$limit" "$godot" --audio-driver Dummy --verbose --path "$game" --export-release "$@" ;;
 	exported) slot; binary=$1; shift; timeout "$limit" "$binary" --headless "$@" ;;
 	shown) slot; binary=$1; shift; timeout "$limit" "$binary" "$@" ;;
 	*) echo "unknown command $cmd" >&2; exit 2 ;;

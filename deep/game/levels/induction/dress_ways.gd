@@ -179,12 +179,12 @@ static func _hall(room: Node3D) -> void:
 			for n in 3:
 				InductionDress.solid(room, "chair", Vector3(side * (2.9 + n * 0.75), 0, -4.4 - row * 1.2), fmod(row * 7.0 + n * 11.0, 9.0) - 4.0)
 		for n in 4:
-			InductionDress.piece(room, "string_lights", Vector3(side * 4.4, 4.7, -0.6 - n * 4.0), 90.0)
+			Shell.strung(room, "string_lights", Vector3(side * 4.4, 4.7, -0.6 - n * 4.0), 90.0, 5.6).visibility_range_end = 70.0
 	InductionDress.solid(room, "table_long", Vector3(-5.6, 0, -11.6), 90.0)
 	InductionDress.solid(room, "set_tea_a", Vector3(-5.6, 0, -14.6), 90.0)
 	for n in 6:
 		InductionDress.piece(room, "mug", Vector3(-5.75 + (n % 2) * 0.32, 0.77, -10.7 - n * 0.34), n * 61.0)
-	var board := Build.joint(room, "Banner", Vector3(0, 3.7, -17.95))
+	var board := Build.joint(room, "Banner", Vector3(0, 3.7, -17.98))
 	Build.part(board, Build.block(Vector3(6.4, 1.05, 0.04), 0.01), Build.paint("b23420", 0.0, 0.85), Vector3.ZERO)
 	var words := CoopKit.words(board, InductionWords.BANNER, Vector3(0, 0, 0.03), 0.0, 0.62)
 	words.modulate = Color("f6ead0")

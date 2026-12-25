@@ -81,6 +81,7 @@ func _start() -> void:
 	for z: Zone in find_children("*", "Zone", true, false):
 		z.player_left.connect(_out_of.bind(z))
 	_hook(&"HubSeen", func() -> void: Game.set_flag(&"l4_hub"))
+	_all_healed()
 	_hook(&"TheEnd", _end)
 	_hook(&"KinTrigger", func() -> void:
 		if escort.survivors():
@@ -235,6 +236,11 @@ func _lay_out() -> void:
 		t.visible = burnt() == 3
 		t.process_mode = Node.PROCESS_MODE_INHERIT if t.visible else Node.PROCESS_MODE_DISABLED
 
+## The gate's own bearing waits for this.
+func _all_healed() -> void:
+	if burnt() == 3:
+		Game.set_flag(&"l4_healed")
+
 func burnt() -> int:
 	return int(Game.flag(&"l4_garden") == true) + int(Game.flag(&"l4_nursery") == true) + int(Game.flag(&"l4_canal") == true)
 
@@ -277,6 +283,7 @@ func _heal(i: int) -> void:
 		_light_lamps()
 		get_tree().create_timer(3.0, false).timeout.connect(func() -> void:
 			_lay_out()
+			_all_healed()
 			Game.set_objective(["", "Heal two more areas. Two lamps are still amber", "Heal the last area. One lamp is still amber", "Return to the Breathing Hall"][burnt()]))
 
 ## Burning a node goes through the small ones round it.
