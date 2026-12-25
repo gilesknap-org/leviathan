@@ -21,6 +21,7 @@ import crags
 import export
 import fittings
 import joinery
+import machines
 import openings
 import overhead
 import passages
@@ -736,7 +737,7 @@ for _n, _f in fittings.WALLS.items():
             PIECES[_n + _tail + ("@" + _t if _t else "")] = lambda f=_f, v=_v, t=_t: ours(f(v), t)
 for _t in ("", *PAINTS):
     PIECES["wall_door" + ("@" + _t if _t else "")] = lambda t=_t: ours(joinery.wall_door(), t)
-for _n, _f in {**steelware.PIECES, **joinery.PIECES, **tiling.PIECES, **overhead.PIECES, **smalls.PIECES, **stores.PIECES}.items():
+for _n, _f in {**steelware.PIECES, **joinery.PIECES, **tiling.PIECES, **overhead.PIECES, **smalls.PIECES, **stores.PIECES, **machines.PIECES}.items():
     PIECES[_n] = lambda f=_f: ours(f())
 for _n, _f in {**passages.PIECES, **openings.PIECES}.items():
     for _t in passages.THEMES:

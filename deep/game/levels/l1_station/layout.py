@@ -279,8 +279,9 @@ class Build:
         self.props(("chair", -0.9, 0, -29.4, 40), ("chair_fallen", 4.4, 0, -30.2, 200), ("chair_fallen", -1.4, 0, -33.2, 80), ("mug", 3.9, 0, -29.1, 20), ("tin", 4.2, 0, -29.6, 0), ("sign_wet_floor", 11.66, 1.8, -36.4, 90), ("noticeboard", 11.66, 1.75, -26.2, 90), ("poster_pump_four", -7.66, 1.8, -28.0, -90), ("poster_family", 11.66, 1.8, -33.0, 90))
         self.log("canteen", -3.4, 0.81, -30.7, 10)
         # Rubble under the hole in the roof
-        self.props(("rubble", 1.6, 0, -34.4, 20), ("rubble", 3.0, 0, -33.2, 140), ("debris", 0.4, 0, -32.6, 60), ("rock_c", 2.4, 0.1, -35.4, 30))
-        L.light("shaft", 2, 13.5, -34, reach=20, energy=46, priority=3.0); L.effect("rain_column", 2, 9, -34, size=(1.5, 9, 1.5)); L.decal("dust_fall", 1.9, 0, -33.9, (5.6, 5.2), roll=35, depth=0.10); L.decal("puddle", 3.7, 0, -30.2, (2.2, 2.7), roll=20, depth=0.12); L.decal("puddle", 3.3, 0, -36.2, (1.7, 2.2), roll=130, depth=0.12); L.effect("shaft", 2, 9.5, -34, size=(1.3, 9.4, 2.4), amount=0.7)
+        self.props(("rubble", 1.6, 0, -34.4, 20), ("rubble", 3.0, 0, -33.2, 140), ("debris", 0.4, 0, -32.6, 60), ("rock_c", 2.4, 0.0, -35.4, 30))
+        # The pictures on this floor reach deep below it: a thin box loses squares when seen from low down
+        L.light("shaft", 2, 13.5, -34, reach=20, energy=46, priority=3.0); L.effect("rain_column", 2, 9, -34, size=(1.5, 9, 1.5)); L.decal("dust_fall", 1.9, -0.3, -33.9, (5.6, 5.2), roll=35, depth=0.4); L.decal("puddle", 3.7, -0.3, -30.2, (2.2, 2.7), roll=20, depth=0.4); L.decal("puddle", 3.3, -0.3, -36.2, (1.7, 2.2), roll=130, depth=0.4); L.effect("shaft", 2, 9.5, -34, size=(1.3, 9.4, 2.4), amount=0.7)
         # Servery along the west wall, sign above
         self.props(("counter", -6.9, 0, -36.2, -90), ("counter", -6.9, 0, -38.2, -90), ("stove", -6.9, 0, -34.0, -90))
         names.over(L, "CANTEEN", -8, -38, "w", back=0.32, up=3.0, h=0.62, colour="green"); self.sign("sign_menu", -7.66, 1.9, -38.6, -90, 0.9, 1.2); self.sign("sign_clock", 11.66, 2.7, -33.6, 90, 0.7, 0.7)
