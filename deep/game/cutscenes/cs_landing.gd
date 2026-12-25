@@ -13,7 +13,7 @@ const FLOWN: bool = LandingOutside.SHOTS[&"a"].y < HEAD
 ## When each line is said.
 const CUES := {
 	&"land_02": 2.0, &"land_03": 3.2, &"land_01": 5.5, &"land_04": 12.5, &"land_05": 15.0, &"land_06": 18.5, &"land_07": 21.0, &"land_08": 28.5,
-	&"land_09": 31.7, &"land_10": 36.8, &"land_11": 40.7, &"land_12": 42.7, &"land_13": 45.2, &"land_14": 48.4, &"land_15": 56.5,
+	&"land_09": 31.7, &"land_10": 36.8, &"land_11": 40.7, &"land_12": 42.7, &"land_13": 45.2, &"land_14": 48.4, &"land_15": 56.2,
 }
 const WAVE := 56.5
 const ASHORE_AFTER := 3.26
@@ -156,7 +156,7 @@ func _look_round(delta: float) -> void:
 	_look += Vector2(-by.x * (room.x if -by.x * _look.x > 0.0 else 1.0), -by.y * flip * (room.y if -by.y * flip * _look.y > 0.0 else 1.0))
 	_look = _look.clamp(-LOOK, LOOK)
 	_look *= exp(-RETURN * delta)
-	if _now() > _beats.wave - 1.2 or _out:
+	if _now() > _beats.wave - 1.45 or _out:
 		_look *= exp(-7.0 * delta)
 
 ## Nothing of the level is heard behind the scene: no knock and no words for one before the player has the controls,
@@ -254,7 +254,7 @@ func _hear(at: Vector3, t: float) -> void:
 	if _out and absf(aboard.x) < 1.5 and aboard.y < 3.8 and aboard.z > -3.2:
 		open = smoothstep(-1.4, 0.9, aboard.z) * 0.85 + 0.15
 	var wave: float = _beats.wave
-	_sound.hush = 9.0 * (smoothstep(-1.55, -1.1, t - wave) - smoothstep(-0.5, 0.3, t - wave))
+	_sound.hush = 9.0 * (smoothstep(-1.95, -1.45, t - wave) - smoothstep(-0.9, 0.1, t - wave))
 	_sound.at(open, t >= _beats.strike, to_local(at).y, speed, delta)
 
 ## Out of the wheelhouse or back into it. Clock, boat and sea know nothing of it.
