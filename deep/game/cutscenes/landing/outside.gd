@@ -1,5 +1,5 @@
 class_name LandingOutside extends Node3D
-# The four looks at the Nellie from outside (STORYBOARD_2: A she overtakes us, B the crossing, C the picture to keep, D the
+# The four looks at the Nellie from outside (A the long take, see outside_take.gd; STORYBOARD_2: B the crossing, C the picture to keep, D the
 # berth): cameras with weight, and what she needs to be seen by from out there. Everything follows from the time given.
 # Places are level with the course: +X starboard, +Y up from the long swell, -Z ahead; D stands on the jetty, in the scene.
 
@@ -7,31 +7,34 @@ const MARLOW: PackedScene = preload("res://models/setpieces/helmsman.glb")
 const CABIN := 1.8
 const HERE := "res://cutscenes/landing/"
 ## How long A lasts. Everything after it, picture, voice and sound, counts from its end: this is the one place to change it.
-const HEAD := 7.0
+const HEAD := 25.0
+## So long before that, in the black of the hood, the eye at the wheel takes over.
+const HOOD := 0.45
 ## Screen seconds from the first picture.
-const SHOTS := {&"a": Vector2(0.0, HEAD), &"b": Vector2(HEAD + 23.5, HEAD + 27.0), &"c": Vector2(HEAD + 34.8, HEAD + 40.0), &"d": Vector2(HEAD + 49.5, HEAD + 53.0)}
+const SHOTS := {&"a": Vector2(0.0, HEAD - HOOD), &"b": Vector2(HEAD + 23.5, HEAD + 27.0), &"c": Vector2(HEAD + 34.8, HEAD + 40.0), &"d": Vector2(HEAD + 49.5, HEAD + 53.0)}
 ## Upright angle of view, in degrees.
-const LENS := {&"a": 37.0, &"b": 32.0, &"c": 34.0, &"d": 36.0}
+const LENS := {&"b": 32.0, &"c": 34.0, &"d": 36.0}
+const FAR_OFF := 0.15
 ## The lens stays this far over the water below it.
 const DRY := 0.95
 ## For what must light the boat and nothing else.
 const HER := 1 << 15
 ## Keys as [seconds into the shot, value]; between them the motion never jerks.
 const PLACE := {
-	&"a": [[0.0, Vector3(7.0, 1.6, -33.0)], [3.5, Vector3(6.2, 2.0, -15.6)], [5.6, Vector3(5.1, 2.7, -7.2)], [7.0, Vector3(4.2, 3.05, -4.3)]],
 	&"b": [[0.0, Vector3(13.6, 2.8, 20.5)], [3.5, Vector3(12.9, 3.6, 18.6)]],
 	&"c": [[0.0, Vector3(27.0, 13.0, 56.0)], [5.2, Vector3(27.0, 21.0, 62.0)]],
-	&"d": [[0.0, Vector3(-14.8, 3.95, 100.6)], [3.5, Vector3(-13.6, 3.95, 100.6)]],
+	&"d": [[0.0, Vector3(-14.0, 3.95, 100.6)], [3.5, Vector3(-13.4, 3.95, 100.6)]],
 }
 const LOOK := {
-	&"a": [[0.0, Vector3(-9.0, 0.6, 0.0)], [2.8, Vector3(-1.0, 1.9, -4.5)], [4.6, Vector3(1.2, 2.3, -5.0)], [5.8, Vector3(0.9, 2.75, -2.7)], [7.0, Vector3(0.55, 2.92, -2.25)]],
 	&"b": [[0.0, Vector3(0.6, 2.7, 0.5)], [3.5, Vector3(0.7, 3.0, -1.0)]],
 	&"c": [[0.0, Vector3(-23.0, -8.5, -200.0)], [5.2, Vector3(-23.0, -7.0, -200.0)]],
-	&"d": [[0.0, Vector3(-10.4, 3.0, 117.6)], [3.5, Vector3(-9.9, 2.9, 117.6)]],
+	&"d": [[0.0, Vector3(-9.5, 2.9, 117.6)], [3.5, Vector3(-8.7, 2.75, 117.6)]],
 }
 
 var eye := Transform3D.IDENTITY
 var fov := 40.0
+## How near the lens can see; in the wheelhouse everything is close.
+var near := FAR_OFF
 
 var _helm: LandingHelm
 var _sea: LandingSea
@@ -46,6 +49,9 @@ var _pile: Node3D
 var _planks: ShaderMaterial
 var _jetty: MeshInstance3D
 var _dry: Material
+var _take := LandingTake.new()
+var _door: Node3D
+var _ajar := 0.0
 var _shot := &""
 
 func build(helm: LandingHelm, sea: LandingSea) -> void:
@@ -57,6 +63,8 @@ func build(helm: LandingHelm, sea: LandingSea) -> void:
 	_make_lamps()
 	_make_marlow()
 	_make_pile()
+	_door = helm.boat.find_child("door", true, false)
+	_ajar = _door.rotation_degrees.y
 	var hull := helm.boat.find_child("hull", true, false) as MeshInstance3D
 	_hull = hull.material_override as ShaderMaterial
 	dress(&"")
@@ -149,12 +157,13 @@ func _make_marlow() -> void:
 	skin.normal_enabled = true
 	skin.normal_texture = load("res://world/textures/mat_fabric/normal.jpg")
 	skin.normal_scale = 0.9
-	var dark := StandardMaterial3D.new()
-	dark.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	dark.albedo_color = Color.BLACK
+	var dark_ := StandardMaterial3D.new()
+	dark_.cull_mode = BaseMaterial3D.CULL_DISABLED
+	dark_.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	dark_.albedo_color = Color.BLACK
 	for part: String in ["coat", "hood", "void"]:
 		var m := _coat.find_child(part, true, false) as MeshInstance3D
-		m.material_override = dark if part == "void" else skin
+		m.material_override = dark_ if part == "void" else skin
 		if part != "coat":
 			_hood.append(m)
 
@@ -189,7 +198,7 @@ func _make_pile() -> void:
 	# The next lamp up the jetty, on what stands near the lens
 	var lamp := OmniLight3D.new()
 	lamp.light_color = Color("ffb45c")
-	lamp.light_energy = 0.6
+	lamp.light_energy = 0.45
 	lamp.omni_range = 11.0
 	lamp.light_volumetric_fog_energy = 0.0
 	_pile.add_child(lamp)
@@ -199,6 +208,11 @@ const MOON := {&"a": [Vector3(-1.0, -0.75, 0.35), 0.5], &"b": [Vector3(-0.8, -0.
 
 ## Called with the shot's letter, or nothing for the seat.
 func dress(shot: StringName) -> void:
+	# Hooked back against the wall, for the lens to come in by
+	if shot == &"a":
+		_door.rotation_degrees.y = -158.0
+	elif _shot == &"a":
+		_door.rotation_degrees.y = _ajar
 	_shot = shot
 	var on := shot != &""
 	for l: Node3D in _lamps:
@@ -235,9 +249,13 @@ func at(time: float, t: float, course: Transform3D) -> void:
 	_helm.hands.show()
 	_seat()
 	# Seen from the dark a lit room looks brighter than it is to those who sit in it
-	for l: Array in _helm._lamps:
-		(l[0] as Light3D).light_energy *= CABIN
 	var since: float = time - SHOTS[shot].x
+	for l: Array in _helm._lamps:
+		(l[0] as Light3D).light_energy *= lerpf(CABIN, 1.0, smoothstep(22.0, 24.2, since)) if shot == &"a" else CABIN
+	near = FAR_OFF
+	if shot == &"a":
+		_long_take(since, t, course)
+		return
 	fov = LENS[shot]
 	var place := along(PLACE[shot], since)
 	var look := along(LOOK[shot], since)
@@ -252,17 +270,47 @@ func at(time: float, t: float, course: Transform3D) -> void:
 			here.y = place.y
 			there.y = look.y
 		_:
-			var hers := _long(course.origin.x, course.origin.z, t, course, 0.9)
-			var near := smoothstep(16.0, 4.0, Vector2(place.x, place.z).length())
-			here.y = lerpf(_long(here.x, here.z, t, Transform3D.IDENTITY, 1.1), hers, near) + place.y
-			var water := _crest(here.x, here.z, t) + DRY
-			# Lifts before the water comes to it, and softly
-			here.y = water + _soft(here.y - water)
-			there.y = hers + look.y
+			here.y = _over(here, place, t, course)
+			there.y = _long(course.origin.x, course.origin.z, t, 0.9) + look.y
 	eye = Transform3D(Basis.IDENTITY, here).looking_at(there)
+	_sway(time, 1.0)
+
+## Somebody holds it, or the wind does.
+func _sway(time: float, much: float) -> void:
 	if not Settings.on(&"reduce_motion"):
-		# Somebody holds it
-		eye.basis = eye.basis * Basis.from_euler(Vector3(sin(time * 0.93) * 0.0022 + sin(time * 2.1) * 0.0008, sin(time * 0.71 + 1.0) * 0.0026, sin(time * 0.57) * 0.004))
+		eye.basis = eye.basis * Basis.from_euler(Vector3(sin(time * 0.93) * 0.0022 + sin(time * 2.1) * 0.0008, sin(time * 0.71 + 1.0) * 0.0026, sin(time * 0.57) * 0.004) * much)
+
+## The height that goes with a place: over the long swell, hers when it is near her, and never where the water comes to the lens.
+func _over(here: Vector3, place: Vector3, t: float, course: Transform3D) -> float:
+	var hers := _long(course.origin.x, course.origin.z, t, 0.9)
+	var close := smoothstep(16.0, 4.0, Vector2(place.x, place.z).length())
+	var y := lerpf(_long(here.x, here.z, t, 1.1), hers, close) + place.y
+	var water := _crest(here.x, here.z, t) + DRY
+	# Lifts before the water comes to it, and softly
+	return water + _soft(y - water)
+
+## The sea's at first, then hers, and Marlow's at the end. The last moment is the eye at the wheel.
+func _long_take(s: float, t: float, course: Transform3D) -> void:
+	var key := _take.at(s)
+	var place: Vector3 = key[0]
+	var ride := course * _helm.boat.transform
+	var hers := smoothstep(LandingTake.HERS.x, LandingTake.HERS.y, s)
+	var marlows := smoothstep(LandingTake.MARLOWS.x, LandingTake.MARLOWS.y, s)
+	var here := course * place
+	if hers < 1.0:
+		here.y = lerpf(_over(here, place, t, course), place.y, smoothstep(6.0, 25.0, place.y))
+	here = here.lerp(ride * (place + (_helm.eye.origin - LandingHelm.EYE) * marlows), hers)
+	var there: Vector3 = course * (key[1] as Vector3)
+	there.y += _long(course.origin.x, course.origin.z, t, 0.9)
+	var look := (there.lerp(ride * (key[1] as Vector3), hers) - here).normalized()
+	look = look.slerp((course.basis * LandingTake.ISLAND).normalized(), key[2])
+	eye = Transform3D(Basis.looking_at(look, Vector3.UP.lerp(ride.basis.y, hers)), here)
+	if not Settings.on(&"reduce_motion"):
+		eye.basis = eye.basis * Basis(Vector3.BACK, -_take.bank(s, course.basis.inverse() * eye.basis.x))
+	_sway(s, lerpf(1.6, 0.0, smoothstep(20.0, 23.0, s)))
+	eye.basis = eye.basis.orthonormalized().slerp((ride.basis * _helm.eye.basis).orthonormalized(), marlows)
+	fov = lerpf(key[3], _helm.fov, marlows)
+	near = lerpf(FAR_OFF, 0.05, smoothstep(21.0, 22.0, s))
 
 static func _soft(over: float) -> float:
 	return 0.5 * (over + sqrt(over * over + 0.16))
@@ -275,7 +323,7 @@ func _crest(x: float, z: float, t: float) -> float:
 	return log(sum / 3.0) / 6.0
 
 ## The water's height there without its quick parts: what a heavy boat with a camera on it would do.
-func _long(x: float, z: float, t: float, _course: Transform3D, span: float) -> float:
+func _long(x: float, z: float, t: float, span: float) -> float:
 	var sum := 0.0
 	var all := 0.0
 	for i in range(-4, 5):

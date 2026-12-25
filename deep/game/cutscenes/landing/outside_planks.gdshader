@@ -20,17 +20,18 @@ void fragment() {
 	uv = uv.yx;
 	vec3 a = texture(wood, uv).rgb, m = texture(wood_nrh, uv).xyz;
 	float grey = dot(a, vec3(0.33));
-	vec3 base = mix(vec3(grey), a, 0.22) * vec3(0.92, 1.0, 1.06) * (0.55 + 0.35 * h);
+	// Grey even under an amber lamp, which would make any brown of it
+	vec3 base = mix(vec3(grey), a, 0.08) * vec3(0.62, 0.86, 1.12) * (0.55 + 0.45 * h);
 	// Water stands in the hollows; rain keeps it moving
-	float pool = smoothstep(0.46, 0.62, texture(noise, p.xz * vec2(0.11, 0.37)).x * 0.75 + (1.0 - m.z) * 0.35) * flat_;
+	float pool = smoothstep(0.40, 0.56, texture(noise, p.xz * vec2(0.11, 0.37)).x * 0.75 + (1.0 - m.z) * 0.35) * flat_;
 	float ring = texture(noise, p.xz * 1.9 + vec2(clock * 0.9, clock * 0.7)).x - texture(noise, p.xz * 2.3 - vec2(clock * 0.8, clock * 1.1)).y;
-	vec3 n = normalize(g + vec3(m.x - 0.5, 0.0, m.y - 0.5) * mix(1.1, 0.12, pool) * flat_ + vec3(m.y - 0.5, 0.0, m.x - 0.5) * 0.8 * (1.0 - flat_) + vec3(ring, 0.0, -ring) * 0.09 * pool);
+	vec3 n = normalize(g + vec3(m.x - 0.5, 0.0, m.y - 0.5) * mix(0.38, 0.06, pool) * flat_ + vec3(m.y - 0.5, 0.0, m.x - 0.5) * 0.8 * (1.0 - flat_) + vec3(ring, 0.0, -ring) * 0.09 * pool);
 	vec3 v = normalize(CAMERA_POSITION_WORLD - world), r = reflect(-v, n);
 	r.y = abs(r.y);
 	float f = 0.03 + 0.97 * pow(1.0 - max(dot(n, v), 0.0), 5.0);
-	EMISSION = sky_glow(r) * f * mix(0.7, 1.7, pool) + sky_glow(vec3(0.0, 1.0, 0.0)) * base * 0.5;
-	ALBEDO = base * mix(mix(0.62, 0.17, flat_), 0.12, pool);
-	ROUGHNESS = mix(0.55, 0.10, pool);
+	EMISSION = sky_glow(r) * f * mix(1.7, 3.0, pool) + sky_glow(vec3(0.0, 1.0, 0.0)) * base * 0.5;
+	ALBEDO = base * mix(mix(0.5, 0.085, flat_), 0.03, pool);
+	ROUGHNESS = mix(mix(0.55, 0.34, flat_), 0.10, pool);
 	SPECULAR = 0.5;
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 }
