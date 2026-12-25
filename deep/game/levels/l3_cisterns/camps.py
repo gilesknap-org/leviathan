@@ -93,7 +93,7 @@ def boat_camp(L):
     # The stove, its flue away up a crack; the kettle is always just off the boil
     L.piece("vance_stove", 3.3, y, -48.7, 200); L.light("fill", 3.2, y + .75, -48.0, energy=3.4, reach=8, color="ff9a48", fog=.12, priority=3); L.effect("steam", 3.3, y + 1.15, -48.7, size=(.1, .1, .1), amount=.12)
     L.piece("crate_wood", 4.3, y, -48.2, 30, scale=.55); L.piece("mug", 4.25, y + .5, -48.15, 40, collide=False); L.piece("sketchbook", 4.4, y + .5, -48.32, 20, collide=False)
-    L.node("UpgradeBench", (-1.3, y, -50.4), -10, name="Bench"); L.mark("bench", -1.2, y, -49.2)
+    L.node("UpgradeBench", (-1.3, y - .045, -50.4), -10, name="Bench"); L.mark("bench", -1.2, y, -49.2)
     for n, x, z, a, h in (("crate_wood", 5.5, -50.8, 10, 0), ("crate_wood", 4.4, -51.0, 52, 0), ("tin", 5.4, -50.7, 0, .9), ("tin", 5.75, -50.9, 0, .9), ("bottle", 5.2, -51.0, 0, .9), ("jar_specimen", 4.2, -50.9, 0, .9)): L.piece(n, x, y + h, z, a, collide=n == "crate_wood")
     # Twelve bulbs at a time, corner to corner, and the washing
     for (x0, z0), (x1, z1), h in (((-4.4, -44.0), (-.6, -46.2), 3.0), ((-.6, -46.2), (2.9, -47.8), 3.0), ((2.9, -47.8), (7.6, -46.0), 2.85), ((7.6, -46.0), (6.2, -42.4), 3.0), ((-.6, -46.2), (.2, -50.6), 3.0)):

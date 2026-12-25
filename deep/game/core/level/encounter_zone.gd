@@ -40,11 +40,13 @@ var _pending := 0
 var _waiting := false
 var _last_spawn: Node3D
 var _boss := false
-# Enemy -> [seconds out of everybody's sight, times brought back]
+# Enemy -> [seconds out of everybody's sight without making way, times brought back, metres it had left to walk, to where]
 var _astray := {}
 
 ## Out of sight for this long while something waits for the end of the fight, they come in again by an entrance.
 const ASTRAY := 25.0
+## Unless they are on a longer way than this and getting along it.
+const LONG_WAY := 12.0
 
 func _ready() -> void:
 	add_to_group(&"persistent")
@@ -277,12 +279,20 @@ func _mind_the_astray() -> void:
 			if not is_instance_valid(e) or not e.alive or e is Boss or _in_play(e):
 				_astray.erase(e)
 				continue
-			var its: Array = _astray.get_or_add(e, [0.0, 0])
-			its[0] += EVERY
+			var its: Array = _astray.get_or_add(e, [0.0, 0, 0.0, Vector3.ZERO])
+			its[0] = 0.0 if _makes_way(e, its) else its[0] + EVERY
 			if its[0] >= ASTRAY:
 				its[0] = 0.0
 				its[1] += 1
 				_bring_back(e, its[1])
+
+## The way left is shorter than it was, however far the player has gone on meanwhile.
+func _makes_way(e: Enemy, its: Array) -> bool:
+	var before: float = its[2]
+	var to: Vector3 = its[3]
+	its[2] = e.way_left()
+	its[3] = e.agent.target_position
+	return before > LONG_WAY and (e.is_hunting() or e.state == Enemy.State.SEARCH) and before + to.distance_to(its[3]) - its[2] > 1.0
 
 ## Somebody can see them, or they are close and could come round the corner at any moment.
 func _in_play(e: Enemy) -> bool:

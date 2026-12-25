@@ -19,6 +19,11 @@ const GET_UP := 1.5
 const HOOK_FORCE := 10.0
 ## Seconds at a shut door before it opens it.
 const HANDLE := 1.5
+## Seconds after which a hunt that comes no nearer is no fight, how near it is one all the same,
+## and how far off even one that is on its way is none yet.
+const GONE_COLD := 10.0
+const CLOSE := 12.0
+const REMOTE := 45.0
 
 @export var id := &"enemy"
 @export var faction := PARASITE
@@ -89,11 +94,15 @@ var _slot_wait := 0.0
 var _path_wait := 0.0
 var _near := Vector3.ZERO
 var _near_asked := Vector3.INF
+var _near_map := 0
 var _reaction := 0.0
 var _burn := 0.0
 var _burn_tick := 0.0
 var _burner: Node
 var _fighting := false
+## Seconds since it saw anybody or came nearer to a player, and the nearest it has been since it last saw one.
+var _cold := 0.0
+var _nearest := INF
 var _search_wait := 0.0
 var _patrol_index := 0
 var _step := 0.0
@@ -193,6 +202,7 @@ func _physics_process(delta: float) -> void:
 	_knock = _knock.move_toward(Vector3.ZERO, 24.0 * delta)
 	_tick_burn(delta)
 	senses.tick(delta)
+	_mind_the_fight(delta)
 	var wish := Vector3.ZERO
 	if _rising > 0.0:
 		_rising -= delta
@@ -342,7 +352,27 @@ func _get_up() -> void:
 func arrive() -> void:
 	model.play(&"spawn")
 
+## One that hunts out of sight and gets no nearer keeps no fight going: no music, and you may rest and save.
+func _mind_the_fight(delta: float) -> void:
+	var gap := INF
+	for p in Coop.players():
+		gap = minf(gap, p.global_position.distance_to(global_position))
+	if senses.visible or gap < CLOSE or gap < minf(_nearest - 1.0, REMOTE):
+		_nearest = gap
+		_warm()
+		return
+	_cold += delta
+	if _cold >= GONE_COLD:
+		_set_fighting(false)
+
+func _warm() -> void:
+	var was := _cold
+	_cold = 0.0
+	if was >= GONE_COLD and is_hunting():
+		_set_fighting(true)
+
 func _set_fighting(on: bool) -> void:
+	on = on and _cold < GONE_COLD
 	if on == _fighting:
 		return
 	_fighting = on
@@ -546,15 +576,29 @@ func reachable(at: Vector3) -> Vector3:
 	var map := agent.get_navigation_map()
 	if NavigationServer3D.map_get_iteration_id(map) == 0:
 		return at
-	return NavigationServer3D.map_get_closest_point(map, at)
+	var point := NavigationServer3D.map_get_closest_point(map, at)
+	# A level's ways are read in beside the game, for seconds in a big one; until then all is at the origin.
+	return at if point == Vector3.ZERO else point
 
 ## The same for a goal that shifts all the time. The answer costs up to 1.6 ms on a big map, and walk_to only takes a new one now and then,
 ## so in between, or while the goal is where it was, the last answer stands.
 func near(at: Vector3) -> Vector3:
-	if _near_asked == Vector3.INF or (_path_wait <= 0.0 and _near_asked.distance_squared_to(at) > 0.2):
+	var known := NavigationServer3D.map_get_iteration_id(agent.get_navigation_map())
+	if known != _near_map or _near_asked == Vector3.INF or (_path_wait <= 0.0 and _near_asked.distance_squared_to(at) > 0.2):
+		_near_map = known
 		_near_asked = at
 		_near = reachable(at)
 	return _near
+
+## Metres still to walk along the way it is on.
+func way_left() -> float:
+	var way := agent.get_current_navigation_path()
+	var at := global_position
+	var left := 0.0
+	for i in range(agent.get_current_navigation_path_index(), way.size()):
+		left += at.distance_to(way[i])
+		at = way[i]
+	return left
 
 ## Close enough to swing: stand off instead of climbing on to the target.
 func hold_off(gap: float) -> bool:
@@ -763,6 +807,8 @@ func take_hit(hit: Hit) -> void:
 	var damage := minf(_soften(hit), _spare())
 	health -= damage
 	damaged.emit(hit)
+	if hit.source is Player:
+		_warm()
 	_bleed(hit)
 	if &"ignite" in hit.effects and (hit.weak or hit.kind == &"fire"):
 		_burn = 3.0

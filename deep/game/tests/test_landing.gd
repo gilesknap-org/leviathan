@@ -14,6 +14,9 @@ func run() -> Array[String]:
 	var old := SaveFile.path
 	SaveFile.path = "user://test_landing.json"
 	SaveFile.erase()
+	# Nothing in hand and nothing explained, whatever ran before
+	Game.loadout = Loadout.new()
+	Game.flags = {warden_truce = false, revealed = false}
 	var level := (load("res://levels/l1_station/l1_station.tscn") as PackedScene).instantiate() as Level
 	level.intro_cutscene = &""
 	get_tree().root.add_child(level)
