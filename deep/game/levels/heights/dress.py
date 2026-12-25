@@ -48,7 +48,8 @@ TALL = 1.31      # Tully is 1.30 m: docs/HEIGHTS_REGISTER.md
 
 
 def height_board(B, x, z, yaw, far=False):
-    """Haldie holding out an arm, for measuring children against. The underside of arm and glove is at exactly TALL."""
+    """Haldie holding out an arm, for measuring children against. The underside of arm and glove is at exactly TALL.
+    The one at the wheel is filmed: cutscenes/cs_heights.gd ends on its small print, so it stays where it is (sign at -38.45, 1.02, 4.9)."""
     s = Spot(B, x, z, yaw, name="heights"); arm = TALL + 0.05
     s.box("red", (-1.5, 0, -0.34), (1.05, 0.05, 0.3), 0.02)
     for k in (-1, 1):
@@ -69,7 +70,7 @@ def height_board(B, x, z, yaw, far=False):
     for i in range(1, 17):
         s.box("red" if i % 5 == 0 else "white", (0.68, i * 0.1 - 0.004, -0.282), (0.88 if i % 5 == 0 else 0.78, i * 0.1 + 0.004, -0.276), 0.0)
     s.rod("ink", (-0.24, 1.0, 0), (-0.5, 0.95, 0.1), 0.04, 8); s.ball("white", 0.09, (-0.54, 0.97, 0.12))
-    s.rod("white", (-1.0, 0, -0.1), (-1.0, 1.9, -0.1), 0.035); s.sign("height", (-1.0, 1.5, -0.03), back="coral")
+    s.rod("white", (-1.0, 0, -0.1), (-1.0, 1.9, -0.1), 0.035); s.sign("height", (-1.0, 1.5 if far else 1.02, -0.03), back="coral")
     if far:
         s.sign("height_far", (-1.0, 0.72, -0.03), back="coral")
 
@@ -498,7 +499,7 @@ def dress(L, B, seabed):
         hut(B, x, z, yaw, c, ["huts", "huts2", "huts3"][i % 3], open_=i in (1, 4))
     for i, (x, z) in enumerate(((-6.0, 11.2), (0.4, 14.6), (-3.2, 17.6), (12.2, 15.6), (24.5, 11.6), (45.0, 13.0), (45.4, 18.4), (56.8, 13.4), (-1.2, 10.6))):
         beach_party(B, x, z, seabed, i)
-    puppets(B, 25.4, 18.4, 180, seabed); height_board(B, -38.6, 2.0, 90); height_board(B, 52.4, 3.4, 65, far=True)
+    puppets(B, 25.4, 18.4, 180, seabed); height_board(B, -37.45, 4.93, 0); height_board(B, 52.4, 3.4, 65, far=True)
     photo_board(B, -9.6, -5.9, 0); piano(B, 7.6, 10.9, 205, 0.46); telescope(B, 27.9, 4.9, 180)
     for i, (x, z) in enumerate(((-32, -3.9), (-11.9, -6.1), (14.0, 2.6), (21.6, 5.4), (29.0, -6.4), (41.6, 4.8), (55.2, -3.0), (-19.6, 5.4), (-38.4, 9.8))):
         bin_(B, x, z, GAY[i % 6])
