@@ -28,7 +28,7 @@ func run() -> Array[String]:
 	Game.new_game(Tuning.STANDARD)
 	await settled()
 	var level := Game.level as Level
-	if _took < 0.5:
+	if _took < 0.8:
 		bad.append("the opening of a new game took %.2f s" % _took)
 	# Interact is still down from skipping.
 	var used := [0]
@@ -57,7 +57,7 @@ func run() -> Array[String]:
 			_: Game.replay_level(&"l1_station")
 		await settled()
 		Input.action_release(&"interact")
-		if (_took > 0.5) != (way == "choosing the chapter again"):
+		if (_took > 0.8) != (way == "choosing the chapter again"):
 			bad.append("%s: the opening took %.2f s" % [way, _took])
 	get_tree().node_added.disconnect(_give_it_one)
 	Story.cutscene_started.disconnect(_on_start)

@@ -281,7 +281,7 @@ func _wound() -> void:
 		Input.action_release(&"interact")
 		await _wait(0.3)
 	at("  rang by hand, from where one stands: %s" % [rung])
-	for k in 4:
+	for k in 6:
 		if words.at < 0:
 			break
 		var word: StringName = EngineWords.ORDER[words.at]
