@@ -278,24 +278,6 @@ def steps(a, b, width=1.6, rails="lr", rise=0.2):
     return m, c
 
 
-def track(pts, gauge=0.62, sleepers=0.75, bed=0.02):
-    """Narrow railway along points on the ground."""
-    p = smooth_path(pts, 0.8)
-    m = Mesh(); rng = np.random.default_rng(len(p))
-    t = np.gradient(p, axis=0); t /= np.linalg.norm(t, axis=1, keepdims=True)
-    side = np.stack([-t[:, 2], np.zeros(len(t)), t[:, 0]], 1); side /= np.linalg.norm(side, axis=1, keepdims=True)
-    d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))])
-    for s in np.arange(0.3, d[-1], sleepers):
-        q = np.array([np.interp(s, d, p[:, k]) for k in range(3)]); j = min(int(np.searchsorted(d, s)), len(t) - 1)
-        o = side[j] * (gauge / 2 + 0.22 + rng.uniform(-0.05, 0.05))
-        m.beam("wood_dark", q - o + (0, bed + 0.03, 0), q + o + (0, bed + 0.03, 0), (0.17, 0.09), up=t[j], grime=0.6)
-    for e in (-1, 1):
-        q = p + side * e * gauge / 2 + (0, bed + 0.075, 0)
-        for a, b in zip(q, q[1:]):
-            m.beam("steel", a + (0, 0.03, 0), b + (0, 0.03, 0), (0.05, 0.03), wear=1); m.beam("rust", a, b, (0.022, 0.07)); m.beam("rust", a - (0, 0.03, 0), b - (0, 0.03, 0), (0.09, 0.02))
-    return m
-
-
 def timber_set(m, pos, yaw, w=3.0, h=2.6, r=0.13, seed=0, lagging=True, broken=False):
     """Portal of round props and a cap across a gallery. yaw: the way the gallery runs."""
     rng = np.random.default_rng(seed * 13 + 5)

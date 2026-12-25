@@ -108,6 +108,7 @@ const SCAN := {
 	"scan_boots": {grime = 0.3, brightness = 1.2}, "scan_chair": {grime = 0.5}, "scan_desk": {grime = 0.5}, "scan_rack": {grime = 0.4}, "scan_box": {grime = 0.5}, "scan_case": {grime = 0.4},
 	# The pier's boards again, dry: rough for crates, oiled for seats and counters
 	"scan_board": {map = "scan_pier_planks", grime = 0.45, tint = "f2dcb8", brightness = 1.9, colour = 0.75}, "scan_seat": {map = "scan_pier_planks", grime = 0.35, tint = "f0b88c", brightness = 2.5, colour = 0.55},
+	"scan_sleeper": {map = "scan_pier_planks", grime = 0.6, tint = "b09a84", brightness = 1.05, colour = 0.5},
 	"scan_pier_planks": {rain = 0.75, grime = 0.3, tint = "c4a88c", depth = 1.6, soaked = 1.0, grain = 1.0, grain_along = Vector2(7.0, 10.0)}, "scan_pier_poles": {rain = 0.5, grime = 0.4},
 }
 # kit.gdshader: the artist's pieces, by the material names in docs/KIT.md. folder under textures, then overrides.

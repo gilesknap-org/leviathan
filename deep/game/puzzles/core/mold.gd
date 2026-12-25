@@ -276,6 +276,20 @@ func solid_faces(material: String, surface: StringName) -> Mold:
 	_solids.append([shape, Transform3D.IDENTITY, surface])
 	return self
 
+## A second skin, `off` metres behind what is poured of this material and nearer the door than `z`: the rock about a mouth is seen from the
+## passage as well, where the level's own rock stops short of it. After solid_faces, for nobody walks into it.
+func close(material: String, z: float, off := 0.04) -> Mold:
+	var b := _bag(material)
+	for i in range(0, b.v.size(), 3):
+		if (b.v[i].z + b.v[i + 1].z + b.v[i + 2].z) / 3.0 < z:
+			continue
+		for k: int in [i, i + 2, i + 1]:
+			b.v.append(b.v[k] - b.n[k] * off)
+			b.n.append(-b.n[k])
+			b.c.append(b.c[k])
+			b.u.append(b.u[k])
+	return self
+
 # ---- pouring -----------------------------------------------------------
 
 ## Makes the node. `own` gives materials for names that are not world materials.

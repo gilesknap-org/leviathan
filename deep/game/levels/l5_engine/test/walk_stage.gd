@@ -500,6 +500,23 @@ func _step(step: Array) -> void:
 				print("WALK   BLOCK? 400 s on '%s', at %s" % [step[0], player.global_position.snapped(Vector3.ONE * 0.1)])
 				return
 			continue
+		# Moving, and getting no nearer: the bot jumps where the way turns and slides off sideways, again and again. By hand, then
+		if honest:
+			since = 0.0 if _fighting() else since + delta
+			if Engine.get_physics_frames() % 30 == 0:
+				var there := HANDS.path(player, goal, 1)
+				far = 0.0
+				for i in range(1, there.size()):
+					far += there[i].distance_to(there[i - 1])
+				if there and far < nearest - 1.0:
+					nearest = far
+					since = 0.0
+			if since > 20.0 and player.motor.on_ground:
+				print("WALK   no headway at %s towards '%s', %.0f m of way left" % [player.global_position.snapped(Vector3.ONE * 0.1), step[0], far])
+				await _hands_on(goal)
+				since = 0.0
+				nearest = INF
+				continue
 		if stuck > 8.0:
 			# On to the next corner, so that one bad step does not hide the rest of the way; three on one leg and it is given up
 			shoves += 1
@@ -513,7 +530,7 @@ func _step(step: Array) -> void:
 			player.global_position = on + Vector3.UP * 0.4
 			stuck = 0.0
 		if time > (150.0 if honest else 240.0):
-			print("WALK   gave up on '%s' after 240 s; hunting: %s" % [step[0], get_tree().get_nodes_in_group(&"enemy").filter(func(e: Enemy) -> bool: return e.alive and e.is_hunting()).map(func(e: Enemy) -> String: return "%s %s" % [e.name, e.global_position.snapped(Vector3.ONE)])])
+			print("WALK   gave up on '%s' after %.0f s; hunting: %s" % [step[0], time, get_tree().get_nodes_in_group(&"enemy").filter(func(e: Enemy) -> bool: return e.alive and e.is_hunting()).map(func(e: Enemy) -> String: return "%s %s" % [e.name, e.global_position.snapped(Vector3.ONE)])])
 			break
 	_route.clear()
 	if _dead:

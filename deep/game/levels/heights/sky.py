@@ -49,7 +49,7 @@ def build(L):
     idx = np.array(idx); n = -(v - (0, 6, CZ)) / np.array([RX, H, RZ]) ** 1.5; n /= np.linalg.norm(n, axis=1, keepdims=True)
     f = np.cross(v[idx[:, 1]] - v[idx[:, 0]], v[idx[:, 2]] - v[idx[:, 0]])
     flip = (f * n[idx[:, 0]]).sum(1) < 0; idx[flip] = idx[flip][:, ::-1]
-    m.add(M("sky"), v, n, idx)
+    m.add(M("dome"), v, n, idx)
     L.mesh(m, solid=False, name="air__sky")
     rails(L)
 

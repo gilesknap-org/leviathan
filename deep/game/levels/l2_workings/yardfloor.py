@@ -34,7 +34,7 @@ def ballast(L, pts, rng, skip=0):
 
 def spill(L, x, z, r, towards, rng):
     """Broken off a pillar: the heap on one side of it, thinner and smaller away from there."""
-    a = math.radians(towards); lay(L, "rubble", x + (r + 0.35) * math.sin(a), z + (r + 0.35) * math.cos(a), towards, 0.7, True)
+    a = math.radians(towards); lay(L, "rubble_rock", x + (r + 0.35) * math.sin(a), z + (r + 0.35) * math.cos(a), towards, 0.7, True)
     for name, n, far, wide, scale in (("rock_a", 3, 0.9, 40, (0.4, 0.75)), ("rock_b", 6, 1.5, 60, (0.5, 1.1)), ("pebbles", 6, 1.6, 65, (0.7, 1.2))):
         for _ in range(n):
             b = a + math.radians(rng.normal(0, wide)); q = r + rng.uniform(0.3, far)

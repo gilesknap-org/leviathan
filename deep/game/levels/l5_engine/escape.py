@@ -144,9 +144,10 @@ def shore(L):
     for k in range(420):
         x, z = rng.uniform(-110, -28), rng.uniform(-214, -134)
         if math.hypot(x - HOLE[0], z - HOLE[1]) < 9 or x < -109 or (abs(z + 174) < 2.4 and x < -70): continue
-        y = ground(x, z, g(x, z)); s = rng.uniform(0.35, 0.9)
-        for b in range(9):
-            a = rng.uniform(0, 6.28); l = s * rng.uniform(0.7, 1.2); d = np.array([math.cos(a), 0, math.sin(a)]); m.tube(MAT + "grass", [(x, y - 0.1, z) + d * 0.08, (x, y + l * 0.6, z) + d * 0.18 * l, (x, y + l * 0.85, z) + d * 0.62 * l], 0.022, 4, squash=0.35)
+        y = min(ground(x + i, z + j, g(x, z)) for i, j in ((0, 0), (0.12, 0), (-0.12, 0), (0, 0.12), (0, -0.12))); s = rng.uniform(0.35, 0.9)
+        for b in range(14):          # stalks that thin to nothing and hang over
+            a = rng.uniform(0, 6.28); l = s * rng.uniform(0.55, 1.25); d = np.array([math.cos(a), 0, math.sin(a)]); side = np.array([-d[2], 0, d[0]]) * rng.uniform(-0.25, 0.25); lean, droop = rng.uniform(0.3, 0.85), rng.uniform(0.15, 0.55)
+            t = np.linspace(0, 1, 5)[:, None]; m.tube(MAT + "grass", np.array([x, y - 0.35, z]) + d * 0.02 + (l + 0.3) * (d * lean * t ** 1.8 + side * t ** 2 + np.array([0, 1, 0]) * (t - droop * t ** 2.6)), [0.017, 0.016, 0.012, 0.007, 0.0008], 3, cap=False, squash=0.45)
     L.mesh(m, solid=False, name="Tussocks", far=90)
     for x, z, yaw in ((-84, -166, 20), (-96, -181, 200), (-60, -150, 100)):
         L.piece("survey_post", x, g(x, z) - 0.05, z, yaw, tilt=(6, -5))

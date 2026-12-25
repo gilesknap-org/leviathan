@@ -14,8 +14,6 @@ const FEW := 5
 const LATER := {
 	"induction/Room1/Latch2": "reached hanging on the rope",
 	"kettle/Play/Dobbs/Talk": "behind his curtain until he is saved",
-	"l5_engine/Play/Pickup_amber_47": "the First pump secret, on a roof reached with the hook",
-	"l5_engine/Play/Pickup_injector_48": "the same roof",
 }
 
 var bad: Array[String] = []

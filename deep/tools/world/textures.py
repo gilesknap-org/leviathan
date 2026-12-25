@@ -155,6 +155,9 @@ def decals():
     decal("puddle", np.clip(pool * 9, 0, 1) * 0.80, (0.020, 0.026, 0.028))
     drift = (y + 1) / 2 + (fbm(n, 1.3, 63) - 0.5) * 0.55 + (fbm(n, 0.7, 64, 6) - 0.5) * 0.25
     decal("edge_dirt", np.clip(1.0 - drift * 1.55, 0, 1) ** 1.3 * np.clip((1 - np.abs(x)) * 7, 0, 1) * 0.85, (0.075, 0.060, 0.042))
+    # What a fall of masonry powders the floor with: thick under the heap, thinning out in tongues and specks
+    fall = 1.12 - np.hypot(x, y) * 1.25 + (fbm(n, 1.5, 66) - 0.5) * 0.75; speck = fbm(n, 0.25, 67, 6); speck = (speck - speck.min()) / np.ptp(speck)
+    decal("dust_fall", np.clip(np.clip(fall, 0, 1) ** 0.9 * 1.25 + np.clip(fall + 0.30, 0, 1) * np.clip((speck - 0.62) * 9, 0, 1) * 0.8, 0, 1) * np.clip((1 - np.hypot(x, y)) * 6, 0, 1) * 0.92, (0.36, 0.35, 0.33))
     im = Image.new("L", (n, n), 0); d = ImageDraw.Draw(im); rng = np.random.default_rng(51)
     for k in range(4):
         x0 = 130 + k * 70; p = [(x0 + 30 * math.sin(t * 2.4 + 0.3) + rng.uniform(-3, 3) + t * 70, 30 + t * 440) for t in np.linspace(0, 1, 24)]

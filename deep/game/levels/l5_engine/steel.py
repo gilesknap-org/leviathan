@@ -3,6 +3,7 @@ import math
 
 import numpy as np
 
+import fittings as F
 import heart as H
 import names
 import parts as P
@@ -114,6 +115,28 @@ def drill(L):
     L.mesh(bars, solid=False, name="PullBar")
 
 
+def lookout(L):
+    """The service deck over the winch. The roof behind it runs straight into the rock, so this is all of it that anybody can stand on. The first pump
+    stands here. One comes up by the hook in front of its left end, which has no rail."""
+    y = 36.9; m, k = P.plate([flat(rig(*q)) for q in ((34.5, -4.8), (34.5, 4.8), (38.3, 4.8), (38.3, -4.8))], y, "floor_plate", rails=(1, 3))
+    a, b = rig(34.5, -1.7, y), rig(34.5, 4.8, y); P.rail_run(m, [a, b]); P.both(k, "steel", [a, b, b + (0, 1, 0), a + (0, 1, 0)], E60)
+    m.beam("paint_stripe", rig(34.42, -4.8, y - 0.08), rig(34.42, -1.7, y - 0.08), (0.06, 0.16))
+    for l in (-4.6, 4.6):
+        m.beam("steel_dark", rig(34.7, l, 30.5), rig(34.7, l, y - 0.28), (0.16, 0.16), grime=0.4); m.beam("steel_dark", rig(34.7, l, 34.2), rig(38.4, l, 31.6), (0.09, 0.09), grime=0.4)
+    for l in (-2.7, 2.7): m.beam("steel_dark", rig(35.4, l, y - 0.26), rig(38.45, l, 34.4), (0.12, 0.14), grime=0.4); m.beam("steel_dark", rig(34.5, l, y - 0.32), rig(38.4, l, y - 0.32), (0.12, 0.18), grime=0.3)
+    w = rig(36.8, 0, y); L.colliders.append(((w[0] - 0.65, y, w[2] - 0.65), (w[0] + 0.65, y + 2.4, w[2] + 0.65)))          # the mast's foot
+    # Pump One: a hand pump on a block, with its handle up
+    o = rig(37.3, 2.7, y)
+    m.box("concrete", (0.9, 0.3, 0.7), o + (0, 0.15, 0), 60 + 90, bevel=0.03, grime=0.5); m.lathe("paint_green", [(0.0, 0.0), (0.2, 0.0), (0.2, 0.04), (0.1, 0.06), (0.09, 0.62), (0.13, 0.66), (0.13, 0.98), (0.15, 1.0), (0.05, 1.08), (0.0, 1.08)], o + (0, 0.3, 0), None, 20, wear=0.6, grime=0.3)
+    m.tube("paint_green", smooth_path([o + (0, 1.05, 0), o - E60 * 0.22 + (0, 1.07, 0), o - E60 * 0.33 + (0, 0.98, 0), o - E60 * 0.35 + (0, 0.88, 0)], 0.05), 0.045, 10, wear=0.6)
+    m.rod("steel", o + (0, 1.3, 0), o + (0, 1.52, 0), 0.02, 8, wear=0.8); m.beam("paint_red", o - E60 * 0.12 + (0, 1.5, 0), o + E60 * 0.5 + (0, 1.78, 0), (0.04, 0.06), wear=0.7); m.rod("steel_dark", o + E60 * 0.14 + (0, 1.3, 0), o + E60 * 0.14 + (0, 1.62, 0), 0.02, 8)
+    # Its brass plate leans on the block; play.py's PumpPlate is what one reads
+    q = o - E60 * 0.27 + (0, 0.4, 0); r = look_basis(E60) @ euler(x=-40); m.box("steel_dark", (0.12, 0.2, 0.05), q + E60 * 0.03 - (0, 0.03, 0), look_basis(E60), bevel=0.005); m.box("brass", (0.44, 0.018, 0.26), q + (0, 0.05, 0), r, bevel=0.006, wear=0.7)
+    for a in (-0.19, 0.19):
+        for b in (-0.1, 0.1): m.box("steel", (0.02, 0.01, 0.02), q + (0, 0.05, 0) + r @ (a, 0.012, b), r, bevel=0.002)
+    solid(L, (m, k), "Lookout"); L.colliders.append((tuple(o - (0.35, 0, 0.35)), tuple(o + (0.35, 1.35, 0.35))))
+
+
 def head(L):
     """The engine house on the wall, with its mast through the dark."""
     m = Mesh(); R = np.stack([S60, (0, 1, 0), E60], 1); c = rig(38, 0, 0)
@@ -123,12 +146,13 @@ def head(L):
         k.span("window_lit" if x > 0 else "window_dark", (x - 0.85, 33.2, 0.40), (x + 0.85, 35.0, 0.5), bevel=0.02); k.beam("steel_dark", (x, 33.2, 0.36), (x, 35, 0.36), (0.05, 0.05))
     k.lathe("steel_dark", [(0, -2.2), (1.9, -2.2), (1.9, -1.8), (1.0, -1.7), (1.0, 1.7), (1.9, 1.8), (1.9, 2.2), (0, 2.2)], (0, 34.4, -2.4), euler(z=90), 28, wear=0.7); k.span("paint_green", (-4.6, 30.5, -4.4), (-2.4, 33.4, -0.4), bevel=0.12, grime=0.4); k.span("paint_green", (2.4, 30.5, -4.4), (4.6, 33.4, -0.4), bevel=0.12, grime=0.4)
     for x in (-3.5, 3.5):
-        k.cyl("steel", 0.5, 1.0, (x, 33.4, -2.4), seg=20); k.tube("paint_red", [(x, 34.4, -2.4), (x, 36.8, -1.6), (x * 0.6, 38.5, 1.5), (x * 0.6, 39.5, 5)], 0.24, 12)
-    k.quad(MAT + "s_deeper", 7.2, 1.35, (0, 37.7, 0.6), euler(x=6)); k.beam("steel_dark", (-3.4, 36.9, 0.9), (-3.4, 38.4, 0.8), (0.1, 0.1)); k.beam("steel_dark", (3.4, 36.9, 0.9), (3.4, 38.4, 0.8), (0.1, 0.1))
+        k.cyl("steel", 0.5, 1.0, (x, 33.4, -2.4), seg=20); k.tube("paint_red", [(x, 34.4, -2.4), (x, 35.5, -2.3), (x, 35.95, -1.4), (x, 35.95, 0.7)], 0.24, 12)
+    k.quad(MAT + "s_deeper", 7.2, 1.35, (0, 38.6, 0.02), euler(x=6)); k.beam("steel_dark", (-3.4, 36.9, 0.14), (-3.4, 39.3, 0.14), (0.1, 0.1)); k.beam("steel_dark", (3.4, 36.9, 0.14), (3.4, 39.3, 0.14), (0.1, 0.1))
     for x in (-6, 6):
         P.rail_run(k, [(x, 30.5, -5.4), (x, 30.5, 0.4)])
     P.rail_run(k, [(-6, 30.5, -5.45), (-1.3, 30.5, -5.45)]); P.rail_run(k, [(1.3, 30.5, -5.45), (6, 30.5, -5.45)])
     m.merge(k, c, R); L.mesh(m, name="RigHead")
+    lookout(L)
     s = Mesh()
     for l in (-5, 5):
         a = rig(33.5, l, 30); d = rig(44.5, l * 1.1, 21) - a; s.beam("rust", a, end(a, d, np.linalg.norm(d), 0.4, 24), (0.6, 0.72), grime=0.5); P.truss(s, rig(33.2, l, 17), rig(33.2, l, 30), 1.1)
@@ -192,7 +216,23 @@ def crown(L):
     f.tube("steel_dark", [(1.3 + 3.75 * math.cos(a), 40.42, -3 + 3.75 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 26)], 0.3, 10, closed=False, grime=0.4); L.mesh(f, solid=False, name="CrownClamp")
 
 
+def outside():
+    """The Separator as one sees it from the rock shelf: sheeting between columns on a poured foot, and an eave. No thicker than the sign, and without
+    collision, so the porch is as wide as it was. Beyond x 23.5 the rock closes over it."""
+    inner = Mesh(); x = lambda v: 14 - v          # drawn facing north like the kit's walls, and turned round
+    for k, (a, b, y0, y1) in enumerate(((4.1, 8, 0.44, 8), (8, 12, 0.44, 8), (16, 20, 0.44, 8), (20, 23.6, 0.44, 8), (12, 16, 4.7, 8))):
+        F.corrugated(inner, F.TEAL if k < 4 else F.CREAM, x(b) + 0.09, x(a) - 0.09, y0, 3.98 if k < 4 else y1, lo=0.03, hi=0.075, pitch=(b - a - 0.18) / round((b - a - 0.18) / 0.28), seed=40 + k, dents=2)
+        if k < 4: F.corrugated(inner, F.CREAM, x(b) + 0.09, x(a) - 0.09, 4.16, y1, lo=0.03, hi=0.075, pitch=(b - a - 0.18) / round((b - a - 0.18) / 0.28), seed=50 + k, dents=1); F.kerb(inner, F.CONCRETE, x(b), x(a), 0, 0.46, 0.13, seed=60 + k)
+    m = Mesh(); m.merge(inner, (14, 4, -40), 180); z = -40
+    for c in (4.1, 8, 12, 16, 20, 23.6):
+        m.span("steel_dark", (c - 0.09, 4, z), (c + 0.09, 12, z + 0.03), bevel=0.006, grime=0.5); m.span("steel_dark", (c - 0.015, 4, z + 0.03), (c + 0.015, 12, z + 0.1), bevel=0.004, grime=0.5); m.span("steel_dark", (c - 0.09, 4, z + 0.1), (c + 0.09, 12, z + 0.13), bevel=0.006, grime=0.5, wear=0.8)
+    for a, b in ((4.1, 12), (16, 23.6)): m.span("paint_orange", (a, 7.98, z), (b, 8.16, z + 0.1), bevel=0.012, grime=0.5)
+    m.span("steel_dark", (4.0, 11.92, z - 0.05), (23.7, 12.1, z + 0.3), bevel=0.02, grime=0.6); m.span("rust", (4.0, 11.8, z + 0.16), (23.7, 11.93, z + 0.3), bevel=0.03, grime=0.6)          # eave and gutter
+    return m
+
+
 def separator(L):
+    L.mesh(outside(), solid=False, name="SeparatorOutside")
     solid(L, P.plate([(7.2, -34.6), (17.8, -32.4), (17.8, -39.9), (7.2, -39.9)], 4.06, "grate", frame=False), "SepPorch")
     L.room("Separator", 4, -64, 28, -40, y=4, h=8, wall={"wall_corrugated": 3, "wall_pipe": 1, "wall_panel@orange": 1}, floor={"floor_concrete": 3, "floor_grate": 1}, ceil={"ceil_panel": 2, "ceil_pipe": 1, "ceil_light": 1}, lit=0.35)
     L.door(14, -40, "x", y=4, leaf="blast_door", name="SeparatorDoor"); L.door(4, -50, "z", y=4, leaf="door_leaf", name="SeparatorWest")

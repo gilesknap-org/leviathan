@@ -31,6 +31,8 @@ RARE = {"wall_panel": {1: "_e", 4: "_d", 7: "_e"}, "wall_upper": {1: "_e", 4: "_
 def varied(name, k, rare=False):
     """Walls made three ways (fittings.py) take turns, so that no two alike stand side by side. rare: here there may be a panel gone or bent."""
     base, at, theme = name.partition("@")
+    if base == "ceil_panel":            # bare steel and concrete, whatever colour the walls are
+        at = theme = ""
     if base in MIX:
         return base + MIX[base][k % len(MIX[base])] + at + theme
     odd = RARE.get(base, {}).get(k % 9)
@@ -162,7 +164,7 @@ class Level:
              upper=None, skip=(), carve=True, corners=True, margin=0.35, circuit="", lit=1.0, lamp=None):
         """Rectangle on the 4 m grid. wall, floor, ceil: a piece name or {name: weight}. h: a multiple of 4. floor may also be a function (column, row) -> (piece, yaw), for laid-out floors.
         skip: edges left as bare rock, from "nsew". Every ceil_light tile brings its own lamp: circuit ties them to a power
-        circuit, lit is the share that works, lamp is a dict of LightFixture fields."""
+        circuit, lit is the share that works, lamp is a dict of LightFixture fields, or a function (x, z) -> dict."""
         assert all(abs(v / GRID - round(v / GRID)) < 1e-6 for v in (x0, z0, x1, z1)), f"{name} is off the grid"
         self.rooms.append(dict(name=name, x0=x0, z0=z0, x1=x1, z1=z1, y=y, h=h, wall=wall, floor=floor, ceil=ceil,
             upper=upper or ("wall_upper" if "wall_panel" in str(wall) else wall), skip=skip, corners=corners, circuit=circuit, lit=lit, lamp=lamp or {}))
@@ -330,7 +332,7 @@ class Level:
                             tile = "ceil_panel"
                         self.piece(varied(tile, i * 3 + k * 2 + round(x0)), cx, y + h, cz, turn, collide=False)
                         if tile == "ceil_light" and self.rng.random() < r["lit"]:
-                            self.light("strip", cx, y + h, cz, turn, group=r["circuit"], **r["lamp"])
+                            self.light("strip", cx, y + h, cz, turn, group=r["circuit"], **(r["lamp"](cx, cz) if callable(r["lamp"]) else r["lamp"]))
                         self.colliders.append(((cx - 2, y + h, cz - 2), (cx + 2, y + h + 0.25, cz + 2)))
             edges = [("n", "x", z0, x0, x1, 180.0), ("s", "x", z1, x0, x1, 0.0), ("w", "z", x0, z0, z1, -90.0), ("e", "z", x1, z0, z1, 90.0)]
             for side, axis, at, a, b, yaw in edges:

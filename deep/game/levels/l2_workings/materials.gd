@@ -15,7 +15,7 @@ func _init() -> void:
 		ResourceSaver.save(WorldMaterials.scan("scan_namaqualand_" + face, {tint = "ac8074", colour = 0.5, brightness = 1.5}), DIR + "scan_red_%s.tres" % face)
 	# Loose stones: the big one is this rock itself, with its cracks, for the skin of the scan is too even at that size
 	_save("red_boulder_e", {wall_tint = "ac8074", band_tint = "c28a64", ground_tint = "b89a8c", brightness = 1.05, cliff_scale = 0.21, wall_scale = 0.5, relief = 1.6, contrast = 1.15, floor_layer = 0.0, flesh_bias = -1.0})
-	for stone: String in ["b", "d"]:
+	for stone: String in ["b", "c", "d"]:
 		ResourceSaver.save(WorldMaterials.scan("scan_boulder_" + stone, {tint = "d6b0a2", brightness = 1.2, depth = 1.4}), DIR + "red_boulder_%s.tres" % stone)
 	for file in DirAccess.get_files_at(SIGNS):
 		if file.ends_with(".webp"):

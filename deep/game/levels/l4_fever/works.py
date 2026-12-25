@@ -86,7 +86,7 @@ def hall(L, W):
 
 
 def relay(L, W):
-    L.room("Relay Four", 32, 16, 40, 24, h=4, wall={"wall_panel@teal": 3, "wall_cable@teal": 1, "wall_pipe@teal": 1}, floor="floor_plate", ceil={"ceil_light": 1, "ceil_panel@teal": 1, "ceil_pipe": 1})
+    L.room("Relay Four", 32, 16, 40, 24, h=4, wall={"wall_panel@teal": 3, "wall_cable@teal": 1, "wall_pipe@teal": 1}, floor="floor_plate", ceil={"ceil_light": 1, "ceil_panel": 1, "ceil_pipe": 1})
     L.door(32, 22, "z", leaf="door_leaf", name="RelayDoor", automatic=True); L.door(38, 16, "x", leaf="door_leaf", name="RelayDock", automatic=True)
     names.over(L, "RELAY FOUR", 32, 22, "e", up=3.27, h=0.4, aside=-0.45)
     for n, x, y, z, yaw in (("monitor_bank", 35.75, 0, 16.55, 180), ("console", 34.2, 0, 16.7, 180), ("radio_transmitter", 39.4, 0, 18.0, 90), ("pump_spare_dismantled", 38.4, 0, 22.9, 0), ("locker", 33.0, 0, 16.6, 180), ("shelf", 39.5, 0, 19.9, 90),
@@ -127,6 +127,20 @@ def canal(L, W):
     k = solids.Mesh(); wall_sign(k, W, "f_warm", (47, -2.8, 7), (47, -2.8, -8), 1.8); L.mesh(k, solid=False, name="DockSign", far=40)
 
 
+def girder(m, material, path, out, f):
+    """An H of rolled steel along a bent path: `out` points away from the middle of the tunnel, f along it."""
+    d, w, t, b = 0.125, 0.12, 0.02, 0.011                    # half depth, half width, flange, half web
+    poly = [(-d, -w), (-d, w), (t - d, w), (t - d, b), (d - t, b), (d - t, w), (d, w), (d, -w), (d - t, -w), (d - t, -b), (t - d, -b), (t - d, -w)]
+    path, out = np.asarray(path, float), np.asarray(out, float); l = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))]); n = len(path)
+    for (r0, w0), (r1, w1) in zip(poly, poly[1:] + poly[:1]):
+        e = np.hypot(r1 - r0, w1 - w0); nr, nw = -(w1 - w0) / e, (r1 - r0) / e                   # outward: the outline runs clockwise
+        v = np.concatenate([path + out * r0 + f * w0, path + out * r1 + f * w1]); k = np.tile(out * nr + f * nw, (2, 1)); i = np.arange(n - 1)
+        idx = np.concatenate([np.stack([i, i + 1, i + n], 1), np.stack([i + 1, i + n + 1, i + n], 1)])
+        if np.cross(v[idx[0, 1]] - v[idx[0, 0]], v[idx[0, 2]] - v[idx[0, 0]]) @ k[0] < 0:
+            idx = idx[:, ::-1]
+        m.add(material, v, k, idx, wear=0.5 if e < 0.05 else 0.15, grime=0.5, uv=np.stack([np.repeat([0.0, e], n), np.tile(l, 2)], 1))
+
+
 def bore(L, W):
     """Steel sets, lamps on a cable, rail. Neater near the start than at the end."""
     m = solids.Mesh(); p = solids.smooth_path(np.array(body.BORE, float), 1.0)
@@ -139,10 +153,19 @@ def bore(L, W):
         c, f, side = frame(s)
         if i in (6, 13, 17, 21):
             continue                                     # torn out
-        a = np.radians(np.linspace(-34, 214, 15)); bend = g.uniform(-0.25, 0.25) * (1 + i * 0.08)
-        ring = [c + (0, 2.9, 0) + side * math.cos(q) * 4.55 + np.array([0, 1, 0]) * math.sin(q) * 4.55 + f * bend * math.sin(q * 1.5) for q in a]
-        for u, v in zip(ring, ring[1:]):
-            m.beam("rust" if g.random() < 0.3 + i * 0.02 else "steel_dark", u, v, (0.20, 0.26), up=f, grime=0.5)
+        a = np.radians(np.linspace(-34, 214, 43)); bend = g.uniform(-0.25, 0.25) * (1 + i * 0.08)
+        out = [side * math.cos(q) + np.array([0, 1, 0]) * math.sin(q) for q in a]
+        ring = [c + (0, 2.9, 0) + o * 4.55 + f * bend * math.sin(q * 1.5) for o, q in zip(out, a)]
+        # Three bent lengths of rolled steel, bolted together above the shoulders
+        for j, k in ((0, 14), (14, 28), (28, 42)):
+            girder(m, "rust" if g.random() < 0.3 + i * 0.02 else "steel_dark", ring[j:k + 1], out[j:k + 1], f)
+        for k in (14, 28):
+            B = np.stack([f, out[k], np.cross(f, out[k])], 1)
+            for r in (-0.137, 0.137):
+                m.box("steel_dark", (0.2, 0.022, 0.62), ring[k] + out[k] * r, B, grime=0.5)
+            for x in (-0.06, 0.06):
+                for z in (-0.22, -0.08, 0.08, 0.22):
+                    m.cyl("rust", 0.019, 0.02, ring[k] + B @ np.array([x, -0.157, z]), B, seg=6, bevel=0)
         for u in (ring[0], ring[-1]):                        # and a foot for each end, on the rock
             hit = W.ray(u + (0, 0.5, 0), (0, -1, 0), 3)
             if hit:
@@ -172,12 +195,13 @@ def bore(L, W):
         c, f, side = frame(s); x = c - side * 3.3 * (1 if h else 0.96); yaw = math.degrees(math.atan2(f[0], f[2])) + 24
         sign(m, name, x[0], x[1] + 1.75, x[2], yaw, posts=2.2, roll=0 if s < 100 else 9)
     L.mesh(m, solid=False, name="BoreSteel"); L.mesh(cords, solid=False, name="BoreCords")
-    for s in np.arange(8, d[-1] - 10, 4.0):
+    for i, s in enumerate(np.arange(8, d[-1] - 10, 4.0)):
         c, f, side = frame(s)
         if 118 < s < 128 or 170 < s < 176:
             continue
         on = [W.ray(c + f * k + (0, 1.2, 0), (0, -1, 0), 4) for k in (-1.8, 0, 1.8)]; y = [h[0][1] if h else c[1] for h in on]          # it lies along the slope, on all its length
-        L.piece("rail_straight", c[0], (y[0] + y[2]) / 4 + y[1] / 2 + 0.02, c[2], math.degrees(math.atan2(f[0], f[2])), tilt=(math.degrees(math.atan2(y[0] - y[2], 3.6)), 0.0), collide=False)
+        turned = i % 4 in (1, 2)                              # two lengths, each laid either way round: four before one comes again
+        L.piece(("rail_straight", "rail_straight_b")[i % 2], c[0], (y[0] + y[2]) / 4 + y[1] / 2 + 0.02, c[2], math.degrees(math.atan2(f[0], f[2])) + 180 * turned, tilt=(math.degrees(math.atan2(y[0] - y[2], 3.6)) * (-1 if turned else 1), 0.0), collide=False)
     for s, n, off, yaw in ((16, "cable_reel", 2.6, 30), (24, "crate_steel", -2.8, 10), (25.4, "crate_steel", -2.9, 50), (40, "gas_bottles", -3.0, 0), (52, "barrel_explosive", -2.4, 0), (66, "crate_stack", 2.4, 70), (80, "barrel_explosive", 2.2, 0), (95, "minecart_tipped", -1.4, 40),
             (110, "crate_wood_broken", 2.4, 20), (124, "barrel_explosive", -2.2, 0), (138, "cable_reel", -2.8, 70), (156, "crate_steel", 2.6, 35), (172, "barrel_explosive", 1.8, 0), (184, "minecart_tipped", 1.6, -30)):
         c, f, side = frame(s); q = c + side * off; hit = W.ray(q + (0, 1.2, 0), (0, -1, 0), 4); q = hit[0] if hit else q

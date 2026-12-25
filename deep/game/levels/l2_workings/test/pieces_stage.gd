@@ -371,6 +371,8 @@ func _foreman_gets_about() -> void:
 			boss.health = boss.max_health
 			boss.global_position = from + Vector3.UP * 0.05
 			boss.velocity = Vector3.ZERO
+			boss._over = Vector3.INF
+			boss.agent.target_position = there
 			player.global_position = there + Vector3.UP * 0.1
 			player.velocity = Vector3.ZERO
 			boss.told(there, 0.0)

@@ -11,8 +11,9 @@ static func run(tick: Callable, player: Player, way: Array, up := false, keen :=
 	while next < way.size() and time < 60 * limit and player.alive:
 		await tick.call()
 		time += 1
-		# Taken up by the breath: from here on it is the next that counts
-		if up and next + 1 < way.size() and way[next + 1].y > way[next].y + 3.0 and player.global_position.y > way[next].y + 1.5:
+		# Taken up by the breath: from here on it is the next that counts. Not by a jump onto something that stands in the way (the bore)
+		var near := Vector2(player.global_position.x - way[next].x, player.global_position.z - way[next].z).length() < 4.0
+		if up and next + 1 < way.size() and way[next + 1].y > way[next].y + 3.0 and player.global_position.y > way[next].y + 1.5 and (near or player.velocity.y > PlayerMotor.JUMP + 0.5):
 			next += 1
 		var to: Vector3 = (way[next] - player.global_position) * Vector3(1, 0, 1)
 		# Squarely in front of a ladder before starting up it

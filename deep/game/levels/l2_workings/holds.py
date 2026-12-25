@@ -7,6 +7,7 @@ from scipy import ndimage
 
 import parts as P
 import settle
+import track
 from solids import Mesh, fillet, look_basis, smooth_path
 
 at = P.at
@@ -59,6 +60,21 @@ def grounded(L, pts, every=1.6):
     p = smooth_path(pts, every); y = [settle.ground(L, *q, 1.6) for q in p]
     y = np.array([q[1] if g is None else g for q, g in zip(p, y)]); soft = np.convolve(np.pad(y, 1, mode="edge"), (0.25, 0.5, 0.25), "valid")
     return [(q[0], float(h), q[2]) for q, h in zip(p, soft)]
+
+
+LINES = {}      # seed: the points a track was laid along; the rails are .12 above them
+
+
+def bedded(L, pts, seed, every=0.8, half=0.56):
+    """Track along pts that lies in the ground: it leans as the ground does, and no end of a sleeper (.072 under the line) is above it."""
+    p = smooth_path(pts, every); t = np.gradient(p, axis=0); o = np.stack([-t[:, 2], 0 * t[:, 0], t[:, 0]], 1); o *= half / np.linalg.norm(o, axis=1, keepdims=True)
+    rows = np.array([[settle.ground(L, *(q + s * v), 1.6) for s in (-1, 0, 1)] for q, v in zip(p, o)])
+    soft = lambda a: np.convolve(np.pad(a, 2, mode="edge"), (0.1, 0.25, 0.3, 0.25, 0.1), "valid")
+    lean = soft(np.clip((rows[:, 2] - rows[:, 0]) / (2 * half), -0.35, 0.35)); hold = np.minimum(rows[:, 0] + lean * half, rows[:, 2] - lean * half) + 0.055
+    mid = rows[:, 1]
+    y = np.maximum(np.minimum(np.maximum(soft(mid), mid - 0.04), hold), mid - 0.1); p[:, 1] = y         # even, but the rails never go under a hump
+    print("track:", [(round(float(q[0]), 1), round(float(q[2]), 1), int(1000 * (h - r[1])), int(1000 * (h - g))) for q, r, h, g in zip(p, rows, y, hold) if h > g + 0.001])
+    LINES[seed] = p; return track.line(p, bed=0.0, seed=seed, lean=lean)
 
 
 def foot(L, x, y, z, reach_=2.5):
@@ -224,7 +240,7 @@ def down(L):
     for name, near, by in (("crate_wood_small", (-25.4, 38.7), (0.75, -0.1)), ("boots", (-25.2, 37.2), (0.6, 0)), ("tarp_covered", (-27.4, 24.2), (0.6, -0.6)), ("tin", (-11.9, -23.1), (-0.8, -0.4)),
             ("boots", (-81.0, 41.1), (0.6, 0)), ("papers", (-81.2, 43.0), (0.7, 0)), ("rock_a", (49.6, -5.8), (0.6, 0)), ("fungus_tall", (17.2, 65.8), (0.6, 0.3)), ("rock_b", (3.5, 80.6), (-0.8, -0.4)), ("cable_bundle", (-3.0, 15.86), (-0.4, -0.6))):
         move(L, name, near, by)
-    heap = move(L, "rubble", (-38.27, 8.43), (0, 0)); heap["pos"] = (heap["pos"][0], 2.65, heap["pos"][2]); heap["drop"] = False          # part of the slope, not on a ledge of air
+    heap = move(L, "rubble_rock", (-38.27, 8.43), (0, 0)); heap["pos"] = (heap["pos"][0], 2.65, heap["pos"][2]); heap["drop"] = False          # part of the slope, not on a ledge of air
     few = move(L, "pebbles", (-38.18, 8.0), (0, 0)); few["pos"] = (few["pos"][0], 3.6, few["pos"][2])
     crate = move(L, "crate_wood_small", (15.8, 71.3), (0, -0.9)); bottle = min((p for p in L.pieces if p["name"] == "bottle"), key=lambda p: math.dist(p["pos"], (15.8, -8.4, 71.3))); bottle["ride"] = crate; move(L, "bottle", (15.8, 71.3), (0, -0.9))
     node = {n.get("name"): n for n in L.nodes}; node["Pickup_amber_88"]["pos"] = (-3.6, 27.98, 0.0); x, _, z = node["Pickup_rivets_8"]["pos"]; node["Pickup_rivets_8"]["pos"] = (x, settle.ground(L, x, 1.8, z) + 0.01, z)
