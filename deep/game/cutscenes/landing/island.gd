@@ -104,10 +104,12 @@ static func _back() -> ArrayMesh:
 			var z := lerpf(-34.0, -270.0, pow(float(j) / DEEP, 1.35))
 			var off := (z - spine) / 88.0 if z > spine else (spine - z) / 130.0
 			var y := peak * pow(maxf(1.0 - off * off * 0.98, 0.0), 1.25)
-			var crag := sharp.get_noise_2d(x * 0.62, z * 0.40)
-			y += (crag * 0.5 + 0.12) * 27.0 * smoothstep(4.0, 70.0, y) + broad.get_noise_2d(x * 2.3, z * 2.3) * 11.0 * smoothstep(0.0, 30.0, y)
+			var crag := minf(sharp.get_noise_2d(x * 0.62, z * 0.40), 0.55)
+			y += (crag * 0.5 + 0.12) * 25.0 * smoothstep(4.0, 70.0, y) + broad.get_noise_2d(x * 2.3, z * 2.3) * 11.0 * smoothstep(0.0, 30.0, y)
+			# Not at the very top, where a ledge would stand up as a horn
+			var worn := 1.0 - smoothstep(62.0, 84.0, y)
 			var step := y / 10.5 + broad.get_noise_2d(x, z) * 0.8
-			y += (smoothstep(0.35, 0.95, step - floorf(step)) - (step - floorf(step))) * 10.5 * 0.62
+			y += (smoothstep(0.35, 0.95, step - floorf(step)) - (step - floorf(step))) * 10.5 * 0.55 * worn
 			points[i * (DEEP + 1) + j] = Vector3(x, y - 9.0, z)
 	var normals := PackedVector3Array()
 	normals.resize(points.size())
