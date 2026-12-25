@@ -1,6 +1,6 @@
 # Status
 
-Branch `revamp` on the `gilesknap-org` fork. The director keeps this file current. Last update 2026-12-25 01:52.
+Branch `revamp` on the `gilesknap-org` fork. The director keeps this file current. Last update 2026-12-25 02:10.
 
 ## If work stopped, resume here
 1. Work happens on `staging` first (the director's worktree, `.claude/worktrees/director`). Merge what is newer on `revamp` and the branches below into it, `deep/tools/run.sh import`, commit the generated `.import` files, push.
@@ -10,14 +10,16 @@ Branch `revamp` on the `gilesknap-org` fork. The director keeps this file curren
 
 `eebc689a` passed every test and the campaign, and is built and installed: the "Leviathan" menu entry, and the Windows zip in `deep/build/`. That is the safe Christmas build; keep it.
 
-`1d146b7b` (ending, creature, Mr Lamb, Topside's lamp room, level 1's supplies, sills, looks) is the first Christmas build: building on NUC1, tests running on NUC2. When both pass, the release builder prepares its shaders (`warm.sh`) and switches the menu entry.
+`1d146b7b` (ending, creature, Mr Lamb, Topside's lamp room, level 1's supplies, sills, looks) passed every suite and the campaign. NUC1 is building it; the release builder has the go-ahead to prepare its shaders and switch the menu entry when its own check of the packs passes.
 
-The second build adds, each when it passes: two-player mode (`coop/induction`, single-player review done, one fix asked for in `haldie_model.gd`), the easier rib stair warden (level 3), `cs_bore` in level 5, Topside's Biscuit fight, level 4's feeder and opening view, Anselm and the ending filmed with all five.
+`0bed0617` adds the rib stair warden made winnable, `cs_bore`, Topside walked start to exit, Anselm, rounds that pass friends: every suite passed but `openings` (a 0.5 s limit on a loaded machine), and the campaign passed. `b672f66e` adds the ending with all five, Marlow's model and a cutscene fix: being checked. The second build is made from there plus `coop/induction` (single-player review done; one fix asked for in `haldie_model.gd`) when that passes, after 03:00.
+
+Still to come: level 4's opening view, Moss's suit and the partner's model in two-player mode, a mortal run of level 3 with retries.
 
 ## Done
 - World, kit, script, voices, sound and music; core play, weapons, enemies, bosses; all creatures; eight levels and the Kettle, joined in story order from the jetty to the credits.
 - Ten quiet puzzles, placed in their levels. Set pieces: the Nellie, the island, the Eye, the heart, the bore, rib arches, the whole creature.
-- People: Olwen, Dobbs, Kit, Biscuit, Dr Vance, with lips that follow the voices. Mr Lamb is in; Anselm is still a stand-in; Moss and Marlow's suit follow.
+- People: Olwen, Dobbs, Kit, Biscuit, Dr Vance, with lips that follow the voices. Mr Lamb, Anselm and Marlow are in; Moss follows.
 - Every cutscene is staged. The bore scene is staged but not called by `l5_engine.gd` yet (level 5 builder has it). The ending is filmed again once Mr Lamb and Anselm arrive.
 - Astra has reviewed the script and all written text sent so far (docs/copy). Any line changed later goes back to Astra.
 
