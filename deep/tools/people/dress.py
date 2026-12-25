@@ -27,6 +27,8 @@ def collar(fit, g, loop, stand=.026, fall=.046, open_=.36, point=.45, seed=1):
     P, e1, e2, ax = around(loop, 200)
     t = np.linspace(open_, 2 * np.pi - open_, n)
     base = np.stack([np.interp(t, np.linspace(0, 2 * np.pi, 201), P[:, i]) for i in range(3)], 1)
+    for _ in range(12):                                            # the neck of a garment is cut in steps; a collar is not
+        base[1:-1] = base[1:-1] * .5 + (base[:-2] + base[2:]) * .25
     c = loop.mean(0)
     base = c + (base - c) * [.87, .87, 1] + [0, 0, .004]
     out = unit((base - c) * [1, 1, 0])
@@ -99,13 +101,13 @@ def apron(fit, g, over=None, top=1.205, waist=.985, hem=.47, bib=.125, side=.255
     def weigh(v):
         W = np.zeros((len(v), len(fit.m.names)), F)
         i = fit.m.names.index
-        t = .62 * sstep(waist - .08 * k, hem, v[:, 2])
+        t = .95 * sstep(waist - .08 * k, waist - .34 * k, v[:, 2])
         x = sstep(-.11, .11, v[:, 0])
         up = fit.borrow(v, 'hips', 'spine', 'chest', src=g)
         W += up * (1 - t)[:, None]
         W[:, i('thigh_r')] += t * x
         W[:, i('thigh_l')] += t * (1 - x)
-        s = .7 * sstep(.05, .17, np.abs(v[:, 0]))[:, None]          # over the hips it goes with the cloth beneath
+        s = .95 * sstep(.02, .085, np.abs(v[:, 0]))[:, None]          # over hips and thighs it goes with the cloth beneath, or a seated leg comes through
         return W * (1 - s) + fit.borrow(v, 'hips', 'spine', 'chest', 'thigh', src=g) * s
     main = piece(v[:n1], low[1], low[2], weigh(v[:n1]), hv=v, hf=f, huv=uv, hW=weigh(v))
     # straps and ties
@@ -135,7 +137,7 @@ def apron(fit, g, over=None, top=1.205, waist=.985, hem=.47, bib=.125, side=.255
     back = np.array([0, -.075, 1.385]) * k
     for s in (1, -1):
         a = v[np.argmin(((v - [bib * .86 * s, .3, top]) ** 2).sum(1))]
-        P, N = tape([a + [0, .001, -.012], a + [.004 * s, -.01, .05], np.array([.098 * s, .045, 1.335]) * k, np.array([.085 * s, -.02, 1.385]) * k, np.array([.045 * s, -.062, 1.395]) * k, back], .022, 34, on=over, keep=20)
+        P, N = tape([a + [0, .001, -.012], a + [.004 * s, -.01, .05], np.array([.110 * s, .045, 1.335]) * k, np.array([.094 * s, -.02, 1.385]) * k, np.array([.045 * s, -.062, 1.395]) * k, back], .022, 34, on=over, keep=20)
         r = ribbon(P, N, .022)
         ps.append(piece(*r, fit.borrow(r[0], 'chest', 'shoulder', 'spine', 'upperarm', src=g)))
         e = v[np.argmin(((v - [side * s * .8, 0, waist]) ** 2).sum(1) + (np.abs(v[:, 2] - waist) > .015) * 9 - .5 * v[:, 0] * s)]
@@ -202,7 +204,7 @@ def olwen(fit):
                     ease=lambda p, arm, leg: (.018 + .012 * (leg > 0) * sstep(.9, .5, p[:, 2]) + .012 * np.exp(-((p[:, 2] - .98) / .10) ** 2) * (arm < 1) + .010 * (arm > 0)) * (1 - .6 * top(p, arm)),
                     hold=lambda p, arm, leg: np.maximum(np.maximum(sstep(.21, .16, p[:, 2]), top(p, arm)), sstep(1.80, 1.85, arm)), slack=slack)
     op = loops(g)
-    coll = collar(fit, g, op['neck'])
+    coll = collar(fit, g, op['neck'], stand=.0215, fall=.036, open_=.34, point=.40)
     main, ties = apron(fit, g, coll)                              # the strap goes over the collar
     m = fit.m
     under(g, main)
