@@ -259,9 +259,9 @@ def rope(L, W):
     m.tube("rope", np.stack([-9 + 0.05 * np.sin(t * 9) * (1 - t), 49 + (at[1] - 49) * t, -249 + 0.05 * np.cos(t * 7) * (1 - t)], 1), 0.024, 7, cap=True, grime=0.3)
     L.mesh(m, solid=False, name="Daylight")
     L.light("shaft", -9, 30, -249, energy=70.0, reach=40.0, angle=8.0, color="fff0d2", fog=2.4, priority=4.0)
-    L.light("spot", -9, 9, -249, energy=26.0, reach=17.0, angle=22.0, color="fff0d2", fog=1.8, shadow="on", priority=4.0)
+    L.light("spot", -9, 9, -249, energy=11.0, reach=17.0, angle=22.0, color="fff0d2", fog=1.8, shadow="on", priority=4.0)
     L.effect("shaft", -9, 16, -249, size=(1.5, 20.0, 3.4), color="fff0d2", amount=2.2)
-    glow(L, -9, 4, -249, 6.0, 12, "fff0d8"); glow(L, -9, -1.8, -249, 3.0, 7, "ffe9c8")
+    glow(L, -9, 4, -249, 6.0, 12, "fff0d8"); glow(L, -9, -1.8, -249, 1.6, 7, "ffe9c8")
     along(L, W, [(1, -4, -254), (5, -4.3, -261), (4, -5, -270)], 5.0)
 
 
