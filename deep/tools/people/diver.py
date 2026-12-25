@@ -173,7 +173,7 @@ def breastplate(m, fit, top, C, R):
             j = int(np.argmin(np.abs(np.angle(np.exp(1j * (a - q * s))))))
             p = G[-2, j] * .55 + hem[j] * .45
             nuts.append(turned(m, [(.0105, -.004), (.0105, .004), (.0065, .0055), (.0060, .011), (0, .0125)], p, N[j], 'chest', 6, W=W[(len(G) - 1) * shape[1] + j]))
-    under(top, sheet, deep=.012, margin=.030)                     # the canvas lies flat beneath it
+    under(top, sheet, deep=.012, margin=.030, spare=.075)                     # the canvas lies flat beneath it
     return plate, add(ring, *nuts), bell, G, z0
 
 

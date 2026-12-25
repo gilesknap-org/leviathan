@@ -30,6 +30,7 @@ Every third-party asset: name, source URL, licence, where used.
   bundle 1.4.1 (realistic female and male body, by Dan Ulrich, CC0, https://download.blender.org/demo/asset-bundles/human-base-meshes/), kept as
   `base/face.npz`. Builds under the clothes, hands, skeleton and skin weights start from the **MakeHuman** base mesh and targets
   (CC0 1.0, https://github.com/makehumancommunity/makehuman), kept as `base/human.npz`.
+- **Marlow, Moss**, their suits, helmets, bottles and stencil lettering: original, modelled and painted by script (`deep/tools/people/diver.py`) on the same MakeHuman body and skeleton. No face is modelled.
 
 ## Interface
 

@@ -1,7 +1,7 @@
 # The people's skeleton
 
-One humanoid skeleton for Olwen, Kit, Lamb, Dobbs, Anselm and Dr Vance (`deep/game/models/people/*.glb`, built by `deep/tools/people/person.py`). Names, parents and
-axes are the same for everybody; only the lengths differ. Olwen has one bone more, `ladle` (child of `hips`). Written down so that it can be mapped to another rig.
+One humanoid skeleton for Olwen, Kit, Lamb, Dobbs, Anselm, Dr Vance and the divers Marlow and Moss (`deep/game/models/people/*.glb`, built by `deep/tools/people/person.py`). Names, parents and
+axes are the same for everybody; only the lengths differ. Olwen has one bone more, `ladle` (child of `hips`), and the divers `lamp` (child of `head`). Written down so that it can be mapped to another rig.
 
 ## Conventions
 
@@ -82,3 +82,20 @@ in the AnimationPlayer's `mixer_applied` signal.
 `vance.glb` is seated, not standing: `tools/people/seat.py` puts her sculpted head on the kit's figure `vance_body`, with the same origin (floor, wall plane z = 0, facing +X), markers `palm` and
 `lap`, and size, so `cistern_vance.gd` can swap one for the other. Head, neck and eyes keep their bones and blend shapes; the clothes are one mesh without bones, and there are no clips. To rebuild:
 `person.py vance bust`, then `python3 seat.py <that glb> game/models/people/vance.glb`.
+
+## Marlow and Moss
+
+`marlow.glb` and `moss.glb` are one maker's diving suit in two finishes (`tools/people/diver.py`, clips in `diver_anim.py`), on the same skeleton with one bone more: `lamp`, child of `head`, in the lens
+of the helmet lamp with its y axis along the beam. Hang the `SpotLight3D` there and make the material of `<id>_lens` glow while it is lit. There is no face: no `head` mesh, no blend shapes, no jaw.
+
+| | Marlow | Moss |
+| --- | --- | --- |
+| crown, inside the helmet / top of the helmet | 1.98 / 2.03 | 1.80 / 1.84 |
+| suit | yellow-brown canvas | sea-green canvas, orange mends |
+| helmet and breastplate | bare copper | cream enamel over copper |
+| lamp | small, over the brow | large, standing off the left temple |
+| on the back | two red bottles | one fat orange bottle with a coil of rope |
+
+Clips: `idle`, `walk`, `run`, `crouch`, `sit`, `lookout` (left hand on a rail, json `rail_height`), `wave`, `point`, `use`, `aim`, `aim_up`, `aim_down` (json `pitch`, so that the three can be blended by
+the angle of the view), `revive` (kneeling over somebody lying in front) and `downed`. In the aim clips the grips stand to the eye as in first person: right hand 0.13 right, 0.30 below, 0.30 ahead;
+left hand 0.02 left, 0.29 below, 0.47 ahead. For an exact fit put IK on `hand_r` and `hand_l`; `prop_r` and `prop_l` lie in the grips.
