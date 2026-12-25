@@ -87,6 +87,10 @@ func owned() -> Array[StringName]:
 			out.append(id)
 	return out
 
+## Has the rivet gun and nothing left to put in either gun.
+func spent() -> bool:
+	return Game.loadout.has_weapon(&"rivet_gun") and loaded(&"rivet_gun") + reserve(&"rivet_gun") + loaded(&"breacher") + reserve(&"breacher") == 0
+
 func loaded(id := current) -> int:
 	return int(Game.loadout.loaded.get(id, 0))
 

@@ -25,6 +25,8 @@ var _lean_speed := Vector3.ZERO
 var _tell := 0.0
 var _tell_span := 1.0
 var _glow := OmniLight3D.new()
+## The light sits so close to a small body that at full strength it burns it white.
+var _reach := 1.0
 var _frozen := false
 var _hider: BoneHider
 var _spin: BoneSpin
@@ -47,6 +49,7 @@ func setup(owner_body: Enemy) -> void:
 	_glow.light_color = Color("ffb04a") if body.blood == &"blood" else Color("8fd0ff")
 	_glow.visible = false
 	_glow.position = Vector3(0, body.eye_height, -0.3)
+	_reach = clampf(body.eye_height / 1.4, 0.35, 1.0)
 	add_child(_glow)
 
 func _use_scene(scene: Node3D) -> void:
@@ -279,10 +282,10 @@ func _spring(delta: float) -> void:
 	_tell = maxf(_tell - delta, 0.0)
 	var glow := 1.0 - _tell / _tell_span if _tell > 0.0 else 0.0
 	_glow.visible = glow > 0.02
-	_glow.light_energy = glow * glow * 2.6
+	_glow.light_energy = glow * glow * 2.6 * _reach
 	if glow != _lit:
 		_lit = glow
-		_shine(1.0 + glow * 4.0)
+		_shine(1.0 + glow * 4.0 * _reach)
 
 # ---- parts -------------------------------------------------------------
 
