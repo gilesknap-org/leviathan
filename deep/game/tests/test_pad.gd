@@ -18,6 +18,7 @@ func run() -> Array[String]:
 	Settings.put(&"pad_layout", 0)
 	await _layout()
 	await _follow()
+	await _ladder()
 	await _swap()
 	await _unplugged()
 	await _death()
@@ -98,6 +99,73 @@ func _follow() -> void:
 	Settings.values.aim_assist = Settings.DEFAULTS.aim_assist
 	_check(drift[1.0] < drift[0.0] * 0.75, "aim assist does not carry the aim along")
 	_check(drift[1.0] > drift[0.0] * 0.2, "aim assist aims by itself")
+
+## Up a ladder and down again with X and the left stick. The stick is let go as the hands reach the top, as people do, and pushed on later.
+func _ladder() -> void:
+	var ladder: Ladder = get_tree().get_first_node_in_group(&"ladder")
+	var motor := _player.motor
+	var top := ladder.to_global(ladder.floors()[0])
+	for held: bool in [false, true]:
+		await _stand(ladder.line(0.0) + ladder.global_basis.z * 0.9, ladder.facing())
+		_axis(JOY_AXIS_LEFT_Y, -1.0)
+		await _ticks(40)
+		_check(motor.mode != PlayerMotor.Mode.LADDER, "the stick alone took hold of a ladder")
+		_axis(JOY_AXIS_LEFT_Y, 0.0)
+		await _stand(ladder.line(0.0) + ladder.global_basis.z * 0.9, ladder.facing())
+		await _tap(JOY_BUTTON_X)
+		_check(motor.mode == PlayerMotor.Mode.LADDER, "X at the foot of a ladder did not get on")
+		await _ticks(20)
+		_axis(JOY_AXIS_LEFT_Y, -0.9)
+		for i in 400:
+			await _ticks(1)
+			if motor.mode != PlayerMotor.Mode.LADDER or not held and _player.global_position.y > top.y - 1.0:
+				break
+		if held:
+			await _ticks(10)
+		_axis(JOY_AXIS_LEFT_Y, 0.0)
+		await _ticks(90)
+		if motor.mode == PlayerMotor.Mode.LADDER:
+			# Let go too soon to be carried over the top: they hang there, and a push takes them on.
+			_axis(JOY_AXIS_LEFT_Y, -0.6)
+			await _ticks(90)
+			_axis(JOY_AXIS_LEFT_Y, 0.0)
+			await _ticks(20)
+		_check(motor.mode != PlayerMotor.Mode.LADDER and motor.on_ground and absf(_player.global_position.y - top.y) < 0.2, "the stick did not bring them out at the top, but to %s" % _player.global_position)
+		# Down: looking at the hatch, X, and the stick pulled back
+		await _stand(top, ladder.facing() + PI, -0.6)
+		await _tap(JOY_BUTTON_X)
+		_check(motor.mode == PlayerMotor.Mode.LADDER, "X at the head of a ladder did not get on")
+		await _ticks(50)
+		_axis(JOY_AXIS_LEFT_Y, 1.0)
+		for i in 400:
+			await _ticks(1)
+			if motor.mode != PlayerMotor.Mode.LADDER:
+				break
+		_axis(JOY_AXIS_LEFT_Y, 0.0)
+		await _ticks(20)
+		_check(motor.on_ground and _player.global_position.distance_to(ladder.line(0.0)) < 1.6, "the stick did not bring them down, but to %s" % _player.global_position)
+	# Half way up, A lets go
+	await _stand(ladder.line(0.0) + ladder.global_basis.z * 0.9, ladder.facing())
+	await _tap(JOY_BUTTON_X)
+	_axis(JOY_AXIS_LEFT_Y, -1.0)
+	await _ticks(55)
+	_axis(JOY_AXIS_LEFT_Y, 0.0)
+	await _tap(JOY_BUTTON_A)
+	_check(motor.mode != PlayerMotor.Mode.LADDER, "A did not let go of the ladder")
+	await _ticks(60)
+
+func _stand(at: Vector3, yaw: float, pitch := 0.0) -> void:
+	_player.place(Transform3D(Basis.IDENTITY, at))
+	_player.velocity = Vector3.ZERO
+	await _ticks(20)
+	_player.view.set_facing(yaw, pitch)
+	await _ticks(10)
+
+func _tap(button: JoyButton) -> void:
+	_button(button, true)
+	await _ticks(4)
+	_button(button, false)
+	await _ticks(4)
 
 func _axis(axis: JoyAxis, value: float) -> void:
 	var e := InputEventJoypadMotion.new()
