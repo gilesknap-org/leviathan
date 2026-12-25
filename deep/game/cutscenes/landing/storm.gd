@@ -74,7 +74,7 @@ func build(scene: Node3D, boat: Node3D, beats: Dictionary) -> void:
 	_seas = [[-4.3, 0.95, 0.0], [FIRST_SEA, 1.0, 0.7], [1.15, 0.9, -0.3], [13.6, 0.55, 0.5], [24.1, 0.9, 0.4], [26.3, 0.5, 0.2], [31.0, 0.5, 0.4], [cable + 1.3, 0.8, 0.7]]
 	if _take:
 		_seas.append_array([[-21.6, 0.95, 0.3], [-14.5, 0.7, -0.2]])
-		_strokes.append([OPENS, 0.8, 11.0, 0.13, 0.9, 2.0, -4.0])
+		_strokes.append([OPENS, 0.8, 11.0, 0.13, 0.9, INF, 0.0])      # too far off to be heard
 	_make_air()
 	_make_sky()
 	_make_rain()

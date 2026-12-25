@@ -280,7 +280,7 @@ func _give_back() -> void:
 func darkness() -> float:
 	var out := super()
 	if _time < 2.0:
-		out = maxf(out, 1.0 - smoothstep(_lit_from, _lit_from + 0.6, _time) if _warm >= WARM.size() else 1.0)
+		out = maxf(out, 1.0 - smoothstep(_lit_from, maxf(0.7, _lit_from + 0.3), _time) if _warm >= WARM.size() else 1.0)
 	if _beats and _now() >= _beats.black:
 		out = maxf(out, _ashore.darkness(_now() - _beats.ashore))
 	elif _beats and _now() >= _beats.cable:
