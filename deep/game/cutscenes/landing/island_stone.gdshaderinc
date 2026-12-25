@@ -59,7 +59,7 @@ void fragment() {
 		float lid = smoothstep(190.0, 340.0, p.y + (texture(noise, p.xz * 0.0021 + clock * 0.0015).y - 0.5) * 120.0);
 		vec3 d = normalize(world - CAMERA_POSITION_WORLD);
 #ifdef HILL
-		col = mix(col, sky_seen(d), smoothstep(0.0, 0.9, lid));
+		if (lid > 0.0) col = mix(col, sky_seen(d), smoothstep(0.0, 0.9, lid));
 #endif
 	}
 	EMISSION = col;
