@@ -2,14 +2,12 @@
 
   scans.py fetch             download into SCANS (default ~/.cache/lev_art/dl), one folder per asset, and read the licence off each asset's own page
   scans.py textures          pack into game/world/textures/scan_<name>/{albedo,nrh}.webp, and scan_wear/wear.webp
-  scans.py models            Blender: compose kit pieces into game/models/scans/<piece>.glb, and their pictures into textures/prop_<asset>
-Afterwards: build.sh textures, build.sh materials, build.sh scans.
+Afterwards: build.sh textures, build.sh materials, build.sh scans <SCANS> (scan_models.py: boulders, cliffs, jetty, furniture).
 """
 import concurrent.futures as cf
 import json
 import os
 import re
-import subprocess
 import sys
 import time
 import urllib.request
@@ -26,20 +24,14 @@ SURFACES = {
     "stone": ("seaside_rock", 1024, "808080", 0.5, 1.0),
     "pebbles": ("ganges_river_pebbles", 2048, "77726a", 0.8, 1.0),
     "sand": ("damp_beach_sand_02", 1024, "7a7368", 0.8, 1.0),
-    "cast": ("concrete_wall_007", 2048, "8c8982", 0.7, 1.0),
     "slab": ("dirty_concrete", 2048, "86817a", 0.8, 1.0),
     "enamel": ("green_metal_rust", 1024, "808080", 0.0, 1.0),
-    "scuffed": ("concrete_floor_worn_001", 1024, "808080", 0.0, 1.0),
-    "rust": ("rust_coarse_01", 1024, "6b4430", 1.0, 1.0),
     "lino": ("linoleum_brown", 1024, "808080", 0.35, 1.0),
     "timber": ("wood_table_worn", 1024, "80705c", 0.6, 1.0),
-    "painted_boards": ("blue_painted_planks", 1024, "4d6a7a", 1.0, 1.0),
 }
 WEAR = ("rusty_metal_04", "dirty_concrete", "concrete_floor_worn_001")
-MODELS = ("namaqualand_boulder_03 namaqualand_boulder_04 namaqualand_boulder_05 namaqualand_boulder_06 boulder_01 modular_wooden_pier metal_office_desk worn_metal_rack SchoolChair_01 "
-          "wooden_crate_01 wooden_military_crate old_military_crate barrel_03 metal_toolbox rubber_boots vintage_suitcase cardboard_box_01 metal_jerrycan metal_stool_03").split()
-
-CLIFFS = "coastal_cliff_02 namaqualand_cliff_01 namaqualand_cliff_02 rock_face_01 rock_face_02".split()  # seen large: pictures at 2k
+MODELS = "namaqualand_boulder_04 namaqualand_boulder_06 boulder_01 modular_wooden_pier metal_office_desk SchoolChair_01 rubber_boots".split()
+CLIFFS = "coastal_cliff_02 namaqualand_cliff_01 namaqualand_cliff_02".split()  # seen large: pictures at 2k
 
 
 def get(url):
@@ -140,5 +132,3 @@ if __name__ == "__main__":
         names = sys.argv[2:] or [*SURFACES, "wear"]
         with cf.ProcessPoolExecutor(5) as ex:
             list(ex.map(textures, [[n] for n in names]))
-    elif sys.argv[1] == "models":
-        subprocess.run([HERE.parent / "run.sh", "blender", HERE / "scan_models.py", SCANS, GAME, *sys.argv[2:]], check=True)
