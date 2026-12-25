@@ -134,6 +134,8 @@ func _on_flag(id: StringName, value: Variant) -> void:
 		if n == 3:
 			bore.still()
 			Story.direct(&"d5_sacs")
+	elif id == &"l5_answered":
+		ending.prepare()          # a second player hears of the way out by this alone
 	elif id == &"l5_control" and heart.feeds_shut() < 3:
 		Game.set_objective(LEFT[heart.feeds_shut()])
 
