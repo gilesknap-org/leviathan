@@ -5,9 +5,11 @@ class_name KettleExit extends Interactable
 @export_enum("up", "down") var way := "up"
 
 const SAY := {
-	"up": ["Go up to the Heights", "The way up. Not tonight"],
-	"down": ["Take the cable car", "The cable car. Not until it is running"],
+	"up": ["to go up to the Heights", "The way to the Heights is shut"],
+	"down": ["to take the cable car", "The cable car is out of service"],
 }
+## Come up from the Workings, neither door leads on.
+const HOIST := "Take the food hoist in the kitchen"
 
 func _ready() -> void:
 	super()
@@ -15,14 +17,16 @@ func _ready() -> void:
 	_build()
 
 func use_point() -> Vector3:
-	return to_global(Vector3(0, 1.15, -0.12))
+	return to_global(Vector3(0, 1.5, -0.12))
 
 func is_the_way() -> bool:
 	var next := (Game.level as Level).get("next_way") as String if Game.level else ""
 	return next == way
 
 func prompt(_player: Player) -> String:
-	return "Hold {interact} " + SAY[way][0] if is_the_way() else SAY[way][1]
+	if is_the_way():
+		return "Hold {interact} " + SAY[way][0]
+	return HOIST if Game.away else SAY[way][1]
 
 func use(player: Player) -> void:
 	if not is_the_way():

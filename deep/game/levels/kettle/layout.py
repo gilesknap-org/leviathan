@@ -18,16 +18,17 @@ from shell import Mesh, boards, ceiling, checker, euler, wall
 
 TOP = 3.1       # ceiling
 UP = 0.6        # floor of the snug
+DOOR = 2.0      # head of the bunk corridor's opening, by Mr Lamb's tape (docs/HEIGHTS_REGISTER.md)
 RNG = np.random.default_rng(9)
 CREW = ("OLWEN KIT LAMB DOBBS ANSELM IDRIS MAGS TOVE BRAM PILAR SOREN ESTHER HAMISH RUTH OSKAR JUNE FINN WREN GRETA TAM NILS "
-        "AGNES PETER BEA ROLF CLEM IVY STIG MOIRA ABEL DOT LARS HETTY GUS INGRID NED SAL VERA KARL TWO-SUGARS").split()
+        "AGNES PETER BEA ROLF CLEM IVY STIG MOIRA ABEL DOT LARS HETTY GUS INGRID NED SAL VERA KARL IRI TWO-SUGARS").split()
 
 
 def make():
     L = Level("kettle", "The Kettle", seed=41)
     L.settings["environment"] = "station_lit"
     L.settings["level"] = {"intro_cutscene": "cs_kettle", "theme": "kettle"}
-    hall(L); kitchen(L); boiler_nook(L); snug(L); lamb(L); bunks(L); radio(L); landing(L); staff(L); window_shaft(L); arrival(L); lived_in(L)
+    hall(L); kitchen(L); boiler_nook(L); snug(L); lamb(L); bunks(L); radio(L); landing(L); staff(L); window_shaft(L); lived_in(L)
     people(L); routes(L); views(L)
     return L
 
@@ -77,10 +78,10 @@ def clutter(L, x0, x1, y, z, kinds="tin tin tin bottle mug", yaw=0.0, gap=0.1, w
 def hall(L):
     m = Mesh()
     floor(L, 0, 0, 9, 10, 0.0)
-    sill(L, 5.66, -0.1, 6.96, 0, 0); sill(L, -0.1, 2.0, 0, 2.95, 0); sill(L, -0.1, 6.0, 0, 7.4, 0)
+    sill(L, 5.66, -0.1, 6.96, 0, 0); sill(L, -0.1, 2.0, 0, 2.95, 0); sill(L, -0.1, 6.0, 0, 7.4, 0); measuring(L)
     wall(m, "x", 0.0, 0, 9, 0, TOP, 1, holes=[(1.7, 5.5, 1.02, 2.35), (5.66, 6.96, 0, 2.15), (7.2, 8.95, 0, 2.7)])
     wall(m, "x", 10.0, 0, 9, 0, TOP, -1, holes=[(2.35, 3.65, 0, 2.12)])
-    wall(m, "z", 0.0, 0, 10, 0, TOP, 1, holes=[(2.0, 2.95, 0, 2.1), (6.0, 7.4, 0, 2.35)])
+    wall(m, "z", 0.0, 0, 10, 0, TOP, 1, holes=[(2.0, 2.95, 0, 2.1), (6.0, 7.4, 0, DOOR)])
     ceiling(m, 0, 0, 9, 10, TOP, beams=(1.4, 3.7, 6.0, 8.3))
     # The step up: a low panelled front with a rail, and three broad treads in the middle
     wall(m, "z", 9.0, 0, 4.0, 0, UP, -1, dado=0.7, rail=None); wall(m, "z", 9.0, 6.0, 10, 0, UP, -1, dado=0.7, rail=None)
@@ -137,7 +138,7 @@ def hall(L):
         if i < len(CREW):
             L.piece("mug", px, 1.12 + y - 0.095, 0.03 + 0.085, 90 + RNG.uniform(-15, 15), 0.92, tilt=(0, 18), collide=False)
             note(L, CREW[i], px, 1.12 + y + 0.048, 0.081, 180, (0.1, 0.022), "tape")
-    px, py = 0.93 - spots[40][0], 1.12 + spots[40][1]   # by the second visit the spare hook is taken; Olwen ran out of paint
+    px, py = 0.93 - spots[41][0], 1.12 + spots[41][1]   # by the second visit the spare hook is taken; Olwen ran out of paint
     L.piece("mug", px, py - 0.095, 0.115, 80, 0.92, tilt=(0, 18), collide=False, group="stage>=2"); note(L, "MAR", px, py + 0.048, 0.081, 180, (0.1, 0.022), "tape", when="stage>=2")
     # Serving hatch: the counter runs through the wall
     m = Mesh()
@@ -171,7 +172,7 @@ def hall(L):
     note(L, "WIPE YOUR FEET.\nYes, you.", 2.05, 2.02, 9.97, 0, (0.32, 0.17), "sign")
     note(L, "WASH YOUR HANDS\nMIND YOUR HEAD\nNO MONSTERS", 4.0, 2.45, 9.97, 0, (0.46, 0.36), "sign")
     L.piece("clock", 6.0, 2.35, 9.96, 0, collide=False)
-    note(L, "Clock is wrong.\nIt is comforting to know by how much.\n(4 h 10 min)", 6.0, 2.02, 9.965, 0, (0.24, 0.12))
+    note(L, "Clock wrong by\n4 hours 10 minutes.\nNice to know.", 6.0, 2.02, 9.965, 0, (0.24, 0.12))
     L.piece("noticeboard", 0.02, 1.68, 4.6, -90, collide=False)
     note(L, "LOST\nOne accordion.\n\nFOUND\nPeace and quiet.", 0.06, 1.92, 4.15, -90, (0.2, 0.24))
     note(L, "ROTA\nWashing up: Lamb\nDrying up: Lamb\nSupervision: Lamb", 0.06, 1.62, 4.42, -90, (0.2, 0.2))
@@ -196,6 +197,28 @@ def hall(L):
         L.mesh(things.bunting(a, b, 26, 0.3), solid=False, name="Bunting", group="stage>=3")
     L.mesh(things.bunting((1.4, 2.87, 0.5), (8.3, 2.87, 9.5), 30, 0.34, ("paint_yellow", "rubber")), solid=False, name="TapeBunting")
     L.node("Cake", (3.6, 1.03, 0.18), name="Cake", groups=["stage>=3"])
+
+
+def measuring(L):
+    """The painted board beside the bunk corridor, where everybody has been measured. Heights from docs/HEIGHTS_REGISTER.md."""
+    z0, z1 = 7.5, 7.84
+    m = Mesh(); m.span(shell.OWN + "cream", (0.0, 0.13, z0), (0.024, 2.2, z1), bevel=0.004); L.mesh(m, solid=False, name="MeasuringBoard")
+    def mark(name, metres, when="", side=0, length=0.09, lean=0.0, size=(0.17, 0.026)):
+        """A pencil line at the height itself and the words just above it. side: 0 by the opening, 1 by the far edge."""
+        z = z0 + 0.012 if side == 0 else z1 - 0.012 - length
+        line = Mesh(); line.beam("rubber", (0.0246, metres, z), (0.0246, metres + lean, z + length), (0.0022, 0.0006), up=(1, 0, 0), bevel=0.0002)
+        L.mesh(line, solid=False, name="PencilLine", group=when)
+        note(L, name, 0.0255, metres + 0.018, z0 + 0.012 + size[0] / 2 if side == 0 else z1 - 0.012 - size[0] / 2, -90, size, "pencil", when=when, roll=lean * 300)
+    mark("OLWEN  1.68   day 2", 1.68); mark("Kit  1.91  (1.95!!)", 1.91, side=1, lean=0.004); mark("C. LAMB  1.62   day 2", 1.62, lean=0.001); mark("1.65 in the wellington", 1.65, side=1, size=(0.15, 0.02))
+    mark("Tully  1.30", 1.30, lean=-0.003); mark("DISPUTED.  T.", 1.31, side=1, lean=0.006, size=(0.13, 0.026)); mark("Tully  1.305", 1.305, "measured_k2", side=1, length=0.05, size=(0.1, 0.02))
+    mark("Dobbs  1.79  when I joined", 1.79, size=(0.19, 0.022)); mark("Dobbs  1.74", 1.74, "saved_dobbs", side=1, lean=-0.002, size=(0.12, 0.026))
+    mark("ANSELM  2.04   (door 2.00)", 2.04, "saved_anselm", lean=0.002, size=(0.21, 0.026)); mark("MARLOW  1.98", 1.98, "measured_marlow", size=(0.15, 0.028))
+    # A little apart, on the wall itself
+    line = Mesh(); line.beam("rubber", (0.0006, 1.70, 7.93), (0.0006, 1.70, 8.0), (0.0022, 0.0006), up=(1, 0, 0), bevel=0.0002); L.mesh(line, solid=False, name="PencilLine")
+    note(L, "Dr V.  1.70", 0.0015, 1.72, 7.98, -90, (0.11, 0.024), "pencil"); note(L, "(mark kept)", 0.0015, 1.675, 7.98, -90, (0.09, 0.018), "pencil")
+    note(L, "MEASURING.  C. LAMB.\nFor the coffins\nlifejackets", 0.03, 2.33, 7.67, -90, (0.34, 0.15), "card")
+    m = Mesh(); m.beam("rubber", (0.0335, 2.332, 7.55), (0.0335, 2.328, 7.79), (0.004, 0.0006), up=(1, 0, 0), bevel=0.0002); L.mesh(m, solid=False, name="CrossedOut")
+    L.node("MeasureDoor", (0.03, 0, 7.67), -90, name="Measure", corner=(6.1, 0, 8.75), stand=(1.5, 0, 7.45))
 
 
 def kitchen(L):
@@ -238,7 +261,7 @@ def kitchen(L):
         add(L, things.jar(("food", "leather", "paint_mustard", "paint_red", "paper")[i % 5], 0.05, 0.13 + 0.03 * (i % 3)), 5.8 + i * 0.15, 2.35, -3.45, name="Jar")
     note(L, "PEAS", 4.3, 1.6, -3.318, 180, (0.16, 0.06), "tape"); note(L, "PEAS (OTHER)", 5.9, 2.0, -3.318, 180, (0.24, 0.06), "tape"); note(L, "NOT PEAS", 4.6, 2.4, -3.318, 180, (0.2, 0.06), "tape")
     note(L, "FED TODAY:  3", 6.31, 2.45, 0.035, 180, (0.7, 0.24), "slate", when="stage=1")
-    note(L, "FED TODAY:  4", 6.31, 2.45, 0.035, 180, (0.7, 0.24), "slate", when="stage=2")
+    note(L, "FED TODAY:  lost count", 6.31, 2.45, 0.035, 180, (0.7, 0.24), "slate", when="stage=2")
     note(L, "FED TODAY:  everyone", 6.31, 2.45, 0.035, 180, (0.7, 0.24), "slate", when="stage>=3")
     # Sourdough: the jar comes home, and there is bread
     L.node("KeepsakeShown", (2.2, 1.03, 0.12), 160, name="Sourdough", thing="sourdough", groups=["keep_sourdough"])
@@ -311,16 +334,16 @@ def snug(L):
     m.box("fabric_blanket", (0.5, 0.05, 0.62), (12.74, UP + 0.74, 5.35), euler(-40, -140), bevel=0.02, wear=0.0); m.box("paint_mustard", (0.44, 0.03, 0.2), (12.74, UP + 0.77, 5.35), euler(-40, -140), bevel=0.01, wear=0.0)
     L.mesh(m, solid=False, name="Knitted", group="keep_wool")
     # Kit's corner: north-east
-    add(L, things.chart_table(), 12.55, UP, 3.0, 90, "ChartTable", box=(1.7, 0.92, 0.95))
-    L.light("desk", 12.75, UP + 0.99, 2.35, 200, energy=0.6); pendant(L, 12.5, 2.35, 3.1, energy=2.0, reach=3.4)
-    L.piece("cabinet", 13.62, UP, 1.7, 90); L.piece("cabinet", 13.62, UP, 1.2, 90); L.piece("chair", 11.55, UP, 2.7, 70)
+    # The puzzle `charts` is Kit's desk. Its origin is on the floor where the player stands, 1.3 m before the board, which backs on to the east wall.
+    L.node("Marker3D", (11.3, UP, 3.1), -90, name="ChartsSpot")
+    pendant(L, 12.5, 2.35, 3.1, energy=2.0, reach=3.4); L.piece("cabinet", 13.62, UP, 1.7, 90); L.piece("cabinet", 13.62, UP, 1.2, 90)
     m = Mesh()
-    for y in (UP + 1.25, UP + 1.65):
+    for y in (UP + 1.74, UP + 2.1):   # over the desk's own shelf and lamp
         m.span("wood", (13.76, y - 0.03, 2.2), (14.0, y, 4.6), bevel=0.006)
-    n, _ = things.books(26); m.merge(n, (13.88, UP + 1.25, 2.3), -90); n, _ = things.books(20, 0.23); m.merge(n, (13.88, UP + 1.65, 3.4), -90)
+    n, _ = things.books(26); m.merge(n, (13.88, UP + 1.74, 2.3), -90); n, _ = things.books(20, 0.23); m.merge(n, (13.88, UP + 2.1, 3.4), -90)
     L.mesh(m, solid=False, name="KitShelves")
     note(L, "WAYS OUT\n1.  Up\n2.  Not up", 13.955, 2.53, 5.05, 90, (0.34, 0.28), "slate")
-    note(L, "HEIGHTS (closed: weather)\nMAST (closed: gulls)\nCABLE CAR (closed: Tuesday)", 13.955, 2.0, 5.1, 90, (0.36, 0.15))
+    note(L, "YESTERDAY’S CLOSURES\nHeights: weather\nMast: gulls\nCable car: Tuesday", 13.955, 2.02, 5.1, 90, (0.32, 0.2))
     L.node("KeepsakeShown", (11.9, TOP - 0.38, 3.0), 60, name="KiteSail", thing="kite", groups=["keep_kite"], pitch=62)
     # Jukebox and Tully's side of it
     L.node("Jukebox", (12.75, UP, 0.42), 180, name="Jukebox")
@@ -333,7 +356,7 @@ def snug(L):
     L.mesh(m, solid=False, name="CatFlap"); note(L, "T. ONLY", 9.43, UP + 0.55, 0.035, 180, (0.18, 0.055), "tape"); note(L, "No wardens.\nNo Lambs.", 9.43, UP + 0.72, 0.035, 180, (0.15, 0.08))
     L.node("FairyLights", (9.2, 2.88, 0.12), name="FairySnug", to=(4.7, 0, 0), nails=4); L.node("FairyLights", (13.9, 2.88, 0.2), name="FairyWindow", to=(0, 0, 9.6), nails=5, circuit="kettle_b")
     # Darts: oche at z 7.6
-    L.node("Darts", (11.4, UP + 1.73, 9.97), 0, name="Darts", locked_text="No darts. They were lent to somebody.")
+    L.node("Darts", (11.4, UP + 1.73, 9.97), 0, name="Darts", locked_text="Find the box of darts. Somebody borrowed it.")
     L.node("Scoreboard", (12.85, UP + 1.62, 9.965), 0, name="Scoreboard")
     m = Mesh(); m.span("brass", (10.95, UP, 7.58), (11.85, UP + 0.012, 7.62), bevel=0.002); m.span("wood", (10.98, 1.5, 9.94), (11.82, 1.56, 9.99)); L.mesh(m, solid=False, name="Oche")
     L.light("spot", 11.4, TOP - 0.15, 8.7, yaw=180, pitch=58, energy=4.0, angle=30, reach=3.6, color="ffe0b0", fog=0.2, shadow="off")
@@ -378,7 +401,7 @@ def bunks(L):
     wall(m, "x", 6.0, -7.0, -0.1, 0, 2.6, 1, holes=[(-5.2, -4.35, 0, 2.02)], **kw)
     wall(m, "x", 7.4, -7.0, -0.1, 0, 2.6, -1, holes=[(-6.6, -4.5, 0.0, 2.2), (-3.9, -1.8, 0.0, 2.2)], **kw)
     wall(m, "z", -7.0, 6.0, 7.4, 0, 2.6, 1, holes=[(6.15, 7.25, 0, 2.12)], **kw)
-    wall(m, "z", -0.1, 6.0, 7.4, 2.35, 2.6, -1, lower=None)
+    wall(m, "z", -0.1, 6.0, 7.4, DOOR, 2.6, -1, lower=None)
     ceiling(m, -7.0, 6.0, -0.1, 7.4, 2.6, beams=(-5.6, -4.2, -1.4))
     for x0 in (-6.6, -3.9):   # an alcove round each pair of bunks
         floor(L, x0, 7.4, x0 + 2.1, 8.5, 0.0, mats=("wood_dark",))
@@ -476,19 +499,6 @@ def landing(L):
     L.node("KettleDoor", (3.0, 0, 10.1), 180, name="FrontDoor")
 
 
-def arrival(L):
-    """cs_kettle: a hatch in a steel door, then the warm end of the world. The player is let in when it ends."""
-    def shot(x, y, z, look, **kw):
-        return dict(type="CameraShot", name="Shot", pos=(x, y, z), yaw=0, look_target="@" + look, **kw)
-    for name, at in (("LookHatch", (3.0, 1.62, 10.1)), ("LookRoom", (4.9, 1.25, 2.0)), ("LookLamb", (7.35, 1.28, 8.9))):
-        L.node("Marker3D", at, name=name)
-    L.node("Cutscene", (0, 0, 0), name="Arrival", id="cs_kettle", children=[
-        shot(3.5, 1.66, 13.0, "LookHatch", cut=True, hold=1.6, fov=46.0), shot(3.12, 1.62, 11.5, "LookHatch", travel=5.5, hold=1.2, fov=50.0),
-        shot(3.0, 1.62, 9.3, "LookRoom", travel=3.0, hold=1.6, fov=70.0), shot(4.7, 1.6, 7.0, "LookLamb", travel=3.0, hold=2.0, fov=52.0),
-        dict(type="CutsceneCue", name="Hatch", pos=(0, 0, 0), yaw=0, target="@FrontDoor", method="open_hatch", on_line="ket_01", at=0.0),
-        dict(type="CutsceneCue", name="Open", pos=(0, 0, 0), yaw=0, target="@FrontDoor", method="open", on_line="ket_03", at=0.9)])
-
-
 def lived_in(L):
     """Five months of five people. Sets from lived.py, then what hangs on the walls."""
     def pic(name, x, y, z, yaw, when=""):
@@ -496,14 +506,14 @@ def lived_in(L):
     for x, z, yaw in ((3.1, 2.9, 0), (5.9, 2.9, 180), (3.9, 5.6, 180), (6.5, 5.6, 0)):
         L.set(lived.supper_over, x, 0, z, yaw)
     L.set(lived.pantry, 0.92, 0, -0.95, -90); L.set(lived.mending, 8.55, 0, 2.2, 90); L.set(lived.keep_warm, 8.55, 0, -0.75, 90)
-    L.set(lived.reading, 11.3, UP, 3.75, 30); L.set(lived.reading, 13.6, UP, 4.75, 200); L.set(lived.reading, -3.0, 0, 7.15, 80)
+    L.set(lived.reading, 9.5, UP, 3.3, 30); L.set(lived.reading, 13.65, UP, 4.95, 200); L.set(lived.reading, -3.0, 0, 7.15, 80)
     L.set(lived.greens, 13.45, UP, 9.3, 0); L.set(lived.greens, 0.45, 0, 5.35, -90)
     L.set(lived.fixing_radio, -2.25, 0.76, 3.0, 90)
     L.piece("set_tea_b", 10.05, UP, 8.55, 90); L.piece("set_notices_a", -3.4, 1.55, 6.02, 180, collide=False); L.piece("set_notices_b", 11.98, UP + 1.6, -1.35, 90, collide=False)
     # Round the window: things to look at while not looking out
     for i, (name, dz) in enumerate((("plant_pots", 5.72), ("bottle", 6.15), ("photo_frame", 6.5), ("tin", 6.75), ("shell_cluster", 7.05))):
         L.piece(name, 13.86, 1.17, dz, 90 + i * 9, {"plant_pots": 0.34, "shell_cluster": 0.35}.get(name, 0.9), collide=False)
-    pic("photo_frame", 0.32, 1.62, 8.4, -70); pic("photo_frame", 13.62, UP + 1.33, 1.25, 80); pic("sketchbook", 12.35, UP + 0.98, 3.65, 60); pic("pressed_plants", 13.97, 1.95, 9.05, 90); pic("washing_line", 7.95, 2.62, 0.62, 0)
+    pic("photo_frame", 0.32, 1.62, 8.4, -70); pic("photo_frame", 13.62, UP + 1.33, 1.25, 80); pic("sketchbook", 13.6, UP + 1.33, 1.72, 60); pic("pressed_plants", 13.97, 1.95, 9.05, 90); pic("washing_line", 7.95, 2.62, 0.62, 0)
     pic("sketchbook", 12.62, UP + 0.455, 7.05, 30); pic("vance_rug", 7.95, 0.0, 1.3, 0)
     # Kit's three theories, one a visit. Each is crossed out by the next
     for i, (text, when) in enumerate((("THE THUMP\n\nSecret railway.\nEvery 9 seconds.\nQ.E.D.", "stage>=1"), ("THE THUMP\n\nNot a railway.\nVery big clock.\nQ.E.D.", "stage>=2"), ("THE THUMP\n\nNot a clock.\nWaterwheel, 31 m.\nQ.E.D.", "stage>=3"))):
@@ -527,7 +537,6 @@ def lived_in(L):
         L.decal("stain", x, 0.02, z, (w, w * 0.8), roll=RNG.uniform(0, 360))
     L.decal("tally_many", 0.03, 2.35, 5.2, (0.9, 0.5), "w"); L.decal("chalk_goodnight", -5.9, 1.8, 6.02, (0.7, 0.4), "n"); L.decal("chalk_lights", 11.98, UP + 1.5, -1.2, (0.6, 0.4), "e")
     note(L, "GROWTH CHART\n(peas)", 0.03, 1.15, 5.35, -90, (0.2, 0.1)); note(L, "Please water.\nPlease do not talk\nabout the sun.", 13.45, UP + 1.32, 9.965, 0, (0.22, 0.15))
-    L.node("Marker3D", (12.55, UP + 0.93, 3.0), 90, name="ChartsSpot")
 
 
 def staff(L):
@@ -573,7 +582,7 @@ def people(L):
     def who(name, x, y, z, yaw, when="", **kw):
         L.node("Survivor", (x, y, z), yaw, name=name.capitalize(), who=name, **({"groups": [when]} if when else {}), **kw)
     who("olwen", 3.5, 0, -1.52, 180, turn=12)
-    who("kit", 13.35, UP, 3.05, 90, turn=30)
+    who("kit", 13.05, UP, 4.52, 0, turn=60)   # at the end of the desk
     who("lamb", 7.4, 0, 8.95, 0, turn=25)
     who("dobbs", -1.5, 0, 2.75, 90, "saved_dobbs", turn=150)
     who("anselm", 8.35, 0, 0.95, 35, "saved_anselm", turn=110)

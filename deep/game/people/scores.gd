@@ -4,8 +4,8 @@ class_name Scores
 
 ## What each game is called on the board, whether fewer is better, and what there is to beat.
 const GAMES := {
-	&"darts": {title = "Darts, three", low = false, who = "Olwen", mark = 57},
-	&"dominoes": {title = "Dominoes, won", low = false, who = "Mr Lamb", mark = 212},
+	&"darts": {title = "Three darts", low = false, who = "Olwen", mark = 57},
+	&"dominoes": {title = "Dominoes (wins)", low = false, who = "Mr Lamb", mark = 212},
 	&"gallery": {title = "Shooting gallery", low = false, who = "Hogg", mark = 1850},
 	&"golf": {title = "Nine Holes", low = true, who = "Petrie", mark = 34},
 	&"strength": {title = "Test your strength", low = false, who = "Anselm", mark = 100},
@@ -23,7 +23,12 @@ static func post(game: StringName, value: int) -> bool:
 	return true
 
 static func best(game: StringName) -> int:
-	return int((Game.flags.get("scores", {}) as Dictionary).get(String(game), -1))
+	var mine := int((Game.flags.get("scores", {}) as Dictionary).get(String(game), -1))
+	# Halden Heights keeps its own, one flag to a game.
+	var there: Variant = Game.flag("score_" + game)
+	if there is float or there is int:
+		mine = int(there) if mine < 0 else (mini(mine, int(there)) if GAMES.get(game, {}).get("low", false) else maxi(mine, int(there)))
+	return mine
 
 static func beaten(game: StringName) -> bool:
 	var mine := best(game)
