@@ -58,6 +58,7 @@ func film() -> void:
 		for v in (String(opt.view).split(",") if not ":" in s else PackedStringArray([s.get_slice(":", 1)])):
 			shots.append([float(s.get_slice(":", 0)), v])
 	# The time asked for is the film's; the sea and the wheel are LATE behind it
+	var last: Array[Transform3D] = [Transform3D.IDENTITY]
 	var step := func(time: float, view: String) -> void:
 		var t := time - LATE
 		helm.at(t)
@@ -78,14 +79,17 @@ func film() -> void:
 			cam.transform = outside.eye
 			cam.fov = outside.fov
 			if LandingOutside.shot_at(time) == &"":
-				cam.transform = way * helm.boat.transform * helm.eye
+				cam.transform = way * helm.boat.transform * last[0].interpolate_with(helm.eye, smoothstep(-0.1, 1.0, (time - LATE) / LandingOutside.HOOD + 1.0))
 				cam.fov = helm.fov
+			else:
+				last[0] = (way * helm.boat.transform).affine_inverse() * outside.eye
 		if opt.fov:
 			cam.fov = float(opt.fov)
 		sea.at(t, ride)
 		storm.at(t, ride)
 		cam.near = outside.near
-		hood.color.a = smoothstep(LATE - 0.9, LATE - 0.5, time) * (1.0 - smoothstep(LATE - 0.35, LATE + 0.2, time)) if time > LATE - 2.0 else 0.0
+		# The lead's scene does this better: a dip while the coat goes, and never all black
+		hood.color.a = 0.8 * smoothstep(0.35, 0.05, absf(time - LATE + LandingOutside.HOOD)) if LandingOutside.shot_at(time) == &"a" or time < LATE + 0.2 else 0.0
 		island.at(t, cam.position)
 		if opt.seen and time < LATE:
 			# Until the island's own file shows it from the top of the long take

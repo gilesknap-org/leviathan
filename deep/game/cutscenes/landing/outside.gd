@@ -7,13 +7,13 @@ const MARLOW: PackedScene = preload("res://models/setpieces/helmsman.glb")
 const CABIN := 1.8
 const HERE := "res://cutscenes/landing/"
 ## How long A lasts. Everything after it, picture, voice and sound, counts from its end: this is the one place to change it.
-const HEAD := 25.0
+const HEAD := 23.0
 ## So long before that, in the black of the hood, the eye at the wheel takes over.
 const HOOD := 0.45
 ## Screen seconds from the first picture.
 const SHOTS := {&"a": Vector2(0.0, HEAD - HOOD), &"b": Vector2(HEAD + 23.5, HEAD + 27.0), &"c": Vector2(HEAD + 34.8, HEAD + 40.0), &"d": Vector2(HEAD + 49.5, HEAD + 53.0)}
 ## Upright angle of view, in degrees.
-const LENS := {&"b": 32.0, &"c": 34.0, &"d": 36.0}
+const LENS := {&"b": 36.0, &"c": 34.0, &"d": 36.0}
 const FAR_OFF := 0.15
 ## The lens stays this far over the water below it.
 const DRY := 0.95
@@ -21,13 +21,13 @@ const DRY := 0.95
 const HER := 1 << 15
 ## Keys as [seconds into the shot, value]; between them the motion never jerks.
 const PLACE := {
-	&"b": [[0.0, Vector3(13.6, 2.8, 20.5)], [3.5, Vector3(12.9, 3.6, 18.6)]],
-	&"c": [[0.0, Vector3(27.0, 13.0, 56.0)], [5.2, Vector3(27.0, 21.0, 62.0)]],
+	&"b": [[0.0, Vector3(5.8, 1.7, -6.8)], [1.1, Vector3(7.6, 1.9, -0.6)], [2.3, Vector3(10.4, 2.6, 8.4)], [3.5, Vector3(12.0, 3.5, 16.2)]],
+	&"c": [[0.0, Vector3(25.0, 8.5, 50.0)], [1.5, Vector3(25.6, 11.0, 53.5)], [3.2, Vector3(27.0, 20.5, 67.0)], [5.2, Vector3(28.0, 28.0, 83.0)]],
 	&"d": [[0.0, Vector3(-14.0, 3.95, 100.6)], [3.5, Vector3(-13.4, 3.95, 100.6)]],
 }
 const LOOK := {
-	&"b": [[0.0, Vector3(0.6, 2.7, 0.5)], [3.5, Vector3(0.7, 3.0, -1.0)]],
-	&"c": [[0.0, Vector3(-23.0, -8.5, -200.0)], [5.2, Vector3(-23.0, -7.0, -200.0)]],
+	&"b": [[0.0, Vector3(1.2, 1.9, -5.6)], [1.1, Vector3(0.9, 2.2, -3.4)], [2.3, Vector3(0.7, 2.7, -1.2)], [3.5, Vector3(0.7, 3.0, -1.0)]],
+	&"c": [[0.0, Vector3(-23.0, -7.0, -200.0)], [1.5, Vector3(-23.0, -7.4, -200.0)], [3.2, Vector3(-23.0, -5.5, -200.0)], [5.2, Vector3(-23.0, -2.5, -200.0)]],
 	&"d": [[0.0, Vector3(-9.5, 2.9, 117.6)], [3.5, Vector3(-8.7, 2.75, 117.6)]],
 }
 
@@ -251,7 +251,7 @@ func at(time: float, t: float, course: Transform3D) -> void:
 	# Seen from the dark a lit room looks brighter than it is to those who sit in it
 	var since: float = time - SHOTS[shot].x
 	for l: Array in _helm._lamps:
-		(l[0] as Light3D).light_energy *= lerpf(CABIN, 1.0, smoothstep(22.0, 24.2, since)) if shot == &"a" else CABIN
+		(l[0] as Light3D).light_energy *= lerpf(CABIN, 1.0, smoothstep(HEAD - 3.0, HEAD - 0.8, since)) if shot == &"a" else CABIN
 	near = FAR_OFF
 	if shot == &"a":
 		_long_take(since, t, course)
@@ -299,18 +299,20 @@ func _long_take(s: float, t: float, course: Transform3D) -> void:
 	var here := course * place
 	if hers < 1.0:
 		here.y = lerpf(_over(here, place, t, course), place.y, smoothstep(6.0, 25.0, place.y))
-	here = here.lerp(ride * (place + (_helm.eye.origin - LandingHelm.EYE) * marlows), hers)
+	# Far astern her pitching would swing it by metres: there it takes only her heave, and the rest as it comes over the deck
+	var deck := Transform3D(course.basis.slerp(ride.basis.orthonormalized(), smoothstep(34.0, 7.0, place.length())), ride.origin)
+	here = here.lerp(deck * (place + (_helm.eye.origin - LandingHelm.EYE) * marlows), hers)
 	var there: Vector3 = course * (key[1] as Vector3)
 	there.y += _long(course.origin.x, course.origin.z, t, 0.9)
-	var look := (there.lerp(ride * (key[1] as Vector3), hers) - here).normalized()
+	var look := (there.lerp(deck * (key[1] as Vector3), hers) - here).normalized()
 	look = look.slerp((course.basis * LandingTake.ISLAND).normalized(), key[2])
 	eye = Transform3D(Basis.looking_at(look, Vector3.UP.lerp(ride.basis.y, hers)), here)
 	if not Settings.on(&"reduce_motion"):
 		eye.basis = eye.basis * Basis(Vector3.BACK, -_take.bank(s, course.basis.inverse() * eye.basis.x))
-	_sway(s, lerpf(1.6, 0.0, smoothstep(20.0, 23.0, s)))
+	_sway(s, lerpf(1.6, 0.0, smoothstep(HEAD - 5.0, HEAD - 2.0, s)))
 	eye.basis = eye.basis.orthonormalized().slerp((ride.basis * _helm.eye.basis).orthonormalized(), marlows)
 	fov = lerpf(key[3], _helm.fov, marlows)
-	near = lerpf(FAR_OFF, 0.05, smoothstep(21.0, 22.0, s))
+	near = lerpf(FAR_OFF, 0.05, smoothstep(HEAD - 4.0, HEAD - 3.0, s))
 
 static func _soft(over: float) -> float:
 	return 0.5 * (over + sqrt(over * over + 0.16))
