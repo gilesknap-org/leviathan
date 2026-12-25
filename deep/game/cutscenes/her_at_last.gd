@@ -148,6 +148,7 @@ func dive() -> void:
 	_after(8.0, _startle)
 	_hear(1.4, "l5_engine/audio/rise", -6.0, 0.8)
 	_hear(2.8, "l5_engine/audio/flood", -4.0, 0.62)
+	_hear(2.4, "l5_engine/audio/goodbye", 0.0, 1.0, 16.0)
 	_hear(8.2, "topside/audio/gulls_up", -9.0, 1.0)
 	_hear(11.6, "l5_engine/audio/flood", -6.0, 0.8)
 	_after(6.6, _lamp.hide)
@@ -156,7 +157,7 @@ func _after(seconds: float, what: Callable) -> void:
 	create_tween().tween_callback(what).set_delay(seconds)
 
 ## Everything about her is heard from four hundred metres off: everywhere at once, and low.
-func _hear(seconds: float, what: String, db: float, pitch: float) -> void:
+func _hear(seconds: float, what: String, db: float, pitch: float, stay := 9.0) -> void:
 	if not ResourceLoader.exists(NOISE % what):
 		return
 	var p := AudioStreamPlayer.new()
@@ -167,7 +168,7 @@ func _hear(seconds: float, what: String, db: float, pitch: float) -> void:
 	add_child(p)
 	_after(seconds, p.play)
 	var gone := create_tween().set_parallel()
-	gone.tween_property(p, "volume_db", -60.0, 3.0).set_delay(seconds + 9.0)
+	gone.tween_property(p, "volume_db", -60.0, 3.0).set_delay(seconds + stay)
 
 func _blow(seconds: float) -> void:
 	_spout.emitting = true

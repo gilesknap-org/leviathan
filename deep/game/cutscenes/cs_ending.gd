@@ -113,6 +113,8 @@ func _bring_her() -> void:
 	_her.global_position = _at + Vector3(-300, 0, 40)
 	# From here on the level only rocks the boat
 	_stage.set("_creature", _her)
+	# and leaves the last word to the radio: she sings it as she goes
+	_stage.set("_sung", true)
 
 ## How much of the haze is left between them and her.
 func _clear(share: float) -> void:
