@@ -88,6 +88,11 @@ def arrival(P):
         L.node("Resident", (x, 9.55, z), yaw, name=f"Kin{'ABCD'[i]}", enemy="warden", dormant=True)
     for i, (x, z) in enumerate(((-9.4, 62.8), (9.4, 62.8))):
         L.node("Node3D", (x, 9.5, z), name=f"Tend{'CD'[i]}", children=[dict(type="Marker3D", name="A", pos=(0, 0, 0), yaw=0.0), dict(type="Marker3D", name="B", pos=(-2.4 * np.sign(x), 0, 2.0), yaw=0.0)])
+    # Where Biscuit runs ahead to when the player dawdles, until the flag is set; and what it likes to sniff
+    for i, (px, py, pz, flag) in enumerate(((-6, 12.8, 110, "warden_truce"), (0.5, 9.9, 80, "warden_truce"), (0, 9.9, 40, "l4_hub"), (-31, 0.3, 0.3, "l4_garden"), (-52, 10.9, 3, "l4_garden"), (31, 0.3, 0.2, "l4_canal"), (49, -2.5, 9, "l4_canal"), (-21, 0.1, -21, "l4_nursery"), (-41, -13.8, -86, "l4_nursery"), (3, 0.4, -52, "l4_bore"), (-2, -6.6, -224, "l4_end"))):
+        L.node("Marker3D", (px, py, pz), name=f"Way{i}", groups=["biscuit_spot"], meta=dict(flag=flag))
+    for i, p in enumerate(((-20.5, 0.4, -2.2), (13.6, 0.6, 1.2), (47, -2.5, 15), (-24.5, -14.6, -60.5), (34.9, 0.4, 21.5))):
+        L.node("Marker3D", p, name=f"Likes{i}", groups=["biscuit_likes"])
     L.node("Marker3D", (0.9, 9.55, 72.9), name="BiscuitMark")          # at Marlow's feet: the companion stands here for cs_warden
     L.node("TriggerVolume", (0, 11.5, 73), name="Meeting", size=[26, 4, 6])
     # cs_warden: they close in, the fork is struck, one bows

@@ -16,7 +16,6 @@ var _fork_yaw := 0.0
 
 func _direct() -> void:
 	pauses = {&"lab_01": 4.4, &"lab_03": 1.5, &"lab_04": 2.0, &"lab_06": 0.9, &"lab_07": 3.4, &"lab_08": 2.2}
-	_read_lines()	# begin() reads them before it has the pauses
 	tail = 2.8
 	_threads = Game.level.find_child("HandLight", true, false)
 	_hand = _threads.find_children("*", "OmniLight3D", true, false)[0] if _threads else null

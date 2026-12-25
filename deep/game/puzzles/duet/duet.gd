@@ -467,25 +467,25 @@ func _pool() -> void:
 func _moss(rng: RandomNumberGenerator) -> void:
 	var m := Mold.new()
 	m.grime = 0.0
-	for i in 64:
-		var a := TAU * i / 64.0 * 5.0
-		var far := rng.randf_range(0.35, 1.0)
+	for i in 300:
+		var a := i * 2.39996
+		var far := sqrt(rng.randf_range(0.08, 1.0))
 		var at := Vector3(cos(a) * 9.0 * far, 0, -10.0 + sin(a) * 9.0 * far)
-		var wide := rng.randf_range(0.7, 1.7)
+		var wide := rng.randf_range(0.3, 0.95)
 		var pool := Vector2(at.x / (6.6 + wide * 0.6), (at.z - POOL.z) / (3.7 + wide * 0.6)).length()
 		if pool < 1.0 or (absf(at.x) < 0.9 + wide * 0.6 and at.z > -8.6):
 			continue
-		var high := rng.randf_range(0.04, 0.1)
+		var high := rng.randf_range(0.05, 0.13)
 		m.lathe("moss" if i % 3 else "moss2", [Vector2(1.0, -0.02), Vector2(0.86, 0.5 * high), Vector2(0.55, 0.9 * high), Vector2(0, high)],
 			Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(wide, 1.0, wide * rng.randf_range(0.55, 0.9))), at), 18, 80.0)
-		for k in int(wide * 16):
+		for k in int(wide * 26):
 			var q := at + Vector3(rng.randf_range(-0.6, 0.6), 0, rng.randf_range(-0.45, 0.45)) * wide + Vector3(0, high * 0.6, 0)
-			var tall := rng.randf_range(0.07, 0.24)
+			var tall := rng.randf_range(0.08, 0.3) * (0.6 + wide)
 			var lean := Vector3(rng.randf_range(-0.07, 0.07), tall, rng.randf_range(-0.07, 0.07))
 			m.tube("moss" if k % 2 else "moss2", [q, q + lean * 0.6, q + lean], [0.009, 0.006, 0.001], 3, false)
 			if k % 9 == 0:
 				m.ball("petal", 0.018, q + lean, 6)
-	m.build(self, "Moss", {moss = PuzzleLook.green(Color("2f4a26"), Color("6f8a40"), 0.5), moss2 = PuzzleLook.green(Color("3d5a34"), Color("90a058"), 0.7), petal = _petal_color(&"D2")})
+	m.build(self, "Moss", {moss = PuzzleLook.green(Color("22361d"), Color("5a7038"), 1.3), moss2 = PuzzleLook.green(Color("2c4628"), Color("748648"), 1.7), petal = _petal_color(&"D2")})
 
 func _plants() -> void:
 	var rng := RandomNumberGenerator.new()

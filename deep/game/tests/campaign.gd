@@ -11,7 +11,30 @@ extends Node
 const HURRY := 6.0
 const PATIENCE := 45.0
 
+## Godot reports these and carries on, so a level can lose its buildings and still be walked on.
+class Ears extends Logger:
+	var heard: Array[String] = []
+	var _lock := Mutex.new()
+
+	func _log_error(_function: String, file: String, line: int, code: String, rationale: String, _notify: bool, kind: int, _traces: Array[ScriptBacktrace]) -> void:
+		var text := rationale if rationale else code
+		if kind != ERROR_TYPE_SCRIPT and not text.begins_with("Failed loading resource") and not text.begins_with("Can't load dependency"):
+			return
+		_lock.lock()
+		text = "%s (%s:%d)" % [text, file.trim_prefix("res://"), line] if kind == ERROR_TYPE_SCRIPT else text
+		if text not in heard:
+			heard.append(text)
+		_lock.unlock()
+
+	func take() -> Array[String]:
+		_lock.lock()
+		var out := heard
+		heard = []
+		_lock.unlock()
+		return out
+
 var bad: Array[String] = []
+var _ears := Ears.new()
 var _where := ""
 var _began := false
 var _skipping := false
@@ -69,6 +92,7 @@ func run() -> Array[String]:
 	SaveFile.path = "user://campaign_%d.json" % OS.get_process_id()
 	SaveFile.erase()
 	Game.level_started.connect(_on_level)
+	OS.add_logger(_ears)
 	_skipping = true
 	var only := OS.get_environment("CAMPAIGN").split(",", false)
 	var at := 0
@@ -81,6 +105,7 @@ func run() -> Array[String]:
 			here = false
 		at = next
 	hurry(false)
+	OS.remove_logger(_ears)
 	Game.level_started.disconnect(_on_level)
 	SaveFile.erase()
 	SaveFile.path = old
@@ -130,6 +155,9 @@ func _level(index: int, next: int, here: bool) -> bool:
 	for key in stops:
 		await _checkpoint(id, key, full or key == stops[-1])
 	var led := await _exit(id, next)
+	# What loading the next level said counts here; the message names the file
+	for text in _ears.take():
+		check(false, text)
 	print("     %-12s ready in %4.1f s, %2d checkpoints, exit to %-12s %s, %3.0f s in all" % [id, load_time, stops.size(),
 		String(Game.LEVELS[next].id) if next >= 0 else "the credits", "ok" if bad.size() == problems else "%d PROBLEMS" % (bad.size() - problems),
 		(Time.get_ticks_msec() - start) / 1000.0])
@@ -140,7 +168,8 @@ var _load_time := 0.0
 func _stops() -> Array[String]:
 	var out: Array[String] = []
 	for c: Checkpoint in get_tree().get_nodes_in_group(&"checkpoint"):
-		if level().is_ancestor_of(c):
+		# The Kettle has one for each visit and saves at this visit's on arrival; nobody can save at the others
+		if level().is_ancestor_of(c) and (c.used or Game.level_id != &"kettle"):
 			out.append(c.save_key())
 	return out
 
@@ -177,7 +206,7 @@ func _checkpoint(id: StringName, key: String, rebuild: bool) -> void:
 		Game.checkpoint_id = ""
 		loaded = Game.read_save()
 	hurry(false)
-	if not check(loaded and level() != null and Game.level_id == id and Game.checkpoint_id == key, "%s did not load again" % key):
+	if not check(loaded and level() != null and Game.level_id == id and Game.checkpoint_id == key, "%s did not load again (now %s in %s)" % [key, Game.checkpoint_id, Game.level_id]):
 		return
 	var player := level().player
 	player.invulnerable = true

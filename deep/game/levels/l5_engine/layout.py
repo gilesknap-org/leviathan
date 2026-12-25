@@ -59,6 +59,8 @@ class Engine(Level):
             if p.get("drop") and p["collide"]:
                 q = np.array(p["pos"]); t = np.clip(((q - A) * E).sum(1) / np.maximum((E * E).sum(1), 1e-6), 0, 1); d = q - A - t[:, None] * E
                 if np.any((np.hypot(d[:, 0], d[:, 2]) < 1.25) & (np.abs(d[:, 1]) < 1.5)): gone.add(id(p))
+        # Three that the checker found hanging where the rock curves away under one corner
+        for q in ((30.0, 1.7, -15.9), (-76.9, 7.6, 7.5), (-56.5, 119.7, -185.4)): gone |= {id(p) for p in self.pieces if np.abs(np.array(p["pos"], float) - q).max() < 0.6}
         gone |= {id(p) for p in self.pieces if "ride" in p and id(p["ride"]) in gone}
         print("settled:", sum(bool(p.get("drop")) for p in self.pieces), "stand on rock,", len(gone), "taken away"); self.pieces = [p for p in self.pieces if id(p) not in gone]
         # The checker looks for floor under every piece; these hang on walls, and walls.py has found the rock behind each
@@ -79,8 +81,8 @@ def make():
     L.settings["environment"] = "cave"          # cold and dark: she is the one warm thing in it
     L.settings["rock"] = HERE + "engine_rock"
     L.settings["fx"] = dict(interval=9.0, strength=0.9, breath_period=0.0, dust=0.5, thump_sound="thump_near", thump_db=-3.0)
-    L.settings["level"] = dict(theme="l5", first_objective="Go through")
-    for look, lo, hi in (("cistern", (-6, 46, -104), (46, 74, -64)), ("cistern", (-12, 22, 57), (12, 34, 90)), ("workings", (-52, 57, -152), (-6, 106, -106)), ("cistern", (-98, 78, -150), (-60, 126, -114)), ("workings", (-86, 102, -194), (-46, 150, -152)), ("fever", (-84, 4, -14), (-49, 24, 18))): L.look(look, lo, hi, 4.0)
+    L.settings["level"] = dict(theme="l5", first_objective="Walk up to the membrane")
+    for look, lo, hi in (("cistern", (-6, 46, -104), (46, 74, -64)), ("cistern", (-12, 22, 57), (12, 34, 90)), ("cistern", (-98, 78, -150), (-60, 126, -114)), ("workings", (-86, 102, -194), (-46, 150, -152)), ("fever", (-84, 4, -14), (-49, 24, 18))): L.look(look, lo, hi, 4.0)
     rock.rock(L); rock.way_out(L)
     import steel, escape, play, dress, aboard, views
     steel.build(L); escape.build(L); play.fill(L); dress.build(L); aboard.build(L); views.build(L)

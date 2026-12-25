@@ -162,8 +162,8 @@ static func _paints() -> Dictionary:
 			paint.albedo_color = Color(row[1])
 			paint.roughness = row[2]
 			_own[row[0]] = paint
-		_own.turf = PuzzleLook.green(Color("46582a"), Color("87904e"), 0.3)
-		_own.turf2 = PuzzleLook.green(Color("55652f"), Color("9a9a58"), 0.5)
+		_own.turf = PuzzleLook.green(Color("26341a"), Color("56622f"), 0.6)
+		_own.turf2 = PuzzleLook.green(Color("303f1f"), Color("66683a"), 0.8)
 	return _own
 
 func _banks(m: Mold, rng: RandomNumberGenerator) -> void:
