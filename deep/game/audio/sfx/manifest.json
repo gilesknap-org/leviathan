@@ -1071,6 +1071,22 @@
   "loudness": -13.5,
   "seconds": 9.0
  },
+ "waterfall_loop": {
+  "variants": 1,
+  "loop": true,
+  "distance": 45,
+  "volume_db": -4,
+  "loudness": -17.9,
+  "seconds": 9.0
+ },
+ "boat_engine": {
+  "variants": 1,
+  "loop": true,
+  "distance": 60,
+  "volume_db": -8,
+  "loudness": -16.2,
+  "seconds": 8.0
+ },
  "biscuit_idle": {
   "variants": 5,
   "loop": false,
