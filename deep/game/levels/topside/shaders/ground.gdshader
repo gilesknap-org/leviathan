@@ -70,11 +70,11 @@ void fragment() {
 			col = mix(col, col2, share); wn = normalize(mix(wn, wn2, share)); rh = mix(rh, rh2, share);
 		}
 		// The hill over the yard has its beds too: pale and dark ones, dipping north, with a little green along the ledges
-		float hill = smoothstep(14.0, 19.0, wpos.y) * smoothstep(15.0, 40.0, dist) * smoothstep(0.88, 0.65, n.y);
+		float hill = smoothstep(14.0, 19.0, wpos.y) * smoothstep(15.0, 40.0, dist) * smoothstep(0.80, 0.50, n.y);
 		if (hill > 0.01) {
-			float bed = wpos.y + run * 0.24 + (macro.x - 0.5) * 5.0;
+			float bed = wpos.y + run * 0.24 + (macro.x - 0.5) * 9.0;
 			float layer = texture(noise, vec2(run * 0.007, bed * 0.055)).x * 0.65 + texture(noise, vec2(run * 0.03 + 0.4, bed * 0.17)).y * 0.35;
-			col *= mix(1.0, mix(0.42, 1.28, smoothstep(0.38, 0.62, layer)), hill * 0.85);
+			col *= mix(1.0, mix(0.62, 1.16, smoothstep(0.32, 0.68, layer)), hill * 0.85);
 			float ledge = smoothstep(0.55, 0.66, texture(noise, vec2(run * 0.021, bed * 0.11 + 0.3)).z * 0.7 + mid.y * 0.3) * smoothstep(0.25, 0.55, n.y);
 			col = mix(col, mix(turf_a, turf_b, mid.x) * 0.55, ledge * hill * 0.75);
 		}
