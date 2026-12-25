@@ -63,7 +63,7 @@ case $cmd in
 	blender) slot "1 2"; script=$1; shift; timeout "$limit" "$blender" --background --factory-startup \
 		--python-exit-code 1 --python "$script" -- "$@" ;;
 	test) shared; slot; timeout "$limit" "$godot" --headless --path "$game" --script res://tests/run_all.gd -- "$@" ;;
-	export) exclusive; slot; timeout "$limit" "$godot" --headless --verbose --path "$game" --export-release "$@" ;;
+	export) exclusive; slot; "$here/release/hidden.sh" timeout "$limit" "$godot" --audio-driver Dummy --verbose --path "$game" --export-release "$@" ;;
 	exported) slot; binary=$1; shift; timeout "$limit" "$binary" --headless "$@" ;;
 	shown) slot; binary=$1; shift; timeout "$limit" "$binary" "$@" ;;
 	*) echo "unknown command $cmd" >&2; exit 2 ;;

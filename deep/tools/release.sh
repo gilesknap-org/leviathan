@@ -54,6 +54,8 @@ build() { # preset, file, log
 	"$here/run.sh" export "$1" "$2" > "$3" 2>&1 || die "$1 export, see $3"
 	[ -s "$2" ] && [ -s "${2%.*}.pck" ] || die "$1 export wrote nothing, see $3"
 	grep -q "Storing File: .*core/script.json" "$3" || die "$1: script.json was left out"
+	# Without these the first New game stands still for much longer.
+	grep -q "Storing File: .*shader_cache/SceneForward.*vulkan" "$3" || die "$1: no ready-made shaders in the pack"
 	if grep -E "Storing File: res://(tests/|levels/[^/]*/test/|world/build/)|Storing File: .*\.(py|pem|key|env)\b" "$3"; then
 		die "$1: something that is not for players was packed"
 	fi

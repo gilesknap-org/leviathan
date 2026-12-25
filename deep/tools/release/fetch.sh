@@ -19,16 +19,19 @@ ln -sfn "$version" "$build/latest"
 
 game="$build/latest/StationNine-linux"
 menu="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
-mkdir -p "$menu"
+# Tests on a machine where the game is made write to the usual place, save.json included. Keep the player's apart.
+saves="${XDG_DATA_HOME:-$HOME/.local/share}/leviathan-play"
+mkdir -p "$menu" "$saves"
 cat > "$menu/leviathan.desktop" <<END
 [Desktop Entry]
 Type=Application
 Name=Leviathan
-Exec="$game/play.sh"
+Exec=env "XDG_DATA_HOME=$saves" "$game/play.sh"
 Icon=$game/icon.png
 Categories=Game;
 Terminal=false
 PrefersNonDefaultGPU=true
 END
 echo "Leviathan in the applications menu now plays $version."
+echo "Its saves, settings and log: $saves/godot/app_userdata/Station Nine"
 echo "For the other PC: $build/$version/StationNine-$version-windows.zip"
