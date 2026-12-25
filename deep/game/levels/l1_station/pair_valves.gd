@@ -145,7 +145,9 @@ func _half(side: float) -> bool:
 func _physics_process(delta: float) -> void:
 	if Coop.guest:
 		return
-	var both: bool = _half(-1.0) and _half(1.0) and (not is_instance_valid(_fight) or _fight.done)
+	# Not in the middle of the tunnel's fight. Won it need not be: who falls in here with it still behind them comes back
+	# to the checkpoint in this room, and there it is neither won nor running.
+	var both: bool = _half(-1.0) and _half(1.0) and not (is_instance_valid(_fight) and _fight.running)
 	door.wanted = valves.done or not both
 	valves.sealed = both and not valves.done and door.t <= 0.0
 	for c in covers:

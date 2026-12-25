@@ -2,6 +2,7 @@ extends "res://levels/l1_station/test/pair_walk.gd"
 # What goes wrong inside each of Station Nine's rooms for two: everybody dies there, the game is left and loaded again, or one
 # of them goes and does not come back.
 #   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l1_station/test/pair_breaks.gd delay=40 loss=2 most=300 rooms=17-17+calm+die
+#   rooms=18-18+late: the valve room with the tunnel's fight neither won nor running
 #   rooms=<step>-<same step>+die|load|leave    1 jetty, 17 tunnel, 18 valves, 25 pipes, 27 shaft
 
 var how := ""
@@ -12,7 +13,7 @@ var apart := false
 func play(args: PackedStringArray) -> void:
 	port = int(args[1])
 	for w in args[2].split("+"):
-		if w in ["die", "load", "leave"]:
+		if w in ["die", "load", "leave", "late"]:
 			how = w
 	await super(args)
 
@@ -25,6 +26,12 @@ func _whole_step(i: int) -> void:
 		await super(i)
 		return
 	var began := clock
+	if how == "late":
+		# The fight before this room was run away from, and the game loaded since.
+		(_find("TunnelFight") as EncounterZone).done = false
+		how = ""
+		await super(i)
+		return
 	await _half_way(i)
 	_say("half way: %s" % [_room_state(i)])
 	match how:
