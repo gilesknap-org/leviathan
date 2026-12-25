@@ -76,3 +76,9 @@ always covers has been drawn in or left out. For another body, change the number
 and in `show` / `hide` the meshes a clip switches; `hidden` lists meshes that stay out of sight unless a clip shows them (Lamb's stamp). Olwen's habit is her `work`, stirring; `habit_clip` names it for everybody. Head and neck move little, except in `work` and
 `startled`, so that a performance of the face can be laid over them. Clips move eyes, lids, brows and smile through blend shapes and never open the mouth: drive `mouth_open`
 in the AnimationPlayer's `mixer_applied` signal.
+
+## Dr Vance
+
+`vance.glb` is seated, not standing: `tools/people/seat.py` puts her sculpted head on the kit's figure `vance_body`, with the same origin (floor, wall plane z = 0, facing +X), markers `palm` and
+`lap`, and size, so `cistern_vance.gd` can swap one for the other. Head, neck and eyes keep their bones and blend shapes; the clothes are one mesh without bones, and there are no clips. To rebuild:
+`person.py vance bust`, then `python3 seat.py <that glb> game/models/people/vance.glb`.

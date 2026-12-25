@@ -287,8 +287,9 @@ def piece(v, f, uv, W, **k):
 
 def add(*ps):
     """Several small pieces as one."""
-    at, v, f, uv, W = 0, [], [], [], []
+    at, v, f, uv, W, x = 0, [], [], [], [], 0.0
     for i, p in enumerate(ps):
-        v.append(p['v']), f.append(np.where(p['f'] >= 0, p['f'] + at, -1)), uv.append(p['uv'] + F([i * 7.0, 0])), W.append(p['W'])
+        v.append(p['v']), f.append(np.where(p['f'] >= 0, p['f'] + at, -1)), uv.append(p['uv'] + F([x - p['uv'][..., 0].min(), 0])), W.append(p['W'])
+        x += np.ptp(p['uv'][..., 0]) + 1.0                          # side by side, or one would be painted with the other's cloth
         at += len(p['v'])
     return piece(np.concatenate(v), np.concatenate(f), np.concatenate(uv), np.concatenate(W))
