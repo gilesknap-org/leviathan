@@ -93,14 +93,45 @@ func place(at: Transform3D) -> void:
 func sense() -> void:
 	view.pulse()
 	Sfx.play(&"sense")
+	var best := objective()
+	if best:
+		sensed.emit(_way_to(best.global_position), global_position.distance_to(best.global_position))
+	else:
+		sensed.emit(Vector3.INF, 0.0)
+
+## The nearest place the objective can be got on with, or null.
+func objective() -> Node3D:
 	var best: Node3D
 	for m: Node3D in get_tree().get_nodes_in_group(&"objective"):
 		if m.active and (not best or global_position.distance_to(m.global_position) < global_position.distance_to(best.global_position)):
 			best = m
-	if best:
-		sensed.emit(best.global_position, global_position.distance_to(best.global_position))
-	else:
-		sensed.emit(Vector3.INF, 0.0)
+	return best
+
+## Where to turn for somewhere: the first corner of the way there on foot. Straight at it if it is
+## close, or if nobody could walk it.
+func _way_to(at: Vector3) -> Vector3:
+	const AHEAD := 5.0
+	if global_position.distance_to(at) < AHEAD:
+		return at
+	var query := NavigationPathQueryParameters3D.new()
+	query.map = get_world_3d().navigation_map
+	query.start_position = global_position
+	query.target_position = at
+	query.path_search_max_polygons = 0
+	var result := NavigationPathQueryResult3D.new()
+	NavigationServer3D.query_path(query, result)
+	var path := result.path
+	if path.size() < 2:
+		return at
+	var short := path[-1] - at
+	if Vector2(short.x, short.z).length() > 2.5 or absf(short.y) > 2.5:
+		return at
+	var gone := 0.0
+	for i in range(1, path.size()):
+		gone += path[i].distance_to(path[i - 1])
+		if gone >= AHEAD:
+			return path[i]
+	return at
 
 # ---- as a target -------------------------------------------------------
 

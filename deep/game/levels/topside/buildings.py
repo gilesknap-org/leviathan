@@ -4,6 +4,7 @@ import math
 from pathlib import Path
 
 import land
+import names
 import numpy as np
 import solids
 
@@ -277,6 +278,12 @@ def service_stair(L):
     L.piece("sign_way_service_tunnel", x + 3.62, y + 3.0, z - 0.0, -90, collide=False)
 
 
+def ways(L):
+    """Two names, where somebody comes in from a path. They are the zones' own."""
+    for text, x, z, yaw in (("STATION NINE", 57.6, 12.6, -90), ("RELIEF BORE 1", -43.6, 80.6, -80)):
+        names.post(L, text, x, L.land.at(x, z), z, yaw, colour="wood")
+
+
 def carve(L):
     "Holes in her: the bore under the crater, and the windpipe she sneezed you out of."
     cx, cz = land.CRATER; L.shaft(cx, cz, land.BORE, 27.0, 46.5, top_radius=land.BORE + 0.5, flesh=0.8, wet=0.8)
@@ -286,4 +293,4 @@ def carve(L):
 
 
 def build(L):
-    carve(L); station(L); lighthouse(L); marks(L); settlement(L); ring(L); rig(L); beach_steps(L); service_stair(L)
+    carve(L); station(L); lighthouse(L); marks(L); settlement(L); ring(L); rig(L); beach_steps(L); service_stair(L); ways(L)

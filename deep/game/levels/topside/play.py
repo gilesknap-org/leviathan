@@ -57,6 +57,8 @@ def finds(L):
     g = L.land.at; P = lambda kind, x, z, n=None, up=0.0, **k: L.pickup(kind, x, g(x, z) + up, z, n, **k)
     P("rivets", 102.6, 26.2, 12, 0.02); P("shells", 97.2, -24.4, 4, 0.02); P("injector", 95.2, -26.8, None, 0.5, reach=False); P("rivets", 58, 8, 18); P("shells", 38.2, -21.5, 4); P("flare", 66.5, 30, 2); P("rivets", 62.6, -81.5, 12)
     P("injector", -40.0, -84.5, None); P("rivets", -46.2, -38, 14); P("shells", -34.5, -6, 4); P("rivets", 44.5, 96.5, 12); P("injector", -40.5, 79.0, None); P("rivets", -44.0, 74.5, 20); P("shells", -60.5, 77.0, 6); P("rivets", -37.5, 31.0, 14); P("rivets", -18.5, 19.5, 18)
+    # The one lance lies off the way in the Cisterns. Whoever has it will not see this one, on the crate by Olwen's stove
+    P("weapon", land.CAMP[0] - 2.1, land.CAMP[1] - 2.55, None, 0.9, name="ArcLance2", item="arc_lance", yaw=30, still=True)
     # In the middle of both ways to the saddle: people come to that fight hurt
     P("injector", -41.4, 25.2, None); P("injector", -38.2, 19.6, None); P("injector", -31.6, -6.0, None)
     P("amber", 84.5, 73, 15); P("amber", 28, 103, 10); P("amber", -58, -90.5, 15); P("amber", -55, 71.5, 40, name="RigAmber")

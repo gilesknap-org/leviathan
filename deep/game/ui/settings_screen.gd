@@ -98,14 +98,16 @@ func _section(text: String) -> void:
 	_rows.add_child(space(4))
 
 func _picture() -> void:
-	_row(&"quality", "Quality", "Sets all the options under Detail. If the picture stutters, try Medium or Low.").choices(["Low", "Medium", "High", "Ultra"])
+	_row(&"quality", "Quality", "Changes the detail of the picture. If the game stutters, try a lower setting.").choices(["Low", "Medium", "High", "Ultra"])
 	_row(&"fov", "Field of view", "Raise it to see more on either side. Lower it if movement feels too fast.").slider(70, 115, 1, func(v: float) -> String: return "%d°" % v)
 	_row(&"brightness", "Brightness", "Raise it until you can just make out shapes in unlit rooms.").slider(0.7, 1.6, 0.05)
 	_row(&"fullscreen", "Display").choices(["Window", "Full screen"], [false, true])
 	_row(&"vsync", "Vertical sync", "Stops the picture splitting across the middle as you turn. Switch off if aiming feels slow.").toggle()
 	_row(&"fps_limit", "Max frames per second").choices(["None", "60", "90", "120", "144", "240"], [0, 60, 90, 120, 144, 240])
 	_section("Detail")
-	_row(&"scale", "Game resolution", "Lower it for smoother movement. The world may look softer, but menus stay sharp.").slider(0.5, 1.0, 0.05)
+	var sizes: Array = range(50, 101, 5)
+	_row(&"resolution", "Game resolution", "Automatic adjusts the resolution to keep movement smooth. The world may look softer, but menus stay sharp.").choices(
+		["Automatic"] + sizes.map(func(n: int) -> String: return "%d %%" % n), [0.0] + sizes.map(func(n: int) -> float: return n / 100.0))
 	_row(&"sdfgi", "Bounced light", "Light bounces off walls and brightens nearby surfaces.").toggle()
 	_row(&"volumetrics", "Light in fog", "Beams and haze that catch your lamp.").toggle()
 	_row(&"ssr", "Wet reflections").toggle()

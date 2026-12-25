@@ -13,6 +13,7 @@ from pathlib import Path
 import numpy as np
 
 import maps
+import names  # noqa: F401  before a level folder with a textures.py of its own comes first on the path
 import rests
 from export import BUILD, LevelOut
 from solids import Mesh, euler, yaw_matrix

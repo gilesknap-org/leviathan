@@ -28,7 +28,7 @@ const ROUTE := [
 	["the stand", "clear", Vector3(3, 23.2, 90), "Stand"],
 ]
 
-## Game seconds without getting nearer the mark, killing something or finishing a step. Then the run ends where it is.
+## Game seconds without getting nearer the mark, hitting something or finishing a step. Then the run ends where it is.
 const PATIENCE := 60.0
 
 var route := ROUTE
@@ -42,6 +42,7 @@ var _mark := Vector3.INF
 var _title := ""
 var _near := INF
 var _foes := 0
+var _hurt := 0.0
 var _idle := 0.0
 var _beat := 0.0
 
@@ -55,13 +56,18 @@ func _tick() -> void:
 	await super()
 	if dead or Story.in_cutscene or not is_instance_valid(_player):
 		return
-	var foes := get_tree().get_nodes_in_group(&"enemy").size()
+	var foes := 0
+	var hurt := 0.0
+	for e: Enemy in get_tree().get_nodes_in_group(&"enemy"):
+		foes += 1
+		hurt += maxf(e.health, 0.0)
 	var gap := _player.global_position.distance_to(_mark) if _mark != Vector3.INF else INF
 	_idle += 0.0 if _swimmer.waiting else 1.0 / 60.0
-	if gap < _near - 0.5 or foes < _foes:
+	if gap < _near - 0.5 or foes < _foes or hurt < _hurt - 1.0:
 		_near = minf(gap, _near)
 		_idle = 0.0
 	_foes = foes
+	_hurt = hurt
 	_beat += 1.0 / 60.0
 	if _beat > 15.0:
 		_beat = 0.0
