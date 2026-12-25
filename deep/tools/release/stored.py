@@ -32,7 +32,7 @@ def uniforms(shader, seen):
     if path in seen or not path.exists():
         return {}
     seen.add(path)
-    text = re.sub(r'//.*', '', path.read_text())
+    text = re.sub(r'(?<!:)//.*', '', path.read_text())  # not the // of an include's res://
     out = {}
     for name in re.findall(r'#include\s+"([^"]+)"', text):
         out |= uniforms(name if name.startswith('res://') else str(path.parent.relative_to(game) / name), seen)
