@@ -45,9 +45,40 @@ func run() -> Array[String]:
 	check(not e.alive if is_instance_valid(e) else true, "it falls for ever")
 	check(fight.done, "the encounter never ends")
 	await close_arena()
+	await _through_the_floor()
+	await _inside_the_rock()
 	await _behind_a_wall()
 	await _in_plain_sight()
 	return bad
+
+## Dead within seconds of falling through, not when it has fallen half a kilometre.
+func _through_the_floor() -> void:
+	await open_arena()
+	arena.player.invulnerable = true
+	var fight := EncounterZone.new()
+	fight.trigger = EncounterZone.Trigger.MANUAL
+	var e: Enemy = load("res://enemies/skitter.tscn").instantiate()
+	fight.add_child(e)
+	arena.add_child(fight)
+	fight.start()
+	e.global_position = Vector3(0, -8, 0)
+	await ticks(200)
+	check(fight.done, "one who fell through the floor still holds its fight open after three seconds")
+	await close_arena()
+
+## An entrance with nothing under it brings its enemies in on the ground beside it.
+func _inside_the_rock() -> void:
+	await open_arena()
+	var spot := SpawnPoint.new()
+	arena.add_child(spot)
+	spot.global_position = Vector3(0, -1.5, 0)
+	for i in 120:
+		if NavigationServer3D.map_get_iteration_id(arena.get_world_3d().navigation_map) > 0:
+			break
+		await ticks(1)
+	var at := EncounterZone._footing(spot, Vector3.UP * 0.05)
+	check(at.y > -0.2, "an enemy comes in below the floor, at %s" % at)
+	await close_arena()
 
 ## Shut in where nobody sees it, it comes in again by an entrance; twice, and then it is let go.
 func _behind_a_wall() -> void:

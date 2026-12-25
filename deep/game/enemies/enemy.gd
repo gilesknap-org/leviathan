@@ -172,7 +172,8 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector3(0, velocity.y - GRAVITY * delta, 0)
 		move_and_slide()
 		return
-	if global_position.y < -500.0:
+	# Nobody lives through such a fall, and below the world it would never end
+	if velocity.y < -45.0 or global_position.y < -500.0:
 		take_hit(Hit.make(99999.0, &"fall", null, global_position, Vector3.UP))
 		return
 	state_time += delta

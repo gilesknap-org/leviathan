@@ -198,7 +198,7 @@ func _bring(id: StringName) -> void:
 		return
 	var e: Enemy = (load(path) as PackedScene).instantiate()
 	add_child(e)
-	e.global_position = spot.global_position + Vector3(randf_range(-0.4, 0.4), 0.05, randf_range(-0.4, 0.4)) * (0.0 if spot is SpawnPoint and spot.on_surface else 1.0)
+	e.global_position = _footing(spot, Vector3(randf_range(-0.4, 0.4), 0.05, randf_range(-0.4, 0.4)))
 	e.rotation = Vector3(0, spot.global_rotation.y, 0)
 	if spot is SpawnPoint and spot.on_surface and e.has_method(&"mount"):
 		e.call(&"mount", spot.global_position, spot.global_basis.y.normalized())
@@ -207,6 +207,19 @@ func _bring(id: StringName) -> void:
 	e.arrive()
 	if hunting:
 		_point_at_player(e, 0.25)
+
+## Rock is only solid from outside: whoever comes in inside it falls out of the world. So an entrance with no ground under it
+## is taken to the nearest place one can walk.
+static func _footing(spot: Node3D, off: Vector3) -> Vector3:
+	var at := spot.global_position
+	if spot is SpawnPoint and (spot as SpawnPoint).on_surface:
+		return at
+	for p: Vector3 in [at + off, at + Vector3.UP * 0.05]:
+		var from := p + Vector3.UP * 0.3
+		if spot.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 40.0, Layers.WORLD)):
+			return p
+	var near := NavigationServer3D.map_get_closest_point(spot.get_world_3d().navigation_map, at)
+	return near + Vector3.UP * 0.05 if near.distance_to(at) < 5.0 else at
 
 func _point_at_player(e: Enemy, delay: float) -> void:
 	var near: Player
@@ -290,7 +303,7 @@ func _bring_back(e: Enemy, times: int) -> void:
 	Sfx.play(spot.cue if spot is SpawnPoint else &"spawn_scrape", spot.global_position, 3.0)
 	e.dormant = false
 	e.velocity = Vector3.ZERO
-	e.global_position = spot.global_position + Vector3.UP * 0.05
+	e.global_position = _footing(spot, Vector3.UP * 0.05)
 	if spot is SpawnPoint and spot.on_surface and e.has_method(&"mount"):
 		e.call(&"mount", spot.global_position, spot.global_basis.y.normalized())
 	e.reset_physics_interpolation()
