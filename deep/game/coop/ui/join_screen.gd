@@ -1,10 +1,12 @@
 class_name CoopJoinScreen extends Screen
 # Games found on the home network, and a box for an address when none is found.
 
+const LOOKING := "Looking for games on this network..."
+const CANNOT := "Could not search for games. Enter the address shown on the host PC."
 const LAST := "user://coop_address.txt"
 
 var _list := column(2)
-var _status := Look.label("Looking for games on this network...", 24, Look.DIM)
+var _status := Look.label(LOOKING, 24, Look.DIM)
 var _address := LineEdit.new()
 var _joining := false
 var _shown := ""
@@ -28,6 +30,7 @@ func _build() -> void:
 	Coop.link.failed.connect(_on_failed)
 	Coop.link.lost.connect(_on_failed)
 	Coop.link.lan.look()
+	_show(Coop.link.lan.games)
 
 func _exit_tree() -> void:
 	if not _joining:
@@ -36,19 +39,22 @@ func _exit_tree() -> void:
 func _show(games: Array[Dictionary]) -> void:
 	if _joining:
 		return
-	var key := str(games.map(func(g: Dictionary) -> Array: return [g.address, g.port, g.full, g.build]))
+	var key := str(Coop.link.lan.failing) + str(games.map(func(g: Dictionary) -> Array: return [g.address, g.port, g.full, g.build]))
 	if key == _shown:
 		return
 	_shown = key
 	for c in _list.get_children():
 		_list.remove_child(c)
 		c.queue_free()
-	_status.text = "Games on this network" if games else "Looking for games on this network..."
+	_status.text = "Games on this network" if games else _looking()
 	for g in games:
 		var other: bool = g.build != CoopBuild.id()
-		var b := button("%s%s" % [g.address, "   (another version: %s)" % g.build if other else ("   (full)" if g.full else "")],
+		var b := button("%s%s" % [g.address, "   (different version: %s)" % g.build if other else ("   (full)" if g.full else "")],
 			func() -> void: _join("%s:%d" % [g.address, g.port]), true, 30)
 		_list.add_child(CoopScreen._wide(b))
+
+func _looking() -> String:
+	return CANNOT if Coop.link.lan.failing else LOOKING
 
 func _join(address: String) -> void:
 	if _joining:
@@ -71,7 +77,7 @@ func _on_connected() -> void:
 func _on_failed(text: String) -> void:
 	_joining = false
 	_shown = ""
-	_status.text = "Looking for games on this network..."
+	_status.text = _looking()
 	if not _child:
 		push(CoopNoteScreen.about(text))
 	Coop.link.lan.look()

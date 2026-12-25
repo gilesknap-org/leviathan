@@ -89,7 +89,9 @@ func _report(who: String) -> void:
 		elif text.begins_with("FAIL"):
 			print("%-6s%s" % [who, text])
 			_failed += 1
-		elif text.contains("SCRIPT ERROR") or text.contains("USER ERROR") or (not expected and text.begins_with("ERROR:") and not text.contains("still in use at exit")):
+		elif text.contains("SCRIPT ERROR") or text.contains("USER ERROR") or (not expected and text.begins_with("ERROR:") and not text.contains("still in use at exit")
+				# The first unreliable packets of someone joining, ahead of the word that they are in: dropped.
+				and not text.contains("packet[1] != SYS_COMMAND_AUTH")):
 			print("%-6s%s" % [who, text])
 			_failed += 1
 		elif text.begins_with("ERRORS "):
