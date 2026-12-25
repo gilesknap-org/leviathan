@@ -121,7 +121,8 @@ func _to(title: String, goal: Vector3, near := 2.0, straight := false) -> void:
 		if left < best - 1.0 or is_instance_valid(legs._target) or legs.goal != goal:
 			best = minf(best, left)
 			waited = 0.0 if left < best + 1.0 else waited
-		waited += 0.0 if is_instance_valid(legs._target) else 1.0 / Engine.physics_ticks_per_second
+		# Going back for rivets is not being stuck; _errand gives each thing seven seconds, once
+		waited += 0.0 if is_instance_valid(legs._target) or legs.goal != goal else 1.0 / Engine.physics_ticks_per_second
 		if waited > PATIENCE:
 			_block("on the way to %s %s, %.1f m of path left" % [title, goal, left])
 	legs.straight = Vector3.INF
@@ -180,6 +181,7 @@ func _yard_puzzle() -> void:
 	await _until(func() -> bool: return false, 1.0)
 	for spot: Vector3 in [Vector3(38.4, 0, 47), Vector3(40.6, 0, 47), Vector3(42.9, 0.6, 47)]:
 		await _to("switchyard levers", spot, 0.4, true)
+	legs.calm = true
 	var puzzle := (lvl.get_node("Play/Puzzle_switchyard") as PuzzleRoom).get_child(0) as QuietPuzzle
 	var moves := 0
 	time = 0.0
@@ -191,6 +193,8 @@ func _yard_puzzle() -> void:
 			var was := [piece.value, puzzle.get("busy")]
 			var tries := 0.0
 			while not blocked and piece.value == was[0] and puzzle.get("busy") == was[1] and not puzzle.is_solved:
+				if me.controlled and me.global_position.y < 0.4 and not is_instance_valid(legs._target):
+					await _back_to_levers()
 				var point := piece.global_transform * piece.box.get_center()
 				legs.stare = point
 				legs.straight = point if _flat(point) > 1.5 else Vector3.INF
@@ -208,10 +212,22 @@ func _yard_puzzle() -> void:
 			_block("Switchyard not solved after %d moves" % moves)
 	print("FOOT   %5.0fs Switchyard solved by hand in %d moves" % [clock, moves])
 	legs.stare = Vector3.INF
+	legs.calm = false
 	await _until(func() -> bool: return not me.controlled, 3.0)
 	await _until(func() -> bool: return me.controlled, 20.0)
 	for spot: Vector3 in [Vector3(42.9, 0.6, 47), Vector3(40.6, 0, 47), Vector3(38.2, 0, 47), Vector3(36.0, 0, 46.4)]:
 		await _to("out of the switchyard", spot, 0.5, true)
+
+## Driven off the platform: round the end of it and up the steps again.
+func _back_to_levers() -> void:
+	print("FOOT   %5.0fs off the platform at %s; back to the levers" % [clock, me.global_position.snapped(Vector3.ONE * 0.1)])
+	legs.stare = Vector3.INF
+	var end := 42.7 if me.global_position.z < 47.0 else 51.3
+	if me.global_position.x > 42.0:
+		await _to("round the platform", Vector3(me.global_position.x, 0, end), 0.5, true)
+		await _to("round the platform", Vector3(40.9, 0, end), 0.5, true)
+	for spot: Vector3 in [Vector3(40.9, 0, 47), Vector3(42.9, 0.6, 47)]:
+		await _to("switchyard levers", spot, 0.4, true)
 
 func _ride() -> void:
 	var lift: WorkingsLift = lvl.get_node("Play/Lift")

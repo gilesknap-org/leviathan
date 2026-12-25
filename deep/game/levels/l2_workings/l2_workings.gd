@@ -29,6 +29,8 @@ var _footing := Vector3.ZERO
 var _footing_wait := 0.0
 var _switchyard: Door
 var _lull := 0.0
+## The Switchyard door has shut itself on this visit already; after that it is the player's to open and close.
+var _shut_once := false
 var _still := {}
 var _boss: Enemy
 var _boss_at := Vector3.ZERO
@@ -143,6 +145,7 @@ func _free_boss(delta: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	_mind_the_edge(delta)
+	_shut_out()
 	_free_boss(delta)
 	if lift.moving and lift.stop == 1 and lift.position.y > -3.0 and player.global_position.y > -1.0 and not lift.carries(player):
 		lift.recall()
@@ -189,6 +192,26 @@ func _mind_the_edge(delta: float) -> void:
 			_unstick(e)
 		if e.alive and e.global_position.y < depth:
 			e.take_hit(Hit.make(9999.0, &"blast", null, e.global_position, Vector3.UP))
+
+## Weapons stay down in the Switchyard, so its door shuts behind a player who is being followed, and pushes out whoever is on the sill.
+func _shut_out() -> void:
+	if not _switchyard:
+		return
+	var here := _switchyard.to_local(player.global_position)
+	if here.z > -0.4 or here.z < -17.0 or absf(here.x) > 12.5:
+		_shut_once = false
+	if _shut_once or not _switchyard.is_open or here.z > -1.3 or here.z < -17.0 or absf(here.x) > 12.5:
+		return
+	var after := get_tree().get_nodes_in_group(&"enemy").filter(func(e: Enemy) -> bool:
+		return e.alive and e.is_hunting() and e.hostile_to_player() and e.global_position.distance_to(_switchyard.global_position) < 12.0)
+	if after.is_empty():
+		return
+	_shut_once = true
+	for e: Enemy in after:
+		if _switchyard.to_local(e.global_position).z < 1.0:
+			e.global_position = NavigationServer3D.map_get_closest_point(get_world_3d().navigation_map, _switchyard.to_global(Vector3(0, 0, 2.0))) + Vector3.UP * 0.1
+			e.reset_physics_interpolation()
+	_switchyard.close()
 
 ## Anything on foot below this has fallen: into the Bore, later into the hole in the lift floor, at last past the lift itself.
 func _bottom() -> float:
