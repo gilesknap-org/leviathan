@@ -78,6 +78,8 @@ near the sea come from `shore.gdshaderinc`; `WorldFx` finds the sea by itself. L
 
 - **Walls are 0.4 m deep** at the ribs, measured inward from the grid line. A prop against a wall has its *back* 0.4 m from the line.
 - Ceilings leave 3.45 m clear; hang lamps at 3.4 or lower. Above 4 m, walls continue in `wall_upper`.
+- Walls have a plain poured back, for rock that stops short of a door frame and for rooms that stand free. Ceilings and floors have none:
+  a room one can look down on wants a roof of its own (`office_shell` in the Workings).
 - **`ceil_light` brings its own lamp.** `room(..., circuit="power", lit=0.6, lamp=dict(style="flicker"))` ties them to a circuit, says how many work
   and passes `LightFixture` fields.
 - `floor=` may be a function `(i, k) -> (piece, yaw)` of the cell, for paths and borders. Floor tiles are never turned at random.
@@ -124,7 +126,8 @@ landmark that is lit. If a route or an enemy cannot be read in a `views` picture
 
 `L.settings["environment"]` names the look (storm, station, station_lit, flooded, cave, workings, cistern, fever, engine in
 `world/environments/looks.gd`); `look(preset, lo, hi)` eases to another inside a box. `L.settings["fx"]` sets `WorldFx`: `interval` and
-`strength` of the pulse, `thump_sound` (one of `thump_*`), `breath_period`, `tide_period`, `tide_height`, `dust`. `L.settings["rock"]` picks a rock material.
+`strength` of the pulse, `thump_sound` (one of `thump_*`), `breath_period`, `tide_period`, `tide_height`, `dust`. `L.settings["rock"]` picks a rock material. `L.settings["no_shadow"]`: names of kit pieces and
+of own meshes that throw no shadows, for what lies flat or hangs on a wall: every lamp with shadows draws all of them again, up to six times.
 
 Living surfaces of the kit (`mat_flesh_healthy`, `mat_flesh_infected`, `mat_membrane`, `mat_cartilage`, `mat_thread_glow`) have their own shaders and use the pieces' UVs; swap
 healthy for infected freely. `build.sh pieces out.png name name/180 ...` draws kit pieces side by side (a number turns one).

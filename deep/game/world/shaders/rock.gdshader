@@ -125,7 +125,7 @@ void fragment() {
 			g = mix(sample_color(ground_albedo, pl, ground_scale).rgb * 1.45, g, shingle);
 		}
 		// Loose stones in drifts, for as far as they can be told apart
-		float drift = gravel > 0.0 ? gravel * smoothstep(11.0, 6.0, away) * smoothstep(0.36, 0.58, mid.z + (macro.w - 0.5) * 0.5 + (0.5 - gh.y) * 0.4) * (1.0 - 0.8 * rut) : 0.0;
+		float drift = gravel > 0.0 ? gravel * smoothstep(9.0, 5.0, away) * smoothstep(0.36, 0.58, mid.z + (macro.w - 0.5) * 0.5 + (0.5 - gh.y) * 0.4) * (1.0 - 0.8 * rut) : 0.0;
 		if (drift > 0.01) {
 			vec2 sh; vec2 bh;
 			vec3 sn = sample_nrh(pebble_nrh, pl, 1.80, n, relief, sh);

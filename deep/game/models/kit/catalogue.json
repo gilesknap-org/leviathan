@@ -2782,16 +2782,16 @@
   "size": [
    4.74,
    4.05,
-   3.97
+   4.21
   ],
-  "tris": 1996,
+  "tris": 2846,
   "materials": [
    "mat_cartilage",
    "mat_flesh_healthy",
    "mat_thread_glow"
   ],
   "origin": "floor centre of the mouth; it opens to -Z and goes back 3.6 m. The mouth fills a 4 x 4 m wall cell",
-  "sockets": "marker `rest`: a warden lies here, facing out. Clear 3.6 x 3.2 x 3.6 m. One-sided: rock or flesh belongs round it",
+  "sockets": "marker `rest`: a warden lies here, facing out. Clear 3.6 x 3.2 x 3.6 m. Closed at the back",
   "yaw": 20,
   "min": [
    -2.37,
@@ -2801,7 +2801,7 @@
   "max": [
    2.37,
    4.0,
-   3.65
+   3.89
   ],
   "nodes": [
    "warden_alcove",

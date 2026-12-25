@@ -231,7 +231,6 @@ func _build() -> void:
 	_boat_x = _middle(0)
 	var m := Mold.new()
 	m.grime = 0.0
-	Shell.floor_of(m, size, {floor = "~old_stone"})
 	var w := size.x
 	var h := size.y
 	Shell.rock_face(m, "~old_stone", Transform3D(Basis.IDENTITY, Vector3(0, h * 0.5, -12.0)), Vector2(w + 0.75, h + 0.7), 0.32, 3, 0.24)
@@ -240,6 +239,8 @@ func _build() -> void:
 		Shell.rock_face(m, "~old_stone", Transform3D(Basis(Vector3.UP, PI), Vector3(s * 4.7, h * 0.5, 0.0)), Vector2(7.4, h + 0.7), 0.3, 9 + int(s), 0.24)
 	Shell.rock_face(m, "~old_stone", Transform3D(Basis(Vector3.UP, PI), Vector3(0, 5.8, 0.0)), Vector2(2.2, 6.4), 0.28, 12, 0.24)
 	Shell.rock_face(m, "~old_stone", Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0, h, -6.0)), Vector2(w + 0.75, 12.75), 0.32, 14, 0.3)
+	m.close("~old_stone", -2.0)
+	Shell.floor_of(m, size, {floor = "~old_stone"})
 	Shell.door_frame(m, "~old_stone")
 	_flight(m)
 	m.build(self, "Shell")

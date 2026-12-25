@@ -3,6 +3,7 @@ import math
 
 import numpy as np
 
+import fittings as F
 import holds
 import parts as P
 import settle
@@ -71,11 +72,14 @@ def yard(L):
     for u, v in zip(pts, pts[1:]):
         P.both(c, "steel", [u, v, v + (0, 1.0, 0), u + (0, 1.0, 0)], u * (1, 0, 1))
     solid(L, (m, c), "BoreStairRail")
-    L.mesh(P.track(holds.grounded(L, yardfloor.YARD)), solid=False, name="TrackYard")
-    L.mesh(P.track(holds.grounded(L, yardfloor.INCLINE)), solid=False, name="TrackIncline")
-    L.mesh(P.track(holds.grounded(L, yardfloor.EAST)), solid=False, name="TrackEast")
-    L.room("Shift Office", -12, 40, 0, 48, wall={"wall_panel@mustard": 3, "wall_cable@mustard": 1}, floor="floor_lino", ceil={"ceil_light": 1, "ceil_panel@mustard": 1})
+    L.mesh(holds.bedded(L, yardfloor.YARD, 1), solid=False, name="TrackYard")
+    L.mesh(holds.bedded(L, yardfloor.INCLINE, 2), solid=False, name="TrackIncline")
+    L.mesh(holds.bedded(L, yardfloor.EAST, 3), solid=False, name="TrackEast")
+    # Two of the four tubes light the room, crosswise; the others only glow where they hang. Four shadows on every spot of the floor cost 1 ms more
+    tubes = lambda x, z: dict(energy=6.0, reach=8.5) if (x < -8) == (z > 44) else dict(energy=1.6, reach=3.2)
+    L.room("Shift Office", -12, 40, 0, 48, wall={"wall_panel@mustard": 3, "wall_cable@mustard": 1}, floor="floor_lino", ceil={"ceil_light": 1, "ceil_panel@mustard": 1}, lamp=tubes)
     L.door(-6, 40, "x", leaf="door_leaf", name="OfficeDoor"); L.door(-2, 40, "x", kind="window")
+    L.mesh(office_shell(), solid=False, name="OfficeShell")
     # Way down for whoever comes along the east boards
     p = at(34, 23.3); L.piece("container", p[0], 0, p[2], 34); L.piece("container", p[0], 2.6, p[2], 34 + 4)
     p = at(41, 25.6); L.piece("container", p[0], 0, p[2], 30); p = at(47, 26.6); L.piece("crate_steel", p[0], 0, p[2], 20)
@@ -91,6 +95,22 @@ def yard(L):
 
 def at_lift(y):
     m = Mesh(); m.merge(P.lift_deck(), (0, y, 0)); return m
+
+
+def office_shell():
+    """The kit's ceilings have no backs, and its walls plain ones, for rooms in the rock. This one stands in the yard: poured walls outside, and a roof."""
+    m = Mesh()
+    def wall(a, b, y0, y1, out, seed):
+        a, b = np.array(a, float), np.array(b, float); t, y = np.linspace(0, 1, max(2, int(np.linalg.norm(b - a) / .4) + 1)), np.linspace(y0, y1, max(2, int((y1 - y0) / .3) + 1))
+        T, Y = np.meshgrid(t, y, indexing="ij"); q = a + (b - a) * T[..., None]
+        F.sheet(m, F.CONCRETE, np.stack([q[..., 0], Y, q[..., 1]], -1) + np.array(out) * (.014 + .004 * np.sin(np.floor(Y / .3) * 5.1 + seed))[..., None], grime=.14 + .3 * np.clip(1 - Y / .7, 0, 1), out=out)
+    north = (0, 0, -1)
+    wall((-12, 40), (-8, 40), 0, 4, north, 1)
+    for x0, x1, y0, y1 in ((-4, -3.24, 0, 4), (-.76, 0, 0, 4), (-3.24, -.76, 0, 1.22), (-3.24, -.76, 2.68, 4)):
+        wall((x0, 40), (x1, 40), y0, y1, north, 1)
+    wall((0, 40), (0, 48), 0, 4, (1, 0, 0), 2); wall((-12, 40), (-12, 48), 0, 4, (-1, 0, 0), 3)
+    m.span("steel_dark", (-12.12, 3.98, 39.86), (.12, 4.14, 48.1), bevel=.01, wear=.5, grime=.5)
+    return m
 
 
 def east(L):

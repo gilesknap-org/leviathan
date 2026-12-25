@@ -66,7 +66,7 @@ def dinghy(L, x, z, yaw):
     idx = []; k = len(v)
     for i in range(len(u) - 1):
         for j in range(k - 1): a = i * k + j; idx += [(a, a + 1, a + k), (a + 1, a + k + 1, a + k)]
-    idx = np.array(idx); p = q @ r.T + (x, y, z); n = solids.normals(p, idx, p - (x, y - 0.6, z)); m.add("paint_teal", p, n, idx); m.add("wood_dark", p - n * 0.03, -n, idx[:, ::-1])
+    idx = np.array(idx); p = q @ r.T + (x, y, z); n = solids.normals(p, idx, p - (x, y - 0.6, z)); m.add("paint_teal", p, n, idx[:, ::-1]); m.add("wood_dark", p - n * 0.03, -n, idx)
     m.tube("wood", np.stack([np.zeros(9), 0.62 + 0.02 * np.ones(9), np.linspace(-1.8, 1.75, 9)], 1) @ r.T + (x, y, z), 0.035, 6)
     for s in (-1.0, 1.0): c = r @ (0, 0, s); e = r @ (0.95, 0, 0); m.rod("wood", (x + c[0] - e[0], y - 0.12, z + c[2] - e[2]), (x + c[0] + e[0], y - 0.10, z + c[2] + e[2]), 0.12, 9)
     L.mesh(m, name="Dinghy", far=130)

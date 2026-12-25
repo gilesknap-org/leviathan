@@ -34,7 +34,7 @@ def behind(m, holes):
     x0, x1, y0, y1 = holes
     for a, b, c, e in ((-2, 0, x0, 4), (x1, 0, 2, 4), (x0, y1, x1, 4), *(((x0, 0, x1, y0),) if y0 > 0 else ())):
         v = np.array([(a, b, 0), (c, b, 0), (c, e, 0), (a, e, 0)], float); n = np.tile((0.0, 0.0, 1.0), (4, 1))
-        m.add("steel_dark", v, n, F.face(v, n, np.array([(0, 1, 2), (0, 2, 3)])), 0, .6)
+        m.add(CONCRETE, v, n, F.face(v, n, np.array([(0, 1, 2), (0, 2, 3)])), 0, .35)
     return m
 
 
@@ -164,7 +164,7 @@ def wall_cable(v=0):
     m.span("mat_brass", (.80, 2.18, -d - .003), (1.0, 2.24, -d + .002), bevel=.0015, wear=.5, grime=.35)
     for x, r in ((.78, .024), (.93, .018), (1.03, .018)):
         m.tube("rubber", smooth_path([(x, y1 - .02, -.41), (x, y1 + .22, -.41), (x + .02, 2.90, -.43), (x + .03, 3.04, -.44)], .08), r, 8, grime=.35); m.lathe("mat_brass", [(r, 0), (r * 1.7, 0), (r * 1.7, .030), (r, .042)], (x, y1, -.41), seg=12, wear=.7)
-    return F.front(m)
+    return F.outside(F.front(m))
 
 
 PIECES = {"wall_open": wall_open, "wall_window": wall_window, "wall_crawl": wall_crawl, "wall_big": wall_big, "wall_cable": wall_cable}

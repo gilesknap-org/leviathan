@@ -7,8 +7,8 @@ var charge_speed := 13.0
 var charge_turn := 26.0
 var charge_reach := 20.0
 var stun_time := 2.7
-## How wide a lane he wants clear, once a charge has ended almost where it began. 0: he never learns.
-var charge_width := 0.0
+## A charge that ends in a wall within this many metres got nowhere: from then on he wants the lane clear for his whole body. 0: he never learns.
+var charge_least := 0.0
 var _wary := false
 ## Seconds left of being dazed: armour open, no attacks.
 var dazed := 0.0
@@ -28,14 +28,10 @@ func _lane_clear() -> bool:
 	for y: float in [0.6, 1.5]:
 		if space.intersect_ray(PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * y, to + Vector3.UP * y, Layers.WORLD)):
 			return false
-	# At the sides only up to the target: whoever stands against a wall is still charged
-	var way := (to - global_position) * Vector3(1, 0, 1)
-	for side: float in [-0.5, 0.5] if _wary else []:
-		for y: float in [0.8, 1.5]:
-			var from := global_position + way.normalized().cross(Vector3.UP) * charge_width * side + Vector3.UP * y
-			if space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + way - way.normalized() * 1.5, Layers.WORLD)):
-				return false
-	return true
+	# With his own body, a step's height off the floor and only up to the target: whoever stands against a wall is still charged.
+	# Not cast_motion: that leaves out what he touches already, and after a charge gone wrong he leans on the very rock.
+	var way := to - global_position
+	return not _wary or not test_move(global_transform.translated(Vector3.UP * 0.5), way - way.normalized() * 2.0)
 
 func _tick_attack(delta: float) -> Vector3:
 	if not charge or _attack != charge:
@@ -113,7 +109,7 @@ func _crash() -> void:
 	velocity = -_heading * 2.0
 	_cooldown_charge()
 	# Got nowhere: from here it would end the same way, so he walks for a while
-	_wary = _run < charge_width * 1.5
+	_wary = _run < charge_least
 	if _wary:
 		_cooldowns[charge.clip] *= 3.0
 	_attack = null
@@ -131,7 +127,9 @@ func _end_charge() -> void:
 	model.play(&"charge_end", 1.3)
 	_to(State.RECOVER)
 
+## After a charge, which leaves the way he was on: without this he goes back to where he left it, if whoever he hunts has not moved.
 func _cooldown_charge() -> void:
+	agent.target_position = senses.last_known
 	_cooldowns[charge.clip] = _tune(&"charge_cooldown") * randf_range(0.85, 1.2)
 
 ## The armour just opened. Bosses use this.

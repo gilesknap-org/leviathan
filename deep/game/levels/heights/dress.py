@@ -265,15 +265,15 @@ def windbreak(s, x, z, yaw, c, y=0.0, n=4):
 
 
 def castle(s, x, z, y=0.0, k=1.0):
-    s.lathe("sand", [(0, 0.22), (0.55, 0.2), (0.75, 0.0)], (x, y - 0.02, z), 12)
+    s.lathe("sand", [(0.75, 0.0), (0.55, 0.2), (0, 0.22)], (x, y - 0.02, z), 12)
     for i in range(5):
-        t = i * math.tau / 5; px, pz = x + 0.42 * k * math.cos(t), z + 0.42 * k * math.sin(t); s.lathe("sand", [(0, 0.2), (0.075, 0.2), (0.1, 0.0)], (px, y + 0.18, pz), 9)
-    s.lathe("sand", [(0, 0.36), (0.1, 0.36), (0.15, 0)], (x, y + 0.18, z), 10); s.rod("white", (x, y + 0.5, z), (x, y + 0.82, z), 0.006, 4); s.quad("red", [(x, y + 0.82, z), (x, y + 0.7, z), (x + 0.16, y + 0.76, z)])
+        t = i * math.tau / 5; px, pz = x + 0.42 * k * math.cos(t), z + 0.42 * k * math.sin(t); s.lathe("sand", [(0.1, 0.0), (0.075, 0.2), (0, 0.2)], (px, y + 0.18, pz), 9)
+    s.lathe("sand", [(0.15, 0), (0.1, 0.36), (0, 0.36)], (x, y + 0.18, z), 10); s.rod("white", (x, y + 0.5, z), (x, y + 0.82, z), 0.006, 4); s.quad("red", [(x, y + 0.82, z), (x, y + 0.7, z), (x + 0.16, y + 0.76, z)])
 
 
 def cornet(s, x, z, y=0.0, turn=0.0, c="pink"):
     """Dropped, and nobody sorry."""
-    d = np.array([math.cos(turn), 0, math.sin(turn)]); p = np.array([x, y + 0.045, z]); s.ball(c, 0.07, p, (1.1, 0.7, 1.1)); s.lathe(c, [(0, 0.012), (0.13, 0.004), (0.15, 0), (0.15, -0.05)], (x, y + 0.004, z), 11); s.air.rod(M("orange"), s.at(*(p + d * 0.05)), s.at(*(p + d * 0.24 - (0, 0.02, 0))), 0.03, 7, wear=0)
+    d = np.array([math.cos(turn), 0, math.sin(turn)]); p = np.array([x, y + 0.045, z]); s.ball(c, 0.07, p, (1.1, 0.7, 1.1)); s.lathe(c, [(0.15, -0.05), (0.15, 0), (0.13, 0.004), (0, 0.012)], (x, y + 0.004, z), 11); s.air.rod(M("orange"), s.at(*(p + d * 0.05)), s.at(*(p + d * 0.24 - (0, 0.02, 0))), 0.03, 7, wear=0)
 
 
 def beach_party(B, x, z, height, seed=0, w=4.2):
