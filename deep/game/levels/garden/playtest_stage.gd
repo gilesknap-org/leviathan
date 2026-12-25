@@ -187,7 +187,7 @@ func walk() -> void:
 		if not c.used:
 			missing.append(c.name)
 	print("SAVES  %s, never reached %s" % [saves, missing])
-	print("WALK   %.0f s, moved by hand %d times, finished %s" % [clock, moved, level.finished])
+	print("WALK   %.0f s, helped by the script %d times, finished %s" % [clock, moved, level.finished])
 	bot.queue_free()
 
 func _do(r: Array) -> void:
@@ -206,6 +206,7 @@ func _do(r: Array) -> void:
 		await step(16)
 		print("       used %s by hand: %s (%.1f m away)" % [it.name, it.spent and not before, d.length()])
 		if not it.spent:
+			moved += 1
 			it.use(p)
 	elif what.begins_with("turn "):
 		var words := what.split(" ")
@@ -225,7 +226,9 @@ func _do(r: Array) -> void:
 		await step(120)
 		if words.size() > 3:
 			print("       %s mended by its light: %s" % [words[3], Game.flag(StringName(words[3]))])
-			Game.set_flag(StringName(words[3]))
+			if not Game.flag(StringName(words[3])):
+				moved += 1
+				Game.set_flag(StringName(words[3]))
 	elif what.begins_with("stand "):
 		bot.active = false
 		bot.release_all()
@@ -238,7 +241,9 @@ func _do(r: Array) -> void:
 			await _go("the other cushion", level.mending.pads[1].global_position, 8.0)
 			await step(240)
 			print("       alone, across to the other: %s" % Game.flag(flag))
-			Game.set_flag(flag)
+			if not Game.flag(flag):
+				moved += 1
+				Game.set_flag(flag)
 	elif what == "puzzle":
 		await _duet()
 	elif what == "wait gate":
