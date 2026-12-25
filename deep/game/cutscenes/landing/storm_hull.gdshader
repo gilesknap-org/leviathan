@@ -65,9 +65,9 @@ void fragment() {
 	col += above * vec3(0.75, 0.82, 0.84) * white * 0.6;
 	// Rust weeps from the seams, and the wet takes the light of the low sky at a slant
 	float weep = outer * smoothstep(0.52, 0.80, texture(noise, vec2(girth * 1.7, boat.y * 0.22 + 0.3)).x * 0.75 + 0.35 * smoothstep(0.55, 0.0, fract(0.5 - row)));
-	paint = mix(paint, vec3(0.16, 0.060, 0.022), weep * 0.75) * mix(1.0, (0.75 + 0.5 * sheet) * (1.0 - 0.5 * seams), outer);
+	paint = mix(paint, vec3(0.16, 0.060, 0.022), weep * 0.55) * mix(1.0, (0.90 + 0.2 * sheet) * (1.0 - 0.28 * seams), outer);
 	col += outer * (sky_glow(r) * f * 1.6 + above * (film * 0.10 + 0.05 * pow(1.0 - max(dot(wn, wv), 0.0), 3.0)));
-	paint *= mix(1.0, 4.6, outer);
+	paint *= mix(1.0, 3.3, outer);
 	ALBEDO = mix(paint * vec3(0.135, 0.155, 0.165) * mix(1.0, 0.80 + 0.35 * plate, inside) * (1.0 - 0.45 * weld), vec3(0.20, 0.23, 0.24), white);
 	ROUGHNESS = mix(mix(0.45, mix(0.34, 0.20, inside), film), 0.7, white);
 	METALLIC = orm.b * 0.5; SPECULAR = 0.5; AO = orm.r;

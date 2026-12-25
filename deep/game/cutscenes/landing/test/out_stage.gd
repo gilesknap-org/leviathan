@@ -1,6 +1,6 @@
 extends Node
 
-const BEATS := {outside = 0.0, cabin = 0.0, file = 18.5, island = 36.0, approach = 51.0, cable = 56.5, strike = 59.2, black = 59.74}
+const BEATS := {outside = 0.0, cabin = 0.0, file = 18.5, island = 37.4, approach = 49.5, cable = 56.5, strike = 59.2, black = 59.74}
 ## From, to (metres, level with the boat), degrees.
 const VIEWS := {
 	bow = [Vector3(-7, 3.0, -19), Vector3(0, 2.4, -3), 38.0], beam = [Vector3(-17, 3.2, -2), Vector3(0, 2.6, -0.5), 48.0], star = [Vector3(15, 3.0, -9), Vector3(0, 2.6, -1), 46.0],
@@ -19,7 +19,7 @@ func _course(helm: LandingHelm, time: float) -> Transform3D:
 	return helm._place(time - LATE)
 
 func film() -> void:
-	var opt := {out = "/tmp", at = "2", view = "beam", fov = "", bench = "", tier = "2", from = "", to = "", warm = "2.0", space = "boat"}
+	var opt := {out = "/tmp", at = "2", view = "beam", fov = "", bench = "", tier = "2", from = "", to = "", warm = "2.0", space = "boat", film = ""}
 	for a in OS.get_cmdline_user_args():
 		opt[a.get_slice("=", 0)] = a.get_slice("=", 1)
 	var root := get_tree().root
@@ -85,6 +85,20 @@ func film() -> void:
 		sea.at(t, ride)
 		storm.at(t, ride)
 		island.at(t, cam.position)
+	if opt.film:
+		var span: Vector2 = LandingOutside.SHOTS[StringName(opt.film)]
+		var from := span.x - 1.0
+		var n := 0
+		while from < span.y - 0.001:
+			step.call(from, opt.film)
+			await get_tree().process_frame
+			if from >= span.x - 0.001:
+				await RenderingServer.frame_post_draw
+				root.get_texture().get_image().save_jpg("%s/%s_%04d.jpg" % [opt.out, opt.film, n], 0.92)
+				n += 1
+			from += 1.0 / 30.0
+		print("SHOT film ", opt.film, " ", n)
+		return
 	for s: Array in shots:
 		var t: float = s[0]
 		var from := t - float(opt.warm)

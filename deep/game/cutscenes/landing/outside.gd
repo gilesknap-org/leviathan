@@ -16,15 +16,15 @@ const DRY := 0.95
 const HER := 1 << 15
 ## Keys as [seconds into the shot, value]; between them the motion never jerks.
 const PLACE := {
-	&"a": [[0.0, Vector3(7.0, 1.6, -33.0)], [7.0, Vector3(5.5, 3.0, -0.5)]],
+	&"a": [[0.0, Vector3(7.0, 1.6, -33.0)], [3.5, Vector3(6.2, 2.0, -15.6)], [5.6, Vector3(5.1, 2.7, -7.2)], [7.0, Vector3(4.2, 3.05, -4.3)]],
 	&"b": [[0.0, Vector3(13.6, 2.8, 20.5)], [3.5, Vector3(12.4, 3.6, 17.2)]],
 	&"c": [[0.0, Vector3(13.0, 10.0, 41.0)], [5.2, Vector3(13.0, 18.0, 47.0)]],
 	&"d": [[0.0, Vector3(-17.0, 3.97, 102.5)], [3.5, Vector3(-15.8, 3.97, 102.5)]],
 }
 const LOOK := {
-	&"a": [[0.0, Vector3(-9.0, 0.6, 0.0)], [2.6, Vector3(-1.5, 2.0, -4.0)], [4.6, Vector3(1.2, 2.4, -5.0)], [5.8, Vector3(1.0, 2.7, -3.0)], [7.0, Vector3(0.7, 2.9, -2.4)]],
+	&"a": [[0.0, Vector3(-9.0, 0.6, 0.0)], [2.8, Vector3(-1.0, 1.9, -4.5)], [4.6, Vector3(1.2, 2.3, -5.0)], [5.8, Vector3(0.9, 2.75, -2.7)], [7.0, Vector3(0.55, 2.92, -2.25)]],
 	&"b": [[0.0, Vector3(0.6, 2.7, 0.5)], [3.5, Vector3(1.0, 3.0, -2.0)]],
-	&"c": [[0.0, Vector3(5.6, 0.5, -10.0)], [2.6, Vector3(5.6, 8.0, -10.0)], [5.2, Vector3(5.6, 14.0, -10.0)]],
+	&"c": [[0.0, Vector3(5.6, 0.5, -10.0)], [2.6, Vector3(5.6, 8.0, -10.0)], [5.2, Vector3(5.6, 11.4, -10.0)]],
 	&"d": [[0.0, Vector3(-10.4, 3.75, 118.0)], [3.5, Vector3(-9.0, 3.85, 118.0)]],
 }
 
@@ -135,8 +135,9 @@ func _make_marlow() -> void:
 	_coat = MARLOW.instantiate()
 	_helm.boat.add_child(_coat)
 	var skin := StandardMaterial3D.new()
-	skin.albedo_color = Color("8a6426")
-	skin.roughness = 0.34
+	skin.albedo_color = Color("ffc45a")
+	skin.roughness = 0.46
+	skin.metallic_specular = 0.35
 	skin.uv1_triplanar = true
 	skin.uv1_scale = Vector3.ONE * 1.7
 	skin.albedo_texture = load("res://world/textures/mat_fabric/albedo.jpg")
@@ -175,7 +176,7 @@ func _make_pile() -> void:
 		m.position.y = spec[3]
 		_pile.add_child(m)
 
-const MOON := {&"a": [Vector3(-1.0, -0.75, 0.35), 0.5], &"b": [Vector3(0.75, -0.7, 0.75), 0.45], &"c": [Vector3(0.3, -0.8, 1.0), 0.35], &"d": [Vector3(-0.5, -0.6, -1.0), 0.3]}
+const MOON := {&"a": [Vector3(-1.0, -0.75, 0.35), 0.5], &"b": [Vector3(-0.8, -0.5, 0.6), 0.45], &"c": [Vector3(0.3, -0.8, 1.0), 0.35], &"d": [Vector3(-0.5, -0.6, -1.0), 0.3]}
 
 ## Called with the shot's letter, or nothing for the seat.
 func dress(shot: StringName) -> void:
