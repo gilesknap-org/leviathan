@@ -56,6 +56,18 @@ func _addresses() -> void:
 		check(CoopLan.is_home(ip), "%s is at home" % ip)
 	for ip: String in ["8.8.8.8", "172.32.0.1", "192.169.0.1", "::ffff:8.8.8.8", "2001:db8::1", ""]:
 		check(not CoopLan.is_home(ip), "%s is not at home" % ip)
+	var cards := [{name = "cni0", friendly = "cni0", addresses = ["10.42.1.1", "fe80::1"]}, {name = "docker0", friendly = "docker0", addresses = ["172.17.0.1"]},
+		{name = "7", friendly = "vEthernet (WSL)", addresses = ["192.168.90.1"]}, {name = "lo", friendly = "lo", addresses = ["127.0.0.1"]},
+		{name = "eno2", friendly = "eno2", addresses = ["10.0.0.7"]}, {name = "wlxc04a", friendly = "wlxc04a", addresses = ["192.168.1.20"]}]
+	check(CoopLan.likely(cards) == (["192.168.1.20", "10.0.0.7", "192.168.90.1", "10.42.1.1", "172.17.0.1"] as Array[String]),
+		"real network cards come before containers: %s" % [CoopLan.likely(cards)])
+	var bag := Loadout.from_dict({weapons = ["spanner", "rivet_gun"], loaded = {rivet_gun = 0}, reserve = {rivets = 0, shells = 0}})
+	check(Arsenal.spent(bag), "nothing left to shoot")
+	bag.reserve[&"rivets"] = 3
+	check(not Arsenal.spent(bag), "rivets in the pocket")
+	var other := CoopPartner.new()
+	check(Coop.supplies(other) == Coop.people.theirs and Coop.supplies(null) == Game.loadout, "each player's supplies are their own")
+	other.free()
 	check(Coop.join("8.8.8.8") != "", "an address outside is refused")
 	check(not Coop.active and Coop.link.state == CoopLink.OFF, "and nothing is left open")
 
