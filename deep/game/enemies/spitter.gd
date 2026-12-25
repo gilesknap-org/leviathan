@@ -92,7 +92,8 @@ func _strike(a: Attack) -> void:
 	var from := mouth()
 	var to := senses.target.global_position + Vector3.UP * 0.3 if senses.visible else senses.last_known
 	var time := clampf(from.distance_to(to) / 17.0, 0.45, 1.5)
-	if senses.target is CharacterBody3D:
+	# From outside the player's view it does not lead: anyone on the move is missed.
+	if senses.target is CharacterBody3D and not _out_of_view():
 		to += (senses.target as CharacterBody3D).velocity * Vector3(1, 0, 1) * time * _tune(&"lead") * 0.85
 	var off := lerpf(1.6, 0.3, _tune(&"lead"))
 	to += Vector3(randf_range(-off, off), 0, randf_range(-off, off))
@@ -105,7 +106,7 @@ func _finish_attack(a: Attack) -> void:
 	if a != _spit:
 		return
 	_volley -= 1
-	if _volley > 0 and senses.visible:
+	if _volley > 0 and senses.visible and not _out_of_view():
 		_attack = _spit
 		_attack_time = _windup(_spit) * 0.45
 		_struck.clear()
@@ -113,9 +114,12 @@ func _finish_attack(a: Attack) -> void:
 		return
 	_cooldowns[&"spit"] = _tune(&"spit_cooldown") * randf_range(0.8, 1.25)
 
+func _out_of_view() -> bool:
+	var player := senses.target as Player
+	return player and player.view.forward().dot(player.view.global_position.direction_to(global_position)) < 0.5
+
 func mouth() -> Vector3:
-	var head := model.part_node(&"head")
-	return (head.global_position if head else eye_position()) + forward() * 0.3
+	return model.bone_position("muzzle_bone")
 
 func _dying(hit: Hit) -> void:
 	# The sac goes up a beat later: long enough to see it coming.
@@ -123,8 +127,8 @@ func _dying(hit: Hit) -> void:
 	await get_tree().create_timer(0.12 if hit.weak else 0.5, false).timeout
 	if not is_inside_tree() or (part == &"head" and randf() < 0.4):
 		return
-	var at := global_position + Vector3.UP * 0.8
+	var at := model.bone_position("sac")
 	Fx.explosion(at, 3.4, 42.0 * (Tuning.value(&"enemy_damage") if not hit.source is Player else 1.0), hit.source if is_instance_valid(hit.source) else null, &"blast", true)
 	AcidPool.spill(get_parent(), at, 2.2, 7.0)
 	Fx.gibs(at, Vector3.UP, 8, false, 6.0)
-	model.hide()
+	model.skin_mesh(model.info.sac_mesh).hide()

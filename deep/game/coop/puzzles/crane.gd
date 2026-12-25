@@ -37,14 +37,14 @@ func add_cab(id: String, place: Vector3, turn := 0.0) -> Handle:
 	Build.part(stand, Build.block(Vector3(0.7, 1.0, 0.4)), Build.paint("3d4448", 0.6, 0.5), Vector3(0, 0.5, 0))
 	var lever := Handle.new()
 	lever.name = "Lever" + id
-	lever.verb = "drive"
+	lever.verb = "to steer the hook"
 	lever.drives = true
 	lever.position = Vector3(0, 1.12, 0.1)
 	Build.part(lever, Build.tube(0.02, 0.03, 0.3), Build.paint("e39a3b", 0.4, 0.5))
 	stand.add_child(lever)
 	var call_ := Interactable.new()
 	call_.name = "Call"
-	call_.verb = "Bring the hook"
+	call_.verb = "Call the hook here"
 	call_.position = Vector3(0.9, 1.1, 0.1)
 	Build.part(call_, Build.ball(Vector3.ONE * 0.14), Build.paint("cfe6ff", 0.0, 0.4, 1.0))
 	stand.add_child(call_)

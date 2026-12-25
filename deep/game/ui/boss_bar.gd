@@ -10,8 +10,10 @@ func _init() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 
 func follow(boss: Node) -> void:
-	_boss = boss as Enemy
-	_shown = 1.0
+	# With none, the last one stays while its bar fades.
+	if boss:
+		_boss = boss as Enemy
+		_shown = 1.0
 
 func _process(delta: float) -> void:
 	var live := is_instance_valid(_boss) and _boss.alive

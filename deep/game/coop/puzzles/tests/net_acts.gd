@@ -60,6 +60,7 @@ func play(args: PackedStringArray) -> void:
 	print("ok   %s is in, slot %d" % [args[0], Pair.slot_of(level.player)])
 	if not hosting:
 		await _until(func() -> bool: return not Coop.active or Coop.link.other == 0, 600.0)
+		_smooth()
 		return
 	var far := FarPilot.new()
 	far.player = Coop.people.partner
@@ -90,3 +91,8 @@ func play(args: PackedStringArray) -> void:
 		far.rest()
 		level.line.ask(&"stow", 0)
 		await _frames(20)
+	_smooth()
+
+## Nothing may be left to load in the middle of play.
+func _smooth() -> void:
+	print("%s longest frame %d ms" % ["FAIL" if Rig.froze > 400 else "ok  ", Rig.froze])

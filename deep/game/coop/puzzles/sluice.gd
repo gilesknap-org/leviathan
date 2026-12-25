@@ -55,7 +55,7 @@ func _ready() -> void:
 func add_paddle(which: int, id: String, place: Vector3, turn := 0.0) -> Handle:
 	var h := Handle.new()
 	h.name = "Paddle" + id
-	h.verb = "send water over"
+	h.verb = "to lower the water here"
 	h.position = place
 	h.rotation_degrees.y = turn
 	Build.part(h, Build.block(Vector3(0.3, 0.9, 0.12)), Build.paint("4a5055", 0.7, 0.5), Vector3(0, -0.3, -0.1))

@@ -2,3 +2,5 @@
 **/.godot/
 dist/
 __pycache__/
+deep/build/
+deep/game/build.txt

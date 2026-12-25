@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://levels/heights/shaders/seaside.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="2"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/tint = Color(0.1216, 0.6941, 0.3059, 1)
+shader_parameter/pattern = 6
+shader_parameter/second = Color(0.1725, 0.7647, 0.3608, 1)
+shader_parameter/roughness = 0.98
+shader_parameter/noise = ExtResource("2")

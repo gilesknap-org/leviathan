@@ -1,0 +1,98 @@
+extends SceneTree
+# A picture of one person as the game draws them: a timber wall, a floor, one warm lamp and a little cold fill.
+#   photo.sh <id> <out.png> clip=idle t=1.5 views="az,dist,height,look height;..." mouth=0.4 pot=1
+# az 0 looks into the face, 90 at the person's left side. fov=45
+
+func _init() -> void:
+	_run.call_deferred()
+
+
+func slab(size: Vector3, at: Vector3, tint: Color, rough: float, img := "") -> void:
+	var m := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = size
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = tint
+	mat.roughness = rough
+	if FileAccess.file_exists(img):
+		mat.albedo_texture = ImageTexture.create_from_image(Image.load_from_file(img))
+		mat.uv1_triplanar = true
+		mat.uv1_scale = Vector3(.7, .7, .7)
+	box.material = mat
+	m.mesh = box
+	m.position = at
+	root.add_child(m)
+
+
+func _run() -> void:
+	var args := OS.get_cmdline_user_args()
+	var opt := {}
+	for a in args.slice(2):
+		var kv := a.split("=", true, 1)
+		opt[kv[0]] = kv[1]
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color("0b0d10")
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color("8e8a88")
+	env.ambient_light_energy = float(opt.get("ambient", ".45"))
+	env.tonemap_mode = Environment.TONE_MAPPER_AGX
+	env.ssao_enabled = true
+	var world := WorldEnvironment.new()
+	world.environment = env
+	root.add_child(world)
+	var wood := String(opt.get("wood", ""))
+	slab(Vector3(6, .1, 6), Vector3(0, -.05, 0), Color(.62, .5, .42), .75, wood)
+	slab(Vector3(6, 3, .1), Vector3(0, 1.5, 1.1), Color(.8, .68, .56), .8, wood)
+	var lamp := OmniLight3D.new()
+	var at := String(opt.get("at", "-.85,2.05,-1.0")).split_floats(",")
+	lamp.position = Vector3(at[0], at[1], at[2])
+	lamp.light_color = Color(1, .82, .62)
+	lamp.light_energy = float(opt.get("lamp", "2.2"))
+	lamp.light_size = .12
+	lamp.omni_range = 7
+	lamp.shadow_enabled = not opt.has("noshadow")
+	root.add_child(lamp)
+	var fill := OmniLight3D.new()
+	fill.position = Vector3(1.9, 1.7, .4)
+	fill.light_color = Color(.55, .7, 1)
+	fill.light_energy = .9
+	fill.omni_range = 5
+	root.add_child(fill)
+
+	var person := (load(args[0]) as PackedScene).instantiate()
+	root.add_child(person)
+	for player: AnimationPlayer in person.find_children("*", "AnimationPlayer", true, false):
+		player.play(opt.get("clip", "idle"))
+		player.seek(float(opt.get("t", "0")), true)
+		player.pause()
+	var info: Variant = JSON.parse_string(FileAccess.get_file_as_string(args[0].get_basename() + ".json"))
+	if info is Dictionary:                                            # props that this clip needs or puts away
+		var now: Dictionary = info.get(opt.get("clip", "idle"), {})
+		for m: MeshInstance3D in person.find_children("*", "MeshInstance3D", true, false):
+			m.visible = (String(m.name) not in info.get("hidden", []) or String(m.name) in now.get("show", [])) and String(m.name) not in now.get("hide", [])
+	if opt.has("mouth"):
+		await process_frame
+		for m: MeshInstance3D in person.find_children("*", "MeshInstance3D", true, false):
+			var i := m.find_blend_shape_by_name("mouth_open")
+			if i >= 0:
+				m.set_blend_shape_value(i, float(opt["mouth"]))
+	var cam := Camera3D.new()
+	cam.fov = float(opt.get("fov", "45"))
+	cam.near = .02
+	root.add_child(cam)
+	cam.make_current()
+	root.msaa_3d = Viewport.MSAA_4X
+	var views := String(opt.get("views", "20,3.0,1.45,.85")).split(";")
+	for i in views.size():
+		var v := views[i].split_floats(",")
+		var a := deg_to_rad(clampf(v[0], -60, 60))                 # beyond that the person turns, not the camera, which would leave the room
+		person.rotation.y = a - deg_to_rad(v[0])
+		cam.look_at_from_position(Vector3(-sin(a) * v[1], v[2], -cos(a) * v[1]), Vector3(0, v[3], 0))
+		for f in int(opt.get("frames", "6")):
+			await process_frame
+		await RenderingServer.frame_post_draw
+		var out: String = args[1] if views.size() == 1 else args[1].get_basename() + "_%d.png" % i
+		root.get_texture().get_image().save_png(out)
+		print("PHOTO ", out)
+	quit()

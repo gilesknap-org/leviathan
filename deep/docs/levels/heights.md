@@ -18,3 +18,186 @@ rolls out on its float with skitters pouring from its hatches and the jingle run
 **Toys everywhere:** ring the bell, test your strength, photograph boards, a coin telescope, a piano. Scores go to the Kettle's board. Keepsakes: record, darts, stamp.
 **Clue.** The painted sky has cracked along a perfectly regular curve, and the staff have filled the crack four times (dated).
 **Direct lines:** dh_tokens, dh_parade.
+
+---
+
+# As built
+
+## The place
+
+x runs along the promenade, east (+x) to west; the lake is south (+z), the town and the hills north (-z). You arrive at the east end and the wheel stands at the west end, so the first
+view through the turnstile closes on the landmark. The whole seaside is 120 x 90 m inside a painted dome in a rock cavern; behind the sky is a narrow backstage.
+
+```
+ north   ......... backstage: scaffold, spare suns, Sky Control over the cable's hole .........
+         [Haldie Crescent, on the shop roofs]  [cable station]  [Nine Holes + Model Village]
+ west    [float shed][photo][rock][tea room]   (station stair)   (golf gate)  tram  strength   east
+  WHEEL  ==================================== promenade ================================= turnstile <- Staff Passage
+         carousel   jetty    bandstand/compass     kiosk            stalls     fortune
+         [ Tunnel of Love ]  lake, tower   [ PIER + ARCADE ]   dodgems   helter-skelter   beach
+ south
+```
+
+Maps: `heights_front.png`, `heights_water.png` (lake and under the pier), `heights_crescent.png`, `heights_gantry.png`. They show marks and rock; most of the level is its own geometry.
+
+**Loops.** Promenade - beach - under the pier - trap door - arcade - pier. Promenade - shops - station stair - Crescent - stage door - gantry - scaffold - golf (through the sky panel once hole nine is
+in). Jetty - swans - tunnel - staff door - plaza. Helter-skelter up by ladder, down by the slide.
+
+**The three tokens, in any order.** The sky goes with them: noon, afternoon after one, a sunset that sticks after two, parade night after three.
+1. *Arcade.* Shoot 200 points of ducks in 40 s with the house's rivets. The ducks stop, the lights go, skitters come through the cabinets. The token is in the cashier's cage.
+2. *Nine Holes.* A quiet place: no fight, no enemies. The way to the token is the Model Village, which holds the puzzle `railway`; the token appears on the stand by its door. The golf is for fun, a
+   score for the Kettle's board, and hole nine opens the sky panel to the backstage.
+3. *Boating lake.* Ride a swan into the Tunnel of Love. A stalker walks the island in there. The token stands in the middle of it.
+
+**The finale.** With three tokens, crossing the middle of the promenade starts the parade: the shed opens, the float rolls out, Haldie gets down. He has three phases. His weak point is the engine behind the
+hatch in his back; it opens when he runs into something solid, when he lets the skitters out, or when the fairground gets him: the carousel (lever by the ponies), the dodgem floor (switch), and four crates of
+fireworks. Then put the tokens in the slot at the station and take the cable car.
+
+**Mr Dobbs** (optional). Pull the lever and stay within 15 m for 62 s. After that the wheel turns by itself and can be ridden: the view of the level.
+
+**Toys.** Piano, coin telescope (finds Dobbs), photograph board, strength tester (the bell drops amber), slide, fortune teller, 29 cabinets (six games that nearly work), gramophone, ponies, dodgem floor.
+Scores: flags `score_gallery`, `score_strength`, `score_golf`.
+**Keepsakes.** `keep_record` (gramophone in Sky Control), `keep_darts` (behind the ducks), `keep_stamp` (committee house).
+**Secrets.** Lifeguard's tower, under the boardwalk, Sky Control, top of the slide, behind the ducks. Six pieces of amber.
+**The clue.** The crack in the north sky has the same length and the same curve every time it is filled: four dated patches, `LogSky`, and the notice in Sky Control.
+
+## How it is made
+
+| file | what |
+|---|---|
+| `layout.py` | rock, passage, views, order of building |
+| `front.py`, `town.py`, `golf.py` | ground and buildings |
+| `rides.py` | everything that moves, as `part__*` meshes that the scripts copy |
+| `dress.py`, `more.py` | stalls with stock, toys, litter, signs, rooms, roofs, backstage |
+| `make.py`, `palette.py`, `signs.py`, `sounds.py` | mesh helpers, materials, sign atlases, synthesised sounds |
+| `play.py` | what happens; `heights.gd` runs it |
+| `test/walk.gd`, `test/proof.gd` | a bot from start to exit; golf and wheel by number |
+
+The sky is a mesh with its own shader (`sky.gd`): colour, sun position, sun light and fog per stage, and separate moods for the arcade, the tunnel, backstage and the passage.
+The sign fonts are from Google Fonts under the SIL Open Font License (Alfa Slab One, Bowlby One SC, Caveat Brush, Chango, Limelight, Lobster, Rammetto One, Rye, Shrikhand). Only pictures of the letters
+are in the repository. Everything else, sound included, is original and generated by the scripts.
+
+## Railway
+
+`L.puzzle("railway", 23.6, 0.6, -24.8, 0)`: door in the middle of the south wall, -Z leads in. The village hall is built round it with 0.44 m to spare. Until the puzzle exists its stand-in switch ends it.
+
+## Notes for the director
+
+- `Game.LEVELS` has no `heights` yet, so `finish()` goes to the credits. It needs `kettle` before and `l2_workings` after it.
+- There is no music theme for this level. It uses `l2` for fights only; the promenade has a dance tune from the horns and is otherwise quiet. A fairground theme that can slow down would help.
+- The tune in `sounds.py` was written without anybody hearing it. **It needs an ear.**
+- `build_level.gd` puts every one-off mesh on one body whose surface is metal. `heights.gd` sorts them again by the first part of their name (`wood__deck`). Suggested for the builder: read the surface from
+  the name.
+- The three keepsakes are plain `Pickup`s (and the gramophone) that set the flag, until `Keepsake` arrives.
+
+## Words the player reads (draft, for the copy editor)
+
+Signs, by key in `signs.py`; a stroke is a new line:
+
+- `welcome`: HALDEN HEIGHTS / where the sun always shines, eight till six
+- `way_out`: THANK YOU FOR RESTING / Please resume work
+- `arcade`: AMUSEMENTS
+- `arcade_sub`: everything here is a game
+- `rock_shop`: THE ROCK SHOP
+- `photo`: SMILE! Photographs
+- `tea`: The Second Shift Tea Room
+- `floats`: PARADE FLOATS / keep clear when jingling
+- `cable`: CABLE CAR / to the Workings and other views
+- `golf`: NINE HOLES / (ten since the subsidence)
+- `village`: THE MODEL VILLAGE / everyone is home
+- `club`: THE CLUBHOUSE
+- `lake`: BOATING LAKE
+- `love`: Tunnel of Love / LIGHTS WILL BE DIMMED
+- `wheel`: THE BIG WHEEL
+- `dodgems`: DODGEMS
+- `carousel`: The Galloping Pit Ponies
+- `helter`: HELTER-SKELTER
+- `gallery`: SHOOT A DUCK, WIN A PRIZE
+- `prizes`: PRIZES
+- `strength`: TEST YOUR / STRENGTH
+- `icecream`: ICE CREAM
+- `crescent`: Haldie Crescent / SHOW HOMES  PLEASE WIPE FEET
+- `committee`: RESIDENTS' COMMITTEE
+- `sky_control`: SKY CONTROL
+- `tickets`: TICKETS
+- `jetty`: SWANS THIS WAY
+- `hours`: DAYLIGHT / Sunrise 08:00 / Sunset 18:00 / (Sundays by arrangement)
+- `no_running`: NO RUNNING / unless advised
+- `tide`: HIGH TIDE / Tuesday, when Alf fills it
+- `gulls`: DO NOT FEED THE GULLS / They are a gramophone
+- `height`: YOU MUST / BE THIS / TALL / and not a robot
+- `restart`: IF WHEEL STOPS / pull lever. Stay by it. / It likes company.
+- `lost`: LOST PROPERTY / 1 glove. 1 hat. 1 leg / (wooden) (we hope)
+- `staff`: STAFF ONLY
+- `sky_door`: this is not a door
+- `deckchairs`: DECKCHAIRS / Free to staff. Please / report any that move
+- `mercy`: EIGHT STROKES MAXIMUM / After that we both know / how you feel
+- `waive`: INCIDENT RULE / In the event of an incident / any five holes make a round. / Hole nine counts as one.
+- `tokens`: THREE TOKENS / Arcade / Nine Holes / Boating Lake / No change given
+- `swan_rules`: SWAN PASSENGERS / Keep arms inside the swan. / Whisper in the tunnel. / It ruins the mood otherwise.
+- `rinkpower`: FLOOR POWER / Feet off, please
+- `fireworks`: FIREWORKS / SAVE FOR PARADE
+- `beach`: BEACH / Sand counted nightly
+- `lifeguard`: LIFEGUARD / back in five minutes
+- `piano`: PLEASE PLAY / not after six
+- `menu_ice`: FLAVOURS / Pea / Pea Ripple / Vanilla (pea) / Ninety-Nine: one flake, / ninety-eight peas
+- `menu_tea`: TODAY / Tea / Stronger tea / Tea for people who drill / Scone, historic / Soup of the day: Tuesday / Cake: ask Olwen. Bravely.
+- `scores`: GALLERY CHAMPIONS / 1  K. Sparrow   410 / 2  O. Pike   400 / 3  O. Pike (left hand)   380 / 4  C. Lamb   10
+- `fill1`: FILLED 2 MAR
+- `fill2`: FILLED AGAIN 14 APR
+- `fill3`: AGAIN 9 JUN
+- `fill4`: 1 AUG. WIDER. WHY
+- `hole1`: ONE / An Easy Start / par 2
+- `hole2`: TWO / The Dog's Leg / par 3
+- `hole3`: THREE / The Haunted Mill / par 3
+- `hole4`: FOUR / The Heaves / par 3
+- `hole5`: FIVE / Mount Productivity / par 4
+- `hole6`: SIX / The Small Mine / par 3
+- `hole7`: SEVEN / Round the Light / par 4
+- `hole8`: EIGHT / Mind the Water / par 4
+- `hole9`: NINE / Into the Blue / par 3
+- `s_floss`: CANDY FLOSS
+- `s_ducks`: HOOK A DUCK
+- `s_coconut`: COCONUTS (GLUED)
+- `s_hats`: HATS & BUCKETS
+- `s_hoopla`: HOOPLA
+- `s_whelks`: WHELKS, TINNED
+- `s_toffee`: TOFFEE APPLES
+- `s_news`: YESTERDAY'S NEWS
+- `s_fortune`: MADAME HALDEN SEES
+- `s_balloon`: BALLOONS
+- `tram`: THE FRONT, AND BACK
+- `tram_side`: HALDEN HEIGHTS TRAMWAY
+- `puppet`: MR HALDIE'S PUPPETS
+- `change`: CHANGE
+- `claw`: ALMOST!
+- `cab0`: DRILL!
+- `cab1`: LUNCH
+- `cab2`: SHIFT CHANGE
+- `cab3`: ORE DEAR
+- `cab4`: QUEUE
+- `cab5`: LIFT
+- `price1`: 3 goes / 1 regret
+- `price2`: Free* / *from wages
+- `price3`: Fresh / (in spirit)
+- `photo_board`: ME ON MY HOLIDAYS
+- `huts`: Dun Drillin
+- `huts2`: Seam View
+- `huts3`: Costa Halden
+- `p_hiring`: SWIM / The water is safe. / The other water is not.
+- `p_tea`: TEA IS A MEAL / Three meals a day. / Four on Sundays.
+- `p_haldie`: DIG IN! / Haldie says: a rested miner / is a deeper miner
+- `p_sun`: GET SOME SUN / It is on a rail. / Mind the rail.
+- `p_home`: WHY LEAVE? / Your home. Your street. / Your sky, two coats.
+- `p_wheel`: SEE THE MINE / from a place where / you cannot see the mine
+- `p_swan`: Romance / Couples: Tue & Thu / Others: also welcome
+- `p_parade`: THE PARADE / Daily at five / Attendance is a pleasure / and compulsory
+- `postcards`: WISH YOU WERE HERE / (You are)
+- `map`: YOU ARE HERE / and why not
+- `notice`: NOTICE / The sun stuck at 5 again. / Do not hit it with the pole. / The pole is for the clouds. / Sky crack: same place, / same shape. Use more filler. / C. Lamb, Welfare
+- `minutes`: COMMITTEE MINUTES / 1. Apologies: everyone. / 2. Hedge at No. 2 is paint. / Complaint upheld. / 3. Neighbours very quiet. / Letter of thanks sent. / 4. Neighbours are cardboard. / Letter withdrawn.
+- `glass`: BREEZE / Supplied by ventilation
+
+Logs (`play.py`): Sky Control, standing orders; Parade supervisor's book; Lifeguard's log; Show home No. 2, visitors' card; Notice to swan operators.
+On screen (`*.gd`): objectives in `heights.gd` and `wheel.gd`; golf words, "It is only a game", "Haldie saw nothing"; strength words, "Office staff", "Tea trolley", "Promising", "Foreman", "Two foremen", "You rang the bell";
+fortunes and photographer in `toys.gd`; cabinet messages in `play.py`.

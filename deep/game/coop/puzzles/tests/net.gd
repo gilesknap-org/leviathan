@@ -41,7 +41,7 @@ func _run() -> void:
 		var lines := text.split("\n")
 		for i in lines.size():
 			var t := lines[i]
-			if t.begins_with("ok") or t.begins_with("FAIL") or t.begins_with("      ") and not t.contains("at: ") and not t.contains("["):
+			if t.begins_with("ok") or t.begins_with("FAIL") or t.begins_with("      ") and not t.contains("at: ") and not t.contains("] "):
 				print("%-6s%s" % [who, t])
 				_failed += int(t.begins_with("FAIL"))
 			elif (t.contains("SCRIPT ERROR") or t.begins_with("ERROR:")) and not t.contains("still in use") and not seen.has(t):

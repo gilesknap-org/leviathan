@@ -356,10 +356,10 @@
      {"id": "msr_02", "who": "marlow", "wait": 0.6, "text": "What for?"},
      {"id": "msr_03", "who": "lamb", "wait": 0.6, "text": "Lifejackets."},
      {"id": "msr_04", "who": "lamb", "wait": 1.0, "text": "It was coffins. I've changed the heading.", "do": "[small, awkward] It was coffins. I've changed the heading."},
-     {"id": "msr_05", "who": "lamb", "wait": 1.6, "text": "One metre ninety-eight. Six foot six, in old money.", "do": "[brisk again, reading a tape] One metre ninety-eight. Six foot six, in old money."},
+     {"id": "msr_05", "who": "lamb", "wait": 1.6, "text": "One metre ninety-eight. Six foot six.", "do": "[brisk again, reading a tape] One metre ninety-eight. Six foot six."},
      {"id": "msr_06", "who": "lamb", "wait": 0.6, "text": "That's well above average."},
      {"id": "msr_07", "who": "marlow", "wait": 0.6, "text": "Thank you."},
-     {"id": "msr_08", "who": "lamb", "wait": 0.6, "text": "It's extra material."},
+     {"id": "msr_08", "who": "lamb", "wait": 0.6, "text": "Extra material."},
      {"id": "msr_09", "who": "tully", "wait": 0.8, "text": "I am one metre thirty."},
      {"id": "msr_10", "who": "lamb", "wait": 0.6, "text": "Shoes off, please."},
      {"id": "msr_11", "who": "tully", "wait": 0.8, "text": "These are my feet."}
@@ -367,10 +367,10 @@
    ],
    "k2": [
     [
-     {"id": "msr_12", "who": "tully", "wait": 0.6, "text": "Measure me again. I stood up straight today."},
+     {"id": "msr_12", "who": "tully", "wait": 0.6, "text": "Measure me again. I have been practising."},
      {"id": "msr_13", "who": "lamb", "wait": 1.4, "text": "One metre thirty and a half."},
      {"id": "msr_14", "who": "tully", "wait": 0.8, "text": "The big wheel wants one thirty-one."},
-     {"id": "msr_15", "who": "lamb", "wait": 1.0, "text": "Everyone's half a centimetre up since Tuesday. I've written to the people who make the tape."}
+     {"id": "msr_15", "who": "lamb", "wait": 1.0, "text": "Everyone's up half a centimetre. I've reported the tape."}
     ]
    ],
    "k3": [
@@ -383,7 +383,7 @@
    "camp": [
     [
      {"id": "msr_19", "who": "lamb", "wait": 0.6, "text": "Biscuit is forty-three centimetres. Forty-one at breakfast."},
-     {"id": "msr_20", "who": "marlow", "wait": 0.6, "text": "And the island? You'll need her height."},
+     {"id": "msr_20", "who": "marlow", "wait": 0.6, "text": "And the island?"},
      {"id": "msr_21", "who": "lamb", "wait": 0.8, "text": "I've filled that one in."},
      {"id": "msr_22", "who": "marlow", "wait": 0.6, "text": "What did you put?"},
      {"id": "msr_23", "who": "lamb", "wait": 1.2, "text": "Yes.", "do": "[with quiet dignity] Yes."}

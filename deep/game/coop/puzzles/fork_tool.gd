@@ -46,6 +46,53 @@ func setup(who: Player) -> void:
 		_hud = ForkHud.new()
 		add_child(_hud)
 		_hud.setup(self)
+		# Worked out now rather than at the first strike, which it would hold up.
+		for pitch: float in FIFTH.values():
+			tone(pitch)
+		_ready_hands()
+
+## The two forks, each a pair of hands of its own: tall and narrow, short and broad.
+func _ready_hands() -> void:
+	var hands := player.arsenal.hands
+	for kind: String in FIFTH:
+		var id := StringName("fork_" + kind)
+		if hands.models.has(id):
+			continue
+		var model := FpModel.new()
+		hands.add_child(model)
+		model.setup(&"arms")
+		model.hide()
+		hands.models[id] = model
+		var grip := BoneAttachment3D.new()
+		model.find_children("*", "Skeleton3D", true, false)[0].add_child(grip)
+		grip.bone_name = "hand_r"
+		var fork := _shape(kind)
+		grip.add_child(fork)
+		fork.transform = Transform3D(Basis.from_euler(Vector3(PI / 2, 0, 0)), Vector3(0, 0.065, 0.035))
+		model._dress(fork)
+
+func _shape(kind: String) -> Node3D:
+	var half := 0.014 if kind == "high" else 0.032
+	var long := 0.17 if kind == "high" else 0.12
+	var fork := Node3D.new()
+	var parts := [[Build.tube(0.006, 0.007, 0.1, 8), Vector3.ZERO],
+		[Build.block(Vector3(half * 2 + 0.01, 0.012, 0.01), 0.003), Vector3(0, 0.055, 0)]]
+	for side: float in [-1.0, 1.0]:
+		parts.append([Build.block(Vector3(0.01, long, 0.01), 0.002), Vector3(side * half, 0.055 + long * 0.5, 0)])
+	for part: Array in parts:
+		var m := MeshInstance3D.new()
+		m.mesh = part[0]
+		m.position = part[1]
+		m.set_surface_override_material(0, Build.paint("c8d0d4", 0.45, 0.35))
+		fork.add_child(m)
+	return fork
+
+## Hold the fork up and strike it.
+func show_strike() -> void:
+	var hands := player.arsenal.hands
+	var id := StringName("fork_" + note)
+	hands.borrow(id, 0.45)
+	hands.models[id].play(&"use", 0.45)
 
 func _before(delta: float) -> void:
 	if not is_instance_valid(player):
@@ -69,9 +116,7 @@ func strike(ear: Ear) -> void:
 	ear.ask(&"strike", slot, [note, Coop.clock()])
 	ring(note, player.global_position + Vector3.UP * 1.3, 0.0 if good else -10.0)
 	if player.controlled:
-		if Game.loadout.has_weapon(&"spanner"):
-			player.arsenal.hands.borrow(&"spanner", 0.5)
-			player.arsenal.hands.play_on(&"spanner", &"fire", 0.5)
+		show_strike()
 		# High is a light quick buzz, low a slow heavy one, so the hands can tell them apart as well.
 		Settings.rumble(0.0 if note == "high" else 0.7, 0.8 if note == "high" else 0.0, 0.18 if note == "high" else 0.4)
 	struck.emit(ear, good)

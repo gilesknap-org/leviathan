@@ -1,0 +1,75 @@
+{
+	"height": 1.91,
+	"radius": 0.28,
+	"head_bone": "head",
+	"head_objects": [
+		"kit_head",
+		"kit_hair",
+		"kit_glasses"
+	],
+	"jaw_shape": "mouth_open",
+	"eye_bones": [
+		"eye_r",
+		"eye_l"
+	],
+	"eye_height": 1.796,
+	"hand_bones": [
+		"prop_r",
+		"prop_l"
+	],
+	"mouth": [
+		0.0,
+		1.724,
+		-0.164
+	],
+	"skin_material": "kit_2",
+	"hair_material": "kit_4",
+	"notes": "Set the blend shape mouth_open (0-1) from the voice in the mixer_applied signal of the AnimationPlayer, every frame; clips never open the mouth. prop_r and prop_l lie in the grip, x from palm to back, y toward the thumb.",
+	"habit_clip": "habit",
+	"idle": {
+		"length": 8.0,
+		"loop": true
+	},
+	"talk_a": {
+		"length": 5.0,
+		"loop": true
+	},
+	"talk_b": {
+		"length": 5.4,
+		"loop": true
+	},
+	"listen": {
+		"length": 6.0,
+		"loop": true
+	},
+	"wave": {
+		"length": 2.6,
+		"loop": false
+	},
+	"startled": {
+		"length": 2.6,
+		"loop": false
+	},
+	"work": {
+		"at": "chart table",
+		"table_height": 0.92,
+		"table_edge": 0.28,
+		"length": 6.0,
+		"loop": true
+	},
+	"habit": {
+		"length": 2.4,
+		"loop": false
+	},
+	"sit": {
+		"seat_height": 0.46,
+		"seated": true,
+		"length": 8.0,
+		"loop": true
+	},
+	"walk": {
+		"speed": 1.37,
+		"length": 1.0,
+		"loop": true
+	}
+}

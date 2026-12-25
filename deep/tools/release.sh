@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# Makes the Linux and Windows builds people play, from a commit:
+#
+#   deep/tools/release.sh <git ref>      for example  deep/tools/release.sh origin/staging
+#
+# Out comes deep/build/<date>-<commit>/ with a folder and a zip for each system. The commit is checked out in a
+# worktree of its own (.claude/worktrees/release-build), so unfinished work here never gets in. The export settings,
+# the launchers and the notes for players come from this checkout. Needs the export templates of this Godot.
+set -euo pipefail
+ref=${1:?which git ref?}
+here=$(cd -- "$(dirname -- "$0")" && pwd)
+main=$(dirname "$(git -C "$here" rev-parse --path-format=absolute --git-common-dir)")
+tree="$main/.claude/worktrees/release-build"
+commit=$(git -C "$here" rev-parse --short=8 "$ref^{commit}")
+version=$(git -C "$here" show -s --format=%cd --date=format:%Y-%m-%d "$commit")-$commit
+out="$here/../build/$version"
+linux="$out/StationNine-linux"
+windows="$out/StationNine-windows"
+export LIMIT=${LIMIT:-3000}
+say() { echo "[$(date +%T)] $*"; }
+die() { echo "RELEASE FAILED: $*" >&2; exit 1; }
+
+exec 5>"$main/.claude/worktrees/release-build.lock"
+flock -n 5 || die "another release is being made"
+
+# ---- the commit, clean ----
+if [ -e "$tree/.git" ]; then
+	git -C "$tree" checkout -q --force --detach "$commit"
+	git -C "$tree" clean -fdq
+else
+	git -C "$here" worktree add -q --detach "$tree" "$commit"
+fi
+export GAME="$tree/deep/game"
+# A first import takes many minutes; this checkout's finished one saves most of it.
+if [ ! -d "$GAME/.godot" ] && [ -d "$here/../game/.godot/imported" ]; then
+	mkdir "$GAME/.godot"
+	cp -a --reflink=auto "$here/../game/.godot/imported" "$GAME/.godot/"
+fi
+cp "$here/../game/export_presets.cfg" "$GAME/"
+echo "$version" > "$GAME/build.txt"
+mkdir -p "$out"
+rm -rf "$linux" "$windows" "$out"/*.zip
+mkdir "$linux" "$windows"
+
+say "importing $version"
+"$here/run.sh" import > "$out/import.log" 2>&1 || die "import, see $out/import.log"
+
+# ---- both builds ----
+build() { # preset, file, log
+	say "building for $1"
+	"$here/run.sh" export "$1" "$2" > "$3" 2>&1 || die "$1 export, see $3"
+	[ -s "$2" ] && [ -s "${2%.*}.pck" ] || die "$1 export wrote nothing, see $3"
+	grep -q "Storing File: .*core/script.json" "$3" || die "$1: script.json was left out"
+	if grep -E "Storing File: res://(tests/|levels/[^/]*/test/|world/build/)|Storing File: .*\.(py|pem|key|env)\b" "$3"; then
+		die "$1: something that is not for players was packed"
+	fi
+	if LC_ALL=C grep -aqE "$HOME|/home/[a-z]+/|PRIVATE KEY" "${2%.*}.pck"; then
+		die "$1: a private path or key is in the pack"
+	fi
+}
+build Linux "$linux/StationNine.x86_64" "$out/linux.log"
+build Windows "$windows/Station Nine.exe" "$out/windows.log"
+cp "$here"/release/linux/* "$linux/"
+cp "$here/../docs/PLAYER_GUIDE.md" "$linux/PLAYER GUIDE.txt"
+sed 's/$/\r/' "$here/release/windows/READ ME FIRST.txt" > "$windows/READ ME FIRST.txt"
+sed 's/$/\r/' "$here/../docs/PLAYER_GUIDE.md" > "$windows/PLAYER GUIDE.txt"
+echo "$version" | tee "$linux/version.txt" > "$windows/version.txt"
+
+# ---- does it start? In a home of its own, so no save or setting is touched ----
+say "starting the Linux build"
+home=$(mktemp -d)
+trap 'rm -rf "$home"' EXIT
+XDG_DATA_HOME="$home" "$here/run.sh" exported "$linux/play.sh" --verbose --quit-after 600 > "$out/boot.log" 2>&1 ||
+	die "the Linux build did not run, see $out/boot.log"
+grep -q "res://ui/title.tscn" "$out/boot.log" || die "the title screen never loaded, see $out/boot.log"
+# Being stopped in the middle of the music leaves that music behind, which is harmless.
+if grep -E "^(SCRIPT |USER )?ERROR" "$out/boot.log" | grep -v "resources still in use at exit"; then die "errors at the start, see $out/boot.log"; fi
+# The notes for players say the log is here.
+[ -s "$home/godot/app_userdata/Station Nine/logs/godot.log" ] || die "the log is not where READ ME FIRST.txt says"
+
+say "zipping"
+(cd "$out" && zip -qr "StationNine-$version-linux.zip" StationNine-linux) & one=$!
+(cd "$out" && zip -qr "StationNine-$version-windows.zip" StationNine-windows) & two=$!
+wait $one && wait $two || die "zip"
+say "done: $(cd "$out" && pwd). The Windows build has not been run."
+du -sh "$linux" "$windows" "$out"/*.zip

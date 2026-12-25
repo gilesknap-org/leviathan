@@ -50,7 +50,14 @@ func film(args: PackedStringArray) -> void:
 	var before := [player.global_position, Game.flags.duplicate()]
 	_clock = 0.0
 	if opt.has("call"):
-		level.call(StringName(opt.call))
+		# call=_power, or call=_finale/reveal for something the level holds
+		var owner_: Object = level.get(opt.call.get_slice("/", 0)) if "/" in opt.call else level
+		var method := StringName(opt.call.get_slice("/", opt.call.get_slice_count("/") - 1))
+		if "_player" in owner_ and not owner_._player:
+			owner_._player = player
+		var blanks := []
+		blanks.resize(owner_.get_method_argument_count(method))
+		owner_.callv(method, blanks)
 	else:
 		Story.cutscene(id)
 	Story.cutscene_finished.connect(func(_i: StringName) -> void: ended[0] = true)
@@ -62,13 +69,16 @@ func film(args: PackedStringArray) -> void:
 		if opt.has("skip") and _clock >= float(opt.skip):
 			Input.action_press(&"interact")
 		seen = _watch(id, seen)
+		# Nothing is drawn except in the second before a picture: light and mist need that to settle.
+		RenderingServer.render_loop_enabled = shot < times.size() and times[shot] - _clock < 0.7
 		if shot < times.size() and _clock >= times[shot]:
 			await _snap(opt.out, shot)
 			shot += 1
 	Input.action_release(&"interact")
+	RenderingServer.render_loop_enabled = true
 	print("  %6.2f  handed back at %s, facing %.0f, controlled %s, weapon %s; was at %s" % [_clock, player.global_position.snapped(Vector3.ONE * 0.1),
 		rad_to_deg(player.view.yaw), player.controlled, Game.loadout.current, (before[0] as Vector3).snapped(Vector3.ONE * 0.1)])
-	print("  flags set: %s" % [Game.flags.keys().filter(func(f: Variant) -> bool: return not before[1].has(f))])
+	print("  flags set: %s" % [Game.flags.keys().filter(func(f: Variant) -> bool: return Game.flags[f] != before[1].get(f))])
 	for i in 45:
 		await get_tree().process_frame
 	await _snap(opt.out, shot)

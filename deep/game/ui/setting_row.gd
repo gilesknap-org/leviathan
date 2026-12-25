@@ -17,6 +17,7 @@ var step := 0.05
 var format := Callable()
 
 var _drag := false
+var _tilt := 0
 var _face := Look.font(&"Regular")
 var _strong := Look.font(&"SemiBold")
 
@@ -67,6 +68,15 @@ func _nudge(way: int) -> void:
 		_put(snappedf(clampf(Settings.num(key) + way * step, low, high), step))
 
 func _gui_input(event: InputEvent) -> void:
+	# A stick reports every small movement as a press; each flick counts once.
+	if event is InputEventJoypadMotion:
+		var way := -1 if event.is_action_pressed(&"ui_left", true) else (1 if event.is_action_pressed(&"ui_right", true) else 0)
+		if (event.is_action(&"ui_left") or event.is_action(&"ui_right")) and way != _tilt:
+			_tilt = way
+			if way:
+				_nudge(way)
+			accept_event()
+		return
 	if event.is_action_pressed(&"ui_left", true):
 		_nudge(-1)
 		accept_event()

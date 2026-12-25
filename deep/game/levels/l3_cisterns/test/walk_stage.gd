@@ -20,6 +20,7 @@ const PARTS := {
 	ribs = [["at", Vector3(-13.5, 17.9, -28), 90], ["nav", Vector3(-28.6, 24.4, 4), 30], ["nav", Vector3(-9, 33.2, 28.4), 30], ["nav", Vector3(21, 33.4, 27), 30]],
 	camp = [["at", Vector3(0, 17.9, -33), 0], ["nav", Vector3(2.5, 17.9, -45), 15]],
 	poolout = [["at", Vector3(5, 15.2, -26), 0], ["nav", Vector3(13, 17.8, -30.5), 14], ["at", Vector3(-3, 31.2, 22), 0], ["nav", Vector3(8, 33.2, 22), 14]],
+	corner = [["at", Vector3(12.5, 15.2, -29.8), 0], ["tide", "low"], ["nav", Vector3(0, 17.8, -34), 12], ["at", Vector3(12.5, 15.2, -29.8), 0], ["tide", "high"], ["nav", Vector3(0, 17.8, -34), 12], ["at", Vector3(26.3, 22, 104.8), 0], ["nav", Vector3(3, 23.2, 90), 25]],
 	drain = [["at", Vector3(0, 33.3, 28), 0], ["tide", "low"], ["go", Vector3(-3, 31.5, 23), 8], ["go", Vector3(-7, 30.4, 24), 8, "dive"], ["go", Vector3(-7, 26.4, 24), 8, "dive"], ["go", Vector3(-4, 26.4, 28.5), 8, "dive"], ["go", Vector3(1.4, 27.1, 33), 8], ["nav", Vector3(-12.6, 29.1, 11.0), 14], ["go", Vector3(-13.9, 27, 7.8), 5], ["nav", Vector3(-24, 27.2, 14), 12]],
 	lowdoor = [["at", Vector3(0, .4, 6), 180], ["tide", "low"], ["nav", Vector3(21, 2.5, 37), 15]],
 	lab = [["at", Vector3(20, 33.6, 27), 180], ["nav", Vector3(23, 33.4, 19), 14], ["cards"], ["wait", 6.0], ["nav", Vector3(29.0, 33.4, 32.2), 15], ["scene", 60.0], ["wait", 1.0], ["pos"], ["use", "Fork"], ["wait", 1.0], ["use", "Strike"], ["wait", 15.0], ["nav", Vector3(8, 23.2, 84), 40]],

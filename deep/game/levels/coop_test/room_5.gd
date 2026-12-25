@@ -16,9 +16,9 @@ func _build() -> void:
 	lift.other = Vector3(-6, 0, 0)
 	lift.rise = DECK
 	add_child(lift)
-	chute = _lever("Chute", "Open the chute", Vector3(-5.2, 1.2, -5.0))
+	chute = _lever("Chute", "to open the chute", Vector3(-5.2, 1.2, -5.0))
 	chute.used.connect(func(p: Player) -> void: lift.ask(&"dump", Pair.slot_of(p)))
-	chain = _lever("Chain", "Pull the hopper chain", Vector3(-11.6, 1.3, -4.0))
+	chain = _lever("Chain", "to pull the hopper chain", Vector3(-11.6, 1.3, -4.0))
 	chain.used.connect(func(p: Player) -> void: lift.ask(&"fill", Pair.slot_of(p)))
 	for x: float in [-9.0, -2.0, 4.0]:
 		lamp(Vector3(x, 9, -4), 13.0, 1.8)

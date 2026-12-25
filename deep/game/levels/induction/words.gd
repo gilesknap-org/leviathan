@@ -23,15 +23,15 @@ const SAID := {
 
 ## Controls, shown once each when they first matter.
 const COACH := {
-	door = "Take one handle each and hold {interact}.",
-	clip = "Look at your partner. Tap {grapple} to clip the Line between you.",
-	brace = "Tap {crouch} to plant your feet and hold the Line.",
-	reel = "Feet planted, push forward to let the Line out and pull back to haul it in.",
+	door = "Take a handle each and both hold {interact}.",
+	clip = "Look at your partner and tap {grapple} to clip on.",
+	brace = "Press {crouch} on the ground to brace.",
+	reel = "Braced, pull back to haul in and push forward to let out.",
 	hang = "Lean to swing. Hold {grapple} to climb, {crouch} to slip down.",
-	ring = "Tap {grapple} to clip the Line to the ring.",
-	unclip = "To unclip, look away and tap {grapple}.",
-	fork = "Press {melee} to strike your fork.",
-	trade = "Stand close, face each other and both hold {interact} to trade forks.",
+	ring = "Aim at a ring and tap {grapple} to clip on.",
+	unclip = "Aim clear and tap {grapple} to unclip.",
+	fork = "Aim at a frill and press {melee} to strike your fork.",
+	trade = "Face each other and both hold {interact} to swap forks.",
 }
 
 

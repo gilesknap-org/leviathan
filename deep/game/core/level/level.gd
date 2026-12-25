@@ -45,6 +45,7 @@ func _ready() -> void:
 	_spawn_player()
 	hud = Hud.new()
 	add_child(hud)
+	Story.prepare(self)
 	Game.level_started.emit(self)
 	_begin.call_deferred()
 

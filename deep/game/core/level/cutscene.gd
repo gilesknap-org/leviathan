@@ -46,6 +46,14 @@ func begin(camera: Camera3D) -> void:
 	set_process(true)
 	started.emit()
 
+## Silence before a line, in seconds.
+func pause_before(entry: Dictionary) -> float:
+	return float(entry.get("wait", 0.4))
+
+## How black the picture is, 0 to 1.
+func darkness() -> float:
+	return 0.0
+
 func _plan() -> void:
 	_shots.clear()
 	var markers := get_children().filter(func(n: Node) -> bool: return n is Marker3D)

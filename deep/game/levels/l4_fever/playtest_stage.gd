@@ -220,9 +220,9 @@ class Walker extends Bot:
 			var result := NavigationPathQueryResult3D.new()
 			NavigationServer3D.query_path(query, result)
 			_path = result.path
-		while _path.size() > 1 and _path[0].distance_to(player.global_position) < 0.7:
+		while _path.size() > 1 and ((_path[0] - player.global_position) * Vector3(1, 0, 1)).length() < 0.6 and absf(_path[0].y - player.global_position.y) < 1.6:
 			_path.remove_at(0)
-		return (_path[0] - player.global_position) * Vector3(1, 0, 1) if _path else Vector3.ZERO
+		return ((_path[0] - player.global_position) * Vector3(1, 0, 1)).normalized() if _path else Vector3.ZERO
 
 var bot: Walker
 var clock := 0.0
@@ -300,6 +300,10 @@ func _go(id: String, to: Vector3, limit: float) -> void:
 		if Story.in_cutscene:
 			continue
 		time += delta * (0.35 if Game.in_combat() else 1.0)       # a fight takes the time it takes
+		if id != "third petal" and to.x < -45.0 and to.y > 18.3 and p.global_position.y < 17.0 and p.motor.on_ground and not Game.in_combat():
+			print("       %5.0f s fell off the petals, up again" % clock)
+			await _go(id, to, limit)
+			return
 		var left := p.global_position.distance_to(to)
 		if left < 2.4 and time > limit:
 			print("       %5.0f s waited in vain: %s" % [clock, _who()])
@@ -315,6 +319,10 @@ func _go(id: String, to: Vector3, limit: float) -> void:
 		if stuck > 3.0 and fmod(stuck, 1.5) < delta:
 			bot.tap("jump")
 		if stuck > 9.0 or time > limit:
+			var push := KinematicCollision3D.new()
+			for way in [bot._way().normalized() * 0.4]:
+				if p.test_move(p.global_transform.translated(Vector3.UP * 0.1), way, push):
+					print("       against %s, %s" % [level.get_path_to(push.get_collider()), push.get_normal().snapped(Vector3.ONE * 0.1)])
 			moved += 1
 			print("MOVED  %5.0f s from %s, %.1f m short of %s%s" % [clock, p.global_position.snapped(Vector3.ONE * 0.1), left, id, ", in combat: %s" % [_foes()] if Game.in_combat() else ""])
 			for e: Enemy in get_tree().get_nodes_in_group(&"enemy"):
@@ -353,6 +361,8 @@ func _do(r: Array) -> void:
 		if level.finished if what == "finished" else bool(Game.flag(StringName(what))):
 			return
 		time += 1.0 / Engine.physics_ticks_per_second
+		if fmod(time, 40.0) < 0.02:
+			_supply()                            # what lies about the hall
 		await _tick()
 	print("NEVER  %s after %.0f s, foes %s" % [what, time, _who()])
 	if what != "finished":
@@ -494,10 +504,12 @@ func _burn(node: FeverNode, stand: Vector3) -> void:
 		p.view.set_facing(atan2(-d.x, -d.z), atan2(d.y, Vector2(d.x, d.z).length()))
 		key("use", true)
 		key("forward", p.global_position.distance_to(use.global_position) > 2.6)
+		if fmod(time, 1.5) < 0.02 and time > 1.0 and p.global_position.distance_to(use.global_position) > 3.4:
+			tap("jump")
 		await _tick()
 	release()
 	bot.active = true
-	print("BURNT  %5.0f s %s %s" % [clock, node.name, Game.flag(node.flag)])
+	print("BURNT  %5.0f s %s %s" % [clock, node.name, "by hand" if Game.flag(node.flag) else "NOT, stood %.1f m off, open %s, sees %s" % [p.global_position.distance_to(node.global_position), node.is_open, p.interact.target if "interact" in p else ""]])
 	if not Game.flag(node.flag):
 		moved += 1
 		node.burn()

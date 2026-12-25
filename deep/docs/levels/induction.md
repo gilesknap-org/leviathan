@@ -54,19 +54,19 @@ Caption `LOUDSPEAKER`. No voice recorded yet: a file `audio/voice/ind_<id>.ogg` 
 
 ### How the controls work
 
-Shown low on the screen, once each, to the player it matters to. Buttons in braces are drawn. They say what a button does, never what to do in the room.
+Shown low on the screen, once each, to the player it matters to. Buttons in braces are drawn. They say what a button does, never what to do in the room. Worded after Astra's page of two-player tools.
 
 | id | When | Text |
 | --- | --- | --- |
-| `door` | first at a two-handled door | Take one handle each and hold {interact}. |
-| `clip` | has a Line | Look at your partner. Tap {grapple} to clip the Line between you. |
-| `brace` | the Line is on | Tap {crouch} to plant your feet and hold the Line. |
-| `reel` | feet planted | Feet planted, push forward to let the Line out and pull back to haul it in. |
+| `door` | first at a two-handled door | Take a handle each and both hold {interact}. |
+| `clip` | has a Line | Look at your partner and tap {grapple} to clip on. |
+| `brace` | the Line is on | Press {crouch} on the ground to brace. |
+| `reel` | feet planted | Braced, pull back to haul in and push forward to let out. |
 | `hang` | first hanging | Lean to swing. Hold {grapple} to climb, {crouch} to slip down. |
-| `ring` | first looking at a ring | Tap {grapple} to clip the Line to the ring. |
-| `unclip` | on the Line a long while, doing nothing with it | To unclip, look away and tap {grapple}. |
-| `fork` | first looking at a frill with a fork | Press {melee} to strike your fork. |
-| `trade` | has the wrong fork, half way through room 8 | Stand close, face each other and both hold {interact} to trade forks. |
+| `ring` | first looking at a ring | Aim at a ring and tap {grapple} to clip on. |
+| `unclip` | on the Line a long while, doing nothing with it | Aim clear and tap {grapple} to unclip. |
+| `fork` | first looking at a frill with a fork | Aim at a frill and press {melee} to strike your fork. |
+| `trade` | has the wrong fork, half way through room 8 | Face each other and both hold {interact} to swap forks. |
 
 ### Titles, objective, switches
 

@@ -23,7 +23,7 @@ func setup(weapon: StringName, on_show := false) -> void:
 	if players:
 		player = players[0]
 		player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
-		for clip: StringName in [&"idle", &"sprint", &"fire_loop"]:
+		for clip: StringName in [&"idle", &"sprint", &"fire_hold"]:
 			_loop(clip)
 		if player.has_animation(&"idle"):
 			player.play(&"idle")

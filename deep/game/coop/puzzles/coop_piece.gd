@@ -84,7 +84,7 @@ func _drop_lost() -> void:
 
 func ask(action: StringName, slot: int, arg: Variant = null) -> void:
 	if Coop.guest:
-		Coop.ask(self, action, arg, action == &"grip" and arg[2] != Vector2.ZERO)
+		Coop.ask(self, action, arg)
 	else:
 		_hear(action, slot, arg)
 

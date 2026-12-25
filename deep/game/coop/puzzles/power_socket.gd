@@ -11,15 +11,33 @@ signal pulled
 
 ## Slot of whoever is in it, or -1.
 var user := -1
-var _use := Interactable.new()
+var _use := Plug.new(self)
 var _lamp: StandardMaterial3D
 var _needle: Node3D
 var _was := -1
 
+## Only whoever is plugged in is offered the way out.
+class Plug extends Interactable:
+	var socket: PowerSocket
+	func _init(of: PowerSocket) -> void:
+		socket = of
+	func prompt(player: Player) -> String:
+		if socket.user < 0:
+			verb = "Plug in"
+		elif socket.user == Pair.slot_of(player):
+			verb = "Unplug"
+		else:
+			return "Socket in use"
+		return super(player)
+	func use(player: Player) -> void:
+		if socket.user >= 0 and socket.user != Pair.slot_of(player):
+			Sfx.play(&"ui_deny", use_point())
+		else:
+			super(player)
+
 func _ready() -> void:
 	super()
 	add_to_group(&"power_socket")
-	_use.verb = "Plug in"
 	_use.name = "Use"
 	_use.position.z = 0.12
 	_use.used.connect(_on_used)
@@ -85,7 +103,6 @@ func follow(delta: float) -> void:
 		var who := Pair.by_slot(user)
 		if who is Player and Pair.is_local(who) and who.motor.pressed(&"jump"):
 			ask(&"pull", user)
-	_use.verb = "Unplug" if user >= 0 else "Plug in"
 	var flowing := user >= 0 and is_instance_valid(line) and line.energised() != ""
 	var broken := user >= 0 and is_instance_valid(line) and line.tripped > 0.0
 	var glow := 0.0 if not is_live() else (0.25 if broken else (4.0 if flowing else 1.4))

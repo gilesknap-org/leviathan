@@ -1,12 +1,14 @@
 class_name CutscenePlayer extends CanvasLayer
 # Runs a cutscene: letterbox, camera along a Cutscene node's shots, lines, hold to skip.
-# Without a Cutscene node in the level the words play over the player's own view.
+# A scene directed in code (res://cutscenes/<id>.gd, see Staging) comes before one placed in the level;
+# with neither, the words play over the player's own view.
 
 const BAR := 0.105
 const SKIP_TIME := 0.9
 
 var _top := ColorRect.new()
 var _bottom := ColorRect.new()
+var _black := ColorRect.new()
 var _hint := PromptLabel.new()
 var _ring: ColorRect
 var _camera := Camera3D.new()
@@ -17,6 +19,7 @@ var _scene: Cutscene
 var _bars := 0.0
 var _elapsed := 0.0
 var _current := &""
+var _ready_scenes: Array[Resource] = []
 
 signal _ended
 
@@ -26,10 +29,12 @@ func _exit_tree() -> void:
 
 func _init() -> void:
 	layer = 50
-	for bar: ColorRect in [_top, _bottom]:
+	for bar: ColorRect in [_black, _top, _bottom]:
 		bar.color = Color.BLACK
 		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(bar)
+	_black.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_black.color.a = 0.0
 	_camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_camera.top_level = true
 
@@ -56,7 +61,9 @@ func _process(delta: float) -> void:
 	_hint.modulate.a = move_toward(_hint.modulate.a, 1.0 if _running and _hint_for > 0.0 else 0.0, delta * 4.0)
 	if not _running:
 		_ring.size.x = 0.0
+		_black.color.a = move_toward(_black.color.a, 0.0, delta * 1.6)
 		return
+	_black.color.a = _scene.darkness() if _scene else 0.0
 	_elapsed += delta
 	_hint.set_text(Coop.skip_hint(), 20)
 	if Coop.partner_skips():
@@ -104,6 +111,17 @@ func abort() -> void:
 	if _running:
 		_finish()
 
+## Read the scenes of a level ahead of time, so that none of them starts with a stall.
+func prepare(level: Level) -> void:
+	_ready_scenes.clear()
+	var ids: Array[StringName] = [level.intro_cutscene, level.outro_cutscene]
+	for node: Cutscene in get_tree().get_nodes_in_group(&"cutscene"):
+		ids.append(node.id)
+	for id in ids:
+		var path := "res://cutscenes/%s.gd" % id
+		if id and ResourceLoader.exists(path):
+			_ready_scenes.append(load(path))
+
 func _finish() -> void:
 	_running = false
 	_ended.emit()
@@ -111,7 +129,7 @@ func _finish() -> void:
 func _speak(id: StringName, lines: Array, at_least: float) -> void:
 	_elapsed = 0.0
 	for entry: Dictionary in lines:
-		await get_tree().create_timer(float(entry.get("wait", 0.4)), false).timeout
+		await get_tree().create_timer(_scene.pause_before(entry) if _scene else float(entry.get("wait", 0.4)), false).timeout
 		if not _mine(id):
 			return
 		if _scene:
@@ -129,9 +147,26 @@ func _mine(id: StringName) -> bool:
 
 func _find(id: StringName) -> Cutscene:
 	_current = id
+	var placed: Cutscene
 	for node: Cutscene in get_tree().get_nodes_in_group(&"cutscene"):
 		if node.id == id:
-			return node
+			placed = node
+	var directed := "res://cutscenes/%s.gd" % id
+	if ResourceLoader.exists(directed) and is_instance_valid(Game.level):
+		var staged: Staging = (load(directed) as GDScript).new()
+		staged.id = id
+		staged.name = String(id).to_pascal_case()
+		staged.temporary = true
+		if placed:
+			# The level goes on listening to its own node.
+			staged.flag_after = placed.flag_after
+			staged.started.connect(placed.started.emit)
+			staged.line_spoken.connect(placed.line_spoken.emit)
+			staged.finished.connect(placed.finished.emit)
+		Game.level.add_child(staged)
+		return staged
+	if placed:
+		return placed
 	var path := "res://cutscenes/%s.tscn" % id
 	if ResourceLoader.exists(path) and is_instance_valid(Game.level):
 		var made := (load(path) as PackedScene).instantiate() as Cutscene

@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://levels/garden/paper.gdshader" id="1_wtsp6"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="2_4hx60"]
+[ext_resource type="Texture2D" path="res://levels/l4_fever/textures/veins.webp" id="3_rpwu6"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_wtsp6")
+shader_parameter/rings = null
+shader_parameter/walkers = null
+shader_parameter/wounds = null
+shader_parameter/mended = null
+shader_parameter/veins = ExtResource("3_rpwu6")
+shader_parameter/noise = ExtResource("2_4hx60")
+shader_parameter/open = null

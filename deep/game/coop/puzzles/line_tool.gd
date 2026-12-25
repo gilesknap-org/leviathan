@@ -73,6 +73,14 @@ func setup(who: Player) -> void:
 		var hud := LineHud.new()
 		add_child(hud)
 		hud.setup(self)
+		_ready_hands()
+
+## The launcher is in your hands when you clip on, whether you carry one or not. Left to load at that moment it would hold
+## the whole game up for a second.
+func _ready_hands() -> void:
+	for sound: StringName in [&"grapple_fire", &"grapple_hit", &"grapple_reel", &"grapple_return"]:
+		Sfx.variants(sound)
+	player.arsenal.hands._model(&"grapple")
 
 static func of(who: Node) -> LineTool:
 	return who.get_node_or_null(^"LineTool") as LineTool

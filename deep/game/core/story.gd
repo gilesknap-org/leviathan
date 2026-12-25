@@ -143,6 +143,10 @@ func cutscene(id: StringName) -> void:
 func end_cutscene() -> void:
 	_player.abort()
 
+## See CutscenePlayer.prepare.
+func prepare(level: Level) -> void:
+	_player.prepare(level)
+
 ## Say one line and wait for it to finish.
 func say_line(entry: Dictionary) -> void:
 	await _say(StringName(entry.get("id", "")), entry)
@@ -151,7 +155,9 @@ func say_line(entry: Dictionary) -> void:
 func stop() -> void:
 	_token += 1
 	_speaking = false
-	_recording = &""
+	if _recording:
+		_recording = &""
+		Music.duck(false)
 	_pending = &""
 	_voice.stop()
 	_captions.clear()

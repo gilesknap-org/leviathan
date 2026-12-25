@@ -50,6 +50,7 @@ func _play(box: VBoxContainer) -> void:
 	back()
 
 func back() -> void:
-	if not _done:
+	# Refused while the credits are still fading in, so it can be asked again.
+	if not _done and not Game.is_busy():
 		_done = true
 		Game.to_title()

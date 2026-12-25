@@ -6,6 +6,9 @@ var pilot := Pilot.new()
 var far: Node
 var _seen := 0
 var _done := 0
+var _last_frame := 0
+## The longest this machine has stood still since play began, in ms.
+static var froze := 0
 
 func _ready() -> void:
 	pilot.setup((Game.level as Level).player)
@@ -57,6 +60,14 @@ func _name(n: Node) -> String:
 	if not is_instance_valid(n):
 		return ""
 	return "me" if n is Player else CoopWorld.path_of(n)
+
+func _process(_delta: float) -> void:
+	var now := Time.get_ticks_msec()
+	if _last_frame:
+		froze = maxi(froze, now - _last_frame)
+		if now - _last_frame > 250:
+			print("      stood still %d ms, at %s" % [now - _last_frame, pilot.player.global_position])
+	_last_frame = now
 
 func _physics_process(_delta: float) -> void:
 	if not Coop.guest or Engine.get_physics_frames() % 2:

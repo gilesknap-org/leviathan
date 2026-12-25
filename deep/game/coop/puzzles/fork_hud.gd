@@ -31,8 +31,10 @@ func _draw_all() -> void:
 			var left: float = maxf(ear.left.high, ear.left.low)
 			if left > 0.0:
 				_face.draw_arc(at, 52 * s, -PI * 0.5, -PI * 0.5 + TAU * clampf(left / ear.holds, 0.0, 1.0), 40, Look.BONE, 3 * s, true)
-	# Which fork is in the belt.
-	_mark(Vector2(_face.size.x * 0.5 - 178 * s, _face.size.y * 0.5), 12 * s, tool.note, Color(Look.BONE, 0.45), 2 * s)
+	# Which fork is in the belt: on the right, as the line's gauge is on the left.
+	var mine := Vector2(_face.size.x * 0.5 + 160 * s, _face.size.y * 0.5)
+	_face.draw_circle(mine, 32 * s, Color(Look.INK, 0.45), true, -1.0, true)
+	_mark(mine, 17 * s, tool.note, Color(Look.BONE, 0.85), 2.5 * s)
 
 func _mark(at: Vector2, r: float, note: String, ink: Color, w: float) -> void:
 	var half := Vector2(r * 0.45, r) if note == "high" else Vector2(r * 1.15, r * 0.5)

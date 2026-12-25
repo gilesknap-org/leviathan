@@ -136,7 +136,8 @@ func brace(p: Pilot, on := true) -> void:
 	if tool(p).braced != on:
 		p.tap(&"crouch")
 		await until(func() -> bool: return tool(p).braced == on, 1.0 + lag / 20.0)
-	check(tool(p).braced == on, "%s brace %s failed" % [p.player.name, on])
+	check(tool(p).braced == on, "%s brace %s failed at %s: ends %s, bends %d, line %.2f used %.2f, grips %s, partner %s" % [p.player.name, on, at(p), level.line.ends,
+		level.line.path.bends.size(), level.line.length, level.line.used, level.line.grips, at(a if p == b else b)])
 
 ## Swing along `way` (world) until `when`, then leap.
 func swing(p: Pilot, way: Vector3, when: Callable, most := 20.0, helper: Pilot = null, shortest := 5.0, longest := 9.0) -> bool:
@@ -572,7 +573,9 @@ func _push(rider: Pilot, pusher: Pilot, off: Vector3, way: Vector3, landed: Call
 ## Ride until this height, then step off to `ledge`.
 func _step_off(p: Pilot, up: float, ledge: Vector3, most := 16.0) -> bool:
 	var ok := await until(func() -> bool: return at(p).y > up, most)
-	if not check(ok, "%s was only lifted to %s" % [p.player.name, at(p)]):
+	var o := b if p == a else a
+	if not check(ok, "%s was only lifted to %s: up %s, health %.0f, floor %s, line %s; partner at %s, up %s; held %s, q %.1f" % [p.player.name, at(p), Pair.is_up(p.player),
+			p.player.health, p.player.is_on_floor(), level.line.ends, at(o), Pair.is_up(o.player), room.locks._held, room.locks.q]):
 		return false
 	p.goal = room.to_global(ledge)
 	p.look = Vector3.INF
@@ -693,7 +696,7 @@ func play_9() -> bool:
 	await go(high, [Vector3(0, 0, -4.6), Vector3(0, 0, -6.4)])
 	await go(low, [Vector3(-4, 0, -2.5), Vector3(-15, 0, -2.5), Vector3(-15, 0, -10)])
 	await strike(low, room.near)
-	if not await _walk_run(high):
+	if not await _walk_run(high, low, room.near):
 		return false
 	await go(high, [Vector3(0, 0, -29.5), Vector3(4, 0, -31.4)])
 	low.rest()
@@ -718,18 +721,36 @@ func play_9() -> bool:
 		high.tap(&"melee")
 		await ticks(3)
 	note("low at the first valve %.1f s after striking; openings %s" % [began, v.waves])
-	return await _walk_run(low)
+	return await _walk_run(low, high, room.far)
 
-func _walk_run(p: Pilot) -> bool:
+## The one left behind sings again whenever the walker has been left standing in a pocket.
+func _walk_run(p: Pilot, caller: Pilot, e: Ear) -> bool:
 	var v: ValveRun = room.run
 	for i in v.valves:
 		var z := v.position.z + v.z_of(i)
 		p.goal = room.to_global(Vector3(0, 0, z + 1.0))
 		await until(p.there, 4.0)
-		if not check(await until(func() -> bool: return v._wide[i] > 0.75, 4.0), "%s waits for ever at valve %d; openings %s" % [p.player.name, i + 1, v.waves]):
+		var open := func() -> bool: return v._wide[i] > 0.75
+		for again in 3:
+			if await until(open, 3.0):
+				break
+			note("%s missed it at valve %d; once more" % [p.player.name, i + 1])
+			await strike(caller, e)
+		if not check(await until(open, 6.0), "%s waits for ever at valve %d; openings %s" % [p.player.name, i + 1, v.waves]):
 			return false
-		p.goal = room.to_global(Vector3(0, 0, z - 1.4))
-		if not check(await until(p.there, 2.0), "%s did not get through valve %d" % [p.player.name, i + 1]):
+		var through := false
+		for again in 3:
+			p.goal = room.to_global(Vector3(0, 0, z - 1.4))
+			through = await until(p.there, 2.0)
+			if through:
+				break
+			# Went for one that was closing: back a step, and ask for another.
+			note("%s was too late for valve %d; once more" % [p.player.name, i + 1])
+			p.goal = room.to_global(Vector3(0, 0, z + 1.0))
+			await until(p.there, 2.0)
+			await strike(caller, e)
+			await until(open, 9.0)
+		if not check(through, "%s did not get through valve %d" % [p.player.name, i + 1]):
 			return false
 	p.goal = Vector3.INF
 	return true

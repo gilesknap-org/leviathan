@@ -23,7 +23,7 @@ func _ready() -> void:
 	if crank_side:
 		var crank := Handle.new()
 		crank.name = "Crank"
-		crank.verb = "crank up"
+		crank.verb = "to raise the shutter"
 		crank.position = Vector3(-size.x * 0.5 + 0.3, -0.2, 0.35 * crank_side)
 		add_child(crank)
 		Build.part(crank, Build.tube(0.16, 0.16, 0.05), Build.paint("8f9599", 0.9, 0.35), Vector3.ZERO, Vector3(90, 0, 0))

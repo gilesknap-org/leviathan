@@ -1,7 +1,7 @@
 extends "res://levels/coop_test/room.gd"
 # The Lock-keepers: a ladder climbed by two people a rung at a time. Nobody can raise themselves.
 
-const B1 := 4.2
+const B1 := 4.6
 const A1 := 6.0
 const OUT := 9.4
 var locks: Sluice
@@ -19,6 +19,9 @@ func _build() -> void:
 	for x: float in [-6.0, -1.4, 0.8, 5.6]:
 		slab(Vector3(x, -10, -5.9), Vector3(x + (0.4 if absf(x) > 2 else 0.6), 13, -10.1))
 	slab(Vector3(-0.8, -10, -5.9), Vector3(0.8, 13, -6.3))
+	# A plate above head height, or somebody alone could wait for the other raft to sink to where they can climb it.
+	for x: float in [-3.5, 3.5]:
+		slab(Vector3(x - 2.1, 2.1, -5.9), Vector3(x + 2.1, 4.8, -5.7))
 	locks = Sluice.new()
 	locks.name = "Locks"
 	locks.lock_a = Vector3(-3.5, -0.6, -8)

@@ -81,7 +81,8 @@ func run() -> Array[String]:
 	var old := SaveFile.path
 	SaveFile.path = "user://test_flow.json"
 	SaveFile.erase()
-	Game.level_paths = {&"l1_station": "res://tests/example_level.tscn", &"l2_workings": "res://tests/example_level.tscn"}
+	# What lies between them is left out here; test_order.gd covers it.
+	Game.level_paths = {&"l1_station": "res://tests/example_level.tscn", &"kettle": "", &"heights": "", &"l2_workings": "res://tests/example_level.tscn"}
 	Game.new_game(Tuning.STANDARD)
 	await settle()
 	# The example scene carries its own id; stand in for the real ones.

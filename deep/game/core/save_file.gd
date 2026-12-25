@@ -8,8 +8,8 @@ static var path := "user://save.json"
 static var condition := &"none"
 
 const DEFAULTS := {
-	version = VERSION, difficulty = 1, level = "", checkpoint = "", flags = {}, loadout = {},
-	level_states = {}, level_starts = {}, reached = [], completed = {}, stats = {}, journal = [], seconds = 0.0,
+	version = VERSION, difficulty = 1, level = "", step = 0, away = {}, checkpoint = "", flags = {}, loadout = {},
+	level_states = {}, level_starts = {}, reached = [], completed = {}, stats = {}, journal = [], measured = {}, seconds = 0.0,
 }
 
 static func exists() -> bool:

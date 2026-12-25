@@ -334,7 +334,8 @@ func _alone_7() -> void:
 	await _frames(6.0)
 	p.a.rest()
 	p.a.run_to = true
-	await p.go(p.a, [Vector3(0, 0, -4), Vector3(3.5, 0, -4.5), Vector3(3.5, 0, -8)], 6.0, true)
+	await p.go(p.a, [Vector3(0, 0, -4), Vector3(3.5, 0, -4.5)], 6.0, true)
+	# The raft was left high and is a wall for now; push and jump at it until it can be boarded.
 	p.a.goal = p.room.to_global(Vector3(3.5, 0, -11))
 	p.a.hold(&"jump")
 	var top := -9.0

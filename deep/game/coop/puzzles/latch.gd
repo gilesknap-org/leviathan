@@ -3,7 +3,7 @@ class_name Latch extends CoopPiece
 
 signal thrown
 
-@export var verb := "Throw latch"
+@export var verb := "to flip the latch"
 @export var hold_time := 0.4
 @export var extra_reach := 0.4
 

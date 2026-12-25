@@ -100,8 +100,14 @@ func _on_haul(_who: Player) -> void:
 	if done >= HEAVES:
 		TopsideSound.once("horn", _hull, 4.0, 40.0)
 		Game.set_flag(&"topside_nellie")
+		_tell("The Nellie is afloat")
 	else:
-		Game.set_objective("Haul again when the water comes up (%d of %d)" % [done, HEAVES])
+		_tell("She moved. Haul again when the water rises (%d of %d)" % [done, HEAVES])
+
+## Off to one side: getting the boat off is nobody's orders, and must not hide what is.
+func _tell(text: String) -> void:
+	if is_instance_valid(Game.level) and Game.level.hud:
+		Game.level.hud.notice(text)
 
 func _place(share: float) -> void:
 	var up := smoothstep(0.15, 1.0, share)
@@ -114,7 +120,7 @@ func _process(delta: float) -> void:
 		_hull.position = afloat + Vector3(0, -0.22 * WorldFx.breath + sin(_time * 0.9) * 0.10, 0)
 		_hull.rotation = Vector3(sin(_time * 0.7) * 0.02, 0.35, sin(_time * 0.83) * 0.045)
 	elif not _busy:
-		_winch.verb = "Haul on the winch line" if water_rising() else "Haul (the water is going out)"
+		_winch.verb = "Haul on the winch line" if water_rising() else "Wait for the water to rise"
 	if _bollard:
 		var a := _bollard.global_position + Vector3.UP * 0.85
 		var b := _hull.global_transform * Vector3(0, 1.9, -6.6)

@@ -16,6 +16,19 @@ class_name Zone extends TriggerVolume
 ## Somebody else came here first, so its name is still to be shown.
 var unannounced := false
 
+func _ready() -> void:
+	add_to_group(&"zone")
+
+## Back over the edge into a zone the player never fully left.
+func _left(player: Player) -> void:
+	var level := Game.level as Level
+	if not level or level.zone != self or not Coop.mine(player):
+		return
+	for other: Zone in get_tree().get_nodes_in_group(&"zone"):
+		if other != self and other.has_player() and (not Coop.active or other.overlaps_body(player)):
+			other._entered(player)
+			return
+
 func _entered(player: Player) -> void:
 	var level := Game.level as Level
 	if not level:
