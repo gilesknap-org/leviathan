@@ -16,20 +16,21 @@ func _ready() -> void:
 		add_child((load(path) as PackedScene).instantiate())
 	else:
 		_stand_in()
-	_keep()
+	add_child(keep(id, size, Vector3(0, size.y * 0.5, -size.z * 0.5), Vector3(0, 0.05, -1.2)))
 
-## The answer is kept the moment it is found: the next checkpoint may be a long walk away.
-func _keep() -> void:
+## The answer is kept the moment it is found: the next checkpoint may be a long walk away. `at` is the middle of the place, and
+## `stand` where a save puts the player back, facing out.
+static func keep(puzzle: String, box: Vector3, at: Vector3, stand: Vector3) -> Checkpoint:
 	var save := Checkpoint.new()
 	save.name = "Solved"
-	save.needs_flag = StringName("puzzle_" + id)
-	save.size = size
-	save.position = Vector3(0, size.y * 0.5, -size.z * 0.5)
-	var stand := Marker3D.new()
-	stand.position = Vector3(0, 0.05, -1.2) - save.position
-	stand.rotation.y = PI
-	save.add_child(stand)
-	add_child(save)
+	save.needs_flag = StringName("puzzle_" + puzzle)
+	save.size = box
+	save.position = at
+	var mark := Marker3D.new()
+	mark.position = stand - at
+	mark.rotation.y = PI
+	save.add_child(mark)
+	return save
 
 ## Whether the real puzzle is here.
 func built() -> bool:

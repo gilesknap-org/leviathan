@@ -46,6 +46,7 @@ func run() -> Array[String]:
 	await _bosses()
 	await _rooms()
 	await _half_way()
+	await _charts()
 	SaveFile.erase()
 	SaveFile.path = old
 	return bad
@@ -99,4 +100,26 @@ func _half_way() -> void:
 		check(p.is_solved, "%s: saved in its last move, it stands right and unsolved after a reload" % row[0])
 		p.queue_free()
 		await ticks(2)
+	await close()
+
+## The charts have no room of their own.
+func _charts() -> void:
+	await open("res://levels/kettle/kettle.tscn")
+	for i in 600:
+		if place.get(&"settled"):
+			break
+		if Story.in_cutscene:
+			Story.stop()
+		await ticks(1)
+	var save := place.find_child("Solved", true, false) as Checkpoint
+	check(save != null, "the charts have no save of their own")
+	if save:
+		var spot := save.spawn_transform()
+		place.player.place(spot)
+		await ticks(30)
+		check(place.player.global_position.distance_to(spot.origin) < 0.5, "at the charts the player is put where there is no floor or no room: %s" % (place.player.global_position - spot.origin))
+		check(not save.used, "the charts saved before they were solved")
+		Game.set_flag(&"puzzle_charts")
+		await ticks(5)
+		check(save.used and Game.checkpoint_id == save.save_key(), "solving the charts is not kept")
 	await close()
