@@ -167,6 +167,25 @@ func _add_shape(top: Node, surface: String, shape: Shape3D, xf: Transform3D, lab
 	else:
 		source.add_faces(shape.get_debug_mesh().get_faces() if shape is ConvexPolygonShape3D else (shape as ConcavePolygonShape3D).get_faces(), xf)
 
+## A piece that is there for two players only, or for one only: a node of its own, for Coop.prepare() to take out. Navigation
+## counts it either way.
+func _layered(p: Dictionary, top: Node3D) -> void:
+	var piece := Node3D.new()
+	piece.name = "%s_%s" % [p.layer.to_pascal_case(), p.mesh.replace("@", "_")]
+	piece.add_to_group(p.layer, true)
+	top.add_child(piece, true)
+	var m := MeshInstance3D.new()
+	m.name = "Model"
+	m.mesh = load("res://world/kit/%s.res" % p.mesh.replace("@", "-"))
+	m.transform = _xf(p.xf)
+	piece.add_child(m)
+	for b: Dictionary in p.boxes:
+		var box := BoxShape3D.new()
+		box.size = _v(b.size)
+		_add_shape(piece, p.surface, box, _xf(b.xf), "Box")
+	if p.shape:
+		_add_shape(piece, p.surface, _shape(p.mesh), _xf(p.xf), "Shape")
+
 func _geo() -> Node3D:
 	var top := Node3D.new()
 	top.name = "Geo"
@@ -196,6 +215,8 @@ func _geo() -> Node3D:
 		_add_shape(top, b.surface, boxes[key], _xf(b.xf), "Box")
 	for b: Dictionary in data.shapes:
 		_add_shape(top, b.surface, _shape(b.mesh), _xf(b.xf), "Shape")
+	for p: Dictionary in data.get("layered", []):
+		_layered(p, top)
 	for c: Dictionary in data.custom:
 		var m := MeshInstance3D.new()
 		m.name = c.name if c.name else "Custom"

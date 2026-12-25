@@ -273,9 +273,10 @@ class Level:
         w = np.array([spec[n] for n in names], float)
         return names[self.rng.choice(len(names), p=w / w.sum())]
 
-    def piece(self, name, x, y, z, yaw=0.0, scale=1.0, tilt=None, collide=True, group=""):
-        """Place a kit piece or prop. tilt: (x, z) degrees for things knocked over."""
-        self.pieces.append(dict(name=name, pos=(float(x), float(y), float(z)), yaw=float(yaw), scale=scale, tilt=tilt, collide=collide, group=group))
+    def piece(self, name, x, y, z, yaw=0.0, scale=1.0, tilt=None, collide=True, group="", layer=""):
+        """Place a kit piece or prop. tilt: (x, z) degrees for things knocked over. layer: "coop_only" or "solo_only", for what is only there
+        for two players or for one."""
+        self.pieces.append(dict(name=name, pos=(float(x), float(y), float(z)), yaw=float(yaw), scale=scale, tilt=tilt, collide=collide, group=group, layer=layer))
 
     prop = piece
 
