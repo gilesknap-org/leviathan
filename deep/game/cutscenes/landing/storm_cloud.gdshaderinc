@@ -13,7 +13,7 @@ vec3 sky_seen(vec3 d) {
 	float under = clamp((c - cloud(p + normalize(flash_dir.xz + 1e-4) * 0.35, t)) * 3.0 + 0.5, 0.0, 1.0);
 	vec3 col = sky_glow(d) * mix(1.45, 0.55, thick);
 	float near = max(dot(d, normalize(flash_dir)), 0.0);
-	col += BOLT * flash * (0.035 + 1.05 * pow(near, 6.0)) * mix(1.0, 0.22, thick) * mix(0.55, 1.35, under);
+	col += BOLT * flash * (0.002 + 0.055 * pow(near, 10.0) + 1.25 * pow(near, 75.0)) * mix(1.0, 0.22, thick) * mix(0.55, 1.35, under);
 	// Curtains of rain under the cloud
 	float veil = texture(noise, vec2(atan(d.x, d.z) * 1.7 + clock * 0.004, h * 0.35 + 0.1)).y;
 	vec3 low = sky_glow(vec3(d.x, 0.035, d.z));

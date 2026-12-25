@@ -21,19 +21,6 @@ const PEAK := 1.5
 const MEAN := 0.3674
 const LEE := Vector2(180.0, 430.0)
 const CALM := 0.24
-## Half the hull's width by height (rows, -1.6 to 3.0) and length (bow -7.3 to stern 7.45), a third of a metre to the unit.
-const HULL: Array[PackedFloat32Array] = [
-	[0.0, 0.15, 0.56, 0.98, 1.36, 1.55, 1.59, 1.6, 1.59, 1.57, 1.48, 1.3, 1.01, 0.57, 0.17],
-	[0.0, 0.5, 1.01, 1.51, 1.86, 2.03, 2.05, 2.05, 2.05, 2.04, 2.02, 1.98, 1.92, 1.84, 1.69],
-	[0.0, 0.74, 1.28, 1.77, 2.09, 2.23, 2.25, 2.25, 2.25, 2.23, 2.22, 2.19, 2.14, 2.08, 1.99],
-	[0.2, 0.96, 1.51, 1.96, 2.23, 2.33, 2.35, 2.34, 2.34, 2.34, 2.33, 2.29, 2.26, 2.2, 2.14],
-	[0.41, 1.18, 1.71, 2.11, 2.36, 2.43, 2.44, 2.44, 2.44, 2.43, 2.42, 2.4, 2.37, 2.31, 2.2],
-	[0.6, 1.41, 1.86, 2.18, 2.34, 2.41, 2.42, 2.42, 2.42, 2.41, 2.39, 2.38, 2.37, 2.32, 2.26],
-	[0.86, 1.53, 2.04, 2.3, 2.43, 2.48, 2.49, 2.49, 2.49, 2.49, 2.47, 2.45, 2.42, 2.37, 2.31],
-	[0.96, 1.71, 2.07, 2.28, 2.41, 2.46, 2.46, 2.46, 2.46, 2.46, 2.45, 2.43, 2.39, 2.34, 2.24],
-	[1.16, 1.78, 2.14, 2.32, 2.42, 2.44, 2.44, 2.44, 2.44, 2.44, 2.44, 2.39, 2.39, 2.34, 2.28],
-	[1.26, 1.84, 2.14, 2.32, 2.42, 2.44, 2.44, 2.44, 2.44, 2.44, 2.44, 2.39, 2.39, 2.34, 2.28],
-	[1.33, 1.84, 2.14, 2.32, 2.42, 2.44, 2.44, 2.44, 2.44, 2.44, 2.44, 2.39, 2.39, 2.34, 2.28]]
 ## Island's shore at the waterline: metres from the middle, every 7.5 degrees from +Z towards +X.
 const SHORE: PackedFloat32Array = [89.0, 92.1, 95.4, 99.1, 103.0, 114.5, 121.3, 122.7, 139.5, 141.7, 144.7, 146.5, 144.4, 144.7, 142.4, 142.9, 135.1,
 	125.3, 115.8, 107.9, 106.2, 100.8, 99.2, 98.2, 92.2, 90.4, 93.0, 98.8, 101.3, 103.1, 109.4, 117.6, 122.2, 131.2, 140.9, 148.4, 146.8, 147.3, 139.0,
@@ -58,7 +45,7 @@ func build(_scene: Node3D, beats: Dictionary) -> void:
 	_water.set_shader_parameter(&"chop", load(HERE + "sea_chop.webp"))
 	_water.set_shader_parameter(&"ripple", load(HERE + "sea_ripple.webp"))
 	_water.set_shader_parameter(&"foam_map", load(HERE + "sea_foam.webp"))
-	_water.set_shader_parameter(&"hull", _table(HULL, 3.0))
+	_water.set_shader_parameter(&"hull", load(HERE + "sea_hull.png"))
 	_water.set_shader_parameter(&"shore", _table([SHORE], 200.0))
 	share_swell(_water)
 	StormAir.tell(&"origin", global_position)
@@ -96,9 +83,9 @@ static func _disc() -> ArrayMesh:
 	const SPOKES := 360
 	var radii := PackedFloat32Array([0.0])
 	var r := 0.5
-	while r < 3800.0:
+	while r < 2200.0:
 		radii.append(r)
-		r += maxf(0.20 if r < 10.0 else 0.42, r * 0.021)
+		r += maxf(0.14 if r < 10.0 else 0.42, r * 0.021)
 	var points := PackedVector3Array()
 	points.resize(radii.size() * SPOKES)
 	var index := PackedInt32Array()
