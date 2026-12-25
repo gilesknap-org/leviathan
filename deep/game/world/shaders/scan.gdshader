@@ -21,9 +21,13 @@ uniform float colour : hint_range(0.0, 1.5) = 1.0;
 uniform float depth = 1.0;
 uniform float grain = 0.0;
 uniform float grain_scale = 1.6;
+// Not zero: the finer surface runs along the scan's own picture (timber along its boards), this many times over it
+uniform vec2 grain_along = vec2(0.0);
 uniform float grime : hint_range(0.0, 1.0) = 0.4;
 uniform float rain : hint_range(0.0, 1.0) = 0.0;
 uniform float shine = 1.0;
+// 1: wood that has drunk its fill. It darkens and keeps its grain; only the puddles are smooth, and they are dark
+uniform float soaked : hint_range(0.0, 1.0) = 0.0;
 
 varying vec3 wpos;
 varying vec3 wnormal;
@@ -47,8 +51,8 @@ void fragment() {
 	if (grain > 0.0) {
 		float close = smoothstep(11.0, 3.0, length(VERTEX)) * grain;
 		if (close > 0.0) {
-			vec4 g = texture(grain_nrh, p * grain_scale);
-			t.xy += (g.xy - 0.5) * 0.7 * close;
+			vec4 g = texture(grain_nrh, grain_along.x > 0.0 ? UV * grain_along : p * grain_scale);
+			t.xy += (g.xy - 0.5) * mix(0.7, 1.6, soaked) * close;
 			base *= mix(1.0, 0.68 + 0.64 * g.a, close);
 			grit = mix(0.5, g.a, close);
 		}
@@ -64,12 +68,12 @@ void fragment() {
 	float film = wet * (0.45 + 0.55 * smoothstep(0.35, 0.65, fine.z));
 	float low = dot(base, vec3(0.333));
 	base *= mix(1.0, 0.42, film);
-	rough = mix(rough, 0.07 + 0.26 * rough, film * 0.95);
-	float gloss = film * 0.30;
+	rough = mix(rough, mix(0.07 + 0.26 * rough, 0.26 + 0.30 * rough, soaked), film * 0.95);
+	float gloss = film * mix(0.30, 0.03, soaked), pool = 0.0;
 	if (falls > 0.0 && n.y > 0.8) {
 		// Rain stands in the hollows of the grain and wherever the boards have sunk
-		float pool = smoothstep(0.47, 0.60, macro.z * 0.70 + fine.y * 0.30 - low * 0.18 + (falls - 0.5) * 0.10) * smoothstep(0.8, 0.95, n.y);
-		base *= mix(1.0, 0.40, pool); rough = mix(rough, 0.035, pool); t = mix(t, vec3(0.5, 0.5, 1.0), pool * 0.94); gloss = mix(gloss, 1.0, pool);
+		pool = smoothstep(0.47, 0.60, macro.z * 0.70 + fine.y * 0.30 - low * 0.18 + (falls - 0.5) * 0.10 - soaked * 0.02) * smoothstep(0.8, 0.95, n.y);
+		base *= mix(1.0, mix(0.40, 0.22, soaked), pool); rough = mix(rough, mix(0.035, 0.27, soaked), pool); t = mix(t, vec3(0.5, 0.5, 1.0), pool * mix(0.94, 0.88, soaked)); gloss = mix(gloss, mix(1.0, 0.11, soaked), pool);
 	}
 
 	// Under water nothing shines, and little light gets down
@@ -77,6 +81,8 @@ void fragment() {
 	gloss *= dry; base *= mix(0.30, 1.0, dry);
 
 	ALBEDO = base; METALLIC = arm.b * (1.0 - dirt * 0.6); ROUGHNESS = clamp(rough * shine, 0.05, 1.0);
+	// A welder's arc or a lamp must not stand in a puddle as a hard white dot
+	SPECULAR = mix(0.5, mix(0.2, 0.06, pool), soaked);
 	NORMAL_MAP = t; NORMAL_MAP_DEPTH = depth;
 	// Out of doors the sky lights what faces it, as in rock.gdshader
 	float top = clamp(dot(n, vec3(0.38, 0.82, 0.43)) * 0.5 + 0.5, 0.0, 1.0);
