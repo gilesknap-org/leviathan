@@ -51,7 +51,7 @@ def olwen(m):
     X = m.X
     d = None if BUST else dress.olwen(Fit(m))                    # first: it adds the ladle's bone
     ex = {q.name: q for q in heads.olwen_extras(heads.olwen(1))}          # cloth and hair do not need the finest skin
-    line = lambda C: (C[:, 2] < np.interp(C[:, 1], [-150, -112, -98, -86, -66, -44, -24, -4, 30], [-70, -58, -30, -4, 26, 50, 64, 76, 84]) + 14)
+    line = lambda C: (C[:, 2] < np.interp(C[:, 1], [-150, -112, -98, -86, -66, -44, -24, -4, 30], [-70, -58, -30, -4, 26, 50, 64, 76, 84]) + 14) & ~((np.hypot(C[:, 0], .8 * (C[:, 1] + 55)) > 60) & (C[:, 2] < -128))      # and no shoulders under the collar
     m.head(4400, keep=line)
     m.piece(ex['lashes'], plain((34, 24, 19)), obj='head', shapes=True, uvw=.4, stack=1)
     m.piece(ex['brows'], brow_look((92, 64, 46), (120, 90, 66), .15), obj='head', shapes=True, uvw=1, stack=6)
