@@ -90,6 +90,7 @@ func cover(cloth: Material) -> void:
 	arrays[Mesh.ARRAY_VERTEX] = points
 	_short = ArrayMesh.new()
 	_short.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	_short.surface_set_material(0, _long.surface_get_material(0))
 
 func seen_from_outside(on: bool) -> void:
 	if _short:
