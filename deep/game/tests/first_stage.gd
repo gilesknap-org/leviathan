@@ -86,8 +86,10 @@ func _arrive() -> void:
 	_say("swing at the desk")
 	await _blow()
 	await _wait(2.0)
-	await _go(Vector3(2, 0, -18), 1.5)
-	await _wait(3.0)
+	await _go(Vector3(2, 0, -21.8), 1.5)
+	await _wait(1.0)
+	await _go(Vector3(2, 0, -26.4), 1.5)
+	await _wait(9.0)
 
 func _bite() -> void:
 	_give(&"spanner")
@@ -249,10 +251,10 @@ func _physics_process(_delta: float) -> void:
 	var player := bot.player
 	bot.stare = Vector3.INF
 	for door: Door in _doors:
-		if is_instance_valid(door) and not door.is_open and not door.automatic and not door.locked() and door.global_position.distance_to(player.global_position) < 2.4:
+		if is_instance_valid(door) and not door.is_open and not door.automatic and (not door.locked() or door is JammedDoor and (door as JammedDoor).has_tool()) and door.global_position.distance_to(player.global_position) < 2.4:
 			bot.stare = door.global_position + Vector3.UP * 1.15
 			if player.interact.busy() and not bot._tap.has("use"):
-				bot.tap("use", 0.1)
+				bot.tap("use", 0.1 + door._handles[0].hold_time * 1.2)
 				_say("opens %s" % door.name)
 
 func _process(delta: float) -> void:

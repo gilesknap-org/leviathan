@@ -39,6 +39,17 @@ balcony, and the ladder into the safe room. Main power also opens a rock passage
 | `puzzle_post_1` | the listening post | nothing here: Vance's first phrase |
 | `l1_lift` | lift switch | `cs_descent`, end of level |
 
+**Names.** `names.py` hangs the Zones' own titles over every door, on both sides, and on boards across the corridor junctions. They name places; they do
+not lead. A breaker is known by its own frame, lamp and light, in its circuit's colour, by its hum and by one BREAKER label. Which rooms are still
+to do stands in the objective; Tab and the map do the rest.
+
+**The first weapon.** `DoorHub`, out of the reception, is jammed until the spanner frees it (`JammedDoor`), so nobody meets the first skitter with empty hands.
+The spanner lies on the desk under its own lamp. That first skitter holds back a little and is slower to strike (`shy`, `slow_to_strike`). Whoever leaves
+the workshop without the rivet gun finds a second one in the pump hall.
+
+**Saves.** One lies at the door of the common room, of the workshop, on the workshop's gantry and at the tunnel's valves, each a few steps before a breaker or the gun
+brings on a fight. After a death the player has at least half health (`Game.RETRY_HEALTH`), except on Nightmare.
+
 **Quiet places.** `Puzzle_boiler` and `Puzzle_post_1` load `res://puzzles/<id>/`; both real rooms are in. Each lays its own steel sill over the gap the cave leaves outside its door, and saves the game when solved. The boiler room opens only after the pump hall
 fight, and nothing is left alive near it; the post has no enemy within 14 m.
 
@@ -51,7 +62,7 @@ Kettle, whose own scene (`cs_kettle`) starts at this door.
 | Where | Who | Starts | Shape of the space |
 | --- | --- | --- | --- |
 | Washroom | 1 skitter, waiting | noticed | small room off the dormitory passage, one door |
-| Common room | 2 skitters, 1 host | dormitory breaker | tables to circle; they come through the torn wall and two doors. Spanner only, if this wing is taken first |
+| Common room | 2 skitters, 1 host | dormitory breaker | tables to circle; they come through the torn wall and two doors. Without the rivet gun the host stays away (not on Nightmare) |
 | Workshop | 2 skitters; then 2 and a host | taking the rivet gun | machines for cover, gantry 4 m up, three ways in |
 | Canteen | 3 skitters; then a host and a skitter | the second breaker | balcony on two sides, ladder hole, three doors |
 | Service tunnel | host; then 2 skitters | the bend | knee-deep water, from both ends |
@@ -322,4 +333,4 @@ KEEP THE LIGHTS ON. still warm? it never stops, it never speeds up, it never slo
 | Warning plates | DANGER HIGH VOLTAGE. DANGER OPEN SHAFT CLIP ON. WARNING GAS NO NAKED FLAME. CAUTION WALLS MAY MOVE. CAUTION FLOOR WET ALWAYS. HALDEN DEEP SAFETY |
 | Console and pump screens | STATION NINE. AIR OK. WATER OK. PUMP 1, 2, 3 OFF. PUMP 4 --. CREW 41. CREW 0. / PUMP 4 VIBRATION. PERIOD 9.0 s. / 2182 kHz. / DOORS |
 | `sign_authorised` | AUTHORISED STAFF ONLY. If you are lost, stay where you are. Somebody will come. |
-| Way signs | DORMITORIES. WORKSHOP. SERVICE TUNNEL. SHAFT. PUMP HALL. INFIRMARY |
+| Way signs | DORMITORIES. WORKSHOP. SERVICE TUNNEL. SHAFT. PUMP HALL. SICK BAY |
