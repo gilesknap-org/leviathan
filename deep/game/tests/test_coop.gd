@@ -19,9 +19,35 @@ func run() -> Array[String]:
 	await _solo()
 	await _door()
 	await _no_reply()
+	await _beside()
 	_words()
 	_failed_write()
 	return bad
+
+## Where a player coming in under way is put: beside the other, never through a wall or over an edge.
+func _beside() -> void:
+	var place := Node3D.new()
+	place.position = Vector3(0, 900, 0)
+	add_child(place)
+	var slab := func(size: Vector3, at: Vector3) -> void:
+		var body := StaticBody3D.new()
+		var shape := CollisionShape3D.new()
+		shape.shape = BoxShape3D.new()
+		shape.shape.size = size
+		body.collision_layer = Layers.WORLD
+		body.position = at
+		body.add_child(shape)
+		place.add_child(body)
+	slab.call(Vector3(10, 1, 10), Vector3(0, -0.5, 0))
+	slab.call(Vector3(0.1, 3, 1), Vector3(1.0, 1.5, 0))
+	for i in 3:
+		await get_tree().physics_frame
+	for one: Array in [[Vector3(-3, 0, 0), Vector3(1.2, 0, 0), "a step to the right on open floor"], [Vector3.ZERO, Vector3(-1.2, 0, 0), "to the left of a wall"],
+			[Vector3(4.6, 0, 0), Vector3(-1.2, 0, 0), "not over an edge"], [Vector3(30, 0, 0), Vector3.ZERO, "the same spot where nothing fits"]]:
+		var at: Vector3 = place.position + one[0]
+		var got := CoopPeople.beside(place.get_world_3d().direct_space_state, Transform3D(Basis.IDENTITY, at)).origin - at
+		check(got.distance_to(one[1]) < 0.05, "beside: %s, not %s" % [one[2], got])
+	place.queue_free()
 
 func _words() -> void:
 	check(CoopScreen.waiting([]).contains("No address found"), "without a network the pause menu says so")
