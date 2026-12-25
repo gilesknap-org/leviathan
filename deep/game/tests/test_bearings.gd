@@ -11,6 +11,12 @@ func check(ok: bool, what: String) -> void:
 ## The stages of a level: the flags that are set by then, one after another. "" is the start.
 const STAGES := {
 	"l1_station": ["", "l1_inside", "l1_armed", "l1_hub", "l1_dorms", "l1_shop", "l1_sump", "l1_tunnel,l1_breakers", "l1_power", "l1_awake", "l1_pumps_clear", "puzzle_boiler", "l1_shaft", "l1_gallery"],
+	"heights": ["", "heights_seen", "heights_arcade_done", "heights_token_arcade", "heights_token_golf", "heights_token_lake,heights_all_tokens", "heights_parade_done"],
+	"l2_workings": ["", "l2_seen_yard", "l2_fuse_east,l2_carrying", "puzzle_switchyard", "l2_fuse_timber", "l2_fuse_sump", "l2_power", "l2_riding", "l2_foreman_dead"],
+	"l3_cisterns": ["", "l3_middle", "l3_upper", "puzzle_cards", "l3_found", "l3_fork", "l3_wall_open"],
+	"topside": ["", "topside_rope", "puzzle_lens", "topside_drill,topside_open", "topside_saddle", "topside_biscuit"],
+	"l4_fever": ["", "warden_truce", "l4_hub", "l4_garden", "l4_nursery", "l4_canal,l4_healed", "l4_lamps", "l4_gate", "l4_bore"],
+	"garden": ["", "garden_light", "garden_water", "puzzle_duet,garden_whole", "garden_crossed", "garden_defended"],
 }
 
 func run() -> Array[String]:

@@ -3,7 +3,9 @@ import math
 
 import numpy as np
 
+import names
 import parts as P
+import settle
 from sets import KIT
 from grid import node
 from solids import Mesh, euler
@@ -28,7 +30,7 @@ def sign(m, name, x, y, z, yaw, posts=0.0, scale=1.0):
 def build(L):
     lights(L)
     m = Mesh()
-    arrival(L, m); yard(L, m); east(L, m); timber(L, m); sump(L, m); arena(L, m); secrets(L)
+    arrival(L, m); yard(L, m); east(L, m); timber(L, m); sump(L, m); arena(L, m); secrets(L); doors(L)
     L.mesh(m, solid=False, name="Signs", far=0)
 
 
@@ -110,6 +112,15 @@ def lights(L):
         L.light("blood", 0, y, 6, reach=12, energy=2.4)
 
 
+def doors(L):
+    """The other names: over the doors, and where a way leaves a place that has no gibbet of its own."""
+    names.over(L, "SHIFT OFFICE", -6, 40, "s", colour="wood"); names.over(L, "MARSHALLING YARD", -6, 40, "n", colour="wood")
+    names.over(L, "BLASTING STORE", 40, 18, "e", up=1.9, h=0.4, most=1.7, colour="red", aside=1.95); names.over(L, "MARSHALLING YARD | EAST FACE >", 40, 18, "w", colour="wood", most=2.9)
+    for text, back, spot, yaw in (("v MARSHALLING YARD", "UPPER LANDING", (-22.4, 12, -13.6), 50), ("UPPER LANDING", "MARSHALLING YARD", (-26.4, 0, 19.6), -60),
+            ("< MARSHALLING YARD", "", (51.4, 4.5, -21.4), -90), ("MARSHALLING YARD", "", (-10.6, -9.6, 21.2), 180)):
+        y = settle.ground(L, spot[0], spot[1], spot[2]); names.post(L, text, spot[0], spot[1] if y is None else y, spot[2], yaw, back, h=0.34, most=2.0, colour="wood")
+
+
 def arrival(L, m):
     p = lambda phi, r, y=12.0: at(phi, r, y)
     q = p(-152, 24); sign(m, "w_workings", q[0], 14.7, q[2], 208, scale=1.1)
@@ -129,10 +140,14 @@ def yard(L, m):
     for x in (-1.45, 1.45):
         k.beam("paint_yellow", (x, 0, 21.3), (x, 3.9, 21.3), (0.14, 0.14), grime=0.4)
     k.beam("paint_yellow", (-1.5, 3.88, 21.3), (1.5, 3.88, 21.3), (0.14, 0.18), grime=0.4)
-    # Way signs on gibbets beside each mouth
-    for x, z, yaw, name in ((24.6, 21.2, -105, "w_east"), (-22.4, 33.6, 75, "w_timber"), (11.6, 38.6, 200, "w_sump")):
+    # Way signs on gibbets beside each mouth: where it goes, to the yard, and what it comes out into, on the back
+    for x, z, yaw, name in ((24.6, 21.2, 75, "w_east"), (-22.4, 33.6, -105, "w_timber"), (11.6, 38.6, 20, "w_sump")):
         s = Mesh(); s.beam("wood_dark", (-1.3, 0, 0.1), (-1.3, 3.1, 0.1), (0.14, 0.14), grime=0.4); s.beam("wood_dark", (1.3, 0, 0.1), (1.3, 3.1, 0.1), (0.14, 0.14), grime=0.4); s.beam("wood_dark", (-1.4, 3.0, 0.1), (1.4, 3.0, 0.1), (0.12, 0.12), grime=0.4)
+        names.board(s, "MARSHALLING YARD", np.array([0, 2.55, 0.17]), 180, 0.4, 2.3, "wood")
+        for t in (-1, 1):       # a hood with a strip under it, on either side
+            s.box("steel_dark", (1.9, 0.03, 0.2), (0, 3.1, 0.1 + 0.16 * t)); s.box("lamp_glass", (1.7, 0.02, 0.04), (0, 3.08, 0.1 + 0.2 * t), bevel=0.0)
         k.merge(s, (x, 0, z), yaw); sign(m, name, x, 2.55, z, yaw)
+        d = euler(y=yaw) @ np.array([0, 0, -1.0]); L.light("fill", x + d[0] * 1.3, 2.7, z + d[2] * 1.3, reach=4, energy=1.4, color="ffd9a0")
     L.mesh(k, solid=False, name="YardPosts")
     L.piece("container", -17.5, 0, 37.0, 8); L.piece("container", -10.2, 0, 21.5, 75); L.piece("container", -17.2, 2.6, 36.8, 3)
     for name, x, z, yaw in (("mine_cart", -6.4, 27.05, 92), ("mine_cart", -8.6, 26.95, 92), ("mine_cart", -20.4, 23.7, 126), ("mine_cart", 26.0, 17.0, 98), ("generator", 17.5, 36.6, 185), ("barrel", 15.3, 36.8, 0), ("barrel", 14.7, 36.3, 30),
