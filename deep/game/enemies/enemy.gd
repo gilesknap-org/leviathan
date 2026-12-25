@@ -775,7 +775,7 @@ func _spare() -> float:
 func _bleed(hit: Hit) -> void:
 	if hit.kind in [&"acid", &"fire"]:
 		return
-	Fx.spray(hit.position, hit.direction, blood, 1.35 if hit.weak else 0.8)
+	Fx.spray(hit.position, hit.direction, blood, 1.35 if hit.weak or hit.kind == &"melee" else 0.9)
 	Sfx.play(&"hit_weak" if hit.weak else &"hit_flesh", hit.position)
 
 func _react(hit: Hit, damage: float) -> void:
@@ -792,6 +792,8 @@ func _react(hit: Hit, damage: float) -> void:
 		_slow = 0.3
 		model.flinch(hit)
 		speak(&"hurt")
+	elif hit.kind not in [&"acid", &"fire", &"arc"]:
+		model.jolt(hit)
 
 func stagger() -> void:
 	if not alive or _rising > 0.0 or state == State.STAGGER and state_time < 0.4:

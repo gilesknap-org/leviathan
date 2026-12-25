@@ -36,6 +36,7 @@ var _rest: Transform3D
 var _handles: Array[Interactable] = []
 var _lamp: StandardMaterial3D
 var _tween: Tween
+var _opened_at := -10000
 
 func _ready() -> void:
 	add_to_group(&"persistent")
@@ -116,6 +117,10 @@ func prompt_text() -> String:
 		return locked_text if locked_text else "Locked"
 	return "{interact} " + ("Close" if is_open else "Open")
 
+## Nobody who has opened a door wants to be offered to shut it as they walk through.
+func just_opened() -> bool:
+	return is_open and Time.get_ticks_msec() - _opened_at < 2500
+
 func toggle() -> void:
 	if locked():
 		Sfx.play(&"door_locked", global_position + Vector3.UP)
@@ -142,6 +147,7 @@ func _set_open(on: bool, now := false) -> void:
 	if is_open == on:
 		return
 	is_open = on
+	_opened_at = Time.get_ticks_msec()
 	var goal := _rest
 	if on:
 		goal = Transform3D(_rest.basis * Basis(Vector3.UP, deg_to_rad(swing)), _rest.origin + slide)

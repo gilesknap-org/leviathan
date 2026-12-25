@@ -44,7 +44,9 @@ const LAYOUTS: Array[Dictionary] = [
 ]
 enum { HALO, MODERN }
 # Menu page turning; not remappable.
-const MENU := {tab_left = [KEY_Q, "b9"], tab_right = [KEY_E, "b10"]}
+## The engine's own menu actions need not come with a pad button, or only for the first pad.
+const MENU := {tab_left = [KEY_Q, "b9"], tab_right = [KEY_E, "b10"], ui_accept = ["b0"], ui_cancel = ["b1"],
+	ui_up = ["b11", "a1-"], ui_down = ["b12", "a1+"], ui_left = ["b13", "a0-"], ui_right = ["b14", "a0+"]}
 const FIXED: Array[StringName] = [&"pause", &"look_up", &"look_down", &"look_left", &"look_right"]
 
 static var pad_active := false
@@ -79,8 +81,11 @@ static func install(overrides: Dictionary) -> void:
 	for id: String in MENU:
 		if not InputMap.has_action(id):
 			InputMap.add_action(id)
-			for code: Variant in MENU[id]:
-				InputMap.action_add_event(id, decode(code))
+		for code: Variant in MENU[id]:
+			for event in InputMap.action_get_events(id):
+				if str(encode(event)) == str(code):
+					InputMap.action_erase_event(id, event)
+			InputMap.action_add_event(id, decode(code))
 	# Triggers should respond early but not chatter.
 	for id: StringName in [&"fire", &"aim", &"flare"]:
 		InputMap.action_set_deadzone(id, 0.35)

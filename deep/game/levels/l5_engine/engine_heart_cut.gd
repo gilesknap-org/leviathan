@@ -2,8 +2,7 @@ class_name EngineHeartCut
 # Gives the sculptor's heart this level's skin shader, with openings where people walk (heart_real.gdshader), and keeps the foot of
 # the level's own heart under it, so that what stops a shot down at the ring can be seen.
 
-## Off until it has been seen on a real card; test/look.gd turns it on with the word `cut`.
-static var on := false
+static var on := true
 
 ## Along the vessels, a metre or so over the floor; then the first draught; then the two bridges of the crown.
 const WAYS: Array[Array] = [

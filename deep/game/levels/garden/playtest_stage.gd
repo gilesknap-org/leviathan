@@ -107,7 +107,7 @@ func _reload(r: Array) -> void:
 	var mark := level._start_transform().origin
 	var bad: Array[String] = []
 	for k: String in was:
-		if was[k] != now[k] and not (k == "objective" and not was[k]):      # a place may say it on arrival
+		if was[k] != now[k] and not (k == "objective" and was[k] in ["", level.first_objective]):      # a place may say it on arrival
 			bad.append("%s was %s, is %s" % [k, was[k], now[k]])
 	if p.global_position.distance_to(mark) > 1.0 or not p.is_on_floor():
 		bad.append("player at %s, floor %s, mark %s" % [p.global_position, p.is_on_floor(), mark])
@@ -488,6 +488,9 @@ func fights() -> void:
 				if is_instance_valid(e) and e.alive and (goal.z == -287.0 or e.global_position.distance_to(p.global_position) < goal.distance_to(p.global_position)):
 					goal = e.global_position
 			bot.goal = goal
+		if start < 0.0:
+			print("FAULT  the fight never began, level finished %s" % level.finished)
+			break
 		var won := p.alive and zone_.done
 		wins += int(won)
 		var used: int = int(options.get("injectors", 2)) - Game.loadout.injectors
@@ -499,10 +502,14 @@ func fights() -> void:
 			by[killer[0] if killer[0] else "time"] = by.get(killer[0] if killer[0] else "time", 0) + 1
 		print("       %2d %s %4.0f s, wave %d, took %3.0f, %d injectors, health %3.0f, rivets %d %s" % [n, "won " if won else "DIED", clock - start, zone_.wave + 1, taken[0], used, p.health, Game.loadout.reserve.get(&"rivets", 0), killer[0]])
 		bot.queue_free()
+		put(mark.spawn_transform().origin)     # or they stroll out through the thin wall, and the level is over
 		zone_.done = true                      # stops whoever was still to come
 		await step(60 * 3)
 		for e: Node in get_tree().get_nodes_in_group(&"enemy"):
 			e.queue_free()
+		for id: StringName in [&"flare", &"projectile", &"hazard"]:      # nor may the last one's light help the next
+			for left: Node in get_tree().get_nodes_in_group(id):
+				left.queue_free()
 		zone_._alive.clear()
 		AttackTokens.clear()
 		await step(5)

@@ -3,6 +3,7 @@ class_name ParticleKit
 
 const TEX := "res://core/fx/tex/%s.png"
 # n count, life seconds, v speed range, spread degrees, g gravity, s size range (m), grow end scale,
+# lead seconds already run when it is first drawn (a hit must show in its own frame, and hit-stop would hold it back),
 # tex, tint start>end, add additive, stretch aligns quads to velocity, drag, box spawn half extents
 const KINDS := {
 	sparks = {n = 14, life = 0.45, v = [3.0, 9.0], spread = 55, g = -14, s = [0.02, 0.035], grow = 0.2, tex = "spark", a = "ffe2a0", b = "ff5a10", add = true, stretch = 7.0, energy = 5.0},
@@ -16,6 +17,9 @@ const KINDS := {
 	splinters = {n = 10, life = 0.6, v = [2.0, 5.0], spread = 50, g = -15, s = [0.012, 0.025], grow = 0.8, tex = "spark", a = "b08a58", b = "6b4c2a", stretch = 5.0},
 	splash = {n = 18, life = 0.55, v = [2.0, 5.0], spread = 28, g = -13, s = [0.03, 0.08], grow = 0.4, tex = "dot", a = "cfe6f0a0", b = "9fc4d400", stretch = 2.5},
 	blood = {n = 16, life = 0.6, v = [1.5, 6.0], spread = 32, g = -13, s = [0.03, 0.085], grow = 0.5, tex = "dot", a = "7c0709f0", b = "3a0203c0", stretch = 2.6},
+	splat = {n = 20, life = 0.4, v = [1.0, 4.6], spread = 66, g = -10, s = [0.035, 0.12], grow = 0.35, tex = "dot", a = "4a0205f8", b = "240103d0", stretch = 2.2, lead = 0.05, energy = 1.0},
+	splat_pale = {n = 20, life = 0.4, v = [1.0, 4.6], spread = 66, g = -10, s = [0.035, 0.12], grow = 0.35, tex = "dot", a = "b4a67af8", b = "6e6446c0", stretch = 2.2, lead = 0.05},
+	puff = {n = 2, life = 0.22, v = [0.1, 0.5], spread = 60, g = 0.0, s = [0.26, 0.38], grow = 2.2, tex = "smoke_1", a = "8c1018d0", b = "60080c00", drag = 2.0, lead = 0.02},
 	mist = {n = 5, life = 0.5, v = [0.4, 1.8], spread = 40, g = -1.0, s = [0.2, 0.42], grow = 2.0, tex = "smoke_1", a = "7a0b0c90", b = "4a060600", drag = 3.0},
 	ichor = {n = 16, life = 0.6, v = [1.5, 6.0], spread = 32, g = -13, s = [0.03, 0.085], grow = 0.5, tex = "dot", a = "d8cfae", b = "8c8468c0", stretch = 2.6},
 	gore = {n = 44, life = 0.9, v = [2.0, 8.0], spread = 120, g = -13, s = [0.04, 0.13], grow = 0.5, tex = "dot", a = "860a0c", b = "3a0203c0", stretch = 2.2},
@@ -39,6 +43,7 @@ static func build(kind: StringName) -> GPUParticles3D:
 	p.one_shot = true
 	p.explosiveness = 0.95
 	p.emitting = false
+	p.preprocess = k.get("lead", 0.0)
 	p.randomness = 0.4
 	p.fixed_fps = 60
 	p.visibility_aabb = AABB(Vector3.ONE * -6, Vector3.ONE * 12)

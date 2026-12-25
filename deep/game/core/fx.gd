@@ -139,6 +139,16 @@ func warm(at: Vector3) -> void:
 		decal(kind, at, Vector3.UP, 0.01)
 	tracer(at, at + Vector3.UP * 2.0, Color("ffc56a"), 240.0, 0.001)
 
+## The warmed effects are gone before the screen opens. Sparks two metres from the lens fill it, however small the burst.
+func warmed() -> void:
+	for kind: StringName in _particles:
+		for p: GPUParticles3D in _particles[kind]:
+			p.queue_free()
+	_particles.clear()
+	for t in _tracers:
+		t.node.queue_free()
+	_tracers.clear()
+
 func flash(at: Vector3, color: Color, energy: float, reach: float, time: float) -> void:
 	if _hidden(&"flash", [at, color, energy, reach, time]):
 		return
@@ -247,6 +257,9 @@ func spray(at: Vector3, direction: Vector3, kind := &"blood", size := 1.0) -> vo
 	burst(&"blood" if kind == &"blood" else &"ichor", at, direction, size)
 	if kind == &"blood":
 		burst(&"mist", at, direction, size)
+		burst(&"puff", at - direction * 0.05, -direction, size)
+	# And some of it back out of the wound, or the body hides all there is to see from whoever struck.
+	burst(&"splat" if kind == &"blood" else &"splat_pale", at - direction * 0.05, (Vector3.UP * 0.35 - direction).normalized(), size)
 	if _off:
 		return
 	var space := get_world_3d().direct_space_state

@@ -3,6 +3,8 @@ extends Node
 
 signal changed(key: StringName)
 signal device_changed
+## The controller in use was unplugged or ran flat.
+signal pad_lost
 
 const PATH := "user://settings.cfg"
 const DEFAULTS := {
@@ -15,7 +17,7 @@ const DEFAULTS := {
 	aim_assist = 1.0, rumble = 1.0,
 	toggle_crouch = false, toggle_sprint = false, toggle_aim = false,
 	subtitles = true, subtitle_size = 1.0, reduce_motion = false, shake = 1.0, colour_safe = false,
-	head_bob = 1.0,
+	head_bob = 1.0, hud_size = 1.25,
 	bindings = {}, pad_layout = 0,
 }
 # Low, Medium, High, Ultra.
@@ -43,6 +45,17 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	volatile = volatile or DisplayServer.get_name() == "headless" or OS.has_feature("deep_test")
 	apply_all()
+	Input.joy_connection_changed.connect(_on_pad)
+
+## A pad that dies leaves its last buttons down.
+func _on_pad(device: int, connected: bool) -> void:
+	if connected or not Controls.pad_active or device != Controls.pad_id:
+		return
+	Controls.pad_active = false
+	for id: String in Controls.TABLE:
+		Input.action_release(id)
+	device_changed.emit()
+	pad_lost.emit()
 
 func _input(event: InputEvent) -> void:
 	if Controls.note_device(event):

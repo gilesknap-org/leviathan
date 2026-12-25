@@ -311,13 +311,11 @@ func _does(at: int, id: int, what: StringName, args: Array) -> void:
 	if not e or not Coop.tale.here(at):
 		return
 	match what:
-		&"flinch", &"die":
+		&"flinch", &"jolt", &"die":
 			var hit := Hit.make(args[0], args[1], null, args[2], args[3], args[4])
-			if what == &"flinch":
-				e.model.flinch(hit)
-			else:
+			if what == &"die":
 				_end(e)
-				e.model.die(hit)
+			e.model.call(what, hit)
 		&"play", &"play_attack", &"hold", &"release", &"freeze", &"tell", &"detach", &"restore", &"sink":
 			if what == &"detach":
 				e.lost[args[0]] = true
