@@ -21,7 +21,8 @@ def build(L):
 def puzzles(L):
     from buildings import DOOR
     L.puzzle("lens", *DOOR, 0, lamp=False); L.light("caged", 61.55, 44.0, -90.95, color="ffc04a", energy=2.6, reach=7)
-    x, z = land.RING; L.puzzle("ring", x, L.land.at(x, z + 8), z + 8, 0, lamp=False); L.light("caged", x + 2.2, L.land.at(x + 2.2, z + 9) + 1.5, z + 9.0, color="ffc04a", energy=2.2, reach=6)
+    # The stones are read with the rising sun behind you: in from the east
+    x, z = land.RING; L.puzzle("ring", x + 8, L.land.at(x + 8, z), z, 90, lamp=False); L.light("caged", x + 9, L.land.at(x + 9, z - 2.2) + 1.5, z - 2.2, color="ffc04a", energy=2.2, reach=6)
     L.node("TopsideLens", (60, 43.5, -96), name="Lens")
 
 
@@ -78,8 +79,8 @@ def words(L):
 def actors(L):
     from buildings import MARKS
     g = L.land.at; X, Z = land.CAMP; M = lambda who, dx, dz, yaw, **k: L.node("SurvivorMark", (X + dx, g(X + dx, Z + dz), Z + dz), yaw, name=who.capitalize(), who=who, **k)
-    M("olwen", -1.3, -1.3, -150, coat="7a3b34", hair="8a8078"); M("kit", 3.6, 11.0, -120, coat="c98a2b", hair="2a1d18"); M("lamb", 8.0, -8.6, -95, coat="4a5560", hair="b8b0a4")
-    M("dobbs", -6.3, -7.6, 105, pose="lean", coat="3d5a4a", hair="54463a"); M("anselm", 0.5, 1.9, 175, pose="sit", coat="5a4a6a", hair="d8d2c6")
+    # Olwen has her back to you and a ladle in the pot
+    M("olwen", -1.12, -1.53, -38, pastime="work", turn=125.0); M("kit", 3.6, 11.0, -120); M("lamb", 8.0, -8.6, -95); M("dobbs", -6.3, -7.6, 105); M("anselm", -1.6, 3.0, -120)
     L.pickup("key", X + 1.3, g(X + 1.3, Z + 3.4) + 0.03, Z + 3.4, name="Rope", item="rope", title="Rope", flag_on_take="topside_rope")
     L.node("TopsideNellie", (112, -2.45, 27), -8, name="Nellie"); L.node("Marker3D", (103.5, 3.12, 17.6), name="WinchPost"); L.piece("barrel", 101.8, 3.1, 17.8, 0)
     x, z = land.KITE; L.node("TopsideKite", (x, g(x, z), z), name="Kite")
