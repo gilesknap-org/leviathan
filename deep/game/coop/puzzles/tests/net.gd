@@ -3,6 +3,7 @@ extends SceneTree
 # slow and lossy. Prints what both sides say.
 #   run.sh headless --script res://coop/puzzles/tests/net.gd -- rooms=1+2 [delay=40] [loss=2]
 #   ... -- acts=res://levels/induction/tests/course.gd rooms=all most=1200     other acts than net_acts.gd
+#   run.sh render ... -- show=<folder>    both games draw, and their acts may leave pictures in $PICTURES
 
 const PairLine := preload("res://coop/tests/pair_line.gd")
 
@@ -12,7 +13,7 @@ func _init() -> void:
 	_run.call_deferred()
 
 func _run() -> void:
-	var o := {rooms = "1", delay = "0", loss = "0", most = "240", acts = "res://coop/puzzles/tests/net_acts.gd"}
+	var o := {rooms = "1", delay = "0", loss = "0", most = "240", acts = "res://coop/puzzles/tests/net_acts.gd", show = ""}
 	for arg in OS.get_cmdline_user_args():
 		o[arg.get_slice("=", 0)] = arg.get_slice("=", 1)
 	var started := Time.get_ticks_msec()
@@ -20,12 +21,14 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(folder)
 	var port := 30000 + OS.get_process_id() % 20000
 	var line := PairLine.new(port + 1, port, float(o.delay) / 1000.0, 0.0, float(o.loss) / 100.0)
+	OS.set_environment("PICTURES", o.show)
+	var way: PackedStringArray = ["--audio-driver", "Dummy", "--windowed", "--resolution", "640x360"] if o.show else ["--headless"]
 	var ids: Array[int] = []
 	for who: String in ["host", "guest"]:
 		OS.set_environment("XDG_DATA_HOME", folder.path_join("data_" + who))
-		ids.append(OS.create_process(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"),
+		ids.append(OS.create_process(OS.get_executable_path(), way + PackedStringArray(["--path", ProjectSettings.globalize_path("res://"),
 			"--log-file", folder.path_join(who + ".log"), "--script", "res://coop/puzzles/tests/net_side.gd", "--", who,
-			str(port if who == "host" else port + 1), o.rooms, str(int(float(o.delay) * 0.12) + 10), o.acts]))
+			str(port if who == "host" else port + 1), o.rooms, str(int(float(o.delay) * 0.12) + 10), o.acts])))
 	while Time.get_ticks_msec() - started < float(o.most) * 1000.0 and ids.any(func(id: int) -> bool: return OS.is_process_running(id)):
 		line.pump()
 		OS.delay_usec(500)

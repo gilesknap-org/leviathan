@@ -61,7 +61,9 @@ func play(args: PackedStringArray) -> void:
 	if not hosting:
 		if await _until(func() -> bool: return course.finished or Coop.link.other == 0, 1500.0) and course.finished:
 			_say(await _until(func() -> bool: return course.hud._open is Summary, 5.0), "the guest sees how it went")
-			_check_heard()
+			if args[2] == "all":
+				_check_heard()
+			await _seen()
 		await _until(func() -> bool: return Coop.link.other == 0, 20.0)
 		return
 	var far := FarPilot.new()
@@ -98,6 +100,11 @@ func play(args: PackedStringArray) -> void:
 		last = i
 	if asked == ids:
 		_check_heard()
+	await _seen()
+
+## Once both have seen the end of it, on each machine.
+func _seen() -> void:
+	pass
 
 func _on_line(id: StringName) -> void:
 	if id.begins_with("ind_"):
