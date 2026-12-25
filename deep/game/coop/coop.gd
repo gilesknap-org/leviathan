@@ -93,10 +93,12 @@ func partner_name() -> String:
 func together() -> bool:
 	return active and link.other != 0 and is_instance_valid(people.partner)
 
-## What two may play: the course made for them, then every story chapter marked safe for two.
+## What two may play: every story chapter marked safe for two. Until the first of them is, the course made for two comes
+## before the rest.
 func chapters() -> Array[Dictionary]:
-	var out: Array[Dictionary] = [Game.COURSE]
-	out.append_array(Game.LEVELS.filter(func(l: Dictionary) -> bool: return l.pair or l.id in trying))
+	var out: Array[Dictionary] = Game.LEVELS.filter(func(l: Dictionary) -> bool: return l.pair or l.id in trying)
+	if not out or out[0].id != Game.LEVELS[0].id:
+		out.push_front(Game.COURSE)
 	return out
 
 # ---- things in the level -----------------------------------------------

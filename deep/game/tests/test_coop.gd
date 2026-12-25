@@ -16,6 +16,8 @@ func run() -> Array[String]:
 	_plain()
 	_track()
 	_waves()
+	_fights()
+	_offered()
 	await _solo()
 	await _door()
 	await _no_reply()
@@ -162,6 +164,26 @@ func _waves() -> void:
 	var alone: Array[StringName] = [&"warden"]
 	check(CoopScaling.wave(alone, null) == alone, "a warden stays the only one")
 	check(Coop.wave(ids, null) == ids, "one player meets what the level says")
+
+## The guest hears of a fight that a flag began as "running", in the words of a save. That is not yet won.
+func _fights() -> void:
+	var zone := EncounterZone.new()
+	var won := [0]
+	zone.completed.connect(func() -> void: won[0] += 1)
+	Coop.world.show(zone, "running")
+	check(not zone.done and won[0] == 0, "a fight under way counts as won for the guest")
+	Coop.world.show(zone, true)
+	check(zone.done and won[0] == 1, "a fight won is not won for the guest")
+	zone.free()
+
+## What two are offered, before and after the story is theirs from its beginning.
+func _offered() -> void:
+	var names := func() -> Array: return Coop.chapters().map(func(entry: Dictionary) -> StringName: return entry.id)
+	Coop.trying = [&"kettle"]
+	check(names.call()[0] == &"induction" and &"kettle" in names.call(), "the course does not come first: %s" % [names.call()])
+	Coop.trying = [&"l1_station"]
+	check(names.call()[0] == &"l1_station" and &"induction" not in names.call(), "the story does not begin at Station Nine: %s" % [names.call()])
+	Coop.trying = []
 
 func _solo() -> void:
 	var level := Level.new()

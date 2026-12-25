@@ -8,6 +8,8 @@ signal caught(player: Player)
 @export var wait := 0.8
 @export var sound := &"splash"
 @export var hurts := 0.0
+## Leave whoever hangs from the Line alone: they are held already, and may dip a foot.
+@export var spares_hanging := false
 
 ## Where people are put back: the last of these (world positions) they stood within `ledge` metres of.
 var spots: Array[Vector3] = []
@@ -59,7 +61,7 @@ func _physics_process(delta: float) -> void:
 				if _out[id] <= 0.0:
 					_out.erase(id)
 					_return(p)
-			elif p.alive and overlaps_body(p):
+			elif p.alive and overlaps_body(p) and not (spares_hanging and LineTool.of(p) and LineTool.of(p).hanging):
 				_catch(p)
 
 func _catch(p: Player) -> void:

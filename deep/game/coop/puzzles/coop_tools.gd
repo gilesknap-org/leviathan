@@ -3,6 +3,21 @@ class_name CoopTools
 #   CoopTools.equip(level)            when both players exist; safe to call again
 # Each machine drives only its own player.
 
+## The Line has been handed out in the story: every chapter after that begins with it.
+const HAVE_LINE := &"has_line"
+
+## A chapter of the story, for two: what they have been given so far, and somebody to say how it works.
+static func carry(level: Level) -> void:
+	if not Coop.paired or not Game.LEVELS.any(func(l: Dictionary) -> bool: return l.id == level.level_id):
+		return
+	if not level.hud._root.has_node(^"Coach"):
+		var coach := CoopCoach.new()
+		coach.name = "Coach"
+		level.hud._root.add_child(coach)
+		coach.setup(level)
+	if Game.flag(HAVE_LINE):
+		equip(level)
+
 static func equip(level: Node, forks := false) -> CoopLine:
 	var line := level.get_node_or_null(^"CoopLine") as CoopLine
 	if not line:
