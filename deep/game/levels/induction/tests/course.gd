@@ -124,6 +124,8 @@ func _solve(id: String) -> bool:
 ## Through the open door, along the passage and in at the next one, side by side.
 func _walk(i: int) -> void:
 	var before: Node3D = course.stretches[i - 1].node
+	if is_instance_valid(course.line):
+		plays.check(course.line.get_children().all(func(n: Node) -> bool: return not n is LineView or n.global_position == Vector3.ZERO), "the rope is drawn away from its ends")
 	if plays.level.line and plays.level.line.strung():
 		plays.level.line.ask(&"stow", 0)
 	for part: Array in [[before, [before.exit + Vector3(0, 0, 4.6), before.exit + Vector3(0, 0, 1.2)] if before.door else [before.exit]],
