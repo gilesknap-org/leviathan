@@ -134,6 +134,17 @@ func _unplugged() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	_check(not get_tree().paused, "closing the pause menu left the game stopped")
+	# Another window in front. Bots play on, a player does not.
+	var hud := (Game.level as Level).hud
+	var bots := Settings.volatile
+	Settings.volatile = false
+	hud.notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	Settings.volatile = bots
+	_check(get_tree().paused and hud._open is PauseMenu, "another window in front did not pause")
+	if hud._open:
+		hud._open.close()
+	await get_tree().process_frame
+	await get_tree().process_frame
 	for action: StringName in [&"ui_accept", &"ui_cancel", &"ui_up", &"ui_down", &"ui_left", &"ui_right"]:
 		_check(InputMap.action_get_events(action).any(Controls.is_pad_event), "no pad button for %s" % action)
 
