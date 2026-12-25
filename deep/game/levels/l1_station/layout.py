@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
+import names
 import sets
 import solids
 from cavekit import Level
@@ -33,12 +34,58 @@ def ground(X, Z):
 
 class Build:
     def __init__(self):
-        self.L = Level("l1_station", "Station Nine", seed=9)
+        self.L = Level("l1_station", "Station Nine", seed=9); self.lamps = 0
 
     # ---- small helpers ----
     def sign(self, name, x, y, z, yaw, w=1.2, h=0.6):
         m = solids.Mesh(); m.quad(name, w, h, (x, y, z), solids.yaw_matrix(yaw)); m.box("steel_dark", (w + 0.06, h + 0.06, 0.02), (x + 0.013 * math.sin(math.radians(yaw)), y, z + 0.013 * math.cos(math.radians(yaw))), yaw, bevel=0.004)
         self.L.mesh(m, solid=False, name="Sign", far=45)
+
+    # ---- the three circuits: one colour each, from the board in the canteen to the breaker ----
+    CIRCUITS = dict(dorms=("line_blue", "4aa2ff", "blue"), shop=("line_yellow", "ffb21e", "yellow"), tunnel=("line_green", "38e070", "green"))
+
+    def line(self, circuit, *points, y=0.006, w=0.11):
+        """Painted on the floor. Points are (x, z)."""
+        m = solids.Mesh()
+        for a, b in zip(points, points[1:]):
+            m.span(self.CIRCUITS[circuit][0], (min(a[0], b[0]) - w / 2, y - 0.012, min(a[1], b[1]) - w / 2), (max(a[0], b[0]) + w / 2, y, max(a[1], b[1]) + w / 2), bevel=0.0, grime=0.25)
+        self.L.mesh(m, solid=False, name="Line", far=60)
+
+    def conduit(self, circuit, *points, start=0.0, every=3.0, r=0.045, hang=None, bend=0.12, clamps=True):
+        """Painted pipe with a pilot lamp every so often. hang: height of the ceiling its hangers go up to. Returns where along the circuit it ends."""
+        paint, glow, _ = self.CIRCUITS[circuit]; p = solids.fillet(points, bend); m = solids.Mesh(); m.tube(paint, p, r, 10, grime=0.2); gone = 0.0; due = 1.0
+        for a, b in zip(p, p[1:]):
+            a, b = np.array(a, float), np.array(b, float); d = np.linalg.norm(b - a)
+            while d > 1e-6 and due <= gone + d:
+                c = a + (b - a) * ((due - gone) / d); u = (b - a) / d; level = abs(u[1]) < 0.5
+                if clamps:
+                    m.lathe("steel_dark", [(r, -0.03), (r + 0.016, -0.03), (r + 0.016, 0.03), (r, 0.03)], c, solids.look_basis(u), 10)
+                if hang is not None and level:
+                    m.rod("steel_dark", c, (c[0], hang, c[2]), 0.008, 6)
+                off = np.array([0, -r - 0.012, 0]) if level else np.array([0.0, 0, 0]) + self._outward(c, r + 0.012)
+                self.lamps += 1; self.L.node("PilotLamp", c + off, name=f"Pilot{self.lamps}", color=glow, until_flag="l1_" + circuit, along=round(start + due, 2), size=0.036); due += every
+            gone += d
+        self.L.mesh(m, solid=False, name="Conduit", far=70); return start + gone
+
+    def _outward(self, c, r):
+        """Off a wall into the room, for a lamp on an upright pipe: towards the middle of whichever room it stands in."""
+        x, z = {True: (2, -34), False: (28, -32)}[c[0] < 14] if c[1] > -0.5 and c[0] > -9 else ((-34, -26) if c[1] > -0.5 else (-14, -48) if c[2] < -40 else (-4, -24))
+        d = np.array([x - c[0], 0, z - c[2]]); d[0 if abs(d[0]) < abs(d[2]) else 2] = 0; return d / max(np.linalg.norm(d), 1e-6) * r
+
+    def breaker(self, circuit, x, y, z, yaw, name, verb):
+        """The cabinet in a painted frame, with its name and two lamps that burn in its colour until it is thrown."""
+        L = self.L; paint, glow, plate = self.CIRCUITS[circuit]; R = solids.yaw_matrix(yaw); at = lambda *p: np.array([x, y, z]) + R @ np.array(p, float); m = solids.Mesh()
+        L.piece("breaker", x, y, z, yaw)
+        for s in (-1, 1):
+            m.box(paint, (0.14, 2.86, 0.14), at(s * 0.92, 1.43, -0.52), R, grime=0.25); m.box("steel_dark", (0.24, 0.03, 0.24), at(s * 0.92, 0.015, -0.52), R, bevel=0.004)
+            m.box(paint, (0.06, 0.06, 0.6), at(s * 0.92, 2.7, -0.24), R, bevel=0.004)
+        m.box(paint, (1.98, 0.5, 0.12), at(0, 2.6, -0.52), R, grime=0.2); names.board(m, "BREAKER", at(0, 2.6, -0.6), yaw, 0.42, 1.8, plate)
+        m.box("steel_dark", (1.4, 0.035, 0.2), at(0, 2.87, -0.62), R, bevel=0.004); m.box("lamp_glass", (1.3, 0.02, 0.04), at(0, 2.845, -0.68), R, bevel=0.0)
+        L.mesh(m, name="BreakerFrame", solid=False)
+        L.node("Breaker", at(0, 1.2, -0.55), yaw, name=name, flag="l1_" + circuit, verb=verb, hold_time=0.6, children=[dict(type="Node3D", name="Lever", mesh="breaker_lever", pos=(0, 0, 0.02), yaw=0)])
+        for i, s in enumerate((-1, 1)):
+            L.node("PilotLamp", at(s * 0.92, 2.94, -0.52), yaw, name=f"Beacon{circuit}{i}", color=glow, until_flag="l1_" + circuit, after="e8fff0", size=0.1, reach=7.0 if i else 0.0, energy=3.4)
+        L.node("PilotLamp", at(0, 1.78, -0.56), yaw, name=f"Tell{circuit}", color="ff3a20", until_flag="l1_" + circuit, after="50ff80", size=0.05)
 
     def log(self, id, x, y, z, yaw=0.0, **k):
         self.L.piece("papers", x, y - 0.01, z, yaw, 0.55, collide=False); self.L.log("Log_" + id, x, y + 0.03, z, *LOGS[id], yaw=yaw, **k)
@@ -152,9 +199,12 @@ class Build:
                 L.piece("pillar", x, 0, z)
         L.light("tube", -6, 3.4, -9, 90, style="dying", energy=3.2, reach=9); L.light("caged", 2, 3.4, -16.6, reach=9, energy=2.6, style="flicker"); L.light("fill", 2, 2.6, -12, reach=13, energy=0.8, color="7a8a90")
         self.props(("reception_desk", 2, 0, -13.5, 180), ("chair", 1.4, 0, -14.6, 160), ("cabinet", -6.9, 0, -18.9, 180), ("cabinet", -6.3, 0, -18.9, 180), ("bench", -7.2, 0, -7.4, 90), ("bench", -7.2, 0, -10.4, 90), ("radio_transmitter", -2.4, 0, -19.1, 180), ("noticeboard", 8.9, 1.75, -19.66, 180), ("poster_family", -7.66, 1.9, -8.8, -90), ("poster_deeper_together", -7.66, 1.9, -11.6, -90), ("poster_red_amber", 11.66, 1.9, -15.4, 90), ("chair_fallen", 3.2, 0, -15.6, 30), ("desk", 7.4, 0, -17.4, 90), ("cable_bundle", -0.9, 0, -18.3, 40), ("vending", 10.9, 0, -7.4, 90),
-            ("speaker", 2, 3.0, -19.55, 180), ("clock", 6.2, 2.7, -19.6, 180), ("radio", 0.4, 1.06, -13.6, 0), ("mug", 2.7, 1.06, -13.4, 0), ("chair", 4.4, 0, -10.0, 250), ("shelf", -4.4, 0, -19.2, 180), ("book", -4.4, 1.05, -19.1, 20), ("crate_wood", -7.0, 0, -15.6, 12), ("papers", 3.3, 0.01, -8.4, 30, 0.6), ("papers", 1.0, 0.01, -9.6, 100, 0.6), ("papers", 5.9, 0.01, -16.4, 10, 0.6), ("shelf", 11.2, 0, -14.6, 90), ("crate_wood_small", -5.4, 0, -6.2, 30), ("sandbags", -1.4, 0, -6.6, 80), ("cabinet", 11.3, 0, -18.4, 90), ("cabinet", 11.3, 0, -17.8, 90))
-        self.sign("sign_days", 5.2, 2.0, -19.66, 180, 2.2, 1.1); self.sign("sign_hub", 2, 3.0, -19.5, 180, 1.0, 0.3)
-        self.log("desk", 2.9, 1.09, -13.7, 160); self.log("radio", 7.2, 0.78, -17.0, 90); L.pickup("weapon", 1.7, 1.12, -13.5, item="spanner", name="Spanner", objective_on_take="Restore power to the winch")
+            ("speaker", 4.3, 3.0, -19.55, 180), ("clock", 6.2, 2.7, -19.6, 180), ("radio", 0.4, 1.06, -13.6, 0), ("mug", 2.7, 1.06, -13.4, 0), ("chair", 4.4, 0, -10.0, 250), ("shelf", -4.4, 0, -19.2, 180), ("book", -4.4, 1.05, -19.1, 20), ("crate_wood", -7.0, 0, -15.6, 12), ("papers", 3.3, 0.01, -8.4, 30, 0.6), ("papers", 1.0, 0.01, -9.6, 100, 0.6), ("papers", 5.9, 0.01, -16.4, 10, 0.6), ("shelf", 11.2, 0, -14.6, 90), ("crate_wood_small", -5.4, 0, -6.2, 30), ("sandbags", -1.4, 0, -6.6, 80), ("cabinet", 11.3, 0, -18.4, 90), ("cabinet", 11.3, 0, -17.8, 90))
+        self.sign("sign_days", 5.2, 2.0, -19.66, 180, 2.2, 1.1);
+        self.log("desk", 2.9, 1.09, -13.7, 160); self.log("radio", 7.2, 0.78, -17.0, 90); L.pickup("weapon", 1.75, 1.12, -13.36, item="spanner", name="Spanner", flag_on_take="l1_armed", scale=(1.3, 1.3, 1.3))
+        # Its own lamp over the desk, and the red box it came out of
+        L.piece("toolbox", 1.0, 1.06, -13.6, 25, collide=False); pendant = solids.Mesh(); pendant.rod("steel_dark", (1.75, 2.62, -13.3), (1.75, 3.72, -13.3), 0.012, 6); pendant.lathe("paint_red", [(0.05, 0.2), (0.24, 0.0), (0.23, 0.0), (0.04, 0.19)], (1.75, 2.44, -13.3), None, 20); pendant.cyl("lamp_glass", 0.055, 0.07, (1.75, 2.46, -13.3), seg=12); L.mesh(pendant, solid=False, name="Pendant")
+        L.light("spot", 1.75, 2.42, -13.3, 0, 0, energy=7, reach=3.4, angle=40, color="ffc070", priority=2.0); L.light("fill", 1.75, 1.75, -13.0, reach=2.6, energy=1.2, color="ffb860")
         L.light("desk", 3.6, 1.06, -13.5, 200, style="flicker"); L.light("emergency", 11.55, 2.8, -12, 90); L.light("emergency", -7.55, 2.8, -14.5, -90); L.light("screen", 10.0, 1.4, -7.4, 90, energy=0.8)
         L.decal("stain", 7, 0, -8, (3, 3)); L.decal("rust_run", -7.7, 2.6, -17, (1.5, 2.5), "w"); L.effect("drip", 7, 3.4, -8, size=(0.6, 3.4, 0.6))
         self.lobby()
@@ -167,9 +217,9 @@ class Build:
         # Sick bay
         L.door(12, -10, "z", leaf="door_bulkhead", name="DoorSick"); L.room("SickBay", 12, -16, 20, -8, wall="wall_tile", floor="floor_white", ceil={"ceil_light": 1, "ceil_panel": 1}, circuit="main")
         self.props(("bunk", 18.4, 0, -14.8, 180), ("bunk", 18.4, 0, -9.4, 0), ("cabinet", 13.0, 0, -15.1, 180), ("desk", 15.4, 0, -9.1, 0), ("chair", 15.2, 0, -10.2, 190), ("sink", 14.6, 0, -15.75, 180), ("body_bag", 15.8, 0, -12.8, 100))
-        L.piece("sign_way_infirmary", 11.66, 2.95, -10, 90, 1.1); L.piece("poster_report", 14.0, 1.8, -15.66, 180); L.piece("medicine_cabinet", 16.4, 1.6, -15.66, 180); L.piece("medicine_door", 16.7, 1.6, -15.44, 290); self.log("doctor", 15.8, 0.77, -9.1, 0); L.pickup("injector", 16.4, 1.5, -15.5, 1, name="InjectorSick"); L.light("desk", 14.9, 0.75, -9.2, 0)
+        L.piece("poster_report", 14.0, 1.8, -15.66, 180); L.piece("medicine_cabinet", 16.4, 1.6, -15.66, 180); L.piece("medicine_door", 16.7, 1.6, -15.44, 290); self.log("doctor", 15.8, 0.77, -9.1, 0); L.pickup("injector", 16.4, 1.5, -15.5, 1, name="InjectorSick"); L.light("desk", 14.9, 0.75, -9.2, 0)
         L.decal("blood_pool", 16.2, 0, -12.6, (1.8, 1.6))
-        L.corridor((2, -22), y=0, circuit="main", pipes=0); L.door(2, -20, "x", kind="open"); L.door(2, -24, "x", leaf="door_bulkhead", name="DoorHub")
+        L.corridor((2, -22), y=0, circuit="main", pipes=0); L.door(2, -20, "x", kind="open"); L.door(2, -24, "x", leaf="door_bulkhead", name="DoorHub", type="JammedDoor", free_flag="l1_door", past_flag="l1_hub", tried_flag="l1_jam", tried_objective="Find something to lever the canteen door open", jammed_text="Jammed. It needs a lever", lever_text="Lever it open with the spanner")
         L.zone("Reception", (-16, -0.5, -23), (20, 4, 4), "Station Nine, reception", ambience="amb_station", music="silence"); L.checkpoint("CheckReception", 2, 0, -7, 0, restore_health=80.0)
 
     def lobby(self):
@@ -227,7 +277,7 @@ class Build:
             L.light("caged", x, 4.6, z, style=s, reach=12)
         L.light("fill", 2, 5, -34, reach=16, energy=0.8, color="6f8ea8")
         # Three ways out, painted large
-        self.props(("sign_way_dormitories", -7.64, 3.35, -30, -90, 1.5), ("sign_way_workshop", 11.64, 3.35, -30, 90, 1.5), ("sign_way_service_tunnel", -7.64, 2.3, -25.4, -90, 1.0), ("sign_arrow", -7.64, 2.3, -24.42, -90, 1.0), ("sign_way_shaft", 2, 3.3, -43.64, 180, 1.3))
+        self.circuit_board()
         L.node("Breakable", (-1.8, 0, -26.0), 20, name="CrateHub", mesh="crate_wood", size=(1.0, 0.9, 1.0), surface="wood", drops="flare", drop_amount=1)
         L.pickup("flare", -6.9, 0.9, -36.4, 2, name="FlaresHub"); L.pickup("injector", -3.4, 0.84, -27.0, 1, name="InjectorHub")
         # Cold store, off the balcony
@@ -236,6 +286,61 @@ class Build:
         L.decal("tally", 15.6, 5.6, -48, (1.6, 1.0), "e"); L.pickup("amber", 11.2, 5.06, -51.0, 3, name="AmberCold"); L.pickup("rivets", 15.0, 4.03, -49.9, 12, name="RivetsCold"); L.light("tube", 12, 7.35, -48, 90, energy=1.4, color="b8e0ff", style="flicker"); L.secret("SecretCold", (8.5, 4, -51.5), (15.5, 7, -44.6), "The cold store")
         L.zone("Canteen", (-8, -0.5, -44), (12, 9, -24), "Canteen", ambience="amb_station", music="calm", direct="d1_hub", objective="Throw the three breakers: dormitories, workshop, service tunnel"); L.checkpoint("CheckHub", 2, 0, -26.5, 0, restore_health=80.0)
         L.encounter("HubAmbush", (-7.5, 0, -43.5), (11.5, 7, -24.5), ["skitter*3", "host, skitter"], spawns=[(-5, 4, -42, 180), (10, 4, -38, 180), (2, 0.8, -34, 180), (-10, 0, -30, -90), (14, 0, -30, 90)], trigger=1, start_flag="l1_second", next_when_left=1)
+
+    def circuit_board(self):
+        """What is still dark: the three circuits with a lamp each, where the ways part, and a painted line and a pipe of its colour to every breaker."""
+        L = self.L; x, z = 2.0, -30.9; y = 2.72; m = solids.Mesh(); W, H = 3.7, 1.66
+        for s in (-1, 1):
+            m.box("steel_dark", (0.12, y + H / 2, 0.12), (x + s * (W / 2 + 0.06), (y + H / 2) / 2, z), 0); m.box("steel_dark", (0.36, 0.03, 0.36), (x + s * (W / 2 + 0.06), 0.015, z), 0, bevel=0.004)
+        m.box("paint_grey", (W, H, 0.07), (x, y, z), 0, grime=0.25); m.box("steel_dark", (W + 0.24, 0.05, 0.3), (x, y + H / 2 + 0.02, z + 0.06), 0, bevel=0.006); m.box("lamp_glass", (W - 0.5, 0.022, 0.05), (x, y + H / 2 - 0.015, z + 0.15), 0, bevel=0.0)
+        names.board(m, "BREAKERS", np.array([x, y + 0.6, z + 0.05]), 180, 0.34, 2.4, "ink")
+        for i, (circuit, text) in enumerate((("dorms", "< DORMITORIES"), ("shop", "WORKSHOP >"), ("tunnel", "< v SERVICE TUNNEL"))):
+            row = y + 0.24 - i * 0.4; _, glow, plate = self.CIRCUITS[circuit]
+            w, _ = names.board(m, text, np.array([x + 0.28, row, z + 0.05]), 180, 0.35, 2.95, plate)
+            m.lathe("steel_dark", [(0.15, 0.0), (0.15, 0.04), (0.11, 0.05)], (x - 1.55, row, z + 0.035), solids.look_basis((0, 0, 1)), 16)
+            L.node("PilotLamp", (x - 1.55, row, z + 0.09), 180, name=f"Board{circuit}", color=glow, when_flag="l1_" + circuit, size=0.1, reach=2.2, energy=0.8)
+        names.board(m, "RECEPTION", np.array([x, y, z - 0.05]), 0, 0.42, 2.6)
+        L.mesh(m, solid=False, name="NameBoard")
+        for s in (-1, 1):
+            L.colliders.append(((x + s * (W / 2 + 0.06) - 0.08, 0, z - 0.08), (x + s * (W / 2 + 0.06) + 0.08, 3.5, z + 0.08)))
+        # Dormitories, blue: along the corridor and across the common room
+        self.line("dorms", (0.1, -30.7), (0.1, -29.3), (-37.6, -29.3), (-37.6, -26), (-39.0, -26))
+        a = self.conduit("dorms", (-7.45, 0, -28.35), (-7.45, 2.9, -28.35), (-7.45, 2.9, -29.5), (-28.75, 2.9, -29.5), start=4.0, hang=3.12)
+        self.conduit("dorms", (-28.75, 2.9, -29.5), (-28.75, 3.38, -29.5), (-39.3, 3.38, -29.5), (-39.3, 3.38, -26.6), (-39.3, 2.7, -26.6), start=a, hang=3.7)
+        # Workshop, yellow: over its door, up the wall and along above the gantry
+        self.line("shop", (3.9, -30.7), (3.9, -29.3), (22.0, -29.3), (22.0, -31.2), (25.0, -31.2)); self.line("shop", (33.2, -31.2), (34.2, -31.2), (34.2, -38), (28, -38), (28, -38.8), y=4.03)
+        a = self.conduit("shop", (11.45, 0, -28.35), (11.45, 2.9, -28.35), (11.45, 2.9, -29.5), (20.62, 2.9, -29.5), start=4.0, hang=3.12)
+        self.conduit("shop", (20.62, 2.9, -29.5), (20.62, 7.3, -29.5), (20.62, 7.3, -39.3), (27.4, 7.3, -39.3), (27.4, 6.7, -39.3), start=a)
+        # Service tunnel, green: down the hatch, along the old main and in over the door
+        self.line("tunnel", (0.5, -30.7), (0.5, -28.75), (-6.0, -28.75), (-6.0, -28.1))
+        a = self.conduit("tunnel", (-7.45, 1.7, -24.35), (-7.45, -1.1, -24.35), (-0.6, -1.1, -24.35), (-0.6, -1.1, -25.4), (0.7, -1.1, -25.4), (0.7, -1.9, -26.95), start=4.0); up = 0.275
+        a = self.conduit("tunnel", (0.7, -1.9, -26.95), (5.6, -3.0 + up, -29.4), (8.9, -3.9 + up, -34), (8.0, -4.1 + up, -40), (3, -4.0 + up, -46.2), (-3.8, -3.2 + up, -49.9), (-6.6, -2.6 + up, -50.55), start=a, bend=0.35)
+        self.conduit("tunnel", (-6.6, -2.6 + up, -50.55), (-6.9, -1.12, -50.4), (-8.8, -1.12, -50.4), (-8.8, -1.12, -44.75), (-13.0, -1.12, -44.75), (-13.0, -1.35, -44.75), start=a)
+
+    def signs(self):
+        """What lies behind each door, on both sides, in the Zones' own words."""
+        L = self.L; o, h, p = (lambda *a, **k: names.over(L, *a, **k)), (lambda *a, **k: names.hung(L, *a, **k)), (lambda *a, **k: names.post(L, *a, **k))
+        p("^ STATION NINE", 4.6, 0.1, 50.5, 180, h=0.46, most=3.0)
+        o("RECEPTION", 2, -4, "n", back=0.28); o("SURFACE YARD", 2, -4, "s", back=0.27); o("SURFACE YARD", 2, 4, "s", back=0.47, h=0.36, up=3.45)
+        o("CANTEEN", 2, -20, "n", back=0.46); o("INFIRMARY", 12, -10, "e", colour="cream"); o("RECEPTION", 12, -10, "w")
+        # The canteen
+        o("RECEPTION", 2, -24, "s"); o("DORMITORIES", -8, -30, "w", back=0.46); o("WORKSHOP", 12, -30, "e", back=0.46); o("v SERVICE TUNNEL", -8, -26, "w", back=0.4, up=2.42, h=0.42, colour="green"); o("SHAFT OVERLOOK", 2, -44, "n")
+        o("DORMITORIES", -8, -42, "w", y=4, back=0.46); o("WORKSHOP", 12, -38, "e", y=4, back=0.46)
+        # Dormitories
+        h("< WASHROOM | DORMITORY A >", -11.3, -30, "w", back_text="CANTEEN", most=2.3, under=("^ BREAKER", "blue")); h("^ COMMON ROOM | DORMITORY B >", -22.8, -30, "w", back_text="< DORMITORY A | WASHROOM >", most=2.3, under=("^ BREAKER", "blue"))
+        o("< CANTEEN", -14, -32, "s"); o("< CANTEEN", -26, -32, "s"); o("CANTEEN >", -14, -28, "n"); o("CANTEEN", -28, -30, "e"); o("CANTEEN", -18, -40, "n")
+        # Workshop
+        h("WORKSHOP", 14.9, -30, "e", back_text="CANTEEN", under=("^ BREAKER", "yellow")); o("CANTEEN", 20, -30, "w"); o("CANTEEN", 20, -38, "w", y=4); o("PUMP HALL", 30, -40, "n")
+        p("BREAKER /", 25.5, 0, -32.5, 90, colour="yellow", h=0.42); o("< BREAKER", 36, -31.2, "e", y=4, back=0.56, up=2.0, colour="yellow")
+        # Below
+        o("SERVICE TUNNEL >", -3.6, -28, "n", y=-4, back=0.32, up=2.2, h=0.4); o("^ CANTEEN", -6, -28, "n", y=-4, back=0.32, up=2.75, h=0.4, most=1.8)
+        o("SERVICE TUNNEL", -8, -50, "e", y=-4, back=0.62, up=2.62, h=0.4); o("^ SAFE ROOM", -20, -47.4, "w", y=-4, back=0.7, up=1.9, h=0.36)
+        # Past the barricade
+        h("SAFE ROOM", -9.4, -46, "w", back_text="SHAFT OVERLOOK"); h("SHAFT OVERLOOK", 2, -49.4, "n", back_text="^ CANTEEN | SAFE ROOM >", most=2.3); o("SHAFT OVERLOOK", -12, -46, "e"); o("CANTEEN", 2, -44, "s", back=0.3, up=2.84, h=0.3, lamp=False)
+        o("CANTEEN", 2, -52, "s", back=0.46); o("PUMP HALL", 8, -54, "e"); o("UPPER SHAFT", 2, -60, "n"); h("< PUMP HALL", 18.6, -54, "e", back_text="SHAFT OVERLOOK")
+        o("SHAFT OVERLOOK", 22, -64, "s", back=0.46); o("WORKSHOP", 34, -64, "s", y=-4, back=0.32); o("MAIN SWITCH", 40, -88, "n", back=0.32, colour="red")
+        o("SURVEY GALLERY", -4, -102, "w", y=-24, back=0.4)
+        p("v SURVEY GALLERY", -11.7, -8, -80.75, 90, h=0.32); p("LIFT STATION >", -33.6, -14, -88.9, 180, h=0.32)
 
     def _bent_rail(self):
         m = solids.Mesh(); m.tube("paint_yellow", solids.smooth_path([(4.6, 5.05, -40.45), (5.0, 4.9, -40.2), (5.4, 4.3, -39.6), (5.5, 3.5, -39.4)], 0.2), 0.026, 8); m.tube("paint_yellow", solids.smooth_path([(6.9, 5.05, -40.45), (6.5, 4.7, -40.3), (6.3, 4.1, -40.0)], 0.2), 0.026, 8); return m
@@ -284,7 +389,7 @@ class Build:
         L.set(evenings, -29.4, 0, -24.4, 90)
         self.props(("noticeboard", -28.34, 1.75, -23.4, 90), ("clock", -28.34, 2.6, -25.4, 90), ("counter", -33.6, 0, -31.55, 180), ("counter", -31.6, 0, -31.55, 180), ("plate", -33.9, 0.93, -31.5, 0), ("mug", -33.2, 0.93, -31.6, 0), ("bottle", -32.0, 0.93, -31.5, 0), ("tin", -31.3, 0.93, -31.6, 0), ("sink", -35.2, 0, -31.75, 180), ("string_lights", -36, 3.5, -28, -45), ("poster_deeper_together", -33.0, 1.9, -31.66, 180), ("papers", -35.0, 0.01, -27.4, 30), ("chair", -36.9, 0, -24.4, 130), ("cable_bundle", -38.6, 0, -24.0, 40), ("toolbox", -38.4, 0, -27.4, 100), ("radio", -39.2, 0, -28.4, -90))
         L.light("fill", -30.6, 2.2, -24.4, reach=7, energy=2.6, color="ffb060"); L.light("fill", -36, 2.6, -29, reach=9, energy=1.6, color="ffc890")
-        L.piece("breaker", -39.6, 0, -26, -90); L.node("Switch", (-39.05, 1.2, -26), -90, name="BreakerDorms", flag="l1_dorms", verb="Throw the dormitory breaker", hold_time=0.6); L.light("spot", -37.2, 3.3, -26, 90, -40, energy=5, reach=6, color="ffd0a0"); L.decal("chalk_lights", -39.62, 2.6, -23.6, (2.0, 1.0), "w")
+        self.breaker("dorms", -39.6, 0, -26, -90, "BreakerDorms", "Throw the dormitory breaker"); L.light("spot", -37.2, 3.3, -26, 90, -40, energy=5, reach=6, color="ffd0a0"); L.decal("chalk_lights", -39.62, 2.6, -23.6, (2.0, 1.0), "w")
         L.door(-34, -20, "x", kind="broken", depth=2.6); L.tunnel([(-34, 0, -19), (-36, 0.3, -15), (-40, 0.6, -13)], radius=1.6, wet=0.6); L.scatter("growth", 0.12, lo=(-42, -1, -20), hi=(-32, 4, -11), up=(0.2, 1), align=0.9)
         for x, y, z, yaw in ((-11.9, 2.7, -31.4, 0), (-24.2, 2.7, -28.6, 180), (-12.6, 2.8, -33.6, 90), (-28.6, 2.8, -23.8, 90)):
             L.light("emergency", x, y, z, yaw)
@@ -306,7 +411,7 @@ class Build:
         L.deck(20.4, -39.6, 35.6, -36.4, 4, legs=0); L.deck(32.4, -36.4, 35.6, -30, 4, legs=0)
         L.rail((21.6, 4, -36.45), (32.4, 4, -36.45), (32.4, 4, -32.2)); L.rail((32.4, 4, -30.05), (35.5, 4, -30.05))
         L.stairs((25.2, 0, -31.2), (32.4, 4, -31.2), 1.6)
-        L.piece("breaker", 28, 4, -39.6, 180); L.node("Switch", (28, 5.2, -39.05), 180, name="BreakerShop", flag="l1_shop", verb="Throw the workshop breaker", hold_time=0.6); L.light("spot", 28, 7.2, -37.4, 0, -45, energy=5, reach=6, color="ffd0a0")
+        self.breaker("shop", 28, 4, -39.6, 180, "BreakerShop", "Throw the workshop breaker"); L.light("spot", 28, 7.2, -37.4, 0, -45, energy=5, reach=6, color="ffd0a0")
         L.door(20, -38, "z", y=4, leaf="door_bulkhead", name="DoorBridge", needs_power="l1_shop"); L.corridor((14, -38), (18, -38), y=4, theme="mustard", pipes=0, **c); L.door(12, -38, "z", y=4, kind="open")
         # Paint store, and the way the things get in
         L.door(36, -26, "z", kind="crawl"); L.room("PaintStore", 36, -32, 44, -24, wall="wall_concrete", floor="floor_concrete", ceil="ceil_pipe")
@@ -344,7 +449,7 @@ class Build:
         L.pickup("amber", 16.2, -5.3, -39.6, 4, name="AmberVein"); L.secret("SecretVein", (13.4, -6, -42), (18, -2.4, -37), "Red in the rock"); L.scatter("amber_lump", 0.22, lo=(12, -7, -43), hi=(19, -2, -36), align=0.9)
         L.room("Valves", -20, -52, -8, -44, y=-4, wall={"wall_pipe": 2, "wall_concrete": 2}, floor={"floor_grate": 1, "floor_plate": 1}, ceil={"ceil_pipe": 1, "ceil_light": 1}, **c); L.door(-8, -50, "z", y=-4, kind="open", depth=1.0)
         self.props(("switchboard", -14.6, -4, -51.62, 180), ("pipe_valve", -9.0, -2.9, -47.8, 0), ("pipe_stand", -9.0, -3.5, -47.8, 90), ("barrel", -9.2, -4, -45.2, 0), ("crate_steel", -10.4, -4, -45.4, 30), ("shelf", -15.4, -4, -51.2, 180), ("workbench", -10.8, -4, -51.0, 180))
-        L.piece("breaker", -14, -4, -44.4, 0); L.node("Switch", (-14, -2.8, -44.95), 0, name="BreakerTunnel", flag="l1_tunnel", verb="Throw the tunnel breaker", hold_time=0.6); L.light("spot", -14, -0.8, -46.6, 180, -45, energy=5, reach=6, color="ffd0a0"); L.light("caged", -11, -0.8, -48.6, reach=9)
+        self.breaker("tunnel", -14, -4, -44.4, 0, "BreakerTunnel", "Throw the tunnel breaker"); L.light("spot", -14, -0.8, -46.6, 180, -45, energy=5, reach=6, color="ffd0a0"); L.light("caged", -11, -0.8, -48.6, reach=9)
         self.log("valve", -11.2, -3.02, -50.9, 200); L.pickup("rivets", -10.2, -2.98, -50.9, 10, name="RivetsValve"); L.pickup("injector", -15.4, -2.94, -51.0, 1, name="InjectorValve"); L.decal("chalk_warm", -8.4, -2.3, -46.4, (1.6, 0.8), "e")
         L.set(sets.half_done, -14.7, -4, -49.0, 8)
         self.props(("cable_reel", -18.6, -4, -50.7, 80), ("pipe_t", -17.2, -3.9, -51.2, 30), ("barrel_group", -19.0, -4, -45.2, 0), ("crate_wood", -17.0, -4, -44.9, 8), ("lamp_flood", -16.6, -4, -51.0, 200), ("pillar_steel", -12, -4, -48, 0), ("sandbags", -9.0, -4, -51.5, 180), ("chair", -11.0, -4, -49.8, 160), ("papers", -12.4, -3.99, -50.2, 70), ("cable_bundle", -10.2, -4, -47.0, 60), ("boots", -19.5, -4, -46.4, -80), ("sign_pressure", -8.36, -1.6, -47.8, 90), ("pipe_straight", -9.3, -3.8, -46.6, 4), ("tin", -10.8, -4, -49.2, 0))
@@ -368,7 +473,7 @@ class Build:
         L.pickup("rivets", -13.0, 1.06, -44.9, 12, name="RivetsSafe"); L.pickup("injector", -13.5, 1.5, -44.9, 1, name="InjectorSafe"); L.checkpoint("CheckSafe", -15, 0, -47.5, 180, restore_health=100.0); L.zone("SafeRoom", (-20, 0, -52), (-12, 3.9, -44), "Safe room", ambience="amb_station", music="calm")
         L.room("Overlook", -4, -60, 8, -52, wall={"wall_panel": 1}, floor="floor_plate", ceil={"ceil_light": 1, "ceil_pipe": 1}, circuit="main"); L.door(2, -52, "x", kind="open")
         L.door(-2, -60, "x", kind="window", depth=5); L.door(6, -60, "x", kind="window", depth=5); L.door(2, -60, "x", leaf="door_bulkhead", name="DoorShaft", needs_flag="puzzle_boiler", locked_text="Frozen shut. The boiler might thaw it", depth=5); L.effect("steam", 2, 0.1, -59.4, size=(1.6, 0.4, 0.4), circuit="thaw", amount=1.6)
-        self.props(("console", -1.6, 0, -58.9, 180), ("console", 6.4, 0, -58.9, 180), ("crate_wood", 0.2, 0, -58.9, 12), ("chair", -1.4, 0, -57.6, 20), ("cabinet", 7.1, 0, -53.0, 90), ("bench", -3.2, 0, -55.6, 90), ("monitor_bank", 6.9, 0, -56.6, 90), ("poster_pump_four", -3.66, 1.9, -54.2, -90), ("notice_geothermal", -3.66, 1.6, -57.6, -90, 1.5), ("sign_open_shaft", 3.7, 1.9, -59.66, 180), ("poster_tidy_shaft", 7.66, 1.9, -58.6, 90), ("sign_way_pump_hall", 7.64, 3.3, -54, 90, 1.2), ("pillar_steel", 0, 0, -56, 0), ("pillar_steel", 4, 0, -56, 0), ("duct", 4, 2.75, -54.2, 0), ("duct", 4, 2.75, -58.2, 0), ("locker", 5.4, 0, -52.62, 0), ("locker_open", 6.7, 0, -52.62, 0), ("boots", 4.7, 0, -52.9, 10), ("noticeboard", -0.6, 1.75, -52.36, 0), ("cable_bundle", -0.4, 0.01, -58.2, 60), ("cable_bundle", 5.1, 0.01, -58.3, 200), ("cable_reel", 3.3, 0, -58.9, 70), ("plant_pots", 7.35, 0, -54.0 - 1.6, 90)); self.overlook(); self.sign("sign_overlook", 2, 3.0, -59.6, 180, 1.8, 0.5); 
+        self.props(("console", -1.6, 0, -58.9, 180), ("console", 6.4, 0, -58.9, 180), ("crate_wood", 0.2, 0, -58.9, 12), ("chair", -1.4, 0, -57.6, 20), ("cabinet", 7.1, 0, -53.0, 90), ("bench", -3.2, 0, -55.6, 90), ("monitor_bank", 6.9, 0, -56.6, 90), ("poster_pump_four", -3.66, 1.9, -54.2, -90), ("notice_geothermal", -3.66, 1.6, -57.6, -90, 1.5), ("sign_open_shaft", 3.7, 1.9, -59.66, 180), ("poster_tidy_shaft", 7.66, 1.9, -58.6, 90), ("pillar_steel", 0, 0, -56, 0), ("pillar_steel", 4, 0, -56, 0), ("duct", 4, 2.75, -54.2, 0), ("duct", 4, 2.75, -58.2, 0), ("locker", 5.4, 0, -52.62, 0), ("locker_open", 6.7, 0, -52.62, 0), ("boots", 4.7, 0, -52.9, 10), ("noticeboard", -0.6, 1.75, -52.36, 0), ("cable_bundle", -0.4, 0.01, -58.2, 60), ("cable_bundle", 5.1, 0.01, -58.3, 200), ("cable_reel", 3.3, 0, -58.9, 70), ("plant_pots", 7.35, 0, -54.0 - 1.6, 90)); self.overlook();
         L.log("LogIri2", 0.2, 0.93, -58.9, recording="iri_02", yaw=180); L.light("screen", -1.6, 1.4, -58.3, energy=1.2); L.light("emergency", 7.55, 2.8, -55, 90); L.light("fill", 2, 2.6, -56, reach=9, energy=1.2, color="7a94a4")
         L.corridor((10, -54), (22, -54), (22, -62), circuit="main", pipes=0.5, theme="red"); L.door(8, -54, "z", leaf="door_bulkhead", name="DoorPumps", needs_flag="l1_breakers", locked_text="Throw all three breakers"); L.door(22, -64, "x", y=0, kind="open")
         L.zone("Overlook", (-12, -0.4, -60), (24, 4, -44), "Shaft overlook", ambience="amb_shaft", music="tense", direct="d1_thump")
@@ -481,7 +586,7 @@ class Build:
             guides.beam("rust", (x, -24, -101.9), (x, 1.9, -101.9), (0.14, 0.14))
         L.mesh(guides, solid=False, name="Guides"); L.light("caged", 2, -20.9, -101.8, group="main", energy=4, reach=9, priority=2.0); L.light("emergency", 3.55, -21.0, -96.9, 90, energy=2.4); L.light("caged", -1.4, -20.5, -99.4, reach=8, energy=2.6, style="flicker"); L.light("fill", 0, -21.4, -100, reach=9, energy=0.8, color="a08060")
         self.lift_station()
-        L.node("Switch", (3.55, -22.7, -100.3), 90, name="LiftSwitch", flag="l1_lift", verb="Take the lift down", hold_time=0.5); L.node("ObjectiveMarker", (2, -23, -101), name="MarkLift", when_flag="puzzle_boiler")
+        L.node("Switch", (3.55, -22.7, -100.3), 90, name="LiftSwitch", flag="l1_lift", verb="Take the lift down", hold_time=0.5); L.node("ObjectiveMarker", (2, -23, -101), name="MarkLift", when_flag="l1_gallery")
         L.light("shaft", 2, 13, -76, reach=52, energy=60, angle=20, priority=3.0); L.effect("rain_column", 2, 13, -76, size=(5, 48, 5), amount=2.4); L.light("fill", 2, -12, -76, reach=26, energy=1.6, color="5c7c94"); L.light("fill", 2, -32, -76, reach=24, energy=1.4, color="506e86"); L.light("caged", -9.6, -0.6, -70, group="main", reach=9); L.light("caged", -12.4, -5.4, -80.6, group="main", reach=9); L.light("amber", 11, -26, -84, energy=3.5, reach=12); L.effect("fog", 2, -34, -76, size=(12, 5, 12))
         # Two floods washing the far wall, one near the top and one deep, so the drop has a bottom half
         L.light("flood", 6.9, 0.05, -65.4, 8, -16, energy=55, reach=48, priority=3.0, fog=0.35); L.light("flood", -8.4, -7.95, -80.9, -58, -24, energy=46, reach=44, priority=2.5, color="ffd8a8", fog=0.35)
@@ -564,7 +669,9 @@ class Build:
         L = self.L; shot = lambda name, pos, look, **k: [dict(type="CameraShot", name=name, pos=pos, yaw=0, look_target="@" + name + "At", **k), dict(type="Node3D", name=name + "At", pos=look, yaw=0)]
         L.node("Cutscene", (0, 0, 0), name="CsPower", id="cs_power", children=shot("PowA", (24.6, 5.4, -66), (34, -2, -80), hold=5.0, fov=62) + shot("PowB", (30, 1.8, -83.2), (30, -2, -74), travel=5.0, hold=3.0, fov=56) + shot("PowC", (2, 5.6, -26.2), (2, 2, -38), cut=True, hold=4.0, fov=62) + shot("PowD", (36.8, 1.4, -82.6), (33.4, -3, -64.6), cut=True, hold=5.0, fov=44))
         L.node("Cutscene", (0, 0, 0), name="CsDescent", id="cs_descent", length=29.0, children=shot("DesA", (2, -21.4, -94), (2, -22.4, -101.8), hold=6.0, fov=50) + shot("DesB", (6, -18.5, -90), (0, -44, -76), cut=True, hold=5.0, fov=66) + shot("DesC", (2, -28.6, -102.6), (2, -34.7, -96.6), cut=True, hold=0.5, fov=58) + shot("DesD", (2, -34.4, -102.2), (2, -34.6, -96), travel=7.5, hold=1.0, fov=58) + shot("DesE", (2, -34.5, -99.4), (2, -34.4, -96), travel=5.0, hold=4.0, fov=60))
-        for name, pos, when, until in (("MarkDoor", (2, 1.5, 4), "", "l1_inside"), ("MarkSwitch", (40, 1.2, -87), "l1_breakers", "l1_power"), ("MarkDorms", (-39, 1.2, -26), "l1_hub", "l1_dorms"), ("MarkShop", (28, 5.2, -39), "l1_hub", "l1_shop"), ("MarkTunnel", (-14, -2.8, -45), "l1_hub", "l1_tunnel")):
+        for name, pos, when, until in (("MarkDoor", (2, 1.5, 4), "", "l1_inside"), ("MarkSwitch", (40, 1.2, -87), "l1_breakers", "l1_power"), ("MarkDorms", (-39, 1.2, -26), "l1_hub", "l1_dorms"), ("MarkShop", (28, 5.2, -39), "l1_hub", "l1_shop"), ("MarkHatch", (-6, 0.5, -28.6), "l1_hub", "l1_sump"), ("MarkTunnel", (-14, -2.8, -45), "l1_sump", "l1_tunnel"),
+                ("MarkSpanner", (1.75, 1.1, -13.0), "l1_inside", "l1_armed"), ("MarkCanteen", (2, 1.2, -24), "l1_armed", "l1_hub"), ("MarkHold", (32, -2.6, -76), "l1_awake", "l1_pumps_clear"),
+                ("MarkShaft", (2, 1.2, -60), "puzzle_boiler", "l1_shaft"), ("MarkGallery", (-31, -13, -84), "l1_shaft", "l1_gallery")):
             L.node("ObjectiveMarker", pos, name=name, when_flag=when, until_flag=until)
         L.settings |= dict(environment="storm", rock="rock", fx=dict(interval=9.0, thump_sound="thump_far", strength=0.35, dust=0.6), moon=dict(angle=(-34, 152, 0), color="9db8d6", energy=0.55), level=dict(theme="l1", first_objective="Get to the station", intro_cutscene="cs_landing", outro_cutscene="cs_descent"))
         L.look("station", (-44, -4.4, -106), (46, 8.4, 3.7), fade=1.2)
@@ -582,7 +689,7 @@ class Build:
         v("x1_balcony", (0.4, 1.65, -65.2), (6, -14, -86)); v("x2_stairs", (-9.2, -2.35, -70.8), (4, -8, -86)); v("x8_down", (-10.4, -6.35, -81.4), (4, -16, -78)); v("x3_gallery", (-23.8, -12.3, -90.4), (-35, -11, -88.6)); v("x4_arch", (-27.6, -12.35, -81.2), (-36, -10.4, -89.4)); v("k1_shaft", (2, -29.5, -102.4), (2, -34.7, -96.6)); v("k2_door", (2, -34.5, -99.8), (2, -34.4, -96), 60); v("x9_rail", (4, 1.65, -65.4), (4, -7, -88)); v("x5_lift", (-3, -22.35, -101.4), (3, -22.6, -99)); v("x5b_lift", (2.6, -22.35, -93.4), (0, -22.9, -101)); v("x3b_gallery", (-31.6, -12.35, -77.4), (-30, -13.2, -90)); v("x3c_camp", (-30.5, -12.35, -86.4), (-26, -13, -78)); v("m2b_overlook", (6.8, 1.65, -57.8), (-3, 0.9, -54)); v("x6_up", (2, -22.3, -87.4), (0, 2, -72)); v("x7_shrine", (-5, -11.0, -67.6), (-4, -12, -63.6))
 
     def make(self):
-        self.surface(); self.entrance(); self.hub(); self.dorms(); self.workshop(); self.tunnel(); self.middle(); self.pumps(); self.shaft(); self.landing(); self.story(); self.views()
+        self.surface(); self.entrance(); self.hub(); self.dorms(); self.workshop(); self.tunnel(); self.middle(); self.pumps(); self.shaft(); self.landing(); self.signs(); self.story(); self.views()
         for label, a, b in (("surface", -3, 6), ("ground", -1.5, 3), ("below", -8, -2), ("deep", -26, -10)):
             self.L.floor_map(label, a, b)
         return self.L

@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://world/textures/signs/name_lift_station_r.webp" id="1_2b3dc"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="2_827j4"]
+
+[resource]
+resource_name = "name_lift_station_r"
+albedo_texture = ExtResource("1_2b3dc")
+roughness = 0.5
+roughness_texture = ExtResource("2_827j4")
+emission_enabled = true
+emission_energy_multiplier = 0.4
+emission_texture = ExtResource("1_2b3dc")

@@ -2,6 +2,7 @@ extends Level
 # Station Nine: three breakers in any order, the main switch, steam for the shaft door, then the way down.
 
 const BREAKERS := {&"l1_dorms": "dorms", &"l1_shop": "shop", &"l1_tunnel": "tunnel"}
+const PLACES := {&"l1_dorms": "dormitories", &"l1_shop": "workshop", &"l1_tunnel": "service tunnel"}
 const SIEGES: Array[String] = ["CommonFight", "ShopFight", "HubAmbush", "TunnelFight", "PumpFight"]
 const SIEGE_LOOK := 4.0
 const THE_BOTTOM := -60.0
@@ -33,6 +34,7 @@ func _start() -> void:
 	watch.timeout.connect(_siege)
 	add_child(watch)
 	_board(bool(Game.flag(&"l1_power")), 0.0)
+	_spanner()
 	_waltz()
 	# A reload brings the lamps back without the show
 	for flag: StringName in BREAKERS:
@@ -75,11 +77,23 @@ func _press_on(zone: EncounterZone, at: Vector3) -> void:
 			e.reset_physics_interpolation()
 			_held.erase(e.get_instance_id())
 
+## The door to the canteen is jammed, and the spanner on the desk is what opens it.
+func _spanner() -> void:
+	if Game.loadout.has_weapon(&"spanner") or Game.flag(&"l1_hub"):
+		Game.set_flag(&"l1_armed")
+	Game.flag_changed.connect(func(flag: StringName, value: Variant) -> void:
+		if flag == &"l1_armed" and value and not Game.flag(&"l1_hub") and not Game.flag(&"l1_door"):
+			Game.set_objective("Lever open the door to the canteen"))
+
 func _on_zone(entered: Zone, _first: bool) -> void:
-	if entered.name == &"Reception" and not Game.flag(&"l1_inside"):
-		Game.set_flag(&"l1_inside")
-	elif entered.name == &"Canteen" and not Game.flag(&"l1_hub"):
-		Game.set_flag(&"l1_hub")
+	# Where somebody is says how far they have come, and which way to point them.
+	var past: Array = {&"Reception": [&"l1_inside"], &"Canteen": [&"l1_hub"], &"Tunnel": [&"l1_sump"], &"Shaft": [&"l1_shaft"],
+		&"Gallery": [&"l1_shaft", &"l1_gallery"], &"LiftStation": [&"l1_shaft", &"l1_gallery"]}.get(entered.name, [])
+	for flag: StringName in past:
+		if not Game.flag(flag) and (flag != &"l1_shaft" or Game.flag(&"puzzle_boiler")):
+			Game.set_flag(flag)
+			if flag == &"l1_inside" and not Game.flag(&"l1_armed"):
+				Game.set_objective("Restore power to the winch")
 
 func _on_flag(flag: StringName, value: Variant) -> void:
 	if not value:
@@ -101,14 +115,15 @@ func _on_flag(flag: StringName, value: Variant) -> void:
 		finish()
 
 func _count() -> void:
-	var on := BREAKERS.keys().filter(func(f: StringName) -> bool: return bool(Game.flag(f))).size()
+	var left := BREAKERS.keys().filter(func(f: StringName) -> bool: return not Game.flag(f))
+	var on := 3 - left.size()
 	if on >= 2 and not Game.flag(&"l1_second"):
 		Game.set_flag(&"l1_second")
 	if on == 3:
 		Game.set_flag(&"l1_breakers")
 		Game.set_objective("Throw the main switch in the pump hall past the overlook")
 	else:
-		Game.set_objective("Throw %s" % ["two more breakers", "one more breaker"][on - 1])
+		Game.set_objective("Throw the breakers (%d of 3 done). Still to do: %s" % [on, ", ".join(left.map(func(f: StringName) -> String: return PLACES[f]))])
 
 ## The lights walk away from the switch, through the whole station, and everything in it hears them.
 func _power() -> void:

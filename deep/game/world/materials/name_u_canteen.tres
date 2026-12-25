@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://world/textures/signs/name_u_canteen.webp" id="1_eae2k"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="2_uxrcg"]
+
+[resource]
+resource_name = "name_u_canteen"
+albedo_texture = ExtResource("1_eae2k")
+roughness = 0.5
+roughness_texture = ExtResource("2_uxrcg")
+emission_enabled = true
+emission_energy_multiplier = 0.4
+emission_texture = ExtResource("1_eae2k")

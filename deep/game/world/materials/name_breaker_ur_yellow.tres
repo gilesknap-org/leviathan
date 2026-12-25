@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://world/textures/signs/name_breaker_ur_yellow.webp" id="1_y7iru"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="2_16jn4"]
+
+[resource]
+resource_name = "name_breaker_ur_yellow"
+albedo_texture = ExtResource("1_y7iru")
+roughness = 0.5
+roughness_texture = ExtResource("2_16jn4")
+emission_enabled = true
+emission_energy_multiplier = 0.4
+emission_texture = ExtResource("1_y7iru")

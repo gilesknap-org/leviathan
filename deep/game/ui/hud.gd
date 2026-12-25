@@ -1,6 +1,9 @@
 class_name Hud extends CanvasLayer
 # In-play interface: reticle, vitals, prompts, notices, boss bar, wheel; opens the full screens.
 
+const NEW_OBJECTIVE := 8.0
+const FIRST_OBJECTIVE := 11.0
+
 var level: Level
 var player: Player
 var crosshair := Crosshair.new()
@@ -18,6 +21,9 @@ var _objective := VBoxContainer.new()
 var _objective_head := Look.label("OBJECTIVE", 15, Look.AMBER, &"SemiBold", 3)
 var _objective_text: Label
 var _objective_tween: Tween
+# Seconds an objective is still to be shown for, once somebody is there to read it.
+var _objective_due := 0.0
+var _objective_new := true
 var _boss := BossBar.new()
 var _open: Control
 var _after_scene := {}
@@ -54,6 +60,7 @@ func _ready() -> void:
 	_build_notices()
 	player.interact.focus_changed.connect(_on_focus)
 	player.sensed.connect(func(_p: Vector3, _d: float) -> void: _show_objective(3.5))
+	hints.lost.connect(func() -> void: _show_objective(NEW_OBJECTIVE))
 	player.control_changed.connect(_on_control)
 	Game.item_taken.connect(func(icon: StringName, text: String) -> void: notice(text, _tint(icon)))
 	Game.toast.connect(func(text: String, icon: StringName) -> void:
@@ -61,7 +68,7 @@ func _ready() -> void:
 			notice(text, Look.AMBER, 7.0)
 		else:
 			notice(text))
-	Game.objective_changed.connect(func(_t: String) -> void: _show_objective(5.0))
+	Game.objective_changed.connect(func(_t: String) -> void: _show_objective(NEW_OBJECTIVE))
 	Game.checkpoint_reached.connect(func() -> void: notice("Progress saved", Look.DIM))
 	Game.secret_found.connect(func(title: String, found: int, total: int) -> void:
 		notice("%s   %d of %d hidden places" % [title, found, total], Look.AMBER))
@@ -148,7 +155,7 @@ func _on_scene(_id: StringName) -> void:
 		_after_scene[&"place"] = _announce.bindv(_said)
 	if _objective_tween and _objective_tween.is_running():
 		_objective_tween.kill()
-		_after_scene[&"objective"] = _show_objective.bind(5.0)
+		_objective_due = NEW_OBJECTIVE
 	_place.modulate.a = 0.0
 	_objective.modulate.a = 0.0
 
@@ -211,9 +218,15 @@ func _tint(icon: StringName) -> Color:
 func _show_objective(time: float) -> void:
 	if not Game.objective:
 		return
-	if Story.in_cutscene:
-		_after_scene[&"objective"] = _show_objective.bind(time)
+	# Nobody reads it during a scene, or before they can move.
+	if Story.in_cutscene or not player.controlled:
+		_objective_due = maxf(_objective_due, time)
 		return
+	_objective_due = 0.0
+	# The first of a level is all a newcomer has to go by.
+	if _objective_new and not Game.checkpoint_id:
+		time = maxf(time, FIRST_OBJECTIVE)
+	_objective_new = false
 	_objective_text.text = Game.objective
 	_objective_head.add_theme_font_size_override(&"font_size", Look.play_size(15))
 	_objective_text.add_theme_font_size_override(&"font_size", Look.play_size(26))
@@ -237,6 +250,8 @@ func show_place(text: String) -> void:
 		_announce(text, 34, 3.0)
 
 func _process(_delta: float) -> void:
+	if _objective_due > 0.0 and player.alive and player.controlled and not Story.in_cutscene:
+		_show_objective(_objective_due)
 	if Game.in_combat():
 		_clear_place()
 

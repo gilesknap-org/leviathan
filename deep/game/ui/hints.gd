@@ -2,11 +2,20 @@ class_name Hints extends PromptLabel
 # Says once per game what a button does, when it first matters and nothing is going on. Only the way
 # to heal is worth saying in a fight.
 
+## They have been getting no nearer to what they are after.
+signal lost
+
 const SHOWN_FOR := 7.0
+## Seconds without getting nearer before the objective is shown again, and before the way to ask for it is.
+const ASTRAY := 45.0
+const WANDERING := 170.0
+const NEARER := 4.0
 const WALKED := 4.0
 const HURT := 45.0
 
 var player: Player
+
+const SENSE := "{sense} Show the objective and the way to it"
 
 ## Flags are the host's. What a second player has been told is remembered here.
 static var _told := {}
@@ -16,6 +25,11 @@ var _left := 0.0
 var _gap := 7.0
 var _walked := 0.0
 var _about: Array[StringName] = []
+var _aim := ""
+var _nearest := INF
+var _astray := 0.0
+var _reminded := 0
+var _look_wait := 0.0
 
 func setup(owner_player: Player) -> void:
 	player = owner_player
@@ -39,6 +53,7 @@ func _process(delta: float) -> void:
 		return
 	_gap -= delta
 	_watch()
+	_mind_the_way(delta)
 	if player.health < HURT and Game.loadout.injectors > 0 and player.alive and player.controlled and not _knows(&"hint_heal"):
 		_say(&"hint_heal", "{heal} Use an injector to heal", [&"heal"])
 		return
@@ -47,12 +62,42 @@ func _process(delta: float) -> void:
 	_walked += Vector2(player.velocity.x, player.velocity.z).length() * delta
 	if _walked > WALKED and not _knows(&"hint_sprint"):
 		_say(&"hint_sprint", sprint_text(), [&"sprint", &"dash"])
+	elif _walked > WALKED * 3.0 and not _knows(&"hint_sense"):
+		_say(&"hint_sense", SENSE, [&"sense"])
+	elif _astray > WANDERING and not _knows(&"hint_sense_again"):
+		_say(&"hint_sense_again", SENSE, [&"sense"])
 	elif player.arsenal.current == &"spanner" and not _knows(&"hint_swing"):
 		_say(&"hint_swing", "{fire} Swing the spanner", [&"fire"])
 	elif player.arsenal.current == &"rivet_gun" and not _knows(&"hint_aim"):
 		_say(&"hint_aim", "{fire} Shoot   {aim} Aim for the glowing parts", [&"aim"])
 	elif player.arsenal.owned().size() > 1 and not _knows(&"hint_wheel"):
 		_say(&"hint_wheel", "Tap {weapon_wheel} to switch weapons. Hold to choose.", [&"weapon_wheel"])
+
+## How long they have been getting no nearer to what they are after, on foot and in peace.
+func _mind_the_way(delta: float) -> void:
+	if not player.alive or not player.controlled or Story.in_cutscene or Game.in_combat():
+		return
+	if Input.is_action_just_pressed(&"sense"):
+		_astray = 0.0
+	_astray += delta
+	_look_wait -= delta
+	if _look_wait > 0.0:
+		return
+	_look_wait = 0.5
+	var mark := player.objective()
+	var far := player.global_position.distance_to(mark.global_position) if mark else INF
+	if Game.objective != _aim:
+		_aim = Game.objective
+		_nearest = far
+		_astray = 0.0
+		_reminded = 0
+	elif far < _nearest - NEARER:
+		_nearest = far
+		_astray = 0.0
+	# Twice for each objective, then they are left in peace.
+	if mark and _astray > ASTRAY * (_reminded + 1) and _reminded < 2:
+		_reminded += 1
+		lost.emit()
 
 ## Nobody needs telling what they have just done.
 func _watch() -> void:
@@ -63,6 +108,8 @@ func _watch() -> void:
 		_known(&"hint_swing")
 	elif held == &"rivet_gun" and Input.is_action_just_pressed(&"aim"):
 		_known(&"hint_aim")
+	if Input.is_action_just_pressed(&"sense"):
+		_known(&"hint_sense")
 	if Input.is_action_just_pressed(&"weapon_wheel"):
 		_known(&"hint_wheel")
 	if Input.is_action_just_pressed(&"heal"):

@@ -164,7 +164,7 @@ class Level:
         if leaf:
             spec = dict(self.LEAVES[leaf]); hinge = spec.pop("hinge"); yaw = (0 if axis == "x" else 90) if yaw is None else yaw
             self.piece(leaf, x, y, z, yaw)
-            self.node("Door", (x, y, z), yaw, name=node.pop("name", f"Door_{x:g}_{z:g}".replace("-", "m")), leaves=leaf, hinge=hinge, **(spec | node))
+            self.node(node.pop("type", "Door"), (x, y, z), yaw, name=node.pop("name", f"Door_{x:g}_{z:g}".replace("-", "m")), leaves=leaf, hinge=hinge, **(spec | node))
 
     PUZZLES = {"boiler": (12, 10, 5), "post_1": (6, 6, 4), "railway": (14, 10, 5), "switchyard": (24, 16, 7), "post_2": (8, 8, 5), "cards": (8, 6, 4),
         "locks": (16, 12, 9), "lens": (9, 9, 8), "ring": (16, 16, 12), "rhythm": (12, 10, 7), "duet": (20, 20, 10)}

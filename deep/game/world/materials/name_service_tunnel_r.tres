@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://world/textures/signs/name_service_tunnel_r.webp" id="1_74pee"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="2_n6nvt"]
+
+[resource]
+resource_name = "name_service_tunnel_r"
+albedo_texture = ExtResource("1_74pee")
+roughness = 0.5
+roughness_texture = ExtResource("2_n6nvt")
+emission_enabled = true
+emission_energy_multiplier = 0.4
+emission_texture = ExtResource("1_74pee")

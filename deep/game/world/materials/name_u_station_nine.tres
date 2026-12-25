@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://world/textures/signs/name_u_station_nine.webp" id="1_uv1u1"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="2_takfx"]
+
+[resource]
+resource_name = "name_u_station_nine"
+albedo_texture = ExtResource("1_uv1u1")
+roughness = 0.5
+roughness_texture = ExtResource("2_takfx")
+emission_enabled = true
+emission_energy_multiplier = 0.4
+emission_texture = ExtResource("1_uv1u1")

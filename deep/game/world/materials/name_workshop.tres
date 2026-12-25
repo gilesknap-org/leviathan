@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://world/textures/signs/name_workshop.webp" id="1_ddyc7"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="2_bnfer"]
+
+[resource]
+resource_name = "name_workshop"
+albedo_texture = ExtResource("1_ddyc7")
+roughness = 0.5
+roughness_texture = ExtResource("2_bnfer")
+emission_enabled = true
+emission_energy_multiplier = 0.4
+emission_texture = ExtResource("1_ddyc7")
