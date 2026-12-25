@@ -145,7 +145,8 @@ For the puzzle developer: walls, front wall, floor and ceiling fit in 0.4 m outs
 scripted walks pass. `test/walk_stage.gd` of level 1 has a `puzzle` step to copy.
 
 **Ladders** need open floor behind the climber's head: `Ladder` faces the edge you climb out over (its -Z), its node 0.6 m from that edge and `size.y` 0.5 m
-taller than the climb. A ladder on a wall with no floor above it drops you back down the hole.
+taller than the climb. Leave 0.35 m of the shaft clear behind the climber, and 1.2 m of floor beyond the edge. With no floor at the top one can only come down again.
+`LADDERS=<level> run.sh headless --fixed-fps 60 --script res://tests/run_all.gd -- ladders` climbs every one, both ways, from wherever one can stand.
 
 `settings["level"]` sets exported fields of the `Level` itself (theme, first_objective, intro_cutscene...).
 

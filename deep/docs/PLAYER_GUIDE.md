@@ -19,6 +19,8 @@ Change most keys and buttons in **Settings > Buttons**. Look and Pause are fixed
 | Reload                  | R                      | X                                |
 | Use, pick up, open      | E                      | X                                |
 | Jump, climb a ledge     | Space                  | A                                |
+| Climb a ladder          | E, then W or S         | X, then left stick up or down    |
+| Slide down a ladder     | Ctrl                   | Click left stick                 |
 | Sprint                  | Hold Shift             | Left bumper, while moving forward |
 | Dash                    | Q or Alt               | Left bumper, moving any other way or already sprinting |
 | Crouch                  | Hold Ctrl              | Hold left stick in               |
@@ -38,7 +40,7 @@ Change most keys and buttons in **Settings > Buttons**. Look and Pause are fixed
 | Pause                   | Esc                    | Menu                             |
 | Skip a scene            | Hold E                 | Hold X                           |
 
-To climb a ledge, move towards it and hold Jump. On the weapon wheel, release Z or Y to take your pick.
+To climb a ledge, move towards it and hold Jump. On a ladder, Jump or Use lets go, and Sprint climbs faster. On the weapon wheel, release Z or Y to take your pick.
 You start with almost nothing. Some buttons only work once you find the right tool.
 
 **Prefer the left trigger to aim?** Choose **Settings > Buttons > Controller layout > Modern**. Then hold the left

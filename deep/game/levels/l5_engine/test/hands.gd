@@ -30,6 +30,17 @@ static func run(tick: Callable, player: Player, way: Array, up := false, keen :=
 			Input.action_release(&"sprint")
 		else:
 			Input.action_press(&"sprint")
+		var ladder := OnLadders.beside(player, way[next - 1]) if not up and next > 0 and way[next].y > way[next - 1].y + 3.0 else null
+		if ladder:
+			if not OnLadders.press(player, ladder) and player.is_on_floor():
+				to = (ladder.line(0.0) - player.global_position) * Vector3(1, 0, 1)
+				Input.action_release(&"sprint")
+				if player.interact.target == ladder or to.length() < 0.9:
+					Input.action_release(&"move_forward")
+			elif player.motor.mode == PlayerMotor.Mode.LADDER:
+				Input.action_release(&"jump")
+				held = 0
+				continue
 		player.view.set_facing(atan2(-to.x, -to.z), 0.0)
 		held = held + 1 if player.velocity.length() < 1.0 else 0
 		var ahead := player.global_position + to.normalized() * 0.35 + Vector3.UP * 0.3

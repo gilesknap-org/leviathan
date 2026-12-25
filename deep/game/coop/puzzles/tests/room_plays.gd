@@ -486,8 +486,11 @@ func _climb_out(p: Pilot) -> bool:
 	if at(p).y > -0.5:
 		return true
 	await go(p, [Vector3(3, -7, -23.6)])
-	p.lean = Vector3.FORWARD
-	p.look = eye(p) + Vector3(0, 0, -10)
+	var ladder: Ladder = room.get_node("Ladder")
+	if not check(ladder.can_use(p.player), "%s is not offered the ladder at %s" % [p.player.name, at(p)]):
+		return false
+	ladder.use(p.player)
+	p.stick = Vector2(0, -1)
 	var ok := await until(func() -> bool: return at(p).y > -0.1 and grounded(p), 6.0)
 	p.rest()
 	return check(ok, "%s did not climb out: %s" % [p.player.name, at(p)])

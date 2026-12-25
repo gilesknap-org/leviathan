@@ -35,7 +35,7 @@ A bare `TriggerVolume` is the general-purpose trigger.
 | `Secret` | `title` | Counted for the end summary. `discovered` |
 | `WaterVolume` | `size` (hangs **below** the node; the node's Y is the surface) | Slows, splashes, conducts the arc lance, carries sound. Move the node in `_physics_process` for tides. |
 | `WindVolume` | `force` (m/s²), `active`, `blow_time`, `still_time`, `masks_noise` | Pushes the player, and hides their noise while it blows. Up-force above 20 lifts. `blowing(on)`, `strength` |
-| `Ladder` | `size` (y is the height), `rungs` | Node at the foot, -Z into the wall. |
+| `Ladder` | `size` (y is the height), `rungs`, `holds` | Node at the foot, -Z into the wall. Got on with the button at either end or between, never by walking in; `Climbing` moves the body, so nothing on the way can catch it. It climbs out on to the nearest floor across the edge, or beside the hole. For a rope or a ladder of your own set `rungs = false` and `holds` to where the hands go (x and z from the node). |
 | `HazardVolume` | `size`, `damage` (per second), `kind`, `active`, `follows_flag`, `hurts_player` | Drills, presses, steam. Hurts enemies too: a weapon for the player to use. |
 
 ## Things to use and take
