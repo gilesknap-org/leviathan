@@ -1,27 +1,27 @@
 # Status
 
-Branch `revamp` on the `gilesknap-org` fork. The director keeps this file current. Last update 2026-12-25 00:45.
+Branch `revamp` on the `gilesknap-org` fork. The director keeps this file current. Last update 2026-12-25 01:30.
 
 ## If work stopped, resume here
 1. Work happens on `staging` first (the director's worktree, `.claude/worktrees/director`). Merge what is newer on `revamp` and the branches below into it, `deep/tools/run.sh import`, commit the generated `.import` files, push.
 2. `deep/tools/run.sh check` and `test`, and `test campaign` (every chapter in order, every save, to the credits). NUC2 has `~/.cache/lev_test_p.sh`, which does all of it for `staging` in parallel.
 3. When that passes, `git merge --ff-only` it into `revamp` in the main checkout, import there, push.
+4. The Christmas build: `deep/tools/release.sh <ref>`, from a commit that passed. The release builder's branch is `release/builds`.
 
-`999a3fa3` passed everything but the Kettle walk (chart puzzle in the way; fixed on `level/kettle`, being tested) and the campaign check's list: Kettle saves and objectives (same fix), RingEdge in the Engine (fixed since), TerraceEast in the Cisterns (level 3 builder).
+`e65db94e` (on `revamp`) passes every test but one Topside script error (the lens after sunrise). `eebc689a` (on `staging`) adds the visible loading message, the Kettle's front door, the Kettle and Heights scenes, QA's fixes and safe-room doors; being tested.
 
 ## Done
 - World, kit, script, voices, sound and music; core play, weapons, enemies, bosses; all creatures; eight levels and the Kettle, joined in story order from the jetty to the credits.
-- Ten quiet puzzles, placed in their levels. Set pieces: the Nellie, the island, the Eye, the heart, the bore, rib arches.
-- People: Olwen, Dobbs, Kit, Biscuit, with lips that follow the voices. Dr Vance, Mr Lamb and Anselm are built and being pushed; Moss follows.
-- Cutscenes staged: landing, power, descent, pump four, foreman, lift, eye, laboratory, Topside, Biscuit, warden.
+- Ten quiet puzzles, placed in their levels. Set pieces: the Nellie, the island, the Eye, the heart, the bore, rib arches, the whole creature.
+- People: Olwen, Dobbs, Kit, Biscuit, Dr Vance, with lips that follow the voices. Mr Lamb and Anselm are still stand-ins; Moss and Marlow's suit follow.
+- Every cutscene is staged. The ending, the bore and the heart are being touched up.
 - Astra has reviewed the script and all written text sent so far (docs/copy). Any line changed later goes back to Astra.
 
 ## In progress
-- `level/kettle`: second delivery, with the measuring door. `cuts/kettle`: cs_kettle and cs_heights. Then garden, heart, bore, ending (director 3, in the main checkout).
+- Levels 1 to 4 and Topside: last walks and fixes, in the main checkout. Topside's lamp-room door is blocked by its own stair in `e65db94e`. Rooms placed with `L.puzzle` had a trench at the door; the helper now lays a sill, so each level needs one rebuild.
+- `level/heights`: easing the parade fight. `level/garden`: duet and last fight.
 - `coop/puzzles` holds the whole two-player mode (network, tools, ten rooms), merged with staging; joins when its tests pass. `coop/induction` is the two-player course built from those rooms.
-- `level/heights`: Astra's edits, height board, two fixes. `core/fixes`: QA's list.
-- Levels 1 to 4 and Topside: last walks and fixes, in the main checkout.
-- `release/builds`: `deep/tools/release.sh <ref>` makes the Linux and Windows builds.
+- `art/people`: Mr Lamb, Anselm, mouths, suits. `look/all`: looks of every level. `core/feel`: the first ten minutes on pad and mouse.
 
 ## Never yet tried
 Windows, a real controller, rumble, two real PCs. Most of the sound has not been heard by a person.
