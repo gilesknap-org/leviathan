@@ -1,0 +1,201 @@
+{
+  "changes": [
+    {
+      "where": "deep/docs/PLAYER_GUIDE.md:3",
+      "branch": "origin/staging",
+      "old": "A first-person game for one player. Expect dark places, sudden noises and some gore. Headphones help: you will\noften hear trouble before you see it. Nothing here gives the story away.",
+      "new": "A first-person game for one player. Expect dark places, sudden noises and some gore.\nHeadphones help. You’ll often hear trouble before you see it.",
+      "why": "Ends on a useful bit of advice and leaves the mystery alone."
+    },
+    {
+      "where": "deep/docs/PLAYER_GUIDE.md:8",
+      "branch": "origin/staging",
+      "old": "The game notices whether you last touched the controller or the keyboard and mouse, and its prompts change to match.\nChange any of these in **Settings > Buttons**.",
+      "new": "Prompts change to match the controller, keyboard or mouse you use.\nThese are the defaults. The controller layout is called **Halo**.\nChange most keys and buttons in **Settings > Buttons**. Look and Pause are fixed.",
+      "why": "The Buttons page leaves out Look and Pause, and players need the layout name to switch back."
+    },
+    {
+      "where": "deep/docs/PLAYER_GUIDE.md:29",
+      "branch": "origin/staging",
+      "old": "| Show the objective",
+      "new": "| Show objective    ",
+      "why": "Matches the action in Settings > Buttons."
+    },
+    {
+      "where": "deep/docs/PLAYER_GUIDE.md:30",
+      "branch": "origin/staging",
+      "old": "| Weapon wheel            | Hold Z                 | Hold Y                           |",
+      "new": "| Weapon wheel            | Hold Z and move mouse  | Hold Y and move right stick      |",
+      "why": "Explains how to choose a weapon while the wheel is open."
+    },
+    {
+      "where": "deep/docs/PLAYER_GUIDE.md:31",
+      "branch": "origin/staging",
+      "old": "Swap to the last weapon",
+      "new": "Switch weapons         ",
+      "why": "A tap selects the next weapon if there is no last weapon."
+    },
+    {
+      "where": "deep/docs/PLAYER_GUIDE.md:39",
+      "branch": "origin/staging",
+      "old": "You start with almost nothing. Some of these do nothing until you find the tool.",
+      "new": "To climb a ledge, move towards it and hold Jump. Release the key or button to choose a weapon on the wheel.\nYou start with almost nothing. Some buttons only work once you find the right tool.",
+      "why": "Gives the two moves that need more than a button press."
+    },
+    {
+      "where": "deep/docs/PLAYER_GUIDE.md:43",
+      "branch": "origin/staging",
+      "old": "and press D-pad left for a flare. The left bumper still dashes. Changing layout resets your controller buttons.",
+      "new": "and press D-pad left for a flare. Use the weapon wheel to change weapons. The left bumper still dashes.\nChanging layout resets your controller buttons.",
+      "why": "Modern removes the D-pad shortcut for Next weapon."
+    },
+    {
+      "where": "deep/docs/PLAYER_GUIDE.md:47",
+      "branch": "origin/staging",
+      "old": "- Lost? **Show the objective** tells you what to do and hints at the way.",
+      "new": "- Lost? Use **Show objective** to see what to do and which way to go.",
+      "why": "Uses the exact name players will find in Buttons."
+    },
+    {
+      "where": "deep/docs/PLAYER_GUIDE.md:48",
+      "branch": "origin/staging",
+      "old": "- Health does not come back by itself. Use an injector before you need it.",
+      "new": "- Use an injector when you’re hurt. It takes a second to work, so don’t wait until the last moment.",
+      "why": "An injector cannot be used at full health and heals over a second."
+    },
+    {
+      "where": "deep/docs/PLAYER_GUIDE.md:49",
+      "branch": "origin/staging",
+      "old": "- Dash out of the way. Every attack gives you a warning first.",
+      "new": "- Watch and listen for a warning, then dash clear.",
+      "why": "Gives the player a cue without promising a warning for every hit."
+    },
+    {
+      "where": "deep/docs/PLAYER_GUIDE.md:64",
+      "branch": "origin/staging",
+      "old": "The game saves by itself at checkpoints and says **Progress saved**. You cannot save by hand. It never saves in the\nmiddle of a fight. If you die, you go back to the last checkpoint.",
+      "new": "The game saves automatically at the start of a chapter and at checkpoints. Look for **Progress saved**\nat a checkpoint. If you die, choose **Retry from checkpoint** to try again.",
+      "why": "Chapter starts also save and the death screen waits for a choice."
+    },
+    {
+      "where": "deep/docs/PLAYER_GUIDE.md:67",
+      "branch": "origin/staging",
+      "old": "To stop, wait for **Progress saved**, then choose **Pause > Return to title screen > Quit**. Anything since the last\ncheckpoint is lost. **Continue** on the title screen carries on. There is one saved game, and a new game replaces it.",
+      "new": "To stop, wait for **Progress saved**, then choose **Pause > Return to title screen > Leave > Quit**.\nYou lose anything since the last save. Choose **Continue** to pick up where you saved.\nThere’s one saved game. **New game** replaces it.",
+      "why": "Includes the Leave confirmation between the pause menu and the title screen."
+    },
+    {
+      "where": "deep/docs/PLAYER_GUIDE.md:72",
+      "branch": "origin/staging",
+      "old": "On the title screen choose **Chapters** and pick any you have reached. You start with what you carried into it the\nfirst time. This replaces your last checkpoint, but later chapters stay open.",
+      "new": "Choose **Chapters** on the title screen and pick a chapter you’ve reached. You start with the gear\nyou had when you entered it. **Restart chapter** replaces your last checkpoint. Later chapters stay open.",
+      "why": "The game updates starting gear on each visit and lists a repeated chapter only once."
+    },
+    {
+      "where": "deep/docs/PLAYER_GUIDE.md:79",
+      "branch": "origin/staging",
+      "old": "1. Set **Quality** to Medium, then Low. It starts on High.\n2. Lower **Game resolution** to about 0.75. Menus stay sharp.\n3. Switch off **Bounced light**, then **Light in fog**.",
+      "new": "1. Set **Quality** to Medium. The game starts on High.\n2. If it still stutters, try Low. This turns off **Bounced light** and **Light in fog**.\n3. Still slow? Lower **Game resolution** below 75%. Menus stay sharp.",
+      "why": "Low already sets 75% and disables both effects, and the slider shows percentages."
+    },
+    {
+      "where": "deep/docs/PLAYER_GUIDE.md:89",
+      "branch": "origin/staging",
+      "old": "- **Field of view** (Picture): lower it if moving makes you feel unwell. **Reduce motion**, **Screen shake** and\n  **Head bob** (Comfort) help too.",
+      "new": "- If movement feels uncomfortable, try **Reduce motion** under Comfort. Turn down **Screen shake**\n  and **Head bob** there too. Under Picture, try a different **Field of view**.",
+      "why": "Gives the direction for each comfort control without assuming one field of view suits everyone."
+    },
+    {
+      "where": "deep/docs/PLAYER_GUIDE.md:91",
+      "branch": "origin/staging",
+      "old": "- **Mouse speed**, **Turn speed**, **Aim assist** and **Dead zone** (Mouse and stick). Raise the dead zone if the view\n  drifts by itself.",
+      "new": "- Under **Mouse and stick**, adjust **Mouse speed** for the mouse or **Turn speed** and **Aim assist**\n  for the controller. Raise **Dead zone** if the view drifts by itself.",
+      "why": "Distinguishes controller settings from mouse settings."
+    },
+    {
+      "where": "deep/docs/PLAYER_GUIDE.md:93",
+      "branch": "origin/staging",
+      "old": "- **Subtitles** (Comfort) are on. You can make them bigger.",
+      "new": "- **Subtitles** are on by default. Increase **Subtitle size** under Comfort for larger text.",
+      "why": "Names the exact setting for larger subtitles."
+    },
+    {
+      "where": "deep/tools/release/linux/READ ME FIRST.txt:6",
+      "branch": "origin/staging",
+      "old": "     If it opens as text instead, right-click in the folder, open a\n     terminal there and type:  ./play.sh",
+      "new": "     If it opens as text, open a terminal in the game folder and type\n       sh ./play.sh",
+      "why": "Starting the script through the shell also works if extraction lost its execute permission."
+    },
+    {
+      "where": "deep/tools/release/linux/READ ME FIRST.txt:9",
+      "branch": "origin/staging",
+      "old": "  For an icon in your applications menu and on your desktop, open a\n  terminal in this folder and type:  ./add-to-menu.sh\n  Then you can start the game like any other. Do it again if you move\n  the folder.",
+      "new": "  To add Station Nine to your applications menu, open a terminal in the\n  game folder and type\n    sh ./add-to-menu.sh\n  This also adds a desktop shortcut if your desktop supports it.\n  Run the command again if you move the folder.",
+      "why": "The launcher only adds a desktop shortcut when it finds a suitable desktop folder."
+    },
+    {
+      "where": "deep/tools/release/linux/READ ME FIRST.txt:22",
+      "branch": "origin/staging",
+      "old": "  The game writes down what went wrong in this file:",
+      "new": "  If the game started writing a log, look here first.",
+      "why": "An early failure may leave no new log."
+    },
+    {
+      "where": "deep/tools/release/linux/READ ME FIRST.txt:26",
+      "branch": "origin/staging",
+      "old": "  The file is for the last time you played. Older ones are beside it,\n  with the date in their names. Copy it before you start the game again,\n  and send it with a line about what you were doing.",
+      "new": "  Check the date on godot.log. If it matches the crash, copy it before\n  starting the game again. Send the copy to whoever gave you the game\n  and say what you were doing. Older logs have dates in their names.",
+      "why": "Helps the player identify the right log and who needs it."
+    },
+    {
+      "where": "deep/tools/release/windows/READ ME FIRST.txt:10",
+      "branch": "origin/staging",
+      "old": "  Windows shows this for any program whose maker has not paid for a\n  certificate. It says \"Unknown publisher\". This game has no certificate.\n  If you got the zip straight from the person who made it:\n    1. Click \"More info\".\n    2. Click \"Run anyway\".\n  You should only have to do this once. If you got it from anywhere\n  else, do not run it.",
+      "new": "  This copy of Station Nine is unsigned. Windows may show\n  \"Unknown publisher\". If you’re unsure where the zip came from, don’t run it.\n  Check with the person who made the game first.\n\n  If you got the zip directly from the maker and trust it, choose\n  \"More info\", then \"Run anyway\" if Windows offers it.",
+      "why": "The export is unsigned and Windows warnings depend on more than buying a certificate."
+    },
+    {
+      "where": "deep/tools/release/windows/READ ME FIRST.txt:26",
+      "branch": "origin/staging",
+      "old": "  The game writes down what went wrong. To find the file, press the\n  Windows key and R together, paste this line and press Enter:",
+      "new": "  To look for the game log, press the Windows key and R together.\n  Paste this line and press Enter.",
+      "why": "A failed launch may leave no new log."
+    },
+    {
+      "where": "deep/tools/release/windows/READ ME FIRST.txt:31",
+      "branch": "origin/staging",
+      "old": "  Open godot.log. It is for the last time you played. Older ones are\n  beside it, with the date in their names. Copy it before you start the\n  game again, and send it with a line about what you were doing.",
+      "new": "  Check the date on godot.log. If it matches the crash, copy it before\n  starting the game again. Send the copy to whoever gave you the game\n  and say what you were doing. Older logs have dates in their names.",
+      "why": "Gives both platforms the same instructions for reporting a crash."
+    },
+    {
+      "where": "deep/tools/release/linux/add-to-menu.sh:25",
+      "branch": "origin/staging",
+      "old": "Added to the desktop. If it will not open, right-click it and choose Allow Launching.",
+      "new": "Added to the desktop. If the icon won’t open, right-click it and choose Allow Launching if available.",
+      "why": "The desktop option is not available everywhere."
+    },
+    {
+      "where": "deep/game/ui/credits.gd:6",
+      "branch": "origin/staging",
+      "old": "Poly Haven and ambientCG, given to everyone under CC0",
+      "new": "Textures by Poly Haven and ambientCG, CC0",
+      "why": "Names what the two libraries supplied in time to read the card."
+    },
+    {
+      "where": "deep/game/ui/credits.gd:9",
+      "branch": "origin/staging",
+      "old": "Everything else was made for this game.",
+      "new": "Thanks to everyone who shared their work.",
+      "why": "The project credits also list source recordings, base meshes and lettering from other creators."
+    }
+  ],
+  "inconsistent_names": [
+    "The guide calls Show objective “Show the objective” twice. Both proposed edits match the binding in deep/game/core/controls.gd:28."
+  ],
+  "spoilers": [],
+  "missing": [
+    "deep/tools/release/linux/add-to-menu.sh:6–25 reports success even if writing or copying a shortcut fails. Check each result before printing success and offer “Could not add the shortcut. Start the game with sh ./play.sh in the game folder.”",
+    "deep/tools/release/linux/play.sh:3–5 exits without a player-facing explanation if it cannot enter the folder or start the executable. Point the player to READ ME FIRST.txt and suggest extracting the whole zip again if the executable is missing."
+  ]
+}

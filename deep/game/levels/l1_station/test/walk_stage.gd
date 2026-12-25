@@ -91,7 +91,7 @@ class Walker extends Bot:
 		_since += delta
 		super(delta)
 		var here := player.global_position
-		if goal == Vector3.INF or _target or here.distance_to(goal) < 1.6 or here.distance_to(_anchor) > 0.4:
+		if goal == Vector3.INF or _target or Story.in_cutscene or here.distance_to(goal) < 1.6 or here.distance_to(_anchor) > 0.4:
 			_anchor = here
 			_held = 0.0
 		_held += delta
@@ -146,6 +146,10 @@ func play(args: PackedStringArray) -> void:
 	_bot = Walker.new()
 	_bot.setup(_player, StringName(opt.skill), int(opt.seed))
 	add_child(_bot)
+	if opt.has("film"):
+		var watch: Node = preload("res://levels/l1_station/test/watch.gd").new()
+		add_child(watch)
+		watch.begin(opt)
 	for i in STEPS.size():
 		if i < int(opt.from) or i > int(opt.to):
 			continue
@@ -231,7 +235,7 @@ func _walk(goal: Vector3, title: String, within := REACH) -> void:
 			continue
 		seconds += 1.0 / 60.0
 		var gap := _player.global_position - goal
-		if Vector2(gap.x, gap.z).length() < within and absf(gap.y) < 1.6 and not _busy():
+		if Vector2(gap.x, gap.z).length() < within and absf(gap.y) < 1.6 and _player.is_on_floor() and not _busy():
 			break
 		if trace and fmod(seconds, 4.0) < 1.0 / 60.0:
 			_say("   %s, %s" % [_state(), title])
@@ -400,7 +404,7 @@ func _floor_ahead(way: Vector3) -> bool:
 	return false
 
 func _down(edge: Vector3, ladder: Ladder, title: String) -> void:
-	await _walk(edge, title, 0.9)
+	await _walk(edge, title, 0.4)
 	await _climb(ladder, func() -> bool: return _player.global_position.y < ladder.global_position.y + 0.5 and _player.is_on_floor(), title, ladder.global_position, true)
 
 func _up(near: Vector3, ladder: Ladder, title: String) -> void:

@@ -55,6 +55,8 @@ def make(corpse=False):
     r.add("neck", "chest", U.NECK, U.HEAD, (0, 1, 0))
     r.add("head", "neck", U.HEAD, U.CROWN, (0, 1, 0))
     r.add("jaw", "head", (0, .008, 1.692), (0, .092, 1.602), (0, 1, 1))
+    if corpse:
+        r.add("helmet", "head", (0, .002, 1.776), (0, .002, 1.876), (0, 1, 0))
     for s, k in SIDES:
         r.add("clavicle_" + k, "chest", M(U.CLAV, s), M(U.SHOULDER, s), (0, 1, 0))
         r.add("upperarm_" + k, "clavicle_" + k, M(U.SHOULDER, s), M(U.ELBOW, s), (0, 1, 0))
@@ -131,9 +133,9 @@ def para_weights(p):
 def head_weights(p):
     X, Y, Z = p.T
     h = sm(1.585, 1.685, Z + .35 * np.minimum(Y, 0) * 0)
-    c = sm(1.545, 1.515, Z) * .6
+    c = 1 - sm(1.505, 1.575, Z) * sm(.13, .09, np.abs(X))   # the collar's own blend, so the neck stays inside it
     jaw = sm(1.660, 1.640, Z) * sm(.012, .045, Y) * sm(1.578, 1.602, Z)
-    jaw = np.maximum(jaw, sm(1.665, 1.645, Z) * sm(.05, .065, Y))
+    jaw = np.maximum(jaw, sm(1.665, 1.645, Z) * sm(.05, .065, Y) * sm(1.574, 1.594, Z))
     return {"jaw": jaw, "head": (1 - jaw) * h, "neck": (1 - jaw) * (1 - h) * (1 - c), "chest": (1 - jaw) * (1 - h) * c}
 
 

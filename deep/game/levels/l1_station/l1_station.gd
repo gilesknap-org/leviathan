@@ -11,7 +11,6 @@ func _ready() -> void:
 		(find_child("PumpFight") as EncounterZone).waves = ["skitter*4", "skitter*2, host*2", "host*2, skitter*3"]
 		(find_child("CommonFight") as EncounterZone).waves = ["skitter*2, host"]
 		(find_child("CheckGallery") as Checkpoint).restore_health = 0.0
-		find_child("InjectorHub").free()
 	super()
 
 func _start() -> void:
@@ -44,6 +43,9 @@ func _on_flag(flag: StringName, value: Variant) -> void:
 	if BREAKERS.has(flag):
 		_world.set_power(BREAKERS[flag], true, 2.0, player.global_position)
 		_count()
+		if flag == &"l1_shop":
+			# Shows the short way back, and nothing is left waiting behind it
+			(find_child("DoorBridge") as Door).open()
 	elif flag == &"l1_power":
 		_power()
 	elif flag == &"puzzle_boiler":

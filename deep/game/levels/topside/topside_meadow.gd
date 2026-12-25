@@ -7,7 +7,7 @@ const HERE := "res://levels/topside/"
 
 ## name, tile size, plants to a tile, builder, near, far, settings
 const KINDS := [
-	["Blades", 10.0, 4400, "tuft", 0.0, 21.0, {tall = 0.44}],
+	["Blades", 10.0, 5800, "tuft", 0.0, 21.0, {tall = 0.44}],
 	["Tufts", 10.0, 1000, "sheaf", 21.0, 62.0, {tall = 0.62, fade = 7.0}],
 	["Swathes", 20.0, 900, "swathe", 62.0, 190.0, {tall = 0.78, fade = 14.0}],
 	["Tussocks", 10.0, 34, "tussock", 0.0, 95.0, {tall = 0.95, fade = 10.0, tip_a = "93a83c", tip_b = "d9c070"}],
@@ -122,7 +122,7 @@ func _tuft() -> Mesh:
 	_begin()
 	for i in 5:
 		var a := i * 1.7 + 0.4
-		_blade(Vector3(cos(a * 2.1), 0, sin(a * 2.1)) * 0.09, a, [1.0, 0.72, 0.9, 0.5, 0.62][i], 0.015, 0.34 + 0.1 * i, 2)
+		_blade(Vector3(cos(a * 2.1), 0, sin(a * 2.1)) * 0.09, a, [1.0, 0.72, 0.9, 0.5, 0.62][i], 0.018, 0.34 + 0.1 * i, 2)
 	return _st.commit()
 
 func _sheaf() -> Mesh:
