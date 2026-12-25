@@ -1,6 +1,6 @@
 # Status
 
-Branch `revamp` on the `gilesknap-org` fork. The director keeps this file current. Last update 2026-12-25 01:30.
+Branch `revamp` on the `gilesknap-org` fork. The director keeps this file current. Last update 2026-12-25 01:20.
 
 ## If work stopped, resume here
 1. Work happens on `staging` first (the director's worktree, `.claude/worktrees/director`). Merge what is newer on `revamp` and the branches below into it, `deep/tools/run.sh import`, commit the generated `.import` files, push.
