@@ -40,10 +40,10 @@ void vertex() {
 		// Behind the crest she comes up through it, and it falls away from her sides
 		vec3 her = (to_boat * vec4(world, 1.0)).xyz;
 		world.y -= max(her.y - 1.2, 0.0) * smoothstep(0.95, 1.22, tau) * smoothstep(11.0, 3.5, length(her.xz * vec2(1.0, 0.55)));
-		// Its lip is thrown out ahead of it and hangs over its own face
+		// Its lip is thrown out ahead of it and hangs over its own face. The noise is no finer than the mesh, or the lip goes in zigzags
 		vec2 q = surge_place(at.xz, tau); float over = (q.x - 0.2) / 1.7;
-		over = exp(-over * over) * surge_crest(at.xz, q.y, tau) / 7.4 * smoothstep(-1.3, -0.1, tau) * (0.35 + 1.3 * textureLod(foam_map, vec2(q.y / 17.0, tau * 0.05), 3.0).b);
-		world += vec3(SURGE_WAY.x * 2.6, -0.35 + 2.4 * (textureLod(foam_map, vec2(q.y / 9.0 + 0.4, tau * 0.35), 2.0).r - 0.40), SURGE_WAY.y * 2.6) * over;
+		over = exp(-over * over) * surge_crest(at.xz, q.y, tau) / 7.4 * smoothstep(-1.3, -0.1, tau) * (0.35 + 1.3 * textureLod(foam_map, vec2(q.y / 17.0, tau * 0.05), 6.0).b);
+		world += vec3(SURGE_WAY.x * 2.6, -0.35 + 2.4 * (textureLod(foam_map, vec2(q.y / 9.0 + 0.4, tau * 0.35), 5.0).r - 0.40), SURGE_WAY.y * 2.6) * over;
 	}
 	VERTEX = world - MODEL_MATRIX[3].xyz;
 	NORMAL = vec3(0.0, 1.0, 0.0);
@@ -149,9 +149,9 @@ void fragment() {
 		float grown = smoothstep(-1.8, -0.5, tau);
 		// Down the face by the way the water goes, not by the map, or a steep wall would draw everything out into icicles
 		float down = q.x + max(surge_crest(p, q.y, tau) - sg.x, 0.0) * 0.85 * step(0.0, q.x);
-		float lobes = textureLod(foam_map, vec2((q.y + 1.1 * sin(down * 0.9 + q.y * 0.5)) / 21.0 + 0.2, 0.31 + down / 27.0 - tau * 0.10), 2.5).b, shreds = texture(foam_map, vec2(q.y / 7.0, down / 8.0 - tau * 0.45)).b;
+		float lobes = textureLod(foam_map, vec2(q.y / 21.0 + 0.2, 0.31 + down / 40.0 - tau * 0.06), 4.0).b, shreds = texture(foam_map, vec2(q.y / 7.0, down / 8.0 - tau * 0.45)).b;
 		float tongue = 1.3 + (mix(0.0, 4.6, smoothstep(0.32, 0.66, lobes)) + (shreds - 0.42) * 4.4) * grown;
-		float sway = q.y + (shreds - 0.45) * 2.4 + 0.35 * sin(down * 1.7 + q.y * 0.9);     // or it hangs in straight bars
+		float sway = q.y + (textureLod(foam_map, vec2(q.y / 19.0, down / 19.0 - tau * 0.2), 6.0).b - 0.45) * 2.5;     // or it hangs in straight bars; finer noise would lay it in bands
 		float falls = texture(foam_map, vec2(sway / 4.3, down / 4.9 - tau * 0.75)).r, fine = texture(foam_map, vec2(sway / 1.5, down / 1.7 - tau * 1.7)).r;
 		float torn = falls * 0.55 + fine * 0.50 + lace * 0.08;
 		float lip = smoothstep(tongue + 1.1, tongue - 0.7, down) * smoothstep(-2.6 - 2.5 * lobes, -0.9, q.x) * smoothstep(0.12, 0.5, stands);
