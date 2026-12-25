@@ -10,14 +10,6 @@ const VIEWS := {
 
 const LATE := 7.0
 
-## Until the helm has her way in for the longer film.
-func _course(helm: LandingHelm, time: float) -> Transform3D:
-	if time >= 56.5:
-		var left := clampf((60.0 - time) / 3.5, 0.0, 1.0)
-		left = left * left * (3.0 - 2.0 * left) * 0.35 + left * 0.65
-		return Transform3D(Basis(Vector3.UP, deg_to_rad(-6.0 * left)), Vector3(-9.3 + 1.6 * left, 0, 119.0 + 8.0 * left))
-	return helm._place(time - LATE)
-
 func film() -> void:
 	var opt := {out = "/tmp", at = "2", view = "beam", fov = "", bench = "", tier = "2", from = "", to = "", warm = "2.0", space = "boat", film = ""}
 	for a in OS.get_cmdline_user_args():
@@ -49,9 +41,12 @@ func film() -> void:
 	outside.build(helm, sea)
 	world.environment = storm.environment
 	storm.environment.ambient_light_energy = 0.5
+	for part: Node in [sea, storm, island]:
+		if part.has_method(&"outside"):
+			part.call(&"outside", true)
 	var cam := Camera3D.new()
 	cam.far = 4000.0
-	cam.near = 0.05
+	cam.near = 0.15
 	stage.add_child(cam)
 	cam.make_current()
 	var shots: Array = []
@@ -61,11 +56,9 @@ func film() -> void:
 	# The time asked for is the film's; the sea and the wheel are LATE behind it
 	var step := func(time: float, view: String) -> void:
 		var t := time - LATE
-		helm.at(maxf(t, 0.0))
-		var way := _course(helm, time)
-		var ride := sea.ride(way.origin.x, way.origin.z, way.basis.get_euler().y, t)
-		helm.course.transform = way
-		helm.boat.transform = way.affine_inverse() * ride
+		helm.at(t)
+		var way := helm.course.transform
+		var ride := way * helm.boat.transform
 		helm.dress()
 		outside.at(time, t, way)
 		if VIEWS.has(view) or opt.from:
@@ -87,17 +80,39 @@ func film() -> void:
 		island.at(t, cam.position)
 	if opt.film:
 		var span: Vector2 = LandingOutside.SHOTS[StringName(opt.film)]
-		var from := span.x - 1.0
-		var n := 0
-		while from < span.y - 0.001:
+		var n := -30
+		var log_ := FileAccess.open("%s/%s.csv" % [opt.out, opt.film], FileAccess.WRITE)
+		while span.x + n / 30.0 < span.y - 0.001:
+			var from := maxf(span.x + n / 30.0, span.x + 0.0001)
 			step.call(from, opt.film)
 			await get_tree().process_frame
-			if from >= span.x - 0.001:
+			if n < 0:
+				n += 1
+				continue
+			if true:
+				var e := cam.position
+				var f := -cam.basis.z
+				log_.store_csv_line(PackedStringArray([str(from), str(e.x), str(e.y), str(e.z), str(rad_to_deg(atan2(-f.x, -f.z))), str(rad_to_deg(asin(f.y))), str(e.y - sea.height(e.x, e.z, from - LATE)),
+					str(((helm.course.transform * helm.boat.transform).affine_inverse() * e).x), str(((helm.course.transform * helm.boat.transform).affine_inverse() * e).z)]))
 				await RenderingServer.frame_post_draw
 				root.get_texture().get_image().save_jpg("%s/%s_%04d.jpg" % [opt.out, opt.film, n], 0.92)
 				n += 1
-			from += 1.0 / 30.0
 		print("SHOT film ", opt.film, " ", n)
+		return
+	if opt.bench:
+		RenderingServer.viewport_set_measure_render_time(root.get_viewport_rid(), true)
+		for b: String in ["a:0.5", "a:3", "a:6.8", "b:32", "c:42", "c:45", "d:57", "d:59.8"]:
+			var when := float(b.get_slice(":", 1))
+			var gpu: Array[float] = []
+			var cpu := 0.0
+			for i in 60:
+				step.call(when - 1.0 + i / 60.0 if when > 1.0 else when + i / 600.0, b.get_slice(":", 0))
+				await get_tree().process_frame
+				if i >= 20:
+					gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(root.get_viewport_rid()))
+					cpu += RenderingServer.viewport_get_measured_render_time_cpu(root.get_viewport_rid()) / 40.0
+			gpu.sort()
+			print("SHOT bench %s %s gpu median %.2f ms, worst %.2f, cpu %.2f" % [b, root.size, gpu[20], gpu[-1], cpu])
 		return
 	for s: Array in shots:
 		var t: float = s[0]
