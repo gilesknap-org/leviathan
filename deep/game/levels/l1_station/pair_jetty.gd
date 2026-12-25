@@ -46,6 +46,7 @@ func _ready() -> void:
 	add_child(glow)
 	# Until the way is there, the sea gives everybody back. Nobody wades ashore past it.
 	_catch(Vector3(3.0, SEA - 0.4, 81.0), Vector3(66.0, 3.0, 30.0))
+	catchers[0].spares_line = true
 	_catch(Vector3(3.0, SEA + 0.1, 61.5), Vector3(66.0, 3.0, 9.0))
 
 func _span() -> void:

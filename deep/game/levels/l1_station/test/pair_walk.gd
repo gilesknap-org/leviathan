@@ -445,7 +445,9 @@ func _line() -> void:
 	var tool := LineTool.of(_player)
 	var wet := [0]
 	for c in jetty.catchers:
-		c.caught.connect(func(_p: Player) -> void: wet[0] += 1)
+		c.caught.connect(func(_p: Player) -> void:
+			wet[0] += 1
+			_say("in the sea at %s, hanging %s, on the Line %s" % [_here(), tool.hanging, tool.on_line()]))
 	if holds:
 		await _look_until(func() -> Vector3: return CoopLine.chest(_pal()), func() -> bool: return tool.target == _pal(), 3.0)
 		await _tap_key(KEY_C)
