@@ -159,7 +159,7 @@ def along_ways(L):
     # The rope hand-line up the gate, on iron pins somebody drove in and then apologised for
     m = solids.Mesh(); pts = [(-25.6, 10.6), (-22.6, 13.4), (-19.6, 15.4), (-16.8, 16.6), (-14.0, 17.0)]; tops = []
     for px, pz in pts: y = g.at(px, pz); m.rod("rust", (px, y - 0.45, pz), (px, y + 0.95, pz), 0.025, 7); tops.append(np.array([px, y + 0.9, pz]))
-    for a, b in zip(tops, tops[1:]): t = np.linspace(0, 1, 8)[:, None]; c = solids.Mesh(); c.tube("rope", a + (b - a) * t - np.array([0, 0.6, 0]) * t * (1 - t), 0.02, 6); L.mesh(c, solid=False, name="Rope", far=90)
+    for a, b in zip(tops, tops[1:]): t = np.linspace(0, 1, 8)[:, None]; c = solids.Mesh(); c.tube("rope", a + (b - a) * t - np.array([0, 0.6, 0]) * t * (1 - t), 0.02, 6); L.mesh(c, solid=False, name="HandCords", far=90)
     L.mesh(m, solid=False, name="HandLine", far=90)
     for i, (x, z, ln, yaw) in enumerate(((-60, -84, 2.0, 40), (47, 44, 1.6, 100))): driftwood(L, x, z, ln, yaw, 90 + i)
 

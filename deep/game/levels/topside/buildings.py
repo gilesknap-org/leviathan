@@ -70,9 +70,9 @@ def hut(L, x, z, radius, door, height=2.3, seed=1, roof=False):
     ring = [(x - math.sin(a0 + t) * radius, z - math.cos(a0 + t) * radius) for t in np.linspace(gap, math.tau - gap, 22)]
     dry_wall(L, ring, height, 0.6, seed, f"Hut{seed}", 0.12 if roof else 0.45)
     g = L.land; y = g.at(x, z); m = solids.Mesh(); rng = np.random.default_rng(seed)
-    if roof:    # turf on whale ribs, or what everybody took for whale ribs
+    if roof:    # turf on whale ribs, or what everybody took for whale ribs; none of them in the doorway
         for i in range(9):
-            t = a0 + gap + (math.tau - 2 * gap) * i / 8; p, q = np.array([x - math.sin(t) * (radius - 0.13), y + height - 0.88, z - math.cos(t) * (radius - 0.13)]), np.array([x, y + height + 1.25, z])
+            side = gap + 0.17; t = a0 + side + (math.tau - 2 * side) * i / 8; p, q = np.array([x - math.sin(t) * (radius - 0.13), y + height - 0.88, z - math.cos(t) * (radius - 0.13)]), np.array([x, y + height + 1.25, z])
             m.tube("bone", [p, (p + q) / 2 + (0, 0.28, 0), q], [0.09, 0.075, 0.05], 7)
         prof = [(radius + 0.55, height - 0.16), (radius + 0.5, height + 0.06), (radius * 0.55, height + 0.95), (0.42, height + 1.38), (0.34, height + 1.30)]
         m.lathe("mat_fabric", prof, (x, y, z), None, 22, grime=0.8)
