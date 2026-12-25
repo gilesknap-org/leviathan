@@ -21,7 +21,7 @@ const STEPS := [
 	["golf token", Vector3(26.7, 0.6, -22.3), "RailwayToken", "heights_token_golf", ""],
 	["parade", Vector3(8, 0, -0.5), "", "heights_parade_done", "wait"],
 	["slot", Vector3(3, 3.4, -25.6), "TokenSlot", "heights_paid", ""],
-	["cable car", Vector3(6, 3.4, -31.4), "", "", "finish"],
+	["cable car", Vector3(6, 3.4, -27.6), "", "", "finish"],
 ]
 
 var clock := 0.0
@@ -138,9 +138,10 @@ func _step(step: Array, player: Player, bot: Bot, level: Level) -> void:
 			await _until(step[3], 90.0)
 			bot.active = true
 		"wait":
-			await _until(step[3], 700.0)
+			await _until(step[3], 420.0)
 		"finish":
 			await _straight(player, bot, Vector3(6, 3.4, -31.4))
+			print("WALK   on foot as far as %s" % player_at().snapped(Vector3.ONE * 0.1))
 			bot.goal = Vector3.INF
 			var t := 0.0
 			while not level.finished and t < 40.0:

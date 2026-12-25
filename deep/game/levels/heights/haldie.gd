@@ -23,7 +23,7 @@ func _configure() -> void:
 	id = &"haldie"
 	title = "Happy Haldie"
 	model = HeightsHaldieModel.new()
-	max_health = 1000.0
+	max_health = 850.0
 	walk_speed = 1.9
 	run_speed = 3.7
 	acceleration = 16.0
@@ -73,7 +73,7 @@ func _physics_process(delta: float) -> void:
 	_treat -= delta
 	if alive and _treat <= 0.0 and _rivets() < 12:
 		_treat = 22.0
-		treat(12)
+		treat(16)
 
 func _rivets() -> int:
 	return int(Game.loadout.reserve.get("rivets", 0)) + int(Game.loadout.loaded.get(&"rivet_gun", Game.loadout.loaded.get("rivet_gun", 0)))

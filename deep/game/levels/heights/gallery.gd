@@ -26,7 +26,7 @@ var _bell := false
 func _ready() -> void:
 	super()
 	add_to_group(&"heights_gallery")
-	verb = "Play"
+	verb = "Shoot the ducks"
 	extra_reach = 0.6
 	best = int(Game.flag(&"score_gallery")) if Game.flag(&"score_gallery") else 0
 	_card.hide()
@@ -77,8 +77,8 @@ func _physics_process(delta: float) -> void:
 	# The house's rivets, not yours
 	if p:
 		Game.loadout.reserve.rivets = 60
-	_card.score("%d     %d" % [points, ceili(maxf(time, 0.0))])
-	_card.hint("%d wins a token" % TARGET if points < TARGET else "That is a token. Keep going")
+	_card.score("%d points     %d s" % [points, ceili(maxf(time, 0.0))])
+	_card.hint("Score %d to win a token" % TARGET if points < TARGET else "Token won. Rivets still free")
 	if time < 5.0 and not _bell:
 		_bell = true
 		HeightsParts.chirp(self, "bell", 1.3)

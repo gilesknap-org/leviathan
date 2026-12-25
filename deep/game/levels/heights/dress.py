@@ -50,7 +50,7 @@ TALL = 1.31      # Tully is 1.30 m: docs/HEIGHTS_REGISTER.md
 def height_board(B, x, z, yaw, far=False):
     """Haldie holding out an arm, for measuring children against. The underside of arm and glove is at exactly TALL."""
     s = Spot(B, x, z, yaw, name="heights"); arm = TALL + 0.05
-    s.box("red", (-0.95, 0, -0.34), (1.05, 0.05, 0.3), 0.02)
+    s.box("red", (-1.5, 0, -0.34), (1.05, 0.05, 0.3), 0.02)
     for k in (-1, 1):
         s.ball("red", 0.15, (k * 0.14, 0.12, 0.05), (1, 0.7, 1.4)); s.rod("ink", (k * 0.12, 0.12, 0), (k * 0.1, 0.5, 0), 0.04)
     for i, (y0, y1, r0, r1) in enumerate(((1.5, 1.64, 0.31, 0.235), (1.64, 1.78, 0.235, 0.16), (1.78, 1.92, 0.16, 0.08), (1.92, 2.06, 0.08, 0.0))):
@@ -65,13 +65,13 @@ def height_board(B, x, z, yaw, far=False):
     # The arm, dead level, and a flat glove on the end of it
     s.rod("ink", (0.24, arm, 0), (0.74, arm, 0), 0.05, 10, True); s.box("white", (0.7, TALL, -0.09), (0.98, TALL + 0.1, 0.09), 0.03, True); s.rod("white", (0.76, TALL + 0.09, 0.05), (0.72, TALL + 0.2, 0.06), 0.03, 8)
     # Behind whoever is being measured: a rule in decimetres
-    s.box("white", (0.68, 0, -0.32), (1.0, TALL + 0.35, -0.28), 0.01, True)
+    s.box("sky", (0.68, 0, -0.32), (1.0, TALL + 0.35, -0.28), 0.01, True)
     for i in range(1, 17):
-        s.box("red" if i % 5 == 0 else "navy", (0.68, i * 0.1 - 0.004, -0.282), (0.88 if i % 5 == 0 else 0.78, i * 0.1 + 0.004, -0.276), 0.0)
+        s.box("red" if i % 5 == 0 else "white", (0.68, i * 0.1 - 0.004, -0.282), (0.88 if i % 5 == 0 else 0.78, i * 0.1 + 0.004, -0.276), 0.0)
     s.rod("ink", (-0.24, 1.0, 0), (-0.5, 0.95, 0.1), 0.04, 8); s.ball("white", 0.09, (-0.54, 0.97, 0.12))
-    s.rod("white", (-0.62, 0, -0.1), (-0.62, 1.9, -0.1), 0.035); s.sign("height", (-0.62, 1.5, -0.03), back="coral")
+    s.rod("white", (-1.0, 0, -0.1), (-1.0, 1.9, -0.1), 0.035); s.sign("height", (-1.0, 1.5, -0.03), back="coral")
     if far:
-        s.sign("height_far", (-0.62, 0.72, -0.03), back="coral")
+        s.sign("height_far", (-1.0, 0.72, -0.03), back="coral")
 
 
 # ---- stalls ------------------------------------------------------------

@@ -21,11 +21,13 @@ static func tokens() -> int:
 static func goal() -> String:
 	if Game.flag(&"heights_parade_done"):
 		return "Take the cable car"
+	if Game.flag(&"heights_arcade_done") and not Game.flag(&"heights_token_arcade"):
+		return "Take the token from the cashier's cage"
 	match tokens():
 		0: return "Find three brass tokens"
-		1: return "Two more tokens"
-		2: return "One more token"
-	return "Take the tokens to the cable car"
+		1: return "Find two more tokens"
+		2: return "Find the last token"
+	return "Cross the promenade to the cable car"
 
 func _ready() -> void:
 	_sort_surfaces()
@@ -112,6 +114,8 @@ func _stage() -> int:
 func _on_flag(id: StringName, value: Variant) -> void:
 	if not value:
 		return
+	if id == &"heights_arcade_done":
+		Game.set_objective(goal())
 	if id in TOKENS:
 		Game.set_objective(goal())
 		_mood()
@@ -125,7 +129,8 @@ func _on_flag(id: StringName, value: Variant) -> void:
 # ---- the attractions ---------------------------------------------------
 
 func _on_gallery(points: int) -> void:
-	if points < HeightsGallery.TARGET or Game.flag(&"heights_gallery_won"):
+	# Not on heights_gallery_won: whoever dies in the fight that follows must be able to start it again
+	if points < HeightsGallery.TARGET or Game.flag(&"heights_arcade_done"):
 		return
 	Game.set_flag(&"heights_gallery_won")
 	await get_tree().create_timer(2.2, false).timeout
@@ -163,7 +168,11 @@ func _open_sky(now: bool) -> void:
 
 func _maybe_parade() -> void:
 	if tokens() >= 3 and not Game.flag(&"heights_parade_done"):
-		(_node("Parade") as HeightsParade).start()
+		var parade := _node("Parade") as HeightsParade
+		if not parade.begun():
+			# With the lake token last you come at it from the side where no checkpoint stands
+			(_node("CheckParade") as Checkpoint).activate()
+			parade.start()
 
 func _on_parade_won() -> void:
 	_mood()

@@ -1,5 +1,5 @@
 class_name HeightsDobbs extends Node3D
-# Mr Dobbs, seated. Uses res://models/people/dobbs.glb once it exists, a stand-in until then.
+# Mr Dobbs, seated. The stand-in is for checkouts without his model.
 
 const MODEL := "res://models/people/dobbs.glb"
 var _arm: Node3D
@@ -9,12 +9,15 @@ var _wave := 0.0
 func _ready() -> void:
 	if ResourceLoader.exists(MODEL):
 		var real := (load(MODEL) as PackedScene).instantiate()
+		# He is modelled from the floor, and this is his seat
+		real.position.y = -0.46
 		add_child(real)
 		var found := real.find_children("*", "AnimationPlayer", true, false)
 		if found:
 			_anim = found[0]
 			for clip: StringName in [&"sit", &"sit_idle", &"idle"]:
 				if _anim.has_animation(clip):
+					_anim.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
 					_anim.play(clip)
 					break
 		return

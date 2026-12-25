@@ -242,7 +242,7 @@ def small(L):
     d = part(L, "shutter"); w, h, n = 5.6, 5.4, 12                            # the shed's door, origin at the foot
     for i in range(n):
         box(d, ["coral", "white"][i % 2], (-w / 2, i * h / n, -0.06), (w / 2, (i + 1) * h / n - 0.02, 0.06), 0.02)
-    p = part(L, "skypanel"); box(p, "back", (-1.45, 0, -0.1), (1.45, 2.4, -0.04), 0.0); [quad(p, "sky", [(-1.45, 0, 0), (1.45, 0, 0), (1.45, 2.4, 0), (-1.45, 2.4, 0)], (0, 0, 1))]
+    p = part(L, "skypanel"); box(p, "back", (-1.45, 0, -0.1), (1.45, 2.4, -0.04), 0.0); [quad(p, "sky", [(-1.45, 0, 0), (1.45, 0, 0), (1.45, 2.4, 0), (-1.45, 2.4, 0)], (0, 0, 1))]; sign(p, "sky_door", (0, 1.55, 0.015))
     m = part(L, "dummy")                                                    # somebody lying on a towel, head at -z. Shop-window people, sun hats, gloves crossed
     box(m, "white", (-0.55, 0, -1.15), (0.55, 0.02, 1.15), 0.0); [box(m, "coral", (-0.55, 0.02, -1.05 + i * 0.42), (0.55, 0.024, -0.84 + i * 0.42), 0.0) for i in range(5)]
     ball(m, "orange", 0.22, (0, 0.17, -0.25), (1.05, 0.62, 1.7)); ball(m, "rose", 0.13, (0, 0.17, -0.86), (0.9, 0.95, 1.1)); m.lathe(M("butter"), [(0, 0.1), (0.13, 0.08), (0.15, 0), (0.3, -0.02), (0, -0.01)], (0, 0.26, -0.98), rot=euler(x=-60), seg=16, wear=0)
