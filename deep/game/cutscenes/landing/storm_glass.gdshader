@@ -5,6 +5,8 @@ render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabl
 #include "storm_air.gdshaderinc"
 uniform sampler2D screen : hint_screen_texture, filter_linear_mipmap, repeat_disable;
 uniform sampler2D foam_map : filter_linear_mipmap, repeat_enable;
+uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
+uniform float hold = 0.10;                  // how long a sheet blinds, seconds
 uniform vec3 pivots[3];                     // of the wipers on the panes ahead, x, y and length of the blade's reach
 uniform float reach = 0.541;                // half the arc, radians
 uniform float pace = 4.65;                  // radians a second
@@ -53,6 +55,23 @@ vec3 runs(vec2 p, float wide, float wet, float seed, float lean) {
 	o = max(o.z, trail * 0.5) > drop ? vec3(d.x / r * 1.2, 0.0, trail * 0.55) : o;
 	return o * on;
 }
+// Whole numbers all the way, or neighbouring squares disagree about the corner they share
+float lattice(ivec2 i) {
+	uvec2 q = uvec2(i) * uvec2(1597334673u, 3812015801u); uint n = (q.x ^ q.y) * 1597334673u;
+	return float((n ^ (n >> 15u)) & 65535u) / 65535.0;
+}
+float soft(vec2 p) {
+	vec2 c = floor(p), f = p - c; ivec2 i = ivec2(c); f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+	return mix(mix(lattice(i), lattice(i + ivec2(1, 0)), f.x), mix(lattice(i + ivec2(0, 1)), lattice(i + ivec2(1, 1)), f.x), f.y);
+}
+// How thick water stands on the pane while it pours down, about 0 to 1, smooth enough to see through
+float pour(vec2 p, float lean) {
+	p.x += p.y * lean;
+	float wide = soft(p * vec2(4.3, 1.5) + vec2(0.0, clock * 1.3));
+	p.x += (wide - 0.5) * 0.16;
+	return wide * 0.34 + soft(p * vec2(11.0, 2.4) + vec2(3.0, clock * 2.7)) * 0.36 + soft(p * vec2(26.0, 5.5) + vec2(7.0, clock * 5.0)) * 0.21
+		+ soft(p * vec2(57.0, 15.0) + vec2(1.0, clock * 9.0)) * 0.09;
+}
 void fragment() {
 	bool ahead = abs(out_of.z) > 0.5 && at.z < -2.0;
 	vec2 p = ahead ? at.xy : (abs(out_of.x) > 0.5 ? vec2(at.z * sign(at.x), at.y) : at.xy);
@@ -60,10 +79,14 @@ void fragment() {
 	if (ahead) {
 		for (int i = 0; i < 3; i++) {
 			vec2 q = p - pivots[i].xy; float l = length(q), a = atan(q.x, q.y);
-			if (l > pivots[i].z || l < 0.05 || abs(a) > reach || abs(q.x) > 0.44) continue;
+			// Where the blade turns it leaves a wet lip, and water hangs from it and runs
+			float frayed = (texture(noise, p * vec2(1.6, 0.9) + vec2(0.0, clock * 0.02)).x - 0.5) * 0.06 + 0.02 * sin(p.y * 47.0 + p.x * 13.0) * step(a, 0.0);
+			float rimmed = max(smoothstep(reach - 0.07, reach, abs(a) + frayed), smoothstep(pivots[i].z - 0.035, pivots[i].z, l + frayed * 0.3));
+			if (l > pivots[i].z + 0.02 || l < 0.05 || rimmed >= 1.0 || abs(q.x) > 0.44) continue;
 			// The blade is at -reach * cos(pace * clock): how long ago was it here?
-			float c = acos(clamp(-a / reach, -1.0, 1.0)), w = clock * pace;
+			a = clamp(a, -reach, reach); float c = acos(clamp(-a / reach, -1.0, 1.0)), w = clock * pace;
 			since = min(mod(w - c, TAU), mod(w + c, TAU)) / pace;
+			since = mix(since, 1.6, rimmed * rimmed);
 			film = smoothstep(0.16, 0.0, since) * (0.25 + 0.75 * step(0.55, fract(l * 41.0)));
 		}
 	}
@@ -74,38 +97,47 @@ void fragment() {
 	float wet = mix(0.10 + 0.55 * dry, 0.75, step(1.55, since) * 0.7) + sheet * 0.3;
 	float lean = ahead ? (at.x - 0.0) * 0.10 : -0.55;   // the wind carries it aft along the sides
 
-	vec3 w = beads(p, 0.010, wet * 0.62, 1.0) * vec3(1.0, 1.0, 0.8);
-	vec3 b2 = beads(p + 0.31, 0.023, wet * 0.50 * smoothstep(0.15, 0.7, dry), 5.0);
+	vec3 w = beads(p, 0.010, wet * 0.48, 1.0) * vec3(1.0, 1.0, 0.8);
+	vec3 b2 = beads(p + 0.31, 0.023, wet * 0.40 * smoothstep(0.15, 0.7, dry), 5.0);
 	vec3 b3 = beads(p * vec2(1.0, 0.85) + 0.77, 0.045, wet * 0.34 * smoothstep(0.55, 0.95, dry), 11.0);
 	if (b2.z > w.z) w = b2; if (b3.z > w.z) w = b3;
 	vec3 r1 = runs(p, 0.055, wet * 0.60 * smoothstep(0.35, 0.85, dry), 2.0, lean);
 	vec3 r2 = runs(p + 0.4, 0.034, wet * 0.45 * smoothstep(0.35, 0.85, dry), 8.0, lean);
 	if (r1.z > w.z) w = r1; if (r2.z > w.z) w = r2;
 
-	// Rivers of it straight after a sea has come over
-	vec2 fp = vec2(p.x * 1.1 + p.y * lean, p.y * 0.20 + clock * 0.42), fq = vec2(p.x * 2.3 + 0.3, p.y * 0.42 + clock * 0.80);
-	float flow = textureLod(foam_map, fp, 5.0).b, flow2 = textureLod(foam_map, fq, 4.5).b;
-	vec2 grain = vec2(textureLod(foam_map, fp + vec2(0.03, 0.0), 5.0).b - flow + (textureLod(foam_map, fq + vec2(0.03, 0.0), 4.5).b - flow2) * 0.7,
-		textureLod(foam_map, fp + vec2(0.0, 0.03), 5.0).b - flow);
-	float blind = sheet * exp(-max(hit - 0.55, 0.0) * 3.4) * mix(1.0, 0.25 + 0.75 * dry, smoothstep(0.5, 0.9, hit));
-	float river_on = smoothstep(0.03, 0.6, sheet * exp(-max(hit - 0.4, 0.0) * 1.0)) * mix(0.25, 1.0, dry);
-	vec2 slope = w.xy * w.z * 0.8 + grain * 16.0 * river_on;
+	// Rivers of it straight after a sea has come over: thick glassy water sliding down, breaking into runs as it thins
+	float left_on = sheet * exp(-max(hit - 0.35, 0.0) * 1.15);
+	// For a moment there is nothing to be seen through it at all. The side panes only take what runs off
+	float full = sheet * mix(1.0, 0.45, side) * smoothstep(0.0, 0.05, hit) * exp(-max(hit - hold, 0.0) * 5.0);
+	float river_on = 0.0, blind = 0.0, h = 0.0, froth = 0.0; vec2 grain = vec2(0.0);
+	if (left_on > 0.02) {
+		float e = 0.004;
+		h = pour(p, lean); grain = vec2(pour(p + vec2(e, 0.0), lean) - h, pour(p + vec2(0.0, e), lean) - h) / e;
+		river_on = smoothstep(0.80 - left_on * 0.75, 1.02 - left_on * 0.60, h) * smoothstep(0.02, 0.2, left_on) * smoothstep(0.1, 0.8, dry);
+		blind = smoothstep(0.75 - full * 0.95, 1.05 - full * 0.75, h) * smoothstep(0.0, 0.1, full) * mix(1.0, 0.15 + 0.85 * dry, smoothstep(hold, hold + 0.2, hit));
+		// Air beaten into it, drawn out by the fall
+		vec2 fr = vec2(p.x * 1.5 + p.y * lean - grain.x * 0.010, p.y * 0.8 + clock * 1.7 - grain.y * 0.012);
+		float lace = textureLod(foam_map, fr, 1.5).r * 0.6 + textureLod(foam_map, fr * 0.43 + 0.3, 1.0).r * 0.5;
+		froth = smoothstep(0.62, 1.15, h * 0.75 + lace * 0.62);
+	}
+	vec2 slope = w.xy * w.z * 0.8 + clamp(grain * 0.35, vec2(-2.4), vec2(2.4)) * max(river_on, full);
 
 	// Through a drop the world stands on its head: its top shows what is low, its foot the sky
 	vec2 uv = SCREEN_UV + vec2(slope.x, slope.y) * vec2(-0.009, 0.013);
 	uv = clamp(uv, vec2(0.002), vec2(0.998));
-	vec3 through = textureLod(screen, uv, mix(1.6, 3.2, max(river_on, blind))).rgb;
+	vec3 through = textureLod(screen, uv, mix(1.6, 3.2, max(river_on, full))).rgb;
 	float rim = smoothstep(0.45, 1.0, length(w.xy)) * w.z;
 	vec3 around = sky_glow(normalize(vec3(0.0, 0.35, -1.0)));
 	// The panes' frame is dark and must not fill the drops beside it
-	through = max(through, around * 0.85 * w.z);
+	through = max(through, around * 0.42 * w.z);
 	through *= 1.0 - 0.42 * rim * smoothstep(0.2, -0.5, -w.y);
 	through += (around * 1.3 + cabin * 0.6) * rim * smoothstep(0.1, 0.9, -w.y);
 	vec3 above = sky_glow(vec3(0.0, 1.0, 0.0)) * 1.6 + sky_glow(vec3(0.0, 0.1, -1.0)) + vec3(1.0, 0.85, 0.62) * 0.010 + LANTERN * in_beam(world) * 0.12;
-	float froth = textureLod(foam_map, vec2(p.x * 0.8, p.y * 0.30 + clock * 0.75), 2.5).r * 0.55 + flow2 * 0.7;
-	vec3 sea = above * vec3(0.62, 0.80, 0.79) * (0.25 + 1.0 * froth * froth * 1.6);
+	// The sheet itself: dark and green where it is thick, bright where it turns towards the sky, white where it carries air
+	float glint = smoothstep(0.5, 5.0, -grain.y + abs(grain.x) * 0.25);
+	vec3 sea = above * (vec3(0.13, 0.24, 0.24) * (0.45 + 0.9 * h) + vec3(0.30, 0.38, 0.40) * glint * 0.6 + vec3(0.62, 0.74, 0.74) * froth * 0.75);
 	vec3 col = mix(through, sea, blind * 0.93);
-	float a = max(max(w.z, film * 0.25), max(river_on * 0.92, blind));
+	float a = max(max(w.z, film * 0.25), max(max(river_on, full * 0.9) * 0.92, blind));
 	// Bare glass still catches a little of the room
 	float f = pow(1.0 - abs(dot(normalize(NORMAL), normalize(VIEW))), 4.0);
 	vec3 haze = above * 0.10 + cabin * f;

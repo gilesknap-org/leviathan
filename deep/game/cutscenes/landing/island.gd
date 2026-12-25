@@ -43,25 +43,56 @@ func build(scene: Node3D, beats: Dictionary) -> void:
 		_land.append(part)
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		part.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-	# The rest of the hill: the same beds of rock, turned about and three times the size, its head in the cloud
-	var ground := land.find_child("island_ground", true, false) as MeshInstance3D
-	for spec: Array in [[Vector3(10, -46, -265), 84.0, Vector3(2.5, 4.4, 3.2)], [Vector3(-420, -30, -330), 262.0, Vector3(2.6, 2.6, 2.7)], [Vector3(430, -30, -300), 250.0, Vector3(2.4, 2.3, 2.7)]]:
-		var hill := MeshInstance3D.new()
-		hill.mesh = ground.mesh
-		var m := _rock()
-		m.set_shader_parameter(&"far_mass", true)
-		m.render_priority = -50
-		hill.material_override = m
-		hill.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(hill)
-		_land.append(hill)
-		hill.position = spec[0]
-		hill.basis = Basis(Vector3.UP, deg_to_rad(spec[1])) * Basis.from_scale(spec[2])
+	# The rest of the hill, which goes up into the cloud
+	var hill := MeshInstance3D.new()
+	hill.mesh = _back()
+	var m := _rock("island_hill")
+	m.render_priority = -50
+	hill.material_override = m
+	hill.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(hill)
+	_land.append(hill)
 	_light_up(land)
+	_make_windows(land)
 	_make_beam(land)
 
-func _rock() -> ShaderMaterial:
-	var m := StormAir.material(HERE + "island.gdshader")
+## One long back of rock behind the landing, a kilometre from end to end, smoother than a hill ought to be and scored from top
+## to foot at almost even distances.
+static func _back() -> ArrayMesh:
+	const ACROSS := 250
+	const UP := 56
+	var noise := FastNoiseLite.new()
+	noise.seed = 7
+	noise.frequency = 0.011
+	noise.fractal_octaves = 4
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in ACROSS + 1:
+		var x := lerpf(-820.0, 560.0, float(i) / ACROSS)
+		# Falls away behind the lighthouse, so that its edge comes into the glass there and leaves it over the landing
+		var arch := (1.0 - 0.82 * smoothstep(-60.0, 330.0, x)) * lerpf(1.0, 0.45, smoothstep(-120.0, -700.0, x)) * (1.0 - smoothstep(430.0, 560.0, x))
+		var score := pow(0.5 + 0.5 * cos((x + 14.0 * noise.get_noise_1d(x * 0.7)) * TAU / 74.0), 3.0)
+		for j in UP + 1:
+			var s := float(j) / UP
+			# Steep at the foot, over into a slope, then a long round back
+			var rise := 1.0 - pow(1.0 - s, 2.3)
+			var y := -14.0 + 300.0 * arch * rise
+			var z := -96.0 - 60.0 * (1.0 - arch) - 330.0 * pow(s, 1.55)
+			var rough := noise.get_noise_3d(x, y * 1.6, z)
+			z -= (score * 26.0 * (1.0 - s * 0.55) + rough * 30.0) * (0.35 + 0.65 * arch)
+			y += rough * 9.0 * s
+			tool.set_uv(Vector2(x, y) * 0.01)
+			tool.add_vertex(Vector3(x, y, z))
+	for i in ACROSS:
+		for j in UP:
+			var a := i * (UP + 1) + j
+			for k: int in [a, a + 1, a + UP + 1, a + 1, a + UP + 2, a + UP + 1]:
+				tool.add_index(k)
+	tool.generate_normals()
+	return tool.commit()
+
+func _rock(shader := "island") -> ShaderMaterial:
+	var m := StormAir.material(HERE + shader + ".gdshader")
 	m.set_shader_parameter(&"rock", load(ROCK + "albedo.webp"))
 	m.set_shader_parameter(&"rock_nrh", load(ROCK + "nrh.webp"))
 	m.set_shader_parameter(&"noise", load(NOISE))
@@ -89,12 +120,12 @@ func _light_up(land: Node3D) -> void:
 	_lamp(Vector3(-13.4, 7.6, 109.4), amber, 0.20, 1.5, 17.0, 9.0)
 	_lamp(place.call("lamp_jetty"), amber, 0.18, 1.1, _approach - 1.0, 2.5)
 	_lamp(Vector3(-13.4, 7.4, 98.5), amber, 0.18, 1.0, _approach - 0.2, 2.5)
-	_lamp(place.call("lamp_yard_1"), Color("ffc983"), 0.22, 1.1, _approach + 0.8, 3.0)
-	_lamp(place.call("lamp_yard_2"), Color("ffc983"), 0.22, 1.1, _approach + 1.4, 3.0)
+	_lamp(place.call("lamp_yard_1"), Color("ffc983"), 0.22, 1.7, _island + 0.08, 0.15)
+	_lamp(place.call("lamp_yard_2"), Color("ffc983"), 0.22, 1.7, _island + 0.08, 0.15)
 	_lamp(place.call("lamp_mast"), Color("ff3a22"), 0.20, 0.7, _approach + 1.0, 3.0)
 	_lit = OmniLight3D.new()
 	_lit.light_color = amber
-	_lit.light_energy = 7.0
+	_lit.light_energy = 3.0
 	_lit.omni_range = 26.0
 	_lit.light_volumetric_fog_energy = 0.0
 	add_child(_lit)
@@ -102,12 +133,31 @@ func _light_up(land: Node3D) -> void:
 	for name_: String in ["lamp_yard_1", "lamp_yard_2"]:
 		var yard := OmniLight3D.new()
 		yard.light_color = Color("ffc983")
-		yard.light_energy = 9.0
+		yard.light_energy = 2.5
 		yard.omni_range = 30.0
 		yard.light_volumetric_fog_energy = 0.0
 		add_child(yard)
 		_yards.append(yard)
 		yard.position = place.call(name_)
+
+## From the sea the rock hides every lit window of the station. The tower's own panes lie just inside its wall, so here are two
+## on the side we come from, with a lamp behind them.
+func _make_windows(land: Node3D) -> void:
+	var m := StormAir.material(HERE + "island_window.gdshader")
+	_paint.append(m)
+	var pane := QuadMesh.new()
+	pane.size = Vector2(0.7, 1.1)
+	var lamp := to_local((land.find_child("lamp_lighthouse", true, false) as Node3D).global_position)
+	for place: Vector3 in [Vector3(-10.0, 3.4, 2.98), Vector3(-20.0, 8.2, 2.62)]:
+		var quad := MeshInstance3D.new()
+		quad.mesh = pane
+		quad.material_override = m
+		quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		quad.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		add_child(quad)
+		var turn := Basis(Vector3.UP, deg_to_rad(place.x))
+		quad.transform = Transform3D(turn, lamp + Vector3(0, place.y - 18.5, 0) + turn * Vector3(0, 0, place.z))
+		_land.append(quad)
 
 func _make_beam(land: Node3D) -> void:
 	_beacon = land.find_child("lamp_lighthouse", true, false)
@@ -176,7 +226,7 @@ func at(t: float, eye: Vector3) -> void:
 			glow.append([(l[0] as Node3D).position, 150.0, l[5] * up * l[2] * (0.25 + 5.0 * looks if l[3] < 0.0 else 1.0)])
 	if _sea:
 		_sea.reflect(glow)
-	var window := smoothstep(_island, _island + 0.2, t) * 0.35 + smoothstep(_approach, _approach + 3.0, t) * 0.55 
+	var window := smoothstep(_island, _island + 0.2, t) * 0.7 + smoothstep(_approach, _approach + 3.0, t) * 0.2 
 	for m in _paint:
 		m.set_shader_parameter(&"windows", window)
 	_lit.visible = t > _approach - 1.0 or t < 0.3

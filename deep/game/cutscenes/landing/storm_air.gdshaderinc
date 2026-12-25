@@ -42,7 +42,8 @@ vec3 far_rain(vec3 color, vec3 from, vec3 at) {
 	vec3 d = at - from; float len = length(d); d /= max(len, 0.001);
 	// Seen level, the rain takes the brightness of the sky just over the horizon
 	vec3 veil = sky_glow(normalize(vec3(d.x, abs(d.y) * 0.5 + 0.035, d.z)));
-	return mix(veil, color, exp(-len * rain_far));
+	// but rain in front of a light behind the hill stays dark itself
+	return mix(veil * mix(1.0, 0.28, flash), color, exp(-len * rain_far));
 }
 
 float hash1(float n) { return fract(sin(n * 127.1) * 43758.5453); }

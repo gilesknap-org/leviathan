@@ -139,11 +139,11 @@ def spray():
         f = np.fft.fftfreq(n)
         kk = np.hypot(*np.meshgrid(f, f))
         blur = lambda px: np.fft.ifft2(F * np.exp(-2 * (np.pi * px * kk) ** 2)).real
-        mist = blur(22) * 3.4 + blur(5) * .9
+        mist = blur(22) * 1.1 + blur(5) * .5
         q = blur(.8) * .85 + mist * (.75 + .25 * fractal(n, 6, 1.2, seed=60 + s))
         yy, xx = np.mgrid[0:n, 0:n] / n - .5
         q *= np.clip((.5 - np.maximum(abs(xx), abs(yy))) / .07, 0, 1)
-        frames.append(1 - np.exp(-np.clip(q, 0, None) * .95))
+        frames.append(1 - np.exp(-np.clip(q, 0, None) * .75))
     q = tile(frames, n, 2)
     pack(q, q, q).convert("L").save(f"{out}/spray.webp", quality=88, method=6)
 
