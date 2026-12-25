@@ -4,17 +4,21 @@ var _filter := AudioEffectLowPassFilter.new()
 var _filtered := false
 var _heard := {}
 var _wash: AudioStreamPlayer
+var _roar: AudioStreamPlayer
 
-const ALL: Array[StringName] = [&"bandstand_creak", &"drip", &"land", &"low_health", &"metal_groan", &"pipe_burst", &"rivet_impact_metal", &"rockfall", &"ship_bell",
-	&"spanner_hit_metal", &"spanner_swing", &"step_water", &"step_water_run", &"waterfall_loop"]
+const ALL: Array[StringName] = [&"bandstand_creak", &"drip", &"land", &"low_health", &"metal_groan", &"rivet_impact_metal", &"rockfall", &"ship_bell",
+	&"spanner_hit_metal", &"step_water", &"step_water_run", &"thump_far", &"waterfall_loop"]
 
 ## Read from the disk while the scene is made, not in the frame they are heard.
 func _init() -> void:
 	for sound in ALL:
 		Sfx.variants(sound)
 
+## While the scene draws a moment beforehand, nothing is to be heard of it.
+var silent := false
+
 func cue(t: float, start: float, sound: StringName, db: float, pitch := 1.0, offset := 0.0) -> AudioStreamPlayer:
-	if t < start or _heard.has(start):
+	if silent or t < start or _heard.has(start):
 		return null
 	_heard[start] = true
 	var stream := Sfx.pick(sound)
@@ -28,6 +32,23 @@ func cue(t: float, start: float, sound: StringName, db: float, pitch := 1.0, off
 	add_child(voice)
 	voice.play(offset)
 	return voice
+
+## It comes up out of a held breath (HelmSound has the hush), breaks over her, and goes on to the jetty.
+func wave(t: float) -> void:
+	# The stroke the levels know, deeper and further off, with the shudder of the jetty lamps (LandingIsland.STROKE)
+	cue(t, LandingIsland.STROKE, &"thump_far", 1.0, 0.72)
+	if silent or t < -1.3:
+		return
+	if not _roar and t < 2.0:
+		_roar = cue(t, t, &"waterfall_loop", 0.0, 0.5)
+	if _roar:
+		var up := pow(smoothstep(-1.3, 0.75, t), 1.6)
+		_roar.volume_db = Sfx.level(&"waterfall_loop") - 34.0 + 38.0 * up - 9.0 * smoothstep(1.2, 2.6, t)
+		_roar.pitch_scale = lerpf(0.42, 0.74, up)
+	cue(t, 0.06, &"metal_groan", -8.0, 0.9)
+	cue(t, 0.74, &"rockfall", -5.0, 0.62)
+	cue(t, 0.80, &"step_water_run", 1.0, 0.5)
+	cue(t, 0.95, &"step_water_run", -2.0, 0.72)
 
 func underwater(t: float) -> void:
 	if t < 2.8:

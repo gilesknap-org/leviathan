@@ -36,10 +36,16 @@ var _surf := MeshInstance3D.new()
 var _jetty: ShaderMaterial
 var _island := LandingSea.ISLAND
 var _approach := 49.5
+var _wave := 56.5
+var _stood: Array[Array] = []
 var _take := false
 var _late := 0.0
 var _frames := 0
 var _stone: Array[ShaderMaterial] = []
+## Seconds before the wave: the ground gives one stroke, and what stands on the jetty shudders with it, once, all together, while
+## the water is still quiet. It is the first sign of something the player learns of much later; let it pass for weather.
+const STROKE := -2.4
+const SHUDDER := 0.045
 ## From when to when its outline comes through the rain on the way in.
 const DIM := Vector2(24.0, 33.0)
 
@@ -48,6 +54,7 @@ func build(scene: Node3D, beats: Dictionary) -> void:
 		_sea = s
 	_late = beats.get(&"island", LandingSea.ISLAND) - LandingSea.ISLAND
 	_approach = beats.get(&"approach", 49.5 + _late) - _late
+	_wave = beats.get(&"wave", 56.5 + _late) - _late
 	_take = LandingStorm.has_take(beats)
 	var land: Node3D = MODEL.instantiate()
 	add_child(land)
@@ -192,6 +199,14 @@ func _make_post(at: Vector3) -> void:
 	hood.cap_bottom = false
 	put.call(hood, iron, Vector3(0, 4.68, 0))
 
+func _shudder(age: float) -> void:
+	if not _stood:
+		for node: Node3D in [_posts[0], _posts[1], _lamps[0][0], _lamps[1][0], _lamps[2][0], _end, _lit]:
+			_stood.append([node, node.position])
+	var by := sin(age * TAU * 8.0) * SHUDDER * minf(age / 0.04, 1.0) * exp(-age * 5.0) if age > 0.0 and age < 1.0 else 0.0
+	for s in _stood:
+		(s[0] as Node3D).position = (s[1] as Vector3) + Vector3(by, by * 0.35, by * 0.5)
+
 func _rock(shader := "island") -> ShaderMaterial:
 	var m := StormAir.material(HERE + shader + ".gdshader")
 	m.set_shader_parameter(&"rock", load(ROCK + "albedo.webp"))
@@ -237,7 +252,7 @@ func _light_up(land: Node3D) -> void:
 	end.light_color = amber
 	end.light_energy = 5.0
 	end.omni_range = 20.0
-	end.light_specular = 0.2       # or the varnish under the window takes the eye off the wire
+	end.light_specular = 0.2       # or the varnish under the window takes the eye off the jetty
 	end.shadow_enabled = true      # or it would shine through the wheelhouse roof
 	end.light_volumetric_fog_energy = 0.0
 	add_child(end)
@@ -378,6 +393,7 @@ func at(on_the_clock: float, eye: Vector3) -> void:
 			m.set_shader_parameter(&"known", maxf(known, dim))
 	for m in _stone:
 		m.set_shader_parameter(&"dim", 1.0 if dim > 0.0 else 0.0)
+	_shudder(t - _wave - STROKE)
 	for post in _posts:
 		post.visible = known > 0.0 or _frames < 4
 	for part in _land:

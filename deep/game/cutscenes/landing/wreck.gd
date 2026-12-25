@@ -1,27 +1,22 @@
 class_name LandingWreck extends Node3D
-# All times here are relative to the instant the cable parts. The helm lays out a
+# She is coming in to the jetty when a sea nobody expected takes her. All times here are relative to the instant it
+# reaches her; the sea itself, and how far it lifts her, is LandingSea's. The helm lays out a
 # fresh sailing pose before each call, so even the throw can be sampled out of order.
 const STRIKE := 2.7
 const BLACK := 3.24
-const POST := Vector3(-14.0, 3.42, 108.6)
-const BOW := Vector3(0, 2.75, -6.7)
-const LINKS := 24
-const MADE_FAST := -3.5
-## The lamp over the post, in the scene.
-const LAMP := Vector3(-13.4, 7.5, 109.4)
+## Up first, and only then sideways.
+const LIFTED := 0.3
 
 var _dark := false
 var _spill := OmniLight3D.new()
 var _helm: Node3D
-var _cable_at := 0.0
+var _wave_at := 0.0
 var _glass := preload("res://cutscenes/landing/wreck_glass.gd").new()
 var _sound := preload("res://cutscenes/landing/wreck_sound.gd").new()
-var _wire := MultiMeshInstance3D.new()
-var _steel := ShaderMaterial.new()
 
 func build(_scene: Staging, helm: Node3D, beats: Dictionary) -> void:
 	_helm = helm
-	_cable_at = beats.cable
+	_wave_at = beats.wave
 	_plan_throw()
 	_plan_hands()
 	add_child(_sound)
@@ -33,55 +28,11 @@ func build(_scene: Staging, helm: Node3D, beats: Dictionary) -> void:
 	_spill.light_volumetric_fog_energy = 0.0
 	_spill.hide()
 	helm.boat.add_child(_spill)
-	var link := CylinderMesh.new()
-	link.height = 1.0
-	link.top_radius = 0.037
-	link.bottom_radius = 0.037
-	link.radial_segments = 12
-	link.rings = 0
-	_steel.shader = preload("res://cutscenes/landing/wreck_wire.gdshader")
-	_steel.set_shader_parameter(&"links", float(LINKS))
-	link.material = _steel
-	var cable := MultiMesh.new()
-	cable.transform_format = MultiMesh.TRANSFORM_3D
-	cable.mesh = link
-	cable.instance_count = LINKS
-	_wire.multimesh = cable
-	add_child(_wire)
-	_wire.hide()
-
-func _cable(t: float) -> void:
-	# It is made fast behind the cut from the jetty back to the wheel.
-	_wire.visible = t >= MADE_FAST and t < 1.35
-	if not _wire.visible:
-		return
-	var bow := to_local(_helm.boat.to_global(BOW))
-	var end := POST
-	var lash := smoothstep(0.0, 0.39, t)
-	var sag := 0.83 * (1.0 - smoothstep(-4.2, -0.45, t))
-	if t >= 0.0:
-		end = POST.lerp(bow + Vector3(-3.35, -0.55, 2.25), lash)
-		end.y += sin(lash * PI) * 2.05 - 8.0 * pow(maxf(t - 0.27, 0.0), 2.0)
-		sag = 0.62 * lash
-	_steel.set_shader_parameter(&"lamp", to_global(LAMP))
-	_steel.set_shader_parameter(&"taut", smoothstep(-3.2, -0.3, t))
-	_steel.set_shader_parameter(&"loose", smoothstep(-0.02, 0.05, t))
-	var a := bow
-	for i in LINKS:
-		var u := float(i + 1) / LINKS
-		var b := bow.lerp(end, u)
-		b.y -= 4.0 * sag * u * (1.0 - u)
-		b.y += sin(PI * u) * 0.64 * sin(PI * lash)
-		var axis := b - a
-		var basis := Basis(Quaternion(Vector3.UP, axis.normalized()))
-		basis.y *= axis.length() + 0.012
-		_wire.multimesh.set_instance_transform(i, Transform3D(basis, (a + b) * 0.5))
-		a = b
 
 func _broach(t: float) -> void:
 	# Driven sideways, the stern gathers speed until it fetches up against the landing.
 	var hit := maxf(0.0, t - STRIKE)
-	var run := pow(clampf(t / STRIKE, 0.0, 1.0), 1.8)
+	var run := pow(clampf((t - LIFTED) / (STRIKE - LIFTED), 0.0, 1.0), 1.8)
 	var kick := sin(PI * smoothstep(0.0, 0.38, hit))
 	var calm := Settings.on(&"reduce_motion")
 	var shake := Settings.num(&"shake") * (0.25 if calm else 1.0)
@@ -111,11 +62,7 @@ func _broach(t: float) -> void:
 func at(t: float) -> void:
 	if t >= 0.0:
 		_broach(t)
-	_cable(t)
-	_sound.cue(t, -4.1, &"metal_groan", -3.0, 1.18)
-	_sound.cue(t, 0.0, &"pipe_burst", -2.0, 1.28)
-	_sound.cue(t, 0.07, &"spanner_swing", -4.0, 0.78)
-	_sound.cue(t, 0.55, &"step_water_run", -4.0, 0.72)
+	_sound.wave(t)
 	_sound.cue(t, 1.21, &"bandstand_creak", -5.0, 1.3)
 	_sound.cue(t, STRIKE, &"rockfall", 0.0, 0.86)
 	_sound.cue(t, STRIKE + 0.025, &"spanner_hit_metal", -1.0, 0.7)
@@ -173,10 +120,10 @@ func _plan_throw() -> void:
 			if t >= THROW[k].x and t < THROW[k + 1].x:
 				angle += lerpf(THROW[k].y, THROW[k + 1].y, inverse_lerp(THROW[k].x, THROW[k + 1].x, t)) / PER
 
-## The wheel at a time after the cable has gone.
+## The wheel at a time after the wave has taken the rudder.
 func _wheel(t: float) -> float:
 	var f := clampf(t * PER, 0.0, _thrown.size() - 1.001)
-	return _helm.wheel_at(_cable_at + t) + lerpf(_thrown[int(f)], _thrown[int(f) + 1], f - int(f))
+	return _helm.wheel_at(_wave_at + t) + lerpf(_thrown[int(f)], _thrown[int(f) + 1], f - int(f))
 
 static func _hand(at_: Vector3, tip: Vector3, back: Vector3) -> Transform3D:
 	var y := tip.normalized()
@@ -186,8 +133,8 @@ static func _hand(at_: Vector3, tip: Vector3, back: Vector3) -> Transform3D:
 enum { SMOOTH, FLUNG, FALLS }
 
 func _plan_hands() -> void:
-	var left: float = _helm._hold(0, _cable_at)[0]
-	var right: float = _helm._hold(1, _cable_at)[0]
+	var left: float = _helm._hold(0, _wave_at)[0]
+	var right: float = _helm._hold(1, _wave_at)[0]
 	# The gap that will be nearest to the left hand when it comes back for it.
 	var late := left + 60.0 * roundf((138.0 + rad_to_deg(_wheel(CAUGHT)) - left) / 60.0)
 	# In front of the wheel all the way, for its handles reach 42 cm from the hub and go round behind these.
@@ -245,6 +192,5 @@ func darkness(t: float) -> float:
 
 func finish() -> void:
 	_sound.finish()
-	_wire.hide()
 	_glass.hide()
 	_spill.hide()

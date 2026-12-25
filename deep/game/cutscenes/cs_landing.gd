@@ -13,9 +13,9 @@ const FLOWN: bool = LandingOutside.SHOTS[&"a"].y < HEAD
 ## When each line is said.
 const CUES := {
 	&"land_02": 2.0, &"land_03": 3.2, &"land_01": 5.5, &"land_04": 12.5, &"land_05": 15.0, &"land_06": 18.5, &"land_07": 21.0, &"land_08": 28.5,
-	&"land_09": 31.7, &"land_10": 36.8, &"land_11": 40.7, &"land_12": 42.7, &"land_13": 45.2, &"land_14": 48.4, &"land_15": 57.0,
+	&"land_09": 31.7, &"land_10": 36.8, &"land_11": 40.7, &"land_12": 42.7, &"land_13": 45.2, &"land_14": 48.4, &"land_15": 56.5,
 }
-const CABLE := 56.5
+const WAVE := 56.5
 const ASHORE_AFTER := 3.26
 ## How far the player may look round from the seat, in radians, and how soon the view comes back.
 const LOOK := Vector2(0.35, 0.2)
@@ -25,7 +25,7 @@ const IN := Vector2(-1.75, -0.7)
 const SHADE := -4.0
 ## Moments (board seconds) that are drawn once in the black before the first picture: what comes into view there for the first time
 ## would hold the picture up. A frame each.
-const WARM: Array[float] = [8.0, 11.0, 13.8, 15.1, 19.2, 21.8, 22.7, 23.4, 37.0, 46.6, 60.5]
+const WARM: Array[float] = [8.0, 11.0, 13.8, 15.1, 19.2, 21.8, 22.7, 23.4, 37.0, 46.6, 60.5, 79.3, 80.4]
 
 var _beats := {}
 var _helm := LandingHelm.new()
@@ -57,9 +57,9 @@ func _direct() -> void:
 	bars = 0.0
 	position = FAR_OUT
 	_keep_time()
-	var ashore := CABLE + LandingWreck.BLACK + ASHORE_AFTER
-	_beats = {outside = -HEAD, cabin = 0.0, file = 18.5, island = 37.4, approach = 49.5, cable = CABLE, strike = CABLE + LandingWreck.STRIKE,
-		black = CABLE + LandingWreck.BLACK, ashore = ashore, control = ashore + LandingAshore.LENGTH}
+	var ashore := WAVE + LandingWreck.BLACK + ASHORE_AFTER
+	_beats = {outside = -HEAD, cabin = 0.0, file = 18.5, island = 37.4, approach = 49.5, wave = WAVE, strike = WAVE + LandingWreck.STRIKE,
+		black = WAVE + LandingWreck.BLACK, ashore = ashore, control = ashore + LandingAshore.LENGTH}
 	# It ends by its own clock, see _process(): the voices may have put that right on the way.
 	length = HEAD + _beats.control + 3.0
 	for part: Node3D in [_sea, _storm, _island, _helm, _outside, _wreck, _ashore]:
@@ -156,7 +156,7 @@ func _look_round(delta: float) -> void:
 	_look += Vector2(-by.x * (room.x if -by.x * _look.x > 0.0 else 1.0), -by.y * flip * (room.y if -by.y * flip * _look.y > 0.0 else 1.0))
 	_look = _look.clamp(-LOOK, LOOK)
 	_look *= exp(-RETURN * delta)
-	if _now() > _beats.cable - 0.6 or _out:
+	if _now() > _beats.wave - 1.2 or _out:
 		_look *= exp(-7.0 * delta)
 
 ## Nothing of the level is heard behind the scene: no knock and no words for one before the player has the controls,
@@ -195,7 +195,8 @@ func _show() -> void:
 	var boat := global_transform.affine_inverse() * _helm.boat.global_transform
 	_helm.at(t)
 	if t >= _beats.approach:
-		_wreck.at(t - _beats.cable)
+		_wreck._sound.silent = _warming
+		_wreck.at(t - _beats.wave)
 	_helm.dress()
 	boat = global_transform.affine_inverse() * _helm.boat.global_transform
 	_sea.at(t, boat)
@@ -252,6 +253,8 @@ func _hear(at: Vector3, t: float) -> void:
 	var aboard := _helm.boat.global_transform.affine_inverse() * at
 	if _out and absf(aboard.x) < 1.5 and aboard.y < 3.8 and aboard.z > -3.2:
 		open = smoothstep(-1.4, 0.9, aboard.z) * 0.85 + 0.15
+	var wave: float = _beats.wave
+	_sound.hush = 9.0 * (smoothstep(-1.55, -1.1, t - wave) - smoothstep(-0.5, 0.3, t - wave))
 	_sound.at(open, t >= _beats.strike, to_local(at).y, speed, delta)
 
 ## Out of the wheelhouse or back into it. Clock, boat and sea know nothing of it.
@@ -280,11 +283,11 @@ func _give_back() -> void:
 func darkness() -> float:
 	var out := super()
 	if _time < 2.0:
-		out = maxf(out, 1.0 - smoothstep(_lit_from, _lit_from + 0.6, _time) if _warm >= WARM.size() else 1.0)
+		out = maxf(out, 1.0 - smoothstep(_lit_from, maxf(0.7, _lit_from + 0.3), _time) if _warm >= WARM.size() else 1.0)
 	if _beats and _now() >= _beats.black:
 		out = maxf(out, _ashore.darkness(_now() - _beats.ashore))
-	elif _beats and _now() >= _beats.cable:
-		out = maxf(out, _wreck.darkness(_now() - _beats.cable))
+	elif _beats and _now() >= _beats.wave:
+		out = maxf(out, _wreck.darkness(_now() - _beats.wave))
 	return out
 
 func shot_name() -> String:

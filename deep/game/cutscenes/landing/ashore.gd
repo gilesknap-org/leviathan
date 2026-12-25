@@ -83,8 +83,6 @@ func at(t: float) -> void:
 	var roll := 13.0 * (1.0 - lift) - 3.0 * (lift - push)
 	if Settings.on(&"reduce_motion"):
 		roll = 0.0
-	# A lean to the left, for the pile to stand clear of the work
-	pos -= Basis(Vector3.UP, deg_to_rad(yaw)).x * 0.45 * smoothstep(2.9, 3.7, t) * (1.0 - smoothstep(4.9, 6.2, t))
 	var facing := Basis.from_euler(Vector3(pitch, yaw, roll) * (PI / 180.0))
 	_eye = Transform3D(facing.slerp(_view.global_basis, settle), pos)
 	_fov = lerpf(62.0, _view.fov, settle)

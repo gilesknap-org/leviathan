@@ -199,14 +199,21 @@ func _furnish() -> void:
 ## The clock is nought at the first picture in here, and the cameras outside have been running for a while by then.
 const BEFORE := LandingOutside.HEAD + 0.5
 
+## From the cut to the jetty: how far she has to go, how fast she still goes when she has slowed down, and how long that takes.
+const BERTH := 8.8
+const WAY := 0.8
+const SLOWS := 3.5
+
 func _place(t: float) -> Transform3D:
 	if t < float(beats.approach):
 		var z := 430.0 - 4.2 * t
 		return Transform3D(Basis(Vector3.UP, deg_to_rad(4.0 * smoothstep(20.0, 34.0, t) + 5.0 * smoothstep(43.5, 49.0, t))), Vector3(40.0, 0, z))
-	# Behind the cut to the jetty she has come close, and eases in to where she is made fast.
-	var left := 1.0 - clampf((t - float(beats.approach)) / 3.5, 0.0, 1.0)
-	left *= left
-	return Transform3D(Basis(Vector3.UP, deg_to_rad(-6.0) * left), Vector3(-9.3 + 1.6 * left, 0, 119.0 + 8.0 * left))
+	# Behind the cut to the jetty she has come close, and goes on in, slower and slower, until the wave has her.
+	var to_go := float(beats.wave) + 0.1 - t
+	var slowing := maxf(float(beats.approach) + SLOWS - t, 0.0)
+	var whole := float(beats.wave) + 0.1 - float(beats.approach)
+	var left := (WAY * maxf(to_go, 0.0) + (BERTH - WAY * whole) * pow(slowing / SLOWS, 2.0)) / BERTH
+	return Transform3D(Basis(Vector3.UP, deg_to_rad(-6.0) * left), Vector3(-9.3 + 1.6 * left, 0, 127.0 - BERTH * (1.0 - left)))
 
 ## The whole passage worked out beforehand, so that every moment follows from its time alone.
 func _plan_course() -> void:
@@ -222,9 +229,11 @@ func _plan_course() -> void:
 		_rides[i] = way.affine_inverse() * ride
 		var tilt := _rides[i].basis.get_euler()
 		# The sea pushes her head off; the hands bring it back, a little late and a little too much.
-		var want := tilt.z * 3.4 + tilt.x * 1.6 + 0.2 * sin(t * 1.13) + 0.11 * sin(t * 2.31 + 1.0) + 0.05 * sin(t * 4.7)
+		# What the wave does to the wheel is the wreck's.
+		var steered := 1.0 - smoothstep(float(beats.wave) - 1.8, float(beats.wave) - 1.3, t)
+		var want := (tilt.z * 3.4 + tilt.x * 1.6) * steered + 0.2 * sin(t * 1.13) + 0.11 * sin(t * 2.31 + 1.0) + 0.05 * sin(t * 4.7)
 		if sea.has_method(&"slam"):
-			want -= 0.5 * float(sea.slam(t)) * signf(sin(t * 0.7))
+			want -= 0.5 * float(sea.slam(t)) * steered * signf(sin(t * 0.7))
 		# Turning in for the jetty.
 		want -= 1.9 * (smoothstep(43.8, 45.6, t) - smoothstep(47.6, 50.4, t))
 		var pull := (want - turn) * 26.0 - speed * 8.5
@@ -404,7 +413,9 @@ const GAZE := [
 	[13.9, 1.0, Vector2(44, -33)], [15.6, 1.3, Vector2(50, -10)], [17.2, 1.2, Vector2(6, -9)],
 	[18.7, 0.9, Vector2(45, -36)], [21.9, 1.3, Vector2(13, -5)], [25.6, 1.4, Vector2(4, -9)], [29.4, 1.3, Vector2(51, -9)], [33.4, 1.6, Vector2(11, -6)],
 	[35.9, 1.2, Vector2(4, -2.5)], [40.9, 1.2, Vector2(3, -6)], [45.7, 0.8, Vector2(-3, -13)], [47.4, 1.0, Vector2(-2, -4)],
-	[50.2, 0.6, Vector2(7, -3)], [51.6, 1.2, Vector2(13, -5)], [53.6, 1.4, Vector2(6, -9)], [56.4, 0.35, Vector2(12, -4)],
+	[50.2, 0.6, Vector2(7, -3)], [51.6, 1.2, Vector2(13, -5)], [53.4, 1.4, Vector2(15, 0)],
+	# The water falls, something stands up to starboard, and it has us
+	[55.35, 0.55, Vector2(-26, 0)], [57.0, 0.7, Vector2(12, -4)],
 ]
 ## Leaning: from the seat, in metres.
 const LEAN := [
