@@ -66,18 +66,19 @@ func _through_the_floor() -> void:
 	check(fight.done, "one who fell through the floor still holds its fight open after three seconds")
 	await close_arena()
 
-## An entrance with nothing under it brings its enemies in on the ground beside it.
+## An entrance with nothing under it is not used while there is another.
 func _inside_the_rock() -> void:
 	await open_arena()
-	var spot := SpawnPoint.new()
-	arena.add_child(spot)
-	spot.global_position = Vector3(0, -1.5, 0)
-	for i in 120:
-		if NavigationServer3D.map_get_iteration_id(arena.get_world_3d().navigation_map) > 0:
-			break
-		await ticks(1)
-	var at := EncounterZone._footing(spot, Vector3.UP * 0.05)
-	check(at.y > -0.2, "an enemy comes in below the floor, at %s" % at)
+	var fight := EncounterZone.new()
+	fight.trigger = EncounterZone.Trigger.MANUAL
+	for at: Vector3 in [Vector3(0, -1.5, 0), Vector3(4, 0.2, 4)]:
+		var spot := SpawnPoint.new()
+		spot.position = at
+		fight.add_child(spot)
+	arena.add_child(fight)
+	await ticks(2)
+	for i in 20:
+		check(fight._entrance(&"host").global_position.y > 0.0, "an enemy comes in below the floor")
 	await close_arena()
 
 ## Shut in where nobody sees it, it comes in again by an entrance; twice, and then it is let go.

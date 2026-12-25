@@ -4000,6 +4000,12 @@ script = ExtResource("41_sl2n6")
 kind = "flare"
 amount = 2
 
+[node name="BreacherSpare" type="Node3D" parent="Play" unique_id=1450923377]
+transform = Transform3D(0.5, 0, 0.8660254, 0, 1, 0, -0.8660254, 0, 0.5, -12.9, 5.12, 55.8)
+script = ExtResource("41_sl2n6")
+kind = "weapon"
+item = &"breacher"
+
 [node name="RivetsShore" type="Node3D" parent="Play" unique_id=144884493]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 2.05, 11.5)
 script = ExtResource("41_sl2n6")

@@ -100,6 +100,8 @@ def finds(L):
     P = L.pickup
     # On the ways
     P("rivets", -17.4, 5.0, 60.8, 12, name="RivetsWreck"); P("shells", -9.4, 5.0, 60.2, 4, name="ShellsWreck"); P("flare", -9.0, 5.0, 57.6, 2, name="FlaresWreck")
+    # For whoever missed the one in the Workings: gone when they own it. In the only way out
+    P("weapon", -12.9, 5.12, 55.8, name="BreacherSpare", item="breacher", yaw=60)
     P("rivets", 17.5, 2.05, 11.5, 18, name="RivetsShore"); P("injector", -19.4, 2.05, 11.0, 1, name="InjectorShore"); P("rivets", -28.8, 3.65, 5.2, 12, name="RivetsStair"); P("shells", -45.4, 9.6, -6.2, 4, name="ShellsStair", reach=False); P("amber", -36.6, .3, 9.4, 3, name="AmberLock", reach=False)
     P("rivets", -8.6, 5.25, -13.4, 12, name="RivetsColumn", reach=False); P("amber", 10.4, 10.45, -10.2, 3, name="AmberColumn", reach=False); P("shells", -12.6, 12.95, -1.6, 4, name="ShellsPerch", reach=False); P("amber", -13.2, 12.95, .6, 3, name="AmberPerch", reach=False)
     P("rivets", 26.4, 2.25, 6.9, 24, name="RivetsChoirDoor"); P("rivets", 44.6, 3.45, 8.4, 18, name="RivetsNave"); P("rivets", 42.6, 7.3, -19.6, 12, name="RivetsLow"); P("shells", 28.2, 8.4, -17.2, 2, name="ShellsHigh"); P("flare", 35.8, 3.45, 10.8, 2, name="FlaresNave"); P("injector", 27.7, 5.9, -10.4, 1, name="InjectorChoir"); P("amber", 44.8, 6.6, -17.0, 3, name="AmberChoir"); P("shells", 29.6, 11.05, -35.6, 6, name="ShellsLoft"); P("rivets", 40.6, 11.05, -31.4, 18, name="RivetsLoft")
