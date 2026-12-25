@@ -162,7 +162,7 @@ def infection(L):
 
 def scatters(L):
     top = dict(lo=(-130, 14, -170), hi=(130, 80, 170)); shore = dict(lo=(60, -5, -80), hi=(125, 6, 120))
-    for n, d, more in (("rock_a", 0.0055, dict(scale=(0.5, 1.8), sink=0.2, collide=True, far=120)), ("rock_c", 0.004, dict(scale=(0.5, 1.7), sink=0.2, collide=True, far=120)), ("rock_b", 0.018, dict(scale=(0.4, 1.4), sink=0.12, far=60)), ("boulder", 0.0014, dict(scale=(0.5, 1.5), sink=0.5, collide=True, far=260))): L.scatter(n, d, up=(0.72, 1), align=0.5, cluster=0.75, **top, **more)
+    for n, d, more in (("rock_a", 0.0055, dict(scale=(0.5, 1.8), sink=0.3, collide=True, far=120)), ("rock_c", 0.004, dict(scale=(0.5, 1.7), sink=0.3, collide=True, far=120)), ("rock_b", 0.018, dict(scale=(0.4, 1.4), sink=0.12, far=60)), ("boulder", 0.0014, dict(scale=(0.5, 1.5), sink=0.5, collide=True, far=260))): L.scatter(n, d, up=(0.72, 1), align=0.85, cluster=0.75, **top, **more)
     for n, d, more in (("boulder", 0.010, dict(scale=(0.4, 1.1), sink=0.4, collide=True, far=200, edge=0.9)), ("rock_a", 0.05, dict(scale=(0.4, 1.5), sink=0.15, collide=True, far=90, edge=0.8)), ("pebbles", 0.16, dict(scale=(0.5, 1.3), align=0.9, far=45, edge=0.4)), ("shell_cluster", 0.05, dict(scale=(0.4, 1.0), align=0.9, far=40, edge=0.5))): L.scatter(n, d, up=(0.6, 1), cluster=0.6, **shore, **more)
     L.scatter("rock_a", 0.03, lo=(-130, -6, -170), hi=(130, 14, 170), up=(0.5, 1), scale=(0.6, 2.0), sink=0.2, far=150, cluster=0.6)
 

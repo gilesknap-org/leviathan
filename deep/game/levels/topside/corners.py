@@ -18,7 +18,7 @@ def windmill(L, x, z):
     for a in (0.4, 2.5, 4.6): m.rod("rope", (x, y + 2.7, z), (x + 2.0 * math.cos(a), y - 0.1, z + 2.0 * math.sin(a)), 0.012, 5)
     L.mesh(m, name="Windmill", far=220); f = r @ (0, 0, -0.36)
     L.node("Spinner", (x + f[0], y + 3.4, z + f[2]), 60, name="WindmillFan", mesh="fan_blades", axis=(0, 0, 1), speed=5.0)
-    s = L.spot(x, y, z, 60, seed=41, ground=True); s.piece("toolbox", 1.0, 0.5, 30); s.piece("cable_bundle", 0.7, -0.4); s.piece("crate_wood_small", -1.0, 0.3, 15); s.piece("mug", -0.6, -0.5)
+    s = L.spot(x, y, z, 60, seed=41, ground=True); L.piece("toolbox", x + 0.9, L.land.at(x + 0.9, z + 0.7) - 0.2, z + 0.7, 90); s.piece("cable_bundle", 0.7, -0.4); s.piece("crate_wood_small", -1.0, 0.3, 15); s.piece("mug", -0.6, -0.5)
 
 
 def fold(L, x, z, r=4.2):
@@ -85,7 +85,7 @@ def three_stones(L, x, z):
 def build(L):
     g = L.land; S = lambda f, x, z, yaw, **k: L.set(f, x, g.at(x, z), z, yaw, ground=True, **k)
     windmill(L, -2, -62); ribs(L, -84, 28, 25); telescope(L, -82, -44, 95); dinghy(L, 6, 139, 35); three_stones(L, 27, -59); scarecrow(L, 8, 86, -120); fold(L, -76, -67)
-    S(sets.survey_camp, -46, 113, 150, lamp=False); S(sets.tea_break, 19, -87, 40, lamp=False); S(sets.tea_break, -10, -15, 200, lamp=False); S(sets.half_done, -61, 17, -30, lamp=False)
+    S(sets.survey_camp, -46, 113, 150, lamp=False); S(sets.tea_break, 19, -87, 40, lamp=False); S(sets.tea_break, -25, -12, 200, lamp=False); S(sets.half_done, -61, 17, -30, lamp=False)
     net(L, -20, 137, 0, 71, 0.9); driftwood(L, -22, 139, 2.6, 20, 72); driftwood(L, -96, 60, 2.2, 70, 73)
     from wild import cairn, nest
     cairn(L, -92, -22, 8, 1.1); cairn(L, -5, -92, 9, 0.7)
