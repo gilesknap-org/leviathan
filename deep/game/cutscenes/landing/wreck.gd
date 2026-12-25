@@ -10,12 +10,16 @@ const LINKS := 24
 var _dark := false
 var _spill := OmniLight3D.new()
 var _helm: Node3D
+var _cable_at := 0.0
 var _glass := preload("res://cutscenes/landing/wreck_glass.gd").new()
 var _sound := preload("res://cutscenes/landing/wreck_sound.gd").new()
 var _wire := MultiMeshInstance3D.new()
 
-func build(_scene: Staging, helm: Node3D, _beats: Dictionary) -> void:
+func build(_scene: Staging, helm: Node3D, beats: Dictionary) -> void:
 	_helm = helm
+	_cable_at = beats.cable
+	_plan_throw()
+	_plan_hands()
 	add_child(_sound)
 	helm.boat.add_child(_glass)
 	# Cold light from the shattered pane catches the gloves after the lamp goes.
@@ -85,9 +89,11 @@ func _broach(t: float) -> void:
 	# The head counters the heel. Keep the ramp to the side glass even with reduced motion.
 	var eye: Transform3D = _helm.eye
 	eye.basis = Basis(Vector3.BACK, -heel * (1.0 if calm else 0.55)) * eye.basis
-	# Look down after the kick, then back up through the pane before she hits.
-	var down := smoothstep(0.12, 0.72, t) - smoothstep(1.3, 2.42, t)
-	eye.basis *= Basis.from_euler(Vector3(-0.26 * down, -0.17 * smoothstep(0.09, 0.79, t), 0))
+	# The left arm takes the shoulders down with it. Then up again through the pane, to the wheel, and she hits.
+	var dragged := smoothstep(0.14, 0.58, t) - smoothstep(0.95, 1.6, t)
+	var down := smoothstep(0.16, 0.6, t) - 0.35 * smoothstep(1.1, 1.6, t) - 0.45 * smoothstep(2.15, 2.65, t)
+	eye.origin += Vector3(-0.055, -0.05, -0.02) * dragged * (0.4 if calm else 1.0)
+	eye.basis *= Basis.from_euler(Vector3(-0.27 * down, 0.15 * dragged - 0.06 * smoothstep(1.4, 2.0, t), 0.0 if calm else 0.06 * dragged))
 	_helm.eye = eye
 	var brace := smoothstep(0.1, 0.89, t) + smoothstep(0.0, 0.23, hit)
 	_helm.tully.rotation.x -= 0.17 * brace
@@ -113,12 +119,10 @@ func at(t: float) -> void:
 	_glass.at(hit - 0.055)
 	if t < 0.0:
 		return
-	# The right hand slips, then the left. Spin the rim clear under open fingers.
-	var whip := smoothstep(0.12, 0.52, t)
-	var spin := smoothstep(0.47, 1.4, t)
-	_helm.wheel_angle += 0.47 * whip + 3.55 * spin - 0.34 * smoothstep(1.4, 1.87, t)
+	# The right hand is torn off it, the left goes down with the rim. Both come back for it, and one has it when she strikes.
+	_helm.wheel_angle = _wheel(t)
 	for side in 2:
-		_release(side, t, hit)
+		_fight(side, t)
 	if hit < 0.0:
 		return
 	if not _dark:
@@ -139,28 +143,97 @@ func at(t: float) -> void:
 	eye.basis *= Basis.from_euler(Vector3(-0.09 * slam - 0.24 * fall + 0.05 * jolt, 0.06 * fall, roll) * gain)
 	_helm.eye = eye
 
-func _release(side: int, t: float, hit: float) -> void:
-	var free := smoothstep(0.12, 0.42, t) if side else smoothstep(0.32, 0.62, t)
-	if free <= 0.0:
-		return
-	var grip: Transform3D = _helm.wrist(side)
-	var x := 1.0 if side else -1.0
-	var brace := smoothstep(-0.025, 0.26, hit)
-	var pull := smoothstep(0.58, 1.5, t)
-	var wrist := Vector3(0.55 + x * (0.26 + 0.065 * pull), 2.86 - 0.15 * pull, -2.34 + 0.055 * pull)
-	var reach := Vector3(0.81, 2.99, -2.49) if side else Vector3(0.068, 2.476, -2.67)
-	var tip := Vector3(-0.18 * x, 0.91, -0.37).normalized()
-	var out := Vector3.BACK
-	if side:
-		tip = tip.slerp(Vector3(-0.32, 0.93, -0.18).normalized(), brace)
-	else:
-		tip = tip.slerp(Vector3(0.1, 0.02, -0.995).normalized(), brace)
-		out = out.slerp(Vector3.UP, brace)
-	var across := tip.cross(out).normalized()
-	var target := Transform3D(Basis(across, tip, across.cross(tip)), wrist.lerp(reach, brace))
-	_helm.hand_at[side] = grip.interpolate_with(target, free)
-	_helm.grip[side] = 1.0 - free
-	_helm.curl[side] = lerpf(1.0, lerpf(0.10 + 0.23 * pull, 0.06 if side else -0.105, brace), free)
+# ---- the hands against the wheel -------------------------------------------
+
+## How fast the rudder throws the wheel, radians a second, clockwise as Marlow sees it: against one hand, then free, then
+## caught and hauled back.
+const THROW: Array[Vector2] = [Vector2(0.05, 0.0), Vector2(0.12, -2.6), Vector2(0.24, -3.1), Vector2(0.58, -3.7), Vector2(0.74, -9.5),
+	Vector2(1.1, -6.6), Vector2(1.6, -2.4), Vector2(1.88, -1.5), Vector2(1.97, -0.6), Vector2(2.08, 0.0), Vector2(2.24, 1.1),
+	Vector2(2.6, 1.8), Vector2(STRIKE, 1.8), Vector2(2.76, -3.4), Vector2(3.24, -0.6)]
+const PER := 120.0
+## When the right hand has the rim again.
+const CAUGHT := 1.94
+
+var _thrown := PackedFloat32Array()
+## For each hand: [when, what it is at, curl, spread, how it gets there]; a pose, or the place on the rim it goes round with.
+var _way: Array[Array] = [[], []]
+
+func _plan_throw() -> void:
+	var angle := 0.0
+	for i in int(3.3 * PER) + 1:
+		_thrown.append(angle)
+		var t := i / PER
+		for k in THROW.size() - 1:
+			if t >= THROW[k].x and t < THROW[k + 1].x:
+				angle += lerpf(THROW[k].y, THROW[k + 1].y, inverse_lerp(THROW[k].x, THROW[k + 1].x, t)) / PER
+
+## The wheel at a time after the cable has gone.
+func _wheel(t: float) -> float:
+	var f := clampf(t * PER, 0.0, _thrown.size() - 1.001)
+	return _helm.wheel_at(_cable_at + t) + lerpf(_thrown[int(f)], _thrown[int(f) + 1], f - int(f))
+
+static func _hand(at_: Vector3, tip: Vector3, back: Vector3) -> Transform3D:
+	var y := tip.normalized()
+	var z := (back - y * back.dot(y)).normalized()
+	return Transform3D(Basis(y.cross(z), y, z), at_)
+
+enum { SMOOTH, FLUNG, FALLS }
+
+func _plan_hands() -> void:
+	var left: float = _helm._hold(0, _cable_at)[0]
+	var right: float = _helm._hold(1, _cable_at)[0]
+	# The gap that will be nearest to the right hand when it comes back, and to the left, which does not get there.
+	var again := right + 60.0 * roundf((38.0 + rad_to_deg(_wheel(CAUGHT)) - right) / 60.0)
+	var late := left + 60.0 * roundf((150.0 + rad_to_deg(_wheel(STRIKE)) - left) / 60.0)
+	# In front of the wheel all the way, for its handles reach 42 cm from the hub and go round behind these.
+	var pane := _hand(Vector3(0.74, 3.05, -2.52), Vector3(-0.10, 0.66, -0.75), Vector3(0.22, 0.66, 0.62))
+	var fend := _hand(Vector3(0.72, 2.80, -2.30), Vector3(-0.34, 0.10, -0.94), Vector3(0.30, 0.95, 0.05))
+	var struck := _hand(Vector3(0.80, 2.93, -2.28), Vector3(-0.10, 0.60, -0.80), Vector3(0.45, 0.70, 0.45))
+	var chart := _hand(Vector3(0.075, 2.445, -2.40), Vector3(-0.16, -0.10, -0.98), Vector3(0.15, 1.0, -0.1))
+	_way[1] = [[0.0, right, 1.0, 0.0, SMOOTH], [0.23, right, 0.8, 0.0, SMOOTH], [0.50, pane, 0.0, 1.0, FLUNG], [0.60, pane.translated(Vector3(0.0, -0.02, 0.03)), 0.1, 0.8, SMOOTH],
+		[1.02, fend, 0.15, 0.7, SMOOTH], [1.14, fend.translated(Vector3(-0.01, -0.02, -0.03)), 0.3, 0.5, SMOOTH], [1.32, struck, 0.05, 1.0, FLUNG],
+		[1.44, struck, 0.15, 0.7, SMOOTH], [CAUGHT, again, 0.75, 0.0, SMOOTH], [STRIKE, again, 1.0, 0.0, SMOOTH],
+		[STRIKE + 0.2, _hand(Vector3(0.81, 2.99, -2.49), Vector3(-0.32, 0.93, -0.18), Vector3.BACK), 0.06, 0.9, FLUNG]]
+	_way[0] = [[0.0, left, 1.0, 0.0, SMOOTH], [0.60, left, 1.0, 0.0, SMOOTH], [0.92, chart, 0.1, 0.9, FLUNG], [1.02, chart.translated(Vector3(0.0, -0.012, -0.012)), 0.0, 1.0, SMOOTH],
+		[1.95, chart.translated(Vector3(0.0, -0.004, 0.02)), 0.3, 0.4, SMOOTH], [STRIKE + 0.02, late, 0.55, 0.2, SMOOTH], [STRIKE + 0.24, chart, 0.0, 1.0, FLUNG]]
+
+func _fight(side: int, t: float) -> void:
+	var way := _way[side]
+	var k := 0
+	while k < way.size() - 2 and t >= way[k + 1][0]:
+		k += 1
+	var a: Array = way[k]
+	var b: Array = way[k + 1]
+	var p := clampf(inverse_lerp(a[0], b[0], t), 0.0, 1.0)
+	match b[4]:
+		SMOOTH: p = smoothstep(0.0, 1.0, p)
+		FLUNG: p = 1.0 - pow(1.0 - p, 2.6)
+		FALLS: p = pow(p, 1.8)
+	var from := _at_rim(side, a, t)
+	var to := _at_rim(side, b, t)
+	var here := to
+	if not (a[1] is float and b[1] is float):
+		here = from.interpolate_with(to, p)
+		# Out over the rim, not through it.
+		if a[1] is float or b[1] is float:
+			here.origin += Vector3(0.03 * (side * 2 - 1), 0.0, 0.05) * sin(PI * p)
+	_helm.hand_at[side] = here
+	_helm.curl[side] = lerpf(a[2], b[2], p)
+	_helm.hands.spread[side] = lerpf(a[3], b[3], p)
+	_helm.grip[side] = 1.0 if a[1] is float and b[1] is float else 0.0
+
+## A hold on the rim goes round with it until it is given up, and is waited for from the moment it will be taken.
+func _at_rim(side: int, key: Array, t: float) -> Transform3D:
+	if key[1] is Transform3D:
+		return key[1]
+	var when := t
+	var last := 0.0
+	var first := 9.0
+	for k: Array in _way[side]:
+		if k[1] is float and k[1] == key[1]:
+			first = minf(first, k[0])
+			last = maxf(last, k[0])
+	return _helm._on_rim(side, key[1], _wheel(clampf(when, first, last)))
 
 func darkness(t: float) -> float:
 	return smoothstep(BLACK - 0.095, BLACK, t)

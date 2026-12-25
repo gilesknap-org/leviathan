@@ -1,7 +1,7 @@
 extends Staging
-# The Nellie comes in, half an hour before the game begins, seen by Marlow from the helm seat to the jetty planks in one
-# take. This is the timetable and what joins the parts in cutscenes/landing/: the helm, the sea with its storm and island,
-# the wreck, and the coming to. The set lies far out at sea with the level behind it, out of every picture: the bow is -Z,
+# The Nellie comes in, half an hour before the game begins: seen by Marlow from the helm seat and by cameras outside her,
+# and from the strike to the jetty planks only by Marlow. This is the timetable and what joins the parts in cutscenes/landing/: the helm, the sea with its storm and island,
+# the cameras outside, the wreck, and the coming to. The set lies far out at sea with the level behind it, out of every picture: the bow is -Z,
 # the island in the middle with its landing towards +Z, calm water at 0. The coming to is in the level itself.
 
 const FAR_OUT := Vector3(0, 0, -3000)
@@ -11,6 +11,8 @@ const CUES := {
 	&"land_09": 31.7, &"land_10": 36.8, &"land_11": 40.7, &"land_12": 42.7, &"land_13": 45.2, &"land_14": 48.4, &"land_15": 57.0,
 }
 const CABLE := 56.5
+## The cameras outside: [name, from, until]. At all other times we are behind Marlow's eyes.
+const OUTSIDE: Array[Array] = []
 const ASHORE_AFTER := 3.26
 ## How far the player may look round from the seat, in radians, and how soon the view comes back.
 const LOOK := Vector2(0.35, 0.2)
@@ -21,8 +23,11 @@ var _helm := LandingHelm.new()
 var _sea := LandingSea.new()
 var _storm := LandingStorm.new()
 var _island := LandingIsland.new()
+var _outside := LandingOutside.new()
 var _wreck := LandingWreck.new()
 var _ashore := LandingAshore.new()
+var _sound := HelmSound.new()
+var _out := false
 var _look := Vector2.ZERO
 var _mouse := Vector2.ZERO
 var _far := 600.0
@@ -38,14 +43,18 @@ func _direct() -> void:
 		black = CABLE + LandingWreck.BLACK, ashore = ashore, control = ashore + LandingAshore.LENGTH}
 	# It ends by its own clock, see _process(): the voices may have put that right on the way.
 	length = _beats.control + 3.0
-	for part: Node3D in [_sea, _storm, _island, _helm, _wreck, _ashore]:
+	for part: Node3D in [_sea, _storm, _island, _helm, _outside, _wreck, _ashore]:
 		add_child(part)
+	add_child(_sound)
 	_sea.build(self, _beats)
 	_island.build(self, _beats)
 	_helm.build(self, _beats, _sea, _storm)
 	_storm.build(self, _helm.boat, _beats)
 	_storm.indoors(true)
 	_storm.environment.ambient_light_energy = 0.5
+	for voice: AudioStreamPlayer3D in _loops:
+		_sound.weather(voice)
+	_outside.build(self, _helm, _sea, _storm, _island, _beats)
 	_wreck.build(self, _helm, _beats)
 	_ashore.build(self, marlow())
 	_far = _camera.far
@@ -53,9 +62,10 @@ func _direct() -> void:
 	_camera.far = 4000.0
 	_camera.near = 0.04
 	_camera.environment = _storm.environment
-	loop(&"radio_hiss", _helm.boat.find_child("radio", true, false), -6.0)
-	loop(&"sea", _helm.course, -4.0)
+	_sound.room(loop(&"radio_hiss", _helm.boat.find_child("radio", true, false), -6.0))
+	_sound.weather(loop(&"sea", _helm.course, -4.0))
 	var engine := loop(&"boat_engine", _helm.boat)
+	_sound.through(engine)
 	act(_beats.strike, func() -> void: if engine: engine.stop())
 	_noises()
 	# Everything is placed by _frame(); this makes the camera ours.
@@ -112,7 +122,7 @@ func _look_round(delta: float) -> void:
 	_look += Vector2(-by.x * (room.x if -by.x * _look.x > 0.0 else 1.0), -by.y * flip * (room.y if -by.y * flip * _look.y > 0.0 else 1.0))
 	_look = _look.clamp(-LOOK, LOOK)
 	_look *= exp(-RETURN * delta)
-	if _time > _beats.cable - 0.6:
+	if _time > _beats.cable - 0.6 or _out:
 		_look *= exp(-7.0 * delta)
 
 func _frame() -> void:
@@ -135,14 +145,38 @@ func _frame() -> void:
 	_storm.at(t, boat)
 	var eye := _helm.boat.global_transform * _helm.eye
 	eye.basis = eye.basis.orthonormalized() * Basis.from_euler(Vector3(_look.y, _look.x, 0))
+	var fov := _helm.fov
+	var shot_ := _shot_outside(t)
+	if _out != (shot_ != []):
+		_cut(not _out)
+	if _out:
+		_outside.at(shot_[0], t - shot_[1], t)
+		eye = global_transform * _outside.eye()
+		fov = _outside.fov()
+	_sound.at(_out, t >= _beats.strike, get_process_delta_time())
 	_island.at(t, to_local(eye.origin))
 	_camera.global_transform = eye
-	_camera.fov = _helm.fov
+	_camera.fov = fov
+
+func _shot_outside(t: float) -> Array:
+	for out in OUTSIDE:
+		if t >= out[1] and t < out[2]:
+			return out
+	return []
+
+## Out of the wheelhouse or back into it. Clock, boat and sea know nothing of it.
+func _cut(out: bool) -> void:
+	_out = out
+	_camera.near = 0.15 if out else 0.04
+	for part: Node in [_sea, _storm, _island, _helm]:
+		if part.has_method(&"outside"):
+			part.call(&"outside", out)
+	_outside.cut(out)
 
 ## In the black: the set is put away, and the camera is the level's again.
 func _leave_sea() -> void:
 	_storm.indoors(false)
-	for part: Node3D in [_sea, _storm, _island, _helm]:
+	for part: Node3D in [_sea, _storm, _island, _helm, _outside]:
 		part.hide()
 		part.process_mode = Node.PROCESS_MODE_DISABLED
 	_give_back()
@@ -171,6 +205,7 @@ func shot_name() -> String:
 	return out
 
 func _settle() -> void:
+	_outside.finish()
 	_wreck.finish()
 	_ashore.finish()
 	_give_back()
