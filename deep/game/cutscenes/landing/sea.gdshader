@@ -39,7 +39,7 @@ void vertex() {
 	if (surging(tau)) {
 		// Behind the crest she comes up through it, and it falls away from her sides
 		vec3 her = (to_boat * vec4(world, 1.0)).xyz;
-		world.y -= max(her.y - 1.7, 0.0) * smoothstep(1.0, 1.4, tau) * smoothstep(11.0, 3.5, length(her.xz * vec2(1.0, 0.55)));
+		world.y -= max(her.y - 1.2, 0.0) * smoothstep(0.95, 1.22, tau) * smoothstep(11.0, 3.5, length(her.xz * vec2(1.0, 0.55)));
 		// Its lip is thrown out ahead of it and hangs over its own face
 		vec2 q = surge_place(at.xz, tau); float over = (q.x - 0.2) / 1.7;
 		over = exp(-over * over) * surge_crest(at.xz, q.y, tau) / 7.4 * smoothstep(-1.3, -0.1, tau) * (0.35 + 1.3 * textureLod(foam_map, vec2(q.y / 17.0, tau * 0.05), 3.0).b);
@@ -54,15 +54,14 @@ float hull_width(vec3 b) { return texture(hull, ((b.zy + vec2(7.6, 1.7)) * 10.0 
 
 void fragment() {
 	vec3 b = (to_boat * vec4(world, 1.0)).xyz;
-	float side = 9.0;
+	float side = 9.0, tau = clock - surge_at; bool great = surging(tau);
 	if (abs(b.z) < 9.0 && abs(b.x) < 5.0) {
 		float w = hull_width(b);
-		// What stands higher than her rail goes over it
-		if (abs(b.x) < w - 0.05 && abs(b.z) < 7.4 && b.y < mix(2.0, 2.9, smoothstep(-3.6, -7.0, b.z))) discard;
+		// What stands higher than her rail goes over it, and is off her decks again as the panes come clear
+		if (abs(b.x) < w - 0.05 && abs(b.z) < 7.4 && b.y < mix(2.0, 2.9, smoothstep(-3.6, -7.0, b.z)) + (great ? 9.0 * smoothstep(1.08, 1.22, tau) : 0.0)) discard;
 		side = max(abs(b.x) - w, 0.0) + max(-6.0 - b.z, 0.0) + max(b.z - 7.3, 0.0);
 	}
 	vec2 p = at.xz;
-	float tau = clock - surge_at; bool great = surging(tau);
 	// It stands against the panes and does not come in
 	if (great && out_of_house(b) < 0.03) discard;
 	vec3 to_eye = CAMERA_POSITION_WORLD - world; float dist = length(to_eye); vec3 v = to_eye / dist;
@@ -150,9 +149,10 @@ void fragment() {
 		float grown = smoothstep(-1.8, -0.5, tau);
 		// Down the face by the way the water goes, not by the map, or a steep wall would draw everything out into icicles
 		float down = q.x + max(surge_crest(p, q.y, tau) - sg.x, 0.0) * 0.85 * step(0.0, q.x);
-		float lobes = texture(foam_map, vec2(q.y / 21.0 + 0.2, 0.31 + tau * 0.03)).b, shreds = texture(foam_map, vec2(q.y / 7.0, down / 8.0 - tau * 0.45)).b;
-		float tongue = 0.8 + (mix(0.0, 3.0, smoothstep(0.32, 0.66, lobes)) + (shreds - 0.42) * 3.6) * grown;
-		float falls = texture(foam_map, vec2(q.y / 4.3, down / 4.9 - tau * 0.75)).r, fine = texture(foam_map, vec2(q.y / 1.5, down / 1.7 - tau * 1.7)).r;
+		float lobes = textureLod(foam_map, vec2((q.y + 1.1 * sin(down * 0.9 + q.y * 0.5)) / 21.0 + 0.2, 0.31 + down / 27.0 - tau * 0.10), 2.5).b, shreds = texture(foam_map, vec2(q.y / 7.0, down / 8.0 - tau * 0.45)).b;
+		float tongue = 1.3 + (mix(0.0, 4.6, smoothstep(0.32, 0.66, lobes)) + (shreds - 0.42) * 4.4) * grown;
+		float sway = q.y + (shreds - 0.45) * 2.4 + 0.35 * sin(down * 1.7 + q.y * 0.9);     // or it hangs in straight bars
+		float falls = texture(foam_map, vec2(sway / 4.3, down / 4.9 - tau * 0.75)).r, fine = texture(foam_map, vec2(sway / 1.5, down / 1.7 - tau * 1.7)).r;
 		float torn = falls * 0.55 + fine * 0.50 + lace * 0.08;
 		float lip = smoothstep(tongue + 1.1, tongue - 0.7, down) * smoothstep(-2.6 - 2.5 * lobes, -0.9, q.x) * smoothstep(0.12, 0.5, stands);
 		float drawn = texture(foam_map, vec2(q.y / 1.1 + c1.x * 0.02, dot(p, SURGE_WAY) / 17.0)).g;
