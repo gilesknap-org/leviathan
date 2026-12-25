@@ -32,29 +32,17 @@ static func kept(id: String) -> Material:
 		_cache[key] = m
 	return _cache[key]
 
-## Something green that is never one green: moss, turf, dyed felt. `scale` is patches to the metre.
-static func green(low: Color, high: Color, scale := 0.42) -> StandardMaterial3D:
-	var key := "green%s%s%s" % [low.to_html(), high.to_html(), scale]
+## Something green that is never one green: moss, turf, dyed felt. `scale` is patches to the metre, `blades` 0 for cloth.
+static func green(low: Color, high: Color, scale := 0.42, blades := 1.0) -> ShaderMaterial:
+	var key := "green%s%s%s%s" % [low.to_html(), high.to_html(), scale, blades]
 	if not _cache.has(key):
-		var noise := FastNoiseLite.new()
-		noise.frequency = 0.011
-		noise.fractal_octaves = 5
-		var tones := Gradient.new()
-		tones.offsets = PackedFloat32Array([0.2, 0.8])
-		tones.colors = PackedColorArray([low, high])
-		var cloth := NoiseTexture2D.new()
-		cloth.width = 512
-		cloth.height = 512
-		cloth.seamless = true
-		cloth.noise = noise
-		cloth.color_ramp = tones
-		cloth.generate_mipmaps = true
-		var m := StandardMaterial3D.new()
-		m.albedo_texture = cloth
-		m.roughness = 0.95
-		m.uv1_triplanar = true
-		m.uv1_world_triplanar = true
-		m.uv1_scale = Vector3.ONE * scale
+		var m := ShaderMaterial.new()
+		m.shader = load("res://puzzles/core/green.gdshader")
+		m.set_shader_parameter(&"noise", load("res://world/textures/noise/noise.webp"))
+		m.set_shader_parameter(&"low", low)
+		m.set_shader_parameter(&"high", high)
+		m.set_shader_parameter(&"scale", scale)
+		m.set_shader_parameter(&"blades", blades)
 		_cache[key] = m
 	return _cache[key]
 
