@@ -1,5 +1,5 @@
 {
-	"mended": false,
+	"mended": true,
 	"whole": [
 		"Geo/Scaffold",
 		"Play/Infant0",
@@ -11,6 +11,18 @@
 		{
 			"name": "Geo/WayDown",
 			"why": "the rope they came down: it comes from the surface, and its lower end is free"
+		},
+		{
+			"name": "Play/Puzzle_rhythm/Rhythm/Ribs/Mesh",
+			"why": "arches of cartilage, each on both its feet"
+		},
+		{
+			"name": "Play/Puzzle_rhythm/Rhythm/Threads/Mesh",
+			"why": "two nerves drawn tight between two posts, and played on"
+		},
+		{
+			"name": "Play/Puzzle_rhythm/Rhythm/Knot/Nerves/Mesh",
+			"why": "nerves from the knot into the wall; the knot shakes, and leaves the end of one now and then"
 		}
 	]
 }

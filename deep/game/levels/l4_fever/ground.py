@@ -130,17 +130,17 @@ def sampling(L, W, x, y, z, yaw, seed=2):
     s.lamp("desk", 0.7, 0.1, 160, up=0.78)
 
 
-def tea(L, W, x, y, z, yaw, seed=3):
+def tea(L, W, x, y, z, yaw, seed=3, low=0.0):
     """Somebody sat here, in here, and had a cup of tea."""
     L.set(sets.tea_break, x, y, z, yaw, seed=seed, ground=True)
-    s = Set(L, W, x, y, z, yaw, seed); s.put("lamp_cage", -1.7, 0.6); s.put("radio", 1.5, 0.7, 20); s.put("crate_wood_broken", 2.0, -0.6, 40)
+    s = Set(L, W, x, y, z, yaw, seed); s.put("lamp_cage", -1.7, 0.6); s.put("radio", 1.5, 0.7, 20, up=-low); s.put("crate_wood_broken", 2.0, -0.6, 40)
 
 
-def spill(L, W, x, y, z, yaw, seed=4):
+def spill(L, W, x, y, z, yaw, seed=4, low=0.0):
     """Left in a hurry."""
     s = Set(L, W, x, y, z, yaw, seed)
     for n, a, b, r in (("minecart_tipped", 0, 0, 0), ("debris", 1.5, 0.9, 40), ("helmet", 1.1, -0.9, 100), ("boots", -1.3, 1.0, 60), ("gas_bottle", 1.9, -0.2, 0), ("crate_wood_broken", -1.6, -0.7, 25), ("papers", 0.4, 1.5, 10)):
-        s.put(n, a, b, r)
+        s.put(n, a, b, r, up=-low if n == "boots" else 0.0)
 
 
 # ---- Passages --------------------------------------------------------------------------------
@@ -281,9 +281,9 @@ def build(L):
     sampling(L, W, 47.0, -2.9, 15.2, 30, 5); x, z = body.GARDEN
     m, solid = solids.Mesh(), solids.Mesh(); fan(m, W, (x, z), -1.0, [(a, 3.0, 12.5) for a in (10, 58, 95, 150, 188, 240, 300)], 10, 0.24, SICK); horns(L, solid, W, (x, z), -1.0, 6.4, (30, 75, 150, 250, 285, 320), 2.0, seed=6)
     L.mesh(m, solid=False, name="GardenFloor", far=60); L.mesh(solid, solid=True, name="GardenHorns", far=70)
-    spill(L, W, x + 8, -1, z + 7.5, 40, 7); L.effect("spores", x, 10, z, size=(12, 12, 12), color="ffb060"); L.effect("spores", x, 28, z, size=(10, 6, 10), color="ffb060")
+    spill(L, W, x + 8, -1, z + 7.5, 40, 7, low=0.04); L.effect("spores", x, 10, z, size=(12, 12, 12), color="ffb060"); L.effect("spores", x, 28, z, size=(10, 6, 10), color="ffb060")
     m = solids.Mesh(); fan(m, W, (-30, -70), -15.0, [(a, 2.0, 14) for a in range(0, 360, 36)], 11, 0.22, SICK); L.mesh(m, solid=False, name="NurseryFloor", far=45)
-    tea(L, W, -24.5, -15, -60.5, 200, 8); L.effect("spores", -30, -11, -70, size=(15, 4, 13), color="ffb060"); L.effect("spores", 29, -2, -57, size=(12, 4, 11), color="ffb060")
+    tea(L, W, -24.5, -15, -60.5, 200, 8, low=0.03); L.effect("spores", -30, -11, -70, size=(15, 4, 13), color="ffb060"); L.effect("spores", 29, -2, -57, size=(12, 4, 11), color="ffb060")
     m = solids.Mesh(); fan(m, W, (0, 0), -14.0, [(a, 1.6, 7.5) for a in (20, 75, 120, 165, 230, 275, 330)], 12, 0.2); L.mesh(m, solid=False, name="PitFloor", far=40)
     s = Set(L, W, 2.4, -14, -3.6, 30, 9)      # what has fallen down the windpipe over the months
     for n, a, b, r in (("pipe_bend", 0, 0, 10), ("helmet", 1.0, 0.4, 60), ("crate_wood_broken", -0.9, 0.9, 30), ("debris", 0.5, -1.0, 0), ("mug", 1.3, -0.6, 0)):
