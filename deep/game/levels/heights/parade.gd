@@ -74,6 +74,7 @@ func start() -> void:
 	_started = true
 	rolling = true
 	Story.direct(&"dh_parade")
+	_goody_bags()
 	_again = 2.6
 	_roll = HeightsParts.play(_float, "float_roll", Vector3.UP, 0.0, 1.0, 90.0, true)
 	_roll.stream_paused = true
@@ -98,6 +99,17 @@ func start() -> void:
 	await haldie.jump_down(down)
 	fight.start()
 	haldie.alert(HeightsParts.player(self).global_position)
+
+## Every spectator gets a bag: rivets, and something for the bruises. Again at every try.
+func _goody_bags() -> void:
+	var player := HeightsParts.player(self)
+	var map := get_world_3d().navigation_map
+	var row := 0.0
+	for gift: Array in [[&"rivets", 30], [&"injector", 1]]:
+		row += 1.0
+		var at := NavigationServer3D.map_get_closest_point(map, player.global_position + Vector3(-2.2, 0, row * 1.4 - 2.1))
+		Pickup.drop(self, at + Vector3.UP * 0.6, gift[0], gift[1])
+		Fx.burst(&"embers", at + Vector3.UP * 1.2, Vector3.UP, 0.8)
 
 func _on_phase(phase: int) -> void:
 	if phase > 1:

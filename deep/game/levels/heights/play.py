@@ -83,7 +83,7 @@ def fights(L):
     L.node("Marker3D", (-34, 0.19, 35), name="LoveWalk", children=[dict(type="Marker3D", name=f"W{i}", pos=p, yaw=0) for i, p in enumerate(((5.6, 0, -1.4), (-5.6, 0, -1.4), (-5.8, 0, 1.6), (5.6, 0, 1.6)))])
     fight(L, "FightLove", (-49.5, -2, 25.5), (-24.5, 4.4, 43.5), (), [], [("stalker", -30, 0.19, 36.2, 90, dict(patrol="@LoveWalk"))], flag_on_complete="heights_love_quiet")
     # The parade
-    fight(L, "FightParade", (-34, -0.5, -6.4), (44, 9, 6), ["skitter*2"], [(16, 0, -5.9, 180), (-26, 0, 5.2, 0), (21, 0, 4.0, 0), (-9, 0, -5.6, 180), (2.8, T, -17, 180)], [("HeightsHaldie", -31.5, 1.2, -10.6, 180, dict(name="Haldie"))], trigger=2)
+    fight(L, "FightParade", (-34, -0.5, -6.4), (44, 9, 6), [], [(16, 0, -5.9, 180), (-26, 0, 5.2, 0), (21, 0, 4.0, 0), (-9, 0, -5.6, 180), (2.8, T, -17, 180)], [("HeightsHaldie", -31.5, 1.2, -10.6, 180, dict(name="Haldie"))], trigger=2)
     L.node("HeightsParade", (0, 0, 0), name="Parade", haldie="@Haldie", fight="@FightParade")
     L.node("TriggerVolume", (6, 1.4, -1.5), name="ParadeCue", size=(15, 3.4, 10))
     # Small ones that guard something, and one dinner guest

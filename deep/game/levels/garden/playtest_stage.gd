@@ -427,7 +427,7 @@ func falls() -> void:
 		print("%s  %-18s landed %s, floor %s, health %.0f -> %.0f, way back ends %.1f m short at %s" % ["ok   " if ok else "FAULT", f[0], at.snapped(Vector3.ONE * 0.1), p.is_on_floor(), before, p.health, gap, path[-1].snapped(Vector3.ONE * 0.1) if path else Vector3.ZERO])
 	print("FALLS  %d faults" % bad)
 
-## The last fight with a player who can die: fights [skill=average] [runs=10] [difficulty=1] [injectors=2] [waves=a;b].
+## The last fight with a player who can die: fights [skill=average] [runs=10] [difficulty=1] [injectors=2] [waves=a;b] [left=1] [seed=0].
 func fights() -> void:
 	var skill := StringName(options.get("skill", "average"))
 	var runs := int(options.get("runs", 10))
@@ -437,6 +437,7 @@ func fights() -> void:
 	mark.used = true
 	if options.has("waves"):
 		zone_.waves = PackedStringArray(String(options.waves).split(";"))
+	zone_.next_when_left = int(options.get("left", zone_.next_when_left))
 	for f: StringName in [&"garden_seen", &"garden_light", &"garden_water", &"puzzle_duet"]:
 		Game.set_flag(f)
 	await step(30)
@@ -451,10 +452,13 @@ func fights() -> void:
 			reserve = {rivets = 48, shells = 8}, injectors = int(options.get("injectors", 2)), flares = 1})
 		Game.stats = {kills = 0, deaths = 0, shots = 0, hits = 0, damage_taken = 0.0}
 		p.remove_from_group(&"player")
+		level.hud.queue_free()
 		p.queue_free()
 		await get_tree().process_frame
 		level._spawn_player()
 		p = level.player
+		level.hud = Hud.new()
+		level.add_child(level.hud)
 		for c: Dictionary in p.died.get_connections():      # no death screen: the next bot is waiting
 			if c.callable.get_object() == level:
 				p.died.disconnect(c.callable)

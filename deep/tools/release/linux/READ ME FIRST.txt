@@ -1,7 +1,8 @@
 STATION NINE
 
 TO PLAY
-  1. Unpack the zip file. Keep everything in the folder together.
+  1. Unpack the zip file in the Home folder of the account you play from.
+     Keep everything in the folder together.
   2. Double-click play.sh. If your desktop asks, choose Run.
      If it opens as text, open a terminal in the game folder and type
        sh ./play.sh

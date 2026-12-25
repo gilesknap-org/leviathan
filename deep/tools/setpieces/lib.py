@@ -630,9 +630,9 @@ def unwrap(obs, angle=66, margin=.004):
     bpy.ops.object.mode_set(mode="OBJECT")
 
 
-def chart_uv(ob, dirs=None, rounds=60, margin=.003, method="ANGLE_BASED", bias=None):
+def chart_uv(ob, dirs=None, rounds=60, margin=.003, method="MINIMUM_STRETCH", bias=None):
     """Few, large charts for sculpted meshes: label faces by blurred normals, seam
-    between labels, unwrap. dirs are the chart directions (default six axes)."""
+    between labels, unwrap (conformal methods pinch long charts to nothing at their ends). dirs are the chart directions (default six axes)."""
     import bmesh
     dirs = norm(np.array(dirs if dirs is not None else [(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)], float))
     bm = bmesh.new()

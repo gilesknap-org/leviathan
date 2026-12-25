@@ -21,7 +21,7 @@ def add(key, w, h, face, ink, border, *lines, atlas="signs", shape="board"):
 
 # Fascias
 add("welcome", 8.0, 1.35, CORAL, WHITE, BUTTER, ("HALDEN HEIGHTS", 0.62, "Shrikhand"), ("where the sun always shines, eight till six", 0.24, "Lobster", CREAM))
-add("way_out", 4.2, 0.8, NAVY, WHITE, BUTTER, ("THANK YOU FOR RESTING", 0.5, "Limelight"), ("Please resume work", 0.3, "Lobster", BUTTER))
+add("way_out", 4.2, 0.8, NAVY, WHITE, BUTTER, ("REST PERIOD OVER", 0.5, "Limelight"), ("Please resume work", 0.3, "Lobster", BUTTER))
 add("arcade", 13.0, 2.3, "7c1fa0", BUTTER, PINK, ("AMUSEMENTS", 0.86, "Chango"))
 add("arcade_sub", 6.0, 0.7, INK, "41ffb0", PINK, ("everything here is a game", 0.7, "Lobster"))
 add("rock_shop", 6.0, 0.95, PINK, WHITE, RED, ("THE ROCK SHOP", 0.8, "RammettoOne"))
