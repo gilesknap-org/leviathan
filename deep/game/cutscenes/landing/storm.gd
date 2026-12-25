@@ -412,7 +412,7 @@ func at(on_the_clock: float, boat: Transform3D) -> void:
 	StormAir.tell(&"rake", rake(on_the_clock))
 	# The rain draws aside for the island and shuts again
 	StormAir.tell(&"rain_far", lerpf(0.0044, 0.0010, smoothstep(_island - 0.8, _island, t) * (1.0 - smoothstep(_island + 4.6, _island + 7.0, t)) + 0.35 * smoothstep(_island + 7.0, _island + 11.0, t)))
-	_bolt.visible = bright > 0.004 or _frames < 12
+	_bolt.visible = bright > 0.004 or _frames < 4
 	_bolt.light_energy = maxf(bright, 0.0001) * 1.5
 	_bolt.global_basis = Basis.looking_at(-(from + Vector3(0, 0.35, 0)).normalized())
 	# Seas

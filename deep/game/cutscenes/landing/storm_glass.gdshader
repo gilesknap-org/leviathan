@@ -156,7 +156,7 @@ void fragment() {
 	float glint = smoothstep(0.5, 5.0, -grain.y + abs(grain.x) * 0.25);
 	vec3 sea = above * (vec3(0.13, 0.24, 0.24) * (0.45 + 0.9 * h) + vec3(0.30, 0.38, 0.40) * glint * 0.6 + vec3(0.62, 0.74, 0.74) * froth * 0.75);
 	vec3 col = mix(through, sea, blind * (hold > 0.3 ? 0.99 : 0.93));
-	float a = max(max(w.z, film * 0.25), max(max(river_on, full * 0.9) * 0.92, blind));
+	float a = max(max(w.z * mix(1.0, 0.35, smoothstep(0.05, 0.4, left_on)), film * 0.25), max(max(river_on, full * 0.9) * 0.92, blind));
 	// Bare glass still catches a little of the room
 	float f = pow(1.0 - abs(dot(normalize(NORMAL), normalize(VIEW))), 4.0);
 	vec3 haze = above * 0.10 + cabin * f;

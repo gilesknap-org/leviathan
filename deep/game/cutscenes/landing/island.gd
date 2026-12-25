@@ -327,12 +327,12 @@ func at(on_the_clock: float, eye: Vector3) -> void:
 	_spot.global_position = from
 	_spot.look_at(from + (Vector3(flat.x, 0, flat.z) * signf(flat.dot(to)) * Vector2(to.x, to.z).length() + Vector3(0, to.y, 0)))
 	_spot.light_energy = 9.0 * maxf(looks, 0.0001)
-	_spot.visible = looks > 0.0 or _frames < 12
+	_spot.visible = looks > 0.0 or _frames < 4
 	var glow := []
 	for l in _lamps:
 		var up := smoothstep(l[3], l[3] + l[4], t)
 		(l[1] as ShaderMaterial).set_shader_parameter(&"power", l[2] * up)
-		(l[0] as Node3D).visible = up > 0.0 or _frames < 12
+		(l[0] as Node3D).visible = up > 0.0 or _frames < 4
 		# The yard's and the mast's are too far back to lie on the water
 		if up > 0.0 and (l[0] as Node3D).position.z > 80.0 or l[3] < 0.0:
 			glow.append([transform * (l[0] as Node3D).position, 150.0, l[5] * up * l[2] * (0.25 + 5.0 * looks if l[3] < 0.0 else 1.0)])
@@ -343,18 +343,18 @@ func at(on_the_clock: float, eye: Vector3) -> void:
 		m.set_shader_parameter(&"windows", window)
 	# Far off, wet planks and posts have to stand out from the rock behind them
 	_jetty.set_shader_parameter(&"pale", 1.0 if t < _approach else 0.0)
-	_end.visible = t > _island or _frames < 12
+	_end.visible = t > _island or _frames < 4
 	var whole := smoothstep(_island + 0.8, _island + 1.1, t)
 	for m in _beams:
 		m.set_shader_parameter(&"whole", whole)
-	_lit.visible = t > _approach - 1.0 or _frames < 12
+	_lit.visible = t > _approach - 1.0 or _frames < 4
 	for yard in _yards:
 		yard.visible = _lit.visible
 	# Before the flash there is nothing there at all but one lamp and a beam. The first moments are for the shaders.
 	var known := 1.0 if t >= _island else 0.0
 	StormAir.tell(&"known", known)
-	_surf.visible = known > 0.0 or _frames < 12
+	_surf.visible = known > 0.0 or _frames < 4
 	for post in _posts:
-		post.visible = known > 0.0 or _frames < 12
+		post.visible = known > 0.0 or _frames < 4
 	for part in _land:
-		part.visible = known > 0.0 or _frames < 12
+		part.visible = known > 0.0 or _frames < 4
