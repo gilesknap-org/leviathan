@@ -6,6 +6,30 @@ extends "res://levels/l1_station/test/walk_stage.gd"
 # When both are down the game goes back to the last checkpoint, and so do they; more than three times is a failure.
 #   rooms=<from>-<to>[+calm][+swap][+trace][+seed3]    calm: nobody can be hurt; swap: the other one begins
 
+## Fight -> the first step by which it has been fought.
+const FOUGHT := {WashroomBite = 9, CommonFight = 11, ShopFight = 14, HubAmbush = 16, TunnelFight = 18, PumpFight = 25, ArchStalker = 32}
+
+## A person's hands on a quiet puzzle. There is no navigation mesh in there, so it walks straight.
+class Fingers extends "res://puzzles/test/hands.gd":
+	func tick(n := 1) -> void:
+		for i in n:
+			await get_tree().physics_frame
+
+	func walk(goal: Vector3, close := 0.3, limit := 8.0) -> bool:
+		var time := 0.0
+		while time < limit and Vector2(player.global_position.x - goal.x, player.global_position.z - goal.z).length() > close:
+			var to := Vector3(goal.x, player.global_position.y + 1.5, goal.z)
+			turn(to)
+			key(KEY_W, absf(off(to).x) < 0.5)
+			await tick()
+			time += 1.0 / 60.0
+		still()
+		return time < limit
+
+	func stand_for(piece: PuzzlePiece) -> Vector3:
+		var at := puzzle.to_local(piece.global_transform * piece.box.get_center()) + Vector3(0, 0, 1.35)
+		return puzzle.to_global(Vector3(at.x, 0, at.z))
+
 var host := false
 var folder := ""
 var at_step := 0
@@ -305,7 +329,25 @@ func _by_ladder(to: Vector3) -> void:
 func _both_jump_in(at: int) -> void:
 	await _meet("jump")
 	if host:
+		for id: String in FOUGHT:
+			var zone := _find(id) as EncounterZone
+			if zone and FOUGHT[id] <= at:
+				zone.done = true
+				if zone.flag_on_complete:
+					Game.set_flag(zone.flag_on_complete)
+		for i in at:
+			if STEPS[i][1] == "puzzle":
+				Game.set_flag(StringName("puzzle_" + (_find(STEPS[i][3]) as PuzzleRoom).id))
 		await _jump_in(at)
+		# Come back here, with what they have now, and not to the beginning.
+		var near: Checkpoint
+		var far := INF
+		for c: Checkpoint in _level.find_children("Check*", "Checkpoint", true, false):
+			var off := (c.global_position - _player.global_position) * Vector3(1, 4, 1)
+			if off.length() < far:
+				far = off.length()
+				near = c
+		near.activate()
 	else:
 		for k in range(at - 1, -1, -1):
 			if STEPS[k][1] != "clear" and STEPS[k][2] != Vector3.INF:
@@ -314,6 +356,14 @@ func _both_jump_in(at: int) -> void:
 	for i in 60:
 		await get_tree().physics_frame
 	await _until(func() -> bool: return not Story.in_cutscene, 40.0)
+	await _meet("landed")
+	# A scene on the way has put both somewhere else.
+	for k in range(at - 1, -1, -1):
+		if STEPS[k][1] != "clear" and STEPS[k][2] != Vector3.INF:
+			_player.global_position = STEPS[k][2] + Vector3(0.4 if host else -0.4, 0.3, 0)
+			break
+	for i in 30:
+		await get_tree().physics_frame
 
 # ---- steps that are not the same for two --------------------------------
 
@@ -338,6 +388,42 @@ func _puzzle_for_two(room: PuzzleRoom, title: String) -> void:
 		await _puzzle(room, title)
 		return
 	await _walk(room.to_global(Vector3(1.0, 0, 2.4)), title, 1.4)
+
+## With this player's own hands, piece by piece, as the other one hears and sees it.
+func _puzzle(room: PuzzleRoom, title: String) -> void:
+	if not room.built():
+		await super(room, title)
+		return
+	await _walk(room.to_global(Vector3(0, 0, 1.2)), title, 0.6)
+	for door: Door in _level.find_children("*", "Door", true, false):
+		if not door.is_open and door.global_position.distance_to(room.global_position) < 2.0:
+			await _open(door)
+	await _straight(room, -1.4, title)
+	_hands(false)
+	var puzzle: QuietPuzzle = room.get_child(0)
+	var fingers := Fingers.new()
+	add_child(fingers)
+	fingers.setup(_player, puzzle, false)
+	var flag := StringName("puzzle_" + room.id)
+	var moves := 0
+	var began := clock
+	while clock - began < 150.0 and not Game.flag(flag) and not dead:
+		@warning_ignore("redundant_await")
+		await puzzle._until_still()
+		var move := puzzle.next_move()
+		if move:
+			await fingers.make(move, moves % 2 == 1)
+			moves += 1
+		for i in 20:
+			await _tick()
+	var where := _here()
+	if not _good(Game.flag(flag) == true, "%s solved by hand by the %s in %d moves, %.0f s" % [room.id, "host" if host else "guest", moves, clock - began]):
+		_say("   %s from %s, next %s" % [fingers.trouble, where, puzzle.next_move()])
+		stuck += 1
+	await fingers.walk(room.to_global(Vector3(0, 0, -1.4)))
+	fingers.queue_free()
+	await _straight(room, 1.2, title)
+	_hands(true)
 
 ## The middle of the jetty: one holds the Line, the other goes over the edge on it and lets the span down.
 func _line() -> void:
@@ -422,7 +508,22 @@ func _ticks_until(what: Callable, longest: float) -> bool:
 	return true
 
 func _press(point: Vector3, done: Callable, hold: float) -> bool:
-	var ok: bool = await super(point, done, hold)
+	# Only what was meant: a note lying near would open instead.
+	var time := 0.0
+	var held := 0.0
+	var ok := false
+	while time < 8.0:
+		if done.call():
+			ok = true
+			break
+		_look(point)
+		var thing := _player.interact.target
+		var on := is_instance_valid(thing) and (thing.use_point() as Vector3).distance_to(point) < 0.6
+		held = held + 1.0 / 60.0 if on else 0.0
+		_bot._key("use", on and fmod(held, hold + 0.7) < hold + 0.35)
+		await _tick()
+		time += 1.0 / 60.0
+	_bot._key("use", false)
 	if not ok:
 		var to := point - _player.view.aim_origin()
 		_say("   no use: %.2f m off, %d degrees aside, in view %s, controlled %s, screen %s, held %s" % [to.length(), rad_to_deg(to.angle_to(_player.view.forward())),
