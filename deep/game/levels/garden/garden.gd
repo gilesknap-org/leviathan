@@ -70,7 +70,7 @@ func _start() -> void:
 	Game.flag_changed.connect(_on_flag)
 	strider.arrived.connect(func(far: bool) -> void:
 		if far:
-			Game.set_objective(""))
+			Game.set_objective("Follow the heartbeat"))
 	# Leaving the quiet room draws the weapon again; it goes back down
 	player.arsenal.weapon_changed.connect(func(_id: StringName) -> void: _lowered = false)
 	_bring_biscuit()

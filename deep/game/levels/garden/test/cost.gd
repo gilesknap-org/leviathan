@@ -1,6 +1,6 @@
 extends SceneTree
 # What a level asks of the graphics card, seen from where a player can stand:
-#   run.sh render --script res://levels/garden/test/cost.gd -- <level> [step=16] [top=3] [parts=1] [near=x,z,r]
+#   run.sh render --script res://levels/garden/test/cost.gd -- <level> [step=16] [top=3] [parts=1] [near=x,z,r] [at=x,y,z,yaw;...]
 # Looks four ways from points spread over the walkable ground and prints the dearest: draw calls, triangles, and the lights in view
 # (all, and with shadows). parts=1 also hides one thing after another at each of them. Draw calls are the same on any machine.
 
@@ -31,6 +31,12 @@ func _run() -> void:
 	cam.make_current()
 	for i in 40:
 		await process_frame
+	if opt.has("at"):                      # only these, to see what a change has brought
+		for text: String in String(opt.at).split(";"):
+			var n := text.split_floats(",")
+			await _tell(Vector3(n[0], n[1], n[2]), n[3], opt.parts == "1")
+		quit()
+		return
 	var points := _points(float(opt.step), opt.get("near", ""))
 	print("COST %s: %d places" % [args[0], points.size()])
 	var seen: Array[Dictionary] = []
@@ -53,14 +59,17 @@ func _run() -> void:
 		if told.any(func(t: Vector3) -> bool: return t.distance_to(s.at) < 20.0):
 			continue
 		told.append(s.at)
-		await _look(s.at, s.yaw, 12)
-		s = _count(s.at, s.yaw)
-		print("COST at %s looking %3.0f: %4d draws, %7d tris, %3d lights in view, %d with shadows" % [s.at.snapped(Vector3.ONE), s.yaw, s.draws, s.tris, s.lights, s.shadows])
-		if opt.parts == "1":
-			await _parts(s)
+		await _tell(s.at, s.yaw, opt.parts == "1")
 		if told.size() >= int(opt.top):
 			break
 	quit()
+
+func _tell(at: Vector3, yaw: float, parts: bool) -> void:
+	await _look(at, yaw, 24)
+	var s := _count(at, yaw)
+	print("COST at %s looking %3.0f: %4d draws, %7d tris, %3d lights in view, %d with shadows" % [at.snapped(Vector3.ONE * 0.1), yaw, s.draws, s.tris, s.lights, s.shadows])
+	if parts:
+		await _parts(s)
 
 func _points(gap: float, near: String) -> Array[Vector3]:
 	var out: Array[Vector3] = []
