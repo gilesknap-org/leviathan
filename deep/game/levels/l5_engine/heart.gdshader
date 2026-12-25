@@ -13,6 +13,8 @@ uniform float life = 1.0;		// 0 stopped, 1 beating
 uniform float healed = 0.0;		// 0 as found, 1 well
 uniform float light = 1.0;		// how much shows through
 uniform float gone = 0.0;		// 0 there, 1 withered away
+uniform float bare = 0.0;		// metres round bare_at from which it has let go
+uniform vec3 bare_at = vec3(0.0);
 uniform float squeeze = 0.42;	// metres the walls draw in on a beat
 uniform float hand = 0.0;		// warmth under a touch
 uniform vec3 hand_at = vec3(0.0);
@@ -37,6 +39,8 @@ void fragment() {
 	Planes pl = planes(wpos, n, dFdx(wpos), dFdy(wpos));
 	vec4 far = sample_noise(noise, pl, 0.031), mid = sample_noise(noise, pl, 0.13);
 	if (gone > 0.0 && mid.x * 0.6 + far.y * 0.5 < gone * 1.25 - 0.1) { discard; }
+	float rim = distance(wpos, bare_at) + (mid.x - 0.5) * 1.6 - bare;
+	if (bare > 0.0 && rim < 0.0) { discard; }
 	vec2 rh, bh;
 	vec3 wn = sample_nrh(nrh_map, pl, 0.34, n, 1.35, rh);
 	vec3 wide = sample_nrh(nrh_map, pl, 0.085, n, 1.5, bh);
@@ -72,17 +76,26 @@ void fragment() {
 	vec3 well = mix(vec3(0.62, 0.05, 0.12), vec3(1.0, 0.42, 0.34), smoothstep(0.05, 0.5, hot)); well = mix(well, vec3(1.0, 0.90, 0.78), smoothstep(0.45, 1.0, hot)); well = mix(well, vec3(0.35, 0.62, 1.0), 0.45 * smoothstep(0.62, 0.8, mid.w) * COLOR.b);
 	vec3 emit = mix(ember, well, healed) * through * glow * light * mix(4.2, 5.5, healed) * life;
 
-	// Sickness: purple-black, wet, crusted with amber that never quite goes out
+	// Sickness: old clotted amber. Red-brown and nearly black in the mass, honey where it is thin, alight only in its cracks
 	if (sick > 0.01) {
 		float t = smoothstep(0.25, 0.75, sick + (rh.y - 0.5) * 0.35);
-		c = mix(c, mix(vec3(0.012, 0.004, 0.018), vec3(0.105, 0.030, 0.105), grain * 1.2), t);
-		float line = 1.0 - abs(mid.z * 2.0 - 1.0), crust = smoothstep(0.88, 0.99, line + (rh.y - 0.5) * 0.12) * t, core = smoothstep(0.965, 1.0, line + (rh.y - 0.5) * 0.05) * t;
-		// In patches, so that the dark between them stays dark
-		float patch_ = 0.12 + 0.88 * smoothstep(0.42, 0.60, far.w * 0.7 + mid.x * 0.3); crust *= patch_; core *= patch_;
-		c = mix(c, vec3(0.30, 0.09, 0.01), crust * 0.7);
-		emit += (vec3(0.85, 0.16, 0.02) * crust * (0.4 + 0.6 * grain) + vec3(1.0, 0.52, 0.14) * core * 1.3) * (0.30 + 0.9 * beat(age - 0.25) * life) * 1.5 * (1.0 - gone);
-		rough = mix(rough, 0.16, t * 0.8);
+		float lumps = clamp(grain * 0.9 + (bh.y - 0.5) * 0.7, 0.0, 1.0);
+		c = mix(c, mix(vec3(0.016, 0.004, 0.002), vec3(0.150, 0.036, 0.009), lumps * lumps * 1.3), t);
+		// Metres to the nearest crack. The noise is blurred first, so that there are few and they run long; the grain frays them
+		float px = max(length(fwidth(wpos)) * 0.7, 0.0015);
+		Planes blur = planes(wpos + (rh.xyx - 0.5) * 0.05, n, max(abs(dFdx(wpos)), vec3(0.09)), max(abs(dFdy(wpos)), vec3(0.09)));
+		vec4 slow = sample_noise(noise, blur, 0.21);
+		float crack = abs(slow.x - 0.5) * px / max(fwidth(slow.x), px * 0.12);
+		float open_ = smoothstep(0.46, 0.60, slow.w * 0.6 + far.w * 0.4) * t;
+		float wide_ = max(0.011 * (0.3 + 1.4 * rh.y) * open_, 0.6 * px);
+		float core = exp(-crack * crack / (wide_ * wide_)) * min(1.0, 0.014 * open_ / wide_) * open_;
+		float halo = exp(-crack / 0.05) * open_;
+		float thin = pow(1.0 - facing, 3.0) * (0.3 + 0.7 * lumps) * t;
+		c = mix(c, vec3(0.26, 0.060, 0.010), clamp(halo * 0.35 + thin * 0.5, 0.0, 1.0));
+		emit += (vec3(0.50, 0.070, 0.008) * (halo * 0.30 + thin * 0.14) + vec3(1.0, 0.40, 0.08) * core * 1.6) * (0.30 + 0.9 * beat(age - 0.25) * life) * 1.5 * (1.0 - gone);
+		rough = mix(rough, mix(0.12, 0.34, rh.y), t * 0.85);
 	}
+	if (bare > 0.0) { emit += vec3(1.0, 0.36, 0.08) * smoothstep(0.35, 0.0, rim) * 0.7 * life; }
 	if (hand > 0.0) {
 		float d = distance(wpos, hand_at);
 		emit += vec3(1.0, 0.50, 0.28) * hand * exp(-d * d * 0.35) * (0.6 + 0.6 * rh.y) * 1.8;

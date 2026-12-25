@@ -199,10 +199,13 @@ func _solve(room: PuzzleRoom, player: Player) -> void:
 		player.global_position = room.to_global(Vector3(0, 0.1, -2.0))
 		if scene.has_method(&"solve"):
 			scene.call(&"solve")
-		for i in 900:
+		for i in 60 * 240:
 			if Game.flag(StringName("puzzle_" + room.id)):
+				# No paths in a puzzle room: out at the door. pieces.gd does this part on foot.
+				player.global_position = room.to_global(Vector3(0, 0.1, 1.6))
 				return
 			await get_tree().physics_frame
+			clock += 1.0 / Engine.physics_ticks_per_second
 		print("WALK   %s would not be solved; flag granted" % room.id)
 		Game.set_flag(StringName("puzzle_" + room.id))
 	else:

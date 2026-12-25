@@ -13,7 +13,7 @@ from steel import S60, E60, rig
 
 SKIT, FOOT = ["skitter"], ["host", "spitter", "stalker", "skitter"]
 HOOKS = [(0, 0), (1, 3), (3, 5), (4, 7), (5, 8), (6, 10), (7, 12)]    # of each note: its column in the scale (2 is the one nobody has) and semitones above the lowest
-IRONS = [float(v) for c, _ in HOOKS for t in [math.radians(194 - 16.7 * c)] for v in (1.42 * math.cos(t), 1.34 * math.sin(t), 0.34 * min(math.cos(t), 0) ** 2)]    # low to high, round the collar
+LAST = (tuple(float(v) for v in rig(14.9, -4.3, 17.0)), 75)    # the last instrument, on the drill deck beside the wound, and which way it faces
 # Aboard the Nellie, seat height 0.45 over a deck at 0.97: where each sits, and which way they face (the island is to port)
 SEATS = dict(olwen=(1.72, 1.42, 1.75, 78), lamb=(1.70, 1.42, 3.05, 92), dobbs=(1.72, 1.42, 3.85, 84), anselm=(1.05, 1.42, 6.25, 74), kit=(-0.75, 1.92, -4.75, 80), marlow=(-1.55, 1.42, 2.15, 92), tully=(-1.55, 1.42, 2.95, 86))
 POST = (2.2, 33.1, -11.0)
@@ -170,8 +170,8 @@ def wound(L):
     yaw = yaw_to((0, 0, 0), -np.array([H.AXIS[0], 0, H.AXIS[2]])); pitch = 90 - 33
     # Local +Y runs up the bore
     L.node("EngineBore", p3(w), yaw, pitch=pitch, name="TheBore"); L.node("EngineRhythm", p3(w + H.AXIS * 0.55), yaw, pitch=pitch, name="TheCollar"); L.node("EnginePull", p3(w + H.AXIS * 2.35 - (0, 0.35, 0)), name="ThePull"); L.node("EngineHeart", (0, 0, 0), name="TheHeart")
-    # The seven irons left standing round the collar, lowest to highest, and Dr Vance's cards on the other side
-    c = rig(13.6, 0, 18.2); L.node("EngineWords", p3(c + S60 * 1.55 + E60 * 0.35 + (0, 0.35, 0)), 48, pitch=-14, name="Words", chime="@LastChime"); L.node("EngineChime", p3(c), 60, name="LastChime", spots=IRONS)
+    # Dr Vance's other instrument, of iron: she had meant to come this far. Her cards stand under it, as at the post
+    p, yaw = LAST; L.node("EngineChime", p, yaw, name="LastChime"); L.node("EngineWords", p3(np.array(p) + at(yaw, 0.40, 0.385)), yaw, pitch=-9, name="Words", chime="@LastChime")
     a, b = rig(29, 2.7), np.array([30.1, 17.0, 15.7]); m = (a + b) / 2; L.node("EngineBridge", p3(m), yaw_to(a, b), name="Bridge", mesh_name="DrillBridge", size=(3.6, 0.3, 6.6), away=(6.5, -0.6, 3.0), flag="l5_brood_dead"); L.link(p3(rig(27.5, 2.7, 17)), (32, 17, 15.7), both=True, kind="bridge")
 
 

@@ -11,15 +11,66 @@ const SHOALS := [[Vector3(-4, 2.0, -77), Vector3(19, 2.2, 11), 70.0, 16, 2.6], [
 const SHY := [[Vector3(0, 3, -13), 5.0, 6], [Vector3(-2, -1, -64), 8.0, 9], [Vector3(6, -1, -80), 9.0, 9], [Vector3(-14, -1, -88), 7.0, 6], [Vector3(-10, -18, -165), 9.0, 7], [Vector3(-4, 0, -246), 5.0, 5], [Vector3(1, -1, -284), 8.0, 7]]
 ## Home of a grown one, how far it strays, how many young.
 const HERD := [[Vector3(-13, -1, -72), 5.0, 2], [Vector3(11, -1, -93), 4.0, 0], [Vector3(-14, -18, -172), 5.0, 1]]
+## From how far each still counts, and the walls nobody sees through from further off than MOUTH: meadow, hollow, rope, last glade.
+const SNAIL_SEEN := 45.0
+const SHY_SEEN := 50.0
+const GRAZER_SEEN := 95.0
+const SHOAL_SEEN := 110.0
+const WALLS: Array[float] = [-116.0, -231.0, -260.0]
+const MOUTH := 15.0
+## Middle of the duet's door, half its width, and how the duct before it opens the view. From further off nobody looks in.
+const DOOR := Vector3(-36.4, -6.0, -74.0)
+const DOOR_SEEN := 42.0
 const PROPS := "res://levels/garden/props/"
 
+var _folk: Array = []           # [node, its middle or null when it walks, from how far]
+var _wait := 1.0
+var _room: Node3D
+
+## Whoever is out of sight sleeps: not drawn, not moved, no lamp.
+func _process(delta: float) -> void:
+	_wait -= delta
+	if _wait > 0.0:
+		return
+	_wait = 0.3
+	var cam := get_viewport().get_camera_3d()
+	if not cam:
+		return
+	var eye := cam.global_position
+	if _room:
+		_room.visible = _looks_in(eye)
+	for f: Array in _folk:
+		var n: Node3D = f[0]
+		var at: Vector3 = f[1] if f[1] != null else n.global_position
+		var on := in_sight(eye, at, f[2] + (4.0 if n.visible else 0.0))
+		if on == n.visible or (not on and n.has_method(&"settled") and not n.settled()):
+			continue
+		n.visible = on
+		n.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
+
+## The duet's room is dear, and its door stands open to the meadow.
+static func _looks_in(eye: Vector3) -> bool:
+	var out := eye.x - DOOR.x
+	var side := absf(eye.z - DOOR.z)
+	return side < 12.0 and eye.y < 5.0 if out < 1.0 else out < DOOR_SEEN and side < 2.5 + out * 0.36
+
+static func in_sight(eye: Vector3, at: Vector3, reach: float) -> bool:
+	if eye.distance_to(at) > reach:
+		return false
+	for z in WALLS:
+		if (eye.z > z) != (at.z > z) and absf(eye.z - z) > MOUTH:
+			return false
+	return true
+
 func _ready() -> void:
+	_room = get_parent().find_child("Puzzle_duet", true, false)
 	var dice := RandomNumberGenerator.new()
 	dice.seed = 41
 	for s: Array in SNAILS:
 		var n := GardenSnail.new()
 		n.size = s[1]
 		_put(n, s[0], dice)
+		_folk.append([n, null, SNAIL_SEEN])
 	for s: Array in SHOALS:
 		_shoal(s, dice)
 	for h: Array in HERD:
@@ -27,6 +78,7 @@ func _ready() -> void:
 		g.stray = h[1]
 		g.young = h[2]
 		_put(g, h[0], dice)
+		_folk.append([g, null, GRAZER_SEEN])
 	# The ground is there to be felt for only once physics has run
 	await get_tree().physics_frame
 	await get_tree().physics_frame
@@ -44,6 +96,7 @@ func _ready() -> void:
 				f.position = hit.position
 				f.rotation.y = dice.randf() * TAU
 				add_child(f)
+				_folk.append([f, f.position, SHY_SEEN])
 
 func _put(n: Node3D, at: Vector3, dice: RandomNumberGenerator) -> void:
 	n.position = at
@@ -74,8 +127,8 @@ func _shoal(s: Array, dice: RandomNumberGenerator) -> void:
 	m.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	var box: Vector3 = s[1] * 1.2 + Vector3.ONE * (s[4] + 1.0)
 	m.custom_aabb = AABB(s[0] - box, box * 2.0)
-	m.visibility_range_end = 110.0
 	add_child(m)
+	_folk.append([m, s[0], SHOAL_SEEN])
 
 static func floor_under(from: Node3D, at: Vector3, deep := 6.0) -> Dictionary:
 	var q := PhysicsRayQueryParameters3D.create(at, at + Vector3.DOWN * deep, Layers.WORLD)

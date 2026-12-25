@@ -29,6 +29,7 @@ func _ready() -> void:
 	title.position = Vector3(0, 0.16, 0.005)
 	add_child(title)
 	ink.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ink.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var notes := Phrases.notes(word)
 	for k in notes.size():
 		var mark := EngineVoice.mark(notes[k], 0.066, ink)

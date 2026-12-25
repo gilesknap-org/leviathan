@@ -207,3 +207,23 @@ func _ways(level: Level) -> void:
 			for i in range(1, path.size()):
 				long += path[i].distance_to(path[i - 1])
 			print("PROOF   from %s: %.0f m, %s" % [a.snapped(Vector3.ONE * 0.1), long, Array(path).map(func(p: Vector3) -> Vector3: return p.snapped(Vector3.ONE * 0.1))])
+
+## The floor across the railway room's threshold, from 0.8 m inside to 3 m outside, every 5 cm, in seven lines across the door.
+func _sill(level: Level) -> void:
+	var room := level.get_node("Play/Puzzle_railway") as Node3D
+	var space := room.get_world_3d().direct_space_state
+	var low := 0.0
+	for x: float in [-0.95, -0.6, -0.3, 0.0, 0.3, 0.6, 0.95]:
+		var row := []
+		var was := INF
+		for i in 77:
+			var z := -0.8 + i * 0.05
+			var from := room.to_global(Vector3(x, 1.0, z))
+			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 4.0, Layers.WORLD))
+			var y: float = (hit.position.y - room.global_position.y) if hit else -9.0
+			low = minf(low, y)
+			if absf(y - was) > 0.005:
+				row.append("%.2f: %.3f" % [z, y])
+			was = y
+		print("PROOF sill x %.2f (metres outside the door: height) %s" % [x, ", ".join(row)])
+	print("PROOF sill lowest %.3f" % low)

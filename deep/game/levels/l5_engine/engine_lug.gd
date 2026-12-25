@@ -15,7 +15,9 @@ func _ready() -> void:
 	shape.shape = box
 	shape.position.y = -0.08
 	add_child(shape)
-	touch = Interactable.new()
+	var one := EngineLugTouch.new()
+	one.lug = self
+	touch = one
 	touch.verb = "Ring the chime"
 	touch.extra_reach = 0.9
 	add_child(touch)

@@ -30,14 +30,15 @@ var deaths := 0
 var _last := 100.0
 
 func play(args: PackedStringArray) -> void:
-	var opt := {from = "0", to = "99", skill = "competent", seed = "1"}
+	var opt := {from = "0", to = "99", skill = "competent", seed = "1", level = "1"}
 	for a in args:
 		var kv := a.split("=", true, 1)
 		opt[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	Settings.volatile = true
-	SaveFile.path = "user://walk_heights_%s_%s.json" % [opt.from, opt.seed]
+	SaveFile.path = "user://walk_heights_%s_%s_%s_%s.json" % [opt.from, opt.seed, opt.skill, opt.level]
 	SaveFile.erase()
 	seed(int(opt.seed))
+	Game.difficulty = int(opt.level)
 	Game.level_id = &"heights"
 	var kit := Loadout.new()
 	kit.weapons.append_array([&"spanner", &"rivet_gun"])
@@ -69,6 +70,9 @@ func play(args: PackedStringArray) -> void:
 		if i < int(opt.from):
 			if step[3]:
 				Game.set_flag(StringName(step[3]))
+			if i == 11:
+				for id: String in ["FightUnder", "FightLove"]:
+					(level.get_node("Play/" + id) as EncounterZone).load_state(true)
 			continue
 		if i == int(opt.from) and i > 0:
 			player.global_position = (STEPS[i - 1][1] as Vector3) + Vector3.UP * 0.2
@@ -105,7 +109,8 @@ func _step(step: Array, player: Player, bot: Bot, level: Level) -> void:
 			best = minf(best, left)
 			stuck = 0.0
 		stuck += delta
-		if stuck > 0.7 and fmod(stuck, 0.8) < 0.017:
+		# In the lake a jump only keeps it afloat, off the path along the bottom
+		if stuck > 0.7 and fmod(stuck, 0.8) < 0.017 and (not player.motor.water or fmod(stuck, 8.0) > 5.0):
 			bot.tap("jump")
 		if left < 1.7 and not Game.in_combat():
 			break
@@ -192,6 +197,7 @@ func _until(flag: String, limit: float) -> void:
 		await _tick()
 		t += 1.0 / 60.0
 		still += 1.0 / 60.0
+		_help_yourself()
 		if player_at().distance_to(was) > 1.0:
 			was = player_at()
 			still = 0.0
@@ -200,6 +206,15 @@ func _until(flag: String, limit: float) -> void:
 		if fmod(t, 40.0) < 0.017 and t > 1.0:
 			print("WALK     %3.0f s: player %s hp %d, hunting: %s" % [t, player_at().snapped(Vector3.ONE * 0.1), Game.level.player.health, get_tree().get_nodes_in_group(&"enemy").filter(func(e: Enemy) -> bool: return e.alive and e.is_hunting()).map(func(e: Enemy) -> String: return "%s %s hp %d" % [e.name, e.global_position.snapped(Vector3.ONE * 0.1), e.health])])
 	print("WALK   waited %.0f s for %s" % [t, flag])
+
+## The bot never goes for what lies about, as anyone short of it would: when low, let it have what is a few steps away.
+func _help_yourself() -> void:
+	if fmod(clock, 1.5) > 0.017:
+		return
+	var short := int(Game.loadout.reserve.get("rivets", 0)) < 14
+	for p: Pickup in Game.level.find_children("*", "Pickup", true, false):
+		if p.dropped and p.global_position.distance_to(player_at()) < 6.0 and (short if p.kind == "rivets" else Game.loadout.injectors < 3):
+			p.take(Game.level.player)
 
 ## A fair shot, not a perfect one: turns towards a duck, leads it, fires three times in two seconds.
 func _shoot(player: Player, bot: Bot, level: Level) -> void:

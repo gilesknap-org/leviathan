@@ -14,9 +14,9 @@ S = np.array(STAGE)
 def blanket(seed, hair, tall=1.0, tin=False):
     """Somebody sitting, wrapped up. Origin on the bench under them, facing -Z."""
     rng = np.random.default_rng(seed); m = Mesh(); k = tall
-    m.lathe("fabric_blanket" if seed % 2 else "tarp", [(0.33, -0.42), (0.36, -0.1), (0.31, 0.18), (0.26, 0.42), (0.13, 0.55), (0.0, 0.57)], (0, 0, 0.0), euler(x=-5), 18, squash=0.86, grime=0.4)
+    m.lathe("fabric_blanket" if seed % 2 else "tarp", [(0.33, -0.42), (0.36, -0.1), (0.31, 0.18 * k), (0.26, 0.42 * k), (0.13, 0.55 * k), (0.0, 0.57 * k)], (0, 0, 0.0), euler(x=-5), 18, squash=0.86, grime=0.4)
     m.tube("fabric_blanket" if seed % 2 else "tarp", [(-0.2, 0.02, -0.1), (-0.17, 0.0, -0.42), (-0.15, -0.38, -0.46)], 0.115, 10); m.tube("fabric_blanket" if seed % 2 else "tarp", [(0.2, 0.02, -0.1), (0.17, 0.0, -0.42), (0.15, -0.38, -0.46)], 0.115, 10)
-    m.lathe("leather", [(0, -0.13), (0.08, -0.10), (0.105, 0.0), (0.09, 0.09), (0, 0.135)], (0, 0.68 * k, -0.02), None, 16); m.lathe(hair, [(0.115, -0.02), (0.12, 0.05), (0.08, 0.13), (0, 0.155)], (0, 0.685 * k, 0.012), euler(x=12), 16)
+    m.lathe("leather", [(0, -0.13), (0.08, -0.10), (0.105, 0.0), (0.09, 0.09), (0, 0.135)], (0, 0.57 * k + 0.09, -0.02), None, 16); m.lathe(hair, [(0.115, -0.02), (0.12, 0.05), (0.08, 0.13), (0, 0.155)], (0, 0.57 * k + 0.095, 0.012), euler(x=12), 16)
     m.tube("leather", [(-0.14, 0.24, -0.28), (0.0, 0.25, -0.35), (0.14, 0.24, -0.28)], 0.04, 6)
     if seed % 3 == 0: m.cyl("ceramic", 0.045, 0.09, (0, 0.27, -0.36), seg=12)
     return m
