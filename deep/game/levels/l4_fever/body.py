@@ -69,6 +69,8 @@ def arrival(L):
     L.shaft(-13, 124.4, 3.6, 16, 48, top_radius=2.4, blend=2.0)
     L.shelf((-17.5, 25.0, 127.2), (-8.5, 25.0, 127.2), 4.6, 2.4)
     L.vault((0, 13, 71), (13, 9.5, 12.5), ribs=9, rib=0.8, floor=9.5)
+    # What is seen first from the ledge: across the shaft a throat runs down into the wardens' court, on a line from the eye to its far door
+    L.duct([(-12.0, 24.4, 121.8), (-8.1, 19.8, 101.8), (-4.2, 15.2, 81.8)], radius=1.9, ring=0.35)
     for x, z, a in ((-11.5, 74, 0), (11.5, 74, 0), (-9.5, 62.5, 0), (9.5, 62.5, 0)):       # niches the wardens stand in
         L.chamber((x, 11.4, z), (3.0, 3.2, 3.0), floor=9.5)
     L.duct([(0, 9.5, 60), (0, 9.5, 48), (0, 9.5, 38), (0, 9.5, 29)], radius=2.7, ring=0.4)
@@ -86,8 +88,7 @@ def gardens(L):
         L.arc((x, z), 12.9 if y0 < 18.5 else 11.6, a0, a1, y0, y1, width=w, thick=1.7)
     # Its foot is at the far side of the way in, so there is a way up on to it from the middle of the floor as well
     # (a fan of narrow slopes, each as high as the stair is where they meet)
-    for a in (221, 214, 207, 200):
-        top = -1 + (228 - a) / 114 * 11.5
+    for a, top in [(a, -1 + (228 - a) / 114 * 11.5) for a in (221, 214, 207, 200)] + [(193, 0.9), (186, -0.2)]:     # and falls away beyond
         L.shelf(ring_at((x, z), 10.5 - 1.9 * (top + 1.3), a, -1.3), ring_at((x, z), 10.9, a, top + 0.1), 2.0, 1.8)
     # Out at the top, and the slide back to the hall
     L.duct([(-52, 26, 7), (-46, 25.2, 14), (-38, 18.2, 21), (-31, 13.4, 20.6), (-26, 9.9, 19.4), (-22.5, 9.5, 18.4)], radius=2.1, ring=0.06)
@@ -103,7 +104,9 @@ def nursery(L):
     L.duct([(-20, 0, -20), (-27, -2.6, -28), (-31, -8.5, -40), (-31, -14, -51), (-30, -15, -57)], radius=2.4, ring=0.4)
     x, y, z = NERVE
     L.duct([(x, y, z + 3.0), (x, y, z + 0.6)], radius=1.9, ring=0.0, floor=1.2)
-    L.puzzle("rhythm", x, y, z, sill="../../levels/l4_fever/materials/rib")
+    L.puzzle("rhythm", x, y, z)
+    # The carving leaves a trench between this floor and the room's
+    m = solids.Mesh(); m.box("../../levels/l4_fever/materials/rib", (2.0, 0.3, 0.96), (x, y - 0.153, z + 0.72), bevel=0.004); L.mesh(m, name="Sill_rhythm")
     # From the foot of the windpipe
     L.duct([(-6, -14, -4), (-15, -14.4, -20), (-19, -14.8, -36), (-20, -15, -50), (-22, -15, -58)], radius=2.2, ring=0.3)
     # Up out of the windpipe on foot, under the hall floor
