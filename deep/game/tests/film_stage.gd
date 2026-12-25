@@ -12,6 +12,8 @@ func film(args: PackedStringArray) -> void:
 		_pretend(opt.save == "after")
 	if opt.has("quality"):
 		Settings.put(&"quality", int(opt.quality))
+	if opt.has("pad"):
+		Controls.pad_active = true
 	if opt.has("difficulty"):
 		Game.difficulty = int(opt.difficulty)
 	if opt.get("kit") == "all":

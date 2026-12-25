@@ -15,25 +15,25 @@ Change most keys and buttons in **Settings > Buttons**. Look and Pause are fixed
 | Move                    | W A S D or arrows      | Left stick                       |
 | Look                    | Mouse                  | Right stick                      |
 | Fire                    | Left button            | Right trigger                    |
-| Aim                     | Hold right button      | Click right stick, again to stop |
+| Aim                     | Hold right button      | Hold left trigger                |
 | Reload                  | R                      | X                                |
 | Use, pick up, open      | E                      | X                                |
 | Jump, climb a ledge     | Space                  | A                                |
 | Climb a ladder          | E, then W or S         | X, then left stick up or down    |
-| Slide down a ladder     | Hold Ctrl              | Hold left stick in               |
-| Sprint                  | Hold Shift             | Left bumper, while moving forward |
-| Dash                    | Q or Alt               | Left bumper, moving any other way or already sprinting |
-| Crouch                  | Hold Ctrl              | Hold left stick in               |
+| Slide down a ladder     | Hold Ctrl              | Press B, then B again to stop    |
+| Sprint                  | Hold Shift             | Click left stick                 |
+| Dash                    | Q or Alt               | Left bumper                      |
+| Crouch                  | Hold Ctrl              | Press B, then B again to stand   |
 | Slide                   | Crouch while sprinting | Crouch while sprinting           |
-| Spanner strike          | V or mouse button 4    | B                                |
+| Spanner strike          | V or mouse button 4    | Click right stick                |
 | Grapple                 | C or middle button     | Right bumper                     |
-| Throw a flare           | G                      | Left trigger                     |
+| Throw a flare           | G                      | D-pad left                       |
 | Heal with an injector   | X                      | D-pad up                         |
 | Lamp on or off          | F                      | D-pad down                       |
 | Show objective          | Tab                    | D-pad right                      |
 | Weapon wheel            | Hold Z and move mouse  | Hold Y and move right stick      |
 | Switch weapons          | Tap Z                  | Tap Y                            |
-| Next weapon             | Wheel down             | D-pad left                       |
+| Next weapon             | Wheel down             | Weapon wheel                     |
 | Previous weapon         | Wheel up               | Weapon wheel                     |
 | Choose a weapon         | 1, 2, 3, 4             | Weapon wheel                     |
 | Map                     | M                      | View                             |
@@ -44,10 +44,10 @@ Change most keys and buttons in **Settings > Buttons**. Look and Pause are fixed
 To climb a ledge, move towards it and hold Jump. On a ladder, press Jump or Use to let go. Use Sprint to climb faster. On the weapon wheel, release Z or Y to take your pick.
 You start with almost nothing. Some buttons only work once you find the right tool.
 
-**Prefer the left trigger to aim?** Choose **Settings > Buttons > Controller layout > Modern**. Then hold the left
-trigger to aim, click the left stick to sprint, press B to crouch or stand, click the right stick for the spanner,
-and press D-pad left for a flare. Use the weapon wheel to change weapons. The left bumper still dashes.
-Changing layout resets your controller buttons.
+**Used to the first Halo games?** Choose **Settings > Buttons > Controller layout > Classic Halo**. Click the right
+stick to aim and again to stop. The left trigger throws a flare, B strikes with the spanner and D-pad left selects the
+next weapon. Hold the left stick in to crouch. Press the left bumper while moving forwards to sprint. Press it again,
+or while moving in another direction, to dash. Changing layout resets your controller buttons.
 
 ## Staying alive
 

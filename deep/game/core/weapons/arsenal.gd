@@ -16,6 +16,8 @@ var current := &""
 var data: WeaponData
 var aiming := false
 var aim_amount := 0.0
+## The same a tick ago, for frames in between.
+var aim_was := 0.0
 var heat := 0.0
 var venting := 0.0
 var bloom := 0.0
@@ -138,7 +140,7 @@ func tick(delta: float) -> void:
 	_cool_heat(delta)
 	if player.controlled:
 		_read_wheel(delta)
-		if not wheel_open:
+		if not wheel_open and not player.just_back():
 			_read_buttons()
 	_aim(delta)
 	_advance_reload(delta)
@@ -234,8 +236,8 @@ func _aim(delta: float) -> void:
 	want = want and not reloading() and _busy <= 0.0 and not wheel_open
 	aiming = want
 	var time := data.aim_time if data else 0.16
+	aim_was = aim_amount
 	aim_amount = move_toward(aim_amount, 1.0 if want else 0.0, delta / time)
-	player.view.fov_scale = lerpf(1.0, data.aim_fov if data else 1.0, ease(aim_amount, -1.6))
 
 # ---- reloading ---------------------------------------------------------
 

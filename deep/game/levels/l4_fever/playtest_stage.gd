@@ -322,7 +322,7 @@ func _take_charge() -> void:
 	p.died.connect(func(hit: Hit) -> void: print("DIED   %5.0f s at %s by %s; %s; running: %s" % [clock, p.global_position.snapped(Vector3.ONE * 0.1), hit.source.name if is_instance_valid(hit.source) else hit.kind, _load(), _who()]))
 	for zone: EncounterZone in level.find_children("*", "EncounterZone", true, false):
 		zone.started.connect(func() -> void: print("       %5.0f s fight %s" % [clock, zone.name]); _supply())
-		zone.completed.connect(func() -> void: print("       %5.0f s won %s, hurt so far %d, %s" % [clock, zone.name, hurt, _load()]))
+		zone.completed.connect(func() -> void: print("       %5.0f s won %s, hurt so far %d, %s; of the last few one was idle for %.0f s, one out of sight for %.0f s" % [clock, zone.name, hurt, _load(), _worst(zone, 2), _worst(zone, 3)]))
 	bot = Walker.new()
 	bot.setup(p, StringName(options.get("skill", "competent")), int(options.get("seed", 1)) + deaths)
 	add_child(bot)
@@ -420,6 +420,31 @@ func _tick() -> void:
 	clock += 1.0 / Engine.physics_ticks_per_second
 	if options.has("lean") and p.alive:
 		_scavenge()
+	if Engine.get_physics_frames() % 15 == 0:
+		_time_the_last()
+
+## The last few of a fight, once nobody else is coming: enemy -> [seconds idle, seconds out of sight now, the longest of each]
+var _last := {}
+
+func _time_the_last() -> void:
+	for zone: EncounterZone in get_tree().get_nodes_in_group(&"encounter"):
+		if not zone.running or zone._waiting or zone._pending > 0 or zone.remaining() > 3 or zone.wave + 1 < zone._all_waves().size():
+			continue
+		for e: Enemy in zone._alive:
+			var its: Array = _last.get_or_add("%s/%s" % [zone.name, e.name], [0.0, 0.0, 0.0, 0.0])
+			its[0] = 0.0 if e.is_hunting() else its[0] + 0.25
+			its[1] = 0.0 if zone._in_play(e) else its[1] + 0.25
+			its[2] = maxf(its[2], its[0])
+			its[3] = maxf(its[3], its[1])
+			if its[1] > 0.0 and fmod(its[1], 8.0) == 0.0:
+				print("       %5.0f s %s/%s out of sight for %.0f s, %.0f m off at %s" % [clock, zone.name, e.name, its[1], e.global_position.distance_to(p.global_position), e.global_position.snapped(Vector3.ONE * 0.1)])
+
+func _worst(zone: EncounterZone, what: int) -> float:
+	var out := 0.0
+	for who: String in _last:
+		if who.begins_with(zone.name + "/"):
+			out = maxf(out, _last[who][what])
+	return out
 
 ## Every frame, whatever the test is at.
 func _watch() -> void:
