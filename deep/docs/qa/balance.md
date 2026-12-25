@@ -5,8 +5,8 @@ changed, what the numbers are now, and how far to trust them.
 
 ## Verdict
 
-- **Standard is dangerous in groups, on the kind side of the target.** Against the mixed group of five (two skitters, two
-  hosts, a spitter) the average bot wins 65% and the competent bot 80%. No change is proposed.
+- **Standard is on target in groups.** Against the mixed group of five (two skitters, two hosts, a spitter) the average
+  bot wins 50% and the competent bot 80%. No change is proposed.
 - **Two single creatures are still free.** A lone skitter costs either bot nothing, and a lone spitter 2 to 5 health. A
   lone host costs 6 to 15. Do not count one skitter or one spitter as an encounter.
 - **A lone Stalker is a fair fight and a lone Warden a hard one.** The average bot loses about one in five to the
@@ -14,20 +14,23 @@ changed, what the numbers are now, and how far to trust them.
 - **Story is kind.** No bot died there, in any mix.
 - **Nightmare is brutal, and possible for the competent bot.** Against the five it wins 75% and the average bot 5%. A lone
   Warden there beat the average bot 12 times out of 12 in the grid and 16 out of 24 in a second run.
-- **Deaths can be read.** One death in the final grid came from an attacker outside the bot's view (a spitter on
-  Nightmare). Before the changes there were two, both from spit.
+- **Nearly all deaths can be read, except some to spit.** Four deaths came from a blow outside the bot's view, all of them
+  spit: three on Standard against the five (average bot) and one on Nightmare. On Standard each was a single hit for 23 on a
+  bot that had already lost over 100 to attackers it could see. The spit is aimed at where the player stands and can be
+  heard, so I left it. If players complain, make a spitter out of view wait longer between shots.
 - **The Foreman is on target and the Brood Mother is at the kind end of it.** No change is proposed. See Bosses.
 
 ## How it was measured
 
 `run.sh balance` plays a bot against a mix in the test arena, at 60 fixed frames a second.
 
-- **Before** is `origin/revamp` at `74a5cdf`. **Now** is `qa/balance` at `b08a3fd`, with the modelled creatures, except
-  for three rows on Standard that were measured again with the final damage: the lone Stalker (1.5), the lone Warden
-  (1.45), and the Stalker with two skitters.
+- **Before** is `origin/revamp` at `74a5cdf`. **Now** comes from two versions of `qa/balance`, both with the modelled
+  creatures. On Standard, the Stalker and every fight that mixes kinds of creature were measured on staging `e65db94e`,
+  after the Stalker's soft spots shrank and hunters learnt to open doors. Everything else, all of Nightmare and Story included, is from `b08a3fd`,
+  before those two changes. So the Nightmare and Story rows with a Stalker are probably a little kind.
+- The lone Stalker was measured at its final damage, 1.45. The fight with a Stalker and two skitters was measured at 1.5.
 - Before and now differ in more than the tuning below: the real creature models brought new hitboxes, and the bot now
   aims at the weak spot on its own side. Do not read the arrows as the effect of one number.
-- Later merges from staging were not measured again.
 - The bot starts with 100 health, the rivet gun and the usual injectors. Boss fights use the boss loadout.
 - "Unseen deaths" counts deaths where the killing blow came from outside the bot's view.
 
@@ -39,7 +42,7 @@ rate.
 
 | What | Before | Now | Where |
 |---|---|---|---|
-| Lone Stalker damage, Standard | 1.75 | 1.5 | `core/tuning.gd` |
+| Lone Stalker damage, Standard | 1.75 | 1.45 | `core/tuning.gd` |
 | Lone Warden damage, Standard | 1.75 | 1.45 | `core/tuning.gd` |
 | Spitter, when the player is not looking at it | leads its shot, fires volleys | aims where the player stands, one shot | `enemies/spitter.gd` |
 | Spit in flight | silent | audible | `core/sfx.gd` |
@@ -51,15 +54,16 @@ from 29 to 25, on `revamp` itself. The general Standard damage (1.75) stays.
 ### Choosing the Stalker and Warden numbers
 
 What decides these fights is how many hits it takes to kill from full health, not the damage as such. The Warden has a
-cliff at 1.39: above it, a butt and a charge together kill. 40 fights a row, Standard, average / competent:
+cliff at 1.39: above it, a butt and a charge together kill. 40 fights a row, Standard, wins % for average / competent:
 
-| Damage | Stalker wins % | Warden wins % |
-|---|---|---|
-| 1.5 | **82 / 82** | 40 / 75 |
-| 1.45 | 90 / 98 | **55 / 70** |
-| 1.35 | not run | 78 / 85 |
+| Damage | Stalker, old soft spots | Stalker, now | Warden |
+|---|---|---|---|
+| 1.5 | 82 / 82 | 65 / 78 | 40 / 75 |
+| 1.45 | 90 / 98 | **80 / 95** | **55 / 70** |
+| 1.35 | not run | not run | 78 / 85 |
 
 Bold is what is in the game. The aim was that the average bot loses one in four to a Stalker and one in three to a Warden.
+Its result against the Warden is harder than that, and was accepted.
 
 On Nightmare I tried 1.6 for both and took it back to 2.0: the number of hits to kill did not change, so neither did
 the win rate. 1.45 did help (Stalker 60 / 88, Warden 50 / 71), but made them no harder than on Standard.
@@ -78,22 +82,22 @@ Each figure is before → now.
 | host | competent | 12 → 12 | 100 → 100 | 7 → 6 | 5 → 4 | 11 → 10 | 0.0 → 0.0 | 0 → 0 |
 | spitter | average | 12 → 12 | 100 → 100 | 5 → 5 | 3 → 3 | 6 → 6 | 0.0 → 0.0 | 0 → 0 |
 | spitter | competent | 12 → 12 | 100 → 100 | 6 → 2 | 4 → 4 | 10 → 10 | 0.0 → 0.0 | 0 → 0 |
-| stalker | average | 12 → 40 | 75 → 82 | 93 → 60 | 17 → 16 | 26 → 24 | 0.7 → 0.2 | 0 → 0 |
-| stalker | competent | 12 → 40 | 100 → 82 | 28 → 36 | 13 → 12 | 25 → 23 | 0.2 → 0.0 | 0 → 0 |
+| stalker | average | 12 → 40 | 75 → 80 | 93 → 88 | 17 → 19 | 26 → 29 | 0.7 → 0.6 | 0 → 0 |
+| stalker | competent | 12 → 40 | 100 → 95 | 28 → 36 | 13 → 14 | 25 → 28 | 0.2 → 0.2 | 0 → 0 |
 | warden | average | 12 → 40 | 25 → 55 | 142 → 105 | 32 → 34 | 27 → 31 | 0.8 → 0.7 | 0 → 0 |
 | warden | competent | 12 → 40 | 67 → 70 | 113 → 81 | 48 → 35 | 48 → 35 | 0.9 → 0.6 | 0 → 0 |
 | skitter ×3 | average | 20 → 20 | 100 → 100 | 9 → 8 | 7 → 7 | 9 → 9 | 0.0 → 0.0 | 0 → 0 |
 | skitter ×3 | competent | 20 → 20 | 100 → 100 | 3 → 0 | 6 → 6 | 10 → 10 | 0.0 → 0.0 | 0 → 0 |
 | host ×2 | average | 20 → 20 | 80 → 100 | 72 → 47 | 8 → 10 | 13 → 15 | 0.6 → 0.3 | 0 → 0 |
 | host ×2 | competent | 20 → 20 | 100 → 100 | 24 → 11 | 7 → 8 | 13 → 15 | 0.1 → 0.1 | 0 → 0 |
-| spitter ×2, host | average | 20 → 20 | 100 → 100 | 57 → 63 | 12 → 13 | 19 → 21 | 0.5 → 0.6 | 0 → 0 |
-| spitter ×2, host | competent | 20 → 20 | 95 → 100 | 44 → 28 | 11 → 12 | 24 → 26 | 0.3 → 0.1 | 1 → 0 |
-| stalker, skitter ×2 | average | 20 → 20 | 65 → 65 | 105 → 77 | 16 → 16 | 22 → 22 | 0.8 → 0.4 | 0 → 0 |
-| stalker, skitter ×2 | competent | 20 → 20 | 90 → 85 | 76 → 52 | 15 → 15 | 25 → 27 | 0.8 → 0.1 | 0 → 0 |
-| skitter ×3, host ×2 | average | 20 → 20 | 55 → 80 | 112 → 95 | 12 → 16 | 15 → 19 | 0.9 → 0.8 | 0 → 0 |
-| skitter ×3, host ×2 | competent | 20 → 20 | 100 → 100 | 49 → 46 | 12 → 16 | 15 → 22 | 0.5 → 0.3 | 0 → 0 |
-| skitter ×2, host ×2, spitter | average | 20 → 20 | 55 → 65 | 119 → 108 | 13 → 15 | 14 → 19 | 1.0 → 0.8 | 0 → 0 |
-| skitter ×2, host ×2, spitter | competent | 20 → 20 | 90 → 80 | 54 → 77 | 15 → 16 | 26 → 25 | 0.4 → 0.6 | 0 → 0 |
+| spitter ×2, host | average | 20 → 20 | 100 → 100 | 57 → 48 | 12 → 11 | 19 → 17 | 0.5 → 0.4 | 0 → 0 |
+| spitter ×2, host | competent | 20 → 20 | 95 → 100 | 44 → 19 | 11 → 9 | 24 → 18 | 0.3 → 0.1 | 1 → 0 |
+| stalker, skitter ×2 | average | 20 → 20 | 65 → 60 | 105 → 105 | 16 → 20 | 22 → 27 | 0.8 → 0.7 | 0 → 0 |
+| stalker, skitter ×2 | competent | 20 → 20 | 90 → 80 | 76 → 52 | 15 → 16 | 25 → 29 | 0.8 → 0.2 | 0 → 0 |
+| skitter ×3, host ×2 | average | 20 → 20 | 55 → 65 | 112 → 107 | 12 → 16 | 15 → 18 | 0.9 → 0.8 | 0 → 0 |
+| skitter ×3, host ×2 | competent | 20 → 20 | 100 → 100 | 49 → 74 | 12 → 14 | 15 → 20 | 0.5 → 0.7 | 0 → 0 |
+| skitter ×2, host ×2, spitter | average | 20 → 20 | 55 → 50 | 119 → 121 | 13 → 15 | 14 → 18 | 1.0 → 0.9 | 0 → 3 |
+| skitter ×2, host ×2, spitter | competent | 20 → 20 | 90 → 80 | 54 → 75 | 15 → 15 | 26 → 23 | 0.4 → 0.6 | 0 → 0 |
 
 ### Nightmare
 
@@ -162,22 +166,22 @@ is why skitters turn up in fights that did not start with one.
 | Standard | host | competent | host heavy 4, host light 3 | – | host 2.6, skitter 1.0 |
 | Standard | spitter | average | spitter spit 4, pool 1 | – | spitter 1.4 |
 | Standard | spitter | competent | spitter spit 2 | – | spitter 2.0 |
-| Standard | stalker | average | stalker heavy 52, stalker light 8 | stalker heavy 7 | stalker 15.5 |
-| Standard | stalker | competent | stalker heavy 36, stalker light 1 | stalker heavy 7 | stalker 11.6 |
+| Standard | stalker | average | stalker heavy 78, stalker light 10 | stalker heavy 8 | stalker 18.2 |
+| Standard | stalker | competent | stalker heavy 36 | stalker heavy 2 | stalker 12.5 |
 | Standard | warden | average | warden heavy 84, warden charge 14, blast 5, warden light 2 | warden heavy 10, warden charge 6, blast 2 | warden 33.6 |
 | Standard | warden | competent | warden heavy 47, warden charge 30, warden light 4 | warden charge 6, warden heavy 5, warden light 1 | warden 33.1 |
 | Standard | skitter ×3 | average | skitter leap 8 | – | skitter 1.0 |
 | Standard | skitter ×3 | competent | none | – | skitter 0.7 |
 | Standard | host ×2 | average | host heavy 37, host light 8, skitter leap 1, skitter light 1 | – | host 4.5, skitter 1.4 |
 | Standard | host ×2 | competent | host heavy 11 | – | host 3.1, skitter 1.0 |
-| Standard | spitter ×2, host | average | host heavy 35, spitter spit 14, pool 6, host light 5 | – | host 3.0, spitter 1.4, skitter 0.7 |
-| Standard | spitter ×2, host | competent | host heavy 13, spitter spit 9, pool 4, spitter light 1 | – | host 1.6, spitter 3.8, skitter 3.0 |
-| Standard | stalker, skitter ×2 | average | stalker heavy 48, skitter leap 15, stalker light 14 | stalker heavy 7 | skitter 0.8, stalker 17.2 |
-| Standard | stalker, skitter ×2 | competent | stalker heavy 46, skitter leap 6 | stalker heavy 3 | skitter 0.4, stalker 14.2 |
-| Standard | skitter ×3, host ×2 | average | host heavy 37, host light 31, skitter leap 24, skitter light 2 | host heavy 3, skitter leap 1 | host 6.1, skitter 1.5 |
-| Standard | skitter ×3, host ×2 | competent | host heavy 35, skitter leap 6, host light 5, skitter light 1 | – | host 3.9, skitter 0.7 |
-| Standard | skitter ×2, host ×2, spitter | average | host heavy 57, host light 20, skitter leap 17, spitter spit 7 | host heavy 4, host light 1, pool 1, skitter leap 1 | host 6.7, skitter 1.0, spitter 1.3 |
-| Standard | skitter ×2, host ×2, spitter | competent | host heavy 48, spitter spit 13, host light 6, skitter leap 6 | skitter leap 1, host heavy 1, spitter spit 1, host light 1 | host 5.0, skitter 0.9, spitter 3.1 |
+| Standard | spitter ×2, host | average | host heavy 20, spitter spit 15, host light 8, pool 6 | – | host 3.3, spitter 1.1 |
+| Standard | spitter ×2, host | competent | spitter spit 9, pool 5, host heavy 4 | – | host 2.1, skitter 1.4, spitter 1.1 |
+| Standard | stalker, skitter ×2 | average | stalker heavy 74, stalker light 21, skitter leap 10 | stalker heavy 6, stalker light 1, skitter leap 1 | skitter 1.3, stalker 21.4 |
+| Standard | stalker, skitter ×2 | competent | stalker heavy 33, stalker light 10, skitter leap 6, skitter light 2 | stalker heavy 3, stalker light 1 | skitter 0.3, stalker 16.9 |
+| Standard | skitter ×3, host ×2 | average | host heavy 52, host light 35, skitter leap 18, skitter light 2 | host heavy 4, host light 3 | skitter 0.8, host 6.0 |
+| Standard | skitter ×3, host ×2 | competent | host heavy 57, host light 9, skitter leap 7, skitter light 1 | – | host 4.6, skitter 1.0 |
+| Standard | skitter ×2, host ×2, spitter | average | host heavy 54, host light 30, skitter leap 21, spitter spit 13 | host light 3, host heavy 3, spitter spit 3, skitter leap 1 | skitter 1.2, host 5.4, spitter 2.8 |
+| Standard | skitter ×2, host ×2, spitter | competent | host heavy 42, host light 12, spitter spit 11, pool 6 | host light 2, host heavy 1, pool 1 | host 5.4, skitter 1.1, spitter 1.4 |
 | Nightmare | skitter | average | none | – | skitter 2.0 |
 | Nightmare | skitter | competent | none | – | skitter 1.5 |
 | Nightmare | host | average | host heavy 8, host light 3 | – | host 3.6, skitter 0.9 |

@@ -97,6 +97,12 @@ def station(L):
     fallen = lambda p, c: ~((np.hypot(c[:, 0] - 28, c[:, 2] + 18) < 1.8) & (c[:, 1] > 18.4)) & ~((p == "steel") & (np.hypot(c[:, 0] - 28, c[:, 2] + 18) < 17) & (c[:, 1] > 19) & (np.hypot(c[:, 0] - 34, c[:, 2] - 19) > 9) & (np.hypot(c[:, 0] - 41, c[:, 2] + 4) > 8.5))
     surveyed(L, "station", fallen)
     surveyed(L, "jetty")
+    # Two holes in the planking, on the way to the winch, and what Dobbs laid across them
+    m = solids.Mesh()
+    for x in (96.9, 101.0):
+        for i in range(4): m.box("wood", (3.0, 0.05, 0.36), (x + 0.12 * (i % 2), 3.15, 16.85 + 0.38 * i), 2 * (i % 3 - 1), bevel=0.008)
+        L.slope((x - 1.45, 3.17, 17.42), (x + 1.5, 3.17, 17.42), 1.5, 0.12, surface="wood")
+    L.mesh(m, solid=False, name="Planks", far=120); L.mark("winch", 103.2, 3.12, 16.6)
     # Stub of the aerial, bent
     m = solids.Mesh(); y = 18.5
     for sx, sz in ((-.5, -.5), (.5, -.5), (.5, .5), (-.5, .5)):
@@ -116,9 +122,9 @@ def lighthouse(L):
     lantern = lambda p, c: (np.hypot(c[:, 0] - x, c[:, 2] - z) < 2.2) & (c[:, 1] > GALLERY - 0.02)
     rail = lambda p, c: (np.hypot(c[:, 0] - x, c[:, 2] - z) < 3.4) & (c[:, 1] > GALLERY - 0.02) & ~lantern(p, c)
     surveyed(L, "lighthouse", lambda p, c: ~lantern(p, c) & ~rail(p, c))
-    surveyed(L, "lighthouse", lantern, label="Lantern")
+    surveyed(L, "lighthouse", lantern, label="Lantern", solid=False)
     # Gallery: Halden Deep widened it for the instruments, in steel, and got the paint wrong
-    L.deck(x - 4.9, z - 4.9, x + 4.9, z + 4.9, GALLERY, grate=False)
+    L.deck(x - 4.9, z - 4.9, x + 4.9, z + 4.9, GALLERY - 0.05, grate=False)     # the lamp room lays its own boards on this
     m = solids.Mesh()
     for i in range(8):
         if i == 3: continue     # the stair comes up through here
@@ -145,17 +151,21 @@ def lighthouse(L):
     zl = z + 3.28; wedge = [np.array([x + r * math.cos(a), y1, z + r * math.sin(a)]) for a in (a1, a1 - math.radians(13)) for r in (R - wide / 2, R + wide / 2)]
     L.slope((wedge[0] + wedge[1]) / 2, (wedge[2] + wedge[3]) / 2, wide + 0.06, 0.16)
     for t in np.linspace(0, 1, 5): m.beam("steel_galv", wedge[0] + (wedge[2] - wedge[0]) * t - (0, 0.026, 0), wedge[1] + (wedge[3] - wedge[1]) * t - (0, 0.026, 0), (0.36, 0.04))
-    L.deck(x - 5.7, zl, x - 2.3, z + 6.7, y1, grate=True)
-    L._rail(m, [spot(1, R + wide / 2), (x - 5.7, y1, zl), (x - 5.7, y1, z + 6.7), (x - 2.35, y1, z + 6.7)], rail="paint_red")
-    L._rail(m, [spot(t, R - wide / 2) for t in np.linspace(0.03, 1, 26)] + [(x - 2.3, y1, zl), (x - 2.3, y1, z + 5.0)], rail="paint_red")
-    L.stairs((x - 2.4, y1, z + 5.85), (x + 1.2 - 0.6, GALLERY, z + 5.85), 1.3, rails="both", material="steel_galv")
-    L.deck(x - 0.75 + 1.2, z + 4.9, x + 3.4, z + 6.6, GALLERY, grate=True)
-    L._rail(m, [(x + 0.5, GALLERY, z + 6.6), (x + 3.4, GALLERY, z + 6.6), (x + 3.4, GALLERY, z + 4.9)], rail="paint_red")
-    for a, b in (((x - 5.5, y1 - 0.2, z + 6.5), (x - 1.6, y + 7.5, z + 2.0)), ((x - 2.5, y1 - 0.2, z + 6.5), (x - 0.8, y + 7.5, z + 2.4)), ((x + 3.2, GALLERY - 0.2, z + 6.4), (x + 0.9, y + 11.0, z + 2.2)), ((x + 0.7, GALLERY - 0.2, z + 6.4), (x + 0.2, y + 11.0, z + 2.2))):
+    # The flight stands clear of the lamp room's door (x - 1 to x + 1), with a landing the whole width of it between
+    L.deck(x - 5.7, zl, x - 2.3, z + 8.2, y1, grate=True)
+    L._rail(m, [spot(1, R + wide / 2), (x - 5.7, y1, zl), (x - 5.7, y1, z + 8.2), (x - 2.35, y1, z + 8.2)], rail="paint_red")
+    L._rail(m, [spot(t, R - wide / 2) for t in np.linspace(0.03, 1, 26)] + [(x - 2.3, y1, zl), (x - 2.3, y1, z + 6.6)], rail="paint_red")
+    L.stairs((x - 2.4, y1, z + 7.45), (x + 0.6, GALLERY, z + 7.45), 1.3, rails="both", material="steel_galv")
+    L.deck(x - 1.5, z + 4.9, x + 3.4, z + 6.7, GALLERY, grate=True); L.deck(x + 0.45, z + 6.7, x + 3.4, z + 8.2, GALLERY, grate=True)
+    L._rail(m, [(x - 1.5, GALLERY, z + 4.9), (x - 1.5, GALLERY, z + 6.7), (x + 0.5, GALLERY, z + 6.7)], rail="paint_red")
+    L._rail(m, [(x + 0.6, GALLERY, z + 8.2), (x + 3.4, GALLERY, z + 8.2), (x + 3.4, GALLERY, z + 4.9)], rail="paint_red")
+    for a, b in (((x - 5.5, y1 - 0.2, z + 8.0), (x - 1.6, y + 7.0, z + 2.0)), ((x - 2.5, y1 - 0.2, z + 8.0), (x - 0.8, y + 7.0, z + 2.4)), ((x + 3.2, GALLERY - 0.2, z + 8.0), (x + 0.9, y + 10.0, z + 2.2)), ((x + 0.7, GALLERY - 0.2, z + 8.0), (x + 0.2, y + 10.0, z + 2.2))):
         m.beam("steel_dark", a, b, (0.12, 0.12))
     c = GALLERY; e = 4.86
-    L._rail(m, [(x + 3.4, c, z + e), (x + e, c, z + e), (x + e, c, z - e), (x - e, c, z - e), (x - e, c, z + e), (x + 0.5, c, z + e)], rail="paint_red")
+    L._rail(m, [(x + 3.4, c, z + e), (x + e, c, z + e), (x + e, c, z - e), (x - e, c, z - e), (x - e, c, z + e), (x - 1.5, c, z + e)], rail="paint_red")
     L.mesh(m, solid=False, name="IronStair")
+    # A sill over the gap between the landing and the lamp room's floor
+    m = solids.Mesh(); m.box("steel_galv", (2.3, 0.05, 0.5), (x, GALLERY - 0.018, z + 4.88), bevel=0.006, wear=0.6); L.mesh(m, solid=True, name="LampSill")
     L.mark("stair", x + 2.2, y0, z + 5.4)
 
 
@@ -191,6 +201,8 @@ def ring(L):
         a = math.radians(-90 + 360 / 7 * i); h = (3.6, 1.7, 2.5, 1.4, 2.9, 2.0, 2.3)[i]; px, pz = x + 6.3 * math.cos(a), z + 6.3 * math.sin(a)
         standing(m, px, L.land.at(px, pz), pz, h, 1.1 + 0.1 * h, 0.55, 90 - math.degrees(a), ((-3, 2), (2, -4), (1, 1), (6, 3), (-2, -2), (0, 5), (3, 0))[i], 31 + i)
     L.mesh(m, name="stone_Ring", group="own_ring")
+    # The way in is level: a flat stone where the ground was cut back for the ring
+    y = L.land.at(x + 8, z); m = solids.Mesh(); m.box("rock_prop", (1.2, 0.3, 2.3), (x + 8.72, y - 0.142, z), 1.5, bevel=0.04, grime=0.4); L.mesh(m, name="stone_Sill")
 
 
 def rig(L):
@@ -221,6 +233,9 @@ def beach_steps(L):
     for x in (bx + 0.1, cx - 0.1):
         for s in (-1.0, 1.0): m.box("wood", (0.14, 1.4, 0.14), (x, by - 0.75, z + s))
     L.mesh(m, solid=False, name="StepRails"); L.mark("steps top", ax - 1.2, ay, z)
+    # Nothing scattered may lie where the flights begin and end
+    for i, (x, y) in enumerate(((ax - 0.2, ay), (dx + 0.9, dy))):
+        for s in (-0.7, 0.7): L.mark(f"steps end {i} {s}", x, y, z + s)
 
 
 def service_stair(L):

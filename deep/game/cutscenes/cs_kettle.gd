@@ -17,6 +17,7 @@ var _door: KettleDoor
 var _olwen: Survivor
 var _kit: Survivor
 var _lamb: Survivor
+var _lamb_does := "work"
 var _ladle: Node3D
 var _form: LongForm
 var _shade: Pendant
@@ -31,12 +32,12 @@ func _direct() -> void:
 	_olwen = People.find(get_tree(), &"olwen")
 	_kit = People.find(get_tree(), &"kit")
 	_lamb = People.find(get_tree(), &"lamb")
-	if not _door._panel.get_parent():	# KettleDoor builds its leaf and forgets to hang it
-		_door.add_child(_door._panel)
 	_door.load_state(false)
 	_door._glow.hide()	# it stands behind whoever looks out, and burns their ears white
 	lamp(Vector3(3.2, 1.72, 11.0), Color("ffd2a0"), 0.8, 1.6)
 	lamp(Vector3(3.5, 1.95, 9.75), Color("ffc890"), 0.55, 2.2)
+	lamp(Vector3(11.2, 1.85, 5.7), Color("ffc890"), 0.5, 2.6)
+	lamp(Vector3(6.3, 1.75, 7.2), Color("ffc890"), 0.6, 2.6)
 	Game.level._power()	# the lights the room will have when it is yours
 	_ladle = _make_ladle()
 	_ladle.position = Vector3(DOOR.x + 0.13, HATCH - 0.035, DOOR.z - 0.78)
@@ -44,6 +45,8 @@ func _direct() -> void:
 	add_child(_form)
 	_form.position = Vector3(7.86, 0, 8.02)
 	_lamb.position.y = _lamb.home.y - 1.06
+	_lamb_does = _lamb.pastime
+	_lamb.pastime = "listen"
 	_olwen.pastime = "idle"
 	_stand(_olwen, Vector3(DOOR.x - 0.04, 0.09, DOOR.z - 0.27))
 	_olwen._gesture = 1000.0	# no arms through the steel
@@ -83,6 +86,7 @@ func _direct() -> void:
 		_kit.wave())
 	# Welfare. Nobody is there; then he is.
 	var desk := kit + 3.05
+	act(desk, _look_here.bind(Vector3(6.2, 0, 6.0), _lamb, 0.0))
 	shot(desk, Vector3(6.35, 1.42, 6.2), Vector3(7.3, 1.12, 8.8), {to = Vector3(6.6, 1.42, 6.55), look_to = _lamb.home + Vector3(0, 1.3, 0), fov = 38.0})
 	for i in 2:
 		act(desk + 0.35 + i * 0.5, func() -> void: HouseSound.play(&"desk_bell", Game.level.find_child("DeskBell", true, false)))
@@ -90,6 +94,7 @@ func _direct() -> void:
 	shot(on(&"ket_05", -0.1), Vector3(6.95, 1.42, 7.0), _lamb.home + Vector3(0, 1.4, 0), {to = Vector3(7.0, 1.42, 7.1), fov = 30.0, focus = 1.9})
 	# The long one.
 	shot(on(&"ket_06", 0.5), Vector3(7.7, 0.3, 4.62), Vector3(7.62, 0.72, 8.3), {to = Vector3(7.74, 0.24, 4.5), look_to = Vector3(7.7, 0.42, 7.4), fov = 50.0})
+	act(on(&"ket_06", 0.5), _look_here.bind(Vector3(EYES.x, 0, EYES.z), _lamb, 0.0))
 	act(on(&"ket_06", 0.75), _form.unroll.bind(2.9))
 	sound(on(&"ket_06", 0.75), &"pickup", Vector3(7.86, 0.8, 7.7), -8.0)
 	# And tea.
@@ -104,6 +109,7 @@ func _settle() -> void:
 	_door._glow.light_energy = 0.0
 	_door._glow.show()
 	_olwen.pastime = "work"
+	_lamb.pastime = _lamb_does
 	for who: Survivor in [_olwen, _kit, _lamb]:
 		if who.startled:
 			who.calm()
@@ -130,11 +136,11 @@ func _stand(who: Survivor, at: Vector3) -> void:
 	who._turned = 0.0
 
 ## They look at the player, wherever the camera is; so the player stands where the camera is.
-func _look_here(at: Vector3) -> void:
+func _look_here(at: Vector3, who := _olwen, facing := PI) -> void:
 	for p: Player in get_tree().get_nodes_in_group(&"player"):
-		p.place(Transform3D(Basis(Vector3.UP, PI), at))	# back turned: their lamp would bleach a face
-	_olwen._glancing = true
-	_olwen._glance = 12.0
+		p.place(Transform3D(Basis(Vector3.UP, facing), at))	# back turned: their lamp would bleach a face
+	who._glancing = true
+	who._glance = 12.0
 
 func _poke(to: float, time: float) -> void:
 	_ladle.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(_ladle, "position:z", to, time)

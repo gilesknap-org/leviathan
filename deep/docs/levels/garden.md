@@ -12,7 +12,7 @@ Weapons stay lowered; the only fight is short, at the end, defending the place w
 
 # Design
 
-**State: first walkable version.** Built and planted from entrance to thin wall. What is still a stand-in is listed under *Stand-ins*.
+**State: complete.** Built, planted and lived in from entrance to thin wall; nothing in it is a stand-in. What has not been tried is under *Not tested*.
 
 ## Map
 
@@ -67,7 +67,9 @@ Notes run out as bright rings through ground and plants. Cuts are scorched and r
   nothing to lose.
 - **Water** (`garden_mending.gd`). Two cushions; both must be down at once to fill the bulb over the cut. Stand on one and Biscuit goes and sits on the other. Alone it works too: a cushion takes nine seconds
   to come up. Two players take one each.
-- **Song.** The puzzle `duet`, made elsewhere.
+- **Song.** The puzzle `duet` (`game/puzzles/duet`), a room of its own behind the west duct. Its flag heals the third cut.
+
+Each healed cut saves the game at the last checkpoint, and how the two flowers stand is saved with the level: nothing has to be mended twice.
 
 ## Who lives here
 
@@ -75,22 +77,32 @@ Notes run out as bright rings through ground and plants. Cuts are scorched and r
 
 - The **strider**: `deep/tools/creatures_garden/strider.py` (Blender, 45 000 triangles, one 2k set) and `garden_strider.gd`. It looks round at whoever climbs on, looks back now and then on the way, and leans its
   neck aside at the far shelf. Biscuit rides too.
-- **Lantern-snails** (12), one of which brings the pebble in `cs_garden`. **Ribbon fish** in six shoals, moved by their shader. **Shy flowers** (about 45) that shut when touched or hurried past, and stay open for
+- **Lantern-snails** (12). **Ribbon fish** in six shoals, moved by their shader. **Shy flowers** (about 45) that shut when touched or hurried past, and stay open for
   whoever walks softly. **Wardens at grass** (3) with young that run up to look.
-- Biscuit follows from the start, points at the cuts and sniffs at what sings.
+- Whoever is out of sight sleeps: `GardenLife` stops drawing and moving an animal beyond its distance, or behind one of the three walls between the glades.
+- The pebble in `cs_garden` is brought by one of the wardens' young; that belongs to the scene, not to the level.
+- Biscuit follows from the start (the level brings it, whatever happened before), points at the cuts and sniffs at what sings.
 - `lift.gdshader` lies over every baked animal here: without it they stand black among plants that glow.
-
-## Stand-ins (to be replaced)
-
-- Cut of song: until `duet` lands, its door leads to the usual grey room with a switch.
 
 ## Tests
 
-`run.sh headless --fixed-fps 60 --script res://levels/garden/playtest.gd -- walk` goes from the start to the exit with real key presses (walking, turning the flowers, standing on a cushion, stepping on to the
-strider, the last fight, the thin wall); `walk from=6` starts at a later step. The player is invulnerable, and the puzzle `duet` is granted at its door. `-- falls` drops the player off every open edge and into
-both pools, and wants them unhurt, standing, and with a way back on foot. Run the two apart: finishing the level pauses the game.
+All with `run.sh headless --fixed-fps 60 --script res://levels/garden/playtest.gd -- <words>`, one at a time.
 
-Last run: 24 of 24 marks reached by `check`, the walk takes about three minutes with no help by hand (66 s of it the ride), no faulty fall.
+- `walk`: from the start to the exit with real key presses: turning the flowers, standing on a cushion, playing the duet's flowers on its own floor and walking out again, stepping on to the strider, the last
+  fight, the thin wall. The player is invulnerable. `from=6` starts at a later step, `to=4` stops after one.
+- `walk reload=1`: the same, but at every checkpoint the level is thrown away and opened from the save file, and what matters must be as it was: cuts, dishes, ring, strider's end, duet, fight, objective, the
+  player on the mark and Biscuit beside them.
+- `walk alone=1 from=4 to=4`: the water with no Biscuit in the level.
+- `falls`: off every open edge and into both pools; unhurt, standing, and with a way back on foot.
+- `fights skill=average|competent runs=20`: the last fight with a player who can die, from the last checkpoint. `waves=a;b` and `left=2` try another mix without a build.
+
+- `test/sill.gd`: feels the floor across a puzzle room's threshold for a gap. The duet's was 28 cm deep; the stone `DuetSill` bridges it.
+
+`run.sh render --script res://levels/garden/test/cost.gd -- <level>` looks four ways from places all over a level's walkable ground and prints the dearest: draw calls, triangles, lights.
+
+Last run: 24 of 24 marks reached by `check`; the walk takes just under five minutes of play with no help by hand, 66 s of it the ride and 49 s the duet; all seven checkpoints load; no faulty fall;
+no step at the duet's door (`test/sill.gd`).
+
 
 ## Words for the copy editor
 
@@ -114,7 +126,12 @@ The note:
 >
 > Olwen
 
+## Not tested
+
+Two players; sound and music by ear; frame times on a real card.
+
 ## Asked of others
 
-- **Director:** an entry for `garden` in `Game.LEVELS` between the Fever and the Engine; without one `finish()` leads to the credits.
 - **Core:** a proper way to rest the hands (`arsenal.rest(on)`). The level script now holds them down through private fields of `Arsenal`.
+- **Core:** `WaterVolume._on_leave` loops over group `water` with a typed variable, but `build_level.gd` puts water *meshes* in that group too: leaving any pool raises an error and `player_left` is never sent.
+  The Garden takes its meshes out of the group when it opens; other levels with water still have it.

@@ -52,7 +52,7 @@ def lights(L):
     L.light("fill", 36, 21.5, 13, reach=16, energy=1.4, color=COLD)
     L.light("desk", 36.4, 18.82, 38.8, yaw=30); L.light("caged", 34, 21.2, 34, reach=9, energy=4.2, color="ffc98a", shadow="on"); L.light("caged", 49.5, 21.6, 29.5, reach=7, energy=3.0, color="ffc98a")
     # Control deck: the only calm, warm-white room
-    L.light("caged", 38.0, 23.0, -9.8, reach=10, energy=4.2, color=WHITE); L.light("caged", 38.0, 23.0, -18, reach=10, energy=4.2, color=WHITE); L.light("screen", 42.0, 21.4, -14.0, yaw=-90, reach=5, energy=1.4)
+    L.light("caged", 38.0, 23.0, -9.8, reach=10, energy=4.2, color=WHITE); L.light("caged", 38.0, 23.0, -18, reach=10, energy=4.2, color=WHITE); L.light("screen", 42.0, 21.4, -14.0, yaw=-90, reach=5, energy=0.35)
     for phi, y in ((131, 20.6), (146, 14.6), (158, 9.6)): q = at(phi, 38.8, y); L.light("caged", *p3(q), reach=12, energy=4.4, color=WHITE)
     # Vein to the crown, crown
     for p in ((46, 23.4, -27), (36, 31.5, -39.5), (24, 38.6, -43)): L.light("bio", *p, reach=9, energy=2.0, color=TEAL)

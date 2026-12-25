@@ -3,6 +3,7 @@ extends SceneTree
 #   from=0 to=99     steps of walk_stage.gd to play (the ones before `from` are granted)
 #   calm=1           the player cannot be hurt: tests the route, not the fights
 #   falls=1          no walk: put the player over every deep drop instead (falls.gd)
+#   rooms=1          no walk: the real puzzle rooms, their doorways and the thaw (rooms.gd)
 #   siege=1          no walk: an enemy lost in the rock comes back to the pump hall (siege.gd)
 #   wedge=1          no walk: why the walker stops at a place (wedge.gd)
 #   skill=average    or competent       seed=1
@@ -14,7 +15,7 @@ func _run() -> void:
 	await process_frame
 	var args := OS.get_cmdline_user_args()
 	var which := "walk_stage"
-	for other: String in ["falls", "wedge", "siege"]:
+	for other: String in ["falls", "wedge", "siege", "rooms"]:
 		if other + "=1" in args:
 			which = other
 	var stage: Node = load("res://levels/l1_station/test/%s.gd" % which).new()
