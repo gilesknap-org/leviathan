@@ -135,14 +135,15 @@ def waistband(fit, legs, top, z, wide=.036, gap=.005):
     return belt(fit, both, z, wide, gap)
 
 
-def patch(fit, src, solid, at, w, tall_, gap=.0045, n=7, sag=.0, drop=UP, bones=('chest', 'spine', 'shoulder')):
+def patch(fit, src, solid, at, w, tall_, gap=.0045, n=7, sag=.0, drop=UP, round_=0.0, bones=('chest', 'spine', 'shoulder')):
     """A patch pocket: a small sheet laid on the cloth about the point `at`."""
     j = solid.near(np.array([at], float))[0]
     N = unit(solid.n[j] * [1, 1, .2])
     x = unit(np.cross(N, drop))
     y = np.cross(x, N)
     u, t = np.linspace(-1, 1, n), np.linspace(1, -1, n)
-    G = solid.v[j] + (x * (u[None, :, None] * w / 2)) + (y * (t[:, None, None] * tall_ / 2))
+    U_, T_ = u[None] * np.sqrt(1 - round_ * t[:, None] ** 2), t[:, None] * np.sqrt(1 - round_ * u[None] ** 2)      # round_ takes the corners off
+    G = solid.v[j] + x * (U_ * w / 2)[..., None] + y * (T_ * tall_ / 2)[..., None]
     G = G.reshape(-1, 3) + N * .01
     for _ in range(2):
         k = solid.near(G)

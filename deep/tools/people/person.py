@@ -11,6 +11,7 @@ from build import log
 import flesh
 import hair
 import dress
+import diver
 import outfits
 import props
 import standins
@@ -153,6 +154,21 @@ def anselm(m):
     dressed(m, 1.22, props.knitting, dirt=.15)
 
 
+def suited(m):
+    """The divers: a suit from diver.py, no face, and a bone in the lens of the helmet lamp."""
+    d = getattr(diver, m.name)(Fit(m))
+    at, f = m.diver['lamp']
+    m.add_bone('lamp', 'head', at, at + f * .05)
+    for q in d.values():
+        for k in ('W', 'hW'):
+            if k in q:
+                q[k] = np.pad(q[k], ((0, 0), (0, len(m.names) - q[k].shape[1])))
+    diver.dress_up(m, d, m.name == 'moss')
+
+
+marlow = moss = suited
+
+
 INFO = dict(olwen=dict(ladle_bone='ladle', habit_clip='work'), dobbs=dict(habit_clip='habit'), kit=dict(habit_clip='habit'), lamb=dict(habit_clip='habit', hidden=['lamb_stamp']), anselm=dict(habit_clip='habit'))
 
 if __name__ == '__main__':
@@ -160,10 +176,10 @@ if __name__ == '__main__':
     BUST = 'bust' in args
     who, opt = args[0], dict(a.split('=', 1) for a in args[1:] if '=' in a)
     alive = {'alive': True} if 'alive' in args else {}
-    X = getattr(heads, who, None) and getattr(heads, who)(2, **alive) or getattr(standins, who)(2)
+    X = getattr(heads, who, None) and getattr(heads, who)(2, **alive) or getattr(standins, who, standins.kit)(2)
     m = Human(who + ('_alive' if alive else ''), CAST[who], X)
     size = int(opt.get('size', 2048))
-    m.sizes = {0: size, 1: size, 2: size // 2, 3: 2048}
+    m.sizes = {0: size, 1: size, 2: size // 2 if who not in ('marlow', 'moss') else 256, 3: 2048}
     globals()[who](m, **alive)
     assert abs(m.stature - TALL[who]) < .003, (who, m.stature)
     m.make(args, None)
@@ -173,9 +189,13 @@ if __name__ == '__main__':
     if 'noanim' not in args and not BUST:
         import people_anim
         import cast_anim
-        act = getattr(people_anim, who, None) or getattr(cast_anim, who, None)
+        import diver_anim
+        act = getattr(people_anim, who, None) or getattr(cast_anim, who, None) or getattr(diver_anim, who, None)
         clips = act(m, opt['only'].split(',') if 'only' in opt else None) if act else {}
     r = lambda p: [round(float(p[0]), 3), round(float(p[2]), 3), round(float(-p[1]), 3)]                     # as Godot sees it
+    if who in ('marlow', 'moss'):
+        export(m, dict(diver.about(m, r), **clips))
+        sys.exit()
     export(m, dict(height=round(m.stature, 2), radius=.28, head_bone='head', head_objects=[f'{who}_{x}' for x in ('head', 'hair', 'beard', 'glasses', 'headgear') if x in m.objs], jaw_shape='mouth_open', eye_bones=['eye_r', 'eye_l'], eye_height=round(float(m.eye['r'][0][2]), 3), hand_bones=['prop_r', 'prop_l'],
                    mouth=r(m.to_head((0, 30, -69))), skin_material=f'{m.name}_2', hair_material=f'{m.name}_4',
                    notes='Set the blend shape mouth_open (0-1) from the voice in the mixer_applied signal of the AnimationPlayer, every frame; clips never open the mouth. prop_r and prop_l lie in the grip, x from palm to back, y toward the thumb.', **INFO.get(who, {}), **clips))
