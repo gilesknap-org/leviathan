@@ -60,13 +60,16 @@ func _process(delta: float) -> void:
 		if not player.alive or Game.in_combat() and not &"heal" in _about:
 			_left = 0.0
 		return
+	# The chapter is named after its opening scene, and the hints wait for that.
+	if Story.in_cutscene:
+		return
 	_gap -= delta
 	_watch()
 	_mind_the_way(delta)
 	if player.health < HURT and Game.loadout.injectors > 0 and player.alive and player.controlled and not _knows(&"hint_heal"):
 		_say(&"hint_heal", "{heal} Use an injector to heal", [&"heal"])
 		return
-	if _gap > 0.0 or not player.alive or not player.controlled or Story.in_cutscene or Game.in_combat():
+	if _gap > 0.0 or not player.alive or not player.controlled or Game.in_combat():
 		return
 	_walked += Vector2(player.velocity.x, player.velocity.z).length() * delta
 	if _walked > WALKED and not _knows(&"hint_sprint"):
@@ -84,7 +87,7 @@ func _process(delta: float) -> void:
 
 ## How long they have been getting no nearer to what they are after, on foot and in peace.
 func _mind_the_way(delta: float) -> void:
-	if not player.alive or not player.controlled or Story.in_cutscene or Game.in_combat():
+	if not player.alive or not player.controlled or Game.in_combat():
 		return
 	if Input.is_action_just_pressed(&"sense"):
 		_astray = 0.0

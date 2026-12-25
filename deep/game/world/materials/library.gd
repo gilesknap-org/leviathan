@@ -28,7 +28,7 @@ const STATION := {
 	"steel_dark": ["596064", "metal", {metallic = 0.45, roughness = 0.5, chips = 0.12, relief = 0.4}],
 	"steel_galv": ["8a9698", "metal", {metallic = 0.75, roughness = 0.5, chips = 0.2, grime = 1.2}],
 	"copper": ["a35c38", "metal", {metallic = 0.9, roughness = 0.4, chips = 0.0}],
-	"brass": ["a88443", "metal", {metallic = 0.9, roughness = 0.35, chips = 0.0}],
+	"brass": ["a88443", "metal", {metallic = 0.9, roughness = 0.35, chips = 0.0, grime = 0.5, streaks = 0.0}],
 	"rust": ["9a5c3c", "rust", {albedo_mix = 1.0, roughness = 0.9, wear = 0.3, relief = 1.0}],
 	"floor_plate": ["5d6365", "tread", {metallic = 0.75, roughness = 0.45, scale = 1.0, relief = 1.4, chips = 0.0, wear = 0.6}],
 	"render_white": ["cbc9bd", "scan_slab", {albedo_mix = 0.12, scale = 0.30, roughness = 0.82, relief = 0.55, wear = 0.35, chips = 0.10, under = "8f8b82", under_metal = 0.0, streaks = 0.45, grime = 0.9, grime_color = "6a3a20"}],
@@ -39,8 +39,8 @@ const STATION := {
 	"lino_green": ["4a5f52", "scan_lino", {scale = 0.8, tile = 1.0 / 3.0, grout = "1c211c", roughness = 0.42, relief = 0.35, wear = 0.3, chips = 0.0, under = "6b6453", under_metal = 0.0, rough_map = 0.35}],
 	"tile_white": ["bfc4bb", "concrete", {roughness = 0.2, relief = 0.12, tile = 0.15, wear = 0.0, chips = 0.0, rough_map = 0.25}],
 	"tile_green": ["31594f", "concrete", {roughness = 0.2, relief = 0.12, tile = 0.15, wear = 0.0, chips = 0.0, rough_map = 0.25}],
-	"wood": ["9c7857", "scan_timber", {albedo_mix = 1.0, scale = 0.8, roughness = 0.65, wear = 0.15, chips = 0.0, under = "94775a", under_metal = 0.0}],
-	"wood_dark": ["5e4837", "scan_timber", {albedo_mix = 1.0, scale = 0.8, roughness = 0.6, wear = 0.2, chips = 0.0, under = "775c40", under_metal = 0.0}],
+	"wood": ["9c7857", "scan_timber", {albedo_mix = 1.0, scale = 0.8, roughness = 0.65, wear = 0.15, chips = 0.0, grime = 0.35, under = "94775a", under_metal = 0.0}],
+	"wood_dark": ["5e4837", "scan_timber", {albedo_mix = 1.0, scale = 0.8, roughness = 0.6, wear = 0.2, chips = 0.0, grime = 0.35, under = "775c40", under_metal = 0.0}],
 	"wood_wet": ["6f6455", "wood", {albedo_mix = 1.0, scale = 0.7, roughness = 0.6, wear = 0.3, chips = 0.0, under = "7d7263", under_metal = 0.0, wetness = 0.55, relief = 1.0}],
 	"rubber": ["1c1d1e", "concrete", {roughness = 0.75, relief = 0.2, wear = 0.0, chips = 0.0}],
 	"cable_red": ["7a1e18", "concrete", {roughness = 0.5, relief = 0.1, wear = 0.0, chips = 0.0}],
@@ -97,7 +97,7 @@ const SCAN := {
 	"scan_coastal_cliff_02": {grain = 1.0, grain_scale = 0.9, colour = 0.55, brightness = 1.2, grime = 0.2}, "scan_namaqualand_cliff_01": {grain = 1.0, grain_scale = 0.9, colour = 0.3, brightness = 1.15, grime = 0.2},
 	"scan_namaqualand_cliff_02": {grain = 1.0, grain_scale = 0.9, colour = 0.3, brightness = 1.15, grime = 0.2},
 	"scan_boots": {grime = 0.3, brightness = 1.2}, "scan_chair": {grime = 0.5}, "scan_desk": {grime = 0.5},
-	"scan_pier_planks": {rain = 0.75, grime = 0.3, tint = "e8e2d8"}, "scan_pier_poles": {rain = 0.5, grime = 0.4},
+	"scan_pier_planks": {rain = 0.75, grime = 0.3, tint = "c4a88c", depth = 1.6, soaked = 1.0, grain = 1.0, grain_along = Vector2(7.0, 10.0)}, "scan_pier_poles": {rain = 0.5, grime = 0.4},
 }
 # kit.gdshader: the artist's pieces, by the material names in docs/KIT.md. folder under textures, then overrides.
 const KIT := {
@@ -162,7 +162,7 @@ static func rock(over := {}, shader := "rock.gdshader") -> ShaderMaterial:
 
 ## A scanned piece in a level's own colours. Save it in the level's materials as scan_<something>, so that it gets tangents.
 static func scan(id: String, over := {}) -> ShaderMaterial:
-	return _shader("scan.gdshader", {noise = _tex("noise/noise.webp"), grain_nrh = _tex("scan_stone/nrh.webp"),
+	return _shader("scan.gdshader", {noise = _tex("noise/noise.webp"), grain_nrh = _tex("%s/nrh.webp" % ("scan_timber" if "grain_along" in SCAN[id] else "scan_stone")),
 		albedo_map = _tex(id + "/albedo.webp"), normal_map = _tex(id + "/normal.webp"), arm_map = _tex(id + "/arm.webp")}.merged(SCAN[id]).merged(over, true))
 
 ## Builds one material from the tables above, or null.

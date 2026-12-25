@@ -81,6 +81,11 @@ func _state(level: Level) -> Dictionary:
 	var effects := 0
 	for bus in AudioServer.bus_count:
 		effects += AudioServer.get_bus_effect_count(bus)
+	# What has been explained by then depends on what is in the hands and on the clock, not on the scene
+	var flags := {}
+	for flag: Variant in Game.flags:
+		if not String(flag).begins_with("hint_"):
+			flags[flag] = Game.flags[flag]
 	return {
 		"place": player.global_position, "yaw": view.yaw, "pitch": view.pitch, "field of view": view.camera.fov, "eye": view.camera.global_transform.origin,
 		"camera in use": view.camera.current, "control": player.controlled, "health": player.health, "lamp": view.lamp.visible, "hands": view.hands.visible,
