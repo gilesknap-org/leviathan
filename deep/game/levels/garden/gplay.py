@@ -72,6 +72,7 @@ def last(L, W):
     x, y, z = gbody.PAPER
     L.node("StaticBody3D", (x, y, z), name="PaperWall", groups=["nav_ignore"], collision_layer=1, collision_mask=0)
     L.node("TriggerVolume", (2, -3, -314), name="Leave", size=[8, 5, 4]); L.mark("exit", 2, -5, -300, kind="objective")
+    L.node("ObjectiveMarker", (2, -3, -288), name="LastMarker", active=False, when_flag="garden_crossed", until_flag="garden_defended")
     L.node("ObjectiveMarker", (2, -3, -306), name="ExitMarker", active=False, when_flag="garden_defended")
     chimes(L, W, [(-3, -279, -1, 1, "bloom_a", 1.3), (6, -282, -1, 4, "bloom_a", 1.2), (-6, -291, -1, 6, "bloom_a", 1.3), (8, -297, -1, 10, "bloom_a", 1.1)], 50)
 

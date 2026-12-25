@@ -80,6 +80,7 @@ The rule of docs/DRESSING.md, met mostly by nature; Vance's camps are the warm i
 - **Wall foot and water's edge:** a group of stones, shells, fronds or amber in three sizes; low ones only along pools and drops, so that the wide views keep something near.
 - **Pads** (`cistern_pads.gd`): small caps in companies on every pool, riding the tide, sliding aside for a swimmer. The large ones that bear weight are `CisternRaft`.
 - **Puddles** (`cistern_puddle.gd`) in the real hollows of the floor, some with the drip that fills them.
+- **Lamps**: the thread patches light the rock by few, large lamps (`cistern_threads.gd`), and the player's camera sees 140 m (the furthest sight is 88 m): both are for the card, which sorts lamps by depth in steps of a 32nd of that length.
 - **Life** (`cistern_drift.gd`): bells in the air over the pools, fry in the water, moths round Vance's lamps. All harmless, small, and shy of the player.
 
 Hand-placed groups are in `groves.py`. In the laboratory they follow her day: boots off at the door, books, a table laid for two (one cup used daily), the desk, plants and microscope, threads combed out on a rail, the listening horn, the bed under its canopy. The shore of the lake is left empty on purpose: nothing competes with what lies on its other side. `AVOID` in `reef.py` keeps the puzzle rooms, their doors and Vance's corner clear.
@@ -112,7 +113,8 @@ choir with keys and mouse (`calm=1` cannot be hurt; `from=`, `to=`, `skill=`, `s
 `test/hands.gd way=choir|stair|threads calm=1` goes from the wreck to the exit with keys and mouse only: it never moves the player, sets a flag or a tide, and ends with BLOCK
 where it cannot go on. It logs every place it was held up (STICK) and every climb. `way=perches` and `way=sides` try the rings past the terrace, the low door and the lance shelf.
 `way=touch` is the exception: it is put down near each thing, then walks up and does by hand what no way passes: the choir door's rivets, the tide locks, the humming pipe, the two reels.
-`way=lock out=0..4` measures how long it takes to get out of the drowned stair's two locks from three places at eight states of the tide. The first lock can be left
+`way=dry dry=1` ends a spitter on the terrace with the spanner alone. `at=x,y,z goal=x,y,z` holds forward from a spot in twelve directions, to tell a trap from a clumsy walker.
+`way=lock out=0..5` measures how long it takes to get out of the drowned stair's two locks from three places at eight states of the tide. The first lock can be left
 at any tide by a rock stair on the shore side (at most 5 s); up to the far ledge it takes the raft and high water. The second lock is left on the water, at most half a minute's wait.
 A raft lets whoever is under it come up through it, so that the falling tide cannot press a swimmer into the bed.
 

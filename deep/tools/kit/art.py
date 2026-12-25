@@ -427,7 +427,7 @@ def way(name, label, bg=TEAL):
         return c
 
 
-for n, t in (("dormitories", "DORMITORIES"), ("workshop", "WORKSHOP"), ("service_tunnel", "SERVICE TUNNEL"), ("shaft", "SHAFT"), ("pump_hall", "PUMP HALL"), ("infirmary", "INFIRMARY")):
+for n, t in (("dormitories", "DORMITORIES"), ("workshop", "WORKSHOP"), ("service_tunnel", "SERVICE TUNNEL"), ("shaft", "SHAFT"), ("pump_hall", "PUMP HALL"), ("infirmary", "SICK BAY")):
     way(n, t, RED if n == "infirmary" else TEAL)
 
 
@@ -506,7 +506,7 @@ def _(w, h):
         a = math.radians([232, 300, 222, 270][i])
         c.line([(x + 128, y + 124), (x + 128 + math.cos(a) * 98, y + 130 + math.sin(a) * 98)], (190, 40, 28), 3.5)
         c.text(x + 128, y + 94, ["LOAD", "PRESSURE", "DRAIN", "PULSE"][i], "bold", 24, INK)
-    labels = ["PUMP 1", "PUMP 2", "PUMP 3", "PUMP 4", "DORMITORIES", "WORKSHOP", "SHAFT", "MAIN BUS", "LIGHTING", "LIFT", "INFIRMARY", "SERVICE TUNNEL", "VENT", "RADIO", "EMERGENCY", "DO NOT"]
+    labels = ["PUMP 1", "PUMP 2", "PUMP 3", "PUMP 4", "DORMITORIES", "WORKSHOP", "SHAFT", "MAIN BUS", "LIGHTING", "LIFT", "SICK BAY", "SERVICE TUNNEL", "VENT", "RADIO", "EMERGENCY", "DO NOT"]
     for i, t in enumerate(labels):  # 256 x 32
         x, y = i % 4 * 256, 384 + i // 4 * 32
         c.rect(x + 1, y + 1, x + 255, y + 31, RED if i >= 14 else INK), c.text(x + 128, y + 17, t, "bold", 27, CREAM, width=236)

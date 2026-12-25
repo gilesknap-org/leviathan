@@ -180,14 +180,15 @@ func _furnish() -> void:
 		use.used.connect(func(p: Player) -> void: ask(&"turn", Pair.slot_of(p), i))
 		mount.add_child(use)
 		_wheels.append(use)
-	_papers = Build.joint(self, "Papers", Vector3(-half + 0.1, 1.7, -length * 0.5), Vector3(0, 90, 0))
+	_papers = Build.joint(self, "Papers", Vector3(-half + 0.016, 1.7, -length * 0.5), Vector3(0, 90, 0))
 	# Drain, five metres from the cards.
 	_drain = _handle("Drain", "to drain the room", Vector3(-half + 0.5, 1.1, -length + 0.8), 90.0)
 	_turns = [_handle("Up", "to open the main valve", Vector3(-1.4, 1.2, -length + 0.5), 0.0), _handle("Down", "to shut the main valve", Vector3(-2.6, 1.2, -length + 0.5), 0.0)]
 	_main_wheel = CoopKit.wheel(self, Vector3(-2.0, 1.75, -length + 0.4), 0.4, 6)
+	Build.part(self, Build.tube(0.035, 0.035, 0.42), Build.paint("4a5055", 0.7, 0.5), Vector3(-2.0, 1.75, -length + 0.2), Vector3(90, 0, 0))
 	for i in 4:
-		_needles.append(CoopKit.dial(self, Vector3(-half + 0.1, 2.2, -length + 2.6 + i * 0.6), 90.0, 0.22))
-	_main_needle = CoopKit.dial(self, Vector3(2.4, 1.8, -length + 0.12), 0.0, 0.45)
+		_needles.append(CoopKit.dial(self, Vector3(-half + 0.025, 2.2, -length + 2.6 + i * 0.6), 90.0, 0.22))
+	_main_needle = CoopKit.dial(self, Vector3(2.4, 1.8, -length + 0.025), 0.0, 0.45)
 	var mark := Build.joint(_main_needle.get_parent(), "Band", Vector3(0, 0, 0.03))
 	mark.set_meta(&"band", true)
 	_surface = Build.part(self, Build.block(Vector3(half, 0.04, length), 0.01), _wet(), Vector3(half * 0.5, 0, -length * 0.5))
@@ -210,6 +211,7 @@ func _handle(id: String, verb: String, at: Vector3, turn: float) -> Handle:
 	h.position = at
 	h.rotation_degrees.y = turn
 	Build.part(h, Build.tube(0.03, 0.03, 0.5), Build.paint("e39a3b", 0.4, 0.5), Vector3.ZERO, Vector3(20, 0, 0))
+	Build.part(h, Build.tube(0.025, 0.025, 0.5), Build.paint("4a5055", 0.7, 0.5), Vector3(0, 0, -0.25), Vector3(90, 0, 0))
 	add_child(h)
 	return h
 
@@ -221,6 +223,7 @@ func _dress() -> void:
 		for child in _rims[i].get_children():
 			child.free()
 		CoopKit.wheel_into(_rims[i], 0.34, _spokes[i], "a03224")
+		Build.part(_rims[i], Build.tube(0.03, 0.03, 0.24), Build.paint("4a5055", 0.7, 0.5), Vector3(0, 0, -0.12), Vector3(90, 0, 0))
 	for child in _papers.get_children():
 		child.free()
 	for c in CARDS:
@@ -238,7 +241,7 @@ func _dress() -> void:
 	var old := get_node_or_null(^"Crest")
 	if old:
 		old.free()
-	var plate := Build.joint(self, "Crest", Vector3(1.6, 1.7, -length + 0.12))
+	var plate := Build.joint(self, "Crest", Vector3(1.6, 1.7, -length + 0.025))
 	Build.part(plate, Build.block(Vector3(0.7, 0.7, 0.05)), Build.paint("4a5055", 0.8, 0.4))
 	CoopKit.crest(plate, CRESTS[_today], Vector3(0, 0, 0.05), 0.4)
 	var dial := _main_needle.get_parent()

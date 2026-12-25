@@ -183,10 +183,12 @@ Everything a player can read on this level, except the lines in `core/script.jso
 
 **Secrets**: Carried, The Small Ones, Went Down the Wrong Way, What the Garden Kept, The First Core, Behind the Breath, Thanked for Their Patience.
 
+**Name plate** (`names.py`): RELAY FOUR, outside its door. None in the living parts.
+
 **Signs** (`signs.py`; pictures, so run it again after a change):
 
 * `f_touch`: PLEASE DO NOT TOUCH THE PRODUCT / It may touch back. / Gloves are in the blue bin.
-* `f_warm`: GROWTH AREA / We are growing! So is this. / Report anything new to Relay 4.
+* `f_warm`: GROWTH AREA / We are growing! So is this. / Report anything new to Relay Four.
 * `f_line`: LINE 4 / Warm. Sticky. Valuable. / Not for drinking, Petrie.
 * `f_bleed`: BLEEDING? SAY SO! / Yours: see the first-aid tin. / The wall's: see your foreman.
 * `f_face`: DRILL FACE  >>> / 1,100 m done. Nearly at the good part! / Hard hats beyond this point.
