@@ -3,6 +3,8 @@ class_name LandingOutside extends Node3D
 # berth): cameras with weight, and what she needs to be seen by from out there. Everything follows from the time given.
 # Places are level with the course: +X starboard, +Y up from the long swell, -Z ahead; D stands on the jetty, in the scene.
 
+const MARLOW: PackedScene = preload("res://models/setpieces/helmsman.glb")
+const CABIN := 1.8
 const HERE := "res://cutscenes/landing/"
 ## Screen seconds from the first picture.
 const SHOTS := {&"a": Vector2(0.0, 7.0), &"b": Vector2(30.5, 34.0), &"c": Vector2(41.8, 47.0), &"d": Vector2(56.5, 60.0)}
@@ -15,15 +17,15 @@ const HER := 1 << 15
 ## Keys as [seconds into the shot, value]; between them the motion never jerks.
 const PLACE := {
 	&"a": [[0.0, Vector3(7.0, 1.6, -33.0)], [7.0, Vector3(5.5, 3.0, -0.5)]],
-	&"b": [[0.0, Vector3(10.0, 2.6, 14.0)], [3.5, Vector3(9.0, 3.3, 11.0)]],
-	&"c": [[0.0, Vector3(6.0, 10.0, 29.0)], [5.2, Vector3(6.0, 18.0, 34.0)]],
-	&"d": [[0.0, Vector3(-15.6, 4.0, 108.6)], [3.5, Vector3(-14.4, 4.0, 108.6)]],
+	&"b": [[0.0, Vector3(13.6, 2.8, 20.5)], [3.5, Vector3(12.4, 3.6, 17.2)]],
+	&"c": [[0.0, Vector3(13.0, 10.0, 41.0)], [5.2, Vector3(13.0, 18.0, 47.0)]],
+	&"d": [[0.0, Vector3(-17.0, 3.97, 102.5)], [3.5, Vector3(-15.8, 3.97, 102.5)]],
 }
 const LOOK := {
 	&"a": [[0.0, Vector3(-9.0, 0.6, 0.0)], [2.6, Vector3(-1.5, 2.0, -4.0)], [4.6, Vector3(1.2, 2.4, -5.0)], [5.8, Vector3(1.0, 2.7, -3.0)], [7.0, Vector3(0.7, 2.9, -2.4)]],
-	&"b": [[0.0, Vector3(-1.0, 2.0, 0.5)], [3.5, Vector3(-0.5, 2.6, -2.5)]],
-	&"c": [[0.0, Vector3(4.0, 1.5, -10.0)], [2.4, Vector3(5.0, 9.0, -60.0)], [5.2, Vector3(5.0, 12.0, -60.0)]],
-	&"d": [[0.0, Vector3(-11.5, 3.2, 119.0)], [3.5, Vector3(-11.0, 3.2, 119.0)]],
+	&"b": [[0.0, Vector3(0.6, 2.7, 0.5)], [3.5, Vector3(1.0, 3.0, -2.0)]],
+	&"c": [[0.0, Vector3(5.6, 0.5, -10.0)], [2.6, Vector3(5.6, 8.0, -10.0)], [5.2, Vector3(5.6, 14.0, -10.0)]],
+	&"d": [[0.0, Vector3(-10.4, 3.75, 118.0)], [3.5, Vector3(-9.0, 3.85, 118.0)]],
 }
 
 var eye := Transform3D.IDENTITY
@@ -33,7 +35,12 @@ var _helm: LandingHelm
 var _sea: LandingSea
 var _lamps: Array[Light3D] = []
 var _halos: Array[MeshInstance3D] = []
+var _bulbs: Array[Node3D] = []
 var _moon := DirectionalLight3D.new()
+var _coat: Node3D
+var _hood: Array[Node3D] = []
+var _hull: ShaderMaterial
+var _pile: Node3D
 var _shot := &""
 
 func build(helm: LandingHelm, sea: LandingSea) -> void:
@@ -43,6 +50,10 @@ func build(helm: LandingHelm, sea: LandingSea) -> void:
 		if not m is Light3D:
 			m.layers |= HER
 	_make_lamps()
+	_make_marlow()
+	_make_pile()
+	var hull := helm.boat.find_child("hull", true, false) as MeshInstance3D
+	_hull = hull.material_override as ShaderMaterial
 	dress(&"")
 
 static func shot_at(time: float) -> StringName:
@@ -89,18 +100,25 @@ func _make_lamps() -> void:
 	boat.add_child(spill)
 	spill.position = Vector3(1.95, 3.0, -2.0)
 	_lamps.append(spill)
-	for spec: Array in [["lamp_mast", "fff0d0", 0.05, 0.9], ["lamp_mast_port", "fff0d0", 0.04, 0.5], ["lamp_mast_starboard", "fff0d0", 0.04, 0.5], ["lamp_port", "ff3020", 0.05, 0.7],
-			["lamp_starboard", "35ff86", 0.05, 0.6], ["lamp_stern", "fff0d0", 0.05, 0.7], ["lamp_deck_port", "ffd9a2", 0.06, 0.8], ["lamp_deck_starboard", "ffd9a2", 0.06, 0.8]]:
-		var m := StormAir.material(HERE + "island_lamp.gdshader")
+	for spec: Array in [["lamp_mast", "ffe9c4", 0.040, 1.1, 1.0], ["lamp_mast_port", "ffe9c4", 0.026, 0.6, 0.6], ["lamp_mast_starboard", "ffe9c4", 0.026, 0.6, 0.6],
+			["lamp_port", "ff2a18", 0.036, 0.9, 0.8], ["lamp_starboard", "28ff7c", 0.036, 0.9, 0.7], ["lamp_stern", "ffe9c4", 0.040, 1.0, 0.8],
+			["lamp_deck_port", "ffcf90", 0.045, 1.1, 0.8], ["lamp_deck_starboard", "ffcf90", 0.045, 1.1, 0.8]]:
+		var at := boat.find_child(spec[0], true, false) as Node3D
+		# The bulbs that do for the seat are discs from out here
+		for bulb in at.get_children():
+			if bulb is MeshInstance3D:
+				_bulbs.append(bulb)
+		var m := StormAir.material(HERE + "outside_lamp.gdshader")
 		m.set_shader_parameter(&"tint", Color(spec[1] as String))
-		m.set_shader_parameter(&"size", spec[2])
-		m.set_shader_parameter(&"power", spec[3])
+		m.set_shader_parameter(&"core", spec[2])
+		m.set_shader_parameter(&"wide", spec[3])
+		m.set_shader_parameter(&"power", spec[4])
 		var quad := MeshInstance3D.new()
 		quad.mesh = QuadMesh.new()
 		quad.material_override = m
 		quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		quad.extra_cull_margin = 20.0
-		(boat.find_child(spec[0], true, false) as Node3D).add_child(quad)
+		at.add_child(quad)
 		_halos.append(quad)
 	# Cloud light from behind her, which the camera can use and the sea does not need
 	_moon.light_color = Color("9fc0e0")
@@ -110,15 +128,70 @@ func _make_lamps() -> void:
 	_moon.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 	add_child(_moon)
 
+# ---- who is in there --------------------------------------------------
+
+## Somebody tall in an oilskin with the hood up. The arms are those of play.
+func _make_marlow() -> void:
+	_coat = MARLOW.instantiate()
+	_helm.boat.add_child(_coat)
+	var skin := StandardMaterial3D.new()
+	skin.albedo_color = Color("8a6426")
+	skin.roughness = 0.34
+	skin.uv1_triplanar = true
+	skin.uv1_scale = Vector3.ONE * 1.7
+	skin.albedo_texture = load("res://world/textures/mat_fabric/albedo.jpg")
+	skin.normal_enabled = true
+	skin.normal_texture = load("res://world/textures/mat_fabric/normal.jpg")
+	skin.normal_scale = 0.5
+	var dark := StandardMaterial3D.new()
+	dark.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	dark.albedo_color = Color.BLACK
+	for part: String in ["coat", "hood", "void"]:
+		var m := _coat.find_child(part, true, false) as MeshInstance3D
+		m.material_override = dark if part == "void" else skin
+		if part != "coat":
+			_hood.append(m)
+
+func _seat() -> void:
+	var gaze := _helm.eye.basis.get_euler()
+	_coat.transform = Transform3D(Basis(Vector3.UP, gaze.y * 0.15), _helm.eye.origin)
+	for m in _hood:
+		m.basis = Basis.from_euler(Vector3(gaze.x * 0.55 - 0.05, gaze.y * 0.8, gaze.z))
+
+## The planks of the set stand on piles that end below them. One goes on up, as they do in the level.
+func _make_pile() -> void:
+	_pile = Node3D.new()
+	add_child(_pile)
+	_pile.position = Vector3(-13.95, 0.0, 109.5)
+	for spec: Array in [[0.25, 0.27, 5.6, 1.85, "wood"], [0.275, 0.275, 0.09, 4.3, "steel"], [0.275, 0.275, 0.09, 3.75, "steel"], [0.20, 0.25, 0.06, 4.68, "wood"]]:
+		var post := CylinderMesh.new()
+		post.top_radius = spec[0]
+		post.bottom_radius = spec[1]
+		post.height = spec[2]
+		post.radial_segments = 20
+		var m := MeshInstance3D.new()
+		m.mesh = post
+		m.material_override = WorldMaterials.find(spec[4])
+		m.position.y = spec[3]
+		_pile.add_child(m)
+
 const MOON := {&"a": [Vector3(-1.0, -0.75, 0.35), 0.5], &"b": [Vector3(0.75, -0.7, 0.75), 0.45], &"c": [Vector3(0.3, -0.8, 1.0), 0.35], &"d": [Vector3(-0.5, -0.6, -1.0), 0.3]}
 
 ## Called with the shot's letter, or nothing for the seat.
 func dress(shot: StringName) -> void:
 	_shot = shot
 	var on := shot != &""
-	for l: Node3D in _lamps + _halos:
+	for l: Node3D in _lamps:
 		l.visible = on
+	for l: Node3D in _halos:
+		l.visible = on
+	for bulb in _bulbs:
+		bulb.visible = not on
 	_moon.visible = on
+	_coat.visible = on
+	_pile.visible = shot == &"d"
+	if _hull:
+		_hull.set_shader_parameter(&"seen", 1.0 if on else 0.0)
 	if on:
 		_moon.light_energy = MOON[shot][1]
 		_moon.basis = Basis.looking_at((MOON[shot][0] as Vector3).normalized())
@@ -132,6 +205,11 @@ func at(time: float, t: float, course: Transform3D) -> void:
 		dress(shot)
 	if shot == &"":
 		return
+	_helm.hands.show()
+	_seat()
+	# Seen from the dark a lit room looks brighter than it is to those who sit in it
+	for l: Array in _helm._lamps:
+		(l[0] as Light3D).light_energy *= CABIN
 	var since: float = time - SHOTS[shot].x
 	fov = LENS[shot]
 	var place := along(PLACE[shot], since)
