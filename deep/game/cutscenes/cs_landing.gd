@@ -13,7 +13,7 @@ const FLOWN: bool = LandingOutside.SHOTS[&"a"].y < HEAD
 ## When each line is said.
 const CUES := {
 	&"land_02": 2.0, &"land_03": 3.2, &"land_01": 5.5, &"land_04": 12.5, &"land_05": 15.0, &"land_06": 18.5, &"land_07": 21.0, &"land_08": 28.5,
-	&"land_09": 31.7, &"land_10": 36.8, &"land_11": 40.7, &"land_12": 42.7, &"land_13": 45.2, &"land_14": 48.4, &"land_15": 56.2,
+	&"land_09": 31.7, &"land_10": 36.8, &"land_11": 40.7, &"land_12": 42.7, &"land_13": 45.2, &"land_14": 48.4, &"land_15": 55.95,
 }
 const WAVE := 56.5
 const ASHORE_AFTER := 3.26

@@ -33,17 +33,17 @@ func cue(t: float, start: float, sound: StringName, db: float, pitch := 1.0, off
 	voice.play(offset)
 	return voice
 
-## It comes up out of a held breath (HelmSound has the hush), breaks over her, and goes on to the jetty.
+## It comes up out of a held breath (HelmSound has the hush), leaves the shout its room, breaks over her, and goes on to the jetty.
 func wave(t: float) -> void:
 	# The stroke the levels know, deeper and further off, with the shudder of the jetty lamps (LandingIsland.STROKE)
-	cue(t, LandingIsland.STROKE, &"thump_far", 1.0, 0.72)
+	cue(t, LandingIsland.STROKE, &"thump_far", -8.0, 0.72)
 	if silent or t < -1.3:
 		return
 	if not _roar and t < 2.0:
 		_roar = cue(t, t, &"waterfall_loop", 0.0, 0.5)
 	if _roar:
 		var up := pow(smoothstep(-1.3, 0.75, t), 1.6)
-		_roar.volume_db = Sfx.level(&"waterfall_loop") - 34.0 + 38.0 * up - 9.0 * smoothstep(1.2, 2.6, t)
+		_roar.volume_db = Sfx.level(&"waterfall_loop") - 34.0 + 34.0 * up + 3.0 * smoothstep(0.6, 0.9, t) - 8.0 * smoothstep(1.2, 2.6, t)
 		_roar.pitch_scale = lerpf(0.42, 0.74, up)
 	cue(t, 0.06, &"metal_groan", -8.0, 0.9)
 	cue(t, 0.74, &"rockfall", -5.0, 0.62)
