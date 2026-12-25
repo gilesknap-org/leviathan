@@ -1,8 +1,8 @@
 class_name EngineChime extends Node3D
-# Seven pieces of iron that ring at seven heights. Struck with the spanner or by hand. Each carries its own mark.
+# Seven pieces of iron that ring at seven heights, in the order of every instrument of hers, with the same gap where a note is missing. Struck with the spanner or by hand. Each carries its own mark.
 # `spots` places them, x y z for each, in this node's own space; a player stands on its +Z side.
 
-signal struck(step: int)
+signal struck(note: StringName)
 
 @export var spots: Array = []
 ## brass (Dr Vance's own instrument) or iron (what is left of the collar)
@@ -21,8 +21,9 @@ var _ready_at := 0
 
 func _ready() -> void:
 	var body: Material = load("res://world/materials/%s.tres" % ("brass" if brass else "steel_dark"))
-	for i in 7:
-		var at := Vector3(spots[i * 3], spots[i * 3 + 1], spots[i * 3 + 2]) if spots.size() >= 21 else Vector3((i - 3) * 0.32, 0.82 + i * 0.13, 0.0)
+	for i in EngineVoice.NOTES.size():
+		var note := EngineVoice.NOTES[i]
+		var at := Vector3(spots[i * 3], spots[i * 3 + 1], spots[i * 3 + 2]) if spots.size() >= 21 else place_of(note)
 		var bar := EngineLug.new()
 		bar.step = i
 		bar.chime = self
@@ -44,22 +45,26 @@ func _ready() -> void:
 		plate.radial_segments = 24
 		Build.part(bar, plate, body, Vector3(0, 0, 0.05)).rotation.x = PI / 2.0
 		var m := StandardMaterial3D.new()
-		m.albedo_color = EngineVoice.TINT[i].darkened(0.35)
+		m.albedo_color = Phrases.color(note).darkened(0.35)
 		m.emission_enabled = true
-		m.emission = EngineVoice.TINT[i]
+		m.emission = Phrases.color(note)
 		m.emission_energy_multiplier = 0.1
 		_glow.append(m)
-		var sign_ := EngineVoice.mark(i, 0.20, m)
+		var sign_ := EngineVoice.mark(note, 0.20, m)
 		bar.add_child(sign_)
 		sign_.position.z = 0.075
 		_bars.append(bar)
 		bar.touch.enabled = enabled
 
+## As VanceInstrument.place_of, on a wider frame. dress.py hangs the strings to match.
+static func place_of(note: StringName) -> Vector3:
+	return Vector3((Phrases.SCALE.find(note) - 3.5) * 0.29, 0.82 + Phrases.height(note) * 0.78, 0.0)
+
 func strike(step: int, by_hand := false) -> void:
 	if Time.get_ticks_msec() < _ready_at:
 		return
 	_ready_at = Time.get_ticks_msec() + 130
-	EngineVoice.iron(step, self, _bars[step].global_position)
+	EngineVoice.struck(EngineVoice.NOTES[step], self, _bars[step].global_position, not brass)
 	light(step, 1.0)
 	Settings.rumble(0.15, 0.4, 0.1)
 	if by_hand:
@@ -67,11 +72,12 @@ func strike(step: int, by_hand := false) -> void:
 		if arsenal.current == &"spanner":
 			arsenal.hands.play_on(&"spanner", &"fire", 0.6)
 	if enabled:
-		struck.emit(step)
+		struck.emit(EngineVoice.NOTES[step])
 
 ## She sounds this one: the iron trembles by itself.
-func answer(step: int, volume: float) -> void:
-	EngineVoice.hers(step, self, _bars[step].global_position, volume)
+func answer(note: StringName, volume: float) -> void:
+	var step := EngineVoice.NOTES.find(note)
+	EngineVoice.hers(note, _bars[step].global_position, volume)
 	light(step, 0.9)
 	var t := create_tween()
 	for k in 5:
@@ -81,9 +87,9 @@ func answer(step: int, volume: float) -> void:
 func light(step: int, amount: float) -> void:
 	_light[step] = amount
 
-## The one to strike next, for whoever would like to be shown. -1 for none.
-func hint(step: int) -> void:
-	_hint = step
+## The one to strike next, for whoever would like to be shown. &"" for none.
+func hint(note: StringName) -> void:
+	_hint = EngineVoice.NOTES.find(note)
 
 func _process(delta: float) -> void:
 	for i in 7:

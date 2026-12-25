@@ -272,9 +272,9 @@ func _wound() -> void:
 	for k in 4:
 		if words.at < 0:
 			break
-		var word: String = EngineWords.ORDER[words.at]
-		for note: int in EngineVoice.phrase(word):
-			chime.strike(note)
+		var word: StringName = EngineWords.ORDER[words.at]
+		for note in Phrases.notes(word):
+			chime.strike(EngineVoice.NOTES.find(note))
 			await _wait(0.6)
 		at("  said %s" % word)
 		while words.busy:

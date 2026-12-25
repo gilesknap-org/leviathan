@@ -2,7 +2,7 @@ extends Level
 # The Engine. The order of things: the membrane and the balcony, three feeds in any order, the Brood Mother, the bore,
 # the silence, the rhythm, the answer, the way out, the Nellie. Flags l5_* carry it across a save.
 
-const LEFT: Array[String] = ["Shut off the three feed lines", "Two feed lines still open", "One feed line still open", "All feeds shut. Get down to the ring"]
+const LEFT: Array[String] = ["Shut off the three feed lines", "Shut off two more feed lines", "Shut off the last feed line", "Go down to the lower ring"]
 
 const SEA := 132.0
 
@@ -35,7 +35,8 @@ func _start() -> void:
 	Game.flag_changed.connect(_on_flag)
 	zone_entered.connect(_on_zone)
 	WorldFx.current.beat.connect(_on_beat)
-	($Play/StampLever as Interactable).used.connect(func(_p: Player) -> void: ($Play/Stamps as EngineStamps).run())
+	for lever: Interactable in [$Play/StampLever, $Play/StampLeverTop]:
+		lever.used.connect(func(_p: Player) -> void: ($Play/Stamps as EngineStamps).run())
 	($Play/LoaderLever as Interactable).used.connect(func(_p: Player) -> void: ($Play/Loader as EngineLoader).start())
 	($Play/RingWatch as TriggerVolume).player_entered.connect(func(_p: Player) -> void: _wake_brood())
 	($Play/WoundWatch as TriggerVolume).player_entered.connect(func(_p: Player) -> void: _at_the_wound())
@@ -48,6 +49,9 @@ func _start() -> void:
 	words.finished.connect(_said_go)
 	_find_brood()
 	_restore()
+	var bearings := EngineBearings.new()
+	add_child(bearings)
+	bearings.setup(self)
 	if viewing:
 		($Play/EndingStage as Node3D).show.call_deferred()
 
@@ -58,6 +62,11 @@ func _restore() -> void:
 		bore.gone()
 		_hide(["Trunk", "Shell"])
 		WorldFx.current.interval = 9.0
+		if Game.flag(&"l5_out"):
+			_nobody_left()
+			_open_air()
+			_ashore()
+			return
 		_run_for_it(clampf(EngineEscape.due(player.global_position.y - 6.0), 0.0, 160.0))
 		return
 	Game.set_flag(&"l5_pulled", false)
@@ -93,6 +102,9 @@ func _on_flag(id: StringName, value: Variant) -> void:
 		var n := heart.feeds_shut()
 		heart.ease_pace()
 		Game.set_objective(LEFT[n])
+		# The places one passes between the feeds save again
+		for id_: String in ["ControlSafe", "NorthLedge", "RingEdge"]:
+			(get_node("Play/" + id_) as Checkpoint).used = false
 		if n == 1:
 			Story.direct(&"d5_slow")
 		else:
@@ -156,6 +168,10 @@ func _wake_brood() -> void:
 	if heart.feeds_shut() < 3 or Game.flag(&"l5_brood_dead") or fight.running or not is_instance_valid(brood):
 		return
 	Story.cancel(&"d5_sacs")
+	# Whichever way the feeds were shut, a death to her costs only her
+	var edge: Checkpoint = $Play/RingEdge
+	edge.restore_health = 100.0
+	edge.activate()
 	await Story.cutscene(&"l5_wake")
 	Game.set_objective("Kill the Brood Mother")
 	brood.process_mode = Node.PROCESS_MODE_INHERIT
@@ -177,7 +193,7 @@ func _crack_shell() -> void:
 func _on_phase(phase: int) -> void:
 	($Play/Perches as EnginePerches).phase(phase)
 	if phase == 2:
-		Game.set_objective("Climb after it")
+		Game.set_objective("Climb after the Brood Mother")
 		if Game.flag(&"warden_truce"):
 			_call_allies("RingAlly", $Play)
 	elif phase == 3:
@@ -196,10 +212,11 @@ func _brood_dead() -> void:
 
 # ---- the bore, the silence, the rhythm -----------------------------------------
 
-func _line(id: String) -> void:
+## `spent` is how much of the wait before it has already gone by.
+func _line(id: String, spent := 0.0) -> void:
 	for entry: Dictionary in Story.script_data.cutscenes.cs_bore:
 		if entry.id == id:
-			await get_tree().create_timer(float(entry.get("wait", 0.4)), false).timeout
+			await get_tree().create_timer(float(entry.get("wait", 0.4)) - spent, false).timeout
 			if is_inside_tree() and player.alive:
 				await Story.say_line(entry)
 
@@ -217,6 +234,7 @@ func _pulled() -> void:
 	Game.set_flag(&"l5_pulled")
 	Game.set_objective("")
 	bore.fly()
+	WorldFx.current.beating = false
 	var at := pull.global_position
 	Sfx.play(&"pipe_burst", at, 6.0, 0.7)
 	Sfx.play(&"sac_burst", at, 6.0, 0.55)
@@ -226,18 +244,20 @@ func _pulled() -> void:
 	for i in 10:
 		Fx.burst(&"blood", at, EngineBoreAxis.UP + Vector3(randf_range(-0.4, 0.4), randf_range(-0.3, 0.3), randf_range(-0.4, 0.4)), 2.2)
 	player.motor.push(EngineBoreAxis.UP * Vector3(9, 0, 9) + Vector3.UP * 2.0)
-	# One more beat, a poor one. Then none.
+	# One more beat, a poor one. Then none, and Tully counts from it.
 	await get_tree().create_timer(3.2, false).timeout
+	WorldFx.current.beating = true
 	WorldFx.current.strength = 0.35
 	WorldFx.current.knock(0.35)
 	await get_tree().create_timer(0.9, false).timeout
 	heart.stop()
 	_hush(true)
 	bore.still()
-	for id: String in ["bore_06", "bore_07", "bore_08"]:
-		await _line(id)
+	await _line("bore_06", 0.9)
+	await _line("bore_07")
+	await _line("bore_08")
 	rhythm.begin()
-	Game.set_objective("Strike the collar, every nine seconds")
+	Game.set_objective("Strike the collar three times, nine seconds apart")
 
 ## Everything that makes a noise by itself stops. Only the player is left.
 func _hush(on: bool) -> void:
@@ -253,14 +273,14 @@ func _hush(on: bool) -> void:
 func _on_stroke(count: int) -> void:
 	heart.stir(0.10 * count)
 	if count < EngineRhythm.STROKES:
-		Game.set_objective("")
+		Game.set_objective("Strike again when all nine lamps are lit")
 
 ## Three strokes, nine seconds apart, and still nothing. But nobody has said hello.
 func _kept() -> void:
 	Game.set_objective("")
 	await get_tree().create_timer(9.0, false).timeout
 	words.begin()
-	Game.set_objective("Speak to her")
+	Game.set_objective("Play the words on the chimes")
 
 ## She has heard GO, and said it back. One more bar of nothing. Then her own beat.
 func _said_go() -> void:
@@ -269,6 +289,8 @@ func _said_go() -> void:
 	if not player.alive:
 		return
 	Game.set_flag(&"l5_answered")
+	# Nobody should have to say it all twice
+	($Play/DrillDeck as Checkpoint).activate()
 	EngineSound.play("answer", self, null, 2.0)
 	heart.answer()
 	_hush(false)
@@ -281,13 +303,7 @@ func _said_go() -> void:
 # ---- the way out ----------------------------------------------------------------
 
 func _run_for_it(at_clock: float) -> void:
-	# Whatever still hides in the corners has other things to think about now
-	for zone: EncounterZone in find_children("*", "EncounterZone", true, false):
-		zone.monitoring = false
-		zone.done = true
-		for e in zone.get_children():
-			if e is Enemy:
-				e.queue_free()
+	_nobody_left()
 	Game.set_objective("Get out. Go up")
 	Music.set_theme(&"engine")
 	Music.set_state(&"combat")
@@ -296,19 +312,35 @@ func _run_for_it(at_clock: float) -> void:
 	for fx in find_children("Breath*", "GPUParticles3D", true, false):
 		(fx as GPUParticles3D).emitting = true
 
+## Whatever still hides in the corners has other things to think about now.
+func _nobody_left() -> void:
+	for zone: EncounterZone in find_children("*", "EncounterZone", true, false):
+		zone.monitoring = false
+		zone.done = true
+		for e in zone.get_children():
+			if e is Enemy:
+				e.queue_free()
+
 func _last_draught() -> void:
 	if Game.flag(&"l5_out"):
 		return
 	Game.set_flag(&"l5_out")
+	EngineSound.play("blow", self, null, 2.0)
+	_open_air()
+	await get_tree().create_timer(5.0, false).timeout
+	escape.stop()
+	_ashore()
+
+## Out under the sky, with nothing left to run from.
+func _open_air() -> void:
 	Music.set_theme(&"ending")
 	Music.set_state(&"calm")
 	for p: AudioStreamPlayer in Music._players.values():
 		p.seek(49.0)
-	EngineSound.play("blow", self, null, 2.0)
-	await get_tree().create_timer(5.0, false).timeout
-	escape.stop()
+
+func _ashore() -> void:
 	WorldFx.current.strength = 0.15
-	Game.set_objective("Down to the Nellie")
+	Game.set_objective("Take the rope down to the Nellie")
 
 ## Over the cliff: the sea is kind this evening and puts them back by the rope.
 func _physics_process(_delta: float) -> void:

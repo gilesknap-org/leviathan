@@ -12,7 +12,8 @@ from rock import HOLE, SEA, topside
 from steel import S60, E60, rig
 
 SKIT, FOOT = ["skitter"], ["host", "spitter", "stalker", "skitter"]
-IRONS = [float(v) for a in range(7) for v in (1.42 * math.cos(math.radians(194 - 19.5 * a)), 1.34 * math.sin(math.radians(194 - 19.5 * a)), 0.34 * min(math.cos(math.radians(194 - 19.5 * a)), 0) ** 2)]    # low to high, round the collar
+HOOKS = [(0, 0), (1, 3), (3, 5), (4, 7), (5, 8), (6, 10), (7, 12)]    # of each note: its column in the scale (2 is the one nobody has) and semitones above the lowest
+IRONS = [float(v) for c, _ in HOOKS for t in [math.radians(194 - 16.7 * c)] for v in (1.42 * math.cos(t), 1.34 * math.sin(t), 0.34 * min(math.cos(t), 0) ** 2)]    # low to high, round the collar
 # Aboard the Nellie, seat height 0.45 over a deck at 0.97: where each sits, and which way they face (the island is to port)
 SEATS = dict(olwen=(1.72, 1.42, 1.75, 78), lamb=(1.70, 1.42, 3.05, 92), dobbs=(1.72, 1.42, 3.85, 84), anselm=(1.05, 1.42, 6.25, 74), kit=(-0.75, 1.92, -4.75, 80), marlow=(-1.55, 1.42, 2.15, 92), tully=(-1.55, 1.42, 2.95, 86))
 POST = (2.2, 33.1, -11.0)
@@ -102,7 +103,7 @@ def west(L):
     L.node("GrapplePoint", (-2.0, 42.6, -13.4), name="HookCrown"); L.link((-2.5, 33.0, -11), (-0.5, 40.0, -11.4), both=False, kind="grapple", enemies=False)
     L.pickup("shells", 6.4, 33.3, -9.6, 6)
     # Dr Vance's last listening post: the quiet stretch between the feeds
-    L.node("EngineChime", POST, 180, name="PostChime", brass=True); L.node("EnginePost", POST, 180, name="LastPost", chime="@PostChime"); L.log("PostLog", POST[0] + 1.5, 33.82, -11.9, *T.POST, yaw=200)
+    L.node("EngineChime", POST, 180, name="PostChime", brass=True); L.node("EnginePost", POST, 180, name="LastPost", chime="@PostChime", cards=[0.0, 0.385, 0.40]); L.log("PostLog", POST[0] + 1.5, 33.82, -11.9, *T.POST, yaw=200)
     L.checkpoint("NorthLedge", *at(150, 41.5, 26.8), yaw=-60, size=(5, 3, 5))
 
 
@@ -113,6 +114,7 @@ def one(L):
     L.node("EngineStamps", (16, 4.05, -53.5), 0, name="Stamps"); L.node("Switch", (20.6, 5.2, -49.9), 180, name="StampLever", verb="Run the stamps", two_way=True); L.node("Switch", (12.6, 9.2, -57.95), 0, name="StampLeverTop", verb="Run the stamps", two_way=True)
     L.node("EngineFeed", (22.0, 9.25, -62.0), 180, name="Feed1", number=1); L.mark("feed 1", 22, 8, -61.2); L.log("StampLog", 21.9, 5.0, -41.0, *T.STAMPS, yaw=10)
     L.pickup("rivets", 5.6, 4, -62.6, 18); L.pickup("injector", 26.8, 8.0, -62.8, 1); L.pickup("amber", 5.6, 4, -57.0, 1); L.pickup("shells", 26.4, 4, -61, 6); L.pickup("rivets", 26.6, 4, -41.4, 12)
+    L.pickup("rivets", 10.4, 4.1, -37.3, 18); L.pickup("shells", 13.6, 4.1, -37.3, 6)    # on the porch, before one goes in
 
 
 def two(L):
@@ -134,7 +136,7 @@ def three(L):
     fight(L, "FightCrown", (-7, 39, -13), (12, 45, 9), residents=[("stalker", 6.5, 40, 4.5, 40)], waves=["skitter*3"], spawns=[(-4, 40, -10.6, 180, FOOT), (9.4, 40, -11, 120, FOOT), (10, 40, 6, 60, FOOT)], nightmare_waves=["stalker"])
     fight(L, "FightCrownBack", (-7, 39, -13), (12, 45, 9), trigger=1, start_flag="l5_feed_3", waves=["skitter*4, spitter", "stalker"], next_when_left=1, spawns=[(-4, 40, -10.6, 180, FOOT), (9.4, 40, -11.4, 120, FOOT), (15.5, 40, -30, 160, FOOT)])
     L.node("EngineFeed", (8.6, 41.3, 5.4), -145, name="Feed3", number=3); L.mark("feed 3", 7.4, 40, 4.2); L.log("Tally", -5.4, 41.0, 2.4, *T.TALLY, yaw=-60)
-    L.pickup("rivets", -5.4, 40, 6.6, 18); L.pickup("injector", 9.6, 40, -10.8, 1); L.pickup("shells", -5.2, 40, -9.4, 6); L.pickup("amber", 34.4, 31.6, -47.4, 1)
+    L.pickup("rivets", -5.4, 40, 6.6, 18); L.pickup("injector", 9.6, 40, -10.8, 1); L.pickup("shells", -5.2, 40, -9.4, 6); L.pickup("rivets", 14.4, 40, -28.8, 18); L.pickup("shells", 16.4, 40, -28.8, 6); L.pickup("amber", 34.4, 31.6, -47.4, 1)
     L.node("EngineMembrane", (0, 45.4, -36.0), 0, name="RoofSkin", garden_side=-1.0, half_width=2.8, half_height=3.1, opens_on="l5_answered")
     # The first pump, on the roof of the rig head
     q = rig(38, -2, 0) + (0, 36.9, 0); L.node("GrapplePoint", p3(rig(24, 1.0, 45.0)), name="HookSpan"); L.node("GrapplePoint", p3(rig(33.8, -3.2, 39.6)), name="HookPump"); L.secret("FirstPump", tuple(q - (3.4, 0.2, 3.4)), tuple(q + (3.4, 3, 3.4)), "The first pump", reach=False)
@@ -143,7 +145,7 @@ def three(L):
 
 def boss(L):
     L.zone("Ring", (-30, -4, -33), (34, 7, 33), "The Lower Ring", ambience="amb_heart"); q = at(60, 17.6, 0)
-    L.checkpoint("RingEdge", *at(172, 31.5, 2.25), yaw=-120, size=(8, 3, 6), needs_flag="l5_feed_1"); L.node("TriggerVolume", (0, 3.0, 0), name="RingWatch", size=(62, 6.5, 62))
+    L.checkpoint("RingEdge", *at(172, 31.5, 2.25), yaw=-120, size=(8, 3, 6), needs_flag="l5_feed_1", restore_health=100.0); L.node("TriggerVolume", (0, 3.0, 0), name="RingWatch", size=(62, 6.5, 62))
     spawn = [(*at(170, 30, 2.2), 0, FOOT), (*at(-112, 31, 2.2), 60, FOOT), (*at(20, 30, 0.1), 180, FOOT), (*at(-35, 30, 0.1), 140, FOOT), (*at(110, 33, 2.2), -100, FOOT), (*at(84, 33.5, 9), -90, SKIT), (*at(38, 34, 8), 200, SKIT)]
     fight(L, "BroodFight", (-34, -4, -34), (34, 26, 34), spawns=spawn, residents=[("brood", *q, 180 + 60, {})], trigger=2, min_distance=9.0)
     kids = []
@@ -211,6 +213,5 @@ def ending(L):
         shot(q(-9, 3.0, -9), q(-300, 26, -96), travel=0, hold=0.4, fov=20, cut=True), shot(q(-9, 3.1, -9), q(-300, 25, -96), travel=6.6, hold=0.4, fov=17),
         shot(q(-4.9, 3.2, 0.9), q(-1.0, 1.7, 3.1), travel=0, hold=0.3, fov=38, cut=True), shot(q(-4.5, 3.1, 1.2), q(-1.1, 1.75, 3.0), travel=6.0, hold=0.4, fov=40),
         shot(q(16, 6.5, 14), q(-300, 20, -30), travel=0, hold=0.4, fov=50, cut=True), shot(q(15, 7.5, 13), q(-300, 12, -20), travel=11.0, hold=9.0, fov=46),
-        dict(type="CutsceneCue", name="Begin", pos=(0, 0, 0), yaw=0, at=0.0, target="@EndingStage", method="begin"), dict(type="CutsceneCue", name="Rumble", pos=(0, 0, 0), yaw=0, at=9.0, target="@EndingStage", method="rumble_up", fire_on_skip=False),
-        dict(type="CutsceneCue", name="Song", pos=(0, 0, 0), yaw=0, at=24.0, target="@EndingStage", method="song", fire_on_skip=False)])
+        dict(type="CutsceneCue", name="Begin", pos=(0, 0, 0), yaw=0, at=0.0, target="@EndingStage", method="begin"), dict(type="CutsceneCue", name="Rumble", pos=(0, 0, 0), yaw=0, at=9.0, target="@EndingStage", method="rumble_up", fire_on_skip=False)])
     L.node("Marker3D", q(15, 7.5, 13), **look(q(15, 7.5, 13), q(-300, 12, -20)), name="LastShot")

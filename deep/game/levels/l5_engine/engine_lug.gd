@@ -16,7 +16,7 @@ func _ready() -> void:
 	shape.position.y = -0.08
 	add_child(shape)
 	touch = Interactable.new()
-	touch.verb = "Ring"
+	touch.verb = "Ring the chime"
 	touch.extra_reach = 0.9
 	add_child(touch)
 	touch.used.connect(func(_p: Player) -> void: chime.strike(step, true))

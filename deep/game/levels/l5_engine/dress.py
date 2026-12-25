@@ -9,7 +9,7 @@ import heart as H
 import parts as P
 from parts import MAT, at
 from heart import stand
-from play import IRONS, POST
+from play import HOOKS, IRONS, POST
 from solids import Mesh, euler, smooth_path
 from steel import S60, E60, rig
 
@@ -100,7 +100,10 @@ def post(L, m):
     for s in (-1, 1):
         k.rod("brass", (s * 1.05, -0.05, 0.28), (s * 1.0, 1.95, 0.0), 0.022, 8); k.rod("brass", (s * 1.05, -0.05, -0.28), (s * 1.0, 1.95, 0.0), 0.022, 8)
     k.rod("brass", (-1.08, 1.92, 0.0), (1.08, 1.92, 0.0), 0.024, 10)
-    for i in range(7): k.rod("steel", ((i - 3) * 0.32, 1.92, 0.0), ((i - 3) * 0.32, 0.92 + i * 0.13, 0.0), 0.006, 5)
+    for c, up in HOOKS: k.rod("steel", ((c - 3.5) * 0.29, 1.92, 0.0), ((c - 3.5) * 0.29, 0.92 + up * 0.065, 0.0), 0.006, 5)
+    k.rod("cable_yellow", (-1.5 * 0.29, 1.92, 0.0), (-1.5 * 0.29, 1.80, 0.02), 0.012, 6)    # the hook with nothing on it but wool
+    k.box("wood", (1.56, 0.03, 0.12), (0, 0.16, 0.45), bevel=0.006, grime=0.3)
+    for s in (-0.7, 0.7): k.rod("brass", (s, 0.15, 0.45), (s * 1.45, 0.42, 0.21), 0.012, 6); k.rod("brass", (s, 0.15, 0.42), (s, -0.05, 0.36), 0.012, 6)
     m.merge(k, POST, 180)
     on = lambda dx, dz, up=0.0: (x + dx, stand(x + dx, z + dz) + up, z + dz)
     model(L, "props/vance_rug", *on(0.3, -1.5, 0.02), 172); L.piece("chair", *on(0.2, -1.7), 172); L.piece("crate_wood_small", *on(1.5, -0.9), 20); model(L, "props/flashcards", *on(1.5, -0.85, 0.46), 14)
