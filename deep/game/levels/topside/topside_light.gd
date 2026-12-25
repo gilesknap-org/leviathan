@@ -133,15 +133,32 @@ func _told(shader: String) -> ShaderMaterial:
 	return m
 
 func _dress_ground(level: Node3D) -> void:
-	ground = _told("ground")
-	ground.set_shader_parameter(&"hide_albedo", load(TEX + "rock_strata/albedo.webp"))
-	ground.set_shader_parameter(&"hide_nrh", load(TEX + "rock_strata/nrh.webp"))
+	# The same scanned stone as below, in this morning's colours
+	ground = WorldMaterials.rock({ground_h = _high, ground_m = _paint, wall_tint = "e8caa0", band_tint = "f0b87c", brightness = 1.0}, HERE + "shaders/ground.gdshader")
 	ground.set_shader_parameter(&"earth_albedo", load(TEX + "rock_ground/albedo.webp"))
 	ground.set_shader_parameter(&"earth_nrh", load(TEX + "rock_ground/nrh.webp"))
 	for chunk: MeshInstance3D in level.get_node("Rock").find_children("Chunk*", "MeshInstance3D", true, false):
 		chunk.material_override = ground
 		chunk.extra_cull_margin = 1.5
 		chunk.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+
+	_warm(level)
+
+## The scanned boulders are grey: here they lie under cliffs of gold.
+func _warm(level: Node3D) -> void:
+	var warm := {}
+	for node: GeometryInstance3D in level.find_children("*", "GeometryInstance3D", true, false):
+		var mesh: Mesh = node.mesh if node is MeshInstance3D else node.multimesh.mesh if node is MultiMeshInstance3D and node.multimesh else null
+		if not mesh or mesh.get_surface_count() != 1 or not mesh.surface_get_material(0) is ShaderMaterial:
+			continue
+		var from: ShaderMaterial = mesh.surface_get_material(0)
+		if not from.resource_path.get_file().begins_with("scan_boulder"):
+			continue
+		if not warm.has(from):
+			warm[from] = from.duplicate()
+			warm[from].set_shader_parameter(&"tint", Color("ecc89a"))
+			warm[from].set_shader_parameter(&"colour", 0.7)
+		node.material_override = warm[from]
 
 func _fill_sea() -> void:
 	sea = _told("sea")

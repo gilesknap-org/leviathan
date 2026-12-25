@@ -3,15 +3,15 @@ shader_type spatial;
 // tide line, bleached and hung with weed. Vertex colour as in rock.gdshader: A up to 0.72 openness, above that edges.
 render_mode diffuse_burley, specular_schlick_ggx;
 #include "res://world/shaders/biplanar.gdshaderinc"
+#include "res://world/shaders/stone.gdshaderinc"
 #include "swell.gdshaderinc"
 
-uniform sampler2D hide_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D hide_nrh : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D fines_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D fines_nrh : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D earth_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D earth_nrh : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
-uniform vec3 hide_dark : source_color = vec3(0.30, 0.29, 0.29);
-uniform vec3 hide_light : source_color = vec3(0.70, 0.66, 0.60);
+uniform float brightness = 1.0;
 uniform vec3 turf_a : source_color = vec3(0.26, 0.33, 0.12);
 uniform vec3 turf_b : source_color = vec3(0.46, 0.45, 0.21);
 uniform vec3 sand_a : source_color = vec3(0.78, 0.66, 0.50);
@@ -38,26 +38,24 @@ void fragment() {
 	float open = min(COLOR.a / 0.72, 1.0), edge = max(COLOR.a - 0.72, 0.0) / 0.28;
 	float dist = length(VERTEX);
 
-	// Hide: long plates running down the slope, split like oak bark
+	// Bare stone, unless something thick lies on it: three scans, and dark runs where the rain comes down the steep
 	float steep = 1.0 - smoothstep(0.55, 0.85, n.y);
-	vec2 rh;
-	vec3 wn = sample_nrh(hide_nrh, pl, 0.17, n, 1.5, rh);
-	vec2 rh2;
-	vec3 wn2 = sample_nrh(hide_nrh, pl, 0.052, n, 1.6, rh2);
-	wn = normalize(wn + (wn2 - n) * 0.9);
-	vec3 tex = sample_color(hide_albedo, pl, 0.17).rgb;
 	float run = abs(n.x) > abs(n.z) ? wpos.z : wpos.x;
-	vec2 bark_uv = vec2(run * 0.23 + (mid.x - 0.5) * 0.35, wpos.y * 0.055 + macro.y * 0.5);
-	float plate = texture(noise, bark_uv).x * 0.6 + texture(noise, bark_uv * vec2(2.7, 2.1)).y * 0.4;
-	float split = smoothstep(0.40, 0.52, plate) * (1.0 - smoothstep(0.60, 0.72, plate) * 0.0);
-	vec3 col = mix(hide_dark, hide_light, clamp(macro.x * 0.9 + rh2.y * 0.6 - 0.25, 0.0, 1.0)) * mix(vec3(0.75), tex * 2.1, 0.75);
-	col *= mix(1.0, mix(0.34, 1.12, split), steep * 0.85);
+	float cover = max(smoothstep(0.54, 0.72, n.y - 0.11 + (mid.x - 0.5) * 0.12) * smoothstep(0.08, 0.45, mask.r + (fine.y - 0.5) * 0.35),
+			smoothstep(0.3, 0.7, mask.b - 0.2) * smoothstep(0.55, 0.8, n.y));
+	vec2 rh = vec2(0.8, 0.5);
+	vec3 wn = n, col = vec3(0.3);
+	if (cover < 0.985) {
+		col = stone_face(pl, n, macro, mid, dist, 1.25, wn, rh) * brightness;
+		float plate = texture(noise, vec2(run * 0.23 + (mid.x - 0.5) * 0.35, wpos.y * 0.055 + macro.y * 0.5)).x;
+		col *= mix(1.0, mix(0.55, 1.08, smoothstep(0.38, 0.56, plate + (rh.y - 0.5) * 0.15)), steep * 0.7);
+	}
 	// Lichen, orange and grey-green, where the salt wind reaches
-	float lichen = smoothstep(0.55, 0.72, mid.y * 0.6 + fine.x * 0.45) * smoothstep(1.5, 8.0, wpos.y);
-	col = mix(col, mix(vec3(0.46, 0.42, 0.24), vec3(0.60, 0.33, 0.08), smoothstep(0.55, 0.7, macro.z)), lichen * 0.42);
+	float lichen = smoothstep(0.60, 0.72, mid.y * 0.5 + fine.x * 0.35 + rh.y * 0.25) * smoothstep(1.5, 8.0, wpos.y);
+	col = mix(col, mix(vec3(0.46, 0.42, 0.24), vec3(0.60, 0.33, 0.08), smoothstep(0.55, 0.7, macro.z)), lichen * 0.36);
 	// Bird-white under the ledges of the cliffs
 	float white = smoothstep(0.50, 0.66, texture(noise, vec2(run * 0.19 + mid.x * 0.4, wpos.y * 0.05 + mid.y * 0.3)).z * 0.75 + fine.x * 0.25) * smoothstep(0.56, 0.66, texture(noise, wpos.xz * 0.011 + wpos.y * 0.02).w) * steep * smoothstep(5.0, 9.0, wpos.y);
-	col = mix(col, vec3(0.56, 0.54, 0.49), white * 0.26);
+	col = mix(col, vec3(0.56, 0.54, 0.49), white * 0.26 * smoothstep(0.25, 0.7, rh.y));
 	float rough = mix(0.72, 0.98, rh.x);
 	col *= mix(0.40, 1.0, smoothstep(0.1, 0.9, open)) * (1.0 + 0.45 * edge * smoothstep(0.35, 0.65, rh.y));
 
@@ -90,8 +88,10 @@ void fragment() {
 	if (sand > 0.01) {
 		float r = wpos.x * 3.2 + (mid.x - 0.5) * 9.0 + (fine.y - 0.5) * 1.2;
 		float ripple = sin(r * 2.4) * smoothstep(1.2, -0.6, wpos.y);
-		vec3 sn = normalize(n + vec3(cos(r * 2.4) * 0.16 * smoothstep(1.2, -0.6, wpos.y), 0.0, 0.0) + (en - n) * 0.35);
-		vec3 s = sand_a * mix(0.82, 1.12, macro.y) * (0.93 + 0.12 * fine.x) * (1.0 + ripple * 0.05);
+		vec2 grit;
+		vec3 fn = sample_nrh(fines_nrh, pl, 0.55, n, 1.0, grit);
+		vec3 sn = normalize(fn + vec3(cos(r * 2.4) * 0.16 * smoothstep(1.2, -0.6, wpos.y), 0.0, 0.0));
+		vec3 s = sand_a * mix(0.82, 1.12, macro.y) * mix(0.78, 1.18, grit.y) * (1.0 + ripple * 0.05);
 		s = mix(s, vec3(0.42, 0.36, 0.30), smoothstep(0.62, 0.74, mid.y * 0.5 + fine.z * 0.5) * 0.45);
 		col = mix(col, s, sand); wn = normalize(mix(wn, sn, sand)); rough = mix(rough, 0.9, sand);
 	}
