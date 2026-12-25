@@ -9,6 +9,10 @@ const SKIN := "res://levels/l5_engine/materials/%s.tres"
 const LAMPS := [[-35.0, 17.0, 19.0, 1.0], [35.0, 18.0, 27.0, 0.9], [-120.0, 17.0, 24.0, 1.0], [150.0, 17.0, 20.0, 0.9], [90.0, 17.0, 9.0, 0.6], [-70.0, 14.0, 6.0, 0.7]]
 
 var life := 1.0
+## Between the wound and whoever stands before it, and how far round it the root withers.
+const WOUND := Vector3(12.0, 18.6, 6.93)
+const BARE := 3.9
+
 var healed := 0.0
 var hand := 0.0
 var hand_at := Vector3.ZERO
@@ -27,6 +31,7 @@ func _ready() -> void:
 		for key: String in ["gone", "healed", "hand"]:
 			m.set_shader_parameter(key, 0.0)
 		m.set_shader_parameter(&"life", 1.0)
+		m.set_shader_parameter(&"bare", 0.0)
 		m.set_shader_parameter(&"light", 1.0)
 		_skin.append(m)
 	_root = _skin[1]
@@ -61,6 +66,14 @@ func ease_pace(at_once := false) -> void:
 		return
 	_slowing = create_tween()
 	_slowing.tween_property(WorldFx.current, "interval", goal, 9.0).set_trans(Tween.TRANS_SINE)
+
+## The Brood is dead and the root lets go of the wound: collar, bar and irons come out of it.
+func bare_wound(at_once := false) -> void:
+	_root.set_shader_parameter(&"bare_at", WOUND)
+	if at_once:
+		_root.set_shader_parameter(&"bare", BARE)
+		return
+	create_tween().tween_method(func(v: float) -> void: _root.set_shader_parameter(&"bare", v), 0.0, BARE, 5.0).set_trans(Tween.TRANS_SINE)
 
 ## The bore is out. Nothing in here moves.
 func stop() -> void:

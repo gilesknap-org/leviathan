@@ -76,6 +76,7 @@ func _restore() -> void:
 	heart.ease_pace(true)
 	if Game.flag(&"l5_brood_dead"):
 		_hide(["Shell"])
+		heart.bare_wound(true)
 		bore.still()
 		Game.set_objective("Go to the wound")
 	elif heart.feeds_shut() == 3:
@@ -182,6 +183,7 @@ func _wake_brood() -> void:
 	var edge: Checkpoint = $Play/RingEdge
 	edge.restore_health = 100.0
 	edge.activate()
+	_nobody_left(false)
 	await Story.cutscene(&"l5_wake")
 	Game.set_objective("Kill the Brood Mother")
 	brood.process_mode = Node.PROCESS_MODE_INHERIT
@@ -214,6 +216,7 @@ func _brood_dead() -> void:
 		if e is Enemy and (e as Enemy).alive and e != brood:
 			(e as Enemy).take_hit(Hit.make(9999.0, &"blast", null, (e as Enemy).global_position, Vector3.UP, 2.0))
 	Game.set_flag(&"l5_brood_dead")
+	heart.bare_wound()
 	Music.set_state(&"silence")
 	Game.set_objective("Go to the wound")
 	# It may have died with the player already standing there
@@ -322,9 +325,11 @@ func _run_for_it(at_clock: float) -> void:
 	for fx in find_children("Breath*", "GPUParticles3D", true, false):
 		(fx as GPUParticles3D).emitting = true
 
-## Whatever still hides in the corners has other things to think about now.
-func _nobody_left() -> void:
+## Whatever still hides in the corners has other things to think about now. With her awake, only fights already begun go on.
+func _nobody_left(at_all := true) -> void:
 	for zone: EncounterZone in find_children("*", "EncounterZone", true, false):
+		if not at_all and (zone.running or zone == fight):
+			continue
 		zone.monitoring = false
 		zone.done = true
 		for e in zone.get_children():

@@ -6,6 +6,8 @@ class_name EngineBore extends Node3D
 var turning := true
 var _pace := 0.0
 var _body: Node3D
+## The clamp one pulls on. It goes with the string but does not turn with it.
+var _bar: Node3D
 var _hum: Node
 
 func _ready() -> void:
@@ -16,19 +18,26 @@ func _ready() -> void:
 		(Game.level.find_child("Bore", true, false) as Node3D).hide()
 	else:
 		(Game.level.find_child("Bore", true, false) as Node3D).reparent.call_deferred(_body, true)
+	_bar = Node3D.new()
+	add_child(_bar)
+	(Game.level.find_child("PullBar", true, false) as Node3D).reparent.call_deferred(_bar, true)
 	_hum = Sfx.loop(&"foreman_saw", self, -14.0)
 
 func slide(metres: float) -> void:
-	_body.position.y = metres
+	_at(metres)
 
 ## All the way out, with nothing holding it.
 func fly() -> void:
 	var t := create_tween()
-	t.tween_property(_body, "position:y", 12.5, 1.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.tween_method(_at, _body.position.y, 12.5, 1.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	t.tween_callback(func() -> void:
 		Sfx.play(&"blast_door", global_position, 4.0, 0.6)
 		Fx.shake(0.8))
-	t.tween_property(_body, "position:y", 11.6, 0.9).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	t.tween_method(_at, 12.5, 11.6, 0.9).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+
+func _at(metres: float) -> void:
+	_body.position.y = metres
+	_bar.position.y = metres
 
 func gone() -> void:
 	slide(11.6)
