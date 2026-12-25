@@ -289,6 +289,7 @@ func _wall() -> void:
 func _pipe(t: Vector2i) -> void:
 	var kind: String = KINDS[t.y][t.x]
 	var p := TurnPiece.new()
+	p.verb = "Turn the pipe"
 	p.tick_sound = &"pipe_turn"
 	p.rest_sound = &""
 	p.extra_reach = 1.6
@@ -627,7 +628,7 @@ func _board() -> void:
 	m.block("brass", Vector3(1.54, 0.03, 0.06), c + Vector3(0, -0.39, 0), 0.006)
 	m.build(self, "FlagBoard")
 	var i := 0
-	for row: Array in [["door", "SHAFT DOOR, 4"], ["oil", "CAGE OIL, 2"], ["tight", "NO PIPE OPEN"]]:
+	for row: Array in [["door", "SHAFT DOOR, 4"], ["oil", "CAGE OIL, 2"], ["tight", "NO LEAKS"]]:
 		var y := c.y + 0.24 - i * 0.24
 		Shell.letters(self, row[1], 0.05, Vector3(c.x + 0.16, y, c.z + 0.027), Color("e8dcb8"))
 		var arm := Node3D.new()
