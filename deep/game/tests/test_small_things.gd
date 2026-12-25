@@ -31,6 +31,9 @@ func close_arena() -> void:
 	await ticks(2)
 
 func run() -> Array[String]:
+	# A puzzle's chair was as wide as the shade round its feet, and nobody could reach the lighthouse's first prism
+	var chair := Shell.outline(load("res://world/kit/chair.res"))
+	check(chair.size.x > 0.3 and maxf(chair.size.x, chair.size.z) < 0.7, "a chair is %s m to bump into" % chair.size)
 	await open_arena()
 	var player := arena.player
 	player.invulnerable = true
