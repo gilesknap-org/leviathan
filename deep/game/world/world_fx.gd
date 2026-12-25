@@ -57,6 +57,9 @@ func _exit_tree() -> void:
 func _ready() -> void:
 	_live = WorldLook.PRESETS[preset].duplicate()
 	_to = preset
+	if environment:
+		# The level was saved with the numbers of the day it was built
+		WorldLook.blend(environment.environment, _live, _live, 1.0)
 	Quality.refresh(get_tree())
 	var settings := get_node_or_null("/root/Settings")
 	if settings:

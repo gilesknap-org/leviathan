@@ -70,10 +70,15 @@ func _restore() -> void:
 		_run_for_it(clampf(EngineEscape.due(player.global_position.y - 6.0), 0.0, 160.0))
 		return
 	Game.set_flag(&"l5_pulled", false)
+	# Put back on the balcony, the zone has spoken before anyone here listened
+	if zone and zone.name == &"Balcony" and not Game.flag(&"l5_seen"):
+		_first_sight()
 	heart.ease_pace(true)
 	if Game.flag(&"l5_brood_dead"):
 		_hide(["Shell"])
+		heart.bare_wound(true)
 		bore.still()
+		Game.set_objective("Go to the wound")
 	elif heart.feeds_shut() == 3:
 		bore.still()
 	if Game.flag(&"warden_truce"):
@@ -92,6 +97,9 @@ func _first_sight() -> void:
 	Music.set_state(&"silence")
 	await Story.cutscene(&"cs_heart")
 	Game.set_objective("Find a way to the bore")
+	# The lookout saved a step before this scene; without this a death in the yard would bring it back
+	if zone and zone.name == &"Balcony":
+		($Play/Lookout as Checkpoint).activate()
 	await get_tree().create_timer(8.0, false).timeout
 	Music.set_state(&"calm")
 
@@ -144,6 +152,9 @@ func _find_brood() -> void:
 			brood = child
 	if not brood or fight.done:
 		return
+	if Game.flag(&"l5_brood_dead"):           # saved on the deck before the last of her young had dropped
+		fight.load_state(true)
+		return
 	($Play/Perches as EnginePerches).follow(brood)
 	brood.process_mode = Node.PROCESS_MODE_DISABLED
 	brood.phase_changed.connect(_on_phase)
@@ -172,6 +183,7 @@ func _wake_brood() -> void:
 	var edge: Checkpoint = $Play/RingEdge
 	edge.restore_health = 100.0
 	edge.activate()
+	_nobody_left(false)
 	await Story.cutscene(&"l5_wake")
 	Game.set_objective("Kill the Brood Mother")
 	brood.process_mode = Node.PROCESS_MODE_INHERIT
@@ -204,6 +216,7 @@ func _brood_dead() -> void:
 		if e is Enemy and (e as Enemy).alive and e != brood:
 			(e as Enemy).take_hit(Hit.make(9999.0, &"blast", null, (e as Enemy).global_position, Vector3.UP, 2.0))
 	Game.set_flag(&"l5_brood_dead")
+	heart.bare_wound()
 	Music.set_state(&"silence")
 	Game.set_objective("Go to the wound")
 	# It may have died with the player already standing there
@@ -212,21 +225,13 @@ func _brood_dead() -> void:
 
 # ---- the bore, the silence, the rhythm -----------------------------------------
 
-## `spent` is how much of the wait before it has already gone by.
-func _line(id: String, spent := 0.0) -> void:
-	for entry: Dictionary in Story.script_data.cutscenes.cs_bore:
-		if entry.id == id:
-			await get_tree().create_timer(float(entry.get("wait", 0.4)) - spent, false).timeout
-			if is_inside_tree() and player.alive:
-				await Story.say_line(entry)
-
 func _at_the_wound() -> void:
 	if not Game.flag(&"l5_brood_dead") or Game.flag(&"l5_pulled") or pull.enabled or _quiet > 0.0:
 		return
 	_quiet = 0.1
 	Music.set_state(&"silence")
-	for id: String in ["bore_01", "bore_02", "bore_03", "bore_04"]:
-		await _line(id)
+	# Down to "Pull it."; the scene tells its two halves apart by l5_pulled
+	await Story.cutscene(&"cs_bore")
 	pull.enabled = true
 	Game.set_objective("Pull the bore")
 
@@ -253,9 +258,7 @@ func _pulled() -> void:
 	heart.stop()
 	_hush(true)
 	bore.still()
-	await _line("bore_06", 0.9)
-	await _line("bore_07")
-	await _line("bore_08")
+	await Story.cutscene(&"cs_bore")
 	rhythm.begin()
 	Game.set_objective("Strike the collar three times, nine seconds apart")
 
@@ -312,9 +315,11 @@ func _run_for_it(at_clock: float) -> void:
 	for fx in find_children("Breath*", "GPUParticles3D", true, false):
 		(fx as GPUParticles3D).emitting = true
 
-## Whatever still hides in the corners has other things to think about now.
-func _nobody_left() -> void:
+## Whatever still hides in the corners has other things to think about now. With her awake, only fights already begun go on.
+func _nobody_left(at_all := true) -> void:
 	for zone: EncounterZone in find_children("*", "EncounterZone", true, false):
+		if not at_all and (zone.running or zone == fight):
+			continue
 		zone.monitoring = false
 		zone.done = true
 		for e in zone.get_children():

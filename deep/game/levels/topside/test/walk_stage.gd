@@ -1,5 +1,6 @@
 extends "res://levels/l1_station/test/walk_stage.gd"
 # Plays Topside with keys and mouse only, using level 1's walker. One more kind of step:
+#   lamp     go in at the lamp room's door, let the puzzle solve itself, come out and watch
 #   breath   walk there, wait until Play/<extra>'s offer reads <fifth>, then use it; <sixth> times
 
 const ROUTE := [
@@ -8,19 +9,20 @@ const ROUTE := [
 	["the road", "go", Vector3(64, 14, 4), ""],
 	["lamp foot", "go", Vector3(61, 21, -86), ""],
 	["gallery", "go", Vector3(62.2, 41.6, -91.0), ""],
-	["the lens", "take", Vector3(60, 41.6, -92.6), "Crank"],
+	["the lens", "lamp", Vector3(60, 41.6, -90.3), "Crank"],
 	["rig edge", "go", Vector3(-44, 28, 82), ""],
 	["the drill won", "clear", Vector3(-55, 28, 70), "RigFight"],
 	["the drill", "take", Vector3(-53, 29, 67.6), "DrillStop"],
 	["the saddle won", "clear", Vector3(-31, 42, 11), "BiscuitFight"],
-	["the mast", "take", Vector3.INF, "Lift"],
+	["the mast", "take", Vector3(-28.9, 43.5, 9.0), "Lift"],
 	["the lip", "go", Vector3(-13.5, 50, 18.5), ""],
 	["down", "breath", Vector3(-0.9, 45, 17.4), "Blowhole/Rope", "Climb down the rope", 1],
 ]
 const SIDE := [
-	["the Nellie", "breath", Vector3(103.5, 3.1, 19), "Nellie/Winch", "Haul on the winch line", 3],
+	["the jetty", "go", Vector3(88.5, 3, 14.5), ""],
+	["the Nellie", "breath", Vector3(103.3, 3.1, 16.8), "Nellie/Winch", "Haul on the winch line", 3],
 	["kite hill", "go", Vector3(40, 27, 102), ""],
-	["the kite", "take", Vector3.INF, "Kite/String"],
+	["the kite", "take", Vector3.INF, "String"],
 	["the ring", "go", Vector3(3, 27, -115), ""],
 	["the west", "go", Vector3(-68, 25, -8), ""],
 ]
@@ -38,7 +40,8 @@ class Climber extends Walker:
 			_path.remove_at(0)
 		# Puzzle rooms have no paths in them, so that no enemy walks in: the last few steps are straight
 		var left := goal - player.global_position
-		if _path.size() <= 1 and absf(left.y) < 1.0 and left.length() < 4.0:
+		var ends_short := _path.is_empty() or _path[-1].distance_to(goal) > 0.6
+		if (_path.size() <= 1 or ends_short) and absf(left.y) < 1.0 and left.length() < 4.0:
 			return left * Vector3(1, 0, 1)
 		return (_path[0] - player.global_position) * Vector3(1, 0, 1) if _path else Vector3.ZERO
 
@@ -78,7 +81,7 @@ func play(args: PackedStringArray) -> void:
 		var kv := a.split("=", true, 1)
 		opt[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	Settings.volatile = true
-	SaveFile.path = "user://walk_topside.json"
+	SaveFile.path = "user://walk_topside_%d.json" % OS.get_process_id()
 	SaveFile.erase()
 	seed(int(opt.seed))
 	trace = opt.has("trace")
@@ -90,6 +93,8 @@ func play(args: PackedStringArray) -> void:
 	_level = Game.level
 	_player = _level.player
 	_player.invulnerable = opt.has("calm")
+	_player.health = float(opt.get("hp", "100"))
+	Game.loadout.injectors = int(opt.get("injectors", str(Game.loadout.injectors)))
 	_player.health_changed.connect(_note_health)
 	_player.died.connect(func(hit: Hit) -> void:
 		dead = true
@@ -114,6 +119,8 @@ func play(args: PackedStringArray) -> void:
 		var began := clock
 		if steps[i][1] == "breath":
 			await _breath(steps[i])
+		elif steps[i][1] == "lamp":
+			await _lamp(steps[i])
 		else:
 			await _step(steps[i])
 		await _gather()
@@ -135,8 +142,36 @@ func _grant(s: Array, last: bool) -> void:
 	var flags := {"Rope": "topside_rope", "Crank": "puzzle_lens", "RigFight": "topside_rig", "DrillStop": "topside_drill", "BiscuitFight": "topside_saddle"}
 	if flags.has(s[3]):
 		Game.set_flag(StringName(flags[s[3]]))
+	if str(s[3]).ends_with("Fight"):
+		_level.find_child(s[3]).free()
 	if last and s[2] != Vector3.INF:
 		_player.global_position = s[2] + Vector3.UP * 0.3
+		_level.find_child("YardFight").queue_free()
+		if s[3] == "DrillStop":
+			Story.stop()
+			_player.global_position = Vector3(-42, _level._floor(-42, 32) + 0.1, 32)
+
+func _lamp(s: Array) -> void:
+	var room := _level.find_child("Puzzle_lens")
+	var puzzle: Node = room.get_child(0) if room.get_child_count() else null
+	if not puzzle or not puzzle.has_method(&"solve"):
+		await _step([s[0], "take", s[2] + Vector3(0, 0, -2.3), s[3]])
+		return
+	await _walk(s[2], "the lamp room's door", 0.4)
+	await _walk(s[2] + Vector3(0, 0, -3.6), "the lamp room", 0.4)
+	if not puzzle.call(&"occupied"):
+		stuck += 1
+		_say("not in the lamp room, from %s" % _here())
+	puzzle.call(&"solve")
+	while not Game.flag(&"puzzle_lens"):
+		await _tick()
+	for i in 360:
+		await _tick()
+	_say("'%s'" % Game.objective)
+	await _walk(s[2], "out of the lamp room", 0.4)
+	for i in 1500:
+		await _tick()
+	_say("the island has turned %.2f; '%s'" % [_level.light.turned, Game.objective])
 
 func _breath(s: Array) -> void:
 	await _walk(s[2], s[0], 0.9)

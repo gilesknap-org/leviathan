@@ -6,6 +6,8 @@ inside, the lit far wall of the shaft below.
 Built by `build.sh level l1_station` from `layout.py`; writing in `texts.py`; logic in `l1_station.gd`; the waltz from `sounds.py`. North is -Z.
 Maps: [surface](l1_station_surface.png), [ground floor](l1_station_ground.png), [below](l1_station_below.png), [the shaft](l1_station_deep.png).
 
+Pictures, on High: [the jetty](../art/l1_jetty.jpg), [the front door](../art/l1_front.jpg), [the lighthouse](../art/l1_lighthouse.jpg), [the canteen](../art/l1_canteen.jpg), [from its balcony](../art/l1_canteen_balcony.jpg), [the workshop](../art/l1_workshop.jpg), [the service tunnel](../art/l1_service_tunnel.jpg), [the overlook console](../art/l1_overlook_console.jpg), [the pump hall](../art/l1_pump_hall.jpg), [the survey gallery](../art/l1_survey_gallery.jpg), [candlelight under the landing](../art/l1_candlelight.jpg), [the door at the bottom](../art/l1_kettle_door.jpg).
+
 ## Route
 
 ```
@@ -37,7 +39,7 @@ balcony, and the ladder into the safe room. Main power also opens a rock passage
 | `puzzle_post_1` | the listening post | nothing here: Vance's first phrase |
 | `l1_lift` | lift switch | `cs_descent`, end of level |
 
-**Quiet places.** `Puzzle_boiler` and `Puzzle_post_1` load `res://puzzles/<id>/` when it exists, else an empty room with a switch. The boiler room opens only after the pump hall
+**Quiet places.** `Puzzle_boiler` and `Puzzle_post_1` load `res://puzzles/<id>/`; both real rooms are in. Each lays its own steel sill over the gap the cave leaves outside its door, and saves the game when solved. The boiler room opens only after the pump hall
 fight, and nothing is left alive near it; the post has no enemy within 14 m.
 
 **The ending.** The lift stops at the first landing. `cs_descent` rides down a dark well to a shut steel door with warm light round its edges, a doormat,
@@ -69,8 +71,10 @@ Kettle, whose own scene (`cs_kettle`) starts at this door.
 
 ## Finds
 
-156 rivets, 10 flares, 7 injectors and 23 red amber, plus what enemies drop. Rivet gun in the workshop, spanner at reception. Bench in the safe room.
-Checkpoints: reception, canteen, safe room (heals), pump hall, first landing, lift station.
+156 rivets, 10 flares, 8 injectors and 23 red amber, plus what enemies drop. Rivet gun in the workshop, spanner at reception. Bench in the safe room.
+Checkpoints: reception, canteen, safe room (heals fully), pump hall, first landing, lift station; the others top health up to 80, so one stalker lunge never decides a retry. Not on Nightmare. The pump hall one saves again once the boiler is thawed.
+
+No ordinary fight waits for a lost enemy: every few seconds the idle are told where the player is, and one that has wedged itself out of sight comes in again by an entrance.
 
 ## What it says without words, and what a player will take it for
 
@@ -93,16 +97,20 @@ a wardrobe and a long table piled against a wall that broke anyway; a card game 
 
 ## Measured
 
-Bot walks on commit `02ede411`, boat to lift, with ordinary input. The puzzle rooms are stand-ins. "Competent" bot, Standard; a death ends the walk (it does not go back to the checkpoint), and it does not go looking for injectors.
+Bot walks on commit `2017dd0a`, boat to lift, with ordinary input and the real puzzle rooms. "Competent" bot, Standard; a death ends the walk (it does not go back to the checkpoint), and it does not go looking for injectors. Five of five finished.
 
-| Walk | Result |
-| --- | --- |
-| Taking no harm | complete in 368 s, nothing stuck |
-| Taking harm, seed 1 | complete in 379 s, 264 health lost |
-| seed 2 | died at 280 s, pump hall, to a host |
-| seed 3 | died at 152 s, workshop, to a host |
-| seed 4 | complete in 408 s, 231 health lost |
-| seed 5 | died at 369 s, survey gallery, to the stalker, having entered on 29 health |
+| Walk | Result | Lowest health |
+| --- | --- | --- |
+| Taking harm, seed 1 | complete in 420 s, 287 health lost | 24 |
+| seed 2 | complete in 444 s, 424 lost | 17 |
+| seed 3 | complete in 555 s, 327 lost | 1 |
+| seed 4 | complete in 477 s, 290 lost | 13 |
+| seed 5 | complete in 392 s, 371 lost | 1 |
+
+Taking no harm, the same route has nothing to get stuck on, but a bot that cannot die stays at the bottom if it backs over the shaft edge while fighting the arch
+stalker (once in four). A player dies there and is back at the first landing.
+
+Other checks, all through `test/playthrough.gd`: `rooms=1` both puzzle rooms (doorway, floor, solving, thaw), `falls=1` every deep drop, `siege=1` an enemy lost in the rock.
 
 Frame times at 2560 x 1440 on the RTX 3090, still pictures from 59 cameras, no fights in them:
 
@@ -112,6 +120,9 @@ Frame times at 2560 x 1440 on the RTX 3090, still pictures from 59 cameras, no f
 | Medium | 3.9 ms | 4.9 ms | gallery | 1.3 GB |
 | High | 6.0 ms | 9.4 ms | gallery | 1.6 GB |
 | Ultra | 8.6 ms | 11.7 ms | canteen balcony | 2.1 GB |
+
+In the pump hall fight on High, seen through the player's eyes with 3 to 5 enemies about: median 6.0 ms, worst 8.2 ms, from only 16 frames, as the rest of that
+film shared the card with a second copy of the game. The still pictures were timed on commit `02ede411`, before the last furniture went in.
 
 ## Every word a player reads
 

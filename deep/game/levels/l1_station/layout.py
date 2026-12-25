@@ -170,7 +170,7 @@ class Build:
         L.piece("sign_way_infirmary", 11.66, 2.95, -10, 90, 1.1); L.piece("poster_report", 14.0, 1.8, -15.66, 180); L.piece("medicine_cabinet", 16.4, 1.6, -15.66, 180); L.piece("medicine_door", 16.7, 1.6, -15.44, 290); self.log("doctor", 15.8, 0.77, -9.1, 0); L.pickup("injector", 16.4, 1.5, -15.5, 1, name="InjectorSick"); L.light("desk", 14.9, 0.75, -9.2, 0)
         L.decal("blood_pool", 16.2, 0, -12.6, (1.8, 1.6))
         L.corridor((2, -22), y=0, circuit="main", pipes=0); L.door(2, -20, "x", kind="open"); L.door(2, -24, "x", leaf="door_bulkhead", name="DoorHub")
-        L.zone("Reception", (-16, -0.5, -23), (20, 4, 4), "Station Nine, reception", ambience="amb_station", music="silence"); L.checkpoint("CheckReception", 2, 0, -7, 0)
+        L.zone("Reception", (-16, -0.5, -23), (20, 4, 4), "Station Nine, reception", ambience="amb_station", music="silence"); L.checkpoint("CheckReception", 2, 0, -7, 0, restore_health=80.0)
 
     def lobby(self):
         """Everyone was told to wait here with one bag each. Some of the ceiling came down on the queue."""
@@ -229,12 +229,12 @@ class Build:
         # Three ways out, painted large
         self.props(("sign_way_dormitories", -7.64, 3.35, -30, -90, 1.5), ("sign_way_workshop", 11.64, 3.35, -30, 90, 1.5), ("sign_way_service_tunnel", -7.64, 2.3, -25.4, -90, 1.0), ("sign_arrow", -7.64, 2.3, -24.42, -90, 1.0), ("sign_way_shaft", 2, 3.3, -43.64, 180, 1.3))
         L.node("Breakable", (-1.8, 0, -26.0), 20, name="CrateHub", mesh="crate_wood", size=(1.0, 0.9, 1.0), surface="wood", drops="flare", drop_amount=1)
-        L.pickup("flare", -6.9, 0.9, -36.4, 2, name="FlaresHub")
+        L.pickup("flare", -6.9, 0.9, -36.4, 2, name="FlaresHub"); L.pickup("injector", -3.4, 0.84, -27.0, 1, name="InjectorHub")
         # Cold store, off the balcony
         L.door(10, -44, "x", y=4, kind="crawl"); L.room("ColdStore", 8, -52, 16, -44, y=4, wall="wall_tile", floor="floor_white", ceil="ceil_panel")
         self.props(("fridge", 14.8, 4, -51.1, 180), ("fridge", 13.8, 4, -51.1, 180), ("shelf", 11, 4, -51.2, 180), *[("body_bag", 9.4 + i * 1.15, 4, -47.4 + 0.12 * (i % 3), 2 - i * 1.5) for i in range(5)], ("body_bag", 14.9, 4, -48.4, 88), ("tarp_hanging", 11.6, 6.6, -49.6, 0))
         L.decal("tally", 15.6, 5.6, -48, (1.6, 1.0), "e"); L.pickup("amber", 11.2, 5.06, -51.0, 3, name="AmberCold"); L.pickup("rivets", 15.0, 4.03, -49.9, 12, name="RivetsCold"); L.light("tube", 12, 7.35, -48, 90, energy=1.4, color="b8e0ff", style="flicker"); L.secret("SecretCold", (8.5, 4, -51.5), (15.5, 7, -44.6), "The cold store")
-        L.zone("Canteen", (-8, -0.5, -44), (12, 9, -24), "Canteen", ambience="amb_station", music="calm", direct="d1_hub", objective="Throw the three breakers: dormitories, workshop, service tunnel"); L.checkpoint("CheckHub", 2, 0, -26.5, 0)
+        L.zone("Canteen", (-8, -0.5, -44), (12, 9, -24), "Canteen", ambience="amb_station", music="calm", direct="d1_hub", objective="Throw the three breakers: dormitories, workshop, service tunnel"); L.checkpoint("CheckHub", 2, 0, -26.5, 0, restore_health=80.0)
         L.encounter("HubAmbush", (-7.5, 0, -43.5), (11.5, 7, -24.5), ["skitter*3", "host, skitter"], spawns=[(-5, 4, -42, 180), (10, 4, -38, 180), (2, 0.8, -34, 180), (-10, 0, -30, -90), (14, 0, -30, 90)], trigger=1, start_flag="l1_second", next_when_left=1)
 
     def _bent_rail(self):
@@ -413,7 +413,7 @@ class Build:
         L.door(44, -70, "z", y=y, kind="crawl", through=(47.2, y, -70.4)); L.tunnel([(44.6, y, -70), (46.4, y, -70.2)], radius=1.1, floor=0.8); L.chamber((48.8, y + 1.5, -71), (3.4, 2.8, 3.2), floor=y, wet=0.6, flesh=0.28, mineral=0.7)
         L.log("LogIri1", 48.6, y + 0.1, -72.2, recording="iri_01"); self.props(("crate_wood", 50.2, y, -72.4, 20), ("helmet", 47.8, y, -72.6, 0), ("tin", 50.0, y + 0.9, -72.2, 0)); L.decal("chalk_warm", 49, y + 1.5, -73.8, (2.0, 1.0), "n"); L.pickup("amber", 50.2, y + 0.95, -72.6, 4, name="AmberWarm"); L.effect("steam", 49.4, y + 0.2, -69.6, size=(0.5, 1, 0.5), amount=0.4); L.secret("SecretWarm", (46.4, y, -74.4), (52.4, y + 4, -68), "Thirty-one degrees")
         L.pickup("rivets", 37.6, 1.0, -86.7, 18, name="RivetsPump1"); L.pickup("rivets", 25.4, y + 0.86, -83, 12, name="RivetsPump2"); L.pickup("injector", 32, y + 0.86, -82.2, 1, name="InjectorPump"); L.pickup("flare", 26, y + 0.95, -71.6, 2, name="FlaresPump")
-        L.zone("PumpHall", (20, -4.4, -88), (53, 8, -64), "Pump hall", ambience="amb_station", music="tense"); L.checkpoint("CheckPumps", 22, 0, -62, 0)
+        L.zone("PumpHall", (20, -4.4, -88), (53, 8, -64), "Pump hall", ambience="amb_station", music="tense"); L.checkpoint("CheckPumps", 22, 0, -62, 0, restore_health=80.0)
         L.encounter("PumpFight", (20.5, -4, -87.5), (43.5, 7, -64.5), ["skitter*4", "skitter, host", "skitter, host", "host*2, skitter*3"], spawns=[(34, -3.6, -61.6, 180), (16.4, -4, -82, -90), (22, 0, -62, 180), (43, -4, -70, 90), (26, -4, -86, 180)], trigger=1, start_flag="l1_awake", next_when_left=1, flag_on_complete="l1_pumps_clear", objective_on_complete="Use the boiler below the main switch to thaw the shaft door")
         # Quiet after the fight: steam for the shaft door
         L.door(44, -82, "z", y=y, leaf="door_bulkhead", name="DoorBoiler", needs_flag="l1_pumps_clear", locked_text="Clear the pump hall first", depth=1.0)
@@ -495,7 +495,7 @@ class Build:
         for z in (-66.5, -71, -76, -81, -86):
             L.piece("stalactite", 2 + 7 * math.sin(z), 11, z, 0, 1.4, collide=False)
         L.look("cave", (-48, -47, -106), (15.5, 14, -60.2), fade=2.5); L.look("station", (-4, -24.4, -104), (4, -20, -95)); L.zone("Shaft", (-15, -46, -90), (16, 14, -60), "Upper shaft", ambience="amb_shaft", music="tense"); L.zone("Gallery", (-46, -16, -98), (-15, -3, -68), "Survey gallery", ambience="amb_mine", music="silence"); L.zone("LiftStation", (-14, -24.5, -106), (8, -19, -90), "Lift station", ambience="amb_station", music="calm")
-        L.checkpoint("CheckGallery", -9.6, -4, -71, 0, restore_health=60.0); L.encounter("ArchStalker", (-44, -14, -94), (-22, -4, -70), residents=[("stalker", -38.5, -14, -85.5, 200)], hunting=False); L.checkpoint("CheckLift", 0, -24, -98, 0)
+        L.checkpoint("CheckGallery", -9.6, -4, -71, 0, restore_health=80.0); L.encounter("ArchStalker", (-44, -14, -94), (-22, -4, -70), residents=[("stalker", -38.5, -14, -85.5, 200)], hunting=False); L.checkpoint("CheckLift", 0, -24, -98, 0, restore_health=80.0)
 
     def gallery(self):
         """Halden found something and camped beside it. The cave has been taking the camp back."""
@@ -562,9 +562,6 @@ class Build:
     def story(self):
         """Cutscenes, bearings, world settings."""
         L = self.L; shot = lambda name, pos, look, **k: [dict(type="CameraShot", name=name, pos=pos, yaw=0, look_target="@" + name + "At", **k), dict(type="Node3D", name=name + "At", pos=look, yaw=0)]
-        boat = [dict(type="Node3D", name="BoatStage", pos=(16, SEA + 0.1, 128), yaw=22, mesh="cutter"), dict(type="Node3D", name="BoatEnd", pos=(8.6, SEA + 0.15, 88), yaw=14)]
-        L.node("Cutscene", (0, 0, 0), name="CsLanding", id="cs_landing", stage="@BoatStage", children=boat + shot("LandA", (-14, 3.4, 132), (12, 2, 104), hold=9.0, fov=48) + shot("LandB", (21, 2.6, 108), (10, 4, 60), travel=14.0, hold=6.0, fov=52) + shot("LandC", (12, 1.2, 97), (30, 16, 20), travel=12.0, hold=10.0, fov=56) + shot("LandD", (-3, 1.9, 92), (7, -0.4, 84), cut=True, hold=9.0, fov=60)
-            + [dict(type="CutsceneCue", name="BoatRun", pos=(0, 0, 0), yaw=0, at=0.5, target="@BoatStage", move_to="@BoatEnd", move_time=44.0)])
         L.node("Cutscene", (0, 0, 0), name="CsPower", id="cs_power", children=shot("PowA", (24.6, 5.4, -66), (34, -2, -80), hold=5.0, fov=62) + shot("PowB", (30, 1.8, -83.2), (30, -2, -74), travel=5.0, hold=3.0, fov=56) + shot("PowC", (2, 5.6, -26.2), (2, 2, -38), cut=True, hold=4.0, fov=62) + shot("PowD", (36.8, 1.4, -82.6), (33.4, -3, -64.6), cut=True, hold=5.0, fov=44))
         L.node("Cutscene", (0, 0, 0), name="CsDescent", id="cs_descent", length=29.0, children=shot("DesA", (2, -21.4, -94), (2, -22.4, -101.8), hold=6.0, fov=50) + shot("DesB", (6, -18.5, -90), (0, -44, -76), cut=True, hold=5.0, fov=66) + shot("DesC", (2, -28.6, -102.6), (2, -34.7, -96.6), cut=True, hold=0.5, fov=58) + shot("DesD", (2, -34.4, -102.2), (2, -34.6, -96), travel=7.5, hold=1.0, fov=58) + shot("DesE", (2, -34.5, -99.4), (2, -34.4, -96), travel=5.0, hold=4.0, fov=60))
         for name, pos, when, until in (("MarkDoor", (2, 1.5, 4), "", "l1_inside"), ("MarkSwitch", (40, 1.2, -87), "l1_breakers", "l1_power"), ("MarkDorms", (-39, 1.2, -26), "l1_hub", "l1_dorms"), ("MarkShop", (28, 5.2, -39), "l1_hub", "l1_shop"), ("MarkTunnel", (-14, -2.8, -45), "l1_hub", "l1_tunnel")):

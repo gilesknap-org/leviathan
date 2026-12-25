@@ -488,6 +488,7 @@ func _burn(node: FeverNode, stand: Vector3) -> void:
 			moved += 1
 			continue
 		var shots := 0
+		var meets := {}
 		while is_instance_valid(f) and f.health > 0.0 and shots < 25 and p.alive:
 			if Game.in_combat():
 				bot.active = true
@@ -498,6 +499,11 @@ func _burn(node: FeverNode, stand: Vector3) -> void:
 			p.view.set_facing(atan2(-d.x, -d.z), atan2(d.y, Vector2(d.x, d.z).length()))
 			await _tick()
 			_supply()
+			var line := PhysicsRayQueryParameters3D.create(p.view.aim_origin(), at, Layers.SHOOTABLE, [p.get_rid()])
+			line.collide_with_areas = true
+			var ray := p.get_world_3d().direct_space_state.intersect_ray(line)
+			var met := "nothing" if not ray else str(ray.collider.owner_body.name) if ray.collider is Hitbox else str(ray.collider.name)
+			meets[met] = meets.get(met, 0) + 1
 			bot._mouse(MOUSE_BUTTON_LEFT, true)
 			await _tick()
 			await _tick()
@@ -511,7 +517,7 @@ func _burn(node: FeverNode, stand: Vector3) -> void:
 				for k in 130:
 					await _tick()
 			shots += 1
-		print("SHOT   %5.0f s %s with %d from %s" % [clock, f.name if is_instance_valid(f) else "feeder", shots, p.global_position.snapped(Vector3.ONE * 0.1)])
+		print("SHOT   %5.0f s %s with %d from %s, aimed at %s" % [clock, f.name if is_instance_valid(f) else "feeder", shots, p.global_position.snapped(Vector3.ONE * 0.1), meets])
 		if is_instance_valid(f) and f.health > 0.0:
 			f.smash()
 			moved += 1
@@ -652,14 +658,14 @@ func nerve() -> void:
 	await step(20)
 	say("outside, real room %s" % room.built())
 	var space := p.get_world_3d().direct_space_state
-	for k in 9:
+	for k in 23:
 		var row := ""
 		for x: float in [-0.8, 0.0, 0.8]:
-			var from := room.to_global(Vector3(x, 1.2, 2.0 - k * 0.5))
+			var from := room.to_global(Vector3(x, 1.2, 1.8 - k * 0.1))
 			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 3.0, Layers.WORLD))
 			var up := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + Vector3.UP * 3.0, Layers.WORLD))
 			row += "%6.2f/%.1f" % [hit.position.y - room.global_position.y if hit else -9.0, up.position.y - room.global_position.y if up else 9.0]
-		print("   z %.1f floor/roof %s" % [2.0 - k * 0.5, row])
+		print("   z %.1f floor/roof %s" % [1.8 - k * 0.1, row])
 	await _puzzle(room)
 	bot.active = false
 	bot.release_all()

@@ -42,8 +42,9 @@ func _on_leave(body: Node3D) -> void:
 	if body is Player:
 		if body.motor.water == self:
 			body.motor.water = null
-			for other: WaterVolume in get_tree().get_nodes_in_group(&"water"):
-				if other != self and other.overlaps_body(body):
+			# Built water puts its meshes in the group too.
+			for other in get_tree().get_nodes_in_group(&"water"):
+				if other is WaterVolume and other != self and other.overlaps_body(body):
 					body.motor.water = other
 		player_left.emit(body)
 	elif body is Enemy:

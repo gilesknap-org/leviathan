@@ -355,7 +355,7 @@ static func _paints() -> Dictionary:
 			paint.albedo_color = Color(row[1])
 			paint.roughness = row[2]
 			_own[row[0]] = paint
-		_own.grass = PuzzleLook.green(Color("3c5e2e"), Color("8a9258"))
+		_own.grass = PuzzleLook.green(Color("355428"), Color("7d8850"), 2.2, 0.55)
 	return _own
 
 func _controls() -> void:
@@ -608,10 +608,10 @@ func _hall() -> void:
 	lamp.reach = 8.0
 	add_child(lamp)
 	for x: float in [-2.2, 1.6]:
-		var s := Shell.light(self, Vector3(x, 4.4, -4.9), Color("ffe6b8"), 7.0, 7.0, true, "spot")
+		var s := Shell.light(self, Vector3(x, 4.4, -4.9), Color("ffe6b8"), 5.0, 7.0, true, "spot")
 		s.angle = 52.0
-	for p: Vector3 in [Vector3(-5.6, 3.4, -2.4), Vector3(5.6, 3.4, -2.4), Vector3(0, 3.4, -9.0)]:
-		Shell.light(self, p, Color("ffd9a0"), 2.8, 7.5)
+	for p: Vector3 in [Vector3(-5.0, 3.4, -3.0), Vector3(5.0, 3.4, -3.0), Vector3(0, 3.5, -7.6)]:
+		Shell.light(self, p, Color("ffd9a0"), 3.4, 9.0)
 
 func stand_for(p: PuzzlePiece) -> Vector3:
 	if String(p.name).begins_with("Points"):

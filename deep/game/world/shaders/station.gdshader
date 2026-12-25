@@ -90,7 +90,7 @@ void fragment() {
 	ALBEDO = base * mix(0.6, 1.0, mask.a);
 	METALLIC = metal;
 	ROUGHNESS = rough;
-	EMISSION = gloom * 0.7 * base * (1.0 - metal * 0.6) * (0.75 + 0.35 * (back * wn).y) * mask.a;
+	EMISSION = gloom * 0.7 * base * (1.0 - metal * 0.3) * (0.75 + 0.35 * (back * wn).y) * mask.a;
 	AO = mask.a; AO_LIGHT_AFFECT = 0.3;
 	NORMAL = normalize((VIEW_MATRIX * vec4(back * wn, 0.0)).xyz);
 }

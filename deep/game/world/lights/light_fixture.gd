@@ -72,7 +72,8 @@ func _ready() -> void:
 	else:
 		var o := OmniLight3D.new()
 		o.omni_range = reach if reach > 0.0 else k.range
-		o.omni_attenuation = 1.35
+		# A light with no lamp to be seen must not give itself away with a hot spot on the nearest wall
+		o.omni_attenuation = 0.8 if kind == "fill" else 1.35
 		light = o
 	light.position = k.get("at", Vector3.ZERO)
 	var aim: Vector3 = k.get("aim", Vector3.FORWARD)
@@ -87,7 +88,7 @@ func _ready() -> void:
 	light.shadow_bias = 0.06
 	light.shadow_normal_bias = 1.4
 	light.shadow_blur = 1.3
-	base_energy = energy if energy > 0.0 else float(k.energy)
+	base_energy = (energy if energy > 0.0 else float(k.energy)) * (0.65 if kind == "fill" else 1.0)
 	wants_shadow = shadow == "on" or (shadow == "auto" and k.shadow)
 	add_child(light)
 	add_to_group(&"light_fixtures")

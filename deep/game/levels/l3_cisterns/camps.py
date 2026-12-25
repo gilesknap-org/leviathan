@@ -105,8 +105,8 @@ def boat_camp(L):
 
 
 def puzzle_rooms(L):
-    L.puzzle("cards", 23, 33.4, 18.0, 0)
-    L.puzzle("locks", 1.8, 17.9, -54.6, 0, lamp=False); L.light("caged", 1.8, 20.7, -53.3, color="ffc04a", energy=2.4, reach=6.5)
+    L.puzzle("cards", 23, 33.4, 18.0, 0); put(L, props.gangway(), 23, 33.4, 18.0, solid=True, name="GangwayCards")
+    L.puzzle("locks", 1.8, 17.9, -54.6, 0, lamp=False); put(L, props.gangway(), 1.8, 17.9, -54.6, solid=True, name="GangwayLocks"); L.light("caged", 1.8, 20.7, -53.3, color="ffc04a", energy=2.4, reach=6.5)
     glow(L, 1.8, 19.0, -51.6, 5, 1.3, "35d8d0")
     vx, vz, vyaw = VEIL; L.node("CisternVeil", (vx, 33.4, vz), vyaw, name="Veil"); L.node("CisternFlag", (17.5, 35.2, 26), name="InLab", size=[5, 4, 6], flag="l3_in_lab")
 
@@ -126,10 +126,12 @@ def lance_camp(L):
 
 def choir(L):
     # A dark place, drawn by the light behind things
-    for x, y, z, r, e, c in ((47.2, 6.5, 8.5, 11, 2.6, "2f7fff"), (46.5, 10, -3, 11, 1.8, "2f9fff"), (31, 12.5, 11.5, 11, 1.8, "2f8fff"), (38, 4.4, 12.6, 8, 1.8, "35d8d0"), (33.5, 5.0, -4.6, 7, 1.7, "35ffc0"), (44.4, 6.2, -9, 8, 1.7, "2f8fff"),
+    for x, y, z, r, e, c in ((46.5, 10, -3, 11, 1.8, "2f9fff"), (31, 12.5, 11.5, 11, 1.8, "2f8fff"), (38, 4.4, 12.6, 8, 1.8, "35d8d0"), (33.5, 5.0, -4.6, 7, 1.7, "35ffc0"), (44.4, 6.2, -9, 8, 1.7, "2f8fff"),
             (42.6, 9.6, -21.5, 8, 1.7, "35d8d0"), (27.6, 8.6, -12, 7, 1.7, "2f8fff"), (29.2, 11.4, -20.5, 7, 1.5, "2f9fff"), (35.5, 9.2, -15.2, 6, 1.2, "35d8d0"), (41.5, 14, -36, 10, 2.2, "2f8fff"), (28.6, 13, -31.5, 9, 1.7, "35d8d0"),
             (52, 6.8, -11.6, 6, 1.3, "2f9fff"), (59.6, 8.0, -22.4, 7, 1.9, "35ffc0"), (32.5, 14.4, -43.5, 8, 1.6, "2f9fff"), (21.5, 17.8, -42, 8, 1.6, "35d8d0")):
         glow(L, x, y, z, r * 1.25, e * 2.6, c, fog=.08)
+    # Pale light at the far end, so that whoever walks the nave is a shape from as far off as the shore
+    glow(L, 47.6, 5.4, 4.6, 11, 11.0, "8fdcff", fog=.9)
     # Her listening post, under the mouth of the great pipe
     y = 3.4
     put(L, props.horn(), 45.8, y - .02, 2.2, 40, name="Horn"); L.piece("tape_recorder", 44.7, y + .53, 1.0, 280, scale=.9, collide=False); L.piece("bench", 44.7, y + .06, .9, 100); L.piece("mug", 44.8, y + .53, .2, 0, collide=False)
@@ -158,6 +160,8 @@ def ribs(L):
         a, b = RIBS[max(0, i - 1)], RIBS[min(len(RIBS) - 1, i + 1)]; yaw = math.degrees(math.atan2(a[0] - b[0], a[2] - b[2]))
         L.piece("pale_arch", x, y - 1.3, z, yaw, scale=(.45, .78, .5), collide=False)
         if i % 2: glow(L, x, y + 3.1, z, 7, 1.5, "7fc8ff")
+    # A stone to keep between you and a pale one, where the stair is widest
+    L.piece("stalagmite", -24.4, 19.1, -17.4, 35, scale=(1.75, 3.6, 2.7))
     glow(L, -13.5, 23.4, -4.2, 7, 1.6, "2fa8ff"); glow(L, -14.4, 28.6, 7.2, 7, 1.6, "35d8d0"); glow(L, -12, 34.6, 24, 8, 1.7, "2fa8ff")
 
 

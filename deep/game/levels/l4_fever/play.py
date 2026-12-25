@@ -77,7 +77,7 @@ class Play:
 
 def arrival(P):
     L = P.L
-    L.start(-13, 25.05, 126.6, 0)
+    L.start(-13, 25.05, 126.6, -11)
     # It hangs off the lip of the ledge: walk on and you slide down it, let go of the keys and you hold on, turn round and you can climb back
     L.node("Ladder", (-13, 13.6, 124.2), 180, name="Rope", size=(1.1, 11.9, 1.5), rungs=False)
     L.link((-13, 25.0, 125.6), (-13, 13.45, 122.0), enemies=False)
@@ -180,7 +180,7 @@ def ride(P):
     L.zone("Vein", (60, -9, -100), (150, 6, 44), "", announce=False, ambience="body", music="calm")
     L.zone("Pipes", (31, -8, -104), (72, 3, -76), "", announce=False, ambience="body", music="tense")
     L.zone("Basin", (13, -9, -72), (45, 7, -43), "The Choked Basin", ambience="body", music="tense", objective="Shoot the feeders, then burn the node")
-    L.checkpoint("DockSave", 46.5, -2.8, 9.5, -90, size=(5, 3, 6)); L.checkpoint("BasinSave", 28, -5.2, -48.6, 0, size=(12, 3, 4))
+    L.checkpoint("DockSave", 46.5, -2.8, 9.5, -90, size=(5, 3, 6), restore_health=100); L.checkpoint("BasinSave", 28, -5.2, -48.6, 0, size=(12, 3, 4), restore_health=70)
     L.pickup("rivets", 46, -2.85, 14, 12, name="DockRivets"); L.pickup("injector", 47.2, -2.85, 14.6, 1, name="DockInjector"); L.pickup("shells", 53, -2.85, 4.4, 4, name="DockShells")
     # The rapids: off the walls and onto the clot
     P.fight("Rapids", (99, -8, -56), (112, 2, -26), ["skitter*3", "skitter*2"], walls=[((104, -3, -36), (1, .2, 0)), ((105, -3, -44), (-1, .3, 0)), ((104, -3, -52), (1, .4, 0)), ((102, -3, -58), (-1, .3, .2))], floor=[], min_distance=5)

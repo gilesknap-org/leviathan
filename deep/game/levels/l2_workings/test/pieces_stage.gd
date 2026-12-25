@@ -30,8 +30,10 @@ func play() -> int:
 		await _board()
 		await _drills()
 		await _friends()
+		await _afresh()
 	if not only or "rooms" in only:
 		_own_names()
+		_thresholds()
 		await _switchyard()
 		await _post_two()
 		await _afresh()
@@ -90,7 +92,13 @@ func _quiet_rooms() -> void:
 	_say(held and not door.sealed, "or after a quarter of a minute with nobody fighting")
 	var tubs := level.get_node("Play/InclineTubs") as Barrier
 	_say(tubs._body.collision_layer != 0 and _use("PushTubs").prompt(player).begins_with("Use the Switchyard"), "tubs block the incline and say why")
+	var yard := level.get_node("Play/FightYard2") as EncounterZone
+	yard.start()
+	await _frames(60 * 6)
+	var after := yard.remaining()
 	Game.set_flag(&"puzzle_switchyard")
+	await _frames(60 * 4)
+	_say(after > 0 and yard.done and yard.find_children("*", "Enemy", true, false).is_empty() and not door.sealed, "a yard fight still on (%d left) is over once the Switchyard is solved" % after)
 	_say(tubs._body.collision_layer == 0 and not (level.find_child("TubLoad", true, false) as Node3D).visible and not (level.get_node("Play/Tub1") as Node3D).visible, "the Switchyard clears them, trucks and all")
 	var bolt := _use("CulvertBolt")
 	bolt.use(player)
@@ -124,9 +132,7 @@ func _drills() -> void:
 
 func _friends() -> void:
 	var hoist := _use("KettleHoist")
-	_say(hoist.prompt(player) == "Out of order", "the hoist: " + hoist.prompt(player))
-	Game.set_flag(&"kettle_hoist")
-	_say(hoist.ready_to_use(), "and with kettle_hoist: " + hoist.prompt(player))
+	_say(hoist.ready_to_use(), "the Kettle has connected the hoist: " + hoist.prompt(player))
 	for keep: Array in [["KeepWoolUse", "keep_wool", "KeepWool"], ["KeepDominoesUse", "keep_dominoes", "KeepDominoes"]]:
 		_use(keep[0]).use(player)
 		_say(bool(Game.flag(keep[1])) and not (level.find_child(keep[2], true, false) as Node3D).visible, "%s taken" % keep[0])
@@ -475,3 +481,19 @@ func _load_during_scene() -> void:
 	player.invulnerable = true
 	_say(Game.checkpoint_id == "Play/CheckFloor" and SaveFile.read().checkpoint == "Play/CheckFloor", "loading CheckFloor during it stays at %s, saved as %s" % [Game.checkpoint_id, SaveFile.read().checkpoint])
 	_say(bool(Game.flag(&"l2_pump_seen")) and not (level.get_node("Play/CheckPump") as Checkpoint).used and player.global_position.y < -35.0, "the pump hall is as it was then, the player at %s" % player.global_position.snapped(Vector3.ONE * 0.1))
+
+## A gap or a lip in front of a room's door is stepped over by bots and tripped on by people.
+func _thresholds() -> void:
+	var space := level.get_world_3d().direct_space_state
+	for room: PuzzleRoom in level.find_children("*", "PuzzleRoom", true, false):
+		for x: float in [-0.6, 0.0, 0.6]:
+			var off := ""
+			var last := NAN
+			for i in 24:
+				var at := room.to_global(Vector3(x, 0.5, 1.2 - i * 0.1))
+				var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(at, at + Vector3.DOWN * 1.5, Layers.WORLD))
+				var y: float = hit.position.y - room.global_position.y if hit else -1.0
+				if y < -0.05 or absf(y - last) > 0.08 or (i > 2 and y > 0.05):		# the rock may slope down to the sill, no more
+					off += " %.1f m out: %.2f" % [1.2 - i * 0.1, y]
+				last = y
+			_say(off == "", "%s: no dip or step through the door at %+.1f%s" % [room.id, x, off])

@@ -4,10 +4,10 @@ extends Level
 
 const MATERIALS: Array[String] = ["tissue", "veil", "lamp", "rib", "vessel", "sick", "sicklamp", "blood", "cilia", "cilia_sick"]
 ## The air where she is well, and where she is not.
-const WELL := {ambient = "50424c", ambient_energy = 1.25, fog = "1c1c38", fog_density = 0.015, volume = 0.018, volume_color = "8f9cd0",
-	exposure = 1.5, contrast = 1.16, saturation = 1.12, shadows = "0a0a1e", lights = "fff4ec", sdfgi = 1.1}
-const ILL := {ambient = "5a4654", ambient_energy = 1.7, fog = "180f28", fog_density = 0.022, volume = 0.024, volume_color = "8c7898",
-	exposure = 1.5, contrast = 1.18, saturation = 1.12, shadows = "0e0418", lights = "ffeedd", sdfgi = 1.1}
+const WELL := {ambient = "50424c", ambient_energy = 1.55, fog = "1c1c38", fog_density = 0.012, volume = 0.018, volume_color = "8f9cd0",
+	exposure = 1.52, contrast = 1.12, saturation = 1.04, shadows = "0a0a1e", lights = "fff4ec", sdfgi = 1.1}
+const ILL := {ambient = "54484c", ambient_energy = 1.75, fog = "180f28", fog_density = 0.017, volume = 0.024, volume_color = "8c7898",
+	exposure = 1.52, contrast = 1.12, saturation = 0.96, shadows = "0e0418", lights = "ffeedd", sdfgi = 1.1}
 ## name: centre, reach of the sickness, flag that heals it. Same order as `patches` in fever.gdshaderinc.
 ## Fights a player may leave behind, and how far off whoever is still in them gives up. In the bore that is before the next
 ## place that saves.

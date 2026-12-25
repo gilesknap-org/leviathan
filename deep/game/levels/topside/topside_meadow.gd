@@ -10,7 +10,7 @@ const KINDS := [
 	["Blades", 10.0, 5800, "tuft", 0.0, 21.0, {tall = 0.44}],
 	["Tufts", 10.0, 1000, "sheaf", 21.0, 62.0, {tall = 0.62, fade = 7.0}],
 	["Swathes", 20.0, 900, "swathe", 62.0, 190.0, {tall = 0.78, fade = 14.0}],
-	["Tussocks", 10.0, 34, "tussock", 0.0, 95.0, {tall = 0.95, fade = 10.0, tip_a = "93a83c", tip_b = "d9c070"}],
+	["Tussocks", 10.0, 34, "tussock", 0.0, 95.0, {tall = 0.95, fade = 10.0, tip_a = "87944a", tip_b = "c2ae72"}],
 	["Thrift", 10.0, 620, "thrift", 0.0, 64.0, {flower = 1.0, bloom = "e06a94", drift = 0.60, tall = 0.30, shift = Vector2(3.1, 7.7), fade = 9.0}],
 	["Cotton", 10.0, 380, "cotton", 0.0, 60.0, {flower = 1.0, bloom = "fff6e6", drift = 0.66, tall = 0.52, shift = Vector2(11.3, 2.9), fade = 9.0}],
 	["Buttercups", 10.0, 620, "daisy", 0.0, 46.0, {flower = 1.0, bloom = "f6c21c", drift = 0.60, tall = 0.36, shift = Vector2(5.9, 13.1), fade = 8.0}],

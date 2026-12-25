@@ -10,8 +10,8 @@ func check(ok: bool, what: String) -> void:
 func run() -> Array[String]:
 	var table: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Lips.TABLE))
 	for file in DirAccess.get_files_at("res://audio/voice"):
-		if not file.ends_with(".ogg.import"):
-			continue
+		if not file.ends_with(".ogg.import") or file.begins_with("ind_"):
+			continue  # the Induction's loudspeaker has no face
 		var id := file.trim_suffix(".ogg.import")
 		check(table.lines.has(id), "%s has no mouth: run tools/voice/lips.py %s" % [id, id])
 		var seconds: float = (load("res://audio/voice/%s.ogg" % id) as AudioStream).get_length()

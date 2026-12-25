@@ -17,7 +17,10 @@ def rock(L):
 
 def build(L):
     L.puzzle("switchyard", *YARD, -90, lamp=False); L.light("caged", 38.1, 2.75, 48.7, color="ffc04a", energy=3.4, reach=8, priority=1)     # the lamp, clear of the rock
+    L.carve_box((37.6, -0.02, 45.85), (39.0, 2.7, 48.15))        # level to the door: the cave leaves a lip of rock across it
     L.puzzle("post_2", *POST, 0)
+    for name, lo, hi in (("SillSwitchyard", (38.7, -0.3, 46.0), (39.56, -0.003, 48.0)), ("SillPost", (-2.0, -0.1, -37.76), (0.0, 0.197, -36.9))):
+        s = Mesh(); s.span("steel_dark", lo, hi, bevel=0.004); L.mesh(s, name=name)      # PuzzleRoom lays its own only over a wider gap than these
     m = Mesh()
     sign(m, "w_switch", 23.6, 2.55, 36.2, 20); sign(m, "w_switch", 38.2, 3.1, 47.0, 90, scale=0.9); sign(m, "n_incline", 13.4, 1.5, 38.0, 10, posts=1.5)
     k = Mesh()

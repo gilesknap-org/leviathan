@@ -316,7 +316,8 @@ func load_state(state: Variant) -> void:
 	_more_back(state.get("more", {}))
 	_loading = false
 	_refresh(now)
-	if state.get("solved", false) and not is_solved:
+	# Saved while the last train still ran, it is right with nothing left to notice it.
+	if (state.get("solved", false) or _is_right()) and not is_solved:
 		_finish(now)
 	changed.emit()
 

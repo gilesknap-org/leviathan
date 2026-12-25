@@ -167,6 +167,7 @@ def arrival(L, W):
         m.tube("rope", [(-13, y - 0.06, 124.0), (-13, y + 0.06, 124.0)], 0.06, 7, cap=True)          # knots
     L.mesh(m, solid=False, name="Blowhole")
     L.light("shaft", -13, 45.5, 124.4, energy=60.0, reach=40.0, angle=9.0, color="cfe2ff", fog=2.2, priority=3.0)
+    glow(L, -9.6, 23.4, 109.5, 4.0, 9.0, ROSE); glow(L, -5.6, 18.6, 89.0, 7.0, 11.0, BLUE); glow(L, -2.6, 14.6, 74.0, 9.0, 16.0, BLUE)          # the throat down to the court
     glow(L, -13, 33, 124.4, 2.5, 12.0, "a8c8f0"); glow(L, -13, 27.5, 126.0, 1.4, 6.0, "a8c8f0")
     m = solids.Mesh()
     hit = W.ray((0, 14, 71), (0, 1, 0), 20)
@@ -246,7 +247,7 @@ def gardens(L, W):
             y = next(y0 + (y1 - y0) * (b0 - a) / (b0 - b1) for b0, b1, y0, y1 in ((228, 114, -1, 10.5), (114, -14, 10.5, 10.5), (-14, -92, 10.5, 18), (-108, -171, 18.6, 26), (-171, -276, 26, 26)) if b0 >= a >= b1)
             hit = W.ray(ring_at((x, z), r, a, y + 1.6), (0, -1, 0), 3.5)
             if hit and abs(hit[0][1] - y) < 0.8:
-                q.append(hit[0] + (0, 0.03, 0))
+                q.append(hit[0] + (0, -0.08, 0))
         if len(q) > 4:
             t = np.linspace(0, 1, len(solids.smooth_path(np.array(q), 0.5)))
             lip.tube(VESSEL, solids.smooth_path(np.array(q), 0.5), 0.25 * np.clip(np.sin(np.clip(t, 0.01, 0.99) * math.pi) * 6, 0.15, 1), 9, cap=True, bump=0.06, seed=int(a0), wear=0.2, grime=0.05, wet=0.6)

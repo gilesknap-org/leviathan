@@ -67,7 +67,7 @@ def last(L, W):
     L.zone("Last", (-36, -7, -303), (40, 16, -262), "The Thin Wall", ambience="amb_garden", music="calm", objective="")
     L.zone("Heart", (-5, -7, -324), (9, 4, -303), "", announce=False, ambience="amb_heart", music="silence")
     kids = [dict(type="SpawnPoint", name=n, pos=[x - 2, y + 4.4, z + 288], yaw=yaw, kinds="skitter, host") for n, x, y, z, yaw in (("East", 31, -4.0, -277.6, 110), ("West", -28, -3.8, -300, -110), ("EastLow", 27, -4.5, -279.4, 110))]
-    L.node("EncounterZone", (2, -4.4 + 0.0, -288), name="Defend", size=[24, 6, 20], waves=["skitter*3", "skitter*3, host"], next_when_left=1, min_distance=6.0, objective_on_complete="Go through the thin wall", flag_on_complete="garden_defended", children=kids)
+    L.node("EncounterZone", (2, -4.4 + 0.0, -288), name="Defend", size=[24, 6, 20], waves=["skitter*4", "skitter*3, host", "skitter*4, host*2"], next_when_left=2, min_distance=6.0, objective_on_complete="Go through the thin wall", flag_on_complete="garden_defended", children=kids)
     L.checkpoint("BeforeLast", 4, -4.9, -268, 0, size=(6, 4, 4))
     x, y, z = gbody.PAPER
     L.node("StaticBody3D", (x, y, z), name="PaperWall", groups=["nav_ignore"], collision_layer=1, collision_mask=0)

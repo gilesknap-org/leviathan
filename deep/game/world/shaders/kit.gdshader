@@ -60,6 +60,6 @@ void fragment() {
 	NORMAL_MAP = texture(normal_map, UV).rgb;
 	NORMAL_MAP_DEPTH = 1.0 - 0.8 * wet * smoothstep(0.7, 0.9, n.y);
 	float open = 1.0 - 0.55 * clamp(COLOR.g, 0.0, 1.0);
-	EMISSION = gloom * 0.7 * base * (1.0 - metal * 0.6) * (0.75 + 0.35 * n.y) * open * orm.r;
+	EMISSION = gloom * 0.7 * base * (1.0 - metal * 0.3) * (0.75 + 0.35 * n.y) * open * orm.r;
 	AO = orm.r * open; AO_LIGHT_AFFECT = 0.25;
 }

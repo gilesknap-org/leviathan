@@ -161,7 +161,7 @@ Made by `texts.py`; edit the sources, not this list.
 - `n_load`: SUSPENDED LOAD / Nine tonnes on a hook. / Nobody stands under it twice.
 - `n_measure`: TAPE MEASURES / Sign for your tape. / They do NOT shrink. / Stop asking.
 - `w_kettle`: THE KETTLE / SOUP OR PASSENGERS. NOT BOTH.
-- `n_skyline`: HALDEN HEIGHTS SKYLINE / Thank you for riding with us. / Please take your hats, bags / and children with you.
+- `n_skyline`: HALDEN HEIGHTS SKYLINE / We hope you enjoyed the ride. / Please take your hats, bags / and children with you.
 - `n_nobody`: NOBODY IN HERE / Just wood. / Please try somewhere else.
 - `w_switch`: SWITCHYARD / WHAT GOES IN MUST BE SORTED OUT.
 - `n_incline`: THIS IS AN INCLINE / It is not a siding. / Whoever left these here, / the Switchyard is that way. / Dunmore

@@ -6,7 +6,7 @@ import numpy as np
 import gbloom
 import gbody
 import solids
-from gbloom import LAMP, PETAL, STALK, VEIL, ours
+from gbloom import LAMP, PETAL, RIB, STALK, VEIL, ours
 from membranes import Walls, cluster, curtain, strand
 from tissue import ring_at
 
@@ -45,6 +45,13 @@ def tree(L, W, x, z, y, height, spread, seed, petals=9, rings=4, solid=True, lig
         core = solids.Mesh(); core.tube(STALK, np.array([p - (0, 0.1, 0), p * 0.6 + top * 0.4, top]), np.array([0.075, 0.045, 0.05]) * height ** 0.85, 8, cap=False, wear=0.2, grime=0.0, wet=0.4); L.mesh(core, solid=True, name=f"Trunk{seed}", far=60)
     if light:
         glow(L, top[0], top[1] - height * 0.12, top[2], light, spread * 2.6 + 3)
+
+
+def sill(L):
+    """Between the duct's floor and the duet's own lies a gap 40 cm deep; a flat stone bridges it, just under both."""
+    x, y, z = gbody.DUET
+    m = solids.Mesh(); m.box(RIB, (1.5, 0.6, 3.0), (x + 0.65, y - 0.315, z), bevel=0.04, wear=0.4, wet=0.3)
+    L.mesh(m, solid=True, name="DuetSill", far=60)
 
 
 def hangers(L, W, spots, name, n=7, spread=1.7, drop=5.0, size=0.42, light=3.0):
@@ -291,6 +298,11 @@ def build(L):
     W = Walls(L)
     for part in (tear, edge, meadow, hollow, rope, last):
         part(L, W)
+    sill(L)
+    # What stands singly is drawn in wide batches: a third fewer calls for the same plants
+    for s in L.scatters:
+        if s["name"].rsplit("/", 1)[-1] not in ("grass", "grass_tall", "beads", "star"):
+            s["cell"] = 28; s["far"] = min((28, 34, 45, 60, 80, 110, 145), key=lambda f: abs(f - s["far"]))
     # Motes everywhere, thick over the hollow
     for x, y, z, s in ((0, 4, -13, (24, 8, 22)), (0, 1, -74, (60, 16, 56)), (0, -8, -176, (70, 34, 90)), (-6, 0, -246, (22, 8, 20)), (2, 0, -288, (38, 12, 34))):
         L.effect("spores", x, y, z, size=s)

@@ -27,7 +27,8 @@ func check(path: String) -> void:
 	var node := packed.instantiate()
 	root.add_child(node)
 	var sk := node.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
-	var ap := node.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
+	var players := node.find_children("*", "AnimationPlayer", true, false)
+	var ap := (players[0] if players else AnimationPlayer.new()) as AnimationPlayer      # Dr Vance has no clips
 	var info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path.get_basename() + ".json"))
 	var tris := 0
 	var shapes := {}
@@ -75,13 +76,18 @@ func check(path: String) -> void:
 				if not x.is_finite():
 					bad("%s: bone %s is not finite" % [a, sk.get_bone_name(b)])
 		var gap := 0.0
+		var where := ""
 		for b in sk.get_bone_count():
-			gap = maxf(gap, sk.get_bone_global_pose(b).origin.distance_to(first[b].origin))
+			var d := sk.get_bone_global_pose(b).origin.distance_to(first[b].origin)
+			if d > gap:
+				gap = d
+				where = sk.get_bone_name(b)
 		if moved < 0.001:
 			bad(a + " does not move")
 		# Godot's import may drop keys within 0.01 radians, which adds up along a tail; the file itself is held to 2 mm below.
-		if info[a].get("loop", false) and gap > 0.03:
-			bad("%s loop does not close after import: %.3f m" % [a, gap])
+		# A running foot swings at many metres a second, so the same reduction shows more there.
+		if info[a].get("loop", false) and gap > 0.03 + 0.002 * float(info[a].get("speed", 0)):
+			bad("%s loop does not close after import: %.3f m at %s, length %.4f" % [a, gap, where, clip.length])
 	if info.has("jaw_shape"):
 		await jaw(node, ap, info["jaw_shape"])
 	raw_loops(path, info)
@@ -122,6 +128,8 @@ func jaw(node: Node, ap: AnimationPlayer, shape: String) -> void:
 			bad(a + " has a still face")
 		if high[f.find_blend_shape_by_name(shape)] > 0.01:
 			bad(a + " opens the mouth by itself")
+	if ap.get_animation_list().is_empty():
+		return
 	ap.mixer_applied.connect(speak)
 	ap.play("talk_a")
 	var worst := 1.0
@@ -144,7 +152,8 @@ func raw_loops(path: String, info: Dictionary) -> void:
 	var node := doc.generate_scene(state)
 	root.add_child(node)
 	var sk := node.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
-	var ap := node.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
+	var players := node.find_children("*", "AnimationPlayer", true, false)
+	var ap := (players[0] if players else AnimationPlayer.new()) as AnimationPlayer      # Dr Vance has no clips
 	var worst := 0.0
 	for a in ap.get_animation_list():
 		if not info.get(a, {}).get("loop", false):

@@ -9,7 +9,7 @@ class_name HeightsToy extends Interactable
 # "I Do Like to Be Beside the Seaside", John A. Glover-Kind, 1907. Semitones from the C below middle A.
 const TUNE := [7, 9, 11, 12, 16, 14, 12, 14, 12, 9, 7, 7, 9, 11, 12, 14, 12, 11, 9, 7, 7, 9, 11, 12, 12, 16, 16, 14, 12, 9, 12, 14, 16, 14, 12, 12]
 
-const FORTUNES := ["You will travel. Mostly down", "A tall stranger. Too tall", "You will come into money. It will be tokens", "Avoid swans", "Someone is thinking of you. Do not turn round", "You will have another go"]
+const FORTUNES := ["You will travel. Mostly down", "A tall stranger. Too tall", "You will come into money. It will be tokens", "Avoid swans", "A letter is on its way. From Wages", "You will have another go"]
 
 var _note := 0
 var _camera: Camera3D
@@ -31,7 +31,7 @@ func _ready() -> void:
 		"piano":
 			verb = "Play a note"
 		"telescope":
-			verb = "Look through it"
+			verb = "Look through the telescope"
 		"photo":
 			verb = "Smile"
 			_flash = OmniLight3D.new()
@@ -40,7 +40,7 @@ func _ready() -> void:
 			_flash.position = Vector3(0, 1.0, 2.5)
 			add_child(_flash)
 		"slide":
-			verb = "Down you go"
+			verb = "Ride the slide"
 			extra_reach = 0.5
 			_curve = Curve3D.new()
 			for p: Array in path:

@@ -51,8 +51,11 @@ func run() -> Array[String]:
 	for i in 2:
 		_send(hosts[i], Vector3(100 + i * 20, 0, 6))
 	var opened := -1
+	var skitter := hosts[0] as Skitter
 	for i in 420:
 		await get_tree().physics_frame
+		# Not up a wall on the way there; once there, wanting to all the time.
+		skitter._climb_wait = 0.0 if skitter._door else 1.0
 		if doors[0].is_open and opened < 0:
 			opened = i
 		for k in 2:
