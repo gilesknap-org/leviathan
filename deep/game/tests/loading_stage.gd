@@ -6,8 +6,12 @@ var _before := 0
 var _gaps: Array[Array] = []
 var _part := "fade"
 var _watching := false
+## Within one picture: what had been reached, and when.
+var _marks: Array[Array] = []
 var _last_node := 0
 var _slow: Array[Array] = []
+## Seconds under each child of the level.
+var _branches := {}
 
 func play(args: PackedStringArray) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -26,6 +30,10 @@ func play(args: PackedStringArray) -> void:
 		return
 	if opt.has("parts"):
 		get_tree().node_added.connect(_on_node)
+	RenderingServer.frame_pre_draw.connect(func() -> void: _marks.append(["scripts", Time.get_ticks_usec()]))
+	RenderingServer.frame_post_draw.connect(func() -> void: _marks.append(["drawing", Time.get_ticks_usec()]))
+	get_tree().physics_frame.connect(func() -> void: _marks.append(["between", Time.get_ticks_usec()]))
+	get_tree().process_frame.connect(func() -> void: _marks.append(["physics", Time.get_ticks_usec()]))
 	var list: Array = Array(opt.levels.split(","))
 	if opt.has("again"):
 		list = list.reduce(func(sum: Array, id: String) -> Array: return sum + [id, id], [])
@@ -46,9 +54,12 @@ func play(args: PackedStringArray) -> void:
 			parts[g[0]] = parts.get(g[0], 0.0) + g[1]
 		print("LOAD %-12s %5.1f s in all, longest standstill %.2f s   %s" % [id, (Time.get_ticks_usec() - from) / 1e6, worst,
 			"  ".join(parts.keys().map(func(k: String) -> String: return "%s %.1f" % [k, parts[k]]))])
+		var often := _gaps.filter(func(g: Array) -> bool: return g[1] > 0.1).size()
+		print("     %d pictures, %d of them over 0.1 s" % [_gaps.size(), often])
 		for g in _gaps:
 			if g[1] > float(opt.still):
-				print("     %.2f s in '%s' at %.1f s" % [g[1], g[0], g[2] - from / 1e6])
+				print("     %.2f s in '%s' at %.1f s: %s" % [g[1], g[0], g[2] - from / 1e6,
+					", ".join(g[3].keys().map(func(k: String) -> String: return "%s %.2f" % [k, g[3][k]]))])
 		if opt.has("parts"):
 			_tell_slow()
 	SaveFile.erase()
@@ -56,9 +67,17 @@ func play(args: PackedStringArray) -> void:
 func _process(_delta: float) -> void:
 	var now := Time.get_ticks_usec()
 	if _watching:
-		_gaps.append([_part, (now - _before) / 1e6, _before / 1e6])
-		if _part == "first frames" and Game.level and Game.level.hud:
+		var spent := {}
+		var from := _before
+		for m in _marks:
+			spent[m[0]] = spent.get(m[0], 0.0) + (m[1] - from) / 1e6
+			from = m[1]
+		_gaps.append([_part, (now - _before) / 1e6, _before / 1e6, spent])
+		if opt.has("shots") and _gaps.size() in [30, 120, 121, 200]:
+			get_viewport().get_texture().get_image().save_jpg("%s/loading_%s_%03d.jpg" % [opt.shots, Game.level_id, _gaps.size()])
+		if _part == "first frames" and not Game.placing and Game.level and Game.level.hud:
 			_part = "warm"
+	_marks.clear()
 	_before = now
 
 ## Coming into the tree and getting ready are one long frame. What passed between one node and the next is put down to the next.
@@ -69,6 +88,9 @@ func _on_node(node: Node) -> void:
 
 func _blame(node: Node, what: String) -> void:
 	var now := Time.get_ticks_usec()
+	if _last_node and Game.level and Game.level.is_ancestor_of(node) and now - _last_node < 5000000:
+		var branch := str(Game.level.get_path_to(node)).get_slice("/", 0)
+		_branches[branch] = _branches.get(branch, 0.0) + (now - _last_node) / 1e6
 	if _last_node and now - _last_node > 30000:
 		_slow.append([(now - _last_node) / 1e6, "%s %s" % [node.name if not Game.level else str(Game.level.get_path_to(node)) if Game.level.is_ancestor_of(node) else str(node.name), what]])
 	_last_node = Time.get_ticks_usec()
@@ -77,14 +99,15 @@ func _tell_slow() -> void:
 	_slow.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
 	for t in _slow.slice(0, 25):
 		print("     %.2f s before %s" % [t[0], t[1]])
+	var names := _branches.keys()
+	names.sort_custom(func(a: String, b: String) -> bool: return _branches[a] > _branches[b])
+	print("     in all under  %s" % "  ".join(names.slice(0, 16).map(func(b: String) -> String: return "%s %.2f" % [b, _branches[b]])))
+	_branches.clear()
 	_slow.clear()
 	_last_node = 0
 
 ## What is in memory once the level has begun, and was not named by its own file nor there before.
 func _write(id: String) -> void:
-	var all: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Transit.NEEDS)) if FileAccess.file_exists(Transit.NEEDS) else {}
-	all.erase(id)
-	_store(all)
 	var files := _files("res://")
 	var before := {}
 	for f in files:
@@ -115,15 +138,17 @@ func _write(id: String) -> void:
 		for other in ResourceLoader.get_dependencies(f):
 			_with(_path_of(other), brought)
 	needs = needs.filter(func(f: String) -> bool: return not brought.has(f))
+	# The finished game goes without the artist's own files where the kit has the thing
+	for i in needs.size():
+		var name_ := String(needs[i]).get_file().get_basename()
+		if String(needs[i]).begins_with("res://models/props/") or String(needs[i]).begins_with("res://models/kit/"):
+			needs[i] = "res://world/kit/%s.res" % name_
+	needs = needs.filter(func(f: String) -> bool: return ResourceLoader.exists(f))
 	needs.sort()
-	all[id] = needs
-	_store(all)
-	print("NEEDS %s: %d files" % [id, needs.size()])
-
-func _store(all: Dictionary) -> void:
-	var file := FileAccess.open(Transit.NEEDS, FileAccess.WRITE)
-	file.store_string(JSON.stringify(all, "\t", true) + "\n")
+	var file := FileAccess.open("%s/%s.json" % [opt.write, id], FileAccess.WRITE)
+	file.store_string(JSON.stringify(needs))
 	file.close()
+	print("NEEDS %s: %d files" % [id, needs.size()])
 
 func _path_of(dependency: String) -> String:
 	var bits := dependency.split("::")

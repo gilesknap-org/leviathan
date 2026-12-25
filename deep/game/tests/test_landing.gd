@@ -73,13 +73,18 @@ func _watch(level: Level, until: float) -> void:
 func _state(level: Level) -> Dictionary:
 	var player := level.player
 	var view := player.view
+	# A hint comes by the clock, and on a busy machine between two of the scenes
+	var flags := Game.flags.duplicate()
+	for flag: String in Game.flags:
+		if flag.begins_with("hint_"):
+			flags.erase(flag)
 	var effects := 0
 	for bus in AudioServer.bus_count:
 		effects += AudioServer.get_bus_effect_count(bus)
 	return {
 		"place": player.global_position, "yaw": view.yaw, "pitch": view.pitch, "field of view": view.camera.fov, "eye": view.camera.global_transform.origin,
 		"camera in use": view.camera.current, "control": player.controlled, "health": player.health, "lamp": view.lamp.visible, "hands": view.hands.visible,
-		"weapon": Game.loadout.current, "flags": Game.flags.duplicate(), "objective": Game.objective, "things in the level": level.get_child_count(),
+		"weapon": Game.loadout.current, "flags": flags, "objective": Game.objective, "things in the level": level.get_child_count(),
 		"sound effects on the buses": effects, "loudness": AudioServer.get_bus_volume_db(0), "speed of time": Engine.time_scale,
 		"the knock": WorldFx.current.beating, "the weather": Music._ambience_name,
 		"environment": get_viewport().get_camera_3d().environment, "nodes of the Nellie": level.find_child("Nellie", true, false).find_children("*", "", true, false).size(),

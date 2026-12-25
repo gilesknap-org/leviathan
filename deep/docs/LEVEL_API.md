@@ -16,6 +16,9 @@ Everything here lives in `deep/game/core/level/` and is a plain script you attac
 5. A `NavigationRegion3D` anywhere. Left empty, it is baked from the level's static colliders when the level loads. For a
    big level bake it once and save it: `deep/tools/run.sh bake res://levels/<id>/<id>.tscn` (see below).
 6. Run it: `deep/tools/run.sh film scene=res://levels/<id>/<id>.tscn out=/tmp/shot at=2,5 place=0,0,4 face=90,0`.
+7. When its models change, write its list of what to read ahead: `deep/tools/needs.sh <id>` (into `core/needs.json`; `run.sh test shipped` fails when a
+   file on it is gone). What scripts `load()` as the level starts is read behind the loading screen that way. What is not on the list still
+   works, but holds that screen still. `run.sh render --disable-vsync --script res://tests/loading.gd -- levels=<id> parts=1` tells for how long, and at which nodes.
 
 Conventions: metres; steps up to 0.42 m are walked up; ledges from 0.45 to 2.15 m can be mantled; the player is 1.8 m tall, 1.12 m crouched,
 0.68 m wide; jumps clear about 3.5 m walking, 5.5 m sprinting, 7 m with a dash. Doorways for wardens need 1.8 m, for others 1.0 m.

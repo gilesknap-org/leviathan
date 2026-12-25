@@ -15,7 +15,7 @@ const HURT := 45.0
 
 ## How far above the bottom of the screen; lower while aiming, out of the way of the ring.
 const HEIGHT := 400.0
-const HEIGHT_AIMING := 290.0
+const HEIGHT_AIMING := 306.0
 
 var player: Player
 

@@ -85,6 +85,8 @@ var _packed_path := ""
 ## What the level's scripts asked for, read beforehand and kept, or going back to a checkpoint would read it all again.
 var _needs: Array[Resource] = []
 var _busy := false
+## A level has come into the tree and is being drawn for the first time. Its opening waits for that.
+var placing := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -361,7 +363,8 @@ func _enter(id: StringName, fade := 0.8) -> bool:
 	entering.emit(id)
 	await _transit.close(fade)
 	_leave()
-	if _packed_path != path:
+	var fresh := _packed_path != path
+	if fresh:
 		var needs: Array[Resource] = []
 		_packed = await _transit.load_scene(path, id, title_of(id), needs)
 		_packed_path = path
@@ -369,12 +372,20 @@ func _enter(id: StringName, fade := 0.8) -> bool:
 	# Made in one frame and put in place in the next, as each takes a while
 	var made := _packed.instantiate() if _packed else null
 	await get_tree().process_frame
+	if made and DisplayServer.get_name() != "headless":
+		# The level being left need not be drawn under the black
+		get_tree().root.disable_3d = true
+		if fresh and not OS.has_environment("NOREH"):
+			await Rehearsal.draw(made, self)
 	var ok := made != null and get_tree().change_scene_to_node(made) == OK
 	if ok:
+		if DisplayServer.get_name() != "headless":
+			await _first_look()
 		for i in 3:
 			await get_tree().process_frame
 		await Warmup.run(level as Level)
 	else:
+		get_tree().root.disable_3d = false
 		_packed_path = ""
 		level_id = before
 		if is_instance_valid(level):
@@ -386,6 +397,25 @@ func _enter(id: StringName, fade := 0.8) -> bool:
 	if not ok:
 		chapter_failed.emit(UNAVAILABLE)
 	return ok
+
+## The level is just coming into the tree. The first picture is still without it, so that the loading screen is not still for getting it ready
+## and for drawing it in one go, and the next ones reach further and further into it.
+func _first_look() -> void:
+	placing = true
+	var view := get_tree().root
+	while not get_tree().current_scene:
+		await get_tree().process_frame
+	view.disable_3d = false
+	var camera := view.get_camera_3d()
+	if camera:
+		var far := camera.far
+		for reach: float in [4.0, 15.0, 50.0, far]:
+			camera.far = reach
+			await get_tree().process_frame
+			# Some levels have a say in it themselves
+			if not is_instance_valid(camera) or camera.far != reach:
+				break
+	placing = false
 
 func _leave() -> void:
 	# The level being left stays in the tree while the next one loads. It must not open menus or pause the game.
