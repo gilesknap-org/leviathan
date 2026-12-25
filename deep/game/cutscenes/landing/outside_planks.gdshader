@@ -31,7 +31,7 @@ void fragment() {
 	vec3 n = normalize(g + vec3(m.x - 0.5, 0.0, m.y - 0.5) * mix(0.38, 0.06, pool) * flat_ + vec3(m.y - 0.5, 0.0, m.x - 0.5) * 0.8 * (1.0 - flat_) + vec3(ring, 0.0, -ring) * 0.09 * pool);
 	vec3 v = normalize(CAMERA_POSITION_WORLD - world), r = reflect(-v, n);
 	r.y = abs(r.y);
-	float f = 0.03 + 0.97 * pow(1.0 - max(dot(n, v), 0.0), 5.0);
+	float f = 0.03 + 0.97 * pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 5.0);
 	EMISSION = sky_glow(r) * f * mix(1.7, 3.0, pool) + sky_glow(vec3(0.0, 1.0, 0.0)) * base * 0.5;
 	// Every board lies a little differently, so the streak breaks at each seam; ripples fray it where water stands
 	vec3 to = normalize(lamp - p);
@@ -39,7 +39,9 @@ void fragment() {
 	float aside = (r.x * to.z - r.z * to.x) / max(length(to.xz), 0.1) + tip, high = r.y - to.y;
 	float seam = smoothstep(0.02, 0.09, abs(fract((p.z - 90.0) / 0.36) - 0.5) * 2.0);
 	float wet = mix(0.34, 1.0, smoothstep(0.2, 0.7, pool + (0.5 - m.z) * 0.8));
-	EMISSION += gold * flat_ * seam * wet * (exp(-pow(aside / 0.06, 2.0)) + 0.22 * exp(-pow(aside / 0.15, 2.0))) * exp(-pow(high / 0.5, 2.0)) * 1.25;
+	// Squares by hand: pow() of a negative number is no number on some cards
+	float near = aside / 0.06, wide = aside / 0.15, steep = high / 0.5;
+	EMISSION += gold * flat_ * seam * wet * (exp(-near * near) + 0.22 * exp(-wide * wide)) * exp(-steep * steep) * 1.25;
 	ALBEDO = base * mix(mix(0.5, 0.085, flat_), 0.03, pool);
 	ROUGHNESS = mix(mix(0.55, 0.34, flat_), 0.10, pool);
 	SPECULAR = 0.5;
