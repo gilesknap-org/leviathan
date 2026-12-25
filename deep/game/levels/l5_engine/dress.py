@@ -26,7 +26,7 @@ def sign(m, name, x, y, z, yaw, posts=0.0, scale=1.0):
     w, h = next(v for k, v in SIZE.items() if name.startswith(k)); w *= scale; h *= scale; k = Mesh()
     k.box("steel_dark", (w + 0.06, h + 0.06, 0.03), (0, 0, 0.02)); k.quad(MAT + name, w, h, (0, 0, -0.004))
     for s in (-1, 1) if posts else ():
-        k.beam("steel_dark", (s * w * 0.4, -posts, 0.06), (s * w * 0.4, h * 0.45, 0.06), (0.06, 0.06), grime=0.4)
+        t = 0.14 if posts > 2.6 else 0.06; k.beam("steel_dark", (s * w * 0.4, -posts, 0.034 + t / 2), (s * w * 0.4, h * 0.45, 0.034 + t / 2), (t, t), grime=0.4)
     m.merge(k, (x, y, z), yaw)
 
 
@@ -62,7 +62,7 @@ def lights(L):
     L.light("fill", 2, 46, -30, reach=14, energy=1.6, color=COLD)
     # Separator: sodium above dark machines, white at the wheel
     L.light("caged", 13.2, 8.2, -36.5, reach=13, energy=5.5, color=WHITE); L.light("spot", 16, 11.4, -53.5, pitch=-90, reach=12, energy=14, angle=34, color="d4ecc8", fog=1.0, priority=2)
-    L.light("flood", 26.6, 8.0, -61.9, **aim((26.6, 9.85, -61.9), (21, 8, -61.5)), reach=13, energy=8, color=WHITE); L.light("caged", 6.6, 9.6, -43, reach=11, energy=4, color="d4ecc8", style="flicker"); L.light("fill", 16, 8, -47, reach=13, energy=1.5, color=COLD)
+    L.light("flood", 26.6, 8.0, -61.9, yaw=aim((26.6, 9.85, -61.9), (21, 8, -61.5))["yaw"], reach=13, energy=8, color=WHITE); L.light("caged", 6.6, 9.6, -43, reach=11, energy=4, color="d4ecc8", style="flicker"); L.light("fill", 16, 8, -47, reach=13, energy=1.5, color=COLD)
     L.light("bio", -4, 5.0, -48.6, reach=9, energy=2.0, color=TEAL)
     # West: growths and nothing else
     for p, r, e in ((at(-24, 45, 27.6), 10, 2.4), (at(-37, 44.4, 29.6), 10, 2.2), (at(-51, 44.2, 32), 11, 2.4), (at(-66, 51.5, 33.6), 9, 2.2), (at(-88, 51.5, 35.4), 9, 2.2), (at(-79, 68.5, 35.4), 7, 1.8)): L.light("bio", *p3(p), reach=r, energy=e, color=TEAL)
@@ -87,7 +87,7 @@ def lights(L):
 def signs(L, m):
     sign(m, "s_lookout", -4.6, 25.3, 46.6, 200, posts=1.2); sign(m, "s_auto", *p3(rig(26.8, 7.2, 18.7)), 60 + 200, posts=1.6); sign(m, "s_hands", 33.2, 18.6, 25.9, 0, posts=1.6)
     sign(m, "s_valves", 40.0 - 0.07, 21.7, -12.0, 90, scale=0.9); sign(m, "s_feed1", 14.0, 8.05, -39.86, 180, scale=1.2); sign(m, "s_noise", 41.0, 21.6, -8.16, 0); sign(m, "s_lost", 47.4, 19.5, 33.0, 0)
-    sign(m, "s_feed3", 8.6, 42.7, 6.3, 0 + 25, posts=2.7); sign(m, "s_feed2", *p3(at(-79, 40.6, 10.6)), 102, posts=2.75)
+    sign(m, "s_feed3", 8.6, 42.7, 6.3, 0 + 25, posts=2.7); sign(m, "s_feed2", *p3(at(-79, 40.6, 10.6)), 102, posts=3.3)
 
 
 def model(L, path, x, y, z, yaw=0, glow=None, name=None, **set):
@@ -114,7 +114,7 @@ def post(L, m):
     model(L, "props/vance_rug", *on(0.3, -1.5, 0.02), 172); L.piece("chair", *on(0.2, -1.7), 172); L.piece("crate_wood_small", *on(1.5, -0.9), 20); model(L, "props/flashcards", *on(1.5, -0.85, 0.46), 14)
     model(L, "props/tape_recorder", *on(-1.5, -1.0), 160); model(L, "props/jar_glow", *on(-1.9, -0.5), 0, "58e0b0", energy=0.7, reach=3.5); L.piece("mug", *on(0.75, -1.75), 30)
     # the lamp, on a hook of its own
-    m.tube("steel_dark", [(x + 1.35, y, z - 0.35), (x + 1.35, y + 1.9, z - 0.35), (x + 1.25, y + 2.1, z - 0.5), (x + 1.05, y + 2.02, z - 0.6)], 0.02, 8); L.light("caged", x + 1.05, y + 1.85, z - 0.6, color="ffcf3a", energy=3.4, reach=9, priority=3)
+    m.tube("steel_dark", [on(1.35, -0.35, -0.12),  (x + 1.35, y + 1.9, z - 0.35), (x + 1.25, y + 2.1, z - 0.5), (x + 1.05, y + 2.02, z - 0.6)], 0.045, 8); L.light("caged", x + 1.05, y + 1.85, z - 0.6, color="ffcf3a", energy=3.4, reach=9, priority=3)
 
 
 def last_words(m):

@@ -91,7 +91,7 @@ def hall(L):
     for k in range(26):
         a, r = k * 137.5, 8.0 + 9.0 * rng.random(); x, _, z = at(a, r, 0) * (1.05, 1, 0.95) + (-28, 0, -128); y = rng.uniform(66, 92); c = ("g_gold", "g_gold", "g_rose", "g_violet")[k % 4]; s = rng.uniform(0.7, 1.35)
         if x < -34 and abs(z + 130) < 3.2: continue       # the way across to the ledge
-        d = rng.uniform(-0.5, 0.5, (3, 2)); v = 86 + seat((x, 86, z), (0, 1, 0), 18, 24) + 0.3; p = [(x, v, z), (x + d[0, 0], y + (v - y) * 0.6, z + d[0, 1]), (x + d[1, 0], y + (v - y) * 0.25, z + d[1, 1]), (x, y, z)]
+        d = rng.uniform(-0.5, 0.5, (3, 2)); v = 86 + seat((x, 86, z), (0, 1, 0), 18, 24) + 0.09; p = [(x, v, z), (x + d[0, 0], y + (v - y) * 0.6, z + d[0, 1]), (x + d[1, 0], y + (v - y) * 0.25, z + d[1, 1]), (x, y, z)]
         stalks.tube(MAT + c, smooth_path([np.array(q, float) for q in p], 2.0), 0.035 * s, 5, wear=0.12); m.tube(MAT + c, [(x, y + 0.1, z), (x, y - 0.12 * s, z), (x, y - 0.5 * s, z), (x, y - 0.95 * s, z), (x, y - 1.15 * s, z)], [0.04 * s, 0.20 * s, 0.34 * s, 0.22 * s, 0.03 * s], 10, wear=0.9)
         for j in range(5):
             f = j * 1.2566 + k; e = np.array([math.cos(f), 0, math.sin(f)]); m.tube("flesh_prop", [np.array((x, y + 0.05, z)) + e * 0.10 * s, np.array((x, y - 0.35 * s, z)) + e * 0.42 * s, np.array((x, y - 0.95 * s, z)) + e * 0.36 * s], [0.07 * s, 0.10 * s, 0.015], 5, squash=0.35)
@@ -102,7 +102,7 @@ def bell(L):
     m = Mesh(); rng = np.random.default_rng(8)          # the raft: a flat cap of the old rock with a skin of light round it
     m.rock("rock_wet", 1.0, (0, -0.75, 0), None, seed=5, detail=3, squash=(3.1, 0.8, 3.1)); m.cyl("rock_wet", 2.75, 0.32, (0, -0.32, 0), seg=22, bevel=0.1, wet=1.0)
     for k in range(26):
-        a = k * 0.2417; m.tube(MAT + "g_teal", [(2.7 * math.cos(a), -0.25, 2.7 * math.sin(a)), (3.0 * math.cos(a), -0.9, 3.0 * math.sin(a)), (2.9 * math.cos(a), -1.5 - rng.random(), 2.9 * math.sin(a))], 0.03, 5)
+        a = k * 0.2417; m.tube(MAT + "g_teal", [(2.7 * math.cos(a), -0.25, 2.7 * math.sin(a)), (3.0 * math.cos(a), -0.9, 3.0 * math.sin(a)), (2.9 * math.cos(a), -1.1 - 0.85 * rng.random(), 2.9 * math.sin(a))], 0.03, 5)
     out = Mesh(); out.merge(m, (-71.95, 85.0, -132.6)); L.mesh(out, solid=False, name="Raft")
 
 
@@ -129,7 +129,8 @@ def arches(L):
         L.mesh(k, solid=False, name="LandingProps")
     q = bore(205, 9.8, 125.0); solid(L, P.walkway([bore(204, 11.6, 125.0), bore(204, 5.5, 125.2)], width=1.6, rails="", plank=True), "LastBoard")
     k = Mesh()                               # it goes out over nothing on two struts, and hangs on to the boards behind it
-    for s in (-1, 1): a = bore(204 + s * 3.4, 7.6, 124.96); d = bore(204 + s * 2.4, 16.2, 119.6) - a; k.beam("wood_dark", a, end(a, d, np.linalg.norm(d), 0.3, 18), (0.3, 0.3)); k.beam("wood_dark", bore(204 + s * 2.6, 12.0, 121.9), bore(204 + s * 2.6, 12.0, 125.0), (0.2, 0.2))
+    side = lambda r: math.degrees(0.76 / r)          # under the board's two edges
+    for s in (-1, 1): a = bore(204 + s * side(7.6), 7.6, 124.93); d = bore(204 + s * side(16.2), 16.2, 119.6) - a; k.beam("wood_dark", a, end(a, d, np.linalg.norm(d), 0.3, 18), (0.3, 0.3)); k.beam("wood_dark", bore(204 + s * side(11.2), 11.2, 122.5), bore(204 + s * side(11.2), 11.2, 124.9), (0.2, 0.2))
     L.mesh(k, solid=False, name="LastProps")
     # The canteen's round window, seen across the shaft
     w = bore(66, 14.6, 121.6); k = Mesh(); k.lathe("brass", [(1.25, -0.2), (1.55, -0.2), (1.55, 0.25), (1.25, 0.25)], (0, 0, 0), euler(x=90), 36, wear=0.5); k.cyl("window_lit", 1.27, 0.06, (0, 0, 0.02), euler(x=90), 30)

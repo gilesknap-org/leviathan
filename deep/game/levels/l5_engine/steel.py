@@ -34,6 +34,7 @@ def balcony(L):
     # What the surveyors built to look at Deposit Four from, and stopped using
     solid(L, P.plate([(-3.4, 41.5), (3.4, 41.5), (3.4, 46.5), (-3.4, 46.5)], 24.12, "grate"), "Lookout"); m, c = Mesh(), Mesh()
     pts = [np.array(q, float) for q in ((-3.3, 24.12, 43.6), (-3.3, 24.12, 41.6), (-0.9, 24.12, 41.6))]; P.rail_run(m, pts); pts2 = [np.array(q, float) for q in ((1.5, 24.12, 41.6), (3.3, 24.12, 41.6), (3.3, 24.12, 43.6))]; P.rail_run(m, pts2)
+    for x in (-3.3, 3.3): m.beam("paint_yellow", (x, 24.02, 41.6), (x, 25.17, 41.6), (0.05, 0.05), grime=0.3)          # the corners
     # The middle of the rail is bent out and down
     m.tube("paint_yellow", smooth_path([(-0.9, 25.17, 41.6), (-0.4, 25.0, 41.2), (0.05, 24.5, 40.85), (0.2, 24.15, 40.9)], 0.15), 0.028, 8, grime=0.4)
     for q in (pts, pts2):
@@ -51,17 +52,18 @@ def gallery(L):
     s = at(23.5, 37.0, 18.4); solid(L, P.steps(s, (18.75, 21.0, 32.1), width=1.5), "BridgeStair")
     run = [s] + P.arc(20, -50, (37.0, 37.6), 18.2, 11.2, step=8) + [at(-60, 38.0, 9.6), at(-72, 38.2, 8.05), at(-76, 38.4, 8.02)]
     solid(L, P.walkway(run, width=1.5, rails="lr", gaps=((14.5, 17.5), (46.5, 49.5))), "ServiceBridge")
-    m = Mesh()
+    m = Mesh(); way = smooth_path(run, 0.9)
     for p in P.arc(14, -44, 37.3, 17.6, 11.8, step=11.5):
-        for side in (-0.76, 0.76):
-            q = p * (1 + side / 37.3, 1, 1 + side / 37.3) - (0, 0.08, 0); m.rod("steel_dark", q, end(q, (q[0] * 0.10, 11, q[2] * 0.10), 11.6, 0.1, 30), 0.022, 5)
+        c = way[np.argmin(np.linalg.norm((way - p)[:, [0, 2]], axis=1))]
+        for side in (-0.76, 0.76):          # each to the outside of the edge beam
+            q = c + at(math.degrees(math.atan2(c[0], c[2])), side) - (0, 0.1, 0); m.rod("steel_dark", q, end(q, (q[0] * 0.10, 11, q[2] * 0.10), 11.6, 0.1, 30), 0.022, 5)
     L.mesh(m, solid=False, name="BridgeCords", far=70)
 
 
 def yard(L):
     q = [(30, 0.6), (42.5, 0.6), (42.5, 26.6), (30, 26.6)]; m, c = P.plate(q, 17.0, "floor_plate", rails=())
-    for a, b in (((30.1, 17, 0.7), (30.1, 17, 13.2)), ((30.1, 17, 18.2), (30.1, 17, 26.5))):
-        a, b = np.array(a, float), np.array(b, float); P.rail_run(m, [a, b]); P.both(c, "steel", [a, b, b + (0, 1, 0), a + (0, 1, 0)], (1, 0, 0))
+    for a, b in (((30.1, 17, 0.7), (30.1, 17, 13.2)), ((30.1, 17, 18.2), (30.1, 17, 26.5)), ((30.1, 17, 26.5), (32.65, 17, 26.5)), ((35.35, 17, 26.5), (42.4, 17, 26.5))):          # the last two: over the gap to the Mud House
+        a, b = np.array(a, float), np.array(b, float); P.rail_run(m, [a, b]); P.both(c, "steel", [a, b, b + (0, 1, 0), a + (0, 1, 0)], (1, 0, 0) if a[0] == b[0] else (0, 0, 1))
     solid(L, (m, c), "Yard")
     for z in (3, 12.5, 23.5):
         k = Mesh(); a = np.array((30.6, 16.6, z)); d = at(math.degrees(math.atan2(30, z)), 42.6, 6.0 if z < 20 else 8.0) - a; k.beam("rust", a, end(a, d, np.linalg.norm(d), 0.4, 24), (0.5, 0.6), grime=0.5); L.mesh(k, solid=False, name="YardBrace")
@@ -88,7 +90,7 @@ def drill(L):
     for l in (-7.2, 7.2):
         P.truss(t, rig(27.6, l, -0.3), rig(27.6, l, 16.7), 1.3, mat="paint_yellow"); w = rig(27.6, l, 0); L.colliders.append(((w[0] - 0.7, 0, w[2] - 0.7), (w[0] + 0.7, 16.6, w[2] + 0.7)))
         t.box("concrete", (2.6, 0.9, 2.6), w + (0, 0.1, 0), 30, bevel=0.06, grime=0.6)
-        stays.rod("steel", rig(15.0, l * 1.08, 16.95), rig(33.0, l * 0.5, 30.1), 0.05, 6); stays.rod("steel", rig(23, l * 1.08, 16.95), rig(33.4, l * 0.5, 30.1), 0.05, 6)
+        stays.rod("steel", rig(15.0, l * 1.08, 16.95), rig(33.0, l * 0.5, 30.02), 0.05, 6); stays.rod("steel", rig(23, l * 1.08, 16.95), rig(33.4, l * 0.5, 30.02), 0.05, 6)
     # Guides on both sides of the bore, from the head down to the deck
     a, b = H.WOUND + H.AXIS * 5.2, H.WOUND + H.AXIS * 25
     for s in (-1, 1):
@@ -152,7 +154,7 @@ def control(L):
     for i, (p0, p1, y0, y1) in enumerate(a):
         solid(L, P.steps(at(p1, 37.4, y1), at(p0, 37.4, y0), width=1.8), f"WallStair{i}")
     for i, (p0, p1, y) in enumerate(((123.6, 125.8, 20.0), (137.4, 139.5, 14.65), (151.1, 153.2, 9.3))):
-        solid(L, P.plate([flat(at(p0, 36.4)) if i else (31.5, -18.4), flat(at(p1, 36.4)), flat(at(p1, 38.8)), flat(at(p0, 38.8)) if i else (34.7, -21.6)], y, "grate", rails=(0,) if i else ()), f"WallLanding{i}")
+        solid(L, P.plate([flat(at(p0, 36.4)) if i else (31.5, -18.4), flat(at(p1, 36.4)), flat(at(p1, 38.8)), flat(at(p0, 38.8)) if i else (34.7, -21.6)], y, "grate", rails=(0, 2) if i else ()), f"WallLanding{i}")
 
 
 def ring(L):
@@ -161,9 +163,9 @@ def ring(L):
     for name, p0, p1, r0, r1 in (("A", -9, 8, 20, 25.5), ("B", 17, 41, 19.5, 25.5), ("C", 51, 71, 24, 30.2), ("D", 81, 107, 19.5, 26.5)):
         solid(L, P.plate([flat(at(p0, r0)), flat(at((p0 + p1) / 2, r0 * 1.01)), flat(at(p1, r0)), flat(at(p1, r1)), flat(at((p0 + p1) / 2, r1 * 1.015)), flat(at(p0, r1))], y, "floor_plate" if name in "BD" else "grate"), "MidRing" + name)
         for q in ((p0 + 2, r1 - 1), (p1 - 2, r1 - 1)):
-            w = at(*q); t.beam("rust", w + (0, -0.2, 0), w + (0, 7.9, 0), (0.42, 0.42), grime=0.6); L.colliders.append(((w[0] - 0.22, 0, w[2] - 0.22), (w[0] + 0.22, 7.7, w[2] + 0.22)))
+            w = at(*q); t.beam("rust", w + (0, -0.2, 0), w + (0, 7.975, 0), (0.42, 0.42), grime=0.6); L.colliders.append(((w[0] - 0.22, 0, w[2] - 0.22), (w[0] + 0.22, 7.7, w[2] + 0.22)))
         for q0, q1 in (((p0 + 2, r1 - 1), (p0 + 5, r0 + 1)), ((p1 - 2, r1 - 1), (p1 - 5, r0 + 1))):
-            t.beam("rust", at(*q0, 4.2), at(*q1, 7.85), (0.2, 0.24), grime=0.6)
+            t.beam("rust", at(*q0, 4.2), at(*q1, 7.89), (0.2, 0.24), grime=0.6)
     solid(L, P.steps(at(126, 30.5, 2.2), at(107.5, 25.0, 8.0), width=2.0, rails="r"), "MidStair")
     for a, d, r0, r1 in ((8, 1, 21, 24), (17, -1, 21, 24), (41, 1, 21, 24), (51, -1, 25, 28), (71, 1, 25, 28), (81, -1, 21, 24)):       # torn edges: the joists go on a little, bent down
         for r in (r0, r1):
@@ -175,11 +177,16 @@ def crown(L):
     c = [(-6.6, -10.5), (-1, -12.6), (9.5, -12.6), (11.5, -3), (9.5, 8), (-4, 8), (-6.6, 4.5)]
     m, k = P.plate(c, 40.0, "floor_plate", thick=0.25, hole=(1.3, -3.0, 4.35), rails=(3, 4, 5, 6)); a, b = np.array([-6.6, 40, 4.5]), np.array([-6.6, 40, -10.5])
     solid(L, (m, k), "CrownDeck")
-    solid(L, P.walkway([(17.3, 39.25, -36.4), (16.4, 40, -33.2), (13.5, 40, -25), (8.6, 40, -12.3)], width=1.8), "CrownBridge")
-    solid(L, P.walkway([(-1.2, 40, -12.4), (-1.0, 41.4, -22), (0, 43.0, -33.6), (0, 42.8, -38.8)], width=1.8), "SealedBridge")
+    over, sealed = [(17.3, 39.25, -36.4), (16.4, 40, -33.2), (13.5, 40, -25), (8.6, 40, -12.3)], [(-1.2, 40, -12.4), (-1.0, 41.4, -22), (0, 43.0, -33.6), (0, 42.8, -38.8)]
+    solid(L, P.walkway(over, width=1.8), "CrownBridge"); solid(L, P.walkway(sealed, width=1.8), "SealedBridge")
     t = Mesh()
-    for x, z in c + [(13.5, -25), (15, -30), (-1, -22), (-0.4, -29)]:
+    for x, z in c:
         r = math.hypot(x, z); top = 22 + 36 * math.sqrt(max(1 - ((r * 1.15) / 44) ** 2, 0)); t.rod("steel", (x, 39.9, z), (x * 1.15, top + 1, z * 1.15), 0.035, 6)
+    for way in (over, sealed):          # the two bridges, by both edges
+        way = smooth_path(way, 0.9)
+        for f in (0.36, 0.68):
+            i = int(len(way) * f); d = way[i + 1] - way[i - 1]; s = np.array([-d[2], 0, d[0]]) / math.hypot(d[0], d[2])
+            for e in (-0.92, 0.92): q = way[i] + s * e - (0, 0.1, 0); t.rod("steel", q, end(q, (q[0] * 0.05, 12, q[2] * 0.05), 12.0, 0.1, 40), 0.028, 6)
     L.mesh(t, solid=False, name="CrownCables")
     f = Mesh()                  # the collar their pipe bites with
     f.tube("steel_dark", [(1.3 + 3.75 * math.cos(a), 40.42, -3 + 3.75 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 26)], 0.3, 10, closed=False, grime=0.4); L.mesh(f, solid=False, name="CrownClamp")
@@ -191,7 +198,7 @@ def separator(L):
     L.door(14, -40, "x", y=4, leaf="blast_door", name="SeparatorDoor"); L.door(4, -50, "z", y=4, leaf="door_leaf", name="SeparatorWest")
     # Two settling drums wall off the far half; between them the stamps
     for x in (8.2, 24.0):
-        L.piece("tank_big", x, 4, -53.5, 0)
+        L.piece("tank_big", x, 3.46, -53.5, 0)          # up to the ceiling and no further
     f = Mesh()
     for x in (12.7, 19.3):
         for z in (-56.4, -50.6):
@@ -222,4 +229,6 @@ def feeds(L):
             c = np.array([np.interp(d, s, p[:, k]) for k in range(3)]); u = np.array([np.interp(d, s, t[:, k]) for k in range(3)]); m.lathe("steel_dark", [(0.33, -0.16), (0.47, -0.16), (0.47, 0.16), (0.33, 0.16)], c, look_basis(u), 12, grime=0.4)
         for a in range(4):
             n1 = np.cross(t, (0, 1, 0.01)); n1 /= np.linalg.norm(n1, axis=1, keepdims=True); n2 = np.cross(n1, t); an = a * math.pi / 2 + 0.78; m.tube("rust", p + (n1 * math.cos(an) + n2 * math.sin(an)) * 0.41, 0.045, 5, grime=0.5)
+        for q, o in ([(5, None)], [(5, None), (7, None), (9, (0, 1, 0)), (10, (0, 1, 0))], [])[i]:          # clamps in the wall; in the auricle they hang
+            c = p[np.argmin(np.linalg.norm(p - pts[q], axis=1))]; o = np.array(o or at(math.degrees(math.atan2(c[0], c[2])), 1), float); w = 0.12 if o[1] else 0.3; m.beam("rust", c + o * 0.3, end(c, o, 3.0, 0.3), (w, w * 1.2), grime=0.5)
         L.mesh(g, solid=False, name=f"FeedGlow{i + 1}"); L.mesh(m, solid=False, name=f"FeedPipe{i + 1}")

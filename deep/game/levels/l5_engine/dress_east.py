@@ -111,7 +111,7 @@ def crown(L):
         m.tube(mat, smooth_path([np.array((x + rng.uniform(-.15, .15), 40.0 + r + 0.012, z + rng.uniform(-.15, .15))) for x, z in pts], 0.25), r, 7, grime=0.4)
     # Chain falls and work lamps slung from the deck stays
     for x, z, h in ((6.6, -7.2, 1.9), (-3.4, 3.0, 2.3), (6.9, 3.6, 2.1)):
-        falls.rod("steel", (x, 40 + h, z), end((x, 40 + h, z), (x * 0.1, 14 - h, z * 0.1), 15, 0.1, 30), 0.014, 5); m.box("paint_orange", (0.2, 0.34, 0.2), (x, 40 + h, z), 20, bevel=0.03, wear=0.7); m.tube("steel", [(x, 39.85 + h, z), (x + 0.05, 39.72 + h, z), (x + 0.02, 39.62 + h, z), (x - 0.05, 39.64 + h, z)], 0.02, 6)
+        falls.rod("steel", (x, 40.14 + h, z), end((x, 40 + h, z), (x * 0.1, 14 - h, z * 0.1), 15, 0.1, 30), 0.014, 5); m.box("paint_orange", (0.2, 0.34, 0.2), (x, 40 + h, z), 20, bevel=0.03, wear=0.7); m.tube("steel", [(x, 39.85 + h, z), (x + 0.05, 39.72 + h, z), (x + 0.02, 39.62 + h, z), (x - 0.05, 39.64 + h, z)], 0.02, 6)
     L.mesh(m, solid=False, name="CrownWork", far=60); L.mesh(falls, solid=False, name="FallCords", far=60)
     for x, z, s in ((6.8, 1.0, 2.0), (-4.0, -5.6, 1.6), (4.0, -10.6, 2.2), (0.6, 6.4, 1.4)): L.decal("stain", x, 40.05, z, (s, s * 0.8))
 
@@ -123,9 +123,11 @@ def drill(L):
     m = Mesh()                  # hoses and cables from the frame, hanging into the well and away under the deck
     for k in range(7):
         a = 0.4 + k * 0.92; u = np.array([math.cos(a), 0, math.sin(a)]); t = np.array([-u[2], 0, u[0]]) * (1 if k % 2 else -1); s = rig(21, 0, 17.05) + u * 3.0; out = 1.1 + 0.7 * ((k * 5) % 3); drop = -2.6 - 1.5 * abs(math.sin(k * 2.2))
-        m.tube("rubber" if k % 3 else "cable_red", smooth_path([s + u * (out + 0.5) + t * 2.4, s + u * out + t * 1.3, s + u * 0.55 + t * 0.2 + (0, 0.02, 0), s + (0, 0.13, 0), s - u * 0.22 + (0, -0.35, 0), s - u * 0.34 + (0, drop * 0.7, 0), s - u * 0.1 + t * 0.3 + (0, drop, 0), s + u * 0.3 + t * 0.6 + (0, drop * 0.6, 0), s + u * 0.8 + t * 0.7 + (0, -0.31, 0)], 0.25), 0.032 + 0.018 * (k % 2), 7)
+        way = smooth_path([s + u * (out + 0.5) + t * 2.4, s + u * out + t * 1.3, s + u * 0.55 + t * 0.2 + (0, 0.02, 0), s + (0, 0.13, 0), s - u * 0.22 + (0, -0.35, 0), s - u * 0.34 + (0, drop * 0.7, 0), s - u * 0.1 + t * 0.3 + (0, drop, 0), s + u * 0.3 + t * 0.6 + (0, drop * 0.6, 0), s + u * 0.8 + t * 0.7 + (0, -0.31, 0)], 0.25); low = int(np.argmin(way[:, 1])); rim = int(np.argmin(np.linalg.norm(way - s - (0, 0.13, 0), axis=1)))
+        for j, part in enumerate((way[:rim + 1], way[rim:low + 1], way[low:])): m.tube("rubber" if k % 3 else "cable_red", part + (0, 0.004 * (j % 2), 0), 0.032 + 0.018 * (k % 2), 7)          # three lengths, each held at both ends
+    up = np.array((0, 1, 0)) - H.AXIS * H.AXIS[1]; up /= np.linalg.norm(up)          # the upper outside chord of the boom's guides
     for l, z in ((-7.2, 0.2), (7.2, -0.2)):
-        m.tube("rubber", smooth_path([rig(33.4, l * 0.72, 30.1), rig(29, l * 0.86, 24.5), rig(25, l * 0.96, 19.5), rig(24.8, l * 0.95, 17.3), rig(24.0, l * 0.88, 17.05), rig(22.6, l * 0.8, 17.05)], 0.5), 0.05, 7); s = -1 if l < 0 else 1; m.tube("cable_yellow", smooth_path([rig(33.4, l * 0.62, 30.1), rig(27, l * 0.72, 22.6), rig(20.5, l * 0.55, 20.6), H.WOUND + H.AXIS * 6 + S60 * 1.9 * s - (0, 0.45, 0)], 0.6), 0.03, 6)
+        m.tube("rubber", smooth_path([rig(33.4, l * 0.72, 30.02), rig(29, l * 0.86, 24.5), rig(25, l * 0.96, 19.5), rig(24.8, l * 0.95, 17.3), rig(24.0, l * 0.88, 17.05), rig(22.6, l * 0.8, 17.05)], 0.5), 0.05, 7); s = -1 if l < 0 else 1; m.tube("cable_yellow", smooth_path([rig(33.4, l * 0.62, 30.02), rig(27, l * 0.72, 22.6), rig(20.5, l * 0.55, 20.6), H.WOUND + H.AXIS * 6 + S60 * (1.9 + 0.375) * s - (0, 0.4, 0) + up * 0.375], 0.6), 0.03, 6)
     L.mesh(m, solid=False, name="DrillCords", far=90)
 
 
@@ -139,14 +141,21 @@ def ring(L):
     for i, (phi, y) in enumerate(((-22, 1.4), (14, 6), (40, 4), (86, 5), (104, 6), (150, 7), (172, 8), (-60, 7), (-90, 8), (-130, 4), (-42, 12), (66, 9))): hang(L, ("vessel_opening", "drill_pipe_wound", "vessel_gill")[i % 3], at(phi, 30, y + 0.6), at(phi, 1), sink=0.12, scale=(1.3, 1.0, 1.8)[i % 3], far=14)
 
 
+def girth(far):
+    """How thick a square arm must be that reaches so far out of the wall."""
+    return max(0.14, 0.3925 * (math.sqrt(1.16 + 0.4 * far) - 1.2))
+
+
 def runs(L):
     """Pipes and cables that tie the rooms of the rig together, on the wall and overhead."""
     m, slung = Mesh(), Mesh()
     for i, (y, r, mat) in enumerate(((21.6, 0.16, "paint_red"), (22.1, 0.11, "steel"), (22.5, 0.08, "paint_teal"))):
         x = 42.0 - (y - 21.6) * 0.5; e = 39.4 - 0.45 * i; m.merge(P.pipe_run([(e, 21.45, 28.1), (e, 21.45, 27.3 - 0.2 * i), (x, y, 26.0), (x, y, 14), (x - 0.4, y, 7), (x - 1.2, y, 1.2), (39.6, y + 1.2, -3.4), (39.6, y + 1.2, -6.4), (40.5 + 0.35 * i, y + 1.2, -7.2), (40.5 + 0.35 * i, y + 1.2, -8.1)], r=r, mat=mat))
-    for z in range(3, 26, 4): m.beam("steel_dark", (42.6, 21.3, z), (41.5, 21.3, z), (0.08, 0.1)); m.beam("steel_dark", (41.6, 21.3, z), (41.6, 23.0, z), (0.06, 0.08))
+    for z in (5, 9, 11.5, 17, 21, 25.4):          # arms out of the wall, with an upright for the two thin ones
+        x = 41.6 - (0.4 * (14 - z) / 7 if 7 < z < 14 else 0.4 + 0.8 * (7 - z) / 5.8 if z <= 7 else 0.0); m.beam("steel_dark", (x - 0.12, 21.38, z), (w := end((x, 21.38, z), (1, 0, 0), 4.5, 0.2)), (girth(w[0] - x),) * 2, grime=0.5); m.beam("steel_dark", (x, 21.35, z), (x, 23.0, z), (0.06, 0.08))
+    for x, y, z in ((40.3, 21.7, 0.0), (39.42, 22.58, -4.0)): q = end((x, y, z), (1, 0, 0), 6.0, 0.2); m.beam("steel_dark", (x - 0.05, y, z), q, (girth(q[0] - x),) * 2, grime=0.5); m.beam("steel_dark", (x - 0.1 if z < 0 else x - 0.2, y, z), (x - 0.1 if z < 0 else x - 0.2, y + 1.25, z), (0.06, 0.08))
     for k in range(6):          # slung from the engine house to the control deck and the yard
-        a = rig(34 + k * 0.6, 4.2 + 0.3 * k, 30.1); b = np.array([40.1, 23.45 + 0.06 * (k % 3), -8.4 - k * 0.22]); mid = (a + b) / 2 - (0, 2.0 + 0.5 * k, 0); slung.tube(("rubber", "cable_red", "rubber", "cable_yellow", "rubber", "rubber")[k], [a, (a + mid) / 2 - (0, 0.5, 0), mid, (b + mid) / 2 - (0, 0.4, 0), b], 0.035, 6)
-        c = np.array([30.6 + k * 1.3, 21.7, 28.1]); a = rig(34 + k * 0.6, -4.2 - 0.3 * k, 30.1); mid = (a + c) / 2 - (0, 1.6 + 0.4 * k, 0); slung.tube(("cable_red", "rubber", "rubber")[k % 3], [a, mid, c], 0.035, 6)
+        a = rig(34 + k * 0.6, 4.2 + 0.3 * k, 30.02); b = np.array([40.02, 23.45 + 0.06 * (k % 3), -8.4 - k * 0.22]); mid = (a + b) / 2 - (0, 2.0 + 0.5 * k, 0); slung.tube(("rubber", "cable_red", "rubber", "cable_yellow", "rubber", "rubber")[k], [a, (a + mid) / 2 - (0, 0.5, 0), mid, (b + mid) / 2 - (0, 0.4, 0), b], 0.035, 6)
+        c = np.array([30.6 + k * 1.3, 21.7, 28.1]); a = rig(34 + k * 0.6, -4.2 - 0.3 * k, 30.02); mid = (a + c) / 2 - (0, 1.6 + 0.4 * k, 0); slung.tube(("cable_red", "rubber", "rubber")[k % 3], [a, mid, c], 0.035, 6)
     L.mesh(m, solid=False, name="RigRuns", far=120); L.mesh(slung, solid=False, name="SlungCords", far=120)
     for phi in range(-40, 20, 6): hang(L, "cable_clamp", at(phi, 39.5, 17.4 - abs(phi - 14) * 0.09), at(phi, 1), sink=0.03)

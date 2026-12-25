@@ -1,5 +1,9 @@
 {
 	"mended": false,
+	"whole": [
+		"Play/TheHeart",
+		"Play/TheBore"
+	],
 	"exceptions": [
 		{
 			"name": "Geo/RopeWay",
@@ -12,6 +16,22 @@
 		{
 			"name": "Play/Loader",
 			"why": "a load of drill pipe on its carriage: open ends are what drill pipe has"
+		},
+		{
+			"name": "Geo/FeedGlow1",
+			"why": "the feed runs inside the wall for most of its way; where it comes out it has clamps"
+		},
+		{
+			"name": "Geo/FeedPipe1",
+			"why": "the feed runs inside the wall for most of its way; where it comes out it has clamps"
+		},
+		{
+			"name": "Geo/FeedGlow2",
+			"why": "the feed runs inside the wall for most of its way; where it comes out it has clamps"
+		},
+		{
+			"name": "Geo/FeedPipe2",
+			"why": "the feed runs inside the wall for most of its way; where it comes out it has clamps"
 		}
 	]
 }

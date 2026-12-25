@@ -3,7 +3,7 @@ class_name EngineOutdoors extends Node3D
 
 const SUN := Vector3(-0.97, 0.11, -0.12)
 ## How far the player's camera sees under the ground, and in the open. The card sorts lamps by depth in 32 steps of this length: the shorter, the
-## fewer each point has to ask. The furthest sight inside is SIGHT_MAX m (test/sight.py).
+## fewer each point has to ask. The furthest sight inside is 144 m (test/sight.py).
 const REACH_IN := 180.0
 const REACH_OUT := 600.0
 

@@ -98,4 +98,4 @@ def arches(L):
 def shore(L):
     for x, z in ((-90, -160), (-97, -183), (-84, -186), (-103, -166), (-76, -158)): y = float(topside(np.array(x), np.array(z))); L.set(sets.fallen, x, y, z, x * 7 % 360, ground=True)
     for x, z in ((-80, -170.4), (-90, -170.6), (-100, -171.6)): L.piece("survey_post", x, float(topside(np.array(x), np.array(z))) - 0.1, z, 90, tilt=(3, 5)); L.pieces[-1]["drop"] = True
-    L.path((-76, 167.5, -174), (-90, 163, -174), (-106, 157, -174), width=1.6); L.scatter("pebbles", 0.5, lo=(-122, 150, -222), hi=(-20, 186, -122), scale=(0.7, 1.4)); L.scatter("rock_a", 0.03, lo=(-122, 150, -222), hi=(-20, 186, -122), scale=(0.5, 2.0), align=0.5, sink=0.2)
+    L.path((-76, 167.5, -174), (-90, 163, -174), (-106, 157, -174), width=1.6); L.scatter("pebbles", 0.49, lo=(-122, 150, -222), hi=(-20, 186, -122), scale=(0.7, 1.4)); L.scatter("rock_a", 0.03, lo=(-122, 150, -222), hi=(-20, 186, -122), scale=(0.5, 2.0), align=0.5, sink=0.2)

@@ -52,6 +52,6 @@ def hang(L, name, p, d, grow=False, sink=0.08, roll=0.0, scale=1.0, far=9.0, fac
     h = hit(L, p, d, far)
     if h is None: return None
     q, n = h; p = np.array(p, float); d = np.array(d, float); d /= np.linalg.norm(d); q = p + d * seat(p, d, np.linalg.norm(q - p), far + 1)
-    if face is not None: q, n = q + d * (0.03 - TOP.get(name, 0.0) * scale), np.array(face, float); sink = 0.0      # it hangs: only the tip of it is in the roof
+    if face is not None: q, n = q + d * ((-0.006 if "sac" in name else 0.03) - TOP.get(name, 0.0) * scale), np.array(face, float); sink = 0.0      # it hangs by its tip
     yaw = math.degrees(math.atan2(-n[0], -n[2])); up = math.degrees(math.asin(np.clip(n[1], -1, 1))); q = q - n * sink
     L.piece(name, *q, yaw + (roll if grow else 0), scale=scale, tilt=(-90 + up, 0) if grow else (min(max(up, -25), 25), roll), collide=False); return q, n
