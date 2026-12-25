@@ -108,7 +108,7 @@ func _host(arena: Level) -> void:
 	arena.add_child(host)
 	host.global_position = Vector3(0, 0.05, 12)
 	await get_tree().physics_frame
-	check(host.collision_layer == 0, "a host lying down is in the way")
+	check(host.collision_layer == Layers.SLEEPER, "a host lying down is in the way")
 	check(host.model.player.current_animation == &"lie", "a host lying down plays %s" % host.model.player.current_animation)
 	host.alert(arena.player.global_position, false)
 	var from := host.global_position

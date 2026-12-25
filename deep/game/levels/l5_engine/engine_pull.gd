@@ -32,7 +32,7 @@ func can_use(_player: Player) -> bool:
 	return enabled
 
 func prompt(_player: Player) -> String:
-	return "Hold {interact} Pull it"
+	return "Hold {interact} to pull the bore"
 
 func use(_player: Player) -> void:
 	pass

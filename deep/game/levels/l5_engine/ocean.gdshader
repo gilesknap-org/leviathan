@@ -1,6 +1,6 @@
 shader_type spatial;
 // Evening sea to the horizon.
-render_mode cull_disabled, specular_schlick_ggx;
+render_mode cull_disabled, specular_schlick_ggx, fog_disabled;
 uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
 uniform vec3 sun_dir = vec3(-0.97, 0.11, -0.12);
 uniform float swell = 0.5;
@@ -34,5 +34,5 @@ void fragment() {
 	ALBEDO = vec3(0.0); ROUGHNESS = 1.0; SPECULAR = 0.0;
 	// The far edge is the colour the sky has there, so the line between them is only a line
 	vec3 away = normalize(vec3(-v.x, 0.001, -v.z)); float there = pow(max(dot(away, normalize(vec3(s.x, 0.0, s.z))) * 0.5 + 0.5, 0.0), 2.2);
-	EMISSION = mix(col, mix(vec3(0.26, 0.17, 0.24), vec3(1.25, 0.42, 0.10), there) * 0.92, smoothstep(500.0, 3000.0, dist) * 0.96);
+	EMISSION = mix(col, mix(vec3(0.26, 0.17, 0.24), vec3(1.25, 0.42, 0.10), there) + vec3(1.0, 0.45, 0.12) * (pow(max(dot(-v, s), 0.0), 10.0) * 0.35 + pow(max(dot(-v, s), 0.0), 80.0) * 1.1), smoothstep(400.0, 2600.0, dist));
 }

@@ -3,6 +3,8 @@ class_name EngineEnding extends Node3D
 # The island lifts its head, looks back once, and dives. Times are seconds from the start of cs_ending.
 
 const PEOPLE := ["olwen", "kit", "lamb", "dobbs", "anselm", "tully", "marlow"]
+## The Nellie's deck, over the water.
+const DECK := 0.97
 const RISE := 9.0
 const LOOK := 21.0
 const DIVE := 37.0
@@ -18,8 +20,11 @@ var _head: Node3D
 var _creature: Node3D
 var _eye: OmniLight3D
 var _boat_home := Transform3D.IDENTITY
+var _thanked := false
+var _sung := false
 
 func _ready() -> void:
+	Story.line_started.connect(_on_line)
 	for id: String in PEOPLE:
 		_seat(id)
 	if ResourceLoader.exists("res://models/setpieces/creature.glb"):
@@ -61,8 +66,11 @@ func _seat(id: String) -> void:
 		return
 	var who := (load(path) as PackedScene).instantiate()
 	mark.add_child(who)
+	# The marks are at seat height; the models have their feet at 0. Whoever cannot sit stands in front of the bench.
+	var sits := who.find_children("*", "AnimationPlayer", true, false).any(func(p: AnimationPlayer) -> bool: return p.has_animation(&"sit"))
+	who.position = Vector3(0, DECK - mark.position.y, 0.0 if sits else -0.45)
 	for player: AnimationPlayer in who.find_children("*", "AnimationPlayer", true, false):
-		for clip: StringName in [&"sit", &"sit_idle", &"idle"]:
+		for clip: StringName in [&"sit", &"idle"]:
 			if player.has_animation(clip):
 				player.play(clip)
 				player.seek(randf() * 2.0)
@@ -112,8 +120,17 @@ func rumble_up() -> void:
 	Fx.shake(0.25)
 	Settings.rumble(0.4, 0.3, 2.0)
 
+## Her last phrase, once, and never before the line that says what it means.
 func song() -> void:
+	if not _thanked or _sung:
+		return
+	_sung = true
 	EngineSound.play("goodbye", self, null, -2.0)
+
+func _on_line(id: StringName) -> void:
+	if id == &"end_07":
+		_thanked = true
+		song()
 
 func close_down() -> void:
 	_clock = -1.0

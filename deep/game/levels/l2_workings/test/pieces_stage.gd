@@ -24,11 +24,15 @@ func play() -> int:
 		await _left_behind()
 		await _kept_on_the_floor()
 		await _open()
+		await _stuck_one()
 	if not only or "pieces" in only:
-		_quiet_rooms()
+		await _quiet_rooms()
 		await _board()
 		await _drills()
 		await _friends()
+	if not only or "foreman" in only:
+		await _foreman_gets_about()
+		await _open()
 	if not only or "secrets" in only:
 		await _hidden()
 		await _ways_out()
@@ -63,10 +67,15 @@ func _quiet_rooms() -> void:
 	_say(door.sealed, "the Switchyard is sealed during a fight in the yard")
 	fight.completed.emit()
 	_say(not door.sealed, "and opens after it")
+	fight.started.emit()
+	await _frames(60 * 10)
+	var held := door.sealed
+	await _frames(60 * 8)
+	_say(held and not door.sealed, "or after a quarter of a minute with nobody fighting")
 	var tubs := level.get_node("Play/InclineTubs") as Barrier
 	_say(tubs._body.collision_layer != 0 and _use("PushTubs").prompt(player).begins_with("Use the Switchyard"), "tubs block the incline and say why")
 	Game.set_flag(&"puzzle_switchyard")
-	_say(tubs._body.collision_layer == 0 and not (level.find_child("TubLoad", true, false) as Node3D).visible, "the Switchyard clears them")
+	_say(tubs._body.collision_layer == 0 and not (level.find_child("TubLoad", true, false) as Node3D).visible and not (level.get_node("Play/Tub1") as Node3D).visible, "the Switchyard clears them, trucks and all")
 	var bolt := _use("CulvertBolt")
 	bolt.use(player)
 	_say(not Game.flag(&"l2_culvert") and bolt.prompt(player) == "Take the Sump fuse first", "the culvert is bolted before the fuse")
@@ -186,11 +195,12 @@ func _ways_out() -> void:
 		var out: Array[String] = []
 		for hook: GrapplePoint in get_tree().get_nodes_in_group(&"grapple_point"):
 			var from := Vector3.INF
-			for x in range(-6, 7):
-				for z in range(-6, 7):
+			for x in range(-10, 11):
+				for z in range(-10, 11):
 					var p := NavigationServer3D.map_get_closest_point(map, (job[2] as Vector3) + Vector3(x, 0, z))
 					var eye := p + Vector3.UP * 1.6
-					if absf(p.y - job[2].y) > 1.5 or eye.distance_to(hook.global_position) > player.arsenal.info(&"grapple").reach:
+					# Still in there, not across the yard
+					if absf(p.y - job[2].y) > 1.5 or p.distance_to(NavigationServer3D.map_get_closest_point(map, job[2])) > 11.0 or eye.distance_to(hook.global_position) > player.arsenal.info(&"grapple").reach:
 						continue
 					if not space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, hook.global_position, Layers.WORLD)):
 						from = p
@@ -278,3 +288,64 @@ func _kept_on_the_floor() -> void:
 	_say(places >= 3, "after the Foreman the lever, at %s, answers from %d of 5 places on the deck" % [lever.global_position.snapped(Vector3.ONE * 0.1), places])
 	await _press()
 	_say(lift.stop == 2, "and sends the lift on down")
+	# Straight to where it stops, in the two seconds before the last scene begins
+	lift.position.y = WorkingsLift.STOPS[2] + 0.3
+	player.global_position = lift.global_position + Vector3(1.0, 0.1, 1.0)
+	player.invulnerable = false
+	var health := player.health
+	await _frames(100)
+	_say(not lift.moving and player.global_position.y < -61.5 and is_equal_approx(player.health, health), "and at the bottom, y %.1f, nobody is taken for fallen (health %d of %d)" % [player.global_position.y, player.health, health])
+	player.invulnerable = true
+
+func _stuck_one() -> void:
+	var skitter := (load("res://enemies/skitter.tscn") as PackedScene).instantiate() as Enemy
+	level.add_child(skitter)
+	var lift := level.get_node("Play/Lift") as WorkingsLift
+	player.global_position = Vector3(0, 0.2, 24)
+	await _frames(5)
+	for i in 60 * 14:
+		skitter.global_position = lift.global_position + Vector3(-1.8, 0.1, -1.2) if i < 60 * 13 else skitter.global_position
+		skitter.velocity = Vector3.ZERO
+		skitter.told(player.global_position, 0.1)
+		await get_tree().physics_frame
+		if skitter.global_position.distance_to(lift.global_position) > 2.9:
+			break
+	_say(skitter.global_position.distance_to(lift.global_position) > 2.5, "a skitter stuck on the lift is put back on firm ground, %s" % skitter.global_position.snapped(Vector3.ONE * 0.1))
+	skitter.queue_free()
+
+## He is three times as wide as the paths are made for. From where cs_foreman leaves him, and from the middle, to people standing about.
+func _foreman_gets_about() -> void:
+	var fight := level.get("foreman_fight") as EncounterZone
+	level.call("_rouse", fight, true)
+	(level.get_node("Play/Lift") as WorkingsLift).load_state(1)
+	fight.done = true
+	var boss: Boss
+	for child in fight.get_children():
+		if child is Boss:
+			boss = child
+	boss.dormant = false
+	boss.model.freeze(false)
+	var map := level.get_world_3d().navigation_map
+	var spots: Array[Vector3] = [Vector3(-4, -36, -21), Vector3(4, -36, -21)]
+	for phi in range(0, 360, 30):
+		spots.append(Vector3(sin(deg_to_rad(phi)), 0, cos(deg_to_rad(phi))) * 14.5 + Vector3.DOWN * 36.0)
+	for from: Vector3 in [Vector3(1.55, -36, -13.4), Vector3(0, -36, 7.5)]:
+		var late: Array[String] = []
+		for spot in spots:
+			var there := NavigationServer3D.map_get_closest_point(map, spot)
+			boss.health = boss.max_health
+			boss.global_position = from + Vector3.UP * 0.05
+			boss.velocity = Vector3.ZERO
+			player.global_position = there + Vector3.UP * 0.1
+			player.velocity = Vector3.ZERO
+			boss.told(there, 0.0)
+			var near := false
+			for i in 60 * 20:
+				await get_tree().physics_frame
+				player.global_position = there + Vector3.UP * 0.1
+				if Vector2(boss.global_position.x - there.x, boss.global_position.z - there.z).length() < 4.8:
+					near = true
+					break
+			if not near:
+				late.append("%s stopped at %s" % [there.snapped(Vector3.ONE * 0.1), boss.global_position.snapped(Vector3.ONE * 0.1)])
+		_say(late.is_empty(), "from %s he gets to %d of %d places%s" % [from, spots.size() - late.size(), spots.size(), "" if late.is_empty() else ": " + "; ".join(late)])

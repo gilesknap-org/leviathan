@@ -32,9 +32,8 @@ def arrival(L, W):
 def meadow(L, W):
     L.zone("Meadow", (-50, -9, -112), (42, 27, -44), "The Grazing", ambience="amb_garden", music="calm", objective="Heal the three cuts")
     L.checkpoint("Lip", -2, 0.6, -44, 0, size=(8, 4, 4)); L.checkpoint("CutSave", 29, -5.6, -74, -90, size=(5, 4, 24))
-    # First pass: a touch closes the first two. The puzzles of light and water take their place
-    for name, flag, (x, y, z), verb in (("MendLight", "garden_light", (30.6, -5.6, -60.0), "Touch the cut"), ("MendWater", "garden_water", (31.6, -5.6, -76.0), "Touch the cut")):
-        L.node("Interactable", (x, y + 1.3, z), name=name, verb=verb, once=True, extra_reach=1.0)
+    # What mends the first two stands in garden_mending.gd: flowers that lead light, cushions that press water
+    for name, flag, (x, y, z) in (("MendLight", "garden_light", (28.4, -5.6, -58.4)), ("MendWater", "garden_water", (29.4, -5.6, -72.8))):
         L.node("ObjectiveMarker", (x, y + 1.5, z), name=name + "Marker", active=True, until_flag=flag); L.mark(name, x, y, z, kind="objective")
     x, y, z = gbody.DUET
     L.node("ObjectiveMarker", (x + 2, y + 1.5, z), name="DuetMarker", active=True, until_flag="puzzle_duet")
