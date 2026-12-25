@@ -26,10 +26,21 @@ const SHORE: PackedFloat32Array = [89.0, 92.1, 95.4, 99.1, 103.0, 114.5, 121.3, 
 	125.3, 115.8, 107.9, 106.2, 100.8, 99.2, 98.2, 92.2, 90.4, 93.0, 98.8, 101.3, 103.1, 109.4, 117.6, 122.2, 131.2, 140.9, 148.4, 146.8, 147.3, 139.0,
 	129.6, 119.4, 113.6, 106.1, 101.4, 94.2, 91.9, 90.4, 87.7]
 const BOW := Vector3(0, 0.0, -6.6)
+## The one great wave that nobody expected and that throws her on the jetty. The beat `wave` is the moment its foot reaches her;
+## the crest is over her a second later. It stands up out of the dark in the second before, and the sea is drawn down ahead of
+## it. All of it is in sea_waves.gdshaderinc too, the same sums.
+const SURGE := 56.5
+const SURGE_BY := Vector2(-9.3, 119.0)
+const SURGE_WAY := Vector2(-0.9397, 0.3420)
+## How much of its height and of its slope she takes: she is heavy and it is gone in two seconds. What it draws away from
+## under her she follows down.
+const SURGE_LIFT := 0.44
+const SURGE_TILT := 0.36
 
 var _sheet := MeshInstance3D.new()
 var _water: ShaderMaterial
 var _drops: ShaderMaterial
+var _flood := MeshInstance3D.new()
 var _way := 4.0
 var _was := Vector3.INF
 var _was_at := 0.0
@@ -39,9 +50,11 @@ var _plunge := 0.0
 
 ## What the scene's clock is ahead of ours.
 var late := 0.0
+var _surge := SURGE
 
 func build(_scene: Node3D, beats: Dictionary) -> void:
 	late = beats.get(&"island", ISLAND) - ISLAND
+	_surge = float(beats.get(&"wave", SURGE + late)) - late
 	_water = StormAir.material(HERE + "sea.gdshader")
 	_water.set_shader_parameter(&"chop", load(HERE + "sea_chop.webp"))
 	_water.set_shader_parameter(&"ripple", load(HERE + "sea_ripple.webp"))
@@ -67,6 +80,15 @@ func build(_scene: Node3D, beats: Dictionary) -> void:
 	crowd.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	crowd.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	add_child(crowd)
+	_flood.mesh = BoxMesh.new()
+	(_flood.mesh as BoxMesh).size = Vector3(3.40, 3.32, 4.0)
+	var stands := StormAir.material(HERE + "sea_flood.gdshader")
+	stands.set_shader_parameter(&"foam_map", load(HERE + "sea_foam.webp"))
+	share_swell(stands)
+	_flood.material_override = stands
+	_flood.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_flood.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	add_child(_flood)
 
 ## For any material that has sea_waves.gdshaderinc in it.
 func share_swell(to: ShaderMaterial) -> void:
@@ -79,6 +101,7 @@ func share_swell(to: ShaderMaterial) -> void:
 	to.set_shader_parameter(&"phase", phases)
 	to.set_shader_parameter(&"lee", LEE)
 	to.set_shader_parameter(&"calm", CALM)
+	to.set_shader_parameter(&"surge_at", _surge)
 
 func _exit_tree() -> void:
 	StormAir.forget()
@@ -136,11 +159,27 @@ static func swell(x: float, z: float, t: float) -> Vector3:
 		sum += Vector3(w.x * (e - MEAN), way.x * steep, way.y * steep) * (1.0 if n < LONG else short)
 	return sum * lerpf(CALM, 1.0, smoothstep(LEE.x, LEE.y, Vector2(x, z).length()))
 
+## Height of the great wave alone, `tau` seconds after its foot has reached her.
+static func surge(x: float, z: float, tau: float) -> float:
+	if tau <= -1.7 or tau >= 9.0:
+		return 0.0
+	var r := Vector2(x, z) - SURGE_BY
+	var u := r.dot(Vector2(SURGE_WAY.y, -SURGE_WAY.x))
+	var ahead := r.dot(SURGE_WAY) - 10.0 * (tau - 1.0) + 1.6 * sin(u * 0.11 + 0.7) + 0.7 * sin(u * 0.27 + 2.0) - 1.667 + 0.006 * u * u
+	var here := smoothstep(88.0, 104.0, Vector2(x, z).length()) * smoothstep(75.0, 35.0, absf(u)) * smoothstep(9.0, 4.0, tau)
+	var crest := 7.4 * (1.0 + 0.12 * sin(u * 0.21 + 0.4) + 0.07 * sin(u * 0.47)) * smoothstep(-1.7, -0.7, tau)
+	var e := ahead / (4.4 if ahead > 0.0 else 9.0)
+	var d := (ahead - 15.0) / 9.0
+	return here * (crest * exp(-e * e) - 1.3 * exp(-d * d) * smoothstep(-1.7, -0.6, tau))
+
 func height(x: float, z: float, t: float) -> float:
-	return swell(x, z, t - late).x
+	return swell(x, z, t - late).x + surge(x, z, t - late - _surge)
 
 func normal(x: float, z: float, t: float) -> Vector3:
 	var s := swell(x, z, t - late)
+	var tau := t - late - _surge
+	var h := surge(x, z, tau)
+	s += Vector3(0.0, surge(x + 0.05, z, tau) - h, surge(x, z + 0.05, tau) - h) * 20.0
 	return Vector3(-s.y, 1.0, -s.z).normalized()
 
 ## The boat's seat on this water: heave, pitch and roll from the whole of her hull. `yaw` in radians, 0 is bow to -Z.
@@ -149,6 +188,8 @@ func ride(x: float, z: float, yaw: float, t: float) -> Transform3D:
 	var lift := 0.0
 	var pitch := 0.0
 	var roll := 0.0
+	var tau := t - late - _surge
+	var great := Vector3.ZERO
 	for along: float in [-6.0, -3.0, 0.0, 3.0, 6.0]:
 		for side: float in [-1.7, 1.7]:
 			var p := turn * Vector3(side, 0, along) + Vector3(x, 0, z)
@@ -156,6 +197,13 @@ func ride(x: float, z: float, yaw: float, t: float) -> Transform3D:
 			lift += h * 0.1
 			pitch += h * along / 180.0
 			roll += h * side / 28.9
+			if tau > -1.7:
+				h = surge(p.x, p.z, tau)
+				great += Vector3(h * along / 180.0, h * 0.1, h * side / 28.9)
+	if tau > -1.7:
+		lift += great.y * (SURGE_LIFT if great.y > 0.0 else 1.0)
+		pitch += great.x * SURGE_TILT
+		roll += great.z * SURGE_TILT
 	# She is heavy: she answers less than the water asks, and rolls less than she climbs
 	var tilt := Basis.from_euler(Vector3(-atan(pitch) * 0.88, 0, atan(roll) * 0.7))
 	return Transform3D(turn * tilt, Vector3(x, lift * 0.94, z))
@@ -170,6 +218,9 @@ func at(t: float, boat: Transform3D) -> void:
 	StormAir.tell(&"clock", t - late)
 	var there := boat.origin
 	_sheet.position = Vector3(there.x, 0, there.z)
+	var tau := t - late - _surge
+	_flood.visible = tau > 0.0 and tau < 4.0
+	_flood.transform = boat * Transform3D(Basis.IDENTITY, Vector3(0.0, 2.2, -1.65))
 	StormAir.tell(&"to_boat", (global_transform * boat).affine_inverse())
 	var passed := t - _was_at
 	var bow := boat * BOW
