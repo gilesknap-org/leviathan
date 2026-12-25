@@ -43,8 +43,11 @@ func _physics_process(delta: float) -> void:
 	activate()
 
 func activate() -> void:
-	used = true
 	var level := Game.level as Level
+	# A scene cut short by leaving still runs to its end in the level left behind. That must not write over the save.
+	if level and level.process_mode == PROCESS_MODE_DISABLED:
+		return
+	used = true
 	if level and level.player and level.player.alive:
 		if level.player.health < restore_health:
 			level.player.health = restore_health
