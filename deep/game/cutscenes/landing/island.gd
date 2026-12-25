@@ -39,6 +39,9 @@ var _approach := 49.5
 var _take := false
 var _late := 0.0
 var _frames := 0
+var _stone: Array[ShaderMaterial] = []
+## From when to when its outline comes through the rain on the way in.
+const DIM := Vector2(24.0, 33.0)
 
 func build(scene: Node3D, beats: Dictionary) -> void:
 	for s in scene.find_children("*", "LandingSea", true, false):
@@ -194,6 +197,7 @@ func _rock(shader := "island") -> ShaderMaterial:
 	m.set_shader_parameter(&"rock", load(ROCK + "albedo.webp"))
 	m.set_shader_parameter(&"rock_nrh", load(ROCK + "nrh.webp"))
 	m.set_shader_parameter(&"noise", load(NOISE))
+	_stone.append(m)
 	return m
 
 func _lamp(at: Vector3, color: Color, size: float, power: float, first: float, over: float) -> Node3D:
@@ -349,7 +353,7 @@ func at(on_the_clock: float, eye: Vector3) -> void:
 			glow.append([transform * (l[0] as Node3D).position, 150.0, l[5] * up * l[2] * (0.25 + lerpf(0.7, 3.5, sight) * looks if l[3] < 0.0 else 1.0 + 0.8 * sight)])
 	if _sea:
 		_sea.reflect(glow)
-	var window := smoothstep(_island, _island + 0.04, t) * 0.7 * (1.0 + 0.5 * exp(-maxf(t - _island, 0.0) / 0.6)) + smoothstep(_approach, _approach + 3.0, t) * 0.2 + sight * 0.65
+	var window := smoothstep(_island, _island + 0.04, t) * 0.7 * (1.0 + 0.5 * exp(-maxf(t - _island, 0.0) / 0.6)) + smoothstep(_approach, _approach + 3.0, t) * 0.2 + sight * (0.65 + 0.7 * LandingStorm.opening(t))
 	for m in _paint:
 		m.set_shader_parameter(&"windows", window)
 	# Far off, wet planks and posts have to stand out from the rock behind them
@@ -366,7 +370,15 @@ func at(on_the_clock: float, eye: Vector3) -> void:
 	StormAir.tell(&"known", known)
 	StormAir.tell(&"bulk", sight)
 	_surf.visible = known > 0.0 or _frames < 4
+	# Once seen it is not lost again: when she comes near, something dark stands behind the lamps before the lightning says what
+	var dim := 0.0
+	if _take and t < _island:
+		dim = smoothstep(DIM.x, DIM.y, t)
+		for m in _stone:
+			m.set_shader_parameter(&"known", maxf(known, dim))
+	for m in _stone:
+		m.set_shader_parameter(&"dim", 1.0 if dim > 0.0 else 0.0)
 	for post in _posts:
 		post.visible = known > 0.0 or _frames < 4
 	for part in _land:
-		part.visible = known > 0.0 or _frames < 4
+		part.visible = maxf(known, dim) > 0.0 or _frames < 4

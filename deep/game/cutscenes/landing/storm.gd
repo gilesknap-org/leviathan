@@ -361,6 +361,11 @@ func outside(on: bool) -> void:
 	# Far rain is only worth its cost where there is a whole sky of it
 	_drops[2].visible = on
 
+## While the lens comes in at the door: the panes turn from what they are from outside to what they are from the seat, and the far rain goes.
+func coming_in(how: float) -> void:
+	_glass.set_shader_parameter(&"outside", 1.0 - how)
+	_rain[2].set_shader_parameter(&"bright", 0.42 * (1.0 - how))
+
 static func has_take(beats: Dictionary) -> bool:
 	return beats.get(&"outside", 0.0) - (beats.get(&"island", LandingSea.ISLAND) - LandingSea.ISLAND) < -20.0
 
@@ -374,6 +379,9 @@ func indoors(on: bool) -> void:
 		_moon_back()
 
 ## The sheet of lightning at the top of the long take: it stands long enough to read cliffs, station and jetty by, and lets go before the lighthouse comes round.
+static func opening(t: float) -> float:
+	return _opening(t - OPENS)
+
 static func _opening(age: float) -> float:
 	if age < 0.0 or age > 2.4:
 		return 0.0
@@ -383,7 +391,7 @@ static func _opening(age: float) -> float:
 ## The light that goes across the island's face with the strokes that show it, and a breath longer than the cloud is alight.
 func rake(t: float) -> float:
 	if _take and t - _late < 0.0:
-		return 0.85 * _opening(t - _late - OPENS)
+		return _opening(t - _late - OPENS)
 	var age := t - _late - _island
 	if age < 0.0:
 		return 0.0

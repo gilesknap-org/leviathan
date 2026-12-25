@@ -12,7 +12,7 @@ uniform float reach = 0.541;                // half the arc, radians
 uniform float pace = 4.65;                  // radians a second
 uniform float drench = 0.0;                 // a sheet of water, 0 to 1
 uniform float drench_at = -10.0;            // when it struck
-uniform float outside = 0.0;               // 1: seen from outside, where the wet glass only shines
+uniform float outside = 0.0;               // 1: seen from outside, where the wet glass only shines; in between while the lens comes in at the door
 uniform vec3 cabin = vec3(0.020, 0.014, 0.008); // light from inside on the drops
 varying vec3 at;
 varying vec3 out_of;
@@ -74,7 +74,8 @@ float pour(vec2 p, float lean) {
 		+ soft(p * vec2(57.0, 15.0) + vec2(1.0, clock * 9.0)) * 0.09;
 }
 void fragment() {
-	if (outside > 0.5) {
+	vec3 from_out = vec3(0.0); float out_a = 0.0;
+	if (outside > 0.0) {
 		vec3 n = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz), look = normalize(world - CAMERA_POSITION_WORLD); if (dot(n, look) > 0.0) n = -n;
 		vec2 q = abs(out_of.x) > 0.5 ? vec2(at.z + at.y * 1.3, at.y) : at.xy;       // the wind drags it aft along her sides
 		float down = texture(noise, vec2(q.x * 2.6, q.y * 0.22 + clock * 0.16)).x * 0.6 + texture(noise, vec2(q.x * 6.1, q.y * 0.5 + clock * 0.33)).y * 0.4;
@@ -84,9 +85,12 @@ void fragment() {
 		vec3 shine = sky_glow(reflect(look, n)) * f + sky_glow(vec3(0.0, 1.0, 0.0)) * (streams * 0.55 + b.z * step(0.4, -b.y) * 1.6) + BOLT * flash * f * 0.2;
 		// Breath on the inside takes a little of the lamps
 		shine += vec3(1.0, 0.60, 0.28) * 0.010 * (0.5 + down) * step(at.z, -0.3);
-		ALPHA = clamp(f * 0.9 + streams * 0.22 + b.z * 0.25 + 0.07, 0.0, 0.85);
-		ALBEDO = shine / max(ALPHA, 0.05);
-	} else {
+		out_a = clamp(f * 0.9 + streams * 0.22 + b.z * 0.25 + 0.07, 0.0, 0.85);
+		from_out = shine / max(out_a, 0.05);
+		ALPHA = out_a;
+		ALBEDO = from_out;
+	}
+	if (outside < 1.0) {
 	bool ahead = abs(out_of.z) > 0.5 && at.z < -2.0;
 	vec2 p = ahead ? at.xy : (abs(out_of.x) > 0.5 ? vec2(at.z * sign(at.x), at.y) : at.xy);
 	float since = 1.6, film = 0.0;
@@ -160,7 +164,8 @@ void fragment() {
 	// Bare glass still catches a little of the room
 	float f = pow(max(1.0 - abs(dot(normalize(NORMAL), normalize(VIEW))), 0.0), 4.0);
 	vec3 haze = above * 0.10 + cabin * f;
-	ALPHA = clamp(a + 0.05, 0.0, 1.0);
-	ALBEDO = mix(haze, col, a / max(a + 0.05, 0.001));
+	float in_a = clamp(a + 0.05, 0.0, 1.0);
+	ALPHA = mix(in_a, out_a, outside);
+	ALBEDO = mix(mix(haze, col, a / max(a + 0.05, 0.001)) * in_a, from_out * out_a, outside) / max(ALPHA, 0.001);
 	}
 }

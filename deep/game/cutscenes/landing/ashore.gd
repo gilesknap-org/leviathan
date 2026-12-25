@@ -43,8 +43,9 @@ func build(_scene: Staging, player: Player) -> void:
 	_sweep.hide()
 	add_child(_arc)
 	_arc.light_color = Color("b9d6ff")
-	_arc.omni_range = 6.5
-	_arc.omni_attenuation = 0.8
+	_arc.omni_range = 3.4
+	_arc.omni_attenuation = 0.9
+	_arc.light_specular = 0.12         # for the plate, not for the wet boards
 	_arc.light_volumetric_fog_energy = 0.0
 	_arc.hide()
 
@@ -82,6 +83,8 @@ func at(t: float) -> void:
 	var roll := 13.0 * (1.0 - lift) - 3.0 * (lift - push)
 	if Settings.on(&"reduce_motion"):
 		roll = 0.0
+	# A lean to the left, for the pile to stand clear of the work
+	pos -= Basis(Vector3.UP, deg_to_rad(yaw)).x * 0.45 * smoothstep(2.9, 3.7, t) * (1.0 - smoothstep(4.9, 6.2, t))
 	var facing := Basis.from_euler(Vector3(pitch, yaw, roll) * (PI / 180.0))
 	_eye = Transform3D(facing.slerp(_view.global_basis, settle), pos)
 	_fov = lerpf(62.0, _view.fov, settle)
@@ -114,8 +117,8 @@ func _burn(t: float) -> void:
 		return
 	var boat := Game.level.get_node_or_null("Play/Nellie") as Node3D
 	if boat:
-		# Outside the stern, on our side of the seam
-		_arc.global_position = boat.to_global(NellieAshore.SEAM + Vector3(3.0, 0.15, 1.1))
+		# Just off the quarter: it grazes the torn edge and her side and hardly reaches the jetty
+		_arc.global_position = boat.to_global(NellieAshore.SEAM + Vector3(2.35, 0.25, 0.25))
 	_arc.light_energy = on * (6.0 + 0.35 * sin(t * 61.0) + 0.25 * sin(t * 97.0))
 
 func eye() -> Transform3D:

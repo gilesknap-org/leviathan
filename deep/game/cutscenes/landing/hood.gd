@@ -30,6 +30,7 @@ func at(t: float) -> void:
 
 ## How much of the way the lens still has to go to Marlow's eyes once it is theirs, 1 to 0. It comes in at the speed it had,
 ## about 1.2 m a second over 40 cm, and settles.
-static func to_go(t: float) -> float:
-	var u := clampf((t - EYES) / (CLEAR - EYES), 0.0, 1.0)
-	return 2.0 * u * u * u - 3.0 * u * u + 1.0 - 2.7 * (u * u * u - 2.0 * u * u + u)
+## `since` is the moment of the outside's last picture.
+static func to_go(t: float, since := EYES) -> float:
+	var u := clampf((t - since) / (CLEAR - since), 0.0, 1.0)
+	return 2.0 * u * u * u - 3.0 * u * u + 1.0 - 3.0 * (u * u * u - 2.0 * u * u + u)

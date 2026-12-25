@@ -20,9 +20,12 @@ const ASHORE_AFTER := 3.26
 ## How far the player may look round from the seat, in radians, and how soon the view comes back.
 const LOOK := Vector2(0.35, 0.2)
 const RETURN := 1.1
+## From when to when the long take turns from the outside's light to the cabin's, once the lens is past the door; and when Marlow's shadow goes, far off.
+const IN := Vector2(-1.75, -0.7)
+const SHADE := -4.0
 ## Moments (board seconds) that are drawn once in the black before the first picture: what comes into view there for the first time
 ## would hold the picture up. A frame each.
-const WARM: Array[float] = [8.0, 11.0, 13.8, 15.1, 19.0, 21.3, 22.7, 23.4, 37.0, 46.6, 60.5]
+const WARM: Array[float] = [8.0, 11.0, 13.8, 15.1, 19.2, 21.8, 22.7, 23.4, 37.0, 46.6, 60.5]
 
 var _beats := {}
 var _helm := LandingHelm.new()
@@ -38,7 +41,9 @@ var _out := false
 var _was_out := false
 var _ear := Vector3.ZERO
 var _came := Transform3D.IDENTITY
+var _came_at := LandingHood.EYES
 var _her_lamps := {}
+var _her_glows := {}
 var _look := Vector2.ZERO
 var _mouse := Vector2.ZERO
 var _far := 600.0
@@ -72,6 +77,9 @@ func _direct() -> void:
 	_outside.build(_helm, _sea)
 	for lamp: Light3D in _outside._lamps:
 		_her_lamps[lamp] = lamp.light_energy
+	for quad: MeshInstance3D in _outside._halos:
+		var glow := quad.material_override as ShaderMaterial
+		_her_glows[glow] = glow.get_shader_parameter(&"power")
 	_helm.hands.cover((_outside._coat.find_child("coat", true, false) as MeshInstance3D).material_override)
 	_helm.hands.seen_from_outside(false)
 	_wreck.build(self, _helm, _beats)
@@ -205,19 +213,34 @@ func _show() -> void:
 		fov = _outside.fov
 		_camera.near = _outside.near
 		_came = seat.affine_inverse() * eye
+		_came_at = t
 	elif FLOWN and t < LandingHood.CLEAR and _came != Transform3D.IDENTITY:
 		# The last hand's breadth into the head: no jump in the strip beside the hood
-		eye = seat * Transform3D.IDENTITY.interpolate_with(_came, LandingHood.to_go(t))
+		eye = seat * Transform3D.IDENTITY.interpolate_with(_came, LandingHood.to_go(t, _came_at))
 	if FLOWN:
 		_hood.at(t)
-		# What only the outside sees has to be gone before the strip beside the hood is Marlow's
-		for lamp: Light3D in _her_lamps:
-			lamp.light_energy = _her_lamps[lamp] * (1.0 - smoothstep(LandingHood.SHUTS - 0.2, LandingHood.EYES - 0.05, t) if t < 1.0 else 1.0)
+		_come_in(t)
 	if not _warming:
 		_hear(eye.origin, t)
 	_island.at(t, to_local(eye.origin))
 	_camera.global_transform = eye
 	_camera.fov = fov
+
+## What only the outside sees is gone by the time the strip beside the hood is Marlow's: her lamps with their glow, the cloud's light
+## on her, the panes as they look from out there, and the shadow of somebody who is about to be us.
+func _come_in(t: float) -> void:
+	var first := LandingOutside.shot_at(_time) == &"a"
+	var inside := smoothstep(IN.x, IN.y, t) if first else 0.0
+	for lamp: Light3D in _her_lamps:
+		lamp.light_energy = _her_lamps[lamp] * (1.0 - inside)
+	for glow: ShaderMaterial in _her_glows:
+		glow.set_shader_parameter(&"power", _her_glows[glow] * (1.0 - inside))
+	if _out:
+		_storm.coming_in(inside)
+	if first:
+		_outside._moon.light_energy = LandingOutside.MOON[&"a"][1] * (1.0 - inside)
+	for part: GeometryInstance3D in _outside._coat.find_children("*", "GeometryInstance3D", true, false):
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if first and t > SHADE else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
 ## The ear is where the lens is: high or low over the water, in the open, in the doorway or at the wheel.
 func _hear(at: Vector3, t: float) -> void:
