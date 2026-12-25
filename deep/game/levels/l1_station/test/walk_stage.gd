@@ -367,16 +367,17 @@ func _use(s: Array) -> void:
 		var point: Vector3 = node.call("use_point") if node.has_method(&"use_point") else node.global_position
 		var flag := StringName(str(node.get("flag"))) if s[1] == "use" else &""
 		var spent := [false]
+		var id := node.get_instance_id()
 		if node is Interactable:
 			(node as Interactable).used.connect(func(_p: Player) -> void: spent[0] = true, CONNECT_ONE_SHOT)
-		var done := func() -> bool: return bool(Game.flag(flag)) if flag else (not is_instance_valid(node) or spent[0] or not node.is_inside_tree())
+		var done := func() -> bool: return bool(Game.flag(flag)) if flag else (spent[0] or not is_instance_id_valid(id) or not (instance_from_id(id) as Node).is_inside_tree())
 		var good: bool = await _press(point, done, float(node.get("hold_time")) if node.get("hold_time") != null else 0.0)
 		if good:
 			break
 		if not _busy():
 			stuck += 1
 			_say("could not use %s from %s, prompt '%s'" % [s[3], _here(), _player.interact._text])
-			if node is Interactable:
+			if is_instance_valid(node) and node is Interactable:
 				(node as Interactable).use(_player)
 			break
 	_hands(true)

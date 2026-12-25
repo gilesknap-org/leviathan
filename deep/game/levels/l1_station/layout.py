@@ -11,6 +11,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
 import names
+import pair
 import sets
 import solids
 from cavekit import Level
@@ -106,14 +107,15 @@ class Build:
         # Jetty: sound at the sea end, broken in the middle, landing on the beach
         for z in (88, 84, 80, 76, 72):
             L.piece("jetty_deck", 2, 0, z, 0, tilt=(0, 0))
-        L.piece("jetty_deck", 2.3, -0.75, 67.6, 4, tilt=(-17, 7)); L.piece("jetty_post", 1.2, -1.75, 68.2, 40, collide=False); L.piece("jetty_post", 3.5, -1.9, 67.9, 10, collide=False); L.piece("jetty_deck", 1.7, -0.5, 61.4, -3, tilt=(9, -4))
+        one = dict(layer="solo_only")  # two let the middle down themselves: pair.py
+        L.piece("jetty_deck", 2.3, -0.75, 67.6, 4, tilt=(-17, 7), **one); L.piece("jetty_post", 1.2, -1.75, 68.2, 40, collide=False, **one); L.piece("jetty_post", 3.5, -1.9, 67.9, 10, collide=False, **one); L.piece("jetty_deck", 1.7, -0.5, 61.4, -3, tilt=(9, -4), **one)
         for z in (57.6, 53.6):
             L.piece("jetty_deck", 2, -0.18, z, 1)
         for z in range(56, 92, 4):
             for x in (0.1, 3.9):
                 if z not in (64, 68):
                     L.piece("jetty_post", x, 0.05, z)
-        L.piece("jetty_post", 0.4, -0.7, 65.6, tilt=(14, 18)); L.piece("jetty_post", 4.3, -1.0, 64.5, tilt=(-10, -24))
+        L.piece("jetty_post", 0.4, -0.7, 65.6, tilt=(14, 18), **one); L.piece("jetty_post", 4.3, -1.0, 64.5, tilt=(-10, -24), **one)
         L.node("NellieAshore", (11.5, SEA + 0.7, 84.0), -135, name="Nellie", pitch=2.5, roll=4)
         L.cable((5.5, 0.1, 80.8), (3.96, 0.62, 83.87), 0.2, 0.03, "rope"); L.cable((7.95, -0.11, 77.84), (4.03, 0.6, 76.06), 0.35, 0.03, "rope")
         for x, z, k, y in ((11.5, 78, 2.0, 200), (10.5, 90, 1.7, 20), (17.8, 87.2, 2.4, 100), (-9, 66, 1.6, 40), (-14, 72, 2.2, 160), (12, 62, 1.5, 300), (-7, 86, 1.3, 90)):
@@ -671,6 +673,7 @@ class Build:
 
     def make(self):
         self.surface(); self.entrance(); self.hub(); self.dorms(); self.workshop(); self.tunnel(); self.middle(); self.pumps(); self.shaft(); self.landing(); self.signs(); self.story(); self.views()
+        pair.add(self.L)
         for label, a, b in (("surface", -3, 6), ("ground", -1.5, 3), ("below", -8, -2), ("deep", -26, -10)):
             self.L.floor_map(label, a, b)
         return self.L
