@@ -12,23 +12,15 @@ global uniform float pulse;
 global uniform float breath;
 
 group_uniforms rock;
-uniform sampler2D cliff_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D cliff_nrh : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D wall_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D wall_nrh : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
+#include "stone.gdshaderinc"
 uniform sampler2D ground_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D ground_nrh : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D pebble_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D pebble_nrh : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D fines_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D fines_nrh : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D grain_nrh : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
-uniform float cliff_scale = 0.085;
-uniform float wall_scale = 0.30;
 uniform float ground_scale = 0.36;
-uniform vec3 wall_tint : source_color = vec3(0.80, 0.82, 0.84);
-uniform vec3 band_tint : source_color = vec3(0.92, 0.84, 0.74);
 uniform vec3 ground_tint : source_color = vec3(0.78, 0.75, 0.72);
 uniform float brightness = 0.85;
 uniform float contrast = 1.0;
@@ -89,25 +81,7 @@ void fragment() {
 	vec2 rh = vec2(0.8, 0.5);
 	vec3 wn = n, albedo = vec3(0.1);
 	if (ground < 0.97 || bed > 0.03) {
-		// One rock at three sizes: a whole cliff twelve metres across, its cracked face, and grain under the nose
-		vec2 ch;
-		vec3 cn = sample_nrh(cliff_nrh, pl, cliff_scale, n, relief * 1.25, ch);
-		vec3 cliff = sample_color(cliff_albedo, pl, cliff_scale).rgb;
-		Planes pm = pl;
-		pm.uv_a += (macro.zw - 0.5) * 0.35; pm.uv_b += (macro.zw - 0.5) * 0.35;
-		wn = sample_nrh(wall_nrh, pm, wall_scale, n, relief, rh);
-		vec3 face = sample_color(wall_albedo, pm, wall_scale).rgb;
-		wn = normalize(wn + (cn - n) * 0.9);
-		vec3 tone = cliff / max(dot(cliff, vec3(0.333)), 0.02);
-		albedo = face * mix(vec3(1.0), tone, 0.75) * mix(0.55, 1.30, smoothstep(0.05, 0.75, ch.y)) * mix(0.72, 1.18, smoothstep(0.1, 0.8, rh.y));
-		albedo *= mix(wall_tint, band_tint, smoothstep(0.38, 0.66, macro.y * 0.7 + mid.z * 0.3)) * mix(0.80, 1.22, macro.x);
-		if (away < 8.0) {
-			vec2 gh;
-			vec3 fine = sample_nrh(grain_nrh, pl, 1.7, n, 1.0, gh);
-			float close = smoothstep(8.0, 3.0, away);
-			wn = normalize(wn + (fine - n) * 0.8 * close);
-			albedo *= mix(1.0, 0.72 + 0.56 * gh.y, close);
-		}
+		albedo = stone_face(pl, n, macro, mid, away, relief, wn, rh);
 	}
 	if (ground > 0.02) {
 		vec2 gh = vec2(0.0); vec3 gn = vec3(0.0), g = vec3(0.0); float trough = 0.0;

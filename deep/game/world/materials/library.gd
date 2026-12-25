@@ -40,7 +40,7 @@ const STATION := {
 	"lino_green": ["4a5f52", "scan_lino", {scale = 0.8, tile = 1.0 / 3.0, grout = "1c211c", roughness = 0.42, relief = 0.35, wear = 0.3, chips = 0.0, under = "6b6453", under_metal = 0.0, rough_map = 0.35}],
 	"tile_white": ["bfc4bb", "concrete", {roughness = 0.2, relief = 0.12, tile = 0.15, wear = 0.0, chips = 0.0, rough_map = 0.25}],
 	"tile_green": ["31594f", "concrete", {roughness = 0.2, relief = 0.12, tile = 0.15, wear = 0.0, chips = 0.0, rough_map = 0.25}],
-	"wood": ["b59272", "scan_timber", {albedo_mix = 1.0, scale = 0.8, roughness = 0.65, wear = 0.4, chips = 0.0, under = "b39a78", under_metal = 0.0}],
+	"wood": ["9c7857", "scan_timber", {albedo_mix = 1.0, scale = 0.8, roughness = 0.65, wear = 0.15, chips = 0.0, under = "94775a", under_metal = 0.0}],
 	"wood_dark": ["5e4837", "scan_timber", {albedo_mix = 1.0, scale = 0.8, roughness = 0.6, wear = 0.2, chips = 0.0, under = "775c40", under_metal = 0.0}],
 	"wood_wet": ["6f6455", "wood", {albedo_mix = 1.0, scale = 0.7, roughness = 0.6, wear = 0.3, chips = 0.0, under = "7d7263", under_metal = 0.0, wetness = 0.55, relief = 1.0}],
 	"rubber": ["1c1d1e", "concrete", {roughness = 0.75, relief = 0.2, wear = 0.0, chips = 0.0}],
@@ -152,10 +152,26 @@ static func _tex(path: String) -> Texture2D:
 
 static func _shader(file: String, params: Dictionary) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
-	m.shader = load(SHADERS + file)
+	m.shader = load(file if file.begins_with("res://") else SHADERS + file)
 	for key: String in params:
 		m.set_shader_parameter(key, _value(params[key]))
 	return m
+
+## The scanned rock with a level's own colours: over sets any uniform of the shader. shader: a level's own, if it includes stone.gdshaderinc.
+static func rock(over := {}, shader := "rock.gdshader") -> ShaderMaterial:
+	return _shader(shader, {noise = _tex("noise/noise.webp"), cliff_albedo = _tex("scan_cliff/albedo.webp"), cliff_nrh = _tex("scan_cliff/nrh.webp"),
+		wall_albedo = _tex("scan_rock/albedo.webp"), wall_nrh = _tex("scan_rock/nrh.webp"), grain_nrh = _tex("scan_stone/nrh.webp"),
+		fines_albedo = _tex("scan_sand/albedo.webp"), fines_nrh = _tex("scan_sand/nrh.webp"),
+		pebble_albedo = _tex("scan_pebbles/albedo.webp"), pebble_nrh = _tex("scan_pebbles/nrh.webp"),
+		ground_albedo = _tex("rock_ground/albedo.webp"), ground_nrh = _tex("rock_ground/nrh.webp"), flesh_albedo = _tex("flesh/albedo.webp"), flesh_nrh = _tex("flesh/nrh.webp")}.merged(over, true))
+
+## A scanned piece in a level's own colours. Save it in the level's materials as scan_<something>, so that it gets tangents.
+static func scan(id: String, over := {}) -> ShaderMaterial:
+	var row: Dictionary = SCAN[id].merged(over, true)
+	var folder: String = row.get("map", id)
+	row.erase("map")
+	return _shader("scan.gdshader", {noise = _tex("noise/noise.webp"), grain_nrh = _tex("scan_stone/nrh.webp"),
+		albedo_map = _tex(folder + "/albedo.webp"), normal_map = _tex(folder + "/normal.webp"), arm_map = _tex(folder + "/arm.webp")}.merged(row))
 
 ## Builds one material from the tables above, or null.
 static func make(id: String) -> Material:
@@ -176,17 +192,9 @@ static func make(id: String) -> Material:
 	if LIVING.has(id):
 		return _shader("flesh.gdshader", {tint = LIVING[id][0], noise = _tex("noise/noise.webp"), albedo_map = _tex("flesh/albedo.webp"), nrh_map = _tex("flesh/nrh.webp")}.merged(LIVING[id][1]))
 	if ROCK.has(id):
-		return _shader("rock.gdshader", {noise = _tex("noise/noise.webp"), cliff_albedo = _tex("scan_cliff/albedo.webp"), cliff_nrh = _tex("scan_cliff/nrh.webp"),
-			wall_albedo = _tex("scan_rock/albedo.webp"), wall_nrh = _tex("scan_rock/nrh.webp"), grain_nrh = _tex("scan_stone/nrh.webp"),
-			fines_albedo = _tex("scan_sand/albedo.webp"), fines_nrh = _tex("scan_sand/nrh.webp"),
-			pebble_albedo = _tex("scan_pebbles/albedo.webp"), pebble_nrh = _tex("scan_pebbles/nrh.webp"),
-			ground_albedo = _tex("rock_ground/albedo.webp"), ground_nrh = _tex("rock_ground/nrh.webp"), flesh_albedo = _tex("flesh/albedo.webp"), flesh_nrh = _tex("flesh/nrh.webp")}.merged(ROCK[id]))
+		return rock(ROCK[id])
 	if SCAN.has(id):
-		var row: Dictionary = SCAN[id].duplicate()
-		var folder: String = row.get("map", id)
-		row.erase("map")
-		return _shader("scan.gdshader", {noise = _tex("noise/noise.webp"), grain_nrh = _tex("scan_stone/nrh.webp"),
-			albedo_map = _tex(folder + "/albedo.webp"), normal_map = _tex(folder + "/normal.webp"), arm_map = _tex(folder + "/arm.webp")}.merged(row))
+		return scan(id)
 	if KIT.has(id):
 		var row: Dictionary = KIT[id].duplicate()
 		var folder: String = row.get("map", id)

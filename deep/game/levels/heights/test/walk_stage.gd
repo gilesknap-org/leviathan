@@ -63,6 +63,9 @@ func play(args: PackedStringArray) -> void:
 	kit.loaded = {rivet_gun = 12}
 	kit.reserve = {rivets = 48}
 	kit.injectors = 2
+	if opt.has("dry"):
+		kit.loaded = {rivet_gun = int(opt.dry)}
+		kit.reserve = {rivets = 0}
 	kit.flares = 2
 	kit.current = &"rivet_gun"
 	Game.loadout = kit
@@ -138,9 +141,15 @@ func _step(step: Array, player: Player, bot: Bot, level: Level) -> void:
 		stuck += delta
 		# In the lake a jump only keeps it afloat, off the path along the bottom
 		if honest:
+			# Nobody after it: it walks on past the ones it only hears below the floor or sees across the water, as anyone would. The bot's own
+			# rule is to keep its distance from them, and out of rivets it did that for ever.
+			if not Game.in_combat():
+				bot._known.clear()
+				bot._target = null
 			_hop(player, bot)
 			if stuck > 20.0 or time > 300.0:
 				print("WALK   STUCK at %s, %.1f m from '%s', path %s" % [player.global_position.snapped(Vector3.ONE * 0.01), left, step[0], bot._path.slice(0, 4)])
+				print("WALK   %s, in combat %s, rivets %d, minding %s, swan %.1f m off, keys %s" % ["time up" if time > 300.0 else "no nearer for 20 s", Game.in_combat(), int(Game.loadout.reserve.get("rivets", 0)), "%s at %s, hunting %s" % [bot._target.id, bot._target.global_position.snapped(Vector3.ONE * 0.1), bot._target.is_hunting()] if is_instance_valid(bot._target) else "nobody", (get_tree().get_first_node_in_group(&"heights_swans") as HeightsSwans).nearest(player.global_position).global_position.distance_to(player.global_position), bot._down.keys()])
 				failed = true
 				return
 		elif stuck > 0.7 and fmod(stuck, 0.8) < 0.017 and (not player.motor.water or fmod(stuck, 8.0) > 5.0):

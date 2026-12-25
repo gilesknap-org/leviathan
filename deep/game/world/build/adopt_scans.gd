@@ -82,7 +82,7 @@ func _init() -> void:
 		for s: Dictionary in table[id]:
 			var tool := SurfaceTool.new()
 			tool.create_from_arrays(raw.arrays(s))
-			if s.m.begins_with("scan_") or s.m.begins_with("mat_"):
+			if s.m.get_file().begins_with("scan_") or s.m.begins_with("mat_"):
 				tool.generate_tangents()
 			var a := tool.commit_to_arrays()
 			tris += (a[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3

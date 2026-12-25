@@ -11,6 +11,8 @@ class_name Afloat extends RefCounted
 #   mended      true once nothing is left: from then on the test floating holds it to that
 #   shell       beginnings of names of meshes that are its floor and walls: Geo/Hall
 #   whole       nodes that are one thing, however many loose meshes they are made of: Play/Wheel
+#   grown       scattered pieces that grow out of a wall or roof as well as a floor: held where they are rooted, and nowhere else
+#   hangs       beginnings of names of meshes that hang on a thread of their own: a hold at the very top does, however long
 #   exceptions  held by nothing and right so: {name, at (or not), why}
 # How to work with it: docs/FLOATING.md.
 
@@ -48,8 +50,9 @@ class Item:
 	var name := ""
 	var node: Node3D
 	var parts: Array = []           # [Geom, Transform3D]
-	var rule := &"stand"            # ground, stand, fixed, line
+	var rule := &"stand"            # ground, stand, fixed, line, grown
 	var long := false
+	var hangs := false
 	var small := false              # belongs to a scatter
 	var index := 0
 	var body: RID
@@ -270,6 +273,8 @@ func _kit_rule(it: Item, piece: String) -> void:
 		it.rule = &"fixed"
 	elif STRUNG.any(starts):
 		it.rule = &"line"
+	if _own.get("grown", []).has(plain):
+		it.rule = &"grown"
 	it.long = LONG.any(starts) or it.rule == &"line"
 
 func _collect_mesh(node: MeshInstance3D) -> void:
@@ -313,6 +318,7 @@ func _collect_mesh(node: MeshInstance3D) -> void:
 		if SHELLS.any(func(s: String) -> bool: return s in path) or _own.get("shell", []).any(func(s: String) -> bool: return path.begins_with(s)):
 			it.rule = &"ground"
 		it.long = not String(node.name).begins_with("Holds")
+		it.hangs = _own.get("hangs", []).any(func(s: String) -> bool: return path.begins_with(s))
 		it.parts.append([pieces[i], node.global_transform])
 		_add(it)
 
@@ -598,9 +604,33 @@ func _holds(it: Item) -> bool:
 	if it.rule == &"stand" and not _stands(it, at):
 		it.why = "tips"
 		return false
-	if it.long and not _spans(it, at):
+	if it.rule == &"grown" and not _is_rooted(it, at):
+		it.why = "air"
+		it.note = "touches something, but not where it is rooted"
+		return false
+	if it.long and not (it.hangs and _hangs(it, at)) and not _spans(it, at):
 		return false
 	return true
+
+## A plant is held at its foot, which is where its own origin is; a leaf against a wall holds nothing.
+func _is_rooted(it: Item, at: PackedVector3Array) -> bool:
+	var foot: Vector3 = (it.parts[0][1] as Transform3D).origin
+	var near := maxf(0.12, 0.2 * it.box.size.length())
+	for p in at:
+		if p.distance_to(foot) < near:
+			return true
+	return false
+
+## Held in the top tenth of it, or its top is gone into the rock.
+func _hangs(it: Item, at: PackedVector3Array) -> bool:
+	for p in at:
+		if p.y > it.box.end.y - maxf(0.1, it.box.size.y * 0.1):
+			return true
+	var top := Vector3(0, -INF, 0)
+	for p in (it.parts[0][0] as Geom).points:
+		var w: Vector3 = it.parts[0][1] * p
+		top = w if w.y > top.y else top
+	return _buried(it.index, top)
 
 ## Its weight is over what it stands on, give or take a little.
 func _stands(it: Item, at: PackedVector3Array) -> bool:
