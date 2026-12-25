@@ -14,7 +14,7 @@ truly need both, in the spirit of Portal 2's co-operative mode. First players: G
 
 ## Who
 
-Player one is Marlow. Player two is **Moss**, the *Nellie*'s apprentice: no gendered wording, a different suit colour (mustard; Marlow's is rust) and helmet lamp colour. Moss is present in cutscenes and does
+Player one is Marlow, in yellow-brown canvas and a copper helmet. Player two is **Moss**, the *Nellie*'s apprentice, in sea green with a cream helmet and a lamp of another colour: no gendered wording. Moss is present in cutscenes and does
 not speak in the first version. Tully treats both with equal patience.
 
 ## Shared tools
