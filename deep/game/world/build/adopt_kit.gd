@@ -39,7 +39,7 @@ const TABLE := {
 	"lamp_emergency": {from = "lamp_cage_red"}, "lamp_tube": {from = "lamp_strip", place = "turn"},
 	"body_bag": {from = "body_bag"},
 	"fan_large": {from = "fan_large", parts = {"blades": "fan_blades"}},
-	"pump": {from = "pump", parts = {"shaft": "pump_shaft"}},
+	"pump": {from = "pump", parts = {"shaft": "pump_shaft"}}, "pump_2": {from = "pump_2", parts = {"shaft": "pump_shaft"}}, "pump_3": {from = "pump_3", parts = {"shaft": "pump_shaft"}},
 	"switchboard": {from = "switchboard", parts = {"main_switch": "switchboard_lever", "lamps_off": "switchboard_off", "lamps_on": "switchboard_on"}},
 }
 const FOLDERS := ["res://models/kit/", "res://models/props/"]
