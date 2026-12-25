@@ -1,15 +1,177 @@
 class_name LandingIsland extends Node3D
-# Stand-in until open/sea is merged.
+# What the Nellie comes to: one amber lamp first, then in a single flash the whole of it, then its lamps one by one. The
+# landing and the lighthouse are the island's own; behind them stands more hill than the chart has room for.
 
-const ISLAND: PackedScene = preload("res://models/setpieces/island.glb")
+const HERE := "res://cutscenes/landing/"
+const MODEL: PackedScene = preload("res://models/setpieces/island.glb")
+const NOISE := "res://world/textures/noise/noise.webp"
+const ROCK := "res://world/textures/rock_strata/"
+## Radians a second, and where the lamp looks at the start. It has two lenses, back to back.
+const TURN := 0.60
+const FIRST := 0.55
+const REACH := 420.0
 
-func build(scene: Staging, _beats: Dictionary) -> void:
-	var island: Node3D = ISLAND.instantiate()
-	add_child(island)
-	island.rotation_degrees.y = -90.0
-	for spec: Array in [["lamp_jetty", 9.0, 26.0], ["lamp_yard_1", 12.0, 34.0], ["lamp_yard_2", 12.0, 34.0]]:
-		var place := island.find_child(spec[0], true, false) as Node3D
-		scene.lamp(Vector3.ZERO, Color("ffcf8a"), spec[1], spec[2], place)
+## [node, material, power, when it is first made out, seconds to come up, height of its place]
+var _lamps: Array[Array] = []
+var _paint: Array[ShaderMaterial] = []
+var _beacon: Node3D
+var _spot := SpotLight3D.new()
+var _sea: LandingSea
+var _lit: OmniLight3D
+var _island := 36.0
+var _approach := 43.7
 
-func at(_t: float, _eye: Vector3) -> void:
-	pass
+func build(scene: Node3D, beats: Dictionary) -> void:
+	for s in scene.find_children("*", "LandingSea", true, false):
+		_sea = s
+	_island = beats.get(&"island", 36.0)
+	_approach = beats.get(&"approach", 43.7)
+	var land: Node3D = MODEL.instantiate()
+	add_child(land)
+	land.rotation_degrees.y = -90.0
+	for part: MeshInstance3D in land.find_children("*", "MeshInstance3D", true, false):
+		var was := part.mesh.surface_get_material(0) as BaseMaterial3D
+		var m := _rock()
+		m.set_shader_parameter(&"color_map", was.albedo_texture)
+		m.set_shader_parameter(&"normal_map", was.normal_texture)
+		if was.emission_texture:
+			m.set_shader_parameter(&"emit_map", was.emission_texture)
+			_paint.append(m)
+		part.material_override = m
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		part.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	# The rest of the hill: the same beds of rock, turned about and three times the size, its head in the cloud
+	var ground := land.find_child("island_ground", true, false) as MeshInstance3D
+	for spec: Array in [[Vector3(-150, -26, -235), 76.0, Vector3(3.1, 2.5, 3.3)], [Vector3(265, -30, -215), 248.0, Vector3(2.4, 2.05, 2.7)]]:
+		var hill := MeshInstance3D.new()
+		hill.mesh = ground.mesh
+		var m := _rock()
+		m.set_shader_parameter(&"far_mass", true)
+		m.render_priority = -50
+		hill.material_override = m
+		hill.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(hill)
+		hill.position = spec[0]
+		hill.basis = Basis(Vector3.UP, deg_to_rad(spec[1])) * Basis.from_scale(spec[2])
+	_light_up(land)
+	_make_beam(land)
+
+func _rock() -> ShaderMaterial:
+	var m := StormAir.material(HERE + "island.gdshader")
+	m.set_shader_parameter(&"rock", load(ROCK + "albedo.webp"))
+	m.set_shader_parameter(&"rock_nrh", load(ROCK + "nrh.webp"))
+	m.set_shader_parameter(&"noise", load(NOISE))
+	return m
+
+func _lamp(at: Vector3, color: Color, size: float, power: float, first: float, over: float) -> Node3D:
+	var m := StormAir.material(HERE + "island_lamp.gdshader")
+	m.set_shader_parameter(&"tint", color)
+	m.set_shader_parameter(&"size", size)
+	var quad := MeshInstance3D.new()
+	quad.mesh = QuadMesh.new()
+	quad.material_override = m
+	quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	quad.extra_cull_margin = 60.0
+	add_child(quad)
+	quad.position = at
+	_lamps.append([quad, m, power, first, over, color])
+	return quad
+
+func _light_up(land: Node3D) -> void:
+	var amber := Color("ffb45c")
+	var place := func(name_: String) -> Vector3:
+		return to_local((land.find_child(name_, true, false) as Node3D).global_position)
+	# The one that can be seen from far off stands on the end of the jetty; the others come out of the rain behind it
+	_lamp(Vector3(-13.4, 7.6, 109.4), amber, 0.20, 1.5, 17.0, 9.0)
+	_lamp(place.call("lamp_jetty"), amber, 0.18, 1.1, _approach - 1.0, 2.5)
+	_lamp(Vector3(-13.4, 7.4, 98.5), amber, 0.18, 1.0, _approach - 0.2, 2.5)
+	_lamp(place.call("lamp_yard_1"), Color("ffc983"), 0.22, 1.1, _approach + 0.8, 3.0)
+	_lamp(place.call("lamp_yard_2"), Color("ffc983"), 0.22, 1.1, _approach + 1.4, 3.0)
+	_lamp(place.call("lamp_mast"), Color("ff3a22"), 0.20, 0.7, _approach + 1.0, 3.0)
+	_lit = OmniLight3D.new()
+	_lit.light_color = amber
+	_lit.light_energy = 7.0
+	_lit.omni_range = 26.0
+	_lit.light_volumetric_fog_energy = 0.0
+	add_child(_lit)
+	_lit.position = place.call("lamp_jetty")
+	for name_: String in ["lamp_yard_1", "lamp_yard_2"]:
+		var yard := OmniLight3D.new()
+		yard.light_color = Color("ffc983")
+		yard.light_energy = 9.0
+		yard.omni_range = 30.0
+		yard.light_volumetric_fog_energy = 0.0
+		add_child(yard)
+		yard.position = place.call(name_)
+
+func _make_beam(land: Node3D) -> void:
+	_beacon = land.find_child("lamp_lighthouse", true, false)
+	var strip := PackedVector3Array()
+	var index := PackedInt32Array()
+	for i in 49:
+		strip.append(Vector3(-1, i / 48.0, 0))
+		strip.append(Vector3(1, i / 48.0, 0))
+		if i:
+			var a := i * 2
+			index.append_array([a - 2, a - 1, a, a - 1, a + 1, a])
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = strip
+	arrays[Mesh.ARRAY_INDEX] = index
+	var ribbon := ArrayMesh.new()
+	ribbon.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	ribbon.custom_aabb = AABB(Vector3.ONE * -2000.0, Vector3.ONE * 4000.0)
+	for way: float in [1.0, -1.0]:
+		var m := StormAir.material(HERE + "island_beam.gdshader")
+		m.set_shader_parameter(&"noise", load(NOISE))
+		m.set_shader_parameter(&"way", way)
+		var node := MeshInstance3D.new()
+		node.mesh = ribbon
+		node.material_override = m
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(node)
+	var lens := _lamp(to_local(_beacon.global_position), Color("fff0c8"), 0.55, 1.6, -20.0, 1.0)
+	((lens as MeshInstance3D).material_override as ShaderMaterial).set_shader_parameter(&"beacon", 1.0)
+	# The light itself, for the moment it goes over the boat and through the wheelhouse
+	_spot.light_color = Color("ffeec4")
+	_spot.spot_range = REACH
+	_spot.spot_angle = 3.2
+	_spot.spot_attenuation = 0.35
+	_spot.shadow_enabled = Quality.tier >= Quality.MEDIUM
+	_spot.light_volumetric_fog_energy = 0.0
+	_spot.light_specular = 0.3
+	add_child(_spot)
+
+## Where the light looks, radians, 0 is -Z.
+func beam_yaw(t: float) -> float:
+	return FIRST - t * TURN
+
+func at(t: float, eye: Vector3) -> void:
+	var from := _beacon.global_position
+	var here := global_transform * eye
+	var flat := Vector3.FORWARD.rotated(Vector3.UP, beam_yaw(t))
+	# It dips to the sea a little way out, and lies on the water beyond the boat
+	var dir := (flat + Vector3.DOWN * 0.085).normalized()
+	StormAir.tell(&"beam_from", from)
+	StormAir.tell(&"beam_dir", dir)
+	StormAir.tell(&"beam_on", 1.0)
+	var to := (here - from).normalized()
+	var near := maxf(Vector2(flat.x, flat.z).normalized().dot(Vector2(to.x, to.z).normalized()), -Vector2(flat.x, flat.z).normalized().dot(Vector2(to.x, to.z).normalized()))
+	var looks := smoothstep(0.990, 0.9995, near)
+	_spot.global_position = from
+	_spot.look_at(from + (Vector3(flat.x, 0, flat.z) * signf(flat.dot(to)) * Vector2(to.x, to.z).length() + Vector3(0, to.y, 0)))
+	_spot.light_energy = 9.0 * maxf(looks, 0.0001)
+	_spot.visible = looks > 0.0 or t < 0.3
+	var glow := []
+	for l in _lamps:
+		var up := smoothstep(l[3], l[3] + l[4], t)
+		(l[1] as ShaderMaterial).set_shader_parameter(&"power", l[2] * up)
+		(l[0] as Node3D).visible = up > 0.0 or t < 0.3
+		if up > 0.0:
+			glow.append([(l[0] as Node3D).position, 150.0, l[5] * up * l[2] * 2.2])
+	if _sea:
+		_sea.reflect(glow)
+	var window := maxf(smoothstep(_island, _island + 0.2, t) * 0.9, 0.0) + smoothstep(_approach, _approach + 3.0, t) * 0.9
+	for m in _paint:
+		m.set_shader_parameter(&"windows", window)
+	_lit.visible = t > _approach - 1.0 or t < 0.3
