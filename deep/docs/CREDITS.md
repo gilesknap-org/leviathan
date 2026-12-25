@@ -28,6 +28,7 @@ The induction's posters (`deep/game/levels/induction/signs.webp`) are original, 
 ## People and Biscuit (`deep/game/models/people`)
 
 - **Biscuit**: original. Modelled, painted and animated by script (`deep/tools/people/biscuit.py`) on the warden's own tools.
+- **The opening's wheel, instruments, shelf and chart**: original. Modelled and painted by script (`deep/tools/setpieces/helm_station.py`), dial faces and chart drawn in Python (`helm_dials.py`, `helm_chart.py`) with figures set in Aileron (below), the radar by a shader; nothing downloaded.
 - **The opening's sea, foam, spray and hill**: original. Four textures computed by `deep/tools/setpieces/sea_textures.py`, everything else by shaders and script in `deep/game/cutscenes/landing`; nothing downloaded.
 - **Olwen, Kit, Lamb, Dobbs, Anselm, Dr Vance**, their clothes and hand props: sculpted, tailored and painted by script (`deep/tools/people`). The faces start from Blender's **Human Base Meshes**
   bundle 1.4.1 (realistic female and male body, by Dan Ulrich, CC0, https://download.blender.org/demo/asset-bundles/human-base-meshes/), kept as
