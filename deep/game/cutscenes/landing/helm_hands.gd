@@ -37,11 +37,12 @@ func _build() -> void:
 		m.extra_cull_margin = 2.0
 	_bones = scene.find_children("*", "Skeleton3D", true, false)[0]
 	# In play nobody sees into the cuffs. Here the hand bends away from the sleeve, so there is a wrist in it.
-	var wrist := CapsuleMesh.new()
-	wrist.radius = 0.029
-	wrist.height = 0.095
-	wrist.radial_segments = 16
-	wrist.rings = 4
+	var wrist := CylinderMesh.new()
+	wrist.top_radius = 0.028
+	wrist.bottom_radius = 0.047
+	wrist.height = 0.09
+	wrist.radial_segments = 20
+	wrist.rings = 1
 	for side in 2:
 		var fill := MeshInstance3D.new()
 		fill.mesh = wrist
