@@ -18,6 +18,8 @@ func run() -> Array[String]:
 	Settings.put(&"pad_layout", 0)
 	await _layout()
 	await _follow()
+	await _unplugged()
+	await _death()
 	_axis(JOY_AXIS_LEFT_X, 0.0)
 	_axis(JOY_AXIS_LEFT_Y, 0.0)
 	Settings.put(&"pad_layout", int(was))
@@ -115,3 +117,37 @@ func _ticks(count: int) -> void:
 func _check(ok: bool, text: String) -> void:
 	if not ok:
 		_bad.append(text)
+
+## A pad that goes flat with the stick held: the game waits, and the player does not walk on.
+func _unplugged() -> void:
+	_axis(JOY_AXIS_LEFT_Y, -1.0)
+	await _ticks(5)
+	Input.joy_connection_changed.emit(Controls.pad_id + 1, false)
+	_check(not get_tree().paused, "another controller leaving stopped the game")
+	Input.joy_connection_changed.emit(Controls.pad_id, false)
+	await get_tree().process_frame
+	_check(get_tree().paused and (Game.level as Level).hud._open is PauseMenu, "losing the controller did not pause")
+	_check(not Input.is_action_pressed(&"move_forward"), "the lost controller still holds its stick")
+	_check(not Controls.pad_active, "the lost controller is still the one in use")
+	(Game.level as Level).hud._open.close()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check(not get_tree().paused, "closing the pause menu left the game stopped")
+	for action: StringName in [&"ui_accept", &"ui_cancel", &"ui_up", &"ui_down", &"ui_left", &"ui_right"]:
+		_check(InputMap.action_get_events(action).any(Controls.is_pad_event), "no pad button for %s" % action)
+
+func _death() -> void:
+	var level := Game.level as Level
+	_player._die(Hit.make(1.0, &"acid", null, _player.global_position, Vector3.UP))
+	for i in 240:
+		await get_tree().physics_frame
+		if level.hud._open is DeathScreen:
+			break
+	_check(level.hud._open is DeathScreen, "dying did not bring the death screen")
+	await _ticks(30)
+	var screen: Node = level.hud._open
+	_button(JOY_BUTTON_A, true)
+	await _ticks(3)
+	_button(JOY_BUTTON_A, false)
+	await _ticks(3)
+	_check(not is_instance_valid(screen) or screen.is_queued_for_deletion(), "A on the death screen does nothing")

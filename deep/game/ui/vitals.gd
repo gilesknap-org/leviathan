@@ -48,10 +48,14 @@ func _draw() -> void:
 		return
 	var h := clampf(_health_seen, 0.0, 1.0)
 	var a := clampf(_ammo_seen, 0.0, 1.0)
+	# Each corner grows out of itself.
+	var big := Settings.num(&"hud_size")
 	if h > 0.0:
-		_health(Vector2(64, size.y - 66), h)
+		draw_set_transform(Vector2(64, size.y - 66), 0.0, Vector2.ONE * big)
+		_health(Vector2.ZERO, h)
 	if a > 0.0 and player.arsenal.data:
-		_ammo(Vector2(size.x - 64, size.y - 66), a)
+		draw_set_transform(Vector2(size.x - 64, size.y - 66), 0.0, Vector2.ONE * big)
+		_ammo(Vector2.ZERO, a)
 
 func _health(at: Vector2, a: float) -> void:
 	# A strip of gauge ticks, like a pressure scale.

@@ -57,7 +57,7 @@ func set_footer(text: String) -> void:
 
 func _on_device() -> void:
 	_footer.visible = not footer.is_empty()
-	_footer.set_text(footer, 19, Look.DIM)
+	_footer.set_text(footer, 24, Look.DIM)
 	if is_visible_in_tree() and not _child:
 		Input.mouse_mode = Input.MOUSE_MODE_HIDDEN if Controls.pad_active else Input.MOUSE_MODE_VISIBLE
 		if Controls.pad_active and not get_viewport().gui_get_focus_owner():
