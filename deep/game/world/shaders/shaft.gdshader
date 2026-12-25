@@ -11,10 +11,15 @@ void vertex() { wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
 	float raw = texture(depth_map, SCREEN_UV).r; vec4 v = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, raw, 1.0);
 	float soft = clamp((VERTEX.z - v.z / v.w) * 0.7, 0.0, 1.0) * smoothstep(0.4, 2.5, -VERTEX.z);
-	// A cone's outline is where it turns edge-on: fade well before it, twice over, so no line shows
-	float rim = smoothstep(0.05, 0.95, abs(dot(normalize(NORMAL), VIEW))); rim *= rim;
-	float streak = 0.35 + 1.1 * texture(noise, vec2(UV.x * 5.0 + TIME * 0.003, 0.3 + UV.y * 0.04)).z;
-	float dust = streak * (0.35 + 1.1 * texture(noise, vec2(UV.x * 2.0 + TIME * 0.006, UV.y * 0.5 - TIME * 0.01)).x * texture(noise, wpos.xy * 0.13 + TIME * 0.004).y * 2.0);
-	ALBEDO = color * energy * rim * soft * dust * mix(smoothstep(1.0, 0.25, UV.y), pow(clamp(1.0 - UV.y * 2.0, 0.0, 1.0), 1.6), tail) * smoothstep(0.0, 0.05, UV.y);
+	// How much lit air the eye looks through: most down the middle, none at the outline, so the cone never shows its edge
+	float through = abs(dot(normalize(NORMAL), VIEW)); through *= through;
+	float core = through * through * through;
+	// Air that drifts across it, broad and faint: haze and rain, not wool
+	float drift = mix(texture(noise, wpos.xz * 0.021 + wpos.y * 0.017 + TIME * 0.006).x, texture(noise, vec2(wpos.x + wpos.z, wpos.y) * 0.06 - TIME * vec2(0.004, 0.011)).y, 0.4);
+	// The side of a CylinderMesh uses only the upper half of its picture
+	float far = UV.y, end = UV.y * 2.0;
+	// The same light on a wider ring is thinner light
+	float along = mix(smoothstep(1.0, 0.25, far), smoothstep(0.95, 0.15, end) / (0.35 + 3.2 * end), tail);
+	ALBEDO = color * energy * (through * 0.45 + core * 0.35) * soft * (0.55 + 0.9 * drift) * along * smoothstep(0.0, 0.05, far);
 	ALPHA = 1.0;
 }

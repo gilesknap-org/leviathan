@@ -30,6 +30,7 @@ func _run() -> void:
 	current_scene = level
 	await process_frame
 	Quality.set_tier(int(opt.get("tier", "2")), self)
+	_whole()
 	for layer: CanvasLayer in root.find_children("*", "CanvasLayer", true, false):
 		layer.hide()
 	var cam := Camera3D.new()
@@ -61,3 +62,9 @@ func _run() -> void:
 		root.get_texture().get_image().save_png(path)
 		print("VIEW %-22s draws %5d  tris %8d" % [view.name, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
 	quit()
+
+## Every dot of the picture, whatever Automatic would choose
+func _whole() -> void:
+	var settings := root.get_node_or_null("Settings")
+	if settings and "resolution" in settings.values:
+		settings.put(&"resolution", 1.0)

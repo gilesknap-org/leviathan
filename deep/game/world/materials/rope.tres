@@ -1,17 +1,19 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_she4g"]
-[ext_resource type="Texture2D" path="res://world/textures/fabric/albedo.webp" id="2_a4pu1"]
-[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_2lhif"]
-[ext_resource type="Texture2D" path="res://world/textures/fabric/nrh.webp" id="4_ati2e"]
+[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_a4pu1"]
+[ext_resource type="Texture2D" path="res://world/textures/fabric/albedo.webp" id="2_2lhif"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_ati2e"]
+[ext_resource type="Texture2D" path="res://world/textures/fabric/nrh.webp" id="4_p0go5"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_wear/wear.webp" id="5_vxhij"]
 
 [resource]
 resource_name = "rope"
 render_priority = 0
-shader = ExtResource("1_she4g")
-shader_parameter/albedo_map = ExtResource("2_a4pu1")
-shader_parameter/nrh_map = ExtResource("4_ati2e")
-shader_parameter/noise = ExtResource("3_2lhif")
+shader = ExtResource("1_a4pu1")
+shader_parameter/wear_map = ExtResource("5_vxhij")
+shader_parameter/albedo_map = ExtResource("2_2lhif")
+shader_parameter/nrh_map = ExtResource("4_p0go5")
+shader_parameter/noise = ExtResource("3_ati2e")
 shader_parameter/tint = Color(0.5411765, 0.45490196, 0.3137255, 1)
 shader_parameter/albedo_mix = null
 shader_parameter/scale = 3.0
