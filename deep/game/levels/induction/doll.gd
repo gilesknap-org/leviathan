@@ -1,16 +1,22 @@
 extends CoopDiver
 # A diver standing still for the photograph: one hand on the hip, the other up. Faces -Z.
 
+var _slot := 0
+
 func stand(number: int) -> void:
+	_slot = number
 	setup(null, number)
-	_lamp.visible = false
-	_chest.position = Vector3(0, HIP, 0)
-	_chest.rotation_degrees.z = 3.0 if number else -3.0
-	_head.rotation_degrees = Vector3(4, 0, 5.0 if number else -5.0)
+	suit.lit(false)
+
+func _shape() -> void:
+	var tilt := 1.0 if _slot else -1.0
+	suit.look("head", Basis.from_euler(Vector3(0.07, 0, 0.09 * tilt)))
 	for side in 2:
 		var x := side * 2.0 - 1.0
-		_reach("leg%d" % side, Vector3(x * 0.105, HIP - 0.04, 0), Vector3(x * 0.15, 0.07, 0), Vector3(x * 0.4, 0.1, -1))
-		var shoulder := _chest.transform * Vector3(0.22 * x, 0.47, 0)
-		# The outer hands go up, the inner ones meet in the middle, more or less.
-		var up := side != number
-		_reach("arm%d" % side, shoulder, shoulder + (Vector3(x * 0.2, 0.5, -0.1) if up else Vector3(x * 0.22, -0.4, -0.12)), Vector3(x, -0.4, 0.3))
+		var shoulder := suit.limb("upperarm", side)
+		# The hands between them go up, the outer ones rest on the hip.
+		if side != _slot:
+			suit.reach(&"arm", side, shoulder + Vector3(x * 0.2, 0.46, -0.1), Vector3(x, -0.4, 0.3))
+			suit.hold(side, Basis.from_euler(Vector3(1.4, 0, 0)), 1.0, false)
+		else:
+			suit.reach(&"arm", side, suit.at("hips").origin + Vector3(x * 0.2, 0.06, -0.06), Vector3(x, 0, 0.5))
