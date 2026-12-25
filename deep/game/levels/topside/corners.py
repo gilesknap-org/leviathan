@@ -13,9 +13,10 @@ from camp import driftwood, float_, net
 def windmill(L, x, z):
     """Dobbs's: a canteen fan on a pole, to charge one torch. It turns."""
     y = L.land.at(x, z); m = solids.Mesh()
-    m.tube("wood", [(x, y - 0.5, z), (x + 0.02, y + 3.3, z)], [0.08, 0.06], 8, bump=0.05); m.box("steel_dark", (0.26, 0.26, 0.5), (x + 0.02, y + 3.4, z), 60, bevel=0.03)
+    m.tube("wood", [(x, y - 0.5, z), (x + 0.02, y + 3.3, z)], [0.1, 0.085], 8, bump=0.012); m.rod("steel_dark", (x, y + 3.4, z), np.array([x, y + 3.4, z]) + solids.yaw_matrix(60) @ (0, 0, -0.42), 0.03, 8); m.box("steel_dark", (0.26, 0.26, 0.5), (x + 0.02, y + 3.4, z), 60, bevel=0.03)
     r = solids.yaw_matrix(60); t = r @ (0, 0, 0.95); m.box("paint_yellow", (0.02, 0.5, 0.62), (x + t[0], y + 3.4, z + t[2]), 60); m.rod("steel_galv", (x, y + 3.4, z), (x + t[0], y + 3.4, z + t[2]), 0.02, 6)
-    for a in (0.4, 2.5, 4.6): m.rod("rope", (x, y + 2.7, z), (x + 2.0 * math.cos(a), y - 0.1, z + 2.0 * math.sin(a)), 0.012, 5)
+    
+    for a in (0.4, 2.5, 4.6): px, pz = x + 2.0 * math.cos(a), z + 2.0 * math.sin(a); guy = solids.Mesh(); top, end = np.array([x + 0.05 * math.cos(a), y + 2.7, z + 0.05 * math.sin(a)]), np.array([px, land.floor(L, px, pz) - 0.3, pz]); guy.tube("rope", top + (end - top) * np.linspace(0, 1, 3)[:, None], 0.012, 5); turn = np.linspace(0, math.tau, 13); guy.tube("rope", np.stack([x + 0.016 + 0.093 * np.cos(turn), y + 2.63 + 0.003 * a + 0 * turn, z + 0.093 * np.sin(turn)], 1), 0.012, 5); L.mesh(guy, solid=False, name="GuyCords", far=120)
     L.mesh(m, name="Windmill", far=220); f = r @ (0, 0, -0.36)
     L.node("Spinner", (x + f[0], y + 3.4, z + f[2]), 60, name="WindmillFan", mesh="fan_blades", axis=(0, 0, 1), speed=5.0)
     s = L.spot(x, y, z, 60, seed=41, ground=True); L.piece("toolbox", x + 0.9, L.land.at(x + 0.9, z + 0.7) - 0.2, z + 0.7, 90); s.piece("cable_bundle", 0.7, -0.4); s.piece("crate_wood_small", -1.0, 0.3, 15); s.piece("mug", -0.6, -0.5)
@@ -30,7 +31,7 @@ def fold(L, x, z, r=4.2):
 def telescope(L, x, z, yaw):
     """For visitors. Halden Deep expected some."""
     y = L.land.at(x, z); m = solids.Mesh(); r = solids.yaw_matrix(yaw)
-    m.lathe("paint_teal", [(0, 0), (0.34, 0), (0.34, 0.06), (0.12, 0.12), (0.075, 0.3), (0.07, 1.15), (0.12, 1.22), (0, 1.22)], (x, y - 0.03, z), None, 20)
+    m.lathe("paint_teal", [(0, 0), (0.34, 0), (0.34, 0.06), (0.12, 0.12), (0.075, 0.3), (0.07, 1.15), (0.12, 1.22), (0.05, 1.24), (0.05, 1.33), (0, 1.33)], (x, y - 0.03, z), None, 20)
     at = np.array([x, y + 1.36, z]); d = r @ (0, 0.10, -1.0); d /= np.linalg.norm(d)
     m.rod("paint_cream", at - d * 0.42, at + d * 0.45, 0.085, 18); m.rod("brass", at + d * 0.40, at + d * 0.52, 0.105, 18); m.rod("rubber", at - d * 0.42, at - d * 0.50, 0.055, 14)
     q = r @ (0, 0, 0.12); m.box("paint_red", (0.20, 0.28, 0.12), (x + q[0], y + 0.98, z + q[2]), yaw, bevel=0.02)
@@ -44,7 +45,7 @@ def scarecrow(L, x, z, yaw):
     m.lathe("paint_orange", [(0.0, 0.62), (0.30, 0.62), (0.24, 1.05), (0.25, 1.36), (0.10, 1.48), (0, 1.48)], (x, y, z), solids.euler(0, yaw, 2), 14, grime=0.4, squash=0.6)
     for s in (-1, 1): m.tube("paint_orange", [(x + arm[0] * 0.2 * s, y + 1.36, z + arm[2] * 0.2 * s), (x + arm[0] * 0.75 * s, y + 1.33 - 0.03 * s, z + arm[2] * 0.75 * s)], [0.10, 0.085], 9, squash=0.8, grime=0.4)
     m.rock("fabric_white", 0.13, (x, y + 1.62, z), yaw, 5, rough=0.1, squash=(0.9, 1.15, 0.95)); L.mesh(m, name="Scarecrow", far=150)
-    L.piece("helmet", x, y + 1.68, z, yaw, tilt=(6, 9), collide=False)
+    L.piece("helmet", x, y + 1.62, z, yaw, tilt=(6, 9), collide=False)
 
 
 def ribs(L, x, z, yaw):
@@ -69,6 +70,10 @@ def dinghy(L, x, z, yaw):
     m.tube("wood", np.stack([np.zeros(9), 0.62 + 0.02 * np.ones(9), np.linspace(-1.8, 1.75, 9)], 1) @ r.T + (x, y, z), 0.035, 6)
     for s in (-1.0, 1.0): c = r @ (0, 0, s); e = r @ (0.95, 0, 0); m.rod("wood", (x + c[0] - e[0], y - 0.12, z + c[2] - e[2]), (x + c[0] + e[0], y - 0.10, z + c[2] + e[2]), 0.12, 9)
     L.mesh(m, name="Dinghy", far=130)
+    chocks = []
+    for s in (-1.0, 1.0):
+        for e in (-0.75, 0.75): p = r @ (e, 0, s) + (x, 0, z); f = land.floor(L, p[0], p[2]); chocks.append(("wood_dark", (p[0], min(f, y - 0.25) - 0.15, p[2]), (p[0], y - 0.16, p[2]), (0.24, 0.2)))
+    L.bars("DinghyChocks", *chocks)
     s = L.spot(x, L.land.at(x, z), z, yaw, seed=44, ground=True); s.piece("boots", 1.2, 0.4, 60); s.piece("tin", 1.3, -0.3); s.piece("bottle", 1.5, 0.1); s.piece("book", 1.1, -0.8, 30)
 
 
@@ -86,7 +91,7 @@ def build(L):
     g = L.land; S = lambda f, x, z, yaw, **k: L.set(f, x, g.at(x, z), z, yaw, ground=True, **k)
     windmill(L, -2, -62); ribs(L, -84, 28, 25); telescope(L, -82, -44, 95); dinghy(L, 6, 139, 35); three_stones(L, 27, -59); scarecrow(L, 8, 86, -120); fold(L, -76, -67)
     S(sets.survey_camp, -46, 113, 150, lamp=False); S(sets.tea_break, 19, -87, 40, lamp=False); S(sets.tea_break, -25, -12, 200, lamp=False); S(sets.half_done, -61, 17, -30, lamp=False)
-    net(L, -20, 137, 0, 71, 0.9); driftwood(L, -22, 139, 2.6, 20, 72); driftwood(L, -96, 60, 2.2, 70, 73)
+    net(L, -20, 137, 0, 71, 0.9); driftwood(L, -22, 139, 2.6, 20, 72)
     from wild import cairn, nest
     cairn(L, -92, -22, 8, 1.1); cairn(L, -5, -92, 9, 0.7)
     m = solids.Mesh()
