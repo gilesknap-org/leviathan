@@ -215,21 +215,13 @@ func _brood_dead() -> void:
 
 # ---- the bore, the silence, the rhythm -----------------------------------------
 
-## `spent` is how much of the wait before it has already gone by.
-func _line(id: String, spent := 0.0) -> void:
-	for entry: Dictionary in Story.script_data.cutscenes.cs_bore:
-		if entry.id == id:
-			await get_tree().create_timer(float(entry.get("wait", 0.4)) - spent, false).timeout
-			if is_inside_tree() and player.alive:
-				await Story.say_line(entry)
-
 func _at_the_wound() -> void:
 	if not Game.flag(&"l5_brood_dead") or Game.flag(&"l5_pulled") or pull.enabled or _quiet > 0.0:
 		return
 	_quiet = 0.1
 	Music.set_state(&"silence")
-	for id: String in ["bore_01", "bore_02", "bore_03", "bore_04"]:
-		await _line(id)
+	# Down to "Pull it."; the scene tells its two halves apart by l5_pulled
+	await Story.cutscene(&"cs_bore")
 	pull.enabled = true
 	Game.set_objective("Pull the bore")
 
@@ -256,9 +248,7 @@ func _pulled() -> void:
 	heart.stop()
 	_hush(true)
 	bore.still()
-	await _line("bore_06", 0.9)
-	await _line("bore_07")
-	await _line("bore_08")
+	await Story.cutscene(&"cs_bore")
 	rhythm.begin()
 	Game.set_objective("Strike the collar three times, nine seconds apart")
 

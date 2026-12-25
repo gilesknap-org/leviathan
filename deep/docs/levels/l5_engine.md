@@ -139,7 +139,7 @@ Folder `game/levels/l5_engine`. `layout.py` puts together `rock.py` (caves), `he
 | File | Origin and facing |
 | --- | --- |
 | `models/setpieces/heart.glb` | On the heart's axis, at the height of the lower ring (y 0 of this level) |
-| `models/setpieces/bore.glb` | Where the string enters the heart; +Y runs up the bore |
+| `models/setpieces/bore.glb` | Has arrived: along +Z, tip at the origin, clamp at 7.25 m. `engine_bore.gd` turns it and hides its rig head, lamps and desk |
 | `models/setpieces/nellie.glb` | Has arrived: bow -Z, waterline 0 |
 | `models/setpieces/creature.glb` | As `island.glb` |
 | `models/people/<id>.glb` | Feet at 0, facing -Z. Ids: as in PEOPLE.md. Each stands on a mark `Shape_<id>` in the ending |
@@ -171,7 +171,7 @@ A walk only counts if it was made after the last build.
 ## Needs from others
 
 * **Quiet puzzles.** Notes, lengths, shapes and colours come from `puzzles/phrases.json` through `Phrases`, `NoteShape` and `PuzzleSound`; nothing is copied here. The irons speak in the posts' brass voice, she in her own.
-  THANK YOU has the F sharp no iron has: only she sings it, at end_07 (`audio/goodbye`, made by `sounds.py`). The word stands nowhere in this level. `core/phrase_strip.gd` would print it if the fifth phrase
+  THANK YOU has the F sharp no iron has: only she sings it, as she dives in `cs_ending` (`audio/goodbye`, made by `sounds.py`). The word stands nowhere in this level. `core/phrase_strip.gd` would print it if the fifth phrase
   has been learned and `puzzle_cards` is set; it should leave that one strip without a word.
 * **Core.** The credits want wardens killed and saved and secrets found; the ending shows a tally from what `Game` keeps now. Nothing counts wardens killed yet, so that row is left out; `wardens_saved` counts only those who came aboard here. A count of real beats would let "Heartbeats (approx.)" be plain.
 * **Menu.** After the credits: open sea at sunset (it was dawn) and the title.
