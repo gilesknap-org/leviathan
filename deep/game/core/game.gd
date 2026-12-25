@@ -363,8 +363,7 @@ func _enter(id: StringName, fade := 0.8) -> bool:
 	entering.emit(id)
 	await _transit.close(fade)
 	_leave()
-	var fresh := _packed_path != path
-	if fresh:
+	if _packed_path != path:
 		var needs: Array[Resource] = []
 		_packed = await _transit.load_scene(path, id, title_of(id), needs)
 		_packed_path = path
@@ -375,8 +374,6 @@ func _enter(id: StringName, fade := 0.8) -> bool:
 	if made and DisplayServer.get_name() != "headless":
 		# The level being left need not be drawn under the black
 		get_tree().root.disable_3d = true
-		if fresh and not OS.has_environment("NOREH"):
-			await Rehearsal.draw(made, self)
 	var ok := made != null and get_tree().change_scene_to_node(made) == OK
 	if ok:
 		if DisplayServer.get_name() != "headless":

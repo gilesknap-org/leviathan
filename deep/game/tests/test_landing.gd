@@ -73,11 +73,6 @@ func _watch(level: Level, until: float) -> void:
 func _state(level: Level) -> Dictionary:
 	var player := level.player
 	var view := player.view
-	# A hint comes by the clock, and on a busy machine between two of the scenes
-	var flags := Game.flags.duplicate()
-	for flag: String in Game.flags:
-		if flag.begins_with("hint_"):
-			flags.erase(flag)
 	var effects := 0
 	for bus in AudioServer.bus_count:
 		effects += AudioServer.get_bus_effect_count(bus)

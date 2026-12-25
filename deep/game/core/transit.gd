@@ -8,21 +8,24 @@ uniform float at = 0.0;
 uniform float strength = 0.0;
 uniform float ratio = 1.78;
 
-float veil(vec2 p, float t) {
+float veil(vec2 p, float t, float edge) {
 	float v = 0.0;
 	for (int i = 0; i < 4; i++) {
 		p += vec2(sin(p.y * 1.7 + t * 0.31 + float(i)), cos(p.x * 1.3 - t * 0.23 + float(i) * 1.9)) * 0.55;
-		v += 1.0 / (0.35 + abs(sin(p.x + p.y * 0.6)) * 6.0);
+		v += 1.0 / (0.35 + abs(sin(p.x + p.y * 0.6)) * edge);
 	}
 	return v * 0.25;
 }
 
 void fragment() {
 	vec2 p = vec2(UV.x * ratio, UV.y);
-	float light = pow(veil(p * vec2(3.2, 5.0), at), 1.7);
+	float light = pow(veil(p * vec2(2.2, 4.4), at, 1.5) * veil(p * vec2(3.4, 6.0) + vec2(3.0, 1.0), at * 1.3, 1.6), 1.5);
+	light = light / (1.0 + light * 0.3) + 0.12;
 	// From below and the left, where the name stands, and gone towards the top
-	light *= smoothstep(0.35, 1.05, UV.y) * smoothstep(1.25, 0.1, UV.x);
-	COLOR = vec4(vec3(0.045, 0.085, 0.09) * light * strength, 1.0);
+	light *= smoothstep(0.1, 1.2, UV.y) * smoothstep(1.5, 0.0, UV.x);
+	// A grain too fine to see, or so dark a slope shows its steps
+	float grain = fract(sin(dot(FRAGCOORD.xy, vec2(12.9898, 78.233))) * 43758.5453) / 255.0;
+	COLOR = vec4((vec3(0.040, 0.098, 0.108) * light + grain) * strength, 1.0);
 }
 "
 ## What the scripts of each level ask for as they start: {level: [path, ...]}. Written by tests/loading.gd.
