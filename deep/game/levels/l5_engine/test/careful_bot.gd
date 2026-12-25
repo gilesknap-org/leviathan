@@ -3,7 +3,7 @@ class_name CarefulBot extends Bot
 
 func _avoid_walls(wish: Vector3) -> Vector3:
 	var way := super(wish)
-	if way.length() < 0.1 or not is_instance_valid(_target) or not player.motor.on_ground:
+	if not careful or way.length() < 0.1 or not is_instance_valid(_target) or not player.motor.on_ground:
 		return way
 	for turn: float in [0.0, 45.0, -45.0, 90.0, -90.0, 135.0, -135.0, 180.0]:
 		var other := way.rotated(Vector3.UP, deg_to_rad(turn))
@@ -14,6 +14,9 @@ func _avoid_walls(wish: Vector3) -> Vector3:
 func _floor_at(spot: Vector3) -> bool:
 	var ray := PhysicsRayQueryParameters3D.create(spot + Vector3.UP * 0.8, spot + Vector3.DOWN * 1.6, Layers.WORLD)
 	return not player.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+
+## Off for the way out, which is all updraughts and drops.
+var careful := true
 
 var _blind := 0.0
 ## On the way to a pickup in the middle of a fight: eyes on that, not on them.
@@ -36,6 +39,8 @@ func _choose(delta: float) -> void:
 
 ## As the plain one, but only by ways that can be walked back again, and round corners instead of across them.
 func _way() -> Vector3:
+	if not careful:
+		return super()
 	_path_wait -= get_physics_process_delta_time()
 	if _path_wait <= 0.0:
 		_path_wait = 0.4

@@ -7,8 +7,10 @@ class_name EngineLift extends Area3D
 @export var speed := 11.0
 ## Push at the top, metres per second.
 @export var toss := Vector3.ZERO
-## Draws the player towards the middle on the way.
+## Draws the player towards the middle on the way, this fast.
 @export var gather := 2.5
+## How hard it takes hold of somebody who runs in: without that they are out on the far side before they have risen a storey, and it is a long way down.
+const GRIP := 34.0
 @export var needs_flag := &""
 @export var streaks := 160
 
@@ -55,7 +57,9 @@ func _physics_process(delta: float) -> void:
 	v.y = move_toward(v.y, minf(speed, maxf(left, 0.0) * 3.0 + 4.0), 46.0 * delta)
 	var in_ := Vector3(-here.x, 0, -here.z)
 	if left > 3.0 or toss == Vector3.ZERO:
-		v += in_.limit_length(1.0) * gather * delta * 3.0
+		var to_middle := in_.limit_length(1.0) * gather
+		v.x = move_toward(v.x, to_middle.x, GRIP * delta)
+		v.z = move_toward(v.z, to_middle.z, GRIP * delta)
 	else:
 		v.x = move_toward(v.x, toss.x, 30.0 * delta)
 		v.z = move_toward(v.z, toss.z, 30.0 * delta)
