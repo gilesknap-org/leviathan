@@ -82,6 +82,8 @@ var _calm_for := 100.0
 var _transit: Transit
 var _packed: PackedScene
 var _packed_path := ""
+## What the level's scripts asked for, read beforehand and kept, or going back to a checkpoint would read it all again.
+var _needs: Array[Resource] = []
 var _busy := false
 
 func _ready() -> void:
@@ -184,6 +186,12 @@ func has_level(id: StringName) -> bool:
 ## The chapters of this kind of game, in order.
 func chapters() -> Array[Dictionary]:
 	return Coop.chapters() if Coop.active else LEVELS
+
+func title_of(id: StringName) -> String:
+	for chapter in LEVELS + [COURSE]:
+		if chapter.id == id:
+			return chapter.title
+	return ""
 
 ## This time round if it is the level being played, otherwise the first time it comes.
 func level_index(id: StringName) -> int:
@@ -354,9 +362,14 @@ func _enter(id: StringName, fade := 0.8) -> bool:
 	await _transit.close(fade)
 	_leave()
 	if _packed_path != path:
-		_packed = await _transit.load_scene(path)
+		var needs: Array[Resource] = []
+		_packed = await _transit.load_scene(path, id, title_of(id), needs)
 		_packed_path = path
-	var ok := _packed != null and get_tree().change_scene_to_packed(_packed) == OK
+		_needs = needs
+	# Made in one frame and put in place in the next, as each takes a while
+	var made := _packed.instantiate() if _packed else null
+	await get_tree().process_frame
+	var ok := made != null and get_tree().change_scene_to_node(made) == OK
 	if ok:
 		for i in 3:
 			await get_tree().process_frame

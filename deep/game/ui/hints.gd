@@ -13,6 +13,10 @@ const NEARER := 4.0
 const WALKED := 4.0
 const HURT := 45.0
 
+## How far above the bottom of the screen; lower while aiming, out of the way of the ring.
+const HEIGHT := 400.0
+const HEIGHT_AIMING := 290.0
+
 var player: Player
 
 const SENSE := "{sense} Show the objective and where to go"
@@ -37,11 +41,16 @@ func setup(owner_player: Player) -> void:
 	alignment = BoxContainer.ALIGNMENT_CENTER
 	set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	grow_horizontal = Control.GROW_DIRECTION_BOTH
-	offset_top = -400
-	offset_bottom = -400
+	_place()
 	Settings.device_changed.connect(_on_device)
 
+func _place() -> void:
+	var height := lerpf(HEIGHT, HEIGHT_AIMING, player.arsenal.aim_amount)
+	offset_top = -height
+	offset_bottom = -height
+
 func _process(delta: float) -> void:
+	_place()
 	modulate.a = move_toward(modulate.a, 1.0 if _left > 0.0 else 0.0, delta * 4.0)
 	if _left > 0.0:
 		_left -= delta
