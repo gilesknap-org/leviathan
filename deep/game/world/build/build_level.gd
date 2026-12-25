@@ -26,6 +26,11 @@ func _run() -> void:
 	id = args[0]
 	dir = args[1]
 	folder = "res://levels/%s/" % id
+	# Without the rock's raw data the walking map comes out with no rock in it
+	if not FileAccess.file_exists(dir + "/rock/data.bin"):
+		printerr("Error: %s/rock/data.bin is missing. Build the whole level once: build.sh level %s" % [dir, id])
+		quit(1)
+		return
 	data = JSON.parse_string(FileAccess.get_file_as_string(dir + "/level.json"))
 	kit = JSON.parse_string(FileAccess.get_file_as_string("res://world/kit/kit.json"))
 	raw = RawMesh.new(dir + "/data.bin")

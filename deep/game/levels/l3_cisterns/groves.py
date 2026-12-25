@@ -71,8 +71,11 @@ def lost_party(s):
 def library(s):
     """Months of notes, in the order she thought of them. 3 m, against a wall."""
     s.piece("shelf", 0, .1, 0, loose=0)
-    for h in (.46, .92, 1.38):
-        for i in range(5): s.piece(s.pick("book", "book", "book", "jar_specimen", "papers"), -.7 + i * .33, .05, s.rng.uniform(-30, 30), y=h, collide=False)
+    # The boards lie at 1.06, 1.56 and 2.10; these places on them are free of what the shelf itself carries
+    free = [(-.42, 1.06), (-.2, 1.06), (.02, 1.06), (.24, 1.06), (.35, 1.565), (-.22, 2.10), (0, 2.10), (.58, 2.10), (.80, 2.10)]
+    for i in range(15):
+        name, turn = s.pick("book", "book", "book", "jar_specimen", "papers"), s.rng.uniform(-30, 30)
+        if i < len(free): s.piece(name, free[i][0], 0, turn, y=free[i][1], scale=.45 if name == "papers" else 1.0, collide=False)
     s.on("crate_wood", 1.5, 0, 12, ("book", -.2, 0), ("book", -.18, .02, 40), ("jar_glow", .2, .1)); s.on("crate_wood_small", -1.45, -.1, -10, ("book", 0, 0), ("mug", .15, .1))
     s.piece("book", .5, -.6, 70, loose=1); s.piece("book", .9, -.75, 10, loose=1); s.piece("papers", -.3, -.8, 0, loose=1); s.piece("papers", .2, -1.0, 80, loose=1)
     camps.glow(s.L, *s.to(1.5, -.3, 1.2), 5, 1.3, "ffb066")
