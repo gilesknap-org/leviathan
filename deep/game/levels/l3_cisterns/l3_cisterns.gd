@@ -80,7 +80,7 @@ func _on_line(id: StringName) -> void:
 	Story._voice.volume_db = -80.0 if id == &"lab_07" else 0.0
 	if id != &"lab_07":
 		return
-	var wall: CisternMembrane = find_child("Wall", true, false)
+	var wall: CisternMembrane = get_node("Play/Wall")
 	wall.ring()
 	var voice := AudioStreamPlayer3D.new()
 	voice.stream = load("res://audio/voice/lab_07.ogg") if ResourceLoader.exists("res://audio/voice/lab_07.ogg") else null

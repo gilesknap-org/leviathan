@@ -11,3 +11,10 @@ func _ready() -> void:
 	add_child(dummy)
 	super()
 	set_meta(&"surface", &"stone")
+
+## Gone up without its passenger, it comes back down for them.
+func _physics_process(delta: float) -> void:
+	super(delta)
+	var level := Game.level as Level
+	if at_end and not moving and level and level.player and level.player.global_position.y < global_position.y - 6.0:
+		go()
