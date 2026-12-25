@@ -4,7 +4,7 @@ class_name BiscuitModel extends Node3D
 
 const REAL := "res://models/people/biscuit.glb"
 const STAND_IN := "res://models/creatures/warden.glb"
-const SMALL := 0.27
+const SMALL := 0.19
 const LOOPS: Array[StringName] = [&"idle", &"idle_curious", &"walk", &"run", &"sit", &"sleep", &"curl", &"scared", &"point"]
 ## clip: [the stand-in's clip, how fast]
 const NEAR := {idle_curious = [&"idle", 1.5], sit = [&"idle", 0.7], sleep = [&"idle", 0.35], sniff = [&"walk", 0.35], point = [&"idle", 0.2], steal = [&"alert", 1.6], happy = [&"alert", 1.8],

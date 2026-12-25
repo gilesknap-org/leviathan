@@ -4,6 +4,7 @@ import math
 import numpy as np
 
 import parts as P
+from sets import KIT
 from grid import node
 from solids import Mesh, euler
 
@@ -175,8 +176,10 @@ def timber(L, m):
 
 def sump(L, m):
     sign(m, "t_35", 17.4, -7.1, 66.4, 205, posts=1.7); sign(m, "n_tank", -1.9, -8.2, 79.4, -60, posts=2.0)
-    for name, x, y, z, yaw in (("tank_big", 40.6, -10.2, 95.0, 20), ("crate_steel", 22.8, -8.8, 69.6, 10), ("barrel", 17.6, -8.8, 71.0, 0), ("pump", -14.4, -10.2, 88.2, 30), ("shelf", 9.2, -8.8, 81.4, -90), ("workbench", 22.6, -8.8, 81.0, 180), ("locker", 23.3, -8.8, 83.0, 90), ("console", 12.2, -8.8, 81.0, 180), ("gas_bottle", 20.8, -8.8, 80.8, 0), ("chair", 20.4, -8.8, 90.6, 120), ("crate_wood", 9.2, -8.8, 88.6, 5), ("crate_steel", -7.6, -9.7, 58.0, 30), ("rubble", -9.6, -9.6, 48, 0), ("crate_steel", 3.6, -9.6, 21.0, 20), ("barrel", 4.8, -9.6, 21.6, 0), ("crate_steel", 28.4, -10.2, 90.4, 70)):
+    for name, x, y, z, yaw in (("tank_big", 40.6, -10.2, 95.0, 20), ("crate_steel", 22.8, -8.8, 69.6, 10), ("barrel", 17.6, -8.8, 71.0, 0), ("shelf", 9.2, -8.8, 81.4, -90), ("workbench", 22.6, -8.8, 81.0, 180), ("locker", 23.3, -8.8, 83.0, 90), ("console", 12.2, -8.8, 81.0, 180), ("gas_bottle", 20.8, -8.8, 80.8, 0), ("chair", 20.4, -8.8, 90.6, 120), ("crate_wood", 9.2, -8.8, 88.6, 5), ("crate_steel", -7.6, -9.7, 58.0, 30), ("rubble", -9.6, -9.6, 48, 0), ("crate_steel", 3.6, -9.6, 21.0, 20), ("barrel", 4.8, -9.6, 21.6, 0), ("crate_steel", 28.4, -10.2, 90.4, 70)):
         L.piece(name, x, y, z, yaw)
+    if "pump_spare_dismantled" in KIT:              # not in the kit before `build.sh adopt` has run on ff25ecc
+        L.piece("pump_spare_dismantled", -14.4, -10.2, 88.2, 30)
     L.decal(CHALK + "c_nine", 14, -6.0, 91.9, (2.4, 2.4), facing="s", depth=0.6); L.decal("chalk_count", 8.1, -6.4, 85, (2.2, 2.2), facing="w", depth=0.6)
     L.decal("rust_run", 20, -5, 91.9, (2, 3), facing="s"); L.decal("stain", 15, -8.8, 87, (8, 8))
     L.effect("drip", 35, -4, 92, size=(6, 1, 6)); L.effect("drip", 8, -6.6, 74, size=(5, 1, 1)); L.effect("steam", 39, -9.2, 86, size=(1, 2, 1)); L.effect("waterfall", 28.2, -7.4, 99.4, size=(0.8, 2.6, 0.4))

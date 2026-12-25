@@ -38,6 +38,9 @@ func adopt(id: String, w: Warden) -> void:
 	alive[id] = w
 	w.dormant = false
 	w.patrol = null
+	# Friends in a doorway must not hold the player up
+	w.add_collision_exception_with(level.player)
+	level.player.add_collision_exception_with(w)
 	w.died.connect(func(_e: Enemy) -> void:
 		Game.set_flag(StringName("l4_lost_" + id))
 		_update())

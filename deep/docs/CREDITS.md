@@ -23,6 +23,14 @@ Every third-party asset: name, source URL, licence, where used.
 `flesh`, `noise`, `decals` and `signs` are original (`deep/tools/world/textures.py`). Signs are set in Noto Sans and DejaVu Sans
 (SIL OFL and Bitstream Vera licences), rendered to pictures.
 
+## People and Biscuit (`deep/game/models/people`)
+
+- **Biscuit**: original. Modelled, painted and animated by script (`deep/tools/people/biscuit.py`) on the warden's own tools.
+- **Olwen, Kit, Lamb, Dobbs, Anselm, Dr Vance**, their clothes and hand props: sculpted, tailored and painted by script (`deep/tools/people`). The faces start from Blender's **Human Base Meshes**
+  bundle 1.4.1 (realistic female and male body, by Dan Ulrich, CC0, https://download.blender.org/demo/asset-bundles/human-base-meshes/), kept as
+  `base/face.npz`. Builds under the clothes, hands, skeleton and skin weights start from the **MakeHuman** base mesh and targets
+  (CC0 1.0, https://github.com/makehumancommunity/makehuman), kept as `base/human.npz`.
+
 ## Interface
 
 - Lettering: Aileron by Sora Sagano, CC0 1.0, https://dotcolon.net/fonts/aileron (`deep/game/ui/fonts`).
@@ -106,3 +114,10 @@ in the music, layer synthesis with recordings from these CC0 collections:
 
 - Jukebox records and small sounds (`records`, `sounds`): original, synthesised by `deep/tools/kettle/records.py`.
 - The crew photograph (`textures/crew.webp`): original, drawn by `deep/tools/kettle/photograph.py`.
+## Quiet puzzles (`deep/game/puzzles`)
+
+All original work made for this game and given as CC0 1.0. No recordings, samples, photographs or generated images were used.
+
+- Sounds and the five phrases: computed in Python with numpy (`deep/tools/puzzles/sounds.py`).
+- Papers, signs, note strips and Kit's charts: drawn in Python (`deep/tools/puzzles/pictures.py`), with Dr Vance's stroke alphabet from the Cisterns. Printed words are set in Aileron (above).
+- Models: poured in code by the puzzles themselves; furniture is from the game's own kit.

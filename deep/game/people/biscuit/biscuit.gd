@@ -42,6 +42,8 @@ var _look_wait := 0.0
 var _friend_was := Vector3.INF
 var _good := Vector3.INF
 var _trapped := false
+var _mutter := 8.0
+var _stride := 0.0
 
 func _init() -> void:
 	collision_layer = 0
@@ -92,6 +94,8 @@ func act(clip: StringName, mood: String) -> void:
 	_trapped = false
 	_to(Do.ACT)
 	model.play(clip)
+	if clip in [&"uncurl", &"steal", &"happy", &"stroke"]:
+		_say(StringName("biscuit_" + clip))
 	model.feel(mood)
 
 ## 0, 1 or 2 of them in its mouth.
@@ -129,6 +133,7 @@ func _physics_process(delta: float) -> void:
 		_mind_danger()
 		wish = _act(delta)
 	_move(wish, delta)
+	_murmur(delta)
 
 # ---- what it does ------------------------------------------------------
 
@@ -154,6 +159,8 @@ func _act(delta: float) -> Vector3:
 			if _reach(_spot.global_position, 1.0):
 				model.feel("curious")
 				_time = maxf(_time, 9.0)
+				if model.clip != &"sniff":
+					_say(&"biscuit_sniff")
 				model.play(&"sniff")
 				return Vector3.ZERO
 			return _walk(_spot.global_position, 2.2, delta)
@@ -170,14 +177,14 @@ func _act(delta: float) -> Vector3:
 			model.play(&"curl")
 			model.feel("afraid")
 			if _trapped:
-				if _time > 3.4 and gap < 45.0:
+				if _time > 5.2 and gap < 70.0:
 					_time = 0.0
-					_say(&"warden_hurt", 2.4)
+					_say(&"biscuit_cry")
 				return Vector3.ZERO
 			if _time > 1.5 and not Game.in_combat() and Game.calm_for() > 1.2:
 				model.play(&"shake")
 				model.feel("happy")
-				_say(&"warden_hurt", 1.9)
+				_say(&"biscuit_uncurl")
 				_to(Do.STROKE)
 			elif gap > LOST:
 				_to(Do.FOLLOW)
@@ -253,7 +260,7 @@ func _have_idea() -> void:
 		if not _seen.has(s) and s.global_position.distance_to(friend.global_position) < 17.0 and not (flag and Game.flag(StringName(flag))):
 			_spot = s
 			_seen[s] = true
-			_say(&"warden_idle", 2.1)
+			_say(&"biscuit_call")
 			_to(Do.POINT)
 			return
 	if may_steal and randf() < 0.3 and _still > 2.0:
@@ -282,7 +289,7 @@ func _point(gap: float, delta: float) -> Vector3:
 	model.play(&"point")
 	if _look_wait < 0.0:
 		_look_wait = 4.5
-		_say(&"warden_idle", 2.3)
+		_say(&"biscuit_call")
 	if gap < 3.4:
 		pointed.emit(_spot)
 		model.feel("happy")
@@ -298,7 +305,7 @@ func _steal(delta: float) -> Vector3:
 			_time = 0.0
 			model.play(&"steal")
 			model.feel("happy")
-			Sfx.play(&"spanner_draw", global_position)
+			_say(&"biscuit_steal")
 			return Vector3.ZERO
 		return _walk(friend.global_position, 2.0, delta)
 	if _time < 0.7:
@@ -314,7 +321,7 @@ func _on_stroked(_who: Player) -> void:
 	model.watching = friend.eye_position()
 	model.play(&"stroke")
 	model.feel("happy")
-	_say(&"warden_idle", 2.6)
+	_say(&"biscuit_stroke")
 	stroked.emit()
 	_to(Do.STROKE)
 
@@ -337,7 +344,7 @@ func _mind_danger() -> void:
 		_drop_wrench()
 		_prize.hide()
 		_to(Do.CURL)
-		_say(&"warden_hurt", 2.2)
+		_say(&"biscuit_curl")
 
 ## It only wanted to say hello. The skitter did not know that.
 func _scare(delta: float) -> Vector3:
@@ -347,7 +354,7 @@ func _scare(delta: float) -> Vector3:
 		return _walk(_foe.global_position, 6.4, delta)
 	model.play(&"happy")
 	model.feel("happy")
-	_say(&"warden_alert", 2.4)
+	_say(&"biscuit_brave")
 	_foe.stagger()
 	_foe._knock += (_foe.global_position - global_position).normalized() * 7.0 + Vector3.UP * 2.0
 	_to(Do.STROKE)
@@ -447,8 +454,24 @@ func _drop_wrench() -> void:
 	left.rotation = Vector3(0, randf() * TAU, 0)
 	get_tree().create_timer(60.0, false).timeout.connect(left.queue_free)
 
-func _say(sound: StringName, pitch: float) -> void:
-	Sfx.play(sound, global_position + Vector3.UP * 0.5, -7.0, pitch * randf_range(0.94, 1.06))
+func _say(sound: StringName) -> void:
+	Sfx.play(sound, global_position + Vector3.UP * 0.4)
+
+## Snores, mutters and feet: what it does without thinking.
+func _murmur(delta: float) -> void:
+	_mutter -= delta
+	if _mutter < 0.0 and not _trapped:
+		if model.clip == &"sleep":
+			_mutter = 3.6
+			_say(&"biscuit_sleep")
+		elif doing in [Do.REST, Do.FOLLOW]:
+			_mutter = randf_range(9.0, 20.0)
+			_say(&"biscuit_happy" if doing == Do.FOLLOW and velocity.length() > 3.0 else &"biscuit_idle")
+	var pace := Vector2(velocity.x, velocity.z).length()
+	_stride += pace * delta
+	if is_on_floor() and _stride > (0.62 if pace > 2.6 else 0.34):
+		_stride = 0.0
+		_say(&"biscuit_footstep")
 
 func _clock() -> float:
 	return Time.get_ticks_msec() / 1000.0

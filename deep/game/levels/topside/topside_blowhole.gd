@@ -42,7 +42,7 @@ func _ready() -> void:
 	_mist = _plume()
 	add_child(_mist)
 	_rope.name = "Rope"
-	_rope.verb = "Go down with her breath"
+	_rope.verb = "Climb down the rope"
 	_rope.position = Vector3(RADIUS + 0.7, 0.75, -0.6)
 	_rope.extra_reach = 0.8
 	_rope.used.connect(_on_rope)
@@ -101,12 +101,12 @@ func _process(_delta: float) -> void:
 ## What to tell somebody who cannot go down yet. Empty when they can.
 func _why_not() -> String:
 	if open == 0.0:
-		return "Shut tight. The drill hurts her, and she has not seen the sun" if not Game.flag(&"topside_drill") and not Game.flag(&"puzzle_lens") \
-			else "Shut tight. The drill hurts her" if not Game.flag(&"topside_drill") else "Shut tight. She has not seen the sun"
+		return "Stop the west hill drill and turn the lighthouse lens" if not Game.flag(&"topside_drill") and not Game.flag(&"puzzle_lens") \
+			else "Stop the drill on the west hill" if not Game.flag(&"topside_drill") else "Turn the lighthouse lens to the sun"
 	if not Game.flag(&"topside_rope"):
-		return "You need a rope for this"
+		return "Fetch the rope by the campfire"
 	if not Game.flag(&"topside_biscuit"):
-		return "Something is crying on the path behind you"
+		return "Follow the cries to the fallen mast"
 	return "" if drawing_in() else "Wait for her to breathe in"
 
 func _on_rope(player: Player) -> void:

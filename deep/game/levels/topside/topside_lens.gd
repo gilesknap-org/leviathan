@@ -40,11 +40,12 @@ func _ready() -> void:
 
 func shine() -> void:
 	_crank.enabled = false
+	Sfx.play(&"lens_turn", global_position)
 	var t := create_tween()
 	if _drum.get_parent():
 		t.tween_property(_drum, "rotation:y", _drum.rotation.y + 2.4, 2.0).set_trans(Tween.TRANS_SINE)
 	for i in _beams.size():
-		t.tween_callback(TopsideSound.once.bind("chime", _glints[i], 4.0, 60.0, [1.0, 1.125, 1.25, 1.5][i]))
+		t.tween_callback(Sfx.play.bind(StringName("sunbeam_%d" % (i + 1)), _glints[i].global_position, 3.0, 1.0, 1.6))
 		t.tween_method(_light_one.bind(i), 0.0, 1.0, 0.8)
 	t.tween_interval(5.0)
 	t.tween_method(_show, 1.0, 0.35, 6.0)

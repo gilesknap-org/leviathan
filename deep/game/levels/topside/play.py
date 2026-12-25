@@ -5,7 +5,6 @@ import math
 import land
 
 SMOKE = "Follow the smoke"
-IN = "Show her the sun from the lighthouse, and stop the drill on the west hill"
 
 
 def shot(name, eye, to, **k):
@@ -27,9 +26,9 @@ def puzzles(L):
 
 
 def zones(L):
-    Z = lambda n, lo, hi, title="", **k: L.zone(n, lo, hi, title, **{"music": "calm", **k})
+    Z = lambda n, lo, hi, title="", **k: L.zone(n, lo, hi, title, **{"music": "calm", "ambience": "amb_topside", **k})
     Z("Island", (-130, -8, -170), (130, 95, 170)); Z("Shore", (76, -6, 32), (126, 15, 95), "Topside")
-    Z("Strand", (84, -6, -6), (126, 14, 31.9), direct="dt_camp"); Z("CampZone", (88, -5, -48), (126, 13, -6.1), "The Beach Camp", objective="")
+    Z("Strand", (84, -6, -6), (126, 14, 31.9), direct="dt_camp"); Z("CampZone", (88, -5, -48), (126, 13, -6.1), "The Beach Camp")
     Z("Yard", (22, 12, -27), (72, 45, 47), "Station Nine", music="tense"); Z("LightHill", (44, 20, -112), (80, 60, -70), "The Lighthouse")
     Z("Village", (-62, 24, -106), (-26, 50, -70), "The First Houses"); Z("KiteHill", (30, 20, 88), (52, 50, 114), "Kite Hill")
     Z("RigZone", (-72, 22, 50), (-38, 60, 84), "Relief Bore 1", music="tense"); Z("WestEdge", (-86, 18, -20), (-60, 45, 6), "", music="silence")
@@ -41,7 +40,7 @@ def zones(L):
 
 
 def fights(L):
-    g = L.land.at; at = lambda x, z, yaw, *k: (x, g(x, z), z, yaw, *k)
+    g = L.land.at; at = lambda x, z, yaw, *k: (x, g(x, z) + 0.45, z, yaw, *k)     # the rock is coarser than the land it was cut from
     # 1. The yard: four asleep in the sunshine, and room to go round them
     L.encounter("YardFight", (34, 14, -24), (62, 26, 6), waves=["skitter*2"], next_when_left=1, min_distance=9.0, residents=[("host", 47, g(47, -14), -14, 30), ("host", 41, g(41, -3), -3, -60)],
         spawns=[at(36.5, -22, 30), at(60, -21, -40), at(35, 4, 90), at(53, 4.5, 0)], flag_on_complete="topside_yard", wake_residents=False)
@@ -70,8 +69,9 @@ def words(L):
     T("Bottle", 101.4, 47.6, "Paper in a bottle", "HELLO. IF YOU FIND THIS I AM ON AN ISLAND. IT IS A GOOD ISLAND. YOU DO NOT NEED TO COME AND GET ME I AM ONLY SEEING HOW FAR THE BOTTLE GOES.\n\nLOVE, KIT (9)\n\nP.S. IT WENT FOUR FEET.", 0.05)
     T("Posts", 69.0, -25.2, "Surveyor's field book", "12 March. Post 7 has moved two metres east.\n\n13 March. Checked the post. The post has not moved. Checked the hill.\n\n14 March. I have told Mr Lamb the post moved.", 0.05)
     T("Match", 27.3, 107.2, "Day Shift 3, Night Shift 3", "Match abandoned at 70 minutes. The Night Shift say their goal was over there when they started.\n\nThe referee has measured it and the Night Shift are correct.\n\nThere will be no more football until somebody can explain the pitch.", 0.05)
-    T("Lamp", 57.2, -93.4, "Keeper's log, the last page", "The company does not need a light here any more. There are no rocks left for a ship to hit. I have not told them there were never any rocks.\n\nWhat the ships hit, in the old days, was always somewhere else by morning.", 0.05)
-    x, z = land.HUTS; T("Carving", x - 0.6, z - 7.05, "The carved stone", "The whole island, cut by somebody who can never have seen it from the air. The bay. The long back of the hill. The two horns at the north end.\n\nIn the middle, where the crater is, they have carved an eye.\n\nIt is shut. Under it is a row of small people, holding hands, and none of them looks worried.", 1.2, reach=False)
+    T("Lamp", 57.2, -93.4, "Keeper's log, the lighthouse", "Head office say we can put the light out. No rocks left, they say.\n\nThere never were any rocks.\n\nWhat the ships hit, in the old days, was always somewhere else by morning.", 0.05)
+    x, z = land.HUTS; T("Carving", x - 0.6, z - 7.05, "The carved stone", "The island from above. The bay, the long hill, the two horns to the north.\n\nWhere the crater is, a closed eye. Under it a row of people holding hands.\n\nNobody looks worried.", 1.2, reach=False)
+    x, z = land.KITE; T("KiteNote", x + 0.9, z + 0.5, "Pinned under a stone", "Keep the string steep and steady. K.", 0.05)
     x, z = land.RIG; T("Bore", x + 5.4, z + 6.0, "Relief Bore 1: drill record", "40 m. Good going. Hard, then soft, then hard.\n41 m. Struck water. Water is warm.\n41 m. Water is red. Iron, says Mr Lamb.\n41 m. The hill jumped. All stop.\n\nMr Lamb says resume.\n\nMr Lamb was sick behind the generator and then said resume.", 0.6, reach=False)
 
 
@@ -79,13 +79,13 @@ def actors(L):
     from buildings import MARKS
     g = L.land.at; X, Z = land.CAMP; M = lambda who, dx, dz, yaw, **k: L.node("SurvivorMark", (X + dx, g(X + dx, Z + dz), Z + dz), yaw, name=who.capitalize(), who=who, **k)
     M("olwen", -1.3, -1.3, -150, coat="7a3b34", hair="8a8078"); M("kit", 3.6, 11.0, -120, coat="c98a2b", hair="2a1d18"); M("lamb", 8.0, -8.6, -95, coat="4a5560", hair="b8b0a4")
-    M("dobbs", -6.3, -7.6, 105, pose="lean", coat="3d5a4a", hair="54463a"); M("anselm", 0.9, 1.75, -10, pose="sit", coat="5a4a6a", hair="d8d2c6")
-    L.pickup("key", X + 1.75, g(X + 1.75, Z + 1.5) + 0.03, Z + 1.5, name="Rope", item="rope", title="Rope", flag_on_take="topside_rope", objective_on_take=IN)
+    M("dobbs", -6.3, -7.6, 105, pose="lean", coat="3d5a4a", hair="54463a"); M("anselm", 0.5, 1.9, 175, pose="sit", coat="5a4a6a", hair="d8d2c6")
+    L.pickup("key", X + 1.3, g(X + 1.3, Z + 3.4) + 0.03, Z + 3.4, name="Rope", item="rope", title="Rope", flag_on_take="topside_rope")
     L.node("TopsideNellie", (112, -2.45, 27), -8, name="Nellie"); L.node("Marker3D", (103.5, 3.12, 17.6), name="WinchPost"); L.piece("barrel", 101.8, 3.1, 17.8, 0)
     x, z = land.KITE; L.node("TopsideKite", (x, g(x, z), z), name="Kite")
     x, z = land.CRATER; L.node("TopsideBlowhole", (x, land.CRATER_FLOOR, z), name="Blowhole")
-    x, z = land.SADDLE; L.node("Marker3D", (x + 1.4, g(x + 1.4, z + 0.9), z + 0.9), 35, name="Trapped"); L.node("Interactable", (x + 0.6, g(x, z) + 1.0, z + 1.8), name="Lift", verb="Lift the mast", hold_time=2.2, once=True, enabled=False, extra_reach=0.6)
-    x, z = land.RIG; L.node("Interactable", (x + 1.0, g(x, z) + 1.3, z + 0.9), name="DrillStop", verb="Draw the drill out of her", hold_time=2.5, once=True, needs_flag="topside_rig", locked_text="Not while they are here", extra_reach=0.5)
+    x, z = land.SADDLE; L.node("Marker3D", (x + 1.4, g(x + 1.4, z + 0.9), z + 0.9), 35, name="Trapped"); L.node("Interactable", (x + 0.85, g(x + 0.85, z + 2.35) + 1.0, z + 2.35), name="Lift", verb="Lift the mast", hold_time=2.2, once=True, enabled=False, extra_reach=0.6)
+    x, z = land.RIG; L.node("Interactable", (x + 1.0, g(x, z) + 1.3, z + 0.9), name="DrillStop", verb="Draw the drill out of her", hold_time=2.5, once=True, needs_flag="topside_rig", locked_text="Clear the drill site first", extra_reach=0.5)
     # Things for Biscuit: worth pointing at, and worth a sniff
     for n, x, z, flag in (("Bath", -14.5, 109.5, ""), ("Hut", -49.5, -92.5, ""), ("Seat", 8.0, 19.5, ""), ("West", -71, -8, ""), ("KiteString", 40, 100, "topside_kite"), ("Eye", -44.6, -95.2, "")): L.node("Marker3D", (x, g(x, z) + 0.4, z), name="Spot" + n, groups=["biscuit_spot"], meta=dict(flag=flag))
     for i, (x, z) in enumerate(((29.5, 95), (-39, -44), (52, 73), (-44, -88), (-16.8, 16.6), (-34, -14), (9.5, 24.5), (-52, 60), (24, -118))): L.node("Marker3D", (x, g(x, z) + 0.3, z), name=f"Likes{i}", groups=["biscuit_likes"])

@@ -62,5 +62,7 @@ void sky() {
 	if (!AT_CUBEMAP_PASS) col += vec3(1.0, 0.86, 0.62) * disc * 14.0 * (1.0 - alpha * 0.8);
 	// Under the horizon only the far sea is ever seen
 	vec3 below = mix(sea, haze * 0.9, exp(d.y * 60.0) * 0.8);
+	// The cube of the sky lights the haze over the far sea: no dark line where they meet
+	if (AT_CUBEMAP_PASS) below = mix(col, sea * 1.6, smoothstep(0.0, -0.8, d.y) * 0.7);
 	COLOR = mix(col, below, smoothstep(0.0, -0.006, d.y));
 }

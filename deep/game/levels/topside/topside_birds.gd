@@ -63,11 +63,9 @@ func _process(delta: float) -> void:
 		return
 	_wait -= delta
 	if _wait < 0.0:
-		_wait = randf_range(5.0, 13.0)
+		_wait = randf_range(12.0, 30.0)
 		var f: Array = FLOCKS.pick_random()
-		var gull := TopsideSound.once("gull_%d" % randi_range(1, 3), self, -3.0, 16.0, randf_range(0.92, 1.1))
-		if gull:
-			gull.global_position = cam.global_position.lerp(f[0], 0.7)
+		Sfx.play(&"gull", cam.global_position.lerp(f[0], 0.7))
 	var t := Time.get_ticks_msec() / 1000.0
 	for p in _puffins:
 		if not p.visible:
@@ -86,7 +84,7 @@ func _fly(p: Node3D, from: Vector3) -> void:
 	var home := p.position
 	var away := (p.global_position - from).slide(Vector3.UP).normalized() * 24.0 + Vector3(0, 0, -34)
 	p.look_at(p.global_position + away, Vector3.UP)
-	TopsideSound.once("puffin", p, 0.0, 5.0, randf_range(0.9, 1.15))
+	Sfx.play(&"puffin", p.global_position)
 	var t := create_tween()
 	t.tween_property(p, "position", home + away * 0.35 + Vector3.UP * 1.4, 1.1).set_ease(Tween.EASE_IN)
 	t.tween_property(p, "position", home + away * 2.0 - Vector3.UP * 14.0, 3.4)
