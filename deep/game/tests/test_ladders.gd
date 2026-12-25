@@ -12,6 +12,7 @@ var _name := ""
 var _jolt := 0.0
 var _last := Vector3.ZERO
 var _walls := 0
+var _when := ""
 var _climbs := 0
 
 func run() -> Array[String]:
@@ -67,8 +68,12 @@ func _both_ways(ladder: Ladder) -> void:
 	print("     %s: %d places at the foot, %d at the head, floor at %s" % [_name, foot.size(), head.size(), floors[0].snappedf(0.01) if floors else "none"])
 	if foot.is_empty():
 		bad.append("%s: nowhere to stand at the foot" % _name)
-	if floors and head.is_empty():
-		bad.append("%s: nowhere to stand at the head" % _name)
+	if floors:
+		var landing := ladder.to_global(floors[0])
+		if landing not in head:
+			head.append(landing)
+		if not _roomy(landing):
+			bad.append("%s: climbs out where one cannot walk on, %s" % [_name, landing.snappedf(0.01)])
 	for i in foot.size():
 		await _climb(ladder, foot[i], true, [&"", &"sprint"][i % 2], i % 3)
 	for i in head.size():
@@ -90,10 +95,30 @@ func _spots(ladder: Ladder, up: float, below: bool) -> Array[Vector3]:
 				continue
 			if not _player.motor._fits(at, PlayerMotor.STAND_HEIGHT):
 				continue
-			if space.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3.UP * 1.05, middle + Vector3.UP * 1.05, Layers.WORLD)):
+			if not ladder.open(ladder.to_local(at), ladder.to_local(middle), not below):
 				continue
 			out.append(at)
 	return out
+
+## Whether one can walk away from here, a step at a time, round whatever stands about.
+func _roomy(at: Vector3) -> bool:
+	var space := _player.get_world_3d().direct_space_state
+	var next: Array[Vector3] = [at]
+	var seen := {}
+	while next:
+		var from: Vector3 = next.pop_front()
+		if (from - at).slide(Vector3.UP).length() > 2.0:
+			return true
+		for i in 8:
+			var to := from + Vector3.FORWARD.rotated(Vector3.UP, i * TAU / 8.0) * 0.25
+			var key := ((to - at) * 4.0).round()
+			if seen.has(key):
+				continue
+			seen[key] = true
+			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(to + Vector3.UP * 0.5, to + Vector3.DOWN * 0.5, Layers.WORLD))
+			if hit and _player.motor._fits(hit.position + Vector3.UP * 0.05, PlayerMotor.STAND_HEIGHT):
+				next.append(hit.position + Vector3.UP * 0.02)
+	return false
 
 func _climb(ladder: Ladder, from: Vector3, upwards: bool, hold: StringName, look: int) -> void:
 	_climbs += 1
@@ -116,6 +141,8 @@ func _climb(ladder: Ladder, from: Vector3, upwards: bool, hold: StringName, look
 		if _player.motor.mode == PlayerMotor.Mode.LADDER:
 			bad.append("%s: got on without the button" % what)
 			return
+		Input.action_release(&"move_forward")
+		await _ticks(5)
 		if _player.global_position.y < from.y - 0.3 or _player.interact.target != ladder:
 			_release()
 			return
@@ -163,7 +190,7 @@ func _climb(ladder: Ladder, from: Vector3, upwards: bool, hold: StringName, look
 	elif _player.global_position.distance_to(ended) > 0.7:
 		bad.append("%s: put down at %s, and slid to %s" % [what, ended.snappedf(0.01), _player.global_position.snappedf(0.01)])
 	if _jolt > 0.17:
-		bad.append("%s: %.2f m in one tick" % [what, _jolt])
+		bad.append("%s: %.2f m in one tick, %s" % [what, _jolt, _when])
 	if _walls > 0:
 		bad.append("%s: the eye in a wall for %d ticks" % [what, _walls])
 	if _only:
@@ -172,7 +199,9 @@ func _climb(ladder: Ladder, from: Vector3, upwards: bool, hold: StringName, look
 func _tick() -> void:
 	await get_tree().physics_frame
 	var at := _player.global_position
-	_jolt = maxf(_jolt, at.distance_to(_last))
+	if at.distance_to(_last) > _jolt:
+		_jolt = at.distance_to(_last)
+		_when = "%s, %s, %.2f m up" % [Climbing.Part.keys()[_player.motor.climbing.part], PlayerMotor.Mode.keys()[_player.motor.mode], _player.motor.climbing.up]
 	_last = at
 	var ball := SphereShape3D.new()
 	ball.radius = 0.07

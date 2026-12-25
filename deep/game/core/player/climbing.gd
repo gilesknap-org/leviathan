@@ -55,28 +55,21 @@ func _way_on(l: Ladder) -> Array[Vector3]:
 	if l.floors() and from.y > top - 0.5:
 		var over := Vector3(line.x, maxf(top, from.y), line.z)
 		var down := Vector3(line.x, top - LOW - 0.1, line.z)
-		if _open(l, from, over):
+		# As high as an eye passes: a rail along the edge is stepped over.
+		if l.open(from, over, true):
 			return [from, over, down]
 		for spot in l.floors():
-			if _open(l, from, spot) and _open(l, spot, over):
+			if l.open(from, spot, true) and l.open(spot, over, true):
 				return [from, spot, over, down]
 		return none
 	var to := Vector3(line.x, clampf(from.y + 0.22, 0.12, maxf(top - LOW - 0.05, 0.12)), line.z)
-	if not _open(l, from, to):
-		return none
-	return [from, to]
-
-## Room for somebody's chest all the way.
-func _open(l: Ladder, from: Vector3, to: Vector3) -> bool:
-	var ball := SphereShape3D.new()
-	ball.radius = 0.18
-	var query := PhysicsShapeQueryParameters3D.new()
-	query.shape = ball
-	query.transform.origin = l.to_global(from) + Vector3.UP * 1.05
-	query.motion = l.to_global(to) - l.to_global(from)
-	query.collision_mask = Layers.WORLD
-	query.exclude = [motor.body.get_rid()]
-	return motor.body.get_world_3d().direct_space_state.cast_motion(query)[0] > 0.99
+	if l.open(from, to):
+		return [from, to]
+	# Beside it, against the wall: round its edge
+	var out := Vector3(line.x, from.y, line.z + 0.5)
+	if l.open(from, out) and l.open(out, to):
+		return [from, out, to]
+	return none
 
 func get_on(l: Ladder) -> void:
 	var way := _way_on(l)
@@ -86,12 +79,12 @@ func get_on(l: Ladder) -> void:
 	motor.ladder = l
 	motor.settle()
 	motor._enter(PlayerMotor.Mode.LADDER)
-	at_head = way.size() > 2
+	at_head = way[0].y > way[-1].y + 0.4
 	_held = 0.0
 	if absf(motor.input_vector().y) > 0.2:
 		_held = -1.0 if at_head else 1.0
 	var turn := absf(wrapf(l.facing() - motor.body.view.yaw, -PI, PI))
-	_follow(Part.ON, way, 0.62 + 0.13 * turn / PI if at_head else clampf(way[0].distance_to(way[1]) / 3.2, 0.36, 0.55))
+	_follow(Part.ON, way, 0.5 + 0.13 * turn / PI + 0.12 * way[0].distance_to(way[1]) if at_head else clampf((way[0].distance_to(way[1]) + way[1].distance_to(way[-1])) / 3.2, 0.36, 0.55))
 	motor.body.view.glide(l.facing(), -0.42 if at_head else 0.12, _time)
 	Sfx.play(&"mantle", motor.body.global_position, -8.0)
 
@@ -148,6 +141,9 @@ func _go(delta: float) -> void:
 func _along(t: float) -> Vector3:
 	if _path.size() == 2:
 		return _path[0].lerp(_path[1], smoothstep(0.0, 1.0, t))
+	if part == Part.ON and not at_head:
+		var s := smoothstep(0.0, 1.0, t)
+		return _path[0].lerp(_path[1], s).lerp(_path[1].lerp(_path[2], s), s)
 	var legs := _path.size() - 1
 	var a := _path[0]
 	var b := _path[-1]
@@ -247,18 +243,17 @@ func _climb_out(top: float) -> bool:
 	for mask: int in [Layers.WORLD | Layers.ENEMY | Layers.PLAYER, Layers.WORLD]:
 		for spot in ladder.floors():
 			var feet := ladder.to_global(spot)
-			if motor._fits(feet, PlayerMotor.CROUCH_HEIGHT, mask) and _open_low(ladder.to_global(Vector3(line.x, maxf(top, spot.y), line.z)), feet):
+			if motor._fits(feet, PlayerMotor.CROUCH_HEIGHT, mask) and ladder.open(Vector3(line.x, maxf(top, spot.y), line.z), spot, true):
 				at_head = true
-				_follow(Part.OFF, [Vector3(line.x, up, line.z), Vector3(line.x, spot.y, line.z), spot], 0.62)
+				_follow(Part.OFF, [Vector3(line.x, up, line.z), Vector3(line.x, spot.y, line.z), spot], 0.5 + 0.12 * Vector2(spot.x - line.x, spot.z - line.z).length())
 				var view := motor.body.view
-				view.glide(view.yaw, clampf(view.pitch, -0.3, 0.3), _time)
+				# Out beside or behind the ladder one turns to where one is going.
+				var way := (ladder.global_basis * (spot - line)).slide(Vector3.UP)
+				var yaw := view.yaw if way.normalized().dot(-ladder.global_basis.z) > 0.6 else atan2(-way.x, -way.z)
+				view.glide(yaw, clampf(view.pitch, -0.3, 0.3), _time)
 				Sfx.play(&"mantle", motor.body.global_position, -4.0)
 				return true
 	return false
-
-func _open_low(from: Vector3, to: Vector3) -> bool:
-	var ray := PhysicsRayQueryParameters3D.create(from + Vector3.UP * 0.6, to + Vector3.UP * 0.6, Layers.WORLD)
-	return motor.body.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
 func _step_off(ground: float, sliding: bool) -> void:
 	at_head = false
