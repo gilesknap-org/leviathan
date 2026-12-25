@@ -32,10 +32,15 @@ static func make(kind: StringName, item: StringName) -> Node3D:
 
 static func find(names: Array[String]) -> Node3D:
 	for n in names:
-		for folder: String in ["gear", "props"]:
-			var path := "res://models/%s/%s.glb" % [folder, n]
-			if ResourceLoader.exists(path):
-				return (load(path) as PackedScene).instantiate()
+		var path := "res://models/gear/%s.glb" % n
+		if ResourceLoader.exists(path):
+			return (load(path) as PackedScene).instantiate()
+		# Props come from the kit. Their raw models keep wear and grime as vertex colours, and would show them as paint.
+		path = "res://world/kit/%s.res" % n
+		if ResourceLoader.exists(path):
+			var piece := MeshInstance3D.new()
+			piece.mesh = load(path)
+			return piece
 	return null
 
 static func _build(root: Node3D, kind: StringName, item: StringName) -> void:
