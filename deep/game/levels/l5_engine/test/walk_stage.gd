@@ -49,6 +49,27 @@ var _last := 100.0
 func at(phase: String) -> void:
 	print("WALK %5.0fs %s  at %s hp %d  beat %.1f" % [clock, phase, player.global_position.snapped(Vector3.ONE * 0.1), player.health, WorldFx.current.interval])
 
+## honest=1: only what a player might arrive with, nothing given on the way, and the Brood Mother has to be shot. lance=1 adds the arc lance.
+var honest := false
+var _dry := false
+## This leg on foot, a point every metre, and how far along it we have been.
+var _route := PackedVector3Array()
+var _along := 0
+var _falls := 0
+var fight: EncounterZone
+var _least := 1 << 20
+var _want: Pickup
+var _want_time := 0.0
+var _passed := {}
+var _usual := {}
+
+## Rounds for each gun, those in it included.
+func rounds(gun: StringName) -> int:
+	return player.arsenal.loaded(gun) + player.arsenal.reserve(gun)
+
+func stock() -> String:
+	return "rivets %d shells %d injectors %d" % [rounds(&"rivet_gun"), rounds(&"breacher"), Game.loadout.injectors]
+
 func play(args: PackedStringArray) -> void:
 	var opt := {from = "balcony", to = "!aboard", skill = "competent", seed = "1"}
 	for a in args:
@@ -64,11 +85,26 @@ func play(args: PackedStringArray) -> void:
 	Game.level_id = &"l5_engine"
 	for flag: StringName in [&"revealed", &"warden_truce"]:
 		Game.set_flag(flag)
+	honest = opt.has("honest")
+	if honest:
+		# As one may arrive: rounds in the guns are part of the count, and the arc lance lay on only one of three ways through the Cisterns
+		var kit := Loadout.new()
+		for id: StringName in [&"spanner", &"rivet_gun", &"breacher", &"grapple"] + ([&"arc_lance"] if opt.has("lance") else []):
+			kit.give_weapon(id)
+		kit.current = &"rivet_gun"
+		kit.loaded = {rivet_gun = 12, breacher = 2}
+		kit.reserve = {rivets = int(opt.get("rivets", "36")) - 12, shells = int(opt.get("shells", "6")) - 2}
+		kit.injectors = 1
+		kit.flares = 2
+		Game.loadout = kit
+	Game.checkpoint_reached.connect(func() -> void: at("SAVED %s, %s" % [Game.checkpoint_id.get_file(), stock()]))
+	Game.item_taken.connect(func(_id: StringName, text: String) -> void: at("  took %s, now %s" % [text, stock()]))
 	get_tree().change_scene_to_file("res://levels/l5_engine/l5_engine.tscn")
 	for i in 30:
 		await get_tree().physics_frame
 	level = Game.level
 	player = level.player
+	fight = level.get_node("Play/BroodFight")
 	player.invulnerable = calm
 	player.health_changed.connect(func(v: float) -> void:
 		hurt += maxf(_last - v, 0.0)
@@ -78,10 +114,13 @@ func play(args: PackedStringArray) -> void:
 		at("DIED to %s" % (hit.source.name if hit and is_instance_valid(hit.source) else "?")))
 	Story.cutscene_started.connect(func(id: StringName) -> void: at("cutscene %s" % id))
 	for zone: EncounterZone in level.find_children("*", "EncounterZone", true, false):
-		zone.started.connect(func() -> void: at("  fight %s, rivets %s shells %s" % [zone.name, Game.loadout.reserve.get("rivets", 0), Game.loadout.reserve.get("shells", 0)]))
-		zone.completed.connect(func() -> void: at("  won %s, rivets %s shells %s injectors %d" % [zone.name, Game.loadout.reserve.get("rivets", 0), Game.loadout.reserve.get("shells", 0), Game.loadout.injectors]))
-	bot = Bot.new()
+		zone.started.connect(func() -> void:
+			_least = 1 << 20
+			at("  fight %s, %s" % [zone.name, stock()]))
+		zone.completed.connect(func() -> void: at("  won %s, %s, lowest in between %d%%" % [zone.name, stock(), _least]))
+	bot = load("res://levels/l5_engine/test/careful_bot.gd").new() if honest else Bot.new()
 	bot.setup(player, StringName(opt.skill), int(opt.seed))
+	_usual = bot._p
 	# On foot, crawling, and the ways that only the player can take
 	bot._query.navigation_layers = 7
 	add_child(bot)
@@ -112,12 +151,14 @@ func play(args: PackedStringArray) -> void:
 		if deaths:
 			print("WALK stopped: dead at '%s'" % step[0])
 			break
-	print("WALK end %.0fs, hurt %d, deaths %d" % [clock, hurt, deaths])
+	print("WALK end %.0fs, hurt %d, deaths %d, falls put right %d" % [clock, hurt, deaths, _falls])
 
 func _tick() -> void:
 	await get_tree().physics_frame
 	_hop()
 	_push()
+	if honest:
+		_count()
 	clock += 1.0 / Engine.physics_ticks_per_second
 	if trace and Engine.get_physics_frames() % 6 == 0:
 		var at_ := player.global_position
@@ -127,6 +168,86 @@ func _tick() -> void:
 		level.hud._open.queue_free()
 	if fmod(clock, 60.0) < 0.016:
 		at("  ..%s%s" % [" paused" if get_tree().paused else "", " cutscene" if Story.in_cutscene else ""])
+
+func _lay_route(goal: Vector3) -> void:
+	_along = 0
+	_route.clear()
+	var path := NavigationServer3D.map_get_path(player.get_world_3d().navigation_map, player.global_position, goal, true, 1)
+	for i in range(1, path.size()):
+		for k in ceili(path[i - 1].distance_to(path[i])):
+			_route.append(path[i - 1].move_toward(path[i], k))
+	_route.append(goal if path.is_empty() or path[-1].distance_to(goal) > 3.0 else path[-1])
+
+## A dodge over an edge: the way down is long, the way back longer, and neither says anything about the rounds. Back to the furthest point reached.
+func _keep_to_the_way() -> void:
+	if _route.is_empty():
+		return
+	for i in range(_along, mini(_along + 8, _route.size())):
+		if _route[i].distance_to(player.global_position) < 2.0:
+			_along = i
+	if player.global_position.y < _route[_along].y - 5.0 and not is_instance_valid(_want):
+		_falls += 1
+		_put_on_the_way(0)
+
+func _put_on_the_way(ahead: int) -> void:
+	_along = mini(_along + ahead, _route.size() - 1)
+	player.velocity = Vector3.ZERO
+	player.global_position = _route[_along] + Vector3.UP * 0.3
+	player.reset_physics_interpolation()
+
+## Runs dry, and what a person does then: looks for more, and failing that goes in with the spanner.
+func _count() -> void:
+	_keep_to_the_way()
+	if Engine.get_physics_frames() % 30 == 0:
+		for door: Door in level.find_children("*", "Door", true, false):
+			if not door.is_open and not door.sealed and not door.locked() and door.global_position.distance_to(player.global_position) < 2.4:
+				door.open()
+	var left := rounds(&"rivet_gun") + rounds(&"breacher")
+	# A shell does the work of six rivets or so; full pockets are 72 and 18
+	_least = mini(_least, roundi(100.0 * (rounds(&"rivet_gun") + 6.0 * rounds(&"breacher")) / 180.0))
+	if (left == 0) != _dry:
+		_dry = left == 0
+		at("DRY, fighting: %s, %s" % [Game.in_combat(), stock()] if _dry else "no longer dry, %s" % stock())
+		bot._p = _usual.duplicate()
+		if _dry:
+			bot._p.range = 1.0
+
+## People pick up what lies about: turn aside for anything useful within a dozen metres, and further when the guns are empty.
+func _errand(goal: Vector3) -> Vector3:
+	# A person who sees the last rounds go looks for more before the click
+	var low := rounds(&"rivet_gun") + (0 if fight.running else 6 * rounds(&"breacher")) < 12
+	if honest:
+		(bot as CarefulBot).fetching = is_instance_valid(_want) and _want_time > 0.0 and low
+	if not honest or _pressed() and not low:
+		return goal
+	_want_time -= 1.0 / Engine.physics_ticks_per_second
+	if is_instance_valid(_want) and _want_time > 0.0:
+		return _want.global_position
+	_want = null
+	if Engine.get_physics_frames() % 20 and player.global_position.distance_to(goal) > 2.4:
+		return goal
+	var map := player.get_world_3d().navigation_map
+	for p: Pickup in level.find_children("*", "Pickup", true, false):
+		if StringName(p.kind) not in Pickup.AUTO or low and p.kind not in ["rivets", "shells"] or _passed.has(p) or p.global_position.distance_to(player.global_position) > (30.0 if low else 12.0):
+			continue
+		var path := NavigationServer3D.map_get_path(map, player.global_position, p.global_position, true, 5 if low else 1)
+		var far := 0.0
+		for i in range(1, path.size()):
+			far += path[i].distance_to(path[i - 1])
+		if path and far < (45.0 if low else 20.0) and path[-1].distance_to(p.global_position) < 2.2:
+			_want = p
+			_want_time = 12.0 if low else 7.0
+			_passed[p] = true
+			return p.global_position
+	return goal
+
+## What is awake on the far side of the heart does not keep anybody from walking on.
+func _fighting() -> bool:
+	return _pressed() if honest else Game.in_combat()
+
+## Somebody close enough to matter.
+func _pressed() -> bool:
+	return get_tree().get_nodes_in_group(&"enemy").any(func(e: Enemy) -> bool: return e.alive and e.is_hunting() and e.global_position.distance_to(player.global_position) < 16.0)
 
 ## The bot only walks. Where the way goes over a gap and on at the same height, jump it.
 func _hop() -> void:
@@ -174,6 +295,8 @@ func _grant(step: Array) -> void:
 
 func _step(step: Array) -> void:
 	var goal: Vector3 = step[1]
+	if honest:
+		_lay_route(goal)
 	bot.goal = goal
 	var time := 0.0
 	var spot := player.global_position
@@ -185,24 +308,33 @@ func _step(step: Array) -> void:
 			continue
 		var delta := 1.0 / Engine.physics_ticks_per_second
 		time += delta
+		bot.goal = _errand(goal)
+		if bot.goal != goal:
+			continue
 		var left := player.global_position.distance_to(goal)
 		# Stuck is not getting anywhere at all; a way round may lead away from the goal
-		if player.global_position.distance_to(spot) > 2.0 or Game.in_combat():
+		if player.global_position.distance_to(spot) > 2.0 or _fighting():
 			spot = player.global_position
 			stuck = 0.0
 		stuck += delta
-		if left < 2.4 and not Game.in_combat():
+		if left < 2.4 and not _fighting() or fight.running:
 			break
 		if stuck > 8.0:
 			# On to the next corner, so that one bad step does not hide the rest of the way; three on one leg and it is given up
 			shoves += 1
-			var on: Vector3 = goal if shoves > 3 or bot._path.is_empty() else bot._path[mini(1, bot._path.size() - 1)]
+			if honest:
+				print("WALK   held up at %s, %.1f m from '%s'" % [player.global_position.snapped(Vector3.ONE * 0.1), left, step[0]])
+				_put_on_the_way(3)
+				stuck = 0.0
+				continue
+			var on: Vector3 = goal if shoves > 3 or bot._path.is_empty() else bot._path[mini(2, bot._path.size() - 1)]
 			print("WALK   STUCK at %s, %.1f m from '%s'; moved to %s" % [player.global_position.snapped(Vector3.ONE * 0.1), left, step[0], on.snapped(Vector3.ONE * 0.1)])
 			player.global_position = on + Vector3.UP * 0.4
 			stuck = 0.0
-		if time > 240.0:
+		if time > (150.0 if honest else 240.0):
 			print("WALK   gave up on '%s' after 240 s; hunting: %s" % [step[0], get_tree().get_nodes_in_group(&"enemy").filter(func(e: Enemy) -> bool: return e.alive and e.is_hunting()).map(func(e: Enemy) -> String: return "%s %s" % [e.name, e.global_position.snapped(Vector3.ONE)])])
 			break
+	_route.clear()
 	_grant(step)
 	await _wait(0.4)
 	at("reached %-14s in %3.0f s" % [step[0], time])
@@ -219,18 +351,32 @@ func _updraught() -> void:
 	bot.goal = Vector3.INF
 
 func _brood() -> void:
-	var fight: EncounterZone = level.get_node("Play/BroodFight")
 	var until := clock + 600.0
 	var said := 0.0
+	var up := false
 	bot.goal = Vector3(0, 0, 23.5)
 	while clock < until and not deaths and not Game.flag(&"l5_brood_dead"):
 		await _tick()
-		if calm and fight.running and is_instance_valid(Game.boss) and clock > said + 12.0:
+		bot.goal = _errand(Vector3(0, 0, 23.5) if not up else Vector3(22.3, 17, 9.4))
+		if honest and not up and is_instance_valid(Game.boss) and (Game.boss as Boss).phase == 3 and not (Game.boss as Brood)._moving:
+			# Ladder and hooks are for hands. A person needs some ten seconds for them
+			up = true
+			await _wait(10.0)
+			player.global_position = Vector3(22.3, 17.3, 9.4)
+			at("  up on the drill deck, %s" % stock())
+		elif up and player.motor.on_ground and player.global_position.y < 12.0:
+			# Knocked off it: up again
+			at("  off the deck, %s" % stock())
+			await _wait(8.0)
+			player.global_position = Vector3(24.0, 17.3, 14.0)
+		if calm and not honest and fight.running and is_instance_valid(Game.boss) and clock > said + 12.0:
 			# Not a fight, only the order of things: knock a phase off her now and then
 			(Game.boss as Enemy).take_hit(Hit.make(400.0, &"bullet", player, (Game.boss as Enemy).global_position, Vector3.UP, 1.0))
 		if clock > said + 12.0:
 			said = clock
 			at("  brood %s phase %s" % [str(snappedf(Game.boss.health, 1.0)) if is_instance_valid(Game.boss) else "-", str((Game.boss as Brood).phase) if is_instance_valid(Game.boss) and Game.boss is Brood else "-"])
+			if honest and is_instance_valid(Game.boss) and Game.boss is Brood:
+				at("    sacs %d, she is %.0f m off, she moves %s, %s" % [(Game.boss as Brood)._sacs_left(), player.global_position.distance_to(Game.boss.global_position), (Game.boss as Brood)._moving, stock()])
 	at("brood over")
 
 func _wound() -> void:

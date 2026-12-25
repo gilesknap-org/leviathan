@@ -76,6 +76,8 @@ def east(L):
     L.node("EngineLoader", (36, 17.0, 23.2), 0, name="Loader", travel=17.0); L.node("Switch", (31.0, 18.1, 24.8), 90, name="LoaderLever", verb="Start the pipe loader", two_way=True)
     for x, z in ((40.6, 20.5), (32.2, 7.6), (40.8, 5.8)): L.node("ExplosiveBarrel", (x, 17, z), name=f"YardBarrel{int(x)}{int(z)}")
     L.pickup("rivets", 30.2, 18.0, 38.4, 18); L.pickup("shells", 35.2, 18.0, 33.4, 6); L.pickup("injector", 31.0, 18.78, 38.9, 1); L.pickup("rivets", 41.6, 17, 11.5, 12); L.pickup("amber", 41.8, 17, 2.2, 1)
+    # What one may arrive with is 36 rivets and 6 shells, and the first two fights used to eat all of it
+    L.pickup("rivets", 12.6, 24.05, 46.8, 18); L.pickup("shells", 15.4, 23.9, 40.0, 6); L.pickup("rivets", 36.0, 17, 24.6, 18); L.pickup("shells", 39.4, 17, 16.6, 6)
     L.secret("LostProperty", (45.6, 17.5, 25.6), (53.6, 22, 33.5), "Lost property"); L.pickup("amber", 50.6, 18.0, 28.2, 2); L.pickup("injector", 47.8, 18.0, 28.0, 1); L.pickup("shells", 51.6, 18, 30.6, 6)
 
 
@@ -97,6 +99,7 @@ def west(L):
     L.secret("SideVein", tuple(at(-79, 67.5, 34.5) - (4, 1.8, 4)), tuple(at(-79, 67.5, 34.5) + (4, 3, 4)), "Side vein"); L.node("EngineLeaf", p3(at(-70.4, 56.5, 33.3)), 110, name="SideLeaf", radius=1.75, open_for=2.4)
     for a, k, n in ((-78, "amber", 2), (-81, "injector", 1), (-79, "rivets", 18)): L.pickup(k, *at(a, 69 if k == "amber" else 66.5, 32.9), n)
     L.pickup("amber", *at(-111, 48, 34.3), 1); L.pickup("rivets", *at(-103, 48.5, 34.3), 18); L.pickup("injector", *at(-108, 50, 34.3), 1); L.pickup("shells", *at(-46, 43.2, 29), 4)
+    L.pickup("rivets", -26.4, 28.4, 31.6, 18); L.pickup("shells", -44.0, 33.82, -13.4, 6)
     # The shoulder of the heart, and the old scar
     L.zone("Shoulder", (-14, 32, -16), (12, 38, -3), "", ambience="amb_heart"); q = np.array([-4.4, 34.0, -8.4]); L.node("EngineHand", p3(q), name="Scar", secret="HandSecret", extra_reach=0.6)
     L.secret("HandSecret", (-80.0, -40, 0), (-79.0, -39, 1), "A hand on the wall", reach=False); L.mark("the scar", -4.4, 33, -10.6)
@@ -124,6 +127,7 @@ def two(L):
     L.node("EngineFeed", (-74.6, 9.45, 5.7), 90, name="Feed2", number=2); L.mark("feed 2", -73.2, 8.4, 5.5, reach=False)
     L.node("EngineLift", (-68.5, 8.4, -11.5), name="Updraught", radius=2.3, height=27.5, speed=9.0, toss=(3.5, 0, -1.4), needs_flag="l5_feed_2"); L.link((-68, 8.4, -9.4), (-62, 34.3, -14.5), kind="lift", enemies=False)
     for a, b in (((-59, 8.05, 6.2), (-61, 8.0, 6.5)), ((-63, 8.05, 5.6), (-65, 8.3, 2.4)), ((-69, 8.3, 2.4), (-71.2, 8.4, 4.4)), ((-65, 8.3, -1.2), (-62, 8.1, -3.6)), ((-66.6, 8.3, -1.2), (-67.4, 8.4, -5.8))): L.link(a, b, both=True, kind="jump")
+    L.pickup("rivets", -42.4, 7.63, 7.2, 18); L.pickup("shells", -42.4, 7.6, 4.6, 6)    # before the valve
     L.pickup("amber", -59.4, 8.2, -5.0, 1); L.pickup("rivets", -68.8, 8.45, -7.0, 18); L.pickup("injector", -74.9, 8.45, 7.6, 1)
     # Under the balcony
     L.secret("UnderBalcony", (-4, 14, 42.4), (5, 19, 49.5), "Under the balcony", reach=False); L.log("Bedroll", 2.6, 14.4, 47.2, *T.BED, yaw=160, reach=False); L.pickup("amber", -2.2, 14.25, 47.0, 2, reach=False); L.pickup("injector", 1.2, 14.25, 48.0, 1, reach=False)
@@ -136,7 +140,7 @@ def three(L):
     fight(L, "FightCrown", (-7, 39, -13), (12, 45, 9), residents=[("stalker", 6.5, 40, 4.5, 40)], waves=["skitter*3"], spawns=[(-4, 40, -10.6, 180, FOOT), (9.4, 40, -11, 120, FOOT), (10, 40, 6, 60, FOOT)], nightmare_waves=["stalker"])
     fight(L, "FightCrownBack", (-7, 39, -13), (12, 45, 9), trigger=1, start_flag="l5_feed_3", waves=["skitter*4, spitter", "stalker"], next_when_left=1, spawns=[(-4, 40, -10.6, 180, FOOT), (9.4, 40, -11.4, 120, FOOT), (15.5, 40, -30, 160, FOOT)])
     L.node("EngineFeed", (8.6, 41.3, 5.4), -145, name="Feed3", number=3); L.mark("feed 3", 7.4, 40, 4.2); L.log("Tally", -5.4, 41.0, 2.4, *T.TALLY, yaw=-60)
-    L.pickup("rivets", -5.4, 40, 6.6, 18); L.pickup("injector", 9.6, 40, -10.8, 1); L.pickup("shells", -5.2, 40, -9.4, 6); L.pickup("rivets", 14.4, 40, -28.8, 18); L.pickup("shells", 16.4, 40, -28.8, 6); L.pickup("amber", 34.4, 31.6, -47.4, 1)
+    L.pickup("rivets", 4.2, 40, -11.6, 18); L.pickup("rivets", -5.4, 40, 6.6, 18); L.pickup("injector", 9.6, 40, -10.8, 1); L.pickup("shells", -5.2, 40, -9.4, 6); L.pickup("rivets", 14.4, 40, -28.8, 18); L.pickup("shells", 16.4, 40, -28.8, 6); L.pickup("amber", 34.4, 31.6, -47.4, 1)
     L.node("EngineMembrane", (0, 45.4, -36.0), 0, name="RoofSkin", garden_side=-1.0, half_width=2.8, half_height=3.1, opens_on="l5_answered")
     # The first pump, on the roof of the rig head
     q = rig(38, -2, 0) + (0, 36.9, 0); L.node("GrapplePoint", p3(rig(24, 1.0, 45.0)), name="HookSpan"); L.node("GrapplePoint", p3(rig(33.8, -3.2, 39.6)), name="HookPump"); L.secret("FirstPump", tuple(q - (3.4, 0.2, 3.4)), tuple(q + (3.4, 3, 3.4)), "The first pump", reach=False)
