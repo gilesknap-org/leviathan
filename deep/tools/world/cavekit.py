@@ -22,10 +22,26 @@ GRID = 4.0
 FACING = {"n": 0.0, "w": 90.0, "s": 180.0, "e": -90.0}
 
 
-def varied(name, k):
-    """Walls made three ways (fittings.py) take turns, so that no two alike stand side by side."""
+RARE = {"wall_panel": {1: "_e", 4: "_d", 7: "_e"}, "wall_upper": {1: "_e", 4: "_d", 7: "_e"}}
+
+
+def varied(name, k, rare=False):
+    """Walls made three ways (fittings.py) take turns, so that no two alike stand side by side. rare: here there may be a panel gone or bent."""
     base, at, theme = name.partition("@")
+    if base == "floor_lino":
+        return base + ("", "_b", "", "", "_c", "", "_b", "", "")[k % 9]
+    odd = RARE.get(base, {}).get(k % 9)
+    if rare and odd:
+        return base + odd + at + theme
     return base + ("", "_b", "_c", "", "_c", "_b")[k % 6] * (base in ("wall_panel", "wall_pipe", "wall_upper", "wall_concrete")) + at + theme
+
+
+def in_front(L, x, y, z):
+    """Whether something hangs on, or stands before, the four metres of wall whose middle is at (x, z)."""
+    hung = [(p["name"], p["pos"]) for p in L.pieces if p["name"].startswith(("sign", "poster", "notice", "clock", "fan_", "switchboard", "medicine", "string_lights", "vent_grille", "speaker", "stove"))]
+    hung += [("", d["pos"]) for d in L.decals if d["facing"] != "down"] + [("", n["pos"]) for n in L.nodes if n["type"] in ("PaperNote", "PuzzleHost")]
+    hung += [("", next(iter(c["mesh"].parts.values()))[0][0].mean(0)) for c in L.custom if c["name"] == "Sign"]
+    return any(abs(p[0] - x) < 2.3 and abs(p[2] - z) < 2.3 and y - .3 < p[1] < y + 4 for _, p in hung)
 
 
 class Level:
@@ -295,7 +311,7 @@ class Level:
                         continue
                     if r["floor"]:
                         tile, turn = r["floor"](i, k) if callable(r["floor"]) else (self._pick(r["floor"]), 0)
-                        self.piece(tile, cx, y, cz, turn, collide=False)
+                        self.piece(varied(tile, i * 5 + k * 2 + round(x0 + z0) + 1), cx, y, cz, turn, collide=False)
                         self.colliders.append(((cx - 2, y - 0.3, cz - 2), (cx + 2, y, cz + 2)))
                     if r["ceil"] and not any(o["kind"] == "skylight" and abs(o["x"] - cx) < 1 and abs(o["z"] - cz) < 1 and y < o["y"] <= y + h + 1 for o in self.openings):
                         tile, turn = self._pick(r["ceil"]), 90 * int(self.rng.integers(4))
@@ -324,7 +340,7 @@ class Level:
                         if hit and "wall_tile" in str(r["wall"]) and hit[0]["kind"] == "door":
                             self.piece("wall_tile_door", x, yy, z, yaw)
                             continue
-                        piece = "wall_" + hit[0]["kind"] + ("@" + theme if theme else "") if hit else varied(self._pick(r["wall"] if level == 0 else r["upper"]), i + level * 3 + round(x + z))
+                        piece = "wall_" + hit[0]["kind"] + ("@" + theme if theme else "") if hit else varied(self._pick(r["wall"] if level == 0 else r["upper"]), i + level * 3 + round(x + z), rare=not in_front(self, x, yy, z))
                         self.piece(piece, x, yy, z, yaw)
             if r["corners"]:
                 for x, z, yaw in ((x0, z0, 180), (x1, z0, 90), (x1, z1, 0), (x0, z1, -90)):

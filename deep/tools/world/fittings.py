@@ -21,8 +21,8 @@ def wave(x, y, seed, size=1.0, octaves=4):
     return np.clip(out / math.sqrt(amp) * .5, -1.4, 1.4)
 
 
-def sheet(m, mat, p, wear=0.0, grime=0.0, wet=0.0, out=(0, 0, -1), uv=None):
-    """A surface from a grid of points, facing `out`."""
+def sheet(m, mat, p, wear=0.0, grime=0.0, wet=0.0, out=(0, 0, -1), uv=None, runs=1.0):
+    """A surface from a grid of points, facing `out`. runs: 0 to .9, how much water has run here (kit.gdshader); 1 leaves it to chance."""
     nu, nv = p.shape[:2]
     a = (np.arange(nu - 1)[:, None] * nv + np.arange(nv - 1)).ravel()
     i = np.vstack([np.stack([a, a + 1, a + nv + 1], 1), np.stack([a, a + nv + 1, a + nv], 1)])
@@ -31,7 +31,7 @@ def sheet(m, mat, p, wear=0.0, grime=0.0, wet=0.0, out=(0, 0, -1), uv=None):
     if (n @ np.asarray(out, float)).sum() < 0:
         i, n = i[:, ::-1], -n
     flat = lambda q: np.broadcast_to(q, (nu, nv)).ravel() if np.ndim(q) else q
-    return m.add(mat, v, n, i, flat(wear), flat(grime), flat(wet), 1.0, uv)
+    return m.add(mat, v, n, i, flat(wear), flat(grime), flat(wet), flat(runs), uv)
 
 
 def bolt(m, x, y, d, r=.013, mat=BARE):
@@ -68,11 +68,30 @@ def front(m, slack=.93):
     return m
 
 
-def cassette(m, mat, x0, x1, y0, y1, d=.320, seed=0, fold=.06, bolts=True, dents=1, buckle=.0035):
-    """A pressed panel: rolled edges turned back to its frame, its middle slightly buckled, bolted near the corners."""
+def runs_down(X, Y, y0, y1, seed, foul):
+    """Where water has run on a panel and left rust: out of the joint above, from bolts, and along the foot, where it stood. foul: 0 to 1."""
+    rng, w = np.random.default_rng(seed + 900), np.zeros_like(X)
+    x0, x1 = X.min(), X.max()
+    def run(x, top, length, wide, much):
+        t = (top - Y) / length
+        return much * np.exp(-((X - x - .012 * np.sin(Y * 9 + x)) / wide) ** 2) * np.where(t < 0, 0, np.clip(1 - t, 0, 1) ** .7)
+    for _ in range(round(foul * (x1 - x0) * 3.4)):
+        w = np.maximum(w, run(rng.uniform(x0 + .05, x1 - .05), y1 + .01, rng.uniform(.25, 1.0) * (y1 - y0), rng.uniform(.04, .13), rng.uniform(.6, .9)))
+    for x in (x0 + .045, x1 - .045):
+        for y in np.linspace(y0 + .055, y1 - .055, 3)[1:]:
+            if rng.random() < .15 + .6 * foul:
+                w = np.maximum(w, run(x, y, rng.uniform(.12, .35), .03, rng.uniform(.4, .8)))
+    foot = .06 + .16 * foul * (1 + .8 * wave(X, X * 0, seed + 901, .7, 2))
+    return np.clip(np.maximum(w, (.22 + .6 * foul) * np.clip(1 - (Y - y0) / foot, 0, 1)), 0, .9)
+
+
+def cassette(m, mat, x0, x1, y0, y1, d=.320, seed=0, fold=.06, bolts=True, dents=1, buckle=.0035, foul=0.0, peel=None):
+    """A pressed panel: rolled edges turned back to its frame, its middle slightly buckled, bolted near the corners.
+    foul: how much rusty water has run down it. peel: (x, y, reach, how far) of a corner that has been wrenched off the wall."""
     e = np.array([0, 0, .003, .010, .021, .055])
     k = np.array([fold, .015, .0055, .0013, 0, 0])
-    nx, ny = max(3, int((x1 - x0) / .16)), max(3, int((y1 - y0) / .17))
+    fine = .07 if foul > .3 else .16
+    nx, ny = max(3, int((x1 - x0) / fine)), max(3, int((y1 - y0) / .17))
     xs = np.r_[x0 + e, np.linspace(x0 + .12, x1 - .12, nx), x1 - e[::-1]]; ys = np.r_[y0 + e, np.linspace(y0 + .12, y1 - .12, ny), y1 - e[::-1]]
     kx, ky = np.r_[k, np.zeros(nx), k[::-1]], np.r_[k, np.zeros(ny), k[::-1]]
     X, Y = np.meshgrid(xs, ys, indexing="ij")
@@ -84,12 +103,17 @@ def cassette(m, mat, x0, x1, y0, y1, d=.320, seed=0, fold=.06, bolts=True, dents
         cx, cy, r = rng.uniform(x0, x1), y0 + (y1 - y0) * rng.uniform(.05, .6), rng.uniform(.06, .20)
         dip = dip - .014 * np.exp(-((X - cx) ** 2 + (Y - cy) ** 2) / r ** 2)
     D = d - back + np.minimum(dip, .004) * inside
+    if peel:
+        q = np.clip(1 - np.hypot(X - peel[0], Y - peel[1]) / peel[2], 0, 1)
+        D = D + peel[3] * q ** 1.25 + .012 * q * wave(X, Y, seed + 7, .4, 2)
     edge = np.minimum.reduce([X - x0, x1 - X, Y - y0, y1 - Y])
-    sheet(m, mat, np.stack([X, Y, -D], -1), wear=np.where(edge < .012, .9, np.where(edge < .055, .15, 0)), grime=rng.uniform(0, .16) + .22 * np.clip(1 - (Y - y0) / .4, 0, 1) + .30 * np.clip(1 - edge / .07, 0, 1) + (back > .02) * .6)
+    sheet(m, mat, np.stack([X, Y, -D], -1), wear=np.where(edge < .012, .9, np.where(edge < .055, .15, 0)), grime=rng.uniform(0, .10) + .10 * foul + .22 * np.clip(1 - (Y - y0) / .4, 0, 1) + .30 * np.clip(1 - edge / .07, 0, 1) + (back > .02) * .6,
+          runs=runs_down(X, Y, y0, y1, seed, foul))
     if bolts:
         for x in (x0 + .045, x1 - .045):
             for y in np.linspace(y0 + .055, y1 - .055, max(2, int((y1 - y0) / .5) + 1)):
-                bolt(m, x, y, d - .001)
+                if not peel or math.hypot(x - peel[0], y - peel[1]) > peel[2]:
+                    bolt(m, x, y, d - .001)
 
 
 def corrugated(m, mat, x0, x1, y0, y1, lo=.262, hi=.326, pitch=.2, seed=0, dents=4):
@@ -108,7 +132,8 @@ def corrugated(m, mat, x0, x1, y0, y1, lo=.262, hi=.326, pitch=.2, seed=0, dents
         cx, cy, r = rng.uniform(x0 + .2, x1 - .2), rng.uniform(y0, y0 + .75 * (y1 - y0)), rng.uniform(.07, .2)
         D -= rng.uniform(.012, .035) * np.exp(-((X - cx) ** 2 + 1.0 * (Y - cy) ** 2) / r ** 2)
     ridge = np.abs(np.gradient(z)) > .02
-    sheet(m, mat, np.stack([X, Y, -D], -1), wear=.14 + .22 * ridge[:, None] * np.ones_like(Y) + .5 * np.clip(1 - (Y - y0) / .12, 0, 1), grime=.10 + .55 * (1 - z)[:, None] * .5 + .45 * np.clip(1 - (Y - y0) / .3, 0, 1))
+    sheet(m, mat, np.stack([X, Y, -D], -1), wear=.05 + .16 * ridge[:, None] * np.ones_like(Y) + .5 * np.clip(1 - (Y - y0) / .10, 0, 1), grime=.10 + .55 * (1 - z)[:, None] * .5 + .45 * np.clip(1 - (Y - y0) / .3, 0, 1),
+          runs=np.clip(.75 * np.clip(1 - (Y - y0) / (.16 + .10 * wave(X, X * 0, seed + 9, .8, 2)), 0, 1) + .5 * np.clip(wave(X, X * 0, seed + 10, .6, 2) - .75, 0, 1) * np.clip((Y - y0) / (y1 - y0), 0, 1), 0, .85))
     for c in np.arange(x0 + pitch * .62, x1, pitch * 2):
         for y in (y0 + .07, y1 - .07):
             bolt(m, c, y, hi - .002, .008)
@@ -240,6 +265,7 @@ def studs(m, xs, y0, y1):
 
 def band(m, v):
     """Between the panels and the head: poured concrete and what runs along it."""
+    v %= 3
     hole = {1: (.55, 3.12, .22), 2: None, 0: None}[v % 3]
     poured(m, CONCRETE, -1.99, 1.99, 2.76, 3.63, .285, seed=11 + v, hole=hole)
     m.span(BARE, (-1.995, 2.695, -.312), (1.995, 2.79, -.25), bevel=.006, wear=.7, grime=.15)
@@ -261,38 +287,90 @@ def band(m, v):
         louvre(m, "paint_grey", -.62, .02, 2.86, 3.18, .322)
 
 
-def upper_panels(m, mat, y0, y1, v, seed):
-    if v % 3 == 0:
-        studs(m, (0,), y0, y1); cassette(m, mat, -1.885, -.018, y0, y1, seed=seed); cassette(m, mat, .018, 1.885, y0, y1, seed=seed + 1, dents=0)
-    elif v % 3 == 1:
+def upper_panels(m, mat, y0, y1, v, seed, foul=None):
+    """v: 0 two panels, 1 three, 2 one large and one split with a hatch, 3 three with the middle one gone, 4 two with one bent and one patched."""
+    # One panel in three has had water down it
+    foul = foul or ((0, .75), (0, 0, .9), (.1, 0, 0), (.15, 0, .5), (.35, .8))[v]
+    if v == 0:
+        studs(m, (0,), y0, y1); cassette(m, mat, -1.885, -.018, y0, y1, seed=seed, foul=foul[0]); cassette(m, mat, .018, 1.885, y0, y1, seed=seed + 1, dents=0, foul=foul[1])
+    elif v in (1, 3):
         studs(m, (-.62, .64), y0, y1)
         for i, (a, b) in enumerate(((-1.885, -.638), (-.602, .622), (.658, 1.885))):
-            cassette(m, mat, a, b, y0, y1, seed=seed + i, dents=i % 2)
-    else:
+            if v == 3 and i == 1:
+                gap(m, a, b, y0, y1, seed)
+            else:
+                cassette(m, mat, a, b, y0, y1, seed=seed + i, dents=i % 2, foul=foul[i])
+    elif v == 2:
         mid = y0 + (y1 - y0) * .52
         studs(m, (.55,), y0, y1); plain(m, BARE, (.55, mid - .05, -.268), (1.95, mid + .05, -.15))
-        cassette(m, mat, -1.885, .532, y0, y1, seed=seed, dents=2); cassette(m, mat, .568, 1.885, mid + .018, y1, seed=seed + 1, dents=0)
+        cassette(m, mat, -1.885, .532, y0, y1, seed=seed, dents=2, foul=foul[0]); cassette(m, mat, .568, 1.885, mid + .018, y1, seed=seed + 1, dents=0, foul=foul[1])
         # Way in to what runs behind: hinges and a turned latch
-        cassette(m, mat, .568, 1.885, y0, mid - .018, d=.314, seed=seed + 2, bolts=False)
+        cassette(m, mat, .568, 1.885, y0, mid - .018, d=.314, seed=seed + 2, bolts=False, foul=foul[2])
         for y in (y0 + .10, mid - .13):
             m.rod(BARE, (.578, y, -.318), (.578, y + .07, -.318), .008, 8, wear=.8); m.span(BARE, (.585, y + .005, -.318), (.64, y + .065, -.31), bevel=.002, wear=.8)
         m.cyl(BARE, .024, .010, (1.80, (y0 + mid) / 2, -.312), euler(x=-90), 14, wear=.9); m.box(BARE, (.012, .036, .010), (1.80, (y0 + mid) / 2, -.326), euler(z=30), bevel=.002, wear=1)
+    else:
+        studs(m, (.25,), y0, y1)
+        cassette(m, mat, -1.885, .232, y0, y1, seed=seed, dents=2, foul=foul[0]); wool(m, .30, 1.90, y0, y1, seed)
+        cassette(m, mat, .268, 1.885, y0, y1, seed=seed + 1, dents=3, foul=foul[1], peel=(1.885, y0, .95, .104))
+        patch(m, -1.32, -.36, y0 + .30, y0 + .98, .322, seed)
+
+
+def wool(m, x0, x1, y0, y1, seed):
+    """Mineral wool in its batt, slumped."""
+    X, Y = np.meshgrid(np.linspace(x0, x1, max(4, int((x1 - x0) / .075))), np.linspace(y0, y1, max(4, int((y1 - y0) / .075))), indexing="ij")
+    slump = np.clip((y1 - .10 - Y + .07 * wave(X, X * 0, seed + 3, .5, 3)) / .10, 0, 1)
+    D = .185 + (.045 + .028 * wave(X, Y, seed + 1, .30, 4)) * slump - .05 * (1 - slump)
+    sheet(m, "wool", np.stack([X, Y, -D], -1), grime=.15 + .35 * np.clip(-wave(X, Y, seed + 2, .6, 3), 0, 1) + .4 * (1 - slump))
+
+
+def gap(m, x0, x1, y0, y1, seed):
+    """A panel gone: the frame it hung on, wool behind it, a wire hanging out, and the lip of one edge that tore off."""
+    wool(m, x0 - .06, x1 + .06, y0, y1, seed)
+    for y in (y0 + (y1 - y0) * .36, y0 + (y1 - y0) * .74):
+        m.span(BARE, (x0 - .02, y - .022, -.268), (x1 + .02, y + .022, -.236), bevel=.004, wear=.5, grime=.35)
+    for x in (x0 - .012, x1 + .012):
+        for y in np.linspace(y0 + .055, y1 - .055, 3):
+            m.cyl("steel_dark", .008, .004, (x, y, -.2685), euler(x=-90), 8, wear=0, grime=1)
+    m.box(BARE, (.055, .17, .004), (x0 + .012, y1 - .15, -.285), euler(8, -28, 6), bevel=.0015, wear=.9, grime=.2)
+    a = (x1 - .22, y1 - .02)
+    m.tube("rubber", smooth_path([(a[0], a[1], -.235), (a[0] - .03, a[1] - .22, -.285), (a[0] - .16, a[1] - .50, -.300), (a[0] - .33, a[1] - .44, -.292), (a[0] - .37, a[1] - .30, -.296)], .05), .008, 7)
+    m.tube("cable_red", smooth_path([(a[0] + .06, a[1], -.235), (a[0] + .05, a[1] - .30, -.280), (a[0] + .09, a[1] - .62, -.292)], .05), .006, 6)
+    m.box("rubber", (.030, .016, .016), (a[0] - .37, a[1] - .29, -.296), euler(z=70), bevel=.004)
+
+
+def patch(m, x0, x1, y0, y1, d, seed):
+    """Plate let over a hole by somebody in a hurry: bare steel, crooked, welded in dabs and bolted where that failed."""
+    rng = np.random.default_rng(seed)
+    r, c = euler(z=-2.6), np.array([(x0 + x1) / 2, (y0 + y1) / 2, 0])
+    w, h = x1 - x0, y1 - y0
+    m.box(RUST, (w, h, .008), c - (0, 0, d + .003), r, bevel=.003, wear=.5, grime=.55)
+    at = [(x, s * (h / 2 - .045)) for x in np.linspace(-w / 2 + .05, w / 2 - .05, 5) for s in (-1, 1)] + [(s * (w / 2 - .05), 0) for s in (-1, 1)]
+    for x, y in at:
+        if rng.random() < .85:
+            q = r @ np.array([x, y, 0]) + c
+            bolt(m, q[0], q[1], d + .006, .012)
+    for t in np.linspace(-.42, .42, 7):
+        for s in (-1, 1):
+            q = r @ np.array([t * w, s * h / 2, 0]) + c - (0, 0, d + .002)
+            m.lathe("steel_dark", [(.016, 0), (.012, .005), (0, .008)], q, euler(x=-90), 8, wear=.4, grime=.4, squash=1.0)
 
 
 def wall_panel(v=0):
     m = Mesh(); back(m); post(m); head(m); band(m, v)
     upper_panels(m, CREAM, 1.312, 2.688, v, 40 + 10 * v)
     rail(m, 1.2, 1.3, .382)
-    corrugated(m, TEAL, -1.99, 1.99, .215, 1.205, seed=70 + v, dents=3 + 2 * v)
+    corrugated(m, TEAL, -1.99, 1.99, .215, 1.205, seed=70 + v, dents=3 + 2 * (v % 3))
     kerb(m, CONCRETE, -1.995, 1.995, 0, .225, .37, seed=80 + v)
-    if v % 3 == 1:  # a socket box on the wainscot rail, its conduit down behind the post
+    if v == 1:  # a socket box on the wainscot rail, its conduit down behind the post
         junction(m, -1.70, 1.05, .322, .15, .11, .045); conduit(m, [(-1.70, 1.10, -.335), (-1.70, 1.21, -.335)], .011, clips=False)
     return front(m)
 
 
 def wall_upper(v=0):
     m = Mesh(); back(m); post(m, foot=False); head(m); band(m, v + 1)
-    upper_panels(m, CREAM, .118, 1.345, v + 1, 140 + 10 * v); upper_panels(m, CREAM, 1.475, 2.682, (0, 0, 1)[v % 3], 170 + 10 * v)
+    low, high = ((1, 0), (2, 0), (0, 1), (4, 3), (0, 1))[v]
+    upper_panels(m, CREAM, .118, 1.345, low, 140 + 10 * v, foul=((0, 0, 0), (0, 0, 0), (.7, 0), None, (0, 0))[v]); upper_panels(m, CREAM, 1.475, 2.682, high, 170 + 10 * v, foul=((.85, 0), (0, .5), (0, 0, .4), None, (.2, 0, .9))[v])
     # A channel between the two rows, its flanges out
     for y in (1.362, 1.446):
         m.span(BARE, (-1.995, y - .007, -.362), (1.995, y + .007, -.25), bevel=.003, wear=.7, grime=.2)
@@ -300,7 +378,23 @@ def wall_upper(v=0):
     for x in np.arange(-1.6, 1.7, .8):
         bolt(m, x, 1.404, .318, .012)
     m.span(BARE, (-1.995, 0, -.30), (1.995, .10, -.2), bevel=.006, wear=.7, grime=.3)
+    if v == 4:
+        riser(m)
     return front(m)
+
+
+def riser(m):
+    """Two pipes that cross the bay in brackets and turn back into the wall."""
+    for mat, y, d, r, x0, x1 in ((TEAL, 2.10, .46, .075, -1.70, 1.35), (RUST, 1.86, .43, .045, -1.35, 1.72)):
+        m.tube(mat, fillet([(x0, y, -.24), (x0, y, -d), (x1, y, -d), (x1, y, -.24)], r * 2.3, 6), r, 16, grime=.25, wear=.10)
+        for x in (x0, x1):
+            m.lathe("steel_galv", [(r, 0), (r * 1.55, 0), (r * 1.55, .012), (r, .012)], (x, y, -.318), euler(x=-90), 16, wear=.7, grime=.3)
+    flange(m, TEAL, (.35, 2.10, -.46), (1, 0, 0), .075)
+    for x in (-1.0, .02, 1.0):
+        m.span(BARE, (x - .021, 1.70, -.355), (x + .021, 2.26, -.312), bevel=.004, wear=.7, grime=.25)
+        for y, d, r in ((2.10, .46, .075), (1.86, .43, .045)):
+            m.span(BARE, (x - .021, y - r - .034, -d - r - .02), (x + .021, y - r - .002, -.33), bevel=.004, wear=.8, grime=.25)
+            m.tube(BARE, [(x, y + (r + .007) * math.sin(a), -d + (r + .007) * math.cos(a)) for a in np.linspace(-.3, math.pi + .3, 9)], .006, 6)
 
 
 def wall_concrete(v=0):
@@ -371,7 +465,119 @@ def wall_pipe(v=0):
 
 
 WALLS = {"wall_panel": wall_panel, "wall_pipe": wall_pipe, "wall_upper": wall_upper, "wall_concrete": wall_concrete}
-VARIANTS = 3
+# Three that take turns, then rare ones: a panel gone, a panel bent and one patched (or pipes across)
+TAILS = ("", "_b", "_c", "_d", "_e")
+COMMON = 3
+
+
+# ---- Floors ------------------------------------------------------------------------------------
+def floor_lino(v=0):
+    """Four metres of vinyl tiles, laid to the joints station.gdshader draws (three to the metre). v: 0 sound but for a crack or two,
+    1 a few cracked and one or two gone, 2 a bare patch down to the screed, 3 and 4 the two that have been rained on for a year, 4 south of 3."""
+    rng, m, deep = np.random.default_rng(500 + v), Mesh(), .009
+    line = np.r_[-2, (np.arange(12) + .5) / 3 - 2, 2]
+    n = len(line) - 1
+    state = np.full((n, n), ".")
+    def put(kind, cells):
+        for i, k in cells:
+            state[i, k] = kind
+    inner = [(i, k) for i in range(1, n - 1) for k in range(1, n - 1)]
+    pick = lambda c: [inner[j] for j in rng.choice(len(inner), c, replace=False)]
+    if v == 0:
+        put("c", pick(2))
+    elif v == 1:
+        put("c", pick(6)); put("o", [(4, 7), (5, 7), (9, 2)]); put("l", [(6, 7), (4, 6)]); put("s", [(5, 6)])
+    elif v == 2:
+        put("c", pick(9)); hole = [(5, 4), (6, 4), (5, 5), (6, 5), (7, 5), (6, 6), (7, 6), (4, 5), (9, 9), (2, 10)]
+        put("c", [(i + a, k + b) for i, k in hole for a, b in ((1, 0), (0, -1)) if rng.random() < .5]); put("o", hole); put("l", [(8, 5), (5, 6), (3, 5)]); put("s", [(8, 6), (4, 4)])
+    elif v == 4:
+        put("c", pick(7)); put("o", [(4, 3), (5, 3), (8, 6)]); put("l", [(6, 3), (4, 4)]); put("s", [(5, 4)])
+    else:
+        put("c", pick(12)); put("o", [(6, 6), (7, 6), (6, 7), (5, 8), (3, 4), (9, 8)]); put("l", [(8, 6), (5, 7), (3, 5)])
+    wet = (lambda x, z: np.clip((1.05 - np.hypot((x + .2) / 1.75, (z + {3: -1.5, 4: 2.5}[v]) / 2.7)) * 2.6, 0, 1)) if v >= 3 else (lambda x, z: 0 * x)
+    # The screed under them, black with old glue
+    X, Z = np.meshgrid(np.linspace(-2, 2, 13), np.linspace(-2, 2, 13), indexing="ij")
+    sheet(m, "concrete", np.stack([X, X * 0 - deep, Z], -1), grime=.75 + .25 * wave(X, Z, 510 + v, .7, 2), wet=wet(X, Z), out=(0, 1, 0), runs=.40)
+    plain(m, "steel_dark", (-2, -.2, -2), (2, -.02, 2))
+    def tile(poly, y=0.0, sides=True, grime=.1, lean=None, curl=None):
+        """A piece of tile: its outline (x, z), clockwise or not, its top at y, maybe leaning or with one corner curled up."""
+        q = np.array(poly, float); c = q.mean(0)
+        a = q[:, 0] * np.roll(q[:, 1], -1) - np.roll(q[:, 0], -1) * q[:, 1]
+        if a.sum() > 0:
+            q = q[::-1]
+        top = np.full(len(q), y)
+        if lean is not None:
+            top = top + (q - c) @ lean
+        k = len(q)
+        v3 = np.column_stack([q[:, 0], top, q[:, 1]])
+        m.add("lino_green", v3, np.tile((0, 1, 0), (k, 1)), [(0, j, j + 1) for j in range(1, k - 1)], .03 * sides, grime, wet(q[:, 0], q[:, 1]))
+        if sides:
+            for j in range(k):
+                b = (j + 1) % k
+                o = v3[b] - v3[j]; out = np.array([-o[2], 0, o[0]]) / max(np.linalg.norm(o), 1e-6)
+                if (out[[0, 2]] @ (v3[j] + v3[b] - 2 * np.array([c[0], 0, c[1]]))[[0, 2]]) < 0:
+                    out = -out
+                p = np.array([v3[j], v3[b], v3[b] - (0, .008, 0), v3[j] - (0, .008, 0)])
+                nn = np.tile(out, (4, 1)); i = np.array([(0, 1, 2), (0, 2, 3)])
+                m.add("lino_green", p, nn, face(p, nn, i), .35, min(1, grime + .35), 0)
+    for i in range(n):
+        for k in range(n):
+            x0, x1, z0, z1 = line[i], line[i + 1], line[k], line[k + 1]
+            cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
+            kind = state[i, k]
+            near = state[max(i - 1, 0):i + 2, max(k - 1, 0):k + 2]
+            grime = float(np.clip(rng.normal(.14, .07) + .10 * wave(cx, cz, 520 + v, 2.2, 2), 0, .5))
+            box = np.array([(x0, z0), (x1, z0), (x1, z1), (x0, z1)])
+            if kind == "o":
+                continue
+            if kind == "c":
+                # Broken from side to side, the parts pushed about a little
+                a, b = rng.uniform(.2, .8, 2)
+                turn = rng.integers(2)
+                w = lambda s, t: (x0 + (x1 - x0) * (s if turn else t), z0 + (z1 - z0) * (t if turn else s))
+                mid = [(a, 0), (a + (b - a) * .35 + rng.uniform(-.09, .09), .35), (a + (b - a) * .7 + rng.uniform(-.09, .09), .7), (b, 1)]
+                for side in (0, 1):
+                    edge = [(side, 0)] + mid + [(side, 1)] if side == 0 else mid + [(1, 1), (1, 0)]
+                    if side == 0:
+                        edge = [(0, 0)] + mid + [(0, 1)]
+                    q = np.array([w(*e) for e in edge]); c = q.mean(0)
+                    q = c + (q - c) * (1 - .0032 / .16)
+                    tile(q, -rng.uniform(.0, .0025), grime=grime + .1, lean=rng.normal(0, .009, 2))
+            elif kind == "l":
+                # Come unstuck: one corner has curled up
+                t = np.linspace(0, 1, 6); T, U = np.meshgrid(t, t, indexing="ij")
+                fx, fz = rng.integers(2, size=2)
+                q = np.clip((np.abs(T - fx) * -1 + 1 + np.abs(U - fz) * -1 + 1) / 2, 0, 1)
+                h = .024 * np.clip((q - .35) / .65, 0, 1) ** 1.7
+                P = np.stack([x0 + (x1 - x0) * T, h, z0 + (z1 - z0) * U], -1)
+                sheet(m, "lino_green", P, wear=.02, grime=grime + .1, wet=wet(P[..., 0], P[..., 2]), out=(0, 1, 0))
+                sheet(m, "steel_dark", P - (0, .003, 0), grime=.9, out=(0, -1, 0))
+                for e in (P[0], P[-1], P[:, 0], P[:, -1]):
+                    r = np.stack([e, e - (0, .003, 0)], 1); mid = e.mean(0) - (cx, 0, cz)
+                    sheet(m, "lino_green", r, wear=.3, grime=.6, out=(mid[0], 0, mid[2]))
+            elif kind == "s":
+                # Loose, and kicked aside: it lies on its neighbours
+                a = math.radians(rng.uniform(14, 34)); r = np.array([[math.cos(a), -math.sin(a)], [math.sin(a), math.cos(a)]])
+                tile((box - (cx, cz)) @ r.T * .985 + (cx, cz) + rng.uniform(-.05, .05, 2), .0055, grime=grime + .15, lean=rng.normal(0, .004, 2))
+            else:
+                tile(box, 0.0, sides="o" in near or "s" in near or "c" in near, grime=grime)
+    return m
+
+
+def caution_board(m, x, z, yaw, art="sign_wet_floor", w=.46, h=.36):
+    """A folding board that stands on the floor by itself, the same words on both sides."""
+    turn = yaw_matrix(yaw)
+    for side in (0, 180):
+        r = turn @ yaw_matrix(side) @ euler(x=13)
+        def at(p):
+            return r @ np.array(p, float) + np.array([x, .625, z])
+        # The face looks outward and a little up; its top edge is the hinge
+        m.quad(art, w, h, at((0, -.225, -.0085)), r)
+        m.box("paint_yellow", (w + .035, .60, .014), at((0, -.335, 0)), r, bevel=.004, wear=.6, grime=.25)
+        for s in (-1, 1):
+            m.rod("steel_dark", at((s * (w / 2 - .03) - .035, .002, .004)), at((s * (w / 2 - .03) + .035, .002, .004)), .007, 8, wear=.6)
+        m.box("rubber", (w + .02, .02, .022), at((0, -.628, 0)), r, bevel=.003, grime=.3)
+    return m
 
 
 # ---- Furniture ---------------------------------------------------------------------------------

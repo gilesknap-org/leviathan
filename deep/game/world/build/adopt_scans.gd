@@ -93,7 +93,7 @@ func _init() -> void:
 		# A name with a level in it is that level's own dressing
 		var mesh := maker.get_mesh()
 		ResourceSaver.save(mesh, ("res://levels/" if "/" in id else "res://world/kit/") + id.replace("@", "-") + ".res", ResourceSaver.FLAG_COMPRESS)
-		var model := id.replace("_b@", "@").replace("_c@", "@").trim_suffix("_b").trim_suffix("_c")
+		var model := RegEx.create_from_string("_[b-e](?=@|$)").sub(id, "")
 		if model != id and kit.has(model):
 			var entry: Dictionary = kit[model].duplicate()
 			entry.merge({lo = _list(mesh.get_aabb().position), hi = _list(mesh.get_aabb().end), tris = tris}, true)

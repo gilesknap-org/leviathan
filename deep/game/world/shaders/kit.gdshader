@@ -1,6 +1,6 @@
 shader_type spatial;
 // The artist's station pieces: their own UVs (1 UV = 2 m) and maps, worn, soiled and wetted by vertex colour and by where they stand.
-// Vertex colour: R edge wear, G grime and occlusion, B wetness.
+// Vertex colour: R edge wear, G grime and occlusion, B wetness, A where water has run (fittings.py: 0 to 0.9). At 1 chance decides.
 render_mode diffuse_burley, specular_schlick_ggx;
 #include "age.gdshaderinc"
 global uniform vec3 gloom;
@@ -56,7 +56,9 @@ void fragment() {
 
 	// Paint: lost at the edges, and in patches where damp got in
 	float damp = smoothstep(0.60, 0.88, macro.z);
-	vec2 bare = chipped(age.r, clamp(COLOR.r * 0.34 * wear + (painted ? wear * (0.004 + 0.075 * damp) : 0.0), 0.0, 0.8));
+	bool told = COLOR.a < 0.95;
+	float ran = told ? COLOR.a : 0.0;
+	vec2 bare = chipped(age.r, clamp(COLOR.r * 0.34 * wear + (painted ? wear * (told ? 0.17 * ran * ran : 0.004 + 0.075 * damp) : 0.0), 0.0, 0.8));
 	float rusty = smoothstep(0.30, 0.62, macro.w * 0.55 + age.g * 0.45);
 	base = mix(base, base * 0.55 + vec3(0.20, 0.19, 0.17), bare.y * 0.55);
 	base = mix(base, mix(bare_color, vec3(0.17, 0.070, 0.030) * (0.6 + 0.8 * age.a), rusty * 0.9), bare.x);
@@ -66,7 +68,10 @@ void fragment() {
 
 	// Rust runs, then dirt: in the corners first, down the walls, by hands at waist height
 	float wall = 1.0 - smoothstep(0.35, 0.7, m.y);
-	base = mix(base, base * vec3(0.62, 0.36, 0.20), smoothstep(0.15, 0.8, age.b) * wall * streaks * (0.25 + 0.65 * damp));
+	base = mix(base, base * vec3(0.62, 0.36, 0.20), smoothstep(0.15, 0.8, age.b) * wall * streaks * (told ? 0.06 : 0.25 + 0.65 * damp));
+	// A run is made of threads: noise drawn out down the wall
+	float thread = textureLod(noise, vec2((p.x + own) * 0.9, wpos.y * 0.025 + own), 1.0).y * 0.65 + textureLod(noise, vec2((p.x - own) * 2.7, wpos.y * 0.05), 1.0).x * 0.35;
+	base = mix(base, base * vec3(0.46, 0.235, 0.10), smoothstep(0.20, 0.62, ran * (0.15 + 1.5 * thread)) * wall * streaks * 0.9);
 	float share = clamp(COLOR.g * 0.80 + 0.05 + 0.20 * (macro.y - 0.35), 0.0, 1.0) * grime;
 	float dirt = smoothstep(1.0 - share - 0.30, 1.0 - share + 0.40, age.g) * min(share * 2.0, 1.0);
 	base *= mix(vec3(1.0), vec3(0.34, 0.285, 0.225), min(dirt, 0.92));

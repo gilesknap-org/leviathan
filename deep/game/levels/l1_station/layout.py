@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
+import fittings
 import sets
 import solids
 from cavekit import Level
@@ -71,6 +72,22 @@ class Build:
     def props(self, *rows):
         for r in rows:
             self.L.piece(*r)
+
+    def trodden(self, *ways):
+        """Where feet have gone from door to door for forty years: x, z to x, z."""
+        for x0, z0, x1, z1 in ways:
+            l = math.hypot(x1 - x0, z1 - z0); n = max(1, round(l / 4.5))
+            for i in range(n):
+                t = (i + 0.5) / n
+                self.L.decal("worn", x0 + (x1 - x0) * t, 0, z0 + (z1 - z0) * t, (1.9, l / n * 1.25), roll=math.degrees(math.atan2(x1 - x0, z1 - z0)) + 180 * (i % 2), depth=0.12)
+
+    def swept(self, x0, z0, x1, z1):
+        """The dirt a mop leaves along the four walls of a room."""
+        for a, b, fixed, roll in ((x0, x1, z0, 0), (x0, x1, z1, 180), (z0, z1, x0, 90), (z0, z1, x1, -90)):
+            n = max(1, round((b - a) / 5)); l = (b - a) / n; s = 0.62 if fixed in (x0, z0) else -0.62
+            for i in range(n):
+                m = a + (i + 0.5) * l
+                self.L.decal("edge_dirt", *((m, 0, fixed + s) if roll in (0, 180) else (fixed + s, 0, m)), (l * 1.12, 0.9), roll=roll, depth=0.15)
 
     # ---- 1. Shore, jetty, yard ----
     def surface(self):
@@ -218,7 +235,9 @@ class Build:
         L.set(roof, -4.6, 0, -12.4, 0)
         for a, b, sag in (((-7.6, 3.6, -8), (-4, 3.5, -8), 0.35), ((-4, 3.5, -8), (2, 3.5, -7.2), 0.55), ((2, 3.5, -7.2), (8, 3.5, -8), 0.5), ((8, 3.5, -16), (11.6, 3.4, -12.6), 0.3)):
             L.cable(a, b, sag)
-        self.props(("papers", 2.6, 0.01, -6.2, 200, 0.8), ("papers", -2.6, 0.01, -15.8, 60, 0.8), ("sign_wet_floor", 4.4, 0, -7.4, 30), ("gas_bottles", -3.4, 0, 3.3, 0), ("sandbags", 6.4, 0, -2.9, 176), ("cable_reel", 7.2, 0, 0.6, 80), ("crate_steel", 7.3, 0, -0.9, 92))
+        self.props(("papers", 2.6, 0.01, -6.2, 200, 0.8), ("papers", -2.6, 0.01, -15.8, 60, 0.8), ("gas_bottles", -3.4, 0, 3.3, 0), ("sandbags", 6.4, 0, -2.9, 176), ("cable_reel", 7.2, 0, 0.6, 80), ("crate_steel", 7.3, 0, -0.9, 92))
+        L.mesh(fittings.caution_board(solids.Mesh(), 4.4, -7.4, 30), solid=False, name="CautionBoard", far=40)
+        self.trodden((2, -4.4, 2, -19.6), (1.0, -10.2, 11.4, -9.8)); self.swept(-8, -20, 12, -4)
         # Sick bay: curtains round the beds, the round that was not finished
         self.props(("tarp_hanging", 17.2, 2.35, -14.2, 90, 1.15), ("tarp_hanging", 17.2, 2.35, -9.8, 90, 1.15), ("shroud", 18.4, 0.02, -12.4, 95), ("bunk", 13.0, 0, -12.9, 90), ("crate_wood_small", 19.4, 0, -13.2, 12), ("boots", 17.0, 0, -13.9, 100), ("boots", 17.1, 0, -10.6, 80), ("papers", 15.0, 0.01, -11.4, 40, 0.8), ("bottle", 16.9, 0, -15.3, 0), ("gas_bottles", 19.4, 0, -15.5, 180), ("cabinet", 19.6, 0, -11.2, 90), ("jar_specimen", 14.9, 0.77, -9.0, 20), ("mug", 15.2, 0.77, -8.9, 100))
         L.decal("blood_drag", 14.4, 0, -11.6, (1.2, 3.4), roll=70); L.decal("rust_run", 19.66, 1.8, -13.6, (0.9, 2.0), "e")
@@ -226,7 +245,7 @@ class Build:
     # ---- 3. The hub: canteen under a broken roof ----
     def hub(self):
         L = self.L
-        L.room("Canteen", -8, -44, 12, -24, h=8, wall={"wall_panel@green": 4, "wall_pipe@green": 1}, floor=lambda i, k: ("floor_plate", 0) if k == 0 else ("floor_concrete", 0) if i in (1, 3) else ("floor_lino", 0), ceil={"ceil_light": 1, "ceil_pipe": 2, "ceil_panel": 1}, circuit="main")
+        L.room("Canteen", -8, -44, 12, -24, h=8, wall={"wall_panel@green": 4, "wall_pipe@green": 1}, floor=lambda i, k: ("floor_plate", 0) if k == 0 else ("floor_concrete", 0) if i in (1, 3) else ({(2, 2): "floor_lino_d", (2, 3): "floor_lino_e"}.get((i, k), "floor_lino"), 0), ceil={"ceil_light": 1, "ceil_pipe": 2, "ceil_panel": 1}, circuit="main")
         L.door(2, -34, "x", y=8, kind="skylight"); L.carve_box((0.2, 7.6, -35.8), (3.8, 30, -32.2))
         L.deck(-7.6, -43.6, 11.6, -40.4, 4, legs=0); L.deck(8.4, -40.4, 11.6, -36, 4, legs=0)
         L.rail((-7.5, 4, -40.45), (4.6, 4, -40.45)); L.rail((6.9, 4, -40.45), (8.4, 4, -40.45), (8.4, 4, -36.1), (11.5, 4, -36.1))
@@ -243,7 +262,7 @@ class Build:
         self.props(("counter", -6.9, 0, -36.2, -90), ("counter", -6.9, 0, -38.2, -90), ("stove", -6.9, 0, -34.0, -90))
         self.sign("sign_canteen", -7.66, 3.0, -36.4, -90, 2.4, 0.8); self.sign("sign_menu", -7.66, 1.9, -38.6, -90, 0.9, 1.2); self.sign("sign_clock", 11.66, 2.7, -33.6, 90, 0.7, 0.7)
         # Film night: somebody's festoon, still running off a boat battery
-        self.props(("string_lights", -7.5, 3.95, -32.4, 90), ("string_lights", -7.5, 3.95, -36.4, 90)); L.light("fill", -7.0, 3.55, -32.6, reach=6.5, energy=2.6, color="ffb060", shadow="on"); L.light("fill", -7.0, 3.55, -36.6, reach=6.5, energy=2.9, color="ffb060", shadow="on")
+        self.props(("string_lights", -7.5, 3.95, -32.4, 90), ("string_lights", -7.5, 3.95, -36.4, 90)); L.light("fill", -6.9, 3.5, -32.6, reach=4.2, energy=1.3, color="ffb060"); L.light("spot", -5.7, 3.95, -37.0, reach=7.5, energy=13.0, angle=70, color="ffb060", fog=0.5, priority=1.8)
         # The barricade: everything piled against the north door, from this side
         self.props(("table_long", 4.6, 0.42, -42.0, 88, 1, (0, 78)), ("crate_stack", 3.0, 0, -42.8, 10), ("locker", -1.4, 0.3, -42.4, 170, 1, (80, 0)), ("crate_steel", 5.4, 0, -42.9, 15), ("crate_wood", 5.6, 0.82, -42.8, 40), ("vending", 0.0, 0, -42.6, 200), ("bench", 0.6, 0, -41.2, 60), ("chair", 5.0, 0, -41.0, 200), ("chair", -0.8, 0.3, -41.6, 30, 1, (80, 10)), ("barrel", 6.6, 0, -42.8, 0), ("body_bag", -4.4, 0, -41.8, 6), ("body_bag", -5.6, 0, -41.9, -4))
         self.log("barricade", 5.4, 0.85, -42.5, 170); L.decal("blood_splat", 1.6, 0, -40.6, (2.4, 2.4)); L.decal("chalk_count", 7.8, 1.7, -43.62, (1.6, 0.9), "n")
@@ -251,9 +270,12 @@ class Build:
             L.light("emergency", x, y, z, yaw)
         L.light("caged", 4.4, 3.4, -41.8, reach=8, energy=3.4, style="flicker", priority=1.6)
         for x, z, s in ((-3.4, -29.6, "steady"), (6.7, -30, "flicker")):
-            L.light("caged", x, 4.6, z, style=s, reach=11, energy=4.0)
-        L.light("fill", 2, 5, -34, reach=16, energy=0.3, color="6f8ea8")
-        # Three ways out, painted large
+            L.light("caged", x, 4.6, z, style=s, reach=9, energy=11.0, angle=58)
+        L.light("fill", 2, 3.4, -34, reach=10, energy=0.55, color="7fa6c4"); L.look("station_hall", (-8, -0.5, -44), (12, 9, -24.4))
+        self.trodden((2, -24.4, 2, -31.2), (-7.4, -29.8, 1.6, -30.2), (2.6, -30.2, 11.4, -29.8), (5.0, -31.2, 5.0, -40.0)); self.swept(-8, -44, 12, -24)
+        # Three ways out, painted large, and a light on each of the two that leave by the side walls
+        for x in (-6.75, 10.75):
+            L.light("fill", x, 3.75, -30, reach=3.6, energy=2.2, color="ffcf96")
         self.props(("sign_way_dormitories", -7.64, 3.35, -30, -90, 1.5), ("sign_way_workshop", 11.64, 3.35, -30, 90, 1.5), ("sign_way_service_tunnel", -7.64, 2.3, -25.4, -90, 1.0), ("sign_arrow", -7.64, 2.3, -24.42, -90, 1.0), ("sign_way_shaft", 2, 3.3, -43.64, 180, 1.3))
         L.node("Breakable", (-1.8, 0, -26.0), 20, name="CrateHub", mesh="crate_wood", size=(1.0, 0.9, 1.0), surface="wood", drops="flare", drop_amount=1)
         L.pickup("flare", -6.9, 0.9, -36.4, 2, name="FlaresHub"); L.pickup("injector", -3.4, 0.84, -27.0, 1, name="InjectorHub")

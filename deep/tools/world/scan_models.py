@@ -138,7 +138,10 @@ def ours(mesh, theme=""):
         if m.startswith("mat_") and not np.any(uv):
             k = np.abs(n).argmax(1)
             uv = np.where((k == 0)[:, None], v[:, [2, 1]], np.where((k == 1)[:, None], v[:, [0, 2]], v[:, [0, 1]])) * (.5, -.5)
-        out.append(Part(PAINTS.get(theme, {}).get(m, m), v, n, uv if uv is not None else np.zeros((len(v), 2)), i, c))
+        name = PAINTS.get(theme, {}).get(m, m)
+        if not name.startswith("mat_"):  # to station.gdshader this is how hollow it is, not where water ran
+            c = c.copy(); c[:, 3] = np.where(m.startswith("mat_"), 1.0, c[:, 3])
+        out.append(Part(name, v, n, uv if uv is not None else np.zeros((len(v), 2)), i, c))
     return out
 
 
@@ -697,11 +700,14 @@ LEVEL = {
 }
 PIECES.update(LEVEL)
 
-# Walls come three ways, name, name_b and name_c; cavekit.py deals them out
+# Walls come three ways, name, name_b and name_c, and panels two rare ways more, _d and _e; cavekit.py deals them out
 for _n, _f in fittings.WALLS.items():
-    for _v, _tail in enumerate(("", "_b", "_c")):
+    for _v, _tail in enumerate(fittings.TAILS[:fittings.COMMON if _n in ("wall_concrete", "wall_pipe") else None]):
         for _t in ("", *PAINTS) if _n in ("wall_panel", "wall_pipe") or (_n == "wall_upper" and not _v) else ("",):
             PIECES[_n + _tail + ("@" + _t if _t else "")] = lambda f=_f, v=_v, t=_t: ours(f(v), t)
+# Tiles: sound, a few gone, a bare patch, and the two under the hole in the roof
+for _v, _tail in enumerate(fittings.TAILS):
+    PIECES["floor_lino" + _tail] = lambda v=_v: ours(fittings.floor_lino(v))
 
 
 if __name__ == "__main__":
