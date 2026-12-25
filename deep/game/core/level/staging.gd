@@ -102,6 +102,7 @@ func actor(path: String, at: Vector3, yaw := 0.0, who := &"tully", under: Node3D
 	a.position = at
 	a.rotation_degrees.y = yaw
 	a.setup(path)
+	Lips.give(a, who)
 	_cast[who] = a
 	return a
 
