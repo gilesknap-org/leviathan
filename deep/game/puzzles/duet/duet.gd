@@ -357,7 +357,8 @@ func _head(key: KeyPiece, note: StringName) -> void:
 	var m := Mold.new()
 	m.grime = 0.0
 	NoteShape.add(m, "", note, 0.15, 0.022, Vector3(0, 0, 0.055), 0.006)
-	var made := m.build(key.body, "Heart", {"": heart})
+	m.ball("cup", 0.05, Vector3.ZERO, 8)		# what the petals and the shape sit in
+	var made := m.build(key.body, "Heart", {"": heart, "cup": paint})
 	if note == Phrases.MISSING:
 		_bud_petals.append(made)
 
@@ -479,9 +480,10 @@ func _moss(rng: RandomNumberGenerator) -> void:
 		m.lathe("moss" if i % 3 else "moss2", [Vector2(1.0, -0.02), Vector2(0.86, 0.5 * high), Vector2(0.55, 0.9 * high), Vector2(0, high)],
 			Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(wide, 1.0, wide * rng.randf_range(0.55, 0.9))), at), 18, 80.0)
 		for k in int(wide * 26):
-			var q := at + Vector3(rng.randf_range(-0.6, 0.6), 0, rng.randf_range(-0.45, 0.45)) * wide + Vector3(0, high * 0.6, 0)
+			# From the ground, not from the cushion: at its edge that is lower than one thinks
+			var q := at + Vector3(rng.randf_range(-0.6, 0.6), 0, rng.randf_range(-0.45, 0.45)) * wide
 			var tall := rng.randf_range(0.08, 0.3) * (0.6 + wide)
-			var lean := Vector3(rng.randf_range(-0.07, 0.07), tall, rng.randf_range(-0.07, 0.07))
+			var lean := Vector3(rng.randf_range(-0.07, 0.07), tall + high * 0.6, rng.randf_range(-0.07, 0.07))
 			m.tube("moss" if k % 2 else "moss2", [q, q + lean * 0.6, q + lean], [0.009, 0.006, 0.001], 3, false)
 			if k % 9 == 0:
 				m.ball("petal", 0.018, q + lean, 6)

@@ -24,6 +24,9 @@ func _run() -> void:
 		root.add_child(node)
 		var problems: Array = await node.run()
 		node.queue_free()
+		# A level that a suite went to would lie on top of the next suite's own
+		if current_scene:
+			unload_current_scene()
 		await process_frame
 		if problems:
 			failed += 1

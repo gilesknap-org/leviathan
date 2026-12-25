@@ -34,9 +34,10 @@ class Rests:
         return None
 
     def apply(self, L):
-        for p in L.pieces:
-            e = self.find(p["name"].replace("@", "-"), p["pos"])
-            if e:
+        found = [(p, self.find(p["name"].replace("@", "-"), p["pos"])) for p in L.pieces]
+        L.pieces[:] = [p for p, e in found if not e or e["by"] is not None]
+        for p, e in found:
+            if e and e["by"] is not None:
                 if (np.abs(e["by"]) <= WITH_COLLISION).all():
                     p["stood"] = p["pos"]
                 p["pos"] = tuple(np.asarray(p["pos"]) + e["by"])
@@ -114,13 +115,13 @@ def hold(m, h):
         if l > 0.02:
             m.box("steel_galv", (w * 0.97, t * 0.97, l + 0.12), (a + into) / 2, rot, bevel=0.01, grime=0.3); m.box("steel_dark", (w + 0.1, t + 0.1, 0.04), b - axis * 0.01, rot, bevel=0.006)
         else:
-            m.box("black", (w * 0.94, t * 0.94, 0.01), a - axis * 0.03, rot, bevel=0)
+            m.box("rubber", (w * 0.94, t * 0.94, 0.01), a - axis * 0.03, rot, bevel=0)
             for s in (-1, 1):
                 m.box("steel_dark", (0.04, t + 0.03, 0.05), a + x * s * (w / 2), rot, bevel=0.004); m.box("steel_dark", (w + 0.03, 0.04, 0.05), a + n * s * (t / 2), rot, bevel=0.004)
             for k in range(1, int(t / 0.07)):
                 m.box("steel_dark", (w, 0.012, 0.045), a + n * (k * t / int(t / 0.07) - t / 2), rot @ solids.euler(x=35), bevel=0)
     elif kind == "rod":
-        m.rod("steel_dark", a, into, r, 6); plate(m, b, n, r * 2.6)
+        m.rod(h.get("mat", "steel_dark"), a, into, r, 6); plate(m, b, n, r * 2.6)
     elif kind == "post":
         m.rod("steel_dark", a, b + d * 0.12, max(r, 0.022), 8); plate(m, b, n, 0.07)
     elif kind == "leg":                  # packing under a foot
