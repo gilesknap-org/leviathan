@@ -34,7 +34,7 @@ func _run() -> void:
 		return
 	for digit in (args[2] if args.size() > 2 and args[2] else "0123"):
 		Quality.set_tier(int(digit), self)
-		_whole()
+		await _whole()
 		var total := 0.0
 		var worst := 0.0
 		var count := 0
@@ -80,7 +80,7 @@ func _gpu(view_rid: RID, frames: int) -> float:
 
 func _profile(tier: int, views: Array, cam: Camera3D, level: Node, view_rid: RID) -> void:
 	Quality.set_tier(tier, self)
-	_whole()
+	await _whole()
 	var env := (level.find_children("*", "WorldEnvironment", true, false)[0] as WorldEnvironment).environment
 	var effects := ["sdfgi_enabled", "ssil_enabled", "ssao_enabled", "ssr_enabled", "volumetric_fog_enabled", "glow_enabled"]
 	print("viewport: msaa %d  screen aa %d  taa %s  scale %.2f  mode %d" % [root.msaa_3d, root.screen_space_aa, root.use_taa, root.scaling_3d_scale, root.scaling_3d_mode])
@@ -115,3 +115,6 @@ func _whole() -> void:
 	var settings := root.get_node_or_null("Settings")
 	if settings and "resolution" in settings.values:
 		settings.put(&"resolution", 1.0)
+		# Automatic, once off, stops the measuring too, and every time reads 0
+		await process_frame
+		RenderingServer.viewport_set_measure_render_time(root.get_viewport_rid(), true)
