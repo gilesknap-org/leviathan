@@ -2,7 +2,7 @@
 
 A first-person game for one player. Expect dark places, sudden noises and some gore.
 Headphones help. You’ll often hear trouble before you see it.
-The first visit to each place can take a minute or two. Later visits are much quicker.
+Each new place can take a minute or two to load. It’s much quicker next time.
 
 ## Controls
 
@@ -86,7 +86,7 @@ Open **Settings > Picture** and try these in order:
 3. Still slow? Lower **Game resolution** below 75%. Menus stay sharp.
 4. If the speed keeps jumping up and down, set **Max frames per second** to 60.
 
-The first minutes of a new place can stutter a little while the graphics card gets ready.
+The picture may stutter a little when you first arrive somewhere new.
 
 ## Worth changing anyway
 
