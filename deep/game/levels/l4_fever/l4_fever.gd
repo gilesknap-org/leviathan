@@ -419,14 +419,15 @@ func _call_the_last() -> void:
 			var near := _nearest(e.global_position)
 			var gap := e.global_position.distance_to(near)
 			its[0] += 0.25
-			if zone._in_play(e) or gap < its[2] - 2.0:
+			# Standing at some edge and looking down is not taking part, unless it can spit from there
+			if zone._in_play(e) and (e.id == &"spitter" or e.state != Enemy.State.HUNT or e.velocity.length() > 0.5) or gap < its[2] - 2.0:
 				its[0] = 0.0
 				its[2] = gap
 			if not zone.has_player():
 				if its[0] >= PATIENCE * 1.5:
 					e.queue_free()               # the player has gone on, and this one neither follows nor is seen
 				continue
-			if its[0] < PATIENCE:
+			if its[0] < PATIENCE or _watched(e.global_position):
 				continue
 			var door := _way_in(zone, near)
 			if its[1] == 2:
@@ -448,6 +449,10 @@ func _nearest(at: Vector3) -> Vector3:
 			near = p.global_position
 	return near
 
+## Either player has this place before their eyes.
+func _watched(at: Vector3) -> bool:
+	return Coop.watchers(get_viewport().get_camera_3d()).any(func(eye: Camera3D) -> bool: return EncounterZone._seen(eye, at))
+
 ## The nearest entrance on a floor that nobody is looking at; one floor up or down counts as much further. Whatever kinds it is kept for:
 ## a spitter from the gallery that never gets a shot comes in below.
 func _way_in(zone: EncounterZone, at: Vector3) -> SpawnPoint:
@@ -455,7 +460,7 @@ func _way_in(zone: EncounterZone, at: Vector3) -> SpawnPoint:
 	var least := INF
 	for door: SpawnPoint in zone.find_children("*", "SpawnPoint", true, false):
 		var gap := door.global_position.distance_to(at)
-		if door.on_surface or gap < zone.min_distance or not EncounterZone._grounded(door) or EncounterZone._seen(get_viewport().get_camera_3d(), door.global_position):
+		if door.on_surface or gap < zone.min_distance or not EncounterZone._grounded(door) or _watched(door.global_position):
 			continue
 		gap += 4.0 * absf(door.global_position.y - at.y)
 		if gap < least:
@@ -482,10 +487,10 @@ func _siege(at: Vector3) -> void:
 		var was: Vector3 = _held.get(e.get_instance_id(), Vector3.INF)
 		_held[e.get_instance_id()] = e.global_position
 		var brought := int(_few) % 30 == 20
-		if _few >= 100.0 and _count <= 3 and e.global_position.distance_to(at) > 14.0 and not EncounterZone._seen(get_viewport().get_camera_3d(), e.global_position):
+		if _few >= 100.0 and _count <= 3 and e.global_position.distance_to(at) > 14.0 and not _watched(e.global_position):
 			e.queue_free()                       # whatever keeps it away, the gate does not wait for ever
 			continue
-		if (e.global_position.distance_to(was) < 0.6 or brought) and e.global_position.distance_to(at) > 14.0 and not EncounterZone._seen(get_viewport().get_camera_3d(), e.global_position):
+		if (e.global_position.distance_to(was) < 0.6 or brought) and e.global_position.distance_to(at) > 14.0 and not _watched(e.global_position):
 			var door: Node3D = zone._entrance(e.id)
 			if brought:
 				door = _floor_entrance(zone, at)
@@ -499,7 +504,7 @@ func _floor_entrance(zone: EncounterZone, at: Vector3) -> Node3D:
 	var best: Node3D
 	for door: Node3D in zone.find_children("*", "Marker3D", true, false):
 		var gap := door.global_position.distance_to(at)
-		if door is SpawnPoint and not door.on_surface and door.global_position.y < 3.0 and gap > 10.0 and not EncounterZone._seen(get_viewport().get_camera_3d(), door.global_position):
+		if door is SpawnPoint and not door.on_surface and door.global_position.y < 3.0 and gap > 10.0 and not _watched(door.global_position):
 			if not best or gap < best.global_position.distance_to(at):
 				best = door
 	return best
