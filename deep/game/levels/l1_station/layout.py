@@ -216,7 +216,7 @@ class Build:
         # Sick bay
         L.door(12, -10, "z", leaf="door_bulkhead", name="DoorSick"); L.room("SickBay", 12, -16, 20, -8, wall="wall_tile", floor="floor_white", ceil={"ceil_light": 1, "ceil_panel": 1}, circuit="main")
         self.props(("bunk", 18.4, 0, -14.8, 180), ("bunk", 18.4, 0, -9.4, 0), ("cabinet", 13.0, 0, -15.1, 180), ("desk", 15.4, 0, -9.1, 0), ("chair", 15.2, 0, -10.2, 190), ("sink", 14.6, 0, -15.75, 180), ("body_bag", 15.8, 0, -12.8, 100))
-        L.piece("poster_report", 14.0, 1.8, -15.66, 180); L.piece("medicine_cabinet", 16.4, 1.6, -15.66, 180); L.piece("medicine_door", 16.7, 1.6, -15.44, 290); self.log("doctor", 15.8, 0.77, -9.1, 0); L.pickup("injector", 16.4, 1.5, -15.5, 1, name="InjectorSick"); L.light("desk", 14.9, 0.75, -9.2, 0)
+        L.piece("poster_report", 14.0, 1.8, -15.66, 180); L.piece("medicine_cabinet", 16.4, 1.6, -15.66, 180); L.piece("medicine_door", 16.7, 1.6, -15.44, 290); self.log("doctor", 15.98, 0.78, -9.25, 0); L.pickup("injector", 16.4, 1.5, -15.5, 1, name="InjectorSick"); L.light("desk", 14.9, 0.75, -9.2, 0)
         L.decal("blood_pool", 16.2, 0, -12.6, (1.8, 1.6))
         L.corridor((2, -22), y=0, circuit="main", pipes=0); L.door(2, -20, "x", kind="open"); L.door(2, -24, "x", leaf="door_bulkhead", name="DoorHub", type="JammedDoor", free_flag="l1_door", past_flag="l1_hub", tried_flag="l1_jam", tried_objective="Find something to lever the canteen door open", jammed_text="Jammed. It needs a lever", lever_text="lever it open with the spanner")
         L.zone("Reception", (-16, -0.5, -23), (20, 4, 4), "Station Nine, reception", ambience="amb_station", music="silence"); L.checkpoint("CheckReception", 2, 0, -7, 0, restore_health=80.0)
@@ -653,6 +653,7 @@ class Build:
                 ("MarkSpanner", (1.1, 1.1, -13.0), "l1_inside", "l1_armed"), ("MarkCanteen", (2, 1.2, -24), "l1_armed", "l1_hub"), ("MarkHold", (32, -2.6, -76), "l1_power", "l1_pumps_clear"),
                 ("MarkShaft", (2, 1.2, -60), "puzzle_boiler", "l1_shaft"), ("MarkGallery", (-31, -13, -84), "l1_shaft", "l1_gallery")):
             L.node("ObjectiveMarker", pos, name=name, when_flag=when, until_flag=until)
+        L.crag("crags_west", "crags_cave", "crags_east", "crags_back", "crags_points"); L.crag("strand", solid=False)
         L.settings |= dict(environment="storm", rock="rock", fx=dict(interval=9.0, thump_sound="thump_far", strength=0.35, dust=0.6), moon=dict(angle=(-34, 152, 0), color="9db8d6", energy=0.55), level=dict(theme="l1", first_objective="Get to the station", intro_cutscene="cs_landing", outro_cutscene="cs_descent"))
         L.look("station", (-44, -4.4, -106), (46, 8.4, 3.7), fade=1.2)
 

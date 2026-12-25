@@ -43,5 +43,7 @@ static func refresh(tree: SceneTree) -> void:
 	RenderingServer.environment_set_sdfgi_ray_count(RenderingServer.ENV_SDFGI_RAY_COUNT_16 if tier < ULTRA else RenderingServer.ENV_SDFGI_RAY_COUNT_32)
 	RenderingServer.environment_set_sdfgi_frames_to_converge(RenderingServer.ENV_SDFGI_CONVERGE_IN_25_FRAMES if tier < ULTRA else RenderingServer.ENV_SDFGI_CONVERGE_IN_20_FRAMES)
 	RenderingServer.environment_set_sdfgi_frames_to_update_light(RenderingServer.ENV_SDFGI_UPDATE_LIGHT_IN_4_FRAMES)
+	# Bounced light is soft: read at half the resolution nobody sees the difference, and at 4K it is the dearest thing in the frame
+	RenderingServer.gi_set_use_half_resolution(true)
 	RenderingServer.sub_surface_scattering_set_quality(RenderingServer.SUB_SURFACE_SCATTERING_QUALITY_LOW if tier < HIGH else RenderingServer.SUB_SURFACE_SCATTERING_QUALITY_MEDIUM)
 	tree.call_group(&"world_quality", &"quality_changed")

@@ -1,0 +1,27 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/scan.gdshader" id="1_jxia3"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_desk/albedo.webp" id="2_css2i"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_desk/arm.webp" id="3_o6vds"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_stone/nrh.webp" id="4_k507a"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="5_slp84"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_desk/normal.webp" id="6_inae1"]
+
+[resource]
+resource_name = "scan_desk"
+render_priority = 0
+shader = ExtResource("1_jxia3")
+shader_parameter/albedo_map = ExtResource("2_css2i")
+shader_parameter/normal_map = ExtResource("6_inae1")
+shader_parameter/arm_map = ExtResource("3_o6vds")
+shader_parameter/grain_nrh = ExtResource("4_k507a")
+shader_parameter/noise = ExtResource("5_slp84")
+shader_parameter/tint = null
+shader_parameter/brightness = null
+shader_parameter/colour = null
+shader_parameter/depth = null
+shader_parameter/grain = null
+shader_parameter/grain_scale = null
+shader_parameter/grime = 0.5
+shader_parameter/rain = null
+shader_parameter/shine = null

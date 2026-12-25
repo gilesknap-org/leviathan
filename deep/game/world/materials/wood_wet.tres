@@ -1,17 +1,19 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_12qi2"]
-[ext_resource type="Texture2D" path="res://world/textures/wood/albedo.webp" id="2_7jr1m"]
-[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_62vn2"]
-[ext_resource type="Texture2D" path="res://world/textures/wood/nrh.webp" id="4_s0pjb"]
+[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_7jr1m"]
+[ext_resource type="Texture2D" path="res://world/textures/wood/albedo.webp" id="2_62vn2"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_s0pjb"]
+[ext_resource type="Texture2D" path="res://world/textures/wood/nrh.webp" id="4_r5him"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_wear/wear.webp" id="5_uy5sn"]
 
 [resource]
 resource_name = "wood_wet"
 render_priority = 0
-shader = ExtResource("1_12qi2")
-shader_parameter/albedo_map = ExtResource("2_7jr1m")
-shader_parameter/nrh_map = ExtResource("4_s0pjb")
-shader_parameter/noise = ExtResource("3_62vn2")
+shader = ExtResource("1_7jr1m")
+shader_parameter/wear_map = ExtResource("5_uy5sn")
+shader_parameter/albedo_map = ExtResource("2_62vn2")
+shader_parameter/nrh_map = ExtResource("4_r5him")
+shader_parameter/noise = ExtResource("3_s0pjb")
 shader_parameter/tint = Color(0.43529412, 0.39215687, 0.33333334, 1)
 shader_parameter/albedo_mix = 1.0
 shader_parameter/scale = 0.7
