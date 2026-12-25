@@ -123,7 +123,7 @@ def hub(P):
     for i, (r, a, y, k, n) in enumerate(((24, 48, 0, "rivets", 12), (25, 262, 0, "shells", 4), (28, 345, 9.5, "injector", 1), (29, 285, 9.5, "rivets", 10), (28.5, 86, 9.5, "shells", 4), (25.5, 198, 0, "flare", 2), (11, 84, 0.0, "rivets", 8))):
         x, y, z = ring(r, a, y); L.pickup(k, x, y + 0.05, z, n, name=f"Hall{i}", reach=False)
     x, y, z = ring(31, 128, 11.2); L.secret("WindShelf", (x - 3, y, z - 3), (x + 3, y + 3, z + 3), "Carried", reach=False); L.pickup("amber", x, y + 0.05, z, 3, name="WindShelfAmber", reach=False)
-    for a, k, n in ((112, "rivets", 24), (205, "shells", 8)):          # for the siege
+    for a, k, n in ((112, "rivets", 24), (158, "injector", 1), (205, "shells", 8)):          # for the siege
         x, y, z = ring(13.5, a, 0.0); L.pickup(k, x, y + 0.05, z, n, name=f"Siege_{k}", reach=False)
     L.secret("Nest", (2, 14, -46), (11, 19, -36), "The Small Ones", reach=False)
     for i, (dx, dz, yaw) in enumerate(((-2.2, -1.5, 160), (0.2, -2.4, 185), (2.0, -1.1, 215), (-0.6, -0.6, 120))):
@@ -167,7 +167,7 @@ def nursery(P):
     L.checkpoint("NurseryDoor", -31, -13.0, -48.5, 0, size=(5, 4, 4))
     # One of the three is healed by kindness: the puzzle `rhythm` in the room at body.NERVE. Nothing hostile lives down here.
     x, y, z = body.NERVE
-    L.checkpoint("NerveSave", x, y, z + 3.5, 0, size=(5, 3, 3))
+    L.checkpoint("NerveSave", x, y, z + 3.5, 0, size=(5, 3, 3), restore_health=100)
     L.node("ObjectiveMarker", (x, y + 1.5, z - 5), name="NerveMarker", active=False, when_flag="l4_hub", until_flag="l4_nursery")
     for i, (px, py, pz, k, n) in enumerate(((-28.6, -14.1, -52.5, "flare", 3), (-19, -15, -62, "shells", 6), (-45.5, -15, -68, "rivets", 12), (-30, -15, -82, "injector", 1), (-46, -14.2, -86, "rivets", 12))):
         L.pickup(k, px, py + 0.05, pz, n, name=f"Nursery{i}", reach=False)

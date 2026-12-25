@@ -699,3 +699,12 @@ func stair() -> void:
 		var helps := moved
 		await _go("garden shelf", Vector3(-50, 10.5, 2), 45.0)
 		print("STAIR  from %s: %s in %.0f s, helps %d" % [from, p.global_position.snapped(Vector3.ONE * 0.1), clock - was, moved - helps])
+		was = clock
+		helps = moved
+		await _go("third petal", PETAL, 45.0)
+		print("PETAL  %s in %.0f s, helps %d" % [p.global_position.snapped(Vector3.ONE * 0.1), clock - was, moved - helps])
+		was = clock
+		helps = moved
+		await _leap(BEYOND, "garden gap")
+		await _go("garden top", Vector3(-59, 26, 16.8), 60.0)
+		print("TOP    %s in %.0f s, helps %d" % [p.global_position.snapped(Vector3.ONE * 0.1), clock - was, moved - helps])
