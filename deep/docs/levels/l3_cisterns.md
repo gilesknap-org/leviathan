@@ -62,11 +62,16 @@ own glow, and the light down the middle.
 
 **Loops.** Low and high choir galleries join at both ends; the terrace drops back into the bell; the rib stair has
 windows onto the bell, with ledges down to the perches; the upper pool drains through a pipe too smooth to
-climb to the drain room, whose other way out climbs to a lip above the ledge in the bell and so back to the rib stair. The locks join nave-side shore and lance shelf both ways.
+climb to the drain room, whose other way out climbs to a lip above the ledge in the bell and so back to the rib stair. Stumps of stone stand across the middle pool's lip, so that the water runs over it and a swimmer does not. The locks join nave-side shore and lance shelf both ways.
 
 **Sight lines.** The waterfall of light is seen from the balcony, both side mouths, every column, the terrace lip, the
 rib windows and the upper pool's rim. Vance's lamp on the terrace is seen from the bell floor; the laboratory's windows
 glow over the upper pool. Warm light means Vance everywhere until the passage, which is warm for another reason.
+
+**The wall by Vance.** `collar.py` measures where the rock takes over from `CisternMembrane`, tells its shader, and lays cords and
+roots over the join. They are coloured like root and stone on purpose: nothing here may look like meat before the Eye opens.
+
+**The lake's image of the Eye** is a second camera under the water (`cistern_mirror.gd`), which runs only while the Eye is open.
 
 ## What grows here
 
