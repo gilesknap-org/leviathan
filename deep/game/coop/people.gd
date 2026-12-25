@@ -7,6 +7,8 @@ class_name CoopPeople extends Node
 const PER_SECOND := 30
 ## Quiet for this long, the partner is left alone by everything.
 const QUIET := 2.5
+## How far from the other a player who comes in under way stands.
+const STEP_ASIDE := 1.2
 const DOWN_TIME := 30.0
 const HELP_TIME := 3.0
 const HELP_REACH := 3.2
@@ -103,9 +105,36 @@ func _on_left() -> void:
 	if me and me.down and Coop.host:
 		me.give_up()
 
+## Where somebody who comes in under way is to stand: a step to one side of the last firm floor under this player.
 func spot_for_partner() -> Transform3D:
 	var me := _me()
-	return Transform3D(Basis(Vector3.UP, me.view.yaw), me.safe if me.safe != Vector3.ZERO else me.global_position) if me else Transform3D.IDENTITY
+	if not me:
+		return Transform3D.IDENTITY
+	return beside(me.get_world_3d().direct_space_state, Transform3D(Basis(Vector3.UP, me.view.yaw), me.safe if me.safe != Vector3.ZERO else me.global_position))
+
+## The first of right, left, behind and in front with room to stand and floor all the way; else the same spot.
+static func beside(space: PhysicsDirectSpaceState3D, at: Transform3D) -> Transform3D:
+	var body := PhysicsShapeQueryParameters3D.new()
+	var shape := CapsuleShape3D.new()
+	shape.radius = PlayerMotor.RADIUS
+	shape.height = PlayerMotor.STAND_HEIGHT
+	body.shape = shape
+	body.collision_mask = Layers.WORLD
+	body.transform.origin = at.origin + Vector3.UP * (shape.height * 0.5 + 0.2)
+	for way: Vector3 in [at.basis.x, -at.basis.x, at.basis.z, -at.basis.z]:
+		body.motion = way * STEP_ASIDE
+		if space.intersect_shape(body, 1) or space.cast_motion(body)[0] < 1.0:
+			continue
+		var floor_ := {}
+		for part: float in [0.35, 0.7, 1.0]:
+			var over := at.origin + body.motion * part
+			floor_ = space.intersect_ray(PhysicsRayQueryParameters3D.create(over + Vector3.UP * 0.4, over + Vector3.DOWN * 0.4, Layers.WORLD))
+			if not floor_ or floor_.normal.y < 0.8:
+				floor_ = {}
+				break
+		if floor_:
+			return Transform3D(at.basis, floor_.position)
+	return at
 
 func present() -> bool:
 	return is_instance_valid(partner) and Coop.link.clock() - heard_at < QUIET

@@ -54,10 +54,29 @@ func run(of: SceneTree, args: PackedStringArray) -> void:
 		camera.look_at_from_position(from.to_global(view[1]), from.to_global(view[2]))
 		camera.make_current()
 		await _save(args[0].path_join(id + ".png"), 8)
+	if not only or "hanging" in only:
+		course.hud._root.show()
+		course.hud._root.modulate.a = 1.0
+		var line := CoopLine.new()
+		course.add_child(line)
+		var coach: InductionCoach = course.hud._root.get_children().filter(func(n: Node) -> bool: return n is InductionCoach)[0]
+		coach.set_process(false)
+		coach._now = "unclip"
+		for hangs: bool in [false, true]:
+			line.grips[1].hanging = hangs
+			coach._show()
+			coach.modulate.a = 1.0
+			await _save(args[0].path_join("hint_%s.png" % ("hanging" if hangs else "standing")), 4)
+		line.queue_free()
 	if not only or "certificate" in only:
 		var photo: InductionPhoto = course.stretch("end").photo
 		course.player.global_position = photo.to_global(photo.marks[0])
+		var other := CoopPartner.new()
+		other.set_meta(&"coop_slot", 1)
+		course.add_child(other)
+		other.global_position = photo.to_global(photo.marks[1])
 		await photo._snap()
+		other.queue_free()
 		if InductionPhoto.picture:
 			InductionPhoto.picture.get_image().save_png(args[0].path_join("photo.png"))
 		for i in 60:

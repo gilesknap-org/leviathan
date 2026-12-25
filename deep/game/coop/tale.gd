@@ -5,8 +5,8 @@ class_name CoopTale extends Node
 
 const SAVE := "user://save_coop.json"
 const CREDITS := "res://ui/credits.tscn"
-## Longest wait for the other to load a level.
-const LOAD_TIME := 40.0
+## Longest wait for the other to load a level. The first time on a slow disk takes most of a minute.
+const LOAD_TIME := 120.0
 ## Alone for this long, the next checkpoint brings back the solo way through.
 const ALONE := 30.0
 

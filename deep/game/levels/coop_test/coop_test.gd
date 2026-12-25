@@ -1,6 +1,7 @@
 class_name CoopTest extends Level
 # Ten puzzles for two, in the order they teach: see docs/COOP_PUZZLES.md. Grey on purpose. Built in code, the same on
 # every machine. `only` builds one room by itself; `scripted` puts two Pilots in instead of a person.
+# The Pilots stay out of the finished game, which starts its course from here: so they are loaded, never named.
 
 const ROOMS := 10
 static var only := 0
@@ -10,7 +11,7 @@ static var spawner := Callable()
 
 var rooms: Array[Node3D] = []
 var line: CoopLine
-var pilots: Array[Pilot] = []
+var pilots: Array[Node] = []
 
 func _init() -> void:
 	level_id = &"coop_test"
@@ -58,12 +59,12 @@ func _spawn_player() -> void:
 		super()
 		return
 	for slot in 2:
-		var p := ScriptedPlayer.new()
+		var p: Player = load("res://coop/puzzles/tests/scripted.gd").new()
 		p.name = "Marlow" if slot == 0 else "Moss"
 		p.set_meta(&"coop_slot", slot)
 		p.position = Vector3(-0.8 + 1.6 * slot, 0.05, -1.4)
 		add_child(p)
-		var pilot := Pilot.new()
+		var pilot: Node = load("res://coop/puzzles/tests/pilot.gd").new()
 		pilot.setup(p)
 		add_child(pilot)
 		pilots.append(pilot)

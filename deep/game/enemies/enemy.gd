@@ -851,7 +851,7 @@ func _die(hit: Hit) -> void:
 		Game.stats.kills += 1
 		if faction != WARDEN:
 			Game.measure(id)
-		if (hit.source as Player).arsenal.spent() and is_inside_tree():
+		if Arsenal.spent(Coop.supplies(hit.source)) and is_inside_tree():
 			# Nobody is left with only the spanner for long.
 			Pickup.drop(get_parent(), aim_point(), &"rivets", 6)
 		elif hit.weak:

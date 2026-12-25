@@ -19,9 +19,35 @@ func run() -> Array[String]:
 	await _solo()
 	await _door()
 	await _no_reply()
+	await _beside()
 	_words()
 	_failed_write()
 	return bad
+
+## Where a player coming in under way is put: beside the other, never through a wall or over an edge.
+func _beside() -> void:
+	var place := Node3D.new()
+	place.position = Vector3(0, 900, 0)
+	add_child(place)
+	var slab := func(size: Vector3, at: Vector3) -> void:
+		var body := StaticBody3D.new()
+		var shape := CollisionShape3D.new()
+		shape.shape = BoxShape3D.new()
+		shape.shape.size = size
+		body.collision_layer = Layers.WORLD
+		body.position = at
+		body.add_child(shape)
+		place.add_child(body)
+	slab.call(Vector3(10, 1, 10), Vector3(0, -0.5, 0))
+	slab.call(Vector3(0.1, 3, 1), Vector3(1.0, 1.5, 0))
+	for i in 3:
+		await get_tree().physics_frame
+	for one: Array in [[Vector3(-3, 0, 0), Vector3(1.2, 0, 0), "a step to the right on open floor"], [Vector3.ZERO, Vector3(-1.2, 0, 0), "to the left of a wall"],
+			[Vector3(4.6, 0, 0), Vector3(-1.2, 0, 0), "not over an edge"], [Vector3(30, 0, 0), Vector3.ZERO, "the same spot where nothing fits"]]:
+		var at: Vector3 = place.position + one[0]
+		var got := CoopPeople.beside(place.get_world_3d().direct_space_state, Transform3D(Basis.IDENTITY, at)).origin - at
+		check(got.distance_to(one[1]) < 0.05, "beside: %s, not %s" % [one[2], got])
+	place.queue_free()
 
 func _words() -> void:
 	check(CoopScreen.waiting([]).contains("No address found"), "without a network the pause menu says so")
@@ -56,6 +82,18 @@ func _addresses() -> void:
 		check(CoopLan.is_home(ip), "%s is at home" % ip)
 	for ip: String in ["8.8.8.8", "172.32.0.1", "192.169.0.1", "::ffff:8.8.8.8", "2001:db8::1", ""]:
 		check(not CoopLan.is_home(ip), "%s is not at home" % ip)
+	var cards := [{name = "cni0", friendly = "cni0", addresses = ["10.42.1.1", "fe80::1"]}, {name = "docker0", friendly = "docker0", addresses = ["172.17.0.1"]},
+		{name = "7", friendly = "vEthernet (WSL)", addresses = ["192.168.90.1"]}, {name = "lo", friendly = "lo", addresses = ["127.0.0.1"]},
+		{name = "eno2", friendly = "eno2", addresses = ["10.0.0.7"]}, {name = "wlxc04a", friendly = "wlxc04a", addresses = ["192.168.1.20"]}]
+	check(CoopLan.likely(cards) == (["192.168.1.20", "10.0.0.7", "192.168.90.1", "10.42.1.1", "172.17.0.1"] as Array[String]),
+		"real network cards come before containers: %s" % [CoopLan.likely(cards)])
+	var bag := Loadout.from_dict({weapons = ["spanner", "rivet_gun"], loaded = {rivet_gun = 0}, reserve = {rivets = 0, shells = 0}})
+	check(Arsenal.spent(bag), "nothing left to shoot")
+	bag.reserve[&"rivets"] = 3
+	check(not Arsenal.spent(bag), "rivets in the pocket")
+	var other := CoopPartner.new()
+	check(Coop.supplies(other) == Coop.people.theirs and Coop.supplies(null) == Game.loadout, "each player's supplies are their own")
+	other.free()
 	check(Coop.join("8.8.8.8") != "", "an address outside is refused")
 	check(not Coop.active and Coop.link.state == CoopLink.OFF, "and nothing is left open")
 

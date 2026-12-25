@@ -2,7 +2,7 @@ class_name CoopHud extends Control
 # What only two need to see: where the partner is and how they are, the places pointed at, the
 # shared count, the gesture wheel, and being down.
 
-const COLOURS := [Color("e08a52"), Color("e2bd4a")]
+const COLOURS := [Color("d9b36a"), Color("6fc4a4")]
 const EDGE := 70.0
 
 var _font := Look.font(&"SemiBold")

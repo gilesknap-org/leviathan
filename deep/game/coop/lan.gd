@@ -9,6 +9,9 @@ const CALL := "NELLIE?"
 const REPLY := "NELLIE!"
 const EVERY := 1.0
 const FORGET := 4.0
+## How the names of network cards begin that are not cards: containers, virtual machines, private tunnels.
+const NOT_CARDS: Array[String] = ["docker", "podman", "br-", "veth", "cni", "flannel", "cilium", "cali", "kube", "lxc", "lxd", "virbr", "vmnet", "vbox",
+	"virtualbox", "vmware", "hyper-v", "tailscale", "zerotier", "tun", "tap", "wg"]
 
 ## For tests: call on this machine only.
 var here_only := false
@@ -123,12 +126,22 @@ static func _everyone() -> Array[String]:
 
 ## This machine's addresses on the home network, for reading out to the other player.
 static func mine() -> Array[String]:
+	return likely(IP.get_local_interfaces())
+
+## The addresses of these network cards, the one a partner most likely needs first.
+static func likely(cards: Array) -> Array[String]:
+	var found: Array[Array] = []
+	for card: Dictionary in cards:
+		var made_up := NOT_CARDS.any(func(word: String) -> bool: return card.name.to_lower().begins_with(word) or card.friendly.to_lower().begins_with(word))
+		for ip: String in card.addresses:
+			if ip.count(".") == 3 and is_home(ip) and not ip.begins_with("127.") and not ip.begins_with("169.254."):
+				var usual := 0 if ip.begins_with("192.168.") else 1 if ip.begins_with("10.") else 2
+				found.append([(int(made_up) * 3 + usual) * 100 + found.size(), ip])
+	found.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 	var out: Array[String] = []
-	for ip in IP.get_local_addresses():
-		if ip.count(".") == 3 and is_home(ip) and not ip.begins_with("127.") and not ip.begins_with("169.254."):
-			out.append(ip)
-	# The usual home ranges first; 172.x is mostly virtual machines.
-	out.sort_custom(func(a: String, b: String) -> bool: return int(a.begins_with("172.")) < int(b.begins_with("172.")))
+	for one in found:
+		if one[1] not in out:
+			out.append(one[1])
 	return out
 
 ## Private, link-local or this machine. IPv4 may come wrapped in IPv6.

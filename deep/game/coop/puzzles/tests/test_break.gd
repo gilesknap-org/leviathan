@@ -99,7 +99,7 @@ func _die() -> void:
 	await _frames(1.5)
 
 func _leave() -> void:
-	var gone := p.level.pilots[1].player
+	var gone: Player = p.level.pilots[1].player
 	gone.queue_free()
 	await _frames(4.0)
 	var back := ScriptedPlayer.new()

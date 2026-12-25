@@ -565,6 +565,9 @@ func rejoin() -> void:
 		check(level.get_node("PowerSwitch").is_on, "with the world as it now is")
 		check(Game.loadout.has_weapon(&"rivet_gun"), "and what Moss carried")
 	await meet("in")
+	await wait(0.5)
+	var apart := me.global_position.distance_to(partner.global_position)
+	check(apart > 0.8 and me.is_on_floor(), "they stand beside each other, on the floor (%.2f m apart)" % apart)
 	await compare("rejoined")
 	var door: Door = level.get_node("Door")
 	if not host:
