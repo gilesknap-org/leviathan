@@ -106,8 +106,17 @@ under Line 4, the product being bottled, a tea break on a lung, a cart that some
 ## Played by the bot (25 December)
 
 `tools/run.sh headless --fixed-fps 60 --script res://levels/l4_fever/playtest.gd -- walk trace=1 lean=1 [mortal=1] [seed=2]`: from the start to the exit.
-Other tests of the same script: `pickups` (a way on foot to everything that can be picked up), `stair` (the garden from floor to top, seven ways),
+Other tests of the same script: `things`, `gap` and `snag` (below), `pickups` (a way on foot to everything that can be picked up), `stair` (the garden from floor to top, seven ways),
 `nerve` (in and out of the puzzle room), `siege` (a save in the middle of the siege), `ride`, `updraught`, `gaps`.
+
+### Is anything done for the bot?
+
+In the walks further down the script made the puzzle's moves, turned the view for jumps, feeders and nodes, changed guns at the feeders, and could break a feeder
+or move the bot when it was stuck. `walk hands=1 lean=1 retry=1` does none of that: view by mouse, guns by number key, the puzzle by presses of E, and where
+the script would have helped it prints BLOCK and ends. Seed 1, calm: start to exit in 879 s, no block. One climb used (out of the blood in the basin), none refused.
+
+`things`: all 63 pickups and 6 logs can be taken by hand from the floor beside them. It does not show that every secret place can be got to.
+`gap`: the jump in the gardens from ten places. `snag snag=x,y,z,x,y,z`: walk from one place towards another with the key held, and say what stops it.
 
 ### Is there enough ammunition?
 
