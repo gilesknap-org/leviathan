@@ -140,7 +140,7 @@ def wreckage(L):
 
 def pools(L):
     for (x, z, a, b, _), y in zip(land.POOLS, L.land.pool):
-        if y > land.SEA + 0.45: L.node("Marker3D", (x, float(y), z), name=f"Pool_{x}_{z}", groups=["tide_pool"], meta=dict(rx=a, rz=b))
+        if y > land.SEA + 0.9: L.node("Marker3D", (x, float(y), z), name=f"Pool_{x}_{z}", groups=["tide_pool"], meta=dict(rx=a, rz=b))
 
 
 def build(L):
