@@ -34,9 +34,10 @@ class Rests:
         return None
 
     def apply(self, L):
-        for p in L.pieces:
-            e = self.find(p["name"].replace("@", "-"), p["pos"])
-            if e:
+        found = [(p, self.find(p["name"].replace("@", "-"), p["pos"])) for p in L.pieces]
+        L.pieces[:] = [p for p, e in found if not e or e["by"] is not None]
+        for p, e in found:
+            if e and e["by"] is not None:
                 if (np.abs(e["by"]) <= WITH_COLLISION).all():
                     p["stood"] = p["pos"]
                 p["pos"] = tuple(np.asarray(p["pos"]) + e["by"])
@@ -120,7 +121,7 @@ def hold(m, h):
             for k in range(1, int(t / 0.07)):
                 m.box("steel_dark", (w, 0.012, 0.045), a + n * (k * t / int(t / 0.07) - t / 2), rot @ solids.euler(x=35), bevel=0)
     elif kind == "rod":
-        m.rod("steel_dark", a, into, r, 6); plate(m, b, n, r * 2.6)
+        m.rod(h.get("mat", "steel_dark"), a, into, r, 6); plate(m, b, n, r * 2.6)
     elif kind == "post":
         m.rod("steel_dark", a, b + d * 0.12, max(r, 0.022), 8); plate(m, b, n, 0.07)
     elif kind == "leg":                  # packing under a foot

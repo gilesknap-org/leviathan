@@ -5,9 +5,10 @@ import numpy as np
 
 import gbloom
 import gbody
+import membranes
 import solids
 from gbloom import LAMP, PETAL, RIB, STALK, VEIL, ours
-from membranes import Walls, cluster, curtain, strand
+from membranes import Walls, curtain, strand
 from tissue import ring_at
 
 OWN = "../../levels/garden/props/"
@@ -39,7 +40,10 @@ def tree(L, W, x, z, y, height, spread, seed, petals=9, rings=4, solid=True, lig
     p = floor(W, x, z, y)
     if p is None:
         print("no ground for a tree at", x, z); return
-    m = solids.Mesh(); top = gbloom.flower(m, p, height, spread, petals, rings, seed, seg=(8, 14), lean=0.10)
+    def ground(gx, gz):                  # for its roots; no further down than they are long
+        q = floor(W, gx, gz, p[1] + height * 0.25)
+        return max(q[1], p[1] - height * 0.25) if q is not None else p[1]
+    m = solids.Mesh(); top = gbloom.flower(m, p, height, spread, petals, rings, seed, seg=(8, 14), lean=0.10, ground=ground)
     L.mesh(m, solid=False, name=f"Tree{seed}", far=130)
     if solid:                            # a plain core is what one bumps into and what enemies walk round
         core = solids.Mesh(); core.tube(STALK, np.array([p - (0, 0.1, 0), p * 0.6 + top * 0.4, top]), np.array([0.075, 0.045, 0.05]) * height ** 0.85, 8, cap=False, wear=0.2, grime=0.0, wet=0.4); L.mesh(core, solid=True, name=f"Trunk{seed}", far=60)
@@ -54,13 +58,29 @@ def sill(L):
     L.mesh(m, solid=True, name="DuetSill", far=60)
 
 
+def bunch(m, W, top, n, spread, drop, size, seed):
+    """The Fever's cluster of lamps, but every thread goes up to the roof above itself: this roof is no ceiling, it climbs and falls by metres."""
+    g = np.random.default_rng(seed); out = []
+    for i in range(n):
+        a, q = i * 2.399 + g.uniform(-.3, .3), math.sqrt((i + 0.5) / n) * spread
+        d = drop * g.uniform(0.45, 1.0); end = top + (math.cos(a) * q, -d, math.sin(a) * q); r = size * g.uniform(0.6, 1.15)
+        x, z = top[0] + math.cos(a) * q * 0.55, top[2] + math.sin(a) * q * 0.55; hit = W.ray((x, max(top[1] - 3.0, end[1] + r * 1.4), z), (0, 1, 0), 20)
+        tone = g.uniform(0, 1)
+        if hit is None:
+            continue
+        root = hit[0] + (0, 0.35, 0); t = np.linspace(0, 1, 7)[:, None]
+        path = root + (end + (0, r * 1.05, 0) - root) * t + np.array([math.cos(a), 0, math.sin(a)]) * np.sin(t * math.pi) * q * 0.10
+        m.tube(membranes.VESSEL, path, [0.05, 0.03, 0.05], 5, cap=False, wear=0.5, grime=0.3, wet=0.4); membranes.bulb(m, end, r, membranes.LAMP, tone=tone); out.append(end)
+    return out
+
+
 def hangers(L, W, spots, name, n=7, spread=1.7, drop=5.0, size=0.42, light=3.0):
     """Lamp organs from the roof over each (x, y, z)."""
     m = solids.Mesh()
     for i, (x, y, z) in enumerate(spots):
         hit = W.ray((x, y, z), (0, 1, 0), 45)
         if hit:
-            ends = cluster(m, hit[0], n, spread, drop * (0.8 + 0.15 * (i % 4)), size, i * 7 + 3); low = min(e[1] for e in ends)
+            ends = bunch(m, W, hit[0], n, spread, drop * (0.8 + 0.15 * (i % 4)), size, i * 7 + 3); low = min(e[1] for e in ends)
             if light:
                 glow(L, x, low + 0.6, z, light, 9 + drop * 0.7)
     L.mesh(ours(m), solid=False, name=name, far=140)
@@ -176,8 +196,8 @@ def meadow(L, W):
     for i in range(12):                       # tendons across the vault
         o = ring_at((0, -74), 14 + 3 * (i % 3), i * 30 + 8, 9); a = math.radians(i * 30 + 8); up, dn = W.ray(o, (0.3 * math.sin(a), 1, -0.3 * math.cos(a)), 25), W.ray(o, (math.sin(a), 0.12 * (i % 3), -math.cos(a)), 40)
         if up and dn:
-            strand(m, up[0], dn[0], 0.10, 1.2, seed=i)
-    L.mesh(ours(m), solid=False, name="MeadowTendons", far=120)
+            strand(m, up[0] - up[1] * 0.4, dn[0] - dn[1] * 0.4, 0.10, 1.2, seed=i)        # both ends well into the wall
+    L.mesh(ours(m), solid=False, name="MeadowCords", far=120)
     # The stream, the fall and the pool
     L.water(-34, -102, 32, -62, gbody.WATER, "water", 1.4, shallow="5cc8c0", deep="12607c", clarity=2.6, glow="3fc4d8", glow_energy=0.22, foam=0.35, caustic_energy=1.6)
     L.effect("waterfall", -28.4, 2.6, -94.4, size=(2.2, 8.6, 1.0), yaw=-40); glow(L, -26, -3.4, -91, 4.0, 11, gbody.SKY); glow(L, -42.5, -2.6, -101, 3.4, 8.5, gbody.SEA)
@@ -263,8 +283,9 @@ def rope(L, W):
     m = solids.Mesh(); q = np.linspace(0, 2 * math.pi, 25)[:-1]; v = np.array([[-9, 49.5, -249]] + [[-9 + math.cos(k) * 2.6, 49.5, -249 + math.sin(k) * 2.6] for k in q])
     f = np.array([[0, 1 + i, 1 + (i + 1) % 24] for i in range(24)]); m.add(SKYSHEET, v, np.tile([0, -1, 0], (25, 1)), f); m.add(SKYSHEET, v, np.tile([0, -1, 0], (25, 1)), f[:, ::-1])
     at = basket(L, W); t = np.linspace(0, 1, 40)
-    m.tube("rope", np.stack([-9 + 0.05 * np.sin(t * 9) * (1 - t), 49 + (at[1] - 49) * t, -249 + 0.05 * np.cos(t * 7) * (1 - t)], 1), 0.024, 7, cap=True, grime=0.3)
-    L.mesh(m, solid=False, name="Daylight")
+    L.mesh(m, solid=False, name="Daylight"); m = solids.Mesh()
+    m.tube("rope", np.stack([-9 + 0.05 * np.sin(t * 9) * (1 - t), 49.6 + (at[1] - 49.6) * t, -249 + 0.05 * np.cos(t * 7) * (1 - t)], 1), 0.024, 7, cap=True, grime=0.3)
+    L.mesh(m, solid=False, name="Rope")
     L.light("shaft", -9, 30, -249, energy=70.0, reach=40.0, angle=8.0, color="fff0d2", fog=2.4, priority=4.0)
     L.light("spot", -9, 9, -249, energy=11.0, reach=17.0, angle=22.0, color="fff0d2", fog=1.8, shadow="on", priority=4.0)
     L.effect("shaft", -9, 16, -249, size=(1.5, 20.0, 3.4), color="fff0d2", amount=2.2)

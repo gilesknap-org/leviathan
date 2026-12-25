@@ -225,9 +225,9 @@ func _walking() -> void:
 	var again := MapKnown.from_state(level.walked.known.plan, state)
 	check(again.seen == level.walked.known.seen, "the map is not kept as it was")
 	for layout in 2:
-		Settings.put(&"pad_layout", layout)
+		Settings.put(&"pad_style", layout)
 		await _with_pad()
-	Settings.put(&"pad_layout", 0)
+	Settings.put(&"pad_style", 0)
 	await _with_keys()
 	# A replay: what comes later stays away until the Eye opens.
 	Game.level_states = {l2_workings = {zones = {}, items = {}, map = ""}, l1_station = state}

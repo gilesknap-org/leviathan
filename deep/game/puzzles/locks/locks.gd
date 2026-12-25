@@ -366,6 +366,8 @@ func _works() -> void:
 			var a := TAU * i / 4.0 + 0.4
 			m.tube("brass", [Vector3(0, 0, 0.05), Vector3(cos(a) * 0.2, sin(a) * 0.2, 0.06)], 0.011, 6)
 		m.drum("brass", 0.045, 0.05, Mold.turned(Vector3(0, 0, 0.03), 0, 90), 14)
+		# Its shaft, out of the pier.
+		m.tube("steel_dark", [Vector3(0, 0, -0.12), Vector3(0, 0, 0.05)], 0.02, 10)
 		# A drop of water, falling.
 		m.plate("ceramic", PackedVector2Array([Vector2(0, 0.055), Vector2(0.03, 0.0), Vector2(0.022, -0.03), Vector2(0, -0.042), Vector2(-0.022, -0.03), Vector2(-0.03, 0.0)]), 0.006, Vector3(0, 0, 0.08), 0.001)
 		m.build(wheel.body, "Wheel")
@@ -381,6 +383,11 @@ func _works() -> void:
 		q.tube("steel_dark", [Vector3(0, 0.5, 0.04), Vector3(0, 0.06, 0.04)], 0.008, 6)
 		q.hoop("brass", 0.075, 0.014, Mold.turned(Vector3(0, -0.03, 0.05), 0, 90), 24, 8)
 		q.build(pull.body, "Ring")
+		# The eye it runs through, on the pier.
+		var eye := Mold.new()
+		eye.tube("steel_dark", [p + Vector3(0, 1.98, 0.24), p + Vector3(0, 1.98, 0.40)], 0.014, 8)
+		eye.block("steel_dark", Vector3(0.05, 0.05, 0.05), p + Vector3(0, 1.98, 0.40), 0.006)
+		eye.build(self, "Eyes")
 		pull.pressed.connect(func(_w: KeyPiece) -> void: _gate(k))
 		# The gate itself: bronze bars across the way, from bed to beam.
 		var gate := Node3D.new()

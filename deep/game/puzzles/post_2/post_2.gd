@@ -331,7 +331,7 @@ func _far_wall() -> void:
 	_hollow = PuzzleLook.glow(Color("ffb45e"), 0.0, true)
 	_hollow.albedo_color = Color("171310")
 	var m := Mold.new()
-	m.lathe("~old_stone", [Vector2(0.62, 0.0), Vector2(0.6, 0.07), Vector2(0.52, 0.1), Vector2(0.42, 0.06)], Mold.along(at_ + Vector3(0.04, 0, 0), Vector3.LEFT), 30)
+	m.lathe("~old_stone", [Vector2(0.62, -0.6), Vector2(0.62, 0.0), Vector2(0.6, 0.07), Vector2(0.52, 0.1), Vector2(0.42, 0.06)], Mold.along(at_ + Vector3(0.04, 0, 0), Vector3.LEFT), 30)
 	m.lathe("deep", [Vector2(0.44, 0.05), Vector2(0.36, 0.0), Vector2(0.0, -0.02)], Mold.along(at_ + Vector3(0.05, 0, 0), Vector3.LEFT), 30)
 	m.build(self, "Hollow", {"deep": _hollow})
 	_glow = Shell.light(self, at_ + Vector3(-0.7, 0, 0), Color("ffb45e"), 0.01, 5.0)
@@ -363,14 +363,16 @@ func _furnish() -> void:
 	board.columns = 4
 	board.transform = Mold.turned(Vector3(2.55, 2.35, -0.16), 180, 6)
 	add_child(board)
-	Shell.prop(self, "stool" if ResourceLoader.exists("res://world/kit/stool.res") else "crate_wood_small", Vector3(1.55, 0, -0.65), 20.0, true)
-	Shell.prop(self, "sketchbook", Vector3(1.55, 0.56, -0.65), 40.0)
+	var seat := Shell.prop(self, "stool" if ResourceLoader.exists("res://world/kit/stool.res") else "crate_wood_small", Vector3(1.55, 0, -0.65), 20.0, true)
+	Shell.prop(self, "sketchbook", Vector3(1.55, seat.mesh.get_aabb().end.y + 0.004, -0.65), 40.0)
 	Shell.prop(self, "vance_rug", Vector3(2.55, 0.0, -1.9), 0.0)
 	Shell.prop(self, "shell_cluster", Vector3(-3.6, 0, -7.4), 40.0)
 	Shell.prop(self, "pebbles", Vector3(3.1, 0, -7.0), 10.0)
 	var m := Mold.new()
 	m.card("@post_2_note", Vector2(0.62, 0.8), Mold.turned(Vector3(1.32, 1.85, -0.04), 180, 0, 2))
 	m.block("wood_dark", Vector3(0.68, 0.86, 0.02), Mold.turned(Vector3(1.32, 1.85, -0.02), 180, 0, 2), 0.004)
+	for x: float in [2.05, 3.05]:                  # the slate's two brackets, back into the rock
+		m.block("wood_dark", Vector3(0.06, 0.06, 0.7), Vector3(x, 2.62, 0.17), 0.008)
 	m.build(self, "Note")
 	var lamp := PuzzleLamp.new()
 	lamp.name = "YellowLamp"
@@ -383,7 +385,7 @@ func _furnish() -> void:
 	hang.energy = 3.4
 	add_child(hang)
 	var c := Mold.new()
-	c.tube("rope", [Vector3(-1.2, 3.6, -3.2), Vector3(-1.2, 5.1, -3.2)], 0.007, 6, false)
+	c.tube("rope", [Vector3(-1.2, 3.6, -3.2), Vector3(-1.2, 5.9, -3.2)], 0.007, 6, false)
 	c.build(self, "Rope")
 	Shell.light(self, Vector3(2.4, 3.9, -6.6), Color("c8d0b8"), 5.0, 9.0)
 	Shell.light(self, Vector3(-2.6, 3.4, -6.4), Color("ffcf95"), 4.4, 8.5)
