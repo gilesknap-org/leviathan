@@ -58,7 +58,9 @@ func add_paddle(which: int, id: String, place: Vector3, turn := 0.0) -> Handle:
 	h.verb = "to lower the water here"
 	h.position = place
 	h.rotation_degrees.y = turn
-	Build.part(h, Build.block(Vector3(0.3, 0.9, 0.12)), Build.paint("4a5055", 0.7, 0.5), Vector3(0, -0.3, -0.1))
+	Build.part(h, Build.block(Vector3(0.3, 1.25, 0.12)), Build.paint("4a5055", 0.7, 0.5), Vector3(0, -0.475, -0.1))
+	for x: float in [-0.12, 0.12]:
+		Build.part(h, Build.tube(0.015, 0.015, 0.14), Build.paint("4a5055", 0.7, 0.5), Vector3(x, 0, 0.02), Vector3(90, 0, 0))
 	Build.part(h, Build.tube(0.025, 0.025, 0.6), Build.paint("e39a3b", 0.4, 0.5), Vector3(0, 0, 0.08), Vector3(0, 0, 90))
 	add_child(h)
 	_paddles[which].append(String(h.name))

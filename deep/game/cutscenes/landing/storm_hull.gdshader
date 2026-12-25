@@ -61,6 +61,10 @@ void fragment() {
 	// The rail and the deck lie open to the sky
 	float open = smoothstep(0.55, 0.95, out_of.y) * step(boat.z, -3.0);
 	col += above * open * (0.30 + 0.55 * smoothstep(0.35, 0.65, texture(noise, boat.xz * 0.8 + clock * 0.02).x));
+	// Water that runs aft along the rail holds the light of the low sky, most of it as the bow drops after a sea
+	float rail = open * smoothstep(1.70, 1.95, boat.y);
+	float runs = smoothstep(0.40, 0.66, texture(noise, vec2(0.3 * sign(boat.x) + boat.x * 0.4, boat.z * 0.21 - clock * 0.42)).x);
+	col += (sky_glow(r) * 0.45 + above * 0.7) * rail * runs * (0.35 + 2.2 * slosh);
 	col += LANTERN * in_beam((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz) * sheen * 0.10 * inside;
 	col += above * vec3(0.75, 0.82, 0.84) * white * 0.6;
 	// Rust weeps from the seams, and the wet takes the light of the low sky at a slant

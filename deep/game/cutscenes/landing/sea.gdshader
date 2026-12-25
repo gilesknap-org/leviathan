@@ -146,7 +146,7 @@ void fragment() {
 	vec3 n = normalize(vec3(-slope.x, 1.0, -slope.y));
 	if (dot(n, v) < 0.02) n = normalize(n + v * (0.02 - dot(n, v)));
 	float facing = max(dot(n, v), 0.0);
-	float fresnel = 0.02 + 0.98 * pow(1.0 - facing, 5.0) * mix(0.85, 0.42, blur);
+	float fresnel = 0.02 + 0.98 * pow(1.0 - min(facing, 1.0), 5.0) * mix(0.85, 0.42, blur);
 	vec3 r = reflect(-v, n); r.y = abs(r.y) + 0.04; r = normalize(r);
 	// Close to her the water shows her side and her lit windows, and not the sky
 	vec4 her = vec4(0.0);
@@ -183,7 +183,7 @@ void fragment() {
 		vec3 to = lamps[i].xyz + origin - world; float far = length(to); to /= far;
 		vec3 half_way = normalize(to + v); float c = max(dot(n, half_way), 0.0);
 		float a2 = rough * rough, dd = c * c * (a2 - 1.0) + 1.0;
-		spark += lamp_color[i] * a2 / (dd * dd) * 0.030 * (0.05 + 0.95 * pow(1.0 - max(dot(half_way, v), 0.0), 5.0)) / (1.0 + far * far / (lamps[i].w * lamps[i].w));
+		spark += lamp_color[i] * a2 / (dd * dd) * 0.030 * (0.05 + 0.95 * pow(1.0 - clamp(dot(half_way, v), 0.0, 1.0), 5.0)) / (1.0 + far * far / (lamps[i].w * lamps[i].w));
 	}
 	if (dot(rel, rel) < 1600.0) for (int i = 0; i < 8; i++) {
 		if (own[i].w <= 0.0) continue;
@@ -192,9 +192,11 @@ void fragment() {
 		// She stands between her port lamp and the water to starboard
 		float over = (to_boat * vec4(own[i].xyz, 1.0)).x;
 		float falls = (abs(over) < 1.0 ? 1.0 : smoothstep(-1.2, 2.4, b.x * sign(over))) / (1.0 + far * far / (own[i].w * own[i].w));
-		spark += own_color[i] * a2 / (dd * dd) * 0.009 * (0.05 + 0.95 * pow(1.0 - max(dot(half_way, v), 0.0), 5.0)) * falls;
+		spark += own_color[i] * a2 / (dd * dd) * 0.009 * (0.05 + 0.95 * pow(1.0 - clamp(dot(half_way, v), 0.0, 1.0), 5.0)) * falls;
 		froth += own_color[i] * 0.055 * (0.35 + 0.65 * max(dot(n, to), 0.0)) * falls;
 	}
+	// However bright the lamp, the water breaks it into strokes and never turns into one white patch
+	spark /= 1.0 + 0.8 * max(spark.r, max(spark.g, spark.b));
 	vec3 col = mix(water + spark, froth, clamp(thick, 0.0, 1.0));
 	col = far_rain(col, CAMERA_POSITION_WORLD, world);
 	EMISSION = col;

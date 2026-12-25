@@ -1,0 +1,12 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://world/textures/signs/name_station_nine_wood.webp" id="1_8eam8"]
+
+[resource]
+resource_name = "name_station_nine_wood"
+albedo_texture = ExtResource("1_8eam8")
+metallic_specular = 0.2
+roughness = 0.95
+emission_enabled = true
+emission_energy_multiplier = 0.4
+emission_texture = ExtResource("1_8eam8")

@@ -235,6 +235,7 @@ Before Christmas the walk always began with 72 rivets and 14 shells and knocked 
 ## Text a player reads
 
 * `texts.py`: Site visit; Drill crew, last shift; Stamps, working instructions; To all at Station Nine; On a bedroll; Chalked on a clipboard; Dr Vance's last post; Brass plate.
+* Name plates (`names.py`), outside: MUD HOUSE (both doors), CONTROL DECK. The Separator has its feed line sign.
 * `signs.py`: Deeper together, Feed line 1 to 3, Viewing platform, Fully automatic, Keep clear, Quiet please, Lost property, Feed valves.
 * Objectives (`l5_engine.gd`): Find a way to the bore / what is left of the feeds / Kill the Brood Mother / Climb after the Brood Mother / Get up to the drill deck / Go to the wound / Pull the bore / Strike the collar three times, nine seconds apart / Strike again when all nine lamps are lit / Play the words on the chimes / Get out. Go up / Take the rope down to the Nellie. At the start: Walk up to the membrane.
 * Verbs: Start the pipe loader, Run the stamps, Climb down to the Nellie, Rest your hand on the scar, Strike the collar, Ring the chime, Hold to pull the bore, and those of the wheels.

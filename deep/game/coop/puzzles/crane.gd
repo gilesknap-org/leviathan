@@ -29,6 +29,7 @@ func _ready() -> void:
 	_trolley.add_to_group(&"coop_moving")
 	_trolley.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON
 	Build.part(_trolley, Build.block(Vector3(0.9, 0.35, 0.9)), Build.paint("3d4448", 0.7, 0.5), Vector3(0, 0.3, 0))
+	Build.part(_trolley, Build.block(Vector3(0.12, 0.24, 0.05)), Build.paint("4a5055", 0.7, 0.5), Vector3(0, 0.05, 0.045))
 	ring = CoopKit.ring(_trolley, "Wheel", "anchor", Vector3(0, -0.25, 0))
 
 ## A cab with the lever, the call button beside it, facing -Z.
@@ -47,6 +48,7 @@ func add_cab(id: String, place: Vector3, turn := 0.0) -> Handle:
 	call_.verb = "Call the hook here"
 	call_.position = Vector3(0.9, 1.1, 0.1)
 	Build.part(call_, Build.ball(Vector3.ONE * 0.14), Build.paint("cfe6ff", 0.0, 0.4, 1.0))
+	Build.part(stand, Build.tube(0.03, 0.03, 1.06), Build.paint("4a5055", 0.7, 0.5), Vector3(0.9, 0.53, 0.1))
 	stand.add_child(call_)
 	call_.used.connect(func(_p: Player) -> void: ask(&"call", 0, Vector2(place.x, place.z - 3.0)))
 	_levers.append(String(lever.name))

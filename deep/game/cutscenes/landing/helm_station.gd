@@ -8,6 +8,9 @@ const SCOPE: Shader = preload("res://cutscenes/landing/helm_radar.gdshader")
 const OLD := AABB(Vector3(-1.26, 2.3535, -3.17), Vector3(2.51, 0.4265, 0.67))
 const SPAN := 125.0
 const SIZES: Array[float] = [0.05, 0.057, 0.057, 0.057, 0.057, 0.05, 0.0835]
+## The middle of the grab rail over the starboard end of the board, and half its length.
+const GRAB := Vector3(0.95, 2.72, -2.70)
+const GRAB_HALF := 0.15
 const LEVER_FOOT := Vector3(0.985, 2.43, -2.8)
 
 var _needles: Array[Node3D] = []
@@ -51,6 +54,43 @@ func build(boat: Node3D) -> void:
 		hand.transform = Transform3D(Basis.from_scale(Vector3.ONE * SIZES[i]), Vector3.ZERO)
 		_needles.append(hand)
 	needle.free()
+	_grab_rail()
+
+## Something to hold on to: a brass bar on two feet.
+func _grab_rail() -> void:
+	var brass := StandardMaterial3D.new()
+	brass.albedo_color = Color("7d5a2a")
+	brass.metallic = 0.85
+	brass.roughness = 0.34
+	var foot := 2.435
+	for spec: Array in [[GRAB, Vector3.RIGHT, GRAB_HALF * 2.0, 0.0125], [GRAB + Vector3(-GRAB_HALF, (foot - GRAB.y) * 0.5, 0.0), Vector3.UP, GRAB.y - foot, 0.010],
+			[GRAB + Vector3(GRAB_HALF, (foot - GRAB.y) * 0.5, 0.0), Vector3.UP, GRAB.y - foot, 0.010],
+			[Vector3(GRAB.x - GRAB_HALF, foot + 0.006, GRAB.z), Vector3.UP, 0.012, 0.026], [Vector3(GRAB.x + GRAB_HALF, foot + 0.006, GRAB.z), Vector3.UP, 0.012, 0.026]]:
+		_brass(spec[0], spec[1], spec[2], spec[3], brass)
+	for side: float in [-1.0, 1.0]:
+		var knob := SphereMesh.new()
+		knob.radius = 0.019
+		knob.height = 0.038
+		knob.radial_segments = 20
+		knob.rings = 10
+		knob.material = brass
+		var at_ := MeshInstance3D.new()
+		at_.mesh = knob
+		add_child(at_)
+		at_.position = GRAB + Vector3(side * GRAB_HALF, 0.0, 0.0)
+
+func _brass(at_: Vector3, along: Vector3, length: float, radius: float, paint: Material) -> void:
+	var rod := CylinderMesh.new()
+	rod.height = length
+	rod.top_radius = radius
+	rod.bottom_radius = radius
+	rod.radial_segments = 20
+	rod.rings = 0
+	rod.material = paint
+	var bar := MeshInstance3D.new()
+	bar.mesh = rod
+	add_child(bar)
+	bar.transform = Transform3D(Basis(Quaternion(Vector3.UP, along)), at_)
 
 func _paint(model: Node, part: String, paint: Material) -> MeshInstance3D:
 	var out := model.find_child(part, true, false) as MeshInstance3D

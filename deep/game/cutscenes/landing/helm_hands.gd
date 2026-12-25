@@ -13,6 +13,9 @@ const FIST := [0.95, 1.25, 0.8]
 const THUMB := [0.35, 0.5, 0.4]
 ## Where the plain cloth of the sleeve is on the texture.
 const SLEEVE := Rect2(0.47, 0.75, 0.5, 0.24)
+## How far the sleeves run on behind the shoulder in the model, and from where on that is all there is.
+const RUN_ON := 0.16
+const END := 0.12
 const FINGERS: Array[String] = ["index", "middle", "ring", "pinky", "thumb"]
 
 ## Straightens the first finger, left and right: 1 to press something with it.
@@ -23,6 +26,11 @@ var spread: Array[float] = [0.0, 0.0]
 var _bones: Skeleton3D
 var _ids := {}
 var _wrists: Array[MeshInstance3D] = []
+## For whoever sees Marlow from behind: cloth over the ends of the sleeves, which in play run on well behind the shoulder.
+var _arms: MeshInstance3D
+var _long: Mesh
+var _short: ArrayMesh
+var _shoulders: Array[MeshInstance3D] = []
 
 static func make(under: Node3D) -> HelmHands:
 	var out := HelmHands.new()
@@ -38,12 +46,12 @@ func _build() -> void:
 	for m: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
 		m.extra_cull_margin = 2.0
 	_bones = scene.find_children("*", "Skeleton3D", true, false)[0]
-	# In play nobody sees into the cuffs, nor a sharply bent elbow. Here the cloth has an inside, and there is a wrist in it.
+	# There is a wrist in the cuff, for the sharpest bends open it a little.
 	var cloth: BaseMaterial3D
 	for m: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
-		cloth = m.get_active_material(0).duplicate()
-		cloth.cull_mode = BaseMaterial3D.CULL_DISABLED
-		m.material_override = cloth
+		cloth = m.get_active_material(0)
+		_arms = m
+		_long = m.mesh
 	var sleeve := cloth.duplicate() as BaseMaterial3D
 	sleeve.uv1_offset = Vector3(SLEEVE.position.x, SLEEVE.position.y, 0)
 	sleeve.uv1_scale = Vector3(SLEEVE.size.x, SLEEVE.size.y, 1)
@@ -59,6 +67,36 @@ func _build() -> void:
 		fill.material_override = sleeve
 		add_child(fill)
 		_wrists.append(fill)
+
+## Seen from outside the arms end in a coat, not in the air.
+func cover(cloth: Material) -> void:
+	var ball := SphereMesh.new()
+	ball.radius = 0.096
+	ball.height = 0.192
+	ball.radial_segments = 32
+	ball.rings = 16
+	ball.material = cloth
+	for side in 2:
+		var over := MeshInstance3D.new()
+		over.mesh = ball
+		add_child(over)
+		_shoulders.append(over)
+
+	var arrays := _long.surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	for i in points.size():
+		if points[i].z > END:
+			points[i].z -= RUN_ON
+	arrays[Mesh.ARRAY_VERTEX] = points
+	_short = ArrayMesh.new()
+	_short.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	_short.surface_set_material(0, _long.surface_get_material(0))
+
+func seen_from_outside(on: bool) -> void:
+	if _short:
+		_arms.mesh = _short if on else _long
+	for over in _shoulders:
+		over.visible = on
 
 ## A bar held in the fist: `at` is its middle, `along` runs from the little finger to the thumb, `tip` is where the
 ## knuckles point. Gives the wrist.
@@ -94,6 +132,9 @@ func pose(side: int, shoulder: Vector3, wrist: Transform3D, curl := 1.0, pole :=
 	_bone("upper_arm" + end, Transform3D(_towards(elbow - from, hand.x).scaled_local(Vector3(1, stretch, 1)), from))
 	_bone("forearm" + end, Transform3D(_towards(wrist.origin - elbow, hand.x), elbow))
 	_bone("hand" + end, Transform3D(hand, wrist.origin))
+	if _shoulders:
+		var down := _towards(elbow - from, hand.x)
+		_shoulders[side].transform = Transform3D(down.scaled_local(Vector3(1.0, 1.5, 1.0)), from + down.y * 0.02)
 	var sleeve := _towards(wrist.origin - elbow, hand.x)
 	_wrists[side].transform = Transform3D(sleeve, wrist.origin - sleeve.y * 0.0275)
 	for finger in FINGERS:

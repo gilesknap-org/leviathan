@@ -66,5 +66,5 @@ def rails(L):
     for off in (-0.45, 0.45):
         m.tube(M("brass"), pts + (0, 0.9, off), 0.07, 6)
     for i in range(0, 60, 2):
-        rod(m, "white", pts[i] + (0, 0.9, -0.5), pts[i] + (0, 0.9, 0.5), 0.04, 6); rod(m, "white", pts[i] + (0, 0.9, 0), pts[i] + (0, 3.0, 0), 0.03, 6)
+        rod(m, "white", pts[i] + (0, 0.9, -0.5), pts[i] + (0, 0.9, 0.5), 0.04, 6); rod(m, "white", pts[i] + (0, 0.9, 0), (pts[i] - (0, 0, CZ)) / 0.938 + (0, 0, CZ), 0.11, 8)
     L.mesh(m, solid=False, name="air__sun_rail")
