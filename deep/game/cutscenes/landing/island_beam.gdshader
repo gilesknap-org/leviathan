@@ -6,6 +6,7 @@ render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabl
 uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
 uniform float long = 760.0;
 uniform float way = 1.0;
+uniform float whole = 0.0;                  // 0: only the glow about the lamp, the rain between hides the rest; 1: all of it
 varying vec2 k;
 varying float fade;
 varying vec3 at;
@@ -19,6 +20,7 @@ void vertex() {
 	// How much lit rain lies along the line of sight: more when it is seen from one end
 	float through = min(1.0 / max(edge_on, 0.16), 4.5);
 	fade = through * exp(-s * 0.0052) * (3.0 / (3.0 + s * 0.030)) * exp(-d * rain_far * 0.45) * smoothstep(0.0, 18.0, d);
+	fade *= mix(exp(-s / 14.0) * 0.30, 1.0, whole);
 	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(p, 1.0);
 }
 void fragment() {

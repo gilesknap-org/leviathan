@@ -3,9 +3,9 @@ extends Node
 const BEATS := {outside = 0.0, cabin = 0.0, file = 18.5, island = 36.0, approach = 51.0, cable = 56.5, strike = 59.2, black = 59.5}
 
 func _course(t: float) -> Vector4:
-	if t > 50.9:
+	if t >= 51.0:
 		return Vector4(-9.3, 0, 119.0, 0.0)
-	return Vector4(40.0, 0, 430.0 - 4.2 * t, deg_to_rad(-5.0) * smoothstep(20.0, 34.0, t) * (1.0 - smoothstep(43.5, 47.0, t)))
+	return Vector4(40.0, 0, 430.0 - 4.2 * t, deg_to_rad(-5.0 * smoothstep(20.0, 34.0, t) + 9.0 * smoothstep(43.5, 49.0, t)))
 
 func film() -> void:
 	var opt := {out = "/tmp", at = "2", view = "seat", fov = "60", bench = "", tier = "2"}

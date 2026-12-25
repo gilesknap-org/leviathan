@@ -34,7 +34,9 @@ void fragment() {
 	const float e = 0.012;
 	float h = running(p);
 	vec2 lean = vec2(running(p + vec2(e, 0.0)) - h, running(p + vec2(0.0, e)) - h) / e;
-	float lace = texture(foam_map, vec2(p.x * 0.8, p.y * 0.42 + clock * 0.55)).r;
+	// Down what stands, aft over what lies
+	vec2 drains = abs(out_of.y) > 0.6 ? vec2(boat.x * 0.9, boat.z * 0.5 - clock * 0.4) : vec2(p.x * 1.5, p.y * 0.55 + clock * 0.75);
+	float lace = texture(foam_map, drains).r * 0.6 + texture(foam_map, drains * 2.1 + 0.3).r * 0.4;
 	float film = smoothstep(0.42 - slosh * 0.2, 0.62 - slosh * 0.2, h);
 	film *= 1.0 - 0.8 * smoothstep(0.5, 0.9, abs(out_of.y));   // it runs on what stands up, and lies still on the rail
 	float white = smoothstep(1.12 - slosh * 0.50, 1.42 - slosh * 0.42, lace * 0.7 + h * 0.75) * step(0.02, slosh) * max(inside, smoothstep(0.7, 0.9, out_of.y));
@@ -48,9 +50,12 @@ void fragment() {
 	vec3 above = sky_glow(vec3(0.0, 1.0, 0.0));
 	// The sky low down is the brightest thing there is, and a film of water that leans a little finds it
 	float sheen = film * smoothstep(-0.05, 0.55, wn.y + lean.y * 0.05);
-	vec3 col = sky_glow(r) * f * 0.6 + above * (sheen * 0.16 + 0.05 * weld + 0.07 * strake) * max(inside, 0.15);
+	vec3 col = sky_glow(r) * f * 0.6 + above * (sheen * 0.42 + 0.10 * weld + 0.16 * strake) * max(inside, 0.15);
+	// The rail and the deck lie open to the sky
+	float open = smoothstep(0.55, 0.95, out_of.y) * step(boat.z, -3.0);
+	col += above * open * (0.30 + 0.55 * smoothstep(0.35, 0.65, texture(noise, boat.xz * 0.8 + clock * 0.02).x));
 	col += LANTERN * in_beam((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz) * sheen * 0.10 * inside;
-	col += above * vec3(0.75, 0.82, 0.84) * white * 0.7;
+	col += above * vec3(0.75, 0.82, 0.84) * white * 0.6;
 	ALBEDO = mix(paint * vec3(0.135, 0.155, 0.165) * mix(1.0, 0.80 + 0.35 * plate, inside) * (1.0 - 0.45 * weld), vec3(0.20, 0.23, 0.24), white);
 	ROUGHNESS = mix(mix(0.45, mix(0.34, 0.20, inside), film), 0.7, white);
 	METALLIC = orm.b * 0.5; SPECULAR = 0.5; AO = orm.r;
