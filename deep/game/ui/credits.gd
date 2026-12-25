@@ -3,10 +3,10 @@ extends Screen
 const PAGES: Array[Array] = [
 	["", "Made at a kitchen table, for two people who like the dark."],
 	["VOICES", "Synthetic voices by ElevenLabs, from an original script"],
-	["SURFACES", "Poly Haven and ambientCG, given to everyone under CC0"],
+	["SURFACES", "Textures by Poly Haven and ambientCG, CC0"],
 	["LETTERS", "Aileron by Sora Sagano, CC0"],
 	["ENGINE", "Godot, by its contributors, under the MIT licence"],
-	["", "Everything else was made for this game."],
+	["", "Thanks to everyone who shared their work."],
 	["", "Nine seconds is about right."],
 ]
 
