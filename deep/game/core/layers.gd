@@ -8,6 +8,8 @@ const HITBOX := 8
 const INTERACT := 16
 const TRIGGER := 32
 const DEBRIS := 64
+## Something asleep on the floor: in nobody's way, but not out of harm's.
+const SLEEPER := 128
 
 const SHOOTABLE := WORLD | HITBOX
-const BODIES := PLAYER | ENEMY
+const BODIES := PLAYER | ENEMY | SLEEPER

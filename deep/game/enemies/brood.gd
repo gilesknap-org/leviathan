@@ -32,6 +32,7 @@ var _sacs: Array[StringName] = [&"sac_1", &"sac_2", &"sac_3", &"sac_4"]
 var _lay := 5.0
 var _perch_index := 0
 var _moving := false
+var _haul: Tween
 var _away := 0.0
 
 func _configure() -> void:
@@ -179,7 +180,6 @@ func _phase_started() -> void:
 	if perches and _perch_index < perches.get_child_count():
 		var to: Node3D = perches.get_child(_perch_index)
 		_perch_index += 1
-		_change = 3.4
 		_climb(to)
 		_change = _rest
 
@@ -195,6 +195,9 @@ func _nearer_perch() -> Node3D:
 	return best
 
 func _climb(to: Node3D) -> void:
+	# One begun before this ends where she is now.
+	if _haul:
+		_haul.kill()
 	_moving = true
 	var from := global_transform
 	var goal := to.global_transform.orthonormalized()
@@ -212,20 +215,31 @@ func _climb(to: Node3D) -> void:
 	var look := (senses.last_known - goal.origin).slide(goal.basis.y)
 	if look.length() > 0.5:
 		goal.basis = Basis.looking_at(look.normalized(), goal.basis.y)
-	var tween := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_haul = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	var left := [hauls]
-	tween.tween_method(func(t: float) -> void:
+	_haul.tween_method(func(t: float) -> void:
 		global_transform = from.interpolate_with(goal, t)
 		if round_:
 			global_position = _round(from.origin, goal.origin, t)
 		if left[0] > 0 and model.player.current_animation == &"climb" and model.player.current_animation_position >= HAUL_END:
 			left[0] -= 1
 			model.player.seek(model.player.current_animation_position - HAUL), 0.0, 1.0, 3.0 + hauls * HAUL).set_trans(Tween.TRANS_CUBIC)
-	await tween.finished
+	_haul.tween_callback(func() -> void:
+		_moving = false
+		if model.has_clip(&"climb"):
+			model.release()
+		Fx.shake(0.8, global_position, 40.0))
+
+## Killed on the way from one perch to another she lets go: down she comes, the right way up.
+func _dying(hit: Hit) -> void:
+	super(hit)
+	if not _moving:
+		return
+	_haul.kill()
 	_moving = false
-	if model.has_clip(&"climb"):
-		model.release()
-	Fx.shake(0.8, global_position, 40.0)
+	var ahead := forward() * Vector3(1, 0, 1)
+	var upright := Quaternion(Basis.looking_at(ahead.normalized() if ahead.length() > 0.1 else Vector3.FORWARD))
+	create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).tween_property(self, "quaternion", upright, 0.5).set_trans(Tween.TRANS_SINE)
 
 ## Perches may stand in a ring about the node that holds them. What is in the middle is not to be climbed through.
 func _goes_round(a: Vector3, b: Vector3) -> bool:

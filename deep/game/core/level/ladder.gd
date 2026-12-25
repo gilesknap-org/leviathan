@@ -19,6 +19,7 @@ func _enter_tree() -> void:
 	super()
 
 func _ready() -> void:
+	add_to_group(&"ladder")
 	if not rungs or not find_children("*", "MeshInstance3D", true, false).is_empty():
 		return
 	var steel := Build.paint("6a6f72", 0.85, 0.45)
@@ -36,3 +37,7 @@ func _entered(player: Player) -> void:
 func _left(player: Player) -> void:
 	if player.motor.ladder == self:
 		player.motor.ladder = null
+		# Off one and still on the next above it.
+		for other: Ladder in get_tree().get_nodes_in_group(&"ladder"):
+			if other != self and other.has_player():
+				player.motor.ladder = other

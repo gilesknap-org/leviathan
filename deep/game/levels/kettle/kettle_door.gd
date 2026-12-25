@@ -13,6 +13,7 @@ func _ready() -> void:
 	slide = Vector3.ZERO
 	swing = 105.0
 	open_time = 1.1
+	lets_hunters = false
 	super()
 
 func _build() -> Node3D:
