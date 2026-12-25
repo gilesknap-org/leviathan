@@ -41,9 +41,10 @@ variant("notice_geothermal", "props", "Typed survey notice: the walls are warm, 
         lambda a: paper(a.part(), .3, .4, "own_notice_geothermal", 3), **ON_WALL)
 
 
-def plate(a, name, w, h):
+def plate(a, name, w, h, post=False):
+    """post: it stands on one, and is seen from behind."""
     p = a.part()
-    p.box((0, .008, 0), (w, .016, h), STEEL, .004, skip="y")
+    p.box((0, .008, 0), (w, .016, h), STEEL, .004, skip="" if post else "y")
     # pillowed enamel face
     n = 3
     vs, uv, fs = [], [], []
@@ -68,7 +69,7 @@ for k, (w, h, t) in {
     "days": (.96, .72, "THIS STATION HAS WORKED 000 DAYS WITHOUT AN INCIDENT."),
     "station_nine": (2.4, .6, "STATION NINE, A HALDEN DEEP COMMUNITY. For the entrance."),
 }.items():
-    variant(f"sign_{k}", "props", t, lambda a, k=k, w=w, h=h: plate(a, k, w, h), **ON_WALL)
+    variant(f"sign_{k}", "props", t, lambda a, k=k, w=w, h=h: plate(a, k, w, h, k == "no_flame"), **ON_WALL)
 for k in ("dormitories", "workshop", "service_tunnel", "shaft", "pump_hall", "infirmary"):
     variant(f"sign_way_{k}", "props", f"Wayfinding plate: {k.replace('_', ' ').upper()}. Butt a sign_arrow against either end (centres 0.98 m apart).",
             lambda a, k=k: plate(a, f"way_{k}", 1.6, .35), **{**ON_WALL, "sockets": "sign_arrow at x = +-0.98"})

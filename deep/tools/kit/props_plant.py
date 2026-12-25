@@ -33,7 +33,7 @@ def motor(p, c, r, L, mat, fins=20, axis=(1, 0, 0)):
     c, m = V(*c), frame(axis)
     p.lathe([(r * .93, -L / 2), (r * .93, L / 2)], mat, c, axis, 20)
     for s in (-1, 1):
-        p.lathe([(0, .1), (r * .55, .1), (r * .9, .05), (r * 1.02, 0), (r * 1.02, -.07), (r * .93, -.08)], mat, c + m @ V(0, 0, s * L / 2), V(*axis) * s, 20, worn=(2, 3))
+        p.lathe([(r * .93, -.08), (r * 1.02, -.07), (r * 1.02, 0), (r * .9, .05), (r * .55, .1), (0, .1)], mat, c + m @ V(0, 0, s * L / 2), V(*axis) * s, 20, worn=(1, 2))
     for i in range(fins):
         a = math.tau * i / fins
         d = m @ V(math.cos(a), math.sin(a), 0)
