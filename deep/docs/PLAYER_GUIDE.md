@@ -38,7 +38,7 @@ Change most keys and buttons in **Settings > Buttons**. Look and Pause are fixed
 | Pause                   | Esc                    | Menu                             |
 | Skip a scene            | Hold E                 | Hold X                           |
 
-To climb a ledge, move towards it and hold Jump. Release the key or button to choose a weapon on the wheel.
+To climb a ledge, move towards it and hold Jump. On the weapon wheel, release Z or Y to take your pick.
 You start with almost nothing. Some buttons only work once you find the right tool.
 
 **Prefer the left trigger to aim?** Choose **Settings > Buttons > Controller layout > Modern**. Then hold the left

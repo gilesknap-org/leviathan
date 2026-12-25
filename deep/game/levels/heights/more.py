@@ -3,6 +3,7 @@ import math
 
 import numpy as np
 import sets
+import sky
 
 from dress import GAY, Spot, bear, castle, cornet, deckchair, pail, parasol, rng, stool, ticket, windbreak
 from front import AX0, AX1, AZ0, DECK, TX1
@@ -17,9 +18,18 @@ def post_sign(B, key, x, z, yaw, y=0.0, h=1.3, back="white", scale=1.0):
     a = B.near(x, z); r = euler(y=yaw); sign(a, key, (x, y + h, z), yaw=yaw + 180, back=back, scale=scale); q = r @ np.array([0, 0, -0.06]); rod(a, "white", (x + q[0], y - 0.2, z + q[2]), (x + q[0], y + h, z + q[2]), 0.04)
 
 
+def dates(B):
+    """Four repairs, four boards, one behind another up the crack. The curve is the one in painted_sky.gdshader."""
+    for key, run in (("fill1", -0.728), ("fill2", -0.688), ("fill3", -0.648), ("fill4", -0.608)):
+        t = (run + 1.15) / 1.9; y = 1.2 + 27.0 * t * t * (3 - 2 * t)
+        p = min((sky.dome(a, y) for a in np.linspace(math.pi, 1.5 * math.pi, 900)), key=lambda q: abs(math.atan2(q[0], sky.CZ - q[2]) - (run - 0.05)))
+        f = np.array([-37.0, 0, -20.0]) - (p[0], 0, p[2]); f /= np.linalg.norm(f); sign(B("dates", solid=False), key, tuple(p + f * 0.9 - (0, 0.55, 0)), yaw=math.degrees(math.atan2(-f[0], -f[2])), scale=2.4, back="timber")
+
+
 def boards(L, B):
     """Every sign that hangs on something big, then the small ones on posts."""
     a = B("big_signs", solid=False)
+    dates(B); post_sign(B, "to_village", 19.1, -12.4, 0, y=0.6, h=1.5)
     sign(a, "arcade", (22, DECK + 6.55, AZ0 - 0.27), yaw=0, lit=True, back="gold"); sign(a, "arcade_sub", (22, DECK + 8.62, AZ0 - 0.27), yaw=0, lit=True, back="gold")
     sign(a, "way_out", (59.16, 5.8, 0), yaw=90, scale=1.5); sign(a, "welcome", (66.6, 3.62, 0), yaw=-90, scale=0.5, back="butter", lit=True); sign(a, "tickets", (57.4, 0.55, -2.58), yaw=180, scale=0.9)
     sign(a, "love", (TX1 + 1.75, 7.15, 34.5), yaw=-90, lit=True, back="gold"); sign(a, "helter", (50, 3.35, 11.15), yaw=0, back="red")

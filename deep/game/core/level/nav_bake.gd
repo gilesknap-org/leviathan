@@ -39,5 +39,7 @@ static func bake(region: NavigationRegion3D) -> void:
 	NavigationServer3D.bake_from_source_geometry_data(mesh, source)
 	for node in ignored:
 		node.collision_layer |= Layers.WORLD
-	# Setting it again hands the new polygons to the server.
+	# Setting it again hands the new polygons to the server. Off the main thread, a second bake
+	# soon after the first is sometimes lost.
+	NavigationServer3D.region_set_use_async_iterations(region.get_rid(), false)
 	region.navigation_mesh = mesh

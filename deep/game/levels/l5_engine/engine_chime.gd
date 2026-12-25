@@ -1,11 +1,10 @@
 class_name EngineChime extends Node3D
 # Seven pieces of iron that ring at seven heights, in the order of every instrument of hers, with the same gap where a note is missing. Struck with the spanner or by hand. Each carries its own mark.
-# `spots` places them, x y z for each, in this node's own space; a player stands on its +Z side.
+# The node stands on the floor under them; a player stands on its +Z side.
 
 signal struck(note: StringName)
 
-@export var spots: Array = []
-## brass (Dr Vance's own instrument) or iron (what is left of the collar)
+## brass (the one at the last post) or iron (the one by the wound)
 @export var brass := false
 @export var enabled := true:
 	set(on):
@@ -23,7 +22,7 @@ func _ready() -> void:
 	var body: Material = load("res://world/materials/%s.tres" % ("brass" if brass else "steel_dark"))
 	for i in EngineVoice.NOTES.size():
 		var note := EngineVoice.NOTES[i]
-		var at := Vector3(spots[i * 3], spots[i * 3 + 1], spots[i * 3 + 2]) if spots.size() >= 21 else place_of(note)
+		var at := place_of(note)
 		var bar := EngineLug.new()
 		bar.step = i
 		bar.chime = self
@@ -47,6 +46,7 @@ func _ready() -> void:
 		var m := StandardMaterial3D.new()
 		m.albedo_color = Phrases.color(note).darkened(0.35)
 		m.emission_enabled = true
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
 		m.emission = Phrases.color(note)
 		m.emission_energy_multiplier = 0.1
 		_glow.append(m)
@@ -83,6 +83,19 @@ func answer(note: StringName, volume: float) -> void:
 	for k in 5:
 		t.tween_property(_bars[step], "rotation:z", (0.05 - k * 0.01) * (1.0 if k % 2 else -1.0), 0.07)
 	t.tween_property(_bars[step], "rotation:z", 0.0, 0.1)
+
+## Which iron the player looks at most directly.
+func aimed(player: Player) -> int:
+	var eye := player.view.aim_origin()
+	var ahead := player.view.forward()
+	var best := -1.0
+	var out := -1
+	for i in _bars.size():
+		var facing := ahead.dot((_bars[i].global_position - eye).normalized())
+		if facing > best:
+			best = facing
+			out = i
+	return out
 
 func light(step: int, amount: float) -> void:
 	_light[step] = amount

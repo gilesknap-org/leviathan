@@ -95,7 +95,7 @@ func _result() -> void:
 	var score := roundi(_goal * 100.0)
 	_best = maxi(_best, score)
 	Game.set_flag(&"score_strength", _best)
-	var words := ["Office staff", "Tea trolley", "Promising", "Foreman", "Two foremen"]
+	var words := ["Office staff", "Tea trolley", "Loaded tea trolley", "Foreman", "Two foremen"]
 	if _goal >= 0.97:
 		HeightsParts.play(self, "tower_bell", foot + Vector3.UP * TOWER, 8.0, 1.0, 120.0)
 		Fx.burst(&"sparks_big", _puck.global_position, Vector3.UP, 1.4)

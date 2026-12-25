@@ -30,6 +30,10 @@ var _footing_wait := 0.0
 var _switchyard: Door
 var _lull := 0.0
 var _still := {}
+var _boss: Enemy
+var _boss_at := Vector3.ZERO
+var _boss_held := 0.0
+var _boss_push := 0.0
 var _asleep: Array[StringName] = []
 
 func _enter_tree() -> void:
@@ -108,6 +112,8 @@ func _rouse(fight: EncounterZone, on: bool) -> void:
 			e.add_to_group(&"enemy")
 			e.add_to_group(&"combatant")
 			e.senses.setup(e)
+			if e is Boss:
+				_boss = e
 		else:
 			e.remove_from_group(&"enemy")
 			e.remove_from_group(&"combatant")
@@ -119,8 +125,25 @@ func _look_in() -> void:
 			_asleep.erase(id)
 			_rouse(_fight(id), true)
 
+## He is three times as wide as the paths allow for, and leans on the legs of the gantry when somebody is across it.
+func _free_boss(delta: float) -> void:
+	if not is_instance_valid(_boss) or not _boss.alive or not _boss.is_hunting():
+		return
+	if _boss_push > 0.0:
+		_boss_push -= delta
+		_boss.move_and_collide((_boss.global_position * Vector3(1, 0, 1)).normalized() * 3.0 * delta)
+	elif _boss.global_position.distance_to(_boss_at) > 0.6 or _boss.global_position.distance_to(player.global_position) < 5.0:
+		_boss_at = _boss.global_position
+		_boss_held = 0.0
+	elif _boss.state != Enemy.State.STAGGER:
+		_boss_held += delta
+	if _boss_held > 3.0:
+		_boss_held = 0.0
+		_boss_push = 0.6
+
 func _physics_process(delta: float) -> void:
 	_mind_the_edge(delta)
+	_free_boss(delta)
 	if lift.moving and lift.stop == 1 and lift.position.y > -3.0 and player.global_position.y > -1.0 and not lift.carries(player):
 		lift.recall()
 	for i in _bits.size():
@@ -281,7 +304,7 @@ func _on_arrived(stop: int) -> void:
 	elif stop == 1:
 		Game.set_objective("Find a way further down")
 		# Kept now: the fight starts within a few steps
-		($Play/CheckFloor as Checkpoint).activate()
+		_keep($Play/CheckFloor)
 		Story.direct(&"d2_boss")
 
 func _leave() -> void:
@@ -331,8 +354,13 @@ func _pump_scene() -> void:
 		fx.since = fx.interval - Story.voice_length(id, said[0].text) - 1.9)
 	await Story.cutscene(&"cs_pump_four")
 	fx.beating = true
-	if player.alive and not Game.in_combat():
-		($Play/CheckPump as Checkpoint).activate()
+	if not Game.in_combat():
+		_keep($Play/CheckPump)
+
+## Leaving the level cuts a scene short, and what waited for its end then runs: a load must not save.
+func _keep(checkpoint: Checkpoint) -> void:
+	if player.alive and not Game._busy:
+		checkpoint.activate()
 
 func _tank() -> void:
 	if Game.flag(&"l2_tank_seen") or _show:

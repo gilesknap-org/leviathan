@@ -119,7 +119,7 @@ def hub(P):
     L.node("ObjectiveMarker", (0, 2, -30), name="GateMarker", active=False, when_flag="l4_gate", until_flag="l4_bore")
     # Way home from the canal and from the nursery: healed valves
     L.node("FeverValve", (25.0, -0.2, -31.0), math.degrees(math.atan2(4.5, -11)), name="CanalHome", radius=2.9, flag="l4_canal", sick=True)
-    L.node("FeverValve", (-28.2, 14.2, 20.0), 105, name="SlideHome", radius=2.5, flag="l4_garden", sick=True)
+    L.node("FeverValve", (-28.2, 12.4, 20.0), 105, name="SlideHome", radius=2.5, flag="l4_garden", sick=True)
     for i, (r, a, y, k, n) in enumerate(((24, 48, 0, "rivets", 12), (25, 262, 0, "shells", 4), (28, 345, 9.5, "injector", 1), (29, 285, 9.5, "rivets", 10), (28.5, 86, 9.5, "shells", 4), (25.5, 198, 0, "flare", 2), (11, 84, 0.0, "rivets", 8))):
         x, y, z = ring(r, a, y); L.pickup(k, x, y + 0.05, z, n, name=f"Hall{i}", reach=False)
     x, y, z = ring(31, 128, 11.2); L.secret("WindShelf", (x - 3, y, z - 3), (x + 3, y + 3, z + 3), "Carried", reach=False); L.pickup("amber", x, y + 0.05, z, 3, name="WindShelfAmber", reach=False)

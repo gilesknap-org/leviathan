@@ -269,6 +269,18 @@ func _wound() -> void:
 	t0 = clock
 	while words.at < 0 and clock < t0 + 30.0:
 		await _tick()
+	player.global_position = chime.to_global(Vector3(0.0, 0.1, 1.5))
+	var rung: Array[StringName] = []
+	chime.struck.connect(func(note: StringName) -> void: rung.append(note))
+	await _wait(0.5)
+	for note: StringName in EngineVoice.NOTES + ([&"D"] as Array[StringName]):
+		_face((chime.get_node("Lug%d" % EngineVoice.NOTES.find(note)) as Node3D).global_position)
+		await _wait(0.2)
+		Input.action_press(&"interact")
+		await _wait(0.1)
+		Input.action_release(&"interact")
+		await _wait(0.3)
+	at("  rang by hand, from where one stands: %s" % [rung])
 	for k in 4:
 		if words.at < 0:
 			break
