@@ -12,6 +12,7 @@ uniform sampler2D rock : source_color, filter_linear_mipmap_anisotropic, repeat_
 uniform sampler2D rock_nrh : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
 uniform float windows = 0.0;
+uniform float known = 1.0;
 varying vec3 world;
 varying vec3 up_normal;
 void vertex() { world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; up_normal = normalize(mat3(MODEL_MATRIX) * (NORMAL / max(vec3(dot(MODEL_MATRIX[0].xyz, MODEL_MATRIX[0].xyz), dot(MODEL_MATRIX[1].xyz, MODEL_MATRIX[1].xyz), dot(MODEL_MATRIX[2].xyz, MODEL_MATRIX[2].xyz)), vec3(1e-6)))); }
@@ -39,12 +40,13 @@ void fragment() {
 	float lit = max(dot(n, l), 0.0);
 	float shine = pow(max(dot(n, normalize(l + v)), 0.0), 26.0) * (0.25 + 1.3 * smoothstep(0.45, 0.75, run));
 	vec3 above = sky_glow(vec3(0.0, 1.0, 0.0)) * (0.5 + 0.5 * n.y);
-	vec3 col = base * (above * 1.1 + BOLT * flash * (lit * 1.15 + 0.07)) + BOLT * flash * shine * 0.42;
+	vec3 col = base * (above * 1.1 + BOLT * flash * (lit * 1.25 + 0.05)) + BOLT * flash * shine * 0.42;
 	if (painted && !far_mass) col += texture(emit_map, UV).rgb * windows;
 	col = far_rain(col, CAMERA_POSITION_WORLD, world);
+	col = mix(sky_glow(normalize(world - CAMERA_POSITION_WORLD)), col, known);
 	// The hill has no top that can be seen
 	if (far_mass) {
-		float lid = smoothstep(62.0, 165.0, p.y + (texture(noise, p.xz * 0.0021 + clock * 0.0015).y - 0.5) * 95.0);
+		float lid = smoothstep(105.0, 270.0, p.y + (texture(noise, p.xz * 0.0021 + clock * 0.0015).y - 0.5) * 120.0);
 		vec3 d = normalize(world - CAMERA_POSITION_WORLD);
 		col = mix(col, sky_glow(d) * 0.95 + BOLT * flash * 0.05, lid);
 		ALPHA = 1.0 - smoothstep(0.55, 1.0, lid);

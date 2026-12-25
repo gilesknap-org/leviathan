@@ -14,6 +14,8 @@ const REACH := 420.0
 ## [node, material, power, when it is first made out, seconds to come up, height of its place]
 var _lamps: Array[Array] = []
 var _paint: Array[ShaderMaterial] = []
+var _land: Array[MeshInstance3D] = []
+var _yards: Array[OmniLight3D] = []
 var _beacon: Node3D
 var _spot := SpotLight3D.new()
 var _sea: LandingSea
@@ -38,11 +40,12 @@ func build(scene: Node3D, beats: Dictionary) -> void:
 			m.set_shader_parameter(&"emit_map", was.emission_texture)
 			_paint.append(m)
 		part.material_override = m
+		_land.append(part)
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		part.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	# The rest of the hill: the same beds of rock, turned about and three times the size, its head in the cloud
 	var ground := land.find_child("island_ground", true, false) as MeshInstance3D
-	for spec: Array in [[Vector3(-150, -26, -235), 76.0, Vector3(3.1, 2.5, 3.3)], [Vector3(265, -30, -215), 248.0, Vector3(2.4, 2.05, 2.7)]]:
+	for spec: Array in [[Vector3(10, -46, -265), 84.0, Vector3(2.5, 4.4, 3.2)], [Vector3(-420, -30, -330), 262.0, Vector3(2.6, 2.6, 2.7)], [Vector3(430, -30, -300), 250.0, Vector3(2.4, 2.3, 2.7)]]:
 		var hill := MeshInstance3D.new()
 		hill.mesh = ground.mesh
 		var m := _rock()
@@ -51,6 +54,7 @@ func build(scene: Node3D, beats: Dictionary) -> void:
 		hill.material_override = m
 		hill.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(hill)
+		_land.append(hill)
 		hill.position = spec[0]
 		hill.basis = Basis(Vector3.UP, deg_to_rad(spec[1])) * Basis.from_scale(spec[2])
 	_light_up(land)
@@ -102,6 +106,7 @@ func _light_up(land: Node3D) -> void:
 		yard.omni_range = 30.0
 		yard.light_volumetric_fog_energy = 0.0
 		add_child(yard)
+		_yards.append(yard)
 		yard.position = place.call(name_)
 
 func _make_beam(land: Node3D) -> void:
@@ -168,10 +173,17 @@ func at(t: float, eye: Vector3) -> void:
 		(l[1] as ShaderMaterial).set_shader_parameter(&"power", l[2] * up)
 		(l[0] as Node3D).visible = up > 0.0 or t < 0.3
 		if up > 0.0:
-			glow.append([(l[0] as Node3D).position, 150.0, l[5] * up * l[2] * 2.2])
+			glow.append([(l[0] as Node3D).position, 150.0, l[5] * up * l[2] * (0.25 + 5.0 * looks if l[3] < 0.0 else 1.0)])
 	if _sea:
 		_sea.reflect(glow)
-	var window := maxf(smoothstep(_island, _island + 0.2, t) * 0.9, 0.0) + smoothstep(_approach, _approach + 3.0, t) * 0.9
+	var window := smoothstep(_island, _island + 0.2, t) * 0.35 + smoothstep(_approach, _approach + 3.0, t) * 0.55 
 	for m in _paint:
 		m.set_shader_parameter(&"windows", window)
 	_lit.visible = t > _approach - 1.0 or t < 0.3
+	for yard in _yards:
+		yard.visible = _lit.visible
+	# Before the flash there is nothing there at all but one lamp and a beam. The first moments are for the shaders.
+	var known := 1.0 if t >= _island else 0.0
+	StormAir.tell(&"known", known)
+	for part in _land:
+		part.visible = known > 0.0 or t < 0.3

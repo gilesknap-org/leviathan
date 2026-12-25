@@ -10,6 +10,7 @@ uniform sampler2D foam_map : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D hull : filter_linear, repeat_disable;
 uniform sampler2D shore : filter_linear, repeat_enable;
 uniform float way = 4.0;                    // the boat's speed
+uniform float known = 1.0;                  // 0 until the island has been seen: nothing gives it away
 uniform vec4 lamps[8];                      // place in the scene, reach
 uniform vec3 lamp_color[8];
 varying vec3 at;                            // scene space, before the swell moved it
@@ -62,7 +63,7 @@ void fragment() {
 	vec2 slope = s.yz + (c1.xy * 0.105 + c2.xy * 0.085) * gust * mix(0.55, 1.0, open_sea) + (r1.xy * 0.050 + r2.xy * 0.045) * small * gust;
 
 	// Foam. Whole crests break, not all of them, and leave lace that the wave draws out behind it
-	float high = s.x / 2.4 + c1.z * 0.05 + c2.z * 0.07;
+	float high = s.x / 3.1 + c1.z * 0.05 + c2.z * 0.07;
 	vec2 drift = p + slope * 1.5;
 	float patches = texture(foam_map, p / 140.0 + 0.37).b;
 	float lace = texture(foam_map, drift / 7.5).r;
@@ -70,7 +71,7 @@ void fragment() {
 	float streak = texture(foam_map, vec2(drift.y / 34.0 - clock * 0.012, drift.x / 11.0)).g;
 	float streak2 = texture(foam_map, vec2(drift.y / 90.0, drift.x / 31.0 + 0.4)).g;
 	float back = smoothstep(0.10, -0.12, s.z);          // the side the wave has already left
-	float crest = smoothstep(0.52, 1.05, high + (patches - 0.45) * 1.5) * open_sea;
+	float crest = smoothstep(0.62, 1.10, high + (patches - 0.45) * 1.7) * open_sea;
 	float web = lace * 0.62 + lace2 * 0.5;
 	float white = smoothstep(1.02 - crest * 1.02, 1.28 - crest * 0.80, web) * smoothstep(0.02, 0.35, crest);
 	float trail = smoothstep(0.30, 0.95, high + 0.35 + (patches - 0.5) * 1.3) * mix(0.35, 1.0, back) * open_sea;
@@ -88,7 +89,7 @@ void fragment() {
 	// Against the cliffs it goes white and falls back
 	float land = length(p) - texture(shore, vec2(atan(p.x, p.y) / TAU, 0.5)).r * 200.0;
 	float surf = smoothstep(16.0, 0.0, land - 3.0 - 5.0 * sin(clock * 0.8 + patches * 9.0));
-	white = max(white, surf * smoothstep(0.35, 0.8, web + surf * 0.35));
+	white = max(white, known * surf * smoothstep(0.35, 0.8, web + surf * 0.35));
 	float thick = white * (0.65 + 0.35 * lace);
 
 	// Far water shows its slopes as roughness
@@ -107,8 +108,8 @@ void fragment() {
 	float lit_by_beam = in_beam(world + vec3(0.0, 2.0, 0.0));
 	float lit_by_search = in_search(world);
 	vec3 glare = LANTERN * (lit_by_beam * 0.10 + lit_by_search * 0.9);
-	vec3 water = body * (1.0 - fresnel) + sky_glow(r) * fresnel + glare * vec3(0.02, 0.05, 0.05);
-	vec3 froth = vec3(0.70, 0.78, 0.80) * (above * 1.35 + BOLT * flash * 0.10 * max(dot(n, normalize(flash_dir + vec3(0.0, 0.8, 0.0))), 0.0) + glare);
+	vec3 water = body * (1.0 - fresnel) + sky_glow(r) * fresnel + glare * vec3(0.010, 0.017, 0.016);
+	vec3 froth = vec3(0.70, 0.78, 0.80) * (above * 2.3 + BOLT * flash * 0.13 * max(dot(n, normalize(flash_dir + vec3(0.0, 0.8, 0.0))), 0.0) + glare);
 
 	// Lamps ashore, broken up on the water
 	vec3 spark = vec3(0.0);
@@ -118,7 +119,7 @@ void fragment() {
 		vec3 to = lamps[i].xyz + origin - world; float far = length(to); to /= far;
 		vec3 half_way = normalize(to + v); float c = max(dot(n, half_way), 0.0);
 		float a2 = rough * rough, dd = c * c * (a2 - 1.0) + 1.0;
-		spark += lamp_color[i] * a2 / (dd * dd) * 0.08 * (0.05 + 0.95 * pow(1.0 - max(dot(half_way, v), 0.0), 5.0)) / (1.0 + far * far / (lamps[i].w * lamps[i].w));
+		spark += lamp_color[i] * a2 / (dd * dd) * 0.030 * (0.05 + 0.95 * pow(1.0 - max(dot(half_way, v), 0.0), 5.0)) / (1.0 + far * far / (lamps[i].w * lamps[i].w));
 	}
 	vec3 col = mix(water + spark, froth, clamp(thick, 0.0, 1.0));
 	col = far_rain(col, CAMERA_POSITION_WORLD, world);
