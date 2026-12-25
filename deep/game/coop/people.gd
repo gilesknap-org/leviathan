@@ -78,6 +78,8 @@ func arrive(level: Level) -> void:
 	partner.name = "Partner"
 	partner.position = level.player.position
 	level.add_child(partner)
+	# A menu opened while alone had stopped the world. It goes on for the one who has come.
+	get_tree().paused = false
 	heard_at = Coop.link.clock()
 	if Coop.host:
 		if _new_here and not Game.level_states.has("coop"):
