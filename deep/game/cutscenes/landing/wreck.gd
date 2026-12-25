@@ -50,18 +50,18 @@ func _cable(t: float) -> void:
 		return
 	var bow := to_local(_helm.boat.to_global(BOW))
 	var end := POST
-	var lash := smoothstep(0.0, 0.47, t)
+	var lash := smoothstep(0.0, 0.39, t)
 	var sag := 0.83 * (1.0 - smoothstep(-4.2, -0.45, t))
 	if t >= 0.0:
 		end = POST.lerp(bow + Vector3(-3.35, -0.55, 2.25), lash)
-		end.y += sin(lash * PI) * 1.9 - 8.0 * pow(maxf(t - 0.35, 0.0), 2.0)
+		end.y += sin(lash * PI) * 2.05 - 8.0 * pow(maxf(t - 0.27, 0.0), 2.0)
 		sag = 0.62 * lash
 	var a := bow
 	for i in LINKS:
 		var u := float(i + 1) / LINKS
 		var b := bow.lerp(end, u)
 		b.y -= 4.0 * sag * u * (1.0 - u)
-		b.y += sin(PI * u) * sin(12.0 * u + 17.0 * t) * 0.45 * sin(PI * lash)
+		b.y += sin(PI * u) * 0.64 * sin(PI * lash)
 		var axis := b - a
 		var basis := Basis(Quaternion(Vector3.UP, axis.normalized()))
 		basis.y *= axis.length() + 0.012
@@ -148,19 +148,19 @@ func _release(side: int, t: float, hit: float) -> void:
 	var brace := smoothstep(-0.025, 0.26, hit)
 	var pull := smoothstep(0.58, 1.5, t)
 	var wrist := Vector3(0.55 + x * (0.26 + 0.065 * pull), 2.86 - 0.15 * pull, -2.34 + 0.055 * pull)
-	var reach := Vector3(0.81, 2.99, -2.49) if side else Vector3(0.055, 2.39, -2.61)
+	var reach := Vector3(0.81, 2.99, -2.49) if side else Vector3(0.068, 2.476, -2.67)
 	var tip := Vector3(-0.18 * x, 0.91, -0.37).normalized()
 	var out := Vector3.BACK
 	if side:
 		tip = tip.slerp(Vector3(-0.32, 0.93, -0.18).normalized(), brace)
 	else:
-		tip = tip.slerp(Vector3(-0.24, 0.0, -0.97).normalized(), brace)
+		tip = tip.slerp(Vector3(0.1, 0.02, -0.995).normalized(), brace)
 		out = out.slerp(Vector3.UP, brace)
 	var across := tip.cross(out).normalized()
 	var target := Transform3D(Basis(across, tip, across.cross(tip)), wrist.lerp(reach, brace))
 	_helm.hand_at[side] = grip.interpolate_with(target, free)
 	_helm.grip[side] = 1.0 - free
-	_helm.curl[side] = lerpf(1.0, 0.10 + 0.23 * pull * (1.0 - brace), free)
+	_helm.curl[side] = lerpf(1.0, lerpf(0.10 + 0.23 * pull, 0.06 if side else -0.105, brace), free)
 
 func darkness(t: float) -> float:
 	return smoothstep(BLACK - 0.095, BLACK, t)
