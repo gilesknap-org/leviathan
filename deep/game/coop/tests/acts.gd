@@ -447,6 +447,8 @@ func both_down() -> void:
 	var was: int = Coop.tale.epoch
 	if host:
 		check(Game.checkpoint_id == "Checkpoint", "the checkpoint on the way was reached")
+	# Whoever was helped up in the act before cannot be hurt for a moment.
+	await until(func() -> bool: return me._shield <= 0.0)
 	await meet("ready")
 	Coop.people.hurting = true
 	me.take_hit(Hit.make(60.0, &"melee", null, me.aim_point(), Vector3.BACK))
