@@ -83,18 +83,24 @@ void fragment() {
 	float grass = smoothstep(156.0, 160.0, wpos.y) * smoothstep(0.55, 0.85, n.y + (mid.y - 0.5) * 0.5);
 	vec3 albedo = vec3(0.1), wn = n; vec2 rh = vec2(0.8, 0.5);
 	// From here on the skin covers the stone altogether, so nobody needs to look the stone up
-	bool bare = flesh < 0.80;
+	bool bare = flesh < 0.72;
 	float foot = 0.0, worn = 0.0, silt = 0.0, bed = 0.0;
+	// Under the open sky at the end of the way out
+	float outside = smoothstep(152.0, 158.0, wpos.y);
 	if (bare && ground > 0.02) {
 		// As the world's rock: bedrock showing through, broken stone, fine silt. Feet wear a path.
 		vec4 zone = texture(noise, wpos.xz * 0.031 + 0.37);
 		foot = clamp(UV.y + (mid.y - 0.5) * 0.5, 0.0, 1.0);
 		worn = smoothstep(0.25, 0.75, UV.x + (mid.z - 0.5) * 0.45);
-		silt = smoothstep(0.50, 0.60, zone.y + (mid.x - 0.5) * 0.22 - foot * 0.10) * (1.0 - worn);
+		silt = smoothstep(0.50, 0.60, zone.y + (mid.x - 0.5) * 0.22 - foot * 0.10) * (1.0 - worn) * (1.0 - 0.75 * outside);
 		bed = smoothstep(0.50, 0.60, zone.x + (mid.w - 0.5) * 0.20 - foot * 0.08) * (1.0 - silt);
 	}
 	if (bare && (ground < 0.97 || bed > 0.03)) {
-		albedo = stone_face(pl, n, macro, mid, length(wpos - CAMERA_POSITION_WORLD), relief, wn, rh);
+		// These walls are seen whole from thirty metres off: bent slowly, or the scan's edges line up into a grid
+		Planes bent = pl;
+		vec2 bend = (sample_soft(noise, pl, 0.012, 3.5).zy - 0.5) * 3.0;
+		bent.uv_a += bend; bent.uv_b += bend;
+		albedo = stone_face(bent, n, macro, mid, length(wpos - CAMERA_POSITION_WORLD), relief, wn, rh);
 	}
 	if (bare && ground > 0.02) {
 		vec2 gh;
@@ -112,7 +118,9 @@ void fragment() {
 		float t = clamp(ground * (1.0 - b) * 1.6 + (gh.y - rh.y) * 0.8 - 0.25, 0.0, 1.0) * smoothstep(0.02, 0.2, ground);
 		albedo = mix(albedo, g, t); wn = normalize(mix(wn, gn, t)); rh = mix(rh, gh, t);
 	}
-	albedo *= mix(stone, vec3(1.0), smoothstep(152.0, 158.0, wpos.y));
+	// Broad dark and pale beds, wider than any scan
+	albedo *= mix(0.55, 1.25, smoothstep(0.34, 0.66, macro.z * 0.75 + mid.w * 0.25));
+	albedo *= mix(stone, vec3(0.95, 1.06, 1.05), outside);
 	albedo = mix(albedo, dot(albedo, vec3(0.5)) * mix(vec3(0.72, 0.62, 0.24), vec3(0.36, 0.44, 0.15), smoothstep(0.35, 0.65, macro.w + mid.z * 0.3 - 0.1)), grass * 0.85);
 	float open = min(mask.a / 0.72, 1.0), edge = max(mask.a - 0.72, 0.0) / 0.28;
 	albedo = pow(albedo, vec3(contrast)) * brightness;
