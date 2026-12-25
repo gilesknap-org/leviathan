@@ -178,17 +178,23 @@ func _write(id: String) -> void:
 	needs.sort()
 	var kinds := _kinds()
 	if kinds:
-		var held := Resource.new()
-		held.set_meta(&"paints", kinds)
-		ResourceSaver.save(held, "%s/%s.res" % [opt.write, id])
-		needs.append("res://core/paints/%s.res" % id)
+		var path := "res://core/paints/%s.res" % id
+		var names := kinds.keys().map(func(k: Array) -> String: return str(k))
+		names.sort()
+		# A file saved anew is never the same, so it is left as it is where the kinds are
+		if not ResourceLoader.exists(path) or load(path).get_meta(&"kinds", 0) != names.hash():
+			var held := Resource.new()
+			held.set_meta(&"paints", kinds.values())
+			held.set_meta(&"kinds", names.hash())
+			ResourceSaver.save(held, "%s/%s.res" % [opt.write, id])
+		needs.append(path)
 	var file := FileAccess.open("%s/%s.json" % [opt.write, id], FileAccess.WRITE)
 	file.store_string(JSON.stringify(needs))
 	file.close()
 	print("NEEDS %s: %d files, %d kinds of paint" % [id, needs.size(), kinds.size()])
 
 ## The engine makes a shader for each set of switches a paint has, whatever its colours and pictures.
-func _kinds() -> Array[Material]:
+func _kinds() -> Dictionary:
 	var out := {}
 	var had := {}
 	for node: GeometryInstance3D in get_tree().root.find_children("*", "GeometryInstance3D", true, false):
@@ -224,9 +230,7 @@ func _kinds() -> Array[Material]:
 								key[-1] = false
 					out[key] = plain
 				paint = paint.next_pass
-	var list: Array[Material] = []
-	list.assign(out.values())
-	return list
+	return out
 
 func _path_of(dependency: String) -> String:
 	var bits := dependency.split("::")
