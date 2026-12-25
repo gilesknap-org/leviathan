@@ -69,7 +69,9 @@ func strike(ear: Ear) -> void:
 	ear.ask(&"strike", slot, [note, Coop.clock()])
 	ring(note, player.global_position + Vector3.UP * 1.3, 0.0 if good else -10.0)
 	if player.controlled:
-		player.arsenal.hands.gesture(&"throw", 0.35)
+		if Game.loadout.has_weapon(&"spanner"):
+			player.arsenal.hands.borrow(&"spanner", 0.5)
+			player.arsenal.hands.play_on(&"spanner", &"fire", 0.5)
 		# High is a light quick buzz, low a slow heavy one, so the hands can tell them apart as well.
 		Settings.rumble(0.0 if note == "high" else 0.7, 0.8 if note == "high" else 0.0, 0.18 if note == "high" else 0.4)
 	struck.emit(ear, good)

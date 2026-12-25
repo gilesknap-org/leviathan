@@ -25,6 +25,9 @@ var paired := false
 ## True while this machine carries out what the host said.
 var telling := false
 
+## Story chapters to offer before they are marked `pair` in Game.LEVELS: for tests.
+var trying: Array[StringName] = []
+
 var link := CoopLink.new()
 var world := CoopWorld.new()
 var foes := CoopFoes.new()
@@ -85,6 +88,12 @@ func partner_name() -> String:
 ## The partner is connected and has loaded the level.
 func together() -> bool:
 	return active and link.other != 0 and is_instance_valid(people.partner)
+
+## What two may play: the course made for them, then every story chapter marked safe for two.
+func chapters() -> Array[Dictionary]:
+	var out: Array[Dictionary] = [Game.COURSE]
+	out.append_array(Game.LEVELS.filter(func(l: Dictionary) -> bool: return l.pair or l.id in trying))
+	return out
 
 # ---- things in the level -----------------------------------------------
 

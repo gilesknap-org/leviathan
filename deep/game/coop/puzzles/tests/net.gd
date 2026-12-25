@@ -2,6 +2,7 @@ extends SceneTree
 # Two real processes play the rooms of coop_test together through the game's own co-op session, over a line that can be made
 # slow and lossy. Prints what both sides say.
 #   run.sh headless --script res://coop/puzzles/tests/net.gd -- rooms=1+2 [delay=40] [loss=2]
+#   ... -- acts=res://levels/induction/tests/course.gd rooms=all most=1200     other acts than net_acts.gd
 
 const PairLine := preload("res://coop/tests/pair_line.gd")
 
@@ -11,7 +12,7 @@ func _init() -> void:
 	_run.call_deferred()
 
 func _run() -> void:
-	var o := {rooms = "1", delay = "0", loss = "0", most = "240"}
+	var o := {rooms = "1", delay = "0", loss = "0", most = "240", acts = "res://coop/puzzles/tests/net_acts.gd"}
 	for arg in OS.get_cmdline_user_args():
 		o[arg.get_slice("=", 0)] = arg.get_slice("=", 1)
 	var started := Time.get_ticks_msec()
@@ -24,7 +25,7 @@ func _run() -> void:
 		OS.set_environment("XDG_DATA_HOME", folder.path_join("data_" + who))
 		ids.append(OS.create_process(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"),
 			"--log-file", folder.path_join(who + ".log"), "--script", "res://coop/puzzles/tests/net_side.gd", "--", who,
-			str(port if who == "host" else port + 1), o.rooms, str(int(float(o.delay) * 0.12) + 10)]))
+			str(port if who == "host" else port + 1), o.rooms, str(int(float(o.delay) * 0.12) + 10), o.acts]))
 	while Time.get_ticks_msec() - started < float(o.most) * 1000.0 and ids.any(func(id: int) -> bool: return OS.is_process_running(id)):
 		line.pump()
 		OS.delay_usec(500)

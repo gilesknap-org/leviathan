@@ -109,7 +109,7 @@ func _on_checkpoint() -> void:
 		return
 	if _talks():
 		_saved.rpc_id(Coop.link.other, _swapped(), true)
-	elif Coop.paired and _alone > ALONE:
+	elif Coop.paired and _alone > ALONE and not needs_two():
 		go_alone()
 
 @rpc("authority", "call_remote", "reliable")
@@ -135,9 +135,13 @@ func is_layered() -> bool:
 func layered() -> void:
 	_layered = true
 
+## A level in group `two_only` cannot be played alone at all.
+func needs_two() -> bool:
+	return is_instance_valid(Game.level) and Game.level.is_in_group(&"two_only")
+
 ## Guest: the host has gone. Take the last checkpoint and go on as a solo game would.
 func can_carry_on() -> bool:
-	return not _copy.is_empty()
+	return not _copy.is_empty() and not needs_two()
 
 ## Returns false, with nothing lost, when the save could not be written.
 func carry_on() -> bool:
@@ -188,9 +192,26 @@ func _say_they_left() -> void:
 		await get_tree().process_frame
 	if not _leads() or Coop.link.other:
 		return
+	if needs_two():
+		_wait_for_two()
+		return
 	Game.toast.emit("%s left the game" % Coop.partner_name(), &"")
 	if Coop.paired and _layered:
 		Game.toast.emit("Solo routes open at a checkpoint if %s stays away" % Coop.partner_name(), &"")
+
+## Host, alone in a level for two: say so, and offer to wait or to leave. Not over a death: the retry comes back here.
+func _wait_for_two() -> void:
+	while Game.is_busy():
+		await get_tree().process_frame
+	await get_tree().process_frame
+	var level := Game.level as Level
+	if not _leads() or Coop.link.other or not level or level.finished or not level.player.alive:
+		return
+	if level.hud._open:
+		level.hud._open.queue_free()
+		await get_tree().process_frame
+		await get_tree().process_frame
+	level.hud.open_screen("res://coop/ui/alone_screen.gd")
 
 func _on_entering(_id: StringName) -> void:
 	if not Coop.active:
@@ -246,6 +267,8 @@ func _on_started(level: Level) -> void:
 		_arrived.rpc_id(1, epoch)
 	elif _wants_in == epoch:
 		_welcome()
+	elif not Coop.link.other and needs_two():
+		_wait_for_two()
 	if _alone_now:
 		_alone_now = false
 		while Game.is_busy():

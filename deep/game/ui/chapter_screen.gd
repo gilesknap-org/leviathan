@@ -11,10 +11,11 @@ func _build() -> void:
 	add_child(menu)
 	menu.add_child(heading("Chapters"))
 	menu.add_child(space(40))
-	for i in Game.LEVELS.size():
-		var id := String(Game.LEVELS[i].id)
+	var list := Game.chapters()
+	for i in list.size():
+		var id := String(list[i].id)
 		var open: bool = id in data.reached
-		var row := button("%d    %s" % [i + 1, Game.LEVELS[i].title if open else "—"], _play.bind(StringName(id)), open, 30)
+		var row := button("%d    %s" % [i + 1, list[i].title if open else "—"], _play.bind(StringName(id)), open, 30)
 		row.size_flags_horizontal = SIZE_SHRINK_BEGIN
 		row.custom_minimum_size.x = 520
 		menu.add_child(row)

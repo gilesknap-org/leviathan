@@ -31,7 +31,7 @@ func _spawn(level: CoopTest) -> void:
 func play(args: PackedStringArray) -> void:
 	var hosting := args[0] == "host"
 	CoopTest.spawner = _spawn
-	Game.level_paths = {&"l1_station": LEVEL}
+	Game.level_paths = {&"l1_station": LEVEL, &"induction": LEVEL}
 	if hosting:
 		if Coop.open_game(int(args[1])) != "":
 			print("FAIL host could not open")

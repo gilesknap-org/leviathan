@@ -161,7 +161,7 @@ func _fire() -> void:
 	Sfx.play(&"grapple_fire", player.global_position + Vector3.UP)
 	Sfx.play(&"grapple_hit", target.global_position + (Vector3.UP if target is CharacterBody3D else Vector3.ZERO))
 	if player.controlled:
-		player.arsenal.hands.gesture(&"grapple", 0.4)
+		player.arsenal.hands.gesture(&"grapple")
 		Settings.rumble(0.2, 0.6, 0.1)
 	_press = TAP
 

@@ -19,13 +19,16 @@ signal leaving_for(path: String)
 ## A chapter could not be opened. The menu that asked for it says so.
 signal chapter_failed(text: String)
 
+## `pair`: made safe for two. Until then two players are not offered the chapter.
 const LEVELS: Array[Dictionary] = [
-	{id = &"l1_station", title = "Station Nine", after = "Station Nine"},
-	{id = &"l2_workings", title = "The Workings", after = "The Workings"},
-	{id = &"l3_cisterns", title = "The Cisterns", after = "The Cisterns"},
-	{id = &"l4_fever", title = "The Fever", after = "The Fever"},
-	{id = &"l5_engine", title = "The Engine", after = "The Engine"},
+	{id = &"l1_station", title = "Station Nine", after = "Station Nine", pair = false},
+	{id = &"l2_workings", title = "The Workings", after = "The Workings", pair = false},
+	{id = &"l3_cisterns", title = "The Cisterns", after = "The Cisterns", pair = false},
+	{id = &"l4_fever", title = "The Fever", after = "The Fever", pair = false},
+	{id = &"l5_engine", title = "The Engine", after = "The Engine", pair = false},
 ]
+## For two only, and what the two-player menu starts first.
+const COURSE := {id = &"induction", title = "The Induction", after = "The Induction", pair = true}
 const TITLE_SCENE := "res://ui/title.tscn"
 const UNAVAILABLE := "This chapter is unavailable. Choose another from Chapters."
 const SAVE_FAILED := "Could not save. Check free space and try again."
@@ -150,9 +153,14 @@ func level_path(id: StringName) -> String:
 func has_level(id: StringName) -> bool:
 	return ResourceLoader.exists(level_path(id))
 
+## The chapters of this kind of game, in order.
+func chapters() -> Array[Dictionary]:
+	return Coop.chapters() if Coop.active else LEVELS
+
 func level_index(id: StringName) -> int:
-	for i in LEVELS.size():
-		if LEVELS[i].id == id:
+	var list := chapters()
+	for i in list.size():
+		if list[i].id == id:
 			return i
 	return -1
 
@@ -167,7 +175,7 @@ func new_game(difficulty_: int) -> void:
 	journal = []
 	seconds = 0.0
 	stats = {kills = 0, deaths = 0, shots = 0, hits = 0, damage_taken = 0.0}
-	start_level(LEVELS[0].id)
+	start_level(chapters()[0].id)
 
 ## Enter a level from its beginning with the current loadout.
 func start_level(id: StringName) -> void:
@@ -221,7 +229,8 @@ func retry() -> void:
 ## The chapter after this one, or nothing after the last.
 func next_id() -> StringName:
 	var index := level_index(level_id)
-	return LEVELS[index + 1].id if index >= 0 and index + 1 < LEVELS.size() else &""
+	var list := chapters()
+	return list[index + 1].id if index >= 0 and index + 1 < list.size() else &""
 
 func next_level() -> void:
 	if next_id():

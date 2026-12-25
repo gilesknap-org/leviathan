@@ -1,12 +1,12 @@
 extends SceneTree
-# One of the two games started by net.gd: <host|guest> <port> <rooms> <ticks of lag to allow>.
+# One of the two games started by net.gd: <host|guest> <port> <rooms> <ticks of lag to allow> <acts>.
 
 func _init() -> void:
 	_run.call_deferred()
 
 func _run() -> void:
 	await process_frame
-	var side: Node = load("res://coop/puzzles/tests/net_acts.gd").new()
+	var side: Node = load(OS.get_cmdline_user_args()[4]).new()
 	root.add_child(side)
 	await side.play(OS.get_cmdline_user_args())
 	print("DONE")
