@@ -9,6 +9,11 @@ from solids import smooth_path
 
 YARD = [(33, 0, 15.4), (26, 0, 17), (18, 0, 24), (6, 0, 27.5), (-8, 0, 27), (-20, 0, 24), (-25, 0, 19)]
 INCLINE = [(6, 0, 27.5), (13, 0, 31), (16, 0, 38), (17, -1.2, 45), (18.8, -5, 54), (20, -8.6, 63)]
+EAST = [(33, 0, 15.4), (38, -0.2, 14), (45, -1, 9), (52, -2, 5), (57, -2, 2)]
+SWITCHYARD = [(18, 0, 24), (20.5, 0, 31), (22.5, 0, 37.4), (31, 0, 42), (36, 0, 46.4), (39.4, 0, 47)]
+# tracks.webp: how far every place is from the nearest rails, white from 2.5 m. The rock lays coal dust and trodden ruts by it (materials.gd).
+# After a change of the points above: PYTHONPATH=tools/world python3 game/levels/l2_workings/yardfloor.py
+AREA, CELL = (-32, -4, 64, 68), 0.125
 
 
 def lay(L, name, x, z, yaw, scale, collide=False):
@@ -43,3 +48,16 @@ def build(L):
     # Water in the one real dip there, between the track and the crates: the ground gives it its edge
     L.water(-3.5, 27.1, 1.9, 33.2, -0.27, "puddle", depth=0.1, wade=False)
     L.effect("drip", -1.6, 7.4, 30.0, size=(0.6, 1, 0.6))
+
+
+if __name__ == "__main__":
+    from pathlib import Path
+
+    from PIL import Image
+    x0, z0, x1, z1 = AREA; X, Z = np.meshgrid(np.arange(x0, x1, CELL) + CELL / 2, np.arange(z0, z1, CELL) + CELL / 2); near = np.full(X.shape, 9.0)
+    for pts in (YARD, INCLINE, EAST, SWITCHYARD):
+        p = smooth_path(pts, 0.4)[:, (0, 2)]
+        for a, b in zip(p, p[1:]):
+            d = b - a; t = np.clip(((X - a[0]) * d[0] + (Z - a[1]) * d[1]) / (d @ d), 0, 1)
+            near = np.minimum(near, np.hypot(X - a[0] - t * d[0], Z - a[1] - t * d[1]))
+    Image.fromarray((np.clip(near / 2.5, 0, 1) * 255).round().astype(np.uint8)).convert("RGB").save(Path(__file__).parent / "textures/tracks.webp", lossless=True)

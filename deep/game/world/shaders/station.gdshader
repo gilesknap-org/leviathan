@@ -67,14 +67,14 @@ void fragment() {
 		float to_edge = min(g.x, g.y);
 		vec2 px = fwidth(pl.uv_a);
 		float w = max(px.x, px.y);
-		// Joints are three millimetres wide; far off they fade instead of thickening
-		seam = (1.0 - smoothstep(0.0015, 0.0015 + max(w, 0.002), to_edge)) * clamp(0.004 / max(w, 0.001), 0.0, 1.0);
+		// Joints are four millimetres wide, dirt and all; far off they fade instead of thickening, but late: they are what makes it a floor
+		seam = (1.0 - smoothstep(0.002, 0.002 + max(w, 0.002), to_edge)) * clamp(0.011 / max(w, 0.001), 0.0, 1.0);
 		vec2 h = fract(sin(vec2(dot(id, vec2(12.9, 78.2)), dot(id, vec2(39.3, 11.1)))) * 43758.5);
-		base *= mix(0.80, 1.14, h.x * h.x);
+		base *= mix(0.76, 1.16, h.x * h.x);
 		rough = clamp(rough + (h.y - 0.5) * 0.14, 0.05, 1.0);
 		// No tile lies quite flat, and all have lost their sharp edge
 		wn = normalize(wn + vec3(h.x - 0.5, 0.0, h.y - 0.5) * 0.022 * floorish);
-		base = mix(base, grout, seam * 0.75); rough = mix(rough, 0.92, seam);
+		base = mix(base, grout, seam * 0.9); rough = mix(rough, 0.92, seam);
 	}
 
 	// Paint goes first at edges, then where damp got in
