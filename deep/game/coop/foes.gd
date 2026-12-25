@@ -16,6 +16,7 @@ const OPEN := 32
 const STAGGERED := 64
 const CHARGING := 128
 const ATTACKING := 256
+const ASLEEP := 512
 
 var _ids := {}
 var _foes := {}
@@ -50,6 +51,14 @@ func foe(id: int) -> Node:
 func count() -> int:
 	return _foes.values().filter(func(f: Variant) -> bool: return is_instance_valid(f) and f.alive).size()
 
+## Which are alive: number -> kind, and the place of those that the level came with.
+func roll() -> Dictionary:
+	var out := {}
+	for id: int in _foes:
+		if is_instance_valid(_foes[id]) and _foes[id].alive:
+			out[id] = [String(_foes[id].id), CoopWorld.path_of(_foes[id]) if _foes[id].owner else ""]
+	return out
+
 func enter(level: Level) -> void:
 	_ids.clear()
 	_foes.clear()
@@ -63,12 +72,18 @@ func enter(level: Level) -> void:
 	_next = 1
 	_boss = 0
 	_pace = CoopPace.new(1.0 / PER_SECOND)
-	for e in get_tree().get_nodes_in_group(&"enemy"):
-		if level.is_ancestor_of(e):
-			if Coop.guest:
-				_quieten(e)
-			else:
-				_enlist(e)
+	for e in _all(level):
+		if Coop.guest:
+			_quieten(e)
+		else:
+			_enlist(e)
+
+## Not by group: a level may keep some asleep, out of every group, until their fight. See _asleep().
+func _all(level: Node) -> Array[Node]:
+	return level.find_children("*", "Enemy", true, false)
+
+func _asleep(e: Enemy) -> bool:
+	return not e.is_in_group(&"enemy")
 
 # ---- the host ----------------------------------------------------------
 
@@ -79,7 +94,8 @@ func _on_node(node: Node) -> void:
 		if Coop.mine(node.thrower):
 			_flare.call_deferred(node)
 	elif Coop.guest:
-		if node is Enemy and not _making:
+		# Those the level came with have an owner, and wait for the host's word.
+		if node is Enemy and not _making and not node.owner:
 			_stray.call_deferred(node)
 	elif node is Enemy:
 		if Coop.tale._here_now:
@@ -177,8 +193,8 @@ func _send() -> void:
 		if turn.w < 0.0:
 			turn = -turn
 		var flags := int(e.alive) * ALIVE | int(e.dormant) * DORMANT | int(e.is_wet()) * WET | int(e._fighting) * FIGHTING \
-			| int(not e.model.visible) * HIDDEN | int(e.state == Enemy.State.STAGGER) * STAGGERED | int(e.is_charging()) * CHARGING \
-			| int(e.state == Enemy.State.ATTACK) * ATTACKING
+			| int(not e.model.visible or not _zone_shown(e)) * HIDDEN | int(e.state == Enemy.State.STAGGER) * STAGGERED | int(e.is_charging()) * CHARGING \
+			| int(e.state == Enemy.State.ATTACK) * ATTACKING | int(_asleep(e)) * ASLEEP
 		if e is Boss and e.open > 0.0 or e is Charger and e.dazed > 0.0:
 			flags |= OPEN
 		var at := e.global_position
@@ -196,6 +212,10 @@ func _send() -> void:
 			out = PackedFloat32Array()
 	if out:
 		_are.rpc_id(Coop.link.other, Coop.tale.epoch, now, out)
+
+func _zone_shown(e: Enemy) -> bool:
+	var zone := e.get_parent() as EncounterZone
+	return not zone or zone.visible
 
 # ---- the guest ---------------------------------------------------------
 
@@ -248,8 +268,8 @@ func _born(at: int, sent: float, id: int, path: String, kind: String, place: Tra
 func _known(at: int, ids: Array) -> void:
 	if not Coop.tale.here(at):
 		return
-	for e in get_tree().get_nodes_in_group(&"enemy"):
-		if Game.level.is_ancestor_of(e) and id_of(e) not in ids:
+	for e in _all(Game.level):
+		if id_of(e) not in ids:
 			e.queue_free()
 
 @rpc("authority", "call_remote", "unreliable", 1)
@@ -273,6 +293,8 @@ func _are(at: int, sent: float, all: PackedFloat32Array) -> void:
 		if not e.alive:
 			continue
 		e.health = (all[i + 8] - flags) / 0.99 * e.max_health
+		if _asleep(e) != (flags & ASLEEP != 0):
+			_rouse(e, flags & ASLEEP == 0)
 		if flags & DORMANT:
 			e.dormant = true
 		else:
@@ -320,6 +342,24 @@ func _does(at: int, id: int, what: StringName, args: Array) -> void:
 			if what == &"detach":
 				e.lost[args[0]] = true
 			e.model.callv(what, args)
+
+## What the level's own script did on the host, where alone it runs.
+func _rouse(e: Enemy, on: bool) -> void:
+	for group: StringName in [&"enemy", &"combatant", &"boss"]:
+		if not on:
+			e.remove_from_group(group)
+		elif group != &"boss" or e is Boss:
+			e.add_to_group(group)
+	if not on:
+		return
+	e.process_mode = Node.PROCESS_MODE_INHERIT
+	var zone := e.get_parent() as EncounterZone
+	if zone:
+		zone.process_mode = Node.PROCESS_MODE_INHERIT
+		zone.visible = true
+	for box in e.model.hitboxes:
+		if is_instance_valid(box) and box.has_meta(&"layer") and not e.lost.has(box.part):
+			box.collision_layer = box.get_meta(&"layer")
 
 ## The host says separately how it gets up, so not by way of wake().
 func _wake(e: Enemy) -> void:

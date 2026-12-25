@@ -292,7 +292,7 @@ func _process(delta: float) -> void:
 ## A parasite that has fallen off the island, or lost the player on another hill, would hold its fight open for ever.
 func _mind_the_lost(delta: float) -> void:
 	_lost_wait -= delta
-	if _lost_wait > 0.0:
+	if _lost_wait > 0.0 or Coop.guest:
 		return
 	_lost_wait = 2.0
 	for e: Enemy in get_tree().get_nodes_in_group(&"enemy"):
@@ -303,7 +303,7 @@ func _mind_the_lost(delta: float) -> void:
 		var was: Array = _astray.get(id, [0, Vector3.INF])
 		# On its way to you is not astray, however far. Hunting without getting anywhere is
 		var coming: bool = e.is_hunting() and e.global_position.distance_to(was[1]) > 1.5
-		if not e.alive or not zone_of or not zone_of.running or coming and was[0] > 0 or e.global_position.distance_to(player.global_position) < 22.0:
+		if not e.alive or not zone_of or not zone_of.running or coming and was[0] > 0 or Coop.players().any(func(p: Player) -> bool: return e.global_position.distance_to(p.global_position) < 22.0):
 			_astray.erase(id)
 			continue
 		_astray[id] = [was[0] + 1, e.global_position]

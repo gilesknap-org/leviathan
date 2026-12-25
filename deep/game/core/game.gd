@@ -120,7 +120,8 @@ static func knows(of: Dictionary) -> bool:
 	return of.get("revealed", false) or of.get("seen_reveal", false)
 
 func set_objective(text: String) -> void:
-	if text == objective or (Coop.guest and not Coop.telling):
+	# For the guest only the host's own word counts, not what a script here makes of a flag the host sent.
+	if text == objective or (Coop.guest and not Coop.tale.giving_objective):
 		return
 	objective = text
 	objective_changed.emit(text)

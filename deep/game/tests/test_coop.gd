@@ -3,7 +3,8 @@ extends Node
 # machine, smoothing, the size of fights, and solo levels without the co-op layer. Playing
 # together is checked by coop/tests/pair.gd.
 
-const PORT := 29893
+## Next to the one this run looks for games on, so that two runs never share it.
+static var game_port := CoopLan.port + 1
 
 var bad: Array[String] = []
 
@@ -228,7 +229,7 @@ class Caller:
 
 func _call(says: Variant, wait := 0.5) -> Caller:
 	var bytes: PackedByteArray = says if says is PackedByteArray else JSON.stringify(says).to_utf8_buffer()
-	var caller := Caller.new(PORT, bytes)
+	var caller := Caller.new(game_port, bytes)
 	var until := Time.get_ticks_msec() + wait * 1000
 	while Time.get_ticks_msec() < until and not caller.inside:
 		caller.api.poll()
@@ -237,7 +238,7 @@ func _call(says: Variant, wait := 0.5) -> Caller:
 
 func _door() -> void:
 	var state := [Game.level_id, SaveFile.path]
-	check(Coop.open_game(PORT) == "", "a game can be opened")
+	check(Coop.open_game(game_port) == "", "a game can be opened")
 	check(SaveFile.path != "user://save.json", "with a save of its own")
 	await _seek()
 	var me := {protocol = CoopLink.PROTOCOL, build = CoopBuild.id(), token = "a".repeat(32)}
@@ -301,14 +302,14 @@ func _seek() -> void:
 	var until := Time.get_ticks_msec() + 3000
 	while seeker.games.is_empty() and Time.get_ticks_msec() < until:
 		await get_tree().process_frame
-	check(seeker.games.size() == 1 and seeker.games[0].port == PORT and seeker.games[0].build == CoopBuild.id() and not seeker.games[0].full,
+	check(seeker.games.size() == 1 and seeker.games[0].port == game_port and seeker.games[0].build == CoopBuild.id() and not seeker.games[0].full,
 		"an open game is found: %s" % [seeker.games])
 	for text: String in ["", "NELLIE!", "NELLIE! 1 2 3 4 5", "NELLIE! x y 0", "NELLIE! 80 abc 7"]:
 		check(not seeker._note(text, "192.168.1.9"), "'%s' is no game" % text)
 	check(not seeker._note("NELLIE! 80 abc 0", "8.8.8.8"), "nor is one from outside")
 	seeker.stop()
 	check(not seeker.failing, "looking worked")
-	seeker.answer(PORT)
+	seeker.answer(game_port)
 	check(seeker.failing, "a second game on one machine knows that it cannot be found")
 	seeker.stop()
 	seeker.queue_free()
