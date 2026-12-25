@@ -5,7 +5,6 @@ extends Staging
 # with its landing towards +Z, calm water at 0. The coming to is in the level itself.
 
 const FAR_OUT := Vector3(0, 0, 3000)
-const PARTS := "res://cutscenes/landing/%s.gd"
 ## When each line is said.
 const CUES := {
 	&"land_02": 2.0, &"land_03": 3.2, &"land_01": 5.5, &"land_04": 12.5, &"land_05": 15.0, &"land_06": 18.5, &"land_07": 21.0, &"land_08": 28.5,
@@ -22,8 +21,8 @@ var _helm := LandingHelm.new()
 var _sea := LandingSea.new()
 var _storm := LandingStorm.new()
 var _island := LandingIsland.new()
-var _wreck: Node3D
-var _ashore: Node3D
+var _wreck := LandingWreck.new()
+var _ashore := LandingAshore.new()
 var _look := Vector2.ZERO
 var _mouse := Vector2.ZERO
 var _far := 600.0
@@ -34,16 +33,12 @@ func _direct() -> void:
 	bars = 0.0
 	position = FAR_OUT
 	_keep_time()
-	_wreck = _part("wreck")
-	_ashore = _part("ashore")
-	var strike: float = _wreck.STRIKE if _wreck else 2.7
-	var black: float = _wreck.BLACK if _wreck else 3.24
-	var ashore := CABLE + black + ASHORE_AFTER
-	_beats = {outside = 0.0, cabin = 0.0, file = 18.5, island = 36.0, approach = 51.0, cable = CABLE, strike = CABLE + strike, black = CABLE + black,
-		ashore = ashore, control = ashore + (_ashore.LENGTH if _ashore else 0.5)}
+	var ashore := CABLE + LandingWreck.BLACK + ASHORE_AFTER
+	_beats = {outside = 0.0, cabin = 0.0, file = 18.5, island = 36.0, approach = 51.0, cable = CABLE, strike = CABLE + LandingWreck.STRIKE,
+		black = CABLE + LandingWreck.BLACK, ashore = ashore, control = ashore + LandingAshore.LENGTH}
 	# It ends by its own clock, see _process(): the voices may have put that right on the way.
 	length = _beats.control + 3.0
-	for part: Node3D in [_sea, _storm, _island, _helm]:
+	for part: Node3D in [_sea, _storm, _island, _helm, _wreck, _ashore]:
 		add_child(part)
 	_sea.build(self, _beats)
 	_island.build(self, _beats)
@@ -51,10 +46,8 @@ func _direct() -> void:
 	_storm.build(self, _helm.boat, _beats)
 	_storm.indoors(true)
 	_storm.environment.ambient_light_energy = 0.5
-	if _wreck:
-		_wreck.build(self, _helm, _beats)
-	if _ashore:
-		_ashore.build(self, marlow())
+	_wreck.build(self, _helm, _beats)
+	_ashore.build(self, marlow())
 	_far = _camera.far
 	_near = _camera.near
 	_camera.far = 1500.0
@@ -77,14 +70,6 @@ func _keep_time() -> void:
 		waits[line] = maxf(CUES[line] - clock, 0.05)
 		clock += waits[line] + Story.voice_length(line, entry.text) + 0.15
 	pauses = waits
-
-func _part(name_: String) -> Node3D:
-	var path := PARTS % name_
-	if not ResourceLoader.exists(path):
-		return null
-	var out: Node3D = (load(path) as GDScript).new()
-	add_child(out)
-	return out
 
 func marlow() -> Player:
 	return (Game.level as Level).player
@@ -136,14 +121,13 @@ func _frame() -> void:
 		_landed = true
 		_leave_sea()
 	if _landed:
-		if _ashore:
-			_ashore.at(t - _beats.ashore)
-			_camera.global_transform = _ashore.eye()
-			_camera.fov = _ashore.fov()
+		_ashore.at(t - _beats.ashore)
+		_camera.global_transform = _ashore.eye()
+		_camera.fov = _ashore.fov()
 		return
 	var boat := global_transform.affine_inverse() * _helm.boat.global_transform
 	_helm.at(t)
-	if _wreck and t >= _beats.approach:
+	if t >= _beats.approach:
 		_wreck.at(t - _beats.cable)
 	_helm.dress()
 	boat = global_transform.affine_inverse() * _helm.boat.global_transform
@@ -174,8 +158,8 @@ func darkness() -> float:
 		return 1.0
 	out = maxf(out, 1.0 - smoothstep(0.1, 1.1, _time))
 	if _beats and _time >= _beats.black:
-		out = maxf(out, _ashore.darkness(_time - _beats.ashore) if _ashore else 1.0)
-	elif _wreck and _beats and _time >= _beats.cable:
+		out = maxf(out, _ashore.darkness(_time - _beats.ashore))
+	elif _beats and _time >= _beats.cable:
 		out = maxf(out, _wreck.darkness(_time - _beats.cable))
 	return out
 
@@ -187,7 +171,6 @@ func shot_name() -> String:
 	return out
 
 func _settle() -> void:
-	for part in [_wreck, _ashore]:
-		if part:
-			part.finish()
+	_wreck.finish()
+	_ashore.finish()
 	_give_back()
