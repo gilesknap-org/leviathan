@@ -320,6 +320,8 @@ func at(on_the_clock: float, eye: Vector3) -> void:
 	StormAir.tell(&"shore_from", Vector2(position.x, position.z))
 	StormAir.tell(&"shore_turn", by)
 	var from := _beacon.global_position
+	# From high up in the long take it is there: a dark bulk, with what lights it has
+	var sight := LandingStorm.sight(t) if _take else 0.0
 	var here := (get_parent() as Node3D).global_transform * eye
 	var flat := Vector3.FORWARD.rotated(Vector3.UP, beam_yaw(t))
 	# It dips to the sea a little way out, and lies on the water beyond the boat
@@ -331,22 +333,22 @@ func at(on_the_clock: float, eye: Vector3) -> void:
 	var near := maxf(Vector2(flat.x, flat.z).normalized().dot(Vector2(to.x, to.z).normalized()), -Vector2(flat.x, flat.z).normalized().dot(Vector2(to.x, to.z).normalized()))
 	var looks := smoothstep(0.990, 0.9995, near)
 	_spot.global_position = from
-	_spot.look_at(from + (Vector3(flat.x, 0, flat.z) * signf(flat.dot(to)) * Vector2(to.x, to.z).length() + Vector3(0, to.y, 0)))
-	_spot.light_energy = 9.0 * maxf(looks, 0.0001)
+	_spot.look_at(from + (Vector3(flat.x, 0, flat.z) * signf(flat.dot(to)) * Vector2(to.x, to.z).length() + Vector3(0, lerpf(to.y, -0.09, sight), 0)))
+	# In the long take she is further out than it reaches later on
+	_spot.spot_range = lerpf(REACH, 640.0, sight)
+	_spot.light_energy = 9.0 * maxf(looks, 0.0001) * (1.0 + 2.0 * sight)
 	_spot.visible = looks > 0.0 or _frames < 4
-	# From high up in the long take it is there: a dark bulk, with what lights it has
-	var sight := LandingStorm.sight(t) if _take else 0.0
 	var glow := []
 	for l in _lamps:
-		var up := maxf(smoothstep(l[3], l[3] + l[4], t), sight * 0.55 if (l[5] as Color).g < 0.3 or l[3] == _island + 0.08 else 0.0)
+		var up := maxf(smoothstep(l[3], l[3] + l[4], t), sight * 0.55 if (l[5] as Color).g < 0.3 or l[3] == _island + 0.08 else sight * 1.6 if l[3] == 27.0 else 0.0)
 		(l[1] as ShaderMaterial).set_shader_parameter(&"power", l[2] * up)
 		(l[0] as Node3D).visible = up > 0.0 or _frames < 4
 		# The yard's and the mast's are too far back to lie on the water
 		if up > 0.0 and (l[0] as Node3D).position.z > 80.0 or l[3] < 0.0:
-			glow.append([transform * (l[0] as Node3D).position, 150.0, l[5] * up * l[2] * (0.25 + 5.0 * looks if l[3] < 0.0 else 1.0)])
+			glow.append([transform * (l[0] as Node3D).position, 150.0, l[5] * up * l[2] * (0.25 + 5.0 * looks * (1.0 + 0.8 * sight) if l[3] < 0.0 else 1.0 + 0.8 * sight)])
 	if _sea:
 		_sea.reflect(glow)
-	var window := smoothstep(_island, _island + 0.04, t) * 0.7 * (1.0 + 0.5 * exp(-maxf(t - _island, 0.0) / 0.6)) + smoothstep(_approach, _approach + 3.0, t) * 0.2 + sight * 1.5
+	var window := smoothstep(_island, _island + 0.04, t) * 0.7 * (1.0 + 0.5 * exp(-maxf(t - _island, 0.0) / 0.6)) + smoothstep(_approach, _approach + 3.0, t) * 0.2 + sight * 0.65
 	for m in _paint:
 		m.set_shader_parameter(&"windows", window)
 	# Far off, wet planks and posts have to stand out from the rock behind them

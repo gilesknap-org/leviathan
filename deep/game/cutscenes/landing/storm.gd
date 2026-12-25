@@ -362,7 +362,7 @@ static func has_take(beats: Dictionary) -> bool:
 
 ## How far the rain has drawn aside for the long take, 0 to 1: from the climb astern of her until the lens is in at the door.
 static func sight(t: float) -> float:
-	return smoothstep(-17.0, -11.5, t) * (1.0 - smoothstep(-4.2, -2.5, t))
+	return smoothstep(-16.0, -12.0, t) * (1.0 - smoothstep(-4.2, -2.4, t))
 
 ## False when the sea is left behind.
 func indoors(on: bool) -> void:
@@ -436,7 +436,7 @@ func at(on_the_clock: float, boat: Transform3D) -> void:
 	StormAir.tell(&"flash_dir", from)
 	StormAir.tell(&"rake", rake(on_the_clock))
 	# The rain draws aside for the island and shuts again
-	StormAir.tell(&"rain_far", lerpf(0.0044, 0.0021, sight(t)) if _take and t < 0.0 else lerpf(0.0044, 0.0010, smoothstep(_island - 0.8, _island, t) * (1.0 - smoothstep(_island + 4.6, _island + 7.0, t)) + 0.35 * smoothstep(_island + 7.0, _island + 11.0, t)))
+	StormAir.tell(&"rain_far", lerpf(0.0044, 0.0019, sight(t)) if _take and t < 0.0 else lerpf(0.0044, 0.0010, smoothstep(_island - 0.8, _island, t) * (1.0 - smoothstep(_island + 4.6, _island + 7.0, t)) + 0.35 * smoothstep(_island + 7.0, _island + 11.0, t)))
 	_bolt.visible = bright > 0.004 or _frames < 4
 	_bolt.light_energy = maxf(bright, 0.0001) * 1.5
 	_bolt.global_basis = Basis.looking_at(-(from + Vector3(0, 0.35, 0)).normalized())

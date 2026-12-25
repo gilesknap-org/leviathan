@@ -3,8 +3,9 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, fog_disabled;
 #include "storm_air.gdshaderinc"
 uniform float windows = 0.0;
+uniform float bulk = 0.0;                   // from so far off that a pane is a point it has to be the larger for it
 varying vec3 world;
-void vertex() { world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+void vertex() { VERTEX.xy *= 1.0 + 0.7 * bulk; world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
 	vec2 g = abs(fract(UV * vec2(2.0, 3.0)) - 0.5);
 	vec2 w = fwidth(UV * vec2(2.0, 3.0)) + 0.02;

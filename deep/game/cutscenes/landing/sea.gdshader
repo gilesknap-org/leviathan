@@ -12,6 +12,7 @@ uniform sampler2D shore : filter_linear, repeat_enable;
 uniform float way = 4.0;                    // the boat's speed
 uniform float shore_turn = 0.0;             // how far the landing is turned, radians
 uniform vec2 shore_from = vec2(0.0);
+uniform float bulk = 0.0;                   // the island as it is seen from high up, see island_stone
 uniform float known = 1.0;                  // 0 until the island has been seen: nothing gives it away
 uniform vec4 lamps[8];                      // place in the scene, reach
 uniform vec3 lamp_color[8];
@@ -174,10 +175,12 @@ void fragment() {
 	body += thin * vec3(0.030, 0.105, 0.098) * (above * 5.0 + BOLT * flash * 0.10);
 	float lit_by_beam = in_beam(world + vec3(0.0, 2.0, 0.0));
 	float lit_by_search = in_search(world);
-	vec3 glare = LANTERN * (lit_by_beam * 0.10 + lit_by_search * 0.9);
+	vec3 glare = LANTERN * (lit_by_beam * (0.10 + 0.22 * bulk) + lit_by_search * 0.9);
 	vec3 water = body * (1.0 - fresnel) + mix(sky_glow(r), her.rgb, her.a) * fresnel + glare * vec3(0.010, 0.017, 0.016);
 	vec3 froth = vec3(0.70, 0.78, 0.80) * (above * 2.3 + BOLT * flash * 0.13 * max(dot(n, normalize(flash_dir + vec3(0.0, 0.8, 0.0))), 0.0) + glare);
 
+	// By night the island's foot is known by its surf
+	froth *= 1.0 + 1.6 * bulk * smoothstep(20.0, 4.0, land);
 	// Lamps ashore, broken up on the water
 	vec3 spark = vec3(0.0);
 	float rough = mix(0.055, 0.20, blur);

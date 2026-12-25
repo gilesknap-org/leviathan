@@ -61,7 +61,7 @@ void fragment() {
 	col += turned * (mix(vec3(dot(base, vec3(0.33))), base, 0.35) + 0.015) * BOLT * rake * (pow(across, 3.2) * 5.6 + across * 0.05) * (far_mass ? 0.95 : 1.2) + pale * vec3(0.03) * BOLT * rake;
 	if (painted && !far_mass) col += texture(emit_map, UV).rgb * windows * vec3(2.6, 2.2, 1.7);
 	col = far_rain(col, CAMERA_POSITION_WORLD, world);
-	col *= mix(1.0, mix(0.92, 0.60, smoothstep(-4.0, 46.0, p.y)), bulk);
+	col *= mix(1.0, mix(0.80, 0.66, smoothstep(0.0, 50.0, p.y)), bulk);
 	col = mix(sky_glow(normalize(world - CAMERA_POSITION_WORLD)), col, known);
 	// The hill has no top that can be seen, but by night it stays a darker bulk against the cloud
 	if (far_mass) {
