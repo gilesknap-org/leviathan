@@ -85,9 +85,13 @@ func _present(id: StringName) -> void:
 	for key: StringName in models:
 		models[key].visible = key == id
 
-## Have every carried weapon loaded and drawn once.
+## Have every carried weapon loaded and drawn once, and those that lie about in the level: reading one takes over half a second.
 func warm() -> void:
-	for id: StringName in Game.loadout.weapons + GESTURES.keys():
+	var ids: Array = Game.loadout.weapons + GESTURES.keys()
+	for p: Node in Game.level.find_children("*", "Pickup", true, false) if Game.level else ([] as Array[Node]):
+		if (p as Pickup).kind == "weapon":
+			ids.append((p as Pickup).item)
+	for id: StringName in ids:
 		_model(id).show()
 	_climbing.warming = true
 	await get_tree().process_frame

@@ -146,7 +146,7 @@ static func _hang_lamps(part: Node3D) -> void:
 			continue
 		piece(part, "lamp_caged", at + Vector3(0, 0.24, 0)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if top - at.y > 0.3:
-			Build.part(part, Build.tube(0.012, 0.012, top - at.y - 0.22), surface("steel_dark"), Vector3(at.x, (top + at.y + 0.22) * 0.5, at.z))
+			Build.part(part, Build.tube(0.012, 0.012, top - at.y - 0.22), surface("steel_dark"), Vector3(at.x, (top + at.y + 0.22) * 0.5, at.z)).name = "Cable"
 
 # ---- pieces ------------------------------------------------------------
 

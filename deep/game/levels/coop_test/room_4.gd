@@ -22,6 +22,9 @@ func _build() -> void:
 	crane.length = 11.0
 	crane.top = 5.0
 	add_child(crane)
+	for x: float in [-7.4, 7.4]:
+		for z: float in [-6.0, -11.5, -17.0]:
+			CoopKit.slab(self, Vector3(x - 0.65, 5.08, z - 0.1), Vector3(x + 0.65, 5.3, z + 0.1), "4a5055", false)
 	levers.append(crane.add_cab("1", Vector3(-5, 0, 3.0)))
 	# The court: a wall too high to climb and too far for the hook.
 	slab(Vector3(-8, YARD, -20), Vector3(8, -2.4, -20.5), "6a5a3c")

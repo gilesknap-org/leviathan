@@ -26,7 +26,7 @@ const LONG: Array[String] = ["duct", "pipe_straight", "pipe_long", "catwalk", "b
 ## The same, but strings: held at the two ends, however long.
 const STRUNG: Array[String] = ["string_lights", "washing_line", "flashcards_line"]
 ## Meshes that are the walls and floor of a place built by code.
-const SHELLS: Array[String] = ["/Shell"]
+const SHELLS: Array[String] = ["/Shell", "/KitSlab"]
 ## Ropes and cables, by the name of their node: Cable, Rope3, WashingLineCords.
 const LINES := "^(Cable|Rope|[A-Za-z0-9]*Cords)[0-9]*$"
 

@@ -6,7 +6,7 @@ ROOMS = {
     "l1_station": [
         # zones, for the sake of a name in the middle
         ("Reception", -8, -20, 12, -4, 0), ("Canteen", -8, -44, 12, -24, 0), ("Workshop", 20, -40, 36, -24, 0),
-        ("Airlock", -4, -4, 8, 4, 0), ("Sick bay", 12, -16, 20, -8, 0), ("Dormitory", -20, -40, -12, -32, 0), ("Dormitory", -32, -40, -24, -32, 0),
+        ("Airlock", -4, -4, 8, 4, 0), ("Sick bay", 12, -16, 20, -8, 0), ("Dormitory A", -20, -40, -12, -32, 0), ("Dormitory B", -32, -40, -24, -32, 0),
         ("Washroom", -20, -28, -12, -20, 0), ("Common room", -40, -32, -28, -20, 0), ("Paint store", 36, -32, 44, -24, 0),
         ("Boiler room", 44.5, -87, 55, -77, -4),
     ],

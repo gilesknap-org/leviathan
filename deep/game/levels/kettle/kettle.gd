@@ -54,6 +54,12 @@ func _ready() -> void:
 	next_way = ["up" if Game.has_level(&"heights") else "down", "down", ""][visit - 1]
 	first_objective = GOALS[next_way]
 	super()
+	# Where the pointer leads: to whichever way on is open
+	var way := find_child({"up": "ToHeights", "down": "ToCableCar", "": "Hoist"}[next_way], true, false) as Node3D
+	if way:
+		var mark := ObjectiveMarker.new()
+		mark.position.y = 1.4
+		way.add_child(mark)
 	Game.flag_changed.connect(func(_flag: StringName, _value: Variant) -> void: When.apply(self))
 
 ## Kit's survey sheets: a quiet puzzle by another hand (docs/PUZZLES.md), which brings its own desk.

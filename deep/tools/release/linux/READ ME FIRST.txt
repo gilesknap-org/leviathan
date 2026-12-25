@@ -17,7 +17,8 @@ HOW TO PLAY
   See PLAYER GUIDE.txt. Headphones are a good idea.
 
 IF IT RUNS SLOWLY
-  Choose Settings, then Picture, and set Quality to Medium or Low.
+  Choose Settings, then Picture. Check that Game resolution is set to
+  Automatic. If the game still runs slowly, lower Quality.
 
 IF IT CRASHES OR WILL NOT START
   Update your graphics driver first. The game needs Vulkan.

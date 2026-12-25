@@ -45,6 +45,7 @@ def zones(L):
         L.node("ObjectiveMarker", p, name="Bearing" + name, when_flag="puzzle_switchyard" if name == "Sump" else "l2_seen_yard", until_flag=until)
     L.node("ObjectiveMarker", (3.4, 1.4, 22.8), name="BearingBoard", when_flag="l2_carrying", until_flag="l2_power")
     L.node("ObjectiveMarker", (0, 1.4, 0), name="BearingLift", when_flag="l2_power", until_flag="l2_riding")
+    L.node("ObjectiveMarker", (0, F + 1.4, 0), name="BearingDown", when_flag="l2_riding")
     L.node("ObjectiveMarker", at(-33, 21, 1), name="BearingYard", until_flag="l2_seen_yard")
 
 

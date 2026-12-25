@@ -4,6 +4,7 @@ import math
 import numpy as np
 
 import heart as H
+import names
 import parts as P
 from parts import MAT, at, solid
 from solids import Mesh, euler, look_basis, smooth_path, yaw_matrix
@@ -74,6 +75,7 @@ def yard(L):
     solid(L, P.steps((34.0, 17.0, 26.4), (34.0, 18.0, 27.95), width=2.4, rails="", lip=0.2), "MudStep")
     L.room("Mud House", 28, 28, 40, 40, y=18, wall={"wall_corrugated": 2, "wall_panel@mustard": 2, "wall_pipe": 1}, floor={"floor_plate": 3, "floor_grate": 1}, ceil={"ceil_panel": 2, "ceil_light": 1, "ceil_pipe": 1}, lit=0.0)
     L.door(28, 34, "z", y=18, name="MudWest", leaf="door_leaf"); L.door(34, 28, "x", y=18, name="MudNorth", leaf="door_leaf"); L.door(30, 28, "x", y=18, kind="window"); L.door(40, 34, "z", y=18, kind="crawl", through=(43.4, 18, 34.3))
+    names.over(L, "MUD HOUSE", 28, 34, "e", y=18, colour="yellow"); names.over(L, "MUD HOUSE", 34, 28, "s", y=18, colour="yellow")
 
 
 def drill(L):
@@ -144,6 +146,7 @@ def control(L):
         k = Mesh(); a = np.array((p[0], 19.6, p[1])); d = at(math.degrees(math.atan2(p[0], p[1])), 42.8, 10) - a; k.beam("rust", a, end(a, d, np.linalg.norm(d), 0.4, 24), (0.54, 0.62), grime=0.5); L.mesh(k, solid=False, name="ControlBrace")
     L.room("Control Deck", 40, -20, 52, -8, y=20, wall={"wall_panel@green": 3, "wall_cable@green": 1}, floor="floor_lino", ceil={"ceil_light": 1, "ceil_panel": 2, "ceil_pipe": 1}, lamp=dict(color="cfe4ff", energy=2.2))
     L.door(40, -10, "z", y=20, name="ControlDoor", leaf="door_leaf"); L.door(40, -14, "z", y=20, kind="window"); L.door(40, -18, "z", y=20, kind="window"); L.door(46, -20, "x", y=20, name="ControlBack", leaf="door_leaf")
+    names.over(L, "CONTROL DECK", 40, -10, "e", y=20, h=0.4, aside=0.7, colour="yellow")
     # Three flights down the wall to the separator's porch
     a = [(126, 137.7, 20.0, 14.65), (139.7, 151.4, 14.65, 9.3), (153.4, 165.1, 9.3, 3.98)]
     for i, (p0, p1, y0, y1) in enumerate(a):
