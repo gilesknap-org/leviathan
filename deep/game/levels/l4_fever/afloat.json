@@ -1,0 +1,16 @@
+{
+	"mended": false,
+	"whole": [
+		"Geo/Scaffold",
+		"Play/Infant0",
+		"Play/Infant1",
+		"Play/Infant2",
+		"Play/Infant3"
+	],
+	"exceptions": [
+		{
+			"name": "Geo/WayDown",
+			"why": "the rope they came down: it comes from the surface, and its lower end is free"
+		}
+	]
+}

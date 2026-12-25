@@ -6,7 +6,7 @@ import numpy as np
 import field
 import solids
 import body
-from membranes import LAMP, MAT, RIB, SICK, VEIL, VESSEL, Walls, bronchus, bulb, cluster, curtain, lobe, sheet, strand
+from membranes import LAMP, MAT, RIB, SICK, VEIL, VESSEL, Walls, bronchus, bulb, cluster, curtain, into, lobe, sheet, strand
 from tissue import ring_at
 
 SICKLAMP = MAT + "sicklamp"
@@ -89,15 +89,15 @@ def hall(L, W):
             if hit:
                 e, n = hit
                 m.merge(bronchus([s, s * 0.6 + e * 0.4 + (0, 0.8, 0), e - n * 0.3], 0.42, 0.24, 9, seed=40 + i * 2 + k))
-    L.mesh(m, solid=False, name="Bronchi")
+    L.mesh(m, solid=False, name="Bronchi"); tree = m
     # Lamp organs under the fork, where everyone looks up
-    m = solids.Mesh()
-    cluster(m, (0, 26.6, 0), 15, 2.8, 7.5, 0.55, 5)
+    m, cords = solids.Mesh(), solids.Mesh()
+    cluster(m, cords, (tree, 1.9, 1.2), (0, 26.6, 0), 15, 2.8, 7.5, 0.55, 5)
     for a, r, y in ((0, 20, 26), (90, 23, 22), (180, 21, 24), (270, 22, 22)):
         x, _, z = ring_at((0, 0), r, a, 0); hit = W.ray((x, 14, z), (0, 1, 0), 30)
         if hit:
-            cluster(m, hit[0], 7, 1.5, 4.0, 0.42, a + 3); glow(L, x, hit[0][1] - 3.5, z, 2.4, 10.0, BLUE)
-    L.mesh(m, solid=False, name="HallLamps")
+            cluster(m, cords, W, hit[0], 7, 1.5, 4.0, 0.42, a + 3); glow(L, x, hit[0][1] - 3.5, z, 2.4, 10.0, BLUE)
+    L.mesh(m, solid=False, name="HallLamps"); L.mesh(cords, solid=False, name="HallLampCords")
     glow(L, 0, 22, 0, 5.0, 20.0, BLUE)
     L.light("spot", 0, 25, 0, energy=16.0, reach=42.0, angle=30.0, color=BLUE, fog=1.5, style="breathe", shadow="on", priority=4.0)      # down the windpipe
     for a in (58, 128, 244, 318):                        # low behind the lobes, so that they stand dark against it
@@ -146,7 +146,7 @@ def nodules(L, W, path, step=5.0, height=1.5, size=0.2, energy=2.0, reach=8.0, s
         for q in range(3):
             hit = W.ray(p[k] + (0, height + 0.3 + q * 0.4, 0), side + f / np.linalg.norm(f) * (q - 1) * 0.35 + (0, g.uniform(-.1, .35), 0), 9)
             if hit:
-                bulb(m, hit[0] + hit[1] * 0.12, size * g.uniform(0.6, 1.2), SICKLAMP if sick else LAMP, 13, 9, 1.1, hit[1], g.uniform())
+                r = size * g.uniform(0.6, 1.2); bulb(m, hit[0] + hit[1] * r * 0.5, r, SICKLAMP if sick else LAMP, 13, 9, 1.1, hit[1], g.uniform())
         if hit and i % lights == 0:
             q = hit[0] + hit[1] * 0.9
             glow(L, *q, energy * 0.8, reach, HOT if sick else color or BLUE, fog=0.2 if sick else 0.6)
@@ -161,17 +161,17 @@ def arrival(L, W):
     m = solids.Mesh(); q = np.linspace(0, 2 * math.pi, 25)[:-1]
     v = np.array([[-13, 47.0, 124.4]] + [[-13 + math.cos(k) * 3.4, 47.0, 124.4 + math.sin(k) * 3.4] for k in q])
     m.add(MAT + "sky", v, np.tile([0, -1, 0], (25, 1)), np.array([[0, 1 + i, 1 + (i + 1) % 24] for i in range(24)])); m.add(MAT + "sky", v, np.tile([0, -1, 0], (25, 1)), np.array([[0, 1 + (i + 1) % 24, 1 + i] for i in range(24)]))
-    t = np.linspace(0, 1, 40)
+    L.mesh(m, solid=False, name="Blowhole"); m = solids.Mesh(); t = np.linspace(0, 1, 40)
     m.tube("rope", np.stack([-13 + 0.05 * np.sin(t * 9), 47 - 33.4 * t, 124.0 + 0.05 * np.cos(t * 7)], 1), 0.028, 7, cap=True, grime=0.3)
     for y in (14.6, 17.2, 19.8, 22.4, 25.0, 27.6):
         m.tube("rope", [(-13, y - 0.06, 124.0), (-13, y + 0.06, 124.0)], 0.06, 7, cap=True)          # knots
-    L.mesh(m, solid=False, name="Blowhole")
+    L.mesh(m, solid=False, name="WayDown")
     L.light("shaft", -13, 45.5, 124.4, energy=60.0, reach=40.0, angle=9.0, color="cfe2ff", fog=2.2, priority=3.0)
     glow(L, -9.6, 23.4, 109.5, 4.0, 9.0, ROSE); glow(L, -5.6, 18.6, 89.0, 7.0, 11.0, BLUE); glow(L, -2.6, 14.6, 74.0, 9.0, 16.0, BLUE)          # the throat down to the court
     glow(L, -13, 33, 124.4, 2.5, 12.0, "a8c8f0"); glow(L, -13, 27.5, 126.0, 1.4, 6.0, "a8c8f0")
-    m = solids.Mesh()
+    m, cords = solids.Mesh(), solids.Mesh()
     hit = W.ray((0, 14, 71), (0, 1, 0), 20)
-    cluster(m, hit[0], 13, 3.2, 5.0, 0.42, 9); L.mesh(m, solid=False, name="CourtLamps")
+    cluster(m, cords, W, hit[0], 13, 3.2, 5.0, 0.42, 9); L.mesh(m, solid=False, name="CourtLamps"); L.mesh(cords, solid=False, name="CourtLampCords")
     glow(L, 0, hit[0][1] - 4.5, 71, 4.0, 13.0, BLUE)
     for i, a in enumerate((25, 100, 155, 205, 260, 335)):
         lantern(L, W, (0, 12.5, 71), ring_at((0, 0), 1, a, 0.15 * (i % 3)), 4.0, 2.0)
@@ -190,7 +190,7 @@ def arrival(L, W):
             continue
         o = ring_at((0, 71), 9.0, a, 12.5); up, dn = W.ray(o, (0, 1, 0), 15), W.ray(o, (math.sin(math.radians(a)), -0.55, -math.cos(math.radians(a))), 15)
         if up and dn:
-            strand(m, up[0], dn[0], 0.13, 0.2, seed=i)
+            strand(m, into(up), into(dn), 0.13, 0.2, seed=i)
     L.mesh(m, solid=False, name="CourtTendons", far=60)
 
 
@@ -207,7 +207,7 @@ def gardens(L, W):
     nodules(L, W, [(-32, 9.6, -4), (-38, 10, -7), (-49, 10.5, -4)], 4.5, energy=2.0, seed=6)
     nodules(L, W, [(-52, 26, 7), (-46, 25.2, 14), (-38, 18.2, 21), (-31, 13.4, 20.6), (-26, 9.9, 19.4), (-22.5, 9.5, 18.4)], 4.5, energy=1.8, seed=7)
     along(L, W, [(-29, 0, 0), (-38, -0.4, 1.5), (-47, -1, 2.5)], 7, seed=3); along(L, W, [(-52, 26, 7), (-46, 25.2, 14), (-38, 18.2, 21), (-31, 13.4, 20.6), (-26, 9.9, 19.4), (-22.5, 9.5, 18.4)], 9, seed=4)
-    m, veils = solids.Mesh(), solids.Mesh()
+    m, cords, veils = solids.Mesh(), solids.Mesh(), solids.Mesh()
     g = np.random.default_rng(8)
     # Fronds from the crown: long threads with sick lamps
     for i in range(15):
@@ -216,11 +216,11 @@ def gardens(L, W):
         if not hit:
             continue
         y = g.uniform(9, 23)
-        p = np.array([[px + math.sin(t * 5 + i) * 0.4 * t, hit[0][1] + (y - hit[0][1]) * t, pz + math.cos(t * 4 + i) * 0.4 * t] for t in np.linspace(0, 1, 16)])
-        m.tube(SICK if i % 3 else VESSEL, p, [0.16, 0.05, 0.07], 6, cap=False, wear=0.3, grime=0.5, wet=0.5)
+        p = np.array([[px + math.sin(t * 5 + i) * 0.4 * t, hit[0][1] + 0.3 + (y - hit[0][1] - 0.3) * t, pz + math.cos(t * 4 + i) * 0.4 * t] for t in np.linspace(0, 1, 16)])
+        cords.tube(SICK if i % 3 else VESSEL, p, [0.16, 0.05, 0.07], 6, cap=False, wear=0.3, grime=0.5, wet=0.5)
         for k in (15, 11, 7)[:1 + i % 3]:
-            bulb(m, p[k] - (0, 0.3, 0), g.uniform(0.22, 0.45), SICKLAMP, 9, 6, 1.5)
-    L.mesh(m, solid=False, name="Fronds")
+            r = g.uniform(0.22, 0.45); bulb(m, p[k] - (0, r * 1.65, 0), r, SICKLAMP, 9, 6, 1.5)
+    L.mesh(m, solid=False, name="Fronds"); L.mesh(cords, solid=False, name="FrondCords")
     # Broad sheets between the petals
     for i, (a0, a1, y, d) in enumerate(((60, 82, 8.6, 5), (0, 20, 9.3, 4.5), (-30, -8, 9.4, 5.5), (-70, -48, 14.6, 5), (-130, -112, 18, 5), (-165, -145, 21.5, 5.5), (-230, -205, 24.6, 6), (-262, -242, 24.6, 4.5))):
         top = W.hang([ring_at((x, z), 11.6, a0 + (a1 - a0) * q / 4, y - 4) for q in range(5)])
@@ -233,14 +233,15 @@ def gardens(L, W):
         o = ring_at((x, z), 9.0, a, y + 2.0); hit = W.ray(o, ring_at((0, 0), 1, a, 0), 9)
         if hit:
             for k in range(3):
-                bulb(m, hit[0] + hit[1] * 0.1 + np.array([0, k * 0.34 - 0.3, 0]), (0.26, 0.19, 0.13)[k], SICKLAMP, 9, 6, 1.1, hit[1])
+                on = W.ray(np.array(o) + (0, k * 0.34 - 0.3, 0), ring_at((0, 0), 1, a, 0), 9)
+                bulb(m, on[0] + on[1] * (0.10, 0.07, 0.05)[k], (0.26, 0.19, 0.13)[k], SICKLAMP, 9, 6, 1.1, on[1])
         hot(L, *ring_at((x, z), 9.6, a, y + 2.0), 3.4, 9.5)
     L.mesh(m, solid=False, name="StairLamps", far=70)
     hot(L, x, 31, z, 6.0, 16.0); hot(L, x, 5, z, 5.0, 16.0)
     for i, a in enumerate((40, 95, 160, 235, 290, 340)):          # low on the wall, so that whatever crosses the floor is seen against it
         q = ring_at((x, z), 12.6, a, 0.9 + 0.8 * (i % 2)); hot(L, *q, 3.6, 8.5)
     # Every petal curls up along its open edge: something to feel underfoot, low enough to step over
-    lip = solids.Mesh()
+    lip, m = solids.Mesh(), solids.Mesh()          # m: what is grown on to them, with no collision
     for a0, a1, r in ((106, -8, 10.9), (-184, -268, 9.5)):
         q = []
         for a in np.arange(a0, a1, -4.0):
@@ -256,8 +257,9 @@ def gardens(L, W):
         q = [ring_at((x, z), r, a, y0 + (y1 - y0) * (a0 - a) / (a0 - a1) + 0.3) for a in np.arange(b0, b1, -4.0)]
         q = [ring_at((x, z), 10.0, 227, -1.35) if foot else ring_at((x, z), r + 0.2, b0 + 4, q[0][1] - 0.5)] + q + [ring_at((x, z), r + 0.3, b1 - 6, y0 + (y1 - y0) * min((a0 - b1 + 6) / (a0 - a1), 1) - 0.05)]
         lip.tube(VESSEL, solids.smooth_path(np.array(q, float), 0.4), [0.46 if foot else 0.14, 0.42, 0.38, 0.36, 0.36, 0.35, 0.36, 0.35, 0.34, 0.33, 0.32, 0.12], 11, cap=True, bump=0.08, seed=seed, wear=0.2, grime=0.05, wet=0.6)
+        for e, k in ((q[0], 0.20), (q[-1], 0.19)):          # it ends in a knuckle, not in a cut
+            bulb(m, np.array(e), k, VESSEL, 11, 8, 1.15)
     L.mesh(lip, solid=True, name="PetalLips", far=90)
-    m = solids.Mesh()
     for k, (a, y, r) in enumerate(((225, 0.05, 0.24), (222.6, 0.35, 0.17), (223.6, 0.1, 0.13))):
         bulb(m, np.array(ring_at((x, z), 10.1 + 0.12 * k, a, y)), r, SICKLAMP, 9, 6, 1.3)
     L.mesh(m, solid=False, name="StairFoot", far=70)
@@ -279,8 +281,8 @@ def nursery(L, W):
         a = i * 22.5; o = ring_at((-30, -70), 8 + 3 * (i % 3), a, -8)
         up, dn = W.ray(o, (0.2 * math.sin(i), 1, 0.2 * math.cos(i)), 20), W.ray(o, (math.sin(math.radians(a)), -0.35, -math.cos(math.radians(a))), 20)
         if up and dn:
-            strand(m, up[0], dn[0], 0.07, 0.6, SICK, seed=i)
-    L.mesh(m, solid=False, name="NurseryWebs", far=50)
+            strand(m, into(up), into(dn), 0.07, 0.6, SICK, seed=i)
+    L.mesh(m, solid=False, name="NurseryCords", far=50)
     L.scatter("eggs_medium", 0.04, (-52, -16, -76), (-10, -12, -50), up=(0.7, 1), cluster=0.7, clear=2.0, align=0.6)
     L.scatter("eggs_small", 0.08, (-52, -16, -76), (-10, -2, -50), up=(-1, 1), cluster=0.6, clear=1.6, align=1.0)
 
@@ -325,9 +327,9 @@ def canal(L, W):
         m.add(BLOOD, v, np.tile([0, 1, 0], (29, 1)), idx, 0.05, uv=v[:, [0, 2]])
     L.mesh(m, solid=False, name="BloodPools", far=120)
     # Dock, valve, basin
-    m = solids.Mesh()
-    hit = W.ray((51, 0, 10), (0, 1, 0), 15); cluster(m, hit[0], 9, 2.2, 3.4, 0.34, 71)
-    hit = W.ray((90, 0, -70), (0, 1, 0), 15); cluster(m, hit[0], 11, 3.0, 3.6, 0.4, 72); L.mesh(m, solid=False, name="CanalLamps", far=70)
+    m, cords = solids.Mesh(), solids.Mesh()
+    hit = W.ray((51, 0, 10), (0, 1, 0), 15); cluster(m, cords, W, hit[0], 9, 2.2, 3.4, 0.34, 71)
+    hit = W.ray((90, 0, -70), (0, 1, 0), 15); cluster(m, cords, W, hit[0], 11, 3.0, 3.6, 0.4, 72); L.mesh(m, solid=False, name="CanalLamps", far=70); L.mesh(cords, solid=False, name="CanalLampCords", far=70)
     glow(L, 51, 2.8, 10, 5.0, 14.0, ROSE); glow(L, 90, 2.0, -70, 6.0, 17.0, BLUE)
     for q in ((-45, -12, -62), (-15, -12, -66), (-32, -12, -84), (-28, -12.5, -57), (-46, -12, -78), (-30, -7, -70)):
         hot(L, *q, 3.6, 12.0)
@@ -349,7 +351,8 @@ CORAL, GOLD, SEA, VIOLET = "ff8a70", "ffcf7a", "78f0c8", "b49aff"
 def flower(m, at, height, spread, material, petals=7, seed=1):
     """A thing between a flower and a sea anemone: a ridged stalk, two rings of petals that curl over, lamps in its throat."""
     g = np.random.default_rng(seed); at = np.asarray(at, float); tilt = g.uniform(-0.12, 0.12, 2); top = at + (tilt[0] * height, height * 0.72, tilt[1] * height)
-    m.tube(VESSEL, solids.smooth_path(np.array([at - (0, 0.2, 0), at + (0, height * 0.3, 0), top]), 0.15), [height * 0.13, height * 0.07, height * 0.10], 10, cap=False, wear=0.3, grime=0.1, wet=0.6)
+    m.tube(VESSEL, solids.smooth_path(np.array([at - (0, 0.5, 0), at + (0, height * 0.3, 0), top]), 0.15), [height * 0.13, height * 0.07, height * 0.10], 10, cap=False, wear=0.3, grime=0.1, wet=0.6)
+    bulb(m, top + (0, height * 0.02, 0), height * 0.135, VESSEL, 10, 7, 0.8)          # what the petals grow from
     for ring, (n, long, lift) in enumerate(((petals, 1.0, 0.75), (petals - 2, 0.6, 1.5))):
         for i in range(n):
             a = (i + 0.5 * ring) / n * 2 * math.pi + g.uniform(-.12, .12); out = np.array([math.cos(a), 0, math.sin(a)]); side = np.array([-math.sin(a), 0, math.cos(a)])
@@ -377,12 +380,12 @@ def garden(L, W):
     # Light enough to see it from the far end of the last stretch
     L.light("spot", *(c + d * 5.5 + (0, 2.4, 0)), math.degrees(math.atan2(d[0], d[2])), 82, energy=26.0, reach=26.0, angle=42.0, color="ffa86a", fog=1.8, shadow="on", priority=5.0, style="breathe")
     glow(L, *(c + d * 2.5 + (0, 1.8, 0)), 6.0, 11.0, CORAL, fog=1.4); glow(L, 23, -1.5, -235, 7.0, 16.0, GOLD, fog=0.8)
-    x, z = 23, -235; m = solids.Mesh(); g = np.random.default_rng(17)
+    x, z = 23, -235; m, cords = solids.Mesh(), solids.Mesh(); g = np.random.default_rng(17)
     for i, (n, col, mat) in enumerate((("a", CORAL, "bloom_coral"), ("b", SEA, "bloom_sea"), ("c", GOLD, "bloom_gold"), ("d", VIOLET, "bloom_violet"))):
         for k in range(2):
             q = i * 90 + k * 47 + 20; px, _, pz = ring_at((x, z), 6.5 + k * 1.2, q, 0); hit = W.ray((px, -2, pz), (0, 1, 0), 15)
             if hit:
-                cluster(m, hit[0], 6, 1.4, 4.2, 0.36, i * 9 + k, MAT + mat); glow(L, px, hit[0][1] - 3.4, pz, 4.0, 10.0, col, fog=1.4)
+                cluster(m, cords, W, hit[0], 6, 1.4, 4.2, 0.36, i * 9 + k, MAT + mat); glow(L, px, hit[0][1] - 3.4, pz, 4.0, 10.0, col, fog=1.4)
         a2 = i * 90 + 62
         if abs((a2 + 90) % 360) > 40:
             for k, (r, h) in enumerate(((7.6, 2.6), (6.3, 1.5), (7.0, 0.9))):
@@ -393,7 +396,7 @@ def garden(L, W):
         q = 25 + i * 72; top = W.hang([ring_at((x, z), 9.0, q + k * 7, -3) for k in range(5)])
         if top:
             curtain(m, top, 3.2 + i % 3 * 0.7, MAT + ("bloom_coral", "bloom_sea", "bloom_violet", "bloom_gold", "bloom_coral")[i], 4, seed=50 + i, lit=1.2)
-    L.mesh(m, solid=False, name="GardenEdge")
+    L.mesh(m, solid=False, name="GardenEdge"); L.mesh(cords, solid=False, name="GardenEdgeCords")
 
 
 def build(L):
