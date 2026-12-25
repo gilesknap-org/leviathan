@@ -97,7 +97,8 @@ func _first_sight() -> void:
 	await Story.cutscene(&"cs_heart")
 	Game.set_objective("Find a way to the bore")
 	# The lookout saved a step before this scene; without this a death in the yard would bring it back
-	($Play/Lookout as Checkpoint).activate()
+	if zone and zone.name == &"Balcony":
+		($Play/Lookout as Checkpoint).activate()
 	await get_tree().create_timer(8.0, false).timeout
 	Music.set_state(&"calm")
 
