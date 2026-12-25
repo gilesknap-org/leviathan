@@ -1,5 +1,6 @@
 extends "res://levels/l1_station/test/walk_stage.gd"
 # retry=1: dying goes back to the last save, as it does for a person. resume=1 from=<step>: goes on from the last process's save.
+# dry=1: starts without a round.
 # The steps of a whole playthrough, on level 1's walker. The other ways up need swimming and the grapple: walk_stage.gd tests those.
 
 const Swimmer := preload("res://levels/l3_cisterns/test/swimmer.gd")
@@ -30,6 +31,7 @@ const ROUTE := [
 ## Game seconds without getting nearer the mark, killing something or finishing a step. Then the run ends where it is.
 const PATIENCE := 60.0
 
+var route := ROUTE
 var stalled := false
 var deaths := 0
 var _swimmer: Swimmer
@@ -75,7 +77,7 @@ func play(args: PackedStringArray) -> void:
 		var kv := a.split("=", true, 1)
 		opt[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	Settings.volatile = true
-	SaveFile.path = "user://run_l3.json"
+	SaveFile.path = "user://run_l3%s.json" % opt.get("way", "")
 	seed(int(opt.seed))
 	trace = opt.has("trace")
 	Game.level_id = &"l3_cisterns"
@@ -89,6 +91,9 @@ func play(args: PackedStringArray) -> void:
 	kit.reserve = {rivets = 36, shells = 8}
 	kit.injectors = 1
 	kit.flares = 2
+	if opt.has("dry"):
+		kit.loaded = {rivet_gun = 0, breacher = 0}
+		kit.reserve = {}
 	Game.loadout = kit
 	_opt = opt
 	var from := int(opt.from)
@@ -107,10 +112,16 @@ func play(args: PackedStringArray) -> void:
 		await _grant(from)
 	if from == 11 and not opt.has("resume"):
 		await _at_the_ribs(float(opt.get("hp", "50")))
+	if opt.has("dry") and from == 4:
+		# At the choir door with the shore won and nothing left to fire
+		for zone: String in ["ShoreFight", "Threads"]:
+			(_find(zone) as EncounterZone).load_state(true)
+		_player.global_position = Vector3(24.0, 2.6, 5.5)
+		_player.health = 60.0
 	var i := from
-	while i < mini(ROUTE.size(), int(opt.to) + 1):
+	while i < mini(route.size(), int(opt.to) + 1):
 		_step_now = i
-		if await _do(ROUTE[i]):
+		if await _do(route[i]):
 			i += 1
 			continue
 		if stalled or not opt.has("retry"):
@@ -127,11 +138,11 @@ func play(args: PackedStringArray) -> void:
 		_say("back at step %d, %s" % [i, _state()])
 	if deaths:
 		print("RUN DEATHS %d" % deaths)
-	if int(opt.to) < ROUTE.size() - 1:
+	if int(opt.to) < route.size() - 1:
 		print("RUN PART %s to %s passed in %.0f s, hurt %d, stuck %d" % [opt.from, opt.to, clock, hurt, stuck])
 		return
 	var wait := 0.0
-	while int(opt.to) >= ROUTE.size() and not _level.finished and wait < 200.0 and not dead:
+	while int(opt.to) >= route.size() and not _level.finished and wait < 200.0 and not dead:
 		await _tick()
 		wait += 1.0 / 60.0
 	print("RUN %s in %.0f s, hurt %d, stuck %d, revealed %s" % ["COMPLETE" if _level.finished and not stuck else ("finished with help" if _level.finished else "NOT FINISHED"), clock, hurt, stuck, Game.flag(&"revealed")])
@@ -189,7 +200,7 @@ func _do(s: Array) -> bool:
 
 func _grant(at: int) -> void:
 	for i in at:
-		match ROUTE[i][3]:
+		match route[i][3]:
 			"Fork":
 				for f: StringName in [&"l3_at_her", &"l3_found"]:
 					Game.set_flag(f)
@@ -198,8 +209,8 @@ func _grant(at: int) -> void:
 			"Puzzle_cards": Game.set_flag(&"puzzle_cards")
 			"Strike": (_find("Strike") as Interactable).use(_player)
 	for k in range(at - 1, -1, -1):
-		if ROUTE[k][2] != Vector3.INF:
-			_player.global_position = ROUTE[k][2] + Vector3.UP * 0.3
+		if route[k][2] != Vector3.INF:
+			_player.global_position = route[k][2] + Vector3.UP * 0.3
 			break
 	for i in 60:
 		await get_tree().physics_frame

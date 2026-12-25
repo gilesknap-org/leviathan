@@ -4050,7 +4050,7 @@ kind = "amber"
 amount = 3
 
 [node name="RivetsNave" type="Node3D" parent="Play" unique_id=1852409257]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.4, 3.45, 9.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.6, 3.45, 8.4)
 script = ExtResource("41_sl2n6")
 amount = 18
 
@@ -4065,7 +4065,7 @@ kind = "shells"
 amount = 2
 
 [node name="FlaresNave" type="Node3D" parent="Play" unique_id=1955798879]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.4, 3.45, 10.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.8, 3.45, 10.8)
 script = ExtResource("41_sl2n6")
 kind = "flare"
 amount = 2
