@@ -1,5 +1,5 @@
 {
-	"mended": false,
+	"mended": true,
 	"grown": ["fan", "fan_big", "bloom_a", "bloom_b", "plate", "beads", "threads", "threads_long", "lanterns", "lanterns_big", "fern", "fern_big", "star"],
 	"hangs": ["Geo/EdgeLamps", "Geo/MeadowLamps", "Geo/HollowLamps", "Geo/LastLamps"],
 	"whole": [

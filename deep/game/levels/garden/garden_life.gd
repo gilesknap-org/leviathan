@@ -139,11 +139,11 @@ static func floor_under(from: Node3D, at: Vector3, deep := 6.0) -> Dictionary:
 ## How high the water stands over this place, or far down when there is none.
 static func water_over(from: Node, at: Vector3) -> float:
 	for n in from.get_tree().get_nodes_in_group(&"water"):
-		var sheet := n as MeshInstance3D
-		if sheet:
-			var box := sheet.global_transform * sheet.get_aabb()
-			if box.end.y > at.y and box.end.y < at.y + 4.0 and Rect2(box.position.x, box.position.z, box.size.x, box.size.z).has_point(Vector2(at.x, at.z)):
-				return box.end.y
+		var pool := n as WaterVolume
+		if pool:
+			var p := pool.to_local(at)
+			if p.y < 0.0 and p.y > -4.0 and absf(p.x) < pool.size.x * 0.5 and absf(p.z) < pool.size.z * 0.5:
+				return pool.surface_y()
 	return -INF
 
 static func mesh_of(id: String) -> MeshInstance3D:
