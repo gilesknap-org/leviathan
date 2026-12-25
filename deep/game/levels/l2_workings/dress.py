@@ -183,7 +183,7 @@ def east(L, m):
 def timber(L, m):
     sign(m, "poster_sleep", -31.0, 1.8, 31.6, 200, posts=1.6)
     for name, x, y, z, yaw in (("crate_wood", -39.4, 0, 47.4, 10), ("crate_wood", -51.0, 0, 47.4, 30), ("barrel", -37.0, 0, 49.0, 0), ("mine_cart", -50.4, 0, 41.6, 2), ("rubble", -51.2, 0, 26.0, 60), ("crate_steel", -37.2, 0, 26.2, 15), ("crate_wood", -49.2, 5.4, 35.4, 20), ("crate_steel", -39.0, 5.4, 26.0, 5),
-            ("crate_wood", -64.0, 0, 39.2, 12), ("crate_wood", -65.2, 0, 39.7, 48), ("crate_steel", -70.6, 0, 36.6, 25), ("workbench", -63.4, 0, 47.0, 90), ("lathe_machine", -76.8, 0, 34.6, 90), ("crate_wood", -79.6, 0, 27.0, 0), ("crate_wood", -79.4, 0, 28.4, 30), ("rubble", -62.6, 0, 28.6, 0), ("crate_wood", -79.7, 5.43, 24.7, 8), ("shelf", -80.2, 5.43, 40, 90), ("desk", -37.4, 5.4, 37.0, 180), ("chair", -37.2, 5.4, 35.9, 30), ("locker", -39.2, 5.4, 36.9, 180)):
+            ("crate_wood", -64.0, 0, 39.2, 12), ("crate_wood", -65.2, 0, 39.7, 48), ("crate_steel", -70.6, 0, 36.6, 25), ("workbench", -63.4, 0, 47.0, 90), ("lathe_machine", -76.8, 0, 34.6, 90), ("crate_wood", -79.6, 0, 27.0, 0), ("crate_wood", -79.4, 0, 28.4, 30), ("rubble", -62.6, 0, 28.6, 0), ("crate_wood", -79.15, 5.43, 24.95, 8), ("shelf", -80.2, 5.43, 40, 90), ("desk", -37.4, 5.4, 37.0, 180), ("chair", -37.2, 5.4, 35.9, 30), ("locker", -39.2, 5.4, 36.9, 180)):
         L.piece(name, x, y, z, yaw)
     L.decal("chalk_goodnight", -51.4, 1.6, 31.0, (1.0, 1.0), facing="w", depth=0.8); L.decal("claw", -36.6, 1.5, 43.5, (1.2, 1.2), facing="e", depth=0.8); L.decal("chalk_arrow", -48.6, 1.6, 30.4, (0.7, 0.7), facing="e", depth=0.8)
     L.decal("blood_drag", -56, 0, 36, (1.3, 3.2), roll=90); L.decal("blood_pool", -72.6, 0, 37.8, (2, 2)); L.decal("stain", -70, 0, 34, (5, 5))
