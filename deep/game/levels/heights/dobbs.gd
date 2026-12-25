@@ -10,6 +10,7 @@ func _ready() -> void:
 	if ResourceLoader.exists(MODEL):
 		var real := (load(MODEL) as PackedScene).instantiate()
 		add_child(real)
+		Lips.give(real, &"dobbs")
 		var found := real.find_children("*", "AnimationPlayer", true, false)
 		if found:
 			_anim = found[0]

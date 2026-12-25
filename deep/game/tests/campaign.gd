@@ -1,8 +1,10 @@
 extends Node
 # The whole campaign in the order Game.LEVELS gives: each level is entered the way the game enters it, stood
-# in, reloaded from every one of its checkpoints and left by its own exit, up to the credits. It does not play
-# the levels: what an exit waits for is set by hand in _leave().
-#   run.sh test campaign                               all of it
+# in, brought back from its checkpoints and left by its own exit, up to the credits. It does not play the
+# levels: what an exit waits for is set by hand in _leave().
+# Every checkpoint is saved, read back and stood on. Building a level again takes seconds, so only its last
+# checkpoint goes through "Continue"; CAMPAIGN_FULL=1 does that with all of them.
+#   run.sh test campaign                                all of it
 #   CAMPAIGN=l3_cisterns,l4_fever run.sh test campaign  only these, so that several can run side by side
 
 ## Clock speed while there is nothing to look at: fades, scenes and endings.
@@ -53,14 +55,12 @@ func until(done: Callable, patience := PATIENCE) -> bool:
 func level() -> Level:
 	return Game.level as Level if is_instance_valid(Game.level) else null
 
-func built(index: int) -> bool:
-	return ResourceLoader.exists(Game.level_path(Game.LEVELS[index].id))
-
-## The place in LEVELS that should come after this one, or -1 for the credits. Levels that are not built
-## are passed over, and none follows itself.
+## The place in LEVELS that should come after this one, or -1 for the credits. A planned level that is not
+## built is passed over, and none follows itself.
 func after(index: int) -> int:
 	for i in range(index + 1, Game.LEVELS.size()):
-		if built(i) and (index < 0 or Game.LEVELS[i].id != Game.LEVELS[index].id):
+		var entry: Dictionary = Game.LEVELS[i]
+		if entry.id != Game.LEVELS[index].id and (not entry.get("planned", false) or ResourceLoader.exists(Game.level_path(entry.id))):
 			return i
 	return -1
 
@@ -71,9 +71,7 @@ func run() -> Array[String]:
 	Game.level_started.connect(_on_level)
 	_skipping = true
 	var only := OS.get_environment("CAMPAIGN").split(",", false)
-	var at := after(-1)
-	_where = "LEVELS"
-	check(at >= 0, "no level is built")
+	var at := 0
 	var here := false
 	while at >= 0:
 		var next := after(at)
@@ -96,12 +94,10 @@ func _on_level(node: Node) -> void:
 	(node as Level).began.connect(func() -> void: _began = true)
 
 func _enter(index: int) -> void:
-	if index == after(-1):
+	if index == 0:
 		Game.new_game(Tuning.STANDARD)
-	elif (Game.start_level as Callable).get_argument_count() > 1:
-		(Game.start_level as Callable).call(Game.LEVELS[index].id, index)
 	else:
-		Game.start_level(Game.LEVELS[index].id)
+		Game.start_level(Game.LEVELS[index].id, index)
 
 ## One level. `here` when the level before has just led into it. Returns whether its exit led to the next.
 func _level(index: int, next: int, here: bool) -> bool:
@@ -130,8 +126,9 @@ func _level(index: int, next: int, here: bool) -> bool:
 	hurry(false)
 	var stops := _stops()
 	check(not stops.is_empty(), "no checkpoints")
+	var full := OS.get_environment("CAMPAIGN_FULL") != ""
 	for key in stops:
-		await _checkpoint(id, key)
+		await _checkpoint(id, key, full or key == stops[-1])
 	var led := await _exit(id, next)
 	print("     %-12s ready in %4.1f s, %2d checkpoints, exit to %-12s %s, %3.0f s in all" % [id, load_time, stops.size(),
 		String(Game.LEVELS[next].id) if next >= 0 else "the credits", "ok" if bad.size() == problems else "%d PROBLEMS" % (bad.size() - problems),
@@ -160,8 +157,8 @@ func _footing() -> String:
 		return "has nothing solid below, at %s" % at
 	return ""
 
-## Save there, load the save as "Continue" does, and stand up.
-func _checkpoint(id: StringName, key: String) -> void:
+## Save there, go back to it from the save, and stand up. `rebuild` loads the level again as "Continue" does.
+func _checkpoint(id: StringName, key: String, rebuild: bool) -> void:
 	var stop := level().get_node_or_null(key) as Checkpoint
 	if not check(stop != null, "%s is gone after a reload" % key):
 		return
@@ -171,19 +168,27 @@ func _checkpoint(id: StringName, key: String) -> void:
 		return
 	var spot := stop.spawn_transform().origin
 	hurry(true)
-	Game.continue_game()
-	var loaded := await until(func() -> bool: return not Game._busy and _began)
+	var loaded := true
+	if rebuild:
+		Game.continue_game()
+		loaded = await until(func() -> bool: return not Game._busy and _began)
+	else:
+		await until(func() -> bool: return not Story.in_cutscene)
+		Game.checkpoint_id = ""
+		loaded = Game.read_save()
 	hurry(false)
 	if not check(loaded and level() != null and Game.level_id == id and Game.checkpoint_id == key, "%s did not load again" % key):
 		return
 	var player := level().player
 	player.invulnerable = true
-	await wait(0.5)
+	if not rebuild:
+		player.place(level()._start_transform())
+	await wait(0.4)
 	# Dropping from a little above the ground is fine
 	await until(func() -> bool: return player.is_on_floor(), 1.5)
 	check(_footing() == "", "back at %s the player %s" % [key, _footing()])
 	var gap := player.global_position.distance_to(spot)
-	check(gap < 2.0, "back at %s the player is %.1f m from it" % [key, gap])
+	check(gap < 2.0 or _footing() != "", "back at %s the player is %.1f m from it" % [key, gap])
 
 ## What is always so by the time a player reaches a checkpoint.
 func _before(stop: Checkpoint) -> void:
@@ -220,7 +225,7 @@ func _exit(id: StringName, next: int) -> bool:
 		var scene := get_tree().current_scene
 		return check(scene != null and scene.scene_file_path == "res://ui/credits.tscn", "the last level did not lead to the credits")
 	var want: StringName = Game.LEVELS[next].id
-	var right: bool = level() != null and level() != this and Game.level_id == want and (not "step" in Game or Game.get("step") == next)
+	var right: bool = level() != null and level() != this and Game.level_id == want and Game.step == next
 	return check(right, "led to %s, not %s" % [Game.level_id if level() else &"no level", want])
 
 func _press(action: StringName) -> void:

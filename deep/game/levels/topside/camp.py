@@ -119,7 +119,7 @@ def wreckage(L):
     for i, (x, z) in enumerate(((104, 30), (93, 8), (91, 70), (104, -9))): net(L, x, z, 0, 60 + i, 1.2 - 0.15 * i)
     pots(L, 87.8, 21.2, 80, 6); pots(L, 90.0, 23.4, 20, 3); pots(L, 101.5, -31.5, 130, 4)
     for n, x, z, yaw, tilt in (("crate_wood_broken", 105, 34, 30, None), ("crate_wood", 101, 27.5, 70, (18, 6)), ("barrel", 109, 38, 10, (88, 0)), ("crate_wood_small", 107.5, 21, 50, (12, -9)), ("barrel_teal", 98, 65.5, 120, (86, 0)), ("crate_wood_small", 101.8, 58.2, 12, (0, 14)),
-            ("pallet", 103, 63, 60, (6, 4)), ("cable_reel", 95, 12.5, 30, None), ("sandbags", 88.5, 3.5, 100, None), ("crate_steel", 86, 20.2, 95, None), ("barrel_group", 82, 13.6, 10, None), ("minecart_tipped", 85, 7.0, 35, None)):
+            ("pallet", 103, 63, 60, (6, 4)), ("cable_reel", 95, 12.5, 30, None), ("sandbags", 88.5, 3.5, 100, None), ("crate_steel", 86, 20.2, 95, None), ("barrel_group", 82, 13.6, 10, None), ("minecart_tipped", 88.5, 13.5, 35, None)):
         L.piece(n, x, g.at(x, z) - (0.10 if tilt else 0.02) + (0.28 if tilt and tilt[0] > 80 else 0), z, yaw, tilt=tilt)
     m = solids.Mesh()
     for i in range(26):

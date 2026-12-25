@@ -91,7 +91,7 @@ class Walker extends Bot:
 		_since += delta
 		super(delta)
 		var here := player.global_position
-		if goal == Vector3.INF or _target or here.distance_to(goal) < 1.6 or here.distance_to(_anchor) > 0.4:
+		if goal == Vector3.INF or _target or Story.in_cutscene or here.distance_to(goal) < 1.6 or here.distance_to(_anchor) > 0.4:
 			_anchor = here
 			_held = 0.0
 		_held += delta
@@ -146,6 +146,10 @@ func play(args: PackedStringArray) -> void:
 	_bot = Walker.new()
 	_bot.setup(_player, StringName(opt.skill), int(opt.seed))
 	add_child(_bot)
+	if opt.has("film"):
+		var watch: Node = preload("res://levels/l1_station/test/watch.gd").new()
+		add_child(watch)
+		watch.begin(opt)
 	for i in STEPS.size():
 		if i < int(opt.from) or i > int(opt.to):
 			continue
@@ -164,6 +168,9 @@ func play(args: PackedStringArray) -> void:
 
 ## For working on a late part: grants what the earlier steps would have.
 func _jump_in(at: int) -> void:
+	if at > 20:
+		for id: String in ["WashroomBite", "CommonFight", "ShopFight", "HubAmbush", "TunnelFight"]:
+			(_find(id) as EncounterZone).done = true
 	for i in at:
 		var s: Array = STEPS[i]
 		if s[1] in ["use", "take"]:
@@ -231,7 +238,7 @@ func _walk(goal: Vector3, title: String, within := REACH) -> void:
 			continue
 		seconds += 1.0 / 60.0
 		var gap := _player.global_position - goal
-		if Vector2(gap.x, gap.z).length() < within and absf(gap.y) < 1.6 and not _busy():
+		if Vector2(gap.x, gap.z).length() < within and absf(gap.y) < 1.6 and _player.is_on_floor() and not _busy():
 			break
 		if trace and fmod(seconds, 4.0) < 1.0 / 60.0:
 			_say("   %s, %s" % [_state(), title])
@@ -400,7 +407,7 @@ func _floor_ahead(way: Vector3) -> bool:
 	return false
 
 func _down(edge: Vector3, ladder: Ladder, title: String) -> void:
-	await _walk(edge, title, 0.9)
+	await _walk(edge, title, 0.4)
 	await _climb(ladder, func() -> bool: return _player.global_position.y < ladder.global_position.y + 0.5 and _player.is_on_floor(), title, ladder.global_position, true)
 
 func _up(near: Vector3, ladder: Ladder, title: String) -> void:
@@ -445,7 +452,8 @@ func _puzzle(room: PuzzleRoom, title: String) -> void:
 		var scene := room.get_child(0)
 		if scene.has_method("solve"):
 			scene.call("solve")
-		for i in 600:
+		# It turns one piece at a time
+		for i in 3600:
 			if Game.flag(StringName("puzzle_" + room.id)):
 				break
 			await _tick()
@@ -507,5 +515,12 @@ func _say(text: String) -> void:
 	print("WALK %5.0fs %s" % [clock, text])
 
 func _note_health(v: float) -> void:
+	if trace and v < _last - 1.0:
+		var by: Enemy
+		for e: Enemy in get_tree().get_nodes_in_group(&"enemy"):
+			if e.alive and (not by or e.global_position.distance_to(_player.global_position) < by.global_position.distance_to(_player.global_position)):
+				by = e
+		var to := (by.global_position - _player.global_position) * Vector3(1, 0, 1) if by else Vector3.FORWARD
+		_say("   hit for %d, %d left; nearest %s %.1f m off, %d degrees from straight ahead" % [_last - v, v, by.id if by else &"none", to.length(), rad_to_deg((_player.view.forward() * Vector3(1, 0, 1)).angle_to(to))])
 	hurt += maxf(_last - v, 0.0)
 	_last = v

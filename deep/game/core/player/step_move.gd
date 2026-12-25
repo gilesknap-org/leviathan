@@ -25,6 +25,17 @@ static func climb(body: CharacterBody3D, motion: Vector3, max_step: float) -> fl
 	var over := raised.translated(ahead)
 	if not body.test_move(over, Vector3.DOWN * (lift + 0.05), contact):
 		return 0.0
+	# On the very edge it would only slide off again: go on until it can stand, if there is room.
+	for further: float in [0.12, 0.17, 0.22]:
+		if contact.get_normal().angle_to(Vector3.UP) < body.floor_max_angle - 0.02:
+			break
+		var on := raised.translated(motion.normalized() * further)
+		var under := KinematicCollision3D.new()
+		if body.test_move(raised, on.origin - raised.origin) or not body.test_move(on, Vector3.DOWN * (lift + 0.05), under):
+			break
+		ahead = on.origin - raised.origin
+		over = on
+		contact = under
 	var landing := over.origin.y + contact.get_travel().y
 	var rise := landing - from.origin.y
 	if rise < 0.015 or rise > max_step:
