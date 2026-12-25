@@ -6,10 +6,12 @@ const LAYER := 1 << 1
 
 ## Rear sight, front sight (x right, y forward, z up on the weapon) and distance from the eye.
 const SIGHTS := {
-	&"rivet_gun": [Vector3(0.004, -0.01, 0.119), Vector3(0, 0.32, 0.1245), 0.27],
 	&"breacher": [Vector3(0, -0.03, 0.106), Vector3(0, 0.375, 0.0925), 0.27],
 	&"arc_lance": [Vector3(0, -0.05, 0.142), Vector3(0, 0.4, 0.12), 0.3],
 }
+## Magnified, sights and gauge would stand in front of what is shot at. This one is held low instead, and the
+## crosshair draws a ring. Metres, and degrees.
+const HELD_LOW := {&"rivet_gun": [Vector3(0.055, -0.115, 0.03), Vector3(3, 0, 0)]}
 ## The hand with something in it, and how fast its clip is played.
 const GESTURES := {&"injector": 1.6, &"flare": 1.8, &"grapple": 1.0}
 ## Brings the drawn swing's contact to Spanner.CONTACT.
@@ -172,6 +174,8 @@ func fire(data: WeaponData) -> void:
 	_twist = randf_range(-1, 1) * data.recoil * 1.2
 	_flash_time = 0.045
 	_flash.scale = Vector3.ONE * randf_range(0.8, 1.2) * (1.0 if data.pellets == 1 else 1.9)
+	if HELD_LOW.has(shown):
+		_flash.scale *= 1.0 - 0.5 * player.arsenal.aim_amount
 	_flash.rotation.z = randf() * TAU
 	_flash.visible = true
 
@@ -210,6 +214,9 @@ func _process(delta: float) -> void:
 	m.run(_run > 0.5)
 	var at := Vector3.ZERO
 	var turn := Vector3.ZERO
+	if HELD_LOW.has(shown):
+		at += HELD_LOW[shown][0] * aim
+		turn += HELD_LOW[shown][1] * aim
 	var breath := Time.get_ticks_msec() * 0.001
 	at += Vector3(sin(breath * 0.9) * 0.0012, sin(breath * 1.7) * 0.0022, 0) * steady
 	at += Vector3(view.bob.x * 0.55, -absf(view.bob.x) * 0.5 + view.bob.y * 0.4, 0) * steady * (1.0 + _run)

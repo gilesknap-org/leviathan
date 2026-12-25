@@ -144,7 +144,8 @@ func _friends() -> void:
 		if anselm._ask.enabled:
 			break
 		await get_tree().physics_frame
-	_say(anselm._ask.enabled and anselm._planks[0].position.y < 0.6, "he takes the boards down: " + anselm._ask.prompt(player))
+	await _frames(30)         # the last of them is still falling when he can be spoken to
+	_say(anselm._ask.enabled and anselm._planks.all(func(p: Node3D) -> bool: return p.position.y < 0.6), "he takes the boards down: " + anselm._ask.prompt(player))
 	var before := level.find_children("*", "Pickup", true, false).size()
 	anselm._ask.use(player)
 	await _frames(5)
@@ -353,9 +354,16 @@ func _foreman_gets_about() -> void:
 		spots.append(Vector3(sin(deg_to_rad(phi)), 0, cos(deg_to_rad(phi))) * 14.5 + Vector3.DOWN * 36.0)
 	# The first once more at the end: by then he has long been awake
 	spots.append(spots[0])
-	for from: Vector3 in [Vector3(1.55, -36, -13.4), Vector3(0, -36, 7.5)]:
+	var trips := [[Vector3(1.55, -36, -13.4), spots], [Vector3(0, -36, 7.5), spots]]
+	# From behind a pillar to somebody just past its edge: he used to run into it for ever
+	for phi: float in [30.0, 150.0]:
+		var behind := Vector3(sin(deg_to_rad(phi)), 0, cos(deg_to_rad(phi))) * 14.2 + Vector3.DOWN * 36.0
+		trips.append([NavigationServer3D.map_get_closest_point(map, behind), [spots[2 + int(phi / 30.0) - 1]]])
+	for trip: Array in trips:
+		var from: Vector3 = trip[0]
+		var places: Array = trip[1]
 		var late: Array[String] = []
-		for spot in spots:
+		for spot: Vector3 in places:
 			var there := NavigationServer3D.map_get_closest_point(map, spot)
 			boss.health = boss.max_health
 			boss.global_position = from + Vector3.UP * 0.05
@@ -372,7 +380,7 @@ func _foreman_gets_about() -> void:
 					break
 			if not near:
 				late.append("%s stopped at %s, %s, looking for %s" % [there.snapped(Vector3.ONE * 0.1), boss.global_position.snapped(Vector3.ONE * 0.1), Enemy.State.keys()[boss.state], boss.senses.last_known.snapped(Vector3.ONE * 0.1)])
-		_say(late.is_empty(), "from %s he gets to %d of %d places%s" % [from, spots.size() - late.size(), spots.size(), "" if late.is_empty() else ": " + "; ".join(late)])
+		_say(late.is_empty(), "from %s he gets to %d of %d places%s" % [from.snapped(Vector3.ONE * 0.1), places.size() - late.size(), places.size(), "" if late.is_empty() else ": " + "; ".join(late)])
 
 ## The level looks its own pieces up by name: each name must belong to one node, and that not in a puzzle.
 func _own_names() -> void:

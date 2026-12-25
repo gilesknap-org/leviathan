@@ -31,6 +31,16 @@ func _ready() -> void:
 			var at := p.global_position + Vector3(cos(a) * r.x * f, 0, sin(a) * r.y * f)
 			at.y -= 0.62 * (1.0 - f * f) + 0.02
 			_add_anemone(at, ["e0506a", "f08a4a", "7ad0a8", "b46ad8"][rng.randi() % 4], rng.randf_range(0.7, 1.5))
+	_set_down()
+
+## On the rock itself, as soon as there is any to feel for.
+func _set_down() -> void:
+	await get_tree().physics_frame
+	for a in _anemones:
+		var at := a.global_position
+		var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3.UP * 0.8, at + Vector3.DOWN * 0.8, 1))
+		if hit:
+			a.global_position.y = hit.position.y - 0.005
 
 func _add_anemone(at: Vector3, ink: String, big: float) -> void:
 	var a := Node3D.new()
@@ -92,6 +102,10 @@ func _add_crabs(who: Node3D) -> void:
 		var a := i * 2.4
 		_crabs.append({node = c, home = Vector3(99.0 + sin(a) * 9.0, 0, 54.0 + cos(a * 1.7) * 26.0), run = Vector3.ZERO, t = randf() * 5.0})
 		_put(_crabs[-1], _crabs[-1].home)
+		if c.global_position == Vector3.ZERO:
+			# Its home is under water or off the beach: no crab
+			_crabs.pop_back()
+			c.queue_free()
 	who.set_meta(&"crabs", true)
 
 func _put(c: Dictionary, at: Vector3) -> void:

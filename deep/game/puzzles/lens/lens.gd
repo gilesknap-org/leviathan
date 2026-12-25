@@ -202,6 +202,8 @@ func _apparatus() -> void:
 		m.grime = 0.1 + 0.1 * (i % 3)
 		m.block("wood_dark", Vector3(8.7, 0.27, 0.05), Vector3(0, 0.72 + i * 0.275, FOCUS.z - 0.42), 0.006)
 	m.block("steel_dark", Vector3(8.7, 5.8, 0.02), Vector3(0, 3.45, FOCUS.z - 0.45), 0.0)
+	for x: float in [-4.2, 0.0, 4.2]:
+		m.block("wood_dark", Vector3(0.14, size.y, 0.1), Vector3(x, size.y * 0.5, FOCUS.z - 0.5), 0.006)
 	m.grime = 0.05
 	var c := Vector3(FOCUS.x - BACK, FOCUS.y, FOCUS.z)
 	# The lens: a drum of prisms in a brass frame, seen from its side... from the front it is a great almond of glass.
@@ -229,10 +231,12 @@ func _apparatus() -> void:
 			m.tube("brass", line, 0.018, 8)
 	for s: float in [-1.0, 1.0]:
 		m.block("brass", Vector3(0.2, 0.1, 0.5), c + Vector3(0, s * 1.38, 0), 0.02)
-		m.tube("brass", [c + Vector3(0, s * 1.4, 0), c + Vector3(0, -2.3 if s < 0 else 4.0, 0)], 0.045, 12)
+		m.tube("brass", [c + Vector3(0, s * 1.4, 0), Vector3(c.x, 0.0 if s < 0 else size.y, c.z)], 0.045, 12)
 	# A small brass eye where the light crosses over.
 	m.hoop("brass", 0.075, 0.012, Mold.along(FOCUS, Vector3.RIGHT), 24, 8)
-	m.tube("brass", [FOCUS + Vector3(0, -0.08, 0), FOCUS + Vector3(0, -2.3, 0)], 0.018, 8)
+	m.tube("brass", [FOCUS + Vector3(0, -0.08, 0), Vector3(FOCUS.x, 0, FOCUS.z)], 0.018, 8)
+	for y: float in [0.1, 1.5]:
+		m.tube("brass", [FOCUS + Vector3(0, -y, 0), FOCUS + Vector3(0, -y, -0.42)], 0.014, 8)
 	# The ring rail, with a notch for every place.
 	for r: float in [RING - 0.12, RING + 0.12]:
 		var line := []
@@ -247,7 +251,12 @@ func _apparatus() -> void:
 	var shore := []
 	for i in 61:
 		shore.append(toward(lerpf(-6.0, 6.0, i / 60.0), COAST + 0.09))
+	# Its foot is on the floor, its head is stayed to the board, and so is its middle
+	var foot: Vector3 = shore[0]
+	shore.push_front(Vector3(foot.x - 0.08, 0, foot.z))
 	m.tube("steel_dark", shore, 0.055, 8)
+	for i: int in [16, 46, 61]:
+		m.tube("steel_dark", [shore[i], shore[i] + Vector3(0, 0, -0.42)], 0.03, 8)
 	m.solid_box(Vector3(8.8, 6.0, 0.7), Vector3(0, 3.0, FOCUS.z - 0.1), &"wood")
 	# A rail to lean on.
 	m.tube("brass", [Vector3(-4.3, 0.95, -6.5), Vector3(4.3, 0.95, -6.5)], 0.024, 10)
@@ -285,6 +294,8 @@ func _slats() -> void:
 		f.block("wood_dark", Vector3(0.07, 2.9, 0.42), Vector3(x, FOCUS.y, FOCUS.z), 0.012)
 	for s_: float in [-1.0, 1.0]:
 		f.block("wood_dark", Vector3(0.72, 0.09, 0.42), Vector3(SUN + 0.28, FOCUS.y + s_ * 1.42, FOCUS.z), 0.012)
+		for x: float in [SUN - 0.04, SUN + 0.6]:
+			f.block("wood_dark", Vector3(0.09, 1.62, 0.09), Vector3(x, 0.81, FOCUS.z + s_ * 0.16), 0.008)
 	f.build(self, "Frame")
 
 func _prisms() -> void:
@@ -332,7 +343,11 @@ func _coast() -> void:
 		var name_: String = {-5: "SOUTH BUOY", -1: "HARBOUR", 2: "THE STAIR", 4: "NORTH HEAD"}[k]
 		var out := at_ + Vector3(cos(a), sin(a), 0) * 0.18
 		m.block("ceramic", Vector3(name_.length() * 0.076 + 0.1, 0.15, 0.012), Vector3(minf(out.x - 0.05, 3.9), at_.y - 0.31, FOCUS.z + 0.1), 0.003)
+		_stay(m, at_.y - 0.31)
 		Shell.letters(self, name_, 0.07, Vector3(minf(out.x - 0.05, 3.9), at_.y - 0.31, FOCUS.z + 0.1075))
+	var sea := toward(0.6, COAST + 0.35) + Vector3(-0.42, 0, 0)
+	m.block("wood_dark", Vector3(0.72, 0.15, 0.012), sea + Vector3(0, 0, 0.11), 0.003)
+	_stay(m, sea.y)
 	Shell.letters(self, "OPEN SEA", 0.075, toward(0.6, COAST + 0.35) + Vector3(-0.42, 0, 0.12), Color("d9c79a"))
 	m.build(self, "Coast")
 	for i in 7:
@@ -346,7 +361,17 @@ func _coast() -> void:
 		add_child(spot)
 		_strays.append(spot)
 
+## Holds a plate to the bow, at the height of its middle.
+func _stay(m: Mold, y: float) -> void:
+	var x := FOCUS.x + sqrt(pow(COAST + 0.09, 2.0) - pow(y - FOCUS.y, 2.0))
+	m.tube("brass", [Vector3(x, y, FOCUS.z), Vector3(x, y, FOCUS.z + 0.1)], 0.014, 8)
+
 func _furnish() -> void:
+	var shelf := Mold.new()
+	shelf.block("wood_dark", Vector3(0.85, 0.04, 1.0), Vector3(-4.05, 0.96, -4.0), 0.006)
+	for z: float in [-4.35, -3.65]:
+		shelf.tube("wood_dark", [Vector3(-3.72, 0.95, z), Vector3(-4.5, 0.4, z)], 0.02, 6)
+	shelf.build(self, "Shelf")
 	Shell.prop(self, "table_mess", Vector3(3.55, 0, -2.6), 90.0, true)
 	Shell.prop(self, "chair", Vector3(2.6, 0, -2.2), 100.0, true)
 	Shell.prop(self, "mug", Vector3(3.5, 0.77, -2.2), 20.0)
@@ -359,7 +384,7 @@ func _furnish() -> void:
 	Shell.prop(self, "vance_rug", Vector3(-0.3, 0.004, -3.9), -5.0, false, 2.0)
 	Shell.prop(self, "chair", Vector3(-0.9, 0, -4.1), 12.0, true)
 	Shell.prop(self, "crate_wood_small", Vector3(-0.1, 0, -4.2), 20.0, true)
-	Shell.prop(self, "mug", Vector3(-0.15, 0.56, -4.15), 60.0)
+	Shell.prop(self, "mug", Vector3(-0.15, 0.455, -4.15), 60.0)
 	var m := Mold.new()
 	m.card("@lens_rule", Vector2(0.9, 0.62), Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(4.485, 1.75, -4.3)))
 	m.build(self, "Rule")
