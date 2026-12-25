@@ -9,7 +9,8 @@ class_name QuietPuzzle extends Node3D
 #                               Tully follows it, and the tests use it to prove that nothing can jam.
 #   _celebrate(now)             the world's answer; `now` when a save is being loaded
 #   _more() / _more_back(d)     state that is not a piece's place
-# Everything about it is in save_state(), which is also what keeps two players' rooms alike.
+# Everything about it is in save_state(), which is also what keeps two players' rooms alike. Each player's own hand moves the
+# pieces on their own machine at once; the host is told, does the same, and decides when it is solved.
 
 signal solved
 ## Any piece came to rest somewhere new.
@@ -40,6 +41,8 @@ var _inside: Array[Player] = []
 var _loading := false
 var _age := 0.0
 var _music_was := &""
+## Guest: piece -> when its own hand last moved it.
+var _moved_at := {}
 var _lamp_was := true
 
 func _ready() -> void:
@@ -50,6 +53,7 @@ func _ready() -> void:
 	area.name = "Inside"
 	area.size = size + Vector3(0, 0, 0.2)
 	area.position = Vector3(0, size.y * 0.5, -size.z * 0.5)
+	area.add_to_group(&"coop_local")
 	area.player_entered.connect(_enter)
 	area.player_left.connect(_leave)
 	_loading = true
@@ -65,6 +69,7 @@ func add_piece(piece: PuzzlePiece, title: String, at: Vector3, parent: Node3D = 
 	piece.name = title
 	piece.puzzle = self
 	piece.position = at
+	piece.add_to_group(&"coop_local")
 	parent.add_child(piece)
 	pieces.append(piece)
 	_by_name[title] = piece
@@ -77,16 +82,21 @@ func piece(title: String) -> PuzzlePiece:
 func at(title: String) -> int:
 	return (_by_name[title] as PuzzlePiece).value
 
-func _on_moved(_piece: PuzzlePiece) -> void:
+func _on_moved(piece_: PuzzlePiece) -> void:
 	if _loading:
 		return
+	if Coop.guest:
+		for p in pieces:
+			if p == piece_ or piece_ is CarryPiece and p is CarryPiece:
+				_moved_at[p] = Time.get_ticks_msec()
+		Coop.ask(self, &"put", [String(piece_.name), piece_.value])
 	_refresh(false)
 	changed.emit()
 	check()
 
-## Look at the state and finish if it is the answer.
+## Look at the state and finish if it is the answer. The guest waits for the host to say so.
 func check() -> void:
-	if not is_solved and _is_right():
+	if not is_solved and Coop.host and _is_right():
 		_finish(false)
 
 func _finish(now: bool) -> void:
@@ -116,6 +126,8 @@ func occupied() -> bool:
 
 func _enter(player: Player) -> void:
 	_inside.append(player)
+	if not Coop.mine(player):
+		return
 	_lamp_was = player.view.lamp_on
 	player.view.lamp_on = false
 	if music:
@@ -125,6 +137,8 @@ func _enter(player: Player) -> void:
 
 func _leave(player: Player) -> void:
 	_inside.erase(player)
+	if not Coop.mine(player):
+		return
 	if not player.view.lamp_on:
 		player.view.lamp_on = _lamp_was
 	if music and Music._base == music and _music_was:
@@ -150,14 +164,16 @@ func _rest_weapons(player: Player) -> void:
 
 func _physics_process(delta: float) -> void:
 	_age += delta
-	if _inside.is_empty():
+	var me: Player
+	for player in _inside:
+		if Coop.mine(player):
+			me = player
+	if not me:
 		if aimed:
 			aimed.warm(false, 1.0)
 			aimed = null
 		return
-	for player in _inside:
-		_rest_weapons(player)
-	var me := _inside[0]
+	_rest_weapons(me)
 	if me.controlled:
 		_aim(me)
 		var target := me.interact.target as PuzzlePiece
@@ -184,6 +200,56 @@ func _aim(player: Player) -> void:
 			least = m
 			best = p
 	aimed = best
+
+# ---- the other player --------------------------------------------------
+
+## Strike a key, here and on the other machine: both rooms hear the note and go on from it alike.
+func press(key: KeyPiece) -> void:
+	if Coop.guest:
+		key.strike()
+		Coop.ask(self, &"press", String(key.name))
+	else:
+		Coop.tell(self, &"press", String(key.name))
+
+func coop_told(what: StringName, value: Variant) -> void:
+	if what == &"press" and piece(value) is KeyPiece:
+		(piece(value) as KeyPiece).strike()
+
+## Host: the guest's hand has moved something.
+func coop_asked(player: Player, what: StringName, value: Variant) -> void:
+	var title: Variant = value[0] if value is Array and value.size() == 2 else value
+	if not title is String or is_solved and not play_on or not _within(player):
+		return
+	var p := piece(title)
+	if not p or p.held or p is CarryPiece and (p as CarryPiece).carry.held == p:
+		return
+	if what == &"put" and value is Array and value[1] is int:
+		p.try_value(value[1])
+	elif what == &"press" and p is KeyPiece:
+		(p as KeyPiece).strike()
+
+func _within(player: Player) -> bool:
+	return AABB(Vector3(-size.x * 0.5, 0, -size.z), size).grow(2.0).has_point(to_local(player.global_position))
+
+## Guest: how the host has it, as it changes. What this hand moved a moment ago is not news.
+func show_state(state: Variant) -> void:
+	if not state is Dictionary:
+		return
+	_loading = true
+	hints = int(state.get("hints", 0))
+	var places: Dictionary = state.get("places", {})
+	for title: String in places:
+		var p := piece(title)
+		if p and not p.held and p.value != int(places[title]) and Time.get_ticks_msec() - int(_moved_at.get(p, -10000)) > 500:
+			p.place(int(places[title]), false)
+	var more: Dictionary = state.get("more", {})
+	if more.is_empty() or more != _more():
+		_more_back(more)
+	_loading = false
+	_refresh(false)
+	if state.get("solved", false) and not is_solved:
+		_finish(false)
+	changed.emit()
 
 # ---- help --------------------------------------------------------------
 

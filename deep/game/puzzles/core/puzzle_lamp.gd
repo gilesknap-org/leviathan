@@ -87,7 +87,7 @@ func _puzzle() -> QuietPuzzle:
 
 func can_use(player: Player) -> bool:
 	var p := _puzzle()
-	if not p or p.is_solved or p.helping or p.aimed:
+	if not p or p.is_solved or p.helping or p.aimed and Coop.mine(player):
 		return false
 	hold_time = 0.8 if p.hints >= 4 else 0.0
 	return super(player)

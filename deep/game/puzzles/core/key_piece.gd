@@ -21,7 +21,14 @@ func take(player: Player, _action: StringName) -> void:
 func use(player: Player) -> void:
 	take(player, &"interact")
 
+## By a hand here, or by Tully: in a room for two both machines strike it.
 func press() -> void:
+	if puzzle is QuietPuzzle:
+		(puzzle as QuietPuzzle).press(self)
+	else:
+		strike()
+
+func strike() -> void:
 	_ring = 1.0
 	set_process(true)
 	Settings.rumble(0.0, 0.3, 0.05)

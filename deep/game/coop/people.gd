@@ -320,7 +320,7 @@ func _use(at: int, path: String) -> void:
 	if not Coop.link.heard() or Coop.guest or not Coop.tale.here(at) or not present() or partner.down or not Coop.link.allow(&"use", 20):
 		return
 	var thing := CoopWorld.node_at(path)
-	if not thing or not thing.is_in_group(&"interactable") or not thing.can_use(partner):
+	if not thing or not thing.is_in_group(&"interactable") or thing.is_in_group(&"coop_local") or not thing.can_use(partner):
 		return
 	var reach: float = PlayerInteract.REACH + (float(thing.get("extra_reach")) if thing.get("extra_reach") else 0.0)
 	# A little more than arm's length: they have moved on since.

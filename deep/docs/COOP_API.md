@@ -92,6 +92,13 @@ Nothing outside a layer may refer to a node in it. Bake navigation with both pre
 `enabled` on interactables and grapple points and `active` on hazards are copied too.
 Anything of your own with `take_hit(hit)`: make its first line `if Coop.relay(self, hit): return`.
 
+## Quiet puzzles
+
+`QuietPuzzle` does it for all of them. Each player's hand moves pieces on their own machine at once, and the host is told: a move of a
+piece is asked for as a place, a struck `KeyPiece` is struck on both machines, so timers, voices and boards run alike on both. The host alone
+finds the answer. In a puzzle: keep everything that is not a piece's place in `_more()`; for a key that the puzzle strikes by itself
+on both machines call `strike()`, not `press()`; and `_celebrate()` runs on both.
+
 ## Trying it
 
 `GODOT=~/tools/godot-4.7.2 deep/tools/run.sh headless --script res://coop/tests/pair.gd -- delay=40 loss=2` plays two real processes against each other.
