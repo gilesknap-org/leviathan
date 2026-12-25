@@ -32,8 +32,8 @@ void vertex() {
 	vec3 placed = wp + along * corner.x * size * 1.9 * reach + up * corner.y * size * 0.62;
 	vec3 b = (to_boat * vec4(wp, 1.0)).xyz;
 	solid = feeds * smoothstep(0.0, 0.25, age) * smoothstep(life, life * 0.35, age) * smoothstep(1.5, 5.0, d) * smoothstep(box.y * 0.5, box.y * 0.36, length(from - middle)) * smoothstep(size * 1.2, size * 2.4, out_of_house(b)) * 0.36 * (1.0 - smoothstep(0.10, 0.45, abs(to.y)));
-	solid *= exp(-d * rain_far);
-	lit = sky_glow(vec3(0.0, 1.0, 0.0)) * 2.2 + sky_glow(vec3(-to.x, 0.12, -to.z)) * 1.1 + BOLT * flash * 0.09 + LANTERN * (in_search(wp) * 1.1 + in_beam(wp) * 0.35);
+	solid *= exp(-d * rain_far) * smoothstep(0.10, 0.70, length(cross(to, normalize(wind))));
+	lit = sky_glow(vec3(0.0, 1.0, 0.0)) * 2.2 + sky_glow(vec3(-to.x, 0.12, -to.z)) * 1.1 + BOLT * flash * 0.09 + LANTERN * (in_search(wp) * 0.22 + in_beam(wp) * 0.25);
 	lit *= vec3(0.88, 0.96, 1.0);
 	uv = corner; own = h.z + birth;
 	if (solid < 0.004) placed = CAMERA_POSITION_WORLD + INV_VIEW_MATRIX[2].xyz * 50.0;

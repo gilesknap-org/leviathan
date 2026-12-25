@@ -29,7 +29,8 @@ void vertex() {
 	vec3 p = at + run * corner.y + side * corner.x;
 	p = mix(eye - INV_VIEW_MATRIX[2].xyz * -50.0, p, keep);
 	vec3 edge = abs(at - middle) / (box * 0.5);
-	float near = smoothstep(0.5, 1.8, d) * (1.0 - smoothstep(0.75, 1.0, max(edge.x, max(edge.y, edge.z))));
+	// A layer of coarse streaks keeps its distance: the finer one before it is for what is near
+	float near = smoothstep(max(0.5, box.x * 0.05), max(1.8, box.x * 0.16), d) * (1.0 - smoothstep(0.75, 1.0, max(edge.x, max(edge.y, edge.z))));
 	// What light it has: the sky's little, and whichever lamp it falls through
 	vec3 c = mix(sky_glow(vec3(0.0, 0.4, -1.0)), vec3(0.020, 0.030, 0.040), 0.75 * flash) * 1.1 + BOLT * flash * 0.028;
 	c += LANTERN * (in_search(at) * 1.5 + in_beam(at) * 0.20);
