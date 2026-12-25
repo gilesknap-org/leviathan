@@ -11,6 +11,8 @@ const LONGER := 1.14
 const PALM := Vector2(0.088, 0.036)
 const FIST := [0.95, 1.25, 0.8]
 const THUMB := [0.35, 0.5, 0.4]
+## Where the plain cloth of the sleeve is on the texture.
+const SLEEVE := Rect2(0.47, 0.75, 0.5, 0.24)
 const FINGERS: Array[String] = ["index", "middle", "ring", "pinky", "thumb"]
 
 ## Straightens the first finger, left and right: 1 to press something with it.
@@ -36,17 +38,25 @@ func _build() -> void:
 	for m: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
 		m.extra_cull_margin = 2.0
 	_bones = scene.find_children("*", "Skeleton3D", true, false)[0]
-	# In play nobody sees into the cuffs. Here the hand bends away from the sleeve, so there is a wrist in it.
+	# In play nobody sees into the cuffs, nor a sharply bent elbow. Here the cloth has an inside, and there is a wrist in it.
+	var cloth: BaseMaterial3D
+	for m: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
+		cloth = m.get_active_material(0).duplicate()
+		cloth.cull_mode = BaseMaterial3D.CULL_DISABLED
+		m.material_override = cloth
+	var sleeve := cloth.duplicate() as BaseMaterial3D
+	sleeve.uv1_offset = Vector3(SLEEVE.position.x, SLEEVE.position.y, 0)
+	sleeve.uv1_scale = Vector3(SLEEVE.size.x, SLEEVE.size.y, 1)
 	var wrist := CylinderMesh.new()
-	wrist.top_radius = 0.028
-	wrist.bottom_radius = 0.047
-	wrist.height = 0.09
-	wrist.radial_segments = 20
+	wrist.top_radius = 0.03
+	wrist.bottom_radius = 0.049
+	wrist.height = 0.1
+	wrist.radial_segments = 24
 	wrist.rings = 1
 	for side in 2:
 		var fill := MeshInstance3D.new()
 		fill.mesh = wrist
-		fill.material_override = Build.paint("1d1c1b", 0.0, 0.42)
+		fill.material_override = sleeve
 		add_child(fill)
 		_wrists.append(fill)
 

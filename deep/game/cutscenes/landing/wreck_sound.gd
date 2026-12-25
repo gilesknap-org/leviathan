@@ -5,6 +5,14 @@ var _filtered := false
 var _heard := {}
 var _wash: AudioStreamPlayer
 
+const ALL: Array[StringName] = [&"bandstand_creak", &"drip", &"land", &"low_health", &"metal_groan", &"pipe_burst", &"rivet_impact_metal", &"rockfall", &"ship_bell",
+	&"spanner_hit_metal", &"spanner_swing", &"step_water", &"step_water_run", &"waterfall_loop"]
+
+## Read from the disk while the scene is made, not in the frame they are heard.
+func _init() -> void:
+	for sound in ALL:
+		Sfx.variants(sound)
+
 func cue(t: float, start: float, sound: StringName, db: float, pitch := 1.0, offset := 0.0) -> AudioStreamPlayer:
 	if t < start or _heard.has(start):
 		return null
