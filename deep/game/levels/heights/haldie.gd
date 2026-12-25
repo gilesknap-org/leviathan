@@ -23,7 +23,7 @@ func _configure() -> void:
 	id = &"haldie"
 	title = "Happy Haldie"
 	model = HeightsHaldieModel.new()
-	max_health = 850.0
+	max_health = 800.0
 	walk_speed = 1.9
 	run_speed = 3.7
 	acceleration = 16.0
@@ -44,13 +44,13 @@ func _configure() -> void:
 	charge_reach = 24.0
 	stun_time = 3.6
 	death_clips = [&"death_a"]
-	_slap = Attack.make({clip = &"attack_a", damage = 22.0, far = 3.2, reach = 3.6, arc = 150.0, windup = 0.8, recovery = 0.75, cooldown = 0.9, force = 13.0,
+	_slap = Attack.make({clip = &"attack_a", damage = 22.0, far = 3.2, reach = 3.6, arc = 150.0, windup = 0.9, recovery = 0.9, cooldown = 1.4, force = 13.0,
 		tracking = 0.6, needs_token = false, weight = 2.0, sound = &"foreman_attack"})
-	_bounce = Attack.make({clip = &"attack_b", damage = 28.0, far = 6.0, reach = 2.4, arc = 360.0, windup = 1.15, recovery = 1.1, cooldown = 5.5, force = 12.0,
+	_bounce = Attack.make({clip = &"attack_b", damage = 27.0, far = 6.0, reach = 2.4, arc = 360.0, windup = 1.2, recovery = 1.2, cooldown = 6.0, force = 12.0,
 		tracking = 0.7, needs_token = false, lunge = 5.0, lunge_time = 0.4, sound = &"foreman_attack"})
-	_rockets = Attack.make({clip = &"throw", damage = 18.0, near = 7.0, far = 40.0, windup = 0.95, active = 0.0, recovery = 0.7, cooldown = 4.2, tracking = 1.0,
+	_rockets = Attack.make({clip = &"throw", damage = 17.0, near = 7.0, far = 40.0, windup = 1.0, active = 0.0, recovery = 0.8, cooldown = 4.2, tracking = 1.0,
 		needs_token = false, sound = &"foreman_attack"})
-	charge = Attack.make({clip = &"charge", damage = 32.0, near = 6.5, far = 26.0, reach = 1.9, arc = 140.0, windup = 1.2, cooldown = 7.0, force = 16.0, tracking = 0.85,
+	charge = Attack.make({clip = &"charge", damage = 31.0, near = 6.5, far = 26.0, reach = 1.9, arc = 140.0, windup = 1.25, cooldown = 7.5, force = 16.0, tracking = 0.85,
 		needs_token = false, sound = &"foreman_rev"})
 	attacks = [_slap, _bounce]
 
@@ -78,12 +78,13 @@ func _physics_process(delta: float) -> void:
 func _rivets() -> int:
 	return int(Game.loadout.reserve.get("rivets", 0)) + int(Game.loadout.loaded.get(&"rivet_gun", Game.loadout.loaded.get("rivet_gun", 0)))
 
-## Something for the crowd. He throws whatever is in his hopper, and it is mostly rivets.
-func treat(count: int) -> void:
+## Something for the crowd. He throws whatever is in his hopper, and it is mostly rivets. It lands near whoever he is playing with.
+func treat(count: int, what := &"rivets") -> void:
 	var map := get_world_3d().navigation_map
-	var way := global_basis.x * (1.0 if randf() < 0.5 else -1.0)
-	var at := NavigationServer3D.map_get_closest_point(map, global_position + way * 5.0)
-	Pickup.drop(get_parent(), at + Vector3.UP * 0.6, &"rivets", count)
+	var crowd := HeightsParts.player(self)
+	var from := crowd.global_position if crowd and _dry(crowd.global_position) else global_position + forward() * 5.0
+	var at := NavigationServer3D.map_get_closest_point(map, from + Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU) * 3.0)
+	Pickup.drop(get_parent(), at + Vector3.UP * 0.6, what, count)
 	Fx.burst(&"sparks", at + Vector3.UP * 0.4, Vector3.UP, 1.0)
 
 ## Down off the float to meet his public.
@@ -101,7 +102,7 @@ func jump_down(to: Vector3) -> void:
 	Fx.shake(0.8, to, 40.0)
 	Fx.burst(&"dust", to, Vector3.UP, 2.6)
 	Sfx.play(&"foreman_slam", to, 6.0)
-	ShockRing.strike(self, to + Vector3.UP * 0.05, 10.0, 7.0)
+	ShockRing.strike(self, to + Vector3.UP * 0.05, 6.0, 7.0)
 	landed.emit()
 
 func _combat(delta: float) -> Vector3:
@@ -149,7 +150,7 @@ func _strike(a: Attack) -> void:
 		Fx.shake(0.7, global_position, 26.0)
 		Fx.rumble_at(global_position, 0.5, 1.0, 0.3, 22.0)
 		Sfx.play(&"foreman_slam", global_position, 5.0)
-		ShockRing.strike(self, global_position + Vector3.UP * 0.05, 14.0, 9.0 if phase == 1 else 12.0)
+		ShockRing.strike(self, global_position + Vector3.UP * 0.05, 12.0, 9.0 if phase == 1 else 12.0)
 	super(a)
 
 func _finish_attack(a: Attack) -> void:
@@ -184,12 +185,12 @@ func _let_out() -> void:
 	model.play(&"vent")
 	Fx.burst(&"black_smoke", global_position + Vector3.UP * 2.0 - forward() * 1.2, -forward(), 0.8)
 	Sfx.play(&"steam", global_position + Vector3.UP * 2.0, 3.0)
-	_party(2 if phase == 2 else 3)
+	_party(phase - 1)
 
-## Never more than three skitters about at once, or they are the fight and he is the scenery.
+## Never more than two skitters about at once, or they are the fight and he is the scenery.
 func _party(count: int) -> void:
 	var out := get_tree().get_nodes_in_group(&"enemy").filter(func(e: Enemy) -> bool: return e.alive and e.id == &"skitter" and e.is_hunting()).size()
-	help(&"skitter", mini(count, 3 - out))
+	help(&"skitter", mini(count, 2 + int(Tuning.difficulty == Tuning.NIGHTMARE) - out))
 
 ## Something on the prom got the better of him.
 func machine(damage: float, from: Vector3) -> void:
@@ -211,15 +212,24 @@ func machine(damage: float, from: Vector3) -> void:
 func _opened() -> void:
 	open = dazed
 
+## Three phases and no fourth: left with a crumb of health he has to be knocked over, not begin again.
+func _begin_phase() -> void:
+	if phase > phase_marks.size():
+		health = 1.0
+		return
+	super()
+
 func _phase_started() -> void:
 	puppet().broken = 0.45 if phase == 2 else 1.0
 	_hatch = 7.0
-	treat(14)
-	_party(2 + int(Tuning.difficulty == Tuning.NIGHTMARE))
+	treat(16)
+	if phase == 3 and Game.loadout.injectors < 2:
+		treat(1, &"injector")
+	_party(1 + int(Tuning.difficulty == Tuning.NIGHTMARE))
 	if phase == 3:
-		run_speed = 5.0
+		run_speed = 4.4
 		turn_speed = 185.0
-		_bounce.cooldown = 3.8
+		_bounce.cooldown = 5.0
 
 func _soften(hit: Hit) -> float:
 	if hit.kind == &"machine":
@@ -235,7 +245,7 @@ func _soften(hit: Hit) -> float:
 	if hit.part == &"armour":
 		ping(hit)
 		return hit.damage * 0.25
-	return hit.damage * (0.85 if open > 0.0 else 0.55)
+	return hit.damage * (0.9 if open > 0.0 else 0.6)
 
 func _bleed(hit: Hit) -> void:
 	Fx.burst(&"sparks", hit.position, -hit.direction, 1.0 if hit.weak else 0.6)
