@@ -39,6 +39,28 @@ func run(names: PackedStringArray) -> void:
 		level.queue_free()
 		await get_tree().process_frame
 
+## hands=1: nothing is done for the player. What the other walks help with ends this one: the level has a block there, or this test does.
+func _help(what: String) -> void:
+	if not options.has("hands"):
+		return
+	print("BLOCK  %5.0f s %s; at %s, looking at %s; %s; %s" % [clock, what, p.global_position.snapped(Vector3.ONE * 0.1), p.interact.target, _load(), _who()])
+	print("WALK   %.0f s, BLOCKED" % clock)
+	release()
+	get_tree().quit(1)
+	await get_tree().create_timer(1e6).timeout
+
+## Turn towards a point as a hand on the mouse does. True once it is under the eye.
+func _turn_to(at: Vector3, close := 0.02) -> bool:
+	var d := at - p.view.aim_origin()
+	var yaw := atan2(-d.x, -d.z)
+	var pitch := atan2(d.y, Vector2(d.x, d.z).length())
+	if not options.has("hands"):
+		p.view.set_facing(yaw, pitch)
+		return true
+	var off := Vector2(wrapf(yaw - p.view.yaw, -PI, PI), pitch - p.view.pitch)
+	bot._turn((Vector2(-off.x, -off.y) * 0.35).limit_length(0.12))
+	return off.length() < close
+
 func put(at: Vector3, yaw := 0.0) -> void:
 	p.global_position = at
 	p.velocity = Vector3.ZERO
@@ -46,6 +68,9 @@ func put(at: Vector3, yaw := 0.0) -> void:
 	p.reset_physics_interpolation()
 
 func look(to: Vector3) -> void:
+	if options.has("hands"):
+		_turn_to(Vector3(to.x, p.view.aim_origin().y, to.z))
+		return
 	var d := to - p.global_position
 	p.view.set_facing(atan2(-d.x, -d.z), 0.0)
 
@@ -301,6 +326,8 @@ func _take_charge() -> void:
 	bot = Walker.new()
 	bot.setup(p, StringName(options.get("skill", "competent")), int(options.get("seed", 1)) + deaths)
 	add_child(bot)
+	if options.has("hands") and not get_tree().physics_frame.is_connected(_watch):
+		get_tree().physics_frame.connect(_watch)
 
 ## at=GardenDoor hp=10 rivets=3 shells=0 injectors=0: somebody reaches that save in this state, dies later and tries again from it.
 func _poorly_at(id: String) -> int:
@@ -326,6 +353,7 @@ const WON_BEFORE := {Welcome = 5, GardenFight = 11, GardenRage = 11, Rapids = 13
 ## Where each save takes the walk up again.
 const PICK_UP := {AfterTruce = 2, HallFloor = 3, RelaySave = 5, GardenDoor = 5, DockSave = 11, BasinSave = 12, NurseryDoor = 14, NerveSave = 15, Solved = 16, BoreMouth = 17, BoreSave = 18, BoreSave2 = 19}
 var deaths := 0
+var _was := Vector3.INF
 
 ## "Try again" on the death screen.
 func _again_from() -> int:
@@ -349,6 +377,37 @@ func _again_from() -> int:
 	print("BACK   %5.0f s, death %d, at %s with %s; on to %s" % [clock, deaths, here if here else "the start", _load(), ROUTE[next][0]])
 	return next
 
+## Every climb on to a ledge, and every one the motor refuses because there is a ceiling below the ledge.
+var _climbing := false
+var _no_climb := -9.0
+func _climbs() -> void:
+	var m := p.motor
+	if (m.mode == m.Mode.MANTLE) != _climbing:
+		_climbing = not _climbing
+		if _climbing:
+			print("CLIMB  %5.0f s from %s to %s" % [clock, m._mantle_from.snapped(Vector3.ONE * 0.1), m._mantle_to.snapped(Vector3.ONE * 0.1)])
+	var wish: Vector3 = m._wish()
+	if clock - _no_climb < 1.0 or wish.length() < 0.3 or not (m.held(&"jump") or m._buffer > 0.0) or m._find_ledge(wish.normalized()) != Vector3.INF:
+		return
+	var dir := wish.normalized()
+	var space := p.get_world_3d().direct_space_state
+	var feet := p.global_position
+	var wall := {}
+	for y: float in [0.55, 1.1, 1.6]:
+		wall = space.intersect_ray(PhysicsRayQueryParameters3D.create(feet + Vector3.UP * y, feet + Vector3.UP * y + dir * (m.RADIUS + m.MANTLE_REACH), Layers.WORLD))
+		if wall:
+			break
+	if not wall or absf(wall.normal.y) > 0.35:
+		return
+	var over: Vector3 = wall.position + dir * 0.28
+	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(over.x, feet.y + m.MANTLE_MAX + 0.1, over.z), Vector3(over.x, feet.y + 0.45, over.z), Layers.WORLD))
+	if not hit or hit.normal.y < 0.7:
+		return
+	var ledge: Vector3 = hit.position + Vector3.UP * 0.02
+	if m._fits(ledge, m.CROUCH_HEIGHT) and m._fits(Vector3(feet.x, ledge.y, feet.z), m.CROUCH_HEIGHT):
+		_no_climb = clock
+		print("REFUSED %4.0f s climb from %s to %s, on %s" % [clock, feet.snapped(Vector3.ONE * 0.1), ledge.snapped(Vector3.ONE * 0.1), hit.collider.name])
+
 ## The bot has no eye for pickups off its path; it gets what a player would have found by now.
 func _supply() -> void:
 	if options.has("lean"):
@@ -361,6 +420,14 @@ func _tick() -> void:
 	clock += 1.0 / Engine.physics_ticks_per_second
 	if options.has("lean") and p.alive:
 		_scavenge()
+
+## Every frame, whatever the test is at.
+func _watch() -> void:
+	if is_instance_valid(p) and p.is_inside_tree():
+		if _was != Vector3.INF and p.global_position.distance_to(_was) > 1.5:
+			print("CARRIED %4.0f s %.1f m in one step to %s, %s" % [clock, p.global_position.distance_to(_was), p.global_position.snapped(Vector3.ONE * 0.1), "in a scene" if Story.in_cutscene else "by the level"])
+		_was = p.global_position
+		_climbs()
 
 # lean=1: no help with ammunition. It starts with a modest load and picks up what lies near its way.
 const NEAR := 12.0        # metres to walk for it
@@ -492,6 +559,7 @@ func _go(id: String, to: Vector3, limit: float) -> void:
 	var here := p.global_position
 	var stuck := 0.0
 	var time := 0.0
+	var tries := 0
 	while p.alive and not level.finished:
 		await _tick()
 		var delta := 1.0 / Engine.physics_ticks_per_second
@@ -518,6 +586,18 @@ func _go(id: String, to: Vector3, limit: float) -> void:
 			print("       %5.0f s at %s, speed %.1f, next %s, floor %.0f" % [clock, p.global_position.snapped(Vector3.ONE * 0.1), Vector2(p.velocity.x, p.velocity.z).length(), bot._path[0].snapped(Vector3.ONE * 0.1) if bot._path else "none", rad_to_deg(p.get_floor_angle())])
 		if stuck > 3.0 and fmod(stuck, 1.5) < delta:
 			bot.tap("jump")
+		if options.has("hands"):
+			if time > limit and id.contains("Feeder"):       # another place to shoot from, then
+				return
+			if stuck > 5.0 and tries < 8:
+				tries += 1
+				print("       %5.0f s stuck at %s, steps aside, try %d" % [clock, p.global_position.snapped(Vector3.ONE * 0.1), tries])
+				await _step_aside(tries)
+				stuck = 0.0
+				continue
+			if tries < 8 and time < limit * 4.0:
+				continue
+			await _help("cannot get to %s, %.1f m short" % [id, left])
 		if stuck > 9.0 or time > limit:
 			var push := KinematicCollision3D.new()
 			for way in [bot._way().normalized() * 0.4]:
@@ -531,6 +611,18 @@ func _go(id: String, to: Vector3, limit: float) -> void:
 			put(to + Vector3.UP * 0.3)
 			await step(20)
 			return
+
+## As anybody does who is caught on something: back off to one side, with a jump, and try again.
+func _step_aside(turn: int) -> void:
+	_hands_off()
+	key("back" if turn % 2 else "forward", true)
+	key("left" if turn % 4 < 2 else "right", true)
+	for i in 50 + turn * 10:
+		if i % 40 == 20:
+			tap("jump")
+		await _tick()
+	release()
+	bot.active = true
 
 ## Who is left in every fight that is running, and where.
 func _who() -> String:
@@ -564,6 +656,9 @@ func _do(r: Array) -> void:
 		if fmod(time, 40.0) < 0.02:
 			_supply()                            # what lies about the hall
 		await _tick()
+	if not p.alive:
+		return
+	await _help("waited in vain for %s" % what)
 	print("NEVER  %s after %.0f s, foes %s" % [what, time, _who()])
 	if what != "finished":
 		Game.set_flag(StringName(what))
@@ -575,15 +670,29 @@ func _leap(to: Vector3, id: String, tries := 3) -> void:
 	_hands_off()
 	var space := p.get_world_3d().direct_space_state
 	var time := 0.0
+	var still := 0.0
+	for k in 90:
+		look(to)
+		if not options.has("hands"):
+			break
+		await _tick()
 	while time < 9.0 and p.alive and not (up and p.motor.on_ground and p.global_position.y < to.y - 5.0):
 		look(to)
 		key("forward", true)
 		key("sprint", to.y > p.global_position.y - 3.0)
 		var ahead := p.global_position + ((to - p.global_position) * Vector3(1, 0, 1)).normalized() * 0.5 + Vector3.UP * 0.5
+		if options.has("steps") and fmod(time, 0.5) < 0.017:
+			print("       leap %.1f s at %s, speed %s, ground %s, forward %s, sprint %s, yaw off %.2f, touches %s" % [time, p.global_position.snapped(Vector3.ONE * 0.1), p.velocity.snapped(Vector3.ONE * 0.1), p.motor.on_ground, Input.is_action_pressed(&"move_forward"), Input.is_action_pressed(&"sprint"), wrapf(p.view.yaw - atan2(-(to - p.global_position).x, -(to - p.global_position).z), -PI, PI), range(p.get_slide_collision_count()).map(func(k: int) -> String: return "%s %s" % [p.get_slide_collision(k).get_collider().name, p.get_slide_collision(k).get_normal().snapped(Vector3.ONE * 0.1)])])
 		if p.motor.on_ground and to.y > p.global_position.y - 3.0 and not space.intersect_ray(PhysicsRayQueryParameters3D.create(ahead, ahead + Vector3.DOWN * 1.6, Layers.WORLD)):
 			tap("jump")
 		await _tick()
 		time += 1.0 / Engine.physics_ticks_per_second
+		# Caught on a crease in the floor: a hop, as anybody would
+		still = still + 1.0 / Engine.physics_ticks_per_second if p.velocity.length() < 0.2 and p.motor.on_ground else 0.0
+		if options.has("hands") and still > 1.0:
+			still = 0.0
+			print("       %5.0f s caught at %s, hops over it" % [clock, p.global_position.snapped(Vector3.ONE * 0.1)])
+			tap("jump")
 		if ((p.global_position - to) * Vector3(1, 0, 1)).length() < 1.2 and p.motor.on_ground and absf(p.global_position.y - to.y) < 2.0:
 			break
 	release()
@@ -594,6 +703,7 @@ func _leap(to: Vector3, id: String, tries := 3) -> void:
 		await _leap(to, id, tries - 1)
 		return
 	if ((p.global_position - to) * Vector3(1, 0, 1)).length() > 3.0 or absf(p.global_position.y - to.y) > 3.0:
+		await _help("leap %s failed" % id)
 		moved += 1
 		print("MOVED  %5.0f s, leap %s ended at %s" % [clock, id, p.global_position.snapped(Vector3.ONE * 0.1)])
 		put(to + Vector3.UP * 0.4)
@@ -609,6 +719,9 @@ func _puzzle(room: PuzzleRoom) -> void:
 	_hands_off()
 	for z: float in [1.6, -1.8, 1.4]:
 		var aim := room.to_global(Vector3(0, 0, z))
+		for k in 60 if options.has("hands") else 0:
+			look(aim)
+			await _tick()
 		var time := 0.0
 		while (p.global_position - aim).slide(Vector3.UP).length() > 0.5 and time < 12.0:
 			look(aim)
@@ -617,6 +730,7 @@ func _puzzle(room: PuzzleRoom) -> void:
 			await _tick()
 		release()
 		if time >= 12.0:
+			await _help("cannot walk %s the puzzle room" % ("into" if z < 0.0 else "out of"))
 			moved += 1
 			print("MOVED  %5.0f s, could not walk %s the puzzle room, stood at %s, floor %s" % [clock, "into" if z < 0.0 else "out of", p.global_position.snapped(Vector3.ONE * 0.1), p.is_on_wall()])
 			put(aim + Vector3.UP * 0.2)
@@ -627,7 +741,33 @@ func _puzzle(room: PuzzleRoom) -> void:
 				# By its own moves, as Tully would show them
 				var puzzle := room.get_child(0) as QuietPuzzle
 				print("       in the room at %s, floor of the room %.2f" % [p.global_position.snapped(Vector3.ONE * 0.01), room.global_position.y])
-				for turn in 30:
+				var fingers: Node
+				if options.has("hands"):
+					fingers = load("res://puzzles/test/hands.gd").new()
+					add_child(fingers)
+					fingers.setup(p, puzzle, false)
+					# Up to the drum by eye: this level has no paths in here
+					var drum: Vector3 = (puzzle.next_move()[0] as Node3D).global_position
+					for k in 420:
+						if ((drum - p.global_position) * Vector3(1, 0, 1)).length() < 1.5:
+							break
+						look(drum)
+						key("forward", k > 40)
+						await _tick()
+					release()
+				for turn in 240 if fingers else 0:          # each tap is a press of E
+					if puzzle.is_solved:
+						break
+					var tap_: Array = puzzle.next_move()
+					if tap_:
+						await fingers.make(tap_, false)
+						if fingers.trouble:
+							await _help("puzzle: %s" % [fingers.trouble])
+					else:
+						await _tick()
+				if fingers:
+					fingers.queue_free()
+				for turn in 0 if fingers else 30:
 					var move := puzzle.next_move()
 					if puzzle.is_solved:
 						break
@@ -641,6 +781,7 @@ func _puzzle(room: PuzzleRoom) -> void:
 					break
 				await _tick()
 			if not Game.flag(&"puzzle_rhythm"):
+				await _help("the puzzle was not solved")
 				print("NEVER  puzzle_rhythm")
 				Game.set_flag(&"puzzle_rhythm")
 	bot.active = true
@@ -672,7 +813,7 @@ func _burn(node: FeverNode, stand: Vector3) -> void:
 			if k > 60 and _want == null:
 				break
 		var tried: Array[Vector3] = []
-		for go in 4:
+		for go in 12 if options.has("hands") else 4:
 			var from := Vector3.INF
 			for tries in 400:
 				var q := NavigationServer3D.map_get_closest_point(p.get_world_3d().navigation_map, stand + Vector3(randf_range(-20, 20), randf_range(-26, 6), randf_range(-20, 20)))
@@ -686,6 +827,7 @@ func _burn(node: FeverNode, stand: Vector3) -> void:
 				break
 			await _go(f.name, from, 40.0)
 		if not _sees(p.view.aim_origin(), at, f):
+			await _help("no place to shoot %s from" % f.name)
 			print("BLIND  no place to shoot %s at %s from" % [f.name, at.snapped(Vector3.ONE * 0.1)])
 			f.smash()
 			moved += 1
@@ -709,8 +851,10 @@ func _burn(node: FeverNode, stand: Vector3) -> void:
 					await _tick()
 				await _go(f.name, spot, 30.0)
 			_hands_off()
-			var d := at - p.view.aim_origin()
-			p.view.set_facing(atan2(-d.x, -d.z), atan2(d.y, Vector2(d.x, d.z).length()))
+			for k in 120:
+				if _turn_to(at, 0.008):
+					break
+				await _tick()
 			await _tick()
 			_supply()
 			var line := PhysicsRayQueryParameters3D.create(p.view.aim_origin(), at, Layers.SHOOTABLE, [p.get_rid()])
@@ -720,7 +864,10 @@ func _burn(node: FeverNode, stand: Vector3) -> void:
 			meets[met] = meets.get(met, 0) + 1
 			var gun := &"breacher" if _rivets() == 0 and _shells() > 0 else &"rivet_gun"
 			if options.has("lean") and p.arsenal.current != gun:
-				p.arsenal.select(gun)
+				if options.has("hands"):
+					tap("slot3" if gun == &"breacher" else "slot2")
+				else:
+					p.arsenal.select(gun)
 				for k in 60:
 					await _tick()
 			bot._mouse(MOUSE_BUTTON_LEFT, true)
@@ -738,6 +885,7 @@ func _burn(node: FeverNode, stand: Vector3) -> void:
 			shots += 1
 		print("SHOT   %5.0f s %s with %d from %s, aimed at %s" % [clock, f.name if is_instance_valid(f) else "feeder", shots, p.global_position.snapped(Vector3.ONE * 0.1), meets])
 		if is_instance_valid(f) and f.health > 0.0 and p.alive:
+			await _help("%s holds after %d shots" % [f.name, shots])
 			f.smash()
 			moved += 1
 	if not p.alive:
@@ -749,8 +897,7 @@ func _burn(node: FeverNode, stand: Vector3) -> void:
 	var time := 0.0
 	while not Game.flag(node.flag) and time < 70.0 and p.alive:
 		time += 1.0 / Engine.physics_ticks_per_second
-		var d := use.use_point() - p.view.aim_origin()
-		p.view.set_facing(atan2(-d.x, -d.z), atan2(d.y, Vector2(d.x, d.z).length()))
+		_turn_to(use.use_point())
 		key("use", p.interact.target == use)
 		key("forward", p.global_position.distance_to(use.global_position) > 2.6)
 		if fmod(time, 1.5) < 0.02 and time > 1.0 and p.global_position.distance_to(use.global_position) > 3.4:
@@ -760,6 +907,7 @@ func _burn(node: FeverNode, stand: Vector3) -> void:
 	bot.active = true
 	print("BURNT  %5.0f s %s %s" % [clock, node.name, "by hand" if Game.flag(node.flag) else "NOT, stood %.1f m off, open %s, sees %s" % [p.global_position.distance_to(node.global_position), node.is_open, p.interact.target if "interact" in p else ""]])
 	if not Game.flag(node.flag) and p.alive:
+		await _help("%s cannot be burnt" % node.name)
 		moved += 1
 		node.burn()
 
@@ -927,6 +1075,175 @@ func pickups() -> void:
 			out += 1
 			print("OUT OF REACH %s at %s, the way ends %.1f m short" % [t.name, t.global_position.snapped(Vector3.ONE * 0.1), least])
 	print("PICKUPS %d, %d not to be reached on foot" % [all.size(), out])
+
+## Can everything that lies about be had by hand? From standing places round each thing the player walks at it with the key held, looking by mouse;
+## what is read is read with E. Says from how many of twelve sides there is room to come. Only the approach is put in place, not the taking.
+func things() -> void:
+	options["hands"] = "1"
+	options["no walk"] = "1"
+	bot = Walker.new()
+	bot.setup(p, &"competent", 1)
+	bot.active = false
+	add_child(bot)
+	for z: EncounterZone in level.find_children("*", "EncounterZone", true, false):
+		z.done = true
+	await step(90)
+	var map := p.get_world_3d().navigation_map
+	var space := p.get_world_3d().direct_space_state
+	var bad := 0
+	var all: Array = level.find_children("*", "Pickup", true, false) + level.find_children("*", "LogEntry", true, false)
+	if options.has("spots"):                 # spots=x,z,x,z: is this open floor, in sight from all round?
+		var n: PackedFloat64Array = String(options.spots).split_floats(",")
+		for i in range(0, n.size(), 3):
+			var q := NavigationServer3D.map_get_closest_point(map, Vector3(n[i], n[i + 1], n[i + 2]))
+			var top := space.intersect_ray(PhysicsRayQueryParameters3D.create(q + Vector3.UP * 2.2, q + Vector3.DOWN * 2.0, Layers.WORLD))
+			var open := 0
+			for k in 16:
+				var eye := q + Vector3(sin(k * TAU / 16.0) * 2.5, 1.7, cos(k * TAU / 16.0) * 2.5)
+				open += int(not space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, q + Vector3.UP * 0.2, Layers.WORLD)))
+			print("SPOT %s %s: floor %.2f, %s, seen from %d of 16" % [i / 3, Vector3(n[i], n[i + 1], n[i + 2]), top.position.y if top else NAN, top.collider.name if top else "-", open])
+		return
+	for t: Node3D in all:
+		if options.has("brief") and not String(t.name) in options.brief.split(","):
+			continue
+		if options.has("only") and not String(t.name).contains(options.only):
+			continue
+		if not is_instance_valid(t):
+			continue
+		var id := String(t.name)
+		var at := t.global_position
+		var box := t as Pickup
+		if box:
+			box.show()
+			box.process_mode = Node.PROCESS_MODE_INHERIT
+		var sides: Array[Vector3] = []
+		var near := INF
+		for k in 12:
+			for r: float in [2.6, 1.8, 1.2]:
+				var want := at + Vector3(sin(k * TAU / 12.0), 0, cos(k * TAU / 12.0)) * r
+				var q := NavigationServer3D.map_get_closest_point(map, want)
+				near = minf(near, q.distance_to(at))
+				if ((q - want) * Vector3(1, 0, 1)).length() > 0.4 or absf(q.y - at.y) > 1.6:
+					continue
+				var ray := PhysicsRayQueryParameters3D.create(q + Vector3.UP * 1.3, at + Vector3.UP * 0.25, Layers.WORLD)
+				var hit := space.intersect_ray(ray)
+				if hit and hit.position.distance_to(at) > 0.6:
+					continue
+				sides.append(q)
+				break
+		var under := space.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3.UP * 2.2, at + Vector3.DOWN * 3.0, Layers.WORLD))
+		var sunk: float = under.position.y - at.y if under else -9.0
+		if sunk > 0.2:
+			var seen := 0
+			for k in 16:                            # from the eye of somebody standing round it: how often is it hidden?
+				var eye := at + Vector3(sin(k * TAU / 16.0) * 2.5, 1.7, cos(k * TAU / 16.0) * 2.5)
+				var way := space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, at + Vector3.UP * 0.15, Layers.WORLD))
+				seen += int(not way or way.position.distance_to(at) < 0.3)
+			print("COVERED %s at %s: %s is %.1f m above it, floor by the paths %.1f; seen from %d of 16 sides" % [id, at.snapped(Vector3.ONE * 0.1), level.get_path_to(under.collider), sunk, NavigationServer3D.map_get_closest_point(map, at).y - at.y, seen])
+		elif sunk < -0.5:
+			print("HANGS  %s at %s: the floor is %.1f m below it" % [id, at.snapped(Vector3.ONE * 0.1), -sunk])
+		var got := [false]
+		if not box:
+			(t as LogEntry).used.connect(func(_p: Player) -> void: got[0] = true)
+		var had := 0
+		for from in sides:
+			if had and options.get("all", "") == "":
+				break
+			Game.loadout.reserve["rivets"] = 0
+			Game.loadout.reserve["shells"] = 0
+			Game.loadout.injectors = 0
+			Game.loadout.flares = 0
+			put(from + Vector3.UP * 0.15)
+			await step(25)
+			for k in 300:
+				if not is_instance_valid(t) or t.is_queued_for_deletion() or got[0]:
+					break
+				var flat := ((at - p.global_position) * Vector3(1, 0, 1)).length()
+				var facing := _turn_to(at + Vector3.UP * (0.0 if not box else 0.3), 0.3)
+				key("forward", facing and flat > (0.2 if box else 1.1))
+				key("use", not box and p.interact.target == t and k % 10 < 5)
+				if k % 90 == 89:
+					tap("jump")
+				await _tick()
+			release()
+			if not is_instance_valid(t) or t.is_queued_for_deletion() or got[0]:
+				had += 1
+		if not had:
+			bad += 1
+		print("%s %s at %s: room on %d sides of 12%s" % ["HAD   " if had else "NOT HAD", id, at.snapped(Vector3.ONE * 0.1), sides.size(), "" if had else ", nearest floor %.1f m" % near])
+	print("THINGS %d, not had %d" % [all.size(), bad])
+
+## The jump in the gardens, by keys alone, from places all over the petal before it.
+func gap() -> void:
+	options["hands"] = "1"
+	_take_charge()
+	for z: EncounterZone in level.find_children("*", "EncounterZone", true, false):
+		z.done = true
+	await step(60)
+	var over := 0
+	var from: Array[Vector3] = [PETAL, Vector3(-73.5, 16.9, 1.9), Vector3(-74.2, 16.9, 2.0), Vector3(-73, 16.9, 2.0), Vector3(-72.5, 16.5, 2.0), Vector3(-73.5, 16.2, 0.5), Vector3(-73.0, 17.4, 3.0), Vector3(-74.0, 17.8, 4.0), Vector3(-72.6, 17.2, 3.5), Vector3(-73.4, 17.9, 4.4)]
+	for at in from:
+		put(at + Vector3.UP * 0.3)
+		await step(30)
+		_hands_off()
+		for k in 90:
+			look(BEYOND)
+			await _tick()
+		var time := 0.0
+		while time < 5.0 and p.global_position.y > 14.5:
+			look(BEYOND)
+			key("forward", true)
+			key("sprint", true)
+			var ahead := p.global_position + ((BEYOND - p.global_position) * Vector3(1, 0, 1)).normalized() * 0.5 + Vector3.UP * 0.5
+			if p.motor.on_ground and not p.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(ahead, ahead + Vector3.DOWN * 1.6, Layers.WORLD)):
+				tap("jump")
+			if options.has("steps") and fmod(time, 0.5) < 0.017:
+				print("       %.1f s at %s, speed %s, ground %s, mode %s, forward %s" % [time, p.global_position.snapped(Vector3.ONE * 0.1), p.velocity.snapped(Vector3.ONE * 0.1), p.motor.on_ground, p.motor.mode, Input.is_key_pressed(KEY_W)])
+			await _tick()
+			time += 1.0 / 60.0
+			if p.motor.on_ground and p.global_position.z > 7.0 and p.global_position.y > 17.5:
+				break
+		release()
+		var made := p.global_position.z > 7.0 and p.global_position.y > 17.5
+		over += int(made)
+		print("GAP    from %s: %s in %.1f s, now at %s" % [at, "over" if made else "NOT OVER", time, p.global_position.snapped(Vector3.ONE * 0.1)])
+	print("GAPS   %d of %d over" % [over, from.size()])
+
+## snag=x,y,z,x,y,z: from the first place walk towards the second with the key held; where it stops, what is it against, and what frees it?
+func snag() -> void:
+	options["hands"] = "1"
+	_take_charge()
+	var n := String(options.snag).split_floats(",")
+	var at := Vector3(n[0], n[1], n[2])
+	var to := Vector3(n[3], n[4], n[5])
+	for z: EncounterZone in level.find_children("*", "EncounterZone", true, false):
+		z.done = true
+	await step(60)
+	for way: String in ["", "jump", "left", "right"]:
+		put(at + Vector3.UP * 0.3)
+		_hands_off()
+		await step(20)
+		for k in 260:
+			if k < 60 or way == "":
+				look(to)
+			key("forward", k >= 60)
+			key("sprint", k >= 60 and options.has("run"))
+			if k == 200 and way:
+				tap(way)
+				key(way, way != "jump")
+			await _tick()
+			if k == 199:
+				print("SNAG   forward 2.3 s: at %s, speed %s, floor angle %.0f, on wall %s" % [p.global_position.snapped(Vector3.ONE * 0.01), p.velocity.snapped(Vector3.ONE * 0.1), rad_to_deg(p.get_floor_angle()), p.is_on_wall()])
+				for i in p.get_slide_collision_count():
+					var c := p.get_slide_collision(i)
+					print("SNAG     against %s, at %s, normal %s" % [level.get_path_to(c.get_collider()), (c.get_position() - p.global_position).snapped(Vector3.ONE * 0.01), c.get_normal().snapped(Vector3.ONE * 0.01)])
+				var push := KinematicCollision3D.new()
+				var dir := ((to - p.global_position) * Vector3(1, 0, 1)).normalized()
+				for up: float in [0.0, 0.1, 0.2, 0.42]:
+					if p.test_move(p.global_transform.translated(Vector3.UP * up), dir * 0.3, push):
+						print("SNAG     %.2f m up: against %s at %s, normal %s" % [up, level.get_path_to(push.get_collider()), (push.get_position() - p.global_position).snapped(Vector3.ONE * 0.01), push.get_normal().snapped(Vector3.ONE * 0.01)])
+		release()
+		print("SNAG   then %s: at %s" % [way if way else "nothing", p.global_position.snapped(Vector3.ONE * 0.1)])
 
 func stair() -> void:
 	p.invulnerable = true

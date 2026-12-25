@@ -15,7 +15,8 @@ const STEPS := [
 	["tower", Vector3(-12.2, 1.4, 29), "", "", ""],
 	["jetty", Vector3(-12, -0.2, 16), "", "", ""],
 	["lake token", Vector3(-34, 0.19, 36.2), "TokenLake", "heights_token_lake", ""],
-	["back to land", Vector3(-12, 0, 8), "", "", ""],
+	["out by the beach", Vector3(-6, -1.4, 20), "", "", ""],
+	["back to land", Vector3(-6, 0, 8), "", "", ""],
 	["golf", Vector3(21, 0.6, -10.6), "", "", ""],
 	["model village", Vector3(23.6, 0.6, -23.2), "", "puzzle_railway", "room"],
 	["golf token", Vector3(26.7, 0.6, -22.3), "RailwayToken", "heights_token_golf", ""],
@@ -28,12 +29,29 @@ var clock := 0.0
 var hurt := 0.0
 var deaths := 0
 var _last := 100.0
+## honest=1: nothing moves the player, frees it, uses things for it or hands it anything. Keys and aim only; it stops where it sticks.
+var honest := false
+var failed := false
+
+var _last_at := Vector3.INF
+var _moved := 0
+
+## Tells of anything that moves the player further in a frame than legs, a fall, a step up or a boat could: the level's own put-back rule, too.
+func _physics_process(_delta: float) -> void:
+	if not honest or not is_instance_valid(Game.level) or not is_instance_valid(Game.level.player):
+		return
+	var at := player_at()
+	if _last_at != Vector3.INF and at.distance_to(_last_at) > 0.7:
+		_moved += 1
+		print("WALK   MOVED %.2f m in one frame, from %s to %s" % [at.distance_to(_last_at), _last_at.snapped(Vector3.ONE * 0.01), at.snapped(Vector3.ONE * 0.01)])
+	_last_at = at
 
 func play(args: PackedStringArray) -> void:
 	var opt := {from = "0", to = "99", skill = "competent", seed = "1", level = "1"}
 	for a in args:
 		var kv := a.split("=", true, 1)
 		opt[kv[0]] = kv[1] if kv.size() > 1 else "1"
+	honest = opt.has("honest")
 	Settings.volatile = true
 	SaveFile.path = "user://walk_heights_%s_%s_%s_%s.json" % [opt.from, opt.seed, opt.skill, opt.level]
 	SaveFile.erase()
@@ -63,6 +81,11 @@ func play(args: PackedStringArray) -> void:
 	var bot := Bot.new()
 	bot.setup(player, StringName(opt.skill), int(opt.seed))
 	add_child(bot)
+	if opt.has("tour"):
+		Game.set_flag(&"heights_seen_sea")
+		player.global_position = Vector3(57, 0.1, 0)
+		await tour(player, bot, level)
+		return
 	for i in STEPS.size():
 		var step: Array = STEPS[i]
 		if i > int(opt.to):
@@ -74,12 +97,16 @@ func play(args: PackedStringArray) -> void:
 				for id: String in ["FightUnder", "FightLove"]:
 					(level.get_node("Play/" + id) as EncounterZone).load_state(true)
 			continue
+		if step[0] == opt.get("skip", ""):
+			continue
 		if i == int(opt.from) and i > 0:
 			player.global_position = (STEPS[i - 1][1] as Vector3) + Vector3.UP * 0.2
 		await _step(step, player, bot, level)
-		if deaths:
-			print("WALK stopped: dead at step %d" % i)
+		if deaths or failed:
+			print("WALK stopped at step %d, %s" % [i, "dead" if deaths else "honestly stuck"])
 			return
+	if honest:
+		print("WALK   moved by something else %d times" % _moved)
 	print("WALK end %.0fs, hurt %d, deaths %d, finished %s" % [clock, hurt, deaths, level.finished])
 
 func _note_health(v: float) -> void:
@@ -110,23 +137,33 @@ func _step(step: Array, player: Player, bot: Bot, level: Level) -> void:
 			stuck = 0.0
 		stuck += delta
 		# In the lake a jump only keeps it afloat, off the path along the bottom
-		if stuck > 0.7 and fmod(stuck, 0.8) < 0.017 and (not player.motor.water or fmod(stuck, 8.0) > 5.0):
+		if honest:
+			_hop(player, bot)
+			if stuck > 20.0 or time > 300.0:
+				print("WALK   STUCK at %s, %.1f m from '%s', path %s" % [player.global_position.snapped(Vector3.ONE * 0.01), left, step[0], bot._path.slice(0, 4)])
+				failed = true
+				return
+		elif stuck > 0.7 and fmod(stuck, 0.8) < 0.017 and (not player.motor.water or fmod(stuck, 8.0) > 5.0):
 			bot.tap("jump")
 		if left < 1.7 and not Game.in_combat():
 			break
-		if stuck > 14.0:
+		if stuck > 14.0 and not honest:
 			print("WALK   STUCK at %s, %.1f m from '%s'; moved there" % [player.global_position.snapped(Vector3.ONE * 0.1), left, step[0]])
 			player.global_position = goal + Vector3.UP * 0.3
 			best = INF
 			stuck = 0.0
-		if time > 240.0:
+		if time > 240.0 and not honest:
 			print("WALK   gave up on '%s' after 240 s, at %s, in combat %s" % [step[0], player.global_position.snapped(Vector3.ONE * 0.1), Game.in_combat()])
 			break
 	if step[4] == "room":
 		await _railway(player, bot, level)
 	if step[2]:
 		var node := level.get_node_or_null("Play/" + step[2])
-		if node is Interactable and (node as Interactable).can_use(player):
+		if honest:
+			if not await _press(player, bot, node as Interactable):
+				failed = true
+				return
+		elif node is Interactable and (node as Interactable).can_use(player):
 			if player.view.global_position.distance_to((node as Node3D).global_position) > 3.4:
 				print("WALK   %s is out of reach, %.1f m" % [step[2], player.view.global_position.distance_to((node as Node3D).global_position)])
 			(node as Interactable).use(player)
@@ -157,6 +194,124 @@ func _step(step: Array, player: Player, bot: Bot, level: Level) -> void:
 		await _tick()
 	print("WALK %5.0fs reached %-13s in %3.0f s  hp %3d%s" % [clock, step[0], time, player.health, "" if not step[3] or Game.flag(step[3]) else "  FLAG %s MISSING" % step[3]])
 
+## A ledge in the way, higher than a step: press jump, as anyone would who sees it. Every such place is printed once.
+var _hops: Array[Vector3] = []
+var _hop_wait := 0.0
+func _hop(player: Player, bot: Bot) -> void:
+	_hop_wait -= 1.0 / 60.0
+	if _hop_wait > 0.0 or not player.motor.on_ground:
+		return
+	for p in bot._path.slice(0, 2):
+		var off := p - player.global_position
+		if off.y > 0.45 and Vector2(off.x, off.z).length() < 1.3:
+			bot.tap("jump", 0.25)
+			_hop_wait = 0.8
+			if _hops.all(func(q: Vector3) -> bool: return q.distance_to(player.global_position) > 2.0):
+				_hops.append(player.global_position)
+				print("WALK   jumps at %s for a ledge %.2f m up at %s" % [player.global_position.snapped(Vector3.ONE * 0.01), off.y, p.snapped(Vector3.ONE * 0.01)])
+			return
+
+## tour=1: on foot to everything the level lays out, nearest first, by the same rules. Where it sticks it says so and starts again from the
+## last place it reached.
+func tour(player: Player, bot: Bot, level: Level) -> void:
+	var left: Array = JSON.parse_string(FileAccess.get_file_as_string("user://heights_marks.json"))
+	var back := player.global_position
+	while left:
+		left.sort_custom(func(a: Array, b: Array) -> bool: return Vector3(a[1], a[2] * 3.0, a[3]).distance_to(back * Vector3(1, 3, 1)) < Vector3(b[1], b[2] * 3.0, b[3]).distance_to(back * Vector3(1, 3, 1)))
+		var m: Array = left.pop_front()
+		var goal := Vector3(m[1], m[2], m[3])
+		bot.goal = goal
+		var t := 0.0
+		var ok := false
+		while t < 45.0:
+			await _tick()
+			t += 1.0 / 60.0
+			_hop(player, bot)
+			var off := goal - player.global_position
+			if Vector2(off.x, off.z).length() < 1.6 and off.y > -1.0 and off.y < 2.0 and not Game.in_combat():
+				ok = true
+				break
+		print("WALK   %s '%s' %s in %.0f s%s" % ["on foot to" if ok else "DID NOT REACH", m[0], goal, t, "" if ok else ", stopped at %s, path %s" % [player.global_position.snapped(Vector3.ONE * 0.01), bot._path.slice(0, 3)]])
+		if ok:
+			back = player.global_position
+		else:
+			player.global_position = back + Vector3.UP * 0.1
+
+func _face(player: Player, at: Vector3) -> void:
+	var to := at - player.view.aim_origin()
+	player.view.set_facing(atan2(-to.x, -to.z), atan2(to.y, Vector2(to.x, to.z).length()))
+
+## Look at it, step up until the game offers it, and hold the use key until it has been used.
+func _press(player: Player, bot: Bot, node: Interactable, step_up := true) -> bool:
+	bot.active = false
+	bot.release_all()
+	var done := [false]
+	var mark := func(_p: Player) -> void: done[0] = true
+	if node:
+		node.used.connect(mark)
+	var t := 0.0
+	var walked := 0.0
+	while node and not done[0] and t < 10.0:
+		_face(player, node.global_position if node is PuzzlePiece else node.use_point())
+		var offered := player.interact.target == node
+		if offered:
+			Input.action_release(&"move_forward")
+			Input.action_press(&"interact")
+		else:
+			Input.action_release(&"interact")
+			if step_up and t > 0.4:
+				Input.action_press(&"move_forward")
+				walked += 1.0 / 60.0
+		await _tick()
+		t += 1.0 / 60.0
+	Input.action_release(&"move_forward")
+	Input.action_release(&"interact")
+	if is_instance_valid(node):
+		node.used.disconnect(mark)
+	for i in 6:
+		await _tick()
+	bot.active = true
+	print("WALK   use key on %s: %s after %.1f s, %.1f s of walking up to it, at %s" % [node.name if is_instance_valid(node) else &"?", "worked" if done[0] else "NEVER OFFERED (%s)" % player.interact.target, t, walked, player_at().snapped(Vector3.ONE * 0.1)])
+	return done[0]
+
+## The railway as a player does it: stand at the table, look at the thing next_move() names, tap the use key.
+func _solve_by_hand(player: Player, bot: Bot, room: Node3D, puzzle: QuietPuzzle) -> void:
+	await _straight(player, bot, room.to_global(Vector3(-0.9, 0, -2.6)))
+	bot.active = false
+	for i in 60:
+		if puzzle.is_solved:
+			break
+		await puzzle._until_still()
+		var move := puzzle.next_move()
+		if not move:
+			for k in 20:
+				await _tick()
+			continue
+		if not await _press(player, bot, move[0], false):
+			failed = true
+			return
+		bot.active = false
+	bot.active = true
+
+## Short of rivets: walk to what has been dropped, as anyone would.
+func _fetch(bot: Bot) -> void:
+	var near: Pickup
+	for p: Pickup in Game.level.find_children("*", "Pickup", true, false):
+		if p.kind == "rivets" and absf(p.global_position.y - player_at().y) < 1.0 and p.global_position.distance_to(player_at()) < (near.global_position.distance_to(player_at()) if near else 14.0):
+			near = p
+	if not near:
+		return
+	bot.active = false
+	bot.release_all()
+	var t := 0.0
+	while is_instance_valid(near) and t < 4.0:
+		_face(Game.level.player, near.global_position + Vector3.UP)
+		Input.action_press(&"move_forward")
+		await _tick()
+		t += 1.0 / 60.0
+	Input.action_release(&"move_forward")
+	bot.active = true
+
 ## Through the door of the real puzzle room to its table, and let it be solved move by move.
 func _railway(player: Player, bot: Bot, level: Level) -> void:
 	var room := level.get_node("Play/Puzzle_railway") as PuzzleRoom
@@ -168,7 +323,10 @@ func _railway(player: Player, bot: Bot, level: Level) -> void:
 	print("WALK   inside at %s, floor %.3f above the door sill, room occupied %s" % [player_at().snapped(Vector3.ONE * 0.01), player_at().y - room.global_position.y, puzzle.occupied()])
 	var token := level.get_node("Play/RailwayToken") as Node3D
 	print("WALK   token shown before: %s; next move: %s" % [token.is_visible_in_tree(), puzzle.next_move()])
-	puzzle.solve()
+	if honest:
+		await _solve_by_hand(player, bot, room, puzzle)
+	else:
+		puzzle.solve()
 	await _until("puzzle_railway", 150.0)
 	print("WALK   solved %s; token shown after: %s" % [puzzle.is_solved, token.is_visible_in_tree()])
 
@@ -185,6 +343,7 @@ func _straight(player: Player, bot: Bot, to: Vector3) -> void:
 		t += 1.0 / 60.0
 	Input.action_release(&"move_forward")
 	if t >= 12.0:
+		failed = honest
 		print("WALK   could not walk straight to %s, stopped at %s" % [to, player.global_position.snapped(Vector3.ONE * 0.1)])
 	bot.active = true
 
@@ -195,17 +354,22 @@ func _until(flag: String, limit: float) -> void:
 	var was := player_at()
 	while not Game.flag(flag) and t < limit and not deaths:
 		await _tick()
+		if honest and bot.active and int(Game.loadout.reserve.get("rivets", 0)) < 6 and fmod(t, 2.0) < 0.017:
+			await _fetch(bot)
 		t += 1.0 / 60.0
 		still += 1.0 / 60.0
-		_help_yourself()
+		if not honest:
+			_help_yourself()
 		if player_at().distance_to(was) > 1.0:
 			was = player_at()
 			still = 0.0
-		if still > 1.5 and bot.active and fmod(still, 0.8) < 0.017:
+		if not honest and still > 1.5 and bot.active and fmod(still, 0.8) < 0.017:
 			bot.tap("jump")
 		if fmod(t, 40.0) < 0.017 and t > 1.0:
 			print("WALK     %3.0f s: player %s hp %d, hunting: %s" % [t, player_at().snapped(Vector3.ONE * 0.1), Game.level.player.health, get_tree().get_nodes_in_group(&"enemy").filter(func(e: Enemy) -> bool: return e.alive and e.is_hunting()).map(func(e: Enemy) -> String: return "%s %s hp %d" % [e.name, e.global_position.snapped(Vector3.ONE * 0.1), e.health])])
 	print("WALK   waited %.0f s for %s" % [t, flag])
+	if honest and not Game.flag(flag):
+		failed = true
 
 ## The bot never goes for what lies about, as anyone short of it would: when low, let it have what is a few steps away.
 func _help_yourself() -> void:

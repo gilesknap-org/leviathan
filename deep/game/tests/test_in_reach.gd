@@ -13,6 +13,7 @@ const FEW := 5
 ## Level / part of a node's path, and why nobody can use it as the level starts.
 const LATER := {
 	"induction/Room1/Latch2": "reached hanging on the rope",
+	"kettle/Play/Dobbs/Talk": "behind his curtain until he is saved",
 }
 
 var bad: Array[String] = []

@@ -35,7 +35,7 @@ func play(args: PackedStringArray) -> void:
 	me = lvl.player
 	me.invulnerable = not opt.has("mortal")
 	for zone: EncounterZone in lvl.find_children("*", "EncounterZone", true, false):
-		zone.started.connect(func() -> void: print("FOOT   %5.0fs fight %s" % [clock, zone.name]))
+		zone.started.connect(_began.bind(zone))
 		zone.completed.connect(func() -> void: print("FOOT   %5.0fs won %s" % [clock, zone.name]))
 	legs = Legs.new()
 	legs.setup(me, &"competent", int(opt.seed))
@@ -91,6 +91,17 @@ func _doors() -> bool:
 			legs.tap("use", 0.12)
 		return true
 	return false
+
+func _began(zone: EncounterZone) -> void:
+	print("FOOT   %5.0fs fight %s" % [clock, zone.name])
+	# Who is left when it drags on: a fight that cannot end keeps doors shut
+	while not zone.done and is_inside_tree():
+		await get_tree().create_timer(40.0, false).timeout
+		if zone.done or not is_instance_valid(zone):
+			return
+		for e: Enemy in zone._alive:
+			var ground := NavigationServer3D.map_get_closest_point(e.get_world_3d().navigation_map, e.global_position)
+			print("FOOT   %5.0fs %s still has %s at %s, %.1f m off the paths; player at %s" % [clock, zone.name, e.name, e.global_position.snapped(Vector3.ONE * 0.1), ground.distance_to(e.global_position), me.global_position.snapped(Vector3.ONE * 0.1)])
 
 ## Walk to a place by the paths, `straight` where there are none.
 func _to(title: String, goal: Vector3, near := 2.0, straight := false) -> void:

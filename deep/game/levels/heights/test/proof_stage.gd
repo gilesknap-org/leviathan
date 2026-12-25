@@ -227,3 +227,221 @@ func _sill(level: Level) -> void:
 			was = y
 		print("PROOF sill x %.2f (metres outside the door: height) %s" % [x, ", ".join(row)])
 	print("PROOF sill lowest %.3f" % low)
+
+## Places the walking bot stuck, or never went, done as a person would: aim at the next point and hold keys. Nothing else moves the player.
+## [name, start, [[point, keys]...]]; keys: f forward, s sprint, j jump tapped every 0.7 s, h jump held, c crouch, w let go for 0.8 s.
+const HELD := [
+	["tower ramp from its foot", Vector3(-18.5, -1.0, 28.6), [[Vector3(-15.6, 0, 28.6), "f"], [Vector3(-12.6, 1.4, 28.9), "f"]]],
+	["tower from where the bot stuck, forward only", Vector3(-14.55, -0.5, 29.95), [[Vector3(-12.6, 1.4, 28.9), "f"]]],
+	["tower from where the bot stuck, jumping", Vector3(-14.55, -0.5, 29.95), [[Vector3(-12.6, 1.4, 28.9), "fj"]]],
+	["tower from where the bot stuck, round to the foot", Vector3(-14.55, -0.5, 29.95), [[Vector3(-17.5, 0, 30.4), "f"], [Vector3(-17.5, 0, 28.6), "f"], [Vector3(-12.6, 1.4, 28.9), "f"]]],
+	["jetty from the lake, forward only", Vector3(-15.4, -1.0, 16.0), [[Vector3(-12, -0.2, 16), "f"]]],
+	["jetty from the lake, jumping", Vector3(-15.4, -1.0, 16.0), [[Vector3(-12, -0.2, 16), "fj"]]],
+	["lake to the beach, forward only", Vector3(-6, -1.0, 22), [[Vector3(-7, 0, 9.5), "f"], [Vector3(-7, 0, 3), "f"]]],
+	["tower ramp from its foot, jumping", Vector3(-18.5, -1.0, 28.6), [[Vector3(-15.6, 0, 28.6), "fj"], [Vector3(-12.6, 1.4, 28.9), "f"]]],
+	["tunnel island from the lake bed, forward only", Vector3(-24.5, -1.5, 36.0), [[Vector3(-28.5, 0.2, 36.0), "f"]]],
+	["tunnel island from the lake bed, jumping", Vector3(-24.5, -1.5, 36.0), [[Vector3(-28.5, 0.2, 36.0), "fj"], [Vector3(-32.6, 0.2, 36.2), "f"]]],
+	["tunnel island from the channel, north side, jumping", Vector3(-34, -1.5, 30.2), [[Vector3(-34, 0.2, 33.6), "fj"]]],
+	["tunnel island from the channel, south side, jumping", Vector3(-34, -1.5, 39.4), [[Vector3(-34, 0.2, 36.4), "fj"]]],
+	["off the tunnel island and out by the lake", Vector3(-30, 0.3, 36), [[Vector3(-24.5, -1.5, 36.0), "f"], [Vector3(-20, -1.2, 25), "f"], [Vector3(-7, 0, 12), "f"], [Vector3(-7, 0, 3), "f"]]],
+]
+
+const HELD2 := [
+	["from under the pier out by the sand", Vector3(10, -1.5, 38.6), [[Vector3(16, -1.5, 34), "f"], [Vector3(24.4, -1.2, 22), "f"], [Vector3(24.4, 0, 10), "f"], [Vector3(24.4, 0, 5.0), "f"]]],
+	["ladder inside the helter-skelter", Vector3(50.6, 0.1, 14.0), [[Vector3(47.9, 8.5, 14.0), "f", 8.0], [Vector3(50.6, 7.25, 14.6), "f"]]],
+	["into the helter-skelter from the prom", Vector3(50.0, 0.1, 5.0), [[Vector3(50.0, 0.1, 12.6), "f"], [Vector3(50.6, 0.1, 14.0), "f"]]],
+	["back to land from the jetty's end", Vector3(-12, -0.2, 16.6), [[Vector3(-12, 0, 8), "f"]]],
+	["jetty from outside its rail, forward only", Vector3(-14.35, -0.7, 13.65), [[Vector3(-12, 0, 11), "f", 5.0]]],
+	["from the rail post where the bot stuck, forward only", Vector3(-14.29, 0.1, 13.29), [[Vector3(-12.6, 0, 10), "f", 5.0]]],
+	["from the rail post where the bot stuck, jumping", Vector3(-14.29, 0.1, 13.29), [[Vector3(-12.6, 0, 10), "fj", 5.0]]],
+	["lake to the promenade by the beach", Vector3(-6, -1.0, 22), [[Vector3(-6, 0, 9.5), "f"], [Vector3(-6, 0, 3), "f"]]],
+	["tunnel: staff door out", Vector3(-43.8, -0.2, 26.4), [[Vector3(-43.8, 0, 23.4), "f"], [Vector3(-50, 0, 20.5), "f"], [Vector3(-50, 0, 11), "f"]]],
+	["tunnel: staff door in", Vector3(-50, 0, 12), [[Vector3(-50, 0, 23.4), "f"], [Vector3(-43.8, 0, 23.4), "f"], [Vector3(-43.8, -0.2, 26.2), "f"]]],
+	["tunnel: from where the bot stuck at the staff door, forward only", Vector3(-44.43, -0.2, 25.68), [[Vector3(-43.8, 0, 23.4), "f"]]],
+	["tunnel: round the staff ledge", Vector3(-46.6, -0.2, 26.3), [[Vector3(-48.6, -0.2, 26.6), "f"], [Vector3(-48.6, -0.2, 42.6), "f"], [Vector3(-45.6, -0.2, 42.8), "f"]]],
+	["tunnel: slipway to the island", Vector3(-22.8, -1.5, 34.9), [[Vector3(-27.6, 0.2, 34.9), "f"]]],
+	["tunnel: slipway to the island, far side", Vector3(-44.6, -1.5, 34.9), [[Vector3(-40.4, 0.2, 34.9), "f"]]],
+	["tunnel: slipway to the ledge", Vector3(-30, -1.5, 29.6), [[Vector3(-30, -0.2, 26.4), "f"]]],
+	["tunnel: in by the east gate from the beach", Vector3(-6, 0, 11), [[Vector3(-18, -1.4, 29.4), "f"], [Vector3(-23, -1.5, 30.2), "f"], [Vector3(-26.2, -1.5, 31.4), "f"], [Vector3(-26.2, -1.5, 33.0), "f"]]],
+	["steps up to the pier", Vector3(18, 0, 3), [[Vector3(18, 0.6, 9), "f"]]],
+	["steps up to the golf", Vector3(21, 0, -5), [[Vector3(21, 0.6, -10.6), "f"]]],
+	["staff stairs up to Sky Control", Vector3(45.4, 0, -36.5), [[Vector3(42, 0.2, -36.5), "f"], [Vector3(38.6, 0.25, -38.4), "f"], [Vector3(36.4, 1.0, -40.2), "f"], [Vector3(19, 9.2, -40.3), "f"], [Vector3(2, 9.2, -40.2), "f"]]],
+	["down from Sky Control", Vector3(2, 9.2, -40.2), [[Vector3(19, 9.2, -40.3), "f"], [Vector3(36.4, 1.0, -40.2), "f"], [Vector3(38.6, 0.25, -38.4), "f"], [Vector3(44, 0.0, -36.5), "f"]]],
+	["cable station: up the platform and into the car's doorway", Vector3(6, 0, -4.5), [[Vector3(6, 3.4, -27.6), "f", 20.0], [Vector3(6, 3.4, -28.6), "f"]]],
+]
+
+## What stands on a patch of floor, seen from above: # solid at that height, . clear; one letter to 0.25 m.
+func _plan(level: Level, lo: Vector3, hi: Vector3) -> void:
+	var z := lo.z
+	while z <= hi.z:
+		var row := ""
+		var x := lo.x
+		while x <= hi.x:
+			var box := PhysicsShapeQueryParameters3D.new()
+			box.shape = BoxShape3D.new()
+			(box.shape as BoxShape3D).size = Vector3(0.2, 0.5, 0.2)
+			box.transform.origin = Vector3(x, lo.y, z)
+			box.collision_mask = 1
+			row += "#" if level.get_world_3d().direct_space_state.intersect_shape(box, 1) else "."
+			x += 0.25
+		print("PROOF plan z %6.2f from x %.1f: %s" % [z, lo.x, row])
+		z += 0.25
+
+const HELD3 := [
+	["in through the turnstile, no cutscene", Vector3(63, 0.1, 0), [[Vector3(55, 0, 0), "f", 5.0]]],
+	["out through the turnstile", Vector3(55, 0.1, 0), [[Vector3(63, 0, 0), "f", 5.0]]],
+	["in the lake, from the odd stop", Vector3(-20.47, -1.58, 25.6), [[Vector3(-21, -1.5, 29.4), "f"]]],
+	["after the parade, from where the bot stuck, straight on", Vector3(14.49, 0, -5.11), [[Vector3(9, 0, -5.2), "f", 4.0]]],
+	["after the parade, from where the bot stuck, round the crate", Vector3(14.49, 0, -5.11), [[Vector3(14.4, 0, -3.2), "f"], [Vector3(8, 0, -4), "f"], [Vector3(6, 3.4, -16), "f"], [Vector3(4, 3.4, -24), "f"]]],
+	["after the parade, from where the bot stuck, jumping", Vector3(14.49, 0, -5.11), [[Vector3(9, 0, -5.2), "fj", 4.0]]],
+	["along the promenade there, at z -3.6", Vector3(17, 0, -3.6), [[Vector3(8, 0, -3.6), "f", 4.0]]],
+	["along the promenade there, at z -2", Vector3(17, 0, -2), [[Vector3(8, 0, -2), "f", 4.0]]],
+	["ladder inside the helter-skelter, and on to the top deck", Vector3(50.6, 0.1, 14.0), [[Vector3(47.9, 8.5, 14.0), "f", 8.0], [Vector3(47.9, 7.25, 14.0), "w"], [Vector3(48.4, 7.25, 13.1), "f", 4.0], [Vector3(49.3, 7.25, 12.8), "f", 4.0], [Vector3(50.8, 7.25, 14.3), "f", 4.0]]],
+	["tunnel, north channel to the east gate", Vector3(-42.7, -1.54, 31.0), [[Vector3(-33, -1.5, 29.4), "f"], [Vector3(-27, -1.5, 29.4), "f"], [Vector3(-21, -1.5, 29.4), "fp"]]],
+	["tunnel, along the staff ledge past the props, wall side", Vector3(-33, -0.1, 26.0), [[Vector3(-36.5, -0.2, 25.8), "f"], [Vector3(-42, -0.2, 25.8), "fp"]]],
+	["tunnel, along the staff ledge past the props, jumping", Vector3(-33, -0.1, 26.0), [[Vector3(-42, -0.2, 26.2), "fj"]]],
+	["tunnel, along the staff ledge the other way", Vector3(-43.8, -0.1, 26.2), [[Vector3(-31, -0.2, 26.2), "f"]]],
+	["tunnel, from the channel to the ledge and its flare", Vector3(-32.84, -1.5, 29.44), [[Vector3(-30, -1.4, 29.2), "f"], [Vector3(-30, -0.2, 26.0), "f"], [Vector3(-48.6, -0.2, 26.0), "fp"], [Vector3(-48.6, -0.2, 42.6), "f"], [Vector3(-45.6, -0.2, 42.8), "f"]]],
+	["from under the pier out by the sand, west side", Vector3(10, -1.5, 36), [[Vector3(4, -1.5, 33), "f"], [Vector3(1, -1.2, 24), "f"], [Vector3(-6, 0, 9.5), "f"], [Vector3(-6, 0, 3), "f"]]],
+	["off the big wheel's deck", Vector3(-39.2, 0.8, 1.6), [[Vector3(-34, 0, 3), "f"]]],
+	["on to the big wheel's deck", Vector3(-34, 0, 3), [[Vector3(-39.4, 0.6, 0.6), "f"]]],
+]
+
+func _held3(level: Level) -> void:
+	Game.set_flag(&"heights_seen_sea")
+	_plan(level, Vector3(10, 0.5, -7), Vector3(18, 0.5, -2))
+	_plan(level, Vector3(-49, 0.4, 25), Vector3(-29, 0.4, 27.5))
+	await _runs(level, HELD3)
+
+func _held2(level: Level) -> void:
+	await _runs(level, HELD2)
+	Game.set_flag(&"heights_parade_done")
+	var parade := level.get_node("Play/Parade") as HeightsParade
+	parade.over = true
+	parade._leave_float()
+	await _runs(level, [["into the float shed once the parade has left it", Vector3(-31.5, 0, -4), [[Vector3(-31.5, 0, -9.5), "f"], [Vector3(-33.8, 0, -12.4), "f"], [Vector3(-28.8, 0, -12.6), "f"]]]])
+	var p := level.player
+	p.global_position = Vector3(50.8, 7.35, 14.5)
+	for i in 40:
+		await get_tree().physics_frame
+	var slide := level.get_node("Play/Slide") as Interactable
+	var t := 0.0
+	var used := [false]
+	slide.used.connect(func(_p: Player) -> void: used[0] = true)
+	while t < 4.0 and not used[0]:
+		var to := slide.global_position - p.view.aim_origin()
+		p.view.set_facing(atan2(-to.x, -to.z), atan2(to.y, Vector2(to.x, to.z).length()))
+		if p.interact.target == slide:
+			Input.action_press(&"interact")
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+	Input.action_release(&"interact")
+	for i in 900:
+		await get_tree().physics_frame
+	print("PROOF held helter-skelter slide: use key %s, player ends at %s, in control %s" % ["worked" if used[0] else "NEVER OFFERED", p.global_position.snapped(Vector3.ONE * 0.1), p.controlled])
+
+## Rides: get on on foot, stand still, and see where one is taken.
+func _rides(level: Level) -> void:
+	for i in 40:
+		await get_tree().physics_frame
+	var p := level.player
+	var swans := level.get_node("Play/Swans") as HeightsSwans
+	p.global_position = Vector3(-11.4, 0, 16.2)
+	await _board(p, "swan", swans._boats, func(b: Node3D) -> bool: return b.global_position.distance_to(Vector3(-12, -0.57, 18.4)) < 0.9, Vector3(0, 0, 0.1), 75.0)
+	var w := level.get_node("Play/Wheel") as HeightsWheel
+	w._run_free()
+	p.global_position = Vector3(-39.2, 0.8, 1.6)
+	print("PROOF ride wheel waits at %s" % p.global_position)
+	await _board(p, "wheel", w._cars, func(c: Node3D) -> bool: return c.position.y < -HeightsWheel.RADIUS + 0.12 and absf(c.position.z) < 0.9, Vector3(0, -HeightsWheel.HANG, 0), 90.0)
+
+func _board(p: Player, name_: String, cars: Array, near: Callable, seat: Vector3, seconds: float) -> void:
+	var car: Node3D
+	var t := 0.0
+	while not car and t < 40.0:
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+		for c: Node3D in cars:
+			if near.call(c):
+				car = c
+	if not car:
+		print("PROOF ride %s: none came" % name_)
+		return
+	var on := false
+	var tries := 0.0
+	while tries < 6.0 and not on:
+		var to := car.to_global(seat) - p.global_position
+		p.view.set_facing(atan2(-to.x, -to.z), 0.0)
+		Input.action_press(&"move_forward")
+		if fmod(tries, 1.0) < 0.1 and tries > 2.0:
+			Input.action_press(&"jump")
+		else:
+			Input.action_release(&"jump")
+		await get_tree().physics_frame
+		tries += 1.0 / 60.0
+		on = Vector2(to.x, to.z).length() < 0.35 and absf(to.y) < 0.4
+	Input.action_release(&"move_forward")
+	Input.action_release(&"jump")
+	print("PROOF ride %s: %s after %.1f s of walking%s, at %s" % [name_, "aboard" if on else "COULD NOT BOARD", tries, " and jumping" if tries > 2.0 else "", p.global_position.snapped(Vector3.ONE * 0.1)])
+	var far := 0.0
+	var top := -INF
+	for i in int(seconds * 60.0):
+		await get_tree().physics_frame
+		far = maxf(far, Vector2(car.to_local(p.global_position).x, car.to_local(p.global_position).z).length())
+		top = maxf(top, p.global_position.y)
+		if i % 900 == 899:
+			print("PROOF ride %s: %3d s, player %s, %.2f m from the middle of the car" % [name_, (i + 1) / 60, p.global_position.snapped(Vector3.ONE * 0.1), Vector2(car.to_local(p.global_position).x, car.to_local(p.global_position).z).length()])
+	print("PROOF ride %s: strayed at most %.2f m, top %.1f m" % [name_, far, top])
+
+func _held(level: Level) -> void:
+	await _runs(level, HELD)
+
+func _runs(level: Level, runs: Array) -> void:
+	for i in 40:
+		await get_tree().physics_frame
+	for run: Array in runs:
+		var p := level.player
+		p.global_position = run[1]
+		p.velocity = Vector3.ZERO
+		for i in 40:
+			await get_tree().physics_frame
+		var from := p.global_position
+		var ok := true
+		var time := 0.0
+		var top := -INF
+		for leg: Array in run[2]:
+			var t := 0.0
+			while Vector2(p.global_position.x - leg[0].x, p.global_position.z - leg[0].z).length() > 0.6 or absf(p.global_position.y - leg[0].y) > 1.2:
+				var to: Vector3 = leg[0] - p.global_position
+				p.view.set_facing(atan2(-to.x, -to.z), 0.0)
+				if "w" in leg[1]:
+					# Let go of everything and wait
+					await get_tree().create_timer(0.8).timeout
+					break
+				Input.action_press(&"move_forward")
+				if "s" in leg[1]:
+					Input.action_press(&"sprint")
+				if "c" in leg[1]:
+					Input.action_press(&"crouch")
+				if "h" in leg[1] or "j" in leg[1] and fmod(t, 0.7) < 0.1:
+					Input.action_press(&"jump")
+				else:
+					Input.action_release(&"jump")
+				await get_tree().physics_frame
+				t += 1.0 / 60.0
+				top = maxf(top, p.global_position.y)
+				if "p" in leg[1] and fmod(t, 0.5) < 0.017:
+					print("PROOF   %.1f s %s floor %s" % [t, p.global_position.snapped(Vector3.ONE * 0.01), p.is_on_floor()])
+				if t > (leg[2] if leg.size() > 2 else 12.0):
+					ok = false
+					break
+			for a: StringName in [&"move_forward", &"sprint", &"crouch", &"jump"]:
+				Input.action_release(a)
+			time += t
+			if not ok:
+				print("PROOF held %s: STOPPED on the way to %s at %s, highest %.2f (keys %s)" % [run[0], leg[0], p.global_position.snapped(Vector3.ONE * 0.01), top, leg[1]])
+				for i in p.get_slide_collision_count():
+					var hit := p.get_slide_collision(i)
+					print("PROOF   held up by %s (%s) at %s, normal %s" % [hit.get_collider(), (hit.get_collider() as Node).get_path(), hit.get_position().snapped(Vector3.ONE * 0.01), hit.get_normal().snapped(Vector3.ONE * 0.01)])
+				break
+		if ok:
+			print("PROOF held %s: PASSED in %.1f s, from %s to %s" % [run[0], time, from.snapped(Vector3.ONE * 0.1), p.global_position.snapped(Vector3.ONE * 0.1)])

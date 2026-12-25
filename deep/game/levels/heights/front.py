@@ -308,7 +308,7 @@ def tunnel(L, B):
     # Service ledge round the outside, a step above the water
     box(w, "timber", (TX0 + 0.3, -0.5, TZ0 + 0.3), (TX1 - 0.3, -0.2, TZ0 + 1.9)); box(w, "timber", (TX0 + 0.3, -0.5, TZ0 + 1.9), (TX0 + 1.9, -0.2, TZ1 - 0.3)); box(w, "timber", (TX0 + 1.9, -0.5, TZ1 - 1.9), (TX1 - 0.3, -0.2, TZ1 - 0.3))
     # Slipways, so that whatever falls in can walk out: two for the island, one for the ledge
-    for a_, b_, wide in (((-27.05, 0.15, 34.9), (-24.7, -1.65, 34.9), 2.6), ((-40.95, 0.15, 34.9), (-43.3, -1.65, 34.9), 2.6), ((-30, -0.2, 26.85), (-30, -1.65, 28.8), 2.4)):
+    for a_, b_, wide in (((-27.05, 0.15, 34.9), (-24.7, -1.65, 34.9), 2.6), ((-40.95, 0.15, 34.9), (-43.3, -1.65, 34.9), 2.6), ((-30, -0.18, 26.93), (-30, -1.65, 28.85), 2.4)):
         a_, b_ = np.array(a_), np.array(b_); d_ = (b_ - a_) / np.linalg.norm(b_ - a_); s_ = np.cross((0, 1.0, 0), d_) * wide / 2; up = (0, 0.0, 0)
         quad(w, "timber", [a_ - s_, a_ + s_, b_ + s_, b_ - s_], (0, 1, 0), both=True); L.slope(a_, b_, wide, 0.15, "wood")
     # Staff way in: boardwalk along the sky from the wheel

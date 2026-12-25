@@ -97,7 +97,7 @@ def fights(L):
     L.checkpoint("CheckGate", 57.5, 0, 0, yaw=90, size=(3, 3, 5)); L.checkpoint("CheckTea", -8.3, 0, -9.6, yaw=180, size=(5, 3, 4), restore_health=70)
     L.checkpoint("CheckPier", 18, 0.6, 18.6, yaw=180, size=(7, 3, 3)); L.checkpoint("CheckLake", -12, -0.22, 15.8, yaw=180, size=(4, 3, 2.6)); L.checkpoint("CheckGolf", 21, 0.6, -10.6, yaw=0, size=(4, 3, 3), restore_health=60)
     L.checkpoint("CheckParade", 14.5, 0, 0, yaw=90, size=(3, 3, 11), needs_flag="heights_all_tokens", restore_health=100)
-    for i, (x, z) in enumerate(((-19.4, -5.4), (-3.4, 5.4), (13.6, -5.2), (21.4, 4.4))):
+    for i, (x, z) in enumerate(((-19.4, -5.4), (-3.4, 5.4), (10.4, -6.0), (21.4, 4.4))):
         L.node("HeightsFireworks", (x, 0, z), 20 * i, name=f"Fireworks{i}")
 
 
@@ -127,7 +127,6 @@ def things(L, B):
     keepsakes(L, B)
     L.secret("SecretTower", (-13.8, 0.6, 27.4), (-10.2, 3.6, 30.6), "Back in Five Minutes", reach=False); L.secret("SecretUnder", (8, -2, 30), (22, 0.1, 40), "Under the Boardwalk"); L.secret("SecretControl", (-5, G, -42), (9, G + 2.6, -38.5), "Sky Control")
     L.secret("SecretHelter", (48, 7, 12.6), (52, 10, 16.4), "Top of the Slide", reach=False); L.secret("SecretDucks", (27, 0.6, 40.2), (37.6, 3, 41.8), "Behind the Ducks")
-    L.node("Ladder", (10.0, -1.6, 40.7), 180, name="LadderTrap", size=(1.2, 2.5, 0.5)); L.link((10, -1.55, 39.6), (10, 0.65, 38.4), both=True, kind="climb", enemies=False)
     L.node("Ladder", (48.4, 0.02, 14.0), 90, name="LadderHelter", size=(1.2, 7.4, 0.6)); L.link((49.4, 0.05, 14.2), (50.4, 7.2, 13.6), both=True, kind="climb", enemies=False)
     L.log("LogSky", 5.2, G + 0.94, -39.0, title="Sky Control, standing orders", text="1. Bring the sun up at eight. Smoothly.\n2. If it sticks, wait. If it still sticks, say it is evening.\n3. North sky. Crack filled 2 Mar, 14 Apr, 9 Jun, 1 Aug.\n4. Same length every time. I have measured it myself.\n5. Gulls off at six.\n\nC. Lamb, Welfare")
     L.log("LogParade", -34.6, 0.9, -12.9, title="Parade supervisor's book", text="Mon: Haldie waved.\nTue: Haldie waved. Arm still going at midnight.\nWed: asked Haldie to stop. Haldie waved.\nThu: took his fuse out. Put it in my pocket.\nFri: Haldie waved.\n\nFuse is in my pocket.")

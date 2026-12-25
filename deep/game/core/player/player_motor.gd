@@ -59,6 +59,8 @@ var stride := 0.0
 var eye := EYE
 var eye_was := EYE
 
+# Pushing on, and got nowhere last tick
+var _snagged := false
 var _step_debt := 0.0
 var _duck := 0.0
 var _coyote := 0.0
@@ -360,7 +362,11 @@ func _find_ledge(dir: Vector3) -> Vector3:
 		return Vector3.INF
 	var ledge: Vector3 = floor_hit.position + Vector3.UP * 0.02
 	# A ceiling in between: that is the roof, not a ledge. One ray at the chest: a wider check would refuse climbs past a lip.
-	if space.intersect_ray(PhysicsRayQueryParameters3D.create(feet + Vector3.UP, Vector3(feet.x, ledge.y + CROUCH_HEIGHT * 0.5, feet.z), Layers.WORLD)):
+	var above := Vector3(feet.x, ledge.y + CROUCH_HEIGHT * 0.5, feet.z)
+	if space.intersect_ray(PhysicsRayQueryParameters3D.create(feet + Vector3.UP, above, Layers.WORLD)):
+		return Vector3.INF
+	# And a thin wall in between: that is the next room's floor, or nothing at all
+	if space.intersect_ray(PhysicsRayQueryParameters3D.create(above, ledge + Vector3.UP * CROUCH_HEIGHT * 0.5, Layers.WORLD)):
 		return Vector3.INF
 	return ledge if _fits(ledge, CROUCH_HEIGHT) and _fits(Vector3(feet.x, ledge.y, feet.z), CROUCH_HEIGHT) else Vector3.INF
 
@@ -391,11 +397,13 @@ func _move(v: Vector3, delta: float, grounded_rules: bool) -> void:
 	body.floor_snap_length = STEP if grounded_rules and not rising else 0.0
 	body.velocity = v + _push
 	if grounded_rules and was_ground and not rising:
-		_step_debt += StepMove.climb(body, Vector3(body.velocity.x, 0, body.velocity.z) * delta, STEP)
+		_step_debt += StepMove.climb(body, Vector3(body.velocity.x, 0, body.velocity.z) * delta, STEP, _snagged)
+	var wished := Vector2(body.velocity.x, body.velocity.z).length() * delta
 	body.move_and_slide()
 	_shove_debris()
 	on_ground = body.is_on_floor()
 	var moved := body.global_position - before
+	_snagged = wished > 0.01 and Vector2(moved.x, moved.z).length() < wished * 0.1
 	if on_ground and was_ground and moved.y < -0.05 and body.get_floor_normal().y > 0.97:
 		_step_debt += moved.y
 	if on_ground and not was_ground and grounded_rules:

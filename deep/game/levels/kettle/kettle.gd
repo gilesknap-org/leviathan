@@ -17,6 +17,7 @@ const GOALS := {
 	"down": "See who's home. Then take the cable car",
 	"": "See who's home. Then take the food hoist back down",
 }
+const Outside := preload("outside.gd")
 const SCRATCH := &"kettle_scratch"
 
 ## The player is in and everything is in its place.
@@ -42,6 +43,7 @@ func _which_visit() -> int:
 
 func _ready() -> void:
 	_boards()
+	add_child(Outside.new())
 	_lay_charts()
 	When.apply(self)
 	jukebox = find_child("Jukebox", true, false)

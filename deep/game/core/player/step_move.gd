@@ -1,8 +1,8 @@
 class_name StepMove
 # Lets a CharacterBody3D walk up stairs. Call before move_and_slide() with this tick's horizontal
-# motion; returns how far the body was lifted (0 when it was not a step).
+# motion; returns how far the body was lifted (0 when it was not a step). `snagged`: the last tick got nowhere.
 
-static func climb(body: CharacterBody3D, motion: Vector3, max_step: float) -> float:
+static func climb(body: CharacterBody3D, motion: Vector3, max_step: float, snagged := false) -> float:
 	motion.y = 0.0
 	if motion.length_squared() < 0.000001:
 		return 0.0
@@ -10,8 +10,8 @@ static func climb(body: CharacterBody3D, motion: Vector3, max_step: float) -> fl
 	var contact := KinematicCollision3D.new()
 	if not body.test_move(from, motion, contact):
 		return 0.0
-	# A walkable slope is move_and_slide's business.
-	if contact.get_normal().angle_to(Vector3.UP) < body.floor_max_angle:
+	# A walkable slope is move_and_slide's business, until a crease between two of them stops it dead.
+	if not snagged and contact.get_normal().angle_to(Vector3.UP) < body.floor_max_angle:
 		return 0.0
 	var lift := max_step
 	if body.test_move(from, Vector3.UP * max_step, contact):

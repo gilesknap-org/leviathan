@@ -44,6 +44,7 @@ func run() -> Array[String]:
 			if top - from < 0.9:
 				bad.append("%s: a jump of %.2f" % [where, top - from])
 	await _roof(arena, steel)
+	await _next_room(arena, steel)
 	arena.queue_free()
 	return bad
 
@@ -72,3 +73,24 @@ func _roof(arena: Level, steel: Material) -> void:
 			bad.append("a wall %.2f high was not climbed from a locker: got to %.2f" % [TOP, top])
 		if roofed and top > 3.0:
 			bad.append("climbed through a ceiling, to %.2f" % top)
+
+## A step up behind a thin wall is climbed only where the wall is not.
+func _next_room(arena: Level, steel: Material) -> void:
+	var player := arena.player
+	arena.solid(Vector3(20, 1, 20), Vector3(300, -0.5, 0), steel)
+	arena.solid(Vector3(4, 1.2, 4), Vector3(300, 0.6, -2.02), steel)
+	for walled: bool in [false, true]:
+		if walled:
+			arena.solid(Vector3(8, 6, 0.02), Vector3(300, 3, 0), steel)
+		player.place(Transform3D(Basis.IDENTITY, Vector3(300, 0.05, 1.0)))
+		for i in 20:
+			await get_tree().physics_frame
+		Input.action_press(&"move_forward")
+		Input.action_press(&"jump")
+		for i in 70:
+			await get_tree().physics_frame
+		Input.action_release(&"jump")
+		Input.action_release(&"move_forward")
+		var through := player.global_position.z < 0.0
+		if through == walled:
+			bad.append("climbed through a thin wall" if walled else "a step 1.2 high was not climbed")

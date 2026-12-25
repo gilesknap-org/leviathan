@@ -94,9 +94,15 @@ is in place: its doorway and the hall's line up, its floor is level with the sil
 
 ## What has been tested
 
-By a bot that cannot be hurt, in sections (`test/walk.gd`, `from=` and `to=`). 
-- On staging `5d564fbd`, in one go from the turnstile to the end of the level, 443 s: all three tokens, the railway room solved by its own `next_move()`, the parade, into the cable car on foot.
-  The bot switches between the attractions in one fixed order only.
+By a bot that cannot be hurt, in one go from the turnstile to the end of the level (`test/walk.gd`, `calm=1 honest=1 skip=tower seed=`):
+- With `honest=1` nothing helps it: no stuck-jump, no teleport, no scripted `use()` or `solve()`, no free rivets. It aims and presses the real keys, prints each jump for a ledge and any frame in which something
+  else moves the player, and stops where it sticks. On staging `27f0eb87` (the climbing change in) seeds 1, 2 and 3 all finish, in 330 to 567 s, with all three tokens. The opening cutscene sets the player down past the
+  turnstile; nothing else moved them, the put-back rule included.
+- The attractions are done in one fixed order only.
+- `tour=1` goes to every mark on foot: 48 of 54. The other six are the flare on the tunnel's staff ledge, three things in the float shed (shut until the parade has left it) and two on top of the helter-skelter (the bot
+  cannot use a ladder). Each is reached with held keys.
+- `test/proof.gd held`, `held2` and `held3` walk single spots with held keys. Forward alone does not get on to the lifeguard's tower or the jetty from the lake, nor past the turret on the tunnel's staff ledge; a jump does.
+- A swan boat pushes a walker along the lake bed until it has passed.
 - No trench at the railway room's threshold: rays every 5 cm from 0.8 m inside to 3 m outside, in seven lines across the door, find nothing below the floor (`test/proof.gd sill`).
 - `test/proof.gd traps` floods outward from the walking mesh over real floors: 26 small spots have no way out, and the put-back rule covers all but one, near (64.8, 6.2, 1.8).
 
