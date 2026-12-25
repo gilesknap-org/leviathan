@@ -72,15 +72,19 @@ func _lay_out() -> void:
 		tally.listen(pit)
 	for point: Checkpoint in find_children("*", "Checkpoint", true, false):
 		point.restore_health = 100.0
+	var passages := get_children()
 	for lamp: OmniLight3D in find_children("*", "OmniLight3D", true, false):
 		lamp.distance_fade_enabled = true
 		lamp.distance_fade_begin = FAR_LAMP
 		lamp.distance_fade_length = 12.0
+		if lamp.get_parent() in passages:
+			lamp.light_energy *= 1.5
 
 func _light() -> void:
 	var world := WorldEnvironment.new()
 	world.name = "Env"
 	world.environment = WorldLook.make("station_lit")
+	world.environment.ambient_light_energy *= 1.7
 	add_child(world)
 	var fx := WorldFx.new()
 	fx.name = "World"

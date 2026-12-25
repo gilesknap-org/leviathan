@@ -1,7 +1,6 @@
 extends Summary
 # The end of the course: the certificate itself, in place of the usual page of figures.
 
-const Words := InductionWords
 const Tally := preload("res://levels/induction/tally.gd")
 const PAPER := Color("efe5cb")
 const INK := Color("22303c")
@@ -19,7 +18,7 @@ func _build() -> void:
 	page.add_theme_constant_override(&"separation", 26)
 	middle.add_child(page)
 	page.add_child(_paper())
-	var on := button(Words.GO_ON, _go_on, true, 30)
+	var on := button(InductionWords.GO_ON, _go_on, true, 30)
 	on.custom_minimum_size.x = 420
 	on.size_flags_horizontal = SIZE_SHRINK_CENTER
 	page.add_child(on)
@@ -41,11 +40,11 @@ func _paper() -> Control:
 	lines.add_theme_constant_override(&"separation", 10)
 	lines.alignment = BoxContainer.ALIGNMENT_CENTER
 	inner.add_child(lines)
-	_write(lines, Words.CERTIFICATE.company, 22, INK, &"SemiBold", 8)
-	_write(lines, Words.CERTIFICATE.title, 54, RED, &"Heavy")
-	_write(lines, Words.CERTIFICATE.who, 24, INK)
-	_write(lines, Words.CERTIFICATE.names, 62, INK, &"Heavy")
-	_write(lines, Words.CERTIFICATE.what, 24, INK)
+	_write(lines, InductionWords.CERTIFICATE.company, 22, INK, &"SemiBold", 8)
+	_write(lines, InductionWords.CERTIFICATE.title, 54, RED, &"Heavy")
+	_write(lines, InductionWords.CERTIFICATE.who, 24, INK)
+	_write(lines, InductionWords.CERTIFICATE.names, 62, INK, &"Heavy")
+	_write(lines, InductionWords.CERTIFICATE.what, 24, INK)
 	if InductionPhoto.picture:
 		lines.add_child(_photograph(InductionPhoto.picture))
 	lines.add_child(space(8))
@@ -56,14 +55,14 @@ func _paper() -> Control:
 	var tally := level.get_node_or_null(^"Tally") as Tally
 	var falls: Array = tally.falls if tally else [0, 0]
 	var start: Dictionary = Game.level_starts.get(String(level.level_id), {})
-	for figure: Array in [[Words.CERTIFICATE.time, clock(Game.seconds - float(start.get("seconds", 0.0)))],
-			[Words.CERTIFICATE.fell % "Marlow", str(falls[0])], [Words.CERTIFICATE.fell % "Moss", str(falls[1])]]:
+	for figure: Array in [[InductionWords.CERTIFICATE.time, clock(Game.seconds - float(start.get("seconds", 0.0)))],
+			[InductionWords.CERTIFICATE.fell % "Marlow", str(falls[0])], [InductionWords.CERTIFICATE.fell % "Moss", str(falls[1])]]:
 		var both := VBoxContainer.new()
 		_write(both, figure[1], 40, INK, &"SemiBold")
 		_write(both, figure[0], 20, Color(INK, 0.75))
 		figures.add_child(both)
 	lines.add_child(space(8))
-	_write(lines, Words.CERTIFICATE.valid, 24, RED, &"SemiBold")
+	_write(lines, InductionWords.CERTIFICATE.valid, 24, RED, &"SemiBold")
 	return sheet
 
 func _write(to: Control, text: String, size_: int, ink: Color, weight := &"Regular", tracking := 0) -> void:

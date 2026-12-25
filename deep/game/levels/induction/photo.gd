@@ -74,6 +74,7 @@ func _snap() -> void:
 		return
 	var white := CanvasLayer.new()
 	white.layer = 50
+	white.process_mode = Node.PROCESS_MODE_ALWAYS
 	var sheet := ColorRect.new()
 	sheet.color = Color("fff6e0")
 	sheet.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -95,12 +96,18 @@ func _snap() -> void:
 	film.size = Vector2i(720, 540)
 	film.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	var lens := Camera3D.new()
-	lens.fov = 46.0
+	lens.fov = 56.0
 	lens.cull_mask = 0xFFFFF & ~WeaponHands.LAYER
 	film.add_child(lens)
 	add_child(film)
+	var bulb := OmniLight3D.new()
+	bulb.light_color = Color("fff0d8")
+	bulb.light_energy = 2.2
+	bulb.omni_range = 9.0
+	bulb.position = (marks[0] + marks[1]) * 0.5 + Vector3(0.5, 2.0, -2.7)
+	add_child(bulb)
 	var middle := (marks[0] + marks[1]) * 0.5
-	lens.look_at_from_position(to_global(middle + Vector3(0, 1.55, -3.3)), to_global(middle + Vector3(0, 1.15, 0)))
+	lens.look_at_from_position(to_global(middle + Vector3(0, 1.5, -2.7)), to_global(middle + Vector3(0, 1.05, 0)))
 	lens.make_current()
 	for i in 3:
 		await RenderingServer.frame_post_draw
@@ -108,6 +115,7 @@ func _snap() -> void:
 	if image and not image.is_empty():
 		picture = ImageTexture.create_from_image(image)
 	film.queue_free()
+	bulb.queue_free()
 	for doll in dolls:
 		doll.queue_free()
 	for diver in hidden:

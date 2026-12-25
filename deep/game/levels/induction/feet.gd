@@ -29,7 +29,7 @@ func walk(points: Array[Vector3], last := false) -> void:
 
 func _print(at: Vector3, turn: Basis, left: bool) -> Transform3D:
 	var side := -1.0 if left else 1.0
-	return Transform3D(turn * Basis.from_scale(Vector3(side, 1, 1)), at + turn * Vector3(side * WIDE, 0.008, 0))
+	return Transform3D(turn * Basis(Vector3.UP, side * -0.14), at + turn * Vector3(side * WIDE, 0.008, 0))
 
 func _lay(at: Array[Transform3D]) -> void:
 	multimesh = MultiMesh.new()
@@ -41,14 +41,14 @@ func _lay(at: Array[Transform3D]) -> void:
 	cast_shadow = SHADOW_CASTING_SETTING_OFF
 	visibility_range_end = 40.0
 
-## A right boot from below: a sole and, apart from it, a heel.
+## A boot from below: a sole and, apart from it, a heel.
 static func _boot() -> ArrayMesh:
 	if _sole:
 		return _sole
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	st.set_normal(Vector3.UP)
-	for part: Array in [[Vector3(0.008, 0, -0.06), 0.052, 0.105], [Vector3(0, 0, 0.105), 0.041, 0.042]]:
+	for part: Array in [[Vector3(0, 0, -0.06), 0.052, 0.105], [Vector3(0, 0, 0.105), 0.041, 0.042]]:
 		for i in 14:
 			st.add_vertex(part[0])
 			for k: int in [i, i + 1]:

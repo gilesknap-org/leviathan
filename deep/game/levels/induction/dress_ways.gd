@@ -4,7 +4,6 @@ extends RefCounted
 
 const Haldie := preload("res://levels/induction/haldie.gd")
 const Feet := preload("res://levels/induction/feet.gd")
-const Dress := InductionDress
 const HALF := InductionWay.HALF
 ## Our own posters, by their place in signs.webp.
 const SIGNS := ["two", "accident", "damp", "cost", "partner"]
@@ -52,16 +51,16 @@ static func _way(way: InductionWay, plan: Dictionary, number: int) -> void:
 			hang(way, plan.sign, Vector3(side * 0.35, 1.62, back + 0.01), 180.0)
 		else:
 			hang(way, plan.sign, Vector3(-HALF + 0.01, 1.62, -way.length * 0.55), -90.0)
-	Dress.piece(way, "speaker", Vector3(way.aside + HALF - 0.01, 2.55, -way.length + 2.0), 90.0)
+	InductionDress.piece(way, "speaker", Vector3(way.aside + HALF - 0.01, 2.55, -way.length + 2.0), 90.0)
 	if number:
 		_number(way, number, Vector3(way.aside, 0.009, -way.length + 1.5))
 	_feet(way, plan.get("feet", ""))
 	for k in damp:
 		# Along the foot of one wall and then the other, in the last leg.
 		var x := way.aside + (HALF - 0.12) * (1.0 if k % 2 else -1.0)
-		Dress.piece(way, "growth_small", Vector3(x, 0.01, -way.length + 0.9 + k * 0.45), k * 77.0, 0.8 + 0.12 * k)
+		InductionDress.piece(way, "growth_small", Vector3(x, 0.01, -way.length + 0.9 + k * 0.45), k * 77.0, 0.8 + 0.12 * k)
 		if k > 1:
-			Dress.piece(way, "fungus_shelf", Vector3(x, 0.5 + 0.3 * k, -way.length + 1.1 + k * 0.4), 90.0 if k % 2 else -90.0)
+			InductionDress.piece(way, "fungus_shelf", Vector3(x, 0.5 + 0.3 * k, -way.length + 1.1 + k * 0.4), 90.0 if k % 2 else -90.0)
 
 static func _number(way: Node3D, number: int, at: Vector3) -> void:
 	var l := CoopKit.words(way, str(number), at, 0.0, 1.3)
@@ -84,40 +83,44 @@ static func _lane(way: InductionWay, off: float) -> Array[Vector3]:
 static func _feet(way: InductionWay, how: String) -> void:
 	var a := _lane(way, -0.5)
 	var b := _lane(way, 0.5)
-	var end := a.size() - 1
 	match how:
 		"abreast":
 			_walk(way, a)
 			_walk(way, b)
 		"stops":
 			_walk(way, a)
-			_walk(way, [b[0], b[1].lerp(b[2 if end > 1 else 1], 0.45)] as Array[Vector3] if end < 2 else [b[0], b[1], b[1].lerp(b[2], 0.45)] as Array[Vector3], true)
+			_walk(way, _line([b[0], b[1], b[1].lerp(b[2], 0.45)]), true)
 		"back":
-			# Both got as far as the corner, and thought again.
+			# Both got as far as the corner, and one thought again.
 			_walk(way, a)
-			_walk(way, [b[0], b[1], b[1].lerp(b[2], 0.6)] as Array[Vector3])
-			_walk(way, [b[1].lerp(b[2], 0.6) + Vector3(0, 0, 0.5), b[1] + Vector3(0.45, 0, 0.5), b[0] + Vector3(0.45, 0, 0)] as Array[Vector3])
+			_walk(way, _line([b[0], b[1], b[1].lerp(b[2], 0.6)]))
+			_walk(way, _line([b[1].lerp(b[2], 0.6) + Vector3(0, 0, 0.5), b[1] + Vector3(0.45, 0, 0.5), b[0] + Vector3(0.45, 0, 0)]))
 		"circle":
 			_walk(way, a)
-			_walk(way, [b[0], b[1]] as Array[Vector3])
+			_walk(way, _line([b[0], b[1]]))
 			var middle := Vector3(way.aside * 0.5, 0, -way.length * 0.5)
-			var ring: Array[Vector3] = []
+			var ring := []
 			for i in 15:
 				ring.append(middle + Vector3(cos(TAU * i / 12.0) * 1.1, 0, sin(TAU * i / 12.0) * 1.1))
-			_walk(way, ring)
+			_walk(way, _line(ring))
 		"cross":
-			_walk(way, [a[0], a[1], b[2], b[3]] as Array[Vector3] if end > 2 else a)
-			_walk(way, [b[0], b[1], a[2], a[3]] as Array[Vector3] if end > 2 else b)
+			_walk(way, _line([a[0], a[1], b[2], b[3]]))
+			_walk(way, _line([b[0], b[1], a[2], a[3]]))
 		"after_you":
 			# They stop at the end and stand face to face.
 			_walk(way, a)
 			_walk(way, b)
-			var at := a[end] + Vector3(-0.5, 0, -0.75)
-			_walk(way, [at, at + Vector3(0.45, 0, 0)] as Array[Vector3], true)
-			at = b[end] + Vector3(0.5, 0, -0.75)
-			_walk(way, [at, at - Vector3(0.45, 0, 0)] as Array[Vector3], true)
+			var at := a[-1] + Vector3(-0.5, 0, -0.75)
+			_walk(way, _line([at, at + Vector3(0.45, 0, 0)]), true)
+			at = b[-1] + Vector3(0.5, 0, -0.75)
+			_walk(way, _line([at, at - Vector3(0.45, 0, 0)]), true)
 		"one":
 			_walk(way, _lane(way, 0.0))
+
+static func _line(points: Array) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	out.assign(points)
+	return out
 
 static func _walk(way: Node3D, points: Array[Vector3], last := false) -> void:
 	var f := Feet.new()
@@ -130,22 +133,22 @@ static func _arrivals(room: Node3D) -> void:
 	haldie(room, &"here", Vector3(3.0, 0, -8.9), 160.0, 0)
 	hang(room, "noticeboard", Vector3(-3.99, 1.7, -3.2), -90.0)
 	hang(room, "clock", Vector3(-3.1, 2.9, -9.99), 180.0)
-	Dress.solid(room, "bench", Vector3(-3.7, 0, -3.2), 90.0)
-	Dress.solid(room, "bench", Vector3(-3.7, 0, -6.4), 90.0)
-	Dress.solid(room, "locker", Vector3(3.72, 0, -1.4), 90.0)
-	Dress.solid(room, "locker", Vector3(3.72, 0, -2.65), 90.0)
-	Dress.solid(room, "locker_open", Vector3(3.72, 0, -3.9), 90.0)
-	Dress.piece(room, "helmet", Vector3(-3.7, 0.47, -5.8), 30.0)
-	Dress.piece(room, "boots", Vector3(-3.55, 0, -7.7), 70.0)
-	Dress.solid(room, "plant_pots", Vector3(-3.2, 0, -9.6), 180.0)
-	Dress.piece(room, "speaker", Vector3(3.99, 3.2, -7.4), 90.0)
+	InductionDress.solid(room, "bench", Vector3(-3.7, 0, -3.2), 90.0)
+	InductionDress.solid(room, "bench", Vector3(-3.7, 0, -6.4), 90.0)
+	InductionDress.solid(room, "locker", Vector3(3.72, 0, -1.4), 90.0)
+	InductionDress.solid(room, "locker", Vector3(3.72, 0, -2.65), 90.0)
+	InductionDress.solid(room, "locker_open", Vector3(3.72, 0, -3.9), 90.0)
+	InductionDress.piece(room, "helmet", Vector3(-3.7, 0.47, -5.8), 30.0)
+	InductionDress.piece(room, "boots", Vector3(-3.55, 0, -7.7), 70.0)
+	InductionDress.solid(room, "plant_pots", Vector3(-3.2, 0, -9.6), 180.0)
+	InductionDress.piece(room, "speaker", Vector3(3.99, 3.2, -7.4), 90.0)
 	hang(room, "poster_tidy_shaft", Vector3(3.99, 1.7, -5.9), 90.0)
 	var f := Feet.new()
 	room.add_child(f)
-	f.walk([Vector3(-0.8, 0, -3.0), Vector3(-0.8, 0, -8.9)] as Array[Vector3], true)
+	f.walk(_line([Vector3(-0.8, 0, -3.0), Vector3(-0.8, 0, -8.9)]), true)
 	f = Feet.new()
 	room.add_child(f)
-	f.walk([Vector3(0.8, 0, -3.0), Vector3(0.8, 0, -8.9)] as Array[Vector3], true)
+	f.walk(_line([Vector3(0.8, 0, -3.0), Vector3(0.8, 0, -8.9)]), true)
 
 static func _hall(room: Node3D) -> void:
 	var photo: InductionPhoto = room.photo
@@ -167,20 +170,20 @@ static func _hall(room: Node3D) -> void:
 	for at: Vector3 in room.MARKS:
 		var f := Feet.new()
 		room.add_child(f)
-		f.walk([at + Vector3(0, 0, 0.01), at] as Array[Vector3], true)
+		f.walk(_line([at + Vector3(0, 0, 0.01), at]), true)
 	for side: float in [-1.0, 1.0]:
 		var f := Feet.new()
 		room.add_child(f)
-		f.walk([Vector3(side * 0.5, 0, -0.6), Vector3(side * 0.8, 0, -4.0), Vector3(side * 0.8, 0, -12.2)] as Array[Vector3])
+		f.walk(_line([Vector3(side * 0.5, 0, -0.6), Vector3(side * 0.8, 0, -4.0), Vector3(side * 0.8, 0, -12.2)]))
 		for row in 3:
 			for n in 3:
-				Dress.solid(room, "chair", Vector3(side * (2.9 + n * 0.75), 0, -4.4 - row * 1.2), fmod(row * 7.0 + n * 11.0, 9.0) - 4.0)
+				InductionDress.solid(room, "chair", Vector3(side * (2.9 + n * 0.75), 0, -4.4 - row * 1.2), fmod(row * 7.0 + n * 11.0, 9.0) - 4.0)
 		for n in 4:
-			Dress.piece(room, "string_lights", Vector3(side * 4.4, 4.7, -0.6 - n * 4.0), 90.0)
-	Dress.solid(room, "table_long", Vector3(-5.6, 0, -11.6), 90.0)
-	Dress.solid(room, "set_tea_a", Vector3(-5.6, 0, -14.6), 90.0)
+			InductionDress.piece(room, "string_lights", Vector3(side * 4.4, 4.7, -0.6 - n * 4.0), 90.0)
+	InductionDress.solid(room, "table_long", Vector3(-5.6, 0, -11.6), 90.0)
+	InductionDress.solid(room, "set_tea_a", Vector3(-5.6, 0, -14.6), 90.0)
 	for n in 6:
-		Dress.piece(room, "mug", Vector3(-5.75 + (n % 2) * 0.32, 0.77, -10.7 - n * 0.34), n * 61.0)
+		InductionDress.piece(room, "mug", Vector3(-5.75 + (n % 2) * 0.32, 0.77, -10.7 - n * 0.34), n * 61.0)
 	var board := Build.joint(room, "Banner", Vector3(0, 3.7, -17.95))
 	Build.part(board, Build.block(Vector3(6.4, 1.05, 0.04), 0.01), Build.paint("b23420", 0.0, 0.85), Vector3.ZERO)
 	var words := CoopKit.words(board, InductionWords.BANNER, Vector3(0, 0, 0.03), 0.0, 0.62)
@@ -214,14 +217,14 @@ static func haldie(to: Node3D, pose: StringName, at: Vector3, turn: float, damp:
 	for k in damp:
 		# It starts at the boots.
 		var a := k * 2.1
-		Dress.piece(h, "growth_small", Vector3(sin(a) * 0.55, 0.12 + 0.42 * k, cos(a) * 0.5 - 0.1), k * 95.0, 1.5)
+		InductionDress.piece(h, "growth_small", Vector3(sin(a) * 0.55, 0.12 + 0.42 * k, cos(a) * 0.5 - 0.1), k * 95.0, 1.5)
 	return h
 
 ## One of ours from the sheet, or a piece of the kit.
 static func hang(to: Node3D, id: String, at: Vector3, turn: float) -> void:
 	var n := SIGNS.find(id)
 	if n < 0:
-		Dress.piece(to, id, at, turn, 1.35 if id.begins_with("poster") or id.begins_with("sign") else 1.0)
+		InductionDress.piece(to, id, at, turn, 1.35 if id.begins_with("poster") or id.begins_with("sign") else 1.0)
 		return
 	var card := Build.joint(to, "Poster", at, Vector3(0, turn, 0))
 	Build.part(card, Build.block(Vector3(0.88, 1.21, 0.025), 0.004), Build.paint("3a2f26", 0.0, 0.8), Vector3(0, 0, -0.013))

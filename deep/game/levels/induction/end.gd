@@ -14,5 +14,7 @@ func _build() -> void:
 		photo.marks.append(spot)
 	add_child(photo)
 	photo.done.connect(func() -> void: (Game.level as Level).finish())
-	lamp(Vector3(0, 4.8, -4), 12.0, 1.6)
-	lamp(Vector3(0, 4.4, -12), 11.0, 2.2)
+	for x: float in [-3.6, 3.6]:
+		lamp(Vector3(x, 4.6, -4), 10.0, 1.4)
+		lamp(Vector3(x, 4.6, -10), 10.0, 1.4)
+	CoopKit.lamp(self, Vector3(0, 3.8, -15.2), "ffe2b0", 9.0, 2.4)

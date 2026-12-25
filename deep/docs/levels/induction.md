@@ -27,6 +27,15 @@ Nothing in here may hint that the island is alive. The soft floors, the frills a
 
 Between any two: a passage with a turn in it, a checkpoint that also makes both players whole, and at the end of each room its two-handled door.
 
+## How it looks
+
+The rooms stay plain slabs from `coop/puzzles`; `dress.gd` puts surfaces over them by their colour, so a changed room is dressed by itself. Cream over green tile, a striped lip on every high ledge, yellow doors
+for two, plain wet rock for "damp" (never the living kind). `dress_ways.gd` fills the passages: Happy Haldie at each corner (`haldie.scn`, copied from the Heights by `make_haldie.gd`), posters, a loudspeaker, a numeral
+before each room, and painted footprints that stop, turn back, go in a circle, cross over or stand politely face to face. More damp on everything from room 7 on, Haldie included. Only the passages and the two halls hold anything solid.
+At the end both stand on the marks; the camera takes a real picture of the two of them (`photo.gd`), which each machine puts on its own certificate.
+
+Pictures without a graphics card: `run.sh render --script res://levels/induction/tests/views.gd -- <folder> [only=way2,room5,certificate]`.
+
 ## Every sentence a player reads
 
 All of the course's own words are in `words.gd` in that folder. One place to edit; the ids below are its keys.
