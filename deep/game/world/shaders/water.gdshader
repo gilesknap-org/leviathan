@@ -62,7 +62,8 @@ void fragment() {
 	float reach = foam_width * mix(0.45, 1.0, wash);
 	float shore = smoothstep(reach, 0.0, under + (texture(ripples, p * 2.1 + flow * TIME * 2.0).z - 0.5) * reach * 0.9);
 	float net = texture(ripples, p * 14.0 - flow * TIME * 2.0).z * 0.5 + texture(ripples, p * 8.7 + flow.yx * TIME * 1.6 + 0.4).z * 0.5;
-	float froth = foam * shore * (0.22 + 0.80 * smoothstep(0.75 - 0.45 * shore, 1.05 - 0.25 * shore, net) + 0.40 * shore * shore) * mix(0.6, 1.0, wash);
+	float edge = shore * shore * shore * shore;
+	float froth = foam * (0.75 * shore * smoothstep(0.78 - 0.26 * shore, 1.02 - 0.16 * shore, net) + 0.45 * edge) * mix(0.55, 1.0, wash);
 	ALBEDO = mix(body * (1.0 - fade), foam_color * 0.5, froth);
 	EMISSION = behind * mix(vec3(1.0), shallow * 4.0, 1.0 - exp(-thick * 0.8)) * fade * (1.0 - froth) + glow * glow_energy * (0.4 + 0.6 * (1.0 - fade)) * (0.8 + 0.4 * pulse);
 	ROUGHNESS = mix(0.04, 0.7, froth); SPECULAR = 0.5; METALLIC = 0.0;

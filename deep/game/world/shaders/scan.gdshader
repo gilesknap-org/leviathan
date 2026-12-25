@@ -69,6 +69,10 @@ void fragment() {
 		base *= mix(1.0, 0.40, pool); rough = mix(rough, 0.035, pool); t = mix(t, vec3(0.5, 0.5, 1.0), pool * 0.94); gloss = mix(gloss, 1.0, pool);
 	}
 
+	// Under water nothing shines, and little light gets down
+	float dry = shore > 0.0 ? smoothstep(-0.25, 0.10, wpos.y - shore_height) : 1.0;
+	gloss *= dry; base *= mix(0.30, 1.0, dry);
+
 	ALBEDO = base; METALLIC = arm.b * (1.0 - dirt * 0.6); ROUGHNESS = clamp(rough * shine, 0.05, 1.0);
 	NORMAL_MAP = t; NORMAL_MAP_DEPTH = depth;
 	// Out of doors the sky lights what faces it, as in rock.gdshader
