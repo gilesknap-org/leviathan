@@ -1,5 +1,5 @@
 """Biscuit: a warden not yet grown into its feet. Same ivory leaves, milky flesh and light as creatures_b/warden.py.
-Modelled three times life size, so the warden's surface patterns keep their scale, and shrunk on export.
+Modelled over three times life size, so the warden's surface patterns keep their scale, and shrunk on export.
 run.sh blender biscuit.py [size=1024] [geo|tex] [noanim] [only=clip,clip]"""
 import sys
 import os
@@ -16,7 +16,7 @@ opt = dict(a.split('=', 1) for a in args if '=' in a)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 MATS = ['plate', 'flesh', 'light', 'frill', 'gum', 'eye', 'pad']
 UP, FW = (0, 0, 1), (0, 1, 0)
-LIFE = 1 / 3
+LIFE = .2755                                            # .41 m to the top of the skull: docs/HEIGHTS_REGISTER.md
 
 J = dict(shoulder=(.185, .28, .80), elbow=(.265, .17, .52), wrist=(.255, .29, .25), hoof=(.255, .32, .0),
          hip=(.16, -.42, .80), knee=(.255, -.24, .52), hock=(.235, -.48, .27), pad=(.235, -.42, .0))
