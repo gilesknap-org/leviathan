@@ -72,6 +72,10 @@ func unlock() -> void:
 		want = true
 		FeverSound.once("valve", self, -2.0, 10.0)
 
+func hold_open() -> void:
+	unlock()
+	_held = maxf(_held, 0.6)
+
 func shut() -> void:
 	if want:
 		want = false
