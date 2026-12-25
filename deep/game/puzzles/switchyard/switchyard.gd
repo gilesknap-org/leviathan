@@ -646,7 +646,7 @@ func _things() -> void:
 		Shell.prop(self, "lamp_cage", Vector3(x, 3.6, -15.97), 0.0)
 		Shell.light(self, Vector3(x, 3.4, -15.3), Color("ffb868"), 1.6, 5.5)
 	for i in 3:
-		Shell.prop(self, "string_lights", Vector3(-6.0 + i * 4.0, 3.9, -1.0), 0.0)
+		Shell.strung(self, "string_lights", Vector3(-6.0 + i * 4.0, 3.9, -1.0), 0.0, 7.0)
 	Shell.prop(self, "poster_deeper_together", Vector3(-2.6, 1.9, -0.02), 180.0)
 
 func _lights() -> void:

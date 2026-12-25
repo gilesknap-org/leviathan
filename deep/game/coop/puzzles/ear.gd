@@ -84,6 +84,8 @@ func _shiver() -> void:
 func _build() -> void:
 	_skin = Build.paint("c06a72", 0.0, 0.45, 0.5).duplicate()
 	Build.part(self, Build.ball(Vector3(0.7, 0.7, 0.3)), Build.paint("5b2f3a", 0.0, 0.6))
+	# What it grows from the wall by.
+	Build.part(self, Build.tube(0.13, 0.19, 0.38), Build.paint("5b2f3a", 0.0, 0.6), Vector3(0, 0, -0.305), Vector3(90, 0, 0))
 	var tall := wants in ["high", "any", "deep"]
 	var broad := wants in ["low", "any", "deep"]
 	if tall:

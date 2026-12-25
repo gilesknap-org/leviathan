@@ -13,6 +13,7 @@ from pathlib import Path
 import numpy as np
 
 import maps
+import rests
 from export import BUILD, LevelOut
 from solids import Mesh, euler, yaw_matrix
 
@@ -56,6 +57,9 @@ def place(L, kit):
             raise SystemExit(f"No kit piece called {name}")
         k = kit[name]
         rot = euler(p["tilt"][0], p["yaw"], p["tilt"][1]) if p["tilt"] else yaw_matrix(p["yaw"])
+        old = (rot, np.array(p.get("stood", p["pos"])))
+        if "lean" in p:
+            rot = p["lean"] @ rot
         s = np.broadcast_to(np.asarray(p["scale"], float), 3)
         pos = np.array(p["pos"])
         if p["group"]:
@@ -63,6 +67,7 @@ def place(L, kit):
         else:
             batches.setdefault((name, *np.floor(pos / size).astype(int).tolist()), []).append(rows(rot * s, pos))
         # A ceiling right under the floor of the storey above would stick up through it
+        rot, pos = old
         if p["collide"] and not p["group"] and not (name.startswith("ceil") and spot(p) in trodden):
             for lo, hi in k.get("boxes", []):
                 lo, hi = np.array(lo) * s, np.array(hi) * s
@@ -110,6 +115,8 @@ def main():
     cache = out.dir / "rock.pkl"
     kit = json.loads((GAME / "world/kit/kit.json").read_text())
     L.settle()
+    fix = rests.Rests(GAME / "levels" / id / "rests.json")
+    fix.apply(L)
     batches, boxes, shapes, singles = place(L, kit)
     if wrong := L.check_puzzles():
         raise SystemExit("\n".join("Error: " + w for w in wrong))
@@ -132,11 +139,11 @@ def main():
     scatter, wide = [], {}
     for s, bag in zip(L.scatters, L.samples):
         if "cell" in s:                  # a layout may ask for fewer, wider batches: one mesh seen from equally far shares them
-            for pos, basis in bag:
+            for pos, basis in fix.scatter(s["name"], bag):
                 wide.setdefault((s["name"], s["far"], bool(s["collide"]), *np.floor(np.asarray(pos) / s["cell"]).astype(int).tolist()), []).append(rows(basis, pos))
             continue
         cells = {}
-        for pos, basis in bag:
+        for pos, basis in fix.scatter(s["name"], bag):
             cells.setdefault(tuple(np.floor(pos / 20).astype(int).tolist()), []).append(rows(basis, pos))
         scatter += [dict(mesh=s["name"], xf=v, far=s["far"], solid=bool(s["collide"])) for v in cells.values()]
     scatter += [dict(mesh=k[0], xf=v, far=k[1], solid=k[2]) for k, v in wide.items()]
@@ -145,6 +152,8 @@ def main():
         lo, hi = c["mesh"].bounds()
         org = np.round((lo + hi) / 2, 2)
         customs.append(dict(name=c["name"], pos=org, solid=c["solid"], far=c["far"], group=c["group"], surfaces=out.blob.mesh(c["mesh"], org)))
+    for w in fix.unused():
+        print("rests.json: nothing is at", w)
     data = dict(id=L.id, title=L.title, rock=rock, settings=L.settings, custom=customs,
         kit=[dict(mesh=k[0], xf=v) for k, v in batches.items()], scatter=scatter, boxes=boxes, shapes=shapes, singles=singles,
         lights=L.lights, waters=L.waters, decals=L.decals, nodes=L.nodes, marks=L.marks, links=L.links, looks=L.looks, views=L.views, occluders=L.occluders, hung=HUNG, puzzles=L.puzzles)

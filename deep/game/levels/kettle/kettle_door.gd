@@ -47,6 +47,7 @@ func _build() -> Node3D:
 		wheel.inner_radius = 0.085
 		wheel.outer_radius = 0.11
 		Build.part(top, wheel, WorldMaterials.find("brass"), Vector3(0.32, 0.95, s * 0.08), Vector3(90, 0, 0))
+		Build.part(top, Build.tube(0.018, 0.018, 0.07, 12), WorldMaterials.find("brass"), Vector3(0.32, 0.95, s * 0.055), Vector3(90, 0, 0))
 		Build.part(top, Build.block(Vector3(0.19, 0.018, 0.018), 0.004), WorldMaterials.find("brass"), Vector3(0.32, 0.95, s * 0.075), Vector3(0, 0, 25))
 	_hatch = Build.joint(top, "hatch", Vector3(0, 1.62, 0.035))
 	Build.part(_hatch, Build.block(Vector3(0.48, 0.21, 0.014), 0.004), steel)

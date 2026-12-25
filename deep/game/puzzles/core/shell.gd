@@ -152,6 +152,17 @@ static func cave(m: Mold, size: Vector3, material: String, rough := 0.35, seed_ 
 				continue
 			m._quad(b, q, [normal.call(j, i), normal.call(j, i1), normal.call(j + 1, i1), normal.call(j + 1, i)], [0.2, 0.2, 0.2, 0.2])
 
+## A line of something, and the cords that hold its two ends up to the ceiling at that height.
+static func strung(parent: Node3D, id: String, at: Vector3, yaw: float, ceiling: float) -> MeshInstance3D:
+	var node := prop(parent, id, at, yaw)
+	var box := node.mesh.get_aabb()
+	var m := Mold.new()
+	for x: float in [box.position.x, box.end.x]:
+		var end := node.transform * Vector3(x * 0.995, box.end.y - 0.01, box.get_center().z)
+		m.tube("rubber", [end, Vector3(end.x, ceiling + 0.01, end.z)], 0.006, 6)
+	m.build(parent, node.name + "Cords")
+	return node
+
 ## Something from the kit, standing on its foot. Here its front looks along +Z at yaw 0, so a thing against the back wall has yaw 0. `solid` gives it a plain box to bump into.
 static func prop(parent: Node3D, id: String, at: Vector3, yaw := 0.0, solid := false, scale := 1.0) -> MeshInstance3D:
 	var path := "res://world/kit/%s.res" % id

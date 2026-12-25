@@ -27,6 +27,7 @@ func _build() -> void:
 	ramp(Vector3(4.1, WET, -7.6), Vector3(4.1, 0, -6), 3.8)
 	CoopKit.end_wall(self, Vector3(-2, WET, 0), Vector3(6, 3, 0), -18.5, 0.2, 2.6, WET, 2.7)
 	sockets.append(_socket("Socket1", Vector3(-0.9, 1.3, -0.12), 180.0))
+	CoopKit.slab(self, Vector3(-0.98, 0, -0.1), Vector3(-0.82, 1.1, 0), "4a5055", false)
 	sockets.append(_socket("Socket2", Vector3(5.86, 1.3, -4.4), -90.0))
 	shutters.append(_shutter("Shutter1", Vector3(0, 0.75, -7.5), 3.6, -1))
 	shutters.append(_shutter("Shutter2", Vector3(0, 0.75, -12.5), 3.6, -1))
