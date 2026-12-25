@@ -160,6 +160,9 @@ func _friends() -> void:
 func _hidden() -> void:
 	Game.loadout.give_weapon(&"grapple") if Game.loadout.has_method(&"give_weapon") else Game.loadout.weapons.append(&"grapple")
 	var map := level.get_world_3d().navigation_map
+	# The paths of a level just loaded take a moment, and until then every random point is the origin
+	while NavigationServer3D.map_get_random_point(map, 1, false).is_zero_approx():
+		await get_tree().physics_frame
 	for job: Array in HOOKED:
 		var secret := level.get_node("Play/" + job[0]) as Secret
 		var hook := level.get_node("Play/" + job[1]) as GrapplePoint
