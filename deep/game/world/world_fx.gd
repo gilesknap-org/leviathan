@@ -174,6 +174,11 @@ func _make_mist() -> void:
 	v.material = _mist
 	add_child(v)
 
+## Rain washes the dust out of the air.
+func dusty(on: bool) -> void:
+	if _motes:
+		_motes.visible = on
+
 func _make_dust() -> void:
 	if DisplayServer.get_name() == "headless":
 		return

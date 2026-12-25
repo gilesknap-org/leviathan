@@ -4,8 +4,8 @@ extends Level
 const BREAKERS := {&"l1_dorms": "dorms", &"l1_shop": "shop", &"l1_tunnel": "tunnel"}
 const SIEGES: Array[String] = ["CommonFight", "ShopFight", "HubAmbush", "TunnelFight", "PumpFight"]
 const SIEGE_LOOK := 4.0
-## Scanned sea cliffs over the steep faces of the headlands (deep/tools/world/scan_models.py). Looks only: the rock beneath does the standing in the way.
-const CRAGS: Array[String] = ["crags_west", "crags_cave", "crags_east", "crags_back"]
+## Scanned sea cliffs and fallen rock on the headlands (deep/tools/world/scan_models.py), each with a shape of its own: nothing goes through them.
+const CRAGS: Array[String] = ["crags_west", "crags_cave", "crags_east", "crags_back", "crags_points", "strand"]
 const THE_BOTTOM := -60.0
 
 @onready var _world: WorldFx = $World
@@ -21,6 +21,16 @@ func _ready() -> void:
 		crag.mesh = load("res://levels/l1_station/%s.res" % id)
 		crag.gi_mode = GeometryInstance3D.GI_MODE_STATIC
 		add_child(crag)
+		# Stones on the strand are too small to be in the way
+		if id != "strand":
+			var body := StaticBody3D.new()
+			body.collision_layer = Layers.WORLD
+			body.collision_mask = 0
+			body.set_meta(&"surface", &"rock")
+			var shape := CollisionShape3D.new()
+			shape.shape = load("res://levels/l1_station/%s_shape.res" % id)
+			body.add_child(shape)
+			crag.add_child(body)
 	# The kinder first level is for Story and Standard
 	if Game.difficulty == Tuning.NIGHTMARE:
 		(find_child("PumpFight") as EncounterZone).waves = ["skitter*4", "skitter*2, host*2", "host*2, skitter*3"]

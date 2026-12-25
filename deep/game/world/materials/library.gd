@@ -63,7 +63,7 @@ const EMISSIVE := {
 	"lamp_green": ["30ff70", 4.0, ""],
 	"lamp_amber": ["ffa030", 3.5, ""],
 	"lamp_flood": ["fff0d0", 14.0, ""],
-	"window_lit": ["ffb860", 1.4, ""],
+	"window_lit": ["ffb060", 1.5, "", {room = 1.0}],
 	"screen": ["ffffff", 1.5, "signs/screen.webp"],
 	"screen_seismic": ["ffffff", 1.6, "signs/screen_seismic.webp"],
 	"screen_vending": ["ffffff", 1.2, "signs/screen_vending.webp"],
@@ -87,8 +87,8 @@ const ROCK := {
 }
 # scan.gdshader: scanned pieces with pictures of their own, in textures/<name>. Sources and licences: docs/ASSETS.md
 const SCAN := {
-	"scan_boulder_a": {grain = 1.0, colour = 0.6, brightness = 0.85, grime = 0.15}, "scan_boulder_b": {grain = 1.0, colour = 0.6, brightness = 0.85, grime = 0.15},
-	"scan_boulder_c": {grain = 1.0, colour = 0.6, brightness = 0.85, grime = 0.15}, "scan_boulder_e": {grain = 1.0, grain_scale = 0.8, colour = 0.45, brightness = 0.85, grime = 0.15}, "scan_boulder_d": {grain = 1.0, colour = 0.6, brightness = 0.85, grime = 0.15},
+	"scan_boulder_b": {grain = 1.0, colour = 0.6, brightness = 0.85, grime = 0.15},
+	"scan_boulder_e": {grain = 1.0, grain_scale = 0.8, colour = 0.45, brightness = 0.85, grime = 0.15}, "scan_boulder_d": {grain = 1.0, colour = 0.6, brightness = 0.85, grime = 0.15},
 	"scan_coastal_cliff_02": {grain = 1.0, grain_scale = 0.9, colour = 0.55, brightness = 1.2, grime = 0.2}, "scan_namaqualand_cliff_01": {grain = 1.0, grain_scale = 0.9, colour = 0.3, brightness = 1.15, grime = 0.2},
 	"scan_namaqualand_cliff_02": {grain = 1.0, grain_scale = 0.9, colour = 0.3, brightness = 1.15, grime = 0.2},
 	"scan_boots": {grime = 0.3, brightness = 1.2}, "scan_chair": {grime = 0.5}, "scan_desk": {grime = 0.5},
@@ -159,6 +159,9 @@ static func make(id: String) -> Material:
 		var m := _shader("emissive.gdshader", {tint = row[0], energy = row[1]})
 		if row[2]:
 			m.set_shader_parameter("picture", _tex(row[2]))
+		if row.size() > 3:
+			for key: String in row[3]:
+				m.set_shader_parameter(key, row[3][key])
 		return m
 	if LIVING.has(id):
 		return _shader("flesh.gdshader", {tint = LIVING[id][0], noise = _tex("noise/noise.webp"), albedo_map = _tex("flesh/albedo.webp"), nrh_map = _tex("flesh/nrh.webp")}.merged(LIVING[id][1]))

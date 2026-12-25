@@ -871,7 +871,12 @@ def station_block():
     for x in np.arange(-5, 5.1, 2.0):
         for y in (1.0, 3.1):
             for s in (-1, 1):
-                m.span("window_dark" if (x + y) % 3 else "window_lit", (x - 0.65, y, min(s * 2.9, s * 3.03)), (x + 0.65, y + 1.2, max(s * 2.9, s * 3.03)), bevel=0.01); m.span("concrete", (x - 0.8, y - 0.16, min(s * 2.9, s * 3.15)), (x + 0.8, y - 0.02, max(s * 2.9, s * 3.15)))
+                m.span("window_dark" if (x + y) % 3 else "window_lit", (x - 0.65, y, min(s * 2.9, s * 3.03)), (x + 0.65, y + 1.2, max(s * 2.9, s * 3.03)), bevel=0.01)
+                for bx in (-0.63, -0.21, 0.21, 0.63):
+                    m.span("steel_dark", (x + bx - 0.025, y, min(s * 2.98, s * 3.06)), (x + bx + 0.025, y + 1.2, max(s * 2.98, s * 3.06)), bevel=0)
+                for by in (0.02, 0.78, 1.17):
+                    m.span("steel_dark", (x - 0.65, y + by - 0.02, min(s * 2.98, s * 3.07)), (x + 0.65, y + by + 0.02, max(s * 2.98, s * 3.07)), bevel=0)
+                m.span("concrete", (x - 0.8, y - 0.16, min(s * 2.9, s * 3.15)), (x + 0.8, y - 0.02, max(s * 2.9, s * 3.15)))
     m.span("steel_galv", (-4, 5.35, -1), (-2, 6.6, 1), bevel=0.05); m.lathe("rust", [(0.3, 0), (0.3, 3.2), (0.4, 3.2), (0.4, 3.5), (0.28, 3.5)], (3, 5.35, 0), seg=14); return m
 
 

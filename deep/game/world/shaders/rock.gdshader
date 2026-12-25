@@ -72,8 +72,9 @@ void fragment() {
 	vec4 macro = sample_noise(noise, pl, 0.021);
 	vec4 mid = sample_noise(noise, pl, 0.17);
 	float flesh = clamp(mask.g + flesh_bias, 0.0, 1.0);
-	float ground = smoothstep(0.62, 0.86, n.y + (mid.x - 0.5) * 0.40) * floor_layer;
 	float shore = shore_near(wpos);
+	// Shingle rolls off anything steep and leaves the rock bare
+	float ground = smoothstep(mix(0.62, 0.84, shore), mix(0.86, 0.97, shore), n.y + (mid.x - 0.5) * mix(0.40, 0.14, shore)) * floor_layer;
 
 	float worn = 0.0, silt = 0.0, bed = 0.0, foot = 0.0;
 	if (ground > 0.02) {
@@ -109,11 +110,22 @@ void fragment() {
 		}
 	}
 	if (ground > 0.02) {
-		vec2 gh = vec2(0.0); vec3 gn = vec3(0.0), g = vec3(0.0);
+		vec2 gh = vec2(0.0); vec3 gn = vec3(0.0), g = vec3(0.0); float trough = 0.0;
 		float shingle = smoothstep(0.40, 0.60, shore + (mid.y - 0.5) * 0.6);
 		if (shingle > 0.0) {
-			gn = sample_nrh(pebble_nrh, pl, 0.42, n, relief, gh);
-			g = sample_color(pebble_albedo, pl, 0.42).rgb * mix(0.45, 1.15, smoothstep(0.05, 0.7, gh.y)) * vec3(1.06, 1.0, 0.90);
+			// The sea sorts its stones: ridges of cobbles left by old tides along the beach, gravel between them and finer still at the water
+			float up = wpos.y - shore_height;
+			float ridge = sin(up * 7.0 + (macro.x - 0.5) * 9.0 + (mid.z - 0.5) * 2.5) * 0.5 + 0.5;
+			float coarse = smoothstep(0.45, 0.80, ridge + (mid.y - 0.5) * 0.5) * smoothstep(0.25, 0.9, up);
+			trough = (1.0 - coarse) * smoothstep(0.42, 0.62, macro.z + (mid.w - 0.5) * 0.4);
+			if (coarse < 0.98) { gn = sample_nrh(pebble_nrh, pl, 1.35, n, relief * 0.8, gh); g = sample_color(pebble_albedo, pl, 1.35).rgb; }
+			if (coarse > 0.02) {
+				vec2 bh; vec3 bn = sample_nrh(pebble_nrh, pl, 0.50, n, relief, bh);
+				float k = smoothstep(0.35, 0.65, coarse + (bh.y - gh.y) * 0.6 * step(coarse, 0.98));
+				g = mix(g, sample_color(pebble_albedo, pl, 0.50).rgb, k); gn = normalize(mix(gn, bn, k)); gh = mix(gh, bh, k);
+			}
+			// Wet stones are dark, and no brighter than their neighbours
+			g *= 1.45 / (1.0 + 3.6 * dot(g, vec3(0.333))) * mix(0.45, 1.15, smoothstep(0.05, 0.7, gh.y)) * vec3(1.04, 1.0, 0.92);
 		}
 		if (shingle < 1.0) {
 			vec2 hh;
@@ -123,11 +135,11 @@ void fragment() {
 		}
 		float b = smoothstep(0.35, 0.65, bed + (rh.y - gh.y) * 0.7);
 		// Fines fill the gaps between the stones first, and cover them where it is silted or walked on
-		float fine = smoothstep(0.05, 0.30, max(worn * 0.70, silt * mix(0.95, 0.80, shore)) + mix(0.16, 0.08, shore) - gh.y);
+		float fine = smoothstep(0.05, 0.30, max(worn * 0.70, silt * mix(0.95, 0.80, shore)) + mix(0.16, 0.10, shore) + trough * 0.55 * shingle - gh.y);
 		if (fine > 0.01) {
 			vec2 sh;
 			vec3 sn = sample_nrh(fines_nrh, pl, 0.55, n, relief, sh);
-			vec3 dust = sample_color(fines_albedo, pl, 0.55).rgb * mix(vec3(0.80, 0.76, 0.70), vec3(1.05, 1.02, 0.98), worn) * mix(vec3(1.0), vec3(0.78, 0.70, 0.60), shore) * mix(0.70, 1.25, mid.w);
+			vec3 dust = sample_color(fines_albedo, pl, 0.55).rgb * mix(vec3(0.80, 0.76, 0.70), vec3(1.05, 1.02, 0.98), worn) * mix(vec3(1.0), vec3(1.02, 0.90, 0.76), shore) * mix(0.70, 1.25, mid.w);
 			g = mix(g, dust, fine * 0.92); gn = normalize(mix(gn, sn, fine * 0.85)); gh = mix(gh, vec2(sh.x, 0.25 + 0.3 * sh.y), fine * 0.8);
 		}
 		g *= ground_tint * mix(0.72, 1.28, macro.y) * mix(1.0, 0.74, foot);
@@ -144,11 +156,11 @@ void fragment() {
 	float line = shore > 0.0 ? tide_line(wpos, shore, mid.x, rh.y, 1.0 - ground, albedo) : 0.0;
 
 	// Water: darkens and glosses, runs down walls, settles in the low places of the floor
-	float wet = clamp(mask.r + wet_bias + max(rain, 0.55 * shore) * smoothstep(-0.2, 0.7, n.y) + line * 0.7, 0.0, 1.0);
+	float wet = clamp(mask.r + wet_bias + max(rain, 0.80 * shore) * smoothstep(-0.4, 0.6, n.y) + line * 0.7, 0.0, 1.0);
 	float level = n.y > 0.75 ? smoothstep(0.62, 0.20, rh.y + macro.x * 0.55 - 0.22 - wet * 0.32 - silt * 0.10 - worn * 0.05) * smoothstep(0.25, 0.7, wet) : 0.0;
 	float film = wet * (0.45 + 0.55 * smoothstep(0.35, 0.65, mid.y));
-	albedo *= mix(1.0, 0.42, max(film, level));
-	rough = mix(rough, mix(0.24, 0.46, ground) + 0.22 * rh.x, film * 0.9);
+	albedo *= mix(1.0, mix(0.42, 0.56, ground * shore), max(film, level));
+	rough = mix(rough, mix(0.12, 0.30, ground) + 0.22 * rh.x, film * 0.92);
 	if (wet > 0.15 && n.y < 0.6) {
 		float side = abs(n.x) > abs(n.z) ? wpos.z : wpos.x;
 		float run = texture(noise, vec2(side * 0.55, wpos.y * 0.05 + TIME * 0.035)).y * texture(noise, vec2(side * 0.9, wpos.y * 0.11 + TIME * 0.06)).x;
@@ -206,7 +218,7 @@ void fragment() {
 	// The dark has a direction: a faint sky-side light, a fainter back light, and a sheen on wet stone. Shape survives without a lamp.
 	float top = clamp(dot(wn, vec3(0.38, 0.82, 0.43)) * 0.5 + 0.5, 0.0, 1.0);
 	float back = pow(1.0 - facing, 3.0);
-	emit += gloom * open * open * (albedo * (0.22 + 1.55 * top * top) + vec3(0.10) * back * (0.35 + 0.65 * top) + vec3(0.05) * back * max(film, level) * (1.0 - rough));
+	emit += gloom * open * open * (albedo * (0.22 + (1.55 + 0.55 * shore) * top * top) + vec3(0.10) * back * (0.35 + 0.65 * top) + vec3(0.05) * back * max(film, level) * (1.0 - rough));
 	EMISSION = emit;
 	AO = open * mix(0.7, 1.0, rh.y);
 	AO_LIGHT_AFFECT = 0.45;

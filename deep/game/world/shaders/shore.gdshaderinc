@@ -13,7 +13,9 @@ float tide_line(vec3 p, float shore, float ragged, float grit, float crusty, ino
 	float up = p.y - shore_height + (ragged - 0.5) * 0.9 + (grit - 0.5) * 0.35;
 	float weed = smoothstep(0.75, 0.15, up) * shore;
 	float crust = smoothstep(0.35, 0.75, up) * smoothstep(1.5, 0.9, up) * smoothstep(0.50, 0.66, grit * 0.6 + ragged * 0.4) * shore * crusty;
-	albedo = mix(albedo, vec3(0.020, 0.026, 0.017) * (0.6 + grit), weed * 0.82);
+	albedo = mix(albedo, vec3(0.020, 0.026, 0.017) * (0.6 + grit), weed * mix(0.10, 0.82, crusty));
+	// Sand the last wave has left is dark
+	albedo *= mix(1.0, mix(0.50, 1.0, smoothstep(0.05, 0.95, up)), shore * (1.0 - crusty));
 	albedo = mix(albedo, vec3(0.30, 0.29, 0.26) * (0.5 + 0.7 * grit), crust * 0.45);
-	return smoothstep(1.7, 0.5, up) * shore;
+	return smoothstep(2.6, 0.7, up) * shore;
 }

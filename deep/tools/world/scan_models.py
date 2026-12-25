@@ -171,7 +171,7 @@ def rock_b():
 
 @piece
 def rock_c():
-    return [stone("namaqualand_boulder_03", "scan_boulder_a", 3600, "rock_c", euler(0, 250, 12))]
+    return [stone("namaqualand_boulder_04", "scan_boulder_e", 3600, "rock_c", euler(8, 130, 0))]
 
 
 def scatter(asset, mat, spots, tris, seed):
@@ -190,7 +190,8 @@ def rubble():
     for k in range(17):
         a, d, r = rng.uniform(0, 6.283), .62 * math.sqrt(k / 17), rng.uniform(.13, .30) * (1.15 - k / 34)
         spots.append((d * math.cos(a) + .04, max(.05, .42 - d * .6) * rng.uniform(.5, 1.1), d * math.sin(a), r))
-    return [scatter("namaqualand_boulder_05", "scan_boulder_c", spots, 420, 3)]
+    # As high as its shape in kit.json
+    return [scatter("namaqualand_boulder_04", "scan_boulder_e", spots, 420, 3).fit((-.82, -.10, -.89), (.90, .80, .82))]
 
 
 @piece
@@ -338,7 +339,45 @@ def drape(asset, tris, face, along, heights, reach, brow=1.0, relief=1.0, flip=F
     return Part(s.mat, p[used], n[used], s.uv[used], inv.reshape(-1, 3))
 
 
+def lie(asset, mat, tris, spots, seed, sunk=.42, flat=.8):
+    """One stone many times on the level's own ground. spots: x, z, radius."""
+    rng, ground, out = np.random.default_rng(seed), station_ground(), []
+    base = one(scan(asset, mat)).thin(tris)
+    base = base.move(at=-(base.v.min(0) + base.v.max(0)) / 2)
+    base = base.move(scale=2 / np.ptp(base.v, axis=0).max(), at=(0, 0, 0))
+    x, z, r = np.array(spots).T
+    y = ground(x, z)
+    for x, y, z, r in zip(x, y, z, r):
+        out.append(base.move(euler(*(rng.uniform(-14, 14), rng.uniform(0, 360), rng.uniform(-14, 14)))).move(scale=r * rng.uniform(.8, 1.2, 3) * (1, flat, 1), at=(x, y + r * flat * (.5 - sunk) * .6, z)))
+    return one(out)
+
+
+def points():
+    """Where the headlands run into the sea: fallen rock in place of a bare slope."""
+    rng, spots = np.random.default_rng(21), []
+    for side in (-1, 1):
+        for _ in range(64):
+            z = rng.uniform(49, 67); x = side * rng.uniform(27.5 + max(0, 53 - z) * 1.2, 55)
+            spots.append((x, z, rng.uniform(.5, 1.1) * (2.1 if rng.random() < .3 else 1)))
+    return spots
+
+
+def strand():
+    """Stones the size of a fist to a head, in drifts along the old tide lines."""
+    rng, spots = np.random.default_rng(22), []
+    for k in range(34):
+        x = rng.uniform(-24, 24)
+        z = 55 + 3 * math.sin(x / 9 + .6) + rng.choice([-1.2, -5.5, -10]) + rng.normal(0, .5)
+        if abs(x) < 3.2 and z > 44:
+            continue
+        for _ in range(rng.integers(5, 12)):
+            spots.append((x + rng.normal(0, 1.1), z + rng.normal(0, .35), rng.uniform(.05, .15)))
+    return spots
+
+
 LEVEL = {
+    "l1_station/crags_points": lambda: [lie("namaqualand_boulder_04", "scan_boulder_e", 520, points()[::2], 5), lie("boulder_01", "scan_boulder_b", 420, points()[1::2], 6)],
+    "l1_station/strand": lambda: [lie("namaqualand_boulder_06", "scan_boulder_d", 90, strand(), 7)],
     "l1_station/crags_west": lambda: [one([drape("coastal_cliff_02", 46000, "west", (43.6, 7.0), (.9, 9.6), (-23.6, -33.4), 1.1)])],
     "l1_station/crags_cave": lambda: [drape("namaqualand_cliff_01", 14000, "west", (53.0, 42.6), (4.3, 9.6), (-23.6, -33.4), .7)],
     "l1_station/crags_east": lambda: [one([drape("coastal_cliff_02", 24000, "east", (7.0, 24.0), (.9, 9.2), (24.6, 34.4), 1.0, part=(0, .5)),
@@ -353,7 +392,8 @@ if __name__ == "__main__":
     out = export.BUILD / "scans"
     blob, table = export.Blob(out / "kit.bin"), {}
     for name in sys.argv[2:] or PIECES:
-        parts = PIECES[name]()
+        # A name that is no scan is a piece of the kit, to have one made anew without the rest
+        parts = PIECES[name]() if name in PIECES else ours(__import__("kit").build(name)[0])
         table[name] = [blob.surface(p.mat, p.v, p.n, p.c, p.i, p.uv) for p in parts]
         v = np.vstack([p.v for p in parts])
         print(f"{name:14s} {sum(len(p.i) for p in parts):6d} tris  {v.min(0).round(2)} {v.max(0).round(2)}  {[p.mat for p in parts]}")

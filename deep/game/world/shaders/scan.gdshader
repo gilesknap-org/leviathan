@@ -57,13 +57,24 @@ void fragment() {
 
 	float wet = rain * (0.45 + 0.55 * smoothstep(-0.2, 0.7, n.y));
 	float shore = shore_near(wpos);
-	if (shore > 0.0) wet = max(wet, max(tide_line(wpos, shore, macro.x, mix(grit, fine.y, 0.5), 1.0, base), shore * 0.6 * smoothstep(-0.3, 0.6, n.y)));
+	if (shore > 0.0) wet = max(wet, max(tide_line(wpos, shore, macro.x, mix(grit, fine.y, 0.5), 1.0, base), shore * 0.85 * smoothstep(-0.5, 0.5, n.y)));
 	float film = wet * (0.45 + 0.55 * smoothstep(0.35, 0.65, fine.z));
-	base *= mix(1.0, 0.45, film);
-	rough = mix(rough, 0.16 + 0.30 * rough, film * 0.9);
+	float low = dot(base, vec3(0.333));
+	base *= mix(1.0, 0.42, film);
+	rough = mix(rough, 0.07 + 0.26 * rough, film * 0.95);
+	float gloss = film * 0.30;
+	if (rain > 0.0 && n.y > 0.8) {
+		// Rain stands in the hollows of the grain and wherever the boards have sunk
+		float pool = smoothstep(0.47, 0.60, macro.z * 0.70 + fine.y * 0.30 - low * 0.18 + (rain - 0.5) * 0.10) * smoothstep(0.8, 0.95, n.y);
+		base *= mix(1.0, 0.40, pool); rough = mix(rough, 0.035, pool); t = mix(t, vec3(0.5, 0.5, 1.0), pool * 0.94); gloss = mix(gloss, 1.0, pool);
+	}
 
 	ALBEDO = base; METALLIC = arm.b * (1.0 - dirt * 0.6); ROUGHNESS = clamp(rough * shine, 0.05, 1.0);
 	NORMAL_MAP = t; NORMAL_MAP_DEPTH = depth;
-	EMISSION = gloom * 0.75 * base * (0.70 + 0.45 * n.y) * arm.r;
+	// Out of doors the sky lights what faces it, as in rock.gdshader
+	float top = clamp(dot(n, vec3(0.38, 0.82, 0.43)) * 0.5 + 0.5, 0.0, 1.0);
+	EMISSION = gloom * base * mix(0.52 + 0.34 * n.y, 0.45 + 1.60 * top * top, max(shore, min(rain * 2.0, 1.0))) * arm.r;
+	// Standing water holds a little of the sky, the more the flatter you look along it
+	if (gloss > 0.0) EMISSION += gloom * vec3(0.42, 0.55, 0.70) * gloss * pow(1.0 - clamp(dot(n, normalize(CAMERA_POSITION_WORLD - wpos)), 0.0, 1.0), 3.0) * smoothstep(0.0, 0.6, n.y);
 	AO = arm.r; AO_LIGHT_AFFECT = 0.35;
 }
