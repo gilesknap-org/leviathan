@@ -17,6 +17,8 @@ const WARDEN := &"warden"
 const GET_UP := 1.5
 ## The grapple as it is found; a stronger one yanks harder in proportion.
 const HOOK_FORCE := 10.0
+## Seconds at a shut door before it opens it.
+const HANDLE := 1.5
 
 @export var id := &"enemy"
 @export var faction := PARASITE
@@ -98,6 +100,8 @@ var _gain_from := Vector3.ZERO
 var _over := Vector3.INF
 var _lying := false
 var _rising := 0.0
+var _door: Door
+var _door_wait := 0.0
 
 func _init() -> void:
 	collision_layer = Layers.ENEMY
@@ -590,6 +594,7 @@ func _locomote(wish: Vector3, delta: float) -> void:
 	else:
 		_over = Vector3.INF
 		move_and_slide()
+		_try_door(wish, delta)
 	var moved := (global_position - before).length() / delta
 	_notice_stuck(wish.length() > 1.0, delta)
 	model.move(Vector3(velocity.x, 0, velocity.z).length() if state != State.STAGGER else 0.0, delta)
@@ -621,6 +626,34 @@ func _find_way_over() -> void:
 	if absf(next.y - global_position.y) < 1.4 and not get_world_3d().direct_space_state.intersect_ray(ray):
 		# A long stretch needs only its first metre and a half.
 		_over = global_position + (next - global_position).limit_length(1.5)
+
+## A shut door in the way of a hunt holds nobody up for long.
+func _try_door(wish: Vector3, delta: float) -> void:
+	if is_instance_valid(_door):
+		_door_wait -= delta
+		if state != State.HUNT or not _door.yields() or flat_distance(_door.global_position) > _door.size.x * 0.5 + 1.5:
+			_door = null
+		elif _door_wait <= 0.0:
+			_door.open()
+			_door = null
+		return
+	if state != State.HUNT or wish.length() < 0.5:
+		return
+	for i in get_slide_collision_count():
+		var hit := get_slide_collision(i)
+		var body := hit.get_collider() as Node
+		if body and body.is_in_group(&"nav_ignore") and hit.get_normal().dot(wish.normalized()) < -0.4:
+			_door = Door.of(body)
+			if _door and _door.yields():
+				_door_wait = _at_door()
+				return
+			_door = null
+
+## The sound of it at a door, and how long that takes.
+func _at_door() -> float:
+	voice(&"spanner_hit_metal", eye_position(), 3.0)
+	speak(&"hunt")
+	return HANDLE
 
 func _footfalls(speed: float, delta: float) -> void:
 	_step += speed * delta
