@@ -39,10 +39,7 @@ func coop_told(what: StringName, value: Variant) -> void:
 		pilot._use_time = 0.0
 	elif value[6] == 0:
 		pilot._using = null
-	if value[8]:
-		var h := CoopWorld.node_at(value[8]) as Handle
-		if h and h.holder == null:
-			h.grab(pilot.player)
+	pilot._gripping = CoopWorld.node_at(value[8]) as Handle if value[8] else null
 
 func coop_asked(_player: Player, _what: StringName, value: Variant) -> void:
 	far.told.hanging = value[0]

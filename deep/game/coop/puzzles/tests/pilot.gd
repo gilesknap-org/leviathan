@@ -1,7 +1,10 @@
 class_name Pilot extends Node
-# Plays one ScriptedPlayer the way a person would: turns, walks, taps, holds. Runs before everything else in a tick.
+# Plays one player the way a person would: turns, walks, taps, holds. Runs before everything else in a tick.
+# A ScriptedPlayer, one of two on this machine, is given its stick and buttons. Any other player is the real one, and for
+# it the real controls are pressed. Either way a thing is used only while the game itself offers it from where they stand.
 
 var player: Player
+## Null for a player who listens to the real controls.
 var m: ScriptedPlayer.Motor
 var goal := Vector3.INF
 var near := 0.25
@@ -14,21 +17,27 @@ var _tap := {}
 var _hold := {}
 var _using: Interactable
 var _use_time := 0.0
+var _gripping: Handle
+var _keys := {}
+## KEYS=1 in the environment: a keyboard's four keys, all or nothing, in place of a stick.
+static var keyboard := OS.has_environment("KEYS")
+## Everything any Pilot has set out to use: path -> how often.
+static var used := {}
 
 func setup(who: Player) -> void:
 	player = who
-	m = who.motor
+	m = who.motor as ScriptedPlayer.Motor
 	process_physics_priority = -20
 
 func _physics_process(delta: float) -> void:
 	if not is_instance_valid(player):
 		return
-	m.fresh = _tap
+	var fresh := _tap
 	_tap = {}
-	m.down = _hold.duplicate()
-	m.down.merge(m.fresh)
+	var down := _hold.duplicate()
+	down.merge(fresh)
 	if run_to:
-		m.down[&"sprint"] = true
+		down[&"sprint"] = true
 	var to := goal - player.global_position if goal != Vector3.INF else Vector3.ZERO
 	to.y = 0
 	var wish := lean
@@ -42,16 +51,65 @@ func _physics_process(delta: float) -> void:
 	elif wish.length() > 0.2:
 		player.view.set_facing(atan2(-wish.x, -wish.z))
 	var local := Basis(Vector3.UP, player.view.yaw).inverse() * wish
-	m.stick = (Vector2(local.x, local.z) + stick).limit_length(1.0)
+	var push := (Vector2(local.x, local.z) + stick).limit_length(1.0)
+	if keyboard:
+		var least := maxf(0.38 * push.length(), 0.1)
+		push = Vector2(signf(push.x) if absf(push.x) > least else 0.0, signf(push.y) if absf(push.y) > least else 0.0).limit_length(1.0)
+	if is_instance_valid(_gripping) and (_gripping.holder == player or offered(_gripping)):
+		down[&"interact"] = true
 	if is_instance_valid(_using):
+		_work(delta, down)
+	if m:
+		m.fresh = fresh
+		m.down = down
+		m.stick = push
+		if is_instance_valid(_gripping) and _gripping.holder == null and offered(_gripping):
+			_gripping.grab(player)
+	else:
+		_press(down, fresh, push)
+
+## Whether the game shows this player the prompt for `thing` and would give it to them now.
+func offered(thing: Interactable) -> bool:
+	if m:
+		return player.interact._look() == thing and "{interact}" in thing.prompt(player)
+	return player.interact.target == thing and player.interact.busy()
+
+func _work(delta: float, down: Dictionary) -> void:
+	if not offered(_using):
+		_use_time = 0.0
+		return
+	if m:
 		_use_time += delta
-		var close: bool = player.view.aim_origin().distance_to(_using.use_point()) < PlayerInteract.REACH + _using.extra_reach
-		if not close or not _using.can_use(player):
-			_use_time = 0.0
-		elif _use_time >= _using.hold_time:
+		if _use_time >= _using.hold_time:
 			var what := _using
 			_using = null
 			player.interact._use(what)
+	elif _keys.has(&"interact") and not player.interact._armed:
+		# It has been done, and the button is let go.
+		_using = null
+	else:
+		down[&"interact"] = true
+
+## The real controls, as a gamepad's stick and any buttons.
+func _press(down: Dictionary, fresh: Dictionary, push: Vector2) -> void:
+	# PlayerMotor's dead zone, taken back out.
+	var raw := push.normalized() * lerpf(0.18, 1.0, push.length()) if push.length() > 0.01 else Vector2.ZERO
+	for one: Array in [[&"move_left", -raw.x], [&"move_right", raw.x], [&"move_forward", -raw.y], [&"move_back", raw.y]]:
+		if one[1] > 0.0:
+			Input.action_press(one[0], one[1])
+		else:
+			Input.action_release(one[0])
+	for id: StringName in _keys:
+		if fresh.has(id) or not down.has(id):
+			Input.action_release(id)
+	for id: StringName in down:
+		if fresh.has(id) or not _keys.has(id):
+			Input.action_press(id)
+	_keys = down
+
+func _exit_tree() -> void:
+	if not m and is_instance_valid(player):
+		_press({}, {}, Vector2.ZERO)
 
 ## What this player's hands are doing: a LineTool and a ForkTool, or what the other process says of them.
 func line_tool() -> Node:
@@ -72,18 +130,18 @@ func hold(action: StringName, on := true) -> void:
 		_hold.erase(action)
 
 func use(thing: Interactable) -> void:
+	used[CoopWorld.path_of(thing)] = used.get(CoopWorld.path_of(thing), 0) + 1
 	_using = thing
 	_use_time = 0.0
 	look = thing.use_point()
 
 func grip(handle: Handle) -> void:
+	used[CoopWorld.path_of(handle)] = used.get(CoopWorld.path_of(handle), 0) + 1
 	look = handle.use_point()
-	hold(&"interact")
-	m.down[&"interact"] = true
-	handle.grab(player)
+	_gripping = handle
 
 func let_go() -> void:
-	hold(&"interact", false)
+	_gripping = null
 
 func using() -> bool:
 	return is_instance_valid(_using)
@@ -98,4 +156,10 @@ func rest() -> void:
 	stick = Vector2.ZERO
 	run_to = false
 	_hold.clear()
+	if is_instance_valid(_using) or is_instance_valid(_gripping) and _gripping.holder != player:
+		var wanted: Node = _using if is_instance_valid(_using) else _gripping
+		if wanted.can_use(player):
+			var seen := player.interact._look()
+			print("      %s was not offered %s, but %s" % [player.name, wanted.get_path(), seen.get_path() if seen else "nothing"])
+	_gripping = null
 	_using = null

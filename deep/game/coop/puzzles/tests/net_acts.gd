@@ -2,7 +2,6 @@ extends Node
 # What each side of the two-process test does. The host plays both parts, the guest's through NetRig.
 
 const LEVEL := "res://levels/coop_test/coop_test.tscn"
-const NetPlayer := preload("res://coop/puzzles/tests/net_player.gd")
 const Rig := preload("res://coop/puzzles/tests/net_rig.gd")
 const FarPilot := preload("res://coop/puzzles/tests/far_pilot.gd")
 
@@ -22,7 +21,7 @@ func _frames(n: int) -> void:
 		await get_tree().physics_frame
 
 func _spawn(level: CoopTest) -> void:
-	var p := NetPlayer.new()
+	var p := CoopPlayer.new()
 	p.name = "Player"
 	p.position = Vector3(0, 0.05, -1.4)
 	level.add_child(p)
