@@ -35,6 +35,13 @@ void vertex() {
 	at.y += chop_at(at.xz, clock, 1.0).z * 0.17 * smoothstep(130.0, 40.0, d) * mix(0.6, 1.0, shelter(at.xz));
 	at.y += wake_height(at.xz);
 	world = at + origin;
+	float tau = clock - surge_at;
+	if (surging(tau)) {
+		// Its lip is thrown out ahead of it and hangs over its own face
+		vec2 q = surge_place(at.xz, tau); float over = (q.x - 0.2) / 1.7;
+		over = exp(-over * over) * surge_crest(at.xz, q.y, tau) / 7.4 * smoothstep(-1.3, -0.1, tau) * (0.35 + 1.3 * textureLod(foam_map, vec2(q.y / 17.0, tau * 0.05), 3.0).b);
+		world += vec3(SURGE_WAY.x * 2.6, -0.35, SURGE_WAY.y * 2.6) * over;
+	}
 	VERTEX = world - MODEL_MATRIX[3].xyz;
 	NORMAL = vec3(0.0, 1.0, 0.0);
 }
@@ -51,9 +58,12 @@ void fragment() {
 		side = max(abs(b.x) - w, 0.0) + max(-6.0 - b.z, 0.0) + max(b.z - 7.3, 0.0);
 	}
 	vec2 p = at.xz;
+	float tau = clock - surge_at; bool great = surging(tau);
+	// It stands against the panes and does not come in
+	if (great && out_of_house(b) < 0.03) discard;
 	vec3 to_eye = CAMERA_POSITION_WORLD - world; float dist = length(to_eye); vec3 v = to_eye / dist;
 	float open_sea = shelter(p);
-	vec3 s = swell_at(p, clock);
+	vec3 s = still_at(p, clock);
 
 	// Chop, twice over: the second turned and larger, so that no pattern repeats
 	float f = fract(clock / 8.0) * 32.0, fa = floor(f), fb = mod(fa + 1.0, 32.0);
@@ -127,6 +137,26 @@ void fragment() {
 		if (relief > 0.0) bubbles = mix(bubbles, fine.r * 0.5 + texture(foam_map, tp / 0.83).r * 0.5, steep);
 		slope += (r1.xy * 0.10 + r2.xy * 0.12) * relief;
 	}
+	// The great wave. Its face is dark and drawn upwards; its lip is torn and falls down the face in tongues; behind it all is white
+	float stands = 0.0, edge = 0.0;
+	if (great) {
+		vec3 sg = surge_slope(p, clock); vec2 q = surge_place(p, tau);
+		stands = clamp(surge_crest(p, q.y, tau) / 7.4, 0.0, 1.0);
+		slope = slope * mix(1.0, 0.8, stands) + sg.yz;
+		float grown = smoothstep(-1.3, 0.6, tau);
+		float shape = texture(foam_map, vec2(q.y / 23.0 + 0.2, 0.31 + tau * 0.02)).b, shreds = texture(foam_map, vec2(q.y / 6.1, q.x / 9.0 + tau * 0.20)).b;
+		float tongue = mix(0.3, 5.2, smoothstep(0.30, 0.68, shape)) * grown + (shreds - 0.45) * 3.0 * (0.4 + grown);
+		float falls = texture(foam_map, vec2(q.y / 3.7, q.x / 7.0 + tau * 0.55)).r, fine = texture(foam_map, vec2(q.y / 1.3, q.x / 2.6 + tau * 0.8)).r;
+		float torn = falls * 0.55 + fine * 0.5 + lace * 0.10;
+		float lip = smoothstep(tongue + 0.9, tongue - 0.5, q.x) * smoothstep(-26.0 * grown - 1.0, -2.0, q.x) * smoothstep(0.12, 0.5, stands);
+		float drawn = texture(foam_map, vec2(q.y / 2.4 + c1.x * 0.02, dot(p, SURGE_WAY) / 19.0)).g;
+		float veins = smoothstep(9.0, 1.0, q.x) * step(0.0, q.x) * stands;
+		white = max(white * mix(1.0, 0.35, veins), smoothstep(1.0 - lip * 0.92, 1.16 - lip * 0.70, torn) * smoothstep(0.0, 0.2, lip));
+		white = max(white, smoothstep(0.62, 0.95, drawn * 0.8 + lace * 0.3) * veins * 0.55);
+		milk = max(milk, max(lip * 0.8, veins * smoothstep(5.0, 0.0, q.x) * 0.35));
+		edge = smoothstep(4.2, 0.4, q.x) * smoothstep(-2.5, 0.0, q.x) * stands;
+		bubbles = mix(bubbles, fine, lip);
+	}
 	// Against the cliffs it goes white and falls back
 	vec2 sp = p - shore_from;
 	float land = length(sp) - texture(shore, vec2((atan(sp.x, sp.y) - shore_turn) / TAU, 0.5)).r * 200.0;
@@ -166,7 +196,7 @@ void fragment() {
 	// Light that has gone into the wave and comes out green near a thin crest
 	vec3 body = vec3(0.0020, 0.0060, 0.0078) + above * vec3(0.030, 0.085, 0.090);
 	body += milk * vec3(0.10, 0.25, 0.25) * above * (0.5 + 0.8 * lace);       // air beaten into it
-	float thin = smoothstep(0.35, 1.25, high) * (0.35 + 0.65 * pow(max(dot(-v, normalize(flash_dir)), 0.0), 2.0));
+	float thin = max(smoothstep(0.35, 1.25, high), edge * 1.3) * (0.35 + 0.65 * pow(max(dot(-v, normalize(flash_dir)), 0.0), 2.0));
 	body += thin * vec3(0.030, 0.105, 0.098) * (above * 5.0 + BOLT * flash * 0.10);
 	float lit_by_beam = in_beam(world + vec3(0.0, 2.0, 0.0));
 	float lit_by_search = in_search(world);
