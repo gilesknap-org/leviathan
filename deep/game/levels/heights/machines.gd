@@ -23,7 +23,7 @@ func _ready() -> void:
 	super()
 	add_to_group(&"heights_machine")
 	extra_reach = 0.4
-	verb = "Start the ponies" if what == "ponies" else "Switch on the floor"
+	verb = "Start the ponies" if what == "ponies" else "Switch on the dodgem floor"
 	if what == "ponies":
 		_deck = HeightsParts.body(&"wood")
 		_deck.name = "Deck"

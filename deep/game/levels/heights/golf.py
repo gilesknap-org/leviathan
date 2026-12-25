@@ -68,7 +68,7 @@ def data():
 
 
 def build(L, B):
-    d = B("golf_deck", "dirt"); g = B("golf", "wood"); a = B("golf_air", solid=False)
+    d = B("golf_deck", "grass"); g = B("golf", "wood"); a = B("golf_air", solid=False)
     box(d, "grass", (14.2, -0.4, -31.3), (50.4, Y, -7.6), 0.05); box(d, "grass", (40.6, -0.4, -35), (43.4, Y + 0.5, -31.2), 0.02); steps(d, "timber", (40.6, 0, -37), (43.4, Y + 0.5, -35), "s", 7)
     steps(d, "cream", (19.8, 0, F0), (22.2, Y, F0 + 1.1), "n", 3); box(d, "sand", (19.8, Y - 0.1, -19.4), (22.2, Y + 0.012, F0 - 0.1), 0.0); box(d, "sand", (15, Y - 0.1, -19.4), (50, Y + 0.012, -18.4), 0.0); box(d, "sand", (22.7, Y - 0.1, -24.8), (25.3, Y + 0.012, -19.4), 0.0)
     for i, h in enumerate(HOLES):

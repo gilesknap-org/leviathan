@@ -23,21 +23,37 @@ func play() -> int:
 	if not only or "lift" in only:
 		await _left_behind()
 		await _kept_on_the_floor()
-		await _open()
+		await _afresh()
 		await _stuck_one()
 	if not only or "pieces" in only:
 		await _quiet_rooms()
 		await _board()
 		await _drills()
 		await _friends()
+	if not only or "rooms" in only:
+		_own_names()
+		await _switchyard()
+		await _post_two()
+		await _afresh()
+	if not only or "saves" in only:
+		await _load_during_scene()
+		await _afresh()
 	if not only or "foreman" in only:
 		await _foreman_gets_about()
-		await _open()
+		await _afresh()
 	if not only or "secrets" in only:
 		await _hidden()
 		await _ways_out()
 	print("PIECES %d bad" % bad)
 	return bad
+
+## From the beginning, with nothing left over from the last group.
+func _afresh() -> void:
+	SaveFile.erase()
+	Game.checkpoint_id = ""
+	Game.level_states.clear()
+	Game.flags = {warden_truce = false, revealed = false}
+	await _open()
 
 func _open() -> void:
 	get_tree().change_scene_to_file(SCENE)
@@ -329,6 +345,8 @@ func _foreman_gets_about() -> void:
 	var spots: Array[Vector3] = [Vector3(-4, -36, -21), Vector3(4, -36, -21)]
 	for phi in range(0, 360, 30):
 		spots.append(Vector3(sin(deg_to_rad(phi)), 0, cos(deg_to_rad(phi))) * 14.5 + Vector3.DOWN * 36.0)
+	# The first once more at the end: by then he has long been awake
+	spots.append(spots[0])
 	for from: Vector3 in [Vector3(1.55, -36, -13.4), Vector3(0, -36, 7.5)]:
 		var late: Array[String] = []
 		for spot in spots:
@@ -340,12 +358,120 @@ func _foreman_gets_about() -> void:
 			player.velocity = Vector3.ZERO
 			boss.told(there, 0.0)
 			var near := false
-			for i in 60 * 20:
+			for i in 60 * 30:
 				await get_tree().physics_frame
 				player.global_position = there + Vector3.UP * 0.1
 				if Vector2(boss.global_position.x - there.x, boss.global_position.z - there.z).length() < 4.8:
 					near = true
 					break
 			if not near:
-				late.append("%s stopped at %s" % [there.snapped(Vector3.ONE * 0.1), boss.global_position.snapped(Vector3.ONE * 0.1)])
+				late.append("%s stopped at %s, %s, looking for %s" % [there.snapped(Vector3.ONE * 0.1), boss.global_position.snapped(Vector3.ONE * 0.1), Enemy.State.keys()[boss.state], boss.senses.last_known.snapped(Vector3.ONE * 0.1)])
 		_say(late.is_empty(), "from %s he gets to %d of %d places%s" % [from, spots.size() - late.size(), spots.size(), "" if late.is_empty() else ": " + "; ".join(late)])
+
+## The level looks its own pieces up by name: each name must belong to one node, and that not in a puzzle.
+func _own_names() -> void:
+	var names: Array[String] = ["LiftDeck", "Bit1", "Bit2", "Fitted0", "Fitted1", "Fitted2", "TubLoad", "CulvertBars", "KeepWool", "KeepDominoes", "AnselmStandIn", "SkipNorth", "SkipSouth"]
+	var wrong: Array[String] = []
+	for id in names:
+		var found := level.find_children(id, "", true, false)
+		if found.size() != 1 or _in_a_puzzle(found[0]):
+			wrong.append("%s: %s" % [id, found.map(func(n: Node) -> String: return String(level.get_path_to(n)))])
+	for n: Node in level.find_children("Solid_*", "MeshInstance3D", true, false):
+		if _in_a_puzzle(n):
+			wrong.append(String(level.get_path_to(n)))
+	_say(wrong.is_empty(), "every name the level looks up is its own %s" % [wrong if wrong else ""])
+
+func _in_a_puzzle(n: Node) -> bool:
+	while n:
+		if n is QuietPuzzle:
+			return true
+		n = n.get_parent()
+	return false
+
+## On foot, with the forward key, from point to point. Returns where it came to a stop, or INF.
+func _walk(points: Array) -> Vector3:
+	Input.action_press(&"move_forward")
+	var stopped := Vector3.INF
+	for to: Vector3 in points:
+		var near := false
+		for i in 60 * 12:
+			var way := to - player.global_position
+			if Vector2(way.x, way.z).length() < 0.35:
+				near = absf(way.y) < 1.2
+				break
+			player.view.set_facing(atan2(-way.x, -way.z))
+			await get_tree().physics_frame
+		if not near:
+			stopped = player.global_position.snapped(Vector3.ONE * 0.1)
+			break
+	Input.action_release(&"move_forward")
+	await _frames(10)
+	return stopped
+
+func _stand(at: Vector3) -> void:
+	player.global_position = at + Vector3.UP * 0.1
+	player.velocity = Vector3.ZERO
+	await _frames(20)
+
+func _solve(id: String) -> void:
+	var room := level.get_node("Play/Puzzle_" + id) as PuzzleRoom
+	_say(room.built(), "%s: the real room is there" % id)
+	var puzzle := room.get_child(0) as QuietPuzzle
+	_say(puzzle.occupied(), "%s: it knows somebody is in" % id)
+	puzzle.solve()
+	for i in 60 * 240:
+		if puzzle.is_solved and not puzzle.helping:
+			break
+		await get_tree().physics_frame
+	_say(puzzle.is_solved and bool(Game.flag("puzzle_" + id)), "%s: solved by its own moves" % id)
+	await _frames(60 * 6)
+
+func _switchyard() -> void:
+	var outside: Array = [Vector3(31, 0, 42), Vector3(35.5, 0, 46), Vector3(38.2, 0, 47)]
+	await _stand(Vector3(24.5, 0, 38.5))
+	var stopped := await _walk(outside)
+	_say(stopped == Vector3.INF, "on foot from the yard to the Switchyard door %s" % (stopped if stopped != Vector3.INF else ""))
+	var door := level.get_node("Play/SwitchyardDoor") as Door
+	player.view.set_facing(-PI * 0.5)
+	await _frames(10)
+	_say(is_instance_valid(player.interact.target) and player.interact.target.get_parent() == door, "the door answers")
+	await _press()
+	await _frames(60)
+	_say(door.is_open, "and opens")
+	var inside: Array = [Vector3(40.6, 0, 47), Vector3(42.9, 0.6, 47), Vector3(40.6, 0, 47), Vector3(40.7, 0, 42.6), Vector3(45.4, 0, 42.6), Vector3(40.7, 0, 42.6), Vector3(40.6, 0, 47), Vector3(42.9, 0.6, 47)]
+	stopped = await _walk(inside)
+	_say(stopped == Vector3.INF, "in, up to the levers, down and round the side %s" % (stopped if stopped != Vector3.INF else ""))
+	await _solve("switchyard")
+	outside.reverse()
+	stopped = await _walk([Vector3(40.6, 0, 47)] + outside + [Vector3(24.5, 0, 38.5)])
+	_say(stopped == Vector3.INF, "and out again %s" % (stopped if stopped != Vector3.INF else ""))
+	await _stand(Vector3(15.9, 0, 36.8))
+	stopped = await _walk([Vector3(17.0, -1.2, 45), Vector3(18.8, -5, 54), Vector3(20, -8.6, 63), Vector3(20, -8.8, 68)])
+	_say(stopped == Vector3.INF, "and down the incline, through where the trucks stood %s" % (stopped if stopped != Vector3.INF else ""))
+
+func _post_two() -> void:
+	var way: Array = [Vector3(-1.6, 0.2, -33), Vector3(-1, 0.2, -36.6), Vector3(-1, 0.2, -38.9), Vector3(-1, 0.2, -40.0)]
+	await _stand(Vector3(0.9, 0.2, -29.5))
+	var stopped := await _walk(way)
+	_say(stopped == Vector3.INF, "on foot into the second post %s" % (stopped if stopped != Vector3.INF else ""))
+	await _solve("post_2")
+	way.reverse()
+	stopped = await _walk(way + [Vector3(0.9, 0.2, -29.5)])
+	_say(stopped == Vector3.INF, "and out again %s" % (stopped if stopped != Vector3.INF else ""))
+
+## Loading a save while the Pump Four scene plays: the scene is cut short, and must not save on its way out.
+func _load_during_scene() -> void:
+	var lift := level.get_node("Play/Lift") as WorkingsLift
+	Game.set_flag(&"l2_pump_seen", false)
+	level.call("_pump_scene")
+	await _frames(60)
+	_say(Story.in_cutscene, "the Pump Four scene is playing")
+	lift.load_state(1)
+	(level.get_node("Play/CheckFloor") as Checkpoint).activate()
+	await Game.continue_game()
+	await _frames(60)
+	level = Game.level
+	player = level.player
+	player.invulnerable = true
+	_say(Game.checkpoint_id == "Play/CheckFloor" and SaveFile.read().checkpoint == "Play/CheckFloor", "loading CheckFloor during it stays at %s, saved as %s" % [Game.checkpoint_id, SaveFile.read().checkpoint])
+	_say(bool(Game.flag(&"l2_pump_seen")) and not (level.get_node("Play/CheckPump") as Checkpoint).used and player.global_position.y < -35.0, "the pump hall is as it was then, the player at %s" % player.global_position.snapped(Vector3.ONE * 0.1))

@@ -85,3 +85,8 @@ player for two or three seconds at a time. `Staging.actor`, the survivors on the
 
 A head needs, on every mesh that moves with the mouth (head, beard): `mouth_open`, `mouth_o` (round, half open) and `press` (lips shut and pressed). Without `mouth_open` nothing happens. For the
 eyes: bones `eye_r` and `eye_l` under `head`. Blinks come from the clips.
+## Dr Vance
+
+`vance.glb` is seated, not standing: `tools/people/seat.py` puts her sculpted head on the kit's figure `vance_body`, with the same origin (floor, wall plane z = 0, facing +X), markers `palm` and
+`lap`, and size, so `cistern_vance.gd` can swap one for the other. Head, neck and eyes keep their bones and blend shapes; the clothes are one mesh without bones, and there are no clips. To rebuild:
+`person.py vance bust`, then `python3 seat.py <that glb> game/models/people/vance.glb`.

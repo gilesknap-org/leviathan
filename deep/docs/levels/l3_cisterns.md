@@ -124,7 +124,7 @@ from the shore. **The photograph of the crew** (`keep_photo`) stands where Vance
 Two quiet puzzles (docs/PUZZLES.md) have their places through `puzzle()`. `cards`, on the main route, opens off the north of
 the laboratory. Vance's own corner is walled off by rock but for one opening, hung close with threads (`cistern_veil.gd`):
 when the cards are read the threads draw up, so her words are understood just before she is found. `locks`, optional, lies
-behind her boat camp, past the stove. Until the scenes exist each is a lamplit room with a switch.
+behind her boat camp, past the stove. A boarded gangway (`props.gangway`) runs from each door down to the cave floor, over the gap `L.puzzle` leaves at the threshold; the walk part `sills` measures it.
 For whoever walked past an earlier listening post, the laboratory has copies: two reels and two strips of shapes on the crate by the
 card room's door (`cistern_copy.gd`). Hearing one sets the same flag as the post (`phrase_hello`, `phrase_here`). They name no word.
 

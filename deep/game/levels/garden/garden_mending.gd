@@ -25,9 +25,24 @@ var _level := 0.0
 var _held := 0.0
 var _asked := -1
 var _ready_ := false
+var _saved: Array = [0, 0]
+
+func _init() -> void:
+	name = "Mending"
+	add_to_group(&"persistent")
+
+func save_key() -> String:
+	return Persistent.key(self)
+
+## How the two flowers stand; the cuts themselves are flags.
+func save_state() -> Variant:
+	return [first.value, second.value] if _ready_ else _saved
+
+func load_state(value: Variant) -> void:
+	if value is Array and value.size() == 2:
+		_saved = [int(value[0]), int(value[1])]
 
 func _ready() -> void:
-	name = "Mending"
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	if not is_inside_tree():
@@ -40,6 +55,8 @@ func _ready() -> void:
 	source.lit = 1.0
 	first.aims = [first.heart() + Vector3(-1.5, 6, 2), second.heart(), Vector3(24, 3, -52)]
 	second.aims = [second.heart() + Vector3(-5, 3, -5), Vector3(25, -5.8, -60), CUT_LIGHT, second.heart() + Vector3(0.5, 6, -1)]
+	first.value = _saved[0]
+	second.value = _saved[1]
 	for d: GardenDish in [source, first, second]:
 		d._dir = d._want()
 	first.add_to_group(&"biscuit_spot")

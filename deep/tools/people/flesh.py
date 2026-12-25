@@ -70,6 +70,47 @@ def rim(C, ball=32.9, R=12.0):
     return sstep(R + 1.7, R + .7, d) * m, sstep(R + 3.2, R + 1.6, d) * m, p
 
 
+_hole = []
+
+
+def gullet(C, step=2.0):
+    """1 on the lining of the mouth, 0 on the skin outside: which of the two lies nearer on the mean face."""
+    lo, hi = np.array([-46, -72, -104.]), np.array([46, 22, -24.])
+    n = ((hi - lo) / step).astype(int) + 1
+    if not _hole:
+        import face
+        import lowpoly
+        z = face.base()
+        k = len(z['vf'])
+        v = (z['vf'] + z['vm']) * 500.0
+        e = lowpoly.edges(z['f'])[0]
+        ok = v[:, 1] < 15.5 - .010 * v[:, 0] ** 2
+        s = np.zeros(k, bool)
+        s[np.argmin(np.linalg.norm(v - [0, -62, -77], axis=1))] = True
+        while True:                                                # grows from the throat as far as the lips
+            m = s.copy()
+            m[e[s[e].any(1) & ok[e].all(1)]] = True
+            if (m == s).all():
+                break
+            s = m
+        near = ((v > lo - 12) & (v < hi + 12)).all(1)
+        a, b = v[s], v[near & ~s]
+        G = np.stack(np.meshgrid(*[lo[i] + step * np.arange(n[i]) for i in range(3)], indexing='ij'), -1).reshape(-1, 3)
+        gap = lambda g, p: np.sqrt(((g[:, None] - p[None]) ** 2).sum(-1).min(1))
+        _hole.append(np.concatenate([gap(g, b) - gap(g, a) for g in np.array_split(G, 200)]).reshape(n).astype(F))
+    out = np.zeros(len(C), F)
+    k = np.flatnonzero(((C > lo) & (C < hi - step)).all(1))
+    q = (C[k] - lo) / step
+    i = q.astype(int)
+    w = q - i
+    d = 0
+    for c in range(8):
+        o = np.array([c & 1, c >> 1 & 1, c >> 2 & 1])
+        d = d + _hole[0][tuple((i + o).T)] * np.prod(np.where(o, w, 1 - w), 1)
+    out[k] = sstep(-1.0, 1.5, d)
+    return out
+
+
 def color(C, L=None, N=None):
     """Linear albedo and roughness."""
     L = {**LOOK, **(L or {})}
@@ -113,8 +154,9 @@ def color(C, L=None, N=None):
     lipc = lipc * (1 - .42 * seam)[:, None]
     c += (lipc - c) * (m * .86)[:, None]
     c *= 1 - (sstep(3.4, 0, np.hypot(ax - 27.5, z + 69.5)) * .30 * (y > -10))[:, None]
-    inside = (y < 15 - .010 * x * x) & (ax < 25) & (z < -52) & (z > -95) & (y > -48)
-    c = np.where((inside & (m < .5))[:, None], lin((120, 44, 42)), c)
+    hole = gullet(C)[:, None]
+    deep = sstep(12, -30, y)[:, None]
+    c += (lin((74, 24, 22)) * (1 - deep) + lin((24, 9, 9)) * deep - c) * hole
     # lids
     wet, root, p = rim(C)
     c += (lin((190, 118, 104)) - c) * (wet * .42 * (1 - .8 * L['asleep']))[:, None]
@@ -144,6 +186,7 @@ def color(C, L=None, N=None):
         c += (g * np.array([1.04, .985, .97], F) * 1.02 - c) * L['pale']
     rough = .50 - .10 * blob(C, (0, 36, -10), (26, 40, 60)) + .04 * mid + .04 * sstep(.3, .1, pore) - .10 * L['gloss']
     rough = rough * (1 - m) + (.36 + .08 * seam) * m
+    rough += (.42 - rough) * hole[:, 0]
     rough = rough * (1 - wet * (1 - L['asleep'])) + .13 * wet * (1 - L['asleep'])
     rough = rough + bw * .15 * (1 - m)
     return np.clip(c, .003, .9).astype(F), np.clip(rough, .08, .9).astype(F)

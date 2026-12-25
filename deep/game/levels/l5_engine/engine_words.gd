@@ -1,5 +1,5 @@
 class_name EngineWords extends Node3D
-# What is said to her while she is still. Dr Vance's cards lean on the iron under a yellow lamp: HELLO, HERE, PLEASE, GO.
+# What is said to her while she is still. Dr Vance's cards stand under the irons, and a yellow lamp comes on: HELLO, HERE, PLEASE, GO.
 # No clock, no wrong notes. A card shows its word; after a while its notes; after a while longer the next iron glimmers.
 # She answers each a little more: one note, then some, then all of it, then her own beat (which is the level's business).
 
@@ -36,14 +36,14 @@ func _ready() -> void:
 	_lamp.light_color = Color("ffd24a")
 	_lamp.omni_range = 5.5
 	_lamp.light_energy = 0.0
-	_lamp.position = Vector3(0.0, 0.62, 0.34)
+	_lamp.position = Vector3(-0.5, 1.1, 0.5)
 	add_child(_lamp)
 	var bulb := StandardMaterial3D.new()
 	bulb.albedo_color = Color("ffd24a")
 	bulb.emission_enabled = true
 	bulb.emission = Color("ffc83a")
 	bulb.emission_energy_multiplier = 3.0
-	Build.part(self, Build.ball(Vector3.ONE * 0.09, 12), bulb, Vector3(0, 0.62, 0.12))
+	Build.part(self, Build.ball(Vector3.ONE * 0.09, 12), bulb, Vector3(-0.85, 1.20, -0.3))
 
 func begin() -> void:
 	show()

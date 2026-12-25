@@ -27,9 +27,9 @@ def zones(L):
     Z("Passage", (4, 21, 35.8), (37, 38, 83), "", music="silence", ambience="cave")
     Z("BlackLake", (-50, 15, 83.2), (50, 58, 140), "", music="silence", ambience="cave")
     C = L.checkpoint
-    C("Shore", 0, 6.0, 19.6, 0, size=(8, 3, 5)); C("StairFoot", -45, 8.6, -4.5, 20, size=(4, 3, 5)); C("Lance", -65, 9.9, -7, 90, size=(6, 3, 6)); C("Loft", 34.5, 11, -33, 180, size=(8, 3, 6))
+    C("Shore", 0, 5.4, 19.6, 0, size=(8, 3, 5)); C("StairFoot", -45, 8.6, -4.5, 20, size=(4, 3, 5)); C("Lance", -65, 9.9, -7, 90, size=(6, 3, 6)); C("Loft", 34.5, 11, -33, 180, size=(8, 3, 6))
     C("Terrace", -13.5, 17.8, -28, -90, size=(7, 4, 8)); C("TerraceEast", 15.4, 17.2, -34.4, 90, size=(7, 4, 6), restore_health=60.0); C("RibFoot", -22.4, 18.6, -18.9, 150, size=(5, 4, 5), restore_health=60.0); C("Camp", 2.4, 17.9, -44, 0, size=(9, 4, 7), restore_health=70.0)
-    C("Gallery", 6.5, 33.2, 23.5, 0, size=(8, 4, 7)); C("LabDoor", 17.0, 33.4, 26.5, -90, size=(5, 4, 6), restore_health=60.0); C("Lake", 12.5, 24.4, 72, 160, size=(6, 5, 7), restore_health=100.0)
+    C("Gallery", 6.5, 33.2, 23.5, 0, size=(8, 4, 7)); C("LabDoor", 17.0, 33.4, 26.5, -90, size=(5, 4, 6), restore_health=60.0); C("Lake", 12.5, 23.7, 72, 160, size=(6, 5, 7), restore_health=100.0)
     M = lambda name, x, y, z, **k: L.node("ObjectiveMarker", (x, y, z), name=name, **k)
     # The hint leads to whichever way up is nearest, and never says which is best
     for name, x, y, z in (("ToStair", -24, 3, 5), ("ToChoir", 24, 3, 5.5), ("ToThreads", -8.5, 6, -13)): M(name, x, y, z, until_flag="l3_middle")

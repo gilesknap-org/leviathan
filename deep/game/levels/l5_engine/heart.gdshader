@@ -13,6 +13,8 @@ uniform float life = 1.0;		// 0 stopped, 1 beating
 uniform float healed = 0.0;		// 0 as found, 1 well
 uniform float light = 1.0;		// how much shows through
 uniform float gone = 0.0;		// 0 there, 1 withered away
+uniform float bare = 0.0;		// metres round bare_at from which it has let go
+uniform vec3 bare_at = vec3(0.0);
 uniform float squeeze = 0.42;	// metres the walls draw in on a beat
 uniform float hand = 0.0;		// warmth under a touch
 uniform vec3 hand_at = vec3(0.0);
@@ -37,6 +39,8 @@ void fragment() {
 	Planes pl = planes(wpos, n, dFdx(wpos), dFdy(wpos));
 	vec4 far = sample_noise(noise, pl, 0.031), mid = sample_noise(noise, pl, 0.13);
 	if (gone > 0.0 && mid.x * 0.6 + far.y * 0.5 < gone * 1.25 - 0.1) { discard; }
+	float rim = distance(wpos, bare_at) + (mid.x - 0.5) * 1.6 - bare;
+	if (bare > 0.0 && rim < 0.0) { discard; }
 	vec2 rh, bh;
 	vec3 wn = sample_nrh(nrh_map, pl, 0.34, n, 1.35, rh);
 	vec3 wide = sample_nrh(nrh_map, pl, 0.085, n, 1.5, bh);
@@ -91,6 +95,7 @@ void fragment() {
 		emit += (vec3(0.50, 0.070, 0.008) * (halo * 0.30 + thin * 0.14) + vec3(1.0, 0.40, 0.08) * core * 1.6) * (0.30 + 0.9 * beat(age - 0.25) * life) * 1.5 * (1.0 - gone);
 		rough = mix(rough, mix(0.12, 0.34, rh.y), t * 0.85);
 	}
+	if (bare > 0.0) { emit += vec3(1.0, 0.36, 0.08) * smoothstep(0.35, 0.0, rim) * 0.7 * life; }
 	if (hand > 0.0) {
 		float d = distance(wpos, hand_at);
 		emit += vec3(1.0, 0.50, 0.28) * hand * exp(-d * d * 0.35) * (0.6 + 0.6 * rh.y) * 1.8;

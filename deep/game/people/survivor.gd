@@ -31,9 +31,15 @@ var talk_point: Interactable
 ## Set by the room: everyone stops and looks up.
 var startled := false
 
+## Where they belong, and whether they are on their way somewhere.
+var home := Vector3.ZERO
+var strolling := false
+
 var _home := 0.0
+var _spot_yaw := 0.0
 var _turned := 0.0
 var _clip := &""
+var _route := 0
 var _gesture := 0.0
 var _glance := 0.0
 var _glancing := false
@@ -49,6 +55,8 @@ func _ready() -> void:
 	if not section:
 		section = who
 	_home = rotation.y
+	_spot_yaw = _home
+	home = position
 	body = SurvivorBody.make(who)
 	body.name = "Body"
 	add_child(body)
@@ -139,6 +147,26 @@ func calm() -> void:
 	_fear = Vector3.INF
 	_play(StringName(pastime))
 
+## Walk to the last of these places, in the level's space. `settle` turns them back to their usual way.
+## A second call takes over from the first.
+func stroll(path: PackedVector3Array, settle := false, pace := 1.35) -> void:
+	_route += 1
+	var mine := _route
+	strolling = true
+	for to in path:
+		while Vector2(to.x - position.x, to.z - position.z).length() > 0.06:
+			await get_tree().physics_frame
+			if mine != _route or not is_inside_tree():
+				return
+			if startled:
+				continue
+			var way := to - position
+			_home = lerp_angle(_home, atan2(-way.x, -way.z), 0.12)
+			position = position.move_toward(to, pace / Engine.physics_ticks_per_second)
+	if settle:
+		_home = _spot_yaw
+	strolling = false
+
 func _play(clip: StringName) -> void:
 	if clip != _clip:
 		_clip = clip
@@ -152,6 +180,8 @@ func _process(delta: float) -> void:
 	_gesture -= delta
 	if startled:
 		body.look(_fear, 1.0, delta)
+	elif strolling:
+		_play(&"walk")
 	elif _gesture <= 0.0:
 		if _line_left > 0.0:
 			_play(_talk_clip())
@@ -172,7 +202,7 @@ func _process(delta: float) -> void:
 			_glance = randf_range(1.6, 3.0) if _glancing else shyness * randf_range(0.6, 1.5)
 		var look := mine or _gesture > 0.0 or near < 4.5 and _glancing
 		body.look(player.eye_position(), 1.0 if look else 0.0, delta)
-		if mine:
+		if mine and not strolling:
 			var angle := wrapf(atan2(-to.x, -to.z) + _turned, -PI, PI)
 			want = clampf(angle, -deg_to_rad(turn), deg_to_rad(turn))
 	_turned = lerpf(_turned, want, 1.0 - exp(-3.0 * delta))
