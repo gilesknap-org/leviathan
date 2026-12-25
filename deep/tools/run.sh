@@ -9,6 +9,7 @@
 #   run.sh blender <script.py> [args...] background Blender
 #   run.sh film [k=v ...]               play and save frames; see game/tests/film.gd
 #   run.sh cut id=<id> level=<level> out=<path> [k=v]  a cutscene in frames; see game/tests/cut.gd
+#   run.sh python <program> [args...]    heavy Python, in a slot like the rest
 #   run.sh bake <scene>                  bake and save a level's navigation
 #   run.sh render --fixed-fps 60 --disable-vsync --script res://tests/first.gd -- out=<dir> part=arrive|bite|gun [pad=1]
 #                                        the first ten minutes on film; see game/tests/first.gd
@@ -37,15 +38,18 @@ slot() {
 	while true; do
 		for i in ${1:-$(seq "$slots" -1 1)}; do
 			exec 9>"$locks/slot$i"
-			flock -n 9 && return
+			flock -n 9 && { room 6; return; }
 		done
 		sleep 1
 	done
 }
+# Holds the slot until this many GB are free, so that jobs wait instead of running the computer out of memory.
+room() { until awk -v g="$1" '/MemAvailable/ {exit $2 < g * 1048576}' /proc/meminfo; do sleep 3; done; }
 # An export takes some 15 GB of memory, so it runs with no other job beside it.
 all_slots() {
 	local i fd
 	for i in $(seq 1 "$slots"); do exec {fd}>"$locks/slot$i"; until flock -n "$fd"; do sleep 1; done; done
+	room 16
 }
 # Imports write this checkout's .godot, so nothing else may read it meanwhile.
 # Everyone passes the gate, so a waiting import is next instead of last.
@@ -73,6 +77,7 @@ case $cmd in
 	balance) shared; slot; timeout "${LIMIT:-3600}" "$godot" --headless --fixed-fps 60 --path "$game" --script res://tests/balance.gd -- "$@" ;;
 	blender) slot "1 2"; script=$1; shift; timeout "$limit" "$blender" --background --factory-startup \
 		--python-exit-code 1 --python "$script" -- "$@" ;;
+	python) slot; "$@" ;;
 	test) shared; slot; timeout "$limit" "$godot" --headless --path "$game" --script res://tests/run_all.gd -- "$@" ;;
 	export) exclusive; all_slots; "$here/release/hidden.sh" timeout "$limit" "$godot" --audio-driver Dummy --verbose --path "$game" --export-release "$@" ;;
 	exported) slot; binary=$1; shift; timeout "$limit" "$binary" --headless "$@" ;;
