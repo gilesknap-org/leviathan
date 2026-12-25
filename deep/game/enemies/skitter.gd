@@ -49,7 +49,7 @@ func _combat(delta: float) -> Vector3:
 	if fear != Vector3.ZERO:
 		if randf() < delta * 2.0:
 			speak(&"hiss")
-		return walk_to(reachable(global_position + fear * 4.0), run_speed, delta)
+		return walk_to(near(global_position + fear * 4.0), run_speed, delta)
 	var gap := flat_distance(senses.last_known)
 	var pick := choose_attack(gap)
 	if pick and begin(pick):
@@ -112,7 +112,7 @@ func _out_of_light(goal: Vector3) -> Vector3:
 		var edge: float = flare.reach * fear + 0.7
 		if away.length() < edge:
 			var mine := (global_position - flare.global_position) * Vector3(1, 0, 1)
-			return reachable(flare.global_position + mine.normalized() * edge)
+			return near(flare.global_position + mine.normalized() * edge)
 	return goal
 
 func in_beam() -> bool:
