@@ -250,8 +250,8 @@ func _plan_jobs() -> void:
 		[5.4, press, 0.75, 1.0], [5.65, press, 0.75, 1.0], [5.95, press.translated(Vector3(0, 0.05, 0.04)), 0.5, 0.7]]})
 	var switch_ := _finger(0, FLAP + Vector3(0.02, 0.1, -0.1), Vector3(-0.6, -0.4, -0.7), Vector3(0, 0.9, -0.4))
 	var mark := _finger(0, FLAP + Vector3(-0.02, 0.02, 0.0), Vector3(-0.55, -0.55, -0.6), Vector3(0, 0.8, -0.6))
-	_jobs[0].append({from = 18.7, to = 23.6, stops = [[19.5, switch_.translated(Vector3(0.02, 0.03, 0.02)), 0.7, 1.0], [19.7, switch_, 0.7, 1.0],
-		[19.9, switch_, 0.7, 1.0], [20.7, mark, 0.7, 1.0], [22.6, mark.translated(Vector3(0.015, 0, -0.02)), 0.7, 1.0]]})
+	_jobs[0].append({from = 18.7, to = 22.7, stops = [[19.5, switch_.translated(Vector3(0.02, 0.03, 0.02)), 0.7, 1.0], [19.7, switch_, 0.7, 1.0],
+		[19.9, switch_, 0.7, 1.0], [20.7, mark, 0.7, 1.0], [21.8, mark.translated(Vector3(0.015, 0, -0.02)), 0.7, 1.0]]})
 	var ahead := _lever_grip(0.0)
 	var back := _lever_grip(1.0)
 	_jobs[1].append({from = 46.0, to = 48.9, stops = [[46.8, ahead, 0.9, 0.0], [47.0, ahead, 1.0, 0.0], [47.8, back, 1.0, 0.0], [48.05, back, 0.9, 0.0]]})
@@ -402,13 +402,13 @@ static func track(keys: Array, t: float) -> Variant:
 const GAZE := [
 	[0.0, 0.0, Vector2(3, -9)], [2.5, 1.3, Vector2(47, -13)], [4.4, 0.8, Vector2(31, -27)], [6.1, 1.4, Vector2(52, -9)], [10.9, 1.4, Vector2(15, -6)],
 	[13.9, 1.0, Vector2(44, -33)], [15.6, 1.3, Vector2(50, -10)], [17.2, 1.2, Vector2(6, -9)],
-	[18.7, 0.9, Vector2(45, -36)], [23.2, 1.5, Vector2(24, -5)], [25.6, 1.4, Vector2(4, -9)], [29.4, 1.3, Vector2(51, -9)], [33.4, 1.6, Vector2(11, -6)],
+	[18.7, 0.9, Vector2(45, -36)], [21.9, 1.3, Vector2(13, -5)], [25.6, 1.4, Vector2(4, -9)], [29.4, 1.3, Vector2(51, -9)], [33.4, 1.6, Vector2(11, -6)],
 	[35.9, 1.2, Vector2(4, -2.5)], [40.9, 1.2, Vector2(3, -6)], [45.7, 0.8, Vector2(-3, -13)], [47.4, 1.0, Vector2(-2, -4)],
 	[50.2, 0.6, Vector2(7, -3)], [51.6, 1.2, Vector2(13, -5)], [53.6, 1.4, Vector2(6, -9)], [56.4, 0.35, Vector2(12, -4)],
 ]
 ## Leaning: from the seat, in metres.
 const LEAN := [
-	[0.0, 0.0, Vector3.ZERO], [4.2, 0.9, Vector3(-0.13, -0.04, -0.12)], [5.8, 1.1, Vector3.ZERO], [18.6, 0.9, Vector3(-0.16, -0.03, -0.05)], [23.0, 1.0, Vector3.ZERO],
+	[0.0, 0.0, Vector3.ZERO], [4.2, 0.9, Vector3(-0.13, -0.04, -0.12)], [5.8, 1.1, Vector3.ZERO], [18.6, 0.9, Vector3(-0.16, -0.03, -0.05)], [21.7, 1.0, Vector3.ZERO],
 	[35.2, 1.0, Vector3(0, 0.0, -0.08)], [41.0, 1.6, Vector3.ZERO], [45.8, 0.9, Vector3(0.13, -0.04, -0.22)], [48.0, 0.9, Vector3.ZERO],
 ]
 const TULLY_TURN := [[0.0, 0.0, 6.0], [3.0, 0.7, -14.0], [6.4, 0.9, -38.0], [10.5, 1.0, 4.0], [14.6, 0.8, -26.0], [17.0, 1.0, 0.0], [20.6, 0.9, -34.0], [26.6, 1.0, -6.0],
@@ -424,7 +424,7 @@ const TULLY_STEP := [[0.0, 0.0, Vector3.ZERO], [33.0, 0.7, Vector3(0.04, 0.2, -0
 const POINT := Vector2(35.2, 41.0)
 const POINT_OUT := 0.42
 ## The claw goes a little under the lamp it means, in radians.
-const UNDER := 0.15
+const UNDER := 0.12
 
 func _set_eye(t: float) -> void:
 	var look: Vector2 = track(GAZE, t)
@@ -502,7 +502,7 @@ func dress() -> void:
 func blackout() -> void:
 	_dark = true
 	for l in _lamps:
-		(l[0] as Light3D).hide()
+		(l[0] as Light3D).light_energy = 0.0
 	_chart_lamp.hide()
 	_station.blackout()
 	for paint in _shining:

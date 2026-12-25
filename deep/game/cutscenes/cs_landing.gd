@@ -1,10 +1,10 @@
 extends Staging
 # The Nellie comes in, half an hour before the game begins: seen by Marlow from the helm seat and by cameras outside her,
 # and from the strike to the jetty planks only by Marlow. This is the timetable and what joins the parts in cutscenes/landing/: the helm, the sea with its storm and island,
-# the cameras outside, the wreck, and the coming to. The set lies far out at sea with the level behind it, out of every picture: the bow is -Z,
+# the cameras outside, the wreck, and the coming to. The set lies far out at sea with the level to starboard and a little astern, where neither the seat nor any camera looks: the bow is -Z,
 # the island in the middle with its landing towards +Z, calm water at 0. The coming to is in the level itself.
 
-const FAR_OUT := Vector3(0, 0, -3000)
+const FAR_OUT := Vector3(-2850, 0, -930)
 ## The storyboard counts from the first picture. The parts' clock, and every time in here and in them, counts from the first
 ## one in the wheelhouse, so much later: _now() is that.
 const HEAD := 7.0
@@ -54,7 +54,7 @@ func _direct() -> void:
 	_storm.indoors(true)
 	_storm.environment.ambient_light_energy = 0.5
 	for voice: AudioStreamPlayer3D in _loops:
-		_sound.weather(voice)
+		_sound.add(voice, 0.0, 12.0)
 	_outside.build(_helm, _sea)
 	_wreck.build(self, _helm, _beats)
 	_ashore.build(self, marlow())
@@ -63,10 +63,12 @@ func _direct() -> void:
 	_camera.far = 4000.0
 	_camera.near = 0.04
 	_camera.environment = _storm.environment
-	_sound.room(loop(&"radio_hiss", _helm.boat.find_child("radio", true, false), -6.0))
-	_sound.weather(loop(&"sea", _helm.course, -4.0))
+	_sound.add(loop(&"radio_hiss", _helm.boat.find_child("radio", true, false), -6.0), 0.0, HelmSound.NEVER, true)
+	_sound.add(loop(&"sea", _helm.course, -4.0), 0.0, 9.0)
+	_sound.add(loop(&"grass_wind", _helm.course), -16.0, -1.0)
+	_sound.add(loop(&"waterfall_loop", _helm.course), -20.0, -8.0)
 	var engine := loop(&"boat_engine", _helm.boat)
-	_sound.through(engine)
+	_sound.add(engine, 0.0, -3.0, true)
 	act(HEAD + _beats.strike, func() -> void: if engine: engine.stop())
 	_noises()
 	# Everything is placed by _frame(); this makes the camera ours.
