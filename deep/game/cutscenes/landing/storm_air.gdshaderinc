@@ -45,7 +45,10 @@ vec3 far_rain(vec3 color, vec3 from, vec3 at) {
 	// Seen level, the rain takes the brightness of the sky just over the horizon
 	vec3 veil = sky_glow(normalize(vec3(d.x, abs(d.y) * 0.5 + 0.035, d.z)));
 	// but rain in front of a light behind the hill stays dark itself
-	return mix(veil * mix(1.0, 0.28, flash), color, exp(-len * rain_far));
+	// It hangs in curtains that the wind drives across, leaning
+	float way = atan(d.x, -d.z) + d.y * 0.35;
+	float curtain = sin(way * 11.0 + clock * 0.10 + 1.7 * sin(way * 4.3 - clock * 0.06)) * 0.5 + sin(way * 27.0 - clock * 0.17 + 1.3 * sin(way * 9.1)) * 0.3;
+	return mix(veil * mix(1.0, 0.28, flash), color, exp(-len * rain_far * (1.0 + 0.42 * curtain)));
 }
 
 float hash1(float n) { return fract(sin(n * 127.1) * 43758.5453); }

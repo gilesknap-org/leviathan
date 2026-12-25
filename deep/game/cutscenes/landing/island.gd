@@ -8,14 +8,16 @@ const NOISE := "res://world/textures/noise/noise.webp"
 const ROCK := "res://world/textures/rock_strata/"
 ## Radians a second, and where the lamp looks at the start. It has two lenses, back to back.
 const TURN := 0.60
-const FIRST := 0.55
+const FIRST := 1.33
 const REACH := 420.0
-## Until the sea on the glass hides the change, the landing is shown turned (radians), moved and a little larger than it is: from the
-## course she steers, that brings the gap in the rock before the station's long house, and the jetty lies across the view and not
-## end on. The hill stays.
+## Until the cut to the berth the landing is shown turned about its middle by this much, radians: that puts the jetty dead ahead of
+## the course she steers, and opens the gap in the rock before the station's long house. It also lies further off, for sea past both
+## its shores. The mountain is not turned.
 const SHOWN := 0.524
-const SHOWN_AT := Vector3(-40, 0, 0)
-const SHOWN_SIZE := 1.3
+const SHOWN_AT := Vector3(-4, 0, -45)
+## Where the deck of the jetty is, and the lamps along it, the outermost first: x, z, and which way the arm reaches.
+const DECK := 3.1
+const POSTS: Array[Vector3] = [Vector3(-13.4, 109.4, 1.0), Vector3(-13.4, 98.5, 1.0)]
 
 ## [node, material, power, when it is first made out, seconds to come up, height of its place]
 var _lamps: Array[Array] = []
@@ -29,15 +31,19 @@ var _lit: OmniLight3D
 var _end: OmniLight3D
 var _beams: Array[ShaderMaterial] = []
 var _hill: MeshInstance3D
+var _posts: Array[Node3D] = []
+var _surf := MeshInstance3D.new()
 var _jetty: ShaderMaterial
-var _island := 36.0
-var _approach := 51.0
+var _island := LandingSea.ISLAND
+var _approach := 49.5
+var _late := 0.0
+var _frames := 0
 
 func build(scene: Node3D, beats: Dictionary) -> void:
 	for s in scene.find_children("*", "LandingSea", true, false):
 		_sea = s
-	_island = beats.get(&"island", 36.0)
-	_approach = beats.get(&"approach", 51.0)
+	_late = beats.get(&"island", LandingSea.ISLAND) - LandingSea.ISLAND
+	_approach = beats.get(&"approach", 49.5 + _late) - _late
 	var land: Node3D = MODEL.instantiate()
 	add_child(land)
 	land.rotation_degrees.y = -90.0
@@ -68,41 +74,114 @@ func build(scene: Node3D, beats: Dictionary) -> void:
 	_light_up(land)
 	_make_windows()
 	_make_beam(land)
+	_make_surf()
+	for post in POSTS:
+		_make_post(post)
 
-## One long back of rock behind the landing, a kilometre from end to end, smoother than a hill ought to be and scored from top
-## to foot at almost even distances.
+## The mountain behind the landing: one summit off the middle, a long shoulder to the left of it, and to the right it falls away so
+## that the lighthouse stands against the sky. Worn into ledges, each about as high as the last.
 static func _back() -> ArrayMesh:
-	const ACROSS := 250
-	const UP := 56
-	var noise := FastNoiseLite.new()
-	noise.seed = 7
-	noise.frequency = 0.011
-	noise.fractal_octaves = 4
-	var tool := SurfaceTool.new()
-	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	const ACROSS := 170
+	const DEEP := 92
+	var broad := FastNoiseLite.new()
+	broad.seed = 7
+	broad.frequency = 0.011
+	broad.fractal_octaves = 3
+	var sharp := FastNoiseLite.new()
+	sharp.seed = 21
+	sharp.frequency = 0.021
+	sharp.fractal_type = FastNoiseLite.FRACTAL_RIDGED
+	sharp.fractal_octaves = 4
+	var points := PackedVector3Array()
+	points.resize((ACROSS + 1) * (DEEP + 1))
 	for i in ACROSS + 1:
-		var x := lerpf(-820.0, 560.0, float(i) / ACROSS)
-		# Falls away behind the lighthouse, so that its edge comes into the glass there and leaves it over the landing
-		var arch := (1.0 - 0.82 * smoothstep(-60.0, 330.0, x)) * lerpf(1.0, 0.45, smoothstep(-120.0, -700.0, x)) * (1.0 - smoothstep(430.0, 560.0, x))
-		var score := pow(0.5 + 0.5 * cos((x + 14.0 * noise.get_noise_1d(x * 0.7)) * TAU / 74.0), 3.0)
-		for j in UP + 1:
-			var s := float(j) / UP
-			# Steep at the foot, over into a slope, then a long round back
-			var rise := 1.0 - pow(1.0 - s, 2.3)
-			var y := -14.0 + 300.0 * arch * rise
-			var z := -96.0 - 60.0 * (1.0 - arch) - 330.0 * pow(s, 1.55)
-			var rough := noise.get_noise_3d(x, y * 1.6, z)
-			z -= (score * 26.0 * (1.0 - s * 0.55) + rough * 30.0) * (0.35 + 0.65 * arch)
-			y += rough * 9.0 * s
-			tool.set_uv(Vector2(x, y) * 0.01)
-			tool.add_vertex(Vector3(x, y, z))
-	for i in ACROSS:
-		for j in UP:
-			var a := i * (UP + 1) + j
-			for k: int in [a, a + 1, a + UP + 1, a + 1, a + UP + 2, a + UP + 1]:
-				tool.add_index(k)
-	tool.generate_normals()
-	return tool.commit()
+		var x := lerpf(-172.0, 150.0, float(i) / ACROSS)
+		var peak := 78.0 * exp(-pow((x + 22.0) / (66.0 if x > -22.0 else 74.0), 2.0)) + 34.0 * exp(-pow((x + 98.0) / 40.0, 2.0)) + 18.0
+		peak *= smoothstep(150.0, 96.0, x) * smoothstep(-172.0, -128.0, x)
+		var spine := -128.0 + 22.0 * broad.get_noise_1d(x * 1.4)
+		for j in DEEP + 1:
+			# Closer together on the side that is seen
+			var z := lerpf(-34.0, -270.0, pow(float(j) / DEEP, 1.35))
+			var off := (z - spine) / 88.0 if z > spine else (spine - z) / 130.0
+			var y := peak * pow(maxf(1.0 - off * off * 0.98, 0.0), 1.25)
+			var crag := sharp.get_noise_2d(x * 0.62, z * 0.40)
+			y += (crag * 0.5 + 0.12) * 27.0 * smoothstep(4.0, 70.0, y) + broad.get_noise_2d(x * 2.3, z * 2.3) * 11.0 * smoothstep(0.0, 30.0, y)
+			var step := y / 10.5 + broad.get_noise_2d(x, z) * 0.8
+			y += (smoothstep(0.35, 0.95, step - floorf(step)) - (step - floorf(step))) * 10.5 * 0.62
+			points[i * (DEEP + 1) + j] = Vector3(x, y - 9.0, z)
+	var normals := PackedVector3Array()
+	normals.resize(points.size())
+	var index := PackedInt32Array()
+	for i in ACROSS + 1:
+		for j in DEEP + 1:
+			var along := points[mini(i + 1, ACROSS) * (DEEP + 1) + j] - points[maxi(i - 1, 0) * (DEEP + 1) + j]
+			var back := points[i * (DEEP + 1) + mini(j + 1, DEEP)] - points[i * (DEEP + 1) + maxi(j - 1, 0)]
+			normals[i * (DEEP + 1) + j] = along.cross(back).normalized() * -1.0 if along.cross(back).y < 0.0 else along.cross(back).normalized()
+			if i < ACROSS and j < DEEP:
+				var a := i * (DEEP + 1) + j
+				index.append_array([a, a + 1, a + DEEP + 1, a + 1, a + DEEP + 2, a + DEEP + 1])
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = points
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_INDEX] = index
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
+
+func _make_surf() -> void:
+	_surf.mesh = LandingStorm._crowd(768)
+	var m := StormAir.material(HERE + "island_surf.gdshader")
+	m.set_shader_parameter(&"sheets", load(HERE + "spray.webp"))
+	m.set_shader_parameter(&"shore", LandingSea._table([LandingSea.SHORE], 200.0))
+	_surf.material_override = m
+	_surf.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_surf)
+
+## A post on the edge of the deck with an arm and a shaded lamp: the model has none out here.
+func _make_post(at: Vector3) -> void:
+	var tar := StandardMaterial3D.new()
+	tar.albedo_color = Color(0.050, 0.042, 0.036)
+	tar.roughness = 0.42
+	var iron := StandardMaterial3D.new()
+	iron.albedo_color = Color(0.030, 0.034, 0.036)
+	iron.metallic = 0.6
+	iron.roughness = 0.38
+	var post := Node3D.new()
+	add_child(post)
+	_posts.append(post)
+	post.position = Vector3(at.x, DECK, at.y)
+	var put := func(mesh: Mesh, m: Material, where: Vector3, turn := Vector3.ZERO) -> void:
+		var part := MeshInstance3D.new()
+		part.mesh = mesh
+		part.material_override = m
+		part.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		post.add_child(part)
+		part.position = where
+		part.rotation = turn
+	var pole := CylinderMesh.new()
+	pole.top_radius = 0.085
+	pole.bottom_radius = 0.12
+	pole.height = 5.3
+	pole.radial_segments = 10
+	pole.rings = 1
+	var side := -at.z * 0.62
+	put.call(pole, tar, Vector3(side, 2.35, 0))
+	var arm := CylinderMesh.new()
+	arm.top_radius = 0.026
+	arm.bottom_radius = 0.026
+	arm.height = 0.78
+	arm.radial_segments = 8
+	put.call(arm, iron, Vector3(side * 0.42, 4.78, 0), Vector3(0, 0, PI / 2))
+	put.call(arm, iron, Vector3(side * 0.62, 4.58, 0), Vector3(0, 0, -at.z * 0.95))
+	var hood := CylinderMesh.new()
+	hood.top_radius = 0.05
+	hood.bottom_radius = 0.235
+	hood.height = 0.15
+	hood.radial_segments = 16
+	hood.cap_bottom = false
+	put.call(hood, iron, Vector3(0, 4.68, 0))
 
 func _rock(shader := "island") -> ShaderMaterial:
 	var m := StormAir.material(HERE + shader + ".gdshader")
@@ -130,12 +209,12 @@ func _light_up(land: Node3D) -> void:
 	var place := func(name_: String) -> Vector3:
 		return to_local((land.find_child(name_, true, false) as Node3D).global_position)
 	# The one that can be seen from far off stands on the end of the jetty; the others come out of the rain behind it
-	_lamp(Vector3(-13.4, 7.6, 109.4), amber, 0.20, 1.5, 17.0, 9.0)
-	_lamp(place.call("lamp_jetty"), amber, 0.18, 1.1, _approach - 4.5, 2.5)
-	_lamp(Vector3(-13.4, 7.4, 98.5), amber, 0.18, 1.0, _approach - 3.0, 2.0)
+	_lamp(Vector3(-13.4, 7.6, 109.4), amber, 0.075, 1.5, 27.0, 6.0)
+	_lamp(place.call("lamp_jetty"), amber, 0.075, 1.1, _approach - 6.0, 2.5)
+	_lamp(Vector3(-13.4, 7.6, 98.5), amber, 0.075, 1.0, _approach - 5.0, 2.0)
 	_lamp(place.call("lamp_yard_1"), Color("ffc983"), 0.22, 1.7, _island + 0.08, 0.15)
 	_lamp(place.call("lamp_yard_2"), Color("ffc983"), 0.22, 1.7, _island + 0.08, 0.15)
-	_lamp(place.call("lamp_mast"), Color("ff3a22"), 0.20, 0.7, _approach - 5.0, 3.0)
+	_lamp(place.call("lamp_mast"), Color("ff3a22"), 0.20, 0.7, _approach - 6.0, 3.0)
 	_lit = OmniLight3D.new()
 	_lit.light_color = amber
 	_lit.light_energy = 4.0
@@ -226,12 +305,14 @@ func _make_beam(land: Node3D) -> void:
 func beam_yaw(t: float) -> float:
 	return FIRST - t * TURN
 
-func at(t: float, eye: Vector3) -> void:
+func at(on_the_clock: float, eye: Vector3) -> void:
+	var t := on_the_clock - _late
+	_frames += 1
 	var by := SHOWN if t < _approach else 0.0
-	var far := t < _approach
-	var size := SHOWN_SIZE if far else 1.0
-	transform = Transform3D(Basis(Vector3.UP, by).scaled(Vector3.ONE * size), SHOWN_AT if far else Vector3.ZERO)
-	_hill.transform = transform.affine_inverse()
+	transform = Transform3D(Basis(Vector3.UP, by), SHOWN_AT if t < _approach else Vector3.ZERO)
+	_hill.transform = Transform3D(Basis(Vector3.UP, -by), Vector3.ZERO)
+	StormAir.tell(&"shore_from", Vector2(position.x, position.z))
+	StormAir.tell(&"shore_turn", by)
 	var from := _beacon.global_position
 	var here := (get_parent() as Node3D).global_transform * eye
 	var flat := Vector3.FORWARD.rotated(Vector3.UP, beam_yaw(t))
@@ -246,37 +327,34 @@ func at(t: float, eye: Vector3) -> void:
 	_spot.global_position = from
 	_spot.look_at(from + (Vector3(flat.x, 0, flat.z) * signf(flat.dot(to)) * Vector2(to.x, to.z).length() + Vector3(0, to.y, 0)))
 	_spot.light_energy = 9.0 * maxf(looks, 0.0001)
-	_spot.visible = looks > 0.0 or t < 0.3
+	_spot.visible = looks > 0.0 or _frames < 12
 	var glow := []
 	for l in _lamps:
 		var up := smoothstep(l[3], l[3] + l[4], t)
 		(l[1] as ShaderMaterial).set_shader_parameter(&"power", l[2] * up)
-		(l[0] as Node3D).visible = up > 0.0 or t < 0.3
+		(l[0] as Node3D).visible = up > 0.0 or _frames < 12
 		# The yard's and the mast's are too far back to lie on the water
 		if up > 0.0 and (l[0] as Node3D).position.z > 80.0 or l[3] < 0.0:
 			glow.append([transform * (l[0] as Node3D).position, 150.0, l[5] * up * l[2] * (0.25 + 5.0 * looks if l[3] < 0.0 else 1.0)])
 	if _sea:
 		_sea.reflect(glow)
-		_sea.turn_shore(by, position, size)
 	var window := smoothstep(_island, _island + 0.2, t) * 0.7 + smoothstep(_approach, _approach + 3.0, t) * 0.2 
 	for m in _paint:
 		m.set_shader_parameter(&"windows", window)
-	_end.light_energy = 5.0 * (1.0 - 0.9 * smoothstep(_approach - 0.4, _approach, t) * (1.0 - smoothstep(_approach, _approach + 0.7, t)))
 	# Far off, wet planks and posts have to stand out from the rock behind them
-	_jetty.set_shader_parameter(&"pale", 1.0 if far else 0.0)
-	_end.visible = t > _island or t < 0.3
+	_jetty.set_shader_parameter(&"pale", 1.0 if t < _approach else 0.0)
+	_end.visible = t > _island or _frames < 12
 	var whole := smoothstep(_island + 0.8, _island + 1.1, t)
 	for m in _beams:
 		m.set_shader_parameter(&"whole", whole)
-	# One lamp is to be found again behind the water on the glass
-	var far_one := (transform * Vector3(-13.4, 7.6, 109.4) - eye).normalized()
-	var near_one := (Vector3(-13.2, 7.6, 86.9) - eye).normalized()
-	StormAir.tell(&"guide", (get_parent() as Node3D).global_basis * far_one.slerp(near_one, smoothstep(_approach - 0.3, _approach + 0.3, t)))
-	_lit.visible = t > _approach - 1.0 or t < 0.3
+	_lit.visible = t > _approach - 1.0 or _frames < 12
 	for yard in _yards:
 		yard.visible = _lit.visible
 	# Before the flash there is nothing there at all but one lamp and a beam. The first moments are for the shaders.
 	var known := 1.0 if t >= _island else 0.0
 	StormAir.tell(&"known", known)
+	_surf.visible = known > 0.0 or _frames < 12
+	for post in _posts:
+		post.visible = known > 0.0 or _frames < 12
 	for part in _land:
-		part.visible = known > 0.0 or t < 0.3
+		part.visible = known > 0.0 or _frames < 12

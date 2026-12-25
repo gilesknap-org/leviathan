@@ -10,9 +10,10 @@ const PACE := 4.65
 ## The blades lean this far from upright in the model.
 const REST := 0.595
 const BLADE := 1.32
-## The sheet of sea that hides the way to the jetty: so long before `approach` it is on the glass, and it blinds for so long.
-const BLIND := 0.45
-const BLINDS := 0.68
+## The sea that comes over her at the end of the first shot from outside is still on the glass when we look out through it, and for so
+## long it hides everything.
+const FIRST_SEA := -0.62
+const BLINDS := 0.42
 
 var environment: Environment
 
@@ -35,36 +36,45 @@ var _seas: Array[Array] = []
 var _throws: Array[Vector4] = [Vector4(-99, 0, 0, 0), Vector4(-99, 0, 0, 1), Vector4(-99, 0, 0, 2), Vector4(-99, 0, 0, 3)]
 var _turn := 0
 var _lip: ShaderMaterial
+var _drift: MeshInstance3D
 ## When a lip of green water comes in over the port rail, and how hard.
 const LIPS: Array[Vector2] = [Vector2(0.55, 1.0), Vector2(13.55, 0.85), Vector2(30.9, 0.6)]
 var _slop := 0.0
+## Her lamps, for the water about her: [place in the boat, reach, colour].
+var _own: Array[Array] = []
 var _moons: Array[DirectionalLight3D] = []
-var _time := -1.0
+var _time := -1000.0
+## What the scene's clock is ahead of the sea's (see LandingSea), and frames since we were made: the first ones draw everything once.
+var _late := 0.0
+var _frames := 0
 var _was := Vector3.INF
 var _sea: LandingSea
-var _island := 36.0
-var _approach := 51.0
+var _island := LandingSea.ISLAND
+var _approach := 49.5
 
 func build(scene: Node3D, boat: Node3D, beats: Dictionary) -> void:
 	_boat = boat
 	for s in scene.find_children("*", "LandingSea", true, false):
 		_sea = s
-	_island = beats.get(&"island", 36.0)
-	_approach = beats.get(&"approach", 51.0)
+	_late = beats.get(&"island", LandingSea.ISLAND) - LandingSea.ISLAND
+	_approach = beats.get(&"approach", 49.5 + _late) - _late
 	var island := _island
-	var cable: float = beats.get(&"cable", 56.5)
+	var cable: float = beats.get(&"cable", 56.5 + _late) - _late
+	# One of them shows the island, and there is no other near it
 	_strokes = [[0.9, 0.34, -34.0, 0.16, 0.7, 2.6, -8.0], [8.9, 0.20, 62.0, 0.12, 0.6, 4.2, -14.0], [15.4, 0.30, -58.0, 0.15, 0.7, 3.4, -11.0],
-		[24.6, 0.16, 48.0, 0.10, 0.6, 5.0, -16.0], [island, 0.85, 13.0, 0.40, 1.3, 1.5, -3.0], [island + 0.85, 0.62, 16.0, 0.34, 2.2, 1.9, -5.0], [47.2, 0.26, -70.0, 0.15, 0.7, 3.0, -10.0],
+		[island, 1.0, 14.0, 0.36, 3.0, 1.9, -3.0], [47.2, 0.22, -70.0, 0.15, 0.7, 3.0, -10.0],
 		[cable + 0.55, 0.62, 40.0, 0.30, 0.8, 0.7, 0.0], [cable + 2.1, 0.45, -30.0, 0.25, 0.7, 0.6, 0.0]]
-	_seas = [[1.15, 1.0, -0.3], [13.6, 0.55, 0.5], [27.2, 0.45, -0.6], [31.0, 0.5, 0.4], [_approach - BLIND - 0.42, 1.0, 0.0], [cable + 1.3, 0.8, 0.7]]
+	_seas = [[-4.3, 0.95, 0.0], [FIRST_SEA, 1.0, 0.7], [1.15, 0.9, -0.3], [13.6, 0.55, 0.5], [24.1, 0.9, 0.4], [26.3, 0.5, 0.2], [31.0, 0.5, 0.4], [cable + 1.3, 0.8, 0.7]]
 	_make_air()
 	_make_sky()
 	_make_rain()
 	boat.add_child(_on_boat)
 	_make_water()
 	_make_lip()
+	_make_drift()
 	_make_glass()
 	_make_lamps()
+	outside(false)
 	_soak()
 	_no_moon()
 	if scene is Staging:
@@ -130,7 +140,7 @@ static func _crowd(count: int) -> ArrayMesh:
 
 func _make_rain() -> void:
 	var share: float = Quality.get_value("particles")
-	for layer: Array in [[7000, Vector3(20, 14, 20), 0.0034, 0.028, 1.0], [6500, Vector3(80, 34, 80), 0.010, 0.050, 0.55]]:
+	for layer: Array in [[7000, Vector3(20, 14, 20), 0.0034, 0.028, 1.0], [6500, Vector3(80, 34, 80), 0.010, 0.050, 0.55], [6000, Vector3(190, 70, 190), 0.020, 0.060, 0.42]]:
 		var m := StormAir.material(HERE + "storm_rain.gdshader")
 		m.set_shader_parameter(&"box", layer[1])
 		m.set_shader_parameter(&"thin", layer[2])
@@ -148,7 +158,7 @@ func _make_water() -> void:
 	_spray = StormAir.material(HERE + "storm_spray.gdshader")
 	_spray.set_shader_parameter(&"sheets", load(HERE + "spray.webp"))
 	var crowd := MeshInstance3D.new()
-	var mesh := _crowd(4400)
+	var mesh := _crowd(6400)
 	# Its corners run 0 to 1 both ways
 	var arrays := mesh.surface_get_arrays(0)
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
@@ -182,6 +192,18 @@ func _make_water() -> void:
 	wash.material_override = _wash
 	_quiet(wash)
 	_on_boat.add_child(wash)
+
+## What the wind tears off the crests.
+func _make_drift() -> void:
+	var m := StormAir.material(HERE + "storm_drift.gdshader")
+	m.set_shader_parameter(&"noise", load(NOISE))
+	_drift = MeshInstance3D.new()
+	_drift.mesh = _crowd(int(2600 * float(Quality.get_value("particles"))))
+	_drift.material_override = m
+	_quiet(_drift)
+	add_child(_drift)
+	if _sea:
+		_sea.share_swell(m)
 
 func _make_lip() -> void:
 	_lip = StormAir.material(HERE + "storm_lip.gdshader")
@@ -282,6 +304,14 @@ func _make_lamps() -> void:
 		var at := _boat.find_child(spec[0], true, false) as Node3D
 		if at:
 			_bulb(at, Color(spec[1]), 0.045, 5.0)
+	for spec: Array in [["lamp_port", 3.0, Color(0.9, 0.05, 0.02)], ["lamp_starboard", 3.0, Color(0.05, 0.75, 0.25)], ["lamp_stern", 4.0, Color(0.9, 0.78, 0.55)],
+			["lamp_deck_port", 3.0, Color(0.9, 0.68, 0.40)], ["lamp_deck_starboard", 3.0, Color(0.9, 0.68, 0.40)]]:
+		var place := _boat.find_child(spec[0], true, false) as Node3D
+		if place:
+			_own.append([(_boat.global_transform.affine_inverse() * place.global_transform).origin, spec[1], spec[2]])
+	# and the light that falls out of the wheelhouse on either side
+	for side: float in [-1.7, 1.7]:
+		_own.append([Vector3(side, 3.0, -1.8), 2.6, Color(0.55, 0.31, 0.12)])
 	# Two lamps under the roof's edge, on the foredeck and the rain in front of it
 	var fore := SpotLight3D.new()
 	fore.light_color = Color("ffdfae")
@@ -314,21 +344,29 @@ func _make_lamps() -> void:
 
 # ---- what happens ------------------------------------------------------
 
+## At every cut between the seat and the cameras outside.
+func outside(on: bool) -> void:
+	_glass.set_shader_parameter(&"outside", 1.0 if on else 0.0)
+	# Far rain is only worth its cost where there is a whole sky of it
+	_drops[2].visible = on
+
 ## False when the sea is left behind.
 func indoors(on: bool) -> void:
 	if not on:
 		_moon_back()
 
-## The light that goes across the island's face: with the second stroke, and it lingers in the cloud while Tully speaks.
+## The light that goes across the island's face with the stroke that shows it, and dies away in the cloud.
 func rake(t: float) -> float:
-	var age := t - _island - 0.85
+	var age := t - _late - _island
 	if age < 0.0:
 		return 0.0
-	var linger := 0.40 + 0.10 * sin(age * 5.1) * sin(age * 2.3 + 1.0)
-	return minf(age / 0.05, 1.0) * lerpf(1.0, linger, smoothstep(0.35, 1.2, age)) * (1.0 - smoothstep(3.6, 5.2, age))
+	return minf(age / 0.06, 1.0) * lerpf(1.0, 0.34, smoothstep(0.5, 1.6, age)) * (1.0 - smoothstep(1.6, 3.4, age))
 
 ## How bright the lightning is at a moment, 0 to 1.
 func flash(t: float) -> float:
+	return _flash(t - _late)
+
+func _flash(t: float) -> float:
 	var sum := 0.0
 	for s in _strokes:
 		sum = maxf(sum, _stroke(s, t))
@@ -348,15 +386,17 @@ func throw(t: float, hard: float, side := 0.0) -> void:
 	_turn = 5 - _turn if _turn > 1 else 2
 	_throws[_turn] = Vector4(t, hard, side, float(_turn) + floorf(t * 3.0))
 
-func at(t: float, boat: Transform3D) -> void:
+func at(on_the_clock: float, boat: Transform3D) -> void:
+	var t := on_the_clock - _late
 	var step := t - _time
+	_frames += 1
 	# The level may still be fading in its own light
 	for light in _moons:
 		light.visible = false
 	var world := global_transform * boat
 	_sky.position = boat.origin
 	# Lightning
-	var bright := flash(t)
+	var bright := _flash(t)
 	var from := Vector3(0, 0.3, -1)
 	var best := -1.0
 	for s in _strokes:
@@ -365,14 +405,14 @@ func at(t: float, boat: Transform3D) -> void:
 			best = now
 			from = Vector3(sin(deg_to_rad(s[2])), s[3], -cos(deg_to_rad(s[2]))).normalized()
 		var clap: float = s[0] + s[5]
-		if _time >= 0.0 and _time < clap and t >= clap and step < 1.0:
+		if _time < clap and t >= clap and step < 1.0:
 			Sfx.play(&"thunder", null, s[6])
 	StormAir.tell(&"flash", bright)
 	StormAir.tell(&"flash_dir", from)
-	StormAir.tell(&"rake", rake(t))
+	StormAir.tell(&"rake", rake(on_the_clock))
 	# The rain draws aside for the island and shuts again
 	StormAir.tell(&"rain_far", lerpf(0.0044, 0.0010, smoothstep(_island - 0.8, _island, t) * (1.0 - smoothstep(_island + 4.6, _island + 7.0, t)) + 0.35 * smoothstep(_island + 7.0, _island + 11.0, t)))
-	_bolt.visible = bright > 0.004 or t < 0.3
+	_bolt.visible = bright > 0.004 or _frames < 12
 	_bolt.light_energy = maxf(bright, 0.0001) * 1.5
 	_bolt.global_basis = Basis.looking_at(-(from + Vector3(0, 0.35, 0)).normalized())
 	# Seas
@@ -388,8 +428,8 @@ func at(t: float, boat: Transform3D) -> void:
 			lip = l
 	_lip.set_shader_parameter(&"lip", lip)
 	_lip.set_shader_parameter(&"from_boat", world)
-	if _sea and _sea.slam(t) > 0.45 and t - _throws[_turn].x > 2.2 and not _clear_at(t):
-		throw(t, _sea.slam(t) * 0.8, sin(t * 7.0) * 0.6)
+	if _sea and _sea.slam(on_the_clock) > 0.45 and t - _throws[_turn].x > 2.2 and not _clear_at(t):
+		throw(t, _sea.slam(on_the_clock) * 0.8, sin(t * 7.0) * 0.6)
 	_spray.set_shader_parameter(&"throws", _throws)
 	_spray.set_shader_parameter(&"from_boat", world)
 	_wash.set_shader_parameter(&"throws", _throws)
@@ -401,7 +441,7 @@ func at(t: float, boat: Transform3D) -> void:
 				runs = maxf(runs, w.y * smoothstep(0.25, 0.6, t - w.x) * exp(-(t - w.x - 0.6) * 0.55))
 		runs = maxf(runs, lip.y * smoothstep(0.35, 0.8, t - lip.x) * exp(-maxf(t - lip.x - 0.8, 0.0) * 0.5))
 		if _sea:
-			_slop = maxf(_slop * exp(-clampf(step, 0.0, 5.0) * 0.8), minf(_sea.slam(t), 1.0) * 0.8)
+			_slop = maxf(_slop * exp(-clampf(step, 0.0, 5.0) * 0.8), minf(_sea.slam(on_the_clock), 1.0) * 0.8)
 			runs = maxf(runs, _slop)
 		_hull.set_shader_parameter(&"slosh", clampf(runs, 0.0, 1.0))
 	# What reaches the glass, a moment after
@@ -414,12 +454,17 @@ func at(t: float, boat: Transform3D) -> void:
 			struck = lands
 	_glass.set_shader_parameter(&"drench", clampf(soaked * 1.25 - 0.25, 0.0, 1.0))
 	_glass.set_shader_parameter(&"drench_at", struck)
-	_glass.set_shader_parameter(&"hold", BLINDS if absf(struck - _approach + BLIND) < 0.1 else 0.10)
+	_glass.set_shader_parameter(&"hold", BLINDS if absf(struck - FIRST_SEA - 0.42) < 0.01 else 0.10)
 	# Wipers
 	var lean := -REACH * cos(t * PACE)
 	for arm in _wipers:
 		(arm[0] as Node3D).basis = (arm[1] as Basis) * Basis(Vector3.BACK, REST - lean) * Basis.from_scale(Vector3(1, BLADE, 1))
 	# Lamps
+	if _sea:
+		var own := []
+		for l in _own:
+			own.append([world * (l[0] as Vector3), l[1], l[2]])
+		_sea.own_lamps(own)
 	StormAir.tell(&"search_from", world * _search.position)
 	StormAir.tell(&"search_dir", -(world.basis * _search.basis).z.normalized())
 	StormAir.tell(&"search_on", 1.0)
@@ -433,4 +478,4 @@ func at(t: float, boat: Transform3D) -> void:
 
 ## Nothing comes over while the island is to be seen.
 func _clear_at(t: float) -> bool:
-	return t > _island - 2.4 and t < _island + 6.0 or t > _approach - 6.5 and t < _approach + 2.0
+	return t > _island - 2.4 and t < _island + 6.0 or t > _approach - 1.0 and t < _approach + 3.6

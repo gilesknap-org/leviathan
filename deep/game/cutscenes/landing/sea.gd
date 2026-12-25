@@ -4,12 +4,18 @@ class_name LandingSea extends Node3D
 
 const HERE := "res://cutscenes/landing/"
 const G := 9.81
+## The sea, the weather and the island keep a clock of their own, on which the lightning shows the island at this time. Whoever
+## calls them does so on the scene's clock: the beat `island` says how far apart the two are.
+const ISLAND := 37.4
 ## metres trough to crest, metres long, degrees off +Z, radians. The phases are chosen for the scene: on her course the Nellie
-## climbs at the start and goes over at 1.6 s; from 36 to 41, while the island is seen, and again from 45 to 51 she lies nearly
+## goes over a great one at 1.6 s; from 36 to 41, while the island is seen, and again from 45 to 51 she lies nearly
 ## level, and no crest comes before the jetty. The lee is long, so that the great swell belongs to the open sea.
 const SWELL: Array[Vector4] = [
 	Vector4(6.3, 118.0, 6.0, 5.28), Vector4(2.8, 92.0, -15.0, 3.85), Vector4(1.3, 58.0, 24.0, 3.12), Vector4(0.70, 36.0, -31.0, 5.52),
-	Vector4(0.42, 22.0, 38.0, 0.94), Vector4(0.30, 15.0, -9.0, 4.08), Vector4(0.16, 10.0, 58.0, 1.90)]
+	Vector4(0.42, 22.0, 38.0, 0.94), Vector4(0.30, 15.0, -9.0, 4.08), Vector4(0.16, 10.0, 58.0, 1.90),
+	# A shorter, steeper sea from ahead, only while she is seen from outside: she climbs, and her bow comes down at -4.2 and at 24.3
+	Vector4(2.37, 54.4, -4.54, 2.47), Vector4(1.08, 29.4, 10.94, 3.65)]
+const LONG := 7
 # These four are also in sea_waves.gdshaderinc
 const PEAK := 1.5
 const MEAN := 0.3674
@@ -41,23 +47,20 @@ var _was := Vector3.INF
 var _was_at := 0.0
 var _deep := 0.0
 var _slam := 0.0
+var _plunge := 0.0
 
-func build(_scene: Node3D, _beats: Dictionary) -> void:
+## What the scene's clock is ahead of ours.
+var late := 0.0
+
+func build(_scene: Node3D, beats: Dictionary) -> void:
+	late = beats.get(&"island", ISLAND) - ISLAND
 	_water = StormAir.material(HERE + "sea.gdshader")
 	_water.set_shader_parameter(&"chop", load(HERE + "sea_chop.webp"))
 	_water.set_shader_parameter(&"ripple", load(HERE + "sea_ripple.webp"))
 	_water.set_shader_parameter(&"foam_map", load(HERE + "sea_foam.webp"))
 	_water.set_shader_parameter(&"hull", _table(HULL, 3.0))
 	_water.set_shader_parameter(&"shore", _table([SHORE], 200.0))
-	var waves: Array[Vector4] = []
-	var phases := PackedFloat32Array()
-	for w in SWELL:
-		waves.append(Vector4(w.x, TAU / w.y, sin(deg_to_rad(w.z)), cos(deg_to_rad(w.z))))
-		phases.append(w.w)
-	_water.set_shader_parameter(&"swell", waves)
-	_water.set_shader_parameter(&"phase", phases)
-	_water.set_shader_parameter(&"lee", LEE)
-	_water.set_shader_parameter(&"calm", CALM)
+	share_swell(_water)
 	StormAir.tell(&"origin", global_position)
 	_sheet.mesh = _disc()
 	_sheet.material_override = _water
@@ -65,6 +68,18 @@ func build(_scene: Node3D, _beats: Dictionary) -> void:
 	_sheet.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	_sheet.extra_cull_margin = 12.0
 	add_child(_sheet)
+
+## For any material that has sea_waves.gdshaderinc in it.
+func share_swell(to: ShaderMaterial) -> void:
+	var waves: Array[Vector4] = []
+	var phases := PackedFloat32Array()
+	for w in SWELL:
+		waves.append(Vector4(w.x, TAU / w.y, sin(deg_to_rad(w.z)), cos(deg_to_rad(w.z))))
+		phases.append(w.w)
+	to.set_shader_parameter(&"swell", waves)
+	to.set_shader_parameter(&"phase", phases)
+	to.set_shader_parameter(&"lee", LEE)
+	to.set_shader_parameter(&"calm", CALM)
 
 func _exit_tree() -> void:
 	StormAir.forget()
@@ -83,7 +98,7 @@ static func _disc() -> ArrayMesh:
 	var r := 0.5
 	while r < 3800.0:
 		radii.append(r)
-		r += maxf(0.42, r * 0.021)
+		r += maxf(0.20 if r < 10.0 else 0.42, r * 0.021)
 	var points := PackedVector3Array()
 	points.resize(radii.size() * SPOKES)
 	var index := PackedInt32Array()
@@ -104,23 +119,29 @@ static func _disc() -> ArrayMesh:
 
 # ---- the waves ---------------------------------------------------------
 
+## How much of the short sea there is, 0 to 1.
+static func fight(t: float) -> float:
+	return maxf(1.0 - smoothstep(0.3, 4.0, t), smoothstep(18.5, 22.5, t) * (1.0 - smoothstep(27.4, 31.5, t)))
+
 ## Height and the slopes along x and z of the water at a place in the scene.
 static func swell(x: float, z: float, t: float) -> Vector3:
 	var sum := Vector3.ZERO
-	for w in SWELL:
+	var short := fight(t)
+	for n in SWELL.size() if short > 0.0 else LONG:
+		var w := SWELL[n]
 		var k := TAU / w.y
 		var way := Vector2(sin(deg_to_rad(w.z)), cos(deg_to_rad(w.z)))
 		var a := (way.x * x + way.y * z) * k - sqrt(G * k) * t + w.w
 		var e := exp(PEAK * (sin(a) - 1.0))
 		var steep := w.x * k * PEAK * cos(a) * e
-		sum += Vector3(w.x * (e - MEAN), way.x * steep, way.y * steep)
+		sum += Vector3(w.x * (e - MEAN), way.x * steep, way.y * steep) * (1.0 if n < LONG else short)
 	return sum * lerpf(CALM, 1.0, smoothstep(LEE.x, LEE.y, Vector2(x, z).length()))
 
 func height(x: float, z: float, t: float) -> float:
-	return swell(x, z, t).x
+	return swell(x, z, t - late).x
 
 func normal(x: float, z: float, t: float) -> Vector3:
-	var s := swell(x, z, t)
+	var s := swell(x, z, t - late)
 	return Vector3(-s.y, 1.0, -s.z).normalized()
 
 ## The boat's seat on this water: heave, pitch and roll from the whole of her hull. `yaw` in radians, 0 is bow to -Z.
@@ -132,7 +153,7 @@ func ride(x: float, z: float, yaw: float, t: float) -> Transform3D:
 	for along: float in [-6.0, -3.0, 0.0, 3.0, 6.0]:
 		for side: float in [-1.7, 1.7]:
 			var p := turn * Vector3(side, 0, along) + Vector3(x, 0, z)
-			var h := swell(p.x, p.z, t).x
+			var h := swell(p.x, p.z, t - late).x
 			lift += h * 0.1
 			pitch += h * along / 180.0
 			roll += h * side / 28.9
@@ -147,7 +168,7 @@ func slam(_t: float) -> float:
 # ---- every frame -------------------------------------------------------
 
 func at(t: float, boat: Transform3D) -> void:
-	StormAir.tell(&"clock", t)
+	StormAir.tell(&"clock", t - late)
 	var there := boat.origin
 	_sheet.position = Vector3(there.x, 0, there.z)
 	StormAir.tell(&"to_boat", (global_transform * boat).affine_inverse())
@@ -158,16 +179,26 @@ func at(t: float, boat: Transform3D) -> void:
 		var flat := Vector2(there.x - _was.x, there.z - _was.z)
 		_way = lerpf(_way, minf(flat.length() / passed, 8.0), 1.0 - exp(-2.0 * passed))
 		_slam = maxf(clampf((deep - _deep) / passed * 0.25 + deep * 1.1 - 0.35, 0.0, 1.0), _slam * exp(-2.4 * passed))
+		_plunge = lerpf(_plunge, clampf(0.35 + deep * 0.55 + (deep - _deep) / passed * 0.16, 0.0, 1.0), 1.0 - exp(-6.0 * passed))
+		if flat.length() > 0.004:
+			_water.set_shader_parameter(&"track", flat.normalized())
+	_water.set_shader_parameter(&"boat_at", Vector2(there.x, there.z))
+	_water.set_shader_parameter(&"plunge", _plunge)
 	_deep = deep
 	_was = there
 	_was_at = t
 	_water.set_shader_parameter(&"way", _way)
 
-## Where the landing is and how far it is turned, radians; the surf goes with it.
-func turn_shore(by: float, from: Vector3, size: float) -> void:
-	_water.set_shader_parameter(&"shore_size", size)
-	_water.set_shader_parameter(&"shore_from", Vector2(from.x, from.z))
-	_water.set_shader_parameter(&"shore_turn", by)
+## The boat's own lamps on the water about her: [place in the world, reach, colour], up to eight.
+func own_lamps(lamps: Array) -> void:
+	var where: Array[Vector4] = []
+	var color := PackedVector3Array()
+	for i in 8:
+		var l: Array = lamps[i] if i < lamps.size() else [Vector3.ZERO, 0.0, Color.BLACK]
+		where.append(Vector4(l[0].x, l[0].y, l[0].z, l[1]))
+		color.append(Vector3(l[2].r, l[2].g, l[2].b))
+	_water.set_shader_parameter(&"own", where)
+	_water.set_shader_parameter(&"own_color", color)
 
 ## The lamps ashore that lie on the water: [place in the scene, reach, colour], up to eight.
 func reflect(lamps: Array) -> void:

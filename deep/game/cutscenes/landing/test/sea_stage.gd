@@ -1,11 +1,46 @@
 extends Node
 
-const BEATS := {outside = 0.0, cabin = 0.0, file = 18.5, island = 36.0, approach = 51.0, cable = 56.5, strike = 59.2, black = 59.5}
+const BEATS := {island = 44.4, approach = 56.5, cable = 63.5, strike = 66.2, black = 66.74}
 
+## On the clock of the second storyboard
 func _course(t: float) -> Vector4:
-	if t >= 51.0:
-		return Vector4(-9.3, 0, 119.0, 0.0)
-	return Vector4(40.0, 0, 430.0 - 4.2 * t, deg_to_rad(-5.0 * smoothstep(20.0, 34.0, t) + 9.0 * smoothstep(43.5, 49.0, t)))
+	if t >= 56.5:
+		var left := clampf((60.0 - t) / 3.5, 0.0, 1.0)
+		return Vector4(-9.3, 0, 119.0 + 8.0 * left * (0.6 + 0.4 * left), 0.0)
+	return Vector4(40.0, 0, 430.0 - 4.2 * (t - 7.0), deg_to_rad(-5.0 * smoothstep(27.0, 41.0, t) + 9.0 * smoothstep(50.5, 56.0, t)))
+
+## The four shots from outside as the board has them: [starts, ends, from, to (level course, or the scene), what it looks at, lens]
+const SHOTS := {A = [0.0, 7.0, Vector3(7, 1.6, -33), Vector3(5.5, 3.0, -0.5), 37.0], B = [30.5, 34.0, Vector3(10, 2.6, 14), Vector3(9, 3.3, 11), 32.0],
+	C = [41.8, 47.0, Vector3(6, 10, 29), Vector3(6, 18, 34), 40.0], D = [56.5, 60.0, Vector3(-15.4, 3.95, 111.0), Vector3(-14.4, 3.95, 111.6), 28.0]}
+
+func _shot(which: String, sea: LandingSea, t: float, c: Vector4, cam: Camera3D) -> void:
+	var s: Array = SHOTS[which]
+	var k := clampf((t - s[0]) / (s[1] - s[0]), 0.0, 1.0)
+	var p := (s[2] as Vector3).lerp(s[3], k)
+	cam.fov = s[4]
+	if which == "D":
+		cam.transform = Transform3D(Basis.IDENTITY, p).looking_at(Vector3(-11.0, 3.6, 124.0))
+		return
+	var at := Vector3(c.x + p.x, p.y, c.z + p.z)
+	if which != "C":
+		var top := -99.0
+		for i in 9:
+			top = maxf(top, sea.height(at.x + (i % 3 - 1) * 1.2, at.z + (i / 3 - 1) * 1.2, t))
+		at.y = maxf(at.y, top + 0.95)
+	var her := Vector3(c.x, 0, c.z)
+	match which:
+		"A": cam.transform = Transform3D(Basis.IDENTITY, at).looking_at((her + Vector3(0.5, 2.6, -4)).lerp(her + Vector3(0.6, 3.0, -1.4), k))
+		"B": cam.transform = Transform3D(Basis.IDENTITY, at).looking_at(her + Vector3(0.5, 3.0, -4))
+		"C": cam.transform = Transform3D(Basis.IDENTITY, at).looking_at(Vector3(14.0, 6.0, 0.0))
+
+func _look(sea: LandingSea, t: float, boat: Node3D, off: Vector3, to: Vector3) -> Transform3D:
+	var from := Vector3(boat.position.x + off.x, 0, boat.position.z + off.z)
+	# Above the highest water within an arm's length, so that no crest closes over the lens
+	var top := -99.0
+	for i in 9:
+		top = maxf(top, sea.height(from.x + (i % 3 - 1) * 1.2, from.z + (i / 3 - 1) * 1.2, t))
+	from.y = top + off.y
+	return Transform3D(Basis.IDENTITY, from).looking_at(boat.position + to)
 
 func film() -> void:
 	var opt := {out = "/tmp", at = "2", view = "seat", fov = "60", bench = "", tier = "2"}
@@ -17,7 +52,7 @@ func film() -> void:
 	Settings.put(&"scale", 1.0)
 	var stage := Node3D.new()
 	root.add_child(stage)
-	stage.position = Vector3(0, 0, 3000)
+	stage.position = Vector3(0, 0, -3000)
 	var boat: Node3D = load("res://models/setpieces/nellie.glb").instantiate()
 	(boat.find_child("searchlight_beam", true, false) as Node3D).hide()
 	stage.add_child(boat)
@@ -56,11 +91,22 @@ func film() -> void:
 	var step := func(t: float) -> void:
 		var c := _course(t)
 		boat.transform = sea.ride(c.x, c.z, c.w, t)
+		storm.outside(opt.view != "seat")
+		if SHOTS.has(opt.view):
+			_shot(opt.view, sea, t, c, cam)
 		match opt.view:
 			"seat": cam.transform = boat.transform * Transform3D(Basis.IDENTITY, Vector3(0.55, 3.05, -1.98))
 			"left": cam.transform = boat.transform * Transform3D(Basis(Vector3.UP, 1.1), Vector3(0.55, 3.05, -1.98))
 			"roof": cam.transform = boat.transform * Transform3D(Basis(Vector3.RIGHT, -0.05), Vector3(0.3, 4.9, -3.0))
 			"out": cam.transform = Transform3D(Basis.IDENTITY, Vector3(c.x + 14, 4.0, c.z + 17)).looking_at(boat.position + Vector3(0, 2.0, -4))
+			# From outside: low along her side, her quarter, behind and above, from the jetty. Low ones ride above the water
+			"low": cam.transform = _look(sea, t, boat, Vector3(-11, 1.3, -9), Vector3(0, 2.0, -1.0))
+			"bow": cam.transform = _look(sea, t, boat, Vector3(9, 1.0, -15), Vector3(0, 2.0, 0))
+			"quarter": cam.transform = _look(sea, t, boat, Vector3(8, 3.0, 13), Vector3(-1.0, 2.4, -4))
+			"over": cam.transform = Transform3D(Basis.IDENTITY, Vector3(c.x + 9, 24.0, c.z + 34)).looking_at(Vector3(c.x - 22, 12, c.z - 70))
+			"high": cam.transform = Transform3D(Basis.IDENTITY, Vector3(c.x + 14, 38.0, c.z + 26)).looking_at(Vector3(-20, 16, 70))
+			"jetty": cam.transform = Transform3D(Basis.IDENTITY, Vector3(-12.4, 5.6, 92)).looking_at(boat.position + Vector3(0, 1.6, 0))
+			"swell": cam.transform = _look(sea, t, boat, Vector3(-26, 1.6, 14), Vector3(0, 3.0, -14))
 			"day": cam.transform = Transform3D(Basis.IDENTITY, Vector3(c.x + 10, 9.0, c.z + 20)).looking_at(boat.position + Vector3(0, 0, -30))
 		sea.at(t, boat.transform)
 		storm.at(t, boat.transform)
@@ -71,7 +117,7 @@ func film() -> void:
 	var n := 0
 	for t: float in times:
 		opt.view = views[n]
-		var from := maxf(t - 2.0, 0.0)
+		var from := maxf(t - 1.6, 0.0)
 		RenderingServer.render_loop_enabled = false
 		while from < t:
 			step.call(from)

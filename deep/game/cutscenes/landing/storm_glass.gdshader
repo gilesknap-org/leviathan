@@ -10,9 +10,9 @@ uniform float hold = 0.10;                  // how long a sheet blinds, seconds
 uniform vec3 pivots[3];                     // of the wipers on the panes ahead, x, y and length of the blade's reach
 uniform float reach = 0.541;                // half the arc, radians
 uniform float pace = 4.65;                  // radians a second
-uniform vec3 guide = vec3(0.0, 0.0, -1.0);  // towards the lamp that goes on shining through the sheet, in world space
 uniform float drench = 0.0;                 // a sheet of water, 0 to 1
 uniform float drench_at = -10.0;            // when it struck
+uniform float outside = 0.0;               // 1: seen from outside, where the wet glass only shines
 uniform vec3 cabin = vec3(0.020, 0.014, 0.008); // light from inside on the drops
 varying vec3 at;
 varying vec3 out_of;
@@ -74,6 +74,19 @@ float pour(vec2 p, float lean) {
 		+ soft(p * vec2(57.0, 15.0) + vec2(1.0, clock * 9.0)) * 0.09;
 }
 void fragment() {
+	if (outside > 0.5) {
+		vec3 n = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz), look = normalize(world - CAMERA_POSITION_WORLD); if (dot(n, look) > 0.0) n = -n;
+		vec2 q = abs(out_of.x) > 0.5 ? vec2(at.z + at.y * 1.3, at.y) : at.xy;       // the wind drags it aft along her sides
+		float down = texture(noise, vec2(q.x * 2.6, q.y * 0.22 + clock * 0.16)).x * 0.6 + texture(noise, vec2(q.x * 6.1, q.y * 0.5 + clock * 0.33)).y * 0.4;
+		vec3 b = beads(q, 0.016, 0.5, 3.0); float streams = smoothstep(0.52, 0.66, down);
+		n = normalize(n + vec3((down - 0.5) * 0.5, b.y * b.z * 0.5, (down - 0.5) * 0.5));
+		float f = 0.04 + 0.96 * pow(1.0 - max(dot(n, -look), 0.0), 5.0);
+		vec3 shine = sky_glow(reflect(look, n)) * f + sky_glow(vec3(0.0, 1.0, 0.0)) * (streams * 0.55 + b.z * step(0.4, -b.y) * 1.6) + BOLT * flash * f * 0.2;
+		// Breath on the inside takes a little of the lamps
+		shine += vec3(1.0, 0.60, 0.28) * 0.010 * (0.5 + down) * step(at.z, -0.3);
+		ALPHA = clamp(f * 0.9 + streams * 0.22 + b.z * 0.25 + 0.07, 0.0, 0.85);
+		ALBEDO = shine / max(ALPHA, 0.05);
+	} else {
 	bool ahead = abs(out_of.z) > 0.5 && at.z < -2.0;
 	vec2 p = ahead ? at.xy : (abs(out_of.x) > 0.5 ? vec2(at.z * sign(at.x), at.y) : at.xy);
 	float since = 1.6, film = 0.0;
@@ -135,18 +148,13 @@ void fragment() {
 	// The panes' frame is dark and must not fill the drops beside it
 	// and against the sky no drop is black: its middle is clear, its upper edge a little dimmer, its lower edge a fine bright line
 	vec3 plain = textureLod(screen, SCREEN_UV, 1.0).rgb;
-	through = mix(through, max(through, max(plain * 0.94, around * 0.30)), w.z);
+	through = mix(through, max(through, max(plain * 0.94, around * (0.30 + 1.1 * left_on))), w.z);     // thrown water is not in the picture of the screen
 	through *= 1.0 - 0.20 * rim * smoothstep(0.1, 0.8, w.y);
 	through += (around * 0.9 + plain * 0.5 + cabin * 0.6) * smoothstep(0.62, 0.95, length(w.xy)) * w.z * smoothstep(0.25, 0.9, -w.y);
 	vec3 above = sky_glow(vec3(0.0, 1.0, 0.0)) * 1.6 + sky_glow(vec3(0.0, 0.1, -1.0)) + vec3(1.0, 0.85, 0.62) * 0.010 + LANTERN * in_beam(world) * 0.12;
 	// The sheet itself: dark and green where it is thick, bright where it turns towards the sky, white where it carries air
 	float glint = smoothstep(0.5, 5.0, -grain.y + abs(grain.x) * 0.25);
 	vec3 sea = above * (vec3(0.13, 0.24, 0.24) * (0.45 + 0.9 * h) + vec3(0.30, 0.38, 0.40) * glint * 0.6 + vec3(0.62, 0.74, 0.74) * froth * 0.75);
-	// The lamp ashore, spread and dragged down by the water in front of it
-	vec3 ray = normalize(world - CAMERA_POSITION_WORLD), l = normalize(guide);
-	vec3 off = ray - l * dot(ray, l); vec2 smear = vec2(dot(off, normalize(cross(l, vec3(0.0, 1.0, 0.0)))), off.y) + grain * vec2(0.010, 0.006);
-	float glow = exp(-dot(smear * vec2(26.0, smear.y > 0.0 ? 20.0 : 8.0), smear * vec2(26.0, smear.y > 0.0 ? 20.0 : 8.0))) * step(0.0, dot(ray, l));
-	sea += vec3(1.0, 0.60, 0.24) * glow * (0.10 + 0.22 * h) * step(0.3, hold);
 	vec3 col = mix(through, sea, blind * (hold > 0.3 ? 0.99 : 0.93));
 	float a = max(max(w.z, film * 0.25), max(max(river_on, full * 0.9) * 0.92, blind));
 	// Bare glass still catches a little of the room
@@ -154,4 +162,5 @@ void fragment() {
 	vec3 haze = above * 0.10 + cabin * f;
 	ALPHA = clamp(a + 0.05, 0.0, 1.0);
 	ALBEDO = mix(haze, col, a / max(a + 0.05, 0.001));
+	}
 }

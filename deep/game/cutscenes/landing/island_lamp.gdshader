@@ -14,7 +14,7 @@ void vertex() {
 	float look = beacon * pow(max(dot(beam_dir, to), 0.0), 900.0) * beam_on;
 	float look2 = beacon * pow(max(-dot(beam_dir, to), 0.0), 900.0) * beam_on;
 	look = max(look, look2);
-	float half_size = max(size * 7.0, px * 9.0) * (1.0 + look * 5.0);
+	float half_size = max(size * 9.0, px * 9.0) * (1.0 + look * 5.0);
 	core = max(size, px * 1.05) / half_size;
 	strength = power * exp(-d * rain_far * 0.62) * (1.0 + look * 5.0) * (0.86 + 0.14 * sin(clock * 9.0 + at.x) * sin(clock * 5.3 + at.z));
 	vec3 side = normalize(cross(vec3(0.0, 1.0, 0.0), to)), up = cross(to, side);
