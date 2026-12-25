@@ -242,6 +242,25 @@ The open edges that are left are lit and seen from the walkway: the two gaps in 
 **Reach.** Inside, the player's camera sees 180 m (`engine_outdoors.gd`), outside 600 m. The furthest sight on foot inside is 144 m (`test/sight.py`). The card sorts lamps by depth in 32 steps of that length, so a shorter one leaves fewer lamps in each.
 For the same reason the head floods reach 40 m instead of 46 and the drill floods 20 instead of 24, and only one lamp of each pair carries the haze: their beams lie in one another.
 
+## How long the start takes
+
+Measured without drawing on a busy nuc2 (nuc1 is about a third quicker), milliseconds. Nearly all of it is one thing: every picture of the models under `models/` is stored without loss (`compress/mode=0`), and
+the processor unpacks each at some 0.1 s for 2048 x 2048 before the level may go on.
+
+| | before | now | now, and the models' pictures compressed for the card |
+|---|---|---|---|
+| the level's own files, entering the tree | 2200 | 2600 | 5200 (the computer was twice as busy) |
+| ending stage: the Nellie and her crew | 7600 | 0 | 0 |
+| grazers in the garden | 1300 | 0 | 0 |
+| player's hands and gear, screen (`level.gd`) | 3200 | 3300 | 500 |
+| Brood Mother, Host, Stalker | 3700 | 4000 | 970 |
+| drill string, heart | 1600 | 1800 | 300 |
+| pickups | 450 | 500 | 110 |
+| all of it | 20100 | 12400 | 7500 |
+
+* `EngineEnding.prepare()` fetches the boat and the crew on another thread (`engine_later.gd`) when the way out begins; `begin()` takes at once whatever is still missing, so the scene can be called from anywhere. The grazers come the same way in the first seconds.
+* What is left is in shared hands, see below.
+
 ## Needs from others
 
 * **Quiet puzzles.** Notes, lengths, shapes and colours come from `puzzles/phrases.json` through `Phrases`, `NoteShape` and `PuzzleSound`; nothing is copied here. The irons speak in the posts' brass voice, she in her own.
@@ -252,6 +271,9 @@ For the same reason the head floods reach 40 m instead of 46 and the drill flood
 * **Pipeline, wall pieces.** `build.py` counts a piece fixed to a wall as floating unless its name is in `HUNG`. `layout.py` adds the names at run time; it would be tidier if `L.set` took `hung=True`.
 * **Skitters.** `enemies/skitter.gd:259` turns one normal into another with `Vector3.slerp`, which complains ("axis must be normalized", hundreds of lines in one fight) when the two nearly agree. Patch: `_normal = _normal.lerp(under.normal, 0.35).normalized()`.
 * **Checkpoints.** `restore_health` is a number, and `True` becomes 1. A check in `build.py` that refuses a truth value there would have caught this in two levels.
+* **Models' pictures, the slow start of every level.** 406 pictures under `models/` have `compress/mode=0`: 1350 MB on disk, 22 MB each on the card at 2048 x 2048, unpacked by the processor at every start. With `compress/mode=2` a model is read five to six times faster,
+  they take over 500 MB less on disk and a quarter or less of the memory on the card. Patch: let `tools/kit/imports.py` also go over `models/people`, `creatures`, `setpieces`, `gear` and the rest, then `run.sh import`. Tried here with `high_quality=false`, for the times only: nobody has looked at faces and normal maps
+  yet, and `high_quality=true` (BC7, twice the size of the smallest) is the safer choice for those. Shaders that read a normal map as three channels need `compress/normal_map=0`.
 * **Pipeline, mended pipe ends.** `rests.py` `blind()` sets the six bolts of a blind flange with `x[:, 0] * cos + x[:, 1] * sin`, but the pipe's axis is the second column of `x`, so four of them stand off the flange, up to a pipe's radius along the pipe. Patch: `x[:, 2] * np.sin(t)`. The one pipe here that got such an end is an exception instead.
 * **Pipeline on nuc2.** `run.sh views` expects `xvfb-run`, which is not installed there.
 
