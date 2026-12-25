@@ -87,6 +87,7 @@ func _on_flag(id: StringName, value: Variant) -> void:
 			_next_job()
 		&"topside_nellie":
 			birds.startle(3.0)
+			Story.direct(&"dt_afloat")
 		&"topside_rope":
 			_give_job()
 
@@ -130,6 +131,7 @@ func _turn_to_the_sun() -> void:
 	var t := create_tween().set_trans(Tween.TRANS_SINE)
 	t.tween_property(light, "turned", 1.0, 15.0)
 	t.parallel().tween_method(func(v: float) -> void: Fx.shake(0.10 * sin(v * PI)), 0.0, 1.0, 14.0)
+	get_tree().create_timer(7.0, false).timeout.connect(Story.direct.bind(&"dt_turn"))
 	await t.finished
 	_next_job()
 	_play_morning()
