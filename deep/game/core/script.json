@@ -24,6 +24,10 @@
   "dt_camp": {"who": "tully", "text": "Smoke down the beach. I detect toast."},
   "dt_blowhole": {"who": "tully", "text": "The blowhole. Wait for her to breathe in."},
   "dt_turn": {"who": "tully", "text": "The sun is not moving. We are."},
+  "dt_wreck_1": {"who": "marlow", "do": "[wry] I owe that chart an apology.", "text": "I owe that chart an apology."},
+  "dt_wreck_2": {"who": "tully", "text": "She took the jetty three metres with her."},
+  "dt_wreck_3": {"who": "marlow", "do": "[quiet] And the wave?", "text": "And the wave?"},
+  "dt_wreck_4": {"who": "tully", "text": "I believe she turned over in her sleep."},
   "dt_afloat": {"who": "tully", "text": "She floats. I withdraw several remarks."},
   "dg_ride": {"who": "tully", "text": "I believe it wants you to sit on it."}
  },
@@ -43,7 +47,7 @@
    {"id": "land_12", "who": "tully", "wait": 0.5, "text": "It is three metres wrong."},
    {"id": "land_13", "who": "marlow", "wait": 1.0, "text": "Take us in. Half an hour, in and out."},
    {"id": "land_14", "who": "tully", "wait": 0.5, "text": "It has never once been half an hour."},
-   {"id": "land_15", "who": "marlow", "wait": 3.5, "do": "[shouting over a storm] Cable's gone! Hold on!", "text": "Cable's gone! Hold on!"}
+   {"id": "land_15", "who": "marlow", "wait": 3.5, "do": "[shouting over a storm] Wave! Hold on!", "text": "Wave! Hold on!"}
   ],
   "cs_power": [
    {"id": "power_01", "who": "halden", "wait": 3.0, "text": "Good morning, Station Nine! It's a beautiful day to dig deep. Days since last incident: one hundred and fifty-two."},

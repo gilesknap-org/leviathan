@@ -15,6 +15,9 @@ var _at := Vector3(0, 0.4, 0)
 var _speed := Vector3.ZERO
 var _kite := Node3D.new()
 var _tail: Array[MeshInstance3D] = []
+## How it lies in the grass when nobody holds it, and its tail with it.
+var _rest: Transform3D
+var _tail_at: Array[Vector3] = []
 var _string := MeshInstance3D.new()
 var _lines := ImmediateMesh.new()
 var _player: Player
@@ -41,7 +44,41 @@ func _ready() -> void:
 	_string.material_override = thread
 	add_child(_string)
 	_at = global_position + Vector3(1.4, 0.5, 0.6)
+	_rest = Transform3D(Basis.from_euler(Vector3(-1.3, 0.6, 0.2)), _at)
+	_stake()
+	_lie_down()
 	_hum = TopsideSound.loop("kite", _kite, -10.0, 9.0)
+
+## What the string is pegged to.
+func _stake() -> void:
+	_box(Vector3(0.05, 1.7, 0.05), Vector3(0, 0.38, 0), "wood", self)
+	_box(Vector3(0.18, 0.04, 0.04), Vector3(0, 1.13, 0), "wood", self)
+
+## Flat on the ground, as soon as there is any to feel for.
+func _lie_down() -> void:
+	await get_tree().physics_frame
+	var space := get_world_3d().direct_space_state
+	var ground := func(at: Vector3) -> Vector3:
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3.UP * 1.5, at + Vector3.DOWN * 2.5, 1))
+		return hit.position if hit else at
+	var way := Vector3(0.45, 0, 0.9).normalized()
+	var mid: Vector3 = _rest.origin
+	var side := way.cross(Vector3.UP)
+	var down: Vector3 = ground.call(mid + way) - ground.call(mid - way * 0.7)
+	var over: Vector3 = ground.call(mid + side * 0.7) - ground.call(mid - side * 0.7)
+	var up := over.cross(down).normalized()
+	up = up if up.y > 0.0 else -up
+	# It lies on its camera, spine down
+	var b := Basis(over.normalized(), -down.normalized(), Vector3.ZERO)
+	b.z = up
+	b.x = b.y.cross(b.z).normalized()
+	b.y = b.z.cross(b.x).normalized()
+	_rest = Transform3D(b, (ground.call(mid) as Vector3) + up * 0.06)
+	for i in _tail.size():
+		var at: Vector3 = ground.call(_rest * Vector3(0, -1.05 - i * 0.34, 0))
+		_tail_at.append(_rest.affine_inverse() * (at + Vector3.UP * 0.012))
+	if not held:
+		_at = _rest.origin
 
 func _on_string(who: Player) -> void:
 	held = not held
@@ -75,8 +112,7 @@ func _physics_process(delta: float) -> void:
 		_look_for_picture(hand, delta)
 	else:
 		_hold.position = Vector3(0, 1.0, 0)
-		var rest := global_position + Vector3(1.4, 0.5, 0.6)
-		_at = _at.move_toward(rest, 14.0 * delta)
+		_at = _at.move_toward(_rest.origin, 14.0 * delta)
 		_speed = Vector3.ZERO
 	_pose(hand)
 
@@ -90,11 +126,12 @@ func _look_for_picture(hand: Vector3, delta: float) -> void:
 func _pose(hand: Vector3) -> void:
 	_kite.global_position = _at
 	var down := hand - _at
-	if down.length() > 2.0:
+	var lying := not held and _at.is_equal_approx(_rest.origin)
+	if not lying:
 		var side := _speed.slide(down.normalized())
 		_kite.global_basis = Basis.looking_at(down.normalized(), (Vector3.UP + side * 0.06).normalized())
 	else:
-		_kite.global_basis = Basis.from_euler(Vector3(-1.3, 0.6, 0.2))
+		_kite.global_basis = _rest.basis
 	_lines.clear_surfaces()
 	_lines.surface_begin(Mesh.PRIMITIVE_LINE_STRIP)
 	var sag := 1.6 if held else 0.1
@@ -104,7 +141,7 @@ func _pose(hand: Vector3) -> void:
 	_lines.surface_end()
 	for i in _tail.size():
 		var wave := Vector3(sin(_time * 5.0 - i * 0.9) * 0.10 * i, 0.0, cos(_time * 4.2 - i * 0.8) * 0.07 * i) if held else Vector3.ZERO
-		_tail[i].position = Vector3(0, -1.05 - i * 0.34, 0.03) + wave
+		_tail[i].position = _tail_at[i] if lying and _tail_at else Vector3(0, -1.05 - i * 0.34, 0.03) + wave
 	if _hum:
 		_hum.volume_db = lerpf(-30.0, -7.0, clampf(_speed.length() / 14.0, 0.0, 1.0)) if held else -60.0
 

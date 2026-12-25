@@ -1,5 +1,5 @@
 extends Node
-# The controller, driven by real pad events: the Halo layout, and what aim assist does.
+# The controller, driven by real pad events: both layouts, the zoom, and what aim assist does.
 
 var _bad: Array[String] = []
 var _player: Player
@@ -14,9 +14,16 @@ func run() -> Array[String]:
 	Game.loadout.flares = 2
 	_player.arsenal.select(&"rivet_gun")
 	await _ticks(60)
-	var was := Settings.num(&"pad_layout")
-	Settings.put(&"pad_layout", 0)
+	var was := Settings.num(&"pad_style")
+	Settings.put(&"pad_style", Controls.HALO)
 	await _layout()
+	await _zoom()
+	await _sprint_and_slide()
+	await _closing()
+	_saved()
+	Settings.put(&"pad_style", Controls.CLASSIC)
+	await _classic()
+	Settings.put(&"pad_style", Controls.HALO)
 	await _follow()
 	await _ladder()
 	await _swap()
@@ -24,7 +31,7 @@ func run() -> Array[String]:
 	await _death()
 	_axis(JOY_AXIS_LEFT_X, 0.0)
 	_axis(JOY_AXIS_LEFT_Y, 0.0)
-	Settings.put(&"pad_layout", int(was))
+	Settings.put(&"pad_style", int(was))
 	Controls.pad_active = false
 	return _bad
 
@@ -33,6 +40,128 @@ func _layout() -> void:
 	await _ticks(4)
 	_axis(JOY_AXIS_TRIGGER_RIGHT, 0.0)
 	_check(Controls.pad_active, "a trigger did not switch to the controller")
+	_check(_player.arsenal.loaded() == 11, "the right trigger did not fire")
+	await _ticks(20)
+	await _tap(JOY_BUTTON_DPAD_LEFT)
+	await _ticks(60)
+	_check(Game.loadout.flares == 1, "D-pad left did not throw a flare")
+	await _tap(JOY_BUTTON_RIGHT_STICK)
+	_check(_player.arsenal._busy > 0.0, "a click of the right stick did not strike")
+	_check(not _player.arsenal.aiming, "a click of the right stick zoomed")
+	await _ticks(60)
+	await _tap(JOY_BUTTON_B)
+	_check(_player.motor.crouched, "B did not crouch")
+	await _ticks(20)
+	_check(_player.motor.crouched, "crouching did not last after B was let go")
+	await _tap(JOY_BUTTON_B)
+	await _ticks(20)
+	_check(not _player.motor.crouched, "B again did not stand up")
+	_axis(JOY_AXIS_LEFT_X, 1.0)
+	await _ticks(10)
+	await _tap(JOY_BUTTON_LEFT_SHOULDER)
+	_check(_player.motor.dash_ready > 0.0, "the left bumper did not dash")
+	_axis(JOY_AXIS_LEFT_X, 0.0)
+	await _ticks(60)
+
+## Held on the left trigger, twice as large, and turning slows by as much.
+func _zoom() -> void:
+	var arsenal := _player.arsenal
+	var view := _player.view
+	await _stand(Vector3(-2, 0.05, 17), 0.0)
+	arsenal.select(&"rivet_gun")
+	await _ticks(60)
+	var plain := tan(deg_to_rad(view.camera.fov) * 0.5)
+	var turned := {}
+	for zoomed: bool in [false, true]:
+		_axis(JOY_AXIS_TRIGGER_LEFT, 1.0 if zoomed else 0.0)
+		await _ticks(9)
+		_check(is_equal_approx(arsenal.aim_amount, 1.0 if zoomed else 0.0), "zooming took longer than 0.15 s")
+		await _ticks(10)
+		if zoomed:
+			_check(arsenal.aiming, "the left trigger did not zoom")
+			var times := plain / tan(deg_to_rad(view.camera.fov) * 0.5)
+			_check(absf(times - 2.0) < 0.03, "the rivet gun magnifies %.2f times, not twice" % times)
+		var from := view.yaw
+		_axis(JOY_AXIS_RIGHT_X, 0.6)
+		await _ticks(20)
+		_axis(JOY_AXIS_RIGHT_X, 0.0)
+		await _ticks(2)
+		turned[zoomed] = absf(wrapf(view.yaw - from, -PI, PI))
+		view.set_facing(0.0)
+	var share: float = turned[true] / turned[false] / Settings.num(&"aim_sensitivity")
+	_check(absf(share - 0.5) < 0.06, "zoomed in, the stick turns %.2f times as fast, not half" % share)
+	_axis(JOY_AXIS_TRIGGER_LEFT, 0.0)
+	await _ticks(12)
+	_check(not arsenal.aiming and arsenal.aim_amount == 0.0, "letting go of the left trigger did not zoom out")
+	# Whoever would rather press than hold.
+	Settings.values.toggle_aim = true
+	for on: bool in [true, false]:
+		_axis(JOY_AXIS_TRIGGER_LEFT, 1.0)
+		await _ticks(4)
+		_axis(JOY_AXIS_TRIGGER_LEFT, 0.0)
+		await _ticks(20)
+		_check(arsenal.aiming == on, "with Aim on Press, a pull of the left trigger did not zoom %s" % ("in and stay" if on else "out"))
+	Settings.values.toggle_aim = false
+
+## A click runs until the stick is let go. B on the run slides.
+func _sprint_and_slide() -> void:
+	await _stand(Vector3(-2, 0.05, 17), 0.0)
+	_axis(JOY_AXIS_LEFT_Y, -1.0)
+	await _ticks(10)
+	await _tap(JOY_BUTTON_LEFT_STICK)
+	await _ticks(25)
+	_check(_player.motor.sprinting, "a click of the left stick did not sprint, or did not stay")
+	await _tap(JOY_BUTTON_B)
+	_check(_player.motor.mode == PlayerMotor.Mode.SLIDE, "B on the run did not slide")
+	_axis(JOY_AXIS_LEFT_Y, 0.0)
+	await _ticks(90)
+	if _player.motor.crouched:
+		await _tap(JOY_BUTTON_B)
+	await _ticks(20)
+	_check(not _player.motor.sprinting and not _player.motor.crouched, "after the slide they do not stand still")
+	_axis(JOY_AXIS_LEFT_Y, -1.0)
+	await _ticks(20)
+	_check(not _player.motor.sprinting, "sprinting went on after a stop")
+	_axis(JOY_AXIS_LEFT_Y, 0.0)
+	await _ticks(20)
+
+## B closes the menu, and does nothing else.
+func _closing() -> void:
+	await _tap(JOY_BUTTON_START)
+	await get_tree().process_frame
+	var hud := (Game.level as Level).hud
+	_check(hud._open is PauseMenu, "Menu did not pause")
+	_button(JOY_BUTTON_B, true)
+	for i in 6:
+		await get_tree().process_frame
+	_button(JOY_BUTTON_B, false)
+	await _ticks(20)
+	_check(not get_tree().paused, "B did not close the menu")
+	_check(not _player.motor.crouched, "closing the menu with B left them crouching")
+
+## Settings from before the layouts changed places.
+func _saved() -> void:
+	var was := Settings.values.duplicate(true)
+	for case: Array in [[{pad_layout = 0}, Controls.HALO], [{pad_layout = 1}, Controls.HALO], [{}, Controls.HALO], [{pad_style = 1}, Controls.CLASSIC],
+			[{pad_layout = 0, bindings = {"melee/1": ["b10"]}}, Controls.CLASSIC], [{pad_layout = 1, bindings = {"melee/1": ["b10"]}}, Controls.HALO],
+			[{pad_layout = 0, bindings = {"jump/0": [KEY_K]}}, Controls.HALO]]:
+		var file := ConfigFile.new()
+		for key: String in case[0]:
+			file.set_value("settings", key, case[0][key])
+		Settings.values = Settings.DEFAULTS.duplicate(true)
+		Settings.take(file)
+		_check(int(Settings.num(&"pad_style")) == case[1], "settings %s came in with layout %d" % [case[0], Settings.num(&"pad_style")])
+		_check(Settings.values.bindings == case[0].get("bindings", {}), "settings %s lost their own buttons" % case[0])
+	Settings.values = was
+
+## The Halo of the first games, the second choice.
+func _classic() -> void:
+	Game.loadout.flares = 2
+	Game.loadout.loaded.rivet_gun = 12
+	await _ticks(60)
+	_axis(JOY_AXIS_TRIGGER_RIGHT, 1.0)
+	await _ticks(4)
+	_axis(JOY_AXIS_TRIGGER_RIGHT, 0.0)
 	_check(_player.arsenal.loaded() == 11, "the right trigger did not fire")
 	await _ticks(20)
 	_button(JOY_BUTTON_RIGHT_STICK, true)

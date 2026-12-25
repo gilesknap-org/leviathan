@@ -22,7 +22,11 @@ var lamp_on := true
 ## Radians the player has turned this frame, for weapon sway.
 var turned := Vector2.ZERO
 var bob := Vector3.ZERO
-var fov_scale := 1.0
+## How many times larger than life things are shown.
+var zoom := 1.0
+## What a turn or an angle must be multiplied by to look the same on the screen as without the zoom.
+var fov_scale: float:
+	get: return 1.0 / zoom
 
 var _recoil := Vector2.ZERO
 var _recoil_hold := 0.0
@@ -39,6 +43,8 @@ var _narrow := 1.0
 var _pulse := 0.0
 var _death := 0.0
 var _noise := FastNoiseLite.new()
+# Running and dashing widen the view a little
+var _wide := 1.0
 var _fill := OmniLight3D.new()
 # A turn the game makes for the player, added to theirs: how far, how long, how much of it is done
 var _glide := Vector2.ZERO
@@ -107,9 +113,9 @@ func _process(delta: float) -> void:
 	_light(delta)
 
 func _look(delta: float) -> void:
-	var zoom := fov_scale
+	_zoom_in()
 	if player.controlled and not player.arsenal.wheel_open:
-		var aim_gain := lerpf(1.0, Settings.num(&"aim_sensitivity") * zoom, player.arsenal.aim_amount)
+		var aim_gain := fov_scale * lerpf(1.0, Settings.num(&"aim_sensitivity"), player.arsenal.aim_amount)
 		var flip := -1.0 if Settings.on(&"invert_y") else 1.0
 		var mouse := _mouse * MOUSE * Settings.num(&"mouse_sensitivity") * aim_gain
 		yaw -= mouse.x
@@ -133,6 +139,15 @@ func _look(delta: float) -> void:
 	_recoil_hold -= delta
 	if _recoil_hold <= 0.0:
 		_recoil = _recoil.lerp(Vector2.ZERO, 1.0 - exp(-9.0 * delta))
+
+func _zoom_in() -> void:
+	var arsenal := player.arsenal
+	var amount := lerpf(arsenal.aim_was, arsenal.aim_amount, Engine.get_physics_interpolation_fraction())
+	zoom = pow(arsenal.data.zoom if arsenal.data else 1.0, ease(amount, -1.6))
+
+## The field of view, in degrees, that shows things so many times larger.
+static func magnified(fov: float, times: float) -> float:
+	return rad_to_deg(2.0 * atan(tan(deg_to_rad(fov) * 0.5) / times))
 
 ## Turn to face this way over so many seconds. What the player does meanwhile counts as well.
 func glide(yaw_: float, pitch_: float, time: float) -> void:
@@ -210,8 +225,8 @@ func _place(delta: float) -> void:
 	var wide := 1.0
 	if not calm:
 		wide += 0.055 * clampf((speed - 5.0) / 3.0, 0.0, 1.0) + (0.05 if motor.mode in [PlayerMotor.Mode.DASH, PlayerMotor.Mode.HOOK] else 0.0)
-	var target := Settings.vertical_fov() * fov_scale * wide
-	camera.fov = lerpf(camera.fov, target, 1.0 - exp(-16.0 * delta))
+	_wide = lerpf(_wide, wide, 1.0 - exp(-16.0 * delta))
+	camera.fov = magnified(Settings.vertical_fov() * _wide, zoom)
 
 func _light(delta: float) -> void:
 	_pulse = maxf(_pulse - delta * 0.7, 0.0)

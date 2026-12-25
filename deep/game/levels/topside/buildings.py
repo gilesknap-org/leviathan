@@ -13,6 +13,8 @@ PAINT = dict(brick="paint_red", concrete="concrete", corr_red="paint_red", corru
     render_white="paint_cream", rust="rust", steel="steel", window="window_dark", window_lit="window_lit", slate="steel_dark", planks="wood", wood="wood_wet")
 GALLERY = 41.6                  # deck round the lantern
 DOOR = (60.0, GALLERY, -91.5)   # door of the lens puzzle, in the middle of the deck's south side
+SHED = (1.40, 13.33)         # how the workshop's north lights run, and where each begins
+SHED_AT = ((48.31, 17.18), (52.29, 16.76), (56.27, 16.34), (60.25, 15.92))
 MARKS = dict(Cove=(79, 20), Bluff=(82, -62), Cape=(-18, -125), South=(70, 64))     # each checked to be in sight of the gallery
 
 
@@ -48,7 +50,8 @@ def dry_wall(L, pts, height=1.1, thick=0.55, seed=1, name="DryWall", ruin=0.4, s
             w = rng.uniform(0.28, 0.62) * (1.35 if c == 0 else 1); mid = min(max(t + w / 2, 0), total)
             if y + h * 0.5 < top(mid):
                 q = where(mid); d = where(min(mid + 0.1, total)) - where(max(mid - 0.1, 0)); yaw = -math.degrees(math.atan2(d[1], d[0]))
-                m.box("old_stone", (w * 0.98, h * 0.99, thick * rng.uniform(0.85, 1.1) * (1 - 0.14 * y / height)), (q[0] + rng.normal(0, .015), g.at(*q) - 0.12 + y + h / 2, q[1] + rng.normal(0, .015)),
+                u, v = where(max(mid - 0.4, 0)), where(min(mid + 0.4, total)); low = min(0.25 * abs(g.at(*u) - g.at(*v)) / 0.8, 0.2)     # on a slope each course steps, so its stones go a little deeper
+                m.box("old_stone", (w * 0.98, h * 0.99 + low, thick * rng.uniform(0.85, 1.1) * (1 - 0.14 * y / height)), (q[0] + rng.normal(0, .015), g.at(*q) - 0.12 + y + (h - low) / 2, q[1] + rng.normal(0, .015)),
                     solids.euler(rng.normal(0, 2.0), yaw + rng.normal(0, 3), rng.normal(0, 1.6)), bevel=0.035)
             t += w
         y += h; c += 1
@@ -67,9 +70,9 @@ def hut(L, x, z, radius, door, height=2.3, seed=1, roof=False):
     ring = [(x - math.sin(a0 + t) * radius, z - math.cos(a0 + t) * radius) for t in np.linspace(gap, math.tau - gap, 22)]
     dry_wall(L, ring, height, 0.6, seed, f"Hut{seed}", 0.12 if roof else 0.45)
     g = L.land; y = g.at(x, z); m = solids.Mesh(); rng = np.random.default_rng(seed)
-    if roof:    # turf on whale ribs, or what everybody took for whale ribs
+    if roof:    # turf on whale ribs, or what everybody took for whale ribs; none of them in the doorway
         for i in range(9):
-            t = a0 + gap + (math.tau - 2 * gap) * i / 8; p, q = np.array([x - math.sin(t) * (radius + 0.25), y + height - 0.12, z - math.cos(t) * (radius + 0.25)]), np.array([x, y + height + 1.25, z])
+            side = gap + 0.17; t = a0 + side + (math.tau - 2 * side) * i / 8; p, q = np.array([x - math.sin(t) * (radius - 0.13), y + height - 0.88, z - math.cos(t) * (radius - 0.13)]), np.array([x, y + height + 1.25, z])
             m.tube("bone", [p, (p + q) / 2 + (0, 0.28, 0), q], [0.09, 0.075, 0.05], 7)
         prof = [(radius + 0.55, height - 0.16), (radius + 0.5, height + 0.06), (radius * 0.55, height + 0.95), (0.42, height + 1.38), (0.34, height + 1.30)]
         m.lathe("mat_fabric", prof, (x, y, z), None, 22, grime=0.8)
@@ -97,7 +100,14 @@ def station(L):
     # The aerial by the canteen came down in the storm: the script stands it at the saddle instead
     fallen = lambda p, c: ~((np.hypot(c[:, 0] - 28, c[:, 2] + 18) < 1.8) & (c[:, 1] > 18.4)) & ~((p == "steel") & (np.hypot(c[:, 0] - 28, c[:, 2] + 18) < 17) & (c[:, 1] > 19) & (np.hypot(c[:, 0] - 34, c[:, 2] - 19) > 9) & (np.hypot(c[:, 0] - 41, c[:, 2] + 4) > 8.5))
     surveyed(L, "station", fallen)
-    surveyed(L, "jetty")
+    # What is left of the old steps' handrail stands by itself in front of the cliff now: leave it out
+    surveyed(L, "jetty", lambda p, c: ~((p == "planks") & (c[:, 0] < 80)))
+    # The planks lie on two long timbers, and the last pile that is too short has a block on it
+    L.bars("JettyTimbers", ("wood_wet", (89.8, 2.91, 14.0), (113.0, 2.91, 14.0), (0.2, 0.2)), ("wood_wet", (89.8, 2.91, 18.0), (110.4, 2.91, 18.0), (0.2, 0.2)), ("wood_wet", (112.8, 2.2, 14.0), (112.8, 2.85, 14.0), (0.3, 0.3)))
+    # Two lamp posts at the edge of the yard: the ground went, so they were given longer legs
+    L.bars("LampLegs", *[("steel_galv", (x, 17.3, z), (x, land.floor(L, x, z, 16.0, 2.6) - 0.8, z), 0.1) for x, z in ((66.01, 7.0), (67.01, 11.5))])
+    # Sills under the north lights of the workshop
+    L.bars("ShedSills", *[("steel_dark", (x, 23.26, z), (x + SHED[0], 23.26, z + SHED[1]), (0.16, 0.26)) for x, z in SHED_AT])
     # Two holes in the planking, on the way to the winch, and what Dobbs laid across them
     m = solids.Mesh()
     for x in (96.9, 101.0):
@@ -122,7 +132,7 @@ def lighthouse(L):
     x, z, y = 60.0, -96.0, 25.0
     lantern = lambda p, c: (np.hypot(c[:, 0] - x, c[:, 2] - z) < 2.2) & (c[:, 1] > GALLERY - 0.02)
     rail = lambda p, c: (np.hypot(c[:, 0] - x, c[:, 2] - z) < 3.4) & (c[:, 1] > GALLERY - 0.02) & ~lantern(p, c)
-    surveyed(L, "lighthouse", lambda p, c: ~lantern(p, c) & ~rail(p, c))
+    surveyed(L, "lighthouse", lambda p, c: ~lantern(p, c) & ~rail(p, c) & ~((p == "window") & (np.hypot(c[:, 0] - x, c[:, 2] - z) < 2.8) & (c[:, 1] < 29)))    # a pane that lay inside the wall
     surveyed(L, "lighthouse", lantern, label="Lantern", solid=False)
     # Gallery: Halden Deep widened it for the instruments, in steel, and got the paint wrong
     L.deck(x - 4.9, z - 4.9, x + 4.9, z + 4.9, GALLERY - 0.05, grate=False)     # the lamp room lays its own boards on this
@@ -130,7 +140,7 @@ def lighthouse(L):
     for i in range(8):
         if i == 3: continue     # the stair comes up through here
         a = math.tau * (i + 0.5) / 8; c, s = math.cos(a), math.sin(a); r = 4.7 / max(abs(c), abs(s))
-        m.beam("paint_red", (x + 2.2 * c, y + 12.0, z + 2.2 * s), (x + r * 0.93 * c, GALLERY - 0.2, z + r * 0.93 * s), (0.14, 0.14))
+        m.beam("paint_red", (x + 2.2 * c, y + 12.0, z + 2.2 * s), (x + r * 0.93 * c, GALLERY - 0.08, z + r * 0.93 * s), (0.14, 0.14))
     for r in (2.6, 4.0):
         m.lathe("steel_dark", [(r - 0.05, 0), (r + 0.05, 0), (r + 0.05, 0.16), (r - 0.05, 0.16)], (x, GALLERY - 0.36, z), None, 32)
     # The iron stair: once round the tower on the outside, foot beside the door, clear of the plinth (3.6)
@@ -142,10 +152,12 @@ def lighthouse(L):
         t = (i + 0.5) / steps; p = spot(t); a = a0 + (a1 - a0) * t
         m.box("steel_galv", (wide, 0.04, 0.36), (p[0], y0 + (y1 - y0) * (i + 1) / steps - 0.02, p[2]), -math.degrees(a), bevel=0.008, wear=0.7)
     for r in (R - wide / 2, R + wide / 2):
-        m.tube("paint_red", [spot(t, r) + (0, -0.08, 0) for t in np.linspace(0, 1, 60)], 0.075, 6)
+        run = [spot(t, r) + (0, -0.08, 0) for t in np.linspace(0, 1, 60)]
+        if r < R: e = a1 - math.radians(13); run += [np.array([x + r * math.cos(e), y1 - 0.08, z + r * math.sin(e)]), np.array([x + r * math.cos(e), y1 - 0.08, z + 3.32])]     # on into the landing
+        m.tube("paint_red", run, 0.075, 6)
     for i in range(n):
         L.slope(spot(i / n), spot((i + 1) / n), wide + 0.06, 0.16)
-        t = (i + 0.5) / n; a = a0 + (a1 - a0) * t; p = spot(t, 2.4 - 0.1 * t); m.beam("steel_dark", spot(t, R + wide / 2) - (0, 0.1, 0), (p[0], p[1] - 0.9, p[2]), (0.06, 0.06))
+        t = (i + 0.5) / n; a = a0 + (a1 - a0) * t; p = spot(t, 2.4 - 0.1 * t); m.beam("steel_dark", spot(t, R + wide / 2) - (0, 0.1, 0), (p[0], p[1] - 0.9, p[2]), (0.14, 0.14))
     L._rail(m, [spot(t, R + wide / 2) for t in np.linspace(0.03, 1, 26)], rail="paint_red")
     # Half landing, last flight, top landing. The stair ends in a level wedge that turns it square to the landing, which
     # starts clear of the stair: over it, the landing's edge would be a wall across the top steps
@@ -160,10 +172,13 @@ def lighthouse(L):
     L.deck(x - 1.5, z + 4.9, x + 3.4, z + 6.7, GALLERY, grate=True); L.deck(x + 0.45, z + 6.7, x + 3.4, z + 8.2, GALLERY, grate=True)
     L._rail(m, [(x - 1.5, GALLERY, z + 4.9), (x - 1.5, GALLERY, z + 6.7), (x + 0.5, GALLERY, z + 6.7)], rail="paint_red")
     L._rail(m, [(x + 0.6, GALLERY, z + 8.2), (x + 3.4, GALLERY, z + 8.2), (x + 3.4, GALLERY, z + 4.9)], rail="paint_red")
-    for a, b in (((x - 5.5, y1 - 0.2, z + 8.0), (x - 1.6, y + 7.0, z + 2.0)), ((x - 2.5, y1 - 0.2, z + 8.0), (x - 0.8, y + 7.0, z + 2.4)), ((x + 3.2, GALLERY - 0.2, z + 8.0), (x + 0.9, y + 10.0, z + 2.2)), ((x + 0.7, GALLERY - 0.2, z + 8.0), (x + 0.2, y + 10.0, z + 2.2))):
-        m.beam("steel_dark", a, b, (0.12, 0.12))
+    # Each takes a corner of its landing
+    for a, b in (((x - 5.7, y1 - 0.2, z + 8.2), (x - 1.6, y + 7.0, z + 1.9)), ((x - 2.3, y1 - 0.2, z + 8.2), (x - 0.8, y + 7.0, z + 2.3)), ((x + 3.4, GALLERY - 0.2, z + 8.2), (x + 0.9, y + 10.0, z + 2.1)), ((x + 0.45, GALLERY - 0.2, z + 8.2), (x + 0.2, y + 10.0, z + 2.1))):
+        m.beam("steel_dark", a, b, (0.22, 0.22))
     c = GALLERY; e = 4.86
     L._rail(m, [(x + 3.4, c, z + e), (x + e, c, z + e), (x + e, c, z - e), (x - e, c, z - e), (x - e, c, z + e), (x - 1.5, c, z + e)], rail="paint_red")
+    kerb = [(x + 3.4, z + e), (x + e, z + e), (x + e, z - e), (x - e, z - e), (x - e, z + e), (x - 1.5, z + e)]
+    for a, b in zip(kerb, kerb[1:]): m.beam("steel_dark", (a[0], c - 0.02, a[1]), (b[0], c - 0.02, b[1]), (0.08, 0.1))     # what the rail stands on
     L.mesh(m, solid=False, name="IronStair")
     # A sill over the gap between the landing and the lamp room's floor
     m = solids.Mesh(); m.box("steel_galv", (2.3, 0.05, 0.5), (x, GALLERY - 0.018, z + 4.88), bevel=0.006, wear=0.6); L.mesh(m, solid=True, name="LampSill")
@@ -179,7 +194,8 @@ def marks(L):
         m.lathe("brass", [(0.0, -0.03), (0.40, -0.03), (0.43, 0.0), (0.40, 0.035), (0.0, 0.05)], c, solids.look_basis(f), 28)
         L.mesh(m, solid=True, name=f"stone_Mark{name}"); L.node("Marker3D", (*c[:1], c[1], c[2]), a, name=f"Mark{i + 1}")
         for k in range(5):
-            t = k * 2.3 + i; L.piece("rock_b", x + 1.1 * math.cos(t), L.land.at(x + 1.1 * math.cos(t), z + 1.1 * math.sin(t)) - 0.08, z + 1.1 * math.sin(t), k * 70, 0.55 + 0.1 * (k % 3), collide=False)
+            if (i, k) == (0, 3): continue     # over the edge
+            t = k * 2.3 + i; L.piece("rock_b", x + 1.1 * math.cos(t), land.floor(L, x + 1.1 * math.cos(t), z + 1.1 * math.sin(t)) - 0.08, z + 1.1 * math.sin(t), k * 70, 0.55 + 0.1 * (k % 3), collide=False)
 
 
 def settlement(L):
@@ -193,6 +209,8 @@ def settlement(L):
         a = math.tau * i / 11; px, pz = x + 1.0 * math.cos(a), z + 1.0 * math.sin(a); m.rock("old_stone", 0.27, (px, L.land.at(px, pz) + 0.06, pz), i * 40, i, squash=(1.2, 0.8, 0.9))
     L.mesh(m, name="stone_Hearth", far=120)
     m = solids.Mesh(); px, pz = x - 0.6, z - 7.6; standing(m, px, L.land.at(px, pz), pz, 2.7, 2.2, 0.6, 180, (-4, 0), 21); L.mesh(m, name="stone_Carving")
+    # The stone in front of it that people have always put things down on
+    m = solids.Mesh(); m.box("old_stone", (0.62, 0.7, 0.42), (px, land.floor(L, px, pz + 0.62) + 0.15, pz + 0.62), 4, bevel=0.05); L.mesh(m, solid=False, name="stone_Offering", far=80)
 
 
 def ring(L):
@@ -219,7 +237,10 @@ def rig(L):
             if not (i == 0 and j in (0, 2)): m.beam("steel_dark", P[i][j], P[i + 1][k], (0.07, 0.07))
         m.box("concrete", (1.0, 0.7, 1.0), P[0][j] - (0, 0.15, 0), 8)
     m.box("rust", (2.2, 0.3, 2.2), (x, y + h, z)); m.lathe("steel", [(0.5, 0), (0.62, 0.05), (0.5, 0.1), (0.5, 0.24), (0.62, 0.29), (0.5, 0.34)], (x - 0.17, y + h + 0.6, z), solids.euler(z=-90), 24)
-    m.cyl("steel", 0.16, h - 1.2, (x, y - 1.0, z), None, 14); m.cyl("steel_dark", 0.34, 1.6, (x, y + 4.2, z), None, 16); m.cyl("rust", 0.75, 0.35, (x, y - 0.05, z), None, 22)
+    m.cyl("steel", 0.16, h - 1.2, (x, y - 1.0, z), None, 14); m.beam("rust", P[3][0], P[3][2], (0.16, 0.16)); m.beam("rust", P[3][1], P[3][3], (0.16, 0.16))     # guides, and the block it hangs from
+    m.box("rust", (0.5, 0.7, 0.4), (x, y + h - 2.1, z), bevel=0.03)
+    for s in (-0.12, 0.12): m.rod("steel_dark", (x + s, y + h - 1.9, z), (x + s, y + h - 0.1, z), 0.02, 6)
+    m.cyl("steel_dark", 0.34, 1.6, (x, y + 4.2, z), None, 16); m.cyl("rust", 0.75, 0.35, (x, y - 0.05, z), None, 22)
     L.mesh(m, name="Derrick")
     L.piece("drill_rig", x + 7.5, L.land.at(x + 7.5, z - 4.5), z - 4.5, 118); L.piece("generator", x - 7, L.land.at(x - 7, z + 4.5), z + 4.5, 24)
     L.piece("flood_mast", x + 6.6, L.land.at(x + 6.6, z + 7.2) - 0.05, z + 7.2, 35); L.piece("container", x - 6.8, L.land.at(x - 6.8, z - 5.6) - 0.06, z - 5.6, 62)
@@ -233,7 +254,17 @@ def beach_steps(L):
     for s in (-1.1, 1.1): L._rail(m, [(bx, by, z + s), (cx, cy, z + s)], rail="paint_red")
     for x in (bx + 0.1, cx - 0.1):
         for s in (-1.0, 1.0): m.box("wood", (0.14, 1.4, 0.14), (x, by - 0.75, z + s))
+    # The ground dips behind the last step: a boarded landing carries on to the yard
+    top = solids.Mesh()
+    for i in range(5): top.box("wood", (0.205, 0.07, 2.24), (ax - 0.88 + 0.215 * i, ay - 0.015, z), bevel=0.008)
+    for s in (-0.95, 0.95): top.box("wood_wet", (1.1, 0.14, 0.12), (ax - 0.46, ay - 0.115, z + s)); top.box("wood_wet", (0.14, 0.9, 0.14), (ax - 0.12, ay - 0.6, z + s))
+    L.mesh(top, name="StepLanding")
     L.mesh(m, solid=False, name="StepRails"); L.mark("steps top", ax - 1.2, ay, z)
+    legs = []
+    for (hx, hy), (lx, ly) in (((ax, ay), (bx, by)), ((cx, cy), (dx, dy))):
+        for t in (0.04, 0.35, 0.65, 0.96):
+            for s in (-1.14, 1.14): px, py = hx + (lx - hx) * t, hy + (ly - hy) * t - 0.1; legs.append(("wood_wet", (px, py, z + s), (px, min(land.floor(L, px, z + s, py - 1.5, 2.6), py) - 0.3, z + s), (0.12, 0.12)))
+    L.bars("StepLegs", *legs)
     # Nothing scattered may lie where the flights begin and end
     for i, (x, y) in enumerate(((ax - 0.2, ay), (dx + 0.9, dy))):
         for s in (-0.7, 0.7): L.mark(f"steps end {i} {s}", x, y, z + s)

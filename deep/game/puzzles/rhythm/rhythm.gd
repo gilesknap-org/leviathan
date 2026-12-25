@@ -452,6 +452,8 @@ func _dress() -> void:
 			rocker.append(Vector3(sin(a) * 0.55, 0.57 - cos(a) * 0.55, s * 0.3))
 		c.tube("wood_dark", rocker, 0.021, 7)
 		c.block("wood", Vector3(0.36, 0.3, 0.025), Vector3(0, 0.27, s * 0.38), 0.01)
+		for x: float in [-0.15, 0.15]:
+			c.block("wood_dark", Vector3(0.03, 0.13, 0.1), Vector3(x, 0.095, s * 0.34), 0.004)
 		c.lathe("wood", [Vector2(0.02, 0), Vector2(0.035, 0.03), Vector2(0, 0.06)], Vector3(0, 0.42, s * 0.38), 12)
 		c.block("wood", Vector3(0.022, 0.26, 0.78), Mold.turned(Vector3(s * 0.21, 0.27, 0), 0, 0, -s * 14.0), 0.008)
 	c.block("wood", Vector3(0.36, 0.02, 0.76), Vector3(0, 0.14, 0), 0.005)
