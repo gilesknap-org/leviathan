@@ -47,6 +47,9 @@ class Climber extends Walker:
 		if _path_wait <= 0.0:
 			_path_wait = 0.4
 			_path = path(player, goal)
+			# It begins on the ground nearest to the player: not a place to go back to
+			if _path.size() > 1 and (_path[0] - player.global_position).slide(Vector3.UP).length() < 0.8:
+				_path.remove_at(0)
 		while _path.size() > 1 and (_path[0] - player.global_position).slide(Vector3.UP).length() < (0.45 if _since > 4.0 else 0.15):
 			_path.remove_at(0)
 		# Puzzle rooms have no paths in them, so that no enemy walks in: the last few steps are straight
@@ -54,7 +57,8 @@ class Climber extends Walker:
 		var ends_short := _path.is_empty() or _path[-1].distance_to(goal) > 0.6
 		if (_path.size() <= 1 or ends_short) and absf(left.y) < 1.0 and left.length() < 4.0:
 			return left * Vector3(1, 0, 1)
-		return (_path[0] - player.global_position) * Vector3(1, 0, 1) if _path else Vector3.ZERO
+		var on := (_path[0] - player.global_position) * Vector3(1, 0, 1) if _path else Vector3.ZERO
+		return on.normalized().cross(Vector3.UP) * _side * 2.0 if _aside > 0.0 else on
 
 ## Puzzle rooms have no paths, so the hands walk straight.
 class RoomHands extends "res://puzzles/test/hands.gd":
@@ -99,6 +103,9 @@ class RoomHands extends "res://puzzles/test/hands.gd":
 
 ## The height of a step is a guess in the table: stand on what is there. Indoors and on decks the table is right.
 func _walk(goal: Vector3, title: String, within := REACH) -> void:
+	# The fallen mast is not in the paths: stand on this side of it
+	if title == "the mast" and _player.global_position.z < 10.4:
+		goal = Vector3(-28.9, 43.5, 9.0)
 	_mark = goal
 	_near = INF
 	_idle = 0.0
@@ -155,6 +162,8 @@ func _tick() -> void:
 		_say("climbs a ledge from %s to %s" % [_here(), _player.motor._mantle_to.snapped(Vector3.ONE * 0.1)])
 	_climbing = climbing
 	if fmod(clock, 0.5) < 1.0 / 60.0:
+		if trace and Game.in_combat():
+			_say("   %s, target %s, goal %s" % [_state(), _bot._target.id if is_instance_valid(_bot._target) else &"none", _bot.goal])
 		_steps.append(_here())
 		if _steps.size() > 16:
 			_steps.pop_front()
