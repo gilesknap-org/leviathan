@@ -7,9 +7,9 @@ render_mode blend_mix, depth_draw_opaque, cull_disabled, diffuse_lambert, specul
 uniform sampler2DArray chop : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D ripple : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D foam_map : filter_linear_mipmap_anisotropic, repeat_enable;
+#include "sea_bow.gdshaderinc"
 uniform sampler2D hull : filter_linear, repeat_disable;
 uniform sampler2D shore : filter_linear, repeat_enable;
-uniform float way = 4.0;                    // the boat's speed
 uniform float shore_turn = 0.0;             // how far the landing is turned, radians
 uniform vec2 shore_from = vec2(0.0);
 uniform float bulk = 0.0;                   // the island as it is seen from high up, see island_stone
@@ -18,35 +18,12 @@ uniform vec4 lamps[8];                      // place in the scene, reach
 uniform vec3 lamp_color[8];
 uniform vec4 own[8];                        // the boat's own lamps: place in the world, reach
 uniform vec3 own_color[8];
-uniform vec2 boat_at = vec2(0.0);           // scene space
-uniform vec2 track = vec2(0.0, -1.0);       // the way she goes over the ground, which is where her wake lies
-uniform float plunge = 0.4;                 // how hard her bow is in it
 varying vec3 at;                            // scene space, before the swell moved it
 varying vec3 world;
 
 vec3 chop_at(vec2 p, float t, float lod) {
 	float f = fract(t / 8.0) * 32.0; float a = floor(f);
 	return (mix(textureLod(chop, vec3(p / 36.0, a), lod), textureLod(chop, vec3(p / 36.0, mod(a + 1.0, 32.0)), lod), f - a).xyz - 0.5) * 8.0;
-}
-
-// What the boat does to the water. s: metres astern of the stem, c: metres off her track
-float ridge(float s) { return 2.75 * (1.0 - exp(-max(s + 0.2, 0.0) * 0.50)) + 0.34 * max(s - 2.5, 0.0); }
-float wake_height(vec2 p) {
-	vec2 r = p - boat_at; float s = 7.2 + dot(r, vec2(track.x, track.y)) * -1.0, c = abs(dot(r, vec2(-track.y, track.x)));
-	if (s < -2.0 || s > 90.0 || c > 34.0) return 0.0;
-	float go = smoothstep(0.4, 4.5, way), wide = 0.50 + 0.045 * max(s, 0.0), off = (c - ridge(s)) / wide;
-	float hard = go * (0.50 + 1.05 * plunge);
-	float h = hard * 0.95 * exp(-max(s, 0.0) * 0.085) * exp(-off * off) * smoothstep(-0.9, 1.0, s);
-	h -= hard * 0.34 * exp(-max(s - 2.0, 0.0) * 0.10) * exp(-pow(off * 0.75 + 1.35, 2.0)) * smoothstep(0.0, 3.0, s);
-	// a second, smaller ridge inside the first
-	float off2 = (c - ridge(s - 4.5)) / (wide * 0.8);
-	h += hard * 0.34 * exp(-max(s - 4.5, 0.0) * 0.07) * exp(-off2 * off2) * smoothstep(4.5, 7.5, s);
-	float aft = s - 14.4;
-	float inside = smoothstep(ridge(s) + 0.5, ridge(s) * 0.4, c);
-	h += go * 0.24 * cos(aft * 9.81 / max(way * way, 4.0) - 0.6) * exp(-max(aft, 0.0) * 0.030) * inside * smoothstep(-1.0, 1.0, aft);
-	// No two metres of it stand equally high
-	h *= 0.76 + 0.50 * textureLod(foam_map, p / 13.0 + 0.13, 3.0).b;
-	return h * smoothstep(90.0, 55.0, s);
 }
 
 void vertex() {
@@ -111,7 +88,7 @@ void fragment() {
 	white = max(white, trail * smoothstep(0.50, 0.86, lace * 0.55 + streak2 * 0.62) * 0.55);
 	white = max(white, smoothstep(0.56, 0.86, streak * 0.60 + streak2 * 0.52) * (0.10 + 0.42 * back * gust * open_sea));
 	// Round the boat: the wave she pushes, breaking along its top; the wash between it and her side; what she leaves astern
-	float milk = 0.0;
+	float milk = 0.0, relief = 0.0, bubbles = 0.5;
 	vec2 rel = p - boat_at; float astern = 7.2 - dot(rel, track), off = dot(rel, vec2(-track.y, track.x));
 	if (astern > -3.0 && astern < 480.0 && abs(off) < 48.0) {
 		const float e = 0.12;
@@ -119,18 +96,30 @@ void fragment() {
 		slope += lean;
 		float go = smoothstep(0.4, 4.5, way) * 0.85 + 0.15, hard = go * (0.62 + 0.75 * plunge);
 		float c = abs(off), wide = 0.62 + 0.055 * max(astern, 0.0), from_ridge = (c - ridge(astern)) / wide;
-		// Torn water, finer than the sea's own lace, that hangs behind as she goes
-		vec2 tp = p + slope * 0.5 + c2.xy * 0.05;
-		float torn = texture(foam_map, tp / 3.1).r * 0.55 + texture(foam_map, (turn * tp) / 7.3 + 0.2).r * 0.60;
-		float clots = texture(foam_map, tp / 23.0 + 0.6).b;
-		float curl = exp(-from_ridge * from_ridge * (from_ridge > 0.0 ? 2.6 : 0.8)) * exp(-max(astern - 3.0, 0.0) * 0.052) * smoothstep(-0.7, 0.4, astern) * hard * 1.35;
-		float wash = smoothstep(0.2, -1.0, from_ridge) * exp(-max(astern - 6.0, 0.0) * 0.050) * smoothstep(0.0, 2.5, astern) * (0.30 + 0.45 * hard);
+		// Torn water, finer than the sea's own lace, that hangs behind as she goes. It is laid along the wave and up its side, not
+		// from above, or a steep face would draw it out smooth
+		float steep = smoothstep(0.25, 0.9, length(lean));
+		vec2 tp = p + c2.xy * 0.05 + mix(slope * 0.5, normalize(lean + 1e-4) * h0 * 1.4, steep);
+		vec3 fine = texture(foam_map, tp / 3.1).rgb, broad = texture(foam_map, (turn * tp) / 7.3 + 0.2).rgb;
+		float torn = fine.r * 0.55 + broad.r * 0.60;
+		float clots = texture(foam_map, tp / 23.0 + 0.6).b, shreds = texture(foam_map, tp / 5.7 + 0.4).b;
+		// White along the lip only, and that is ragged; from it lace runs down the face with the dark water showing through
+		float ragged = from_ridge + (shreds - 0.45) * 1.5;
+		float fades = exp(-max(astern - 3.0, 0.0) * 0.052) * smoothstep(-0.9, 1.6, astern) * hard;
+		float lip = exp(-ragged * ragged * 9.0) * fades * 1.25;
+		float face = exp(-from_ridge * from_ridge * (from_ridge > 0.0 ? 1.1 : 0.8)) * fades * (0.52 + 0.30 * smoothstep(1.5, 9.0, astern));
+		float wash = smoothstep(0.2, -1.0, from_ridge) * exp(-max(astern - 6.0, 0.0) * 0.050) * smoothstep(0.0, 2.5, astern) * (0.30 + 0.30 * hard);
 		float aft = astern - 14.2, band = 1.9 + 9.0 * (1.0 - exp(-max(aft, 0.0) * 0.0061));
 		float churn = smoothstep(-0.8, 0.8, aft) * smoothstep(band * 1.25, band * 0.55, c + (clots - 0.45) * 1.8) * mix(exp(-max(aft, 0.0) * 0.017), exp(-max(aft, 0.0) * 0.006), 0.5) * go * (0.65 + 0.35 * smoothstep(0.0, band, c));
-		float skin = exp(-side * 3.2) * 0.9 + exp(-side * 1.1) * 0.35;
-		float push = max(max(curl, wash), max(churn * 1.05, skin * go));
-		white = max(white, smoothstep(1.06 - push * 0.98, 1.34 - push * 0.72, torn + (clots - 0.4) * 0.35 + 0.05) * min(push * 2.2, 1.0));
-		milk = clamp(max(churn * 1.1, max(curl * 0.8, wash * 0.9)), 0.0, 1.0);
+		float skin = (exp(-side * 5.0) * 0.8 + exp(-side * 1.1) * 0.30) * go;
+		float push = min(max(max(lip, face), max(max(wash, churn * 1.05), skin)), 1.0);
+		float holds = 1.10 - push * 0.74;
+		white = max(white, smoothstep(holds, holds + 0.20, torn + (clots - 0.45) * 0.45) * min(push * 2.2, 1.0));
+		milk = clamp(max(churn * 1.1, max(lip * 0.6, wash * 0.8)), 0.0, 1.0);
+		// Close by, froth is bubbles and ridges, and it is thinner here than there
+		relief = smoothstep(26.0, 5.0, dist) * max(steep, smoothstep(3.0, 0.0, side));
+		bubbles = fine.r * 0.5 + texture(foam_map, tp / 0.83).r * 0.5;
+		slope += (r1.xy * 0.10 + r2.xy * 0.12) * relief;
 	}
 	// Against the cliffs it goes white and falls back
 	vec2 sp = p - shore_from;
@@ -143,7 +132,7 @@ void fragment() {
 		white = max(white, known * max(smoothstep(0.98 - surf * 0.85, 1.22 - surf * 0.60, web * 0.6 + broad * 0.5), smoothstep(1.02 - left * 0.42, 1.30 - left * 0.40, broad + (patches - 0.45) * 0.7) * 0.55));
 		milk = max(milk, known * surf * 0.8);
 	}
-	float thick = white * (0.65 + 0.35 * lace);
+	float thick = white * mix(0.65 + 0.35 * lace, 0.45 + 0.70 * bubbles, relief);
 
 	// Far water shows its slopes as roughness
 	float blur = clamp(dist / 420.0, 0.0, 1.0);
@@ -179,6 +168,7 @@ void fragment() {
 	vec3 water = body * (1.0 - fresnel) + mix(sky_glow(r), her.rgb, her.a) * fresnel + glare * vec3(0.010, 0.017, 0.016);
 	vec3 froth = vec3(0.70, 0.78, 0.80) * (above * 2.3 + BOLT * flash * 0.13 * max(dot(n, normalize(flash_dir + vec3(0.0, 0.8, 0.0))), 0.0) + glare);
 
+	froth *= mix(1.0, 0.45 + 0.95 * bubbles, relief);
 	// By night the island's foot is known by its surf
 	froth *= 1.0 + 1.6 * bulk * smoothstep(20.0, 4.0, land);
 	// Lamps ashore, broken up on the water
@@ -199,7 +189,7 @@ void fragment() {
 		float over = (to_boat * vec4(own[i].xyz, 1.0)).x;
 		float falls = (abs(over) < 1.0 ? 1.0 : smoothstep(-1.2, 2.4, b.x * sign(over))) / (1.0 + far * far / (own[i].w * own[i].w));
 		spark += own_color[i] * a2 / (dd * dd) * 0.009 * (0.05 + 0.95 * pow(1.0 - clamp(dot(half_way, v), 0.0, 1.0), 5.0)) * falls;
-		froth += own_color[i] * 0.055 * (0.35 + 0.65 * max(dot(n, to), 0.0)) * falls;
+		froth += own_color[i] * 0.055 * (0.35 + 0.65 * max(dot(n, to), 0.0)) * falls * mix(1.0, 0.45 + 0.95 * bubbles, relief);
 	}
 	// However bright the lamp, the water breaks it into strokes and never turns into one white patch
 	spark /= 1.0 + 0.8 * max(spark.r, max(spark.g, spark.b));

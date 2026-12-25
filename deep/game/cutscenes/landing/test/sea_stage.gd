@@ -50,7 +50,7 @@ func _look(sea: LandingSea, t: float, boat: Node3D, off: Vector3, to: Vector3) -
 	return Transform3D(Basis.IDENTITY, from).looking_at(boat.position + to)
 
 ## The long take ends where the first storyboard's clock begins
-const TAKE := 18.0
+const TAKE := LandingOutside.HEAD - 7.0
 
 func film() -> void:
 	var opt := {out = "/tmp", at = "2", view = "seat", fov = "60", bench = "", tier = "2", take = "res://cutscenes/landing/outside_take.gd"}

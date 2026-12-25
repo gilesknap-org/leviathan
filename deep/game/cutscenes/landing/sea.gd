@@ -29,6 +29,7 @@ const BOW := Vector3(0, 0.0, -6.6)
 
 var _sheet := MeshInstance3D.new()
 var _water: ShaderMaterial
+var _drops: ShaderMaterial
 var _way := 4.0
 var _was := Vector3.INF
 var _was_at := 0.0
@@ -55,6 +56,17 @@ func build(_scene: Node3D, beats: Dictionary) -> void:
 	_sheet.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	_sheet.extra_cull_margin = 12.0
 	add_child(_sheet)
+	# What flies off the wave she pushes
+	_drops = StormAir.material(HERE + "sea_drops.gdshader")
+	_drops.set_shader_parameter(&"foam_map", load(HERE + "sea_foam.webp"))
+	_drops.set_shader_parameter(&"sheets", load(HERE + "spray.webp"))
+	share_swell(_drops)
+	var crowd := MeshInstance3D.new()
+	crowd.mesh = LandingStorm._crowd(int(2200 * float(Quality.get_value("particles"))))
+	crowd.material_override = _drops
+	crowd.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	crowd.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	add_child(crowd)
 
 ## For any material that has sea_waves.gdshaderinc in it.
 func share_swell(to: ShaderMaterial) -> void:
@@ -168,13 +180,17 @@ func at(t: float, boat: Transform3D) -> void:
 		_slam = maxf(clampf((deep - _deep) / passed * 0.25 + deep * 1.1 - 0.35, 0.0, 1.0), _slam * exp(-2.4 * passed))
 		_plunge = lerpf(_plunge, clampf(0.35 + deep * 0.55 + (deep - _deep) / passed * 0.16, 0.0, 1.0), 1.0 - exp(-6.0 * passed))
 		if flat.length() > 0.004:
-			_water.set_shader_parameter(&"track", flat.normalized())
-	_water.set_shader_parameter(&"boat_at", Vector2(there.x, there.z))
-	_water.set_shader_parameter(&"plunge", _plunge)
+			_both(&"track", flat.normalized())
+	_both(&"boat_at", Vector2(there.x, there.z))
+	_both(&"plunge", _plunge)
 	_deep = deep
 	_was = there
 	_was_at = t
-	_water.set_shader_parameter(&"way", _way)
+	_both(&"way", _way)
+
+func _both(name_: StringName, value: Variant) -> void:
+	_water.set_shader_parameter(name_, value)
+	_drops.set_shader_parameter(name_, value)
 
 ## The boat's own lamps on the water about her: [place in the world, reach, colour], up to eight.
 func own_lamps(lamps: Array) -> void:
@@ -184,8 +200,8 @@ func own_lamps(lamps: Array) -> void:
 		var l: Array = lamps[i] if i < lamps.size() else [Vector3.ZERO, 0.0, Color.BLACK]
 		where.append(Vector4(l[0].x, l[0].y, l[0].z, l[1]))
 		color.append(Vector3(l[2].r, l[2].g, l[2].b))
-	_water.set_shader_parameter(&"own", where)
-	_water.set_shader_parameter(&"own_color", color)
+	_both(&"own", where)
+	_both(&"own_color", color)
 
 ## The lamps ashore that lie on the water: [place in the scene, reach, colour], up to eight.
 func reflect(lamps: Array) -> void:
