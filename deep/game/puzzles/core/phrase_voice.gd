@@ -22,6 +22,8 @@ const PAUSE := 1.1
 ## 1 is as recorded, 0.75 s a note.
 @export var pace := 1.0
 
+## Set this longer where the notes stand far apart and there is walking to do between them.
+var patience := PAUSE
 ## A note this voice does not have: it keeps the time for it and is silent.
 var without := &""
 var singing := false
@@ -35,7 +37,7 @@ func _process(delta: float) -> void:
 	if run.is_empty() or singing:
 		return
 	_quiet += delta
-	if _quiet >= PAUSE:
+	if _quiet >= patience:
 		judge()
 
 # ---- singing -----------------------------------------------------------

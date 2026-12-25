@@ -1,0 +1,33 @@
+STATION NINE
+
+TO PLAY
+  1. Unpack the zip file. Keep everything in the folder together.
+  2. Double-click play.sh. If your desktop asks, choose Run.
+     If it opens as text, open a terminal in the game folder and type
+       sh ./play.sh
+
+  To add Station Nine to your applications menu, open a terminal in the
+  game folder and type
+    sh ./add-to-menu.sh
+  This also adds a desktop shortcut if your desktop supports it.
+  Run the command again if you move the folder.
+
+HOW TO PLAY
+  See PLAYER GUIDE.txt. Headphones are a good idea.
+
+IF IT RUNS SLOWLY
+  Choose Settings, then Picture, and set Quality to Medium or Low.
+
+IF IT CRASHES OR WILL NOT START
+  Update your graphics driver first. The game needs Vulkan.
+  If the game started writing a log, look here first.
+
+    ~/.local/share/godot/app_userdata/Station Nine/logs/godot.log
+
+  Check the date on godot.log. If it matches the crash, copy it before
+  starting the game again. Send the copy to whoever gave you the game
+  and say what you were doing. Older logs have dates in their names.
+
+YOUR SAVED GAME
+  It is save.json in the "Station Nine" folder above. Replacing this
+  game folder with a newer version does not touch it.

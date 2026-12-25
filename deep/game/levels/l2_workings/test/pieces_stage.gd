@@ -18,12 +18,20 @@ func play() -> int:
 	SaveFile.path = "user://pieces_l2.json"
 	SaveFile.erase()
 	Game.level_id = &"l2_workings"
+	var only := OS.get_cmdline_user_args()
 	await _open()
-	_quiet_rooms()
-	await _board()
-	await _drills()
-	await _friends()
-	await _hidden()
+	if not only or "lift" in only:
+		await _left_behind()
+		await _kept_on_the_floor()
+		await _open()
+	if not only or "pieces" in only:
+		_quiet_rooms()
+		await _board()
+		await _drills()
+		await _friends()
+	if not only or "secrets" in only:
+		await _hidden()
+		await _ways_out()
 	print("PIECES %d bad" % bad)
 	return bad
 
@@ -168,3 +176,105 @@ func _swing(from: Vector3, hook: GrapplePoint, to: Vector3, secret: Secret) -> b
 	Input.action_release(&"jump")
 	player.motor.stop_hook()
 	return got
+
+## From each hidden place, every hook in sight: does a pull end on a floor somewhere else?
+func _ways_out() -> void:
+	var map := level.get_world_3d().navigation_map
+	var space := level.get_world_3d().direct_space_state
+	for job: Array in HOOKED:
+		var secret := level.get_node("Play/" + job[0]) as Secret
+		var out: Array[String] = []
+		for hook: GrapplePoint in get_tree().get_nodes_in_group(&"grapple_point"):
+			var from := Vector3.INF
+			for x in range(-6, 7):
+				for z in range(-6, 7):
+					var p := NavigationServer3D.map_get_closest_point(map, (job[2] as Vector3) + Vector3(x, 0, z))
+					var eye := p + Vector3.UP * 1.6
+					if absf(p.y - job[2].y) > 1.5 or eye.distance_to(hook.global_position) > player.arsenal.info(&"grapple").reach:
+						continue
+					if not space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, hook.global_position, Layers.WORLD)):
+						from = p
+			if from != Vector3.INF and await _lands(from, hook, job[2]):
+				out.append(String(hook.name))
+		_say(not out.is_empty(), "out of %s by %s" % [job[0], out])
+
+func _lands(from: Vector3, hook: GrapplePoint, secret: Vector3) -> bool:
+	for to: Vector3 in [Vector3.ZERO, Vector3(-24, 9, -12), Vector3(0, 0, 26)]:
+		player.global_position = from + Vector3.UP * 0.1
+		player.velocity = Vector3.ZERO
+		await _frames(10)
+		player.motor.start_hook(hook.global_position)
+		Input.action_press(&"move_forward")
+		for i in 60 * 5:
+			var way := to - player.global_position
+			player.view.set_facing(atan2(-way.x, -way.z))
+			await get_tree().physics_frame
+			if i > 30 and player.is_on_floor():
+				break
+		Input.action_release(&"move_forward")
+		player.motor.stop_hook()
+		await _frames(5)
+		if player.is_on_floor() and player.global_position.distance_to(secret) > 9.0:
+			return true
+	return false
+
+## Presses the lever as a player does: stands on the deck, looks at it, holds the key. Counts the places it can be done from.
+func _reach_lever(lift: WorkingsLift, lever: Interactable) -> int:
+	var places := 0
+	for spot: Vector2 in [Vector2(0, 0), Vector2(1.2, 0.5), Vector2(1.2, 1.6), Vector2(1.4, -0.8), Vector2(0, 1.6)]:
+		player.global_position = lift.global_position + Vector3(spot.x, 0.05, spot.y)
+		player.velocity = Vector3.ZERO
+		await _frames(15)
+		var to := lever.use_point() - player.view.aim_origin()
+		player.view.set_facing(atan2(-to.x, -to.z), atan2(to.y, Vector2(to.x, to.z).length()))
+		await _frames(8)
+		places += int(player.interact.target == lever)
+	return places
+
+func _press() -> void:
+	Input.action_press(&"interact")
+	await _frames(6)
+	Input.action_release(&"interact")
+
+func _left_behind() -> void:
+	Game.set_flag(&"l2_power")
+	var lift := level.get_node("Play/Lift") as WorkingsLift
+	var lever := level.get("lever") as Interactable
+	_say(await _reach_lever(lift, lever) >= 3, "the lever can be reached in the yard")
+	await _press()
+	_say(lift.moving and lift.stop == 1, "and starts the lift")
+	player.global_position = Vector3(0, 0.2, 9)
+	await _frames(300)
+	_say(lift.stop == 0 and not lift.moving and absf(lift.position.y) < 0.02 and lever.enabled, "which comes back for somebody who stepped off")
+	await _reach_lever(lift, lever)
+	await _press()
+	for i in 60 * 30:
+		if not lift.moving:
+			break
+		await get_tree().physics_frame
+	_say(lift.stop == 1 and not lift.moving and player.global_position.y < -35.0, "and takes down somebody who stays on")
+	_say(Game.checkpoint_id.ends_with("CheckFloor"), "saved on arrival: " + Game.checkpoint_id)
+
+## Continue from the save made at the bottom, as after a death to the Foreman.
+func _kept_on_the_floor() -> void:
+	await Game.retry()
+	await _frames(60)
+	level = Game.level
+	player = level.player
+	player.invulnerable = true
+	var lift := level.get_node("Play/Lift") as WorkingsLift
+	var lever := level.get("lever") as Interactable
+	var deck := level.find_child("LiftDeck", true, false) as Node3D
+	_say(lift.stop == 1 and absf(lift.global_position.y + 36.0) < 0.01, "loaded with the lift down, player at %s" % player.global_position.snapped(Vector3.ONE * 0.1))
+	var under := INF
+	for part: MeshInstance3D in deck.find_children("*", "MeshInstance3D", true, false) + ([deck] if deck is MeshInstance3D else []):
+		under = minf(under, (part.global_transform * part.get_aabb()).position.y)
+	_say(absf(under + 36.32) < 0.03, "its deck is there too: underside at y %.2f, and the body's floor is 0.32 above that" % under)
+	var fight := level.get("foreman_fight") as EncounterZone
+	fight.process_mode = Node.PROCESS_MODE_DISABLED
+	fight.done = true
+	fight.completed.emit()
+	var places := await _reach_lever(lift, lever)
+	_say(places >= 3, "after the Foreman the lever, at %s, answers from %d of 5 places on the deck" % [lever.global_position.snapped(Vector3.ONE * 0.1), places])
+	await _press()
+	_say(lift.stop == 2, "and sends the lift on down")

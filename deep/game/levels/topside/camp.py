@@ -69,6 +69,7 @@ def camp(L):
     # Olwen's kitchen: the stove first, everything else within reach of it
     s.piece("vance_stove", -0.6, -2.2, 60, loose=0.1); s.piece("crate_wood", -2.1, -2.7, 14); s.piece("crate_wood_small", -2.0, -1.6, -20); s.piece("barrel_teal", -2.9, -1.9)
     s.piece("table_mess", 1.6, -0.6, 78, loose=0.2); s.piece("bench", 0.2, 1.9, 8); s.piece("chair", 3.4, 1.0, 230); s.piece("chair", -1.2, 1.6, 150); s.piece("chair_fallen", 4.2, -2.4, 40)
+    L.node("Marker3D", (X - 0.6, y + 1.0, Z - 2.25), name="Stove"); campfire(L, X - 0.1, Z + 3.8)
     L.effect("steam", X - 0.55, y + 2.0, Z - 2.2, size=(0.25, 1.4, 0.25), amount=0.8)
     shelter(L, X - 3.7, Z - 5.8, 20); s.piece("vance_cot", -4.3, -5.8, 20); s.piece("vance_cot", -3.0, -5.4, 26); s.piece("tarp_covered", -5.4, -3.6, 70); s.piece("sketchbook", -3.4, -4.2, 20)
     shelter(L, X - 2.0, Z + 6.6, 158, 4.2, 3.0); s.piece("vance_rug", -2.0, 6.2, 70); s.piece("vance_cot", -3.0, 7.0, 74); s.piece("crate_wood_small", -0.8, 6.8, 12); s.piece("fork_box", 0.2, 7.3, 50)
@@ -94,6 +95,18 @@ def camp(L):
     L.set(lamb_chair, X + 7.4, g.at(X + 7.4, Z - 6.2), Z - 6.2, -80)
 
 
+def campfire(L, x, z):
+    """Lit for the smoke more than for the warmth: somebody else might be looking for them."""
+    y = L.land.at(x, z); rng = np.random.default_rng(8); m = solids.Mesh()
+    m.lathe("rubber", [(0.62, -0.06), (0.50, 0.035), (0.2, 0.06), (0, 0.06)], (x, y, z), None, 18)
+    for i in range(11):
+        a = math.tau * i / 11 + rng.normal(0, 0.05); m.rock("rock_prop", rng.uniform(0.11, 0.17), (x + 0.62 * math.cos(a), y + 0.05, z + 0.62 * math.sin(a)), 0, 20 + i)
+    for i in range(6):
+        a = math.tau * i / 6 + rng.normal(0, 0.15); p = np.array([math.cos(a), 0, math.sin(a)]); m.tube("wood" if i % 2 else "wood_dark", [(x, y, z) + p * 0.55 + (0, 0.06, 0), (x, y, z) - p * 0.05 + (0, 0.42, 0)], [0.05, 0.035], 7, bump=0.1, seed=i)
+    L.mesh(m, solid=False, name="Campfire", far=120)
+    L.node("TopsideFire", (x, y + 0.08, z), name="Fire")
+
+
 def lamb_chair(s):
     """Lamb's shoes, together, and Lamb's chair, facing the water. The clipboard is under a stone."""
     s.piece("chair", 0, 0, 0, loose=0); s.piece("boots", 0.55, -0.15, 0, loose=0); s.piece("papers", 0.6, 0.45, 10); s.piece("rock_b", 0.6, 0.45, 40, y=0.01, scale=0.28)
@@ -106,7 +119,7 @@ def wreckage(L):
     for i, (x, z) in enumerate(((104, 30), (93, 8), (91, 70), (104, -9))): net(L, x, z, 0, 60 + i, 1.2 - 0.15 * i)
     pots(L, 87.8, 21.2, 80, 6); pots(L, 90.0, 23.4, 20, 3); pots(L, 101.5, -31.5, 130, 4)
     for n, x, z, yaw, tilt in (("crate_wood_broken", 105, 34, 30, None), ("crate_wood", 101, 27.5, 70, (18, 6)), ("barrel", 109, 38, 10, (88, 0)), ("crate_wood_small", 107.5, 21, 50, (12, -9)), ("barrel_teal", 98, 65.5, 120, (86, 0)), ("crate_wood_small", 101.8, 58.2, 12, (0, 14)),
-            ("pallet", 103, 63, 60, (6, 4)), ("cable_reel", 95, 12.5, 30, None), ("sandbags", 88.5, 3.5, 100, None), ("crate_steel", 86, 20.2, 95, None), ("barrel_group", 82, 13.6, 10, None), ("minecart_tipped", 85, 7.0, 35, None)):
+            ("pallet", 103, 63, 60, (6, 4)), ("cable_reel", 95, 12.5, 30, None), ("sandbags", 88.5, 3.5, 100, None), ("crate_steel", 86, 20.2, 95, None), ("barrel_group", 82, 13.6, 10, None), ("minecart_tipped", 88.5, 13.5, 35, None)):
         L.piece(n, x, g.at(x, z) - (0.10 if tilt else 0.02) + (0.28 if tilt and tilt[0] > 80 else 0), z, yaw, tilt=tilt)
     m = solids.Mesh()
     for i in range(26):
@@ -127,7 +140,7 @@ def wreckage(L):
 
 def pools(L):
     for (x, z, a, b, _), y in zip(land.POOLS, L.land.pool):
-        if y > land.SEA + 0.25: L.node("Marker3D", (x, float(y), z), name=f"Pool_{x}_{z}", groups=["tide_pool"], meta=dict(rx=a, rz=b))
+        if y > land.SEA + 0.45: L.node("Marker3D", (x, float(y), z), name=f"Pool_{x}_{z}", groups=["tide_pool"], meta=dict(rx=a, rz=b))
 
 
 def build(L):

@@ -14,6 +14,10 @@ static func show_known(from: Node) -> void:
 	if list:
 		_open(from, list, &"")
 
+## Several at once, as the laboratory gives them.
+static func show_all_known(from: Node, new_one: StringName) -> void:
+	_open(from, Phrases.known(), new_one)
+
 static func show_learned(from: Node, word: StringName) -> void:
 	Phrases.learn(word)
 	_open(from, [word] as Array[StringName], word)
@@ -63,6 +67,10 @@ func _paper(word: StringName) -> Control:
 static func _named() -> bool:
 	return bool(Game.flag(&"puzzle_cards"))
 
+## The fifth has no word, only the question mark on Vance's card, until it is said on the radio at the very end.
+static func _title(word: StringName) -> String:
+	return Phrases.text(word) if word != &"thank_you" or Game.flag(&"end_07") else "?"
+
 func _draw_paper(c: Control, word: StringName, notes: Array[StringName]) -> void:
 	var box := c.custom_minimum_size
 	c.draw_rect(Rect2(Vector2(4, 6), box), Color(0, 0, 0, 0.35))
@@ -78,4 +86,4 @@ func _draw_paper(c: Control, word: StringName, notes: Array[StringName]) -> void
 			shape.append(points[i] + Vector2(p.x, -p.y) * 32.0)
 		c.draw_colored_polygon(shape, INK)
 	if _named():
-		c.draw_string(Look.font(&"SemiBold", 3), Vector2(0, box.y - 10), Phrases.text(word), HORIZONTAL_ALIGNMENT_CENTER, box.x, 18, INK)
+		c.draw_string(Look.font(&"SemiBold", 3), Vector2(0, box.y - 10), _title(word), HORIZONTAL_ALIGNMENT_CENTER, box.x, 18, INK)

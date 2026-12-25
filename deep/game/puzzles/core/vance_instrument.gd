@@ -26,7 +26,7 @@ func setup(puzzle: QuietPuzzle) -> void:
 	_frame()
 	for note in NOTES:
 		var key := KeyPiece.new()
-		key.verb = "Play"
+		key.verb = "Play the note"
 		key.tick_sound = &""
 		key.give = Vector3(0, 0, -0.018)
 		key.tilt = Vector3(0.10, 0, 0.02)

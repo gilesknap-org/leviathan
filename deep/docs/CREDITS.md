@@ -31,6 +31,10 @@ Every third-party asset: name, source URL, licence, where used.
   `base/face.npz`. Builds under the clothes, hands, skeleton and skin weights start from the **MakeHuman** base mesh and targets
   (CC0 1.0, https://github.com/makehumancommunity/makehuman), kept as `base/human.npz`.
 
+## Setpieces (`deep/game/models/setpieces`)
+
+Boat, island, Eye, heart, bore, creature, rib arches and tissue pieces are original, with no third-party meshes or textures (`deep/tools/setpieces`).
+
 ## Interface
 
 - Lettering: Aileron by Sora Sagano, CC0 1.0, https://dotcolon.net/fonts/aileron (`deep/game/ui/fonts`).
@@ -117,3 +121,8 @@ All original work made for this game and given as CC0 1.0. No recordings, sample
 - Sounds and the five phrases: computed in Python with numpy (`deep/tools/puzzles/sounds.py`).
 - Papers, signs, note strips and Kit's charts: drawn in Python (`deep/tools/puzzles/pictures.py`), with Dr Vance's stroke alphabet from the Cisterns. Printed words are set in Aileron (above).
 - Models: poured in code by the puzzles themselves; furniture is from the game's own kit.
+
+## The Kettle (`deep/game/people`)
+
+- Jukebox records and small sounds (`records`, `sounds`): original, synthesised by `deep/tools/kettle/records.py`.
+- The crew photograph (`textures/crew.webp`): original, drawn by `deep/tools/kettle/photograph.py`.

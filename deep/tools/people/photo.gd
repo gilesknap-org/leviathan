@@ -45,12 +45,13 @@ func _run() -> void:
 	slab(Vector3(6, .1, 6), Vector3(0, -.05, 0), Color(.62, .5, .42), .75, wood)
 	slab(Vector3(6, 3, .1), Vector3(0, 1.5, 1.1), Color(.8, .68, .56), .8, wood)
 	var lamp := OmniLight3D.new()
-	lamp.position = Vector3(-.85, 2.05, -1.0)
+	var at := String(opt.get("at", "-.85,2.05,-1.0")).split_floats(",")
+	lamp.position = Vector3(at[0], at[1], at[2])
 	lamp.light_color = Color(1, .82, .62)
 	lamp.light_energy = float(opt.get("lamp", "2.2"))
 	lamp.light_size = .12
 	lamp.omni_range = 7
-	lamp.shadow_enabled = true
+	lamp.shadow_enabled = not opt.has("noshadow")
 	root.add_child(lamp)
 	var fill := OmniLight3D.new()
 	fill.position = Vector3(1.9, 1.7, .4)

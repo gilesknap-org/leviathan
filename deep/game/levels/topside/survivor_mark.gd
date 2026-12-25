@@ -25,6 +25,7 @@ func _ready() -> void:
 				if key in person:
 					person.set(key, &"camp")
 			add_child(person)
+			Lips.give(person, who)
 			for n in person.find_children("*", "Interactable", true, false):
 				(n as Interactable).used.connect(func(_p: Player) -> void: talked.emit())
 			return
@@ -48,13 +49,24 @@ func _on_talk(_p: Player) -> void:
 	_talk.enabled = false
 	for entry: Dictionary in entries:
 		await Story.say_line(entry)
+	if entries[-1].get("id", "") == "msr_23" and Game.has_method(&"measure"):
+		Game.call(&"measure", &"island")
+		Game.call(&"measure", &"biscuit")
 	_busy = false
 	_talk.enabled = true
 	talked.emit()
 
 ## The next thing not yet said. What is about Biscuit waits until there is one.
 func _what_to_say() -> Array:
-	var sets: Array = Story.script_data.get("chatter", {}).get(String(who), {}).get("camp", [])
+	var chatter: Dictionary = Story.script_data.get("chatter", {})
+	var sets: Array = chatter.get(String(who), {}).get("camp", [])
+	# Mr Lamb measures everybody. Biscuit's turn comes when the rest is said, or at once if Biscuit is standing there
+	if who == &"lamb" and Game.flag(&"topside_biscuit"):
+		var last := sets.size()
+		sets = sets + chatter.get("measure", {}).get("camp", [])
+		if sets.size() > last and last not in _said and _biscuit_is_here():
+			_said.append(last)
+			return sets[last]
 	for i in sets.size():
 		var about := " ".join((sets[i] as Array).map(func(e: Dictionary) -> String: return e.text))
 		if i in _said or ((about.contains("Biscuit") or about.contains("little one")) and not Game.flag(&"topside_biscuit")):
@@ -62,6 +74,9 @@ func _what_to_say() -> Array:
 		_said.append(i)
 		return sets[i]
 	return []
+
+func _biscuit_is_here() -> bool:
+	return get_tree().get_nodes_in_group(&"biscuit").any(func(b: Node3D) -> bool: return b.global_position.distance_to(global_position) < 4.0)
 
 func _nod() -> void:
 	var t := create_tween()

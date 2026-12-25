@@ -206,8 +206,8 @@ def log(k):
 
 ITEMS = {'ammo_rivet': (ammo_rivet, 1024, 0), 'ammo_breacher': (ammo_breacher, 1024, 0), 'ammo_arc': (ammo_arc, 1024, 1.8), 'injector': (injector, 512, 1.8), 'flare': (flare, 512, 0),
          'amber': (amber, 1024, 1.8), 'keycard': (keycard, 512, 0), 'fuse': (fuse, 1024, 1.6), 'fork': (fork, 512, 0), 'log': (log, 1024, 1.2)}
-WEAPONS = {'spanner': ('fp_spanner', .55, rot(0, 90, 0), 0.), 'rivet': ('fp_rivet', .30, rot(0, 82, 0), .24), 'breacher': ('fp_breacher', .30, rot(0, 84, 0), 0.),
-           'arc': ('fp_arc', .30, rot(0, 82, 0), 2.), 'grapple': ('fp_grapple', .32, Matrix(), 1.5)}
+WEAPONS = {'spanner': ('fp_spanner', rot(0, 90, 0), 0.), 'rivet': ('fp_rivet', rot(0, 82, 0), .24), 'breacher': ('fp_breacher', rot(0, 84, 0), 0.),
+           'arc': ('fp_arc', rot(0, 82, 0), 2.), 'grapple': ('fp_grapple', Matrix(), 1.5)}
 
 
 def finish(ob, name, emit, meta):
@@ -237,7 +237,7 @@ def main(names):
         import mat
         mat._cache.clear()
         if n in WEAPONS:
-            src, ratio, r, emit = WEAPONS[n]
+            src, r, emit = WEAPONS[n]
             with bpy.data.libraries.load(os.path.join(bake.CACHE, src + '.blend')) as (a, b):
                 b.objects = ['weapon']
             ob = b.objects[0]
@@ -248,7 +248,6 @@ def main(names):
                 if im.name.startswith(src):
                     shrink(im, 1024)
             bake.set_final(ob, m)
-            geo.Kit.mod(ob, 'DECIMATE', ratio=ratio, use_collapse_triangulate=True, delimit={'UV'})
             ob.data.transform(r)
         else:
             fn, size, emit = ITEMS[n]
@@ -261,10 +260,11 @@ def main(names):
             bake.bake(ob, 'pickup_' + n, size, emit=bool(emit), samples=12)
             bake.set_final(ob, bake.final_material('pickup_' + n, bool(emit), emit or 1))
             ob.vertex_groups.clear()
-            ob.data.calc_loop_triangles()
-            n3 = len(ob.data.loop_triangles)
-            if n3 > 2900:
-                geo.Kit.mod(ob, 'DECIMATE', ratio=2900 / n3, use_collapse_triangulate=True, delimit={'UV'})
+        ob.data.calc_loop_triangles()
+        n3 = len(ob.data.loop_triangles)
+        if n3 > 2900:
+            geo.Kit.mod(ob, 'DECIMATE', ratio=2900 / n3, use_collapse_triangulate=True)
+            ob.data.validate()
         finish(ob, n, emit, meta)
     json.dump(meta, open(mp, 'w'), indent=1, sort_keys=True)
 

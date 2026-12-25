@@ -70,6 +70,16 @@ func _light(level: Node3D) -> void:
 	sun.shadow_bias = 0.06
 	sun.light_volumetric_fog_energy = 1.3
 	sun.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
+	# The open sky at her back: the west side lies in her own shadow until she turns, and must not lie in the dark
+	var open := DirectionalLight3D.new()
+	open.name = "OpenSky"
+	open.light_color = Color("a8c2f0")
+	open.light_energy = 1.05
+	open.light_specular = 0.15
+	open.light_volumetric_fog_energy = 0.0
+	open.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
+	open.basis = Basis.looking_at(-Vector3(-0.75, 0.62, 0.25).normalized())
+	add_child(open)
 	sky = ShaderMaterial.new()
 	sky.shader = load(HERE + "shaders/sky.gdshader")
 	sky.set_shader_parameter(&"noise", load(TEX + "noise/noise.webp"))
@@ -91,7 +101,7 @@ func _light(level: Node3D) -> void:
 	env.fog_light_color = Color("d9b79a")
 	env.fog_light_energy = 0.85
 	env.fog_sun_scatter = 0.22
-	env.fog_aerial_perspective = 0.55
+	env.fog_aerial_perspective = 0.92
 	env.fog_sky_affect = 0.0
 	env.fog_height = 3.0
 	env.fog_height_density = 0.010

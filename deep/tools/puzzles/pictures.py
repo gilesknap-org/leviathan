@@ -70,7 +70,7 @@ def urn_order():
     img = paper(1040, 720, (226, 216, 188), .7); d = ImageDraw.Draw(img); red = (150, 40, 30)
     d.rectangle((38, 38, 1002, 682), outline=red, width=8); d.rectangle((38, 38, 1002, 178), fill=red)
     d.text((520, 108), "THIS URN ROBS THE MAIN", font=font(66), fill=(238, 228, 204), anchor="mm")
-    for i, line in enumerate(("It takes half of whatever", "it is given.", "DO NOT CONNECT.")): d.text((520, 262 + i * 82), line, font=font(58), fill=(44, 36, 34), anchor="mm")
+    for i, line in enumerate(("It takes half", "at the fork.", "DO NOT CONNECT.")): d.text((520, 262 + i * 82), line, font=font(58), fill=(44, 36, 34), anchor="mm")
     write(img, ["GOOD TEA THOUGH"], 250, 555, 62, PENCIL, slope=-.03); return img
 
 

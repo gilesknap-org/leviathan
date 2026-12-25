@@ -7,15 +7,15 @@ const ROUTE := [
 	["rope", "take", Vector3.INF, "Rope"],
 	["the road", "go", Vector3(64, 14, 4), ""],
 	["lamp foot", "go", Vector3(61, 21, -86), ""],
-	["gallery", "go", Vector3(60, 41.6, -92.2), ""],
+	["gallery", "go", Vector3(62.2, 41.6, -91.0), ""],
 	["the lens", "take", Vector3(60, 41.6, -92.6), "Crank"],
 	["rig edge", "go", Vector3(-44, 28, 82), ""],
 	["the drill won", "clear", Vector3(-55, 28, 70), "RigFight"],
-	["the drill", "take", Vector3.INF, "DrillStop"],
+	["the drill", "take", Vector3(-53, 29, 67.6), "DrillStop"],
 	["the saddle won", "clear", Vector3(-31, 42, 11), "BiscuitFight"],
 	["the mast", "take", Vector3.INF, "Lift"],
 	["the lip", "go", Vector3(-13.5, 50, 18.5), ""],
-	["down", "breath", Vector3(-0.9, 45, 17.4), "Blowhole/Rope", "Go down with her breath", 1],
+	["down", "breath", Vector3(-0.9, 45, 17.4), "Blowhole/Rope", "Climb down the rope", 1],
 ]
 const SIDE := [
 	["the Nellie", "breath", Vector3(103.5, 3.1, 19), "Nellie/Winch", "Haul on the winch line", 3],
@@ -24,6 +24,8 @@ const SIDE := [
 	["the ring", "go", Vector3(3, 27, -115), ""],
 	["the west", "go", Vector3(-68, 25, -8), ""],
 ]
+
+var _steps: Array[Vector3] = []
 
 ## Turns corners tighter than level 1's walker: the lighthouse stair is narrow.
 class Climber extends Walker:
@@ -34,19 +36,41 @@ class Climber extends Walker:
 			_path = path(player, goal)
 		while _path.size() > 1 and (_path[0] - player.global_position).slide(Vector3.UP).length() < 0.45:
 			_path.remove_at(0)
+		# Puzzle rooms have no paths in them, so that no enemy walks in: the last few steps are straight
+		var left := goal - player.global_position
+		if _path.size() <= 1 and absf(left.y) < 1.0 and left.length() < 4.0:
+			return left * Vector3(1, 0, 1)
 		return (_path[0] - player.global_position) * Vector3(1, 0, 1) if _path else Vector3.ZERO
 
 ## The height of a step is a guess in the table: stand on what is there. Indoors and on decks the table is right.
 func _walk(goal: Vector3, title: String, within := REACH) -> void:
-	if goal.y < 40.0:
-		goal.y = _level._floor(goal.x, goal.z)
+	if goal.y < 28.5 or goal.y > 45.0:
+		var hit := _player.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(goal + Vector3.UP * 6.0, goal + Vector3.DOWN * 9.0, 1))
+		if hit:
+			goal.y = hit.position.y
 	await super(goal, title, within)
 
+func _tick() -> void:
+	await super()
+	if fmod(clock, 0.5) < 1.0 / 60.0:
+		_steps.append(_here())
+		if _steps.size() > 16:
+			_steps.pop_front()
+
 func _help(goal: Vector3, title: String) -> void:
+	_say("   lately at %s" % [_steps])
 	var way := Walker.path(_player, goal)
 	var hit := _player.get_last_slide_collision()
 	_say("   way on %s, floor %s, blocked by %s at %s" % [Array(way.slice(0, 4)).map(func(p: Vector3) -> Vector3: return p.snapped(Vector3.ONE * 0.1)), _player.is_on_floor(), hit.get_collider().get_path() if hit else "nothing", hit.get_position().snapped(Vector3.ONE * 0.1) if hit else ""])
 	super(goal, title)
+
+func _clear(post: Vector3, zone: EncounterZone, title: String) -> void:
+	await super(post, zone, title)
+	if not zone.done:
+		for e: Enemy in get_tree().get_nodes_in_group(&"enemy"):
+			if e.alive:
+				_say("   left alive: %s at %s, dormant %s, hunting %s, on floor %s" % [e.id, e.global_position.snapped(Vector3.ONE * 0.1), e.dormant, e.is_hunting(), e.is_on_floor()])
+		dead = true
 
 func play(args: PackedStringArray) -> void:
 	var opt := {from = "0", to = "99", skill = "competent", seed = "1"}

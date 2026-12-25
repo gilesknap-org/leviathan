@@ -380,7 +380,7 @@ def face(p, mat="skin", opening=10, peel=None, low=1.512, hair=True):
     return p
 
 
-def helmet(p, broken=None):
+def helmet(p, broken=None, worn=True):
     """Miner's hard hat with a front lamp. broken: optional ragged removal mask (positive = gone)."""
     H = Part("h")
     c = vec(0, .002, 1.776)
@@ -408,7 +408,7 @@ def helmet(p, broken=None):
     p.tube([a, b], [.026, .031], curve=False, k=.003, mat="metal")
     p.cut("tube", [b - [0, .006, 0], b + [0, .05, 0]], [.026, .03], curve=False, k=.001, mat="metal")
     p.ball((0, .153, 1.795), (.0255, .010, .0255), k=.001, mat="glass", sharp=6)
-    p.tube([(0, .100, 1.818), (-.035, .06, 1.866), (-.055, -.03, 1.862), (-.06, -.10, 1.80), (-.055, -.125, 1.72)], [.0038] * 2, k=.002, mat="leather")
+    p.tube([(0, .100, 1.818), (-.035, .06, 1.866), (-.055, -.03, 1.862), (-.06, -.10, 1.80), (-.055, -.125, 1.72)][:5 if worn else 4], [.0038] * 2, k=.002, mat="leather")
     return p
 
 

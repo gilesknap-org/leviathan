@@ -76,3 +76,12 @@ always covers has been drawn in or left out. For another body, change the number
 and in `show` / `hide` the meshes a clip switches; `hidden` lists meshes that stay out of sight unless a clip shows them (Lamb's stamp). Olwen's habit is her `work`, stirring; `habit_clip` names it for everybody. Head and neck move little, except in `work` and
 `startled`, so that a performance of the face can be laid over them. Clips move eyes, lids, brows and smile through blend shapes and never open the mouth: drive `mouth_open`
 in the AnimationPlayer's `mixer_applied` signal.
+
+## Talking
+
+`Lips.give(model, &"olwen")` (`core/level/lips.gd`) makes a model's mouth follow every line that person has in `script.json`, over the clip that is playing, and turns the eyes to the
+player for two or three seconds at a time. `Staging.actor`, the survivors on the beach, Mr Dobbs on the wheel and Anselm in the store call it already. The mouths are worked out beforehand by
+`tools/voice/lips.py` into `core/lips.json`; `make.py` runs it for each new take, and the test `lips` says which lines need it.
+
+A head needs, on every mesh that moves with the mouth (head, beard): `mouth_open`, `mouth_o` (round, half open) and `press` (lips shut and pressed). Without `mouth_open` nothing happens. For the
+eyes: bones `eye_r` and `eye_l` under `head`. Blinks come from the clips.

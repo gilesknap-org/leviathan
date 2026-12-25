@@ -186,6 +186,9 @@ func make(move: Array, pulling: bool) -> bool:
 		for i in piece.count + 1:
 			if piece.value == goal:
 				return true
+			# What was pushed away has to be followed.
+			if not await reach(piece):
+				break
 			var was := piece.value
 			button(true)
 			await tick(3)
@@ -198,7 +201,7 @@ func make(move: Array, pulling: bool) -> bool:
 	return await pull(piece, goal)
 
 func pull(piece: PuzzlePiece, goal: int) -> bool:
-	if not await aim(piece, 2.0):
+	if not await reach(piece):
 		return false
 	button(true)
 	await tick(4)
