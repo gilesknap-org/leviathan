@@ -48,6 +48,9 @@ func _ready() -> void:
 	_ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_ring)
 
+func is_black() -> bool:
+	return _black.color.a >= 1.0
+
 func _process(delta: float) -> void:
 	_bars = move_toward(_bars, (_scene.bars if _scene else 1.0) if _running else 0.0, delta * 1.6)
 	var size := get_viewport().get_visible_rect().size

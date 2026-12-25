@@ -36,7 +36,7 @@ func _ready() -> void:
 		m.roughness = 0.25
 		var a := deg_to_rad(90.0 - i * 40.0)
 		_glow.append(m)
-		_lamps.append(Build.part(self, Build.ball(Vector3.ONE * 0.17, 12), m, Vector3(cos(a) * 2.85, -0.1, -sin(a) * 2.85)))
+		_lamps.append(Build.part(self, Build.ball(Vector3.ONE * 0.17, 12), m, Vector3(cos(a) * 2.43, -0.1, -sin(a) * 2.43)))
 	_touch = Interactable.new()
 	_touch.verb = "Strike the collar"
 	_touch.enabled = false

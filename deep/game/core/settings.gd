@@ -37,6 +37,8 @@ var values := DEFAULTS.duplicate(true)
 var volatile := false
 var auto_resolution := AutoResolution.new()
 var _authored := {}
+## Another quality has another grid for the mist, made in the next picture.
+var _renewed := false
 var _lowpass: AudioEffectLowPassFilter
 
 func _init() -> void:
@@ -201,8 +203,14 @@ func _apply(key: StringName) -> void:
 		&"resolution", &"antialiasing", &"shadows", &"quality":
 			_apply_viewport()
 	if key in [&"quality", &"sdfgi", &"volumetrics", &"ssr", &"ssao", &"ssil", &"glow", &"brightness"]:
+		_renewed = key == &"quality"
 		for env: Environment in _authored.keys():
 			apply_environment(env)
+		if _renewed:
+			await RenderingServer.frame_post_draw
+			_renewed = false
+			for env: Environment in _authored.keys():
+				apply_environment(env)
 
 ## Vertical sync keeps the pace by itself. A limit of 60 besides, on a screen that shows 59.997, drops a picture every few seconds.
 func _apply_limit() -> void:
@@ -260,13 +268,16 @@ func apply_environment(env: Environment) -> void:
 		return
 	if not _authored.has(env):
 		_authored[env] = {
-			sdfgi = env.sdfgi_enabled, volumetrics = env.volumetric_fog_enabled, ssr = env.ssr_enabled,
+			sdfgi = env.sdfgi_enabled, volumetrics = env.volumetric_fog_enabled, sky = env.volumetric_fog_sky_affect, ssr = env.ssr_enabled,
 			ssao = env.ssao_enabled, ssil = env.ssil_enabled, glow = env.glow_enabled,
 			fog = env.fog_enabled, ambient = env.ambient_light_energy, adjust = env.adjustment_brightness,
 		}
 	var was: Dictionary = _authored[env]
 	env.sdfgi_enabled = was.sdfgi and on(&"sdfgi")
 	env.volumetric_fog_enabled = was.volumetrics and on(&"volumetrics")
+	# In the picture in which the engine throws the mist away the sky still asks for it and gets pure white. So the sky does not ask then,
+	# nor where there is no mist, as when somebody steps from the mist into the open.
+	env.volumetric_fog_sky_affect = was.sky if env.volumetric_fog_enabled and not _renewed else 0.0
 	env.ssr_enabled = was.ssr and on(&"ssr")
 	env.ssao_enabled = was.ssao and on(&"ssao")
 	env.ssil_enabled = was.ssao and on(&"ssil")
