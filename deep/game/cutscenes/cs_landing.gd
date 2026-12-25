@@ -1,10 +1,10 @@
 extends Staging
 # The Nellie comes in, half an hour before the game begins, seen by Marlow from the helm seat to the jetty planks in one
 # take. This is the timetable and what joins the parts in cutscenes/landing/: the helm, the sea with its storm and island,
-# the wreck, and the coming to. The set lies far out at sea, clear of the level: the bow is -Z, the island in the middle
+# the wreck, and the coming to. The set lies far out at sea with the level behind it, out of every picture: the bow is -Z, the island in the middle
 # with its landing towards +Z, calm water at 0. The coming to is in the level itself.
 
-const FAR_OUT := Vector3(0, 0, 3000)
+const FAR_OUT := Vector3(0, 0, -3000)
 ## When each line is said.
 const CUES := {
 	&"land_02": 2.0, &"land_03": 3.2, &"land_01": 5.5, &"land_04": 12.5, &"land_05": 15.0, &"land_06": 18.5, &"land_07": 21.0, &"land_08": 28.5,
@@ -56,7 +56,7 @@ func _direct() -> void:
 			moon.hide()
 	_far = _camera.far
 	_near = _camera.near
-	_camera.far = 1500.0
+	_camera.far = 4000.0
 	_camera.near = 0.04
 	_camera.environment = _storm.environment
 	loop(&"radio_hiss", _helm.boat.find_child("radio", true, false), -6.0)
