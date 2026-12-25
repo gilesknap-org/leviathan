@@ -133,14 +133,20 @@ The siege's own supplies appear in the hall once all three areas are healed. If 
 
 ### Can it be survived?
 
-These two walks are from the build before, and there the script did top up the ammunition when a fight began. A death ends the walk, so playing on from a save is not tested.
+`lean=1 mortal=1 retry=1`: Standard difficulty, no help with ammunition, and after a death the bot tries again from its last save as the game does.
 
-| Walk | Exit | Time | Moved by the script | Deaths |
+| Walk | Exit | Time | Deaths | Restarted at |
 | --- | --- | --- | --- | --- |
-| Mortal, seed 2 | yes | 657 s | 0 | 0, after 337 damage |
-| Mortal, seed 1 | no | 891 s | 0 | second fight of the bore |
+| Seed 1 | yes | 1199 s | 3: canal before the basin, basin, bore 2 | DockSave twice, BoreSave |
+| Seed 2 | yes | 1224 s | 1: basin | DockSave |
 
-Frame time, High at 1440p, over the level's views without fights, on this build: mean 5.1 ms, worst 6.1 ms.
+The script helped twice in seed 1 (feeders) and once in seed 2 (put on its spot), never in a fight.
+
+`at=<save>`: the bot comes to that save with 10 health, 3 rivets and nothing else, and starts again from it. Tried at HallFloor, GardenDoor, DockSave, Solved,
+BoreMouth, BoreSave and BoreSave2: none is a trap. BoreSave2 was the hardest, so it now gives 100 health instead of 60 (the walks above are from before that);
+since then both seeds get past the last fight from it at the first try, without winning it.
+
+Frame time, High at 1440p, over the level's views without fights, before staging was merged in: mean 5.1 ms, worst 6.1 ms.
 
 ## Secrets, plain to subtle
 

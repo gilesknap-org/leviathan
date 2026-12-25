@@ -24,7 +24,11 @@ func run(names: PackedStringArray) -> void:
 		if options.has("lean"):                  # about what somebody has left who comes down from Topside
 			Game.loadout = Loadout.from_dict({weapons = ["spanner", "rivet_gun", "breacher", "arc_lance", "grapple"], loaded = {rivet_gun = 12, breacher = 2, arc_lance = 100}, reserve = {rivets = 24, shells = 4}, injectors = 1, flares = 2})
 		level = load(SCENE).instantiate()
-		add_child(level)
+		if options.has("retry"):                 # the game itself puts the next one in its place
+			get_tree().root.add_child(level)
+			get_tree().current_scene = level
+		else:
+			add_child(level)
 		for i in 6:
 			await get_tree().physics_frame
 		p = level.player
@@ -245,16 +249,7 @@ var last := 100.0
 var moved := 0
 
 func walk() -> void:
-	p.invulnerable = not options.has("mortal")
-	p.health_changed.connect(func(v: float) -> void: hurt += maxf(last - v, 0.0); last = v)
-	p.died.connect(func(hit: Hit) -> void: print("DIED   %5.0f s at %s by %s" % [clock, p.global_position.snapped(Vector3.ONE * 0.1), hit.source.name if is_instance_valid(hit.source) else hit.kind]))
-	Story.cutscene_started.connect(func(id: StringName) -> void: print("       %5.0f s cutscene %s" % [clock, id]))
-	for zone: EncounterZone in level.find_children("*", "EncounterZone", true, false):
-		zone.started.connect(func() -> void: print("       %5.0f s fight %s" % [clock, zone.name]); _supply())
-		zone.completed.connect(func() -> void: print("       %5.0f s won %s, hurt so far %d, rivets %s, shells %s" % [clock, zone.name, hurt, Game.loadout.reserve.get("rivets", 0), Game.loadout.reserve.get("shells", 0)]))
-	bot = Walker.new()
-	bot.setup(p, StringName(options.get("skill", "competent")), int(options.get("seed", 1)))
-	add_child(bot)
+	_take_charge()
 	if options.has("lean"):
 		_watch_supplies()
 	var first := int(options.get("from", 0))
@@ -262,7 +257,12 @@ func walk() -> void:
 	for id: String in {Welcome = 4, GardenFight = 10, GardenRage = 10, Rapids = 13, ValveRoom = 13, FineVessel = 13, BasinFight = 13, CanalRage = 13}:
 		if first >= {Welcome = 4, GardenFight = 10, GardenRage = 10, Rapids = 13, ValveRoom = 13, FineVessel = 13, BasinFight = 13, CanalRage = 13}[id]:
 			(level.find_child(id, true, false) as EncounterZone).done = true
-	for i in ROUTE.size():
+	var i := -1
+	if options.has("at"):
+		i = await _poorly_at(options.at) - 1
+		first = 0
+	while i + 1 < ROUTE.size():
+		i += 1
 		var r: Array = ROUTE[i]
 		if i < first:
 			_grant(r)
@@ -278,12 +278,76 @@ func walk() -> void:
 			await _go(r[0], r[1], 140.0)
 			await _do(r)
 		if not p.alive:
-			break
+			deaths += 1
+			if not options.has("retry") or deaths >= int(options.get("deaths", 4)):
+				break
+			i = await _again_from() - 1
+			first = 0
+			continue
 		print("STEP   %5.0f s %s, wardens %d" % [clock, r[0], (level as Node).escort.living().size()])
 		if i == int(options.get("to", 99)):
 			break
-	print("WALK   %.0f s, hurt %d, moved by hand %d times, finished %s, secrets %s" % [clock, hurt, moved, level.finished, level.secrets()])
+	print("WALK   %.0f s, hurt %d, deaths %d, moved by hand %d times, finished %s, secrets %s" % [clock, hurt, deaths, moved, level.finished, level.secrets()])
 	bot.queue_free()
+
+func _take_charge() -> void:
+	p.invulnerable = not options.has("mortal")
+	last = p.health
+	p.health_changed.connect(func(v: float) -> void: hurt += maxf(last - v, 0.0); last = v)
+	p.died.connect(func(hit: Hit) -> void: print("DIED   %5.0f s at %s by %s; %s; running: %s" % [clock, p.global_position.snapped(Vector3.ONE * 0.1), hit.source.name if is_instance_valid(hit.source) else hit.kind, _load(), _who()]))
+	for zone: EncounterZone in level.find_children("*", "EncounterZone", true, false):
+		zone.started.connect(func() -> void: print("       %5.0f s fight %s" % [clock, zone.name]); _supply())
+		zone.completed.connect(func() -> void: print("       %5.0f s won %s, hurt so far %d, %s" % [clock, zone.name, hurt, _load()]))
+	bot = Walker.new()
+	bot.setup(p, StringName(options.get("skill", "competent")), int(options.get("seed", 1)) + deaths)
+	add_child(bot)
+
+## at=GardenDoor hp=10 rivets=3 shells=0 injectors=0: somebody reaches that save in this state, dies later and tries again from it.
+func _poorly_at(id: String) -> int:
+	var here: int = PICK_UP[id]
+	for i in here:
+		_grant(ROUTE[i])
+	for z: String in WON_BEFORE:
+		if here >= WON_BEFORE[z]:
+			(level.find_child(z, true, false) as EncounterZone).done = true
+	await step(30)
+	p.invulnerable = true
+	p.health = float(options.get("hp", "10"))
+	Game.loadout.loaded[&"rivet_gun"] = int(options.get("rivets", "3"))
+	Game.loadout.loaded[&"breacher"] = 0
+	Game.loadout.reserve["rivets"] = 0
+	Game.loadout.reserve["shells"] = int(options.get("shells", "0"))
+	Game.loadout.injectors = int(options.get("injectors", "0"))
+	(level.find_children(id, "Checkpoint", true, false)[0] as Checkpoint).activate()
+	return await _again_from()
+
+const WON_BEFORE := {Welcome = 5, GardenFight = 11, GardenRage = 11, Rapids = 13, ValveRoom = 13, FineVessel = 13, BasinFight = 13, CanalRage = 13, Hold = 17, Bore1 = 18, Bore2 = 19}
+
+## Where each save takes the walk up again.
+const PICK_UP := {AfterTruce = 2, HallFloor = 3, RelaySave = 5, GardenDoor = 5, DockSave = 11, BasinSave = 12, NurseryDoor = 14, NerveSave = 15, Solved = 16, BoreMouth = 17, BoreSave = 18, BoreSave2 = 19}
+var deaths := 0
+
+## "Try again" on the death screen.
+func _again_from() -> int:
+	bot.queue_free()
+	release()
+	_want = null
+	_spurned.clear()
+	_begun.clear()
+	await get_tree().create_timer(1.0).timeout
+	await Game.retry()
+	level = Game.level
+	await step(6)
+	p = level.player
+	_take_charge()
+	if options.has("lean"):
+		_look_about()
+	var here := Game.checkpoint_id.get_file()
+	var next: int = PICK_UP.get(here, 0)
+	while ROUTE[next][2].begins_with("node ") and Game.flag((level.find_child(ROUTE[next][2].substr(5), true, false) as FeverNode).flag):
+		next += 1
+	print("BACK   %5.0f s, death %d, at %s with %s; on to %s" % [clock, deaths, here if here else "the start", _load(), ROUTE[next][0]])
+	return next
 
 ## The bot has no eye for pickups off its path; it gets what a player would have found by now.
 func _supply() -> void:
@@ -332,16 +396,19 @@ func _lying() -> int:
 	return sum
 
 func _load() -> String:
-	return "rivets %d, shells %d, injectors %d" % [_rivets(), _shells(), Game.loadout.injectors]
+	return "health %d, rivets %d, shells %d, injectors %d" % [p.health, _rivets(), _shells(), Game.loadout.injectors]
 
 func _watch_supplies() -> void:
-	_things.assign(level.find_children("*", "Pickup", true, false))
 	get_tree().node_added.connect(func(n: Node) -> void:
 		if n is Pickup:
 			_things.append(n))
-	_had = _worth()
 	print("AMMO      0 s start: ", _load())
 	Game.checkpoint_reached.connect(func() -> void: print("AMMO   %5.0f s save %s: %s" % [clock, Game.checkpoint_id.get_file(), _load()]))
+	_look_about()
+
+func _look_about() -> void:
+	_things.assign(level.find_children("*", "Pickup", true, false))
+	_had = _worth()
 	for zone: EncounterZone in level.find_children("*", "EncounterZone", true, false):
 		zone.started.connect(func() -> void:
 			_begun[zone.name] = [_worth(), _gained]
@@ -592,6 +659,8 @@ func _burn(node: FeverNode, stand: Vector3) -> void:
 		Game.loadout.reserve["rivets"] = 0
 		Game.loadout.loaded[&"rivet_gun"] = 0
 	for f: FeverFeeder in node._mine():
+		if not p.alive:
+			return
 		var at := f.global_position + f.global_basis.y * f.radius
 		# Where on the floor round here can it be seen from? Go there, and if the eye finds something in the way, to the next.
 		# Nobody starts on a feeder with an empty gun while rivets lie about
@@ -649,8 +718,9 @@ func _burn(node: FeverNode, stand: Vector3) -> void:
 			var ray := p.get_world_3d().direct_space_state.intersect_ray(line)
 			var met := "nothing" if not ray else str(ray.collider.owner_body.name) if ray.collider is Hitbox else str(ray.collider.name)
 			meets[met] = meets.get(met, 0) + 1
-			if options.has("lean") and _rivets() == 0 and _shells() > 0 and p.arsenal.current != &"breacher":
-				p.arsenal.select(&"breacher")
+			var gun := &"breacher" if _rivets() == 0 and _shells() > 0 else &"rivet_gun"
+			if options.has("lean") and p.arsenal.current != gun:
+				p.arsenal.select(gun)
 				for k in 60:
 					await _tick()
 			bot._mouse(MOUSE_BUTTON_LEFT, true)
@@ -667,9 +737,11 @@ func _burn(node: FeverNode, stand: Vector3) -> void:
 					await _tick()
 			shots += 1
 		print("SHOT   %5.0f s %s with %d from %s, aimed at %s" % [clock, f.name if is_instance_valid(f) else "feeder", shots, p.global_position.snapped(Vector3.ONE * 0.1), meets])
-		if is_instance_valid(f) and f.health > 0.0:
+		if is_instance_valid(f) and f.health > 0.0 and p.alive:
 			f.smash()
 			moved += 1
+	if not p.alive:
+		return
 	await _go("the node", stand, 120.0)
 	await step(80)
 	_hands_off()
@@ -687,7 +759,7 @@ func _burn(node: FeverNode, stand: Vector3) -> void:
 	release()
 	bot.active = true
 	print("BURNT  %5.0f s %s %s" % [clock, node.name, "by hand" if Game.flag(node.flag) else "NOT, stood %.1f m off, open %s, sees %s" % [p.global_position.distance_to(node.global_position), node.is_open, p.interact.target if "interact" in p else ""]])
-	if not Game.flag(node.flag):
+	if not Game.flag(node.flag) and p.alive:
 		moved += 1
 		node.burn()
 
