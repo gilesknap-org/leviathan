@@ -125,11 +125,21 @@ func _light_up(land: Node3D) -> void:
 	_lamp(place.call("lamp_mast"), Color("ff3a22"), 0.20, 0.7, _approach + 1.0, 3.0)
 	_lit = OmniLight3D.new()
 	_lit.light_color = amber
-	_lit.light_energy = 3.0
+	_lit.light_energy = 4.0
 	_lit.omni_range = 26.0
 	_lit.light_volumetric_fog_energy = 0.0
 	add_child(_lit)
 	_lit.position = place.call("lamp_jetty")
+	# The lamp at the end of the jetty, which is close by when she lies alongside: on the piles, and on her bow
+	var end := OmniLight3D.new()
+	end.light_color = amber
+	end.light_energy = 5.0
+	end.omni_range = 20.0
+	end.shadow_enabled = true      # or it would shine through the wheelhouse roof
+	end.light_volumetric_fog_energy = 0.0
+	add_child(end)
+	_yards.append(end)
+	end.position = Vector3(-13.4, 7.5, 109.4)
 	for name_: String in ["lamp_yard_1", "lamp_yard_2"]:
 		var yard := OmniLight3D.new()
 		yard.light_color = Color("ffc983")
