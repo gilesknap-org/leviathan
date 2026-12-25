@@ -109,6 +109,7 @@ def timber(L):
         (x0, z0), (x1, z1) = node(e[:2]), node(e[2:]); L.mesh(P.props_along([(x0, 5.4, z0), (x1, 5.4, z1)], 2.4, h=2.4, seed=5 + k * 7), solid=False, name="Props")
     y = 5.43
     solid(L, P.walkway([(-60.0, y, 25), (-66, y, 24.9), (-73, y, 24.9), (-78.6, y, 25.4), (-79.4, y, 29), (-79.4, y, 38), (-79.4, y, 46.5)], width=2.2, rails="l", plank=True, gaps=((1.9, 4.2), (10, 12.5), (27, 29.5))), "StoreDeck")
+    L.colliders.append(((-82.0, 0.0, 28.0), (-80.62, 16.0, 51.0)))        # the slot between its rail and the rock, which holds whoever gets into it
     solid(L, P.walkway([(-60.0, y, 36), (-63.2, y, 36), (-66.4, y, 36)], width=2.2, rails="lr", plank=True, gaps=((1.9, 4.2),)), "StoreStub")
     solid(L, P.walkway([(-63.0, y, 26.1), (-63.0, y, 34.9)], width=1.8, rails="r", plank=True), "StoreEast")
     solid(L, P.steps((-68.4, 0.0, 49.0), (-78.4, y, 49.0), width=2.0, rails="lr"), "StoreStair")

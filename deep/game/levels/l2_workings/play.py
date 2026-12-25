@@ -24,6 +24,9 @@ def build(L):
     L.start(*at(-135, 31, 11.85), yaw=-135)
     zones(L); hub(L); east(L); timber(L); sump(L); finale(L); secrets(L)
     L.link((0, 0, 3.3), (0, F, 5), enemies=False)
+    # Skitters leap on to the yard's containers, and had no way down again
+    for a, b in (((19.4, 2.54, 18.6), (21.1, 0, 18.9)), ((-9.7, 2.6, 21.6), (-7.9, 0, 22.1)), ((-17.2, 5.2, 36.3), (-17.4, 0, 34.8))):
+        L.link(a, b)
     L.link((11.2, 7.8, 14.9), (13.0, 5.2, 19.3), kind="jump"); L.link((13.0, 5.2, 19.3), (11.6, 0, 22.8)); L.link((-10.7, 2.5, 15.0), (-11.4, 0, 20.4))
 
 
