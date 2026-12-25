@@ -95,8 +95,9 @@ void fragment() {
 	float far = smoothstep(9.0, 34.0, -VERTEX.z);
 	dirt = mix(dirt, 0.30 * share + 0.35 * dirt, far * wall);
 	// Rain has washed it down in streaks, and bared ribs and corners still show from far off
-	vec3 side = vec3(n.z, 0.0, -n.x);
-	float run = textureLod(noise, vec2(dot(spos, side) * 0.55, spos.y * 0.03 + 0.3), clamp(log2(max(-VERTEX.z, 1.0) * 0.30), 0.0, 5.0)).y;
+	// Along the wall by the nearer axis: measured along the normal's own tangent, a round thing far from the origin gets a hundred fine stripes
+	float along = abs(n.x) > abs(n.z) * 1.02 ? -sign(n.x) * spos.z : sign(n.z) * spos.x;
+	float run = textureLod(noise, vec2(along * 0.55, spos.y * 0.03 + 0.3), clamp(log2(max(-VERTEX.z, 1.0) * 0.30), 0.0, 5.0)).y;
 	base *= 1.0 - wall * min(grime * streaks, 1.0) * mix(0.35, 0.75, far) * smoothstep(0.42, 0.66, run);
 	base = mix(base, under * 0.55, far * mask.r * min(wear, 1.0) * 0.55);
 	base = mix(base, base * 0.22 + grime_color * 0.45, min(dirt, 0.92)); rough = mix(rough, 0.90, dirt * 0.7); metal *= 1.0 - dirt * 0.6;

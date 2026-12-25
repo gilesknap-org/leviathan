@@ -43,6 +43,8 @@ var _cilia: Array[ShaderMaterial] = [load("res://levels/l4_fever/materials/cilia
 var _siege_wait := 0.0
 var _held := {}
 var _few := 0.0
+# Enemy -> [seconds it was out of sight and came no nearer, times it was let in again, how near it has been]
+var _sulking := {}
 var _count := 0
 var _lanterns: Array[Node3D] = []
 var _lit_from := Vector3.INF
@@ -373,14 +375,17 @@ func _physics_process(delta: float) -> void:
 		player.reset_physics_interpolation()
 	elif player.is_on_floor():
 		_footing = at
-	_give_up()
+	if not Coop.guest:
+		_give_up()
+		_call_the_last()
 	_mind_biscuit()
 	_siege(at)
 	if Game.flag(&"l4_lamps"):             # one fight at a time: the pit stays quiet from now on
 		var under := find_child("Underneath", true, false) as EncounterZone
 		if under and not under.running:
 			under.done = true
-	if burnt() == 3 and not Game.flag(&"l4_lamps") and Vector2(at.x, at.z).length() < 28.0 and at.y > -2.0 and at.y < 16.0:
+	if burnt() == 3 and not Game.flag(&"l4_lamps") and Coop.players().any(func(p: Player) -> bool:
+			return Vector2(p.global_position.x, p.global_position.z).length() < 28.0 and p.global_position.y > -2.0 and p.global_position.y < 16.0):
 		Game.set_flag(&"l4_lamps")
 		Game.set_objective("Defend the hall until the gate opens")
 	if Game.flag(&"l4_bore"):
@@ -396,11 +401,73 @@ func _give_up() -> void:
 			if is_instance_valid(e) and e.alive and Coop.players().all(func(p: Player) -> bool: return e.global_position.distance_to(p.global_position) > LEFT_BEHIND[id]):
 				e.queue_free()
 
+## Once nobody else is coming, the last few come for the player instead of waiting on some petal until they are found.
+## Whoever cannot get there is let in again nearby, where nobody is looking; the third time it is given up.
+func _call_the_last() -> void:
+	const FEW := 3
+	const PATIENCE := 10.0
+	for id: String in LEFT_BEHIND:
+		var zone := find_child(id, true, false) as EncounterZone
+		if not zone or not zone.running or zone._waiting or zone._pending > 0 or zone.remaining() > FEW or zone.wave + 1 < zone._all_waves().size():
+			continue
+		for e: Enemy in zone._alive.duplicate():
+			if not is_instance_valid(e) or not e.alive:
+				continue
+			if not e.is_hunting():
+				zone._point_at_player(e, 0.0)
+			var its: Array = _sulking.get_or_add(e.get_instance_id(), [0.0, 0, INF])
+			var near := _nearest(e.global_position)
+			var gap := e.global_position.distance_to(near)
+			its[0] += 0.25
+			if zone._in_play(e) or gap < its[2] - 2.0:
+				its[0] = 0.0
+				its[2] = gap
+			if not zone.has_player():
+				if its[0] >= PATIENCE * 1.5:
+					e.queue_free()               # the player has gone on, and this one neither follows nor is seen
+				continue
+			if its[0] < PATIENCE:
+				continue
+			var door := _way_in(zone, near)
+			if its[1] == 2:
+				e.queue_free()
+			elif door:
+				its[0] = 0.0
+				its[1] += 1
+				its[2] = INF
+				Sfx.play(door.cue, door.global_position, 3.0)
+				e.velocity = Vector3.ZERO
+				e.global_position = door.global_position + Vector3.UP * 0.05
+				e.reset_physics_interpolation()
+				zone._point_at_player(e, 0.25)
+
+func _nearest(at: Vector3) -> Vector3:
+	var near := player.global_position
+	for p in Coop.players():
+		if p.alive and at.distance_to(p.global_position) < at.distance_to(near):
+			near = p.global_position
+	return near
+
+## The nearest entrance on a floor that nobody is looking at; one floor up or down counts as much further. Whatever kinds it is kept for:
+## a spitter from the gallery that never gets a shot comes in below.
+func _way_in(zone: EncounterZone, at: Vector3) -> SpawnPoint:
+	var best: SpawnPoint
+	var least := INF
+	for door: SpawnPoint in zone.find_children("*", "SpawnPoint", true, false):
+		var gap := door.global_position.distance_to(at)
+		if door.on_surface or gap < zone.min_distance or not EncounterZone._grounded(door) or EncounterZone._seen(get_viewport().get_camera_3d(), door.global_position):
+			continue
+		gap += 4.0 * absf(door.global_position.y - at.y)
+		if gap < least:
+			least = gap
+			best = door
+	return best
+
 ## While the gate lets go, nobody in the hall loses interest: the player may be down the windpipe or up on the gallery.
 func _siege(at: Vector3) -> void:
 	_siege_wait -= 0.25
 	var zone := find_child("Hold", true, false) as EncounterZone
-	if _siege_wait > 0.0 or not zone or not zone.running:
+	if _siege_wait > 0.0 or Coop.guest or not zone or not zone.running:
 		return
 	_siege_wait = 5.0
 	# The last few must not sulk on the gallery while the gate waits

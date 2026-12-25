@@ -17,6 +17,7 @@ var _feet := ""
 var _dry: Array[Vector3] = []
 var _dry_wait := 0.0
 var _washed := false
+var _cut := 0
 ## When the sea last put the player back, in seconds of play.
 var _washed_at := -99.0
 var _clock := 0.0
@@ -291,7 +292,7 @@ func _process(delta: float) -> void:
 ## A parasite that has fallen off the island, or lost the player on another hill, would hold its fight open for ever.
 func _mind_the_lost(delta: float) -> void:
 	_lost_wait -= delta
-	if _lost_wait > 0.0:
+	if _lost_wait > 0.0 or Coop.guest:
 		return
 	_lost_wait = 2.0
 	for e: Enemy in get_tree().get_nodes_in_group(&"enemy"):
@@ -302,7 +303,7 @@ func _mind_the_lost(delta: float) -> void:
 		var was: Array = _astray.get(id, [0, Vector3.INF])
 		# On its way to you is not astray, however far. Hunting without getting anywhere is
 		var coming: bool = e.is_hunting() and e.global_position.distance_to(was[1]) > 1.5
-		if not e.alive or not zone_of or not zone_of.running or coming and was[0] > 0 or e.global_position.distance_to(player.global_position) < 22.0:
+		if not e.alive or not zone_of or not zone_of.running or coming and was[0] > 0 or Coop.players().any(func(p: Player) -> bool: return e.global_position.distance_to(p.global_position) < 22.0):
 			_astray.erase(id)
 			continue
 		_astray[id] = [was[0] + 1, e.global_position]
@@ -323,11 +324,39 @@ func _mind_the_sea(delta: float) -> void:
 		_wash_up()
 		return
 	_dry_wait -= delta
-	if _dry_wait < 0.0 and player.is_on_floor() and at.y > TopsideLight.SEA - 0.2:
+	if _dry_wait < 0.0 and player.is_on_floor():
 		_dry_wait = 1.0
+		# At the foot of the cliffs, with no way back up: the next wave but three fetches whoever stands there
+		if at.y < 8.0 and _cut_off(at):
+			_cut += 1
+			if _cut > 5:
+				_cut = 0
+				_wash_up()
+			return
+		_cut = 0
+		if at.y < TopsideLight.SEA - 0.2:
+			return
 		_dry.append(at)
 		if _dry.size() > 3:
 			_dry.pop_front()
+
+## No way on foot from here to the beach where one begins. On that beach itself, with its boat and its broken jetty, nobody is.
+func _cut_off(at: Vector3) -> bool:
+	if at.x > 90.0:
+		return false
+	var home := (find_child("PlayerStart") as Node3D).global_position
+	var query := NavigationPathQueryParameters3D.new()
+	query.map = get_world_3d().navigation_map
+	query.start_position = at
+	query.target_position = home
+	query.navigation_layers = 5
+	# The whole island is a long way round, and the ways are not there in the first seconds: then nobody is cut off
+	query.path_search_max_polygons = 0
+	if NavigationServer3D.map_get_iteration_id(query.map) == 0 or NavigationServer3D.map_get_closest_point(query.map, home).distance_to(home) > 3.0:
+		return false
+	var result := NavigationPathQueryResult3D.new()
+	NavigationServer3D.query_path(query, result)
+	return result.path.is_empty() or result.path[0].distance_to(at) > 3.0 or result.path[-1].distance_to(home) > 3.0
 
 func _wash_up() -> void:
 	_washed = true

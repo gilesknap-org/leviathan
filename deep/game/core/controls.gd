@@ -13,21 +13,21 @@ const TABLE := {
 	look_left = ["Look left", [], ["a2-"]],
 	look_right = ["Look right", [], ["a2+"]],
 	fire = ["Fire", ["m1"], ["a5+"]],
-	aim = ["Aim", ["m2"], ["b8"]],
+	aim = ["Aim", ["m2"], ["a4+"]],
 	reload = ["Reload", [KEY_R], ["b2"]],
 	interact = ["Use", [KEY_E], ["b2"]],
 	jump = ["Jump / climb", [KEY_SPACE], ["b0"]],
-	sprint = ["Sprint", [KEY_SHIFT], ["b9"]],
-	crouch = ["Crouch / slide", [KEY_CTRL], ["b7"]],
+	sprint = ["Sprint", [KEY_SHIFT], ["b7"]],
+	crouch = ["Crouch / slide", [KEY_CTRL], ["b1"]],
 	dash = ["Dash", [KEY_Q, KEY_ALT], ["b9"]],
-	melee = ["Spanner strike", [KEY_V, "m4"], ["b1"]],
+	melee = ["Spanner strike", [KEY_V, "m4"], ["b8"]],
 	grapple = ["Grapple", [KEY_C, "m3"], ["b10"]],
-	flare = ["Throw flare", [KEY_G], ["a4+"]],
+	flare = ["Throw flare", [KEY_G], ["b13"]],
 	heal = ["Use injector", [KEY_X], ["b11"]],
 	lamp = ["Lamp", [KEY_F], ["b12"]],
 	sense = ["Show objective", [KEY_TAB], ["b14"]],
 	weapon_wheel = ["Hold for weapon wheel", [KEY_Z], ["b3"]],
-	weapon_next = ["Next weapon", ["wd"], ["b13"]],
+	weapon_next = ["Next weapon", ["wd"], []],
 	weapon_prev = ["Previous weapon", ["wu"], []],
 	weapon_1 = ["Spanner", [KEY_1], []],
 	weapon_2 = ["Rivet gun", [KEY_2], []],
@@ -37,13 +37,13 @@ const TABLE := {
 	journal = ["Journal", [KEY_J], []],
 	pause = ["Pause", [KEY_ESCAPE], ["b6"]],
 }
-# The pad column above is the classic Halo layout, with this game's extra moves on the buttons
-# Halo leaves free. These are the differences of the others.
+# The pad column above is laid out as Halo is today, with this game's extra moves on the buttons
+# Halo leaves free. These are the differences of the other, the Halo of the first games.
 const LAYOUTS: Array[Dictionary] = [
 	{},
-	{aim = ["a4+"], sprint = ["b7"], crouch = ["b1"], melee = ["b8"], flare = ["b13"], weapon_next = []},
+	{aim = ["b8"], sprint = ["b9"], crouch = ["b7"], melee = ["b1"], flare = ["a4+"], weapon_next = ["b13"]},
 ]
-enum { HALO, MODERN }
+enum { HALO, CLASSIC }
 # Menu page turning and what moves the map; not remappable.
 ## The engine's own menu actions need not come with a pad button, or only for the first pad.
 const MENU := {tab_left = [KEY_Q, "b9"], tab_right = [KEY_E, "b10"], ui_accept = ["b0"], ui_cancel = ["b1"],

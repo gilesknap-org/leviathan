@@ -31,6 +31,8 @@ const STATION := {
 	"brass": ["a88443", "metal", {metallic = 0.9, roughness = 0.35, chips = 0.0}],
 	"rust": ["9a5c3c", "rust", {albedo_mix = 1.0, roughness = 0.9, wear = 0.3, relief = 1.0}],
 	"floor_plate": ["5d6365", "tread", {metallic = 0.75, roughness = 0.45, scale = 1.0, relief = 1.4, chips = 0.0, wear = 0.6}],
+	"render_white": ["cbc9bd", "scan_slab", {albedo_mix = 0.12, scale = 0.30, roughness = 0.82, relief = 0.55, wear = 0.35, chips = 0.10, under = "8f8b82", under_metal = 0.0, streaks = 0.45, grime = 0.9, grime_color = "6a3a20"}],
+	"render_red": ["8c3024", "scan_slab", {albedo_mix = 0.12, scale = 0.30, roughness = 0.80, relief = 0.55, wear = 0.35, chips = 0.22, under = "a9a498", under_metal = 0.0, streaks = 0.45, grime = 0.9, grime_color = "4a2616"}],
 	"concrete": ["b4b1ab", "scan_slab", {albedo_mix = 1.0, scale = 0.30, roughness = 0.85, relief = 1.2, wear = 0.35, chips = 0.0, under = "a09d97", under_metal = 0.0}],
 	"lino_cream": ["a99e80", "scan_lino", {scale = 0.8, roughness = 0.42, relief = 0.35, wear = 0.3, chips = 0.0, under = "6b6453", under_metal = 0.0, rough_map = 0.35}],
 	"lino_dark": ["2e3a38", "scan_lino", {scale = 0.8, roughness = 0.40, relief = 0.35, wear = 0.3, chips = 0.0, under = "6b6453", under_metal = 0.0, rough_map = 0.35}],
