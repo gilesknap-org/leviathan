@@ -87,7 +87,7 @@ func _direct() -> void:
 	act(radio, _her.hide)
 	sound(on(&"end_07", -1.3), &"radio_hiss", _boat, -8.0)
 	_cut(radio, Vector3(-0.05, 2.86, -1.75), Vector3(-0.72, 2.72, -2.95), {to = Vector3(-0.32, 2.80, -2.12), fov = 44.0})
-	_cut(after(&"end_07", 0.1), Vector3(-0.35, 2.3, 2.48), Vector3(1.7, 2.5, 2.53), {to = Vector3(-0.2, 2.3, 2.48), fov = 32.0, focus = 1.9})
+	_cut(after(&"end_07", 0.1), Vector3(-0.35, 2.3, 2.48), Vector3(1.7, 2.5, 2.49), {to = Vector3(-0.2, 2.3, 2.46), fov = 29.0, focus = 1.9})
 	_cut(on(&"end_08", -0.7), Vector3(-3.05, 2.18, 3.3), Vector3(-1.55, 2.1, 3.02), {to = Vector3(-2.95, 2.18, 3.25), fov = 34.0, focus = 1.6})
 	# A small boat.
 	shot(after(&"end_08", 0.8), _at + Vector3(30, 5.0, 17), _at + Vector3(-60, 7.0, -4), {to = _at + Vector3(40, 9.0, 22), fov = 40.0, fov_to = 44.0})
@@ -139,7 +139,8 @@ func _seat_everybody() -> void:
 	for who: String in PLACES:
 		if ResourceLoader.exists(PEOPLE % who):
 			var a := actor(PEOPLE % who, PLACES[who], 86.0, StringName(who), _boat)
-			a.settle_into(&"sit" if a.player and a.player.has_animation(&"sit") else &"idle", 0.0)
+			var clip := &"work" if who == "anselm" else &"sit"	# he knits; he always knits
+			a.settle_into(clip if a.player and a.player.has_animation(clip) else &"idle", 0.0)
 			_folk[StringName(who)] = a
 
 func _do(who: StringName, clip: StringName) -> void:
