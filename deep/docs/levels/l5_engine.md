@@ -168,6 +168,17 @@ A walk only counts if it was made after the last build.
 **Views to judge on a good card** (`views.py` has them all): 02 first sight, 04, 10 to 14, 25 crown, 30 separator, 45 shelf to heart, 47 last post, 56 auricle, 60 ring, 70 to 73 drill deck and wound,
 81 garden, 83 hall, 85 bell, 86 arches, 90 to 92 Topside, 95 to 99 the ending.
 
+## Ammunition
+
+Reckoned for somebody who arrives with 36 rivets, 6 shells and 1 injector and who missed the arc lance (it lies on one of three ways through the Cisterns). `walk.gd -- calm=1 honest=1` starts with just that, gives
+nothing on the way, leaves the Brood Mother to be shot, and prints rivets, shells and injectors at every save, at both ends of every fight and whenever the guns are empty. `rivets=`, `shells=` and `lance=1` change the start.
+Before Christmas the walk always began with 72 rivets and 14 shells and knocked her phases off itself, so it could not show that the first two fights emptied the guns, nor that one could reach her with ten rivets.
+
+* **On the way.** Rivets and shells before or in every fight. In the first full walk after this the guns never ran dry before her, and the bot reached her with 64 rivets and 13 shells instead of 10 and 1.
+* **The Brood Mother** (`engine_bags.gd`). Two bags come down from the rig as she wakes, more where she goes at each phase, and one more whenever the player is under 14 rivets with none lying near. Shells are not counted: they do nothing
+  at 15 m. Without this the fight could truly end in nothing: with her sacs burst no skitters come, so there is nothing to beat with the spanner for rivets.
+* **One fight at a time.** Residents of a fight hear shots at two fifths of the usual distance until somebody comes near. A rivet carries 34 m, and one in the gallery used to wake the yard, the bridge and the crown.
+
 ## Needs from others
 
 * **Quiet puzzles.** Notes, lengths, shapes and colours come from `puzzles/phrases.json` through `Phrases`, `NoteShape` and `PuzzleSound`; nothing is copied here. The irons speak in the posts' brass voice, she in her own.
