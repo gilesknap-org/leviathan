@@ -108,7 +108,7 @@ const SCAN := {
 	"scan_boots": {grime = 0.3, brightness = 1.2}, "scan_chair": {grime = 0.5}, "scan_desk": {grime = 0.5}, "scan_rack": {grime = 0.4}, "scan_box": {grime = 0.5}, "scan_case": {grime = 0.4},
 	# The pier's boards again, dry: rough for crates, oiled for seats and counters
 	"scan_board": {map = "scan_pier_planks", grime = 0.45, tint = "f2dcb8", brightness = 1.9, colour = 0.75}, "scan_seat": {map = "scan_pier_planks", grime = 0.35, tint = "f0b88c", brightness = 2.5, colour = 0.55},
-	"scan_pier_planks": {rain = 0.75, grime = 0.3, tint = "e8e2d8"}, "scan_pier_poles": {rain = 0.5, grime = 0.4},
+	"scan_pier_planks": {rain = 0.75, grime = 0.3, tint = "c4a88c", depth = 1.6, soaked = 1.0, grain = 1.0, grain_along = Vector2(7.0, 10.0)}, "scan_pier_poles": {rain = 0.5, grime = 0.4},
 }
 # kit.gdshader: the artist's pieces, by the material names in docs/KIT.md. folder under textures, then overrides.
 const KIT := {
@@ -176,7 +176,7 @@ static func scan(id: String, over := {}) -> ShaderMaterial:
 	var row: Dictionary = SCAN[id].merged(over, true)
 	var folder: String = row.get("map", id)
 	row.erase("map")
-	return _shader("scan.gdshader", {noise = _tex("noise/noise.webp"), grain_nrh = _tex("scan_stone/nrh.webp"),
+	return _shader("scan.gdshader", {noise = _tex("noise/noise.webp"), grain_nrh = _tex("%s/nrh.webp" % ("scan_timber" if "grain_along" in row else "scan_stone")),
 		albedo_map = _tex(folder + "/albedo.webp"), normal_map = _tex(folder + "/normal.webp"), arm_map = _tex(folder + "/arm.webp")}.merged(row))
 
 ## Builds one material from the tables above, or null.
