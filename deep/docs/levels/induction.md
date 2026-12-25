@@ -68,6 +68,25 @@ Shown low on the screen, once each, to the player it matters to. Buttons in brac
 | `fork` | first looking at a frill with a fork | Aim at a frill and press {melee} to strike your fork. |
 | `trade` | has the wrong fork, half way through room 8 | Face each other and both hold {interact} to swap forks. |
 
+### Posters
+
+Five of the course's own, drawn by `signs.py` in that folder (edit there, run it, import). All show Happy Haldie, the mascot from the Heights. The rest are the kit's existing posters.
+
+| Way to | Headline | Under the picture |
+| --- | --- | --- |
+| the Line | TWO BY TWO | A lone miner is a late miner |
+| Room 3 | DAYS SINCE AN ACCIDENT | Please ask somebody else |
+| Room 4 | SAFETY COSTS NOTHING | So that is what we spent |
+| Room 7 | MIND YOUR PARTNER | A new one takes six weeks |
+| the forks | IT IS ONLY DAMP | Wipe it and move along |
+
+Banner over the camera at the end: `WELL DONE BOTH`. Large yellow numerals on the floor count the ten rooms.
+
+### The certificate (`certificate.gd`, in place of the usual end screen)
+
+HALDEN DEEP / **Certificate of Induction** / This is to certify that / **Marlow and Moss** / have been inducted, together, as is compulsory / *(the photograph just taken)* /
+Time taken · Falls, Marlow · Falls, Moss / Valid until this morning. Button: Go on.
+
 ### Titles, objective, switches
 
 | Where | Text |

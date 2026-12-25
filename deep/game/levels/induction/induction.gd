@@ -3,6 +3,8 @@ class_name Induction extends CoopTest
 # plays that prove them belong to coop/puzzles. Here is the order they come in, the ways between them, a practice room for
 # each new tool, and the ends. Built in code, the same on both machines.
 
+const Tally := preload("res://levels/induction/tally.gd")
+const Ways := preload("res://levels/induction/dress_ways.gd")
 ## What comes next, how far aside the way to it goes, and how long that way is.
 const PLAN := [
 	["arrivals", 0.0, 0.0],
@@ -30,6 +32,7 @@ var _wait := 0.0
 func _init() -> void:
 	super()
 	level_id = &"induction"
+	summary_screen = "res://levels/induction/certificate.gd"
 	title = "The Induction"
 	test_loadout = {weapons = ["spanner"], injectors = 1, flares = 3}
 
@@ -62,6 +65,11 @@ func _lay_out() -> void:
 			rooms[step[0] - 1] = room
 		stretches.append({id = str(step[0]), node = room})
 		at += room.exit
+	var tally := Tally.new()
+	tally.name = "Tally"
+	add_child(tally)
+	for pit: FallCatcher in find_children("*", "FallCatcher", true, false):
+		tally.listen(pit)
 	for point: Checkpoint in find_children("*", "Checkpoint", true, false):
 		point.restore_health = 100.0
 	for lamp: OmniLight3D in find_children("*", "OmniLight3D", true, false):
@@ -93,6 +101,7 @@ func _ready() -> void:
 		Game.loadout = Loadout.from_dict(test_loadout)
 	super()
 	InductionDress.dress(self)
+	Ways.dress(self)
 
 func _start() -> void:
 	# Whatever has been handed out already, after a rejoin or a retry; the rest comes from the two counters.
@@ -119,6 +128,7 @@ func _equip() -> void:
 
 func _announce(id: String) -> void:
 	if InductionWords.SAID.has(id):
+		Sfx.play(&"desk_bell", stretch(id).to_global(Vector3(0, 2.6, -1)))
 		Story.direct(StringName("ind_" + id))
 
 ## The steam of the crane hall needs nobody's attention from the far end of the course.

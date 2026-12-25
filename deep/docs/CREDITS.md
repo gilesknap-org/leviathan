@@ -23,6 +23,8 @@ Every third-party asset: name, source URL, licence, where used.
 `flesh`, `noise`, `decals` and `signs` are original (`deep/tools/world/textures.py`). Signs are set in Noto Sans and DejaVu Sans
 (SIL OFL and Bitstream Vera licences), rendered to pictures.
 
+The induction's posters (`deep/game/levels/induction/signs.webp`) are original, drawn by `signs.py` beside them and set in Alfa Slab One and Lobster (SIL OFL), rendered to pictures.
+
 ## People and Biscuit (`deep/game/models/people`)
 
 - **Biscuit**: original. Modelled, painted and animated by script (`deep/tools/people/biscuit.py`) on the warden's own tools.

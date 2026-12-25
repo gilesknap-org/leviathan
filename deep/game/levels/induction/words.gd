@@ -34,6 +34,21 @@ const COACH := {
 	trade = "Face each other and both hold {interact} to swap forks.",
 }
 
+## Over the camera at the end.
+const BANNER := "WELL DONE BOTH"
+
+## The last screen.
+const CERTIFICATE := {
+	company = "HALDEN DEEP",
+	title = "Certificate of Induction",
+	who = "This is to certify that",
+	names = "Marlow and Moss",
+	what = "have been inducted, together, as is compulsory",
+	time = "Time taken",
+	fell = "Falls, %s",
+	valid = "Valid until this morning",
+}
+const GO_ON := "Go on"
 
 static func said() -> Dictionary:
 	var out := {}
