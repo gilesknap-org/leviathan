@@ -30,6 +30,7 @@ func play() -> int:
 		await _board()
 		await _drills()
 		await _friends()
+		await _afresh()
 	if not only or "rooms" in only:
 		_own_names()
 		_thresholds()
@@ -91,7 +92,13 @@ func _quiet_rooms() -> void:
 	_say(held and not door.sealed, "or after a quarter of a minute with nobody fighting")
 	var tubs := level.get_node("Play/InclineTubs") as Barrier
 	_say(tubs._body.collision_layer != 0 and _use("PushTubs").prompt(player).begins_with("Use the Switchyard"), "tubs block the incline and say why")
+	var yard := level.get_node("Play/FightYard2") as EncounterZone
+	yard.start()
+	await _frames(60 * 6)
+	var after := yard.remaining()
 	Game.set_flag(&"puzzle_switchyard")
+	await _frames(60 * 4)
+	_say(after > 0 and yard.done and yard.find_children("*", "Enemy", true, false).is_empty() and not door.sealed, "a yard fight still on (%d left) is over once the Switchyard is solved" % after)
 	_say(tubs._body.collision_layer == 0 and not (level.find_child("TubLoad", true, false) as Node3D).visible and not (level.get_node("Play/Tub1") as Node3D).visible, "the Switchyard clears them, trucks and all")
 	var bolt := _use("CulvertBolt")
 	bolt.use(player)
@@ -125,9 +132,7 @@ func _drills() -> void:
 
 func _friends() -> void:
 	var hoist := _use("KettleHoist")
-	_say(hoist.prompt(player) == "Out of order", "the hoist: " + hoist.prompt(player))
-	Game.set_flag(&"kettle_hoist")
-	_say(hoist.ready_to_use(), "and with kettle_hoist: " + hoist.prompt(player))
+	_say(hoist.ready_to_use(), "the Kettle has connected the hoist: " + hoist.prompt(player))
 	for keep: Array in [["KeepWoolUse", "keep_wool", "KeepWool"], ["KeepDominoesUse", "keep_dominoes", "KeepDominoes"]]:
 		_use(keep[0]).use(player)
 		_say(bool(Game.flag(keep[1])) and not (level.find_child(keep[2], true, false) as Node3D).visible, "%s taken" % keep[0])

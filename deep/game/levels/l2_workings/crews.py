@@ -246,7 +246,7 @@ def timber(L):
     ground(L, nook, -36.9, 0, 40.6, -90); ground(L, nook, -44.6, 0, 49.1, 0); ground(L, nook, -50.0, 0, 37.2, 0); ground(L, nook, -51.1, 0, 45.4, 90); ground(L, nook, -39.1, 0, 29.4, 90)
     ground(L, nook, -44.0, 5.4, 26.1, 0); ground(L, nook, -55.6, 5.4, 26.2, 0); ground(L, nook, -51.1, 5.4, 31.4, 90); ground(L, sets.resting, -38.2, 5.4, 34.0, 90)
     ground(L, timbering, -70.2, 0, 25.0, 180); ground(L, sets.tea_break, -72.0, 0, 34.4, 30); ground(L, sets.half_done, -79.6, 0, 37.6, 90); ground(L, shift_end, -80.2, 0, 42.0, 90); ground(L, tubs, -76.0, 0, 50.0, 0, full=1)
-    ground(L, sets.stores, -62.4, 0, 32.0, -90, seed=5); ground(L, welding, -67.4, 0, 30.2, 200); ground(L, sets.fallen, -79.6, 0, 48.6, 60, big="boulder"); ground(L, board, -62.0, 0, 41.4, -90)
+    ground(L, sets.stores, -62.4, 0, 32.0, -90, seed=5); ground(L, welding, -67.4, 0, 30.2, 200); ground(L, sets.fallen, -81.2, 0, 48.4, 60, big="boulder"); ground(L, board, -62.0, 0, 41.4, -90)
     for a, b in (((-66, 6.6, 33), (-78.4, 6.8, 33)), ((-66, 6.8, 40), (-78.4, 6.6, 42)), ((-66.4, 6.4, 37), (-71, 9.4, 37))):
         L.cable(a, b, sag=0.8)
     L.piece("washing_line", -78.3, 7.2, 33.6, 90, collide=False); L.piece("tarp_hanging", -66.6, 5.2, 28.6, 90, collide=False); L.piece("tarp_hanging", -73.4, 5.2, 26.2, 0, collide=False)
