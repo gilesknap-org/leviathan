@@ -338,6 +338,8 @@ func at(on_the_clock: float, eye: Vector3) -> void:
 	# In the long take she is further out than it reaches later on
 	_spot.spot_range = lerpf(REACH, 640.0, sight)
 	_spot.light_energy = 9.0 * maxf(looks, 0.0001) * (1.0 + 2.0 * sight)
+	# From the wheel its glint on the water was a white block for a frame or two; the lamp's streak does that work
+	_spot.light_specular = lerpf(0.01, 0.3, sight)
 	_spot.visible = looks > 0.0 or _frames < 4
 	var glow := []
 	for l in _lamps:
