@@ -4,10 +4,10 @@ extends Level
 
 const MATERIALS: Array[String] = ["skin", "petal", "lamp", "stalk", "rib", "veil", "polyp", "grass", "ribbon", "paper"]
 ## The air under a roof, and over the great hollow.
-const NEAR := {ambient = "5e5070", ambient_energy = 0.95, fog = "3c3160", fog_density = 0.007, volume = 0.012, volume_color = "a48fd0",
-	exposure = 1.12, contrast = 1.16, saturation = 1.22, shadows = "160e2c", lights = "fff2e2", sdfgi = 1.0}
-const WIDE := {ambient = "525f86", ambient_energy = 1.05, fog = "38447c", fog_density = 0.007, volume = 0.010, volume_color = "94a8e0",
-	exposure = 1.18, contrast = 1.14, saturation = 1.22, shadows = "101434", lights = "fff2e2", sdfgi = 1.0}
+const NEAR := {ambient = "5e5070", ambient_energy = 0.6, fog = "3c3160", fog_density = 0.004, volume = 0.006, volume_color = "a48fd0",
+	exposure = 1.12, contrast = 1.21, saturation = 1.22, shadows = "160e2c", lights = "fff2e2", sdfgi = 1.0}
+const WIDE := {ambient = "525f86", ambient_energy = 0.68, fog = "38447c", fog_density = 0.0044, volume = 0.0055, volume_color = "94a8e0",
+	exposure = 1.18, contrast = 1.19, saturation = 1.22, shadows = "101434", lights = "fff2e2", sdfgi = 1.0}
 ## Same order as WOUNDS in gbody.py, and the flag that closes each.
 const CUTS := [
 	{flag = &"garden_light", at = Vector3(34.0, -2.5, -60.0), reach = 12.0},
@@ -263,5 +263,7 @@ func _ease_air(delta: float) -> void:
 		return
 	_wide = to
 	WorldLook.blend(fx.environment.environment, NEAR, WIDE, _wide)
+	fx.environment.environment.ssao_intensity = 3.2
+	fx.environment.environment.ssao_light_affect = 0.3
 	for k: String in NEAR:
 		fx._live[k] = Color(NEAR[k]).lerp(Color(WIDE[k]), _wide).to_html(false) if NEAR[k] is String else lerpf(NEAR[k], WIDE[k], _wide)
