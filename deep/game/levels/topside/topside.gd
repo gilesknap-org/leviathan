@@ -307,7 +307,7 @@ func _mind_the_lost(delta: float) -> void:
 		# Ten seconds: shown the way. Half a minute, and nobody has seen it: gone
 		if was[0] == 4:
 			e.alert(player.global_position)
-		elif was[0] > 14:
+		elif was[0] > 14 and not EncounterZone._seen(get_viewport().get_camera_3d(), e.global_position):
 			_astray.erase(id)
 			e.queue_free()
 
