@@ -10,7 +10,7 @@ import sets
 from parts import at
 from solids import Mesh, smooth_path
 from steel import E60, S60, rig
-from walls import end, hang
+from walls import arch, end, hang
 
 POSTERS = ("poster_deeper_together", "poster_family", "poster_pump_four", "poster_red_amber", "poster_report", "poster_tidy_shaft", "poster_warm_walls")
 
@@ -36,7 +36,7 @@ def gallery(L):
 
 
 def mud_house(L):
-    L.set(crew.quarters, 31.6, 18, 38.9, 0); L.set(sets.tea_break, 36.2, 18, 36.4, 25); L.set(sets.watch, 38.9, 18, 38.4, 90); L.piece("stove", 29.1, 18, 36.0, -90); L.piece("bunk", 38.9, 18, 30.0, 0); L.piece("locker", 31.4, 18, 28.75, 180); L.piece("locker_open", 36.8, 18, 28.75, 180); L.piece("bench", 33.6, 18, 31.0, 90)
+    L.set(crew.quarters, 31.6, 18, 38.9, 0); L.set(sets.tea_break, 36.2, 18, 36.4, 25); L.set(sets.watch, 38.9, 18, 38.4, 90); L.piece("stove", 29.1, 17.996, 36.0, -90, scale=(1, 0.87, 1)); L.piece("bunk", 38.9, 18, 30.0, 0); L.piece("locker", 31.4, 18, 28.75, 180); L.piece("locker_open", 36.8, 18, 28.75, 180); L.piece("bench", 33.6, 18, 31.0, 90)
     for x, z in ((34.0, 32.4), (35.2, 31.2)): L.piece("boots", x, 18, z, 100)
     L.piece("noticeboard", 39.72, 19.7, 32.4, 90, collide=False); L.piece("clock", 33.8, 20.5, 39.7, 0, collide=False)
     for i, (x, y, z, yaw) in enumerate(((28.28, 19.8, 38.4, -90), (35.4, 19.8, 39.72, 0), (39.72, 19.8, 35.8, 90))): L.piece(POSTERS[i * 2], x, y, z, yaw, collide=False)
@@ -91,7 +91,7 @@ def vein(L):
             p = a + (b - a) * (i + 0.5) / n; hang(L, "cable_clamp", p + (0, 1.7, 0), side, sink=0.02, far=4)
             if i % 2 == 0: hang(L, "vessel_gill", p + (0, 1.5, 0), -side, sink=0.05, far=4, scale=0.8)
             if i % 3 == 1: hang(L, "hanging_sac_infected" if a[1] < 30 else "hanging_sac", p + (0, 1.5, 0), (0, 1, 0), sink=0.1, far=5, face=(0.01, 0, -1), scale=0.7)
-        m = (a + b) / 2; L.piece("cartilage_arch", *p3(m - (0, 0.25, 0)), math.degrees(math.atan2(-f[0], -f[2])), scale=0.92, collide=False)
+        m = (a + b) / 2; arch(L, m, f, 0.92)
     L.set(crew.mending, 34.4, 31.4, -47.6, 200, ground=True); L.set(crew.tapping, 31.6, 31.4, -47.6, 170, ground=True); L.litter((14, 19, -50), (50, 42, -20), amount=0.6)
 
 
@@ -153,7 +153,7 @@ def runs(L):
         x = 42.0 - (y - 21.6) * 0.5; e = 39.4 - 0.45 * i; m.merge(P.pipe_run([(e, 21.45, 28.1), (e, 21.45, 27.3 - 0.2 * i), (x, y, 26.0), (x, y, 14), (x - 0.4, y, 7), (x - 1.2, y, 1.2), (39.6, y + 1.2, -3.4), (39.6, y + 1.2, -6.4), (40.5 + 0.35 * i, y + 1.2, -7.2), (40.5 + 0.35 * i, y + 1.2, -8.1)], r=r, mat=mat))
     for z in (5, 9, 11.5, 17, 21, 25.4):          # arms out of the wall, with an upright for the two thin ones
         x = 41.6 - (0.4 * (14 - z) / 7 if 7 < z < 14 else 0.4 + 0.8 * (7 - z) / 5.8 if z <= 7 else 0.0); m.beam("steel_dark", (x - 0.12, 21.38, z), (w := end((x, 21.38, z), (1, 0, 0), 4.5, 0.2)), (girth(w[0] - x),) * 2, grime=0.5); m.beam("steel_dark", (x, 21.35, z), (x, 23.0, z), (0.06, 0.08))
-    for x, y, z in ((40.3, 21.7, 0.0), (39.42, 22.58, -4.0)): q = end((x, y, z), (1, 0, 0), 6.0, 0.2); m.beam("steel_dark", (x - 0.05, y, z), q, (girth(q[0] - x),) * 2, grime=0.5); m.beam("steel_dark", (x - 0.1 if z < 0 else x - 0.2, y, z), (x - 0.1 if z < 0 else x - 0.2, y + 1.25, z), (0.06, 0.08))
+    for x, y, z in ((40.3, 21.7, 0.0), (39.42, 22.58, -4.0)): q = end((x, y, z), (1, 0, 0), 6.0, 0.2); m.beam("steel_dark", (x - 0.05, y, z), q, (girth(q[0] - x),) * 2, grime=0.5); x = 39.52 if z < 0 else 40.2; m.beam("steel_dark", (x, y, z), (x, y + 1.25, z), (0.06, 0.08))
     for k in range(6):          # slung from the engine house to the control deck and the yard
         a = rig(34 + k * 0.6, 4.2 + 0.3 * k, 30.02); b = np.array([40.02, 23.45 + 0.06 * (k % 3), -8.4 - k * 0.22]); mid = (a + b) / 2 - (0, 2.0 + 0.5 * k, 0); slung.tube(("rubber", "cable_red", "rubber", "cable_yellow", "rubber", "rubber")[k], [a, (a + mid) / 2 - (0, 0.5, 0), mid, (b + mid) / 2 - (0, 0.4, 0), b], 0.035, 6)
         c = np.array([30.6 + k * 1.3, 21.7, 28.1]); a = rig(34 + k * 0.6, -4.2 - 0.3 * k, 30.02); mid = (a + c) / 2 - (0, 1.6 + 0.4 * k, 0); slung.tube(("cable_red", "rubber", "rubber")[k % 3], [a, mid, c], 0.035, 6)

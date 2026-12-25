@@ -14,7 +14,7 @@ UP = (0, 1, 0)
 
 def build(L):
     m, c = Mesh(), Mesh()
-    hooks(L, m, c); lamps(m, c); floods(L, m); stairs(m); small(m); gone(L)
+    hooks(L, m, c); lamps(m, c); floods(L, m, c); stairs(m); small(m); gone(L)
     L.mesh(m, solid=False, name="Brackets"); L.mesh(c, solid=False, name="HoldCords")
 
 
@@ -45,21 +45,23 @@ def lamps(m, c):
     x, y, z = POST; m.rod("steel_dark", (x + 1.05, y + 1.84, z - 0.6), (x + 1.05, y + 2.03, z - 0.6), 0.01, 6)
 
 
-def stand(L, m, p, posts=(), w=1.15):
-    """A small grating for a lamp on three legs. A lamp tips forward with its legs, so the grating is tipped the same way."""
-    p = np.array(p, float); l = min(L.lights, key=lambda k: np.linalg.norm(np.array(k["pos"]) - p) + 99 * (k["kind"] != "flood"), default=dict(yaw=0, pitch=0)); r = euler(x=l["pitch"], y=l["yaw"]); m.box("grate", (w, 0.05, w), p - r @ (0, 0.025, 0), r, bevel=0.01, grime=0.5)
-    for s in (-1, 1): m.beam("steel_dark", p + r @ (-w / 2, -0.06, w * 0.4 * s), p + r @ (w / 2, -0.06, w * 0.4 * s), (0.06, 0.08), up=r @ (0, 1, 0), grime=0.4)
+def stand(L, m, p, posts=(), w=1.15, back=None, c=None):
+    """A small grating for a lamp on three legs. A lamp tips forward with its legs, so the grating is tipped the same way, and
+    a wire from its neck goes `back` to the wall."""
+    p = np.array(p, float); l = min(L.lights, key=lambda k: np.linalg.norm(np.array(k["pos"]) - p) + 99 * (k["kind"] != "flood"), default=dict(yaw=0, pitch=0)); r = euler(x=l["pitch"], y=l["yaw"]); m.box("grate", (w, 0.05, w), p - r @ (0, 0.025, 0.25), r, bevel=0.01, grime=0.5)
+    for s in (-1, 1): m.beam("steel_dark", p + r @ (-w / 2, -0.06, w * 0.4 * s - 0.25), p + r @ (w / 2, -0.06, w * 0.4 * s - 0.25), (0.06, 0.08), up=r @ (0, 1, 0), grime=0.4)
+    if back is not None: h = p + r @ (0, 1.5, 0); c.rod("steel_dark", h, end(h, np.array(back[0]) + (0, 0.25, 0), back[1], 0.1, 24), 0.014, 5)
     for a in posts: m.beam("steel_dark", a, p - (0, 0.05, 0), (0.14, 0.14), grime=0.4)
 
 
-def floods(L, m):
+def floods(L, m, c):
     """The floodlights stand on tripods: here is what under their feet."""
-    for l in (-4.5, 4.5): p = rig(37, l, 36); stand(L, m, p, [p - (0, 2.7, 0)])
+    for l in (-4.5, 4.5): p = rig(37, l, 36); stand(L, m, p, [p - (0, 2.7, 0)], 1.5, (at(60, 1), 8.0), c)
     for l in (-6.6, 6.6): p = rig(27.0, l, 20.2); stand(L, m, p, [p - (0, 3.25, 0)])
     out = [((42.3, 22.4, 3.0), (1, 0, 0), 4.2), ((42.3, 22.4, 13.5), (1, 0, 0), 3.2), ((42.3, 22.4, 24.0), (1, 0, 0), 3.0)]
     out += [(at(phi, r, y), at(phi, 1), g) for phi, r, y, g in ((28, 38, 10.0, 1.2), (60, 38, 10.0, 4.4), (92, 38, 10.0, 4.6), (125, 37, 8.0, 1.4))]
     for p, d, guess in out:
-        p, d = np.array(p, float), np.array(d, float); s = np.array([-d[2], 0, d[0]]); stand(L, m, p, w=1.5)
+        p, d = np.array(p, float), np.array(d, float); s = np.array([-d[2], 0, d[0]]); stand(L, m, p, w=1.7, back=(d, guess + 1), c=c)
         for e in (-0.42, 0.42): a = p + s * e - (0, 0.17, 0); m.beam("rust", a, end(a, d, guess, 0.3), (0.2, 0.24), grime=0.5); m.beam("rust", a + d * 0.55, a + d * 0.5 + (0, 0.17 + 0.5 * 0.68, 0), (0.1, 0.1), grime=0.5)
         a = p + d * 0.1 - (0, 0.2, 0); m.beam("rust", a, end(a, d * 1.0 - (0, 0.8, 0), guess * 1.2, 0.3), (0.29 if d[0] == 1 else 0.2,) * 2, grime=0.5)
 
@@ -71,9 +73,10 @@ def stairs(m):
 
 
 def gone(L):
-    """Litter over a gap between boards or in the rock, and growths that hung from the wall by one corner."""
-    for name, at_ in (("toolbox", (-52.6, 115.9, -169.1)), ("tin", (-67.2, 123.4, -187.6)), ("cable_clamp", (26.9, 37.1, -45.0)),
-            ("vessel_opening", (-3.4, 25.7, 71.5)), ("vessel_opening", (5.0, 25.3, 63.6)), ("vessel_opening", (4.3, 49.0, -59.6)), ("vessel_opening", (16.0, 51.4, -63.0)), ("vessel_opening", (-2.1, 57.3, -109.6)), ("vessel_gill", (6.1, 50.0, -61.3)), ("shell_cluster_large", (-73.8, 98.0, -121.3))):
+    """Litter over a gap between boards or in the rock, a book where the memo lies, and growths that hung
+    from the wall by one corner."""
+    for name, at_ in (("book", (44.5, 20.8, -18.95)), ("toolbox", (-52.6, 115.9, -169.1)), ("tin", (-67.2, 123.4, -187.6)), ("cable_clamp", (26.9, 37.1, -45.0)),
+            ("vessel_opening", (-3.4, 25.7, 71.5)), ("vessel_opening", (5.0, 25.3, 63.6)), ("vessel_opening", (4.3, 49.0, -59.6)), ("vessel_opening", (16.0, 51.4, -63.0)), ("vessel_opening", (-2.1, 57.3, -109.6)), ("vessel_gill", (6.1, 50.0, -61.3)), ("vessel_opening", (-32.6, 30.5, 29.7)), ("vessel_opening", (-27.7, 29.6, 34.3)), ("shell_cluster_large", (-73.8, 98.0, -121.3))):
         k = min((i for i, p in enumerate(L.pieces) if p["name"] == name), key=lambda i: math.dist(L.pieces[i]["pos"], at_), default=None)
         if k is not None and math.dist(L.pieces[k]["pos"], at_) < 1.4: del L.pieces[k]
         else: print("hold: no", name, "there any more", None if k is None else L.pieces[k]["pos"])

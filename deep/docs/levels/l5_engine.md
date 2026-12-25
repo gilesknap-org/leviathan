@@ -220,6 +220,25 @@ Before Christmas the walk always began with 72 rivets and 14 shells and knocked 
   third phase and without an injector; now one comes down at her second and third phase for whoever has none.
 * **Stranded hunters** (`engine_rest.gd`, `test/rest.gd`). Whoever has had no way to the player for six seconds, and is not looking them in the eye, is back in their place and at rest until there is a way again or something hurts them.
 
+## Nothing hangs in the air
+
+The scan of `docs/FLOATING.md` found 618 things here at first; `mended` is set and it finds none now. Before and after: `l5_engine_float_before.png`, `l5_engine_float_after.png` (plain geometry, the same views).
+
+* **Held by hand** (`hold.py`, drawn last, no collision): a hoist line with a swivel over each of the 13 hooks; arms and stays for the wall lamps; gratings, posts and arms under the floodlights, tipped as the lamps are; raking struts under the
+  wall stairs and the gallery's landing; posts under the loader's and the stamps' levers; a shelf in the Mud House. In `steel.py`, `dress_east.py` and `escape.py`: braces and cables that reach the rock, struts under the left mast,
+  arms for the pipes over the yard, hoses that loop back under the drill deck, planks that lie flat (they stood on edge), struts under the last board.
+* **Where the rock really is.** The rock is drawn from a simplified mesh, up to half a metre from the field `L.sample` asks. `seats.json` holds distances to the rock as built, written by `test/seats.py`; `walls.seat`, `end` and `ground` read it.
+  Run `test/seats.py` (some ten minutes) after the rock or the place of a brace changes; without an entry the guess in the layout holds.
+* Exceptions (`afloat.json`): the rope ladder's free foot, the load of drill pipe with its open ends, and the two feeds, which run inside the wall for most of their way.
+* Put right on the way: two pickups at the first pump hovered in front of the rock (now on it), two barrels on the lower ring hung over 2 m, and two spawn points on the wardens' shelf lay inside the rock.
+
+**Falls.** `walk.gd` counts a fall whenever it stands more than five metres under the furthest point of its route. Seven walks had 5 to 10 of them, never stuck; that is the level, and some are only the other way down. A fall never hurts
+(nothing in the game does fall damage) and every ledge has a way back up. Two places gave no fair warning, a dark gap between yard and Mud House and one between the wall stairs' landings and the rock; both have a rail now.
+The open edges that are left are lit and seen from the walkway: the two gaps in the service bridge's rail, the ledge from balcony to gallery, the torn middle ring and the crown.
+
+**Reach.** Inside, the player's camera sees 180 m (`engine_outdoors.gd`), outside 600 m. The furthest sight on foot inside is 144 m (`test/sight.py`). The card sorts lamps by depth in 32 steps of that length, so a shorter one leaves fewer lamps in each.
+For the same reason the head floods reach 40 m instead of 46 and the drill floods 20 instead of 24, and only one lamp of each pair carries the haze: their beams lie in one another.
+
 ## Needs from others
 
 * **Quiet puzzles.** Notes, lengths, shapes and colours come from `puzzles/phrases.json` through `Phrases`, `NoteShape` and `PuzzleSound`; nothing is copied here. The irons speak in the posts' brass voice, she in her own.

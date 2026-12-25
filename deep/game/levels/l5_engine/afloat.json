@@ -1,5 +1,5 @@
 {
-	"mended": false,
+	"mended": true,
 	"whole": [
 		"Play/TheHeart",
 		"Play/TheBore"
@@ -32,6 +32,15 @@
 		{
 			"name": "Geo/FeedPipe2",
 			"why": "the feed runs inside the wall for most of its way; where it comes out it has clamps"
+		},
+		{
+			"name": "pipe_straight",
+			"why": "a length of pipe taken off and left on the boards: it is open at both ends",
+			"at": [
+				-51.7,
+				115.93,
+				-171.6
+			]
 		}
 	]
 }
