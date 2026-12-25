@@ -45,6 +45,21 @@ static func rule(color := FAINT, thickness := 1) -> ColorRect:
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return r
 
+## The name of a page, lit while that page is open.
+static func tab(text: String, open: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.focus_mode = Control.FOCUS_NONE
+	b.toggle_mode = true
+	b.add_theme_font_size_override(&"font_size", 22)
+	b.add_theme_font_override(&"font", font(&"SemiBold"))
+	var under := box(Color.TRANSPARENT, Vector4(18, 8, 18, 12), AMBER, Vector4(0, 0, 0, 3))
+	b.add_theme_stylebox_override(&"pressed", under)
+	b.add_theme_stylebox_override(&"hover_pressed", under)
+	b.add_theme_stylebox_override(&"normal", box(Color.TRANSPARENT, Vector4(18, 8, 18, 12)))
+	b.pressed.connect(open)
+	return b
+
 static func box(color: Color, margins := Vector4(0, 0, 0, 0), border := Color.TRANSPARENT, sides := Vector4.ZERO) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = color

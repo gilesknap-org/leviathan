@@ -1,5 +1,5 @@
 class_name PlayerMotor extends Node
-# Movement: walk, sprint, crouch, slide, jump, dash, mantle, ladders, grapple pull, wading.
+# Movement: walk, sprint, crouch, slide, jump, dash, mantle, grapple pull, wading. Ladders are Climbing's.
 
 signal stepped(strength: float)
 signal jumped
@@ -49,7 +49,9 @@ var sprinting := false
 var crouched := false
 var on_ground := true
 var dash_ready := 0.0
-var ladder: Node3D
+## The ladder last climbed.
+var ladder: Ladder
+var climbing := Climbing.new(self)
 var water: Node3D
 ## Depth of water at the feet, 0..1 of body height.
 var wading := 0.0
@@ -77,7 +79,6 @@ var _shared := false
 var _shared_run := false
 var _crouch_held := false
 var _hook_time := 0.0
-var _ladder_lock := 0.0
 var _capsule: CapsuleShape3D
 var _shape: CollisionShape3D
 
@@ -109,7 +110,7 @@ func held(action: StringName) -> bool:
 func tick(delta: float) -> void:
 	_mode_time += delta
 	dash_ready = maxf(dash_ready - delta, 0.0)
-	_ladder_lock = maxf(_ladder_lock - delta, 0.0)
+	climbing.rest(delta)
 	_buffer = BUFFER if pressed(&"jump") else maxf(_buffer - delta, 0.0)
 	_push = _push.move_toward(Vector3.ZERO, 26.0 * delta)
 	_read_stance()
@@ -119,7 +120,7 @@ func tick(delta: float) -> void:
 		Mode.SLIDE: _slide(delta)
 		Mode.DASH: _dash(delta)
 		Mode.MANTLE: _mantle(delta)
-		Mode.LADDER: _climb(delta)
+		Mode.LADDER: climbing.tick(delta)
 		Mode.HOOK: _pull(delta)
 	_track_height(delta)
 
@@ -130,7 +131,7 @@ func _read_stance() -> void:
 	_shared = Controls.pad_active and Controls.same_button(&"sprint", &"dash")
 	if _shared:
 		# Pushing forward it starts a run; any other way, or when already running, it is a dash.
-		if pressed(&"sprint") and on_ground and not sprinting and stick.y < -0.5 and absf(stick.x) < 0.6 * -stick.y:
+		if pressed(&"sprint") and (on_ground or mode == Mode.LADDER) and not sprinting and stick.y < -0.5 and absf(stick.x) < 0.6 * -stick.y:
 			_sprint_held = true
 			_shared_run = true
 		elif not pressed(&"sprint"):
@@ -172,6 +173,16 @@ func _speed() -> float:
 		speed *= BACK
 	return speed * (1.0 - 0.5 * clampf(wading * 1.3, 0.0, 1.0))
 
+## Crouch on a ladder: let the rungs run through the hands.
+func sliding_down() -> bool:
+	return _crouch_held
+
+## Hands and feet free for something else: not crouched, not about to jump.
+func settle() -> void:
+	_buffer = 0.0
+	_crouch_held = false
+	crouched = false
+
 # ---- modes -------------------------------------------------------------
 
 func _walk(delta: float) -> void:
@@ -202,9 +213,6 @@ func _walk(delta: float) -> void:
 		_begin_dash(wish)
 		return
 	crouched = _crouch_held or (crouched and not _can_rise())
-	if _wants_ladder(wish):
-		_enter(Mode.LADDER)
-		return
 	_move(v, delta, true)
 
 func _jump(v: Vector3) -> void:
@@ -257,43 +265,6 @@ func _dash(delta: float) -> void:
 	if _mode_time >= DASH_TIME:
 		_enter(Mode.WALK)
 		body.velocity = _dir * (SPRINT if on_ground else SPRINT * 0.9)
-
-func _wants_ladder(wish: Vector3) -> bool:
-	if not is_instance_valid(ladder) or _ladder_lock > 0.0:
-		return false
-	var into := -ladder.global_basis.z
-	return wish.dot(into) > 0.35 or (not on_ground and wish.dot(into) > -0.1)
-
-func _climb(delta: float) -> void:
-	if not is_instance_valid(ladder):
-		_enter(Mode.WALK)
-		return
-	crouched = false
-	on_ground = false
-	var into := -ladder.global_basis.z
-	var stick := input_vector()
-	var looking_down := body.view.pitch < -0.7
-	var climb := -stick.y * (-1.0 if looking_down else 1.0) * 3.0
-	if pressed(&"jump"):
-		_ladder_lock = 0.45
-		_enter(Mode.WALK)
-		body.velocity = -into * 4.0 + Vector3.UP * 3.0
-		jumped.emit()
-		return
-	if climb < 0.0 and body.is_on_floor():
-		_ladder_lock = 0.3
-		_enter(Mode.WALK)
-		return
-	var side: Vector3 = ladder.global_basis.x * stick.x * 1.2
-	stride += absf(climb) * delta
-	if stride > 0.6:
-		stride = 0.0
-		stepped.emit(0.5)
-	_move(Vector3.UP * climb + side + into * 0.8, delta, false)
-	if climb > 0.0 and body.global_position.y > ladder.top_y() - 0.25:
-		_ladder_lock = 0.6
-		_enter(Mode.WALK)
-		body.velocity = Vector3.UP * 4.2 + into * 3.2
 
 ## Begin a grapple pull. Ends at the point, on jump, or after a few seconds.
 func start_hook(point: Vector3) -> void:
@@ -484,13 +455,13 @@ func _set_height(value: float) -> void:
 func _can_rise() -> bool:
 	return height > STAND_HEIGHT - 0.02 or _fits(body.global_position + Vector3.UP * 0.03, STAND_HEIGHT)
 
-func _fits(feet: Vector3, tall: float) -> bool:
+func _fits(feet: Vector3, tall: float, mask := Layers.WORLD) -> bool:
 	var shape := CapsuleShape3D.new()
 	shape.radius = RADIUS - 0.03
 	shape.height = tall - 0.06
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = shape
 	query.transform = Transform3D(Basis.IDENTITY, feet + Vector3.UP * (tall * 0.5 + 0.02))
-	query.collision_mask = Layers.WORLD
+	query.collision_mask = mask
 	query.exclude = [body.get_rid()]
 	return body.get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()

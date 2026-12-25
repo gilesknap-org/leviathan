@@ -32,21 +32,16 @@ func play(args: PackedStringArray) -> void:
 		player.global_position = from + Vector3.UP * 8.15
 		player.reset_physics_interpolation()
 		await _wait(0.4)
-		# Walk up to it, then face the way it is climbed and hold forward
-		var ladder: Node3D = Game.level.get_node("Play/DeckLadder")
-		var to := ladder.global_position + ladder.global_basis.z * 0.45 - player.global_position
-		player.view.set_facing(atan2(-to.x, -to.z), 0.0)
+		# Walk up to it, press the button, hold forward
+		var ladder: Ladder = Game.level.get_node("Play/DeckLadder")
 		var t := 0.0
 		Input.action_press(&"move_forward")
 		var log_ := ""
 		var on := false
 		while t < 7.0 and player.global_position.y < 17.0:
-			var gap := (ladder.global_position + ladder.global_basis.z * 0.45 - player.global_position) * Vector3(1, 0, 1)
-			on = on or gap.length() < 0.3 or player.motor.mode == PlayerMotor.Mode.LADDER
-			if on:
-				var into := -ladder.global_basis.z
-				player.view.set_facing(atan2(-into.x, -into.z), 0.0)
-			elif gap.length() > 0.3:
+			var gap := (ladder.line(0.0) - player.global_position) * Vector3(1, 0, 1)
+			on = OnLadders.press(player, ladder) or on
+			if not on and gap.length() > 0.3:
 				player.view.set_facing(atan2(-gap.x, -gap.z), 0.0)
 			await get_tree().physics_frame
 			t += 1.0 / 60.0
@@ -54,6 +49,7 @@ func play(args: PackedStringArray) -> void:
 				log_ += " (%.1f,%.1f,%.1f m%d)" % [player.global_position.x, player.global_position.y, player.global_position.z, player.motor.mode]
 		await _wait(0.8)
 		Input.action_release(&"move_forward")
+		Input.action_release(&"interact")
 		await _wait(0.3)
 		print("LADDER from %s: at %s after %.1f s%s" % [from.snapped(Vector3.ONE * 0.1), player.global_position.snapped(Vector3.ONE * 0.1), t, log_])
 	await _hook(player, "HookCrown", Vector3(-0.5, 40, -10.5), [Vector3(-2.5, 33.2, -11), Vector3(-2.5, 33.2, -12.5), Vector3(-3.5, 33.2, -11.5)])

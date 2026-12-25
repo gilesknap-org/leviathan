@@ -136,6 +136,10 @@ make the classes in `core/level` and mark the map. Anything else: `node("ClassNa
 in a field refers to another node by name, `children=[dict(type=..., pos=...)]` nests, `mesh="kit_piece"` gives it a model. Node
 names are save keys, so keep them stable. `mark(label, x, y, z)` adds a point the check must be able to walk to.
 
+**The map.** After building a level, `deep/tools/map/map.sh <id>` draws the map the player opens from it, into `levels/<id>/plan.res`, in under a
+minute. It takes the floor from the navigation mesh and names from the Zones; rooms that are no Zone get theirs in `deep/tools/map/rooms.py`.
+The `map` test fails when zones and map no longer agree.
+
 The navigation mesh is baked from collision, ignoring doors. `link(a, b, both=False)` adds a drop or jump; drops between 0.7
 and 5.5 m along open edges are found by themselves (not across a handrail or anything else over 0.4 m; levels built before `02ede411` can still have links through rails, where a chaser stands and pushes: rebuild). `kind="crawl"` makes a link only the player may use (vents, ladders to secrets).
 **Enemies cannot climb ladders.** A drop into a place they could not walk out of would strand them, so the builder keeps enemies off such drops (navigation layer value 4). It prints how
@@ -151,7 +155,8 @@ For the puzzle developer: walls, front wall, floor and ceiling fit in 0.4 m outs
 scripted walks pass. `test/walk_stage.gd` of level 1 has a `puzzle` step to copy.
 
 **Ladders** need open floor behind the climber's head: `Ladder` faces the edge you climb out over (its -Z), its node 0.6 m from that edge and `size.y` 0.5 m
-taller than the climb. A ladder on a wall with no floor above it drops you back down the hole.
+taller than the climb. Leave 0.35 m of the shaft clear behind the climber, and 1.2 m of floor beyond the edge. With no floor at the top one can only come down again.
+`LADDERS=<level> run.sh headless --fixed-fps 60 --script res://tests/run_all.gd -- ladders` climbs every one, both ways, from wherever one can stand.
 
 `settings["level"]` sets exported fields of the `Level` itself (theme, first_objective, intro_cutscene...).
 

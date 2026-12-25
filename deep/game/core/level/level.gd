@@ -23,6 +23,8 @@ var player: Player
 var hud: Node
 var zone: Zone
 var finished := false
+## What has been walked of the map, or null where there is no map.
+var walked: MapWalk
 
 var _seen_zones := {}
 var _loose := {}
@@ -43,7 +45,9 @@ func _ready() -> void:
 	_check_navigation()
 	Music.set_theme(theme)
 	Music.set_state(&"calm")
-	load_state(Game.level_states.get(String(level_id), {}))
+	var state: Dictionary = Game.level_states.get(String(level_id), {})
+	load_state(state)
+	walked = MapWalk.begin(self, state, _seen_zones)
 	_spawn_player()
 	hud = Hud.new()
 	add_child(hud)
@@ -142,6 +146,8 @@ func save_state() -> Dictionary:
 			var state: Variant = node.save_state()
 			if state != null:
 				out.items[node.save_key()] = state
+	if walked:
+		out.map = walked.known.write()
 	# Things already used up and gone from the tree.
 	out.items.merge(_loose)
 	return out
@@ -190,6 +196,8 @@ func finish() -> void:
 	player.set_control(false)
 	var s := secrets()
 	Game.completed[String(level_id)] = {secrets = s.x, of = s.y}
+	# The map of all places shows this level as it was left.
+	Game.level_states[String(level_id)] = save_state()
 	ended.emit()
 	Game.save_completed()
 	hud.show_summary(self)

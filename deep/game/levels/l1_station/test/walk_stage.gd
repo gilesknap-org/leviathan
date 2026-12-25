@@ -6,7 +6,7 @@ extends Node
 #   use     walk there, look at Play/<extra> and hold the button until its flag is set
 #   take    walk there, look at Play/<extra>, press once
 #   leap    from <extra>, run at <where> and jump at the edge
-#   down    step off the ladder head at <where> and climb down Play/<extra>
+#   down    get on at the ladder head at <where> and climb down Play/<extra>
 #   up      climb Play/<extra>, ending near <where>
 #   puzzle  go into Play/<extra>, a PuzzleRoom, solve it and come out: throws the stand-in's switch, or calls solve() on the real one
 #   clear   wait there until Play/<extra> is won
@@ -423,20 +423,21 @@ func _up(near: Vector3, ladder: Ladder, title: String) -> void:
 func _climb(ladder: Ladder, done: Callable, title: String, after: Vector3, down: bool) -> void:
 	_hands(false)
 	var time := 0.0
-	var into := -ladder.global_basis.z
 	while time < 15.0 and not dead:
 		await _tick()
 		time += 1.0 / 60.0
 		if done.call():
 			break
-		# Down: back off the edge facing the rungs, then look at your feet and push on
-		var on := _player.motor.mode == PlayerMotor.Mode.LADDER
-		var over := on or not _player.is_on_floor() or not down
-		_look(_player.view.aim_origin() + into + Vector3.DOWN * (1.8 if down and on else 0.0))
-		_bot._key("back", not over)
-		_bot._key("forward", over)
+		var on := OnLadders.press(_player, ladder)
+		if not on:
+			# Step nearer until the button is offered
+			_look(ladder.line(_player.global_position.y - ladder.global_position.y + 1.0))
+		_bot._key("back", on and down)
+		_bot._key("forward", on and not down or not on and _player.interact.target != ladder and _player.is_on_floor() \
+				and (_player.global_position - ladder.line(0.0)).slide(Vector3.UP).length() > 1.0)
 		if trace and fmod(time, 1.0) < 1.0 / 60.0:
 			_say("   ladder %s at %s" % ["on" if on else "off", _here()])
+	Input.action_release(&"interact")
 	_hands(true)
 	if time >= 15.0:
 		_help(after, title)

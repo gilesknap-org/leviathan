@@ -27,7 +27,7 @@ func tick(delta: float) -> void:
 	_scan -= delta
 	if _scan <= 0.0 or not is_instance_valid(target):
 		_scan = 0.05
-		_set_target(_look() if player.controlled else null)
+		_set_target(_look() if player.controlled and player.motor.mode != PlayerMotor.Mode.LADDER else null)
 	if not target or not player.controlled:
 		progress = 0.0
 		return
@@ -80,6 +80,9 @@ func _look() -> Node:
 		if facing < need:
 			continue
 		var value := facing + (1.0 - distance / reach) * 0.25
+		# A ladder is looked at wherever one looks along it; anything else in view was meant.
+		if node is Ladder:
+			value -= 0.35
 		if value <= score:
 			continue
 		var ray := PhysicsRayQueryParameters3D.create(eye, point, Layers.WORLD)
