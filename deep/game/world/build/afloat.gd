@@ -751,7 +751,7 @@ func _is_afloat(it: Item) -> bool:
 ## Something to be seen of which next to nothing shows.
 func _sunk(i: int) -> void:
 	var it := items[i]
-	if it.small or it.rule != &"stand" or not it.held or it.touching.is_empty():
+	if it.small or it.rule != &"stand" or not it.held or it.touching.is_empty() or _is_afloat(it):
 		return
 	var over := 0
 	var all := 0

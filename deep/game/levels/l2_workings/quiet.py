@@ -2,7 +2,9 @@
 import numpy as np
 
 import crews
+import holds
 import parts as P
+import settle
 from dress import sign
 from solids import Mesh
 
@@ -25,21 +27,29 @@ def build(L):
     sign(m, "w_switch", 23.6, 2.55, 36.2, 20); sign(m, "w_switch", 38.2, 3.1, 47.0, 90, scale=0.9); sign(m, "n_incline", 13.4, 1.5, 38.0, 10, posts=1.5)
     k = Mesh()
     for x in (-1.3, 1.3):
-        k.beam("wood_dark", (x, 0, 0.1), (x, 3.1, 0.1), (0.14, 0.14), grime=0.4)
+        k.beam("wood_dark", (x, -0.4, 0.1), (x, 3.1, 0.1), (0.14, 0.14), grime=0.4)
     k.beam("wood_dark", (-1.4, 3.0, 0.1), (1.4, 3.0, 0.1), (0.12, 0.12), grime=0.4); m.merge(k, (23.6, 0, 36.2), 20)
     L.mesh(m, solid=False, name="QuietSigns")
-    L.mesh(P.track([(18, 0, 24), (20.5, 0, 31), (22.5, 0, 37.4), (31, 0, 42), (36, 0, 46.4), (39.4, 0, 47)]), solid=False, name="TrackSwitchyard")
+    L.mesh(P.track(holds.grounded(L, [(18, 0, 24), (20.5, 0, 31), (22.5, 0, 37.4), (31, 0, 42), (36, 0, 46.4), (39.4, 0, 47)])), solid=False, name="TrackSwitchyard")
     # Three full tubs at the head of the incline, and the props that were on them wedged down both sides. barrier.gd takes them away.
     yaw, slope = 188.0, 0.171; a = np.array((16.1, -0.12, 39.6)); d = np.array((0.139, -slope, 0.99)); load = Mesh(); rng = np.random.default_rng(4); side = np.array((0.99, 0, -0.139))
     for k in range(3):
-        c = a + d * (1.1 + 2.3 * k); L.node("Node3D", c, yaw, name=f"Tub{k}", mesh="minecart_ore")
+        c = a + d * (1.1 + 2.3 * k); c[1] = settle.ground(L, c[0], -0.8, c[2], 2.0) + 0.05; L.node("Node3D", c, yaw, name=f"Tub{k}", mesh="minecart_ore")
         for row, n in enumerate((8, 7, 6, 4)):
             for i in range(n):
                 o = (i - (n - 1) / 2) * 0.62 * (1.0 if row < 3 else 0.6)
                 if row < 3 and abs(o) < 0.8:
                     continue
-                q = c + side * o + (0, 0.2 + row * 0.55 + (0.35 if row == 3 else 0), 0); j = rng.uniform(-0.15, 0.15, 3)
-                load.rod(["wood", "wood_dark", "wood_wet"][rng.integers(3)], q - d * 1.15 + j, q + d * 1.15 + j[::-1] * (1, 0.6, 1), 0.15, 9, grime=0.35)
+                q = c + side * o + (0, 0.2 + row * 0.55 + (0.35 if row == 3 else 0), 0); j = rng.uniform(-0.15, 0.15, 3) * (1, 0, 1)
+                load.rod(["wood", "wood_dark", "wood_wet"][rng.integers(3)], q - d * 1.15 + j, q + d * 1.15 + j[::-1], 0.15, 9, grime=0.35)
+        for e in (-0.75, 0.75):                      # the crib they lie on: uprights each side, a bearer under every row
+            f = c + d * e
+            for s in (-1, 1):
+                for o in (0.76, 2.36):
+                    q = f + side * o * s; load.beam("wood_wet", (q[0], holds.foot(L, q[0], q[1] + 0.2, q[2]), q[2]), q + (0, 2.02 if o < 1 else 1.3, 0), (0.12, 0.12), grime=0.4)
+                for row in range(3):
+                    load.beam("wood_dark", f + side * 0.7 * s + (0, 0.035 + row * 0.55, 0), f + side * 2.42 * s + (0, 0.035 + row * 0.55, 0), (0.1, 0.1), grime=0.4)
+            load.beam("wood_dark", f - side * 0.95 + (0, 2.0, 0), f + side * 0.95 + (0, 2.0, 0), (0.1, 0.12), grime=0.4)
     L.mesh(load, solid=False, name="TubLoad")
     mid = a + d * 3.4
     L.node("Barrier", tuple(mid - (0, 0.6, 0)), yaw, name="InclineTubs", flag="puzzle_switchyard", size=(6.4, 4.8, 6.4), shown="TubLoad", prompt="PushTubs")
