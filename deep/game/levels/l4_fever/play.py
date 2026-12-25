@@ -211,7 +211,7 @@ def bore(P):
     print("bore", round(float(s[-1]), 1), "m")
     L.zone("Wound", (-14, -4, -100), (14, 9, -36), "The Wound", ambience="body", music="tense", direct="d4_rig", objective="Follow the rig", set_flag="l4_bore")
     L.zone("Deeper", (-24, -14, -266), (11, 8, -100), "", announce=False, ambience="heart", music="tense")
-    L.checkpoint("BoreMouth", *at(14), 0, size=(7, 4, 5))
+    L.checkpoint("BoreMouth", *at(14), 0, size=(7, 4, 5), restore_health=100)
     L.node("FeverRig", even[26], name="Rig", path=even, finish_at=float(s[-1]) - 27)
     side = lambda q, off, up=0.0: tuple(at(q) + np.array([off, up, 0]))
     # Side vessels, in the order of body.rig
@@ -225,7 +225,7 @@ def bore(P):
         x, y, z = at(q); f = at(q + 1) - at(q - 1); L.node("FeverValve", (x, y + 2.6, z), math.degrees(math.atan2(f[0], f[2])), name=f"Closing{i}", radius=5.4, sick=False, start_open=True, speed=0.4)
     for i, (q, off, k, n) in enumerate(((30, -2.8, "rivets", 16), (31, -3.1, "shells", 6), (76, 2.6, "injector", 1), (100, -2.4, "rivets", 12), (116, -2.6, "shells", 6), (139, 2.4, "rivets", 14), (164, -2.6, "injector", 1), (166, -2.4, "shells", 6))):
         x, y, z = side(q, off); L.pickup(k, x, y + 0.05, z, n, name=f"Bore{i}", reach=False)
-    L.checkpoint("BoreSave", *at(64), 0, size=(8, 5, 4)); L.checkpoint("BoreSave2", *at(116), 0, size=(8, 5, 4))
+    L.checkpoint("BoreSave", *at(64), 0, size=(8, 5, 4), restore_health=60); L.checkpoint("BoreSave2", *at(116), 0, size=(8, 5, 4), restore_health=60)
     L.secret("Memo", (11, -4, -121), (19, 2, -113), "Thanked for Their Patience", reach=False); L.log("LogMemo", 15.0, -1.36, -117.0, "Halden Deep staff bulletin, not for circulation", TEXT["memo"], reach=False); L.pickup("amber", 15.8, -1.36, -117.8, 3, name="MemoAmber", reach=False)
     # The way the wardens know: only a living escort opens it
     L.node("FeverValve", (-11.5, -4.6, -206), math.degrees(math.atan2(-7, -4)), name="KinWay", radius=2.5, flag="l4_side"); L.pickup("injector", -19.6, -5.35, -217, 1, name="KinInjector", reach=False); L.pickup("amber", -20.4, -5.3, -219, 3, name="KinAmber", reach=False); L.pickup("rivets", -19, -5.2, -222, 20, name="KinRivets", reach=False)
