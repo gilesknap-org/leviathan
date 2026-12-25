@@ -127,6 +127,7 @@ func film() -> void:
 				await get_tree().create_timer(0.2).timeout
 		var port := root.get_viewport_rid()
 		RenderingServer.viewport_set_measure_render_time(port, true)
+		RenderingServer.render_loop_enabled = false
 		for shot: StringName in LandingOutside.SHOTS:
 			var span: Vector2 = LandingOutside.SHOTS[shot]
 			var gpu: Array[float] = []
@@ -136,13 +137,18 @@ func film() -> void:
 			var i := 0
 			while span.x + i / 20.0 < span.y:
 				step.call(maxf(span.x + i / 20.0, span.x + 0.0001), shot)
-				await RenderingServer.frame_post_draw
+				# Not shown: the hidden display shows so slowly that the card goes to idle clocks and every time looks four times too long
+				await get_tree().process_frame
+				RenderingServer.force_draw(false, 0.05)
 				var now := Time.get_ticks_usec()
 				gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(port))
 				whole.append((now - last) / 1000.0)
 				when.append(span.x + i / 20.0)
 				last = now
 				i += 1
+			var mhz := []
+			OS.execute("nvidia-smi", ["--query-gpu=clocks.gr", "--format=csv,noheader"], mhz)
+			await get_tree().process_frame
 			# The first few belong to the shot before, and to what is made at the cut
 			var first: float = whole.slice(0, 4).max()
 			var g := gpu.slice(4)
@@ -151,8 +157,8 @@ func film() -> void:
 			g.sort()
 			var w := whole.slice(4)
 			w.sort()
-			print("SHOT cost %s %s frames %d gpu median %.1f p99 %.1f worst %.1f at %.2f, over 16.7: %d; whole frame median %.1f p99 %.1f worst %.1f; at the cut %.1f" % [shot, root.size, i,
-				g[g.size() / 2], g[int(g.size() * 0.99)], g[-1], worst, over, w[w.size() / 2], w[int(w.size() * 0.99)], w[-1], first])
+			print("SHOT cost %s %s frames %d gpu median %.1f p99 %.1f worst %.1f at %.2f, over 16.7: %d; whole frame median %.1f p99 %.1f worst %.1f; at the cut %.1f; card at %s" % [shot, root.size, i,
+				g[g.size() / 2], g[int(g.size() * 0.99)], g[-1], worst, over, w[w.size() / 2], w[int(w.size() * 0.99)], w[-1], first, String(mhz[0]).strip_edges() if mhz else "?"])
 		return
 	if opt.bench:
 		RenderingServer.viewport_set_measure_render_time(root.get_viewport_rid(), true)
