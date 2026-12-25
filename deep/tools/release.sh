@@ -3,7 +3,8 @@
 #
 #   deep/tools/release.sh <git ref>      for example  deep/tools/release.sh origin/staging
 #
-# Out comes deep/build/<date>-<commit>/ with a folder and a zip for each system. The commit is checked out in a
+# Out comes deep/build/<date>-<commit>/ with a folder and a zip for each system, and deep/build/latest points at it.
+# To play it on another machine, run deep/tools/release/fetch.sh there. The commit is checked out in a
 # worktree of its own (.claude/worktrees/release-build), so unfinished work here never gets in. The export settings,
 # the launchers and the notes for players come from this checkout. Needs the export templates of this Godot.
 set -euo pipefail
@@ -85,5 +86,6 @@ say "zipping"
 (cd "$out" && zip -qr "StationNine-$version-linux.zip" StationNine-linux) & one=$!
 (cd "$out" && zip -qr "StationNine-$version-windows.zip" StationNine-windows) & two=$!
 wait $one && wait $two || die "zip"
+ln -sfn "$version" "$out/../latest"
 say "done: $(cd "$out" && pwd). The Windows build has not been run."
 du -sh "$linux" "$windows" "$out"/*.zip
