@@ -28,7 +28,7 @@ func _ready() -> void:
 		shape.position.y = 0.45
 		add_child(shape)
 	if find_children("*", "MeshInstance3D", true, false).is_empty():
-		var real := PickupModels.find(["barrel_acid" if acid else "barrel_explosive", "barrel"])
+		var real := PickupModels.find(["barrel_acid" if acid else "barrel_explosive"])
 		if real:
 			add_child(real)
 			return

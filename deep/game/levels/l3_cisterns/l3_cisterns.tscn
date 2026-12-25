@@ -2669,7 +2669,7 @@ script = ExtResource("14_0ydyb")
 lit = false
 
 [node name="Bench" type="Node3D" parent="Play" unique_id=35568261]
-transform = Transform3D(-0.9848077, 0, 0.1736483, 0, 1, 0, -0.1736483, 0, -0.9848077, -1.3, 17.9, -50.4)
+transform = Transform3D(0.9848077, 0, -0.1736483, 0, 1, 0, 0.1736483, 0, 0.9848077, -1.3, 17.9, -50.4)
 script = ExtResource("15_wa0dg")
 
 [node name="Paper0" type="Node3D" parent="Play" unique_id=603878841]
