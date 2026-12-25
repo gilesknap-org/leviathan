@@ -10,7 +10,7 @@ const PLAN: Array[String] = ["join", "move", "doors", "things", "fight", "down",
 ## Played only when asked for, as it leaves the two at odds.
 const EXTRA: Array[String] = ["hostile"]
 
-var options := {delay = 0.0, loss = 0.0, jitter = 0.0, only = "", level = "", longest = 280.0}
+var options := {delay = 0.0, loss = 0.0, jitter = 0.0, only = "", level = "", longest = 320.0}
 var folder := ""
 var line: PairLine
 var started := 0

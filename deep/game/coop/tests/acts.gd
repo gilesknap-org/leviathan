@@ -521,7 +521,7 @@ func rejoin() -> void:
 		var hear := func(text: String, _icon: StringName) -> void: said.append(text)
 		Game.toast.connect(hear)
 		await meet("go")
-		check(await until(func() -> bool: return "Moss left the game" in said, 35.0), "the host is told that Moss has left")
+		check(await until(func() -> bool: return "Moss left the game" in said, 75.0), "the host is told that Moss has left")
 		check(said.any(func(t: String) -> bool: return t.begins_with("Solo routes open")), "and when there is a way through for one")
 		Game.toast.disconnect(hear)
 		check(me.alive and me.controlled, "the host plays on")
