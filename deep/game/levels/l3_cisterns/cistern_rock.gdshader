@@ -128,7 +128,7 @@ void fragment() {
 	if (ground > 0.02 && bed < 0.95) {
 		vec2 gh;
 		vec3 gn = sample_nrh(ground_nrh, pl, ground_scale, n, relief, gh);
-		vec3 g = sample_color(ground_albedo, pl, ground_scale).rgb * 2.15;
+		vec3 g = sample_color(ground_albedo, pl, ground_scale).rgb * 2.3;
 		// Small stones in drifts, for as far as they can be told apart
 		float drift = smoothstep(9.0, 5.0, away) * smoothstep(0.40, 0.62, mid.z + (macro.w - 0.5) * 0.5 + (0.5 - gh.y) * 0.4);
 		if (drift > 0.01) {

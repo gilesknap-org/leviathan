@@ -33,7 +33,7 @@ func _ready() -> void:
 	for world: WorldEnvironment in find_children("*", "WorldEnvironment", true, false):
 		var e := world.environment
 		e.ambient_light_color = Color("3a6c80")
-		e.ambient_light_energy = 2.6
+		e.ambient_light_energy = 2.9
 		e.tonemap_exposure = 1.85
 
 func _start() -> void:
@@ -127,7 +127,7 @@ func _dress_rock() -> void:
 		var value: Variant = from.get_shader_parameter(p.name)
 		if value != null:
 			_rock.set_shader_parameter(p.name, value)
-	_rock.set_shader_parameter("brightness", 1.15)
+	_rock.set_shader_parameter("brightness", 1.2)
 	_rock.set_shader_parameter("wall_tint", Color("6f8794"))
 	_rock.set_shader_parameter("band_tint", Color("8fa09a"))
 	_rock.set_shader_parameter("ground_tint", Color("7c8c92"))
@@ -189,20 +189,16 @@ func _own_materials() -> Dictionary:
 		var stone: ShaderMaterial = WorldMaterials.find(id).duplicate()
 		stone.set_shader_parameter("tint", Color("8ea6b2"))
 		stone.set_shader_parameter("colour", 0.12)
-		stone.set_shader_parameter("brightness", 0.8)
+		stone.set_shader_parameter("brightness", 1.3)
 		own[WorldMaterials.find(id)] = stone
-	# Boards that Vance scrubs: warm, dark and wet, with little of the grime
-	for id: String in ["wood", "wood_dark"]:
-		var board: ShaderMaterial = WorldMaterials.find(id).duplicate()
-		board.set_shader_parameter("tint", Color("72502f") if id == "wood" else Color("48321f"))
-		board.set_shader_parameter("albedo_map", load("res://world/textures/wood/albedo.webp"))
-		board.set_shader_parameter("nrh_map", load("res://world/textures/wood/nrh.webp"))
-		board.set_shader_parameter("scale", 0.9)
-		board.set_shader_parameter("grime", 0.25)
-		# Even and damp: the shared film of water lies in patches, which look painted on under her lamps
-		board.set_shader_parameter("wetness", -1.0)
-		board.set_shader_parameter("roughness", 0.40)
-		own[WorldMaterials.find(id)] = board
+	# Boards that Vance scrubs: warm, dark and damp. The jetty's have rain standing on them
+	var board: ShaderMaterial = WorldMaterials.find("scan_pier_planks").duplicate()
+	board.set_shader_parameter("tint", Color("b08050"))
+	board.set_shader_parameter("brightness", 0.7)
+	board.set_shader_parameter("rain", 0.0)
+	board.set_shader_parameter("grime", 0.15)
+	board.set_shader_parameter("shine", 0.55)
+	own[WorldMaterials.find("scan_pier_planks")] = board
 	return own
 
 func _dress_things() -> void:
