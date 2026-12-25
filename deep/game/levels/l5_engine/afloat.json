@@ -1,0 +1,17 @@
+{
+	"mended": false,
+	"exceptions": [
+		{
+			"name": "Geo/RopeWay",
+			"why": "a rope ladder over the edge of the cliff: its foot hangs free"
+		},
+		{
+			"name": "Play/TheBore",
+			"why": "the drill string: it lies in the bore, and what goes in at the wound is inside her"
+		},
+		{
+			"name": "Play/Loader",
+			"why": "a load of drill pipe on its carriage: open ends are what drill pipe has"
+		}
+	]
+}

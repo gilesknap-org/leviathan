@@ -5,6 +5,7 @@ import numpy as np
 
 import dress_east
 import dress_west
+import hold
 import heart as H
 import parts as P
 from parts import MAT, at
@@ -30,7 +31,7 @@ def sign(m, name, x, y, z, yaw, posts=0.0, scale=1.0):
 
 
 def build(L):
-    lights(L); m = Mesh(); signs(L, m); post(L, m); last_words(m); L.mesh(m, solid=False, name="Signs"); dress_east.build(L); dress_west.build(L); air(L)
+    lights(L); m = Mesh(); signs(L, m); post(L, m); last_words(m); L.mesh(m, solid=False, name="Signs"); dress_east.build(L); dress_west.build(L); hold.build(L); air(L)
 
 
 def aim(p, q):
@@ -40,8 +41,8 @@ def aim(p, q):
 def lights(L):
     # The heart lights the room itself (EngineHeart). This is what stands against it.
     for p, q, e in ((rig(37, -4.5, 36), rig(20, -3, 17), 26), (rig(37, 4.5, 36), rig(19, 3, 17), 26)):
-        L.light("flood", *p3(p), **aim(p, q), reach=46, energy=e, color=WHITE, fog=1.6, priority=4)
-    for l in (-6.6, 6.6): p = rig(27.0, l, 20.2); L.light("flood", *p3(p), **aim(p, H.WOUND), reach=24, energy=12, color=COLD, fog=0.8, priority=2)
+        L.light("flood", *p3(p), **aim(p, q), reach=40, energy=e, color=WHITE, fog=2.6 if p[2] < 20 else 0.0, priority=4)          # the two beams lie in one another: one of them carries the haze for both
+    for l in (-6.6, 6.6): p = rig(27.0, l, 20.2); L.light("flood", *p3(p), **aim(p, H.WOUND), reach=20, energy=12, color=COLD, fog=1.4 if l > 0 else 0.0, priority=2)
     L.light("emergency", *p3(rig(33, 0, 49.6)), reach=22, energy=4.0, style="alarm")
     # Balcony and tunnel: dim and soft, so the first look out is the bright thing
     L.light("fill", 0, 26.4, 80, reach=9, energy=1.1, color=TEAL); L.light("fill", 0.5, 26.2, 69, reach=8, energy=1.3, color="80d0a0"); L.light("fill", 0, 28.5, 52, reach=10, energy=0.8, color=ROSE)
@@ -50,7 +51,7 @@ def lights(L):
     for p, r, e in (((14.4, 26.4, 38.6), 9, 4.0), ((22.4, 23.8, 32.6), 10, 4.5), ((26.6, 20.6, 36.2), 8, 3.2)): L.light("caged", *p, reach=r, energy=e, color=WHITE)
     for z, yaw in ((3.0, -100), (13.5, -80), (24.0, -70)): p = (42.3, 22.4, z); L.light("flood", *p, **aim(p, (35, 17, z + 1)), reach=18, energy=9, color=WHITE, fog=0.7, priority=2)
     L.light("fill", 36, 21.5, 13, reach=16, energy=1.4, color=COLD)
-    L.light("desk", 36.4, 18.82, 38.8, yaw=30); L.light("caged", 34, 21.2, 34, reach=9, energy=4.2, color="ffc98a", shadow="on"); L.light("caged", 49.5, 21.6, 29.5, reach=7, energy=3.0, color="ffc98a")
+    L.light("desk", 36.3, 18.82, 39.55, yaw=10); L.light("caged", 34, 21.2, 34, reach=9, energy=4.2, color="ffc98a", shadow="on"); L.light("caged", 49.5, 21.6, 29.5, reach=7, energy=3.0, color="ffc98a")
     # Control deck: the only calm, warm-white room
     L.light("caged", 38.0, 23.0, -9.8, reach=10, energy=4.2, color=WHITE); L.light("caged", 38.0, 23.0, -18, reach=10, energy=4.2, color=WHITE); L.light("screen", 42.0, 21.4, -14.0, yaw=-90, reach=5, energy=0.35)
     for phi, y in ((131, 20.6), (146, 14.6), (158, 9.6)): q = at(phi, 38.8, y); L.light("caged", *p3(q), reach=12, energy=4.4, color=WHITE)
@@ -61,7 +62,7 @@ def lights(L):
     L.light("fill", 2, 46, -30, reach=14, energy=1.6, color=COLD)
     # Separator: sodium above dark machines, white at the wheel
     L.light("caged", 13.2, 8.2, -36.5, reach=13, energy=5.5, color=WHITE); L.light("spot", 16, 11.4, -53.5, pitch=-90, reach=12, energy=14, angle=34, color="d4ecc8", fog=1.0, priority=2)
-    L.light("flood", 26.6, 11.2, -61.8, **aim((26.6, 11.2, -61.8), (21, 8, -61.5)), reach=13, energy=8, color=WHITE); L.light("caged", 6.6, 9.6, -43, reach=11, energy=4, color="d4ecc8", style="flicker"); L.light("fill", 16, 8, -47, reach=13, energy=1.5, color=COLD)
+    L.light("flood", 26.6, 8.0, -61.9, **aim((26.6, 9.85, -61.9), (21, 8, -61.5)), reach=13, energy=8, color=WHITE); L.light("caged", 6.6, 9.6, -43, reach=11, energy=4, color="d4ecc8", style="flicker"); L.light("fill", 16, 8, -47, reach=13, energy=1.5, color=COLD)
     L.light("bio", -4, 5.0, -48.6, reach=9, energy=2.0, color=TEAL)
     # West: growths and nothing else
     for p, r, e in ((at(-24, 45, 27.6), 10, 2.4), (at(-37, 44.4, 29.6), 10, 2.2), (at(-51, 44.2, 32), 11, 2.4), (at(-66, 51.5, 33.6), 9, 2.2), (at(-88, 51.5, 35.4), 9, 2.2), (at(-79, 68.5, 35.4), 7, 1.8)): L.light("bio", *p3(p), reach=r, energy=e, color=TEAL)
@@ -86,7 +87,7 @@ def lights(L):
 def signs(L, m):
     sign(m, "s_lookout", -4.6, 25.3, 46.6, 200, posts=1.2); sign(m, "s_auto", *p3(rig(26.8, 7.2, 18.7)), 60 + 200, posts=1.6); sign(m, "s_hands", 33.2, 18.6, 25.9, 0, posts=1.6)
     sign(m, "s_valves", 40.0 - 0.07, 21.7, -12.0, 90, scale=0.9); sign(m, "s_feed1", 14.0, 8.05, -39.86, 180, scale=1.2); sign(m, "s_noise", 41.0, 21.6, -8.16, 0); sign(m, "s_lost", 47.4, 19.5, 33.0, 0)
-    sign(m, "s_feed3", 8.6, 42.7, 6.3, 0 + 25, posts=2.7); sign(m, "s_feed2", *p3(at(-79, 40.6, 10.6)), 102, posts=2.6)
+    sign(m, "s_feed3", 8.6, 42.7, 6.3, 0 + 25, posts=2.7); sign(m, "s_feed2", *p3(at(-79, 40.6, 10.6)), 102, posts=2.75)
 
 
 def model(L, path, x, y, z, yaw=0, glow=None, name=None, **set):

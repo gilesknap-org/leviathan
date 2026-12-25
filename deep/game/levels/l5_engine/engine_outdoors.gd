@@ -2,6 +2,10 @@ class_name EngineOutdoors extends Node3D
 # Evening over the island and the sea. Any camera that comes out into the open gets this sky, this sun and this water.
 
 const SUN := Vector3(-0.97, 0.11, -0.12)
+## How far the player's camera sees under the ground, and in the open. The card sorts lamps by depth in 32 steps of this length: the shorter, the
+## fewer each point has to ask. The furthest sight inside is SIGHT_MAX m (test/sight.py).
+const REACH_IN := 180.0
+const REACH_OUT := 600.0
 
 ## Above this height, or this far west, is open air.
 @export var above := 157.0
@@ -79,6 +83,9 @@ func _process(delta: float) -> void:
 		ocean.visible = now
 		_fog = 1.0 if p.y < above + 8.0 else 0.0
 	cam.environment = _env if now else null
+	var level := Game.level as Level
+	if level and level.player and cam == level.player.view.camera:
+		cam.far = REACH_OUT if now else REACH_IN
 	if now:
 		# Eyes used to the dark: it is far too bright at first.
 		_fog = move_toward(_fog, 0.0, delta * 0.45)

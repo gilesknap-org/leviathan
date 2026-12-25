@@ -7,6 +7,7 @@ import heart as H
 import parts as P
 from parts import MAT, at, solid
 from solids import Mesh, euler, look_basis, smooth_path, yaw_matrix
+from walls import end
 
 E60, S60 = at(60, 1), at(150, 1)            # out along the bore, and across it (towards the control deck)
 
@@ -23,7 +24,7 @@ def flat(p):
 def build(L):
     for name, m in H.heart().items():
         L.mesh(m, name=name.capitalize())
-    L.mesh(H.trunk(), solid=False, name="Trunk"); L.mesh(H.shell(), solid=False, name="Shell"); L.mesh(H.to_level(H.bore()), solid=False, name="Bore")
+    L.mesh(P.no_crumbs(H.trunk()), solid=False, name="Trunk"); L.mesh(H.shell(), solid=False, name="Shell"); L.mesh(H.to_level(H.bore()), solid=False, name="Bore")
     root = Mesh(); root.tube("steel", [at(60, 14.4, 0), at(60, 14.4, 6), at(60, 17.2, 7.6)], 1.5, 8); L.mesh(root, name="Solid_Trunk", far=0.01)
     balcony(L); gallery(L); yard(L); drill(L); head(L); control(L); ring(L); crown(L); separator(L); auricle(L); feeds(L)
 
@@ -33,7 +34,7 @@ def balcony(L):
     solid(L, P.plate([(-3.4, 41.5), (3.4, 41.5), (3.4, 46.5), (-3.4, 46.5)], 24.12, "grate"), "Lookout"); m, c = Mesh(), Mesh()
     pts = [np.array(q, float) for q in ((-3.3, 24.12, 43.6), (-3.3, 24.12, 41.6), (-0.9, 24.12, 41.6))]; P.rail_run(m, pts); pts2 = [np.array(q, float) for q in ((1.5, 24.12, 41.6), (3.3, 24.12, 41.6), (3.3, 24.12, 43.6))]; P.rail_run(m, pts2)
     # The middle of the rail is bent out and down
-    m.tube("paint_yellow", smooth_path([(-0.9, 25.17, 41.6), (-0.4, 25.0, 41.2), (0.1, 24.4, 40.8), (0.4, 23.7, 40.9)], 0.15), 0.028, 8, grime=0.4)
+    m.tube("paint_yellow", smooth_path([(-0.9, 25.17, 41.6), (-0.4, 25.0, 41.2), (0.05, 24.5, 40.85), (0.2, 24.15, 40.9)], 0.15), 0.028, 8, grime=0.4)
     for q in (pts, pts2):
         for a, b in zip(q, q[1:]):
             P.both(c, "steel", [a, b, b + (0, 1, 0), a + (0, 1, 0)], np.cross(b - a, (0, 1, 0)))
@@ -51,9 +52,9 @@ def gallery(L):
     solid(L, P.walkway(run, width=1.5, rails="lr", gaps=((14.5, 17.5), (46.5, 49.5))), "ServiceBridge")
     m = Mesh()
     for p in P.arc(14, -44, 37.3, 17.6, 11.8, step=11.5):
-        for side in (-0.8, 0.8):
-            q = p * (1 + side / 37.3, 1, 1 + side / 37.3); m.rod("steel_dark", q, (q[0] * 1.10, q[1] + 11, q[2] * 1.10), 0.022, 5)
-    L.mesh(m, solid=False, name="BridgeCables", far=70)
+        for side in (-0.76, 0.76):
+            q = p * (1 + side / 37.3, 1, 1 + side / 37.3) - (0, 0.08, 0); m.rod("steel_dark", q, end(q, (q[0] * 0.10, 11, q[2] * 0.10), 11.6, 0.1, 30), 0.022, 5)
+    L.mesh(m, solid=False, name="BridgeCords", far=70)
 
 
 def yard(L):
@@ -62,7 +63,7 @@ def yard(L):
         a, b = np.array(a, float), np.array(b, float); P.rail_run(m, [a, b]); P.both(c, "steel", [a, b, b + (0, 1, 0), a + (0, 1, 0)], (1, 0, 0))
     solid(L, (m, c), "Yard")
     for z in (3, 12.5, 23.5):
-        k = Mesh(); k.beam("rust", (30.6, 16.6, z), at(math.degrees(math.atan2(30, z)), 42.6, 6.0 if z < 20 else 8.0), (0.32, 0.4), grime=0.5); L.mesh(k, solid=False, name="YardBrace")
+        k = Mesh(); a = np.array((30.6, 16.6, z)); d = at(math.degrees(math.atan2(30, z)), 42.6, 6.0 if z < 20 else 8.0) - a; k.beam("rust", a, end(a, d, np.linalg.norm(d), 0.4, 24), (0.5, 0.6), grime=0.5); L.mesh(k, solid=False, name="YardBrace")
     # Rails for the loader
     t = Mesh()
     for x in (34.7, 37.3):
@@ -81,11 +82,11 @@ def drill(L):
     for a, b in ((rig(29, -8), rig(29, -2.0)), (rig(29, -0.2), rig(29, 0.6)), (rig(29, 5.2), rig(29, 8.0))):
         P.rail_run(m, [a, b]); P.both(k, "steel", [a, b, b + (0, 1, 0), a + (0, 1, 0)], E60)
     solid(L, (m, k), "DrillDeck")
-    t = Mesh()
+    t, stays = Mesh(), Mesh()
     for l in (-7.2, 7.2):
         P.truss(t, rig(27.6, l, -0.3), rig(27.6, l, 16.7), 1.3, mat="paint_yellow"); w = rig(27.6, l, 0); L.colliders.append(((w[0] - 0.7, 0, w[2] - 0.7), (w[0] + 0.7, 16.6, w[2] + 0.7)))
         t.box("concrete", (2.6, 0.9, 2.6), w + (0, 0.1, 0), 30, bevel=0.06, grime=0.6)
-        t.rod("steel", rig(15.0, l * 1.08), rig(31, l * 0.5, 31), 0.05, 6); t.rod("steel", rig(23, l * 1.08), rig(33, l * 0.5, 31), 0.05, 6)
+        stays.rod("steel", rig(15.0, l * 1.08, 16.95), rig(33.0, l * 0.5, 30.1), 0.05, 6); stays.rod("steel", rig(23, l * 1.08, 16.95), rig(33.4, l * 0.5, 30.1), 0.05, 6)
     # Guides on both sides of the bore, from the head down to the deck
     a, b = H.WOUND + H.AXIS * 5.2, H.WOUND + H.AXIS * 25
     for s in (-1, 1):
@@ -95,7 +96,7 @@ def drill(L):
     q = H.WOUND + H.AXIS * 6
     for s in (-1, 1):
         t.beam("paint_red", rig(16.6, 2.4 * s, 17), q + S60 * 1.9 * s - (0, 0.6, 0), (0.3, 0.3), grime=0.4)
-    L.mesh(t, solid=False, name="RigFrame")
+    L.mesh(t, solid=False, name="RigFrame"); L.mesh(stays, solid=False, name="RigCords")
     # The bridge to the yard: runs back under the yard while they drill
     d = P.plate([flat(rig(28.9, 0.8)), flat(rig(28.9, 5.0)), (30.2, 13.6), (30.2, 17.8)], 17.0, "grate", thick=0.2); L.mesh(d[0], solid=False, name="DrillBridge")
     # Collar, the iron she was fitted with: it rings
@@ -126,7 +127,9 @@ def head(L):
     m.merge(k, c, R); L.mesh(m, name="RigHead")
     s = Mesh()
     for l in (-5, 5):
-        s.beam("rust", rig(33.5, l, 30), rig(44.5, l * 1.1, 21), (0.5, 0.6), grime=0.5); P.truss(s, rig(33.2, l, 17), rig(33.2, l, 30), 1.1)
+        a = rig(33.5, l, 30); d = rig(44.5, l * 1.1, 21) - a; s.beam("rust", a, end(a, d, np.linalg.norm(d), 0.4, 24), (0.6, 0.72), grime=0.5); P.truss(s, rig(33.2, l, 17), rig(33.2, l, 30), 1.1)
+    # The left mast comes down between the two decks: a strut to the deck's tower, another into the wall
+    a = rig(33.2, -5, 17.3); s.beam("rust", a, rig(27.9, -7.0, 12.4), (0.3, 0.34), grime=0.5); s.beam("rust", a, end(a, rig(8, -1.5, -5), 10.0, 0.3, 20), (0.42, 0.5), grime=0.5); s.box("steel_dark", (1.5, 0.3, 1.5), a - (0, 0.2, 0), 30, bevel=0.03, grime=0.5)
     P.truss(s, rig(37, 0, 36.9), rig(33, 0, 50), 1.4, mat="paint_red"); s.cyl("lamp_red", 0.3, 0.5, rig(33, 0, 50), seg=12)
     L.mesh(s, solid=False, name="RigLegs")
 
@@ -138,7 +141,7 @@ def control(L):
         a, b = np.array(a, float), np.array(b, float); P.rail_run(m, [a, b]); P.both(c, "steel", [a, b, b + (0, 1, 0), a + (0, 1, 0)], np.cross(b - a, (0, 1, 0)))
     solid(L, (m, c), "ControlDeck")
     for p in ((32, -5), (32, -17.5)):
-        k = Mesh(); k.beam("rust", (p[0], 19.6, p[1]), at(math.degrees(math.atan2(p[0], p[1])), 42.8, 10), (0.32, 0.4), grime=0.5); L.mesh(k, solid=False, name="ControlBrace")
+        k = Mesh(); a = np.array((p[0], 19.6, p[1])); d = at(math.degrees(math.atan2(p[0], p[1])), 42.8, 10) - a; k.beam("rust", a, end(a, d, np.linalg.norm(d), 0.4, 24), (0.54, 0.62), grime=0.5); L.mesh(k, solid=False, name="ControlBrace")
     L.room("Control Deck", 40, -20, 52, -8, y=20, wall={"wall_panel@green": 3, "wall_cable@green": 1}, floor="floor_lino", ceil={"ceil_light": 1, "ceil_panel": 2, "ceil_pipe": 1}, lamp=dict(color="cfe4ff", energy=2.2))
     L.door(40, -10, "z", y=20, name="ControlDoor", leaf="door_leaf"); L.door(40, -14, "z", y=20, kind="window"); L.door(40, -18, "z", y=20, kind="window"); L.door(46, -20, "x", y=20, name="ControlBack", leaf="door_leaf")
     # Three flights down the wall to the separator's porch
@@ -155,13 +158,13 @@ def ring(L):
     for name, p0, p1, r0, r1 in (("A", -9, 8, 20, 25.5), ("B", 17, 41, 19.5, 25.5), ("C", 51, 71, 24, 30.2), ("D", 81, 107, 19.5, 26.5)):
         solid(L, P.plate([flat(at(p0, r0)), flat(at((p0 + p1) / 2, r0 * 1.01)), flat(at(p1, r0)), flat(at(p1, r1)), flat(at((p0 + p1) / 2, r1 * 1.015)), flat(at(p0, r1))], y, "floor_plate" if name in "BD" else "grate"), "MidRing" + name)
         for q in ((p0 + 2, r1 - 1), (p1 - 2, r1 - 1)):
-            w = at(*q); t.beam("rust", w + (0, -0.2, 0), w + (0, 7.8, 0), (0.42, 0.42), grime=0.6); L.colliders.append(((w[0] - 0.22, 0, w[2] - 0.22), (w[0] + 0.22, 7.7, w[2] + 0.22)))
+            w = at(*q); t.beam("rust", w + (0, -0.2, 0), w + (0, 7.9, 0), (0.42, 0.42), grime=0.6); L.colliders.append(((w[0] - 0.22, 0, w[2] - 0.22), (w[0] + 0.22, 7.7, w[2] + 0.22)))
         for q0, q1 in (((p0 + 2, r1 - 1), (p0 + 5, r0 + 1)), ((p1 - 2, r1 - 1), (p1 - 5, r0 + 1))):
-            t.beam("rust", at(*q0, 4.2), at(*q1, 7.7), (0.2, 0.24), grime=0.6)
+            t.beam("rust", at(*q0, 4.2), at(*q1, 7.85), (0.2, 0.24), grime=0.6)
     solid(L, P.steps(at(126, 30.5, 2.2), at(107.5, 25.0, 8.0), width=2.0, rails="r"), "MidStair")
-    for a, b in ((8, 16), (42, 50), (72, 80)):       # torn edges
-        for r in (21, 24):
-            t.beam("steel_dark", at(a, r, 7.8), at(a + 2.6, r + 0.2, 7.3), (0.14, 0.2), grime=0.5)
+    for a, d, r0, r1 in ((8, 1, 21, 24), (17, -1, 21, 24), (41, 1, 21, 24), (51, -1, 25, 28), (71, 1, 25, 28), (81, -1, 21, 24)):       # torn edges: the joists go on a little, bent down
+        for r in (r0, r1):
+            t.tube("steel_dark", [at(a - d * 2.5, r, 7.84), at(a - d * 0.2, r, 7.82), at(a + d * 1.0, r + 0.05, 7.68), at(a + d * 1.9, r + 0.2, 7.3)], 0.085, 4, grime=0.5)
     L.mesh(t, solid=False, name="MidFrame")
 
 
