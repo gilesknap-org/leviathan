@@ -129,12 +129,17 @@ def main():
             print("LEAK", p)
         rock = "new"
 
-    scatter = []
+    scatter, wide = [], {}
     for s, bag in zip(L.scatters, L.samples):
+        if "cell" in s:                  # a layout may ask for fewer, wider batches: one mesh seen from equally far shares them
+            for pos, basis in bag:
+                wide.setdefault((s["name"], s["far"], bool(s["collide"]), *np.floor(np.asarray(pos) / s["cell"]).astype(int).tolist()), []).append(rows(basis, pos))
+            continue
         cells = {}
         for pos, basis in bag:
             cells.setdefault(tuple(np.floor(pos / 20).astype(int).tolist()), []).append(rows(basis, pos))
         scatter += [dict(mesh=s["name"], xf=v, far=s["far"], solid=bool(s["collide"])) for v in cells.values()]
+    scatter += [dict(mesh=k[0], xf=v, far=k[1], solid=k[2]) for k, v in wide.items()]
     customs = []
     for c in L.custom:
         lo, hi = c["mesh"].bounds()
