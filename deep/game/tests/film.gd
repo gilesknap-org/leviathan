@@ -4,6 +4,7 @@ extends SceneTree
 # scene=res://tests/arena.tscn  place=x,y,z  face=yaw,pitch (degrees)  kit=all  weapon=breacher
 # do=0.5:fire,1.2:reload,2:!fire   press (or with ! release) actions at times
 # open=pause_menu, bench, reader... opens a screen   save=mid or save=after pretends there is a save
+# pad=1 shows the controller's buttons and gives its aim assist
 # wait=0 stops enemies being told where the player is   calm=1 makes the player invulnerable
 
 func _init() -> void:

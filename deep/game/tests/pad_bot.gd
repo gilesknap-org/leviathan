@@ -1,7 +1,7 @@
 class_name PadBot extends Bot
 # The same player with a controller in hand: sticks, triggers and the default layout.
 
-const BUTTONS := {jump = "b0", sprint = "b9", dash = "b9", reload = "b2", use = "b2", heal = "b11", melee = "b1", flare = "a4", slot2 = "b13", slot3 = "b13", slot4 = "b13", grapple = "b10"}
+const BUTTONS := {jump = "b0", sprint = "b7", dash = "b9", reload = "b2", use = "b2", heal = "b11", melee = "b8", flare = "b13", grapple = "b10"}
 
 var _stick := Vector2.ZERO
 
@@ -12,6 +12,13 @@ func _key(id: String, on: bool) -> void:
 		_down[id] = true
 	else:
 		_down.erase(id)
+	if id.begins_with("slot"):
+		# Stands for the weapon wheel.
+		var pick := InputEventAction.new()
+		pick.action = "weapon_" + id.substr(4)
+		pick.pressed = on
+		Input.parse_input_event(pick)
+		return
 	if BUTTONS.has(id):
 		_press(BUTTONS[id], on)
 		return
