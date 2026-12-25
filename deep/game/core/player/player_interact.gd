@@ -42,7 +42,7 @@ func tick(delta: float) -> void:
 
 ## True when the interact button belongs to the thing in view rather than to reloading.
 func busy() -> bool:
-	return is_instance_valid(target)
+	return is_instance_valid(target) and "{interact}" in _text
 
 func _set_target(next: Node) -> void:
 	var text: String = next.prompt(player) if next else ""

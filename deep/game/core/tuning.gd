@@ -37,8 +37,8 @@ const PER_ENEMY := {
 	skitter = {leap_cooldown = [4.0, 1.6, 1.1], dart = [0.25, 0.55, 0.8], light_fear = [1.0, 0.8, 0.5], climb = [0.3, 0.6, 0.8]},
 	host = {sprint_range = [7.0, 13.0, 18.0], sprint_time = [1.4, 2.4, 3.5], sprint_rest = [3.5, 1.5, 0.8]},
 	spitter = {spit_cooldown = [5.0, 3.2, 2.2], volley = [1, 1, 2]},
-	stalker = {feints = [0.6, 0.3, 0.25], memory = [4.0, 7.0, 11.0], retreat_time = [6.0, 3.5, 2.5], press = [0.2, 0.65, 0.95]},
-	warden = {charge_cooldown = [8.0, 5.5, 4.0], armour = [0.3, 0.15, 0.1]},
+	stalker = {enemy_damage = [0.55, 1.5, 2.0], feints = [0.6, 0.3, 0.25], memory = [4.0, 7.0, 11.0], retreat_time = [6.0, 3.5, 2.5], press = [0.2, 0.65, 0.95]},
+	warden = {enemy_damage = [0.55, 1.45, 2.0], charge_cooldown = [8.0, 5.5, 4.0], armour = [0.3, 0.15, 0.1]},
 	foreman = {summon = [1, 2, 3], vent_time = [5.0, 3.6, 2.6]},
 }
 

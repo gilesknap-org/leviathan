@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://puzzles/post_2/post_2.gd" id="1"]
+
+[node name="Post2" type="Node3D"]
+script = ExtResource("1")
+puzzle_id = &"post_2"
+size = Vector3(8, 5, 8)

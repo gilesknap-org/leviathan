@@ -17,6 +17,8 @@ const WARDEN := &"warden"
 const GET_UP := 1.5
 ## The grapple as it is found; a stronger one yanks harder in proportion.
 const HOOK_FORCE := 10.0
+## Seconds at a shut door before it opens it.
+const HANDLE := 1.5
 
 @export var id := &"enemy"
 @export var faction := PARASITE
@@ -98,6 +100,8 @@ var _gain_from := Vector3.ZERO
 var _over := Vector3.INF
 var _lying := false
 var _rising := 0.0
+var _door: Door
+var _door_wait := 0.0
 
 func _init() -> void:
 	collision_layer = Layers.ENEMY
@@ -168,6 +172,9 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector3(0, velocity.y - GRAVITY * delta, 0)
 		move_and_slide()
 		return
+	if global_position.y < -500.0:
+		take_hit(Hit.make(99999.0, &"fall", null, global_position, Vector3.UP))
+		return
 	state_time += delta
 	_rest = maxf(_rest - delta, 0.0)
 	_flinch_wait = maxf(_flinch_wait - delta, 0.0)
@@ -206,6 +213,10 @@ func _to(next: State) -> void:
 		AttackTokens.release(self)
 	state = next
 	state_time = 0.0
+	# A barrel or a press can start the hunt without alert() ever being called.
+	if is_hunting():
+		wake()
+		_set_fighting(true)
 
 func is_hunting() -> bool:
 	return state in [State.HUNT, State.ATTACK, State.RECOVER, State.STAGGER, State.SPECIAL]
@@ -310,7 +321,7 @@ func wake() -> void:
 ## On the floor it is in nobody's way.
 func _lie_down() -> void:
 	_lying = true
-	collision_layer = 0
+	collision_layer = Layers.SLEEPER
 	model.hold(&"lie")
 
 func _get_up() -> void:
@@ -502,7 +513,7 @@ func _touches(a: Attack, node: Node3D) -> bool:
 
 func deal(node: Node3D, a: Attack) -> void:
 	var dir := (node.global_position - global_position).normalized()
-	var damage := a.damage * (Tuning.value(&"enemy_damage") if node is Player else 1.0)
+	var damage := a.damage * (_tune(&"enemy_damage") if node is Player else 1.0)
 	var hit := Hit.make(damage, a.kind, self, node.aim_point(), dir, a.force)
 	hit.stagger = a.damage * 1.5
 	node.take_hit(hit)
@@ -583,6 +594,7 @@ func _locomote(wish: Vector3, delta: float) -> void:
 	else:
 		_over = Vector3.INF
 		move_and_slide()
+		_try_door(wish, delta)
 	var moved := (global_position - before).length() / delta
 	_notice_stuck(wish.length() > 1.0, delta)
 	model.move(Vector3(velocity.x, 0, velocity.z).length() if state != State.STAGGER else 0.0, delta)
@@ -614,6 +626,34 @@ func _find_way_over() -> void:
 	if absf(next.y - global_position.y) < 1.4 and not get_world_3d().direct_space_state.intersect_ray(ray):
 		# A long stretch needs only its first metre and a half.
 		_over = global_position + (next - global_position).limit_length(1.5)
+
+## A shut door in the way of a hunt holds nobody up for long.
+func _try_door(wish: Vector3, delta: float) -> void:
+	if is_instance_valid(_door):
+		_door_wait -= delta
+		if state != State.HUNT or not _door.yields() or flat_distance(_door.global_position) > _door.size.x * 0.5 + 1.5:
+			_door = null
+		elif _door_wait <= 0.0:
+			_door.open()
+			_door = null
+		return
+	if state != State.HUNT or wish.length() < 0.5:
+		return
+	for i in get_slide_collision_count():
+		var hit := get_slide_collision(i)
+		var body := hit.get_collider() as Node
+		if body and body.is_in_group(&"nav_ignore") and hit.get_normal().dot(wish.normalized()) < -0.4:
+			_door = Door.of(body)
+			if _door and _door.yields():
+				_door_wait = _at_door()
+				return
+			_door = null
+
+## The sound of it at a door, and how long that takes.
+func _at_door() -> float:
+	voice(&"spanner_hit_metal", eye_position(), 3.0)
+	speak(&"hunt")
+	return HANDLE
 
 func _footfalls(speed: float, delta: float) -> void:
 	_step += speed * delta
@@ -717,6 +757,7 @@ func take_hit(hit: Hit) -> void:
 	if health <= 0.0:
 		_die(hit)
 	else:
+		wake()
 		_react(hit, damage)
 	if is_instance_valid(hit.source) and hit.source.has_method("report_hit"):
 		hit.source.report_hit(hit, not alive)

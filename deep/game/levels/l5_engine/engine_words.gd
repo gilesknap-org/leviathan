@@ -3,10 +3,10 @@ class_name EngineWords extends Node3D
 # No clock, no wrong notes. A card shows its word; after a while its notes; after a while longer the next iron glimmers.
 # She answers each a little more: one note, then some, then all of it, then her own beat (which is the level's business).
 
-signal spoken(word: String)
+signal spoken(word: StringName)
 signal finished
 
-const ORDER: Array[String] = ["hello", "here", "please", "go"]
+const ORDER := EngineVoice.WORDS
 ## How many of the phrase's last notes come back, how loud, and how long she takes to find them.
 const REPLY := {hello = [1, -16.0, 4.0], here = [2, -11.0, 3.2], please = [9, -7.0, 2.6], go = [9, -2.0, 2.2]}
 const SHOW_NOTES := 9.0
@@ -16,19 +16,22 @@ const SHOW_NEXT := 22.0
 
 var at := -1
 var busy := false
-var _notes: Array[int] = []
+var _run: Array[StringName] = []
 var _still := 0.0
 var _missed := 0
-var _cards: Array[Node3D] = []
-var _inks: Array[StandardMaterial3D] = []
+var _cards: Array[EngineCard] = []
 var _lamp: OmniLight3D
 
 func _ready() -> void:
-	hide()
+	visible = Game.level != null and Game.level.get(&"viewing") == true
 	chime.enabled = false
 	chime.struck.connect(_on_struck)
 	for i in ORDER.size():
-		_cards.append(_card(i))
+		var card := EngineCard.make(ORDER[i], false)
+		add_child(card)
+		card.position = Vector3((i - 1.5) * 0.36, 0.0, 0.0)
+		card.rotation.z = [0.05, -0.03, 0.04, -0.06][i]
+		_cards.append(card)
 	_lamp = OmniLight3D.new()
 	_lamp.light_color = Color("ffd24a")
 	_lamp.omni_range = 5.5
@@ -42,38 +45,6 @@ func _ready() -> void:
 	bulb.emission_energy_multiplier = 3.0
 	Build.part(self, Build.ball(Vector3.ONE * 0.09, 12), bulb, Vector3(0, 0.62, 0.12))
 
-func _card(i: int) -> Node3D:
-	var card := Node3D.new()
-	add_child(card)
-	card.position = Vector3((i - 1.5) * 0.36, 0.0, 0.0)
-	card.rotation.z = [0.05, -0.03, 0.04, -0.06][i]
-	var paper := StandardMaterial3D.new()
-	paper.albedo_color = Color("d8caa4")
-	paper.roughness = 0.9
-	var sheet := BoxMesh.new()
-	sheet.size = Vector3(0.33, 0.44, 0.006)
-	Build.part(card, sheet, paper, Vector3.ZERO)
-	var word := Label3D.new()
-	word.text = EngineVoice.WORDS[ORDER[i]]
-	word.font = load("res://ui/fonts/Aileron-SemiBold.otf")
-	word.font_size = 64
-	word.pixel_size = 0.0011
-	word.modulate = Color("2a2018")
-	word.outline_size = 0
-	word.shaded = true
-	word.position = Vector3(0, 0.16, 0.005)
-	card.add_child(word)
-	var ink := StandardMaterial3D.new()
-	ink.albedo_color = Color("2a2018", 0.0)
-	ink.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_inks.append(ink)
-	var phrase := EngineVoice.phrase(ORDER[i])
-	for k in phrase.size():
-		var mark := EngineVoice.mark(phrase[k], 0.052, ink)
-		card.add_child(mark)
-		mark.position = Vector3((k - (phrase.size() - 1) * 0.5) * 0.068, -0.15 + phrase[k] * 0.052, 0.006)
-	return card
-
 func begin() -> void:
 	show()
 	chime.enabled = true
@@ -82,39 +53,39 @@ func begin() -> void:
 
 func _turn(to: int) -> void:
 	at = to
-	_notes.clear()
+	_run.clear()
 	_still = 0.0
 	_missed = 0
-	chime.hint(-1)
+	chime.hint(&"")
 	for i in _cards.size():
 		var up := i == at
 		create_tween().set_trans(Tween.TRANS_SINE).tween_property(_cards[i], "position", Vector3((i - 1.5) * 0.36, 0.05 if up else 0.0, 0.10 if up else 0.0), 0.8)
 
-func _on_struck(step: int) -> void:
+func _on_struck(note: StringName) -> void:
 	if busy or at < 0:
 		return
 	_still = minf(_still, SHOW_NEXT - 6.0)
-	_notes.append(step)
-	var want := EngineVoice.phrase(ORDER[at])
-	if _notes.size() >= want.size() and Array(_notes.slice(-want.size())) == want:
+	_run.append(note)
+	if Phrases.recognise(_run, [ORDER[at]] as Array[StringName]):
 		_said(ORDER[at])
-	elif _notes.size() % want.size() == 0:
+	elif _run.size() % Phrases.notes(ORDER[at]).size() == 0:
 		_missed += 1
 		if _missed >= 2:
 			_still = maxf(_still, SHOW_NOTES)
 
-func _said(word: String) -> void:
+func _said(word: StringName) -> void:
 	busy = true
-	chime.hint(-1)
-	create_tween().tween_property(_inks[at], "albedo_color:a", 0.9, 0.8)
+	chime.hint(&"")
+	create_tween().tween_property(_cards[at].ink, "albedo_color:a", 0.9, 0.8)
 	spoken.emit(word)
 	var reply: Array = REPLY[word]
 	await get_tree().create_timer(reply[2], false).timeout
 	var heart: EngineHeart = Game.level.find_child("TheHeart", true, false)
-	for step: int in EngineVoice.phrase(word).slice(-int(reply[0])):
-		chime.answer(step, reply[1])
+	var notes := Phrases.notes(word)
+	for i in range(maxi(notes.size() - int(reply[0]), 0), notes.size()):
+		chime.answer(notes[i], reply[1])
 		heart.stir(0.10 + 0.10 * at)
-		await get_tree().create_timer(0.95, false).timeout
+		await get_tree().create_timer(EngineVoice.held(word, i), false).timeout
 	await get_tree().create_timer(1.4, false).timeout
 	busy = false
 	if at + 1 < ORDER.size():
@@ -130,14 +101,10 @@ func _process(delta: float) -> void:
 		return
 	_still += delta
 	if _still > SHOW_NOTES:
-		_inks[at].albedo_color.a = move_toward(_inks[at].albedo_color.a, 0.9, delta * 0.5)
+		_cards[at].ink.albedo_color.a = move_toward(_cards[at].ink.albedo_color.a, 0.9, delta * 0.5)
 	if _still > SHOW_NEXT:
 		chime.hint(_next())
 
-## How far along the phrase the last notes already are.
-func _next() -> int:
-	var want := EngineVoice.phrase(ORDER[at])
-	for k in range(want.size() - 1, 0, -1):
-		if _notes.size() >= k and Array(_notes.slice(-k)) == want.slice(0, k):
-			return want[k]
-	return want[0]
+## The note after those already right.
+func _next() -> StringName:
+	return Phrases.notes(ORDER[at])[Phrases.progress(_run, ORDER[at])]

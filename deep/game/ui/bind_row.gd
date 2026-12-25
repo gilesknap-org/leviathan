@@ -66,6 +66,10 @@ func _input(event: InputEvent) -> void:
 	if code is String and code == "b6":
 		_listen(-1)
 		return
+	# Looking has no row of its own, so nothing may take it.
+	for id in Controls.FIXED:
+		if code in Controls.TABLE[String(id)][device + 1]:
+			return
 	_free_up(code, device)
 	Settings.bind(action, device, [code])
 	Sfx.play(&"ui_accept")

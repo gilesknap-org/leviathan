@@ -13,6 +13,19 @@ class_name Zone extends TriggerVolume
 @export var set_flag := &""
 @export var environment: Environment
 
+func _ready() -> void:
+	add_to_group(&"zone")
+
+## Back over the edge into a zone the player never fully left.
+func _left(player: Player) -> void:
+	var level := Game.level as Level
+	if not level or level.zone != self:
+		return
+	for other: Zone in get_tree().get_nodes_in_group(&"zone"):
+		if other != self and other.has_player():
+			other._entered(player)
+			return
+
 func _entered(_player: Player) -> void:
 	var level := Game.level as Level
 	if not level or level.zone == self:

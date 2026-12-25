@@ -88,8 +88,13 @@ def arrival(P):
         L.node("Resident", (x, 9.55, z), yaw, name=f"Kin{'ABCD'[i]}", enemy="warden", dormant=True)
     for i, (x, z) in enumerate(((-9.4, 62.8), (9.4, 62.8))):
         L.node("Node3D", (x, 9.5, z), name=f"Tend{'CD'[i]}", children=[dict(type="Marker3D", name="A", pos=(0, 0, 0), yaw=0.0), dict(type="Marker3D", name="B", pos=(-2.4 * np.sign(x), 0, 2.0), yaw=0.0)])
+    # Where Biscuit runs ahead to when the player dawdles, until the flag is set; and what it likes to sniff
+    for i, (px, py, pz, flag) in enumerate(((-6, 12.8, 110, "warden_truce"), (0.5, 9.9, 80, "warden_truce"), (0, 9.9, 40, "l4_hub"), (-31, 0.3, 0.3, "l4_garden"), (-52, 10.9, 3, "l4_garden"), (31, 0.3, 0.2, "l4_canal"), (49, -2.5, 9, "l4_canal"), (-21, 0.1, -21, "l4_nursery"), (-41, -13.8, -86, "l4_nursery"), (3, 0.4, -52, "l4_bore"), (-2, -6.6, -224, "l4_end"))):
+        L.node("Marker3D", (px, py, pz), name=f"Way{i}", groups=["biscuit_spot"], meta=dict(flag=flag))
+    for i, p in enumerate(((-20.5, 0.4, -2.2), (13.6, 0.6, 1.2), (47, -2.5, 15), (-24.5, -14.6, -60.5), (34.9, 0.4, 21.5))):
+        L.node("Marker3D", p, name=f"Likes{i}", groups=["biscuit_likes"])
     L.node("Marker3D", (0.9, 9.55, 72.9), name="BiscuitMark")          # at Marlow's feet: the companion stands here for cs_warden
-    L.node("TriggerVolume", (0, 11.5, 73), name="Meeting", size=[14, 4, 6])
+    L.node("TriggerVolume", (0, 11.5, 73), name="Meeting", size=[26, 4, 6])
     # cs_warden: they close in, the fork is struck, one bows
     shots = [(-2.4, 11.2, 79.5, "Hero", 0, 3.2, True, 62), (3.6, 10.5, 70.5, "KinA", 0, 3.0, True, 48), (1.4, 10.7, 69.4, "KinA", 3.0, 1.6, False, 40), (-3.6, 10.0, 77.0, "Hero", 0, 3.4, True, 56), (-1.6, 10.1, 75.6, "BiscuitMark", 0, 3.2, True, 44), (-7.4, 11.0, 68.0, "Hero", 0, 3.0, True, 46), (0.4, 14.6, 81.0, "Hero", 0, 2.0, True, 60), (0.4, 15.6, 83.0, "Hero", 6.0, 2.0, False, 66)]
     kids = [dict(type="CameraShot", name=f"Shot{i}", pos=[x, y, z - 73], yaw=0.0, travel=t, hold=h, cut=c, fov=f, look_target="@" + w) for i, (x, y, z, w, t, h, c, f) in enumerate(shots)]
@@ -118,6 +123,8 @@ def hub(P):
     for i, (r, a, y, k, n) in enumerate(((24, 48, 0, "rivets", 12), (25, 262, 0, "shells", 4), (28, 345, 9.5, "injector", 1), (29, 285, 9.5, "rivets", 10), (28.5, 86, 9.5, "shells", 4), (25.5, 198, 0, "flare", 2), (11, 84, 0.0, "rivets", 8))):
         x, y, z = ring(r, a, y); L.pickup(k, x, y + 0.05, z, n, name=f"Hall{i}", reach=False)
     x, y, z = ring(31, 128, 11.2); L.secret("WindShelf", (x - 3, y, z - 3), (x + 3, y + 3, z + 3), "Carried", reach=False); L.pickup("amber", x, y + 0.05, z, 3, name="WindShelfAmber", reach=False)
+    for a, k, n in ((112, "rivets", 24), (205, "shells", 8)):          # for the siege
+        x, y, z = ring(13.5, a, 0.0); L.pickup(k, x, y + 0.05, z, n, name=f"Siege_{k}", reach=False)
     L.secret("Nest", (2, 14, -46), (11, 19, -36), "The Small Ones", reach=False)
     for i, (dx, dz, yaw) in enumerate(((-2.2, -1.5, 160), (0.2, -2.4, 185), (2.0, -1.1, 215), (-0.6, -0.6, 120))):
         L.node("FeverInfant", (6.4 + dx, 14.82, -40.5 + dz), yaw, name=f"Infant{i}")
@@ -174,16 +181,16 @@ def ride(P):
     L.zone("Pipes", (31, -8, -104), (72, 3, -76), "", announce=False, ambience="body", music="tense")
     L.zone("Basin", (13, -9, -72), (45, 7, -43), "The Choked Basin", ambience="body", music="tense", objective="Shoot the feeders, then burn the node")
     L.checkpoint("DockSave", 46.5, -2.8, 9.5, -90, size=(5, 3, 6)); L.checkpoint("BasinSave", 28, -5.2, -48.6, 0, size=(12, 3, 4))
-    L.pickup("rivets", 46, -2.85, 14, 12, name="DockRivets"); L.pickup("shells", 53, -2.85, 4.4, 4, name="DockShells")
+    L.pickup("rivets", 46, -2.85, 14, 12, name="DockRivets"); L.pickup("injector", 47.2, -2.85, 14.6, 1, name="DockInjector"); L.pickup("shells", 53, -2.85, 4.4, 4, name="DockShells")
     # The rapids: off the walls and onto the clot
-    P.fight("Rapids", (99, -8, -56), (112, 2, -26), ["skitter*3", "skitter*3"], walls=[((104, -3, -36), (1, .2, 0)), ((105, -3, -44), (-1, .3, 0)), ((104, -3, -52), (1, .4, 0)), ((102, -3, -58), (-1, .3, .2))], floor=[], min_distance=5)
-    P.fight("ValveRoom", (80, -8, -80), (100, 7, -60), ["skitter*5", "spitter, skitter*3"], floor=[(83, -5.0, -63.4, 0, "spitter, host"), (89.5, -5.0, -62.4, 0, "spitter, host")], walls=[((90, 0, -71), (math.sin(a), .3, math.cos(a))) for a in (.5, 1.6, 2.7, 3.9, 5.2)], min_distance=5)
+    P.fight("Rapids", (99, -8, -56), (112, 2, -26), ["skitter*3", "skitter*2"], walls=[((104, -3, -36), (1, .2, 0)), ((105, -3, -44), (-1, .3, 0)), ((104, -3, -52), (1, .4, 0)), ((102, -3, -58), (-1, .3, .2))], floor=[], min_distance=5)
+    P.fight("ValveRoom", (80, -8, -80), (100, 7, -60), ["skitter*3", "spitter, skitter*2"], floor=[(83, -5.0, -63.4, 0, "spitter, host"), (89.5, -5.0, -62.4, 0, "spitter, host")], walls=[((90, 0, -71), (math.sin(a), .3, math.cos(a))) for a in (.5, 1.6, 2.7, 3.9, 5.2)], min_distance=5)
     L.pickup("injector", 90.5, -4.95, -61.6, 1, name="ValveInjector", reach=False); L.pickup("rivets", 85, -4.95, -62.8, 12, name="ValveRivets", reach=False)
     # Pipes: a torn line blows across the blood. The bay beside it
     for i, (px, py, pz, yaw) in enumerate(((57.5, -4.4, -95.2, 180), (42.8, -4.4, -95.0, 200))):
         L.node("FeverSteam", (px, py, pz + 2.6), yaw, name=f"Jet{i}", size=[1.6, 1.8, 6.0], offset=i * 2.4)
     L.log("LogLine", 50.6, -4.72, -97.0, "Line 4 day book", TEXT["line"], reach=False); L.pickup("shells", 48.9, -4.2, -99.4, 6, name="BayShells", reach=False); L.pickup("flare", 55.0, -5.15, -97.2, 2, name="BayFlares", reach=False)
-    P.fight("FineVessel", (42, -9, -76), (62, 0, -65), ["skitter*4"], walls=[((55, -4, -70.5), (0, .5, 1)), ((50, -4, -70), (0, .5, -1)), ((46, -4, -71), (.2, 1, .2))], min_distance=4)
+    P.fight("FineVessel", (42, -9, -76), (62, 0, -65), ["skitter*3"], walls=[((55, -4, -70.5), (0, .5, 1)), ((50, -4, -70), (0, .5, -1)), ((46, -4, -71), (.2, 1, .2))], min_distance=8)
     # The veil in the slow water
     L.secret("Veil", (140, -4, -52), (150, 3, -42), "Behind the Breath", reach=False); L.pickup("amber", 146.6, -2.55, -47.6, 3, name="VeilAmber", reach=False); L.pickup("injector", 144, -2.55, -49, 1, name="VeilInjector", reach=False)
     c = (29, -2.0, -57); d = lambda a, y=0.0: (math.sin(math.radians(a)), y, -math.cos(math.radians(a)))

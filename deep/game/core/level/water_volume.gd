@@ -12,6 +12,7 @@ func _init() -> void:
 	collision_mask = Layers.BODIES
 
 func _ready() -> void:
+	add_to_group(&"water")
 	if find_children("*", "CollisionShape3D", true, false).is_empty():
 		var shape := CollisionShape3D.new()
 		var box := BoxShape3D.new()
@@ -41,6 +42,9 @@ func _on_leave(body: Node3D) -> void:
 	if body is Player:
 		if body.motor.water == self:
 			body.motor.water = null
+			for other: WaterVolume in get_tree().get_nodes_in_group(&"water"):
+				if other != self and other.overlaps_body(body):
+					body.motor.water = other
 		player_left.emit(body)
 	elif body is Enemy:
 		body.wet -= 1

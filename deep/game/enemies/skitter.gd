@@ -80,6 +80,11 @@ func _combat(delta: float) -> Vector3:
 	var run := walk_to(_out_of_light(flank_point(gap)), run_speed, delta)
 	return run.rotated(Vector3.UP, sin(state_time * 5.5 + _slot) * 0.75) if senses.visible and gap > 5.0 else run
 
+## Heard first: too many feet, going over a door for the way in.
+func _at_door() -> float:
+	voice(&"pipe_scratch", global_position, 4.0)
+	return HANDLE + 1.0
+
 func _allowed(a: Attack) -> bool:
 	if light_near(senses.target.global_position) != Vector3.ZERO:
 		return false
@@ -139,6 +144,7 @@ func _turn_to(at: Vector3, delta: float) -> void:
 
 func _launch() -> void:
 	if not senses.target:
+		_dismount()
 		_finish_attack(_leap)
 		return
 	var aim: Vector3 = senses.target.global_position + Vector3.UP * 0.7
@@ -218,6 +224,8 @@ func mount(at: Vector3, normal: Vector3) -> void:
 	velocity = Vector3.ZERO
 	_orient()
 	_to(State.SPECIAL)
+	# Clinging already counts as hunting, so alert() would skip this for one that arrives here.
+	_set_fighting(true)
 
 func _crawl(delta: float) -> void:
 	_climb_time += delta

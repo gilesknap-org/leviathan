@@ -28,11 +28,11 @@ def frond(rng, h, mat):
     p = [d * lean * h * u ** 2 + (0, h * u, 0) for u in t]; c = p[-1]
     for k in range(1, 14):
         r = 0.16 * h * (1 - k / 15); q = k * 0.55; p.append(c + d * (r * math.sin(q) + 0.02 * k * h * 0.2) + (0, r * (math.cos(q) - 1) + 0.05 * h, 0))
-    n = len(p); m.tube("flesh_prop", p, 0.022 * h, 7, wet=0.4); s = np.cross(d, (0, 1, 0))
+    n = len(p); m.tube(mat, p, [0.030 * h * (1 - 0.7 * i / (n - 1)) for i in range(n)], 7, wear=0.03); s = np.cross(d, (0, 1, 0))
     for k in range(3, n - 1, 1):
         l = 0.22 * h * math.sin(math.pi * min(1, k / 11)) * (1 if k < 11 else 0.4)
         for e in (-1, 1):
-            m.tube(mat, [p[k], p[k] + s * e * l * 0.6 + (0, 0.05 * h, 0), p[k] + s * e * l + (0, -0.02 * h, 0)], [0.011 * h, 0.008 * h, 0.003 * h], 4, squash=0.4, wear=0.35 + 0.6 * k / n)
+            m.tube(mat, [p[k], p[k] + s * e * l * 0.6 + (0, 0.05 * h, 0), p[k] + s * e * l + (0, -0.02 * h, 0)], [0.018 * h, 0.034 * h, 0.004 * h], 5, squash=0.22, wear=0.20 + 0.75 * k / n)
     return m
 
 
@@ -72,15 +72,29 @@ def garden(L):
         o = frond(rng, rng.uniform(0.7, 2.6), MAT + c) if k < 0.55 else (fan(rng, rng.uniform(0.6, 1.9), MAT + c) if k < 0.86 else snail(rng, rng.uniform(0.12, 0.3)))
         m.merge(o, (x, near - 0.06, z), rng.uniform(0, 360)); n += 1
     L.mesh(m, solid=False, name="GardenGrowth", far=70)
+    m = Mesh()                                          # a low sward of blades in beds, thick at the foot of the tall things
+    for k in range(46):
+        a, r = rng.uniform(0, 6.28), math.sqrt(rng.random()); cx, cz = 22 + 16 * r * math.cos(a), -84 + 12.5 * r * math.sin(a); c = hue[int((cx * 0.13 + cz * 0.09) % 5)]
+        for i in range(16):
+            x, z = cx + rng.normal(0, 0.7), cz + rng.normal(0, 0.7)
+            if not clear(x, z): continue
+            y = (50.0 if math.hypot(x - 30, z + 78) > 7.5 else 49.3) - 0.05; h = rng.uniform(0.12, 0.42)
+            for b in range(3):
+                f = rng.uniform(0, 6.28); d = np.array([math.cos(f), 0, math.sin(f)]); m.tube(MAT + c, [(x, y, z), (x, y + h * 0.7, z) + d * h * 0.2, (x, y + h, z) + d * h * 0.6], [0.018, 0.022, 0.004], 4, squash=0.3, wear=0.25)
+    L.mesh(m, solid=False, name="GardenSward", far=32)
 
 
 def hall(L):
-    rng = np.random.default_rng(6); m = Mesh()          # curtains of clear skin hanging in the vaults
-    for k in range(14):
-        a = rng.uniform(0, 360); q = at(a, rng.uniform(15, 19), 0) * (1.05, 1, 0.95) + (-28, rng.uniform(70, 92), -128); l = rng.uniform(4, 9); s = at(a + 90, 1.6)
+    """Bell-ropes: long stalks from the vault, each with a lit bud. The draught up the middle stays clear."""
+    rng = np.random.default_rng(6); m = Mesh()
+    for k in range(26):
+        a, r = k * 137.5, 8.0 + 9.0 * rng.random(); x, _, z = at(a, r, 0) * (1.05, 1, 0.95) + (-28, 0, -128); y = rng.uniform(66, 92); c = ("g_gold", "g_gold", "g_rose", "g_violet")[k % 4]; s = rng.uniform(0.7, 1.35)
+        if x < -34 and abs(z + 130) < 3.2: continue       # the way across to the ledge
+        d = rng.uniform(-0.5, 0.5, (3, 2)); p = [(x, 104, z), (x + d[0, 0], y + (104 - y) * 0.6, z + d[0, 1]), (x + d[1, 0], y + (104 - y) * 0.25, z + d[1, 1]), (x, y, z)]
+        m.tube(MAT + c, smooth_path([np.array(q, float) for q in p], 2.0), 0.035 * s, 5, wear=0.12); m.tube(MAT + c, [(x, y + 0.1, z), (x, y - 0.12 * s, z), (x, y - 0.5 * s, z), (x, y - 0.95 * s, z), (x, y - 1.15 * s, z)], [0.04 * s, 0.20 * s, 0.34 * s, 0.22 * s, 0.03 * s], 10, wear=0.9)
         for j in range(5):
-            o = s * (j - 2) * 0.5; m.tube(MAT + ("g_rose" if j % 2 else "g_violet"), [q + o + (0, l * 0.5, 0), q + o + rng.uniform(-0.3, 0.3, 3), q + o - (0, l * rng.uniform(0.3, 0.6), 0)], [0.018, 0.028, 0.012], 5, wear=0.55)
-    L.mesh(m, solid=False, name="HallThreads")
+            f = j * 1.2566 + k; e = np.array([math.cos(f), 0, math.sin(f)]); m.tube("flesh_prop", [np.array((x, y + 0.05, z)) + e * 0.10 * s, np.array((x, y - 0.35 * s, z)) + e * 0.42 * s, np.array((x, y - 0.95 * s, z)) + e * 0.36 * s], [0.07 * s, 0.10 * s, 0.015], 5, squash=0.35)
+    L.mesh(m, solid=False, name="HallLanterns")
 
 
 def bell(L):

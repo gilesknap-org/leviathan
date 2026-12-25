@@ -17,6 +17,9 @@ const WAVE := 5.0
 const SWEEP_FROM := 62.0
 ## Seconds out of reach before she comes after them.
 const PATIENCE := 5.0
+## The stretch of the climb clip that can be repeated ends here, and how long it is; see brood.json.
+const HAUL_END := 1.8
+const HAUL := 0.6
 
 @export var perches: Node3D
 
@@ -29,6 +32,7 @@ var _sacs: Array[StringName] = [&"sac_1", &"sac_2", &"sac_3", &"sac_4"]
 var _lay := 5.0
 var _perch_index := 0
 var _moving := false
+var _haul: Tween
 var _away := 0.0
 
 func _configure() -> void:
@@ -176,8 +180,8 @@ func _phase_started() -> void:
 	if perches and _perch_index < perches.get_child_count():
 		var to: Node3D = perches.get_child(_perch_index)
 		_perch_index += 1
-		_change = 3.4
 		_climb(to)
+		_change = _rest
 
 ## The perch that brings the target into reach, if there is one, but not on top of them.
 func _nearer_perch() -> Node3D:
@@ -191,32 +195,82 @@ func _nearer_perch() -> Node3D:
 	return best
 
 func _climb(to: Node3D) -> void:
+	# One begun before this ends where she is now.
+	if _haul:
+		_haul.kill()
 	_moving = true
-	_rest = 3.4
+	var from := global_transform
+	var goal := to.global_transform.orthonormalized()
+	var round_ := _goes_round(from.origin, goal.origin)
+	# Her clip carries her some 15 m; one more round of hauling for every 7 beyond that.
+	var hauls := clampi(ceili((_way(from.origin, goal.origin, round_) - 15.0) / 7.0), 0, 3) if model.has_clip(&"climb") else 0
+	_rest = 3.4 + hauls * HAUL
 	speak(&"climb")
 	if model._action != &"roar":
 		model.play(&"roar", 1.2)
 	# Without a clip of its own the roar carries the move.
 	if model.has_clip(&"climb"):
 		model.hold(&"climb")
-	var from := global_transform
-	var goal := to.global_transform.orthonormalized()
 	# Arrive facing whoever she is fighting, whichever way up the perch is.
 	var look := (senses.last_known - goal.origin).slide(goal.basis.y)
 	if look.length() > 0.5:
 		goal.basis = Basis.looking_at(look.normalized(), goal.basis.y)
-	var tween := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	tween.tween_method(func(t: float) -> void:
-		global_transform = from.interpolate_with(goal, t), 0.0, 1.0, 3.0).set_trans(Tween.TRANS_CUBIC)
-	await tween.finished
+	_haul = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	var left := [hauls]
+	_haul.tween_method(func(t: float) -> void:
+		global_transform = from.interpolate_with(goal, t)
+		if round_:
+			global_position = _round(from.origin, goal.origin, t)
+		if left[0] > 0 and model.player.current_animation == &"climb" and model.player.current_animation_position >= HAUL_END:
+			left[0] -= 1
+			model.player.seek(model.player.current_animation_position - HAUL), 0.0, 1.0, 3.0 + hauls * HAUL).set_trans(Tween.TRANS_CUBIC)
+	_haul.tween_callback(func() -> void:
+		_moving = false
+		if model.has_clip(&"climb"):
+			model.release()
+		Fx.shake(0.8, global_position, 40.0))
+
+## Killed on the way from one perch to another she lets go: down she comes, the right way up.
+func _dying(hit: Hit) -> void:
+	super(hit)
+	if not _moving:
+		return
+	_haul.kill()
 	_moving = false
-	if model.has_clip(&"climb"):
-		model.release()
-	Fx.shake(0.8, global_position, 40.0)
+	var ahead := forward() * Vector3(1, 0, 1)
+	var upright := Quaternion(Basis.looking_at(ahead.normalized() if ahead.length() > 0.1 else Vector3.FORWARD))
+	create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).tween_property(self, "quaternion", upright, 0.5).set_trans(Tween.TRANS_SINE)
+
+## Perches may stand in a ring about the node that holds them. What is in the middle is not to be climbed through.
+func _goes_round(a: Vector3, b: Vector3) -> bool:
+	var from := Vector2(a.x, a.z) - _axis()
+	var to := Vector2(b.x, b.z) - _axis()
+	var near := Geometry2D.get_closest_point_to_segment(Vector2.ZERO, from, to).length()
+	return from.distance_to(to) > 3.0 and near < minf(from.length(), to.length()) * 0.75
+
+func _axis() -> Vector2:
+	return Vector2(perches.global_position.x, perches.global_position.z)
+
+func _round(a: Vector3, b: Vector3, t: float) -> Vector3:
+	var from := Vector2(a.x, a.z) - _axis()
+	var to := Vector2(b.x, b.z) - _axis()
+	var at := Vector2.from_angle(lerp_angle(from.angle(), to.angle(), t)) * lerpf(from.length(), to.length(), t) + _axis()
+	return Vector3(at.x, lerpf(a.y, b.y, t), at.y)
+
+func _way(a: Vector3, b: Vector3, round_: bool) -> float:
+	var out := 0.0
+	for i in 12:
+		out += _round(a, b, i / 12.0).distance_to(_round(a, b, (i + 1) / 12.0))
+	return out if round_ else a.distance_to(b)
 
 func _locomote(_wish: Vector3, delta: float) -> void:
 	velocity = Vector3.ZERO
 	model.move(0.0, delta)
+
+func _physics_process(delta: float) -> void:
+	# The base lets a cutscene pull everyone to the floor; she is fixed to her perch.
+	if not Story.in_cutscene or not alive:
+		super(delta)
 
 func can_hook() -> bool:
 	return false

@@ -102,7 +102,7 @@ func _process(_delta: float) -> void:
 func _why_not() -> String:
 	if open == 0.0:
 		return "Stop the west hill drill and turn the lighthouse lens" if not Game.flag(&"topside_drill") and not Game.flag(&"puzzle_lens") \
-			else "Stop the drill on the west hill" if not Game.flag(&"topside_drill") else "Turn the lighthouse lens to the sun"
+			else "Stop the drill on the west hill" if not Game.flag(&"topside_drill") else "Turn the lighthouse lens towards the sun"
 	if not Game.flag(&"topside_rope"):
 		return "Fetch the rope by the campfire"
 	if not Game.flag(&"topside_biscuit"):

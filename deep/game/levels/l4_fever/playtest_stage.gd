@@ -173,7 +173,7 @@ const ROUTE := [
 	["hall again", Vector3(18, 0, -18), ""],
 	["nursery", Vector3(-30, -15, -58), ""],
 	["nerve", Vector3(-41, -14.2, -87.6), "puzzle"],
-	["hold", Vector3(3, 0, 8), "l4_gate"],
+	["hold", Vector3(12, 0, 13), "l4_gate"],
 	["wound", Vector3(4, 0, -56), "l4_bore"],
 	["bore 1", Vector3(6.5, -1.2, -94), ""],
 	["bore 2", Vector3(-3, -3.8, -145), ""],
@@ -242,6 +242,10 @@ func walk() -> void:
 	bot.setup(p, StringName(options.get("skill", "competent")), int(options.get("seed", 1)))
 	add_child(bot)
 	var first := int(options.get("from", 0))
+	# Starting part-way: what is behind is won, and the two wardens have come along
+	for id: String in {Welcome = 4, GardenFight = 10, GardenRage = 10, Rapids = 13, ValveRoom = 13, FineVessel = 13, BasinFight = 13, CanalRage = 13}:
+		if first >= {Welcome = 4, GardenFight = 10, GardenRage = 10, Rapids = 13, ValveRoom = 13, FineVessel = 13, BasinFight = 13, CanalRage = 13}[id]:
+			(level.find_child(id, true, false) as EncounterZone).done = true
 	for i in ROUTE.size():
 		var r: Array = ROUTE[i]
 		if i < first:
@@ -250,6 +254,8 @@ func walk() -> void:
 		if i == first and i:
 			put(ROUTE[i - 1][1] + Vector3.UP * 0.3)
 			await step(10)
+			if first > 1:
+				await (level as Node)._kin()
 		if r[2] == "leap":
 			await _leap(r[1], r[0])
 		else:
@@ -498,11 +504,11 @@ func _burn(node: FeverNode, stand: Vector3) -> void:
 	_hands_off()
 	var use: Interactable = node.get_node("Use")
 	var time := 0.0
-	while not Game.flag(node.flag) and time < 40.0 and p.alive:
+	while not Game.flag(node.flag) and time < 70.0 and p.alive:
 		time += 1.0 / Engine.physics_ticks_per_second
 		var d := use.use_point() - p.view.aim_origin()
 		p.view.set_facing(atan2(-d.x, -d.z), atan2(d.y, Vector2(d.x, d.z).length()))
-		key("use", true)
+		key("use", p.interact.target == use)
 		key("forward", p.global_position.distance_to(use.global_position) > 2.6)
 		if fmod(time, 1.5) < 0.02 and time > 1.0 and p.global_position.distance_to(use.global_position) > 3.4:
 			tap("jump")
@@ -586,3 +592,34 @@ func mouth() -> void:
 				break
 		say("towards %s" % to)
 	release()
+
+## Save in the middle of the siege, load again: does it come back, end, and open the gate?
+func siege() -> void:
+	for f: StringName in [&"l4_hub", &"warden_truce", &"l4_garden", &"l4_canal", &"l4_nursery"]:
+		Game.set_flag(f)
+	put(Vector3(3, 0.2, 8))
+	var hold := level.find_child("Hold", true, false) as EncounterZone
+	await step(60 * 12)
+	say("before: running %s, wave %d, %d foes" % [hold.running, hold.wave, hold.remaining()])
+	Game.level_states[String(level.level_id)] = level.save_state()
+	level.queue_free()
+	await get_tree().process_frame
+	level = load(SCENE).instantiate()
+	add_child(level)
+	await step(6)
+	p = level.player
+	p.invulnerable = true
+	put(Vector3(3, 0.2, 8))
+	hold = level.find_child("Hold", true, false)
+	await step(60 * 6)
+	say("loaded: running %s, wave %d, %d foes, gate %s" % [hold.running, hold.wave, hold.remaining(), Game.flag(&"l4_gate")])
+	for i in 60:
+		for e: Enemy in hold._alive.duplicate():
+			if is_instance_valid(e) and e.alive:
+				e.take_hit(Hit.make(9999.0, &"blast", null, e.global_position, Vector3.UP))
+		await step(60)
+		if hold.done:
+			break
+	await step(60 * 8)
+	var gate := level.find_child("Gate", true, false) as FeverValve
+	say("ended: done %s, gate flag %s, gate open %s" % [hold.done, Game.flag(&"l4_gate"), gate.passable()])

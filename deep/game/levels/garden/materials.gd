@@ -16,6 +16,7 @@ func _init() -> void:
 	_save("grass", "grass", {})
 	_save("ribbon", "grass", {sway = 2.2, shine = 1.3})
 	_save("paper", "paper", {})
+	_save("fish", "fish", {})
 	quit()
 
 func _save(id: String, shader: String, over: Dictionary) -> void:

@@ -7,26 +7,26 @@
   "offer": "I could do this one. I would not tell anyone."
  },
  "boiler": {
-  "hint_1": "Eight goes in. Wherever a pipe divides, each side gets half. I have been counting. I like counting.",
-  "hint_2": "Nothing may leak, so every pipe must end somewhere. The door wants four. The oil wants two. That is six. Who has the rest?",
+  "hint_1": "Turn the pipes. Eight goes in. Each fork gives half to each side. I have been counting. I like counting.",
+  "hint_2": "The door wants four. The oil wants two. That leaves two. Where can they go without a leak?",
   "hint_2_b": "The oil has twice what it wants. A valve would be nice. We do not have a valve. We could give half of it to somebody else.",
   "hint_3": "Divide at the top, for the door. Divide again below, by the tea urn. Half for the oil, half for the tea. The sign forbids it. I find I do not mind.",
-  "sign_urn": "THIS URN ROBS THE MAIN. IT TAKES HALF OF WHATEVER IT IS GIVEN. DO NOT CONNECT.",
+  "sign_urn": "THIS URN ROBS THE MAIN. IT TAKES HALF AT THE FORK. DO NOT CONNECT.",
   "sign_urn_reply": "GOOD TEA THOUGH",
-  "sign_board": "SHAFT DOOR, 4 / CAGE OIL, 2 / NO PIPE OPEN / OPEN"
+  "sign_board": "SHAFT DOOR, 4 / CAGE OIL, 2 / NO LEAKS / OPEN"
  },
  "post_1": {
-  "hint_1": "That is a good echo. I did not count it the first time. You might.",
-  "hint_1_b": "You played some notes. More notes came back. Pipework does not do that.",
+  "hint_1": "Play one note on the brass keys. Watch the board. How many come back?",
+  "hint_1_b": "The echo has an extra note. I have never known a pipe do that.",
   "hint_2": "Begin with the low round one, alone, and wait. It is the one she drew first.",
-  "hint_2_b": "It gives back what you gave it, and one more. So give it that.",
+  "hint_2_b": "Play the whole echo back, from the first note. Then wait.",
   "hint_3": "Round, pointed, crescent. Then stop, and let it finish.",
   "note": "I PLAY ONE. TWO COME BACK. PIPEWORK?",
   "note_shapes": "SEVEN I HAVE. ONE I CANNOT FIND."
  },
  "cards": {
-  "hint_1": "Five strips. Five cards. Five pages of when, and none of what. I believe the pages go in between.",
-  "hint_1_b": "All five are hung. Something in the room is not satisfied. It may be me.",
+  "hint_1": "Hang a strip by each word card. Vance wrote down when she heard each tune. I would start with her notes.",
+  "hint_1_b": "All five are up. Check the first note on each strip against the drawings.",
   "hint_2": "The pages draw how each one rises and falls. Find the strip that does the same. Then ask what a person would say, just then.",
   "hint_3": "Two of them climb and two of them fall. Mind how high they begin. The one that falls from the very top came before the roof did. The one with a hole in it has no word yet.",
   "card_unknown": "?",
@@ -37,19 +37,19 @@
   "log_here": "I KNOCK, AND WALK ON. IT COMES FROM THE PLACE WHERE I KNOCKED. I GO BACK. IT STOPS. / LIKE A HAND PUT UP."
  },
  "switchyard": {
-  "hint_1": "The gate wants the full wagon. The empty one has been trying for years.",
+  "hint_1": "Get the full wagon onto the weighbridge. The empty one has been trying for years.",
   "hint_1_b": "The full wagon is on this side of the yard now. So is the engine. One of them is in the wrong place.",
-  "hint_2": "The engine can pull when it is hooked, and push when it is not. It cannot push from in front. I have tried that with doors.",
-  "hint_2_b": "There are two roads through the middle. Leave the full wagon in one, and there is still the other.",
-  "hint_3": "Fetch the full wagon out. Leave it in one road, unhooked. Go round by the other, come up behind it, and push it home.",
-  "hint_3_b": "Unhook. Go round by the empty road. Come up behind the full wagon and push. The gate does the rest.",
+  "hint_2": "Hook the wagon on to pull it. To push it, get behind it. I tried it the other way round with a door.",
+  "hint_2_b": "There are two tracks through the middle. Leave the full wagon on one. What could use the other?",
+  "hint_3": "Pull the full wagon out. Unhook it on one of the middle tracks. Drive round by the other and push it onto the weighbridge.",
+  "hint_3_b": "Unhook the full wagon. Take the empty track round behind it. Push it onto the weighbridge.",
   "sign_rule": "THE GATE LIFTS FOR ONE FULL WAGON. / FULL WAGON 6, ENGINE 3, EMPTY WAGON 1. / An engine has nothing to say to the gate.",
   "sign_level": "IT PUSHES. IT CANNOT REACH ROUND ITSELF. D."
  },
  "railway": {
-  "hint_1": "Send one, and watch the points behind it, not the train. I know it is hard not to watch the train.",
+  "hint_1": "The wheel turns the turntable, and that chooses who goes next. Then send the train. Watch the bit of track that forks just behind it. Those are the points. I know it is hard to look away from the train.",
   "hint_1_b": "Did you see? It threw the points as it went over them. The next one will not go the same way.",
-  "hint_2": "So the trains go turn about: one side, the other side, and the first side again. Two of these want the same side. One does not.",
+  "hint_2": "The first and third trains take the same fork. The second goes the other way. Which two deliveries belong together?",
   "hint_2_b": "First and third go to the same side of the village. Second goes to the other. Who lives alone over there?",
   "hint_3": "The baker lives alone, on the other side. So the flour goes second. Set the points for the books and the fish, and the rest will look after itself.",
   "sign_school": "SCHOOL. wants its books",
@@ -58,9 +58,9 @@
   "sign_quarry": "QUARRY. shut"
  },
  "post_2": {
-  "hint_1": "You can see the note in the dust. It goes straight, until something persuades it.",
+  "hint_1": "Pull the cord and watch the dust. Can you push the slabs along until the note goes to the hollow?",
   "hint_1_b": "It arrived, and something answered from the hollow. Three notes. It seems only polite to say them back.",
-  "hint_2": "Those slabs are not in the way. They are the way. Each one turns the note a corner.",
+  "hint_2": "Each slab turns the note round a corner. Follow the dust from one to the next.",
   "hint_2_b": "Crescent, pointed, cross. Each lower than the last, like somebody sitting down.",
   "hint_3": "Turn it away from the hollow first, down the room. The second slab sends it across. The third sends it home.",
   "hint_3_b": "The crescent, then the pointed one, then the cross. Then wait.",
@@ -68,16 +68,16 @@
  },
  "locks": {
   "hint_1": "Every wheel lets water down. None of them lets it up. The boat has not been told this.",
-  "hint_1_b": "That lift is paid for. The next one has to come from above it.",
+  "hint_1_b": "One lock up. Which wheel lets water down into the next one?",
   "hint_2": "A gate opens when the water is the same on both sides. The boat rises only when its own lock fills. So where does the water come from?",
-  "hint_2_b": "Do not fill the lock you are in from below. Look at the one above. Has it anything to give?",
-  "hint_3": "Begin at the top. The high pool never runs dry. Fill the top lock, and pass it down, one lock at a time, until it reaches the boat.",
+  "hint_2_b": "Look at the lock above the boat. Has it any water to spare?",
+  "hint_3": "Start at the top pool. It never runs dry. Pass water down to the boat, one wheel at a time. When the levels match, move the boat through.",
   "note": "WATER ONLY COMES DOWN. THE BOAT ONLY WANTS UP. / START AT THE WRONG END?"
  },
  "lens": {
-  "hint_1": "Four marks, seven slats. Somebody wants us to waste three. I find that restful.",
+  "hint_1": "Seven slats. Four marks. One beam on each mark and none out to sea. That gives three slats the morning off.",
   "hint_1_b": "One of the far marks is lit. Good. Now something else is dark that was not.",
-  "hint_2": "The lowest mark and the highest are past the ends of the fan. Only a prism can reach that far. A prism sends light toward its fat side.",
+  "hint_2": "The top and bottom marks are out of reach. A prism bends the light towards its fat side.",
   "hint_2_b": "The bar you lent to the highest mark was the one the third mark wanted. Another bar will have to stand in for it.",
   "hint_3": "One prism sends the low bar lower. One sends a high bar higher. The last one lifts a middle bar to the mark you robbed. Then shut every slat that is left over.",
   "sign_rule": "FOUR MARKS WANT LIGHT. One bar to each. Not one bar more. What misses goes out to sea, and ships will believe it. / TO THE FAT SIDE",
@@ -86,14 +86,14 @@
  "ring": {
   "hint_1": "All of these stand still but one. Look at its foot. Hands have worn that.",
   "hint_1_b": "There. Light in the shadow. Three shapes, and the stones wear shapes too.",
-  "hint_2": "Holes are for light to come through. The sun is behind you. Turn the tall stone until it faces the sun.",
+  "hint_2": "Turn the tall stone to face the sun. Watch for light coming through the holes.",
   "hint_2_b": "Under the shapes there are points of light. One, two, three. Somebody wanted to be quite sure.",
   "hint_3": "When the lights lie in the shadow, read them down the steps, the highest first, and touch the stones that wear them.",
-  "hint_3_b": "Star, diamond, pointed. The tallest stone first, and down from there."
+  "hint_3_b": "Touch the star, then the diamond, then the pointed one."
  },
  "rhythm": {
-  "hint_1": "She is frightened. That is what it sounds like. Four beats, and hardly room between them.",
-  "hint_1_b": "She came with you a little way. Did you hear? She is not so quick now.",
+  "hint_1": "Four beats, hardly room between them. Tap the skin four times to answer her.",
+  "hint_1_b": "She came with you a little way. Look at her beads. A little further apart now.",
   "hint_2": "When I am frightened, it does not help if somebody is frightened at the same speed.",
   "hint_2_b": "Again, and a little slower than she is now. Not much slower. She has to be able to follow.",
   "hint_3": "Four taps on the skin, a little further apart than hers. Watch your beads under her beads. When she has caught up, go slower again."
@@ -101,16 +101,16 @@
  "duet": {
   "hint_1": "She sings a little, and leaves room. I do not think it is a mistake. I think it is manners.",
   "hint_1_b": "Two lights, and one ring between them. It is the word with the hole in it.",
-  "hint_2": "You know these. You have been carrying them since the station. One ring for every note she has left to you.",
+  "hint_2": "Try the phrases on your strips. Each empty ring is a note she has left for you.",
   "hint_2_b": "Vance had that one on a strip. She could not find the note in the middle. No instrument she made has it.",
   "hint_3": "If you do not know the rest, sing anything. She will sing you the whole of it, and ask again. She has time.",
-  "hint_3_b": "There is one flower that has never opened. I believe it was waiting to be asked."
+  "hint_3_b": "Try the flower that has never opened. I believe it was waiting to be asked."
  },
  "charts": {
   "hint_1": "Kit matched the corners. Kit is good at corners.",
   "hint_1_b": "One coast sits on the other now. And the corners do not. I would not mention it to Kit.",
   "hint_2": "A corner is where somebody cut the paper. A coast is where the island stops. I know which I would trust.",
-  "hint_3": "Turn the dial until the long spit points the same way. Then slide it along and up until the coasts lie together. Never mind the edges.",
+  "hint_3": "Turn the dial until the long point faces the same way on both sheets. Slide the sheet until the coasts match. Do the same with the third. The blue handles are for summer, the red ones for autumn.",
   "note": "CORNERS MATCH. COASTS DON'T. THE PAPER HAS SHRUNK. (DAMP) K.S.",
   "sheets": "SPRING / SUMMER / AUTUMN / LIGHT ON THE MAINLAND"
  }

@@ -111,6 +111,9 @@ def rock(L):
     steps(L, (16.6, 17.8, -28.6), (8.6, 14.9, -27.2), 3.2, wet=0.9)
     for edge in ([(-12.9, -16.0), (-11.4, -16.7), (-10.4, -17.35), (-8.8, -18.0), (-7.4, -18.8), (-6.0, -19.7)], [(8.3, -19.9), (9.6, -18.2), (11.3, -16.9), (12.8, -15.8)]):
         lip(L, edge, 17.8)
+    # Stumps of stone across the pool's lip: the water runs out between them and a swimmer does not
+    for x, z, r, top in ((-1.5, -20.1, .40, 17.9), (-.35, -20.0, .34, 17.6), (.75, -19.75, .42, 18.1), (1.9, -19.7, .34, 17.7), (3.0, -19.75, .40, 18.0), (4.1, -19.6, .36, 17.7), (5.2, -19.7, .42, 18.0), (6.2, -19.3, .38, 17.8)):
+        L.hall((x, top - 1.5, z), (r, 1.5, r), round=.25, op=FILL, blend=.2, rough=.2, wet=.9, mineral=.5)
     # Boat camp
     L.tunnel([(1, 17.8, -36), (2, 17.9, -40)], radius=1.7, **dark)
     L.chamber((2.5, 19.6, -46), (8, 4.6, 6.4), floor=17.9, wet=0.25)
@@ -206,7 +209,11 @@ POOLS = [
 
 def water(L):
     for name, y, bed, c, r, (x0, z0, x1, z1) in POOLS:
-        L.water(x0, z0, x1, z1, y, "tidal", wade=False)
+        if name == "MiddlePool":        # its sheet stops at the rock, but for the spillway: past that it would hang over the bell
+            L.water(-1.5, -19.8, 6, z1, y, "tidal", wade=False)
+            L.water(x0, z0, x1, -19.8, y, "tidal", wade=False)
+        else:
+            L.water(x0, z0, x1, z1, y, "tidal", wade=False)
         L.node("CisternPool", ((x0 + x1) / 2, y, (z0 + z1) / 2), name=name, size=(x1 - x0, 3.6, z1 - z0), bed=bed, shore=(*c, 0), shore_radii=(*r, 0), groups=["tidal"])
     L.water(-46, 78, 46, 142, 22.7, "water", wade=False)
     L.node("CisternPool", (0, 22.7, 110), name="BlackLake", size=(68, 3.6, 52), bed=19.5)

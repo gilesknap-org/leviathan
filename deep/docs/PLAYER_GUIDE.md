@@ -1,0 +1,99 @@
+# Station Nine: player guide
+
+A first-person game for one player. Expect dark places, sudden noises and some gore.
+Headphones help. You’ll often hear trouble before you see it.
+
+## Controls
+
+Prompts change to match the controller, keyboard or mouse you use.
+These are the defaults. The controller layout is called **Halo**.
+Change most keys and buttons in **Settings > Buttons**. Look and Pause are fixed.
+
+| To do this              | Keyboard and mouse     | Controller (Xbox names)          |
+| ----------------------- | ---------------------- | -------------------------------- |
+| Move                    | W A S D or arrows      | Left stick                       |
+| Look                    | Mouse                  | Right stick                      |
+| Fire                    | Left button            | Right trigger                    |
+| Aim                     | Hold right button      | Click right stick, again to stop |
+| Reload                  | R                      | X                                |
+| Use, pick up, open      | E                      | X                                |
+| Jump, climb a ledge     | Space                  | A                                |
+| Sprint                  | Hold Shift             | Left bumper, while moving forward |
+| Dash                    | Q or Alt               | Left bumper, moving any other way or already sprinting |
+| Crouch                  | Hold Ctrl              | Hold left stick in               |
+| Slide                   | Crouch while sprinting | Crouch while sprinting           |
+| Spanner strike          | V or mouse button 4    | B                                |
+| Grapple                 | C or middle button     | Right bumper                     |
+| Throw a flare           | G                      | Left trigger                     |
+| Heal with an injector   | X                      | D-pad up                         |
+| Lamp on or off          | F                      | D-pad down                       |
+| Show objective          | Tab                    | D-pad right                      |
+| Weapon wheel            | Hold Z and move mouse  | Hold Y and move right stick      |
+| Switch weapons          | Tap Z                  | Tap Y                            |
+| Next weapon             | Wheel down             | D-pad left                       |
+| Previous weapon         | Wheel up               | Weapon wheel                     |
+| Choose a weapon         | 1, 2, 3, 4             | Weapon wheel                     |
+| Journal                 | J                      | View                             |
+| Pause                   | Esc                    | Menu                             |
+| Skip a scene            | Hold E                 | Hold X                           |
+
+To climb a ledge, move towards it and hold Jump. Release the key or button to choose a weapon on the wheel.
+You start with almost nothing. Some buttons only work once you find the right tool.
+
+**Prefer the left trigger to aim?** Choose **Settings > Buttons > Controller layout > Modern**. Then hold the left
+trigger to aim, click the left stick to sprint, press B to crouch or stand, click the right stick for the spanner,
+and press D-pad left for a flare. Use the weapon wheel to change weapons. The left bumper still dashes.
+Changing layout resets your controller buttons.
+
+## Staying alive
+
+- Lost? Use **Show objective** to see what to do and which way to go.
+- Use an injector when you’re hurt. It takes a second to work, so don’t wait until the last moment.
+- Watch and listen for a warning, then dash clear.
+- Running and shooting are loud. Crouching is quiet.
+- Aim for weak spots. Good shots save ammunition, and sometimes earn some back.
+- Look around. Hidden places hold useful things, and benches turn red amber into better gear.
+
+## Difficulty
+
+You choose when you start a new game, and it stays the same for that game.
+
+- **Story**: more ammunition, and enemies hurt less. Best if you want to look around.
+- **Standard**: enemies hit hard. A real challenge even if you play a lot of shooters.
+- **Nightmare**: less ammunition, and faster enemies with a harder bite.
+
+## Saving
+
+The game saves automatically at the start of a chapter and at checkpoints. Look for **Progress saved**
+at a checkpoint. If you die, choose **Retry from checkpoint** to try again.
+
+To stop, wait for **Progress saved**, then choose **Pause > Return to title screen > Leave > Quit**.
+You lose anything since the last save. Choose **Continue** to pick up where you saved.
+There’s one saved game. **New game** replaces it.
+
+## Playing a chapter again
+
+Choose **Chapters** on the title screen and pick a chapter you’ve reached. You start with the gear
+you had when you entered it. **Restart chapter** replaces your last checkpoint. Later chapters stay open.
+
+## If it runs slowly
+
+Open **Settings > Picture** and try these in order:
+
+1. Set **Quality** to Medium. The game starts on High.
+2. If it still stutters, try Low. This turns off **Bounced light** and **Light in fog**.
+3. Still slow? Lower **Game resolution** below 75%. Menus stay sharp.
+4. If the speed keeps jumping up and down, set **Max frames per second** to 60.
+
+The first minutes of a new place can stutter a little while the graphics card gets ready.
+
+## Worth changing anyway
+
+- **Brightness** (Picture): raise it until you can just make out shapes in unlit rooms.
+- If movement feels uncomfortable, try **Reduce motion** under Comfort. Turn down **Screen shake**
+  and **Head bob** there too. Under Picture, try a different **Field of view**.
+- Under **Mouse and stick**, adjust **Mouse speed** for the mouse or **Turn speed** and **Aim assist**
+  for the controller. Raise **Dead zone** if the view drifts by itself.
+- **Subtitles** are on by default. Increase **Subtitle size** under Comfort for larger text.
+
+If the game crashes, READ ME FIRST.txt says where to find the log.

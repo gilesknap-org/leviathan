@@ -1,32 +1,34 @@
 # Status
 
-Branch `revamp` on the `gilesknap-org` fork. The director keeps this file current. Last update 2026-12-24 23:55.
+Branch `revamp` on the `gilesknap-org` fork. The director keeps this file current. Last update 2026-12-25 00:45.
 
 ## If work stopped, resume here
-1. `git fetch`. Merge what is newer on the branches below, then `deep/tools/art_sync.sh` (creatures, gear, kit, audio, set pieces) and `deep/tools/run.sh import`; commit the generated `.import` files.
-2. `deep/tools/run.sh check` and `test`. The last full pass was `518fb9c`; `35bb540` failed only on a renamed clip, put right in `31d935c`.
-3. Carry on with the first unfinished line below. `staging` is `revamp` plus branches being tried; it moves to `revamp` once it checks.
+1. Work happens on `staging` first (the director's worktree, `.claude/worktrees/director`). Merge what is newer on `revamp` and the branches below into it, `deep/tools/run.sh import`, commit the generated `.import` files, push.
+2. `deep/tools/run.sh check` and `test`, and `test campaign` (every chapter in order, every save, to the credits). NUC2 has `~/.cache/lev_test_p.sh`, which does all of it for `staging` in parallel.
+3. When that passes, `git merge --ff-only` it into `revamp` in the main checkout, import there, push.
+
+`999a3fa3` passed everything but the Kettle walk (chart puzzle in the way; fixed on `level/kettle`, being tested) and the campaign check's list: Kettle saves and objectives (same fix), RingEdge in the Engine (fixed since), TerraceEast in the Cisterns (level 3 builder).
 
 ## Done
-- World pipeline, kit and props, script, voices (Marlow has a new actor since 23:45), sound and music (nobody has listened to most of it).
-- Core gameplay, weapons, enemies, bosses. All creatures, the weapons, Nellie, the Eye, Biscuit, Olwen and Dobbs have finished models.
-- Astra's review of the script, `chatter`, the height register, menus and HUD, and the written text of levels 1 to 4 and Topside.
-- The Eye's cutscene. The rest are being staged by the core builder.
+- World, kit, script, voices, sound and music; core play, weapons, enemies, bosses; all creatures; eight levels and the Kettle, joined in story order from the jetty to the credits.
+- Ten quiet puzzles, placed in their levels. Set pieces: the Nellie, the island, the Eye, the heart, the bore, rib arches.
+- People: Olwen, Dobbs, Kit, Biscuit, with lips that follow the voices. Dr Vance, Mr Lamb and Anselm are built and being pushed; Moss follows.
+- Cutscenes staged: landing, power, descent, pump four, foreman, lift, eye, laboratory, Topside, Biscuit, warden.
+- Astra has reviewed the script and all written text sent so far (docs/copy). Any line changed later goes back to Astra.
 
 ## In progress
-- Levels 1 to 4 and Topside: edited in the main checkout. Level 1's fights are being eased. Level 4 needed help from the script in 9 places on its calm walk. Topside has not been walked end to end.
-- On `staging`: `level/heights`, `level/garden`, `level/l5`, `art/people`, `puzzles/quiet`.
-- To merge: `level/kettle` (brings the story order, side visits and the hub), then `coop/net` and `coop/puzzles` (they conflict in core), `qa/balance`.
-- Reviews by reading go to `_claude/reviews` on Giles's PC; copy reviews to `docs/copy`. Builds, launcher and player guide are on `release/builds`.
-- Boss balance, average / competent player: Brood 54% / 83%, Foreman 75% / 75%. Targets 40-60 / 70-90.
-- Mr Lamb's height register: HEIGHTS_REGISTER.md; being built into the Kettle, Heights and Topside.
-- Faces stay in Godot. Unreal is used only to study how a face moves. This repository is public: no Unreal or MetaHuman file goes in until Epic's full licence has been read and allows it.
+- `level/kettle`: second delivery, with the measuring door. `cuts/kettle`: cs_kettle and cs_heights. Then garden, heart, bore, ending (director 3, in the main checkout).
+- `coop/puzzles` holds the whole two-player mode (network, tools, ten rooms), merged with staging; joins when its tests pass. `coop/induction` is the two-player course built from those rooms.
+- `level/heights`: Astra's edits, height board, two fixes. `core/fixes`: QA's list.
+- Levels 1 to 4 and Topside: last walks and fixes, in the main checkout.
+- `release/builds`: `deep/tools/release.sh <ref>` makes the Linux and Windows builds.
+
+## Never yet tried
+Windows, a real controller, rumble, two real PCs. Most of the sound has not been heard by a person.
+
+This repository is public: no Unreal or MetaHuman file goes in. Faces are Godot's own.
 
 ## Before calling the game complete (Giles, 2026-12-24)
 - **People must look good.** Dr Vance as drawn by the game is the one Giles prefers; her hair and Olwen's mouth are being touched up.
-- **Astra reviews all copy, spoken and written.** Not finished until done: script.json (first script and `chatter` done), and still to do: recordings and logs, signs, posters, notices, menus, HUD, prompts,
+- **Astra reviews all copy, spoken and written.** Not finished until done: script.json (first script and `chatter` done), and also (most now done, see docs/copy): recordings and logs, signs, posters, notices, menus, HUD, prompts,
   objectives, zone titles, puzzle hints, credits, end screens, player guide, store of draft texts listed in every docs/levels/*.md, PUZZLES_TEXT.md and COOP_PUZZLES.md. Text painted into textures counts. Any line changed later goes back to Astra.
-
-## To do
-- Place the quiet and two-player puzzles in the levels; wire in the survivors; remaining cutscenes; Astra's review of the Kettle, Heights, Garden, Engine, puzzles, two-player text, player guide and credits.
-- Full walks of every level, tuning, performance on High at 1440p in fights, Linux and Windows builds. Never yet tried: Windows, a real controller, rumble, two PCs.

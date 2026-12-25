@@ -57,6 +57,9 @@ func _swim(m: PlayerMotor, depth: float, delta: float) -> void:
 		rise = -1.9
 	elif under and m.held(&"jump"):
 		rise = 2.6
+	elif wish.length() > 0.3 and player.is_on_wall():
+		# Pushing at a bank lifts you far enough to get a foot on it
+		rise = 2.6
 	var up := move_toward(v.y, rise, 16.0 * delta)
 	# The motor is about to add a tick of gravity; give it back beforehand.
 	player.velocity = Vector3(flat.x, up + PlayerMotor.GRAVITY * delta * (1.25 if up < 0.0 else 1.0), flat.z)

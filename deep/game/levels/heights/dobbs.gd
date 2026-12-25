@@ -12,6 +12,7 @@ func _ready() -> void:
 		# He is modelled from the floor, and this is his seat
 		real.position.y = -0.46
 		add_child(real)
+		Lips.give(real, &"dobbs")
 		var found := real.find_children("*", "AnimationPlayer", true, false)
 		if found:
 			_anim = found[0]

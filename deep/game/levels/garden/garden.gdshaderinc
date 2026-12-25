@@ -29,7 +29,8 @@ float ringing(vec3 p) {
 		float t = rings[i].w;
 		if (t >= 0.0 && t < 3.2) {
 			float d = distance(p, rings[i].xyz), at = t * 6.5;
-			g += exp(-pow((d - at) / (0.35 + 0.22 * t), 2.0)) * (1.0 - t / 3.2) / (1.0 + d * 0.10);
+			float q = (d - at) / (0.35 + 0.22 * t);          // squared by hand: pow() of a negative number is not a number
+			g += exp(-q * q) * (1.0 - t / 3.2) / (1.0 + d * 0.10);
 		}
 	}
 	return g;

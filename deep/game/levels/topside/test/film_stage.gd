@@ -3,13 +3,13 @@ extends Node
 # Each is a set-up and the seconds at which to look.
 
 const WHAT := {
-	wake = [2.0, 6.0, 10.0, 14.0, 18.0, 22.0],
-	rescue = [1.0, 2.2, 5.0, 8.0, 12.0, 16.0, 20.0, 26.0],
-	turn = [1.0, 3.0, 5.0, 10.0, 15.0, 21.0],
-	kite = [2.0, 5.0, 8.0, 12.0],
-	hole = [1.0, 6.0, 12.0, 16.0, 19.0, 22.0],
-	nellie = [0.5, 4.0, 9.0],
-	biscuit = [1.0, 3.0, 5.0, 7.0, 10.0, 14.0],
+	wake = [2.0, 9.0, 13.0, 19.0],
+	rescue = [1.0, 5.0, 12.0, 20.0, 27.0],
+	turn = [1.0, 5.0, 14.0, 21.0],
+	kite = [2.0, 8.0],
+	hole = [1.0, 8.0, 15.0],
+	nellie = [0.5],
+	biscuit = [1.0, 4.0, 8.0],
 }
 var level: Level
 var player: Player
@@ -37,7 +37,7 @@ func _run() -> void:
 	player.invulnerable = true
 	for name_ in str(opt.get("what", "wake")).split(","):
 		if name_ != "wake" and Story.in_cutscene:
-			Story.skip()
+			Story.stop()
 			await wait(0.5)
 		var watched: Callable = Callable(self, name_)
 		await watched.call()
@@ -48,7 +48,7 @@ func _run() -> void:
 			var picture := get_window().get_texture().get_image()
 			picture.resize(960, 540, Image.INTERPOLATE_LANCZOS)
 			picture.save_jpg("%s/%s_%d.jpg" % [out, name_, i], 0.88)
-			print("FILM %s %.1f at %s Biscuit %s %s" % [name_, WHAT[name_][i], player.global_position.snapped(Vector3.ONE * 0.1), level.biscuit.global_position.snapped(Vector3.ONE * 0.1), Biscuit.Do.keys()[level.biscuit.doing]])
+			print("FILM %s %.1f at %s Biscuit %s %s" % [name_, WHAT[name_][i], player.global_position.snapped(Vector3.ONE * 0.1), level.biscuit.global_position.snapped(Vector3.ONE * 0.1) if level.biscuit else Vector3.ZERO, Biscuit.Do.keys()[level.biscuit.doing] if level.biscuit else "nowhere"])
 	get_tree().quit()
 
 func wait(seconds: float) -> void:

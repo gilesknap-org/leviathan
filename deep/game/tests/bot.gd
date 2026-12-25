@@ -181,7 +181,7 @@ func _aim(delta: float) -> void:
 	var want: Vector3
 	if is_instance_valid(_target):
 		var gap := player.view.aim_origin().distance_to(_target.aim_point())
-		var weak := _target.model.part_node(&"head")
+		var weak := _weak_spot()
 		var point := _target.aim_point()
 		if weak and gap < 14.0 and _rng.randf() < _p.weak:
 			point = weak.global_position
@@ -202,6 +202,16 @@ func _aim(delta: float) -> void:
 	var desired := (error * 11.0).limit_length(_p.turn)
 	_speed = _speed.lerp(desired, 1.0 - exp(-24.0 * delta))
 	_turn(Vector2(-_speed.x, -_speed.y) * delta)
+
+## The head or weak spot on this side of the creature.
+func _weak_spot() -> Node3D:
+	var best: Node3D = null
+	var eye := player.view.aim_origin()
+	for box in _target.model.hitboxes:
+		if is_instance_valid(box) and box.collision_layer != 0 and box.part in [&"head", &"weak"] \
+				and (not best or eye.distance_to(box.global_position) < eye.distance_to(best.global_position)):
+			best = box
+	return best
 
 func _shoot(delta: float) -> void:
 	_trigger -= delta
