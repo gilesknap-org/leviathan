@@ -25,6 +25,10 @@ static func font(weight: StringName, tracking := 0) -> Font:
 		_fonts[key] = face
 	return _fonts[key]
 
+## Points for what is read during play, at the size the player chose.
+static func play_size(points: int) -> int:
+	return roundi(points * Settings.num(&"hud_size"))
+
 static func label(text: String, size: int, color := BONE, weight := &"Regular", tracking := 0) -> Label:
 	var l := Label.new()
 	l.text = text

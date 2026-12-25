@@ -15,6 +15,8 @@ var player: Player
 var skill := &"competent"
 ## Walk here when nothing threatens. INF stands guard.
 var goal := Vector3.INF
+## Look here when nothing threatens, instead of where it is going.
+var stare := Vector3.INF
 var active := true
 
 var _p: Dictionary
@@ -195,6 +197,8 @@ func _aim(delta: float) -> void:
 		_aim_at = Vector3.ZERO
 		var ahead := _way() if goal != Vector3.INF else Vector3(sin(_strafe_wait * 2.0 + player.global_position.x), 0, cos(player.global_position.z + _strafe_wait))
 		want = ahead if ahead.length() > 0.1 else player.view.forward()
+		if stare != Vector3.INF:
+			want = stare - player.view.aim_origin()
 	var yaw := atan2(-want.x, -want.z) + deg_to_rad(_wobble.x)
 	var pitch := atan2(want.y, Vector2(want.x, want.z).length()) + deg_to_rad(_wobble.y)
 	var error := Vector2(wrapf(yaw - player.view.yaw, -PI, PI), pitch - player.view.pitch)

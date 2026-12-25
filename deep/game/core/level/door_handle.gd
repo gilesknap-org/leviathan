@@ -5,7 +5,7 @@ func _door() -> Door:
 	return get_parent() as Door
 
 func can_use(_player: Player) -> bool:
-	return not _door().automatic or _door().locked()
+	return (not _door().automatic or _door().locked()) and not _door().just_opened()
 
 func prompt(_player: Player) -> String:
 	return _door().prompt_text()

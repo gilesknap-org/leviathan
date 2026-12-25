@@ -46,7 +46,7 @@ func _bone(skeleton: Skeleton3D, part: BodyMap.Part) -> PhysicalBone3D:
 func _push(velocity: Vector3, hit: Hit) -> void:
 	for bone: PhysicalBone3D in find_children("*", "PhysicalBone3D", false, false):
 		var near := 1.0 / (1.0 + bone.global_position.distance_to(hit.position) * 1.6)
-		bone.linear_velocity = velocity * 0.8 + hit.direction * minf(hit.force, 14.0) * near * 0.7
+		bone.linear_velocity = velocity * 0.8 + hit.direction * minf(hit.force + 6.0, 14.0) * maxf(near, 0.4) * 0.7
 		bone.angular_velocity = Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * hit.force * near * 0.3
 
 ## Let the body drop through the floor.
