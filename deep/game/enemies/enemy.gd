@@ -87,6 +87,8 @@ var _safe := Vector3.ZERO
 var _slot := 0.0
 var _slot_wait := 0.0
 var _path_wait := 0.0
+var _near := Vector3.ZERO
+var _near_asked := Vector3.INF
 var _reaction := 0.0
 var _burn := 0.0
 var _burn_tick := 0.0
@@ -414,7 +416,7 @@ func flank_point(gap: float) -> Vector3:
 		return goal
 	var bend := _tune(&"flank") * clampf((gap - 2.0) / 9.0, 0.0, 1.0)
 	var side := Vector3(cos(_slot), 0, sin(_slot)) * ring * 1.6 * bend
-	return reachable(goal + side)
+	return near(goal + side)
 
 ## Prowl round the target at ring distance, keeping eyes on it.
 func circle(delta: float) -> Vector3:
@@ -428,7 +430,7 @@ func circle(delta: float) -> Vector3:
 		if randf() < _tune(&"flank") and senses.target is Player:
 			var behind := Basis(Vector3.UP, (senses.target as Player).view.yaw).z
 			_slot = lerp_angle(now, atan2(behind.z, behind.x), 0.6)
-	var spot := reachable(senses.last_known + Vector3(cos(_slot), 0, sin(_slot)) * ring)
+	var spot := near(senses.last_known + Vector3(cos(_slot), 0, sin(_slot)) * ring)
 	var move := Vector3.ZERO
 	if flat_distance(spot) > 0.7:
 		move = walk_to(spot, lerpf(walk_speed, run_speed, 0.42), delta, false)
@@ -545,6 +547,14 @@ func reachable(at: Vector3) -> Vector3:
 	if NavigationServer3D.map_get_iteration_id(map) == 0:
 		return at
 	return NavigationServer3D.map_get_closest_point(map, at)
+
+## The same for a goal that shifts all the time. The answer costs up to 1.6 ms on a big map, and walk_to only takes a new one now and then,
+## so in between, or while the goal is where it was, the last answer stands.
+func near(at: Vector3) -> Vector3:
+	if _near_asked == Vector3.INF or (_path_wait <= 0.0 and _near_asked.distance_squared_to(at) > 0.2):
+		_near_asked = at
+		_near = reachable(at)
+	return _near
 
 ## Close enough to swing: stand off instead of climbing on to the target.
 func hold_off(gap: float) -> bool:
