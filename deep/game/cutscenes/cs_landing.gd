@@ -25,7 +25,7 @@ const IN := Vector2(-1.75, -0.7)
 const SHADE := -4.0
 ## Moments (board seconds) that are drawn once in the black before the first picture: what comes into view there for the first time
 ## would hold the picture up. A frame each.
-const WARM: Array[float] = [8.0, 11.0, 13.8, 15.1, 19.2, 21.8, 22.7, 23.4, 37.0, 46.6, 60.5, 79.3, 80.4]
+const WARM: Array[float] = [8.0, 11.0, 13.8, 15.1, 19.2, 21.8, 22.7, 23.4, 37.0, 46.6, 60.5, 79.3, 80.4, 81.0]
 
 var _beats := {}
 var _helm := LandingHelm.new()
