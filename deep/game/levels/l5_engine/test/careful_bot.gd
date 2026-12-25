@@ -2,6 +2,9 @@ class_name CarefulBot extends Bot
 # Bot backs away from a creature without looking behind it, and up here that is a long way down. A person looks.
 
 func _avoid_walls(wish: Vector3) -> Vector3:
+	# With nobody about a person follows the way, and is not pushed off a stair by its rail
+	if far and not is_instance_valid(_target):
+		return wish
 	var way := super(wish)
 	if not careful or way.length() < 0.1 or not is_instance_valid(_target) or not player.motor.on_ground:
 		return way
@@ -15,9 +18,13 @@ func _floor_at(spot: Vector3) -> bool:
 	var ray := PhysicsRayQueryParameters3D.create(spot + Vector3.UP * 0.8, spot + Vector3.DOWN * 1.6, Layers.WORLD)
 	return not player.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
+const HANDS := preload("res://levels/l5_engine/test/hands.gd")
+
 ## Off for the way out, which is all updraughts and drops.
 var careful := true
 
+## Takes ladders, updraughts and drops too, where nothing else leads there.
+var far := false
 var _blind := 0.0
 ## On the way to a pickup in the middle of a fight: eyes on that, not on them.
 var fetching := false
@@ -42,9 +49,12 @@ func _way() -> Vector3:
 	if not careful:
 		return super()
 	_path_wait -= get_physics_process_delta_time()
-	if _path_wait <= 0.0:
+	# Nobody changes their mind in the middle of a jump
+	if _path_wait <= 0.0 and (not far or player.motor.on_ground or player.motor.mode != PlayerMotor.Mode.WALK or _path.is_empty()):
 		_path_wait = 0.4
-		_path = NavigationServer3D.map_get_path(player.get_world_3d().navigation_map, player.global_position, goal, true, 1)
+		_path = HANDS.path(player, goal, 1)
+		if far and (_path.is_empty() or _path[-1].distance_to(goal) > 2.0):
+			_path = HANDS.path(player, goal, 5)
 	while _path.size() > 1 and _path[0].distance_to(player.global_position) < 0.55:
 		_path.remove_at(0)
 	return (_path[0] - player.global_position) * Vector3(1, 0, 1) if _path else Vector3.ZERO

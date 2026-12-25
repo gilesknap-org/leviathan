@@ -64,6 +64,7 @@ func _someone_near(e: Enemy) -> bool:
 func _has_way(e: Enemy) -> bool:
 	return _players().any(func(p: Player) -> bool: return way(e, e.global_position, p.global_position))
 
+## As far as they themselves can see one: their search ends after as many pieces of floor as this one.
 static func way(e: Enemy, from: Vector3, to: Vector3) -> bool:
 	var map := e.agent.get_navigation_map()
 	if NavigationServer3D.map_get_iteration_id(map) == 0:

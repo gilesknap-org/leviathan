@@ -267,8 +267,11 @@ func _pulled() -> void:
 	await get_tree().create_timer(0.9, false).timeout
 	heart.stop()
 	_hush(true)
+	_all_fall()
 	bore.still()
 	await Story.cutscene(&"cs_bore")
+	# What a host let out as it fell
+	_all_fall()
 	rhythm.begin()
 	Game.set_objective("Strike the collar three times, nine seconds apart")
 
@@ -325,6 +328,15 @@ func _run_for_it(at_clock: float) -> void:
 	for fx in find_children("Breath*", "GPUParticles3D", true, false):
 		(fx as GPUParticles3D).emitting = true
 
+## Her heart stands still, and all that lives by it drops: a fight left unfinished elsewhere is not carried into the silence.
+func _all_fall() -> void:
+	for zone: EncounterZone in find_children("*", "EncounterZone", true, false):
+		zone.monitoring = false
+		zone.done = true
+	for e: Enemy in get_tree().get_nodes_in_group(&"enemy"):
+		if e.alive and e.hostile_to_player():
+			e.take_hit(Hit.make(9999.0, &"blast", null, e.global_position, Vector3.UP, 1.0))
+
 ## Whatever still hides in the corners has other things to think about now. With her awake, only fights already begun go on.
 func _nobody_left(at_all := true) -> void:
 	for zone: EncounterZone in find_children("*", "EncounterZone", true, false):
@@ -372,7 +384,7 @@ func _aboard() -> void:
 	if _leaving:
 		return
 	_leaving = true
-	Game.set_flag(&"wardens_saved", int(Game.flag(&"wardens_saved")) + _allies.filter(func(e: Enemy) -> bool: return is_instance_valid(e) and e.alive).size())
+	Game.set_flag(&"wardens_saved", int(Game.flag(&"wardens_saved")) + _allies.filter(func(e: Variant) -> bool: return is_instance_valid(e) and (e as Enemy).alive).size())
 	hud.visible = false
 	await Story.cutscene(&"cs_ending")
 	_last_picture()
