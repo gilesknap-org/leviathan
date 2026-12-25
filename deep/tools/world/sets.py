@@ -132,7 +132,7 @@ def survey_camp(s, lamp=True):
 
 def fallen(s, big="rock_c"):
     """Where the roof came down. 4 m across, on a cave floor."""
-    s.heap(0, 0, (big, "rubble"), ("rock_a", "rock_b", "rock_a", "rubble"), ("rock_b", "pebbles", "pebbles", "pebbles", "rock_b"), radius=1.7)
+    s.heap(0, 0, (big, "rubble_rock"), ("rock_a", "rock_b", "rock_a", "rubble_rock"), ("rock_b", "pebbles", "pebbles", "pebbles", "rock_b"), radius=1.7)
 
 
 def garden(s, amber=False):

@@ -221,6 +221,16 @@ def pebbles():
     return [scatter("namaqualand_boulder_06", "scan_boulder_d", spots, 130, 8)]
 
 
+@piece
+def rubble_rock():
+    """A heap of boulders for caves, in the outline and shape of `rubble`, which is what falls from a building."""
+    rng, spots = np.random.default_rng(12), []
+    for k in range(17):
+        a, d, r = rng.uniform(0, 6.283), .62 * math.sqrt(k / 17), rng.uniform(.13, .30) * (1.15 - k / 34)
+        spots.append((d * math.cos(a) + .04, max(.05, .42 - d * .6) * rng.uniform(.5, 1.1), d * math.sin(a), r))
+    return [scatter("namaqualand_boulder_04", "scan_boulder_e", spots, 420, 3).fit((-.82, -.10, -.89), (.90, .80, .82))]
+
+
 # ---- The jetty -------------------------------------------------------------------------------
 def pier(what):
     return scan("modular_wooden_pier", "scan_pier_" + what, lambda n: n == "modular_wooden_pier_" + what, "modular_wooden_pier_" + what)
