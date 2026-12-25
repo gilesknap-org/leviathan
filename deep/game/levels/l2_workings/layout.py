@@ -16,6 +16,7 @@ import parts as P
 import play
 import quiet
 import friends
+import holds
 import settle
 import steel
 from cavekit import FILL, Level
@@ -37,7 +38,9 @@ def make():
     quiet.build(L)
     crews.build(L)
     play.build(L)
+    holds.build(L)
     settle.everything(L, skip=[((-81, 5.0, 23), (-62, 9, 51)), ((-30, 12.9, -30), (30, 40, 20)), ((-38.4, 6.1, 36.5), (-36.4, 7, 37.5)), ((3, -9, 20.5), (4.2, -8, 21.5))])      # the last two: on a desk and a crate, not in them
+    holds.down(L)
     views(L)
     for label, y0, y1 in (("lift floor", -37, -30), ("sump", -14, -6), ("yard", -3, 3.2), ("upper", 3.8, 8), ("arrival", 8.5, 14)):
         L.floor_map(label, y0, y1)

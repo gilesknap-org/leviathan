@@ -183,7 +183,7 @@ func _strips() -> void:
 	for i in 5:
 		var clip := Mold.new()
 		for s: float in [-0.2, 0.2]:
-			clip.block("wood", Vector3(0.016, 0.065, 0.018), pegs.places[i] * Vector3(s, STRIP.y * 0.5 + 0.012, 0.002), 0.003)
+			clip.block("wood", Vector3(0.036, 0.065, 0.016), pegs.places[i] * Vector3(s, STRIP.y * 0.5 + 0.012, -0.008), 0.003)
 		clip.build(self, "Clips")
 
 func _furnish() -> void:
@@ -196,11 +196,11 @@ func _furnish() -> void:
 	Shell.prop(self, "jars_shelf", Vector3(-1.9, 0.965, WALL + 0.18), 0.0)
 	Shell.prop(self, "microscope", Vector3(1.85, 0.965, WALL + 0.18), 20.0)
 	Shell.prop(self, "crate_wood_small", Vector3(3.3, 0, -5.45), 12.0, true)
-	Shell.prop(self, "jar_glow", Vector3(3.25, 0.56, -5.45), 0.0)
+	Shell.prop(self, "jar_glow", Vector3(3.25, 0.45, -5.45), 0.0)
 	# She slept here more than once.
 	Shell.prop(self, "vance_cot", Vector3(2.75, 0, -0.55), 90.0, true)
 	Shell.prop(self, "vance_rug", Vector3(-0.2, 0.004, -1.75), 4.0, false, 1.5)
-	Shell.prop(self, "pressed_plants", Vector3(-2.7, 1.95, -0.02), 180.0)
+	Shell.prop(self, "pressed_plants", Vector3(-2.7, 1.95, -0.004), 180.0)
 	Shell.prop(self, "photo_frame", Vector3(1.35, 0.97, WALL + 0.16), 8.0)
 	Shell.prop(self, "plant_pots", Vector3(-3.3, 0, -5.55), 10.0)
 	Shell.prop(self, "cabinet", Vector3(-2.7, 0, -0.5), 180.0, true)

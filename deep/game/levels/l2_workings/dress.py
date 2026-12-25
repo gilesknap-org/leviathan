@@ -22,8 +22,9 @@ def sign(m, name, x, y, z, yaw, posts=0.0, scale=1.0):
     k = Mesh(); own = name[1] == "_"
     k.box("steel_dark", (w + 0.06, h + 0.06, 0.03), (0, 0, 0.02)); k.quad((MAT if own else "") + name, w, h, (0, 0, -0.004))
     if posts:
+        t = max(0.06, 0.06 + (posts - 1.2) * 0.07)
         for s in (-1, 1):
-            k.beam("steel_dark", (s * w * 0.4, -posts, 0.06), (s * w * 0.4, h * 0.45, 0.06), (0.06, 0.06), grime=0.4)
+            k.beam("steel_dark", (s * w * 0.4, -posts - 0.35, t / 2 + 0.03), (s * w * 0.4, h * 0.45, t / 2 + 0.03), (t, t), grime=0.4)
     m.merge(k, (x, y, z), yaw)
 
 
@@ -63,7 +64,7 @@ def lights(L):
         L.light("caged", *p, energy=4.5, reach=13)
     L.light("caged", 44, 3.6, 20, reach=9, energy=4)
     white = "b8d2f4"
-    L.light("flood", 52.5, -2, 0.0, yaw=-75, priority=2, energy=12, color=white, fog=0.7); L.light("flood", 71.4, 4.5, -13.0, yaw=60, energy=12, priority=2, color=white, fog=0.7)
+    L.light("flood", 52.5, -2, 0.0, yaw=-75, priority=2, energy=12, color=white, fog=0.7); L.light("flood", 71.4, 4.05, -15.4, yaw=60, energy=12, priority=2, color=white, fog=0.7)
     L.light("flood", 84.0, 1, 3.4, yaw=35, energy=10, color=white, fog=0.6); L.light("flood", 77.6, 4.5, -15.4, yaw=-55, energy=9, priority=2, color=white, fog=0.6)
     for p in ((62, 5, -1), (78, 6, -5), (58, 10, -19), (74, 10, -19)):
         L.light("fill", *p, reach=20, energy=3.2, color="5f86b4")
@@ -128,7 +129,7 @@ def arrival(L, m):
     for name, phi, r, yaw in (("locker_open", -122, 28.4, -80), ("bench", -128, 27.8, -90), ("helmet", -128.6, 27.8, 10), ("boots", -124.5, 27.4, 40)):
         c = p(phi, r); L.piece(name, c[0], 12.47 if name == "helmet" else 12, c[2], yaw)
     L.decal("blood_drag", -27.0, 11.6, -13.2, (1.3, 2.6), roll=40); L.decal("blood_hand", -34.9, 10.9, -8.2, (0.5, 0.5), facing="w")
-    L.piece("mine_cart", -38.9, 8.0, -1.4, 70, tilt=(0, 14)); L.piece("rubble", -35.4, 7.9, -4.6, 30)
+    L.piece("mine_cart", -38.9, 7.05, -1.4, 70, tilt=(0, 14)); L.piece("rubble", -35.4, 7.9, -4.6, 30)
     L.decal("chalk_arrow", -40.4, 7.8, 3.6, (0.8, 0.8), facing="w")
     L.effect("drip", -37, 11.5, 0, size=(2, 1, 2)); L.effect("rain_column", 0, 30, 0, size=(5, 60, 5))
 
@@ -137,24 +138,25 @@ def yard(L, m):
     sign(m, "n_fuses", 5.2, 1.45, 22.9, 180, posts=1.45); sign(m, "w_lift", 0, 3.35, 21.2, 180); sign(m, "t_29", -2.6, 1.5, 22.6, 180, posts=1.5)
     k = Mesh()
     for x in (-1.45, 1.45):
-        k.beam("paint_yellow", (x, 0, 21.3), (x, 3.9, 21.3), (0.14, 0.14), grime=0.4)
+        k.beam("paint_yellow", (x, -0.4, 21.3), (x, 3.9, 21.3), (0.19, 0.19), grime=0.4)
     k.beam("paint_yellow", (-1.5, 3.88, 21.3), (1.5, 3.88, 21.3), (0.14, 0.18), grime=0.4)
     # Way signs on gibbets beside each mouth: where it goes, to the yard, and what it comes out into, on the back
     for x, z, yaw, name in ((24.6, 21.2, 75, "w_east"), (-22.4, 33.6, -105, "w_timber"), (11.6, 38.6, 20, "w_sump")):
-        s = Mesh(); s.beam("wood_dark", (-1.3, 0, 0.1), (-1.3, 3.1, 0.1), (0.14, 0.14), grime=0.4); s.beam("wood_dark", (1.3, 0, 0.1), (1.3, 3.1, 0.1), (0.14, 0.14), grime=0.4); s.beam("wood_dark", (-1.4, 3.0, 0.1), (1.4, 3.0, 0.1), (0.12, 0.12), grime=0.4)
+        s = Mesh(); s.beam("wood_dark", (-1.3, -0.4, 0.1), (-1.3, 3.1, 0.1), (0.14, 0.14), grime=0.4); s.beam("wood_dark", (1.3, -0.4, 0.1), (1.3, 3.1, 0.1), (0.14, 0.14), grime=0.4); s.beam("wood_dark", (-1.4, 3.0, 0.1), (1.4, 3.0, 0.1), (0.12, 0.12), grime=0.4)
+        s.beam("wood_dark", (-1.3, 2.55, 0.1), (1.3, 2.55, 0.1), (0.12, 0.12), grime=0.4)       # both plates are screwed to it
         names.board(s, "MARSHALLING YARD", np.array([0, 2.55, 0.17]), 180, 0.4, 2.3, "wood")
         for t in (-1, 1):       # a hood with a strip under it, on either side
-            s.box("steel_dark", (1.9, 0.03, 0.2), (0, 3.1, 0.1 + 0.16 * t)); s.box("lamp_glass", (1.7, 0.02, 0.04), (0, 3.08, 0.1 + 0.2 * t), bevel=0.0)
+            s.box("steel_dark", (1.9, 0.03, 0.2), (0, 3.07, 0.1 + 0.14 * t)); s.box("lamp_glass", (1.7, 0.02, 0.04), (0, 3.05, 0.1 + 0.18 * t), bevel=0.0)
         k.merge(s, (x, 0, z), yaw); sign(m, name, x, 2.55, z, yaw)
         d = euler(y=yaw) @ np.array([0, 0, -1.0]); L.light("fill", x + d[0] * 1.3, 2.7, z + d[2] * 1.3, reach=4, energy=1.4, color="ffd9a0")
     L.mesh(k, solid=False, name="YardPosts")
-    L.piece("container", -17.5, 0, 37.0, 8); L.piece("container", -10.2, 0, 21.5, 75); L.piece("container", -17.2, 2.6, 36.8, 3)
+    L.piece("container", -17.5, 0, 37.0, 8); L.piece("container", -10.2, 0, 21.5, 75); L.piece("container", -17.2, 2.43, 36.8, 3)
     for name, x, z, yaw in (("mine_cart", -6.4, 27.05, 92), ("mine_cart", -8.6, 26.95, 92), ("mine_cart", -20.4, 23.7, 126), ("mine_cart", 26.0, 17.0, 98), ("generator", 17.5, 36.6, 185), ("barrel", 15.3, 36.8, 0), ("barrel", 14.7, 36.3, 30),
             ("crate_steel", 8.4, 30.6, 14), ("crate_wood", 9.9, 30.9, 60), ("crate_steel", -6.6, 32.2, 40), ("crate_wood", -6.4, 24.4, 10), ("crate_wood", -7.5, 24.1, 50), ("crate_steel", 21.6, 28.6, 65), ("crate_steel", -24.0, 26.5, 20), ("crate_wood", -23.8, 25.0, 70),
             ("workbench", -13.4, 41.0, 0), ("drill_press", -15.2, 40.6, -12), ("gas_bottle", 19.8, 36.4, 0), ("gas_bottle", 20.2, 36.6, 0), ("gas_bottle", 20.0, 36.1, 0), ("fence", 7.0, 21.2, 8), ("fence", 11.0, 20.0, 24), ("fence", -5.2, 21.3, -4), ("bench", 4.9, 38.9, 5), ("barrel", -21.5, 12.4, 0), ("rubble", 23.6, 11.4, 40), ("lathe_machine", 6.0, 39.4, 4), ("survey_post", 12.6, 22.2, 30)):
         L.piece(name, x, 0, z, yaw)
     L.piece("speaker", -2.5, 5.4, 38.9, 0); L.effect("steam", 24, 0.3, 30, size=(1, 2, 1)); L.effect("drip", -14, 9, 24, size=(4, 1, 4))
-    for a, b in (((-5, 7.4, 35), (8, 7.4, 35)), ((8, 7.4, 35), (22, 6.6, 24)), ((-5, 7.4, 35), (-20, 7.0, 28)), ((17.5, 2.4, 36.6), (8, 7.4, 35)), ((3.4, 4.2, 22.6), (3.3, 6.2, 3.3))):
+    for a, b in (((-5, 7.4, 35), (8, 7.4, 35)), ((8, 7.4, 35), (22, 6.6, 24)), ((-5, 7.4, 35), (-20, 7.0, 28)), ((17.5, 2.4, 36.6), (8, 7.4, 35)), ((4.0, 4.18, 22.55), (3.3, 6.2, 3.36))):
         L.cable(a, b, sag=0.9)
     L.decal("blood_pool", 6.4, 0, 33.0, (1.8, 1.8)); L.decal("blood_drag", 9.0, 0, 34.6, (1.2, 3.4), roll=-58); L.decal("stain", -3, 0, 30, (4, 4)); L.decal("stain", 14, 0, 25, (5, 5)); L.decal("scorch", 17.0, 0, 34.4, (2.4, 2.4))
     # Tully's office
@@ -167,7 +169,7 @@ def yard(L, m):
 def east(L, m):
     sign(m, "t_33", 48.6, 1.3, 9.6, 40, posts=1.9); sign(m, "n_drill", 63.6, -0.5, 1.2, 150, posts=1.5); sign(m, "poster_amber", 47.56, 1.9, 21.6, 90); sign(m, "sign_warm", 40.44, 1.9, 21.6, -90); sign(m, "n_drill", 59.0, 6.0, -22.0, -150, posts=1.5)
     for name, x, y, z, yaw in (("shelf", 46.0, 0, 23.2, 0), ("crate_wood", 42.2, 0, 22.9, 8), ("crate_wood", 41.2, 0, 22.6, 60), ("crate_steel", 47.0, 0, 17.2, 10), ("bench", 44.0, 0, 17.0, 0),
-            ("crate_steel", 56.4, -2, 6.2, 15), ("crate_wood", 57.8, -2, 6.6, 50), ("mine_cart", 56.4, -2, 2.3, 120), ("crate_steel", 66.6, -2, -7.6, 30), ("generator", 70.6, -2, -1.2, -80), ("rubble", 53.0, -2, -7.4, 10), ("rubble", 68.6, -2, 2.4, 100), ("boulder", 58.8, -2, -8.6, 0),
+            ("crate_steel", 56.4, -2, 6.2, 15), ("crate_wood", 57.8, -2, 6.6, 50), ("mine_cart", 56.4, -2, 2.3, 120), ("crate_steel", 66.6, -2.05, -7.6, 30), ("generator", 70.6, -2, -1.2, -80), ("rubble", 53.0, -2, -7.4, 10), ("rubble", 68.6, -2, 2.4, 100), ("boulder", 58.8, -2, -8.6, 0),
             ("crate_steel", 75.6, 1, 1.2, 20), ("crate_wood", 84.3, 1, -13.7, 5), ("crate_steel", 82.0, 1, 2.6, 60), ("barrel", 76.4, 1, -12.4, 0), ("gas_bottle", 84.0, 1, -3.0, 0), ("workbench", 81.6, 1, 4.6, 0),
             ("crate_steel", 56.0, 4.5, -23.6, 10), ("crate_wood", 57.6, 4.5, -23.8, 40), ("crate_steel", 71.6, 4.5, -22.8, 70), ("rubble", 76.8, 4.5, -24.2, 0), ("generator", 52.4, 4.5, -24.8, 160), ("boulder", 60.4, 4.5, -14.6, 40), ("crate_wood", 68.6, 4.5, -14.0, 24), ("boots", 83.6, 4.5, -19.4, 200), ("helmet", 83.9, 4.5, -18.9, 80)):
         L.piece(name, x, y, z, yaw)
@@ -212,7 +214,7 @@ def arena(L, m):
 
 def secrets(L):
     cold = "a9c8e8"
-    for x, y, z, n, r, seed, name in ((-2.4, 0.2, -28.6, 46, 1.5, 4, "SweptHeap"), (-15.0, -10.2, 79.6, 26, 1.1, 9, "TankHeap")):
+    for x, y, z, n, r, seed, name in ((-2.4, 0.2, -28.6, 46, 1.5, 4, "SweptHeap"), (-15.0, -10.4, 79.6, 26, 1.1, 9, "TankHeap")):
         m = Mesh(); m.merge(P.husks(n, r, seed), (x, y, z)); L.mesh(m, solid=False, name=name, far=60)
     for name, x, y, z, yaw in (("bench", -47.4, 8.0, -7.6, 10), ("crate_wood", -48.4, 8.0, -5.6, 30), ("bottle", -48.3, 8.93, -5.5, 0), ("tin", -48.6, 8.93, -5.8, 0), ("plate", -47.3, 8.48, -7.6, 0), ("lamp_desk", -44.6, 8.0, -7.7, 200),
             ("rubble", 40.0, -1, -2.6, 0), ("crate_wood", 42.9, -1, -3.2, 20), ("chair", -58.6, 0, 29.4, 120), ("bottle", -56.6, 0, 30.4, 0), ("bench", 7.4, -8.9, 107.6, 20), ("tin", 7.2, -8.42, 107.5, 0),

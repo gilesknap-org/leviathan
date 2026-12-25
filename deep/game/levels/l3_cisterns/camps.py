@@ -30,6 +30,11 @@ def card(L, word, x, y, z, yaw=0.0, **k):
     paper(L, "card_" + word, x, y, z, yaw, 0.34, 0.2125, **k)
 
 
+def string(L, a, b, sag, tops, name="CardCords"):
+    """A string across a room, with a peg for each sheet: tops are the middles of their upper edges."""
+    put(L, props.line(a, b, sag), 0, 0, 0, name=name); put(L, props.pegs(a, b, sag, tops), 0, 0, 0, name="Pegs")
+
+
 def local(x, z, yaw, dx, dz):
     c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw)); return x + c * dx + s * dz, z - s * dx + c * dz
 
@@ -44,7 +49,7 @@ def glow(L, x, y, z, reach=9.0, energy=1.6, color="2fa8ff", kind="bio", fog=.10)
 
 
 def wreck(L):
-    put(L, props.cage_wreck(), -14, 5.0, 64, 0, solid=False, name="Cage", far=90)
+    put(L, props.cage_wreck(), -14, 5.0, 64, 0, solid=False, name="Cage", far=90); put(L, props.cage_cable(), -14, 5.0, 64, name="CageCords", far=90)
     L.colliders += [((-16.2, 5, 65.7), (-11.8, 8, 66.2)), ((-16.3, 5, 62.2), (-15.8, 8, 66)), ((-12.2, 5, 62.2), (-11.7, 8, 66))]
     for n, x, z, y, a in (("crate_steel", -19.2, 60.5, 0, 24), ("barrel", -18.2, 57.2, 0, 0), ("barrel", -8.6, 62.8, 0, 40), ("debris", -11, 60, 0, 30), ("debris", -16.5, 58.5, 0, 100), ("rubble", -9.8, 63.8, 0, 60), ("helmet", -16.0, 60.4, 0, 60)):
         L.piece(n, x, 5 + y, z, a, collide=n in ("crate_steel", "barrel", "rubble"))
@@ -78,7 +83,7 @@ def boat_camp(L):
     for z in (-44.0, -41.5): L.piece("jetty_deck", 1.95, y + .03 - (.005 if z > -43 else 0), z, 0, scale=(.36, 1, 1.0 if z < -43 else .75))
     L.piece("vance_rug", -.6, y + .01, -46.9, 20, collide=False); L.piece("chair", -.4, y, -47.6, 160); L.piece("book", -.9, y + .03, -46.6, 60, collide=False)
     L.set(groves.bed, -1.6, y, -42.3, 25, ground=True, color="ff9070", tall=False); L.piece("plant_pots", .1, y, -43.4, 10); L.piece("plant_pots", 4.0, y, -42.6, -15); L.piece("plant_pots", 5.6, y, -44.6, 78)
-    for x, z, top, up in ((-1.8, -47.8, 23.3, 2.4), (4.9, -45.0, 24.1, 2.6), (.4, -45.2, 23.5, 2.5)): groves.hanging(L, x, top, z, y + up)
+    for x, z, top, up in ((-1.8, -47.8, 23.21, 2.4), (4.9, -45.0, 23.93, 2.6), (.4, -45.2, 23.31, 2.5)): groves.hanging(L, x, top, z, y + up)
     L.set(groves.bed, 6.4, y, -42.8, -60, ground=True, color="35d8d0", tall=False); L.piece("plant_pots", -4.4, y, -47.5, 80); L.piece("cable_reel", -3.4, y, -42.7, 30); L.piece("tarp_hanging", 8.6, y + 2.1, -50.4, -70, collide=False)
     L.piece("vance_boat", -2.6, y, -45.6, 32, tilt=(0, 3))
     bx, bz = local(-2.6, -45.6, 32, 0, -1.5); L.light("fill", bx, y + 1.25, bz, energy=1.6, reach=6, color="ffb066", fog=.1)
@@ -91,15 +96,17 @@ def boat_camp(L):
     L.node("UpgradeBench", (-1.3, y, -50.4), 170, name="Bench"); L.mark("bench", -1.2, y, -49.2)
     for n, x, z, a, h in (("crate_wood", 5.5, -50.8, 10, 0), ("crate_wood", 4.4, -51.0, 52, 0), ("tin", 5.4, -50.7, 0, .9), ("tin", 5.75, -50.9, 0, .9), ("bottle", 5.2, -51.0, 0, .9), ("jar_specimen", 4.2, -50.9, 0, .9)): L.piece(n, x, y + h, z, a, collide=n == "crate_wood")
     # Twelve bulbs at a time, corner to corner, and the washing
-    for (x0, z0), (x1, z1), h in (((-4.4, -44.0), (-.6, -46.2), 3.1), ((-.6, -46.2), (2.9, -47.8), 3.0), ((2.9, -47.8), (7.6, -46.0), 2.85), ((7.6, -46.0), (6.2, -42.4), 3.0), ((-.6, -46.2), (.2, -50.6), 3.0)):
+    for (x0, z0), (x1, z1), h in (((-4.4, -44.0), (-.6, -46.2), 3.0), ((-.6, -46.2), (2.9, -47.8), 3.0), ((2.9, -47.8), (7.6, -46.0), 2.85), ((7.6, -46.0), (6.2, -42.4), 3.0), ((-.6, -46.2), (.2, -50.6), 3.0)):
         run = math.hypot(x1 - x0, z1 - z0); yaw = -math.degrees(math.atan2(z1 - z0, x1 - x0)); L.piece("string_lights", x0, y + h, z0, yaw, scale=(run / 4.0, 1, 1), collide=False)
         L.light("fill", (x0 + x1) / 2, y + h - .6, (z0 + z1) / 2, energy=1.5, reach=6.5, color="ffc27a", fog=.06, shadow=False)
     L.piece("washing_line", 7.2, y + 2.05, -44.0, 62, collide=False)
     # Word cards on a line, for an echo
     a, b = (-4.9, y + 1.75, -46.4), (-3.5, y + 1.8, -49.8)
-    put(L, props.line(a, b, .16), 0, 0, 0, name="CardLine"); yaw = -math.degrees(math.atan2(b[2] - a[2], b[0] - a[0]))
+    yaw = -math.degrees(math.atan2(b[2] - a[2], b[0] - a[0]))
+    at = [(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - .16 * 4 * t * (1 - t) - .115, a[2] + (b[2] - a[2]) * t) for t in (.08 + i * .14 for i in range(7))]
+    string(L, a, b, .16, [(x, h + .106, z) for x, h, z in at])
     for i, w in enumerate(("hello", "here", "please", "yes", "no", "light", "water")):
-        t = .08 + i * .14; card(L, w, a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - .16 * 4 * t * (1 - t) - .115, a[2] + (b[2] - a[2]) * t, yaw + 180 + (i % 3 - 1) * 5, roll=(i % 2) * 4 - 2)
+        card(L, w, *at[i], yaw + 180 + (i % 3 - 1) * 5, roll=(i % 2) * 4 - 2)
     put(L, props.horn(), -3.1, y, -48.7, 120, name="Horn"); L.piece("tape_recorder", 5.45, y + .9, -51.0, 160, scale=.9, collide=False)
     glow(L, -5.4, 19.2, -48.6, 6, 1.0, "2fa8ff"); glow(L, 1.6, 19.6, -37.6, 5, .9, "2fa8ff")
 
@@ -136,7 +143,7 @@ def choir(L):
     y = 3.4
     put(L, props.horn(), 45.8, y - .02, 2.2, 40, name="Horn"); L.piece("tape_recorder", 44.7, y + .53, 1.0, 280, scale=.9, collide=False); L.piece("bench", 44.7, y + .06, .9, 100); L.piece("mug", 44.8, y + .53, .2, 0, collide=False)
     lantern(L, 44.6, y + .53, 1.7, energy=1.7, reach=6.5)
-    put(L, props.forks(), 58.0, 6.22, -22.1, 40, name="Forks"); L.piece("crate_wood", 60.4, 6.2, -22.0, 30); lantern(L, 60.4, 7.1, -22.0, energy=1.6, reach=6)
+    put(L, props.forks(), 58.0, 6.185, -22.1, 40, name="Forks"); L.piece("crate_wood", 60.4, 6.2, -22.0, 30); lantern(L, 60.4, 7.1, -22.0, energy=1.6, reach=6)
     for x, y, z, w in ((46.9, 5.2, -13.6, -80), (40.2, 8.2, -23.4, 20), (27.0, 6.4, -13.0, 95), (29.9, 9.6, -21.4, -70)): L.set(groves.sample_stop, x, y, z, w, ground=True)
     for x, y, z in ((43.7, 8.6, -14.6), (41.2, 10.6, -22.4), (28.2, 9.8, -13.2), (29.4, 12.0, -21.0)): glow(L, x, y, z, 7.5, 2.6, "6fd0ff", fog=.35)
     L.set(groves.bed, 48.0, 5.0, -10.4, -110, ground=True, color="35ffb0", tall=False); L.set(groves.seam, 26.2, 5.8, -9.8, 90, ground=True)
@@ -147,7 +154,7 @@ def terrace(L):
     y = 17.8
     put(L, props.drum(), -10.4, y + 1.55, -31.2, 200, solid=True, name="Drum", tilt=(0, 14))
     for x, z, s, a in ((-13.6, -32.4, 1.0, 40), (-7.2, -33.0, .8, 200), (-14.8, -29.9, .6, 100)): L.piece("rock_c", x, y - .06, z, a, scale=1.3 * s)
-    lantern(L, -8.4, y, -29.4, energy=2.2, reach=8); paper(L, "rings", -8.72, y + .24, -29.7, 30, .26, .334, pitch=-18); L.piece("crate_wood", -7.4, y - .06, -29.9, 24); L.piece("jar_specimen", -7.5, y + .9, -29.9, 0, collide=False)
+    lantern(L, -8.4, y, -29.4, energy=2.2, reach=8); px, pz = local(-7.4, -29.9, 24, .40, -.452); paper(L, "rings", px, y + .42, pz, 24, .26, .334, roll=3, curl=.004); L.piece("crate_wood", -7.4, y - .06, -29.9, 24); L.piece("jar_specimen", -7.5, y + .84, -29.9, 0, collide=False)
     glow(L, 14.6, 19.8, -31, 8, 1.8, "35ffc0"); glow(L, -16.2, 20, -25.4, 8, 1.8, "2f8fff"); glow(L, 1.2, 19.6, -35.2, 6, 1.6, "ff9a48"); glow(L, 5, 16.0, -26, 9, 1.4, "2fc0d8"); glow(L, 0, 26, -29, 13, 1.4, "2f9fff")
 
 
@@ -168,11 +175,11 @@ def ribs(L):
 def gallery(L):
     y = 33.2
     glow(L, -9, 35.8, 17, 10, 1.7, "2f8fff"); glow(L, 9, 36.6, 15, 10, 1.7, "35d8d0"); glow(L, -3, 32.2, 22, 8, 1.6, "35ffc0"); glow(L, 14.2, 35.0, 24.6, 7, 1.6, "ff9a48")
-    lantern(L, 11.2, y, 26.2, energy=2.2, reach=8); L.piece("chair", 5.6, y, 14.4, 10); L.piece("mug", 6.3, y, 14.6, 0, collide=False); paper(L, "hand", 6.6, y + .012, 14.2, 20, .24, .31, pitch=90)
+    lantern(L, 11.2, y - .245, 26.2, energy=2.2, reach=8); L.piece("chair", 5.6, y, 14.4, 10); L.piece("mug", 6.3, y, 14.6, 0, collide=False); paper(L, "hand", 6.6, y + .012, 14.2, 20, .24, .31, pitch=90)
     # S5: the cards that face the wall
     lantern(L, 1.2, 27.0, 36.8, energy=1.6, reach=6.5)
-    for i, (w, dx) in enumerate((("sleep", -1.0), ("hello", -.6), ("here", -.2), ("please", .2), ("sorry", .6), ("yes", 1.0))): card(L, w, 3 + dx, 28.0 + .05 * (i % 2), 38.15 - .12 * abs(dx), 180 + dx * -14, roll=(i % 3 - 1) * 3)
-    put(L, props.line((1.6, 28.25, 38.0), (4.4, 28.25, 38.0), .05), 0, 0, 0, name="CardLine"); put(L, props.bedroll(), 5.4, 27.02, 34.4, 20, name="Bedroll")
+    for i, (w, dx) in enumerate((("sleep", -1.0), ("hello", -.6), ("here", -.2), ("please", .2), ("sorry", .6), ("yes", 1.0))): card(L, w, 3 + dx, 28.0 + .05 * (i % 2), 38.0, 180 + dx * -14, roll=(i % 3 - 1) * 3)
+    string(L, (-.16, 28.4, 38.0), (5.47, 28.4, 38.0), .18, [(3 + dx, 28.106 + .05 * (i % 2), 38.0) for i, dx in enumerate((-1.0, -.6, -.2, .2, .6, 1.0))]); put(L, props.bedroll(), 5.4, 27.02, 34.4, 20, name="Bedroll")
     glow(L, -4, 27.6, 28.4, 5, 1.3, "35d8d0")
 
 
@@ -184,9 +191,9 @@ def laboratory(L):
     for x, z in ((17.2, 28.0), (23.2, 28.6), (23.2, 32.0), (16.0, 32.6)): put(L, props.pole(2.95), x, y, z, x * 40, name="Pole")
     P = [(17.2, y + 2.85, 28.0), (23.2, y + 2.85, 28.6), (23.2, y + 2.85, 32.0), (16.0, y + 2.85, 32.6)]
     for a, b in ((P[0], P[1]), (P[1], P[2]), (P[2], P[3]), (P[3], P[0]), (P[1], (27.6, y + 2.7, 26.6))): groves.festoon(L, a, b)
-    for x, z, top, up in ((18.6, 31.2, 39.4, 2.5), (21.4, 29.2, 40.4, 2.7), (22.4, 31.0, 39.4, 2.4), (25.0, 27.2, 39.8, 2.6), (16.4, 27.0, 39.2, 2.4), (20.0, 25.2, 39.6, 2.8)): groves.hanging(L, x, top, z, y + up)
+    for x, z, top, up in ((18.6, 31.2, 39.33, 2.5), (21.4, 29.2, 40.21, 2.7), (22.4, 31.0, 39.22, 2.4), (25.0, 27.2, 39.5, 2.6), (16.4, 27.0, 39.12, 2.4), (20.0, 25.2, 39.61, 2.8)): groves.hanging(L, x, top, z, y + up)
     L.piece("jars_shelf", 21.6, y + 1.6, 34.2, 0, collide=False); L.piece("jars_shelf", 19.3, y + 1.75, 33.95, 0, collide=False); glow(L, 20.6, y + 1.7, 33.7, 2.6, .5, "35d8ff")
-    for w, x, h, z, a in (("hand", 18.4, 1.3, 27.74, 0), ("pale", 19.7, 1.62, 27.74, 0)): paper(L, w, x, y + h, z, a, .26, .34, roll=3)
+    for w, x, h, z, a in (("hand", 18.17, 1.3, 27.815, 0), ("pale", 19.86, 1.62, 27.82, 0)): paper(L, w, x, y + h, z, a, .26, .34, roll=3, curl=.006)
     groves.bunting(L, (14.4, 36.1, 27.4), (23.6, 36.5, 33.6), ("hand", "rings", "breath", "pale", "chart", "hand", "rings")); groves.bunting(L, (20.6, 36.6, 22.6), (28.4, 36.2, 28.8), ("pale", "breath", "rings", "hand", "chart"))
     for x, z, h, w in ((14.4, 27.4, 0, 70), (28.4, 28.8, 0, 100)): put(L, props.pole(2.8), x, y, z, w, name="Pole")
     L.set(groves.library, 14.9, y, 30.0, 95); L.piece("tarp_hanging", 24.9, y + 2.1, 26.2, 75, collide=False)
@@ -196,19 +203,22 @@ def laboratory(L):
     # Her chart of drift, on its frame, and round it the drawings
     bx, bz, ba = 19.6, 22.9, 188
     put(L, props.board(2.1, 1.45), bx, y, bz, ba, solid=True, name="Board")
-    px, pz = local(bx, bz, ba, .0, -.05); L.piece("drift_chart", px, y + 2.04, pz, ba, collide=False)
-    lantern(L, 21.3, y + .02, 23.7, energy=2.4, reach=8, shadow=False)
+    px, pz = local(bx, bz, ba, .0, -.024); L.piece("drift_chart", px, y + 1.92, pz, ba, collide=False)
+    lantern(L, 21.3, y - .13, 23.7, energy=2.4, reach=8, shadow=False)
     bx, bz, ba = 25.5, 23.2, 164
     put(L, props.board(1.7, 1.2), bx, y, bz, ba, solid=True, name="Board")
-    for w, ax, ay, ww, hh, r in (("hand", -.55, 1.45, .42, .54, 2), ("pale", 0, 1.38, .42, .54, -2), ("rings", .55, 1.44, .42, .54, 3)): px, pz = local(bx, bz, ba, ax, -.035); paper(L, w, px, y + ay, pz, ba, ww, hh, roll=r)
+    for w, ax, ay, ww, hh, r in (("hand", -.55, 1.45, .42, .54, 2), ("pale", 0, 1.38, .42, .54, -2), ("rings", .55, 1.44, .42, .54, 3)): px, pz = local(bx, bz, ba, ax, -.015); paper(L, w, px, y + ay, pz, ba, ww, hh, roll=r)
     # What came back at the two listening posts, for whoever walked past them, and three of her words on a string above
     cx, cz = local(bx, bz, ba, .30, -.62); L.piece("crate_wood", cx, y - .08, cz, ba + 4); top = y + .82
     tx, tz = local(bx, bz, ba, .30, -.60); L.piece("tape_recorder", tx, top, tz, ba, scale=.9, collide=False)
     for w, dx, where in (("hello", .62, "Station Nine"), ("here", -.04, "the Workings")):
         qx, qz = local(bx, bz, ba, dx, -.34); paper(L, "copy_" + w, qx, top + .1, qz, ba, .30, .20, pitch=-14)
         L.node("CisternCopy", (qx, top + .12, qz), ba, name="Copy" + w.capitalize(), word=w, verb="Play the reel from " + where, extra_reach=.4)
-    a, b = (*local(bx, bz, ba, .95, -.02), ), (*local(bx, bz, ba, -.95, -.02), ); put(L, props.line((a[0], y + 2.33, a[1]), (b[0], y + 2.33, b[1]), .04), 0, 0, 0, name="CardLine")
-    for w, dx, r in (("please", .55, 2), ("hello", 0, -2), ("here", -.55, 3)): qx, qz = local(bx, bz, ba, dx, -.03); card(L, w, qx, y + 2.18, qz, ba, roll=r)
+    a, b = (*local(bx, bz, ba, .95, -.02), ), (*local(bx, bz, ba, -.95, -.02), ); words = [(*local(bx, bz, ba, dx, -.02), dx) for dx in (.55, 0, -.55)]
+    string(L, (a[0], y + 2.33, a[1]), (b[0], y + 2.33, b[1]), .04, [(qx, y + 2.286, qz) for qx, qz, _ in words])
+    for s in (-1, 1):       # sticks on the posts of the board, for the string
+        (x0, z0), (x1, z1) = local(bx, bz, ba, s * .8, .01), local(bx, bz, ba, s * .952, -.02); m = Mesh(); m.rod("wood", (x0, y + 1.7, z0), (x1, y + 2.36, z1), .011, 7); put(L, m, 0, 0, 0, name="Stick")
+    for w, dx, r in (("please", .55, 2), ("hello", 0, -2), ("here", -.55, 3)): qx, qz = local(bx, bz, ba, dx, -.02); card(L, w, qx, y + 2.18, qz, ba, roll=r)
     # Her bed
     L.piece("vance_cot", 26.9, y, 25.6, 62); L.piece("vance_rug", 25.4, y + .03, 26.8, 150, collide=False); L.piece("crate_wood", 28.0, y - .1, 27.0, 15); lantern(L, 28.0, y + .8, 27.0, energy=1.8, reach=7, shadow=False); L.piece("photo_frame", 27.8, y + .8, 27.15, 110, collide=False); L.piece("boots", 25.6, y, 25.4, 120, collide=False)
     # Things she grew, and what she looked at them with
@@ -217,7 +227,7 @@ def laboratory(L):
     for i, (n, x, z) in enumerate((("jar_glow", 20.55, 33.42), ("jar_specimen", 20.7, 33.55), ("jar_glow", 21.2, 33.56), ("jar_specimen", 21.75, 33.55))): L.piece(n, x, y + .77, z, i * 60, collide=False)
     glow(L, 20.9, y + 1.1, 33.4, 2.6, .6, "35d8ff")
     L.piece("fork_box", 22.62, y + .77, 33.45, 200, collide=False)
-    lantern(L, 22.95, y + .78, 33.2, energy=1.9, reach=7, shadow=False); lantern(L, 21.0, 36.2, 28.2, energy=2.2, reach=11, cord=1.6)
+    lantern(L, 22.7, y + .77, 33.08, energy=1.9, reach=7, shadow=False); lantern(L, 21.0, 36.2, 28.2, energy=2.2, reach=11, cord=3.51)
     L.piece("shelf", 27.6, y, 28.2, 98); put(L, props.board(1.1, .75), 24.1, y, 33.5, 48, solid=True, name="Board"); px, pz = local(24.1, 33.5, 48, 0, -.03); L.piece("pressed_plants", px, y + 1.42, pz, 48, collide=False)
     L.set(groves.listening, 23.7, y, 31.9, -90)
     # Boards in from the gallery, and what a year of living in one room adds to it
@@ -254,7 +264,7 @@ def passage(L):
     L.light("blood", 9.5, 26.8, 81.5, reach=15, energy=6.0, color="ff8a50")
     # The furthest she came: a crate, a lamp, somewhere to sit and look at it
     L.piece("crate_wood", 3.4, 23.2, 85.2, 25); lantern(L, 3.4, 24.1, 85.2, energy=4.2, reach=13, shadow=True); L.piece("chair", 4.7, 23.2, 85.9, 175); L.piece("mug", 3.1, 24.1, 85.0, 0, collide=False)
-    lantern(L, -21.6, 25.42, 88.6, lit=False); L.effect("fog", 0, 23.4, 108, size=(66, 1.2, 26), amount=.3); L.effect("spores", 0, 30, 98, size=(50, 12, 24), amount=1.0)
+    lantern(L, -21.6, 25.27, 88.6, lit=False); L.effect("fog", 0, 23.4, 108, size=(66, 1.2, 26), amount=.3); L.effect("spores", 0, 30, 98, size=(50, 12, 24), amount=1.0)
     # Loose caps adrift on the black water, so that it reads as water, and as far across
     for i, (x, z, r) in enumerate(((-22, 99.5, 1.5), (-17.5, 103, .9), (-12.5, 100.5, .55), (-26, 106, 1.1), (-8, 106.5, .7), (13, 102, 1.2), (18.5, 105.5, .8), (23, 100.5, 1.5), (9, 108, .5), (27, 107, 1.0), (15.5, 110, .6), (-15, 111, .6))):
         L.node("CisternRaft", (x, 22.7, z), name=f"Pad{i}", radius=r, tint=(i * .37) % 1, tidal=False)

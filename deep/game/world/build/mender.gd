@@ -7,9 +7,14 @@ extends Node
 # What it cannot mend it prints; that is for the layout. Run it again after a build until it finds nothing new.
 
 const NEAR := 0.6
+## A thing to be picked up goes down further than that: it may hang where it was thought there was a ledge.
+const REACH := 1.25
 const FAR := 4.5
 ## Not to be stood or hung on: they are small, thin or somebody takes them away.
 const SOFT: Array[String] = ["papers", "mug", "tin", "bottle", "book", "boots", "helmet", "plate", "pebbles", "fungus", "growth", "kelp", "shell_cluster", "roots", "string_lights", "washing_line", "tarp_hanging", "shroud"]
+
+## What grows or lies about. With no ground under it, it goes; nothing is built under it and nothing holds it.
+const LOOSE: Array[String] = ["papers", "pebbles", "fungus", "frond", "shell_cluster", "amber", "debris", "rock_", "stalagmite"]
 
 var scan: Afloat
 var id: String
@@ -62,7 +67,9 @@ func _mend(it: Afloat.Item, f: Dictionary) -> String:
 			return ""
 		return _finish_duct(it, f.end) if it.name.begins_with("duct") else _finish(it, f.end)
 	if node is Pickup or node is LogEntry:
-		return _set_down_node(it) if node.get_parent().name == "Play" else ""
+		return _set_down_node(it, f.gap) if node.get_parent().name == "Play" else ""
+	if node.get_parent() is GrapplePoint:
+		return _hang_hook(it, node.get_parent())
 	if node is LightFixture:
 		if not node.get_parent().name == "Lights":
 			return ""
@@ -75,6 +82,8 @@ func _mend(it: Afloat.Item, f: Dictionary) -> String:
 			return _set_down(it, "scatter:" + it.name, at)
 		if it.rule == &"stand":
 			return _set_down(it, it.name, at)
+		if LOOSE.any(func(s: String) -> bool: return it.name.begins_with(s)) and not it.name.begins_with("fungus_shelf"):
+			return _set_down(it, it.name, at)
 		if it.rule == &"line":
 			return _tie(it)
 		if it.long:
@@ -83,7 +92,7 @@ func _mend(it: Afloat.Item, f: Dictionary) -> String:
 			return _shore(it)
 		return _push_back(it, at)
 	if node is MeshInstance3D and node.get_parent().name == "Geo":
-		if String(node.name).begins_with("Cable"):
+		if it.rule == &"line":
 			return _tie(it)
 		if String(node.name).begins_with("Pipe"):
 			return _brace(it) if it.box.size.length() > 1.2 else "rides"
@@ -117,6 +126,7 @@ func _feet(it: Afloat.Item) -> Array:
 	var low := it.box.position.y + clampf(it.box.size.y * 0.12, 0.012, 0.12)
 	var feet: Array = []
 	var spots := {}
+	var down := REACH if it.node is Pickup or it.node is LogEntry else NEAR
 	for part: Array in it.parts:
 		for p in (part[0] as Afloat.Geom).points:
 			var w: Vector3 = part[1] * p
@@ -126,7 +136,7 @@ func _feet(it: Afloat.Item) -> Array:
 			if not spots.has(key) or spots[key].y > w.y:
 				spots[key] = w
 	for w: Vector3 in spots.values():
-		var hit := _surface(it, w + Vector3.UP * minf(0.35, maxf(it.box.size.y * 0.7, 0.12)), w + Vector3.DOWN * NEAR)
+		var hit := _surface(it, w + Vector3.UP * minf(0.35, maxf(it.box.size.y * 0.7, 0.12)), w + Vector3.DOWN * down)
 		if hit:
 			feet.append([w.y - hit.position.y, hit.position, hit.other.name.begins_with("Rock/")])
 	return [feet, spots.size()]
@@ -190,7 +200,25 @@ func _slide(it: Afloat.Item) -> Vector3:
 				return by
 	return Vector3.ZERO
 
+## What it lies on is itself not standing yet: that first, and this in the next round.
+func _waits(it: Afloat.Item) -> bool:
+	for k in 5:
+		var out := Vector3(sin(TAU * k / 4.0), 0, cos(TAU * k / 4.0)) * (0.0 if k == 4 else 0.3)
+		var low := Vector3(it.middle.x, it.box.position.y, it.middle.z) + out * it.box.size
+		scan._ray.from = low + Vector3.UP * 0.05
+		scan._ray.to = low + Vector3.DOWN * NEAR
+		scan._ray.exclude = [it.body]
+		var hit := scan.cast()
+		if hit:
+			var under := scan.items[scan._by_body[hit.rid]]
+			if not under.held and under.box.size.length() > 0.5 and under.box.size.length() > it.box.size.length():
+				return true
+	return false
+
 func _set_down(it: Afloat.Item, what: String, at: Vector3) -> String:
+	if _waits(it):
+		return "waits"
+	var loose := LOOSE.any(func(s: String) -> bool: return it.name.begins_with(s))
 	if it.why == "tips" and it.box.size.length() < 1.5:
 		var by := _slide(it)
 		if by:
@@ -198,9 +226,9 @@ func _set_down(it: Afloat.Item, what: String, at: Vector3) -> String:
 			return "moved on to it"
 	var rest := _rest(it)
 	if not rest or absf(rest[0]) > (0.15 if it.box.size.y > 1.5 else NEAR) or it.why == "tips" and it.box.size.y > 1.5:
-		if it.box.size.length() > 1.5:
+		if it.box.size.length() > 1.5 and not loose:
 			return _shore(it)
-		if what.begins_with("scatter:"):
+		if loose or what.begins_with("scatter:"):
 			_note(what, at, null, Basis.IDENTITY)
 			return "taken out"
 		return ""
@@ -256,15 +284,18 @@ func _note(what: String, at: Vector3, by: Variant, lean: Basis) -> void:
 		var now := lean * before
 		entry.tilt = [_a(now.x, 0.0001), _a(now.y, 0.0001), _a(now.z, 0.0001)]
 
-func _set_down_node(it: Afloat.Item) -> String:
+func _set_down_node(it: Afloat.Item, gap: float) -> String:
 	var node := it.node
+	if _waits(it):
+		return "waits"
 	if it.why == "tips":
 		var by := _slide(it)
 		if by:
 			old.nodes[String(node.name)] = {at = _a(node.position + by), turn = _a(node.rotation * 180.0 / PI, 0.01)}
 			return "moved on to it"
 	var rest := _rest(it)
-	if not rest or absf(rest[0]) > NEAR:
+	# Much further than to what is under its middle: it lies half over an edge, and that is for the layout
+	if not rest or absf(rest[0]) > REACH or gap < NEAR and rest[0] > gap + 0.3:
 		return ""
 	var lean: Basis = rest[1]
 	var at: Vector3 = rest[2] + lean * (node.position - rest[2]) + Vector3.DOWN * rest[0]
@@ -422,6 +453,26 @@ func _hang_lamp(it: Afloat.Item) -> String:
 		return "put on an arm"
 	return ""
 
+## A ring for the grapple: on a bracket if a wall is near, or else on a long wire from whatever is over it.
+func _hang_hook(it: Afloat.Item, hook: Node3D) -> String:
+	var a := hook.global_position
+	var up := _surface(it, a, a + Vector3.UP * 60.0)
+	var side := _nearest(it, a, 3.0, 0.0)
+	if side and (not up or a.distance_to(side.position) * 2.0 < a.distance_to(up.position)):
+		# From its rim, whichever way it faces
+		var to := a.direction_to(side.position)
+		var rim := to - to.project(hook.global_basis.z.normalized())
+		var from := a + (rim.normalized() if rim.length() > 0.4 else Vector3.UP) * 0.165
+		var there := _surface(it, from, from + to * 4.0)
+		if there:
+			_hold("arm", from, there.position, there.normal, 0.024)
+			return "put on an arm"
+	if up:
+		_hold("rod", a + Vector3.UP * 0.165, up.position, up.normal, 0.022)
+		old.holds[-1].mat = "rope"
+		return "hung"
+	return ""
+
 ## The nearest thing to be fixed to, to the side or above. down: how much worse the floor is, 0 for not at all to be used.
 func _nearest(it: Afloat.Item, a: Vector3, far: float, down := 1.8, not_along := Vector3.ZERO) -> Dictionary:
 	var best := {}
@@ -445,7 +496,7 @@ func _nearest(it: Afloat.Item, a: Vector3, far: float, down := 1.8, not_along :=
 
 func _tie(it: Afloat.Item) -> String:
 	var strung := it.node is MultiMeshInstance3D
-	var r := 0.008 if strung else 0.022
+	var r := 0.008 if strung else 0.022 if String(it.node.name).begins_with("Cable") else 0.006
 	var done := 0
 	var ends := Afloat.ends_of(it)
 	for e in 2:
@@ -457,6 +508,8 @@ func _tie(it: Afloat.Item) -> String:
 		if not free:
 			continue
 		var hit := _nearest(it, end, 2.6, 2.2)
+		if not hit and r < 0.02:        # a string: up to the roof, then
+			hit = _surface(it, end, end + Vector3.UP * 15.0)
 		if not hit:
 			return ""
 		_hold("tie", end, hit.position, hit.normal, r)

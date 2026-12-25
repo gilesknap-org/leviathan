@@ -21,7 +21,7 @@ const TOUCH := 0.02
 const SHELL: Array[String] = ["wall", "floor", "ceil", "corner", "corridor", "flight"]
 ## Kit pieces that are fixed to something: one honest contact anywhere will do. The rest have to stand.
 const FIXED: Array[String] = ["door", "ladder", "vent_grille", "lamp_caged", "lamp_tube", "lamp_emergency", "corridor_tube", "speaker", "clock", "sink", "breaker", "medicine",
-	"sign_", "poster_", "notice", "fan_", "switchboard", "pipe_", "tarp_hanging", "growth", "stalactite", "fungus_shelf", "pillar", "roots", "beam", "pale_", "rib_", "jetty", "station_block",
+	"sign_", "poster_", "notice", "fan_", "switchboard", "pipe_", "tarp_hanging", "growth", "stalactite", "fungus_shelf", "pillar", "roots", "set_roots", "thread_", "beam", "pale_", "rib_", "jetty", "station_block",
 	"radio_mast", "lift_", "pit_cage", "drift_chart", "pressed_plants", "jars_shelf", "stall_door", "amber", "pebbles", "duct", "window", "kelp", "strut", "pump_shaft"]
 ## Kit pieces that go from one place to another and need holding at both ends.
 const LONG: Array[String] = ["duct", "pipe_straight", "pipe_long", "catwalk", "bridge", "rope_ladder", "beam", "jetty_deck"]
@@ -79,6 +79,8 @@ var _geoms := {}
 var _split := {}
 var _models := {}
 var _lines := RegEx.create_from_string(LINES)
+## A kit mesh that was saved with the level has no file to be named by; its node is Kit_string_lights_47.
+var _node_piece := RegEx.create_from_string("^(?:Kit|Scatter)_(.+)_[0-9]+$")
 ## The rock alone, seen from the outside only: what is behind it is out of sight.
 var _front: RID
 var _front_bodies: Array[RID] = []
@@ -241,7 +243,7 @@ func _collect_multi(node: MultiMeshInstance3D) -> void:
 	if not mm or not mm.mesh or not _solid_look(node, mm.mesh):
 		return
 	var from_kit := mm.mesh.resource_path.get_file().get_basename()
-	var piece := from_kit if from_kit else String(node.name)
+	var piece := from_kit if from_kit else _node_piece.sub(node.name, "$1")
 	var n := mm.visible_instance_count if mm.visible_instance_count >= 0 else mm.instance_count
 	# Grass and the like: too many to look at each, and nobody would see one. A sample tells whether the lot sits right.
 	var stride := maxi(1, n / 1500)
@@ -663,7 +665,8 @@ func _spans(it: Item, at: PackedVector3Array) -> bool:
 		it.why = "end"
 		return false
 	var thick := thickness(g, xf, length)
-	var limit := carries(thick)
+	# A pole that stands, or hangs, straight carries itself twice as far as one that lies
+	var limit := carries(thick) * (2.0 if size.y > length * 0.97 else 1.0)
 	var far := _reach(_points(g, xf), at)
 	if far.dist > limit:
 		# What has gone into the rock needs no holding
@@ -796,7 +799,7 @@ func _is_afloat(it: Item) -> bool:
 ## Something to be seen of which next to nothing shows.
 func _sunk(i: int) -> void:
 	var it := items[i]
-	if it.small or it.rule != &"stand" or not it.held or it.touching.is_empty():
+	if it.small or it.rule != &"stand" or not it.held or it.touching.is_empty() or _is_afloat(it):
 		return
 	var over := 0
 	var all := 0
