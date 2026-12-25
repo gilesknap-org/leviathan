@@ -21,7 +21,8 @@ func _ready() -> void:
 	use.position.z = 0.15
 	use.used.connect(func(p: Player) -> void: ask(&"throw", Pair.slot_of(p)))
 	add_child(use)
-	Build.part(self, Build.block(Vector3(0.3, 0.5, 0.12), 0.02), Build.paint("3d4448", 0.7, 0.5))
+	Build.part(self, Build.block(Vector3(0.3, 0.5, 0.16), 0.02), Build.paint("3d4448", 0.7, 0.5), Vector3(0, 0, -0.02))
+	Build.part(self, Build.block(Vector3(0.03, 0.1, 0.03)), Build.paint("3d4448", 0.7, 0.5), Vector3(0, 0.27, 0.04))
 	_arm = Build.joint(self, "Arm", Vector3(0, 0, 0.08), Vector3(50, 0, 0))
 	Build.part(_arm, Build.tube(0.02, 0.02, 0.34), Build.paint("8f9599", 1.0, 0.3), Vector3(0, 0.15, 0))
 	Build.part(_arm, Build.ball(Vector3.ONE * 0.09, 10), Build.paint("a03224", 0.0, 0.5), Vector3(0, 0.32, 0))
