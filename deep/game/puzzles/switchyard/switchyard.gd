@@ -389,7 +389,7 @@ func _track(m: Mold) -> void:
 		b.block("steel_dark", Vector3(0.07, 0.04, 1.5), p + Vector3(side * 0.25, 0.1, 0), 0.008)
 		b.build(blade, "Mesh")
 		# An arrow on a post says which way they lie, large enough to read from the frame.
-		m.tube("steel_dark", [p + Vector3(0, 0, -2.0), p + Vector3(0, 2.25, -2.0)], 0.045, 10)
+		m.tube("steel_dark", [p + Vector3(0, 0, -2.0), p + Vector3(0, 2.3, -2.0)], 0.045, 10)
 		var arrow := Node3D.new()
 		arrow.name = id + "Arrow"
 		arrow.position = p + Vector3(0, 2.3, -2.0)
@@ -414,12 +414,15 @@ func _frame() -> void:
 		m.block("wood_dark", Vector3(0.08, 0.5, 2.3), Vector3(s * 3.06, 0.25, -3.35), 0.012)
 	for i in 2:
 		m.block("wood", Vector3(2.4, 0.08, 0.36), Vector3(0, 0.2 * (i + 1) - 0.04, -1.5 - 0.35 * i), 0.012, true, &"wood")
+		for s: float in [-0.9, 0.9]:
+			m.block("wood_dark", Vector3(0.1, 0.2 * i + 0.13, 0.3), Vector3(s, 0.1 * i + 0.065, -1.5 - 0.35 * i), 0.01)
 	# The frame and its rail.
 	m.block("steel_dark", Vector3(3.9, 0.62, 0.34), Vector3(0, FRAME.y + 0.31, -4.18), 0.03, true)
 	m.block("brass", Vector3(3.96, 0.03, 0.4), Vector3(0, FRAME.y + 0.635, -4.18), 0.008)
 	for s: float in [-1.0, 1.0]:
 		for x: float in [2.1, 3.02]:
 			m.tube("steel_dark", [Vector3(s * x, FRAME.y, -4.35), Vector3(s * x, FRAME.y + 1.0, -4.35)], 0.022, 8)
+		m.tube("steel_dark", [Vector3(s * 3.02, FRAME.y, -2.32), Vector3(s * 3.02, FRAME.y + 1.0, -2.32)], 0.022, 8)
 		m.tube("brass", [Vector3(s * 2.0, FRAME.y + 1.0, -4.35), Vector3(s * 3.05, FRAME.y + 1.0, -4.35), Vector3(s * 3.05, FRAME.y + 1.0, -2.3)], 0.024, 10)
 		m.solid_box(Vector3(1.1, 1.1, 0.06), Vector3(s * 2.55, FRAME.y + 0.55, -4.35))
 	m.build(self, "Frame")
@@ -591,13 +594,14 @@ func _weighbridge() -> void:
 	m.block("steel_dark", Vector3(0.3, 0.22, 3.0), g + Vector3(0.12, 5.6, 0), 0.02)
 	m.build(self, "Weighbridge")
 	_dial = PressureDial.new()
+	_dial.name = "Dial"
 	_dial.radius = 0.62
 	_dial.wanted = 6.0
 	_dial.title = "TONS"
 	_dial.position = p + Vector3(-0.2, 2.75, -2.05)
 	_dial.rotation_degrees.y = 14
 	add_child(_dial)
-	_plate("WEIGHBRIDGE", p + Vector3(-0.2, 1.88, -1.97), 0.1)
+	_plate("WEIGHBRIDGE", p + Vector3(-0.2, 1.88, -2.005), 0.1)
 	_gate = Node3D.new()
 	_gate.name = "Gate"
 	_gate.position = g
@@ -639,11 +643,11 @@ func _things() -> void:
 	Shell.prop(self, "barrel_teal", Vector3(0.9, 0, -15.4), 0.0, true)
 	Shell.prop(self, "barrel_teal", Vector3(0.2, 0, -15.5), 70.0, true)
 	Shell.prop(self, "gas_bottles", Vector3(-6.6, 0, -15.4), 10.0, true)
-	Shell.prop(self, "hose_reel_wall", Vector3(-1.0, 1.7, -15.97), 0.0)
-	Shell.prop(self, "sign_days", Vector3(0.6, 3.1, -15.97), 0.0)
-	Shell.prop(self, "poster_tidy_shaft", Vector3(-7.4, 2.7, -15.97), 0.0)
+	Shell.prop(self, "hose_reel_wall", Vector3(-1.0, 1.7, -15.985), 0.0)
+	Shell.prop(self, "sign_days", Vector3(0.6, 3.1, -15.985), 0.0)
+	Shell.prop(self, "poster_tidy_shaft", Vector3(-7.4, 2.7, -15.985), 0.0)
 	for x: float in [-5.0, 2.0, 8.0]:
-		Shell.prop(self, "lamp_cage", Vector3(x, 3.6, -15.97), 0.0)
+		Shell.prop(self, "lamp_cage", Vector3(x, 3.6, -15.985), 0.0)
 		Shell.light(self, Vector3(x, 3.4, -15.3), Color("ffb868"), 1.6, 5.5)
 	for i in 3:
 		Shell.strung(self, "string_lights", Vector3(-6.0 + i * 4.0, 3.9, -1.0), 0.0, 7.0)
@@ -656,10 +660,13 @@ func _lights() -> void:
 	lamp.reach = 8.0
 	lamp.energy = 3.0
 	add_child(lamp)
+	var rods := Mold.new()
 	for x: float in [-6.6, 0.0, 6.6]:
+		rods.tube("steel_dark", [Vector3(x, 6.34, MIDDLE), Vector3(x, 7.02, MIDDLE)], 0.016, 8)
 		var hang := Shell.light(self, Vector3(x, 6.3, MIDDLE), Color("ffcf90"), 9.0, 12.0, x == 0.0, "spot")
 		hang.angle = 56.0
 		Shell.prop(self, "lamp_caged", Vector3(x, 6.35, MIDDLE))
+	rods.build(self, "LampRods")
 	Shell.light(self, Vector3(0, 4.6, -3.2), Color("ffd6a0"), 3.6, 11.0)
 	for x: float in [-9.0, 9.0]:
 		Shell.light(self, Vector3(x, 3.6, -13.0), Color("ffc890"), 4.2, 12.0)

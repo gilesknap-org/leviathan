@@ -4,8 +4,10 @@ import math
 
 import numpy as np
 
+import holds
 import parts as P
 import sets
+import settle
 from solids import Mesh, smooth_path
 
 at = P.at
@@ -41,14 +43,14 @@ def shift_end(s):
 
 def timbering(s):
     """Props cut and waiting, wedges, a saw bench. 5 x 2.5 m."""
-    m = Mesh(); r = s.rng
+    m = Mesh(); r = s.rng; ground_ = lambda x, z: (settle.ground(s.L, *s.to(x, z)) or s.pos[1]) - s.pos[1]; low = min(ground_(x, 0.35) for x in (-1.6, -0.45, 0.7))
     for row, n in enumerate((6, 5, 4, 2)):
         for k in range(n):
-            y, z = 0.17 + row * 0.27, 0.35 + (k - (n - 1) / 2) * 0.31; j = r.uniform(-0.12, 0.12)
-            m.rod(["wood", "wood_dark", "wood_wet"][r.integers(3)], s.to(-1.9 + j, z, y), s.to(1.0 + j, z, y), 0.14, 9, grime=0.35)
+            y, z = low + 0.13 + row * 0.262, 0.35 + (k - (n - 1) / 2 - (0.5 if row == 3 else 0)) * 0.31; j = r.uniform(-0.12, 0.12)
+            m.rod(["wood", "wood_dark", "wood_wet"][r.integers(3)], s.to(-1.9 + j, z, y), s.to(1.0 + j, z, y), 0.155, 10, grime=0.35)
     for _ in range(9):
         x, z = r.uniform(1.2, 2.8), r.uniform(-1.0, 0.9); a = r.uniform(0, 6.28); L = r.uniform(0.2, 0.5)
-        m.beam("wood", s.to(x, z, 0.06), s.to(x + L * math.cos(a), z + L * math.sin(a), 0.07), (0.1, 0.08), grime=0.2)
+        m.beam("wood", s.to(x, z, ground_(x, z) + 0.03), s.to(x + L * math.cos(a), z + L * math.sin(a), ground_(x + L * math.cos(a), z + L * math.sin(a)) + 0.03), (0.1, 0.08), grime=0.2)
     s.L.mesh(m, solid=False, name="Timbering", far=50)
     c = Mesh(); c.box("steel", (2.9, 1.0, 1.7), s.to(-0.45, 0.35, 0.5), s.yaw, bevel=0.0); s.L.mesh(c, solid=True, name="Solid_Timbering", far=0.01)
     s.on("pallet", 2.2, 0.2, 80, ("toolbox", 0.2, 0.1), ("tin", -0.3, -0.2)); s.piece("crate_wood_small", 1.5, -1.0, 30, loose=1); s.piece("mug", -0.4, -0.85); s.piece("boots", 0.3, -0.9, 170, loose=1)
@@ -59,25 +61,26 @@ def wet_gear(s):
     s.piece("washing_line", 0, 0.1, 0, y=2.0, loose=0, collide=False)
     m = Mesh()
     for x in (-1.5, 1.5):
-        m.beam("wood_wet", s.to(x, 0.1, -0.2), s.to(x, 0.1, 2.1), (0.09, 0.09), grime=0.5)
+        q = s.to(x, 0.1, 0.3); m.beam("wood_wet", (q[0], holds.foot(s.L, *q), q[2]), s.to(x, 0.1, 2.1), (0.13, 0.13), grime=0.5)
     s.L.mesh(m, solid=False, name="LinePosts", far=50)
     s.piece("barrel_teal", -1.9, 0.4); s.piece("bench", 0.1, 0.65, 3); s.piece("boots", -0.7, 0.2, 170); s.piece("boots", 0.0, 0.25, 175, loose=0.6); s.piece("boots", 0.7, 0.2, 190); s.piece("crate_wood_small", 1.9, 0.5, 20); s.piece("bottle", 1.9, 0.5, y=0.45)
 
 
 def exhibit(s):
     """A piece of the First People's Temple, roped off for visitors."""
-    s.piece("rib_broken", 0, 0.2, 200, loose=0); m = Mesh(); pts = [s.to(x, z, 0.0) for x, z in ((-2.0, 0.6), (-1.7, -1.5), (0.2, -2.1), (1.9, -1.3), (2.1, 0.6))]
+    s.piece("rib_broken", 0, 0.2, 200, loose=0); m = Mesh(); pts = [s.to(x, z, 0.0) for x, z in ((-2.0, 0.6), (-1.7, -1.5), (0.2, -2.1), (1.9, -1.3), (2.1, 0.6))]; pts = [(x, y if (g := settle.ground(s.L, x, y, z, 1.4)) is None else g, z) for x, y, z in pts]
     for p in pts:
         m.lathe("brass", [(0.16, 0), (0.15, 0.04), (0.03, 0.07), (0.025, 0.95), (0.06, 1.0), (0, 1.05)], p, None, 14)
+    c = Mesh(); s.L.mesh(m, solid=False, name="ExhibitPosts", far=50); s.L.mesh(c, solid=False, name="ExhibitCords", far=50)
     for a, b in zip(pts, pts[1:]):
-        m.merge(P.cable(np.add(a, (0, 0.93, 0)), np.add(b, (0, 0.93, 0)), 0.22, 0.02, "cable_red"))
-    s.L.mesh(m, solid=False, name="ExhibitRope", far=50); s.light("spot", 0.8, -1.9, 3.0, 20, -52, energy=9, reach=6, angle=38, color="ffd8a0", shadow="off")
+        c.merge(P.cable(np.add(a, (0, 0.93, 0)), np.add(b, (0, 0.93, 0)), 0.22, 0.02, "cable_red"))
+    s.light("spot", 0.8, -1.9, 3.0, 20, -52, energy=9, reach=6, angle=38, color="ffd8a0", shadow="off")
 
 
 def evacuated(s):
     """They were told to bring one bag each and wait here. 4 x 2.5 m."""
-    s.piece("bench", 0, 0.5, 4); s.piece("chair_fallen", 1.5, -0.2, 60, loose=1); s.piece("crate_wood_small", -1.3, 0.3, 20); s.piece("crate_wood_small", -1.0, -0.5, 70, loose=1); s.piece("tarp_covered", -2.4, 0.5, 10)
-    s.piece("boots", 0.5, 0.0, 200, loose=1); s.piece("boots", 1.9, 0.6, 80, loose=1); s.piece("photo_frame", -1.3, 0.3, 170, y=0.45, collide=False); s.piece("book", 0.3, 0.5, 40, y=0.47, collide=False); s.piece("mug", -0.5, 0.5, 0, y=0.47, collide=False)
+    s.piece("bench", 0, 0.5, 4); s.piece("chair_fallen", 1.5, -0.2, 60, loose=1); s.on("crate_wood_small", -1.3, 0.3, 20, ("photo_frame", 0, 0, 150)); s.piece("crate_wood_small", -1.0, -0.5, 70, loose=1); s.piece("tarp_covered", -2.4, 0.5, 10)
+    s.piece("boots", 0.5, 0.0, 200, loose=1); s.piece("boots", 1.9, 0.6, 80, loose=1); s.piece("book", 0.3, 0.5, 40, y=0.47, collide=False); s.piece("mug", -0.5, 0.5, 0, y=0.47, collide=False)
     for x, z in ((-0.4, -0.7), (0.4, -1.0), (1.1, -0.9), (0.0, -1.5)):
         s.piece("papers", x, z, s.rng.uniform(0, 360), loose=1)
     s.piece("helmet", 0.9, 0.5, 40, y=0.47, collide=False); s.piece("bottle", 1.0, 0.1, loose=1); s.piece("plate", -0.2, 0.0, loose=1); s.decal("stain", 0.2, -0.6, (2.2, 1.4))
@@ -167,7 +170,7 @@ def services(L, pts, side=1.5, high=2.1, pipe="paint_red", lamps=0, color="ffc89
             m.merge(P.cable(a + (0, dy, 0), b + (0, dy, 0), 0.10 + 0.05 * (dy > 0.3), 0.018, mat))
     out = [math.copysign(0.55, side) * np.array([-math.cos(math.radians(yaw)), 0, math.sin(math.radians(yaw))]) for _, yaw in rows]
     for a, o in zip(line, out):
-        m.beam("steel_dark", a + (0, 0.36, 0), a - (0, 0.1, 0), (0.05, 0.05), grime=0.4); m.beam("steel_dark", a + (0, 0.34, 0), a + o + (0, 0.44, 0), (0.05, 0.05), grime=0.4)
+        m.beam("steel_dark", a + (0, 0.36, 0), a - (0, 0.1, 0), (0.05, 0.05), grime=0.4); q = holds.reach(L, a + (0, 0.34, 0), [o + (0, 0.44, 0), o, (0, 1, 0)], 4.0); q = a + o + (0, 0.44, 0) if q is None else q; t = max(0.05, 0.055 * np.linalg.norm(q - a) - 0.02); m.beam("steel_dark", a + (0, 0.34, 0), q, (t, t), grime=0.4)
     L.mesh(m, solid=False, name="Services", far=60)
     for k in range(lamps):
         q = line[int((k + 0.5) * len(line) / lamps)]; L.light("caged", *(q - (0, 0.1, 0)), energy=2.6, reach=8, color=color, shadow="off")
@@ -199,7 +202,7 @@ def arrival(L):
     path = [(-24, 12, -15), (-32, 10.4, -8), (-37, 8.0, -2.5), (-38, 6.4, 4)]
     drive(L, path, 5.2, ("mine_set_timber", "mine_set_timber", "mine_set_broken"), first=3.0); services(L, path, 1.55, 2.0)
     drive(L, [(-32.5, 1.9, 12.5), (-28.5, 0.6, 16), (-24, 0, 19)], 5.0, first=3.2, scale=1.15)
-    ground(L, sets.fallen, -39.2, 4.4, 7.6, -100); ground(L, nook, -34.0, 2.4, 14.6, 20); L.piece("rope_ladder", -34.4, 6.6, 12.2, 20, collide=False)
+    ground(L, sets.fallen, -39.2, 4.4, 7.6, -100); ground(L, nook, -34.0, 1.3, 14.6, 20); L.piece("rope_ladder", -34.4, 6.6, 12.2, 20, collide=False)
     L.light("spot", -37.4, 7.4, 9.6, 40, -50, energy=6, reach=9, angle=50, color="a9c8e8", shadow="off")
 
 
@@ -247,7 +250,7 @@ def timber(L):
     ground(L, nook, -44.0, 5.4, 26.1, 0); ground(L, nook, -55.6, 5.4, 26.2, 0); ground(L, nook, -51.1, 5.4, 31.4, 90); ground(L, sets.resting, -38.2, 5.4, 34.0, 90)
     ground(L, timbering, -70.2, 0, 25.0, 180); ground(L, sets.tea_break, -72.0, 0, 34.4, 30); ground(L, sets.half_done, -79.6, 0, 37.6, 90); ground(L, shift_end, -80.2, 0, 42.0, 90); ground(L, tubs, -76.0, 0, 50.0, 0, full=1)
     ground(L, sets.stores, -62.4, 0, 32.0, -90, seed=5); ground(L, welding, -67.4, 0, 30.2, 200); ground(L, sets.fallen, -81.2, 0, 48.4, 60, big="boulder"); ground(L, board, -62.0, 0, 41.4, -90)
-    for a, b in (((-66, 6.6, 33), (-78.4, 6.8, 33)), ((-66, 6.8, 40), (-78.4, 6.6, 42)), ((-66.4, 6.4, 37), (-71, 9.4, 37))):
+    for a, b in (((-66, 6.6, 33), (-78.4, 6.8, 33)), ((-66, 6.8, 40), (-78.4, 6.6, 42)), ((-66.4, 6.45, 37.1), (-71, 9.4, 37))):
         L.cable(a, b, sag=0.8)
     L.piece("washing_line", -78.3, 7.2, 33.6, 90, collide=False); L.piece("tarp_hanging", -66.6, 5.2, 28.6, 90, collide=False); L.piece("tarp_hanging", -73.4, 5.2, 26.2, 0, collide=False)
     out = [(-49, 6.0, 18), (-42, 6.6, 13.5), (-33, 6.6, 11), (-26, 5.9, 6)]; services(L, out, 1.45, 2.0, lamps=1)
@@ -256,14 +259,14 @@ def timber(L):
 def sump(L):
     way = [(17, -1.2, 45), (20, -8.6, 63), (20, -8.8, 69)]
     drive(L, way, 5.0, ("mine_set_steel", "mine_set_timber"), scale=1.25, first=1.5); services(L, way, 1.9, 2.2, "paint_green")
-    ground(L, wet_gear, 15.6, -8.8, 69.4, -70); ground(L, bank, 24.6, -8.9, 71.4, 0); ground(L, sets.garden, 16.6, -8.8, 66.6, 0)
+    ground(L, wet_gear, 15.6, -8.8, 69.4, -70); ground(L, bank, 24.6, -9.6, 71.4, 0); ground(L, sets.garden, 16.6, -8.8, 66.6, 0)
     # Something was laid out along the old culvert before it was a culvert
     run = [(0, -10.2, 77), (-7, -9.8, 66), (-9, -9.6, 52), (-6, -9.6, 36), (-3, -9.6, 24)]
     drive(L, run, 5.5, ("rib_arch_small",), scale=0.97, first=6.4); services(L, run[1:], 1.35, 1.9, "paint_green")
     for x, z in ((-10.2, 50), (-7.8, 43), (-7.4, 34)):
         ground(L, bank, x, -9.6, z, 90, seed=int(z))
     L.piece("rib_curved", 29.6, -10.2, 95.4, 40); L.piece("rib_broken", 41.4, -10.2, 87.2, -80); L.piece("rib_straight", 27.6, -10.2, 90.8, 0, tilt=(12, 8)); L.piece("rib_curved", -17.6, -10.2, 90.0, 120)
-    ground(L, growth, 36.6, -9.6, 98.8, 0); ground(L, growth, -17.8, -9.4, 80.4, 90, big=False); ground(L, sets.fallen, 33.0, -10.2, 99.6, 0, big="boulder"); ground(L, sets.fallen, 2.4, -10.2, 80.4, 0); ground(L, sets.fallen, -2.6, -10.2, 93.8, 60); ground(L, sets.fallen, 34.8, -10.2, 73.4, 0)
+    ground(L, growth, 36.6, -9.6, 98.8, 0); ground(L, growth, -17.8, -10.2, 80.4, 90, big=False); ground(L, sets.fallen, 33.0, -10.2, 99.6, 0, big="boulder"); ground(L, sets.fallen, 2.4, -10.2, 80.4, 0); ground(L, sets.fallen, -2.6, -10.2, 93.8, 60); ground(L, sets.fallen, 34.8, -10.2, 73.4, 0)
     for x, z, yaw in ((6.4, 72.7, 0), (13.6, 101.0, 180), (33.4, 78.0, 90)):
         L.piece("sign_wet_floor", x, -7.9, z, yaw, collide=False)
     # Pump House

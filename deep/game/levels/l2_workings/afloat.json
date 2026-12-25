@@ -1,0 +1,114 @@
+{
+	"mended": true,
+	"whole": [
+		"Play/Puzzle_switchyard/Switchyard/Dial"
+	],
+	"exceptions": [
+		{
+			"name": "Geo/Gantry/",
+			"at": [
+				-3.3,
+				-4,
+				-3.3
+			],
+			"why": "one leg of the head frame, 64 m in one piece: it stands on the lift floor and is tied to the wall every eleven metres, which the scanner takes for a pole held at its foot"
+		},
+		{
+			"name": "Geo/Gantry/",
+			"at": [
+				-3.3,
+				-4,
+				3.3
+			],
+			"why": "one leg of the head frame, 64 m in one piece: it stands on the lift floor and is tied to the wall every eleven metres, which the scanner takes for a pole held at its foot"
+		},
+		{
+			"name": "Geo/Gantry/",
+			"at": [
+				3.3,
+				-4,
+				-3.3
+			],
+			"why": "one leg of the head frame, 64 m in one piece: it stands on the lift floor and is tied to the wall every eleven metres, which the scanner takes for a pole held at its foot"
+		},
+		{
+			"name": "Geo/Gantry/",
+			"at": [
+				3.3,
+				-4,
+				3.3
+			],
+			"why": "one leg of the head frame, 64 m in one piece: it stands on the lift floor and is tied to the wall every eleven metres, which the scanner takes for a pole held at its foot"
+		},
+		{
+			"name": "rubble",
+			"at": [
+				50.1,
+				-0.8,
+				-4.4
+			],
+			"why": "lies at the bottom of a fall of rock: that only a little of it shows is what a heap looks like"
+		},
+		{
+			"name": "rubble",
+			"at": [
+				27.7,
+				-0.2,
+				13.9
+			],
+			"why": "lies at the bottom of a fall of rock: that only a little of it shows is what a heap looks like"
+		},
+		{
+			"name": "rubble",
+			"at": [
+				32.9,
+				-9.1,
+				99.5
+			],
+			"why": "lies at the bottom of a fall of rock: that only a little of it shows is what a heap looks like"
+		},
+		{
+			"name": "rubble",
+			"at": [
+				-2.9,
+				-10.0,
+				93.5
+			],
+			"why": "lies at the bottom of a fall of rock: that only a little of it shows is what a heap looks like"
+		},
+		{
+			"name": "Play/BoardsA1",
+			"why": "boards that close a gallery: their edges are in the rock all round, as they should be"
+		},
+		{
+			"name": "Geo/DeadRopes",
+			"why": "the broken winding ropes: tied to the winch house's floor at the top, and their torn ends hang in the shaft, as they should"
+		},
+		{
+			"name": "lamp_wall",
+			"at": [
+				-6.0,
+				3.2,
+				39.7
+			],
+			"why": "bolted to its arm over the office door"
+		},
+		{
+			"name": "Play/Puzzle_switchyard/Switchyard/LampCage",
+			"why": "lamps screwed flat to the engine shed's wall: their back plates are on it"
+		},
+		{
+			"name": "Play/Puzzle_switchyard/Switchyard/HoseReelWall",
+			"why": "a hose reel screwed flat to the engine shed's wall: its back plate is on it"
+		},
+		{
+			"name": "rope_ladder",
+			"at": [
+				-34.4,
+				4.6,
+				12.2
+			],
+			"why": "made fast to the bridge at the top and let down: its end hangs over the ground, as a rope ladder's does"
+		}
+	]
+}

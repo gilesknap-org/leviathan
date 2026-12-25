@@ -144,7 +144,8 @@ func _friends() -> void:
 		if anselm._ask.enabled:
 			break
 		await get_tree().physics_frame
-	_say(anselm._ask.enabled and anselm._planks[0].position.y < 0.6, "he takes the boards down: " + anselm._ask.prompt(player))
+	await _frames(30)         # the last of them is still falling when he can be spoken to
+	_say(anselm._ask.enabled and anselm._planks.all(func(p: Node3D) -> bool: return p.position.y < 0.6), "he takes the boards down: " + anselm._ask.prompt(player))
 	var before := level.find_children("*", "Pickup", true, false).size()
 	anselm._ask.use(player)
 	await _frames(5)
