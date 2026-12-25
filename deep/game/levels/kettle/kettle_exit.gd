@@ -45,7 +45,7 @@ func _build() -> void:
 		Build.part(self, Build.block(Vector3(0.05, 2.0, 0.09), 0.01), steel, Vector3(s * 0.46, 1.05, 0.02))
 	for y: float in [0.45, 1.05, 1.7]:
 		Build.part(self, Build.block(Vector3(0.98, 0.05, 0.085), 0.01), steel, Vector3(0, y, 0.02))
-	Build.part(self, Build.block(Vector3(0.4, 0.045, 0.05), 0.012), WorldMaterials.find("brass"), Vector3(-0.2, 1.0, -0.06))
+	Build.part(self, Build.block(Vector3(0.4, 0.045, 0.08), 0.012), WorldMaterials.find("brass"), Vector3(-0.2, 1.0, -0.045))
 	var body := StaticBody3D.new()
 	body.collision_layer = Layers.WORLD
 	var shape := CollisionShape3D.new()

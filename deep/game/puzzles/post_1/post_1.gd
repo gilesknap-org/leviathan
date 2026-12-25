@@ -190,7 +190,7 @@ func _horn() -> void:
 	loop.append_array([mouth + Vector3(0.1, 0.02, 1.02), mouth + Vector3(0.22, 0.2, 0.9), mouth + Vector3(0.28, 0.6, 0.62), mouth + Vector3(0.28, 0.76, 0.44)])
 	m.tube("brass", loop, 0.026, 12, true, 4)
 	# Stand
-	m.tube("steel_dark", [Vector3(0, 0.62, -4.62), Vector3(0, 0.98, -4.86)], 0.018, 10)
+	m.tube("steel_dark", [Vector3(0, 0.62, -4.62), Vector3(0, 1.08, -4.9)], 0.018, 10)
 	m.lathe("brass", [Vector2(0.05, 0), Vector2(0.07, 0.01), Vector2(0.07, 0.03), Vector2(0.03, 0.05)], Vector3(0, 0.6, -4.62), 16)
 	for i in 3:
 		var a := TAU * i / 3.0 + 0.5

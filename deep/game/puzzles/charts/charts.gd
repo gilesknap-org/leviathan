@@ -223,7 +223,7 @@ func _things() -> void:
 	m.grime = 0.05
 	for i in 5:
 		var x := -0.6 + i * 0.13
-		m.lathe("paper", [Vector2(0.028, 0), Vector2(0.034, 0), Vector2(0.034, 0.62), Vector2(0.028, 0.62)], Mold.along(Vector3(x, 0.35 + 0.06 * (i % 2), -1.76), Vector3(0.05 * (i - 2), 0, -1)), 16)
+		m.lathe("paper", [Vector2(0.028, 0), Vector2(0.034, 0), Vector2(0.034, 0.62), Vector2(0.028, 0.62)], Mold.along(Vector3(x, 0.35, -1.76), Vector3(0.05 * (i - 2), 0, -1)), 16)
 	m.card("@charts_note", Vector2(0.34, 0.27), _board.transform * Mold.turned(Vector3(-0.62, 0.70, 0.02), 0, 0, 4))
 	m.build(self, "Things")
 	var pencils := Mold.new()
