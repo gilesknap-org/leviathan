@@ -23,6 +23,10 @@ Every third-party asset: name, source URL, licence, where used.
 `flesh`, `noise`, `decals` and `signs` are original (`deep/tools/world/textures.py`). Signs are set in Noto Sans and DejaVu Sans
 (SIL OFL and Bitstream Vera licences), rendered to pictures.
 
+## Setpieces (`deep/game/models/setpieces`)
+
+Boat, island, Eye, heart, bore, creature, rib arches and tissue pieces are original, with no third-party meshes or textures (`deep/tools/setpieces`).
+
 ## Interface
 
 - Lettering: Aileron by Sora Sagano, CC0 1.0, https://dotcolon.net/fonts/aileron (`deep/game/ui/fonts`).
