@@ -214,8 +214,8 @@ func _furnish() -> void:
 		var s := Shell.light(self, Vector3(x, 3.6, -4.6), Color("ffe2bc"), 3.2, 4.5, false, "spot")
 		s.angle = 44.0
 		s.rotation_degrees.x = 32.0
-	Shell.light(self, Vector3(2.9, 2.9, -3.0), Color("ffe2bc"), 1.5, 4.5)
-	Shell.light(self, Vector3(-2.9, 2.9, -3.0), Color("ffe2bc"), 1.5, 4.5)
+	Shell.light(self, Vector3(2.0, 2.8, -2.8), Color("ffe2bc"), 1.5, 4.5)
+	Shell.light(self, Vector3(-2.0, 2.8, -2.8), Color("ffe2bc"), 1.5, 4.5)
 
 func views() -> Array:
 	return [
