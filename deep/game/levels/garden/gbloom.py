@@ -97,16 +97,16 @@ def fan(seed=3, high=1.5):
     return m
 
 
-def fern(seed=4, n=6, high=1.0):
+def fern(seed=4, n=9, high=1.0):
     """Feather stars: arms that rise and roll in at the tip, feathered both sides."""
     g = np.random.default_rng(seed); m = solids.Mesh()
     for i in range(n):
-        a = i / n * 2 * math.pi + g.uniform(-.25, .25); h = high * g.uniform(0.75, 1.1); t = np.linspace(0, 1, 15)
+        a = i / n * 2 * math.pi + g.uniform(-.25, .25); h = high * g.uniform(0.75, 1.1); t = np.linspace(0, 1, 21)
         curl = np.clip((t - 0.62) / 0.38, 0, 1) * 3.9; rad = 0.42 * h * np.sin(np.minimum(t, 0.75) * 1.7) + 0.10 * h * (1 - np.cos(curl)) * -1 + 0.02; y = h * np.sin(np.minimum(t / 0.7, 1.0) * 1.45) + 0.10 * h * np.sin(curl)
         out, side = np.array([math.cos(a), 0, math.sin(a)]), np.array([-math.sin(a), 0, math.cos(a)]); spine = out * rad[:, None] + np.array([0, 1.0, 0]) * y[:, None]
-        w = 0.115 * h * np.sin(np.clip(t * 0.93 + 0.05, 0, 1) * math.pi) ** 0.7 + 0.004; S = np.linspace(-1, 1, 5)[:, None]; comb = 1 - 0.38 * (np.arange(15) % 2)
+        w = 0.080 * h * np.sin(np.clip(t * 0.93 + 0.05, 0, 1) * math.pi) ** 0.7 + 0.004; S = np.linspace(-1, 1, 5)[:, None]; comb = 1 - 0.24 * (np.arange(21) % 2)
         P = spine[None] + side[None, None] * (S * (w * np.where(np.abs(S) > 0.9, comb, 1.0)))[..., None] - np.array([0, 1.0, 0]) * (np.abs(S) * w * 0.35)[..., None]
-        sheet(m, PETAL, P, 0.7 * (np.abs(S) < 0.1), 0.6 * t[None], 0.3 + 0.5 * t[None], 0.35 + 0.8 * np.abs(S) * t[None])
+        sheet(m, PETAL, P, 0.7 * (np.abs(S) < 0.1), 0.6 * t[None], 0.3 + 0.5 * t[None], 0.75 + 0.9 * np.abs(S) * t[None])
     return m
 
 
@@ -155,14 +155,14 @@ def beads(seed=8):
     return m
 
 
-def kelp(seed=9, n=5, high=6.0):
+def kelp(seed=9, n=8, high=5.0):
     """Tall ribbons that stand in the air as if it were water."""
     g = np.random.default_rng(seed); m = solids.Mesh()
     for i in range(n):
         a, r = i * 2.4, 0.35 * math.sqrt(i); h = high * g.uniform(0.6, 1.0); f = g.uniform(0, 6.28); t = np.linspace(0, 1, 18); k = np.array([-math.sin(f), 0, math.cos(f)]); o = np.array([math.cos(f), 0, math.sin(f)])
-        c = np.array([math.cos(a) * r, -0.1, math.sin(a) * r]) + np.array([0, 1.0, 0]) * (h * t)[:, None] + o * (0.28 * np.sin(t * 7 + i) * t + 0.8 * t ** 2)[:, None]; w = 0.17 * np.sin(np.clip(t * 0.9 + 0.08, 0, 1) * math.pi) ** 0.6 * (1 + 0.25 * np.sin(t * 26)) + 0.01
+        c = np.array([math.cos(a) * r, -0.1, math.sin(a) * r]) + np.array([0, 1.0, 0]) * (h * t)[:, None] + o * (0.28 * np.sin(t * 7 + i) * t + 0.8 * t ** 2)[:, None]; w = 0.105 * np.sin(np.clip(t * 0.9 + 0.08, 0, 1) * math.pi) ** 0.6 * (1 + 0.25 * np.sin(t * 26)) + 0.01
         P = np.stack([c - k * w[:, None], c + o * (0.05 * np.sin(t * 20))[:, None], c + k * w[:, None]]); nrm = np.tile(o * 0.8 + (0, 0.6, 0), (54, 1)); i0 = np.array([[q * 18 + j, q * 18 + j + 1, (q + 1) * 18 + j] for q in range(2) for j in range(17)]); i1 = np.array([[q * 18 + j + 1, (q + 1) * 18 + j + 1, (q + 1) * 18 + j] for q in range(2) for j in range(17)])
-        m.add(RIBBON, P.reshape(-1, 3), nrm, np.concatenate([i0, i1]), np.tile(t, 3) * 0.9 + 0.1, g.uniform(), 0.0, 0.8)
+        m.add(RIBBON, P.reshape(-1, 3), nrm, np.concatenate([i0, i1]), np.concatenate([t * 0.85 + 0.15, t * 0.45, t * 0.85 + 0.15]), np.repeat([0.95, 0.1, 0.95], 18) * g.uniform(0.6, 1.0), 0.0, np.repeat([1.2, 0.2, 1.2], 18))
     return m
 
 
@@ -191,7 +191,7 @@ def bush(seed, height, spread, petals=8, rings=3):
     m = solids.Mesh(); flower(m, height=height, spread=spread, seed=seed, petals=petals, rings=rings, seg=(5, 8)); return m
 
 
-ALL = dict(grass=lambda: tuft(), grass_tall=lambda: tuft(17, 20, 1.15, 0.016, glow=0.9), beads=beads, star=star, tubes=tubes, tubes_tall=lambda: tubes(21, 9, 1.8), brain=mound, fan=fan, fan_big=lambda: fan(23, 2.6), fern=fern, fern_big=lambda: fern(24, 8, 1.9), plate=plate, kelp=kelp,
+ALL = dict(grass=lambda: tuft(), grass_tall=lambda: tuft(17, 20, 1.15, 0.016, glow=0.9), beads=beads, star=star, tubes=tubes, tubes_tall=lambda: tubes(21, 9, 1.8), brain=mound, fan=fan, fan_big=lambda: fan(23, 2.6), fern=fern, fern_big=lambda: fern(24, 12, 1.9), plate=plate, kelp=kelp,
     threads=threads, threads_long=lambda: threads(25, 13, 6.5), lanterns=lanterns, lanterns_big=lambda: lanterns(26, 7, 4.6, 0.46), bloom_a=lambda: bush(31, 1.5, 0.95, 7, 3), bloom_b=lambda: bush(32, 2.7, 1.6, 8, 3), bloom_c=lambda: bush(33, 4.6, 2.5, 9, 4))
 
 

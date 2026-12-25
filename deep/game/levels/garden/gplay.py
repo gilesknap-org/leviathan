@@ -7,7 +7,7 @@ from membranes import Walls
 
 PROPS = "res://levels/garden/props/"
 TEXT = dict(
-    picnic="Tully,\n\nTwo cheese, two egg. The flask is tea and it was hot when it left me.\n\nI have let out all the rope I own. If this has reached you, you are a good deal further down than you said you would be.\n\nEat something. Then come home.\n\nOlwen",
+    picnic="Tully,\n\nTwo cheese, two egg. Tea in the flask. It was hot when it left me.\n\nThat's all my rope. You said it was only a little way.\n\nMake Marlow eat something. Then both of you come home.\n\nOlwen",
 )
 
 
@@ -30,7 +30,7 @@ def arrival(L, W):
 
 
 def meadow(L, W):
-    L.zone("Meadow", (-50, -9, -112), (42, 27, -44), "The Grazing", ambience="amb_garden", music="calm", objective="Close the three cuts in the east wall")
+    L.zone("Meadow", (-50, -9, -112), (42, 27, -44), "The Grazing", ambience="amb_garden", music="calm", objective="Heal the three cuts")
     L.checkpoint("Lip", -2, 0.6, -44, 0, size=(8, 4, 4)); L.checkpoint("CutSave", 29, -5.6, -74, -90, size=(5, 4, 24))
     # First pass: a touch closes the first two. The puzzles of light and water take their place
     for name, flag, (x, y, z), verb in (("MendLight", "garden_light", (30.6, -5.6, -60.0), "Touch the cut"), ("MendWater", "garden_water", (31.6, -5.6, -76.0), "Touch the cut")):
@@ -59,8 +59,8 @@ def hollow(L, W):
 def rope(L, W):
     L.zone("Rope", (-22, -6, -256), (8, 48, -224), "Where the Rope Comes Down", ambience="amb_garden", music="silence", set_flag="garden_crossed", objective="")
     p = W.ray((-9, 0, -249), (0, -1, 0), 9)[0]
-    L.log("OlwensNote", p[0] + 0.5, p[1] + 0.06, p[2] + 0.5, "In a basket, on a rope", TEXT["picnic"], reach=False)
-    L.pickup("injector", p[0] - 0.6, p[1] + 0.05, p[2] + 0.4, 1, name="Flask", reach=False)
+    L.log("OlwensNote", p[0] - 0.18, p[1] + 0.305, p[2] + 0.08, "In a basket, on a rope", TEXT["picnic"], yaw=24, reach=False)
+    L.pickup("injector", p[0] + 0.75, p[1] + 0.05, p[2] + 0.45, 1, name="Flask", reach=False)
     L.checkpoint("Picnic", -5, -4, -246, 180, size=(10, 4, 8), restore_health=100)
 
 
@@ -68,7 +68,7 @@ def last(L, W):
     L.zone("Last", (-36, -7, -303), (40, 16, -262), "The Thin Wall", ambience="amb_garden", music="calm", objective="")
     L.zone("Heart", (-5, -7, -324), (9, 4, -303), "", announce=False, ambience="amb_heart", music="silence")
     kids = [dict(type="SpawnPoint", name=n, pos=[x - 2, y + 4.4, z + 288], yaw=yaw, kinds="skitter, host") for n, x, y, z, yaw in (("East", 31, -4.0, -277.6, 110), ("West", -28, -3.8, -300, -110), ("EastLow", 27, -4.5, -279.4, 110))]
-    L.node("EncounterZone", (2, -4.4 + 0.0, -288), name="Defend", size=[24, 6, 20], waves=["skitter*3", "skitter*3, host"], next_when_left=1, min_distance=6.0, objective_on_complete="Go through", flag_on_complete="garden_defended", children=kids)
+    L.node("EncounterZone", (2, -4.4 + 0.0, -288), name="Defend", size=[24, 6, 20], waves=["skitter*3", "skitter*3, host"], next_when_left=1, min_distance=6.0, objective_on_complete="Go through the thin wall", flag_on_complete="garden_defended", children=kids)
     L.checkpoint("BeforeLast", 4, -4.9, -268, 0, size=(6, 4, 4))
     x, y, z = gbody.PAPER
     L.node("StaticBody3D", (x, y, z), name="PaperWall", groups=["nav_ignore"], collision_layer=1, collision_mask=0)
