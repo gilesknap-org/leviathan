@@ -9,6 +9,8 @@ func film(args: PackedStringArray) -> void:
 		var kv := a.split("=", true, 1)
 		opt[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	var id := StringName(opt.id)
+	# moss=1: with the other player's mark filled
+	Staging.stand_in = int(opt.get("moss", "-1"))
 	Settings.volatile = true
 	SaveFile.path = "user://cut_%s.json" % id
 	SaveFile.erase()
