@@ -11,8 +11,10 @@ const PORT := 29470
 const PROTOCOL := 1
 const SEAT := "user://coop_seat.txt"
 const JOIN_TIME := 9.0
-## The first time a level is drawn, a machine can stand still and silent for half a minute.
+## The first time a level is drawn, a machine can stand still and silent for half a minute. This long while the other said it was loading.
 const PATIENCE := Vector2i(45000, 60000)
+## Seconds of silence, while it was playing, after which the other is taken to be gone.
+const SILENCE := 18.0
 
 enum { OFF, HOSTING, JOINING, JOINED }
 
@@ -38,6 +40,8 @@ var _ahead := 0.0
 var _stamp := 0.0
 var _goal := 0.0
 var _ping := 0.0
+var _silent := 0.0
+var _they_load := true
 var _spent := {}
 var _second := 0
 var _rounds: Array[float] = []
@@ -190,10 +194,28 @@ func _process(delta: float) -> void:
 	else:
 		_ahead = move_toward(_ahead, _goal, delta * 0.02)
 	if other:
+		if Game.is_busy():
+			# Both load at the same time. It must be said before the picture stands still.
+			_they_load = true
+			_ping = minf(_ping, 0.2)
 		_ping -= delta
 		if _ping <= 0.0 and state == JOINED:
 			_ping = 0.25 if _rounds.size() < 8 else 1.0
-			_tick.rpc_id(1, Time.get_ticks_usec())
+			_tick.rpc_id(1, Time.get_ticks_usec(), Game.is_busy())
+		# Counted by our own pictures: standing still here says nothing about them
+		_silent += minf(delta, 0.25)
+		if _silent > SILENCE and not _they_load:
+			_count_out()
+
+func _count_out() -> void:
+	var gone := other
+	_on_gone(gone)
+	if state == HOSTING:
+		api().disconnect_peer(gone)
+
+func _spoke(loading: bool) -> void:
+	_silent = 0.0
+	_they_load = loading
 
 # ---- checking who it is ------------------------------------------------
 
@@ -264,6 +286,7 @@ func _on_peer(id: int) -> void:
 		Coop._begin(true)
 	else:
 		return
+	_spoke(true)
 	var line := _peer.get_peer(id)
 	line.set_timeout(0, PATIENCE.x, PATIENCE.y)
 	# Never thin out our packets because the line looks uneven: they are few and small.
@@ -317,12 +340,14 @@ static func plain(value: Variant, depth := 0) -> bool:
 # ---- the shared clock --------------------------------------------------
 
 @rpc("any_peer", "call_remote", "unreliable")
-func _tick(sent: int) -> void:
+func _tick(sent: int, loading: bool) -> void:
 	if heard() and state == HOSTING:
-		_tock.rpc_id(other, sent, clock())
+		_spoke(loading)
+		_tock.rpc_id(other, sent, clock(), Game.is_busy())
 
 @rpc("authority", "call_remote", "unreliable")
-func _tock(sent: int, theirs: float) -> void:
+func _tock(sent: int, theirs: float, loading: bool) -> void:
+	_spoke(loading)
 	var trip := (Time.get_ticks_usec() - sent) / 1000000.0
 	if trip < 0.0 or trip > 5.0 or not is_finite(theirs):
 		return

@@ -3,16 +3,13 @@
 		"res://audio/music/garden_calm.ogg",
 		"res://audio/music/garden_combat.ogg",
 		"res://audio/sfx/amb_garden_1.ogg",
-		"res://audio/sfx/lantern_snail_1.ogg",
-		"res://audio/sfx/lantern_snail_2.ogg",
-		"res://audio/sfx/lantern_snail_3.ogg",
-		"res://audio/sfx/lantern_snail_4.ogg",
 		"res://audio/sfx/low_health_1.ogg",
 		"res://audio/sfx/weapon_switch_1.ogg",
 		"res://audio/sfx/weapon_switch_2.ogg",
 		"res://audio/sfx/weapon_switch_3.ogg",
 		"res://audio/sfx/weapon_switch_4.ogg",
 		"res://core/fx/tex/flash.png",
+		"res://core/shaders/acid_pool.gdshader",
 		"res://core/shaders/screen_fx.gdshader",
 		"res://enemies/host.tscn",
 		"res://enemies/skitter.tscn",
@@ -48,6 +45,8 @@
 		"res://puzzles/core/green.gdshader",
 		"res://puzzles/duet/duet.tscn",
 		"res://ui/fonts/Aileron-Light.otf",
+		"res://ui/fonts/Aileron-Regular.otf",
+		"res://ui/fonts/Aileron-SemiBold.otf",
 		"res://world/kit/frond_glow.res",
 		"res://world/kit/frond_tall.res",
 		"res://world/kit/fungus_tall.res",
@@ -67,7 +66,8 @@
 		"res://world/shaders/mist.gdshader",
 		"res://world/textures/noise/dot.png",
 		"res://world/textures/rock_strata/albedo.webp",
-		"res://world/textures/rock_strata/nrh.webp"
+		"res://world/textures/rock_strata/nrh.webp",
+		"res://core/paints/garden.res"
 	],
 	"heights": [
 		"res://audio/music/heights_calm.ogg",
@@ -91,6 +91,7 @@
 		"res://audio/sfx/weapon_switch_3.ogg",
 		"res://audio/sfx/weapon_switch_4.ogg",
 		"res://core/fx/tex/flash.png",
+		"res://core/shaders/acid_pool.gdshader",
 		"res://core/shaders/screen_fx.gdshader",
 		"res://levels/heights/plan.res",
 		"res://levels/heights/shaders/screen.gdshader",
@@ -116,6 +117,8 @@
 		"res://puzzles/pictures/rail_school.webp",
 		"res://puzzles/railway/railway.tscn",
 		"res://ui/fonts/Aileron-Light.otf",
+		"res://ui/fonts/Aileron-Regular.otf",
+		"res://ui/fonts/Aileron-SemiBold.otf",
 		"res://world/kit/ceil_light_tube.res",
 		"res://world/kit/lamp_caged.res",
 		"res://world/kit/plant_pots.res",
@@ -133,7 +136,8 @@
 		"res://world/materials/paint_cream.tres",
 		"res://world/materials/paint_mint.tres",
 		"res://world/materials/wood_dark.tres",
-		"res://world/shaders/mist.gdshader"
+		"res://world/shaders/mist.gdshader",
+		"res://core/paints/heights.res"
 	],
 	"induction": [
 		"res://audio/sfx/desk_bell_1.ogg",
@@ -148,6 +152,7 @@
 		"res://audio/sfx/weapon_switch_4.ogg",
 		"res://audio/voice/ind_arrivals.ogg",
 		"res://core/fx/tex/flash.png",
+		"res://core/shaders/acid_pool.gdshader",
 		"res://core/shaders/screen_fx.gdshader",
 		"res://levels/heights/materials/brass.tres",
 		"res://levels/heights/materials/butter.tres",
@@ -167,6 +172,8 @@
 		"res://models/gear/fp_spanner.glb",
 		"res://ui/fonts/Aileron-Heavy.otf",
 		"res://ui/fonts/Aileron-Light.otf",
+		"res://ui/fonts/Aileron-Regular.otf",
+		"res://ui/fonts/Aileron-SemiBold.otf",
 		"res://world/kit/bench.res",
 		"res://world/kit/boots.res",
 		"res://world/kit/chair.res",
@@ -206,7 +213,8 @@
 		"res://world/textures/scan_slab/albedo.webp",
 		"res://world/textures/scan_slab/nrh.webp",
 		"res://world/textures/tread/albedo.webp",
-		"res://world/textures/tread/nrh.webp"
+		"res://world/textures/tread/nrh.webp",
+		"res://core/paints/induction.res"
 	],
 	"kettle": [
 		"res://audio/music/kettle_calm.ogg",
@@ -221,6 +229,7 @@
 		"res://audio/sfx/weapon_switch_3.ogg",
 		"res://audio/sfx/weapon_switch_4.ogg",
 		"res://core/fx/tex/flash.png",
+		"res://core/shaders/acid_pool.gdshader",
 		"res://core/shaders/screen_fx.gdshader",
 		"res://levels/kettle/plan.res",
 		"res://models/gear/fp_arms.glb",
@@ -245,11 +254,14 @@
 		"res://puzzles/pictures/charts_note.webp",
 		"res://ui/fonts/Aileron-Heavy.otf",
 		"res://ui/fonts/Aileron-Light.otf",
+		"res://ui/fonts/Aileron-Regular.otf",
+		"res://ui/fonts/Aileron-SemiBold.otf",
 		"res://world/kit/lamp_caged.res",
 		"res://world/kit/lamp_desk.res",
 		"res://world/kit/lamp_emergency.res",
 		"res://world/materials/wood_dark.tres",
-		"res://world/shaders/mist.gdshader"
+		"res://world/shaders/mist.gdshader",
+		"res://core/paints/kettle.res"
 	],
 	"l1_station": [
 		"res://audio/music/station_calm.ogg",
@@ -343,6 +355,7 @@
 		"res://core/fx/tex/dot.png",
 		"res://core/fx/tex/flash.png",
 		"res://core/fx/tex/spark.png",
+		"res://core/shaders/acid_pool.gdshader",
 		"res://core/shaders/screen_fx.gdshader",
 		"res://cutscenes/landing/helm_chart.webp",
 		"res://cutscenes/landing/helm_dials.webp",
@@ -406,6 +419,8 @@
 		"res://puzzles/pictures/urn_order.webp",
 		"res://puzzles/post_1/post_1.tscn",
 		"res://ui/fonts/Aileron-Light.otf",
+		"res://ui/fonts/Aileron-Regular.otf",
+		"res://ui/fonts/Aileron-SemiBold.otf",
 		"res://world/kit/ceil_light_tube.res",
 		"res://world/kit/corridor_tube.res",
 		"res://world/kit/lamp_caged.res",
@@ -417,7 +432,8 @@
 		"res://world/shaders/pilot.gdshader",
 		"res://world/textures/noise/dot.png",
 		"res://world/textures/rock_strata/albedo.webp",
-		"res://world/textures/rock_strata/nrh.webp"
+		"res://world/textures/rock_strata/nrh.webp",
+		"res://core/paints/l1_station.res"
 	],
 	"l2_workings": [
 		"res://audio/music/workings_calm.ogg",
@@ -429,6 +445,7 @@
 		"res://audio/sfx/weapon_switch_3.ogg",
 		"res://audio/sfx/weapon_switch_4.ogg",
 		"res://core/fx/tex/flash.png",
+		"res://core/shaders/acid_pool.gdshader",
 		"res://core/shaders/screen_fx.gdshader",
 		"res://enemies/skitter.tscn",
 		"res://levels/l2_workings/plan.res",
@@ -461,6 +478,8 @@
 		"res://puzzles/post_2/post_2.tscn",
 		"res://puzzles/switchyard/switchyard.tscn",
 		"res://ui/fonts/Aileron-Light.otf",
+		"res://ui/fonts/Aileron-Regular.otf",
+		"res://ui/fonts/Aileron-SemiBold.otf",
 		"res://world/kit/barrel_explosive.res",
 		"res://world/kit/ceil_light_tube.res",
 		"res://world/kit/hose_reel_wall.res",
@@ -477,7 +496,8 @@
 		"res://world/materials/window_dark.tres",
 		"res://world/shaders/mist.gdshader",
 		"res://world/textures/rock_strata/albedo.webp",
-		"res://world/textures/rock_strata/nrh.webp"
+		"res://world/textures/rock_strata/nrh.webp",
+		"res://core/paints/l2_workings.res"
 	],
 	"l3_cisterns": [
 		"res://audio/music/cisterns_calm.ogg",
@@ -501,6 +521,7 @@
 		"res://audio/sfx/weapon_switch_3.ogg",
 		"res://audio/sfx/weapon_switch_4.ogg",
 		"res://core/fx/tex/flash.png",
+		"res://core/shaders/acid_pool.gdshader",
 		"res://core/shaders/screen_fx.gdshader",
 		"res://enemies/skitter.tscn",
 		"res://levels/l3_cisterns/audio/fall.ogg",
@@ -586,6 +607,8 @@
 		"res://puzzles/pictures/word_please.webp",
 		"res://puzzles/pictures/word_thank_you.webp",
 		"res://ui/fonts/Aileron-Light.otf",
+		"res://ui/fonts/Aileron-Regular.otf",
+		"res://ui/fonts/Aileron-SemiBold.otf",
 		"res://world/kit/cabinet.res",
 		"res://world/kit/fork_hero.res",
 		"res://world/kit/lamp_caged.res",
@@ -602,7 +625,8 @@
 		"res://world/shaders/mist.gdshader",
 		"res://world/textures/noise/dot.png",
 		"res://world/textures/rock_strata/albedo.webp",
-		"res://world/textures/rock_strata/nrh.webp"
+		"res://world/textures/rock_strata/nrh.webp",
+		"res://core/paints/l3_cisterns.res"
 	],
 	"l4_fever": [
 		"res://audio/music/fever_calm.ogg",
@@ -616,6 +640,7 @@
 		"res://audio/sfx/weapon_switch_3.ogg",
 		"res://audio/sfx/weapon_switch_4.ogg",
 		"res://core/fx/tex/flash.png",
+		"res://core/shaders/acid_pool.gdshader",
 		"res://core/shaders/screen_fx.gdshader",
 		"res://enemies/foreman.tscn",
 		"res://enemies/host.tscn",
@@ -655,6 +680,8 @@
 		"res://people/biscuit/biscuit.tscn",
 		"res://puzzles/rhythm/rhythm.tscn",
 		"res://ui/fonts/Aileron-Light.otf",
+		"res://ui/fonts/Aileron-Regular.otf",
+		"res://ui/fonts/Aileron-SemiBold.otf",
 		"res://world/kit/barrel_explosive.res",
 		"res://world/kit/ceil_light_tube.res",
 		"res://world/kit/cutter.res",
@@ -675,7 +702,8 @@
 		"res://world/materials/wood_dark.tres",
 		"res://world/shaders/mist.gdshader",
 		"res://world/textures/rock_strata/albedo.webp",
-		"res://world/textures/rock_strata/nrh.webp"
+		"res://world/textures/rock_strata/nrh.webp",
+		"res://core/paints/l4_fever.res"
 	],
 	"l5_engine": [
 		"res://audio/music/engine_calm.ogg",
@@ -689,6 +717,7 @@
 		"res://audio/sfx/weapon_switch_3.ogg",
 		"res://audio/sfx/weapon_switch_4.ogg",
 		"res://core/fx/tex/flash.png",
+		"res://core/shaders/acid_pool.gdshader",
 		"res://core/shaders/screen_fx.gdshader",
 		"res://enemies/skitter.tscn",
 		"res://enemies/spitter.tscn",
@@ -723,6 +752,8 @@
 		"res://models/setpieces/heart.glb",
 		"res://models/setpieces/leviathan.glb",
 		"res://ui/fonts/Aileron-Light.otf",
+		"res://ui/fonts/Aileron-Regular.otf",
+		"res://ui/fonts/Aileron-SemiBold.otf",
 		"res://world/kit/barrel_explosive.res",
 		"res://world/kit/ceil_light_tube.res",
 		"res://world/kit/flashcards.res",
@@ -732,7 +763,8 @@
 		"res://world/kit/vance_rug.res",
 		"res://world/kit/workbench.res",
 		"res://world/materials/water.tres",
-		"res://world/shaders/mist.gdshader"
+		"res://world/shaders/mist.gdshader",
+		"res://core/paints/l5_engine.res"
 	],
 	"topside": [
 		"res://audio/music/topside_calm.ogg",
@@ -753,6 +785,7 @@
 		"res://core/fx/tex/dot.png",
 		"res://core/fx/tex/flash.png",
 		"res://core/fx/tex/smoke_1.png",
+		"res://core/shaders/acid_pool.gdshader",
 		"res://core/shaders/screen_fx.gdshader",
 		"res://enemies/skitter.tscn",
 		"res://enemies/spitter.tscn",
@@ -802,6 +835,8 @@
 		"res://puzzles/pictures/lens_rule.webp",
 		"res://puzzles/ring/ring.tscn",
 		"res://ui/fonts/Aileron-Light.otf",
+		"res://ui/fonts/Aileron-Regular.otf",
+		"res://ui/fonts/Aileron-SemiBold.otf",
 		"res://world/kit/bunk.res",
 		"res://world/kit/lamp_caged.res",
 		"res://world/kit/locker.res",
@@ -810,6 +845,7 @@
 		"res://world/textures/noise/water.webp",
 		"res://world/textures/noise/wisp.png",
 		"res://world/textures/rock_strata/albedo.webp",
-		"res://world/textures/rock_strata/nrh.webp"
+		"res://world/textures/rock_strata/nrh.webp",
+		"res://core/paints/topside.res"
 	]
 }
