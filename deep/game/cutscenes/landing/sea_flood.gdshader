@@ -10,7 +10,7 @@ varying vec2 pane;
 void vertex() { world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; pane = vec2(VERTEX.x + VERTEX.z, VERTEX.y); }
 void fragment() {
 	vec3 p = world - origin; float tau = clock - surge_at;
-	float rag = texture(foam_map, vec2(pane.x / 2.3, pane.y / 5.0 + clock * 0.35)).b - 0.45, up = swell_at(p.xz, clock).x + rag * 0.7 - p.y - 3.5 * smoothstep(1.15, 1.6, tau);   // it falls off the panes sooner than off the sea
+	float rag = texture(foam_map, vec2(pane.x / 2.3, pane.y / 5.0 + clock * 0.35)).b - 0.45, up = swell_at(p.xz, clock).x + rag * 0.7 - p.y - 3.5 * smoothstep(1.05, 1.45, tau);   // it falls off the panes sooner than off the sea
 	if (up < 0.0) discard;
 	// It races aft and down past the glass: threads of small bubbles in dark green water, thick at the top and few below
 	vec2 way = vec2(0.80, -0.60); float along = dot(pane, way), across = dot(pane, vec2(0.60, 0.80));

@@ -37,6 +37,9 @@ void vertex() {
 	world = at + origin;
 	float tau = clock - surge_at;
 	if (surging(tau)) {
+		// Behind the crest she comes up through it, and it falls away from her sides
+		vec3 her = (to_boat * vec4(world, 1.0)).xyz;
+		world.y -= max(her.y - 1.7, 0.0) * smoothstep(1.0, 1.4, tau) * smoothstep(11.0, 3.5, length(her.xz * vec2(1.0, 0.55)));
 		// Its lip is thrown out ahead of it and hangs over its own face
 		vec2 q = surge_place(at.xz, tau); float over = (q.x - 0.2) / 1.7;
 		over = exp(-over * over) * surge_crest(at.xz, q.y, tau) / 7.4 * smoothstep(-1.3, -0.1, tau) * (0.35 + 1.3 * textureLod(foam_map, vec2(q.y / 17.0, tau * 0.05), 3.0).b);
@@ -54,7 +57,8 @@ void fragment() {
 	float side = 9.0;
 	if (abs(b.z) < 9.0 && abs(b.x) < 5.0) {
 		float w = hull_width(b);
-		if (abs(b.x) < w - 0.05 && abs(b.z) < 7.4) discard;
+		// What stands higher than her rail goes over it
+		if (abs(b.x) < w - 0.05 && abs(b.z) < 7.4 && b.y < mix(2.0, 2.9, smoothstep(-3.6, -7.0, b.z))) discard;
 		side = max(abs(b.x) - w, 0.0) + max(-6.0 - b.z, 0.0) + max(b.z - 7.3, 0.0);
 	}
 	vec2 p = at.xz;
@@ -150,7 +154,7 @@ void fragment() {
 		float tongue = 0.8 + (mix(0.0, 3.0, smoothstep(0.32, 0.66, lobes)) + (shreds - 0.42) * 3.6) * grown;
 		float falls = texture(foam_map, vec2(q.y / 4.3, down / 4.9 - tau * 0.75)).r, fine = texture(foam_map, vec2(q.y / 1.5, down / 1.7 - tau * 1.7)).r;
 		float torn = falls * 0.55 + fine * 0.50 + lace * 0.08;
-		float lip = smoothstep(tongue + 1.1, tongue - 0.7, down) * smoothstep(-26.0 * grown - 1.0, -2.0, q.x) * smoothstep(0.12, 0.5, stands);
+		float lip = smoothstep(tongue + 1.1, tongue - 0.7, down) * smoothstep(-2.6 - 2.5 * lobes, -0.9, q.x) * smoothstep(0.12, 0.5, stands);
 		float drawn = texture(foam_map, vec2(q.y / 1.1 + c1.x * 0.02, dot(p, SURGE_WAY) / 17.0)).g;
 		float veins = smoothstep(9.0, 1.0, q.x) * step(0.0, q.x) * stands;
 		// What foam lay on the sea is drawn out thin as the face takes it up: the wall itself is black water
@@ -158,8 +162,14 @@ void fragment() {
 		white = max(white * (1.0 - 0.90 * face), smoothstep(1.0 - lip * 0.92, 1.16 - lip * 0.70, torn) * smoothstep(0.0, 0.2, lip));
 		white = max(white, smoothstep(0.72, 1.0, drawn * 0.85 + lace * 0.22) * face * 0.38);
 		milk = max(milk, max(lip * 0.8, veins * smoothstep(5.0, 0.0, q.x) * 0.35));
+		// Its back is black water again, and what the crest has left lies on it in torn lace that thins out
+		float back = smoothstep(0.5, -1.6, q.x) * smoothstep(-34.0, -10.0, q.x) * grown * smoothstep(0.05, 0.3, stands);
+		vec2 bp = p + slope * 0.35 + c2.xy * 0.06;
+		float rags = texture(foam_map, bp / 3.4).r * 0.5 + texture(foam_map, (turn * bp) / 1.4 + 0.3).r * 0.3 + texture(foam_map, bp / 11.0 + 0.6).r * 0.3, gaps = texture(foam_map, bp / 17.0 + 0.15).b;
+		white = mix(white, smoothstep(0.60, 0.80, rags + (gaps - 0.46) * 0.9) * 0.8, back);
+		milk = mix(milk, 0.45, back);
 		edge = smoothstep(4.2, 0.4, q.x) * smoothstep(-2.5, 0.0, q.x) * stands;
-		bubbles = mix(bubbles, fine, lip);
+		bubbles = mix(bubbles, fine, max(lip, back * 0.6));
 	}
 	// Against the cliffs it goes white and falls back
 	vec2 sp = p - shore_from;
@@ -204,6 +214,8 @@ void fragment() {
 	body += thin * vec3(0.030, 0.105, 0.098) * (above * 5.0 + BOLT * flash * 0.10);
 	float lit_by_beam = in_beam(world + vec3(0.0, 2.0, 0.0));
 	float lit_by_search = in_search(world);
+	// Her searchlight and her lamps stand a few metres from that wall and would burn it out
+	lit_by_search *= 1.0 - 0.85 * stands;
 	vec3 glare = LANTERN * (lit_by_beam * (0.10 + 0.22 * bulk) + lit_by_search * 0.9);
 	vec3 water = body * (1.0 - fresnel) + mix(sky_glow(r), her.rgb, her.a) * fresnel + glare * vec3(0.010, 0.017, 0.016);
 	vec3 froth = vec3(0.70, 0.78, 0.80) * (above * 2.3 + BOLT * flash * 0.13 * max(dot(n, normalize(flash_dir + vec3(0.0, 0.8, 0.0))), 0.0) + glare);
@@ -235,12 +247,14 @@ void fragment() {
 		froth += own_color[i] * 0.055 * (0.35 + 0.65 * max(dot(n, to), 0.0)) * falls * mix(1.0, 0.45 + 0.95 * bubbles, relief);
 	}
 	// However bright the lamp, the water breaks it into strokes and never turns into one white patch
+	spark *= 1.0 - 0.75 * stands;
 	spark /= 1.0 + 0.8 * max(spark.r, max(spark.g, spark.b));
 	vec3 col = mix(water + spark, froth, clamp(thick, 0.0, 1.0));
 	col = far_rain(col, CAMERA_POSITION_WORLD, world);
 	EMISSION = col;
 	ALBEDO = mix(vec3(0.004, 0.012, 0.014), vec3(0.62, 0.68, 0.70), thick) * exp(-dist * rain_far);
 	ROUGHNESS = mix(mix(0.10, 0.34, blur), 0.8, thick);
-	SPECULAR = mix(0.5, 0.2, thick);
+	SPECULAR = mix(0.5, 0.2, thick) * (1.0 - 0.9 * stands);
+	ALBEDO *= 1.0 - 0.62 * stands;
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 }
