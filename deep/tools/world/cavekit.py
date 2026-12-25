@@ -31,6 +31,8 @@ RARE = {"wall_panel": {1: "_e", 4: "_d", 7: "_e"}, "wall_upper": {1: "_e", 4: "_
 def varied(name, k, rare=False):
     """Walls made three ways (fittings.py) take turns, so that no two alike stand side by side. rare: here there may be a panel gone or bent."""
     base, at, theme = name.partition("@")
+    if base == "ceil_panel":            # bare steel and concrete, whatever colour the walls are
+        at = theme = ""
     if base in MIX:
         return base + MIX[base][k % len(MIX[base])] + at + theme
     odd = RARE.get(base, {}).get(k % 9)
