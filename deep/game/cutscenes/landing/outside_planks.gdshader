@@ -29,7 +29,7 @@ void fragment() {
 	r.y = abs(r.y);
 	float f = 0.03 + 0.97 * pow(1.0 - max(dot(n, v), 0.0), 5.0);
 	EMISSION = sky_glow(r) * f * mix(0.7, 1.7, pool) + sky_glow(vec3(0.0, 1.0, 0.0)) * base * 0.5;
-	ALBEDO = base * mix(mix(0.62, 0.26, flat_), 0.16, pool);
+	ALBEDO = base * mix(mix(0.62, 0.17, flat_), 0.12, pool);
 	ROUGHNESS = mix(0.55, 0.10, pool);
 	SPECULAR = 0.5;
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
