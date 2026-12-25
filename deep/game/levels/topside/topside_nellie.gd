@@ -62,7 +62,7 @@ func _ready() -> void:
 func lead_to(post: Node3D) -> void:
 	_bollard = post
 	_winch.global_position = post.global_position + Vector3.UP * 0.9
-	if not Coop.guest and not Game.flag("said_" + WRECK[-1]):
+	if not Coop.guest and not Game.flag("said_" + WRECK[0]):
 		_look_back()
 
 ## Once, when somebody first stands by the wreck, and only into silence. A guest hears it through the host.
@@ -72,12 +72,13 @@ func _look_back() -> void:
 	watch.autostart = true
 	add_child(watch)
 	await watch.timeout
-	while done == 0 and not _busy and not (_by_the_wreck() and _quiet()):
+	while done == 0 and not _busy and not (_by_the_wreck() and _quiet() and Story.voice_at() < 0.0):
 		await watch.timeout
 	if done > 0 or _busy:
 		watch.queue_free()
 		return
 	for id in WRECK:
+		# Straight on from line to line, or another that waits its turn comes in between
 		while not _quiet():
 			await watch.timeout
 		Game.set_flag("said_" + id)
@@ -88,7 +89,7 @@ func _by_the_wreck() -> bool:
 	return Coop.players().any(func(p: Player) -> bool: return p.alive and minf(p.global_position.distance_to(_hull.global_position), p.global_position.distance_to(_winch.global_position)) < NEAR)
 
 func _quiet() -> bool:
-	return not Story.in_cutscene and not Story.playing_recording() and Story.voice_at() < 0.0 and not Game.in_combat() and Game.calm_for() >= Story.AFTER_COMBAT
+	return not Story.in_cutscene and not Story.playing_recording() and not Game.in_combat() and Game.calm_for() >= Story.AFTER_COMBAT
 
 func save_key() -> String:
 	return Persistent.key(self)

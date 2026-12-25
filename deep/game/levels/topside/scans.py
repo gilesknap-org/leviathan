@@ -17,7 +17,8 @@ MAT = "../../levels/topside/materials/"
 def beach(L, x, z):
     """How high the rock stands under that spot of the beach, which near the cliff is not where the plan has it; None: too steep."""
     y = land.floor(L, x, z, 0.8, 2.0)
-    return None if y == 0.8 or abs(land.floor(L, x + 0.3, z, 0.8, 2.0) - y) > 0.35 else y
+    around = [land.floor(L, x + a, z + b, 0.8, 2.0) - y for a, b in ((.3, 0), (-.3, 0), (0, .3), (0, -.3))]
+    return None if y == 0.8 or max(map(abs, around)) > 0.2 else y
 
 
 def fallen(L):
