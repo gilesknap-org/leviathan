@@ -53,7 +53,7 @@ void region(vec3 p, out vec3 stone, out vec3 skin, out vec3 glow, out float ener
 	float b = near(p, vec3(-78.0, 100.0, -132.0), 24.0) * (1.0 - h);
 	stone = mix(stone, vec3(0.55, 0.92, 1.0), b); skin = mix(skin, vec3(0.50, 0.85, 0.95), b); glow = mix(glow, vec3(0.10, 0.75, 1.0), b); energy = mix(energy, 0.30, b); pattern = max(pattern, b * 0.7);
 	float w = smoothstep(108.0, 116.0, p.y) * smoothstep(-150.0, -156.0, p.z);
-	stone = mix(stone, vec3(1.05, 0.78, 0.60), w); skin = mix(skin, vec3(1.25, 0.90, 0.76), w); glow = mix(glow, vec3(1.0, 0.55, 0.22), w); energy = mix(energy, 0.10, w);
+	stone = mix(stone, vec3(0.86, 0.80, 0.68), w); skin = mix(skin, vec3(1.25, 0.90, 0.76), w); glow = mix(glow, vec3(1.0, 0.55, 0.22), w); energy = mix(energy, 0.10, w);
 	blood = mix(mix(blood, 0.9, max(g, max(b, w))), 0.18, h);
 }
 varying vec3 wpos;
@@ -67,6 +67,15 @@ void vertex() {
 		float phase = sin(dot(wpos, vec3(0.21, 0.13, 0.17)));
 		VERTEX += NORMAL * f * breathe * (breath * (0.75 + 0.25 * phase) + pulse * 0.35);
 	}
+}
+
+// A round wall turns from one side of the scan to the other. Mixed half and half that is a curtain of streaks, so one side ends where the other begins, along a ragged line.
+void ragged(inout Planes o, float along) {
+	if (o.a.x == 1 || o.b.x == 1 || o.wb < 0.02) return;
+	float x = o.a.x == 0 ? o.wa : o.wb;
+	x = smoothstep(0.42, 0.58, x + (along - 0.5) * 4.4 * x * (1.0 - x));
+	o.wa = o.a.x == 0 ? x : 1.0 - x;
+	o.wb = 1.0 - o.wa;
 }
 
 void fragment() {
@@ -86,7 +95,7 @@ void fragment() {
 	bool bare = flesh < 0.72;
 	float foot = 0.0, worn = 0.0, silt = 0.0, bed = 0.0;
 	// Under the open sky at the end of the way out
-	float outside = smoothstep(152.0, 158.0, wpos.y);
+	float outside = max(smoothstep(152.0, 158.0, wpos.y), smoothstep(-100.0, -106.0, wpos.x) * step(125.0, wpos.y));
 	if (bare && ground > 0.02) {
 		// As the world's rock: bedrock showing through, broken stone, fine silt. Feet wear a path.
 		vec4 zone = texture(noise, wpos.xz * 0.031 + 0.37);
@@ -98,9 +107,19 @@ void fragment() {
 	if (bare && (ground < 0.97 || bed > 0.03)) {
 		// These walls are seen whole from thirty metres off: bent slowly, or the scan's edges line up into a grid
 		Planes bent = pl;
-		vec2 bend = (sample_soft(noise, pl, 0.012, 3.5).zy - 0.5) * 3.0;
+		vec2 bend = (sample_soft(noise, pl, 0.012, 3.5).zy - 0.5) * 1.6;
 		bent.uv_a += bend; bent.uv_b += bend;
-		albedo = stone_face(bent, n, macro, mid, length(wpos - CAMERA_POSITION_WORLD), relief, wn, rh);
+		ragged(bent, mid.x);
+		float away = length(wpos - CAMERA_POSITION_WORLD);
+		albedo = stone_face(bent, n, macro, mid, away, relief, wn, rh);
+		if (away < 34.0) {
+			// Grit, as far as a lamp still shows it
+			vec2 gh;
+			vec3 grit = sample_nrh(grain_nrh, bent, 0.62, n, 1.0, gh);
+			float close = smoothstep(34.0, 14.0, away);
+			wn = normalize(wn + (grit - n) * 0.8 * close);
+			albedo *= mix(1.0, 0.45 + 1.1 * gh.y, close);
+		}
 	}
 	if (bare && ground > 0.02) {
 		vec2 gh;
@@ -120,6 +139,12 @@ void fragment() {
 	}
 	// Broad dark and pale beds, wider than any scan
 	albedo *= mix(0.55, 1.25, smoothstep(0.34, 0.66, macro.z * 0.75 + mid.w * 0.25));
+	// The last climb is laid down in beds, black ones between the brown
+	float climb_ = smoothstep(108.0, 116.0, wpos.y) * smoothstep(-150.0, -156.0, wpos.z) * (1.0 - outside);
+	if (climb_ > 0.0) {
+		float bed_ = textureLod(noise, vec2((wpos.x + wpos.z) * 0.006, wpos.y * 0.055 + (macro.x - 0.5) * 0.35), 1.0).z * 0.8 + mid.y * 0.2;
+		albedo *= mix(1.0, mix(0.20, 1.15, smoothstep(0.38, 0.60, bed_)), climb_);
+	}
 	albedo *= mix(stone, vec3(0.95, 1.06, 1.05), outside);
 	albedo = mix(albedo, dot(albedo, vec3(0.5)) * mix(vec3(0.72, 0.62, 0.24), vec3(0.36, 0.44, 0.15), smoothstep(0.35, 0.65, macro.w + mid.z * 0.3 - 0.1)), grass * 0.85);
 	float open = min(mask.a / 0.72, 1.0), edge = max(mask.a - 0.72, 0.0) / 0.28;

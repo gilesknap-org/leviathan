@@ -242,6 +242,16 @@ The open edges that are left are lit and seen from the walkway: the two gaps in 
 **Reach.** Inside, the player's camera sees 180 m (`engine_outdoors.gd`), outside 600 m. The furthest sight on foot inside is 144 m (`test/sight.py`). The card sorts lamps by depth in 32 steps of that length, so a shorter one leaves fewer lamps in each.
 For the same reason the head floods reach 40 m instead of 46 and the drill floods 20 instead of 24, and only one lamp of each pair carries the haze: their beams lie in one another.
 
+## The look of the stone
+
+- `engine_rock.gdshader` has the shared scanned stone (`stone.gdshaderinc`) on bare rock only; flesh is as it was. Three things of its own: the scan is bent slowly, so that
+  walls seen from thirty metres show no grid; where a round wall turns from one side of the scan to the other the two meet along a ragged line (`ragged()`), since mixed half
+  and half they are a curtain of streaks; and the hall of the arches is laid in black and brown beds.
+- `scans.py`: one scanned wall, behind the yard. The sea cliff was tried and left out: nobody sees it from the water, and from the edge one looks behind the patch.
+- `engine_stones.gd` gives the shared boulders, red desert stone, the colour of the ground they lie on: grey-green on the shore, the Engine's brown inside.
+- `crumbs.py`: carving leaves crumbs of rock that hang on nothing (646 here, most of them in a line over the sea beside the land). Run it after each `build.sh level l5_engine
+  rock`, then build with `dress`.
+
 ## How long the start takes
 
 Measured without drawing on a busy nuc2 (nuc1 is about a third quicker), milliseconds. Nearly all of it is one thing: every picture of the models under `models/` is stored without loss (`compress/mode=0`), and
@@ -262,6 +272,9 @@ the processor unpacks each at some 0.1 s for 2048 x 2048 before the level may go
 * What is left is in shared hands, see below.
 
 ## Needs from others
+
+- **The float scan does not look at the rock itself.** Crumbs of carved rock can hang in the air of any level. `game/levels/l5_engine/crumbs.py` finds and removes them from
+  `.tools/build/<id>/rock` in some seconds; made general (the folder as an argument, no `LAND`), it belongs in `build.py` after the carving.
 
 * **Quiet puzzles.** Notes, lengths, shapes and colours come from `puzzles/phrases.json` through `Phrases`, `NoteShape` and `PuzzleSound`; nothing is copied here. The irons speak in the posts' brass voice, she in her own.
   THANK YOU has the F sharp no iron has: only she sings it, as she dives in `cs_ending` (`audio/goodbye`, made by `sounds.py`). The word stands nowhere in this level. `core/phrase_strip.gd` would print it if the fifth phrase

@@ -21,7 +21,9 @@ func _init() -> void:
 	_glow("eye", Color("301804"), Color("ffb040"), 2.2)
 	_glow("feed", Color("7a2a06"), Color("ff7a1c"), 2.6)
 	_glow("feed_off", Color("14222a"), Color("2a6a8a"), 0.25)
-	_glow("grass", Color("6a6a2a"), Color("a08a30"), 0.04)
+	_save("grass", "grass.gdshader", {})
+	# The scanned wall, in the colour of the rock round it
+	ResourceSaver.save(WorldMaterials.scan("scan_namaqualand_cliff_01", {tint = Color("c09c88"), colour = 0.45, brightness = 0.95}), DIR + "scan_yard.tres")
 	for g: Array in [["teal", "16504c", "28e6c0", 1.3], ["coral", "7a3028", "ff6a4a", 1.3], ["gold", "6e4c1c", "ffc050", 1.2], ["violet", "38255c", "a070ff", 1.5], ["rose", "8a4a54", "ff90a0", 0.9]]:
 		_save("g_" + str(g[0]), "grown.gdshader", {noise = _tex("noise/noise.webp"), base = Color(str(g[1])), light = Color(str(g[2])), energy = float(g[3])})
 	for file in DirAccess.get_files_at(SIGNS):
