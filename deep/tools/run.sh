@@ -13,9 +13,12 @@
 #   run.sh check                         compile every script
 #   run.sh balance [k=v ...]             bot fights and a report; see game/tests/balance.gd
 #   run.sh test [names...]               headless checks
+#   run.sh export <preset> <file>        make a build; release.sh does the whole job
+#   run.sh exported <binary> [args...]   start a finished build without rendering
+# GAME=<folder> uses another checkout's project.
 set -euo pipefail
 here=$(cd -- "$(dirname -- "$0")" && pwd)
-game="$here/../game"
+game=${GAME:-$here/../game}
 godot=${GODOT:-$HOME/.local/bin/godot}
 blender=${BLENDER:-$HOME/.local/bin/blender}
 limit=${LIMIT:-600}
@@ -59,5 +62,7 @@ case $cmd in
 	blender) slot "1 2"; script=$1; shift; timeout "$limit" "$blender" --background --factory-startup \
 		--python-exit-code 1 --python "$script" -- "$@" ;;
 	test) shared; slot; timeout "$limit" "$godot" --headless --path "$game" --script res://tests/run_all.gd -- "$@" ;;
+	export) exclusive; slot; timeout "$limit" "$godot" --headless --verbose --path "$game" --export-release "$@" ;;
+	exported) slot; binary=$1; shift; timeout "$limit" "$binary" --headless "$@" ;;
 	*) echo "unknown command $cmd" >&2; exit 2 ;;
 esac
