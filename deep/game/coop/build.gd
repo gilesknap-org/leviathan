@@ -11,6 +11,9 @@ static func id() -> String:
 		hash_.start(HashingContext.HASH_SHA256)
 		for dir in CODE:
 			_eat(hash_, dir)
+		# In a finished game the levels are packed under other names and not read above. release.sh says which build it is.
+		if FileAccess.file_exists("res://build.txt"):
+			hash_.update(FileAccess.get_file_as_bytes("res://build.txt"))
 		_id = hash_.finish().hex_encode().left(8)
 	return _id
 
