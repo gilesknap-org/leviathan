@@ -231,6 +231,7 @@ func _light_up(land: Node3D) -> void:
 	end.light_color = amber
 	end.light_energy = 5.0
 	end.omni_range = 20.0
+	end.light_specular = 0.2       # or the varnish under the window takes the eye off the wire
 	end.shadow_enabled = true      # or it would shine through the wheelhouse roof
 	end.light_volumetric_fog_energy = 0.0
 	add_child(end)
@@ -339,7 +340,7 @@ func at(on_the_clock: float, eye: Vector3) -> void:
 		(l[0] as Node3D).visible = up > 0.0 or _frames < 4
 		# The yard's and the mast's are too far back to lie on the water
 		if up > 0.0 and (l[0] as Node3D).position.z > 80.0 or l[3] < 0.0:
-			glow.append([transform * (l[0] as Node3D).position, 150.0, l[5] * up * l[2] * (0.25 + 5.0 * looks if l[3] < 0.0 else 1.0)])
+			glow.append([transform * (l[0] as Node3D).position, 150.0, l[5] * up * l[2] * (0.25 + 1.6 * looks if l[3] < 0.0 else 1.0)])
 	if _sea:
 		_sea.reflect(glow)
 	var window := smoothstep(_island, _island + 0.04, t) * 0.7 * (1.0 + 0.5 * exp(-maxf(t - _island, 0.0) / 0.6)) + smoothstep(_approach, _approach + 3.0, t) * 0.2 

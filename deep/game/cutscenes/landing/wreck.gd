@@ -7,6 +7,8 @@ const POST := Vector3(-14.0, 3.42, 108.6)
 const BOW := Vector3(0, 2.75, -6.7)
 const LINKS := 24
 const MADE_FAST := -3.5
+## The lamp over the post, in the scene.
+const LAMP := Vector3(-13.4, 7.5, 109.4)
 
 var _dark := false
 var _spill := OmniLight3D.new()
@@ -15,6 +17,7 @@ var _cable_at := 0.0
 var _glass := preload("res://cutscenes/landing/wreck_glass.gd").new()
 var _sound := preload("res://cutscenes/landing/wreck_sound.gd").new()
 var _wire := MultiMeshInstance3D.new()
+var _steel := ShaderMaterial.new()
 
 func build(_scene: Staging, helm: Node3D, beats: Dictionary) -> void:
 	_helm = helm
@@ -30,17 +33,15 @@ func build(_scene: Staging, helm: Node3D, beats: Dictionary) -> void:
 	_spill.light_volumetric_fog_energy = 0.0
 	_spill.hide()
 	helm.boat.add_child(_spill)
-	var steel := StandardMaterial3D.new()
-	steel.albedo_color = Color("443d34")
-	steel.metallic = 0.48
-	steel.roughness = 0.36
 	var link := CylinderMesh.new()
 	link.height = 1.0
 	link.top_radius = 0.037
 	link.bottom_radius = 0.037
-	link.radial_segments = 8
+	link.radial_segments = 12
 	link.rings = 0
-	link.material = steel
+	_steel.shader = preload("res://cutscenes/landing/wreck_wire.gdshader")
+	_steel.set_shader_parameter(&"links", float(LINKS))
+	link.material = _steel
 	var cable := MultiMesh.new()
 	cable.transform_format = MultiMesh.TRANSFORM_3D
 	cable.mesh = link
@@ -62,6 +63,9 @@ func _cable(t: float) -> void:
 		end = POST.lerp(bow + Vector3(-3.35, -0.55, 2.25), lash)
 		end.y += sin(lash * PI) * 2.05 - 8.0 * pow(maxf(t - 0.27, 0.0), 2.0)
 		sag = 0.62 * lash
+	_steel.set_shader_parameter(&"lamp", to_global(LAMP))
+	_steel.set_shader_parameter(&"taut", smoothstep(-3.2, -0.3, t))
+	_steel.set_shader_parameter(&"loose", smoothstep(-0.02, 0.05, t))
 	var a := bow
 	for i in LINKS:
 		var u := float(i + 1) / LINKS
@@ -121,7 +125,7 @@ func at(t: float) -> void:
 	_glass.at(hit - 0.055)
 	if t < 0.0:
 		return
-	# The right hand is torn off it, the left goes down with the rim. Both come back for it, and one has it when she strikes.
+	# The right hand is torn off it and finds the grab rail; the left goes down with the rim, comes back for it, and has it when she strikes.
 	_helm.wheel_angle = _wheel(t)
 	for side in 2:
 		_fight(side, t)
@@ -153,7 +157,7 @@ const THROW: Array[Vector2] = [Vector2(0.05, 0.0), Vector2(0.12, -2.6), Vector2(
 	Vector2(1.1, -6.6), Vector2(1.6, -2.4), Vector2(1.88, -1.5), Vector2(1.97, -0.6), Vector2(2.08, 0.0), Vector2(2.24, 1.1),
 	Vector2(2.6, 1.8), Vector2(STRIKE, 1.8), Vector2(2.76, -3.4), Vector2(3.24, -0.6)]
 const PER := 120.0
-## When the right hand has the rim again.
+## When the left hand has the rim again.
 const CAUGHT := 1.94
 
 var _thrown := PackedFloat32Array()
@@ -184,20 +188,19 @@ enum { SMOOTH, FLUNG, FALLS }
 func _plan_hands() -> void:
 	var left: float = _helm._hold(0, _cable_at)[0]
 	var right: float = _helm._hold(1, _cable_at)[0]
-	# The gap that will be nearest to the right hand when it comes back, and to the left, which does not get there.
-	var again := right + 60.0 * roundf((38.0 + rad_to_deg(_wheel(CAUGHT)) - right) / 60.0)
-	var late := left + 60.0 * roundf((150.0 + rad_to_deg(_wheel(STRIKE)) - left) / 60.0)
+	# The gap that will be nearest to the left hand when it comes back for it.
+	var late := left + 60.0 * roundf((138.0 + rad_to_deg(_wheel(CAUGHT)) - left) / 60.0)
 	# In front of the wheel all the way, for its handles reach 42 cm from the hub and go round behind these.
 	var pane := _hand(Vector3(0.74, 3.05, -2.52), Vector3(-0.10, 0.66, -0.75), Vector3(0.22, 0.66, 0.62))
-	var fend := _hand(Vector3(0.72, 2.80, -2.30), Vector3(-0.34, 0.10, -0.94), Vector3(0.30, 0.95, 0.05))
-	var struck := _hand(Vector3(0.80, 2.93, -2.28), Vector3(-0.10, 0.60, -0.80), Vector3(0.45, 0.70, 0.45))
 	var chart := _hand(Vector3(0.075, 2.445, -2.40), Vector3(-0.16, -0.10, -0.98), Vector3(0.15, 1.0, -0.1))
-	_way[1] = [[0.0, right, 1.0, 0.0, SMOOTH], [0.23, right, 0.8, 0.0, SMOOTH], [0.50, pane, 0.0, 1.0, FLUNG], [0.60, pane.translated(Vector3(0.0, -0.02, 0.03)), 0.1, 0.8, SMOOTH],
-		[1.02, fend, 0.15, 0.7, SMOOTH], [1.14, fend.translated(Vector3(-0.01, -0.02, -0.03)), 0.3, 0.5, SMOOTH], [1.32, struck, 0.05, 1.0, FLUNG],
-		[1.44, struck, 0.15, 0.7, SMOOTH], [CAUGHT, again, 0.75, 0.0, SMOOTH], [STRIKE, again, 1.0, 0.0, SMOOTH],
-		[STRIKE + 0.2, _hand(Vector3(0.81, 2.99, -2.49), Vector3(-0.32, 0.93, -0.18), Vector3.BACK), 0.06, 0.9, FLUNG]]
+	# The grab rail on the starboard side: caught once and held through the hit, which folds the wrist over it.
+	var rail := HelmHands.round_bar(1, HelmStation.GRAB, Vector3.LEFT, Vector3(0.0, 0.35, -1.0))
+	var folded := HelmHands.round_bar(1, HelmStation.GRAB + Vector3(0.045, 0.0, 0.0), Vector3(-1.0, -0.12, 0.1), Vector3(0.25, -0.75, -0.65))
+	_way[1] = [[0.0, right, 1.0, 0.0, SMOOTH], [0.23, right, 0.8, 0.0, SMOOTH], [0.50, pane, 0.0, 1.0, FLUNG], [0.62, pane.translated(Vector3(0.01, -0.02, 0.03)), 0.1, 0.8, SMOOTH],
+		[1.12, rail, 0.35, 0.3, SMOOTH], [1.24, rail, 1.0, 0.0, SMOOTH], [STRIKE, rail, 1.0, 0.0, SMOOTH], [STRIKE + 0.10, folded, 1.0, 0.0, FLUNG],
+		[STRIKE + 0.5, folded.translated(Vector3(0.02, -0.01, 0.01)), 0.8, 0.0, SMOOTH]]
 	_way[0] = [[0.0, left, 1.0, 0.0, SMOOTH], [0.60, left, 1.0, 0.0, SMOOTH], [0.92, chart, 0.1, 0.9, FLUNG], [1.02, chart.translated(Vector3(0.0, -0.012, -0.012)), 0.0, 1.0, SMOOTH],
-		[1.95, chart.translated(Vector3(0.0, -0.004, 0.02)), 0.3, 0.4, SMOOTH], [STRIKE + 0.02, late, 0.55, 0.2, SMOOTH], [STRIKE + 0.24, chart, 0.0, 1.0, FLUNG]]
+		[1.45, chart.translated(Vector3(0.0, -0.004, 0.02)), 0.3, 0.4, SMOOTH], [CAUGHT, late, 0.75, 0.1, SMOOTH], [STRIKE, late, 1.0, 0.0, SMOOTH], [STRIKE + 0.24, chart, 0.0, 1.0, FLUNG]]
 
 func _fight(side: int, t: float) -> void:
 	var way := _way[side]
