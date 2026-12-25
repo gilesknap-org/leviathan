@@ -31,6 +31,7 @@ const CLOSING := {Closing0 = 71.0, Closing1 = 125.0, Closing2 = 173.0}
 var viewing := false
 var healed: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
 var escort: FeverEscort
+var biscuit: Biscuit
 var rig: FeverRig
 var _materials: Array[ShaderMaterial] = []
 var _ill := -1.0
@@ -100,7 +101,10 @@ func _start() -> void:
 	escort.spots = [[Vector3(0, -7, -224), 12.0, Vector3(-3, -7, -218)], [Vector3(0, 0, 0), 34.0, Vector3(1, 0, 23)], [Vector3(-62, 4, 4), 17.0, Vector3(-55, -1, 9)], [Vector3(-62, 28, 4), 14.0, Vector3(-70, 26, 9)],
 		[Vector3(-30, -15, -70), 24.0, Vector3(-27, -15, -60)], [Vector3(50, -2.9, 10), 13.0, Vector3(47, -2.9, 12)], [Vector3(29, -5, -57), 20.0, Vector3(29, -5.2, -48.5)], [Vector3(2, 0, -52), 16.0, Vector3(0, 0, -42)]]
 	add_child(escort)
+	_bring_biscuit()
 	_kin()
+	if Game.flag(&"l4_gate"):
+		_show_gate()
 	if rig:
 		rig.through.connect(func() -> void: (_part("LastRing") as FeverValve).shut())
 	if Game.flag(&"l4_bore") and rig:
@@ -163,6 +167,7 @@ func _meet() -> void:
 	for id: String in kin:
 		var w: Warden = kin[id]
 		w.rotation.x = 0.0
+		w.model.release()                        # out of the bow, however the scene ended
 		w.set_physics_process(true)
 		if id in FeverEscort.NAMES:
 			escort.adopt(id, w)
@@ -217,12 +222,37 @@ func _on_flag(id: StringName, value: Variant) -> void:
 	if id == &"puzzle_rhythm":                   # soothed, not burnt
 		FeverSound.once("cure", self, 0.0, 60.0)
 		Game.set_flag(&"l4_nursery")
+	if id == &"l4_gate":
+		_show_gate()
 	for i in PLACES.size():
 		if PLACES[i].flag == id:
 			_heal(i)
 
 func burnt() -> int:
 	return int(Game.flag(&"l4_garden") == true) + int(Game.flag(&"l4_nursery") == true) + int(Game.flag(&"l4_canal") == true)
+
+## It came down the rope behind Marlow. All it does is its own (people/biscuit); the level only gives it things to point at
+## (play.py, group biscuit_spot) and keeps it out of the blood.
+func _bring_biscuit() -> void:
+	biscuit = (load("res://people/biscuit/biscuit.tscn") as PackedScene).instantiate()
+	biscuit.position = player.global_position + player.global_basis.x * 1.4 + Vector3.UP * 0.1
+	biscuit.rotation.y = player.global_rotation.y
+	add_child(biscuit)
+	biscuit.agent.navigation_layers = 5          # it jumps down where Marlow does
+
+## Once the gate is open it is worth pointing at.
+func _show_gate() -> void:
+	var here := Marker3D.new()
+	here.add_to_group(&"biscuit_spot")
+	here.set_meta(&"flag", "l4_bore")
+	add_child(here)
+	here.global_position = Vector3(0, 0.4, -27.5)
+
+func _mind_biscuit() -> void:
+	var canal: FeverCanal = _part("Canal")
+	var afloat := player.motor.water != null or (canal and canal.rafts.any(func(c: FeverClot) -> bool: return is_instance_valid(c.rider)))
+	if biscuit.following == afloat:
+		biscuit.set_following(not afloat)
 
 func _heal(i: int) -> void:
 	var p: Dictionary = PLACES[i]
@@ -329,7 +359,12 @@ func _physics_process(delta: float) -> void:
 	elif player.is_on_floor():
 		_footing = at
 	_give_up(at)
+	_mind_biscuit()
 	_siege(at)
+	if Game.flag(&"l4_lamps"):             # one fight at a time: the pit stays quiet from now on
+		var under := find_child("Underneath", true, false) as EncounterZone
+		if under and not under.running:
+			under.done = true
 	if burnt() == 3 and not Game.flag(&"l4_lamps") and Vector2(at.x, at.z).length() < 28.0 and at.y > -2.0 and at.y < 16.0:
 		Game.set_flag(&"l4_lamps")
 		Game.set_objective("Defend the hall until the gate opens")
@@ -356,7 +391,7 @@ func _siege(at: Vector3) -> void:
 	# The last few must not sulk on the gallery while the gate waits
 	_few = _few + 5.0 if zone.remaining() == _count else 0.0
 	_count = zone.remaining()
-	for e: Enemy in zone._alive:
+	for e: Enemy in zone._alive.duplicate():
 		if not is_instance_valid(e) or not e.alive:
 			continue
 		if not e.is_hunting():
@@ -364,9 +399,13 @@ func _siege(at: Vector3) -> void:
 		# Wedged on some ledge, far off and unseen: it finds another way in
 		var was: Vector3 = _held.get(e.get_instance_id(), Vector3.INF)
 		_held[e.get_instance_id()] = e.global_position
-		if (e.global_position.distance_to(was) < 0.6 or _few >= 20.0) and e.global_position.distance_to(at) > 14.0 and not EncounterZone._seen(get_viewport().get_camera_3d(), e.global_position):
+		var brought := int(_few) % 30 == 20
+		if _few >= 100.0 and _count <= 3 and e.global_position.distance_to(at) > 14.0 and not EncounterZone._seen(get_viewport().get_camera_3d(), e.global_position):
+			e.queue_free()                       # whatever keeps it away, the gate does not wait for ever
+			continue
+		if (e.global_position.distance_to(was) < 0.6 or brought) and e.global_position.distance_to(at) > 14.0 and not EncounterZone._seen(get_viewport().get_camera_3d(), e.global_position):
 			var door: Node3D = zone._entrance(e.id)
-			if _few >= 20.0:
+			if brought:
 				door = _floor_entrance(zone, at)
 			if door and door.global_position.distance_to(at) > 10.0:
 				e.global_position = door.global_position + Vector3.UP * 0.2
