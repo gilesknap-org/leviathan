@@ -37,3 +37,49 @@ Caption `LOUDSPEAKER`. No voice recorded yet: a file `audio/voice/ind_<id>.ogg` 
 
 | id | Where | Line |
 | --- | --- | --- |
+| `arrivals` | Arrivals | Welcome to your induction. It is compulsory, and you will enjoy it. |
+| `2` | Room 2 | Room one: speaking to a colleague. Please allow extra time. |
+| `line` | The Line counter | Please take one Line between two. Budgets are what they are. |
+| `1` | Room 1 | This window was last cleaned by a pair. We still have one of the buckets. |
+| `3` | Room 3 | The water in here is perfectly safe. So is the electricity. |
+| `5` | Room 5 | You have both been weighed. We have agreed not to say. |
+| `4` | Room 4 | The crane has passed its inspection. The inspector is resting. |
+| `6` | Room 6 | Swinging on company equipment is forbidden. Please swing. |
+| `7` | Room 7 | After you. No, after you. |
+| `forks` | The fork counter | Tuning forks are for testing damp. The damp has come on a great deal. |
+| `8` | Room 8 | Mind the floor. It is mostly damp. |
+| `9` | Room 9 | Whistling underground is bad luck. Forks have not been ruled on. |
+| `10` | Room 10 | You must finish together. Nobody has ever come first. |
+| `end` | The photograph | Smile for the photograph. Your certificate expired this morning. |
+
+### How the controls work
+
+Shown low on the screen, once each, to the player it matters to. Buttons in braces are drawn. They say what a button does, never what to do in the room.
+
+| id | When | Text |
+| --- | --- | --- |
+| `door` | first at a two-handled door | Take one handle each and hold {interact}. |
+| `clip` | has a Line | Look at your partner. Tap {grapple} to clip the Line between you. |
+| `brace` | the Line is on | Tap {crouch} to plant your feet and hold the Line. |
+| `reel` | feet planted | Feet planted, push forward to let the Line out and pull back to haul it in. |
+| `hang` | first hanging | Lean to swing. Hold {grapple} to climb, {crouch} to slip down. |
+| `ring` | first looking at a ring | Tap {grapple} to clip the Line to the ring. |
+| `unclip` | on the Line a long while, doing nothing with it | To unclip, look away and tap {grapple}. |
+| `fork` | first looking at a frill with a fork | Press {melee} to strike your fork. |
+| `trade` | has the wrong fork, half way through room 8 | Stand close, face each other and both hold {interact} to trade forks. |
+
+### Titles, objective, switches
+
+| Where | Text |
+| --- | --- |
+| Chapter title, menu, end screen | The Induction |
+| Objective | Pass the induction together |
+| Switches (after the button) | Take the Line · Take the forks · Throw latch |
+
+### Menus (in `coop/ui/`)
+
+| Where | Text |
+| --- | --- |
+| Host's lobby, under the buttons (replaces "Start when you like. Moss can join wherever you are.") | The Induction takes two, so it opens when Moss is here. |
+| Host, when Moss leaves (`alone_screen.gd`) | **Moss is not here** / This chapter takes two. Your progress is saved at the last checkpoint. / To rejoin, Moss can choose Two players, then Join a game. / *(existing: Waiting for a partner. Your address is …)* / buttons: Wait for Moss · Return to title screen |
+| Moss, when the host leaves | the existing "Lost connection to Marlow" screen, without "Carry on alone" |

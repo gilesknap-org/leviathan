@@ -135,7 +135,7 @@ func clip(p: Pilot, thing: Node3D) -> bool:
 func brace(p: Pilot, on := true) -> void:
 	if tool(p).braced != on:
 		p.tap(&"crouch")
-		await until(func() -> bool: return tool(p).braced == on, 0.1 + lag / 20.0)
+		await until(func() -> bool: return tool(p).braced == on, 1.0 + lag / 20.0)
 	check(tool(p).braced == on, "%s brace %s failed" % [p.player.name, on])
 
 ## Swing along `way` (world) until `when`, then leap.

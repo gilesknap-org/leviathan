@@ -71,15 +71,15 @@ func _lay_out() -> void:
 
 func _light() -> void:
 	var world := WorldEnvironment.new()
-	var env := Environment.new()
-	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color("0b0f12")
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("8fa3ad")
-	env.ambient_light_energy = 0.5
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	world.environment = env
+	world.name = "Env"
+	world.environment = WorldLook.make("station_lit")
 	add_child(world)
+	var fx := WorldFx.new()
+	fx.name = "World"
+	fx.environment = world
+	fx.preset = "station_lit"
+	fx.strength = 0.2
+	add_child(fx)
 
 func stretch(id: String) -> Node3D:
 	for s in stretches:
@@ -92,6 +92,7 @@ func _ready() -> void:
 	if Game.loadout.weapons.is_empty():
 		Game.loadout = Loadout.from_dict(test_loadout)
 	super()
+	InductionDress.dress(self)
 
 func _start() -> void:
 	# Whatever has been handed out already, after a rejoin or a retry; the rest comes from the two counters.
