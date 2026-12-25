@@ -70,10 +70,14 @@ func _restore() -> void:
 		_run_for_it(clampf(EngineEscape.due(player.global_position.y - 6.0), 0.0, 160.0))
 		return
 	Game.set_flag(&"l5_pulled", false)
+	# Put back on the balcony, the zone has spoken before anyone here listened
+	if zone and zone.name == &"Balcony" and not Game.flag(&"l5_seen"):
+		_first_sight()
 	heart.ease_pace(true)
 	if Game.flag(&"l5_brood_dead"):
 		_hide(["Shell"])
 		bore.still()
+		Game.set_objective("Go to the wound")
 	elif heart.feeds_shut() == 3:
 		bore.still()
 	if Game.flag(&"warden_truce"):
@@ -92,6 +96,9 @@ func _first_sight() -> void:
 	Music.set_state(&"silence")
 	await Story.cutscene(&"cs_heart")
 	Game.set_objective("Find a way to the bore")
+	# The lookout saved a step before this scene; without this a death in the yard would bring it back
+	if zone and zone.name == &"Balcony":
+		($Play/Lookout as Checkpoint).activate()
 	await get_tree().create_timer(8.0, false).timeout
 	Music.set_state(&"calm")
 
@@ -143,6 +150,9 @@ func _find_brood() -> void:
 		if child is Brood:
 			brood = child
 	if not brood or fight.done:
+		return
+	if Game.flag(&"l5_brood_dead"):           # saved on the deck before the last of her young had dropped
+		fight.load_state(true)
 		return
 	($Play/Perches as EnginePerches).follow(brood)
 	brood.process_mode = Node.PROCESS_MODE_DISABLED

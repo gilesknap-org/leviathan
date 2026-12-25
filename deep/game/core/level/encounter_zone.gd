@@ -39,6 +39,7 @@ var _alive: Array[Enemy] = []
 var _pending := 0
 var _waiting := false
 var _last_spawn: Node3D
+var _boss := false
 
 func _ready() -> void:
 	add_to_group(&"persistent")
@@ -46,6 +47,7 @@ func _ready() -> void:
 	for child in get_children():
 		if child is Enemy:
 			_adopt(child)
+			_boss = _boss or child is Boss
 	Game.flag_changed.connect(_on_flag)
 
 func save_key() -> String:
@@ -53,7 +55,9 @@ func save_key() -> String:
 
 func save_state() -> Variant:
 	# A fight begun by a flag or a script has nothing left to start it again after a reload.
-	return true if done else ("running" if running and trigger != Trigger.ON_ENTER else null)
+	# A boss has: its level wakes it, and takes a fight already running for one it has begun.
+	var alone := trigger == Trigger.ON_FLAG or trigger == Trigger.MANUAL and not _boss
+	return true if done else ("running" if running and alone else null)
 
 func load_state(value: Variant) -> void:
 	if value is String:
