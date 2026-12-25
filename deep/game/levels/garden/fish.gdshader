@@ -6,7 +6,7 @@ render_mode diffuse_burley, specular_schlick_ggx, cull_disabled;
 uniform vec3 middle = vec3(0.0);
 uniform vec3 reach = vec3(12.0, 2.0, 12.0);
 uniform float lap = 60.0;           // seconds for one round
-uniform float energy = 0.75;
+uniform float energy = 1.05;
 varying vec3 tint;
 varying float along;
 

@@ -72,6 +72,8 @@ func _ready() -> void:
 	if Game.flag(&"garden_light"):
 		first.value = 1
 		second.value = 2
+		first.enabled = false
+		second.enabled = false
 	if Game.flag(&"garden_water"):
 		pressed = [1.0, 1.0]
 		_level = 1.0

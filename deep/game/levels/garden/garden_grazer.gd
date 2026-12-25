@@ -24,12 +24,12 @@ func _ready() -> void:
 		_clips.get_animation(id).loop_mode = Animation.LOOP_LINEAR
 	for m: MeshInstance3D in _model.find_children("*", "MeshInstance3D", true, false):
 		m.visibility_range_end = 120.0
-	GardenLife.lift(_model, 0.30)
+	GardenLife.lift(_model, 0.75)
 	_clips.play(&"idle")
 	for i in young:
 		var kid := BiscuitModel.new()
 		add_child(kid)
-		GardenLife.lift(kid, 0.30)
+		GardenLife.lift(kid, 0.6)
 		kid.top_level = true
 		kid.scale = Vector3.ONE * (1.25 - 0.2 * i)
 		_kids.append({model = kid, at = Vector3.INF, yaw = 0.0, turn = i * 2.6, near = 0.0, met = false})

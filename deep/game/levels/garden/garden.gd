@@ -179,7 +179,7 @@ func _bring_biscuit() -> void:
 	biscuit.position = player.global_position + player.global_basis * Vector3(1.4, 0.2, 1.0)
 	biscuit.rotation.y = player.global_rotation.y
 	add_child(biscuit)
-	GardenLife.lift(biscuit.model, 0.30)
+	GardenLife.lift(biscuit.model, 0.6)
 	_worth(&"DuetMarker", &"puzzle_duet")
 	for c: Node in get_tree().get_nodes_in_group(&"garden_chime"):
 		c.add_to_group(&"biscuit_likes")

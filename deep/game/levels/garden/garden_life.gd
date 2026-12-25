@@ -6,7 +6,7 @@ class_name GardenLife extends Node3D
 const SNAILS := [[Vector3(-23.0, 3, -15.5), 1.0], [Vector3(-25.5, 3, -12.0), 0.7], [Vector3(-21.8, 3, -11.5), 0.55], [Vector3(-3.6, 3, -20.0), 0.9], [Vector3(-12, -1, -66), 1.1], [Vector3(9, -1, -70), 0.8], [Vector3(20, -1, -84), 1.2],
 	[Vector3(-41, -2, -101), 0.8], [Vector3(-4.8, 0, -130), 0.7], [Vector3(-16, -18, -160), 1.5], [Vector3(-3, 0, -240), 0.8], [Vector3(-9, 0, -285), 1.0]]
 ## Middle and reach of a shoal's round, seconds for one, how many, how long.
-const SHOALS := [[Vector3(-4, 2.0, -77), Vector3(19, 2.2, 11), 70.0, 14, 1.7], [Vector3(-3, 0.4, -84), Vector3(9, 0.9, 7), 38.0, 9, 0.8], [Vector3(1, -1.0, -176), Vector3(20, 3.5, 24), 95.0, 26, 3.4],
+const SHOALS := [[Vector3(-4, 2.0, -77), Vector3(19, 2.2, 11), 70.0, 16, 2.6], [Vector3(-3, 0.4, -84), Vector3(9, 0.9, 7), 38.0, 10, 1.1], [Vector3(1, -1.0, -176), Vector3(20, 3.5, 24), 95.0, 26, 3.4],
 	[Vector3(-4, -13, -178), Vector3(24, 4.0, 22), 80.0, 22, 2.2], [Vector3(-6, 1.5, -246), Vector3(6.5, 1.0, 5.0), 34.0, 8, 0.9], [Vector3(0, 0.8, -286), Vector3(12, 1.4, 10), 46.0, 10, 1.2]]
 const SHY := [[Vector3(0, 3, -13), 5.0, 6], [Vector3(-2, -1, -64), 8.0, 9], [Vector3(6, -1, -80), 9.0, 9], [Vector3(-14, -1, -88), 7.0, 6], [Vector3(-10, -18, -165), 9.0, 7], [Vector3(-4, 0, -246), 5.0, 5], [Vector3(1, -1, -284), 8.0, 7]]
 ## Home of a grown one, how far it strays, how many young.

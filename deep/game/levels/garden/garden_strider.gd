@@ -91,7 +91,7 @@ func _dress() -> void:
 	for m: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
 		m.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 		m.extra_cull_margin = 6.0
-	GardenLife.lift(body)
+	GardenLife.lift(body, 0.62)
 	for i in 4:
 		var bones := []
 		for part: String in ["thigh", "shin", "foot"]:
