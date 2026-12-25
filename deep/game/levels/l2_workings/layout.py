@@ -32,6 +32,9 @@ def make():
     L.settings["rock"] = "../../levels/l2_workings/materials/red_rock"
     # Loose stones of the kit in the red of this rock
     L.settings["kit"] = {"scan_boulder_" + k: "../../levels/l2_workings/materials/red_boulder_" + k for k in "bcde"}
+    # Flat, or no bigger than a shoe: up to nine lamps would draw each of them again
+    L.settings["no_shadow"] = ["TrackYard", "TrackIncline", "TrackEast", "TrackSwitchyard", "Signs", "QuietSigns", "ceil_light", "ceil_light_b", "fungus_shelf",
+        "toolbox", "mug", "boots", "helmet", "papers", "book", "bottle", "tin", "plate", "cable_bundle"]
     L.look("workings", (34, -8, -40), (96, 20, 14)); L.look("workings", (-30, -20, 50), (50, -2, 115))
     L.settings["fx"] = dict(interval=9.0, strength=0.55, dust=0.7)
     rock(L)

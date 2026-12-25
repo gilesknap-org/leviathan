@@ -124,7 +124,8 @@ landmark that is lit. If a route or an enemy cannot be read in a `views` picture
 
 `L.settings["environment"]` names the look (storm, station, station_lit, flooded, cave, workings, cistern, fever, engine in
 `world/environments/looks.gd`); `look(preset, lo, hi)` eases to another inside a box. `L.settings["fx"]` sets `WorldFx`: `interval` and
-`strength` of the pulse, `thump_sound` (one of `thump_*`), `breath_period`, `tide_period`, `tide_height`, `dust`. `L.settings["rock"]` picks a rock material.
+`strength` of the pulse, `thump_sound` (one of `thump_*`), `breath_period`, `tide_period`, `tide_height`, `dust`. `L.settings["rock"]` picks a rock material. `L.settings["no_shadow"]`: names of kit pieces and
+of own meshes that throw no shadows, for what lies flat or hangs on a wall: every lamp with shadows draws all of them again, up to six times.
 
 Living surfaces of the kit (`mat_flesh_healthy`, `mat_flesh_infected`, `mat_membrane`, `mat_cartilage`, `mat_thread_glow`) have their own shaders and use the pieces' UVs; swap
 healthy for infected freely. `build.sh pieces out.png name name/180 ...` draws kit pieces side by side (a number turns one).

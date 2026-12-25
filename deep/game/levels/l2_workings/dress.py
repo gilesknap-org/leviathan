@@ -48,9 +48,10 @@ def lights(L):
     # Yard: warm pools under every lamp, light on the walls behind
     L.light("flood", -9, 0, 23.5, yaw=-160, priority=2, fog=0.5); L.light("flood", 12.5, 0, 26, yaw=-120, priority=2, fog=0.5)
     L.light("flood", -3.6, 0, 24.5, yaw=8, pitch=16, priority=3, reach=40)           # up at the gantry
-    for x, y, z in ((-20, 6.0, 28), (-5, 6.5, 35), (8, 6.5, 35), (23, 5.6, 24), (-23, 5.2, 17), (22, 5.2, 13)):
-        L.light("caged", x, y, z, reach=19, energy=7.0)
-    L.light("spot", 0, 7.6, 25, reach=13, energy=9, angle=44, priority=2)
+    for x, y, z in ((-20, 6.0, 28), (-5, 6.5, 35), (8, 6.5, 35), (23, 5.6, 24), (-23, 5.2, 17)):
+        L.light("caged", x, y, z, reach=14, energy=8.8)
+    L.light("caged", 22, 5.2, 13, reach=12, energy=9.5)
+    L.light("spot", 0, 7.6, 25, reach=13, energy=9, angle=44, shadow="off")
     L.light("fill", 0, 5, 30, reach=26, energy=2.2, color="8a6a4c"); L.light("fill", -20, 5, 20, reach=14, energy=1.6, color="8a6a4c"); L.light("fill", 21, 5, 18, reach=14, energy=1.6, color="8a6a4c")
     L.light("emergency", 1.45, 4.3, 21.2, yaw=180, energy=1.6)
     L.light("desk", -9.4, 0.80, 46.9, yaw=160)
@@ -60,8 +61,7 @@ def lights(L):
         L.light("caged", *p, reach=13, energy=5)
     L.light("fill", -20, 11.5, -5.5, reach=8, energy=2.2, color=cold)
     # East: hot rock, and hard white work lamps to see it by
-    for p in ((31, 2.7, 15.4), (45, 1.5, 9.4)):
-        L.light("caged", *p, energy=4.5, reach=13)
+    L.light("caged", 31, 2.7, 15.4, energy=6.0, reach=10); L.light("caged", 45, 1.5, 9.4, energy=4.5, reach=13)
     L.light("caged", 44, 3.6, 20, reach=9, energy=4)
     white = "b8d2f4"
     L.light("flood", 52.5, -2, 0.0, yaw=-75, priority=2, energy=12, color=white, fog=0.7); L.light("flood", 71.4, 4.05, -15.4, yaw=60, energy=12, priority=2, color=white, fog=0.7)
@@ -115,7 +115,7 @@ def lights(L):
 
 def doors(L):
     """The other names: over the doors, and at the foot of the path."""
-    names.over(L, "SHIFT OFFICE", -6, 40, "s", colour="wood"); names.over(L, "MARSHALLING YARD", -6, 40, "n", up=3.43, h=0.42, colour="wood")
+    names.over(L, "SHIFT OFFICE", -6, 40, "s", colour="wood"); names.over(L, "MARSHALLING YARD", -6, 40, "n", up=3.43, h=0.42, back=0.34, colour="wood")
     names.over(L, "BLASTING STORE", 40, 18, "e", up=2.87, h=0.28, colour="red"); names.over(L, "MARSHALLING YARD", 40, 18, "w", colour="wood")
     names.over(L, "PUMP HOUSE", 18, 80, "s", y=-8.8, colour="wood")
     x, z = -26.75, 20.2; y = settle.ground(L, x, 0, z); names.post(L, "UPPER LANDING", x, y or 0, z, -60, h=0.34, most=2.0, colour="wood")

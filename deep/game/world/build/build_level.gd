@@ -166,7 +166,7 @@ func _multi(list: Array, mesh_name: String, far: float, label: String) -> MultiM
 	elif own:
 		mm.mesh = _in_own_skin(mm.mesh, load("res://world/materials/%s.tres" % own))
 	# Too small for anyone to miss their shadows, and there are hundreds: up to 0.5 ms at 4K
-	if mesh_name in ["pebbles", "rock_b"]:
+	if mesh_name in ["pebbles", "rock_b"] or mesh_name.get_slice("@", 0) in data.settings.get("no_shadow", []):
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if far > 0.0:
 		node.visibility_range_end = far
@@ -240,6 +240,8 @@ func _geo() -> Node3D:
 		m.position = _v(c.pos)
 		if c.far > 0.0:
 			m.visibility_range_end = c.far
+		if c.name in data.settings.get("no_shadow", []):
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if c.group:
 			m.add_to_group(c.group, true)
 		top.add_child(m, true)

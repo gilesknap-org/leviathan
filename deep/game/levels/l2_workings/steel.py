@@ -74,7 +74,9 @@ def yard(L):
     L.mesh(holds.bedded(L, yardfloor.YARD, 1), solid=False, name="TrackYard")
     L.mesh(holds.bedded(L, yardfloor.INCLINE, 2), solid=False, name="TrackIncline")
     L.mesh(holds.bedded(L, yardfloor.EAST, 3), solid=False, name="TrackEast")
-    L.room("Shift Office", -12, 40, 0, 48, wall={"wall_panel@mustard": 3, "wall_cable@mustard": 1}, floor="floor_lino", ceil={"ceil_light": 1, "ceil_panel@mustard": 1})
+    # Two of the four tubes light the room, crosswise; the others only glow where they hang. Four shadows on every spot of the floor cost 1 ms more
+    tubes = lambda x, z: dict(energy=6.0, reach=8.5) if (x < -8) == (z > 44) else dict(energy=1.6, reach=3.2)
+    L.room("Shift Office", -12, 40, 0, 48, wall={"wall_panel@mustard": 3, "wall_cable@mustard": 1}, floor="floor_lino", ceil={"ceil_light": 1, "ceil_panel@mustard": 1}, lamp=tubes)
     L.door(-6, 40, "x", leaf="door_leaf", name="OfficeDoor"); L.door(-2, 40, "x", kind="window")
     # Way down for whoever comes along the east boards
     p = at(34, 23.3); L.piece("container", p[0], 0, p[2], 34); L.piece("container", p[0], 2.6, p[2], 34 + 4)
