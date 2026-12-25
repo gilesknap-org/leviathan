@@ -44,6 +44,7 @@ func _ready() -> void:
 	add_child(release)
 	release.thrown.connect(_opened)
 	_hatch()
+	_keep()
 	_drain.call_deferred()
 	_hold_the_fight.call_deferred()
 
@@ -101,8 +102,8 @@ func _hatch() -> void:
 	use.position = Vector3(0, 0.1, -1.4)
 	hatch.add_child(use)
 
-func _hold_the_fight() -> void:
-	_fight = get_node_or_null(^"../TunnelFight") as EncounterZone
+## Here from the first moment: a save is read before anything deferred, and would not find it.
+func _keep() -> void:
 	_kept = Checkpoint.new()
 	_kept.name = "Kept"
 	_kept.needs_flag = SOLVED
@@ -113,6 +114,9 @@ func _hold_the_fight() -> void:
 	mark.rotation.y = deg_to_rad(-45.0)
 	_kept.add_child(mark)
 	add_child(_kept)
+
+func _hold_the_fight() -> void:
+	_fight = get_node_or_null(^"../TunnelFight") as EncounterZone
 	if not Game.flag(SOLVED) and _fight:
 		_fight.trigger = EncounterZone.Trigger.MANUAL
 	else:

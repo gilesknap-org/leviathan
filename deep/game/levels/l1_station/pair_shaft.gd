@@ -87,7 +87,7 @@ func _cradle() -> void:
 	body.set_meta(&"surface", &"metal")
 	var steel := Build.paint("3f474c", 0.7, 0.5)
 	var yellow := Build.paint("b98a25", 0.3, 0.7)
-	Build.part(body, Build.block(Vector3(size.x, 0.05, size.z), 0.01), load("res://world/materials/grate.tres"), Vector3(0, 0.12, 0))
+	_boards(body, size)
 	for z: float in [-0.5, 0.0, 0.5]:
 		Build.part(body, Build.block(Vector3(size.x, 0.2, 0.1), 0.01), steel, Vector3(0, 0.0, z * (size.z - 0.1)))
 	for i in 13:
@@ -108,6 +108,12 @@ func _cradle() -> void:
 	_rail(body, GANG_LO - mid + Vector3(0.1, 0, 0.04), Vector3(HI.x - 0.04, LO.y, LO.z + 0.04) - mid, yellow, steel)
 	_rail(body, Vector3(HI.x - 0.04, LO.y, LO.z + 0.04) - mid, Vector3(HI.x - 0.04, LO.y, HI.z - 0.5) - mid, yellow, steel)
 	_rail(body, Vector3(GANG_LO.x + 0.1, LO.y, GANG_HI.z - 0.04) - mid, Vector3(LO.x + 0.04, LO.y, GANG_HI.z - 0.04) - mid, yellow, steel)
+	# Its own light, on a hook at the far corner: from the lip one sees where to
+	var hook := Vector3(LO.x + 0.3, LO.y + 1.9, LO.z + 0.04) - mid
+	Build.part(body, Build.block(Vector3(0.06, 1.0, 0.06), 0.01), steel, hook + Vector3(0, -0.45, 0))
+	Build.part(body, Build.tube(0.09, 0.11, 0.22), load("res://world/materials/lamp_amber.tres"), hook + Vector3(0, 0.12, 0))
+	CoopKit.lamp(body, hook + Vector3(0.5, 0.4, 0.7), "ffc98a", 7.5, 2.4)
+	CoopKit.lamp(body, Vector3(size.x * 0.35, 1.9, 0.0), "ffd9a0", 5.0, 1.0)
 	# Its two ropes, over a beam in the rock, at the far side
 	Build.part(self, Build.block(Vector3(14.4, 0.3, 0.2), 0.02), Build.paint("5a4030", 0.5, 0.8), Vector3(-4.5, BEAM, LO.z + 0.04))
 	for x: float in [LO.x + 0.1, HI.x - 0.1]:
@@ -115,6 +121,21 @@ func _cradle() -> void:
 		var rope := Build.joint(self, "Rope", Vector3(x, BEAM - 0.25, LO.z + 0.04))
 		Build.part(rope, Build.tube(0.02, 0.02, 1.0), Build.paint("2b2b2b", 0.8, 0.5), Vector3(0, -0.5, 0))
 		_ropes.append(rope)
+
+## Planks across it, a finger apart.
+func _boards(body: Node3D, size: Vector3) -> void:
+	var n := roundi(size.x / 0.3)
+	var many := MultiMesh.new()
+	many.transform_format = MultiMesh.TRANSFORM_3D
+	many.mesh = Build.block(Vector3(size.x / n - 0.03, 0.05, size.z), 0.008)
+	many.instance_count = n
+	for i in n:
+		many.set_instance_transform(i, Transform3D(Basis.IDENTITY, Vector3(((i + 0.5) / n - 0.5) * size.x, 0.125, 0)))
+	var deck := MultiMeshInstance3D.new()
+	deck.name = "Boards"
+	deck.multimesh = many
+	deck.material_override = load("res://world/materials/wood.tres")
+	body.add_child(deck)
 
 func _rail(body: Node3D, a: Vector3, b: Vector3, rail: Material, post: Material) -> void:
 	var way := b - a

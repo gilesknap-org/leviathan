@@ -817,14 +817,14 @@ func _wade(way: Array) -> void:
 			var l := CoopLine.current
 			_say("   Line %.1f out, %.1f used, tripped %.1f, alive '%s', bends %d" % [l.length, l.used, l.tripped, l.energised(), l.path.bends.size()])
 
-## At the socket: a little slack for the walker, and never enough to touch the water.
+## At the socket: enough slack that the walker feels no pull, and too little to touch the water.
 func _mind_slack(until: String) -> void:
 	var time := 0.0
 	while not _noted(until) and time < 150.0:
 		var l := CoopLine.current
 		var spare := l.length - l.used
-		_hold_key(KEY_W, spare < 0.15)
-		_hold_key(KEY_S, spare > 0.35)
+		_hold_key(KEY_W, spare < 0.45)
+		_hold_key(KEY_S, spare > 0.8)
 		if fmod(time, 8.0) < 1.0 / 60.0:
 			_say("   Line %.1f out, %.1f used, tripped %.1f, alive '%s', bends %d, partner %s" % [l.length, l.used, l.tripped, l.energised(), l.path.bends.size(), _pal().global_position.snapped(Vector3.ONE * 0.1)])
 		await _tick()

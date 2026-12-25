@@ -80,6 +80,13 @@ class Walker extends Bot:
 		var on := (_path[0] - player.global_position) * Vector3(1, 0, 1) if _path else Vector3.ZERO
 		return on.normalized().cross(Vector3.UP) * _side * 2.0 if _aside > 0.0 else on
 
+	## Steps on the floor above, or below it, are nobody's fight.
+	func _look_around(delta: float) -> void:
+		super(delta)
+		for e: Variant in _known.keys():
+			if is_instance_valid(e) and not _known[e].get("clear", false) and absf(e.global_position.y - player.global_position.y) > 3.0:
+				_known.erase(e)
+
 	## Close enough to turn for the next corner without cutting this one.
 	func _reached(at: Vector3) -> bool:
 		var off := at - player.global_position
@@ -254,7 +261,8 @@ func _walk(goal: Vector3, title: String, within := REACH) -> void:
 		if Vector2(gap.x, gap.z).length() < within and absf(gap.y) < 1.6 and _player.is_on_floor() and not _busy():
 			break
 		if trace and fmod(seconds, 4.0) < 1.0 / 60.0:
-			_say("   %s, %s, goal %s, %s" % [_state(), title, _bot.goal.snapped(Vector3.ONE * 0.1), "in combat" if Game.in_combat() else "quiet"])
+			_say("   %s, %s, goal %s, %s, sees %s" % [_state(), title, _bot.goal.snapped(Vector3.ONE * 0.1), "in combat" if Game.in_combat() else "quiet",
+				"%s in %s at %s, state %d" % [_bot._target.id, _bot._target.get_parent().name, _bot._target.global_position.snapped(Vector3.ONE * 0.1), _bot._target.state] if is_instance_valid(_bot._target) else "nothing"])
 		# A fight, but nobody in sight: go and look for them
 		alone = alone + 1.0 / 60.0 if Game.in_combat() and not is_instance_valid(_bot._target) else 0.0
 		_bot.goal = _nearest_foe(goal) if alone > 6.0 else goal
@@ -422,7 +430,8 @@ func _floor_ahead(way: Vector3) -> bool:
 
 func _down(edge: Vector3, ladder: Ladder, title: String) -> void:
 	await _walk(edge, title, 0.4)
-	await _climb(ladder, func() -> bool: return _player.global_position.y < ladder.global_position.y + 0.5 and _player.is_on_floor(), title, ladder.global_position, true)
+	# Off the rungs as well: whoever still hangs there and walks on, climbs up again
+	await _climb(ladder, func() -> bool: return _player.global_position.y < ladder.global_position.y + 0.5 and _player.motor.mode != PlayerMotor.Mode.LADDER and _player.is_on_floor(), title, ladder.global_position, true)
 
 func _up(near: Vector3, ladder: Ladder, title: String) -> void:
 	await _walk(ladder.global_position + ladder.global_basis.z * 0.9, title, 0.9)
