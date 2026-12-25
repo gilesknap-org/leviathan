@@ -36,6 +36,7 @@ var _paper: ShaderMaterial
 
 func _ready() -> void:
 	theme = &"garden"
+	first_objective = "Go down into the Garden"
 	for i in 6:
 		_rings.append(Vector4(0, -900, 0, -1))
 	var cuts := []
