@@ -31,6 +31,31 @@ def ground(X, Z):
     return h + (way * 9.0 - h) * near * (X > 17) * s(48, 42, X)
 
 
+def cliffs():
+    """Scenery past the end of the walkable rock: both headlands fall into the sea, with stacks further out."""
+    m = solids.Mesh(); rng = np.random.default_rng(4); noise = solids.field.noise
+    out = np.array([-0.7, 0.3, 1.4, 2.6, 3.3, 3.8, 4.4, 5.6, 6.2, 6.7, 7.4, 8.8, 10.0]); fall = np.array([0, 0, 0.02, 0.07, 0.17, 0.3, 0.42, 0.48, 0.6, 0.74, 0.86, 0.94, 1.0])
+    t = np.linspace(0, 1, 29); out, fall = (np.interp(t, np.linspace(0, 1, 13), v) for v in (out, fall)); zs = np.arange(-70, 74, 1.0)
+    for side in (1, -1):
+        top = ground(np.full(len(zs), 56.0 * side), np.maximum(zs, -6)) * np.interp(zs, [-70, -40, -6], [0.1, 0.7, 1.0])
+        v = np.empty((len(zs), len(t), 3))
+        for i, z in enumerate(zs):
+            for j in range(len(t)):
+                y = top[i] + 0.05 - 0.6 * (j == 0) - fall[j] * (top[i] - SEA + 3)
+                n = noise(z * 0.11, y * 0.12, side * 7.0, 3) * 3.4 + noise(z * 0.36, y * 0.42, side * 3.0, 5) * 1.3 + noise(z * 1.1, y * 1.2, 1.0, 8) * 0.35
+                k = min(1.0, t[j] * 5)
+                v[i, j] = side * (56 + out[j] + (n + 1.2) * k), y + noise(z * 0.5, j * 0.4, 2.0, 6) * 0.5 * k, z + noise(z * 0.4, y * 0.4, 9.0, 7) * 0.8 * k
+        a = (np.arange(len(zs) - 1)[:, None] * len(t) + np.arange(len(t) - 1)).ravel(); b = a + len(t)
+        idx = np.concatenate([np.stack([a, b, a + 1], 1), np.stack([a + 1, b, b + 1], 1)])[:, ::side]
+        v = v.reshape(-1, 3); m.add("rock_prop", v, solids.normals(v, idx), idx, wet=np.interp(v[:, 1], [SEA, SEA + 5], [1.0, 0.5]))
+        for z in np.arange(8, 50, 3.1):  # stones along the join
+            z += rng.uniform(-1.2, 1.2); r = rng.uniform(0.35, 1.1); y = float(ground(np.array([56.0 * side]), np.array([z]))[0])
+            m.rock("rock_prop", r, (side * rng.uniform(56.3, 57.6), y - 0.3 - 0.25 * r, z), rng.uniform(0, 360), seed=int(rng.integers(99)), detail=2, squash=(1.2, 0.8, 1.0), wet=0.6)
+    for x, z, r, tall in ((84, 4, 6, 2.0), (93, 12, 3.4, 1.5), (104, 58, 7, 1.5), (76, 47, 2.6, 1.3), (140, 28, 11, 1.9), (128, -48, 13, 1.6), (70, 112, 6, 1.4), (-86, 62, 7, 1.7), (-112, 20, 11, 1.6)):
+        m.rock("rock_prop", r, (x, SEA - 0.2 * r, z), rng.uniform(0, 360), seed=int(x + z) % 97, detail=3, rough=0.5, squash=(0.8, tall, 1.0), wet=0.8)
+    return m
+
+
 class Build:
     def __init__(self):
         self.L = Level("l1_station", "Station Nine", seed=9)
@@ -52,7 +77,9 @@ class Build:
         L = self.L
         L.terrain((-56, -6, 56, 108), ground, rough=0.45, wet=0.7)
         L.carve_box((-16.4, -0.3, 3.4), (20.4, 9.0, 9.0))
-        L.water(-90, 34, 90, 160, SEA, "sea")
+        for x0, z0, x1, z1 in ((-56, 34, 56, 160), (56, -340, 400, 160), (-400, -340, -56, 160), (-400, 160, 400, 480)):
+            L.water(x0, z0, x1, z1, SEA, "sea")
+        L.mesh(cliffs(), solid=False, name="Cliffs")
         L.node("WaterVolume", (0, SEA, 76), name="Surf", size=(104, 3, 60))
         # Unseen edges: the open sea and the headlands
         for lo, hi in (((-56, -6, 95), (56, 6, 96)), ((-30, -6, 60), (-29, 8, 96)), ((36, -6, 60), (37, 8, 96))):
@@ -68,9 +95,9 @@ class Build:
                 if z not in (64, 68):
                     L.piece("jetty_post", x, 0.05, z)
         L.piece("jetty_post", 0.4, -0.7, 65.6, tilt=(14, 18)); L.piece("jetty_post", 4.3, -1.0, 64.5, tilt=(-10, -24))
-        L.piece("cutter", 7.6, SEA + 0.25, 84.5, 14, tilt=(4, 9))
-        L.cable((5.6, 0.6, 80), (3.9, 0.7, 80), 0.15, 0.03, "rope"); L.cable((6.4, 0.9, 88.5), (3.9, 0.7, 88), 0.05, 0.03, "rope")
-        for x, z, k, y in ((11.5, 78, 2.0, 200), (10.5, 90, 1.7, 20), (13, 85, 2.4, 100), (-9, 66, 1.6, 40), (-14, 72, 2.2, 160), (12, 62, 1.5, 300), (-7, 86, 1.3, 90)):
+        L.node("NellieAshore", (11.5, SEA + 0.7, 84.0), -135, name="Nellie", pitch=2.5, roll=4)
+        L.cable((5.5, 0.1, 80.8), (3.9, 0.7, 84), 0.2, 0.03, "rope"); L.cable((8.3, -0.1, 78.0), (3.9, 0.7, 76), 0.35, 0.03, "rope")
+        for x, z, k, y in ((11.5, 78, 2.0, 200), (10.5, 90, 1.7, 20), (17.8, 87.2, 2.4, 100), (-9, 66, 1.6, 40), (-14, 72, 2.2, 160), (12, 62, 1.5, 300), (-7, 86, 1.3, 90)):
             L.piece("boulder", x, SEA - 0.9, z, y, k)
         # Survey posts: a line that used to be at the water's edge
         for i, x in enumerate((-16, -10, -4, 9, 15)):
