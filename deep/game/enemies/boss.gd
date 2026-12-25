@@ -28,6 +28,10 @@ func _physics_process(delta: float) -> void:
 	_change = maxf(_change - delta, 0.0)
 	super(delta)
 
+## A boss is a fight until it is over, wherever it hides.
+func _mind_the_fight(_delta: float) -> void:
+	pass
+
 func _next_mark() -> float:
 	return phase_marks[phase - 1] if phase <= phase_marks.size() else 0.0
 
