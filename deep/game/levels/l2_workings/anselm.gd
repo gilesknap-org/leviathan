@@ -48,11 +48,18 @@ func _ready() -> void:
 
 func _board_up() -> void:
 	var wood := WorldMaterials.find("wood")
+	for side: float in [-1.0, 1.0]:         # what the boards are nailed to; first in the list, so last to fall
+		var upright := MeshInstance3D.new()
+		upright.mesh = Build.block(Vector3(0.16, 2.44, 0.06), 0.01)
+		upright.material_override = wood
+		upright.position = boards + Vector3(side * 0.95, 1.18, -0.03)
+		add_child(upright)
+		_planks.append(upright)
 	for i in 6:
 		var plank := MeshInstance3D.new()
 		plank.mesh = Build.block(Vector3(2.7, 0.27, 0.05), 0.01)
 		plank.material_override = wood
-		plank.position = boards + Vector3(0.08 * sin(i * 2.3), 0.2 + i * 0.39, 0.03 * (i % 2))
+		plank.position = boards + Vector3(0.08 * sin(i * 2.3), 0.2 + i * 0.39, 0.02 * (i % 2))
 		plank.rotation = Vector3(0, 0, deg_to_rad(5.0 * sin(i * 1.7)))
 		add_child(plank)
 		_planks.append(plank)

@@ -1,0 +1,12 @@
+{
+	"mended": true,
+	"exceptions": [
+		{"name": "Play/Raft", "why": "a broad cap adrift on the pool, to stand on"},
+		{"name": "Play/Pad", "why": "a cap adrift on the black lake"},
+		{"name": "Play/Eye", "why": "the eye in the far wall, sunk in her until it opens"},
+		{"name": "Play/KeepKite", "why": "Kit's kite, caught by its frame on the point of the spire, its tail down the side"},
+		{"name": "Play/CageNotice", "why": "a notice on the side of the lift cage"},
+		{"name": "survey_post", "at": [18.1, 34.0, 23.1], "why": "a helmet hangs on it, and hides it from above"},
+		{"name": "thread_curtain", "at": [1.6, 0.6, 12.8], "why": "a curtain of threads that hangs under water, its root in the roof of the dive"}
+	]
+}

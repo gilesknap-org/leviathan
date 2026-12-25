@@ -25,7 +25,7 @@ case ${1:?command} in
 	kit) "$0" materials; "$py" -c "import export; export.write_kit()"; "$run" headless --script res://world/build/bake_kit.gd -- "$here/.tools/build/kit"; "$run" headless --script res://world/build/adopt_kit.gd; "$run" headless --script res://world/build/feet.gd ;;
 	adopt) "$run" import; "$0" materials; "$run" headless --script res://world/build/adopt_kit.gd; "$run" headless --script res://world/build/feet.gd ;;
 	pieces) "$run" render --script res://world/build/pieces.gd -- "$(realpath -m "$2")" "${@:3}" ;;
-	level) "$py" build.py "$2" "${3:-all}"; "$run" headless --script res://world/build/build_level.gd -- "$2" "$here/.tools/build/$2" ;;
+	level) "$run" python "$py" build.py "$2" "${3:-all}"; "$run" headless --script res://world/build/build_level.gd -- "$2" "$here/.tools/build/$2" ;;
 	float) mkdir -p ".tools/build/$2"; LIST="$here/.tools/build/$2/floating.json" FLOATING=$2 "$run" test floating ;;
 	look) out="$here/.tools/build/$2/floating"; mkdir -p "$out"; SIZE=${SIZE:-640x400} "$run" render --script res://world/build/look_at.gd -- "$2" "$out.json" "$out" "${3:-}" ;;
 	mend) "$run" headless --script res://world/build/mend.gd -- "$2" ;;

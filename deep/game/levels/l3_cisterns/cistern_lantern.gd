@@ -10,6 +10,7 @@ class_name CisternLantern extends Node3D
 
 var _light: OmniLight3D
 var _seed := 0.0
+var _home := Vector3.ZERO
 
 func _ready() -> void:
 	_seed = position.x * 3.1 + position.z * 1.7
@@ -31,7 +32,8 @@ func _ready() -> void:
 	ring.outer_radius = 0.041
 	Build.part(self, ring, brass, Vector3(0, 0.335, 0), Vector3(90, 0, 0))
 	if cord > 0.0:
-		Build.part(self, Build.tube(0.006, 0.006, cord, 6), Build.paint("4a4030", 0.0, 0.9), Vector3(0, 0.37 + cord * 0.5, 0))
+		Build.part(self, Build.tube(0.006, 0.006, cord, 6), Build.paint("4a4030", 0.0, 0.9), Vector3(0, 0.37 + cord * 0.5, 0)).name = "Cable"
+		_home = position
 	if not lit:
 		return
 	_light = OmniLight3D.new()
@@ -55,4 +57,6 @@ func _process(_delta: float) -> void:
 	var t := Time.get_ticks_msec() * 0.001 + _seed
 	_light.light_energy = energy * (1.0 + 0.05 * sin(t * 7.3) + 0.04 * sin(t * 12.7 + 1.0) - 0.22 * WorldFx.pulse)
 	if cord > 0.0:
-		rotation = Vector3(sin(t * 1.1) * 0.03, 0, cos(t * 0.9) * 0.03) * (1.0 + WorldFx.pulse * 1.5)
+		# It swings from where its cord is tied.
+		rotation = Vector3(sin(t * 1.1) * 0.03, 0, cos(t * 0.9) * 0.03) * (1.0 + WorldFx.pulse * 1.5) / maxf(cord * 0.6, 1.0)
+		position = _home + Vector3.UP * (cord + 0.37) - basis.y * (cord + 0.37)
