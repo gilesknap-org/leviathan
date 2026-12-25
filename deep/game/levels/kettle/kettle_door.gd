@@ -59,6 +59,7 @@ func _build() -> Node3D:
 	_glow.position = Vector3(0, 1.75, 0.5)
 	_glow.rotation_degrees = Vector3(-10, 0, 0)
 	add_child(_glow)
+	add_child(hinge)
 	return hinge
 
 ## Somebody looks out. The light comes out first.
