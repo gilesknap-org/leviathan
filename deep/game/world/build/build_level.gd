@@ -392,7 +392,7 @@ func _water(w: Dictionary) -> MeshInstance3D:
 	var size := Vector2(w.hi[0] - w.lo[0], w.hi[1] - w.lo[1])
 	var mesh := PlaneMesh.new()
 	mesh.size = size
-	var fine := 1.5 if w.kind == "sea" else 4.0
+	var fine := (1.5 if size.x < 300.0 else 8.0) if w.kind == "sea" else 4.0
 	mesh.subdivide_width = clampi(int(size.x / fine), 0, 160)
 	mesh.subdivide_depth = clampi(int(size.y / fine), 0, 160)
 	var m := MeshInstance3D.new()

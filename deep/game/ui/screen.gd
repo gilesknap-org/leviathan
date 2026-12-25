@@ -3,6 +3,8 @@ class_name Screen extends Control
 # footer, sounds, and a blurred backdrop.
 
 var can_back := true
+## A page of another screen, which has the backdrop.
+var bare := false
 var footer := "{ui_accept} Select   {ui_cancel} Back"
 
 var _footer := PromptLabel.new()
@@ -118,6 +120,8 @@ func push(next: Screen) -> Screen:
 # ---- parts -------------------------------------------------------------
 
 func backdrop(dark := 0.5, blur := 3.0) -> void:
+	if bare:
+		return
 	_backdrop = ColorRect.new()
 	_backdrop.set_anchors_preset(PRESET_FULL_RECT)
 	var m := ShaderMaterial.new()

@@ -30,12 +30,12 @@ A bare `TriggerVolume` is the general-purpose trigger.
 
 | Class | Exports | Signals and notes |
 | --- | --- | --- |
-| `Zone` | `title`, `announce`, `ambience`, `music` (silence/calm/tense), `direct`, `objective`, `set_flag`, `environment` | First entry shows the title, opens Story's 25 s quiet window and asks for the `direct` line. Every entry sets ambience and resting music. `environment` cross-fades fog, ambient and exposure to another Environment. Tile zones so the player is always in one. |
+| `Zone` | `title`, `announce`, `ambience`, `music` (silence/calm/tense), `direct`, `objective`, `set_flag`, `environment` | First entry shows the title, and lets the map show it; opens Story's 25 s quiet window and asks for the `direct` line. Every entry sets ambience and resting music. `environment` cross-fades fog, ambient and exposure to another Environment. Tile zones so the player is always in one. |
 | `Checkpoint` | `size`, `needs_flag`, `restore_health` | Saves once, never during a fight. A child `Marker3D` is where and which way the player returns. `reached` |
 | `Secret` | `title` | Counted for the end summary. `discovered` |
 | `WaterVolume` | `size` (hangs **below** the node; the node's Y is the surface) | Slows, splashes, conducts the arc lance, carries sound. Move the node in `_physics_process` for tides. |
 | `WindVolume` | `force` (m/s²), `active`, `blow_time`, `still_time`, `masks_noise` | Pushes the player, and hides their noise while it blows. Up-force above 20 lifts. `blowing(on)`, `strength` |
-| `Ladder` | `size` (y is the height), `rungs` | Node at the foot, -Z into the wall. |
+| `Ladder` | `size` (y is the height), `rungs`, `holds` | Node at the foot, -Z into the wall. Got on with the button at either end or between, never by walking in; `Climbing` moves the body, so nothing on the way can catch it. It climbs out on to the nearest floor across the edge, or beside the hole. For a rope or a ladder of your own set `rungs = false` and `holds` to where the hands go (x and z from the node). |
 | `HazardVolume` | `size`, `damage` (per second), `kind`, `active`, `follows_flag`, `hurts_player` | Drills, presses, steam. Hurts enemies too: a weapon for the player to use. |
 
 ## Things to use and take
@@ -150,6 +150,13 @@ pickups, breakables, barrels, encounters, checkpoints, secrets and logs do this 
 
 **Hurting things.** Anything with `take_hit(hit: Hit)` can be hurt. `Fx.explosion(at, radius, damage)` for a blast; `Hit.make(damage, kind, source, position, direction, force)` for the rest.
 `Fx.shake(amount, at, radius)`, `Fx.burst(kind, at, direction)`, `Fx.decal(kind, at, normal, size)` for show.
+
+## The map
+
+The player opens it with `map` (M, View): `ui/notebook.gd` holds the map, all places together, and the journal. A level needs nothing for it but `plan.res`, baked by
+`tools/map/map.sh <id>`; without one (the course) there is only the journal. `Level.walked` (`MapWalk`) notes four times a second which patch of floor each player stands in, and
+`save_state()` keeps it as `map`. Active `ObjectiveMarker`s and the last `Checkpoint` are marked. In the view of all places each level lies where `WholeView.PLACES` puts it;
+nothing of the head may be drawn before the flag `revealed`. `tests/map_shot.gd` draws a map without playing.
 
 ## Checking a level
 

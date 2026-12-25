@@ -35,6 +35,9 @@ var _run := 0.0
 var _sighted := {}
 var _flash := MeshInstance3D.new()
 var _flash_time := 0.0
+# 1 while both hands are on a ladder
+var _away := 0.0
+var _climbing := ClimbingHands.new()
 
 func setup(owner_player: Player) -> void:
 	player = owner_player
@@ -55,6 +58,8 @@ func setup(owner_player: Player) -> void:
 	_flash.visible = false
 	_flash.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_flash)
+	player.view.add_child(_climbing)
+	_climbing.setup(player)
 
 func _model(id: StringName) -> FpModel:
 	if not models.has(id):
@@ -84,8 +89,10 @@ func _present(id: StringName) -> void:
 func warm() -> void:
 	for id: StringName in Game.loadout.weapons + GESTURES.keys():
 		_model(id).show()
+	_climbing.warming = true
 	await get_tree().process_frame
 	await get_tree().process_frame
+	_climbing.warming = false
 	for key: StringName in models:
 		models[key].visible = key == shown
 
@@ -182,6 +189,7 @@ func _process(delta: float) -> void:
 	var aim := ease(arsenal.aim_amount, -1.6)
 	var steady := 1.0 - 0.82 * aim
 	_lower = move_toward(_lower, _lower_to, delta * _lower_rate)
+	_away = move_toward(_away, 1.0 if motor.climbing.on() else 0.0, delta * 6.0)
 	_run = lerpf(_run, 1.0 if motor.sprinting and motor.on_ground and not arsenal.reloading() else 0.0, 1.0 - exp(-9.0 * delta))
 	_sway = _sway.lerp((view.turned / maxf(delta, 0.001)).limit_length(7.0) * 0.011, 1.0 - exp(-9.0 * delta))
 	var kick := Spring.settle(_kick, _kick_speed, 320.0, 26.0, delta)
@@ -213,8 +221,10 @@ func _process(delta: float) -> void:
 	turn += Vector3(_kick.z * 13.0, 0, _twist)
 	if motor.mode == PlayerMotor.Mode.SLIDE:
 		turn.z += 14.0
-	elif motor.mode in [PlayerMotor.Mode.MANTLE, PlayerMotor.Mode.LADDER]:
+	elif motor.mode == PlayerMotor.Mode.MANTLE:
 		at.y -= 0.22
+	at += Vector3(0.05, -0.6, -0.05) * ease(_away, -1.8)
+	turn += Vector3(-14, 10, 0) * ease(_away, -1.8)
 	var tilt := Basis.from_euler(turn * (PI / 180.0))
 	transform = Transform3D(tilt, at + WRIST - tilt * WRIST) * base
 	_flash_time -= delta
