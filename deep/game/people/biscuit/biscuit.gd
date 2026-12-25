@@ -16,6 +16,8 @@ const GRAVITY := 20.0
 const NEAR := 2.1
 const FAR := 3.6
 const LOST := 26.0
+## From the mouth bone's axes to a thing held crosswise.
+const ACROSS := Basis(Vector3.UP, Vector3.BACK, Vector3.RIGHT)
 
 @export var following := true
 ## Has a wrench of Tully's and would like you to know it.
@@ -36,7 +38,11 @@ var _spot: Node3D
 var _seen := {}
 var _path_wait := 0.0
 var _side := 1.0
+## Working away at whatever is in its mouth. For staging.
+var chewing := false
+var _mouth := Node3D.new()
 var _prize: Node3D
+var _snack: Node3D
 var _foe: Enemy
 var _look_wait := 0.0
 var _friend_was := Vector3.INF
@@ -72,9 +78,14 @@ func _ready() -> void:
 	_touch.position.y = 0.5
 	_touch.used.connect(_on_stroked)
 	add_child(_touch)
+	_open_wide()
 	_prize = _wrench()
 	_prize.hide()
-	model.add_child(_prize)
+	_mouth.add_child(_prize)
+	_snack = hard_tack()
+	_snack.transform = Transform3D(Basis(Vector3.RIGHT, 0.5), Vector3(0.03, 0.035, 0.0))
+	_snack.hide()
+	_mouth.add_child(_snack)
 	Fx.warm(global_position)
 
 func set_following(on: bool) -> void:
@@ -98,16 +109,10 @@ func act(clip: StringName, mood: String) -> void:
 		_say(StringName("biscuit_" + clip))
 	model.feel(mood)
 
-## 0, 1 or 2 of them in its mouth.
+## What it has in its mouth: 0 nothing, 1 Tully's wrench, 2 the wrench and a biscuit.
 func hold_wrench(count: int) -> void:
 	_prize.visible = count > 0
-	if count > 1 and _prize.get_child_count() < 6:
-		var other := _wrench()
-		other.position = Vector3(0.0, 0.05, 0.05)
-		other.rotation_degrees = Vector3(0, 24, -14)
-		_prize.add_child(other)
-	elif count < 2 and _prize.get_child_count() > 5:
-		_prize.get_child(5).queue_free()
+	_snack.visible = count > 1
 
 ## Walk there and stop; `arrived` when it does. For staging.
 func go(to: Vector3) -> void:
@@ -342,7 +347,7 @@ func _mind_danger() -> void:
 		_to(Do.SCARE)
 	elif near.any(func(e: Enemy) -> bool: return e.is_hunting()):
 		_drop_wrench()
-		_prize.hide()
+		hold_wrench(0)
 		_to(Do.CURL)
 		_say(&"biscuit_curl")
 
@@ -429,10 +434,40 @@ func _catch_up() -> void:
 
 # ---- the wrench --------------------------------------------------------
 
+## Things are carried on the bone between its teeth, crosswise.
+func _open_wide() -> void:
+	for s: Skeleton3D in model.find_children("*", "Skeleton3D", true, false):
+		if s.find_bone("mouth") >= 0:
+			var jaw := BoneAttachment3D.new()
+			jaw.bone_name = "mouth"
+			s.add_child(jaw)
+			jaw.add_child(_mouth)
+			_mouth.basis = ACROSS
+			return
+	model.add_child(_mouth)
+	_mouth.position = Vector3(0, 0.42, -0.52)
+	_mouth.rotation_degrees = Vector3(0, 90, 8)
+
+func _process(_delta: float) -> void:
+	var t := Time.get_ticks_msec() * 0.001 if chewing else 0.0
+	_prize.basis = Basis(Vector3.RIGHT, sin(t * 15.0) * 0.16) * Basis(Vector3.BACK, sin(t * 7.5) * 0.12)
+
+## A ship's biscuit.
+static func hard_tack() -> Node3D:
+	var m := MeshInstance3D.new()
+	var disc := CylinderMesh.new()
+	disc.top_radius = 0.042
+	disc.bottom_radius = 0.04
+	disc.height = 0.012
+	m.mesh = disc
+	var baked := StandardMaterial3D.new()
+	baked.albedo_color = Color("c98f4e")
+	baked.roughness = 0.9
+	m.material_override = baked
+	return m
+
 func _wrench() -> Node3D:
 	var holder := Node3D.new()
-	holder.position = Vector3(0, 0.42, -0.52)
-	holder.rotation_degrees = Vector3(0, 90, 8)
 	for part: Array in [[Vector3(0.03, 0.012, 0.26), Vector3.ZERO], [Vector3(0.075, 0.016, 0.05), Vector3(0, 0, -0.14)], [Vector3(0.018, 0.016, 0.05), Vector3(0.03, 0, -0.18)],
 			[Vector3(0.018, 0.016, 0.05), Vector3(-0.03, 0, -0.18)], [Vector3(0.06, 0.016, 0.05), Vector3(0, 0, 0.14)]]:
 		var m := MeshInstance3D.new()

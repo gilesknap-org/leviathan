@@ -307,6 +307,6 @@ func _finale(player: Player, bot: Bot, level: Level) -> void:
 		if level.finished:
 			print("WALK %5.0fs LEVEL FINISHED" % clock)
 			return
-		if int(time) % 30 == 0 and fmod(time, 1.0) < 0.017:
+		if int(time) % (3 if trace else 30) == 0 and fmod(time, 1.0) < 0.017:
 			print("WALK   %5.0fs at %s hp %d boss %s" % [clock, player.global_position.snapped(Vector3.ONE * 0.1), player.health, "%d %s at %s" % [Game.boss.health, Enemy.State.keys()[Game.boss.state], Game.boss.global_position.snapped(Vector3.ONE * 0.1)] if is_instance_valid(Game.boss) else "-"], get_tree().get_nodes_in_group(&"enemy").filter(func(e: Enemy) -> bool: return e.alive and e.global_position.y < -20.0).map(func(e: Enemy) -> String: return "%s %s" % [e.id, e.global_position.snapped(Vector3.ONE)]))
 	print("WALK the finale did not end")
