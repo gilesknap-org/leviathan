@@ -168,7 +168,7 @@ func _meet() -> void:
 			escort.adopt(id, w)
 		else:
 			_tend(w, id)
-	Game.set_objective("Head into the hall with the wardens")
+	Game.set_objective("Go past the wardens into the hall")
 
 func _walk(w: Warden, to: Vector3, look: Vector3, time: float, wait: float) -> void:
 	var way := to - w.global_position
