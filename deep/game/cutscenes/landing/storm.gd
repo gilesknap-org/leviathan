@@ -51,6 +51,7 @@ var _was := Vector3.INF
 var _sea: LandingSea
 var _island := LandingSea.ISLAND
 var _approach := 49.5
+var _wave := 56.5
 ## Whether the scene begins with the long take, which looks at the island from high up before anybody in the cabin can see it.
 var _take := false
 ## When the lightning opens the island at the top of the long take, on the parts' clock before the first picture in the wheelhouse.
@@ -65,13 +66,14 @@ func build(scene: Node3D, boat: Node3D, beats: Dictionary) -> void:
 	_late = beats.get(&"island", LandingSea.ISLAND) - LandingSea.ISLAND
 	_approach = beats.get(&"approach", 49.5 + _late) - _late
 	var island := _island
-	var cable: float = beats.get(&"cable", 56.5 + _late) - _late
+	_wave = beats.get(&"wave", 56.5 + _late) - _late
 	# One of them shows the island, and there is no other near it
 	_strokes = [[0.9, 0.34, -34.0, 0.16, 0.7, 2.6, -8.0], [8.9, 0.20, 62.0, 0.12, 0.6, 4.2, -14.0], [15.4, 0.30, -58.0, 0.15, 0.7, 3.4, -11.0],
 		[island, 1.0, 11.0, 0.13, 0.9, 1.45, 2.0], [47.2, 0.22, -70.0, 0.15, 0.7, 3.0, -10.0],
-		[cable + 0.55, 0.62, 40.0, 0.30, 0.8, 0.7, 0.0], [cable + 2.1, 0.45, -30.0, 0.25, 0.7, 0.6, 0.0]]
+		# Behind the wave, as it stands up
+		[_wave - 0.55, 0.62, 66.0, 0.22, 1.0, 0.75, 0.0], [_wave + 2.1, 0.45, -30.0, 0.25, 0.7, 0.6, 0.0]]
 	_take = has_take(beats)
-	_seas = [[-4.3, 0.95, 0.0], [FIRST_SEA, 1.0, 0.7], [1.15, 0.9, -0.3], [13.6, 0.55, 0.5], [24.1, 0.9, 0.4], [26.3, 0.5, 0.2], [31.0, 0.5, 0.4], [cable + 1.3, 0.8, 0.7]]
+	_seas = [[-4.3, 0.95, 0.0], [FIRST_SEA, 1.0, 0.7], [1.15, 0.9, -0.3], [13.6, 0.55, 0.5], [24.1, 0.9, 0.4], [26.3, 0.5, 0.2], [31.0, 0.5, 0.4], [_wave + 0.6, 1.0, 0.7]]
 	if _take:
 		_seas.append_array([[-21.6, 0.95, 0.3], [-14.5, 0.7, -0.2]])
 		_strokes.append([OPENS, 0.8, 11.0, 0.13, 0.9, INF, 0.0])      # too far off to be heard
@@ -537,6 +539,6 @@ func at(on_the_clock: float, boat: Transform3D) -> void:
 	_was = boat.origin
 	_time = t
 
-## Nothing comes over while the island is to be seen.
+## Nothing comes over while the island is to be seen, nor at the jetty before the wave.
 func _clear_at(t: float) -> bool:
-	return t > _island - 2.4 and t < _island + 6.0 or t > _approach - 1.0 and t < _approach + 3.6
+	return t > _island - 2.4 and t < _island + 6.0 or t > _approach - 1.0

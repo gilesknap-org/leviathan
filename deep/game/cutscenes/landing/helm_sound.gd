@@ -17,6 +17,8 @@ var _open := 0.0
 var _begun := false
 var _high := 0.0
 var _fast := 0.0
+## Decibels off the weather: the breath it draws before the wave.
+var hush := 0.0
 
 func _enter_tree() -> void:
 	AudioServer.add_bus()
@@ -53,7 +55,7 @@ func at(open: float, broken: bool, height: float, speed: float, delta: float) ->
 	_high = lerpf(_high, smoothstep(6.0, 45.0, height) * open, slow)
 	_fast = lerpf(_fast, smoothstep(7.0, 32.0, speed) * open, slow)
 	_wall.cutoff_hz = _now.x
-	AudioServer.set_bus_volume_db(AudioServer.get_bus_index(BUS), _now.y)
+	AudioServer.set_bus_volume_db(AudioServer.get_bus_index(BUS), _now.y - hush)
 	for v in _voices:
 		if is_instance_valid(v[0]):
 			(v[0] as AudioStreamPlayer3D).volume_db = v[1] + v[4] * _high + v[5] * _fast \

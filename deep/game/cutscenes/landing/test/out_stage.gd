@@ -1,6 +1,6 @@
 extends Node
 
-const BEATS := {outside = -LandingOutside.HEAD, cabin = 0.0, file = 18.5, island = 37.4, approach = 49.5, cable = 56.5, strike = 59.2, black = 59.74}
+const BEATS := {outside = -LandingOutside.HEAD, cabin = 0.0, file = 18.5, island = 37.4, approach = 49.5, wave = 56.5, strike = 59.2, black = 59.74}
 ## From, to (metres, level with the boat), degrees.
 const VIEWS := {
 	bow = [Vector3(-7, 3.0, -19), Vector3(0, 2.4, -3), 38.0], beam = [Vector3(-17, 3.2, -2), Vector3(0, 2.6, -0.5), 48.0], star = [Vector3(15, 3.0, -9), Vector3(0, 2.6, -1), 46.0],

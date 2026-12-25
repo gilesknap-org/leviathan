@@ -1,6 +1,6 @@
 extends Node
 
-const BEATS := {island = 44.4, approach = 56.5, cable = 63.5, strike = 66.2, black = 66.74}
+const BEATS := {island = 44.4, approach = 56.5, wave = 63.5, strike = 66.2, black = 66.74}
 
 ## On the clock of the second storyboard
 func _course(t: float) -> Vector4:
