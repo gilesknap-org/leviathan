@@ -73,7 +73,7 @@ def yard(L):
     solid(L, (m, c), "BoreStairRail")
     L.mesh(P.track(holds.grounded(L, yardfloor.YARD)), solid=False, name="TrackYard")
     L.mesh(P.track(holds.grounded(L, yardfloor.INCLINE)), solid=False, name="TrackIncline")
-    L.mesh(P.track(holds.grounded(L, [(33, 0, 15.4), (38, -0.2, 14), (45, -1, 9), (52, -2, 5), (57, -2, 2)])), solid=False, name="TrackEast")
+    L.mesh(P.track(holds.grounded(L, yardfloor.EAST)), solid=False, name="TrackEast")
     L.room("Shift Office", -12, 40, 0, 48, wall={"wall_panel@mustard": 3, "wall_cable@mustard": 1}, floor="floor_lino", ceil={"ceil_light": 1, "ceil_panel@mustard": 1})
     L.door(-6, 40, "x", leaf="door_leaf", name="OfficeDoor"); L.door(-2, 40, "x", kind="window")
     # Way down for whoever comes along the east boards
