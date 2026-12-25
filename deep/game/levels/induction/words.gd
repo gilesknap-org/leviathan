@@ -38,7 +38,7 @@ const COACH := {
 const COACH_HANGING := "Tap twice if either of you is hanging."
 
 ## Over the camera at the end.
-const BANNER := "WELL DONE BOTH"
+const BANNER := "WELL DONE, BOTH"
 
 ## The last screen.
 const CERTIFICATE := {
@@ -46,9 +46,9 @@ const CERTIFICATE := {
 	title = "Certificate of Induction",
 	who = "This is to certify that",
 	names = "Marlow and Moss",
-	what = "have been inducted, together, as is compulsory",
+	what = "have been inducted together, as required",
 	time = "Time taken",
-	fell = "Falls, %s",
+	fell = "Times %s fell in",
 	valid = "Valid until this morning",
 }
 const GO_ON := "Go on"

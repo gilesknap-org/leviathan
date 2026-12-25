@@ -89,12 +89,12 @@ Five of the course's own, drawn by `signs.py` in that folder (edit there, run it
 | Room 7 | MIND YOUR PARTNER | A new one takes six weeks |
 | the forks | IT IS ONLY DAMP | Wipe it and move along |
 
-Banner over the camera at the end: `WELL DONE BOTH`. Large yellow numerals on the floor count the ten rooms.
+Banner over the camera at the end: `WELL DONE, BOTH`. Large yellow numerals on the floor count the ten rooms.
 
 ### The certificate (`certificate.gd`, in place of the usual end screen)
 
-HALDEN DEEP / **Certificate of Induction** / This is to certify that / **Marlow and Moss** / have been inducted, together, as is compulsory / *(the photograph just taken)* /
-Time taken · Falls, Marlow · Falls, Moss / Valid until this morning. Button: Go on.
+HALDEN DEEP / **Certificate of Induction** / This is to certify that / **Marlow and Moss** / have been inducted together, as required / *(the photograph just taken)* /
+Time taken · Times Marlow fell in · Times Moss fell in / Valid until this morning. Button: Go on.
 
 ### Titles, objective, switches
 
