@@ -26,7 +26,8 @@ func _process(delta: float) -> void:
 	if is_instance_valid(partner) and (partner.health < 60.0 or partner.down or Game.in_combat()):
 		_shown = 2.0
 	_shown = maxf(_shown - delta, 0.0)
-	_lesson.position = Vector2((size.x - _lesson.size.x) * 0.5, size.y * 0.8)
+	# Between the other hints and the subtitles
+	_lesson.position = Vector2((size.x - _lesson.size.x) * 0.5, size.y - 345.0)
 	_lesson.modulate.a = move_toward(_lesson.modulate.a, 1.0 if _teaching() else 0.0, delta * 3.0)
 	queue_redraw()
 

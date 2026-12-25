@@ -6,7 +6,7 @@ const HIPS := 1.02
 ## Turn of the left arm, left forearm, right arm, right forearm, then the lean of the body, in degrees.
 const POSES := {
 	wave = [Vector3(6, 0, -30), Vector3(40, 0, 0), Vector3(0, 0, 150), Vector3(20, 0, 0), Vector3(0, 0, -3)],
-	here = [Vector3(85, 25, -10), Vector3(5, 0, 0), Vector3(85, -25, 10), Vector3(5, 0, 0), Vector3(-4, 0, 0)],
+	here = [Vector3(10, 0, -48), Vector3(35, 0, 78), Vector3(35, 0, 72), Vector3(10, 0, 28), Vector3(0, 0, -5)],
 	cheer = [Vector3(0, 0, -150), Vector3(0, 0, 0), Vector3(0, 0, 150), Vector3(0, 0, 0), Vector3(4, 0, 0)],
 	shrug = [Vector3(20, 0, -62), Vector3(0, 0, -50), Vector3(20, 0, 62), Vector3(0, 0, 50), Vector3(0, 0, 8)],
 	point = [Vector3(6, 0, -30), Vector3(50, 0, 0), Vector3(0, 0, 92), Vector3(0, 0, 0), Vector3(0, 0, 4)],
