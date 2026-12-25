@@ -1,17 +1,19 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_kll50"]
-[ext_resource type="Texture2D" path="res://world/textures/metal/albedo.webp" id="2_im8vr"]
-[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_43xcw"]
-[ext_resource type="Texture2D" path="res://world/textures/metal/nrh.webp" id="4_sbd7x"]
+[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_im8vr"]
+[ext_resource type="Texture2D" path="res://world/textures/metal/albedo.webp" id="2_43xcw"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_sbd7x"]
+[ext_resource type="Texture2D" path="res://world/textures/metal/nrh.webp" id="4_e16ri"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_wear/wear.webp" id="5_3hv7a"]
 
 [resource]
 resource_name = "steel_galv"
 render_priority = 0
-shader = ExtResource("1_kll50")
-shader_parameter/albedo_map = ExtResource("2_im8vr")
-shader_parameter/nrh_map = ExtResource("4_sbd7x")
-shader_parameter/noise = ExtResource("3_43xcw")
+shader = ExtResource("1_im8vr")
+shader_parameter/wear_map = ExtResource("5_3hv7a")
+shader_parameter/albedo_map = ExtResource("2_43xcw")
+shader_parameter/nrh_map = ExtResource("4_e16ri")
+shader_parameter/noise = ExtResource("3_sbd7x")
 shader_parameter/tint = Color(0.5411765, 0.5882353, 0.59607846, 1)
 shader_parameter/albedo_mix = null
 shader_parameter/scale = null
