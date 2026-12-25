@@ -107,7 +107,7 @@ func _reload(r: Array) -> void:
 	var mark := level._start_transform().origin
 	var bad: Array[String] = []
 	for k: String in was:
-		if was[k] != now[k] and not (k == "objective" and not was[k]):      # a place may say it on arrival
+		if was[k] != now[k] and not (k == "objective" and was[k] in ["", level.first_objective]):      # a place may say it on arrival
 			bad.append("%s was %s, is %s" % [k, was[k], now[k]])
 	if p.global_position.distance_to(mark) > 1.0 or not p.is_on_floor():
 		bad.append("player at %s, floor %s, mark %s" % [p.global_position, p.is_on_floor(), mark])

@@ -101,7 +101,7 @@ All with `run.sh headless --fixed-fps 60 --script res://levels/garden/playtest.g
 `run.sh render --script res://levels/garden/test/cost.gd -- <level>` looks four ways from places all over a level's walkable ground and prints the dearest: draw calls, triangles, lights.
 
 Last run: 24 of 24 marks reached by `check`; the walk takes just under five minutes of play with no help by hand, 66 s of it the ride and 49 s the duet; all seven checkpoints load; no faulty fall;
-no step at the duet's door (`test/sill.gd`).
+no step at the duet's door (`test/sill.gd`). The last fight on Standard: average 10 of 16 won, competent 22 of 24, about 47 s, competent winners end with a median health of 62.
 
 
 ## Words for the copy editor
