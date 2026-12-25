@@ -7,10 +7,11 @@ const SIGNS := HERE + "textures/signs/"
 
 func _init() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(DIR))
-	var rock := {noise = _tex("noise/noise.webp"), wall_albedo = _tex("rock_strata/albedo.webp"), wall_nrh = _tex("rock_strata/nrh.webp"), ground_albedo = _tex("rock_ground/albedo.webp"),
-		ground_nrh = _tex("rock_ground/nrh.webp"), flesh_albedo = _tex("flesh/albedo.webp"), flesh_nrh = _tex("flesh/nrh.webp"), wall_tint = Color("b49a94"), band_tint = Color("cda48c"), ground_tint = Color("a8948c"),
-		brightness = 1.6, relief = 1.3, breathe = 0.09}
-	_save("engine_rock", "engine_rock.gdshader", rock)
+	# The world's scanned stone in this level's colours, under this level's own skins
+	var rock := WorldMaterials.rock({wall_tint = "b49a94", band_tint = "cda48c", ground_tint = "b09c94", brightness = 0.95, relief = 1.3, breathe = 0.09}, HERE + "engine_rock.gdshader")
+	for unused: String in ["pebble_albedo", "pebble_nrh"]:
+		rock.set_shader_parameter(unused, null)
+	ResourceSaver.save(rock, DIR + "engine_rock.tres")
 	var flesh := {noise = _tex("noise/noise.webp"), albedo_map = _tex("flesh/albedo.webp"), nrh_map = _tex("flesh/nrh.webp")}
 	_save("heart", "heart.gdshader", flesh)
 	_save("infection", "heart.gdshader", flesh.merged({squeeze = 0.12}))

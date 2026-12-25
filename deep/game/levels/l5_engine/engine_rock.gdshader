@@ -10,15 +10,13 @@ global uniform float pulse;
 global uniform float breath;
 
 group_uniforms rock;
-uniform sampler2D wall_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D wall_nrh : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
+#include "res://world/shaders/stone.gdshaderinc"
 uniform sampler2D ground_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D ground_nrh : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D fines_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D fines_nrh : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
-uniform float wall_scale = 0.28;
 uniform float ground_scale = 0.36;
-uniform vec3 wall_tint : source_color = vec3(0.75, 0.78, 0.82);
-uniform vec3 band_tint : source_color = vec3(0.95, 0.82, 0.68);
 uniform vec3 ground_tint : source_color = vec3(0.72, 0.70, 0.68);
 uniform float brightness = 1.7;
 uniform float contrast = 1.0;
@@ -83,36 +81,43 @@ void fragment() {
 
 	vec3 stone, skin, glow; float energy, pattern, blood, vault; region(wpos, stone, skin, glow, energy, pattern, blood, vault);
 	float grass = smoothstep(156.0, 160.0, wpos.y) * smoothstep(0.55, 0.85, n.y + (mid.y - 0.5) * 0.5);
-	vec3 albedo = vec3(0.0); vec3 wn = n; vec2 rh = vec2(0.8, 0.5);
-	if (ground < 0.98) {
-		// Two scales of the same rock hide the repeat
-		vec3 a = sample_color(wall_albedo, pl, wall_scale).rgb;
-		vec3 far = sample_color(wall_albedo, pl, wall_scale * 0.23).rgb;
-		a = a * mix(vec3(1.0), far / max(dot(far, vec3(0.333)), 0.02), 0.45) * mix(0.7, 1.4, macro.x);
-		float band = texture(noise, vec2(wpos.y * 0.11 + macro.y * 0.35 + wpos.x * 0.004, 0.37)).x;
-		float fine_band = texture(noise, vec2(wpos.y * 0.42 + macro.y * 0.6 + wpos.z * 0.01, 0.81)).y;
-		// Beds: warm and cool, pale and dark, so walls read as layers from across a cave
-		albedo = a * mix(wall_tint, band_tint, smoothstep(0.42, 0.62, band)) * mix(0.55, 1.45, smoothstep(0.36, 0.64, band * 0.65 + fine_band * 0.35));
-		wn = sample_nrh(wall_nrh, pl, wall_scale, n, relief, rh);
-		// The same map eleven metres wide gives planes and ledges one to four metres across
-		vec2 bh;
-		vec3 broad = sample_nrh(wall_nrh, pl, wall_scale * 0.31, n, relief * 1.15, bh);
-		wn = normalize(wn + (broad - n) * 0.95);
-		albedo *= mix(0.62, 1.22, smoothstep(0.25, 0.75, bh.y));
+	vec3 albedo = vec3(0.1), wn = n; vec2 rh = vec2(0.8, 0.5);
+	// From here on the skin covers the stone altogether, so nobody needs to look the stone up
+	bool bare = flesh < 0.80;
+	float foot = 0.0, worn = 0.0, silt = 0.0, bed = 0.0;
+	if (bare && ground > 0.02) {
+		// As the world's rock: bedrock showing through, broken stone, fine silt. Feet wear a path.
+		vec4 zone = texture(noise, wpos.xz * 0.031 + 0.37);
+		foot = clamp(UV.y + (mid.y - 0.5) * 0.5, 0.0, 1.0);
+		worn = smoothstep(0.25, 0.75, UV.x + (mid.z - 0.5) * 0.45);
+		silt = smoothstep(0.50, 0.60, zone.y + (mid.x - 0.5) * 0.22 - foot * 0.10) * (1.0 - worn);
+		bed = smoothstep(0.50, 0.60, zone.x + (mid.w - 0.5) * 0.20 - foot * 0.08) * (1.0 - silt);
 	}
-	if (ground > 0.02) {
-		vec2 grh;
-		vec3 gn = sample_nrh(ground_nrh, pl, ground_scale, n, relief, grh);
-		vec3 g = sample_color(ground_albedo, pl, ground_scale).rgb * ground_tint * mix(0.65, 1.35, macro.y);
-		float t = clamp(ground + (grh.y - rh.y) * 0.5 * ground * (1.0 - ground) * 4.0, 0.0, 1.0);
-		albedo = mix(albedo, g, t); wn = normalize(mix(wn, gn, t)); rh = mix(rh, grh, t);
+	if (bare && (ground < 0.97 || bed > 0.03)) {
+		albedo = stone_face(pl, n, macro, mid, length(wpos - CAMERA_POSITION_WORLD), relief, wn, rh);
+	}
+	if (bare && ground > 0.02) {
+		vec2 gh;
+		vec3 gn = sample_nrh(ground_nrh, pl, ground_scale, n, relief, gh);
+		vec3 g = sample_color(ground_albedo, pl, ground_scale).rgb * 1.45;
+		float b = smoothstep(0.35, 0.65, bed + (rh.y - gh.y) * 0.7);
+		float fine = smoothstep(0.05, 0.30, max(worn * 0.70, silt * 0.95) + 0.16 - gh.y);
+		if (fine > 0.01) {
+			vec2 sh;
+			vec3 sn = sample_nrh(fines_nrh, pl, 0.55, n, relief, sh);
+			vec3 dust = sample_color(fines_albedo, pl, 0.55).rgb * mix(vec3(0.80, 0.76, 0.70), vec3(1.05, 1.02, 0.98), worn) * mix(0.70, 1.25, mid.w);
+			g = mix(g, dust, fine * 0.92); gn = normalize(mix(gn, sn, fine * 0.85)); gh = mix(gh, vec2(sh.x, 0.25 + 0.3 * sh.y), fine * 0.8);
+		}
+		g *= ground_tint * mix(0.72, 1.28, macro.y) * mix(1.0, 0.74, foot);
+		float t = clamp(ground * (1.0 - b) * 1.6 + (gh.y - rh.y) * 0.8 - 0.25, 0.0, 1.0) * smoothstep(0.02, 0.2, ground);
+		albedo = mix(albedo, g, t); wn = normalize(mix(wn, gn, t)); rh = mix(rh, gh, t);
 	}
 	albedo *= mix(stone, vec3(1.0), smoothstep(152.0, 158.0, wpos.y));
 	albedo = mix(albedo, dot(albedo, vec3(0.5)) * mix(vec3(0.72, 0.62, 0.24), vec3(0.36, 0.44, 0.15), smoothstep(0.35, 0.65, macro.w + mid.z * 0.3 - 0.1)), grass * 0.85);
 	float open = min(mask.a / 0.72, 1.0), edge = max(mask.a - 0.72, 0.0) / 0.28;
 	albedo = pow(albedo, vec3(contrast)) * brightness;
 	// Hollows hold dirt and shade; broken edges are pale and dry
-	albedo *= mix(0.30, 1.0, smoothstep(0.15, 0.95, open)) * (1.0 + 0.75 * edge * smoothstep(0.35, 0.65, rh.y + edge * 0.25));
+	albedo *= mix(0.34, 1.0, smoothstep(0.15, 0.95, open)) * (1.0 + 0.45 * edge * smoothstep(0.35, 0.65, rh.y + edge * 0.25));
 	float metal = 0.0, rough = clamp(rh.x * 1.05, 0.05, 1.0), spec = 0.5;
 	vec3 emit = vec3(0.0);
 
