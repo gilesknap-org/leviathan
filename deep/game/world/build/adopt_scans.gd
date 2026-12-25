@@ -90,7 +90,8 @@ func _init() -> void:
 			maker.add_surface(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, WorldMaterials.find(s.m), s.m)
 		if STAYS.has(id):
 			_keep(id, maker)
-		maker.generate_lods(40.0, 60.0, [])
+		if not id.begins_with("wall_tile") and id != "floor_white":  # single tiles on mortar: thinned out, the mortar comes through
+			maker.generate_lods(40.0, 60.0, [])
 		# A name with a level in it is that level's own dressing
 		var mesh := maker.get_mesh()
 		ResourceSaver.save(mesh, ("res://levels/" if "/" in id else "res://world/kit/") + id.replace("@", "-") + ".res", ResourceSaver.FLAG_COMPRESS)

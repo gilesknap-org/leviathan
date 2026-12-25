@@ -142,7 +142,7 @@ def basin():
     out = np.array([[(hx * np.sign(math.cos(t)) * abs(math.cos(t)) ** (2 / e), y, -.210 + (.010 if k < 6 else -.012) * (y > .75) * 0 + hz * np.sign(math.sin(t)) * abs(math.sin(t)) ** (2 / e)) for t in a] for k, (hx, hz, y) in enumerate(ring)])
     out[6:, :, 2] -= .022        # the ledge for the taps is behind the bowl
     wear = np.array([0, 0, 0, .3, .5, .5, .2, 0, 0, 0, 0])[:, None]; dirt = np.array([.5, .35, .15, .1, .1, .1, .1, .1, .15, .45, .8])[:, None]
-    sheet(m, C, out[:6], wear=wear[:6], grime=dirt[:6], out=(0, 1, 0)); sheet(m, C, out[5:], wear=wear[5:], grime=dirt[5:], out=(0, 1, 0))
+    sheet(m, C, out[:6], wear=wear[:6], grime=dirt[:6], out=(0, -1, 0)); sheet(m, C, out[5:], wear=wear[5:], grime=dirt[5:], out=(0, 1, 0))
     m.lathe(STEEL, [(.030, 0), (.028, .004), (.018, .003), (.016, -.004), (0, -.004)], (0, .744, -.232), seg=16, grime=.4)
     plain(m, C, (-.20, .70, -.03), (.20, .872, 0), .1, .4)
     for s in (-1, 1):

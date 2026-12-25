@@ -108,7 +108,7 @@ def cassette(m, mat, x0, x1, y0, y1, d=.320, seed=0, fold=.06, bolts=True, dents
         D = D + peel[3] * q ** 1.25 + .012 * q * wave(X, Y, seed + 7, .4, 2)
     edge = np.minimum.reduce([X - x0, x1 - X, Y - y0, y1 - Y])
     sheet(m, mat, np.stack([X, Y, -D], -1), wear=np.where(edge < .012, .9, np.where(edge < .055, .15, 0)), grime=rng.uniform(0, .10) + .10 * foul + .22 * np.clip(1 - (Y - y0) / .4, 0, 1) + .30 * np.clip(1 - edge / .07, 0, 1) + (back > .02) * .6,
-          runs=runs_down(X, Y, y0, y1, seed, foul))
+          runs=runs_down(X, Y, y0, y1, seed, foul) if mat.startswith("mat_") else 1.0)
     if bolts:
         for x in (x0 + .045, x1 - .045):
             for y in np.linspace(y0 + .055, y1 - .055, max(2, int((y1 - y0) / .5) + 1)):
