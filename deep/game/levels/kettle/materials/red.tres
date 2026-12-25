@@ -1,16 +1,18 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_8is8r"]
-[ext_resource type="Texture2D" path="res://world/textures/paint/albedo.webp" id="2_ab38k"]
-[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_ocdsm"]
-[ext_resource type="Texture2D" path="res://world/textures/paint/nrh.webp" id="4_opnxd"]
+[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_ab38k"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_enamel/albedo.webp" id="2_ocdsm"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_opnxd"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_enamel/nrh.webp" id="4_qm37v"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_wear/wear.webp" id="5_mrpbv"]
 
 [resource]
 render_priority = 0
-shader = ExtResource("1_8is8r")
-shader_parameter/albedo_map = ExtResource("2_ab38k")
-shader_parameter/nrh_map = ExtResource("4_opnxd")
-shader_parameter/noise = ExtResource("3_ocdsm")
+shader = ExtResource("1_ab38k")
+shader_parameter/wear_map = ExtResource("5_mrpbv")
+shader_parameter/albedo_map = ExtResource("2_ocdsm")
+shader_parameter/nrh_map = ExtResource("4_qm37v")
+shader_parameter/noise = ExtResource("3_opnxd")
 shader_parameter/tint = Color(0.5882353, 0.20784314, 0.16470589, 1)
 shader_parameter/albedo_mix = null
 shader_parameter/scale = null
@@ -18,11 +20,11 @@ shader_parameter/relief = null
 shader_parameter/metallic = null
 shader_parameter/roughness = null
 shader_parameter/rough_map = null
-shader_parameter/wear = null
+shader_parameter/wear = 0.6
 shader_parameter/under = null
 shader_parameter/under_metal = null
-shader_parameter/chips = 0.15
-shader_parameter/grime = 0.5
+shader_parameter/chips = 0.06
+shader_parameter/grime = 0.4
 shader_parameter/grime_color = null
 shader_parameter/streaks = 0.1
 shader_parameter/wetness = null

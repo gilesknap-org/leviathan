@@ -66,6 +66,12 @@ origins; its `TABLE` is the map between the two, and one line there adds a model
 `ceil_light`, `ceil_pipe`, `ceil_beam`. Any model not in the `TABLE` comes in under its own file name, so every prop in `docs/KIT.md` works with
 `piece()`. `wall_cable`, `floor_lino`, `ceil_broken` and a few props are still from `kit.py`. After new models arrive: `build.sh adopt`.
 
+**Scans.** `build.sh scans <folder>` (after `scans.py fetch`) lays scanned CC0 pieces over the kit's of the same name: rocks, jetty, boots, chair, desk. Shapes and
+`kit.json` stay as they are, so levels need no new build, but run it again after `build.sh kit` or `adopt`, which put the old pieces back. A name with a level in it
+(`l1_station/crags_west`) is that level's own dressing, from its `scans.py`, placed with `L.crag()`. Run those again when the ground changes. How to use all this: [LOOK.md](LOOK.md).
+Wear, stains and rust runs lie over painted and poured surfaces in world space (`age.gdshaderinc`), so two of the same piece never look alike. The tide's line and the wet
+near the sea come from `shore.gdshaderinc`; `WorldFx` finds the sea by itself. List and licences: [ASSETS.md](ASSETS.md).
+
 - **Walls are 0.4 m deep** at the ribs, measured inward from the grid line. A prop against a wall has its *back* 0.4 m from the line.
 - Ceilings leave 3.45 m clear; hang lamps at 3.4 or lower. Above 4 m, walls continue in `wall_upper`.
 - **`ceil_light` brings its own lamp.** `room(..., circuit="power", lit=0.6, lamp=dict(style="flicker"))` ties them to a circuit, says how many work

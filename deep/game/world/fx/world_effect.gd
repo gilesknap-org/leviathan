@@ -130,9 +130,9 @@ func _rain_sheet(count: int, box: Vector3, speed: float, slant: Vector3, alpha: 
 	mat.billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mat.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
-	mat.distance_fade_min_distance = 0.3
-	mat.distance_fade_max_distance = 1.6
-	var p := _emitter(count, box.y * 2.0 / speed, box, Vector2(0.012, 0.62), mat)
+	mat.distance_fade_min_distance = 0.8
+	mat.distance_fade_max_distance = 3.0
+	var p := _emitter(count, box.y * 2.0 / speed, box, Vector2(0.006, 0.62), mat)
 	p.transform_align = GPUParticles3D.TRANSFORM_ALIGN_Z_BILLBOARD_Y_TO_VELOCITY
 	var m: ParticleProcessMaterial = p.process_material
 	m.emission_box_extents = Vector3(box.x, 0.5, box.z)
@@ -141,22 +141,33 @@ func _rain_sheet(count: int, box: Vector3, speed: float, slant: Vector3, alpha: 
 	m.spread = 1.5
 	m.initial_velocity_min = speed * 0.9
 	m.initial_velocity_max = speed * 1.1
+	m.scale_min = 0.45
+	m.scale_max = 1.0
 	p.visibility_aabb = AABB(-box - Vector3.ONE * 2, box * 2.0 + Vector3.ONE * 4)
 	return p
 
 ## Follows the camera. Height-field collision keeps it out of doorways and off dry floors. size: the area covered.
 func _rain() -> void:
 	_follow = true
-	var near := _add(_rain_sheet(int(2600 * amount), Vector3(11, 8, 11), 17.0, Vector3(0.16, 0, 0.10), 0.34))
+	var near := _add(_rain_sheet(int(2600 * amount), Vector3(11, 8, 11), 17.0, Vector3(0.24, 0, 0.13), 0.42))
 	(near.process_material as ParticleProcessMaterial).collision_mode = ParticleProcessMaterial.COLLISION_HIDE_ON_CONTACT
-	var splash := _emitter(int(520 * amount), 0.28, Vector3(9, 0.1, 9), Vector2(0.07, 0.07), _dot(Color(0.6, 0.72, 0.8, 0.30), true, true))
+	# A splash only where a drop has struck something: never a dot hanging in the air
+	var mat := _dot(Color(0.6, 0.72, 0.8, 0.34), true, true)
+	mat.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
+	mat.distance_fade_min_distance = 1.2
+	mat.distance_fade_max_distance = 3.5
+	var splash := _emitter(int(900 * amount), 0.16, Vector3(11, 8, 11), Vector2(0.05, 0.022), mat)
 	splash.name = "Splash"
 	add_child(splash)
 	_parts.append(splash)
 	var m: ParticleProcessMaterial = splash.process_material
-	m.emission_shape_offset = Vector3.ZERO
-	m.scale_curve = _ramp([0.2, 1.0])
+	m.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_POINT
+	m.scale_curve = _ramp([0.3, 1.0])
 	_fade(m, Color.WHITE, 0.1, 0.3)
+	near.sub_emitter = near.get_path_to(splash)
+	var falling := near.process_material as ParticleProcessMaterial
+	falling.sub_emitter_mode = ParticleProcessMaterial.SUB_EMITTER_AT_COLLISION
+	falling.sub_emitter_amount_at_collision = 1
 	var field := GPUParticlesCollisionHeightField3D.new()
 	field.size = size
 	field.resolution = GPUParticlesCollisionHeightField3D.RESOLUTION_1024
@@ -188,10 +199,7 @@ func _process(delta: float) -> void:
 		p.visible = not inside
 	if not inside:
 		_parts[0].global_position = cam.global_position + Vector3(0, 2.5, 0) - cam.global_basis.z * Vector3(5, 0, 5)
-		var space := get_world_3d().direct_space_state
-		var at := cam.global_position - cam.global_basis.z * Vector3(6, 0, 6)
-		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3(0, 6, 0), at - Vector3(0, 12, 0), 1))
-		_parts[1].global_position = (hit.position if hit else at) + Vector3(0, 0.06, 0)
+		_parts[1].global_position = _parts[0].global_position
 	_next_flash -= delta
 	if _next_flash <= 0.0:
 		_next_flash = randf_range(9.0, 26.0)
@@ -201,6 +209,8 @@ func _process(delta: float) -> void:
 	_bolt.visible = f > 0.01 and not inside
 	_bolt.light_energy = f * 1.6
 	var fx := WorldFx.current
+	if fx:
+		fx.dusty(inside)
 	if fx and fx.environment and fx.environment.environment.sky:
 		(fx.environment.environment.sky.sky_material as ShaderMaterial).set_shader_parameter(&"flash", f)
 

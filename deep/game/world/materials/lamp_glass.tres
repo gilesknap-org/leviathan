@@ -10,3 +10,4 @@ shader_parameter/tint = Color(1, 1, 1, 1)
 shader_parameter/off_color = null
 shader_parameter/energy = 3.6
 shader_parameter/flicker = null
+shader_parameter/room = null

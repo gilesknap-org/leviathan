@@ -1,0 +1,80 @@
+{
+	"mended": true,
+	"exceptions": [
+		{
+			"name": "Light/Sea",
+			"why": "the sea"
+		},
+		{
+			"name": "Play/Blowhole/Lid",
+			"why": "drawn wider than its mesh by its shader, which closes it against the rock all round"
+		},
+		{
+			"name": "Geo/Station/",
+			"why": "the radio mast: a lattice tower on four feet, so tall and thin that it looks unheld to the scanner",
+			"at": [
+				36.8,
+				26.9,
+				26.0
+			]
+		},
+		{
+			"name": "Geo/Station/",
+			"why": "the water tower, on its four legs",
+			"at": [
+				46.3,
+				21.5,
+				-21.3
+			]
+		},
+		{
+			"name": "Geo/Station/",
+			"why": "a lamp post, planted in the yard",
+			"at": [
+				51.1,
+				20.6,
+				9.0
+			]
+		},
+		{
+			"name": "Geo/Station/",
+			"why": "a lamp post, planted in the yard",
+			"at": [
+				44.1,
+				20.6,
+				31.0
+			]
+		},
+		{
+			"name": "Geo/Jetty/",
+			"why": "a lamp post, planted on the quay",
+			"at": [
+				86.1,
+				5.6,
+				13.2
+			]
+		},
+		{
+			"name": "Geo/Derrick",
+			"why": "the drilling derrick: a lattice tower on four concrete feet"
+		},
+		{
+			"name": "Geo/Station/",
+			"why": "a lamp post at the edge of the yard, on its longer leg",
+			"at": [
+				66.1,
+				20.6,
+				7.0
+			]
+		},
+		{
+			"name": "Geo/Station/",
+			"why": "a lamp post at the edge of the yard, on its longer leg",
+			"at": [
+				67.1,
+				20.6,
+				11.5
+			]
+		}
+	]
+}

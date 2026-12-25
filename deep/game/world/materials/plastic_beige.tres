@@ -1,17 +1,19 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_1fa8c"]
-[ext_resource type="Texture2D" path="res://world/textures/concrete/albedo.webp" id="2_hiojd"]
-[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_461b1"]
-[ext_resource type="Texture2D" path="res://world/textures/concrete/nrh.webp" id="4_iy1fj"]
+[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_hiojd"]
+[ext_resource type="Texture2D" path="res://world/textures/concrete/albedo.webp" id="2_461b1"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_iy1fj"]
+[ext_resource type="Texture2D" path="res://world/textures/concrete/nrh.webp" id="4_xc3el"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_wear/wear.webp" id="5_ofqy4"]
 
 [resource]
 resource_name = "plastic_beige"
 render_priority = 0
-shader = ExtResource("1_1fa8c")
-shader_parameter/albedo_map = ExtResource("2_hiojd")
-shader_parameter/nrh_map = ExtResource("4_iy1fj")
-shader_parameter/noise = ExtResource("3_461b1")
+shader = ExtResource("1_hiojd")
+shader_parameter/wear_map = ExtResource("5_ofqy4")
+shader_parameter/albedo_map = ExtResource("2_461b1")
+shader_parameter/nrh_map = ExtResource("4_xc3el")
+shader_parameter/noise = ExtResource("3_iy1fj")
 shader_parameter/tint = Color(0.65882355, 0.60784316, 0.49803922, 1)
 shader_parameter/albedo_mix = null
 shader_parameter/scale = null

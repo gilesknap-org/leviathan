@@ -106,6 +106,9 @@ def lobe(pos, radius, height, lean=(0.0, 0.0), seed=1, doors=(), material=VEIL, 
             r = r0 * (1 - w) ** 0.7 * (1 + 0.8 * np.exp(-w * 7)) + 0.012
             Pb = ax + np.stack([np.sin(aa[:n]), np.zeros(n), -np.cos(aa[:n])], 1) * (R - r * 0.15)[:, None]
             ribs_m.tube(VESSEL, solids.smooth_path(Pb, 0.2), r, 9, cap=False, wear=0.10, grime=0.5, wet=0.4)
+            for j in range(1, n - 1, 3):                     # roots, by which it holds on to the skin where that draws back
+                skin = near[2][j] - (Pb[j] - near[2][j]) * 0.05 - (Pb[j] - ax[j]) / np.linalg.norm(Pb[j] - ax[j]) * 0.12
+                ribs_m.tube(VESSEL, [Pb[j], (Pb[j] + skin) / 2 - (0, 0.05, 0), skin], [r[j] * 0.8, r[j] * 0.5 + 0.01, r[j] * 0.7 + 0.02], 6, cap=False, wear=0.10, grime=0.5, wet=0.4)
         if depth < 2 and height > 5:
             for sgn in (-1, 1):
                 k = g.uniform(0.45, 0.62) if sgn < 0 else 1.0
@@ -137,19 +140,34 @@ def bulb(m, at, r, material=LAMP, seg=10, rows=7, long=1.35, up=(0, 1, 0), tone=
     return sheet(m, material, P, rib=0.0, free=0.15, tone=tone, lit=1.0, uv=uv, both=False, outward=at)
 
 
-def cluster(m, top, n, spread, drop, size, seed=1, material=LAMP, stalk=VESSEL):
-    """Lamp organs hanging on threads from about one point."""
+def cluster(m, cords, W, top, n, spread, drop, size, seed=1, material=LAMP, stalk=VESSEL):
+    """Lamp organs hanging on threads from about one point. Each thread goes up into the crown (W), or on to the rim of an airway: W is then
+    (its mesh, radius, height above `top`). The threads go into the mesh `cords`: only a mesh of that name is asked whether both its ends are held."""
     g = np.random.default_rng(seed); top = np.asarray(top, float); out = []
     for i in range(n):
         a, q = i * 2.399 + g.uniform(-.3, .3), math.sqrt((i + 0.5) / n) * spread
         d = drop * g.uniform(0.45, 1.0); end = top + (math.cos(a) * q, -d, math.sin(a) * q)
         r = size * g.uniform(0.6, 1.15)
         root = top + (math.cos(a) * q * 0.55, 0.5, math.sin(a) * q * 0.55)
+        if isinstance(W, tuple):
+            root = nearest(W[0], top + (math.cos(a) * W[1], W[2], math.sin(a) * W[1]))
+        elif hit := W.ray(root - (0, 1.6, 0), (0, 1, 0), 9):
+            root = hit[0] + (0, 0.3, 0)
         t = np.linspace(0, 1, 7)[:, None]
-        path = root + (end + (0, r * 1.2, 0) - root) * t + np.array([math.cos(a), 0, math.sin(a)]) * np.sin(t * math.pi) * q * 0.10
-        m.tube(stalk, path, [0.05, 0.03, 0.05], 5, cap=False, wear=0.5, grime=0.3, wet=0.4)
+        path = root + (end + (0, r * 1.5, 0) - root) * t + np.array([math.cos(a), 0, math.sin(a)]) * np.sin(t * math.pi) * q * 0.10
+        cords.tube(stalk, path, [0.05, 0.03, 0.05], 5, cap=False, wear=0.5, grime=0.3, wet=0.4)
         bulb(m, end, r, material, tone=g.uniform(0, 1)); out.append(end)
     return out
+
+
+def nearest(mesh, p, material=None):
+    """The point of a mesh nearest to p, for something that has to touch it."""
+    v = np.concatenate([q[0] for k, items in mesh.parts.items() for q in items if material in (None, k)]); return v[np.argmin(np.linalg.norm(v - np.asarray(p, float), axis=1))].astype(float)
+
+
+def into(hit, deep=0.3):
+    """Under the skin at a place Walls found: where a tendon ends."""
+    return hit[0] - hit[1] * deep
 
 
 def curtain(m, top, drop, material=VEIL, folds=5, depth=0.35, seed=1, ragged=0.35, lit=0.8, free=0.8):
