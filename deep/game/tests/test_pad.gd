@@ -18,6 +18,7 @@ func run() -> Array[String]:
 	Settings.put(&"pad_layout", 0)
 	await _layout()
 	await _follow()
+	await _swap()
 	await _unplugged()
 	await _death()
 	_axis(JOY_AXIS_LEFT_X, 0.0)
@@ -151,3 +152,30 @@ func _death() -> void:
 	_button(JOY_BUTTON_A, false)
 	await _ticks(3)
 	_check(not is_instance_valid(screen) or screen.is_queued_for_deletion(), "A on the death screen does nothing")
+
+## Either hand may take over at any moment, and what it is told follows it.
+func _swap() -> void:
+	_axis(JOY_AXIS_LEFT_X, 0.0)
+	_axis(JOY_AXIS_LEFT_Y, -1.0)
+	await _ticks(3)
+	_check(Controls.pad_active, "the stick did not make it the pad's turn")
+	var move := InputEventMouseMotion.new()
+	move.relative = Vector2(40, 0)
+	move.screen_relative = move.relative
+	Input.parse_input_event(move)
+	await _ticks(2)
+	_check(not Controls.pad_active, "the mouse did not take over from the pad")
+	_check(Input.is_action_pressed(&"move_forward"), "taking the mouse stopped the walk")
+	_axis(JOY_AXIS_LEFT_Y, -0.9)
+	await _ticks(2)
+	_check(Controls.pad_active, "the pad did not take over from the mouse")
+	# A stick that never quite rests is not a hand on the pad.
+	Input.parse_input_event(move)
+	await _ticks(2)
+	_axis(JOY_AXIS_LEFT_Y, -0.2)
+	await _ticks(2)
+	_check(not Controls.pad_active, "a drifting stick took over from the mouse")
+	_axis(JOY_AXIS_LEFT_Y, 0.0)
+	_axis(JOY_AXIS_LEFT_X, 0.5)
+	await _ticks(2)
+	_axis(JOY_AXIS_LEFT_X, 0.0)

@@ -111,8 +111,13 @@ func play(clip: StringName, time: float, rate := 0.0) -> void:
 	var name_ := _find(clip)
 	if name_:
 		_running = false
-		player.stop(true)
-		player.play(name_, 0.03, rate if rate > 0.0 else player.get_animation(name_).length / maxf(time, 0.01))
+		# One swing flows into the next; a shot starts at once.
+		var flows := name_.begins_with("swing") and player.current_animation != name_
+		if flows:
+			player.clear_queue()
+		else:
+			player.stop(true)
+		player.play(name_, 0.07 if flows else 0.03, rate if rate > 0.0 else player.get_animation(name_).length / maxf(time, 0.01))
 		player.advance(0)
 		if has_clip(&"idle"):
 			player.queue(&"idle")

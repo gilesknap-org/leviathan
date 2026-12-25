@@ -44,6 +44,9 @@ func _init() -> void:
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	volatile = volatile or DisplayServer.get_name() == "headless" or OS.has_feature("deep_test")
+	# Four times the pixels is more than most cards have to spare. Said once; the player's own choice stands.
+	if not FileAccess.file_exists(PATH) and DisplayServer.get_name() != "headless" and DisplayServer.screen_get_size().y > 1600:
+		values.scale = 0.65
 	apply_all()
 	Input.joy_connection_changed.connect(_on_pad)
 
