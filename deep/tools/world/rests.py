@@ -114,7 +114,7 @@ def hold(m, h):
         if l > 0.02:
             m.box("steel_galv", (w * 0.97, t * 0.97, l + 0.12), (a + into) / 2, rot, bevel=0.01, grime=0.3); m.box("steel_dark", (w + 0.1, t + 0.1, 0.04), b - axis * 0.01, rot, bevel=0.006)
         else:
-            m.box("black", (w * 0.94, t * 0.94, 0.01), a - axis * 0.03, rot, bevel=0)
+            m.box("rubber", (w * 0.94, t * 0.94, 0.01), a - axis * 0.03, rot, bevel=0)
             for s in (-1, 1):
                 m.box("steel_dark", (0.04, t + 0.03, 0.05), a + x * s * (w / 2), rot, bevel=0.004); m.box("steel_dark", (w + 0.03, 0.04, 0.05), a + n * s * (t / 2), rot, bevel=0.004)
             for k in range(1, int(t / 0.07)):

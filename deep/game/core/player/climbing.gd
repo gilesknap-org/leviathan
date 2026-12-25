@@ -239,10 +239,16 @@ func _roof(at: float) -> bool:
 
 func _climb_out(top: float) -> bool:
 	var line := ladder.to_local(ladder.line(0.0))
-	# Beside whoever stands there; if they fill the place, against them, and they give way.
+	# Beside whoever stands there; if they fill the place, against them, but as far from the other player as may be.
 	for mask: int in [Layers.WORLD | Layers.ENEMY | Layers.PLAYER, Layers.WORLD]:
-		for spot in ladder.floors():
+		var spots := ladder.floors()
+		if mask == Layers.WORLD and Coop.players().size() > 1:
+			spots = spots.duplicate()
+			spots.sort_custom(func(a: Vector3, b: Vector3) -> bool: return _apart(a) > _apart(b))
+		for spot in spots:
 			var feet := ladder.to_global(spot)
+			if mask != Layers.WORLD and _apart(spot) < PlayerMotor.RADIUS * 2.0:
+				continue
 			if motor._fits(feet, PlayerMotor.CROUCH_HEIGHT, mask) and ladder.open(Vector3(line.x, maxf(top, spot.y), line.z), spot, true):
 				at_head = true
 				_follow(Part.OFF, [Vector3(line.x, up, line.z), Vector3(line.x, spot.y, line.z), spot], 0.5 + 0.12 * Vector2(spot.x - line.x, spot.z - line.z).length())
@@ -254,6 +260,18 @@ func _climb_out(top: float) -> bool:
 				Sfx.play(&"mantle", motor.body.global_position, -4.0)
 				return true
 	return false
+
+## How far a place at the top is from the other player. Somebody just getting off there is as good as at the first place already.
+func _apart(spot: Vector3) -> float:
+	var least := INF
+	for other in Coop.players():
+		if other == motor.body:
+			continue
+		var at := ladder.to_local(other.global_position)
+		if other.motor.mode == PlayerMotor.Mode.LADDER and at.y > _top(ladder) - LOW - 0.1 and Vector2(at.x, at.z).length() < Ladder.NEAR:
+			at = ladder.floors()[0]
+		least = minf(least, spot.distance_to(at))
+	return least
 
 func _step_off(ground: float, sliding: bool) -> void:
 	at_head = false

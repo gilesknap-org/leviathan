@@ -47,7 +47,8 @@ Do not move things to other places, do not change fights or routes, and keep pos
 ## What is particular to a level
 
 `game/levels/<id>/afloat.json`: `shell` (names of meshes that are floor and walls), `whole` (nodes that are one thing made of loose meshes,
-such as a big wheel), `exceptions` (`name`, `at` if there are several, `why`), and `mended`. Set `mended` to true once nothing is left: from
+such as a big wheel), `grown` (scattered pieces that grow out of walls and roofs too: they must be held at their foot, not stand),
+`hangs` (beginnings of names of meshes that hang on threads: a hold at the top does, however long), `exceptions` (`name`, `at` if there are several, `why`), and `mended`. Set `mended` to true once nothing is left: from
 then on the suite `floating` fails when something hangs there. Levels without it are named by the suite and left.
 
 ## False or real?
