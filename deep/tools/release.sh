@@ -65,6 +65,9 @@ build() { # preset, file, log
 }
 build Linux "$linux/StationNine.x86_64" "$out/linux.log"
 build Windows "$windows/Station Nine.exe" "$out/windows.log"
+# The two packs hold the same game, but Godot leaves most of the ready-made shaders out of the second one it makes.
+# Nothing in a pack belongs to one system, so Windows gets the first.
+cp "$linux/StationNine.pck" "$windows/Station Nine.pck"
 cp "$here"/release/linux/* "$linux/"
 cp "$here/../docs/PLAYER_GUIDE.md" "$linux/PLAYER GUIDE.txt"
 sed 's/$/\r/' "$here/release/windows/READ ME FIRST.txt" > "$windows/READ ME FIRST.txt"
