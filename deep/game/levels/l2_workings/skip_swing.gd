@@ -19,6 +19,7 @@ var _struck := {}
 var _area := Area3D.new()
 
 func _ready() -> void:
+	add_to_group(&"coop_moving")
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON
 	var mesh := owner.find_child(load_mesh, true, false) as Node3D
 	if mesh:

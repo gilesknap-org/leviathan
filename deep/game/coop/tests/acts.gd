@@ -1,0 +1,760 @@
+extends Node
+# The acts that coop/tests/pair.gd plays. Each runs in both games at once.
+
+var side: SceneTree
+var host: bool:
+	get: return side.who == "host"
+var me: CoopPlayer:
+	get: return level.player as CoopPlayer if is_instance_valid(Game.level) else null
+var partner: CoopPartner:
+	get: return Coop.people.partner
+var level: Level:
+	get: return Game.level as Level
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+# ---- tools -------------------------------------------------------------
+
+func check(ok: bool, what: String) -> bool:
+	print("%s %s: %s" % ["ok  " if ok else "FAIL", side.act, what] + ("" if ok else " [at %.1f s]" % (Time.get_ticks_msec() / 1000.0)))
+	return ok
+
+func note(what: String) -> void:
+	print("note %s: %s" % [side.act, what])
+
+func wait(seconds: float) -> void:
+	await get_tree().create_timer(seconds, true, false, true).timeout
+
+func until(what: Callable, longest := 8.0) -> bool:
+	var from := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - from < longest * 1000.0:
+		if what.call():
+			return true
+		await get_tree().process_frame
+	return what.call()
+
+## Both arrive here before either goes on.
+func meet(name_: String) -> void:
+	var here := "%s_%s" % [side.act, name_]
+	var role := "host" if host else "guest"
+	var other := "guest" if host else "host"
+	FileAccess.open(side.folder.path_join(here + "." + role), FileAccess.WRITE).store_string("x")
+	if not await until(func() -> bool: return FileAccess.file_exists(side.folder.path_join(here + "." + other)), 45.0):
+		check(false, "the other side never came to '%s'" % name_)
+
+## Show each other `mine` and return theirs.
+func swap(name_: String, mine: Dictionary) -> Dictionary:
+	var role := "host" if host else "guest"
+	var other := "guest" if host else "host"
+	var base: String = side.folder.path_join("%s_%s_note." % [side.act, name_])
+	var file := FileAccess.open(base + role + ".tmp", FileAccess.WRITE)
+	file.store_var(mine)
+	file.close()
+	DirAccess.rename_absolute(base + role + ".tmp", base + role)
+	if not await until(func() -> bool: return FileAccess.file_exists(base + other), 45.0):
+		check(false, "no notes from the other side for '%s'" % name_)
+		return {}
+	return FileAccess.open(base + other, FileAccess.READ).get_var()
+
+func key(code: Key, on: bool) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = code
+	event.keycode = code
+	event.pressed = on
+	Input.parse_input_event(event)
+
+func hold(code: Key, time: float) -> void:
+	key(code, true)
+	await wait(time)
+	key(code, false)
+	await wait(0.05)
+
+func face(at: Vector3) -> void:
+	var to := at - me.view.aim_origin()
+	me.view.set_facing(atan2(-to.x, -to.z), atan2(to.y, Vector2(to.x, to.z).length()))
+
+## Walk there on foot, in a straight line.
+func walk(to: Vector3, near := 0.5, longest := 14.0) -> bool:
+	key(KEY_W, true)
+	var start := level
+	var there := await until(func() -> bool:
+		if not is_instance_valid(level) or level != start or not me:
+			return true
+		var way := (to - me.global_position) * Vector3(1, 0, 1)
+		if way.length() > 0.05:
+			me.view.set_facing(atan2(-way.x, -way.z))
+		return way.length() < near, longest)
+	key(KEY_W, false)
+	if not is_instance_valid(start) or level != start:
+		return check(false, "the level went away while walking to %s" % to)
+	if not there:
+		var by := me.get_last_slide_collision()
+		check(false, "walks to %s; stuck at %s against %s, control %s, menu %s, mode %d, way %s" % [to, me.global_position,
+			by.get_collider() if by else null, me.controlled, me.in_menu, me.motor.mode, me.velocity])
+	await wait(0.2)
+	return there
+
+## Look at a thing and press the button for as long as it needs.
+func press(thing: Node3D) -> void:
+	face(thing.use_point())
+	await until(func() -> bool: return me.interact.target == thing, 2.0)
+	if me.interact.target != thing:
+		check(false, "%s cannot be used from %s; in view is %s" % [thing.name, me.global_position, me.interact.target])
+		return
+	await hold(KEY_E, float(thing.hold_time) + 0.15)
+
+## Everything both must agree about.
+func digest() -> Dictionary:
+	var items: Dictionary = level.save_state().items
+	var open := {}
+	for d: Door in level.find_children("*", "Node3D", true, false).filter(func(n: Node) -> bool: return n is Door):
+		open[String(d.name)] = [d.is_open, d.sealed]
+	var flags := Game.flags.duplicate()
+	return {items = items, doors = open, flags = flags, objective = Game.objective, weapons = Game.loadout.weapons.duplicate(),
+		amber = Game.loadout.amber, keys = Game.loadout.keys.duplicate(), level = Game.level_id, epoch = Coop.tale.epoch,
+		foes = Coop.foes.count(), checkpoint = Game.checkpoint_id}
+
+func compare(name_: String) -> void:
+	await wait(0.8 + Coop.link.round_trip)
+	var mine := {}
+	var theirs := {}
+	# Something may be on its way at the very moment of looking. It has two more chances to arrive.
+	for turn in 3:
+		mine = digest()
+		theirs = await swap("%s%d" % [name_, turn], mine)
+		mine.erase("checkpoint")
+		theirs.erase("checkpoint")
+		if mine == theirs or theirs.is_empty():
+			break
+		await wait(0.7 + Coop.link.round_trip)
+	for k: String in mine:
+		check(mine[k] == theirs.get(k), "both agree on %s%s" % [k, "" if mine[k] == theirs.get(k) else ": %s here, %s there" % [mine[k], theirs.get(k)]])
+
+func settled() -> bool:
+	return await until(settled_now, 40.0)
+
+func close_menus() -> void:
+	if level and level.hud and level.hud._open:
+		level.hud._open.queue_free()
+		await get_tree().process_frame
+
+# ---- the acts ----------------------------------------------------------
+
+func join() -> void:
+	if host:
+		check(Coop.open_game(side.port) == "", "the host opens a game")
+		await meet("open")
+	else:
+		await meet("open")
+		check(CoopLan.parse("999.1.1.1", 1).is_empty(), "a bad address is refused")
+		check(Coop.join("8.8.8.8").contains("home network"), "an address outside the home is refused")
+		check(Coop.join("127.0.0.1:%d" % side.port) == "", "the guest asks to join")
+		check(await until(func() -> bool: return Coop.active, 12.0), "the guest is let in")
+	if host:
+		check(await until(func() -> bool: return Coop.link.other != 0, 15.0), "the host sees somebody join")
+		Game.new_game(Tuning.STANDARD)
+	check(await settled(), "both are in the level")
+	check(Coop.players().size() == 2, "there are two players")
+	check(Coop.guest != host and Coop.host == host, "each knows which it is")
+	check(Coop.name_of(me) == ("Marlow" if host else "Moss") and Coop.name_of(partner) == ("Moss" if host else "Marlow"), "each has the right name")
+	check(level.get_node_or_null("ForTwo") != null and level.get_node_or_null("ForOne") == null, "the level is laid out for two")
+	check(not partner.visible or me.global_position.distance_to(partner.global_position) > 0.5, "nobody is drawn inside the other")
+	await wait(0.6)
+	# The first word of where they are may have to be sent twice.
+	check(await until(func() -> bool: return partner.visible and me.global_position.distance_to(partner.global_position) > 0.8, 3.0), "they stand side by side")
+	if host:
+		for id: StringName in [&"spanner", &"rivet_gun", &"breacher"]:
+			Game.loadout.give_weapon(id)
+			Game.loadout.loaded[id] = 12
+		Game.loadout.reserve = {rivets = 48, shells = 12}
+	check(await until(func() -> bool: return Game.loadout.has_weapon(&"rivet_gun") and Game.loadout.has_weapon(&"breacher")), "weapons are shared")
+	Game.loadout.reserve[&"rivets"] = 48
+	me.arsenal.select(&"rivet_gun")
+	check(await until(func() -> bool: return partner.weapon == &"rivet_gun"), "each sees what the other holds")
+	note("round trip %d ms" % roundi(Coop.link.round_trip * 1000.0))
+	check(Coop.signs.teach > 0.0, "each is told how to point")
+	var warning := CoopScreen.exit_warning()
+	check(warning.contains("Moss will be disconnected") if host else warning.contains("Marlow keeps the save"), "and what leaving would mean")
+	await compare("start")
+
+func move() -> void:
+	await meet("go")
+	# One walks while the other watches how evenly it looks.
+	for turn in 2:
+		await meet("turn%d" % turn)
+		if host == (turn == 0):
+			await hold(KEY_W, 1.6)
+			await wait(1.0)
+		else:
+			var from := partner.global_position
+			var last := from
+			var steps: Array[float] = []
+			var then := Time.get_ticks_usec()
+			var before := then
+			var end := Time.get_ticks_msec() + 2600
+			while Time.get_ticks_msec() < end:
+				await get_tree().physics_frame
+				# As if every tick took as long as it should: this machine is a busy one.
+				# What is seen now was worked out in the last tick, so it is that one's length that counts.
+				steps.append(partner.global_position.distance_to(last) / maxf((then - before) * 0.00006, 1.0))
+				before = then
+				then = Time.get_ticks_usec()
+				last = partner.global_position
+			check(last.distance_to(from) > 3.0, "the walk is seen here (%.1f m)" % last.distance_to(from))
+			var moving := steps.filter(func(s: float) -> bool: return s > 0.02)
+			moving.sort()
+			var usual: float = moving[moving.size() / 2] if moving else 0.0
+			check(steps.max() < usual * 2.5, "without jumps: %.3f m a tick, %.3f at most" % [usual, steps.max()])
+			var held := 0
+			for i in range(1, steps.size() - 1):
+				held += int(steps[i] < usual * 0.2 and steps[i - 1] > usual * 0.5 and steps[i + 1] > usual * 0.5)
+			check(held <= 2, "without stops (%d)" % held)
+	await meet("rest")
+	await wait(0.5 + Coop.link.round_trip)
+	var theirs := await swap("spots", {at = me.global_position, yaw = me.view.yaw})
+	var off := partner.global_position.distance_to(theirs.at)
+	check(off < 0.08, "at rest each is where the other says (%.3f m off)" % off)
+	key(KEY_CTRL, true)
+	await wait(0.7 + Coop.link.round_trip)
+	await meet("low")
+	check(partner.motor.crouched == me.motor.crouched, "crouching shows")
+	await meet("up")
+	key(KEY_CTRL, false)
+	await wait(0.4)
+	# Pointing and gestures.
+	if not host:
+		Coop.signs.point(me, Vector3(1, 2, 3))
+		Coop.signs.gesture(me, &"now")
+	check(await until(func() -> bool: return Coop.signs.marks.any(func(m: Dictionary) -> bool: return m.number == 1)), "a marker both can see")
+	check(await until(func() -> bool: return Coop.signs.counting() > 0.0), "a count both can hear")
+	var count := await swap("count", {at = Coop.signs.count_to, now = Coop.clock(), real = Time.get_unix_time_from_system()})
+	check(absf(count.at - Coop.signs.count_to) < 0.001, "the count ends at one moment on the shared clock")
+	var apart := absf((count.now - count.real) - (Coop.clock() - Time.get_unix_time_from_system()))
+	check(apart < 0.03, "the shared clocks agree (%.1f ms apart)" % (apart * 1000.0))
+	# One looks at another window, or their pad runs flat.
+	for turn in 2:
+		await meet("away%d" % turn)
+		if host == (turn == 0):
+			level.hud._stop_for_player()
+		await wait(0.5 + Coop.link.round_trip)
+		if host == (turn == 0):
+			check(level.hud._open is PauseMenu and me.in_menu, "nobody at the controls: the menu opens here")
+		else:
+			check(level.hud._open == null and me.controlled, "and not for the other")
+			var from := me.global_position
+			await hold(KEY_S, 0.3)
+			check(me.global_position.distance_to(from) > 0.4, "who can go on")
+		check(not get_tree().paused, "the world does not stop")
+		await meet("back%d" % turn)
+		if host == (turn == 0):
+			(level.hud._open as Screen).close()
+			check(await until(func() -> bool: return level.hud._open == null and me.controlled, 2.0), "and play goes on when they are back")
+
+## Keeps the one behind the door from coming out before its act, and the checkpoint on the way there from being brushed
+## before there is anything to remember.
+func hold_resident(on: bool) -> void:
+	level.get_node("Checkpoint").set_physics_process(not on)
+	if host:
+		var who: Enemy = level.get_node("Fight/Resident")
+		if on and who.process_mode != Node.PROCESS_MODE_DISABLED:
+			who.process_mode = Node.PROCESS_MODE_DISABLED
+			who.senses.close()
+		elif not on and who.process_mode == Node.PROCESS_MODE_DISABLED:
+			who.process_mode = Node.PROCESS_MODE_INHERIT
+			who.senses.setup(who)
+
+func doors() -> void:
+	hold_resident(true)
+	var switch: Switch = level.get_node("PowerSwitch")
+	var door: Door = level.get_node("Door")
+	await meet("go")
+	if not host:
+		await walk(Vector3(-3, 0, 5.6))
+		await press(switch)
+	check(await until(func() -> bool: return switch.is_on), "the guest throws the switch, and both see it thrown")
+	check(await until(func() -> bool: return bool(Game.flag(&"example_power"))), "its flag is set for both")
+	check(await until(func() -> bool: return Game.objective == "Get through the door"), "both have the new objective")
+	await meet("power")
+	if host:
+		await walk(Vector3(0, 0, 5.4))
+		await press(door._handles[1])
+	check(await until(func() -> bool: return door.is_open), "the host opens the door for both")
+	await meet("opened")
+	if not host:
+		await walk(Vector3(0.6, 0, 5.6))
+		await press(door._handles[1])
+	check(await until(func() -> bool: return not door.is_open), "the guest shuts it for both")
+	await wait(0.8)
+	check(door._panel.transform.origin.length() < 0.01, "it is really shut")
+	await meet("shut")
+	if host:
+		await press(door._handles[1])
+	await until(func() -> bool: return door.is_open)
+	await compare("doors")
+
+func things() -> void:
+	hold_resident(true)
+	await meet("go")
+	# A pickup that the level put there is enough for both.
+	var rivets := Game.loadout.reserve.get(&"rivets", 0) as int
+	if not host:
+		await walk(Vector3(2, 0, 14), 0.3)
+	check(await until(func() -> bool: return level.get_node_or_null("Rivets") == null), "the guest takes the rivets, and they are gone for both")
+	check(await until(func() -> bool: return Game.loadout.reserve.get(&"rivets", 0) > rivets), "both have more")
+	await meet("taken")
+	# A crate.
+	var crate := level.get_node("Crate") as Node3D
+	if not host:
+		await walk(Vector3(-8.6, 0, 11))
+		me.arsenal.select(&"rivet_gun")
+		await wait(0.6)
+		for i in 6:
+			if is_instance_valid(crate) and not crate.is_queued_for_deletion():
+				face(crate.global_position)
+				await get_tree().process_frame
+				click(true)
+				await wait(0.1)
+				click(false)
+				await wait(0.25 + Coop.link.round_trip)
+	check(await until(func() -> bool: return level.get_node_or_null("Crate") == null), "the guest shoots a crate to pieces for both")
+	await meet("crate")
+	# The example valve.
+	var valve: SharedValve = level.get_node("Valve")
+	if host:
+		await walk(Vector3(3, 0, 5.8))
+		await press(valve)
+	else:
+		await walk(Vector3(2.6, 0, 6.2))
+		await until(func() -> bool: return valve.quarters == 1)
+		await press(valve)
+	check(await until(func() -> bool: return valve.quarters == 2), "each turns the example valve a quarter")
+	await meet("half")
+	if not host:
+		valve.kick()
+	check(await until(func() -> bool: return valve.quarters == 3), "Coop.ask() reaches the host, and the answer comes back")
+	await meet("asked")
+	if host:
+		valve.reset()
+	check(await until(func() -> bool: return valve.quarters == 0), "a thing can go back to its start")
+	await meet("reset")
+	# Something a script swings about.
+	var swinger := level.get_node("Swinger") as Node3D
+	if host:
+		for i in 40:
+			swinger.position.x = 10.0 + sin(i * 0.1)
+			await get_tree().physics_frame
+		swinger.position.x = 8.0
+	check(await until(func() -> bool: return absf(swinger.position.x - 8.0) < 0.01), "coop_moving things move for both")
+	# Riding the lift together.
+	var lift: ElevatorPlatform = level.get_node("Lift")
+	await walk(Vector3(6.5 if host else 7.5, 0, 9), 0.25)
+	await meet("aboard")
+	if host:
+		lift.go()
+	var worst := 0.0
+	await until(func() -> bool: return lift.global_position.y > 0.5, 4.0)
+	var end := Time.get_ticks_msec() + 900
+	while Time.get_ticks_msec() < end:
+		await get_tree().physics_frame
+		worst = maxf(worst, absf(partner.global_position.y - lift.global_position.y - 0.1))
+	check(worst < 0.12, "the partner's feet stay on the lift (%.3f m off at worst)" % worst)
+	check(await until(func() -> bool: return lift.at_end and not lift.moving and lift.global_position.y > 3.05), "the lift arrives for both")
+	check(me.global_position.y > 3.0, "and has carried this player up")
+	await meet("up")
+	if host:
+		lift.go()
+	await until(func() -> bool: return not lift.at_end and lift.global_position.y < 0.15)
+	await compare("things")
+
+func click(on: bool) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = on
+	Input.parse_input_event(event)
+
+func fight() -> void:
+	var zone: EncounterZone = level.get_node("Fight")
+	# Neither is meant to fall yet.
+	me.invulnerable = true
+	hold_resident(false)
+	var door: Door = level.get_node("Door")
+	await meet("go")
+	Game.loadout.loaded[&"rivet_gun"] = 12
+	Game.loadout.reserve[&"rivets"] = 60
+	Game.loadout.reserve[&"shells"] = 16
+	Game.loadout.injectors = 3
+	var bodies := {}
+	var hits := [0, 0]
+	me.hit_landed.connect(func(_h: Hit, killed: bool) -> void:
+		hits[0] += 1
+		hits[1] += int(killed))
+	await walk(Vector3(-0.4 if host else 0.5, 0, 6.5), 0.4)
+	await walk(Vector3(-0.4 if host else 0.5, 0, 2.0), 0.4)
+	await meet("inside")
+	await walk(Vector3(-2 if host else 2, 0, -0.5), 0.5)
+	check(await until(func() -> bool: return zone.running), "the fight has started for both")
+	check(await until(func() -> bool: return door.sealed and not door.is_open), "the door is sealed for both")
+	var bot := Bot.new()
+	bot.setup(me, &"competent", 5 if host else 9)
+	add_child(bot)
+	bot.goal = Vector3(-1.5 if host else 1.5, 0, -6)
+	var worst := 0.0
+	var whose := ""
+	var leaps := 0
+	var from := Time.get_ticks_msec()
+	while not zone.done and Time.get_ticks_msec() - from < 80000:
+		await get_tree().physics_frame
+		for e: Enemy in get_tree().get_nodes_in_group(&"enemy"):
+			bodies[e.get_instance_id()] = true
+			if not host and e.alive and Coop.foes._tracks.has(Coop.foes.id_of(e)):
+				leaps += int(Coop.foes._tracks[Coop.foes.id_of(e)].jumped)
+				if e.velocity.length() > worst:
+					worst = e.velocity.length()
+					var track: CoopTrack = Coop.foes._tracks[Coop.foes.id_of(e)]
+					whose = "%s at %s, %s, shown for %.3f, slip %s, of %s" % [e.id, e.global_position, e.velocity, track._asked, track._slip,
+						track.marks.slice(0, 4).map(func(m: CoopTrack.Mark) -> String: return "%.3f %s" % [m.time, m.at.snapped(Vector3.ONE * 0.01)])]
+	bot.queue_free()
+	if not check(zone.done, "the fight ends for both") and host:
+		note("left over: %s, %d to come" % [zone._alive.map(func(e: Enemy) -> String: return "%s at %s, state %d, alive %s" % [e.id, e.global_position, e.state, e.alive]), zone._pending])
+	check(await until(func() -> bool: return not door.sealed), "the door is free again")
+	note("%d hits, %d kills by this one; %d bodies seen, %d leaps shown as such, fastest %.1f m/s" % [hits[0], hits[1], bodies.size(), leaps, worst])
+	if not host:
+		check(hits[0] > 0, "the guest's shots land")
+		check(worst < 35.0, "no enemy jumps about (%.1f m/s at most, %s)" % [worst, whose])
+	var theirs := await swap("count", {bodies = bodies.size()})
+	# Four and a resident for one; a dead host may let a skitter out.
+	check(bodies.size() >= 7, "there were more of them than for one (%d, against 5)" % bodies.size())
+	check(theirs.bodies == bodies.size(), "both met the same number")
+	check(await until(func() -> bool: return Game.objective == "Leave"), "both are told what is next")
+	me.invulnerable = false
+	await wait(1.5)
+	await compare("after")
+
+func down() -> void:
+	for turn in 2:
+		await meet("go%d" % turn)
+		var falls := host == (turn == 1)
+		me.health = 100.0
+		if falls:
+			await walk(Vector3(1.0, 0, -2), 0.3)
+		else:
+			await walk(Vector3(-1.0, 0, -2), 0.3)
+		await meet("close%d" % turn)
+		if turn == 0 and host:
+			# The host's world hurts the guest.
+			partner.take_hit(Hit.make(60.0, &"melee", null, partner.aim_point(), Vector3.BACK))
+			partner.take_hit(Hit.make(80.0, &"melee", null, partner.aim_point(), Vector3.BACK))
+		elif turn == 1 and host:
+			me.take_hit(Hit.make(60.0, &"melee", null, me.aim_point(), Vector3.BACK))
+			me.take_hit(Hit.make(80.0, &"melee", null, me.aim_point(), Vector3.BACK))
+		if falls:
+			check(await until(func() -> bool: return me.down), "this player falls instead of dying")
+			check(not me.targetable(), "and is left alone")
+		else:
+			check(await until(func() -> bool: return partner.down), "the partner is seen to fall")
+		await meet("fallen%d" % turn)
+		if falls:
+			check(await until(func() -> bool: return not me.down and me.alive and me.controlled, 9.0), "and is helped up")
+			check(me.health >= 30.0 and me.health <= 40.0, "with some health (%d)" % me.health)
+		else:
+			await press(partner.get_node("Help"))
+			check(await until(func() -> bool: return not partner.down), "holding the button helps them up")
+	await compare("up")
+
+func both_down() -> void:
+	await meet("go")
+	var was: int = Coop.tale.epoch
+	if host:
+		check(Game.checkpoint_id == "Checkpoint", "the checkpoint on the way was reached")
+	# Whoever was helped up in the act before cannot be hurt for a moment.
+	await until(func() -> bool: return me._shield <= 0.0)
+	await meet("ready")
+	Coop.people.hurting = true
+	me.take_hit(Hit.make(60.0, &"melee", null, me.aim_point(), Vector3.BACK))
+	me.take_hit(Hit.make(80.0, &"melee", null, me.aim_point(), Vector3.BACK))
+	Coop.people.hurting = false
+	check(me.down, "this one is down")
+	check(await until(func() -> bool: return Coop.tale.epoch == was + 1, 12.0), "with both down the level goes back")
+	check(await settled(), "both are in it again")
+	check(me.alive and not me.down, "on their feet")
+	check(me.global_position.distance_to(Vector3(0, 0, 6)) < 3.0, "at the checkpoint (%s)" % me.global_position.snapped(Vector3.ONE * 0.1))
+	check(level.get_node("PowerSwitch").is_on, "what was done before it is still done")
+	check(not level.get_node("Fight").done, "what came after is not")
+	if "things" in side.plan:
+		check(level.get_node_or_null("Crate") == null, "broken things stay broken")
+	await compare("back")
+
+func next() -> void:
+	await meet("go")
+	var was: int = Coop.tale.epoch
+	if host:
+		level.finish()
+	check(await until(func() -> bool: return level.hud._open is Summary), "both see the summary")
+	await meet("read")
+	if not host:
+		check(not Coop.may_move_on(), "the guest says it is ready")
+		await wait(0.5 + Coop.link.round_trip)
+	await meet("guest_done")
+	if host:
+		check(Coop.tale.epoch == was, "nobody is dragged on")
+		Coop.may_move_on()
+	check(await until(func() -> bool: return Coop.tale.epoch == was + 1, 15.0), "both go on together")
+	check(await settled(), "both are in the next level")
+	check(Game.level_id == &"l2_workings", "it is the next one")
+	check(Game.loadout.has_weapon(&"rivet_gun"), "with what they carried")
+	check(me.global_position.distance_to(Vector3(0, 0, 17)) < 3.0, "at its start")
+	await compare("next")
+	# A scene for both.
+	await meet("scene")
+	if host:
+		Story.cutscene(&"cs_power")
+	check(await until(func() -> bool: return Story.in_cutscene), "a scene plays for both")
+	await wait(0.4)
+	check(Coop.skip_hint().begins_with("Both players"), "both are told that it takes two to skip")
+	if host:
+		key(KEY_E, true)
+		await wait(1.5)
+		check(Story.in_cutscene, "one alone cannot skip it")
+		check(Coop.skip_hint().begins_with("Waiting for Moss"), "and is told who is waited for")
+	else:
+		check(await until(func() -> bool: return Coop.partner_skips(), 6.0), "the other is told that somebody waits")
+		check(Coop.skip_hint().begins_with("Marlow is waiting"), "and who it is")
+	await meet("alone")
+	if not host:
+		key(KEY_E, true)
+	check(await until(func() -> bool: return not Story.in_cutscene, 6.0), "both together can")
+	key(KEY_E, false)
+	check(await until(func() -> bool: return bool(Game.flag(&"example_seen"))), "and it leaves its mark for both")
+	check(await until(func() -> bool: return me.controlled), "both can move again")
+	await compare("scene")
+
+func rejoin() -> void:
+	if side.who == "guest":
+		await meet("go")
+		# Gone without a word.
+		print("DONE")
+		OS.kill(OS.get_process_id())
+		return
+	if host:
+		var switch: Switch = level.get_node("PowerSwitch")
+		var old: int = Coop.link.other
+		var said: Array[String] = []
+		var hear := func(text: String, _icon: StringName) -> void: said.append(text)
+		Game.toast.connect(hear)
+		await meet("go")
+		check(await until(func() -> bool: return "Moss left the game" in said, 75.0), "the host is told that Moss has left")
+		check(said.any(func(t: String) -> bool: return t.begins_with("Solo routes open")), "and when there is a way through for one")
+		Game.toast.disconnect(hear)
+		check(me.alive and me.controlled, "the host plays on")
+		await walk(Vector3(-3, 0, 5.6))
+		if not switch.is_on:
+			await press(switch)
+		check(switch.is_on, "and changes the world meanwhile")
+		level.hud._stop_for_player()
+		check(get_tree().paused, "alone, a menu stops the world")
+		FileAccess.open(side.folder.path_join("want_second"), FileAccess.WRITE).store_string("x")
+		check(await until(func() -> bool: return Coop.link.other not in [0, old] and Coop.together(), 45.0), "somebody joins under way")
+		check(not get_tree().paused and level.hud._open is PauseMenu, "and the world goes on for them, menu or not")
+		(level.hud._open as Screen).close()
+	else:
+		check(Coop.join("127.0.0.1:%d" % side.port) == "", "a new process asks to join")
+		check(await until(func() -> bool: return Coop.active, 25.0), "it is let in while the level is running")
+		check(await settled(), "and loads the same level")
+		check(await until(func() -> bool: return partner.visible and me.global_position.distance_to(partner.global_position) < 4.0, 3.0), "beside the host")
+		check(level.get_node("PowerSwitch").is_on, "with the world as it now is")
+		check(Game.loadout.has_weapon(&"rivet_gun"), "and what Moss carried")
+	await meet("in")
+	await wait(0.5)
+	var apart := me.global_position.distance_to(partner.global_position)
+	check(apart > 0.8 and me.is_on_floor(), "they stand beside each other, on the floor (%.2f m apart)" % apart)
+	await compare("rejoined")
+	var door: Door = level.get_node("Door")
+	if not host:
+		await walk(Vector3(0, 0, 5.4))
+		await press(door._handles[1])
+	check(await until(func() -> bool: return door.is_open, 12.0), "and can use things")
+	await meet("used")
+
+func alone() -> void:
+	if host:
+		await meet("go")
+		await until(func() -> bool: return FileAccess.file_exists(side.folder.path_join("saved")), 20.0)
+		Game.to_title()
+		check(await until(func() -> bool: return not Coop.active, 5.0), "the host leaves, and the session ends")
+		check(SaveFile.path == "user://save.json", "the solo save is the one in use again")
+		check(not FileAccess.file_exists("user://save.json"), "and was never written")
+		await wait(2.0)
+		return
+	await meet("go")
+	check(await until(func() -> bool: return Coop.tale.can_carry_on(), 10.0), "the guest has a copy of the last checkpoint")
+	FileAccess.open(side.folder.path_join("saved"), FileAccess.WRITE).store_string("x")
+	check(await until(func() -> bool: return level and level.hud and level.hud._open is CoopLostScreen, 10.0), "the guest is told at once that the host has gone")
+	check(not Coop.active, "the guest's session has ended")
+	FileAccess.open(CoopTale.SAVE, FileAccess.WRITE).store_string("{}")
+	var lost: CoopLostScreen = level.hud._open
+	lost._ask()
+	check(lost._child is ConfirmScreen and FileAccess.get_file_as_string(CoopTale.SAVE) == "{}", "it asks before writing over a two-player save")
+	var ask: ConfirmScreen = lost._child
+	ask.close()
+	ask.action.call()
+	check(FileAccess.get_file_as_string(CoopTale.SAVE).length() > 10, "and then does")
+	await until(func() -> bool: return Game.is_busy(), 3.0)
+	check(await until(func() -> bool: return not Game.is_busy() and level != null and level.player != null, 30.0), "and can carry on alone")
+	check(not level.player is CoopPlayer, "as in a solo game")
+	check(level.get_node_or_null("ForOne") != null and level.get_node_or_null("ForTwo") == null, "with the level laid out for one")
+	check(Game.loadout.has_weapon(&"rivet_gun"), "still armed")
+
+## A guest that means harm: everything it can send is sent wrong, and the host must not mind.
+func hostile() -> void:
+	hold_resident(true)
+	var foe: Enemy = get_tree().get_first_node_in_group(&"enemy")
+	print("ERRORS expected")
+	await meet("go")
+	var was := {health = foe.health, loadout = Game.loadout.to_dict(), door = level.get_node("Door").is_open, level = level}
+	if not host:
+		var at: int = Coop.tale.epoch
+		var people: Node = Coop.people
+		var junk: Array = [null, true, -1, 1 << 60, NAN, INF, "", "x".repeat(3000), &"free", Vector3(INF, NAN, 0), Vector3.ONE * 1e30, [], [[[[[[[[1]]]]]]]],
+			{a = {b = 1}}, PackedByteArray([1, 2, 3]), PackedFloat32Array([NAN]), Color(NAN, 0, 0), NodePath("/root"), range(3000)]
+		var calls := {
+			people = [[&"_stand", 1], [&"_did", 3], [&"_noise", 3], [&"_help", 1], [&"_use", 2], [&"_strike", 10], [&"_left", 6], [&"_buy", 3]],
+			world = [[&"_ask", 4], [&"_ask_often", 4]],
+			tale = [[&"_arrived", 1], [&"_done_here", 1], [&"_hold", 1]],
+			echo = [[&"_seen", 2], [&"_heard", 2]],
+			link = [[&"_tick", 1], [&"_told_trip", 1]]}
+		for part: String in calls:
+			for c: Array in calls[part]:
+				for j: Variant in junk:
+					# Wrong all through, and wrong behind a right beginning.
+					var all := []
+					all.resize(c[1])
+					all.fill(j)
+					Coop.get(part).callv(&"rpc_id", [1, c[0]] + all)
+					all[0] = at
+					if c[1] > 1 and part != "link":
+						Coop.get(part).callv(&"rpc_id", [1, c[0]] + all)
+				# The wrong number of them.
+				Coop.get(part).rpc_id(1, c[0], 1, 2, 3, 4, 5, 6, 7)
+			await wait(1.05)
+		for what: StringName in [&"fire", &"flare", &"point", &"gesture", &"fall", &"rise", &"queue_free", &"free"]:
+			for j: Variant in junk:
+				people.rpc_id(1, &"_did", at, what, j)
+			await wait(0.4)
+		await wait(1.0)
+		# Well made, but not theirs to ask.
+		for path: String in ["/root/Game", "..", "../../Game", ".", "", "Fight", "Door", "Player", "Partner", "Fight/Resident", "PowerSwitch/../Door"]:
+			people.rpc_id(1, &"_use", at, path)
+			for what: StringName in [&"queue_free", &"free", &"open", &"set_script", &"kick"]:
+				Coop.world.rpc_id(1, &"_ask", at, path, what, null)
+			people.rpc_id(1, &"_strike", at, 0, path, false, 1e9, &"rivet", me.global_position, Vector3.UP, &"head", 1e9)
+		await wait(1.05)
+		# From across the level, with a gun that is not carried, and of a strength no gun has.
+		var id: int = Coop.foes.id_of(foe)
+		people.rpc_id(1, &"_strike", at, id, "", false, 1e9, &"spanner", foe.global_position, Vector3.UP, &"head", 9.0)
+		people.rpc_id(1, &"_strike", at, id, "", false, 50.0, &"plasma", foe.global_position, Vector3.UP, &"head", 9.0)
+		people.rpc_id(1, &"_strike", at, id, "", false, 50.0, &"blast", foe.global_position, Vector3.UP, &"head", 9.0)
+		people.rpc_id(1, &"_left", at, {}, {rivets = 999999}, 999, 999, &"foreman")
+		# The host's own words, said by the guest.
+		Coop.tale.rpc_id(1, &"_begin", 99, {evil = true}, "Evil", Transform3D.IDENTITY)
+		people.rpc_id(1, &"_hurt", at, 1e9, &"melee", Vector3.ZERO, Vector3.UP, 0.0, 0)
+		people.rpc_id(1, &"_place", at, Transform3D(Basis(), Vector3.ONE * 500.0))
+		Coop.world.rpc_id(1, &"_tell", at, "Door", &"open", null)
+		await wait(1.05)
+		for i in 4000:
+			people.rpc_id(1, &"_noise", at, me.global_position, 60.0)
+			Coop.world.rpc_id(1, &"_ask", at, "Valve", &"kick", null)
+		await wait(1.0)
+	await meet("sent")
+	print("ERRORS over")
+	await wait(1.2)
+	if host:
+		check(level == was.level and is_instance_valid(level), "the host is still in its level")
+		check(me.alive and me.health == 100.0, "unhurt")
+		check(is_instance_valid(foe) and foe.health == was.health, "the enemy across the level is unhurt")
+		check(level.get_node("Door").is_open == was.door, "the door is as it was")
+		check(not Game.flags.has("evil") and Game.objective != "Evil", "so is the story")
+		check(Game.loadout.to_dict() == was.loadout, "and what the host carries")
+		check(Coop.people.theirs.injectors <= Loadout.MAX_INJECTORS and Coop.people.theirs.reserve.rivets <= Loadout.MAX_RESERVE[&"rivets"], "nobody carries more than fits")
+	check(Coop.together(), "and the two are still together")
+	await meet("over")
+
+## Any level of the game: work everything in it that can be worked, and see that both still agree.
+func real() -> void:
+	impatient()
+	if host:
+		check(Coop.open_game(side.port) == "", "the host opens a game")
+		await meet("open")
+		await until(func() -> bool: return Coop.link.other != 0, 15.0)
+		for id: StringName in [&"spanner", &"rivet_gun", &"breacher"]:
+			Game.loadout.give_weapon(id)
+			Game.loadout.loaded[id] = 12
+		Game.loadout.reserve = {rivets = 120, shells = 40}
+		Game.start_level(side.real)
+	else:
+		await meet("open")
+		Coop.join("127.0.0.1:%d" % side.port)
+	if not check(await until(func() -> bool: return settled_now() and level != null, 90.0), "both are in %s" % side.real):
+		return
+	await sit_through()
+	await meet("in")
+	me.invulnerable = true
+	await compare("start")
+	note("%d things are moved by the host" % Coop.world.movers.size())
+	if host:
+		for node in level.find_children("*", "", true, false):
+			if not is_instance_valid(node) or not node.is_inside_tree():
+				continue
+			if node is Switch and node.can_use(me) and node.ready_to_use():
+				node.use(me)
+			elif node is Door and not node.locked():
+				node.toggle()
+			elif node is ElevatorPlatform or node.has_method(&"go") and node is AnimatableBody3D:
+				if node is ElevatorPlatform:
+					node.go()
+				else:
+					node.go(1)
+			else:
+				continue
+			await wait(0.1)
+	await meet("worked")
+	await sit_through()
+	await compare("worked")
+	var zones := level.find_children("*", "Area3D", true, false).filter(func(n: Node) -> bool: return n is EncounterZone)
+	for i in mini(zones.size(), 3):
+		await meet("zone%d" % i)
+		var zone: EncounterZone = zones[i]
+		me.place(Transform3D(Basis(), zone.global_position + Vector3(1.0 if host else -1.0, 0.3, 0)))
+		if host:
+			zone.start()
+		var bot := Bot.new()
+		bot.setup(me, &"competent", i + (5 if host else 9))
+		add_child(bot)
+		await until(func() -> bool: return zone.done, 14.0)
+		bot.queue_free()
+		note("%s: %s, %d alive" % [zone.name, "won" if zone.done else "still going", Coop.foes.count()])
+	await meet("fought")
+	await compare("fought")
+	var theirs := await swap("scenes", {ids = _scenes})
+	check(theirs.ids == _scenes, "both saw the same scenes: %s, %s" % [_scenes, theirs.ids])
+
+## Any scenes that are playing or about to: see impatient().
+func sit_through() -> void:
+	await wait(2.0)
+	check(await until(func() -> bool: return not Story.in_cutscene, 25.0), "a scene is skipped by both")
+	await wait(1.0)
+
+var _scenes: Array[StringName] = []
+var _impatient := false
+
+## Holds the button through every scene from here on, and remembers which there were.
+func impatient() -> void:
+	_impatient = true
+	Story.cutscene_started.connect(func(id: StringName) -> void: _scenes.append(id))
+
+func _process(_delta: float) -> void:
+	if _impatient and Input.is_physical_key_pressed(KEY_E) != Story.in_cutscene:
+		key(KEY_E, Story.in_cutscene)
+
+func settled_now() -> bool:
+	return Coop.together() and Coop.tale.settled() and not Game.is_busy() and not Story.in_cutscene

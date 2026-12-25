@@ -1,6 +1,6 @@
 # Station Nine: player guide
 
-A first-person game for one player. Expect dark places, sudden noises and some gore.
+Play the story on your own. For two players, there’s the Induction Course. Expect dark places, sudden noises and some gore.
 Headphones help. You’ll often hear trouble before you see it.
 Each new place can take a minute or two to load. It’s much quicker next time.
 
@@ -54,6 +54,35 @@ Changing layout resets your controller buttons.
 - Running and shooting are loud. Crouching is quiet.
 - Aim for weak spots. Good shots save ammunition, and sometimes earn some back.
 - Look around. Hidden places hold useful things, and benches turn red amber into better gear.
+
+## Two players
+
+The Induction Course takes two people and two computers. Both computers need to be on the same home network,
+and both need the same version of the game. Choose **Two players** to see which version each has.
+
+1. **On the first computer**, choose **Two players > Host a game**. This player is Marlow. Leave this screen open.
+2. **On the second computer**, choose **Two players > Join a game**, then pick the game in the list. This player is Moss.
+3. **On the first computer**, when it says **Moss is here**, choose **New game**. To play on from last time, choose **Continue**.
+
+The first computer keeps the save. It is separate from your own story. If Moss drops out, the course waits,
+and Moss can join again the same way.
+
+**If the game isn’t in the list:**
+
+1. Type the address shown on the first computer, then choose **Join by address**.
+2. Windows may ask whether to let the game use the network. On both computers, choose **Allow** for **private networks**.
+   The question can hide behind the game. Press Alt and Tab to look for it.
+3. Said no, or never saw it? Open the Start menu, type **Allow an app through Windows Firewall**, choose **Change settings**,
+   and tick the game and its **Private** box. If it isn’t listed, use **Allow another app** to add it.
+   If Windows lists your home network as Public, open **Settings > Network & internet**, choose **Wi-Fi** or
+   **Ethernet**, then select your connection. Under **Network profile type**, choose **Private network**.
+   Only do this on a network you trust.
+4. Check that both computers are on the same network. Guest Wi-Fi often keeps computers apart.
+5. On Linux, if you use the UFW firewall, open a terminal in the game folder and type
+   `bash allow-two-players.sh`. It may ask for your password. You only need to do this once on each computer.
+6. Still nothing? Swap over: let the other computer host.
+
+If it says **Versions differ**, copy the same version to both computers.
 
 ## Difficulty
 

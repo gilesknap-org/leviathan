@@ -50,6 +50,7 @@ func _build() -> void:
 		list.add_child(_note("Your saved game could not be read. A new game will replace it."))
 		list.add_child(space(14))
 	list.add_child(button("New game", _new, true, 32 if not has_save else 28))
+	list.add_child(button("Two players", func() -> void: push(CoopScreen.new())))
 	if _save.reached.size() > 0:
 		list.add_child(button("Chapters", func() -> void: push(ChapterScreen.new())))
 	list.add_child(button("Settings", func() -> void: push(SettingsScreen.new())))

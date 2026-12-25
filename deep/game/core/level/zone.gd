@@ -13,22 +13,34 @@ class_name Zone extends TriggerVolume
 @export var set_flag := &""
 @export var environment: Environment
 
+## Somebody else came here first, so its name is still to be shown.
+var unannounced := false
+
 func _ready() -> void:
 	add_to_group(&"zone")
 
 ## Back over the edge into a zone the player never fully left.
 func _left(player: Player) -> void:
 	var level := Game.level as Level
-	if not level or level.zone != self:
+	if not level or level.zone != self or not Coop.mine(player):
 		return
 	for other: Zone in get_tree().get_nodes_in_group(&"zone"):
-		if other != self and other.has_player():
+		if other != self and other.has_player() and (not Coop.active or other.overlaps_body(player)):
 			other._entered(player)
 			return
 
-func _entered(_player: Player) -> void:
+func _entered(player: Player) -> void:
 	var level := Game.level as Level
-	if not level or level.zone == self:
+	if not level:
+		return
+	if not Coop.mine(player):
+		# The place is the partner's to look at, but what it sets going is for both.
+		if Coop.host and level.see_zone(self):
+			unannounced = true
+			_reached()
+			level.zone_entered.emit(self, true)
+		return
+	if level.zone == self:
 		return
 	var first := level.enter_zone(self)
 	Music.set_state(StringName(music))
@@ -37,6 +49,9 @@ func _entered(_player: Player) -> void:
 		level.blend_environment(environment)
 	if not first:
 		return
+	_reached()
+
+func _reached() -> void:
 	Story.enter_zone()
 	if direct:
 		Story.direct(direct)

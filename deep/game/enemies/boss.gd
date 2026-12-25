@@ -32,6 +32,8 @@ func _next_mark() -> float:
 	return phase_marks[phase - 1] if phase <= phase_marks.size() else 0.0
 
 func take_hit(hit: Hit) -> void:
+	if Coop.relay(self, hit):
+		return
 	if _change > 0.0:
 		ping(hit)
 		return
@@ -109,7 +111,7 @@ func hook_point() -> Vector3:
 ## The grapple tears off a plate instead of moving something this heavy.
 func hooked(hit: Hit) -> void:
 	var p := _hanging()
-	if not p:
+	if not p or Coop.relay(self, hit, &"hooked"):
 		return
 	lost[p] = true
 	model.detach(p, hit.direction * 2.0)

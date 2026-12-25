@@ -45,14 +45,11 @@ func _physics_process(delta: float) -> void:
 func activate() -> void:
 	var level := Game.level as Level
 	# A scene cut short by leaving still runs to its end in the level left behind. That must not write over the save.
-	if level and level.process_mode == PROCESS_MODE_DISABLED:
+	if Coop.guest or level and level.process_mode == PROCESS_MODE_DISABLED:
 		return
 	used = true
-	if level and level.player and level.player.alive:
-		if level.player.health < restore_health:
-			level.player.health = restore_health
-			level.player.health_changed.emit(restore_health)
-		Game.loadout.health = level.player.health
+	for player in Coop.players():
+		player.top_up(restore_health)
 	Game.checkpoint_id = save_key()
 	if Game.save():
 		Sfx.play(&"checkpoint")

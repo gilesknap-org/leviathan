@@ -2,6 +2,9 @@ class_name EnemyModel extends Node3D
 # The visible creature: res://models/creatures/<id>.glb with its .json. Owns hitboxes, clips,
 # limb loss and the fall of the body.
 
+## Something was asked of the body: the function here and its arguments (for flinch and die, the hit's).
+signal did(what: StringName, args: Array)
+
 const DIR := "res://models/creatures/"
 ## How much brighter than the steady light a running pulse is.
 const FLOW := 5.0
@@ -22,6 +25,8 @@ var _lean_speed := Vector3.ZERO
 var _tell := 0.0
 var _tell_span := 1.0
 var _glow := OmniLight3D.new()
+## The light sits so close to a small body that at full strength it burns it white.
+var _reach := 1.0
 var _frozen := false
 var _hider: BoneHider
 var _spin: BoneSpin
@@ -44,6 +49,7 @@ func setup(owner_body: Enemy) -> void:
 	_glow.light_color = Color("ffb04a") if body.blood == &"blood" else Color("8fd0ff")
 	_glow.visible = false
 	_glow.position = Vector3(0, body.eye_height, -0.3)
+	_reach = clampf(body.eye_height / 1.4, 0.35, 1.0)
 	add_child(_glow)
 
 func _use_scene(scene: Node3D) -> void:
@@ -159,6 +165,10 @@ func contact(clip: StringName) -> float:
 	return length(clip) * 0.45
 
 func play(clip: StringName, speed := 1.0) -> void:
+	did.emit(&"play", [clip, speed])
+	_start(clip, speed)
+
+func _start(clip: StringName, speed := 1.0) -> void:
 	if not has_clip(clip):
 		return
 	_action = clip
@@ -171,25 +181,29 @@ func play(clip: StringName, speed := 1.0) -> void:
 
 ## Play an attack so that its contact frame arrives after `windup` seconds.
 func play_attack(clip: StringName, windup: float) -> void:
+	did.emit(&"play_attack", [clip, windup])
 	if not has_clip(clip):
 		clip = &"attack_a"
 		if not has_clip(clip):
 			return
 	var at := maxf(contact(clip), 0.05)
 	var speed := at / maxf(windup, 0.05)
-	play(clip, speed)
+	_start(clip, speed)
 	_action_left = windup + maxf(length(clip) - at, 0.0)
 	_contact_in = windup
 
 ## Keep `clip` as the base pose until play() or release().
 func hold(clip: StringName) -> void:
-	play(clip)
+	did.emit(&"hold", [clip])
+	_start(clip)
 	_action_left = INF
 
 func release() -> void:
+	did.emit(&"release", [])
 	_action_left = 0.0
 
 func freeze(on: bool) -> void:
+	did.emit(&"freeze", [on])
 	_frozen = on
 	if player:
 		if on:
@@ -236,18 +250,27 @@ func _stride(clip: StringName, usual: float) -> float:
 	return float(info[clip].get("speed", usual)) if info.get(clip) is Dictionary else usual
 
 ## The body gives a little under every blow, whether or not it is hurt enough to flinch.
-func jolt(hit: Hit, share := 0.45) -> void:
+func jolt(hit: Hit) -> void:
+	did.emit(&"jolt", _facts(hit))
+	_give(hit, 0.45)
+
+func _give(hit: Hit, share: float) -> void:
 	var local := body.global_basis.inverse() * hit.direction
 	_lean_speed += Vector3(local.z, 0, -local.x) * clampf(hit.damage * 0.22 + 2.0, 2.0, 7.0) * share
 
 ## Recoil of the whole body from a hit, on top of any clip.
 func flinch(hit: Hit) -> void:
-	jolt(hit, 1.0)
+	did.emit(&"flinch", _facts(hit))
+	_give(hit, 1.0)
 	if not _action and has_clip(&"hit"):
-		play(&"hit", 1.4)
+		_start(&"hit", 1.4)
+
+func _facts(hit: Hit) -> Array:
+	return [hit.damage, hit.kind, hit.position, hit.direction, hit.force]
 
 ## Glow brighter up to the blow, so attacks read in the dark.
 func tell(windup: float) -> void:
+	did.emit(&"tell", [windup])
 	_tell = windup + 0.12
 	_tell_span = _tell
 
@@ -259,10 +282,10 @@ func _spring(delta: float) -> void:
 	_tell = maxf(_tell - delta, 0.0)
 	var glow := 1.0 - _tell / _tell_span if _tell > 0.0 else 0.0
 	_glow.visible = glow > 0.02
-	_glow.light_energy = glow * glow * 2.6
+	_glow.light_energy = glow * glow * 2.6 * _reach
 	if glow != _lit:
 		_lit = glow
-		_shine(1.0 + glow * 4.0)
+		_shine(1.0 + glow * 4.0 * _reach)
 
 # ---- parts -------------------------------------------------------------
 
@@ -317,6 +340,7 @@ func _shed(called: String, direction: Vector3, radius: float, life: float, sound
 	Fx.scrap(centred, null, Transform3D(cover.global_basis.orthonormalized(), cover.global_transform * middle), direction * 5.0 + Vector3.UP * 3.0, radius, life, sound, wet)
 
 func detach(part: StringName, direction: Vector3) -> void:
+	did.emit(&"detach", [part, direction])
 	for box in hitboxes:
 		if is_instance_valid(box) and box.part == part:
 			box.collision_layer = 0
@@ -332,6 +356,7 @@ func detach(part: StringName, direction: Vector3) -> void:
 
 ## Undo detach(), for things that grow back.
 func restore(part: StringName) -> void:
+	did.emit(&"restore", [part])
 	for box in hitboxes:
 		if is_instance_valid(box) and box.part == part:
 			box.collision_layer = Layers.HITBOX
@@ -341,6 +366,7 @@ func restore(part: StringName) -> void:
 # ---- death -------------------------------------------------------------
 
 func die(hit: Hit) -> void:
+	did.emit(&"die", _facts(hit))
 	_glow.visible = false
 	_tell = 0.0
 	if _silent:
@@ -355,10 +381,11 @@ func die(hit: Hit) -> void:
 			return
 	var clip := body.death_clip(hit)
 	if has_clip(clip):
-		play(clip)
+		_start(clip)
 
 ## Take the body away without a blink.
 func sink() -> void:
+	did.emit(&"sink", [])
 	if _doll:
 		_doll.sink()
 	else:

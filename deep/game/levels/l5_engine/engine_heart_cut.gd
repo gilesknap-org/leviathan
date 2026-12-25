@@ -23,6 +23,8 @@ static func skin(painted: StandardMaterial3D) -> ShaderMaterial:
 	m.set_shader_parameter(&"normal_map", painted.normal_texture)
 	m.set_shader_parameter(&"orm_map", painted.roughness_texture)
 	m.set_shader_parameter(&"emission_map", painted.emission_texture)
+	m.set_shader_parameter(&"flesh_map", load("res://world/textures/flesh/albedo.webp"))
+	m.set_shader_parameter(&"flesh_nrh", load("res://world/textures/flesh/nrh.webp"))
 	m.set_shader_parameter(&"emission", painted.emission)
 	m.set_shader_parameter(&"emission_adds", painted.emission_operator == BaseMaterial3D.EMISSION_OP_ADD)
 	var from := PackedVector4Array()

@@ -164,6 +164,7 @@ func _buy(row: UpgradeRow, index: int) -> void:
 		_hint.text = "You need %d more red amber." % (u.cost - Game.loadout.amber)
 		_hint.add_theme_color_override(&"font_color", Look.AMBER)
 		return
+	Coop.people.bought(row.weapon, u.id)
 	Sfx.play(&"upgrade")
 	Settings.rumble(0.3, 0.6, 0.18)
 	player.arsenal.refresh()
