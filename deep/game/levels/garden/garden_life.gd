@@ -75,6 +75,7 @@ func _ready() -> void:
 		_shoal(s, dice)
 	for h: Array in HERD:
 		var g := GardenGrazer.new()
+		g.name = "Grazer%d" % HERD.find(h)
 		g.stray = h[1]
 		g.young = h[2]
 		_put(g, h[0], dice)
@@ -94,6 +95,7 @@ func _ready() -> void:
 				f.kind = ["bloom_a", "fern", "bloom_a", "star"][dice.randi() % 4]
 				f.size = dice.randf_range(0.7, 1.15)
 				f.position = hit.position
+				f.ground = hit.normal
 				f.rotation.y = dice.randf() * TAU
 				add_child(f)
 				_folk.append([f, f.position, SHY_SEEN])
@@ -133,6 +135,16 @@ func _shoal(s: Array, dice: RandomNumberGenerator) -> void:
 static func floor_under(from: Node3D, at: Vector3, deep := 6.0) -> Dictionary:
 	var q := PhysicsRayQueryParameters3D.create(at, at + Vector3.DOWN * deep, Layers.WORLD)
 	return from.get_world_3d().direct_space_state.intersect_ray(q)
+
+## How high the water stands over this place, or far down when there is none.
+static func water_over(from: Node, at: Vector3) -> float:
+	for n in from.get_tree().get_nodes_in_group(&"water"):
+		var sheet := n as MeshInstance3D
+		if sheet:
+			var box := sheet.global_transform * sheet.get_aabb()
+			if box.end.y > at.y and box.end.y < at.y + 4.0 and Rect2(box.position.x, box.position.z, box.size.x, box.size.z).has_point(Vector2(at.x, at.z)):
+				return box.end.y
+	return -INF
 
 static func mesh_of(id: String) -> MeshInstance3D:
 	var m := MeshInstance3D.new()
