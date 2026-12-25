@@ -304,7 +304,7 @@ func _help(goal: Vector3, title: String) -> void:
 
 func _door_ahead() -> Door:
 	for door: Door in _level.find_children("*", "Door", true, false):
-		if door.is_open or door.locked() or door.automatic:
+		if door.is_open or door.locked() and not (door is JammedDoor and (door as JammedDoor).has_tool() and not door.sealed) or door.automatic:
 			continue
 		var to := door.global_position - _player.global_position
 		if absf(to.y) < 1.5 and Vector2(to.x, to.z).length() < 2.0 and to.normalized().dot(_bot._way().normalized()) > 0.3:
@@ -315,7 +315,7 @@ func _open(door: Door) -> void:
 	_hands(false)
 	var side := signf(door.to_local(_player.global_position).z)
 	var handle := door.to_global(Vector3(0, 1.15, side * (door.size.z * 0.5 + 0.12)))
-	if not await _press(handle, func() -> bool: return door.is_open, 0.0):
+	if not await _press(handle, func() -> bool: return door.is_open, door._handles[0].hold_time):
 		_say("could not open %s from %s" % [door.name, _here()])
 		stuck += 1
 		door.open()

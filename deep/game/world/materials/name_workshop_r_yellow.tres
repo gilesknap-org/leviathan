@@ -1,13 +1,12 @@
 [gd_resource type="StandardMaterial3D" format=3]
 
-[ext_resource type="Texture2D" path="res://world/textures/signs/name_workshop_r_yellow.webp" id="1_1gdr7"]
-[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="2_onp7y"]
+[ext_resource type="Texture2D" path="res://world/textures/signs/name_workshop_r_yellow.webp" id="1_3qfcu"]
 
 [resource]
 resource_name = "name_workshop_r_yellow"
-albedo_texture = ExtResource("1_1gdr7")
-roughness = 0.5
-roughness_texture = ExtResource("2_onp7y")
+albedo_texture = ExtResource("1_3qfcu")
+metallic_specular = 0.2
+roughness = 0.95
 emission_enabled = true
 emission_energy_multiplier = 0.4
-emission_texture = ExtResource("1_1gdr7")
+emission_texture = ExtResource("1_3qfcu")

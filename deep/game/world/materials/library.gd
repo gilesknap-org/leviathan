@@ -202,6 +202,9 @@ static func make(id: String) -> Material:
 		s.roughness_texture = _tex("noise/noise.webp")
 		# The names over doors are read by people without a lamp
 		if id.begins_with("name_"):
+			s.roughness = 0.95
+			s.roughness_texture = null
+			s.metallic_specular = 0.2
 			s.emission_enabled = true
 			s.emission_texture = s.albedo_texture
 			s.emission_energy_multiplier = 0.4

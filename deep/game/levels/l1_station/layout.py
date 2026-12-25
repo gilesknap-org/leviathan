@@ -109,7 +109,7 @@ class Build:
         L.mesh(m, name="BreakerFrame", solid=False)
         L.node("Breaker", at(0, 1.2, -0.55), yaw, name=name, flag="l1_" + circuit, verb=verb, hold_time=0.6, children=[dict(type="Node3D", name="Lever", mesh="breaker_lever", pos=(0, 0, 0.02), yaw=0)])
         for i, s in enumerate((-1, 1)):
-            L.node("PilotLamp", at(s * 0.92, 2.94, -0.52), yaw, name=f"Beacon{circuit}{i}", color=glow, until_flag="l1_" + circuit, after="e8fff0", size=0.1, reach=7.0 if i else 0.0, energy=3.4)
+            L.node("PilotLamp", at(s * 0.92, 2.94, -0.52), yaw, name=f"Beacon{circuit}{i}", color=glow, until_flag="l1_" + circuit, after="e8fff0", size=0.1, reach=7.0 if i else 0.0, energy=2.4)
         L.node("PilotLamp", at(0, 1.78, -0.56), yaw, name=f"Tell{circuit}", color="ff3a20", until_flag="l1_" + circuit, after="50ff80", size=0.05)
 
     def log(self, id, x, y, z, yaw=0.0, **k):
@@ -224,14 +224,14 @@ class Build:
         for x in (-4, 8):
             for z in (-16, -8):
                 L.piece("pillar", x, 0, z)
-        L.light("tube", -6, 3.4, -9, 90, style="dying", energy=3.2, reach=9); L.light("caged", 2, 3.4, -16.6, reach=9, energy=2.6, style="flicker"); L.light("fill", 2, 2.6, -12, reach=13, energy=0.8, color="7a8a90")
+        L.light("tube", -6, 3.4, -9, 90, style="dying", energy=3.2, reach=9); L.light("caged", 5.2, 3.4, -16.6, reach=9, energy=2.6, style="flicker"); L.light("fill", 2, 2.6, -12, reach=13, energy=0.8, color="7a8a90")
         self.props(("reception_desk", 2, 0, -13.5, 180), ("chair", 1.4, 0, -14.6, 160), ("cabinet", -6.9, 0, -18.9, 180), ("cabinet", -6.3, 0, -18.9, 180), ("bench", -7.2, 0, -7.4, 90), ("bench", -7.2, 0, -10.4, 90), ("radio_transmitter", -2.4, 0, -19.1, 180), ("noticeboard", 8.9, 1.75, -19.66, 180), ("poster_family", -7.66, 1.9, -8.8, -90), ("poster_deeper_together", -7.66, 1.9, -11.6, -90), ("poster_red_amber", 11.66, 1.9, -15.4, 90), ("chair_fallen", 3.2, 0, -15.6, 30), ("desk", 7.4, 0, -17.4, 90), ("cable_bundle", -0.9, 0, -18.3, 40), ("vending", 10.9, 0, -7.4, 90),
             ("speaker", 4.3, 3.0, -19.55, 180), ("clock", 6.2, 2.7, -19.6, 180), ("radio", 0.4, 1.06, -13.6, 0), ("mug", 2.7, 1.06, -13.4, 0), ("chair", 4.4, 0, -10.0, 250), ("shelf", -4.4, 0, -19.2, 180), ("book", -4.4, 1.05, -19.1, 20), ("crate_wood", -7.0, 0, -15.6, 12), ("papers", 3.3, 0.01, -8.4, 30, 0.6), ("papers", 1.0, 0.01, -9.6, 100, 0.6), ("papers", 5.9, 0.01, -16.4, 10, 0.6), ("shelf", 11.2, 0, -14.6, 90), ("crate_wood_small", -5.4, 0, -6.2, 30), ("sandbags", -1.4, 0, -6.6, 80), ("cabinet", 11.3, 0, -18.4, 90), ("cabinet", 11.3, 0, -17.8, 90))
         self.sign("sign_days", 5.2, 2.0, -19.66, 180, 2.2, 1.1);
-        self.log("desk", 2.9, 1.09, -13.7, 160); self.log("radio", 7.2, 0.78, -17.0, 90); L.pickup("weapon", 1.75, 1.12, -13.36, item="spanner", name="Spanner", flag_on_take="l1_armed", scale=(1.3, 1.3, 1.3))
+        self.log("desk", 2.9, 1.09, -13.7, 160); self.log("radio", 7.2, 0.78, -17.0, 90); L.pickup("weapon", 0.95, 1.12, -13.36, item="spanner", name="Spanner", flag_on_take="l1_armed", scale=(1.6, 1.6, 1.6))
         # Its own lamp over the desk, and the red box it came out of
-        L.piece("toolbox", 1.0, 1.06, -13.6, 25, collide=False); pendant = solids.Mesh(); pendant.rod("steel_dark", (1.75, 2.62, -13.3), (1.75, 3.72, -13.3), 0.012, 6); pendant.lathe("paint_red", [(0.05, 0.2), (0.24, 0.0), (0.23, 0.0), (0.04, 0.19)], (1.75, 2.44, -13.3), None, 20); pendant.cyl("lamp_glass", 0.055, 0.07, (1.75, 2.46, -13.3), seg=12); L.mesh(pendant, solid=False, name="Pendant")
-        L.light("spot", 1.75, 2.42, -13.3, 0, 0, energy=7, reach=3.4, angle=40, color="ffc070", priority=2.0); L.light("fill", 1.75, 1.75, -13.0, reach=2.6, energy=1.2, color="ffb860")
+        L.piece("toolbox", 1.75, 1.06, -13.6, 25, collide=False); pendant = solids.Mesh(); pendant.rod("steel_dark", (0.95, 2.62, -13.3), (0.95, 3.72, -13.3), 0.012, 6); pendant.lathe("paint_red", [(0.05, 0.2), (0.24, 0.0), (0.23, 0.0), (0.04, 0.19)], (0.95, 2.44, -13.3), None, 20); pendant.cyl("lamp_glass", 0.055, 0.07, (0.95, 2.46, -13.3), seg=12); L.mesh(pendant, solid=False, name="Pendant")
+        L.light("spot", 0.95, 2.42, -13.3, 0, 0, energy=16, reach=3.4, angle=44, color="ffc070", priority=2.0); L.light("fill", 0.95, 1.75, -13.0, reach=2.6, energy=1.2, color="ffb860")
         L.light("desk", 3.6, 1.06, -13.5, 200, style="flicker"); L.light("emergency", 11.55, 2.8, -12, 90); L.light("emergency", -7.55, 2.8, -14.5, -90); L.light("screen", 10.0, 1.4, -7.4, 90, energy=0.8)
         L.decal("stain", 7, 0, -8, (3, 3)); L.decal("rust_run", -7.7, 2.6, -17, (1.5, 2.5), "w"); L.effect("drip", 7, 3.4, -8, size=(0.6, 3.4, 0.6))
         self.lobby()
@@ -351,17 +351,17 @@ class Build:
         o("RECEPTION", 2, -4, "n", back=0.28); o("SURFACE YARD", 2, -4, "s", back=0.27); o("SURFACE YARD", 2, 4, "s", back=0.47, h=0.36, up=3.45)
         o("CANTEEN", 2, -20, "n", back=0.46); o("INFIRMARY", 12, -10, "e", colour="cream"); o("RECEPTION", 12, -10, "w")
         # The canteen
-        o("RECEPTION", 2, -24, "s"); o("DORMITORIES", -8, -30, "w", back=0.46); o("WORKSHOP", 12, -30, "e", back=0.46); o("v SERVICE TUNNEL", -8, -26, "w", back=0.4, up=2.42, h=0.42, colour="green"); o("SHAFT OVERLOOK", 2, -44, "n")
+        big = dict(back=0.46, up=3.52, h=0.68); o("RECEPTION", 2, -24, "s", **big); o("DORMITORIES", -8, -30, "w", **big); o("WORKSHOP", 12, -30, "e", **big); o("v SERVICE TUNNEL", -8, -26, "w", back=0.4, up=2.42, h=0.42, colour="green"); o("SHAFT OVERLOOK", 2, -44, "n", back=0.46, up=3.4, h=0.56)
         o("DORMITORIES", -8, -42, "w", y=4, back=0.46); o("WORKSHOP", 12, -38, "e", y=4, back=0.46)
         # Dormitories
-        h("< WASHROOM | DORMITORY A >", -11.3, -30, "w", back_text="CANTEEN", most=2.3, under=("^ BREAKER", "blue")); h("^ COMMON ROOM | DORMITORY B >", -22.8, -30, "w", back_text="< DORMITORY A | WASHROOM >", most=2.3, under=("^ BREAKER", "blue"))
+        h("< WASHROOM | DORMITORY A >", -11.3, -30, "w", back_text="CANTEEN", most=2.0, under=("^ BREAKER", "blue")); h("^ COMMON ROOM | DORMITORY B >", -22.8, -30, "w", back_text="< DORMITORY A | WASHROOM >", most=2.3, under=("^ BREAKER", "blue"))
         o("< CANTEEN", -14, -32, "s"); o("< CANTEEN", -26, -32, "s"); o("CANTEEN >", -14, -28, "n"); o("CANTEEN", -28, -30, "e"); o("CANTEEN", -18, -40, "n")
         # Workshop
         h("WORKSHOP", 14.9, -30, "e", back_text="CANTEEN", under=("^ BREAKER", "yellow")); o("CANTEEN", 20, -30, "w"); o("CANTEEN", 20, -38, "w", y=4); o("PUMP HALL", 30, -40, "n")
         p("BREAKER /", 25.5, 0, -32.5, 90, colour="yellow", h=0.42); o("< BREAKER", 36, -31.2, "e", y=4, back=0.56, up=2.0, colour="yellow")
         # Below
         o("SERVICE TUNNEL >", -3.6, -28, "n", y=-4, back=0.32, up=2.2, h=0.4); o("^ CANTEEN", -6, -28, "n", y=-4, back=0.32, up=2.75, h=0.4, most=1.8)
-        o("SERVICE TUNNEL", -8, -50, "e", y=-4, back=0.62, up=2.62, h=0.4); o("^ SAFE ROOM", -20, -47.4, "w", y=-4, back=0.7, up=1.9, h=0.36)
+        h("< BREAKER", -10.2, -50, "w", y=-4, up=2.45, ceiling=3.3, colour="green"); o("SERVICE TUNNEL", -8, -50, "e", y=-4, back=0.62, up=2.62, h=0.4); o("^ SAFE ROOM", -20, -47.4, "w", y=-4, back=0.7, up=1.9, h=0.36)
         # Past the barricade
         h("SAFE ROOM", -9.4, -46, "w", back_text="SHAFT OVERLOOK"); h("SHAFT OVERLOOK", 2, -49.4, "n", back_text="^ CANTEEN | SAFE ROOM >", most=2.3); o("SHAFT OVERLOOK", -12, -46, "e"); o("CANTEEN", 2, -44, "s", back=0.3, up=2.84, h=0.3, lamp=False)
         o("CANTEEN", 2, -52, "s", back=0.46); o("PUMP HALL", 8, -54, "e"); o("UPPER SHAFT", 2, -60, "n"); h("< PUMP HALL", 18.6, -54, "e", back_text="SHAFT OVERLOOK")
@@ -400,7 +400,7 @@ class Build:
         L.room("Washroom", -20, -28, -12, -20, wall="wall_tile", floor="floor_white", ceil={"ceil_panel": 1, "ceil_broken": 1}, **c)
         self.props(("sink", -19.6, 0, -26.6, -90), ("sink", -19.6, 0, -25.4, -90), ("sink", -19.6, 0, -24.2, -90), ("toilet", -13.6, 0, -20.9, 0), ("toilet", -15.2, 0, -20.9, 0), ("toilet", -16.8, 0, -20.9, 0), ("stall_door", -13.6, 0, -22.4, 0), ("stall_door", -15.3, 0, -22.3, 30), ("stall_door", -17.2, 0, -22.0, 75))
         self.props(("bench", -16.0, 0, -25.3, 4), ("locker", -12.45, 0, -24.4, 90), ("locker_open", -12.6, 0, -23.0, 90), ("boots", -16.6, 0, -24.8, 20), ("shroud", -15.2, 0.03, -25.0, 200), ("bottle", -15.4, 0.47, -25.3, 0), ("debris", -17.4, 0.02, -23.4, 60), ("debris", -14.6, 0.02, -23.6, 200), ("pipe_broken", -18.0, 0.1, -22.6, 30), ("crate_wood_small", -19.4, 0, -21.2, 10), ("barrel_teal", -19.5, 0, -20.5, 0), ("sign_wet_floor", -12.34, 1.8, -21.4, 90), ("papers", -13.4, 0.06, -26.4, 70))
-        L.water(-19.6, -27.6, -12.4, -20.4, 0.05, depth=0.1, wade=False); self.log("washroom", -19.4, 0.9, -24.0, -90); L.effect("steam", -19.2, 1.0, -26.6, size=(0.3, 0.6, 0.3), amount=0.5); L.decal("blood_drip", -15.2, 1.2, -21.6, (0.8, 1.2), "s"); L.light("tube", -16, 3.35, -24, 0, style="flicker", energy=2.4)
+        L.water(-19.6, -27.6, -12.4, -20.4, 0.05, depth=0.1, wade=False); self.log("washroom", -19.4, 0.9, -24.0, -90); L.effect("steam", -19.2, 1.0, -26.6, size=(0.3, 0.6, 0.3), amount=0.5); L.decal("blood_drip", -15.2, 1.2, -21.6, (0.8, 1.2), "s"); L.light("tube", -16, 3.35, -23.4, 0, energy=3.6, reach=8)
         L.room("Common", -40, -32, -28, -20, wall={"wall_panel@mustard": 3, "wall_cable@mustard": 1}, floor={"floor_lino": 1}, ceil={"ceil_light": 1, "ceil_panel": 1, "ceil_pipe": 1}, **c)
         self.props(("table_mess", -34, 0, -25.6, 0), ("table_mess", -33.6, 0, -29.6, 8), ("poster_temple", -39.66, 1.8, -29.2, -90), ("shelf", -36.4, 0, -31.2, 180), ("shelf", -38.4, 0, -31.2, 180), ("crate_steel", -30.6, 0, -22.2, 25), ("vending", -29.1, 0, -28.05, 90), ("bottle", -34.3, 0.78, -25.5, 0), ("mug", -33.6, 0.77, -25.6, 0), ("rubble", -38.6, 0, -21.4, 40))
         for x, z in ((-36, -28), (-32, -24)):
@@ -421,7 +421,7 @@ class Build:
         for x, y, z, yaw in ((-11.9, 2.7, -31.4, 0), (-24.2, 2.7, -28.6, 180), (-12.6, 2.8, -33.6, 90), (-28.6, 2.8, -23.8, 90)):
             L.light("emergency", x, y, z, yaw)
         L.zone("Dormitories", (-42, -0.5, -41), (-8.1, 3.9, -12), "Dormitories", ambience="amb_station", music="tense")
-        L.encounter("WashroomBite", (-19.6, 0, -27.6), (-12.4, 3, -20.4), residents=[("skitter", -15.2, 0, -21.2, 180)], hunting=True, direct_on_complete="d1_thump")
+        L.encounter("WashroomBite", (-19.6, 0, -27.6), (-12.4, 3, -20.4), residents=[("skitter", -16.0, 0, -22.9, 20)], hunting=True, direct_on_complete="d1_thump")
         L.encounter("CommonFight", (-39, 0, -31), (-29, 3.4, -21), ["skitter*2", "host"], spawns=[(-36, 0.3, -15.4, 180), (-34, 0, -17.6, 180), (-26, 0, -34, 90), (-14, 0, -30, 90)], trigger=1, start_flag="l1_dorms", next_when_left=1)
         L.pickup("rivets", -36.4, 1.06, -31.0, 10, name="RivetsCommon"); L.pickup("injector", -30.6, 0.86, -22.2, 1, name="InjectorCommon")
 
@@ -545,6 +545,8 @@ class Build:
         L.door(44, -70, "z", y=y, kind="crawl", through=(47.2, y, -70.4)); L.tunnel([(44.6, y, -70), (46.4, y, -70.2)], radius=1.1, floor=0.8); L.chamber((48.8, y + 1.5, -71), (3.4, 2.8, 3.2), floor=y, wet=0.6, flesh=0.28, mineral=0.7)
         L.log("LogIri1", 48.6, y + 0.1, -72.2, recording="iri_01"); self.props(("crate_wood", 50.2, y, -72.4, 20), ("helmet", 47.8, y, -72.6, 0), ("tin", 50.0, y + 0.9, -72.2, 0)); L.decal("chalk_warm", 49, y + 1.5, -73.8, (2.0, 1.0), "n"); L.pickup("amber", 50.2, y + 0.95, -72.6, 4, name="AmberWarm"); L.effect("steam", 49.4, y + 0.2, -69.6, size=(0.5, 1, 0.5), amount=0.4); L.secret("SecretWarm", (46.4, y, -74.4), (52.4, y + 4, -68), "Thirty-one degrees")
         L.pickup("rivets", 37.6, 1.0, -86.7, 18, name="RivetsPump1"); L.pickup("rivets", 25.4, y + 0.86, -83, 12, name="RivetsPump2"); L.pickup("injector", 32, y + 0.86, -82.2, 1, name="InjectorPump"); L.pickup("flare", 26, y + 0.95, -71.6, 2, name="FlaresPump")
+        # A second rivet gun beside the way everybody goes, for whoever left the workshop without the first; owned already, it is not there
+        L.piece("crate_steel", 35.9, 0, -86.9, 6); L.pickup("weapon", 35.9, 0.86, -86.9, item="rivet_gun", name="RivetGun2")
         L.zone("PumpHall", (20, -4.4, -88), (53, 8, -64), "Pump hall", ambience="amb_station", music="tense"); L.checkpoint("CheckPumps", 22, 0, -62, 0, restore_health=80.0)
         L.encounter("PumpFight", (20.5, -4, -87.5), (43.5, 7, -64.5), ["skitter*4", "skitter, host", "skitter, host", "host*2, skitter*3"], spawns=[(34, -3.6, -61.6, 180), (16.4, -4, -82, -90), (22, 0, -62, 180), (43, -4, -70, 90), (26, -4, -86, 180)], trigger=1, start_flag="l1_awake", next_when_left=1, flag_on_complete="l1_pumps_clear", objective_on_complete="Use the boiler below the main switch to thaw the shaft door")
         # Quiet after the fight: steam for the shaft door
@@ -697,7 +699,7 @@ class Build:
         L.node("Cutscene", (0, 0, 0), name="CsPower", id="cs_power", children=shot("PowA", (24.6, 5.4, -66), (34, -2, -80), hold=5.0, fov=62) + shot("PowB", (30, 1.8, -83.2), (30, -2, -74), travel=5.0, hold=3.0, fov=56) + shot("PowC", (2, 5.6, -26.2), (2, 2, -38), cut=True, hold=4.0, fov=62) + shot("PowD", (36.8, 1.4, -82.6), (33.4, -3, -64.6), cut=True, hold=5.0, fov=44))
         L.node("Cutscene", (0, 0, 0), name="CsDescent", id="cs_descent", length=29.0, children=shot("DesA", (2, -21.4, -94), (2, -22.4, -101.8), hold=6.0, fov=50) + shot("DesB", (6, -18.5, -90), (0, -44, -76), cut=True, hold=5.0, fov=66) + shot("DesC", (2, -28.6, -102.6), (2, -34.7, -96.6), cut=True, hold=0.5, fov=58) + shot("DesD", (2, -34.4, -102.2), (2, -34.6, -96), travel=7.5, hold=1.0, fov=58) + shot("DesE", (2, -34.5, -99.4), (2, -34.4, -96), travel=5.0, hold=4.0, fov=60))
         for name, pos, when, until in (("MarkDoor", (2, 1.5, 4), "", "l1_inside"), ("MarkSwitch", (40, 1.2, -87), "l1_breakers", "l1_power"), ("MarkDorms", (-39, 1.2, -26), "l1_hub", "l1_dorms"), ("MarkShop", (28, 5.2, -39), "l1_hub", "l1_shop"), ("MarkHatch", (-6, 0.5, -28.6), "l1_hub", "l1_sump"), ("MarkTunnel", (-14, -2.8, -45), "l1_sump", "l1_tunnel"),
-                ("MarkSpanner", (1.75, 1.1, -13.0), "l1_inside", "l1_armed"), ("MarkCanteen", (2, 1.2, -24), "l1_armed", "l1_hub"), ("MarkHold", (32, -2.6, -76), "l1_awake", "l1_pumps_clear"),
+                ("MarkSpanner", (0.95, 1.1, -13.0), "l1_inside", "l1_armed"), ("MarkCanteen", (2, 1.2, -24), "l1_armed", "l1_hub"), ("MarkHold", (32, -2.6, -76), "l1_awake", "l1_pumps_clear"),
                 ("MarkShaft", (2, 1.2, -60), "puzzle_boiler", "l1_shaft"), ("MarkGallery", (-31, -13, -84), "l1_shaft", "l1_gallery")):
             L.node("ObjectiveMarker", pos, name=name, when_flag=when, until_flag=until)
         L.settings |= dict(environment="storm", rock="rock", fx=dict(interval=9.0, thump_sound="thump_far", strength=0.35, dust=0.6), moon=dict(angle=(-34, 152, 0), color="9db8d6", energy=0.55), level=dict(theme="l1", first_objective="Get to the station", intro_cutscene="cs_landing", outro_cutscene="cs_descent"))

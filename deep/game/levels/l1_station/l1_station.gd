@@ -35,6 +35,7 @@ func _start() -> void:
 	add_child(watch)
 	_board(bool(Game.flag(&"l1_power")), 0.0)
 	_spanner()
+	_first_bite()
 	_waltz()
 	# A reload brings the lamps back without the show
 	for flag: StringName in BREAKERS:
@@ -84,6 +85,23 @@ func _spanner() -> void:
 	Game.flag_changed.connect(func(flag: StringName, value: Variant) -> void:
 		if flag == &"l1_armed" and value and not Game.flag(&"l1_hub") and not Game.flag(&"l1_door"):
 			Game.set_objective("Lever open the door to the canteen"))
+
+## The first skitter anybody meets, with a spanner fresh in hand: heard scratching through the wall, seen with
+## its back turned, and in no hurry.
+func _first_bite() -> void:
+	var zone := find_child("WashroomBite", true, false) as EncounterZone
+	if zone.done or Game.difficulty == Tuning.NIGHTMARE:
+		return
+	for e: Enemy in zone._alive:
+		e.shy = 1.4
+		e.slow_to_strike = 1.35
+		var scratch := Timer.new()
+		scratch.wait_time = 2.6
+		scratch.autostart = true
+		scratch.timeout.connect(func() -> void:
+			if e.alive and not e.is_hunting() and e.global_position.distance_to(player.global_position) < 16.0:
+				Sfx.play(&"pipe_scratch", e.global_position + Vector3.UP * 0.5, 2.0))
+		e.add_child(scratch)
 
 func _on_zone(entered: Zone, _first: bool) -> void:
 	# Where somebody is says how far they have come, and which way to point them.

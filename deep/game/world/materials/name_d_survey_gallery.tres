@@ -1,13 +1,12 @@
 [gd_resource type="StandardMaterial3D" format=3]
 
-[ext_resource type="Texture2D" path="res://world/textures/signs/name_d_survey_gallery.webp" id="1_82au3"]
-[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="2_874km"]
+[ext_resource type="Texture2D" path="res://world/textures/signs/name_d_survey_gallery.webp" id="1_6stwt"]
 
 [resource]
 resource_name = "name_d_survey_gallery"
-albedo_texture = ExtResource("1_82au3")
-roughness = 0.5
-roughness_texture = ExtResource("2_874km")
+albedo_texture = ExtResource("1_6stwt")
+metallic_specular = 0.2
+roughness = 0.95
 emission_enabled = true
 emission_energy_multiplier = 0.4
-emission_texture = ExtResource("1_82au3")
+emission_texture = ExtResource("1_6stwt")
