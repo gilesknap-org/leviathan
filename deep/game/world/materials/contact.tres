@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/contact.gdshader" id="1_ap1ie"]
+
+[resource]
+resource_name = "contact"
+render_priority = 0
+shader = ExtResource("1_ap1ie")
+shader_parameter/reach = null
+shader_parameter/height = null

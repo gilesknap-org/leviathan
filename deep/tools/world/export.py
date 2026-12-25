@@ -8,6 +8,23 @@ HERE = Path(__file__).resolve().parent
 BUILD = HERE / ".tools/build"
 
 
+LETTERS = ("mat_papers", "mat_home", "own_", "sign_", "poster_", "name_")
+
+
+def lettered(material, v, n, idx, uv):
+    """Stops the build when something that is printed on would read backwards, seen from the side its face looks to."""
+    if uv is None or not str(material).startswith(LETTERS) or not np.any(uv):
+        return
+    v, n, uv, t = np.asarray(v, float), np.asarray(n, float), np.asarray(uv, float), np.asarray(idx).reshape(-1, 3)
+    a, b = v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]
+    p, q = uv[t[:, 1]] - uv[t[:, 0]], uv[t[:, 2]] - uv[t[:, 0]]
+    # Which way round the picture lies on the face: right and down of the picture, and the way the face looks, are left-handed
+    turn = np.sign(p[:, 0] * q[:, 1] - p[:, 1] * q[:, 0]) * np.sign((np.cross(a, b) * n[t].sum(1)).sum(1))
+    size = np.linalg.norm(np.cross(a, b), axis=1)
+    if size @ (turn > 0) > .02 * size.sum():
+        raise SystemExit(f"MIRRORED: the lettering of {material} at {v[t[turn > 0]].reshape(-1, 3).mean(0).round(2)} reads backwards")
+
+
 class Blob:
     """One binary file plus the offsets into it. Flips winding for Godot."""
     def __init__(self, path):
@@ -23,6 +40,7 @@ class Blob:
         return self.put(np.asarray(idx)[:, ::-1], np.int32)
 
     def surface(self, material, v, n, c, idx, uv=None, lods=()):
+        lettered(material, v, n, idx, uv)
         s = dict(m=material, v=self.put(v, np.float32), n=self.put(n, np.float32), c=self.put(np.clip(np.asarray(c) * 255 + 0.5, 0, 255), np.uint8), i=self.index(idx))
         if uv is not None and np.any(uv):
             s["uv"] = self.put(uv, np.float32)

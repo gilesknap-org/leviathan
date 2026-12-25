@@ -14,6 +14,8 @@ var _lost := 0.0
 var _aside := Vector3.ZERO
 var _aside_left := 0.0
 var _jump_wait := 0.0
+var _blind := 0.0
+var _hunt := Vector3.INF
 
 func _physics_process(delta: float) -> void:
 	super(delta)
@@ -65,6 +67,10 @@ func _choose(delta: float) -> void:
 			if not is_instance_valid(e) or not _known[e].get("clear", false):
 				_known.erase(e)
 	super(delta)
+	# Heard but not seen for a while: a person goes round the corner and looks, and does not keep the distance for ever
+	var hidden: bool = is_instance_valid(_target) and not _known[_target].get("clear", false)
+	_blind = _blind + delta if hidden else 0.0
+	_hunt = _target.global_position if _blind > 5.0 else Vector3.INF
 
 ## Nothing underfoot a stride ahead, and the way goes on further off.
 func _gap(way: Vector3) -> bool:
@@ -79,6 +85,18 @@ func _way() -> Vector3:
 	if straight != Vector3.INF:
 		return (straight - player.global_position) * Vector3(1, 0, 1)
 	return super()
+
+func _move(delta: float) -> void:
+	if _hunt == Vector3.INF:
+		super(delta)
+		return
+	var foe := _target
+	var after := goal
+	_target = null
+	goal = _hunt
+	super(delta)
+	_target = foe
+	goal = after
 
 func _avoid_walls(wish: Vector3) -> Vector3:
 	return wish if straight != Vector3.INF or _aside_left > 0.0 else super(wish)

@@ -46,7 +46,10 @@ void fragment() {
 	if (!FRONT_FACING) wn = -wn;
 	NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
 
-	vec2 uv = SCREEN_UV + slope * refraction * 2.0;
+	// A film of water hardly bends what lies under it; from 40 cm on it does so in full
+	vec4 straight = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, texture(depth_map, SCREEN_UV).r, 1.0);
+	float film = clamp((wpos.y - (INV_VIEW_MATRIX * vec4(straight.xyz / straight.w, 1.0)).y) / 0.4, 0.0, 1.0);
+	vec2 uv = SCREEN_UV + slope * refraction * 2.0 * film;
 	float raw = texture(depth_map, uv).r;
 	vec4 v = INV_PROJECTION_MATRIX * vec4(uv * 2.0 - 1.0, raw, 1.0); v.xyz /= v.w;
 	if (v.z > VERTEX.z) { uv = SCREEN_UV; raw = texture(depth_map, uv).r; v = INV_PROJECTION_MATRIX * vec4(uv * 2.0 - 1.0, raw, 1.0); v.xyz /= v.w; }

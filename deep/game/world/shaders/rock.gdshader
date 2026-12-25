@@ -29,6 +29,11 @@ uniform float rain = 0.0;
 uniform float wet_bias = 0.0;
 // 0 for loose stones: they are rock all round, with no floor lying on top
 uniform float floor_layer : hint_range(0.0, 1.0) = 1.0;
+// 1: gravel under foot, stones from grit to fist, bare rock only in small patches with dirt along their edges, and hardly any smooth silt
+uniform float gravel : hint_range(0.0, 1.0) = 0.0;
+// With gravel: how far each place is from the nearest rails, 1 from 2.5 m, over the area x, z, width, depth. Coal dust and ruts lie by them.
+uniform sampler2D tracks : hint_default_white, filter_linear, repeat_disable;
+uniform vec4 tracks_area = vec4(0.0, 0.0, 1.0, 1.0);
 group_uniforms seam;
 uniform vec3 seam_color : source_color = vec3(1.0, 0.36, 0.06);
 uniform float seam_glow = 2.6;
@@ -68,7 +73,7 @@ void fragment() {
 	// Shingle rolls off anything steep and leaves the rock bare
 	float ground = smoothstep(mix(0.62, 0.84, shore), mix(0.86, 0.97, shore), n.y + (mid.x - 0.5) * mix(0.40, 0.14, shore)) * floor_layer;
 
-	float worn = 0.0, silt = 0.0, bed = 0.0, foot = 0.0;
+	float worn = 0.0, silt = 0.0, bed = 0.0, foot = 0.0, loose = 0.0, soot = 0.0, rut = 0.0;
 	if (ground > 0.02) {
 		// Floors in patches some metres across: bedrock showing through, broken stone or shingle, fine silt or sand. Feet wear a path.
 		vec4 zone = texture(noise, wpos.xz * 0.031 + 0.37);
@@ -76,6 +81,18 @@ void fragment() {
 		worn = smoothstep(0.25, 0.75, UV.x + (mid.z - 0.5) * 0.45);
 		silt = smoothstep(0.50, 0.60, zone.y + (mid.x - 0.5) * 0.22 - foot * 0.10) * (1.0 - worn);
 		bed = smoothstep(0.50, 0.60, zone.x + (mid.w - 0.5) * 0.20 - foot * 0.08 - shore * 0.10) * (1.0 - silt);
+		if (gravel > 0.0) {
+			silt *= 1.0 - 0.8 * gravel;
+			worn *= 1.0 - 0.55 * gravel;
+			bed = mix(bed, smoothstep(0.74, 0.82, texture(noise, wpos.xz * 0.070 + 0.37).x + (mid.w - 0.5) * 0.25 - foot * 0.08), gravel);
+			vec2 at = (wpos.xz - tracks_area.xy) / tracks_area.zw;
+			float rail = texture(tracks, at).r * 2.5;
+			if (rail < 2.4 && away < 30.0) {
+				soot = gravel * smoothstep(2.3, 0.3, rail + (mid.w - 0.5) * 1.6);
+				// Two narrow ones, trodden by those who push: broken off here and there
+				rut = gravel * smoothstep(0.17, 0.04, abs(rail - 0.92 + (mid.x - 0.5) * 0.30)) * smoothstep(0.38, 0.52, mid.y);
+			}
+		}
 	}
 
 	vec2 rh = vec2(0.8, 0.5);
@@ -107,9 +124,25 @@ void fragment() {
 			gn = mix(hn, gn, shingle); gh = mix(hh, gh, shingle);
 			g = mix(sample_color(ground_albedo, pl, ground_scale).rgb * 1.45, g, shingle);
 		}
-		float b = smoothstep(0.35, 0.65, bed + (rh.y - gh.y) * 0.7);
+		// Loose stones in drifts, for as far as they can be told apart
+		float drift = gravel > 0.0 ? gravel * smoothstep(11.0, 6.0, away) * smoothstep(0.36, 0.58, mid.z + (macro.w - 0.5) * 0.5 + (0.5 - gh.y) * 0.4) * (1.0 - 0.8 * rut) : 0.0;
+		if (drift > 0.01) {
+			vec2 sh; vec2 bh;
+			vec3 sn = sample_nrh(pebble_nrh, pl, 1.80, n, relief, sh);
+			vec3 bn = sample_nrh(pebble_nrh, pl, 0.52, n, relief * 1.2, bh);
+			float big = smoothstep(0.52, 0.68, bh.y * 0.7 + 0.5 * smoothstep(0.35, 0.70, mid.w + (macro.z - 0.5) * 0.5));
+			vec3 stones = mix(sample_color(pebble_albedo, pl, 1.80).rgb * 0.8, sample_color(pebble_albedo, pl, 0.52).rgb, big);
+			sn = normalize(mix(sn, bn, big)); sh = mix(sh, bh, big);
+			loose = drift * smoothstep(0.22, 0.46, sh.y + drift * 0.15 - gh.y * 0.25);
+			// They broke off these walls: something of their colour, and none much paler than its neighbours
+			float grey = dot(stones, vec3(0.333));
+			stones = mix(stones, grey * wall_tint / dot(wall_tint, vec3(0.333)), 0.35) * 1.5 / (1.0 + 3.0 * grey);
+			g = mix(g, stones * mix(0.35, 1.15, smoothstep(0.05, 0.7, sh.y)), loose);
+			gn = normalize(mix(gn, sn, loose)); gh = mix(gh, vec2(max(sh.x, 0.72), sh.y), loose);
+		}
+		float b = smoothstep(mix(0.35, 0.42, gravel), mix(0.65, 0.60, gravel), bed + (rh.y - gh.y) * 0.7);
 		// Fines fill the gaps between the stones first, and cover them where it is silted or walked on
-		float fine = smoothstep(0.05, 0.30, max(worn * 0.70, silt * mix(0.95, 0.80, shore)) + mix(0.16, 0.10, shore) + trough * 0.55 * shingle - gh.y);
+		float fine = smoothstep(0.05, 0.30, max(max(worn * 0.70, silt * mix(0.95, 0.80, shore)), rut) + mix(0.16, 0.10, shore) + trough * 0.55 * shingle - gh.y);
 		if (fine > 0.01) {
 			vec2 sh;
 			vec3 sn = sample_nrh(fines_nrh, pl, 0.55, n, relief, sh);
@@ -117,8 +150,9 @@ void fragment() {
 			g = mix(g, dust, fine * 0.92); gn = normalize(mix(gn, sn, fine * 0.85)); gh = mix(gh, vec2(sh.x, 0.25 + 0.3 * sh.y), fine * 0.8);
 		}
 		g *= ground_tint * mix(0.72, 1.28, macro.y) * mix(1.0, 0.74, foot);
-		float t = clamp(ground * (1.0 - b) * 1.6 + (gh.y - rh.y) * 0.8 - 0.25, 0.0, 1.0) * smoothstep(0.02, 0.2, ground);
-		albedo = mix(albedo, g, t); wn = normalize(mix(wn, gn, t)); rh = mix(rh, gh, t);
+		g *= (1.0 - 0.45 * rut) * mix(1.0, mix(0.22, 0.75, smoothstep(0.25, 0.75, gh.y)), soot);
+		float t = clamp(ground * (1.0 - b) * mix(1.6, 2.2, gravel) + (gh.y - rh.y) * 0.8 - 0.25, 0.0, 1.0) * smoothstep(0.02, 0.2, ground);
+		albedo = mix(albedo, g, t) * (1.0 - 1.8 * gravel * b * (1.0 - b)); wn = normalize(mix(wn, gn, t)); rh = mix(rh, gh, t);
 	}
 	float open = min(mask.a / 0.72, 1.0), edge = max(mask.a - 0.72, 0.0) / 0.28;
 	albedo = pow(albedo, vec3(contrast)) * brightness;
@@ -133,6 +167,8 @@ void fragment() {
 	float wet = clamp(mask.r + wet_bias + max(rain, 0.80 * shore) * smoothstep(-0.4, 0.6, n.y) + line * 0.7, 0.0, 1.0);
 	float level = n.y > 0.75 ? smoothstep(0.62, 0.20, rh.y + macro.x * 0.55 - 0.22 - wet * 0.32 - silt * 0.10 - worn * 0.05) * smoothstep(0.25, 0.7, wet) : 0.0;
 	float film = wet * (0.45 + 0.55 * smoothstep(0.35, 0.65, mid.y));
+	// Loose stones drain: they only stay wet beside standing water
+	film *= 1.0 - 0.7 * loose * smoothstep(0.90, 0.70, wet) * (1.0 - level);
 	albedo *= mix(1.0, mix(0.42, 0.56, ground * shore), max(film, level));
 	rough = mix(rough, mix(0.12, 0.30, ground) + 0.22 * rh.x, film * 0.92);
 	if (wet > 0.15 && n.y < 0.6) {

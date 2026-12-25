@@ -19,6 +19,7 @@ import friends
 import holds
 import settle
 import steel
+import yardfloor
 from cavekit import FILL, Level
 from grid import LOWER, UPPER, node
 
@@ -29,14 +30,18 @@ def make():
     L = Level("l2_workings", "The Workings", seed=22)
     L.settings["environment"] = "cave"
     L.settings["rock"] = "../../levels/l2_workings/materials/red_rock"
+    # Loose stones of the kit in the red of this rock
+    L.settings["kit"] = {"scan_boulder_" + k: "../../levels/l2_workings/materials/red_boulder_" + k for k in "bde"}
     L.look("workings", (34, -8, -40), (96, 20, 14)); L.look("workings", (-30, -20, 50), (50, -2, 115))
     L.settings["fx"] = dict(interval=9.0, strength=0.55, dust=0.7)
     rock(L)
+    L.crag("crags_store_e", "crags_store_s", "crags_terrace", "crags_bench", "crags_yard_s")          # scans.py
     steel.build(L)
     dress.build(L)
     friends.build(L)
     quiet.build(L)
     crews.build(L)
+    yardfloor.build(L)
     play.build(L)
     holds.build(L)
     settle.everything(L, skip=[((-81, 5.0, 23), (-62, 9, 51)), ((-30, 12.9, -30), (30, 40, 20)), ((-38.4, 6.1, 36.5), (-36.4, 7, 37.5)), ((3, -9, 20.5), (4.2, -8, 21.5))])      # the last two: on a desk and a crate, not in them
