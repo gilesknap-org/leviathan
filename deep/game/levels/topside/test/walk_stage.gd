@@ -7,7 +7,7 @@ const ROUTE := [
 	["rope", "take", Vector3.INF, "Rope"],
 	["the road", "go", Vector3(64, 14, 4), ""],
 	["lamp foot", "go", Vector3(61, 21, -86), ""],
-	["gallery", "go", Vector3(60, 41.6, -92.2), ""],
+	["gallery", "go", Vector3(62.2, 41.6, -91.0), ""],
 	["the lens", "take", Vector3(60, 41.6, -92.6), "Crank"],
 	["rig edge", "go", Vector3(-44, 28, 82), ""],
 	["the drill won", "clear", Vector3(-55, 28, 70), "RigFight"],
@@ -36,6 +36,10 @@ class Climber extends Walker:
 			_path = path(player, goal)
 		while _path.size() > 1 and (_path[0] - player.global_position).slide(Vector3.UP).length() < 0.45:
 			_path.remove_at(0)
+		# Puzzle rooms have no paths in them, so that no enemy walks in: the last few steps are straight
+		var left := goal - player.global_position
+		if _path.size() <= 1 and absf(left.y) < 1.0 and left.length() < 4.0:
+			return left * Vector3(1, 0, 1)
 		return (_path[0] - player.global_position) * Vector3(1, 0, 1) if _path else Vector3.ZERO
 
 ## The height of a step is a guess in the table: stand on what is there. Indoors and on decks the table is right.

@@ -13,6 +13,8 @@ def make():
     L.settings["environment"] = "fever"
     L.settings["rock"] = "../../levels/l4_fever/materials/tissue"
     L.settings["fx"] = dict(interval=9.0, strength=0.6, breath_period=27.0, dust=0.4, ceiling_dust=False)
+    L.settings["level"] = dict(theme="l4", first_objective="Go down the rope and follow the beat", test_loadout=dict(
+        weapons=["spanner", "rivet_gun", "breacher", "arc_lance", "grapple"], reserve=dict(rivets=60, shells=12), loaded=dict(rivet_gun=12, breacher=2, arc_lance=100), injectors=2, flares=3))
     body.carve(L)
     for name in ("dress", "works", "ground", "play", "views"):
         try:
