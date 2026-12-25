@@ -33,9 +33,9 @@
  },
  "cutscenes": {
   "cs_landing": [
-   {"id": "land_01", "who": "call", "wait": 3.0, "text": "Please. Is anyone there? It hurts."},
-   {"id": "land_02", "who": "marlow", "wait": 1.4, "text": "Play it again."},
+   {"id": "land_02", "who": "marlow", "wait": 2.0, "text": "Play it again."},
    {"id": "land_03", "who": "tully", "wait": 0.4, "text": "That will be nineteen times."},
+   {"id": "land_01", "who": "call", "wait": 0.4, "text": "Please. Is anyone there? It hurts."},
    {"id": "land_04", "who": "marlow", "wait": 0.5, "text": "She never says who she is."},
    {"id": "land_05", "who": "tully", "wait": 0.4, "text": "Or where. Or what hurts."},
    {"id": "land_06", "who": "marlow", "wait": 0.9, "text": "Station Nine. What's on file?"},

@@ -15,6 +15,8 @@ signal finished
 @export var flag_after := &""
 
 var temporary := false
+## The black bars above and below the picture: 0 for a scene seen through the player's own eyes.
+var bars := 1.0
 var _camera: Camera3D
 var _shots: Array[Dictionary] = []
 var _time := 0.0
