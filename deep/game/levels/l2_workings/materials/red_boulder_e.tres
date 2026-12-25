@@ -1,0 +1,55 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/rock.gdshader" id="1_fpi3f"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_cliff/albedo.webp" id="2_djxqw"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_cliff/nrh.webp" id="3_17fhx"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_sand/albedo.webp" id="4_8wfcl"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_sand/nrh.webp" id="5_6ah26"]
+[ext_resource type="Texture2D" path="res://world/textures/flesh/albedo.webp" id="6_kpp8h"]
+[ext_resource type="Texture2D" path="res://world/textures/flesh/nrh.webp" id="7_45t5j"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_stone/nrh.webp" id="8_r7wbf"]
+[ext_resource type="Texture2D" path="res://world/textures/rock_ground/albedo.webp" id="9_li2q4"]
+[ext_resource type="Texture2D" path="res://world/textures/rock_ground/nrh.webp" id="10_7jbqg"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="11_4rw76"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_pebbles/albedo.webp" id="12_cpm3h"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_pebbles/nrh.webp" id="13_yob8l"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_rock/albedo.webp" id="14_amnb6"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_rock/nrh.webp" id="15_vlww3"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_fpi3f")
+shader_parameter/cliff_albedo = ExtResource("2_djxqw")
+shader_parameter/cliff_nrh = ExtResource("3_17fhx")
+shader_parameter/wall_albedo = ExtResource("14_amnb6")
+shader_parameter/wall_nrh = ExtResource("15_vlww3")
+shader_parameter/grain_nrh = ExtResource("8_r7wbf")
+shader_parameter/cliff_scale = 0.21
+shader_parameter/wall_scale = 0.5
+shader_parameter/wall_tint = Color(0.6745098, 0.5019608, 0.45490196, 1)
+shader_parameter/band_tint = Color(0.7607843, 0.5411765, 0.39215687, 1)
+shader_parameter/ground_albedo = ExtResource("9_li2q4")
+shader_parameter/ground_nrh = ExtResource("10_7jbqg")
+shader_parameter/pebble_albedo = ExtResource("12_cpm3h")
+shader_parameter/pebble_nrh = ExtResource("13_yob8l")
+shader_parameter/fines_albedo = ExtResource("4_8wfcl")
+shader_parameter/fines_nrh = ExtResource("5_6ah26")
+shader_parameter/noise = ExtResource("11_4rw76")
+shader_parameter/ground_scale = null
+shader_parameter/ground_tint = Color(0.72156864, 0.6039216, 0.54901963, 1)
+shader_parameter/brightness = 1.05
+shader_parameter/contrast = 1.15
+shader_parameter/relief = 1.6
+shader_parameter/rain = null
+shader_parameter/wet_bias = null
+shader_parameter/floor_layer = 0.0
+shader_parameter/seam_color = null
+shader_parameter/seam_glow = null
+shader_parameter/flesh_albedo = ExtResource("6_kpp8h")
+shader_parameter/flesh_nrh = ExtResource("7_45t5j")
+shader_parameter/flesh_scale = null
+shader_parameter/flesh_tint = null
+shader_parameter/vein_glow = null
+shader_parameter/vein_energy = null
+shader_parameter/breathe = null
+shader_parameter/flesh_bias = -1.0

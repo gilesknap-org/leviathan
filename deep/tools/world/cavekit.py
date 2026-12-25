@@ -455,7 +455,7 @@ class Level:
 
     def water(self, x0, z0, x1, z1, y, kind="water", depth=2.0, wade=True, **set):
         """Flat water over a rectangle; the rock hides what it does not need, so keep it out of other caves at that height.
-        kind: water, sea, brine, acid, tidal (rises and falls with the level's tide). wade: slows and wets the player."""
+        kind: water, sea, brine, acid, puddle (a cheap film), tidal (rises and falls with the level's tide). wade: slows and wets the player."""
         if wade and kind != "sea":
             tidal = {"groups": ["tidal"]} if kind == "tidal" else ({"damage": 14.0} if kind == "acid" else {})
             self.node("HazardVolume" if kind == "acid" else "WaterVolume", ((x0 + x1) / 2, y - (depth / 2 if kind == "acid" else 0), (z0 + z1) / 2),
