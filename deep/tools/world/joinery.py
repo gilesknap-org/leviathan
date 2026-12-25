@@ -122,7 +122,7 @@ def wall_door(tiled=False):
     F.post(m); F.head(m); F.band(m, 3); frame = "mat_steel_painted_grey" if tiled else HAZ
     for k, (a, b) in enumerate(() if tiled else ((-1.99, -1.15), (1.15, 1.99))):
         lo, hi = (a + .105, b - .012) if k == 0 else (a + .012, b - .105)
-        F.cassette(m, CREAM, lo, hi, 1.312, 2.688, seed=90 + k, dents=1 + k, foul=(.55, 0)[k])
+        F.cassette(m, CREAM, lo, hi, 1.312, 2.688, seed=90 + k, dents=1 + k, foul=(.55, 0)[k], fold=.03, soft=True)
         F.corrugated(m, TEAL, a, b, .215, 1.205, pitch=.21, seed=92 + k, dents=2); F.kerb(m, CONCRETE, a, b, 0, .225, .37, seed=94 + k)
         m.span(BARE, (a, 1.288, -.382), (b, 1.3, -.2), bevel=.004, wear=.6, grime=.15); m.span(BARE, (a, 1.2, -.382), (b, 1.3, -.370), bevel=.004, wear=.8, grime=.12)
         for x in (a + .28, b - .28):
@@ -147,7 +147,12 @@ def wall_door(tiled=False):
     for x in (-.46, .46):
         for y in (2.90, 3.16):
             bolt(m, x, y, .3715, .008)
-    return m if tiled else F.front(m)
+    m = m if tiled else F.front(m)
+    # Its back, which a corridor sees round the opening, and where the plates over the way in are fixed
+    for (a, b, c, e) in ((-2, 0, -1, 4), (1, 0, 2, 4), (-1, 2.6, 1, 4)):
+        v = np.array([(a, b, 0), (c, b, 0), (c, e, 0), (a, e, 0)], float); n = np.tile((0.0, 0.0, 1.0), (4, 1))
+        m.add("steel_dark", v, n, F.face(v, n, np.array([(0, 1, 2), (0, 2, 3)])), 0, .6)
+    return m
 
 
 # ---- Beds --------------------------------------------------------------------------------------

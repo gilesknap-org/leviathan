@@ -85,9 +85,11 @@ def runs_down(X, Y, y0, y1, seed, foul):
     return np.clip(np.maximum(w, (.22 + .6 * foul) * np.clip(1 - (Y - y0) / foot, 0, 1)), 0, .9)
 
 
-def cassette(m, mat, x0, x1, y0, y1, d=.320, seed=0, fold=.06, bolts=True, dents=1, buckle=.0035, foul=0.0, peel=None):
+def cassette(m, mat, x0, x1, y0, y1, d=.320, seed=0, fold=.06, bolts=True, dents=1, buckle=.0035, foul=0.0, peel=None, leak=None, soft=False):
     """A pressed panel: rolled edges turned back to its frame, its middle slightly buckled, bolted near the corners.
-    foul: how much rusty water has run down it. peel: (x, y, reach, how far) of a corner that has been wrenched off the wall."""
+    foul: how much rusty water has run down it. peel: (x, y, reach, how far) of a corner that has been wrenched off the wall.
+    leak: what has come down behind several of them at once, a function of (x, y). soft: a wall panel, whose
+    rim is hardly darker than its middle, or every joint in the station is drawn in ink."""
     e = np.array([0, 0, .003, .010, .021, .055])
     k = np.array([fold, .015, .0055, .0013, 0, 0])
     fine = .07 if foul > .3 else .16
@@ -106,9 +108,12 @@ def cassette(m, mat, x0, x1, y0, y1, d=.320, seed=0, fold=.06, bolts=True, dents
     if peel:
         q = np.clip(1 - np.hypot(X - peel[0], Y - peel[1]) / peel[2], 0, 1)
         D = D + peel[3] * q ** 1.25 + .012 * q * wave(X, Y, seed + 7, .4, 2)
-    edge = np.minimum.reduce([X - x0, x1 - X, Y - y0, y1 - Y])
-    sheet(m, mat, np.stack([X, Y, -D], -1), wear=np.where(edge < .012, .9, np.where(edge < .055, .15, 0)), grime=rng.uniform(0, .10) + .10 * foul + .22 * np.clip(1 - (Y - y0) / .4, 0, 1) + .30 * np.clip(1 - edge / .07, 0, 1) + (back > .02) * .6,
-          runs=runs_down(X, Y, y0, y1, seed, foul) if mat.startswith("mat_") else 1.0)
+    edge, spill = np.minimum.reduce([X - x0, x1 - X, Y - y0, y1 - Y]), leak(X, Y) if leak else 0 * X
+    # Some have been taken off and put back so often that their rims are bare, most have not
+    rim = rng.choice((.10, .25, .75), p=(.5, .3, .2)) if soft else .9
+    sheet(m, mat, np.stack([X, Y, -D], -1), wear=np.where(edge < .012, rim, np.where(edge < .055, .15 * (not soft), 0)),
+          grime=np.clip(rng.uniform(0, .10) + .10 * foul + .22 * np.clip(1 - (Y - y0) / .4, 0, 1) + (.08 if soft else .30) * np.clip(1 - edge / (.035 if soft else .07), 0, 1) + (back > .02) * (.35 if soft else .6) + .45 * spill, 0, 1),
+          runs=np.maximum(runs_down(X, Y, y0, y1, seed, foul), .75 * spill) if mat.startswith("mat_") else 1.0)
     if bolts:
         for x in (x0 + .045, x1 - .045):
             for y in np.linspace(y0 + .055, y1 - .055, max(2, int((y1 - y0) / .5) + 1)):
@@ -287,32 +292,49 @@ def band(m, v):
         louvre(m, "paint_grey", -.62, .02, 2.86, 3.18, .322)
 
 
-def upper_panels(m, mat, y0, y1, v, seed, foul=None):
-    """v: 0 two panels, 1 three, 2 one large and one split with a hatch, 3 three with the middle one gone, 4 two with one bent and one patched."""
-    # One panel in three has had water down it
-    foul = foul or ((0, .75), (0, 0, .9), (.1, 0, 0), (.15, 0, .5), (.35, .8))[v]
+SEAM = .005     # half of the joint between two panels
+
+
+def leak(x, top, long, wide, seed, lean=.0):
+    """Water that found its way down behind a stretch of wall: wide at the top, ragged at its sides, thinning out as it goes."""
+    def f(X, Y):
+        t = np.clip((top - Y) / long, 0, 1.2)
+        w = wide * (1 - .45 * t) * (1 + .5 * wave(X * 0 + 1, Y, seed, .8, 3))
+        s = np.clip(1.25 - np.abs(X - x - lean * t + .10 * wave(X, Y, seed + 1, .5, 3)) / np.maximum(w, .05), 0, 1)
+        return s ** .6 * np.clip(1.15 - t, 0, 1) * np.clip(.75 + .6 * wave(X, Y, seed + 2, .35, 3), .2, 1)
+    return f
+
+
+def panels(m, mat, cells, seed, spill=None):
+    """Panels of any size on their studs. cells: x0, x1, y0, y1, foul, dents and maybe more for cassette."""
+    for i, (x0, x1, y0, y1, foul, dents, *more) in enumerate(cells):
+        cassette(m, mat, x0 + SEAM, x1 - SEAM, y0 + SEAM, y1 - SEAM, seed=seed + i, foul=foul, dents=dents, leak=spill, fold=.03, soft=True, **(more[0] if more else {}))
+        for x in (x0, x1):
+            if abs(x) < 1.85:
+                studs(m, (x,), y0, y1)
+        for y in (y0, y1):
+            plain(m, BARE, (x0, y - .05, -.268), (x1, y + .05, -.15), .1, .5)
+
+
+def upper_panels(m, mat, y0, y1, v, seed):
+    """The row at eye height. v: 0 a wide one and a narrow one, 1 three of three widths, 2 one large and one split with a hatch,
+    3 three with the middle one gone, 4 two with one bent and one patched. One panel in three has had water down it."""
+    A, B = -1.89, 1.89
     if v == 0:
-        studs(m, (0,), y0, y1); cassette(m, mat, -1.885, -.018, y0, y1, seed=seed, foul=foul[0]); cassette(m, mat, .018, 1.885, y0, y1, seed=seed + 1, dents=0, foul=foul[1])
-    elif v in (1, 3):
-        studs(m, (-.62, .64), y0, y1)
-        for i, (a, b) in enumerate(((-1.885, -.638), (-.602, .622), (.658, 1.885))):
-            if v == 3 and i == 1:
-                gap(m, a, b, y0, y1, seed)
-            else:
-                cassette(m, mat, a, b, y0, y1, seed=seed + i, dents=i % 2, foul=foul[i])
+        panels(m, mat, ((A, .62, y0, y1, 0, 1), (.62, B, y0, y1, .75, 0)), seed)
+    elif v == 1:
+        panels(m, mat, ((A, -1.12, y0, y1, 0, 0), (-1.12, .86, y0, y1, 0, 1), (.86, B, y0, y1, .8, 0)), seed, leak(.75, y1 + .05, 1.5, .42, seed + 40, -.15))
+    elif v == 3:
+        panels(m, mat, ((A, -.62, y0, y1, .15, 0), (.64, B, y0, y1, .5, 1)), seed); gap(m, -.602, .622, y0, y1, seed)
     elif v == 2:
-        mid = y0 + (y1 - y0) * .52
-        studs(m, (.55,), y0, y1); plain(m, BARE, (.55, mid - .05, -.268), (1.95, mid + .05, -.15))
-        cassette(m, mat, -1.885, .532, y0, y1, seed=seed, dents=2, foul=foul[0]); cassette(m, mat, .568, 1.885, mid + .018, y1, seed=seed + 1, dents=0, foul=foul[1])
+        mid = y0 + (y1 - y0) * .46
+        panels(m, mat, ((A, -1.30, y0, y1, .1, 0), (-1.30, .55, y0, y1, 0, 2), (.55, B, mid, y1, 0, 0), (.55, B, y0, mid, 0, 1, dict(d=.314, bolts=False))), seed)
         # Way in to what runs behind: hinges and a turned latch
-        cassette(m, mat, .568, 1.885, y0, mid - .018, d=.314, seed=seed + 2, bolts=False, foul=foul[2])
         for y in (y0 + .10, mid - .13):
             m.rod(BARE, (.578, y, -.318), (.578, y + .07, -.318), .008, 8, wear=.8); m.span(BARE, (.585, y + .005, -.318), (.64, y + .065, -.31), bevel=.002, wear=.8)
         m.cyl(BARE, .024, .010, (1.80, (y0 + mid) / 2, -.312), euler(x=-90), 14, wear=.9); m.box(BARE, (.012, .036, .010), (1.80, (y0 + mid) / 2, -.326), euler(z=30), bevel=.002, wear=1)
     else:
-        studs(m, (.25,), y0, y1)
-        cassette(m, mat, -1.885, .232, y0, y1, seed=seed, dents=2, foul=foul[0]); wool(m, .30, 1.90, y0, y1, seed)
-        cassette(m, mat, .268, 1.885, y0, y1, seed=seed + 1, dents=3, foul=foul[1], peel=(1.885, y0, .95, .104))
+        panels(m, mat, ((A, .25, y0, y1, .35, 2), (.25, B, y0, y1, .8, 3, dict(peel=(B, y0, .95, .104)))), seed); wool(m, .30, 1.90, y0, y1, seed)
         patch(m, -1.32, -.36, y0 + .30, y0 + .98, .322, seed)
 
 
@@ -368,18 +390,38 @@ def wall_panel(v=0):
 
 
 def wall_upper(v=0):
+    """Above the first storey the panels were put up by whoever had some left: tall ones, short ones, a length of ribbed sheet. v 3 is stripped
+    to its frame on one side, v 4 carries two pipes."""
     m = Mesh(); back(m); post(m, foot=False); head(m); band(m, v + 1)
-    low, high = ((1, 0), (2, 0), (0, 1), (4, 3), (0, 1))[v]
-    upper_panels(m, CREAM, .118, 1.345, low, 140 + 10 * v, foul=((0, 0, 0), (0, 0, 0), (.7, 0), None, (0, 0))[v]); upper_panels(m, CREAM, 1.475, 2.682, high, 170 + 10 * v, foul=((.85, 0), (0, .5), (0, 0, .4), None, (.2, 0, .9))[v])
-    # A channel between the two rows, its flanges out
-    for y in (1.362, 1.446):
-        m.span(BARE, (-1.995, y - .007, -.362), (1.995, y + .007, -.25), bevel=.003, wear=.7, grime=.2)
-    plain(m, BARE, (-1.995, 1.362, -.318), (1.995, 1.446, -.25), .15, .4)
-    for x in np.arange(-1.6, 1.7, .8):
-        bolt(m, x, 1.404, .318, .012)
+    A, B, lo, hi, seed = -1.89, 1.89, .118, 2.682, 140 + 10 * v
+    if v == 0:
+        panels(m, CREAM, ((A, -.52, lo, hi, .3, 1), (-.52, B, lo, 1.02, 0, 2), (-.52, .78, 1.02, hi, 0, 0), (.78, B, 1.02, hi, .5, 1)), seed, leak(-.35, hi + .1, 2.3, .50, seed + 40, .25))
+    elif v == 1:
+        panels(m, CREAM, ((A, .30, 1.62, hi, 0, 0), (A, -.85, lo, 1.62, 0, 1), (-.85, .30, lo, 1.62, .45, 0), (1.12, B, lo, hi, 0, 1)), seed)
+        plain(m, BARE, (.30, lo, -.25), (1.12, hi, -.15), .1, .5); corrugated(m, TEAL, .312, 1.108, lo, hi, seed=seed + 8, dents=3, pitch=.199)
+    elif v == 2:
+        panels(m, CREAM, ((A, .95, lo, 1.88, 0, 2), (A, -.60, 1.88, hi, .6, 0), (-.60, .95, 1.88, hi, 0, 0), (.95, B, lo, .84, 0, 1), (.95, B, .84, hi, .7, 0)), seed, leak(1.0, hi + .1, 1.9, .62, seed + 40, -.35))
+    elif v == 3:
+        # Stripped: the frame, the board behind, wool only where it has held on
+        panels(m, CREAM, ((A, -.92, lo, hi, .5, 2, dict(peel=(-.92, lo, 1.05, .12))), (.98, B, 1.30, hi, .2, 1)), seed)
+        plain(m, BARE, (-.92, lo - .05, -.268), (B, lo + .05, -.15), .1, .5); studs(m, (-.28, .34, .98), lo, hi)
+        X, Y = np.meshgrid(np.linspace(-.92, 1.89, 15), np.linspace(lo, hi, 12), indexing="ij"); sheet(m, CONCRETE, np.stack([X, Y, 0 * X - .176], -1), grime=.45 + .3 * wave(X, Y, seed + 5, .8, 3))
+        wool(m, -.86, -.32, .9, hi, seed); wool(m, .40, .93, lo, 1.5, seed + 1)
+        for y in (.86, 1.72):
+            m.span(BARE, (-.92, y - .022, -.285), (.98, y + .022, -.262), bevel=.004, wear=.5, grime=.35)
+        m.tube("rubber", smooth_path([(.05, hi, -.235), (.02, 2.1, -.30), (-.12, 1.72, -.31), (-.02, 1.35, -.30), (.10, 1.42, -.295)], .05), .008, 7)
+    else:
+        panels(m, CREAM, ((A, .70, lo, 1.18, .2, 0), (A, .70, 1.18, hi, 0, 1), (.70, B, lo, hi, .9, 0)), seed); riser(m); patch(m, -1.45, -.62, .36, .92, .322, seed)
     m.span(BARE, (-1.995, 0, -.30), (1.995, .10, -.2), bevel=.006, wear=.7, grime=.3)
-    if v == 4:
-        riser(m)
+    # A cable somebody slung from column to column, clipped where they could reach: it goes on from one length of wall to the next
+    if v != 4:
+        dip, at = ((.22, (-.7,)), (.12, (.2, 1.2)), (.26, (.9,)), (.40, (-1.1,)))[v]
+        knots = [(-2, 2.60), *((x, 2.50) for x in at), (2, 2.60)]; path = [(-2, 2.60, -.345)]
+        for (a, ya), (b, yb) in zip(knots, knots[1:]):
+            path += [(a + (b - a) * t, ya + (yb - ya) * t - dip * (b - a) * 1.6 * t * (1 - t), -.345) for t in (.25, .5, .75, 1)]
+        m.tube("rubber", smooth_path(path, .06), .013, 7, grime=.4)
+        for x in at:
+            m.span(BARE, (x - .014, 2.476, -.368), (x + .014, 2.524, -.30), bevel=.003, wear=.7)
     return front(m)
 
 

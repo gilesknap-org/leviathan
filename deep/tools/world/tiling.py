@@ -164,19 +164,20 @@ def floor_white():
     return m
 
 
-def tarp_hanging():
-    """A curtain of waxed canvas on rings: gathered in pleats, wider at the hem, torn up from below. Hangs from y 0, faces -z."""
-    m = Mesh(); C = "tarp_olive"; n, k = 81, 19
-    s = np.linspace(0, 1, n); x = -1.06 + 2.12 * s
-    tear = lambda x: .52 * np.exp(-(np.abs(x - .16) / .11) ** 1.4) + .10 * np.exp(-((x + .62) / .10) ** 2) + .02 * wave(x, x * 0, 661, .12, 3)
+def tarp_hanging(v=0):
+    """A curtain on rings: gathered in pleats, wider at the hem. Hangs from y 0, faces -z. v: 0 waxed canvas, torn up from below; 1 and 2 the
+    sick bay's washed-out cloth, 1 torn near its other end, 2 whole and drawn closer together at one side."""
+    m = Mesh(); C = ("tarp_olive", "curtain_ward", "curtain_ward")[v]; n, k, o = 81, 19, 20 * v
+    s = np.linspace(0, 1, n); x = -1.06 + 2.12 * s; pleats = (9, 8, 11)[v]; at, high, wide = ((.16, .52, .11), (-.58, .38, .09), (.7, .0, .1))[v]
+    tear = lambda x: high * np.exp(-(np.abs(x - at) / wide) ** 1.4) + (.10, .05, .03)[v] * np.exp(-((x + (.62, -.5, -.3)[v]) / .10) ** 2) + .02 * wave(x, x * 0, 661 + o, .12, 3)
     U, V = np.meshgrid(s, np.linspace(0, 1, k), indexing="ij"); X0 = -1.06 + 2.12 * U
     drop = .045 + V * (1.885 - tear(x)[:, None])
-    ph = 2 * math.pi * (U * 9 + .25 * wave(U * 2.1, U * 0, 662, .9, 2)) + .5 * wave(X0, drop, 663, 1.6, 2)
-    amp = (.030 + .034 * V) * (1 + .5 * wave(X0, drop * .4, 664, .7, 2)) * np.clip(V * 5 + .35, 0, 1)
-    Z = amp * np.sin(ph) + .012 * wave(X0, drop, 665, .5, 3) * V
-    X = X0 + .35 * amp * np.sin(2 * ph) + .02 * V * np.sign(X0 - .16) * (np.abs(X0 - .16) < .5) * tear(x)[:, None] * 2
+    ph = 2 * math.pi * ((U ** 1.35 if v == 2 else U) * pleats + .25 * wave(U * 2.1, U * 0, 662 + o, .9, 2)) + .5 * wave(X0, drop, 663 + o, 1.6, 2)
+    amp = (.030 + .034 * V) * (1 + .5 * wave(X0, drop * .4, 664 + o, .7, 2)) * np.clip(V * 5 + .35, 0, 1)
+    Z = amp * np.sin(ph) + .012 * wave(X0, drop, 665 + o, .5, 3) * V
+    X = X0 + .35 * amp * np.sin(2 * ph) + .02 * V * np.sign(X0 - at) * (np.abs(X0 - at) < .5) * tear(x)[:, None] * 2
     Y = -drop - .012 * (1 - np.cos(ph)) * (V < .1)
-    P = np.stack([X, Y, Z], -1); g = .12 + .45 * V ** 3 + .30 * np.clip(wave(X0, drop, 666, .9, 3), 0, 1)
+    P = np.stack([X, Y, Z], -1); g = .12 + .45 * V ** 3 + .30 * np.clip(wave(X0, drop, 666 + o, .9, 3), 0, 1)
     sheet(m, C, P, out=(0, 0, -1), grime=g, wear=0); sheet(m, C, P + (0, 0, .003), out=(0, 0, 1), grime=np.clip(g + .1, 0, 1), wear=0)
     m.tube(C, P[::2, -1] + (0, .004, .0015), .0045, 5, grime=.6); m.tube(C, P[::2, 0] + (0, 0, .0015), .006, 5, grime=.3)
     # The rail between its ends, a ring at each second pleat

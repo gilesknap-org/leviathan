@@ -58,6 +58,7 @@ const STATION := {
 	"fabric_blanket": ["7a3b30", "fabric", {roughness = 0.95, wear = 0.0, chips = 0.0, streaks = 0.0, scale = 2.0, relief = 1.0}],
 	"wool": ["766c50", "rock_rubble", {roughness = 1.0, wear = 0.0, chips = 0.0, streaks = 0.0, scale = 1.3, relief = 0.7, rough_map = 0.1}],
 	"tarp": ["3d5560", "fabric", {roughness = 0.5, wear = 0.0, chips = 0.0, streaks = 0.0, scale = 1.0, relief = 0.5, wetness = 0.3}],
+	"curtain_ward": ["8f9b8c", "fabric", {roughness = 0.92, wear = 0.0, chips = 0.0, streaks = 0.5, scale = 2.0, relief = 0.6, grime = 0.8, grime_color = "4a4232"}],
 	"tarp_olive": ["4c4a30", "fabric", {roughness = 0.75, wear = 0.0, chips = 0.0, streaks = 0.0, scale = 1.0, relief = 0.6, wetness = 0.1}],
 	"leather": ["4a3322", "concrete", {roughness = 0.55, wear = 0.4, chips = 0.0, under = "7a5a3c", under_metal = 0.0}],
 	"rope": ["8a7450", "fabric", {roughness = 0.95, wear = 0.0, chips = 0.0, scale = 3.0}],

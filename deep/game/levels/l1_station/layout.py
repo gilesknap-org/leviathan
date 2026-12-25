@@ -209,7 +209,7 @@ class Build:
         self.props(("locker", 6.0, 0, 3.1, 0), ("locker_open", -2.3, 0, 3.0, 0), ("bench", -2.6, 0, -1.4, 90), ("boots", -2.6, 0, 0.3, 80), ("boots", -2.5, 0, 0.9, 100), ("helmet", -2.6, 0.48, -1.2, 60))
         self.log("gate", -2.6, 0.48, -1.9, 80); L.light("emergency", 2, 3.0, -3.55, 180); L.light("fill", 2, 2.4, 0, reach=9, energy=0.7, color="8a6a50")
         L.decal("blood_drag", 3.2, 0, 0.2, (1.4, 3.6), roll=8); L.decal("claw", 0.6, 1.5, -3.6, (1.1, 1.1), "n")
-        L.room("Reception", -8, -20, 12, -4, wall=teal, floor=lambda i, k: ("floor_plate" if i == 2 else "floor_lino", 0), ceil={"ceil_light": 2, "ceil_panel": 2, "ceil_pipe": 1}, circuit="main", lit=0.9)
+        L.room("Reception", -8, -20, 12, -4, wall=teal, floor=lambda i, k: ("floor_plate" if i == 2 else {(0, 1): "floor_lino_c", (0, 2): "floor_lino_b"}.get((i, k), "floor_lino"), 0), ceil={"ceil_light": 2, "ceil_panel": 2, "ceil_pipe": 1}, circuit="main", lit=0.9)
         for x in (-4, 8):
             for z in (-16, -8):
                 L.piece("pillar", x, 0, z)
@@ -261,7 +261,7 @@ class Build:
         L.mesh(fittings.caution_board(solids.Mesh(), 4.4, -7.4, 30), solid=False, name="CautionBoard", far=40)
         self.trodden((2, -4.4, 2, -19.6), (1.0, -10.2, 11.4, -9.8)); self.swept(-8, -20, 12, -4)
         # Sick bay: curtains round the beds, the round that was not finished
-        self.props(("tarp_hanging", 17.2, 2.35, -14.2, 90, 1.15), ("tarp_hanging", 17.2, 2.35, -9.8, 90, 1.15), ("shroud", 18.4, 0.02, -12.4, 95), ("bunk", 13.0, 0, -12.9, 90), ("crate_wood_small", 19.4, 0, -13.2, 12), ("boots", 17.0, 0, -13.9, 100), ("boots", 17.1, 0, -10.6, 80), ("papers", 15.0, 0.01, -11.4, 40, 0.8), ("bottle", 16.9, 0, -15.3, 0), ("gas_bottles", 19.4, 0, -15.5, 180), ("cabinet", 19.6, 0, -11.2, 90), ("jar_specimen", 14.9, 0.77, -9.0, 20), ("mug", 15.2, 0.77, -8.9, 100))
+        self.props(("tarp_hanging_b", 17.2, 2.35, -14.2, 90, 1.15), ("tarp_hanging_c", 17.2, 2.35, -9.8, 90, 1.15), ("shroud", 18.4, 0.02, -12.4, 95), ("bunk", 13.0, 0, -12.9, 90), ("crate_wood_small", 19.4, 0, -13.2, 12), ("boots", 17.0, 0, -13.9, 100), ("boots", 17.1, 0, -10.6, 215), ("papers", 15.0, 0.01, -11.4, 40, 0.8), ("bottle", 16.9, 0, -15.3, 0), ("gas_bottles", 19.4, 0, -15.5, 180), ("cabinet", 19.6, 0, -11.2, 90), ("jar_specimen", 14.9, 0.77, -9.0, 20), ("mug", 15.2, 0.77, -8.9, 100))
         L.decal("blood_drag", 14.4, 0, -11.6, (1.2, 3.4), roll=70); L.decal("rust_run", 19.66, 1.8, -13.6, (0.9, 2.0), "e")
 
     # ---- 3. The hub: canteen under a broken roof ----

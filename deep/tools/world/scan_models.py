@@ -423,6 +423,10 @@ def rubble():
     for k, (size, seed, flat, bars) in enumerate(broken.HEAP):
         at = broken.settled(f"heap{k}")
         broken.chunk(m, size, seed, "concrete", "concrete_broken", flat, bars=bars, at=at[3], rot=at[:3], step=.055 if k < 7 else .05)
+    # The bars that held it together, torn out with it: out of the heap, up, and over where they gave way
+    for x, z, a, long, lean, r in ((-.42, .10, 200, .95, .55, .010), (-.30, -.12, 150, .70, .25, .008), (.05, .16, 60, .62, .70, .008), (.18, -.10, 330, .88, .35, .010), (.44, .06, 20, .74, .60, .008), (.36, .24, 75, .46, .85, .008)):
+        d = np.array([math.cos(math.radians(a)), 0, math.sin(math.radians(a))]); o = np.array([x, .06, z]); q = np.array([-d[2], 0, d[0]])
+        m.tube("mat_rust", smooth_path([o, o + (0, long * .38, 0) + d * long * lean * .25, o + (0, long * .66, 0) + d * long * lean * .75 + q * .03, o + (0, long * .74, 0) + d * long * (lean + .30) + q * .09], .05), r, 7)
     broken.crumbs(m, ("concrete_broken", "concrete"), 60, 1.0, 9, top); broken.crumbs(m, ("grit", "grit", "concrete_broken"), 110, 1.28, 12, top, size=(.006, .02))
     return ours(m)
 
@@ -545,13 +549,13 @@ def papers():
 def tinned(m, k, x, y, z, turn, r=.037, h=.105):
     """A tin with one of the artist's labels: beans, peaches, tea, soup."""
     m.lathe("steel", [(r - .001, 0), (r + .001, .004), (r, .007)], (x, y, z), seg=14, wear=.5); m.lathe("steel", [(r, h - .007), (r + .001, h - .004), (r - .001, h), (r - .004, h - .003), (0, h - .003)], (x, y, z), seg=14, wear=.5)
-    a = np.linspace(0, 6.283, 17); U, V = np.meshgrid(a, np.array([.006, h - .006]), indexing="ij")
-    p = np.stack([x + r * np.cos(U + turn), y + V, z + r * np.sin(U + turn)], -1)
-    u0 = .5 + .125 * (k % 4)
-    n = np.stack([np.cos(U + turn), 0 * U, np.sin(U + turn)], -1).reshape(-1, 3)
-    uv = np.stack([u0 + .125 * np.abs((U / 6.283 * 2) % 1.0001), np.where(V > h / 2, .902, .985)], -1).reshape(-1, 2)
-    i = np.array([t for j in range(16) for t in ((2 * j, 2 * j + 1, 2 * j + 3), (2 * j, 2 * j + 3, 2 * j + 2))])
-    m.add("mat_papers", p.reshape(-1, 3), n, fittings.face(p.reshape(-1, 3), n, i), 0, .25, uv=uv)
+    # The label goes round it twice, each time with its own beginning and end
+    for half in (0, 1):
+        a = np.linspace(0, math.pi, 9); U, V = np.meshgrid(a, np.array([.006, h - .006]), indexing="ij"); A = U + turn + half * math.pi
+        p = np.stack([x + r * np.cos(A), y + V, z + r * np.sin(A)], -1); n = np.stack([np.cos(A), 0 * U, np.sin(A)], -1).reshape(-1, 3)
+        uv = np.stack([.5 + .125 * (k % 4 + 1 - U / math.pi), np.where(V > h / 2, .902, .985)], -1).reshape(-1, 2)
+        i = np.array([t for j in range(8) for t in ((2 * j, 2 * j + 1, 2 * j + 3), (2 * j, 2 * j + 3, 2 * j + 2))])
+        m.add("mat_papers", p.reshape(-1, 3), n, fittings.face(p.reshape(-1, 3), n, i), 0, .25, uv=uv)
 
 
 @piece
@@ -572,10 +576,15 @@ def shelf():
             q = p.thin(170 if post else 40); c = (q.v.min(0) + q.v.max(0)) / 2
             at = np.array([s * (.975 - (.46 - abs(c[0]))), tall(c[1]) if not post else 1.05, c[2] * .28 / .30])
             out.append(q.move(scale=(1, up if post else 1, 1), at=at - c * (1, up if post else 1, 1)))
+    # A strip over the joint of each pair of boards, or small things in the middle would stand over a slit
+    levels = sorted({round(float(o.v[:, 1].max()), 3) for o in out if np.ptp(o.v[:, 0]) > .7})
+    assert len(levels) == 4, levels
+    for y in levels:
+        m.box("steel_dark", (.044, .004, .53), (0, y + .001, 0), bevel=.001, wear=.7, grime=.3)
     # Stays across the back
     for a, b in (((-.95, .12, .275), (.95, 1.98, .275)), ((.95, .12, .279), (-.95, 1.98, .279))):
         m.beam("steel_dark", a, b, (.022, .003), (0, 0, 1), bevel=.001, wear=.6, grime=.3)
-    tops = [tall(y) + .018 for y in (.41, .90, 1.39, 1.88)]
+    tops = levels
     box = one(scan("cardboard_box_01", "scan_box")).thin(620); box = box.move(at=-(box.v.min(0) + box.v.max(0)) / 2 * (1, 0, 1) - (0, box.v[:, 1].min(), 0))
     case = one(scan("vintage_suitcase", "scan_case", lambda n: "_02_" in n, "vintage_suitcase_02", "vintage_suitcase_02")).thin(900)
     case = case.move(euler(90, 0, 0)); case = case.move(at=-(case.v.min(0) + case.v.max(0)) / 2 * (1, 0, 1) - (0, case.v[:, 1].min(), 0))
@@ -666,6 +675,9 @@ for _n, _f in {**steelware.PIECES, **joinery.PIECES, **tiling.PIECES}.items():
 # Tiles: sound, a few gone, a bare patch, and the two under the hole in the roof
 for _v, _tail in enumerate(fittings.TAILS):
     PIECES["floor_lino" + _tail] = lambda v=_v: ours(fittings.floor_lino(v))
+# Curtains: canvas in the camps; round the beds hospital cloth, one torn and one whole
+for _v, _tail in enumerate(("", "_b", "_c")):
+    PIECES["tarp_hanging" + _tail] = lambda v=_v: ours(tiling.tarp_hanging(v))
 
 
 if __name__ == "__main__":
