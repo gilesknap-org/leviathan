@@ -1,23 +1,27 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://world/shaders/kit.gdshader" id="1_wmg0d"]
-[ext_resource type="Texture2D" path="res://world/textures/mat_hazard/albedo.jpg" id="2_8g33l"]
-[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_jqqpf"]
-[ext_resource type="Texture2D" path="res://world/textures/mat_hazard/normal.jpg" id="4_0nbae"]
-[ext_resource type="Texture2D" path="res://world/textures/mat_hazard/orm.jpg" id="5_82c5t"]
+[ext_resource type="Shader" path="res://world/shaders/kit.gdshader" id="1_jqqpf"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_hazard/albedo.jpg" id="2_0nbae"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_enamel/nrh.webp" id="3_82c5t"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="4_ex2ik"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_hazard/normal.jpg" id="5_j7ydt"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_hazard/orm.jpg" id="6_6vc1e"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_wear/wear.webp" id="7_gqpkg"]
 
 [resource]
 resource_name = "mat_hazard"
 render_priority = 0
-shader = ExtResource("1_wmg0d")
-shader_parameter/albedo_map = ExtResource("2_8g33l")
-shader_parameter/normal_map = ExtResource("4_0nbae")
-shader_parameter/orm_map = ExtResource("5_82c5t")
-shader_parameter/noise = ExtResource("3_jqqpf")
+shader = ExtResource("1_jqqpf")
+shader_parameter/wear_map = ExtResource("7_gqpkg")
+shader_parameter/albedo_map = ExtResource("2_0nbae")
+shader_parameter/normal_map = ExtResource("5_j7ydt")
+shader_parameter/orm_map = ExtResource("6_6vc1e")
+shader_parameter/noise = ExtResource("4_ex2ik")
+shader_parameter/painted = null
 shader_parameter/paint = null
-shader_parameter/mean = null
-shader_parameter/repaint = null
+shader_parameter/enamel_nrh = ExtResource("3_82c5t")
 shader_parameter/brightness = null
+shader_parameter/adrift = null
 shader_parameter/wear = null
 shader_parameter/grime = null
 shader_parameter/streaks = null

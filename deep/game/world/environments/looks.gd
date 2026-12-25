@@ -61,7 +61,7 @@ static func make(preset: String) -> Environment:
 	e.ssao_radius = 1.1
 	e.ssao_intensity = 2.2
 	e.ssao_power = 1.5
-	e.ssao_light_affect = 0.12
+	e.ssao_light_affect = 0.30
 	e.ssil_enabled = true
 	e.ssil_radius = 4.0
 	e.ssil_intensity = 0.9

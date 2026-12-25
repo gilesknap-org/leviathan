@@ -1,17 +1,19 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_j4ck2"]
-[ext_resource type="Texture2D" path="res://world/textures/tread/albedo.webp" id="2_tmnaw"]
-[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_21db4"]
-[ext_resource type="Texture2D" path="res://world/textures/tread/nrh.webp" id="4_m33n3"]
+[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_tmnaw"]
+[ext_resource type="Texture2D" path="res://world/textures/tread/albedo.webp" id="2_21db4"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_m33n3"]
+[ext_resource type="Texture2D" path="res://world/textures/tread/nrh.webp" id="4_gx5qs"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_wear/wear.webp" id="5_fg57d"]
 
 [resource]
 resource_name = "floor_plate"
 render_priority = 0
-shader = ExtResource("1_j4ck2")
-shader_parameter/albedo_map = ExtResource("2_tmnaw")
-shader_parameter/nrh_map = ExtResource("4_m33n3")
-shader_parameter/noise = ExtResource("3_21db4")
+shader = ExtResource("1_tmnaw")
+shader_parameter/wear_map = ExtResource("5_fg57d")
+shader_parameter/albedo_map = ExtResource("2_21db4")
+shader_parameter/nrh_map = ExtResource("4_gx5qs")
+shader_parameter/noise = ExtResource("3_m33n3")
 shader_parameter/tint = Color(0.3647059, 0.3882353, 0.39607844, 1)
 shader_parameter/albedo_mix = null
 shader_parameter/scale = 1.0

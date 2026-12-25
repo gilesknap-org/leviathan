@@ -1,17 +1,19 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_qwke1"]
-[ext_resource type="Texture2D" path="res://world/textures/concrete/albedo.webp" id="2_o7bnv"]
-[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_x7rpd"]
-[ext_resource type="Texture2D" path="res://world/textures/concrete/nrh.webp" id="4_hvsf5"]
+[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_o7bnv"]
+[ext_resource type="Texture2D" path="res://world/textures/concrete/albedo.webp" id="2_x7rpd"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_hvsf5"]
+[ext_resource type="Texture2D" path="res://world/textures/concrete/nrh.webp" id="4_g0cic"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_wear/wear.webp" id="5_ow7bb"]
 
 [resource]
 resource_name = "food"
 render_priority = 0
-shader = ExtResource("1_qwke1")
-shader_parameter/albedo_map = ExtResource("2_o7bnv")
-shader_parameter/nrh_map = ExtResource("4_hvsf5")
-shader_parameter/noise = ExtResource("3_x7rpd")
+shader = ExtResource("1_o7bnv")
+shader_parameter/wear_map = ExtResource("5_ow7bb")
+shader_parameter/albedo_map = ExtResource("2_x7rpd")
+shader_parameter/nrh_map = ExtResource("4_g0cic")
+shader_parameter/noise = ExtResource("3_hvsf5")
 shader_parameter/tint = Color(0.3529412, 0.2901961, 0.16470589, 1)
 shader_parameter/albedo_mix = null
 shader_parameter/scale = null

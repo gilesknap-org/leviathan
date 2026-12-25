@@ -32,6 +32,7 @@ class Level:
         self.pieces, self.colliders = [], []     # kit placements; plain box colliders
         self.lights, self.waters, self.decals, self.nodes, self.scatters = [], [], [], [], []
         self.custom, self.marks, self.floors, self.links, self.rope_rails = [], [], [], [], []
+        self.crags = []                          # scanned rock laid over the level's own
         self.puzzles, self.paths = [], []        # quiet rooms; walking lines: a, b, half width
         self.settings = {"environment": "station"}
         self.views, self.looks, self.occluders, self.ramps, self.halls = [], [], [], [], {}
@@ -504,6 +505,10 @@ class Level:
         """A one-off solids.Mesh already in level space. solid: gives it exact collision."""
         self.custom.append(dict(mesh=build, solid=solid, name=name, far=far, group=group))
         return build
+
+    def crag(self, *names, solid=True, far=0.0):
+        """Scanned rock from this level's scans.py (docs/LOOK.md). It is there to see and to stop a shot; the way through is worked out without it."""
+        self.crags += [dict(name=n, solid=solid, far=far) for n in names]
 
     def node(self, type, pos, yaw=0.0, **fields):
         """A gameplay node; build_level.gd knows the types (see WORLD.md)."""
