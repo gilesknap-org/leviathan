@@ -24,7 +24,8 @@ func _shape(maker: ImporterMesh, path: String) -> void:
 const STAYS := {
 	"desk": {above = 0.783, within = 9.0}, "table_mess": {above = 0.7635, within = 0.95},
 	"locker_open": {of = ["mat_home", "mat_rubber", "mat_steel_painted_red", "mat_steel_painted_cream"]},
-	"crate_wood": {label = true}, "crate_wood_small": {label = true}, "crate_stack": {label = true},
+	"crate_wood": {label = true}, "crate_wood_small": {label = true}, "crate_stack": {label = true}, "crate_steel": {label = true},
+	"barrel_teal": {of = ["mat_sign"]}, "barrel_group": {of = ["mat_sign"]}, "gas_bottles": {of = ["mat_sign"]},
 }
 
 func _keep(id: String, maker: ImporterMesh) -> void:

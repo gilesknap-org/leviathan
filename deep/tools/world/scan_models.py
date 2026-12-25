@@ -21,7 +21,12 @@ import crags
 import export
 import fittings
 import joinery
+import openings
+import overhead
+import passages
 import steelware
+import smalls
+import stores
 import tiling
 from meshes import simplify
 from solids import Mesh, euler, icosphere, look_basis, normals, smooth_path, yaw_matrix
@@ -140,10 +145,13 @@ def one(parts):
 def ours(mesh, theme=""):
     """Something built with solids.py, to go beside a scan. The artist's materials (mat_*) want a UV: one is two metres, laid on along the axes."""
     out = []
+    # Part by part: a pipe brings its own, the bracket beside it has none
+    for m, items in mesh.parts.items():
+        for j, (v, n, c, uv, i) in enumerate(items):
+            if m.startswith("mat_") and not np.any(uv):
+                k = np.abs(n).argmax(1)
+                items[j] = v, n, c, (np.where((k == 0)[:, None], v[:, [2, 1]], np.where((k == 1)[:, None], v[:, [0, 2]], v[:, [0, 1]])) * (.5, -.5)).astype(np.float32), i
     for m, v, n, c, uv, i in mesh.surfaces():
-        if m.startswith("mat_") and not np.any(uv):
-            k = np.abs(n).argmax(1)
-            uv = np.where((k == 0)[:, None], v[:, [2, 1]], np.where((k == 1)[:, None], v[:, [0, 2]], v[:, [0, 1]])) * (.5, -.5)
         name = PAINTS.get(theme, {}).get(m, m)
         if not name.startswith("mat_"):  # to station.gdshader this is how hollow it is, not where water ran
             c = c.copy(); c[:, 3] = np.where(m.startswith("mat_"), 1.0, c[:, 3])
@@ -386,6 +394,21 @@ def table_mess():
 @piece
 def bench():
     m, seats = fittings.bench(boards(170, "scan_seat")); return [one(seats)] + ours(m)
+
+
+@piece
+def pallet():
+    m, wood = stores.pallet(boards(90)); return [one(wood)] + ours(m)
+
+
+@piece
+def barrel_group():
+    m, wood = stores.barrel_group(boards(90)); return [one(wood)] + ours(m)
+
+
+@piece
+def tin():
+    m = Mesh(); tinned(m, 1, 0, 0, 0, .6, .0405, .110); return ours(m)
 
 
 @piece
@@ -670,8 +693,11 @@ for _n, _f in fittings.WALLS.items():
             PIECES[_n + _tail + ("@" + _t if _t else "")] = lambda f=_f, v=_v, t=_t: ours(f(v), t)
 for _t in ("", *PAINTS):
     PIECES["wall_door" + ("@" + _t if _t else "")] = lambda t=_t: ours(joinery.wall_door(), t)
-for _n, _f in {**steelware.PIECES, **joinery.PIECES, **tiling.PIECES}.items():
+for _n, _f in {**steelware.PIECES, **joinery.PIECES, **tiling.PIECES, **overhead.PIECES, **smalls.PIECES, **stores.PIECES}.items():
     PIECES[_n] = lambda f=_f: ours(f())
+for _n, _f in {**passages.PIECES, **openings.PIECES}.items():
+    for _t in passages.THEMES:
+        PIECES[_n + ("@" + _t if _t else "")] = lambda f=_f, t=_t: ours(f(), t)
 # Tiles: sound, a few gone, a bare patch, and the two under the hole in the roof
 for _v, _tail in enumerate(fittings.TAILS):
     PIECES["floor_lino" + _tail] = lambda v=_v: ours(fittings.floor_lino(v))

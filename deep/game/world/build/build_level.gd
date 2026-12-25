@@ -250,7 +250,9 @@ func _navigation() -> void:
 	# Everyone walks round these: a path over the top gets a person caught between bench and table
 	for batch: Dictionary in data.kit:
 		if batch.mesh in WALK_ROUND:
-			var size: AABB = (load("res://world/kit/%s.res" % batch.mesh) as Mesh).get_aabb()
+			# From the table of pieces: the mesh also has the shade round its feet (contact.gd)
+			var piece: Dictionary = kit[batch.mesh]
+			var size := AABB(_v(piece.lo), _v(piece.hi) - _v(piece.lo))
 			for a: Array in batch.xf:
 				var foot := PackedVector3Array()
 				for c: Vector2 in [Vector2.ZERO, Vector2(1, 0), Vector2.ONE, Vector2(0, 1)]:

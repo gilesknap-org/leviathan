@@ -22,14 +22,17 @@ GRID = 4.0
 FACING = {"n": 0.0, "w": 90.0, "s": 180.0, "e": -90.0}
 
 
+# What else is made more than one way, and how often each turns up
+MIX = {"floor_lino": ("", "_b", "", "", "_c", "", "_b", "", ""), "floor_plate": ("", "_c", "", "_b", "_c", ""), "floor_concrete": ("", "_b", "_c", "", "_c", ""),
+    "ceil_panel": ("", "_b", "", "_c", "_b", ""), "ceil_light": ("", "_b"), "ceil_pipe": ("", "_b", "_b", ""), "corner": ("", "", "_b", ""), "corner_upper": ("", "", "_b", ""), "corridor_straight": ("", "_b")}
 RARE = {"wall_panel": {1: "_e", 4: "_d", 7: "_e"}, "wall_upper": {1: "_e", 4: "_d", 7: "_e"}}
 
 
 def varied(name, k, rare=False):
     """Walls made three ways (fittings.py) take turns, so that no two alike stand side by side. rare: here there may be a panel gone or bent."""
     base, at, theme = name.partition("@")
-    if base == "floor_lino":
-        return base + ("", "_b", "", "", "_c", "", "_b", "", "")[k % 9]
+    if base in MIX:
+        return base + MIX[base][k % len(MIX[base])] + at + theme
     odd = RARE.get(base, {}).get(k % 9)
     if rare and odd:
         return base + odd + at + theme
@@ -286,7 +289,7 @@ class Level:
                     name = "corridor_pipes"
                 elif self.rng.random() < h["lit"]:
                     self.light("corridor", x, y, z, yaw, group=h["circuit"], **h["lamp"])
-            self.piece(name + ("@" + h["theme"] if h["theme"] else ""), x, y, z, yaw)
+            self.piece(varied(name + ("@" + h["theme"] if h["theme"] else ""), round((x + z) / GRID)), x, y, z, yaw)
 
     def _pick(self, spec):
         if isinstance(spec, str):
@@ -316,7 +319,7 @@ class Level:
                         self.colliders.append(((cx - 2, y - 0.3, cz - 2), (cx + 2, y, cz + 2)))
                     if r["ceil"] and not any(o["kind"] == "skylight" and abs(o["x"] - cx) < 1 and abs(o["z"] - cz) < 1 and y < o["y"] <= y + h + 1 for o in self.openings):
                         tile, turn = self._pick(r["ceil"]), 90 * int(self.rng.integers(4))
-                        self.piece(tile, cx, y + h, cz, turn, collide=False)
+                        self.piece(varied(tile, i * 3 + k * 2 + round(x0)), cx, y + h, cz, turn, collide=False)
                         if tile == "ceil_light" and self.rng.random() < r["lit"]:
                             self.light("strip", cx, y + h, cz, turn, group=r["circuit"], **r["lamp"])
                         self.colliders.append(((cx - 2, y + h, cz - 2), (cx + 2, y + h + 0.25, cz + 2)))
@@ -344,9 +347,9 @@ class Level:
                         piece = "wall_" + hit[0]["kind"] + ("@" + theme if theme else "") if hit else varied(self._pick(r["wall"] if level == 0 else r["upper"]), i + level * 3 + round(x + z), rare=not in_front(self, x, yy, z))
                         self.piece(piece, x, yy, z, yaw)
             if r["corners"]:
-                for x, z, yaw in ((x0, z0, 180), (x1, z0, 90), (x1, z1, 0), (x0, z1, -90)):
+                for n, (x, z, yaw) in enumerate(((x0, z0, 180), (x1, z0, 90), (x1, z1, 0), (x0, z1, -90))):
                     for level in range(int(round(h / GRID))):
-                        self.piece("corner_upper" if level else "corner", x, y + level * GRID, z, yaw, collide=False)
+                        self.piece(varied("corner_upper" if level else "corner", n + round(x0 + z0) // 4), x, y + level * GRID, z, yaw, collide=False)
 
     # ---- Walkways and runs, built to measure ----------------------------------------------
     def slope(self, a, b, width, thick=0.2, surface="metal"):

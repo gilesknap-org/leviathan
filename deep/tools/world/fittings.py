@@ -56,13 +56,13 @@ def face(v, n, i):
     return np.where(turn[:, None], i[:, ::-1], i)
 
 
-def front(m, slack=.93):
-    """Leaves out what only the wall behind can see."""
+def front(m, slack=.93, foot=True):
+    """Leaves out what only the wall behind can see, and the undersides on the floor."""
     for mat, items in m.parts.items():
         for k, (v, n, c, uv, i) in enumerate(items):
             f = np.cross(v[i[:, 1]] - v[i[:, 0]], v[i[:, 2]] - v[i[:, 0]])
             l = np.linalg.norm(f, axis=1)
-            keep = (l > 1e-10) & (f[:, 2] < slack * np.maximum(l, 1e-12)) & (v[i][:, :, 2].min(1) < -.001) & ~((v[i][:, :, 1].max(1) < .002))
+            keep = (l > 1e-10) & (f[:, 2] < slack * np.maximum(l, 1e-12)) & (v[i][:, :, 2].min(1) < -.001) & ~(foot & (v[i][:, :, 1].max(1) < .002))
             use, inv = np.unique(i[keep], return_inverse=True)
             items[k] = (v[use], n[use], c[use], uv[use], inv.reshape(-1, 3).astype(np.int32))
     return m
