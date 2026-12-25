@@ -97,29 +97,80 @@ func play(args: PackedStringArray) -> void:
 		kit.injectors = 1
 		kit.flares = 2
 		Game.loadout = kit
-	Game.checkpoint_reached.connect(func() -> void: at("SAVED %s, %s" % [Game.checkpoint_id.get_file(), stock()]))
+	Game.checkpoint_reached.connect(func() -> void:
+		if _mercy:
+			_mercy = false
+			player.invulnerable = calm
+		at("SAVED %s, %s" % [Game.checkpoint_id.get_file(), stock()]))
 	Game.item_taken.connect(func(_id: StringName, text: String) -> void: at("  took %s, now %s" % [text, stock()]))
 	get_tree().change_scene_to_file("res://levels/l5_engine/l5_engine.tscn")
 	for i in 30:
 		await get_tree().physics_frame
+	Story.cutscene_started.connect(func(id: StringName) -> void: at("cutscene %s" % id))
+	_arm(opt)
+	var names: Array = STEPS.map(func(s: Array) -> String: return s[0])
+	var first := names.find(opt.from)
+	var last := names.find(opt.to)
+	var i := -1
+	while i < last:
+		i += 1
+		var step: Array = STEPS[i]
+		if i < first:
+			_grant(step)
+			continue
+		if i == first and i > 0 and not deaths:
+			var before := i - 1
+			while STEPS[before][1] == Vector3.INF:
+				before -= 1
+			player.global_position = (STEPS[before][1] as Vector3) + Vector3.UP * 0.3
+			player.reset_physics_interpolation()
+			await _wait(1.0)
+		if honest and step[0] == "!wound":
+			(bot as CarefulBot).careful = false
+		if (step[0] as String).begins_with("!"):
+			await call("_" + (step[0] as String).substr(1))
+		else:
+			await _step(step)
+		if _dead:
+			if deaths > int(opt.get("lives", "0")):
+				print("WALK stopped: dead at '%s'" % step[0])
+				break
+			i = await _again(opt) - 1
+			first = 0
+			continue
+		if step[3] and not Game.flag(step[3]):
+			print("WALK   FLAG %s MISSING after %s" % [step[3], step[0]])
+	print("WALK end %.0fs, hurt %d, deaths %d, falls put right %d" % [clock, hurt, deaths, _falls])
+
+## The player and the bot of the level as it stands now: there is a new one of each after a death.
+func _arm(opt: Dictionary) -> void:
 	level = Game.level
 	player = level.player
 	fight = level.get_node("Play/BroodFight")
-	player.invulnerable = calm
+	player.invulnerable = calm or _mercy
+	_last = player.health
+	_dead = false
+	_dry = false
+	_want = null
+	_passed.clear()
+	_route.clear()
 	player.health_changed.connect(func(v: float) -> void:
 		hurt += maxf(_last - v, 0.0)
 		_last = v)
 	player.died.connect(func(hit: Hit) -> void:
 		deaths += 1
+		_dead = true
 		at("DIED to %s" % (hit.source.name if hit and is_instance_valid(hit.source) else "?")))
-	Story.cutscene_started.connect(func(id: StringName) -> void: at("cutscene %s" % id))
 	for zone: EncounterZone in level.find_children("*", "EncounterZone", true, false):
 		zone.started.connect(func() -> void:
 			_least = 1 << 20
+			# unhealed=1: she is met with no injector left
+			if zone == fight and opt.has("unhealed"):
+				Game.loadout.injectors = 0
 			at("  fight %s, %s" % [zone.name, stock()]))
 		zone.completed.connect(func() -> void: at("  won %s, %s, lowest in between %d%%" % [zone.name, stock(), _least]))
 	bot = load("res://levels/l5_engine/test/careful_bot.gd").new() if honest else Bot.new()
-	bot.setup(player, StringName(opt.skill), int(opt.seed))
+	bot.setup(player, StringName(opt.skill), int(opt.seed) + deaths)
 	_usual = bot._p
 	# On foot, crawling, and the ways that only the player can take
 	bot._query.navigation_layers = 7
@@ -127,31 +178,33 @@ func play(args: PackedStringArray) -> void:
 	# Only the way itself, with nobody on it
 	if opt.has("alone"):
 		level._nobody_left()
-	var names: Array = STEPS.map(func(s: Array) -> String: return s[0])
-	var first := names.find(opt.from)
-	var last := names.find(opt.to)
-	for i in range(0, last + 1):
-		var step: Array = STEPS[i]
-		if i < first:
-			_grant(step)
-			continue
-		if i == first and i > 0:
-			var before := i - 1
-			while STEPS[before][1] == Vector3.INF:
-				before -= 1
-			player.global_position = (STEPS[before][1] as Vector3) + Vector3.UP * 0.3
-			player.reset_physics_interpolation()
-			await _wait(1.0)
-		if (step[0] as String).begins_with("!"):
-			await call("_" + (step[0] as String).substr(1))
-		else:
-			await _step(step)
-		if step[3] and not Game.flag(step[3]):
-			print("WALK   FLAG %s MISSING after %s" % [step[3], step[0]])
-		if deaths:
-			print("WALK stopped: dead at '%s'" % step[0])
-			break
-	print("WALK end %.0fs, hurt %d, deaths %d, falls put right %d" % [clock, hurt, deaths, _falls])
+
+## What "Try again" does on the death screen. Five deaths on one save and the next stretch is walked unhurt, so that the saves after it are seen too.
+func _again(opt: Dictionary) -> int:
+	bot.release_all()
+	bot.queue_free()
+	await get_tree().create_timer(1.0).timeout
+	await Game.retry()
+	var save := Game.checkpoint_id.get_file()
+	_tries = _tries + 1 if save == _save else 1
+	_save = save
+	if _tries >= 5:
+		_mercy = true
+	_arm(opt)
+	at("BACK at %s, try %d%s, %s" % [save, _tries + 1, " UNHURT FROM HERE" if _mercy else "", stock()])
+	var next := 0
+	for i in STEPS.size():
+		if STEPS[i][3] and Game.flag(STEPS[i][3]) or STEPS[i][0] == PICK_UP.get(save, "") and (save != "NorthLedge" or Game.flag(&"l5_feed_3")):
+			next = maxi(next, i + (1 if STEPS[i][3] else 0))
+	if save == "ControlSafe" and Game.flag(&"l5_feed_1") and not Game.flag(&"l5_feed_3"):
+		next = maxi(next, 11)
+	return next
+
+const PICK_UP := {"NorthLedge": "north ledge", "RingEdge": "ring"}
+var _dead := false
+var _mercy := false
+var _tries := 0
+var _save := ""
 
 func _tick() -> void:
 	await get_tree().physics_frame
@@ -247,7 +300,7 @@ func _fighting() -> bool:
 
 ## Somebody close enough to matter.
 func _pressed() -> bool:
-	return get_tree().get_nodes_in_group(&"enemy").any(func(e: Enemy) -> bool: return e.alive and e.is_hunting() and e.global_position.distance_to(player.global_position) < 16.0)
+	return get_tree().get_nodes_in_group(&"enemy").any(func(e: Enemy) -> bool: return e.alive and e.is_hunting() and e.hostile_to_player() and e.global_position.distance_to(player.global_position) < 16.0)
 
 ## The bot only walks. Where the way goes over a gap and on at the same height, jump it.
 func _hop() -> void:
@@ -302,7 +355,7 @@ func _step(step: Array) -> void:
 	var spot := player.global_position
 	var stuck := 0.0
 	var shoves := 0
-	while not deaths:
+	while not _dead:
 		await _tick()
 		if Story.in_cutscene:
 			continue
@@ -335,6 +388,8 @@ func _step(step: Array) -> void:
 			print("WALK   gave up on '%s' after 240 s; hunting: %s" % [step[0], get_tree().get_nodes_in_group(&"enemy").filter(func(e: Enemy) -> bool: return e.alive and e.is_hunting()).map(func(e: Enemy) -> String: return "%s %s" % [e.name, e.global_position.snapped(Vector3.ONE)])])
 			break
 	_route.clear()
+	if _dead:
+		return
 	_grant(step)
 	await _wait(0.4)
 	at("reached %-14s in %3.0f s" % [step[0], time])
@@ -355,7 +410,7 @@ func _brood() -> void:
 	var said := 0.0
 	var up := false
 	bot.goal = Vector3(0, 0, 23.5)
-	while clock < until and not deaths and not Game.flag(&"l5_brood_dead"):
+	while clock < until and not _dead and not Game.flag(&"l5_brood_dead"):
 		await _tick()
 		bot.goal = _errand(Vector3(0, 0, 23.5) if not up else Vector3(22.3, 17, 9.4))
 		if honest and not up and is_instance_valid(Game.boss) and (Game.boss as Boss).phase == 3 and not (Game.boss as Brood)._moving:
@@ -457,6 +512,14 @@ func _face(point: Vector3) -> void:
 	var to: Vector3 = point - player.view.aim_origin()
 	player.view.set_facing(atan2(-to.x, -to.z), atan2(to.y, Vector2(to.x, to.z).length()))
 
+const HANDS := preload("res://levels/l5_engine/test/hands.gd")
+## On the way out, from which point on it is played by hand: {point: [the one after, where to go]}
+const BY_HAND := {
+	0: [2, [Vector3(17.5, 17, 2.9), Vector3(8, 40, 3.2), Vector3(4, 40, 4)]],
+	15: [17, [Vector3(-29, 58, -128), Vector3(-43, 84, -129.6), Vector3(-46, 84, -130)]],
+	19: [21, [Vector3(-71.9, 85.1, -132.6), Vector3(-72.6, 108, -138.5)]],
+}
+
 func _escape() -> void:
 	var escape: EngineEscape = level.get_node("Play/TheEscape")
 	var t0 := clock
@@ -464,9 +527,25 @@ func _escape() -> void:
 		await _tick()
 	var way := escape._path
 	var next := 0
+	# After a death on the way out: on from the save
+	for k in way.size():
+		if way[k].distance_to(player.global_position) < way[next].distance_to(player.global_position):
+			next = k
 	t0 = clock
 	var since := clock
-	while next < way.size() and not deaths and not Game.flag(&"l5_out") and clock < t0 + 420.0:
+	while next < way.size() and not _dead and not Game.flag(&"l5_out") and clock < t0 + 420.0:
+		if BY_HAND.has(next):
+			# Up her breath and on the slab a bot that walks towards a point overhead only walks out from under it
+			bot.active = false
+			bot.release_all()
+			var points: Array = BY_HAND[next][1]
+			var made: int = await HANDS.run(_tick, player, points, true, false, 25.0)
+			bot.active = true
+			at("  by hand from way %d: %s" % [next, "there" if made == points.size() else "NOT THERE, %d of %d" % [made, points.size()]])
+			if made == points.size():
+				next = BY_HAND[next][0]
+				since = clock
+				continue
 		bot.goal = way[next]
 		await _tick()
 		var gap := player.global_position - way[next]
@@ -478,6 +557,8 @@ func _escape() -> void:
 			print("WALK   STUCK at %s on the way to %d %s" % [player.global_position.snapped(Vector3.ONE * 0.1), next, way[next]])
 			player.global_position = way[next] + Vector3.UP * 0.4
 			since = clock
+	if _dead:
+		return
 	at("escape took %.0f s, out %s" % [clock - t0, Game.flag(&"l5_out")])
 
 func _aboard() -> void:

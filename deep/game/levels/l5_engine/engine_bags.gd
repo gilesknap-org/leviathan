@@ -33,6 +33,9 @@ func phase(n: int) -> void:
 	elif n == 3:
 		_drop_at(SPOTS[9], &"rivets", 18)
 		_drop_at(SPOTS[10], &"shells", 6)
+	# Nor is anybody left to meet the last of her with nothing to heal with
+	if n > 1 and Coop.players().any(func(p: Player) -> bool: return p.alive and Coop.supplies(p).injectors == 0):
+		_drop_at(SPOTS[7] if n == 2 else SPOTS[6], &"injector", 1)
 
 func _physics_process(delta: float) -> void:
 	if not fight or not fight.running:

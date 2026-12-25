@@ -53,6 +53,7 @@ func _start() -> void:
 	for resident: Enemy in find_children("*", "Enemy", true, false):
 		if resident.get_parent() is EncounterZone and resident != brood:
 			resident.senses.hearing *= 0.4
+	add_child(EngineRest.new())
 	_restore()
 	var bearings := EngineBearings.new()
 	add_child(bearings)
