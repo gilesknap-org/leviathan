@@ -1438,7 +1438,7 @@ needs_flag = &"heights_parade_done"
 locked_text = "Bring three tokens after the parade"
 
 [node name="Bench" type="Node3D" parent="Play" unique_id=1857889587]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -3.3, 0, -13.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3, 0, -13.1)
 script = ExtResource("49_o3rwx")
 
 [node name="Pickup_rivets_0" type="Node3D" parent="Play" unique_id=850482834]
