@@ -25,6 +25,9 @@ func run() -> Array[String]:
 		bad.append("what comes after the scene is taken for done")
 	if Game.objective != "Throw the main switch":
 		bad.append("the objective is '%s'" % Game.objective)
+	# The tests after this one have zones of their own.
+	Game.level.queue_free()
+	await get_tree().process_frame
 	return bad
 
 func _settle() -> void:
