@@ -12,6 +12,7 @@ uniform sampler2D shore : filter_linear, repeat_enable;
 uniform float way = 4.0;                    // the boat's speed
 uniform float shore_turn = 0.0;             // how far the landing is turned, radians
 uniform vec2 shore_from = vec2(0.0);
+uniform float bulk = 0.0;                   // the island as it is seen from high up, see island_stone
 uniform float known = 1.0;                  // 0 until the island has been seen: nothing gives it away
 uniform vec4 lamps[8];                      // place in the scene, reach
 uniform vec3 lamp_color[8];
@@ -95,21 +96,24 @@ void fragment() {
 	float high = s.x / (3.9 * max(open_sea, 0.42)) + c1.z * 0.05 + c2.z * 0.07;
 	vec2 drift = p + slope * 1.5;
 	float patches = texture(foam_map, p / 140.0 + 0.37).b;
+	// From high up a whole front would be white at once: there it is seen that a crest breaks here and there, a few boats' lengths at a time
+	float aloft = smoothstep(9.0, 34.0, CAMERA_POSITION_WORLD.y - origin.y);
+	float here = (texture(foam_map, (turn * p) / 83.0 + 0.11).b - 0.5) * 2.6 + (texture(foam_map, p / 31.0 + 0.53).b - 0.5) * 1.2;
 	float lace = texture(foam_map, drift / 7.5).r;
 	float lace2 = texture(foam_map, (turn * drift) / 19.0).r;
 	float streak = texture(foam_map, vec2(drift.y / 34.0 - clock * 0.012, drift.x / 11.0)).g;
 	float streak2 = texture(foam_map, vec2(drift.y / 90.0, drift.x / 31.0 + 0.4)).g;
 	float back = smoothstep(0.10, -0.12, s.z);          // the side the wave has already left
-	float crest = smoothstep(0.70, 1.05, high + (patches - 0.45) * 1.5) * mix(0.55, 1.0, open_sea);
+	float crest = smoothstep(0.70, 1.05, high + (patches - 0.45) * 1.5 + (here * 1.7 - 0.50) * aloft) * mix(0.55, 1.0, open_sea);
 	float web = lace * 0.62 + lace2 * 0.5;
 	float white = smoothstep(1.02 - crest * 1.02, 1.28 - crest * 0.80, web) * smoothstep(0.02, 0.35, crest);
-	float trail = smoothstep(0.30, 0.95, high + 0.35 + (patches - 0.5) * 1.3) * mix(0.35, 1.0, back) * mix(0.55, 1.0, open_sea);
+	float trail = smoothstep(0.30, 0.95, high + 0.35 + (patches - 0.5) * 1.3 + (here * 1.2 - 0.36) * aloft) * mix(0.35, 1.0, back) * mix(0.55, 1.0, open_sea);
 	white = max(white, trail * smoothstep(0.50, 0.86, lace * 0.55 + streak2 * 0.62) * 0.55);
 	white = max(white, smoothstep(0.56, 0.86, streak * 0.60 + streak2 * 0.52) * (0.10 + 0.42 * back * gust * open_sea));
 	// Round the boat: the wave she pushes, breaking along its top; the wash between it and her side; what she leaves astern
 	float milk = 0.0;
 	vec2 rel = p - boat_at; float astern = 7.2 - dot(rel, track), off = dot(rel, vec2(-track.y, track.x));
-	if (astern > -3.0 && astern < 150.0 && abs(off) < 48.0) {
+	if (astern > -3.0 && astern < 480.0 && abs(off) < 48.0) {
 		const float e = 0.12;
 		float h0 = wake_height(p); vec2 lean = vec2(wake_height(p + vec2(e, 0.0)) - h0, wake_height(p + vec2(0.0, e)) - h0) / e;
 		slope += lean;
@@ -121,8 +125,8 @@ void fragment() {
 		float clots = texture(foam_map, tp / 23.0 + 0.6).b;
 		float curl = exp(-from_ridge * from_ridge * (from_ridge > 0.0 ? 2.6 : 0.8)) * exp(-max(astern - 3.0, 0.0) * 0.052) * smoothstep(-0.7, 0.4, astern) * hard * 1.35;
 		float wash = smoothstep(0.2, -1.0, from_ridge) * exp(-max(astern - 6.0, 0.0) * 0.050) * smoothstep(0.0, 2.5, astern) * (0.30 + 0.45 * hard);
-		float aft = astern - 14.2, band = 1.9 + max(aft, 0.0) * 0.055;
-		float churn = smoothstep(-0.8, 0.8, aft) * smoothstep(band * 1.25, band * 0.55, c + (clots - 0.45) * 1.8) * exp(-max(aft, 0.0) * 0.017) * go * (0.65 + 0.35 * smoothstep(0.0, band, c));
+		float aft = astern - 14.2, band = 1.9 + 9.0 * (1.0 - exp(-max(aft, 0.0) * 0.0061));
+		float churn = smoothstep(-0.8, 0.8, aft) * smoothstep(band * 1.25, band * 0.55, c + (clots - 0.45) * 1.8) * mix(exp(-max(aft, 0.0) * 0.017), exp(-max(aft, 0.0) * 0.006), 0.5) * go * (0.65 + 0.35 * smoothstep(0.0, band, c));
 		float skin = exp(-side * 3.2) * 0.9 + exp(-side * 1.1) * 0.35;
 		float push = max(max(curl, wash), max(churn * 1.05, skin * go));
 		white = max(white, smoothstep(1.06 - push * 0.98, 1.34 - push * 0.72, torn + (clots - 0.4) * 0.35 + 0.05) * min(push * 2.2, 1.0));
@@ -171,10 +175,12 @@ void fragment() {
 	body += thin * vec3(0.030, 0.105, 0.098) * (above * 5.0 + BOLT * flash * 0.10);
 	float lit_by_beam = in_beam(world + vec3(0.0, 2.0, 0.0));
 	float lit_by_search = in_search(world);
-	vec3 glare = LANTERN * (lit_by_beam * 0.10 + lit_by_search * 0.9);
+	vec3 glare = LANTERN * (lit_by_beam * (0.10 + 0.22 * bulk) + lit_by_search * 0.9);
 	vec3 water = body * (1.0 - fresnel) + mix(sky_glow(r), her.rgb, her.a) * fresnel + glare * vec3(0.010, 0.017, 0.016);
 	vec3 froth = vec3(0.70, 0.78, 0.80) * (above * 2.3 + BOLT * flash * 0.13 * max(dot(n, normalize(flash_dir + vec3(0.0, 0.8, 0.0))), 0.0) + glare);
 
+	// By night the island's foot is known by its surf
+	froth *= 1.0 + 1.6 * bulk * smoothstep(20.0, 4.0, land);
 	// Lamps ashore, broken up on the water
 	vec3 spark = vec3(0.0);
 	float rough = mix(0.055, 0.20, blur);

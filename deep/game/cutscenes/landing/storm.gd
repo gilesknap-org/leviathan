@@ -51,6 +51,10 @@ var _was := Vector3.INF
 var _sea: LandingSea
 var _island := LandingSea.ISLAND
 var _approach := 49.5
+## Whether the scene begins with the long take, which looks at the island from high up before anybody in the cabin can see it.
+var _take := false
+var _eye := Vector3.INF
+var _flown := Vector3(0, 0, -4)
 
 func build(scene: Node3D, boat: Node3D, beats: Dictionary) -> void:
 	_boat = boat
@@ -64,7 +68,10 @@ func build(scene: Node3D, boat: Node3D, beats: Dictionary) -> void:
 	_strokes = [[0.9, 0.34, -34.0, 0.16, 0.7, 2.6, -8.0], [8.9, 0.20, 62.0, 0.12, 0.6, 4.2, -14.0], [15.4, 0.30, -58.0, 0.15, 0.7, 3.4, -11.0],
 		[island, 1.0, 11.0, 0.13, 0.9, 1.45, 2.0], [47.2, 0.22, -70.0, 0.15, 0.7, 3.0, -10.0],
 		[cable + 0.55, 0.62, 40.0, 0.30, 0.8, 0.7, 0.0], [cable + 2.1, 0.45, -30.0, 0.25, 0.7, 0.6, 0.0]]
+	_take = has_take(beats)
 	_seas = [[-4.3, 0.95, 0.0], [FIRST_SEA, 1.0, 0.7], [1.15, 0.9, -0.3], [13.6, 0.55, 0.5], [24.1, 0.9, 0.4], [26.3, 0.5, 0.2], [31.0, 0.5, 0.4], [cable + 1.3, 0.8, 0.7]]
+	if _take:
+		_seas.append_array([[-21.6, 0.95, 0.3], [-14.5, 0.7, -0.2]])
 	_make_air()
 	_make_sky()
 	_make_rain()
@@ -350,6 +357,13 @@ func outside(on: bool) -> void:
 	# Far rain is only worth its cost where there is a whole sky of it
 	_drops[2].visible = on
 
+static func has_take(beats: Dictionary) -> bool:
+	return beats.get(&"outside", 0.0) - (beats.get(&"island", LandingSea.ISLAND) - LandingSea.ISLAND) < -20.0
+
+## How far the rain has drawn aside for the long take, 0 to 1: from the climb astern of her until the lens is in at the door.
+static func sight(t: float) -> float:
+	return smoothstep(-16.0, -12.0, t) * (1.0 - smoothstep(-4.2, -2.4, t))
+
 ## False when the sea is left behind.
 func indoors(on: bool) -> void:
 	if not on:
@@ -425,7 +439,7 @@ func at(on_the_clock: float, boat: Transform3D) -> void:
 	StormAir.tell(&"flash_dir", from)
 	StormAir.tell(&"rake", rake(on_the_clock))
 	# The rain draws aside for the island and shuts again
-	StormAir.tell(&"rain_far", lerpf(0.0044, 0.0010, smoothstep(_island - 0.8, _island, t) * (1.0 - smoothstep(_island + 4.6, _island + 7.0, t)) + 0.35 * smoothstep(_island + 7.0, _island + 11.0, t)))
+	StormAir.tell(&"rain_far", lerpf(0.0044, 0.0019, sight(t)) if _take and t < 0.0 else lerpf(0.0044, 0.0010, smoothstep(_island - 0.8, _island, t) * (1.0 - smoothstep(_island + 4.6, _island + 7.0, t)) + 0.35 * smoothstep(_island + 7.0, _island + 11.0, t)))
 	_bolt.visible = bright > 0.004 or _frames < 4
 	_bolt.light_energy = maxf(bright, 0.0001) * 1.5
 	_bolt.global_basis = Basis.looking_at(-(from + Vector3(0, 0.35, 0)).normalized())
@@ -485,8 +499,15 @@ func at(on_the_clock: float, boat: Transform3D) -> void:
 	var way := Vector3(0, 0, -4)
 	if _was.is_finite() and step > 0.001 and step < 0.5 and _was.distance_to(boat.origin) < 3.0:
 		way = ((boat.origin - _was) / step).limit_length(9.0)
+	# A drop draws its streak across the lens, and so by the speed of the lens; at a cut that says nothing
+	var lens := get_viewport().get_camera_3d()
+	if lens and step > 0.001 and step < 0.5:
+		var flown := (lens.global_position - _eye) / step if _eye.is_finite() else way
+		_flown = _flown.lerp(flown, 1.0 - exp(-12.0 * step)) if flown.length() < 60.0 else way
+	if lens:
+		_eye = lens.global_position
 	for m in _rain:
-		m.set_shader_parameter(&"boat_way", way)
+		m.set_shader_parameter(&"lens_way", _flown)
 	_was = boat.origin
 	_time = t
 
