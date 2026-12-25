@@ -12,9 +12,12 @@ void fragment() {
 	vec3 p = world - origin; float tau = clock - surge_at;
 	float rag = texture(foam_map, vec2(pane.x / 2.3, pane.y / 5.0 + clock * 0.35)).b - 0.45, up = swell_at(p.xz, clock).x + rag * 0.7 - p.y - 3.5 * smoothstep(1.15, 1.6, tau);   // it falls off the panes sooner than off the sea
 	if (up < 0.0) discard;
-	float fine = texture(foam_map, vec2(pane.x / 1.1, pane.y / 1.9 - clock * 0.8)).r, broad = texture(foam_map, vec2(pane.x / 3.1 + 0.4, pane.y / 4.1 - clock * 0.5)).r;
-	float torn = fine * 0.55 + broad * 0.55, white = exp(-up * 1.5) + 0.35 * smoothstep(0.3, 1.0, tau);
-	white = smoothstep(1.02 - white * 0.75, 1.22 - white * 0.55, torn);
+	// It races past, aft and downwards, full of air at the top and black below
+	vec2 q = pane + vec2(clock * 1.9, -clock * 0.9);
+	float fine = texture(foam_map, vec2(q.x / 1.7, q.y / 0.9)).r, broad = texture(foam_map, vec2(q.x / 5.3 + 0.4, q.y / 2.3)).r, clouds = texture(foam_map, vec2(q.x / 9.0, q.y / 5.0 + 0.2)).b;
+	float air = clamp(exp(-up * 0.9) + (clouds - 0.40) * 1.5, 0.0, 1.0), white = smoothstep(1.06 - air * 0.62, 1.42 - air * 0.52, fine * 0.55 + broad * 0.55);
 	vec3 above = sky_glow(vec3(0.0, 1.0, 0.0)) * 1.8 + BOLT * flash * 0.13;
-	ALBEDO = mix(above * vec3(0.07, 0.17, 0.17) * exp(-up * 0.5), vec3(0.70, 0.78, 0.80) * above * 1.3, white);
+	// and the lamps in the house light it a little from this side
+	vec3 deep = above * vec3(0.10, 0.27, 0.26) * (0.5 + 1.6 * air) + vec3(0.0030, 0.0062, 0.0052);
+	ALBEDO = mix(deep, vec3(0.62, 0.76, 0.76) * above * (0.7 + 0.6 * fine) + vec3(0.012, 0.010, 0.007), white * 0.85);
 }

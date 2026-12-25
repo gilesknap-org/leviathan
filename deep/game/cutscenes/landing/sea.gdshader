@@ -151,8 +151,10 @@ void fragment() {
 		float lip = smoothstep(tongue + 0.9, tongue - 0.5, q.x) * smoothstep(-26.0 * grown - 1.0, -2.0, q.x) * smoothstep(0.12, 0.5, stands);
 		float drawn = texture(foam_map, vec2(q.y / 2.4 + c1.x * 0.02, dot(p, SURGE_WAY) / 19.0)).g;
 		float veins = smoothstep(9.0, 1.0, q.x) * step(0.0, q.x) * stands;
-		white = max(white * mix(1.0, 0.35, veins), smoothstep(1.0 - lip * 0.92, 1.16 - lip * 0.70, torn) * smoothstep(0.0, 0.2, lip));
-		white = max(white, smoothstep(0.62, 0.95, drawn * 0.8 + lace * 0.3) * veins * 0.55);
+		// What foam lay on the sea is drawn out thin as the face takes it up: the wall itself is black water
+		float face = smoothstep(14.0, 7.0, q.x) * step(0.0, q.x) * stands;
+		white = max(white * (1.0 - 0.90 * face), smoothstep(1.0 - lip * 0.92, 1.16 - lip * 0.70, torn) * smoothstep(0.0, 0.2, lip));
+		white = max(white, smoothstep(0.66, 0.98, drawn * 0.85 + lace * 0.25) * face * 0.42);
 		milk = max(milk, max(lip * 0.8, veins * smoothstep(5.0, 0.0, q.x) * 0.35));
 		edge = smoothstep(4.2, 0.4, q.x) * smoothstep(-2.5, 0.0, q.x) * stands;
 		bubbles = mix(bubbles, fine, lip);

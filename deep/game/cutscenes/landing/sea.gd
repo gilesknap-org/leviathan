@@ -41,6 +41,8 @@ var _sheet := MeshInstance3D.new()
 var _water: ShaderMaterial
 var _drops: ShaderMaterial
 var _flood := MeshInstance3D.new()
+var _torn := MeshInstance3D.new()
+var _throws: ShaderMaterial
 var _way := 4.0
 var _was := Vector3.INF
 var _was_at := 0.0
@@ -89,6 +91,14 @@ func build(_scene: Node3D, beats: Dictionary) -> void:
 	_flood.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_flood.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	add_child(_flood)
+	_throws = StormAir.material(HERE + "sea_surge.gdshader")
+	_throws.set_shader_parameter(&"sheets", load(HERE + "spray.webp"))
+	share_swell(_throws)
+	_torn.mesh = LandingStorm._crowd(int(5200 * float(Quality.get_value("particles"))))
+	_torn.material_override = _throws
+	_torn.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_torn.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	add_child(_torn)
 
 ## For any material that has sea_waves.gdshaderinc in it.
 func share_swell(to: ShaderMaterial) -> void:
@@ -161,7 +171,7 @@ static func swell(x: float, z: float, t: float) -> Vector3:
 
 ## Height of the great wave alone, `tau` seconds after its foot has reached her.
 static func surge(x: float, z: float, tau: float) -> float:
-	if tau <= -1.7 or tau >= 9.0:
+	if tau <= -2.1 or tau >= 9.0:
 		return 0.0
 	var r := Vector2(x, z) - SURGE_BY
 	var u := r.dot(Vector2(SURGE_WAY.y, -SURGE_WAY.x))
@@ -169,8 +179,8 @@ static func surge(x: float, z: float, tau: float) -> float:
 	var here := smoothstep(88.0, 104.0, Vector2(x, z).length()) * smoothstep(75.0, 35.0, absf(u)) * smoothstep(9.0, 4.0, tau)
 	var crest := 7.4 * (1.0 + 0.12 * sin(u * 0.21 + 0.4) + 0.07 * sin(u * 0.47)) * smoothstep(-1.7, -0.7, tau)
 	var e := ahead / (4.4 if ahead > 0.0 else 9.0)
-	var d := (ahead - 15.0) / 9.0
-	return here * (crest * exp(-e * e) - 1.3 * exp(-d * d) * smoothstep(-1.7, -0.6, tau))
+	var d := (ahead - 19.0) / 10.0
+	return here * (crest * exp(-e * e) - 1.3 * exp(-d * d) * smoothstep(-2.1, -1.0, tau))
 
 func height(x: float, z: float, t: float) -> float:
 	return swell(x, z, t - late).x + surge(x, z, t - late - _surge)
@@ -197,10 +207,10 @@ func ride(x: float, z: float, yaw: float, t: float) -> Transform3D:
 			lift += h * 0.1
 			pitch += h * along / 180.0
 			roll += h * side / 28.9
-			if tau > -1.7:
+			if tau > -2.1:
 				h = surge(p.x, p.z, tau)
 				great += Vector3(h * along / 180.0, h * 0.1, h * side / 28.9)
-	if tau > -1.7:
+	if tau > -2.1:
 		lift += great.y * (SURGE_LIFT if great.y > 0.0 else 1.0)
 		pitch += great.x * SURGE_TILT
 		# Down its back she hardly rolls the other way: by then she is being driven at the jetty
@@ -220,7 +230,8 @@ func at(t: float, boat: Transform3D) -> void:
 	var there := boat.origin
 	_sheet.position = Vector3(there.x, 0, there.z)
 	var tau := t - late - _surge
-	_flood.visible = tau > 0.0 and tau < 4.0
+	_flood.visible = tau > 0.0 and tau < 2.0
+	_torn.visible = tau > -1.0 and tau < 5.0
 	_flood.transform = boat * Transform3D(Basis.IDENTITY, Vector3(0.0, 2.2, -1.65))
 	StormAir.tell(&"to_boat", (global_transform * boat).affine_inverse())
 	var passed := t - _was_at
@@ -263,5 +274,6 @@ func reflect(lamps: Array) -> void:
 		var l: Array = lamps[i] if i < lamps.size() else [Vector3.ZERO, 0.0, Color.BLACK]
 		where.append(Vector4(l[0].x, l[0].y, l[0].z, l[1]))
 		color.append(Vector3(l[2].r, l[2].g, l[2].b))
-	_water.set_shader_parameter(&"lamps", where)
-	_water.set_shader_parameter(&"lamp_color", color)
+	for m: ShaderMaterial in [_water, _throws]:
+		m.set_shader_parameter(&"lamps", where)
+		m.set_shader_parameter(&"lamp_color", color)
