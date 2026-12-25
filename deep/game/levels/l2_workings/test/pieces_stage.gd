@@ -32,6 +32,7 @@ func play() -> int:
 		await _friends()
 	if not only or "rooms" in only:
 		_own_names()
+		_thresholds()
 		await _switchyard()
 		await _post_two()
 		await _afresh()
@@ -475,3 +476,19 @@ func _load_during_scene() -> void:
 	player.invulnerable = true
 	_say(Game.checkpoint_id == "Play/CheckFloor" and SaveFile.read().checkpoint == "Play/CheckFloor", "loading CheckFloor during it stays at %s, saved as %s" % [Game.checkpoint_id, SaveFile.read().checkpoint])
 	_say(bool(Game.flag(&"l2_pump_seen")) and not (level.get_node("Play/CheckPump") as Checkpoint).used and player.global_position.y < -35.0, "the pump hall is as it was then, the player at %s" % player.global_position.snapped(Vector3.ONE * 0.1))
+
+## A gap or a lip in front of a room's door is stepped over by bots and tripped on by people.
+func _thresholds() -> void:
+	var space := level.get_world_3d().direct_space_state
+	for room: PuzzleRoom in level.find_children("*", "PuzzleRoom", true, false):
+		for x: float in [-0.6, 0.0, 0.6]:
+			var off := ""
+			var last := NAN
+			for i in 24:
+				var at := room.to_global(Vector3(x, 0.5, 1.2 - i * 0.1))
+				var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(at, at + Vector3.DOWN * 1.5, Layers.WORLD))
+				var y: float = hit.position.y - room.global_position.y if hit else -1.0
+				if y < -0.05 or absf(y - last) > 0.08 or (i > 2 and y > 0.05):		# the rock may slope down to the sill, no more
+					off += " %.1f m out: %.2f" % [1.2 - i * 0.1, y]
+				last = y
+			_say(off == "", "%s: no dip or step through the door at %+.1f%s" % [room.id, x, off])
