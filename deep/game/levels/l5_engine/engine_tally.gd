@@ -24,10 +24,10 @@ func _ready() -> void:
 	var here := (Game.level as Level).secrets()
 	_line("Secrets found", "%d of %d" % [found + here.x, all + here.y])
 	_line("Creatures killed", str(int(Game.stats.kills)))
-	if Game.flag(&"wardens_killed") or Game.flag(&"wardens_saved"):
-		_line("Wardens killed", str(int(Game.flag(&"wardens_killed"))))
+	# Only the ones who came aboard are counted anywhere
+	if Game.flag(&"wardens_saved"):
 		_line("Wardens saved", str(int(Game.flag(&"wardens_saved"))))
-	_line("Heartbeats", str(int(Game.seconds / 9.0)))
+	_line("Heartbeats (approx.)", str(int(Game.seconds / 9.0)))
 	for i in _box.get_child_count():
 		var row := _box.get_child(i) as Control
 		row.modulate.a = 0.0

@@ -270,6 +270,10 @@ func next_level() -> void:
 	else:
 		to_scene("res://ui/credits.tscn")
 
+## A level or a screen is being changed. Nothing may pause the game or start another change meanwhile.
+func is_busy() -> bool:
+	return _busy
+
 ## Look in on another level and come back with `come_back`. The level left is kept as it is; the
 ## player returns to its last checkpoint, so reach one first.
 func visit(id: StringName) -> void:
@@ -314,6 +318,8 @@ func _enter(id: StringName, fade := 0.8) -> bool:
 		return false
 	_busy = true
 	var before := level_id
+	# The old level must not play on under the fade: its damage would land on the restored loadout.
+	get_tree().paused = true
 	level_id = id
 	await _transit.close(fade)
 	_leave()
@@ -338,6 +344,9 @@ func _enter(id: StringName, fade := 0.8) -> bool:
 	return ok
 
 func _leave() -> void:
+	# The level being left stays in the tree while the next one loads. It must not open menus or pause the game.
+	if is_instance_valid(level):
+		level.process_mode = Node.PROCESS_MODE_DISABLED
 	get_tree().paused = false
 	Engine.time_scale = 1.0
 	_fighting.clear()

@@ -38,7 +38,7 @@ func _on_boss(boss: Node) -> void:
 		var back := _level_theme
 		_level_theme = &""
 		var player := get_tree().get_first_node_in_group(&"player") as Player
-		if player and player.alive:
+		if player and player.alive and not Game.is_busy():
 			sting(&"victory_sting")
 		if theme.begins_with("boss_"):
 			set_theme(back)

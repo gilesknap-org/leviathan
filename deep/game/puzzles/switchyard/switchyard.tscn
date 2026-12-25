@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://puzzles/switchyard/switchyard.gd" id="1"]
+
+[node name="Switchyard" type="Node3D"]
+script = ExtResource("1")
+puzzle_id = &"switchyard"
+size = Vector3(24, 7, 16)

@@ -351,7 +351,7 @@ class Human(common.Model):
             tris = None
         W = d['W'][:, :len(self.names)]
         p = self.layer(name, d['f'], d['uv'], d['v'], W, tris or 10 ** 9, None, None, weight, obj, tset, uvw, 0, hi=hi, color=color, relief=relief)
-        p.crevice, p.fabric = crevice, hi is not None
+        p.crevice, p.fabric, p.crease = crevice, hi is not None, hi is None
         return p
 
     def arms(self, tris, look, start=.80, tset=1, uvw=.8, **kw):
@@ -515,7 +515,8 @@ class Human(common.Model):
     def shade_normals(self):
         super().shade_normals()
         own = [(pi, p.nrm) for pi, p in enumerate(self.parts) if getattr(p, 'nrm', None) is not None]
-        if own:                                                    # hair is lit as one soft mass, not card by card
+        sharp = [pi for pi, p in enumerate(self.parts) if getattr(p, 'crease', False)]
+        if own or sharp:                                           # hair is lit as one soft mass, not card by card
             nor = np.empty(len(self.me.loops) * 3, F)
             self.me.loops.foreach_get('normal', nor)
             nor = nor.reshape(-1, 3, 3)
@@ -523,8 +524,22 @@ class Human(common.Model):
             for pi, q in own:
                 m = np.flatnonzero(self.pidx == pi)
                 nor[m] = q[self.f[m] - first[pi]]
+            for pi in sharp:                                       # straps, soles and props keep their edges
+                m = np.flatnonzero(self.pidx == pi)
+                nor[m] = creased(self.v, self.f[m])
             self.me.normals_split_custom_set(nor.reshape(-1, 3).tolist())
             self.me.update()
+
+    def opens(self, P):
+        """1 in the armpits and at the crotch, 0 elsewhere."""
+        a = lambda b: np.asarray(self.seg[b][0], F)
+        k = self.height / 1.7
+        c = (a('thigh_r') + a('thigh_l')) / 2 - F([0, 0, .07 * k])
+        w = sstep(.12 * k, .05 * k, np.linalg.norm(P - c, axis=1))
+        for s in ('_r', '_l'):
+            c = a('upperarm' + s) + F([np.sign(a('upperarm' + s)[0]) * .03 * k, 0, -.08 * k])
+            w = np.maximum(w, sstep(.17 * k, .09 * k, np.linalg.norm(P - c, axis=1)))
+        return w * .85
 
     def tress(self, q, bone='head', obj='hair', shapes=False):
         """Cards of hair, on the sheet painted for this person."""
@@ -621,7 +636,7 @@ class Human(common.Model):
                 continue
             m = np.flatnonzero(pidx == pi)
             hv, hc, hf, huv = hi
-            huv, lookup = closed_up(huv, luv[m])
+            huv, lookup = closed_up(hf, huv, luv[m])
             t, u, _ = quad_tris(hf, huv, hv)
             lo, ext = u.reshape(-1, 2).min(0), float(np.ptp(u.reshape(-1, 2), 0).max()) * 1.002
             res = 2048
@@ -648,11 +663,13 @@ class Human(common.Model):
             bb /= bb.sum(1, keepdims=True)
             hl = lambda a: (a[t[k]] * bb.reshape(bb.shape + (1,) * (a.ndim - 1))).sum(1)
             P[m], C[m] = hl(hv), hl(hc)
-            g = hl(hn)
+            g = (creased(hv, t)[k] * bb[..., None]).sum(1) if getattr(self.parts[pi], 'crease', False) else hl(hn)
             g /= np.maximum(np.linalg.norm(g, axis=1, keepdims=True), 1e-9)
             if getattr(self.parts[pi], 'fabric', False):              # deep folds bend the simple mesh's normal only so far, without a seam
                 lean = np.maximum(.55 - (g * Nn[m]).sum(1), 0)[:, None]
                 g = g + Nn[m] * lean * 1.4
+                calm = self.opens(P[m])[:, None]                       # folds pressed into a joint are not there once it opens
+                g = g * (1 - calm) + Nn[m] * calm
                 G[m] = g / np.maximum(np.linalg.norm(g, axis=1, keepdims=True), 1e-9)
                 A[m] = .45 + .55 * np.clip(A[m], 0, 1)
             else:
@@ -799,13 +816,32 @@ def tooth_paint(uv, up):
 
 # --- helpers ---
 
-def closed_up(uv, *others, gap=.25, leave=.03):
+def creased(v, t, fold=.6):
+    """A normal per corner of each triangle, shared across gentle bends and broken at sharp edges."""
+    c = np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]).astype(float)
+    n = c / np.maximum(np.linalg.norm(c, axis=1, keepdims=True), 1e-14)
+    at, face = t.reshape(-1), np.repeat(np.arange(len(t)), 3)
+    o = np.argsort(at, kind='stable')
+    first = np.searchsorted(at[o], np.arange(len(v)))
+    many = np.bincount(at, minlength=len(v))
+    s = c[face].copy() * 1e-3
+    for i in range(many.max()):                                    # the i-th triangle round each corner's point
+        has = i < many[at]
+        g = face[o[np.minimum(first[at] + i, len(o) - 1)]]
+        s += c[g] * (has & ((n[g] * n[face]).sum(1) > fold))[:, None]
+    return (s / np.maximum(np.linalg.norm(s, axis=1, keepdims=True), 1e-14)).reshape(-1, 3, 3).astype(F)
+
+
+def closed_up(f, uv, *others, gap=.25, leave=.03):
     """Pull the panels of a pattern together where nothing lies between them, and the points of others with them."""
     out = [np.array(a, float) for a in (uv, *others)]
     for c in (0, 1):
-        q = np.unique(np.round(out[0][..., c], 3))
-        j = np.flatnonzero(np.diff(q) > gap)
-        mid, cut = (q[j] + q[j + 1]) / 2, np.r_[0, np.cumsum(q[j + 1] - q[j] - leave)]
+        a = out[0][..., c].reshape(len(f), -1)
+        lo, hi = a.min(1), a.max(1)
+        o = np.argsort(lo)
+        lo, end = lo[o][1:], np.maximum.accumulate(hi[o])[:-1]       # empty from where every earlier face has ended to where the next begins
+        j = np.flatnonzero(lo - end > gap)
+        mid, cut = (end[j] + lo[j]) / 2, np.r_[0, np.cumsum(lo[j] - end[j] - leave)]
         out = [np.stack([a[..., d] - (cut[np.searchsorted(mid, a[..., c])] if d == c else 0) for d in (0, 1)], -1) for a in out]
     return [a.astype(F) for a in out]
 

@@ -9,6 +9,8 @@ const TIMES: Array[float] = [0.0, 12.0, 30.0, 55.0, 80.0, 110.0, 140.0, 165.0, 1
 const LEVELS: Array[float] = [-6.0, 6.0, 38.0, 47.0, 56.0, 78.0, 98.0, 112.0, 130.0, 160.0]
 ## Seconds behind the timetable before the water stops waiting.
 const MERCY := 18.0
+## The same, down at the wound: the first draught has still to be found.
+const FIRST_MERCY := 50.0
 
 ## The way out as x, y, z, x, y, z...
 @export var way: Array = []
@@ -77,7 +79,7 @@ func _physics_process(delta: float) -> void:
 	var y := _player.global_position.y
 	var late := clock - due(y - 2.0)
 	var goal := minf(_height(clock), y - 1.6)
-	if late > MERCY:
+	if late > (FIRST_MERCY if y < 24.0 else MERCY):
 		goal = minf(_height(clock), y + 1.5)
 	sea = move_toward(sea, maxf(goal, sea), delta * lerpf(5.0, 14.0, clampf((y - sea) / 40.0, 0.0, 1.0)))
 	_water.global_position = Vector3(_player.global_position.x, sea, _player.global_position.z)
@@ -91,6 +93,25 @@ func _physics_process(delta: float) -> void:
 	if _wet > 0.6:
 		_wet = 0.35
 		_player.take_hit(Hit.make(14.0, &"acid", null, _player.aim_point(), Vector3.UP, 1.0))
+
+## A place on the way out, this far on from here.
+func ahead(here: Vector3, reach: float) -> Vector3:
+	var best := INF
+	var leg := 0
+	var at := here
+	for i in _path.size() - 1:
+		var near := Geometry3D.get_closest_point_to_segment(here, _path[i], _path[i + 1])
+		if near.distance_squared_to(here) < best:
+			best = near.distance_squared_to(here)
+			leg = i
+			at = near
+	for i in range(leg + 1, _path.size()):
+		var step := at.distance_to(_path[i])
+		if step >= reach:
+			return at.move_toward(_path[i], reach)
+		reach -= step
+		at = _path[i]
+	return at
 
 ## The breath goes the way out goes.
 func _push(delta: float) -> void:

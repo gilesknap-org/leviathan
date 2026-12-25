@@ -3,6 +3,7 @@
 Drafts, for the copy editor. The game reads them from `game/puzzles/text.json`; change them there and run `tools/puzzles/text_list.py`, which writes this page.
 Tully says the hints when asked at the yellow lamp. It uses no contractions. "Later" is said instead when the player has already done part of it.
 Nothing before Topside may say that the island is alive. Papers and signs are pictures: changing their words means changing `tools/puzzles/pictures.py` too
+The fifth phrase is never called THANK YOU, on a strip or by anyone, until `end_07`; its strip says `?`.
 (the evidence leaves of `cards` are in its table `EVIDENCE`).
 
 ## At every yellow lamp
@@ -17,7 +18,7 @@ Nothing before Topside may say that the island is alive. Papers and signs are pi
 - First hint: Kit matched the corners. Kit is good at corners.
 - First hint, later: One coast sits on the other now. And the corners do not. I would not mention it to Kit.
 - Second: A corner is where somebody cut the paper. A coast is where the island stops. I know which I would trust.
-- Third: Turn the dial until the long spit points the same way. Then slide it along and up until the coasts lie together. Never mind the edges.
+- Third: Turn the dial until the long point faces the same way on both sheets. Slide the sheet until the coasts match. Do the same with the third. The blue handles are for summer, the red ones for autumn.
 
 Written in the room (` / ` is a new line or a separate mark):
 
@@ -26,23 +27,23 @@ Written in the room (` / ` is a new line or a separate mark):
 
 ## `boiler`: Station Nine
 
-- First hint: Eight goes in. Wherever a pipe divides, each side gets half. I have been counting. I like counting.
-- Second: Nothing may leak, so every pipe must end somewhere. The door wants four. The oil wants two. That is six. Who has the rest?
+- First hint: Turn the pipes. Eight goes in. Each fork gives half to each side. I have been counting. I like counting.
+- Second: The door wants four. The oil wants two. That leaves two. Where can they go without a leak?
 - Second, later: The oil has twice what it wants. A valve would be nice. We do not have a valve. We could give half of it to somebody else.
 - Third: Divide at the top, for the door. Divide again below, by the tea urn. Half for the oil, half for the tea. The sign forbids it. I find I do not mind.
 
 Written in the room (` / ` is a new line or a separate mark):
 
-- `sign_urn`: THIS URN ROBS THE MAIN. IT TAKES HALF OF WHATEVER IT IS GIVEN. DO NOT CONNECT.
+- `sign_urn`: THIS URN ROBS THE MAIN. IT TAKES HALF AT THE FORK. DO NOT CONNECT.
 - `sign_urn_reply`: GOOD TEA THOUGH
-- `sign_board`: SHAFT DOOR, 4 / CAGE OIL, 2 / NO PIPE OPEN / OPEN
+- `sign_board`: SHAFT DOOR, 4 / CAGE OIL, 2 / NO LEAKS / OPEN
 
 ## `post_1`: Station Nine, optional
 
-- First hint: That is a good echo. I did not count it the first time. You might.
-- First hint, later: You played some notes. More notes came back. Pipework does not do that.
+- First hint: Play one note on the brass keys. Watch the board. How many come back?
+- First hint, later: The echo has an extra note. I have never known a pipe do that.
 - Second: Begin with the low round one, alone, and wait. It is the one she drew first.
-- Second, later: It gives back what you gave it, and one more. So give it that.
+- Second, later: Play the whole echo back, from the first note. Then wait.
 - Third: Round, pointed, crescent. Then stop, and let it finish.
 
 Written in the room (` / ` is a new line or a separate mark):
@@ -52,9 +53,9 @@ Written in the room (` / ` is a new line or a separate mark):
 
 ## `railway`: Halden Heights
 
-- First hint: Send one, and watch the points behind it, not the train. I know it is hard not to watch the train.
+- First hint: The wheel turns the turntable, and that chooses who goes next. Then send the train. Watch the bit of track that forks just behind it. Those are the points. I know it is hard to look away from the train.
 - First hint, later: Did you see? It threw the points as it went over them. The next one will not go the same way.
-- Second: So the trains go turn about: one side, the other side, and the first side again. Two of these want the same side. One does not.
+- Second: The first and third trains take the same fork. The second goes the other way. Which two deliveries belong together?
 - Second, later: First and third go to the same side of the village. Second goes to the other. Who lives alone over there?
 - Third: The baker lives alone, on the other side. So the flour goes second. Set the points for the books and the fish, and the rest will look after itself.
 
@@ -67,12 +68,12 @@ Written in the room (` / ` is a new line or a separate mark):
 
 ## `switchyard`: The Workings
 
-- First hint: The gate wants the full wagon. The empty one has been trying for years.
+- First hint: Get the full wagon onto the weighbridge. The empty one has been trying for years.
 - First hint, later: The full wagon is on this side of the yard now. So is the engine. One of them is in the wrong place.
-- Second: The engine can pull when it is hooked, and push when it is not. It cannot push from in front. I have tried that with doors.
-- Second, later: There are two roads through the middle. Leave the full wagon in one, and there is still the other.
-- Third: Fetch the full wagon out. Leave it in one road, unhooked. Go round by the other, come up behind it, and push it home.
-- Third, later: Unhook. Go round by the empty road. Come up behind the full wagon and push. The gate does the rest.
+- Second: Hook the wagon on to pull it. To push it, get behind it. I tried it the other way round with a door.
+- Second, later: There are two tracks through the middle. Leave the full wagon on one. What could use the other?
+- Third: Pull the full wagon out. Unhook it on one of the middle tracks. Drive round by the other and push it onto the weighbridge.
+- Third, later: Unhook the full wagon. Take the empty track round behind it. Push it onto the weighbridge.
 
 Written in the room (` / ` is a new line or a separate mark):
 
@@ -81,9 +82,9 @@ Written in the room (` / ` is a new line or a separate mark):
 
 ## `post_2`: The Workings, optional
 
-- First hint: You can see the note in the dust. It goes straight, until something persuades it.
+- First hint: Pull the cord and watch the dust. Can you push the slabs along until the note goes to the hollow?
 - First hint, later: It arrived, and something answered from the hollow. Three notes. It seems only polite to say them back.
-- Second: Those slabs are not in the way. They are the way. Each one turns the note a corner.
+- Second: Each slab turns the note round a corner. Follow the dust from one to the next.
 - Second, later: Crescent, pointed, cross. Each lower than the last, like somebody sitting down.
 - Third: Turn it away from the hollow first, down the room. The second slab sends it across. The third sends it home.
 - Third, later: The crescent, then the pointed one, then the cross. Then wait.
@@ -94,8 +95,8 @@ Written in the room (` / ` is a new line or a separate mark):
 
 ## `cards`: The Cisterns, laboratory
 
-- First hint: Five strips. Five cards. Five pages of when, and none of what. I believe the pages go in between.
-- First hint, later: All five are hung. Something in the room is not satisfied. It may be me.
+- First hint: Hang a strip by each word card. Vance wrote down when she heard each tune. I would start with her notes.
+- First hint, later: All five are up. Check the first note on each strip against the drawings.
 - Second: The pages draw how each one rises and falls. Find the strip that does the same. Then ask what a person would say, just then.
 - Third: Two of them climb and two of them fall. Mind how high they begin. The one that falls from the very top came before the roof did. The one with a hole in it has no word yet.
 
@@ -111,10 +112,10 @@ Written in the room (` / ` is a new line or a separate mark):
 ## `locks`: The Cisterns, optional
 
 - First hint: Every wheel lets water down. None of them lets it up. The boat has not been told this.
-- First hint, later: That lift is paid for. The next one has to come from above it.
+- First hint, later: One lock up. Which wheel lets water down into the next one?
 - Second: A gate opens when the water is the same on both sides. The boat rises only when its own lock fills. So where does the water come from?
-- Second, later: Do not fill the lock you are in from below. Look at the one above. Has it anything to give?
-- Third: Begin at the top. The high pool never runs dry. Fill the top lock, and pass it down, one lock at a time, until it reaches the boat.
+- Second, later: Look at the lock above the boat. Has it any water to spare?
+- Third: Start at the top pool. It never runs dry. Pass water down to the boat, one wheel at a time. When the levels match, move the boat through.
 
 Written in the room (` / ` is a new line or a separate mark):
 
@@ -122,9 +123,9 @@ Written in the room (` / ` is a new line or a separate mark):
 
 ## `lens`: Topside
 
-- First hint: Four marks, seven slats. Somebody wants us to waste three. I find that restful.
+- First hint: Seven slats. Four marks. One beam on each mark and none out to sea. That gives three slats the morning off.
 - First hint, later: One of the far marks is lit. Good. Now something else is dark that was not.
-- Second: The lowest mark and the highest are past the ends of the fan. Only a prism can reach that far. A prism sends light toward its fat side.
+- Second: The top and bottom marks are out of reach. A prism bends the light towards its fat side.
 - Second, later: The bar you lent to the highest mark was the one the third mark wanted. Another bar will have to stand in for it.
 - Third: One prism sends the low bar lower. One sends a high bar higher. The last one lifts a middle bar to the mark you robbed. Then shut every slat that is left over.
 
@@ -137,15 +138,15 @@ Written in the room (` / ` is a new line or a separate mark):
 
 - First hint: All of these stand still but one. Look at its foot. Hands have worn that.
 - First hint, later: There. Light in the shadow. Three shapes, and the stones wear shapes too.
-- Second: Holes are for light to come through. The sun is behind you. Turn the tall stone until it faces the sun.
+- Second: Turn the tall stone to face the sun. Watch for light coming through the holes.
 - Second, later: Under the shapes there are points of light. One, two, three. Somebody wanted to be quite sure.
 - Third: When the lights lie in the shadow, read them down the steps, the highest first, and touch the stones that wear them.
-- Third, later: Star, diamond, pointed. The tallest stone first, and down from there.
+- Third, later: Touch the star, then the diamond, then the pointed one.
 
 ## `rhythm`: The Fever
 
-- First hint: She is frightened. That is what it sounds like. Four beats, and hardly room between them.
-- First hint, later: She came with you a little way. Did you hear? She is not so quick now.
+- First hint: Four beats, hardly room between them. Tap the skin four times to answer her.
+- First hint, later: She came with you a little way. Look at her beads. A little further apart now.
 - Second: When I am frightened, it does not help if somebody is frightened at the same speed.
 - Second, later: Again, and a little slower than she is now. Not much slower. She has to be able to follow.
 - Third: Four taps on the skin, a little further apart than hers. Watch your beads under her beads. When she has caught up, go slower again.
@@ -154,10 +155,10 @@ Written in the room (` / ` is a new line or a separate mark):
 
 - First hint: She sings a little, and leaves room. I do not think it is a mistake. I think it is manners.
 - First hint, later: Two lights, and one ring between them. It is the word with the hole in it.
-- Second: You know these. You have been carrying them since the station. One ring for every note she has left to you.
+- Second: Try the phrases on your strips. Each empty ring is a note she has left for you.
 - Second, later: Vance had that one on a strip. She could not find the note in the middle. No instrument she made has it.
 - Third: If you do not know the rest, sing anything. She will sing you the whole of it, and ask again. She has time.
-- Third, later: There is one flower that has never opened. I believe it was waiting to be asked.
+- Third, later: Try the flower that has never opened. I believe it was waiting to be asked.
 
 ## Proposed spoken lines
 
@@ -168,7 +169,7 @@ Their line ids are `pz_<puzzle>_<hint>`, for example `pz_boiler_hint_2_b`, and `
 | --- | --- | --- | --- |
 | any, the first one | the player comes in | Tully | A yellow lamp. Nothing bad has ever happened to me beside a yellow lamp. |
 | any | Tully has done it | Tully | There. I was never here. |
-| boiler | the shaft door thaws | Tully | You have given half our steam to a tea urn. I want you to know that I noticed. |
+| boiler | the shaft door thaws | Tully | You have given a quarter of our steam to a tea urn. I want you to know that I noticed. |
 | post_1 | HELLO is complete | Marlow | It gave me one more. Every time. |
 | post_1 | after that | Tully | Pipework, I expect. |
 | charts | the coasts agree | Marlow | The coasts match. The corners don't. |
@@ -176,8 +177,7 @@ Their line ids are `pz_<puzzle>_<hint>`, for example `pz_boiler_hint_2_b`, and `
 | railway | the bakery lights up | Tully | They are only small trains. I am only a small amount moved. |
 | switchyard | the gate lifts | Tully | Six tons, the gate says. It has never once said thank you. |
 | post_2 | the note reaches the hollow | Marlow | It went the long way round. |
-| cards | the last strip is hung | Marlow | Go. She heard it say go, and she went. |
-| cards | after that | Marlow | That's a funny sort of echo. |
+| cards | the last strip is hung | Marlow | That's a funny sort of echo. |
 | locks | the boat reaches the high pool | Tully | It has a lamp and nobody in it. I hope somebody is pleased. |
 | lens | the fourth mark lights | Marlow | Morning. |
 | ring | GO is complete | Tully | These stones are older than Halden. Older than the harbour. Somebody was told to go, and stayed near enough to write it down. |

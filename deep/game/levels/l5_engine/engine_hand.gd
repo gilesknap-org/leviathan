@@ -4,7 +4,7 @@ class_name EngineHand extends Interactable
 @export var secret := ""
 
 func _init() -> void:
-	verb = "Lay a hand on it"
+	verb = "Rest your hand on the scar"
 	hold_time = 1.2
 
 func _use(_player: Player) -> void:

@@ -10,11 +10,11 @@ Then the **Brood Mother**, anchored round the bore: phase 1 on the lower ring, s
 player follows by grapple while skitters pour in and wardens hold the ring; phase 3 on the drill head, close, fast.
 `cs_bore`: the player pulls the bore free by hand (hold, with the resistance in rumble and sound). The thump stops. Real
 silence, long enough to be frightening. Then the player strikes the hull: a simple nine-second rhythm, three times.
-She answers.
+Nothing. Then the four words learned from Dr Vance, HELLO, HERE, PLEASE, GO, played on seven irons, and she answers.
 **Escape:** three minutes, no combat to speak of, exhilarating: everything lifting, a rising breath, the way out through
-places seen in earlier levels, now lit and healing, out of the blowhole into dawn.
+places seen in earlier levels, now lit and healing, out of the blowhole into the sunset.
 `cs_ending` aboard the *Nellie*: the island raises its head, looks back once, dives. Credits, with statistics
-(secrets, wardens killed and saved). After the credits the menu shows open sea at dawn and the title LEVIATHAN.
+(secrets, creatures killed, wardens brought aboard, heartbeats). After the credits the menu shows open sea at sunset and the title LEVIATHAN.
 
 **Direct lines:** d5_slow, d5_sacs.
 
@@ -76,7 +76,7 @@ into the heart at y 18. From the balcony (phi 0, y 24, 50 m from the axis) it is
 
 The feed lines are fat pipes with amber light running in them, all three visible from the control deck. Each has a hand wheel. Shutting one kills its light, and she relaxes: 9, 11, 12.5, 14 seconds.
 
-1. **Separator** (steel, y 4). A drum and a pair of rollers in a pit. A lever runs the rollers for ten seconds. Hosts wade through the pit. The wheel is on the gantry behind.
+1. **Separator** (steel, y 4). A drum, and four ore stamps over the only way through the pit. Two levers, one below and one on the gantry, run the stamps for eleven seconds. Hosts wade through. The wheel is on the gantry behind.
 2. **Auricle** (flesh, y 8). A valve of three leaves opens on every beat and shuts again: go through on the thump. The slower she beats, the longer the wait. Inside, islands in brine, spitters.
 3. **Crown** (open air, y 42). A blind stalker among the great vessels. The thump covers footsteps: move on the beat. Nothing to stand behind but her.
 
@@ -86,22 +86,22 @@ She is there from the start, asleep in a shell of resin at the foot of the infec
 
 | Phase | Where | Her | The player |
 | --- | --- | --- | --- |
-| 1 | Lower ring, at(60, 16, 0) | Four sacs, sweep, slam, spew | A full circle to run in, the apex of the heart in the middle to break sight; five stumps and pipe stacks for cover; an outer shelf 2.2 m up that the sweep does not reach; hooks at y 10 all round |
+| 1 | Lower ring, from at(60, 16, 0) | Four sacs, bite, sweep, slam, spew. Whoever keeps out of reach for five seconds is followed: she works her way round the ring, never through the heart (`engine_perches.gd`) | A full circle to run in, the apex of the heart in the middle to break sight; five stumps and pipe stacks for cover; an outer shelf 2.2 m up that the sweep does not reach; hooks at y 10 all round |
 | 2 | On the trunk, at(60, 17, 8) | Two sacs; skitters from below and from the walls | Broken middle ring at y 8: near plates (in reach of the sweep, good angle on the sacs) or far plates (safe from it, open to spew). Hooks, or a stair at phi 125. Wardens hold the ring if there is a truce |
 | 3 | Drill deck, at(60, 21, 17), through its well | One sac; ring shocks | 18 x 16 m, two pipe racks for cover, ladder and three hooks to get up, low boxes to stand on when the shock comes |
 
 ## The quiet stretch
 
 Between two of the feed lines the player walks from the wardens' shelf along a great vessel to the shoulder of the heart, and off again to the north. Nothing hunts here once the auricle's
-feed is shut. On the shoulder stands Dr Vance's last listening post: a rug, a chair, a yellow lamp, five small irons, a tin of cards and a note. One tap on the irons and the heart hums back.
-It teaches, one last time and with nothing at stake, what the finale asks for.
+feed is shut. On the shoulder stands Dr Vance's last listening post: a rug, a chair, a yellow lamp, seven brass irons with the gap where a note is missing, the four cards with their notes on them, and a note from her.
+Play a whole word and wait: the heart sings it back and glows. It teaches, one last time and with nothing at stake, what the finale asks for.
 
 ## The four quiet beats
 
 1. **First sight.** The membrane is dark, with a slow shadow behind it. It parts on a beat. No music. The balcony is unlit; the heart lights it.
-2. **The silence.** Pulling the bore takes ten seconds of holding on while it fights back in three catches. Then every loop in the level fades, every lamp of hers goes out, the thump does not come. Only the rig's cold lamps stay. Fifteen seconds before Tully speaks.
-3. **The rhythm.** The player strikes the collar with the spanner. A ring of dim lamps round the wound fills in nine seconds, so the time can be seen as well as felt. Three good strokes. A late or early one is not a failure: it does not count.
-4. **The conversation.** Nine seconds of nothing. Then the yellow lamp by the wound comes on, over five hanging irons and Dr Vance's cards. HELLO, HERE, PLEASE, GO. Each iron has a shape and a height as well as a note, so nothing
+2. **The silence.** Pulling the bore is holding on while it fights back in three catches; let go and it slips back to the last. There is one more beat, a poor one. Then every loop in the level fades, every lamp of hers goes out, the thump does not come. Only the rig's cold lamps stay. Fifteen seconds from that last beat before Tully speaks.
+3. **The rhythm.** The player strikes the collar with the spanner. A ring of dim lamps round the wound fills in nine seconds, so the time can be seen as well as felt. Three good strokes. An early one does not count; a late one starts the nine seconds again and loses nothing. After the first the objective says to strike again when all nine lamps are lit.
+4. **The conversation.** Nine seconds of nothing. Then the yellow lamp by the wound comes on, over seven hanging irons and Dr Vance's cards. HELLO, HERE, PLEASE, GO. Each iron has a shape and a height as well as a note, so nothing
    depends on hearing or colour. The card shows the word first; the notes appear under it after nine seconds; after twenty-two the next iron glimmers. No timer, no wrong answer: a wrong note rings and is forgotten.
    She answers each word, faintly, then louder, and a little more of her light comes back each time. After GO, nine seconds, and then her own beat, for the first time without anything driving it.
 
@@ -146,6 +146,9 @@ Folder `game/levels/l5_engine`. `layout.py` puts together `rock.py` (caves), `he
 
 **Flags.** `l5_seen`, `l5_control`, `l5_feed_1..3`, `l5_brood_dead`, `l5_pulled`, `l5_answered`, `l5_out`, and sets `wardens_saved` for the tally. Reads `revealed` and `warden_truce`.
 
+**Saves.** The balcony, the control deck, the north ledge and the ring's north door (these three save again after each feed), the ring when the Brood wakes (whichever way the feeds were shut), the drill deck when she is dead and again when she has answered, then five on the way out. "Get bearings" always has an answer
+(`engine_bearings.gd`): the open feeds, the Brood, the wound, the next draught, the rope.
+
 **Playing it without hands.** `run.sh headless --fixed-fps 60 --script res://levels/l5_engine/test/walk.gd -- calm=1 from=crown to="feed 3"`; steps are named in `test/walk_stage.gd`.
 A walk only counts if it was made after the last build.
 
@@ -153,9 +156,13 @@ A walk only counts if it was made after the last build.
 
 | Script | What it answers |
 | --- | --- |
-| `stuck.gd` | From every patch of floor, can a living player get back to the balcony, or, on the way out, to the rope? |
+| `traps.gd` | Falling, leaping and climbing as a player can: is there any place one can get to and never leave? Only the foot of the cliff may be listed; the level puts the player back on the path there |
+| `stuck.gd` | The stricter question, by floor and links alone: which patches have no way out? Most are roofs nobody reaches |
 | `path.gd` | Is each step of the walk joined to the next, and by which links? |
 | `nav.gd -- routes` | Writes the routes that `layout.py` keeps clear of furniture |
+| `climb.gd -- x,y,z x,y,z` | Can a player with no enemies about walk there, and what stops them? |
+| `again.gd` | Continue from the late saves (the ring, the drill deck once she has answered, under the sky): is everything as it should be? |
+| `draws.gd -- x,y,z x,y,z` | What does this view cost to draw, by kind? |
 | `peek.gd -- <node>` | What stands under a node, where, and whether it shows |
 
 **Views to judge on a good card** (`views.py` has them all): 02 first sight, 04, 10 to 14, 25 crown, 30 separator, 45 shelf to heart, 47 last post, 56 auricle, 60 ring, 70 to 73 drill deck and wound,
@@ -163,18 +170,22 @@ A walk only counts if it was made after the last build.
 
 ## Needs from others
 
-* **Quiet puzzles.** `engine_voice.gd` holds stand-in phrases and is the only file that has to change when the real ones exist. What it needs from a shared helper: `phrase(word) -> Array[int]` (iron 0 to 4, low to high),
-  `play(word, at)`, and the shape and height of each iron. The file `audio/goodbye` sings the last phrase and is made again by `sounds.py`.
-* **Core.** The credits want wardens killed and saved and secrets found; the ending shows a tally from what `Game` keeps now. Counters `wardens_killed` and `wardens_saved` are not in core yet.
+* **Quiet puzzles.** Notes, lengths, shapes and colours come from `puzzles/phrases.json` through `Phrases`, `NoteShape` and `PuzzleSound`; nothing is copied here. The irons speak in the posts' brass voice, she in her own.
+  THANK YOU has the F sharp no iron has: only she sings it, at end_07 (`audio/goodbye`, made by `sounds.py`). The word stands nowhere in this level. `core/phrase_strip.gd` would print it if the fifth phrase
+  has been learned and `puzzle_cards` is set; it should leave that one strip without a word.
+* **Core.** The credits want wardens killed and saved and secrets found; the ending shows a tally from what `Game` keeps now. Nothing counts wardens killed yet, so that row is left out; `wardens_saved` counts only those who came aboard here. A count of real beats would let "Heartbeats (approx.)" be plain.
 * **Menu.** After the credits: open sea at sunset (it was dawn) and the title.
 * **Pipeline, wall pieces.** `build.py` counts a piece fixed to a wall as floating unless its name is in `HUNG`. `layout.py` adds the names at run time; it would be tidier if `L.set` took `hung=True`.
+* **Skitters.** `enemies/skitter.gd:259` turns one normal into another with `Vector3.slerp`, which complains ("axis must be normalized", hundreds of lines in one fight) when the two nearly agree. Patch: `_normal = _normal.lerp(under.normal, 0.35).normalized()`.
 * **Checkpoints.** `restore_health` is a number, and `True` becomes 1. A check in `build.py` that refuses a truth value there would have caught this in two levels.
 * **Pipeline on nuc2.** `run.sh views` expects `xvfb-run`, which is not installed there.
 
-## Text for the copy editor (all drafts)
+## Text a player reads
 
 * `texts.py`: Site visit; Drill crew, last shift; Stamps, working instructions; To all at Station Nine; On a bedroll; Chalked on a clipboard; Dr Vance's last post; Brass plate.
 * `signs.py`: Deeper together, Feed line 1 to 3, Viewing platform, Fully automatic, Keep clear, Quiet please, Lost property, Feed valves.
-* Objectives (`l5_engine.gd`): Find a way to the bore / what is left of the feeds / Kill the Brood Mother / Climb after it / Get up to the drill deck / Go to the wound / Pull the bore / Strike the collar, every nine seconds / Speak to her / Get out. Go up / Down to the Nellie.
-* Verbs: Start the pipe loader, Run the stamps, Climb down to the Nellie, and those of the wheels, bore, collar and irons.
-* Place names: The Engine, Mud House, Pipe Yard, Control Deck, Separator, The Auricle, The Crown, The Lower Ring. Secrets: see above.
+* Objectives (`l5_engine.gd`): Find a way to the bore / what is left of the feeds / Kill the Brood Mother / Climb after the Brood Mother / Get up to the drill deck / Go to the wound / Pull the bore / Strike the collar three times, nine seconds apart / Strike again when all nine lamps are lit / Play the words on the chimes / Get out. Go up / Take the rope down to the Nellie. At the start: Walk up to the membrane.
+* Verbs: Start the pipe loader, Run the stamps, Climb down to the Nellie, Rest your hand on the scar, Strike the collar, Ring the chime, Hold to pull the bore, and those of the wheels.
+* Place names: The Engine, Mud House, Pipe Yard, Control Deck, Separator, The Auricle, Wardens' Shelf, The Crown, The Lower Ring. Secrets: Lost property, Under the balcony, Side vein, A hand on the wall, The first pump.
+* The tally (`engine_tally.gd`): Secrets found, Creatures killed, Wardens saved, Heartbeats (approx.).
+* Reviewed by Astra on 2026-12-24 and applied. New since: the sign Fully automatic now says "We appreciate your interest", so that the words of the last phrase are kept for her.

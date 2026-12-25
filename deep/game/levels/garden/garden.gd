@@ -122,7 +122,7 @@ func closed() -> int:
 func _count() -> void:
 	if closed() == 3:
 		Game.set_flag(&"garden_whole")
-	Game.set_objective(["", "Two cuts still open", "One cut still open", "The way on is opening"][closed()])
+	Game.set_objective(["", "Heal two more cuts", "Heal the last cut", "Go through the ring"][closed()])
 
 func _show() -> void:
 	for m in _materials:

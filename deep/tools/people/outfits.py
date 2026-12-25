@@ -192,12 +192,12 @@ def kit(fit):
     top = shirt(fit, to=2.42, low=.93, tuck=.985, loose=.022, sleeve=.017, puff=.07, seed=11)
     op = loops(top)
     legs = trousers(fit, waist=.995, hem=.135 * h, loose=.018, leg_ease=.022, long=.10, seed=12)
-    under(top, legs, deep=.012, margin=.012)
+    under(top, legs, deep=.012, margin=.034)
     on = cloth.Solid((top['hv'], top['hf']), (legs['hv'], legs['hf']))
     ps = []
     for s in (1, -1):                                              # braces, crossed behind
         P = np.array([[.088 * s, .16, .950], [.082 * s, .16, 1.08], [.080 * s, .14, 1.22], [.085 * s, .07, 1.335], [.080 * s, -.02, 1.375], [.055 * s, -.09, 1.32], [.0, -.13, 1.20], [-.05 * s, -.13, 1.08], [-.075 * s, -.14, .950]]) * h
-        ps.append(tape(fit, top, on, P, .030, 'chest', 'spine', 'hips', 'shoulder', gap=.0045 + .0015 * (s > 0), m=40))
+        ps.append(tape(fit, top, on, P, .030, 'chest', 'spine', 'hips', 'shoulder', 'upperarm', gap=.0055 + .0015 * (s > 0), m=40))
     band_ = waistband(fit, legs, top, .987 * h)
     pocket, (c, x, y, N) = patch(fit, top, on, np.array([.112, .16, 1.235]) * h, .088, .105, sag=.004)
     Wc = fit.borrow(np.array([c]), 'chest', src=top)[0]
@@ -226,7 +226,7 @@ def kit(fit):
     for i, (px, py, r, L) in enumerate(((-.020, .012, .021, .20), (.021, .010, .019, .27), (.002, -.024, .017, .15), (-.004, .004, .012, .32))):
         q = ex * px + ey * py
         charts.append(scroll(b + q - d * .10, b + q * 1.25 + d * L, r, Wb, seed=i * 1.7))
-    strap = tape(fit, top, on, np.array([(b - d * .05 + [0, .055, 0]) / h, [-.085, -.02, 1.385], [-.06, .09, 1.33], [.02, .16, 1.20], [.11, .15, 1.06], [.17, .05, 1.0], [.12, -.10, 1.0], (a + d * .06 + [0, .055, 0]) / h]) * h, .036, 'chest', 'spine', gap=.0085, m=44)
+    strap = tape(fit, top, on, np.array([(b - d * .05 + [0, .055, 0]) / h, [-.085, -.02, 1.385], [-.06, .09, 1.33], [.02, .16, 1.20], [.11, .15, 1.08], [.17, .05, 1.045], [.12, -.10, 1.04], (a + d * .06 + [0, .055, 0]) / h]) * h, .036, 'chest', 'spine', 'shoulder', 'upperarm', gap=.0085, m=44)
     up, sole, lace = gear.boots(m, tall=1.05, long=1.06)
     return dict(shirt={**top, 'tint': (.40, .20, .06)}, collar={**collar(fit, top, op['neck'], seed=4), 'tint': (.40, .20, .06)}, cuffs={**cuffs(fit, top, op, tall=.040, seed=8, bones=('upperarm', 'forearm')), 'tint': (.34, .17, .06)},
                 trousers={**legs, 'tint': (.09, .10, .06)}, waist={**band_, 'tint': (.085, .095, .055)}, braces={**add(*ps), 'tint': (.28, .035, .02)}, pocket={**pocket, 'tint': (.40, .20, .06)}, pencils={**add(*pens), 'tint': (.55, .33, .04)},

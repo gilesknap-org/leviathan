@@ -145,7 +145,7 @@ def control(L):
     a = [(126, 137.7, 20.0, 14.65), (139.7, 151.4, 14.65, 9.3), (153.4, 165.1, 9.3, 3.98)]
     for i, (p0, p1, y0, y1) in enumerate(a):
         solid(L, P.steps(at(p1, 37.4, y1), at(p0, 37.4, y0), width=1.8), f"WallStair{i}")
-    for i, (p0, p1, y) in enumerate(((123.6, 126.3, 20.0), (137.4, 140, 14.65), (151.1, 153.7, 9.3))):
+    for i, (p0, p1, y) in enumerate(((123.6, 125.8, 20.0), (137.4, 139.5, 14.65), (151.1, 153.2, 9.3))):
         solid(L, P.plate([flat(at(p0, 36.4)) if i else (31.5, -18.4), flat(at(p1, 36.4)), flat(at(p1, 38.8)), flat(at(p0, 38.8)) if i else (34.7, -21.6)], y, "grate", rails=(0,) if i else ()), f"WallLanding{i}")
 
 
@@ -176,7 +176,7 @@ def crown(L):
         r = math.hypot(x, z); top = 22 + 36 * math.sqrt(max(1 - ((r * 1.15) / 44) ** 2, 0)); t.rod("steel", (x, 39.9, z), (x * 1.15, top + 1, z * 1.15), 0.035, 6)
     L.mesh(t, solid=False, name="CrownCables")
     f = Mesh()                  # the collar their pipe bites with
-    f.tube("steel_dark", [(1.3 + 3.75 * math.cos(a), 41.6 - 0.35 * math.cos(a), -3 + 3.75 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 26)], 0.3, 10, closed=False, grime=0.4); L.mesh(f, solid=False, name="CrownClamp")
+    f.tube("steel_dark", [(1.3 + 3.75 * math.cos(a), 40.42, -3 + 3.75 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 26)], 0.3, 10, closed=False, grime=0.4); L.mesh(f, solid=False, name="CrownClamp")
 
 
 def separator(L):
