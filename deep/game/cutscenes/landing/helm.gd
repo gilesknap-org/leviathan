@@ -196,22 +196,27 @@ func _furnish() -> void:
 
 # ---- the way ------------------------------------------------------------
 
+## The clock is nought at the first picture in here, and the cameras outside have been running for a while by then.
+const BEFORE := 7.5
+
 func _place(t: float) -> Transform3D:
-	var cable: float = beats.approach
-	if t < cable:
+	if t < float(beats.approach):
 		var z := 430.0 - 4.2 * t
 		return Transform3D(Basis(Vector3.UP, deg_to_rad(-5.0 * smoothstep(20.0, 34.0, t) + 9.0 * smoothstep(43.5, 49.0, t))), Vector3(40.0, 0, z))
-	return Transform3D(Basis.IDENTITY, Vector3(-9.3, 0, 119.0))
+	# Behind the cut to the jetty she has come close, and eases in to where she is made fast.
+	var left := 1.0 - clampf((t - float(beats.approach)) / 3.5, 0.0, 1.0)
+	left *= left
+	return Transform3D(Basis(Vector3.UP, deg_to_rad(-6.0) * left), Vector3(-9.3 + 1.6 * left, 0, 119.0 + 8.0 * left))
 
 ## The whole passage worked out beforehand, so that every moment follows from its time alone.
 func _plan_course() -> void:
-	var steps := ceili((float(beats.black) + 1.0) / TICK)
+	var steps := ceili((BEFORE + float(beats.black) + 1.0) / TICK)
 	_turns.resize(steps + 1)
 	_rides.resize(steps + 1)
 	var turn := 0.0
 	var speed := 0.0
 	for i in steps + 1:
-		var t := i * TICK
+		var t := i * TICK - BEFORE
 		var way := _place(t)
 		var ride: Transform3D = sea.ride(way.origin.x, way.origin.z, way.basis.get_euler().y, t)
 		_rides[i] = way.affine_inverse() * ride
@@ -226,14 +231,9 @@ func _plan_course() -> void:
 		speed += pull * TICK
 		turn += speed * TICK
 		_turns[i] = turn
-	# Behind the water on the glass she is put alongside. Her tilt goes over into the calmer one instead of jumping.
-	var there := ceili(float(beats.approach) / TICK)
-	var before := _rides[there - 1]
-	for i in range(there, mini(there + 24, _rides.size())):
-		_rides[i] = before.interpolate_with(_rides[i], smoothstep(0.0, 1.0, float(i - there + 1) / 24.0))
 
 func _sample(t: float) -> Array:
-	var f := clampf(t / TICK, 0.0, _turns.size() - 1.001)
+	var f := clampf((t + BEFORE) / TICK, 0.0, _turns.size() - 1.001)
 	var i := int(f)
 	return [i, f - i]
 
@@ -270,9 +270,9 @@ func _lever_grip(pulled: float) -> Transform3D:
 ## Go through the passage once and note when each hand must take a new hold.
 func _plan_grips() -> void:
 	var place: Array[float] = [LIKES[0], LIKES[1]]
-	var busy: Array[float] = [0.0, 0.0]
+	var busy: Array[float] = [-BEFORE, -BEFORE]
 	for i in _turns.size():
-		var t := i * TICK
+		var t := i * TICK - BEFORE
 		var turn := rad_to_deg(_turns[i])
 		for side in 2:
 			var other := 1 - side
@@ -320,7 +320,7 @@ func _job(side: int, t: float) -> Dictionary:
 ## The place on the wheel this hand holds, between holds the way from one to the next: [from, to, how far].
 func _hold(side: int, t: float) -> Array:
 	var place: float = LIKES[side]
-	var last := -1.0
+	var last := -INF
 	for g: Array in _grips[side]:
 		if t < g[0]:
 			break

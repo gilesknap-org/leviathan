@@ -1,30 +1,19 @@
 class_name LandingOutside extends Node3D
-# The cameras outside the Nellie. The stage's table OUTSIDE says which one is up and when; here is where it stands. A
-# stand-in: one plain view from her quarter for each.
+# The cameras outside the Nellie, in seconds of the storyboard. A stand-in: one plain view from her quarter for each.
 
-var _helm: LandingHelm
-var _eye := Transform3D.IDENTITY
-var _fov := 45.0
+const SHOTS := {&"a": Vector2(0.0, 7.0), &"b": Vector2(30.5, 34.0), &"c": Vector2(41.8, 47.0), &"d": Vector2(56.5, 60.0)}
 
-func build(_scene: Staging, helm: LandingHelm, _sea: LandingSea, _storm: LandingStorm, _island: LandingIsland, _beats: Dictionary) -> void:
-	_helm = helm
+var eye := Transform3D.IDENTITY
+var fov := 45.0
 
-## At every cut, before the first picture on the other side of it: true going out, false coming in.
-func cut(_out: bool) -> void:
+func build(_helm: LandingHelm, _sea: LandingSea) -> void:
 	pass
 
-## Everything has its place for this moment. `since` counts from the start of this camera, `t` from the start of the scene.
-func at(_shot: StringName, since: float, _t: float) -> void:
-	var boat := _helm.course.transform.origin
-	_eye = Transform3D(Basis.IDENTITY, boat + Vector3(9.0 - since * 0.3, 5.5, 13.0)).looking_at(boat + Vector3(0, 3.0, -3.0))
+static func shot_at(time: float) -> StringName:
+	for shot: StringName in SHOTS:
+		if time >= SHOTS[shot].x and time < SHOTS[shot].y:
+			return shot
+	return &""
 
-## In the stage's own space.
-func eye() -> Transform3D:
-	return _eye
-
-func fov() -> float:
-	return _fov
-
-## Watched or skipped, or never shown at all.
-func finish() -> void:
-	pass
+func at(_time: float, _t: float, course: Transform3D) -> void:
+	eye = Transform3D(Basis.IDENTITY, course.origin + Vector3(9.0, 5.5, 13.0)).looking_at(course.origin + Vector3(0, 3.0, -3.0))
