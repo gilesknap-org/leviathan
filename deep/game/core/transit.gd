@@ -25,7 +25,7 @@ void fragment() {
 	light *= smoothstep(0.1, 1.2, UV.y) * smoothstep(1.5, 0.0, UV.x);
 	// A grain too fine to see, or so dark a slope shows its steps
 	float grain = fract(sin(dot(FRAGCOORD.xy, vec2(12.9898, 78.233))) * 43758.5453) / 255.0;
-	COLOR = vec4((vec3(0.040, 0.098, 0.108) * light + grain) * strength, 1.0);
+	COLOR = vec4((vec3(0.072, 0.168, 0.182) * light + grain) * strength, 1.0);
 }
 "
 ## What the scripts of each level ask for as they start: {level: [path, ...]}. Written by tests/loading.gd.
