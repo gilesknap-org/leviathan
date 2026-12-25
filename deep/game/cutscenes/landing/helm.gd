@@ -498,10 +498,6 @@ func dress() -> void:
 		var out := side * 2.0 - 1.0
 		hands.pose(side, eye.origin + body * Vector3(SHOULDER.x * out, SHOULDER.y, SHOULDER.z), held, curl[side])
 
-## Seen from outside there are no sleeves without a body at the wheel.
-func outside(on: bool) -> void:
-	hands.visible = not on
-
 ## The power goes: everything in the wheelhouse that shone.
 func blackout() -> void:
 	_dark = true
