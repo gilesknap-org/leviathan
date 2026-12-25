@@ -113,7 +113,7 @@ Quiet stretches: the landing, the first visit to the yard, the switchyard, the i
 1. *Long lunch*: boards across a side passage of the first path. 2. *Behind the fall*: a rock fall in the haulage tunnel with a barrel beside it.
 3. *The man who counted*: a crawl from a dead end of the Timber Store. 4. *Dry socks*: under a low arch behind the Pump House, by wading.
 With the hook: 5. *Surveyor's perch* on the second arch. 6. *Head for heights*, the winch house at the top of the gantry, from the perch.
-7. *Swept up*, the crevice opposite the yard: a tidy heap of dead skitters. 8. *Night shift*, a hollow over the yard.
+7. *Swept up*, the crevice opposite the yard: a tidy heap of dead skitters (the hook on the gantry is the way back). 8. *Night shift*, a hollow over the yard.
 
 ## Clues, each with its innocent explanation
 

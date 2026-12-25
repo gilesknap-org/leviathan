@@ -144,7 +144,8 @@ func _level(index: int, next: int, here: bool) -> bool:
 	if not check(level() != null, "went away within 3 seconds"):
 		return false
 	check(_footing() == "", "3 seconds in, the player " + _footing())
-	check(Game.objective.strip_edges() != "", "no objective after 3 seconds")
+	# The Garden says nothing at first on purpose
+	check(Game.objective.strip_edges() != "" or id == &"garden", "no objective after 3 seconds")
 	check(SaveFile.read().level == String(id), "entering it did not save")
 	hurry(true)
 	check(await until(func() -> bool: return _began and not Story.in_cutscene), "the opening scene never ended")

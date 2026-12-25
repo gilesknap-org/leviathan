@@ -61,8 +61,8 @@ def hub(L):
     for k, x, y, z, n in (("rivets", -2.0, 0.78, 44.3, 21), ("rivets", 4.9, 0.52, 38.9, 18), ("shells", -3.6, 0.78, 45.4, 4), ("rivets", 20.0, 0, 30.4, 15), ("injector", -11.0, 0.62, 42.9, 1), ("rivets", 8.4, 0.88, 30.6, 18), ("flare", -17.4, 0, 33.4, 1), ("rivets", -23.6, 0.88, 26.5, 15), ("rivets", -34.6, 3.3, 10.2, 12), ("shells", 21.6, 0.88, 28.6, 6)):
         L.pickup(k, x, y, z, n)
     L.pickup("amber", *(at(34, 23.3) + (0, 5.22, 0)), 1, reach=False); L.pickup("amber", -22, 0, 11.2, 1)
-    # Hooks round the hub, and the way to the high places
-    for name, p in (("HookBoardsEast", at(47, 16.6, 13.0)), ("HookPerch", P.rib_top(1, 1, 56, 1.4) * (0.86, 1, 0.86)), ("HookWinch", (4.9, 31.2, 3.0)), ("HookSwept", at(180, 14.6, 3.6)), ("HookNight", (24.0, 8.6, 32.6)), ("HookLanding", at(-128, 14.4, 15.4)), ("HookBoardsWest", at(-40, 16.4, 7.6))):
+    # Hooks round the hub, and the way to the high places. HookGantry is the only way back from "Swept up"
+    for name, p in (("HookBoardsEast", at(47, 16.6, 13.0)), ("HookPerch", P.rib_top(1, 1, 56, 1.4) * (0.86, 1, 0.86)), ("HookWinch", (4.9, 31.2, 3.0)), ("HookSwept", at(180, 14.6, 3.6)), ("HookGantry", (0, 11.62, -3.3)), ("HookNight", (24.0, 8.6, 32.6)), ("HookLanding", at(-128, 14.4, 15.4)), ("HookBoardsWest", at(-40, 16.4, 7.6))):
         L.node("GrapplePoint", p, name=name)
 
 
