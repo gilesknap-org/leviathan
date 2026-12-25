@@ -46,7 +46,7 @@ Each builds a decent stand-in model when it has no mesh of its own.
 
 | Class | Exports | Notes |
 | --- | --- | --- |
-| `Pickup` | `kind` (rivets, shells, injector, flare, amber, weapon, key), `amount`, `item`, `title`, `flag_on_take`, `direct_on_take`, `objective_on_take` | `item` is the weapon id (`rivet_gun`, `breacher`, `arc_lance`, `spanner`, `grapple`) or the key id. A weapon or key already owned removes its other copies on load, so "in whichever spur you do second" is one pickup per spur plus a flag. `taken` |
+| `Pickup` | `kind` (rivets, shells, injector, flare, amber, weapon, key), `amount`, `item`, `title`, `flag_on_take`, `direct_on_take`, `objective_on_take`, `still` | `still`: lies where it was put and does not sway. `item` is the weapon id (`rivet_gun`, `breacher`, `arc_lance`, `spanner`, `grapple`) or the key id. A weapon or key already owned removes its other copies on load, so "in whichever spur you do second" is one pickup per spur plus a flag. `taken` |
 | `LogEntry` | `recording` **or** `title` + `text`, `flag_on_read` | `recording` takes title, words and voice from `core/script.json` and plays while you walk. Text opens a page. Kept in the journal. |
 | `Switch` | `flag`, `doors`, `two_way`, `objective`, `direct`, `sound` | Optional child `Lever` is tilted. `switched(on)`, `throw(on)` |
 | `Door` | `size`, `slide`, `swing`, `open_time`, `automatic`, `stays_open`, `needs_key`, `needs_flag`, `needs_power`, `locked_text`, `start_open`, `lets_hunters` | Origin at the floor, middle of the opening. Own model: a child `Panel` holding meshes and an `AnimatableBody3D` on layer 1. `open()`, `close()`, `seal(on)`; `opened`, `closed`, `refused`. Whatever is hunting opens a shut door by hand after 1.5 s (skitters 2.5 s), unless it is locked, sealed, `automatic` or waits on a `puzzle_` flag. Clear `lets_hunters` where nothing should follow, such as a safe room. |
@@ -55,6 +55,7 @@ Each builds a decent stand-in model when it has no mesh of its own.
 | `ExplosiveBarrel` | `radius`, `damage`, `fuse`, `acid` | Burns 0.9 s, then goes. Sets off its neighbours. `exploded` |
 | `GrapplePoint` | `enabled` | The hook hauls the player here and tosses them a little further. Leave 1.5 m clear around it and a landing within 4 m. Reach 26 m. `hooked` |
 | `ElevatorPlatform` | `size`, `travel`, `speed`, `shuttle_wait`, `needs_flag`, `on_board` | `go()`, `call_to(at_end)`; `departed`, `arrived(at_end)`. Your meshes and shapes as children. |
+| `JammedDoor` | as `Door`, and `tool`, `free_flag`, `past_flag`, `jammed_text`, `lever_text`, `lever_time`, `tried_flag`, `tried_objective` | Stuck until somebody with the tool levers it. `past_flag` spares older saves. |
 | `ObjectiveMarker` | `active`, `when_flag`, `until_flag` | Nothing is drawn. The player presses "Get bearings" for a two-second hint towards the nearest active one, so keep exactly the right ones active. |
 
 ## Fights: `EncounterZone`

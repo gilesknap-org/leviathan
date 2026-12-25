@@ -84,7 +84,7 @@ func _spanner() -> void:
 		Game.set_flag(&"l1_armed")
 	Game.flag_changed.connect(func(flag: StringName, value: Variant) -> void:
 		if flag == &"l1_armed" and value and not Game.flag(&"l1_hub") and not Game.flag(&"l1_door"):
-			Game.set_objective("Lever open the door to the canteen"))
+			Game.set_objective("Lever open the canteen door"))
 
 ## The first skitter anybody meets, with a spanner fresh in hand: heard scratching through the wall, seen with
 ## its back turned, and in no hurry.
@@ -141,7 +141,7 @@ func _count() -> void:
 		Game.set_flag(&"l1_breakers")
 		Game.set_objective("Throw the main switch in the pump hall past the overlook")
 	else:
-		Game.set_objective("Throw the breakers (%d of 3 done). Still to do: %s" % [on, ", ".join(left.map(func(f: StringName) -> String: return PLACES[f]))])
+		Game.set_objective("Throw the breakers (%d of 3). Still to do: %s" % [on, ", ".join(left.map(func(f: StringName) -> String: return PLACES[f]))])
 
 ## The lights walk away from the switch, through the whole station, and everything in it hears them.
 func _power() -> void:

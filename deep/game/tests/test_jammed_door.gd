@@ -36,7 +36,7 @@ func run() -> Array[String]:
 	var mark := level.player.objective()
 	check(mark != null and mark.name == &"MarkSpanner", "the pointer does not lead to the spanner")
 	(level.find_child("Spanner", true, false) as Pickup).take(level.player)
-	check(Game.objective == "Lever open the door to the canteen", "with the spanner taken: %s" % Game.objective)
+	check(Game.objective == "Lever open the canteen door", "with the spanner taken: %s" % Game.objective)
 	check(handle.hold_time > 0.5 and "Hold {interact}" in door.prompt_text(), "the spanner does not lever it: %s" % door.prompt_text())
 	mark = level.player.objective()
 	check(mark != null and mark.name == &"MarkCanteen", "the pointer does not lead back to the door")

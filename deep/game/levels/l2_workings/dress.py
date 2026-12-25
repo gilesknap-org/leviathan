@@ -113,12 +113,11 @@ def lights(L):
 
 
 def doors(L):
-    """The other names: over the doors, and where a way leaves a place that has no gibbet of its own."""
-    names.over(L, "SHIFT OFFICE", -6, 40, "s", colour="wood"); names.over(L, "MARSHALLING YARD", -6, 40, "n", colour="wood")
-    names.over(L, "BLASTING STORE", 40, 18, "e", up=1.9, h=0.4, most=1.7, colour="red", aside=1.95); names.over(L, "MARSHALLING YARD | EAST FACE >", 40, 18, "w", colour="wood", most=2.9)
-    for text, back, spot, yaw in (("v MARSHALLING YARD", "UPPER LANDING", (-22.4, 12, -13.6), 50), ("UPPER LANDING", "MARSHALLING YARD", (-26.4, 0, 19.6), -60),
-            ("< MARSHALLING YARD", "", (51.4, 4.5, -21.4), -90), ("MARSHALLING YARD", "", (-10.6, -9.6, 21.2), 180)):
-        y = settle.ground(L, spot[0], spot[1], spot[2]); names.post(L, text, spot[0], spot[1] if y is None else y, spot[2], yaw, back, h=0.34, most=2.0, colour="wood")
+    """The other names: over the doors, and at the foot of the path."""
+    names.over(L, "SHIFT OFFICE", -6, 40, "s", colour="wood"); names.over(L, "MARSHALLING YARD", -6, 40, "n", up=3.43, h=0.42, colour="wood")
+    names.over(L, "BLASTING STORE", 40, 18, "e", up=2.87, h=0.28, colour="red"); names.over(L, "MARSHALLING YARD", 40, 18, "w", colour="wood")
+    names.over(L, "PUMP HOUSE", 18, 80, "s", y=-8.8, colour="wood")
+    x, z = -26.75, 20.2; y = settle.ground(L, x, 0, z); names.post(L, "UPPER LANDING", x, y or 0, z, -60, h=0.34, most=2.0, colour="wood")
 
 
 def arrival(L, m):

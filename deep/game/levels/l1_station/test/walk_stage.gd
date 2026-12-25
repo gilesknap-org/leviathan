@@ -128,6 +128,8 @@ func play(args: PackedStringArray) -> void:
 	trace = opt.has("trace")
 	Game.level_id = &"l1_station"
 	Game.loadout = Loadout.new()
+	if int(opt.from) == 0:
+		Game.reached = ["l1_station"]     # a new game: empty hands, not the level's test loadout
 	Game.finished.connect(func(_a: Variant = null, _b: Variant = null) -> void: pass) if Game.has_signal(&"finished") else null
 	get_tree().change_scene_to_file("res://levels/l1_station/l1_station.tscn")
 	for i in 20:

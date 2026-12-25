@@ -15,7 +15,7 @@ const HURT := 45.0
 
 var player: Player
 
-const SENSE := "{sense} Show the objective and the way to it"
+const SENSE := "{sense} Show the objective and where to go"
 
 ## Flags are the host's. What a second player has been told is remembered here.
 static var _told := {}

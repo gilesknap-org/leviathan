@@ -69,17 +69,14 @@ def over(L, text, x, z, heads, y=0.0, back=0.27, up=3.37, h=0.46, most=3.4, colo
     L.mesh(m, solid=False, name="Name", far=70)
 
 
-def hung(L, text, x, z, heads, y=0.0, back_text="", under=None, up=2.76, h=0.34, most=2.0, ceiling=3.12, colour="teal"):
-    """Hung across a corridor on two rods. back_text: what the other side says. under: (text, colour) of a smaller plate below."""
+def hung(L, text, x, z, heads, y=0.0, back_text="", up=2.76, h=0.34, most=2.0, ceiling=3.12, colour="teal"):
+    """Hung across a corridor on two rods. back_text: what the other side says."""
     yaw = YAW[heads]; r = solids.yaw_matrix(yaw); m = solids.Mesh(); c = solids.np.array([x, y + up, z], float)
     wide = h_ = 0
     for t, turn, away in ((text, 0, 1), (back_text, 180, -1)):
         if t:
             w, hh = board(m, t, c + r @ (0, 0, -0.03 * away), yaw + turn, h, most, colour); wide, h_ = max(wide, w), max(h_, hh)
     low = h_ / 2
-    if under:
-        w, hh = board(m, under[0], c + r @ (0, -h_ / 2 - 0.16, -0.03), yaw, 0.26, most, under[1]); low += 0.05
-        m.box("steel_dark", (w, hh, 0.02), c + r @ (0, -h_ / 2 - 0.16, 0), r, bevel=0.0)
     for s in (-0.42, 0.42):
         a = c + r @ (s * wide, 0, 0); m.rod("steel_dark", a - (0, low, 0), (a[0], y + ceiling, a[2]), 0.012, 6); m.box("steel_dark", (0.1, 0.03, 0.06), (a[0], y + ceiling, a[2]), r, bevel=0.0)
     L.mesh(m, solid=False, name="Name", far=60)
