@@ -160,11 +160,13 @@ def gardens(P):
     L.checkpoint("GardenDoor", -42, -0.6, 1.8, 90, size=(4, 3, 5))
     at = lambda a, y, r=12.6: ring_at((x, z), r, a, y)
     P.node("GardenNode", (-59.4, 26.0, 14.4), "l4_garden", [((x, 6, z), at(205, 0.1, 1)), ((x, 13, z), at(60, -0.02, 1)), ((x, 20, z), at(325, 0.05, 1)), ((x, 26.5, z), at(230, 0.28, 1))], 20)
-    floor = [(*at(300, -1, 11), 120), (*at(20, -1, 11), 200), (*at(170, -1, 9), 0), (*at(30, 10.5), 210), (*at(-6, 10.5), 174), (*at(-60, 15.0), 120, "skitter, spitter"), (*at(-140, 22.35, 11.6), 40, "skitter, spitter"), (*at(-200, 26, 11.4), 20, "spitter")]
+    # Spitters stay where they come in and shoot, so they come in where the fight is: on the floor and the first shelf for the one, on top for the other
+    every = "skitter, host, stalker, brood, spitter"; low = [(*at(300, -1, 11), 120), (*at(20, -1, 11), 200), (*at(170, -1, 9), 0), (*at(30, 10.5), 210), (*at(-6, 10.5), 174)]
+    high = [(*at(-60, 15.0), 120, "skitter"), (*at(-140, 22.35, 11.6), 40, "skitter")]; top = (*at(-200, 26, 11.4), 20)
     walls = [((x, y, z), at(a, 0.1, 1)) for a, y in ((0, 5), (70, 7), (140, 9), (215, 11), (290, 14), (330, 6))]
-    P.fight("GardenFight", (x - 13, -2, z - 13), (x + 11, 34, z + 13), ["skitter*4", "spitter, host, skitter*3", "host*2, spitter, skitter*3"], floor=floor, walls=walls,
+    P.fight("GardenFight", (x - 13, -2, z - 13), (x + 11, 34, z + 13), ["skitter*4", "spitter, host, skitter*3", "host*2, spitter, skitter*3"], floor=[(*f, every) for f in low] + high + [(*top, "skitter")], walls=walls,
         residents=[("spitter", *at(-50, 14.0), 130), ("spitter", *at(-130, 20.7, 11.6), 50)], min_distance=6)
-    P.fight("GardenRage", (x - 13, 24, z - 13), (x + 13, 34, z + 13), ["skitter*4, spitter"], floor=floor, walls=[((x, 28, z), at(a, 0.15, 1)) for a in (80, 170, 250, 340)], trigger=2, min_distance=4)
+    P.fight("GardenRage", (x - 13, 24, z - 13), (x + 13, 34, z + 13), ["skitter*4, spitter"], floor=low + high + [(*top, "skitter, spitter")], walls=[((x, 28, z), at(a, 0.15, 1)) for a in (80, 170, 250, 340)], trigger=2, min_distance=4)
     for i, (a, y, r) in enumerate(((95, 14.6, 9.0), (262, 23.2, 9.0), (176, 29.8, 8.6))):
         P.hook(f"GardenHook{i}", at(a, y, r))
     for i, (a, y, k, n) in enumerate(((250, -1, "rivets", 24), (330, -1, "shells", 6), (10, 10.5, "rivets", 24), (-88, 18, "injector", 1), (-150, 22.6, "shells", 6), (-255, 26, "rivets", 30), (60, -1, "rivets", 20), (75, 10.5, "shells", 6))):

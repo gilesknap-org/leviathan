@@ -66,6 +66,12 @@ the canal is a one-way ride which ends back at the hall when its node is cured.
   grapple in still air. Skitters on walls are blown off by the first gust.
 * The gardens have their own column on the same clock, from the floor to the high shelf.
 
+## The last few of a fight
+
+Once nobody else is coming, the last three or fewer come for the player (`_call_the_last` in l4_fever.gd), in every fight that can be left behind. Whoever is out of sight and comes no nearer for 10 s is let in
+again by the nearest floor entrance nobody is looking at; the third time it is given up. If the player has left, it lets go after 15 s. Without this a guard on a petal or on the gallery kept a fight, and its music, going
+for minutes. In the garden, spitters come in on the floor and the first shelf; in the fight on top, only there. The walk test prints for each fight how long one of the last few was idle and out of sight.
+
 ## The nodes
 
 A node is closed until its **feeders** (three or four amber bulbs in the arena, visible from the way in) are shot. Then it
