@@ -3,7 +3,6 @@ extends SceneTree
 # Runs after the kit's builders and before contact.gd (build.sh kit, adopt, scans); a piece that has it already is left alone. Collision stays as it was.
 
 const FEET := {
-	"fridge": [[[-0.38, 0.0, -0.36], [0.38, 0.07, 0.32]]],
 	"fence": [[[1.975, 0.0, -0.025], [2.025, 2.49, 0.025]]],
 }
 

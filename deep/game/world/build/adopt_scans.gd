@@ -20,9 +20,10 @@ func _shape(maker: ImporterMesh, path: String) -> void:
 	ResourceSaver.save(shape, path, ResourceSaver.FLAG_COMPRESS)
 
 ## What stays of the artist's model. above: whatever stood on it higher than this, `within` so far from the middle (a desk's typewriter and
-## cups, a table's trays). label: its printed labels.
+## cups, a table's trays). label: its printed labels. of: only what is made of these.
 const STAYS := {
 	"desk": {above = 0.783, within = 9.0}, "table_mess": {above = 0.7635, within = 0.95},
+	"locker_open": {of = ["mat_home", "mat_rubber", "mat_steel_painted_red", "mat_steel_painted_cream"]},
 	"crate_wood": {label = true}, "crate_wood_small": {label = true}, "crate_stack": {label = true},
 }
 
@@ -37,7 +38,7 @@ func _keep(id: String, maker: ImporterMesh) -> void:
 			up = up.get_parent()
 		for s in node.mesh.get_surface_count():
 			var mat := node.mesh.surface_get_material(s)
-			if mat == null or (row.has("label") and not mat.resource_name.begins_with("own_")):
+			if mat == null or (row.has("label") and not mat.resource_name.begins_with("own_")) or (row.has("of") and mat.resource_name not in row.of):
 				continue
 			var from := MeshDataTool.new()
 			from.create_from_surface(node.mesh, s)

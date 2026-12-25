@@ -20,6 +20,7 @@ import broken
 import crags
 import export
 import fittings
+import steelware
 from meshes import simplify
 from solids import Mesh, euler, icosphere, look_basis, normals, smooth_path, yaw_matrix
 
@@ -656,6 +657,8 @@ for _n, _f in fittings.WALLS.items():
     for _v, _tail in enumerate(fittings.TAILS[:fittings.COMMON if _n in ("wall_concrete", "wall_pipe") else None]):
         for _t in ("", *PAINTS) if _n in ("wall_panel", "wall_pipe") or (_n == "wall_upper" and not _v) else ("",):
             PIECES[_n + _tail + ("@" + _t if _t else "")] = lambda f=_f, v=_v, t=_t: ours(f(v), t)
+for _n, _f in steelware.PIECES.items():
+    PIECES[_n] = lambda f=_f: ours(f())
 # Tiles: sound, a few gone, a bare patch, and the two under the hole in the roof
 for _v, _tail in enumerate(fittings.TAILS):
     PIECES["floor_lino" + _tail] = lambda v=_v: ours(fittings.floor_lino(v))
