@@ -80,6 +80,11 @@ func _combat(delta: float) -> Vector3:
 	var run := walk_to(_out_of_light(flank_point(gap)), run_speed, delta)
 	return run.rotated(Vector3.UP, sin(state_time * 5.5 + _slot) * 0.75) if senses.visible and gap > 5.0 else run
 
+## Heard first: too many feet, going over a door for the way in.
+func _at_door() -> float:
+	voice(&"pipe_scratch", global_position, 4.0)
+	return HANDLE + 1.0
+
 func _allowed(a: Attack) -> bool:
 	if light_near(senses.target.global_position) != Vector3.ZERO:
 		return false

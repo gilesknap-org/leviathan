@@ -195,44 +195,83 @@ ALL = dict(grass=lambda: tuft(), grass_tall=lambda: tuft(17, 20, 1.15, 0.016, gl
     threads=threads, threads_long=lambda: threads(25, 13, 6.5), lanterns=lanterns, lanterns_big=lambda: lanterns(26, 7, 4.6, 0.46), bloom_a=lambda: bush(31, 1.5, 0.95, 7, 3), bloom_b=lambda: bush(32, 2.7, 1.6, 8, 3), bloom_c=lambda: bush(33, 4.6, 2.5, 9, 4))
 
 
-# ---- The strider, first body: a shell like a shallow boat, a long neck with a lamp in its brow, and one leg segment of unit length
-def strider_back():
-    m = solids.Mesh(); q = np.linspace(0, 2 * math.pi, 49); long = lambda a: 3.7 * (1 + 0.10 * np.cos(a)); T, A = np.meshgrid(np.linspace(0, 1, 9), q, indexing="ij")
-    # The dish one stands in: level in the middle, a rim of petals turned up round it
-    r = np.clip(T * 1.0, 0, 1); y = 0.55 * np.clip((r - 0.74) / 0.26, 0, 1) ** 1.6 - 0.02
-    sheet(m, FLESH, np.stack([np.sin(A) * r * 3.1, y, -np.cos(A) * r * long(A)], -1), 0.1, 0.0, 0.4 + 0.3 * r, 0.10 + 0.25 * r ** 4, both=False, outward=(0, -50, 0))
-    T, A = np.meshgrid(np.linspace(0, 1, 13), q, indexing="ij"); h = np.sin(T * math.pi / 2); w = np.cos(T * math.pi / 2) ** 0.55
-    sheet(m, RIB, np.stack([np.sin(A) * 3.12 * w * (1 + 0.02 * np.sin(A * 14)), 0.53 - 2.5 * h * (1 + 0.12 * np.cos(A)), -np.cos(A) * w * long(A) * 1.01], -1), 0.25 + 0.3 * (np.sin(A * 14) > 0.6), 0.0, 0.6, 0.6, both=False, outward=(0, 0, 0))
-    for i in range(18):                     # overlapping petals along the side, like a warden's
-        a = i / 18 * 2 * math.pi; o = np.array([math.sin(a) * 3.05, 0.58, -math.cos(a) * float(long(a)) * 0.99]); out = np.array([math.sin(a), 0, -math.cos(a)]); side = np.array([-out[2], 0, out[0]])
-        S, U = np.meshgrid(np.linspace(-1, 1, 7), np.linspace(0, 1, 9), indexing="ij"); wd = 0.85 * np.sin(np.clip(U * 0.82 + 0.18, 0, 1) * math.pi) ** 0.6; dn = 1.7 * U + 0.1
-        P = o + side * (S * wd)[..., None] + out * (0.30 * np.sin(U * 2.6) + 0.10 * (1 - S ** 2))[..., None] - np.array([0, 1.0, 0]) * dn[..., None]
-        sheet(m, RIB if i % 3 else PETAL, P, 0.3 * (np.abs(S) < 0.1), 0.25 * U, 0.5 + 0.3 * U, 0.35 + 0.9 * U ** 3)
-    # Neck and head, forwards (-Z), held low and level; a tail of long veils behind
-    n = solids.smooth_path(np.array([(0, -0.5, -3.2), (0, 0.2, -4.6), (0, 1.5, -5.6), (0, 2.5, -6.7), (0, 2.6, -7.8)]), 0.25); m.tube(RIB, n, np.interp(np.linspace(0, 1, 9), [0, .3, .8, 1], [0.95, 0.52, 0.34, 0.42]), 16, cap=False, wear=0.25, grime=0.05, wet=0.5)
-    T, A = round_(18, 12); s = np.sin(T); head = np.stack([s * np.cos(A) * 0.48, 2.55 + s * np.sin(A) * 0.40 - 0.14 * (np.cos(T) + 1), -8.15 - np.cos(T) * -0.95 * -1], -1); sheet(m, RIB, head, 0.15, 0.0, 0.6, 0.6, both=False, outward=(0, 2.5, -8.15))
-    for x in (-0.36, 0.36):
-        ball(m, (x, 2.72, -8.5), 0.15, seg=10, rows=7, move=0.0)
-    ball(m, (0, 3.0, -8.25), 0.22, seg=10, rows=7, move=0.0)
-    for x in (-1, 1):                       # antennae with beads
-        p = solids.smooth_path(np.array([(0.2 * x, 2.85, -8.5), (0.7 * x, 3.9, -9.1), (1.3 * x, 4.2, -10.2)]), 0.2); m.tube(STALK, p, [0.05, 0.03, 0.015], 6, cap=False, wear=0.1, grime=0.1, wet=0.6); ball(m, p[-1], 0.10)
-    for i in range(7):
-        x = (i - 3) * 0.42; S, U = np.meshgrid(np.linspace(-1, 1, 5), np.linspace(0, 1, 12), indexing="ij"); l = 5.2 - abs(i - 3) * 0.7
-        sheet(m, VEIL, np.stack([x * (1 + 0.5 * U) + S * 0.32 * (1 - 0.6 * U), 0.25 - 0.8 * U - l * 0.75 * U ** 2, 3.6 + l * 0.55 * np.sin(U * 1.7)], -1), 0.6 * (np.abs(S) < 0.1), 0.8 * U, 0.3 + 0.1 * i, 0.5 + 0.5 * U)
+# ---- Small lives. Forward is -Z
+def snail():
+    """A lantern-snail, foot and horns: about a metre long."""
+    m = solids.Mesh(); T, A = np.meshgrid(np.linspace(0, 1, 15), np.linspace(0, 2 * math.pi, 15), indexing="ij"); z = -0.62 + 1.35 * T
+    w = 0.20 * np.interp(T, [0, .06, .2, .5, .85, 1], [.15, .72, .95, 1.1, .5, .02]); h = np.interp(T, [0, .06, .2, .4, .85, 1], [.05, .20, .24, .17, .06, .01]); low = np.sin(A) < 0
+    y = np.where(low, 0.02 * np.sin(A), h * np.sin(A)) + 0.02; skirt = 1 + 0.35 * np.exp(-(np.sin(A) * 3) ** 2) * (1 + 0.15 * np.sin(T * 40))
+    m.merge(grid(FLESH, np.stack([np.cos(A) * w * skirt, y, z], -1), (0.15 * (np.sin(T * 60) > 0.6), 0.10, 0.5, 0.5 + 0.6 * low), (0, 0.05, 0)))
+    for x in (-1, 1):
+        p = np.array([(0.07 * x, 0.18, -0.52), (0.13 * x, 0.36, -0.62), (0.17 * x, 0.44, -0.74)]); m.tube(STALK, solids.smooth_path(p, 0.05), [0.026, 0.016, 0.014], 6, cap=False, wear=0, grime=0.15, wet=0.5); ball(m, p[-1], 0.036, seg=8, rows=6)
+        m.tube(STALK, [(0.06 * x, 0.07, -0.58), (0.10 * x, 0.06, -0.72)], [0.018, 0.010], 5, cap=True, wear=0, grime=0.1, wet=0.4)
     return m
 
 
-def strider_leg(r0, r1, knob):
-    """From (0,0,0) to (0,-1,0) in y; x and z in metres. The game stretches y to the segment's length."""
-    m = solids.Mesh(); t = np.linspace(0, 1, 25); r = np.interp(t, [0, .06, .2, .55, .9, 1], [knob, knob * 0.9, r0, (r0 + r1) / 2 * 1.05, r1, r1 * 1.4]); T, A = np.meshgrid(t, np.linspace(0, 2 * math.pi, 17), indexing="ij"); R = r[:, None] * (1 + 0.05 * np.sin(A * 6))
-    sheet(m, RIB, np.stack([np.cos(A) * R, -T, np.sin(A) * R], -1), 0.15 + 0.35 * (np.sin(A * 6) < -0.6), 0.0, 0.5 + 0.3 * T, 0.6, both=False, outward=(0, -0.5, 0)); return m
+def snail_shell():
+    """Its lantern: a thin wound shell with the light inside, set on the origin of the foot."""
+    m = solids.Mesh(); a = np.linspace(0, 2 * math.pi * 2.6, 84); r = 0.235 * np.exp(-0.135 * a); tube_ = 0.80 * r + 0.004; side = 0.02 * a / 2
+    c = np.stack([side * 0, 0.42 + np.sin(a - 0.9) * r, 0.10 - np.cos(a - 0.9) * r], 1); T, A = np.meshgrid(np.arange(84), np.linspace(0, 2 * math.pi, 15), indexing="ij")
+    out = np.stack([a * 0, np.sin(a - 0.9), -np.cos(a - 0.9)], 1); rib = 0.5 + 0.5 * np.cos(a * 7); R = tube_[:, None] * (1 + 0.05 * rib[:, None]) * (1 - 0.0 * A)
+    P = c[:, None] + out[:, None] * (np.cos(A) * R)[..., None] + np.array([1.0, 0, 0]) * (np.sin(A) * R * 0.95 * np.sign(1))[..., None]
+    sheet(m, VEIL, P, 0.65 * (rib[:, None] > 0.86), 0.0, 0.3 + 0.4 * (T / 84), 1.9 - 0.5 * np.cos(A) ** 2, both=True); ball(m, (0, 0.42, 0.10), 0.16, seg=12, rows=9, move=0.0, lit=0.9)
+    return m
 
 
-def strider_foot():
-    m = solids.Mesh()
+def fish():
+    """A ribbon fish laid out straight: z is how far behind its nose, in body lengths. fish.gdshader bends it along its way."""
+    m = solids.Mesh(); t = np.linspace(0, 1, 34); q = np.linspace(-1, 1, 9); S, T = np.meshgrid(q, t, indexing="ij")
+    body = np.interp(T, [0, .03, .10, .3, .8, 1], [.015, .06, .085, .075, .03, .004]); fin = np.interp(T, [0, .08, .16, .5, .85, 1], [0, .0, .10, .13, .09, .16]) * (1 + 0.16 * np.sin(T * 70))
+    y = np.sign(S) * (np.minimum(np.abs(S) * 2, 1) * body + np.clip(np.abs(S) * 2 - 1, 0, 1) * fin); x = 0.022 * np.sqrt(np.clip(1 - (S * 2) ** 2, 0, 1)) * np.interp(T, [0, .05, .3, 1], [.3, 1.2, 1, .2])
+    for s in (-1, 1):
+        sheet(m, MAT + "fish", np.stack([x * s, y, T], -1), 0.5 * (np.abs(np.abs(S) - 0.5) < 0.05), np.clip(np.abs(S) * 2 - 1, 0, 1), T, 0.5 + 0.8 * (np.abs(S) > 0.9) + 0.5 * (np.abs(S) < 0.1), both=False, outward=(-s * 9, 0, 0.5))
+        T2, A2 = round_(7, 5); sheet(m, MAT + "fish", np.stack([0.022 * s + np.sin(T2) * np.cos(A2) * 0.007, 0.018 - np.cos(T2) * 0.013, 0.055 + np.sin(T2) * np.sin(A2) * 0.013], -1), 1.0, 1.0, 0.0, 0.0, both=False, outward=(0.022 * s, 0.018, 0.055))      # an eye
+    return m
+
+
+def pebble():
+    m = solids.Mesh(); m.rock("rock_prop", 0.07, seed=5, detail=2, rough=0.15, squash=(1.2, 0.7, 0.9)); return m
+
+
+ALL.update(snail=snail, snail_shell=snail_shell, fish=fish, pebble=pebble)
+
+
+# ---- For the two cuts one mends by hand
+def dish():
+    """A flower that holds light: opens along +Y."""
+    m = solids.Mesh(); flower(m, at=(0, -0.43, 0), height=0.6, spread=0.72, petals=8, rings=2, seed=51, droop=-0.35, stalk=False, lean=0.0); return m
+
+
+def stem():
+    m = solids.Mesh(); p = solids.smooth_path(np.array([(0.10, -0.1, 0), (-0.05, 0.4, 0.04), (0.04, 0.95, -0.03), (0, 1.42, 0)]), 0.1); m.tube(STALK, p, [0.17, 0.10, 0.075, 0.12], 10, cap=False, wear=0.15, grime=0.02, wet=0.5)
     for i in range(6):
-        a = i / 6 * 2 * math.pi + 0.3; m.tube(RIB, solids.smooth_path(np.array([(0, 0.8, 0), (math.cos(a) * 0.5, 0.45, math.sin(a) * 0.5), (math.cos(a) * 1.25, 0.05, math.sin(a) * 1.25)]), 0.15), [0.20, 0.15, 0.05], 8, cap=False, wear=0.2, grime=0, wet=0.5)
-    ball(m, (0, 0.85, 0), 0.34, RIB, 12, 8, move=0.0); return m
+        a = i * 1.047; m.tube(STALK, [(math.cos(a) * 0.08, 0.16, math.sin(a) * 0.08), (math.cos(a) * 0.32, 0.05, math.sin(a) * 0.32), (math.cos(a + .2) * 0.6, -0.05, math.sin(a + .2) * 0.6)], [0.07, 0.05, 0.015], 6, cap=False, wear=0.15, grime=0, wet=0.4)
+    ball(m, (0, 1.42, 0), 0.13, RIB, 12, 8, move=0.0); return m
 
 
-ALL.update(strider_back=strider_back, strider_thigh=lambda: strider_leg(0.34, 0.24, 0.55), strider_shin=lambda: strider_leg(0.26, 0.14, 0.40), strider_foot=strider_foot)
+def pad():
+    """A soft cushion to stand on, a metre and a bit across; pressed flat it sends its water on."""
+    m = solids.Mesh(); T, A = np.meshgrid(np.linspace(0, 1, 12), np.linspace(0, 2 * math.pi, 37), indexing="ij"); r = 1.15 * np.sin(T * math.pi / 2) * (1 + 0.035 * np.sin(A * 9) * T); y = 0.42 * np.cos(T * math.pi / 2) ** 0.7 * (1 + 0.10 * np.cos(A * 9) * T) - 0.04
+    sheet(m, FLESH, np.stack([np.cos(A) * r, y, np.sin(A) * r], -1), 0.3 * (np.cos(A * 9) < -0.8), 0.0, 0.5, 0.35 + 0.5 * T, both=False, outward=(0, -3, 0))
+    for i in range(9):
+        a = (i + 0.5) / 9 * 2 * math.pi; ball(m, (math.cos(a) * 1.16, 0.05, math.sin(a) * 1.16), 0.075, seg=8, rows=6, move=0.0)
+    return m
+
+
+def bladder():
+    """What the pads fill: a clear bulb on a stalk that hangs its lip over the cut (+X). The water in it is a mesh of its own."""
+    m = solids.Mesh(); m.tube(STALK, solids.smooth_path(np.array([(-0.2, -0.1, 0), (-0.1, 0.5, 0.05), (0, 1.0, 0)]), 0.1), [0.30, 0.16, 0.22], 12, cap=False, wear=0.15, grime=0.0, wet=0.5)
+    T, A = np.meshgrid(np.linspace(0, 1, 17), np.linspace(0, 2 * math.pi, 25), indexing="ij"); r = np.interp(T, [0, .08, .3, .6, .85, 1], [.10, .38, .66, .60, .26, .20]) * (1 + 0.03 * np.sin(A * 8)); c = np.stack([0.75 * np.clip(T - 0.72, 0, 1) ** 1.2 * 3.2, 1.0 + 1.75 * T - 0.9 * np.clip(T - 0.85, 0, 1) * 3, T * 0], -1)
+    sheet(m, VEIL, c + np.stack([np.cos(A) * r, T * 0, np.sin(A) * r], -1), 0.7 * (np.sin(A * 8) > 0.92), 0.03, 0.4, 0.35, both=True); return m
+
+
+def bulb():
+    """The water in the bladder, 1 m high from its own origin."""
+    m = solids.Mesh(); T, A = round_(20, 12); sheet(m, LAMP, np.stack([np.sin(T) * np.cos(A) * 0.55, 0.5 - np.cos(T) * 0.5, np.sin(T) * np.sin(A) * 0.55], -1), 0.0, 0.0, 0.5, 0.6, both=False, outward=(0, 0.5, 0)); return m
+
+
+def bead():
+    m = solids.Mesh(); ball(m, (0, 0.06, 0), 0.09, seg=10, rows=7, move=0.0, lit=0.35); return m
+
+
+ALL.update(dish=dish, stem=stem, pad=pad, bladder=bladder, bulb=bulb, bead=bead)

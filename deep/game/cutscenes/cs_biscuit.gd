@@ -8,16 +8,13 @@ const DEN := Vector2(-27.6, 8.9)
 const PATH := Vector2(-26.9, 11.2)
 
 var _biscuit: Biscuit
-var _snack: MeshInstance3D
+var _snack: Node3D
 var _arms: Node3D
-var _chewing := false
-var _rested: Transform3D
 
 func _direct() -> void:
 	pauses = {&"bis_01": 2.7, &"bis_02": 2.9, &"bis_03": 1.2, &"bis_04": 2.2, &"bis_05": 2.0, &"bis_06": 3.9, &"bis_07": 2.6}
 	tail = 3.6
 	_biscuit = Game.level.get(&"biscuit")
-	_rested = _biscuit._prize.transform
 	var den := _floor(DEN)
 	var tully := actor(TULLY, _floor(Vector2(-27.35, 10.2)), 32.0)
 	lamp(den + Vector3(-2.6, 2.4, 2.6), Color("ffd9a8"), 1.6, 6.5)
@@ -47,13 +44,12 @@ func _direct() -> void:
 		_chew(false)
 		_turn(121.0)
 		_reach(knee, aim, Vector3(0.0, 0.03, -0.12)))
-	_snack = _hard_tack()
 	# The frame again.
 	shot(on(&"bis_06", -2.3), from, at, {fov = 37.0})
 	act(on(&"bis_06", -2.3), func() -> void:
 		_arms.hide()
 		_turn(134.0)
-		_snack.reparent(self, false)
+		_biscuit.hold_wrench(2)
 		_biscuit.model.play(&"sit")
 		_chew(true))
 	act(on(&"bis_06", 0.1), func() -> void: _biscuit.model.play(&"happy"))
@@ -65,6 +61,7 @@ func _direct() -> void:
 		_chew(false)
 		_turn(121.0)
 		_biscuit.act(&"stroke", "happy")
+		_snack.hide()
 		_reach(lean, crown + Vector3(0, -0.06, 0), Vector3(0.11, 0.22, -0.08)))
 	var eyes: Vector3 = player_after.origin + Vector3.UP * 1.85
 	var ahead: Vector3 = -(player_after as Transform3D).basis.z
@@ -74,32 +71,8 @@ func _direct() -> void:
 		tully.hide()
 		_biscuit.go(_floor(PATH)))
 
-func _process(delta: float) -> void:
-	super(delta)
-	_carry()
-
-## The wrench, and the biscuit when it has one, in the mouth rather than in front of it.
-func _carry() -> void:
-	var bones: Array[Node] = _biscuit.model.find_children("*", "Skeleton3D", true, false)
-	var bone := (bones[0] as Skeleton3D).find_bone("mouth") if bones else -1
-	if bone < 0:
-		return
-	var skeleton: Skeleton3D = bones[0]
-	var mouth := (skeleton.global_transform * skeleton.get_bone_global_pose(bone)).orthonormalized()
-	var grip := Basis(mouth.basis.y, mouth.basis.z, mouth.basis.x)
-	if _chewing:
-		grip = grip * Basis(Vector3.RIGHT, sin(_time * 15.0) * 0.16) * Basis(Vector3.BACK, sin(_time * 7.5) * 0.12)
-	_biscuit._prize.global_transform = Transform3D(grip, mouth.origin)
-	if _biscuit._prize.get_child_count() > 5:	# the level gives it a second wrench; "both" is a wrench and a biscuit
-		(_biscuit._prize.get_child(5) as Node3D).hide()
-	if _snack.visible and not _arms_hold():
-		_snack.global_transform = Transform3D(grip * Basis(Vector3.RIGHT, 0.5), mouth.origin + mouth.basis.y * 0.03 + mouth.basis.z * 0.035)
-
-func _arms_hold() -> bool:
-	return is_instance_valid(_arms) and _arms.visible and _arms.get_meta(&"holds", false)
-
 func _chew(on_: bool) -> void:
-	_chewing = on_
+	_biscuit.chewing = on_
 	if on_:
 		Sfx.play(&"spanner_hit_metal", _biscuit.global_position, -16.0)
 
@@ -113,7 +86,6 @@ func _reach(eye: Vector3, look: Vector3, more: Vector3) -> void:
 	if first:
 		_arms = prop(ARMS, eye)
 	_arms.show()
-	_arms.set_meta(&"holds", first)
 	_arms.transform = Transform3D(Basis.IDENTITY, eye).looking_at(look).translated_local(more)
 	var player: AnimationPlayer = _arms.find_children("*", "AnimationPlayer", true, false)[0]
 	player.play(&"use", 0.0)
@@ -132,28 +104,12 @@ func _reach(eye: Vector3, look: Vector3, more: Vector3) -> void:
 			t.tween_property(_arms, "position", there + _arms.basis.y * 0.035 - _arms.basis.x * 0.02, 0.5)
 			t.tween_property(_arms, "position", there, 0.6)
 	if first:
-		_snack.show()
-		_snack.reparent(_arms, false)
+		_snack = Biscuit.hard_tack()
+		_arms.add_child(_snack)
 		_snack.transform = Transform3D(Basis(Vector3.BACK, 0.25) * Basis(Vector3.RIGHT, 0.55), Vector3(0.0, -0.118, -0.60))
 
-func _hard_tack() -> MeshInstance3D:
-	var m := MeshInstance3D.new()
-	var disc := CylinderMesh.new()
-	disc.top_radius = 0.042
-	disc.bottom_radius = 0.04
-	disc.height = 0.012
-	m.mesh = disc
-	var baked := StandardMaterial3D.new()
-	baked.albedo_color = Color("c98f4e")
-	baked.roughness = 0.9
-	m.material_override = baked
-	m.hide()
-	add_child(m)
-	return m
-
 func _settle() -> void:
-	_chewing = false
-	_biscuit._prize.transform = _rested
+	_biscuit.chewing = false
 	var spot := _floor(PATH)
 	if _biscuit.global_position.distance_to(spot) > 1.2:
 		_biscuit.global_position = spot + Vector3.UP * 0.05

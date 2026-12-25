@@ -13,19 +13,14 @@ func _build() -> void:
 	if real:
 		add_child(real)
 	else:
-		var steel := Build.paint("4a5055", 0.75, 0.5)
-		Build.part(self, Build.block(Vector3(1.6, 0.08, 0.7), 0.02), Build.paint("5b3a20", 0.0, 0.7), Vector3(0, 0.9, 0))
-		for x: float in [-0.7, 0.7]:
-			for z: float in [-0.27, 0.27]:
-				Build.part(self, Build.block(Vector3(0.07, 0.88, 0.07), 0.01), steel, Vector3(x, 0.44, z))
-		Build.part(self, Build.block(Vector3(1.6, 0.7, 0.05), 0.01), steel, Vector3(0, 1.4, -0.33))
-		for i in 5:
-			Build.part(self, Build.block(Vector3(0.03, 0.18 + i * 0.03, 0.02), 0.005), Build.paint("8f9599", 1.0, 0.3), Vector3(-0.5 + i * 0.18, 1.42, -0.29))
-		Build.part(self, Build.block(Vector3(0.22, 0.14, 0.16), 0.02), Build.paint("a03224", 0.3, 0.5), Vector3(0.5, 1.0, 0.05))
+		var bench := MeshInstance3D.new()
+		bench.mesh = load("res://world/kit/workbench.res")
+		bench.rotation.y = PI          # the kit's bench faces -Z, an Interactable faces +Z
+		add_child(bench)
 		var body := StaticBody3D.new()
 		var shape := CollisionShape3D.new()
 		var box := BoxShape3D.new()
-		box.size = Vector3(1.6, 0.95, 0.7)
+		box.size = Vector3(2.4, 0.95, 0.95)
 		shape.shape = box
 		shape.position.y = 0.47
 		body.add_child(shape)
