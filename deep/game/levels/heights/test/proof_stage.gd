@@ -288,6 +288,8 @@ func _plan(level: Level, lo: Vector3, hi: Vector3) -> void:
 		z += 0.25
 
 const HELD3 := [
+	["in through the turnstile, no cutscene", Vector3(63, 0.1, 0), [[Vector3(55, 0, 0), "f", 5.0]]],
+	["out through the turnstile", Vector3(55, 0.1, 0), [[Vector3(63, 0, 0), "f", 5.0]]],
 	["in the lake, from the odd stop", Vector3(-20.47, -1.58, 25.6), [[Vector3(-21, -1.5, 29.4), "f"]]],
 	["after the parade, from where the bot stuck, straight on", Vector3(14.49, 0, -5.11), [[Vector3(9, 0, -5.2), "f", 4.0]]],
 	["after the parade, from where the bot stuck, round the crate", Vector3(14.49, 0, -5.11), [[Vector3(14.4, 0, -3.2), "f"], [Vector3(8, 0, -4), "f"], [Vector3(6, 3.4, -16), "f"], [Vector3(4, 3.4, -24), "f"]]],
@@ -296,14 +298,19 @@ const HELD3 := [
 	["along the promenade there, at z -2", Vector3(17, 0, -2), [[Vector3(8, 0, -2), "f", 4.0]]],
 	["ladder inside the helter-skelter, and on to the top deck", Vector3(50.6, 0.1, 14.0), [[Vector3(47.9, 8.5, 14.0), "f", 8.0], [Vector3(47.9, 7.25, 14.0), "w"], [Vector3(48.4, 7.25, 13.1), "f", 4.0], [Vector3(49.3, 7.25, 12.8), "f", 4.0], [Vector3(50.8, 7.25, 14.3), "f", 4.0]]],
 	["tunnel, north channel to the east gate", Vector3(-42.7, -1.54, 31.0), [[Vector3(-33, -1.5, 29.4), "f"], [Vector3(-27, -1.5, 29.4), "f"], [Vector3(-21, -1.5, 29.4), "fp"]]],
-	["tunnel, from the channel to the ledge and its flare", Vector3(-32.84, -1.5, 29.44), [[Vector3(-30, -1.4, 29.2), "f"], [Vector3(-30, -0.2, 26.2), "f"], [Vector3(-48.6, -0.2, 26.4), "f"], [Vector3(-48.6, -0.2, 42.6), "f"], [Vector3(-45.6, -0.2, 42.8), "f"]]],
+	["tunnel, along the staff ledge past the props, wall side", Vector3(-33, -0.1, 26.0), [[Vector3(-36.5, -0.2, 25.8), "f"], [Vector3(-42, -0.2, 25.8), "fp"]]],
+	["tunnel, along the staff ledge past the props, jumping", Vector3(-33, -0.1, 26.0), [[Vector3(-42, -0.2, 26.2), "fj"]]],
+	["tunnel, along the staff ledge the other way", Vector3(-43.8, -0.1, 26.2), [[Vector3(-31, -0.2, 26.2), "f"]]],
+	["tunnel, from the channel to the ledge and its flare", Vector3(-32.84, -1.5, 29.44), [[Vector3(-30, -1.4, 29.2), "f"], [Vector3(-30, -0.2, 26.0), "f"], [Vector3(-48.6, -0.2, 26.0), "fp"], [Vector3(-48.6, -0.2, 42.6), "f"], [Vector3(-45.6, -0.2, 42.8), "f"]]],
 	["from under the pier out by the sand, west side", Vector3(10, -1.5, 36), [[Vector3(4, -1.5, 33), "f"], [Vector3(1, -1.2, 24), "f"], [Vector3(-6, 0, 9.5), "f"], [Vector3(-6, 0, 3), "f"]]],
 	["off the big wheel's deck", Vector3(-39.2, 0.8, 1.6), [[Vector3(-34, 0, 3), "f"]]],
 	["on to the big wheel's deck", Vector3(-34, 0, 3), [[Vector3(-39.4, 0.6, 0.6), "f"]]],
 ]
 
 func _held3(level: Level) -> void:
+	Game.set_flag(&"heights_seen_sea")
 	_plan(level, Vector3(10, 0.5, -7), Vector3(18, 0.5, -2))
+	_plan(level, Vector3(-49, 0.4, 25), Vector3(-29, 0.4, 27.5))
 	await _runs(level, HELD3)
 
 func _held2(level: Level) -> void:

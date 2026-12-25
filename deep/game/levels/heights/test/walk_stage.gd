@@ -33,6 +33,19 @@ var _last := 100.0
 var honest := false
 var failed := false
 
+var _last_at := Vector3.INF
+var _moved := 0
+
+## Tells of anything that moves the player further in a frame than legs, a fall, a step up or a boat could: the level's own put-back rule, too.
+func _physics_process(_delta: float) -> void:
+	if not honest or not is_instance_valid(Game.level) or not is_instance_valid(Game.level.player):
+		return
+	var at := player_at()
+	if _last_at != Vector3.INF and at.distance_to(_last_at) > 0.7:
+		_moved += 1
+		print("WALK   MOVED %.2f m in one frame, from %s to %s" % [at.distance_to(_last_at), _last_at.snapped(Vector3.ONE * 0.01), at.snapped(Vector3.ONE * 0.01)])
+	_last_at = at
+
 func play(args: PackedStringArray) -> void:
 	var opt := {from = "0", to = "99", skill = "competent", seed = "1", level = "1"}
 	for a in args:
@@ -92,6 +105,8 @@ func play(args: PackedStringArray) -> void:
 		if deaths or failed:
 			print("WALK stopped at step %d, %s" % [i, "dead" if deaths else "honestly stuck"])
 			return
+	if honest:
+		print("WALK   moved by something else %d times" % _moved)
 	print("WALK end %.0fs, hurt %d, deaths %d, finished %s" % [clock, hurt, deaths, level.finished])
 
 func _note_health(v: float) -> void:
