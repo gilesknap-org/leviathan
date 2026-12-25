@@ -76,6 +76,7 @@ def hut(L, x, z, radius, door, height=2.3, seed=1, roof=False):
             m.tube("bone", [p, (p + q) / 2 + (0, 0.28, 0), q], [0.09, 0.075, 0.05], 7)
         prof = [(radius + 0.55, height - 0.16), (radius + 0.5, height + 0.06), (radius * 0.55, height + 0.95), (0.42, height + 1.38), (0.34, height + 1.30)]
         m.lathe("mat_fabric", prof, (x, y, z), None, 22, grime=0.8)
+        m.lathe("mat_fabric", [(max(r - 0.05, 0.30), h - 0.09) for r, h in prof[::-1]], (x, y, z), None, 22, grime=0.9)    # and from inside
         L.mesh(m, solid=True, name=f"HutRoof{seed}", far=200)
     # Lintel, on its own two stones
     c, s = -math.sin(a0) * radius, -math.cos(a0) * radius

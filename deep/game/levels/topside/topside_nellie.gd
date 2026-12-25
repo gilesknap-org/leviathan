@@ -3,6 +3,9 @@ class_name TopsideNellie extends Node3D
 # Heave when she (the big one) breathes out: that is when the water comes up. Origin at the Nellie's waterline amidships.
 
 const HEAVES := 3
+## What Marlow and Tully have to say over the wreck, before anybody hauls: how near, and the lines.
+const NEAR := 15.0
+const WRECK: Array[StringName] = [&"dt_wreck_1", &"dt_wreck_2", &"dt_wreck_3", &"dt_wreck_4"]
 
 ## Where she ends up, relative to where she lies.
 @export var afloat := Vector3(17.0, 0.0, 6.0)
@@ -59,6 +62,33 @@ func _ready() -> void:
 func lead_to(post: Node3D) -> void:
 	_bollard = post
 	_winch.global_position = post.global_position + Vector3.UP * 0.9
+	if not Coop.guest and not Game.flag("said_" + WRECK[-1]):
+		_look_back()
+
+## Once, when somebody first stands by the wreck, and only into silence. A guest hears it through the host.
+func _look_back() -> void:
+	var watch := Timer.new()
+	watch.wait_time = 0.4
+	watch.autostart = true
+	add_child(watch)
+	await watch.timeout
+	while done == 0 and not _busy and not (_by_the_wreck() and _quiet()):
+		await watch.timeout
+	if done > 0 or _busy:
+		watch.queue_free()
+		return
+	for id in WRECK:
+		while not _quiet():
+			await watch.timeout
+		Game.set_flag("said_" + id)
+		await Story.say_line(Story.line("direct", id).merged({id = id}))
+	watch.queue_free()
+
+func _by_the_wreck() -> bool:
+	return Coop.players().any(func(p: Player) -> bool: return p.alive and minf(p.global_position.distance_to(_hull.global_position), p.global_position.distance_to(_winch.global_position)) < NEAR)
+
+func _quiet() -> bool:
+	return not Story.in_cutscene and not Story.playing_recording() and Story.voice_at() < 0.0 and not Game.in_combat() and Game.calm_for() >= Story.AFTER_COMBAT
 
 func save_key() -> String:
 	return Persistent.key(self)

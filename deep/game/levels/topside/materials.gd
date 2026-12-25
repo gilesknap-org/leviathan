@@ -5,9 +5,9 @@ const HERE := "res://levels/topside/materials/"
 
 func _init() -> void:
 	DirAccess.make_dir_absolute(HERE)
-	_save("scan_coast", "scan_coastal_cliff_02", {tint = "f0c896", colour = 0.75, brightness = 1.25})
-	_save("scan_layers", "scan_namaqualand_cliff_01", {tint = "ecc292", colour = 0.55, brightness = 1.2})
-	_save("scan_blocks", "scan_namaqualand_cliff_02", {tint = "ecc292", colour = 0.55, brightness = 1.2})
+	_save("scan_coast", "scan_coastal_cliff_02", {tint = "dcd0b8", colour = 0.8, brightness = 1.9})
+	_save("scan_layers", "scan_namaqualand_cliff_01", {tint = "dcd0b8", colour = 0.45, brightness = 1.35})
+	_save("scan_block", "scan_boulder_e", {tint = "d8d0c0", colour = 0.35, brightness = 1.25})
 	quit()
 
 func _save(id: String, scan: String, over: Dictionary) -> void:

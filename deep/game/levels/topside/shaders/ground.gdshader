@@ -48,13 +48,13 @@ void fragment() {
 	if (cover < 0.985) {
 		col = stone_face(pl, n, macro, mid, dist, 1.25, wn, rh) * brightness;
 		float plate = texture(noise, vec2(run * 0.23 + (mid.x - 0.5) * 0.35, wpos.y * 0.055 + macro.y * 0.5)).x;
-		col *= mix(1.0, mix(0.55, 1.08, smoothstep(0.38, 0.56, plate + (rh.y - 0.5) * 0.15)), steep * 0.7);
+		col *= mix(1.0, mix(0.55, 1.08, smoothstep(0.38, 0.56, plate + (rh.y - 0.5) * 0.15)), smoothstep(0.60, 0.30, abs(n.y)) * 0.7);
 	}
 	// Lichen, orange and grey-green, where the salt wind reaches
 	float lichen = smoothstep(0.60, 0.72, mid.y * 0.5 + fine.x * 0.35 + rh.y * 0.25) * smoothstep(1.5, 8.0, wpos.y);
 	col = mix(col, mix(vec3(0.46, 0.42, 0.24), vec3(0.60, 0.33, 0.08), smoothstep(0.55, 0.7, macro.z)), lichen * 0.36);
 	// Bird-white under the ledges of the cliffs
-	float white = smoothstep(0.50, 0.66, texture(noise, vec2(run * 0.19 + mid.x * 0.4, wpos.y * 0.05 + mid.y * 0.3)).z * 0.75 + fine.x * 0.25) * smoothstep(0.56, 0.66, texture(noise, wpos.xz * 0.011 + wpos.y * 0.02).w) * steep * smoothstep(5.0, 9.0, wpos.y);
+	float white = smoothstep(0.50, 0.66, texture(noise, vec2(run * 0.19 + mid.x * 0.4, wpos.y * 0.05 + mid.y * 0.3)).z * 0.75 + fine.x * 0.25) * smoothstep(0.56, 0.66, texture(noise, wpos.xz * 0.011 + wpos.y * 0.02).w) * smoothstep(0.55, 0.30, abs(n.y)) * smoothstep(5.0, 9.0, wpos.y);
 	col = mix(col, vec3(0.56, 0.54, 0.49), white * 0.26 * smoothstep(0.25, 0.7, rh.y));
 	float rough = mix(0.72, 0.98, rh.x);
 	col *= mix(0.40, 1.0, smoothstep(0.1, 0.9, open)) * (1.0 + 0.45 * edge * smoothstep(0.35, 0.65, rh.y));
@@ -96,16 +96,27 @@ void fragment() {
 		col = mix(col, s, sand); wn = normalize(mix(wn, sn, sand)); rough = mix(rough, 0.9, sand);
 	}
 
+	// and lies against the foot of the cliffs, as high as the wind has thrown it
+	if (n.y < 0.75) {
+		vec2 front = wpos.xz + normalize(n.xz + vec2(1e-4)) * 1.6;
+		float pile = textureLod(ground_m, ground_uv(front), 0.0).b * smoothstep(1.25, 0.35, wpos.y - ground_height(front) + (mid.x - 0.5) * 1.6 + (rh.y - 0.5) * 0.7) * smoothstep(-0.2, 0.25, n.y);
+		col = mix(col, sand_a * mix(0.75, 1.05, fine.x), pile * 0.9); rough = mix(rough, 0.95, pile);
+		sand = max(sand, pile);
+	}
+
 	// Until last night the sea stood at 0. Below that everything is still wet, weedy and new to the light.
 	float line = wpos.y + (mid.x - 0.5) * 1.3 + (fine.x - 0.5) * 0.35;
 	float drowned = smoothstep(0.25, -0.25, line);
 	if (drowned > 0.0) {
-		float hang = smoothstep(0.36, 0.56, texture(noise, vec2(run * 0.55, wpos.y * 0.12)).x * 0.7 + mid.y * 0.4);
-		vec3 w = mix(weed, vec3(0.20, 0.27, 0.07), smoothstep(0.45, 0.65, mid.z)) * (0.6 + 0.8 * fine.y);
+		// Laid on from three sides, in the cracks first; it hangs in strings only from a sheer wall
+		vec4 tuft = sample_noise(noise, pl, 0.42);
+		float strings = texture(noise, vec2(run * 0.55, wpos.y * 0.22)).x;
+		float hang = smoothstep(0.42, 0.56, mix(tuft.x, strings, smoothstep(0.45, 0.20, abs(n.y)) * 0.7) * 0.6 + mid.y * 0.35 + (0.5 - rh.y) * 0.55);
+		vec3 w = mix(weed, vec3(0.17, 0.22, 0.06), smoothstep(0.45, 0.65, mid.z)) * (0.6 + 0.8 * fine.y) * mix(0.55, 1.45, rh.y);
 		float bare = 1.0 - sand;
-		col = mix(col, mix(col * 0.55, w, hang), drowned * bare);
+		col = mix(col, mix(col * 0.62, w, hang * 0.85), drowned * bare);
 		// A salt-white crust of barnacles marks the old line itself
-		float crust = exp(-pow((line + 0.05) / 0.30, 2.0)) * smoothstep(0.42, 0.62, fine.w * 0.6 + mid.x * 0.5) * bare;
+		float crust = exp(-pow((line + 0.05) / 0.30, 2.0)) * smoothstep(0.50, 0.62, fine.w * 0.4 + mid.x * 0.4 + rh.y * 0.35) * mix(1.0, 0.35, smoothstep(0.55, 0.9, n.y)) * bare;
 		col = mix(col, vec3(0.66, 0.62, 0.53), crust * 0.62);
 		rough = mix(rough, mix(0.42, 0.28, hang), drowned * bare);
 	}
