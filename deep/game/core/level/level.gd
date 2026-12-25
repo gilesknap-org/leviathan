@@ -14,6 +14,8 @@ signal ended
 @export var first_objective := ""
 @export var intro_cutscene := &""
 @export var outro_cutscene := &""
+## A Summary, shown when the level is over.
+var summary_screen := "res://ui/summary.gd"
 ## Used only when the level is run on its own or reached with nothing: see Loadout.
 @export var test_loadout := {weapons = ["spanner", "rivet_gun"], reserve = {rivets = 36}, loaded = {rivet_gun = 12}, injectors = 1, flares = 2}
 

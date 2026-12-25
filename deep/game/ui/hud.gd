@@ -122,7 +122,7 @@ func show_death(hit: Hit) -> void:
 		get_tree().paused = false
 
 func show_summary(of: Level) -> void:
-	open_screen("res://ui/summary.gd", {level = of})
+	open_screen(of.summary_screen, {level = of})
 
 func _on_log(_id: StringName, title: String, text: String) -> void:
 	var recorded := Story.line("recordings", _id)
