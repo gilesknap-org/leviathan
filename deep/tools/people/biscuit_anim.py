@@ -327,7 +327,7 @@ def make(M, eye, life, only=None):
         Q['curl'][:, 0] += -.012 * b
         Q['pel'][:, 2] += .004 * b
         Q['pr'][:, 2] += .8 * S(t * 9)
-    clip('curled', 2.0, True, fn=f, floor=True, info=dict(glow=.1, radius=.15))
+    clip('curled', 2.0, True, fn=f, floor=True, info=dict(glow=.1, radius=.124))
     K = {k: [(0, at(k, 1)), (.35, at(k, .97)), (.75, at(k, .82)), (1.15, at(k, .80)), (1.6, at(k, 0)), (2.0, B(k))] for k in BALL}
     K['lid'] = [(0, (1, 1)), (.70, (1, 1)), (.85, (.35, .35)), (1.0, (.6, .6)), (1.2, (0, 0)), (2.0, (0, 0))]
     K['nk'] = [(0, Z3), (.6, Z3), (.9, (24, 0, 0)), (1.15, (24, 10, 0)), (1.6, (6, -8, 0)), (2.0, Z3)]
@@ -387,7 +387,7 @@ def make(M, eye, life, only=None):
          hl=[(0, HN * MX), (.10, HN * MX), (.20, HN * MX + [-.03, 0, .05]), (.28, HN * MX + [-.05, 0, 0]), (1.55, HN * MX + [-.05, 0, 0]), (1.66, HN * MX + [-.02, 0, .05]), (1.76, HN * MX), (1.9, HN * MX)])
 
     body.finish()
-    return dict(height=.62, height_shoulder=.32, radius=.16, length=.72, radius_curled=.15, head_bone='head', mouth_bone='mouth', weak_bones=[], scale_from_author=life,
+    return dict(height=.41, height_frills=.483, height_shoulder=.265, radius=.13, length=.595, radius_curled=.124, head_bone='head', mouth_bone='mouth', weak_bones=[], scale_from_author=life,
                 meshes=dict(body='body', frills='frills'), glow_mesh='frills', glow_material='biscuit_2', flow_uv2=True,
                 notes='glow is a suggested emission multiplier for glow_material (1 = as exported); frills and eyes share it. Held things hang from the bone mouth, jaw_hold degrees open.',
                 **body.clips)
