@@ -85,6 +85,9 @@ func play(args: PackedStringArray) -> void:
 	# On foot, crawling, and the ways that only the player can take
 	bot._query.navigation_layers = 7
 	add_child(bot)
+	# Only the way itself, with nobody on it
+	if opt.has("alone"):
+		level._nobody_left()
 	var names: Array = STEPS.map(func(s: Array) -> String: return s[0])
 	var first := names.find(opt.from)
 	var last := names.find(opt.to)
