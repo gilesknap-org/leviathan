@@ -28,6 +28,7 @@ const PARTS := {
 		["go", Vector3(25.1, 33.4, 15.6), 6], ["go", Vector3(23, 33.4, 16.6), 6], ["solve", "cards", 60.0], ["go", Vector3(23, 33.4, 21.4), 6], ["pos"], ["names"], ["nav", Vector3(29.0, 33.4, 32.2), 20], ["scene", 60.0], ["wait", 1.0], ["story"]],
 	lockroom = [["at", Vector3(1.8, 18.2, -50.6), 0], ["go", Vector3(1.8, 17.9, -53.6), 5], ["pos"], ["go", Vector3(1.8, 17.9, -56.6), 5], ["pos"], ["go", Vector3(1.8, 17.9, -62.6), 6], ["go", Vector3(-3.6, 17.9, -62.7), 6], ["pos"], ["go", Vector3(1.8, 17.9, -62.4), 6], ["solve", "locks", 200.0],
 		["go", Vector3(1.8, 17.9, -56.0), 6], ["go", Vector3(1.8, 17.9, -50.8), 6], ["pos"], ["story"]],
+	saves = [["tide", "high"], ["saves"]],
 	copies = [["at", Vector3(25.0, 33.5, 25.3), 0], ["wait", 1.0], ["use", "CopyHere"], ["wait", 6.0], ["use", "CopyHello"], ["nav", Vector3(24.8, 33.4, 25.0), 2]],
 	eyescene = [["flag", "l3_wall_open"], ["at", Vector3(4, 23.6, 90), 180], ["wait", 1.0], ["reveal"], ["scene", 90.0], ["wait", 2.0], ["look", "Eye"], ["film", 19.0], ["wait", 2.0], ["finished"]],
 	eye = [["flag", "l3_wall_open"], ["at", Vector3(9, 23.6, 80), 180], ["nav", Vector3(4, 23.2, 91), 10], ["stand", 110.0], ["scene", 90.0], ["wait", 9.0], ["finished"]],
@@ -120,6 +121,22 @@ func _step(step: Array) -> bool:
 			print("WALK   %s solved %s in %.0f s, objective '%s'" % [step[1], puzzle.is_solved, time, Game.objective])
 			await _wait(3.0)
 			return puzzle.is_solved
+		"saves":
+			# Where each save puts you down: on dry ground, with open floor ahead
+			var swim: CisternSwim = level.find_children("*", "CisternSwim", true, false)[0]
+			for c: Checkpoint in level.find_children("*", "Checkpoint", true, false):
+				var there := c.spawn_transform()
+				player.global_transform = Transform3D(Basis.IDENTITY, there.origin)
+				player.velocity = Vector3.ZERO
+				player.view.set_facing(there.basis.get_euler().y, 0.0)
+				player.reset_physics_interpolation()
+				await _wait(0.8)
+				var fell := there.origin.y - player.global_position.y
+				_press(&"move_forward", true)
+				for i in 60:
+					await _tick()
+				_still()
+				print("WALK   save %-12s fell %.2f, ground %s, afloat %s, one second ahead %.1f m" % [c.name, fell, player.motor.on_ground, swim.afloat, player.global_position.distance_to(there.origin)])
 		"names":
 			for title: String in ["Wall", "Vance", "Fork", "HandLight", "PlayerStart", "Scatter_kelp*", "WallRim*"]:
 				var first := level.find_child(title, true, false)
