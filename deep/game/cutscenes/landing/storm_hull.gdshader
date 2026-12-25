@@ -9,6 +9,7 @@ uniform sampler2D orm_map : filter_linear_mipmap_anisotropic;
 uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
 uniform sampler2D foam_map : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float slosh = 0.0;                  // how much sea is running off her just now, 0 to 1
+uniform float seen = 0.0;                   // 1: from another boat, which sees her plates and her paint
 varying vec3 boat;
 varying vec3 out_of;
 void vertex() {
@@ -28,6 +29,12 @@ void fragment() {
 	float seam = girth / 0.92, k = fract(seam) - 0.5;
 	float w = fwidth(seam) + 0.012;
 	float weld = smoothstep(w * 1.6, w * 0.4, abs(k)) * inside;
+	// Her outside is plated as well, in three strakes, and somebody has had to weld it more than once
+	float outer = seen * (1.0 - inside) * smoothstep(0.75, 0.35, abs(out_of.y));
+	float row = boat.y * 1.45 + 0.05 * boat.z, joint = abs(fract(row) - 0.5) / (fwidth(row) + 0.02);
+	float butt = girth / 1.9 + 0.5 * floor(row - 0.5), upright = abs(fract(butt) - 0.5) / (fwidth(butt) + 0.010);
+	float seams = max(smoothstep(1.0, 0.3, joint), smoothstep(1.0, 0.3, upright)) * outer;
+	float sheet = fract(sin(floor(butt + 0.5) * 41.3 + floor(row - 0.5) * 17.7) * 437.5);
 	float strake = smoothstep(0.022, 0.008, abs(boat.y - 2.16 - 0.022 * (-boat.z - 4.0))) * inside;
 	float plate = fract(sin(floor(seam + 0.5) * 78.2 + sign(boat.x) * 3.1) * 437.5);
 	// Water: how it lies and which way it leans
@@ -56,6 +63,11 @@ void fragment() {
 	col += above * open * (0.30 + 0.55 * smoothstep(0.35, 0.65, texture(noise, boat.xz * 0.8 + clock * 0.02).x));
 	col += LANTERN * in_beam((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz) * sheen * 0.10 * inside;
 	col += above * vec3(0.75, 0.82, 0.84) * white * 0.6;
+	// Rust weeps from the seams, and the wet takes the light of the low sky at a slant
+	float weep = outer * smoothstep(0.52, 0.80, texture(noise, vec2(girth * 1.7, boat.y * 0.22 + 0.3)).x * 0.75 + 0.35 * smoothstep(0.55, 0.0, fract(0.5 - row)));
+	paint = mix(paint, vec3(0.16, 0.060, 0.022), weep * 0.55) * mix(1.0, (0.90 + 0.2 * sheet) * (1.0 - 0.28 * seams), outer);
+	col += outer * (sky_glow(r) * f * 1.6 + above * (film * 0.10 + 0.05 * pow(1.0 - max(dot(wn, wv), 0.0), 3.0)));
+	paint *= mix(1.0, 3.3, outer);
 	ALBEDO = mix(paint * vec3(0.135, 0.155, 0.165) * mix(1.0, 0.80 + 0.35 * plate, inside) * (1.0 - 0.45 * weld), vec3(0.20, 0.23, 0.24), white);
 	ROUGHNESS = mix(mix(0.45, mix(0.34, 0.20, inside), film), 0.7, white);
 	METALLIC = orm.b * 0.5; SPECULAR = 0.5; AO = orm.r;
