@@ -2,7 +2,7 @@
 
 A first-person game for one player. Expect dark places, sudden noises and some gore.
 Headphones help. You’ll often hear trouble before you see it.
-The first visit to each place can take up to a minute to load. Later visits are quicker.
+The first visit to each place can take a minute or two. Later visits are much quicker.
 
 ## Controls
 
