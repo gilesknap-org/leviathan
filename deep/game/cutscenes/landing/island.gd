@@ -55,6 +55,8 @@ func build(scene: Node3D, beats: Dictionary) -> void:
 		if was.emission_texture:
 			m.set_shader_parameter(&"emit_map", was.emission_texture)
 			_paint.append(m)
+		if part.name == &"station":
+			m.set_shader_parameter(&"house", 1.0)
 		if part.name == &"jetty":
 			_jetty = m
 		part.material_override = m
@@ -340,7 +342,7 @@ func at(on_the_clock: float, eye: Vector3) -> void:
 			glow.append([transform * (l[0] as Node3D).position, 150.0, l[5] * up * l[2] * (0.25 + 5.0 * looks if l[3] < 0.0 else 1.0)])
 	if _sea:
 		_sea.reflect(glow)
-	var window := smoothstep(_island, _island + 0.2, t) * 0.7 + smoothstep(_approach, _approach + 3.0, t) * 0.2 
+	var window := smoothstep(_island, _island + 0.04, t) * 0.7 * (1.0 + 0.5 * exp(-maxf(t - _island, 0.0) / 0.6)) + smoothstep(_approach, _approach + 3.0, t) * 0.2 
 	for m in _paint:
 		m.set_shader_parameter(&"windows", window)
 	# Far off, wet planks and posts have to stand out from the rock behind them

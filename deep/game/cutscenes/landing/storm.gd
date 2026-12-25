@@ -62,7 +62,7 @@ func build(scene: Node3D, boat: Node3D, beats: Dictionary) -> void:
 	var cable: float = beats.get(&"cable", 56.5 + _late) - _late
 	# One of them shows the island, and there is no other near it
 	_strokes = [[0.9, 0.34, -34.0, 0.16, 0.7, 2.6, -8.0], [8.9, 0.20, 62.0, 0.12, 0.6, 4.2, -14.0], [15.4, 0.30, -58.0, 0.15, 0.7, 3.4, -11.0],
-		[island, 1.0, 14.0, 0.36, 3.0, 1.9, -3.0], [47.2, 0.22, -70.0, 0.15, 0.7, 3.0, -10.0],
+		[island, 1.0, 11.0, 0.13, 0.9, 1.9, -3.0], [47.2, 0.22, -70.0, 0.15, 0.7, 3.0, -10.0],
 		[cable + 0.55, 0.62, 40.0, 0.30, 0.8, 0.7, 0.0], [cable + 2.1, 0.45, -30.0, 0.25, 0.7, 0.6, 0.0]]
 	_seas = [[-4.3, 0.95, 0.0], [FIRST_SEA, 1.0, 0.7], [1.15, 0.9, -0.3], [13.6, 0.55, 0.5], [24.1, 0.9, 0.4], [26.3, 0.5, 0.2], [31.0, 0.5, 0.4], [cable + 1.3, 0.8, 0.7]]
 	_make_air()
@@ -355,12 +355,20 @@ func indoors(on: bool) -> void:
 	if not on:
 		_moon_back()
 
-## The light that goes across the island's face with the stroke that shows it, and dies away in the cloud.
+## The light that goes across the island's face with the stroke that shows it, and a breath longer than the cloud is alight.
 func rake(t: float) -> float:
 	var age := t - _late - _island
 	if age < 0.0:
 		return 0.0
-	return minf(age / 0.06, 1.0) * lerpf(1.0, 0.34, smoothstep(0.5, 1.6, age)) * (1.0 - smoothstep(1.6, 3.4, age))
+	return maxf(_great(age), 0.16 * minf(age / 0.05, 1.0) * (1.0 - smoothstep(0.9, 2.5, age)))
+
+## The one great stroke: it hits hard, dips, hits again more weakly, and goes out.
+static func _great(age: float) -> float:
+	if age < 0.0 or age > 3.0:
+		return 0.0
+	var first := minf(age / 0.035, 1.0) * (1.0 if age < 0.15 else exp(-(age - 0.15) / 0.055))
+	var second := 0.58 * smoothstep(0.30, 0.36, age) * (1.0 if age < 0.50 else exp(-(age - 0.50) / 0.42))
+	return maxf(maxf(first, second), 0.20 * exp(-age / 0.5))
 
 ## How bright the lightning is at a moment, 0 to 1.
 func flash(t: float) -> float:
@@ -369,8 +377,11 @@ func flash(t: float) -> float:
 func _flash(t: float) -> float:
 	var sum := 0.0
 	for s in _strokes:
-		sum = maxf(sum, _stroke(s, t))
+		sum = maxf(sum, _bright(s, t))
 	return minf(sum, 1.0)
+
+func _bright(s: Array, t: float) -> float:
+	return _great(t - _island) if s[0] == _island else _stroke(s, t)
 
 static func _stroke(s: Array, t: float) -> float:
 	var age := t - float(s[0])
@@ -400,7 +411,7 @@ func at(on_the_clock: float, boat: Transform3D) -> void:
 	var from := Vector3(0, 0.3, -1)
 	var best := -1.0
 	for s in _strokes:
-		var now := _stroke(s, t)
+		var now := _bright(s, t)
 		if now > best:
 			best = now
 			from = Vector3(sin(deg_to_rad(s[2])), s[3], -cos(deg_to_rad(s[2]))).normalized()

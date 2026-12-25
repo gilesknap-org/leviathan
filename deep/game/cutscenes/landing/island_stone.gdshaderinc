@@ -10,6 +10,7 @@ uniform sampler2D rock_nrh : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
 uniform float windows = 0.0;
 uniform float pale = 0.0;
+uniform float house = 0.0;                  // 1: the station, which lies in the hill's shade so that its windows are what is bright there
 uniform float known = 1.0;
 varying vec3 world;
 varying vec3 up_normal;
@@ -53,7 +54,10 @@ void fragment() {
 	vec3 col = base * (above * 0.9 + BOLT * flash * (lit * 0.55 + 0.010)) + BOLT * flash * (shine * mix(0.12, 0.55, broken) + edge * broken * 0.30);
 	// Light raked across the face of it: ledges, gullies and the deck of the jetty stand out of the dark
 	float across = max(dot(n, normalize(rake_dir)), 0.0);
-	col += (mix(vec3(dot(base, vec3(0.33))), base, 0.35) + 0.015) * BOLT * rake * (pow(across, 2.4) * 3.4 + across * 0.07) * (far_mass ? 0.95 : 1.2) + pale * vec3(0.03) * BOLT * rake;
+	// The light stands beyond the right shoulder: what lies behind the island's own back has none of it
+	float turned = mix(0.03, 1.25, smoothstep(-75.0, 115.0, p.x + p.z * 0.25));
+	turned *= mix(1.0, mix(0.16, 1.0, smoothstep(50.0, 85.0, p.x)), house);
+	col += turned * (mix(vec3(dot(base, vec3(0.33))), base, 0.35) + 0.015) * BOLT * rake * (pow(across, 3.2) * 5.6 + across * 0.05) * (far_mass ? 0.95 : 1.2) + pale * vec3(0.03) * BOLT * rake;
 	if (painted && !far_mass) col += texture(emit_map, UV).rgb * windows * vec3(2.6, 2.2, 1.7);
 	col = far_rain(col, CAMERA_POSITION_WORLD, world);
 	col = mix(sky_glow(normalize(world - CAMERA_POSITION_WORLD)), col, known);

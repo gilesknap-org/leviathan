@@ -5,7 +5,7 @@ uniform vec3 origin = vec3(0.0);            // the scene's own middle
 uniform float flash = 0.0;                  // lightning, 0 to 1
 uniform vec3 flash_dir = vec3(0.0, 0.3, -1.0);
 uniform float rake = 0.0;                   // a second light in the cloud, which goes across the face of the island
-uniform vec3 rake_dir = vec3(-0.80, 0.42, 0.42);
+uniform vec3 rake_dir = vec3(0.86, 0.36, 0.30);
 uniform vec3 beam_from = vec3(0.0, -1000.0, 0.0);
 uniform vec3 beam_dir = vec3(1.0, 0.0, 0.0);
 uniform float beam_on = 0.0;
@@ -23,7 +23,8 @@ vec3 sky_glow(vec3 d) {
 	float h = max(d.y, 0.0);
 	vec3 night = mix(vec3(0.026, 0.040, 0.053), vec3(0.0065, 0.0105, 0.0155), 1.0 - exp(-h * 3.4));
 	float near = max(dot(d, normalize(flash_dir)), 0.0);
-	vec3 lit = BOLT * flash * (0.030 + 0.09 * pow(near, 2.0) + 0.42 * pow(near, 9.0)) * mix(0.8, 1.0, exp(-h * 2.0));
+	// Lightning by night: one patch of the cloud is alight, and away from it the sky is hardly less black than before
+	vec3 lit = BOLT * flash * (0.004 + 0.022 * pow(near, 7.0) + 0.40 * pow(near, 48.0));
 	return night + lit;
 }
 
