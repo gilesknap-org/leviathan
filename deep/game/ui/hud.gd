@@ -76,8 +76,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed(&"pause"):
 		open_screen("res://ui/pause_menu.gd")
-	elif event.is_action_pressed(&"journal") and not Story.in_cutscene:
-		open_screen("res://ui/journal_screen.gd")
+	elif not Story.in_cutscene and (event.is_action_pressed(&"map") or event.is_action_pressed(&"journal")):
+		open_screen("res://ui/notebook.gd", {page = Notebook.MAP if event.is_action_pressed(&"map") else Notebook.JOURNAL})
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready() and not Settings.volatile:

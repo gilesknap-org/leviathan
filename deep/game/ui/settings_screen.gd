@@ -24,18 +24,7 @@ func _build() -> void:
 	_tabs.add_theme_constant_override(&"separation", 6)
 	all.add_child(_tabs)
 	for i in PAGES.size():
-		var b := Button.new()
-		b.text = PAGES[i]
-		b.focus_mode = FOCUS_NONE
-		b.toggle_mode = true
-		b.add_theme_font_size_override(&"font_size", 22)
-		b.add_theme_font_override(&"font", Look.font(&"SemiBold"))
-		var under := Look.box(Color.TRANSPARENT, Vector4(18, 8, 18, 12), Look.AMBER, Vector4(0, 0, 0, 3))
-		b.add_theme_stylebox_override(&"pressed", under)
-		b.add_theme_stylebox_override(&"hover_pressed", under)
-		b.add_theme_stylebox_override(&"normal", Look.box(Color.TRANSPARENT, Vector4(18, 8, 18, 12)))
-		b.pressed.connect(_show_page.bind(i))
-		_tabs.add_child(b)
+		_tabs.add_child(Look.tab(PAGES[i], _show_page.bind(i)))
 	all.add_child(Look.rule(Color(1, 1, 1, 0.12)))
 	all.add_child(space(14))
 	var split := HBoxContainer.new()
