@@ -317,7 +317,7 @@ func wake() -> void:
 ## On the floor it is in nobody's way.
 func _lie_down() -> void:
 	_lying = true
-	collision_layer = 0
+	collision_layer = Layers.SLEEPER
 	model.hold(&"lie")
 
 func _get_up() -> void:
@@ -724,6 +724,7 @@ func take_hit(hit: Hit) -> void:
 	if health <= 0.0:
 		_die(hit)
 	else:
+		wake()
 		_react(hit, damage)
 	if is_instance_valid(hit.source) and hit.source.has_method("report_hit"):
 		hit.source.report_hit(hit, not alive)
