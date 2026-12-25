@@ -140,7 +140,7 @@ func _aim() -> void:
 	_row(&"toggle_crouch", "Crouch").choices(["Hold", "Press"], [false, true])
 
 func _buttons() -> void:
-	_row(&"pad_layout", "Controller layout", "Changing layout resets your controller buttons.\n\nHalo — press the right stick to aim. The left trigger throws a flare.\n\nModern — use the left trigger to aim. Press the left stick to sprint.").choices(["Halo", "Modern"])
+	_row(&"pad_style", "Controller layout", "Changing layout resets your controller buttons.\n\nHalo — hold the left trigger to aim. Press the left stick to sprint and the right stick to strike.\n\nClassic Halo — press the right stick to aim. The left trigger throws a flare.").choices(["Halo", "Classic Halo"])
 	_rows.add_child(space(10))
 	for id: String in Controls.TABLE:
 		if StringName(id) in Controls.FIXED:

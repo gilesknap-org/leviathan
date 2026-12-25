@@ -69,7 +69,7 @@ func _process(delta: float) -> void:
 	elif player.arsenal.current == &"spanner" and not _knows(&"hint_swing"):
 		_say(&"hint_swing", "{fire} Swing the spanner", [&"fire"])
 	elif player.arsenal.current == &"rivet_gun" and not _knows(&"hint_aim"):
-		_say(&"hint_aim", "{fire} Shoot   {aim} Aim for the glowing parts", [&"aim"])
+		_say(&"hint_aim", "{fire} Shoot   {aim} Zoom in on the glowing parts", [&"aim"])
 	elif player.arsenal.owned().size() > 1 and not _knows(&"hint_wheel"):
 		_say(&"hint_wheel", "Tap {weapon_wheel} to switch weapons. Hold to choose.", [&"weapon_wheel"])
 
