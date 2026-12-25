@@ -13,10 +13,10 @@ from camp import driftwood, float_, net
 def windmill(L, x, z):
     """Dobbs's: a canteen fan on a pole, to charge one torch. It turns."""
     y = L.land.at(x, z); m = solids.Mesh()
-    m.tube("wood", [(x, y - 0.5, z), (x + 0.02, y + 3.3, z)], [0.1, 0.085], 8, bump=0.05); m.rod("steel_dark", (x, y + 3.4, z), np.array([x, y + 3.4, z]) + solids.yaw_matrix(60) @ (0, 0, -0.42), 0.03, 8); m.box("steel_dark", (0.26, 0.26, 0.5), (x + 0.02, y + 3.4, z), 60, bevel=0.03)
+    m.tube("wood", [(x, y - 0.5, z), (x + 0.02, y + 3.3, z)], [0.1, 0.085], 8, bump=0.012); m.rod("steel_dark", (x, y + 3.4, z), np.array([x, y + 3.4, z]) + solids.yaw_matrix(60) @ (0, 0, -0.42), 0.03, 8); m.box("steel_dark", (0.26, 0.26, 0.5), (x + 0.02, y + 3.4, z), 60, bevel=0.03)
     r = solids.yaw_matrix(60); t = r @ (0, 0, 0.95); m.box("paint_yellow", (0.02, 0.5, 0.62), (x + t[0], y + 3.4, z + t[2]), 60); m.rod("steel_galv", (x, y + 3.4, z), (x + t[0], y + 3.4, z + t[2]), 0.02, 6)
     
-    for a in (0.4, 2.5, 4.6): px, pz = x + 2.0 * math.cos(a), z + 2.0 * math.sin(a); guy = solids.Mesh(); guy.rod("rope", (x + 0.07 * math.cos(a), y + 2.7, z + 0.07 * math.sin(a)), (px, land.floor(L, px, pz) - 0.3, pz), 0.012, 5); L.mesh(guy, solid=False, name="Rope", far=120)
+    for a in (0.4, 2.5, 4.6): px, pz = x + 2.0 * math.cos(a), z + 2.0 * math.sin(a); guy = solids.Mesh(); top, end = np.array([x + 0.05 * math.cos(a), y + 2.7, z + 0.05 * math.sin(a)]), np.array([px, land.floor(L, px, pz) - 0.3, pz]); guy.tube("rope", top + (end - top) * np.linspace(0, 1, 3)[:, None], 0.012, 5); turn = np.linspace(0, math.tau, 13); guy.tube("rope", np.stack([x + 0.016 + 0.093 * np.cos(turn), y + 2.63 + 0.003 * a + 0 * turn, z + 0.093 * np.sin(turn)], 1), 0.012, 5); L.mesh(guy, solid=False, name="Rope", far=120)
     L.mesh(m, name="Windmill", far=220); f = r @ (0, 0, -0.36)
     L.node("Spinner", (x + f[0], y + 3.4, z + f[2]), 60, name="WindmillFan", mesh="fan_blades", axis=(0, 0, 1), speed=5.0)
     s = L.spot(x, y, z, 60, seed=41, ground=True); L.piece("toolbox", x + 0.9, L.land.at(x + 0.9, z + 0.7) - 0.2, z + 0.7, 90); s.piece("cable_bundle", 0.7, -0.4); s.piece("crate_wood_small", -1.0, 0.3, 15); s.piece("mug", -0.6, -0.5)

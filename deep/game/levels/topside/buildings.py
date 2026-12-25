@@ -72,7 +72,7 @@ def hut(L, x, z, radius, door, height=2.3, seed=1, roof=False):
     g = L.land; y = g.at(x, z); m = solids.Mesh(); rng = np.random.default_rng(seed)
     if roof:    # turf on whale ribs, or what everybody took for whale ribs
         for i in range(9):
-            t = a0 + gap + (math.tau - 2 * gap) * i / 8; p, q = np.array([x - math.sin(t) * radius, y + height - 0.65, z - math.cos(t) * radius]), np.array([x, y + height + 1.25, z])
+            t = a0 + gap + (math.tau - 2 * gap) * i / 8; p, q = np.array([x - math.sin(t) * (radius - 0.13), y + height - 0.88, z - math.cos(t) * (radius - 0.13)]), np.array([x, y + height + 1.25, z])
             m.tube("bone", [p, (p + q) / 2 + (0, 0.28, 0), q], [0.09, 0.075, 0.05], 7)
         prof = [(radius + 0.55, height - 0.16), (radius + 0.5, height + 0.06), (radius * 0.55, height + 0.95), (0.42, height + 1.38), (0.34, height + 1.30)]
         m.lathe("mat_fabric", prof, (x, y, z), None, 22, grime=0.8)
@@ -105,7 +105,7 @@ def station(L):
     # The planks lie on two long timbers, and the last pile that is too short has a block on it
     L.bars("JettyTimbers", ("wood_wet", (89.8, 2.91, 14.0), (113.0, 2.91, 14.0), (0.2, 0.2)), ("wood_wet", (89.8, 2.91, 18.0), (110.4, 2.91, 18.0), (0.2, 0.2)), ("wood_wet", (112.8, 2.2, 14.0), (112.8, 2.85, 14.0), (0.3, 0.3)))
     # Two lamp posts at the edge of the yard: the ground went, so they were given longer legs
-    L.bars("LampLegs", *[("steel_galv", (x, 17.3, z), (x, land.floor(L, x, z, 16.0, 2.6) - 0.3, z), 0.1) for x, z in ((66.01, 7.0), (67.01, 11.5))])
+    L.bars("LampLegs", *[("steel_galv", (x, 17.3, z), (x, land.floor(L, x, z, 16.0, 2.6) - 0.8, z), 0.1) for x, z in ((66.01, 7.0), (67.01, 11.5))])
     # Sills under the north lights of the workshop
     L.bars("ShedSills", *[("steel_dark", (x, 23.26, z), (x + SHED[0], 23.26, z + SHED[1]), (0.16, 0.26)) for x, z in SHED_AT])
     # Two holes in the planking, on the way to the winch, and what Dobbs laid across them
@@ -254,6 +254,11 @@ def beach_steps(L):
     for s in (-1.1, 1.1): L._rail(m, [(bx, by, z + s), (cx, cy, z + s)], rail="paint_red")
     for x in (bx + 0.1, cx - 0.1):
         for s in (-1.0, 1.0): m.box("wood", (0.14, 1.4, 0.14), (x, by - 0.75, z + s))
+    # The ground dips behind the last step: a boarded landing carries on to the yard
+    top = solids.Mesh()
+    for i in range(5): top.box("wood", (0.205, 0.07, 2.24), (ax - 0.88 + 0.215 * i, ay - 0.015, z), bevel=0.008)
+    for s in (-0.95, 0.95): top.box("wood_wet", (1.1, 0.14, 0.12), (ax - 0.46, ay - 0.115, z + s)); top.box("wood_wet", (0.14, 0.9, 0.14), (ax - 0.12, ay - 0.6, z + s))
+    L.mesh(top, name="StepLanding")
     L.mesh(m, solid=False, name="StepRails"); L.mark("steps top", ax - 1.2, ay, z)
     legs = []
     for (hx, hy), (lx, ly) in (((ax, ay), (bx, by)), ((cx, cy), (dx, dy))):

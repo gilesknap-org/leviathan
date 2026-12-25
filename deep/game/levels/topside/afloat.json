@@ -1,5 +1,5 @@
 {
-	"mended": false,
+	"mended": true,
 	"exceptions": [
 		{
 			"name": "Light/Sea",

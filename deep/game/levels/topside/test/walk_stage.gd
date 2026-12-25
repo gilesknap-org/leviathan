@@ -14,7 +14,7 @@ const ROUTE := [
 	["the drill won", "clear", Vector3(-55, 28, 70), "RigFight"],
 	["the drill", "take", Vector3(-53, 29, 67.6), "DrillStop"],
 	["the saddle won", "clear", Vector3(-31, 42, 11), "BiscuitFight"],
-	["the mast", "take", Vector3(-28.9, 43.5, 9.0), "Lift"],
+	["the mast", "take", Vector3(-28.3, 43.9, 11.4), "Lift"],
 	["the lip", "go", Vector3(-13.5, 50, 18.5), ""],
 	["down", "breath", Vector3(-0.9, 45, 17.4), "Blowhole/Rope", "Climb down the rope", 1],
 ]
@@ -110,6 +110,7 @@ var _mark := Vector3.INF
 var _near := INF
 var _idle := 0.0
 var _hurt := 0.0
+var _unseen := 0.0
 
 func _mind_the_time() -> void:
 	if _mark == Vector3.INF or Story.in_cutscene:
@@ -118,6 +119,7 @@ func _mind_the_time() -> void:
 	for e: Enemy in get_tree().get_nodes_in_group(&"enemy"):
 		hurt += maxf(e.health, 0.0)
 	var gap := _left(_mark)
+	_unseen = 0.0 if is_instance_valid(_bot._target) else _unseen + 1.0 / 60.0
 	_idle += 1.0 / 60.0
 	if gap < _near - 0.5 or hurt < _hurt - 1.0:
 		_near = minf(gap, _near)
@@ -128,8 +130,11 @@ func _mind_the_time() -> void:
 		_bot.leaving = 25.0
 		_near = INF
 
+## Nor does anybody who has arrived turn back for stragglers out of sight.
 func _busy() -> bool:
-	return Story.in_cutscene if _bot is Climber and _bot.leaving > 0.0 else super()
+	if _bot is Climber and (_bot.leaving > 0.0 or _unseen > 3.0 and _mark != Vector3.INF and _player.global_position.distance_to(_mark) < 2.0):
+		return Story.in_cutscene
+	return super()
 
 func _nearest_foe(otherwise: Vector3) -> Vector3:
 	return otherwise if _bot.leaving > 0.0 else super(otherwise)
@@ -250,6 +255,11 @@ func _replay(at: Vector3) -> void:
 	while clock < 3.0 or Story.in_cutscene or not _player.controlled:
 		await _tick()
 	_hands(false)
+	# The ways load in real seconds, and without them no wave knows who is cut off
+	var home: Vector3 = _level.find_child("PlayerStart").global_position
+	while NavigationServer3D.map_get_closest_point(_level.get_world_3d().navigation_map, home).distance_to(home) > 3.0:
+		OS.delay_msec(30)
+		await get_tree().physics_frame
 	for d in 12:
 		for jump: bool in [false, true]:
 			_player.global_position = at

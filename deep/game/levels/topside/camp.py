@@ -30,7 +30,7 @@ def net(L, x, z, yaw, seed, radius=1.1):
         t = np.linspace(0, math.tau, 16); r = radius * (1 - 0.09 * i) * (1 + 0.16 * np.sin(t * 3 + i) + 0.1 * np.sin(t * 2 - i * 2))
         m.tube("rope", np.stack([x + r * np.cos(t), y + 0.035 + 0.035 * i + 0.05 * np.sin(t * 4 + i), z + r * 0.8 * np.sin(t)], 1), 0.03, 5, closed=False)
     for i in range(6):
-        a = rng.uniform(0, math.tau); r = radius * rng.uniform(0.5, 1.15); px, pz = x + r * math.cos(a), z + r * 0.8 * math.sin(a); f = land.floor(L, px, pz); float_(m, px, y + 0.08 + 0.39 * (1 - r / radius) if r < radius * 0.8 and abs(y - f) < 0.12 else f + 0.09, pz, 0.12, rng.choice(["paint_orange", "paint_orange", "paint_yellow", "paint_teal"]))
+        a = rng.uniform(0, math.tau); r = radius * rng.uniform(0.5, 1.15); px, pz = x + r * math.cos(a), z + r * 0.8 * math.sin(a); f = land.floor(L, px, pz); float_(m, px, f + 0.09, pz, 0.12, rng.choice(["paint_orange", "paint_orange", "paint_yellow", "paint_teal"]))
     L.mesh(m, solid=False, name="Net", far=70)
 
 
@@ -67,7 +67,7 @@ def shelter(L, x, z, yaw, w=3.6, d=2.8):
 def camp(L):
     g = L.land; y = g.at(X, Z); s = L.spot(X, y, Z, 0, seed=5, ground=True)
     # Olwen's kitchen: the stove first, everything else within reach of it
-    s.piece("vance_stove", -0.6, -2.2, 60, loose=0.1); s.piece("crate_wood", -2.1, -2.7, 14); s.piece("crate_wood_small", -2.0, -1.6, -20); s.piece("barrel_teal", -2.9, -1.9)
+    s.piece("vance_stove", -0.6, -2.2, 60, loose=0.1); s.piece("crate_wood", -2.1, -2.7, 14); s.piece("crate_wood_small", -4.5, -1.4, -20); s.piece("barrel_teal", -2.9, -1.9)
     s.piece("table_mess", 1.6, -0.6, 78, loose=0.2); s.piece("bench", 0.2, 1.9, 8); s.piece("chair", 3.4, 1.0, 230); s.piece("chair", -1.2, 1.6, 150); s.piece("chair_fallen", 4.2, -2.4, 40)
     L.node("Marker3D", (X - 0.6, y + 1.0, Z - 2.25), name="Stove"); campfire(L, X - 0.1, Z + 3.8)
     L.effect("steam", X - 0.55, y + 2.0, Z - 2.2, size=(0.25, 1.4, 0.25), amount=0.8)
@@ -119,7 +119,7 @@ def wreckage(L):
     """The Nellie's deck cargo, and the sea's own things, along the lines where the water stopped."""
     g = L.land; rng = np.random.default_rng(12)
     for i, (x, z, ln, yaw) in enumerate(((94, 24, 3.2, 70), (99, 5, 2.4, 20), (92, 36, 4.0, 100), (90, 63, 2.8, 60), (87, 74, 3.6, 95), (105, -34, 2.2, 40), (95, -46, 3.0, 80), (96, 66, 1.4, 10), (101, -1, 1.2, 130), (108, 12, 1.5, 60), (85, 84, 2.0, 30), (92, 51, 1.8, 140))): driftwood(L, x, z, ln, yaw, 40 + i, 0.09 + 0.02 * (ln > 2.5) + 0.03 * (ln > 3.1))
-    for i, (x, z) in enumerate(((104, 30), (93, 8), (91, 70), (104, -9))): net(L, x, z, 0, 60 + i, 1.2 - 0.15 * i)
+    for i, (x, z) in enumerate(((104, 30), (93, 8), (92.6, 70), (104, -9))): net(L, x, z, 0, 60 + i, 1.2 - 0.15 * i)
     pots(L, 87.8, 21.2, 80, 6); pots(L, 90.0, 23.4, 20, 3); pots(L, 101.5, -31.5, 130, 4)
     for n, x, z, yaw, tilt in (("crate_wood_broken", 105, 34, 30, None), ("crate_wood", 101, 27.5, 70, (18, 6)), ("barrel", 109, 38, 10, (88, 0)), ("crate_wood_small", 107.5, 21, 50, (12, -9)), ("barrel_teal", 98, 65.5, 120, (86, 0)), ("crate_wood_small", 101.8, 58.2, 12, (0, 14)),
             ("pallet", 103, 63, 60, (6, 4)), ("cable_reel", 95, 12.5, 30, None), ("sandbags", 88.5, 3.5, 100, None), ("crate_steel", 86, 20.2, 95, None), ("barrel_group", 82, 13.6, 10, None), ("minecart_tipped", 88.5, 13.5, 35, None)):

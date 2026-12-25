@@ -340,15 +340,19 @@ func _mind_the_sea(delta: float) -> void:
 		if _dry.size() > 3:
 			_dry.pop_front()
 
-## No way on foot from here to the beach where one begins.
+## No way on foot from here to the beach where one begins. On that beach itself, with its boat and its broken jetty, nobody is.
 func _cut_off(at: Vector3) -> bool:
+	if at.x > 90.0:
+		return false
 	var home := (find_child("PlayerStart") as Node3D).global_position
 	var query := NavigationPathQueryParameters3D.new()
 	query.map = get_world_3d().navigation_map
 	query.start_position = at
 	query.target_position = home
 	query.navigation_layers = 5
-	if NavigationServer3D.map_get_iteration_id(query.map) == 0:
+	# The whole island is a long way round, and the ways are not there in the first seconds: then nobody is cut off
+	query.path_search_max_polygons = 0
+	if NavigationServer3D.map_get_iteration_id(query.map) == 0 or NavigationServer3D.map_get_closest_point(query.map, home).distance_to(home) > 3.0:
 		return false
 	var result := NavigationPathQueryResult3D.new()
 	NavigationServer3D.query_path(query, result)
