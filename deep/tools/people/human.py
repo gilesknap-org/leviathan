@@ -29,6 +29,9 @@ PART_OF = dict(olwen=dict(cuffs='suit', collar='suit', buttons='suit', ties='apr
                lamb=dict(collar='shirt', cuffs='shirt', garters='shirt', buttons='waistcoat', pocket='waistcoat', pens='waistcoat', soles='shoe', laces='shoe', wsole='welly'),
                dobbs=dict(collar='shirt', waist='trousers', rib='cardigan', buttons='cardigan', soles='slippers', phones='headphones'),
                anselm=dict(rib='jumper', soles='boots', laces='boots'))
+_SUIT = dict(jacket='suit', trousers='suit', pads='suit', cuffs='suit', bands='suit', gait='suit', web='belts', strap='belts', buckles='belts', lead='belts', bag='belts', soles='boots', laces='boots', caps='boots',
+             rims='helmet', plate='breastplate', ring='breastplate', bell='breastplate', bottles='tanks', valves='tanks', plates='tanks', hoses='tanks')
+PART_OF.update(marlow=_SUIT, moss=_SUIT)
 SHAPES = ('mouth_open', 'mouth_o', 'smile', 'sad', 'blink_r', 'blink_l', 'eyes_wide', 'brow_up', 'brow_down', 'press')
 
 
@@ -312,14 +315,15 @@ class Human(common.Model):
         # tongue
         t = np.linspace(0, 1, 6)
         g = np.linspace(-1, 1, 7)
-        T = np.array([[(gg * (13 - 4 * tt ** 3) * (1 if tt < 1 else .75), -22 + 38 * tt - 2 * gg * gg, -77 - 2.5 * gg * gg + 3 * np.sin(tt * 2.6)) for gg in g] for tt in t]).reshape(-1, 3)
+        T = np.array([[(gg * (13 - 4 * tt ** 3) * (1 if tt < 1 else .75), -22 + 38 * tt - 2 * gg * gg, -77 - 5.5 * gg * gg + 3 * np.sin(tt * 2.6)) for gg in g] for tt in t]).reshape(-1, 3)
         f = np.array([(i * 7 + j, i * 7 + j + 1, (i + 1) * 7 + j + 1, (i + 1) * 7 + j) for i in range(5) for j in range(6)])
         if np.cross(T[f[10, 1]] - T[f[10, 0]], T[f[10, 2]] - T[f[10, 0]])[2] < 0:
             f = f[:, ::-1]
         P = Part(self.to_head(T), f, T[f][:, :, :2] / 1000, np.zeros((len(T), 2)), 'any', 'head', obj='head', uvw=.5, name='tongue')
         P.C, P.cs, P.tset, P.relief = T.copy(), 1 / self.fk, tset, None
         P.shapes = {k: jaw(T)[k] * self.fk for k in ('mouth_open', 'mouth_o')}
-        P.color = lambda q: (flesh.lin((92, 34, 32)) * (1 + .15 * noise(q.C.astype(F), .5, 3))[:, None], np.full(len(q.C), .3, F), 0.0)
+        deep = lambda C: (.12 + .88 * sstep(-16, 14, C[:, 1])) * (1 - .8 * sstep(5, 12.5, np.abs(C[:, 0])))       # it fades into the dark behind it
+        P.color = lambda q: (flesh.lin((84, 32, 31)) * (deep(q.C) * (1 + .15 * noise(q.C.astype(F), .5, 3)))[:, None], np.full(len(q.C), .42, F), 0.0)
         self.parts.append(P)
 
     def jaw_moves(self, v):
