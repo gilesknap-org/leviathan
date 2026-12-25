@@ -93,7 +93,9 @@ func _sing(line: CoopLine) -> void:
 	elif not reeling:
 		_quiet()
 	if is_instance_valid(_hum):
-		global_position = line.points[0]
+		# The sound alone: the rope is drawn in the world's own places, and would go along.
+		if _hum is Node3D:
+			(_hum as Node3D).global_position = line.points[0]
 		_hum.set("volume_db", -10.0)
 		_hum.set("pitch_scale", 0.8 + 0.15 * _load)
 
