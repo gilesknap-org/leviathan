@@ -135,7 +135,7 @@ def sump(L):
     L.checkpoint("CheckPump", 18, -8.8, 82.4, yaw=180, size=(4, 4, 3), restore_health=80)
     L.node("TriggerVolume", (16, -7, 84.6), name="PumpWatch", size=(9, 3.5, 5))
     pump_scene(L)
-    L.pickup("key", 12.0, -7.19, 80.76, None, name="FuseSump", item="fuse_sump", title="Fuse", flag_on_take="l2_fuse_sump")
+    L.pickup("key", 12.0, -7.36, 81.0, None, name="FuseSump", item="fuse_sump", title="Fuse", flag_on_take="l2_fuse_sump")
     L.pickup("weapon", 3.6, -8.36, 21.0, None, name="GrappleSump", item="grapple", direct_on_take="d2_grapple")
     L.log("LogPump", 17.6, -8.0, 84.6, title="Pump Four, service tag", text="Stripped for seals. Seals on order.\n\nH. Orme\n\nBelow, in pencil: STILL on order.\nBelow that, in another hand: eleven years, Harold.")
     L.log("LogDunmore02", -7.85, -8.45, 58.0, recording="dunmore_02"); L.log("LogIri04", 28.4, -8.95, 90.4, recording="iri_04")

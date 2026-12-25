@@ -76,6 +76,9 @@ def rock(L):
     L.pillar(-14.5, 31, 0, 10, radius=1.5); L.pillar(15.5, 29.5, 0, 10, radius=1.7)
     L.tunnel([(25, 6.0, 33), (30, 6.0, 34)], radius=1.6); L.chamber((32, 7.0, 34.5), (3.2, 2.2, 2.6), floor=6.0)        # secret: night shift
 
+    # Down from the end of the east boards on to the containers: a cleft in the rock, with the yard at the bottom of it
+    L.tunnel([(12.1, 7.9, 13.4), (12.1, 7.6, 15.2), (12.6, 5.6, 17.6), (13.2, 4.9, 19.6), (13.4, 4.9, 21.4)], radius=1.7, smooth=False, rough=0.3, wet=0.4)
+
     # North crevice, straight across from the yard, at the spine where the arches meet
     L.tunnel([(0, 0.2, -17), (0.4, 0.2, -22), (-0.5, 0.2, -26)], radius=1.25, wet=0.7, flesh=0.2); L.chamber((-1, 1.4, -28), (4.2, 2.8, 3.2), floor=0.2, wet=0.7, flesh=0.25)
 
