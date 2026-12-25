@@ -4,6 +4,10 @@ class_name TopsideLens extends Node3D
 
 const PUZZLE := "res://puzzles/lens/lens.tscn"
 
+## From the gallery to the top of the lamp room's roof.
+const ROOF := 8.3
+
+var _room: Node
 var _beams: Array[MeshInstance3D] = []
 var _glints: Array[OmniLight3D] = []
 var _drum := Node3D.new()
@@ -11,32 +15,38 @@ var _crank := Interactable.new()
 
 func _ready() -> void:
 	var level := owner if owner else get_parent()
-	var room := level.find_child("Puzzle_lens", true, false)
+	_room = level.find_child("Puzzle_lens")
 	var real := ResourceLoader.exists(PUZZLE)
 	if real:
-		for lantern in level.find_children("Lantern*", "MeshInstance3D", true, false):
-			lantern.hide()
+		# The puzzle's lamp room stands where the lantern did, so the lantern goes on its roof, and the light comes from there
+		for lantern: Node3D in level.find_children("Lantern*", "MeshInstance3D", true, false):
+			lantern.position.y += ROOF
+		position.y += ROOF
 	else:
 		# The stand-in room is a concrete box, which is not what one climbs a lighthouse for
-		if room:
-			for c in room.get_children():
+		if _room:
+			for c in _room.get_children():
 				c.queue_free()
 		_build_drum()
 		_crank.name = "Crank"
-		_crank.verb = "Turn the lens to the sun"
+		_crank.verb = "Turn the lens towards the sun"
 		_crank.hold_time = 1.6
 		_crank.once = true
 		_crank.position = Vector3(0, -0.8, 1.75)
 		_crank.used.connect(func(_p: Player) -> void: Game.set_flag(&"puzzle_lens"))
 		add_child(_crank)
 	for i in 4:
-		var mark := level.find_child("Mark%d" % (i + 1), true, false) as Node3D
+		var mark := level.find_child("Mark%d" % (i + 1)) as Node3D
 		if mark:
 			_beams.append(_beam(mark.global_position))
 			_glints.append(_glint(mark))
 	if Game.flag(&"puzzle_lens"):
 		_crank.enabled = false
 		_show(0.35)
+
+## Whether somebody is still in the lamp room, where none of it can be seen.
+func indoors() -> bool:
+	return _room and _room.get_children().any(func(q: Node) -> bool: return q.has_method(&"occupied") and q.call(&"occupied"))
 
 func shine() -> void:
 	_crank.enabled = false

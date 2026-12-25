@@ -57,15 +57,15 @@ func _ready() -> void:
 	for i in maxi(int(length / 2.6), 1):
 		var o := OmniLight3D.new()
 		o.light_color = Color("ffae5c")
-		o.omni_range = 2.4
-		o.omni_attenuation = 1.5
+		o.omni_range = 3.2
+		o.omni_attenuation = 1.0
 		o.light_specular = 0.2
 		o.position = to * ((i + 0.5) / maxi(int(length / 2.6), 1)) + Vector3.DOWN * 0.18
 		add_child(o)
 		_lights.append(o)
 
 func _between(a: Vector3, b: Vector3, m: Material) -> void:
-	var wire := Build.part(self, Build.tube(0.0025, 0.0025, a.distance_to(b), 4), m, (a + b) * 0.5)
+	var wire := Build.part(self, Build.tube(0.004, 0.004, a.distance_to(b), 4), m, (a + b) * 0.5)
 	wire.quaternion = Quaternion(Vector3.UP, (b - a).normalized())
 	wire.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
@@ -76,5 +76,5 @@ func _process(delta: float) -> void:
 	for i in _bulbs.size():
 		_bulbs[i].emission_energy_multiplier = _level * (3.0 + 0.5 * sin(_clock * 1.7 + i * 2.1))
 	for o in _lights:
-		o.light_energy = 0.42 * _level
+		o.light_energy = 0.26 * _level
 		o.visible = _level > 0.01

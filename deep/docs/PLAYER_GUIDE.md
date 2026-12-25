@@ -2,6 +2,7 @@
 
 Play the story on your own. For two players, there's the Induction Course. Expect dark places, sudden noises and some gore.
 Headphones help. You’ll often hear trouble before you see it.
+The first visit to each place can take a minute or two. Later visits are much quicker.
 
 ## Controls
 

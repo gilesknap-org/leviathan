@@ -1,5 +1,5 @@
 extends Node
-# Saves pictures of the staged moments: run.sh render --script res://levels/topside/test/film.gd -- out=<dir> what=wake,rescue,turn,kite,hole,nellie,biscuit
+# Saves pictures of the staged moments: run.sh render --script res://levels/topside/test/film.gd -- out=<dir> what=wake,rescue,turn,kite,hole,nellie,biscuit,camp,olwen,kit,dobbs,anselm,lamb
 # Each is a set-up and the seconds at which to look.
 
 const WHAT := {
@@ -10,6 +10,7 @@ const WHAT := {
 	hole = [1.0, 8.0, 15.0],
 	nellie = [0.5],
 	biscuit = [1.0, 4.0, 8.0],
+	olwen = [2.0], kit = [2.0], dobbs = [2.0], anselm = [2.0], lamb = [2.0], camp = [0.5],
 }
 var level: Level
 var player: Player
@@ -97,3 +98,29 @@ func biscuit() -> void:
 	await stand(62.0, 48.0, Vector3(64, 20, 40))
 	level.biscuit.global_position = player.global_position + player.view.forward() * Vector3(3, 0, 3)
 	level.biscuit.set_following(true)
+
+## Face to face with one of the five, as you would be to talk.
+func _meet(who: String) -> void:
+	var mark: SurvivorMark = node(who)
+	var at := mark.person.to_global(Vector3(0.3, 0, -2.0))
+	if mark.pastime == "work":
+		at = mark.person.to_global(Vector3(1.4, 0, 1.4))
+	await stand(at.x, at.z, mark.global_position + Vector3.UP * 1.3)
+
+func olwen() -> void:
+	await _meet("Olwen")
+
+func kit() -> void:
+	await _meet("Kit")
+
+func dobbs() -> void:
+	await _meet("Dobbs")
+
+func anselm() -> void:
+	await _meet("Anselm")
+
+func lamb() -> void:
+	await _meet("Lamb")
+
+func camp() -> void:
+	await stand(104.5, 3.0, Vector3(98.5, 0.6, -12))

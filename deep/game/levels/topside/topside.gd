@@ -2,7 +2,7 @@ extends Level
 # Topside. The light, the sea and the grass are in topside_light.gd; each thing with a mind of its own has its own script.
 # This one joins them up: what the flags do, what she does when the sun reaches her, and the way out.
 
-const TODO := {topside_rope = "Take the rope by the fire", topside_drill = "Stop the drill on the west hill", puzzle_lens = "Turn the lighthouse lens to the sun", topside_biscuit = "Follow the cries below the crater"}
+const TODO := {topside_rope = "Take the rope by the fire", topside_drill = "Stop the drill on the west hill", puzzle_lens = "Turn the lighthouse lens towards the sun", topside_biscuit = "Follow the cries below the crater"}
 
 ## Feet this low are out of their depth.
 const DEEP := TopsideLight.SEA - 1.4
@@ -21,7 +21,7 @@ var _washed := false
 var _washed_at := -99.0
 var _clock := 0.0
 var _lost_wait := 0.0
-## Enemies of a running fight that are far away and looking for nobody: id to checks in a row.
+## Enemies of a running fight that are far away and not getting nearer: id to checks in a row, and where it was.
 var _astray := {}
 var _ground: Image
 var _body_ground: Node
@@ -52,20 +52,20 @@ func _start() -> void:
 	_ground = light.paint_image()
 	_body_ground = get_node("Rock").get_node_or_null("Body_stone")
 	Game.flag_changed.connect(_on_flag)
-	(find_child("Nellie", true, false) as TopsideNellie).lead_to(find_child("WinchPost", true, false))
-	(find_child("Blowhole", true, false) as TopsideBlowhole).went_down.connect(_leave)
-	(find_child("Lift", true, false) as Interactable).used.connect(_on_lift)
-	(find_child("DrillStop", true, false) as Interactable).used.connect(_on_drill)
-	(find_child("CampZone", true, false) as TriggerVolume).player_entered.connect(_on_camp)
-	_drill = TopsideSound.loop("drill", find_child("DrillStop", true, false), 0.0, 14.0, 160.0) if not Game.flag(&"topside_drill") else null
+	(find_child("Nellie") as TopsideNellie).lead_to(find_child("WinchPost"))
+	(find_child("Blowhole") as TopsideBlowhole).went_down.connect(_leave)
+	(find_child("Lift") as Interactable).used.connect(_on_lift)
+	(find_child("DrillStop") as Interactable).used.connect(_on_drill)
+	(find_child("CampZone") as TriggerVolume).player_entered.connect(_on_camp)
+	_drill = TopsideSound.loop("drill", find_child("DrillStop"), 0.0, 14.0, 160.0) if not Game.flag(&"topside_drill") else null
 	_meet_biscuit()
 	_sounds()
 	_pick_up_where_you_were()
 
 ## A save made half-way through: what the flags did then has to be done again.
 func _pick_up_where_you_were() -> void:
-	(find_child("Lift", true, false) as Interactable).enabled = Game.flag(&"topside_saddle") and not Game.flag(&"topside_biscuit")
-	(find_child("DrillStop", true, false) as Interactable).enabled = not Game.flag(&"topside_drill")
+	(find_child("Lift") as Interactable).enabled = Game.flag(&"topside_saddle") and not Game.flag(&"topside_biscuit")
+	(find_child("DrillStop") as Interactable).enabled = not Game.flag(&"topside_drill")
 	if Game.flag(&"puzzle_lens") or Game.flag(&"topside_drill"):
 		_next_job()
 
@@ -78,7 +78,7 @@ func _on_flag(id: StringName, value: Variant) -> void:
 		&"puzzle_lens":
 			_turn_to_the_sun()
 		&"topside_saddle":
-			(find_child("Lift", true, false) as Interactable).enabled = true
+			(find_child("Lift") as Interactable).enabled = true
 			Game.set_objective("Lift the mast")
 		&"topside_open":
 			birds.startle(4.0)
@@ -106,13 +106,23 @@ func _give_job() -> void:
 	if left.is_empty():
 		Game.set_objective("Go down the blowhole as she breathes in")
 	elif left.has("puzzle_lens") and left.has("topside_drill") and not left.has("topside_rope"):
-		Game.set_objective("Turn the lighthouse lens to the sun. Stop the west hill drill")
+		Game.set_objective("Turn the lighthouse lens towards the sun. Stop the west hill drill")
 	else:
 		Game.set_objective(TODO[left[0]])
 
 ## The best thing in the level. Four stones light along the coast; a long pause; and then the shadows start to move.
 func _turn_to_the_sun() -> void:
-	(find_child("Lens", true, false) as TopsideLens).shine()
+	var lens := find_child("Lens") as TopsideLens
+	# It happens out of doors, and waits until you are there to see it
+	if lens.indoors():
+		await get_tree().create_timer(5.0, false).timeout
+		Fx.shake(0.12)
+		Game.set_objective("Look outside")
+		var patience := 60.0
+		while lens.indoors() and patience > 0.0:
+			await get_tree().create_timer(0.25, false).timeout
+			patience -= 0.25
+	lens.shine()
 	await get_tree().create_timer(6.0, false).timeout
 	Fx.shake(0.45)
 	TopsideSound.flat("turning", self, 0.0, &"Sfx", false)
@@ -139,15 +149,15 @@ func _on_drill(_p: Player) -> void:
 		create_tween().tween_property(_drill, "pitch_scale", 0.05, 3.0)
 		create_tween().tween_property(_drill, "volume_db", -40.0, 3.4)
 	Fx.shake(0.5)
-	TopsideSound.once("sigh", find_child("DrillStop", true, false), 3.0, 40.0, 0.7)
+	TopsideSound.once("sigh", find_child("DrillStop"), 3.0, 40.0, 0.7)
 	Game.set_flag(&"topside_drill")
 	# The hardest fight is over: the next one must not cost it again
-	(find_child("RigEdge", true, false) as Checkpoint).activate()
+	(find_child("RigEdge") as Checkpoint).activate()
 
 # ---- Biscuit -----------------------------------------------------------
 
 func _meet_biscuit() -> void:
-	var at: Node3D = find_child("Trapped", true, false)
+	var at: Node3D = find_child("Trapped")
 	biscuit = (load("res://people/biscuit/biscuit.tscn") as PackedScene).instantiate()
 	biscuit.position = at.global_position
 	biscuit.rotation.y = at.global_rotation.y
@@ -191,7 +201,7 @@ func _play_rescue() -> void:
 func _prop_mast() -> void:
 	_mast.collision_layer = 1
 	_mast.set_meta(&"surface", &"metal")
-	var at: Vector3 = (find_child("Trapped", true, false) as Node3D).global_position
+	var at: Vector3 = (find_child("Trapped") as Node3D).global_position
 	var a := at + Vector3(-10.4, 0.8, 6.1)
 	var b := at + Vector3(5.2, 1.1, -1.9)
 	var box := BoxShape3D.new()
@@ -201,7 +211,7 @@ func _prop_mast() -> void:
 	shape.transform = Transform3D(Basis.looking_at(b - a), (a + b) * 0.5)
 	_mast.add_child(shape)
 	# A child of the thing you lift it by, so that it does not hide that from you
-	find_child("Lift", true, false).add_child(_mast)
+	find_child("Lift").add_child(_mast)
 	_mast.global_transform = Transform3D.IDENTITY
 	# The paths run under it. Parasites scramble through; people have to go round or over
 	get_tree().node_added.connect(func(n: Node) -> void:
@@ -241,7 +251,7 @@ func _stone() -> void:
 
 ## The settlers' stones stand here themselves until the puzzle brings its own.
 func _ring() -> void:
-	var room := find_child("Puzzle_ring", true, false)
+	var room := find_child("Puzzle_ring")
 	if ResourceLoader.exists("res://puzzles/ring/ring.tscn"):
 		for m: Node3D in get_tree().get_nodes_in_group(&"own_ring"):
 			m.queue_free()
@@ -261,8 +271,8 @@ func _sounds() -> void:
 		add_child(spot)
 		Sfx.loop(&"sea", spot, -3.0, &"Ambience")
 	for cooking: StringName in [&"stove", &"frying"]:
-		Sfx.loop(cooking, find_child("Stove", true, false))
-	Sfx.loop(&"campfire", find_child("Fire", true, false))
+		Sfx.loop(cooking, find_child("Stove"))
+	Sfx.loop(&"campfire", find_child("Fire"))
 
 func _process(delta: float) -> void:
 	if not is_instance_valid(player) or not _ground or not _body_ground:
@@ -286,16 +296,19 @@ func _mind_the_lost(delta: float) -> void:
 		if e.global_position.y < DEEP - 1.0:
 			e.queue_free()
 		var zone_of := e.get_parent() as EncounterZone
-		if not e.alive or not zone_of or not zone_of.running or e.is_hunting() or e.global_position.distance_to(player.global_position) < 22.0:
-			_astray.erase(e.get_instance_id())
+		var id := e.get_instance_id()
+		var was: Array = _astray.get(id, [0, Vector3.INF])
+		# On its way to you is not astray, however far. Hunting without getting anywhere is
+		var coming: bool = e.is_hunting() and e.global_position.distance_to(was[1]) > 1.5
+		if not e.alive or not zone_of or not zone_of.running or coming and was[0] > 0 or e.global_position.distance_to(player.global_position) < 22.0:
+			_astray.erase(id)
 			continue
-		var since: int = _astray.get(e.get_instance_id(), 0) + 1
-		_astray[e.get_instance_id()] = since
+		_astray[id] = [was[0] + 1, e.global_position]
 		# Ten seconds: shown the way. Half a minute, and nobody has seen it: gone
-		if since == 5:
+		if was[0] == 4:
 			e.alert(player.global_position)
-		elif since > 15:
-			_astray.erase(e.get_instance_id())
+		elif was[0] > 14:
+			_astray.erase(id)
 			e.queue_free()
 
 ## Out of your depth, or over a cliff: the sea puts you back where you last stood in the dry, facing inland.
@@ -326,7 +339,7 @@ func _wash_up() -> void:
 	var t := create_tween()
 	t.tween_property(cover, "color:a", 1.0, 0.25)
 	await t.finished
-	var back: Vector3 = _dry[0] if _dry else (find_child("PlayerStart", true, false) as Node3D).global_position
+	var back: Vector3 = _dry[0] if _dry else (find_child("PlayerStart") as Node3D).global_position
 	# In again so soon: the dry place was a ledge with no way off it. Go back to somewhere that is somewhere
 	if _clock - _washed_at < 25.0:
 		for c: Checkpoint in find_children("*", "Checkpoint", true, false):

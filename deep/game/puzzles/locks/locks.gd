@@ -290,13 +290,10 @@ func _waters() -> void:
 	var z := FRONT - DEEP * 0.5
 	for k in LOCKS + 2:
 		var wide: float = EDGE[k + 1] - EDGE[k] - 0.12
-		var deep_ := StandardMaterial3D.new()
-		deep_.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		deep_.albedo_color = Color(0.05, 0.34, 0.38, 0.62)
-		deep_.emission_enabled = true
-		deep_.emission = Color("1f8f94")
-		deep_.emission_energy_multiplier = 0.32
-		deep_.roughness = 0.08
+		var deep_ := ShaderMaterial.new()
+		deep_.shader = load("res://puzzles/core/tank.gdshader")
+		deep_.set_shader_parameter(&"noise", load("res://world/textures/noise/noise.webp"))
+		deep_.set_shader_parameter(&"caustics", load("res://world/textures/noise/caustics.webp"))
 		var body := Node3D.new()
 		body.position = Vector3((EDGE[k] + EDGE[k + 1]) * 0.5, 0, z)
 		add_child(body)
@@ -467,9 +464,10 @@ func _dress() -> void:
 	lamp.reach = 8.0
 	add_child(lamp)
 	for k in LOCKS + 2:
-		Shell.light(self, Vector3(_middle(k), _bed(k) + 0.35, FRONT - DEEP + 0.35), Color("3fd0c4"), 1.5, 4.2)
-	Shell.light(self, Vector3(0, 6.6, -5.0), Color("a8c4bc"), 2.6, 12.0)
-	Shell.light(self, Vector3(-5.2, 2.6, -2.4), Color("ffcb8c"), 1.0, 5.0)
+		Shell.light(self, Vector3(_middle(k), _bed(k) + 0.35, FRONT - DEEP + 0.35), Color("3fd0c4"), 2.2, 5.5)
+	Shell.light(self, Vector3(0, 6.2, -4.2), Color("a8c4bc"), 5.0, 14.0)
+	Shell.light(self, Vector3(-4.6, 2.8, -2.8), Color("ffcb8c"), 3.0, 7.0)
+	Shell.light(self, Vector3(4.6, 2.8, -2.8), Color("ffcb8c"), 2.2, 7.0)
 
 func stand_for(p: PuzzlePiece) -> Vector3:
 	return Vector3(p.position.x, 0, -8.15)

@@ -660,9 +660,9 @@ func _lights() -> void:
 		var hang := Shell.light(self, Vector3(x, 6.3, MIDDLE), Color("ffcf90"), 9.0, 12.0, x == 0.0, "spot")
 		hang.angle = 56.0
 		Shell.prop(self, "lamp_caged", Vector3(x, 6.35, MIDDLE))
-	Shell.light(self, Vector3(0, 4.6, -3.2), Color("ffd6a0"), 2.2, 9.0)
+	Shell.light(self, Vector3(0, 4.6, -3.2), Color("ffd6a0"), 3.6, 11.0)
 	for x: float in [-9.0, 9.0]:
-		Shell.light(self, Vector3(x, 3.6, -13.0), Color("ffc890"), 2.4, 10.0)
+		Shell.light(self, Vector3(x, 3.6, -13.0), Color("ffc890"), 4.2, 12.0)
 	Shell.light(self, Vector3(7.5, 3.0, -2.0), Color("ffc78c"), 1.2, 6.0)
 
 func stand_for(p: PuzzlePiece) -> Vector3:

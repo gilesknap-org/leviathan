@@ -19,11 +19,12 @@ func into_eyes(at: float, from: Vector3, look: Vector3, after_: Transform3D, opt
 	shot(at, from, look, options)
 
 ## A light that burns between two moments.
-func light(at: float, until: float, where: Vector3, color: Color, energy: float, reach: float) -> void:
+func light(at: float, until: float, where: Vector3, color: Color, energy: float, reach: float) -> OmniLight3D:
 	var l := lamp(where, color, energy, reach)
 	l.hide()
 	act(at, l.show)
 	act(until, l.hide)
+	return l
 
 ## The floor under a point.
 func floor_at(x: float, z: float, y := 0.0) -> Vector3:

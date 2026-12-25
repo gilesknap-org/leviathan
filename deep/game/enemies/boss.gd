@@ -38,7 +38,7 @@ func take_hit(hit: Hit) -> void:
 		ping(hit)
 		return
 	super(hit)
-	if alive and health <= max_health * _next_mark() + 0.01:
+	if alive and _next_mark() > 0.0 and health <= max_health * _next_mark() + 0.01:
 		health = max_health * _next_mark()
 		_begin_phase()
 
