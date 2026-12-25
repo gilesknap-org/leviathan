@@ -38,22 +38,20 @@ func _play(auto: AutoResolution, full: float, seconds: int) -> Dictionary:
 	var late := 0
 	for i in seconds:
 		var was := auto.step
-		var busy: float = full * AutoResolution.STEPS[auto.step].share
+		var busy: float = full * AutoResolution.SHARE[auto.step]
 		late += int(busy > 16.67)
 		auto.judge(busy, 16.67)
 		changes += int(auto.step != was)
 	return {changes = changes, late = late, step = auto.step}
 
 func _judgement() -> void:
-	var was: int = Settings.values.antialiasing
-	Settings.values.antialiasing = 2
 	var auto := AutoResolution.new()
 	var easy := _play(auto, 11.0, 300)
-	_want(easy.step == 1 and easy.changes == 0, "a card with time to spare was given less than full size: %s" % easy)
+	_want(easy.step == 0 and easy.changes == 0, "a card with time to spare was given less than full size: %s" % easy)
 	var hard := _play(auto, 20.0, 300)
-	_want(hard.step in [2, 3] and hard.late <= 12 and hard.changes <= 7, "a view a fifth too heavy: %s" % hard)
+	_want(hard.step in [1, 2] and hard.late <= 12 and hard.changes <= 7, "a view a fifth too heavy: %s" % hard)
 	var back := _play(auto, 11.0, 300)
-	_want(back.step == 1, "full size did not come back: %s" % back)
+	_want(back.step == 0, "full size did not come back: %s" % back)
 	var hopeless := _play(auto, 60.0, 60)
 	_want(hopeless.step == AutoResolution.STEPS.size() - 1 and hopeless.changes <= 2, "a card far too slow: %s" % hopeless)
 	# One slow second, such as a door opening on a hall, is not worth a change
@@ -62,10 +60,5 @@ func _judgement() -> void:
 	auto.judge(16.5, 16.67)
 	auto.judge(10.0, 16.67)
 	auto.judge(16.5, 16.67)
-	_want(auto.step == 1, "one full second changed the resolution")
-	Settings.values.antialiasing = 3
-	auto.step = 0
-	_play(auto, 15.0, 30)
-	_want(auto.step == 1, "the dearest smoothing is not the first thing to go")
+	_want(auto.step == 0, "one full second changed the resolution")
 	auto.free()
-	Settings.values.antialiasing = was

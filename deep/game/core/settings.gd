@@ -49,7 +49,7 @@ func _ready() -> void:
 	if DisplayServer.get_name() != "headless":
 		if not FileAccess.file_exists(PATH):
 			_first_start()
-		auto_resolution.stepped.connect(_apply_viewport)
+		auto_resolution.stepped.connect(_apply_scale)
 		add_child(auto_resolution)
 		get_tree().root.size_changed.connect(_apply_viewport)
 	apply_all()
@@ -210,6 +210,15 @@ func _apply_window() -> void:
 	if DisplayServer.window_get_mode() != want:
 		DisplayServer.window_set_mode(want)
 
+## Apart from the rest: setting the shadows anew, even to what they are, has the engine make a hundred shaders again.
+func _apply_scale() -> void:
+	var fixed := num(&"resolution")
+	var scale := fixed if fixed > 0.0 else auto_resolution.scale()
+	var view := get_viewport()
+	# FSR 1 and not 2, which needs its own version of every shader: a pause at the first change, and at much that is new to the eye.
+	view.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if scale < 0.99 else Viewport.SCALING_3D_MODE_BILINEAR
+	view.scaling_3d_scale = scale
+
 func _apply_viewport() -> void:
 	var view := get_viewport()
 	if not view:
@@ -217,17 +226,12 @@ func _apply_viewport() -> void:
 	var fixed := num(&"resolution")
 	if auto_resolution.active != (fixed <= 0.0):
 		auto_resolution.active = fixed <= 0.0
-	var scale := fixed if fixed > 0.0 else auto_resolution.scale()
+	_apply_scale()
 	var aa := int(num(&"antialiasing"))
-	var upscaled := scale < 0.99
-	# The upscaler smooths edges itself.
-	var smooth := Viewport.SCREEN_SPACE_AA_DISABLED if aa == 0 or upscaled else (Viewport.SCREEN_SPACE_AA_FXAA if aa == 1 else Viewport.SCREEN_SPACE_AA_SMAA)
-	var msaa := Viewport.MSAA_2X if aa >= 3 and not upscaled and (fixed > 0.0 or auto_resolution.msaa()) else Viewport.MSAA_DISABLED
-	view.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2 if upscaled else Viewport.SCALING_3D_MODE_BILINEAR
-	view.scaling_3d_scale = scale
 	view.use_taa = false
-	view.screen_space_aa = smooth
-	view.msaa_3d = msaa
+	view.screen_space_aa = [Viewport.SCREEN_SPACE_AA_DISABLED, Viewport.SCREEN_SPACE_AA_FXAA, Viewport.SCREEN_SPACE_AA_SMAA, Viewport.SCREEN_SPACE_AA_SMAA][aa]
+	# The dearest smoothing costs a tenth and more, and is the first thing Automatic goes without.
+	view.msaa_3d = Viewport.MSAA_2X if aa >= 3 and fixed > 0.0 else Viewport.MSAA_DISABLED
 	# Bounced light at half size cannot be told from full size on a screen this fine, and saves up to a tenth.
 	RenderingServer.gi_set_use_half_resolution(get_tree().root.size.y > 1300)
 	var level := int(num(&"shadows"))
