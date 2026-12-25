@@ -191,6 +191,12 @@ func _checkpoint(id: StringName, key: String, rebuild: bool) -> void:
 	var stop := level().get_node_or_null(key) as Checkpoint
 	if not check(stop != null, "%s is gone after a reload" % key):
 		return
+	# Standing at the last one may have set off a scene, which may save when it is over
+	if Story.in_cutscene:
+		hurry(true)
+		await until(func() -> bool: return not Story.in_cutscene)
+		await wait(0.1)
+		hurry(false)
 	_before(stop)
 	stop.activate()
 	if not check(stop.used and SaveFile.read().checkpoint == key and SaveFile.read().level == String(id), "%s did not save" % key):

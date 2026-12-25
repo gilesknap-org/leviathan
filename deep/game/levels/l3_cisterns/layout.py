@@ -209,7 +209,11 @@ POOLS = [
 
 def water(L):
     for name, y, bed, c, r, (x0, z0, x1, z1) in POOLS:
-        L.water(x0, z0, x1, z1, y, "tidal", wade=False)
+        if name == "MiddlePool":        # its sheet stops at the rock, but for the spillway: past that it would hang over the bell
+            L.water(-1.5, -19.8, 6, z1, y, "tidal", wade=False)
+            L.water(x0, z0, x1, -19.8, y, "tidal", wade=False)
+        else:
+            L.water(x0, z0, x1, z1, y, "tidal", wade=False)
         L.node("CisternPool", ((x0 + x1) / 2, y, (z0 + z1) / 2), name=name, size=(x1 - x0, 3.6, z1 - z0), bed=bed, shore=(*c, 0), shore_radii=(*r, 0), groups=["tidal"])
     L.water(-46, 78, 46, 142, 22.7, "water", wade=False)
     L.node("CisternPool", (0, 22.7, 110), name="BlackLake", size=(68, 3.6, 52), bed=19.5)

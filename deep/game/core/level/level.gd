@@ -57,7 +57,11 @@ func _begin() -> void:
 	if not Game.checkpoint_id:
 		hud.show_title(title)
 		if intro_cutscene:
-			await Story.cutscene(intro_cutscene)
+			var seen: bool = Game.openings.has(String(level_id))
+			await Story.cutscene(intro_cutscene, seen)
+			if not seen and is_inside_tree():
+				Game.openings[String(level_id)] = true
+				Game.save_completed()
 	_start()
 	began.emit()
 

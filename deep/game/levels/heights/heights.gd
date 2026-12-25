@@ -3,10 +3,14 @@ class_name HeightsLevel extends Level
 
 const TOKENS := [&"heights_token_arcade", &"heights_token_golf", &"heights_token_lake"]
 
+## The puzzle room has no walking mesh of its own.
+const VILLAGE := AABB(Vector3(16.0, 0.0, -35.5), Vector3(15.2, 6.0, 11.2))
+
 var sky: HeightsSky
 var viewing := false
 var _footing := Vector3(57, 0.1, 0)
 var _astray := 0.0
+var _lost_at := Vector3.INF
 
 static func tokens() -> int:
 	var n := 0
@@ -17,11 +21,13 @@ static func tokens() -> int:
 static func goal() -> String:
 	if Game.flag(&"heights_parade_done"):
 		return "Take the cable car"
+	if Game.flag(&"heights_arcade_done") and not Game.flag(&"heights_token_arcade"):
+		return "Take the token from the cashier's cage"
 	match tokens():
 		0: return "Find three brass tokens"
-		1: return "Two more tokens"
-		2: return "One more token"
-	return "Take the tokens to the cable car"
+		1: return "Find two more tokens"
+		2: return "Find the last token"
+	return "Cross the promenade to the cable car"
 
 func _ready() -> void:
 	_sort_surfaces()
@@ -29,7 +35,7 @@ func _ready() -> void:
 		m.visible = false
 	for m: MeshInstance3D in get_node("Rock").find_children("*", "MeshInstance3D", true, false):
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var panel := find_child("SkyPanel", true, false) as Node3D
+	var panel := _node("SkyDoor/SkyPanel") as Node3D
 	if panel:
 		panel.add_child(HeightsParts.part(panel, "skypanel"))
 		HeightsParts.block(panel, Vector3(2.9, 2.4, 0.2), Vector3(0, 1.2, 0))
@@ -94,8 +100,9 @@ func _first_look() -> void:
 	await Story.cutscene(&"cs_heights")
 	Game.set_objective(goal())
 
+## Only what the level itself put under Play: a puzzle's room has nodes of its own, and may use the same names.
 func _node(id: String) -> Node:
-	return find_child(id, true, false)
+	return get_node_or_null("Play/" + id)
 
 func _wire(id: String, what: StringName, to: Callable) -> void:
 	var n := _node(id)
@@ -108,6 +115,8 @@ func _stage() -> int:
 func _on_flag(id: StringName, value: Variant) -> void:
 	if not value:
 		return
+	if id == &"heights_arcade_done":
+		Game.set_objective(goal())
 	if id in TOKENS:
 		Game.set_objective(goal())
 		_mood()
@@ -121,7 +130,8 @@ func _on_flag(id: StringName, value: Variant) -> void:
 # ---- the attractions ---------------------------------------------------
 
 func _on_gallery(points: int) -> void:
-	if points < HeightsGallery.TARGET or Game.flag(&"heights_gallery_won"):
+	# Not on heights_gallery_won: whoever dies in the fight that follows must be able to start it again
+	if points < HeightsGallery.TARGET or Game.flag(&"heights_arcade_done"):
 		return
 	Game.set_flag(&"heights_gallery_won")
 	await get_tree().create_timer(2.2, false).timeout
@@ -144,7 +154,7 @@ func _on_hole(hole: int, _strokes: int) -> void:
 
 ## Hole nine ends beyond the sky. Somebody left the panel on the latch.
 func _open_sky(now: bool) -> void:
-	var panel := _node("SkyPanel") as Node3D
+	var panel := _node("SkyDoor/SkyPanel") as Node3D
 	if not panel or not Game.flag(&"heights_sky_open"):
 		return
 	if now:
@@ -159,7 +169,11 @@ func _open_sky(now: bool) -> void:
 
 func _maybe_parade() -> void:
 	if tokens() >= 3 and not Game.flag(&"heights_parade_done"):
-		(_node("Parade") as HeightsParade).start()
+		var parade := _node("Parade") as HeightsParade
+		if not parade.begun():
+			# With the lake token last you come at it from the side where no checkpoint stands
+			(_node("CheckParade") as Checkpoint).activate()
+			parade.start()
 
 func _on_parade_won() -> void:
 	_mood()
@@ -195,18 +209,22 @@ func _physics_process(delta: float) -> void:
 		_astray = 0.0
 	elif at.y < -3.2:
 		_put_back()
-	elif at.y < -0.6 and ground.distance_to(at) > 1.0:
-		_astray += delta
-		if _astray > 5.0:
+	elif ground.distance_to(at) > 1.0 and at.y < 2.3 and not VILLAGE.has_point(at):
+		_astray = _astray + delta if at.distance_to(_lost_at) < 3.0 else 0.0
+		if _astray == 0.0:
+			_lost_at = at
+		if _astray > (5.0 if at.y < -0.6 else 15.0):
 			_put_back()
 
 func _put_back() -> void:
+	var fell := player.global_position.y < -0.6
 	_astray = 0.0
 	player.velocity = Vector3.ZERO
 	player.global_position = _footing + Vector3.UP * 0.1
 	player.reset_physics_interpolation()
 	Fx.shake(0.5, player.global_position, 6.0)
-	player.take_hit(Hit.make(10.0, &"fall", null, player.global_position + Vector3.UP, Vector3.UP))
+	if fell:
+		player.take_hit(Hit.make(10.0, &"fall", null, player.global_position + Vector3.UP, Vector3.UP))
 
 # ---- how it sounds -----------------------------------------------------
 
@@ -214,6 +232,8 @@ func _put_back() -> void:
 func _mood() -> void:
 	var on_edge := tokens() >= 2 and not bool(Game.flag(&"heights_parade_done"))
 	for z: Zone in find_children("*", "Zone", true, false):
+		if String(z.name).begins_with("Quiet_"):
+			continue
 		if z.has_meta(&"cheerful") or z.music == "calm":
 			z.set_meta(&"cheerful", true)
 			z.music = "tense" if on_edge else "calm"

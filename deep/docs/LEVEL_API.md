@@ -49,7 +49,7 @@ Each builds a decent stand-in model when it has no mesh of its own.
 | `Pickup` | `kind` (rivets, shells, injector, flare, amber, weapon, key), `amount`, `item`, `title`, `flag_on_take`, `direct_on_take`, `objective_on_take` | `item` is the weapon id (`rivet_gun`, `breacher`, `arc_lance`, `spanner`, `grapple`) or the key id. A weapon or key already owned removes its other copies on load, so "in whichever spur you do second" is one pickup per spur plus a flag. `taken` |
 | `LogEntry` | `recording` **or** `title` + `text`, `flag_on_read` | `recording` takes title, words and voice from `core/script.json` and plays while you walk. Text opens a page. Kept in the journal. |
 | `Switch` | `flag`, `doors`, `two_way`, `objective`, `direct`, `sound` | Optional child `Lever` is tilted. `switched(on)`, `throw(on)` |
-| `Door` | `size`, `slide`, `swing`, `open_time`, `automatic`, `stays_open`, `needs_key`, `needs_flag`, `needs_power`, `locked_text`, `start_open` | Origin at the floor, middle of the opening. Own model: a child `Panel` holding meshes and an `AnimatableBody3D` on layer 1. `open()`, `close()`, `seal(on)`; `opened`, `closed`, `refused`. |
+| `Door` | `size`, `slide`, `swing`, `open_time`, `automatic`, `stays_open`, `needs_key`, `needs_flag`, `needs_power`, `locked_text`, `start_open`, `lets_hunters` | Origin at the floor, middle of the opening. Own model: a child `Panel` holding meshes and an `AnimatableBody3D` on layer 1. `open()`, `close()`, `seal(on)`; `opened`, `closed`, `refused`. Whatever is hunting opens a shut door by hand after 1.5 s (skitters 2.5 s), unless it is locked, sealed, `automatic` or waits on a `puzzle_` flag. Clear `lets_hunters` where nothing should follow, such as a safe room. |
 | `UpgradeBench` | | Spends amber. Put one in each safe room. |
 | `Breakable` | `health`, `only` ("blast,pellet"), `surface`, `size`, `drops`, `drop_amount` | A `StaticBody3D`. Bursts into its own meshes. `broken`, `smash()` |
 | `ExplosiveBarrel` | `radius`, `damage`, `fuse`, `acid` | Burns 0.9 s, then goes. Sets off its neighbours. `exploded` |
@@ -97,7 +97,7 @@ grating and water), guns 35 to 50 m, walls cut that to 60 %.
 - `Game.set_flag(&"name")`, `Game.flag(&"name")`, signal `Game.flag_changed(flag, value)`. Flags are saved. Prefix yours with the level: `l2_fuse_east`.
 - `Game.set_objective("Find three fuses")`: shown for five seconds, and again on request.
 - `Story.direct(&"d2_hub")`: maybe said, once per game, never in a zone's first 25 s nor within 4 s of a fight; dropped after 45 s of waiting. Usually set on a `Zone` or `Pickup` instead of called.
-- `await Story.cutscene(&"cs_pump_four")`: letterbox, lines from `core/script.json`, hold to skip. Enemies stand still and the player is safe meanwhile.
+- `await Story.cutscene(&"cs_pump_four")`: letterbox, lines from `core/script.json`, hold to skip. Enemies stand still and the player is safe meanwhile. A level's opening scene is watched once in a game: after a death before the first checkpoint it goes straight to where it ends.
 - `Story.recording(&"iri_03")`: normally through a `LogEntry`.
 
 - `Game.measure(&"olwen")`: Mr Lamb's register of heights takes somebody down. Ids and remarks are in `core/heights.json`. Creatures are measured when a player kills one, wardens at the truce;

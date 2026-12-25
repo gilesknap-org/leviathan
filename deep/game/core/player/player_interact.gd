@@ -18,6 +18,12 @@ func setup(owner_player: Player) -> void:
 	player = owner_player
 
 func tick(delta: float) -> void:
+	var down := Input.is_action_pressed(&"interact")
+	if not down:
+		_armed = true
+	elif not player.controlled:
+		# Held to skip a scene: that is all it was for.
+		_armed = false
 	_scan -= delta
 	if _scan <= 0.0 or not is_instance_valid(target):
 		_scan = 0.05
@@ -25,9 +31,8 @@ func tick(delta: float) -> void:
 	if not target or not player.controlled:
 		progress = 0.0
 		return
-	if not Input.is_action_pressed(&"interact"):
+	if not down:
 		progress = 0.0
-		_armed = true
 		return
 	if not _armed:
 		return

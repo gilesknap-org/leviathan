@@ -33,7 +33,11 @@ func run() -> Array[String]:
 		doors.append(door)
 	doors[1].seal(true)
 	NavBake.bake(arena.find_children("*", "NavigationRegion3D", true, false)[0])
-	await ticks(4)
+	var map := arena.get_world_3d().navigation_map
+	for i in 600:
+		await ticks(1)
+		if NavigationServer3D.map_get_closest_point(map, Vector3(120, 0, -4)).distance_to(Vector3(120, 0, -4)) < 1.0:
+			break
 	var player := arena.player
 	player.invulnerable = true
 	player.place(Transform3D(Basis.IDENTITY, Vector3(100, 0.05, 6)))
@@ -45,8 +49,11 @@ func run() -> Array[String]:
 	for i in 2:
 		_send(hosts[i], Vector3(100 + i * 20, 0, 6))
 	var opened := -1
+	var skitter := hosts[0] as Skitter
 	for i in 420:
 		await get_tree().physics_frame
+		# Not up a wall on the way there; once there, wanting to all the time.
+		skitter._climb_wait = 0.0 if skitter._door else 1.0
 		if doors[0].is_open and opened < 0:
 			opened = i
 		for k in 2:
