@@ -29,6 +29,17 @@ def face(m, mat, v, n, **kw):
     m.add(mat, v, [n] * 4, idx, **kw)
 
 
+def no_crumbs(m, least=60):
+    """A sculpted mesh without the little islands that came loose from it: fewer triangles than that."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    for lots in m.parts.values():
+        for k, (v, n, c, uv, idx) in enumerate(lots):
+            same = np.unique(np.round(v, 3), axis=0, return_inverse=True)[1].reshape(-1); t = same[idx]; g = coo_matrix((np.ones(len(t) * 2), (np.r_[t[:, 0], t[:, 1]], np.r_[t[:, 1], t[:, 2]])), shape=(same.max() + 1,) * 2)
+            part = connected_components(g, directed=False)[1][t[:, 0]]; lots[k] = (v, n, c, uv, idx[np.bincount(part)[part] >= least])
+    return m
+
+
 def both(m, mat, v, n):
     face(m, mat, v, n); face(m, mat, v, -np.asarray(n, float))
 
@@ -78,7 +89,7 @@ def walkway(pts, width=1.6, rails="lr", plank=False, gaps=(), brackets=None, thi
                 if rng.random() < 0.05:
                     continue
                 a = a - side[j] * rng.uniform(0, 0.12); b = b + side[j] * rng.uniform(0, 0.12)
-                m.beam(["wood_wet", "wood", "wood_dark"][rng.integers(3)], a - (0, 0.03, 0), b - (0, 0.03, 0), (0.22, 0.05), up=t[j], grime=0.35)
+                m.beam(["wood_wet", "wood", "wood_dark"][rng.integers(3)], a - (0, 0.03, 0), b - (0, 0.03, 0), (0.05, 0.22), up=t[j], grime=0.35)          # flat, not on edge: up is the way along
         else:
             uv = lambda q: ((q @ side[j]) * 4, (q @ t[j]) * 4)
             face(m, "grate", v, n, uv=[uv(q) for q in v])

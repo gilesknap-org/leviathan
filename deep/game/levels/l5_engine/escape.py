@@ -7,6 +7,7 @@ import parts as P
 from parts import MAT, at, solid
 from rock import HOLE, SEA, topside
 from solids import Mesh, euler, look_basis, smooth_path
+from walls import end, ground, seat
 
 
 LANDINGS = (22, 74, 130, 182)
@@ -70,7 +71,7 @@ def garden(L):
         if not clear(x, z): continue
         near = 50.0 if math.hypot(x - 30, z + 78) > 7.5 else 49.3; c = hue[int((x * 0.13 + z * 0.09 + rng.uniform(-0.8, 0.8)) % 5)]; k = rng.random()
         o = frond(rng, rng.uniform(0.7, 2.6), MAT + c) if k < 0.55 else (fan(rng, rng.uniform(0.6, 1.9), MAT + c) if k < 0.86 else snail(rng, rng.uniform(0.12, 0.3)))
-        m.merge(o, (x, near - 0.06, z), rng.uniform(0, 360)); n += 1
+        m.merge(o, (x, ground(x, z, near) - 0.05, z), rng.uniform(0, 360)); n += 1
     L.mesh(m, solid=False, name="GardenGrowth", far=70)
     m = Mesh()                                          # a low sward of blades in beds, thick at the foot of the tall things
     for k in range(46):
@@ -78,7 +79,7 @@ def garden(L):
         for i in range(16):
             x, z = cx + rng.normal(0, 0.7), cz + rng.normal(0, 0.7)
             if not clear(x, z): continue
-            y = (50.0 if math.hypot(x - 30, z + 78) > 7.5 else 49.3) - 0.05; h = rng.uniform(0.12, 0.42)
+            y = ground(x, z, 50.0 if math.hypot(x - 30, z + 78) > 7.5 else 49.3) - 0.04; h = rng.uniform(0.12, 0.42)
             for b in range(3):
                 f = rng.uniform(0, 6.28); d = np.array([math.cos(f), 0, math.sin(f)]); m.tube(MAT + c, [(x, y, z), (x, y + h * 0.7, z) + d * h * 0.2, (x, y + h, z) + d * h * 0.6], [0.018, 0.022, 0.004], 4, squash=0.3, wear=0.25)
     L.mesh(m, solid=False, name="GardenSward", far=32)
@@ -86,22 +87,22 @@ def garden(L):
 
 def hall(L):
     """Bell-ropes: long stalks from the vault, each with a lit bud. The draught up the middle stays clear."""
-    rng = np.random.default_rng(6); m = Mesh()
+    rng = np.random.default_rng(6); m, stalks = Mesh(), Mesh()
     for k in range(26):
         a, r = k * 137.5, 8.0 + 9.0 * rng.random(); x, _, z = at(a, r, 0) * (1.05, 1, 0.95) + (-28, 0, -128); y = rng.uniform(66, 92); c = ("g_gold", "g_gold", "g_rose", "g_violet")[k % 4]; s = rng.uniform(0.7, 1.35)
         if x < -34 and abs(z + 130) < 3.2: continue       # the way across to the ledge
-        d = rng.uniform(-0.5, 0.5, (3, 2)); p = [(x, 104, z), (x + d[0, 0], y + (104 - y) * 0.6, z + d[0, 1]), (x + d[1, 0], y + (104 - y) * 0.25, z + d[1, 1]), (x, y, z)]
-        m.tube(MAT + c, smooth_path([np.array(q, float) for q in p], 2.0), 0.035 * s, 5, wear=0.12); m.tube(MAT + c, [(x, y + 0.1, z), (x, y - 0.12 * s, z), (x, y - 0.5 * s, z), (x, y - 0.95 * s, z), (x, y - 1.15 * s, z)], [0.04 * s, 0.20 * s, 0.34 * s, 0.22 * s, 0.03 * s], 10, wear=0.9)
+        d = rng.uniform(-0.5, 0.5, (3, 2)); v = 86 + seat((x, 86, z), (0, 1, 0), 18, 24) + 0.09; p = [(x, v, z), (x + d[0, 0], y + (v - y) * 0.6, z + d[0, 1]), (x + d[1, 0], y + (v - y) * 0.25, z + d[1, 1]), (x, y, z)]
+        stalks.tube(MAT + c, smooth_path([np.array(q, float) for q in p], 2.0), 0.035 * s, 5, wear=0.12); m.tube(MAT + c, [(x, y + 0.1, z), (x, y - 0.12 * s, z), (x, y - 0.5 * s, z), (x, y - 0.95 * s, z), (x, y - 1.15 * s, z)], [0.04 * s, 0.20 * s, 0.34 * s, 0.22 * s, 0.03 * s], 10, wear=0.9)
         for j in range(5):
             f = j * 1.2566 + k; e = np.array([math.cos(f), 0, math.sin(f)]); m.tube("flesh_prop", [np.array((x, y + 0.05, z)) + e * 0.10 * s, np.array((x, y - 0.35 * s, z)) + e * 0.42 * s, np.array((x, y - 0.95 * s, z)) + e * 0.36 * s], [0.07 * s, 0.10 * s, 0.015], 5, squash=0.35)
-    L.mesh(m, solid=False, name="HallLanterns")
+    L.mesh(m, solid=False, name="HallLanterns"); L.mesh(stalks, solid=False, name="HallCords")
 
 
 def bell(L):
     m = Mesh(); rng = np.random.default_rng(8)          # the raft: a flat cap of the old rock with a skin of light round it
     m.rock("rock_wet", 1.0, (0, -0.75, 0), None, seed=5, detail=3, squash=(3.1, 0.8, 3.1)); m.cyl("rock_wet", 2.75, 0.32, (0, -0.32, 0), seg=22, bevel=0.1, wet=1.0)
     for k in range(26):
-        a = k * 0.2417; m.tube(MAT + "g_teal", [(2.8 * math.cos(a), -0.25, 2.8 * math.sin(a)), (3.0 * math.cos(a), -0.9, 3.0 * math.sin(a)), (2.9 * math.cos(a), -1.5 - rng.random(), 2.9 * math.sin(a))], 0.03, 5)
+        a = k * 0.2417; m.tube(MAT + "g_teal", [(2.7 * math.cos(a), -0.25, 2.7 * math.sin(a)), (3.0 * math.cos(a), -0.9, 3.0 * math.sin(a)), (2.9 * math.cos(a), -1.1 - 0.85 * rng.random(), 2.9 * math.sin(a))], 0.03, 5)
     out = Mesh(); out.merge(m, (-71.95, 85.0, -132.6)); L.mesh(out, solid=False, name="Raft")
 
 
@@ -127,6 +128,10 @@ def arches(L):
         for d in (-9, 0, 9): k.beam("wood_dark", bore(p + d, 12.9, y - 0.15), bore(p + d, 16.0, y - 2.6), (0.2, 0.2)); k.beam("wood_dark", bore(p + d, 12.8, y - 0.2), bore(p + d, 15.6, y - 0.2), (0.18, 0.16))
         L.mesh(k, solid=False, name="LandingProps")
     q = bore(205, 9.8, 125.0); solid(L, P.walkway([bore(204, 11.6, 125.0), bore(204, 5.5, 125.2)], width=1.6, rails="", plank=True), "LastBoard")
+    k = Mesh()                               # it goes out over nothing on two struts, and hangs on to the boards behind it
+    side = lambda r: math.degrees(0.76 / r)          # under the board's two edges
+    for s in (-1, 1): a = bore(204 + s * side(7.6), 7.6, 124.93); d = bore(204 + s * side(16.2), 16.2, 119.6) - a; k.beam("wood_dark", a, end(a, d, np.linalg.norm(d), 0.3, 18), (0.3, 0.3)); k.beam("wood_dark", bore(204 + s * side(11.2), 11.2, 122.5), bore(204 + s * side(11.2), 11.2, 124.9), (0.2, 0.2))
+    L.mesh(k, solid=False, name="LastProps")
     # The canteen's round window, seen across the shaft
     w = bore(66, 14.6, 121.6); k = Mesh(); k.lathe("brass", [(1.25, -0.2), (1.55, -0.2), (1.55, 0.25), (1.25, 0.25)], (0, 0, 0), euler(x=90), 36, wear=0.5); k.cyl("window_lit", 1.27, 0.06, (0, 0, 0.02), euler(x=90), 30)
     for a in (0, 90): k.beam("brass", (-1.27 if a == 0 else 0, 0 if a == 0 else -1.27, -0.1), (1.27 if a == 0 else 0, 0 if a == 0 else 1.27, -0.1), (0.08, 0.08))
@@ -139,7 +144,7 @@ def shore(L):
     for k in range(420):
         x, z = rng.uniform(-110, -28), rng.uniform(-214, -134)
         if math.hypot(x - HOLE[0], z - HOLE[1]) < 9 or x < -109 or (abs(z + 174) < 2.4 and x < -70): continue
-        y = g(x, z); s = rng.uniform(0.35, 0.9)
+        y = ground(x, z, g(x, z)); s = rng.uniform(0.35, 0.9)
         for b in range(9):
             a = rng.uniform(0, 6.28); l = s * rng.uniform(0.7, 1.2); d = np.array([math.cos(a), 0, math.sin(a)]); m.tube(MAT + "grass", [(x, y - 0.1, z) + d * 0.08, (x, y + l * 0.6, z) + d * 0.18 * l, (x, y + l * 0.85, z) + d * 0.62 * l], 0.022, 4, squash=0.35)
     L.mesh(m, solid=False, name="Tussocks", far=90)
@@ -151,6 +156,7 @@ def shore(L):
     # Posts and rope down the cliff
     x, z = -109.0, -174.0; y = g(x + 1.5, z); k = Mesh()
     for s in (-0.5, 0.5):
-        k.beam("wood_wet", (x, y - 0.6, z + s), (x, y + 1.35, z + s), (0.14, 0.14), grime=0.3); k.tube("rope", smooth_path([(x, y + 1.2, z + s), (x - 1.5, y + 0.7, z + s), (x - 2.6, y - 1.5, z + s), (x - 3.0, y - 9, z + s)], 0.4), 0.03, 6)
-    for i in range(24): k.beam("wood_wet", (x - 2.0 - min(i, 4) * 0.24, y + 0.35 - i * 0.38, z - 0.5), (x - 2.0 - min(i, 4) * 0.24, y + 0.35 - i * 0.38, z + 0.5), (0.05, 0.07))
+        k.beam("wood_wet", (x, y - 0.6, z + s), (x, y + 1.35, z + s), (0.14, 0.14), grime=0.3); way = smooth_path([(x, y + 1.2, z + s), (x - 1.5, y + 0.7, z + s), (x - 2.6, y - 1.5, z + s), (x - 3.0, y - 9, z + s)], 0.4); k.tube("rope", way, 0.03, 6)
+    far = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(way, axis=0), axis=1))])          # the rungs sit on the two ropes, however these run
+    for d in np.arange(2.2, far[-1] - 1.6, 0.38): q = [float(np.interp(d, far, way[:, j])) for j in range(2)]; k.beam("wood_wet", (*q, z - 0.56), (*q, z + 0.56), (0.05, 0.07))
     L.mesh(k, solid=False, name="RopeWay"); L.settings["rope"] = [x, y, z]
