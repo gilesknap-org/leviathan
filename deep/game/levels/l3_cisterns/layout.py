@@ -225,7 +225,7 @@ def make():
     L = Cisterns("l3_cisterns", "The Cisterns", seed=33)
     L.settings["environment"] = "cistern"
     L.settings["rock"] = "rock"
-    L.settings["fx"] = dict(interval=9.0, strength=0.5, breath_period=36.0, tide_period=36.0, tide_height=2.5, dust=0.35, ceiling_dust=False)
+    L.settings["fx"] = dict(interval=9.0, strength=0.5, breath_period=36.0, tide_period=36.0, tide_height=2.5, dust=0.35, ceiling_dust=False, open_sky=0.0)
     rock(L)
     water(L)
     L.start(-12, 5.0, 58, 0)
