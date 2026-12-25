@@ -141,11 +141,12 @@ void fragment() {
 		slope += (r1.xy * 0.10 + r2.xy * 0.12) * relief;
 	}
 	// The great wave. Its face is dark and drawn upwards; its lip is torn and falls down the face in tongues; behind it all is white
-	float stands = 0.0, edge = 0.0;
+	float stands = 0.0, edge = 0.0, under = 0.0;
 	if (great) {
 		vec3 sg = surge_slope(p, clock); vec2 q = surge_place(p, tau);
 		stands = clamp(surge_crest(p, q.y, tau) / 7.4, 0.0, 1.0);
 		slope = slope * mix(1.0, 0.8, stands) + sg.yz;
+		under = smoothstep(0.02, -0.06, dot(normalize(vec3(-s.y - sg.y, 1.0, -s.z - sg.z)), v)) * smoothstep(0.0, 0.1, stands);
 		float grown = smoothstep(-1.8, -0.5, tau);
 		// Down the face by the way the water goes, not by the map, or a steep wall would draw everything out into icicles
 		float down = q.x + max(surge_crest(p, q.y, tau) - sg.x, 0.0) * 0.85 * step(0.0, q.x);
@@ -251,10 +252,13 @@ void fragment() {
 	spark /= 1.0 + 0.8 * max(spark.r, max(spark.g, spark.b));
 	vec3 col = mix(water + spark, froth, clamp(thick, 0.0, 1.0));
 	col = far_rain(col, CAMERA_POSITION_WORLD, world);
+	// Seen from below, while the great wave stands over our eye, it does not mirror the sky: it is the dark water of sea_flood
+	col = mix(col, (dot(sky_glow(vec3(0.0, 1.0, 0.0)), vec3(0.6)) * 2.0 + flash * 0.10) * vec3(0.045, 0.200, 0.155) * (0.75 + 0.5 * lace) + vec3(0.0010, 0.0016, 0.0012), under);
 	EMISSION = col;
 	ALBEDO = mix(vec3(0.004, 0.012, 0.014), vec3(0.62, 0.68, 0.70), thick) * exp(-dist * rain_far);
 	ROUGHNESS = mix(mix(0.10, 0.34, blur), 0.8, thick);
 	SPECULAR = mix(0.5, 0.2, thick) * (1.0 - 0.9 * stands);
-	ALBEDO *= 1.0 - 0.62 * stands;
+	ALBEDO *= (1.0 - 0.62 * stands) * (1.0 - under);
+	SPECULAR *= 1.0 - under;
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 }

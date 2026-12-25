@@ -18,10 +18,12 @@ void fragment() {
 	float threads = texture(foam_map, vec2(across / 0.62, along / 3.4 - clock * 1.5)).r * 0.6 + texture(foam_map, vec2(across / 0.23 + 0.3, along / 1.5 - clock * 2.6)).r * 0.5;
 	float beads = texture(foam_map, vec2(across / 0.42, along / 0.60 - clock * 5.0)).r;
 	float thick = texture(foam_map, vec2(across / 2.6, along / 9.0 - clock * 0.4)).b, air = clamp(exp(-up * 1.3) + (thick - 0.45) * 1.1, 0.0, 1.0);
-	float white = smoothstep(0.90 - air * 0.50, 1.22 - air * 0.50, threads) * (0.45 + 0.55 * beads);
-	white = max(white, smoothstep(0.50, 0.0, up - 0.30 * threads) * (0.45 + 0.35 * beads + 0.35 * threads));   // its top edge is froth
+	float white = smoothstep(0.90 - air * 0.50, 1.22 - air * 0.50, threads) * (0.45 + 0.55 * beads) * 0.45;     // more, and it looks like leaves
+	// Its top is as dark as the sea it belongs to, and torn: a plain pale band there looks like a cut edge
+	float torn = smoothstep(0.42, 0.72, threads + (beads - 0.5) * 0.35);
+	white = max(white * smoothstep(0.0, 0.8, up), smoothstep(0.55, 0.0, up - 0.45 * threads) * torn * 0.4);
 	float above = dot(sky_glow(vec3(0.0, 1.0, 0.0)), vec3(0.6)) * 2.0 + flash * 0.10;
-	vec3 deep = above * vec3(0.045, 0.200, 0.155) * (0.55 + 0.9 * air + 0.5 * thick);
+	vec3 deep = above * vec3(0.045, 0.200, 0.155) * (0.40 + 0.30 * air + 0.5 * thick);
 	// Our own lamps reach a hand's breadth into it, along the sill most of all
 	float ours = exp(-max(pane.y - 0.30, 0.0) * 5.0) + 0.45 * exp(-max(1.30 - pane.y, 0.0) * 6.0);
 	vec3 warm = vec3(0.060, 0.034, 0.014) * ours;
