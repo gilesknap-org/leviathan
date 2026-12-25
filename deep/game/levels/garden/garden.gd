@@ -20,6 +20,9 @@ const MEND := 9.0
 var viewing := false
 var mended: Array[float] = [0.0, 0.0, 0.0]
 var strider: GardenStrider
+var biscuit: Biscuit
+var life := GardenLife.new()
+var mending := GardenMending.new()
 ## The hands are down unless something has to be fought.
 var fighting := false
 var _materials: Array[ShaderMaterial] = []
@@ -48,6 +51,9 @@ func _ready() -> void:
 	_show()
 	for body: Node in get_node("Rock").find_children("*", "CollisionObject3D", true, false):
 		body.set_meta(&"surface", "flesh")
+	life.name = "Life"
+	add_child(life)
+	add_child(mending)
 	super()
 
 func _part(id: String) -> Node:
@@ -57,13 +63,7 @@ func _start() -> void:
 	_footing = player.global_position
 	strider = _part("Strider")
 	Game.flag_changed.connect(_on_flag)
-	for id: StringName in [&"MendLight", &"MendWater"]:
-		var touch: Interactable = _part(id)
-		if touch:
-			touch.enabled = not Game.flag(CUTS[0 if id == &"MendLight" else 1].flag)
-			touch.used.connect(func(_p: Player) -> void:
-				touch.enabled = false
-				Game.set_flag(CUTS[0 if id == &"MendLight" else 1].flag))
+	_bring_biscuit()
 	_hook(&"Arrive", _arrive)
 	_hook(&"Leave", _end)
 	var shut := CollisionShape3D.new()
@@ -91,7 +91,33 @@ func _hook(id: StringName, what: Callable) -> void:
 func _arrive() -> void:
 	if not Game.flag(&"garden_seen") and not Story.in_cutscene:
 		Game.set_flag(&"garden_seen")
+		_bring_pebble()
 		await Story.cutscene(&"cs_garden")
+
+## The scene is played in one's own view: a snail comes straight at whoever has arrived, as fast as it can, with a present.
+func _bring_pebble() -> void:
+	var snail := GardenSnail.new()
+	snail.size = 0.8
+	var ahead := -player.global_basis.z.slide(Vector3.UP).normalized()
+	snail.position = player.global_position + ahead * 7.0 + ahead.cross(Vector3.UP) * 0.9 + Vector3.UP * 1.5
+	snail.rotation.y = player.global_rotation.y + PI
+	add_child(snail)
+	snail.fetch(player.global_position + ahead * 1.5, 0.85)
+	var given := [false]
+	var told := func(id: StringName) -> void:
+		if id == &"gar_03":
+			given[0] = true
+			snail.put_down()
+	Story.line_started.connect(told)
+	while not given[0] and Story.in_cutscene or snail.age < 1.0:
+		await get_tree().physics_frame
+		if not is_inside_tree() or not is_instance_valid(snail):
+			return
+		if not given[0]:
+			var off := (snail.global_position - player.global_position) * Vector3(1, 0, 1)
+			snail.aim(player.global_position + off.normalized() * 1.5)
+	Story.line_started.disconnect(told)
+	snail.put_down()
 
 # ---- notes ---------------------------------------------------------------
 
@@ -145,6 +171,52 @@ func _end() -> void:
 	if Game.flag(&"garden_open") and not finished and player.alive:
 		finish()
 
+# ---- Biscuit -------------------------------------------------------------
+
+## It comes along, points at the cuts, and sniffs at whatever sings.
+func _bring_biscuit() -> void:
+	biscuit = (load("res://people/biscuit/biscuit.tscn") as PackedScene).instantiate()
+	biscuit.position = player.global_position + player.global_basis * Vector3(1.4, 0.2, 1.0)
+	biscuit.rotation.y = player.global_rotation.y
+	add_child(biscuit)
+	GardenLife.lift(biscuit.model, 0.6)
+	_worth(&"DuetMarker", &"puzzle_duet")
+	for c: Node in get_tree().get_nodes_in_group(&"garden_chime"):
+		c.add_to_group(&"biscuit_likes")
+	var note := _part("OlwensNote")
+	if note:
+		note.add_to_group(&"biscuit_likes")
+
+func _worth(id: StringName, flag: StringName) -> void:
+	var n := _part(id)
+	if n:
+		n.set_meta(&"flag", flag)
+		n.add_to_group(&"biscuit_spot")
+
+## The strider carries it too. It sits beside whoever rides, and is put down with them.
+func _seat_biscuit(delta: float) -> void:
+	if not biscuit or not strider:
+		return
+	var up := strider.riding() and (strider.moving or biscuit.global_position.distance_to(player.global_position) > 5.0)
+	if up == biscuit.is_physics_processing():
+		biscuit.set_physics_process(not up)
+		biscuit.velocity = Vector3.ZERO
+		if up:
+			biscuit.act(&"sit", "happy")
+			biscuit.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON
+		else:
+			biscuit.set_following(true)
+			biscuit._to(Biscuit.Do.FOLLOW)
+	if up:
+		var seat := strider.to_global(Vector3(1.5, 0.02, -0.9))
+		var near := biscuit.global_position.distance_to(seat)
+		if near > 12.0:
+			biscuit.global_position = strider.to_global(Vector3(1.5, 0.02, 2.4))
+			biscuit.reset_physics_interpolation()
+		biscuit.global_position = biscuit.global_position.move_toward(seat, delta * (4.0 if near > 0.4 else 2.4))
+		biscuit.global_rotation.y = lerp_angle(biscuit.global_rotation.y, strider.global_rotation.y, 1.0 - exp(-3.0 * delta))
+		biscuit.model.watching = strider.to_global(Vector3(0, 5, -7))
+
 # ---- hands ---------------------------------------------------------------
 
 func rouse(on: bool) -> void:
@@ -169,6 +241,7 @@ func _physics_process(delta: float) -> void:
 	if viewing or not player or not is_instance_valid(player):
 		return
 	_rest_hands()
+	_seat_biscuit(delta)
 	var at := player.global_position
 	# The air over the hollow bears you up: nobody is hurt by falling here
 	if at.y < -5.0 and at.z < -134.0 and at.z > -220.0 and player.velocity.y < -6.5:
