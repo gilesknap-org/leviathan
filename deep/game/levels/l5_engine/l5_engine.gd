@@ -14,6 +14,7 @@ var pull: EnginePull
 var rhythm: EngineRhythm
 var words: EngineWords
 var escape: EngineEscape
+var ending: EngineEnding
 var brood: Brood
 var bags: EngineBags
 var fight: EncounterZone
@@ -30,6 +31,7 @@ func _start() -> void:
 	rhythm = $Play/TheCollar
 	words = $Play/Words
 	escape = $Play/TheEscape
+	ending = $Play/EndingStage
 	fight = $Play/BroodFight
 	pull.setup(bore)
 	heart.cracked.connect(_crack_shell)
@@ -59,7 +61,7 @@ func _start() -> void:
 	add_child(bearings)
 	bearings.setup(self)
 	if viewing:
-		($Play/EndingStage as Node3D).show.call_deferred()
+		ending.show.call_deferred()
 
 func _restore() -> void:
 	# A restart comes back to before the bore was pulled, or to the way out.
@@ -69,6 +71,7 @@ func _restore() -> void:
 		_hide(["Trunk", "Shell"])
 		WorldFx.current.interval = 9.0
 		if Game.flag(&"l5_out"):
+			ending.prepare()
 			_nobody_left()
 			_open_air()
 			_ashore()
@@ -131,6 +134,8 @@ func _on_flag(id: StringName, value: Variant) -> void:
 		if n == 3:
 			bore.still()
 			Story.direct(&"d5_sacs")
+	elif id == &"l5_answered":
+		ending.prepare()          # a second player hears of the way out by this alone
 	elif id == &"l5_control" and heart.feeds_shut() < 3:
 		Game.set_objective(LEFT[heart.feeds_shut()])
 
@@ -325,6 +330,7 @@ func _run_for_it(at_clock: float) -> void:
 	Music.set_state(&"combat")
 	EngineSound.play("inhale", self, null, 0.0)
 	escape.begin(player, at_clock)
+	ending.prepare()
 	for fx in find_children("Breath*", "GPUParticles3D", true, false):
 		(fx as GPUParticles3D).emitting = true
 
@@ -385,6 +391,8 @@ func _aboard() -> void:
 		return
 	_leaving = true
 	Game.set_flag(&"wardens_saved", int(Game.flag(&"wardens_saved")) + _allies.filter(func(e: Variant) -> bool: return is_instance_valid(e) and (e as Enemy).alive).size())
+	player.set_control(false)
+	await ending.prepare()
 	hud.visible = false
 	await Story.cutscene(&"cs_ending")
 	_last_picture()
@@ -398,7 +406,7 @@ func _last_picture() -> void:
 	cam.global_transform = shot.global_transform
 	cam.fov = 50.0
 	cam.make_current()
-	($Play/EndingStage as Node3D).hide()
+	ending.hide()
 	var tally := EngineTally.new()
 	add_child(tally)
 	await tally.finished

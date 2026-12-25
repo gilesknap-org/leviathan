@@ -9,7 +9,7 @@ import sets
 from escape import LANDINGS, bore
 from parts import at
 from rock import HOLE, topside
-from walls import hang
+from walls import arch, hang
 
 
 def p3(p): return tuple(float(v) for v in p)
@@ -29,7 +29,7 @@ def tube(L, pts, gap=2.4, well=False, arches=True, first=0):
         for side in (s, -s):
             n = ("vessel_gill", "fungus_shelf", "vessel_opening", "vessel_gill", "shell_cluster", "vessel_gill")[(k + (side is s) * 2) % 6]; hang(L, n, eye + (0, 0.35 * math.sin(i * 2.1), 0), side, sink=0.1, far=5, grow=n in ("shell_cluster",), scale=0.8 + 0.3 * abs(math.sin(i * 1.7)))
         if k in (1, 4): hang(L, "hanging_sac" if well or i % 2 else "hanging_sacs", eye, (0, 1, 0), sink=0.12, far=6, face=(0.01, 0, -1), scale=0.75)
-        if arches and i % 2 == 0 and i >= first: L.piece("cartilage_arch", *p3(p - (0, 0.3, 0)), math.degrees(math.atan2(-f[0], -f[2])), scale=0.98, collide=False)
+        if arches and i % 2 == 0 and i >= first: arch(L, p, f, 0.98)
 
 
 def build(L):
@@ -91,11 +91,11 @@ def bell(L):
 
 def arches(L):
     for k, p in enumerate(LANDINGS):
-        q = bore(p, 14.4, 110.0 + (p + 8) / 213 * 15); L.set((sets.tea_break, sets.half_done, sets.stores, sets.half_done)[k], *p3(q), math.degrees(math.atan2(q[0] - HOLE[0], q[2] - HOLE[1])), **({"lamp": k != 3} if k != 2 else {}))
+        q = bore(p, 14.4, 109.951 + (p + 8) / 213 * 15); L.set((sets.tea_break, sets.half_done, sets.stores, sets.half_done)[k], *p3(q), math.degrees(math.atan2(q[0] - HOLE[0], q[2] - HOLE[1])), **({"lamp": k != 3} if k != 2 else {}))
     L.litter((-84, 103, -192), (-48, 130, -156), amount=0.6, plants=0.6); L.set(crew.mending, HOLE[0] + 9, 104.2, HOLE[1] + 6, 60, ground=True)
 
 
 def shore(L):
     for x, z in ((-90, -160), (-97, -183), (-84, -186), (-103, -166), (-76, -158)): y = float(topside(np.array(x), np.array(z))); L.set(sets.fallen, x, y, z, x * 7 % 360, ground=True)
     for x, z in ((-80, -170.4), (-90, -170.6), (-100, -171.6)): L.piece("survey_post", x, float(topside(np.array(x), np.array(z))) - 0.1, z, 90, tilt=(3, 5)); L.pieces[-1]["drop"] = True
-    L.path((-76, 167.5, -174), (-90, 163, -174), (-106, 157, -174), width=1.6); L.scatter("pebbles", 0.5, lo=(-122, 150, -222), hi=(-20, 186, -122), scale=(0.7, 1.4)); L.scatter("rock_a", 0.03, lo=(-122, 150, -222), hi=(-20, 186, -122), scale=(0.5, 2.0), align=0.5, sink=0.2)
+    L.path((-76, 167.5, -174), (-90, 163, -174), (-106, 157, -174), width=1.6); L.scatter("pebbles", 0.5, lo=(-122, 150, -222), hi=(-20, 186, -122), scale=(0.7, 1.4), align=0.9); L.scatter("rock_a", 0.03, lo=(-122, 150, -222), hi=(-20, 186, -122), scale=(0.5, 2.0), align=0.8, sink=0.25)
