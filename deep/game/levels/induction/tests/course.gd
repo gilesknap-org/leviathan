@@ -10,6 +10,8 @@ const CourseRig := preload("res://levels/induction/tests/rig.gd")
 var course: Induction
 var plays := RoomPlays.new()
 var hosting := false
+## Seconds a machine may take to get into the course.
+var patience := 30.0
 ## Announcements this machine has said aloud, with how long the recording was.
 var heard := {}
 
@@ -46,7 +48,7 @@ func play(args: PackedStringArray) -> void:
 		Game.new_game(Tuning.STANDARD)
 	elif not _say(await _join(int(args[1])), "the guest is let in"):
 		return
-	if not _say(await _until(_here, 30.0), "both are in the course, which the two-player game starts with"):
+	if not _say(await _until(_here, patience), "both are in the course, which the two-player game starts with"):
 		return
 	course = Game.level
 	if args[2] == "left":
@@ -222,7 +224,7 @@ func _left(port: int) -> void:
 	await _frames(30)
 	if hosting:
 		_say(await _until(func() -> bool: return course.hud._open is CoopAloneScreen, 15.0), "the one left is told, and offered a way out")
-		_say(await _until(_here, 30.0), "the other comes back")
+		_say(await _until(_here, patience), "the other comes back")
 		_say(await _until(func() -> bool: return not course.hud._open and not get_tree().paused, 3.0), "and play goes on by itself")
 		await _frames(120)
 		return

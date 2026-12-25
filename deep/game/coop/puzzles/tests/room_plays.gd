@@ -590,7 +590,11 @@ func _step_off(p: Pilot, up: float, ledge: Vector3, most := 16.0) -> bool:
 			ok = true
 			break
 	p.rest()
-	return check(ok, "%s could not step off to %s: %s" % [p.player.name, ledge, at(p)])
+	if not check(ok, "%s could not step off to %s: %s" % [p.player.name, ledge, at(p)]):
+		return false
+	# Over a slow line they hear of it late and slide on. Back to the spot, or the next wheel is out of reach.
+	await ticks(12 + lag)
+	return Vector2(at(p).x - ledge.x, at(p).z - ledge.z).length() < 0.8 or await go(p, [ledge])
 
 func play_7() -> bool:
 	await go(b, [Vector3(3.5, 0, -4.5), Vector3(3.5, 0, -8)])

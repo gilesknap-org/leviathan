@@ -3,6 +3,7 @@ extends "res://levels/induction/tests/course.gd"
 #   run.sh render --script res://coop/puzzles/tests/net.gd -- acts=res://levels/induction/tests/look.gd rooms=line+end show=<folder> most=1500
 
 func play(args: PackedStringArray) -> void:
+	patience = 500.0
 	Settings.volatile = true
 	Settings.put(&"fullscreen", false)
 	Settings.put(&"quality", 0)
