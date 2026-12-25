@@ -20,10 +20,10 @@ Change most keys and buttons in **Settings > Buttons**. Look and Pause are fixed
 | Use, pick up, open      | E                      | X                                |
 | Jump, climb a ledge     | Space                  | A                                |
 | Climb a ladder          | E, then W or S         | X, then left stick up or down    |
-| Slide down a ladder     | Hold Ctrl              | B, again to stop                 |
+| Slide down a ladder     | Hold Ctrl              | Press B, then B again to stop    |
 | Sprint                  | Hold Shift             | Click left stick                 |
 | Dash                    | Q or Alt               | Left bumper                      |
-| Crouch                  | Hold Ctrl              | B, again to stand                |
+| Crouch                  | Hold Ctrl              | Press B, then B again to stand   |
 | Slide                   | Crouch while sprinting | Crouch while sprinting           |
 | Spanner strike          | V or mouse button 4    | Click right stick                |
 | Grapple                 | C or middle button     | Right bumper                     |
@@ -44,10 +44,10 @@ Change most keys and buttons in **Settings > Buttons**. Look and Pause are fixed
 To climb a ledge, move towards it and hold Jump. On a ladder, press Jump or Use to let go. Use Sprint to climb faster. On the weapon wheel, release Z or Y to take your pick.
 You start with almost nothing. Some buttons only work once you find the right tool.
 
-**Used to the first Halo games?** Choose **Settings > Buttons > Controller layout > Classic Halo**. Then click the
-right stick to aim, and again to stop. The left trigger throws a flare, B strikes with the spanner, and D-pad left
-gives you the next weapon. Hold the left stick in to crouch. The left bumper sprints as you move forward, and dashes
-any other way. Changing layout resets your controller buttons.
+**Used to the first Halo games?** Choose **Settings > Buttons > Controller layout > Classic Halo**. Click the right
+stick to aim and again to stop. The left trigger throws a flare, B strikes with the spanner and D-pad left selects the
+next weapon. Hold the left stick in to crouch. Press the left bumper while moving forwards to sprint. Press it again,
+or while moving in another direction, to dash. Changing layout resets your controller buttons.
 
 ## Staying alive
 
