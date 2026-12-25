@@ -38,7 +38,7 @@ const STATION := {
 	"tile_white": ["bfc4bb", "concrete", {roughness = 0.2, relief = 0.12, tile = 0.15, wear = 0.0, chips = 0.0, rough_map = 0.25}],
 	"tile_green": ["31594f", "concrete", {roughness = 0.2, relief = 0.12, tile = 0.15, wear = 0.0, chips = 0.0, rough_map = 0.25}],
 	"wood": ["b59272", "scan_timber", {albedo_mix = 1.0, scale = 0.8, roughness = 0.65, wear = 0.4, chips = 0.0, under = "b39a78", under_metal = 0.0}],
-	"wood_dark": ["5e4837", "scan_timber", {albedo_mix = 1.0, scale = 0.8, roughness = 0.6, wear = 0.5, chips = 0.0, under = "8d7252", under_metal = 0.0}],
+	"wood_dark": ["5e4837", "scan_timber", {albedo_mix = 1.0, scale = 0.8, roughness = 0.6, wear = 0.2, chips = 0.0, under = "775c40", under_metal = 0.0}],
 	"wood_wet": ["6f6455", "wood", {albedo_mix = 1.0, scale = 0.7, roughness = 0.6, wear = 0.3, chips = 0.0, under = "7d7263", under_metal = 0.0, wetness = 0.55, relief = 1.0}],
 	"rubber": ["1c1d1e", "concrete", {roughness = 0.75, relief = 0.2, wear = 0.0, chips = 0.0}],
 	"cable_red": ["7a1e18", "concrete", {roughness = 0.5, relief = 0.1, wear = 0.0, chips = 0.0}],
