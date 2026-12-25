@@ -37,6 +37,8 @@ func _ready() -> void:
 		e.tonemap_exposure = 1.85
 
 func _start() -> void:
+	# Lamps are sorted by depth in 32 steps of this length: the shorter, the fewer each point has to ask. The furthest sight here is 88 m
+	player.view.camera.far = 140.0
 	var swim := CisternSwim.new()
 	add_child(swim)
 	swim.setup(player)
