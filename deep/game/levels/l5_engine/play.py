@@ -187,7 +187,7 @@ def way_out(L):
     L.node("EngineEscape", (0, 0, 0), name="TheEscape", way=[float(v) for q in way for v in q])
     a = "l5_answered"
     L.node("EngineLift", p3(rig(16.6, 6.2, 17.0)), name="HeartDraught", radius=2.6, height=25.5, speed=9.5, toss=(-5.5, 0, 2.5), needs_flag=a, streaks=220); L.link(p3(rig(17, 6, 17)), (9, 40, 3), kind="lift", enemies=False)
-    L.node("EngineLift", (-29, 58, -128), name="HallDraught", radius=6.0, height=28.5, speed=10.0, toss=(-9.0, 0, -0.6), needs_flag=a, streaks=420); L.link((-27, 58, -126), (-44, 84, -130), kind="lift", enemies=False)
+    L.node("EngineLift", (-29, 58, -128), name="HallDraught", radius=6.0, height=32.0, speed=10.0, toss=(-10.5, 0, -0.6), needs_flag=a, streaks=420); L.link((-27, 58, -126), (-44, 84, -130), kind="lift", enemies=False)
     L.node("EngineRaft", (-71.95, 84.98, -132.6), name="Slab", mesh_name="Raft", size=(5.2, 0.3, 5.2), travel=(0, 23.0, 0), speed=2.9, on_board=True, needs_flag=a); L.link((-68, 85, -132.6), (-72.6, 108, -139.5), kind="raft", enemies=False)
     L.node("EngineLift", (-80, 80.2, -132), name="BellCatch", radius=6.0, height=7.5, speed=8.0, toss=(7.5, 0, -0.4), needs_flag=a, streaks=120); L.link((-80, 80.2, -132), (-69, 85, -132.6), kind="lift", enemies=False)
     L.node("EngineLift", (HOLE[0], 104.5, HOLE[1]), name="CatchDraught", radius=8.4, height=22, speed=9.0, toss=(0, 0, 6.5), needs_flag=a, streaks=160); L.link((HOLE[0], 104.4, HOLE[1]), p3(bore(4, 11.6, 111)), kind="lift", enemies=False)
