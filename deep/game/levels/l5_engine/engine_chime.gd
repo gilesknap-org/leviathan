@@ -61,9 +61,9 @@ static func place_of(note: StringName) -> Vector3:
 	return Vector3((Phrases.SCALE.find(note) - 3.5) * 0.29, 0.82 + Phrases.height(note) * 0.78, 0.0)
 
 func strike(step: int, by_hand := false) -> void:
-	if Time.get_ticks_msec() < _ready_at:
+	if Engine.get_physics_frames() < _ready_at:
 		return
-	_ready_at = Time.get_ticks_msec() + 130
+	_ready_at = Engine.get_physics_frames() + Engine.physics_ticks_per_second / 8
 	EngineVoice.struck(EngineVoice.NOTES[step], self, _bars[step].global_position, not brass)
 	light(step, 1.0)
 	Settings.rumble(0.15, 0.4, 0.1)
