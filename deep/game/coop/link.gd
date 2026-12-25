@@ -128,10 +128,14 @@ func close() -> void:
 	Coop._end()
 
 func _fail(text: String) -> void:
+	# Not from inside the network's own callback. Closed before anybody hears of it: closing also ends the search
+	# for games, and the join screen starts that again.
+	_give_up.call_deferred(_verdict if _verdict else text)
+
+func _give_up(text: String) -> void:
 	if state == JOINING:
-		# Not from inside the network's own callback.
-		close.call_deferred()
-		failed.emit(_verdict if _verdict else text)
+		close()
+		failed.emit(text)
 
 func _process(delta: float) -> void:
 	if state == JOINING:
