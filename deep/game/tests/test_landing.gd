@@ -1,7 +1,7 @@
 extends Node
 # The opening of Station Nine leaves the same behind whether it is watched to the end or skipped, at whatever moment.
 
-const MOMENTS: Array[float] = [0.0, 0.3, 19.0, 36.2, 47.4, 52.0, 56.9, 59.4, 60.5, 63.4, 67.0]
+const MOMENTS: Array[float] = [0.0, 3.0, 19.0, 32.0, 44.6, 54.4, 58.0, 63.9, 66.4, 67.5, 74.0]
 
 var bad: Array[String] = []
 
