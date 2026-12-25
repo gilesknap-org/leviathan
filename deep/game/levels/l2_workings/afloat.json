@@ -100,6 +100,15 @@
 		{
 			"name": "Play/Puzzle_switchyard/Switchyard/HoseReelWall",
 			"why": "a hose reel screwed flat to the engine shed's wall: its back plate is on it"
+		},
+		{
+			"name": "rope_ladder",
+			"at": [
+				-34.4,
+				4.6,
+				12.2
+			],
+			"why": "made fast to the bridge at the top and let down: its end hangs over the ground, as a rope ladder's does"
 		}
 	]
 }

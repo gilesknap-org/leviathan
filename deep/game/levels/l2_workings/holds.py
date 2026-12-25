@@ -85,9 +85,9 @@ def jib(L, p, size=0.1):
 
 def hanger(L, p, far=5.0, r=0.022, mat="steel_dark"):
     """A wire from p up to the roof, or to the nearest wall if that is all there is."""
-    q = reach(L, p, [UP], far)
+    q = reach(L, p, [UP], far, 0.35)
     if q is None:
-        q = reach(L, p, [(1, 0.4, 0), (-1, 0.4, 0), (0, 0.4, 1), (0, 0.4, -1)], far)
+        q = reach(L, p, [(1, 0.4, 0), (-1, 0.4, 0), (0, 0.4, 1), (0, 0.4, -1)], far, 0.35)
     if q is not None:
         wire(L, (mat, p, q, r))
 
@@ -99,7 +99,7 @@ def pipe_hangers(L, pts, r, bend=0.5, every=2.6, far=5.0):
         i = min(int(np.searchsorted(d, s)), len(p) - 1); t = p[i] - p[i - 1]; t /= np.linalg.norm(t); side = np.cross(t, UP); q = p[i - 1] + t * (s - d[i - 1])
         if np.linalg.norm(side) < 0.2:
             side = np.array([1.0, 0, 0])
-        e = reach(L, q, [UP, side + (0, 0.6, 0), -side + (0, 0.6, 0), side, -side], far)
+        e = reach(L, q, [UP, side + (0, 0.6, 0), -side + (0, 0.6, 0), side, -side], far, 0.35)
         if e is not None:
             u = (e - q) / np.linalg.norm(e - q); lines.append(("steel_dark", q + u * (r - 0.01), e, 0.022)); m.lathe("steel_dark", [(r * 0.98, -0.035), (r + 0.022, -0.035), (r + 0.022, 0.035), (r * 0.98, 0.035)], q, look_basis(t), 14)
     L.mesh(m, solid=False, name="PipeClamps", far=60); wire(L, *lines)
@@ -151,10 +151,10 @@ def bore(L):
         a, b = P.rib_top(1, 1, p + 1.6, 0.25), P.rib_top(1, 1, p - 1.6, 0.25); L.bars("PerchBoard", ("wood", a, b, (0.36, 0.036)))
     stand(L, at(-126.5, 24.9, 12.95)); stand(L, at(24, 14.0, P.FLOOR + 1.1))
     # Timber bridge, slung from the roof of its tunnel
-    p = smooth_path([(-44.4, 6.1, 14.6), (-42.2, 6.62, 13.55), (-38.5, 6.62, 12.6), (-33, 6.62, 11), (-28, 6.3, 7.6), (-25.6, 5.95, 5.8), (-21.6, 4.38, 2.1)], 2.6); t = np.gradient(p, axis=0) * (1, 0, 1); t /= np.linalg.norm(t, axis=1, keepdims=True)
-    for q, d in zip(p[1:], t[1:]):
-        for s in (-1.09, 1.09):
-            hanger(L, q + s * np.array([-d[2], 0, d[0]]) - (0, 0.17, 0), 6.5, 0.026)
+    p = smooth_path([(-44.4, 6.1, 14.6), (-42.2, 6.62, 13.55), (-38.5, 6.62, 12.6), (-33, 6.62, 11), (-28, 6.3, 7.6), (-25.6, 5.95, 5.8), (-21.6, 4.38, 2.1)], 0.9); t = np.gradient(p, axis=0) * (1, 0, 1); t /= np.linalg.norm(t, axis=1, keepdims=True)      # as in walkway()
+    for q, d in list(zip(p, t))[2::3]:
+        for s in (-1.05, 1.05):
+            hanger(L, q + s * np.array([-d[2], 0, d[0]]) - (0, 0.1, 0), 6.5, 0.026)
 
 
 def yard(L):
@@ -177,7 +177,7 @@ def east(L):
     L.bars("CrateProps", *bars)
     L.bars("SwitchPost", ("steel_dark", (75.43, foot(L, 75.43, 2.1, -0.4), -0.4), (75.43, 2.2, -0.4), (0.09, 0.09)))
     stand(L, (82.6, 5.4, -23.2))
-    pipe_hangers(L, [(50.4, 1.2, 9.7), (50.4, 1.2, -9.4), (50.4, 6.4, -12.4), (50.4, 6.4, -25), (80, 6.4, -26.2)], 0.13)
+    pipe_hangers(L, [(50.4, 1.2, 10.2), (50.4, 1.2, -9.4), (50.4, 6.4, -12.4), (50.4, 6.4, -25), (81.3, 6.4, -26.3)], 0.13)
     hanger(L, (79, 7.55, -1.5), 4.0)
 
 

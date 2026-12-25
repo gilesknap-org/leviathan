@@ -99,7 +99,7 @@ def east(L):
     L.room("Blasting Store", 40, 16, 48, 24, wall={"wall_corrugated@red": 3, "wall_panel@red": 1}, floor="floor_plate", ceil="ceil_beam")
     L.door(40, 18, "z", name="StoreDoor", leaf="door_leaf")
     solid(L, P.walkway([(48.4, 4.53, -14), (52, 4.53, -11.0), (58, 4.53, -10.6), (64, 4.53, -11.4)], width=1.7, rails="r", gaps=((8, 10),)), "TerraceWalk")
-    L.mesh(P.pipe_run([(50.4, 1.2, 9.7), (50.4, 1.2, -9.4), (50.4, 6.4, -12.4), (50.4, 6.4, -25), (80, 6.4, -26.2)], 0.13, "paint_red"), solid=False, name="AirLine")
+    L.mesh(P.pipe_run([(50.4, 1.2, 10.2), (50.4, 1.2, -9.4), (50.4, 6.4, -12.4), (50.4, 6.4, -25), (81.3, 6.4, -26.3)], 0.13, "paint_red"), solid=False, name="AirLine")
 
 
 def timber(L):
@@ -118,6 +118,8 @@ def timber(L):
     for x, z in [(-65, 26), (-70, 26), (-75, 26), (-78.4, 30), (-78.4, 35), (-78.4, 40), (-78.4, 45), (-64.0, 30.5), (-66.2, 37), (-66.2, 35)]:
         m.rod("wood_dark", (x, -0.4, z), (x, y - 0.12, z), 0.13, 10, grime=0.4); L.colliders.append(((x - 0.13, 0, z - 0.13), (x + 0.13, y - 0.1, z + 0.13)))
         m.beam("wood_wet", (-82.1 if x < -78 else x - 0.9, y - 0.2, z), (x + 0.9, y - 0.2, z), (0.16, 0.18), grime=0.4)
+        if x < -78:                                  # a chock under the far edge
+            m.box("wood_dark", (0.16, 0.2, 0.24), (-80.5, y - 0.18, z), grime=0.4)
         if z == 26:                                  # on to the rock behind, under the far edge
             m.beam("wood_wet", (x, y - 0.24, z + 0.1), (x, y - 0.24, 22.7), (0.16, 0.18), grime=0.4)
     L.mesh(m, solid=False, name="StoreLegs")

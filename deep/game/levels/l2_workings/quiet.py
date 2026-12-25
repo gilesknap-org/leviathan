@@ -27,7 +27,7 @@ def build(L):
     sign(m, "w_switch", 23.6, 2.55, 36.2, 20); sign(m, "w_switch", 38.2, 3.1, 47.0, 90, scale=0.9); sign(m, "n_incline", 13.4, 1.5, 38.0, 10, posts=1.5)
     k = Mesh()
     for x in (-1.3, 1.3):
-        k.beam("wood_dark", (x, -0.4, 0.1), (x, 3.1, 0.1), (0.14, 0.14), grime=0.4)
+        k.beam("wood_dark", (x, -0.4, 0.1), (x, 3.1, 0.1), (0.18, 0.18), grime=0.4)
     k.beam("wood_dark", (-1.4, 3.0, 0.1), (1.4, 3.0, 0.1), (0.12, 0.12), grime=0.4); m.merge(k, (23.6, 0, 36.2), 20)
     L.mesh(m, solid=False, name="QuietSigns")
     L.mesh(P.track(holds.grounded(L, [(18, 0, 24), (20.5, 0, 31), (22.5, 0, 37.4), (31, 0, 42), (36, 0, 46.4), (39.4, 0, 47)])), solid=False, name="TrackSwitchyard")
