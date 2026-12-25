@@ -162,8 +162,8 @@ def boss(L):
     w = rig(29.35, -1.1, 8.0); L.node("Ladder", p3(w), yaw_to(w, (0, 8, 0)), name="DeckLadder", size=(0.8, 9.2, 0.9)); b = rig(28.97, -1.1, 8.0); L.node("EngineRungs", p3(b), yaw_to(w, (0, 8, 0)), name="DeckLadderBack"); L.link(p3(rig(29.9, -1.1, 8.0)), p3(rig(27.8, -1.1, 17.0)), both=True, kind="ladder", enemies=False)
     for a, b in (((at(-9, 23, 8)), at(17, 23, 8)), (at(41, 24.5, 8), at(51, 25.5, 8)), (at(71, 25.5, 8), at(81, 24.5, 8))): L.link(p3(a), p3(b), both=True, kind="jump")
     for phi, r, k, n in ((-20, 31, "rivets", 18), (35, 31.5, "shells", 6), (110, 33.5, "rivets", 18), (150, 34, "injector", 1), (-75, 34, "injector", 1), (-105, 34, "shells", 6), (180, 34, "rivets", 18)): L.pickup(k, *at(phi, r, 2.25 if abs(phi) > 60 else 0.05), n)
-    for phi, r, k, n in ((29, 24, "injector", 1), (94, 25, "rivets", 18), (0, 24, "shells", 6), (61, 28.6, "rivets", 12)): L.pickup(k, *at(phi, r, 8.02), n)
-    for l, r, k, n in ((-7, 28, "rivets", 18), (4.6, 26.0, "shells", 6), (7, 16, "injector", 1)): L.pickup(k, *p3(rig(r, l, 17.02)), n)
+    for phi, r, k, n in ((29, 24, "injector", 1), (94, 25, "rivets", 18), (0, 24, "shells", 6), (61, 28.6, "rivets", 12)): L.pickup(k, *at(phi, r, 8.0), n)
+    for l, r, k, n in ((-7, 28, "rivets", 18), (4.6, 26.0, "shells", 6), (7, 16, "injector", 1)): L.pickup(k, *p3(rig(r, l, 17.0)), n)
     for phi, r in ((45, 29), (-15, 30), (130, 29.5)): L.node("ExplosiveBarrel", p3(at(phi, r, {45: 0.05, -15: -0.07, 130: 2.33}[phi])), name=f"RingBarrel{abs(phi)}")
     b = p3(at(60, 17, 3.0)); L.node("Cutscene", (0, 0, 0), name="SceneWake", id="l5_wake", length=5.4, children=[shot(p3(at(38, 29, 1.6)), b, travel=0, hold=0.8, fov=50, cut=True), shot(p3(at(43, 25.5, 1.3)), b, travel=2.4, hold=2.2, fov=46), dict(type="CutsceneCue", name="Crack", pos=(0, 0, 0), yaw=0, at=1.5, target="@TheHeart", method="crack")])
 
