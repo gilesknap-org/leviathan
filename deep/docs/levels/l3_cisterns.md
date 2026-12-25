@@ -111,6 +111,7 @@ choir with keys and mouse (`calm=1` cannot be hurt; `from=`, `to=`, `skill=`, `s
 
 `test/hands.gd way=choir|stair|threads calm=1` goes from the wreck to the exit with keys and mouse only: it never moves the player, sets a flag or a tide, and ends with BLOCK
 where it cannot go on. It logs every place it was held up (STICK) and every climb. `way=perches` and `way=sides` try the rings past the terrace, the low door and the lance shelf.
+`way=touch` is the exception: it is put down near each thing, then walks up and does by hand what no way passes: the choir door's rivets, the tide locks, the humming pipe, the two reels.
 
 ## Secrets, easiest first
 
