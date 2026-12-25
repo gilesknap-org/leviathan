@@ -652,14 +652,14 @@ func nerve() -> void:
 	await step(20)
 	say("outside, real room %s" % room.built())
 	var space := p.get_world_3d().direct_space_state
-	for k in 9:
+	for k in 23:
 		var row := ""
 		for x: float in [-0.8, 0.0, 0.8]:
-			var from := room.to_global(Vector3(x, 1.2, 2.0 - k * 0.5))
+			var from := room.to_global(Vector3(x, 1.2, 1.8 - k * 0.1))
 			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 3.0, Layers.WORLD))
 			var up := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + Vector3.UP * 3.0, Layers.WORLD))
 			row += "%6.2f/%.1f" % [hit.position.y - room.global_position.y if hit else -9.0, up.position.y - room.global_position.y if up else 9.0]
-		print("   z %.1f floor/roof %s" % [2.0 - k * 0.5, row])
+		print("   z %.1f floor/roof %s" % [1.8 - k * 0.1, row])
 	await _puzzle(room)
 	bot.active = false
 	bot.release_all()
