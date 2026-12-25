@@ -1,7 +1,8 @@
 class_name GardenStrider extends AnimatableBody3D
 # The strider: a slow walker as tall as a church that ferries whoever steps on to its back over the great hollow. It follows `path` (x and z,
 # metres), its back at the node's height, four long legs finding the ground below. It sets off once somebody stands still on it,
-# waits at either end, and comes back for whoever stands at the other one. First body; the modelled one replaces the four meshes.
+# waits at either end, and comes back for whoever stands at the other one. The body is tools/creatures_garden/strider.py, a quarter
+# of its size; everything it does is worked out here, bone by bone.
 
 signal set_off(to_far: bool)
 signal arrived(at_far: bool)
@@ -12,9 +13,15 @@ signal arrived(at_far: bool)
 @export var hears := 15.0
 
 const PROPS := "res://levels/garden/props/"
+const BODY := "res://levels/garden/creatures/strider.glb"
+const SCALE := 4.0
+const LEGS: Array[String] = ["f_l", "f_r", "b_l", "b_r"]
+const NECK: Array[StringName] = [&"neck1", &"neck2", &"neck3", &"neck4", &"neck5"]
+const LAMP := Vector3(0, 6.6, -8.3)
 const HIPS: Array[Vector3] = [Vector3(-2.3, -1.0, -2.3), Vector3(2.3, -1.0, -2.3), Vector3(-2.3, -1.0, 2.4), Vector3(2.3, -1.0, 2.4)]
 const STANCE := 1.9              # how far outside its hips it puts its feet
 const DECK := 0.0
+const BOW := 0.72                # how far the neck leans aside for whoever steps off at the far shelf
 
 var at_far := false
 var moving := false
@@ -31,7 +38,13 @@ var _feet: Array[Vector3] = []
 var _from: Array[Vector3] = []
 var _to: Array[Vector3] = []
 var _lift: Array[float] = [1.0, 1.0, 1.0, 1.0]
+var _turn: Array[float] = [0.0, 0.0, 0.0, 0.0]
 var _legs: Array = []
+var _skin: Skeleton3D
+var _lamp := OmniLight3D.new()
+var _gaze := Vector2.ZERO        # where the head is turned, yaw and pitch
+var _bow := 0.0
+var _aboard := 0.0
 var _next := 0
 
 func _init() -> void:
@@ -54,20 +67,12 @@ func _ready() -> void:
 	_line.bake_interval = 0.5
 	_shapes()
 	add_child(_look)
-	_look.add_child(_part("strider_back"))
-	for i in 4:
-		var leg := [_part("strider_thigh"), _part("strider_shin"), _part("strider_foot")]
-		for m: MeshInstance3D in leg:
-			m.top_level = true
-			m.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-			add_child(m)
-		_legs.append(leg)
-	for spot: Vector3 in [Vector3(0, 3.4, -8.3), Vector3(0, -2.6, 0)]:
-		var l := OmniLight3D.new()
-		l.light_color = Color("ffd9a0")
+	_dress()
+	for l: OmniLight3D in [_lamp, OmniLight3D.new()]:
+		l.light_color = Color("ffc98c")
 		l.light_energy = 2.2
 		l.omni_range = 8.0
-		l.position = spot
+		l.position = LAMP if l == _lamp else Vector3(0, -3.2, 0)
 		_look.add_child(l)
 	_pad.size = Vector3(4.2, 2.4, 5.0)
 	_pad.position.y = 1.2
@@ -78,13 +83,47 @@ func _ready() -> void:
 	_from = _feet.duplicate()
 	_to = _feet.duplicate()
 
+func _dress() -> void:
+	var body: Node3D = (load(BODY) as PackedScene).instantiate()
+	body.scale = Vector3.ONE * SCALE
+	_look.add_child(body)
+	_skin = body.find_children("*", "Skeleton3D", true, false)[0]
+	for m: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
+		m.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		m.extra_cull_margin = 6.0
+	GardenLife.lift(body)
+	for i in 4:
+		var bones := []
+		for part: String in ["thigh", "shin", "foot"]:
+			bones.append(_skin.find_bone(part + LEGS[i]))
+		var at: Array[Vector3] = []
+		for n: int in bones:
+			at.append(_skin.get_bone_global_rest(n).origin)
+		var side := Vector3(signf(HIPS[i].x), 0.0, signf(HIPS[i].z) * 0.55)
+		var d := (at[2] - at[0]).normalized()
+		side = (side - d * side.dot(d)).normalized()
+		# What turns a frame laid along a leg into that leg's bone
+		var hold := [_span(at[0], at[1], side, 1.0 / SCALE).affine_inverse() * _skin.get_bone_global_rest(bones[0]),
+			_span(at[1], at[2], side, 1.0 / SCALE).affine_inverse() * _skin.get_bone_global_rest(bones[1]),
+			Transform3D(Basis.from_scale(Vector3.ONE / SCALE), at[2]).affine_inverse() * _skin.get_bone_global_rest(bones[2])]
+		_legs.append([bones, hold])
+	# A little of the garden rides along
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 7
+	for i in 14:
+		var a := (0.29 + 0.42 * (i / 2) / 6.0) * PI * (1.0 if i % 2 else -1.0) + dice.randf_range(-0.05, 0.05)
+		var plant := _part(["bloom_a", "fern", "star", "bloom_b", "fern", "beads", "bloom_c"][(i * 3) % 7])
+		plant.position = Vector3(sin(a) * 2.75, 0.18, -cos(a) * 3.15)
+		plant.rotation = Vector3(0, dice.randf() * TAU, -sin(a) * 0.25)
+		plant.scale = Vector3.ONE * dice.randf_range(0.28, 0.46)
+		_look.add_child(plant)
+
 func _part(id: String) -> MeshInstance3D:
 	var m := MeshInstance3D.new()
 	m.name = id
 	if ResourceLoader.exists(PROPS + id + ".res"):
 		m.mesh = load(PROPS + id + ".res")
 	m.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-	m.extra_cull_margin = 3.0
 	return m
 
 func _shapes() -> void:
@@ -192,6 +231,7 @@ func _walk(delta: float) -> void:
 			_lift[i] = minf(_lift[i] + delta / 1.05, 1.0)
 			var k := smoothstep(0.0, 1.0, _lift[i])
 			_feet[i] = _from[i].lerp(_to[i], k) + Vector3.UP * sin(k * PI) * 2.4
+			_turn[i] = lerp_angle(_turn[i], rotation.y, k)
 			if _lift[i] == 1.0:
 				Sfx.play(&"strider_step", _feet[i])
 				Fx.shake(0.05, _feet[i], 30.0)
@@ -211,15 +251,22 @@ func _walk(delta: float) -> void:
 		_lift[which] = 0.0
 		_next = [3, 2, 0, 1][which]
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if _feet.size() < 4:
 		return
 	var body := get_global_transform_interpolated() * _look.transform
+	var back := (body * Transform3D(Basis.from_scale(Vector3.ONE * SCALE), Vector3.ZERO)).affine_inverse()
 	for i in 4:
-		_leg(_legs[i], body * HIPS[i], _feet[i] + Vector3.UP * 0.8, body.basis * Vector3(signf(HIPS[i].x), 0.0, signf(HIPS[i].z) * 0.55))
+		_leg(i, back, body * HIPS[i], _feet[i] + Vector3.UP * 0.8, body.basis * Vector3(signf(HIPS[i].x), 0.0, signf(HIPS[i].z) * 0.55))
+	_neck(body, delta)
+	for i in 3:
+		for s: String in ["_l", "_r"]:
+			for k in 3:
+				var w := _time * 0.8 - k * 0.7 + i * 1.9 + (0.8 if s == "_l" else 0.0)
+				_bend(StringName("drop%d%s%s" % [i, "abc"[k], s]), Basis.from_euler(Vector3(sin(w) * 0.06 + _pace * 0.05, 0, cos(w * 0.83) * 0.05)))
 
 ## Two bones from hip to foot, the knee high and outwards.
-func _leg(parts: Array, hip: Vector3, foot: Vector3, out: Vector3) -> void:
+func _leg(i: int, back: Transform3D, hip: Vector3, foot: Vector3, out: Vector3) -> void:
 	var d := foot - hip
 	var l := maxf(d.length(), 0.1)
 	var a := maxf(9.6, l * 0.52)
@@ -229,16 +276,50 @@ func _leg(parts: Array, hip: Vector3, foot: Vector3, out: Vector3) -> void:
 	var dir := d / l
 	var side := (out - dir * out.dot(dir)).normalized()
 	var knee := hip + dir * x + side * bend
-	_bone(parts[0], hip, knee, side)
-	_bone(parts[1], knee, foot, side)
-	parts[2].global_transform = Transform3D(Basis.IDENTITY, foot - Vector3.UP * 0.8)
+	var bones: Array = _legs[i][0]
+	var hold: Array = _legs[i][1]
+	_skin.set_bone_global_pose(bones[0], back * _span(hip, knee, side, 1.0) * hold[0])
+	_skin.set_bone_global_pose(bones[1], back * _span(knee, foot, side, 1.0) * hold[1])
+	_skin.set_bone_global_pose(bones[2], back * Transform3D(Basis(Vector3.UP, _turn[i]), foot) * hold[2])
 
-func _bone(m: MeshInstance3D, a: Vector3, b: Vector3, side: Vector3) -> void:
+## A frame at a, its y from b to a and as long as that, its z sideways.
+func _span(a: Vector3, b: Vector3, side: Vector3, thick: float) -> Transform3D:
 	var y := a - b
 	var l := y.length()
 	y /= l
 	var z := side.cross(y).normalized()
-	m.global_transform = Transform3D(Basis(y.cross(z), y * l, z), a)
+	return Transform3D(Basis(y.cross(z) * thick, y * l, z * thick), a)
+
+## Turn a bone from its rest by a rotation given in the body's own axes; what hangs from it follows.
+func _bend(bone: StringName, by: Basis) -> void:
+	var i := _skin.find_bone(bone)
+	var g := _skin.get_bone_global_rest(i).basis.orthonormalized()
+	_skin.set_bone_pose_rotation(i, (_skin.get_bone_rest(i).basis.orthonormalized() * (g.inverse() * by * g)).get_rotation_quaternion())
+
+## It looks round at whoever climbs on, then minds the way, and now and then looks back to see that they are still there.
+func _neck(body: Transform3D, delta: float) -> void:
+	var lv := Game.level as Level
+	var who: Player = lv.player if lv and is_instance_valid(lv.player) else null
+	_aboard = _aboard + delta if riding() else 0.0
+	var want := Vector2(sin(_time * 0.21) * 0.25, 0.0)
+	if who:
+		var to := body.affine_inverse() * (who.global_position + Vector3.UP * 1.5) - Vector3(0, 5.0, -5.6)
+		var far := to.length()
+		if (_aboard > 0.0 and (_aboard < 7.0 or fmod(_aboard, 24.0) > 18.5)) or (_aboard == 0.0 and far < 34.0):
+			want = Vector2(clampf(atan2(-to.x, -to.z), -2.3, 2.3), clampf(atan2(to.y, Vector2(to.x, to.z).length()), -0.75, 0.4))
+	var bow := 1.0 if at_far and absf(length() - along) < 3.0 else 0.0
+	var ease_ := 1.0 - exp(-delta * 1.1)
+	_gaze = _gaze.lerp(want, ease_)
+	_bow = lerpf(_bow, bow, ease_)
+	for i in NECK.size():
+		var w := _time * 0.7 - i * 0.55
+		var by := Basis.from_euler(Vector3(sin(w) * 0.022, _gaze.x * [0.04, 0.16, 0.24, 0.24, 0.17][i], cos(w * 0.8) * 0.018))
+		if i < 2:
+			by = Basis(Vector3.BACK, _bow * [BOW, -BOW * 0.55][i]) * by
+		_bend(NECK[i], by)
+	_bend(&"head", Basis.from_euler(Vector3(_gaze.y * 0.8 + sin(_time * 0.7 - 2.8) * 0.03, _gaze.x * 0.15, 0)))
+	var h := _skin.find_bone(&"head")
+	_lamp.position = (_skin.get_bone_global_pose(h) * _skin.get_bone_global_rest(h).affine_inverse() * (LAMP / SCALE)) * SCALE
 
 func save_key() -> String:
 	return Persistent.key(self)
