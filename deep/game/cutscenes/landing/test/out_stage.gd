@@ -99,6 +99,37 @@ func film() -> void:
 				n += 1
 		print("SHOT film ", opt.film, " ", n)
 		return
+	if opt.bench == "shots":
+		# Every shot at 20 pictures a second, one after the other: what the card needs, and how long the frame took in all
+		var port := root.get_viewport_rid()
+		RenderingServer.viewport_set_measure_render_time(port, true)
+		for shot: StringName in LandingOutside.SHOTS:
+			var span: Vector2 = LandingOutside.SHOTS[shot]
+			var gpu: Array[float] = []
+			var whole: Array[float] = []
+			var when: Array[float] = []
+			var last := Time.get_ticks_usec()
+			var i := 0
+			while span.x + i / 20.0 < span.y:
+				step.call(maxf(span.x + i / 20.0, span.x + 0.0001), shot)
+				await RenderingServer.frame_post_draw
+				var now := Time.get_ticks_usec()
+				gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(port))
+				whole.append((now - last) / 1000.0)
+				when.append(span.x + i / 20.0)
+				last = now
+				i += 1
+			# The first few belong to the shot before, and to what is made at the cut
+			var first: float = whole.slice(0, 4).max()
+			var g := gpu.slice(4)
+			var worst := when[4 + g.find(g.max())]
+			var over := g.filter(func(ms: float) -> bool: return ms > 16.7).size()
+			g.sort()
+			var w := whole.slice(4)
+			w.sort()
+			print("SHOT cost %s %s frames %d gpu median %.1f p99 %.1f worst %.1f at %.2f, over 16.7: %d; whole frame median %.1f p99 %.1f worst %.1f; at the cut %.1f" % [shot, root.size, i,
+				g[g.size() / 2], g[int(g.size() * 0.99)], g[-1], worst, over, w[w.size() / 2], w[int(w.size() * 0.99)], w[-1], first])
+		return
 	if opt.bench:
 		RenderingServer.viewport_set_measure_render_time(root.get_viewport_rid(), true)
 		for b: String in (opt.bench.split(",") if ":" in opt.bench else PackedStringArray(["a:0.5", "a:3", "a:6.8", "b:32", "c:42", "c:45", "d:57", "d:59.8"])):
