@@ -46,17 +46,17 @@ void fragment() {
 	float edge = pow(1.0 - abs(dot(normalize(up_normal), v)), 5.0) * smoothstep(-0.2, 0.5, up_normal.y);
 	// Not every edge: only where water stands on it
 	float broken = smoothstep(0.50, 0.70, texture(noise, vec2(p.x + p.z * 0.6, p.y * 0.8) * 0.043).y * 0.6 + run * 0.4) * smoothstep(0.35, 0.75, n.y);
-	vec3 col = base * (above * 0.9 + BOLT * flash * (lit * 0.9 + 0.012)) + BOLT * flash * (shine * mix(0.12, 0.55, broken) + edge * broken * 0.30);
+	vec3 col = base * (above * 0.9 + BOLT * flash * (lit * 0.55 + 0.010)) + BOLT * flash * (shine * mix(0.12, 0.55, broken) + edge * broken * 0.30);
 	// Light raked across the face of it: ledges, gullies and the deck of the jetty stand out of the dark
 	float across = max(dot(n, normalize(rake_dir)), 0.0);
-	col += (mix(vec3(dot(base, vec3(0.33))), base, 0.35) + 0.015) * BOLT * rake * (across * across * 1.6 + across * 0.10) * (far_mass ? 0.45 : 1.2) + pale * vec3(0.03) * BOLT * rake;
+	col += (mix(vec3(dot(base, vec3(0.33))), base, 0.35) + 0.015) * BOLT * rake * (pow(across, 2.4) * 3.4 + across * 0.07) * (far_mass ? 0.95 : 1.2) + pale * vec3(0.03) * BOLT * rake;
 	if (painted && !far_mass) col += texture(emit_map, UV).rgb * windows * vec3(2.6, 2.2, 1.7);
 	col = far_rain(col, CAMERA_POSITION_WORLD, world);
 	col = mix(sky_glow(normalize(world - CAMERA_POSITION_WORLD)), col, known);
 	// The hill has no top that can be seen, but by night it stays a darker bulk against the cloud
 	if (far_mass) {
 		col *= mix(1.0, mix(0.66, 1.0, smoothstep(0.0, 0.35, max(flash, rake * 0.3))), known);
-		float lid = smoothstep(190.0, 340.0, p.y + (texture(noise, p.xz * 0.0021 + clock * 0.0015).y - 0.5) * 120.0);
+		float lid = smoothstep(120.0, 220.0, p.y + (texture(noise, p.xz * 0.0041 + clock * 0.0015).y - 0.5) * 90.0) * 0.8;
 		vec3 d = normalize(world - CAMERA_POSITION_WORLD);
 #ifdef HILL
 		if (lid > 0.0) col = mix(col, sky_seen(d), smoothstep(0.0, 0.9, lid));
