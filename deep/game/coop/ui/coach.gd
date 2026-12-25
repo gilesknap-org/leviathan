@@ -79,14 +79,15 @@ func _hanging() -> bool:
 
 ## The first thing that matters here and has not been said.
 func wanted(me: Player, tool: LineTool) -> String:
-	if not told.has("door") and me.interact.target is Handle and me.interact.target.get_parent() is TwoHander:
+	# What was looked at may have been taken away this very moment.
+	if not told.has("door") and is_instance_valid(me.interact.target) and me.interact.target is Handle and me.interact.target.get_parent() is TwoHander:
 		return "door"
 	if tool:
 		if not told.has("hang") and tool.hanging:
 			return "hang"
 		if not told.has("reel") and tool.braced:
 			return "reel"
-		if not told.has("ring") and tool.target is LineRing and not tool.on_line():
+		if not told.has("ring") and is_instance_valid(tool.target) and tool.target is LineRing and not tool.on_line():
 			return "ring"
 		if not told.has("clip") and not tool.on_line():
 			return "clip"

@@ -123,7 +123,8 @@ func _whole_step(i: int) -> void:
 	var began := clock
 	_bot.set_physics_process(true)
 	await _step(STEPS[i])
-	if not _finished():
+	# After the lift there is nothing to compare: the last scene runs, and the host may be further on.
+	if not _finished() and i < STEPS.size() - 1:
 		await _gather()
 		_say("%-15s %4.0f s, %s" % [STEPS[i][0], clock - began, _state()])
 		_bot.goal = Vector3.INF

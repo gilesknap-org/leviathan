@@ -496,12 +496,15 @@ func _straight(room: PuzzleRoom, z: float, title: String) -> void:
 func _clear(post: Vector3, zone: EncounterZone, title: String) -> void:
 	await _walk(post, title, 2.5)
 	var time := 0.0
+	var idle := 0.0
 	while not zone.done and time < 240.0 and not dead:
 		await _tick()
 		time += 1.0 / 60.0
+		idle += 1.0 / 60.0
 		if zone.running or Story.in_cutscene:
+			idle = 0.0
 			_bot.goal = Vector3.INF if is_instance_valid(_bot._target) else _nearest_foe(post)
-		elif time > 20.0:
+		elif time > 20.0 and idle > 3.0:
 			break
 	if not zone.done and not dead:
 		stuck += 1
