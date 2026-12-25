@@ -144,7 +144,7 @@ def three(L):
     L.node("EngineMembrane", (0, 45.4, -36.0), 0, name="RoofSkin", garden_side=-1.0, half_width=2.8, half_height=3.1, opens_on="l5_answered")
     # The first pump, on the deck in front of the rig head's roof (steel.lookout)
     q = rig(36.4, 0, 36.9); L.node("GrapplePoint", p3(rig(24, 1.0, 45.0)), name="HookSpan"); L.node("GrapplePoint", p3(rig(33.8, -3.2, 39.6)), name="HookPump"); L.secret("FirstPump", tuple(q - (4.6, 0.2, 4.6)), tuple(q + (4.6, 3, 4.6)), "The first pump")
-    L.log("PumpPlate", *p3(rig(37.02, 2.7, 37.62)), *T.PLATE, yaw=240); L.pickup("amber", *p3(rig(37.4, -4.1, 36.9)), 3); L.pickup("injector", *p3(rig(35.4, 4.1, 36.9)), 1)
+    L.log("PumpPlate", *p3(rig(37.03, 2.7, 37.37)), *T.PLATE, yaw=240, children=[dict(type="Marker3D", name="Brass", pos=(0.0, 0.0, 0.0), yaw=0.0)]); L.pickup("amber", *p3(rig(37.4, -4.1, 36.9)), 3); L.pickup("injector", *p3(rig(35.4, 4.1, 36.9)), 1)
     L.link(p3(rig(25.5, -6.8, 17.0)), p3(rig(35.6, -3.2, 36.9)), both=True, kind="grapple", enemies=False)
 
 

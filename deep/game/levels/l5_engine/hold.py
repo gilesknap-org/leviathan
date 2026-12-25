@@ -45,18 +45,19 @@ def lamps(m, c):
     x, y, z = POST; m.rod("steel_dark", (x + 1.05, y + 1.84, z - 0.6), (x + 1.05, y + 2.03, z - 0.6), 0.01, 6)
 
 
-def stand(L, m, p, posts=(), w=1.15, back=None, c=None):
+def stand(L, m, p, posts=(), w=1.15, back=None, c=None, tie=None):
     """A small grating for a lamp on three legs. A lamp tips forward with its legs, so the grating is tipped the same way, and
-    a wire from its neck goes `back` to the wall."""
+    a wire from its neck goes `back` to the wall, or up to the point `tie`."""
     p = np.array(p, float); l = min(L.lights, key=lambda k: np.linalg.norm(np.array(k["pos"]) - p) + 99 * (k["kind"] != "flood"), default=dict(yaw=0, pitch=0)); r = euler(x=l["pitch"], y=l["yaw"]); m.box("grate", (w, 0.05, w), p - r @ (0, 0.025, 0.25), r, bevel=0.01, grime=0.5)
     for s in (-1, 1): m.beam("steel_dark", p + r @ (-w / 2, -0.06, w * 0.4 * s - 0.25), p + r @ (w / 2, -0.06, w * 0.4 * s - 0.25), (0.06, 0.08), up=r @ (0, 1, 0), grime=0.4)
     if back is not None: h = p + r @ (0, 1.5, 0); c.rod("steel_dark", h, end(h, np.array(back[0]) + (0, 0.25, 0), back[1], 0.1, 24), 0.014, 5)
+    if tie is not None: c.rod("steel_dark", p + r @ (0, 1.5, 0), tie, 0.014, 5)
     for a in posts: m.beam("steel_dark", a, p - (0, 0.05, 0), (0.14, 0.14), grime=0.4)
 
 
 def floods(L, m, c):
     """The floodlights stand on tripods: here is what under their feet."""
-    for l in (-4.5, 4.5): p = rig(37, l, 36); stand(L, m, p, [p - (0, 2.7, 0)], 1.5, (at(60, 1), 8.0), c)
+    for l in (-3.6, 3.6): p = rig(34.7, l, 33.85); stand(L, m, p, [p - (0, 0.5, 0)], 1.3, c=c, tie=rig(36.2, l * 0.76, 36.66))
     for l in (-6.6, 6.6): p = rig(27.0, l, 20.2); stand(L, m, p, [p - (0, 3.25, 0)])
     out = [((42.3, 22.4, 3.0), (1, 0, 0), 4.2), ((42.3, 22.4, 13.5), (1, 0, 0), 3.2), ((42.3, 22.4, 24.0), (1, 0, 0), 3.0)]
     out += [(at(phi, r, y), at(phi, 1), g) for phi, r, y, g in ((28, 38, 10.0, 1.2), (60, 38, 10.0, 4.4), (92, 38, 10.0, 4.6), (125, 37, 8.0, 1.4))]
@@ -76,7 +77,7 @@ def gone(L):
     """Litter over a gap between boards or in the rock, a book where the memo lies, and growths that hung
     from the wall by one corner."""
     for name, at_ in (("book", (44.5, 20.8, -18.95)), ("toolbox", (-52.6, 115.9, -169.1)), ("tin", (-67.2, 123.4, -187.6)), ("cable_clamp", (26.9, 37.1, -45.0)),
-            ("vessel_opening", (-3.4, 25.7, 71.5)), ("vessel_opening", (5.0, 25.3, 63.6)), ("vessel_opening", (4.3, 49.0, -59.6)), ("vessel_opening", (16.0, 51.4, -63.0)), ("vessel_opening", (-2.1, 57.3, -109.6)), ("vessel_gill", (6.1, 50.0, -61.3)), ("vessel_opening", (-32.6, 30.5, 29.7)), ("vessel_opening", (-27.7, 29.6, 34.3)), ("shell_cluster_large", (-73.8, 98.0, -121.3))):
+            ("vessel_opening", (-3.4, 25.7, 71.5)), ("vessel_opening", (5.0, 25.3, 63.6)), ("vessel_opening", (4.3, 49.0, -59.6)), ("vessel_opening", (16.0, 51.4, -63.0)), ("vessel_opening", (-2.1, 57.3, -109.6)), ("vessel_gill", (6.1, 50.0, -61.3)), ("vessel_opening", (-32.6, 30.5, 29.7)), ("vessel_opening", (-27.7, 29.6, 34.3)), ("vessel_opening", (-64.6, 35.9, -11.2)), ("vessel_opening", (-72.1, 11.0, -12.8)), ("vessel_opening", (3.2, 45.1, -40.2)), ("vessel_opening", (-2.2, 45.7, -46.5)), ("shell_cluster_large", (-73.8, 98.0, -121.3))):
         k = min((i for i, p in enumerate(L.pieces) if p["name"] == name), key=lambda i: math.dist(L.pieces[i]["pos"], at_), default=None)
         if k is not None and math.dist(L.pieces[k]["pos"], at_) < 1.4: del L.pieces[k]
         else: print("hold: no", name, "there any more", None if k is None else L.pieces[k]["pos"])
