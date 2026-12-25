@@ -168,6 +168,9 @@ func play(args: PackedStringArray) -> void:
 
 ## For working on a late part: grants what the earlier steps would have.
 func _jump_in(at: int) -> void:
+	if at > 20:
+		for id: String in ["WashroomBite", "CommonFight", "ShopFight", "HubAmbush", "TunnelFight"]:
+			(_find(id) as EncounterZone).done = true
 	for i in at:
 		var s: Array = STEPS[i]
 		if s[1] in ["use", "take"]:
@@ -449,7 +452,8 @@ func _puzzle(room: PuzzleRoom, title: String) -> void:
 		var scene := room.get_child(0)
 		if scene.has_method("solve"):
 			scene.call("solve")
-		for i in 600:
+		# It turns one piece at a time
+		for i in 3600:
 			if Game.flag(StringName("puzzle_" + room.id)):
 				break
 			await _tick()
@@ -511,5 +515,12 @@ func _say(text: String) -> void:
 	print("WALK %5.0fs %s" % [clock, text])
 
 func _note_health(v: float) -> void:
+	if trace and v < _last - 1.0:
+		var by: Enemy
+		for e: Enemy in get_tree().get_nodes_in_group(&"enemy"):
+			if e.alive and (not by or e.global_position.distance_to(_player.global_position) < by.global_position.distance_to(_player.global_position)):
+				by = e
+		var to := (by.global_position - _player.global_position) * Vector3(1, 0, 1) if by else Vector3.FORWARD
+		_say("   hit for %d, %d left; nearest %s %.1f m off, %d degrees from straight ahead" % [_last - v, v, by.id if by else &"none", to.length(), rad_to_deg((_player.view.forward() * Vector3(1, 0, 1)).angle_to(to))])
 	hurt += maxf(_last - v, 0.0)
 	_last = v
