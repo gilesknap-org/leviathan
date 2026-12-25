@@ -9,7 +9,7 @@ const HERE := "res://cutscenes/landing/"
 ## Screen seconds from the first picture.
 const SHOTS := {&"a": Vector2(0.0, 7.0), &"b": Vector2(30.5, 34.0), &"c": Vector2(41.8, 47.0), &"d": Vector2(56.5, 60.0)}
 ## Upright angle of view, in degrees.
-const LENS := {&"a": 37.0, &"b": 32.0, &"c": 40.0, &"d": 28.0}
+const LENS := {&"a": 37.0, &"b": 32.0, &"c": 34.0, &"d": 28.0}
 ## The lens stays this far over the water below it.
 const DRY := 0.95
 ## For what must light the boat and nothing else.
@@ -18,13 +18,13 @@ const HER := 1 << 15
 const PLACE := {
 	&"a": [[0.0, Vector3(7.0, 1.6, -33.0)], [3.5, Vector3(6.2, 2.0, -15.6)], [5.6, Vector3(5.1, 2.7, -7.2)], [7.0, Vector3(4.2, 3.05, -4.3)]],
 	&"b": [[0.0, Vector3(13.6, 2.8, 20.5)], [3.5, Vector3(12.9, 3.6, 18.6)]],
-	&"c": [[0.0, Vector3(13.0, 10.0, 41.0)], [5.2, Vector3(13.0, 18.0, 47.0)]],
+	&"c": [[0.0, Vector3(18.0, 13.0, 56.0)], [5.2, Vector3(18.0, 21.0, 62.0)]],
 	&"d": [[0.0, Vector3(-17.0, 3.97, 102.5)], [3.5, Vector3(-15.8, 3.97, 102.5)]],
 }
 const LOOK := {
 	&"a": [[0.0, Vector3(-9.0, 0.6, 0.0)], [2.8, Vector3(-1.0, 1.9, -4.5)], [4.6, Vector3(1.2, 2.3, -5.0)], [5.8, Vector3(0.9, 2.75, -2.7)], [7.0, Vector3(0.55, 2.92, -2.25)]],
 	&"b": [[0.0, Vector3(0.6, 2.7, 0.5)], [3.5, Vector3(0.7, 3.0, -1.0)]],
-	&"c": [[0.0, Vector3(5.6, 0.5, -10.0)], [2.6, Vector3(5.6, 8.0, -10.0)], [5.2, Vector3(5.6, 11.4, -10.0)]],
+	&"c": [[0.0, Vector3(-32.0, -8.5, -200.0)], [5.2, Vector3(-32.0, -7.0, -200.0)]],
 	&"d": [[0.0, Vector3(-10.4, 3.75, 118.0)], [3.5, Vector3(-9.0, 3.85, 118.0)]],
 }
 
@@ -171,7 +171,7 @@ func _make_pile() -> void:
 		post.height = spec[2]
 		post.radial_segments = 20
 		var m := MeshInstance3D.new()
-		m.mesh = post
+		m.mesh = _upright(post) if spec[4] == "wood" else post
 		m.material_override = WorldMaterials.find(spec[4])
 		m.position.y = spec[3]
 		m.layers |= HER
@@ -184,6 +184,19 @@ func _make_pile() -> void:
 	lamp.light_volumetric_fog_energy = 0.0
 	_pile.add_child(lamp)
 	lamp.position = Vector3(-2.6, 7.2, -5.2)
+
+## With the grain running up it.
+static func _upright(post: CylinderMesh) -> ArrayMesh:
+	var arrays := post.surface_get_arrays(0)
+	var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	for i in uv.size():
+		uv[i] = Vector2(uv[i].y * post.height * 0.6, uv[i].x)
+	arrays[Mesh.ARRAY_TEX_UV] = uv
+	arrays[Mesh.ARRAY_TANGENT] = null
+	var tool := SurfaceTool.new()
+	tool.create_from_arrays(arrays)
+	tool.generate_tangents()
+	return tool.commit()
 
 const MOON := {&"a": [Vector3(-1.0, -0.75, 0.35), 0.5], &"b": [Vector3(-0.8, -0.5, 0.6), 0.45], &"c": [Vector3(0.3, -0.8, 1.0), 0.35], &"d": [Vector3(-0.5, -0.6, -1.0), 0.3]}
 
@@ -238,7 +251,7 @@ func at(time: float, t: float, course: Transform3D) -> void:
 			var hers := _long(course.origin.x, course.origin.z, t, course, 0.9)
 			var near := smoothstep(16.0, 4.0, Vector2(place.x, place.z).length())
 			here.y = lerpf(_long(here.x, here.z, t, Transform3D.IDENTITY, 1.1), hers, near) + place.y
-			var water := _long(here.x, here.z, t, Transform3D.IDENTITY, 0.25) + DRY
+			var water := _crest(here.x, here.z, t) + DRY
 			# Lifts before the water comes to it, and softly
 			here.y = water + _soft(here.y - water)
 			there.y = hers + look.y
@@ -249,6 +262,13 @@ func at(time: float, t: float, course: Transform3D) -> void:
 
 static func _soft(over: float) -> float:
 	return 0.5 * (over + sqrt(over * over + 0.16))
+
+## The highest water within an arm's length of the lens, now and in a moment.
+func _crest(x: float, z: float, t: float) -> float:
+	var sum := 0.0
+	for by: Vector3 in [Vector3.ZERO, Vector3(1.2, 0, 0), Vector3(-1.2, 0, 0), Vector3(0, 0, 1.2), Vector3(0, 0, -1.2), Vector3(0, 0.25, 0), Vector3(0, -0.25, 0)]:
+		sum += exp(6.0 * _sea.height(x + by.x, z + by.z, t + by.y))
+	return log(sum / 3.0) / 6.0
 
 ## The water's height there without its quick parts: what a heavy boat with a camera on it would do.
 func _long(x: float, z: float, t: float, _course: Transform3D, span: float) -> float:

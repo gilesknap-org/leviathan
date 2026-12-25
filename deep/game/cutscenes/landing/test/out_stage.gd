@@ -101,7 +101,7 @@ func film() -> void:
 		return
 	if opt.bench:
 		RenderingServer.viewport_set_measure_render_time(root.get_viewport_rid(), true)
-		for b: String in ["a:0.5", "a:3", "a:6.8", "b:32", "c:42", "c:45", "d:57", "d:59.8"]:
+		for b: String in (opt.bench.split(",") if ":" in opt.bench else PackedStringArray(["a:0.5", "a:3", "a:6.8", "b:32", "c:42", "c:45", "d:57", "d:59.8"])):
 			var when := float(b.get_slice(":", 1))
 			var gpu: Array[float] = []
 			var cpu := 0.0
