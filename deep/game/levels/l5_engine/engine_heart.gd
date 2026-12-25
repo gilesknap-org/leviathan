@@ -20,6 +20,8 @@ var _root: ShaderMaterial
 var _age := 99.0
 var _slowing: Tween
 var _flare := 0.0
+## The real heart's materials and how brightly each was painted to glow.
+var _real := {}
 
 func _ready() -> void:
 	for id: String in ["heart", "infection"]:
@@ -39,7 +41,7 @@ func _ready() -> void:
 		lamp.omni_attenuation = 1.1
 		lamp.light_size = 2.0
 		lamp.light_specular = 0.6
-		lamp.light_volumetric_fog_energy = 1.4
+		lamp.light_volumetric_fog_energy = 0.45
 		lamp.shadow_enabled = false
 		add_child(lamp)
 		_lamps.append(lamp)
@@ -47,6 +49,16 @@ func _ready() -> void:
 	piece.model = "heart"
 	piece.stands_in = ["Heart"]
 	add_child(piece)
+	if piece.real:
+		# Turned and raised until the place where the bore went in is under the bore
+		piece.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(200.6)).scaled(Vector3.ONE * 1.12), Vector3(0.0, 4.1, 0.0))
+		for m: MeshInstance3D in piece.real.find_children("*", "MeshInstance3D", true, false):
+			for i in m.mesh.get_surface_count():
+				var painted := m.get_active_material(i) as StandardMaterial3D
+				if painted and painted.emission_enabled:
+					var skin: StandardMaterial3D = painted.duplicate()
+					m.set_surface_override_material(i, skin)
+					_real[skin] = painted.emission_energy_multiplier
 
 func feeds_shut() -> int:
 	return int(bool(Game.flag(&"l5_feed_1"))) + int(bool(Game.flag(&"l5_feed_2"))) + int(bool(Game.flag(&"l5_feed_3")))
@@ -65,6 +77,7 @@ func ease_pace(at_once := false) -> void:
 ## The bore is out. Nothing in here moves.
 func stop() -> void:
 	WorldFx.current.beating = false
+	piece.play(&"still")
 	var t := create_tween().set_parallel()
 	t.tween_property(self, "life", 0.0, 3.5)
 
@@ -95,7 +108,10 @@ func _process(delta: float) -> void:
 	var world := WorldFx.current
 	if not world:
 		return
+	var before := _age
 	_age = world.since if world.beating else _age + delta
+	if world.beating and _age < before:
+		piece.play(&"beat")
 	_flare = move_toward(_flare, 0.0, delta * 0.8)
 	for m in _skin:
 		m.set_shader_parameter(&"age", _age)
@@ -106,6 +122,10 @@ func _process(delta: float) -> void:
 		m.set_shader_parameter(&"hand_at", hand_at)
 	_rock.set_shader_parameter(&"life", life)
 	_rock.set_shader_parameter(&"healed", healed)
+	# Through the thin places: the first stroke, the second, and a slow fading
+	var pulse := exp(-pow((_age - 0.2) / 0.22, 2.0)) + 0.8 * exp(-maxf(_age - 0.55, 0.0) * 0.65) * smoothstep(0.35, 0.6, _age)
+	for skin: StandardMaterial3D in _real:
+		skin.emission_energy_multiplier = _real[skin] * (life * (1.4 + 9.0 * pulse) + _flare * 3.0) * lerpf(1.0, 1.4, healed)
 	var warm := Color("ff8450").lerp(Color("ffb49a"), healed)
 	for i in _lamps.size():
 		var share: float = LAMPS[i][3]

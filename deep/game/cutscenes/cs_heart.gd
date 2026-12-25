@@ -2,11 +2,11 @@ extends "res://cutscenes/own_eyes.gd"
 # The thump has been heard since the first level. This is what makes it, and it is forty metres tall.
 # Dark until she beats; then again on "Something is feeding on her", and a third time with the player back at the rail.
 
-const BEAT := 5.4
+const BEAT := 1.8
 const RAIL := Vector3(0.0, 24.12, 42.7)
 
 func _init() -> void:
-	pauses = {&"heart_01": 6.4, &"heart_02": 3.6, &"heart_03": 2.6}
+	pauses = {&"heart_01": 3.4, &"heart_02": 3.0, &"heart_03": 2.6}
 	tail = 3.7
 
 func _direct() -> void:
@@ -19,6 +19,8 @@ func _direct() -> void:
 
 	# Out to where the rail has gone.
 	out_of_eyes(Vector3(0.1, 25.75, 40.7), Vector3(0.0, 20.5, 0.0), {fov_to = 70.0})
+	# One beat with everything she has, or nobody would know what they are looking at.
+	act(BEAT, _shine)
 	# From beside her: somebody very small, on a ledge.
 	var tiny := after(&"heart_01", 0.2)
 	light(tiny, on(&"heart_02", -0.6), Vector3(0.2, 27.2, 44.8), Color("ffc890"), 16.0, 16.0)
@@ -36,3 +38,13 @@ func _direct() -> void:
 	var eyes := after(&"heart_03", 0.45)
 	act(eyes, tully.hide)
 	into_eyes(eyes, Vector3(0.05, 26.2, 41.2), Vector3(0.0, 21.5, 0.0), Transform3D(Basis.IDENTITY, RAIL), {fov = 68.0})
+
+func _shine() -> void:
+	for heart: EngineHeart in Game.level.find_children("*", "EngineHeart", true, false):
+		create_tween().tween_method(heart.stir, 0.0, 3.0, 0.35).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	for at: Vector3 in [Vector3(-17, 25, 20), Vector3(5, 36, 22), Vector3(-6, 12, 22)]:
+		var glow := lamp(at, Color("ff9a70"), 0.0, 25.0)
+		glow.light_volumetric_fog_energy = 0.0
+		var t := create_tween()
+		t.tween_property(glow, "light_energy", 30.0, 0.4).set_trans(Tween.TRANS_SINE)
+		t.tween_property(glow, "light_energy", 0.0, 5.6).set_trans(Tween.TRANS_SINE)
