@@ -590,6 +590,16 @@ func near(at: Vector3) -> Vector3:
 		_near = reachable(at)
 	return _near
 
+## Metres still to walk along the way it is on.
+func way_left() -> float:
+	var way := agent.get_current_navigation_path()
+	var at := global_position
+	var left := 0.0
+	for i in range(agent.get_current_navigation_path_index(), way.size()):
+		left += at.distance_to(way[i])
+		at = way[i]
+	return left
+
 ## Close enough to swing: stand off instead of climbing on to the target.
 func hold_off(gap: float) -> bool:
 	return senses.visible and gap < body_radius + _target_radius() + 0.9
