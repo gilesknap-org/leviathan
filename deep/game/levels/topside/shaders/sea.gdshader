@@ -33,6 +33,11 @@ void fragment() {
 	vec2 s1 = texture(ripples, p * 0.11 + wind * TIME * 0.045).xy - 0.5;
 	vec2 s2 = texture(ripples, p * 0.31 - wind.yx * TIME * 0.06).xy - 0.5;
 	vec2 s3 = texture(ripples, p * 0.021 + wind * TIME * 0.010).xy - 0.5;
+	// The same broad ripples again, turned and at another size, changing over by the hundred metres: from the cliffs one
+	// picture laid side by side is plain to see
+	vec2 q = vec2(p.x * 0.80 - p.y * 0.60, p.x * 0.60 + p.y * 0.80);
+	vec2 s4 = texture(ripples, q * 0.0137 - wind * TIME * 0.007).xy - 0.5;
+	s3 = mix(s3, vec2(s4.x * 0.80 + s4.y * 0.60, s4.y * 0.80 - s4.x * 0.60), smoothstep(0.40, 0.60, texture(noise, q * 0.0021).y)) * mix(0.55, 1.0, flat_far);
 	vec2 slope = s1 * 0.34 * mix(0.35, 1.0, smoothstep(260.0, 50.0, dist)) + s2 * 0.24 * flat_far + s3 * 0.42;
 	float e = 1.5;
 	slope += vec2(waves(p + vec2(e, 0.0), TIME) - waves(p, TIME), waves(p + vec2(0.0, e), TIME) - waves(p, TIME)) / e * 1.4;
