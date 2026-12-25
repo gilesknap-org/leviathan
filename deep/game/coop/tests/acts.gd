@@ -233,8 +233,10 @@ func move() -> void:
 	var apart := absf((count.now - count.real) - (Coop.clock() - Time.get_unix_time_from_system()))
 	check(apart < 0.03, "the shared clocks agree (%.1f ms apart)" % (apart * 1000.0))
 
-## Keeps the one behind the door from coming out before its act.
+## Keeps the one behind the door from coming out before its act, and the checkpoint on the way there from being brushed
+## before there is anything to remember.
 func hold_resident(on: bool) -> void:
+	level.get_node("Checkpoint").set_physics_process(not on)
 	if host:
 		var who: Enemy = level.get_node("Fight/Resident")
 		if on and who.process_mode != Node.PROCESS_MODE_DISABLED:
