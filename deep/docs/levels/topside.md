@@ -9,7 +9,7 @@ The brief's clues here: survey posts that "moved", the settlers' carving of an i
 
 1. **The beach.** `cs_topside`: you wake by a tide pool, sneezed. Smoke to the north; the *Nellie* sits on the sand on the way. `dt_camp`.
 2. **The camp.** Olwen, Kit, Lamb, Dobbs and Anselm. Breakfast. **Anselm's rope** lies by the fire: it is the one thing you must take. From here two jobs, in either order:
-3. **The lighthouse** (east, then north): puzzle `lens` on the gallery. Solve it and four stones light along the coast; a pause; then the shadows start to move. She turns 30 degrees to face the sun, in 15 seconds.
+3. **The lighthouse** (east, then north): puzzle `lens` on the gallery. Solve it and the objective says to look outside; the island waits until you do (a minute at most). Then four stones light along the coast; a pause; then the shadows start to move. She turns 30 degrees to face the sun, in 15 seconds.
 4. **The drill** (south, then west): the hard fight, then draw the drill out of her. It goes quiet for the first time in the level.
 5. With both done **the blowhole opens** (flag `topside_open`). The one way up to it crosses **the saddle**, where a fallen mast has somebody small under it: fight, lift the mast, `cs_biscuit`. Biscuit follows from here.
 6. **The blowhole.** She sighs mist as she breathes out. Take the rope while she breathes in (27 s for the whole breath, a bit less than half of it usable). Come early and the lid says what is the matter. Jump in without waiting and she sneezes you out.
@@ -34,8 +34,8 @@ houses, the stone ring (puzzle `ring`, optional), Kit's kite, and small things i
 | Mark 4, South | (70, 64): almost due south |
 
 The marks are standing stones with a brass disc; nodes `Mark1` to `Mark4` sit on the discs. All four were checked by ray over the built land to be in sight of the gallery. `TopsideLight.towards_sun()` gives the exact direction and
-the light is in group `sun`. The level reacts to flag `puzzle_lens` alone: beams, chimes and the turn are its own. Until `lens.tscn` exists a crank on the lantern does the job; until `ring.tscn` exists the level's own ring stands there
-(group `own_ring`, removed when the puzzle arrives).
+the light is in group `sun`. The level reacts to flag `puzzle_lens` alone: beams, chimes and the turn are its own. The level finds its own nodes by `find_child(name)`, which skips what a puzzle or a person
+builds for itself: the lens room has a "Lens" and a "Mark2" too. Without `lens.tscn` a crank on the lantern does the job, and without `ring.tscn` the level's own stones stand there (group `own_ring`).
 
 ## What the place is made of
 
@@ -44,20 +44,19 @@ the light is in group `sun`. The level reacts to flag `puzzle_lens` alone: beams
 - `topside_light.gd` owns sky, sun, sea and air. It moves the camera's far plane to 5 km: the shared one stops at 600 m.
 - **Biscuit** is `res://people/biscuit/biscuit.tscn`, for any level: put it down, `set_following(true)`. It looks at `biscuit_likes` markers, points at `biscuit_spot` markers (metadata `flag`: stop when set), steals the wrench, can be stroked,
   curls up in a fight and cannot die. It uses `res://models/people/biscuit.glb` when there is one and a small warden until then.
-- `SurvivorMark` loads `res://people/<name>.tscn` when it exists; until then a stand-in in a coat says the camp chatter. Lines about Biscuit wait until there is a Biscuit.
-  Mr Lamb also has `chatter.measure.camp` (`msr_19` to `msr_23`) once Biscuit is free: after the rest, or at once if Biscuit is beside him. It ends by calling `Game.measure` for the island and for Biscuit when core has it.
-  A real `lamb.tscn` has to do the same itself.
+- `SurvivorMark` puts down `res://people/<name>.tscn` with stage `camp`. What they say about Biscuit waits until there is a Biscuit, then comes first. Mr Lamb has `chatter.measure.camp` (`msr_19` to `msr_23`) once Biscuit is free:
+  after the rest, or at once if Biscuit is beside him; afterwards the island and Biscuit are in his register.
 
 ## Every word a player can read (reviewed 24 December 2026)
 
 **Zones:** Topside. The Beach Camp. Station Nine. The Lighthouse. The First Houses. Kite Hill. Relief Bore 1. The Blowhole.
 
-**Objectives:** Follow the smoke. / Take the rope by the fire. / Turn the lighthouse lens towards the sun. Stop the west hill drill. / Turn the lighthouse lens towards the sun. / Stop the drill on the west hill. / Follow the cries below the crater. /
+**Objectives:** Follow the smoke. / Take the rope by the fire. / Look outside. / Turn the lighthouse lens towards the sun. Stop the west hill drill. / Turn the lighthouse lens towards the sun. / Stop the drill on the west hill. / Follow the cries below the crater. /
 Lift the mast. / Go down the blowhole as she breathes in.
 
 **Notices** (off to the side; the objective stays): She moved. Haul again when the water rises (1 of 3; 2 of 3). / The Nellie is afloat.
 
-**Prompts:** Talk to Olwen (Kit, Lamb, Dobbs, Anselm). / Haul on the winch line. / Wait for the water to rise. / Fly Kit's kite. / Peg the string down. / Turn the lens towards the sun. / Draw the drill out of her. / Clear the drill site first. /
+**Prompts:** Talk to Olwen (Kit, Mr Lamb, Mr Dobbs, Anselm). / Haul on the winch line. / Wait for the water to rise. / Fly Kit's kite. / Peg the string down. / Turn the lens towards the sun. / Draw the drill out of her. / Clear the drill site first. /
 Lift the mast. / Stop the west hill drill and turn the lighthouse lens. / Stop the drill on the west hill. / Turn the lighthouse lens towards the sun. / Fetch the rope by the campfire. / Follow the cries to the fallen mast. / Wait for her to breathe in. / Climb down the rope. / Stroke Biscuit.
 
 **Things:** Rope. (The game writes "Take rope".) On the back of Kit's photograph: Our island. K.
@@ -76,6 +75,15 @@ Lift the mast. / Stop the west hill drill and turn the lighthouse lens. / Stop t
 - *Pinned under a stone* (by the kite). Keep the string steep and steady. K.
 - *Relief Bore 1: drill record.* 40 m. Good going. Hard, then soft, then hard. / 41 m. Struck water. Water is warm. / 41 m. Water is red. Iron, says Mr Lamb. / 41 m. The hill jumped. All stop. / Mr Lamb says resume. / Mr Lamb was sick behind the generator and
   then said resume.
+
+## Checks
+
+All with `run.sh` (add `--fixed-fps 60` to the headless ones); each script starts with how to call it.
+
+- `test/playthrough.gd`: plays the level with keys and mouse; `calm=1` cannot be hurt, `side=1` goes to the optional places too.
+- `test/lamp.gd`: in at the lamp room's door, the real puzzle solved, out again, and whether the island turned.
+- `test/rules.gd`: objectives, saving, the sea, strays, who says what about Biscuit.
+- `test/film.gd`: pictures of the staged moments.
 
 ## Lines I would like (for the script; the level plays without them)
 
