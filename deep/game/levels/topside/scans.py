@@ -3,6 +3,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+from scipy import ndimage
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 
@@ -31,6 +32,46 @@ def fallen(L):
     return ([q for q in row if beach(L, q[0], q[1]) is not None] for row in (big, small))
 
 
+HOUSES = ((41, -4, 12, 27), (60.5, -7, 8.5, 21), (57, 23, 16, 14), (34, 18, 6, 7), (35.5, 33.4, 5, 5))     # middle, width, length; all turned by six degrees
+
+
+def grit():
+    """Loose stones in the yard: thrown up against the walls, and strewn where nobody drives any more."""
+    rng, out = np.random.default_rng(12), []; c, s = np.cos(np.radians(6)), np.sin(np.radians(6))
+    while len(out) < 340:
+        x, z = rng.uniform(26, 70), rng.uniform(-24, 40); near = 9.0
+        for cx, cz, w, l in HOUSES:
+            a, b = (x - cx) * c - (z - cz) * s, (x - cx) * s + (z - cz) * c; near = min(near, np.hypot(max(abs(a) - w / 2, 0), max(abs(b) - l / 2, 0)))
+        if near < .22 or rng.random() > .10 + np.exp(-(near - .2) / .5) + .35 * (np.sin(x * .9) * np.sin(z * .7 + 1) > .55): continue
+        out.append((x, z, .028 + .10 * rng.random() ** 3))
+    return out
+
+
+def beds(L):
+    """Slabs for the bare rock of the shelf: x, height, z, the ground's slope there, half length. None in sand, at a pool's edge or on a step."""
+    rng, out, g = np.random.default_rng(77), [], L.land; at = lambda m, x, z: float(m[int(round((x - g.xs[0]) / land.STEP)), int(round((z - g.zs[0]) / land.STEP))])
+    soft = ndimage.gaussian_filter(g.sand, 1.0)
+    for r in [*rng.uniform(1.0, 1.7, 900), *rng.uniform(.45, .9, 1500)]:
+        x, z = rng.uniform(84, 110), rng.uniform(31, 84); q = .7 * r
+        if len(out) >= 135: break
+        if max(at(soft, x + a, z + b) for a, b in ((0, 0), (q, 0), (-q, 0), (0, q), (0, -q))) > .45 or any(np.hypot(x - o[0], z - o[2]) < .62 * (r + o[5]) for o in out): continue
+        y = [land.floor(L, x + a, z + b, 1.6, 4.2) for a, b in ((0, 0), (q, 0), (-q, 0), (0, q), (0, -q))]; sx, sz = (y[1] - y[2]) / (2 * q), (y[3] - y[4]) / (2 * q)
+        if min(y) < -2.4 or max(y) > 1.5 or np.hypot(sx, sz) > .5 or max(abs(y[1] + y[2] - 2 * y[0]), abs(y[3] + y[4] - 2 * y[0])) > .35 * r: continue
+        out.append((x, float(np.mean(y)), z, sx, sz, r))
+    print(f"  beds: {len(out)} slabs"); return out
+
+
+def paving(S, L, tris=480):
+    """The beds themselves: one scanned boulder pressed flat, laid along the ground with a common dip, a hand high at most."""
+    rng, out = np.random.default_rng(5), []; base = S.one(S.scan("namaqualand_boulder_04", "scan_boulder_e")).thin(tris)
+    base = base.move(at=-(base.v.min(0) + base.v.max(0)) / 2); base = base.move(scale=2 / np.ptp(base.v, axis=0))
+    for x, y, z, sx, sz, r in beds(L):
+        flat = base.move(S.euler(0, rng.choice((0, 180)) + rng.uniform(-22, 22), 0)).move(scale=(r * rng.uniform(.8, 1.0), .16 + .10 * r, r * rng.uniform(.55, .85)))
+        up = np.array([-sx + .05, 1, -sz - .03]); up /= np.linalg.norm(up); ahead = np.cross([0, 0, 1.0], up); ahead /= np.linalg.norm(ahead); side = np.cross(ahead, up)
+        out.append(flat.move(np.stack([ahead, up, side], 1), at=np.array([x, y, z]) + up * (rng.uniform(.07, .15) - .16 - .10 * r)))
+    return S.one(out)
+
+
 def whole(face):
     """Without the scraps that a torn edge leaves hanging in front of the rock."""
     _, spot = np.unique(face.v.round(3), axis=0, return_inverse=True); i = spot.ravel()[face.i]
@@ -55,7 +96,18 @@ def pieces(S):
         g = island(); spots = list(fallen(g))[which]
         part = S.lie(np.vectorize(lambda x, z: land.floor(g, x, z, 0.8, 2.0)), "namaqualand_boulder_04", "scan_boulder_e", tris, spots, seed); part.mat = MAT + "scan_block"
         return [part]
+    def shelf():
+        part = paving(S, island()); part.mat = MAT + "scan_shelf"
+        return [part]
+
+    def gravel():
+        g = island(); high = lambda x, z: [land.floor(g, x + a, z + b) for a, b in ((0, 0), (.3, 0), (-.3, 0), (0, .3), (0, -.3))]
+        flat = [q for q in grit() if max(high(*q[:2])) < 18.8 and np.ptp(high(*q[:2])) < .2]
+        part = S.lie(np.vectorize(lambda x, z: land.floor(g, x, z)), "namaqualand_boulder_06", "scan_boulder_d", 56, flat, 9); part.mat = MAT + "scan_grit"
+        return [part]
     return {
+        "slabs": shelf,
+        "gravel": gravel,
         "crags_fallen": lambda: stones(0, 700, 5),
         "crumbs": lambda: stones(1, 120, 6),
         # Over the beach, from the quay south, and over the mouth of the sea cave
