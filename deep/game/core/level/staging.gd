@@ -12,7 +12,11 @@ class_name Staging extends Cutscene
 const TULLY := "res://models/gear/tully.glb"
 
 ## Silence before a line, in place of the script's own wait: line id to seconds.
-var pauses := {}
+var pauses := {}:
+	set(value):
+		pauses = value
+		# The moments on() and after() give depend on these.
+		_read_lines()
 ## Seconds after the last word.
 var tail := 1.2
 ## Where the player stands afterwards; untouched when null.

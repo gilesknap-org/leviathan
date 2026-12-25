@@ -273,7 +273,7 @@ def build(L):
     # Dock, garden floor, nursery, basin
     m = solids.Mesh(); fan(m, W, (51, 10), -2.9, [(a, 3.0, 8) for a in (20, 195, 250, 318)], 9, 0.18); L.mesh(m, solid=False, name="DockFloor", far=50)
     sampling(L, W, 47.0, -2.9, 15.2, 30, 5); x, z = body.GARDEN
-    m, solid = solids.Mesh(), solids.Mesh(); fan(m, W, (x, z), -1.0, [(a, 3.0, 12.5) for a in (10, 58, 95, 150, 188, 240, 300)], 10, 0.24, SICK); horns(L, solid, W, (x, z), -1.0, 6.4, (30, 75, 150, 200, 250, 320), 2.0, seed=6)
+    m, solid = solids.Mesh(), solids.Mesh(); fan(m, W, (x, z), -1.0, [(a, 3.0, 12.5) for a in (10, 58, 95, 150, 188, 240, 300)], 10, 0.24, SICK); horns(L, solid, W, (x, z), -1.0, 6.4, (30, 75, 150, 250, 285, 320), 2.0, seed=6)
     L.mesh(m, solid=False, name="GardenFloor", far=60); L.mesh(solid, solid=True, name="GardenHorns", far=70)
     spill(L, W, x + 8, -1, z + 7.5, 40, 7); L.effect("spores", x, 10, z, size=(12, 12, 12), color="ffb060"); L.effect("spores", x, 28, z, size=(10, 6, 10), color="ffb060")
     m = solids.Mesh(); fan(m, W, (-30, -70), -15.0, [(a, 2.0, 14) for a in range(0, 360, 36)], 11, 0.22, SICK); L.mesh(m, solid=False, name="NurseryFloor", far=45)

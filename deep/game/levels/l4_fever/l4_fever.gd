@@ -9,9 +9,9 @@ const WELL := {ambient = "50424c", ambient_energy = 1.25, fog = "1c1c38", fog_de
 const ILL := {ambient = "5a4654", ambient_energy = 1.7, fog = "180f28", fog_density = 0.022, volume = 0.024, volume_color = "8c7898",
 	exposure = 1.5, contrast = 1.18, saturation = 1.12, shadows = "0e0418", lights = "ffeedd", sdfgi = 1.1}
 ## name: centre, reach of the sickness, flag that heals it. Same order as `patches` in fever.gdshaderinc.
-## Fights a player may leave behind: whoever is still in them gives up at this distance.
-const LEFT_BEHIND := ["Welcome", "Underneath", "Rapids", "ValveRoom", "FineVessel", "Bore1", "Bore2"]
-const TOO_FAR := 55.0
+## Fights a player may leave behind, and how far off whoever is still in them gives up. In the bore that is before the next
+## place that saves.
+const LEFT_BEHIND := {Welcome = 55.0, Underneath = 55.0, Rapids = 55.0, ValveRoom = 55.0, FineVessel = 55.0, Bore1 = 35.0, Bore2 = 35.0}
 const PLACES := [
 	{flag = &"l4_garden", at = Vector3(-62, 13, 4), reach = 34.0},
 	{flag = &"l4_nursery", at = Vector3(-40, -11, -88), reach = 48.0},
@@ -343,7 +343,7 @@ func _give_up(at: Vector3) -> void:
 		if not zone or not zone.running:
 			continue
 		for e: Enemy in zone._alive.duplicate():
-			if is_instance_valid(e) and e.alive and e.global_position.distance_to(at) > TOO_FAR:
+			if is_instance_valid(e) and e.alive and e.global_position.distance_to(at) > LEFT_BEHIND[id]:
 				e.queue_free()
 
 ## While the gate lets go, nobody in the hall loses interest: the player may be down the windpipe or up on the gallery.
