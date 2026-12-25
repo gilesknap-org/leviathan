@@ -35,7 +35,7 @@ func _find(dir: String, out: PackedStringArray) -> void:
 			continue
 		if f.ends_with("/"):
 			_find(dir.path_join(f.trim_suffix("/")), out)
-		elif f.get_extension() in ["tscn", "scn", "tres"]:
+		elif f.get_extension() in ["tscn", "scn", "tres"] or f == "plan.res":
 			out.append(dir.path_join(f))
 
 func _line(path: String, node: String, what: String, value: String, without := "") -> void:
