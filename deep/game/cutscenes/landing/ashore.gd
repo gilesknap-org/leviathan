@@ -1,7 +1,7 @@
 class_name LandingAshore extends Node3D
 # The camera is back in the actual chapter. All poses below are relative to the feet at spawn.
 const LENGTH := 8.0
-const Hands := preload("res://cutscenes/landing/helm_hands.gd")
+const HANDS := "res://cutscenes/landing/helm_hands.gd"
 
 var _sound := preload("res://cutscenes/landing/wreck_sound.gd").new()
 var _water := preload("res://cutscenes/landing/ashore_water.gd").new()
@@ -20,7 +20,7 @@ func build(_scene: Staging, player: Player) -> void:
 	top_level = true
 	global_position = player.global_position
 	_view = player.view.camera
-	_hands = Hands.make(self)
+	_hands = load(HANDS).make(self)
 	_hands.hide()
 	add_child(_sweep)
 	_sweep.light_color = Color("dfe9ff")
@@ -66,6 +66,7 @@ func _plant(side: int, t: float, head: Vector3) -> void:
 	wrist += Vector3(x * 0.16, 0.24, 0.4) * release
 	var hand := Basis(Vector3.UP, x * (0.35 + 0.36 * (1.0 - reach))) * Basis(Vector3.RIGHT, -PI / 2.0)
 	var shoulder := Vector3(head.x + x * 0.21, maxf(0.115, head.y - 0.25), head.z + 0.23)
+	_hands.spread[side] = (0.28 + 0.62 * reach) * (1.0 - release)
 	_hands.pose(side, shoulder, Transform3D(hand, wrist), 0.04 + release * 0.38, Vector3(x, 0.0, 0.5))
 
 func eye() -> Transform3D:
