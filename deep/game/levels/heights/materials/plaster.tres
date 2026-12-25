@@ -6,6 +6,6 @@
 [resource]
 render_priority = 0
 shader = ExtResource("1")
-shader_parameter/tint = Color(0.9647, 0.9176, 0.8235, 1)
+shader_parameter/tint = Color(0.8235, 0.7804, 0.6941, 1)
 shader_parameter/roughness = 0.95
 shader_parameter/noise = ExtResource("2")
