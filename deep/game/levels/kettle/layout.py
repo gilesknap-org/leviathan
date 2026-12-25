@@ -259,11 +259,11 @@ def kitchen(L):
         x = 2.2 + i * 0.35
         m.tube("steel", [(x, 2.56, -1.9), (x, 2.5, -1.9)], 0.004, 5)
         if i % 3 == 0:
-            m.lathe("copper", [(0, 0), (0.12, 0), (0.13, 0.06)], (x, 2.2, -1.9), euler(90), seg=24); m.rod("copper", (x, 2.32, -1.9), (x, 2.5, -1.9), 0.008)
+            m.lathe("copper", [(0, 0), (0.12, 0), (0.13, 0.06), (0.127, 0.06), (0.117, 0.004), (0, 0.004)], (x, 2.2, -1.9), euler(90), seg=24); m.rod("copper", (x, 2.32, -1.9), (x, 2.5, -1.9), 0.008)
         elif i % 3 == 1:
             m.rod("steel", (x, 2.5, -1.9), (x, 2.2, -1.9), 0.005); m.lathe("steel", [(0, 0), (0.03, 0.005), (0.045, 0.03)], (x, 2.17, -1.9), seg=16)
         else:
-            m.lathe("steel_dark", [(0, 0), (0.1, 0), (0.115, 0.035)], (x, 2.26, -1.9), euler(90), seg=24); m.rod("steel_dark", (x, 2.36, -1.9), (x, 2.5, -1.9), 0.008)
+            m.lathe("steel_dark", [(0, 0), (0.1, 0), (0.115, 0.035), (0.112, 0.035), (0.097, 0.004), (0, 0.004)], (x, 2.26, -1.9), euler(90), seg=24); m.rod("steel_dark", (x, 2.36, -1.9), (x, 2.5, -1.9), 0.008)
     L.mesh(m, solid=False, name="KitchenShelves")
     clutter(L, 3.6, 6.9, 1.55, -3.45, "tin tin tin tin tin", gap=0.082); clutter(L, 3.6, 6.9, 1.95, -3.45, "tin tin bottle tin"); clutter(L, 3.6, 5.6, 2.35, -3.45, "tin tin tin", gap=0.082)
     for i in range(7):

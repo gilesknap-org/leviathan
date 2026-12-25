@@ -98,7 +98,7 @@ def at_lift(y):
 
 
 def office_shell():
-    """The kit's walls and ceilings have no backs, for rooms in the rock. This one stands in the yard: poured walls outside, and a roof."""
+    """The kit's ceilings have no backs, and its walls plain ones, for rooms in the rock. This one stands in the yard: poured walls outside, and a roof."""
     m = Mesh()
     def wall(a, b, y0, y1, out, seed):
         a, b = np.array(a, float), np.array(b, float); t, y = np.linspace(0, 1, max(2, int(np.linalg.norm(b - a) / .4) + 1)), np.linspace(y0, y1, max(2, int((y1 - y0) / .3) + 1))
