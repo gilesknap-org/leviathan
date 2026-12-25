@@ -143,9 +143,10 @@ def yard(L, m):
     # Way signs on gibbets beside each mouth: where it goes, to the yard, and what it comes out into, on the back
     for x, z, yaw, name in ((24.6, 21.2, 75, "w_east"), (-22.4, 33.6, -105, "w_timber"), (11.6, 38.6, 20, "w_sump")):
         s = Mesh(); s.beam("wood_dark", (-1.3, -0.4, 0.1), (-1.3, 3.1, 0.1), (0.14, 0.14), grime=0.4); s.beam("wood_dark", (1.3, -0.4, 0.1), (1.3, 3.1, 0.1), (0.14, 0.14), grime=0.4); s.beam("wood_dark", (-1.4, 3.0, 0.1), (1.4, 3.0, 0.1), (0.12, 0.12), grime=0.4)
+        s.beam("wood_dark", (-1.3, 2.55, 0.1), (1.3, 2.55, 0.1), (0.12, 0.12), grime=0.4)       # both plates are screwed to it
         names.board(s, "MARSHALLING YARD", np.array([0, 2.55, 0.17]), 180, 0.4, 2.3, "wood")
         for t in (-1, 1):       # a hood with a strip under it, on either side
-            s.box("steel_dark", (1.9, 0.03, 0.2), (0, 3.1, 0.1 + 0.16 * t)); s.box("lamp_glass", (1.7, 0.02, 0.04), (0, 3.08, 0.1 + 0.2 * t), bevel=0.0)
+            s.box("steel_dark", (1.9, 0.03, 0.2), (0, 3.07, 0.1 + 0.14 * t)); s.box("lamp_glass", (1.7, 0.02, 0.04), (0, 3.05, 0.1 + 0.18 * t), bevel=0.0)
         k.merge(s, (x, 0, z), yaw); sign(m, name, x, 2.55, z, yaw)
         d = euler(y=yaw) @ np.array([0, 0, -1.0]); L.light("fill", x + d[0] * 1.3, 2.7, z + d[2] * 1.3, reach=4, energy=1.4, color="ffd9a0")
     L.mesh(k, solid=False, name="YardPosts")
@@ -168,7 +169,7 @@ def yard(L, m):
 def east(L, m):
     sign(m, "t_33", 48.6, 1.3, 9.6, 40, posts=1.9); sign(m, "n_drill", 63.6, -0.5, 1.2, 150, posts=1.5); sign(m, "poster_amber", 47.56, 1.9, 21.6, 90); sign(m, "sign_warm", 40.44, 1.9, 21.6, -90); sign(m, "n_drill", 59.0, 6.0, -22.0, -150, posts=1.5)
     for name, x, y, z, yaw in (("shelf", 46.0, 0, 23.2, 0), ("crate_wood", 42.2, 0, 22.9, 8), ("crate_wood", 41.2, 0, 22.6, 60), ("crate_steel", 47.0, 0, 17.2, 10), ("bench", 44.0, 0, 17.0, 0),
-            ("crate_steel", 56.4, -2, 6.2, 15), ("crate_wood", 57.8, -2, 6.6, 50), ("mine_cart", 56.4, -2, 2.3, 120), ("crate_steel", 66.6, -2, -7.6, 30), ("generator", 70.6, -2, -1.2, -80), ("rubble", 53.0, -2, -7.4, 10), ("rubble", 68.6, -2, 2.4, 100), ("boulder", 58.8, -2, -8.6, 0),
+            ("crate_steel", 56.4, -2, 6.2, 15), ("crate_wood", 57.8, -2, 6.6, 50), ("mine_cart", 56.4, -2, 2.3, 120), ("crate_steel", 66.6, -2.05, -7.6, 30), ("generator", 70.6, -2, -1.2, -80), ("rubble", 53.0, -2, -7.4, 10), ("rubble", 68.6, -2, 2.4, 100), ("boulder", 58.8, -2, -8.6, 0),
             ("crate_steel", 75.6, 1, 1.2, 20), ("crate_wood", 84.3, 1, -13.7, 5), ("crate_steel", 82.0, 1, 2.6, 60), ("barrel", 76.4, 1, -12.4, 0), ("gas_bottle", 84.0, 1, -3.0, 0), ("workbench", 81.6, 1, 4.6, 0),
             ("crate_steel", 56.0, 4.5, -23.6, 10), ("crate_wood", 57.6, 4.5, -23.8, 40), ("crate_steel", 71.6, 4.5, -22.8, 70), ("rubble", 76.8, 4.5, -24.2, 0), ("generator", 52.4, 4.5, -24.8, 160), ("boulder", 60.4, 4.5, -14.6, 40), ("crate_wood", 68.6, 4.5, -14.0, 24), ("boots", 83.6, 4.5, -19.4, 200), ("helmet", 83.9, 4.5, -18.9, 80)):
         L.piece(name, x, y, z, yaw)

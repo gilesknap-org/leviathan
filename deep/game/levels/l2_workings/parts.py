@@ -222,7 +222,7 @@ def walkway(pts, width=1.6, rails="lr", plank=False, gaps=(), brackets=None, thi
                 if rng.random() < 0.05:
                     continue
                 a = a - side[j] * rng.uniform(0, 0.12); b = b + side[j] * rng.uniform(0, 0.12)
-                m.beam(["wood_wet", "wood", "wood_dark"][rng.integers(3)], a - (0, 0.03, 0), b - (0, 0.03, 0), (0.22, 0.05), up=t[j], grime=0.35)
+                m.beam(["wood_wet", "wood", "wood_dark"][rng.integers(3)], a - (0, 0.03, 0), b - (0, 0.03, 0), (0.05, 0.22), up=t[j], grime=0.35)
         else:
             uv = lambda q: ((q @ side[j]) * 4, (q @ t[j]) * 4)
             face(m, "grate", v, n, uv=[uv(q) for q in v])

@@ -14,23 +14,26 @@ UP, DOWN = (0, 1, 0), (0, -1, 0)
 
 
 # ---- Where the rock is -----------------------------------------------------------------------
-def hit(L, p, d, far=6.0, step=0.15):
-    """How far it is from p along d to the rock, or None."""
+def hit(L, p, d, far=6.0, step=0.15, rock=True):
+    """How far it is from p along d to the rock (or to where it ends again), or None."""
     p, d = np.array(p, float), np.array(d, float); d /= np.linalg.norm(d); q = p + d * far
     lo = np.minimum(p, q) - step; n = np.ceil((np.maximum(p, q) + step - lo) / step).astype(int) + 1
     g, _ = L.sample(tuple(lo), tuple(int(v) for v in n), step)
     if g is None:
         return None
-    t = np.arange(0, far, 0.03); k = np.nonzero(ndimage.map_coordinates(g, ((p + d * t[:, None] - lo) / step).T, order=1, mode="nearest") > 0)[0]
+    t = np.arange(0, far, 0.03); k = np.nonzero(ndimage.map_coordinates(g, ((p + d * t[:, None] - lo) / step).T, order=1, mode="nearest") * (1 if rock else -1) > 0)[0]
     return float(t[k[0]]) if len(k) else None
 
 
-def reach(L, p, dirs, far=6.0, into=0.15):
+def reach(L, p, dirs, far=6.0, into=0.15, shell=True):
     """The nearest rock in any of these directions: a point just inside it, or None."""
     found = [(h, d) for d in dirs if (h := hit(L, p, d, far)) is not None]
     if not found:
         return None
-    h, d = min(found, key=lambda f: f[0]); return np.array(p, float) + np.array(d, float) / np.linalg.norm(d) * (h + into)
+    h, d = min(found, key=lambda f: f[0]); u = np.array(d, float) / np.linalg.norm(d); thin = hit(L, np.array(p, float) + u * (h + 0.06), u, into, 0.1, False) if shell else None
+    if thin is not None:                            # no further than the middle of a thin shell
+        into = 0.06 + thin / 2
+    return np.array(p, float) + np.array(d, float) / np.linalg.norm(d) * (h + into)
 
 
 def outward(p):
@@ -99,7 +102,9 @@ def pipe_hangers(L, pts, r, bend=0.5, every=2.6, far=5.0):
         i = min(int(np.searchsorted(d, s)), len(p) - 1); t = p[i] - p[i - 1]; t /= np.linalg.norm(t); side = np.cross(t, UP); q = p[i - 1] + t * (s - d[i - 1])
         if np.linalg.norm(side) < 0.2:
             side = np.array([1.0, 0, 0])
-        e = reach(L, q, [UP, side + (0, 0.6, 0), -side + (0, 0.6, 0), side, -side], far, 0.35)
+        if hit(L, q, UP, 0.3) == 0.0:               # the pipe is in the rock here
+            continue
+        e = reach(L, q, [UP, side + (0, 0.6, 0), -side + (0, 0.6, 0), side, -side], far, 0.35, False)
         if e is not None:
             u = (e - q) / np.linalg.norm(e - q); lines.append(("steel_dark", q + u * (r - 0.01), e, 0.022)); m.lathe("steel_dark", [(r * 0.98, -0.035), (r + 0.022, -0.035), (r + 0.022, 0.035), (r * 0.98, 0.035)], q, look_basis(t), 14)
     L.mesh(m, solid=False, name="PipeClamps", far=60); wire(L, *lines)
@@ -149,6 +154,7 @@ def bore(L):
     # Survey perch: a board to stand things on, across the planks
     for p in (62, 50):
         a, b = P.rib_top(1, 1, p + 1.6, 0.25), P.rib_top(1, 1, p - 1.6, 0.25); L.bars("PerchBoard", ("wood", a, b, (0.36, 0.036)))
+    c = P.rib_top(1, 1, 45, 0.27); L.bars("PerchBlocks", *[("wood_dark", c + (u, 0.02, v), c + (u, -0.4, v), (0.12, 0.12)) for u, v in ((0.5, 0), (-0.5, 0), (0, 0.5), (0, -0.5))])      # the boards slope, the crate on them does not
     stand(L, at(-126.5, 24.9, 12.95)); stand(L, at(24, 14.0, P.FLOOR + 1.1))
     # Timber bridge, slung from the roof of its tunnel
     p = smooth_path([(-44.4, 6.1, 14.6), (-42.2, 6.62, 13.55), (-38.5, 6.62, 12.6), (-33, 6.62, 11), (-28, 6.3, 7.6), (-25.6, 5.95, 5.8), (-21.6, 4.38, 2.1)], 0.9); t = np.gradient(p, axis=0) * (1, 0, 1); t /= np.linalg.norm(t, axis=1, keepdims=True)      # as in walkway()
@@ -219,6 +225,7 @@ def down(L):
             ("boots", (-81.0, 41.1), (0.6, 0)), ("papers", (-81.2, 43.0), (0.7, 0)), ("rock_a", (49.6, -5.8), (0.6, 0)), ("fungus_tall", (17.2, 65.8), (0.6, 0.3)), ("rock_b", (3.5, 80.6), (-0.8, -0.4)), ("cable_bundle", (-3.0, 15.86), (-0.4, -0.6))):
         move(L, name, near, by)
     heap = move(L, "rubble", (-38.27, 8.43), (0, 0)); heap["pos"] = (heap["pos"][0], 2.65, heap["pos"][2]); heap["drop"] = False          # part of the slope, not on a ledge of air
+    few = move(L, "pebbles", (-38.18, 8.0), (0, 0)); few["pos"] = (few["pos"][0], 3.6, few["pos"][2])
     crate = move(L, "crate_wood_small", (15.8, 71.3), (0, -0.9)); bottle = min((p for p in L.pieces if p["name"] == "bottle"), key=lambda p: math.dist(p["pos"], (15.8, -8.4, 71.3))); bottle["ride"] = crate; move(L, "bottle", (15.8, 71.3), (0, -0.9))
     node = {n.get("name"): n for n in L.nodes}; node["Pickup_amber_88"]["pos"] = (-3.6, 27.98, 0.0); x, _, z = node["Pickup_rivets_8"]["pos"]; node["Pickup_rivets_8"]["pos"] = (x, settle.ground(L, x, 1.8, z) + 0.01, z)
     crate = min((p for p in L.pieces if p["name"] == "crate_steel"), key=lambda p: math.dist(p["pos"], (-7.6, -9.7, 58)))["pos"]; node["LogDunmore02"]["pos"] = (-7.85, crate[1] + 0.83, 58.0)

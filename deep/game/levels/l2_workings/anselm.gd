@@ -52,7 +52,7 @@ func _board_up() -> void:
 		var upright := MeshInstance3D.new()
 		upright.mesh = Build.block(Vector3(0.16, 2.44, 0.06), 0.01)
 		upright.material_override = wood
-		upright.position = boards + Vector3(side * 0.95, 1.18, -0.045)
+		upright.position = boards + Vector3(side * 0.95, 1.18, -0.03)
 		add_child(upright)
 		_planks.append(upright)
 	for i in 6:

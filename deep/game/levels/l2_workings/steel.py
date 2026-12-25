@@ -116,12 +116,13 @@ def timber(L):
     solid(L, P.walkway([(-79.4, y, 46.4), (-79.4, y, 50.0)], width=2.2, rails="", plank=True), "StoreLanding")
     m = Mesh()                                       # legs under the decks
     for x, z in [(-65, 26), (-70, 26), (-75, 26), (-78.4, 30), (-78.4, 35), (-78.4, 40), (-78.4, 45), (-64.0, 30.5), (-66.2, 37), (-66.2, 35)]:
-        m.rod("wood_dark", (x, -0.4, z), (x, y - 0.12, z), 0.13, 10, grime=0.4); L.colliders.append(((x - 0.13, 0, z - 0.13), (x + 0.13, y - 0.1, z + 0.13)))
-        m.beam("wood_wet", (-82.1 if x < -78 else x - 0.9, y - 0.2, z), (x + 0.9, y - 0.2, z), (0.16, 0.18), grime=0.4)
+        m.rod("wood_dark", (x, -0.4, z), (x, y - 0.12, z), 0.155, 10, grime=0.4); L.colliders.append(((x - 0.13, 0, z - 0.13), (x + 0.13, y - 0.1, z + 0.13)))
+        m.beam("wood_wet", (-82.1 if x < -78 else x - 0.9, y - 0.2, z), (x + 0.9, y - 0.2, z), (0.2, 0.22) if x < -78 else (0.16, 0.18), grime=0.4)
         if x < -78:                                  # a chock under the far edge
             m.box("wood_dark", (0.16, 0.2, 0.24), (-80.5, y - 0.18, z), grime=0.4)
         if z == 26:                                  # on to the rock behind, under the far edge
             m.beam("wood_wet", (x, y - 0.24, z + 0.1), (x, y - 0.24, 22.7), (0.16, 0.18), grime=0.4)
+    q = holds.reach(L, (-80.5, y - 0.2, 49.6), [(-1, 0, 0), (-1, 0, 0.5)], 4.0, 0.4); m.beam("wood_wet", q, (-78.2, y - 0.2, 49.6), (0.2, 0.22), grime=0.4); m.box("wood_dark", (0.16, 0.2, 0.24), (-80.5, y - 0.18, 49.6), grime=0.4)      # the head of the stair
     L.mesh(m, solid=False, name="StoreLegs")
     solid(L, stacks(), "StoreStacks")
     # Ladder up beside the first crossing
