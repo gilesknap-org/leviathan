@@ -12,6 +12,7 @@ var _now := ""
 var _left := 0.0
 var _gap := 5.0
 var _on_line := 0.0
+var _with_hanging := false
 
 func setup(of: Induction) -> void:
 	level = of
@@ -32,6 +33,8 @@ func _process(delta: float) -> void:
 	_on_line = _on_line + delta if tool and tool.on_line() else 0.0
 	if _left > 0.0:
 		_left -= delta
+		if _now == "unclip" and _hanging() != _with_hanging:
+			_show()
 		if _understood(tool):
 			_left = minf(_left, 0.6)
 		return
@@ -42,11 +45,21 @@ func _process(delta: float) -> void:
 	if next:
 		told[next] = true
 		_now = next
-		set_text(InductionWords.COACH[next], 23)
-		offset_left = 0
-		offset_right = 0
+		_show()
 		_left = SHOWN_FOR
 		_gap = GAP
+
+func _show() -> void:
+	_with_hanging = _hanging()
+	var text: String = InductionWords.COACH[_now]
+	if _now == "unclip" and _with_hanging:
+		text += " " + InductionWords.COACH_HANGING
+	set_text(text, 23)
+	offset_left = 0
+	offset_right = 0
+
+func _hanging() -> bool:
+	return is_instance_valid(CoopLine.current) and (CoopLine.current.hanging("@0") or CoopLine.current.hanging("@1"))
 
 ## The first thing that matters here and has not been said.
 func wanted(me: Player, tool: LineTool) -> String:

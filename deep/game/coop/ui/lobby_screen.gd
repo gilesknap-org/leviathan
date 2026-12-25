@@ -21,7 +21,7 @@ func _build() -> void:
 	_start(menu, "New game", func() -> void: push(DifficultyScreen.new()), true)
 	if index >= 0 and save.reached.size() > 0:
 		_start(menu, "Chapters", func() -> void: push(ChapterScreen.new()), Game.chapters().size() == 1)
-	menu.add_child(CoopScreen._note("%s takes two, so it opens when Moss is here." % Game.COURSE.title))
+	menu.add_child(CoopScreen._note("%s takes two. You can start when Moss arrives." % Game.COURSE.title))
 	menu.add_child(space(12))
 	menu.add_child(CoopScreen._wide(button("Stop hosting", back, true, 26)))
 	Coop.partner_joined.connect(_say)

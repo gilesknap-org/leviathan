@@ -10,6 +10,8 @@ const CourseRig := preload("res://levels/induction/tests/rig.gd")
 var course: Induction
 var plays := RoomPlays.new()
 var hosting := false
+## Announcements this machine has said aloud, with how long the recording was.
+var heard := {}
 
 func _spawn(level: CoopTest) -> void:
 	var p := NetPlayer.new()
@@ -53,9 +55,13 @@ func play(args: PackedStringArray) -> void:
 	var rig: Node = CourseRig.new()
 	rig.name = "Rig"
 	course.add_child(rig)
+	Story.line_started.connect(_on_line)
+	if Story._speaking:
+		_on_line(&"ind_arrivals")
 	if not hosting:
 		if await _until(func() -> bool: return course.finished or Coop.link.other == 0, 1500.0) and course.finished:
 			_say(await _until(func() -> bool: return course.hud._open is Summary, 5.0), "the guest sees how it went")
+			_check_heard()
 		await _until(func() -> bool: return Coop.link.other == 0, 20.0)
 		return
 	var far := FarPilot.new()
@@ -90,6 +96,16 @@ func play(args: PackedStringArray) -> void:
 		if plays.log_:
 			return
 		last = i
+	if asked == ids:
+		_check_heard()
+
+func _on_line(id: StringName) -> void:
+	if id.begins_with("ind_"):
+		heard[String(id).trim_prefix("ind_")] = Story._voice.stream.get_length() if Story._voice.playing and Story._stream(id) else 0.0
+
+func _check_heard() -> void:
+	var silent := course.stretches.map(func(s: Dictionary) -> String: return s.id).filter(func(id: String) -> bool: return heard.get(id, 0.0) < 2.0)
+	_say(silent.is_empty(), "every announcement was heard, %.1f to %.1f s long" % [heard.values().min(), heard.values().max()] if heard and not silent else "not heard: %s, of %s" % [silent, heard])
 
 func _solve(id: String) -> bool:
 	if id.is_valid_int():

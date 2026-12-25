@@ -8,13 +8,13 @@ const SAID := {
 	"arrivals": "Welcome to your induction. It is compulsory, and you will enjoy it.",
 	"2": "Room one: speaking to a colleague. Please allow extra time.",
 	"line": "Please take one Line between two. Budgets are what they are.",
-	"1": "This window was last cleaned by a pair. We still have one of the buckets.",
+	"1": "Two people cleaned this window last time. We still have one of the buckets.",
 	"3": "The water in here is perfectly safe. So is the electricity.",
 	"5": "You have both been weighed. We have agreed not to say.",
 	"4": "The crane has passed its inspection. The inspector is resting.",
 	"6": "Swinging on company equipment is forbidden. Please swing.",
 	"7": "After you. No, after you.",
-	"forks": "Tuning forks are for testing damp. The damp has come on a great deal.",
+	"forks": "These forks test for damp. We have plenty.",
 	"8": "Mind the floor. It is mostly damp.",
 	"9": "Whistling underground is bad luck. Forks have not been ruled on.",
 	"10": "You must finish together. Nobody has ever come first.",
@@ -23,16 +23,19 @@ const SAID := {
 
 ## Controls, shown once each when they first matter.
 const COACH := {
-	door = "Take a handle each and both hold {interact}.",
+	door = "Take a handle each. Both hold {interact}.",
 	clip = "Look at your partner and tap {grapple} to clip on.",
-	brace = "Press {crouch} on the ground to brace.",
-	reel = "Braced, pull back to haul in and push forward to let out.",
-	hang = "Lean to swing. Hold {grapple} to climb, {crouch} to slip down.",
+	brace = "Stand on solid ground and press {crouch} to brace.",
+	reel = "Pull back to haul in the Line. Push forward to let it out.",
+	hang = "Lean to swing. Hold {grapple} to climb or {crouch} to slide down.",
 	ring = "Aim at a ring and tap {grapple} to clip on.",
-	unclip = "Aim clear and tap {grapple} to unclip.",
+	unclip = "Look away from rings and your partner. Tap {grapple} to unclip.",
 	fork = "Aim at a frill and press {melee} to strike your fork.",
-	trade = "Face each other and both hold {interact} to swap forks.",
+	trade = "Face each other. Both hold {interact} to swap forks.",
 }
+
+## Added to `unclip` for as long as somebody hangs from the Line.
+const COACH_HANGING := "Tap twice if either of you is hanging."
 
 ## Over the camera at the end.
 const BANNER := "WELL DONE BOTH"
