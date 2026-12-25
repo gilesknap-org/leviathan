@@ -58,7 +58,7 @@ def main():
     notice("n_load", "SUSPENDED LOAD", ["Nine tonnes on a hook.", "Nobody stands under it twice."], bg=MUSTARD, bar=INK, h=300, seed=39, size=0.12)
     notice("n_measure", "TAPE MEASURES", ["Sign for your tape.", "They do NOT shrink.", "Stop asking."], bar=TEAL, seed=40)
     way("w_kettle", "THE KETTLE", "SOUP OR PASSENGERS. NOT BOTH.", ORANGE, 47)
-    notice("n_skyline", "HALDEN HEIGHTS SKYLINE", ["Thank you for riding with us.", "Please take your hats, bags", "and children with you."], bar=MUSTARD, seed=48)
+    notice("n_skyline", "HALDEN HEIGHTS SKYLINE", ["We hope you enjoyed the ride.", "Please take your hats, bags", "and children with you."], bar=MUSTARD, seed=48)
     notice("n_nobody", "NOBODY IN HERE", ["Just wood.", "Please try somewhere else."], bar=TEAL, h=300, seed=49, size=0.12)
     way("w_pump4", "PUMP 4", "HALDEN DEEP", TEAL, 52)
     way("w_switch", "SWITCHYARD", "WHAT GOES IN MUST BE SORTED OUT.", TEAL, 50)
