@@ -8,6 +8,9 @@ const HURT := 45.0
 
 var player: Player
 
+## Flags are the host's. What a second player has been told is remembered here.
+static var _told := {}
+
 var _left := 0.0
 # The name of the chapter goes first.
 var _gap := 7.0
@@ -36,19 +39,19 @@ func _process(delta: float) -> void:
 		return
 	_gap -= delta
 	_watch()
-	if player.health < HURT and Game.loadout.injectors > 0 and player.alive and player.controlled and not Game.flag(&"hint_heal"):
+	if player.health < HURT and Game.loadout.injectors > 0 and player.alive and player.controlled and not _knows(&"hint_heal"):
 		_say(&"hint_heal", "{heal} Use an injector to heal", [&"heal"])
 		return
 	if _gap > 0.0 or not player.alive or not player.controlled or Story.in_cutscene or Game.in_combat():
 		return
 	_walked += Vector2(player.velocity.x, player.velocity.z).length() * delta
-	if _walked > WALKED and not Game.flag(&"hint_sprint"):
+	if _walked > WALKED and not _knows(&"hint_sprint"):
 		_say(&"hint_sprint", sprint_text(), [&"sprint", &"dash"])
-	elif player.arsenal.current == &"spanner" and not Game.flag(&"hint_swing"):
+	elif player.arsenal.current == &"spanner" and not _knows(&"hint_swing"):
 		_say(&"hint_swing", "{fire} Swing the spanner", [&"fire"])
-	elif player.arsenal.current == &"rivet_gun" and not Game.flag(&"hint_aim"):
+	elif player.arsenal.current == &"rivet_gun" and not _knows(&"hint_aim"):
 		_say(&"hint_aim", "{fire} Shoot   {aim} Aim for the glowing parts", [&"aim"])
-	elif player.arsenal.owned().size() > 1 and not Game.flag(&"hint_wheel"):
+	elif player.arsenal.owned().size() > 1 and not _knows(&"hint_wheel"):
 		_say(&"hint_wheel", "Tap {weapon_wheel} to switch weapons. Hold to choose.", [&"weapon_wheel"])
 
 ## Nobody needs telling what they have just done.
@@ -66,8 +69,16 @@ func _watch() -> void:
 		_known(&"hint_heal")
 
 func _known(flag: StringName) -> void:
-	if not Game.flag(flag):
-		Game.set_flag(flag)
+	if not _knows(flag):
+		_learn(flag)
+
+static func _knows(flag: StringName) -> bool:
+	return _told.has(flag) if Coop.guest else bool(Game.flag(flag))
+
+static func _learn(flag: StringName) -> void:
+	Game.set_flag(flag)
+	if Coop.guest:
+		_told[flag] = true
 
 ## The words differ as well as the pictures.
 func _on_device() -> void:
@@ -81,7 +92,7 @@ static func sprint_text() -> String:
 	return "{jump} Jump   {sprint} %s   {dash} Dash" % ("Sprint" if latched else "Hold to sprint")
 
 func _say(flag: StringName, text: String, about: Array[StringName]) -> void:
-	Game.set_flag(flag)
+	_learn(flag)
 	set_text(text, Look.play_size(23))
 	# Zero width about the middle: it grows both ways from there.
 	offset_left = 0

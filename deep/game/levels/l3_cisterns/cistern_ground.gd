@@ -30,16 +30,16 @@ func _physics_process(delta: float) -> void:
 		return
 	var step := _clock
 	_clock = 0.0
-	var player: Player = (Game.level as Level).player if Game.level else null
-	if zone.done or not is_instance_valid(player) or not player.alive or Story.in_cutscene:
+	var players := Coop.players().filter(func(p: Player) -> bool: return p.alive)
+	if zone.done or players.is_empty() or Story.in_cutscene:
 		return
 	if keep:
-		_hold(player, step)
+		_hold(players, step)
 	elif zone.running:
-		_seek(player, step)
+		_seek(players, step)
 
-func _hold(player: Player, step: float) -> void:
-	var inside := AABB(-size * 0.5, size).has_point(to_local(player.global_position))
+func _hold(players: Array[Player], step: float) -> void:
+	var inside := players.any(func(p: Player) -> bool: return AABB(-size * 0.5, size).has_point(to_local(p.global_position)))
 	_away = 0.0 if inside else _away + step
 	for e: Enemy in zone._alive:
 		if not is_instance_valid(e) or not e.alive:
@@ -60,10 +60,14 @@ func _hold(player: Player, step: float) -> void:
 			e._set_fighting(false)
 			e._to(Enemy.State.IDLE)
 
-func _seek(player: Player, step: float) -> void:
+func _seek(players: Array[Player], step: float) -> void:
 	for e: Enemy in zone._alive:
 		if not is_instance_valid(e) or not e.alive or e.dormant:
 			continue
+		var player := players[0]
+		for p in players:
+			if e.global_position.distance_to(p.global_position) < e.global_position.distance_to(player.global_position):
+				player = p
 		_lost[e] = 0.0 if e.is_hunting() and e.state != Enemy.State.SEARCH else float(_lost.get(e, 0.0)) + step
 		if _lost[e] > 6.0 and e.global_position.distance_to(player.global_position) < FAR:
 			_lost[e] = 0.0
@@ -84,14 +88,17 @@ func _bring_back(e: Enemy, player: Player) -> void:
 		if not spot is SpawnPoint or not _walks(e, spot.global_position, player):
 			continue
 		var gap := (spot as Node3D).global_position.distance_to(player.global_position)
-		if gap > 7.0 and not _sees(player, spot) and (best == null or gap < best.global_position.distance_to(player.global_position)):
+		if gap > 7.0 and not _seen(spot) and (best == null or gap < best.global_position.distance_to(player.global_position)):
 			best = spot
-	if best == null or _sees(player, e):
+	if best == null or _seen(e):
 		return
 	e.global_position = best.global_position + Vector3.UP * 0.05
 	e.velocity = Vector3.ZERO
 	e.reset_physics_interpolation()
 	e.told(player.global_position, 0.3)
+
+func _seen(what: Node3D) -> bool:
+	return Coop.players().any(func(p: Player) -> bool: return _sees(p, what))
 
 func _sees(player: Player, what: Node3D) -> bool:
 	var ray := PhysicsRayQueryParameters3D.create(player.eye_position(), what.global_position + Vector3.UP, Layers.WORLD)

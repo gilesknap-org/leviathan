@@ -17,6 +17,7 @@ Sfx="*res://core/sfx.gd"
 Music="*res://core/music.gd"
 Fx="*res://core/fx.gd"
 Story="*res://core/story.gd"
+Coop="*res://coop/coop.gd"
 
 [display]
 

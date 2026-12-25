@@ -64,6 +64,7 @@ func _ready() -> void:
 		healed[i] = 1.0 if Game.flag(PLACES[i].flag) else 0.0
 	_show_healing()
 	super()
+	_lay_out()
 
 func _part(id: String) -> Node:
 	return find_child(id, true, false)
@@ -228,6 +229,12 @@ func _on_flag(id: StringName, value: Variant) -> void:
 		if PLACES[i].flag == id:
 			_heal(i)
 
+## What the siege is fought with lies about the hall only once the last of the three is healed, or it is gone by the first fight.
+func _lay_out() -> void:
+	for t: Pickup in find_children("Siege*", "Pickup", true, false):
+		t.visible = burnt() == 3
+		t.process_mode = Node.PROCESS_MODE_INHERIT if t.visible else Node.PROCESS_MODE_DISABLED
+
 func burnt() -> int:
 	return int(Game.flag(&"l4_garden") == true) + int(Game.flag(&"l4_nursery") == true) + int(Game.flag(&"l4_canal") == true)
 
@@ -269,6 +276,7 @@ func _heal(i: int) -> void:
 	if i < 3:
 		_light_lamps()
 		get_tree().create_timer(3.0, false).timeout.connect(func() -> void:
+			_lay_out()
 			Game.set_objective(["", "Heal two more areas. Two lamps are still amber", "Heal the last area. One lamp is still amber", "Return to the Breathing Hall"][burnt()]))
 
 ## Burning a node goes through the small ones round it.
@@ -358,7 +366,7 @@ func _physics_process(delta: float) -> void:
 		player.reset_physics_interpolation()
 	elif player.is_on_floor():
 		_footing = at
-	_give_up(at)
+	_give_up()
 	_mind_biscuit()
 	_siege(at)
 	if Game.flag(&"l4_lamps"):             # one fight at a time: the pit stays quiet from now on
@@ -372,13 +380,13 @@ func _physics_process(delta: float) -> void:
 		_close_behind(rig.distance(at))
 
 ## The ride, the slide and the bore carry the player away from a fight, and what crawls off the top of the garden falls to its floor. What is left of it would otherwise count as a fight for ever.
-func _give_up(at: Vector3) -> void:
+func _give_up() -> void:
 	for id: String in LEFT_BEHIND:
 		var zone := find_child(id, true, false) as EncounterZone
 		if not zone or not zone.running:
 			continue
 		for e: Enemy in zone._alive.duplicate():
-			if is_instance_valid(e) and e.alive and e.global_position.distance_to(at) > LEFT_BEHIND[id]:
+			if is_instance_valid(e) and e.alive and Coop.players().all(func(p: Player) -> bool: return e.global_position.distance_to(p.global_position) > LEFT_BEHIND[id]):
 				e.queue_free()
 
 ## While the gate lets go, nobody in the hall loses interest: the player may be down the windpipe or up on the gallery.
