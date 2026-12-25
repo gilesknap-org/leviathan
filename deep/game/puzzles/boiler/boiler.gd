@@ -309,6 +309,8 @@ func _pipe(t: Vector2i) -> void:
 		m.block("window_dark", Vector3(0.056, 0.2, 0.02), Transform3D(Basis(side, d, Vector3(0, 0, 1) if side.cross(d).z > 0 else Vector3(0, 0, -1)), d * 0.145 + Vector3(0, 0, 0.062)), 0.004)
 	m.ball("brass" if kind == "T" else "copper", 0.088 if kind != "T" else 0.1, Vector3.ZERO, 18)
 	m.drum("brass", 0.045, 0.022, Mold.turned(Vector3(0, 0, 0.075 if kind != "T" else 0.088), 0, 90), 6)
+	# What it turns on
+	m.drum("steel_dark", 0.05, 0.12, Mold.turned(Vector3(0, 0, -0.17), 0, 90), 12)
 	m.build(p.body, "Pipe")
 	for i in legs.size():
 		var d := Vector3(DIR[legs[i]].x, -DIR[legs[i]].y, 0)
@@ -432,7 +434,11 @@ func _mains() -> void:
 		m.lathe("brass", [Vector2(0.08, 0), Vector2(0.125, 0), Vector2(0.125, 0.05), Vector2(0.08, 0.05)], Mold.along(Vector3(x, y, z), Vector3.RIGHT), 18)
 	for k: float in [-7.5, -5.0, -2.5]:
 		m.lathe("brass", [Vector2(0.08, 0), Vector2(0.125, 0), Vector2(0.125, 0.05), Vector2(0.08, 0.05)], Mold.along(Vector3(5.75, 4.35, k), Vector3.BACK), 18)
-		m.block("steel_dark", Vector3(0.3, 0.04, 0.05), Vector3(5.88, 4.23, k + 0.2), 0.006)
+		m.block("steel_dark", Vector3(0.3, 0.04, 0.05), Vector3(5.88, 4.262, k + 0.2), 0.006)
+	for k: float in [4.2, 2.4, 0.7]:
+		m.block("steel_dark", Vector3(0.05, 0.04, 0.34), Vector3(k, 4.262, -0.16), 0.006)
+	for x: float in [2.9, 4.6]:
+		m.block("steel_dark", Vector3(0.05, 0.08, 0.26), Vector3(x, y, -9.9), 0.006)
 	# Gauge on a short neck.
 	m.tube("copper", [Vector3(2.45, y, z), Vector3(2.45, y - 0.28, z)], 0.035, 10)
 	m.block("window_dark", Vector3(0.42, 0.056, 0.02), Vector3(2.02, y, z + 0.08), 0.004)
@@ -559,7 +565,10 @@ func _oil() -> void:
 	(g.build(self, "OilGlass", {"": glass}).get_child(0) as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_dial("oil", Vector3(2.45, y + 0.38, -9.76), "CAGE OIL")
 	_out_strip("oil", Vector3(2.02, y, -9.611), Vector3.RIGHT, 0.28)
-	_label("CAGE OIL", c + Vector3(0, 0.18, 0.415))
+	m = Mold.new()
+	m.block("steel_dark", Vector3(0.36, 0.09, 0.1), c + Vector3(0, 0.18, 0.358), 0.004)
+	m.build(self, "LabelSeat")
+	_label("CAGE OIL", c + Vector3(0, 0.18, 0.411))
 	_oil_bubbles = WorldEffect._emitter(26, 1.6, Vector3(0.2, 0.02, 0.2), Vector2(0.03, 0.03), WorldEffect._dot(Color(1.0, 0.85, 0.5, 0.8), true))
 	var pm: ParticleProcessMaterial = _oil_bubbles.process_material
 	pm.direction = Vector3.UP
@@ -581,7 +590,7 @@ func _urn() -> void:
 	# Shelf under the pipes.
 	m.block("wood", Vector3(2.3, 0.05, 0.5), Vector3(x + 0.1, 0.375, -9.45), 0.01, true, &"wood")
 	for s: float in [-1.0, 1.0]:
-		m.block("wood", Vector3(0.06, 0.35, 0.44), Vector3(x + 0.1 + s * 1.05, 0.175, -9.45), 0.008)
+		m.block("wood", Vector3(0.06, 0.36, 0.44), Vector3(x + 0.1 + s * 1.05, 0.18, -9.45), 0.008)
 	m.lathe("copper", [Vector2(0, 0), Vector2(0.13, 0), Vector2(0.14, 0.02), Vector2(0.12, 0.05), Vector2(0.17, 0.1), Vector2(0.185, 0.2), Vector2(0.175, 0.32), Vector2(0.15, 0.36), Vector2(0.15, 0.375)], c, 30)
 	m.lathe("brass", [Vector2(0.15, 0.36), Vector2(0.165, 0.365), Vector2(0.165, 0.38), Vector2(0.15, 0.385)], c, 30)
 	m.tube("brass", [c + Vector3(0, 0.1, 0.17), c + Vector3(0, 0.1, 0.25), c + Vector3(0, 0.06, 0.26)], 0.012, 8)
@@ -592,7 +601,7 @@ func _urn() -> void:
 	# The pipe down to it, joined with tape.
 	m.tube("copper", _rounded([Vector3(x, top + 0.02, -9.7), Vector3(x, top - 0.08, -9.7), Vector3(x + 0.27, top - 0.08, -9.62), Vector3(x + 0.27, 0.56, -9.46), Vector3(x + 0.17, 0.56, -9.42)], 0.05), 0.03, 10)
 	m.lathe("cable_yellow", [Vector2(0.031, 0), Vector2(0.038, 0.01), Vector2(0.038, 0.07), Vector2(0.031, 0.08)], Vector3(x + 0.27, 0.66, -9.49), 12)
-	m.lathe("brass", [Vector2(0.05, 0), Vector2(0.09, 0), Vector2(0.09, 0.03), Vector2(0.05, 0.03)], Vector3(x, top - 0.01, -9.7), 18)
+	m.lathe("brass", [Vector2(0.028, 0), Vector2(0.09, 0), Vector2(0.09, 0.03), Vector2(0.028, 0.03)], Vector3(x, top - 0.01, -9.7), 18)
 	m.build(self, "Urn")
 	_lid = Node3D.new()
 	_lid.name = "Lid"
@@ -680,7 +689,7 @@ func _nest() -> void:
 	Shell.prop(self, "chair", Vector3(-3.9, 0, -5.9), 200.0, true)
 	Shell.prop(self, "chair", Vector3(-4.95, 0, -5.6), 160.0, true)
 	Shell.prop(self, "crate_wood_small", Vector3(-3.1, 0, -5.4), 15.0, true)
-	Shell.prop(self, "washing_line", Vector3(-4.35, 2.55, -5.1), 8.0)
+	Shell.strung(self, "washing_line", Vector3(-4.35, 2.55, -5.1), 8.0, 5.0)
 	Shell.prop(self, "boots", Vector3(-2.85, 0, -7.15), 30.0)
 	Shell.prop(self, "boots", Vector3(-5.2, 0, -6.9), -70.0)
 	Shell.prop(self, "locker", Vector3(5.7, 0, -3.6), -90.0, true)
@@ -689,11 +698,11 @@ func _nest() -> void:
 	Shell.prop(self, "helmet", Vector3(3.45, 0.77, -5.2), 40.0)
 	Shell.prop(self, "mug", Vector3(3.2, 0.77, -4.3), 120.0)
 	Shell.prop(self, "plate", Vector3(3.5, 0.77, -4.1), 0.0)
-	Shell.prop(self, "poster_pump_four", Vector3(-5.97, 1.9, -3.0), 90.0)
-	Shell.prop(self, "clock", Vector3(2.45, 3.75, -9.93), 0.0)
+	Shell.prop(self, "poster_pump_four", Vector3(-5.995, 1.9, -3.0), 90.0)
+	Shell.prop(self, "clock", Vector3(2.45, 3.75, -9.99), 0.0)
 	Shell.prop(self, "barrel_teal", Vector3(-5.4, 0, -1.0), 20.0, true)
 	Shell.prop(self, "barrel", Vector3(-4.75, 0, -0.75), 80.0, true)
-	Shell.prop(self, "string_lights", Vector3(-5.8, 3.3, -4.7), 6.0)
+	Shell.strung(self, "string_lights", Vector3(-5.8, 3.3, -4.7), 6.0, 5.0)
 	Shell.prop(self, "workbench", Vector3(5.45, 0, -7.6), -90.0, true)
 	Shell.prop(self, "barrel_group", Vector3(5.0, 0, -0.95), 20.0, true)
 	Shell.prop(self, "gas_bottles", Vector3(-5.55, 0, -2.3), 80.0, true)
