@@ -6,6 +6,7 @@ const BLACK := 3.24
 const POST := Vector3(-14.0, 3.42, 108.6)
 const BOW := Vector3(0, 2.75, -6.7)
 const LINKS := 24
+const MADE_FAST := -3.5
 
 var _dark := false
 var _spill := OmniLight3D.new()
@@ -49,7 +50,8 @@ func build(_scene: Staging, helm: Node3D, beats: Dictionary) -> void:
 	_wire.hide()
 
 func _cable(t: float) -> void:
-	_wire.visible = t < 1.35
+	# It is made fast behind the cut from the jetty back to the wheel.
+	_wire.visible = t >= MADE_FAST and t < 1.35
 	if not _wire.visible:
 		return
 	var bow := to_local(_helm.boat.to_global(BOW))

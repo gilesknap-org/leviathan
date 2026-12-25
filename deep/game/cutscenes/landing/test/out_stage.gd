@@ -8,10 +8,10 @@ const VIEWS := {
 	port = [Vector3(-6.0, 3.3, -2.6), Vector3(0, 3.0, -2.2), 36.0], name = [Vector3(-7.5, 2.2, -9), Vector3(-1.2, 2.0, -5.6), 30.0], mast = [Vector3(-8, 6.5, 3), Vector3(0, 5.0, -1.4), 38.0],
 	deck = [Vector3(-4.5, 5.2, 9), Vector3(0, 1.6, 3), 48.0], above = [Vector3(-16, 15, 26), Vector3(0, 1, -8), 40.0]}
 
-const LATE := 7.0
+const LATE := LandingOutside.HEAD
 
 func film() -> void:
-	var opt := {out = "/tmp", at = "2", view = "beam", fov = "", bench = "", tier = "2", from = "", to = "", warm = "2.0", space = "boat", film = ""}
+	var opt := {out = "/tmp", at = "2", view = "beam", fov = "", bench = "", tier = "2", from = "", to = "", warm = "2.0", space = "boat", film = "", go = "", seen = "1", rate = "30", part = "1/1", on = "0"}
 	for a in OS.get_cmdline_user_args():
 		opt[a.get_slice("=", 0)] = a.get_slice("=", 1)
 	var root := get_tree().root
@@ -49,6 +49,10 @@ func film() -> void:
 	cam.near = 0.15
 	stage.add_child(cam)
 	cam.make_current()
+	var hood := ColorRect.new()
+	hood.color = Color(0, 0, 0, 0)
+	hood.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.add_child(hood)
 	var shots: Array = []
 	for s in String(opt.at).split(","):
 		for v in (String(opt.view).split(",") if not ":" in s else PackedStringArray([s.get_slice(":", 1)])):
@@ -73,22 +77,40 @@ func film() -> void:
 		else:
 			cam.transform = outside.eye
 			cam.fov = outside.fov
+			if LandingOutside.shot_at(time) == &"":
+				cam.transform = way * helm.boat.transform * helm.eye
+				cam.fov = helm.fov
 		if opt.fov:
 			cam.fov = float(opt.fov)
 		sea.at(t, ride)
 		storm.at(t, ride)
+		cam.near = outside.near
+		hood.color.a = smoothstep(LATE - 0.9, LATE - 0.5, time) * (1.0 - smoothstep(LATE - 0.35, LATE + 0.2, time)) if time > LATE - 2.0 else 0.0
 		island.at(t, cam.position)
+		if opt.seen and time < LATE:
+			# Until the island's own file shows it from the top of the long take
+			StormAir.tell(&"known", 1.0)
+			for part in island._land:
+				part.visible = true
+			for m in island._paint:
+				m.set_shader_parameter(&"windows", 0.5)
 	if opt.film:
-		var span: Vector2 = LandingOutside.SHOTS[StringName(opt.film)]
-		var n := -30
-		var log_ := FileAccess.open("%s/%s.csv" % [opt.out, opt.film], FileAccess.WRITE)
-		while span.x + n / 30.0 < span.y - 0.001:
-			var from := maxf(span.x + n / 30.0, span.x + 0.0001)
+		# part=2/3 is the second third of it, with the numbers it has in the whole
+		var whole: Vector2 = LandingOutside.SHOTS[StringName(opt.film)]
+		whole.y += float(opt.on)
+		var rate := float(opt.rate)
+		var all := roundi((whole.y - whole.x) * rate)
+		var part := String(opt.part).split("/")
+		var n := all * (int(part[0]) - 1) / int(part[1])
+		var end := all * int(part[0]) / int(part[1])
+		var log_ := FileAccess.open("%s/%s_%s.csv" % [opt.out, opt.film, part[0]], FileAccess.WRITE)
+		for i in 30:
+			step.call(maxf(whole.x + (n + i - 30) / rate, whole.x - 1.0), opt.film)
+			await get_tree().process_frame
+		while n < end:
+			var from := maxf(whole.x + n / rate, whole.x + 0.0001)
 			step.call(from, opt.film)
 			await get_tree().process_frame
-			if n < 0:
-				n += 1
-				continue
 			if true:
 				var e := cam.position
 				var f := -cam.basis.z
@@ -98,6 +120,42 @@ func film() -> void:
 				root.get_texture().get_image().save_jpg("%s/%s_%04d.jpg" % [opt.out, opt.film, n], 0.92)
 				n += 1
 		print("SHOT film ", opt.film, " ", n)
+		return
+	if opt.bench == "shots":
+		# Every shot at 20 pictures a second, one after the other: what the card needs, and how long the frame took in all
+		# Whoever wants the card alone says when: go=<file>
+		if opt.go:
+			print("SHOT ready")
+			while not FileAccess.file_exists(opt.go):
+				await get_tree().create_timer(0.2).timeout
+		var port := root.get_viewport_rid()
+		RenderingServer.viewport_set_measure_render_time(port, true)
+		for shot: StringName in LandingOutside.SHOTS:
+			var span: Vector2 = LandingOutside.SHOTS[shot]
+			var gpu: Array[float] = []
+			var whole: Array[float] = []
+			var when: Array[float] = []
+			var last := Time.get_ticks_usec()
+			var i := 0
+			while span.x + i / 20.0 < span.y:
+				step.call(maxf(span.x + i / 20.0, span.x + 0.0001), shot)
+				await RenderingServer.frame_post_draw
+				var now := Time.get_ticks_usec()
+				gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(port))
+				whole.append((now - last) / 1000.0)
+				when.append(span.x + i / 20.0)
+				last = now
+				i += 1
+			# The first few belong to the shot before, and to what is made at the cut
+			var first: float = whole.slice(0, 4).max()
+			var g := gpu.slice(4)
+			var worst := when[4 + g.find(g.max())]
+			var over := g.filter(func(ms: float) -> bool: return ms > 16.7).size()
+			g.sort()
+			var w := whole.slice(4)
+			w.sort()
+			print("SHOT cost %s %s frames %d gpu median %.1f p99 %.1f worst %.1f at %.2f, over 16.7: %d; whole frame median %.1f p99 %.1f worst %.1f; at the cut %.1f" % [shot, root.size, i,
+				g[g.size() / 2], g[int(g.size() * 0.99)], g[-1], worst, over, w[w.size() / 2], w[int(w.size() * 0.99)], w[-1], first])
 		return
 	if opt.bench:
 		RenderingServer.viewport_set_measure_render_time(root.get_viewport_rid(), true)
