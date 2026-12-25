@@ -100,7 +100,8 @@ env -u DISPLAY -u WAYLAND_DISPLAY -u DBUS_SESSION_BUS_ADDRESS XDG_DATA_HOME="$ho
 	die "the Linux build did not run, see $out/boot.log"
 grep -q "res://ui/title.tscn" "$out/boot.log" || die "the title screen never loaded, see $out/boot.log"
 # Being stopped in the middle of the music leaves that music behind, which is harmless.
-if grep -E "^(SCRIPT |USER )?ERROR" "$out/boot.log" | grep -v "resources still in use at exit"; then die "errors at the start, see $out/boot.log"; fi
+# So does the node for Automatic resolution, which only a start with a screen puts to use; naming it is what fails.
+if grep -E "^(SCRIPT |USER )?ERROR" "$out/boot.log" | grep -vE "resources still in use at exit|Cannot get path of node as it is not in a scene tree"; then die "errors at the start, see $out/boot.log"; fi
 # The notes for players say the log is here.
 [ -s "$home/godot/app_userdata/Station Nine/logs/godot.log" ] || die "the log is not where READ ME FIRST.txt says"
 
