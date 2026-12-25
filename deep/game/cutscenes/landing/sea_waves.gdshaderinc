@@ -15,7 +15,7 @@ float fight(float t) { return max(1.0 - smoothstep(0.3, 4.0, t), smoothstep(18.5
 
 // The one great wave that nobody expected, see SURGE in sea.gd. tau: seconds from the moment its foot reaches her
 uniform float surge_at = 1e6;
-const vec2 SURGE_BY = vec2(-9.3, 119.0);    // where she lies when it comes
+const vec2 SURGE_BY = vec2(-9.3, 118.3);    // where she lies when it comes
 const vec2 SURGE_WAY = vec2(-0.9397, 0.3420);
 bool surging(float tau) { return tau > -1.7 && tau < 9.0; }
 // Metres ahead of the crest, and metres along it

@@ -10,7 +10,7 @@ varying vec2 pane;
 void vertex() { world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; pane = vec2(VERTEX.x + VERTEX.z, VERTEX.y); }
 void fragment() {
 	vec3 p = world - origin; float tau = clock - surge_at;
-	float rag = texture(foam_map, vec2(pane.x / 2.3, pane.y / 5.0 + clock * 0.35)).b - 0.45, up = swell_at(p.xz, clock).x + rag * 0.7 - p.y;
+	float rag = texture(foam_map, vec2(pane.x / 2.3, pane.y / 5.0 + clock * 0.35)).b - 0.45, up = swell_at(p.xz, clock).x + rag * 0.7 - p.y - 3.5 * smoothstep(1.15, 1.6, tau);   // it falls off the panes sooner than off the sea
 	if (up < 0.0) discard;
 	float fine = texture(foam_map, vec2(pane.x / 1.1, pane.y / 1.9 - clock * 0.8)).r, broad = texture(foam_map, vec2(pane.x / 3.1 + 0.4, pane.y / 4.1 - clock * 0.5)).r;
 	float torn = fine * 0.55 + broad * 0.55, white = exp(-up * 1.5) + 0.35 * smoothstep(0.3, 1.0, tau);

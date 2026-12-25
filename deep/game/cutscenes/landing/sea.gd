@@ -30,7 +30,7 @@ const BOW := Vector3(0, 0.0, -6.6)
 ## the crest is over her a second later. It stands up out of the dark in the second before, and the sea is drawn down ahead of
 ## it. All of it is in sea_waves.gdshaderinc too, the same sums.
 const SURGE := 56.5
-const SURGE_BY := Vector2(-9.3, 119.0)
+const SURGE_BY := Vector2(-9.3, 118.3)
 const SURGE_WAY := Vector2(-0.9397, 0.3420)
 ## How much of its height and of its slope she takes: she is heavy and it is gone in two seconds. What it draws away from
 ## under her she follows down.
@@ -203,7 +203,8 @@ func ride(x: float, z: float, yaw: float, t: float) -> Transform3D:
 	if tau > -1.7:
 		lift += great.y * (SURGE_LIFT if great.y > 0.0 else 1.0)
 		pitch += great.x * SURGE_TILT
-		roll += great.z * SURGE_TILT
+		# Down its back she hardly rolls the other way: by then she is being driven at the jetty
+		roll += great.z * SURGE_TILT * (1.0 if great.z > 0.0 else 0.36)
 	# She is heavy: she answers less than the water asks, and rolls less than she climbs
 	var tilt := Basis.from_euler(Vector3(-atan(pitch) * 0.88, 0, atan(roll) * 0.7))
 	return Transform3D(turn * tilt, Vector3(x, lift * 0.94, z))
