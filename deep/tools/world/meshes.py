@@ -11,7 +11,7 @@ lib.meshopt_simplifyWithAttributes.argtypes = [_p, _p, _z, _p, _z, _z, _p, _z, _
 lib.meshopt_simplifyWithAttributes.restype = _z
 
 
-def simplify(v, idx, error, attributes=None, weights=None, lock=True):
+def simplify(v, idx, error, attributes=None, weights=None, lock=True, tris=1):
     src = np.ascontiguousarray(idx, np.uint32).ravel()
     if not len(src):
         return np.zeros((0, 3), np.int32)
@@ -19,8 +19,8 @@ def simplify(v, idx, error, attributes=None, weights=None, lock=True):
     options = mo.SIMPLIFY_ERROR_ABSOLUTE | (mo.SIMPLIFY_LOCK_BORDER if lock else mo.SIMPLIFY_PRUNE)
     v = np.ascontiguousarray(v, np.float32)
     if attributes is None:
-        n = mo.simplify(dst, src, v, target_index_count=3, target_error=error, options=options)
+        n = mo.simplify(dst, src, v, target_index_count=tris * 3, target_error=error, options=options)
     else:
         n = mo.simplify_with_attributes(dst, src, v, np.ascontiguousarray(attributes, np.float32),
-            np.asarray(weights, np.float32), target_index_count=3, target_error=error, options=options)
+            np.asarray(weights, np.float32), target_index_count=tris * 3, target_error=error, options=options)
     return dst[:n].reshape(-1, 3).astype(np.int32)

@@ -6,7 +6,8 @@
 resource_name = "window_lit"
 render_priority = 0
 shader = ExtResource("1_oa6tp")
-shader_parameter/tint = Color(1, 0.72156864, 0.3764706, 1)
+shader_parameter/tint = Color(1, 0.6901961, 0.3764706, 1)
 shader_parameter/off_color = null
-shader_parameter/energy = 1.4
+shader_parameter/energy = 1.5
 shader_parameter/flicker = null
+shader_parameter/room = 1.0

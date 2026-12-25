@@ -1,0 +1,35 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_2deot"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_slab/albedo.webp" id="2_ajifq"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_lx0yg"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_slab/nrh.webp" id="4_kfax7"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_wear/wear.webp" id="5_xw7wf"]
+
+[resource]
+resource_name = "render_white"
+render_priority = 0
+shader = ExtResource("1_2deot")
+shader_parameter/wear_map = ExtResource("5_xw7wf")
+shader_parameter/albedo_map = ExtResource("2_ajifq")
+shader_parameter/nrh_map = ExtResource("4_kfax7")
+shader_parameter/noise = ExtResource("3_lx0yg")
+shader_parameter/tint = Color(0.79607844, 0.7882353, 0.7411765, 1)
+shader_parameter/albedo_mix = 0.12
+shader_parameter/scale = 0.3
+shader_parameter/relief = 0.55
+shader_parameter/metallic = null
+shader_parameter/roughness = 0.82
+shader_parameter/rough_map = null
+shader_parameter/wear = 0.35
+shader_parameter/under = Color(0.56078434, 0.54509807, 0.50980395, 1)
+shader_parameter/under_metal = 0.0
+shader_parameter/chips = 0.1
+shader_parameter/grime = 0.9
+shader_parameter/grime_color = Color(0.41568628, 0.22745098, 0.1254902, 1)
+shader_parameter/streaks = 0.45
+shader_parameter/wetness = null
+shader_parameter/tile = null
+shader_parameter/grout = null
+shader_parameter/local_space = null
+shader_parameter/no_colors = null

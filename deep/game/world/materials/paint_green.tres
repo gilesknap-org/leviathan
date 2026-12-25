@@ -1,17 +1,19 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_1awwa"]
-[ext_resource type="Texture2D" path="res://world/textures/paint/albedo.webp" id="2_e8icb"]
-[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_qs1y1"]
-[ext_resource type="Texture2D" path="res://world/textures/paint/nrh.webp" id="4_sfskk"]
+[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_e8icb"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_enamel/albedo.webp" id="2_qs1y1"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_sfskk"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_enamel/nrh.webp" id="4_u1ot2"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_wear/wear.webp" id="5_rifen"]
 
 [resource]
 resource_name = "paint_green"
 render_priority = 0
-shader = ExtResource("1_1awwa")
-shader_parameter/albedo_map = ExtResource("2_e8icb")
-shader_parameter/nrh_map = ExtResource("4_sfskk")
-shader_parameter/noise = ExtResource("3_qs1y1")
+shader = ExtResource("1_e8icb")
+shader_parameter/wear_map = ExtResource("5_rifen")
+shader_parameter/albedo_map = ExtResource("2_qs1y1")
+shader_parameter/nrh_map = ExtResource("4_u1ot2")
+shader_parameter/noise = ExtResource("3_sfskk")
 shader_parameter/tint = Color(0.20784314, 0.3372549, 0.2901961, 1)
 shader_parameter/albedo_mix = null
 shader_parameter/scale = null

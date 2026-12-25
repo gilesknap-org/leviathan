@@ -1,23 +1,25 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_i0pfr"]
-[ext_resource type="Texture2D" path="res://world/textures/concrete/albedo.webp" id="2_kg6cc"]
-[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_opp4b"]
-[ext_resource type="Texture2D" path="res://world/textures/concrete/nrh.webp" id="4_084r1"]
+[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_kg6cc"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_lino/albedo.webp" id="2_opp4b"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_084r1"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_lino/nrh.webp" id="4_tkbll"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_wear/wear.webp" id="5_ntre5"]
 
 [resource]
 resource_name = "lino_cream"
 render_priority = 0
-shader = ExtResource("1_i0pfr")
-shader_parameter/albedo_map = ExtResource("2_kg6cc")
-shader_parameter/nrh_map = ExtResource("4_084r1")
-shader_parameter/noise = ExtResource("3_opp4b")
-shader_parameter/tint = Color(0.70980394, 0.6666667, 0.5411765, 1)
+shader = ExtResource("1_kg6cc")
+shader_parameter/wear_map = ExtResource("5_ntre5")
+shader_parameter/albedo_map = ExtResource("2_opp4b")
+shader_parameter/nrh_map = ExtResource("4_tkbll")
+shader_parameter/noise = ExtResource("3_084r1")
+shader_parameter/tint = Color(0.6627451, 0.61960787, 0.5019608, 1)
 shader_parameter/albedo_mix = null
-shader_parameter/scale = null
-shader_parameter/relief = 0.15
+shader_parameter/scale = 0.8
+shader_parameter/relief = 0.35
 shader_parameter/metallic = null
-shader_parameter/roughness = 0.34
+shader_parameter/roughness = 0.42
 shader_parameter/rough_map = 0.35
 shader_parameter/wear = 0.3
 shader_parameter/under = Color(0.41960785, 0.39215687, 0.3254902, 1)

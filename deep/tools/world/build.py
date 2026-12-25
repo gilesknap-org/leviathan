@@ -156,7 +156,7 @@ def main():
     for w in fix.unused():
         print("rests.json: nothing is at", w)
     data = dict(id=L.id, title=L.title, rock=rock, settings=L.settings, custom=customs,
-        kit=[dict(mesh=k[0], xf=v) for k, v in batches.items()], scatter=scatter, boxes=boxes, shapes=shapes, singles=singles,
+        kit=[dict(mesh=k[0], xf=v) for k, v in batches.items()], scatter=scatter, boxes=boxes, shapes=shapes, singles=singles, crags=L.crags,
         lights=L.lights, waters=L.waters, decals=L.decals, nodes=L.nodes, marks=L.marks, links=L.links, looks=L.looks, views=L.views, occluders=L.occluders, hung=HUNG, puzzles=L.puzzles)
     out.info["pieces"] = len(L.pieces)
     out.write(data)

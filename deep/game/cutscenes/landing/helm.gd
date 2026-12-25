@@ -415,7 +415,7 @@ const GAZE := [
 	[35.9, 1.2, Vector2(4, -2.5)], [40.9, 1.2, Vector2(3, -6)], [45.7, 0.8, Vector2(-3, -13)], [47.4, 1.0, Vector2(-2, -4)],
 	[50.2, 0.6, Vector2(7, -3)], [51.6, 1.2, Vector2(13, -5)], [53.4, 1.4, Vector2(15, 0)],
 	# The water falls, something stands up to starboard, and it has us
-	[55.35, 0.55, Vector2(-26, 0)], [57.0, 0.7, Vector2(12, -4)],
+	[55.05, 0.55, Vector2(-27, 1)], [57.0, 0.7, Vector2(12, -4)],
 ]
 ## Leaning: from the seat, in metres.
 const LEAN := [
