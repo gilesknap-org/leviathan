@@ -57,6 +57,8 @@ func _start() -> void:
 	_footing = player.global_position
 	strider = _part("Strider")
 	Game.flag_changed.connect(_on_flag)
+	# Leaving the quiet room draws the weapon again; it goes back down
+	player.arsenal.weapon_changed.connect(func(_id: StringName) -> void: _lowered = false)
 	for id: StringName in [&"MendLight", &"MendWater"]:
 		var touch: Interactable = _part(id)
 		if touch:
