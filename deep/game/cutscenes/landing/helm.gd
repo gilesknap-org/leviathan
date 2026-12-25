@@ -202,7 +202,7 @@ const BEFORE := 7.5
 func _place(t: float) -> Transform3D:
 	if t < float(beats.approach):
 		var z := 430.0 - 4.2 * t
-		return Transform3D(Basis(Vector3.UP, deg_to_rad(-5.0 * smoothstep(20.0, 34.0, t) + 9.0 * smoothstep(43.5, 49.0, t))), Vector3(40.0, 0, z))
+		return Transform3D(Basis(Vector3.UP, deg_to_rad(4.0 * smoothstep(20.0, 34.0, t) + 5.0 * smoothstep(43.5, 49.0, t))), Vector3(40.0, 0, z))
 	# Behind the cut to the jetty she has come close, and eases in to where she is made fast.
 	var left := 1.0 - clampf((t - float(beats.approach)) / 3.5, 0.0, 1.0)
 	left *= left
@@ -403,8 +403,8 @@ const GAZE := [
 	[0.0, 0.0, Vector2(3, -9)], [2.5, 1.3, Vector2(47, -13)], [4.4, 0.8, Vector2(31, -27)], [6.1, 1.4, Vector2(52, -9)], [10.9, 1.4, Vector2(15, -6)],
 	[13.9, 1.0, Vector2(44, -33)], [15.6, 1.3, Vector2(50, -10)], [17.2, 1.2, Vector2(6, -9)],
 	[18.7, 0.9, Vector2(45, -36)], [23.2, 1.5, Vector2(24, -5)], [25.6, 1.4, Vector2(4, -9)], [29.4, 1.3, Vector2(51, -9)], [33.4, 1.6, Vector2(11, -6)],
-	[35.9, 1.2, Vector2(9, -2.5)], [39.2, 1.6, Vector2(10, -5)], [40.9, 1.2, Vector2(6, -8)], [45.7, 0.8, Vector2(-3, -13)], [47.6, 1.0, Vector2(6, -4)],
-	[48.9, 0.7, Vector2(25, -4)], [50.2, 0.6, Vector2(7, -3)], [51.6, 1.2, Vector2(13, -5)], [53.6, 1.4, Vector2(6, -9)], [56.4, 0.35, Vector2(12, -4)],
+	[35.9, 1.2, Vector2(4, -2.5)], [40.9, 1.2, Vector2(3, -6)], [45.7, 0.8, Vector2(-3, -13)], [47.4, 1.0, Vector2(-2, -4)],
+	[50.2, 0.6, Vector2(7, -3)], [51.6, 1.2, Vector2(13, -5)], [53.6, 1.4, Vector2(6, -9)], [56.4, 0.35, Vector2(12, -4)],
 ]
 ## Leaning: from the seat, in metres.
 const LEAN := [
@@ -424,7 +424,7 @@ const TULLY_STEP := [[0.0, 0.0, Vector3.ZERO], [33.0, 0.7, Vector3(0.04, 0.2, -0
 const POINT := Vector2(35.2, 41.0)
 const POINT_OUT := 0.42
 ## The claw goes a little under the lamp it means, in radians.
-const UNDER := 0.06
+const UNDER := 0.15
 
 func _set_eye(t: float) -> void:
 	var look: Vector2 = track(GAZE, t)
