@@ -359,6 +359,9 @@ func _find_ledge(dir: Vector3) -> Vector3:
 	if not floor_hit or (floor_hit.normal as Vector3).y < 0.7:
 		return Vector3.INF
 	var ledge: Vector3 = floor_hit.position + Vector3.UP * 0.02
+	# A ceiling in between: that is the roof, not a ledge. One ray at the chest: a wider check would refuse climbs past a lip.
+	if space.intersect_ray(PhysicsRayQueryParameters3D.create(feet + Vector3.UP, Vector3(feet.x, ledge.y + CROUCH_HEIGHT * 0.5, feet.z), Layers.WORLD)):
+		return Vector3.INF
 	return ledge if _fits(ledge, CROUCH_HEIGHT) and _fits(Vector3(feet.x, ledge.y, feet.z), CROUCH_HEIGHT) else Vector3.INF
 
 func _mantle(_delta: float) -> void:
