@@ -5,6 +5,7 @@ import crews
 import holds
 import parts as P
 import settle
+import track
 import yardfloor
 from dress import sign
 from solids import Mesh
@@ -31,7 +32,7 @@ def build(L):
         k.beam("wood_dark", (x, -0.4, 0.1), (x, 3.1, 0.1), (0.18, 0.18), grime=0.4)
     k.beam("wood_dark", (-1.4, 3.0, 0.1), (1.4, 3.0, 0.1), (0.12, 0.12), grime=0.4); m.merge(k, (23.6, 0, 36.2), 20)
     L.mesh(m, solid=False, name="QuietSigns")
-    L.mesh(P.track(holds.grounded(L, yardfloor.SWITCHYARD)), solid=False, name="TrackSwitchyard")
+    L.mesh(track.line(holds.bedded(L, yardfloor.SWITCHYARD), bed=-0.02, seed=4), solid=False, name="TrackSwitchyard")
     # Three full tubs at the head of the incline, and the props that were on them wedged down both sides. barrier.gd takes them away.
     yaw, slope = 188.0, 0.171; a = np.array((16.1, -0.12, 39.6)); d = np.array((0.139, -slope, 0.99)); load = Mesh(); rng = np.random.default_rng(4); side = np.array((0.99, 0, -0.139))
     for k in range(3):

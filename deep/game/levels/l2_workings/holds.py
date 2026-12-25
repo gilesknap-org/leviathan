@@ -61,6 +61,16 @@ def grounded(L, pts, every=1.6):
     return [(q[0], float(h), q[2]) for q, h in zip(p, soft)]
 
 
+def bedded(L, pts, every=0.8, half=0.56, deep=0.07):
+    """The same way for track.line(bed=-.02): so low at every point that both ends of a sleeper are in the ground, `deep` of its .09 at the least."""
+    p = smooth_path(pts, every); t = np.gradient(p, axis=0); o = np.stack([-t[:, 2], 0 * t[:, 0], t[:, 0]], 1); o *= half / np.linalg.norm(o, axis=1, keepdims=True)
+    rows = np.array([[settle.ground(L, *(q + s * v), 1.6) for s in (0, -1, 1)] for q, v in zip(p, o)]); mid = rows[:, 0]
+    y = np.minimum(mid, np.maximum(rows[:, 1:].min(1), mid - 0.2) + deep)
+    soft = np.convolve(np.pad(y, 1, mode="edge"), (0.25, 0.5, 0.25), "valid"); y = np.minimum(soft, y + 0.01)
+    print("track:", [(round(float(q[0]), 1), round(float(q[2]), 1), *(int(1000 * v) for v in (r[1] - r[0], r[2] - r[0], h - r[0]))) for q, r, h in zip(p, rows, y) if r[0] - h > 0.05])
+    return [(q[0], float(h), q[2]) for q, h in zip(p, y)]
+
+
 def foot(L, x, y, z, reach_=2.5):
     """Where a post that stands at (x, z) has to end: a hand's breadth into the ground under y."""
     h = hit(L, (x, y, z), DOWN, reach_); return y - 0.2 if h is None else y - h - 0.12
@@ -224,7 +234,7 @@ def down(L):
     for name, near, by in (("crate_wood_small", (-25.4, 38.7), (0.75, -0.1)), ("boots", (-25.2, 37.2), (0.6, 0)), ("tarp_covered", (-27.4, 24.2), (0.6, -0.6)), ("tin", (-11.9, -23.1), (-0.8, -0.4)),
             ("boots", (-81.0, 41.1), (0.6, 0)), ("papers", (-81.2, 43.0), (0.7, 0)), ("rock_a", (49.6, -5.8), (0.6, 0)), ("fungus_tall", (17.2, 65.8), (0.6, 0.3)), ("rock_b", (3.5, 80.6), (-0.8, -0.4)), ("cable_bundle", (-3.0, 15.86), (-0.4, -0.6))):
         move(L, name, near, by)
-    heap = move(L, "rubble", (-38.27, 8.43), (0, 0)); heap["pos"] = (heap["pos"][0], 2.65, heap["pos"][2]); heap["drop"] = False          # part of the slope, not on a ledge of air
+    heap = move(L, "rubble_rock", (-38.27, 8.43), (0, 0)); heap["pos"] = (heap["pos"][0], 2.65, heap["pos"][2]); heap["drop"] = False          # part of the slope, not on a ledge of air
     few = move(L, "pebbles", (-38.18, 8.0), (0, 0)); few["pos"] = (few["pos"][0], 3.6, few["pos"][2])
     crate = move(L, "crate_wood_small", (15.8, 71.3), (0, -0.9)); bottle = min((p for p in L.pieces if p["name"] == "bottle"), key=lambda p: math.dist(p["pos"], (15.8, -8.4, 71.3))); bottle["ride"] = crate; move(L, "bottle", (15.8, 71.3), (0, -0.9))
     node = {n.get("name"): n for n in L.nodes}; node["Pickup_amber_88"]["pos"] = (-3.6, 27.98, 0.0); x, _, z = node["Pickup_rivets_8"]["pos"]; node["Pickup_rivets_8"]["pos"] = (x, settle.ground(L, x, 1.8, z) + 0.01, z)
