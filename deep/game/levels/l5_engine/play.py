@@ -75,7 +75,7 @@ def east(L):
         spawns=[(41.5, 17.0, 3.5, 90, FOOT), (31.2, 17.0, 25.4, 0, FOOT), (43.0, 21.0, 14.0, 90, SKIT), (36.5, 17.0, 1.8, 180, FOOT), (41.8, 17, 24.5, 45, FOOT), (41.6, 17.0, 14.0, 90, FOOT)], residents=[("host", 39.5, 17, 9, 200)], nightmare_waves=["host*2, spitter"])
     L.node("EngineLoader", (36, 17.0, 23.2), 0, name="Loader", travel=17.0); L.node("Switch", (31.0, 18.1, 24.8), 90, name="LoaderLever", verb="Start the pipe loader", two_way=True)
     for x, z in ((40.6, 20.5), (32.2, 7.6), (40.8, 5.8)): L.node("ExplosiveBarrel", (x, 17, z), name=f"YardBarrel{int(x)}{int(z)}")
-    L.pickup("rivets", 30.2, 18.0, 38.4, 18); L.pickup("shells", 35.2, 18.0, 33.4, 6); L.pickup("injector", 31.0, 18.78, 38.9, 1); L.pickup("rivets", 39.6, 17, 11.5, 12); L.pickup("amber", 41.8, 17, 2.2, 1)
+    L.pickup("rivets", 30.2, 18.0, 38.4, 18); L.pickup("shells", 35.2, 18.0, 33.4, 6); L.pickup("injector", 31.0, 18.78, 38.4, 1); L.pickup("rivets", 39.6, 17, 11.5, 12); L.pickup("amber", 41.8, 17, 2.2, 1)
     # What one may arrive with is 36 rivets and 6 shells, and the first two fights used to eat all of it
     L.pickup("rivets", 12.6, 24.05, 46.8, 18); L.pickup("shells", 15.4, 23.9, 40.0, 6); L.pickup("rivets", 36.0, 17, 24.6, 18); L.pickup("shells", 39.4, 17, 16.6, 6)
     L.secret("LostProperty", (45.6, 17.5, 25.6), (53.6, 22, 33.5), "Lost property"); L.pickup("amber", 50.6, 18.0, 28.2, 2); L.pickup("injector", 47.8, 18.0, 28.0, 1); L.pickup("shells", 51.6, 18, 30.6, 6)
