@@ -260,13 +260,13 @@ func labels() -> Array:
 	var best := {}
 	var plan := known.plan
 	# A zone that has its name in one of its rooms does not repeat it in the passage outside.
-	var rooms := plan.rooms.map(func(r: Dictionary) -> String: return r.title)
+	var rooms := plan.rooms.map(func(r: Dictionary) -> String: return r.title.to_lower())
 	for i in plan.patches.size():
 		var p: Dictionary = plan.patches[i]
 		if p.storey != storey or p.zone < 0 or p.secret >= 0 or p.named or not known.shows(i):
 			continue
 		var z: Dictionary = plan.zones[p.zone]
-		if z.title and short(z.title, plan.title) not in rooms and known.zones.has(z.name) and p.room > best.get(p.zone, {room = 0.0}).room:
+		if z.title and short(z.title, plan.title).to_lower() not in rooms and known.zones.has(z.name) and p.room > best.get(p.zone, {room = 0.0}).room:
 			best[p.zone] = {room = p.room, at = p.at, wide = p.wide, text = short(z.title, plan.title), hand = _hand(p.made), hidden = false}
 	for i in plan.rooms.size():
 		var r: Dictionary = plan.rooms[i]

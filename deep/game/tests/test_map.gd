@@ -80,10 +80,14 @@ func _plan(plan: LevelPlan) -> void:
 		view.storey = storey
 		for l: Dictionary in view.labels():
 			said[l.text] = true
+	var rooms := plan.rooms.map(func(r: Dictionary) -> String: return r.title)
+	var a_room := func(text: String) -> bool: return rooms.any(func(r: String) -> bool: return r.nocasecmp_to(text) == 0)
+	for text: String in said:
+		check(text in rooms or not a_room.call(text), "%s: %s is written in its room and outside it" % [plan.id, text])
 	for z: Dictionary in plan.zones:
 		var home := plan.patches.filter(func(p: Dictionary) -> bool: return p.zone == plan.zones.find(z) and p.secret < 0)
 		if z.announce and z.title:
-			check(not home.is_empty() and (said.has(MapView.short(z.title, plan.title)) or home.all(func(p: Dictionary) -> bool: return p.named)), "%s: no name for %s" % [plan.id, z.title])
+			check(not home.is_empty() and (said.has(MapView.short(z.title, plan.title)) or a_room.call(MapView.short(z.title, plan.title)) or home.all(func(p: Dictionary) -> bool: return p.named)), "%s: no name for %s" % [plan.id, z.title])
 	for r: Dictionary in plan.rooms:
 		check(said.has(r.title), "%s: no name for the room %s" % [plan.id, r.title])
 	for i in plan.secrets.size():
