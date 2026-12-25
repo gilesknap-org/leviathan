@@ -15,6 +15,8 @@ const NOT_CARDS: Array[String] = ["docker", "podman", "br-", "veth", "cni", "fla
 
 ## For tests: call on this machine only.
 var here_only := false
+## For tests: run.sh gives every run its own, so that those side by side on one machine do not find each other.
+static var port := int(OS.get_environment("COOP_FIND_PORT")) if OS.has_environment("COOP_FIND_PORT") else PORT
 ## [{address, port, build, full, seen}]
 var games: Array[Dictionary] = []
 ## Hosting: others cannot find this game by looking. Looking: nobody outside this machine is reached.
@@ -35,7 +37,7 @@ func answer(game_port: int) -> void:
 	_game_port = game_port
 	_ear = PacketPeerUDP.new()
 	# Taken by another copy on this machine: they can still be reached by address.
-	if _ear.bind(PORT) != OK:
+	if _ear.bind(port) != OK:
 		_ear = null
 	failing = _ear == null
 	set_process(_ear != null)
@@ -82,7 +84,7 @@ func _process(delta: float) -> void:
 		_wait = EVERY
 		var reached := false
 		for to: String in ["127.0.0.1"] if here_only else _everyone():
-			_voice.set_dest_address(to, PORT)
+			_voice.set_dest_address(to, port)
 			if _voice.put_packet(CALL.to_utf8_buffer()) == OK and (here_only or to != "127.0.0.1"):
 				reached = true
 		_unsent = 0 if reached else _unsent + 1
@@ -154,15 +156,16 @@ static func is_home(ip: String) -> bool:
 	return ip in ["::1", "0:0:0:0:0:0:0:1"] or ip.begins_with("fe80:") or ip.begins_with("fc") or ip.begins_with("fd")
 
 ## {} when it cannot be an address.
-static func parse(text: String, port: int) -> Dictionary:
+static func parse(text: String, usual: int) -> Dictionary:
 	text = text.strip_edges()
 	var host := text
+	var at := usual
 	if text.count(":") == 1:
 		host = text.get_slice(":", 0)
 		var tail := text.get_slice(":", 1)
 		if not tail.is_valid_int() or int(tail) < 1 or int(tail) > 65535:
 			return {}
-		port = int(tail)
+		at = int(tail)
 	if host.is_empty() or host.length() > 80:
 		return {}
 	for c in host:
@@ -171,4 +174,4 @@ static func parse(text: String, port: int) -> Dictionary:
 	# Four numbers that are not an address are a slip of the finger, not a name.
 	if host.replace(".", "").is_valid_int() and not host.is_valid_ip_address():
 		return {}
-	return {host = host, port = port}
+	return {host = host, port = at}

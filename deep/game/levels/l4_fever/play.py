@@ -5,7 +5,7 @@ import numpy as np
 
 import body
 import solids
-from membranes import Walls
+from membranes import VESSEL, Walls
 from tissue import ring_at
 
 
@@ -48,6 +48,18 @@ class Play:
             print("play: nothing from", o, "towards", d); return None
         p, y, r = turned(hit[1])
         return dict(pos=(hit[0] + hit[1] * out).tolist(), pitch=p, yaw=y, roll=r)
+
+    def hook(self, name, at):
+        """A ring for the hook, grown into the end of a tendon that comes down from the crown."""
+        q = np.asarray(at, float); self.L.node("GrapplePoint", q, name=name); g = len(name) + q[0]
+        up = next((h for d in ((0.10, 1, 0.06), (-0.3, 1, 0.2), (0.3, 1, -0.3)) if (h := self.W.ray(q + (0, 0.4, 0), d, 45))), None)
+        a = np.linspace(-0.5 * math.pi, 0.75 * math.pi, 9); knot = [q + (0.05 * math.sin(k * 2), 0.21 + 0.07 * math.sin(k), 0.07 * math.cos(k)) for k in a[::-1]]
+        if up:
+            t = np.linspace(0, 1, 12)[:, None]; top = up[0] - up[1] * 0.3; end = q + (0, 0.27, 0)
+            line = top + (end - top) * t + np.array([0.5, 0, 0.35]) * np.sin(t * math.pi * 2 + g) * np.sin(t * math.pi) * 0.5
+            m = solids.Mesh(); m.tube(VESSEL, solids.smooth_path(np.concatenate([line, [q + (0, 0.13, 0)]]), 0.3), [0.17, 0.07, 0.05, 0.05, 0.05, 0.06], 7, cap=True, wear=0.4, grime=0.1, wet=0.4)
+            self.L.mesh(m, solid=False, name="HookCords")
+            m = solids.Mesh(); m.tube(VESSEL, knot, 0.035, 6, cap=True, wear=0.4, grime=0.1, wet=0.4); self.L.mesh(m, solid=False, name="HookKnot", far=60)
 
     def fight(self, name, lo, hi, waves, floor=(), walls=(), residents=(), **fields):
         """floor: (x, y, z, yaw[, kinds]). walls: (origin, direction), where skitters come out of the wall."""
@@ -131,7 +143,7 @@ def hub(P):
         L.node("FeverInfant", (6.4 + dx, 14.82, -40.5 + dz), yaw, name=f"Infant{i}")
     L.node("Resident", (8.6, 14.85, -42.0), 200, name="Nurse", enemy="warden", dormant=True)
     L.pickup("amber", 9.2, 14.85, -38.2, 2, name="NestAmber", reach=False)
-    L.node("GrapplePoint", ring(28.6, 9, 17.6), name="NestHook")
+    P.hook("NestHook", ring(28.6, 9, 17.6))
     L.secret("Gulp", (0, -8.5, 10), (8, -3.5, 17), "Went Down the Wrong Way", reach=False); L.pickup("amber", 4.6, -7.95, 14.2, 2, name="GulpAmber", reach=False); L.pickup("injector", 2.8, -7.95, 13.6, 1, name="GulpInjector", reach=False)
     P.fight("Underneath", (-10, -14.5, -10), (10, -8, 10), ["skitter*3"], walls=[((0, -10.5, 0), (math.sin(a), 0.2, math.cos(a))) for a in (0.4, 1.9, 3.4, 4.9)], min_distance=3)
     # Relay Four
@@ -139,7 +151,7 @@ def hub(P):
     L.node("UpgradeBench", (33.0, 0, 18.25), 90, name="Bench"); L.checkpoint("RelaySave", 36, 0, 20, 90, size=(6, 3, 6), restore_health=70)
     L.pickup("shells", 33.0, 0.98, 19.65, 6, name="RelayShells"); L.pickup("rivets", 37.0, 0.05, 19.8, 30, name="RelayRivets"); L.pickup("injector", 35.5, 0.79, 23.0, 1, name="RelayInjector")
     L.log("LogWho", 35.2, 0.80, 23.0, "Telex, head office to Relay Four", TEXT["who"])
-    L.log("LogSurvey", 34.4, 1.02, 16.9, "Site survey, first page", TEXT["survey"])
+    L.log("LogSurvey", 34.4, 0.96, 16.9, "Site survey, first page", TEXT["survey"], pitch=21.8)
 
 
 def gardens(P):
@@ -148,13 +160,15 @@ def gardens(P):
     L.checkpoint("GardenDoor", -42, -0.6, 1.8, 90, size=(4, 3, 5))
     at = lambda a, y, r=12.6: ring_at((x, z), r, a, y)
     P.node("GardenNode", (-59.4, 26.0, 14.4), "l4_garden", [((x, 6, z), at(205, 0.1, 1)), ((x, 13, z), at(60, -0.02, 1)), ((x, 20, z), at(325, 0.05, 1)), ((x, 26.5, z), at(230, 0.28, 1))], 20)
-    floor = [(*at(300, -1, 11), 120), (*at(20, -1, 11), 200), (*at(170, -1, 9), 0), (*at(30, 10.5), 210), (*at(-6, 10.5), 174), (*at(-60, 15.0), 120, "skitter, spitter"), (*at(-140, 21.6, 11.6), 40, "skitter, spitter"), (*at(-200, 26, 11.4), 20, "spitter")]
+    # Spitters stay where they come in and shoot, so they come in where the fight is: on the floor and the first shelf for the one, on top for the other
+    every = "skitter, host, stalker, brood, spitter"; low = [(*at(300, -1, 11), 120), (*at(20, -1, 11), 200), (*at(170, -1, 9), 0), (*at(30, 10.5), 210), (*at(-6, 10.5), 174)]
+    high = [(*at(-60, 15.0), 120, "skitter"), (*at(-140, 22.35, 11.6), 40, "skitter")]; top = (*at(-200, 26, 11.4), 20)
     walls = [((x, y, z), at(a, 0.1, 1)) for a, y in ((0, 5), (70, 7), (140, 9), (215, 11), (290, 14), (330, 6))]
-    P.fight("GardenFight", (x - 13, -2, z - 13), (x + 11, 34, z + 13), ["skitter*4", "spitter, host, skitter*3", "host*2, spitter, skitter*3"], floor=floor, walls=walls,
+    P.fight("GardenFight", (x - 13, -2, z - 13), (x + 11, 34, z + 13), ["skitter*4", "spitter, host, skitter*3", "host*2, spitter, skitter*3"], floor=[(*f, every) for f in low] + high + [(*top, "skitter")], walls=walls,
         residents=[("spitter", *at(-50, 14.0), 130), ("spitter", *at(-130, 20.7, 11.6), 50)], min_distance=6)
-    P.fight("GardenRage", (x - 13, 24, z - 13), (x + 13, 34, z + 13), ["skitter*4, spitter"], floor=floor, walls=[((x, 28, z), at(a, 0.15, 1)) for a in (80, 170, 250, 340)], trigger=2, min_distance=4)
+    P.fight("GardenRage", (x - 13, 24, z - 13), (x + 13, 34, z + 13), ["skitter*4, spitter"], floor=low + high + [(*top, "skitter, spitter")], walls=[((x, 28, z), at(a, 0.15, 1)) for a in (80, 170, 250, 340)], trigger=2, min_distance=4)
     for i, (a, y, r) in enumerate(((95, 14.6, 9.0), (262, 23.2, 9.0), (176, 29.8, 8.6))):
-        q = at(a, y, r); L.node("GrapplePoint", q, name=f"GardenHook{i}")
+        P.hook(f"GardenHook{i}", at(a, y, r))
     for i, (a, y, k, n) in enumerate(((250, -1, "rivets", 24), (330, -1, "shells", 6), (10, 10.5, "rivets", 24), (-88, 18, "injector", 1), (-150, 22.6, "shells", 6), (-255, 26, "rivets", 30), (60, -1, "rivets", 20), (75, 10.5, "shells", 6))):
         q = (-68.5, 22.55, 12.5) if i == 4 else at(a, y, 11.0); L.pickup(k, q[0], q[1] + 0.05, q[2], n, name=f"Garden{i}", reach=False)
     d = np.array([-5.0, 0, -2.0]); L.node("FeverValve", (x - 14.2, 11.9, z - 7.5), math.degrees(math.atan2(d[0], d[2])), name="CellDoor", radius=1.9, flag="l4_garden", sick=True)
@@ -185,7 +199,7 @@ def ride(P):
     L.pickup("rivets", 46, -2.85, 14, 30, name="DockRivets"); L.pickup("injector", 47.2, -2.85, 14.6, 1, name="DockInjector"); L.pickup("shells", 53, -2.85, 4.4, 6, name="DockShells")
     # The rapids: off the walls and onto the clot
     P.fight("Rapids", (99, -8, -56), (112, 2, -26), ["skitter*3", "skitter*2"], walls=[((104, -3, -36), (1, .2, 0)), ((105, -3, -44), (-1, .3, 0)), ((104, -3, -52), (1, .4, 0)), ((102, -3, -58), (-1, .3, .2))], floor=[], min_distance=5)
-    P.fight("ValveRoom", (80, -8, -80), (100, 7, -60), ["skitter*3", "spitter, skitter*2"], floor=[(83, -5.0, -63.4, 0, "spitter, host"), (89.5, -5.0, -62.4, 0, "spitter, host")], walls=[((90, 0, -71), (math.sin(a), .3, math.cos(a))) for a in (.5, 1.6, 2.7, 3.9, 5.2)], min_distance=5)
+    P.fight("ValveRoom", (80, -8, -80), (100, 7, -60), ["skitter*3", "spitter, skitter*2"], floor=[(84.2, -4.95, -64.6, 0, "spitter, host"), (89.5, -5.0, -62.4, 0, "spitter, host")], walls=[((90, 0, -71), (math.sin(a), .3, math.cos(a))) for a in (.5, 1.6, 2.7, 3.9, 5.2)], min_distance=5)
     L.pickup("injector", 90.5, -4.93, -62.5, 1, name="ValveInjector", reach=False); L.pickup("rivets", 86.5, -4.88, -63.0, 24, name="ValveRivets", reach=False)
     # Pipes: a torn line blows across the blood. The bay beside it
     for i, (px, py, pz, yaw) in enumerate(((57.5, -4.4, -95.2, 180), (42.8, -4.4, -95.0, 200))):
@@ -216,7 +230,7 @@ def bore(P):
     L.node("FeverRig", even[26], name="Rig", path=even, finish_at=float(s[-1]) - 27)
     side = lambda q, off, up=0.0: tuple(at(q) + np.array([off, up, 0]))
     # Side vessels, in the order of body.rig
-    mouth = [(15, -0.4, -80), (-5.5, -0.5, -97), (14, -1.6, -116.5), (-11.5, -2.8, -138.5), (5.5, -3.8, -164.5), (-18, -4.6, -183), (7.5, -5.8, -198)]
+    mouth = [(13.9, -0.1, -76.3), (-5.5, -0.5, -97), (14, -1.6, -116.5), (-11.5, -2.8, -138.5), (5.5, -3.8, -164.5), (-18, -4.6, -183), (7.5, -5.8, -198)]
     P.fight("Bore1", (-6, -4, -84), (14, 7, -64), ["skitter*4", "host*2, skitter*3"], floor=[(*mouth[0], -70), (*mouth[1], 70), (*side(66, 0), 0)], walls=[((6, 3, -76), (1, .6, 0)), ((6, 3, -90), (-1, .8, 0)), ((5, 3, -96), (1, .8, 0))], min_distance=10, next_when_left=2)
     P.fight("Bore2", (-8, -7, -150), (10, 5, -118), ["host, spitter, skitter*3", "host*2, skitter*4"], floor=[(*mouth[2], -70), (*mouth[3], 80), (*mouth[4], -70), (*side(122, 0), 0, "spitter, host")], walls=[((0, 0, -132), (1, .7, 0)), ((-2, 0, -140), (-1, .7, 0)), ((-4, -1, -150), (.4, 1, 0))], min_distance=10, next_when_left=2)
     P.fight("Bore3", (-16, -10, -200), (6, 3, -172), ["stalker, skitter*4", "host*3, spitter, skitter*4"], floor=[(*mouth[4], -70), (*mouth[5], 80), (*mouth[6], -80), (*side(176, 0), 0, "spitter, host")], walls=[((-8, -2, -182), (1, .7, 0)), ((-6, -3, -194), (-1, .7, 0)), ((-5, -3, -200), (.3, 1, 0))], min_distance=10, next_when_left=2, nightmare_waves=["foreman"])
@@ -225,7 +239,7 @@ def bore(P):
     for i, q in enumerate((58, 112, 160)):
         x, y, z = at(q); f = at(q + 1) - at(q - 1); L.node("FeverValve", (x, y + 2.6, z), math.degrees(math.atan2(f[0], f[2])), name=f"Closing{i}", radius=5.4, sick=False, start_open=True, speed=0.4)
     for i, (q, off, k, n) in enumerate(((30, -2.8, "rivets", 36), (31, -3.1, "shells", 8), (76, 2.6, "injector", 1), (54, 2.4, "rivets", 24), (100, -2.4, "rivets", 30), (116, -2.6, "shells", 8), (139, 2.4, "rivets", 30), (164, -2.6, "injector", 1), (166, -2.4, "shells", 8), (172, 2.4, "rivets", 30))):
-        x, y, z = side(q, off); L.pickup(k, x, y + 0.05, z, n, name=f"Bore{i}", reach=False)
+        x, y, z = side(q, off); L.pickup(k, x, y + 0.05, z, n, name=f"BoreFind{i}", reach=False)
     L.checkpoint("BoreSave", *at(64), 0, size=(8, 5, 4), restore_health=60); L.checkpoint("BoreSave2", *at(116), 0, size=(8, 5, 4), restore_health=100)
     L.secret("Memo", (11, -4, -121), (19, 2, -113), "Thanked for Their Patience", reach=False); L.log("LogMemo", 15.0, -1.36, -117.0, "Halden Deep staff bulletin, not for circulation", TEXT["memo"], reach=False); L.pickup("amber", 15.8, -1.36, -117.8, 3, name="MemoAmber", reach=False)
     # The way the wardens know: only a living escort opens it
