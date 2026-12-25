@@ -235,10 +235,14 @@ func _locomotion(speed: float) -> void:
 func _stride(clip: StringName, usual: float) -> float:
 	return float(info[clip].get("speed", usual)) if info.get(clip) is Dictionary else usual
 
+## The body gives a little under every blow, whether or not it is hurt enough to flinch.
+func jolt(hit: Hit, share := 0.45) -> void:
+	var local := body.global_basis.inverse() * hit.direction
+	_lean_speed += Vector3(local.z, 0, -local.x) * clampf(hit.damage * 0.22 + 2.0, 2.0, 7.0) * share
+
 ## Recoil of the whole body from a hit, on top of any clip.
 func flinch(hit: Hit) -> void:
-	var local := body.global_basis.inverse() * hit.direction
-	_lean_speed += Vector3(local.z, 0, -local.x) * clampf(hit.damage * 0.22 + 2.0, 2.0, 7.0)
+	jolt(hit, 1.0)
 	if not _action and has_clip(&"hit"):
 		play(&"hit", 1.4)
 

@@ -14,6 +14,7 @@ func swing() -> void:
 	_time = 0.0
 	arsenal.hands.play_on(&"spanner", &"fire", arsenal.info(&"spanner").interval)
 	Sfx.play(&"spanner_swing")
+	_heave(0.5, -0.45)
 
 func tick(delta: float) -> void:
 	if _time < 0.0:
@@ -57,7 +58,7 @@ func _land() -> void:
 	var landed := false
 	for pair: Array in targets.slice(0, 1 + data.pierce):
 		var box: Hitbox = pair[0]
-		var hit := Hit.make(data.damage * Tuning.value(&"player_damage"), data.hit_kind, player, box.global_position - ahead * 0.15, ahead, data.force)
+		var hit := Hit.make(data.damage * Tuning.value(&"player_damage"), data.hit_kind, player, _skin(eye, box, space), ahead, data.force)
 		hit.stagger = data.stagger
 		hit.effects = arsenal._effects[&"spanner"]
 		box.take_hit(hit)
@@ -65,11 +66,26 @@ func _land() -> void:
 	if not landed:
 		landed = _strike_world(eye, ahead, data, space)
 	Game.make_noise(player.global_position, data.noise if landed else 3.0, player)
+	# The head goes with the arm, down and to the left, and further when something stops it.
+	_heave(-1.9 if landed else -0.9, 1.5 if landed else 0.8)
 	if landed:
 		Settings.rumble(data.rumble_weak, data.rumble_strong, data.rumble_time)
 		player.view.add_trauma(data.shake)
 		if targets:
 			Fx.hit_stop(data.hit_stop)
+
+## Where the blow meets the body, so that the blood starts on the outside of it.
+func _skin(eye: Vector3, box: Hitbox, space: PhysicsDirectSpaceState3D) -> Vector3:
+	var query := PhysicsRayQueryParameters3D.create(eye, box.global_position, Layers.HITBOX)
+	query.collide_with_areas = true
+	query.collide_with_bodies = false
+	var found := space.intersect_ray(query)
+	return found.position if found else box.global_position
+
+func _heave(up: float, side: float) -> void:
+	if not Settings.on(&"reduce_motion"):
+		var share := Settings.num(&"shake")
+		arsenal.player.view.kick(up * share, side * share)
 
 func _strike_world(eye: Vector3, ahead: Vector3, data: WeaponData, space: PhysicsDirectSpaceState3D) -> bool:
 	var ray := PhysicsRayQueryParameters3D.create(eye, eye + ahead * data.reach, Layers.WORLD)

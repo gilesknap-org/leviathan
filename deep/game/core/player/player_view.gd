@@ -2,7 +2,10 @@ class_name PlayerView extends Node3D
 # First-person camera: look input, bob, tilt, landing dip, recoil, shake, lamp. Runs per frame.
 
 const PITCH_LIMIT := 1.5
-const MOUSE := 0.0021
+## Metres to a wall at which the lamp starts to hold back.
+const LAMP_NEAR := 4.5
+## Radians a count at speed 1: 25 cm of desk for a full turn at 800 dpi, as most shooters start.
+const MOUSE := 0.0008
 const PAD_RATE := Vector2(2.7, 1.9)
 ## Held at the edge, the stick speeds up to this over a third of a second.
 const PAD_WIND_UP := 1.9
@@ -32,6 +35,7 @@ var _bob_weight := 0.0
 var _clock := 0.0
 var _mouse := Vector2.ZERO
 var _pad_ramp := 0.0
+var _narrow := 1.0
 var _pulse := 0.0
 var _death := 0.0
 var _noise := FastNoiseLite.new()
@@ -188,6 +192,12 @@ func _light(delta: float) -> void:
 	energy += sin(_pulse * PI) * 3.0
 	if player.health < 25.0 and lamp_on:
 		energy *= 0.86 + 0.14 * _noise.get_noise_1d(_clock * 9.0)
+	# Up against a pale wall the full beam burns out to white. The eye narrows.
+	var ahead := PhysicsRayQueryParameters3D.create(camera.global_position, camera.global_position + forward() * LAMP_NEAR, Layers.WORLD)
+	var wall := get_world_3d().direct_space_state.intersect_ray(ahead)
+	var near := camera.global_position.distance_to(wall.position) / LAMP_NEAR if wall else 1.0
+	_narrow = lerpf(_narrow, lerpf(0.22, 1.0, near), 1.0 - exp(-7.0 * delta))
+	energy *= _narrow
 	lamp.light_energy = lerpf(lamp.light_energy, energy, 1.0 - exp(-18.0 * delta))
 	lamp.visible = lamp.light_energy > 0.05
 	_fill.light_energy = lerpf(_fill.light_energy, 0.55 if lamp_on else 0.16, 1.0 - exp(-8.0 * delta))
