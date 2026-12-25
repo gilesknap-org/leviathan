@@ -199,7 +199,7 @@ func _climb(ladder: Ladder, from: Vector3, upwards: bool, hold: StringName, look
 func _tick() -> void:
 	await get_tree().physics_frame
 	var at := _player.global_position
-	if at.distance_to(_last) > _jolt:
+	if at.distance_to(_last) > _jolt and _player.motor.mode == PlayerMotor.Mode.LADDER:
 		_jolt = at.distance_to(_last)
 		_when = "%s, %s, %.2f m up" % [Climbing.Part.keys()[_player.motor.climbing.part], PlayerMotor.Mode.keys()[_player.motor.mode], _player.motor.climbing.up]
 	_last = at
