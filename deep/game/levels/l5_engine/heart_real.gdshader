@@ -37,8 +37,11 @@ void fragment() {
 	// An old edge, drawn in and scarred
 	float lip = smoothstep(0.35, 0.0, d);
 	ALBEDO = mix(texture(albedo_map, UV).rgb, vec3(0.16, 0.05, 0.05), lip * 0.8);
+	// Inside she is dark raw flesh, not the lit skin seen from behind
+	float grain = 0.5 + 0.5 * sin(wpos.y * 5.0 + 2.0 * sin(wpos.x * 1.7) + 2.0 * sin(wpos.z * 1.3));
+	if (!FRONT_FACING) { ALBEDO = mix(vec3(0.10, 0.02, 0.02), vec3(0.24, 0.05, 0.04), grain); }
 	AO = orm.r;
 	ROUGHNESS = mix(orm.g, 0.6, lip);
 	NORMAL_MAP = texture(normal_map, UV).rgb;
-	EMISSION = (emission_adds ? emission + glow : emission * glow) * energy * (1.0 - lip * 0.8) * (FRONT_FACING ? 1.0 : 0.25);
+	EMISSION = (emission_adds ? emission + glow : emission * glow) * energy * (1.0 - lip * 0.8) * (FRONT_FACING ? 1.0 : 0.04);
 }
