@@ -38,12 +38,20 @@ func _physics_process(delta: float) -> void:
 	if not fight or not fight.running:
 		return
 	_wait -= delta
-	if _wait > 0.0 or not player.alive or Story.in_cutscene:
+	if _wait > 0.0 or Story.in_cutscene:
 		return
 	_wait = 1.0
-	if player.arsenal.loaded(&"rivet_gun") + player.arsenal.reserve(&"rivet_gun") < LOW and not _something_near():
-		_let_down(&"rivets", 18)
-		_wait = EVERY
+	# With two of them, for whoever is short
+	for who in Coop.players():
+		if who.alive and _short(Coop.supplies(who)):
+			player = who
+			if not _something_near():
+				_let_down(&"rivets", 18)
+				_wait = EVERY
+				return
+
+func _short(of: Loadout) -> bool:
+	return int(of.loaded.get(&"rivet_gun", 0)) + int(of.reserve.get("rivets", 0)) < LOW
 
 func _something_near() -> bool:
 	return Game.level.find_children("*", "Pickup", true, false).any(func(p: Pickup) -> bool:
