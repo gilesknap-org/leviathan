@@ -1,0 +1,27 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/scan.gdshader" id="1_d7k3e"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_pier_planks/albedo.webp" id="2_ud0xr"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_pier_planks/arm.webp" id="3_scetk"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_stone/nrh.webp" id="4_72p0p"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="5_0ot1k"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_pier_planks/normal.webp" id="6_yxj23"]
+
+[resource]
+resource_name = "scan_seat"
+render_priority = 0
+shader = ExtResource("1_d7k3e")
+shader_parameter/albedo_map = ExtResource("2_ud0xr")
+shader_parameter/normal_map = ExtResource("6_yxj23")
+shader_parameter/arm_map = ExtResource("3_scetk")
+shader_parameter/grain_nrh = ExtResource("4_72p0p")
+shader_parameter/noise = ExtResource("5_0ot1k")
+shader_parameter/tint = Color(0.9411765, 0.72156864, 0.54901963, 1)
+shader_parameter/brightness = 2.5
+shader_parameter/colour = 0.55
+shader_parameter/depth = null
+shader_parameter/grain = null
+shader_parameter/grain_scale = null
+shader_parameter/grime = 0.35
+shader_parameter/rain = null
+shader_parameter/shine = null

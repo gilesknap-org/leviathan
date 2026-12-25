@@ -14,6 +14,8 @@ uniform bool painted = false;
 uniform vec3 paint : source_color = vec3(0.5);
 uniform sampler2D enamel_nrh : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float brightness = 1.0;
+// The maps tile and nothing in them must line up with the shape: each piece takes them from another place
+uniform bool adrift = false;
 uniform float wear : hint_range(0.0, 2.0) = 1.0;
 uniform float grime : hint_range(0.0, 2.0) = 1.0;
 uniform float streaks : hint_range(0.0, 2.0) = 1.0;
@@ -23,28 +25,32 @@ uniform vec3 bare_color : source_color = vec3(0.40, 0.385, 0.365);
 varying vec3 wpos;
 varying vec3 wnormal;
 varying flat float own;
+varying flat vec2 shift;
 
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wnormal = normalize(MODEL_NORMAL_MATRIX * NORMAL);
 	// Each piece was painted on its own day
 	own = fract(sin(dot(floor(MODEL_MATRIX[3].xyz * 2.0 + 0.5), vec3(12.99, 78.23, 37.72))) * 43758.5);
+	// and wears its own part of the maps, some of them mirrored, or every bay would show the same stain in the same place
+	shift = vec2(own * 7.13, own * 3.37);
 }
 
 void fragment() {
 	vec3 n = normalize(wnormal), m = abs(n);
 	vec2 p = m.y > max(m.x, m.z) ? wpos.xz : vec2(m.x > m.z ? wpos.z : wpos.x, -wpos.y);
-	vec4 macro = texture(noise, p * 0.083);
-	vec4 age = texture(wear_map, p * 0.36 + own * 0.37);
+	vec4 macro = texture(noise, p * 0.083, 2.0);  // broad and smooth: its own pixels are 5 cm wide here
+	vec4 age = texture(wear_map, p * vec2(own > 0.5 ? 0.36 : -0.36, 0.36) + shift);
 	vec3 base, t; float rough, metal, hollow = 1.0;
 	if (painted) {
 		vec4 e = texture(enamel_nrh, p * 0.55);
 		base = paint * mix(0.90, 1.08, own) * mix(0.86, 1.10, e.a);
 		rough = 0.36 + 0.30 * e.b + 0.10 * (macro.y - 0.5); metal = 0.0; t = vec3(0.5 + (e.xy - 0.5) * 0.8, 1.0);
 	} else {
-		vec3 orm = texture(orm_map, UV).rgb;
-		base = texture(albedo_map, UV).rgb * brightness * mix(0.92, 1.06, own);
-		rough = orm.g * mix(0.85, 1.18, macro.y); metal = orm.b; hollow = orm.r; t = texture(normal_map, UV).xyz;
+		vec2 uv = adrift ? UV + shift : UV;
+		vec3 orm = texture(orm_map, uv).rgb;
+		base = texture(albedo_map, uv).rgb * brightness * mix(0.92, 1.06, own);
+		rough = orm.g * mix(0.85, 1.18, macro.y); metal = orm.b; hollow = orm.r; t = texture(normal_map, uv).xyz;
 	}
 	base *= mix(0.84, 1.12, macro.x);
 
@@ -76,6 +82,6 @@ void fragment() {
 	NORMAL_MAP = t;
 	NORMAL_MAP_DEPTH = 1.0 - 0.8 * wet * smoothstep(0.7, 0.9, n.y);
 	float open = 1.0 - 0.60 * clamp(COLOR.g, 0.0, 1.0);
-	EMISSION = gloom * 0.7 * base * (1.0 - metal * 0.3) * (0.70 + 0.42 * n.y) * open * hollow;
+	EMISSION = gloom * 0.7 * base * (1.0 - metal * 0.3) * (0.62 + 0.52 * n.y) * open * hollow;
 	AO = hollow * open; AO_LIGHT_AFFECT = 0.35;
 }

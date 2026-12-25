@@ -29,6 +29,9 @@ const STATION := {
 	"rust": ["9a5c3c", "rust", {albedo_mix = 1.0, roughness = 0.9, wear = 0.3, relief = 1.0}],
 	"floor_plate": ["5d6365", "tread", {metallic = 0.75, roughness = 0.45, scale = 1.0, relief = 1.4, chips = 0.0, wear = 0.6}],
 	"concrete": ["b4b1ab", "scan_slab", {albedo_mix = 1.0, scale = 0.30, roughness = 0.85, relief = 1.2, wear = 0.35, chips = 0.0, under = "a09d97", under_metal = 0.0}],
+	# The inside of it, where it broke: stones in grey mortar; and what is left on the floor
+	"concrete_broken": ["a8a39a", "scan_pebbles", {albedo_mix = 0.75, scale = 2.6, roughness = 0.95, relief = 0.9, wear = 0.0, chips = 0.0, grime = 0.5, streaks = 0.0}],
+	"grit": ["5f5c57", "scan_sand", {albedo_mix = 0.35, scale = 1.4, roughness = 0.97, relief = 1.1, wear = 0.0, chips = 0.0, grime = 0.5}],
 	"lino_cream": ["a99e80", "scan_lino", {scale = 0.8, roughness = 0.42, relief = 0.35, wear = 0.3, chips = 0.0, under = "6b6453", under_metal = 0.0, rough_map = 0.35}],
 	"lino_dark": ["2e3a38", "scan_lino", {scale = 0.8, roughness = 0.40, relief = 0.35, wear = 0.3, chips = 0.0, under = "6b6453", under_metal = 0.0, rough_map = 0.35}],
 	"lino_green": ["4a5f52", "scan_lino", {scale = 0.8, tile = 0.3333, grout = "1c211c", roughness = 0.42, relief = 0.35, wear = 0.3, chips = 0.0, under = "6b6453", under_metal = 0.0, rough_map = 0.35}],
@@ -46,6 +49,7 @@ const STATION := {
 	"fabric_white": ["a8a495", "fabric", {roughness = 0.95, wear = 0.0, chips = 0.0, streaks = 0.0, scale = 2.0, relief = 0.8}],
 	"fabric_blanket": ["7a3b30", "fabric", {roughness = 0.95, wear = 0.0, chips = 0.0, streaks = 0.0, scale = 2.0, relief = 1.0}],
 	"tarp": ["3d5560", "fabric", {roughness = 0.5, wear = 0.0, chips = 0.0, streaks = 0.0, scale = 1.0, relief = 0.5, wetness = 0.3}],
+	"tarp_olive": ["4c4a30", "fabric", {roughness = 0.75, wear = 0.0, chips = 0.0, streaks = 0.0, scale = 1.0, relief = 0.6, wetness = 0.1}],
 	"leather": ["4a3322", "concrete", {roughness = 0.55, wear = 0.4, chips = 0.0, under = "7a5a3c", under_metal = 0.0}],
 	"rope": ["8a7450", "fabric", {roughness = 0.95, wear = 0.0, chips = 0.0, scale = 3.0}],
 	"cardboard": ["8a6c48", "concrete", {roughness = 0.9, wear = 0.3, chips = 0.0, under = "a58a64", under_metal = 0.0}],
@@ -85,20 +89,22 @@ const ROCK := {
 	"old_stone": {cliff_scale = 0.21, wall_scale = 0.62, ground_scale = 0.62, brightness = 0.85, wall_tint = "a3998a", band_tint = "a88f74", ground_tint = "8d8272", contrast = 1.0, relief = 1.3, wet_bias = 0.2},
 	"rock_living": {flesh_bias = 0.0, vein_energy = 0.3, breathe = 0.12},
 }
-# scan.gdshader: scanned pieces with pictures of their own, in textures/<name>. Sources and licences: docs/ASSETS.md
+# scan.gdshader: scanned pieces with pictures of their own, in textures/<name> (or <map>). Sources and licences: docs/ASSETS.md
 const SCAN := {
 	"scan_boulder_b": {grain = 1.0, colour = 0.6, brightness = 0.85, grime = 0.15},
-	"scan_boulder_e": {grain = 1.0, grain_scale = 0.8, colour = 0.45, brightness = 0.85, grime = 0.15}, "scan_boulder_d": {grain = 1.0, colour = 0.6, brightness = 0.85, grime = 0.15},
+	"scan_boulder_e": {grain = 1.0, grain_scale = 0.8, colour = 0.45, brightness = 0.85, grime = 0.15}, "scan_boulder_c": {grain = 1.0, grain_scale = 0.8, colour = 0.35, brightness = 0.85, grime = 0.15}, "scan_boulder_d": {grain = 1.0, colour = 0.6, brightness = 0.85, grime = 0.15},
 	"scan_coastal_cliff_02": {grain = 1.0, grain_scale = 0.9, colour = 0.55, brightness = 1.2, grime = 0.2}, "scan_namaqualand_cliff_01": {grain = 1.0, grain_scale = 0.9, colour = 0.3, brightness = 1.15, grime = 0.2},
 	"scan_namaqualand_cliff_02": {grain = 1.0, grain_scale = 0.9, colour = 0.3, brightness = 1.15, grime = 0.2},
-	"scan_boots": {grime = 0.3, brightness = 1.2}, "scan_chair": {grime = 0.5}, "scan_desk": {grime = 0.5},
+	"scan_boots": {grime = 0.3, brightness = 1.2}, "scan_chair": {grime = 0.5}, "scan_desk": {grime = 0.5}, "scan_rack": {grime = 0.4}, "scan_box": {grime = 0.5}, "scan_case": {grime = 0.4},
+	# The pier's boards again, dry: rough for crates, oiled for seats and counters
+	"scan_board": {map = "scan_pier_planks", grime = 0.45, tint = "f2dcb8", brightness = 1.9, colour = 0.75}, "scan_seat": {map = "scan_pier_planks", grime = 0.35, tint = "f0b88c", brightness = 2.5, colour = 0.55},
 	"scan_pier_planks": {rain = 0.75, grime = 0.3, tint = "e8e2d8"}, "scan_pier_poles": {rain = 0.5, grime = 0.4},
 }
 # kit.gdshader: the artist's pieces, by the material names in docs/KIT.md. folder under textures, then overrides.
 const KIT := {
-	"mat_concrete": {}, "mat_steel_painted_teal": {painted = true, paint = "4a6e6e"}, "mat_steel_painted_cream": {painted = true, paint = "b6ac90"},
+	"mat_concrete": {adrift = true}, "mat_steel_painted_teal": {painted = true, paint = "4a6e6e"}, "mat_steel_painted_cream": {painted = true, paint = "b6ac90"},
 	"mat_steel_painted_red": {painted = true, paint = "88251c"}, "mat_steel_painted_grey": {painted = true, paint = "596160"},
-	"mat_steel_bare": {wear = 0.4}, "mat_steel_tread": {wear = 0.8}, "mat_grating": {wear = 0.6}, "mat_rust": {wear = 0.3}, "mat_hazard": {}, "mat_brass": {wear = 0.0},
+	"mat_steel_bare": {wear = 0.4, adrift = true}, "mat_steel_tread": {wear = 0.8}, "mat_grating": {wear = 0.6}, "mat_rust": {wear = 0.3, adrift = true}, "mat_hazard": {}, "mat_brass": {wear = 0.0},
 	"mat_rubber": {wear = 0.0}, "mat_timber": {wear = 0.0}, "mat_fabric": {wear = 0.0, streaks = 0.0}, "mat_sign": {wear = 0.5}, "mat_bone": {wear = 0.0, streaks = 0.0},
 	"mat_tile": {wear = 0.0, streaks = 0.0}, "mat_growth": {wear = 0.0, streaks = 0.0, wetness = 0.4}, "mat_rock": {wear = 0.0, streaks = 0.0},
 	"mat_home": {wear = 0.0, streaks = 0.0}, "mat_papers": {wear = 0.0, streaks = 0.0}, "mat_crystal": {wear = 0.0, streaks = 0.0},
@@ -132,7 +138,7 @@ static func find(id: String) -> Material:
 	return _cache[id]
 
 static func names() -> Array:
-	return STATION.keys() + EMISSIVE.keys() + LIVING.keys() + ROCK.keys() + SCAN.keys() + WATER.keys() + KIT.keys() + TISSUE.keys() + ["fungus_cap", "amber", "mat_amber", "glass", "glass_green", "grate", "mesh_wire"]
+	return STATION.keys() + EMISSIVE.keys() + LIVING.keys() + ROCK.keys() + SCAN.keys() + WATER.keys() + KIT.keys() + TISSUE.keys() + ["fungus_cap", "amber", "mat_amber", "glass", "glass_green", "grate", "mesh_wire", "contact"]
 
 static func _value(v: Variant) -> Variant:
 	return Color(v) if v is String else v
@@ -172,8 +178,11 @@ static func make(id: String) -> Material:
 			pebble_albedo = _tex("scan_pebbles/albedo.webp"), pebble_nrh = _tex("scan_pebbles/nrh.webp"),
 			ground_albedo = _tex("rock_ground/albedo.webp"), ground_nrh = _tex("rock_ground/nrh.webp"), flesh_albedo = _tex("flesh/albedo.webp"), flesh_nrh = _tex("flesh/nrh.webp")}.merged(ROCK[id]))
 	if SCAN.has(id):
+		var row: Dictionary = SCAN[id].duplicate()
+		var folder: String = row.get("map", id)
+		row.erase("map")
 		return _shader("scan.gdshader", {noise = _tex("noise/noise.webp"), grain_nrh = _tex("scan_stone/nrh.webp"),
-			albedo_map = _tex(id + "/albedo.webp"), normal_map = _tex(id + "/normal.webp"), arm_map = _tex(id + "/arm.webp")}.merged(SCAN[id]))
+			albedo_map = _tex(folder + "/albedo.webp"), normal_map = _tex(folder + "/normal.webp"), arm_map = _tex(folder + "/arm.webp")}.merged(row))
 	if KIT.has(id):
 		var row: Dictionary = KIT[id].duplicate()
 		var folder: String = row.get("map", id)
@@ -188,6 +197,8 @@ static func make(id: String) -> Material:
 	if WATER.has(id):
 		return _shader("water.gdshader", {ripples = _tex("noise/water.webp"), caustics = _tex("noise/caustics.webp")}.merged(WATER[id]))
 	match id:
+		"contact":
+			return _shader("contact.gdshader", {})
 		"fungus_cap":
 			return _shader("fungus.gdshader", {noise = _tex("noise/noise.webp")})
 		"amber", "mat_amber":

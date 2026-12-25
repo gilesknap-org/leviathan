@@ -177,12 +177,12 @@ class Build:
         for x in (-4, 8):
             for z in (-16, -8):
                 L.piece("pillar", x, 0, z)
-        L.light("tube", -6, 3.4, -9, 90, style="dying", energy=3.2, reach=9); L.light("caged", 2, 3.4, -16.6, reach=9, energy=2.6, style="flicker"); L.light("fill", 2, 2.6, -12, reach=13, energy=0.8, color="7a8a90")
+        L.light("tube", -6, 3.4, -9, 90, style="dying", energy=4.0, reach=9, shadow="on"); L.light("caged", 2, 3.4, -16.6, reach=10, energy=4.4, style="flicker"); L.light("fill", 2, 2.6, -12, reach=13, energy=0.35, color="7a8a90")
         self.props(("reception_desk", 2, 0, -13.5, 180), ("chair", 1.4, 0, -14.6, 160), ("cabinet", -6.9, 0, -18.9, 180), ("cabinet", -6.3, 0, -18.9, 180), ("bench", -7.2, 0, -7.4, 90), ("bench", -7.2, 0, -10.4, 90), ("radio_transmitter", -2.4, 0, -19.1, 180), ("noticeboard", 8.9, 1.75, -19.66, 180), ("poster_family", -7.66, 1.9, -8.8, -90), ("poster_deeper_together", -7.66, 1.9, -11.6, -90), ("poster_red_amber", 11.66, 1.9, -15.4, 90), ("chair_fallen", 3.2, 0, -15.6, 30), ("desk", 7.4, 0, -17.4, 90), ("cable_bundle", -0.9, 0, -18.3, 40), ("vending", 10.9, 0, -7.4, 90),
             ("speaker", 2, 3.0, -19.55, 180), ("clock", 6.2, 2.7, -19.6, 180), ("radio", 0.4, 1.06, -13.6, 0), ("mug", 2.7, 1.06, -13.4, 0), ("chair", 4.4, 0, -10.0, 250), ("shelf", -4.4, 0, -19.2, 180), ("book", -4.4, 1.05, -19.1, 20), ("crate_wood", -7.0, 0, -15.6, 12), ("papers", 3.3, 0.01, -8.4, 30, 0.6), ("papers", 1.0, 0.01, -9.6, 100, 0.6), ("papers", 5.9, 0.01, -16.4, 10, 0.6), ("shelf", 11.2, 0, -14.6, 90), ("crate_wood_small", -5.4, 0, -6.2, 30), ("sandbags", -1.4, 0, -6.6, 80), ("cabinet", 11.3, 0, -18.4, 90), ("cabinet", 11.3, 0, -17.8, 90))
         self.sign("sign_days", 5.2, 2.0, -19.66, 180, 2.2, 1.1); self.sign("sign_hub", 2, 3.0, -19.5, 180, 1.0, 0.3)
         self.log("desk", 2.9, 1.09, -13.7, 160); self.log("radio", 7.2, 0.78, -17.0, 90); L.pickup("weapon", 1.7, 1.12, -13.5, item="spanner", name="Spanner", objective_on_take="Restore power to the winch")
-        L.light("desk", 3.6, 1.06, -13.5, 200, style="flicker"); L.light("emergency", 11.55, 2.8, -12, 90); L.light("emergency", -7.55, 2.8, -14.5, -90); L.light("screen", 10.0, 1.4, -7.4, 90, energy=0.8)
+        L.light("desk", 3.6, 1.06, -13.5, 200, style="flicker", energy=2.6, shadow="on"); L.light("emergency", 11.55, 2.8, -12, 90); L.light("emergency", -7.55, 2.8, -14.5, -90); L.light("screen", 10.0, 1.4, -7.4, 90, energy=0.8)
         L.decal("stain", 7, 0, -8, (3, 3)); L.decal("rust_run", -7.7, 2.6, -17, (1.5, 2.5), "w"); L.effect("drip", 7, 3.4, -8, size=(0.6, 3.4, 0.6))
         self.lobby()
         # Lost property: behind the desk, through the grille
@@ -243,7 +243,7 @@ class Build:
         self.props(("counter", -6.9, 0, -36.2, -90), ("counter", -6.9, 0, -38.2, -90), ("stove", -6.9, 0, -34.0, -90))
         self.sign("sign_canteen", -7.66, 3.0, -36.4, -90, 2.4, 0.8); self.sign("sign_menu", -7.66, 1.9, -38.6, -90, 0.9, 1.2); self.sign("sign_clock", 11.66, 2.7, -33.6, 90, 0.7, 0.7)
         # Film night: somebody's festoon, still running off a boat battery
-        self.props(("string_lights", -7.5, 3.95, -32.4, 90), ("string_lights", -7.5, 3.95, -36.4, 90)); L.light("fill", -6.2, 3.0, -36.4, reach=8, energy=3.0, color="ffb060")
+        self.props(("string_lights", -7.5, 3.95, -32.4, 90), ("string_lights", -7.5, 3.95, -36.4, 90)); L.light("fill", -7.0, 3.55, -32.6, reach=6.5, energy=2.6, color="ffb060", shadow="on"); L.light("fill", -7.0, 3.55, -36.6, reach=6.5, energy=2.9, color="ffb060", shadow="on")
         # The barricade: everything piled against the north door, from this side
         self.props(("table_long", 4.6, 0.42, -42.0, 88, 1, (0, 78)), ("crate_stack", 3.0, 0, -42.8, 10), ("locker", -1.4, 0.3, -42.4, 170, 1, (80, 0)), ("crate_steel", 5.4, 0, -42.9, 15), ("crate_wood", 5.6, 0.82, -42.8, 40), ("vending", 0.0, 0, -42.6, 200), ("bench", 0.6, 0, -41.2, 60), ("chair", 5.0, 0, -41.0, 200), ("chair", -0.8, 0.3, -41.6, 30, 1, (80, 10)), ("barrel", 6.6, 0, -42.8, 0), ("body_bag", -4.4, 0, -41.8, 6), ("body_bag", -5.6, 0, -41.9, -4))
         self.log("barricade", 5.4, 0.85, -42.5, 170); L.decal("blood_splat", 1.6, 0, -40.6, (2.4, 2.4)); L.decal("chalk_count", 7.8, 1.7, -43.62, (1.6, 0.9), "n")
@@ -251,8 +251,8 @@ class Build:
             L.light("emergency", x, y, z, yaw)
         L.light("caged", 4.4, 3.4, -41.8, reach=8, energy=3.4, style="flicker", priority=1.6)
         for x, z, s in ((-3.4, -29.6, "steady"), (6.7, -30, "flicker")):
-            L.light("caged", x, 4.6, z, style=s, reach=12)
-        L.light("fill", 2, 5, -34, reach=16, energy=0.8, color="6f8ea8")
+            L.light("caged", x, 4.6, z, style=s, reach=11, energy=4.0)
+        L.light("fill", 2, 5, -34, reach=16, energy=0.3, color="6f8ea8")
         # Three ways out, painted large
         self.props(("sign_way_dormitories", -7.64, 3.35, -30, -90, 1.5), ("sign_way_workshop", 11.64, 3.35, -30, 90, 1.5), ("sign_way_service_tunnel", -7.64, 2.3, -25.4, -90, 1.0), ("sign_arrow", -7.64, 2.3, -24.42, -90, 1.0), ("sign_way_shaft", 2, 3.3, -43.64, 180, 1.3))
         L.node("Breakable", (-1.8, 0, -26.0), 20, name="CrateHub", mesh="crate_wood", size=(1.0, 0.9, 1.0), surface="wood", drops="flare", drop_amount=1)

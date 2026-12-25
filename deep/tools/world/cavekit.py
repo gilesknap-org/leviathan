@@ -22,6 +22,12 @@ GRID = 4.0
 FACING = {"n": 0.0, "w": 90.0, "s": 180.0, "e": -90.0}
 
 
+def varied(name, k):
+    """Walls made three ways (fittings.py) take turns, so that no two alike stand side by side."""
+    base, at, theme = name.partition("@")
+    return base + ("", "_b", "_c", "", "_c", "_b")[k % 6] * (base in ("wall_panel", "wall_pipe", "wall_upper", "wall_concrete")) + at + theme
+
+
 class Level:
     def __init__(self, id, title="", seed=1, voxel=0.25, cell=20.0):
         self.id, self.title, self.seed, self.voxel, self.cell = id, title, seed, voxel, cell
@@ -318,7 +324,7 @@ class Level:
                         if hit and "wall_tile" in str(r["wall"]) and hit[0]["kind"] == "door":
                             self.piece("wall_tile_door", x, yy, z, yaw)
                             continue
-                        piece = "wall_" + hit[0]["kind"] + ("@" + theme if theme else "") if hit else self._pick(r["wall"] if level == 0 else r["upper"])
+                        piece = "wall_" + hit[0]["kind"] + ("@" + theme if theme else "") if hit else varied(self._pick(r["wall"] if level == 0 else r["upper"]), i + level * 3 + round(x + z))
                         self.piece(piece, x, yy, z, yaw)
             if r["corners"]:
                 for x, z, yaw in ((x0, z0, 180), (x1, z0, 90), (x1, z1, 0), (x0, z1, -90)):

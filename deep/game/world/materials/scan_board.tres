@@ -1,0 +1,27 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/scan.gdshader" id="1_ujeo3"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_pier_planks/albedo.webp" id="2_yr1kn"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_pier_planks/arm.webp" id="3_4sb38"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_stone/nrh.webp" id="4_qefac"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="5_36lv3"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_pier_planks/normal.webp" id="6_m2eao"]
+
+[resource]
+resource_name = "scan_board"
+render_priority = 0
+shader = ExtResource("1_ujeo3")
+shader_parameter/albedo_map = ExtResource("2_yr1kn")
+shader_parameter/normal_map = ExtResource("6_m2eao")
+shader_parameter/arm_map = ExtResource("3_4sb38")
+shader_parameter/grain_nrh = ExtResource("4_qefac")
+shader_parameter/noise = ExtResource("5_36lv3")
+shader_parameter/tint = Color(0.9490196, 0.8627451, 0.72156864, 1)
+shader_parameter/brightness = 1.9
+shader_parameter/colour = 0.75
+shader_parameter/depth = null
+shader_parameter/grain = null
+shader_parameter/grain_scale = null
+shader_parameter/grime = 0.45
+shader_parameter/rain = null
+shader_parameter/shine = null
