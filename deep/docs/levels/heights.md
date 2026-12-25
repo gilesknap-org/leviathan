@@ -106,7 +106,7 @@ Not tested: a person, a controller, how anything sounds, two players, frame rate
 
 - `core/level/water_volume.gd:45` stops with a script error whenever a player leaves water, in every level: the builder puts water meshes in the group `water` too (`build_level.gd:407`), and the loop
   expects only `WaterVolume`. `player_left` is then never sent. Suggested: `for other: Node in ...: if other is WaterVolume and other != self and other.overlaps_body(body):`.
-- `enemies/skitter.gd:267` (`_crawl`) turns about an axis that is not quite unit length and prints an error each frame it does so. Suggested: `.normalized()` on the axis.
+- `enemies/skitter.gd:267` (`_crawl`): `slerp` between two almost equal normals prints "axis must be normalized" now and then. Suggested: `_normal.lerp(under.normal, 0.35).normalized()`. Not tried.
 - Music is the theme `heights`, tense once the sun has stuck; most sounds are the shared recordings (`SHARED` in `parts.gd`). `sounds.py` still makes eleven: the ponies' organ, the sun's squeal, the gallery
   bell, fireworks, Haldie's hello and laugh, the piano, and four small ones. **Nobody has listened to those**, least of all to the ponies' tune.
 - `build_level.gd` puts every one-off mesh on one body whose surface is metal. `heights.gd` sorts them again by the first part of their name (`wood__deck`). Suggested for the builder: read the surface from
