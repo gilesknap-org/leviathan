@@ -237,6 +237,14 @@ def head(m, seed=0):
         m.span(BARE, (x - .006, 3.645, -.385), (x + .006, 3.976, -.33), bevel=.002, wear=.5, grime=.3)
 
 
+def outside(m):
+    """The wall from behind, on the wall line itself: who comes along the rock or round a free-standing room sees this. Rooms that share a
+    wall never do, for each has its own wall in front. After front(), which drops it."""
+    X, Y = np.meshgrid((-2, 0, 2), (0, .5, 1.6, 2.8, 4), indexing="ij")
+    sheet(m, CONCRETE, np.stack([X, Y, 0 * X], -1).astype(float), grime=.30 + .28 * np.clip(1 - Y / 1.6, 0, 1), out=(0, 0, 1))
+    return m
+
+
 def rail(m, y0, y1, d, lip=.022):
     """Rolled angle: a shelf on top, its lip hanging down, and shade beneath."""
     m.span(BARE, (-1.995, y1 - lip * .55, -d), (1.995, y1, -.2), bevel=.004, wear=.6, grime=.15); m.span(BARE, (-1.995, y0, -d), (1.995, y1, -d + .012), bevel=.004, wear=.8, grime=.12)
@@ -386,7 +394,7 @@ def wall_panel(v=0):
     kerb(m, CONCRETE, -1.995, 1.995, 0, .225, .37, seed=80 + v)
     if v == 1:  # a socket box on the wainscot rail, its conduit down behind the post
         junction(m, -1.70, 1.05, .322, .15, .11, .045); conduit(m, [(-1.70, 1.10, -.335), (-1.70, 1.21, -.335)], .011, clips=False)
-    return front(m)
+    return outside(front(m))
 
 
 def wall_upper(v=0):
@@ -422,7 +430,7 @@ def wall_upper(v=0):
         m.tube("rubber", smooth_path(path, .06), .013, 7, grime=.4)
         for x in at:
             m.span(BARE, (x - .014, 2.476, -.368), (x + .014, 2.524, -.30), bevel=.003, wear=.7)
-    return front(m)
+    return outside(front(m))
 
 
 def riser(m):
@@ -455,7 +463,7 @@ def wall_concrete(v=0):
         conduit(m, [(-2, 3.41, -.330), (-1.3, 3.41, -.330), (-1.3, 3.02, -.330)], .011); junction(m, -1.3, 2.96, .315)
     if v % 3 == 2:
         louvre(m, "paint_grey", -.32, .32, 2.95, 3.30, .352)
-    return front(m)
+    return outside(front(m))
 
 
 def flange(m, mat, c, axis, r, t=.018, n=8, wear=.7):
@@ -503,7 +511,7 @@ def wall_pipe(v=0):
         q = 6.283 * k / 5 + .4
         m.rod("mat_steel_painted_red", (x, 1.12, -.648), (x + .116 * math.cos(q), 1.12 + .116 * math.sin(q), -.655), .007, 6, wear=.5)
     m.cyl(BARE, .022, .024, (x, 1.12, -.642), euler(x=-90), 10)
-    return front(m)
+    return outside(front(m))
 
 
 WALLS = {"wall_panel": wall_panel, "wall_pipe": wall_pipe, "wall_upper": wall_upper, "wall_concrete": wall_concrete}
