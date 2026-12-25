@@ -20,7 +20,7 @@ const SHELL: Array[String] = ["wall", "floor", "ceil", "corner", "corridor", "fl
 ## Kit pieces that are fixed to something: one honest contact anywhere will do. The rest have to stand.
 const FIXED: Array[String] = ["door", "ladder", "vent_grille", "lamp_caged", "lamp_tube", "lamp_emergency", "corridor_tube", "speaker", "clock", "sink", "breaker", "medicine",
 	"sign_", "poster_", "notice", "fan_", "switchboard", "pipe_", "tarp_hanging", "growth", "stalactite", "fungus_shelf", "pillar", "roots", "beam", "pale_", "rib_", "jetty", "station_block",
-	"radio_mast", "lift_", "pit_cage", "drift_chart", "pressed_plants", "jars_shelf", "stall_door", "amber", "duct", "window", "kelp", "strut", "pump_shaft"]
+	"radio_mast", "lift_", "pit_cage", "drift_chart", "pressed_plants", "jars_shelf", "stall_door", "amber", "pebbles", "duct", "window", "kelp", "strut", "pump_shaft"]
 ## Kit pieces that go from one place to another and need holding at both ends.
 const LONG: Array[String] = ["duct", "pipe_straight", "pipe_long", "catwalk", "bridge", "rope_ladder", "beam", "jetty_deck"]
 ## The same, but strings: held at the two ends, however long.
@@ -60,6 +60,7 @@ class Item:
 	var searched := false
 	var why := ""
 	var note := ""
+	var shown := PackedVector3Array()   # its points that are not behind the rock, once somebody has asked
 
 var items: Array[Item] = []
 var hidden: Array[String] = []
@@ -605,7 +606,6 @@ func _spans(it: Item, at: PackedVector3Array) -> bool:
 		return true
 	var g: Geom = it.parts[0][0]
 	var xf: Transform3D = it.parts[0][1]
-	var far := _reach(g, xf, at)
 	var size := it.box.size
 	if it.rule == &"line":
 		# One end will do for now; both are looked at when everything is settled
@@ -619,9 +619,17 @@ func _spans(it: Item, at: PackedVector3Array) -> bool:
 		return false
 	var thick := thickness(g, xf, length)
 	var limit := carries(thick)
+	var far := _reach(_points(g, xf), at)
+	if far.dist > limit:
+		# What has gone into the rock needs no holding
+		if it.shown.is_empty():
+			for p in _points(g, xf):
+				if not _buried(it.index, p):
+					it.shown.append(p)
+		far = _reach(it.shown, at)
 	if far.dist > limit:
 		it.why = "span"
-		it.note = "%.1f m from its nearest hold at %s, about %.2f m thick" % [far.dist, (far.at as Vector3).snapped(Vector3.ONE * 0.1), thick]
+		it.note = "%s is %.1f m from its nearest hold, about %.2f m thick" % [(far.at as Vector3).snapped(Vector3.ONE * 0.1), far.dist, thick]
 		return false
 	return true
 
@@ -672,15 +680,20 @@ static func _ends(g: Geom, xf: Transform3D) -> Array[Vector3]:
 				a = w
 	return [a, b]
 
-static func _reach(g: Geom, xf: Transform3D, at: PackedVector3Array) -> Dictionary:
+static func _points(g: Geom, xf: Transform3D) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	for k in range(0, g.points.size(), maxi(1, g.points.size() / 300)):
+		out.append(xf * g.points[k])
+	return out
+
+static func _reach(points: PackedVector3Array, at: PackedVector3Array) -> Dictionary:
 	# Straight distances do: pipes turn few corners, and a bend is held near it or it is too long anyway
 	var worst := 0.0
 	var where := Vector3.ZERO
 	var few := PackedVector3Array()
 	for k in range(0, at.size(), maxi(1, at.size() / 200)):
 		few.append(at[k])
-	for k in range(0, g.points.size(), maxi(1, g.points.size() / 300)):
-		var w := xf * g.points[k]
+	for w in points:
 		var near := INF
 		for p in few:
 			near = minf(near, w.distance_to(p))
@@ -909,7 +922,7 @@ func pipe_ends(it: Item) -> Array:
 						behind = minf(behind, d)
 		if minf(ahead, -behind) > r * 0.4 or side > r * 1.25 or g.box.size.length() < r * 8.0:
 			continue
-		out.append({at = xf * c, out = (xf.basis * (way if ahead < -behind else -way)).normalized(), r = r * xf.basis.x.length()})
+		out.append({at = xf * c, out = (xf.basis * (way if ahead <= -behind else -way)).normalized(), r = r * xf.basis.x.length()})
 	# A rod that is no pipe: too short to be one, and nobody calls it that
 	if not _called_pipe(it):
 		return out.filter(func(e: Dictionary) -> bool: return it.box.size.length() > 2.5 and absf(e.out.y) < 0.7 and e.r > 0.035)

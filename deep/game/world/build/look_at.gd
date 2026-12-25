@@ -45,7 +45,7 @@ func _run() -> void:
 	paused = true
 	var space := root.get_world_3d().direct_space_state
 	for k in list.size():
-		if args.size() > 3 and args[3] not in String(list[k].get("name", "")):
+		if args.size() > 3 and args[3] and args[3] not in String(list[k].get("name", "")):
 			continue
 		var at := _v(list[k].at)
 		var size: float = list[k].get("size", 0.5)
