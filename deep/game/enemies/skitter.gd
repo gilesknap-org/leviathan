@@ -54,7 +54,7 @@ func _combat(delta: float) -> Vector3:
 	var pick := choose_attack(gap)
 	if pick and begin(pick):
 		return Vector3.ZERO
-	if _climb_wait <= 0.0 and _wall_goal == Vector3.INF:
+	if _climb_wait <= 0.0 and _wall_goal == Vector3.INF and not is_instance_valid(_door):
 		_climb_wait = randf_range(2.0, 4.0)
 		if randf() < _tune(&"climb") and gap > 3.0:
 			_wall_goal = _find_wall()
@@ -193,7 +193,7 @@ func _find_wall() -> Vector3:
 	for i in 8:
 		var dir := Vector3(cos(i * PI / 4), 0, sin(i * PI / 4))
 		var low := space.intersect_ray(PhysicsRayQueryParameters3D.create(eye_position(), eye_position() + dir * 6.0, Layers.WORLD))
-		if not low or absf(low.normal.y) > 0.2:
+		if not low or absf(low.normal.y) > 0.2 or low.collider.is_in_group(&"nav_ignore"):
 			continue
 		var up := eye_position() + Vector3.UP * 2.4
 		var high := space.intersect_ray(PhysicsRayQueryParameters3D.create(up, up + dir * 6.5, Layers.WORLD))
