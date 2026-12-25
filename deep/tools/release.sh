@@ -48,6 +48,9 @@ say "importing $version"
 
 python3 "$here/release/missing.py" "$GAME" || die "the files above are not in $commit"
 
+# Godot keeps the scenes it has converted for a pack, and takes them again although a script they use has changed.
+rm -rf "$tree/deep/game/.godot/exported"
+
 # ---- both builds ----
 build() { # preset, file, log
 	say "building for $1"
@@ -68,11 +71,25 @@ build Windows "$windows/Station Nine.exe" "$out/windows.log"
 # The two packs hold the same game, but Godot leaves most of the ready-made shaders out of the second one it makes.
 # Nothing in a pack belongs to one system, so Windows gets the first.
 cp "$linux/StationNine.pck" "$windows/Station Nine.pck"
+cmp "$linux/StationNine.pck" "$windows/Station Nine.pck" || die "the two packs differ"
 cp "$here"/release/linux/* "$linux/"
 cp "$here/../docs/PLAYER_GUIDE.md" "$linux/PLAYER GUIDE.txt"
 sed 's/$/\r/' "$here/release/windows/READ ME FIRST.txt" > "$windows/READ ME FIRST.txt"
 sed 's/$/\r/' "$here/../docs/PLAYER_GUIDE.md" > "$windows/PLAYER GUIDE.txt"
 echo "$version" | tee "$linux/version.txt" > "$windows/version.txt"
+
+# ---- does the pack hold what the scenes say? ----
+say "comparing the pack with the project"
+stored() { # name, run.sh's arguments
+	local name=$1; shift
+	XDG_DATA_HOME="$out/stored" "$here/run.sh" "$@" --audio-driver Dummy --script "$here/release/stored.gd" -- "$out/stored/$name" > "$out/stored/$name.log" 2>&1
+}
+mkdir -p "$out/stored"
+stored project headless & one=$!
+stored pack exported "${GODOT:-$HOME/.local/bin/godot}" --main-pack "$linux/StationNine.pck" & two=$!
+wait $one && wait $two || die "the values could not be read, see $out/stored"
+python3 "$here/release/stored.py" "$GAME" "$out/stored/project" "$out/stored/pack" || die "the pack lacks the values above"
+rm -rf "$out/stored"
 
 # ---- does it start? In a home of its own, so no save or setting is touched ----
 say "starting the Linux build"
