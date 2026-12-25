@@ -1,0 +1,27 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/scan.gdshader" id="1_yf8fx"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_chair/albedo.webp" id="2_opf3b"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_chair/arm.webp" id="3_r0u08"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_stone/nrh.webp" id="4_q5j5a"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="5_fio1a"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_chair/normal.webp" id="6_lq0o5"]
+
+[resource]
+resource_name = "scan_chair"
+render_priority = 0
+shader = ExtResource("1_yf8fx")
+shader_parameter/albedo_map = ExtResource("2_opf3b")
+shader_parameter/normal_map = ExtResource("6_lq0o5")
+shader_parameter/arm_map = ExtResource("3_r0u08")
+shader_parameter/grain_nrh = ExtResource("4_q5j5a")
+shader_parameter/noise = ExtResource("5_fio1a")
+shader_parameter/tint = null
+shader_parameter/brightness = null
+shader_parameter/colour = null
+shader_parameter/depth = null
+shader_parameter/grain = null
+shader_parameter/grain_scale = null
+shader_parameter/grime = 0.5
+shader_parameter/rain = null
+shader_parameter/shine = null

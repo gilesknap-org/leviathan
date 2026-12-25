@@ -8,22 +8,22 @@ const SHADERS := "res://world/shaders/"
 
 # station.gdshader: tint, texture set, then overrides
 const STATION := {
-	"paint_lower": ["4a6e6e", "paint", {}],
-	"paint_upper": ["b6ac90", "paint", {}],
-	"paint_cream": ["b6ac90", "paint", {}],
-	"paint_mint": ["9db8a4", "paint", {}],
-	"paint_green": ["35564a", "paint", {}],
-	"paint_mustard": ["b07a26", "paint", {}],
-	"paint_teal": ["4a6e6e", "paint", {}],
-	"paint_orange": ["c05a22", "paint", {chips = 0.4}],
-	"paint_red": ["8e2a20", "paint", {chips = 0.4}],
-	"paint_blue": ["2a4a63", "paint", {chips = 0.5, grime = 1.2}],
-	"paint_yellow": ["c98f1e", "paint", {chips = 0.45}],
-	"paint_grey": ["7f8683", "paint", {}],
-	"line_blue": ["2f74c0", "paint", {chips = 0.3, grime = 0.6}],
-	"line_yellow": ["e0a312", "paint", {chips = 0.3, grime = 0.6}],
-	"line_green": ["2f9a52", "paint", {chips = 0.3, grime = 0.6}],
-	"paint_stripe": ["c4902a", "paint", {chips = 0.5}],
+	"paint_lower": ["4a6e6e", "scan_enamel", {}],
+	"paint_upper": ["b6ac90", "scan_enamel", {}],
+	"paint_cream": ["b6ac90", "scan_enamel", {}],
+	"paint_mint": ["9db8a4", "scan_enamel", {}],
+	"paint_green": ["35564a", "scan_enamel", {}],
+	"paint_mustard": ["b07a26", "scan_enamel", {}],
+	"paint_teal": ["4a6e6e", "scan_enamel", {}],
+	"paint_orange": ["c05a22", "scan_enamel", {chips = 0.4}],
+	"paint_red": ["8e2a20", "scan_enamel", {chips = 0.4}],
+	"paint_blue": ["2a4a63", "scan_enamel", {chips = 0.5, grime = 1.2}],
+	"paint_yellow": ["c98f1e", "scan_enamel", {chips = 0.45}],
+	"paint_grey": ["7f8683", "scan_enamel", {}],
+	"line_blue": ["2f74c0", "scan_enamel", {chips = 0.3, grime = 0.6}],
+	"line_yellow": ["e0a312", "scan_enamel", {chips = 0.3, grime = 0.6}],
+	"line_green": ["2f9a52", "scan_enamel", {chips = 0.3, grime = 0.6}],
+	"paint_stripe": ["c4902a", "scan_enamel", {chips = 0.5}],
 	"steel": ["8d9290", "metal", {metallic = 0.9, roughness = 0.42, chips = 0.0, relief = 0.35}],
 	"steel_dark": ["596064", "metal", {metallic = 0.45, roughness = 0.5, chips = 0.12, relief = 0.4}],
 	"steel_galv": ["8a9698", "metal", {metallic = 0.75, roughness = 0.5, chips = 0.2, grime = 1.2}],
@@ -31,14 +31,14 @@ const STATION := {
 	"brass": ["a88443", "metal", {metallic = 0.9, roughness = 0.35, chips = 0.0}],
 	"rust": ["9a5c3c", "rust", {albedo_mix = 1.0, roughness = 0.9, wear = 0.3, relief = 1.0}],
 	"floor_plate": ["5d6365", "tread", {metallic = 0.75, roughness = 0.45, scale = 1.0, relief = 1.4, chips = 0.0, wear = 0.6}],
-	"concrete": ["8b8a86", "concrete", {albedo_mix = 1.0, scale = 0.28, roughness = 0.85, relief = 1.2, wear = 0.35, chips = 0.0, under = "a09d97", under_metal = 0.0}],
-	"lino_cream": ["b5aa8a", "concrete", {roughness = 0.34, relief = 0.15, wear = 0.3, chips = 0.0, under = "6b6453", under_metal = 0.0, rough_map = 0.35}],
-	"lino_dark": ["2e3a38", "concrete", {roughness = 0.32, relief = 0.15, wear = 0.3, chips = 0.0, under = "6b6453", under_metal = 0.0, rough_map = 0.35}],
-	"lino_green": ["4c6355", "concrete", {tile = 0.5, grout = "2b3630", roughness = 0.36, relief = 0.15, wear = 0.3, chips = 0.0, under = "6b6453", under_metal = 0.0, rough_map = 0.35}],
+	"concrete": ["b4b1ab", "scan_slab", {albedo_mix = 1.0, scale = 0.30, roughness = 0.85, relief = 1.2, wear = 0.35, chips = 0.0, under = "a09d97", under_metal = 0.0}],
+	"lino_cream": ["a99e80", "scan_lino", {scale = 0.8, roughness = 0.42, relief = 0.35, wear = 0.3, chips = 0.0, under = "6b6453", under_metal = 0.0, rough_map = 0.35}],
+	"lino_dark": ["2e3a38", "scan_lino", {scale = 0.8, roughness = 0.40, relief = 0.35, wear = 0.3, chips = 0.0, under = "6b6453", under_metal = 0.0, rough_map = 0.35}],
+	"lino_green": ["4a5f52", "scan_lino", {scale = 0.8, tile = 1.0 / 3.0, grout = "1c211c", roughness = 0.42, relief = 0.35, wear = 0.3, chips = 0.0, under = "6b6453", under_metal = 0.0, rough_map = 0.35}],
 	"tile_white": ["bfc4bb", "concrete", {roughness = 0.2, relief = 0.12, tile = 0.15, wear = 0.0, chips = 0.0, rough_map = 0.25}],
 	"tile_green": ["31594f", "concrete", {roughness = 0.2, relief = 0.12, tile = 0.15, wear = 0.0, chips = 0.0, rough_map = 0.25}],
-	"wood": ["a07850", "wood", {albedo_mix = 1.0, scale = 0.9, roughness = 0.65, wear = 0.4, chips = 0.0, under = "b39a78", under_metal = 0.0}],
-	"wood_dark": ["5c4430", "wood", {albedo_mix = 1.0, scale = 0.9, roughness = 0.6, wear = 0.5, chips = 0.0, under = "8d7252", under_metal = 0.0}],
+	"wood": ["9c7857", "scan_timber", {albedo_mix = 1.0, scale = 0.8, roughness = 0.65, wear = 0.15, chips = 0.0, under = "94775a", under_metal = 0.0}],
+	"wood_dark": ["5e4837", "scan_timber", {albedo_mix = 1.0, scale = 0.8, roughness = 0.6, wear = 0.2, chips = 0.0, under = "775c40", under_metal = 0.0}],
 	"wood_wet": ["6f6455", "wood", {albedo_mix = 1.0, scale = 0.7, roughness = 0.6, wear = 0.3, chips = 0.0, under = "7d7263", under_metal = 0.0, wetness = 0.55, relief = 1.0}],
 	"rubber": ["1c1d1e", "concrete", {roughness = 0.75, relief = 0.2, wear = 0.0, chips = 0.0}],
 	"cable_red": ["7a1e18", "concrete", {roughness = 0.5, relief = 0.1, wear = 0.0, chips = 0.0}],
@@ -66,7 +66,7 @@ const EMISSIVE := {
 	"lamp_green": ["30ff70", 4.0, ""],
 	"lamp_amber": ["ffa030", 3.5, ""],
 	"lamp_flood": ["fff0d0", 14.0, ""],
-	"window_lit": ["ffb860", 1.4, ""],
+	"window_lit": ["ffb060", 1.5, "", {room = 1.0}],
 	"screen": ["ffffff", 1.5, "signs/screen.webp"],
 	"screen_seismic": ["ffffff", 1.6, "signs/screen_seismic.webp"],
 	"screen_vending": ["ffffff", 1.2, "signs/screen_vending.webp"],
@@ -84,21 +84,31 @@ const LIVING := {
 const ROCK := {
 	"rock": {},
 	"rock_wet": {rain = 0.75, wet_bias = 0.15, wall_tint = "8d99a6", band_tint = "a39a8c"},
-	"rock_prop": {wall_scale = 0.5, ground_scale = 0.6, brightness = 1.9},
-	"old_stone": {wall_scale = 0.62, ground_scale = 0.62, brightness = 1.75, wall_tint = "a3998a", band_tint = "a88f74", ground_tint = "8d8272", contrast = 1.0, relief = 1.3, wet_bias = 0.2},
+	"rock_prop": {cliff_scale = 0.21, wall_scale = 0.5, brightness = 0.95, floor_layer = 0.0},
+	"old_stone": {cliff_scale = 0.21, wall_scale = 0.62, ground_scale = 0.62, brightness = 0.85, wall_tint = "a3998a", band_tint = "a88f74", ground_tint = "8d8272", contrast = 1.0, relief = 1.3, wet_bias = 0.2},
 	"rock_living": {flesh_bias = 0.0, vein_energy = 0.3, breathe = 0.12},
+}
+# scan.gdshader: scanned pieces with pictures of their own, in textures/<name>. Sources and licences: docs/ASSETS.md
+const SCAN := {
+	"scan_boulder_b": {grain = 1.0, colour = 0.6, brightness = 0.85, grime = 0.15},
+	"scan_boulder_e": {grain = 1.0, grain_scale = 0.8, colour = 0.45, brightness = 0.85, grime = 0.15}, "scan_boulder_d": {grain = 1.0, colour = 0.6, brightness = 0.85, grime = 0.15},
+	"scan_coastal_cliff_02": {grain = 1.0, grain_scale = 0.9, colour = 0.55, brightness = 1.2, grime = 0.2}, "scan_namaqualand_cliff_01": {grain = 1.0, grain_scale = 0.9, colour = 0.3, brightness = 1.15, grime = 0.2},
+	"scan_namaqualand_cliff_02": {grain = 1.0, grain_scale = 0.9, colour = 0.3, brightness = 1.15, grime = 0.2},
+	"scan_boots": {grime = 0.3, brightness = 1.2}, "scan_chair": {grime = 0.5}, "scan_desk": {grime = 0.5},
+	"scan_pier_planks": {rain = 0.75, grime = 0.3, tint = "e8e2d8"}, "scan_pier_poles": {rain = 0.5, grime = 0.4},
 }
 # kit.gdshader: the artist's pieces, by the material names in docs/KIT.md. folder under textures, then overrides.
 const KIT := {
-	"mat_concrete": {}, "mat_steel_painted_teal": {}, "mat_steel_painted_cream": {}, "mat_steel_painted_red": {}, "mat_steel_painted_grey": {},
-	"mat_steel_bare": {wear = 0.4}, "mat_steel_tread": {wear = 0.8}, "mat_grating": {wear = 0.6}, "mat_rust": {wear = 0.3}, "mat_hazard": {}, "mat_brass": {wear = 0.0},
+	"mat_concrete": {adrift = true}, "mat_steel_painted_teal": {painted = true, paint = "4a6e6e"}, "mat_steel_painted_cream": {painted = true, paint = "b6ac90"},
+	"mat_steel_painted_red": {painted = true, paint = "88251c"}, "mat_steel_painted_grey": {painted = true, paint = "596160"},
+	"mat_steel_bare": {wear = 0.4, adrift = true}, "mat_steel_tread": {wear = 0.8}, "mat_grating": {wear = 0.6}, "mat_rust": {wear = 0.3, adrift = true}, "mat_hazard": {}, "mat_brass": {wear = 0.0},
 	"mat_rubber": {wear = 0.0}, "mat_timber": {wear = 0.0}, "mat_fabric": {wear = 0.0, streaks = 0.0}, "mat_sign": {wear = 0.5}, "mat_bone": {wear = 0.0, streaks = 0.0},
 	"mat_tile": {wear = 0.0, streaks = 0.0}, "mat_growth": {wear = 0.0, streaks = 0.0, wetness = 0.4}, "mat_rock": {wear = 0.0, streaks = 0.0},
 	"mat_home": {wear = 0.0, streaks = 0.0}, "mat_papers": {wear = 0.0, streaks = 0.0}, "mat_crystal": {wear = 0.0, streaks = 0.0},
-	"mat_lower-green": {map = "mat_steel_painted_teal", repaint = true, mean = "4a6e6e", paint = "35564a"},
-	"mat_lower-mustard": {map = "mat_steel_painted_teal", repaint = true, mean = "4a6e6e", paint = "a06e22"},
-	"mat_lower-orange": {map = "mat_steel_painted_teal", repaint = true, mean = "4a6e6e", paint = "a84e20"},
-	"mat_upper-mint": {map = "mat_steel_painted_cream", repaint = true, mean = "b6ac90", paint = "93ab98"},
+	"mat_lower-green": {map = "mat_steel_painted_teal", painted = true, paint = "35564a"},
+	"mat_lower-mustard": {map = "mat_steel_painted_teal", painted = true, paint = "a06e22"},
+	"mat_lower-orange": {map = "mat_steel_painted_teal", painted = true, paint = "a84e20"},
+	"mat_upper-mint": {map = "mat_steel_painted_teal", painted = true, paint = "93ab98"},
 }
 # The artist's living surfaces, by the same names: shader, then overrides
 const TISSUE := {
@@ -125,7 +135,7 @@ static func find(id: String) -> Material:
 	return _cache[id]
 
 static func names() -> Array:
-	return STATION.keys() + EMISSIVE.keys() + LIVING.keys() + ROCK.keys() + WATER.keys() + KIT.keys() + TISSUE.keys() + ["fungus_cap", "amber", "mat_amber", "glass", "glass_green", "grate", "mesh_wire"]
+	return STATION.keys() + EMISSIVE.keys() + LIVING.keys() + ROCK.keys() + SCAN.keys() + WATER.keys() + KIT.keys() + TISSUE.keys() + ["fungus_cap", "amber", "mat_amber", "glass", "glass_green", "grate", "mesh_wire"]
 
 static func _value(v: Variant) -> Variant:
 	return Color(v) if v is String else v
@@ -135,16 +145,29 @@ static func _tex(path: String) -> Texture2D:
 
 static func _shader(file: String, params: Dictionary) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
-	m.shader = load(SHADERS + file)
+	m.shader = load(file if file.begins_with("res://") else SHADERS + file)
 	for key: String in params:
 		m.set_shader_parameter(key, _value(params[key]))
 	return m
+
+## The scanned rock with a level's own colours: over sets any uniform of the shader. shader: a level's own, if it includes stone.gdshaderinc.
+static func rock(over := {}, shader := "rock.gdshader") -> ShaderMaterial:
+	return _shader(shader, {noise = _tex("noise/noise.webp"), cliff_albedo = _tex("scan_cliff/albedo.webp"), cliff_nrh = _tex("scan_cliff/nrh.webp"),
+		wall_albedo = _tex("scan_rock/albedo.webp"), wall_nrh = _tex("scan_rock/nrh.webp"), grain_nrh = _tex("scan_stone/nrh.webp"),
+		fines_albedo = _tex("scan_sand/albedo.webp"), fines_nrh = _tex("scan_sand/nrh.webp"),
+		pebble_albedo = _tex("scan_pebbles/albedo.webp"), pebble_nrh = _tex("scan_pebbles/nrh.webp"),
+		ground_albedo = _tex("rock_ground/albedo.webp"), ground_nrh = _tex("rock_ground/nrh.webp"), flesh_albedo = _tex("flesh/albedo.webp"), flesh_nrh = _tex("flesh/nrh.webp")}.merged(over, true))
+
+## A scanned piece in a level's own colours. Save it in the level's materials as scan_<something>, so that it gets tangents.
+static func scan(id: String, over := {}) -> ShaderMaterial:
+	return _shader("scan.gdshader", {noise = _tex("noise/noise.webp"), grain_nrh = _tex("scan_stone/nrh.webp"),
+		albedo_map = _tex(id + "/albedo.webp"), normal_map = _tex(id + "/normal.webp"), arm_map = _tex(id + "/arm.webp")}.merged(SCAN[id]).merged(over, true))
 
 ## Builds one material from the tables above, or null.
 static func make(id: String) -> Material:
 	if STATION.has(id):
 		var row: Array = STATION[id]
-		var m := _shader("station.gdshader", {tint = row[0], noise = _tex("noise/noise.webp"), nrh_map = _tex(row[1] + "/nrh.webp")}.merged(row[2]))
+		var m := _shader("station.gdshader", {tint = row[0], noise = _tex("noise/noise.webp"), wear_map = _tex("scan_wear/wear.webp"), nrh_map = _tex(row[1] + "/nrh.webp")}.merged(row[2]))
 		m.set_shader_parameter("albedo_map", _tex(row[1] + "/albedo.webp"))
 		return m
 	if EMISSIVE.has(id):
@@ -152,17 +175,21 @@ static func make(id: String) -> Material:
 		var m := _shader("emissive.gdshader", {tint = row[0], energy = row[1]})
 		if row[2]:
 			m.set_shader_parameter("picture", _tex(row[2]))
+		if row.size() > 3:
+			for key: String in row[3]:
+				m.set_shader_parameter(key, row[3][key])
 		return m
 	if LIVING.has(id):
 		return _shader("flesh.gdshader", {tint = LIVING[id][0], noise = _tex("noise/noise.webp"), albedo_map = _tex("flesh/albedo.webp"), nrh_map = _tex("flesh/nrh.webp")}.merged(LIVING[id][1]))
 	if ROCK.has(id):
-		return _shader("rock.gdshader", {noise = _tex("noise/noise.webp"), wall_albedo = _tex("rock_strata/albedo.webp"), wall_nrh = _tex("rock_strata/nrh.webp"),
-			ground_albedo = _tex("rock_ground/albedo.webp"), ground_nrh = _tex("rock_ground/nrh.webp"), flesh_albedo = _tex("flesh/albedo.webp"), flesh_nrh = _tex("flesh/nrh.webp")}.merged(ROCK[id]))
+		return rock(ROCK[id])
+	if SCAN.has(id):
+		return scan(id)
 	if KIT.has(id):
 		var row: Dictionary = KIT[id].duplicate()
 		var folder: String = row.get("map", id)
 		row.erase("map")
-		return _shader("kit.gdshader", {noise = _tex("noise/noise.webp"), albedo_map = _tex(folder + "/albedo.jpg"), normal_map = _tex(folder + "/normal.jpg"), orm_map = _tex(folder + "/orm.jpg")}.merged(row))
+		return _shader("kit.gdshader", {noise = _tex("noise/noise.webp"), wear_map = _tex("scan_wear/wear.webp"), enamel_nrh = _tex("scan_enamel/nrh.webp"), albedo_map = _tex(folder + "/albedo.jpg"), normal_map = _tex(folder + "/normal.jpg"), orm_map = _tex(folder + "/orm.jpg")}.merged(row))
 	if TISSUE.has(id):
 		var row: Array = TISSUE[id]
 		var maps := {albedo_map = _tex(id + "/albedo.jpg"), normal_map = _tex(id + "/normal.jpg"), orm_map = _tex(id + "/orm.jpg")}

@@ -20,6 +20,8 @@ signal beat(strength: float)
 @export var tide_height := 0.0
 @export var dust := 0.5
 @export var ceiling_dust := true
+## 1: rain gets to what is made to be wet, and puddles hold a little of the sky. 0: neither, as in a cave. Below 0: whichever the environment has.
+@export var open_sky := -1.0
 ## [{preset, lo, hi, fade}] boxes, later ones win.
 @export var places: Array[Dictionary] = []
 
@@ -69,11 +71,29 @@ func _ready() -> void:
 		if environment:
 			settings.apply_environment(environment.environment)
 	add_to_group(&"world_quality")
+	_find_shore()
+	var above := environment and environment.environment.background_mode == Environment.BG_SKY
+	RenderingServer.global_shader_parameter_set(&"open_sky", open_sky if open_sky >= 0.0 else float(above))
 	# Water and anything afloat in group "tidal" rides the tide
 	for node: Node3D in get_tree().get_nodes_in_group(&"tidal"):
 		_tidal[node] = node.position.y
 	_make_dust()
 	_make_mist()
+
+## Tells the shaders where the sea is, for the tide's line on rock and timber.
+func _find_shore() -> void:
+	var box := Vector4(0, 0, -1000, -1000)
+	var height := -1000.0
+	for node: Node in get_tree().get_nodes_in_group(&"water"):
+		if node is MeshInstance3D and node.get_meta(&"kind", &"") == &"sea":
+			var sea: AABB = node.global_transform * (node as MeshInstance3D).get_aabb()
+			# The rest is laid round the smallest, out where nobody goes
+			if height > -1000.0 and sea.size.x > box.z - box.x:
+				continue
+			box = Vector4(sea.position.x, sea.position.z, sea.end.x, sea.end.z)
+			height = node.global_position.y
+	RenderingServer.global_shader_parameter_set(&"shore_box", box)
+	RenderingServer.global_shader_parameter_set(&"shore_height", height)
 
 func quality_changed() -> void:
 	if _motes:
@@ -157,6 +177,11 @@ func _make_mist() -> void:
 	_mist.set_shader_parameter(&"noise", load("res://world/textures/noise/noise.webp"))
 	v.material = _mist
 	add_child(v)
+
+## Rain washes the dust out of the air.
+func dusty(on: bool) -> void:
+	if _motes:
+		_motes.visible = on
 
 func _make_dust() -> void:
 	if DisplayServer.get_name() == "headless":

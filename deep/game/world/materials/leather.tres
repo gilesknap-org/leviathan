@@ -1,17 +1,19 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_ibu22"]
-[ext_resource type="Texture2D" path="res://world/textures/concrete/albedo.webp" id="2_6yv63"]
-[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_fekyp"]
-[ext_resource type="Texture2D" path="res://world/textures/concrete/nrh.webp" id="4_2fljs"]
+[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_6yv63"]
+[ext_resource type="Texture2D" path="res://world/textures/concrete/albedo.webp" id="2_fekyp"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_2fljs"]
+[ext_resource type="Texture2D" path="res://world/textures/concrete/nrh.webp" id="4_cyqaw"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_wear/wear.webp" id="5_rikcg"]
 
 [resource]
 resource_name = "leather"
 render_priority = 0
-shader = ExtResource("1_ibu22")
-shader_parameter/albedo_map = ExtResource("2_6yv63")
-shader_parameter/nrh_map = ExtResource("4_2fljs")
-shader_parameter/noise = ExtResource("3_fekyp")
+shader = ExtResource("1_6yv63")
+shader_parameter/wear_map = ExtResource("5_rikcg")
+shader_parameter/albedo_map = ExtResource("2_fekyp")
+shader_parameter/nrh_map = ExtResource("4_cyqaw")
+shader_parameter/noise = ExtResource("3_2fljs")
 shader_parameter/tint = Color(0.2901961, 0.2, 0.13333334, 1)
 shader_parameter/albedo_mix = null
 shader_parameter/scale = null
