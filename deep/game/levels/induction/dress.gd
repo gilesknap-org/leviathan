@@ -167,7 +167,7 @@ static func piece(parent: Node3D, id: String, at: Vector3, turn := 0.0, size := 
 ## The same, and nobody walks through it.
 static func solid(parent: Node3D, id: String, at: Vector3, turn := 0.0) -> MeshInstance3D:
 	var m := piece(parent, id, at, turn)
-	var box := m.mesh.get_aabb()
+	var box := Shell.outline(m.mesh)
 	var body := StaticBody3D.new()
 	body.collision_layer = Layers.WORLD
 	body.collision_mask = 0
