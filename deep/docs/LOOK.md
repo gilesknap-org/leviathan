@@ -54,7 +54,7 @@ and build:
 | Sea cliffs, quarry faces, 20 to 40 m | `coastal_cliff_02` 25 to 45 thousand triangles; open ground: `S.drape(ground, ...)`, see `l1_station/scans.py` |
 | Big cave walls, 10 to 30 m | `namaqualand_cliff_02` (blocky), `namaqualand_cliff_01` (layered), 15 to 25 thousand; `cling` |
 | Narrow tunnels, rounded pillars, roofs | the rock shader alone. Patches under 10 m look stuck on |
-| Fallen rock at a cliff's foot | `S.lie(ground, "namaqualand_boulder_04", "scan_boulder_e", 500, spots, seed)`; pieces `boulder`, `rock_a`, `rock_b`, `rock_c`, `rubble` |
+| Fallen rock at a cliff's foot | `S.lie(ground, "namaqualand_boulder_04", "scan_boulder_e", 500, spots, seed)`; pieces `boulder`, `rock_a`, `rock_b`, `rock_c`, `rubble_rock` (`rubble` is broken concrete with its bars) |
 | Stones along a tide line or a wall | `S.lie(ground, "namaqualand_boulder_06", "scan_boulder_d", 90, spots, seed)`, `solid=False` |
 | Ledges people stand on | as before: `L.ledge`, `L.hall`. A scan is never a floor |
 | Wet stains, soot, puddles, dirt at a wall's foot, worn floor | `L.decal(kind, ...)`: `stain`, `scorch`, `puddle`, `edge_dirt`, `worn` |
