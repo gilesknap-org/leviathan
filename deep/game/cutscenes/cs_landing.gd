@@ -28,6 +28,7 @@ var _mouse := Vector2.ZERO
 var _far := 600.0
 var _near := 0.05
 var _landed := false
+var _moons: Array[Light3D] = []
 
 func _direct() -> void:
 	bars = 0.0
@@ -48,6 +49,11 @@ func _direct() -> void:
 	_storm.environment.ambient_light_energy = 0.5
 	_wreck.build(self, _helm, _beats)
 	_ashore.build(self, marlow())
+	# The level's moon would shine on the set as well, which makes its own light.
+	for moon: Light3D in Game.level.find_children("*", "DirectionalLight3D", true, false):
+		if moon.visible and not is_ancestor_of(moon):
+			_moons.append(moon)
+			moon.hide()
 	_far = _camera.far
 	_near = _camera.near
 	_camera.far = 1500.0
@@ -148,6 +154,9 @@ func _leave_sea() -> void:
 	_give_back()
 
 func _give_back() -> void:
+	for moon in _moons:
+		moon.show()
+	_moons.clear()
 	_camera.far = _far
 	_camera.near = _near
 	_camera.environment = null
