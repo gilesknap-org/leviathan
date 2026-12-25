@@ -100,7 +100,7 @@ func _tick_idle(delta: float) -> Vector3:
 		return own
 	var gap := flat_distance(level.player.global_position)
 	if gap > 6.0 and gap < 60.0:
-		return walk_to(reachable(level.player.global_position + (global_position - level.player.global_position).normalized() * 4.0),
+		return walk_to(near(level.player.global_position + (global_position - level.player.global_position).normalized() * 4.0),
 			run_speed if gap > 11.0 else lerpf(walk_speed, run_speed, 0.55), delta)
 	return own
 
