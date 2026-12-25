@@ -1,6 +1,6 @@
 # Status
 
-Branch `revamp` on the `gilesknap-org` fork. The director keeps this file current. Last update 2026-12-25 04:35.
+Branch `revamp` on the `gilesknap-org` fork. The director keeps this file current. Last update 2026-12-25 06:45.
 
 ## If work stopped, resume here
 1. Work happens on `staging` first (the director's worktree, `.claude/worktrees/director`). Merge what is newer on `revamp` and the branches below into it, `deep/tools/run.sh import`, commit the generated `.import` files, push.
@@ -8,11 +8,9 @@ Branch `revamp` on the `gilesknap-org` fork. The director keeps this file curren
 3. When that passes, `git merge --ff-only` it into `revamp` in the main checkout, import there, push.
 4. The Christmas build: `deep/tools/release.sh <ref>`, from a commit that passed. The release builder's branch is `release/builds`.
 
-`eebc689a` and `1d146b7b` are finished builds kept in `deep/build/`. In both, a controller cannot press accept or back in the menus.
+**`19b601d8` is the sixth Christmas build, and the one installed.** The whole solo game and the two-player course. Every level was walked from start to exit with real key presses only, and what blocked it was mended. The scripts are in each level's `test/` folder; a level that changes should be walked again before a build.
 
-`ba3efd3b` is the second Christmas build: solo only, kept as the fallback. Level 4 can leave a player with nothing to shoot in it.
-
-**`0e4361d1` is the third Christmas build, and the one installed.** The whole solo game and the two-player course. It passed all 42 suites and the campaign on NUC1. The finished programs passed the campaign on both packs, a pretend controller through the menus, and two copies joining, leaving and joining again.
+`4bc3ef78` is the fifth build, kept as the fallback. It can be finished, but like every build before it, its fights have none of their waves: `@export var x: PackedStringArray = []` loses its stored value in an export. Write `= PackedStringArray()`. `release.sh` now compares every scene and resource with the source and fails on a difference.
 
 ## Done
 - World, kit, script, voices, sound and music; core play, weapons, enemies, bosses; all creatures; eight levels and the Kettle, joined in story order from the jetty to the credits.
@@ -21,8 +19,10 @@ Branch `revamp` on the `gilesknap-org` fork. The director keeps this file curren
 - Every cutscene is staged.
 - Astra has reviewed the script and all written text sent so far (docs/copy). Any line changed later goes back to Astra.
 
-## In progress
-- Level 5 (NUC2): a mortal walk that restarts from its saves, and enemies that get stuck on the heart's side and keep the fight music on. For a later build.
+## Known and left
+- Quitting between pulling the bore and the heart's answer plays that scene again.
+- Hunters may have no way down from two high places in the Workings. The fight brings them in again by an entrance after 25 seconds.
+- Mortal walks have been done for Station Nine, Halden Heights, Topside, the Garden, the Fever and one way through the Cisterns, not for the Workings or the whole Engine. Nightmare is untried.
 
 ## Never yet tried
 Windows, a real controller, rumble, two people on two PCs, the course's puzzles in the finished program. Most of the sound has not been heard by a person.
