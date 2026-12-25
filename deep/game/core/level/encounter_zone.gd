@@ -8,7 +8,7 @@ signal completed
 
 enum Trigger { ON_ENTER, ON_FLAG, MANUAL }
 
-@export var waves: PackedStringArray = []
+@export var waves: PackedStringArray = PackedStringArray()
 @export var trigger := Trigger.ON_ENTER
 @export var start_flag := &""
 ## The next wave comes when this many are left alive...
@@ -29,7 +29,7 @@ enum Trigger { ON_ENTER, ON_FLAG, MANUAL }
 @export var direct_on_complete := &""
 @export var objective_on_complete := ""
 ## Extra waves only on Nightmare.
-@export var nightmare_waves: PackedStringArray = []
+@export var nightmare_waves: PackedStringArray = PackedStringArray()
 
 var running := false
 var done := false

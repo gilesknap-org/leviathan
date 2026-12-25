@@ -4,7 +4,7 @@ class_name EngineSetPiece extends Node3D
 ## Name of the .glb, without ending.
 @export var model := ""
 ## Meshes under Geo that it replaces.
-@export var stands_in: PackedStringArray = []
+@export var stands_in: PackedStringArray = PackedStringArray()
 
 var real: Node3D
 

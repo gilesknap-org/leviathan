@@ -52,7 +52,7 @@ enum Kind { MELEE, GUN, BEAM, FLARE, GRAPPLE }
 @export var casing := &""
 @export var casing_on_shot := true
 ## When rounds go in, as fractions of reload_time. Cancel after any of them and keep those rounds.
-@export var reload_stages: PackedFloat32Array = [0.62]
+@export var reload_stages: PackedFloat32Array = PackedFloat32Array([0.62])
 
 @export_group("Heat")
 @export var heat_rate := 0.34
