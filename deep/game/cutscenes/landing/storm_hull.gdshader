@@ -9,6 +9,7 @@ uniform sampler2D orm_map : filter_linear_mipmap_anisotropic;
 uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
 uniform sampler2D foam_map : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float slosh = 0.0;                  // how much sea is running off her just now, 0 to 1
+uniform float graze = 0.0;                  // 1: as the lens comes down over her transom, her own lamps lie along its wet edge
 uniform float seen = 0.0;                   // 1: from another boat, which sees her plates and her paint
 varying vec3 boat;
 varying vec3 out_of;
@@ -72,6 +73,23 @@ void fragment() {
 	paint = mix(paint, vec3(0.16, 0.060, 0.022), weep * 0.55) * mix(1.0, (0.90 + 0.2 * sheet) * (1.0 - 0.28 * seams), outer);
 	col += outer * (sky_glow(r) * f * 0.55 + above * (film * 0.10 + 0.05 * pow(1.0 - clamp(dot(wn, wv), 0.0, 1.0), 3.0)));
 	paint *= mix(1.0, 3.3, outer);
+	// The two deck lamps in the water on top of her transom, for who comes over it from astern
+	float sill = graze * smoothstep(6.80, 6.92, boat.z) * smoothstep(1.70, 1.79, boat.y);
+	vec3 to_eye = normalize((to_boat * vec4(CAMERA_POSITION_WORLD, 1.0)).xyz - boat);
+	vec3 wet = normalize(out_of + vec3(lean.x * 0.05, 0.0, lean.y * 0.05));
+	float glint = 0.0;
+	for (int i = 0; i < 2; i++) {
+		vec3 lamp = normalize(vec3(i == 0 ? -0.95 : 1.15, 3.6, 0.1) - boat);
+		glint += pow(max(dot(wet, normalize(lamp + to_eye)), 0.0), 16.0);
+	}
+	float beads = smoothstep(0.40, 0.62, texture(noise, vec2(boat.x * 0.55 + clock * 0.03, boat.z * 1.3)).x);
+	col += vec3(1.0, 0.72, 0.40) * glint * sill * (0.25 + 1.2 * beads) * 1.2;
+	// and the stern lamp down the wet plates below it
+	vec3 off = vec3(1.85, 2.9, 7.35) - boat;
+	float near_it = graze * smoothstep(0.5, 0.9, out_of.z) * smoothstep(6.95, 7.05, boat.z) / (0.35 + dot(off, off));
+	float reach = smoothstep(1.7, 0.1, 1.84 - boat.y + 1.1 * texture(noise, vec2(boat.x * 0.83, 0.37)).y);
+	float trickle = smoothstep(0.50, 0.78, texture(noise, vec2(boat.x * 4.3 + 0.06 * boat.y, boat.y * 0.31 + clock * 0.27)).x * 0.65 + texture(noise, vec2(boat.x * 1.3, boat.y * 0.9 + clock * 0.4)).y * 0.35);
+	col += vec3(1.0, 0.80, 0.52) * near_it * (0.008 + 0.06 * trickle * reach + 0.015 * seams);
 	ALBEDO = mix(paint * vec3(0.135, 0.155, 0.165) * mix(1.0, 0.80 + 0.35 * plate, inside) * (1.0 - 0.45 * weld), vec3(0.20, 0.23, 0.24), white);
 	ROUGHNESS = mix(mix(0.45, mix(0.34, 0.20, inside), film), 0.7, white);
 	METALLIC = orm.b * 0.5; SPECULAR = 0.5; AO = orm.r;

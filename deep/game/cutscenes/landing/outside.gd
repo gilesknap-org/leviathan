@@ -53,6 +53,7 @@ var _take := LandingTake.new()
 var _door: Node3D
 var _ajar := 0.0
 var _shot := &""
+var _stern: OmniLight3D
 
 func build(helm: LandingHelm, sea: LandingSea) -> void:
 	_helm = helm
@@ -104,6 +105,8 @@ func _make_lamps() -> void:
 		light.light_volumetric_fog_energy = 0.0
 		at.add_child(light)
 		_lamps.append(light)
+		if spec[0] == "lamp_stern":
+			_stern = light
 	# What the cabin lamp throws out through the panes, on rail, deck and spray
 	var spill := OmniLight3D.new()
 	spill.light_color = Color("ffb066")
@@ -253,6 +256,7 @@ func at(time: float, t: float, course: Transform3D) -> void:
 	for l: Array in _helm._lamps:
 		(l[0] as Light3D).light_energy *= lerpf(CABIN, 1.0, smoothstep(HEAD - 3.0, HEAD - 0.8, since)) if shot == &"a" else CABIN
 	near = FAR_OFF
+	_graze(smoothstep(17.0, 17.8, since) * (1.0 - smoothstep(20.0, 20.6, since)) if shot == &"a" else 0.0)
 	if shot == &"a":
 		_long_take(since, t, course)
 		return
@@ -274,6 +278,12 @@ func at(time: float, t: float, course: Transform3D) -> void:
 			there.y = _long(course.origin.x, course.origin.z, t, 0.9) + look.y
 	eye = Transform3D(Basis.IDENTITY, here).looking_at(there)
 	_sway(time, 1.0)
+
+## Her stern is a black slab to who comes down on it: for that moment the lamps she has lie along its wet edge and on the roller there.
+func _graze(much: float) -> void:
+	_stern.position.z = 0.42 * much
+	if _hull:
+		_hull.set_shader_parameter(&"graze", much)
 
 ## Somebody holds it, or the wind does.
 func _sway(time: float, much: float) -> void:
