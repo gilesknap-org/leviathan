@@ -6,6 +6,7 @@ import numpy as np
 import holds
 import parts as P
 import settle
+import yardfloor
 from grid import LOWER, UPPER, node
 from solids import Mesh
 
@@ -70,8 +71,8 @@ def yard(L):
     for u, v in zip(pts, pts[1:]):
         P.both(c, "steel", [u, v, v + (0, 1.0, 0), u + (0, 1.0, 0)], u * (1, 0, 1))
     solid(L, (m, c), "BoreStairRail")
-    L.mesh(P.track(holds.grounded(L, [(33, 0, 15.4), (26, 0, 17), (18, 0, 24), (6, 0, 27.5), (-8, 0, 27), (-20, 0, 24), (-25, 0, 19)])), solid=False, name="TrackYard")
-    L.mesh(P.track(holds.grounded(L, [(6, 0, 27.5), (13, 0, 31), (16, 0, 38), (17, -1.2, 45), (18.8, -5, 54), (20, -8.6, 63)])), solid=False, name="TrackIncline")
+    L.mesh(P.track(holds.grounded(L, yardfloor.YARD)), solid=False, name="TrackYard")
+    L.mesh(P.track(holds.grounded(L, yardfloor.INCLINE)), solid=False, name="TrackIncline")
     L.mesh(P.track(holds.grounded(L, [(33, 0, 15.4), (38, -0.2, 14), (45, -1, 9), (52, -2, 5), (57, -2, 2)])), solid=False, name="TrackEast")
     L.room("Shift Office", -12, 40, 0, 48, wall={"wall_panel@mustard": 3, "wall_cable@mustard": 1}, floor="floor_lino", ceil={"ceil_light": 1, "ceil_panel@mustard": 1})
     L.door(-6, 40, "x", leaf="door_leaf", name="OfficeDoor"); L.door(-2, 40, "x", kind="window")

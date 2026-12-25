@@ -143,6 +143,11 @@ func _multi(list: Array, mesh_name: String, far: float, label: String) -> MultiM
 	node.name = label
 	node.multimesh = mm
 	node.position = middle
+	# A level may put its own material on the stones of the kit: L.settings["kit"] = {"scan_boulder_e": "<material>"}
+	var skin := mm.mesh.surface_get_material(0)
+	var own: String = data.settings.get("kit", {}).get(skin.resource_path.get_file().get_basename(), "") if skin else ""
+	if own and mm.mesh.get_surface_count() == 1:
+		node.material_override = load("res://world/materials/%s.tres" % own)
 	if far > 0.0:
 		node.visibility_range_end = far
 		node.visibility_range_end_margin = 4.0
