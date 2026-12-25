@@ -80,7 +80,8 @@ func pose(side: int, shoulder: Vector3, wrist: Transform3D, curl := 1.0, pole :=
 	var elbow := from + way.normalized() * along + bend * sqrt(maxf(upper * upper - along * along, 0.0))
 	var hand := wrist.basis.orthonormalized()
 	# The forearm turns with the hand, the upper arm only a little of the way.
-	_bone("upper_arm" + end, Transform3D(_towards(elbow - from, hand.x), from))
+	# The upper sleeve goes all the way to a stretched elbow; the forearm keeps its length, and with it the watch its place.
+	_bone("upper_arm" + end, Transform3D(_towards(elbow - from, hand.x).scaled_local(Vector3(1, stretch, 1)), from))
 	_bone("forearm" + end, Transform3D(_towards(wrist.origin - elbow, hand.x), elbow))
 	_bone("hand" + end, Transform3D(hand, wrist.origin))
 	var sleeve := _towards(wrist.origin - elbow, hand.x)
