@@ -14,7 +14,7 @@ void vertex() {
 	float s = pow(VERTEX.y, 1.8) * long;               // metres out
 	vec3 dir = beam_dir * way; vec3 p = beam_from + dir * s, to = CAMERA_POSITION_WORLD - p; float d = length(to);
 	vec3 side = cross(dir, to / d); float edge_on = length(side); side /= max(edge_on, 1e-4);
-	float w = 1.1 + s * 0.030;
+	float w = 1.0 + s * 0.021;
 	p += side * VERTEX.x * w * 1.6;
 	at = p; k = vec2(VERTEX.x, s);
 	// How much lit rain lies along the line of sight: more when it is seen from one end
@@ -27,6 +27,6 @@ void fragment() {
 	float across = exp(-k.x * k.x * 3.4) * smoothstep(1.0, 0.72, abs(k.x));
 	float rain = texture(noise, vec2(at.x * 0.03 + at.z * 0.03 + at.y * 0.012, at.y * 0.010 + clock * 0.55)).x * texture(noise, vec2((at.x - at.z) * 0.011, at.y * 0.02 + clock * 0.30)).y;
 	float body = 0.55 + 1.6 * rain;
-	ALBEDO = LANTERN * across * fade * body * 0.34 * smoothstep(long, long * 0.55, k.y) * beam_on;
+	ALBEDO = LANTERN * across * fade * body * 0.25 * smoothstep(long, long * 0.55, k.y) * beam_on;
 	ALPHA = 1.0;
 }
