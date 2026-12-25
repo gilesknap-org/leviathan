@@ -48,7 +48,7 @@ func load_scene(path: String) -> PackedScene:
 	_loading = path.get_file().get_basename()
 	var drawn := ConfigFile.new()
 	drawn.load(DRAWN)
-	_word.text = "Loading" if drawn.has_section_key("levels", _loading) else "Loading. The first time takes up to a minute."
+	_word.text = "Loading" if drawn.has_section_key("levels", _loading) else "Loading. This can take a minute the first time."
 	_word.show()
 	# One loading thread, not several: with several, two of them could load the same rock at once, and Godot crashed.
 	# Without a screen there is nothing to keep moving, so it loads in one go.

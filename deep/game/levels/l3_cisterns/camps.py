@@ -105,8 +105,8 @@ def boat_camp(L):
 
 
 def puzzle_rooms(L):
-    L.puzzle("cards", 23, 33.4, 18.0, 0)
-    L.puzzle("locks", 1.8, 17.9, -54.6, 0, lamp=False); L.light("caged", 1.8, 20.7, -53.3, color="ffc04a", energy=2.4, reach=6.5)
+    L.puzzle("cards", 23, 33.4, 18.0, 0); put(L, props.gangway(), 23, 33.4, 18.0, solid=True, name="GangwayCards")
+    L.puzzle("locks", 1.8, 17.9, -54.6, 0, lamp=False); put(L, props.gangway(), 1.8, 17.9, -54.6, solid=True, name="GangwayLocks"); L.light("caged", 1.8, 20.7, -53.3, color="ffc04a", energy=2.4, reach=6.5)
     glow(L, 1.8, 19.0, -51.6, 5, 1.3, "35d8d0")
     vx, vz, vyaw = VEIL; L.node("CisternVeil", (vx, 33.4, vz), vyaw, name="Veil"); L.node("CisternFlag", (17.5, 35.2, 26), name="InLab", size=[5, 4, 6], flag="l3_in_lab")
 

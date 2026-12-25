@@ -29,6 +29,7 @@ const PARTS := {
 	lockroom = [["at", Vector3(1.8, 18.2, -50.6), 0], ["go", Vector3(1.8, 17.9, -53.6), 5], ["pos"], ["go", Vector3(1.8, 17.9, -56.6), 5], ["pos"], ["go", Vector3(1.8, 17.9, -62.6), 6], ["go", Vector3(-3.6, 17.9, -62.7), 6], ["pos"], ["go", Vector3(1.8, 17.9, -62.4), 6], ["solve", "locks", 200.0],
 		["go", Vector3(1.8, 17.9, -56.0), 6], ["go", Vector3(1.8, 17.9, -50.8), 6], ["pos"], ["story"]],
 	saves = [["tide", "high"], ["saves"]],
+	sills = [["sills"]],
 	copies = [["at", Vector3(25.0, 33.5, 25.3), 0], ["wait", 1.0], ["use", "CopyHere"], ["wait", 6.0], ["use", "CopyHello"], ["nav", Vector3(24.8, 33.4, 25.0), 2]],
 	eyescene = [["flag", "l3_wall_open"], ["at", Vector3(4, 23.6, 90), 180], ["wait", 1.0], ["reveal"], ["scene", 90.0], ["wait", 2.0], ["look", "Eye"], ["film", 19.0], ["wait", 2.0], ["finished"]],
 	eye = [["flag", "l3_wall_open"], ["at", Vector3(9, 23.6, 80), 180], ["nav", Vector3(4, 23.2, 91), 10], ["stand", 110.0], ["scene", 90.0], ["wait", 9.0], ["finished"]],
@@ -121,6 +122,30 @@ func _step(step: Array) -> bool:
 			print("WALK   %s solved %s in %.0f s, objective '%s'" % [step[1], puzzle.is_solved, time, Game.objective])
 			await _wait(3.0)
 			return puzzle.is_solved
+		"sills":
+			# Bots step over a trench, so measure it: the floor from 3.5 m outside each puzzle's door to 1 m inside, along three lines
+			var space := player.get_world_3d().direct_space_state
+			var good := true
+			for room: PuzzleRoom in level.find_children("*", "PuzzleRoom", true, false):
+				for x: float in [-0.6, 0.0, 0.6]:
+					var before := NAN
+					var most := 0.0
+					var worst := 0.0
+					var door_low := 0.0
+					for i in 91:
+						var z := 3.5 - i * 0.05
+						var at := room.to_global(Vector3(x, 0.6, z))
+						var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(at, at + Vector3.DOWN * 2.0, Layers.WORLD))
+						var y: float = hit.position.y - room.global_position.y if hit else -9.0
+						if not is_nan(before) and absf(y - before) > most:
+							most = absf(y - before)
+							worst = z
+						before = y
+						if z < 0.55:
+							door_low = minf(door_low, y)
+					good = good and most < 0.12 and door_low > -0.05
+					print("WALK   %s door at %+.1f m: greatest step %.2f m, %.2f m out; lowest at the threshold %.2f" % [room.id, x, most, worst, door_low])
+			return good
 		"saves":
 			# Where each save puts you down: on dry ground, with open floor ahead
 			var swim: CisternSwim = level.find_children("*", "CisternSwim", true, false)[0]
