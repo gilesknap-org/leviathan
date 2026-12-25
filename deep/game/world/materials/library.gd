@@ -137,7 +137,7 @@ static func find(id: String) -> Material:
 	return _cache[id]
 
 static func names() -> Array:
-	return STATION.keys() + EMISSIVE.keys() + LIVING.keys() + ROCK.keys() + SCAN.keys() + WATER.keys() + KIT.keys() + TISSUE.keys() + ["fungus_cap", "amber", "mat_amber", "glass", "glass_green", "grate", "mesh_wire"]
+	return STATION.keys() + EMISSIVE.keys() + LIVING.keys() + ROCK.keys() + SCAN.keys() + WATER.keys() + KIT.keys() + TISSUE.keys() + ["puddle", "fungus_cap", "amber", "mat_amber", "glass", "glass_green", "grate", "mesh_wire"]
 
 static func _value(v: Variant) -> Variant:
 	return Color(v) if v is String else v
