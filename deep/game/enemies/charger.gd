@@ -7,6 +7,9 @@ var charge_speed := 13.0
 var charge_turn := 26.0
 var charge_reach := 20.0
 var stun_time := 2.7
+## How wide a lane he wants clear, once a charge has ended almost where it began. 0: he never learns.
+var charge_width := 0.0
+var _wary := false
 ## Seconds left of being dazed: armour open, no attacks.
 var dazed := 0.0
 
@@ -25,6 +28,13 @@ func _lane_clear() -> bool:
 	for y: float in [0.6, 1.5]:
 		if space.intersect_ray(PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * y, to + Vector3.UP * y, Layers.WORLD)):
 			return false
+	# At the sides only up to the target: whoever stands against a wall is still charged
+	var way := (to - global_position) * Vector3(1, 0, 1)
+	for side: float in [-0.5, 0.5] if _wary else []:
+		for y: float in [0.8, 1.5]:
+			var from := global_position + way.normalized().cross(Vector3.UP) * charge_width * side + Vector3.UP * y
+			if space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + way - way.normalized() * 1.5, Layers.WORLD)):
+				return false
 	return true
 
 func _tick_attack(delta: float) -> Vector3:
@@ -102,6 +112,10 @@ func _crash() -> void:
 	Game.make_noise(at, 30.0, self)
 	velocity = -_heading * 2.0
 	_cooldown_charge()
+	# Got nowhere: from here it would end the same way, so he walks for a while
+	_wary = _run < charge_width * 1.5
+	if _wary:
+		_cooldowns[charge.clip] *= 3.0
 	_attack = null
 	_to(State.STAGGER)
 	model.play(&"stagger", model.length(&"stagger") / stun_time)

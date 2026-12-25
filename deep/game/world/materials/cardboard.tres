@@ -1,17 +1,19 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_nayxt"]
-[ext_resource type="Texture2D" path="res://world/textures/concrete/albedo.webp" id="2_1h8it"]
-[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_uu3mm"]
-[ext_resource type="Texture2D" path="res://world/textures/concrete/nrh.webp" id="4_m0b8v"]
+[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_1h8it"]
+[ext_resource type="Texture2D" path="res://world/textures/concrete/albedo.webp" id="2_uu3mm"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_m0b8v"]
+[ext_resource type="Texture2D" path="res://world/textures/concrete/nrh.webp" id="4_nw4ro"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_wear/wear.webp" id="5_xnad4"]
 
 [resource]
 resource_name = "cardboard"
 render_priority = 0
-shader = ExtResource("1_nayxt")
-shader_parameter/albedo_map = ExtResource("2_1h8it")
-shader_parameter/nrh_map = ExtResource("4_m0b8v")
-shader_parameter/noise = ExtResource("3_uu3mm")
+shader = ExtResource("1_1h8it")
+shader_parameter/wear_map = ExtResource("5_xnad4")
+shader_parameter/albedo_map = ExtResource("2_uu3mm")
+shader_parameter/nrh_map = ExtResource("4_nw4ro")
+shader_parameter/noise = ExtResource("3_m0b8v")
 shader_parameter/tint = Color(0.5411765, 0.42352942, 0.28235295, 1)
 shader_parameter/albedo_mix = null
 shader_parameter/scale = null

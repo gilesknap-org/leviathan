@@ -836,9 +836,30 @@ def flood_mast():
 
 @kit(collide=[((-2.2, 0, -2.2), (2.2, 18, 2.2))])
 def lighthouse():
-    m = Mesh(); prof = [(2.6, 0), (2.6, 0.8), (2.3, 1.0), (1.55, 16.0), (1.75, 16.2), (2.3, 16.5), (2.3, 16.7)]
-    m.lathe("paint_cream", prof, seg=32, grime=0.35, wear=0.5)
-    m.lathe("paint_red", [(2.02, 5.0), (1.87, 8.0)], seg=32, grime=0.3); m.lathe("paint_red", [(1.73, 11.2), (1.6, 14.0)], seg=32, grime=0.3)
+    """White render with one red band, as in the opening (tools/setpieces/back.py). Its dirt is rust, and runs from the gallery's brackets."""
+    m = Mesh(); rng = np.random.default_rng(9); seg = 112
+    turn = np.linspace(0, 2 * math.pi, seg + 1)
+    # Where a bracket or a bolt has wept: angle, half width, length
+    wept = [(2 * math.pi * (i + 0.5) / 12 + rng.uniform(-.05, .05), rng.uniform(.035, .075), rng.uniform(1.2, 5.5) * (rng.random() < .7)) for i in range(12)]
+    low = [(-math.pi / 2 + s * .10, .035, y, rng.uniform(1.0, 2.2)) for y in (4, 8.5, 12.5) for s in (-1, 1)]
+    def face(mat, a, b):
+        (r0, y0), (r1, y1) = a, b; n = max(2, int((y1 - y0) / .32) + 1)
+        T, Y = np.meshgrid(turn, np.linspace(y0, y1, n), indexing="ij"); R = r0 + (r1 - r0) * (Y - y0) / (y1 - y0)
+        g = .05 + .30 * np.clip(1 - Y / 1.8, 0, 1)
+        for t, w, l in wept:
+            d = np.angle(np.exp(1j * (T - t))); down = 16.05 - Y
+            g = np.maximum(g, (l > 0) * .62 * np.exp(-(d / w) ** 2) * np.clip(1 - down / max(l, .1), 0, 1) ** .7)
+        for t, w, y, l in low:
+            d = np.angle(np.exp(1j * (T - t)))
+            g = np.maximum(g, .55 * np.exp(-(d / w) ** 2) * np.clip(1 - (y - Y) / l, 0, 1) * (Y < y + .1))
+        k = (r0 - r1) / (y1 - y0); nn = np.stack([np.cos(T), np.full(T.shape, k), np.sin(T)], -1) / math.hypot(1, k)
+        i = (np.arange(seg)[:, None] * n + np.arange(n - 1)).ravel()
+        m.add(mat, np.stack([R * np.cos(T), Y, R * np.sin(T)], -1).reshape(-1, 3), nn.reshape(-1, 3), np.vstack([np.stack([i, i + 1, i + n + 1], 1), np.stack([i, i + n + 1, i + n], 1)]), 0.0, g.ravel())
+    m.lathe("concrete", [(2.6, 0), (2.6, 0.8), (2.3, 1.0)], seg=48, grime=0.35, wear=0.5)
+    face("render_white", (2.3, 1.0), (1.985, 7.3)); face("render_red", (1.985, 7.3), (1.82, 10.6)); face("render_white", (1.82, 10.6), (1.55, 16.0))
+    m.lathe("render_white", [(1.55, 16.0), (1.75, 16.2), (2.3, 16.5), (2.3, 16.7)], seg=48, grime=0.25, wear=0.6)
+    for t, _, _ in wept:
+        c, s = math.cos(t), math.sin(t); m.beam("rust", (1.56 * c, 15.55, 1.56 * s), (2.16 * c, 16.42, 2.16 * s), (.07, .07), bevel=.01)
     m.lathe("steel_dark", [(0, 16.7), (1.3, 16.7), (1.3, 17.2)], seg=24); m.lathe("glass", [(1.2, 17.2), (1.2, 19.0)], seg=16, wear=0); m.lathe("paint_red", [(1.5, 19.0), (1.5, 19.15), (0.7, 20.0), (0.15, 20.3), (0.12, 21.2), (0, 21.2)], seg=24); m.lathe("lamp_flood", [(0, 17.6), (0.35, 17.6), (0.45, 18.1), (0.35, 18.6), (0, 18.6)], seg=16, wear=0)
     for i in range(16):
         a = i * math.pi / 8; m.rod("steel_dark", (2.2 * math.cos(a), 16.7, 2.2 * math.sin(a)), (2.2 * math.cos(a), 17.7, 2.2 * math.sin(a)), 0.025, 6)
@@ -853,7 +874,7 @@ def lighthouse():
 
 @kit(collide="hull")
 def tank_big():
-    m = Mesh(); m.lathe("steel_galv", [(0, 0), (4, 0), (4, 6.8), (3.9, 7), (0, 8.0)], seg=40, grime=0.4)
+    m = Mesh(); m.lathe("steel_galv", [(0, 0), (4, 0), (4, 6.8), (3.9, 7), (0, 8.0)], seg=40, grime=0.2)
     for y in (1.7, 3.4, 5.1):
         m.lathe("steel_galv", [(4, y - 0.05), (4.06, y - 0.05), (4.06, y + 0.05), (4, y + 0.05)], seg=40)
     m.lathe("paint_orange", [(4.02, 5.2), (4.02, 6.2)], seg=40, grime=0.2)
@@ -871,7 +892,12 @@ def station_block():
     for x in np.arange(-5, 5.1, 2.0):
         for y in (1.0, 3.1):
             for s in (-1, 1):
-                m.span("window_dark" if (x + y) % 3 else "window_lit", (x - 0.65, y, min(s * 2.9, s * 3.03)), (x + 0.65, y + 1.2, max(s * 2.9, s * 3.03)), bevel=0.01); m.span("concrete", (x - 0.8, y - 0.16, min(s * 2.9, s * 3.15)), (x + 0.8, y - 0.02, max(s * 2.9, s * 3.15)))
+                m.span("window_dark" if (x + y) % 3 else "window_lit", (x - 0.65, y, min(s * 2.9, s * 3.03)), (x + 0.65, y + 1.2, max(s * 2.9, s * 3.03)), bevel=0.01)
+                for bx in (-0.63, -0.21, 0.21, 0.63):
+                    m.span("steel_dark", (x + bx - 0.025, y, min(s * 2.98, s * 3.06)), (x + bx + 0.025, y + 1.2, max(s * 2.98, s * 3.06)), bevel=0)
+                for by in (0.02, 0.78, 1.17):
+                    m.span("steel_dark", (x - 0.65, y + by - 0.02, min(s * 2.98, s * 3.07)), (x + 0.65, y + by + 0.02, max(s * 2.98, s * 3.07)), bevel=0)
+                m.span("concrete", (x - 0.8, y - 0.16, min(s * 2.9, s * 3.15)), (x + 0.8, y - 0.02, max(s * 2.9, s * 3.15)))
     m.span("steel_galv", (-4, 5.35, -1), (-2, 6.6, 1), bevel=0.05); m.lathe("rust", [(0.3, 0), (0.3, 3.2), (0.4, 3.2), (0.4, 3.5), (0.28, 3.5)], (3, 5.35, 0), seg=14); return m
 
 

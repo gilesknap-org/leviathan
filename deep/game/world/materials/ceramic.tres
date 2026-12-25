@@ -1,17 +1,19 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_hq4aa"]
-[ext_resource type="Texture2D" path="res://world/textures/concrete/albedo.webp" id="2_mtpgo"]
-[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_tmdet"]
-[ext_resource type="Texture2D" path="res://world/textures/concrete/nrh.webp" id="4_dw0ft"]
+[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_mtpgo"]
+[ext_resource type="Texture2D" path="res://world/textures/concrete/albedo.webp" id="2_tmdet"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_dw0ft"]
+[ext_resource type="Texture2D" path="res://world/textures/concrete/nrh.webp" id="4_2f0kh"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_wear/wear.webp" id="5_mjqur"]
 
 [resource]
 resource_name = "ceramic"
 render_priority = 0
-shader = ExtResource("1_hq4aa")
-shader_parameter/albedo_map = ExtResource("2_mtpgo")
-shader_parameter/nrh_map = ExtResource("4_dw0ft")
-shader_parameter/noise = ExtResource("3_tmdet")
+shader = ExtResource("1_mtpgo")
+shader_parameter/wear_map = ExtResource("5_mjqur")
+shader_parameter/albedo_map = ExtResource("2_tmdet")
+shader_parameter/nrh_map = ExtResource("4_2f0kh")
+shader_parameter/noise = ExtResource("3_dw0ft")
 shader_parameter/tint = Color(0.7882353, 0.7882353, 0.7411765, 1)
 shader_parameter/albedo_mix = null
 shader_parameter/scale = null

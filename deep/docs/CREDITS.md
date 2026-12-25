@@ -25,6 +25,8 @@ Every third-party asset: name, source URL, licence, where used.
 
 The induction's posters (`deep/game/levels/induction/signs.webp`) are original, drawn by `signs.py` beside them and set in Alfa Slab One and Lobster (SIL OFL), rendered to pictures.
 
+The scanned surfaces and models (`scan_*`, all CC0 1.0 from Poly Haven) are listed in [ASSETS.md](ASSETS.md).
+
 ## People and Biscuit (`deep/game/models/people`)
 
 - **Biscuit**: original. Modelled, painted and animated by script (`deep/tools/people/biscuit.py`) on the warden's own tools.
