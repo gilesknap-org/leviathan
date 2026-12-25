@@ -16,6 +16,8 @@ signal readied
 var epoch := 0
 ## True on the host while it plays out what the partner read.
 var for_partner := false
+## True on the guest while an objective from the host is taken over.
+var giving_objective := false
 
 var _solo_save := ""
 var _here_now := false
@@ -306,8 +308,8 @@ func _begin(at: int, flags: Dictionary, objective: String, spot: Transform3D) ->
 	Coop.telling = true
 	for id: String in flags:
 		Game.set_flag(StringName(id), flags[id])
-	Game.set_objective(objective)
 	Coop.telling = false
+	_take_objective(objective)
 	Coop.people.arrive(Game.level as Level)
 	if Coop.people.late:
 		(Game.level as Level).player.place(spot)
@@ -388,9 +390,12 @@ func _on_objective(text: String) -> void:
 @rpc("authority", "call_remote", "reliable")
 func _objective(at: int, text: String) -> void:
 	if at == epoch:
-		Coop.telling = true
-		Game.set_objective(text)
-		Coop.telling = false
+		_take_objective(text)
+
+func _take_objective(text: String) -> void:
+	giving_objective = true
+	Game.set_objective(text)
+	giving_objective = false
 
 func _on_toast(text: String, icon: StringName) -> void:
 	if _talks() and not text.contains(Coop.partner_name()):

@@ -230,7 +230,7 @@ func _brood_dead() -> void:
 	Music.set_state(&"silence")
 	Game.set_objective("Go to the wound")
 	# It may have died with the player already standing there
-	if ($Play/WoundWatch as TriggerVolume).overlaps_body(player):
+	if ($Play/WoundWatch as TriggerVolume).has_player():
 		_at_the_wound()
 
 # ---- the bore, the silence, the rhythm -----------------------------------------
