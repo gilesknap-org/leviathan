@@ -58,11 +58,25 @@ func _start() -> void:
 	add_child(EngineRest.new())
 	_restore()
 	EngineStones.dress(self)
+	_thin_daylight()
 	var bearings := EngineBearings.new()
 	add_child(bearings)
 	bearings.setup(self)
 	if viewing:
 		ending.show.call_deferred()
+
+## The daylight down the blowhole stood in the hall of the arches like a pillar, with straight sides, and hid the upper ribs. Now it fades towards
+## its sides and shows a good third as strongly in the air. The softer edge takes light off the stone too, and the energy gives that back.
+## The warm lamp that hangs in it made a ball of haze of its own. A fixture has no setting for its edge.
+func _thin_daylight() -> void:
+	for lamp: LightFixture in get_tree().get_nodes_in_group(&"light_fixtures"):
+		if lamp.kind == "shaft" and lamp.global_position.distance_to(Vector3(-66, 166, -174)) < 1.0:
+			lamp.base_energy *= 1.6
+			lamp._show(lamp.level)
+			lamp.light.light_volumetric_fog_energy = 0.5
+			(lamp.light as SpotLight3D).spot_angle_attenuation = 0.12
+		elif lamp.kind == "fill" and lamp.global_position.distance_to(Vector3(-66, 140, -174)) < 1.0:
+			lamp.light.light_volumetric_fog_energy = 0.18
 
 func _restore() -> void:
 	# A restart comes back to before the bore was pulled, or to the way out.
@@ -105,13 +119,26 @@ func _on_zone(next: Zone, first: bool) -> void:
 func _first_sight() -> void:
 	Game.set_flag(&"l5_seen")
 	Music.set_state(&"silence")
-	await Story.cutscene(&"cs_heart")
+	await _scene(&"cs_heart")
 	Game.set_objective("Find a way to the bore")
 	# The lookout saved a step before this scene; without this a death in the yard would bring it back
 	if zone and zone.name == &"Balcony":
 		($Play/Lookout as Checkpoint).activate()
 	await get_tree().create_timer(8.0, false).timeout
 	Music.set_state(&"calm")
+
+## When a scene has put the player somewhere, their view follows a frame late, and for that frame the picture shows where they stood before it
+## (9.5 m back at cs_heart). A scene that runs out ends on a timer, after the view has moved: set the eyes now. One that is skipped ends
+## before the view moves: set them again after that.
+func _scene(id: StringName) -> void:
+	await Story.cutscene(id)
+	_open_eyes()
+	_open_eyes.call_deferred()
+
+func _open_eyes() -> void:
+	for p: Player in get_tree().get_nodes_in_group(&"player"):
+		p.view._process(0.0)
+		p.view.global_position = p.global_position + Vector3.UP * p.motor.eye
 
 func _on_flag(id: StringName, value: Variant) -> void:
 	if not value:
@@ -247,7 +274,7 @@ func _at_the_wound() -> void:
 	_quiet = 0.1
 	Music.set_state(&"silence")
 	# Down to "Pull it."; the scene tells its two halves apart by l5_pulled
-	await Story.cutscene(&"cs_bore")
+	await _scene(&"cs_bore")
 	pull.enabled = true
 	Game.set_objective("Pull the bore")
 
@@ -275,7 +302,7 @@ func _pulled() -> void:
 	_hush(true)
 	_all_fall()
 	bore.still()
-	await Story.cutscene(&"cs_bore")
+	await _scene(&"cs_bore")
 	# What a host let out as it fell
 	_all_fall()
 	rhythm.begin()
@@ -395,7 +422,7 @@ func _aboard() -> void:
 	player.set_control(false)
 	await ending.prepare()
 	hud.visible = false
-	await Story.cutscene(&"cs_ending")
+	await _scene(&"cs_ending")
 	_last_picture()
 
 ## The camera stays on the empty sea while the numbers go by.

@@ -15,6 +15,13 @@ void sky() {
 	vec3 lit = mix(vec3(0.17, 0.13, 0.20), vec3(1.5, 0.50, 0.20), side * smoothstep(0.62, 0.2, h));
 	col = mix(col, mix(lit, lit * 0.35, smoothstep(0.62, 0.95, a * 0.75 + b * 0.35)), cloud * 0.85);
 	col += vec3(9.0, 4.6, 1.8) * smoothstep(0.99955, 0.99985, dot(d, s)) * (1.0 - cloud * 0.7);
-	float star = pow(texture(noise, d.xz * 3.1 / (d.y + 0.4)).z, 40.0) * smoothstep(0.35, 0.8, h) * (1.0 - side); col += vec3(0.8, 0.9, 1.0) * star * 0.6;
+	// The first few stars, away from the sun: one to a cell of the sky and most cells empty. (Out of the noise picture they came in the same clump over and over.)
+	if (!AT_CUBEMAP_PASS && h > 0.35) {
+		vec2 g = d.xz / (d.y + 0.4) * 24.0, c = floor(g);
+		vec3 r = fract(c.xyx * vec3(0.1031, 0.1030, 0.0973)); r += dot(r, r.yxz + 33.33); r = fract((r.xxy + r.yzz) * r.zyx);
+		float bright = max(r.z - 0.86, 0.0) / 0.14;
+		col += vec3(0.8, 0.9, 1.0) * smoothstep(0.050, 0.012, distance(g - c, 0.15 + 0.7 * r.xy)) * (0.15 + 0.85 * bright * bright) * step(0.86, r.z)
+			* smoothstep(0.35, 0.8, h) * (1.0 - side) * (1.0 - cloud) * 0.7;
+	}
 	COLOR = mix(col, vec3(0.02, 0.05, 0.08), smoothstep(-0.02, -0.25, d.y));
 }

@@ -34,7 +34,8 @@ o = lo[t]; volume = -np.bincount(t, np.einsum("ij,ij->i", P[:, 0] - o, np.cross(
 seen = np.bincount(t, minlength=m) > 0
 beyond = (hi[:, 0] < -105) & (hi[:, 0] > -125) & ((lo[:, 2] > LAND[1] - 1) | (hi[:, 2] < LAND[0] + 1)) & (hi - lo < 40).all(1)
 crumb = seen & ((np.abs(volume) < SMALL) | beyond)
-print(f"{seen.sum()} pieces of rock, {crumb.sum()} crumbs with {np.isin(t, np.flatnonzero(crumb)).sum()} triangles")
+lumps = (crumb & (volume > 0)).sum()          # the others are turned inside out: bubbles shut in the rock, which nobody ever sees
+print(f"{seen.sum()} pieces of rock, {crumb.sum()} crumbs with {np.isin(t, np.flatnonzero(crumb)).sum()} triangles: {lumps} lumps in the air, {crumb.sum() - lumps} bubbles in the rock")
 for k in np.flatnonzero(seen & ~crumb): print(f"  stays: {volume[k]:10.1f} m3 {lo[k].round(1)} {hi[k].round(1)}")
 if "--list" in sys.argv or not crumb.any():
     raise SystemExit
