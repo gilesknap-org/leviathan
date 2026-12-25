@@ -8,7 +8,7 @@ static var path := "user://save.json"
 static var condition := &"none"
 
 const DEFAULTS := {
-	version = VERSION, difficulty = 1, level = "", step = 0, away = {}, checkpoint = "", flags = {}, loadout = {},
+	version = VERSION, difficulty = 1, level = "", step = 0, chapter = "", turn = 0, away = {}, checkpoint = "", flags = {}, loadout = {},
 	level_states = {}, level_starts = {}, reached = [], completed = {}, stats = {}, journal = [], measured = {}, openings = {}, seconds = 0.0,
 }
 
