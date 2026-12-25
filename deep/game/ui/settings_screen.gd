@@ -105,7 +105,9 @@ func _picture() -> void:
 	_row(&"vsync", "Vertical sync", "Stops the picture splitting across the middle as you turn. Switch off if aiming feels slow.").toggle()
 	_row(&"fps_limit", "Max frames per second").choices(["None", "60", "90", "120", "144", "240"], [0, 60, 90, 120, 144, 240])
 	_section("Detail")
-	_row(&"scale", "Game resolution", "Lower it for smoother movement. The world may look softer, but menus stay sharp.").slider(0.5, 1.0, 0.05)
+	var sizes: Array = range(50, 101, 5)
+	_row(&"resolution", "Game resolution", "Automatic lowers it only when the picture would stutter. The world may look softer, but menus stay sharp.").choices(
+		["Automatic"] + sizes.map(func(n: int) -> String: return "%d %%" % n), [0.0] + sizes.map(func(n: int) -> float: return n / 100.0))
 	_row(&"sdfgi", "Bounced light", "Light bounces off walls and brightens nearby surfaces.").toggle()
 	_row(&"volumetrics", "Light in fog", "Beams and haze that catch your lamp.").toggle()
 	_row(&"ssr", "Wet reflections").toggle()
