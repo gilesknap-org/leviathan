@@ -380,7 +380,8 @@ func _physics_process(delta: float) -> void:
 		var under := find_child("Underneath", true, false) as EncounterZone
 		if under and not under.running:
 			under.done = true
-	if burnt() == 3 and not Game.flag(&"l4_lamps") and Vector2(at.x, at.z).length() < 28.0 and at.y > -2.0 and at.y < 16.0:
+	if burnt() == 3 and not Game.flag(&"l4_lamps") and Coop.players().any(func(p: Player) -> bool:
+			return Vector2(p.global_position.x, p.global_position.z).length() < 28.0 and p.global_position.y > -2.0 and p.global_position.y < 16.0):
 		Game.set_flag(&"l4_lamps")
 		Game.set_objective("Defend the hall until the gate opens")
 	if Game.flag(&"l4_bore"):
@@ -400,7 +401,7 @@ func _give_up() -> void:
 func _siege(at: Vector3) -> void:
 	_siege_wait -= 0.25
 	var zone := find_child("Hold", true, false) as EncounterZone
-	if _siege_wait > 0.0 or not zone or not zone.running:
+	if _siege_wait > 0.0 or Coop.guest or not zone or not zone.running:
 		return
 	_siege_wait = 5.0
 	# The last few must not sulk on the gallery while the gate waits

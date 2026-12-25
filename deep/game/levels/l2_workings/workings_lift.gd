@@ -46,6 +46,10 @@ func load_state(value: Variant) -> void:
 	stop = int(value)
 	position.y = STOPS[stop]
 
+## For the guest, who is shown where it is all the time. Nothing means the top.
+func show_state(value: Variant) -> void:
+	stop = int(value) if value != null else 0
+
 func go(to: int) -> void:
 	if moving or to == stop:
 		return
