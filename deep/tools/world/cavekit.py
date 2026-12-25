@@ -328,15 +328,15 @@ class Level:
                         self.piece("corner_upper" if level else "corner", x, y + level * GRID, z, yaw, collide=False)
 
     # ---- Walkways and runs, built to measure ----------------------------------------------
-    def slope(self, a, b, width, thick=0.2, surface="metal"):
-        """Unseen ramp collider whose top runs from a to b."""
+    def slope(self, a, b, width, thick=0.2, surface="metal", layer=""):
+        """Unseen ramp collider whose top runs from a to b. layer: as for piece()."""
         a, b = np.array(a, float), np.array(b, float)
         d = b - a; l = np.linalg.norm(d); f = d / l
         side = np.cross((0, 1.0, 0), f); side /= np.linalg.norm(side); up = np.cross(f, side)
-        self.ramps.append(dict(basis=np.stack([side, up, f], 1), pos=(a + b) / 2 - up * thick / 2, size=[width, thick, l], surface=surface))
+        self.ramps.append(dict(basis=np.stack([side, up, f], 1), pos=(a + b) / 2 - up * thick / 2, size=[width, thick, l], surface=surface, layer=layer))
 
-    def stairs(self, a, b, width=2.0, rails="both", material="floor_plate", solid=False):
-        """Flight from a (foot) to b (top). solid: poured concrete instead of open steel. rails: both, left, right, none."""
+    def stairs(self, a, b, width=2.0, rails="both", material="floor_plate", solid=False, layer=""):
+        """Flight from a (foot) to b (top). solid: poured concrete instead of open steel. rails: both, left, right, none. layer: as for piece()."""
         a, b = np.array(a, float), np.array(b, float)
         d = b - a; run = math.hypot(d[0], d[2]); n = max(2, round(abs(d[1]) / 0.19)); f = np.array([d[0], 0, d[2]]) / run
         yaw = math.degrees(math.atan2(-f[0], -f[2])); side = np.array([-f[2], 0, f[0]]); m = solids.Mesh()
@@ -351,10 +351,10 @@ class Level:
                 o = side * s * (width / 2 + 0.04); m.beam("steel_dark", a + o + (0, 0.02, 0), b + o - (0, 0.08, 0), (0.06, 0.26))
         for s, name in ((1, "right"), (-1, "left")):
             if rails in ("both", name):
-                self._rail(m, [a + side * s * (width / 2 - 0.02), b + side * s * (width / 2 - 0.02)])
-        self.mesh(m, solid=False, name="Stairs"); self.slope(a - f * 0.05, b + f * 0.02, width)
+                self._rail(m, [a + side * s * (width / 2 - 0.02), b + side * s * (width / 2 - 0.02)], layer=layer)
+        self.mesh(m, solid=False, name="Stairs", group=layer); self.slope(a - f * 0.05, b + f * 0.02, width, layer=layer)
 
-    def _rail(self, m, pts, height=1.05, rail="paint_yellow", mid=True, collide=True):
+    def _rail(self, m, pts, height=1.05, rail="paint_yellow", mid=True, collide=True, layer=""):
         pts = [np.array(p, float) for p in pts]
         for a, b in zip(pts, pts[1:]):
             l = np.linalg.norm(b - a); n = max(1, round(l / 1.4))
@@ -363,10 +363,10 @@ class Level:
             for y in ((height, height * 0.52) if mid else (height,)):
                 m.rod(rail, a + (0, y, 0), b + (0, y, 0), 0.026, 8, wear=0.8)
             if collide:
-                self.slope(a + (0, height, 0), b + (0, height, 0), 0.06, height)
+                self.slope(a + (0, height, 0), b + (0, height, 0), 0.06, height, layer=layer)
 
     def rail(self, *points, **kw):
-        m = solids.Mesh(); self._rail(m, points, **kw); return self.mesh(m, solid=False, name="Rail")
+        m = solids.Mesh(); self._rail(m, points, **kw); return self.mesh(m, solid=False, name="Rail", group=kw.get("layer", ""))
 
     def deck(self, x0, z0, x1, z1, y, grate=True, legs=None, edge=True):
         """Steel walkway. legs: floor height to stand posts on."""

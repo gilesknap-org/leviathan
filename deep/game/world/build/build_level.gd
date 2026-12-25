@@ -171,14 +171,15 @@ func _add_shape(top: Node, surface: String, shape: Shape3D, xf: Transform3D, lab
 ## counts it either way.
 func _layered(p: Dictionary, top: Node3D) -> void:
 	var piece := Node3D.new()
-	piece.name = "%s_%s" % [p.layer.to_pascal_case(), p.mesh.replace("@", "_")]
+	piece.name = "%s_%s" % [p.layer.to_pascal_case(), p.mesh.replace("@", "_") if p.mesh else "ramp"]
 	piece.add_to_group(p.layer, true)
 	top.add_child(piece, true)
-	var m := MeshInstance3D.new()
-	m.name = "Model"
-	m.mesh = load("res://world/kit/%s.res" % p.mesh.replace("@", "-"))
-	m.transform = _xf(p.xf)
-	piece.add_child(m)
+	if p.mesh:
+		var m := MeshInstance3D.new()
+		m.name = "Model"
+		m.mesh = load("res://world/kit/%s.res" % p.mesh.replace("@", "-"))
+		m.transform = _xf(p.xf)
+		piece.add_child(m)
 	for b: Dictionary in p.boxes:
 		var box := BoxShape3D.new()
 		box.size = _v(b.size)

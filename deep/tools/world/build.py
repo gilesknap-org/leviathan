@@ -82,7 +82,11 @@ def place(L, kit):
             if k.get("shape") and mine is None:
                 shapes.append(dict(mesh=name, xf=rows(rot * s, pos), surface=surface_of(name)))
     for r in L.ramps:
-        boxes.append(dict(xf=rows(r["basis"], r["pos"]), size=r["size"], surface=r["surface"]))
+        box = dict(xf=rows(r["basis"], r["pos"]), size=r["size"], surface=r["surface"])
+        if r.get("layer"):
+            layered.append(dict(mesh="", xf=rows(np.eye(3), (0, 0, 0)), layer=r["layer"], surface=r["surface"], boxes=[box], shape=False))
+        else:
+            boxes.append(box)
     for lo, hi in L.colliders:
         lo, hi = np.array(lo, float), np.array(hi, float)
         boxes.append(dict(xf=rows(np.eye(3), (lo + hi) / 2), size=hi - lo, surface="metal"))
