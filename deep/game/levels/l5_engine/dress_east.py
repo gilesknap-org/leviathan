@@ -45,7 +45,7 @@ def mud_house(L):
 
 def yard(L):
     L.set(crew.spares, 41.5, 17, 4.6, 90); L.set(crew.mud_pump, 41.0, 17, 10.0, 90); L.set(sets.stores, 41.4, 17, 15.6, 90); L.set(sets.half_done, 40.6, 17, 20.6, 90)
-    L.piece("drill_pipe_stack", 31.4, 17, 9.6, 0); L.piece("drill_pipe_stack", 31.3, 17, 3.2, 0); L.piece("drill_pipe_stack", 31.35, 17.76, 3.4, 2); L.piece("barrel_group", 41.4, 17, 25.3, 20); L.piece("cable_reel", 31.4, 17, 25.6, 80); L.piece("flood_mast", 41.9, 17, 1.4, 60, collide=True)
+    L.piece("drill_pipe_stack", 31.4, 17, 9.6, 0); L.piece("drill_pipe_stack", 31.3, 17, 3.2, 0); L.piece("drill_pipe_stack", 31.3, 17.70, 3.2, 0); L.piece("barrel_group", 41.4, 17, 25.3, 20); L.piece("cable_reel", 31.4, 17, 25.6, 80); L.piece("flood_mast", 41.9, 17, 1.4, 60, collide=True)
     L.piece("sandbags", 33.0, 17, 19.6, 0); L.piece("sandbags", 38.9, 17, 6.6, 90); L.piece("tarp_covered", 31.6, 17, 21.6, 90)
     for x, z, s in ((38.6, 10.4, 2.2), (39.0, 15.6, 2.6), (32.6, 14.8, 2.0)): L.decal("stain", x, 17.05, z, (s, s))
     L.decal("blood_drag", 33.4, 17.05, 22.6, (1.0, 2.4)); L.decal("blood_splat", 32.2, 17.05, 17.2, (1.4, 1.4)); L.effect("steam", 41.3, 19.4, 10, size=(0.5, 2, 0.5), amount=10); L.effect("drip", 36, 24, 14, size=(6, 1, 10))
