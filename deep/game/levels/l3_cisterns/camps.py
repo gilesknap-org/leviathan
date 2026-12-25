@@ -158,6 +158,8 @@ def ribs(L):
         a, b = RIBS[max(0, i - 1)], RIBS[min(len(RIBS) - 1, i + 1)]; yaw = math.degrees(math.atan2(a[0] - b[0], a[2] - b[2]))
         L.piece("pale_arch", x, y - 1.3, z, yaw, scale=(.45, .78, .5), collide=False)
         if i % 2: glow(L, x, y + 3.1, z, 7, 1.5, "7fc8ff")
+    # A stone to keep between you and a pale one, where the stair is widest
+    L.piece("stalagmite", -24.4, 19.1, -17.4, 35, scale=(1.75, 3.6, 2.7))
     glow(L, -13.5, 23.4, -4.2, 7, 1.6, "2fa8ff"); glow(L, -14.4, 28.6, 7.2, 7, 1.6, "35d8d0"); glow(L, -12, 34.6, 24, 8, 1.7, "2fa8ff")
 
 
