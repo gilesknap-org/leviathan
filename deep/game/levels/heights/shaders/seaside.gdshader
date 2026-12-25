@@ -11,7 +11,7 @@ uniform float roughness = 0.42;
 uniform float metallic = 0.0;
 uniform float fade = 1.0;
 // 1 on what moves: its dirt goes with it instead of sliding over it (HeightsParts.part).
-instance uniform float loose = 0.0;
+instance uniform float loose : instance_index(2) = 0.0;
 varying vec3 wpos;
 varying vec3 wnrm;
 

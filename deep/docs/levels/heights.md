@@ -92,12 +92,30 @@ are in the repository. Everything else, sound included, is original and generate
 `L.puzzle("railway", 23.6, 0.6, -24.8, 0)`: door in the middle of the south wall, -Z leads in. The village hall is built round it with 0.44 m to spare. The real room
 is in place: its doorway and the hall's line up, its floor is level with the sill. The token by the door appears when it is solved.
 
+## Nothing hangs in the air
+
+The scan of `docs/FLOATING.md` found 958 things at first and finds none now; `mended` is set. Nearly all of it is cured in the layout; `rests.json` only sets down the lamp and the book on the night watch's desk.
+- `make.py` does the common part: rows of bulbs sit on a wire with stems to the wall behind (`hang`), strings are tied to what is at their ends, `cord(a, b)` is a single line. Strings and lines go into meshes called `Cords…`,
+  which the scanner takes for ropes.
+- The gantry behind the sky stands on six pairs of legs in lifts, and both backstage stairs have stringers and posts. None of the new legs has collision.
+- Exceptions: the painted sky, the sun on its rail, the swan boats, the gulls. Big wheel, ponies, floats, gallery ducks, cable car, mill sails and the railway's table are each `whole`: models of loose parts.
+- The wheel, the points levers and the toy big wheel of the railway puzzle stop just short of what carries them. The village hall adds an axle, three brass feet and a chimney (`golf.py`, `railway_fittings`), so the shared
+  `puzzles/railway/railway.gd` is as it was. If the puzzle is ever used elsewhere, its own parts want lengthening there.
+- The navigation has the same ways: 44 squares of 25 cm went and 36 came, out of 238,929, all beside posts and stands.
+
+Before and after: `heights_float_a.png`, `heights_float_b.png`, `heights_float_ladder.png`.
+
+**Glow and paint in one mesh.** `glow.gdshader` and `seaside.gdshader` both kept an instance uniform in slot 0, so in a mesh that began with bulbs the paint's 0 put the lights out: the bulbs of the tram, the gate and
+the wheel's stand never shone. `loose` now has slot 2. Other shaders with instance uniforms (`world/shaders/emissive.gdshader`, `puzzles/core/rim.gdshader`, `levels/garden/bloom.gdshader`) would do the same to each other in one mesh.
+
 ## What has been tested
 
 By a bot that cannot be hurt, in one go from the turnstile to the end of the level (`test/walk.gd`, `calm=1 honest=1 skip=tower seed=`):
 - With `honest=1` nothing helps it: no stuck-jump, no teleport, no scripted `use()` or `solve()`, no free rivets. It aims and presses the real keys, prints each jump for a ledge and any frame in which something
   else moves the player, and stops where it sticks. On staging `27f0eb87` (the climbing change in) seeds 1, 2 and 3 all finish, in 330 to 567 s, with all three tokens. The opening cutscene sets the player down past the
   turnstile; nothing else moved them, the put-back rule included.
+- After the floating things were mended (branch `float/heights`) seeds 1, 2 and 3 finish again, in 363 to 462 s, never stuck. Seed 1 had been stopping at (14.7, 0.6, 32.6) in the arcade: only the walker did, which stood
+  aiming at enemies it could hear under the floor. A player held against the same spot gets away in all 16 directions. The walker now forgets enemies while no fight is on.
 - The attractions are done in one fixed order only.
 - `tour=1` goes to every mark on foot: 48 of 54. The other six are the flare on the tunnel's staff ledge, three things in the float shed (shut until the parade has left it) and two on top of the helter-skelter (the bot
   cannot use a ladder). Each is reached with held keys.

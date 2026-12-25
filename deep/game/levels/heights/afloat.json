@@ -1,5 +1,5 @@
 {
-	"mended": false,
+	"mended": true,
 	"shell": [
 		"Geo/stone__",
 		"Geo/sand__",
@@ -8,10 +8,11 @@
 	"whole": [
 		"Play/Wheel",
 		"Play/Ponies",
-		"Play/Swans",
 		"Play/Parade",
 		"Play/GalleryGame",
-		"Play/CableCar"
+		"Play/CableCar",
+		"Play/Course/sails",
+		"Play/Puzzle_railway/Railway/Table"
 	],
 	"exceptions": [
 		{
@@ -21,6 +22,10 @@
 		{
 			"name": "Play/Sky",
 			"why": "the sun on its rail"
+		},
+		{
+			"name": "Play/Swans",
+			"why": "boats: they swim on the lake"
 		},
 		{
 			"name": "Play/Gulls",
