@@ -67,7 +67,8 @@ origins; its `TABLE` is the map between the two, and one line there adds a model
 `piece()`. `wall_cable`, `floor_lino`, `ceil_broken` and a few props are still from `kit.py`. After new models arrive: `build.sh adopt`.
 
 **Scans.** `build.sh scans <folder>` (after `scans.py fetch`) lays scanned CC0 pieces over the kit's of the same name: rocks, jetty, boots, chair, desk, shelves, crates
-(`scan_models.py`), and our own walls, tables, counters, cooker (`fittings.py`), rubble (`broken.py`) and tarpaulins (`settle.py`, a cloth simulation in Blender). Shapes and
+(`scan_models.py`), and our own pieces: walls, tables, counters, cooker (`fittings.py`), doorways and hatches (`openings.py`), ceilings, corners and steel or concrete floors (`overhead.py`), corridors (`passages.py`), tiles and lino (`tiling.py`),
+crates, drums, gas bottles, sandbags, pipes (`stores.py`), mugs, bottles, toolbox (`smalls.py`), rubble (`broken.py`) and tarpaulins (`settle.py`, a cloth simulation in Blender). Many have variants (`_b`, `_c`): `MIX` in `cavekit.py` deals them out so that no two alike stand side by side, and a variant stops the player exactly as the piece it stands in for. Shapes and
 `kit.json` stay as they are, so levels need no new build, but run it again after `build.sh kit` or `adopt`, which put the old pieces back. A name with a level in it
 (`l1_station/crags_west`) is that level's own dressing, from its `scans.py`, placed with `L.crag()`. Run those again when the ground changes. How to use all this: [LOOK.md](LOOK.md).
 Walls come three ways, `wall_panel`, `wall_panel_b`, `wall_panel_c`; rooms take them in turn, so a layout only names the first. `contact.gd` gives what stands on floors a

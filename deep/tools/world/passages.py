@@ -62,13 +62,13 @@ def shell(m, v):
     sheet(m, CONCRETE, np.stack([X, 3.15 - .003 * wave(X, Z, 651 + v, .6, 3), Z], -1), grime=np.clip(.2 + .5 * np.exp(-((ring - .8) / .14) ** 2), 0, 1), out=(0, -1, 0))
 
 
-def ribs(m, v):
+def ribs(m, v, at=((-2, -1.9), (-.1, .1), (1.9, 2))):
     """Channel section bent round the passage; at the ends of the cell the half of one."""
     prof = lambda z0, z1: [(z0, .16), (z0, .005), (z0 + .005, 0), (z1 - .005, 0), (z1, .005), (z1, .16)]
     c = np.array(RIB, float); u = np.diff(c, axis=0); u /= np.linalg.norm(u, axis=1, keepdims=True); away = np.stack([u[:, 1], -u[:, 0]], 1)
     # Outward at each bend, on the line that halves its angle, so that the lengths meet at every depth
     bend = np.vstack([away[:1], [(p + q) / (1 + p @ q) for p, q in zip(away, away[1:])], away[-1:]])
-    for i, (z0, z1) in enumerate(((-2, -1.9), (-.1, .1), (1.9, 2))):
+    for i, (z0, z1) in enumerate(at):
         pr = prof(z0, z1)
         for j, n in enumerate(away):
             t = np.linspace(0, 1, 7)[:, None]
@@ -81,7 +81,7 @@ def ribs(m, v):
         # Knee plates and feet, bolted
         zc, half = (z0 + z1) / 2, (z1 - z0) / 2
         for s in (-1, 1):
-            foot = Mesh(); foot.span(BARE, (1.455, 0, z0 - .02 * (i == 1)), (1.60, .016, z1 + .02 * (i == 1)), bevel=.004, wear=.8, grime=.35)
+            foot = Mesh(); foot.span(BARE, (1.455, 0, z0 - .02 * (half > .06)), (1.60, .016, z1 + .02 * (half > .06)), bevel=.004, wear=.8, grime=.35)
             for (p, q) in ((RIB[1], RIB[0]), (RIB[1], RIB[2])):
                 p, q = np.array(p, float), np.array(q, float); u = (q - p) / np.linalg.norm(q - p)
                 inward = np.array([-u[1], u[0]]); inward = inward if inward[0] < 0 else -inward
@@ -156,5 +156,102 @@ def corridor_straight(v=0, pipes=False):
     return m
 
 
-PIECES = {"corridor_straight": corridor_straight, "corridor_straight_b": lambda: corridor_straight(1), "corridor_pipes": lambda: corridor_straight(0, True)}
+SIDES = {"e": (1, 0, 90), "s": (0, 1, 0), "w": (-1, 0, -90), "n": (0, -1, 180)}     # the way to each side, and the turn of a wall that stands there
+
+
+def junction(open_, seed):
+    """Where passages meet: two arms of the straight cells' section, cut through each other. open_: the sides one can leave by."""
+    m, shut = Mesh(), [d for d in SIDES if d not in open_]
+    wide = lambda t: A[0] + (B[0] - A[0]) * t          # half the section's width, t from the foot of the chamfer to its head
+    t = np.linspace(0, 1, 8); q = np.linspace(0, 1, 15); Q, T = np.meshgrid(q, t, indexing="ij")
+
+    def slope(d, lo, hi, k):
+        """The chamfer over side d, from lo(t) to hi(t) along it."""
+        x, z, _ = SIDES[d]; a = lo(T) + (hi(T) - lo(T)) * Q; w = wide(T) - .003 * wave(a, T, seed + k, .7, 3); tide = np.exp(-((T - .5 - .25 * wave(a, a * 0, seed + k + 1, 1.4, 3)) / .08) ** 2) * (wave(a, a * 0, seed + k + 2, 2.4, 2) > 0)
+        sheet(m, CONCRETE, np.stack([x * w + abs(z) * a, A[1] + (B[1] - A[1]) * T, z * w + abs(x) * a], -1), grime=np.clip(.18 + .5 * tide + .3 * np.clip(1 - T / .12, 0, 1), 0, 1), out=(-x * OUT[0], -OUT[1], -z * OUT[0]))
+
+    for j, d in enumerate(shut):
+        x, z, turn = SIDES[d]; along = F.yaw_matrix(turn) @ np.array([1., 0, 0])
+        near = lambda sgn: next(e for e, (a, b, _) in SIDES.items() if np.allclose((a, b), sgn * along[[0, 2]], atol=1e-6))
+        ends = [-1.9 if near(-1) in open_ else -1.59, 1.9 if near(1) in open_ else 1.59]
+        w, k, rng = Mesh(), seed + 20 * j, np.random.default_rng(seed + j); mid = rng.uniform(-.25, .25)
+        for h, (x0, x1) in enumerate(((ends[0], mid), (mid, ends[1]))):
+            kerb(w, CONCRETE, x0, x1, 0, .205, .355, seed=k + h, back=.28); corrugated(w, TEAL, x0, x1, .20, 1.105, lo=.285, hi=.328, pitch=.18, seed=k + 2 + h, dents=2)
+            m_ = x0 + (x1 - x0) * rng.choice((.45, .55))
+            for n, (a, b) in enumerate(((x0, m_), (m_, x1))):
+                cassette(w, CREAM, a + F.SEAM, b - F.SEAM, 1.19, 2.345, d=.321, seed=k + 6 + 2 * h + n, fold=.03, soft=True, dents=int(rng.integers(0, 3)), foul=float(rng.choice((0, .15, .6))))
+            plain(w, BARE, (m_ - .04, 1.19, -.27), (m_ + .04, 2.35, -.2), .1, .6)
+        plain(w, BARE, (mid - .04, .2, -.27), (mid + .04, 2.35, -.2), .1, .6); x0, x1 = ends
+        w.span(BARE, (x0, 1.085, -.375), (x1, 1.100, -.28), bevel=.003, wear=.7, grime=.2); w.span(BARE, (x0, 1.085, -.375), (x1, 1.182, -.363), bevel=.004, wear=.8, grime=.12); w.span(BARE, (x0, 2.335, -.345), (x1, 2.375, -.26), bevel=.004, wear=.6, grime=.3)
+        for b in np.arange(x0 + .2, x1, .46):
+            bolt(w, b, 1.134, .375, .009)
+        plain(w, "steel_dark", (-2, 0, -.20), (2, 2.36, -.10))
+        m.merge(F.front(w), (x * LINE, 0, z * LINE), turn)
+        lo, hi = [(lambda s_, o: (lambda t: 0 * t + 2 * s_) if o else (lambda t: s_ * wide(t)))(s_, (e in open_)) for s_, e in ((-1, "n" if x else "w"), (1, "s" if x else "e"))]
+        slope(d, lo, hi, 40 + 5 * j)
+
+    for a, (d, e) in enumerate((("n", "e"), ("e", "s"), ("s", "w"), ("w", "n"))):
+        sx = SIDES[d][0] + SIDES[e][0]; sz = SIDES[d][1] + SIDES[e][1]
+        if d in open_ and e in open_:       # a corner that stands out: a pier in the walls' own bands, angle iron up its edge
+            c, far = 1.565, 1.905
+            for mat, y0, y1, o, bev in ((CONCRETE, 0, .205, .030, .02), (TEAL, .20, 1.09, 0, .012), (BARE, 1.085, 1.182, .050, .005), (CREAM, 1.18, 2.345, .004, .012), (BARE, 2.335, 2.375, .022, .004)):
+                lo, hi = np.array([sx * (c - o), y0, sz * (c - o)]), np.array([sx * far, y1, sz * far]); m.span(mat, np.minimum(lo, hi), np.maximum(lo, hi), bevel=bev, wear=.7, grime=.22)
+            for y0, y1, mat in ((.215, 1.075, "mat_hazard"), (1.19, 2.33, BARE)):
+                for u in (0, 1):
+                    lo, hi = np.array([c - .010, c - .010]), np.array([c - .010, c - .010]); hi[u] += .085; hi[1 - u] += .008
+                    lo, hi = np.array([sx * lo[0], y0, sz * lo[1]]), np.array([sx * hi[0], y1, sz * hi[1]]); m.span(mat, np.minimum(lo, hi), np.maximum(lo, hi), bevel=.003, wear=.8, grime=.2)
+                    for y in np.linspace(y0 + .08, y1 - .08, 4):
+                        p = np.array([c - .010, c - .010]); p[u] += .055; o = np.zeros(3); o[0 if u else 2] = -(sx if u else sz); m.lathe(BARE, [(.009, 0), (.008, .004), (0, .006)], (sx * p[0], y, sz * p[1]), look_basis(o), 8, wear=.8)
+            slope("e" if sx > 0 else "w", *((wide, lambda t: 0 * t + 2) if sz > 0 else (lambda t: 0 * t - 2, lambda t: -wide(t))), 60 + 5 * a)
+            slope("s" if sz > 0 else "n", *((wide, lambda t: 0 * t + 2) if sx > 0 else (lambda t: 0 * t - 2, lambda t: -wide(t))), 62 + 5 * a)
+        elif d in shut and e in shut:       # one that goes in: a cover strip
+            m.box(BARE, (.075, 2.14, .006), (sx * 1.545, 1.27, sz * 1.545), F.yaw_matrix(45 if sx * sz > 0 else -45), bevel=.002, wear=.6, grime=.3)
+
+    def slab(x0, x1, z0, z1, k):
+        X, Z = np.meshgrid(np.linspace(x0, x1, 9), np.linspace(z0, z1, 9), indexing="ij"); ring = np.hypot(X - .2, Z + .3) + .25 * wave(X, Z, seed + 90, .8, 3)
+        sheet(m, CONCRETE, np.stack([X, 3.15 - .003 * wave(X, Z, seed + 91, .6, 3), Z], -1), grime=np.clip(.2 + .5 * np.exp(-((ring - .75) / .12) ** 2), 0, 1), out=(0, -1, 0))
+    slab(-.9, .9, -.9, .9, 0)
+    deck = Mesh(); hub = .37
+    def grating(x0, x1, z0, z1, across):
+        """across: its bars lie along x."""
+        a0, a1, b0, b1 = (x0, x1, z0, z1) if across else (z0, z1, x0, x1)
+        put = lambda lo, hi: ((lo[0], lo[1], lo[2]), (hi[0], hi[1], hi[2])) if across else ((lo[1], lo[0], lo[2]), (hi[1], hi[0], hi[2]))
+        for y in np.arange(b0 + .04, b1, .08):
+            plain(deck, O.GRATING, *put((a0 + .038, y - .005, -O.FLOOR + .002), (a1 - .038, y + .005, -O.FLOOR + .032)), .55, .3)
+        for a in (a0, a1 - .036):
+            deck.span(BARE, *put((a + .001, b0, -O.FLOOR - .001), (a + .035, b1, -O.FLOOR + .05)), bevel=.003, wear=.8, grime=.3)
+        for a in (-.17, .17):
+            plain(deck, O.GRATING, *put((a - .004, b0, -O.FLOOR + .010), (a + .004, b1, -O.FLOOR + .018)), .4, .4)
+    # laid() turns the floor over: what is z here is y there
+    end = {d: 2 if d in open_ else 1.6 for d in SIDES}
+    grating(-hub, hub, -hub, hub, True)
+    for k, d in enumerate(SIDES):
+        x, z, _ = SIDES[d]; lo, hi = sorted((hub * (x + z), end[d] * (x + z)))
+        if d in open_:
+            slab(*((min(x * .9, x * 2), max(x * .9, x * 2), -.9, .9) if x else (-.9, .9, min(z * .9, z * 2), max(z * .9, z * 2))), k + 1)
+            grating(*((lo, hi, -hub, hub, False) if x else (-hub, hub, lo, hi, True)))
+            half = Mesh(); ribs(half, k % 2, ((1.9, 2),)); m.merge(half, rot={"s": 0, "e": 90, "n": 180, "w": -90}[d])
+            # The cells' cables end in a box either side, and go on in pipe to the one in the middle
+            arm = Mesh()
+            for s in (-1, 1):
+                arm.span("mat_steel_painted_grey", (min(s * .50, s * .79), 3.062, 1.74), (max(s * .50, s * .79), 3.152, 1.93), bevel=.006, wear=.7, grime=.25); arm.span("mat_steel_painted_grey", (min(s * .53, s * .76), 3.056, 1.765), (max(s * .53, s * .76), 3.064, 1.905), bevel=.003, wear=.7, grime=.2)
+                conduit(arm, [(s * .60, 3.128, 1.745), (s * .60, 3.128, .55 + .05 * s), (s * .11, 3.128, .16)], .013, clips=False)
+                for h in (.8, 1.4):
+                    arm.box(BARE, (.06, .005, .018), (s * .60, 3.146, h), bevel=.001, wear=.6)
+            m.merge(arm, rot={"s": 0, "e": 90, "n": 180, "w": -90}[d])
+        else:
+            O.tread(deck, *((lo, hi, -hub, hub) if x else (-hub, hub, lo, hi)), seed + 100 + k)
+    for sx, dx in ((-1, "w"), (1, "e")):
+        for sz, dz in ((-1, "n"), (1, "s")):
+            a, b = sorted((sx * hub, sx * end[dx])), sorted((sz * hub, sz * end[dz])); O.tread(deck, *a, *b, seed + 110 + sx * 2 + sz)
+    plain(deck, "steel_dark", (-2, -2, -O.FLOOR + .10), (2, 2, -O.FLOOR + .09), 0, 1); m.merge(O.laid(deck, False))
+    G = "mat_steel_painted_grey"; m.span(G, (-.20, 3.050, -.20), (.20, 3.152, .20), bevel=.008, wear=.7, grime=.25); m.span(G, (-.17, 3.043, -.17), (.17, 3.052, .17), bevel=.003, wear=.7, grime=.2)
+    for a in (-1, 1):
+        for b in (-1, 1):
+            m.lathe(BARE, [(.008, 0), (.007, .004), (0, .005)], (a * .145, 3.043, b * .145), look_basis((0, -1, 0)), 8, wear=.8)
+    return m
+
+
+PIECES = {"corridor_straight": corridor_straight, "corridor_straight_b": lambda: corridor_straight(1), "corridor_pipes": lambda: corridor_straight(0, True),
+    "corridor_corner": lambda: junction("ne", 1000), "corridor_t": lambda: junction("nse", 1200), "corridor_cross": lambda: junction("nesw", 1400)}
 THEMES = ("", "green", "mustard", "red")   # the ones a level has

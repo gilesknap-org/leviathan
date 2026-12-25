@@ -32,5 +32,5 @@ Everything here is from Poly Haven and is CC0 1.0 (public domain): no credit, ac
 
 The meshes made from them are `deep/game/world/kit/{boulder,rock_a,rock_b,rock_c,pebbles,jetty_deck,jetty_post,boots,chair,chair_fallen,desk,shelf,crate_*,bench,table_*,reception_desk,shroud}.res` and
 `deep/game/levels/l1_station/{crags_*,strand}.res` (`deep/tools/world/scan_models.py`). The desk keeps the typewriter, tray and cups of the artist's own.
-Walls, tables, the serving counter, the cooker and its hood, rubble and tarpaulins are our own shapes (`deep/tools/world/{fittings,broken,settle}.py`), with the scanned boards above on seats, crates and
+Walls, tables, the serving counter, the cooker and its hood, rubble and tarpaulins are our own shapes (`deep/tools/world/{fittings,openings,overhead,passages,tiling,stores,smalls,joinery,steelware,broken,settle}.py`), with the scanned boards above on seats, crates and
 the reception counter.
