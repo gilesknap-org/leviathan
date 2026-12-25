@@ -28,6 +28,8 @@ func at(t: float) -> void:
 	_paint.set_shader_parameter(&"closing", clampf((t - SHUTS) / (EYES - SHUTS), 0.0, 1.0))
 	_paint.set_shader_parameter(&"opening", clampf((t - EYES) / (CLEAR - EYES), 0.0, 1.0))
 
-## How much of the way the lens still has to go to Marlow's eyes once it is theirs: 1 to 0.
+## How much of the way the lens still has to go to Marlow's eyes once it is theirs, 1 to 0. It comes in at the speed it had,
+## about 1.2 m a second over 40 cm, and settles.
 static func to_go(t: float) -> float:
-	return 1.0 - smoothstep(EYES - 0.35, 0.3, t) if t > EYES else 1.0
+	var u := clampf((t - EYES) / (CLEAR - EYES), 0.0, 1.0)
+	return 2.0 * u * u * u - 3.0 * u * u + 1.0 - 2.7 * (u * u * u - 2.0 * u * u + u)

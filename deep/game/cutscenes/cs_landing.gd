@@ -175,7 +175,7 @@ func _frame() -> void:
 		_came = seat.affine_inverse() * eye
 	elif FLOWN and t < LandingHood.CLEAR and _came != Transform3D.IDENTITY:
 		# The last hand's breadth into the head: no jump in the strip beside the hood
-		eye = seat * Transform3D.IDENTITY.interpolate_with(_came, LandingHood.to_go(t) / LandingHood.to_go(LandingHood.EYES + 0.0001))
+		eye = seat * Transform3D.IDENTITY.interpolate_with(_came, LandingHood.to_go(t))
 	if FLOWN:
 		_hood.at(t)
 		# What only the outside sees has to be gone before the strip beside the hood is Marlow's

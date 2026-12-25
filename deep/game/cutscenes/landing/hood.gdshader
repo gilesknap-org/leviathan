@@ -3,7 +3,7 @@ shader_type canvas_item;
 // a strip of the lit wheelhouse stays in sight all the way, and that is what carries the eye over.
 uniform float closing : hint_range(0.0, 1.0) = 0.0;   // the dark in the hood's lee grows until only the strip is left
 uniform float opening : hint_range(0.0, 1.0) = 0.0;   // from that strip the hem draws away to the left and out of sight
-uniform float strip = 0.19;                           // of the picture's width
+uniform float strip = 0.24;                           // of the picture's width
 uniform float wide = 1.78;
 
 void fragment() {
