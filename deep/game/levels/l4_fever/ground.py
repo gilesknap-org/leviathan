@@ -7,7 +7,7 @@ import body
 import sets
 import solids
 from dress import BLOOD, glow, ribbon
-from membranes import LAMP, MAT, RIB, SICK, VEIL, VESSEL, Walls, bulb, curtain, sheet, strand
+from membranes import LAMP, MAT, RIB, SICK, VEIL, VESSEL, Walls, bulb, curtain, into, nearest, sheet, strand
 from tissue import ring_at
 
 OWN = "../../levels/l4_fever/props/"
@@ -72,7 +72,9 @@ def tended(L, W, o, d, size=1.0, seed=1):
         a = mid[int((k + 1) * 7)]; r = 0.42 * size * math.cos(k * 1.2)
         m.tube(RIB, [a - t * r + s * g.uniform(-.08, .08) - n * 0.03, a - t * r * 0.5 + n * 0.11 * size, a + t * r * 0.5 + n * 0.11 * size, a + t * r + s * g.uniform(-.08, .08) - n * 0.03], 0.028 * size, 6, cap=True, wear=0.02, grime=0, wet=0.5)
     for k in range(6):
-        bulb(m, c + s * g.uniform(-1.3, 1.3) * size + t * g.choice([-1, 1]) * g.uniform(0.42, 0.7) * size + n * 0.05, g.uniform(0.07, 0.15) * size, LAMP, 9, 6, 0.8, n)
+        p = c + s * g.uniform(-1.3, 1.3) * size + t * g.choice([-1, 1]) * g.uniform(0.42, 0.7) * size; r = g.uniform(0.07, 0.15) * size; hit = W.ray(p + n * 0.9, -n, 4)
+        if hit:
+            bulb(m, hit[0] + hit[1] * r * 0.5, r, LAMP, 9, 6, 0.8, hit[1])
     L.mesh(m, solid=False, name="Tended", far=45); glow(L, *(c + n * 0.8), 1.4, 4.5, "8fb8ff")
 
 
@@ -95,7 +97,7 @@ class Set:
 
 
 def scaffold(L, m, x, y, z, yaw, floors=2, w=2.2, d=1.5):
-    k = solids.Mesh(); h = 2.1 * floors + 0.9; g = np.random.default_rng(int(x * 7 + z))
+    k = solids.Mesh(); h = 2.1 * floors + 1.0; g = np.random.default_rng(int(x * 7 + z))
     for sx in (-w / 2, w / 2):
         for sz in (-d / 2, d / 2):
             k.rod("steel", (sx, -0.3, sz), (sx, h, sz), 0.03, 7, grime=0.5)
@@ -128,17 +130,17 @@ def sampling(L, W, x, y, z, yaw, seed=2):
     s.lamp("desk", 0.7, 0.1, 160, up=0.78)
 
 
-def tea(L, W, x, y, z, yaw, seed=3):
+def tea(L, W, x, y, z, yaw, seed=3, low=0.0):
     """Somebody sat here, in here, and had a cup of tea."""
     L.set(sets.tea_break, x, y, z, yaw, seed=seed, ground=True)
-    s = Set(L, W, x, y, z, yaw, seed); s.put("lamp_cage", -1.7, 0.6); s.put("radio", 1.5, 0.7, 20); s.put("crate_wood_broken", 2.0, -0.6, 40)
+    s = Set(L, W, x, y, z, yaw, seed); s.put("lamp_cage", -1.7, 0.6); s.put("radio", 1.5, 0.7, 20, up=-low); s.put("crate_wood_broken", 2.0, -0.6, 40)
 
 
-def spill(L, W, x, y, z, yaw, seed=4):
+def spill(L, W, x, y, z, yaw, seed=4, low=0.0):
     """Left in a hurry."""
     s = Set(L, W, x, y, z, yaw, seed)
     for n, a, b, r in (("minecart_tipped", 0, 0, 0), ("debris", 1.5, 0.9, 40), ("helmet", 1.1, -0.9, 100), ("boots", -1.3, 1.0, 60), ("gas_bottle", 1.9, -0.2, 0), ("crate_wood_broken", -1.6, -0.7, 25), ("papers", 0.4, 1.5, 10)):
-        s.put(n, a, b, r)
+        s.put(n, a, b, r, up=-low if n == "boots" else 0.0)
 
 
 # ---- Passages --------------------------------------------------------------------------------
@@ -164,7 +166,7 @@ def passage(L, W, path, step=4.2, height=1.7, sick=False, seed=1, drips=True):
             for k in range(3):
                 a = W.ray(c + (0, height + 0.4, 0) + f * (k - 1) * 0.5, side * sgn + np.array([0, 0.9 - k * 0.2, 0]), 9); b = W.ray(c + (0, 0.7, 0) + f * (k - 1) * 0.9, side * sgn + np.array([0, -0.25, 0]), 9)
                 if a and b:
-                    strand(m, a[0], b[0] + np.array([0, 0.1, 0]) - side * sgn * 0.1, 0.05, 0.05, dark, seed=i * 5 + k)
+                    u, v = into(a), into(b); strand(m, u, v, 0.05 * max(1.0, np.linalg.norm(u - v) / 4.4), 0.05, dark, seed=i * 5 + k)
         elif kind == 2:
             top = W.hang([c + (0, height, 0) + side * w for w in (-1.7, -0.6, 0.6, 1.7)], 5)
             if top and min(t[1] for t in top) - c[1] > 3.0:
@@ -173,7 +175,8 @@ def passage(L, W, path, step=4.2, height=1.7, sick=False, seed=1, drips=True):
             hit = W.ray(c + (0, height, 0), (0, 1, 0), 8)
             if hit:
                 L.effect("drip", hit[0][0], hit[0][1] - 0.1, hit[0][2], size=(1.2, 1, 1.2))
-    L.mesh(m, solid=False, name="Passage", far=45)
+    if m.parts:
+        L.mesh(m, solid=False, name="Passage", far=45)
 
 
 def carpets(L):
@@ -195,16 +198,19 @@ def hall(L, W):
         a = np.linspace(0, 2 * math.pi, 61)[:-1]
         q = np.array([[math.sin(b) * (r + 0.12 * math.sin(b * 9)), 0.02 + 0.04 * math.sin(b * 7), -math.cos(b) * (r + 0.12 * math.sin(b * 9))] for b in a]); m.tube(VESSEL if k else RIB, q, th, 8, closed=True, cap=False, wear=0.1, grime=0.0, wet=0.5)
     g = np.random.default_rng(12)
-    for a, r, h in ((32, 17.5, 6), (68, 18, 7.5), (114, 18, 6), (244, 18, 6.5), (296, 18, 8), (330, 17.5, 5.5)):      # guys from the lobes to the floor
+    skin = {c["name"]: c["mesh"] for c in L.custom if c["name"].startswith("Lobe")}
+    for i, (a, r, h) in enumerate(((32, 17.5, 6), (68, 18, 7.5), (114, 18, 6), (244, 18, 6.5), (296, 18, 8), (330, 17.5, 5.5))):      # guys from the lobes to the floor
         for s in (-1, 1):
-            u, v = ring_at((0, 0), r - 1.5, a + s * 13, h), ring_at((0, 0), r - 3 + g.uniform(-1, 4), a + s * g.uniform(19, 25), 0.0)
+            u, v = ring_at((0, 0), r - 1.5, a + s * 13, h), ring_at((0, 0), r - 3 + g.uniform(-1, 4), a + s * g.uniform(19, 25), -0.35)
+            u = nearest(skin[f"Lobe{i}"], u, VEIL); c = np.array(ring_at((0, 0), r, a, h)); u = u + (c - u) / np.linalg.norm(c - u) * 0.18
             strand(m, u, v, 0.09, 0.3, VESSEL, seed=int(a + s))
     # Channels: what she sweats, running to the pit
     for i, pts in enumerate(body.CHANNELS):
         v, n, idx, flow, uv = ribbon([(x, -0.13, z) for x, z in pts], 0.95, 0.35); m.add(BLOOD, v, n, idx, flow, uv=uv)
-    L.mesh(m, solid=False, name="HallFloor")
+    L.mesh(m, solid=False, name="HallFloor");
+    L.mesh(solid, solid=True, name="HallHorns"); solid = solids.Mesh()
     scaffold(L, solid, 11.8, 0, -1.8, 80, 2)
-    L.mesh(solid, solid=True, name="HallHorns")
+    L.mesh(solid, solid=True, name="Scaffold")
     gang(L, W, 13.4, 0, 2.2, 100, 1); sampling(L, W, -9.5, 0, 18.5, 200, 2); spill(L, W, 6.0, 0, -22.5, 160, 4); tea(L, W, -21.0, 0, -1.5, 90, 3)
     tended(L, W, (0, 1.5, 0), ring_at((0, 0), 1, 272, 0.02), 1.4, 1); tended(L, W, (0, 1.6, 0), ring_at((0, 0), 1, 187, 0.02), 1.2, 2); tended(L, W, (0, 11.4, 0), ring_at((0, 0), 1, 172, 0), 1.3, 3)
     L.effect("spores", 0, 8, 0, size=(26, 9, 26), color="ffb8a0")
@@ -221,7 +227,7 @@ def bore(L, W):
             hit = W.ray(c + (0, 3, 0) + f * g.uniform(-1.4, 1.4), side * g.uniform(-0.9, 0.9) + (0, 1, 0), 8)
             if hit and hit[0][1] - c[1] > 4.2:
                 l = g.uniform(0.5, 1.7); r = g.uniform(0.07, 0.2); q = np.linspace(0, 1, 7)[:, None]
-                m.tube(VESSEL, hit[0] - np.array([0, 1, 0]) * l * q + side * np.sin(q * 3 + i) * 0.12 * l, r * np.array([1.8, 1.1, 0.95, 0.9, 0.95, 1.1, 0.8]), 9, cap=True, wear=0.2, grime=0.3, wet=0.7)
+                m.tube(VESSEL, hit[0] - np.array([0, 1, 0]) * (l * q - 0.15 * (1 - q)) + side * np.sin(q * 3 + i) * 0.12 * l, r * np.array([1.8, 1.1, 0.95, 0.9, 0.95, 1.1, 0.8]), 9, cap=True, wear=0.2, grime=0.3, wet=0.7)
                 if k == 0 and i % 4 == 0:
                     L.effect("drip", hit[0][0], hit[0][1] - l, hit[0][2], size=(0.4, 1, 0.4))
         if i % 2:                                        # new skin across the angle of wall and floor
@@ -275,9 +281,9 @@ def build(L):
     sampling(L, W, 47.0, -2.9, 15.2, 30, 5); x, z = body.GARDEN
     m, solid = solids.Mesh(), solids.Mesh(); fan(m, W, (x, z), -1.0, [(a, 3.0, 12.5) for a in (10, 58, 95, 150, 188, 240, 300)], 10, 0.24, SICK); horns(L, solid, W, (x, z), -1.0, 6.4, (30, 75, 150, 250, 285, 320), 2.0, seed=6)
     L.mesh(m, solid=False, name="GardenFloor", far=60); L.mesh(solid, solid=True, name="GardenHorns", far=70)
-    spill(L, W, x + 8, -1, z + 7.5, 40, 7); L.effect("spores", x, 10, z, size=(12, 12, 12), color="ffb060"); L.effect("spores", x, 28, z, size=(10, 6, 10), color="ffb060")
+    spill(L, W, x + 8, -1, z + 7.5, 40, 7, low=0.04); L.effect("spores", x, 10, z, size=(12, 12, 12), color="ffb060"); L.effect("spores", x, 28, z, size=(10, 6, 10), color="ffb060")
     m = solids.Mesh(); fan(m, W, (-30, -70), -15.0, [(a, 2.0, 14) for a in range(0, 360, 36)], 11, 0.22, SICK); L.mesh(m, solid=False, name="NurseryFloor", far=45)
-    tea(L, W, -24.5, -15, -60.5, 200, 8); L.effect("spores", -30, -11, -70, size=(15, 4, 13), color="ffb060"); L.effect("spores", 29, -2, -57, size=(12, 4, 11), color="ffb060")
+    tea(L, W, -24.5, -15, -60.5, 200, 8, low=0.03); L.effect("spores", -30, -11, -70, size=(15, 4, 13), color="ffb060"); L.effect("spores", 29, -2, -57, size=(12, 4, 11), color="ffb060")
     m = solids.Mesh(); fan(m, W, (0, 0), -14.0, [(a, 1.6, 7.5) for a in (20, 75, 120, 165, 230, 275, 330)], 12, 0.2); L.mesh(m, solid=False, name="PitFloor", far=40)
     s = Set(L, W, 2.4, -14, -3.6, 30, 9)      # what has fallen down the windpipe over the months
     for n, a, b, r in (("pipe_bend", 0, 0, 10), ("helmet", 1.0, 0.4, 60), ("crate_wood_broken", -0.9, 0.9, 30), ("debris", 0.5, -1.0, 0), ("mug", 1.3, -0.6, 0)):
