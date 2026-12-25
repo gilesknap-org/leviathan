@@ -26,7 +26,9 @@ func _run() -> void:
 	var ids: Array[int] = []
 	for who: String in ["host", "guest"]:
 		OS.set_environment("XDG_DATA_HOME", folder.path_join("data_" + who))
-		ids.append(OS.create_process(OS.get_executable_path(), way + PackedStringArray(["--path", ProjectSettings.globalize_path("res://"),
+		# UNDER=<program>: the host runs under it, a debugger for instance.
+		var under := OS.get_environment("UNDER") if who == "host" else ""
+		ids.append(OS.create_process(under if under else OS.get_executable_path(), way + PackedStringArray(["--path", ProjectSettings.globalize_path("res://"),
 			"--log-file", folder.path_join(who + ".log"), "--script", "res://coop/puzzles/tests/net_side.gd", "--", who,
 			str(port if who == "host" else port + 1), o.rooms, str(int(float(o.delay) * 0.12) + 10), o.acts])))
 	while Time.get_ticks_msec() - started < float(o.most) * 1000.0 and ids.any(func(id: int) -> bool: return OS.is_process_running(id)):
