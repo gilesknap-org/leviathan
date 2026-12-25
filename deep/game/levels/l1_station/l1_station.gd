@@ -2,8 +2,15 @@ extends Level
 # Station Nine: three breakers in any order, the main switch, steam for the shaft door, then the way down.
 
 const BREAKERS := {&"l1_dorms": "dorms", &"l1_shop": "shop", &"l1_tunnel": "tunnel"}
+const SIEGES: Array[String] = ["CommonFight", "ShopFight", "HubAmbush", "TunnelFight", "PumpFight"]
+const SIEGE_LOOK := 4.0
+const THE_BOTTOM := -60.0
 
 @onready var _world: WorldFx = $World
+
+## By enemy: where it was, and for how long it has not left. By fight: how many are left, and since when.
+var _held := {}
+var _lull := {}
 
 func _ready() -> void:
 	# The kinder first level is for Story and Standard
@@ -11,13 +18,17 @@ func _ready() -> void:
 		(find_child("PumpFight") as EncounterZone).waves = ["skitter*4", "skitter*2, host*2", "host*2, skitter*3"]
 		(find_child("CommonFight") as EncounterZone).waves = ["skitter*2, host"]
 		(find_child("CheckGallery") as Checkpoint).restore_health = 0.0
-		find_child("InjectorHub").free()
 	super()
 
 func _start() -> void:
 	Game.flag_changed.connect(_on_flag)
 	zone_entered.connect(_on_zone)
 	(find_child("CsPower") as Cutscene).line_spoken.connect(_on_power_line)
+	var watch := Timer.new()
+	watch.wait_time = SIEGE_LOOK
+	watch.autostart = true
+	watch.timeout.connect(_siege)
+	add_child(watch)
 	_board(bool(Game.flag(&"l1_power")), 0.0)
 	_waltz()
 	# A reload brings the lamps back without the show
@@ -32,6 +43,35 @@ func _start() -> void:
 		if not Game.flag(&"l1_awake"):
 			Game.set_flag(&"l1_awake")
 
+## A fight ends with its last enemy, and the boiler door waits for the pump hall's: none may sulk, or wedge itself out of sight.
+func _siege() -> void:
+	if not player.alive or Story.in_cutscene:
+		return
+	for id: String in SIEGES:
+		var zone := find_child(id, true, false) as EncounterZone
+		if zone and zone.running:
+			_press_on(zone, player.global_position)
+
+func _press_on(zone: EncounterZone, at: Vector3) -> void:
+	# How many were left at the last look, and for how long that has not changed
+	var past: Array = _lull.get(zone.name, [-1, 0.0])
+	var lull: float = past[1] + SIEGE_LOOK if zone.remaining() == past[0] else 0.0
+	_lull[zone.name] = [zone.remaining(), lull]
+	for e: Enemy in zone._alive:
+		if not is_instance_valid(e) or not e.alive:
+			continue
+		if not e.is_hunting():
+			e.told(at, randf_range(0.0, 1.0))
+		var was: Array = _held.get(e.get_instance_id(), [Vector3.INF, 0.0])
+		var stays: float = was[1] + SIEGE_LOOK if e.global_position.distance_to(was[0]) < 1.5 else 0.0
+		_held[e.get_instance_id()] = [was[0] if stays else e.global_position, stays]
+		var lost := e.global_position.y < THE_BOTTOM
+		if lost or (stays >= 12.0 or lull >= 40.0) and e.global_position.distance_to(at) > 8.0 and not EncounterZone._seen(get_viewport().get_camera_3d(), e.global_position):
+			e.global_position = zone._entrance(e.id).global_position + Vector3.UP * 0.2
+			e.velocity = Vector3.ZERO
+			e.reset_physics_interpolation()
+			_held.erase(e.get_instance_id())
+
 func _on_zone(entered: Zone, _first: bool) -> void:
 	if entered.name == &"Reception" and not Game.flag(&"l1_inside"):
 		Game.set_flag(&"l1_inside")
@@ -44,10 +84,15 @@ func _on_flag(flag: StringName, value: Variant) -> void:
 	if BREAKERS.has(flag):
 		_world.set_power(BREAKERS[flag], true, 2.0, player.global_position)
 		_count()
+		if flag == &"l1_shop":
+			# Shows the short way back, and nothing is left waiting behind it
+			(find_child("DoorBridge") as Door).open()
 	elif flag == &"l1_power":
 		_power()
 	elif flag == &"puzzle_boiler":
 		_world.set_power("thaw", true)
+		# Or a fall in the shaft would cost the whole pump hall
+		(find_child("CheckPumps") as Checkpoint).activate()
 		Game.set_objective("Go through the shaft door and follow the voice")
 	elif flag == &"l1_lift":
 		finish()

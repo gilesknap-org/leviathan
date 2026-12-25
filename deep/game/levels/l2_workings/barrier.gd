@@ -34,4 +34,7 @@ func _gone() -> void:
 	hide()
 	_body.collision_layer = 0
 	(Game.level.find_child(shown, true, false) as Node3D).hide()
+	for tub: Node3D in Game.level.get_node("Play").find_children("Tub?", "Node3D", false, false):
+		if shown == "TubLoad":
+			tub.hide()
 	(Game.level.get_node("Play/" + prompt) as Interactable).enabled = false

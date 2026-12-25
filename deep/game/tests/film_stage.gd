@@ -154,6 +154,11 @@ func _act(what: String) -> void:
 	if what.begins_with("kill/"):
 		_kill(StringName(what.split("/")[1]), _vec(what.split("/")[2]), StringName(what.get_slice("/", 3)) if what.count("/") > 2 else &"")
 		return
+	if what.begins_with("climb/"):
+		for brood: Node in get_tree().get_nodes_in_group(&"enemy"):
+			if brood is Brood:
+				(brood as Brood)._climb((brood as Brood).perches.get_child(int(what.get_slice("/", 1))))
+		return
 	if what in ["lie", "wake", "unhook"]:
 		for enemy: Enemy in get_tree().get_nodes_in_group(&"enemy"):
 			match what:
