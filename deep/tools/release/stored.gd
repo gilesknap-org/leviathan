@@ -95,8 +95,8 @@ func _text(v: Variant, deep := 0) -> String:
 		for p in res.get_property_list():
 			if p.usage & PROPERTY_USAGE_STORAGE and not p.name in ["resource_path", "resource_scene_unique_id"]:
 				var value: Variant = res.get(p.name)
-				if value != null or not res is ShaderMaterial:
-					bits.append("%s=%s" % [p.name, _text(value, deep + 1)])
+				var unset := value == null and res is ShaderMaterial and (res as ShaderMaterial).shader != null
+				bits.append("%s=%s" % [p.name, "UNSET " + (res as ShaderMaterial).shader.resource_path if unset else _text(value, deep + 1)])
 		return "<%s %s>" % [res.get_class(), "; ".join(bits)]
 	if v is Array:
 		return "[%s]" % ", ".join(v.map(_text.bind(deep + 1)))

@@ -58,6 +58,20 @@ def as_the_shader_says(what, unset, value):
     return bool(have) and all(abs(a - b) < 1e-4 for a, b in zip(want, have))
 
 
+def same(what, value, now):
+    if value.startswith('UNSET ') and as_the_shader_says(what, value, now):
+        return True
+    # A material kept inside a scene is filled in the same way, one setting at a time
+    was, became = value.split('; '), now.split('; ')
+    if '=UNSET ' not in value or len(was) != len(became):
+        return False
+    for a, b in zip(was, became):
+        name, _, unset = a.partition('=UNSET ')
+        if a != b and not (unset and b.startswith(name + '=') and as_the_shader_says(name, 'UNSET ' + unset.rstrip('>'), b[len(name) + 1:].rstrip('>'))):
+            return False
+    return True
+
+
 project, pack = values(sys.argv[2]), values(sys.argv[3])
 packed = {file for file, _, _ in pack}
 bad = []
@@ -73,7 +87,7 @@ for (file, node, what), (value, without) in project.items():
             bad.append(f'LOST     {where} = {value[:120]}')
     else:
         now = pack[file, node, what][0]
-        if now != value and not (value.startswith('UNSET ') and as_the_shader_says(what, value, now)):
+        if now != value and not same(what, value, now):
             bad.append(f'CHANGED  {where}: {value[:120]} became {now[:120]}')
 for (file, node, what), (value, without) in pack.items():
     # The editor writes these two out for whatever fills the screen
