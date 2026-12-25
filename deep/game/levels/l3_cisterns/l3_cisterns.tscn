@@ -4049,6 +4049,11 @@ script = ExtResource("41_sl2n6")
 kind = "amber"
 amount = 3
 
+[node name="RivetsChoirDoor" type="Node3D" parent="Play" unique_id=1852409301]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.4, 2.25, 6.9)
+script = ExtResource("41_sl2n6")
+amount = 24
+
 [node name="RivetsNave" type="Node3D" parent="Play" unique_id=1852409257]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.6, 3.45, 8.4)
 script = ExtResource("41_sl2n6")

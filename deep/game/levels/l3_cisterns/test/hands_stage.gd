@@ -2,6 +2,7 @@ extends "res://levels/l3_cisterns/test/run_stage.gd"
 # The playthrough without any help. Where run_stage.gd would move the player, press a thing for them, set a flag or let a puzzle
 # solve itself, this presses keys instead, and if that does not do it, it says BLOCK and ends where it stands.
 # way=perches: by the rings to the rib stair's upper window, past the terrace. way=sides: the low door and the lance shelf, in and out again.
+# way=touch: put down near each, it walks in and does by hand what no way passes: the choir door's rivets, the locks, the humming pipe, the two reels.
 # The tide is waited for, not set. Steps of its own: stair (the drowned stair), threads (the grapple).
 
 const START := 4
@@ -27,7 +28,9 @@ func play(args: PackedStringArray) -> void:
 	for a in args:
 		if a.begins_with("way="):
 			way = a.trim_prefix("way=")
-	if way != "choir":
+	if way == "touch":
+		route = [["the hands' work", way, Vector3.INF, ""]]
+	elif way != "choir":
 		var own: Array = [[way, way, Vector3.INF, ""]]
 		route = ROUTE.slice(0, START) + own + ([] if way == "sides" else ROUTE.slice(11 if way == "perches" else REST))
 	else:
@@ -55,6 +58,7 @@ func _step(s: Array) -> void:
 		"threads": await _threads()
 		"perches": await _threads(PERCHES)
 		"sides": await _sides()
+		"touch": await _touches()
 		"pick":
 			var had := [Game.loadout.reserve.get("rivets", 0), Game.loadout.flares]
 			var there := is_instance_valid(_find(s[3]))
@@ -261,6 +265,90 @@ func _puzzle(room: PuzzleRoom, title: String) -> void:
 		if not await _steer(room.to_global(p), 0.4, 10.0):
 			_block("could not leave the card room")
 	_bot.release_all()
+	_hands(true)
+
+func _touches() -> void:
+	await _put_down(Vector3(17, 2.3, 8))
+	await _step(["choir door rivets", "pick", Vector3(26.4, 2.3, 6.9), "RivetsChoirDoor"])
+	await _put_down(Vector3(2.4, 18.2, -44))
+	await _locks(_find("Puzzle_locks") as PuzzleRoom)
+	await _put_down(Vector3(45.5, 5.3, -12))
+	await _walk(Vector3(58, 6.3, -18), "the humming pipe")
+	_hands(false)
+	await _steer(Vector3(58.8, _player.global_position.y, -20.4), 0.4, 8.0)
+	await _strike("Answer")
+	await _put_down(Vector3(17, 33.7, 26.5))
+	await _walk(Vector3(24.8, 33.4, 25.0), "the reels", 0.8)
+	for id: String in ["CopyHere", "CopyHello"]:
+		await _strike(id)
+	_say("   flags: here %s, hello %s" % [Game.flag(&"phrase_here"), Game.flag(&"phrase_hello")])
+	if not (Game.flag(&"phrase_here") and Game.flag(&"phrase_hello")):
+		_block("a reel was not heard")
+	if not dead:
+		print("RUN PART the hands' work passed in %.0f s" % clock)
+	dead = true
+	stalled = true
+
+func _put_down(at: Vector3) -> void:
+	_player.global_position = at
+	_player.velocity = Vector3.ZERO
+	_idle = 0.0
+	for i in 40:
+		await _tick()
+
+## Turn to a thing and press when it is the thing that would answer.
+func _strike(id: String) -> void:
+	if dead:
+		return
+	var node := _find(id) as Interactable
+	var spent := [false]
+	node.used.connect(func(_p: Player) -> void: spent[0] = true)
+	_hands(false)
+	for i in 360:
+		_look(node.use_point())
+		_bot._key("use", _player.interact.target == node and i % 40 < 12)
+		await _tick()
+		if spent[0]:
+			break
+	_bot._key("use", false)
+	if spent[0]:
+		_say("   %s used from %s, %.1f m from the eye" % [id, _here(), _player.view.aim_origin().distance_to(node.use_point())])
+	else:
+		_block("could not use %s, prompt '%s'" % [id, _player.interact._text])
+	# Until it has played out
+	for i in 400:
+		await _tick()
+	_hands(true)
+
+## In from the camp, each wheel and gate from the floor before it, and out again.
+func _locks(room: PuzzleRoom) -> void:
+	await _walk(room.to_global(Vector3(0, 0, 1.2)), "the locks", 0.6)
+	if dead:
+		return
+	_hands(false)
+	var puzzle := room.get_child(0) as LocksPuzzle
+	var way: Array[Vector3] = [Vector3(0, 0, -1.2), Vector3(0, 0, -7.0), Vector3(0, 0, -8.0)]
+	for p in way:
+		await _steer(room.to_global(p), 0.3, 8.0)
+	var moves := 0
+	while not puzzle.is_solved and not dead:
+		_idle = 0.0
+		var move := puzzle.next_move()
+		if not move:
+			await _tick()
+			continue
+		var piece: PuzzlePiece = move[0]
+		await _steer(room.to_global(Vector3(piece.position.x, 0, -8.0)), 0.3, 8.0)
+		if not await _touch(puzzle, piece, func() -> bool: return puzzle.busy):
+			_block("%s does not answer, prompt '%s'" % [piece.name, _player.interact._text])
+			return
+		moves += 1
+		_say("   %s from %s" % [piece.name, room.to_local(_player.global_position).snapped(Vector3.ONE * 0.1)])
+	_say("   the locks by hand, %d moves, solved %s" % [moves, puzzle.is_solved])
+	way.reverse()
+	for p in way + ([Vector3(0, 0, 1.2)] as Array[Vector3]):
+		if not await _steer(room.to_global(p), 0.4, 10.0):
+			_block("could not leave the locks")
 	_hands(true)
 
 ## Look at a piece until it answers, then press.
