@@ -95,9 +95,9 @@ class Build:
                 if z not in (64, 68):
                     L.piece("jetty_post", x, 0.05, z)
         L.piece("jetty_post", 0.4, -0.7, 65.6, tilt=(14, 18)); L.piece("jetty_post", 4.3, -1.0, 64.5, tilt=(-10, -24))
-        L.piece("cutter", 7.6, SEA + 0.25, 84.5, 14, tilt=(4, 9))
-        L.cable((5.6, 0.6, 80), (3.9, 0.7, 80), 0.15, 0.03, "rope"); L.cable((6.4, 0.9, 88.5), (3.9, 0.7, 88), 0.05, 0.03, "rope")
-        for x, z, k, y in ((11.5, 78, 2.0, 200), (10.5, 90, 1.7, 20), (13, 85, 2.4, 100), (-9, 66, 1.6, 40), (-14, 72, 2.2, 160), (12, 62, 1.5, 300), (-7, 86, 1.3, 90)):
+        L.node("NellieAshore", (11.5, SEA + 0.7, 84.0), -135, name="Nellie", pitch=2.5, roll=4)
+        L.cable((5.5, 0.1, 80.8), (3.9, 0.7, 84), 0.2, 0.03, "rope"); L.cable((8.3, -0.1, 78.0), (3.9, 0.7, 76), 0.35, 0.03, "rope")
+        for x, z, k, y in ((11.5, 78, 2.0, 200), (10.5, 90, 1.7, 20), (17.8, 87.2, 2.4, 100), (-9, 66, 1.6, 40), (-14, 72, 2.2, 160), (12, 62, 1.5, 300), (-7, 86, 1.3, 90)):
             L.piece("boulder", x, SEA - 0.9, z, y, k)
         # Survey posts: a line that used to be at the water's edge
         for i, x in enumerate((-16, -10, -4, 9, 15)):
