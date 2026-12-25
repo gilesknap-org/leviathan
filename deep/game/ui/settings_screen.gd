@@ -166,7 +166,7 @@ func _buttons() -> void:
 func _comfort() -> void:
 	_row(&"subtitles", "Subtitles").toggle()
 	_row(&"subtitle_size", "Subtitle size").slider(0.8, 1.8, 0.1)
-	_row(&"hud_size", "Size of words in play", "Prompts, hints, ammunition and health. Raise it to play from a sofa.").slider(0.9, 1.7, 0.05)
+	_row(&"hud_size", "In-game text size", "Prompts, hints, ammunition and health. Turn it up if you play from the sofa.").slider(0.9, 1.7, 0.05)
 	_row(&"colour_safe", "Hit marks", "Hits on weak spots have a blue mark with a different shape.").choices(["Standard", "Colour-safe"], [false, true])
 	_row(&"reduce_motion", "Reduce motion", "No view tilt, no landing dip, no rush lines, far less shake.").toggle()
 	_row(&"shake", "Screen shake").slider(0, 1, 0.05)

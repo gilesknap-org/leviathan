@@ -47,7 +47,7 @@ func _process(delta: float) -> void:
 	elif player.arsenal.current == &"spanner" and not Game.flag(&"hint_swing"):
 		_say(&"hint_swing", "{fire} Swing the spanner", [&"fire"])
 	elif player.arsenal.current == &"rivet_gun" and not Game.flag(&"hint_aim"):
-		_say(&"hint_aim", "{fire} Shoot   {aim} Aim. The glowing parts are soft.", [&"aim"])
+		_say(&"hint_aim", "{fire} Shoot   {aim} Aim for the glowing parts", [&"aim"])
 	elif player.arsenal.owned().size() > 1 and not Game.flag(&"hint_wheel"):
 		_say(&"hint_wheel", "Tap {weapon_wheel} to switch weapons. Hold to choose.", [&"weapon_wheel"])
 
@@ -76,7 +76,7 @@ func _on_device() -> void:
 
 static func sprint_text() -> String:
 	if Controls.pad_active and Controls.same_button(&"sprint", &"dash"):
-		return "{jump} Jump   {sprint} Sprint while moving forwards, press again to dash"
+		return "{jump} Jump   {sprint} Sprint while moving forwards. Press again to dash."
 	var latched := Controls.pad_active or Settings.on(&"toggle_sprint")
 	return "{jump} Jump   {sprint} %s   {dash} Dash" % ("Sprint" if latched else "Hold to sprint")
 
