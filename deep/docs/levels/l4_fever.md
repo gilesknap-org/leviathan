@@ -140,7 +140,7 @@ These two walks are from the build before, and there the script did top up the a
 | Mortal, seed 2 | yes | 657 s | 0 | 0, after 337 damage |
 | Mortal, seed 1 | no | 891 s | 0 | second fight of the bore |
 
-Frame time, High at 1440p, over the level's views without fights, also on the build before: mean 5.2 ms, worst 6.1 ms.
+Frame time, High at 1440p, over the level's views without fights, on this build: mean 5.1 ms, worst 6.1 ms.
 
 ## Secrets, plain to subtle
 
