@@ -15,6 +15,8 @@ signal refused
 ## Opens when the player comes near, instead of by hand.
 @export var automatic := false
 @export var stays_open := true
+## A hunter can work the handle too, whenever the player could. Clear it where nothing should follow.
+@export var lets_hunters := true
 @export_group("Lock")
 @export var needs_key := &""
 @export var needs_flag := &""
@@ -89,6 +91,16 @@ func load_state(value: Variant) -> void:
 func locked() -> bool:
 	return sealed or (needs_key and needs_key not in Game.loadout.keys) or (needs_flag and not Game.flag(needs_flag)) \
 		or (needs_power and not Game.flag(needs_power))
+
+## Whether something hunting can open it. A door that has to do with a puzzle stays the player's.
+func yields() -> bool:
+	return lets_hunters and not automatic and not is_open and not locked() and not needs_flag.begins_with("puzzle_")
+
+## The door that `panel` is the moving part of.
+static func of(panel: Node) -> Door:
+	while panel and not panel is Door:
+		panel = panel.get_parent() if not panel is Level else null
+	return panel as Door
 
 func prompt_text() -> String:
 	if sealed:

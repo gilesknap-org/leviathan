@@ -114,8 +114,8 @@ func playing_recording() -> StringName:
 
 # ---- cutscenes ---------------------------------------------------------
 
-## Play a cutscene to its end: `await Story.cutscene(&"cs_power")`.
-func cutscene(id: StringName) -> void:
+## Play a cutscene to its end: `await Story.cutscene(&"cs_power")`. With `seen` it is over at once, as if skipped.
+func cutscene(id: StringName, seen := false) -> void:
 	if in_cutscene:
 		push_warning("Cutscene '%s' asked for during another" % id)
 		return
@@ -124,7 +124,7 @@ func cutscene(id: StringName) -> void:
 	in_cutscene = true
 	cutscene_started.emit(id)
 	Music.duck(true)
-	await _player.play(id, script_data.get("cutscenes", {}).get(String(id), []))
+	await _player.play(id, script_data.get("cutscenes", {}).get(String(id), []), seen)
 	Music.duck(false)
 	in_cutscene = false
 	_captions.clear()
@@ -144,7 +144,9 @@ func say_line(entry: Dictionary) -> void:
 func stop() -> void:
 	_token += 1
 	_speaking = false
-	_recording = &""
+	if _recording:
+		_recording = &""
+		Music.duck(false)
 	_pending = &""
 	_voice.stop()
 	_captions.clear()
@@ -159,6 +161,10 @@ func hush() -> void:
 func voice_length(id: StringName, text: String) -> float:
 	var stream := _stream(id)
 	return stream.get_length() if stream else 1.1 + text.length() * 0.055
+
+## How far the voice is into its line, in seconds; -1 when it is silent.
+func voice_at() -> float:
+	return _voice.get_playback_position() + AudioServer.get_time_since_last_mix() - AudioServer.get_output_latency() if _voice.playing else -1.0
 
 func _stream(id: StringName) -> AudioStream:
 	var path := "res://audio/voice/%s.ogg" % id

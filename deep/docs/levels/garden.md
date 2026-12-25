@@ -61,13 +61,36 @@ Notes run out as bright rings through ground and plants. Cuts are scorched and r
 - The strider sets off when somebody has stood on its back for a second and a half, waits at either end, and comes back for whoever is at the other one.
 - For two players: every way is wide enough for two, nothing divides them, the strider's back is 6 m across.
 
+## The three cuts
+
+- **Light** (`garden_mending.gd`, `garden_dish.gd`). One flower sends out a beam. Touch the next two to turn them (three and four aims each) until the light goes from flower to flower into the cut. Any order,
+  nothing to lose.
+- **Water** (`garden_mending.gd`). Two cushions; both must be down at once to fill the bulb over the cut. Stand on one and Biscuit goes and sits on the other. Alone it works too: a cushion takes nine seconds
+  to come up. Two players take one each.
+- **Song.** The puzzle `duet`, made elsewhere.
+
+## Who lives here
+
+`garden_life.gd` puts them in when the level opens and feels for the ground itself, so moving them needs no rebuild.
+
+- The **strider**: `deep/tools/creatures_garden/strider.py` (Blender, 45 000 triangles, one 2k set) and `garden_strider.gd`. It looks round at whoever climbs on, looks back now and then on the way, and leans its
+  neck aside at the far shelf. Biscuit rides too.
+- **Lantern-snails** (12), one of which brings the pebble in `cs_garden`. **Ribbon fish** in six shoals, moved by their shader. **Shy flowers** (about 45) that shut when touched or hurried past, and stay open for
+  whoever walks softly. **Wardens at grass** (3) with young that run up to look.
+- Biscuit follows from the start, points at the cuts and sniffs at what sings.
+- `lift.gdshader` lies over every baked animal here: without it they stand black among plants that glow.
+
 ## Stand-ins (to be replaced)
 
-- Cuts of light and water: a touch closes them. The two puzzles are not built.
-- Cut of song: the puzzle `duet`, made elsewhere; until it lands the door leads to the usual grey room with a switch.
-- The strider has a first body made in code. Snails, ribbon fish, folding things, grazing wardens and young are not in yet. Biscuit is not placed.
-- `cs_garden` plays its lines over the player's own view: no staging, no pebble.
-- The picnic is a note and an injector on the ground: no basket.
+- Cut of song: until `duet` lands, its door leads to the usual grey room with a switch.
+
+## Tests
+
+`run.sh headless --fixed-fps 60 --script res://levels/garden/playtest.gd -- walk` goes from the start to the exit with real key presses (walking, turning the flowers, standing on a cushion, stepping on to the
+strider, the last fight, the thin wall); `walk from=6` starts at a later step. The player is invulnerable, and the puzzle `duet` is granted at its door. `-- falls` drops the player off every open edge and into
+both pools, and wants them unhurt, standing, and with a way back on foot. Run the two apart: finishing the level pauses the game.
+
+Last run: 24 of 24 marks reached by `check`, the walk takes about three minutes with no help by hand (66 s of it the ride), no faulty fall.
 
 ## Words for the copy editor
 
@@ -75,19 +98,19 @@ Notes run out as bright rings through ground and plants. Cuts are scorched and r
 | --- | --- |
 | Places | The Garden / The Grazing / The Great Hollow / Where the Rope Comes Down / The Thin Wall |
 | Secrets | Where the Snails Keep Their Lamps / Behind the Falling Water / Somebody Small Was Here |
-| Objectives | Close the three cuts in the east wall / Two cuts still open / One cut still open / The way on is opening / Cross the hollow / Go through |
-| Prompts | Touch / Touch the cut |
+| Objectives | Heal the three cuts / Heal two more cuts / Heal the last cut / Go through the ring / Cross the hollow / Go through the thin wall |
+| Prompts | Touch / Turn the flower |
 | Note, title | In a basket, on a rope |
 
 The note:
 
 > Tully,
 >
-> Two cheese, two egg. The flask is tea and it was hot when it left me.
+> Two cheese, two egg. Tea in the flask. It was hot when it left me.
 >
-> I have let out all the rope I own. If this has reached you, you are a good deal further down than you said you would be.
+> That's all my rope. You said it was only a little way.
 >
-> Eat something. Then come home.
+> Make Marlow eat something. Then both of you come home.
 >
 > Olwen
 

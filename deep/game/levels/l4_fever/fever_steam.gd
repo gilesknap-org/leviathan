@@ -40,6 +40,11 @@ func _physics_process(delta: float) -> void:
 		_jet.emitting = on or t > blow + rest - 0.45         # a cough of warning
 	if on != active:
 		active = on
+		# Between two blows nobody need keep clear of it
+		if on:
+			add_to_group(&"hazard")
+		else:
+			remove_from_group(&"hazard")
 		if on:
 			Sfx.play(&"steam", global_position, 2.0)
 	super(delta)

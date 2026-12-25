@@ -25,7 +25,11 @@ const MODEL := "res://models/setpieces/eye.glb"
 var target: Node3D
 ## Where it looks, as yaw and pitch in radians.
 var gaze := Vector2.ZERO
-var lake: ShaderMaterial
+var lake: ShaderMaterial:
+	set(v):
+		lake = v
+		lake.set_shader_parameter("mirror", _mirror.get_texture())
+var _mirror := CisternMirror.new()
 var _ball := ShaderMaterial.new()
 var _lids := ShaderMaterial.new()
 var _glow := OmniLight3D.new()
@@ -92,6 +96,9 @@ func _ready() -> void:
 		rim.position = Vector3(side * 20.0, 14.0, -RADIUS - 10.0)
 		add_child(rim)
 		_rims.append(rim)
+	add_child(_mirror)
+	for m: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false):
+		m.layers |= CisternMirror.LAYER
 	_push()
 
 ## The sculptor's eye: brought up to size, and its gaze, pupil and light put in our hands.
@@ -162,13 +169,12 @@ func _push() -> void:
 	if not is_node_ready() and _ball.shader == null:
 		return
 	var turn := (global_basis * Basis.from_euler(Vector3(gaze.y, gaze.x, 0))).inverse() if is_inside_tree() else Basis.IDENTITY
-	for m: ShaderMaterial in [_ball, lake]:
-		if m:
-			m.set_shader_parameter("pupil", pupil)
-			m.set_shader_parameter("wake", wake * (0.35 if m == lake and _iris else 1.0))
-			m.set_shader_parameter("turn", turn)
+	_ball.set_shader_parameter("pupil", pupil)
+	_ball.set_shader_parameter("wake", wake)
+	_ball.set_shader_parameter("turn", turn)
 	if lake:
 		lake.set_shader_parameter("eye_open", open)
+		_mirror.shown = open > 0.001
 	_lids.set_shader_parameter("open", open)
 	_lids.set_shader_parameter("wake", wake)
 	_glow.light_energy = 24.0 * wake * open

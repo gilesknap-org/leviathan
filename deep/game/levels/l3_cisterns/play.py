@@ -27,9 +27,9 @@ def zones(L):
     Z("Passage", (4, 21, 35.8), (37, 38, 83), "", music="silence", ambience="cave")
     Z("BlackLake", (-50, 15, 83.2), (50, 58, 140), "", music="silence", ambience="cave")
     C = L.checkpoint
-    C("Shore", 0, 6.0, 19.6, 0, size=(8, 3, 5)); C("StairFoot", -45, 8.6, -4.5, 20, size=(4, 3, 5)); C("Lance", -65, 9.9, -7, 90, size=(6, 3, 6)); C("Loft", 34.5, 11, -33, 180, size=(8, 3, 6))
-    C("Terrace", -13.5, 17.8, -28, -90, size=(7, 4, 8)); C("TerraceEast", 13.0, 17.8, -30.5, 90, size=(5, 4, 6), restore_health=60.0); C("Camp", 2.4, 17.9, -44, 0, size=(9, 4, 7), restore_health=70.0)
-    C("Gallery", 6.5, 33.2, 23.5, 0, size=(8, 4, 7)); C("LabDoor", 17.0, 33.4, 26.5, -90, size=(5, 4, 6), restore_health=60.0); C("Lake", 12.5, 24.4, 72, 160, size=(6, 5, 7), restore_health=100.0)
+    C("Shore", 0, 5.4, 19.6, 0, size=(8, 3, 5)); C("StairFoot", -45, 8.6, -4.5, 20, size=(4, 3, 5)); C("Lance", -65, 9.9, -7, 90, size=(6, 3, 6)); C("Loft", 34.5, 11, -33, 180, size=(8, 3, 6))
+    C("Terrace", -13.5, 17.8, -28, -90, size=(7, 4, 8)); C("TerraceEast", 15.4, 17.2, -34.4, 90, size=(7, 4, 6), restore_health=60.0); C("RibFoot", -22.4, 18.6, -18.9, 150, size=(5, 4, 5), restore_health=60.0); C("Camp", 2.4, 17.9, -44, 0, size=(9, 4, 7), restore_health=70.0)
+    C("Gallery", 6.5, 33.2, 23.5, 0, size=(8, 4, 7)); C("LabDoor", 17.0, 33.4, 26.5, -90, size=(5, 4, 6), restore_health=60.0); C("Lake", 12.5, 23.7, 72, 160, size=(6, 5, 7), restore_health=100.0)
     M = lambda name, x, y, z, **k: L.node("ObjectiveMarker", (x, y, z), name=name, **k)
     # The hint leads to whichever way up is nearest, and never says which is best
     for name, x, y, z in (("ToStair", -24, 3, 5), ("ToChoir", 24, 3, 5.5), ("ToThreads", -8.5, 6, -13)): M(name, x, y, z, until_flag="l3_middle")
@@ -68,21 +68,21 @@ def fights(L):
     E("LoftFight", (25, 10, -39), (44, 20, -23.6), [], [], [("stalker", 38.5, 11.05, -28.0, 200)], trigger=2)
     route(L, "Nave", "NaveWalk", [(43.5, 3.4, 9.5), (46.2, 3.4, 2.5), (40.5, 3.4, -2.2), (35.2, 3.4, -1.6), (38.4, 3.4, 3.6), (37.5, 3.4, 10.5)])
     route(L, "LoftFight", "LoftWalk", [(39.8, 11, -28.0), (39.0, 11, -35.6), (30.0, 11, -34.2), (29.0, 11, -27.6)])
-    # The middle terrace: a pale one keeps it. What comes later hates it more than it hates you
-    E("Keeper", (-19, 17, -38), (19, 25, -15), [], [], [("warden", -6.0, 17.85, -28.6, 60)], trigger=2)
-    route(L, "Keeper", "KeeperWalk", [(-6.0, 17.8, -28.6), (-9.0, 17.8, -22.0), (-12.5, 17.8, -24.5), (-9.0, 17.8, -22.0), (-6.0, 17.8, -28.6), (1.5, 17.8, -33.6)])
+    # The middle terrace: a pale one tidies its south-west lip, clear of the ways round. What comes later hates it more than it hates you
+    E("Keeper", (-19, 17, -38), (19, 25, -15), [], [], [("warden", -9.0, 17.85, -19.4, 60)], trigger=2)
+    route(L, "Keeper", "KeeperWalk", [(-9.0, 17.8, -19.4), (-6.4, 17.8, -21.6), (-9.0, 17.8, -19.4), (-11.4, 17.8, -18.8)])
     E("TerraceFight", (-20, 16.8, -30), (-10.4, 24, -17), ["skitter*3, host", "host*2, spitter"], [(-19.6, 18.6, -21.0, -60), (-20.6, 17.7, -31.4, -60), (14.8, 17.8, -32.4, 60), (1.2, 17.9, -36.4, 180), (9.5, 14.9, -26.5, 90)], next_when_left=1, wave_delay=3.0, trigger=1, start_flag="l3_terrace_wake")
     L.node("CisternFlag", (-15.4, 20, -25), name="TerraceWake", size=[5.5, 4, 5.5], flag="l3_terrace_wake", delay=14.0)
-    # The rib stair: a second pale one walks it. Go by the windows, or lead something to it
-    E("Ribs", (-33, 17, -20), (-15, 32, 24), [], [], [("warden", -28.6, 22.4, -5.5, 180)], trigger=2)
-    route(L, "Ribs", "RibWalk", [(-28.6, 22.2, -5.5), (-28.6, 24.4, 4), (-24.2, 27.1, 14.6), (-28.6, 24.4, 4), (-28.6, 22.2, -5.5), (-24.2, 19.7, -16)])
+    # The rib stair: a second pale one, between the two windows. Go round by them, or lead something to it
+    E("Ribs", (-33, 17, -20), (-15, 32, 24), [], [], [("warden", -28.6, 23.75, .5, 180)], trigger=2)
+    route(L, "Ribs", "RibWalk", [(-28.6, 23.7, .5), (-28.6, 24.4, 4), (-27.1, 25.4, 7.5), (-28.6, 24.4, 4)])
     # Nothing hunts from the rib stair's head to the lake: the gallery, the cards and Vance belong to her
 
 
 def grounds(L):
     """Who keeps to their own ground, and who comes back to finish it. See cistern_ground.gd."""
     for zone, lo, hi in (("Threads", (-24, 4.8, -22), (24, 17.2, 12)), ("Nave", (24.4, 1, -26), (66, 20, 16)), ("LoftFight", (23, 9.4, -48), (46, 22, -21)), ("Keeper", (-22, 13, -39.6), (22, 30, -11)), ("Ribs", (-36, 16.4, -26), (-8, 35, 26))):
-        L.node("CisternGround", tuple((a + b) / 2 for a, b in zip(lo, hi)), name=zone + "Ground", zone="@" + zone, size=[b - a for a, b in zip(lo, hi)], shy=6.0 if zone in ("Keeper", "Ribs") else 0.0)
+        L.node("CisternGround", tuple((a + b) / 2 for a, b in zip(lo, hi)), name=zone + "Ground", zone="@" + zone, size=[b - a for a, b in zip(lo, hi)], shy=5.0 if zone in ("Keeper", "Ribs") else 0.0)
     for zone in ("ShoreFight", "Drowned", "TerraceFight"):
         L.node("CisternGround", (0, 0, 0), name=zone + "Ground", zone="@" + zone, keep=False)
 
@@ -106,7 +106,7 @@ def finds(L):
     P("rivets", 9.6, 17.85, -34.0, 18, name="RivetsTerrace"); P("shells", -16.8, 17.85, -27.8, 6, name="ShellsTerrace"); P("injector", 5.2, 14.85, -25.4, 1, name="InjectorPoolBed"); P("amber", 9.2, 14.85, -24.6, 3, name="AmberPoolBed")
     P("rivets", 15.4, 17.85, -29.6, 12, name="RivetsEast"); P("rivets", 26.0, 14.9, -44.8, 12, name="RivetsLoftOut"); P("injector", 24.8, 14.95, -45.4, 1, name="InjectorLoftOut")
     P("injector", 6.4, 17.95, -50.3, 1, name="InjectorCamp"); P("rivets", -.2, 17.95, -50.6, 18, name="RivetsCamp"); P("shells", 3.7, 17.95, -50.4, 4, name="ShellsCamp"); P("amber", -1.3, 17.95, -44.2, 4, name="AmberCamp")
-    P("shells", -15.4, 21.55, -4.9, 4, name="ShellsWindow", reach=False); P("rivets", -25.0, 27.0, 13.2, 12, name="RivetsRibs"); P("amber", -14.6, 27.0, 8.4, 3, name="AmberLedge")
+    P("shells", -15.4, 21.55, -4.9, 4, name="ShellsWindow", reach=False); P("injector", -20.4, 18.1, -21.4, 1, name="InjectorRibs"); P("shells", -21.2, 18.25, -21.0, 4, name="ShellsRibs"); P("rivets", -25.0, 27.0, 13.2, 12, name="RivetsRibs"); P("amber", -14.6, 27.0, 8.4, 3, name="AmberLedge")
     P("rivets", 10.6, 33.25, 24.4, 18, name="RivetsGallery"); P("injector", 11.4, 33.25, 27.6, 1, name="InjectorGallery"); P("shells", -14.2, 33.25, 18.4, 6, name="ShellsGallery"); P("amber", 7.0, 33.25, 12.4, 3, name="AmberGallery")
     P("rivets", 26.0, 33.45, 28.2, 24, name="RivetsLab"); P("shells", 14.6, 33.45, 26.9, 8, name="ShellsLab"); P("injector", 23.0, 33.45, 22.4, 1, name="InjectorLab"); P("flare", 26.8, 33.45, 29.8, 2, name="FlaresLab")
     P("rivets", 14.0, 24.6, 69.6, 24, name="RivetsLake"); P("shells", 12.4, 24.1, 74.5, 8, name="ShellsLake"); P("injector", 9.0, 23.4, 80.5, 1, name="InjectorLake")

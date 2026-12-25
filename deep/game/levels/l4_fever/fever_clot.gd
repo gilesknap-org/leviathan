@@ -82,11 +82,13 @@ func _travel(delta: float, want: float) -> void:
 		var right := canal.at(branch, along)[1].cross(Vector3.UP)
 		side += clampf((rider.global_position - global_position).dot(right) * 1.5, -1.7, 1.7) * delta
 	side = clampf(side, -WIDE, WIDE)
-	if branch == "spring" and _rest <= 0.0 and absf(along - canal.dock_at) < 0.4 and not riding():
+	if branch == "spring" and _rest <= 0.0 and along > canal.dock_at - 2.0 and along < canal.dock_at + 0.6 and not riding():     # it takes 1.8 m to stop
 		want = 0.0
 		_rest -= delta
 		if _rest < -7.0:                    # nobody came: drift on
 			_rest = 6.0
+	elif branch == "spring" and not riding() and _queue():
+		want = 0.0
 	elif branch == "lock" and canal.valve and not canal.valve.passable() and along > canal.valve_at - 5.5 and along < canal.valve_at - 1.0:
 		want = 0.0
 	_rest = maxf(_rest - delta, 0.0) if _rest > 0.0 else _rest
@@ -107,6 +109,10 @@ func _travel(delta: float, want: float) -> void:
 		orbit = fposmod(orbit, TAU)
 		if _full():
 			_restart()
+
+## Another one waits at the dock, just ahead.
+func _queue() -> bool:
+	return canal.rafts.any(func(c: FeverClot) -> bool: return c != self and c.branch == "spring" and c.orbit < 0.0 and c._rest < 0.0 and c.along - along > 0.0 and c.along - along < 7.0)
 
 func _full() -> bool:
 	return canal.rafts.filter(func(c: FeverClot) -> bool: return c.orbit >= 0.0).size() > 3 and not is_instance_valid(rider)

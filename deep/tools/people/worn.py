@@ -37,7 +37,7 @@ def kit(m, d):
     m.cloth('tube', d['tube'], paint.leather((92, 66, 42), (150, 116, 80)), paint.canvas(), 340, uvw=.7)
     m.cloth('charts', d['charts'], paint.paper, None, 460, uvw=.7)
     m.cloth('strap', d['strap'], paint.leather((74, 50, 32), (136, 100, 66)), paint.grain, 260, uvw=.6)
-    m.cloth('boots', d['boots'], paint.leather((128, 82, 44), (184, 140, 92)), paint.grain, 480, uvw=.7)
+    m.cloth('boots', d['boots'], paint.leather((128, 82, 44), (184, 140, 92)), paint.grain, 480, uvw=.7, crease=False)
     m.cloth('soles', d['soles'], paint.plain((46, 38, 32), .85, vary=.3), None, 260, uvw=.4)
     m.cloth('laces', d['laces'], paint.plain((176, 60, 40), .9), None, 240, uvw=.4)
 
@@ -55,10 +55,10 @@ def lamb(m, d):
     m.cloth('pocket', d['pocket'], suit, paint.twill(.8), 60, uvw=.7)
     m.cloth('pens', d['pens'], paint.plain((24, 48, 120), .25), None, 110, uvw=.6)
     m.cloth('garters', d['garters'], paint.cloth((40, 40, 46), dirt=.1), paint.canvas(), 200, uvw=.6)
-    m.cloth('shoe', d['shoe'], paint.leather((34, 24, 22), (84, 66, 58), scuff=.25, rough=.28), paint.grain, 260, uvw=.8)
+    m.cloth('shoe', d['shoe'], paint.leather((34, 24, 22), (84, 66, 58), scuff=.25, rough=.28), paint.grain, 260, uvw=.8, crease=False)
     m.cloth('soles', d['soles'], paint.plain((36, 30, 27), .8, vary=.3), None, 140, uvw=.4)
     m.cloth('laces', d['laces'], paint.plain((26, 24, 24), .8), None, 90, uvw=.4)
-    m.cloth('welly', d['welly'], paint.rubber((44, 84, 42)), None, 560, uvw=.7)
+    m.cloth('welly', d['welly'], paint.rubber((44, 84, 42)), None, 560, uvw=.7, crease=False)
     m.cloth('wsole', d['wsole'], paint.plain((150, 120, 74), .8, vary=.3), None, 140, uvw=.4)
 
 
@@ -72,7 +72,7 @@ def dobbs(m, d):
     m.cloth('cardigan', d['cardigan'], paint.wool(wine, .0052, dirt=.16), paint.knit(.0052, .0008), 2700, uvw=1)
     m.cloth('rib', d['rib'], paint.wool((104, 44, 42), .0048, dirt=.16), paint.knit(.0048, .0008, ribs=2), 900, uvw=.9)
     m.cloth('buttons', d['buttons'], paint.plain((150, 112, 68), .3), None, 130, uvw=.6)
-    m.cloth('slippers', d['slippers'], paint.cloth((62, 74, 100), (110, 120, 140), wear=.7, dirt=.4, rough=.95, extra=paint.flannel((40, 40, 60), (170, 150, 110), .03)), paint.canvas(), 440, uvw=.7)
+    m.cloth('slippers', d['slippers'], paint.cloth((62, 74, 100), (110, 120, 140), wear=.7, dirt=.4, rough=.95, extra=paint.flannel((40, 40, 60), (170, 150, 110), .03)), paint.canvas(), 440, uvw=.7, crease=False)
     m.cloth('soles', d['soles'], paint.plain((126, 104, 78), .9, vary=.3), None, 240, uvw=.4)
     m.cloth('phones', d['phones'], paint.plain((32, 30, 29), .42, vary=.2), None, None, uvw=.9)
 
@@ -85,7 +85,7 @@ def anselm(m, d):
     m.cloth('jumper', d['jumper'], paint.wool(ground, size, dirt=.2, bands=bands), paint.knit(size, .0012), 3300, uvw=1)
     m.cloth('rib', d['rib'], paint.wool(cream, .0074, dirt=.3), paint.knit(.0074, .0011, ribs=2), 1150, uvw=.8)
     m.cloth('trousers', d['trousers'], paint.cloth((74, 62, 50), (124, 108, 88), wear=.9, dirt=.5, low=.7), paint.canvas(1.3, .0002, seam=fly), 1500, uvw=.7)
-    m.cloth('boots', d['boots'], paint.leather((52, 40, 33), (122, 100, 80), scuff=.9), paint.grain, 500, uvw=.7)
+    m.cloth('boots', d['boots'], paint.leather((52, 40, 33), (122, 100, 80), scuff=.9), paint.grain, 500, uvw=.7, crease=False)
     m.cloth('soles', d['soles'], paint.plain((40, 35, 31), .85, vary=.3), None, 260, uvw=.4)
     m.cloth('laces', d['laces'], paint.plain((160, 132, 84), .9), None, 240, uvw=.4)
 

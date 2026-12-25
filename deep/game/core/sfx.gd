@@ -18,6 +18,7 @@ const ALIAS := {
 	flare_burn = "flare_loop", flare_land = "step_metal",
 	elevator_loop = "lift_loop", elevator_start = "switch", elevator_stop = "lift_stop",
 	door_locked = "switch", lamp_click = "switch", barrel_fuse = "barrel_hiss",
+	spit_fly = "acid_sizzle", grapple_return = "grapple_reel",
 	acid_burst = "acid_splash", player_burn = "acid_splash", splash = "step_water_run",
 	armour_ping = "rivet_impact_metal", plate_tear = "pipe_burst", plate_drop = "spanner_hit_metal", charge_crash = "rockfall",
 	gib_burst = "gib", limb_off = "bone_crack", hit_weak = "bone_crack", host_release = "bone_crack",
@@ -37,7 +38,7 @@ const ALIAS := {
 ## The same for families of names: [prefix, suffix, new prefix, new suffix].
 const FAMILIES := [
 	["", "_slag_tell", "", "_attack"], ["", "_slam_tell", "", "_attack"], ["", "_saw_tell", "", "_attack"],
-	["", "_sweep_tell", "", "_attack"], ["", "_spew_tell", "", "_attack"], ["", "_lunge_tell", "", "_attack"],
+	["", "_sweep_tell", "", "_attack"], ["", "_strike_tell", "", "_attack"], ["", "_spew_tell", "", "_attack"], ["", "_lunge_tell", "", "_attack"],
 	["", "_tell", "", "_attack"], ["", "_step", "", "_footstep"], ["", "_hit", "blood_splat", "-"],
 	["", "_stagger", "", "_hurt"], ["", "_hunt", "", "_idle"], ["", "_notice", "", "_idle"],
 	["step_", "", "step_", ""], ["land_", "", "land", "-"], ["pickup_", "", "pickup", "-"],

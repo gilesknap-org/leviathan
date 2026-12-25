@@ -167,7 +167,7 @@ def house(B, x, colour, trim, door, inside=True, deep=7.0):
     # Garden: path, picket fence, painted hedge
     box(B("terrace", "stone"), "sky", (x - 0.7, y, z0), (x + 0.7, y + 0.025, z0 + 4), 0.0)
     for sgn in (-1, 1):
-        box(B("terrace", "dirt"), "grass", (x + (0.7 if sgn > 0 else -4.2), y, z0 + 0.1), (x + (4.2 if sgn > 0 else -0.7), y + 0.03, z0 + 3.9), 0.0)
+        box(B("terrace", "grass"), "grass", (x + (0.7 if sgn > 0 else -4.2), y, z0 + 0.1), (x + (4.2 if sgn > 0 else -0.7), y + 0.03, z0 + 3.9), 0.0)
         for i in range(14):
             q = x + sgn * (0.95 + i * 0.25); s.box(M("white"), (0.11, 0.75, 0.03), (q, y + 0.4, z0 + 4)); s.prism(M("white"), [(-0.055, 0), (0.055, 0), (0, 0.09)], 0.03, (q, y + 0.775, z0 + 4))
         for h in (0.25, 0.6):

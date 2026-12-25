@@ -10,7 +10,7 @@ func _ready() -> void:
 		enabled = false
 
 func _use(_player: Player) -> void:
-	var wall: CisternMembrane = Game.level.find_child("Wall", true, false)
+	var wall: CisternMembrane = Game.level.get_node("Play/Wall")
 	CisternSound.once("fork", self, 2.0, 8.0)
 	wall.ring()
 	if _heard:

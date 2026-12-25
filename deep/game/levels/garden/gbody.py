@@ -2,6 +2,7 @@
 
 North is -Z and the whole way runs north: the tear, the edge, the meadow, the great hollow, the rope, the thin wall.
 """
+import math
 from pathlib import Path
 
 EDGE, MEADOW, HOLLOW, ROPE, LAST = (0, 0, -13), (0, -6, -74), (0, -24, -176), (-6, -4, -246), (2, -5, -288)
@@ -13,12 +14,12 @@ WALK = [(0, -138.4), (0, -144.5), (-6, -150), (-13, -159), (-11, -171), (0, -178
 DUET = (-36.4, -6.0, -74.0)
 GATE = (0.0, -3.4, -104.0)
 PAPER = (2.0, -2.4, -307.0)     # middle of the thin wall
-CORAL, GOLD, SEA, VIOLET, ROSE, SKY = "ff7a5e", "ffc35a", "4fe6bc", "a184ff", "ff86b4", "6fc4ff"
+CORAL, GOLD, SEA, VIOLET, ROSE, SKY = "ff8f74", "ffc866", "4fe6bc", "a184ff", "ff86b4", "6fc4ff"
 
 # Colour by place: middle, reach, colour. Walls, plants and lamps all read this, so a glade is of one mind and its edges mix.
 GLADES = [
     ((0, 2, 2), 9, CORAL), ((7, 3, -14), 11, GOLD), ((-10, 3, -16), 10, VIOLET), ((0, 4, -30), 9, SEA),
-    ((-20, -2, -62), 16, SEA), ((8, 0, -78), 17, GOLD), ((27, 0, -76), 13, CORAL), ((-20, 0, -92), 14, SKY), ((4, 2, -98), 13, VIOLET), ((-2, 12, -54), 14, ROSE),
+    ((-20, -2, -62), 16, SEA), ((8, 0, -78), 18, GOLD), ((27, 2, -76), 13, ROSE), ((-20, 0, -92), 14, SKY), ((4, 2, -98), 13, VIOLET), ((-2, 12, -54), 14, ROSE),
     ((0, -4, -122), 14, SEA), ((-24, 0, -160), 24, VIOLET), ((24, -4, -166), 22, SEA), ((0, -22, -178), 22, SKY), ((-20, -2, -200), 22, CORAL), ((18, 6, -204), 22, GOLD),
     ((-6, 2, -246), 16, GOLD), ((-8, 0, -284), 14, ROSE), ((14, 2, -288), 14, VIOLET), ((2, 0, -304), 12, CORAL),
 ]
@@ -127,9 +128,14 @@ def last(L):
 def paths(L):
     """Where feet have gone, hers and others': worn pale, and clear of plants."""
     for p in ([(0, 0, -3), (0.6, 0, -10), (-0.6, 0, -17), (0, 0, -23)], [(-6, 0, -16), (-13, 0.2, -17.4)], [(-3, 0.6, -42), (-5, 0.6, -45.4), (-14, -2.4, -52), (-22, -5.8, -58.6), (-14, -6, -63), (-4, -6, -64), (1, -6, -73), (1, -6, -84), (0, -6, -99)],
-              [(3, 0.6, -45), (10, -0.9, -48.4), (17, -2.4, -51), (24.5, -2.4, -57), (26, -5.9, -68), (30, -5.7, -72)], [(1, -6, -66), (14, -6, -65), (27, -6, -69)], [(-4, -6, -66), (-16, -6, -73), (-27, -6, -74)], [(-14, -6, -74), (-18, -6, -84)],
+              [(3, 0.6, -45), (10, -0.9, -48.4), (17, -2.4, -51), (24.5, -2.4, -57), (26, -5.9, -68), (30, -5.7, -72)], [(1, -6, -66), (14, -6, -65), (27, -6, -69)], [(22, -6, -62.5), (28.4, -5.7, -57), (29.4, -5.7, -65), (31.5, -5.7, -60)], [(28.2, -5.7, -72.2), (32.8, -5.7, -73.6), (33, -5.7, -77)], [(-4, -6, -66), (-16, -6, -73), (-27, -6, -74)], [(-14, -6, -74), (-18, -6, -84)],
               [(1, LIP, -128), (0, LIP, -136)], [(0, LIP, -216), (0, LIP, -224)], [(-4, LIP, -238), (-6, LIP, -246), (0, LIP, -252)], [(4, -5, -270), (2, -5, -280), (2, -5, -302)]):
         L.path(*p, width=1.7)
+        # The path itself keeps small things off; marks keep off the big ones, whose petals would close over it
+        for a, b in zip(p, p[1:]):
+            n = max(1, int(math.dist(a, b) / 2.0))
+            for i in range(n + 1):
+                L.mark("", *(a[k] + (b[k] - a[k]) * i / n for k in range(3)), reach=False, kind="way")
 
 
 def carve(L):

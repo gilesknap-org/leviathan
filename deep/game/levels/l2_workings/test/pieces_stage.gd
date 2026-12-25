@@ -18,14 +18,42 @@ func play() -> int:
 	SaveFile.path = "user://pieces_l2.json"
 	SaveFile.erase()
 	Game.level_id = &"l2_workings"
+	var only := OS.get_cmdline_user_args()
 	await _open()
-	_quiet_rooms()
-	await _board()
-	await _drills()
-	await _friends()
-	await _hidden()
+	if not only or "lift" in only:
+		await _left_behind()
+		await _kept_on_the_floor()
+		await _afresh()
+		await _stuck_one()
+	if not only or "pieces" in only:
+		await _quiet_rooms()
+		await _board()
+		await _drills()
+		await _friends()
+	if not only or "rooms" in only:
+		_own_names()
+		await _switchyard()
+		await _post_two()
+		await _afresh()
+	if not only or "saves" in only:
+		await _load_during_scene()
+		await _afresh()
+	if not only or "foreman" in only:
+		await _foreman_gets_about()
+		await _afresh()
+	if not only or "secrets" in only:
+		await _hidden()
+		await _ways_out()
 	print("PIECES %d bad" % bad)
 	return bad
+
+## From the beginning, with nothing left over from the last group.
+func _afresh() -> void:
+	SaveFile.erase()
+	Game.checkpoint_id = ""
+	Game.level_states.clear()
+	Game.flags = {warden_truce = false, revealed = false}
+	await _open()
 
 func _open() -> void:
 	get_tree().change_scene_to_file(SCENE)
@@ -55,10 +83,15 @@ func _quiet_rooms() -> void:
 	_say(door.sealed, "the Switchyard is sealed during a fight in the yard")
 	fight.completed.emit()
 	_say(not door.sealed, "and opens after it")
+	fight.started.emit()
+	await _frames(60 * 10)
+	var held := door.sealed
+	await _frames(60 * 8)
+	_say(held and not door.sealed, "or after a quarter of a minute with nobody fighting")
 	var tubs := level.get_node("Play/InclineTubs") as Barrier
 	_say(tubs._body.collision_layer != 0 and _use("PushTubs").prompt(player).begins_with("Use the Switchyard"), "tubs block the incline and say why")
 	Game.set_flag(&"puzzle_switchyard")
-	_say(tubs._body.collision_layer == 0 and not (level.find_child("TubLoad", true, false) as Node3D).visible, "the Switchyard clears them")
+	_say(tubs._body.collision_layer == 0 and not (level.find_child("TubLoad", true, false) as Node3D).visible and not (level.get_node("Play/Tub1") as Node3D).visible, "the Switchyard clears them, trucks and all")
 	var bolt := _use("CulvertBolt")
 	bolt.use(player)
 	_say(not Game.flag(&"l2_culvert") and bolt.prompt(player) == "Take the Sump fuse first", "the culvert is bolted before the fuse")
@@ -168,3 +201,277 @@ func _swing(from: Vector3, hook: GrapplePoint, to: Vector3, secret: Secret) -> b
 	Input.action_release(&"jump")
 	player.motor.stop_hook()
 	return got
+
+## From each hidden place, every hook in sight: does a pull end on a floor somewhere else?
+func _ways_out() -> void:
+	var map := level.get_world_3d().navigation_map
+	var space := level.get_world_3d().direct_space_state
+	for job: Array in HOOKED:
+		var secret := level.get_node("Play/" + job[0]) as Secret
+		var out: Array[String] = []
+		for hook: GrapplePoint in get_tree().get_nodes_in_group(&"grapple_point"):
+			var from := Vector3.INF
+			for x in range(-10, 11):
+				for z in range(-10, 11):
+					var p := NavigationServer3D.map_get_closest_point(map, (job[2] as Vector3) + Vector3(x, 0, z))
+					var eye := p + Vector3.UP * 1.6
+					# Still in there, not across the yard
+					if absf(p.y - job[2].y) > 1.5 or p.distance_to(NavigationServer3D.map_get_closest_point(map, job[2])) > 11.0 or eye.distance_to(hook.global_position) > player.arsenal.info(&"grapple").reach:
+						continue
+					if not space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, hook.global_position, Layers.WORLD)):
+						from = p
+			if from != Vector3.INF and await _lands(from, hook, job[2]):
+				out.append(String(hook.name))
+		_say(not out.is_empty(), "out of %s by %s" % [job[0], out])
+
+func _lands(from: Vector3, hook: GrapplePoint, secret: Vector3) -> bool:
+	for to: Vector3 in [Vector3.ZERO, Vector3(-24, 9, -12), Vector3(0, 0, 26)]:
+		player.global_position = from + Vector3.UP * 0.1
+		player.velocity = Vector3.ZERO
+		await _frames(10)
+		player.motor.start_hook(hook.global_position)
+		Input.action_press(&"move_forward")
+		for i in 60 * 5:
+			var way := to - player.global_position
+			player.view.set_facing(atan2(-way.x, -way.z))
+			await get_tree().physics_frame
+			if i > 30 and player.is_on_floor():
+				break
+		Input.action_release(&"move_forward")
+		player.motor.stop_hook()
+		await _frames(5)
+		if player.is_on_floor() and player.global_position.distance_to(secret) > 9.0:
+			return true
+	return false
+
+## Presses the lever as a player does: stands on the deck, looks at it, holds the key. Counts the places it can be done from.
+func _reach_lever(lift: WorkingsLift, lever: Interactable) -> int:
+	var places := 0
+	for spot: Vector2 in [Vector2(0, 0), Vector2(1.2, 0.5), Vector2(1.2, 1.6), Vector2(1.4, -0.8), Vector2(0, 1.6)]:
+		player.global_position = lift.global_position + Vector3(spot.x, 0.05, spot.y)
+		player.velocity = Vector3.ZERO
+		await _frames(15)
+		var to := lever.use_point() - player.view.aim_origin()
+		player.view.set_facing(atan2(-to.x, -to.z), atan2(to.y, Vector2(to.x, to.z).length()))
+		await _frames(8)
+		places += int(player.interact.target == lever)
+	return places
+
+func _press() -> void:
+	Input.action_press(&"interact")
+	await _frames(6)
+	Input.action_release(&"interact")
+
+func _left_behind() -> void:
+	Game.set_flag(&"l2_power")
+	var lift := level.get_node("Play/Lift") as WorkingsLift
+	var lever := level.get("lever") as Interactable
+	_say(await _reach_lever(lift, lever) >= 3, "the lever can be reached in the yard")
+	await _press()
+	_say(lift.moving and lift.stop == 1, "and starts the lift")
+	player.global_position = Vector3(0, 0.2, 9)
+	await _frames(300)
+	_say(lift.stop == 0 and not lift.moving and absf(lift.position.y) < 0.02 and lever.enabled, "which comes back for somebody who stepped off")
+	await _reach_lever(lift, lever)
+	await _press()
+	for i in 60 * 30:
+		if not lift.moving:
+			break
+		await get_tree().physics_frame
+	_say(lift.stop == 1 and not lift.moving and player.global_position.y < -35.0, "and takes down somebody who stays on")
+	_say(Game.checkpoint_id.ends_with("CheckFloor"), "saved on arrival: " + Game.checkpoint_id)
+
+## Continue from the save made at the bottom, as after a death to the Foreman.
+func _kept_on_the_floor() -> void:
+	await Game.retry()
+	await _frames(60)
+	level = Game.level
+	player = level.player
+	player.invulnerable = true
+	var lift := level.get_node("Play/Lift") as WorkingsLift
+	var lever := level.get("lever") as Interactable
+	var deck := level.find_child("LiftDeck", true, false) as Node3D
+	_say(lift.stop == 1 and absf(lift.global_position.y + 36.0) < 0.01, "loaded with the lift down, player at %s" % player.global_position.snapped(Vector3.ONE * 0.1))
+	var under := INF
+	for part: MeshInstance3D in deck.find_children("*", "MeshInstance3D", true, false) + ([deck] if deck is MeshInstance3D else []):
+		under = minf(under, (part.global_transform * part.get_aabb()).position.y)
+	_say(absf(under + 36.32) < 0.03, "its deck is there too: underside at y %.2f, and the body's floor is 0.32 above that" % under)
+	var fight := level.get("foreman_fight") as EncounterZone
+	fight.process_mode = Node.PROCESS_MODE_DISABLED
+	fight.done = true
+	fight.completed.emit()
+	var places := await _reach_lever(lift, lever)
+	_say(places >= 3, "after the Foreman the lever, at %s, answers from %d of 5 places on the deck" % [lever.global_position.snapped(Vector3.ONE * 0.1), places])
+	await _press()
+	_say(lift.stop == 2, "and sends the lift on down")
+	# Straight to where it stops, in the two seconds before the last scene begins
+	lift.position.y = WorkingsLift.STOPS[2] + 0.3
+	player.global_position = lift.global_position + Vector3(1.0, 0.1, 1.0)
+	player.invulnerable = false
+	var health := player.health
+	await _frames(100)
+	_say(not lift.moving and player.global_position.y < -61.5 and is_equal_approx(player.health, health), "and at the bottom, y %.1f, nobody is taken for fallen (health %d of %d)" % [player.global_position.y, player.health, health])
+	player.invulnerable = true
+
+func _stuck_one() -> void:
+	var skitter := (load("res://enemies/skitter.tscn") as PackedScene).instantiate() as Enemy
+	level.add_child(skitter)
+	var lift := level.get_node("Play/Lift") as WorkingsLift
+	player.global_position = Vector3(0, 0.2, 24)
+	await _frames(5)
+	for i in 60 * 14:
+		skitter.global_position = lift.global_position + Vector3(-1.8, 0.1, -1.2) if i < 60 * 13 else skitter.global_position
+		skitter.velocity = Vector3.ZERO
+		skitter.told(player.global_position, 0.1)
+		await get_tree().physics_frame
+		if skitter.global_position.distance_to(lift.global_position) > 2.9:
+			break
+	_say(skitter.global_position.distance_to(lift.global_position) > 2.5, "a skitter stuck on the lift is put back on firm ground, %s" % skitter.global_position.snapped(Vector3.ONE * 0.1))
+	skitter.queue_free()
+
+## He is three times as wide as the paths are made for. From where cs_foreman leaves him, and from the middle, to people standing about.
+func _foreman_gets_about() -> void:
+	var fight := level.get("foreman_fight") as EncounterZone
+	level.call("_rouse", fight, true)
+	(level.get_node("Play/Lift") as WorkingsLift).load_state(1)
+	fight.done = true
+	var boss: Boss
+	for child in fight.get_children():
+		if child is Boss:
+			boss = child
+	boss.dormant = false
+	boss.model.freeze(false)
+	var map := level.get_world_3d().navigation_map
+	var spots: Array[Vector3] = [Vector3(-4, -36, -21), Vector3(4, -36, -21)]
+	for phi in range(0, 360, 30):
+		spots.append(Vector3(sin(deg_to_rad(phi)), 0, cos(deg_to_rad(phi))) * 14.5 + Vector3.DOWN * 36.0)
+	# The first once more at the end: by then he has long been awake
+	spots.append(spots[0])
+	for from: Vector3 in [Vector3(1.55, -36, -13.4), Vector3(0, -36, 7.5)]:
+		var late: Array[String] = []
+		for spot in spots:
+			var there := NavigationServer3D.map_get_closest_point(map, spot)
+			boss.health = boss.max_health
+			boss.global_position = from + Vector3.UP * 0.05
+			boss.velocity = Vector3.ZERO
+			player.global_position = there + Vector3.UP * 0.1
+			player.velocity = Vector3.ZERO
+			boss.told(there, 0.0)
+			var near := false
+			for i in 60 * 30:
+				await get_tree().physics_frame
+				player.global_position = there + Vector3.UP * 0.1
+				if Vector2(boss.global_position.x - there.x, boss.global_position.z - there.z).length() < 4.8:
+					near = true
+					break
+			if not near:
+				late.append("%s stopped at %s, %s, looking for %s" % [there.snapped(Vector3.ONE * 0.1), boss.global_position.snapped(Vector3.ONE * 0.1), Enemy.State.keys()[boss.state], boss.senses.last_known.snapped(Vector3.ONE * 0.1)])
+		_say(late.is_empty(), "from %s he gets to %d of %d places%s" % [from, spots.size() - late.size(), spots.size(), "" if late.is_empty() else ": " + "; ".join(late)])
+
+## The level looks its own pieces up by name: each name must belong to one node, and that not in a puzzle.
+func _own_names() -> void:
+	var names: Array[String] = ["LiftDeck", "Bit1", "Bit2", "Fitted0", "Fitted1", "Fitted2", "TubLoad", "CulvertBars", "KeepWool", "KeepDominoes", "AnselmStandIn", "SkipNorth", "SkipSouth"]
+	var wrong: Array[String] = []
+	for id in names:
+		var found := level.find_children(id, "", true, false)
+		if found.size() != 1 or _in_a_puzzle(found[0]):
+			wrong.append("%s: %s" % [id, found.map(func(n: Node) -> String: return String(level.get_path_to(n)))])
+	for n: Node in level.find_children("Solid_*", "MeshInstance3D", true, false):
+		if _in_a_puzzle(n):
+			wrong.append(String(level.get_path_to(n)))
+	_say(wrong.is_empty(), "every name the level looks up is its own %s" % [wrong if wrong else ""])
+
+func _in_a_puzzle(n: Node) -> bool:
+	while n:
+		if n is QuietPuzzle:
+			return true
+		n = n.get_parent()
+	return false
+
+## On foot, with the forward key, from point to point. Returns where it came to a stop, or INF.
+func _walk(points: Array) -> Vector3:
+	Input.action_press(&"move_forward")
+	var stopped := Vector3.INF
+	for to: Vector3 in points:
+		var near := false
+		for i in 60 * 12:
+			var way := to - player.global_position
+			if Vector2(way.x, way.z).length() < 0.35:
+				near = absf(way.y) < 1.2
+				break
+			player.view.set_facing(atan2(-way.x, -way.z))
+			await get_tree().physics_frame
+		if not near:
+			stopped = player.global_position.snapped(Vector3.ONE * 0.1)
+			break
+	Input.action_release(&"move_forward")
+	await _frames(10)
+	return stopped
+
+func _stand(at: Vector3) -> void:
+	player.global_position = at + Vector3.UP * 0.1
+	player.velocity = Vector3.ZERO
+	await _frames(20)
+
+func _solve(id: String) -> void:
+	var room := level.get_node("Play/Puzzle_" + id) as PuzzleRoom
+	_say(room.built(), "%s: the real room is there" % id)
+	var puzzle := room.get_child(0) as QuietPuzzle
+	_say(puzzle.occupied(), "%s: it knows somebody is in" % id)
+	puzzle.solve()
+	for i in 60 * 240:
+		if puzzle.is_solved and not puzzle.helping:
+			break
+		await get_tree().physics_frame
+	_say(puzzle.is_solved and bool(Game.flag("puzzle_" + id)), "%s: solved by its own moves" % id)
+	await _frames(60 * 6)
+
+func _switchyard() -> void:
+	var outside: Array = [Vector3(31, 0, 42), Vector3(35.5, 0, 46), Vector3(38.2, 0, 47)]
+	await _stand(Vector3(24.5, 0, 38.5))
+	var stopped := await _walk(outside)
+	_say(stopped == Vector3.INF, "on foot from the yard to the Switchyard door %s" % (stopped if stopped != Vector3.INF else ""))
+	var door := level.get_node("Play/SwitchyardDoor") as Door
+	player.view.set_facing(-PI * 0.5)
+	await _frames(10)
+	_say(is_instance_valid(player.interact.target) and player.interact.target.get_parent() == door, "the door answers")
+	await _press()
+	await _frames(60)
+	_say(door.is_open, "and opens")
+	var inside: Array = [Vector3(40.6, 0, 47), Vector3(42.9, 0.6, 47), Vector3(40.6, 0, 47), Vector3(40.7, 0, 42.6), Vector3(45.4, 0, 42.6), Vector3(40.7, 0, 42.6), Vector3(40.6, 0, 47), Vector3(42.9, 0.6, 47)]
+	stopped = await _walk(inside)
+	_say(stopped == Vector3.INF, "in, up to the levers, down and round the side %s" % (stopped if stopped != Vector3.INF else ""))
+	await _solve("switchyard")
+	outside.reverse()
+	stopped = await _walk([Vector3(40.6, 0, 47)] + outside + [Vector3(24.5, 0, 38.5)])
+	_say(stopped == Vector3.INF, "and out again %s" % (stopped if stopped != Vector3.INF else ""))
+	await _stand(Vector3(15.9, 0, 36.8))
+	stopped = await _walk([Vector3(17.0, -1.2, 45), Vector3(18.8, -5, 54), Vector3(20, -8.6, 63), Vector3(20, -8.8, 68)])
+	_say(stopped == Vector3.INF, "and down the incline, through where the trucks stood %s" % (stopped if stopped != Vector3.INF else ""))
+
+func _post_two() -> void:
+	var way: Array = [Vector3(-1.6, 0.2, -33), Vector3(-1, 0.2, -36.6), Vector3(-1, 0.2, -38.9), Vector3(-1, 0.2, -40.0)]
+	await _stand(Vector3(0.9, 0.2, -29.5))
+	var stopped := await _walk(way)
+	_say(stopped == Vector3.INF, "on foot into the second post %s" % (stopped if stopped != Vector3.INF else ""))
+	await _solve("post_2")
+	way.reverse()
+	stopped = await _walk(way + [Vector3(0.9, 0.2, -29.5)])
+	_say(stopped == Vector3.INF, "and out again %s" % (stopped if stopped != Vector3.INF else ""))
+
+## Loading a save while the Pump Four scene plays: the scene is cut short, and must not save on its way out.
+func _load_during_scene() -> void:
+	var lift := level.get_node("Play/Lift") as WorkingsLift
+	Game.set_flag(&"l2_pump_seen", false)
+	level.call("_pump_scene")
+	await _frames(60)
+	_say(Story.in_cutscene, "the Pump Four scene is playing")
+	lift.load_state(1)
+	(level.get_node("Play/CheckFloor") as Checkpoint).activate()
+	await Game.continue_game()
+	await _frames(60)
+	level = Game.level
+	player = level.player
+	player.invulnerable = true
+	_say(Game.checkpoint_id == "Play/CheckFloor" and SaveFile.read().checkpoint == "Play/CheckFloor", "loading CheckFloor during it stays at %s, saved as %s" % [Game.checkpoint_id, SaveFile.read().checkpoint])
+	_say(bool(Game.flag(&"l2_pump_seen")) and not (level.get_node("Play/CheckPump") as Checkpoint).used and player.global_position.y < -35.0, "the pump hall is as it was then, the player at %s" % player.global_position.snapped(Vector3.ONE * 0.1))

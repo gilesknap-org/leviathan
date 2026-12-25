@@ -27,9 +27,10 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 c = mix(tint * vec3(0.16, 0.13, 0.20), mix(tint, vec3(1.0, 0.88, 0.78), 0.18 * COLOR.g), pow(COLOR.r, 1.1) * mix(0.75, 1.05, COLOR.g));
+	float up = clamp(COLOR.r, 0.0, 1.0);      // at the root interpolation may slip below 0, and pow() of that is not a number: one such pixel burns out the bloom
+	vec3 c = mix(tint * vec3(0.16, 0.13, 0.20), mix(tint, vec3(1.0, 0.88, 0.78), 0.18 * COLOR.g), pow(up, 1.1) * mix(0.75, 1.05, COLOR.g));
 	ALBEDO = c; ROUGHNESS = 0.5; SPECULAR = 0.35;
 	NORMAL = normalize(mix(NORMAL * (FRONT_FACING ? 1.0 : -1.0), (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz, 0.45));      // soft as fur, not a bundle of wires
 	BACKLIGHT = tint * 0.4;
-	EMISSION = tint * COLOR.a * pow(COLOR.r, 3.0) * shine * (0.22 + 0.10 * pulse) + tint * lit * COLOR.r * 2.4 + gloom * c * (0.5 + 0.9 * COLOR.r);
+	EMISSION = tint * COLOR.a * pow(up, 3.0) * shine * (0.22 + 0.10 * pulse) + tint * lit * up * 2.4 + gloom * c * (0.5 + 0.9 * up);
 }

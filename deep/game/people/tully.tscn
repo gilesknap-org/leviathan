@@ -1,0 +1,11 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://people/survivor.gd" id="1"]
+
+[node name="Tully" type="Node3D"]
+script = ExtResource("1")
+who = &"tully"
+section = &"jukebox"
+pastime = "idle"
+turn = 170.0
+shyness = 3.0

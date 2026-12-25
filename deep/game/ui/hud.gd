@@ -85,7 +85,7 @@ func _notification(what: int) -> void:
 
 ## Open a full-screen Control script over the paused game.
 func open_screen(path: String, args := {}) -> Control:
-	if _open:
+	if _open or Game.is_busy():
 		return null
 	_open = (load(path) as GDScript).new()
 	for key: String in args:
@@ -96,13 +96,14 @@ func open_screen(path: String, args := {}) -> Control:
 	_root.add_child(_open)
 	_open.tree_exited.connect(_on_closed)
 	get_tree().paused = true
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN if Controls.pad_active else Input.MOUSE_MODE_VISIBLE
 	return _open
 
 func _on_closed() -> void:
 	_open = null
 	if is_inside_tree():
-		get_tree().paused = false
+		# A reload asked for from this screen keeps the old level frozen while it fades.
+		get_tree().paused = Game.is_busy()
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func open_bench(who: Player) -> void:

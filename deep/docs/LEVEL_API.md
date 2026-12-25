@@ -49,7 +49,7 @@ Each builds a decent stand-in model when it has no mesh of its own.
 | `Pickup` | `kind` (rivets, shells, injector, flare, amber, weapon, key), `amount`, `item`, `title`, `flag_on_take`, `direct_on_take`, `objective_on_take` | `item` is the weapon id (`rivet_gun`, `breacher`, `arc_lance`, `spanner`, `grapple`) or the key id. A weapon or key already owned removes its other copies on load, so "in whichever spur you do second" is one pickup per spur plus a flag. `taken` |
 | `LogEntry` | `recording` **or** `title` + `text`, `flag_on_read` | `recording` takes title, words and voice from `core/script.json` and plays while you walk. Text opens a page. Kept in the journal. |
 | `Switch` | `flag`, `doors`, `two_way`, `objective`, `direct`, `sound` | Optional child `Lever` is tilted. `switched(on)`, `throw(on)` |
-| `Door` | `size`, `slide`, `swing`, `open_time`, `automatic`, `stays_open`, `needs_key`, `needs_flag`, `needs_power`, `locked_text`, `start_open` | Origin at the floor, middle of the opening. Own model: a child `Panel` holding meshes and an `AnimatableBody3D` on layer 1. `open()`, `close()`, `seal(on)`; `opened`, `closed`, `refused`. |
+| `Door` | `size`, `slide`, `swing`, `open_time`, `automatic`, `stays_open`, `needs_key`, `needs_flag`, `needs_power`, `locked_text`, `start_open`, `lets_hunters` | Origin at the floor, middle of the opening. Own model: a child `Panel` holding meshes and an `AnimatableBody3D` on layer 1. `open()`, `close()`, `seal(on)`; `opened`, `closed`, `refused`. Whatever is hunting opens a shut door by hand after 1.5 s (skitters 2.5 s), unless it is locked, sealed, `automatic` or waits on a `puzzle_` flag. Clear `lets_hunters` where nothing should follow, such as a safe room. |
 | `UpgradeBench` | | Spends amber. Put one in each safe room. |
 | `Breakable` | `health`, `only` ("blast,pellet"), `surface`, `size`, `drops`, `drop_amount` | A `StaticBody3D`. Bursts into its own meshes. `broken`, `smash()` |
 | `ExplosiveBarrel` | `radius`, `damage`, `fuse`, `acid` | Burns 0.9 s, then goes. Sets off its neighbours. `exploded` |
@@ -81,6 +81,7 @@ Signals: `started`, `wave_started(index)`, `completed`. A finished encounter sta
 Any `Enemy` has `patrol` (a node whose Marker3D children are walked in order), `dormant` (lies still until it hears or sees something, or `wake()`; a host lies face down, can be walked over, and takes two seconds to get up: leave 2 m of floor), and `faction`.
 **Bosses.** `foreman` and `brood` are ordinary enemies placed as residents of an encounter, with a health bar and phases. They call for help through that encounter, so give it entrances.
 `Brood.perches` is a node whose Marker3D children are the places it moves between. Her blows reach 5.6 m, a neck strike 6.7 m, and a slam's wave 9.4 m (14.4 m in the last phase): beyond that she spits, lays, and after five seconds moves to a perch nearer the player, so spread them round the room. Give her about 7 m of height.
+If the perches stand in a ring, put the origin of the `perches` node at its centre: she then goes round whatever is in the middle and not through it. A long way takes her up to 1.8 s more than a short one.
 
 Parasites and wardens fight each other; `Game.set_flag(&"warden_truce")` makes wardens allies.
 
@@ -96,11 +97,17 @@ grating and water), guns 35 to 50 m, walls cut that to 60 %.
 - `Game.set_flag(&"name")`, `Game.flag(&"name")`, signal `Game.flag_changed(flag, value)`. Flags are saved. Prefix yours with the level: `l2_fuse_east`.
 - `Game.set_objective("Find three fuses")`: shown for five seconds, and again on request.
 - `Story.direct(&"d2_hub")`: maybe said, once per game, never in a zone's first 25 s nor within 4 s of a fight; dropped after 45 s of waiting. Usually set on a `Zone` or `Pickup` instead of called.
-- `await Story.cutscene(&"cs_pump_four")`: letterbox, lines from `core/script.json`, hold to skip. Enemies stand still and the player is safe meanwhile.
+- `await Story.cutscene(&"cs_pump_four")`: letterbox, lines from `core/script.json`, hold to skip. Enemies stand still and the player is safe meanwhile. A level's opening scene is watched once in a game: after a death before the first checkpoint it goes straight to where it ends.
 - `Story.recording(&"iri_03")`: normally through a `LogEntry`.
 
-**Staging a cutscene.** Put a `Cutscene` node in the level with the same `id` (or save it as `res://cutscenes/<id>.tscn`, loaded at the level origin). Without one, the words play over the player's own
-view, which is right for short ones.
+- `Game.measure(&"olwen")`: Mr Lamb's register of heights takes somebody down. Ids and remarks are in `core/heights.json`. Creatures are measured when a player kills one, wardens at the truce;
+  people and the island need the call. The page appears in the pause menu once a person has been measured.
+
+**Staging a cutscene.** Write `res://cutscenes/<id>.gd`, `extends Staging`, and lay the scene out in `_direct()`: shots, moves, sounds and fades are placed with `on(line)` and `after(line)`, so they
+stay with the words when a recording changes. Its origin is the level's. `cs_eye.gd` is a scene inside a level, `cs_landing.gd` one with a set of its own. `player_after` is where the player stands
+when it is over; whatever has to be true afterwards goes in `act(..., true)` or `_settle()`, which also happen when it is skipped. `Actor` is a model that talks, turns and holds a pose.
+A scene may also be a `Cutscene` node in the level with the same `id`, or `res://cutscenes/<id>.tscn`, made of the nodes below. Without any of them, the words play over the player's own view, which
+is right for short ones.
 
 | Class | Exports |
 | --- | --- |
@@ -147,5 +154,7 @@ pickups, breakables, barrels, encounters, checkpoints, secrets and logs do this 
 ## Checking a level
 
 - `run.sh film scene=... place=x,y,z face=yaw,pitch at=1,2 out=/tmp/a` saves frames; add `kit=all`, `bot=competent`, `do=1:fire,2:!fire`, `quality=0`. Look at them.
+- `run.sh cut id=cs_eye level=l3_cisterns out=/tmp/a` saves frames of a cutscene and says when each shot and line begins and where the player is handed back; add `at=1,2,3`, `skip=4` (hold to skip from
+  there), `place=x,y,z,yaw`, `flags=a,b`, or `call=_method` (`call=Child/_method`) to start it the way the level does.
 - `Bot` (`tests/bot.gd`) plays through real input: `bot.goal = position` walks there and fights what it meets. Use it for the run to the exit.
 - `run.sh bake <scene>` bakes each empty region into `<scene folder>/nav_<n>.res` and links it in the scene file.

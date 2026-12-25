@@ -199,10 +199,13 @@ func _solve(room: PuzzleRoom, player: Player) -> void:
 		player.global_position = room.to_global(Vector3(0, 0.1, -2.0))
 		if scene.has_method(&"solve"):
 			scene.call(&"solve")
-		for i in 900:
+		for i in 60 * 240:
 			if Game.flag(StringName("puzzle_" + room.id)):
+				# No paths in a puzzle room: out at the door. pieces.gd does this part on foot.
+				player.global_position = room.to_global(Vector3(0, 0.1, 1.6))
 				return
 			await get_tree().physics_frame
+			clock += 1.0 / Engine.physics_ticks_per_second
 		print("WALK   %s would not be solved; flag granted" % room.id)
 		Game.set_flag(StringName("puzzle_" + room.id))
 	else:
@@ -307,6 +310,6 @@ func _finale(player: Player, bot: Bot, level: Level) -> void:
 		if level.finished:
 			print("WALK %5.0fs LEVEL FINISHED" % clock)
 			return
-		if int(time) % 30 == 0 and fmod(time, 1.0) < 0.017:
+		if int(time) % (3 if trace else 30) == 0 and fmod(time, 1.0) < 0.017:
 			print("WALK   %5.0fs at %s hp %d boss %s" % [clock, player.global_position.snapped(Vector3.ONE * 0.1), player.health, "%d %s at %s" % [Game.boss.health, Enemy.State.keys()[Game.boss.state], Game.boss.global_position.snapped(Vector3.ONE * 0.1)] if is_instance_valid(Game.boss) else "-"], get_tree().get_nodes_in_group(&"enemy").filter(func(e: Enemy) -> bool: return e.alive and e.global_position.y < -20.0).map(func(e: Enemy) -> String: return "%s %s" % [e.id, e.global_position.snapped(Vector3.ONE)]))
 	print("WALK the finale did not end")

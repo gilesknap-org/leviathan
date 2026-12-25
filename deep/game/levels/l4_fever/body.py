@@ -84,8 +84,10 @@ def gardens(L):
     # The petal stair: once round the wall, from the floor to the node
     for a0, a1, y0, y1, w in ((228, 114, -1, 10.5, 5.2), (112, -14, 10.5, 10.5, 4.8), (-14, -92, 10.5, 18, 4.6), (-108, -171, 18.6, 26, 4.6), (-172, -276, 26, 26, 5.0)):
         L.arc((x, z), 12.9 if y0 < 18.5 else 11.6, a0, a1, y0, y1, width=w, thick=1.7)
+    # Its foot is at the far side of the way in, so there is a way up on to it from the middle of the floor as well
+    L.shelf(ring_at((x, z), 5.4, 206, -1.3), ring_at((x, z), 11.0, 206, 1.3), 4.6, 1.8)
     # Out at the top, and the slide back to the hall
-    L.duct([(-52, 26, 7), (-46, 25.2, 14), (-38, 20.1, 21), (-31, 14.9, 20.6), (-22.5, 9.5, 18.4)], radius=2.1, ring=0.06)
+    L.duct([(-52, 26, 7), (-46, 25.2, 14), (-38, 18.2, 21), (-31, 13.4, 20.6), (-26, 9.9, 19.4), (-22.5, 9.5, 18.4)], radius=2.1, ring=0.06)
     # Hidden cell behind the garden's west wall
     L.duct([(x - 13, 10.5, z - 7), (x - 18, 10.8, z - 9)], radius=1.5)
     L.chamber((x - 22, 12.4, z - 11), (4.4, 3.4, 4), floor=10.8)

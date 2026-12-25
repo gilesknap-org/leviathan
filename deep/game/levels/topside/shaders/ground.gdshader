@@ -113,6 +113,11 @@ void fragment() {
 	col *= mix(1.0, 0.48, damp);
 	rough = mix(rough, 0.16, damp * mix(0.6, 0.95, sand)); wn = normalize(mix(wn, n, damp * 0.55 * sand));
 
+	// Down the blowhole the hide turns to throat, and the daylight gives out
+	float throat = smoothstep(3.9, 3.3, distance(wpos.xz, vec2(-5.0, 18.0))) * smoothstep(45.1, 43.6, wpos.y);
+	float deep = smoothstep(44.4, 38.0, wpos.y);
+	col = mix(col, vec3(0.42, 0.13, 0.12) * (0.5 + 0.7 * fine.x), throat * 0.85) * mix(1.0, 0.05, throat * deep);
+	rough = mix(rough, 0.35, throat);
 	ALBEDO = col;
 	ROUGHNESS = rough;
 	SPECULAR = 0.4;

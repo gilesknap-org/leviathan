@@ -10,3 +10,109 @@ filing boxes with a bell on it), a boiler nook, the hoist, the staff corridor to
 **Arrival.** `cs_kettle`: a hatch in a steel door opens. Then leave the player alone to look about.
 **Threat outside.** On the first visit something scratches along the pipes once. Everyone stops. It passes. Olwen goes on stirring.
 **Leaves.** `finish()` goes on to the Heights or the Workings by stage; the hoist returns to the Workings where the player left it.
+
+---
+
+# As built
+
+## Where things are
+
+Metres, x east, z south, y up. The lower floor is at 0, the snug at 0.6, the ceiling at 3.1.
+
+| Place | x, z | What |
+| --- | --- | --- |
+| Lift landing | 0.8 to 5.2, 10.2 to 14.7 | cold concrete; the steel door with the hatch at (3, 10.1) |
+| Hall | 0 to 9, 0 to 10 | two tables laid for forty-one, serving hatch and mug rack north, bench and coats south |
+| Kitchen | 0.4 to 7, -3.6 to -0.1 | the range faces the guests; food hoist at the west end |
+| Boiler nook | 7.1 to 9.1, -2.2 to 0 | Gladys |
+| Snug | 9 to 14, 0 to 10 | Kit's chart table, jukebox, round window, armchairs, darts and blackboard |
+| Mr Lamb's office | 7.4, 8.1 | the desk of filing boxes; dominoes are played on it |
+| Dobbs's cupboard | -2.6 to -0.1, 1.3 to 3.9 | dark and curtained until he is back |
+| Bunk corridor | -7 to -0.1, 6 to 7.4 | bunks, washing, the cable-car door at the west end |
+| Staff corridor | 10 to 11.6, -8 to -0.1 | the way up to the Heights |
+
+## Visits
+
+`kettle.gd` works out the visit: the hoist (`Game.away`) is the third; otherwise it is the second if the Kettle has already come in `Game.LEVELS`, else the first.
+
+| | First, `k1` | Second, `k2` | Third, `k3` |
+| --- | --- | --- | --- |
+| Arrives | through the front door, after `cs_kettle` | staff corridor | food hoist |
+| Leaves | staff door to the Heights (the cable car while the Heights are not built) | cable car | hoist, back to where the player left the Workings |
+| Lights | half | most | all |
+| Extra | something goes along the pipes, once, after about a minute of quiet | painted sign | cake, flags |
+
+Something pale climbs down past the round window, once a visit, for a player who stands looking out for five seconds.
+
+What each thing changes: **record** all four records and turning coloured lights; **darts** and **dominoes** the games; **sourdough** the jar, bread, and toast on the menu;
+**wool** knitting on the armchair; **stamp** APPROVED on everything; **kite** hangs over Kit's desk; **photo** in the frame by the staff door; **Dobbs** lights and opens the
+cupboard and mends the window; **Anselm** props the nook.
+
+## The hoist in the Workings
+
+The Workings has its own, an `Interactable` named `KettleHoist` that waits for the flag `kettle_hoist`. `FoodHoist.join()` finds it whenever a level starts, sets that flag and connects it: riding it activates the nearest checkpoint (the office by the yard), saves, and visits the Kettle; `Game.come_back()` returns there with the Workings as they were. It does nothing during a fight.
+
+Any other level can have one of ours: `L.node("FoodHoist", (x, y, z), yaw)`, back to a wall. The origin is where the player stands, facing it at +Z; the hoist is 1.5 m wide, 2.25 m tall and 1 m further on. It brings its own checkpoint.
+
+## The measuring door
+
+The opening from the hall to the bunk corridor is exactly 2.00 m high (`DOOR` in `layout.py`). On the board beside it are pencil marks at the heights in `docs/HEIGHTS_REGISTER.md`; Dobbs and Anselm have theirs once they are back, Marlow after being measured.
+`MeasureDoor` (`people/measure_door.gd`) offers "Stand against the door" once a visit, while `chatter.measure.<visit>` has words. The player is turned round against the frame, Mr Lamb walks over from his desk, and whoever speaks is looked at. {fire} hurries a line, {interact} steps away; left early, it can be asked for again. Heard to the end it sets `measured_<visit>` and `measured_marlow`, draws the mark, and enters everybody on the board in the register with `Game.measure`.
+
+## Arrival
+
+`cutscenes/cs_kettle.gd`: a knock, the hatch, a ladle held like a rifle, the door, a moment to look, Mr Lamb, and the long form, which runs off the desk and across the floor and stays there.
+
+## Kit's charts
+
+`res://puzzles/charts/charts.tscn` (docs/PUZZLES.md) is Kit's desk. It stands at the marker `ChartsSpot`: on the floor, 1.3 m in front of its board, -Z towards the board, which backs on to the east wall. Kit works at its south end.
+
+## Views for judging the light
+
+`build.sh views kettle` renders: arrive, hatch, whole, snug, window, jukebox, darts, lamb, boiler, tables, mugs, bunks, cupboard, landing, staff, kitchen, from_snug.
+
+## Text for the copy editor
+
+All drafts. Signs and notes are in `levels/kettle/layout.py`; search for the words.
+
+**Objectives.** Get warm. Then go up to the Heights / See who's home. Then take the cable car / See who's home. Then take the food hoist back down.
+
+**Prompts.** Held (the game prints "Hold" and the button first): to go up to the Heights / to take the cable car / to ride up to the Kettle (the reusable hoist; the Workings' own says "Ride up to the Kettle") / to go back down to the Workings.
+Shut: The way to the Heights is shut / The cable car is out of service / on the hoist visit, at both doors: Take the food hoist in the kitchen. Stand against the door / Go on / Step away /
+Ring for attention / Play darts / Find the box of darts. Somebody borrowed it. / Play dominoes with Mr Lamb / Play "..." / Turn it off / Work at the bench
+
+**Meals.** Choose one, then: Soup: 10 extra health for the next level. Strong tea: dash again sooner in the next level. Toast: one more injector, wrapped in a napkin.
+
+**Records.** Halden Holiday (worn; it plays from the first visit, the other three once the record is back), The Tinned Pea Waltz, Down the Shaft and Up Again, Last Lift Home.
+
+**Darts and dominoes.** Three darts. / Your best is N / Olwen has N / The best on the board / Your best yet / Your turn / Mr Lamb is thinking / Nothing fits / Which end? /
+You win by N. Total wins: N / Choose end / Mr Lamb's, by N. He has written it down. / A draw. There is a form for that.
+
+**Hall.** Menu: TODAY Pea soup, TOMORROW Soup, of peas, SUNDAY See tomorrow. / PLEASE RETURN PLATES. WE ARE COUNTING. / RESERVED Night shift / WIPE YOUR FEET. Yes, you. /
+WASH YOUR HANDS, MIND YOUR HEAD, NO MONSTERS / Clock wrong by 4 hours 10 minutes. Nice to know. / LOST One accordion. FOUND Peace and quiet. /
+ROTA Washing up: Lamb, Drying up: Lamb, Supervision: Lamb / Whoever is whistling: please stop. Whoever stopped: please start again. / CHESS CLUB is cancelled until I have an opponent. K. / CHESS CLUB is back on. He cheats. K. /
+(under "Warm walls") They are, though. / forty-one names on the mug rack, IRI (Dr Vance) among them; from the second visit the spare hook says MAR (after `olw_08`) / GROWTH CHART (peas) / Please water. Please do not talk about the sun.
+
+**Measuring door.** MEASURING. C. LAMB. For the coffins (crossed out) lifejackets / OLWEN 1.68 day 2 / Kit 1.91 (1.95!!) / C. LAMB 1.62 day 2 / 1.65 in the wellington / Tully 1.30 / DISPUTED. T. / second visit: Tully 1.305 / Dobbs 1.79 when I joined / Dobbs 1.74 / ANSELM 2.04 (door 2.00) / MARLOW 1.98 / apart from the rest: Dr V. 1.70 (mark kept)
+
+**Kitchen and nook.** FED TODAY: 3, then lost count, then everyone / PEAS / PEAS (OTHER) / NOT PEAS / HER NAME IS GLADYS. BE CIVIL. / 1. Tap her twice. 2. Apologise. 3. Stand back. / HOLDS. A.
+
+**Snug.** WAYS OUT 1. Up 2. Not up / YESTERDAY'S CLOSURES Heights: weather, Mast: gulls, Cable car: Tuesday / Please do not wave at it. It waves back. / Mended. Do not lean. Do not breathe on. D. /
+DO NOT KICK IT. It remembers. / IT STARTED IT. T. / T. ONLY / No wardens. No Lambs. / NO THROWING AT THE POSTER. (It is a very good poster.) / Space reserved. / TO BEAT
+
+**Kit's theories,** one more each visit, the last one crossed out. THE THUMP: Secret railway. Every 9 seconds. Q.E.D. / Not a railway. Very big clock. Q.E.D. / Not a clock. Waterwheel, 31 m. Q.E.D.
+
+**Mr Lamb.** RING FOR ATTENTION. Attention is limited. / MR LAMB Acting Everything / FORMS A Arrivals, B Departures, C Regrets, D More forms / DAYS SINCE LAST INCIDENT 0 (pending) / APPROVED
+
+**Bunks and cupboard.** OLWEN Knock. Then think. Then knock again. / NIGHT SHIFT SLEEPING / NIGHT SHIFT STILL SLEEPING. We have checked. / This bunk: KIT. That bunk: also Kit (books) / TO THE CABLE CAR /
+ON AIR. Back in ten minutes. D. / 143 days / Eleven minutes. Let us not make a thing of it. D.
+
+**Landing and staff corridor.** CANTEEN 2 / LIFT: up only. Then not up. / TO THE HEIGHTS Hats on. Hold everything. / STAFF ONLY (we are all staff now) / Umbrella: do not. We have lost two umbrellas and Umbrella Dave.
+
+## Lines proposed for script.json
+
+Not added. There are no words yet for the moment on the pipes, nor for when a survivor has said everything:
+
+- After the scratching, first visit. **Olwen:** "Pipes." **Kit:** "That's what I said last time." **Olwen:** "And you were right last time."
+- Lamb, when the player wins at dominoes: "I shall need that in writing." When he wins: "I take no pleasure in it. I'm noting that I take no pleasure in it."
+- Olwen, choosing a meal: soup "Mind, it's hot." tea "That'll put you on your feet." toast "Don't tell Lamb it's real."

@@ -59,6 +59,8 @@ func _lesson() -> Array:
 		what = String(hit.kind)
 		if is_instance_valid(hit.source) and hit.source is Enemy:
 			what = String((hit.source as Enemy).id)
+		elif what == "melee":
+			what = "hazard"
 	return LESSONS.get(what, ["Not this time.", "Move, listen, and keep one injector back."])
 
 func _again() -> void:

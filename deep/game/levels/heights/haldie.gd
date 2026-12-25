@@ -6,6 +6,8 @@ class_name HeightsHaldie extends Boss
 signal landed
 
 const PARTY := [&"splash", &"sparks_big", &"embers"]
+## He does not swim: whoever is in the lake or under the boards gets rock thrown at them from the promenade.
+const PROM := Rect2(-52.0, -6.2, 109.0, 18.0)
 
 var riding := false
 var machine_wait := 0.0
@@ -21,7 +23,7 @@ func _configure() -> void:
 	id = &"haldie"
 	title = "Happy Haldie"
 	model = HeightsHaldieModel.new()
-	max_health = 1000.0
+	max_health = 850.0
 	walk_speed = 1.9
 	run_speed = 3.7
 	acceleration = 16.0
@@ -71,7 +73,7 @@ func _physics_process(delta: float) -> void:
 	_treat -= delta
 	if alive and _treat <= 0.0 and _rivets() < 12:
 		_treat = 22.0
-		treat(12)
+		treat(16)
 
 func _rivets() -> int:
 	return int(Game.loadout.reserve.get("rivets", 0)) + int(Game.loadout.loaded.get(&"rivet_gun", Game.loadout.loaded.get("rivet_gun", 0)))
@@ -105,10 +107,11 @@ func jump_down(to: Vector3) -> void:
 func _combat(delta: float) -> Vector3:
 	var gap := flat_distance(senses.last_known)
 	_hatch -= delta
-	if phase >= 2 and _hatch <= 0.0:
+	# Only where it can be seen: skitters let out behind a wall are no use to anybody
+	if phase >= 2 and _hatch <= 0.0 and senses.visible and gap < 24.0:
 		_let_out()
 		return Vector3.ZERO
-	if _wants_charge(gap) and begin(charge):
+	if _dry(senses.last_known) and _wants_charge(gap) and begin(charge):
 		return Vector3.ZERO
 	if _rest <= 0.0 and senses.visible and gap > _rockets.near and _cooldowns.get(&"throw", 0.0) <= 0.0 and begin(_rockets):
 		return Vector3.ZERO
@@ -119,7 +122,17 @@ func _combat(delta: float) -> Vector3:
 	if hold_off(gap):
 		face(senses.last_known - global_position, delta)
 		return Vector3.ZERO
-	return walk_to(senses.last_known, run_speed if gap > 6.0 or phase == 3 else lerpf(walk_speed, run_speed, 0.6), delta)
+	var to := senses.last_known
+	if not _dry(to):
+		var on := Vector2(to.x, to.z).clamp(PROM.position, PROM.end)
+		to = Vector3(on.x, 0.0, on.y)
+		if flat_distance(to) < 1.0:
+			face(senses.last_known - global_position, delta)
+			return Vector3.ZERO
+	return walk_to(to, run_speed if gap > 6.0 or phase == 3 else lerpf(walk_speed, run_speed, 0.6), delta)
+
+func _dry(at: Vector3) -> bool:
+	return at.y > -0.6
 
 func _windup(a: Attack) -> float:
 	return super(a) * (0.85 if phase == 3 else 1.0)
@@ -171,7 +184,12 @@ func _let_out() -> void:
 	model.play(&"vent")
 	Fx.burst(&"black_smoke", global_position + Vector3.UP * 2.0 - forward() * 1.2, -forward(), 0.8)
 	Sfx.play(&"steam", global_position + Vector3.UP * 2.0, 3.0)
-	help(&"skitter", 2 if phase == 2 else 3)
+	_party(2 if phase == 2 else 3)
+
+## Never more than three skitters about at once, or they are the fight and he is the scenery.
+func _party(count: int) -> void:
+	var out := get_tree().get_nodes_in_group(&"enemy").filter(func(e: Enemy) -> bool: return e.alive and e.id == &"skitter" and e.is_hunting()).size()
+	help(&"skitter", mini(count, 3 - out))
 
 ## Something on the prom got the better of him.
 func machine(damage: float, from: Vector3) -> void:
@@ -197,7 +215,7 @@ func _phase_started() -> void:
 	puppet().broken = 0.45 if phase == 2 else 1.0
 	_hatch = 7.0
 	treat(14)
-	help(&"skitter", 2 + int(Tuning.difficulty == Tuning.NIGHTMARE))
+	_party(2 + int(Tuning.difficulty == Tuning.NIGHTMARE))
 	if phase == 3:
 		run_speed = 5.0
 		turn_speed = 185.0

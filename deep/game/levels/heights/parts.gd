@@ -22,6 +22,7 @@ static func part(near: Node, name: String) -> Node3D:
 		var m := MeshInstance3D.new()
 		m.mesh = source.mesh
 		m.position = source.position
+		m.set_instance_shader_parameter(&"loose", 1.0)
 		holder.add_child(m)
 	else:
 		push_warning("heights: no part called " + name)

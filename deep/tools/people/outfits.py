@@ -192,12 +192,12 @@ def kit(fit):
     top = shirt(fit, to=2.42, low=.93, tuck=.985, loose=.022, sleeve=.017, puff=.07, seed=11)
     op = loops(top)
     legs = trousers(fit, waist=.995, hem=.135 * h, loose=.018, leg_ease=.022, long=.10, seed=12)
-    under(top, legs, deep=.012, margin=.012)
+    under(top, legs, deep=.012, margin=.034)
     on = cloth.Solid((top['hv'], top['hf']), (legs['hv'], legs['hf']))
     ps = []
     for s in (1, -1):                                              # braces, crossed behind
         P = np.array([[.088 * s, .16, .950], [.082 * s, .16, 1.08], [.080 * s, .14, 1.22], [.085 * s, .07, 1.335], [.080 * s, -.02, 1.375], [.055 * s, -.09, 1.32], [.0, -.13, 1.20], [-.05 * s, -.13, 1.08], [-.075 * s, -.14, .950]]) * h
-        ps.append(tape(fit, top, on, P, .030, 'chest', 'spine', 'hips', 'shoulder', gap=.0045 + .0015 * (s > 0), m=40))
+        ps.append(tape(fit, top, on, P, .030, 'chest', 'spine', 'hips', 'shoulder', 'upperarm', gap=.0055 + .0015 * (s > 0), m=40))
     band_ = waistband(fit, legs, top, .987 * h)
     pocket, (c, x, y, N) = patch(fit, top, on, np.array([.112, .16, 1.235]) * h, .088, .105, sag=.004)
     Wc = fit.borrow(np.array([c]), 'chest', src=top)[0]
@@ -226,7 +226,7 @@ def kit(fit):
     for i, (px, py, r, L) in enumerate(((-.020, .012, .021, .20), (.021, .010, .019, .27), (.002, -.024, .017, .15), (-.004, .004, .012, .32))):
         q = ex * px + ey * py
         charts.append(scroll(b + q - d * .10, b + q * 1.25 + d * L, r, Wb, seed=i * 1.7))
-    strap = tape(fit, top, on, np.array([(b - d * .05 + [0, .055, 0]) / h, [-.085, -.02, 1.385], [-.06, .09, 1.33], [.02, .16, 1.20], [.11, .15, 1.06], [.17, .05, 1.0], [.12, -.10, 1.0], (a + d * .06 + [0, .055, 0]) / h]) * h, .036, 'chest', 'spine', gap=.0085, m=44)
+    strap = tape(fit, top, on, np.array([(b - d * .05 + [0, .055, 0]) / h, [-.085, -.02, 1.385], [-.06, .09, 1.33], [.02, .16, 1.20], [.11, .15, 1.08], [.17, .05, 1.045], [.12, -.10, 1.04], (a + d * .06 + [0, .055, 0]) / h]) * h, .036, 'chest', 'spine', 'shoulder', 'upperarm', gap=.0085, m=44)
     up, sole, lace = gear.boots(m, tall=1.05, long=1.06)
     return dict(shirt={**top, 'tint': (.40, .20, .06)}, collar={**collar(fit, top, op['neck'], seed=4), 'tint': (.40, .20, .06)}, cuffs={**cuffs(fit, top, op, tall=.040, seed=8, bones=('upperarm', 'forearm')), 'tint': (.34, .17, .06)},
                 trousers={**legs, 'tint': (.09, .10, .06)}, waist={**band_, 'tint': (.085, .095, .055)}, braces={**add(*ps), 'tint': (.28, .035, .02)}, pocket={**pocket, 'tint': (.40, .20, .06)}, pencils={**add(*pens), 'tint': (.55, .33, .04)},
@@ -234,12 +234,30 @@ def kit(fit):
                 boots={**up, 'tint': (.16, .085, .035)}, soles={**sole, 'tint': (.03, .027, .025)}, laces={**lace, 'tint': (.35, .10, .05)})
 
 
+def sloped(legs, tall_, deep, rows=5):
+    """Trousers as another garment feels them: their open top edge continues inward, so that nothing catches on it."""
+    v, f = legs['hv'], legs['hf']
+    l = max(boundary(f), key=lambda l: v[l][:, 2].mean())
+    P, c = v[l], v[l].mean(0) * [1, 1, 0]
+    t = np.linspace(0, 1, rows + 1)[1:, None, None]
+    ring = P + (c - P * [1, 1, 0]) * (deep * t ** .7 / .13) + np.array([0, 0, tall_]) * t
+    V = np.concatenate([v, ring.reshape(-1, 3)])
+    n = len(l)
+    at = np.concatenate([[l], len(v) + np.arange(rows * n).reshape(rows, n)])
+    a, b = at[:-1], at[1:]
+    q = np.stack([a, np.roll(a, -1, 1), np.roll(b, -1, 1), b], -1).reshape(-1, 4)
+    N = np.cross(V[q[:, 1]] - V[q[:, 0]], V[q[:, 3]] - V[q[:, 0]])
+    if (N * (V[q].mean(1) - c) * [1, 1, 0]).sum() < 0:
+        q = q[:, ::-1]
+    return V, np.concatenate([f, q])
+
+
 def lamb(fit):
     """Shirt, tie, waistcoat and creased trousers, all exactly right down to one polished shoe; the other foot is in a wellington."""
     m, h = fit.m, tall(fit)
     top = shirt(fit, to=2.93, low=.93, tuck=.985, loose=.013, sleeve=.013, puff=.05, seed=21)
     op = loops(top)
-    legs = trousers(fit, waist=1.0, hem=.075, loose=.012, leg_ease=.018, long=.05, seed=22)
+    legs = trousers(fit, waist=1.0, hem=.092, loose=.012, leg_ease=.018, long=.02, seed=22)
     under(top, legs, deep=.010, margin=.012)
     z0 = 1.135 * h
     vee = lambda p: (p[:, 2] < z0 + np.abs(p[:, 0]) * 2.6 * (p[:, 1] > .0) + 9 * (p[:, 1] <= .0)) & ((np.hypot(p[:, 0], p[:, 1] - .02) > .080 * h) | (p[:, 2] < 1.37 * h))
@@ -250,18 +268,30 @@ def lamb(fit):
         zz = z0 + 2.2 * x + .3 * (q[k, 2] - z0 - 2.2 * x)
         q[k, 0] = np.sign(q[k, 0]) * np.clip((q[k, 2] - z0) / 2.4, 0, .1 * h)
         q[k, 2] = q[k, 2] * .7 + zz * .3
+        for s in (1, -1):                                          # each armhole is one flat cut, not the steps of the quads
+            i = np.flatnonzero((q[:, 0] * s > .105 * h) & (q[:, 2] > 1.10 * h))
+            if len(i) > 6:
+                c = q[i].mean(0)
+                n = np.linalg.svd(q[i] - c)[2][2]
+                q[i] -= ((q[i] - c) @ n)[:, None] * n * .92
+                e = unit(np.cross(n, [0, 1.0, 0]))
+                b = np.stack([(q[i] - c) @ e, (q[i] - c) @ np.cross(n, e)], 1)
+                a, r = np.arctan2(b[:, 1], b[:, 0]), np.linalg.norm(b, axis=1)
+                w = np.exp(-(np.angle(np.exp(1j * (a[:, None] - a))) / .42) ** 2)
+                q[i] += ((b / r[:, None] * ((w @ r) / w.sum(1))[:, None] - b) * .9) @ np.stack([e, np.cross(n, e)])
         lo = q[:, 2] < .95 * h
         q[lo, 2] -= .035 * np.exp(-((np.abs(q[lo, 0]) - .045) / .035) ** 2) * (q[lo, 1] > 0)      # two points in front
         return q
-    vest = shirt(fit, to=1.10, low=.935, loose=.026, sleeve=.0, puff=.012, held=False, neck=vee, seed=23, over=((top['hv'], top['hf']), (legs['hv'], legs['hf'])), gap=.006, line=line)
+    vest = shirt(fit, to=1.10, low=.935, loose=.026, sleeve=.0, puff=.012, held=False, neck=vee, seed=23, over=((top['hv'], top['hf'][top['hv'][top['hf']][..., 2].min(1) > 1.045 * h]), sloped(legs, .07 * h, .010)), gap=.008, line=line)
     on = cloth.Solid((top['hv'], top['hf']))
     c = op['neck'].mean(0)
     front = lambda z: np.array([0, .3, z * h])
-    P, N = on_cloth([front(1.352), front(1.30), front(1.24), front(1.16), front(1.08), front(1.02)], on, .0055, m=22)
-    zz = np.linspace(1.352 * h, 1.03 * h, 22)                       # it hangs straight, over the folds
+    P, N = on_cloth([front(1.352), front(1.30), front(1.24), front(1.16), front(1.10)], on, .0055, m=22)
+    zz = np.linspace(1.352 * h, 1.105 * h, 22)                       # it hangs straight, over the folds
     P = np.stack([0 * zz, np.interp(-zz, -P[:, 2], P[:, 1]), zz], 1)
     for _ in range(6):
         P[1:-1, 1] = np.maximum(P[1:-1, 1], (P[:-2, 1] + P[2:, 1]) / 2)
+    P[:, 1] -= .007 * np.linspace(1, 0, 22) ** 3                    # the knot sits back between the collar points
     N = unit(np.cross([1.0, 0, 0], np.gradient(P, axis=0)))
     N *= np.sign(N[:, 1:2])
     t = np.linspace(0, 1, 22)
@@ -271,10 +301,11 @@ def lamb(fit):
     f, uv = outward(v, kn[1], kn[2], v.mean(0))
     knot = piece(v, f, uv, fit.borrow(v, 'chest', src=top))
     tie = add(tie, knot)
-    under(legs, vest, deep=.007, margin=.06)
+    under(legs, vest, deep=.013, margin=.022, spare=.075)
+    under(top, vest, deep=.006, margin=.04)
     ov = cloth.Solid((vest['hv'], vest['hf']))
     dots = []
-    for z in (1.10, 1.06, 1.02, .98):
+    for z in (1.095, 1.055, 1.015, .975):
         i = np.argmin(np.linalg.norm(vest['hv'] - [0, .3, z * h], axis=1) + (vest['hv'][:, 1] < 0) * 9)
         dots.append(gear.button(vest['hv'][i] + [0, .0005, 0], [0, 1.0, .1], vest['hW'][i], .0068))
     pocket, (q, x, y, N) = patch(fit, vest, ov, np.array([-.085, .16, 1.17]) * h, .070, .016, gap=.004, n=5)
@@ -283,7 +314,7 @@ def lamb(fit):
     bands = []
     for s in ('_r', '_l'):                                         # sleeve garters
         a, b = [np.asarray(m.seg[k + s][0], float) for k in ('upperarm', 'forearm')]
-        bands.append(ring_on(fit, top, a + (b - a) * .70, unit(b - a), .015, .002, 'upperarm'))
+        bands.append(ring_on(fit, top, a + (b - a) * .58, unit(b - a), .015, .002, 'upperarm', 'forearm'))
     cu = []
     for s in ('_r', '_l'):
         a, b = [np.asarray(m.seg[k + s][0], float) for k in ('forearm', 'hand')]
