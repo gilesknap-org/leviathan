@@ -108,7 +108,7 @@ def station(L):
         for i in range(n):
             t = (i + 0.5) / n; x, z = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
             if 6 < z < 16: continue     # the steps
-            L.piece("fence", x, L.land.at(x, z) - 0.2, z, 90 + math.degrees(math.atan2(b[0] - a[0], abs(b[1] - a[1]))) * -1)
+            L.piece("fence", x, L.land.at(x, z) - 0.08, z, 90 + math.degrees(math.atan2(b[0] - a[0], abs(b[1] - a[1]))) * -1)
 
 
 def lighthouse(L):
@@ -147,14 +147,14 @@ def lighthouse(L):
     for t in np.linspace(0, 1, 5): m.beam("steel_galv", wedge[0] + (wedge[2] - wedge[0]) * t - (0, 0.026, 0), wedge[1] + (wedge[3] - wedge[1]) * t - (0, 0.026, 0), (0.36, 0.04))
     L.deck(x - 5.7, zl, x - 2.3, z + 6.7, y1, grate=True)
     L._rail(m, [spot(1, R + wide / 2), (x - 5.7, y1, zl), (x - 5.7, y1, z + 6.7), (x - 2.35, y1, z + 6.7)], rail="paint_red")
-    L._rail(m, [spot(t, R - wide / 2) for t in np.linspace(0.12, 1, 24)] + [(x - 2.3, y1, zl), (x - 2.3, y1, z + 5.0)], rail="paint_red")
+    L._rail(m, [spot(t, R - wide / 2) for t in np.linspace(0.03, 1, 26)] + [(x - 2.3, y1, zl), (x - 2.3, y1, z + 5.0)], rail="paint_red")
     L.stairs((x - 2.4, y1, z + 5.85), (x + 1.2 - 0.6, GALLERY, z + 5.85), 1.3, rails="both", material="steel_galv")
     L.deck(x - 0.75 + 1.2, z + 4.9, x + 3.4, z + 6.6, GALLERY, grate=True)
     L._rail(m, [(x + 0.5, GALLERY, z + 6.6), (x + 3.4, GALLERY, z + 6.6), (x + 3.4, GALLERY, z + 4.9)], rail="paint_red")
     for a, b in (((x - 5.5, y1 - 0.2, z + 6.5), (x - 1.6, y + 7.5, z + 2.0)), ((x - 2.5, y1 - 0.2, z + 6.5), (x - 0.8, y + 7.5, z + 2.4)), ((x + 3.2, GALLERY - 0.2, z + 6.4), (x + 0.9, y + 11.0, z + 2.2)), ((x + 0.7, GALLERY - 0.2, z + 6.4), (x + 0.2, y + 11.0, z + 2.2))):
         m.beam("steel_dark", a, b, (0.12, 0.12))
     c = GALLERY; e = 4.86
-    L._rail(m, [(x + 1.6, c, z + e), (x + e, c, z + e), (x + e, c, z - e), (x - e, c, z - e), (x - e, c, z + e), (x - 1.6, c, z + e)], rail="paint_red")
+    L._rail(m, [(x + 3.4, c, z + e), (x + e, c, z + e), (x + e, c, z - e), (x - e, c, z - e), (x - e, c, z + e), (x + 0.5, c, z + e)], rail="paint_red")
     L.mesh(m, solid=False, name="IronStair")
     L.mark("stair", x + 2.2, y0, z + 5.4)
 
