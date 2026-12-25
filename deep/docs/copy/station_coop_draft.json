@@ -1,5 +1,5 @@
 {
-  "about": "Draft for Astra. Station Nine for two: the jetty, the flooded tunnel (Live Wire) and the valve room (the Labelled Room). Nothing here is recorded or approved. The prompts are in the game already; the lines are not.",
+  "about": "Draft for Astra. Station Nine for two: the jetty, the flooded tunnel (Live Wire), the valve room (the Labelled Room) and the upper shaft (the Window Cleaner). Nothing here is recorded or approved. The prompts are in the game already; the lines are not.",
   "lines": [
     {
       "id": "d1_span",
@@ -30,6 +30,12 @@
       "who": "tully",
       "when": "the glass door has shut and neither has turned a wheel for 20 seconds",
       "text": "One of you has the instructions. The other knows which instructions. Talk."
+    },
+    {
+      "id": "d1_shaft_two",
+      "who": "tully",
+      "when": "both are on the overlook and neither has clipped on",
+      "text": "The stair has gone down ahead of you. There is a cradle below, on three latches. One of you will have to hang about."
     }
   ],
   "prompts": [
@@ -69,6 +75,11 @@
       "where": "deep/game/coop/puzzles/valve_set.gd",
       "shown": "Hold {interact} to open this valve / to shut this valve / to drain the room / to open the main valve / to shut the main valve",
       "note": "from the course, unchanged"
+    },
+    {
+      "where": "deep/game/levels/l1_station/pair_shaft.gd",
+      "shown": "Hold {interact} to free the cradle",
+      "note": "on each of the three latches"
     }
   ],
   "moved": "The nine control hints of the course (InductionWords.COACH) are now in deep/game/coop/ui/coach.gd, word for word, and are shown in story chapters for two as well.",

@@ -103,10 +103,9 @@ Teaches: brace, lower, haul, swing, change places.
 - **Failure costs.** A splash, a yelp, back on the gantry you fell from. Four seconds. Latches stay down.
 - **Reset.** None needed: latches and drawbridge only ever go one way.
 - **Not alone, not jammed.** Nobody can hang where the latches are without a braced partner: no ring is in throwing distance. Every latch is reachable from every state; the pit always gives you back.
-- **Place.** `shaft()`, the overlook deck (x -3.6 to 7.6, y 0, open edge at z -66). **Replaces** the two flights to the landings at (-9.4, -4, -72) and (-10, -8, -81.8), `solo_only`, and the ladder stays.
-  Take a 5 m gap out of the rail at x 0. Latches on brackets at (-4.6, -3.2, -70), (4.6, -5.6, -70) and, under the deck between the struts, (0.5, -7.4, -66.6). The hatch becomes a gate in the rail of the first landing at
-  (-7.9, -4, -72). The far gantry is the *second* landing, so A drops 8 m on the line and is hauled on to it: longer than in the greybox, and inside the 24 m of drum (18 m). The shaft is 46 m deep and not live: put the
-  `FallCatcher` at y -16, above the lift balcony, and say "the drop" for "the floor". Post 1 and the shrine ladder hang off the first landing and stay open to both.
+- **Place (built).** `pair_shaft.gd`, off the overlook deck. The first flight has fallen (`solo_only`), and the rail is open from x -3.6 to 2.9. The first landing is 8 m away, too far to swing, so a **works cradle** hangs deep in the shaft,
+  held by the three latches at (-4.8, -3.2, -67.4), (4.2, -5.6, -67.4) and, in under the lip, (-0.6, -7.4, -64.75). With all three thrown it comes up level with the first landing. B swings on to it (2.4 m from the lip, 4 m down), and the jump
+  lets go of the Line: B must clip on again and brace before A steps out. The second flight, the listening post and the ladder to the shrine are as for one. Falls are caught at y -9 and y -15.
 
 ## 2. The Labelled Room ▶ room 2
 
@@ -126,9 +125,9 @@ Teaches: brace, lower, haul, swing, change places.
 - **Failure costs.** A wet, loud ten seconds. At chest height the tunnel dumps by itself and the wheels spring back.
 - **Reset.** The dump, or the drain. Cards, crests and spokes are dealt afresh for each new game, kept in the save, so a walkthrough or a second go does not help.
 - **Not alone, not jammed.** The shutters fall when both halves are occupied and lift when either is empty; the wheels are locked until they are down, so one patient person cannot walk round.
-- **Place.** `Valves`, (-20 to -8, y -4, z -52 to -44), 12 by 8 m where the greybox has 14 by 11: glass along z -48, control half to the north (z -52, where the switchboard already is), wheels on the south wall round the
-  tunnel breaker. Move the drain handle to x -9 and the cards to x -19 to keep them too far apart to read and drain at once. **Replaces** `BreakerTunnel`'s hold: the breaker frees when the main settles. The enemies of
-  `TunnelFight` must be dead first, so close the shutters on its flag.
+- **Place (built).** `pair_valves.gd`, the whole of `Valves` (x -20 to -8, y -4, z -52 to -44). The wall stands along z -48: a window, a solid middle and a sliding glass door by the tunnel's end. Cards on the middle's north side, the crest and the main
+  valve's needle on its south side, each under a cover until the door has shut. Wheels on the south wall round the breaker, main valve on the west wall, drain and needles in the north-east corner, six metres from the cards.
+  `BreakerTunnel` says "The main is flooded" until `l1_valves` is set. It begins only when `TunnelFight` is won.
 
 ## 3. Live Wire ▶ room 3
 

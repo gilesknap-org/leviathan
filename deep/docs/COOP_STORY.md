@@ -36,7 +36,7 @@ Where the partner is: *power* at the rail, lamp on the dark hall. *descent* in t
 
 - Shared things are in no layer; the partner's half is `coop_only`, the solo gate or stand-in `solo_only`. Rock, navigation and map are made once, with both present.
 - **Taken over:** the pieces with their rules, network code and tests. **Made again in each level:** walls, stands, lamps and sockets from its own kit; then navigation, map, walk test, and the floating scan in both modes.
-- For two, `TunnelFight` begins when the last shutter opens, and room 2 closes only when it is won. The Blind Driller keeps its first plug; room 4 takes the place of the second.
+- For two, `TunnelFight` begins when the last shutter opens, and room 2 closes only when it is won. The grate over the safe room's ladder is bolted until then, or the tunnel could be walked round. The Blind Driller keeps its first plug; room 4 takes the place of the second.
 
 **Keep clear, please: no dressing and no cliffs here** (x, y, z in metres).
 - **Station Nine:** jetty x -1 to 5, z 58 to 70. Tunnel walls at (-0.4, -2.7, -24.4), (2.4, -4.9, -44.6), (-3, -5.3, -49.3). The whole valve room. Shaft below the overlook's edge, x -5 to 5, z -72 to -66, down to y -9; both landings, x -13 to -7, z -84 to -69.

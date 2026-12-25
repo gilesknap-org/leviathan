@@ -95,6 +95,18 @@ Ask where anybody is, not where `player` is: `Coop.players().any(...)`. On the h
 `enabled` on interactables and grapple points and `active` on hazards are copied too.
 Anything of your own with `take_hit(hit)`: make its first line `if Coop.relay(self, hit): return`.
 
+## Fitting a room for two into a level
+
+As Station Nine does it: `levels/l1_station/pair.py` puts the nodes and takes the furniture out, `pair_*.gd` hold one room each and use the pieces of `coop/puzzles`.
+
+- `layer="solo_only"` or `"coop_only"` works for `L.piece`, `L.stairs`, `L.rail` and `L.slope`; for an `L.mesh` without collision use `group=`. Navigation counts both layers. A wall that two have and one has not is better built in the script, or one player's enemies walk round nothing.
+- Write the class, then `run.sh import`, then build. Otherwise the log says `no usable class` and the node is a bare marker.
+- `ValveSet.places` moves its wheels, cards and dials to where the level has walls. `LiveShutter.open_for_good` keeps a shutter up once a flag is set. `FallCatcher.splashes = false` for a drop without water.
+- Glass: put the body in the group `pane`, and they can point through it.
+- A swing carries somebody about 2.5 m from the lip on to a deck 4 m down. The jump lets go of the Line.
+- Look for the way round: a ladder from above, a secret below, a ledge a fall ends on. Whoever can get somewhere must be able to get on, or be caught.
+- Each room opens by itself when its partner has been gone for `CoopTale.ALONE` seconds.
+
 ## Quiet puzzles
 
 `QuietPuzzle` does it for all of them. Each player's hand moves pieces on their own machine at once, and the host is told: a move of a
