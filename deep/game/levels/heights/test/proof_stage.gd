@@ -170,6 +170,8 @@ func _traps(level: Level) -> void:
 			var p := spots[i]
 			var cell := Vector3i(roundi(p.x / 4.0) * 4, roundi(p.y), roundi(p.z / 4.0) * 4)
 			bad[cell] = bad.get(cell, 0) + 1
+			if bad[cell] < 6:
+				print("PROOF   no way back from %s" % p.snapped(Vector3.ONE * 0.1))
 	print("PROOF traps: %d floors, %d on the mesh, %d can be stood on, no way back from %s" % [spots.size(), home.size(), reached.size(), bad])
 
 func _next(spots: Array[Vector3], columns: Dictionary, i: int) -> Array[int]:
@@ -189,3 +191,19 @@ func _passes(space: PhysicsDirectSpaceState3D, a: Vector3, b: Vector3) -> bool:
 		if space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(a.x, a.y + 0.3, a.z), Vector3(a.x, top + h, a.z), Layers.WORLD)):
 			return false
 	return not space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(b.x, top + 1.2, b.z), b + Vector3.UP * 0.1, Layers.WORLD))
+
+## Which way enemies are sent to somebody at the shooting gallery, from each entrance and from where they have been lost.
+func _ways(level: Level) -> void:
+	var map := level.get_world_3d().navigation_map
+	while NavigationServer3D.map_get_closest_point(map, Vector3(20, 0, 0)).distance_to(Vector3(20, 0, 0)) > 1.0:
+		await get_tree().physics_frame
+	var zone := level.get_node("Play/FightArcade")
+	var from: Array = zone.get_children().filter(func(n: Node) -> bool: return n is SpawnPoint).map(func(n: Node3D) -> Vector3: return n.global_position)
+	for to: Vector3 in [Vector3(32, 0.6, 27.2), Vector3(32, 1.8, 27.2), Vector3(18, 0.6, 30)]:
+		print("PROOF ways to %s, nearest mesh %s" % [to, NavigationServer3D.map_get_closest_point(map, to).snapped(Vector3.ONE * 0.1)])
+		for a: Vector3 in from + [Vector3(29.2, -0.7, 17.9), Vector3(23.6, 0, 5.6)]:
+			var path := NavigationServer3D.map_get_path(map, a, to, true, 1)
+			var long := 0.0
+			for i in range(1, path.size()):
+				long += path[i].distance_to(path[i - 1])
+			print("PROOF   from %s: %.0f m, %s" % [a.snapped(Vector3.ONE * 0.1), long, Array(path).map(func(p: Vector3) -> Vector3: return p.snapped(Vector3.ONE * 0.1))])

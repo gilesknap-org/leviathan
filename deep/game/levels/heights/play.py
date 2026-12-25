@@ -44,8 +44,9 @@ def zones(L):
     L.zone("ZoneLove", (-50, -2, 25), (-24, 5, 44), "Tunnel of Love", ambience="amb_heights", music="tense")
     L.zone("ZoneCrescent", (-40, 3, -34), (13, 9, -14), "Haldie Crescent", music="calm", ambience="amb_heights")
     L.zone("ZoneBackstage", (-36, -1, -44), (52, 14, -34.5), ambience="amb_mine", music="silence")
-    for name, p, flag in (("Arcade", (18, 2, 22), "heights_token_arcade"), ("Golf", (23.6, 2, -24.6), "heights_token_golf"), ("Lake", (-34, 1.2, 35), "heights_token_lake")):
+    for name, p, flag in (("Arcade", (18, 2, 22), "heights_arcade_done"), ("Golf", (23.6, 2, -24.6), "heights_token_golf"), ("Lake", (-34, 1.2, 35), "heights_token_lake")):
         L.node("ObjectiveMarker", p, name="Bearing" + name, when_flag="heights_seen", until_flag=flag)
+    L.node("ObjectiveMarker", (20.5, 2.3, 38.7), name="BearingCage", when_flag="heights_arcade_done", until_flag="heights_token_arcade")
     L.node("ObjectiveMarker", (6, 4.8, -27), name="BearingCable", when_flag="heights_all_tokens")
 
 
@@ -69,14 +70,15 @@ def machines(L):
     L.node("HeightsCableCar", (6, T, -31.05), name="CableCar")
     L.node("Node3D", (0, 0, 0), name="SkyDoor", children=[dict(type="AnimatableBody3D", name="SkyPanel", pos=(42, 0.6, -31.75), yaw=0, collision_layer=1, collision_mask=0, sync_to_physics=False)])
     for i, (x, y, z, yaw, k) in enumerate(dress.CABINETS):
-        says = {3: "High score: 99,999. Yours: 0", 11: "Your lunch has been taken", 17: "Please queue behind yourself", 22: "Game over. Back to work", 28: "The lift is not a toy. This is"}.get(i, "")
+        first = all(c[4] % 6 != k % 6 for c in dress.CABINETS[:i])               # one of each game talks back, and says what is on its own sign
+        says = ["High score: 99,999. Yours: 0", "Your lunch has been taken", "Game over. Back to work", "", "Please queue behind yourself", "The lift is not a toy. This is"][k % 6] if first else ""
         L.node("HeightsCabinet", (x, y, z), yaw + 180, name=f"Cabinet{i}", game=k % 6, tint=["ff5fa8", "5affb0", "ffd23f", "5ad1ff", "c08bff", "ff8420"][k % 6], says=says)
     L.node("HeightsGulls", (-4, 9.5, 14), name="GullsBeach"); L.node("HeightsGulls", (30, 11, 6), name="GullsPier", count=5, speed=0.7)
 
 
 def fights(L):
     # The arcade: the ducks stop, the lights go, and something else starts moving. heights.gd starts it.
-    fight(L, "FightArcade", (6.5, 0.6, 22.5), (37.5, 5, 41.5), ["skitter*3", "host, skitter*2"], [(36.4, 0.65, 40.9, 90), (15.0, 0.65, 40.4, 0), (7.4, 0.65, 32.0, -90), (24.6, 0.65, 40.4, 0), (30, 0.65, 23.4, 180)], trigger=2, flag_on_complete="heights_arcade_done", next_when_left=1)
+    fight(L, "FightArcade", (6.5, 0.6, 22.5), (37.5, 5, 41.5), ["skitter*3", "host, skitter*2"], [(36.4, 0.65, 40.9, 90), (15.0, 0.65, 40.4, 0), (7.4, 0.65, 32.0, -90), (24.6, 0.65, 40.4, 0)], trigger=2, flag_on_complete="heights_arcade_done", next_when_left=1)
     # The tunnel: one stalker, on the island when you arrive
     L.node("Marker3D", (-34, 0.19, 35), name="LoveWalk", children=[dict(type="Marker3D", name=f"W{i}", pos=p, yaw=0) for i, p in enumerate(((5.6, 0, -1.4), (-5.6, 0, -1.4), (-5.8, 0, 1.6), (5.6, 0, 1.6)))])
     fight(L, "FightLove", (-49.5, -2, 25.5), (-24.5, 4.4, 43.5), (), [], [("stalker", -30, 0.19, 36.2, 90, dict(patrol="@LoveWalk"))], flag_on_complete="heights_love_quiet")
@@ -90,8 +92,8 @@ def fights(L):
     # Who keeps to their own ground, whatever they hear from the attractions, and who comes back to finish it
     for zone, lo, hi in (("FightLove", (-49.8, -2.4, 25.2), (-24.2, 5, 43.8)), ("FightUnder", (4, -3, 21), (39, 0.45, 43)), ("FightDinner", (-24.2, T - 0.2, -31.2), (-15.8, T + 3, -18.5))):
         L.node("CisternGround", tuple((a + b) / 2 for a, b in zip(lo, hi)), name=zone + "Ground", zone="@" + zone, size=[b - a for a, b in zip(lo, hi)])
-    for zone in ("FightArcade", "FightParade"):
-        L.node("CisternGround", (0, 0, 0), name=zone + "Ground", zone="@" + zone, keep=False)
+    L.node("HeightsGround", (0, 0, 0), name="FightParadeGround", zone="@FightParade", keep=False)
+    L.node("HeightsGround", (22, 3.0, 32), name="FightArcadeGround", zone="@FightArcade", keep=False, pen=[32.4, 5.4, 20.4])
     L.checkpoint("CheckGate", 57.5, 0, 0, yaw=90, size=(3, 3, 5)); L.checkpoint("CheckTea", -8.3, 0, -9.6, yaw=180, size=(5, 3, 4), restore_health=70)
     L.checkpoint("CheckPier", 18, 0.6, 18.6, yaw=180, size=(7, 3, 3)); L.checkpoint("CheckLake", -12, -0.22, 15.8, yaw=180, size=(4, 3, 2.6)); L.checkpoint("CheckGolf", 21, 0.6, -10.6, yaw=0, size=(4, 3, 3), restore_health=60)
     L.checkpoint("CheckParade", 14.5, 0, 0, yaw=90, size=(3, 3, 11), needs_flag="heights_all_tokens", restore_health=100)
@@ -102,7 +104,7 @@ def fights(L):
 def keepsakes(L, B):
     """Two for the shelf in the Kettle; the third is on the gramophone. Keepsake hides the mesh once it is taken."""
     m = B("keep_stamp", solid=False); x, y, z = -7.7, T + 0.815, -28.6; box(m, "navy", (x - 0.09, y, z - 0.07), (x + 0.09, y + 0.012, z + 0.07), 0.004); box(m, "white", (x - 0.05, y + 0.012, z - 0.04), (x + 0.05, y + 0.016, z + 0.04), 0.0); box(m, "coral", (x - 0.042, y + 0.016, z - 0.033), (x + 0.042, y + 0.018, z + 0.033), 0.0); ball(m, "butter", 0.018, (x, y + 0.018, z), (1, 0.2, 1), 1)
-    L.node("Keepsake", (x, y + 0.05, z), name="Stamp", flag="keep_stamp", shown="air__keep_stamp", verb="Take the stamp, First of April, unused"); L.mark("stamp", x, y, z, kind="pickup")
+    L.node("Keepsake", (x, y + 0.05, z), name="Stamp", flag="keep_stamp", shown="air__keep_stamp", verb="Take Mr Lamb's rubber stamp"); L.mark("stamp", x, y, z, kind="pickup")
     m = B("keep_darts", solid=False); x, y, z = 31.0, 1.5, 41.4; s = B("arcade", "wood"); box(s, "timber", (x - 0.35, y - 0.08, z - 0.2), (x + 0.35, y - 0.03, z + 0.3), 0.01); m.cyl(M("timber"), 0.13, 0.05, (x, y - 0.03, z), seg=16)
     for i in range(3):
         q = np.array([x - 0.06 + 0.06 * i, y + 0.02, z + 0.03 * (i % 2)]); rod(m, "brass", q, q + (0.01, 0.09, 0), 0.008, 6); rod(m, ["red", "jade", "navy"][i], q + (0.01, 0.09, 0), q + (0.02, 0.16, 0), 0.016, 5)
@@ -114,9 +116,9 @@ def things(L, B):
     L.node("HeightsToken", (26.7, 1.75, -23.1), name="RailwayToken", which="golf", after="puzzle_railway")
     L.node("HeightsToken", (-34, 1.35, 35.0), name="TokenLake", which="lake")
     L.puzzle("railway", *golf.VILLAGE)
-    L.node("Interactable", (3.0, T + 1.2, -26.4), 180, name="TokenSlot", verb="Insert three tokens", needs_flag="heights_parade_done", locked_text="Three tokens. Exact fare only", once=True, extra_reach=0.4)
+    L.node("Interactable", (3.0, T + 1.2, -26.4), 180, name="TokenSlot", verb="Insert three tokens", needs_flag="heights_parade_done", locked_text="Bring three tokens after the parade", once=True, extra_reach=0.4)
     L.node("UpgradeBench", (-3.3, 0, -13.1), 180, name="Bench")
-    for k, x, y, z, n in (("rivets", 57.2, 1.1, -3.4, 8), ("rivets", 27.6, 0, 3.4, 8), ("rivets", -11.4, 1.08, -11.9, 10), ("injector", -9.0, 1.08, -11.9, 1), ("rivets", 14.6, 1.66, 28.0, 0), ("rivets", 14.0, 1.43, 40.9, 12), ("injector", 12.8, 1.43, 40.9, 1), ("rivets", 36.8, 0.65, 40.8, 10),
+    for k, x, y, z, n in (("rivets", 57.2, 1.1, -2.8, 8), ("rivets", 27.6, 0, 3.4, 8), ("rivets", -11.4, 1.08, -11.9, 10), ("injector", -9.0, 1.08, -11.9, 1), ("rivets", 14.6, 1.66, 28.0, 0), ("rivets", 14.0, 1.43, 40.9, 12), ("injector", 12.8, 1.43, 40.9, 1), ("rivets", 36.8, 0.65, 40.8, 10),
             ("rivets", -46.6, -0.2, 26.4, 10), ("rivets", -28.2, 0.19, 33.2, 8), ("flare", -45.6, -0.2, 42.8, 1), ("rivets", 36.6, 0.6, -18.8, 8), ("rivets", -6.6, T + 0.8, -28.6, 10), ("rivets", -33.6, 0, -12.8, 14), ("injector", 6.8, 0.46, 12.6, 1), ("rivets", 2.8, 0.46, 9.6, 12), ("rivets", -16.6, 0, 9.0, 10), ("flare", 48.6, 0, -4.2, 1), ("rivets", 34.6, 0.66, -3.5, 10), ("rivets", 11.9, T, -16.2, 14), ("injector", 0.2, T, -23.4, 1)):
         if n:
             L.pickup(k, x, y, z, n, reach=not (k == "rivets" and x == 34.6))
@@ -127,10 +129,10 @@ def things(L, B):
     L.secret("SecretHelter", (48, 7, 12.6), (52, 10, 16.4), "Top of the Slide", reach=False); L.secret("SecretDucks", (27, 0.6, 40.2), (37.6, 3, 41.8), "Behind the Ducks")
     L.node("Ladder", (10.0, -1.6, 40.7), 180, name="LadderTrap", size=(1.2, 2.5, 0.5)); L.link((10, -1.55, 39.6), (10, 0.65, 38.4), both=True, kind="climb", enemies=False)
     L.node("Ladder", (48.4, 0.02, 14.0), 90, name="LadderHelter", size=(1.2, 7.4, 0.6)); L.link((49.4, 0.05, 14.2), (50.4, 7.2, 13.6), both=True, kind="climb", enemies=False)
-    L.log("LogSky", 5.2, G + 0.94, -39.0, title="Sky Control, standing orders", text="1. Bring the sun up at eight. Smoothly.\n2. If it sticks, wait. If it still sticks, say it is evening.\n3. The crack in the north sky has been filled. If it is back, fill it again.\n4. It is not getting longer. It is the same length every time. That is what I do not like.\n5. Gulls off at six.\n\nC. Lamb, Welfare")
+    L.log("LogSky", 5.2, G + 0.94, -39.0, title="Sky Control, standing orders", text="1. Bring the sun up at eight. Smoothly.\n2. If it sticks, wait. If it still sticks, say it is evening.\n3. North sky. Crack filled 2 Mar, 14 Apr, 9 Jun, 1 Aug.\n4. Same length every time. I have measured it myself.\n5. Gulls off at six.\n\nC. Lamb, Welfare")
     L.log("LogParade", -34.6, 0.9, -12.9, title="Parade supervisor's book", text="Mon: Haldie waved.\nTue: Haldie waved. Arm still going at midnight.\nWed: asked Haldie to stop. Haldie waved.\nThu: took his fuse out. Put it in my pocket.\nFri: Haldie waved.\n\nFuse is in my pocket.")
     L.log("LogLifeguard", -12.6, 1.62, 29.4, title="Lifeguard's log", text="09:00  One bather.\n09:10  No bathers.\n09:15  Asked the bather's wife. She says he does not swim.\n09:30  The swans have gone round without being switched on. Going out to look. Back in five minutes.")
-    L.log("LogDinner", -17.0, T + 0.95, -30.4, title="Show home No. 2, visitors' card", text="Do sit down! Dinner is always ready.\n\nMother, Father and Little Tom are here to show you how much room there is. The fourth chair is for you.\n\n(In pencil) Who keeps sitting in the fourth chair? It was warm.")
+    L.log("LogDinner", -17.0, T + 0.95, -30.4, title="Show home No. 2, visitors' card", text="Do sit down! Dinner is always ready.\n\nMother, Father and Little Tom are here to show you how much room there is. The fourth chair is for you.\n\n(In pencil) Why is the chair warm?")
     L.log("LogLove", -29.0, 1.0, 34.7, title="Notice to swan operators", text="Fourteen couples went in on Saturday. Thirteen and a half came out.\n\nDo not count aloud in front of the queue.")
 
 
