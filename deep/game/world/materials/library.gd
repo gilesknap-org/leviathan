@@ -137,7 +137,7 @@ static func find(id: String) -> Material:
 	return _cache[id]
 
 static func names() -> Array:
-	return STATION.keys() + EMISSIVE.keys() + LIVING.keys() + ROCK.keys() + SCAN.keys() + WATER.keys() + KIT.keys() + TISSUE.keys() + ["fungus_cap", "amber", "mat_amber", "glass", "glass_green", "grate", "mesh_wire"]
+	return STATION.keys() + EMISSIVE.keys() + LIVING.keys() + ROCK.keys() + SCAN.keys() + WATER.keys() + KIT.keys() + TISSUE.keys() + ["puddle", "fungus_cap", "amber", "mat_amber", "glass", "glass_green", "grate", "mesh_wire"]
 
 static func _value(v: Variant) -> Variant:
 	return Color(v) if v is String else v
@@ -201,6 +201,8 @@ static func make(id: String) -> Material:
 	if WATER.has(id):
 		return _shader("water.gdshader", {ripples = _tex("noise/water.webp"), caustics = _tex("noise/caustics.webp")}.merged(WATER[id]))
 	match id:
+		"puddle":
+			return _shader("puddle.gdshader", {ripples = _tex("noise/water.webp")})
 		"fungus_cap":
 			return _shader("fungus.gdshader", {noise = _tex("noise/noise.webp")})
 		"amber", "mat_amber":
