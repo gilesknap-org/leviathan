@@ -17,6 +17,7 @@ var _said := {}
 var _doors: Array[Node] = []
 var _jobs: Array[int] = []
 var _filming := false
+var _gpu: Array[float] = []
 
 func film(args: PackedStringArray) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -29,6 +30,7 @@ func film(args: PackedStringArray) -> void:
 	SaveFile.path = "user://first_%d.json" % OS.get_process_id()
 	SaveFile.erase()
 	RenderingServer.frame_post_draw.connect(_after_draw)
+	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
 	Sfx.played.connect(func(sound: StringName, _at: Variant) -> void:
 		if opt.has("sounds"):
 			_say("sound %s" % sound))
@@ -47,6 +49,9 @@ func film(args: PackedStringArray) -> void:
 	for job in _jobs:
 		WorkerThreadPool.wait_for_task_completion(job)
 	SaveFile.erase()
+	_gpu.sort()
+	if _gpu:
+		print("GPU at %s: middle %.1f ms, one in twenty over %.1f ms" % [DisplayServer.window_get_size(), _gpu[_gpu.size() / 2], _gpu[_gpu.size() * 19 / 20]])
 	print("DONE %.1f s, %d frames" % [clock, _shot])
 
 # ---- the story ---------------------------------------------------------
@@ -285,6 +290,8 @@ func _keep(why: String) -> void:
 	_burst_name = "%s%d" % [why, _bursts[why]]
 
 func _after_draw() -> void:
+	if _filming:
+		_gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid()))
 	if not _filming:
 		return
 	if _burst > 0:

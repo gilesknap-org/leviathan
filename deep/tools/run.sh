@@ -10,6 +10,8 @@
 #   run.sh film [k=v ...]               play and save frames; see game/tests/film.gd
 #   run.sh cut id=<id> level=<level> out=<path> [k=v]  a cutscene in frames; see game/tests/cut.gd
 #   run.sh bake <scene>                  bake and save a level's navigation
+#   run.sh render --fixed-fps 60 --disable-vsync --script res://tests/first.gd -- out=<dir> part=arrive|bite|gun [pad=1]
+#                                        the first ten minutes on film; see game/tests/first.gd
 #   run.sh check                         compile every script
 #   run.sh balance [k=v ...]             bot fights and a report; see game/tests/balance.gd
 #   run.sh test [names...]               headless checks
@@ -45,7 +47,9 @@ slot() {
 shared() { exec 7>"$tree.gate"; flock -x 7; exec 8>"$tree.import"; flock -s 8; exec 7>&-; }
 exclusive() { exec 7>"$tree.gate"; flock -x 7; exec 8>"$tree.import"; flock -x 8; exec 7>&-; }
 hidden() {
-	timeout "$limit" xvfb-run -a -s "-screen 0 2560x1440x24" "$godot" --path "$game" \
+	# The display is never smaller than the window.
+	local w=${size%x*} h=${size#*x}
+	timeout "$limit" xvfb-run -a -s "-screen 0 $((w > 2560 ? w : 2560))x$((h > 1440 ? h : 1440))x24" "$godot" --path "$game" \
 		--audio-driver Dummy --resolution "$size" "$@" 2> >(grep -vE 'xic|display_server_x11' >&2)
 }
 
