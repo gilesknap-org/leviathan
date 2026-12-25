@@ -14,11 +14,14 @@ const FORGET := 4.0
 var here_only := false
 ## [{address, port, build, full, seen}]
 var games: Array[Dictionary] = []
+## Hosting: others cannot find this game by looking. Looking: nobody outside this machine is reached.
+var failing := false
 
 var _ear: PacketPeerUDP
 var _voice: PacketPeerUDP
 var _game_port := 0
 var _wait := 0.0
+var _unsent := 0
 
 func _ready() -> void:
 	set_process(false)
@@ -31,6 +34,7 @@ func answer(game_port: int) -> void:
 	# Taken by another copy on this machine: they can still be reached by address.
 	if _ear.bind(PORT) != OK:
 		_ear = null
+	failing = _ear == null
 	set_process(_ear != null)
 
 ## Keep calling until stop().
@@ -40,6 +44,7 @@ func look() -> void:
 	_voice.set_broadcast_enabled(true)
 	if _voice.bind(0) != OK:
 		_voice = null
+		failing = true
 		return
 	_wait = 0.0
 	set_process(true)
@@ -51,6 +56,8 @@ func stop() -> void:
 	_ear = null
 	_voice = null
 	games.clear()
+	failing = false
+	_unsent = 0
 	set_process(false)
 
 func _process(delta: float) -> void:
@@ -64,13 +71,18 @@ func _process(delta: float) -> void:
 				_ear.put_packet(("%s %d %s %d" % [REPLY, _game_port, CoopBuild.id(), int(Coop.link.other != 0)]).to_utf8_buffer())
 	if not _voice:
 		return
+	var news := false
 	_wait -= delta
 	if _wait <= 0.0:
 		_wait = EVERY
+		var reached := false
 		for to: String in ["127.0.0.1"] if here_only else _everyone():
 			_voice.set_dest_address(to, PORT)
-			_voice.put_packet(CALL.to_utf8_buffer())
-	var news := false
+			if _voice.put_packet(CALL.to_utf8_buffer()) == OK and (here_only or to != "127.0.0.1"):
+				reached = true
+		_unsent = 0 if reached else _unsent + 1
+		news = failing != (_unsent > 1)
+		failing = _unsent > 1
 	for i in 16:
 		if _voice.get_available_packet_count() == 0:
 			break

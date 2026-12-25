@@ -6,6 +6,8 @@ var _status := Look.label("", 26, Look.AMBER, &"SemiBold")
 func _build() -> void:
 	var menu := CoopScreen.make_menu(self, "Your game", "Two players")
 	menu.add_child(_status)
+	if Coop.link.lan.failing and CoopLan.mine():
+		menu.add_child(CoopScreen._note("Your game may not appear in the list. Give Moss the address below."))
 	menu.add_child(CoopScreen._note("On the other PC, choose Two players, then Join a game. If this game is missing, check below for the host address.\n%s"
 		% ("   or   ".join(CoopLan.mine()) if CoopLan.mine() else "No address found. Connect this PC to your home network and try again.")))
 	menu.add_child(space(24))
