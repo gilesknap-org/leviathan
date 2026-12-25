@@ -58,7 +58,7 @@ def write():
         (d / f"{name}.tres").write_text(tres(RES + "shaders/seaside.gdshader", dict(tint=worn(tint)) | more | ({"second": worn(more["second"])} if "second" in more else {}), [noise]))
     for name, (tint, energy) in GLOW.items():
         (d / f"{name}.tres").write_text(tres(RES + "shaders/glow.gdshader", dict(tint=tint, energy=energy)))
-    (d / "sky.tres").write_text(tres(RES + "shaders/painted_sky.gdshader", {}, [noise]))
+    (d / "dome.tres").write_text(tres(RES + "shaders/painted_sky.gdshader", {}, [noise]))
     for atlas in ("fascias", "signs", "posters", "stalls"):
         (d / f"{atlas}.tres").write_text(tres(RES + "shaders/picture.gdshader", {}, [("picture", RES + f"textures/{atlas}.webp"), noise]))
         (d / f"{atlas}_lit.tres").write_text(tres(RES + "shaders/picture.gdshader", dict(glow=0.55), [("picture", RES + f"textures/{atlas}.webp"), noise]))

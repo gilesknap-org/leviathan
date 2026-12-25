@@ -45,7 +45,7 @@ def rock(L):
     L.door(68, -2, "z", kind="gap"); L.door(68, 2, "z", kind="gap"); L.door(84, 2, "z", leaf="door_bulkhead", name="DoorKettle", needs_flag="never", locked_text="Locked from the Kettle side")
     L.carve_box((59.4, -0.3, -2.7), (68.4, 4.6, 2.7))
     L.fill_box((67.2, -2.5, 2.75), (68.0, 8, 6)); L.fill_box((67.2, -2.5, -6), (68.0, 8, -2.75))
-    for name, x, z, yaw in (("locker", 82.9, -3.3, 0), ("locker", 82.0, -3.3, 0), ("locker", 81.1, -3.3, 0), ("bench", 78.4, 3.2, 180), ("crate_steel", 71.2, -3.0, 20), ("crate_steel", 72.6, -3.1, -8), ("shelf", 75.5, -3.28, 0), ("workbench", 72.4, 3.1, 180)):
+    for name, x, z, yaw in (("locker", 82.9, -3.4, 180), ("locker_open", 81.66, -3.4, 180), ("bench", 78.4, 3.2, 180), ("crate_steel", 70.9, -3.0, 20), ("crate_steel", 72.75, -3.1, -8), ("shelf", 75.5, -3.28, 0), ("workbench", 72.4, 3.2, 0)):
         L.piece(name, x, 0, z, yaw)
 
 
