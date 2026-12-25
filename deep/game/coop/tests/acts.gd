@@ -232,6 +232,24 @@ func move() -> void:
 	check(absf(count.at - Coop.signs.count_to) < 0.001, "the count ends at one moment on the shared clock")
 	var apart := absf((count.now - count.real) - (Coop.clock() - Time.get_unix_time_from_system()))
 	check(apart < 0.03, "the shared clocks agree (%.1f ms apart)" % (apart * 1000.0))
+	# One looks at another window, or their pad runs flat.
+	for turn in 2:
+		await meet("away%d" % turn)
+		if host == (turn == 0):
+			level.hud._stop_for_player()
+		await wait(0.5 + Coop.link.round_trip)
+		if host == (turn == 0):
+			check(level.hud._open is PauseMenu and me.in_menu, "nobody at the controls: the menu opens here")
+		else:
+			check(level.hud._open == null and me.controlled, "and not for the other")
+			var from := me.global_position
+			await hold(KEY_S, 0.3)
+			check(me.global_position.distance_to(from) > 0.4, "who can go on")
+		check(not get_tree().paused, "the world does not stop")
+		await meet("back%d" % turn)
+		if host == (turn == 0):
+			(level.hud._open as Screen).close()
+			check(await until(func() -> bool: return level.hud._open == null and me.controlled, 2.0), "and play goes on when they are back")
 
 ## Keeps the one behind the door from coming out before its act, and the checkpoint on the way there from being brushed
 ## before there is anything to remember.
@@ -533,8 +551,12 @@ func rejoin() -> void:
 		if not switch.is_on:
 			await press(switch)
 		check(switch.is_on, "and changes the world meanwhile")
+		level.hud._stop_for_player()
+		check(get_tree().paused, "alone, a menu stops the world")
 		FileAccess.open(side.folder.path_join("want_second"), FileAccess.WRITE).store_string("x")
 		check(await until(func() -> bool: return Coop.link.other not in [0, old] and Coop.together(), 45.0), "somebody joins under way")
+		check(not get_tree().paused and level.hud._open is PauseMenu, "and the world goes on for them, menu or not")
+		(level.hud._open as Screen).close()
 	else:
 		check(Coop.join("127.0.0.1:%d" % side.port) == "", "a new process asks to join")
 		check(await until(func() -> bool: return Coop.active, 25.0), "it is let in while the level is running")
