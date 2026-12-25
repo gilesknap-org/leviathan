@@ -46,12 +46,10 @@ func _build() -> void:
 	for m: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
 		m.extra_cull_margin = 2.0
 	_bones = scene.find_children("*", "Skeleton3D", true, false)[0]
-	# In play nobody sees into the cuffs, nor a sharply bent elbow. Here the cloth has an inside, and there is a wrist in it.
+	# There is a wrist in the cuff, for the sharpest bends open it a little.
 	var cloth: BaseMaterial3D
 	for m: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
-		cloth = m.get_active_material(0).duplicate()
-		cloth.cull_mode = BaseMaterial3D.CULL_DISABLED
-		m.material_override = cloth
+		cloth = m.get_active_material(0)
 		_arms = m
 		_long = m.mesh
 	var sleeve := cloth.duplicate() as BaseMaterial3D
