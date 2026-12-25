@@ -110,10 +110,18 @@ func digest() -> Dictionary:
 	var open := {}
 	for d: Door in level.find_children("*", "Node3D", true, false).filter(func(n: Node) -> bool: return n is Door):
 		open[String(d.name)] = [d.is_open, d.sealed]
-	var flags := Game.flags.duplicate()
+	var fights := {}
+	for z in level.find_children("*", "Area3D", true, false):
+		if z is EncounterZone:
+			fights[String(z.name)] = [z.running, z.done]
+	# What a player has been told is their own affair.
+	var flags := {}
+	for f: String in Game.flags:
+		if not f.begins_with("hint_"):
+			flags[f] = Game.flags[f]
 	return {items = items, doors = open, flags = flags, objective = Game.objective, weapons = Game.loadout.weapons.duplicate(),
 		amber = Game.loadout.amber, keys = Game.loadout.keys.duplicate(), level = Game.level_id, epoch = Coop.tale.epoch,
-		foes = Coop.foes.count(), checkpoint = Game.checkpoint_id}
+		foes = Coop.foes.roll(), fights = fights, checkpoint = Game.checkpoint_id}
 
 func compare(name_: String) -> void:
 	await wait(0.8 + Coop.link.round_trip)
@@ -161,8 +169,8 @@ func join() -> void:
 	check(level.get_node_or_null("ForTwo") != null and level.get_node_or_null("ForOne") == null, "the level is laid out for two")
 	check(not partner.visible or me.global_position.distance_to(partner.global_position) > 0.5, "nobody is drawn inside the other")
 	await wait(0.6)
-	# The first word of where they are may have to be sent twice.
-	check(await until(func() -> bool: return partner.visible and me.global_position.distance_to(partner.global_position) > 0.8, 3.0), "they stand side by side")
+	# On a bad line what lets the other begin may have to be sent several times. Until then nobody is shown.
+	check(await until(func() -> bool: return partner.visible and me.global_position.distance_to(partner.global_position) > 0.8, 12.0), "they stand side by side")
 	if host:
 		for id: StringName in [&"spanner", &"rivet_gun", &"breacher"]:
 			Game.loadout.give_weapon(id)
@@ -174,6 +182,9 @@ func join() -> void:
 	check(await until(func() -> bool: return partner.weapon == &"rivet_gun"), "each sees what the other holds")
 	note("round trip %d ms" % roundi(Coop.link.round_trip * 1000.0))
 	check(Coop.signs.teach > 0.0, "each is told how to point")
+	var clocks := await swap("clocks", {now = Coop.clock(), real = Time.get_unix_time_from_system()})
+	var apart := absf((clocks.now - clocks.real) - (Coop.clock() - Time.get_unix_time_from_system()))
+	check(apart < 0.1, "the shared clock has not been put wrong by the loading (%.0f ms apart)" % (apart * 1000.0))
 	var warning := CoopScreen.exit_warning()
 	check(warning.contains("Moss will be disconnected") if host else warning.contains("Marlow keeps the save"), "and what leaving would mean")
 	await compare("start")
@@ -810,11 +821,164 @@ func real() -> void:
 		add_child(bot)
 		await until(func() -> bool: return zone.done, 14.0)
 		bot.queue_free()
+		await _same_foes(zone.name)
 		note("%s: %s, %d alive" % [zone.name, "won" if zone.done else "still going", Coop.foes.count()])
+	await _sleepers()
+	await _bosses()
 	await meet("fought")
 	await compare("fought")
 	var theirs := await swap("scenes", {ids = _scenes})
 	check(theirs.ids == _scenes, "both saw the same scenes: %s, %s" % [_scenes, theirs.ids])
+
+## Fights that the level keeps asleep until somebody comes by.
+func _sleepers() -> void:
+	if side.real != "l2_workings":
+		return
+	if host:
+		me.place(Transform3D(Basis(), Vector3(0, 0.3, 9)))
+	for id: StringName in level.get("SLEEPERS"):
+		var zone: EncounterZone = level.get_node("Play/" + id)
+		await meet(id)
+		var them := zone.find_children("*", "Enemy", true, false).filter(func(e: Enemy) -> bool: return e.alive)
+		if not them:
+			note("%s: nobody left" % id)
+			continue
+		# The guest goes ahead; the host stays in the yard.
+		if not host:
+			me.place(Transform3D(Basis(), them[0].global_position + Vector3(-2.0, 0.3, 0)))
+		check(await until(func() -> bool: return them.all(func(e: Variant) -> bool: return _there(e))), "%s: awake, in sight and can be hit, though only the guest is there" % id)
+		await _same_foes(id)
+
+## Both must stand on the lift, or it waits or comes back.
+func _lift_for_two() -> void:
+	var lift: WorkingsLift = level.get("lift")
+	var lever: Interactable = level.get("lever")
+	var on := func() -> void: me.place(Transform3D(Basis(), lift.global_position + Vector3(0.9 if host else -0.9, 0.1, 0.9)))
+	var off := Transform3D(Basis(), Vector3(0, 0.3, 9))
+	await meet("lift")
+	if host:
+		Game.set_flag(&"l2_power")
+		on.call()
+	else:
+		me.place(off)
+	check(await until(func() -> bool: return lever.prompt(me).ends_with("Wait for " + Coop.partner_name())), "the lever asks to wait for the other: %s" % lever.prompt(me))
+	await meet("lift_one")
+	if host:
+		lever.use(me)
+	await wait(1.0)
+	check(not lift.moving and absf(lift.position.y) < 0.02, "and does not start with one")
+	await meet("lift_two")
+	on.call()
+	check(await until(func() -> bool: return lever.prompt(me).ends_with("Take the lift down")), "with both there it offers the ride")
+	await meet("lift_go")
+	if not host:
+		Coop.people.use(lever)
+	check(await until(func() -> bool: return lift.position.y < -0.3), "the guest starts it")
+	if not host:
+		me.place(off)
+	check(await until(func() -> bool: return lift.position.y > -0.02 and lift.stop == 0 and not lift.moving, 15.0), "it comes back for the guest, who stepped off, and both know it is at the top")
+	await meet("lift_again")
+	on.call()
+	await wait(1.0)
+	await meet("lift_down")
+	if host:
+		lever.use(me)
+	check(await until(func() -> bool: return lift.stop == 1 and lift.position.y < -35.9, 40.0), "it takes both down")
+	check(me.global_position.y < -35.0 and partner.global_position.y < -35.0, "both are down there, at %s and %s" % [me.global_position, partner.global_position])
+
+## Seen, solid and known to weapons, aim assist and the rest.
+func _there(e: Variant) -> bool:
+	if not is_instance_valid(e) or not e.alive:
+		return true
+	return Coop.foes.id_of(e) > 0 and e.is_in_group(&"enemy") and e.can_process() and e.is_visible_in_tree() \
+		and e.model.hitboxes.any(func(b: Variant) -> bool: return is_instance_valid(b) and b.collision_layer == Layers.HITBOX)
+
+func _beside(boss: Boss) -> void:
+	me.place(Transform3D(Basis(), boss.global_position + boss.global_basis.z.rotated(Vector3.UP, 0.4 if host else -0.4) * -7.0 + Vector3.UP * 0.5))
+
+## The levels' own bosses, begun as their scripts do it.
+func _bosses() -> void:
+	var names := {l2_workings = "Foreman", l5_engine = "Brood", heights = "HeightsHaldie"}
+	if not names.has(side.real):
+		return
+	if side.real == "l2_workings":
+		await _lift_for_two()
+	await meet("boss")
+	var boss: Boss = level.find_children("*", names[side.real], true, false).front()
+	if not check(boss != null, "the boss is in the level"):
+		return
+	if side.real == "l2_workings" and not host:
+		me.place(Transform3D(Basis(), Vector3(0, -35.7, 8.0)))
+	if host:
+		match side.real:
+			"l5_engine":
+				for i in 3:
+					Game.set_flag(StringName("l5_feed_%d" % (i + 1)))
+				level.call(&"_wake_brood")
+			"heights":
+				(level.find_children("*", "HeightsParade", true, false)[0] as HeightsParade).start()
+	check(await until(func() -> bool: return not Story.in_cutscene and _there(boss), 45.0), "%s is awake, in sight and can be hit" % boss.title)
+	await meet("boss_awake")
+	_beside(boss)
+	check(await until(func() -> bool: return Game.boss == boss), "both are shown how %s does" % boss.title)
+	await _same_foes(boss.title)
+	# Each in turn hurts it, where a shot at the middle of it lands.
+	for who: String in ["guest", "host"]:
+		await meet("boss_hit_" + who)
+		var before := boss.health
+		if side.who == who:
+			var struck := false
+			for turn in 40:
+				if turn % 8 == 0:
+					_beside(boss)
+					await wait(0.3)
+				var from := me.global_position + Vector3.UP * 1.6
+				var to := boss.global_position + Vector3.UP * boss.body_height * 0.5
+				var ray := PhysicsRayQueryParameters3D.create(from, from + (to - from) * 1.5, Layers.HITBOX)
+				ray.collide_with_areas = true
+				var met := me.get_world_3d().direct_space_state.intersect_ray(ray)
+				if met and met.collider is Hitbox and met.collider.owner_body == boss:
+					struck = true
+					met.collider.take_hit(Hit.make(40.0, &"rivet", me, met.position, to - from, 1.0))
+					if boss.health < before - 1.0:
+						break
+				await wait(0.25)
+			check(struck, "a shot at %s finds it" % boss.title)
+		check(await until(func() -> bool: return not is_instance_valid(boss) or boss.health < before - 1.0, 12.0), "%s is hurt by the %s, for both" % [boss.title, who])
+	await meet("boss_hurt")
+	if host:
+		await wait(2.2)
+		for turn in 30:
+			if not is_instance_valid(boss) or not boss.alive:
+				break
+			boss.open = 5.0
+			boss.take_hit(Hit.make(9999.0, &"blast", me, boss.global_position, Vector3.UP, 2.0))
+			await wait(1.0)
+	check(await until(func() -> bool: return not is_instance_valid(boss) or not boss.alive, 40.0), "%s is dead for both" % boss.title)
+	check(await until(func() -> bool: return Game.boss == null), "and its bar is gone")
+	await sit_through()
+
+## In the middle of a fight: every enemy is there for both, in one place, as badly hurt.
+func _same_foes(fight: String) -> void:
+	var worst := ""
+	for turn in 4:
+		await meet("%s_foes%d" % [fight, turn])
+		var mine := {}
+		for id: int in Coop.foes.roll():
+			var e := Coop.foes.foe(id) as Enemy
+			if e:
+				mine[id] = [e.global_position, e.health / e.max_health]
+		var theirs := await swap("%s_foes%d" % [fight, turn], mine)
+		worst = ""
+		for id: int in mine:
+			if not theirs.has(id):
+				worst += " %d is only here" % id
+			elif mine[id][0].distance_to(theirs[id][0]) > 3.0 or absf(mine[id][1] - theirs[id][1]) > 0.15:
+				worst += " %d: %s here, %s there" % [id, mine[id], theirs[id]]
+		if not worst and mine.size() == theirs.size():
+			break
+		await wait(0.4)
+	check(worst.is_empty(), "%s: every enemy is in the same place and as badly hurt for both%s" % [fight, worst])
 
 ## Any scenes that are playing or about to: see impatient().
 func sit_through() -> void:

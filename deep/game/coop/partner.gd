@@ -83,7 +83,6 @@ static func _scrap(of: Node, but: Array[Node]) -> void:
 
 func heard(sent: float, ride: Node3D, at: Vector3, yaw: float, speed: Vector3, pitch: float, eye: float, flags_: int, health_: int,
 		weapon_: int, mode: int, head: Vector3) -> void:
-	visible = true
 	_pace.note(sent)
 	_track.add(sent, at, Quaternion(Vector3.UP, yaw), ride)
 	_speed = speed
@@ -122,6 +121,9 @@ func follow(delta: float) -> void:
 		return
 	var at := _track.sample(_pace.time(delta))
 	global_position = at.origin
+	if not visible:
+		visible = true
+		reset_physics_interpolation()
 	if motor.on_ground and _track.last().ride:
 		_stand_on_deck()
 	view.yaw = at.basis.get_euler().y
