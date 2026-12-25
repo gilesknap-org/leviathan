@@ -1,11 +1,11 @@
 """The two quiet puzzles (docs/PUZZLES.md) and what hangs on the first: the tubs that stand on the Sump incline until the switchyard is sorted."""
+import math
+
 import numpy as np
 
 import crews
 import holds
 import parts as P
-import settle
-import track
 import yardfloor
 from dress import sign
 from solids import Mesh
@@ -32,11 +32,12 @@ def build(L):
         k.beam("wood_dark", (x, -0.4, 0.1), (x, 3.1, 0.1), (0.18, 0.18), grime=0.4)
     k.beam("wood_dark", (-1.4, 3.0, 0.1), (1.4, 3.0, 0.1), (0.12, 0.12), grime=0.4); m.merge(k, (23.6, 0, 36.2), 20)
     L.mesh(m, solid=False, name="QuietSigns")
-    L.mesh(track.line(holds.bedded(L, yardfloor.SWITCHYARD), bed=-0.02, seed=4), solid=False, name="TrackSwitchyard")
+    L.mesh(holds.bedded(L, yardfloor.SWITCHYARD, 4), solid=False, name="TrackSwitchyard")
     # Three full tubs at the head of the incline, and the props that were on them wedged down both sides. barrier.gd takes them away.
     yaw, slope = 188.0, 0.171; a = np.array((16.1, -0.12, 39.6)); d = np.array((0.139, -slope, 0.99)); load = Mesh(); rng = np.random.default_rng(4); side = np.array((0.99, 0, -0.139))
     for k in range(3):
-        c = a + d * (1.1 + 2.3 * k); c[1] = settle.ground(L, c[0], -0.8, c[2], 2.0) + 0.05; L.node("Node3D", c, yaw, name=f"Tub{k}", mesh="minecart_ore")
+        c = a + d * (1.1 + 2.3 * k); g = np.interp([c[2] - 0.7, c[2] + 0.7], *holds.LINES[2][:, (2, 1)].T); c[1] = g.mean() - 0.02      # wheels astride the rails, and leaning as they do
+        L.node("Node3D", c, yaw, pitch=math.degrees(math.atan2(g[1] - g[0], 1.4)), name=f"Tub{k}", mesh="minecart_ore")
         for row, n in enumerate((8, 7, 6, 4)):
             for i in range(n):
                 o = (i - (n - 1) / 2) * 0.62 * (1.0 if row < 3 else 0.6)

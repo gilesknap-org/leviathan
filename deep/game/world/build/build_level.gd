@@ -15,6 +15,7 @@ var kit: Dictionary
 var folder: String
 var source := NavigationMeshSourceGeometryData3D.new()
 var shapes := {}
+var skinned := {}
 const Outline := preload("res://world/build/outline.gd")
 var faulty := false                # something that cannot be drawn: that file is not written, and the build fails
 
@@ -157,6 +158,8 @@ func _multi(list: Array, mesh_name: String, far: float, label: String) -> MultiM
 	var own: String = data.settings.get("kit", {}).get(skin.resource_path.get_file().get_basename(), "") if skin else ""
 	if own and mm.mesh.get_surface_count() == 1:
 		node.material_override = load("res://world/materials/%s.tres" % own)
+	elif own:
+		mm.mesh = _in_own_skin(mm.mesh, load("res://world/materials/%s.tres" % own))
 	# Too small for anyone to miss their shadows, and there are hundreds: up to 0.5 ms at 4K
 	if mesh_name in ["pebbles", "rock_b"]:
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -165,6 +168,18 @@ func _multi(list: Array, mesh_name: String, far: float, label: String) -> MultiM
 		node.visibility_range_end_margin = 4.0
 		node.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	return node
+
+## A piece with a shadow on the ground under it keeps that: the level gets a mesh of its own, with only the stone in the level's material
+func _in_own_skin(mesh: Mesh, skin: Material) -> Mesh:
+	var path := folder + "kit/" + mesh.resource_path.get_file()
+	if not skinned.has(path):
+		var copy: ArrayMesh = mesh.duplicate()
+		copy.surface_set_material(0, skin)
+		DirAccess.make_dir_recursive_absolute(folder + "kit")
+		ResourceSaver.save(copy, path, ResourceSaver.FLAG_COMPRESS)
+		copy.take_over_path(path)
+		skinned[path] = copy
+	return skinned[path]
 
 func _shape(piece: String) -> Shape3D:
 	if not shapes.has(piece):

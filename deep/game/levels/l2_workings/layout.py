@@ -31,7 +31,7 @@ def make():
     L.settings["environment"] = "cave"
     L.settings["rock"] = "../../levels/l2_workings/materials/red_rock"
     # Loose stones of the kit in the red of this rock
-    L.settings["kit"] = {"scan_boulder_" + k: "../../levels/l2_workings/materials/red_boulder_" + k for k in "bde"}
+    L.settings["kit"] = {"scan_boulder_" + k: "../../levels/l2_workings/materials/red_boulder_" + k for k in "bcde"}
     L.look("workings", (34, -8, -40), (96, 20, 14)); L.look("workings", (-30, -20, 50), (50, -2, 115))
     L.settings["fx"] = dict(interval=9.0, strength=0.55, dust=0.7)
     rock(L)

@@ -11,11 +11,11 @@ GAUGE, FOOT, RUST, HEAD = .38, .040, "mat_rust", "mat_steel_bare"
 HALF = [(.040, 0, 0), (.045, .003, 0), (.045, .010, 0), (.018, .020, 0), (.010, .030, 0), (.0085, .046, 0), (.012, .058, 0), (.024, .065, 0), (.026, .070, 0), (.026, .084, 0), (.023, .0895, 1), (.014, .0915, 1), (0, .092, 1)]
 
 
-def rail(m, path, side, seed=0, gauge=2 * GAUGE, foot=FOOT):
+def rail(m, path, side, seed=0, gauge=2 * GAUGE, foot=FOOT, lean=0):
     """One rail along ground points (x, z) or (x, y, z), `side` of the middle; it waves by a few millimetres, as track does that has settled."""
     p = np.asarray(path, float); p = p if p.shape[1] == 3 else np.stack([p[:, 0], 0 * p[:, 0], p[:, 1]], 1)
     t = np.gradient(p, axis=0, edge_order=2 if len(p) > 2 else 1); t /= np.linalg.norm(t, axis=1, keepdims=True)
-    r = np.stack([-t[:, 2], 0 * t[:, 0], t[:, 0]], 1); r /= np.linalg.norm(r, axis=1, keepdims=True); up = np.cross(t, r); up *= np.sign(up[:, 1:2])
+    r = np.stack([-t[:, 2], 0 * t[:, 0], t[:, 0]], 1); r /= np.linalg.norm(r, axis=1, keepdims=True); r[:, 1] = lean; r /= np.linalg.norm(r, axis=1, keepdims=True); up = np.cross(t, r); up *= np.sign(up[:, 1:2])
     run = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
     ease = np.minimum(1, np.minimum(run, run[-1] - run))[:, None]            # level and in line where the next piece joins
     mid = p + r * (gauge / 2 * side + ease * .004 * np.sin(run * 2.1 + seed)[:, None]) + up * (foot - ease * .003 * (1 + np.sin(run * 3.3 + seed * 2)[:, None]))
@@ -108,17 +108,19 @@ def buffer(make):
     return m, wood
 
 
-def line(points, gauge=.62, spacing=.75, bed=.0, seed=1):
+def line(points, gauge=.62, spacing=.75, bed=.0, seed=1, lean=None):
     """Track of any length along ground points (x, y, z), for a level's own L.mesh(..., solid=False), in the station's materials.
-    bed: how high the sleepers' tops lie over .028 m; -.02 sinks them to a centimetre above the ground. Rail tops are at bed + .12."""
+    bed: how high the sleepers' tops lie over .028 m; -.02 sinks them to a centimetre above the ground. Rail tops are at bed + .12.
+    lean: for every point, how much the ground rises per metre to the right of the way."""
     p = smooth_path(points, .8); m, rng = Mesh(), np.random.default_rng(seed * 100 + len(p))
     d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]; drop = bed - .038
+    lean = np.zeros(len(p)) if lean is None else np.interp(np.linspace(0, 1, len(p)), np.linspace(0, 1, len(lean)), lean)
     for s in (-1, 1):
-        rail(m, p, s, seed + s, gauge, FOOT + .026 + drop)
+        rail(m, p, s, seed + s, gauge, FOOT + .026 + drop, lean)
     t = np.gradient(p, axis=0); t /= np.linalg.norm(t, axis=1, keepdims=True); q = .3
     while q < d[-1] - .1:
         at, z = (np.array([np.interp(q, d, a[:, k]) for k in range(3)]) for a in (p, t)); z /= np.linalg.norm(z)
-        x = np.array([z[2], 0, -z[0]]); x /= np.linalg.norm(x); y = np.cross(z, x); rot = np.stack([x, y, z], 1)
+        x = np.array([z[2], 0, -z[0]]); x /= np.linalg.norm(x); x[1] = -np.interp(q, d, lean); x -= z * (x @ z); x /= np.linalg.norm(x); y = np.cross(z, x); rot = np.stack([x, y, z], 1)
         l, w, h = gauge + .44 + rng.uniform(-.10, .12), rng.uniform(.135, .195), .10; push = rng.uniform(-.05, .05)
         m.box("wood_dark", (l, h, w), at + y * (.066 - rng.uniform(0, .005) - h / 2 + drop) + x * push, rot @ euler(rng.uniform(-1.5, 1.5), rng.uniform(-4, 4), rng.uniform(-.6, .6)), bevel=rng.uniform(.006, .014), wear=.5, grime=rng.uniform(.35, .75))
         m.merge(irons(rng, gauge), at + y * drop, rot)
