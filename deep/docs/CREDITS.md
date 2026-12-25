@@ -117,3 +117,8 @@ All original work made for this game and given as CC0 1.0. No recordings, sample
 - Sounds and the five phrases: computed in Python with numpy (`deep/tools/puzzles/sounds.py`).
 - Papers, signs, note strips and Kit's charts: drawn in Python (`deep/tools/puzzles/pictures.py`), with Dr Vance's stroke alphabet from the Cisterns. Printed words are set in Aileron (above).
 - Models: poured in code by the puzzles themselves; furniture is from the game's own kit.
+
+## The Kettle (`deep/game/people`)
+
+- Jukebox records and small sounds (`records`, `sounds`): original, synthesised by `deep/tools/kettle/records.py`.
+- The crew photograph (`textures/crew.webp`): original, drawn by `deep/tools/kettle/photograph.py`.

@@ -1,0 +1,273 @@
+extends Node
+# The Kettle in its three states, on the real scene: arrivals, who is there, talk, meals, games, keepsakes,
+# and the way on. Skips itself when the scene has not been built.
+
+const SCENE := &"kettle"
+var bad: Array[String] = []
+
+func check(ok: bool, what: String) -> void:
+	if not ok:
+		bad.append(what)
+
+func frames(n: int) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+func wait(seconds: float) -> void:
+	await get_tree().create_timer(seconds, true, false, true).timeout
+
+func settle() -> void:
+	for i in 900:
+		await get_tree().process_frame
+		if not Game._busy:
+			break
+	# The scene at the door is watched for a moment, then skipped the way a player would, by holding the button.
+	if Story.in_cutscene:
+		await wait(0.5)
+		hold(&"interact", true)
+		for i in 60:
+			await wait(0.05)
+			if not Story.in_cutscene:
+				break
+		hold(&"interact", false)
+	for i in 300:
+		await get_tree().process_frame
+		var level := Game.level as Kettle
+		if not level or level.settled:
+			break
+	await wait(0.4)
+
+func kettle() -> Kettle:
+	return Game.level as Kettle
+
+## Through the event queue, as from a keyboard, so that every frame sees it.
+func hold(action: StringName, on: bool) -> void:
+	var e := InputEventAction.new()
+	e.action = action
+	e.pressed = on
+	e.strength = 1.0 if on else 0.0
+	Input.parse_input_event(e)
+
+func press(action: StringName, held := 0.08) -> void:
+	hold(action, true)
+	await wait(held)
+	hold(action, false)
+	await wait(0.05)
+
+## Walk from place to place with the forward key. Says where it got stuck.
+func walk(k: Kettle, where: String, places: Array[Vector2]) -> void:
+	hold(&"move_forward", true)
+	for to in places:
+		var best := 1e9
+		var patience := 1.5
+		while patience > 0.0:
+			var gap := to - Vector2(k.player.global_position.x, k.player.global_position.z)
+			if gap.length() < 0.3:
+				break
+			if gap.length() < best - 0.05:
+				best = gap.length()
+				patience = 1.5
+			patience -= 1.0 / Engine.physics_ticks_per_second
+			k.player.view.set_facing(atan2(-gap.x, -gap.y))
+			await get_tree().physics_frame
+		if patience <= 0.0:
+			check(false, "%s: stuck at %s on the way to %s" % [where, k.player.global_position.snapped(Vector3.ONE * 0.01), to])
+			break
+	hold(&"move_forward", false)
+	await wait(0.2)
+
+func here(who: StringName) -> bool:
+	var s := People.find(get_tree(), who)
+	return s != null and s.is_visible_in_tree()
+
+## Talk until there is nothing left, hurrying every line along. Returns how many conversations there were.
+func talk_out(who: StringName, section := &"") -> int:
+	var s := People.find(get_tree(), who)
+	var had := 0
+	while s.left_to_say() > 0 and had < 20:
+		kettle().player.global_position = s.global_position - s.global_basis.z * 1.3
+		s.talk(kettle().player)
+		if not Chat.busy():
+			break
+		for i in 200:
+			if not Chat.busy():
+				break
+			Chat.current.next()
+			await wait(0.06)
+		had += 1
+	return had
+
+func run() -> Array[String]:
+	if not Game.has_level(SCENE):
+		print("     (kettle.tscn is not built; skipped)")
+		return bad
+	var old := SaveFile.path
+	SaveFile.path = "user://test_kettle.json"
+	SaveFile.erase()
+	rules()
+	await first_visit()
+	await second_visit()
+	await third_visit()
+	SaveFile.erase()
+	SaveFile.path = old
+	Game.away = {}
+	Game.step = 0
+	Game.flags = {warden_truce = false, revealed = false}
+	if get_tree().current_scene:
+		get_tree().current_scene.queue_free()
+	await get_tree().process_frame
+	return bad
+
+func enter(step: int) -> void:
+	Game.start_level(SCENE, step)
+	await settle()
+
+func first_visit() -> void:
+	Game.new_game(Tuning.STANDARD)
+	await settle()
+	Game.loadout.give_weapon(&"rivet_gun")
+	await enter(1)
+	var k := kettle()
+	check(k != null and k.visit == 1, "the first visit is not the first")
+	if not k:
+		return
+	check(Game.checkpoint_id != "" and SaveFile.read().level == "kettle", "not saved on arrival")
+	check(here(&"olwen") and here(&"kit") and here(&"lamb"), "Olwen, Kit and Lamb should be there")
+	check(not here(&"dobbs") and not here(&"anselm"), "people who were never found are there")
+	check(k.player.global_position.y > -0.5 and k.player.global_position.z < 10.0, "the player was not let in, at %s" % k.player.global_position)
+	await walk(k, "hall and kitchen", [Vector2(1.5, 7.7), Vector2(1.2, 1.4), Vector2(3.6, 1.0), Vector2(6.4, 0.9), Vector2(6.3, -0.9), Vector2(5.6, -1.9), Vector2(2.4, -2.3), Vector2(5.6, -1.9), Vector2(6.3, -0.9), Vector2(6.4, 0.9)])
+	await walk(k, "snug and staff corridor", [Vector2(8.35, 1.4), Vector2(8.35, 3.3), Vector2(7.7, 4.0), Vector2(7.7, 5.0), Vector2(10.6, 5.0), Vector2(11.2, 2.2), Vector2(12.4, 1.5), Vector2(11.2, 2.2), Vector2(11.4, 7.3), Vector2(10.8, 4.0), Vector2(10.8, 0.6), Vector2(10.8, -7.0)])
+	await walk(k, "back down to the bunks", [Vector2(10.8, 0.6), Vector2(10.6, 5.0), Vector2(7.7, 5.0), Vector2(7.7, 7.0), Vector2(1.4, 7.3), Vector2(0.6, 6.7), Vector2(-6.3, 6.7)])
+	check(k.find_children("Note*", "PaperNote", true, false).any(func(n: PaperNote) -> bool: return n.size.x < 0.11), "the notes lost their sizes")
+	# Up and down the steps, at the middle and by both posts.
+	await walk(k, "steps", [Vector2(0.6, 6.7), Vector2(1.4, 7.3), Vector2(7.6, 7.0), Vector2(7.6, 5.0), Vector2(9.8, 5.0), Vector2(7.6, 5.0), Vector2(7.6, 5.5), Vector2(9.8, 5.5), Vector2(9.8, 4.5), Vector2(7.6, 4.5), Vector2(9.8, 4.5), Vector2(7.6, 4.5), Vector2(7.6, 7.0), Vector2(1.4, 7.3)])
+	var before: int = Game.stats.shots
+	await press(&"fire", 0.2)
+	check(Game.stats.shots == before, "a weapon went off in the Kettle")
+	for who: StringName in [&"olwen", &"kit", &"lamb"]:
+		var lines := People.conversations(who, &"k1").size()
+		var had := await talk_out(who)
+		check(lines > 0 and had == lines, "%s said %d of %d" % [who, had, lines])
+		People.find(get_tree(), who).talk(k.player)
+		check(not Chat.busy(), "%s goes on after having nothing more to say" % who)
+	check(not (k.find_child("Darts", true, false) as Interactable).ready_to_use(), "darts without darts")
+	Game.set_flag(&"keep_darts")
+	Game.set_flag(&"keep_dominoes")
+	Game.set_flag(&"keep_record")
+	check(k.jukebox.complete(), "the record did not reach the jukebox")
+	await darts(k)
+	await dominoes(k)
+	# One meal, and only one
+	var soup := k.find_child("Soup", true, false) as Meal
+	soup.use(k.player)
+	await wait(1.4)
+	check(Meals.eaten() == &"soup" and not soup.visible and not (k.find_child("Tea", true, false) as Node3D).visible, "the meals are not one choice")
+	check(k.next_way in ["up", "down"], "no way on")
+	Game.level_paths = {&"heights": "res://tests/example_level.tscn"}
+	k.finish()
+	await settle()
+	check(Game.level is Level and not Game.level is Kettle, "leaving leads nowhere")
+	check((Game.level as Level).player.health > 105.0, "the soup did nothing, health %s" % (Game.level as Level).player.health)
+	Game.level_paths = {}
+
+func darts(k: Kettle) -> void:
+	var game := k.find_child("Darts", true, false) as Darts
+	k.player.global_position = game.global_position + Vector3(0, -1.7, -2.3)
+	game.use(k.player)
+	await wait(0.8)
+	check(TableGame.playing(), "darts did not start")
+	for i in 3:
+		game.aim = Vector2(0, 0.103)
+		hold(&"fire", true)
+		await wait(0.9)
+		hold(&"fire", false)
+		await wait(0.5)
+	check(game.thrown.size() == 3 or Scores.best(&"darts") >= 0, "three darts were not thrown: %s" % [game.thrown])
+	check(Scores.best(&"darts") > 0, "steady darts at the treble scored nothing")
+	await press(&"interact")
+	await wait(0.8)
+	check(not TableGame.playing() and k.player.controlled, "leaving the darts did not give the controls back")
+
+func dominoes(k: Kettle) -> void:
+	var game := k.find_child("Dominoes", true, false) as DominoTable
+	k.player.global_position = game.global_position + Vector3(0, -0.7, -0.9)
+	game.use(k.player)
+	await wait(0.8)
+	check(TableGame.playing() and game.rules.hands[0].size() >= 6, "dominoes did not start")
+	var laid := 0
+	for i in 60:
+		if game.rules.winner >= 0 or laid >= 3:
+			break
+		if game.rules.turn == 0 and game._ends_to_choose.is_empty() and game.rules.can_play(0):
+			game._picked = game.rules.choose(0)[0]
+			laid += 1
+		await press(&"fire", 0.04)
+		await wait(0.25)
+	check(game.rules.chain.size() >= 3, "nothing was laid on the table: %s" % [game.rules.chain])
+	game.leave()
+	await wait(0.8)
+	check(not TableGame.playing(), "could not leave the dominoes")
+
+func second_visit() -> void:
+	Game.flags = {warden_truce = false, revealed = false, saved_dobbs = true}
+	await enter(3)
+	var k := kettle()
+	check(k != null and k.visit == 2 and People.stage() == &"k2", "the second visit is not the second")
+	if not k:
+		return
+	check(here(&"dobbs") and not here(&"anselm"), "Dobbs was rescued and should be there, alone of the two")
+	check(k.player.global_position.z < -4.0, "should arrive by the staff corridor, at %s" % k.player.global_position)
+	check(await talk_out(&"dobbs") > 0, "Dobbs has nothing to say")
+	check(k.next_way == "down", "the second visit should lead to the cable car")
+
+func third_visit() -> void:
+	Game.flags = {warden_truce = false, revealed = false, saved_dobbs = true, saved_anselm = true}
+	Game.level_paths = {&"l2_workings": "res://tests/example_level.tscn"}
+	Game.start_level(&"l2_workings", 4)
+	await settle()
+	(Game.level.get_node("Checkpoint") as Checkpoint).activate()
+	Game.level_id = &"l2_workings"
+	Game.visit(SCENE)
+	await settle()
+	var k := kettle()
+	check(k != null and k.visit == 3, "by the hoist is not the third visit")
+	if k:
+		check(here(&"dobbs") and here(&"anselm") and here(&"tully"), "everyone should be there at last")
+		for who: StringName in [&"olwen", &"kit", &"lamb", &"dobbs", &"anselm"]:
+			check(People.conversations(who, &"k3").size() > 0, "%s has no words for the third visit" % who)
+		(k.find_child("Hoist", true, false) as FoodHoist).use(k.player)
+		await settle()
+		check(not Game.level is Kettle and Game.away.is_empty(), "the hoist does not go back")
+	Game.level_paths = {}
+
+## Pure rules, no scene.
+func rules() -> void:
+	check(DartsRules.score(Vector2.ZERO)[0] == 50, "bull")
+	check(DartsRules.score(Vector2(0, 0.103))[0] == 60 and DartsRules.score(Vector2(0, 0.166))[0] == 40, "twenty at the top")
+	check(DartsRules.score(Vector2(0.13, 0))[0] == 6 and DartsRules.score(Vector2(-0.13, 0))[0] == 11 and DartsRules.score(Vector2(0, -0.13))[0] == 3, "six right, eleven left, three below")
+	check(DartsRules.score(Vector2(0.2, 0))[0] == 0, "off the board")
+	var random := RandomNumberGenerator.new()
+	random.seed = 7
+	var won := [0, 0, 0]
+	for game in 400:
+		var d := DominoRules.new()
+		d.deal(random)
+		var guard := 0
+		while d.winner < 0 and guard < 400:
+			guard += 1
+			var who := d.turn
+			var move := d.choose(who)
+			if move:
+				check(d.play(who, move[0], move[1]), "chose a tile that does not fit")
+			elif not d.draw(who):
+				check(d.pass_turn(who), "stuck with nothing to do")
+		var tiles: int = d.chain.size() + d.yard.size() + d.hands[0].size() + d.hands[1].size()
+		check(tiles == 28 and d.winner >= 0, "a game lost tiles or never ended")
+		for i in range(1, d.chain.size()):
+			if d.chain[i][0] != d.chain[i - 1][1]:
+				check(false, "the chain does not match")
+				break
+		if bad.size() > 5:
+			return
+		won[d.winner] += 1
+	check(won[0] > 120 and won[1] > 120, "the same player on both sides should win about equally: %s" % [won])
