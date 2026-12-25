@@ -87,7 +87,7 @@ class Build:
         # Jetty: sound at the sea end, broken in the middle, landing on the beach
         for z in (88, 84, 80, 76, 72):
             L.piece("jetty_deck", 2, 0, z, 0, tilt=(0, 0))
-        L.piece("jetty_deck", 2.3, -0.75, 67.6, 4, tilt=(-17, 7)); L.piece("jetty_deck", 1.7, -0.5, 61.4, -3, tilt=(9, -4))
+        L.piece("jetty_deck", 2.3, -0.75, 67.6, 4, tilt=(-17, 7)); L.piece("jetty_post", 1.2, -1.75, 68.2, 40, collide=False); L.piece("jetty_post", 3.5, -1.9, 67.9, 10, collide=False); L.piece("jetty_deck", 1.7, -0.5, 61.4, -3, tilt=(9, -4))
         for z in (57.6, 53.6):
             L.piece("jetty_deck", 2, -0.18, z, 1)
         for z in range(56, 92, 4):
@@ -101,7 +101,7 @@ class Build:
             L.piece("boulder", x, SEA - 0.9, z, y, k)
         # Survey posts: a line that used to be at the water's edge
         for i, x in enumerate((-16, -10, -4, 9, 15)):
-            L.piece("survey_post", x, -0.24, 45.6 + 0.4 * math.sin(i * 2), 180)
+            L.piece("survey_post", x, -0.32, 45.6 + 0.4 * math.sin(i * 2), 180)
         self.log("survey", -9.4, 0.02, 44.9, 20)
         L.decal("chalk_shore", -9.6, 0.0, 43.4, (2.2, 1.1))
         # Yard: containers make an S through to the door, floodlights pull the eye along it
@@ -132,11 +132,11 @@ class Build:
         L.decal("paint_keepout", 10.6, 1.8, 4.6, (3.0, 1.5), "n"); L.decal("blood_hand", 4.35, 1.3, 4.6, (0.4, 0.4), "n", 12)
         L.piece("station_block", -13, 13.4, -3.5, 4, collide=False); L.piece("station_block", 21, 13.6, -4.5, -9, collide=False); L.piece("tank_big", 4, 13.6, -4.5, 0, collide=False)
         L.piece("radio_mast", -3.5, 13.4, -2.5, 20, collide=False); L.piece("tank_big", 33, 12.5, -2, 60, 0.8, collide=False)
-        L.light("flood", 9.5, 7.3, 38, 30, -28, energy=16, reach=42, angle=44, priority=2.0); L.light("mast", -8.6, 0, 14, 210, energy=13, style="dying")
+        L.light("mast", 9.5, 0, 38, 30, 4, energy=16, reach=42, angle=44, priority=2.0, color="ffe0b0"); L.light("mast", -8.6, 0, 14, 210, energy=13, style="dying")
         self.props(("crate_stack", 5.2, 0, 34.6, 30), ("pallet", 4.2, 0, 32.6, 70), ("barrel", 3.4, 0, 33.4, 0), ("barrel_teal", -9.4, 0, 22.6, 0), ("barrel_burst", -1.6, 0, 16.2, 40), ("cable_bundle", -2.6, 0.02, 26.2, 10),
-            ("sandbags", 1.7, 0, 20.6, 4), ("crate_wood_broken", 11.4, 0, 20.4, 60), ("crate_steel", 13.2, 0, 18.4, -20), ("pipe_straight", 12.0, 0.23, 24.6, 70), ("pipe_straight", 11.6, 0.23, 25.3, 76), ("pipe_straight", 11.8, 0.64, 24.9, 73), ("generator", -8.4, 0, 6.6, 180), ("sign_authorised", 5.9, 1.7, 4.4, 180, 1.2))
+            ("sandbags", 1.7, 0, 20.6, 4), ("crate_wood_broken", 11.4, 0, 20.4, 60), ("crate_steel", 13.2, 0, 18.4, -20), ("pipe_straight", 12.0, 0.23, 24.6, 70), ("pipe_straight", 11.6, 0.23, 25.3, 76), ("pipe_straight", 11.8, 0.535, 24.95, 73), ("generator", -8.4, 0, 6.6, 180), ("sign_authorised", 5.9, 1.7, 4.4, 180, 1.2))
         L.light("flood", -3.4, 0, 27.6, 160, 8, energy=8, reach=26, angle=34, style="flicker"); L.light("fill", 2, 5, 34, reach=20, energy=1.0, color="88a4bc")
-        for a, b in (((-3.4, 0.3, 27.6), (-8.4, 0.9, 7.4)),):
+        for a, b in (((-3.4, 0.3, 27.6), (-8.4, 0.75, 6.9)),):
             L.cable(a, b, 0.0, 0.03)
         L.light("caged", 2, 3.6, 5.4, energy=4.5, reach=13, priority=2.0); L.light("spot", 2, 8.4, 8.6, 0, 52, energy=9, reach=12, angle=46, color="ffe2b8", shadow="off"); L.light("flood", -10, 0, 9.4, -20, 24, energy=9, reach=18, angle=46, shadow="off"); L.light("flood", 14.6, 0, 9.4, 20, 24, energy=9, reach=18, angle=46, style="flicker", shadow="off"); L.light("emergency", -3.5, 42.2, -2.5, 180, energy=7, reach=26);  L.light("emergency", -11.8, 2.9, 4.5, 180); L.light("emergency", 16, 2.9, 4.5, 180)
         L.light("fill", 2, 6, 60, reach=30, energy=1.2, color="6f8ea8"); L.light("fill", 0, 7, 24, reach=26, energy=0.9, color="6f8ea8")
@@ -144,8 +144,8 @@ class Build:
         # The light on the headland
         L.piece("lighthouse", 45.5, 8.6, 20.5, 0); beam = [dict(type="WorldEffect", name=f"Beam{i}", kind="beam", pos=(0, 0, 0), yaw=180 * i, pitch=86, size=(0.6, 110, 8.0), amount=1.1, color="dfe9ff") for i in (0, 1)]
         L.node("Spinner", (45.5, 26.9, 20.5), 200, name="Lantern", speed=0.42, children=beam + [dict(type="LightFixture", name="Sweep", kind="spot", pos=(0, 0, -1), yaw=0, pitch=78, energy=30, reach=95, angle=6, fog=2.0, shadow="off", color="dfe9ff")]); L.light("fill", 45.5, 27, 20.5, reach=9, energy=3.0, color="dfe9ff")
-        for a, b in (((22, 2.0, 38), (30, 5.2, 32.5)), ((30, 5.2, 32.5), (38, 8.4, 26))):
-            L.cable((a[0], a[1] + 0.9, a[2] - 2.4), (b[0], b[1] + 0.9, b[2] - 2.4), 0.25, 0.025, "rope")
+        L.bars("Dunnage", *(("wood_wet", (11.8 + 0.7 * s - 0.17, 0.39, 24.95 + 0.21 * s + 0.6), (11.8 + 0.7 * s + 0.17, 0.39, 24.95 + 0.21 * s - 0.6), (0.14, 0.04)) for s in (-1, 1)))
+        L.rope_rail((22, 2.0, 35.6), (30, 5.2, 30.1), (38, 8.4, 23.6))
         self.props(("crate_wood", 42.2, 8.9, 23.4, 25),); self.log("light", 42.2, 9.86, 23.4, 200)
         L.pickup("amber", 42.8, 9.1, 18.6, 3, name="AmberLight"); L.secret("SecretLight", (38, 7.5, 16), (48, 13, 27), "The keeper's lamp")
         # Boat cave behind the western rocks
@@ -181,7 +181,7 @@ class Build:
         self.props(("reception_desk", 2, 0, -13.5, 180), ("chair", 1.4, 0, -14.6, 160), ("cabinet", -6.9, 0, -18.9, 180), ("cabinet", -6.3, 0, -18.9, 180), ("bench", -7.2, 0, -7.4, 90), ("bench", -7.2, 0, -10.4, 90), ("radio_transmitter", -2.4, 0, -19.1, 180), ("noticeboard", 8.9, 1.75, -19.66, 180), ("poster_family", -7.66, 1.9, -8.8, -90), ("poster_deeper_together", -7.66, 1.9, -11.6, -90), ("poster_red_amber", 11.66, 1.9, -15.4, 90), ("chair_fallen", 3.2, 0, -15.6, 30), ("desk", 7.4, 0, -17.4, 90), ("cable_bundle", -0.9, 0, -18.3, 40), ("vending", 10.9, 0, -7.4, 90),
             ("speaker", 2, 3.0, -19.55, 180), ("clock", 6.2, 2.7, -19.6, 180), ("radio", 0.4, 1.06, -13.6, 0), ("mug", 2.7, 1.06, -13.4, 0), ("chair", 4.4, 0, -10.0, 250), ("shelf", -4.4, 0, -19.2, 180), ("book", -4.4, 1.05, -19.1, 20), ("crate_wood", -7.0, 0, -15.6, 12), ("papers", 3.3, 0.01, -8.4, 30, 0.6), ("papers", 1.0, 0.01, -9.6, 100, 0.6), ("papers", 5.9, 0.01, -16.4, 10, 0.6), ("shelf", 11.2, 0, -14.6, 90), ("crate_wood_small", -5.4, 0, -6.2, 30), ("sandbags", -1.4, 0, -6.6, 80), ("cabinet", 11.3, 0, -18.4, 90), ("cabinet", 11.3, 0, -17.8, 90))
         self.sign("sign_days", 5.2, 2.0, -19.66, 180, 2.2, 1.1); self.sign("sign_hub", 2, 3.0, -19.5, 180, 1.0, 0.3)
-        self.log("desk", 2.9, 1.09, -13.7, 160); self.log("radio", 7.2, 0.78, -17.0, 90); L.pickup("weapon", 1.7, 1.12, -13.5, item="spanner", name="Spanner", objective_on_take="Restore power to the winch")
+        self.log("desk", 2.9, 1.09, -13.5, 160); self.log("radio", 7.2, 0.78, -17.0, 90); L.pickup("weapon", 1.7, 1.12, -13.5, item="spanner", name="Spanner", objective_on_take="Restore power to the winch")
         L.light("desk", 3.6, 1.06, -13.5, 200, style="flicker"); L.light("emergency", 11.55, 2.8, -12, 90); L.light("emergency", -7.55, 2.8, -14.5, -90); L.light("screen", 10.0, 1.4, -7.4, 90, energy=0.8)
         L.decal("stain", 7, 0, -8, (3, 3)); L.decal("rust_run", -7.7, 2.6, -17, (1.5, 2.5), "w"); L.effect("drip", 7, 3.4, -8, size=(0.6, 3.4, 0.6))
         self.lobby()
@@ -245,8 +245,8 @@ class Build:
         # Film night: somebody's festoon, still running off a boat battery
         self.props(("string_lights", -7.5, 3.95, -32.4, 90), ("string_lights", -7.5, 3.95, -36.4, 90)); L.light("fill", -6.2, 3.0, -36.4, reach=8, energy=3.0, color="ffb060")
         # The barricade: everything piled against the north door, from this side
-        self.props(("table_long", 4.6, 0.42, -42.0, 88, 1, (0, 78)), ("crate_stack", 3.0, 0, -42.8, 10), ("locker", -1.4, 0.3, -42.4, 170, 1, (80, 0)), ("crate_steel", 5.4, 0, -42.9, 15), ("crate_wood", 5.6, 0.82, -42.8, 40), ("vending", 0.0, 0, -42.6, 200), ("bench", 0.6, 0, -41.2, 60), ("chair", 5.0, 0, -41.0, 200), ("chair", -0.8, 0.3, -41.6, 30, 1, (80, 10)), ("barrel", 6.6, 0, -42.8, 0), ("body_bag", -4.4, 0, -41.8, 6), ("body_bag", -5.6, 0, -41.9, -4))
-        self.log("barricade", 5.4, 0.85, -42.5, 170); L.decal("blood_splat", 1.6, 0, -40.6, (2.4, 2.4)); L.decal("chalk_count", 7.8, 1.7, -43.62, (1.6, 0.9), "n")
+        self.props(("table_long", 4.6, 0.42, -42.0, 88, 1, (0, 78)), ("crate_stack", 3.0, 0, -42.8, 10), ("locker", -1.4, 0.3, -42.4, 170, 1, (80, 0)), ("crate_steel", 5.4, 0, -42.9, 15), ("crate_wood", 5.6, 0.82, -42.8, 40), ("vending", 0.0, 0, -42.6, 200), ("bench", 0.6, 0, -41.2, 60), ("chair", 5.0, 0, -41.0, 200), ("chair", -0.8, 0.26, -41.6, 30, 1, (90, 0)), ("barrel", 6.6, 0, -42.8, 0), ("body_bag", -4.4, 0, -41.8, 6), ("body_bag", -5.6, 0, -41.9, -4))
+        self.log("barricade", 5.5, 0.02, -41.8, 170); L.decal("blood_splat", 1.6, 0, -40.6, (2.4, 2.4)); L.decal("chalk_count", 7.8, 1.7, -43.62, (1.6, 0.9), "n")
         for x, y, z, yaw in ((11.5, 2.9, -28, 90), (-7.55, 2.9, -26.5, -90), (7, 2.8, -43.55, 180)):
             L.light("emergency", x, y, z, yaw)
         L.light("caged", 4.4, 3.4, -41.8, reach=8, energy=3.4, style="flicker", priority=1.6)
@@ -275,7 +275,7 @@ class Build:
         L.room("DormA", -20, -40, -12, -32, wall=mint, floor="floor_lino", ceil={"ceil_light": 1, "ceil_panel": 1}, **c)
         self.props(("bunk", -18.5, 0, -33.0, 0), ("bunk", -13.0, 0, -35.8, 90), ("bunk", -13.0, 0, -38.2, 90), ("bunk", -19.0, 0, -36.2, -90), ("locker", -15.4, 0, -39.3, 180), ("locker_open", -13.9, 0, -39.2, 180), ("boots", -14.3, 0, -35.2, 90), ("boots", -17.4, 0, -33.6, 0), ("crate_wood", -16.2, 0, -36.2, 30), ("chair", -16.8, 0, -35.0, 200), ("bottle", -16.0, 0.9, -36.2, 0), ("book", -16.4, 0.9, -36.4, 50), ("poster_temple", -12.34, 1.8, -34.0, 90))
         self.props(("washing_line", -16.2, 2.35, -34.6, 0),)
-        self.log("bunk", -13.2, 0.55, -36.0, 90); self.sign("poster_sleep", -19.66, 2.0, -34.0, -90, 0.8, 1.1); L.decal("chalk_goodnight", -16, 2.2, -39.62, (2.0, 1.0), "n")
+        self.log("bunk", -13.1, 0.55, -35.75, 90); self.sign("poster_sleep", -19.66, 2.0, -34.0, -90, 0.8, 1.1); L.decal("chalk_goodnight", -16, 2.2, -39.62, (2.0, 1.0), "n")
         L.door(-18, -40, "x", leaf="door_bulkhead", name="DoorBalcony", needs_power="l1_dorms"); L.corridor((-18, -42), theme="green", pipes=0, ends=()); L.halls[(-18, 0.0, -42)]["open"] |= {(1, 0), (0, 1)}; L.flight(-14, -42, -90, theme="green"); L.door(-8, -42, "z", y=4, kind="open")
         L.room("DormB", -32, -40, -24, -32, wall=mint, floor="floor_lino", ceil={"ceil_panel": 2, "ceil_light": 1}, **c)
         self.props(("bunk", -25.0, 0, -35.6, 90), ("bunk", -25.0, 0, -38.2, 90), ("bunk", -28.4, 0, -39.2, 180), ("bunk", -30.8, 0, -33.6, 30, 1, (0, 84)), ("locker", -30.6, 0, -36.9, 238), ("locker", -28.9, 0, -32.9, 0), ("body_bag", -26.95, 0, -38.3, 3))
@@ -285,7 +285,7 @@ class Build:
             s.piece("papers", -0.7, -0.8, 30); s.piece("tin", 0.7, -0.75); s.piece("boots", 1.0, 0.65, 20); s.light("desk", 0.1, 0.28, 0.87, 180, energy=1.4, style="flicker"); s.decal("stain", 0.2, -0.3, (2.0, 1.6))
         L.set(cards, -28.6, 0, -35.8, 200)
         self.props(("washing_line", -29.6, 2.75, -37.6, 90), ("vance_rug", -26.4, 0.0, -36.6, 88), ("crate_steel", -31.0, 0, -35.0, 80), ("crate_wood_small", -31.1, 0.82, -35.1, 30), ("cabinet", -24.4, 0, -33.6, 90), ("crate_wood_small", -24.5, 0, -36.9, 5), ("photo_frame", -24.5, 0.5, -36.9, 100), ("sketchbook", -27.4, 0.01, -37.0, 40), ("shroud", -29.9, 0.02, -34.6, 60), ("debris", -31.0, 0.01, -39.2, 30), ("poster_family", -24.34, 1.7, -34.8, 90), ("boots", -26.0, 0, -35.2, 95), ("boots", -28.0, 0, -38.3, 10), ("tin", -29.9, 0, -39.4, 0), ("book", -29.8, 0.01, -38.4, 70))
-        L.pipe([(-31.6, 3.5, -39.6), (-31.6, 3.5, -32.4)], 0.12, "copper"); L.pipe([(-24.4, 3.6, -39.6), (-24.4, 3.6, -33.0), (-24.4, 0.2, -33.0)], 0.08, "rust"); L.cable((-28, 3.6, -39.6), (-28.4, 3.5, -32.3), 0.5); L.effect("drip", -31.2, 3.4, -36.4, size=(0.3, 3.2, 0.3)); L.decal("stain", -31.0, 0, -36.2, (1.8, 2.2))
+        L.pipe([(-31.6, 3.5, -39.6), (-31.6, 3.5, -32.4)], 0.12, "copper"); L.pipe([(-24.4, 3.6, -39.6), (-24.4, 3.6, -33.0), (-24.4, 0.2, -33.0)], 0.08, "rust"); L.cable((-28, 3.6, -39.75), (-28.4, 3.5, -32.3), 0.5); L.effect("drip", -31.2, 3.4, -36.4, size=(0.3, 3.2, 0.3)); L.decal("stain", -31.0, 0, -36.2, (1.8, 2.2))
         # The hollow behind the wardrobe
         L.door(-32, -38, "z", kind="crawl", through=(-35.6, 0, -38.3)); L.tunnel([(-32.6, 0, -38), (-34.6, 0, -38.2)], radius=1.0, floor=0.7); L.chamber((-37.2, 1.2, -38.4), (3.0, 2.3, 2.6), floor=0.0, wet=0.5, mineral=0.35)
         for y, z, w in ((1.3, -40.5, 2.4), (1.2, -36.5, 2.2)):
@@ -326,7 +326,7 @@ class Build:
         L.corridor((14, -30), (18, -30), theme="mustard", pipes=0.5, **c); L.door(12, -30, "z", kind="open"); L.door(20, -30, "z", leaf="door_bulkhead", name="DoorShop")
         L.room("Workshop", 20, -40, 36, -24, h=8, wall={"wall_panel@mustard": 3, "wall_pipe@mustard": 1, "wall_cable@mustard": 1}, floor={"floor_concrete": 2, "floor_plate": 2}, ceil={"ceil_pipe": 2, "ceil_light": 1}, **c)
         self.props(("drill_rig", 23.0, 0, -36.4, 18), ("lathe_machine", 20.95, 0, -27.2, 90), ("toolbox", 25.6, 0, -38.4, 40), ("pallet", 27.8, 0, -34.2, 8), ("cable_reel", 28.9, 0, -38.4, 0), ("poster_tidy_shaft", 20.34, 1.8, -25.4, -90), ("sign_high_voltage", 28.9, 5.6, -39.6, 180), ("sign_no_flame", 35.66, 1.9, -26, 90), ("drill_press", 29.5, 0, -25.2, 0), ("workbench", 32.6, 0, -25.0, 0), ("workbench", 26.4, 0, -25.0, 0), ("shelf", 35.2, 0, -28.4, 90), ("shelf", 35.2, 0, -30.6, 90), ("crate_steel", 30.4, 0, -33.6, 15), ("crate_steel", 31.8, 0, -33.4, 80), ("crate_steel", 31.0, 0.82, -33.5, 40), ("crate_wood", 27.0, 0, -36.8, 25), ("barrel", 21.0, 0, -24.8, 0), ("barrel", 21.75, 0, -24.8, 30), ("gas_bottles", 20.9, 0, -32.9, -90), ("console", 34.6, 0, -34.6, 90), ("body_bag", 28.4, 0, -28.6, 40), ("body_bag", 34.2, 4, -38.6, 80))
-        L.piece("sign_authorised", 19.66, 1.7, -27.9, 90); self.log("foreman", 33.2, 0.98, -24.9, 180); self.log("drill", 26.8, 0.98, -24.9, 170)
+        L.piece("sign_authorised", 19.66, 1.7, -27.9, 90); self.log("foreman", 33.2, 0.98, -24.78, 180); self.log("drill", 26.8, 0.98, -24.9, 170)
         L.pickup("weapon", 32.3, 1.02, -25.0, item="rivet_gun", name="RivetGun", flag_on_take="l1_gun"); L.pickup("rivets", 26.0, 1.02, -25.0, 24, name="RivetsShop"); L.pickup("rivets", 35.1, 1.1, -30.6, 12, name="RivetsShop2")
         L.light("caged", 32.4, 3.3, -26.6, reach=10, energy=4.5, priority=2.0); L.light("spot", 32.4, 3.6, -26.4, 180, -70, energy=4, reach=5); L.light("caged", 25, 5.4, -33, reach=13, style="flicker")
         # Gantry
@@ -354,14 +354,16 @@ class Build:
         # Solid behind all four walls: skitters got into the gap under the canteen floor and could not be shot. The last two leave the tunnel door free
         for lo, hi in (((-9.5, -4.3, -29.5), (-8.35, -0.32, -18.4)), ((-9.5, -4.3, -29.5), (0.3, -0.32, -28.35)), ((-9.5, -4.3, -19.65), (1.2, -0.32, -18.4)), ((0.35, -1.2, -29.5), (1.2, -0.32, -18.4)), ((0.35, -4.3, -23.4), (1.2, -0.32, -18.4))):
             L.colliders.append((lo, hi))
-        L.piece("ladder", -6, -4, -27.55, 0); L.piece("ladder_head", -6, 0, -27.55, 0); L.node("Ladder", (-6, -4, -27.4), 0, name="LadderSump", size=(0.8, 4.5, 0.8)); L.rail((-4, 0, -28), (-4, 0, -24.5)); L.rail((-7.5, 0, -28), (-6.85, 0, -28)); L.rail((-5.15, 0, -28), (-4, 0, -28))
+        L.node("Ladder", (-6, -4, -27.4), 0, name="LadderSump", size=(0.8, 4.5, 0.8)); L.rail((-4, 0, -28), (-4, 0, -24.5)); L.rail((-7.5, 0, -28), (-6.85, 0, -28)); L.rail((-5.15, 0, -28), (-4, 0, -28))
         self.props(("crate_steel", -1.4, -4, -21.5, 20), ("barrel", -1.2, -4, -23.2, 0), ("helmet", -3, -4, -22, 60), ("pump_spare_dismantled", -5.2, -4, -21.2, 0), ("toolbox", -3.9, -4, -22.5, 70), ("cable_bundle", -6.6, -4, -22.8, 30), ("sandbags", -1.1, -4, -27.4, 176), ("sandbags", -1.2, -3.2, -27.5, 170, 0.9), ("barrel_burst", -2.6, -4, -27.2, 40), ("debris", -5.2, -3.98, -26.0, 20), ("pipe_broken", -4.6, -3.95, -25.2, 70), ("boots", -7.4, -4, -25.0, -80), ("sign_pressure", -7.62, -2.0, -23.6, -90), ("crate_wood_small", -7.4, -4, -25.9, 12), ("locker", -7.6, -4, -27.0, -90)); L.light("emergency", -4, -1.2, -20.45, 0); L.light("caged", -2.4, -0.6, -23.6, reach=9, energy=3.0, color="d8f0c8", style="flicker"); L.light("fill", -4, -2, -24, reach=8, energy=0.9, color="6a9a90")
         L.pipe([(-6.6, -3.2, -20.5), (-7.6, -3.2, -20.5), (-7.6, -0.7, -20.5), (-7.6, -0.7, -27.6)], 0.16, "rust"); L.pipe([(-3.6, -3.0, -20.45), (-2.6, -3.0, -20.45), (-2.6, -0.5, -20.45), (-0.4, -0.5, -20.45), (-0.4, -0.5, -24.2)], 0.16, "paint_red"); L.pipe([(-7.7, -3.7, -20.6), (-7.7, -3.7, -24.4)], 0.09, "copper")
-        L.set(sets.plant_wall, -7.55, -4, -23.6, -90); L.effect("steam", -3.4, -2.8, -20.7, size=(0.3, 0.6, 0.3), amount=0.5); L.decal("stain", -4.6, -4, -24.4, (4.0, 3.4)); L.decal("rust_run", -2.0, -2.6, -20.34, (1.0, 2.4), "s"); L.cable((-7.6, -0.6, -21.4), (-0.4, -0.6, -23.0), 0.45)
+        L.set(sets.plant_wall, -7.55, -4, -23.6, -90); L.effect("steam", -3.4, -2.8, -20.7, size=(0.3, 0.6, 0.3), amount=0.5); L.decal("stain", -4.6, -4, -24.4, (4.0, 3.4)); L.decal("rust_run", -2.0, -2.6, -20.34, (1.0, 2.4), "s"); L.cable((-7.75, -0.6, -21.4), (-0.4, -0.6, -23.0), 0.45)
         L.door(0, -26, "z", y=-4, kind="open", depth=1.2)
         L.tunnel([(1, -4, -26), (5, -5.2, -28.5), (8, -6, -34), (7, -6.2, -40), (2, -6.2, -46), (-3, -5.3, -49.3), (-6.2, -3.95, -50), (-9, -3.95, -50)], radius=2.2, wet=1.0, rough=0.6)
         L.water(-3.6, -51.4, 17, -27.4, -4.95, depth=1.6, clarity=1.1)
         L.pipe([(0.4, -2.3, -26.8), (5.6, -3.0, -29.4), (8.9, -3.9, -34), (8.0, -4.1, -40), (3, -4.0, -46.2), (-3.8, -3.2, -49.9), (-7.8, -2.4, -50.8)], 0.22, "rust"); L.pipe([(0.4, -2.4, -25.2), (4.6, -3.2, -27.8), (6.8, -4.1, -34), (5.8, -4.3, -39.6), (1.4, -4.2, -45)], 0.12, "copper")
+        # The thin pipe is strapped to the thick one
+        L.bars("PipeStraps", *(("steel_dark", a, b, (0.09, 0.09)) for a, b in (((4.8, -2.89, -29), (5.03, -3.37, -29)), ((8.18, -3.7, -33), (6.45, -3.95, -33)), ((8.3, -4.03, -38), (6.09, -4.24, -38)), ((5.58, -4.05, -43), (3.03, -4.24, -43)))))
         for x, y, z, s in ((3.0, -2.2, -27.0, "steady"), (6.6, -3.2, -31.4, "steady"), (8.6, -3.6, -36.8, "dying"), (3.6, -3.5, -44.6, "steady"), (-5.0, -2.2, -49.8, "flicker")):
             L.light("caged", x, y, z, style=s, reach=9, energy=3.4, color="e8d8a0")
         L.piece("body_bag", 6.2, -5.0, -41, 120, tilt=(0, 6), collide=False); L.effect("drip", 7.6, -3.2, -34, size=(1, 2, 1)); L.effect("drip", 0, -3.4, -47, size=(1, 2, 1))
@@ -379,7 +381,7 @@ class Build:
         # No pocket between the rock and the door frame to be shoved into
         L.fill_box((-8.6, -6, -48.5), (-6.9, -1.4, -45.8)); L.fill_box((-8.6, -6, -54.2), (-6.9, -1.4, -51.5))
         # Up into the safe room
-        L.door(-18, -46, "x", y=0, kind="hole"); L.door(-18, -46, "x", y=0, kind="skylight"); L.piece("ladder", -18, -4, -47.55, 0); L.piece("ladder_head", -18, 0, -47.55, 0); L.node("Ladder", (-18, -4, -47.4), 0, name="LadderSafe", size=(0.8, 4.5, 0.8)); L.rail((-16, 0, -48), (-16, 0, -44.5)); L.rail((-19.6, 0, -48), (-18.85, 0, -48)); L.rail((-17.15, 0, -48), (-16, 0, -48))
+        L.door(-18, -46, "x", y=0, kind="hole"); L.door(-18, -46, "x", y=0, kind="skylight"); L.node("Ladder", (-18, -4, -47.4), 0, name="LadderSafe", size=(0.8, 4.5, 0.8)); L.rail((-16, 0, -48), (-16, 0, -44.5)); L.rail((-19.6, 0, -48), (-18.85, 0, -48)); L.rail((-17.15, 0, -48), (-16, 0, -48))
         L.look("flooded", (-3.8, -7, -52), (18, -2.2, -27)); L.zone("Tunnel", (-20, -8, -52), (19, -0.4, -20), "Service tunnel", ambience="amb_mine", music="tense")
         L.encounter("TunnelFight", (-4, -7, -51), (10, -2, -36), ["host", "skitter*2"], spawns=[(-6.4, -4, -50, -90), (-3, -5.2, -49.4, -90), (2.4, -4.4, -26.6, 180)], next_when_left=0)
 
@@ -409,7 +411,7 @@ class Build:
             s.light("spot", -0.6, 0.0, 2.2, 0, -80, energy=5, reach=5, angle=62, color="ffba70", shadow="off"); s.light("desk", -1.0, 0.2, 0.8, 200, energy=1.3)
         L.light("caged", -1.7, 3.5, -55.0, reach=8, energy=2.6, color="ffc078", style="flicker")
         L.set(pulse, -1.7, 0, -56.1, 90); L.set(sets.half_done, -1.8, 0, -53.35, 0, lamp=False)
-        for a, b, sag in (((-3.6, 3.5, -58.6), (0, 3.5, -56), 0.35), ((0, 3.5, -56), (4, 3.4, -56), 0.5), ((4, 3.5, -56), (7.6, 3.1, -58.4), 0.3), ((-1.6, 1.5, -59.2), (-1.4, 3.6, -59.6), 0.05)):
+        for a, b, sag in (((-3.6, 3.5, -58.6), (0, 3.5, -56), 0.35), ((0, 3.5, -56), (4, 3.4, -56), 0.5), ((4, 3.5, -56), (7.6, 3.1, -58.4), 0.3), ((-1.6, 1.5, -59.2), (-1.4, 3.6, -59.75), 0.05)):
             L.cable(a, b, sag)
         L.pipe([(-3.65, 0.25, -52.6), (-3.65, 0.25, -59.6)], 0.09, "copper"); L.pipe([(-3.62, 3.35, -52.4), (-3.62, 3.35, -59.7)], 0.14, "paint_red")
         L.effect("drip", 3.0, 3.5, -57.4, size=(0.5, 3.4, 0.5)); L.decal("stain", 3.0, 0, -57.4, (2.2, 1.9)); L.decal("stain", -2.6, 0, -58.4, (1.6, 1.4)); L.decal("rust_run", -3.66, 1.8, -55.8, (1.2, 2.4), "w"); L.decal("blood_drag", 5.2, 0, -54.6, (1.0, 2.6), roll=80)
@@ -454,16 +456,16 @@ class Build:
         L.shaft(2, -76, 15.4, -46, 15, top_radius=12.6, wet=0.6, rough=0.9); L.node("HazardVolume", (2, -42.5, -76), size=(34, 7, 34), damage=100000.0, kind="fall"); L.carve_box((-6.6, -0.3, -67.4), (7.6, 4.2, -61.6))
         L.deck(-3.6, -66, 7.6, -60.4, 0); L.rail((7.5, 0, -61), (7.5, 0, -65.9), (-1.6, 0, -65.9)); beams = solids.Mesh()
         for x in (-3.2, 2, 7.2):
-            beams.beam("rust", (x, -0.3, -65.6), (x, -4.4, -62.6), (0.18, 0.18))
-        L.mesh(beams, solid=False, name="Struts")
-        L.stairs((-9.2, -4.0, -70.6), (-3.4, 0, -64.6), 1.9); L.carve_box((-11.2, -4.4, -74.4), (-7.6, -0.8, -69.6)); L.deck(-10.9, -74, -7.8, -70.2, -4); L.rail((-7.9, -4, -71.5), (-7.9, -4, -73.9), (-8.5, -4, -73.9))
+            beams.beam("rust", (x, -0.06, -65.76), (x, -7.0, -60.75), (0.18, 0.18))
+        beams.beam("rust", (-3.6, -0.1, -65.79), (7.6, -0.1, -65.79), (0.1, 0.13)); L.mesh(beams, solid=False, name="Struts")
+        L.stairs((-9.2, -4.0, -70.6), (-3.4, 0, -64.6), 1.9, rails="right"); L.rail((-7.14, -3.04, -69.81), (-2.73, 0, -65.25)); L.carve_box((-11.2, -4.4, -74.4), (-7.6, -0.8, -69.6)); L.deck(-10.9, -74, -7.8, -70.2, -4); L.rail((-7.9, -4, -71.5), (-7.9, -4, -73.9), (-8.5, -4, -73.9))
         L.stairs((-9.6, -8, -80.4), (-9.6, -4, -73.9), 1.9); L.carve_box((-12.3, -8.4, -83.6), (-7.6, -4.8, -80)); L.deck(-12.2, -83.4, -7.8, -80.3, -8); L.rail((-7.9, -8, -80.4), (-7.9, -8, -83.3), (-11.6, -8, -83.3))
         for x, y, z in ((-8.0, -4, -72), (-8.0, -8, -81.8)):
-            m = solids.Mesh(); m.beam("rust", (x, y - 0.2, z), (x - 4.6, y - 3.8, z), (0.16, 0.16)); m.beam("rust", (x, y - 0.2, z), (x - 5.4, y - 0.2, z), (0.18, 0.2)); L.mesh(m, solid=False, name="Bracket")
+            m = solids.Mesh(); m.beam("rust", (x, y - 0.2, z), (x - 4.6, y - 3.8, z), (0.16, 0.16)); m.beam("rust", (x, y - 0.2, z), (x - 4.25, y - 0.2, z), (0.18, 0.2)); m.beam("rust", (x - 2.2, y - 0.2, z), (x - 2.2, y - 2.05, z), (0.12, 0.12)); L.mesh(m, solid=False, name="Bracket")
         # Dr Vance's first listening post, off the landing: a yellow lamp in the rock
         L.puzzle("post_1", -12.0, -4, -72.4, 90)
         # The stair that used to go on
-        L.piece("debris", -9.0, -7.98, -82.4, 40, collide=False); m = solids.Mesh(); m.beam("steel_dark", (-7.6, -8.2, -83.6), (-3.8, -11.0, -87.0), (0.1, 0.26)); m.tube("paint_yellow", solids.smooth_path([(-7.6, -7.2, -83.4), (-5.4, -8.6, -84.8), (-4.8, -10.4, -84.6)], 0.3), 0.026, 8); L.mesh(m, solid=False, name="LostStair")
+        L.piece("debris", -9.0, -7.98, -82.4, 40, collide=False); m = solids.Mesh(); m.beam("steel_dark", (-7.86, -8.1, -83.36), (-5.4, -9.88, -85.56), (0.1, 0.26)); m.tube("paint_yellow", solids.smooth_path([(-7.9, -6.97, -83.3), (-7.5, -7.1, -83.4), (-6.4, -7.95, -84.35), (-5.9, -8.9, -84.8)], 0.3), 0.026, 8); m.rod("steel_dark", (-6.6, -9.0, -84.5), (-6.5, -7.85, -84.28), 0.022, 8); L.mesh(m, solid=False, name="LostStair")
         L.tunnel([(-11.6, -8, -82), (-15.4, -9.3, -83.6), (-16.8, -11.2, -87.8), (-19.6, -13.0, -91.2), (-23.6, -13.95, -90.4), (-26, -14, -88)], radius=2.0, wet=0.7, mineral=0.3, rough=0.4)
         # Gallery of the first arch: rock, then concrete that thought better of it
         L.chamber((-31.5, -11.3, -82), (11, 6.4, 10), floor=-14, wet=0.75, mineral=0.6, flesh=0.10); L.chamber((-38, -11.5, -90), (7, 5.6, 6), floor=-14, wet=0.8, mineral=0.4)
@@ -496,18 +498,19 @@ class Build:
         self.props(("tin", -4.2, -12.6, -63.6, 0), ("tin", -3.8, -12.6, -63.5, 0), ("mug", -4.6, -12.6, -63.6, 0), ("boots", -3.4, -12.6, -64.2, 30), ("helmet", -5.0, -12.6, -64.0, 200)); L.light("desk", -4.2, -12.6, -63.4, 0, color="ffb060", energy=2.4, reach=6); L.pickup("amber", -4.1, -12.5, -64.2, 4, name="AmberShrine"); L.secret("SecretShrine", (-7, -13, -67), (-1.6, -9.4, -62), "Somebody left a light"); L.link((-8.5, -4, -70.9), (-6.9, -12.6, -70.4), both=True, kind="crawl")
         L.deck(-8.2, -72.0, -5.8, -67.6, -12.6); L.rail((-5.9, -12.6, -69.6), (-5.9, -12.6, -71.9), (-8.1, -12.6, -71.9)); L.carve_box((-8.4, -12.5, -72.2), (-5.6, -9.8, -67.4)); L.carve_box((-8.0, -12.5, -71.6), (-6.4, -3, -70.2))
         L.deck(-5.8, -68.0, -2.6, -63.0, -12.6); L.carve_box((-5.9, -12.5, -68.2), (-2.4, -10.2, -62.9))
-        for y in (-12.6, -8.6, -8.0):
-            L.piece("ladder", -7.35, y, -70.9, 90)
-        L.piece("ladder_head", -7.35, -4, -70.9, 90); L.node("Ladder", (-7.2, -12.6, -70.9), 90, name="LadderShrine", size=(0.8, 9.1, 0.8))
+        L.node("Ladder", (-7.2, -12.6, -70.9), 90, name="LadderShrine", size=(0.8, 9.1, 0.8))
         # Down to the lift
         L.tunnel([(-33, -14, -91), (-29, -16, -98), (-20, -19.6, -103), (-11, -23.4, -103), (-5, -24, -102)], radius=2.1, wet=0.7, mineral=0.35)
         L.room("LiftStation", -4, -104, 4, -96, y=-24, wall={"wall_concrete": 2, "wall_pipe@red": 2, "wall_cable@red": 1}, floor=lambda i, k: ("floor_grate" if i else "floor_plate", 0), ceil="ceil_pipe", circuit="main"); L.door(-4, -102, "z", y=-24, kind="broken", depth=1.6); L.door(2, -96, "x", y=-24, kind="open", depth=9); L.deck(-1, -92, 5, -86.6, -24); L.rail((-0.9, -24, -88.6), (-0.9, -24, -86.7), (4.9, -24, -86.7), (4.9, -24, -88.6)); L.carve_box((-0.4, -24.3, -96), (4.4, -20.4, -87)); L.piece("fence", -0.96, -24, -89, 90)
         L.carve_box((0, -20.5, -104), (4, 2, -100)); L.door(2, -102, "x", y=-20, kind="skylight"); L.room("LiftHead", 0, -104, 4, -100, y=-20, wall="wall_concrete", floor=None, ceil=None); L.piece("pit_cage", 2, -24, -101.9, 0); L.piece("lift_gate", 2, -24, -100.35, 0); L.piece("lift_gate_bars", 2, -21.9, -100.35, 0, collide=False)
-        guides = solids.Mesh(); guides.rod("steel", (2, -20.6, -101.9), (2, 1.9, -101.9), 0.03, 8)
+        guides = solids.Mesh(); hoist = solids.Mesh(); hoist.rod("steel", (2, -20.6, -101.9), (2, 2.1, -101.9), 0.03, 8); L.mesh(hoist, solid=False, name="Rope")
         for x in (0.42, 3.58):
             guides.beam("rust", (x, -24, -101.9), (x, 1.9, -101.9), (0.14, 0.14))
+            for h in range(-20, 2, 3):
+                guides.beam("rust", (x, h, -101.9), (2 + (x - 2) * 1.45, h, -101.9), (0.1, 0.1))
         L.mesh(guides, solid=False, name="Guides"); L.light("caged", 2, -20.9, -101.8, group="main", energy=4, reach=9, priority=2.0); L.light("emergency", 3.55, -21.0, -96.9, 90, energy=2.4); L.light("caged", -1.4, -20.5, -99.4, reach=8, energy=2.6, style="flicker"); L.light("fill", 0, -21.4, -100, reach=9, energy=0.8, color="a08060")
         self.lift_station()
+        L.bars("SwitchPost", ("steel_dark", (3.6, -24.02, -100.3), (3.6, -22.35, -100.3), (0.12, 0.08)))
         L.node("Switch", (3.55, -22.7, -100.3), 90, name="LiftSwitch", flag="l1_lift", verb="Take the lift down", hold_time=0.5); L.node("ObjectiveMarker", (2, -23, -101), name="MarkLift", when_flag="puzzle_boiler")
         L.light("shaft", 2, 13, -76, reach=52, energy=60, angle=20, priority=3.0); L.effect("rain_column", 2, 13, -76, size=(5, 48, 5), amount=2.4); L.light("fill", 2, -12, -76, reach=26, energy=1.6, color="5c7c94"); L.light("fill", 2, -32, -76, reach=24, energy=1.4, color="506e86"); L.light("caged", -9.6, -0.6, -70, group="main", reach=9); L.light("caged", -12.4, -5.4, -80.6, group="main", reach=9); L.light("amber", 11, -26, -84, energy=3.5, reach=12); L.effect("fog", 2, -34, -76, size=(12, 5, 12))
         # Two floods washing the far wall, one near the top and one deep, so the drop has a bottom half
@@ -516,11 +519,12 @@ class Build:
         # Lamps going down the far wall, for the depth of it; ducts and cable to give it a scale
         for i, (x, y, z) in enumerate(((9.5, 3.0, -86.4), (10.6, -5.0, -85.4), (11.4, -13.0, -84.6), (12.2, -21.5, -83.6), (12.8, -30.0, -82.6), (13.0, -39.0, -81.6))):
             L.light("caged", x, y, z, reach=10, energy=3.4, color=("ffc78c", "ffb878", "ffa868")[min(i // 2, 2)], style=("steady", "flicker", "steady", "dying")[i % 4])
-        L.pipe([(12.6, 6, -84.0), (13.6, -20, -82.0), (14.2, -44, -80.8)], 0.3, "rust"); L.pipe([(11.8, 6, -85.2), (12.9, -20, -83.6), (13.4, -44, -82.6)], 0.16, "copper")
+        L.bars("LampArm", ("steel_dark", (13.0, -38.97, -81.6), (14.1, -38.97, -81.05), (0.06, 0.06))); L.pipe([(12.6, 6, -84.0), (13.6, -20, -82.0), (14.2, -44, -80.8)], 0.3, "rust"); L.pipe([(11.8, 6, -85.2), (12.9, -20, -83.6), (13.4, -44, -82.6)], 0.16, "copper")
         for x in (-0.6, 0.8):
-            L.cable((x, 14, -76), (x + 0.3, -44, -76), 0.0, 0.04)
-        for z in (-66.5, -71, -76, -81, -86):
-            L.piece("stalactite", 2 + 7 * math.sin(z), 11, z, 0, 1.4, collide=False)
+            L.cable((x, 12.04, -76), (x + 0.3, -46.1, -76), 0.0, 0.04)
+        # The shaft is open to the sky: a girder across its mouth carries the cables
+        L.bars("Headgear", ("rust", (-11.5, 11.6, -76.3), (17.5, 11.6, -76.3), (0.3, 0.8)), ("rust", (-11.5, 11.6, -75.7), (17.5, 11.6, -75.7), (0.3, 0.8)), *(("rust", (-11.0, 7.4, z), (-11.0, 11.3, z), (0.3, 0.3)) for z in (-76.3, -75.7)), *(("rust", (-11.0, h, -76.3), (-11.0, h + 1.2, -75.7), (0.1, 0.1)) for h in (8.2, 9.6)), ("steel_dark", (-1.6, 12.04, -76), (2.4, 12.04, -76), (0.9, 0.12)))
+        L.piece("stalactite", 2 + 7 * math.sin(-86), 11, -86, 0, 1.4, collide=False)
         L.look("cave", (-48, -47, -106), (15.5, 14, -60.2), fade=2.5); L.look("station", (-4, -24.4, -104), (4, -20, -95)); L.zone("Shaft", (-15, -46, -90), (16, 14, -60), "Upper shaft", ambience="amb_shaft", music="tense"); L.zone("Gallery", (-46, -16, -98), (-15, -3, -68), "Survey gallery", ambience="amb_mine", music="silence"); L.zone("LiftStation", (-14, -24.5, -106), (8, -19, -90), "Lift station", ambience="amb_station", music="calm")
         L.checkpoint("CheckGallery", -9.6, -4, -71, 0, restore_health=80.0); L.encounter("ArchStalker", (-44, -14, -94), (-22, -4, -70), residents=[("stalker", -38.5, -14, -85.5, 200)], hunting=False); L.checkpoint("CheckLift", 0, -24, -98, 0, restore_health=80.0)
 
@@ -535,9 +539,10 @@ class Build:
         for x, z, yaw, n in ((-22.6, -90.7, 80, "mine_set_timber"), (-32.6, -91.6, 40, "mine_set_timber")):
             L.piece(n, x, y - 0.05, z, yaw)
         L.water(-39.4, -82.2, -31.6, -75.6, y - 0.16, depth=0.5, clarity=1.2); L.light("bio", -35.6, y + 0.5, -78.6, energy=2.0, reach=6)
+        L.bars("Poles", *(("wood_dark", (x, -14.3, z), (x, h, z), 0.05) for x, h, z in ((-24.6, -11.14, -77.6), (-28.62, -10.84, -83.02), (-33.0, -10.54, -85.0))), *(("rubber", (x, a, z), (x, b, z), 0.012) for x, a, b, z in ((-26.6, -11.4, -11.72, -80.3), (-30.8, -11.24, -11.62, -84.0))))
         # A tarpaulin roof over the samples, and a line of lamps to the stone
         L.cable((-24.6, -11.2, -77.6), (-28.6, -10.9, -83.0), 0.35, 0.02); L.cable((-28.6, -10.9, -83.0), (-33.0, -10.6, -85.0), 0.5, 0.02); L.piece("tarp_hanging", -25.4, -11.6, -77.9, 40, 1.2, collide=False)
-        for x, yy, z in ((-26.6, -11.7, -80.4), (-30.8, -11.6, -84.0)):
+        for x, yy, z in ((-26.6, -11.7, -80.3), (-30.8, -11.6, -84.0)):
             L.light("caged", x, yy, z, reach=9, energy=3.4, color="ffc078", style="sway", fog=0.25)
         # Two work lamps thrown up the far walls, so the cave has an end, and a cold fill along its edges
         L.light("flood", -38.2, y, -81.6, 26, 22, energy=18, reach=18, priority=1.6, color="ffd6a4", fog=0.15); L.light("flood", -25.6, y, -87.2, 24, 24, energy=9, reach=16, priority=1.4, color="ffe0b8", fog=0.15)
@@ -561,7 +566,7 @@ class Build:
         self.props(("gas_bottles", -3.3, y, -103.3, 180), ("switchboard", -1.5, y, -103.62, 180), ("cabinet", -0.25, y, -103.2, 180), ("cable_reel", -3.1, y, -99.3, 80), ("cable_bundle", -2.6, y + 0.01, -100.2, 30), ("toolbox", -0.5, y, -102.6, 25), ("crate_steel", 3.35, y, -97.0, 88), ("crate_wood_small", 3.4, y + 0.82, -97.1, 20), ("body_bag", -3.2, y, -97.0, 4), ("shroud", 3.2, y + 0.02, -98.6, 80), ("bottle", 3.55, y, -98.0, 0))
         L.pickup("rivets", 3.35, y + 1.36, -97.1, 12, name="RivetsLift"); L.piece("sign_open_shaft", 0.35, y + 2.6, -100.25, 180, 1.1); L.piece("speaker", -3.6, y + 3.0, -100.2, -90); L.piece("clock", -0.2, y + 2.6, -96.4, 0); L.piece("poster_tidy_shaft", 3.66, y + 1.9, -98.6, 90)
         L.piece("duct", -2.6, y + 2.75, -99.6, 0, collide=False); L.pipe([(-3.7, y + 3.3, -96.3), (-3.7, y + 3.3, -101.0), (-3.7, y + 1.2, -101.0)], 0.09, "copper"); L.pipe([(3.72, y + 0.2, -99.6), (3.72, y + 3.4, -99.6), (3.72, y + 3.4, -96.3)], 0.12, "paint_red")
-        for a, b, sag in (((0.4, y + 3.6, -100.2), (-1.5, y + 3.0, -103.5), 0.35), ((3.6, y + 3.6, -100.2), (3.7, y + 1.5, -100.2), 0.02), ((-3.5, y + 3.5, -98.0), (0.6, y + 3.6, -96.5), 0.4)):
+        for a, b, sag in (((0.4, y + 3.6, -100.2), (-1.5, y + 3.0, -103.75), 0.35), ((3.6, y + 3.6, -100.2), (3.7, y + 1.5, -100.2), 0.02), ((-3.5, y + 3.5, -98.0), (0.6, y + 3.6, -96.5), 0.4)):
             L.cable(a, b, sag)
         L.effect("drip", -0.6, y + 3.5, -100.6, size=(0.5, 3.4, 0.5)); L.decal("stain", -0.6, y, -100.7, (2.2, 1.8)); L.decal("rust_run", 3.66, y + 1.6, -99.6, (0.9, 2.2), "e"); L.decal("scorch", 2, y, -99.6, (2.4, 1.6)); L.decal("chalk_count", -3.66, y + 1.6, -98.4, (1.4, 0.8), "w")
         L.light("caged", 4.0, y + 3.2, -92.0, group="main", reach=8, energy=2.6); L.light("caged", 0.0, y + 3.2, -89.0, reach=8, energy=2.2, style="dying")
@@ -577,11 +582,12 @@ class Build:
         for lo, hi in (((1.09, y + 0.02, -96.13), (1.12, y + 2.52, -96.11)), ((2.88, y + 0.02, -96.13), (2.91, y + 2.52, -96.11)), ((1.09, y + 2.50, -96.13), (2.91, y + 2.53, -96.11)), ((1.09, y + 0.005, -96.13), (2.91, y + 0.035, -96.11))):
             glow.span("window_lit", lo, hi, bevel=0.002)
         L.mesh(glow, solid=False, name="DoorGlow")
-        flags = solids.Mesh(); line = [(0.35 + 3.3 * t, y + 3.62 - 0.9 * t * (1 - t), -96.6) for t in np.linspace(0, 1, 15)]; flags.tube("rope", line, 0.012, 6)
+        flags = solids.Mesh(); line = [(0.27 + 3.5 * t, y + 3.62 - 0.9 * t * (1 - t), -96.6) for t in np.linspace(0, 1, 15)]; string = solids.Mesh(); string.tube("rope", line, 0.012, 6); L.mesh(string, solid=False, name="Rope")
         for i, (x, h, z) in enumerate(line[1:-1]):
             v = [(x - 0.1, h, z), (x + 0.1, h, z), (x, h - 0.24, z + 0.02)]
             flags.add(("cable_yellow", "rubber")[i % 2], v + v, [(0, 0, -1)] * 3 + [(0, 0, 1)] * 3, [(0, 2, 1), (3, 4, 5)])
         flags.box("fabric_blanket", (1.0, 0.025, 0.55), (2.0, y + 0.013, -96.85), 3, bevel=0.01); L.mesh(flags, solid=False, name="Bunting")
+        L.bars("SignArms", *(("steel_dark", (x, y + 3.02, -96.5), (x, y + 3.02, -95.9), 0.014) for x in (1.45, 2.55)))
         self.sign("sign_kettle", 2.0, y + 3.02, -96.52, 0, 1.5, 0.46)
         self.props(("boots", 3.2, y, -96.8, 14), ("boots", 3.55, y, -97.0, -20), ("plant_pots", 0.55, y, -97.7, -90), ("string_lights", 0.05, y + 3.85, -97.6, 0), ("bench", 3.4, y, -98.6, 90))
         L.light("fill", 2, y + 0.35, -96.5, reach=3.4, energy=2.6, color="ffa850"); L.light("fill", 2, y + 3.0, -97.4, reach=5, energy=0.55, color="ffb870"); L.node("Node3D", (2, y + 1.4, -95.7), name="Waltz")
