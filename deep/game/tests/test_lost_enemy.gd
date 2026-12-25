@@ -45,4 +45,36 @@ func run() -> Array[String]:
 	check(not e.alive if is_instance_valid(e) else true, "it falls for ever")
 	check(fight.done, "the encounter never ends")
 	await close_arena()
+	await _in_plain_sight()
 	return bad
+
+## Topside takes away whoever is lost on another hill, but not while the player looks at them.
+func _in_plain_sight() -> void:
+	Game.checkpoint_id = "none"
+	arena = load("res://levels/topside/topside.tscn").instantiate()
+	add_child(arena)
+	await ticks(4)
+	arena.player.invulnerable = true
+	arena.player.place(Transform3D(Basis.IDENTITY, Vector3(0, 300, 0)))
+	arena.set_physics_process(false)
+	arena.player.set_physics_process(false)
+	var fight := EncounterZone.new()
+	fight.trigger = EncounterZone.Trigger.MANUAL
+	var e: Enemy = load("res://enemies/host.tscn").instantiate()
+	e.process_mode = Node.PROCESS_MODE_DISABLED
+	fight.add_child(e)
+	arena.add_child(fight)
+	fight.start()
+	for ahead: float in [-30.0, 30.0]:
+		e.global_position = Vector3(0, 300, ahead)
+		await ticks(3)
+		for i in 20:
+			if is_instance_valid(e) and not e.is_queued_for_deletion():
+				arena._lost_wait = 0.0
+				arena._mind_the_lost(0.1)
+		var there := is_instance_valid(e) and not e.is_queued_for_deletion()
+		check(there == (ahead < 0.0), "an enemy %s" % ("vanishes before the player's eyes" if ahead < 0.0 else "lost out of sight holds its fight open"))
+	Game.checkpoint_id = ""
+	Game.objective = ""
+	Story.stop()
+	await close_arena()

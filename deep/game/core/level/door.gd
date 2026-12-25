@@ -25,6 +25,9 @@ signal refused
 @export var locked_text := ""
 @export var start_open := false
 
+## Doors of places to rest or think, by name, so that levels already built need no change.
+const HAVENS: Array[StringName] = [&"DoorSafe", &"DoorSick", &"DoorBoiler", &"OfficeDoor", &"SwitchyardDoor", &"MudWest", &"MudNorth", &"ControlDoor", &"ControlBack"]
+
 var is_open := false
 var sealed := false
 
@@ -36,6 +39,8 @@ var _tween: Tween
 
 func _ready() -> void:
 	add_to_group(&"persistent")
+	if name in HAVENS or is_in_group(&"haven"):
+		lets_hunters = false
 	_panel = get_node_or_null("Panel")
 	if not _panel:
 		_panel = _build()

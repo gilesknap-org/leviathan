@@ -3,6 +3,7 @@ import math
 
 import numpy as np
 
+import collar
 import groves
 import kit
 import props
@@ -56,7 +57,7 @@ def wreck(L):
 
 def pools(L):
     # Where to go is lit: the mouth of each way up has its own colour of light behind it
-    glow(L, -28.5, 5.0, 5.8, 8, 2.4, "2f7fff"); glow(L, 30.5, 5.6, 5.2, 10, 3.0, "35ffb8", fog=0.0); glow(L, 3.6, 7.2, 25.5, 6, 1.4, "2fa8ff")
+    glow(L, -28.5, 5.0, 5.8, 8, 2.4, "2f7fff"); glow(L, 30.5, 5.6, 5.2, 8, 1.3, "35ffb8", fog=0.0); glow(L, 3.6, 7.2, 25.5, 6, 1.4, "2fa8ff")
     glow(L, 1.5, -0.6, 12.5, 6, 1.6, "2f8fff"); glow(L, 13.5, 3.2, -21.8, 6, 1.8, "30ffc0"); glow(L, 20.6, 4.6, 37.4, 7, 1.8, "2fd0c0")
     glow(L, 21.5, 10.2, -7, 7, 1.7, "8ad040"); glow(L, -19, 14.8, -9, 7, 1.7, "8ad040")
     for name, x, y, z, r, tint in (("RaftA", -4.5, 0, 7.5, 1.7, .3), ("RaftB", 7.5, 0, -13.5, 2.0, .6), ("RaftC", 11.3, 0, -17.2, 1.6, .7), ("RaftD", -10.5, 0, -6.5, 1.9, .2), ("RaftStair", -37.9, 2.2, 4.4, 1.75, .15)):
@@ -104,8 +105,8 @@ def boat_camp(L):
 
 
 def puzzle_rooms(L):
-    L.puzzle("cards", 23, 33.4, 18.0, 0)
-    L.puzzle("locks", 1.8, 17.9, -54.6, 0, lamp=False); L.light("caged", 1.8, 20.7, -53.3, color="ffc04a", energy=2.4, reach=6.5)
+    L.puzzle("cards", 23, 33.4, 18.0, 0); put(L, props.gangway(), 23, 33.4, 18.0, solid=True, name="GangwayCards")
+    L.puzzle("locks", 1.8, 17.9, -54.6, 0, lamp=False); put(L, props.gangway(), 1.8, 17.9, -54.6, solid=True, name="GangwayLocks"); L.light("caged", 1.8, 20.7, -53.3, color="ffc04a", energy=2.4, reach=6.5)
     glow(L, 1.8, 19.0, -51.6, 5, 1.3, "35d8d0")
     vx, vz, vyaw = VEIL; L.node("CisternVeil", (vx, 33.4, vz), vyaw, name="Veil"); L.node("CisternFlag", (17.5, 35.2, 26), name="InLab", size=[5, 4, 6], flag="l3_in_lab")
 
@@ -157,6 +158,8 @@ def ribs(L):
         a, b = RIBS[max(0, i - 1)], RIBS[min(len(RIBS) - 1, i + 1)]; yaw = math.degrees(math.atan2(a[0] - b[0], a[2] - b[2]))
         L.piece("pale_arch", x, y - 1.3, z, yaw, scale=(.45, .78, .5), collide=False)
         if i % 2: glow(L, x, y + 3.1, z, 7, 1.5, "7fc8ff")
+    # A stone to keep between you and a pale one, where the stair is widest
+    L.piece("stalagmite", -24.4, 19.1, -17.4, 35, scale=(1.75, 3.6, 2.7))
     glow(L, -13.5, 23.4, -4.2, 7, 1.6, "2fa8ff"); glow(L, -14.4, 28.6, 7.2, 7, 1.6, "35d8d0"); glow(L, -12, 34.6, 24, 8, 1.7, "2fa8ff")
 
 
@@ -221,13 +224,15 @@ def laboratory(L):
     L.set(groves.doorway, 17.0, y, 23.2, 180, ground=True); L.set(groves.two_cups, 20.7, y + .03, 30.6, 8); L.set(groves.combed, 24.4, y, 25.8, 75)
     put(L, props.canopy(2.9, 2.3, 2.2), 26.5, y, 25.5, 62, name="Canopy")
     # Vance, at the wall. She sits with her back to the opening: hand and hair first, her face only from the far side.
-    vx, vz = local(HER[0], HER[2], HER_YAW, .665, -.365); L.node("CisternVance", (vx, y - .06, vz), 0, name="Vance")
-    hx, hz = local(HER[0], HER[2], HER_YAW, .335, -.2); L.node("CisternHandlight", (hx, y + 1.0, hz), HER_YAW, name="HandLight", size=2.2)
+    hx, hz = local(HER[0], HER[2], HER_YAW, .335, -.2); vx, vz = local(HER[0], HER[2], HER_YAW, .665, -.365)
+    L.node("CisternVance", (vx, y - .06, min(vz, hz + .03)), 0, name="Vance")       # the rock bulges: as far out as its face, so that her palm lies on it
+    L.node("CisternHandlight", (hx, y + 1.0, hz), HER_YAW, name="HandLight", size=2.2)
     # One low lamp before her and on the room's side, so that half her face is warm and half is the wall's
     lantern(L, 30.95, y, 32.75, energy=2.3, reach=4.6, shadow=True)
     L.light("bio", 29.7, y + 1.5, 33.55, reach=2.8, energy=1.5, color="6fd8ff", fog=.05)
     put(L, props.bedroll(), 29.0, y - .03, 33.2, 82, name="Bedroll"); L.piece("mug", 30.62, y, 33.0, 40, collide=False); L.piece("sketchbook", 30.35, y, 32.85, 200, collide=False); L.piece("book", 29.7, y, 32.75, 30, collide=False)
-    L.node("CisternMembrane", (*WALL,), WALL_YAW, name="Wall")
+    cords, rim = collar.grow(L, WALL, WALL_YAW); L.mesh(cords, solid=False, name="WallRim", far=40.0)
+    L.node("CisternMembrane", (*WALL,), WALL_YAW, name="Wall", rim=rim)
 
 
 HER, HER_YAW = (30.6, 33.4, 33.62), 180

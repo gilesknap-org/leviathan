@@ -59,6 +59,16 @@ def dinghy():
     return m
 
 
+def gangway(flat=.62, run=2.6, drop=.42, w=1.8):
+    """Boards from a door's threshold down to a cave floor. Origin on the threshold; +z leads out. Closes the gap that L.puzzle leaves there."""
+    m = Mesh(); tilt = math.atan2(drop, run); rng = np.random.default_rng(int(run * 10))
+    for i, z in enumerate(np.arange(-.02, flat, .32)): m.box("wood", (w + rng.uniform(-.05, .05), .06, min(.31, flat - z)), (0, -.032, z + min(.32, flat - z) / 2), bevel=.006)
+    n = int(run / .32) + 1; rows = Mesh()
+    for i in range(n): rows.box("wood" if i % 4 else "wood_dark", (w + rng.uniform(-.08, .08), .06, .308), (rng.uniform(-.02, .02), -.032, .16 + i * .32), bevel=.006)
+    for x in (-.6, .6): rows.box("wood_dark", (.1, .16, n * .32), (x, -.14, n * .16), bevel=.006); m.box("wood_dark", (.1, .3, flat), (x, -.21, flat / 2), bevel=.006)
+    m.merge(rows, (0, 0, flat), euler(math.degrees(tilt), 0, 0)); return m
+
+
 def canopy(w=3.6, d=3.0, h=2.15):
     """A tarpaulin on four poles, lashed."""
     m = Mesh(); q = [(-w / 2, h - .25, -d / 2), (w / 2, h, -d / 2), (w / 2, h - .1, d / 2), (-w / 2, h - .5, d / 2)]

@@ -115,7 +115,9 @@ class Land:
             y = float(np.percentile(h[(d > 1.0) & (d < 1.35)], 22)) - 0.04; self.pool.append(y)
             t = smooth(2.1, 1.25, d); h = h + (np.maximum(h, y + 0.12) - h) * t
             floor = y - 0.62 * (1 - np.clip(d, 0, 1) ** 2) - 0.05
-            if y > SEA + 0.45: floor = np.maximum(floor, SEA + 0.33)     # or the sea shows through the bottom
+            # The higher ones hold their own water; the lower ones are let down to the sea, which fills them itself
+            if y > SEA + 0.9: floor = np.maximum(floor, SEA + 0.33)
+            else: floor = np.minimum(floor, SEA - 0.55 * (1 - np.clip(d, 0, 1) ** 2))
             h = h + (np.minimum(h, floor) - h) * smooth(1.05, 0.9, d)
             self.sand *= 1 - 0.8 * smooth(1.6, 1.2, d)
         # Camp: level, dry, out of the wind
@@ -152,6 +154,8 @@ class Land:
         on = smooth(3.0, 1.5, np.abs(Z - 9.3)) * smooth(61.6, 62.4, X) * smooth(77.6, 76.8, X); h = h + (np.interp(X, [s[0] for s in STEPS], [s[1] for s in STEPS]) - 0.45 - h) * on
         # Two pockets under the cliffs that nobody could climb out of (find_pits.py finds them)
         for px, pz in PITS: h = np.where(np.hypot(X - px, Z - pz) < 4.5, ndimage.grey_closing(h, 15), h)
+        # Too steep to stand on and too gentle to look it: ease the banks beside the south way, behind the quiet bench and above the lighthouse road
+        for ex, ez in ((54, 80), (-64, 8), (51, -66)): h = h + (ndimage.gaussian_filter(h, 6) - h) * smooth(8.0, 3.0, np.hypot(X - ex, Z - ez))
         # Nobody sees the sea bed: sink it into chunks that are never built
         h = np.where(h < -13, np.minimum(h, -13 - (-13 - h) * 6), h)
         self.h = np.maximum(h, -30).astype(np.float32); self.turf(n)

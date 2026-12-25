@@ -385,8 +385,8 @@ func _furnish() -> void:
 	var c := Mold.new()
 	c.tube("rope", [Vector3(-1.2, 3.6, -3.2), Vector3(-1.2, 5.1, -3.2)], 0.007, 6, false)
 	c.build(self, "Rope")
-	Shell.light(self, Vector3(2.4, 3.9, -6.6), Color("c8d0b8"), 2.6, 7.0)
-	Shell.light(self, Vector3(-2.6, 3.4, -6.4), Color("ffcf95"), 2.6, 6.5)
+	Shell.light(self, Vector3(2.4, 3.9, -6.6), Color("c8d0b8"), 5.0, 9.0)
+	Shell.light(self, Vector3(-2.6, 3.4, -6.4), Color("ffcf95"), 4.4, 8.5)
 
 func views() -> Array:
 	return [

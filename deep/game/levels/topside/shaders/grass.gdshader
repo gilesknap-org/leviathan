@@ -4,9 +4,9 @@ shader_type spatial;
 render_mode cull_disabled, diffuse_lambert_wrap, specular_schlick_ggx, world_vertex_coords;
 #include "swell.gdshaderinc"
 uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
-uniform vec3 root : source_color = vec3(0.24, 0.34, 0.09);
-uniform vec3 tip_a : source_color = vec3(0.40, 0.58, 0.14);
-uniform vec3 tip_b : source_color = vec3(0.80, 0.74, 0.32);
+uniform vec3 root : source_color = vec3(0.21, 0.27, 0.10);
+uniform vec3 tip_a : source_color = vec3(0.38, 0.47, 0.18);
+uniform vec3 tip_b : source_color = vec3(0.70, 0.64, 0.37);
 uniform vec3 bloom : source_color = vec3(0.85, 0.35, 0.55);
 // 0 grass, 1 a flower: takes the bloom colour above the stalk and grows in drifts
 uniform float flower = 0.0;
@@ -79,7 +79,7 @@ void fragment() {
 	ROUGHNESS = 0.62;
 	SPECULAR = 0.25 * height;
 	// Low sun comes through the blades
-	BACKLIGHT = c * vec3(1.05, 1.0, 0.55) * height * 0.95;
+	BACKLIGHT = c * vec3(1.05, 1.0, 0.62) * height * 0.7;
 	AO = mix(0.6, 1.0, height); AO_LIGHT_AFFECT = 0.4;
 	if (!FRONT_FACING) NORMAL = -NORMAL;
 }

@@ -3,12 +3,15 @@ class_name Chat extends Node
 # press again and it moves on. Words and voices go through Story.
 
 signal ended
+## Heard to the end, not walked away from. Comes before `ended`.
+signal finished
 
-const LEAVE := 6.5
 const FIRST_WAIT := 0.12
 
 static var current: Chat
 
+## Metres the two may be apart before it lapses.
+var reach := 6.5
 var partner: Survivor
 var player: Player
 var speaker: Survivor
@@ -63,7 +66,7 @@ func _process(delta: float) -> void:
 	loudness = _loudness(delta)
 	if not is_instance_valid(partner) or not is_instance_valid(player) or not player.alive:
 		_finish(true)
-	elif player.global_position.distance_to(partner.global_position) > LEAVE:
+	elif player.global_position.distance_to(partner.global_position) > reach:
 		_finish(true)
 	elif _left <= 0.0:
 		_step()
@@ -74,6 +77,7 @@ func _step() -> void:
 		speaker = null
 		_index += 1
 		if _index >= _lines.size():
+			finished.emit()
 			_finish(false)
 			return
 		_left = FIRST_WAIT if _index == 0 else float(_lines[_index].get("wait", 0.4))

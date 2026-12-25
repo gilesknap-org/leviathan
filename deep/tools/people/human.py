@@ -29,6 +29,9 @@ PART_OF = dict(olwen=dict(cuffs='suit', collar='suit', buttons='suit', ties='apr
                lamb=dict(collar='shirt', cuffs='shirt', garters='shirt', buttons='waistcoat', pocket='waistcoat', pens='waistcoat', soles='shoe', laces='shoe', wsole='welly'),
                dobbs=dict(collar='shirt', waist='trousers', rib='cardigan', buttons='cardigan', soles='slippers', phones='headphones'),
                anselm=dict(rib='jumper', soles='boots', laces='boots'))
+_SUIT = dict(jacket='suit', trousers='suit', pads='suit', cuffs='suit', bands='suit', gait='suit', web='belts', strap='belts', buckles='belts', lead='belts', bag='belts', soles='boots', laces='boots', caps='boots',
+             rims='helmet', plate='breastplate', ring='breastplate', bell='breastplate', bottles='tanks', valves='tanks', plates='tanks', hoses='tanks')
+PART_OF.update(marlow=_SUIT, moss=_SUIT)
 SHAPES = ('mouth_open', 'mouth_o', 'smile', 'sad', 'blink_r', 'blink_l', 'eyes_wide', 'brow_up', 'brow_down', 'press')
 
 
@@ -238,6 +241,7 @@ class Human(common.Model):
         z = face.base()
         n0 = len(z['vf'])
         self.D = X.expressions()
+        flesh.gullet(X.C[:1].astype(F))                            # worked out once, before the painters fork
         f, uv = z['f'], z['uv'].astype(F)
         k = keep(X.C[:n0])[f].any(1) if keep else np.ones(len(f), bool)
         f, uv = f[k], uv[k]
@@ -291,8 +295,8 @@ class Human(common.Model):
             x = 23.5 * np.sin(a * np.pi / 2 * .93) * (1 if up > 0 else .93)
             y = 20.5 - 25 * (1 - np.cos(a * np.pi / 2 * .93)) - (0 if up > 0 else 2.0)
             G = []
-            for z, back in (((-55, 1.5), (-62, .4), (-70.0, .6), (-69.6, 3.2)) if up > 0 else ((-86, 1.5), (-78.5, .4), (-71.8, .5), (-72.2, 3.0))):
-                G.append(np.stack([x * (1 - back * .02), y - back, np.full(21, float(z))], 1))
+            for z, back in (((-55, 1.5), (-62, .4), (-71.8, .6), (-71.2, 3.2)) if up > 0 else ((-86, 1.5), (-78.5, .4), (-71.8, .5), (-72.2, 3.0))):
+                G.append(np.stack([x * (1 - back * .02), y - back, float(z) + 1.6 * a * a * (up > 0) * (z < -60)], 1))
             G = np.array(G)
             v = G.reshape(-1, 3)
             L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(G[1], axis=0), axis=1))]
@@ -311,14 +315,15 @@ class Human(common.Model):
         # tongue
         t = np.linspace(0, 1, 6)
         g = np.linspace(-1, 1, 7)
-        T = np.array([[(gg * (13 - 4 * tt ** 3) * (1 if tt < 1 else .75), -22 + 38 * tt - 2 * gg * gg, -77 - 2.5 * gg * gg + 3 * np.sin(tt * 2.6)) for gg in g] for tt in t]).reshape(-1, 3)
+        T = np.array([[(gg * (13 - 4 * tt ** 3) * (1 if tt < 1 else .75), -22 + 38 * tt - 2 * gg * gg, -77 - 5.5 * gg * gg + 3 * np.sin(tt * 2.6)) for gg in g] for tt in t]).reshape(-1, 3)
         f = np.array([(i * 7 + j, i * 7 + j + 1, (i + 1) * 7 + j + 1, (i + 1) * 7 + j) for i in range(5) for j in range(6)])
         if np.cross(T[f[10, 1]] - T[f[10, 0]], T[f[10, 2]] - T[f[10, 0]])[2] < 0:
             f = f[:, ::-1]
         P = Part(self.to_head(T), f, T[f][:, :, :2] / 1000, np.zeros((len(T), 2)), 'any', 'head', obj='head', uvw=.5, name='tongue')
         P.C, P.cs, P.tset, P.relief = T.copy(), 1 / self.fk, tset, None
         P.shapes = {k: jaw(T)[k] * self.fk for k in ('mouth_open', 'mouth_o')}
-        P.color = lambda q: (flesh.lin((150, 72, 68)) * (1 + .15 * noise(q.C.astype(F), .5, 3))[:, None], np.full(len(q.C), .3, F), 0.0)
+        deep = lambda C: (.12 + .88 * sstep(-16, 14, C[:, 1])) * (1 - .8 * sstep(5, 12.5, np.abs(C[:, 0])))       # it fades into the dark behind it
+        P.color = lambda q: (flesh.lin((84, 32, 31)) * (deep(q.C) * (1 + .15 * noise(q.C.astype(F), .5, 3)))[:, None], np.full(len(q.C), .42, F), 0.0)
         self.parts.append(P)
 
     def jaw_moves(self, v):
@@ -343,7 +348,7 @@ class Human(common.Model):
         self.parts.append(P)
         return P
 
-    def cloth(self, name, d, color, relief=None, tris=None, tset=0, uvw=1.0, crevice=.8, weight=None, obj=None):
+    def cloth(self, name, d, color, relief=None, tris=None, tset=0, uvw=1.0, crevice=.8, weight=None, obj=None, crease=True):
         """A piece from dress.py. With hv it is baked from its finely draped original. It becomes an object of its own, or part of the one PART_OF names."""
         obj = obj or PART_OF.get(self.name.split('_')[0], {}).get(name, name)
         hi = (d['hv'].astype(F), d['hv'].astype(F), d['hf'], d['huv']) if 'hv' in d else None
@@ -351,7 +356,7 @@ class Human(common.Model):
             tris = None
         W = d['W'][:, :len(self.names)]
         p = self.layer(name, d['f'], d['uv'], d['v'], W, tris or 10 ** 9, None, None, weight, obj, tset, uvw, 0, hi=hi, color=color, relief=relief)
-        p.crevice, p.fabric, p.crease = crevice, hi is not None, hi is None
+        p.crevice, p.fabric, p.crease = crevice, hi is not None, hi is None and crease
         return p
 
     def arms(self, tris, look, start=.80, tset=1, uvw=.8, **kw):
@@ -809,8 +814,8 @@ def tooth_paint(uv, up):
     wide = np.cumsum([8.4, 6.6, 7.6, 7.0, 6.8, 9.5]) if up > 0 else np.cumsum([5.4, 5.8, 6.8, 7.0, 7.0, 10])
     gap = np.min(np.abs(x[:, None] - np.r_[0, wide]), 1)
     gum = sstep(5.6, 4.2, y + 1.3 * np.cos(gap * .8))
-    c = flesh.lin((206, 192, 164)) * (1 - .10 * sstep(10, 30, x))[:, None] * (1 - .55 * sstep(.7, .1, gap))[:, None]
-    c = c * (1 - gum)[:, None] + flesh.lin((158, 78, 74)) * gum[:, None]
+    c = flesh.lin((206, 192, 164)) * (1 - .62 * sstep(9, 26, x))[:, None] * (1 - .55 * sstep(.7, .1, gap))[:, None]
+    c = c * (1 - gum)[:, None] + flesh.lin((112, 44, 42)) * gum[:, None]
     return np.clip(c, .004, .9).astype(F), np.full(len(c), .22, F), 0.0
 
 

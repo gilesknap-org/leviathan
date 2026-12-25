@@ -3,7 +3,8 @@
 #
 #   deep/tools/release.sh <git ref>      for example  deep/tools/release.sh origin/staging
 #
-# Out comes deep/build/<date>-<commit>/ with a folder and a zip for each system. The commit is checked out in a
+# Out comes deep/build/<date>-<commit>/ with a folder and a zip for each system, and deep/build/latest points at it.
+# To play it on another machine, run deep/tools/release/fetch.sh there. The commit is checked out in a
 # worktree of its own (.claude/worktrees/release-build), so unfinished work here never gets in. The export settings,
 # the launchers and the notes for players come from this checkout. Needs the export templates of this Godot.
 set -euo pipefail
@@ -53,6 +54,8 @@ build() { # preset, file, log
 	"$here/run.sh" export "$1" "$2" > "$3" 2>&1 || die "$1 export, see $3"
 	[ -s "$2" ] && [ -s "${2%.*}.pck" ] || die "$1 export wrote nothing, see $3"
 	grep -q "Storing File: .*core/script.json" "$3" || die "$1: script.json was left out"
+	# Without these the first New game stands still for much longer.
+	grep -q "Storing File: .*shader_cache/SceneForward.*vulkan" "$3" || die "$1: no ready-made shaders in the pack"
 	if grep -E "Storing File: res://(tests/|levels/[^/]*/test/|world/build/)|Storing File: .*\.(py|pem|key|env)\b" "$3"; then
 		die "$1: something that is not for players was packed"
 	fi
@@ -85,5 +88,6 @@ say "zipping"
 (cd "$out" && zip -qr "StationNine-$version-linux.zip" StationNine-linux) & one=$!
 (cd "$out" && zip -qr "StationNine-$version-windows.zip" StationNine-windows) & two=$!
 wait $one && wait $two || die "zip"
+ln -sfn "$version" "$out/../latest"
 say "done: $(cd "$out" && pwd). The Windows build has not been run."
 du -sh "$linux" "$windows" "$out"/*.zip

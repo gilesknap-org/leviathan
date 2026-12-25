@@ -114,8 +114,8 @@ func playing_recording() -> StringName:
 
 # ---- cutscenes ---------------------------------------------------------
 
-## Play a cutscene to its end: `await Story.cutscene(&"cs_power")`.
-func cutscene(id: StringName) -> void:
+## Play a cutscene to its end: `await Story.cutscene(&"cs_power")`. With `seen` it is over at once, as if skipped.
+func cutscene(id: StringName, seen := false) -> void:
 	if in_cutscene:
 		push_warning("Cutscene '%s' asked for during another" % id)
 		return
@@ -124,7 +124,7 @@ func cutscene(id: StringName) -> void:
 	in_cutscene = true
 	cutscene_started.emit(id)
 	Music.duck(true)
-	await _player.play(id, script_data.get("cutscenes", {}).get(String(id), []))
+	await _player.play(id, script_data.get("cutscenes", {}).get(String(id), []), seen)
 	Music.duck(false)
 	in_cutscene = false
 	_captions.clear()

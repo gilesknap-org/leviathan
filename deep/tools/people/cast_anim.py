@@ -198,7 +198,7 @@ def lamb(M, only=None):
     body = fit(M, dict(face=[.12 if s == 'press' else 0 for s in FACE]), only=only)
     h, clip = body.h, body.clip
     P = lambda x, y, z: G(x, y, z) * h
-    hug = dict(goal=P(-.075, .235, 1.075), f=G(.86, .22, .42), u=G(-.40, .10, .92), pole=(.15, .15, 0), grip=G(30, 26, 10, 0))       # the board flat to his chest
+    hug = dict(goal=P(-.075, .235, 1.010), f=G(.90, .22, .30), u=G(-.28, .10, .95), pole=(.15, .15, 0), grip=G(30, 26, 10, 0))       # the board flat to his chest
     read = dict(goal=P(-.120, .285, 1.040), f=G(.80, .50, .10), u=G(-.35, .65, .67), pole=(.25, .1, 0), grip=G(34, 30, 12, 0))
     pen = G(46, 52, 28, .35)
 

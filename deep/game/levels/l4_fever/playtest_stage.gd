@@ -191,7 +191,12 @@ class Walker extends Bot:
 
 	func _move(delta: float) -> void:
 		if not is_instance_valid(raft) and wade == Vector3.INF:
+			# Something it knows of but cannot see is no reason to walk into a wall towards it: keep to the way
+			var was := _target
+			if is_instance_valid(_target) and not _known.get(_target, {}).get("clear", false):
+				_target = null
 			super(delta)
+			_target = was
 			return
 		var off := ((raft.global_position if is_instance_valid(raft) else wade) - player.global_position) * Vector3(1, 0, 1)
 		var local := Basis(Vector3.UP, player.view.yaw).inverse() * (off.normalized() if off.length() > 0.5 else Vector3.ZERO)
@@ -259,7 +264,7 @@ func walk() -> void:
 		if r[2] == "leap":
 			await _leap(r[1], r[0])
 		else:
-			await _go(r[0], r[1], 75.0)
+			await _go(r[0], r[1], 140.0)
 			await _do(r)
 		if not p.alive:
 			break
@@ -413,7 +418,7 @@ func _hands_off() -> void:
 ## In through the door, solve it, out again. There is no navigation mesh inside, on purpose.
 func _puzzle(room: PuzzleRoom) -> void:
 	_hands_off()
-	for z: float in [1.6, -room.size.z * 0.4, 1.4]:
+	for z: float in [1.6, -1.8, 1.4]:
 		var aim := room.to_global(Vector3(0, 0, z))
 		var time := 0.0
 		while (p.global_position - aim).slide(Vector3.UP).length() > 0.5 and time < 12.0:
@@ -429,8 +434,19 @@ func _puzzle(room: PuzzleRoom) -> void:
 		if z < 0.0:
 			if not room.built():
 				(room.get_node("Switch") as Switch).use(p)
-			elif room.get_child(0).has_method("solve"):
-				room.get_child(0).call("solve")
+			else:
+				# By its own moves, as Tully would show them
+				var puzzle := room.get_child(0) as QuietPuzzle
+				print("       in the room at %s, floor of the room %.2f" % [p.global_position.snapped(Vector3.ONE * 0.01), room.global_position.y])
+				for turn in 30:
+					var move := puzzle.next_move()
+					if puzzle.is_solved:
+						break
+					if move:
+						await puzzle.make_move(move)
+					else:
+						await _tick()
+				print("       puzzle solved %s" % puzzle.is_solved)
 			for i in 600:
 				if Game.flag(&"puzzle_rhythm"):
 					break
@@ -455,7 +471,7 @@ func _burn(node: FeverNode, stand: Vector3) -> void:
 		var tried: Array[Vector3] = []
 		for go in 4:
 			var from := Vector3.INF
-			for tries in 160:
+			for tries in 400:
 				var q := NavigationServer3D.map_get_closest_point(p.get_world_3d().navigation_map, stand + Vector3(randf_range(-20, 20), randf_range(-26, 6), randf_range(-20, 20)))
 				if q.distance_to(at) < 32.0 and tried.all(func(t: Vector3) -> bool: return t.distance_to(q) > 2.5) and _walkable(q) and _sees(q + Vector3.UP * 1.6, at, f) and (from == Vector3.INF or q.distance_to(p.global_position) < from.distance_to(p.global_position)):
 					from = q
@@ -623,3 +639,36 @@ func siege() -> void:
 	await step(60 * 8)
 	var gate := level.find_child("Gate", true, false) as FeverValve
 	say("ended: done %s, gate flag %s, gate open %s" % [hold.done, Game.flag(&"l4_gate"), gate.passable()])
+
+## The real puzzle room: in at the door, solve it, out again, and does the level notice?
+func nerve() -> void:
+	p.health_changed.connect(func(_v: float) -> void: pass)
+	bot = Walker.new()
+	bot.setup(p, &"competent", 1)
+	add_child(bot)
+	_hands_off()
+	var room := level.find_child("Puzzle_rhythm", true, false) as PuzzleRoom
+	put(room.to_global(Vector3(0, 0.3, 4.0)))
+	await step(20)
+	say("outside, real room %s" % room.built())
+	var space := p.get_world_3d().direct_space_state
+	for k in 23:
+		var row := ""
+		for x: float in [-0.8, 0.0, 0.8]:
+			var from := room.to_global(Vector3(x, 1.2, 1.8 - k * 0.1))
+			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 3.0, Layers.WORLD))
+			var up := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + Vector3.UP * 3.0, Layers.WORLD))
+			row += "%6.2f/%.1f" % [hit.position.y - room.global_position.y if hit else -9.0, up.position.y - room.global_position.y if up else 9.0]
+		print("   z %.1f floor/roof %s" % [1.8 - k * 0.1, row])
+	await _puzzle(room)
+	bot.active = false
+	bot.release_all()
+	say("outside again; healed flag %s, moved %d" % [Game.flag(&"l4_nursery"), moved])
+	for id: String in ["Canal", "GreatValve", "Rig", "GardenNode", "CanalNode", "GardenRage", "CanalRage", "LastRing", "Hold", "Underneath", "Gate", "WardenScene", "Meeting", "HubSeen", "TheEnd", "KinTrigger", "KinA", "KinB", "KinC", "KinD", "TendC", "TendD"]:
+		var n := level.find_child(id, true, false)
+		if not n or room.is_ancestor_of(n):
+			print("WRONG  find_child %s gives %s" % [id, n])
+	for n in room.find_children("*", "", true, false):
+		if n is Zone or n is EncounterZone or String(n.name).begins_with("Lantern"):
+			print("WRONG  %s inside the puzzle" % n.name)
+	bot.queue_free()

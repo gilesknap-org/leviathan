@@ -507,6 +507,9 @@ func fights() -> void:
 		await step(60 * 3)
 		for e: Node in get_tree().get_nodes_in_group(&"enemy"):
 			e.queue_free()
+		for id: StringName in [&"flare", &"projectile", &"hazard"]:      # nor may the last one's light help the next
+			for left: Node in get_tree().get_nodes_in_group(id):
+				left.queue_free()
 		zone_._alive.clear()
 		AttackTokens.clear()
 		await step(5)

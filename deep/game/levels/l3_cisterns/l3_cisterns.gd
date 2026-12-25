@@ -26,6 +26,7 @@ func _ready() -> void:
 	_dress_bone()
 	_dress_bulbs()
 	_dress_fork()
+	_dress_rim()
 	CisternThreads.dress(self)
 	super()
 	# The brightest of the caves: here the dark is only ever the Eye's
@@ -79,7 +80,7 @@ func _on_line(id: StringName) -> void:
 	Story._voice.volume_db = -80.0 if id == &"lab_07" else 0.0
 	if id != &"lab_07":
 		return
-	var wall: CisternMembrane = find_child("Wall", true, false)
+	var wall: CisternMembrane = get_node("Play/Wall")
 	wall.ring()
 	var voice := AudioStreamPlayer3D.new()
 	voice.stream = load("res://audio/voice/lab_07.ogg") if ResourceLoader.exists("res://audio/voice/lab_07.ogg") else null
@@ -193,6 +194,21 @@ func _dress_bone() -> void:
 				node.material_override = bone
 			else:
 				(node as MeshInstance3D).set_surface_override_material(i, bone)
+
+## The cords round the wall are nearer to root and stone than to meat: nobody is to be told yet.
+func _dress_rim() -> void:
+	for node: MeshInstance3D in find_children("WallRim*", "MeshInstance3D", true, false):
+		for i in node.mesh.get_surface_count():
+			var was := node.mesh.surface_get_material(i) as ShaderMaterial
+			if was != WorldMaterials.find("flesh_prop"):
+				continue
+			var cord: ShaderMaterial = was.duplicate()
+			cord.set_shader_parameter("tint", Color(0.42, 0.37, 0.37))
+			cord.set_shader_parameter("albedo_mix", 0.6)
+			cord.set_shader_parameter("scale", 3.2)
+			cord.set_shader_parameter("translucency", 0.12)
+			cord.set_shader_parameter("glow_energy", 0.0)
+			node.set_surface_override_material(i, cord)
 
 ## Vance's strings of lamps burn as warm as the rest of her light.
 func _dress_bulbs() -> void:

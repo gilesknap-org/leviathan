@@ -2,6 +2,7 @@
 
 A first-person game for one player. Expect dark places, sudden noises and some gore.
 Headphones help. You’ll often hear trouble before you see it.
+Each new place can take a minute or two to load. It’s much quicker next time.
 
 ## Controls
 
@@ -37,7 +38,7 @@ Change most keys and buttons in **Settings > Buttons**. Look and Pause are fixed
 | Pause                   | Esc                    | Menu                             |
 | Skip a scene            | Hold E                 | Hold X                           |
 
-To climb a ledge, move towards it and hold Jump. Release the key or button to choose a weapon on the wheel.
+To climb a ledge, move towards it and hold Jump. On the weapon wheel, release Z or Y to take your pick.
 You start with almost nothing. Some buttons only work once you find the right tool.
 
 **Prefer the left trigger to aim?** Choose **Settings > Buttons > Controller layout > Modern**. Then hold the left
@@ -85,7 +86,7 @@ Open **Settings > Picture** and try these in order:
 3. Still slow? Lower **Game resolution** below 75%. Menus stay sharp.
 4. If the speed keeps jumping up and down, set **Max frames per second** to 60.
 
-The first minutes of a new place can stutter a little while the graphics card gets ready.
+The picture may stutter a little when you first arrive somewhere new.
 
 ## Worth changing anyway
 

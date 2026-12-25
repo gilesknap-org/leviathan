@@ -44,6 +44,37 @@ def rng(*k):
     return np.random.default_rng(abs(hash(tuple(round(float(q), 2) for q in k))) % (2 ** 31))
 
 
+TALL = 1.31      # Tully is 1.30 m: docs/HEIGHTS_REGISTER.md
+
+
+def height_board(B, x, z, yaw, far=False):
+    """Haldie holding out an arm, for measuring children against. The underside of arm and glove is at exactly TALL.
+    The one at the wheel is filmed: cutscenes/cs_heights.gd ends on its small print, so it stays where it is (sign at -38.45, 1.02, 4.9)."""
+    s = Spot(B, x, z, yaw, name="heights"); arm = TALL + 0.05
+    s.box("red", (-1.5, 0, -0.34), (1.05, 0.05, 0.3), 0.02)
+    for k in (-1, 1):
+        s.ball("red", 0.15, (k * 0.14, 0.12, 0.05), (1, 0.7, 1.4)); s.rod("ink", (k * 0.12, 0.12, 0), (k * 0.1, 0.5, 0), 0.04)
+    for i, (y0, y1, r0, r1) in enumerate(((1.5, 1.64, 0.31, 0.235), (1.64, 1.78, 0.235, 0.16), (1.78, 1.92, 0.16, 0.08), (1.92, 2.06, 0.08, 0.0))):
+        s.lathe(["orange", "butter"][i % 2], [(r0, y0), (r1, y1)], (0, 0, 0), 18)
+    s.lathe("butter", [(0, 0.42), (0.2, 0.42), (0.28, 0.5), (0.31, 1.5)], (0, 0, 0), 18); s.solid.box(M("butter"), (0.4, 1.4, 0.4), s.at(0, 0.8, 0), s.r)
+    for k in (-1, 1):
+        s.ball("white", 0.085, (k * 0.1, 1.3, 0.27), (1, 1.25, 0.5), 2); s.ball("ink", 0.035, (k * 0.1 + 0.02, 1.29, 0.315), (1, 1.3, 0.5)); s.ball("coral", 0.05, (k * 0.19, 1.12, 0.235), (1, 0.8, 0.4))
+    s.ball("ink", 0.12, (0, 1.06, 0.255), (1, 0.62, 0.4), 2); s.box("white", (-0.08, 1.075, 0.29), (0.08, 1.11, 0.31), 0.008)
+    for k in (-1, 1):
+        s.quad("red", [(0, 0.82, 0.31), (k * 0.17, 0.9, 0.3), (k * 0.17, 0.74, 0.3)])
+    s.ball("red", 0.04, (0, 0.82, 0.31))
+    # The arm, dead level, and a flat glove on the end of it
+    s.rod("ink", (0.24, arm, 0), (0.74, arm, 0), 0.05, 10, True); s.box("white", (0.7, TALL, -0.09), (0.98, TALL + 0.1, 0.09), 0.03, True); s.rod("white", (0.76, TALL + 0.09, 0.05), (0.72, TALL + 0.2, 0.06), 0.03, 8)
+    # Behind whoever is being measured: a rule in decimetres
+    s.box("sky", (0.68, 0, -0.32), (1.0, TALL + 0.35, -0.28), 0.01, True)
+    for i in range(1, 17):
+        s.box("red" if i % 5 == 0 else "white", (0.68, i * 0.1 - 0.004, -0.282), (0.88 if i % 5 == 0 else 0.78, i * 0.1 + 0.004, -0.276), 0.0)
+    s.rod("ink", (-0.24, 1.0, 0), (-0.5, 0.95, 0.1), 0.04, 8); s.ball("white", 0.09, (-0.54, 0.97, 0.12))
+    s.rod("white", (-1.0, 0, -0.1), (-1.0, 1.9, -0.1), 0.035); s.sign("height", (-1.0, 1.5 if far else 1.02, -0.03), back="coral")
+    if far:
+        s.sign("height_far", (-1.0, 0.72, -0.03), back="coral")
+
+
 # ---- stalls ------------------------------------------------------------
 
 def stall(B, x, z, yaw, kind, a="coral", b="white", w=2.9, d=1.9, y=0.0):
@@ -468,7 +499,7 @@ def dress(L, B, seabed):
         hut(B, x, z, yaw, c, ["huts", "huts2", "huts3"][i % 3], open_=i in (1, 4))
     for i, (x, z) in enumerate(((-6.0, 11.2), (0.4, 14.6), (-3.2, 17.6), (12.2, 15.6), (24.5, 11.6), (45.0, 13.0), (45.4, 18.4), (56.8, 13.4), (-1.2, 10.6))):
         beach_party(B, x, z, seabed, i)
-    puppets(B, 25.4, 18.4, 180, seabed)
+    puppets(B, 25.4, 18.4, 180, seabed); height_board(B, -37.45, 4.93, 0); height_board(B, 52.4, 3.4, 65, far=True)
     photo_board(B, -9.6, -5.9, 0); piano(B, 7.6, 10.9, 205, 0.46); telescope(B, 27.9, 4.9, 180)
     for i, (x, z) in enumerate(((-32, -3.9), (-11.9, -6.1), (14.0, 2.6), (21.6, 5.4), (29.0, -6.4), (41.6, 4.8), (55.2, -3.0), (-19.6, 5.4), (-38.4, 9.8))):
         bin_(B, x, z, GAY[i % 6])

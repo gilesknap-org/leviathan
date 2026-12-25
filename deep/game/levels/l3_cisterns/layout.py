@@ -132,8 +132,7 @@ def rock(L):
     L.chamber((38, 8.5, 4), (11, 9.5, 9.5), floor=3.4, wet=0.35)
     for x, z, r in ((34.5, 7.5, 0.9), (41, 7, 1.1), (36, 0, 1.0), (43.5, 0.5, 0.8)):
         L.pillar(x, z, 2.4, 17, radius=r, waist=0.8, rough=0.5)
-    # One stands before the door, so that the shore and whoever walks the nave do not see each other
-    L.pillar(34.2, 4.6, 2.4, 17, radius=1.45, waist=0.85, rough=0.5)
+    # None before the door: from the shore you see who walks the nave
     L.tunnel([(40, 3.4, -4), (45.5, 5.0, -12), (42, 7.6, -21), (36, 10.2, -27)], radius=2.3, stretch=1.35, wet=0.3)
     L.tunnel([(32, 3.5, -3), (27.6, 5.8, -10), (28.4, 8.4, -18), (31, 10.8, -25)], radius=2.0, stretch=1.4, wet=0.3)
     L.tunnel([(43, 6.7, -17.5), (36, 7.4, -15), (28.3, 7.8, -16)], radius=1.6, stretch=1.2, wet=0.3)
@@ -209,7 +208,11 @@ POOLS = [
 
 def water(L):
     for name, y, bed, c, r, (x0, z0, x1, z1) in POOLS:
-        L.water(x0, z0, x1, z1, y, "tidal", wade=False)
+        if name == "MiddlePool":        # its sheet stops at the rock, but for the spillway: past that it would hang over the bell
+            L.water(-1.5, -19.8, 6, z1, y, "tidal", wade=False)
+            L.water(x0, z0, x1, -19.8, y, "tidal", wade=False)
+        else:
+            L.water(x0, z0, x1, z1, y, "tidal", wade=False)
         L.node("CisternPool", ((x0 + x1) / 2, y, (z0 + z1) / 2), name=name, size=(x1 - x0, 3.6, z1 - z0), bed=bed, shore=(*c, 0), shore_radii=(*r, 0), groups=["tidal"])
     L.water(-46, 78, 46, 142, 22.7, "water", wade=False)
     L.node("CisternPool", (0, 22.7, 110), name="BlackLake", size=(68, 3.6, 52), bed=19.5)
@@ -253,7 +256,7 @@ def make():
             ("b1_balcony", 0, 6, 19, 0, 13, -10), ("b2_up", 0, 6, 19, 0, 36, -4), ("b3_shore_e", 19, 2, 8, -8, 5, -10), ("b4_shore_w", -19, 2, 9, 10, 5, -8), ("b5_pool_s", 2, -1.7, -16, 0, 8, 18), ("b6_beach", 14, 2, 14, 2, 0, -2),
             ("c1_terrace_w", -16, 17.8, -27, 8, 18, -26), ("c2_terrace_e", 16, 17.8, -28, -8, 18, -24), ("c3_lip", -6, 17.8, -19, 2, 8, 8), ("c4_camp", 2, 17.9, -40, 3, 18.5, -48), ("c5_camp_out", 4, 17.9, -49, 1, 19, -36),
             ("d1_lock1", -31, 3.8, 6, -40, 6, 3), ("d2_lock1_back", -40.5, 5.9, 2, -31, 5, 8), ("d3_lock2", -46, 9.8, -7, -46, 10.5, -20), ("d4_siphon", -51, 6.3, -12.5, -60, 7, -9), ("d5_lance", -62, 9.9, -8, -69, 11, -6),
-            ("e1_nave", 29, 3.2, 5.5, 44, 8, 2), ("e2_nave_back", 45, 3.4, 6, 32, 6, 2), ("e3_low", 45, 4.8, -10, 41, 8, -22), ("e4_high", 28, 6, -11, 29, 10, -22), ("e5_loft", 32, 11, -26, 36, 14, -36), ("e6_fifth", 56, 5.9, -14, 60, 7.5, -22),
+            ("e0_shore_door", 18.6, 2.0, 5.6, 42, 5.4, 5.2), ("e1_nave", 29, 3.2, 5.5, 44, 8, 2), ("e2_nave_back", 45, 3.4, 6, 32, 6, 2), ("e3_low", 45, 4.8, -10, 41, 8, -22), ("e4_high", 28, 6, -11, 29, 10, -22), ("e5_loft", 32, 11, -26, 36, 14, -36), ("e6_fifth", 56, 5.9, -14, 60, 7.5, -22),
             ("g1_ribs", -26, 20.4, -13, -29, 23, 0), ("g2_window", -20, 21.6, -5, 0, 24, 0), ("g3_ribs_up", -27, 25.6, 9, -16, 31, 22), ("g4_window2", -14.4, 27, 7.5, 6, 22, -14),
             ("h1_gallery", 9, 33.2, 27, -8, 33, 14), ("h2_gallery_back", -12, 33.2, 20, 10, 34, 24), ("h3_edge", 3, 33.2, 13.5, 0, 14, -16), ("h4_lab", 15, 33.4, 25.4, 25, 34.4, 30), ("h5_lab_back", 26, 33.4, 31, 15, 35, 24), ("h6_drain", 0, 27, 32, 5, 28, 36),
             ("h6_drain_out", -8.6, 26.1, 21.8, -12.6, 30, 11), ("i1_passage", 29, 32.8, 38, 28, 31, 50), ("i2_passage2", 16, 25.6, 65, 10, 24, 78), ("j1_lake", 8, 23.2, 85, 0, 30, 128), ("j4_eye", 3, 23.2, 95.5, 0, 34, 119), ("j5_eye_far", 9, 23.4, 84.5, 0, 30, 119), ("j2_lake_w", 18, 23.2, 88, -24, 26, 92), ("j3_lake_back", -4, 23.2, 96, 8, 26, 78),

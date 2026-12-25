@@ -1,6 +1,8 @@
 extends "res://levels/l1_station/test/walk_stage.gd"
+# retry=1: dying goes back to the last save, as it does for a person. resume=1 from=<step>: goes on from the last process's save.
 # The steps of a whole playthrough, on level 1's walker. The other ways up need swimming and the grapple: walk_stage.gd tests those.
 
+const Swimmer := preload("res://levels/l3_cisterns/test/swimmer.gd")
 const ROUTE := [
 	["the dip", "go", Vector3(-7.6, -0.6, 37.5), ""],
 	["the balcony", "go", Vector3(0, 6, 20), ""],
@@ -29,6 +31,11 @@ const ROUTE := [
 const PATIENCE := 60.0
 
 var stalled := false
+var deaths := 0
+var _swimmer: Swimmer
+var _opt := {}
+var _saved := 0
+var _step_now := 0
 var _mark := Vector3.INF
 var _title := ""
 var _near := INF
@@ -48,7 +55,7 @@ func _tick() -> void:
 		return
 	var foes := get_tree().get_nodes_in_group(&"enemy").size()
 	var gap := _player.global_position.distance_to(_mark) if _mark != Vector3.INF else INF
-	_idle += 1.0 / 60.0
+	_idle += 0.0 if _swimmer.waiting else 1.0 / 60.0
 	if gap < _near - 0.5 or foes < _foes:
 		_near = minf(gap, _near)
 		_idle = 0.0
@@ -62,24 +69,6 @@ func _tick() -> void:
 		dead = true
 		print("RUN STALLED at %s going to '%s' after %.0f s, %s" % [_here(), _title, clock, _state()])
 
-## Afloat, the way still runs along the bed below: judge it from above.
-class Swimmer extends Walker:
-	func _way() -> Vector3:
-		while _path.size() > 1 and ((_path[0] - player.global_position) * Vector3(1, 0, 1)).length() < 0.9 and absf(_path[0].y - player.global_position.y) < 4.0:
-			_path.remove_at(0)
-		# Comes up for air, and out at the bank
-		var swim: CisternSwim = Game.level.find_children("*", "CisternSwim", true, false)[0]
-		if swim.under:
-			tap("jump", 0.25)
-		return super()
-
-	## A pale one that minds its own business is left to it, as the rules of the house say.
-	func _look_around(delta: float) -> void:
-		super(delta)
-		for e: Variant in _known.keys():
-			if is_instance_valid(e) and e.id == &"warden" and not e.is_hunting():
-				_known.erase(e)
-
 func play(args: PackedStringArray) -> void:
 	var opt := {from = "0", to = "99", skill = "competent", seed = "1"}
 	for a in args:
@@ -87,10 +76,10 @@ func play(args: PackedStringArray) -> void:
 		opt[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	Settings.volatile = true
 	SaveFile.path = "user://run_l3.json"
-	SaveFile.erase()
 	seed(int(opt.seed))
 	trace = opt.has("trace")
 	Game.level_id = &"l3_cisterns"
+	Game.difficulty = int(opt.get("hard", "1"))
 	# About what a careful player carries out of the Workings
 	var kit := Loadout.new()
 	for id: StringName in [&"spanner", &"rivet_gun", &"breacher"]:
@@ -101,48 +90,43 @@ func play(args: PackedStringArray) -> void:
 	kit.injectors = 1
 	kit.flares = 2
 	Game.loadout = kit
-	get_tree().change_scene_to_file("res://levels/l3_cisterns/l3_cisterns.tscn")
-	for i in 20:
-		await get_tree().physics_frame
-	_level = Game.level
-	_player = _level.player
-	_player.invulnerable = opt.has("calm")
-	_player.health_changed.connect(_note_health)
-	_player.died.connect(func(hit: Hit) -> void:
-		dead = true
-		_say("DIED at %s to %s" % [_here(), hit.source.name if is_instance_valid(hit.source) else str(hit.kind)]))
-	Story.cutscene_started.connect(func(id: StringName) -> void: _say("cutscene %s" % id))
-	for zone: EncounterZone in _level.find_children("*", "EncounterZone", true, false):
-		zone.started.connect(func() -> void: _say("fight %s, %s" % [zone.name, _state()]))
-		zone.completed.connect(func() -> void: _say("won %s, %s" % [zone.name, _state()]))
-	_bot = Swimmer.new()
-	_bot.setup(_player, StringName(opt.skill), int(opt.seed))
-	add_child(_bot)
+	_opt = opt
 	var from := int(opt.from)
-	if from > 0:
+	if opt.has("resume"):
+		# Goes on from the save of the process before
+		await Game.continue_game()
+	else:
+		SaveFile.erase()
+		get_tree().change_scene_to_file("res://levels/l3_cisterns/l3_cisterns.tscn")
+	await _enter()
+	Game.checkpoint_reached.connect(func() -> void:
+		_saved = _step_now
+		_say("SAVED at %s, step %d, %s" % [Game.checkpoint_id, _saved, _state()]))
+	_saved = from
+	if from > 0 and not opt.has("resume"):
 		await _grant(from)
-	for i in range(from, mini(ROUTE.size(), int(opt.to) + 1)):
-		var began := clock
-		var s: Array = ROUTE[i]
-		_aim_for(s)
-		if s[1] == "ring":
-			await _ring(s)
-		elif s[1] == "veil":
-			for k in 360:
-				await _tick()
-			await _walk(s[2], s[0])
-		else:
-			await _step(s)
-			if s[1] == "clear" and not (_find(s[3]) as EncounterZone).done:
-				for e: Enemy in (_find(s[3]) as EncounterZone)._alive:
-					_say("   left: %s at %s, state %d" % [e.id, e.global_position.snapped(Vector3.ONE * 0.1), e.state])
-		if not dead:
-			await _gather()
-		if dead:
-			if not stalled:
-				print("RUN FAILED: died on the way to '%s' after %.0f s, hurt %d" % [s[0], clock, hurt])
+	if from == 11 and not opt.has("resume"):
+		await _at_the_ribs(float(opt.get("hp", "50")))
+	var i := from
+	while i < mini(ROUTE.size(), int(opt.to) + 1):
+		_step_now = i
+		if await _do(ROUTE[i]):
+			i += 1
+			continue
+		if stalled or not opt.has("retry"):
 			return
-		_say("%-20s %4.0f s, %s" % [s[0], clock - began, _state()])
+		deaths += 1
+		if deaths > 25:
+			print("RUN GIVEN UP after %d deaths" % deaths)
+			return
+		i = _saved
+		await get_tree().create_timer(2.0).timeout
+		_bot.queue_free()
+		await Game.retry()
+		await _enter()
+		_say("back at step %d, %s" % [i, _state()])
+	if deaths:
+		print("RUN DEATHS %d" % deaths)
 	if int(opt.to) < ROUTE.size() - 1:
 		print("RUN PART %s to %s passed in %.0f s, hurt %d, stuck %d" % [opt.from, opt.to, clock, hurt, stuck])
 		return
@@ -151,6 +135,57 @@ func play(args: PackedStringArray) -> void:
 		await _tick()
 		wait += 1.0 / 60.0
 	print("RUN %s in %.0f s, hurt %d, stuck %d, revealed %s" % ["COMPLETE" if _level.finished and not stuck else ("finished with help" if _level.finished else "NOT FINISHED"), clock, hurt, stuck, Game.flag(&"revealed")])
+
+## A scene has just been loaded: watch it, and put the bot in charge.
+func _enter() -> void:
+	for i in 20:
+		await get_tree().physics_frame
+	_level = Game.level
+	_player = _level.player
+	_player.invulnerable = _opt.has("calm")
+	_last = _player.health
+	dead = false
+	_player.health_changed.connect(_note_health)
+	_player.died.connect(func(hit: Hit) -> void:
+		dead = true
+		_say("DIED at %s to %s" % [_here(), hit.source.name if is_instance_valid(hit.source) else str(hit.kind)]))
+	if not Story.cutscene_started.is_connected(_note_scene):
+		Story.cutscene_started.connect(_note_scene)
+	for zone: EncounterZone in _level.find_children("*", "EncounterZone", true, false):
+		zone.started.connect(func() -> void: _say("fight %s, %s" % [zone.name, _state()]))
+		zone.completed.connect(func() -> void: _say("won %s, %s" % [zone.name, _state()]))
+	_swimmer = Swimmer.new()
+	_bot = _swimmer
+	_bot.setup(_player, StringName(_opt.skill), int(_opt.seed) + deaths)
+	_swimmer.bold = _opt.has("bold")
+	add_child(_bot)
+
+func _note_scene(id: StringName) -> void:
+	_say("cutscene %s" % id)
+
+## One step of the route. False if it ended the run or the player.
+func _do(s: Array) -> bool:
+	var began := clock
+	_aim_for(s)
+	if s[1] == "ring":
+		await _ring(s)
+	elif s[1] == "veil":
+		for k in 360:
+			await _tick()
+		await _walk(s[2], s[0])
+	else:
+		await _step(s)
+		if s[1] == "clear" and not (_find(s[3]) as EncounterZone).done:
+			for e: Enemy in (_find(s[3]) as EncounterZone)._alive:
+				_say("   left: %s at %s, state %d" % [e.id, e.global_position.snapped(Vector3.ONE * 0.1), e.state])
+	if not dead:
+		await _gather()
+	if dead:
+		if not stalled:
+			print("RUN FAILED: died on the way to '%s' after %.0f s, hurt %d" % [s[0], clock, hurt])
+		return false
+	_say("%-20s %4.0f s, %s" % [s[0], clock - began, _state()])
+	return true
 
 func _grant(at: int) -> void:
 	for i in at:
@@ -168,6 +203,19 @@ func _grant(at: int) -> void:
 			break
 	for i in 60:
 		await get_tree().physics_frame
+
+## As one comes to the rib stair's save: the terrace is won, and it has cost something.
+func _at_the_ribs(health: float) -> void:
+	(_find("TerraceFight") as EncounterZone).load_state(true)
+	_player.global_position = Vector3(-18.0, 18.6, -22.4)
+	_player.health = health
+	for i in 30:
+		await _tick()
+	await _gather()
+	_say("at the ribs with %s" % _state())
+
+func _busy() -> bool:
+	return super() or _swimmer.waiting
 
 ## Strike the fork, and wait for what the wall does with it.
 func _ring(s: Array) -> void:
