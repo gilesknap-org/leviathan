@@ -65,7 +65,8 @@ Scores: flags `score_gallery`, `score_strength`, `score_golf`.
 **Keepsakes.** `keep_record` (gramophone in Sky Control), `keep_darts` (behind the ducks), `keep_stamp` (committee house).
 **Secrets.** Lifeguard's tower, under the boardwalk, Sky Control, top of the slide, behind the ducks. Six pieces of amber.
 **The clue.** The crack in the north sky has the same length and the same curve every time it is filled: four dated boards along it at the west end of the Crescent, `LogSky`, and the notice in Sky Control.
-**Height boards.** Haldie with his arm out, underside at 1.31 m (`dress.TALL`; Tully is 1.30 m, see `HEIGHTS_REGISTER.md`): one just inside the turnstile, in view as Tully's line ends, one at the wheel's steps.
+**Height boards.** Haldie with his arm out, underside at 1.31 m (`dress.TALL`; Tully is 1.30 m, see `HEIGHTS_REGISTER.md`): one just inside the turnstile, in view as Tully's line ends, one by the wheel's steps. `cutscenes/cs_heights.gd` ends on the small print of the second,
+so that board has to stay at (-38.45, 1.02, 4.9), facing south.
 
 ## How it is made
 
