@@ -1,26 +1,32 @@
 {
-	"height": 1.631,
+	"height": 1.68,
 	"radius": 0.28,
 	"head_bone": "head",
+	"head_objects": [
+		"olwen_head",
+		"olwen_hair",
+		"olwen_headgear"
+	],
 	"jaw_shape": "mouth_open",
 	"eye_bones": [
 		"eye_r",
 		"eye_l"
 	],
-	"eye_height": 1.523,
+	"eye_height": 1.568,
 	"hand_bones": [
 		"prop_r",
 		"prop_l"
 	],
 	"mouth": [
 		0.0,
-		1.451,
-		-0.161
+		1.496,
+		-0.164
 	],
 	"skin_material": "olwen_2",
 	"hair_material": "olwen_4",
 	"notes": "Set the blend shape mouth_open (0-1) from the voice in the mixer_applied signal of the AnimationPlayer, every frame; clips never open the mouth. prop_r and prop_l lie in the grip, x from palm to back, y toward the thumb.",
 	"ladle_bone": "ladle",
+	"habit_clip": "work",
 	"idle": {
 		"length": 8.0,
 		"loop": true
@@ -48,17 +54,23 @@
 	"work": {
 		"at": "stove",
 		"prop": "ladle",
-		"rim_height": 0.93,
+		"rim_height": 0.957,
 		"pot": [
-			0.055,
-			0.4
+			0.057,
+			0.412
 		],
 		"pot_radius": 0.15,
 		"length": 4.8,
 		"loop": true
 	},
+	"sit": {
+		"seat_height": 0.46,
+		"seated": true,
+		"length": 8.0,
+		"loop": true
+	},
 	"walk": {
-		"speed": 1.02,
+		"speed": 1.05,
 		"length": 1.067,
 		"loop": true
 	}
