@@ -1,0 +1,29 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/scan.gdshader" id="1_cr54m"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_pier_planks/albedo.webp" id="2_g836o"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_pier_planks/arm.webp" id="3_cvxp5"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_stone/nrh.webp" id="4_ofnol"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="5_t5mii"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_pier_planks/normal.webp" id="6_ceonf"]
+
+[resource]
+resource_name = "scan_sleeper"
+render_priority = 0
+shader = ExtResource("1_cr54m")
+shader_parameter/albedo_map = ExtResource("2_g836o")
+shader_parameter/normal_map = ExtResource("6_ceonf")
+shader_parameter/arm_map = ExtResource("3_cvxp5")
+shader_parameter/grain_nrh = ExtResource("4_ofnol")
+shader_parameter/noise = ExtResource("5_t5mii")
+shader_parameter/tint = Color(0.6901961, 0.6039216, 0.5176471, 1)
+shader_parameter/brightness = 1.05
+shader_parameter/colour = 0.5
+shader_parameter/depth = null
+shader_parameter/grain = null
+shader_parameter/grain_scale = null
+shader_parameter/grain_along = null
+shader_parameter/grime = 0.6
+shader_parameter/rain = null
+shader_parameter/shine = null
+shader_parameter/soaked = null

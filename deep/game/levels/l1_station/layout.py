@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
+import field
 import fittings
 import names
 import sets
@@ -151,8 +152,8 @@ class Build:
             L.piece("fence", x + 2, 0, 41.5, 4)
         L.piece("fence", 10.6, 0.05, 41.2, 10, tilt=(-62, 0), collide=False)
         # Rails from the workings, going nowhere now
-        for z in (8, 12, 16, 20, 24, 28):
-            L.piece("rail_straight", -5.2, 0, z)
+        for i, z in enumerate((8, 12, 16, 20, 24, 28)):
+            L.piece(("rail_straight", "rail_straight_b")[i % 2], -5.2, 0, z, 180 * (i // 2 % 2))
         L.piece("rail_buffer", -5.2, 0, 31, 180)
         # Front of the station: two storeys of concrete against the cliff
         for x in range(-14, 19, 4):
@@ -279,7 +280,7 @@ class Build:
         self.log("canteen", -3.4, 0.81, -30.7, 10)
         # Rubble under the hole in the roof
         self.props(("rubble", 1.6, 0, -34.4, 20), ("rubble", 3.0, 0, -33.2, 140), ("debris", 0.4, 0, -32.6, 60), ("rock_c", 2.4, 0.1, -35.4, 30))
-        L.light("shaft", 2, 13.5, -34, reach=20, energy=46, priority=3.0); L.effect("rain_column", 2, 9, -34, size=(1.5, 9, 1.5)); L.decal("stain", 2, 0, -34, (7, 7)); L.decal("puddle", 1.7, 0, -31.7, (3.0, 3.6), roll=20, depth=0.12); L.decal("puddle", 3.3, 0, -36.2, (1.7, 2.2), roll=130, depth=0.12); L.effect("shaft", 2, 9.5, -34, size=(1.3, 9.4, 2.4), amount=0.7)
+        L.light("shaft", 2, 13.5, -34, reach=20, energy=46, priority=3.0); L.effect("rain_column", 2, 9, -34, size=(1.5, 9, 1.5)); L.decal("dust_fall", 1.9, 0, -33.9, (5.6, 5.2), roll=35, depth=0.10); L.decal("puddle", 3.7, 0, -30.2, (2.2, 2.7), roll=20, depth=0.12); L.decal("puddle", 3.3, 0, -36.2, (1.7, 2.2), roll=130, depth=0.12); L.effect("shaft", 2, 9.5, -34, size=(1.3, 9.4, 2.4), amount=0.7)
         # Servery along the west wall, sign above
         self.props(("counter", -6.9, 0, -36.2, -90), ("counter", -6.9, 0, -38.2, -90), ("stove", -6.9, 0, -34.0, -90))
         names.over(L, "CANTEEN", -8, -38, "w", back=0.32, up=3.0, h=0.62, colour="green"); self.sign("sign_menu", -7.66, 1.9, -38.6, -90, 0.9, 1.2); self.sign("sign_clock", 11.66, 2.7, -33.6, 90, 0.7, 0.7)
@@ -574,7 +575,11 @@ class Build:
         L.deck(-5.8, -68.0, -2.6, -63.0, -12.6); L.carve_box((-5.9, -12.5, -68.2), (-2.4, -10.2, -62.9))
         L.node("Ladder", (-7.2, -12.6, -70.9), 90, name="LadderShrine", size=(0.8, 9.1, 0.8))
         # Down to the lift
+        n = len(L.prims)
         L.tunnel([(-33, -14, -91), (-29, -16, -98), (-20, -19.6, -103), (-11, -23.4, -103), (-5, -24, -102)], radius=2.1, wet=0.7, mineral=0.35)
+        for q in L.prims[n:]:           # half way down a bed of the rock crossed the floor as a step no one could climb back over
+            if -20.1 < q[field.P] < -10:
+                q[field.ROUGH] = 0.2
         L.room("LiftStation", -4, -104, 4, -96, y=-24, wall={"wall_concrete": 2, "wall_pipe@red": 2, "wall_cable@red": 1}, floor=lambda i, k: ("floor_grate" if i else "floor_plate", 0), ceil="ceil_pipe", circuit="main"); L.door(-4, -102, "z", y=-24, kind="broken", depth=1.6); L.door(2, -96, "x", y=-24, kind="open", depth=9); L.deck(-1, -92, 5, -86.6, -24); L.rail((-0.9, -24, -88.6), (-0.9, -24, -86.7), (4.9, -24, -86.7), (4.9, -24, -88.6)); L.carve_box((-0.4, -24.3, -96), (4.4, -20.4, -87)); L.piece("fence", -0.96, -24, -89, 90)
         L.carve_box((0, -20.5, -104), (4, 2, -100)); L.door(2, -102, "x", y=-20, kind="skylight"); L.room("LiftHead", 0, -104, 4, -100, y=-20, wall="wall_concrete", floor=None, ceil=None); L.piece("pit_cage", 2, -24, -101.9, 0); L.piece("lift_gate", 2, -24, -100.35, 0); L.piece("lift_gate_bars", 2, -21.9, -100.35, 0, collide=False)
         guides = solids.Mesh(); hoist = solids.Mesh(); hoist.rod("steel", (2, -20.6, -101.9), (2, 2.1, -101.9), 0.03, 8); L.mesh(hoist, solid=False, name="Rope")
@@ -634,8 +639,8 @@ class Build:
             s.decal("tally_many", 0.2, 0.4, (1.7, 0.9), y=1.65, facing="back"); s.decal("stain", 0.4, -0.7, (1.2, 0.9))
         L.set(winch_man, -1.6, y, -96.95, 0); self.log("lift", -1.55, y + 0.82, -97.15, 10)
         # The tramway comes in from the balcony to the cage, with one load that never went down
-        for z in (-98.2, -94.2, -90.2):
-            L.piece("rail_straight", 2, y + 0.01, z, 0, collide=False)
+        for z, n, yaw in ((-98.2, "rail_straight", 0), (-94.2, "rail_straight_b", 0), (-90.2, "rail_straight", 180)):
+            L.piece(n, 2, y + 0.01, z, yaw, collide=False)
         L.piece("rail_buffer", 2, y + 0.01, -87.4, 0); L.piece("minecart_ore", 2, y + 0.02, -89.6, 0)
         self.props(("gas_bottles", -3.3, y, -103.3, 180), ("switchboard", -1.5, y, -103.62, 180), ("cabinet", -0.25, y, -103.2, 180), ("cable_reel", -3.1, y, -99.3, 80), ("cable_bundle", -2.6, y + 0.01, -100.2, 30), ("toolbox", -0.5, y, -102.6, 25), ("crate_steel", 3.35, y, -97.0, 88), ("crate_wood_small", 3.4, y + 0.82, -97.1, 20), ("body_bag", -3.2, y, -97.0, 4), ("shroud", 3.2, y + 0.02, -98.6, 80), ("bottle", 3.55, y, -98.0, 0))
         L.pickup("rivets", 3.35, y + 1.36, -97.1, 12, name="RivetsLift"); L.piece("sign_open_shaft", 0.35, y + 2.6, -100.25, 180, 1.1); L.piece("speaker", -3.6, y + 3.0, -100.2, -90); L.piece("clock", -0.2, y + 2.6, -96.4, 0); L.piece("poster_tidy_shaft", 3.66, y + 1.9, -98.6, 90)
