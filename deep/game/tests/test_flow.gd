@@ -37,6 +37,10 @@ func _checkpoint(level: Level) -> void:
 	Game.checkpoint_reached.connect(count)
 	var point := Checkpoint.new()
 	level.add_child(point)
+	level.process_mode = Node.PROCESS_MODE_DISABLED
+	point.activate()
+	check(saved[0] == 0 and not point.used, "a level being left wrote over the save")
+	level.process_mode = Node.PROCESS_MODE_INHERIT
 	SaveFile.path = "user://no_such_folder/save.json"
 	point.activate()
 	check(saved[0] == 0 and not point.used, "a failed save was announced as progress saved")

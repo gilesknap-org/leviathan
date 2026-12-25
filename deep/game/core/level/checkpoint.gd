@@ -43,7 +43,9 @@ func _physics_process(delta: float) -> void:
 	activate()
 
 func activate() -> void:
-	if Coop.guest:
+	var level := Game.level as Level
+	# A scene cut short by leaving still runs to its end in the level left behind. That must not write over the save.
+	if Coop.guest or level and level.process_mode == PROCESS_MODE_DISABLED:
 		return
 	used = true
 	for player in Coop.players():

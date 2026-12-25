@@ -23,6 +23,8 @@
   "dh_parade": {"who": "halden", "text": "The parade is starting early today! Do stay and watch."},
   "dt_camp": {"who": "tully", "text": "Smoke down the beach. I detect toast."},
   "dt_blowhole": {"who": "tully", "text": "The blowhole. Wait for her to breathe in."},
+  "dt_turn": {"who": "tully", "text": "The sun is not moving. We are."},
+  "dt_afloat": {"who": "tully", "text": "She floats. I withdraw several remarks."},
   "dg_ride": {"who": "tully", "text": "I believe it wants you to sit on it."}
  },
  "cutscenes": {

@@ -11,7 +11,7 @@ const ILL := {ambient = "54484c", ambient_energy = 1.75, fog = "180f28", fog_den
 ## name: centre, reach of the sickness, flag that heals it. Same order as `patches` in fever.gdshaderinc.
 ## Fights a player may leave behind, and how far off whoever is still in them gives up. In the bore that is before the next
 ## place that saves.
-const LEFT_BEHIND := {Welcome = 55.0, Underneath = 55.0, Rapids = 55.0, ValveRoom = 55.0, FineVessel = 55.0, Bore1 = 35.0, Bore2 = 35.0}
+const LEFT_BEHIND := {Welcome = 55.0, GardenFight = 45.0, GardenRage = 26.0, BasinFight = 45.0, CanalRage = 45.0, Underneath = 55.0, Rapids = 55.0, ValveRoom = 55.0, FineVessel = 55.0, Bore1 = 35.0, Bore2 = 35.0}
 const PLACES := [
 	{flag = &"l4_garden", at = Vector3(-62, 13, 4), reach = 34.0},
 	{flag = &"l4_nursery", at = Vector3(-40, -11, -88), reach = 48.0},
@@ -371,7 +371,7 @@ func _physics_process(delta: float) -> void:
 	if Game.flag(&"l4_bore"):
 		_close_behind(rig.distance(at))
 
-## The ride and the bore carry the player away from a fight. What is left of it would otherwise count as a fight for ever.
+## The ride, the slide and the bore carry the player away from a fight, and what crawls off the top of the garden falls to its floor. What is left of it would otherwise count as a fight for ever.
 func _give_up() -> void:
 	for id: String in LEFT_BEHIND:
 		var zone := find_child(id, true, false) as EncounterZone

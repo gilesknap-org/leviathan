@@ -297,6 +297,9 @@ func _again(to: Vector3) -> void:
 		await _go("third petal", PETAL, 75.0)
 		await _leap(BEYOND, "garden gap")
 
+func _hunted() -> bool:
+	return get_tree().get_nodes_in_group(&"enemy").any(func(e: Enemy) -> bool: return e.alive and e.is_hunting() and e.hostile_to_player())
+
 func _go(id: String, to: Vector3, limit: float) -> void:
 	if id != "third petal":
 		await _again(to)
@@ -310,7 +313,7 @@ func _go(id: String, to: Vector3, limit: float) -> void:
 		var delta := 1.0 / Engine.physics_ticks_per_second
 		if Story.in_cutscene:
 			continue
-		time += delta * (0.35 if Game.in_combat() else 1.0)       # a fight takes the time it takes
+		time += delta * (0.35 if Game.in_combat() and _hunted() else 1.0)       # a fight takes the time it takes
 		if id != "third petal" and to.x < -45.0 and to.y > 18.3 and p.global_position.y < 17.0 and p.motor.on_ground and not Game.in_combat():
 			print("       %5.0f s fell off the petals, up again" % clock)
 			await _go(id, to, limit)

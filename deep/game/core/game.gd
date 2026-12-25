@@ -374,6 +374,11 @@ func _leave() -> void:
 		level.process_mode = Node.PROCESS_MODE_DISABLED
 	get_tree().paused = false
 	Engine.time_scale = 1.0
+	# A scene cut short runs what waited for its end, and that sets flags. They belong to the level being left, not to
+	# the save just read: the pump hall's fight would count as begun, and never come.
+	var kept := flags.duplicate(true)
+	Story.stop()
+	flags = kept
 	_fighting.clear()
 	hearing_scale = 1.0
 	AttackTokens.clear()
@@ -381,7 +386,6 @@ func _leave() -> void:
 	objective = ""
 	Settings.forget_environments()
 	Settings.muffle(0.0)
-	Story.stop()
 	Fx.clear()
 
 # ---- saving ------------------------------------------------------------
