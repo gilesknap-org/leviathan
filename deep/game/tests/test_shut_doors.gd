@@ -63,6 +63,11 @@ func run() -> Array[String]:
 	doors[1].automatic = true
 	if doors[1].yields():
 		bad.append("a door that works by itself is not to be opened by hand")
+	var safe := Door.new()
+	safe.name = &"DoorSafe"
+	arena.add_child(safe)
+	if safe.yields():
+		bad.append("a hunter could open the safe room")
 	Game.reached = []
 	arena.queue_free()
 	return bad
