@@ -9,30 +9,33 @@ class_name LandingTake
 const KEYS: Array[Array] = [
 	[0.0, Vector3(1.5, 1.3, -36.0), Vector3(0.0, 2.6, -4.0), 0.0, 34.0],
 	[2.5, Vector3(3.6, 1.5, -21.0), Vector3(0.3, 2.5, -4.0), 0.0, 35.0],
-	[4.7, Vector3(5.9, 2.2, -9.8), Vector3(0.6, 2.5, -2.8), 0.0, 38.0],
-	[7.0, Vector3(13.5, 3.0, -2.0), Vector3(0.3, 2.4, -0.8), 0.0, 40.0],
-	[9.5, Vector3(24.0, 5.0, 12.0), Vector3(0.0, 2.2, -0.5), 0.0, 40.0],
-	[12.0, Vector3(24.0, 15.0, 39.0), Vector3(0.0, 2.0, -1.0), 0.20, 42.0],
-	[14.5, Vector3(11.0, 39.0, 69.0), Vector3(0.0, 2.0, -4.0), 0.78, 45.0],
-	[16.3, Vector3(1.3, 58.8, 84.5), Vector3(0.0, 2.0, -4.0), 0.92, 47.0],
-	[17.9, Vector3(0.2, 61.5, 84.5), Vector3(0.0, 2.0, -4.0), 0.88, 48.0],
-	[19.7, Vector3(0.8, 42.0, 57.0), Vector3(0.4, 2.6, -2.0), 0.30, 50.0],
-	[21.0, Vector3(0.9, 13.0, 24.0), Vector3(0.6, 3.0, -4.0), 0.0, 54.0],
-	[21.9, Vector3(0.85, 4.9, 9.0), Vector3(0.6, 3.0, -7.0), 0.0, 58.0],
-	[22.6, Vector3(0.74, 3.25, 2.6), Vector3(0.55, 3.0, -10.0), 0.0, 61.0],
-	[23.3, Vector3(0.67, 3.08, -0.35), Vector3(0.55, 3.0, -16.0), 0.0, 63.0],
-	[24.0, Vector3(0.68, 3.08, -1.25), Vector3(0.55, 3.0, -20.0), 0.0, 63.0],
-	[24.5, Vector3(0.70, 3.07, -1.62), Vector3(0.55, 3.0, -20.0), 0.0, 63.0],
-	[25.0, Vector3(0.55, 3.05, -1.98), Vector3(0.55, 3.0, -20.0), 0.0, 63.0],
+	[4.3, Vector3(6.1, 2.1, -12.2), Vector3(0.6, 2.5, -2.8), 0.0, 38.0],
+	[7.0, Vector3(15.0, 3.1, 0.2), Vector3(0.2, 2.4, -0.6), 0.0, 40.5],
+	[9.2, Vector3(24.0, 5.2, 14.5), Vector3(0.0, 2.2, -0.5), 0.0, 41.0],
+	[11.2, Vector3(24.0, 14.0, 40.0), Vector3(0.0, 2.0, -1.0), 0.35, 44.0],
+	[12.8, Vector3(13.0, 29.0, 72.0), Vector3(0.0, 2.0, -4.0), 0.86, 46.0],
+	[14.3, Vector3(2.4, 41.5, 95.0), Vector3(0.0, 2.0, -4.0), 1.0, 48.0],
+	[15.6, Vector3(0.4, 43.5, 97.0), Vector3(0.0, 2.0, -4.0), 0.96, 48.0],
+	[16.6, Vector3(0.5, 36.5, 79.0), Vector3(0.2, 2.4, -3.0), 0.62, 49.0],
+	[17.5, Vector3(0.8, 24.0, 52.0), Vector3(0.4, 2.8, -3.0), 0.22, 51.0],
+	[18.3, Vector3(0.9, 14.2, 32.8), Vector3(0.5, 3.0, -4.0), 0.04, 53.0],
+	[19.0, Vector3(0.9, 8.4, 20.0), Vector3(0.6, 3.0, -5.0), 0.0, 55.0],
+	[19.8, Vector3(0.85, 4.7, 9.4), Vector3(0.6, 3.0, -7.0), 0.0, 58.0],
+	[20.6, Vector3(0.74, 3.25, 2.6), Vector3(0.55, 3.0, -10.0), 0.0, 61.0],
+	[21.3, Vector3(0.67, 3.08, -0.35), Vector3(0.55, 3.0, -16.0), 0.0, 63.0],
+	[21.9, Vector3(0.69, 3.09, -0.98), Vector3(0.55, 3.0, -20.0), 0.0, 63.0],
+	[22.45, Vector3(0.74, 3.08, -1.62), Vector3(0.55, 3.0, -20.0), 0.0, 63.0],
+	[23.0, Vector3(0.55, 3.05, -1.98), Vector3(0.55, 3.0, -20.0), 0.0, 63.0],
 ]
-## Where the island lies from the top: a little to port, and so far down that she stays in the picture.
-const ISLAND := Vector3(-0.07, -0.28, -1.0)
+## Where to look from the top: a little to port, and so far down that sky, island and horizon have the upper third and she the lower.
+## The lighthouse swings over her at 15.1 s, and every 5.24 s before and after: the hang is timed by it.
+const ISLAND := Vector3(-0.07, -0.158, -1.0)
 ## From here to there the path stops belonging to the sea and belongs to her deck, which rolls and pitches: before the stern is crossed.
-const HERS := Vector2(19.9, 21.9)
+const HERS := Vector2(17.9, 19.9)
 ## From here to there the look becomes Marlow's.
-const MARLOWS := Vector2(22.8, 24.1)
+const MARLOWS := Vector2(20.8, 22.1)
 ## Over how long, before and after, the keys' curve is evened out.
-const EVEN := 0.4
+const EVEN := 0.35
 
 ## Degrees of bank for each metre a second a second to the side, the most there is of it, and how late it follows, in seconds.
 const BANK := 1.5
