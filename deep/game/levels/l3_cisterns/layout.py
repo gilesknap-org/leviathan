@@ -121,6 +121,9 @@ def rock(L):
     # ---- The drowned stair
     L.tunnel([(-20.5, 2.0, 4), (-25.5, 3.0, 5), (-30, 3.8, 6)], radius=2.0, **dark)
     L.shaft(-35.5, 6, 5.6, 0.2, 13.5, top_radius=4.6, wet=1.0, mineral=0.6)
+    # Whoever falls back into the first lock can walk out at any tide; and no hollow under the lip to be caught in
+    steps(L, (-29.6, 3.4, 6.6), (-32.8, 0.3, 10.4), 2.8, thick=4.0, wet=1.0)
+    slab(L, -30.0, 2.9, 5.1, 1.0, 2.0, thick=3.4, wet=1.0); slab(L, -29.4, 3.4, 7.7, 0.7, 0.7, thick=3.4, wet=1.0)
     L.tunnel([(-39.4, 5.5, 2.8), (-44, 7.4, -0.5), (-46, 9.8, -7)], radius=1.9, **dark)
     L.shaft(-46, -13.5, 6.4, 6.3, 18, top_radius=5.0, wet=1.0, mineral=0.6)
     L.tunnel([(-50.5, 6.3, -12.5), (-54.5, 5.8, -11.5), (-58.5, 7.4, -9.5), (-62, 9.9, -8)], radius=1.35, stretch=1.0, wet=1.0)

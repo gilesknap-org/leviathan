@@ -28,7 +28,7 @@ func play(args: PackedStringArray) -> void:
 	for a in args:
 		if a.begins_with("way="):
 			way = a.trim_prefix("way=")
-	if way == "touch":
+	if way in ["touch", "lock"]:
 		route = [["the hands' work", way, Vector3.INF, ""]]
 	elif way != "choir":
 		var own: Array = [[way, way, Vector3.INF, ""]]
@@ -59,6 +59,7 @@ func _step(s: Array) -> void:
 		"perches": await _threads(PERCHES)
 		"sides": await _sides()
 		"touch": await _touches()
+		"lock": await _lock()
 		"pick":
 			var had := [Game.loadout.reserve.get("rivets", 0), Game.loadout.flares]
 			var there := is_instance_valid(_find(s[3]))
@@ -156,17 +157,30 @@ func _walk(goal: Vector3, title: String, within := REACH) -> void:
 	var alone := 0.0
 	var seconds := 0.0
 	var sticks := 0
+	var empty := 0.0
 	while not dead:
 		await _tick()
 		if Story.in_cutscene:
 			continue
 		seconds += 1.0 / 60.0
+		empty = empty + 1.0 / 60.0 if _dry() and Game.in_combat() else 0.0
+		if empty > 10.0:
+			await _charge()
+			empty = 0.0
+			continue
 		_been_up = _been_up or _player.global_position.y > 17.0
 		if _been_up and not _climbing and _player.global_position.y < 13.0 and goal.y > 16.0 and _player.global_position.x < 24.0:
 			_say("   down in the bell at %s: up the drowned stair again" % _here())
 			_climbing = true
 			await _stair()
 			_climbing = false
+			_hands(true)
+			best = INF
+			still = 0.0
+			seconds = 0.0
+			continue
+		if _in_lock() and not _busy():
+			await _out_of_lock(goal)
 			_hands(true)
 			best = INF
 			still = 0.0
@@ -289,6 +303,46 @@ func _touches() -> void:
 	dead = true
 	stalled = true
 
+## way=lock: fallen back into the first lock at eight states of the tide, how long until one is out again by holding forward and hopping?
+## out=0 back to the shore side, out=1 straight at the ledge above, out=2 by the raft, waiting on it for the high water.
+## out=3 and 4: the same from the bed of the second lock, to the near mouth and the far one.
+func _lock() -> void:
+	for zone: EncounterZone in _level.find_children("*", "EncounterZone", true, false):
+		zone.load_state(true)
+	_hands(false)
+	var out := int(_opt.get("out", "0"))
+	var began_all := 0
+	for k in 8:
+		for from: Vector3 in ([Vector3(-46, 6.8, -10), Vector3(-43, 6.8, -14), Vector3(-48.5, 6.8, -16)] if out > 2 else [Vector3(-39, 0.6, 3), Vector3(-33, 0.6, 6), Vector3(-34, 0.6, 1.6)]):
+			WorldFx.current.time = WorldFx.current.tide_period * k / 8.0
+			_player.global_position = from
+			_player.velocity = Vector3.ZERO
+			_idle = 0.0
+			await _tick()
+			if _opt.has("only") and began_all > 0:
+				dead = true
+				stalled = true
+				return
+			began_all += 1
+			var began := clock
+			var tide := WorldFx.tide
+			var there := false
+			if out == 0:
+				there = await _steer(Vector3(-28.8, 3.65, 5.4), 0.6, 45.0)
+			elif out > 2:
+				there = await _steer(Vector3(-46, 9.8, -6.0) if out == 3 else Vector3(-46.3, 10.8, -21.5), 0.8, 45.0)
+			else:
+				while not there and clock - began < 60.0:
+					_idle = 0.0
+					if out == 2 and await _steer(STAIR[2][1], 0.8, 12.0):
+						await _wait_tide(true)
+					there = await _steer(STAIR[3][1], 0.8, 45.0 if out == 1 else 6.0)
+			if not there:
+				_say("   touching %s, in hand %s, mode %d, down %s, facing %.1f, speed %s, wish %s" % [_touching(), _player.controlled, _player.motor.mode, _bot._down, _player.view.yaw, _player.velocity, _player.motor._wish()])
+			_say("   out %d from %s, tide %.1f %s: %s after %.0f s, %s" % [out, from, tide, "rising" if k in [0, 1, 6, 7] else "falling", "out" if there else "STILL IN", clock - began, _here()])
+	dead = true
+	stalled = true
+
 func _put_down(at: Vector3) -> void:
 	_player.global_position = at
 	_player.velocity = Vector3.ZERO
@@ -370,6 +424,48 @@ func _clear(post: Vector3, zone: EncounterZone, title: String) -> void:
 
 # ---- hands and feet ----------------------------------------------------
 
+## The mouse is felt a frame late, so a thing right behind must always be turned to the same way round, or the view hangs between two.
+func _look(point: Vector3) -> void:
+	var to := point - _player.view.aim_origin()
+	if absf(wrapf(atan2(-to.x, -to.z) - _player.view.yaw, -PI, PI)) > 2.4:
+		_bot._turn(Vector2(0.4, 0.0))
+		return
+	super(point)
+
+func _dry() -> bool:
+	var kit := Game.loadout
+	return kit.loaded.get("rivet_gun", 0) + kit.loaded.get("breacher", 0) + kit.reserve.get("rivets", 0) + kit.reserve.get("shells", 0) == 0
+
+## Nothing left to fire: goes up to whatever hunts and strikes it.
+func _charge() -> void:
+	var foe: Enemy
+	for e: Enemy in get_tree().get_nodes_in_group(&"enemy"):
+		if e.alive and e.is_hunting() and (not foe or e.global_position.distance_to(_player.global_position) < foe.global_position.distance_to(_player.global_position)):
+			foe = e
+	if not foe:
+		return
+	_say("   nothing to fire: at the %s with the spanner, %.0f m off" % [foe.id, foe.global_position.distance_to(_player.global_position)])
+	_hands(false)
+	var time := 0.0
+	while time < 15.0 and not dead and is_instance_valid(foe) and foe.alive:
+		var gap := foe.global_position.distance_to(_player.global_position)
+		if gap > 2.2:
+			var way := NavigationServer3D.map_get_path(_player.get_world_3d().navigation_map, _player.global_position, foe.global_position, true)
+			var next := foe.global_position
+			for at in way:
+				if (at - _player.global_position).slide(Vector3.UP).length() > 0.7:
+					next = at
+					break
+			_look(Vector3(next.x, _player.view.aim_origin().y, next.z))
+		else:
+			_look(foe.aim_point())
+		_bot._key("forward", gap > 1.6)
+		_bot._key("melee", gap < 2.4 and fmod(time, 0.5) < 0.1)
+		await _tick()
+		time += 1.0 / 60.0
+	_bot.release_all()
+	_hands(true)
+
 ## Look at a point, hold forward, jump or dive as the water asks. True on arriving.
 func _steer(goal: Vector3, within := 0.6, limit := 10.0) -> bool:
 	var time := 0.0
@@ -443,6 +539,30 @@ func _stair(upto := STAIR.size(), from := 0) -> void:
 			if tries_all > 4:
 				_block("the first lock's ledge %s" % leg[1])
 	_hands(true)
+
+## 1 and 2: in the water or on the bed of the first or the second lock, where a fight may leave one.
+func _in_lock() -> int:
+	var at := _player.global_position
+	if at.x > -41.0 and at.x < -30.2 and at.y < 4.6 and at.z > 0.0 and at.z < 12.0:
+		return 1
+	return 2 if at.x > -53.0 and at.x < -39.0 and at.y < 9.2 and at.z > -20.0 and at.z < -7.6 else 0
+
+## Out by the side one is going to: a stair at the shore side of the first, the raft at its far side, the high water in the second.
+func _out_of_lock(goal: Vector3) -> void:
+	_say("   in lock %d at %s, tide %.1f, going to %s" % [_in_lock(), _here(), WorldFx.tide, goal])
+	_hands(false)
+	for k in 6:
+		_idle = 0.0
+		if _in_lock() == 2:
+			await _steer(Vector3(-46, 9.8, -6.0) if goal.z > -10.0 else Vector3(-46.3, 10.8, -21.5), 0.8, 45.0)
+		elif goal.x > -34.0:
+			await _steer(Vector3(-28.8, 3.65, 5.4), 0.6, 15.0)
+		elif await _steer(STAIR[2][1], 0.8, 12.0):
+			await _wait_tide(true)
+			await _steer(STAIR[3][1], 0.8, 12.0)
+		if not _in_lock():
+			return
+	_block("out of lock %d" % _in_lock())
 
 func _sides() -> void:
 	await _walk(Vector3(21, 2.5, 37), "behind the low door")
