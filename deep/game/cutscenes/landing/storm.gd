@@ -14,6 +14,8 @@ const BLADE := 1.32
 ## long it hides everything.
 const FIRST_SEA := -0.62
 const BLINDS := 0.42
+## Seconds after the great wave has reached her that it is thrown over the roof.
+const OVER := 0.6
 
 var environment: Environment
 
@@ -73,7 +75,7 @@ func build(scene: Node3D, boat: Node3D, beats: Dictionary) -> void:
 		# Behind the wave, as it stands up
 		[_wave - 1.1, 0.68, 66.0, 0.22, 1.0, 0.75, 0.0], [_wave + 2.1, 0.45, -30.0, 0.25, 0.7, 0.6, 0.0]]
 	_take = has_take(beats)
-	_seas = [[-4.3, 0.95, 0.0], [FIRST_SEA, 1.0, 0.7], [1.15, 0.9, -0.3], [13.6, 0.55, 0.5], [24.1, 0.9, 0.4], [26.3, 0.5, 0.2], [31.0, 0.5, 0.4], [_wave + 0.6, 1.0, 0.7]]
+	_seas = [[-4.3, 0.95, 0.0], [FIRST_SEA, 1.0, 0.7], [1.15, 0.9, -0.3], [13.6, 0.55, 0.5], [24.1, 0.9, 0.4], [26.3, 0.5, 0.2], [31.0, 0.5, 0.4], [_wave + OVER, 1.0, 0.7]]
 	if _take:
 		_seas.append_array([[-21.6, 0.95, 0.3], [-14.5, 0.7, -0.2]])
 		_strokes.append([OPENS, 0.8, 11.0, 0.13, 0.9, INF, 0.0])      # too far off to be heard
@@ -486,7 +488,12 @@ func at(on_the_clock: float, boat: Transform3D) -> void:
 	_lip.set_shader_parameter(&"from_boat", world)
 	if _sea and _sea.slam(on_the_clock) > 0.45 and t - _throws[_turn].x > 2.2 and not _clear_at(t):
 		throw(t, _sea.slam(on_the_clock) * 0.8, sin(t * 7.0) * 0.6)
-	_spray.set_shader_parameter(&"throws", _throws)
+	# The great wave's own sea wets the panes but does not fly: in the air it would show only where the wiper has just been
+	var flying := _throws.duplicate()
+	for n in flying.size():
+		if is_equal_approx(flying[n].x, _wave + OVER):
+			flying[n].y = 0.0
+	_spray.set_shader_parameter(&"throws", flying)
 	_spray.set_shader_parameter(&"from_boat", world)
 	_wash.set_shader_parameter(&"throws", _throws)
 	# and what runs off her afterwards: whole seas, and the slop of every bow that goes under
