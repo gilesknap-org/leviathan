@@ -143,6 +143,14 @@ func _multi(list: Array, mesh_name: String, far: float, label: String) -> MultiM
 	node.name = label
 	node.multimesh = mm
 	node.position = middle
+	# A level may put its own material on the stones of the kit: L.settings["kit"] = {"scan_boulder_e": "<material>"}
+	var skin := mm.mesh.surface_get_material(0)
+	var own: String = data.settings.get("kit", {}).get(skin.resource_path.get_file().get_basename(), "") if skin else ""
+	if own and mm.mesh.get_surface_count() == 1:
+		node.material_override = load("res://world/materials/%s.tres" % own)
+	# Too small for anyone to miss their shadows, and there are hundreds: up to 0.5 ms at 4K
+	if mesh_name in ["pebbles", "rock_b"]:
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if far > 0.0:
 		node.visibility_range_end = far
 		node.visibility_range_end_margin = 4.0
