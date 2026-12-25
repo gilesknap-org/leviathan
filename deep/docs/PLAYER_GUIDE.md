@@ -74,8 +74,11 @@ and Moss can join again the same way.
    The question can hide behind the game. Press Alt and Tab to look for it.
 3. Said no, or never saw it? Open the Start menu, type **Allow an app through Windows Firewall**, choose **Change settings**,
    and tick the game and its **Private** box. If it isn’t listed, use **Allow another app** to add it.
+   Windows must also know that this is your home network. Open **Settings > Network & internet**, choose your
+   connection, and set it to **Private network**.
 4. Check that both computers are on the same network. Guest Wi-Fi often keeps computers apart.
 5. On Linux, if a firewall is on, let in UDP ports 29470 and 29471.
+6. Still nothing? Swap over: let the other computer host.
 
 If it says **Versions differ**, copy the same version to both computers.
 
