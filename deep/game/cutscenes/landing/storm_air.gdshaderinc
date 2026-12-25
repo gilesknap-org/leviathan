@@ -19,9 +19,9 @@ const vec3 LANTERN = vec3(1.0, 0.90, 0.66);
 // The sky without its clouds: what water reflects and what far things fade into
 vec3 sky_glow(vec3 d) {
 	float h = max(d.y, 0.0);
-	vec3 night = mix(vec3(0.0165, 0.0265, 0.036), vec3(0.0050, 0.0082, 0.0125), 1.0 - exp(-h * 3.2));
+	vec3 night = mix(vec3(0.026, 0.040, 0.053), vec3(0.0065, 0.0105, 0.0155), 1.0 - exp(-h * 3.4));
 	float near = max(dot(d, normalize(flash_dir)), 0.0);
-	vec3 lit = BOLT * flash * (0.050 + 0.16 * pow(near, 2.0) + 0.42 * pow(near, 9.0)) * mix(0.8, 1.0, exp(-h * 2.0));
+	vec3 lit = BOLT * flash * (0.030 + 0.09 * pow(near, 2.0) + 0.42 * pow(near, 9.0)) * mix(0.8, 1.0, exp(-h * 2.0));
 	return night + lit;
 }
 

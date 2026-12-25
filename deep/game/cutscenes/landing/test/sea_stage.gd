@@ -47,7 +47,12 @@ func film() -> void:
 	cam.fov = float(opt.fov)
 	stage.add_child(cam)
 	cam.make_current()
-	var times: Array = Array(String(opt.at).split(",")).map(func(s: String) -> float: return float(s))
+	# at=2,roof:20 : a moment may name its own view
+	var times: Array = []
+	var views: Array[String] = []
+	for s in String(opt.at).split(","):
+		times.append(float(s.get_slice(":", s.get_slice_count(":") - 1)))
+		views.append(s.get_slice(":", 0) if ":" in s else String(opt.view))
 	var step := func(t: float) -> void:
 		var c := _course(t)
 		boat.transform = sea.ride(c.x, c.z, c.w, t)
@@ -65,7 +70,8 @@ func film() -> void:
 		return
 	var n := 0
 	for t: float in times:
-		var from := maxf(t - 3.0, 0.0)
+		opt.view = views[n]
+		var from := maxf(t - 2.0, 0.0)
 		RenderingServer.render_loop_enabled = false
 		while from < t:
 			step.call(from)

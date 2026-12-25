@@ -35,13 +35,14 @@ var _turn := 0
 var _time := -1.0
 var _was := Vector3.INF
 var _sea: LandingSea
-var _calm_until := 0.0
+var _island := 36.0
 
 func build(scene: Node3D, boat: Node3D, beats: Dictionary) -> void:
 	_boat = boat
 	for s in scene.find_children("*", "LandingSea", true, false):
 		_sea = s
-	var island: float = beats.get(&"island", 36.0)
+	_island = beats.get(&"island", 36.0)
+	var island := _island
 	var cable: float = beats.get(&"cable", 56.5)
 	_strokes = [[0.9, 0.34, -34.0, 0.16, 0.7, 2.6, -8.0], [8.9, 0.20, 62.0, 0.12, 0.6, 4.2, -14.0], [15.4, 0.30, -58.0, 0.15, 0.7, 3.4, -11.0],
 		[24.6, 0.16, 48.0, 0.10, 0.6, 5.0, -16.0], [island, 1.0, 58.0, 0.62, 1.7, 1.5, -3.0], [47.2, 0.26, -70.0, 0.15, 0.7, 3.0, -10.0],
@@ -219,7 +220,7 @@ func _make_lamps() -> void:
 	# Two lamps under the roof's edge, on the foredeck and the rain in front of it
 	var fore := SpotLight3D.new()
 	fore.light_color = Color("ffdfae")
-	fore.light_energy = 2.6
+	fore.light_energy = 0.75
 	fore.spot_range = 9.0
 	fore.spot_angle = 62.0
 	fore.spot_attenuation = 1.1
@@ -290,6 +291,8 @@ func at(t: float, boat: Transform3D) -> void:
 			Sfx.play(&"thunder", null, s[6])
 	StormAir.tell(&"flash", bright)
 	StormAir.tell(&"flash_dir", from)
+	# The rain draws aside for the island and shuts again
+	StormAir.tell(&"rain_far", lerpf(0.0044, 0.0017, smoothstep(_island - 0.8, _island, t) * (1.0 - smoothstep(_island + 1.6, _island + 4.5, t)) + 0.35 * smoothstep(_island + 7.0, _island + 11.0, t)))
 	_bolt.visible = bright > 0.004 or t < 0.3
 	_bolt.light_energy = maxf(bright, 0.0001) * 1.5
 	_bolt.global_basis = Basis.looking_at(-(from + Vector3(0, 0.35, 0)).normalized())

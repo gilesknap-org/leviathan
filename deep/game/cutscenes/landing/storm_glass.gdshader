@@ -18,16 +18,20 @@ void vertex() { at = VERTEX; out_of = NORMAL; world = (MODEL_MATRIX * vec4(VERTE
 
 vec2 hash2(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453); }
 
-// Beads: slope in xy, cover in z. `wet` is how much of the glass they take
+// Beads: slope in xy, cover in z. `wet` is how much of the glass they take. Each cell looks at its neighbours, so that drops
+// lie anywhere and not in rows
 vec3 beads(vec2 p, float cell, float wet, float seed) {
-	vec2 q = p / cell, i = floor(q), f = fract(q) - 0.5;
-	vec2 h = hash2(i + seed), g = hash2(i * 1.7 + seed + 9.0);
-	float life = fract(clock * (0.10 + 0.16 * g.x) + h.y);
-	float r = (0.12 + 0.26 * g.y) * sqrt(min(life * 6.0, 1.0)) * smoothstep(1.0, 0.94, life) * step(h.x, wet);
-	vec2 d = f - (h - 0.5) * (0.92 - 2.0 * 0.38); d.y *= 0.86 + 0.2 * step(0.0, d.y);
-	d += (hash2(floor(q * 3.0)) - 0.5) * 0.02;
-	float l = length(d);
-	return vec3(d / max(r, 0.001), 1.0) * smoothstep(r, r * 0.72, l) * step(0.001, r);
+	vec2 q = p / cell, i0 = floor(q); vec3 best = vec3(0.0);
+	for (int k = 0; k < 4; k++) {
+		vec2 i = i0 + vec2(float(k & 1), float(k >> 1)) - step(fract(q), vec2(0.5));
+		vec2 h = hash2(i + seed), g = hash2(i * 1.7 + seed + 9.0);
+		float life = fract(clock * (0.05 + 0.13 * g.x) + h.y);
+		float r = (0.10 + 0.30 * g.y * g.y) * sqrt(min(life * 6.0, 1.0)) * smoothstep(1.0, 0.94, life) * step(hash2(i + seed + 4.0).x, wet);
+		vec2 d = q - i - h; d.y *= d.y > 0.0 ? 0.80 : 1.05; d.x += 0.05 * sin(d.y * 14.0 + h.x * 20.0) * r;
+		float m = smoothstep(r, r * 0.74, length(d)) * step(0.001, r);
+		if (m > best.z) best = vec3(d / max(r, 0.001) * m, m);
+	}
+	return best;
 }
 // A run: a heavy drop that slides by fits and starts and leaves small ones behind it
 vec3 runs(vec2 p, float wide, float wet, float seed, float lean) {
@@ -70,33 +74,38 @@ void fragment() {
 	float wet = mix(0.10 + 0.55 * dry, 0.75, step(1.55, since) * 0.7) + sheet * 0.3;
 	float lean = ahead ? (at.x - 0.0) * 0.10 : -0.55;   // the wind carries it aft along the sides
 
-	vec3 w = beads(p, 0.011, wet * 0.75, 1.0) * 0.55;
-	vec3 b2 = beads(p + 0.31, 0.021, wet * 0.62 * smoothstep(0.15, 0.7, dry), 5.0);
-	vec3 b3 = beads(p * vec2(1.0, 0.8) + 0.77, 0.040, wet * 0.42 * smoothstep(0.55, 0.95, dry), 11.0);
+	vec3 w = beads(p, 0.010, wet * 0.62, 1.0) * vec3(1.0, 1.0, 0.8);
+	vec3 b2 = beads(p + 0.31, 0.023, wet * 0.50 * smoothstep(0.15, 0.7, dry), 5.0);
+	vec3 b3 = beads(p * vec2(1.0, 0.85) + 0.77, 0.045, wet * 0.34 * smoothstep(0.55, 0.95, dry), 11.0);
 	if (b2.z > w.z) w = b2; if (b3.z > w.z) w = b3;
 	vec3 r1 = runs(p, 0.055, wet * 0.60 * smoothstep(0.35, 0.85, dry), 2.0, lean);
 	vec3 r2 = runs(p + 0.4, 0.034, wet * 0.45 * smoothstep(0.35, 0.85, dry), 8.0, lean);
 	if (r1.z > w.z) w = r1; if (r2.z > w.z) w = r2;
 
 	// Rivers of it straight after a sea has come over
-	float flow = texture(foam_map, vec2(p.x * 1.3 + p.y * lean, p.y * 0.28 + clock * 0.55)).b, flow2 = texture(foam_map, vec2(p.x * 3.7, p.y * 0.7 + clock * 1.15)).b;
-	float river = (flow * 0.6 + flow2 * 0.4 - 0.45) * 5.0;
-	float blind = sheet * exp(-max(hit - 0.55, 0.0) * 3.2) * mix(1.0, 0.25 + 0.75 * dry, smoothstep(0.5, 0.9, hit));
-	float river_on = smoothstep(0.02, 0.5, sheet * exp(-max(hit - 0.4, 0.0) * 1.1)) * mix(0.35, 1.0, dry);
-	vec2 slope = w.xy * w.z + vec2(dFdx(river), dFdy(river)) * 0.0;
-	slope += vec2(flow - 0.45, flow2 - 0.45) * 3.0 * river_on;
+	vec2 fp = vec2(p.x * 1.1 + p.y * lean, p.y * 0.20 + clock * 0.42), fq = vec2(p.x * 2.3 + 0.3, p.y * 0.42 + clock * 0.80);
+	float flow = textureLod(foam_map, fp, 5.0).b, flow2 = textureLod(foam_map, fq, 4.5).b;
+	vec2 grain = vec2(textureLod(foam_map, fp + vec2(0.03, 0.0), 5.0).b - flow + (textureLod(foam_map, fq + vec2(0.03, 0.0), 4.5).b - flow2) * 0.7,
+		textureLod(foam_map, fp + vec2(0.0, 0.03), 5.0).b - flow);
+	float blind = sheet * exp(-max(hit - 0.55, 0.0) * 3.4) * mix(1.0, 0.25 + 0.75 * dry, smoothstep(0.5, 0.9, hit));
+	float river_on = smoothstep(0.03, 0.6, sheet * exp(-max(hit - 0.4, 0.0) * 1.0)) * mix(0.25, 1.0, dry);
+	vec2 slope = w.xy * w.z * 0.8 + grain * 16.0 * river_on;
 
-	vec2 uv = SCREEN_UV + vec2(slope.x, slope.y) * vec2(0.045, 0.07);
+	// Through a drop the world stands on its head: its top shows what is low, its foot the sky
+	vec2 uv = SCREEN_UV + vec2(slope.x, slope.y) * vec2(-0.009, 0.013);
 	uv = clamp(uv, vec2(0.002), vec2(0.998));
-	float soft = mix(2.2, 5.0, max(river_on, blind));
-	vec3 through = textureLod(screen, uv, soft).rgb * mix(0.92, 0.75, w.z);
-	// A drop gathers the light above and below it: a dark upper edge, a bright foot
-	through += (sky_glow(vec3(0.0, 0.5, -1.0)) * 0.9 + cabin * smoothstep(0.2, 0.9, slope.y)) * smoothstep(0.35, 1.0, length(w.xy)) * w.z * smoothstep(-0.3, 0.8, -slope.y + 0.4);
+	vec3 through = textureLod(screen, uv, mix(1.6, 3.2, max(river_on, blind))).rgb;
+	float rim = smoothstep(0.45, 1.0, length(w.xy)) * w.z;
+	vec3 around = sky_glow(normalize(vec3(0.0, 0.35, -1.0)));
+	// The panes' frame is dark and must not fill the drops beside it
+	through = max(through, around * 0.85 * w.z);
+	through *= 1.0 - 0.42 * rim * smoothstep(0.2, -0.5, -w.y);
+	through += (around * 1.3 + cabin * 0.6) * rim * smoothstep(0.1, 0.9, -w.y);
 	vec3 above = sky_glow(vec3(0.0, 1.0, 0.0)) * 1.6 + sky_glow(vec3(0.0, 0.1, -1.0)) + vec3(1.0, 0.85, 0.62) * 0.010 + LANTERN * in_beam(world) * 0.12;
-	float froth = texture(foam_map, vec2(p.x * 0.9, p.y * 0.5 + clock * 0.8)).r * 0.6 + flow2 * 0.6;
-	vec3 sea = above * vec3(0.55, 0.85, 0.82) * (0.45 + 0.9 * froth);
+	float froth = textureLod(foam_map, vec2(p.x * 0.8, p.y * 0.30 + clock * 0.75), 2.5).r * 0.55 + flow2 * 0.7;
+	vec3 sea = above * vec3(0.62, 0.80, 0.79) * (0.25 + 1.0 * froth * froth * 1.6);
 	vec3 col = mix(through, sea, blind * 0.93);
-	float a = max(max(w.z, film * 0.35), max(river_on * 0.92, blind));
+	float a = max(max(w.z, film * 0.25), max(river_on * 0.92, blind));
 	// Bare glass still catches a little of the room
 	float f = pow(1.0 - abs(dot(normalize(NORMAL), normalize(VIEW))), 4.0);
 	vec3 haze = above * 0.10 + cabin * f;

@@ -4,10 +4,11 @@ class_name LandingSea extends Node3D
 
 const HERE := "res://cutscenes/landing/"
 const G := 9.81
-## metres trough to crest, metres long, degrees off +Z, radians
+## metres trough to crest, metres long, degrees off +Z, radians. The phases are chosen for the scene: on her course the Nellie
+## climbs at the start, goes over at 1.5 s, and lies nearly level from 35.7 to 37.5, when the island is lit.
 const SWELL: Array[Vector4] = [
-	Vector4(3.9, 92.0, 6.0, 0.0), Vector4(2.1, 73.0, -15.0, 1.3), Vector4(1.25, 50.0, 24.0, 4.0), Vector4(0.80, 34.0, -31.0, 2.2),
-	Vector4(0.46, 22.0, 38.0, 5.1), Vector4(0.30, 15.0, -9.0, 0.7), Vector4(0.18, 10.0, 58.0, 3.3)]
+	Vector4(4.7, 92.0, 6.0, 4.72), Vector4(2.5, 73.0, -15.0, 1.56), Vector4(1.5, 50.0, 24.0, 2.64), Vector4(0.90, 34.0, -31.0, 3.62),
+	Vector4(0.50, 22.0, 38.0, 3.57), Vector4(0.32, 15.0, -9.0, 0.94), Vector4(0.18, 10.0, 58.0, 3.35)]
 # These four are also in sea_waves.gdshaderinc
 const PEAK := 1.5
 const MEAN := 0.3674
@@ -155,7 +156,7 @@ func at(t: float, boat: Transform3D) -> void:
 	if _was.is_finite() and passed > 0.001 and _was.distance_to(there) < 3.0:
 		var flat := Vector2(there.x - _was.x, there.z - _was.z)
 		_way = lerpf(_way, minf(flat.length() / passed, 8.0), 1.0 - exp(-2.0 * passed))
-		_slam = maxf(clampf((deep - _deep) / passed * 0.22 + deep * 0.3 - 0.35, 0.0, 1.0), _slam * exp(-2.4 * passed))
+		_slam = maxf(clampf((deep - _deep) / passed * 0.25 + deep * 1.1 - 0.35, 0.0, 1.0), _slam * exp(-2.4 * passed))
 	_deep = deep
 	_was = there
 	_was_at = t
