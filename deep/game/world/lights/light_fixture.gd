@@ -1,9 +1,9 @@
 class_name LightFixture extends Node3D
 # A lamp or an unseen light by kind. Tables below; `group` ties it to a power circuit (WorldFx.set_power).
 
-# mesh: kit piece. at, aim: light position and direction. style: steady, flicker, dying, alarm, breathe, sway
+# mesh: kit piece. at, aim: light position and direction (aim only counts for a lamp with an angle, its own or the layout's). style: steady, flicker, dying, alarm, breathe, sway
 const KINDS := {
-	"caged": {mesh = "lamp_caged", at = Vector3(0, -0.24, 0), color = "ffc78c", energy = 3.2, range = 11.0, shadow = true, hang = true},
+	"caged": {mesh = "lamp_caged", at = Vector3(0, -0.24, 0), color = "ffc78c", energy = 3.2, range = 11.0, shadow = true, hang = true, aim = Vector3(0, -1, 0)},
 	"tube": {mesh = "lamp_tube", at = Vector3(0, -0.22, 0), color = "cfeae0", energy = 2.0, range = 9.5, shadow = false},
 	"strip": {mesh = "ceil_light_tube", at = Vector3(0, -0.6, 0), color = "ffe2bc", energy = 3.4, range = 11.0, shadow = true},
 	"corridor": {mesh = "corridor_tube", at = Vector3(0, 2.75, -1), color = "ffe2bc", energy = 2.4, range = 7.5, shadow = false},

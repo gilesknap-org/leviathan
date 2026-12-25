@@ -8,6 +8,9 @@ const PRESETS := {
 	# Station on emergency power: near black, warm pools
 	station = {ambient = "2a3438", ambient_energy = 2.05, fog = "141a1d", fog_density = 0.006, volume = 0.016, volume_color = "9a9c98",
 		exposure = 1.56, contrast = 1.08, saturation = 0.96, shadows = "070d12", lights = "fff6e8", sdfgi = 1.25},
+	# The canteen before that: a high dark roof, daylight down the middle, and lamps that keep to their own corners
+	station_hall = {ambient = "253038", ambient_energy = 1.45, fog = "10171b", fog_density = 0.006, volume = 0.016, volume_color = "929aa0",
+		exposure = 1.56, contrast = 1.10, saturation = 0.98, shadows = "060c12", lights = "fff6e8", sdfgi = 1.1},
 	# The same rooms with the power back
 	station_lit = {ambient = "39433f", ambient_energy = 1.9, fog = "1c201c", fog_density = 0.004, volume = 0.014, volume_color = "b0aea0",
 		exposure = 1.35, contrast = 1.05, saturation = 1.02, shadows = "0a1010", lights = "fffaf0", sdfgi = 1.2},

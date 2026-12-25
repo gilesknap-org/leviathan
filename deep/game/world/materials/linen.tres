@@ -1,0 +1,35 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_pouh0"]
+[ext_resource type="Texture2D" path="res://world/textures/fabric/albedo.webp" id="2_u7rw2"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_vuf27"]
+[ext_resource type="Texture2D" path="res://world/textures/fabric/nrh.webp" id="4_l2238"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_wear/wear.webp" id="5_2xyii"]
+
+[resource]
+resource_name = "linen"
+render_priority = 0
+shader = ExtResource("1_pouh0")
+shader_parameter/wear_map = ExtResource("5_2xyii")
+shader_parameter/albedo_map = ExtResource("2_u7rw2")
+shader_parameter/nrh_map = ExtResource("4_l2238")
+shader_parameter/noise = ExtResource("3_vuf27")
+shader_parameter/tint = Color(0.7019608, 0.68235296, 0.6156863, 1)
+shader_parameter/albedo_mix = null
+shader_parameter/scale = 2.0
+shader_parameter/relief = 0.8
+shader_parameter/metallic = null
+shader_parameter/roughness = 0.95
+shader_parameter/rough_map = null
+shader_parameter/wear = 0.0
+shader_parameter/under = null
+shader_parameter/under_metal = null
+shader_parameter/chips = 0.0
+shader_parameter/grime = 0.5
+shader_parameter/grime_color = Color(0.2901961, 0.2509804, 0.1882353, 1)
+shader_parameter/streaks = 0.0
+shader_parameter/wetness = null
+shader_parameter/tile = null
+shader_parameter/grout = null
+shader_parameter/local_space = null
+shader_parameter/no_colors = null
