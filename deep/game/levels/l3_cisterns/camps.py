@@ -126,10 +126,12 @@ def lance_camp(L):
 
 def choir(L):
     # A dark place, drawn by the light behind things
-    for x, y, z, r, e, c in ((47.2, 6.5, 8.5, 11, 2.6, "2f7fff"), (46.5, 10, -3, 11, 1.8, "2f9fff"), (31, 12.5, 11.5, 11, 1.8, "2f8fff"), (38, 4.4, 12.6, 8, 1.8, "35d8d0"), (33.5, 5.0, -4.6, 7, 1.7, "35ffc0"), (44.4, 6.2, -9, 8, 1.7, "2f8fff"),
+    for x, y, z, r, e, c in ((46.5, 10, -3, 11, 1.8, "2f9fff"), (31, 12.5, 11.5, 11, 1.8, "2f8fff"), (38, 4.4, 12.6, 8, 1.8, "35d8d0"), (33.5, 5.0, -4.6, 7, 1.7, "35ffc0"), (44.4, 6.2, -9, 8, 1.7, "2f8fff"),
             (42.6, 9.6, -21.5, 8, 1.7, "35d8d0"), (27.6, 8.6, -12, 7, 1.7, "2f8fff"), (29.2, 11.4, -20.5, 7, 1.5, "2f9fff"), (35.5, 9.2, -15.2, 6, 1.2, "35d8d0"), (41.5, 14, -36, 10, 2.2, "2f8fff"), (28.6, 13, -31.5, 9, 1.7, "35d8d0"),
             (52, 6.8, -11.6, 6, 1.3, "2f9fff"), (59.6, 8.0, -22.4, 7, 1.9, "35ffc0"), (32.5, 14.4, -43.5, 8, 1.6, "2f9fff"), (21.5, 17.8, -42, 8, 1.6, "35d8d0")):
         glow(L, x, y, z, r * 1.25, e * 2.6, c, fog=.08)
+    # Pale light at the far end, so that whoever walks the nave is a shape from as far off as the shore
+    glow(L, 47.6, 5.4, 4.6, 11, 11.0, "8fdcff", fog=.9)
     # Her listening post, under the mouth of the great pipe
     y = 3.4
     put(L, props.horn(), 45.8, y - .02, 2.2, 40, name="Horn"); L.piece("tape_recorder", 44.7, y + .53, 1.0, 280, scale=.9, collide=False); L.piece("bench", 44.7, y + .06, .9, 100); L.piece("mug", 44.8, y + .53, .2, 0, collide=False)
