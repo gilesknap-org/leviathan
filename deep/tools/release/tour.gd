@@ -1,6 +1,7 @@
 extends Node
 # Visits every level once in the finished program, for warm.sh: how long the screen is black, how smooth it is
-# afterwards, and a picture of each.
+# afterwards, a picture of each, and whether that picture has a fault that no healthy one has (faults.gd).
+const Faults := preload("faults.gd")
 var worst := 0.0
 var last := 0
 func _process(_d: float) -> void:
@@ -31,8 +32,32 @@ func _ready() -> void:
 		await get_tree().create_timer(5.0).timeout
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [OS.get_environment("TOUR_SHOTS"), id])
-		print("TOUR %s black %.1f s, longest still %.1f s, then worst frame %.0f ms, fps %d, video memory %d MB" % [id, black, frozen, worst, Engine.get_frames_per_second(), Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0])
+		var still := worst
+		var fps := Engine.get_frames_per_second()
+		await _look(id)
+		print("TOUR %s black %.1f s, longest still %.1f s, then worst frame %.0f ms, fps %d, video memory %d MB" % [id, black, frozen, still, fps, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0])
 	game.to_title()
 	await get_tree().create_timer(4.0).timeout
 	print("TOUR DONE")
 	get_tree().quit()
+
+## The dearest settings at full size, where colours that are not numbers show first: the edges are smoothed by MSAA only there.
+func _look(id: StringName) -> void:
+	var settings := get_node("/root/Settings")
+	var before: Dictionary = settings.values.duplicate()
+	var dearest: Dictionary = settings.PRESETS[3]
+	settings.values.merge(dearest, true)
+	settings.values.resolution = 1.0
+	for key: StringName in [&"quality", &"antialiasing"]: settings._apply(key)
+	var layers := get_tree().root.find_children("*", "CanvasLayer", true, false).filter(func(l: CanvasLayer) -> bool: return l.visible)
+	for l: CanvasLayer in layers: l.visible = false
+	await get_tree().create_timer(3.0).timeout
+	await RenderingServer.frame_post_draw
+	var picture := get_viewport().get_texture().get_image()
+	picture.save_png("%s/%s_ultra.png" % [OS.get_environment("TOUR_SHOTS"), id])
+	var said: String = Faults.of(picture)
+	print("TOUR %s picture %s" % [id, "FAULTY: " + said if said else "fine"])
+	for l: Variant in layers:
+		if is_instance_valid(l): l.visible = true
+	settings.values = before
+	for key: StringName in [&"quality", &"antialiasing"]: settings._apply(key)

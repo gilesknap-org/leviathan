@@ -4,7 +4,7 @@
 # The first time a level is drawn on a computer, the graphics driver needs a while to get ready. This does that for a
 # build before anyone plays: it visits every level on a screen nobody sees, in a home of its own, and gives the menu
 # entry's folder only the prepared shaders. Run it after fetch.sh. Pictures and times are left in deep/build/tour. No
-# save is touched.
+# save is touched. If a level's picture at the dearest settings is glaring white, magenta or black, it says so and stops.
 set -euo pipefail
 here=$(cd -- "$(dirname -- "$0")" && pwd)
 build=$(dirname "$(git -C "$here" rev-parse --path-format=absolute --git-common-dir)")/deep/build
@@ -20,6 +20,7 @@ TOUR_SHOTS="$tour" XDG_DATA_HOME="$tour/home" LIMIT=1200 xvfb-run -a -s "-screen
 	"$here/../run.sh" shown "$tour/StationNine.x86_64" --audio-driver Dummy > "$tour/log" 2>&1 || true
 grep -E "^TOUR|^(SCRIPT |USER )?ERROR" "$tour/log"
 grep -q "^TOUR DONE" "$tour/log" || { echo "the tour did not finish, see $tour/log" >&2; exit 1; }
+if grep "picture FAULTY" "$tour/log" >&2; then echo "look at these pictures in $tour before anyone plays this build" >&2; exit 1; fi
 mkdir -p "$theirs"
 cp -r "$mine/shader_cache" "$mine/vulkan" "$theirs/"
 rm -rf "$tour/home" "$tour"/StationNine.* "$tour/override.cfg"
