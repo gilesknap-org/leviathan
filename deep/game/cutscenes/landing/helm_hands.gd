@@ -46,7 +46,7 @@ func _build() -> void:
 	for side in 2:
 		var fill := MeshInstance3D.new()
 		fill.mesh = wrist
-		fill.material_override = Build.paint("1d1c1b", 0.0, 0.9)
+		fill.material_override = Build.paint("1d1c1b", 0.0, 0.42)
 		add_child(fill)
 		_wrists.append(fill)
 

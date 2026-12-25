@@ -10,6 +10,8 @@ const CHART := "res://cutscenes/landing/helm_chart.webp"
 const EYE := Vector3(0.55, 3.05, -1.98)
 const SHOULDER := Vector3(0.2, -0.27, 0.07)
 const RIM := 0.3
+## A layer of its own for the panes.
+const GLASS := 1 << 17
 ## Where the hands like to be on the rim, in degrees round from starboard, and how far from it they let it carry them.
 const LIKES := [128.0, 52.0]
 const GIVES := 36.0
@@ -22,9 +24,12 @@ const FLAP := Vector3(-0.09, 2.37, -2.44)
 const FLAP_SIZE := Vector3(0.34, 0.022, 0.4)
 ## Where Tully stands, on a crate to see out.
 const TULLY_AT := Vector3(-0.6, 1.9, -2.2)
-const KEY := Vector3(0.115, 2.44, -2.76)
+const RECORDER := Vector3(0.015, 2.355, -2.735)
+const KEY := RECORDER + Vector3(0.0, 0.072, 0.045)
 ## Where the throttle's lever is in the model, above its box, and where it turns.
 const LEVER_BOX := AABB(Vector3(0.95, 2.445, -2.94), Vector3(0.062, 0.3, 0.22))
+const RADAR_BOX := AABB(Vector3(-0.335, 2.36, -3.1), Vector3(0.38, 0.36, 0.5))
+const RADAR_ASIDE := -0.17
 const LEVER_FOOT := Vector3(0.985, 2.43, -2.8)
 
 # ---- what the wreck may read and change, each frame, after at() ---------
@@ -50,7 +55,6 @@ var _wheel_rest: Transform3D
 var _head: HeadPose
 var _lamps: Array[Array] = []
 var _chart_lamp: SpotLight3D
-var _chart_glow: StandardMaterial3D
 var _lever := MeshInstance3D.new()
 var _dark := false
 var _turns := PackedFloat32Array()
@@ -77,6 +81,16 @@ func build(scene: Staging, beats_: Dictionary, sea_: Node3D, storm_: Node3D) -> 
 	_furnish()
 	hands = HelmHands.make(boat)
 	tully = scene.actor(Staging.TULLY, TULLY_AT, 0.0, &"tully", boat)
+	# Its lens lights a hall in play; in here it would burn out.
+	tully._eye.light_color *= 0.3
+	tully._eye.light_cull_mask &= ~GLASS
+	for m: MeshInstance3D in tully.find_children("*", "MeshInstance3D", true, false):
+		for i in m.mesh.get_surface_count():
+			var paint := m.get_active_material(i) as BaseMaterial3D
+			if paint and paint.emission_enabled:
+				paint = paint.duplicate()
+				paint.emission_energy_multiplier *= 0.35
+				m.set_surface_override_material(i, paint)
 	_head = HeadPose.new()
 	_head.jaws = false
 	tully.skeleton.add_child(_head)
@@ -92,8 +106,8 @@ func _light(scene: Staging) -> void:
 	bulb.shadow_bias = 0.03
 	bulb.light_size = 0.03
 	_lamps.append([bulb, bulb.light_energy])
-	for spec: Array in [[Vector3(-0.14, 2.62, -2.5), "4dffa8", 0.32, 1.3], [Vector3(-0.8, 2.66, -2.6), "ffb45a", 0.25, 1.0],
-			[Vector3(0.62, 2.62, -2.88), "ffc98a", 0.3, 0.8]]:
+	for spec: Array in [[Vector3(-0.31, 2.62, -2.5), "4dffa8", 0.1, 1.0], [Vector3(-0.8, 2.66, -2.6), "ffb45a", 0.25, 1.0],
+			[Vector3(0.62, 2.62, -2.88), "ffc98a", 0.3, 0.8], [Vector3(0.42, 3.36, -2.3), "ffbe80", 0.3, 1.5]]:
 		var l := scene.lamp(spec[0], Color(spec[1] as String), spec[2], spec[3], boat)
 		_lamps.append([l, l.light_energy])
 	_chart_lamp = SpotLight3D.new()
@@ -135,43 +149,69 @@ func _furnish() -> void:
 	for x: float in [-0.12, 0.12]:
 		_box(FLAP + Vector3(x, -0.13, -0.08), Vector3(0.02, 0.02, 0.3), WorldMaterials.find("steel"), Vector3(42, 0, 0))
 	_kit("crate_wood_small", Vector3(TULLY_AT.x, 1.543, TULLY_AT.z), Vector3.ZERO, 0.79)
-	var player := _kit("tape_recorder", Vector3(0.125, 2.355, -2.73), Vector3(0, 8, 0), 0.5)
+	var player := _kit("tape_recorder", RECORDER, Vector3(0, 14, 0), 0.5)
 	player.name = "recorder"
 	mug.mesh = load(KIT % "mug")
 	boat.add_child(mug)
-	_free_lever()
-	_kit("lamp_desk", FLAP + Vector3(-0.1, 0.012, -0.13), Vector3(0, 150, 0), 0.8)
-	_chart_lamp.position = FLAP + Vector3(-0.03, 0.3, -0.02)
-	_chart_lamp.rotation_degrees = Vector3(-82, 0, 0)
+	_free_parts()
+	var chart := StandardMaterial3D.new()
+	chart.albedo_texture = load(CHART)
+	chart.roughness = 0.85
+	chart.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	var sheet := QuadMesh.new()
+	sheet.size = Vector2(0.3, 0.353)
+	var paper := MeshInstance3D.new()
+	paper.mesh = sheet
+	paper.material_override = chart
+	paper.position = FLAP + Vector3(0, FLAP_SIZE.y * 0.5 + 0.0015, 0.0)
+	paper.rotation_degrees = Vector3(-90, 3, 0)
+	boat.add_child(paper)
+	var lamp := _kit("lamp_desk", FLAP + Vector3(-0.115, 0.012, -0.14), Vector3(0, -152, 0), 0.72)
+	lamp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_chart_lamp.position = FLAP + Vector3(-0.03, 0.26, 0.02)
+	_chart_lamp.rotation_degrees = Vector3(-90, 0, 0)
+	# The lamps in here would shine as spots in the panes and seem to hang out there in the dark.
+	(boat.find_child("glass", true, false) as VisualInstance3D).layers = GLASS
+	for light: Light3D in _lamps.map(func(l: Array) -> Light3D: return l[0]) + [_chart_lamp]:
+		light.light_cull_mask &= ~GLASS
 
-## The throttle is part of the console's mesh. Take it out of that, so that it can be pulled.
-func _free_lever() -> void:
+## The throttle and the radar are part of the console's mesh. Take them out of it: the one is pulled, the other
+## makes room for the recorder.
+func _free_parts() -> void:
 	var console := boat.find_child("wheelhouse_interior", true, false) as MeshInstance3D
-	var rest := ArrayMesh.new()
-	var arm := ArrayMesh.new()
+	var made: Array[ArrayMesh] = [ArrayMesh.new(), ArrayMesh.new(), ArrayMesh.new()]
 	for i in console.mesh.get_surface_count():
 		var arrays := console.mesh.surface_get_arrays(i)
 		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		var inside := PackedByteArray()
-		inside.resize(points.size())
+		var whose := PackedByteArray()
+		whose.resize(points.size())
 		for v in points.size():
-			inside[v] = int(LEVER_BOX.has_point(points[v]))
-		var keep := PackedInt32Array()
-		var take := PackedInt32Array()
+			var p := points[v]
+			if LEVER_BOX.has_point(p):
+				whose[v] = 1
+			elif RADAR_BOX.has_point(p) and not (p.y < 2.52 and p.z < -2.95 and p.z > -3.0):
+				whose[v] = 2
+		var sorted: Array[PackedInt32Array] = [PackedInt32Array(), PackedInt32Array(), PackedInt32Array()]
 		var corners: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 		for c in range(0, corners.size(), 3):
-			if inside[corners[c]] or inside[corners[c + 1]] or inside[corners[c + 2]]:
-				take.append_array([corners[c], corners[c + 1], corners[c + 2]])
-			else:
-				keep.append_array([corners[c], corners[c + 1], corners[c + 2]])
-		for part: Array in [[rest, keep], [arm, take]]:
-			if part[1]:
-				arrays[Mesh.ARRAY_INDEX] = part[1]
-				(part[0] as ArrayMesh).add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-				(part[0] as ArrayMesh).surface_set_material((part[0] as ArrayMesh).get_surface_count() - 1, console.get_active_material(i))
-	console.mesh = rest
-	_lever.mesh = arm
+			var a := whose[corners[c]]
+			var b := whose[corners[c + 1]]
+			var d := whose[corners[c + 2]]
+			var to := 1 if a == 1 or b == 1 or d == 1 else (2 if a == 2 and b == 2 and d == 2 else 0)
+			for k in 3:
+				sorted[to].append(corners[c + k])
+		for part in 3:
+			if sorted[part]:
+				arrays[Mesh.ARRAY_INDEX] = sorted[part]
+				made[part].add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+				made[part].surface_set_material(made[part].get_surface_count() - 1, console.get_active_material(i))
+	console.mesh = made[0]
+	_lever.mesh = made[1]
 	boat.add_child(_lever)
+	var radar := MeshInstance3D.new()
+	radar.mesh = made[2]
+	radar.position.x = RADAR_ASIDE
+	boat.add_child(radar)
 
 # ---- the way ------------------------------------------------------------
 
@@ -257,7 +297,8 @@ func _plan_grips() -> void:
 			if job:
 				# It comes back to whatever gap is then in front of it.
 				var then := rad_to_deg(wheel_at(job.to))
-				place[side] = _nearest(side, then)
+				place[side] = _free(side, then, place[other])
+				job.back = place[side]
 				busy[side] = t
 				continue
 			if t < busy[side] or t < busy[other] or _job(other, t) or _job(other, t + REGRIP):
@@ -266,7 +307,7 @@ func _plan_grips() -> void:
 			if absf(off) > GIVES:
 				# Take the gap that leaves most room for the way it is turning.
 				var ahead := rad_to_deg(wheel_at(t + 1.0))
-				var next := _nearest(side, ahead)
+				var next := _free(side, ahead, place[other])
 				if not is_equal_approx(next, place[side]):
 					_grips[side].append([t, REGRIP, place[side], next])
 					place[side] = next
@@ -274,8 +315,18 @@ func _plan_grips() -> void:
 	for side in 2:
 		_grips[side].sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 
-func _nearest(side: int, turn: float) -> float:
-	return LIKES[side] + roundf(turn / SPOKES) * SPOKES
+## The gap nearest to where this hand likes to be, that is not on top of the other hand nor behind its back.
+func _free(side: int, turn: float, other: float) -> float:
+	var best := INF
+	var out: float = LIKES[side]
+	for k in range(-6, 7):
+		var place: float = LIKES[side] + k * SPOKES
+		var apart := (place - other) * (-1.0 if side else 1.0)
+		var off := absf(place - turn - LIKES[side])
+		if apart > 55.0 and apart < 170.0 and off < best:
+			best = off
+			out = place
+	return out
 
 func _job(side: int, t: float) -> Dictionary:
 	for job: Dictionary in _jobs[side]:
@@ -296,7 +347,7 @@ func _hold(side: int, t: float) -> Array:
 		last = g[0]
 	for job: Dictionary in _jobs[side]:
 		if t > job.to and job.to > last:
-			place = _nearest(side, rad_to_deg(wheel_at(job.to)))
+			place = job.back
 	return [place, place, 0.0]
 
 ## The wrist of a hand closed on the rim, at a place on the wheel given in degrees.
@@ -335,7 +386,7 @@ func _set_hands(t: float) -> void:
 			continue
 		var stops: Array = [[job.from, _wrist(side, job.from, wheel_angle), 1.0, 0.0]]
 		stops.append_array(job.stops)
-		stops.append([job.to, _on_rim(side, _nearest(side, rad_to_deg(wheel_at(job.to))), wheel_angle), 1.0, 0.0])
+		stops.append([job.to, _on_rim(side, job.back, wheel_angle), 1.0, 0.0])
 		for i in stops.size() - 1:
 			if t >= stops[i][0] and t <= stops[i + 1][0]:
 				var span: float = maxf(stops[i + 1][0] - stops[i][0], 0.01)
@@ -366,19 +417,19 @@ static func track(keys: Array, t: float) -> Variant:
 
 ## Where Marlow looks: yaw to port and pitch up, in degrees, from the seat.
 const GAZE := [
-	[0.0, 0.0, Vector2(3, -9)], [2.5, 1.3, Vector2(47, -13)], [5.0, 0.5, Vector2(43, -20)], [6.1, 1.4, Vector2(52, -9)], [10.6, 1.1, Vector2(8, -7)],
-	[13.9, 1.0, Vector2(44, -29)], [15.6, 1.3, Vector2(50, -10)], [17.2, 1.2, Vector2(6, -9)],
-	[18.7, 0.9, Vector2(45, -30)], [23.2, 1.5, Vector2(24, -5)], [25.6, 1.4, Vector2(4, -9)], [29.4, 1.3, Vector2(51, -9)], [33.4, 1.6, Vector2(11, -6)],
-	[35.9, 1.2, Vector2(9, 0.5)], [39.2, 1.6, Vector2(10, -5)], [40.9, 1.2, Vector2(6, -8)], [45.7, 0.8, Vector2(-14, -15)], [47.7, 1.0, Vector2(3, -9)],
+	[0.0, 0.0, Vector2(3, -9)], [2.5, 1.3, Vector2(47, -13)], [4.4, 0.8, Vector2(31, -27)], [6.1, 1.4, Vector2(52, -9)], [10.6, 1.1, Vector2(8, -7)],
+	[13.9, 1.0, Vector2(44, -33)], [15.6, 1.3, Vector2(50, -10)], [17.2, 1.2, Vector2(6, -9)],
+	[18.7, 0.9, Vector2(45, -36)], [23.2, 1.5, Vector2(24, -5)], [25.6, 1.4, Vector2(4, -9)], [29.4, 1.3, Vector2(51, -9)], [33.4, 1.6, Vector2(11, -6)],
+	[35.9, 1.2, Vector2(9, -2.5)], [39.2, 1.6, Vector2(10, -5)], [40.9, 1.2, Vector2(6, -8)], [45.7, 0.8, Vector2(-14, -15)], [47.7, 1.0, Vector2(3, -9)],
 	[48.9, 0.7, Vector2(38, -9)], [50.3, 0.6, Vector2(4, -7)], [51.6, 1.2, Vector2(14, -8)], [53.6, 1.4, Vector2(6, -9)], [56.4, 0.35, Vector2(12, -4)],
 ]
 ## Leaning: from the seat, in metres.
 const LEAN := [
 	[0.0, 0.0, Vector3.ZERO], [4.2, 0.9, Vector3(-0.13, -0.04, -0.12)], [5.8, 1.1, Vector3.ZERO], [18.6, 0.9, Vector3(-0.16, -0.03, -0.05)], [23.0, 1.0, Vector3.ZERO],
-	[35.2, 1.0, Vector3(0, 0.0, -0.08)], [41.0, 1.6, Vector3.ZERO], [45.8, 0.8, Vector3(0.1, -0.02, -0.12)], [48.0, 0.9, Vector3.ZERO],
+	[35.2, 1.0, Vector3(0, 0.0, -0.08)], [41.0, 1.6, Vector3.ZERO], [45.8, 0.9, Vector3(0.13, -0.04, -0.22)], [48.0, 0.9, Vector3.ZERO],
 ]
 const TULLY_TURN := [[0.0, 0.0, 6.0], [3.0, 0.7, -14.0], [6.4, 0.9, -38.0], [10.0, 0.9, 4.0], [14.6, 0.8, -26.0], [17.0, 1.0, 0.0], [20.6, 0.9, -34.0], [26.6, 1.0, -6.0],
-	[30.9, 0.8, -40.0], [33.6, 0.9, 6.0], [42.3, 0.7, -24.0], [44.4, 0.9, 6.0], [48.0, 0.6, -36.0], [50.0, 0.7, 10.0]]
+	[30.9, 0.8, -40.0], [33.6, 0.9, -5.0], [42.3, 0.7, -24.0], [44.4, 0.9, 6.0], [48.0, 0.6, -36.0], [50.0, 0.7, 10.0]]
 ## What Tully looks at: a point in the boat.
 const OUT := Vector3(-1.2, 3.0, -9.0)
 const US := Vector3(0.5, 3.05, -1.95)
@@ -386,7 +437,7 @@ const ON_CHART := Vector3(-0.09, 2.38, -2.4)
 const TULLY_LOOK := [[0.0, 0.0, OUT], [3.0, 0.6, US], [5.5, 0.5, Vector3(-0.82, 2.7, -2.9)], [8.6, 0.7, US], [10.0, 0.7, OUT], [13.9, 0.5, ON_CHART], [14.9, 0.6, US],
 	[17.0, 0.8, OUT], [19.6, 0.7, ON_CHART], [24.2, 0.7, US], [26.6, 0.8, OUT], [28.8, 0.7, ON_CHART], [31.2, 0.6, US], [33.4, 0.8, OUT],
 	[42.1, 0.5, US], [44.4, 0.8, OUT], [48.2, 0.5, US], [50.0, 0.6, OUT]]
-const TULLY_STEP := [[0.0, 0.0, Vector3.ZERO], [33.2, 1.0, Vector3(0.12, 0.0, -0.14)], [44.0, 1.2, Vector3.ZERO]]
+const TULLY_STEP := [[0.0, 0.0, Vector3.ZERO], [33.2, 1.6, Vector3(0.32, 0.2, -0.16)], [44.0, 1.2, Vector3.ZERO]]
 const POINT := Vector2(35.2, 41.0)
 const POINT_OUT := 0.42
 
@@ -407,7 +458,8 @@ func _set_eye(t: float) -> void:
 func _set_tully(t: float) -> void:
 	tully.position = TULLY_AT + (track(TULLY_STEP, t) as Vector3)
 	var tilt := boat.rotation
-	tully.rotation = Vector3(-tilt.x * 0.55, deg_to_rad(track(TULLY_TURN, t)), -tilt.z * 0.55)
+	var lean := smoothstep(34.8, 35.6, t) - smoothstep(41.0, 42.0, t)
+	tully.rotation = Vector3(-tilt.x * 0.55 + lean * 0.17, deg_to_rad(track(TULLY_TURN, t)), -tilt.z * 0.55)
 	var head := tully.transform.affine_inverse() * (track(TULLY_LOOK, t) as Vector3) - Vector3(0, 1.0, 0)
 	var way := head.normalized()
 	_head.look = Vector2(clampf(atan2(-way.x, -way.z), -1.2, 1.2), clampf(asin(way.y), -0.6, 0.6))
@@ -432,7 +484,7 @@ func at(t: float) -> void:
 	_set_eye(t)
 	_set_tully(t)
 	var lit := 1.0 if t > 19.75 else 0.0
-	_chart_lamp.light_energy = 1.5 * lit
+	_chart_lamp.light_energy = 0.5 * lit
 	# The mug goes to leeward and stops at the lip.
 	var slid := smoothstep(13.6, 14.5, t) - 0.35 * smoothstep(16.0, 17.6, t) + 0.35 * smoothstep(20.0, 20.9, t)
 	mug.position = FLAP + Vector3(lerpf(0.09, -0.115, slid), 0.012, 0.12)
