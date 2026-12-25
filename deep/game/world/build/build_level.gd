@@ -15,6 +15,8 @@ var kit: Dictionary
 var folder: String
 var source := NavigationMeshSourceGeometryData3D.new()
 var shapes := {}
+const Outline := preload("res://world/build/outline.gd")
+var faulty := false                # something that cannot be drawn: that file is not written, and the build fails
 
 func _init() -> void:
 	_run.call_deferred()
@@ -36,7 +38,7 @@ func _run() -> void:
 	_navigation()
 	await _level()
 	print("level %s built in %d ms" % [id, Time.get_ticks_msec() - started])
-	quit()
+	quit(1 if faulty else 0)
 
 func _xf(a: Array) -> Transform3D:
 	return Transform3D(Vector3(a[0], a[4], a[8]), Vector3(a[1], a[5], a[9]), Vector3(a[2], a[6], a[10]), Vector3(a[3], a[7], a[11]))
@@ -54,6 +56,13 @@ func _own(node: Node, top: Node) -> void:
 
 func _save(top: Node, path: String) -> void:
 	_own(top, top)
+	var bad := Outline.faults(top)
+	if bad:
+		for one in bad:
+			printerr("FAULT %s: %s" % [path, one])
+		faulty = true
+		top.free()
+		return
 	var packed := PackedScene.new()
 	packed.pack(top)
 	var err := ResourceSaver.save(packed, path, ResourceSaver.FLAG_COMPRESS)
@@ -143,6 +152,14 @@ func _multi(list: Array, mesh_name: String, far: float, label: String) -> MultiM
 	node.name = label
 	node.multimesh = mm
 	node.position = middle
+	# A level may put its own material on the stones of the kit: L.settings["kit"] = {"scan_boulder_e": "<material>"}
+	var skin := mm.mesh.surface_get_material(0)
+	var own: String = data.settings.get("kit", {}).get(skin.resource_path.get_file().get_basename(), "") if skin else ""
+	if own and mm.mesh.get_surface_count() == 1:
+		node.material_override = load("res://world/materials/%s.tres" % own)
+	# Too small for anyone to miss their shadows, and there are hundreds: up to 0.5 ms at 4K
+	if mesh_name in ["pebbles", "rock_b"]:
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if far > 0.0:
 		node.visibility_range_end = far
 		node.visibility_range_end_margin = 4.0
@@ -250,7 +267,9 @@ func _navigation() -> void:
 	# Everyone walks round these: a path over the top gets a person caught between bench and table
 	for batch: Dictionary in data.kit:
 		if batch.mesh in WALK_ROUND:
-			var size: AABB = (load("res://world/kit/%s.res" % batch.mesh) as Mesh).get_aabb()
+			# From the table of pieces: the mesh also has the shade round its feet (contact.gd)
+			var piece: Dictionary = kit[batch.mesh]
+			var size := AABB(_v(piece.lo), _v(piece.hi) - _v(piece.lo))
 			for a: Array in batch.xf:
 				var foot := PackedVector3Array()
 				for c: Vector2 in [Vector2.ZERO, Vector2(1, 0), Vector2.ONE, Vector2(0, 1)]:

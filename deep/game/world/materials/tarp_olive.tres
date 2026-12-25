@@ -1,0 +1,35 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_aka24"]
+[ext_resource type="Texture2D" path="res://world/textures/fabric/albedo.webp" id="2_44j6c"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_wwd5p"]
+[ext_resource type="Texture2D" path="res://world/textures/fabric/nrh.webp" id="4_tiygh"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_wear/wear.webp" id="5_67fq2"]
+
+[resource]
+resource_name = "tarp_olive"
+render_priority = 0
+shader = ExtResource("1_aka24")
+shader_parameter/wear_map = ExtResource("5_67fq2")
+shader_parameter/albedo_map = ExtResource("2_44j6c")
+shader_parameter/nrh_map = ExtResource("4_tiygh")
+shader_parameter/noise = ExtResource("3_wwd5p")
+shader_parameter/tint = Color(0.29803923, 0.2901961, 0.1882353, 1)
+shader_parameter/albedo_mix = null
+shader_parameter/scale = 1.0
+shader_parameter/relief = 0.6
+shader_parameter/metallic = null
+shader_parameter/roughness = 0.75
+shader_parameter/rough_map = null
+shader_parameter/wear = 0.0
+shader_parameter/under = null
+shader_parameter/under_metal = null
+shader_parameter/chips = 0.0
+shader_parameter/grime = null
+shader_parameter/grime_color = null
+shader_parameter/streaks = 0.0
+shader_parameter/wetness = 0.1
+shader_parameter/tile = null
+shader_parameter/grout = null
+shader_parameter/local_space = null
+shader_parameter/no_colors = null

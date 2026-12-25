@@ -1,0 +1,35 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_7s0db"]
+[ext_resource type="Texture2D" path="res://world/textures/fabric/albedo.webp" id="2_ibvuu"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_4n54p"]
+[ext_resource type="Texture2D" path="res://world/textures/fabric/nrh.webp" id="4_3gdn6"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_wear/wear.webp" id="5_sv1rn"]
+
+[resource]
+resource_name = "curtain_ward"
+render_priority = 0
+shader = ExtResource("1_7s0db")
+shader_parameter/wear_map = ExtResource("5_sv1rn")
+shader_parameter/albedo_map = ExtResource("2_ibvuu")
+shader_parameter/nrh_map = ExtResource("4_3gdn6")
+shader_parameter/noise = ExtResource("3_4n54p")
+shader_parameter/tint = Color(0.56078434, 0.60784316, 0.54901963, 1)
+shader_parameter/albedo_mix = null
+shader_parameter/scale = 2.0
+shader_parameter/relief = 0.6
+shader_parameter/metallic = null
+shader_parameter/roughness = 0.92
+shader_parameter/rough_map = null
+shader_parameter/wear = 0.0
+shader_parameter/under = null
+shader_parameter/under_metal = null
+shader_parameter/chips = 0.0
+shader_parameter/grime = 0.8
+shader_parameter/grime_color = Color(0.2901961, 0.25882354, 0.19607843, 1)
+shader_parameter/streaks = 0.5
+shader_parameter/wetness = null
+shader_parameter/tile = null
+shader_parameter/grout = null
+shader_parameter/local_space = null
+shader_parameter/no_colors = null

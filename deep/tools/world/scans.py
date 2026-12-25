@@ -30,7 +30,7 @@ SURFACES = {
     "timber": ("wood_table_worn", 1024, "80705c", 0.6, 1.0),
 }
 WEAR = ("rusty_metal_04", "dirty_concrete", "concrete_floor_worn_001")
-MODELS = "namaqualand_boulder_04 namaqualand_boulder_06 boulder_01 modular_wooden_pier metal_office_desk SchoolChair_01 rubber_boots".split()
+MODELS = "namaqualand_boulder_03 namaqualand_boulder_04 namaqualand_boulder_06 boulder_01 modular_wooden_pier metal_office_desk SchoolChair_01 rubber_boots worn_metal_rack cardboard_box_01 vintage_suitcase".split()
 CLIFFS = "coastal_cliff_02 namaqualand_cliff_01 namaqualand_cliff_02".split()  # seen large: pictures at 2k
 
 
