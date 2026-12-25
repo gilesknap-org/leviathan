@@ -3,6 +3,7 @@ jetty, the drilling rig. Positions are explained in deep/docs/levels/topside.md.
 import math
 from pathlib import Path
 
+import cladding
 import land
 import names
 import numpy as np
@@ -301,4 +302,4 @@ def carve(L):
 
 
 def build(L):
-    carve(L); station(L); lighthouse(L); marks(L); settlement(L); ring(L); rig(L); beach_steps(L); service_stair(L); ways(L)
+    carve(L); station(L); lighthouse(L); marks(L); settlement(L); ring(L); rig(L); cladding.build(L, 26.0); beach_steps(L); service_stair(L); ways(L)
