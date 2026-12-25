@@ -93,7 +93,7 @@ Hand-placed groups are in `groves.py`. In the laboratory they follow her day: bo
 | Threads | 2 spitters | crossfire over the void; each hole is cover from the other |
 | Nave and loft | 1 stalker each | wind for cover every 36 s, ribs for hiding, flares to draw them off |
 | Terrace | 1 warden, then 2 waves | arrive quietly; 14 s after settling the waves come, and the warden hates them more than you |
-| Rib stair | 1 warden | go by the windows, wait, or lead something to it |
+| Rib stair | 1 warden, old: 65 % health | it spends half its round at the lower window: go by behind it, go by the windows, or fight it at the stair's foot, round the stone. Legs from the front, anything while it is dazed |
 | Black lake | 74 s stand | five small waves come for you; far more only run past. It ends by itself |
 
 From the head of the rib stair to the lake there is no fight: the gallery, the cards and Vance are quiet, and so is the camp.

@@ -24,3 +24,9 @@ ANSELM = dict(gender=1, age=.57, muscle=.92, weight=.80, height=0.68689, race=di
     'eyebrows/eyebrows-angle-up': .55, 'eyes/*-eye-scale-incr': .2, 'neck/neck-scale-horiz-incr': .4, 'armslegs/*-hand-scale-incr': .35, 'armslegs/*-hand-fingers-diameter-incr': .4, 'cheek/*-cheek-volume-incr': .3, 'stomach/stomach-tone-decr': .4})
 VANCE = dict(gender=0, age=.62, muscle=.42, weight=.32, height=0.53809, race=dict(caucasian=1), morphs={'neck/neck-scale-vert-incr': .2, 'armslegs/*-hand-fingers-length-incr': .3})
 CAST = dict(vance=VANCE, olwen=OLWEN, kit=KIT, lamb=LAMB, dobbs=DOBBS, anselm=ANSELM)
+# the two divers: long in the limb, neither man nor woman; their heads are never seen
+_LONG = {'neck/neck-scale-vert-incr': .3, 'armslegs/*-hand-scale-incr': .2}
+MARLOW = dict(gender=.5, age=.5, muscle=.52, weight=.40, height=0.69312, race=dict(caucasian=.34, african=.33, asian=.33), morphs=_LONG)
+MOSS = dict(gender=.5, age=.42, muscle=.50, weight=.44, height=0.56287, race=dict(caucasian=.34, african=.33, asian=.33), morphs=_LONG)
+CAST.update(marlow=MARLOW, moss=MOSS)
+TALL.update(marlow=1.98, moss=1.80)

@@ -23,7 +23,7 @@ func _direct() -> void:
 	act(BEAT, _shine)
 	# From beside her: somebody very small, on a ledge.
 	var tiny := after(&"heart_01", 0.2)
-	light(tiny, on(&"heart_02", -0.6), Vector3(-1.5, 26.4, 39.4), Color("ffc890"), 22.0, 10.0).light_volumetric_fog_energy = 0.25
+	light(tiny, on(&"heart_02", -0.6), Vector3(-0.8, 25.7, 40.4), Color("ffc890"), 30.0, 5.0).light_volumetric_fog_energy = 0.0
 	act(tiny, func() -> void: tully.position.x = 0.2)
 	shot(tiny, Vector3(-17.4, 24.4, -0.5), Vector3(-2.2, 25.4, 42.0), {to = Vector3(-17.5, 24.2, -3.5), look_to = Vector3(-1.2, 25.2, 42.0), fov = 19.0, fov_to = 22.0})
 	# Down the drill, the way it went.

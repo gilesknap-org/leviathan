@@ -106,7 +106,7 @@ void fragment() {
 		col = mix(col, mix(col * 0.55, w, hang), drowned * bare);
 		// A salt-white crust of barnacles marks the old line itself
 		float crust = exp(-pow((line + 0.05) / 0.30, 2.0)) * smoothstep(0.42, 0.62, fine.w * 0.6 + mid.x * 0.5) * bare;
-		col = mix(col, vec3(0.70, 0.67, 0.58), crust * 0.8);
+		col = mix(col, vec3(0.66, 0.62, 0.53), crust * 0.62);
 		rough = mix(rough, mix(0.42, 0.28, hang), drowned * bare);
 	}
 	float damp = smoothstep(sea_level + 1.35, sea_level + 0.35, wpos.y + (mid.x - 0.5) * 0.7);

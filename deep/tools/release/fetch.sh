@@ -2,6 +2,7 @@
 # Brings a finished release here from the machine that made it, and makes "Leviathan" in the applications menu play it:
 #
 #   deep/tools/release/fetch.sh nuc1 [version]      without a version, that machine's latest
+#   KEEP=1 deep/tools/release/fetch.sh nuc1 [version]      only bring it: the menu goes on playing what it plays now
 #
 # It goes to deep/build/<version>/ of the main checkout, whichever worktree this is run from: the Linux game as a
 # folder, the Windows one as a zip. The menu entry points at deep/build/latest, so it never has to be made again.
@@ -16,6 +17,10 @@ mkdir -p "$build/$version"
 rsync -a "$from:$there/$version/StationNine-linux" "$from:$there/$version/StationNine-$version-windows.zip" "$build/$version/"
 [ "$(cat "$build/$version/StationNine-linux/version.txt")" = "$version" ] || { echo "that is not $version" >&2; exit 1; }
 unzip -tq "$build/$version/StationNine-$version-windows.zip"
+if [ -n "${KEEP:-}" ]; then
+	echo "$version is here. The menu still plays $(readlink "$build/latest")."
+	exit
+fi
 ln -sfn "$version" "$build/latest"
 
 game="$build/latest/StationNine-linux"

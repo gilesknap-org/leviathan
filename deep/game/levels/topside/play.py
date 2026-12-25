@@ -21,7 +21,8 @@ def build(L):
 def puzzles(L):
     from buildings import DOOR
     L.puzzle("lens", *DOOR, 0, lamp=False); L.light("caged", 61.55, 44.0, -90.95, color="ffc04a", energy=2.6, reach=7)
-    x, z = land.RING; L.puzzle("ring", x, L.land.at(x, z + 8), z + 8, 0, lamp=False); L.light("caged", x + 2.2, L.land.at(x + 2.2, z + 9) + 1.5, z + 9.0, color="ffc04a", energy=2.2, reach=6)
+    # The stones are read with the rising sun behind you: in from the east
+    x, z = land.RING; L.puzzle("ring", x + 8, L.land.at(x + 8, z), z, 90, lamp=False); L.light("caged", x + 9, L.land.at(x + 9, z - 2.2) + 1.5, z - 2.2, color="ffc04a", energy=2.2, reach=6)
     L.node("TopsideLens", (60, 43.5, -96), name="Lens")
 
 
@@ -45,10 +46,10 @@ def fights(L):
     L.encounter("YardFight", (34, 14, -24), (62, 26, 6), waves=["skitter*2"], next_when_left=1, min_distance=9.0, residents=[("host", 47, g(47, -14), -14, 30), ("host", 41, g(41, -3), -3, -60)],
         spawns=[at(36.5, -22, 30), at(60, -21, -40), at(35, 4, 90), at(53, 4.5, 0)], flag_on_complete="topside_yard", wake_residents=False)
     # 2. The saddle: they are after somebody small
-    x, z = land.SADDLE; L.encounter("BiscuitFight", (x - 10, 40, z - 12), (x + 9, 52, z + 10), waves=["skitter*3", "skitter*2, host"], next_when_left=1, min_distance=6.0,
+    x, z = land.SADDLE; L.encounter("BiscuitFight", (x - 10, 40, z - 12), (x + 9, 52, z + 10), waves=["skitter*2", "skitter*2, host"], next_when_left=1, wave_delay=4.0, min_distance=6.0,
         spawns=[at(x - 7.5, z - 5, -90), at(x + 6, z - 7, 40), at(x - 6, z + 9.5, -150), at(x + 7.5, z + 1.5, 90)], flag_on_complete="topside_saddle")
     # 3. The drill, the hard one
-    x, z = land.RIG; L.encounter("RigFight", (x - 11, 26, z - 11), (x + 10, 44, z + 11), waves=["skitter*3, host", "host*2, spitter", "skitter*3, host, spitter"], next_when_left=2, wave_delay=3.0, min_distance=8.0,
+    x, z = land.RIG; L.encounter("RigFight", (x - 11, 26, z - 11), (x + 10, 44, z + 11), waves=["skitter*2, host", "host, spitter", "skitter*3, host, spitter"], next_when_left=1, wave_delay=4.0, min_distance=8.0,
         residents=[("host", x - 3.5, g(x - 3.5, z + 3), z + 3, 40)], spawns=[at(x - 10, z + 7, -60), at(x + 9, z + 9.5, 60), at(x + 10, z - 8, 120), at(x - 10, z - 8, -130), at(x + 1, z + 12.5, 10)], flag_on_complete="topside_rig", nightmare_waves=["host*2, spitter*2"])
 
 
@@ -56,6 +57,8 @@ def finds(L):
     g = L.land.at; P = lambda kind, x, z, n=None, up=0.0, **k: L.pickup(kind, x, g(x, z) + up, z, n, **k)
     P("rivets", 102.6, 26.2, 12, 0.02); P("shells", 97.2, -24.4, 4, 0.02); P("injector", 95.2, -26.8, None, 0.5, reach=False); P("rivets", 58, 8, 18); P("shells", 38.2, -21.5, 4); P("flare", 66.5, 30, 2); P("rivets", 62.6, -81.5, 12)
     P("injector", -40.0, -84.5, None); P("rivets", -46.2, -38, 14); P("shells", -34.5, -6, 4); P("rivets", 44.5, 96.5, 12); P("injector", -40.5, 79.0, None); P("rivets", -44.0, 74.5, 20); P("shells", -60.5, 77.0, 6); P("rivets", -37.5, 31.0, 14); P("rivets", -18.5, 19.5, 18)
+    # In the middle of both ways to the saddle: people come to that fight hurt
+    P("injector", -41.4, 25.2, None); P("injector", -38.2, 19.6, None); P("injector", -31.6, -6.0, None)
     P("amber", 84.5, 73, 15); P("amber", 28, 103, 10); P("amber", -58, -90.5, 15); P("amber", -55, 71.5, 40, name="RigAmber")
     # Secrets
     S = lambda n, x, z, title, s=(3, 3, 3): L.secret(n, (x - s[0] / 2, g(x, z) - 0.6, z - s[2] / 2), (x + s[0] / 2, g(x, z) + s[1], z + s[2] / 2), title)
@@ -78,8 +81,8 @@ def words(L):
 def actors(L):
     from buildings import MARKS
     g = L.land.at; X, Z = land.CAMP; M = lambda who, dx, dz, yaw, **k: L.node("SurvivorMark", (X + dx, g(X + dx, Z + dz), Z + dz), yaw, name=who.capitalize(), who=who, **k)
-    M("olwen", -1.3, -1.3, -150, coat="7a3b34", hair="8a8078"); M("kit", 3.6, 11.0, -120, coat="c98a2b", hair="2a1d18"); M("lamb", 8.0, -8.6, -95, coat="4a5560", hair="b8b0a4")
-    M("dobbs", -6.3, -7.6, 105, pose="lean", coat="3d5a4a", hair="54463a"); M("anselm", 0.5, 1.9, 175, pose="sit", coat="5a4a6a", hair="d8d2c6")
+    # Olwen has her back to you and a ladle in the pot
+    M("olwen", -1.12, -1.53, -38, pastime="work", turn=125.0); M("kit", 3.6, 11.0, -120); M("lamb", 8.0, -8.6, -95); M("dobbs", -6.3, -7.6, 105); M("anselm", -1.6, 3.0, -120)
     L.pickup("key", X + 1.3, g(X + 1.3, Z + 3.4) + 0.03, Z + 3.4, name="Rope", item="rope", title="Rope", flag_on_take="topside_rope")
     L.node("TopsideNellie", (112, -2.45, 27), -8, name="Nellie"); L.node("Marker3D", (103.5, 3.12, 17.6), name="WinchPost"); L.piece("barrel", 101.8, 3.1, 17.8, 0)
     x, z = land.KITE; L.node("TopsideKite", (x, g(x, z), z), name="Kite")

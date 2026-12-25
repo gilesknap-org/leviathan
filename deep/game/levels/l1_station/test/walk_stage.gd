@@ -168,6 +168,10 @@ func play(args: PackedStringArray) -> void:
 
 ## For working on a late part: grants what the earlier steps would have.
 func _jump_in(at: int) -> void:
+	# The level listens to its flags only once the landing scene is over
+	Story.stop()
+	for i in 60:
+		await get_tree().physics_frame
 	if at > 20:
 		for id: String in ["WashroomBite", "CommonFight", "ShopFight", "HubAmbush", "TunnelFight"]:
 			(_find(id) as EncounterZone).done = true
@@ -177,6 +181,8 @@ func _jump_in(at: int) -> void:
 			var node := _find(s[3])
 			if node is Interactable:
 				(node as Interactable).use(_player)
+			elif node is Pickup:
+				(node as Pickup).take(_player)
 			if s[1] == "use":
 				Game.set_flag(StringName(str(node.get("flag"))))
 			if s[3] == "MainSwitch":

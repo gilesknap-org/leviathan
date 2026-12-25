@@ -1,0 +1,96 @@
+{
+	"height": 1.62,
+	"radius": 0.28,
+	"head_bone": "head",
+	"head_objects": [
+		"lamb_head",
+		"lamb_hair"
+	],
+	"jaw_shape": "mouth_open",
+	"eye_bones": [
+		"eye_r",
+		"eye_l"
+	],
+	"eye_height": 1.505,
+	"hand_bones": [
+		"prop_r",
+		"prop_l"
+	],
+	"mouth": [
+		0.0,
+		1.432,
+		-0.157
+	],
+	"skin_material": "lamb_2",
+	"hair_material": "lamb_4",
+	"notes": "Set the blend shape mouth_open (0-1) from the voice in the mixer_applied signal of the AnimationPlayer, every frame; clips never open the mouth. prop_r and prop_l lie in the grip, x from palm to back, y toward the thumb.",
+	"habit_clip": "habit",
+	"hidden": [
+		"lamb_stamp"
+	],
+	"idle": {
+		"length": 8.0,
+		"loop": true
+	},
+	"talk_a": {
+		"length": 5.0,
+		"loop": true
+	},
+	"talk_b": {
+		"length": 5.0,
+		"loop": true
+	},
+	"listen": {
+		"length": 6.0,
+		"loop": true
+	},
+	"wave": {
+		"length": 2.4,
+		"loop": false
+	},
+	"startled": {
+		"length": 2.7,
+		"loop": false
+	},
+	"work": {
+		"at": "desk",
+		"table_height": 0.92,
+		"table_edge": 0.26,
+		"pad": [
+			0.235,
+			0.47
+		],
+		"form": [
+			0.06,
+			0.47
+		],
+		"stamps": [
+			1.22,
+			3.62
+		],
+		"show": [
+			"lamb_stamp"
+		],
+		"hide": [
+			"lamb_clipboard",
+			"lamb_pen"
+		],
+		"length": 4.8,
+		"loop": true
+	},
+	"habit": {
+		"length": 3.6,
+		"loop": false
+	},
+	"sit": {
+		"seat_height": 0.46,
+		"seated": true,
+		"length": 8.0,
+		"loop": true
+	},
+	"walk": {
+		"speed": 0.98,
+		"length": 1.0,
+		"loop": true
+	}
+}

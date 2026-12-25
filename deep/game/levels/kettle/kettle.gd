@@ -60,6 +60,7 @@ func _lay_charts() -> void:
 	var spot := find_child("ChartsSpot", true, false)
 	if spot and ResourceLoader.exists(path):
 		spot.add_child((load(path) as PackedScene).instantiate())
+		spot.add_child(PuzzleRoom.keep("charts", Vector3(4, 3, 4), Vector3(0, 1.4, 0), Vector3(0, 0.05, 0)))
 
 ## Underfoot it is all boards, whatever the pieces are made of.
 func _boards() -> void:

@@ -1,6 +1,9 @@
 class_name EngineBore extends Node3D
 # The drill string. The node sits where it enters her with +Y up the bore; the level's own mesh, or bore.glb, hangs from it.
 
+## Metres up the bore from where it enters her.
+const CLAMP := 2.35
+
 @export var spin := 0.7
 
 var turning := true
@@ -13,15 +16,31 @@ var _hum: Node
 func _ready() -> void:
 	_body = Node3D.new()
 	add_child(_body)
-	if ResourceLoader.exists("res://models/setpieces/bore.glb"):
-		_body.add_child((load("res://models/setpieces/bore.glb") as PackedScene).instantiate())
-		(Game.level.find_child("Bore", true, false) as Node3D).hide()
-	else:
-		(Game.level.find_child("Bore", true, false) as Node3D).reparent.call_deferred(_body, true)
 	_bar = Node3D.new()
 	add_child(_bar)
-	(Game.level.find_child("PullBar", true, false) as Node3D).reparent.call_deferred(_bar, true)
+	if ResourceLoader.exists("res://models/setpieces/bore.glb"):
+		_real()
+		for id: String in ["Bore", "PullBar"]:
+			(Game.level.find_child(id, true, false) as Node3D).hide()
+	else:
+		(Game.level.find_child("Bore", true, false) as Node3D).reparent.call_deferred(_body, true)
+		(Game.level.find_child("PullBar", true, false) as Node3D).reparent.call_deferred(_bar, true)
 	_hum = Sfx.loop(&"foreman_saw", self, -14.0)
+
+## The modelled drill lies along +Z with its tip at the origin and its clamp 7.25 m up; here +Y goes up the bore and the clamp is where
+## the player pulls. This level has an engine house of its own.
+func _real() -> void:
+	var it := (load("res://models/setpieces/bore.glb") as PackedScene).instantiate() as Node3D
+	_body.add_child(it)
+	it.rotation.x = -PI / 2.0
+	it.position.y = CLAMP - 7.25
+	for id: String in ["rig_head", "lamp_rig", "control_desk"]:
+		var part := it.find_child(id, true, false) as Node3D
+		if part:
+			part.hide()
+	var clamp_ := it.find_child("collar", true, false) as Node3D
+	if clamp_:
+		clamp_.reparent.call_deferred(_bar, true)
 
 func slide(metres: float) -> void:
 	_at(metres)
