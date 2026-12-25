@@ -35,6 +35,9 @@ var used := 0.0
 
 var _trip_wait := {}
 var _rings := {}
+## When this machine last had the line lying as the host does.
+var _same := 0
+var _lay := PackedVector3Array()
 
 func _enter_tree() -> void:
 	current = self
@@ -56,7 +59,7 @@ static func _loose() -> Dictionary:
 # ---- the shared truth --------------------------------------------------
 
 func state() -> Variant:
-	return [ends[0], ends[1], over, snappedf(length, 0.01), locked, snappedf(tripped, 0.1)]
+	return [ends[0], ends[1], over, snappedf(length, 0.01), locked, snappedf(tripped, 0.1), path.lay()]
 
 ## Never saved: after a load both players start with it on the drum.
 func save_state() -> Variant:
@@ -78,6 +81,17 @@ func take(value: Variant, _now: bool) -> void:
 	if value[5] > 0.0 and tripped <= 0.0:
 		_spark()
 	tripped = value[5]
+	_lay = value[6]
+
+## Each machine bends the line round the corners it saw pass. Where the two have come out differently, one player would be
+## held by a line that hangs slack for the other: after a moment the host's way round counts.
+func _agree() -> void:
+	var now := Time.get_ticks_msec()
+	if not strung() or absf(path.measure_with(_lay, where(ends[0]), where(ends[1])) - used) < 0.15:
+		_same = now
+	elif now - _same > 500:
+		_same = now
+		path.follow(_lay)
 
 func act(action: StringName, slot: int, arg: Variant) -> void:
 	var before := [ends[0], ends[1], over]
@@ -209,6 +223,8 @@ func carried_by(slot: int) -> float:
 
 func _physics_process(delta: float) -> void:
 	_measure()
+	if Coop.guest:
+		_agree()
 	if strung():
 		_advance(delta)
 	super(delta)
