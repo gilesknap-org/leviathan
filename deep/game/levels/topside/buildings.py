@@ -76,6 +76,7 @@ def hut(L, x, z, radius, door, height=2.3, seed=1, roof=False):
             m.tube("bone", [p, (p + q) / 2 + (0, 0.28, 0), q], [0.09, 0.075, 0.05], 7)
         prof = [(radius + 0.55, height - 0.16), (radius + 0.5, height + 0.06), (radius * 0.55, height + 0.95), (0.42, height + 1.38), (0.34, height + 1.30)]
         m.lathe("mat_fabric", prof, (x, y, z), None, 22, grime=0.8)
+        m.lathe("mat_fabric", [(max(r - 0.05, 0.30), h - 0.09) for r, h in prof[::-1]], (x, y, z), None, 22, grime=0.9)    # and from inside
         L.mesh(m, solid=True, name=f"HutRoof{seed}", far=200)
     # Lintel, on its own two stones
     c, s = -math.sin(a0) * radius, -math.cos(a0) * radius
@@ -104,6 +105,8 @@ def station(L):
     surveyed(L, "jetty", lambda p, c: ~((p == "planks") & (c[:, 0] < 80)))
     # The planks lie on two long timbers, and the last pile that is too short has a block on it
     L.bars("JettyTimbers", ("wood_wet", (89.8, 2.91, 14.0), (113.0, 2.91, 14.0), (0.2, 0.2)), ("wood_wet", (89.8, 2.91, 18.0), (110.4, 2.91, 18.0), (0.2, 0.2)), ("wood_wet", (112.8, 2.2, 14.0), (112.8, 2.85, 14.0), (0.3, 0.3)))
+    # The crane's wire is hooked to its own weight, which stands on the deck: so nothing swings in a storm
+    m = solids.Mesh(); m.tube("steel", [(93.6, 3.3, 17.4), (93.6, 5.3, 17.4)], 0.025, 6); m.box("paint_orange", (0.42, 0.40, 0.42), (93.6, 3.24, 17.4), 12, bevel=0.05); L.mesh(m, solid=True, name="CraneWeight", far=120)
     # Two lamp posts at the edge of the yard: the ground went, so they were given longer legs
     L.bars("LampLegs", *[("steel_galv", (x, 17.3, z), (x, land.floor(L, x, z, 16.0, 2.6) - 0.8, z), 0.1) for x, z in ((66.01, 7.0), (67.01, 11.5))])
     # Sills under the north lights of the workshop

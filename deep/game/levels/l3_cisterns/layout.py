@@ -225,7 +225,7 @@ def make():
     L = Cisterns("l3_cisterns", "The Cisterns", seed=33)
     L.settings["environment"] = "cistern"
     L.settings["rock"] = "rock"
-    L.settings["fx"] = dict(interval=9.0, strength=0.5, breath_period=36.0, tide_period=36.0, tide_height=2.5, dust=0.35, ceiling_dust=False)
+    L.settings["fx"] = dict(interval=9.0, strength=0.5, breath_period=36.0, tide_period=36.0, tide_height=2.5, dust=0.35, ceiling_dust=False, open_sky=0.0)
     rock(L)
     water(L)
     L.start(-12, 5.0, 58, 0)
@@ -247,7 +247,7 @@ def make():
     L.scatter("frond_glow", 0.035, up=(0.6, 1), mask=("wet", 0.5), scale=(0.35, 0.9), cluster=0.6, edge=0.8, align=0.3, far=60)
     L.scatter("amber_lump", 0.2, mask=("mineral", 0.75), align=0.9)
     for x, y, z in ((0, 30, 0), (0, 10, 5), (0, 44, 0), (0, 22, -26), (0, 36, 20), (38, 8, 4), (35, 14, -31), (-36, 9, 6), (-46, 13, -13), (21, 36, 28), (0, 34, 100), (-28, 26, 0), (2.5, 20, -46), (-14, 9, 60), (-6, 3, 37), (28, 32, 45), (18, 28, 62)):
-        L.light("fill", x, y, z, reach=24, energy=2.2, color="4a8ea8")
+        L.light("fill", x, y, z, reach=13, energy=1.6, color="4a8ea8")
     for f in (("low", -3, 7), ("choir and stair", 5, 13), ("middle", 14, 20), ("ribs", 20, 30), ("upper", 30, 36), ("lake", 19, 27)):
         L.floor_map(*f)
     for n, x, y, z in (("shore", 0, 2, 14), ("drain way out", -11.6, 27.4, 15.8), ("low door", 20.5, 2.4, 37), ("terrace", -10, 17.8, -26), ("boat camp", 2.5, 17.9, -46), ("nave", 38, 3.4, 4), ("loft", 34.5, 11, -31), ("fifth", 59, 6.2, -20.5),
