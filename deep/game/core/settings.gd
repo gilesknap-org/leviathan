@@ -59,6 +59,11 @@ func _ready() -> void:
 	apply_all()
 	Input.joy_connection_changed.connect(_on_pad)
 
+func _exit_tree() -> void:
+	# Without a screen it was never put in
+	if not auto_resolution.is_inside_tree():
+		auto_resolution.free()
+
 ## Said once; the player's own choice stands.
 func _first_start() -> void:
 	var screen := DisplayServer.screen_get_size()
