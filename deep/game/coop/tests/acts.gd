@@ -586,7 +586,7 @@ func alone() -> void:
 	await meet("go")
 	check(await until(func() -> bool: return Coop.tale.can_carry_on(), 10.0), "the guest has a copy of the last checkpoint")
 	FileAccess.open(side.folder.path_join("saved"), FileAccess.WRITE).store_string("x")
-	check(await until(func() -> bool: return level and level.hud and level.hud._open is CoopLostScreen, 40.0), "the guest is told that the host has gone")
+	check(await until(func() -> bool: return level and level.hud and level.hud._open is CoopLostScreen, 10.0), "the guest is told at once that the host has gone")
 	check(not Coop.active, "the guest's session has ended")
 	FileAccess.open(CoopTale.SAVE, FileAccess.WRITE).store_string("{}")
 	var lost: CoopLostScreen = level.hud._open

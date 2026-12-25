@@ -221,6 +221,13 @@ func _no_reply() -> void:
 		await get_tree().process_frame
 	check(said.size() == 1 and said[0].begins_with("No reply"), "no reply is said once: %s" % [said])
 	check(Coop.link.state == CoopLink.OFF and Coop.link.lan._voice != null, "and it goes on looking for games")
+	said.clear()
+	var before := Time.get_ticks_msec()
+	Coop.join("no-such-computer.invalid")
+	check(Time.get_ticks_msec() - before < 60, "looking up a name holds nothing up (%d ms)" % (Time.get_ticks_msec() - before))
+	while Coop.link.state == CoopLink.JOINING:
+		await get_tree().process_frame
+	check(said.size() == 1 and (said[0].begins_with("Could not find") or said[0].begins_with("No reply")), "and a wrong one is said once: %s" % [said])
 	Coop.link.failed.disconnect(hear)
 	screen.back()
 	await get_tree().process_frame

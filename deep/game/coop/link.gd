@@ -31,6 +31,9 @@ var _deadline := 0.0
 var _verdict := ""
 var _token := ""
 var _seat := ""
+## A computer's name being looked up.
+var _sought := ""
+var _asking := IP.RESOLVER_INVALID_ID
 var _ahead := 0.0
 var _stamp := 0.0
 var _goal := 0.0
@@ -80,18 +83,38 @@ func join(address: String) -> String:
 	var spot := CoopLan.parse(address, PORT)
 	if spot.is_empty():
 		return "Invalid address. Enter the address shown on the host PC."
-	var ip: String = spot.host if spot.host.is_valid_ip_address() else IP.resolve_hostname(spot.host, IP.TYPE_IPV4)
-	if not ip:
-		return "Could not find \"%s\". Try the address shown on the host PC." % spot.host
-	if not allow_outside and not CoopLan.is_home(ip):
-		return "%s is outside your home network. Connect both PCs to the same network and try again." % ip
-	_peer = ENetMultiplayerPeer.new()
-	if _peer.create_client(ip, spot.port) != OK:
-		_peer = null
-		return "Could not connect to %s. Check the host address and try again." % ip
 	port = spot.port
 	_verdict = ""
 	_deadline = JOIN_TIME
+	if spot.host.is_valid_ip_address():
+		return _knock_at(spot.host)
+	_sought = spot.host
+	_asking = IP.resolve_hostname_queue_item(_sought, IP.TYPE_IPV4)
+	state = JOINING
+	return ""
+
+## A name can take the network many seconds to look up, so that is not waited for.
+func _look_up() -> void:
+	if IP.get_resolve_item_status(_asking) == IP.RESOLVER_STATUS_WAITING:
+		return
+	var ip := IP.get_resolve_item_address(_asking)
+	_forget_name()
+	var wrong := _knock_at(ip) if ip else "Could not find \"%s\". Try the address shown on the host PC." % _sought
+	if wrong:
+		_fail(wrong)
+
+func _forget_name() -> void:
+	if _asking != IP.RESOLVER_INVALID_ID:
+		IP.erase_resolve_item(_asking)
+	_asking = IP.RESOLVER_INVALID_ID
+
+func _knock_at(ip: String) -> String:
+	if not allow_outside and not CoopLan.is_home(ip):
+		return "%s is outside your home network. Connect both PCs to the same network and try again." % ip
+	_peer = ENetMultiplayerPeer.new()
+	if _peer.create_client(ip, port) != OK:
+		_peer = null
+		return "Could not connect to %s. Check the host address and try again." % ip
 	_wire()
 	state = JOINING
 	return ""
@@ -115,6 +138,8 @@ func close() -> void:
 	lan.stop()
 	if state == OFF:
 		return
+	_forget_name()
+	_say_goodbye()
 	state = OFF
 	other = 0
 	round_trip = 0.0
@@ -126,6 +151,22 @@ func close() -> void:
 		_peer.close()
 		_peer = null
 	Coop._end()
+
+func _exit_tree() -> void:
+	_say_goodbye()
+
+## The network's own goodbye is one packet. Should it get lost, the other would wait for most of a minute. So several.
+func _say_goodbye() -> void:
+	if not other or not _peer:
+		return
+	for i in 6:
+		_bye.rpc_id(other)
+		_peer.host.flush()
+
+@rpc("any_peer", "call_remote", "unreliable")
+func _bye() -> void:
+	if heard():
+		_on_gone(other)
 
 func _fail(text: String) -> void:
 	# Not from inside the network's own callback. Closed before anybody hears of it: closing also ends the search
@@ -139,6 +180,8 @@ func _give_up(text: String) -> void:
 
 func _process(delta: float) -> void:
 	if state == JOINING:
+		if _asking != IP.RESOLVER_INVALID_ID:
+			_look_up()
 		_deadline -= delta
 		if _deadline <= 0.0:
 			_fail("No reply. Check that the other PC is hosting and its firewall allows the game. Try again.")
