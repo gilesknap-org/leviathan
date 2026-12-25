@@ -375,8 +375,9 @@ func _physics_process(delta: float) -> void:
 		player.reset_physics_interpolation()
 	elif player.is_on_floor():
 		_footing = at
-	_give_up()
-	_call_the_last()
+	if not Coop.guest:
+		_give_up()
+		_call_the_last()
 	_mind_biscuit()
 	_siege(at)
 	if Game.flag(&"l4_lamps"):             # one fight at a time: the pit stays quiet from now on
@@ -415,7 +416,8 @@ func _call_the_last() -> void:
 			if not e.is_hunting():
 				zone._point_at_player(e, 0.0)
 			var its: Array = _sulking.get_or_add(e.get_instance_id(), [0.0, 0, INF])
-			var gap := e.global_position.distance_to(player.global_position)
+			var near := _nearest(e.global_position)
+			var gap := e.global_position.distance_to(near)
 			its[0] += 0.25
 			if zone._in_play(e) or gap < its[2] - 2.0:
 				its[0] = 0.0
@@ -426,7 +428,7 @@ func _call_the_last() -> void:
 				continue
 			if its[0] < PATIENCE:
 				continue
-			var door := _way_in(zone, player.global_position)
+			var door := _way_in(zone, near)
 			if its[1] == 2:
 				e.queue_free()
 			elif door:
@@ -438,6 +440,13 @@ func _call_the_last() -> void:
 				e.global_position = door.global_position + Vector3.UP * 0.05
 				e.reset_physics_interpolation()
 				zone._point_at_player(e, 0.25)
+
+func _nearest(at: Vector3) -> Vector3:
+	var near := player.global_position
+	for p in Coop.players():
+		if p.alive and at.distance_to(p.global_position) < at.distance_to(near):
+			near = p.global_position
+	return near
 
 ## The nearest entrance on a floor that nobody is looking at; one floor up or down counts as much further. Whatever kinds it is kept for:
 ## a spitter from the gallery that never gets a shot comes in below.
