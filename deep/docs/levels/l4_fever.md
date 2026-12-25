@@ -66,6 +66,12 @@ the canal is a one-way ride which ends back at the hall when its node is cured.
   grapple in still air. Skitters on walls are blown off by the first gust.
 * The gardens have their own column on the same clock, from the floor to the high shelf.
 
+## The last few of a fight
+
+Once nobody else is coming, the last three or fewer come for the player (`_call_the_last` in l4_fever.gd), in every fight that can be left behind. Whoever is out of sight and comes no nearer for 10 s is let in
+again by the nearest floor entrance nobody is looking at; the third time it is given up. If the player has left, it lets go after 15 s. Standing at an edge and looking down does not count as coming (spitters excepted). A fight in which nobody has taken part for 10 s is treated the same, whoever is left, but lets them in one at a time. Without this a guard on a petal or on the gallery kept a fight, and its music, going
+for minutes. In the garden, spitters come in on the floor and the first shelf; in the fight on top, only there. The walk test prints for each fight how long one of the last few was idle and out of sight.
+
 ## The nodes
 
 A node is closed until its **feeders** (three or four amber bulbs in the arena, visible from the way in) are shot. Then it
@@ -102,6 +108,17 @@ openings (cover), gutters of moving blood to the windpipe, cilia that lean with 
 floor, new skin and cut vessels in the bore. The sick kinds are black-violet with amber tips and turn healthy when the cure passes. **Tended wounds**:
 a cut closed with threads of cartilage and packed with blue lamps, wherever Halden's works meet a place wardens can reach. **People:** a repair gang
 under Line 4, the product being bottled, a tea break on a lung, a cart that somebody ran from, half-mended pumps and a bed in the bore.
+
+## What holds everything up (docs/FLOATING.md)
+
+The scan finds nothing; `mended` is set. What to know before adding things:
+
+* Lamp clusters hang on threads rooted in the roof or in the nearest airway: `cluster(m, cords, W, top, …)` in membranes.py. `Walls.ray` finds the skin, `into(hit)` goes under it. Threads are meshes named `…Cords`,
+  and the scan wants both their ends held.
+* `P.hook(name, at)` in play.py makes a grapple ring and the tendon it hangs on.
+* The rhythm puzzle's room has no outside, and the passage opens the rock wider than its door: `door_skin` in dress.py grows the wall round the frame. It has no collision; the room's own wall stops you.
+* Pickups in the bore are `BoreFind0…9`. They were called `Bore…` like its fights, Godot renamed them, and `rests.json` set them down in each other's places. A name must be used once in a level.
+* Exceptions, with their reasons, are in `afloat.json`: the rope down from the surface, and the ribs, threads and nerves of the rhythm puzzle.
 
 ## Played by the bot (25 December)
 

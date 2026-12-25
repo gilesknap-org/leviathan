@@ -15,6 +15,9 @@ var kit: Dictionary
 var folder: String
 var source := NavigationMeshSourceGeometryData3D.new()
 var shapes := {}
+var skinned := {}
+const Outline := preload("res://world/build/outline.gd")
+var faulty := false                # something that cannot be drawn: that file is not written, and the build fails
 
 func _init() -> void:
 	_run.call_deferred()
@@ -24,6 +27,11 @@ func _run() -> void:
 	id = args[0]
 	dir = args[1]
 	folder = "res://levels/%s/" % id
+	# Without the rock's raw data the walking map comes out with no rock in it
+	if not FileAccess.file_exists(dir + "/rock/data.bin"):
+		printerr("Error: %s/rock/data.bin is missing. Build the whole level once: build.sh level %s" % [dir, id])
+		quit(1)
+		return
 	data = JSON.parse_string(FileAccess.get_file_as_string(dir + "/level.json"))
 	kit = JSON.parse_string(FileAccess.get_file_as_string("res://world/kit/kit.json"))
 	raw = RawMesh.new(dir + "/data.bin")
@@ -36,7 +44,7 @@ func _run() -> void:
 	_navigation()
 	await _level()
 	print("level %s built in %d ms" % [id, Time.get_ticks_msec() - started])
-	quit()
+	quit(1 if faulty else 0)
 
 func _xf(a: Array) -> Transform3D:
 	return Transform3D(Vector3(a[0], a[4], a[8]), Vector3(a[1], a[5], a[9]), Vector3(a[2], a[6], a[10]), Vector3(a[3], a[7], a[11]))
@@ -54,6 +62,13 @@ func _own(node: Node, top: Node) -> void:
 
 func _save(top: Node, path: String) -> void:
 	_own(top, top)
+	var bad := Outline.faults(top)
+	if bad:
+		for one in bad:
+			printerr("FAULT %s: %s" % [path, one])
+		faulty = true
+		top.free()
+		return
 	var packed := PackedScene.new()
 	packed.pack(top)
 	var err := ResourceSaver.save(packed, path, ResourceSaver.FLAG_COMPRESS)
@@ -143,11 +158,33 @@ func _multi(list: Array, mesh_name: String, far: float, label: String) -> MultiM
 	node.name = label
 	node.multimesh = mm
 	node.position = middle
+	# A level may put its own material on the stones of the kit: L.settings["kit"] = {"scan_boulder_e": "<material>"}
+	var skin := mm.mesh.surface_get_material(0)
+	var own: String = data.settings.get("kit", {}).get(skin.resource_path.get_file().get_basename(), "") if skin else ""
+	if own and mm.mesh.get_surface_count() == 1:
+		node.material_override = load("res://world/materials/%s.tres" % own)
+	elif own:
+		mm.mesh = _in_own_skin(mm.mesh, load("res://world/materials/%s.tres" % own))
+	# Too small for anyone to miss their shadows, and there are hundreds: up to 0.5 ms at 4K
+	if mesh_name in ["pebbles", "rock_b"] or mesh_name.get_slice("@", 0) in data.settings.get("no_shadow", []):
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if far > 0.0:
 		node.visibility_range_end = far
 		node.visibility_range_end_margin = 4.0
 		node.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	return node
+
+## A piece with a shadow on the ground under it keeps that: the level gets a mesh of its own, with only the stone in the level's material
+func _in_own_skin(mesh: Mesh, skin: Material) -> Mesh:
+	var path := folder + "kit/" + mesh.resource_path.get_file()
+	if not skinned.has(path):
+		var copy: ArrayMesh = mesh.duplicate()
+		copy.surface_set_material(0, skin)
+		DirAccess.make_dir_recursive_absolute(folder + "kit")
+		ResourceSaver.save(copy, path, ResourceSaver.FLAG_COMPRESS)
+		copy.take_over_path(path)
+		skinned[path] = copy
+	return skinned[path]
 
 func _shape(piece: String) -> Shape3D:
 	if not shapes.has(piece):
@@ -203,6 +240,8 @@ func _geo() -> Node3D:
 		m.position = _v(c.pos)
 		if c.far > 0.0:
 			m.visibility_range_end = c.far
+		if c.name in data.settings.get("no_shadow", []):
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if c.group:
 			m.add_to_group(c.group, true)
 		top.add_child(m, true)
@@ -250,7 +289,9 @@ func _navigation() -> void:
 	# Everyone walks round these: a path over the top gets a person caught between bench and table
 	for batch: Dictionary in data.kit:
 		if batch.mesh in WALK_ROUND:
-			var size: AABB = (load("res://world/kit/%s.res" % batch.mesh) as Mesh).get_aabb()
+			# From the table of pieces: the mesh also has the shade round its feet (contact.gd)
+			var piece: Dictionary = kit[batch.mesh]
+			var size := AABB(_v(piece.lo), _v(piece.hi) - _v(piece.lo))
 			for a: Array in batch.xf:
 				var foot := PackedVector3Array()
 				for c: Vector2 in [Vector2.ZERO, Vector2(1, 0), Vector2.ONE, Vector2(0, 1)]:
@@ -344,6 +385,10 @@ func _level() -> void:
 		m.transform = _xf(s.xf)
 		m.add_to_group(s.group, true)
 		singles.add_child(m, true)
+	if data.get("crags"):
+		var crags := _folder(top, "Crags")
+		for c: Dictionary in data.crags:
+			crags.add_child(_crag(c))
 	var play := _folder(top, "Play")
 	var LevelNodes: GDScript = load("res://world/build/level_nodes.gd")
 	for n: Dictionary in data.nodes:
@@ -388,6 +433,28 @@ func _fill(node: Object, values: Dictionary) -> void:
 			push_error("%s has no property %s" % [node, key])
 		node.set(key, v)
 
+## Scanned rock over the level's own, with a shape of its own so that nothing goes through it.
+func _crag(c: Dictionary) -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	m.name = c.name
+	m.mesh = load(folder + c.name + ".res")
+	m.gi_mode = GeometryInstance3D.GI_MODE_STATIC
+	if c.far > 0.0:
+		m.visibility_range_end = c.far
+		m.visibility_range_end_margin = c.far * 0.1
+	if c.solid:
+		var body := StaticBody3D.new()
+		body.name = "Body"
+		body.collision_layer = Layers.WORLD
+		body.collision_mask = 0
+		body.set_meta(&"surface", &"rock")
+		var shape := CollisionShape3D.new()
+		shape.name = "Shape"
+		shape.shape = load(folder + c.name + "_shape.res")
+		body.add_child(shape)
+		m.add_child(body)
+	return m
+
 func _water(w: Dictionary) -> MeshInstance3D:
 	var size := Vector2(w.hi[0] - w.lo[0], w.hi[1] - w.lo[1])
 	var mesh := PlaneMesh.new()
@@ -419,7 +486,10 @@ func _decal(d: Dictionary) -> Decal:
 	var node := Decal.new()
 	node.name = "Decal_" + d.kind
 	node.texture_albedo = load("res://world/textures/decals/%s.webp" % d.kind)
-	if d.kind.begins_with("blood"):
+	if not node.texture_albedo:
+		push_error("No picture %s: run.sh import first" % d.kind)
+		faulty = true
+	if d.kind.begins_with("blood") or d.kind == "puddle":
 		node.texture_orm = load("res://world/textures/decals/wet_orm.png")
 	node.size = Vector3(d.size[0], d.depth * 2.0, d.size[1])
 	var dirs := {"down": Vector3.DOWN, "up": Vector3.UP, "n": Vector3.FORWARD, "s": Vector3.BACK, "e": Vector3.RIGHT, "w": Vector3.LEFT}

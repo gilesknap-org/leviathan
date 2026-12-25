@@ -34,12 +34,14 @@ func _run() -> void:
 		return
 	for digit in (args[2] if args.size() > 2 and args[2] else "0123"):
 		Quality.set_tier(int(digit), self)
+		await _whole()
 		var total := 0.0
 		var worst := 0.0
 		var count := 0
 		for view: Dictionary in data.views:
 			cam.fov = 74.0
 			cam.look_at_from_position(_v(view.eye), _v(view.target) + Vector3(0.001, 0, 0.001))
+			await _arrive(level)
 			await _warm(90)
 			var times: Array[float] = []
 			var cpu := 0.0
@@ -79,12 +81,14 @@ func _gpu(view_rid: RID, frames: int) -> float:
 
 func _profile(tier: int, views: Array, cam: Camera3D, level: Node, view_rid: RID) -> void:
 	Quality.set_tier(tier, self)
+	await _whole()
 	var env := (level.find_children("*", "WorldEnvironment", true, false)[0] as WorldEnvironment).environment
 	var effects := ["sdfgi_enabled", "ssil_enabled", "ssao_enabled", "ssr_enabled", "volumetric_fog_enabled", "glow_enabled"]
 	print("viewport: msaa %d  screen aa %d  taa %s  scale %.2f  mode %d" % [root.msaa_3d, root.screen_space_aa, root.use_taa, root.scaling_3d_scale, root.scaling_3d_mode])
 	for view: Dictionary in views:
 		cam.fov = 74.0
 		cam.look_at_from_position(_v(view.eye), _v(view.target) + Vector3(0.001, 0, 0.001))
+		await _arrive(level)
 		await _warm(90)
 		var line := "PROFILE %-14s all %5.2f ms" % [view.name, await _gpu(view_rid, 30)]
 		for key: String in effects:
@@ -107,3 +111,25 @@ func _profile(tier: int, views: Array, cam: Camera3D, level: Node, view_rid: RID
 		line += "  unshaded total %5.2f" % await _gpu(view_rid, 20)
 		root.debug_draw = Viewport.DEBUG_DRAW_DISABLED
 		print(line, "  at %s MHz" % _clock())
+
+## The game's own frames between two views: the place's look has to fade in and the lamps to share out their shadows, or a room is timed with
+## the moon of the last view still casting its shadows (Station Nine's canteen: 15.4 ms for 12.3).
+func _arrive(level: Node) -> void:
+	for fx: WorldFx in level.find_children("*", "WorldFx", true, false):
+		fx._scan = 0.0
+		for i in 200:
+			await process_frame
+			if i > 3 and fx._fade >= 1.0:
+				break
+			fx._fade_time = minf(fx._fade_time, 0.05)
+		fx._share_shadows()
+	await process_frame
+
+## Every dot of the picture, whatever Automatic would choose
+func _whole() -> void:
+	var settings := root.get_node_or_null("Settings")
+	if settings and "resolution" in settings.values:
+		settings.put(&"resolution", 1.0)
+		# Automatic, once off, stops the measuring too, and every time reads 0
+		await process_frame
+		RenderingServer.viewport_set_measure_render_time(root.get_viewport_rid(), true)

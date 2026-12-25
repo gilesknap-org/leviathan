@@ -257,6 +257,9 @@ func _lay_route(goal: Vector3) -> void:
 	_along = 0
 	_route.clear()
 	var path := HANDS.path(player, goal, 5 if pure else 1)
+	# Off the mapped ground the way begins somewhere above: from here to there, or the same fall counts at every step
+	if path and path[0].distance_to(player.global_position) > 3.0:
+		_route.append(player.global_position)
 	for i in range(1, path.size()):
 		for k in ceili(path[i - 1].distance_to(path[i])):
 			_route.append(path[i - 1].move_toward(path[i], k))
@@ -409,9 +412,9 @@ func _hands_on(goal: Vector3, limit := 30.0) -> bool:
 			corners.append(p)
 	corners = corners.slice(0, 40)
 	var from := player.global_position
-	# Where no way is known, off the edge of it, away from the heart first and then all round
-	if path.is_empty() or (path[-1] as Vector3).distance_to(goal) > 2.5 and (path[-1] as Vector3).distance_to(from) < 3.0:
-		var out := (from * Vector3(1, 0, 1)).normalized().rotated(Vector3.UP, _turned * PI / 4.0)
+	# Where no way is known, or it begins out of reach, off the edge of it: away from the heart, then towards it (up a ledge one stands behind), then all round
+	if path.is_empty() or (path[0] as Vector3).distance_to(from) > 3.0 or (path[-1] as Vector3).distance_to(goal) > 2.5 and (path[-1] as Vector3).distance_to(from) < 3.0:
+		var out := (from * Vector3(1, 0, 1)).normalized().rotated(Vector3.UP, [0, 4, 3, 5, 2, 6, 1, 7][_turned % 8] * PI / 4.0)
 		_turned += 1
 		corners = [from + out * 9.0]
 		limit = 5.0
@@ -497,6 +500,23 @@ func _step(step: Array) -> void:
 				print("WALK   BLOCK? 400 s on '%s', at %s" % [step[0], player.global_position.snapped(Vector3.ONE * 0.1)])
 				return
 			continue
+		# Moving, and getting no nearer: the bot jumps where the way turns and slides off sideways, again and again. By hand, then
+		if honest:
+			since = 0.0 if _fighting() else since + delta
+			if Engine.get_physics_frames() % 30 == 0:
+				var there := HANDS.path(player, goal, 1)
+				far = 0.0
+				for i in range(1, there.size()):
+					far += there[i].distance_to(there[i - 1])
+				if there and far < nearest - 1.0:
+					nearest = far
+					since = 0.0
+			if since > 20.0 and player.motor.on_ground:
+				print("WALK   no headway at %s towards '%s', %.0f m of way left" % [player.global_position.snapped(Vector3.ONE * 0.1), step[0], far])
+				await _hands_on(goal)
+				since = 0.0
+				nearest = INF
+				continue
 		if stuck > 8.0:
 			# On to the next corner, so that one bad step does not hide the rest of the way; three on one leg and it is given up
 			shoves += 1
@@ -510,7 +530,7 @@ func _step(step: Array) -> void:
 			player.global_position = on + Vector3.UP * 0.4
 			stuck = 0.0
 		if time > (150.0 if honest else 240.0):
-			print("WALK   gave up on '%s' after 240 s; hunting: %s" % [step[0], get_tree().get_nodes_in_group(&"enemy").filter(func(e: Enemy) -> bool: return e.alive and e.is_hunting()).map(func(e: Enemy) -> String: return "%s %s" % [e.name, e.global_position.snapped(Vector3.ONE)])])
+			print("WALK   gave up on '%s' after %.0f s; hunting: %s" % [step[0], time, get_tree().get_nodes_in_group(&"enemy").filter(func(e: Enemy) -> bool: return e.alive and e.is_hunting()).map(func(e: Enemy) -> String: return "%s %s" % [e.name, e.global_position.snapped(Vector3.ONE)])])
 			break
 	_route.clear()
 	if _dead:

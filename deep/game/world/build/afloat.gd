@@ -21,7 +21,7 @@ const TOUCH := 0.02
 const SHELL: Array[String] = ["wall", "floor", "ceil", "corner", "corridor", "flight"]
 ## Kit pieces that are fixed to something: one honest contact anywhere will do. The rest have to stand.
 const FIXED: Array[String] = ["door", "ladder", "vent_grille", "lamp_caged", "lamp_tube", "lamp_emergency", "corridor_tube", "speaker", "clock", "sink", "breaker", "medicine",
-	"sign_", "poster_", "notice", "fan_", "switchboard", "pipe_", "tarp_hanging", "growth", "stalactite", "fungus_shelf", "pillar", "roots", "beam", "pale_", "rib_", "jetty", "station_block",
+	"sign_", "poster_", "notice", "fan_", "switchboard", "pipe_", "tarp_hanging", "growth", "stalactite", "fungus_shelf", "pillar", "roots", "set_roots", "thread_", "beam", "pale_", "rib_", "jetty", "station_block",
 	"radio_mast", "lift_", "pit_cage", "drift_chart", "pressed_plants", "jars_shelf", "stall_door", "amber", "pebbles", "duct", "window", "kelp", "strut", "pump_shaft"]
 ## Kit pieces that go from one place to another and need holding at both ends.
 const LONG: Array[String] = ["duct", "pipe_straight", "pipe_long", "catwalk", "bridge", "rope_ladder", "beam", "jetty_deck"]
@@ -79,6 +79,8 @@ var _geoms := {}
 var _split := {}
 var _models := {}
 var _lines := RegEx.create_from_string(LINES)
+## A kit mesh that was saved with the level has no file to be named by; its node is Kit_string_lights_47.
+var _node_piece := RegEx.create_from_string("^(?:Kit|Scatter)_(.+)_[0-9]+$")
 ## The rock alone, seen from the outside only: what is behind it is out of sight.
 var _front: RID
 var _front_bodies: Array[RID] = []
@@ -241,7 +243,7 @@ func _collect_multi(node: MultiMeshInstance3D) -> void:
 	if not mm or not mm.mesh or not _solid_look(node, mm.mesh):
 		return
 	var from_kit := mm.mesh.resource_path.get_file().get_basename()
-	var piece := from_kit if from_kit else String(node.name)
+	var piece := from_kit if from_kit else _node_piece.sub(node.name, "$1")
 	var n := mm.visible_instance_count if mm.visible_instance_count >= 0 else mm.instance_count
 	# Grass and the like: too many to look at each, and nobody would see one. A sample tells whether the lot sits right.
 	var stride := maxi(1, n / 1500)
@@ -289,7 +291,7 @@ func _collect_mesh(node: MeshInstance3D) -> void:
 		var g := Geom.new()
 		g.shape = ConcavePolygonShape3D.new()
 		g.shape.backface_collision = true
-		g.shape.set_faces(node.mesh.get_faces())
+		g.shape.set_faces(_faces(node.mesh))
 		g.box = node.mesh.get_aabb()
 		rock.parts.append([g, node.global_transform])
 		_add(rock)
@@ -389,16 +391,31 @@ func _embody(i: int) -> void:
 ## grating: feet stand on it, whatever is between its bars.
 func _geom(mesh: Mesh, grating := false) -> Geom:
 	if not _geoms.has(mesh):
-		var g := _make(mesh.get_faces())
+		var g := _make(_faces(mesh))
 		if grating:
 			var b := g.box
 			var y := b.end.y - 0.002
 			var c := [Vector3(b.position.x, y, b.position.z), Vector3(b.end.x, y, b.position.z), Vector3(b.end.x, y, b.end.z), Vector3(b.position.x, y, b.end.z)]
-			var faces := mesh.get_faces()
+			var faces := _faces(mesh)
 			faces.append_array(PackedVector3Array([c[0], c[1], c[2], c[0], c[2], c[3]]))
 			g.shape.set_faces(faces)
 		_geoms[mesh] = g
 	return _geoms[mesh]
+
+## Without the shade at its foot (contact.gd), which is a box of air.
+static func _faces(mesh: Mesh) -> PackedVector3Array:
+	var kept := PackedVector3Array()
+	var shaded := false
+	if mesh is ArrayMesh:
+		for s in mesh.get_surface_count():
+			if (mesh as ArrayMesh).surface_get_name(s) == "contact":
+				shaded = true
+				continue
+			var a := mesh.surface_get_arrays(s)
+			var points: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+			for i: int in a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] != null else range(points.size()):
+				kept.append(points[i])
+	return kept if shaded else mesh.get_faces()
 
 static func _make(faces: PackedVector3Array) -> Geom:
 	var g := Geom.new()
@@ -445,7 +462,7 @@ static func _make(faces: PackedVector3Array) -> Geom:
 func _islands(mesh: Mesh) -> Array:
 	if _split.has(mesh):
 		return _split[mesh]
-	var faces := mesh.get_faces()
+	var faces := _faces(mesh)
 	var parent := PackedInt32Array()
 	var known := {}
 	var index := PackedInt32Array()
@@ -648,7 +665,8 @@ func _spans(it: Item, at: PackedVector3Array) -> bool:
 		it.why = "end"
 		return false
 	var thick := thickness(g, xf, length)
-	var limit := carries(thick)
+	# A pole that stands, or hangs, straight carries itself twice as far as one that lies
+	var limit := carries(thick) * (2.0 if size.y > length * 0.97 else 1.0)
 	var far := _reach(_points(g, xf), at)
 	if far.dist > limit:
 		# What has gone into the rock needs no holding
@@ -758,6 +776,9 @@ func _free_end(i: int) -> void:
 	var it := items[i]
 	if it.rule != &"line" or not it.held or it.box.size.length() < 0.3:
 		return
+	# One that stood on the ground was only felt under its feet
+	if not it.searched:
+		_feel(i, true, 1500)
 	for end: Vector3 in ends_of(it):
 		var near := INF
 		for t: Array in it.touching:
@@ -781,7 +802,7 @@ func _is_afloat(it: Item) -> bool:
 ## Something to be seen of which next to nothing shows.
 func _sunk(i: int) -> void:
 	var it := items[i]
-	if it.small or it.rule != &"stand" or not it.held or it.touching.is_empty():
+	if it.small or it.rule != &"stand" or not it.held or it.touching.is_empty() or _is_afloat(it):
 		return
 	var over := 0
 	var all := 0

@@ -63,7 +63,7 @@ def rib_curve(i, side, n=72):
     if rib_y(i) > FLOOR:
         r = np.array([bore_r(v) for v in y]) - 0.55 * k
     else:
-        r = np.full(n, 7.7 - 0.35 * (i - 11))
+        r = np.full(n, min(8.1 + 0.65 * (i - 11), 8.8))        # their backs against the wall of the pit
     r = r - 1.5 * k * np.clip((u - 0.78) / 0.22, 0, 1) ** 2        # the tips lean in, clear of the wall
     return np.stack([r * np.sin(np.radians(phi)) * side, y, r * np.cos(np.radians(phi))], 1), u
 
@@ -144,20 +144,26 @@ def gantry(half=3.3, y0=FLOOR, y1=TOP + 2):
                 m.beam("rust", (s * half, a, -half * (-1) ** k), (s * half, b, half * (-1) ** k), (0.09, 0.09), grime=0.3)
                 if not open_ns:
                     m.beam("rust", (-half * (-1) ** k, a, s * half), (half * (-1) ** k, b, s * half), (0.09, 0.09), grime=0.3)
-    # Guide rails and the dead cables
+    # Guide rails
     for s in (-1, 1):
         m.beam("steel", (s * (half - 0.32), y0, 0), (s * (half - 0.32), y1, 0), (0.12, 0.16), wear=1)
         m.beam("steel_dark", (s * half, y0, 0), (s * half, y1, 0), (0.12, 0.2))
-    rng = np.random.default_rng(3)
-    for j in range(5):
-        x, z = rng.uniform(-2.6, 2.6, 2); d = rng.uniform(8, 20)
-        m.tube(["rubber", "cable_red", "cable_yellow"][j % 3], smooth_path([(x, y1, z), (x + 0.4, y1 - d / 2, z - 0.3), (x + 0.2, y1 - d, z)], 1.0), 0.035, 6)
     # Ties to the wall, every eleven metres
     for y in (y0 + 12, y0 + 24, y0 + 53):
         for phi in (45, -45, 135, -135):
             a = np.array([half * np.sign(math.sin(math.radians(phi))), y, half * np.sign(math.cos(math.radians(phi)))])
             m.beam("rust", a, at(phi, bore_r(y) + 1.0, y + 1.5), (0.16, 0.2), grime=0.5)
             m.beam("rust", a - (0, 2.6, 0), at(phi, 11, y + 0.6), (0.09, 0.09), grime=0.5)
+    return m
+
+
+def dead_ropes(y1=TOP + 2):
+    """What is left of the winding ropes, over the edge of the winch house's floor."""
+    m = Mesh(); rng = np.random.default_rng(3)
+    for j in range(5):
+        x, z = rng.uniform(-2.6, 2.6, 2); d = rng.uniform(8, 20)
+        top = (math.copysign(2.7, x), y1 - 0.03, z) if abs(x) > abs(z) else (x, y1 - 0.03, math.copysign(2.7, z))        # over the edge of the winch house's floor
+        m.tube(["rubber", "cable_red", "cable_yellow"][j % 3], smooth_path([top, (x + 0.4, y1 - d / 2, z - 0.3), (x + 0.2, y1 - d, z)], 1.0), 0.035, 6)
     return m
 
 
@@ -171,12 +177,12 @@ def head_gear(y):
         for a in range(0, 180, 45):
             m.box("rust", (0.08, 2.7, 0.12), (s * 1.6, y + 2.6, 0), euler(x=a))
         for z in (-1, 1):
-            m.beam("paint_yellow", (s * 1.6 + 0.35 * s, y, z * 2.4), (s * 1.6 + 0.2 * s, y + 2.7, 0), (0.2, 0.2), grime=0.4)
+            m.beam("paint_yellow", (s * 1.6 + 0.35 * s, y - 0.05, z * 2.72), (s * 1.6 + 0.2 * s, y + 2.7, 0), (0.2, 0.2), grime=0.4)
     m.rod("steel", (-2.3, y + 2.6, 0), (2.3, y + 2.6, 0), 0.11)
     m.cyl("paint_green", 0.75, 2.2, (0.0, y + 0.75, 3.6), euler(z=90)); m.box("paint_green", (2.6, 0.5, 1.3), (-1.0, y + 0.25, 3.6))
-    for x in (-1.1, -0.66, -0.22, 0.22, 0.66, 1.1):
-        m.lathe("steel_dark", [(0.7, -0.03), (0.84, -0.03), (0.84, 0.03), (0.7, 0.03)], (x, y + 0.75, 3.6), euler(z=90), 32)
-    m.rod("steel", (1.1, y + 0.75, 3.6), (1.62, y + 0.75, 3.6), 0.09); m.lathe("rust", [(0.1, -0.1), (0.5, -0.1), (0.5, 0.1), (0.1, 0.1)], (1.6, y + 0.75, 3.6), euler(z=90), 24)
+    for x in (-2.15, -1.72, -1.3, -0.88, -0.46, -0.04):
+        m.lathe("steel_dark", [(0.72, -0.03), (0.84, -0.03), (0.84, 0.03), (0.72, 0.03)], (x, y + 0.75, 3.6), euler(z=90), 32)
+    m.rod("steel", (-0.05, y + 0.75, 3.6), (0.62, y + 0.75, 3.6), 0.09); m.lathe("rust", [(0.085, -0.1), (0.5, -0.1), (0.5, 0.1), (0.085, 0.1)], (0.5, y + 0.75, 3.6), euler(z=90), 24)
     m.box("rust", (0.5, 0.36, 0.4), (-0.4, y + 1.6, 3.6))
     return m
 
@@ -185,7 +191,7 @@ def rail_run(m, pts, h=1.05, mat="paint_yellow", post=2.0, kick=True):
     """Handrail along points on the walking surface."""
     p = np.asarray(pts, float)
     d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))])
-    for s in np.linspace(0, d[-1], max(2, int(d[-1] / post) + 1)):
+    for s in np.linspace(0, d[-1], max(2, math.ceil(d[-1] / post - 0.05) + 1)):
         q = np.array([np.interp(s, d, p[:, k]) for k in range(3)])
         m.beam(mat, q - (0, 0.1, 0), q + (0, h, 0), (0.05, 0.05), grime=0.3)
     for y, r in ((h, 0.028), (h * 0.55, 0.02)):
@@ -216,7 +222,7 @@ def walkway(pts, width=1.6, rails="lr", plank=False, gaps=(), brackets=None, thi
                 if rng.random() < 0.05:
                     continue
                 a = a - side[j] * rng.uniform(0, 0.12); b = b + side[j] * rng.uniform(0, 0.12)
-                m.beam(["wood_wet", "wood", "wood_dark"][rng.integers(3)], a - (0, 0.03, 0), b - (0, 0.03, 0), (0.22, 0.05), up=t[j], grime=0.35)
+                m.beam(["wood_wet", "wood", "wood_dark"][rng.integers(3)], a - (0, 0.03, 0), b - (0, 0.03, 0), (0.05, 0.22), up=t[j], grime=0.35)
         else:
             uv = lambda q: ((q @ side[j]) * 4, (q @ t[j]) * 4)
             face(m, "grate", v, n, uv=[uv(q) for q in v])
@@ -242,7 +248,9 @@ def walkway(pts, width=1.6, rails="lr", plank=False, gaps=(), brackets=None, thi
                 run = []
     if brackets:
         for j in range(1, len(p) - 1, 3):
-            m.beam("rust", p[j] - (0, 0.15, 0), brackets(p[j]), (0.12, 0.16), grime=0.5)
+            q = brackets(p[j])
+            if q is not None:
+                m.beam("rust", p[j] - (0, 0.15, 0), q, (0.12, 0.16) if np.linalg.norm(q - p[j]) < 3.4 else (0.2, 0.24), grime=0.5)
     return m, c
 
 
@@ -268,24 +276,6 @@ def steps(a, b, width=1.6, rails="lr", rise=0.2):
     v = [foot - o, foot + o, b + o, b - o]; up = np.cross(v[1] - v[0], v[3] - v[0]); up = up / np.linalg.norm(up) * np.sign(up[1])
     slab(c, "steel", v, up, 0.15)
     return m, c
-
-
-def track(pts, gauge=0.62, sleepers=0.75, bed=0.02):
-    """Narrow railway along points on the ground."""
-    p = smooth_path(pts, 0.8)
-    m = Mesh(); rng = np.random.default_rng(len(p))
-    t = np.gradient(p, axis=0); t /= np.linalg.norm(t, axis=1, keepdims=True)
-    side = np.stack([-t[:, 2], np.zeros(len(t)), t[:, 0]], 1); side /= np.linalg.norm(side, axis=1, keepdims=True)
-    d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))])
-    for s in np.arange(0.3, d[-1], sleepers):
-        q = np.array([np.interp(s, d, p[:, k]) for k in range(3)]); j = min(int(np.searchsorted(d, s)), len(t) - 1)
-        o = side[j] * (gauge / 2 + 0.22 + rng.uniform(-0.05, 0.05))
-        m.beam("wood_dark", q - o + (0, bed + 0.03, 0), q + o + (0, bed + 0.03, 0), (0.17, 0.09), up=t[j], grime=0.6)
-    for e in (-1, 1):
-        q = p + side * e * gauge / 2 + (0, bed + 0.075, 0)
-        for a, b in zip(q, q[1:]):
-            m.beam("steel", a + (0, 0.03, 0), b + (0, 0.03, 0), (0.05, 0.03), wear=1); m.beam("rust", a, b, (0.022, 0.07)); m.beam("rust", a - (0, 0.03, 0), b - (0, 0.03, 0), (0.09, 0.02))
-    return m
 
 
 def timber_set(m, pos, yaw, w=3.0, h=2.6, r=0.13, seed=0, lagging=True, broken=False):
@@ -356,9 +346,9 @@ def drill_rig(x, y, z, yaw):
         m.box("steel_dark", (1.3, 0.04, 0.05), (0, 1.45 + k * 0.09, 2.27))
     m.span("paint_stripe", (-0.97, 0.62, -0.4), (0.97, 0.8, 2.0), bevel=0.004)
     # Operator's place, left of the boom
-    m.box("leather", (0.5, 0.12, 0.45), (-0.55, 1.45, 0.55)); m.box("leather", (0.5, 0.55, 0.1), (-0.55, 1.75, 0.8), euler(x=-8))
+    m.box("leather", (0.5, 0.12, 0.45), (-0.55, 1.45, 0.55)); m.box("steel_dark", (0.3, 0.12, 0.3), (-0.55, 1.36, 0.55)); m.box("leather", (0.5, 0.6, 0.1), (-0.55, 1.72, 0.8), euler(x=-8))
     for k in range(4):
-        m.rod("steel", (-0.85 + k * 0.13, 1.3, -0.1), (-0.85 + k * 0.13, 1.68, -0.18), 0.012, 6); m.lathe("rubber", [(0, -0.03), (0.03, 0), (0, 0.03)], (-0.85 + k * 0.13, 1.7, -0.18), seg=8)
+        m.rod("steel", (-0.85 + k * 0.13, 1.22, -0.08), (-0.85 + k * 0.13, 1.68, -0.18), 0.012, 6); m.lathe("rubber", [(0, -0.03), (0.03, 0), (0, 0.03)], (-0.85 + k * 0.13, 1.7, -0.18), seg=8)
     for a in ((-0.92, 0.15), (-0.92, 1.05), (0.92, 0.15), (0.92, 1.05)):
         m.rod("steel_dark", (a[0], 1.25, a[1]), (a[0], 2.55, a[1]), 0.035, 8)
     m.span("steel_dark", (-1.0, 2.52, 0.05), (1.0, 2.6, 1.15), bevel=0.02)
@@ -439,7 +429,7 @@ def pump_four(x, y, z):
     for px in (3.4, 5.4):
         for s in (-1, 1):
             m.beam("wood_wet", (px, 0, s * 0.55 + 0.2), (px, 0.95, s * 0.1 + 0.2), (0.1, 0.1), grime=0.5)
-        m.beam("wood_wet", (px, 0.95, -0.35), (px, 0.95, 0.75), (0.14, 0.12), grime=0.5)
+        m.beam("wood_wet", (px, 0.97, -0.35), (px, 0.97, 0.75), (0.14, 0.12), grime=0.5)
     m.rod("rust", (2.9, 1.12, 0.2), (6.0, 1.12, 0.2), 0.1, 14); m.cyl("rust", 0.75, 0.12, (4.7, 1.12, 0.2), euler(z=-90), 26)
     for k in range(7):
         a = 2 * math.pi * k / 7
@@ -451,7 +441,7 @@ def pump_four(x, y, z):
         m.cyl("rust", 0.025, 0.16, (2.55 + rng.uniform(-.09, .09), 0.2, -2.1 + rng.uniform(-.09, .09)), euler(rng.uniform(-50, 50), rng.uniform(0, 360), rng.uniform(-40, 40)), 6)
     m.quad("sign_pump4", 1.2, 0.6, (-0.6, 0.27, -1.73))
     # Hung from the flange, square to whoever comes in
-    m.box("steel_dark", (1.9, 0.68, 0.05), (0.42, 0.86, -1.8), euler(y=-30), grime=0.4); m.quad("../../levels/l2_workings/materials/w_pump4", 1.8, 0.6, (0.44, 0.86, -1.835), euler(y=-30))
+    m.box("steel_dark", (1.9, 0.68, 0.05), (0.42, 0.86, -1.8), euler(y=-30), grime=0.4); m.quad("../../levels/l2_workings/materials/w_pump4", 1.8, 0.6, (0.435, 0.86, -1.825), euler(y=-30))
     out = Mesh(); out.merge(m, (x, y, z)); return out
 
 
@@ -481,6 +471,9 @@ def lift_deck(half=2.75):
     for z in (-half + 0.1, half - 0.1):
         m.beam("paint_yellow", (-half + 0.1, 3.1, z), (half - 0.1, 3.1, z), (0.12, 0.16), grime=0.3)
     m.beam("steel_dark", (-half, 3.2, 0), (half, 3.2, 0), (0.25, 0.3)); m.rod("steel", (0, 3.3, 0), (0, 4.4, 0), 0.05)
+    for s in (-1, 1):                                # shoes that run on the guide rails
+        for y in (-0.19, 3.2):
+            m.span("steel_dark", (min(s * (half - 0.05), s * 2.94), y - 0.13, -0.16), (max(s * (half - 0.05), s * 2.94), y + 0.13, 0.16), bevel=0.01)
     m.span("paint_grey", (half - 0.55, 0.0, 0.7), (half - 0.15, 1.15, 1.2), bevel=0.03, grime=0.3)
     return m
 

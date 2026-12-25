@@ -22,6 +22,39 @@ GRID = 4.0
 FACING = {"n": 0.0, "w": 90.0, "s": 180.0, "e": -90.0}
 
 
+# What else is made more than one way, and how often each turns up
+MIX = {"floor_lino": ("", "_b", "", "", "_c", "", "_b", "", ""), "floor_plate": ("", "_c", "", "_b", "_c", ""), "floor_concrete": ("", "_b", "_c", "", "_c", ""),
+    "ceil_panel": ("", "_b", "", "_c", "_b", ""), "ceil_light": ("", "_b"), "ceil_pipe": ("", "_b", "_b", ""), "corner": ("", "", "_b", ""), "corner_upper": ("", "", "_b", ""), "corridor_straight": ("", "_b")}
+RARE = {"wall_panel": {1: "_e", 4: "_d", 7: "_e"}, "wall_upper": {1: "_e", 4: "_d", 7: "_e"}}
+
+
+def varied(name, k, rare=False):
+    """Walls made three ways (fittings.py) take turns, so that no two alike stand side by side. rare: here there may be a panel gone or bent."""
+    base, at, theme = name.partition("@")
+    if base == "ceil_panel":            # bare steel and concrete, whatever colour the walls are
+        at = theme = ""
+    if base in MIX:
+        return base + MIX[base][k % len(MIX[base])] + at + theme
+    odd = RARE.get(base, {}).get(k % 9)
+    if rare and odd:
+        return base + odd + at + theme
+    return base + ("", "_b", "_c", "", "_c", "_b")[k % 6] * (base in ("wall_panel", "wall_pipe", "wall_upper", "wall_concrete")) + at + theme
+
+
+def in_front(L, x, y, z):
+    """Whether something hangs on, or stands before, the four metres of wall whose middle is at (x, z)."""
+    hung = [(p["name"], p["pos"]) for p in L.pieces if p["name"].startswith(("sign", "poster", "notice", "clock", "fan_", "switchboard", "medicine", "string_lights", "vent_grille", "speaker", "stove"))]
+    hung += [("", d["pos"]) for d in L.decals if d["facing"] != "down"] + [("", n["pos"]) for n in L.nodes if n["type"] in ("PaperNote", "PuzzleHost")]
+    hung += [("", next(iter(c["mesh"].parts.values()))[0][0].mean(0)) for c in L.custom if c["name"] in ("Sign", "Name")]
+    return any(abs(p[0] - x) < 2.3 and abs(p[2] - z) < 2.3 and y - .3 < p[1] < y + 4 for _, p in hung)
+
+
+def signed(L, x, y, z):
+    """Whether a sign hangs close under the ceiling tile at (x, y, z), where pipes would run across its words."""
+    hung = [next(iter(c["mesh"].parts.values()))[0][0].mean(0) for c in L.custom if c["name"] in ("Sign", "Name")] + [p["pos"] for p in L.pieces if p["name"].startswith("sign")]
+    return any(abs(p[0] - x) < 2.6 and abs(p[2] - z) < 2.6 and y - 1.3 < p[1] < y for p in hung)
+
+
 class Level:
     def __init__(self, id, title="", seed=1, voxel=0.25, cell=20.0):
         self.id, self.title, self.seed, self.voxel, self.cell = id, title, seed, voxel, cell
@@ -32,6 +65,7 @@ class Level:
         self.pieces, self.colliders = [], []     # kit placements; plain box colliders
         self.lights, self.waters, self.decals, self.nodes, self.scatters = [], [], [], [], []
         self.custom, self.marks, self.floors, self.links, self.rope_rails = [], [], [], [], []
+        self.crags = []                          # scanned rock laid over the level's own
         self.puzzles, self.paths = [], []        # quiet rooms; walking lines: a, b, half width
         self.settings = {"environment": "station"}
         self.views, self.looks, self.occluders, self.ramps, self.halls = [], [], [], [], {}
@@ -130,7 +164,7 @@ class Level:
              upper=None, skip=(), carve=True, corners=True, margin=0.35, circuit="", lit=1.0, lamp=None):
         """Rectangle on the 4 m grid. wall, floor, ceil: a piece name or {name: weight}. h: a multiple of 4. floor may also be a function (column, row) -> (piece, yaw), for laid-out floors.
         skip: edges left as bare rock, from "nsew". Every ceil_light tile brings its own lamp: circuit ties them to a power
-        circuit, lit is the share that works, lamp is a dict of LightFixture fields."""
+        circuit, lit is the share that works, lamp is a dict of LightFixture fields, or a function (x, z) -> dict."""
         assert all(abs(v / GRID - round(v / GRID)) < 1e-6 for v in (x0, z0, x1, z1)), f"{name} is off the grid"
         self.rooms.append(dict(name=name, x0=x0, z0=z0, x1=x1, z1=z1, y=y, h=h, wall=wall, floor=floor, ceil=ceil,
             upper=upper or ("wall_upper" if "wall_panel" in str(wall) else wall), skip=skip, corners=corners, circuit=circuit, lit=lit, lamp=lamp or {}))
@@ -263,7 +297,7 @@ class Level:
                     name = "corridor_pipes"
                 elif self.rng.random() < h["lit"]:
                     self.light("corridor", x, y, z, yaw, group=h["circuit"], **h["lamp"])
-            self.piece(name + ("@" + h["theme"] if h["theme"] else ""), x, y, z, yaw)
+            self.piece(varied(name + ("@" + h["theme"] if h["theme"] else ""), round((x + z) / GRID)), x, y, z, yaw)
 
     def _pick(self, spec):
         if isinstance(spec, str):
@@ -289,13 +323,15 @@ class Level:
                         continue
                     if r["floor"]:
                         tile, turn = r["floor"](i, k) if callable(r["floor"]) else (self._pick(r["floor"]), 0)
-                        self.piece(tile, cx, y, cz, turn, collide=False)
+                        self.piece(varied(tile, i * 5 + k * 2 + round(x0 + z0) + 1), cx, y, cz, turn, collide=False)
                         self.colliders.append(((cx - 2, y - 0.3, cz - 2), (cx + 2, y, cz + 2)))
                     if r["ceil"] and not any(o["kind"] == "skylight" and abs(o["x"] - cx) < 1 and abs(o["z"] - cz) < 1 and y < o["y"] <= y + h + 1 for o in self.openings):
                         tile, turn = self._pick(r["ceil"]), 90 * int(self.rng.integers(4))
-                        self.piece(tile, cx, y + h, cz, turn, collide=False)
+                        if tile == "ceil_pipe" and signed(self, cx, y + h, cz):
+                            tile = "ceil_panel"
+                        self.piece(varied(tile, i * 3 + k * 2 + round(x0)), cx, y + h, cz, turn, collide=False)
                         if tile == "ceil_light" and self.rng.random() < r["lit"]:
-                            self.light("strip", cx, y + h, cz, turn, group=r["circuit"], **r["lamp"])
+                            self.light("strip", cx, y + h, cz, turn, group=r["circuit"], **(r["lamp"](cx, cz) if callable(r["lamp"]) else r["lamp"]))
                         self.colliders.append(((cx - 2, y + h, cz - 2), (cx + 2, y + h + 0.25, cz + 2)))
             edges = [("n", "x", z0, x0, x1, 180.0), ("s", "x", z1, x0, x1, 0.0), ("w", "z", x0, z0, z1, -90.0), ("e", "z", x1, z0, z1, 90.0)]
             for side, axis, at, a, b, yaw in edges:
@@ -318,12 +354,12 @@ class Level:
                         if hit and "wall_tile" in str(r["wall"]) and hit[0]["kind"] == "door":
                             self.piece("wall_tile_door", x, yy, z, yaw)
                             continue
-                        piece = "wall_" + hit[0]["kind"] + ("@" + theme if theme else "") if hit else self._pick(r["wall"] if level == 0 else r["upper"])
+                        piece = "wall_" + hit[0]["kind"] + ("@" + theme if theme else "") if hit else varied(self._pick(r["wall"] if level == 0 else r["upper"]), i + level * 3 + round(x + z), rare=not in_front(self, x, yy, z))
                         self.piece(piece, x, yy, z, yaw)
             if r["corners"]:
-                for x, z, yaw in ((x0, z0, 180), (x1, z0, 90), (x1, z1, 0), (x0, z1, -90)):
+                for n, (x, z, yaw) in enumerate(((x0, z0, 180), (x1, z0, 90), (x1, z1, 0), (x0, z1, -90))):
                     for level in range(int(round(h / GRID))):
-                        self.piece("corner_upper" if level else "corner", x, y + level * GRID, z, yaw, collide=False)
+                        self.piece(varied("corner_upper" if level else "corner", n + round(x0 + z0) // 4), x, y + level * GRID, z, yaw, collide=False)
 
     # ---- Walkways and runs, built to measure ----------------------------------------------
     def slope(self, a, b, width, thick=0.2, surface="metal"):
@@ -421,7 +457,7 @@ class Level:
 
     def water(self, x0, z0, x1, z1, y, kind="water", depth=2.0, wade=True, **set):
         """Flat water over a rectangle; the rock hides what it does not need, so keep it out of other caves at that height.
-        kind: water, sea, brine, acid, tidal (rises and falls with the level's tide). wade: slows and wets the player."""
+        kind: water, sea, brine, acid, puddle (a cheap film), tidal (rises and falls with the level's tide). wade: slows and wets the player."""
         if wade and kind != "sea":
             tidal = {"groups": ["tidal"]} if kind == "tidal" else ({"damage": 14.0} if kind == "acid" else {})
             self.node("HazardVolume" if kind == "acid" else "WaterVolume", ((x0 + x1) / 2, y - (depth / 2 if kind == "acid" else 0), (z0 + z1) / 2),
@@ -444,7 +480,7 @@ class Level:
     def litter(self, lo, hi, amount=1.0, plants=1.0, rocks=1.0):
         """The usual cover of a cave floor in a box: rubble and stones banked against the walls, pebbles, growth in the damp. Tune with the factors."""
         box = dict(lo=lo, hi=hi)
-        for name, density, more in (("rubble", 0.10, dict(edge=1.0, scale=(0.5, 1.2), align=0.4)), ("rock_a", 0.10, dict(edge=0.9, scale=(0.4, 1.4), align=0.5, sink=0.12)), ("rock_b", 0.22, dict(edge=0.8, scale=(0.3, 1.2), align=0.6)),
+        for name, density, more in (("rubble_rock", 0.10, dict(edge=1.0, scale=(0.5, 1.2), align=0.4)), ("rock_a", 0.10, dict(edge=0.9, scale=(0.4, 1.4), align=0.5, sink=0.12)), ("rock_b", 0.22, dict(edge=0.8, scale=(0.3, 1.2), align=0.6)),
                 ("rock_c", 0.05, dict(edge=1.0, scale=(0.5, 1.2), align=0.4, sink=0.15)), ("pebbles", 0.55, dict(edge=0.55, scale=(0.6, 1.5), align=0.9)), ("stalagmite", 0.06, dict(edge=0.9, scale=(0.4, 1.5), align=0.1))):
             self.scatter(name, density * amount * rocks, up=(0.7, 1), **box, **more)
         for name, density, more in (("fungus", 0.30, dict(edge=0.6, cluster=0.6, align=0.5)), ("fungus_tall", 0.07, dict(edge=0.7, cluster=0.5, align=0.2)), ("shell_cluster", 0.10, dict(edge=0.8, cluster=0.4, align=0.7))):
@@ -504,6 +540,10 @@ class Level:
         """A one-off solids.Mesh already in level space. solid: gives it exact collision."""
         self.custom.append(dict(mesh=build, solid=solid, name=name, far=far, group=group))
         return build
+
+    def crag(self, *names, solid=True, far=0.0):
+        """Scanned rock from this level's scans.py (docs/LOOK.md). It is there to see and to stop a shot; the way through is worked out without it."""
+        self.crags += [dict(name=n, solid=solid, far=far) for n in names]
 
     def node(self, type, pos, yaw=0.0, **fields):
         """A gameplay node; build_level.gd knows the types (see WORLD.md)."""

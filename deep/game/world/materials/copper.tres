@@ -1,17 +1,19 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_fvdso"]
-[ext_resource type="Texture2D" path="res://world/textures/metal/albedo.webp" id="2_hpwpe"]
-[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_aa5v3"]
-[ext_resource type="Texture2D" path="res://world/textures/metal/nrh.webp" id="4_ufp3y"]
+[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_hpwpe"]
+[ext_resource type="Texture2D" path="res://world/textures/metal/albedo.webp" id="2_aa5v3"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_ufp3y"]
+[ext_resource type="Texture2D" path="res://world/textures/metal/nrh.webp" id="4_wqwsj"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_wear/wear.webp" id="5_5n3gu"]
 
 [resource]
 resource_name = "copper"
 render_priority = 0
-shader = ExtResource("1_fvdso")
-shader_parameter/albedo_map = ExtResource("2_hpwpe")
-shader_parameter/nrh_map = ExtResource("4_ufp3y")
-shader_parameter/noise = ExtResource("3_aa5v3")
+shader = ExtResource("1_hpwpe")
+shader_parameter/wear_map = ExtResource("5_5n3gu")
+shader_parameter/albedo_map = ExtResource("2_aa5v3")
+shader_parameter/nrh_map = ExtResource("4_wqwsj")
+shader_parameter/noise = ExtResource("3_ufp3y")
 shader_parameter/tint = Color(0.6392157, 0.36078432, 0.21960784, 1)
 shader_parameter/albedo_mix = null
 shader_parameter/scale = null

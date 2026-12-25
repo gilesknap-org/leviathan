@@ -58,6 +58,7 @@ force = 2.0
 interval = 0.17
 spread = 0.9
 spread_aim = 0.08
+zoom = 2.0
 recoil = 1.15
 recoil_side = 0.4
 ammo = &"rivets"

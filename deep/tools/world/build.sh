@@ -5,6 +5,8 @@
 #   build.sh materials        write res://world/materials/*.tres from library.gd
 #   build.sh kit              rebuild the station kit and props, then lay the artist's models over them
 #   build.sh adopt            import, then only the second half: after new files arrive in res://models
+#   build.sh scans <folder> [piece...]   the scanned pieces, over the kit's of the same name (scans.py fetch fills the folder)
+#   build.sh contact          the shade at the foot of furniture; the three above end with it
 #   build.sh pieces <out.png> <name[/degrees]>...   a picture of kit pieces side by side
 #   build.sh level <id> [rock|dress]   whole level; "dress" reuses the last rock, which is most of the time
 #   build.sh float <id>       find whatever hangs in the air (docs/FLOATING.md), into .tools/build/<id>/floating.json
@@ -22,10 +24,12 @@ case ${1:?command} in
 	setup) uv venv --allow-existing --python 3.12 .tools/venv && uv pip install --python "$py" numpy scipy scikit-image numba pillow meshoptimizer ;;
 	textures) "$py" import_settings.py; "$run" import ;;
 	materials) "$run" headless --script res://world/build/make_materials.gd ;;
-	kit) "$0" materials; "$py" -c "import export; export.write_kit()"; "$run" headless --script res://world/build/bake_kit.gd -- "$here/.tools/build/kit"; "$run" headless --script res://world/build/adopt_kit.gd; "$run" headless --script res://world/build/feet.gd ;;
-	adopt) "$run" import; "$0" materials; "$run" headless --script res://world/build/adopt_kit.gd; "$run" headless --script res://world/build/feet.gd ;;
+	kit) "$0" materials; "$py" -c "import export; export.write_kit()"; "$run" headless --script res://world/build/bake_kit.gd -- "$here/.tools/build/kit"; "$run" headless --script res://world/build/adopt_kit.gd; "$run" headless --script res://world/build/feet.gd; "$0" contact ;;
+	adopt) "$run" import; "$0" materials; "$run" headless --script res://world/build/adopt_kit.gd; "$run" headless --script res://world/build/feet.gd; "$0" contact ;;
+	scans) "$py" scan_models.py "${@:2}" && "$0" textures; "$0" materials; "$run" headless --script res://world/build/adopt_scans.gd -- "$here/.tools/build/scans"; "$run" headless --script res://world/build/feet.gd; "$0" contact ;;
+	contact) "$run" headless --script res://world/build/contact.gd ;;
 	pieces) "$run" render --script res://world/build/pieces.gd -- "$(realpath -m "$2")" "${@:3}" ;;
-	level) "$py" build.py "$2" "${3:-all}"; "$run" headless --script res://world/build/build_level.gd -- "$2" "$here/.tools/build/$2" ;;
+	level) "$run" python "$py" build.py "$2" "${3:-all}"; "$run" headless --script res://world/build/build_level.gd -- "$2" "$here/.tools/build/$2" ;;
 	float) mkdir -p ".tools/build/$2"; LIST="$here/.tools/build/$2/floating.json" FLOATING=$2 "$run" test floating ;;
 	look) out="$here/.tools/build/$2/floating"; mkdir -p "$out"; SIZE=${SIZE:-640x400} "$run" render --script res://world/build/look_at.gd -- "$2" "$out.json" "$out" "${3:-}" ;;
 	mend) "$run" headless --script res://world/build/mend.gd -- "$2" ;;

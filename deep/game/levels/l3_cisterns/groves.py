@@ -71,8 +71,11 @@ def lost_party(s):
 def library(s):
     """Months of notes, in the order she thought of them. 3 m, against a wall."""
     s.piece("shelf", 0, .1, 0, loose=0)
-    for h in (.46, .92, 1.38):
-        for i in range(5): s.piece(s.pick("book", "book", "book", "jar_specimen", "papers"), -.7 + i * .33, .05, s.rng.uniform(-30, 30), y=h, collide=False)
+    # The boards lie at 1.06, 1.56 and 2.10; these places on them are free of what the shelf itself carries
+    free = [(-.42, 1.06), (-.2, 1.06), (.02, 1.06), (.24, 1.06), (.35, 1.565), (-.22, 2.10), (0, 2.10), (.58, 2.10), (.80, 2.10)]
+    for i in range(15):
+        name, turn = s.pick("book", "book", "book", "jar_specimen", "papers"), s.rng.uniform(-30, 30)
+        if i < len(free): s.piece(name, free[i][0], 0, turn, y=free[i][1], scale=.45 if name == "papers" else 1.0, collide=False)
     s.on("crate_wood", 1.5, 0, 12, ("book", -.2, 0), ("book", -.18, .02, 40), ("jar_glow", .2, .1)); s.on("crate_wood_small", -1.45, -.1, -10, ("book", 0, 0), ("mug", .15, .1))
     s.piece("book", .5, -.6, 70, loose=1); s.piece("book", .9, -.75, 10, loose=1); s.piece("papers", -.3, -.8, 0, loose=1); s.piece("papers", .2, -1.0, 80, loose=1)
     camps.glow(s.L, *s.to(1.5, -.3, 1.2), 5, 1.3, "ffb066")
@@ -80,16 +83,16 @@ def library(s):
 
 def doorway(s):
     """Where she took her boots off before she came in. 3 m."""
-    s.piece("survey_post", -1.1, .1, 10, tilt=(2, -3)); s.piece("helmet", -1.1, .1, 30, y=1.2, collide=False); s.on("crate_wood", .1, .2, 6, ("jar_glow", -.3, .1), ("book", .1, 0), ("tin", .35, .15)); s.piece("crate_wood_small", 1.05, .15, -20, loose=.6)
+    s.piece("survey_post", -1.1, .1, 10); hx, hy, hz = s.L.pieces[-1]["pos"]; s.rng.uniform(-1, 1, 3); s.L.piece("helmet", hx, hy + 1.125, hz, s.yaw + 30, collide=False); s.on("crate_wood", .1, .2, 6, ("jar_glow", -.3, .1), ("book", .1, 0), ("tin", .35, .15)); s.piece("crate_wood_small", 1.05, .15, -20, loose=.6)
     s.piece("boots", -.55, -.55, 185); s.piece("boots", -.1, -.6, 172); s.piece("cable_bundle", 1.3, -.6, 40, loose=1, collide=False); s.piece("toolbox", -1.7, -.2, 70); s.piece("bottle", .75, -.35); s.piece("papers", .5, -.8, 60, loose=1); s.piece("frond_glow", 1.8, .4, 0, loose=1, scale=.6, collide=False)
     camps.glow(s.L, *s.to(-.2, 0, 1.2), 4, .9, "ffb066")
 
 
 def two_cups(s):
     """A table laid for two. One cup has been drunk from, every day; the other chair faces the rock."""
-    s.on("table_mess", 0, 0, 0, ("mug", -.6, -.35, 0), ("mug", .6, .35, 0), ("sketchbook", -.25, -.3, 10), ("jar_glow", 0, .05), ("tin", .2, .3), ("jar_specimen", .15, -.1), ("book", -.7, .25), ("book", -.68, .27, 30), ("papers", .45, -.25, 20), top=.79)
+    s.on("table_mess", 0, 0, 0, ("mug", -.6, -.35, 0), ("mug", .6, .35, 0), ("sketchbook", -.25, -.3, 10), ("jar_glow", 0, .05), ("tin", .2, .3), ("jar_specimen", .15, -.1), ("book", -.7, .25), ("book", -.68, .27, 30), ("papers", .45, -.25, 20), top=.757)
     s.piece("chair", -.55, -1.05, 175, loose=.6); s.piece("chair", .55, 1.05, 0, loose=0); s.piece("papers", -1.2, -.6, 50, loose=1); s.piece("book", 1.25, -.3, 15, loose=1)
-    camps.lantern(s.L, *s.to(-.1, .32, .79), energy=2.0, reach=5.5, shadow=False)
+    camps.lantern(s.L, *s.to(-.1, .32, .762), energy=2.0, reach=5.5, shadow=False)
 
 
 def drawing_seat(s):
@@ -100,12 +103,12 @@ def drawing_seat(s):
 
 def combed(s):
     """Threads she has drawn out and hung up to look at, longest first, each with its note. 2.2 m."""
-    a, b = s.to(-1.1, 0, 2.35), s.to(1.1, 0, 2.35); camps.put(s.L, props.line(a, b, .05), 0, 0, 0, name="Rail")
+    a, b = s.to(-1.15, 0, 2.35), s.to(1.15, 0, 2.35); camps.string(s.L, a, b, .05, [s.to(-.73 + i * .34, 0, 2.185) for i in (1, 3, 5)], "RailCords")
     for x in (-1.15, 1.15): camps.put(s.L, props.pole(2.42), *s.to(x, 0), x * 50, name="Pole")
     for i in range(6):
         x = -.85 + i * .34; s.L.piece("thread_single", *s.to(x, 0, 2.32), s.yaw + i * 50, .62 - i * .06, collide=False)
-        if i % 2: camps.paper(s.L, ("pale", "breath", "rings")[i // 2], *s.to(x + .12, -.03, 2.05), s.yaw, .2, .27, roll=2 * i - 5)
-    s.on("bench", 0, .12, 0, ("jar_specimen", -.8, 0), ("jar_glow", -.5, 0), ("jar_specimen", -.2, 0), ("papers", .2, 0, 10), ("jar_specimen", .55, 0), ("mug", .85, 0)); s.piece("crate_wood_small", 1.5, .1, 25)
+        if i % 2: camps.paper(s.L, ("pale", "breath", "rings")[i // 2], *s.to(x + .12, -.004, 2.05), s.yaw, .2, .27, roll=2 * i - 5)
+    s.on("bench", 0, .12, 0, ("jar_specimen", -.8, 0), ("jar_glow", -.5, 0), ("jar_specimen", -.2, 0), ("papers", .2, 0, 10), ("jar_specimen", .55, 0), ("mug", .85, 0), y=-.065, tilt=(0, -2.4)); s.piece("crate_wood_small", 1.5, .1, 25)
     camps.glow(s.L, *s.to(0, -.4, 1.5), 3.6, .9, "35d8ff")
 
 
@@ -124,7 +127,7 @@ def festoon(L, a, b, warm=1.3):
 
 def hanging(L, x, top, z, y, scale=.42):
     """Something she grew, in a pot at height y on a cord from the roof at `top`."""
-    camps.put(L, props.line((x, top + .3, z), (x + .01, y + .2, z), 0), 0, 0, 0, name="Cord"); camps.put(L, props.pot(.13), x, y, z, 0, name="Pot")
+    camps.put(L, props.line((x, top, z), (x + .01, y + .2, z), 0), 0, 0, 0, name="PotCords"); camps.put(L, props.pot(.13), x, y, z, 0, name="Pot")
     L.piece("frond_glow" if (x * 7) % 2 < 1.3 else "frond_tall", x, y + .18, z, (x * 97) % 360, scale=scale, collide=False)
 
 
@@ -137,10 +140,11 @@ def deck(L, x, y, z, bays=1, along="x"):
 
 def bunting(L, a, b, pics, sag=.35):
     """Her drawings on a string across a room."""
-    camps.put(L, props.line(a, b, sag), 0, 0, 0, name="Bunting"); yaw = -math.degrees(math.atan2(b[2] - a[2], b[0] - a[0]))
+    yaw = -math.degrees(math.atan2(b[2] - a[2], b[0] - a[0]))
+    at = [[a[k] + (b[k] - a[k]) * t - (sag * 4 * t * (1 - t) + .2 if k == 1 else 0) for k in range(3)] for t in ((i + .7) / (len(pics) + .4) for i in range(len(pics)))]
+    camps.string(L, a, b, sag, [(x, y + .17, z) for x, y, z in at], "BuntingCords")
     for i, w in enumerate(pics):
-        t = (i + .7) / (len(pics) + .4)
-        camps.paper(L, w, *(a[k] + (b[k] - a[k]) * t - (sag * 4 * t * (1 - t) + .2 if k == 1 else 0) for k in range(3)), yaw + 180 * ((i + 1) % 2) + (i % 3 - 1) * 6, .26, .34, roll=(i % 2) * 5 - 2)
+        camps.paper(L, w, *at[i], yaw + 180 * ((i + 1) % 2) + (i % 3 - 1) * 6, .26, .34, roll=(i % 2) * 5 - 2)
 
 
 PLACES = [

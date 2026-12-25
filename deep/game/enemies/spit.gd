@@ -3,6 +3,10 @@ class_name Spit extends Node3D
 
 const GRAVITY := 12.0
 
+## Made once: a round mesh takes some milliseconds, and up to five are thrown at a time.
+static var _drop: Mesh
+static var _tail: Mesh
+
 var velocity := Vector3.ZERO
 ## Where it is meant to come down.
 var mark := Vector3.ZERO
@@ -33,8 +37,11 @@ func _ready() -> void:
 	add_to_group(&"projectile")
 	var acid := kind == &"acid"
 	var color := "c8f53c" if acid else "ff7a2a"
-	Build.part(self, Build.ball(Vector3(0.26, 0.26, 0.36)), Build.paint(color, 0.0, 0.2, 2.2))
-	Build.part(self, Build.ball(Vector3.ONE * 0.14), Build.paint(color, 0.0, 0.2, 2.2), Vector3(0.05, 0.08, 0.2))
+	if not _drop:
+		_drop = Build.ball(Vector3(0.26, 0.26, 0.36))
+		_tail = Build.ball(Vector3.ONE * 0.14)
+	Build.part(self, _drop, Build.paint(color, 0.0, 0.2, 2.2))
+	Build.part(self, _tail, Build.paint(color, 0.0, 0.2, 2.2), Vector3(0.05, 0.08, 0.2))
 	var light := OmniLight3D.new()
 	light.light_color = Color(color)
 	light.light_energy = 1.6

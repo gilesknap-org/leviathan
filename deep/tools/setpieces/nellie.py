@@ -15,7 +15,25 @@ from kit import T, Kit, weathered
 from lib import TAU, fbm, gauss, smooth
 
 RNG = np.random.default_rng(14)
-hull, house, cabin, gear = Kit(), Kit(), Kit(), Kit()   # static parts
+
+
+class Fine(Kit):
+    """For what fills the screen from the helm seat: everything round has twice the sides."""
+
+    def lathe(self, prof, x=0, y=0, z=0, paint="steel", sides=16, *a, **k):
+        super().lathe(prof, x, y, z, paint, max(sides * 2, 14), *a, **k)
+
+    def ring(self, R, r, x=0, y=0, z=0, paint="rubber", sides=20, sec=8, *a, **k):
+        super().ring(R, r, x, y, z, paint, max(sides * 2, 32), sec * 2, *a, **k)
+
+    def tube(self, pts, r, paint="steel", sides=6, *a, **k):
+        super().tube(pts, r, paint, sides if sides < 5 else sides * 2, *a, **k)
+
+    def disc(self, r, x=0, y=0, z=0, paint="dial", sides=20, *a, **k):
+        super().disc(r, x, y, z, paint, sides * 2, *a, **k)
+
+
+hull, house, cabin, gear = Kit(), Kit(), Fine(), Kit()   # static parts
 NODES = {}                                              # name -> (kit, matrix, atlas)
 
 # ---------------------------------------------------------------- hull form
@@ -341,7 +359,8 @@ def build_cabin():
     for y in (.95, 1.85, 2.75):
         c.box(2 * WX - .12, .06, .07, 0, y, ROOF - .07, "cream", .01)
     c.tube([(-1.3, .5, ROOF - .06), (-1.3, 3.1, ROOF - .06), (-.8, 3.38, ROOF - .1)], .014, "steel", 6)
-    c.tube([(.9, .45, ROOF - .06), (.88, 2.0, ROOF - .055), (.9, 3.36, ROOF - .1), (1.0, 3.33, ROOF - .5)], .011, "black", 6)
+    c.tube([(.9, .45, ROOF - .06), (.88, 2.0, ROOF - .055), (.9, 3.36, ROOF - .1), (.9, 3.37, ROOF - .16)], .011, "black", 6)
+    c.box(.07, .05, .06, .9, 3.37, ROOF - .17, "steel")
     # console: a cabinet, a sloped panel and a flat top under the glass
     cy = 2.93
     c.box(2 * WX - .16, .56, .80, 0, cy, z + .40, "mint", .012)
@@ -492,9 +511,9 @@ def build_cabin():
 
 
 def wheel():
-    k = Kit()
+    k = Fine()
     R = .30
-    k.ring(R, .017, 0, 0, 0, "wood", 28, 7, "y")
+    k.ring(R, .017, 0, 0, 0, "wood", 36, 8, "y")
     k.cyl(.055, .06, 0, 0, 0, "brass", 14, "y", c=.012)
     for i in range(6):
         with k.push(Matrix.Rotation(TAU * i / 6, 4, "Y")):

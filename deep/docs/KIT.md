@@ -204,7 +204,7 @@ One model, one draw per material, 1,000 to 5,000 triangles: a corner that tells 
 | `wall_upper_window` | 4 x 4 x 0.5 | cell centre, wall on the -Z edge | opening 2.4 x 1.4 m, sill 1.25 m; nodes `glass` | 1752 | Upper-storey wall with the marine window, for galleries and offices that look down into a hall. Glass is a separate node. |
 | `wall_vent` | 4 x 4.02 x 0.5 | cell centre, wall on the -Z edge | crawl opening 1.2 x 1.2 m at floor level; nodes `grille` | 2387 | Room wall with a crawl opening. The grille is node `grille`; hide or drop it to open. |
 | `wall_window` | 4 x 4 x 0.5 | cell centre, wall on the -Z edge | opening 2.4 x 1.4 m, sill 1.25 m; nodes `glass` | 1880 | Marine window, 2.4 x 1.4 m, armoured glass in a bolted frame. Glass is a separate node. |
-| `warden_alcove` | 4.74 x 4.05 x 3.97 | floor centre of the mouth; it opens to -Z and goes back 3.6 m. The mouth fills a 4 x 4 m wall cell | marker `rest`: a warden lies here, facing out. Clear 3.6 x 3.2 x 3.6 m. One-sided: rock or flesh belongs round it; nodes `glow`, `rest`, `light` | 1996 | Resting place of a warden: a scalloped hollow, worn smooth by one great body turning round in it for longer than there have been miners. |
+| `warden_alcove` | 4.74 x 4.05 x 4.21 | floor centre of the mouth; it opens to -Z and goes back 3.6 m. The mouth fills a 4 x 4 m wall cell | marker `rest`: a warden lies here, facing out. Clear 3.6 x 3.2 x 3.6 m. Closed at the back; nodes `glow`, `rest`, `light` | 2846 | Resting place of a warden: a scalloped hollow, worn smooth by one great body turning round in it for longer than there have been miners. |
 
 
 ## Props
@@ -430,8 +430,8 @@ One model, one draw per material, 1,000 to 5,000 triangles: a corner that tells 
 | `vance_rug` | 1.6 x 0.02 x 1 | floor centre |  | 192 | Woven rug, 1.6 x 1 m, curled at one corner. |
 | `vance_stove` | 0.7 x 2 x 0.78 | floor centre | node `glow` is the fire behind the door; marker `light`; marker `steam` over the kettle spout; nodes `glow`, `light`, `steam` | 1396 | Pot-bellied enamel stove, 0.5 m wide, with its flue, a kettle on top and a glow behind the mica. The warmest thing in the cave. |
 | `vending_machine` | 0.92 x 1.9 x 0.78 | floor centre | node `lamp` is the lit front; marker `light`; nodes `lamp`, `light` | 1198 | FIZZ HOPPER, the drink that goes down. 0.9 x 1.9 m, lit front. A useful pool of colour in a dark mess hall. |
-| `vessel_gill` | 1.88 x 0.87 x 0.58 | centre of the hole, on the wall | 1.0 x 0.24 m slit, breathing: blend shape `flare` | 392 | Slit of a gill, 1.6 m long. Scale it, repeat it in rows; it opens with the breath. |
-| `vessel_opening` | 1.97 x 1.97 x 1.31 | centre of the hole, on the wall | 1 m wide inside, 1.2 m deep, blind. Marker `spawn` at the back; nodes `spawn` | 530 | Cut vessel in a wall, 1 m across. Things crawl out of it. |
+| `vessel_gill` | 1.88 x 0.87 x 0.75 | centre of the hole, on the wall | 1.0 x 0.24 m slit, breathing: blend shape `flare` | 700 | Slit of a gill, 1.6 m long. Scale it, repeat it in rows; it opens with the breath. |
+| `vessel_opening` | 1.97 x 1.97 x 1.39 | centre of the hole, on the wall | 1 m wide inside, 1.2 m deep, blind. Marker `spawn` at the back; nodes `spawn` | 838 | Cut vessel in a wall, 1 m across. Things crawl out of it. |
 | `washing_line` | 3 x 0.79 x 0.14 | centre of the line, between its 3 m apart ends |  | 1352 | Washing, long dry: a striped shirt, a jumper, odd socks and a towel on 3 m of rope. |
 | `workbench` | 2.47 x 2.12 x 1 | floor centre | stand 0.7 m in front (-Z); marker `item` is where a weapon lies; `light` above; amber in node `amber`; nodes `amber`, `lamp`, `item`, `light` | 6998 | Upgrade station: timber-topped steel bench with vice, drill press, tool board, lamp and a rack of glowing amber cells. The cells and the lamp make it easy to spot across a dark room. |
 

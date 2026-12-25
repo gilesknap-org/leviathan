@@ -6,6 +6,7 @@ dress  keep the last rock and redo rooms, props, lights and nodes (rock changes 
 import importlib.util
 import json
 import pickle
+import re
 import sys
 import time
 from pathlib import Path
@@ -75,8 +76,8 @@ def place(L, kit):
                 c = (lo + hi) / 2
                 dims = np.maximum(np.abs(hi - lo), 0.02)
                 boxes.append(dict(xf=rows(rot, rot @ c + pos), size=dims, surface=surface_of(name)))
-            if k.get("shape"):
-                shapes.append(dict(mesh=name, xf=rows(rot * s, pos), surface=surface_of(name)))
+            if k.get("shape"):  # corridor_straight_b stops the player as the piece it stands in for
+                shapes.append(dict(mesh=re.sub(r"^(corridor_\w+?)_[bc](?=@|$)", r"\1", name), xf=rows(rot * s, pos), surface=surface_of(name)))
     for r in L.ramps:
         boxes.append(dict(xf=rows(r["basis"], r["pos"]), size=r["size"], surface=r["surface"]))
     for lo, hi in L.colliders:
@@ -156,7 +157,7 @@ def main():
     for w in fix.unused():
         print("rests.json: nothing is at", w)
     data = dict(id=L.id, title=L.title, rock=rock, settings=L.settings, custom=customs,
-        kit=[dict(mesh=k[0], xf=v) for k, v in batches.items()], scatter=scatter, boxes=boxes, shapes=shapes, singles=singles,
+        kit=[dict(mesh=k[0], xf=v) for k, v in batches.items()], scatter=scatter, boxes=boxes, shapes=shapes, singles=singles, crags=L.crags,
         lights=L.lights, waters=L.waters, decals=L.decals, nodes=L.nodes, marks=L.marks, links=L.links, looks=L.looks, views=L.views, occluders=L.occluders, hung=HUNG, puzzles=L.puzzles)
     out.info["pieces"] = len(L.pieces)
     out.write(data)

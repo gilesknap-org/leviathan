@@ -1,17 +1,19 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_48ver"]
-[ext_resource type="Texture2D" path="res://world/textures/concrete/albedo.webp" id="2_a7m28"]
-[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_txef5"]
-[ext_resource type="Texture2D" path="res://world/textures/concrete/nrh.webp" id="4_5gfbm"]
+[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_a7m28"]
+[ext_resource type="Texture2D" path="res://world/textures/concrete/albedo.webp" id="2_txef5"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_5gfbm"]
+[ext_resource type="Texture2D" path="res://world/textures/concrete/nrh.webp" id="4_syk6r"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_wear/wear.webp" id="5_l0ov3"]
 
 [resource]
 resource_name = "tile_white"
 render_priority = 0
-shader = ExtResource("1_48ver")
-shader_parameter/albedo_map = ExtResource("2_a7m28")
-shader_parameter/nrh_map = ExtResource("4_5gfbm")
-shader_parameter/noise = ExtResource("3_txef5")
+shader = ExtResource("1_a7m28")
+shader_parameter/wear_map = ExtResource("5_l0ov3")
+shader_parameter/albedo_map = ExtResource("2_txef5")
+shader_parameter/nrh_map = ExtResource("4_syk6r")
+shader_parameter/noise = ExtResource("3_5gfbm")
 shader_parameter/tint = Color(0.7490196, 0.76862746, 0.73333335, 1)
 shader_parameter/albedo_mix = null
 shader_parameter/scale = null

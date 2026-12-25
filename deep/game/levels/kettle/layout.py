@@ -259,11 +259,11 @@ def kitchen(L):
         x = 2.2 + i * 0.35
         m.tube("steel", [(x, 2.56, -1.9), (x, 2.5, -1.9)], 0.004, 5)
         if i % 3 == 0:
-            m.lathe("copper", [(0, 0), (0.12, 0), (0.13, 0.06)], (x, 2.2, -1.9), euler(90), seg=24); m.rod("copper", (x, 2.32, -1.9), (x, 2.5, -1.9), 0.008)
+            m.lathe("copper", [(0, 0), (0.12, 0), (0.13, 0.06), (0.127, 0.06), (0.117, 0.004), (0, 0.004)], (x, 2.2, -1.9), euler(90), seg=24); m.rod("copper", (x, 2.32, -1.9), (x, 2.5, -1.9), 0.008)
         elif i % 3 == 1:
             m.rod("steel", (x, 2.5, -1.9), (x, 2.2, -1.9), 0.005); m.lathe("steel", [(0, 0), (0.03, 0.005), (0.045, 0.03)], (x, 2.17, -1.9), seg=16)
         else:
-            m.lathe("steel_dark", [(0, 0), (0.1, 0), (0.115, 0.035)], (x, 2.26, -1.9), euler(90), seg=24); m.rod("steel_dark", (x, 2.36, -1.9), (x, 2.5, -1.9), 0.008)
+            m.lathe("steel_dark", [(0, 0), (0.1, 0), (0.115, 0.035), (0.112, 0.035), (0.097, 0.004), (0, 0.004)], (x, 2.26, -1.9), euler(90), seg=24); m.rod("steel_dark", (x, 2.36, -1.9), (x, 2.5, -1.9), 0.008)
     L.mesh(m, solid=False, name="KitchenShelves")
     clutter(L, 3.6, 6.9, 1.55, -3.45, "tin tin tin tin tin", gap=0.082); clutter(L, 3.6, 6.9, 1.95, -3.45, "tin tin bottle tin"); clutter(L, 3.6, 5.6, 2.35, -3.45, "tin tin tin", gap=0.082)
     for i in range(7):
@@ -525,7 +525,7 @@ def lived_in(L):
     # Round the window: things to look at while not looking out
     for i, (name, dz) in enumerate((("plant_pots", 5.72), ("bottle", 6.15), ("photo_frame", 6.5), ("tin", 6.75), ("shell_cluster", 7.05))):
         L.piece(name, 13.86, 1.17, dz, 90 + i * 9, {"plant_pots": 0.34, "shell_cluster": 0.35}.get(name, 0.9), collide=False)
-    pic("photo_frame", 0.32, 1.62, 8.4, -70); pic("photo_frame", 13.62, UP + 1.33, 1.25, 80); pic("sketchbook", 13.6, UP + 1.33, 1.72, 60); pic("pressed_plants", 13.97, 1.95, 9.05, 90); pic("washing_line", 7.95, 2.62, 0.62, 0)
+    pic("photo_frame", 0.32, 1.405, 9.11, -70); pic("photo_frame", 13.62, UP + 1.33, 1.25, 80); pic("sketchbook", 13.6, UP + 1.33, 1.72, 60); pic("pressed_plants", 13.97, 1.95, 9.05, 90); pic("washing_line", 7.95, 2.62, 0.62, 0)
     pic("sketchbook", 12.62, UP + 0.455, 7.05, 30); pic("vance_rug", 7.95, 0.0, 1.3, 0)
     # Kit's three theories, one a visit. Each is crossed out by the next
     for i, (text, when) in enumerate((("THE THUMP\n\nSecret railway.\nEvery 9 seconds.\nQ.E.D.", "stage>=1"), ("THE THUMP\n\nNot a railway.\nVery big clock.\nQ.E.D.", "stage>=2"), ("THE THUMP\n\nNot a clock.\nWaterwheel, 31 m.\nQ.E.D.", "stage>=3"))):

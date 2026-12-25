@@ -139,6 +139,10 @@ func cutscene(id: StringName, seen := false) -> void:
 	_zone_clock = minf(_zone_clock, QUIET - 8.0)
 	cutscene_finished.emit(id)
 
+## A scene is running, and just now there is nothing to be seen.
+func in_black() -> bool:
+	return in_cutscene and _player.is_black()
+
 ## End the running cutscene as if it had been skipped.
 func end_cutscene() -> void:
 	_player.abort()

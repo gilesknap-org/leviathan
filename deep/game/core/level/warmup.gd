@@ -36,8 +36,9 @@ static func run(level: Level) -> void:
 	var acid := AcidPool.new()
 	acid.radius = 0.01
 	acid.monitoring = false
-	acid.set_physics_process(false)
 	camera.add_child(acid)
+	# Only now: coming into the tree switches it on
+	acid.set_physics_process(false)
 	acid.position = Vector3(0, 0, -2)
 	shown.append(acid)
 	for i in 3:

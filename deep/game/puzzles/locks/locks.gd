@@ -231,7 +231,6 @@ func _build() -> void:
 	_boat_x = _middle(0)
 	var m := Mold.new()
 	m.grime = 0.0
-	Shell.floor_of(m, size, {floor = "~old_stone"})
 	var w := size.x
 	var h := size.y
 	Shell.rock_face(m, "~old_stone", Transform3D(Basis.IDENTITY, Vector3(0, h * 0.5, -12.0)), Vector2(w + 0.75, h + 0.7), 0.32, 3, 0.24)
@@ -240,6 +239,8 @@ func _build() -> void:
 		Shell.rock_face(m, "~old_stone", Transform3D(Basis(Vector3.UP, PI), Vector3(s * 4.7, h * 0.5, 0.0)), Vector2(7.4, h + 0.7), 0.3, 9 + int(s), 0.24)
 	Shell.rock_face(m, "~old_stone", Transform3D(Basis(Vector3.UP, PI), Vector3(0, 5.8, 0.0)), Vector2(2.2, 6.4), 0.28, 12, 0.24)
 	Shell.rock_face(m, "~old_stone", Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0, h, -6.0)), Vector2(w + 0.75, 12.75), 0.32, 14, 0.3)
+	m.close("~old_stone", -2.0)
+	Shell.floor_of(m, size, {floor = "~old_stone"})
 	Shell.door_frame(m, "~old_stone")
 	_flight(m)
 	m.build(self, "Shell")
@@ -366,6 +367,8 @@ func _works() -> void:
 			var a := TAU * i / 4.0 + 0.4
 			m.tube("brass", [Vector3(0, 0, 0.05), Vector3(cos(a) * 0.2, sin(a) * 0.2, 0.06)], 0.011, 6)
 		m.drum("brass", 0.045, 0.05, Mold.turned(Vector3(0, 0, 0.03), 0, 90), 14)
+		# Its shaft, out of the pier.
+		m.tube("steel_dark", [Vector3(0, 0, -0.12), Vector3(0, 0, 0.05)], 0.02, 10)
 		# A drop of water, falling.
 		m.plate("ceramic", PackedVector2Array([Vector2(0, 0.055), Vector2(0.03, 0.0), Vector2(0.022, -0.03), Vector2(0, -0.042), Vector2(-0.022, -0.03), Vector2(-0.03, 0.0)]), 0.006, Vector3(0, 0, 0.08), 0.001)
 		m.build(wheel.body, "Wheel")
@@ -381,6 +384,11 @@ func _works() -> void:
 		q.tube("steel_dark", [Vector3(0, 0.5, 0.04), Vector3(0, 0.06, 0.04)], 0.008, 6)
 		q.hoop("brass", 0.075, 0.014, Mold.turned(Vector3(0, -0.03, 0.05), 0, 90), 24, 8)
 		q.build(pull.body, "Ring")
+		# The eye it runs through, on the pier.
+		var eye := Mold.new()
+		eye.tube("steel_dark", [p + Vector3(0, 1.98, 0.24), p + Vector3(0, 1.98, 0.40)], 0.014, 8)
+		eye.block("steel_dark", Vector3(0.05, 0.05, 0.05), p + Vector3(0, 1.98, 0.40), 0.006)
+		eye.build(self, "Eyes")
 		pull.pressed.connect(func(_w: KeyPiece) -> void: _gate(k))
 		# The gate itself: bronze bars across the way, from bed to beam.
 		var gate := Node3D.new()

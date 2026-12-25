@@ -32,6 +32,7 @@ func _configure() -> void:
 	senses.angle = 360.0
 	senses.memory = 60.0
 	charge_speed = 12.0
+	charge_least = 4.5
 	stun_time = 3.2
 	plates = [&"plate_chest", &"plate_arm_l", &"plate_arm_r", &"plate_back"]
 	_saw = Attack.make({clip = &"attack_a", damage = 26.0, far = 3.9, reach = 2.7, arc = 130.0, windup = 0.85, recovery = 0.7, cooldown = 1.1, force = 11.0,

@@ -18,7 +18,7 @@ const DEFAULTS := {
 	toggle_crouch = false, toggle_sprint = false, toggle_aim = false,
 	subtitles = true, subtitle_size = 1.0, reduce_motion = false, shake = 1.0, colour_safe = false,
 	head_bob = 1.0, hud_size = 1.25,
-	bindings = {}, pad_layout = 0,
+	bindings = {}, pad_style = 0,
 	# Not the player's: see AutoResolution
 	auto_step = 0,
 }
@@ -37,12 +37,14 @@ var values := DEFAULTS.duplicate(true)
 var volatile := false
 var auto_resolution := AutoResolution.new()
 var _authored := {}
+## Another quality has another grid for the mist, made in the next picture.
+var _renewed := false
 var _lowpass: AudioEffectLowPassFilter
 
 func _init() -> void:
 	_make_buses()
 	_read()
-	Controls.pad_layout = int(num(&"pad_layout"))
+	Controls.pad_layout = int(num(&"pad_style"))
 	Controls.install(values.bindings)
 
 func _ready() -> void:
@@ -56,6 +58,11 @@ func _ready() -> void:
 		get_tree().root.size_changed.connect(_apply_viewport)
 	apply_all()
 	Input.joy_connection_changed.connect(_on_pad)
+
+func _exit_tree() -> void:
+	# Without a screen it was never put in
+	if not auto_resolution.is_inside_tree():
+		auto_resolution.free()
 
 ## Said once; the player's own choice stands.
 func _first_start() -> void:
@@ -112,7 +119,7 @@ func put(key: StringName, value: Variant) -> void:
 	if key == &"quality":
 		for k: String in PRESETS[int(value)]:
 			values[k] = PRESETS[int(value)][k]
-	if key == &"pad_layout":
+	if key == &"pad_style":
 		# A new layout starts clean, or old changes would leave two moves on one button.
 		for bound: String in values.bindings.keys():
 			if bound.ends_with("/1"):
@@ -145,14 +152,21 @@ func save() -> void:
 
 func _read() -> void:
 	var file := ConfigFile.new()
-	if file.load(PATH) != OK:
-		return
+	if file.load(PATH) == OK:
+		take(file)
+
+func take(file: ConfigFile) -> void:
 	for key: String in DEFAULTS:
 		var value: Variant = file.get_value("settings", key, DEFAULTS[key])
 		# A number saved as another number type is fine; anything else is ignored.
 		var numeric := (value is float or value is int) and (DEFAULTS[key] is float or DEFAULTS[key] is int)
 		if typeof(value) == typeof(DEFAULTS[key]) or numeric:
 			values[key] = value
+	# Before there was "pad_style", the first layout was the classic one, and nobody can tell now who chose it. Only
+	# those who put their own buttons on top of it keep it.
+	if not file.has_section_key("settings", "pad_style") and int(file.get_value("settings", "pad_layout", 0)) == 0 \
+			and values.bindings.keys().any(func(key: String) -> bool: return key.ends_with("/1")):
+		values.pad_style = Controls.CLASSIC
 
 func _make_buses() -> void:
 	for bus in BUSES:
@@ -194,8 +208,14 @@ func _apply(key: StringName) -> void:
 		&"resolution", &"antialiasing", &"shadows", &"quality":
 			_apply_viewport()
 	if key in [&"quality", &"sdfgi", &"volumetrics", &"ssr", &"ssao", &"ssil", &"glow", &"brightness"]:
+		_renewed = key == &"quality"
 		for env: Environment in _authored.keys():
 			apply_environment(env)
+		if _renewed:
+			await RenderingServer.frame_post_draw
+			_renewed = false
+			for env: Environment in _authored.keys():
+				apply_environment(env)
 
 ## Vertical sync keeps the pace by itself. A limit of 60 besides, on a screen that shows 59.997, drops a picture every few seconds.
 func _apply_limit() -> void:
@@ -253,13 +273,16 @@ func apply_environment(env: Environment) -> void:
 		return
 	if not _authored.has(env):
 		_authored[env] = {
-			sdfgi = env.sdfgi_enabled, volumetrics = env.volumetric_fog_enabled, ssr = env.ssr_enabled,
+			sdfgi = env.sdfgi_enabled, volumetrics = env.volumetric_fog_enabled, sky = env.volumetric_fog_sky_affect, ssr = env.ssr_enabled,
 			ssao = env.ssao_enabled, ssil = env.ssil_enabled, glow = env.glow_enabled,
 			fog = env.fog_enabled, ambient = env.ambient_light_energy, adjust = env.adjustment_brightness,
 		}
 	var was: Dictionary = _authored[env]
 	env.sdfgi_enabled = was.sdfgi and on(&"sdfgi")
 	env.volumetric_fog_enabled = was.volumetrics and on(&"volumetrics")
+	# In the picture in which the engine throws the mist away the sky still asks for it and gets pure white. So the sky does not ask then,
+	# nor where there is no mist, as when somebody steps from the mist into the open.
+	env.volumetric_fog_sky_affect = was.sky if env.volumetric_fog_enabled and not _renewed else 0.0
 	env.ssr_enabled = was.ssr and on(&"ssr")
 	env.ssao_enabled = was.ssao and on(&"ssao")
 	env.ssil_enabled = was.ssao and on(&"ssil")

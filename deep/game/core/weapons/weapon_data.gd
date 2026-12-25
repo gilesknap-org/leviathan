@@ -33,8 +33,9 @@ enum Kind { MELEE, GUN, BEAM, FLARE, GRAPPLE }
 @export var bloom_recovery := 6.0
 @export var recoil := 1.1
 @export var recoil_side := 0.4
-@export var aim_fov := 0.72
-@export var aim_time := 0.16
+## How many times larger things look through the sights.
+@export var zoom := 1.0
+@export var aim_time := 0.13
 @export var draw_time := 0.36
 @export var noise := 34.0
 

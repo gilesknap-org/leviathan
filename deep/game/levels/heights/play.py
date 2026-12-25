@@ -126,7 +126,7 @@ def things(L, B):
     L.node("HeightsToken", (-34, 1.35, 35.0), name="TokenLake", which="lake")
     L.puzzle("railway", *golf.VILLAGE)
     L.node("Interactable", (3.0, T + 1.2, -26.4), 180, name="TokenSlot", verb="Insert three tokens", needs_flag="heights_parade_done", locked_text="Bring three tokens after the parade", once=True, extra_reach=0.4)
-    L.node("UpgradeBench", (-3.3, 0, -13.1), 180, name="Bench")
+    L.node("UpgradeBench", (-3.3, 0, -13.1), 0, name="Bench")
     for k, x, y, z, n in (("rivets", 57.2, 1.1, -2.8, 8), ("rivets", 27.6, 0, 3.4, 8), ("rivets", -11.4, 1.08, -11.9, 10), ("injector", -9.0, 1.08, -11.9, 1), ("rivets", 14.6, 1.66, 28.0, 0), ("rivets", 14.0, 1.43, 40.9, 12), ("injector", 12.8, 1.43, 40.9, 1), ("rivets", 36.8, 0.65, 40.8, 10),
             ("rivets", -46.6, -0.2, 26.4, 10), ("rivets", -28.2, 0.19, 33.2, 8), ("flare", -45.6, -0.2, 42.8, 1), ("rivets", 36.6, 0.6, -18.8, 8), ("rivets", -6.6, T + 0.8, -28.6, 10), ("rivets", -33.6, 0, -12.8, 14), ("injector", 6.8, 0.46, 12.6, 1), ("rivets", 2.8, 0.46, 9.6, 12), ("rivets", -16.6, 0, 9.0, 10), ("flare", 48.6, 0, -4.2, 1), ("rivets", 34.6, 0.66, -3.5, 10), ("rivets", 11.9, T, -16.2, 14), ("injector", 0.2, T, -23.4, 1)):
         if n:

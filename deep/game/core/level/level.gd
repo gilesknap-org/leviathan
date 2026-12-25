@@ -57,6 +57,8 @@ func _ready() -> void:
 
 func _begin() -> void:
 	await get_tree().physics_frame
+	while Game.placing:
+		await get_tree().process_frame
 	await Coop.gather()
 	if first_objective and not Game.objective:
 		Game.set_objective(first_objective)

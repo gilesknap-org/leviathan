@@ -426,6 +426,7 @@ func _build() -> void:
 	c.grime = 0.0
 	Shell.cave(c, size, "rock_living", 0.38, 33, false, 0.5)
 	c.solid_faces("rock_living", &"stone")
+	c.close("rock_living", -4.0)
 	c.build(self, "Shell")
 	_pool()
 	_make_flowers()

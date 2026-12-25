@@ -69,13 +69,13 @@ def arrival(L):
 def east(L):
     L.zone("Gallery", (13, 16, 26), (28, 28, 45), "", ambience="amb_heart"); L.zone("MudHouse", (28, 18, 28), (40, 22, 40), "Mud House", ambience="amb_shaft")
     L.zone("Yard", (29.5, 16.5, 0), (43, 25, 27), "Pipe Yard", ambience="amb_heart")
-    L.log("SiteVisit", 3.5, 25.03, 46.4, *T.SITE, yaw=200); L.log("MudLog", 37.6, 18.82, 37.8, *T.MUD, yaw=30)
+    L.log("SiteVisit", 3.5, 25.03, 46.4, *T.SITE, yaw=200); L.log("MudLog", 36.95, 18.83, 39.55, *T.MUD, yaw=30)
     fight(L, "FightGallery", (17, 16, 26), (27, 26, 38), residents=[("host", 20.6, 21, 31.6, 30), ("host", 24.6, 17.9, 36.2, 60)])
     fight(L, "FightYard", (30, 16, 1), (43, 24, 26), waves=["host*2, skitter*2", "skitter*3, spitter", "host*2"], next_when_left=1, wave_delay=2.0,
         spawns=[(41.5, 17.0, 3.5, 90, FOOT), (31.2, 17.0, 25.4, 0, FOOT), (43.0, 21.0, 14.0, 90, SKIT), (36.5, 17.0, 1.8, 180, FOOT), (41.8, 17, 24.5, 45, FOOT), (41.6, 17.0, 14.0, 90, FOOT)], residents=[("host", 39.5, 17, 9, 200)], nightmare_waves=["host*2, spitter"])
     L.node("EngineLoader", (36, 17.0, 23.2), 0, name="Loader", travel=17.0); L.node("Switch", (31.0, 18.1, 24.8), 90, name="LoaderLever", verb="Start the pipe loader", two_way=True)
     for x, z in ((40.6, 20.5), (32.2, 7.6), (40.8, 5.8)): L.node("ExplosiveBarrel", (x, 17, z), name=f"YardBarrel{int(x)}{int(z)}")
-    L.pickup("rivets", 30.2, 18.0, 38.4, 18); L.pickup("shells", 35.2, 18.0, 33.4, 6); L.pickup("injector", 31.0, 18.78, 38.9, 1); L.pickup("rivets", 39.6, 17, 11.5, 12); L.pickup("amber", 41.8, 17, 2.2, 1)
+    L.pickup("rivets", 30.2, 18.0, 38.4, 18); L.pickup("shells", 35.2, 18.0, 33.4, 6); L.pickup("injector", 31.0, 18.78, 38.4, 1); L.pickup("rivets", 39.6, 17, 11.5, 12); L.pickup("amber", 41.8, 17, 2.2, 1)
     # What one may arrive with is 36 rivets and 6 shells, and the first two fights used to eat all of it
     L.pickup("rivets", 12.6, 24.05, 46.8, 18); L.pickup("shells", 15.4, 23.9, 40.0, 6); L.pickup("rivets", 36.0, 17, 24.6, 18); L.pickup("shells", 39.4, 17, 16.6, 6)
     L.secret("LostProperty", (45.6, 17.5, 25.6), (53.6, 22, 33.5), "Lost property"); L.pickup("amber", 50.6, 18.0, 28.2, 2); L.pickup("injector", 47.8, 18.0, 28.0, 1); L.pickup("shells", 51.6, 18, 30.6, 6)
@@ -91,14 +91,14 @@ def hub(L):
 
 def west(L):
     L.zone("Ledges", (-42, 24, 20), (-14, 34, 48), "", ambience="amb_heart"); L.zone("Vein", (-60, 28, -10), (-38, 38, 24), "", ambience="amb_body"); L.zone("Shelf", (-52, 33, -24), (-32, 42, -2), "Wardens' Shelf", ambience="amb_heart")
-    fight(L, "FightLedge", *(np.minimum(at(-30, 45, 24), at(-50, 38, 24)) - (0, 1, 0), np.maximum(at(-30, 38, 34), at(-50, 45, 34))), waves=["skitter*2"], spawns=[(*at(-49, 43, 31), 100, FOOT), (*at(-40, 43.5, 33), 100, SKIT), (*at(-28, 43.5, 31), 100, SKIT)])
+    fight(L, "FightLedge", *(np.minimum(at(-30, 45, 24), at(-50, 38, 24)) - (0, 1, 0), np.maximum(at(-30, 38, 34), at(-50, 45, 34))), waves=["skitter*2"], spawns=[(*at(-49, 43, 31), 100, FOOT), (*at(-40, 41.0, 28.35), 100, SKIT), (*at(-28, 42.0, 26.25), 100, SKIT)])
     c = at(-107, 42, 34.2)
     fight(L, "FightShelf", tuple(c + (-9, -1.5, -11)), tuple(c + (9, 8, 11)), waves=["skitter*4", "spitter, skitter*3", "host*2, skitter*2"], next_when_left=1, wave_delay=2.0,
         spawns=[(*at(-116, 42, 34.2), 60, FOOT), (*at(-98, 41, 34.2), 120, FOOT), (*at(-107, 50.5, 34.3), 73, FOOT), (*at(-112, 43.5, 39), 60, SKIT), (*at(-102, 43.0, 40), 100, SKIT)], nightmare_waves=["spitter, host*2"])
     for k, (phi, r) in enumerate(((-104, 39), (-110, 40))): q = at(phi, r, 34.3); L.node("Marker3D", p3(q), yaw_to(q, (0, 34, 0)), name=f"ShelfAlly{k}")
     L.secret("SideVein", tuple(at(-79, 67.5, 34.5) - (4, 1.8, 4)), tuple(at(-79, 67.5, 34.5) + (4, 3, 4)), "Side vein"); L.node("EngineLeaf", p3(at(-70.4, 56.5, 33.3)), 110, name="SideLeaf", radius=1.75, open_for=2.4)
     for a, k, n in ((-78, "amber", 2), (-81, "injector", 1), (-79, "rivets", 18)): L.pickup(k, *at(a, 69 if k == "amber" else 66.5, 32.9), n)
-    L.pickup("amber", *at(-111, 48, 34.3), 1); L.pickup("rivets", *at(-103, 48.5, 34.3), 18); L.pickup("injector", *at(-108, 50, 34.3), 1); L.pickup("shells", *at(-46, 43.2, 29), 4)
+    L.pickup("amber", *at(-111, 48, 34.3), 1); L.pickup("rivets", *at(-103, 48.5, 34.3), 18); L.pickup("injector", *at(-108, 50, 34.3), 1); L.pickup("shells", *at(-46, 42.2, 28.75), 4)
     L.pickup("rivets", -26.4, 28.4, 31.6, 18); L.pickup("shells", -44.0, 33.82, -13.4, 6)
     # The shoulder of the heart, and the old scar
     L.zone("Shoulder", (-14, 32, -16), (12, 38, -3), "", ambience="amb_heart"); q = np.array([-4.4, 34.0, -8.4]); L.node("EngineHand", p3(q), name="Scar", secret="HandSecret", extra_reach=0.6)
@@ -106,7 +106,7 @@ def west(L):
     L.node("GrapplePoint", (-2.0, 42.6, -13.4), name="HookCrown"); L.link((-2.5, 33.0, -11), (-0.5, 40.0, -11.4), both=False, kind="grapple", enemies=False)
     L.pickup("shells", 6.4, 33.3, -9.6, 6)
     # Dr Vance's last listening post: the quiet stretch between the feeds
-    L.node("EngineChime", POST, 180, name="PostChime", brass=True); L.node("EnginePost", POST, 180, name="LastPost", chime="@PostChime", cards=[0.0, 0.385, 0.40]); L.log("PostLog", POST[0] + 1.5, 33.82, -11.9, *T.POST, yaw=200)
+    L.node("EngineChime", POST, 180, name="PostChime", brass=True); L.node("EnginePost", POST, 180, name="LastPost", chime="@PostChime", cards=[0.0, 0.385, 0.40]); L.log("PostLog", POST[0] + 1.5, 33.77, -11.9, *T.POST, yaw=200)
     L.checkpoint("NorthLedge", *at(150, 41.5, 26.8), yaw=-60, size=(5, 3, 5))
 
 
@@ -124,13 +124,13 @@ def two(L):
     L.zone("Auricle", (-80, 5, -12), (-49, 22, 16), "The Auricle", ambience="amb_body"); L.node("EngineLeaf", (-47.4, 9.9, 5.55), 87, name="Valve", radius=2.55, rest_flag="l5_feed_2")
     L.water(-81, -12, -49, 16, 7.35, "brine", depth=2.4)
     fight(L, "FightAuricle", (-78, 6, -10), (-55.5, 18, 14), waves=["spitter*2, skitter*2", "skitter*4"], next_when_left=1, wave_delay=2.5, spawns=[(-75.5, 8.4, 3.8, -90, FOOT), (-68, 8.4, -8.0, -100, FOOT), (-73, 14, -5, -90, SKIT), (-58, 13, 12, 200, SKIT), (-60, 8.1, -4.4, -90, SKIT)], nightmare_waves=["spitter*2"])
-    L.node("EngineFeed", (-74.6, 9.45, 5.7), 90, name="Feed2", number=2); L.mark("feed 2", -73.2, 8.4, 5.5, reach=False)
+    L.node("EngineFeed", (-74.6, 9.45, 5.7), 90, name="Feed2", number=2); L.mark("feed 2", -73.2, 8.4, 5.5)
     L.node("EngineLift", (-68.5, 8.4, -11.5), name="Updraught", radius=2.3, height=27.5, speed=9.0, toss=(3.5, 0, -1.4), needs_flag="l5_feed_2"); L.link((-68, 8.4, -9.4), (-62, 34.3, -14.5), kind="lift", enemies=False)
     for a, b in (((-59, 8.05, 6.2), (-61, 8.0, 6.5)), ((-63, 8.05, 5.6), (-65, 8.3, 2.4)), ((-69, 8.3, 2.4), (-71.2, 8.4, 4.4)), ((-65, 8.3, -1.2), (-62, 8.1, -3.6)), ((-66.6, 8.3, -1.2), (-67.4, 8.4, -5.8))): L.link(a, b, both=True, kind="jump")
     L.pickup("rivets", -42.4, 7.63, 7.2, 18); L.pickup("shells", -42.4, 7.6, 4.6, 6)    # before the valve
     L.pickup("amber", -59.4, 8.2, -5.0, 1); L.pickup("rivets", -68.8, 8.45, -7.0, 18); L.pickup("injector", -74.9, 8.45, 7.6, 1)
     # Under the balcony
-    L.secret("UnderBalcony", (-4, 14, 42.4), (5, 19, 49.5), "Under the balcony", reach=False); L.log("Bedroll", 2.6, 14.4, 47.2, *T.BED, yaw=160, reach=False); L.pickup("amber", -2.2, 14.25, 47.0, 2, reach=False); L.pickup("injector", 1.2, 14.25, 48.0, 1, reach=False)
+    L.secret("UnderBalcony", (-4, 14, 42.4), (5, 19, 49.5), "Under the balcony"); L.log("Bedroll", 2.6, 14.4, 47.2, *T.BED, yaw=160); L.pickup("amber", -2.2, 14.25, 47.0, 2); L.pickup("injector", 1.2, 14.25, 48.0, 1)
     L.link(p3(at(1, 38.0, 15.8)), (0.5, 14.2, 41.8), both=True, kind="jump")
     fight(L, "FightBridge", (-34, 9, 20), (-14, 20, 37), residents=[("host", *at(-30, 37.4, 13.05), 60), ("host", *at(-41, 37.5, 12.1), 60)])
 
@@ -140,11 +140,12 @@ def three(L):
     fight(L, "FightCrown", (-7, 39, -13), (12, 45, 9), residents=[("stalker", 6.5, 40, 4.5, 40)], waves=["skitter*3"], spawns=[(-4, 40, -10.6, 180, FOOT), (9.4, 40, -11, 120, FOOT), (10, 40, 6, 60, FOOT)], nightmare_waves=["stalker"])
     fight(L, "FightCrownBack", (-7, 39, -13), (12, 45, 9), trigger=1, start_flag="l5_feed_3", waves=["skitter*4, spitter", "stalker"], next_when_left=1, spawns=[(-4, 40, -10.6, 180, FOOT), (9.4, 40, -11.4, 120, FOOT), (15.5, 40, -30, 160, FOOT)])
     L.node("EngineFeed", (8.6, 41.3, 5.4), -145, name="Feed3", number=3); L.mark("feed 3", 7.4, 40, 4.2); L.log("Tally", -5.4, 41.0, 2.4, *T.TALLY, yaw=-60)
-    L.pickup("rivets", 4.2, 40, -11.6, 18); L.pickup("rivets", -5.4, 40, 6.6, 18); L.pickup("injector", 9.6, 40, -10.8, 1); L.pickup("shells", -5.2, 40, -9.4, 6); L.pickup("rivets", 14.4, 40, -28.8, 18); L.pickup("shells", 15.5, 40, -29.8, 6); L.pickup("amber", 34.4, 31.6, -47.4, 1)
+    L.pickup("rivets", 4.2, 40, -11.6, 18); L.pickup("rivets", -4.5, 40, 6.3, 18); L.pickup("injector", 9.6, 40, -10.8, 1); L.pickup("shells", -5.2, 40, -9.4, 6); L.pickup("rivets", 14.4, 40, -28.8, 18); L.pickup("shells", 15.5, 40, -29.8, 6); L.pickup("amber", 34.4, 31.6, -47.4, 1)
     L.node("EngineMembrane", (0, 45.4, -36.0), 0, name="RoofSkin", garden_side=-1.0, half_width=2.8, half_height=3.1, opens_on="l5_answered")
-    # The first pump, on the roof of the rig head
-    q = rig(38, -2, 0) + (0, 36.9, 0); L.node("GrapplePoint", p3(rig(24, 1.0, 45.0)), name="HookSpan"); L.node("GrapplePoint", p3(rig(33.8, -3.2, 39.6)), name="HookPump"); L.secret("FirstPump", tuple(q - (3.4, 0.2, 3.4)), tuple(q + (3.4, 3, 3.4)), "The first pump", reach=False)
-    L.log("PumpPlate", *p3(rig(39.8, -3.6, 38.0)), *T.PLATE, yaw=240, reach=False); L.pickup("amber", *p3(rig(36.4, -4.0, 36.95)), 3, reach=False); L.pickup("injector", *p3(rig(37.5, 2.6, 36.95)), 1, reach=False)
+    # The first pump, on the deck in front of the rig head's roof (steel.lookout)
+    q = rig(36.4, 0, 36.9); L.node("GrapplePoint", p3(rig(24, 1.0, 45.0)), name="HookSpan"); L.node("GrapplePoint", p3(rig(33.8, -3.2, 39.6)), name="HookPump"); L.secret("FirstPump", tuple(q - (4.6, 0.2, 4.6)), tuple(q + (4.6, 3, 4.6)), "The first pump")
+    L.log("PumpPlate", *p3(rig(37.03, 2.7, 37.37)), *T.PLATE, yaw=240, children=[dict(type="Marker3D", name="Brass", pos=(0.0, 0.0, 0.0), yaw=0.0)]); L.pickup("amber", *p3(rig(37.4, -4.1, 36.9)), 3); L.pickup("injector", *p3(rig(35.4, 4.1, 36.9)), 1)
+    L.link(p3(rig(25.5, -6.8, 17.0)), p3(rig(35.6, -3.2, 36.9)), both=True, kind="grapple", enemies=False)
 
 
 def boss(L):
@@ -162,9 +163,9 @@ def boss(L):
     w = rig(29.35, -1.1, 8.0); L.node("Ladder", p3(w), yaw_to(w, (0, 8, 0)), name="DeckLadder", size=(0.8, 9.2, 0.9)); b = rig(28.97, -1.1, 8.0); L.node("EngineRungs", p3(b), yaw_to(w, (0, 8, 0)), name="DeckLadderBack"); L.link(p3(rig(29.9, -1.1, 8.0)), p3(rig(27.8, -1.1, 17.0)), both=True, kind="ladder", enemies=False)
     for a, b in (((at(-9, 23, 8)), at(17, 23, 8)), (at(41, 24.5, 8), at(51, 25.5, 8)), (at(71, 25.5, 8), at(81, 24.5, 8))): L.link(p3(a), p3(b), both=True, kind="jump")
     for phi, r, k, n in ((-20, 31, "rivets", 18), (35, 31.5, "shells", 6), (110, 33.5, "rivets", 18), (150, 34, "injector", 1), (-75, 34, "injector", 1), (-105, 34, "shells", 6), (180, 34, "rivets", 18)): L.pickup(k, *at(phi, r, 2.25 if abs(phi) > 60 else 0.05), n)
-    for phi, r, k, n in ((29, 24, "injector", 1), (94, 25, "rivets", 18), (0, 24, "shells", 6), (61, 28.6, "rivets", 12)): L.pickup(k, *at(phi, r, 8.02), n)
-    for l, r, k, n in ((-7, 28, "rivets", 18), (4.6, 26.0, "shells", 6), (7, 16, "injector", 1)): L.pickup(k, *p3(rig(r, l, 17.02)), n)
-    for phi, r in ((45, 29), (-15, 30), (130, 26.5)): L.node("ExplosiveBarrel", p3(at(phi, r, 0.05 if phi < 100 else 2.25)), name=f"RingBarrel{abs(phi)}")
+    for phi, r, k, n in ((29, 24, "injector", 1), (94, 25, "rivets", 18), (0, 24, "shells", 6), (61, 28.6, "rivets", 12)): L.pickup(k, *at(phi, r, 8.0), n)
+    for l, r, k, n in ((-7, 28, "rivets", 18), (4.6, 26.0, "shells", 6), (7, 16, "injector", 1)): L.pickup(k, *p3(rig(r, l, 17.0)), n)
+    for phi, r in ((45, 29), (-15, 30), (130, 29.5)): L.node("ExplosiveBarrel", p3(at(phi, r, {45: 0.05, -15: -0.07, 130: 2.33}[phi])), name=f"RingBarrel{abs(phi)}")
     b = p3(at(60, 17, 3.0)); L.node("Cutscene", (0, 0, 0), name="SceneWake", id="l5_wake", length=5.4, children=[shot(p3(at(38, 29, 1.6)), b, travel=0, hold=0.8, fov=50, cut=True), shot(p3(at(43, 25.5, 1.3)), b, travel=2.4, hold=2.2, fov=46), dict(type="CutsceneCue", name="Crack", pos=(0, 0, 0), yaw=0, at=1.5, target="@TheHeart", method="crack")])
 
 
@@ -196,9 +197,9 @@ def way_out(L):
     for name, p, yaw in (("CrownOut", (-0.6, 41.8, -25), 0), ("GardenOut", (15, 50, -74), 0), ("HallOut", (-54, 84.4, -131), 90), ("ArchesOut", (-70, 110, -158), 0), ("SunOut", (-86, 164.6, -174), 90)): L.checkpoint(name, *p, yaw=yaw, size=(6, 4, 5), needs_flag=a)
     L.zone("ZGarden", (0, 48, -102), (44, 71, -66), "", ambience="amb_body"); L.zone("ZHall", (-50, 57, -148), (-5, 104, -108), "", ambience="amb_body"); L.zone("ZBell", (-96, 78, -148), (-62, 124, -116), "", ambience="amb_cistern"); L.zone("ZArches", (-84, 103, -192), (-50, 150, -156), "", ambience="amb_shaft"); L.zone("ZTop", (-125, 153, -225), (-20, 185, -120), "", ambience="")
     # The herd, and one small one that has come home
-    for i, (x, z, yaw) in enumerate(((28, -93, 60), (31.5, -88.5, 120), (24.5, -76.5, 200))): L.node("EngineGrazer", (x, {0: 51.6, 1: 53.0, 2: 49.9}[i], z), yaw, name=f"Grazer{i}")
-    L.node("EngineGrazer", (18.8, 50.0, -84.5), 110, name="BiscuitHome", small=True)
-    x, y, z = L.settings.pop("rope", None) or (-109, 156, -174); L.node("Interactable", (x + 0.2, y + 1.1, z), name="RopeUse", verb="Climb down to the Nellie", extra_reach=0.8); L.mark("rope", x + 1.6, y, z, reach=False)
+    for i, (x, z, yaw) in enumerate(((28, -93, 60), (31.5, -88.5, 120), (24.5, -76.5, 200))): L.node("EngineGrazer", (x, {0: 51.6, 1: 52.97, 2: 49.2}[i], z), yaw, name=f"Grazer{i}")
+    L.node("EngineGrazer", (18.8, 49.97, -84.5), 110, name="BiscuitHome", small=True)
+    x, y, z = L.settings.pop("rope", None) or (-109, 156, -174); L.node("Interactable", (x + 0.2, y + 1.1, z), name="RopeUse", verb="Climb down to the Nellie", extra_reach=0.8); L.mark("rope", x + 1.6, y, z)
     L.node("EngineOutdoors", (0, 0, 0), name="Outdoors", sea_level=SEA)
 
 

@@ -3,6 +3,10 @@ class_name EngineEnding extends Node3D
 # The island lifts its head, looks back once, and dives. Times are seconds from the start of cs_ending.
 
 const PEOPLE := ["olwen", "kit", "lamb", "dobbs", "anselm", "tully", "marlow"]
+const PERSON := "res://models/people/%s.glb"
+const NELLIE := "res://models/setpieces/nellie.glb"
+const CREATURE := "res://models/setpieces/creature.glb"
+const ISLAND := "res://models/setpieces/island.glb"
 ## The Nellie's deck, over the water.
 const DECK := 0.97
 const RISE := 9.0
@@ -19,49 +23,81 @@ var _island: Node3D
 var _head: Node3D
 var _creature: Node3D
 var _eye: OmniLight3D
+var _here := {}
 var _boat_home := Transform3D.IDENTITY
 
 func _ready() -> void:
 	for id: String in PEOPLE:
-		_seat(id)
-	if ResourceLoader.exists("res://models/setpieces/creature.glb"):
-		_creature = (load("res://models/setpieces/creature.glb") as PackedScene).instantiate()
-		island_mark.add_child(_creature)
-	if not _creature:
-		if ResourceLoader.exists("res://models/setpieces/island.glb"):
-			_island = (load("res://models/setpieces/island.glb") as PackedScene).instantiate()
-			island_mark.add_child(_island)
-		else:
+		if find_child("Mark_" + id, true, false):
+			_stand_in("Shape_" + id, PERSON % id, boat)
+	if not ResourceLoader.exists(CREATURE):
+		if not ResourceLoader.exists(ISLAND):
 			_take("IslandStand", island_mark)
 		_take("HeadStand", head_mark)
 		_island = island_mark
 		_head = head_mark
-	if ResourceLoader.exists("res://models/setpieces/nellie.glb"):
-		boat.add_child((load("res://models/setpieces/nellie.glb") as PackedScene).instantiate())
-		var own := Game.level.find_child("NellieStand", true, false) as Node3D
-		if own:
-			own.hide()
-	else:
-		_take("NellieStand", boat)
+	_stand_in("NellieStand", NELLIE, boat)
 	_take("NellieBench", boat)
 	_boat_home = boat.transform
-	if not Game.level.get(&"viewing"):
+	if Game.level.get(&"viewing"):
+		_all_now()
+	else:
 		hide()
+
+## What the scene needs and nobody sees before it: seven people and a boat, over a gigabyte of pictures on the card.
+func _things() -> Array[String]:
+	var paths: Array[String] = [NELLIE, CREATURE if ResourceLoader.exists(CREATURE) else ISLAND]
+	for id: String in PEOPLE:
+		paths.append(PERSON % id)
+	return paths.filter(func(path: String) -> bool: return not _here.has(path) and ResourceLoader.exists(path))
+
+## Brings them while the player is on the way out. Whoever waits for this may go on when everybody is aboard.
+func prepare() -> void:
+	for path in _things():
+		var scene := await EngineLater.fetch(path)
+		if not is_inside_tree():
+			return
+		_bring(path, scene)
+
+func _all_now() -> void:
+	for path in _things():
+		_bring(path, load(path))
+
+func _bring(path: String, scene: PackedScene) -> void:
+	if _here.has(path) or not scene:
+		return
+	_here[path] = true
+	var it := scene.instantiate()
+	match path:
+		NELLIE:
+			boat.add_child(it)
+		CREATURE:
+			_creature = it
+			island_mark.add_child(it)
+		ISLAND:
+			island_mark.add_child(it)
+		_:
+			_seat(path.get_file().get_basename(), it)
+
+## The plain shape gives way to the model, or goes aboard in its place.
+func _stand_in(id: String, path: String, to: Node3D) -> void:
+	if not ResourceLoader.exists(path):
+		_take(id, to)
+		return
+	var own := Game.level.find_child(id, true, false) as Node3D
+	if own:
+		own.hide()
 
 func _take(id: String, to: Node3D) -> void:
 	var own := Game.level.find_child(id, true, false) as Node3D
 	if own:
 		own.reparent.call_deferred(to, true)
 
-func _seat(id: String) -> void:
+func _seat(id: String, who: Node) -> void:
 	var mark := find_child("Mark_" + id, true, false) as Node3D
 	if not mark:
+		who.free()
 		return
-	var path := "res://models/people/%s.glb" % id
-	if not ResourceLoader.exists(path):
-		_take("Shape_" + id, boat)
-		return
-	var who := (load(path) as PackedScene).instantiate()
 	mark.add_child(who)
 	# The marks are at seat height; the models have their feet at 0. Whoever cannot sit stands in front of the bench.
 	var sits := who.find_children("*", "AnimationPlayer", true, false).any(func(p: AnimationPlayer) -> bool: return p.has_animation(&"sit"))
@@ -72,12 +108,10 @@ func _seat(id: String) -> void:
 				player.play(clip)
 				player.seek(randf() * 2.0)
 				break
-	var stand := Game.level.find_child("Shape_" + id, true, false) as Node3D
-	if stand:
-		stand.hide()
 
 ## Called by a cue as the cutscene starts.
 func begin() -> void:
+	_all_now()
 	show()
 	_clock = 0.0
 	outdoors.ocean.material_override.set_shader_parameter(&"wake", 0.0)

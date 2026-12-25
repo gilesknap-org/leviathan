@@ -1,37 +1,55 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://world/shaders/rock.gdshader" id="1_jl426"]
-[ext_resource type="Texture2D" path="res://world/textures/flesh/albedo.webp" id="2_fsdpy"]
-[ext_resource type="Texture2D" path="res://world/textures/flesh/nrh.webp" id="3_je4bm"]
-[ext_resource type="Texture2D" path="res://world/textures/rock_ground/albedo.webp" id="4_d6d7l"]
-[ext_resource type="Texture2D" path="res://world/textures/rock_ground/nrh.webp" id="5_q5slx"]
-[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="6_nrgjo"]
-[ext_resource type="Texture2D" path="res://world/textures/rock_strata/albedo.webp" id="7_s0tgt"]
-[ext_resource type="Texture2D" path="res://world/textures/rock_strata/nrh.webp" id="8_t7if4"]
+[ext_resource type="Shader" path="res://world/shaders/rock.gdshader" id="1_t7if4"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_cliff/albedo.webp" id="2_b1srp"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_cliff/nrh.webp" id="3_v7i3s"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_sand/albedo.webp" id="4_ddoa8"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_sand/nrh.webp" id="5_fnv8d"]
+[ext_resource type="Texture2D" path="res://world/textures/flesh/albedo.webp" id="6_64aeh"]
+[ext_resource type="Texture2D" path="res://world/textures/flesh/nrh.webp" id="7_lksii"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_stone/nrh.webp" id="8_2tk2x"]
+[ext_resource type="Texture2D" path="res://world/textures/rock_ground/albedo.webp" id="9_rhn5n"]
+[ext_resource type="Texture2D" path="res://world/textures/rock_ground/nrh.webp" id="10_p7u2x"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="11_0phj6"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_pebbles/albedo.webp" id="12_ll5ri"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_pebbles/nrh.webp" id="13_oyet3"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_rock/albedo.webp" id="14_tlmft"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_rock/nrh.webp" id="15_ckome"]
 
 [resource]
 resource_name = "old_stone"
 render_priority = 0
-shader = ExtResource("1_jl426")
-shader_parameter/wall_albedo = ExtResource("7_s0tgt")
-shader_parameter/wall_nrh = ExtResource("8_t7if4")
-shader_parameter/ground_albedo = ExtResource("4_d6d7l")
-shader_parameter/ground_nrh = ExtResource("5_q5slx")
-shader_parameter/noise = ExtResource("6_nrgjo")
+shader = ExtResource("1_t7if4")
+shader_parameter/cliff_albedo = ExtResource("2_b1srp")
+shader_parameter/cliff_nrh = ExtResource("3_v7i3s")
+shader_parameter/wall_albedo = ExtResource("14_tlmft")
+shader_parameter/wall_nrh = ExtResource("15_ckome")
+shader_parameter/grain_nrh = ExtResource("8_2tk2x")
+shader_parameter/cliff_scale = 0.21
 shader_parameter/wall_scale = 0.62
-shader_parameter/ground_scale = 0.62
 shader_parameter/wall_tint = Color(0.6392157, 0.6, 0.5411765, 1)
 shader_parameter/band_tint = Color(0.65882355, 0.56078434, 0.45490196, 1)
+shader_parameter/ground_albedo = ExtResource("9_rhn5n")
+shader_parameter/ground_nrh = ExtResource("10_p7u2x")
+shader_parameter/pebble_albedo = ExtResource("12_ll5ri")
+shader_parameter/pebble_nrh = ExtResource("13_oyet3")
+shader_parameter/fines_albedo = ExtResource("4_ddoa8")
+shader_parameter/fines_nrh = ExtResource("5_fnv8d")
+shader_parameter/noise = ExtResource("11_0phj6")
+shader_parameter/ground_scale = 0.62
 shader_parameter/ground_tint = Color(0.5529412, 0.50980395, 0.44705883, 1)
-shader_parameter/brightness = 1.75
+shader_parameter/brightness = 0.85
 shader_parameter/contrast = 1.0
 shader_parameter/relief = 1.3
 shader_parameter/rain = null
 shader_parameter/wet_bias = 0.2
+shader_parameter/floor_layer = null
+shader_parameter/gravel = null
+shader_parameter/tracks_area = null
 shader_parameter/seam_color = null
 shader_parameter/seam_glow = null
-shader_parameter/flesh_albedo = ExtResource("2_fsdpy")
-shader_parameter/flesh_nrh = ExtResource("3_je4bm")
+shader_parameter/flesh_albedo = ExtResource("6_64aeh")
+shader_parameter/flesh_nrh = ExtResource("7_lksii")
 shader_parameter/flesh_scale = null
 shader_parameter/flesh_tint = null
 shader_parameter/vein_glow = null

@@ -16,8 +16,10 @@ import parts as P
 import play
 import quiet
 import friends
+import holds
 import settle
 import steel
+import yardfloor
 from cavekit import FILL, Level
 from grid import LOWER, UPPER, node
 
@@ -28,16 +30,25 @@ def make():
     L = Level("l2_workings", "The Workings", seed=22)
     L.settings["environment"] = "cave"
     L.settings["rock"] = "../../levels/l2_workings/materials/red_rock"
+    # Loose stones of the kit in the red of this rock
+    L.settings["kit"] = {"scan_boulder_" + k: "../../levels/l2_workings/materials/red_boulder_" + k for k in "bcde"}
+    # Flat, or no bigger than a shoe: up to nine lamps would draw each of them again
+    L.settings["no_shadow"] = ["TrackYard", "TrackIncline", "TrackEast", "TrackSwitchyard", "Signs", "QuietSigns", "ceil_light", "ceil_light_b", "fungus_shelf",
+        "toolbox", "mug", "boots", "helmet", "papers", "book", "bottle", "tin", "plate", "cable_bundle"]
     L.look("workings", (34, -8, -40), (96, 20, 14)); L.look("workings", (-30, -20, 50), (50, -2, 115))
     L.settings["fx"] = dict(interval=9.0, strength=0.55, dust=0.7)
     rock(L)
+    L.crag("crags_store_e", "crags_store_s", "crags_terrace", "crags_bench", "crags_yard_s")          # scans.py
     steel.build(L)
     dress.build(L)
     friends.build(L)
     quiet.build(L)
     crews.build(L)
+    yardfloor.build(L)
     play.build(L)
+    holds.build(L)
     settle.everything(L, skip=[((-81, 5.0, 23), (-62, 9, 51)), ((-30, 12.9, -30), (30, 40, 20)), ((-38.4, 6.1, 36.5), (-36.4, 7, 37.5)), ((3, -9, 20.5), (4.2, -8, 21.5))])      # the last two: on a desk and a crate, not in them
+    holds.down(L)
     views(L)
     for label, y0, y1 in (("lift floor", -37, -30), ("sump", -14, -6), ("yard", -3, 3.2), ("upper", 3.8, 8), ("arrival", 8.5, 14)):
         L.floor_map(label, y0, y1)

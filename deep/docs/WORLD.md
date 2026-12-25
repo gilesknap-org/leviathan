@@ -66,8 +66,20 @@ origins; its `TABLE` is the map between the two, and one line there adds a model
 `ceil_light`, `ceil_pipe`, `ceil_beam`. Any model not in the `TABLE` comes in under its own file name, so every prop in `docs/KIT.md` works with
 `piece()`. `wall_cable`, `floor_lino`, `ceil_broken` and a few props are still from `kit.py`. After new models arrive: `build.sh adopt`.
 
+**Scans.** `build.sh scans <folder>` (after `scans.py fetch`) lays scanned CC0 pieces over the kit's of the same name: rocks, jetty, boots, chair, desk, shelves, crates
+(`scan_models.py`), and our own pieces: walls, tables, counters, cooker (`fittings.py`), doorways and hatches (`openings.py`), ceilings, corners and steel or concrete floors (`overhead.py`), corridors (`passages.py`), tiles and lino (`tiling.py`),
+crates, drums, gas bottles, sandbags, pipes (`stores.py`), mugs, bottles, toolbox (`smalls.py`), rubble (`broken.py`) and tarpaulins (`settle.py`, a cloth simulation in Blender). Many have variants (`_b`, `_c`): `MIX` in `cavekit.py` deals them out so that no two alike stand side by side, and a variant stops the player exactly as the piece it stands in for. Shapes and
+`kit.json` stay as they are, so levels need no new build, but run it again after `build.sh kit` or `adopt`, which put the old pieces back. A name with a level in it
+(`l1_station/crags_west`) is that level's own dressing, from its `scans.py`, placed with `L.crag()`. Run those again when the ground changes. How to use all this: [LOOK.md](LOOK.md).
+Walls come three ways, `wall_panel`, `wall_panel_b`, `wall_panel_c`; rooms take them in turn, so a layout only names the first. `contact.gd` gives what stands on floors a
+soft shade round its foot (a surface named "contact"): `gloom` is light from nowhere and no lamp's shadow takes it away.
+Wear, stains and rust runs lie over painted and poured surfaces in world space (`age.gdshaderinc`), so two of the same piece never look alike. The tide's line and the wet
+near the sea come from `shore.gdshaderinc`; `WorldFx` finds the sea by itself. List and licences: [ASSETS.md](ASSETS.md).
+
 - **Walls are 0.4 m deep** at the ribs, measured inward from the grid line. A prop against a wall has its *back* 0.4 m from the line.
 - Ceilings leave 3.45 m clear; hang lamps at 3.4 or lower. Above 4 m, walls continue in `wall_upper`.
+- Walls have a plain poured back, for rock that stops short of a door frame and for rooms that stand free. Ceilings and floors have none:
+  a room one can look down on wants a roof of its own (`office_shell` in the Workings).
 - **`ceil_light` brings its own lamp.** `room(..., circuit="power", lit=0.6, lamp=dict(style="flicker"))` ties them to a circuit, says how many work
   and passes `LightFixture` fields.
 - `floor=` may be a function `(i, k) -> (piece, yaw)` of the cell, for paths and borders. Floor tiles are never turned at random.
@@ -114,7 +126,8 @@ landmark that is lit. If a route or an enemy cannot be read in a `views` picture
 
 `L.settings["environment"]` names the look (storm, station, station_lit, flooded, cave, workings, cistern, fever, engine in
 `world/environments/looks.gd`); `look(preset, lo, hi)` eases to another inside a box. `L.settings["fx"]` sets `WorldFx`: `interval` and
-`strength` of the pulse, `thump_sound` (one of `thump_*`), `breath_period`, `tide_period`, `tide_height`, `dust`. `L.settings["rock"]` picks a rock material.
+`strength` of the pulse, `thump_sound` (one of `thump_*`), `breath_period`, `tide_period`, `tide_height`, `dust`. `L.settings["rock"]` picks a rock material. `L.settings["no_shadow"]`: names of kit pieces and
+of own meshes that throw no shadows, for what lies flat or hangs on a wall: every lamp with shadows draws all of them again, up to six times.
 
 Living surfaces of the kit (`mat_flesh_healthy`, `mat_flesh_infected`, `mat_membrane`, `mat_cartilage`, `mat_thread_glow`) have their own shaders and use the pieces' UVs; swap
 healthy for infected freely. `build.sh pieces out.png name name/180 ...` draws kit pieces side by side (a number turns one).

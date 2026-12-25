@@ -1,12 +1,8 @@
 extends SceneTree
 # Some of the kit's furniture stops short of the floor. This gives it a plinth, feet or the missing post, as a surface of its own.
-# Runs last of the kit's builders (build.sh kit, adopt); a piece that has it already is left alone. Collision stays as it was.
+# Runs after the kit's builders and before contact.gd (build.sh kit, adopt, scans); a piece that has it already is left alone. Collision stays as it was.
 
 const FEET := {
-	"desk": [[[-0.70, 0.0, -0.33], [-0.38, 0.09, 0.33]]],
-	"counter": [[[-0.93, 0.0, -0.27], [0.93, 0.09, 0.32]]],
-	"stove": [[[-0.93, 0.0, -0.27], [0.93, 0.09, 0.32]]],
-	"fridge": [[[-0.38, 0.0, -0.36], [0.38, 0.07, 0.32]]],
 	"fence": [[[1.975, 0.0, -0.025], [2.025, 2.49, 0.025]]],
 }
 

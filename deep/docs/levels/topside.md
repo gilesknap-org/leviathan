@@ -39,8 +39,13 @@ builds for itself: the lens room has a "Lens" and a "Mark2" too. Without `lens.t
 
 ## What the place is made of
 
-- `land.py` shapes the hills; the rock builder makes them; `ground.gdshader` paints turf, sand, bark-like hide and paths; `topside_meadow.gd` grows about eight kinds of plant round the camera, bending in the wind and away from feet.
+- `land.py` shapes the hills; the rock builder makes them; `ground.gdshader` paints turf, sand, bark-like hide and paths; `topside_meadow.gd` grows about eight kinds of plant round the camera, bending in the wind and away from feet. Only slices of plants that can show are put down, and flowers have simple heads beyond 17 m: grass is the dearest thing in the views over the hills.
+- **The cliffs are scans** ([LOOK.md](../LOOK.md)). `scans.py` presses them onto the rock and drops blocks at the foot of the beach cliff; `layout.py` puts them into the level by name (`crags_*`); `materials.gd` writes their own pale gold materials to `materials/`. After changing them: `materials.gd`, `scan_models.py`, `adopt_scans.gd`, dress, mend, dress. The bare ground between them has the same stone from `stone.gdshaderinc`. `topside_light.gd` tints the shared boulders to match, and gives the painted walls less wear: out of doors the shared stains show as level rows.
+- **What lies underfoot.** The shelf on the beach is paved with flat slabs cut from one scanned boulder (`scans.py`, `beds` and `paving`; a hand high, not solid, none in sand or pools), and loose stones lie in the yard along the walls (`grit`). `shaders/ground.gdshader` adds cracks within 16 m of the eye and gravel in the yard. It reads the rock scans in patches of two sizes, and gives the hill over the yard pale and dark beds, so that neither shows a repeat. After a rock build run `bake_ground.gd` again: the grass and the swell read the height it measures. The bank west of the saddle is eased to 45 degrees (`land.py`): it was laid with paths that nobody's feet could follow.
+- **The houses are clad** in `cladding.py`, over the plain walls of `buildings.py`: weatherboards on the block and the cottage, ribbed sheet on the red shed (with its sliding double door), the workshop, the headframe sheds and the containers, with shutters, sills, eaves, gutters and down pipes. None of it is solid; only gutters and eaves stand out more than a hand from walls that are. Paint is worn at joints, corners and below sills only.
 - **She breathes.** Ground, grass and everything that stands on it rise and fall together with a 27 s breath; the sea does the opposite, by 22 cm. The *Nellie*'s winch uses it: haul as the water comes up, three times.
+- **Nothing hangs in the air** ([FLOATING.md](../FLOATING.md)). Put things down with `land.floor(L, x, z)`, the height of the rock as built, or `land.lie(L, x, z, d)`, its tilt; `L.land.at` is the plan of the hills and is up to half a metre off. `afloat.json` holds the few exceptions with their reasons. `rests.json` is the mender's and goes by the numbered names of things: after adding a pickup or a piece, mend again.
+- **Nobody is left at the foot of the cliffs.** Somebody who has stood more than five seconds low down by the sea, where no way leads back to the beach, is taken by a wave and wakes on the beach (`_mind_the_sea`, `_cut_off`).
 - `topside_light.gd` owns sky, sun, sea and air. It moves the camera's far plane to 5 km: the shared one stops at 600 m.
 - **Biscuit** is `res://people/biscuit/biscuit.tscn`, for any level: put it down, `set_following(true)`. It looks at `biscuit_likes` markers, points at `biscuit_spot` markers (metadata `flag`: stop when set), steals the wrench, can be stroked,
   curls up in a fight and cannot die. It uses `res://models/people/biscuit.glb` when there is one and a small warden until then.
@@ -81,6 +86,7 @@ Lift the mast. / Stop the west hill drill and turn the lighthouse lens. / Stop t
 All with `run.sh` (add `--fixed-fps 60` to the headless ones); each script starts with how to call it.
 
 - `test/playthrough.gd`: plays the level with keys and mouse; `calm=1` cannot be hurt, `side=1` goes to the optional places too. The lens is solved with mouse and keys. `honest=1` never moves the walker along or works anything for it. `tour=1` takes the fights away and goes to every pickup, secret and thing to press or read, and solves the ring by hand.
+  `seed=N` for other fights. `at=x,y,z` puts the player down there and tries to walk away in twelve directions, with and without jumping: for a place where a walk stuck. The walker leaves a fight that has got nowhere for 20 s and comes back to it later.
 - `test/lamp.gd`: in at the lamp room's door, the real puzzle solved, out again, and whether the island turned.
 - `test/rules.gd`: objectives, saving, the sea, strays, who says what about Biscuit.
 - `test/film.gd`: pictures of the staged moments.
@@ -93,6 +99,7 @@ Last measured on 25 December 2026, an average player on Standard: the Biscuit fi
 |---|---|---|---|
 | `dt_turn` | the shadows start to move after the lens | Tully | "The sun is not moving. We are." |
 | `dt_drill` | five seconds after the drill stops | Tully | "Listen. Larks." |
+| `dt_wreck_1` to `_4` | the first time somebody stands within 15 m of the wreck or the winch, before the first pull, into silence | Marlow, Tully | "I owe that chart an apology." / "She took the jetty three metres with her." / "And the wave?" / "I believe she turned over in her sleep." |
 | `dt_afloat` | the *Nellie* floats | Tully | "She floats. I withdraw several remarks." |
 | `dt_sneezed` | you fall in the blowhole and are sneezed out | Tully | "Twice in one morning. She will think you are doing it on purpose." |
 | `dt_posts` | the first survey post beside its old hole | Tully | "The post has not moved. I would like that noted." |

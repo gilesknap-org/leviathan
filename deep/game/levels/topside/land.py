@@ -156,6 +156,8 @@ class Land:
         for px, pz in PITS: h = np.where(np.hypot(X - px, Z - pz) < 4.5, ndimage.grey_closing(h, 15), h)
         # Too steep to stand on and too gentle to look it: ease the banks beside the south way, behind the quiet bench, above the lighthouse road and below the mast
         for ex, ez in ((54, 80), (-64, 8), (51, -66), (-22, 1)): h = h + (ndimage.gaussian_filter(h, 6) - h) * smooth(8.0, 3.0, np.hypot(X - ex, Z - ez))
+        # So was all of the bank west of the saddle, where a fight may end: paths go to 46 degrees, feet to 47
+        h = h + (ndimage.gaussian_filter(h, 8) - h) * smooth(12.0, 6.0, np.hypot(X + 53, Z - 13))
         # Nobody sees the sea bed: sink it into chunks that are never built
         h = np.where(h < -13, np.minimum(h, -13 - (-13 - h) * 6), h)
         self.h = np.maximum(h, -30).astype(np.float32); self.turf(n)
@@ -191,6 +193,22 @@ class Land:
 
 
 KEEP = HERE.parents[2] / "tools/world/.tools/build/topside/land.npz"
+
+
+def floor(L, x, z, y=None, far=1.2):
+    """Height of the rock itself at (x, z), which is a few decimetres rougher than Land.at: what small things are set down on."""
+    y = L.land.at(x, z) if y is None else y; h = 0.05
+    g, _ = L.sample((x, y - far, z), (2, int(2 * far / h) + 1, 2), h); c = g[0, :, 0]; hit = np.nonzero((c[:-1] >= 0) & (c[1:] < 0))[0]
+    if not len(hit):
+        return float(y)
+    i = min(hit, key=lambda k: abs(k * h - far)); return float(y - far + (i + c[i] / (c[i] - c[i + 1])) * h)
+
+
+def lie(L, x, z, d=0.25):
+    """That place, and how a flat thing lies there: a basis whose middle column stands off the rock."""
+    a, b = [np.array([2 * d if k == 0 else 0, floor(L, x + d * (k == 0), z + d * (k == 2)) - floor(L, x - d * (k == 0), z - d * (k == 2)), 2 * d if k == 2 else 0]) for k in (0, 2)]
+    a /= np.linalg.norm(a); up = np.cross(b, a); up /= np.linalg.norm(up)
+    return np.array([x, floor(L, x, z), z]), np.stack([a, up, np.cross(a, up)], 1)
 
 
 def load():

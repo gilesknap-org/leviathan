@@ -46,7 +46,10 @@ void fragment() {
 	if (!FRONT_FACING) wn = -wn;
 	NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
 
-	vec2 uv = SCREEN_UV + slope * refraction * 2.0;
+	// A film of water hardly bends what lies under it; from 40 cm on it does so in full
+	vec4 straight = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, texture(depth_map, SCREEN_UV).r, 1.0);
+	float film = clamp((wpos.y - (INV_VIEW_MATRIX * vec4(straight.xyz / straight.w, 1.0)).y) / 0.4, 0.0, 1.0);
+	vec2 uv = SCREEN_UV + slope * refraction * 2.0 * film;
 	float raw = texture(depth_map, uv).r;
 	vec4 v = INV_PROJECTION_MATRIX * vec4(uv * 2.0 - 1.0, raw, 1.0); v.xyz /= v.w;
 	if (v.z > VERTEX.z) { uv = SCREEN_UV; raw = texture(depth_map, uv).r; v = INV_PROJECTION_MATRIX * vec4(uv * 2.0 - 1.0, raw, 1.0); v.xyz /= v.w; }
@@ -57,8 +60,13 @@ void fragment() {
 	float light = texture(caustics, bed.xz * 0.35 + vec2(TIME * 0.02, 0.0)).r * texture(caustics, bed.xz * 0.27 - vec2(0.0, TIME * 0.025)).r;
 	behind += behind * light * caustic_energy * 9.0 * smoothstep(0.02, 0.4, under) * exp(-under * 0.6);
 	vec3 body = mix(deep, shallow, exp(-under * clarity * 0.8));
-	float shore = smoothstep(foam_width, 0.0, under + (texture(ripples, p * 3.0 + flow * TIME * 3.0).z - 0.5) * foam_width) * foam;
-	float froth = shore * smoothstep(0.35, 0.75, texture(ripples, p * 5.0 - flow * TIME * 2.0).z + shore * 0.35);
+	// The wash runs up and drains away again; its foam is a thin veil that tears open as it goes, whole only right at the edge
+	float wash = 0.5 + 0.5 * sin(TIME * 0.9 + wpos.x * 0.21 + wpos.z * 0.17);
+	float reach = foam_width * mix(0.45, 1.0, wash);
+	float shore = smoothstep(reach, 0.0, under + (texture(ripples, p * 2.1 + flow * TIME * 2.0).z - 0.5) * reach * 0.9);
+	float net = texture(ripples, p * 14.0 - flow * TIME * 2.0).z * 0.5 + texture(ripples, p * 8.7 + flow.yx * TIME * 1.6 + 0.4).z * 0.5;
+	float edge = shore * shore * shore * shore;
+	float froth = foam * (0.75 * shore * smoothstep(0.78 - 0.26 * shore, 1.02 - 0.16 * shore, net) + 0.45 * edge) * mix(0.55, 1.0, wash);
 	ALBEDO = mix(body * (1.0 - fade), foam_color * 0.5, froth);
 	EMISSION = behind * mix(vec3(1.0), shallow * 4.0, 1.0 - exp(-thick * 0.8)) * fade * (1.0 - froth) + glow * glow_energy * (0.4 + 0.6 * (1.0 - fade)) * (0.8 + 0.4 * pulse);
 	ROUGHNESS = mix(0.04, 0.7, froth); SPECULAR = 0.5; METALLIC = 0.0;

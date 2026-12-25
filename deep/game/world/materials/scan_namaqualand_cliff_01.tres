@@ -1,0 +1,29 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/scan.gdshader" id="1_mro6r"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_namaqualand_cliff_01/albedo.webp" id="2_wmutg"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_namaqualand_cliff_01/arm.webp" id="3_r8prp"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_stone/nrh.webp" id="4_y35dq"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="5_xpo2a"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_namaqualand_cliff_01/normal.webp" id="6_i00tg"]
+
+[resource]
+resource_name = "scan_namaqualand_cliff_01"
+render_priority = 0
+shader = ExtResource("1_mro6r")
+shader_parameter/albedo_map = ExtResource("2_wmutg")
+shader_parameter/normal_map = ExtResource("6_i00tg")
+shader_parameter/arm_map = ExtResource("3_r8prp")
+shader_parameter/grain_nrh = ExtResource("4_y35dq")
+shader_parameter/noise = ExtResource("5_xpo2a")
+shader_parameter/tint = null
+shader_parameter/brightness = 1.15
+shader_parameter/colour = 0.3
+shader_parameter/depth = null
+shader_parameter/grain = 1.0
+shader_parameter/grain_scale = 0.9
+shader_parameter/grain_along = null
+shader_parameter/grime = 0.2
+shader_parameter/rain = null
+shader_parameter/shine = null
+shader_parameter/soaked = null

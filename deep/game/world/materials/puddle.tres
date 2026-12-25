@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/puddle.gdshader" id="1_001ck"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/water.webp" id="2_oallr"]
+
+[resource]
+resource_name = "puddle"
+render_priority = 0
+shader = ExtResource("1_001ck")
+shader_parameter/ripples = ExtResource("2_oallr")
+shader_parameter/deep = null
+shader_parameter/cover = null
+shader_parameter/full = null
+shader_parameter/ripple = null

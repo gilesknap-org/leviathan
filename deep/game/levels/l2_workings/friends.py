@@ -4,6 +4,8 @@ import math
 import numpy as np
 
 import parts as P
+import holds
+import settle
 from dress import CHALK, sign
 from solids import Mesh, euler
 
@@ -34,8 +36,7 @@ def cable_car():
     m.beam("steel_dark", (0, 2.6, 0), (0, 4.0, 0.25), (0.16, 0.3), grime=0.5); m.beam("steel_dark", (0, 3.75, -0.75), (0, 4.85, 1.0), (0.14, 0.2), grime=0.5)
     for k in (-0.7, 0.2, 1.0):
         m.lathe("rust", [(0.05, -0.05), (0.2, -0.05), (0.17, 0), (0.2, 0.05), (0.05, 0.05)], (0, 4.12 + k * 0.63, k), euler(z=90), 20)
-    m.tube("cable_yellow", [np.array(p, float) for p in ((0, 3.95, -4.2), (0, 3.95, -1.6), (0, 4.3, 0.0), (0, 8.2, 5.0), (0, 21.0, 16.0))], 0.045, 8)
-    m.lathe("paint_red", [(0.1, -0.09), (0.62, -0.09), (0.55, 0), (0.62, 0.09), (0.1, 0.09)], (0, 3.36, -4.2), euler(z=90), 32, grime=0.5); m.beam("steel_dark", (0, 3.3, -4.2), (0, 7.0, -4.2), (0.18, 0.18), grime=0.5)
+    m.lathe("paint_red", [(0.1, -0.09), (0.62, -0.09), (0.55, 0), (0.62, 0.09), (0.1, 0.09)], (0, 3.36, -4.2), euler(z=90), 32, grime=0.5); m.beam("steel_dark", (0, 3.3, -4.2), (0, 8.6, -4.2), (0.18, 0.18), grime=0.5)
     return m, c
 
 
@@ -44,7 +45,7 @@ def hoist():
     m, c = Mesh(), Mesh()
     for x in (-0.85, 0.85):
         for z in (-0.6, 0.6):
-            m.span("paint_teal", (x - 0.06, 0, z - 0.06), (x + 0.06, 3.3, z + 0.06), grime=0.4)
+            m.span("paint_teal", (x - 0.06, -0.35, z - 0.06), (x + 0.06, 3.3, z + 0.06), grime=0.4)
         m.span("mesh_wire", (x - 0.005, 0.1, -0.55), (x + 0.005, 3.0, 0.55), bevel=0.0); c.span("steel", (x - 0.06, 0, -0.66), (x + 0.06, 3.3, 0.66), bevel=0.0)
         m.tube("cable_yellow", [np.array(p, float) for p in ((x * 0.8, 2.35, 0), (x * 0.8, 6, 0.1), (x * 0.8, 11.5, 0.3))], 0.02, 6)
         m.lathe("rust", [(0.05, -0.05), (0.24, -0.05), (0.2, 0), (0.24, 0.05), (0.05, 0.05)], (x * 0.8, 3.45, 0.0), euler(z=90), 24)
@@ -93,6 +94,7 @@ def build(L):
     def put(mesh, pos, yaw, name, solid=False):
         k = Mesh(); k.merge(mesh, pos, yaw); L.mesh(k, solid=solid, name=("Solid_" if solid else "") + name, far=0.01 if solid else 0.0)
     m, c = cable_car(); put(m, CAR, -135, "CableCar"); put(c, CAR, -135, "CableCar", True)
+    rope = Mesh(); rope.tube("cable_yellow", [np.array(p, float) for p in ((0, 3.95, -4.2), (0, 3.95, -1.6), (0, 4.3, 0.0), (0, 8.2, 5.0), (0, 21.0, 16.0), (0, 25.0, 19.4))], 0.045, 8); put(rope, CAR, -135, "CarCords")
     m, c = hoist(); put(m, HOIST, 0, "Hoist"); put(c, HOIST, 0, "Hoist", True)
     s = Mesh(); sign(s, "w_kettle", HOIST[0], 3.75, HOIST[2] - 0.7, 0, scale=0.85); q = at(-128, 28.7); sign(s, "n_skyline", q[0], 13.5, q[2], -100, posts=1.7); sign(s, "n_nobody", HIDE[0] + 0.25, 1.62, 51.05, 4)
     L.mesh(s, solid=False, name="FriendSigns")
@@ -105,20 +107,20 @@ def build(L):
     put(anselm(), (HIDE[0], 0.02, HIDE[2] + 0.9), 0, "AnselmStandIn"); L.piece("crate_wood", HIDE[0], -0.42, HIDE[2] + 1.0, 0); L.piece("lamp_desk", HIDE[0] + 1.5, 0, HIDE[2] + 0.9, 150); L.piece("mug", HIDE[0] + 1.1, 0, HIDE[2] + 0.4, 40)
     L.light("desk", HIDE[0] + 1.5, 0, HIDE[2] + 0.9, yaw=150, energy=3.0, reach=6, color="ffb060")
     L.node("Anselm", (HIDE[0], 0, HIDE[2] + 0.9), 0, name="Anselm", boards=(0.1, 0, -4.35))
-    y = Mesh(); y.tube("cable_red", [np.array(p, float) for p in ((-61.2, 0.05, 36.8), (-62.6, 0.05, 38.4), (-62.0, 0.05, 41.0), (-63.4, 0.05, 43.2), (-65.6, 0.05, 45.4), (-64.8, 0.05, 48.0), (-65.7, 0.05, 50.4), (HIDE[0], 0.06, HIDE[2]))], 0.016, 6); L.mesh(y, solid=False, name="WoolThread")
+    y = Mesh(); y.tube("cable_red", [np.array(p, float) + (0, 0.012, 0) for p in holds.grounded(L, ((-61.2, 0.05, 36.8), (-62.6, 0.05, 38.4), (-62.0, 0.05, 41.0), (-63.4, 0.05, 43.2), (-65.6, 0.05, 45.4), (-64.8, 0.05, 48.0), (-65.7, 0.05, 50.4), (HIDE[0], 0.06, HIDE[2])), 0.4)], 0.016, 6); L.mesh(y, solid=False, name="WoolThread")
     # Keepsakes
     put(wool(), (41.2, -0.98, -2.9), 20, "KeepWool"); L.node("Keepsake", (41.2, -0.72, -2.9), 0, name="KeepWoolUse", verb="Take the basket of wool", flag="keep_wool", shown="KeepWool")
-    L.piece("crate_steel", 31.9, 6, 34.4, 12); put(dominoes(), (31.9, 6.84, 34.4), 20, "KeepDominoes"); L.node("Keepsake", (31.9, 6.95, 34.4), 0, name="KeepDominoesUse", verb="Take the dominoes", flag="keep_dominoes", shown="KeepDominoes")
+    L.piece("crate_steel", 31.9, 5.97, 34.4, 12); put(dominoes(), (31.9, settle.ground(L, 31.9, 6.0, 34.4) + 0.792, 34.4), 20, "KeepDominoes"); L.node("Keepsake", (31.9, 6.95, 34.4), 0, name="KeepDominoesUse", verb="Take the dominoes", flag="keep_dominoes", shown="KeepDominoes")
     L.decal(CHALK + "c_sorry", 40.4, 0.5, -4.2, (1.6, 0.8), facing="n", depth=1.4)
 
 
 def bunting(L, a, b, n=9):
     """Triangles cut from hazard tape."""
-    a, b = np.array(a), np.array(b); m = Mesh(); line = lambda t: a + (b - a) * t - (0, 0.35 * 4 * t * (1 - t), 0)
-    m.tube("rubber", [line(t) for t in np.linspace(0, 1, 12)], 0.008, 5)
+    a, b = np.array(a), np.array(b); m = Mesh(); cord = Mesh(); line = lambda t: a + (b - a) * t - (0, 0.35 * 4 * t * (1 - t), 0)
+    cord.tube("rubber", [line(t) for t in np.linspace(0, 1, 12)], 0.008, 5)
     d = (b - a) / np.linalg.norm(b - a); out = np.cross(d, (0, 1, 0))
     for i in range(n):
         p = line((i + 0.5) / n)
         for s in (1, -1):
             m.add(["paint_yellow", "paint_red", "paint_teal"][i % 3], [p - d * 0.09, p + d * 0.09, p - (0, 0.2, 0)], [out * s] * 3, [(0, 1, 2) if np.cross(d * 0.18, d * 0.09 - (0, 0.2, 0)) @ (out * s) > 0 else (0, 2, 1)])
-    L.mesh(m, solid=False, name="Bunting", far=60)
+    L.mesh(m, solid=False, name="Bunting", far=60); L.mesh(cord, solid=False, name="BuntingCords", far=60)

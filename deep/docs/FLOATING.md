@@ -35,6 +35,10 @@ Do that twice: what was set down first can carry the next. `rests.json` is made,
 has in the layout, and one whose thing has moved is ignored. After larger changes by hand, delete the file and mend again. What it adds
 (rods, clamps, flanges) has no collision, and a thing it moves up to 30 cm keeps its collision, so routes and navigation stay.
 
+What it does by itself: a pick-up or note goes down up to 1.25 m; a grapple ring gets a rope from the roof or an arm from the wall; a string
+gets a tie at each free end; growth, stones and papers with no ground under them are taken out; what lies on something that is not yet
+standing waits for the next round (so go round until it finds nothing). Look at the pictures afterwards.
+
 Then by hand, in the layout, never in a `.tscn`:
 
 - `L.bars(name, (material, a, b, size), ...)`: posts, brackets, girders, with no collision.

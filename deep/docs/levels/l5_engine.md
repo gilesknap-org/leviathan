@@ -76,7 +76,7 @@ into the heart at y 18. From the balcony (phi 0, y 24, 50 m from the axis) it is
 
 The feed lines are fat pipes with amber light running in them, all three visible from the control deck. Each has a hand wheel. Shutting one kills its light, and she relaxes: 9, 11, 12.5, 14 seconds.
 
-1. **Separator** (steel, y 4). A drum, and four ore stamps over the only way through the pit. Two levers, one below and one on the gantry, run the stamps for eleven seconds. Hosts wade through. The wheel is on the gantry behind.
+1. **Separator** (steel, y 4; `steel.outside` is what one sees of it from the rock shelf). A drum, and four ore stamps over the only way through the pit. Two levers, one below and one on the gantry, run the stamps for eleven seconds. Hosts wade through. The wheel is on the gantry behind.
 2. **Auricle** (flesh, y 8). A valve of three leaves opens on every beat and shuts again: go through on the thump. The slower she beats, the longer the wait. Inside, islands in brine, spitters.
 3. **Crown** (open air, y 42). A blind stalker among the great vessels. The thump covers footsteps: move on the beat. Nothing to stand behind but her.
 
@@ -121,12 +121,12 @@ She breathes in. Everything loose lifts. Behind the player the sea comes in from
 
 **Played by hand, 25 December.** Until then the walk moved its bot on wherever it was held up, and on the way out that hid a real fault: the updraught in the breathing hall set the player down half a metre short of its ledge, every time.
 It now goes 3.5 m higher and throws further. Every updraught also takes hold of whoever runs into it; before, the one at the heart let a runner out on its far side, down to the ring. `walk.gd` now plays these three legs with forward,
-sprint and jump alone (`test/hands.gd`) and prints NOT THERE if one fails. Without help the way out takes the bot 53 s.
+sprint and jump alone (`test/hands.gd`) and prints NOT THERE if one fails. Without help the way out takes the bot 53 s. A jump onto the bore no longer counts as being carried up: the bot then stood on it and waited for the breath until the water came. At feed 2 the fight bot sometimes came by the south ledge, jumped where the way turns and slid off sideways into the brine, round and round until its time was up; now it takes the corner by hand after 20 s without headway. People are not held up there: the jump from the ledge 8 of 8, from the brine by the north bank to the feed 8 of 8.
 
 ## Walked with keys only
 
 `walk.gd -- pure=1` (calm, 36 rivets, 6 shells, 1 injector) never places the player, opens, presses, strikes or gives anything: it holds keys, and takes neither the hook nor the crawlways. It prints MOVED if anything carries the player
-a long way in one step (only two scenes do: the first, back to the rail, and the one at the bore), FELL, every climb, REFUSED for a climb that only the ceiling rule of `player_motor.gd` forbids, and ends with BLOCK where it cannot get on.
+a long way in one step (only two scenes do: the first, back to the rail, and the one at the bore), FELL, every climb, REFUSED for a climb that only the ceiling rule of `player_motor.gd` forbids, and ends with BLOCK where it cannot get on. They are 9.5 m and 6.1 m, to where the scene's camera comes to rest.
 
 Everywhere the older walks had put the bot, read from their traces, and what hands make of it:
 
@@ -148,12 +148,12 @@ changed its mind on the last rung, and was shoved aside at the irons by a skitte
 it was walked from the bore to the credits after it, seeds 8 and 9.
 
 `press.gd` goes through everything with a prompt, 45 things, and works it with the key from a place a body fits and a way leads to. **One failed: "Strike the collar" never showed**, because the point to look at lay behind the lip of the deck; it is higher now.
-The plate of the first pump, with its amber and injector, is on the roof only the hook reaches: a secret, 8 of 8 by `ladder.gd -- HookPump`, plate worked from there (`press.gd -- roof`).
+The first pump, with its brass plate, amber and injector, stands on a railed deck in front of the rig head's roof (`steel.lookout`): a secret only the hook reaches. The roof itself runs into the rock 0.4 m behind its edge, and everything on it was shut in there. 8 of 8 by `ladder.gd -- HookPump`; whoever steps off lands on the drill deck unhurt. Of the finds only *A hand on the wall* is still `reach=False`: a script gives it, its box is under the world on purpose. `in_reach` makes no exception for this level.
 
 ## Secrets, easiest first
 
 1. *Lost property* (mud house, a locker room behind the drying coats). 2. *Under the balcony* (service bridge, a ledge only seen looking back). 3. *The side vein* (west, a slit that opens on the beat).
-4. *A hand on the wall* (the shoulder of the heart, the old scar). 5. *The first pump* (from the crown, a hook to the top of the rig head).
+4. *A hand on the wall* (the shoulder of the heart, the old scar). 5. *The first pump* (a hook up to the deck on the rig head, from the drill deck or the yard).
 
 ---
 
@@ -193,7 +193,7 @@ A walk only counts if it was made after the last build.
 | `nav.gd -- routes` | Writes the routes that `layout.py` keeps clear of furniture |
 | `climb.gd -- x,y,z x,y,z` | Can a player with no enemies about walk there, and what stops them? |
 | `leap.gd -- [out] [keen] x,y,z x,y,z` | Can hands do it: straight through these points with forward, sprint and jump, no path and no help? `out` has the breath rising |
-| `press.gd` | Can everything with a prompt be worked by the key, from a real standing place? `after`, `roof` and `x,y,z` see the file |
+| `press.gd` | Can everything with a prompt be worked by the key, from a real standing place? `after`, `roof` and `x,y,z` see the file It cannot judge `DeckLadder`, whose prompt goes up and down with the player: `ladder.gd` does |
 | `ladder.gd [-- HookPump]` | The deck ladder and the hooks, one key at a time |
 | `perch.gd -- x,y,z` | Can one walk off there, and does a way lead back? |
 | `rest.gd` | Does a hunter with no way to the player go home, and hear again later? |
@@ -220,7 +220,75 @@ Before Christmas the walk always began with 72 rivets and 14 shells and knocked 
   third phase and without an injector; now one comes down at her second and third phase for whoever has none.
 * **Stranded hunters** (`engine_rest.gd`, `test/rest.gd`). Whoever has had no way to the player for six seconds, and is not looking them in the eye, is back in their place and at rest until there is a way again or something hurts them.
 
+## Nothing hangs in the air
+
+The scan of `docs/FLOATING.md` found 618 things here at first; `mended` is set and it finds none now. Before and after: `l5_engine_float_before.jpg`, `l5_engine_float_after.jpg` (plain geometry, the same views).
+
+* **Held by hand** (`hold.py`, drawn last, no collision): a hoist line with a swivel over each of the 13 hooks; arms and stays for the wall lamps; gratings, posts and arms under the floodlights, tipped as the lamps are; raking struts under the
+  wall stairs and the gallery's landing; posts under the loader's and the stamps' levers; a shelf in the Mud House. In `steel.py`, `dress_east.py` and `escape.py`: braces and cables that reach the rock, struts under the left mast,
+  arms for the pipes over the yard, hoses that loop back under the drill deck, planks that lie flat (they stood on edge), struts under the last board.
+* **Where the rock really is.** The rock is drawn from a simplified mesh, up to half a metre from the field `L.sample` asks. `seats.json` holds distances to the rock as built, written by `test/seats.py`; `walls.seat`, `end` and `ground` read it.
+  Run `test/seats.py` (some ten minutes) after the rock or the place of a brace changes; without an entry the guess in the layout holds.
+* Exceptions (`afloat.json`): the rope ladder's free foot, the load of drill pipe with its open ends, a length of pipe left on the boards of the way out, the drill string, whose end lies inside her, and feeds 1 and 2, which run inside the wall for most of their way.
+  Her heart and the bore are asked as one thing each (`whole`), since their parts move against each other.
+* `build.sh level l5_engine dress` keeps the last scatter as it was. After a change to an `L.scatter` in the layout, build all (`build.py l5_engine all`, a quarter of an hour).
+* The ways are the same, but `nav.res` is not byte for byte the old one: the two new rails (below) and the pump house's tanks, which now stand on their floor, take a little from it.
+* Put right on the way: two pickups at the first pump hovered in front of the rock (now on it), two barrels on the lower ring hung over 2 m, and two spawn points on the wardens' shelf lay inside the rock.
+
+**Falls.** `walk.gd` counts a fall whenever it stands more than five metres under the furthest point of its route. Seven walks had 5 to 10 of them, never stuck; that is the level, and some are only the other way down. A fall never hurts
+(nothing in the game does fall damage) and every ledge has a way back up. Two places gave no fair warning, a dark gap between yard and Mud House and one between the wall stairs' landings and the rock; both have a rail now.
+The open edges that are left are lit and seen from the walkway: the two gaps in the service bridge's rail, the ledge from balcony to gallery, the torn middle ring and the crown.
+
+**Reach.** Inside, the player's camera sees 180 m (`engine_outdoors.gd`), outside 600 m. The furthest sight on foot inside is 144 m (`test/sight.py`). The card sorts lamps by depth in 32 steps of that length, so a shorter one leaves fewer lamps in each.
+For the same reason the head floods reach 40 m instead of 46 and the drill floods 20 instead of 24, and only one lamp of each pair carries the haze: their beams lie in one another.
+
+## The look of the stone
+
+- `engine_rock.gdshader` has the shared scanned stone (`stone.gdshaderinc`) on bare rock only; flesh is as it was. Three things of its own: the scan is bent slowly, so that
+  walls seen from thirty metres show no grid; where a round wall turns from one side of the scan to the other the two meet along a ragged line (`ragged()`), since mixed half
+  and half they are a curtain of streaks; and the hall of the arches is laid in black and brown beds.
+- `scans.py`: one scanned wall, behind the yard. The sea cliff was tried and left out: nobody sees it from the water, and from the edge one looks behind the patch.
+- `engine_stones.gd` gives the shared boulders, red desert stone, the colour of the ground they lie on: a dull yellow-brown on the shore, the Engine's red-brown inside. All four scans of the kit are listed in `layout.py` and `materials.gd` (b, c, d, e); one that is missed stays pink.
+- The daylight down the blowhole (the `shaft` over the arches) is set at level start in `_thin_daylight()`: a softer edge than the fixture has, and a good third as much of it in the air.
+- `sunset_sky.gdshader`: the stars are one to a cell of the sky, most cells empty. They came out of the tiled noise picture before, in the same clump over and over. Topside's sky has no stars.
+- `crumbs.py`: carving leaves crumbs, 646 here. Counted again: 49 of them were lumps that hang on nothing, 30 of those over the sea and 19 inside; the other 597 were bubbles shut in the rock, which nobody ever sees. Run it after each `build.sh level l5_engine
+  rock`, then build with `dress`.
+
+## How long the start takes
+
+Measured without drawing on a busy nuc2 (nuc1 is about a third quicker), milliseconds. Nearly all of it is one thing: every picture of the models under `models/` is stored without loss (`compress/mode=0`), and
+the processor unpacks each at some 0.1 s for 2048 x 2048 before the level may go on.
+
+| | before | now | now, and the models' pictures compressed for the card |
+|---|---|---|---|
+| the level's own files, entering the tree | 2200 | 2600 | 5200 (the computer was twice as busy) |
+| ending stage: the Nellie and her crew | 7600 | 0 | 0 |
+| grazers in the garden | 1300 | 0 | 0 |
+| player's hands and gear, screen (`level.gd`) | 3200 | 3300 | 500 |
+| Brood Mother, Host, Stalker | 3700 | 4000 | 970 |
+| drill string, heart | 1600 | 1800 | 300 |
+| pickups | 450 | 500 | 110 |
+| all of it | 20100 | 12400 | 7500 |
+
+* `EngineEnding.prepare()` fetches the boat and the crew on another thread (`engine_later.gd`) when the way out begins; `begin()` takes at once whatever is still missing, so the scene can be called from anywhere. The grazers come the same way in the first seconds.
+* What is left is in shared hands, see below.
+
 ## Needs from others
+
+- **The float scan does not look at the rock itself.** Crumbs of carved rock can hang in the air of any level. `game/levels/l5_engine/crumbs.py` finds and removes them from
+  `.tools/build/<id>/rock` in some seconds; made general (the folder as an argument, no `LAND`), it belongs in `build.py` after the carving. On 25 December the built rock of the other levels had these lumps, all in sight of the floor unless said: Station Nine 37, Workings 117 (114 in sight), Cisterns 91, Fever 3, Topside 105 (94), Garden 1, Heights 83 (82). Half of them are shorter than 30 cm. Nothing was taken out there.
+- **For one frame after a scene the picture shows where the player stood before it** (`core/player/player.gd`, `place()`). A scene ends on a timer, and timers run after the view has moved for that frame, so the frame is drawn from the old place: 9.5 m back after `cs_heart`, 6.1 m to the side after the first half of `cs_bore`. The same must hold for every scene with a `player_after` (biscuit, descent, eye, foreman, heights, kettle, lab, power, pump_four, topside, warden); measured only here. The Engine does it for itself in `_scene()`. For all of them, at the end of `Player.place()`:
+
+  ```gdscript
+  	_open_eyes()
+  	_open_eyes.call_deferred()
+
+  ## At once, for a scene that ends on a timer, after the view has moved; and again deferred, for one that is skipped, before it moves.
+  ## Only deferred is too late for the timer: the drawing side has the camera already. The smoothed position is a step behind, so not that.
+  func _open_eyes() -> void:
+  	view._process(0.0)
+  	view.global_position = global_position + Vector3.UP * motor.eye
+  ```
 
 * **Quiet puzzles.** Notes, lengths, shapes and colours come from `puzzles/phrases.json` through `Phrases`, `NoteShape` and `PuzzleSound`; nothing is copied here. The irons speak in the posts' brass voice, she in her own.
   THANK YOU has the F sharp no iron has: only she sings it, as she dives in `cs_ending` (`audio/goodbye`, made by `sounds.py`). The word stands nowhere in this level. `core/phrase_strip.gd` would print it if the fifth phrase
@@ -230,6 +298,10 @@ Before Christmas the walk always began with 72 rivets and 14 shells and knocked 
 * **Pipeline, wall pieces.** `build.py` counts a piece fixed to a wall as floating unless its name is in `HUNG`. `layout.py` adds the names at run time; it would be tidier if `L.set` took `hung=True`.
 * **Skitters.** `enemies/skitter.gd:259` turns one normal into another with `Vector3.slerp`, which complains ("axis must be normalized", hundreds of lines in one fight) when the two nearly agree. Patch: `_normal = _normal.lerp(under.normal, 0.35).normalized()`.
 * **Checkpoints.** `restore_health` is a number, and `True` becomes 1. A check in `build.py` that refuses a truth value there would have caught this in two levels.
+* **Models' pictures, the slow start of every level.** 406 pictures under `models/` have `compress/mode=0`: 1350 MB on disk, 22 MB each on the card at 2048 x 2048, unpacked by the processor at every start. With `compress/mode=2` a model is read five to six times faster,
+  they take over 500 MB less on disk and a quarter or less of the memory on the card. Patch: let `tools/kit/imports.py` also go over `models/people`, `creatures`, `setpieces`, `gear` and the rest, then `run.sh import`. Tried here with `high_quality=false`, for the times only: nobody has looked at faces and normal maps
+  yet, and `high_quality=true` (BC7, twice the size of the smallest) is the safer choice for those. Shaders that read a normal map as three channels need `compress/normal_map=0`.
+* **Pipeline, mended pipe ends.** `rests.py` `blind()` sets the six bolts of a blind flange with `x[:, 0] * cos + x[:, 1] * sin`, but the pipe's axis is the second column of `x`, so four of them stand off the flange, up to a pipe's radius along the pipe. Patch: `x[:, 2] * np.sin(t)`. The one pipe here that got such an end is an exception instead.
 * **Pipeline on nuc2.** `run.sh views` expects `xvfb-run`, which is not installed there.
 
 ## Text a player reads

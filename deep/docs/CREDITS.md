@@ -25,9 +25,13 @@ Every third-party asset: name, source URL, licence, where used.
 
 The induction's posters (`deep/game/levels/induction/signs.webp`) are original, drawn by `signs.py` beside them and set in Alfa Slab One and Lobster (SIL OFL), rendered to pictures.
 
+The scanned surfaces and models (`scan_*`, all CC0 1.0 from Poly Haven) are listed in [ASSETS.md](ASSETS.md).
+
 ## People and Biscuit (`deep/game/models/people`)
 
 - **Biscuit**: original. Modelled, painted and animated by script (`deep/tools/people/biscuit.py`) on the warden's own tools.
+- **The opening's wheel, instruments, shelf and chart**: original. Modelled and painted by script (`deep/tools/setpieces/helm_station.py`), dial faces and chart drawn in Python (`helm_dials.py`, `helm_chart.py`) with figures set in Aileron (below), the radar by a shader; nothing downloaded.
+- **The opening's sea, foam, spray and hill**: original. Four textures computed by `deep/tools/setpieces/sea_textures.py`, everything else by shaders and script in `deep/game/cutscenes/landing`; nothing downloaded.
 - **Olwen, Kit, Lamb, Dobbs, Anselm, Dr Vance**, their clothes and hand props: sculpted, tailored and painted by script (`deep/tools/people`). The faces start from Blender's **Human Base Meshes**
   bundle 1.4.1 (realistic female and male body, by Dan Ulrich, CC0, https://download.blender.org/demo/asset-bundles/human-base-meshes/), kept as
   `base/face.npz`. Builds under the clothes, hands, skeleton and skin weights start from the **MakeHuman** base mesh and targets

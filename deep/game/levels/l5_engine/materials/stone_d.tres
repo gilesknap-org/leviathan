@@ -1,0 +1,28 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/scan.gdshader" id="1_0l0ch"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_boulder_d/albedo.webp" id="2_s5rcp"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_boulder_d/arm.webp" id="3_v38uw"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_stone/nrh.webp" id="4_0m42j"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="5_rutat"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_boulder_d/normal.webp" id="6_13nj0"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_0l0ch")
+shader_parameter/albedo_map = ExtResource("2_s5rcp")
+shader_parameter/normal_map = ExtResource("6_13nj0")
+shader_parameter/arm_map = ExtResource("3_v38uw")
+shader_parameter/grain_nrh = ExtResource("4_0m42j")
+shader_parameter/noise = ExtResource("5_rutat")
+shader_parameter/tint = Color(0.65882355, 0.6039216, 0.57254905, 1)
+shader_parameter/brightness = 0.85
+shader_parameter/colour = 0.25
+shader_parameter/depth = null
+shader_parameter/grain = 1.0
+shader_parameter/grain_scale = null
+shader_parameter/grain_along = null
+shader_parameter/grime = 0.15
+shader_parameter/rain = null
+shader_parameter/shine = null
+shader_parameter/soaked = null

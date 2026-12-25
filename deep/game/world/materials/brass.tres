@@ -1,17 +1,19 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_04g3p"]
-[ext_resource type="Texture2D" path="res://world/textures/metal/albedo.webp" id="2_my2d8"]
-[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_4caam"]
-[ext_resource type="Texture2D" path="res://world/textures/metal/nrh.webp" id="4_cnuga"]
+[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_my2d8"]
+[ext_resource type="Texture2D" path="res://world/textures/metal/albedo.webp" id="2_4caam"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_cnuga"]
+[ext_resource type="Texture2D" path="res://world/textures/metal/nrh.webp" id="4_v88s6"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_wear/wear.webp" id="5_w1vu0"]
 
 [resource]
 resource_name = "brass"
 render_priority = 0
-shader = ExtResource("1_04g3p")
-shader_parameter/albedo_map = ExtResource("2_my2d8")
-shader_parameter/nrh_map = ExtResource("4_cnuga")
-shader_parameter/noise = ExtResource("3_4caam")
+shader = ExtResource("1_my2d8")
+shader_parameter/wear_map = ExtResource("5_w1vu0")
+shader_parameter/albedo_map = ExtResource("2_4caam")
+shader_parameter/nrh_map = ExtResource("4_v88s6")
+shader_parameter/noise = ExtResource("3_cnuga")
 shader_parameter/tint = Color(0.65882355, 0.5176471, 0.2627451, 1)
 shader_parameter/albedo_mix = null
 shader_parameter/scale = null
@@ -23,9 +25,9 @@ shader_parameter/wear = null
 shader_parameter/under = null
 shader_parameter/under_metal = null
 shader_parameter/chips = 0.0
-shader_parameter/grime = null
+shader_parameter/grime = 0.5
 shader_parameter/grime_color = null
-shader_parameter/streaks = null
+shader_parameter/streaks = 0.0
 shader_parameter/wetness = null
 shader_parameter/tile = null
 shader_parameter/grout = null

@@ -72,7 +72,7 @@ def gangway(flat=.62, run=2.6, drop=.42, w=1.8):
 def canopy(w=3.6, d=3.0, h=2.15):
     """A tarpaulin on four poles, lashed."""
     m = Mesh(); q = [(-w / 2, h - .25, -d / 2), (w / 2, h, -d / 2), (w / 2, h - .1, d / 2), (-w / 2, h - .5, d / 2)]
-    for p in q: m.rod("wood_dark", (p[0] * 1.04, 0, p[2] * 1.04), (p[0], p[1] + .08, p[2]), 0.028, 8); m.tube("rope", [np.array(p) + (0.04 * math.cos(a), 0.012 * a - .05, 0.04 * math.sin(a)) for a in np.linspace(0, 19, 40)], 0.006, 5)
+    for p in q: m.rod("wood_dark", (p[0] * 1.04, -.12, p[2] * 1.04), (p[0], p[1] + .08, p[2]), 0.028, 8); m.tube("rope", [np.array(p) + (0.04 * math.cos(a), 0.012 * a - .05, 0.04 * math.sin(a)) for a in np.linspace(0, 19, 40)], 0.006, 5)
     sheet(m, "tarp", q, 0.34, 0.05); return m
 
 
@@ -101,6 +101,15 @@ def board(w=1.7, h=1.2):
 def line(a, b, sag=.18):
     m = Mesh(); a, b = np.array(a, float), np.array(b, float); t = np.linspace(0, 1, 20)[:, None]
     m.tube("rope", a + (b - a) * t - np.array([0, sag, 0]) * 4 * t * (1 - t), .005, 5); return m
+
+
+def pegs(a, b, sag, tops):
+    """Pegs on such a string, one for each thing that hangs from it with its top there."""
+    m = Mesh(); a, b = np.array(a, float), np.array(b, float); turn = yaw_matrix(-math.degrees(math.atan2(b[2] - a[2], b[0] - a[0])))
+    for p in tops:
+        s = float((np.asarray(p) - a)[[0, 2]] @ (b - a)[[0, 2]] / ((b - a)[[0, 2]] @ (b - a)[[0, 2]])); at = a + (b - a) * s - np.array([0, sag, 0]) * 4 * s * (1 - s)
+        low = p[1] - .035; m.box("wood", (.014, at[1] + .012 - low, .02), (at[0], (at[1] + .012 + low) / 2, at[2]), turn, bevel=.002)
+    return m
 
 
 def pole(h=2.9):
@@ -247,5 +256,10 @@ def cage_wreck():
             cut.parts.setdefault(mat, []).append((v, n, col, uv, i[keep]))
     m.merge(cut, (0, 0, 0), euler(4, 0, -7)); rng = np.random.default_rng(2)
     for k in range(4):  # the cable, in loops where it fell
-        a = np.linspace(0, 7 + k, 60); r = rng.uniform(.5, 1.1); c0 = np.array((rng.uniform(-1.5, 1.5), 0, rng.uniform(-3.4, -2.2))); m.tube("steel_dark", c0 + np.stack([r * np.cos(a), .06 + .10 * (a / 7) + .03 * np.sin(a * 3), r * .7 * np.sin(a)], 1), .024, 6)
-    m.tube("steel_dark", smooth_path([(.4, 4.1, 0), (1.0, 6, .4), (.5, 9, .1), (.7, 14, 0), (.5, 24, 0)]), .035, 6); return m
+        a = np.linspace(0, 7 + k, 60); r = rng.uniform(.5, 1.1); c0 = np.array((rng.uniform(-1.5, 1.5), -.32, rng.uniform(-3.4, -2.2))); m.tube("steel_dark", c0 + np.stack([r * np.cos(a), .06 + .10 * (a / 7) + .03 * np.sin(a * 3), r * .7 * np.sin(a)], 1), .024, 6)
+    return m
+
+
+def cage_cable():
+    """What is left of its cable: from its roof to the top of the shaft."""
+    m = Mesh(); m.tube("steel_dark", smooth_path([(.5, 2.98, 0), (.95, 5, .3), (.5, 9, .1), (.7, 14, 0), (.6, 31.39, 0)]), .035, 6); return m
