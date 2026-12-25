@@ -22,6 +22,10 @@ func _init() -> void:
 	_glow("feed", Color("7a2a06"), Color("ff7a1c"), 2.6)
 	_glow("feed_off", Color("14222a"), Color("2a6a8a"), 0.25)
 	_save("grass", "grass.gdshader", {})
+	# The kit's grey stones: the Engine's brown inside, the ground's grey-green on the shore
+	for k: String in ["b", "d", "e"]:
+		ResourceSaver.save(WorldMaterials.scan("scan_boulder_" + k, {tint = Color("a89a92"), colour = 0.25, brightness = 0.85}), DIR + "stone_%s.tres" % k)
+		ResourceSaver.save(WorldMaterials.scan("scan_boulder_" + k, {tint = Color("8d9a8c"), colour = 0.12, brightness = 0.95}), DIR + "shore_%s.tres" % k)
 	# The scanned wall, in the colour of the rock round it
 	ResourceSaver.save(WorldMaterials.scan("scan_namaqualand_cliff_01", {tint = Color("c09c88"), colour = 0.45, brightness = 0.95}), DIR + "scan_yard.tres")
 	for g: Array in [["teal", "16504c", "28e6c0", 1.3], ["coral", "7a3028", "ff6a4a", 1.3], ["gold", "6e4c1c", "ffc050", 1.2], ["violet", "38255c", "a070ff", 1.5], ["rose", "8a4a54", "ff90a0", 0.9]]:
