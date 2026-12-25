@@ -105,6 +105,8 @@ The scan of `docs/FLOATING.md` found 958 things at first and finds none now; `me
 
 Before and after: `heights_float_a.png`, `heights_float_b.png`, `heights_float_ladder.png`.
 
+**The blue paint and the painted sky are two materials.** `sky` is a tin of paint like the others; the dome wears `dome`. They once shared the name `sky`, and every blue teapot, jar, flag and step wore a piece of the dome, holes and all.
+
 **Glow and paint in one mesh.** `glow.gdshader` and `seaside.gdshader` both kept an instance uniform in slot 0, so in a mesh that began with bulbs the paint's 0 put the lights out: the bulbs of the tram, the gate and
 the wheel's stand never shone. `loose` now has slot 2. Other shaders with instance uniforms (`world/shaders/emissive.gdshader`, `puzzles/core/rim.gdshader`, `levels/garden/bloom.gdshader`) would do the same to each other in one mesh.
 
