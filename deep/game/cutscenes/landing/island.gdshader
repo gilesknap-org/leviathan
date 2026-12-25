@@ -1,0 +1,56 @@
+shader_type spatial;
+// Wet rock and buildings seen through a mile of rain, by lightning and by their own lamps. `far_mass` is the hill behind,
+// which has no paint of its own and goes up into the cloud.
+render_mode diffuse_burley, specular_schlick_ggx, ambient_light_disabled, fog_disabled, shadows_disabled;
+#include "storm_air.gdshaderinc"
+uniform bool far_mass = false;
+uniform bool painted = true;
+uniform sampler2D color_map : source_color, filter_linear_mipmap_anisotropic;
+uniform sampler2D normal_map : hint_normal, filter_linear_mipmap_anisotropic;
+uniform sampler2D emit_map : source_color, hint_default_black, filter_linear_mipmap_anisotropic;
+uniform sampler2D rock : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D rock_nrh : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
+uniform float windows = 0.0;
+varying vec3 world;
+varying vec3 up_normal;
+void vertex() { world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; up_normal = normalize(mat3(MODEL_MATRIX) * (NORMAL / max(vec3(dot(MODEL_MATRIX[0].xyz, MODEL_MATRIX[0].xyz), dot(MODEL_MATRIX[1].xyz, MODEL_MATRIX[1].xyz), dot(MODEL_MATRIX[2].xyz, MODEL_MATRIX[2].xyz)), vec3(1e-6)))); }
+void fragment() {
+	vec3 p = world - origin, v = normalize(CAMERA_POSITION_WORLD - world);
+	vec3 n; vec3 base;
+	if (painted && !far_mass) {
+		vec3 m = texture(normal_map, UV).xyz; m.xy = m.xy * 2.0 - 1.0; m.z = sqrt(max(1.0 - dot(m.xy, m.xy), 0.0));
+		n = normalize((INV_VIEW_MATRIX * vec4(TANGENT * m.x + BINORMAL * m.y + NORMAL * m.z, 0.0)).xyz);
+		base = texture(color_map, UV).rgb;
+	} else { n = normalize(up_normal); base = vec3(0.20, 0.21, 0.22); }
+	float rocky = far_mass ? 1.0 : (painted ? 0.0 : 1.0);
+	// Beds of stone, at a size that says how large the whole is
+	float s = far_mass ? 0.021 : 0.075;
+	vec3 w = pow(abs(up_normal), vec3(4.0)); w /= w.x + w.y + w.z;
+	vec3 a = texture(rock, vec2(p.z, -p.y * 1.4) * s).rgb * w.x + texture(rock, vec2(p.x, -p.y * 1.4) * s).rgb * w.z + texture(rock, p.xz * s).rgb * w.y;
+	vec3 na = texture(rock_nrh, vec2(p.z, -p.y * 1.4) * s).xyz * w.x + texture(rock_nrh, vec2(p.x, -p.y * 1.4) * s).xyz * w.z + texture(rock_nrh, p.xz * s).xyz * w.y;
+	if (far_mass) {
+		vec3 a2 = texture(rock, vec2(p.x + p.z, -p.y * 1.7) * s * 0.23).rgb;
+		base = vec3(0.16, 0.175, 0.19) * (0.35 + dot(a, vec3(0.9))) * (0.4 + dot(a2, vec3(0.9)));
+	} else base *= 0.65 + dot(a, vec3(0.42));
+	n = normalize(n + vec3((na.x - 0.5) * abs(n.z) , (na.y - 0.5) * 0.9, (na.x - 0.5) * -abs(n.x)) * (far_mass ? 1.5 : 1.1));
+	float run = texture(noise, vec2(p.x + p.z, p.y * 0.12) * 0.05).x;                    // water coming down it
+	vec3 l = normalize(flash_dir + vec3(0.0, 0.10, 0.35));
+	float lit = max(dot(n, l), 0.0);
+	float shine = pow(max(dot(n, normalize(l + v)), 0.0), 26.0) * (0.25 + 1.3 * smoothstep(0.45, 0.75, run));
+	vec3 above = sky_glow(vec3(0.0, 1.0, 0.0)) * (0.5 + 0.5 * n.y);
+	vec3 col = base * (above * 1.1 + BOLT * flash * (lit * 1.15 + 0.07)) + BOLT * flash * shine * 0.42;
+	if (painted && !far_mass) col += texture(emit_map, UV).rgb * windows;
+	col = far_rain(col, CAMERA_POSITION_WORLD, world);
+	// The hill has no top that can be seen
+	if (far_mass) {
+		float lid = smoothstep(62.0, 165.0, p.y + (texture(noise, p.xz * 0.0021 + clock * 0.0015).y - 0.5) * 95.0);
+		vec3 d = normalize(world - CAMERA_POSITION_WORLD);
+		col = mix(col, sky_glow(d) * 0.95 + BOLT * flash * 0.05, lid);
+		ALPHA = 1.0 - smoothstep(0.55, 1.0, lid);
+	}
+	EMISSION = col;
+	ALBEDO = base * exp(-distance(world, CAMERA_POSITION_WORLD) * rain_far) * 0.8;
+	ROUGHNESS = 0.55; SPECULAR = 0.35;
+	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
+}

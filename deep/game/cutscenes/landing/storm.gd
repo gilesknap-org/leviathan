@@ -1,0 +1,333 @@
+class_name LandingStorm extends Node3D
+# The weather over the landing: cloud, lightning and its thunder, rain, the sea that comes over the bow, the wheelhouse
+# glass with its wipers, and the Nellie's own lamps, which are what all of it is seen by.
+
+const HERE := "res://cutscenes/landing/"
+const NOISE := "res://world/textures/noise/noise.webp"
+## Half the wipers' arc and radians a second; the glass shader has the same two.
+const REACH := 0.541
+const PACE := 4.65
+## The blades lean this far from upright in the model.
+const REST := 0.595
+const BLADE := 1.32
+## Beats 0 to 5: the bow buries; at the end of the talk a sheet of sea blinds the glass.
+const BLIND := 50.58
+
+var environment: Environment
+
+var _glass: ShaderMaterial
+var _spray: ShaderMaterial
+var _wash: ShaderMaterial
+var _rain: Array[ShaderMaterial] = []
+var _drops: Array[MeshInstance3D] = []
+var _sky := MeshInstance3D.new()
+var _boat: Node3D
+var _on_boat := Node3D.new()
+var _wipers: Array[Array] = []
+var _bolt := DirectionalLight3D.new()
+var _search := SpotLight3D.new()
+## When, how bright, bearing in degrees from dead ahead (starboard is positive), how high, how long it takes to fade, seconds to its thunder, thunder dB.
+var _strokes: Array[Array] = []
+## When, how hard, to which side.
+var _seas: Array[Array] = []
+var _throws: Array[Vector4] = [Vector4(-99, 0, 0, 0), Vector4(-99, 0, 0, 1), Vector4(-99, 0, 0, 2), Vector4(-99, 0, 0, 3)]
+var _turn := 0
+var _time := -1.0
+var _was := Vector3.INF
+var _sea: LandingSea
+var _calm_until := 0.0
+
+func build(scene: Node3D, boat: Node3D, beats: Dictionary) -> void:
+	_boat = boat
+	for s in scene.find_children("*", "LandingSea", true, false):
+		_sea = s
+	var island: float = beats.get(&"island", 36.0)
+	var cable: float = beats.get(&"cable", 56.5)
+	_strokes = [[0.9, 0.34, -34.0, 0.16, 0.7, 2.6, -8.0], [8.9, 0.20, 62.0, 0.12, 0.6, 4.2, -14.0], [15.4, 0.30, -58.0, 0.15, 0.7, 3.4, -11.0],
+		[24.6, 0.16, 48.0, 0.10, 0.6, 5.0, -16.0], [island, 1.0, 58.0, 0.62, 1.7, 1.5, -3.0], [47.2, 0.26, -70.0, 0.15, 0.7, 3.0, -10.0],
+		[cable + 0.55, 0.62, 40.0, 0.30, 0.8, 0.7, 0.0], [cable + 2.1, 0.45, -30.0, 0.25, 0.7, 0.6, 0.0]]
+	_seas = [[1.15, 1.0, -0.3], [13.6, 0.55, 0.5], [27.2, 0.45, -0.6], [31.0, 0.5, 0.4], [BLIND - 0.42, 1.0, 0.0], [cable + 1.3, 0.8, 0.7]]
+	_make_air()
+	_make_sky()
+	_make_rain()
+	boat.add_child(_on_boat)
+	_make_water()
+	_make_glass()
+	_make_lamps()
+	if scene is Staging:
+		(scene as Staging).loop(&"amb_storm", boat, -9.0)
+
+# ---- parts -------------------------------------------------------------
+
+## For the camera. Sky, haze and the light on the sea are made here, so the ambient light in it is only for the wheelhouse.
+func _make_air() -> void:
+	environment = WorldLook.make("storm")
+	var world := get_world_3d().environment
+	if world:
+		environment = world.duplicate()
+	environment.background_mode = Environment.BG_COLOR
+	environment.background_color = Color.BLACK
+	environment.sky = null
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_energy = 0.5
+	environment.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+	environment.sdfgi_enabled = false
+	environment.ssr_enabled = false
+	environment.ssil_enabled = false
+	environment.fog_enabled = false
+	environment.volumetric_fog_density = 0.0
+
+func _make_sky() -> void:
+	var dome := SphereMesh.new()
+	dome.radius = 3700.0
+	dome.height = 7400.0
+	dome.radial_segments = 32
+	dome.rings = 16
+	var m := StormAir.material(HERE + "storm_sky.gdshader")
+	m.set_shader_parameter(&"noise", load(NOISE))
+	m.render_priority = -100
+	_sky.mesh = dome
+	_sky.material_override = m
+	_quiet(_sky)
+	add_child(_sky)
+
+func _quiet(node: GeometryInstance3D) -> void:
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+
+## `count` loose quads whose points carry their number and their corner: the shaders do the rest.
+static func _crowd(count: int) -> ArrayMesh:
+	var points := PackedVector3Array()
+	var index := PackedInt32Array()
+	points.resize(count * 4)
+	index.resize(count * 6)
+	for i in count:
+		for c in 4:
+			points[i * 4 + c] = Vector3(i, -1.0 if c == 0 or c == 3 else 1.0, 0.0 if c < 2 else 1.0)
+		for c in 6:
+			index[i * 6 + c] = i * 4 + [0, 1, 2, 0, 2, 3][c]
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = points
+	arrays[Mesh.ARRAY_INDEX] = index
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	mesh.custom_aabb = AABB(Vector3.ONE * -5000.0, Vector3.ONE * 10000.0)
+	return mesh
+
+func _make_rain() -> void:
+	var share: float = Quality.get_value("particles")
+	for layer: Array in [[7000, Vector3(20, 14, 20), 0.0034, 0.028, 1.0], [6500, Vector3(80, 34, 80), 0.010, 0.050, 0.55]]:
+		var m := StormAir.material(HERE + "storm_rain.gdshader")
+		m.set_shader_parameter(&"box", layer[1])
+		m.set_shader_parameter(&"thin", layer[2])
+		m.set_shader_parameter(&"shutter", layer[3])
+		m.set_shader_parameter(&"bright", layer[4])
+		var sheet := MeshInstance3D.new()
+		sheet.mesh = _crowd(int(layer[0] * share))
+		sheet.material_override = m
+		_quiet(sheet)
+		add_child(sheet)
+		_rain.append(m)
+		_drops.append(sheet)
+
+func _make_water() -> void:
+	_spray = StormAir.material(HERE + "storm_spray.gdshader")
+	_spray.set_shader_parameter(&"sheets", load(HERE + "spray.webp"))
+	var crowd := MeshInstance3D.new()
+	var mesh := _crowd(4400)
+	# Its corners run 0 to 1 both ways
+	var arrays := mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	for i in points.size():
+		points[i].y = points[i].y * 0.5 + 0.5
+	arrays[Mesh.ARRAY_VERTEX] = points
+	mesh.clear_surfaces()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	crowd.mesh = mesh
+	crowd.material_override = _spray
+	_quiet(crowd)
+	add_child(crowd)
+	# The foredeck, a little inside the bulwarks
+	_wash = StormAir.material(HERE + "storm_wash.gdshader")
+	_wash.set_shader_parameter(&"foam_map", load(HERE + "sea_foam.webp"))
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 29:
+		var z := lerpf(-6.75, -3.98, i / 28.0)
+		var half := lerpf(0.42, 2.12, pow(i / 28.0, 0.62))
+		for j in 17:
+			tool.set_normal(Vector3.UP)
+			tool.add_vertex(Vector3(lerpf(-half, half, j / 16.0), lerpf(1.72, 1.29, i / 28.0), z))
+	for i in 28:
+		for j in 16:
+			var a := i * 17 + j
+			for k: int in [a, a + 1, a + 17, a + 1, a + 18, a + 17]:
+				tool.add_index(k)
+	var wash := MeshInstance3D.new()
+	wash.mesh = tool.commit()
+	wash.material_override = _wash
+	_quiet(wash)
+	_on_boat.add_child(wash)
+
+func _make_glass() -> void:
+	_glass = StormAir.material(HERE + "storm_glass.gdshader")
+	_glass.set_shader_parameter(&"foam_map", load(HERE + "sea_foam.webp"))
+	_glass.set_shader_parameter(&"reach", REACH)
+	_glass.set_shader_parameter(&"pace", PACE)
+	_glass.render_priority = 20
+	var panes := _boat.find_child("glass", true, false) as MeshInstance3D
+	if panes:
+		panes.material_override = _glass
+		_quiet(panes)
+	var pivots := PackedVector3Array()
+	for side: String in ["wiper_l", "wiper_r"]:
+		var arm := _boat.find_child(side, true, false) as Node3D
+		if not arm:
+			continue
+		if side == "wiper_r":
+			# The pane in the middle has none of its own, and it is the one we look through
+			var third := arm.duplicate() as Node3D
+			arm.get_parent().add_child(third)
+			third.position.x = 0.0
+			_wipers.append([third, arm.basis.orthonormalized()])
+		_wipers.append([arm, arm.basis.orthonormalized()])
+	for x: float in [-0.95, 0.0, 0.95]:
+		pivots.append(Vector3(x, 2.52, 0.61 * BLADE))
+	_glass.set_shader_parameter(&"pivots", pivots)
+
+func _bulb(under: Node3D, color: Color, size: float, power: float) -> void:
+	var ball := SphereMesh.new()
+	ball.radius = size
+	ball.height = size * 2.0
+	ball.radial_segments = 12
+	ball.rings = 6
+	var glow := StandardMaterial3D.new()
+	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	glow.albedo_color = color * power
+	var dot := MeshInstance3D.new()
+	dot.mesh = ball
+	dot.material_override = glow
+	_quiet(dot)
+	under.add_child(dot)
+
+func _make_lamps() -> void:
+	for spec: Array in [["lamp_mast", "fff2d8"], ["lamp_port", "ff2a1c"], ["lamp_starboard", "2aff7a"], ["lamp_stern", "fff2d8"]]:
+		var at := _boat.find_child(spec[0], true, false) as Node3D
+		if at:
+			_bulb(at, Color(spec[1]), 0.045, 5.0)
+	# Two lamps under the roof's edge, on the foredeck and the rain in front of it
+	var fore := SpotLight3D.new()
+	fore.light_color = Color("ffdfae")
+	fore.light_energy = 2.6
+	fore.spot_range = 9.0
+	fore.spot_angle = 62.0
+	fore.spot_attenuation = 1.1
+	fore.light_volumetric_fog_energy = 0.0
+	fore.position = Vector3(0, 3.78, -3.98)
+	fore.rotation_degrees.x = -52.0
+	_on_boat.add_child(fore)
+	_search.light_color = Color("fff2d8")
+	_search.light_energy = 10.0
+	_search.spot_range = 90.0
+	_search.spot_angle = 8.0
+	_search.spot_attenuation = 0.8
+	_search.light_volumetric_fog_energy = 0.0
+	_search.position = Vector3(0.45, 4.42, -3.42)
+	_search.rotation_degrees.x = -4.5
+	_on_boat.add_child(_search)
+	_bolt.light_color = Color(0.70, 0.82, 1.0)
+	_bolt.light_energy = 0.0
+	_bolt.shadow_enabled = Quality.tier >= Quality.MEDIUM
+	_bolt.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	_bolt.directional_shadow_max_distance = 26.0
+	_bolt.light_volumetric_fog_energy = 0.0
+	_bolt.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
+	add_child(_bolt)
+
+# ---- what happens ------------------------------------------------------
+
+## False for a picture from outside. Nothing changes but the rain, which then falls closer.
+func indoors(_on: bool) -> void:
+	pass
+
+## How bright the lightning is at a moment, 0 to 1.
+func flash(t: float) -> float:
+	var sum := 0.0
+	for s in _strokes:
+		sum = maxf(sum, _stroke(s, t))
+	return minf(sum, 1.0)
+
+static func _stroke(s: Array, t: float) -> float:
+	var age := t - float(s[0])
+	if age < 0.0 or age > s[4] * 3.0:
+		return 0.0
+	# Up at once, one soft falter, and then it fades: a sheet, not a flicker
+	var falter := 1.0 - 0.38 * exp(-pow((age - 0.17) / 0.06, 2.0))
+	var fade := 1.0 if age < 0.25 else exp(-(age - 0.25) / (s[4] * 0.42))
+	return s[1] * minf(age / 0.045, 1.0) * falter * fade
+
+## A sea over the bow, now.
+func throw(t: float, hard: float, side := 0.0) -> void:
+	_turn = (_turn + 1) % 4
+	_throws[_turn] = Vector4(t, hard, side, float(_turn) + floorf(t * 3.0))
+
+func at(t: float, boat: Transform3D) -> void:
+	var step := t - _time
+	var world := global_transform * boat
+	_sky.position = boat.origin
+	# Lightning
+	var bright := flash(t)
+	var from := Vector3(0, 0.3, -1)
+	var best := -1.0
+	for s in _strokes:
+		var now := _stroke(s, t)
+		if now > best:
+			best = now
+			from = Vector3(sin(deg_to_rad(s[2])), s[3], -cos(deg_to_rad(s[2]))).normalized()
+		var clap: float = s[0] + s[5]
+		if _time >= 0.0 and _time < clap and t >= clap and step < 1.0:
+			Sfx.play(&"thunder", null, s[6])
+	StormAir.tell(&"flash", bright)
+	StormAir.tell(&"flash_dir", from)
+	_bolt.visible = bright > 0.004 or t < 0.3
+	_bolt.light_energy = maxf(bright, 0.0001) * 1.5
+	_bolt.global_basis = Basis.looking_at(-(from + Vector3(0, 0.35, 0)).normalized())
+	# Seas
+	for s in _seas:
+		if (_time < s[0] and t >= s[0]) and step < 1.0:
+			throw(s[0], s[1], s[2])
+	if _sea and _sea.slam(t) > 0.45 and t - _throws[_turn].x > 2.2 and not _clear_at(t):
+		throw(t, _sea.slam(t) * 0.8, sin(t * 7.0) * 0.6)
+	_spray.set_shader_parameter(&"throws", _throws)
+	_spray.set_shader_parameter(&"from_boat", world)
+	_wash.set_shader_parameter(&"throws", _throws)
+	# What reaches the glass, a moment after
+	var soaked := 0.0
+	var struck := -10.0
+	for w in _throws:
+		var lands := w.x + 0.42
+		if t >= lands and t - lands < 5.0 and w.y > soaked * exp(-(t - lands)):
+			soaked = w.y
+			struck = lands
+	_glass.set_shader_parameter(&"drench", clampf(soaked * 1.25 - 0.25, 0.0, 1.0))
+	_glass.set_shader_parameter(&"drench_at", struck)
+	# Wipers
+	var lean := -REACH * cos(t * PACE)
+	for arm in _wipers:
+		(arm[0] as Node3D).basis = (arm[1] as Basis) * Basis(Vector3.BACK, REST - lean) * Basis.from_scale(Vector3(1, BLADE, 1))
+	# Lamps
+	StormAir.tell(&"search_from", world * _search.position)
+	StormAir.tell(&"search_dir", -(world.basis * _search.basis).z.normalized())
+	StormAir.tell(&"search_on", 1.0)
+	var way := Vector3(0, 0, -4)
+	if _was.is_finite() and step > 0.001 and step < 0.5 and _was.distance_to(boat.origin) < 3.0:
+		way = ((boat.origin - _was) / step).limit_length(9.0)
+	for m in _rain:
+		m.set_shader_parameter(&"boat_way", way)
+	_was = boat.origin
+	_time = t
+
+## Nothing comes over while the island is to be seen.
+func _clear_at(t: float) -> bool:
+	return t > 33.6 and t < 38.5 or t > 49.0 and t < 53.0
