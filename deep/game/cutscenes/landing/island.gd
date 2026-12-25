@@ -346,7 +346,7 @@ func at(on_the_clock: float, eye: Vector3) -> void:
 		(l[0] as Node3D).visible = up > 0.0 or _frames < 4
 		# The yard's and the mast's are too far back to lie on the water
 		if up > 0.0 and (l[0] as Node3D).position.z > 80.0 or l[3] < 0.0:
-			glow.append([transform * (l[0] as Node3D).position, 150.0, l[5] * up * l[2] * (0.25 + 1.6 * looks * (1.0 + 1.2 * sight) if l[3] < 0.0 else 1.0 + 0.8 * sight)])
+			glow.append([transform * (l[0] as Node3D).position, 150.0, l[5] * up * l[2] * (0.25 + lerpf(0.7, 3.5, sight) * looks if l[3] < 0.0 else 1.0 + 0.8 * sight)])
 	if _sea:
 		_sea.reflect(glow)
 	var window := smoothstep(_island, _island + 0.04, t) * 0.7 * (1.0 + 0.5 * exp(-maxf(t - _island, 0.0) / 0.6)) + smoothstep(_approach, _approach + 3.0, t) * 0.2 + sight * 0.65
