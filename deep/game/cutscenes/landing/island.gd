@@ -10,6 +10,12 @@ const ROCK := "res://world/textures/rock_strata/"
 const TURN := 0.60
 const FIRST := 0.55
 const REACH := 420.0
+## Until the sea on the glass hides the change, the landing is shown turned (radians), moved and a little larger than it is: from the
+## course she steers, that brings the gap in the rock before the station's long house, and the jetty lies across the view and not
+## end on. The hill stays.
+const SHOWN := 0.524
+const SHOWN_AT := Vector3(-40, 0, 0)
+const SHOWN_SIZE := 1.3
 
 ## [node, material, power, when it is first made out, seconds to come up, height of its place]
 var _lamps: Array[Array] = []
@@ -20,6 +26,10 @@ var _beacon: Node3D
 var _spot := SpotLight3D.new()
 var _sea: LandingSea
 var _lit: OmniLight3D
+var _end: OmniLight3D
+var _beams: Array[ShaderMaterial] = []
+var _hill: MeshInstance3D
+var _jetty: ShaderMaterial
 var _island := 36.0
 var _approach := 51.0
 
@@ -39,6 +49,8 @@ func build(scene: Node3D, beats: Dictionary) -> void:
 		if was.emission_texture:
 			m.set_shader_parameter(&"emit_map", was.emission_texture)
 			_paint.append(m)
+		if part.name == &"jetty":
+			_jetty = m
 		part.material_override = m
 		_land.append(part)
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -52,8 +64,9 @@ func build(scene: Node3D, beats: Dictionary) -> void:
 	hill.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(hill)
 	_land.append(hill)
+	_hill = hill
 	_light_up(land)
-	_make_windows(land)
+	_make_windows()
 	_make_beam(land)
 
 ## One long back of rock behind the landing, a kilometre from end to end, smoother than a hill ought to be and scored from top
@@ -118,8 +131,8 @@ func _light_up(land: Node3D) -> void:
 		return to_local((land.find_child(name_, true, false) as Node3D).global_position)
 	# The one that can be seen from far off stands on the end of the jetty; the others come out of the rain behind it
 	_lamp(Vector3(-13.4, 7.6, 109.4), amber, 0.20, 1.5, 17.0, 9.0)
-	_lamp(place.call("lamp_jetty"), amber, 0.18, 1.1, _approach - 8.0, 3.0)
-	_lamp(Vector3(-13.4, 7.4, 98.5), amber, 0.18, 1.0, _approach - 6.5, 3.0)
+	_lamp(place.call("lamp_jetty"), amber, 0.18, 1.1, _approach - 4.5, 2.5)
+	_lamp(Vector3(-13.4, 7.4, 98.5), amber, 0.18, 1.0, _approach - 3.0, 2.0)
 	_lamp(place.call("lamp_yard_1"), Color("ffc983"), 0.22, 1.7, _island + 0.08, 0.15)
 	_lamp(place.call("lamp_yard_2"), Color("ffc983"), 0.22, 1.7, _island + 0.08, 0.15)
 	_lamp(place.call("lamp_mast"), Color("ff3a22"), 0.20, 0.7, _approach - 5.0, 3.0)
@@ -138,7 +151,7 @@ func _light_up(land: Node3D) -> void:
 	end.shadow_enabled = true      # or it would shine through the wheelhouse roof
 	end.light_volumetric_fog_energy = 0.0
 	add_child(end)
-	_yards.append(end)
+	_end = end
 	end.position = Vector3(-13.4, 7.5, 109.4)
 	for name_: String in ["lamp_yard_1", "lamp_yard_2"]:
 		var yard := OmniLight3D.new()
@@ -150,23 +163,24 @@ func _light_up(land: Node3D) -> void:
 		_yards.append(yard)
 		yard.position = place.call(name_)
 
-## From the sea the rock hides every lit window of the station. The tower's own panes lie just inside its wall, so here are two
-## on the side we come from, with a lamp behind them.
-func _make_windows(land: Node3D) -> void:
+## A lamp behind some of the panes the model has: the long house and the red shed, through the gap in the rock, and the tower,
+## whose own panes lie just inside its wall. [middle of the pane, turned by, size]
+func _make_windows() -> void:
 	var m := StormAir.material(HERE + "island_window.gdshader")
 	_paint.append(m)
-	var pane := QuadMesh.new()
-	pane.size = Vector2(0.7, 1.1)
-	var lamp := to_local((land.find_child("lamp_lighthouse", true, false) as Node3D).global_position)
-	for place: Vector3 in [Vector3(-10.0, 3.4, 2.98), Vector3(-20.0, 8.2, 2.62)]:
+	for pane: Array in [[Vector3(-6.56, 23.48, 48.17), 6.0, Vector2(1.4, 1.4)], [Vector3(-2.08, 23.48, 47.70), 6.0, Vector2(1.4, 1.4)],
+			[Vector3(-2.08, 19.88, 47.70), 6.0, Vector2(1.4, 1.4)],
+			[Vector3(-6.56, 19.88, 48.17), 6.0, Vector2(1.4, 1.4)], [Vector3(-0.91, 19.77, 65.63), 6.0, Vector2(1.4, 1.4)],
+			[Vector3(95.48, 28.4, 62.91), -10.0, Vector2(0.7, 1.1)], [Vector3(95.10, 33.2, 62.44), -20.0, Vector2(0.7, 1.1)]]:
 		var quad := MeshInstance3D.new()
-		quad.mesh = pane
+		quad.mesh = QuadMesh.new()
+		(quad.mesh as QuadMesh).size = pane[2]
 		quad.material_override = m
 		quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		quad.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 		add_child(quad)
-		var turn := Basis(Vector3.UP, deg_to_rad(place.x))
-		quad.transform = Transform3D(turn, lamp + Vector3(0, place.y - 18.5, 0) + turn * Vector3(0, 0, place.z))
+		var turn := Basis(Vector3.UP, deg_to_rad(pane[1]))
+		quad.transform = Transform3D(turn, (pane[0] as Vector3) + turn * Vector3(0, 0, 0.07))
 		_land.append(quad)
 
 func _make_beam(land: Node3D) -> void:
@@ -190,6 +204,7 @@ func _make_beam(land: Node3D) -> void:
 		var m := StormAir.material(HERE + "island_beam.gdshader")
 		m.set_shader_parameter(&"noise", load(NOISE))
 		m.set_shader_parameter(&"way", way)
+		_beams.append(m)
 		var node := MeshInstance3D.new()
 		node.mesh = ribbon
 		node.material_override = m
@@ -212,8 +227,13 @@ func beam_yaw(t: float) -> float:
 	return FIRST - t * TURN
 
 func at(t: float, eye: Vector3) -> void:
+	var by := SHOWN if t < _approach else 0.0
+	var far := t < _approach
+	var size := SHOWN_SIZE if far else 1.0
+	transform = Transform3D(Basis(Vector3.UP, by).scaled(Vector3.ONE * size), SHOWN_AT if far else Vector3.ZERO)
+	_hill.transform = transform.affine_inverse()
 	var from := _beacon.global_position
-	var here := global_transform * eye
+	var here := (get_parent() as Node3D).global_transform * eye
 	var flat := Vector3.FORWARD.rotated(Vector3.UP, beam_yaw(t))
 	# It dips to the sea a little way out, and lies on the water beyond the boat
 	var dir := (flat + Vector3.DOWN * 0.085).normalized()
@@ -232,13 +252,26 @@ func at(t: float, eye: Vector3) -> void:
 		var up := smoothstep(l[3], l[3] + l[4], t)
 		(l[1] as ShaderMaterial).set_shader_parameter(&"power", l[2] * up)
 		(l[0] as Node3D).visible = up > 0.0 or t < 0.3
-		if up > 0.0:
-			glow.append([(l[0] as Node3D).position, 150.0, l[5] * up * l[2] * (0.25 + 5.0 * looks if l[3] < 0.0 else 1.0)])
+		# The yard's and the mast's are too far back to lie on the water
+		if up > 0.0 and (l[0] as Node3D).position.z > 80.0 or l[3] < 0.0:
+			glow.append([transform * (l[0] as Node3D).position, 150.0, l[5] * up * l[2] * (0.25 + 5.0 * looks if l[3] < 0.0 else 1.0)])
 	if _sea:
 		_sea.reflect(glow)
+		_sea.turn_shore(by, position, size)
 	var window := smoothstep(_island, _island + 0.2, t) * 0.7 + smoothstep(_approach, _approach + 3.0, t) * 0.2 
 	for m in _paint:
 		m.set_shader_parameter(&"windows", window)
+	_end.light_energy = 5.0 * (1.0 - 0.9 * smoothstep(_approach - 0.4, _approach, t) * (1.0 - smoothstep(_approach, _approach + 0.7, t)))
+	# Far off, wet planks and posts have to stand out from the rock behind them
+	_jetty.set_shader_parameter(&"pale", 1.0 if far else 0.0)
+	_end.visible = t > _island or t < 0.3
+	var whole := smoothstep(_island + 1.0, _island + 1.5, t)
+	for m in _beams:
+		m.set_shader_parameter(&"whole", whole)
+	# One lamp is to be found again behind the water on the glass
+	var far_one := (transform * Vector3(-13.4, 7.6, 109.4) - eye).normalized()
+	var near_one := (Vector3(-13.2, 7.6, 86.9) - eye).normalized()
+	StormAir.tell(&"guide", (get_parent() as Node3D).global_basis * far_one.slerp(near_one, smoothstep(_approach - 0.3, _approach + 0.3, t)))
 	_lit.visible = t > _approach - 1.0 or t < 0.3
 	for yard in _yards:
 		yard.visible = _lit.visible

@@ -5,15 +5,15 @@ class_name LandingSea extends Node3D
 const HERE := "res://cutscenes/landing/"
 const G := 9.81
 ## metres trough to crest, metres long, degrees off +Z, radians. The phases are chosen for the scene: on her course the Nellie
-## climbs at the start, goes over at 1.6 s, and at 36 lies nearly level in a trough, with the next crest rising in front of the
-## lighthouse but not of the jetty's lamp.
+## climbs at the start and goes over at 1.6 s; from 36 to 41, while the island is seen, and again from 45 to 51 she lies nearly
+## level, and no crest comes before the jetty. The lee is long, so that the great swell belongs to the open sea.
 const SWELL: Array[Vector4] = [
-	Vector4(6.3, 118.0, 6.0, 4.95), Vector4(2.8, 92.0, -15.0, 1.33), Vector4(1.3, 58.0, 24.0, 4.92), Vector4(0.70, 36.0, -31.0, 1.18),
-	Vector4(0.42, 22.0, 38.0, 3.68), Vector4(0.30, 15.0, -9.0, 5.26), Vector4(0.16, 10.0, 58.0, 4.62)]
+	Vector4(6.3, 118.0, 6.0, 5.28), Vector4(2.8, 92.0, -15.0, 3.85), Vector4(1.3, 58.0, 24.0, 3.12), Vector4(0.70, 36.0, -31.0, 5.52),
+	Vector4(0.42, 22.0, 38.0, 0.94), Vector4(0.30, 15.0, -9.0, 4.08), Vector4(0.16, 10.0, 58.0, 1.90)]
 # These four are also in sea_waves.gdshaderinc
 const PEAK := 1.5
 const MEAN := 0.3674
-const LEE := Vector2(95.0, 230.0)
+const LEE := Vector2(180.0, 430.0)
 const CALM := 0.24
 ## Half the hull's width by height (rows, -1.6 to 3.0) and length (bow -7.3 to stern 7.45), a third of a metre to the unit.
 const HULL: Array[PackedFloat32Array] = [
@@ -162,6 +162,12 @@ func at(t: float, boat: Transform3D) -> void:
 	_was = there
 	_was_at = t
 	_water.set_shader_parameter(&"way", _way)
+
+## Where the landing is and how far it is turned, radians; the surf goes with it.
+func turn_shore(by: float, from: Vector3, size: float) -> void:
+	_water.set_shader_parameter(&"shore_size", size)
+	_water.set_shader_parameter(&"shore_from", Vector2(from.x, from.z))
+	_water.set_shader_parameter(&"shore_turn", by)
 
 ## The lamps ashore that lie on the water: [place in the scene, reach, colour], up to eight.
 func reflect(lamps: Array) -> void:

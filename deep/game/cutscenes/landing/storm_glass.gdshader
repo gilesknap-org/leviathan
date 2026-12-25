@@ -10,6 +10,7 @@ uniform float hold = 0.10;                  // how long a sheet blinds, seconds
 uniform vec3 pivots[3];                     // of the wipers on the panes ahead, x, y and length of the blade's reach
 uniform float reach = 0.541;                // half the arc, radians
 uniform float pace = 4.65;                  // radians a second
+uniform vec3 guide = vec3(0.0, 0.0, -1.0);  // towards the lamp that goes on shining through the sheet, in world space
 uniform float drench = 0.0;                 // a sheet of water, 0 to 1
 uniform float drench_at = -10.0;            // when it struck
 uniform vec3 cabin = vec3(0.020, 0.014, 0.008); // light from inside on the drops
@@ -94,7 +95,8 @@ void fragment() {
 	float side = ahead ? 0.0 : 1.0;
 	float hit = clock - drench_at;
 	float sheet = drench * smoothstep(0.0, 0.05, hit);
-	float wet = mix(0.10 + 0.55 * dry, 0.75, step(1.55, since) * 0.7) + sheet * 0.3;
+	float fan = 1.0 - smoothstep(1.35, 1.6, since);      // where the blade goes
+	float wet = mix(0.10 + 0.55 * dry, 0.75, step(1.55, since) * 0.7) * mix(1.0, 0.06 + 0.60 * dry * dry, fan) + sheet * 0.3;
 	float lean = ahead ? (at.x - 0.0) * 0.10 : -0.55;   // the wind carries it aft along the sides
 
 	vec3 w = beads(p, 0.010, wet * 0.48, 1.0) * vec3(1.0, 1.0, 0.8);
@@ -108,13 +110,15 @@ void fragment() {
 	// Rivers of it straight after a sea has come over: thick glassy water sliding down, breaking into runs as it thins
 	float left_on = sheet * exp(-max(hit - 0.35, 0.0) * 1.15);
 	// For a moment there is nothing to be seen through it at all. The side panes only take what runs off
-	float full = sheet * mix(1.0, 0.45, side) * smoothstep(0.0, 0.05, hit) * exp(-max(hit - hold, 0.0) * 5.0);
+	float full = sheet * mix(1.0, hold > 0.3 ? 1.0 : 0.45, side) * smoothstep(0.0, 0.05, hit) * exp(-max(hit - hold, 0.0) * 5.0);
 	float river_on = 0.0, blind = 0.0, h = 0.0, froth = 0.0; vec2 grain = vec2(0.0);
 	if (left_on > 0.02) {
 		float e = 0.004;
 		h = pour(p, lean); grain = vec2(pour(p + vec2(e, 0.0), lean) - h, pour(p + vec2(0.0, e), lean) - h) / e;
 		river_on = smoothstep(0.80 - left_on * 0.75, 1.02 - left_on * 0.60, h) * smoothstep(0.02, 0.2, left_on) * smoothstep(0.1, 0.8, dry);
-		blind = smoothstep(0.75 - full * 0.95, 1.05 - full * 0.75, h) * smoothstep(0.0, 0.1, full) * mix(1.0, 0.15 + 0.85 * dry, smoothstep(hold, hold + 0.2, hit));
+		blind = smoothstep(0.75 - full * 0.95, 1.05 - full * 0.75, h) * smoothstep(0.0, 0.1, full);
+		// The one that hides the way leaves no gap
+		blind = max(blind, step(0.3, hold) * smoothstep(0.35, 0.75, full)) * mix(1.0, 0.15 + 0.85 * dry, smoothstep(hold, hold + 0.2, hit));
 		// Air beaten into it, drawn out by the fall
 		vec2 fr = vec2(p.x * 1.5 + p.y * lean - grain.x * 0.010, p.y * 0.8 + clock * 1.7 - grain.y * 0.012);
 		float lace = textureLod(foam_map, fr, 1.5).r * 0.6 + textureLod(foam_map, fr * 0.43 + 0.3, 1.0).r * 0.5;
@@ -129,14 +133,21 @@ void fragment() {
 	float rim = smoothstep(0.45, 1.0, length(w.xy)) * w.z;
 	vec3 around = sky_glow(normalize(vec3(0.0, 0.35, -1.0)));
 	// The panes' frame is dark and must not fill the drops beside it
-	through = max(through, around * 0.42 * w.z);
-	through *= 1.0 - 0.42 * rim * smoothstep(0.2, -0.5, -w.y);
-	through += (around * 1.3 + cabin * 0.6) * rim * smoothstep(0.1, 0.9, -w.y);
+	// and against the sky no drop is black: its middle is clear, its upper edge a little dimmer, its lower edge a fine bright line
+	vec3 plain = textureLod(screen, SCREEN_UV, 1.0).rgb;
+	through = mix(through, max(through, max(plain * 0.94, around * 0.30)), w.z);
+	through *= 1.0 - 0.20 * rim * smoothstep(0.1, 0.8, w.y);
+	through += (around * 0.9 + plain * 0.5 + cabin * 0.6) * smoothstep(0.62, 0.95, length(w.xy)) * w.z * smoothstep(0.25, 0.9, -w.y);
 	vec3 above = sky_glow(vec3(0.0, 1.0, 0.0)) * 1.6 + sky_glow(vec3(0.0, 0.1, -1.0)) + vec3(1.0, 0.85, 0.62) * 0.010 + LANTERN * in_beam(world) * 0.12;
 	// The sheet itself: dark and green where it is thick, bright where it turns towards the sky, white where it carries air
 	float glint = smoothstep(0.5, 5.0, -grain.y + abs(grain.x) * 0.25);
 	vec3 sea = above * (vec3(0.13, 0.24, 0.24) * (0.45 + 0.9 * h) + vec3(0.30, 0.38, 0.40) * glint * 0.6 + vec3(0.62, 0.74, 0.74) * froth * 0.75);
-	vec3 col = mix(through, sea, blind * 0.93);
+	// The lamp ashore, spread and dragged down by the water in front of it
+	vec3 ray = normalize(world - CAMERA_POSITION_WORLD), l = normalize(guide);
+	vec3 off = ray - l * dot(ray, l); vec2 smear = vec2(dot(off, normalize(cross(l, vec3(0.0, 1.0, 0.0)))), off.y) + grain * vec2(0.010, 0.006);
+	float glow = exp(-dot(smear * vec2(26.0, smear.y > 0.0 ? 20.0 : 8.0), smear * vec2(26.0, smear.y > 0.0 ? 20.0 : 8.0))) * step(0.0, dot(ray, l));
+	sea += vec3(1.0, 0.60, 0.24) * glow * (0.10 + 0.22 * h) * step(0.3, hold);
+	vec3 col = mix(through, sea, blind * (hold > 0.3 ? 0.99 : 0.93));
 	float a = max(max(w.z, film * 0.25), max(max(river_on, full * 0.9) * 0.92, blind));
 	// Bare glass still catches a little of the room
 	float f = pow(1.0 - abs(dot(normalize(NORMAL), normalize(VIEW))), 4.0);
