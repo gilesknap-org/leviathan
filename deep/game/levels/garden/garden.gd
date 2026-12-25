@@ -91,33 +91,7 @@ func _hook(id: StringName, what: Callable) -> void:
 func _arrive() -> void:
 	if not Game.flag(&"garden_seen") and not Story.in_cutscene:
 		Game.set_flag(&"garden_seen")
-		_bring_pebble()
 		await Story.cutscene(&"cs_garden")
-
-## The scene is played in one's own view: a snail comes straight at whoever has arrived, as fast as it can, with a present.
-func _bring_pebble() -> void:
-	var snail := GardenSnail.new()
-	snail.size = 0.8
-	var ahead := -player.global_basis.z.slide(Vector3.UP).normalized()
-	snail.position = player.global_position + ahead * 7.0 + ahead.cross(Vector3.UP) * 0.9 + Vector3.UP * 1.5
-	snail.rotation.y = player.global_rotation.y + PI
-	add_child(snail)
-	snail.fetch(player.global_position + ahead * 1.5, 0.85)
-	var given := [false]
-	var told := func(id: StringName) -> void:
-		if id == &"gar_03":
-			given[0] = true
-			snail.put_down()
-	Story.line_started.connect(told)
-	while not given[0] and Story.in_cutscene or snail.age < 1.0:
-		await get_tree().physics_frame
-		if not is_inside_tree() or not is_instance_valid(snail):
-			return
-		if not given[0]:
-			var off := (snail.global_position - player.global_position) * Vector3(1, 0, 1)
-			snail.aim(player.global_position + off.normalized() * 1.5)
-	Story.line_started.disconnect(told)
-	snail.put_down()
 
 # ---- notes ---------------------------------------------------------------
 
