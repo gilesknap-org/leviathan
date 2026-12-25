@@ -45,6 +45,8 @@ var _held := {}
 var _few := 0.0
 # Enemy -> [seconds it was out of sight and came no nearer, times it was let in again, how near it has been]
 var _sulking := {}
+# Fight -> seconds since anybody in it took part
+var _stalled := {}
 var _count := 0
 var _lanterns: Array[Node3D] = []
 var _lit_from := Vector3.INF
@@ -403,24 +405,27 @@ func _give_up() -> void:
 
 ## Once nobody else is coming, the last few come for the player instead of waiting on some petal until they are found.
 ## Whoever cannot get there is let in again nearby, where nobody is looking; the third time it is given up.
+## The same goes for a fight in which nobody has taken part for a while, but then they are let in one at a time.
 func _call_the_last() -> void:
 	const FEW := 3
 	const PATIENCE := 10.0
 	for id: String in LEFT_BEHIND:
 		var zone := find_child(id, true, false) as EncounterZone
-		if not zone or not zone.running or zone._waiting or zone._pending > 0 or zone.remaining() > FEW or zone.wave + 1 < zone._all_waves().size():
+		if not zone or not zone.running or zone._waiting or zone._pending > 0:
 			continue
-		for e: Enemy in zone._alive.duplicate():
-			if not is_instance_valid(e) or not e.alive:
-				continue
+		var left := zone._alive.filter(func(e: Enemy) -> bool: return is_instance_valid(e) and e.alive)
+		var last := zone.remaining() <= FEW and zone.wave + 1 >= zone._all_waves().size()
+		_stalled[id] = 0.0 if left.any(_takes_part.bind(zone)) else _stalled.get(id, 0.0) + 0.25
+		if not last and _stalled[id] < PATIENCE:
+			continue
+		for e: Enemy in left:
 			if not e.is_hunting():
 				zone._point_at_player(e, 0.0)
 			var its: Array = _sulking.get_or_add(e.get_instance_id(), [0.0, 0, INF])
 			var near := _nearest(e.global_position)
 			var gap := e.global_position.distance_to(near)
 			its[0] += 0.25
-			# Standing at some edge and looking down is not taking part, unless it can spit from there
-			if zone._in_play(e) and (e.id == &"spitter" or e.state != Enemy.State.HUNT or e.velocity.length() > 0.5) or gap < its[2] - 2.0:
+			if _takes_part(e, zone) or gap < its[2] - 2.0:
 				its[0] = 0.0
 				its[2] = gap
 			if not zone.has_player():
@@ -441,6 +446,13 @@ func _call_the_last() -> void:
 				e.global_position = door.global_position + Vector3.UP * 0.05
 				e.reset_physics_interpolation()
 				zone._point_at_player(e, 0.25)
+				if not last:
+					_stalled[id] = 0.0
+					break
+
+## Standing at some edge and looking down at the player is not taking part, unless it can spit from there.
+func _takes_part(e: Enemy, zone: EncounterZone) -> bool:
+	return zone._in_play(e) and (e.id == &"spitter" or e.state != Enemy.State.HUNT or e.velocity.length() > 0.5)
 
 func _nearest(at: Vector3) -> Vector3:
 	var near := player.global_position

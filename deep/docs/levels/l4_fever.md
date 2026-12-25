@@ -69,7 +69,7 @@ the canal is a one-way ride which ends back at the hall when its node is cured.
 ## The last few of a fight
 
 Once nobody else is coming, the last three or fewer come for the player (`_call_the_last` in l4_fever.gd), in every fight that can be left behind. Whoever is out of sight and comes no nearer for 10 s is let in
-again by the nearest floor entrance nobody is looking at; the third time it is given up. If the player has left, it lets go after 15 s. Without this a guard on a petal or on the gallery kept a fight, and its music, going
+again by the nearest floor entrance nobody is looking at; the third time it is given up. If the player has left, it lets go after 15 s. Standing at an edge and looking down does not count as coming (spitters excepted). A fight in which nobody has taken part for 10 s is treated the same, whoever is left, but lets them in one at a time. Without this a guard on a petal or on the gallery kept a fight, and its music, going
 for minutes. In the garden, spitters come in on the floor and the first shelf; in the fight on top, only there. The walk test prints for each fight how long one of the last few was idle and out of sight.
 
 ## The nodes
