@@ -14,6 +14,8 @@ func play(args: PackedStringArray) -> void:
 	for a in args:
 		if a.begins_with("out="):
 			out = a.trim_prefix("out=")
+		elif a == "cut":
+			EngineHeartCut.on = true
 	Settings.volatile = true
 	SaveFile.path = "user://look_l5.json"
 	SaveFile.erase()
@@ -30,6 +32,13 @@ func play(args: PackedStringArray) -> void:
 	_cam.fov = 74.0
 	_cam.make_current()
 	await _shot(out, "balcony", Vector3(0, 25.7, 47), Vector3(0, 21, 0))
+	await _shot(out, "way_in", Vector3(-21, 35.2, -8.4), Vector3(-8, 34.2, -9.0))
+	await _shot(out, "way_back", Vector3(-4.5, 34.7, -10.8), Vector3(-14, 34.4, -8.0))
+	await _shot(out, "post", Vector3(-0.4, 34.65, -13.3), Vector3(2.9, 33.9, -11))
+	await _shot(out, "north", Vector3(9.4, 34.0, -17.4), Vector3(4.0, 34.0, -10.5))
+	await _shot(out, "crown", Vector3(8.6, 41.7, -11.5), Vector3(-2, 41, 1))
+	await _shot(out, "crown_west", Vector3(-5.6, 41.7, -9.4), Vector3(2, 41, 4))
+	await _shot(out, "ring", Vector3(-6, 1.7, 26), Vector3(2, 6, 0))
 	await _shot(out, "before", _rig(17.4, -0.5, 18.65), _rig(13.6, 0.0, 18.8))
 	level.bore.gone()
 	level.words.begin()

@@ -61,9 +61,11 @@ func _ready() -> void:
 			for i in m.mesh.get_surface_count():
 				var painted := m.get_active_material(i) as StandardMaterial3D
 				if painted and painted.emission_enabled:
-					var skin: StandardMaterial3D = painted.duplicate()
+					var skin: Material = painted.duplicate() if not EngineHeartCut.on or painted.transparency or not painted.albedo_texture else EngineHeartCut.skin(painted)
 					m.set_surface_override_material(i, skin)
 					_real[skin] = painted.emission_energy_multiplier
+		if EngineHeartCut.on:
+			_skin.append(EngineHeartCut.foot(Game.level.find_child("Heart", true, false), _skin[0]))
 
 func feeds_shut() -> int:
 	return int(bool(Game.flag(&"l5_feed_1"))) + int(bool(Game.flag(&"l5_feed_2"))) + int(bool(Game.flag(&"l5_feed_3")))
@@ -137,8 +139,12 @@ func _process(delta: float) -> void:
 	_rock.set_shader_parameter(&"healed", healed)
 	# Through the thin places: the first stroke, the second, and a slow fading
 	var pulse := exp(-pow((_age - 0.2) / 0.22, 2.0)) + 0.8 * exp(-maxf(_age - 0.55, 0.0) * 0.65) * smoothstep(0.35, 0.6, _age)
-	for skin: StandardMaterial3D in _real:
-		skin.emission_energy_multiplier = _real[skin] * (life * (1.4 + 9.0 * pulse) + _flare * 3.0) * lerpf(1.0, 1.4, healed)
+	for skin: Material in _real:
+		var glow: float = _real[skin] * (life * (1.4 + 9.0 * pulse) + _flare * 3.0) * lerpf(1.0, 1.4, healed)
+		if skin is ShaderMaterial:
+			(skin as ShaderMaterial).set_shader_parameter(&"energy", glow)
+		else:
+			(skin as StandardMaterial3D).emission_energy_multiplier = glow
 	var warm := Color("ff8450").lerp(Color("ffb49a"), healed)
 	for i in _lamps.size():
 		var share: float = LAMPS[i][3]

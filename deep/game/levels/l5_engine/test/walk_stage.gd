@@ -39,6 +39,8 @@ var _held_at := Vector3.ZERO
 var hurt := 0.0
 var deaths := 0
 var calm := false
+## trace=<file>: where the player's feet were, ten times a second
+var trace: FileAccess
 var player: Player
 var level: Level
 var bot: Bot
@@ -53,6 +55,8 @@ func play(args: PackedStringArray) -> void:
 		var kv := a.split("=", true, 1)
 		opt[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	calm = opt.has("calm")
+	if opt.has("trace"):
+		trace = FileAccess.open(opt.trace, FileAccess.WRITE)
 	Settings.volatile = true
 	SaveFile.path = "user://walk_l5.json"
 	SaveFile.erase()
@@ -81,6 +85,9 @@ func play(args: PackedStringArray) -> void:
 	# On foot, crawling, and the ways that only the player can take
 	bot._query.navigation_layers = 7
 	add_child(bot)
+	# Only the way itself, with nobody on it
+	if opt.has("alone"):
+		level._nobody_left()
 	var names: Array = STEPS.map(func(s: Array) -> String: return s[0])
 	var first := names.find(opt.from)
 	var last := names.find(opt.to)
@@ -112,6 +119,9 @@ func _tick() -> void:
 	_hop()
 	_push()
 	clock += 1.0 / Engine.physics_ticks_per_second
+	if trace and Engine.get_physics_frames() % 6 == 0:
+		var at_ := player.global_position
+		trace.store_line("%.2f %.2f %.2f %.2f %d" % [clock, at_.x, at_.y, at_.z, int(player.motor.on_ground)])
 	# It pressed "use" and got a bench or a note
 	if get_tree().paused and is_instance_valid(level.hud._open):
 		level.hud._open.queue_free()
