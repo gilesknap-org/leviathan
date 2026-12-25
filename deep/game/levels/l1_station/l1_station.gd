@@ -57,7 +57,7 @@ func _start() -> void:
 
 ## A fight ends with its last enemy, and the boiler door waits for the pump hall's: none may sulk, or wedge itself out of sight.
 func _siege() -> void:
-	if not player.alive or Story.in_cutscene:
+	if Coop.guest or not player.alive or Story.in_cutscene:
 		return
 	for id: String in SIEGES:
 		var zone := find_child(id, true, false) as EncounterZone

@@ -134,6 +134,8 @@ func _on_flag(id: StringName, value: Variant) -> void:
 		if n == 3:
 			bore.still()
 			Story.direct(&"d5_sacs")
+	elif id == &"l5_answered":
+		ending.prepare()          # a second player hears of the way out by this alone
 	elif id == &"l5_control" and heart.feeds_shut() < 3:
 		Game.set_objective(LEFT[heart.feeds_shut()])
 
@@ -233,7 +235,7 @@ func _brood_dead() -> void:
 	Music.set_state(&"silence")
 	Game.set_objective("Go to the wound")
 	# It may have died with the player already standing there
-	if ($Play/WoundWatch as TriggerVolume).overlaps_body(player):
+	if ($Play/WoundWatch as TriggerVolume).has_player():
 		_at_the_wound()
 
 # ---- the bore, the silence, the rhythm -----------------------------------------
