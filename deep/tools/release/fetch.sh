@@ -5,6 +5,7 @@
 #
 # It goes to deep/build/<version>/ of the main checkout, whichever worktree this is run from: the Linux game as a
 # folder, the Windows one as a zip. The menu entry points at deep/build/latest, so it never has to be made again.
+# Afterwards, warm.sh readies the shaders here, so that the first New game does not stand still.
 set -euo pipefail
 from=${1:?which machine?}
 there=${THERE:-code/leviathan/.claude/worktrees/release/deep/build}
