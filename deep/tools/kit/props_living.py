@@ -38,22 +38,38 @@ def membrane_curtain(a):
     p.tube([V((s - .5) * 3.0, .16 * math.sin(s * 14) * .4 + .08 * n3(s * 4, 0, 0), .02) for s in [i / 14 for i in range(15)]], .07, HEALTHY, 6, wear=0)
 
 
+def mouth_at(s, r, R, depth, folds_):
+    """A point of a mouth: s round it, r from the outer edge to the bottom of the hole."""
+    prof = [(1.75, -.10), (1.5, .03), (1.25, .16), (1.04, .20), (.90, .08), (.86, -.15), (.92, -.42), (.80, -.62), (.86, -.85), (.70, -1.0)]
+    k = r * (len(prof) - 1)
+    i = min(int(k), len(prof) - 2)
+    u = k - i
+    q, y = (prof[i][j] * (1 - u) + prof[i + 1][j] * u for j in (0, 1))
+    t = TAU * s
+    q *= R * (1 + .06 * math.sin(3 * t + 1) + .07 * math.cos(folds_ * t) * max(0, 1 - abs(q - 1) * 1.6))
+    return math.cos(t) * q, y * (R if y > -.11 else depth), math.sin(t) * q
+
+
 def mouth(p, R, depth, seg, folds_, mat=HEALTHY):
     """Lipped hole out of a wall at y = 0, going back to -y."""
-    prof = [(1.75, -.10), (1.5, .03), (1.25, .16), (1.04, .20), (.90, .08), (.86, -.15), (.92, -.42), (.80, -.62), (.86, -.85), (.70, -1.0)]
-
-    def f(s, r):
-        k = r * (len(prof) - 1)
-        i = min(int(k), len(prof) - 2)
-        u = k - i
-        q, y = (prof[i][j] * (1 - u) + prof[i + 1][j] * u for j in (0, 1))
-        t = TAU * s
-        q *= R * (1 + .06 * math.sin(3 * t + 1) + .07 * math.cos(folds_ * t) * max(0, 1 - abs(q - 1) * 1.6))
-        return math.cos(t) * q, y * (R if y > -.11 else depth), math.sin(t) * q
+    f = lambda s, r: mouth_at(s, r, R, depth, folds_)
     p.max_angle = 80
     grid(p, f, seg, 9, mat, uv=lambda s, r, v: (s * max(1, round(R * 3)), r * (1 + depth) * .6), wrap=True)
     p.thin = lambda v: .6 * max(0, min(1, (v.y + .2) / .3))
     return [f(i / seg, 1) for i in range(seg)]
+
+
+def root(p, edge, seg, depth, mat=HEALTHY):
+    """The back of something that grows out of a wall: from its edge it narrows to a stem `depth` behind the wall and is closed there,
+    so that where the wall falls away one sees a growth and not the empty side of a sheet."""
+    prof = [(1.0, 0), (.96, .12), (.80, .30), (.66, .55), (.60, .85), (.42, 1.0), (0, 1.0)]
+
+    def f(s, r):
+        x, y, z = edge(s)
+        i = min(round(r * (len(prof) - 1)), len(prof) - 1)
+        k, d = prof[i]
+        return x * k, y - (depth + y) * d, z * k
+    grid(p, f, seg, len(prof) - 1, mat, uv=lambda s, r, v: (s * 2, r * depth), wrap=True, flip=True)
 
 
 HOLE = dict(ao=1.0, yaw=25, origin="centre of the hole, on the wall")
@@ -65,6 +81,7 @@ def vessel_opening(a):
     p = a.part()
     end = mouth(p, .56, 1.2, 28, 7)
     p.mesh(end, [tuple(range(28))], SICK, [(x, z) for x, _, z in end], 0)
+    root(p, lambda s: mouth_at(s, 0, .56, 1.2, 7), 28, 1.28)
     a.marker("spawn", (0, -.9, -.3))
 
 
@@ -87,8 +104,13 @@ def vessel_gill(a):
         return x, y * (1 + .3 * w), z + math.copysign(.13 * w * hold * abs(math.sin(t)), math.sin(t))
     uv = lambda s, r, v: (s * 2, r)
     grid(p, f, 28, 7, HEALTHY, uv=uv, wrap=True)
+    root(p, lambda s: f(s, 0), 28, .62)
     where = {tuple(round(c, 4) for c in f((i % 28) / 28, j / 7)): (i / 28, j / 7) for i in range(28) for j in range(8)}
-    p.shapes = {"flare": lambda v: f(*where.get(tuple(round(c, 4) for c in v), (0, 0)), 1)}
+
+    def flare(v):  # the root behind it stays as it is
+        at = where.get(tuple(round(c, 4) for c in v))
+        return f(*at, 1) if at else v
+    p.shapes = {"flare": flare}
     p.thin = lambda v: .6
 
 
