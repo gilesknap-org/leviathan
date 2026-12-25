@@ -102,8 +102,8 @@ func _make_air() -> void:
 
 func _make_sky() -> void:
 	var dome := SphereMesh.new()
-	dome.radius = 3700.0
-	dome.height = 7400.0
+	dome.radius = 2150.0          # the level itself begins at some 2390 metres when she is furthest from the island
+	dome.height = 4300.0
 	dome.radial_segments = 32
 	dome.rings = 16
 	var m := StormAir.material(HERE + "storm_sky.gdshader")
