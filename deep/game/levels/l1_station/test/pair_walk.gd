@@ -352,6 +352,7 @@ func _by_ladder(to: Vector3) -> void:
 func _both_jump_in(at: int) -> void:
 	await _meet("jump")
 	if host:
+		Game.set_flag(CoopTools.HAVE_LINE)
 		for id: String in FOUGHT:
 			var zone := _find(id) as EncounterZone
 			if zone and FOUGHT[id] <= at:
@@ -372,7 +373,9 @@ func _both_jump_in(at: int) -> void:
 			if off.length() < far:
 				far = off.length()
 				near = c
-		near.activate()
+		# On the jetty there is none yet: there it is the level's own beginning.
+		if at > 3:
+			near.activate()
 	else:
 		for k in range(at - 1, -1, -1):
 			if STEPS[k][1] != "clear" and STEPS[k][2] != Vector3.INF:
@@ -380,8 +383,6 @@ func _both_jump_in(at: int) -> void:
 				break
 	if at > 0 and not CoopLine.current:
 		# The Line comes from the jetty.
-		if host:
-			Game.set_flag(CoopTools.HAVE_LINE)
 		CoopTools.equip(_level)
 	for i in 60:
 		await get_tree().physics_frame

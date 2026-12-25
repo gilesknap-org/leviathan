@@ -25,7 +25,6 @@ var cradle: Mover
 var catchers: Array[FallCatcher] = []
 
 var _ropes: Array[Node3D] = []
-var _alone := 0.0
 
 func _ready() -> void:
 	for i in LATCHES.size():
@@ -44,7 +43,7 @@ func _ready() -> void:
 		# The first two hang on posts from the overlook, the third stands out from the rock
 		var at := l.position + back * 0.22
 		if i < 2:
-			_beam(Vector3(at.x, -0.12, at.z), at + Vector3.DOWN * 0.5)
+			_beam(Vector3(at.x, -0.12, at.z), at + Vector3.DOWN * 0.5, 0.12 if i == 0 else 0.17)
 			_beam(Vector3(clampf(at.x, -3.5, 7.5), -0.12, LIP), Vector3(at.x, -0.12, at.z))
 		else:
 			_beam(at, at + back * 2.7)
@@ -69,8 +68,8 @@ func _catch(at: Vector3, size: Vector3) -> void:
 	add_child(c)
 	catchers.append(c)
 
-func _beam(a: Vector3, b: Vector3) -> void:
-	var m := Build.part(self, Build.block(Vector3(0.12, 0.12, a.distance_to(b) + 0.1), 0.01), Build.paint("4a5055", 0.7, 0.5), (a + b) * 0.5)
+func _beam(a: Vector3, b: Vector3, thick := 0.12) -> void:
+	var m := Build.part(self, Build.block(Vector3(thick, thick, a.distance_to(b) + 0.1), 0.01), Build.paint("4a5055", 0.7, 0.5), (a + b) * 0.5)
 	m.basis = Basis.looking_at(b - a, Vector3.RIGHT if absf((b - a).normalized().y) > 0.9 else Vector3.UP)
 
 func _cradle() -> void:
@@ -89,9 +88,9 @@ func _cradle() -> void:
 	var yellow := Build.paint("b98a25", 0.3, 0.7)
 	_boards(body, size)
 	for z: float in [-0.5, 0.0, 0.5]:
-		Build.part(body, Build.block(Vector3(size.x, 0.2, 0.1), 0.01), steel, Vector3(0, 0.0, z * (size.z - 0.1)))
+		Build.part(body, Build.block(Vector3(size.x, 0.2, 0.14), 0.01), steel, Vector3(0, 0.0, z * (size.z - 0.14)))
 	for i in 13:
-		Build.part(body, Build.block(Vector3(0.06, 0.12, size.z), 0.01), steel, Vector3((i / 12.0 - 0.5) * (size.x - 0.06), 0.02, 0))
+		Build.part(body, Build.block(Vector3(0.08, 0.16, size.z), 0.01), steel, Vector3((i / 12.0 - 0.5) * (size.x - 0.08), 0.02, 0))
 	var mid := (LO + HI) * 0.5 + Vector3.DOWN * 0.15
 	var gang := GANG_HI - GANG_LO
 	var at := (GANG_LO + GANG_HI) * 0.5 + Vector3.DOWN * 0.15 - mid
@@ -114,13 +113,19 @@ func _cradle() -> void:
 	Build.part(body, Build.tube(0.09, 0.11, 0.22), load("res://world/materials/lamp_amber.tres"), hook + Vector3(0, 0.12, 0))
 	CoopKit.lamp(body, hook + Vector3(0.5, 0.4, 0.7), "ffc98a", 7.5, 2.4)
 	CoopKit.lamp(body, Vector3(size.x * 0.35, 1.9, 0.0), "ffd9a0", 5.0, 1.0)
-	# Its two ropes, over a beam in the rock, at the far side
-	Build.part(self, Build.block(Vector3(14.4, 0.3, 0.2), 0.02), Build.paint("5a4030", 0.5, 0.8), Vector3(-4.5, BEAM, LO.z + 0.04))
+	# Its two ropes, over a girder that goes from rock to rock, at the far side
+	Build.part(self, Build.block(Vector3(26.2, 0.5, 0.5), 0.02), Build.paint("5a4030", 0.5, 0.8), Vector3(1.9, BEAM + 0.1, LO.z + 0.04))
 	for x: float in [LO.x + 0.1, HI.x - 0.1]:
 		Build.part(self, Build.tube(0.2, 0.2, 0.1), steel, Vector3(x, BEAM - 0.25, LO.z + 0.04), Vector3(90, 0, 0))
-		var rope := Build.joint(self, "Rope", Vector3(x, BEAM - 0.25, LO.z + 0.04))
+		var rope := Build.joint(self, "Rope%d" % (_ropes.size() + 1), Vector3(x, BEAM - 0.4, LO.z + 0.04))
 		Build.part(rope, Build.tube(0.02, 0.02, 1.0), Build.paint("2b2b2b", 0.8, 0.5), Vector3(0, -0.5, 0))
 		_ropes.append(rope)
+		# A sling from each to the near corner, or it would hang by one edge
+		var top := Vector3(x, LO.y + 3.2, LO.z + 0.04) - mid
+		var foot := Vector3(x, LO.y - 0.1, HI.z - 0.07) - mid
+		var sling := Build.joint(body, "Cable%d" % _ropes.size(), (top + foot) * 0.5)
+		sling.basis = Basis.looking_at(foot - top, Vector3.UP)
+		Build.part(sling, Build.tube(0.018, 0.018, top.distance_to(foot)), Build.paint("2b2b2b", 0.8, 0.5), Vector3.ZERO, Vector3(90, 0, 0))
 
 ## Planks across it, a finger apart.
 func _boards(body: Node3D, size: Vector3) -> void:
@@ -144,7 +149,7 @@ func _rail(body: Node3D, a: Vector3, b: Vector3, rail: Material, post: Material)
 		Build.part(body, Build.block(Vector3(0.05, 0.05, way.length()), 0.01), rail, (a + b) * 0.5 + Vector3.UP * y, turn)
 	var n := ceili(way.length() / 1.5)
 	for i in n + 1:
-		Build.part(body, Build.block(Vector3(0.04, 1.05, 0.04), 0.005), post, a + way * i / n + Vector3.UP * 0.52)
+		Build.part(body, Build.block(Vector3(0.04, 1.15, 0.04), 0.005), post, a + way * i / n + Vector3.UP * 0.47)
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
 	box.size = Vector3(0.06, 1.05, way.length())
@@ -163,8 +168,7 @@ func _physics_process(delta: float) -> void:
 	for rope in _ropes:
 		rope.scale.y = maxf(BEAM - 0.25 - deck, 0.1)
 	# With nobody to hold the other end there is no other way down.
-	_alone = _alone + delta if Coop.active and Coop.host and not Coop.together() else 0.0
-	if _alone > CoopTale.ALONE and not cradle.wanted:
+	if not cradle.wanted and Coop.tale.stranded(AABB(Vector3(-16, -26, -84), Vector3(32, 30, 24))):
 		for l in latches:
 			if not l.on:
 				l.take(true, false)

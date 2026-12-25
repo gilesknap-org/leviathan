@@ -18,7 +18,6 @@ var covers: Array[Mover] = []
 var breaker: Breaker
 
 var _fight: EncounterZone
-var _alone := 0.0
 
 func _ready() -> void:
 	_wall()
@@ -26,6 +25,9 @@ func _ready() -> void:
 	_glaze(door)
 	covers = [_mover("CardCover", Vector3(-14, -2.3, WALL - 0.36), Vector3(4.3, 1.56, 0.05), Vector3(0, 1.6, 0), 1.2),
 		_mover("CrestCover", Vector3(-13.6, -2.3, WALL + 0.4), Vector3(0.8, 0.8, 0.04), Vector3(0, 1.4, 0), 1.2)]
+	# The small one runs between two rails.
+	for x: float in [-0.42, 0.42]:
+		Build.part(self, Build.block(Vector3(0.05, 2.3, 0.16), 0.01), Build.paint("3a464f", 0.7, 0.5), Vector3(-13.6 + x, -1.6, WALL + 0.36))
 	valves = ValveSet.new()
 	valves.name = "Valves"
 	# In its own space the wheels are towards +X, which is south here, and it runs along -Z, which is east.
@@ -149,7 +151,6 @@ func _physics_process(delta: float) -> void:
 	for c in covers:
 		c.wanted = valves.done or valves.sealed
 	# With nobody at the other end there is nobody to ask.
-	_alone = _alone + delta if Coop.active and Coop.host and not Coop.together() else 0.0
-	if _alone > CoopTale.ALONE and not valves.done:
+	if not valves.done and Coop.tale.stranded(AABB(LO, HI - LO).grow(0.5)):
 		valves.done = true
 		_solved()

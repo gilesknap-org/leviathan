@@ -40,6 +40,9 @@ def add(L):
             m.box("concrete", [b - a for a, b in zip(lo, hi)], turn @ mid + (x, y, z), turn, grime=0.5, wet=0.4)
         L.mesh(m, name=f"Bulkhead{n}")
     L.node("PairTunnel", (0, 0, 0), name="PairTunnel", groups=["coop_only"])
+    # Where two come back to once the shutters are open, short of the first. Not in the group, or whoever goes on alone from
+    # this save would find it gone and begin at the jetty; the flag is only ever set by two, so one player never saves here
+    L.checkpoint("CheckTunnel", 4.2, -5.5, -28.0, -45, needs_flag="l1_live")
     # The Labelled Room: a glass wall across the valve room (pair_valves.gd)
     clear(L); L.node("PairValves", (0, 0, 0), name="PairValves", groups=["coop_only"])
     # The Window Cleaner: the first flight down the shaft has fallen, and a cradle has to be fetched up instead (pair_shaft.gd)

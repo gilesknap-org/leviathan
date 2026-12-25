@@ -20,7 +20,6 @@ var span: Mover
 var catchers: Array[FallCatcher] = []
 
 var _coil: Node3D
-var _alone := 0.0
 
 func _ready() -> void:
 	_span()
@@ -37,7 +36,7 @@ func _ready() -> void:
 	release.thrown.connect(func() -> void:
 		span.open()
 		_hand_out())
-	_part(Vector3(2.7, -0.66, LIP + 0.6), Vector3(0.34, 0.9, 0.08))
+	_part(Vector3(2.7, -0.6, LIP + 0.6), Vector3(0.34, 1.06, 0.08))
 	var glow := OmniLight3D.new()
 	glow.position = Vector3(2.7, -0.75, LIP + 0.1)
 	glow.light_color = Color("cfe0e6")
@@ -115,10 +114,9 @@ func _hand_out() -> void:
 	_coil.hide()
 	Game.set_flag(CoopTools.HAVE_LINE)
 
-func _physics_process(delta: float) -> void:
+func _physics_process(_delta: float) -> void:
 	for c in catchers:
 		c.set_physics_process(not span.is_open())
 	# With nobody to hold the other end there is no other way down.
-	_alone = _alone + delta if Coop.active and Coop.host and not Coop.together() else 0.0
-	if _alone > CoopTale.ALONE and not release.on:
+	if not release.on and Coop.tale.stranded(AABB(Vector3(-15, -8, 57), Vector3(40, 20, 50))):
 		release.take(true, false)
