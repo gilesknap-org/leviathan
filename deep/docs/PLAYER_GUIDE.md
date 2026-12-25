@@ -1,12 +1,13 @@
 # Station Nine: player guide
 
-A first-person game for one player. Expect dark places, sudden noises and some gore. Headphones help: you will
-often hear trouble before you see it. Nothing here gives the story away.
+A first-person game for one player. Expect dark places, sudden noises and some gore.
+Headphones help. You’ll often hear trouble before you see it.
 
 ## Controls
 
-The game notices whether you last touched the controller or the keyboard and mouse, and its prompts change to match.
-Change any of these in **Settings > Buttons**.
+Prompts change to match the controller, keyboard or mouse you use.
+These are the defaults. The controller layout is called **Halo**.
+Change most keys and buttons in **Settings > Buttons**. Look and Pause are fixed.
 
 | To do this              | Keyboard and mouse     | Controller (Xbox names)          |
 | ----------------------- | ---------------------- | -------------------------------- |
@@ -26,9 +27,9 @@ Change any of these in **Settings > Buttons**.
 | Throw a flare           | G                      | Left trigger                     |
 | Heal with an injector   | X                      | D-pad up                         |
 | Lamp on or off          | F                      | D-pad down                       |
-| Show the objective      | Tab                    | D-pad right                      |
-| Weapon wheel            | Hold Z                 | Hold Y                           |
-| Swap to the last weapon | Tap Z                  | Tap Y                            |
+| Show objective          | Tab                    | D-pad right                      |
+| Weapon wheel            | Hold Z and move mouse  | Hold Y and move right stick      |
+| Switch weapons          | Tap Z                  | Tap Y                            |
 | Next weapon             | Wheel down             | D-pad left                       |
 | Previous weapon         | Wheel up               | Weapon wheel                     |
 | Choose a weapon         | 1, 2, 3, 4             | Weapon wheel                     |
@@ -36,17 +37,19 @@ Change any of these in **Settings > Buttons**.
 | Pause                   | Esc                    | Menu                             |
 | Skip a scene            | Hold E                 | Hold X                           |
 
-You start with almost nothing. Some of these do nothing until you find the tool.
+To climb a ledge, move towards it and hold Jump. Release the key or button to choose a weapon on the wheel.
+You start with almost nothing. Some buttons only work once you find the right tool.
 
 **Prefer the left trigger to aim?** Choose **Settings > Buttons > Controller layout > Modern**. Then hold the left
 trigger to aim, click the left stick to sprint, press B to crouch or stand, click the right stick for the spanner,
-and press D-pad left for a flare. The left bumper still dashes. Changing layout resets your controller buttons.
+and press D-pad left for a flare. Use the weapon wheel to change weapons. The left bumper still dashes.
+Changing layout resets your controller buttons.
 
 ## Staying alive
 
-- Lost? **Show the objective** tells you what to do and hints at the way.
-- Health does not come back by itself. Use an injector before you need it.
-- Dash out of the way. Every attack gives you a warning first.
+- Lost? Use **Show objective** to see what to do and which way to go.
+- Use an injector when you’re hurt. It takes a second to work, so don’t wait until the last moment.
+- Watch and listen for a warning, then dash clear.
 - Running and shooting are loud. Crouching is quiet.
 - Aim for weak spots. Good shots save ammunition, and sometimes earn some back.
 - Look around. Hidden places hold useful things, and benches turn red amber into better gear.
@@ -61,24 +64,25 @@ You choose when you start a new game, and it stays the same for that game.
 
 ## Saving
 
-The game saves by itself at checkpoints and says **Progress saved**. You cannot save by hand. It never saves in the
-middle of a fight. If you die, you go back to the last checkpoint.
+The game saves automatically at the start of a chapter and at checkpoints. Look for **Progress saved**
+at a checkpoint. If you die, choose **Retry from checkpoint** to try again.
 
-To stop, wait for **Progress saved**, then choose **Pause > Return to title screen > Quit**. Anything since the last
-checkpoint is lost. **Continue** on the title screen carries on. There is one saved game, and a new game replaces it.
+To stop, wait for **Progress saved**, then choose **Pause > Return to title screen > Leave > Quit**.
+You lose anything since the last save. Choose **Continue** to pick up where you saved.
+There’s one saved game. **New game** replaces it.
 
 ## Playing a chapter again
 
-On the title screen choose **Chapters** and pick any you have reached. You start with what you carried into it the
-first time. This replaces your last checkpoint, but later chapters stay open.
+Choose **Chapters** on the title screen and pick a chapter you’ve reached. You start with the gear
+you had when you entered it. **Restart chapter** replaces your last checkpoint. Later chapters stay open.
 
 ## If it runs slowly
 
 Open **Settings > Picture** and try these in order:
 
-1. Set **Quality** to Medium, then Low. It starts on High.
-2. Lower **Game resolution** to about 0.75. Menus stay sharp.
-3. Switch off **Bounced light**, then **Light in fog**.
+1. Set **Quality** to Medium. The game starts on High.
+2. If it still stutters, try Low. This turns off **Bounced light** and **Light in fog**.
+3. Still slow? Lower **Game resolution** below 75%. Menus stay sharp.
 4. If the speed keeps jumping up and down, set **Max frames per second** to 60.
 
 The first minutes of a new place can stutter a little while the graphics card gets ready.
@@ -86,10 +90,10 @@ The first minutes of a new place can stutter a little while the graphics card ge
 ## Worth changing anyway
 
 - **Brightness** (Picture): raise it until you can just make out shapes in unlit rooms.
-- **Field of view** (Picture): lower it if moving makes you feel unwell. **Reduce motion**, **Screen shake** and
-  **Head bob** (Comfort) help too.
-- **Mouse speed**, **Turn speed**, **Aim assist** and **Dead zone** (Mouse and stick). Raise the dead zone if the view
-  drifts by itself.
-- **Subtitles** (Comfort) are on. You can make them bigger.
+- If movement feels uncomfortable, try **Reduce motion** under Comfort. Turn down **Screen shake**
+  and **Head bob** there too. Under Picture, try a different **Field of view**.
+- Under **Mouse and stick**, adjust **Mouse speed** for the mouse or **Turn speed** and **Aim assist**
+  for the controller. Raise **Dead zone** if the view drifts by itself.
+- **Subtitles** are on by default. Increase **Subtitle size** under Comfort for larger text.
 
 If the game crashes, READ ME FIRST.txt says where to find the log.
