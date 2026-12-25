@@ -9,7 +9,7 @@ const HERE := "res://cutscenes/landing/"
 ## Screen seconds from the first picture.
 const SHOTS := {&"a": Vector2(0.0, 7.0), &"b": Vector2(30.5, 34.0), &"c": Vector2(41.8, 47.0), &"d": Vector2(56.5, 60.0)}
 ## Upright angle of view, in degrees.
-const LENS := {&"a": 37.0, &"b": 32.0, &"c": 34.0, &"d": 28.0}
+const LENS := {&"a": 37.0, &"b": 32.0, &"c": 34.0, &"d": 36.0}
 ## The lens stays this far over the water below it.
 const DRY := 0.95
 ## For what must light the boat and nothing else.
@@ -19,13 +19,13 @@ const PLACE := {
 	&"a": [[0.0, Vector3(7.0, 1.6, -33.0)], [3.5, Vector3(6.2, 2.0, -15.6)], [5.6, Vector3(5.1, 2.7, -7.2)], [7.0, Vector3(4.2, 3.05, -4.3)]],
 	&"b": [[0.0, Vector3(13.6, 2.8, 20.5)], [3.5, Vector3(12.9, 3.6, 18.6)]],
 	&"c": [[0.0, Vector3(18.0, 13.0, 56.0)], [5.2, Vector3(18.0, 21.0, 62.0)]],
-	&"d": [[0.0, Vector3(-17.0, 3.97, 102.5)], [3.5, Vector3(-15.8, 3.97, 102.5)]],
+	&"d": [[0.0, Vector3(-14.8, 3.95, 100.6)], [3.5, Vector3(-13.6, 3.95, 100.6)]],
 }
 const LOOK := {
 	&"a": [[0.0, Vector3(-9.0, 0.6, 0.0)], [2.8, Vector3(-1.0, 1.9, -4.5)], [4.6, Vector3(1.2, 2.3, -5.0)], [5.8, Vector3(0.9, 2.75, -2.7)], [7.0, Vector3(0.55, 2.92, -2.25)]],
 	&"b": [[0.0, Vector3(0.6, 2.7, 0.5)], [3.5, Vector3(0.7, 3.0, -1.0)]],
 	&"c": [[0.0, Vector3(-32.0, -8.5, -200.0)], [5.2, Vector3(-32.0, -7.0, -200.0)]],
-	&"d": [[0.0, Vector3(-10.4, 3.75, 118.0)], [3.5, Vector3(-9.0, 3.85, 118.0)]],
+	&"d": [[0.0, Vector3(-10.4, 3.0, 117.6)], [3.5, Vector3(-9.9, 2.9, 117.6)]],
 }
 
 var eye := Transform3D.IDENTITY
@@ -41,6 +41,9 @@ var _coat: Node3D
 var _hood: Array[Node3D] = []
 var _hull: ShaderMaterial
 var _pile: Node3D
+var _planks: ShaderMaterial
+var _jetty: MeshInstance3D
+var _dry: Material
 var _shot := &""
 
 func build(helm: LandingHelm, sea: LandingSea) -> void:
@@ -136,14 +139,14 @@ func _make_marlow() -> void:
 	_helm.boat.add_child(_coat)
 	var skin := StandardMaterial3D.new()
 	skin.albedo_color = Color("ffc45a")
-	skin.roughness = 0.46
-	skin.metallic_specular = 0.35
+	skin.roughness = 0.62
+	skin.metallic_specular = 0.22
 	skin.uv1_triplanar = true
 	skin.uv1_scale = Vector3.ONE * 1.7
 	skin.albedo_texture = load("res://world/textures/mat_fabric/albedo.jpg")
 	skin.normal_enabled = true
 	skin.normal_texture = load("res://world/textures/mat_fabric/normal.jpg")
-	skin.normal_scale = 0.5
+	skin.normal_scale = 0.9
 	var dark := StandardMaterial3D.new()
 	dark.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	dark.albedo_color = Color.BLACK
@@ -161,6 +164,11 @@ func _seat() -> void:
 
 ## The planks of the set stand on piles that end below them. One goes on up, as they do in the level.
 func _make_pile() -> void:
+	_planks = StormAir.material(HERE + "outside_planks.gdshader")
+	_planks.set_shader_parameter(&"wood", load("res://world/textures/wood/albedo.webp"))
+	_planks.set_shader_parameter(&"wood_nrh", load("res://world/textures/wood/nrh.webp"))
+	_planks.set_shader_parameter(&"noise", load(LandingStorm.NOISE))
+	_jetty = get_parent().find_child("jetty", true, false) as MeshInstance3D
 	_pile = Node3D.new()
 	add_child(_pile)
 	_pile.position = Vector3(-13.95, 0.0, 109.5)
@@ -171,32 +179,19 @@ func _make_pile() -> void:
 		post.height = spec[2]
 		post.radial_segments = 20
 		var m := MeshInstance3D.new()
-		m.mesh = _upright(post) if spec[4] == "wood" else post
-		m.material_override = WorldMaterials.find(spec[4])
+		m.mesh = post
+		m.material_override = _planks if spec[4] == "wood" else WorldMaterials.find(spec[4])
 		m.position.y = spec[3]
 		m.layers |= HER
 		_pile.add_child(m)
 	# The next lamp up the jetty, on what stands near the lens
 	var lamp := OmniLight3D.new()
 	lamp.light_color = Color("ffb45c")
-	lamp.light_energy = 1.6
+	lamp.light_energy = 0.6
 	lamp.omni_range = 11.0
 	lamp.light_volumetric_fog_energy = 0.0
 	_pile.add_child(lamp)
 	lamp.position = Vector3(-2.6, 7.2, -5.2)
-
-## With the grain running up it.
-static func _upright(post: CylinderMesh) -> ArrayMesh:
-	var arrays := post.surface_get_arrays(0)
-	var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
-	for i in uv.size():
-		uv[i] = Vector2(uv[i].y * post.height * 0.6, uv[i].x)
-	arrays[Mesh.ARRAY_TEX_UV] = uv
-	arrays[Mesh.ARRAY_TANGENT] = null
-	var tool := SurfaceTool.new()
-	tool.create_from_arrays(arrays)
-	tool.generate_tangents()
-	return tool.commit()
 
 const MOON := {&"a": [Vector3(-1.0, -0.75, 0.35), 0.5], &"b": [Vector3(-0.8, -0.5, 0.6), 0.45], &"c": [Vector3(0.3, -0.8, 1.0), 0.35], &"d": [Vector3(-0.5, -0.6, -1.0), 0.3]}
 
@@ -213,6 +208,13 @@ func dress(shot: StringName) -> void:
 	_moon.visible = on
 	_coat.visible = on
 	_pile.visible = shot == &"d"
+	if _jetty:
+		if shot == &"d":
+			_dry = _jetty.material_override
+			_jetty.material_override = _planks
+		elif _dry:
+			_jetty.material_override = _dry
+			_dry = null
 	if _hull:
 		_hull.set_shader_parameter(&"seen", 1.0 if on else 0.0)
 	if on:
