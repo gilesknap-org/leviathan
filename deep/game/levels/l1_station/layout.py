@@ -348,7 +348,7 @@ class Build:
         """What lies behind each door, on both sides, in the Zones' own words."""
         L = self.L; o, h, p = (lambda *a, **k: names.over(L, *a, **k)), (lambda *a, **k: names.hung(L, *a, **k)), (lambda *a, **k: names.post(L, *a, **k))
         p("^ STATION NINE", 4.6, 0.1, 50.5, 180, h=0.46, most=3.0)
-        o("RECEPTION", 2, -4, "n", back=0.28); o("SURFACE YARD", 2, -4, "s", back=0.27); o("SURFACE YARD", 2, 4, "s", back=0.47, h=0.36, up=3.45)
+        o("RECEPTION", 2, -4, "n", back=0.28); h("SURFACE YARD", 2, -5.4, "s", up=2.72, h=0.4, ceiling=3.9); o("SURFACE YARD", 2, 4, "s", back=0.47, h=0.36, up=3.45)
         o("CANTEEN", 2, -20, "n", back=0.46); o("INFIRMARY", 12, -10, "e", colour="cream"); o("RECEPTION", 12, -10, "w")
         # The canteen
         big = dict(back=0.46, up=3.52, h=0.68); o("RECEPTION", 2, -24, "s", **big); o("DORMITORIES", -8, -30, "w", **big); o("WORKSHOP", 12, -30, "e", **big); o("v SERVICE TUNNEL", -8, -26, "w", back=0.4, up=2.42, h=0.42, colour="green"); o("SHAFT OVERLOOK", 2, -44, "n", back=0.46, up=3.4, h=0.56)
@@ -364,7 +364,7 @@ class Build:
         h("< BREAKER", -10.2, -50, "w", y=-4, up=2.45, ceiling=3.3, colour="green"); o("SERVICE TUNNEL", -8, -50, "e", y=-4, back=0.62, up=2.62, h=0.4); o("^ SAFE ROOM", -20, -47.4, "w", y=-4, back=0.7, up=1.9, h=0.36)
         # Past the barricade
         h("SAFE ROOM", -9.4, -46, "w", back_text="SHAFT OVERLOOK"); h("SHAFT OVERLOOK", 2, -49.4, "n", back_text="^ CANTEEN | SAFE ROOM >", most=2.3); o("SHAFT OVERLOOK", -12, -46, "e"); o("CANTEEN", 2, -44, "s", back=0.3, up=2.84, h=0.3, lamp=False)
-        o("CANTEEN", 2, -52, "s", back=0.46); o("PUMP HALL", 8, -54, "e"); o("UPPER SHAFT", 2, -60, "n"); h("< PUMP HALL", 18.6, -54, "e", back_text="SHAFT OVERLOOK")
+        o("CANTEEN", 2, -52, "s", back=0.46); o("PUMP HALL", 8, -54, "e"); h("UPPER SHAFT", 2, -57.3, "n", up=2.72, h=0.4, ceiling=3.9); h("< PUMP HALL", 18.6, -54, "e", back_text="SHAFT OVERLOOK")
         o("SHAFT OVERLOOK", 22, -64, "s", back=0.46); o("WORKSHOP", 34, -64, "s", y=-4, back=0.32); o("MAIN SWITCH", 40, -88, "n", back=0.32, colour="red")
         o("SURVEY GALLERY", -4, -102, "w", y=-24, back=0.4)
         p("v SURVEY GALLERY", -11.7, -8, -80.75, 90, h=0.32); p("LIFT STATION >", -33.6, -14, -88.9, 180, h=0.32)
@@ -699,7 +699,7 @@ class Build:
         L.node("Cutscene", (0, 0, 0), name="CsPower", id="cs_power", children=shot("PowA", (24.6, 5.4, -66), (34, -2, -80), hold=5.0, fov=62) + shot("PowB", (30, 1.8, -83.2), (30, -2, -74), travel=5.0, hold=3.0, fov=56) + shot("PowC", (2, 5.6, -26.2), (2, 2, -38), cut=True, hold=4.0, fov=62) + shot("PowD", (36.8, 1.4, -82.6), (33.4, -3, -64.6), cut=True, hold=5.0, fov=44))
         L.node("Cutscene", (0, 0, 0), name="CsDescent", id="cs_descent", length=29.0, children=shot("DesA", (2, -21.4, -94), (2, -22.4, -101.8), hold=6.0, fov=50) + shot("DesB", (6, -18.5, -90), (0, -44, -76), cut=True, hold=5.0, fov=66) + shot("DesC", (2, -28.6, -102.6), (2, -34.7, -96.6), cut=True, hold=0.5, fov=58) + shot("DesD", (2, -34.4, -102.2), (2, -34.6, -96), travel=7.5, hold=1.0, fov=58) + shot("DesE", (2, -34.5, -99.4), (2, -34.4, -96), travel=5.0, hold=4.0, fov=60))
         for name, pos, when, until in (("MarkDoor", (2, 1.5, 4), "", "l1_inside"), ("MarkSwitch", (40, 1.2, -87), "l1_breakers", "l1_power"), ("MarkDorms", (-39, 1.2, -26), "l1_hub", "l1_dorms"), ("MarkShop", (28, 5.2, -39), "l1_hub", "l1_shop"), ("MarkHatch", (-6, 0.5, -28.6), "l1_hub", "l1_sump"), ("MarkTunnel", (-14, -2.8, -45), "l1_sump", "l1_tunnel"),
-                ("MarkSpanner", (0.95, 1.1, -13.0), "l1_inside", "l1_armed"), ("MarkCanteen", (2, 1.2, -24), "l1_armed", "l1_hub"), ("MarkHold", (32, -2.6, -76), "l1_awake", "l1_pumps_clear"),
+                ("MarkSpanner", (0.95, 1.1, -13.0), "l1_inside", "l1_armed"), ("MarkCanteen", (2, 1.2, -24), "l1_armed", "l1_hub"), ("MarkHold", (32, -2.6, -76), "l1_power", "l1_pumps_clear"),
                 ("MarkShaft", (2, 1.2, -60), "puzzle_boiler", "l1_shaft"), ("MarkGallery", (-31, -13, -84), "l1_shaft", "l1_gallery")):
             L.node("ObjectiveMarker", pos, name=name, when_flag=when, until_flag=until)
         L.settings |= dict(environment="storm", rock="rock", fx=dict(interval=9.0, thump_sound="thump_far", strength=0.35, dust=0.6), moon=dict(angle=(-34, 152, 0), color="9db8d6", energy=0.55), level=dict(theme="l1", first_objective="Get to the station", intro_cutscene="cs_landing", outro_cutscene="cs_descent"))
