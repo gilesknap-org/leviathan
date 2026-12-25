@@ -297,7 +297,7 @@ func _finish() -> void:
 	match rules.winner:
 		0:
 			Scores.post(&"dominoes", maxi(Scores.best(&"dominoes"), 0) + 1)
-			say("Yours, by %d.  Won in all: %d" % [rules.points, Scores.best(&"dominoes")], Look.AMBER)
+			say("You win by %d.  Total wins: %d" % [rules.points, Scores.best(&"dominoes")], Look.AMBER)
 			Sfx.play(&"ui_accept")
 		1: say("Mr Lamb's, by %d. He has written it down." % rules.points)
 		2: say("A draw. There is a form for that.")
@@ -317,7 +317,7 @@ func _prompt() -> void:
 		hint.set_text(("{fire} Draw one" if rules.yard else "{fire} Pass") + "      {interact} Leave", 22)
 	elif _ends_to_choose:
 		say("Which end?")
-		hint.set_text("{fire} Lay it      {interact} Leave", 22)
+		hint.set_text("{move_left} {move_right} Choose end      {fire} Lay it      {interact} Leave", 22)
 	else:
 		say("Your turn", Look.DIM)
 		hint.set_text("{move_left} {move_right} Choose      {fire} Lay it      {interact} Leave", 22)

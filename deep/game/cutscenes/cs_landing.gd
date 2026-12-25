@@ -50,6 +50,7 @@ func _direct() -> void:
 	_camera.environment = _air
 	loop(&"radio_hiss", _boat.find_child("radio", true, false), -4.0)
 	loop(&"sea", _track, -4.0)
+	var engine := loop(&"boat_engine", _boat) as AudioStreamPlayer3D
 
 	# A small light on a great deal of water, and somebody's voice.
 	_legs.append([0.0, Vector3(-6, 0, 430), Vector3(-6, 0, 385), on(&"land_02")])
@@ -84,6 +85,7 @@ func _direct() -> void:
 	# She strikes, and that is all anybody sees of it.
 	sound(after(&"land_15", 0.1), &"rockfall", null, 4.0)
 	sound(after(&"land_15", 0.16), &"pipe_burst", null, 2.0)
+	act(after(&"land_15", 0.16), engine.stop)
 	fade(after(&"land_15", 0.18), 0.06, 30.0, 0.0)
 
 func _settle() -> void:

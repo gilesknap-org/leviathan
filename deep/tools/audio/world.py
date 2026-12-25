@@ -333,3 +333,47 @@ def thunder(r, i):
     roll = lp(colour(n / SR, r, -1.7), 260 if near else 140) * np.clip(drift(n, 2.2, r, -.2, 1.2), 0, 1.2) * decay(n / SR + .01, 9 if near else 11, .25)[:n]
     x = mix((lp(fade(a, .05, 2.5), 7000 if near else 900), .7), (norm(roll), .8), (crack, .55 if near else 0), (semis(src("explosion-somewhere-far/explosion_somewhere_far"), -3), .5, .1))
     return verb(x, "hall", .2)[:n_(9)]
+
+
+@sfx("waterfall_loop", 1, loop=True, dist=45, vol=-4, note="9 s loop: a pool running over its lip and falling 15 m into another. Broad and low, with slaps in it; made without recordings.")
+def waterfall_loop(r, i):
+    n = n_(10.5)
+    sheet = bp(r.normal(0, .3, n), 380, 5200) * (1 + .30 * drift(n, 6, r)) * (1 + .18 * drift(n, 1.1, r))
+    foot = norm(lp(colour(10.5, r, -1.2), 420)) * (1 + .35 * drift(n, 2.4, r))
+    hiss = hp(r.normal(0, .3, n), 5000) * (1 + .5 * drift(n, 11, r))
+    x = .50 * norm(sheet) + .80 * foot + .07 * norm(hiss)
+    # the sheet tears, and lumps of it land together
+    for at in np.sort(r.uniform(0, 10.0, 60)):
+        sec = r.uniform(.10, .30)
+        y = bp(white(sec, r), r.uniform(140, 420), r.uniform(1100, 2600)) * decay(sec, sec * 1.1, .012)
+        j = n_(at)
+        m = min(len(y), n - j)
+        x[j:j + m] += norm(y)[:m] * r.uniform(.08, .30)
+    return seam(verb(x, "cave", .20, tail=False), 9.0, 1.2)
+
+
+@sfx("boat_engine", 1, loop=True, dist=60, vol=-8, note="8 s loop: the Nellie's diesel at a slow turn, two cylinders of which one is not well. Heard through the deck; made without recordings.")
+def boat_engine(r, i):
+    # 48 firings in 8 s: six a second, the second a little late, a little weaker, and every fourth of those weaker still
+    beats, sec = 48, 8.0
+    n = n_(10)
+    x = np.zeros(n + SR)
+    for k in range(int(10 / sec * beats)):
+        q = seed(f"boat_engine/beat{k % beats}")
+        odd = k % 2
+        g = (1, .78)[odd] * (.72 if k % 8 == 3 else 1) * q.uniform(.92, 1.06)
+        at = k * sec / beats + (0, .014)[odd]
+        stroke = thump(q, 92, 43 + 3 * odd, .24, .20, .022)
+        puff = lp(bp(white(.16, q), 70, 700), 520) * decay(.16, .12, .012)
+        rap = norm(modes(.09, [310, 742, 1190, 1935], [.07, .05, .035, .02], [1, .5, .3, .18], q, .01))
+        valve = tick(q, 1750 + 260 * odd)
+        y = mix((stroke, .62), (norm(puff), .95, .018), (rap, .40), (valve, .12, .072))
+        j = n_(at)
+        m = min(len(y), len(x) - j)
+        x[j:j + m] += y[:m] * g
+    t = np.arange(n) / SR
+    # shaft and screw: whole turns in the loop
+    screw = norm(bp(r.normal(0, .3, n), 120, 620)) * (.6 + .4 * np.sin(TAU * 3 * t)) * .16
+    hull = ring(x[:n], [58, 131, 204, 317], [.20, .14, .10, .07], [.6, .8, .7, .4])
+    y = sat(norm(x[:n]) * .8 + .5 * norm(hull) + screw, 1.5)
+    return seam(hp(lp(y, 3200), 30), sec, .25)

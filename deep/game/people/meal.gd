@@ -10,7 +10,7 @@ var _model: Node3D
 
 func _ready() -> void:
 	super()
-	verb = "%s: %s" % [Meals.MENU[StringName(meal)].title, Meals.MENU[StringName(meal)].good]
+	verb = "Choose one   %s: %s" % [Meals.MENU[StringName(meal)].title, Meals.MENU[StringName(meal)].good]
 	_model = Node3D.new()
 	add_child(_model)
 	call("_" + meal)

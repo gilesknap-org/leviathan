@@ -198,6 +198,8 @@ and an audio-text model's opinion. Someone with ears and headphones should go th
 | `secret` | 1 | 5.0 | -11.2 |  | not positional | -5 | 4.5 s. The motif's first phrase, D A Bb A F, on glass. |
 | `objective` | 1 | 2.6 | -13.0 |  | not positional | -7 | 1.8 s. Two low prepared notes, D then F. |
 | `thunder` | 4 | 9.0 | -13.5 |  | not positional | -2 | 6 to 8 s. 1 and 3 close with a crack, 2 and 4 far. |
+| `waterfall_loop` | 1 | 9.0 | -17.9 | loop | 45 | -4 | 9 s loop: a pool running over its lip and falling 15 m into another. Broad and low, with slaps in it; made without recordings. |
+| `boat_engine` | 1 | 8.0 | -16.2 | loop | 60 | -8 | 8 s loop: the Nellie's diesel at a slow turn, two cylinders of which one is not well. Heard through the deck; made without recordings. |
 
 ## Biscuit
 

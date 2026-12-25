@@ -1,0 +1,17 @@
+{
+	"height": 1.7,
+	"seated": true,
+	"head_bone": "head",
+	"head_objects": [
+		"vance_head",
+		"vance_hair"
+	],
+	"jaw_shape": "mouth_open",
+	"eye_bones": [
+		"eye_r",
+		"eye_l"
+	],
+	"skin_material": "vance_2",
+	"hair_material": "vance_4",
+	"notes": "Seated: origin on the floor on the wall plane, wall z = 0, facing +X, as the kit prop vance_body. Markers palm and lap. No clips."
+}
