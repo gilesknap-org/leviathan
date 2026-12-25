@@ -28,6 +28,7 @@ def zones(L):
     Z("BlackLake", (-50, 15, 83.2), (50, 58, 140), "", music="silence", ambience="cave")
     C = L.checkpoint
     C("Shore", 0, 5.4, 19.6, 0, size=(8, 3, 5)); C("StairFoot", -45, 8.6, -4.5, 20, size=(4, 3, 5)); C("Lance", -65, 9.9, -7, 90, size=(6, 3, 6)); C("Loft", 34.5, 11, -33, 180, size=(8, 3, 6))
+    C("ChoirDoor", 27, 2.4, 6, -90, size=(4, 3, 4.5), restore_health=60.0)
     C("Terrace", -13.5, 17.8, -28, -90, size=(7, 4, 8)); C("TerraceEast", 15.4, 17.2, -34.4, 90, size=(7, 4, 6), restore_health=60.0); C("RibFoot", -22.4, 18.6, -18.9, 150, size=(5, 4, 5), restore_health=80.0); C("Camp", 2.4, 17.9, -44, 0, size=(9, 4, 7), restore_health=70.0)
     C("Gallery", 6.5, 33.2, 23.5, 0, size=(8, 4, 7)); C("LabDoor", 17.0, 33.4, 26.5, -90, size=(5, 4, 6), restore_health=60.0); C("Lake", 12.5, 23.7, 72, 160, size=(6, 5, 7), restore_health=100.0)
     M = lambda name, x, y, z, **k: L.node("ObjectiveMarker", (x, y, z), name=name, **k)
@@ -66,7 +67,7 @@ def fights(L):
     # The choir: one that walks the nave, one in the loft. Neither can see
     E("Nave", (27.6, 2, -5), (49, 16, 14), [], [], [("stalker", 41.5, 3.45, 9.0, 60)], trigger=2)
     E("LoftFight", (25, 10, -39), (44, 20, -23.6), [], [], [("stalker", 38.5, 11.05, -28.0, 200)], trigger=2)
-    route(L, "Nave", "NaveWalk", [(43.5, 3.4, 9.5), (46.2, 3.4, 2.5), (40.5, 3.4, -2.2), (35.2, 3.4, -1.6), (38.4, 3.4, 3.6), (37.5, 3.4, 10.5)])
+    route(L, "Nave", "NaveWalk", [(43.5, 3.4, 9.5), (46.2, 3.4, 2.5), (40.5, 3.4, -2.2), (35.2, 3.4, -1.6), (40.4, 3.4, 4.8), (37.5, 3.4, 10.5)])
     route(L, "LoftFight", "LoftWalk", [(39.8, 11, -28.0), (39.0, 11, -35.6), (30.0, 11, -34.2), (29.0, 11, -27.6)])
     # The middle terrace: a pale one tidies its south-west lip, clear of the ways round. What comes later hates it more than it hates you
     E("Keeper", (-19, 17, -38), (19, 25, -15), [], [], [("warden", -9.0, 17.85, -19.4, 60)], trigger=2)

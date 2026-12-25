@@ -30,6 +30,7 @@ const PARTS := {
 		["go", Vector3(1.8, 17.9, -56.0), 6], ["go", Vector3(1.8, 17.9, -50.8), 6], ["pos"], ["story"]],
 	saves = [["tide", "high"], ["saves"]],
 	sills = [["sills"]],
+	shore = [["at", Vector3(18.6, 2.2, 5.6), -91], ["nave", 60.0]],
 	copies = [["at", Vector3(25.0, 33.5, 25.3), 0], ["wait", 1.0], ["use", "CopyHere"], ["wait", 6.0], ["use", "CopyHello"], ["nav", Vector3(24.8, 33.4, 25.0), 2]],
 	eyescene = [["flag", "l3_wall_open"], ["at", Vector3(4, 23.6, 90), 180], ["wait", 1.0], ["reveal"], ["scene", 90.0], ["wait", 2.0], ["look", "Eye"], ["film", 19.0], ["wait", 2.0], ["finished"]],
 	eye = [["flag", "l3_wall_open"], ["at", Vector3(9, 23.6, 80), 180], ["nav", Vector3(4, 23.2, 91), 10], ["stand", 110.0], ["scene", 90.0], ["wait", 9.0], ["finished"]],
@@ -122,6 +123,20 @@ func _step(step: Array) -> bool:
 			print("WALK   %s solved %s in %.0f s, objective '%s'" % [step[1], puzzle.is_solved, time, Game.objective])
 			await _wait(3.0)
 			return puzzle.is_solved
+		"nave":
+			# How much of its round the one in the nave can be seen from here
+			var who := level.get_node("Play/Nave").find_children("*", "Enemy", false, false)[0] as Enemy
+			var seen := 0
+			var ticks := int(step[1] * 60.0)
+			for i in ticks:
+				await _tick()
+				var ray := PhysicsRayQueryParameters3D.create(player.eye_position(), who.aim_point(), Layers.WORLD)
+				if player.get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+					seen += 1
+					if seen % 180 == 30:
+						await _picture("nave")
+			print("WALK   the nave's stalker in plain view %d%% of %d s, now %s, hunting %s" % [100 * seen / ticks, step[1], who.global_position.snapped(Vector3.ONE * 0.1), who.is_hunting()])
+			return seen > 0
 		"sills":
 			# Bots step over a trench, so measure it: the floor from 3.5 m outside each puzzle's door to 1 m inside, along three lines
 			var space := player.get_world_3d().direct_space_state
