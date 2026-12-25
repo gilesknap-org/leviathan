@@ -70,7 +70,8 @@ echo "$version" | tee "$linux/version.txt" > "$windows/version.txt"
 say "starting the Linux build"
 home=$(mktemp -d)
 trap 'rm -rf "$home"' EXIT
-XDG_DATA_HOME="$home" "$here/run.sh" exported "$linux/play.sh" --verbose --quit-after 600 > "$out/boot.log" 2>&1 ||
+# play.sh would show its complaint in a window; here it belongs in the log.
+env -u DISPLAY -u WAYLAND_DISPLAY -u DBUS_SESSION_BUS_ADDRESS XDG_DATA_HOME="$home" "$here/run.sh" exported "$linux/play.sh" --verbose --quit-after 600 > "$out/boot.log" 2>&1 ||
 	die "the Linux build did not run, see $out/boot.log"
 grep -q "res://ui/title.tscn" "$out/boot.log" || die "the title screen never loaded, see $out/boot.log"
 # Being stopped in the middle of the music leaves that music behind, which is harmless.

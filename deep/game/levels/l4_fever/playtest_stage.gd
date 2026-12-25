@@ -498,7 +498,7 @@ func _burn(node: FeverNode, stand: Vector3) -> void:
 	_hands_off()
 	var use: Interactable = node.get_node("Use")
 	var time := 0.0
-	while not Game.flag(node.flag) and time < 40.0 and p.alive:
+	while not Game.flag(node.flag) and time < 70.0 and p.alive:
 		time += 1.0 / Engine.physics_ticks_per_second
 		var d := use.use_point() - p.view.aim_origin()
 		p.view.set_facing(atan2(-d.x, -d.z), atan2(d.y, Vector2(d.x, d.z).length()))
@@ -586,3 +586,34 @@ func mouth() -> void:
 				break
 		say("towards %s" % to)
 	release()
+
+## Save in the middle of the siege, load again: does it come back, end, and open the gate?
+func siege() -> void:
+	for f: StringName in [&"l4_hub", &"warden_truce", &"l4_garden", &"l4_canal", &"l4_nursery"]:
+		Game.set_flag(f)
+	put(Vector3(3, 0.2, 8))
+	var hold := level.find_child("Hold", true, false) as EncounterZone
+	await step(60 * 12)
+	say("before: running %s, wave %d, %d foes" % [hold.running, hold.wave, hold.remaining()])
+	Game.level_states[String(level.level_id)] = level.save_state()
+	level.queue_free()
+	await get_tree().process_frame
+	level = load(SCENE).instantiate()
+	add_child(level)
+	await step(6)
+	p = level.player
+	p.invulnerable = true
+	put(Vector3(3, 0.2, 8))
+	hold = level.find_child("Hold", true, false)
+	await step(60 * 6)
+	say("loaded: running %s, wave %d, %d foes, gate %s" % [hold.running, hold.wave, hold.remaining(), Game.flag(&"l4_gate")])
+	for i in 60:
+		for e: Enemy in hold._alive.duplicate():
+			if is_instance_valid(e) and e.alive:
+				e.take_hit(Hit.make(9999.0, &"blast", null, e.global_position, Vector3.UP))
+		await step(60)
+		if hold.done:
+			break
+	await step(60 * 8)
+	var gate := level.find_child("Gate", true, false) as FeverValve
+	say("ended: done %s, gate flag %s, gate open %s" % [hold.done, Game.flag(&"l4_gate"), gate.passable()])

@@ -143,6 +143,8 @@ def main():
         flag = "" if best[0] > .85 else "   <<< CHECK"
         print(f"{id_:12} {best[0]:.2f} {dur:5.2f}s  {best[3][:90]}{flag}", flush=True)
     (raw / f"report-{os.getpid()}.json").write_text(json.dumps(report, indent=1))
+    if report:
+        subprocess.run([sys.executable, str(HERE / "lips.py"), *report], check=True)  # mouths for the new takes
 
 
 main()

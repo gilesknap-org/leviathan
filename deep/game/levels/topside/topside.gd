@@ -17,7 +17,12 @@ var _feet := ""
 var _dry: Array[Vector3] = []
 var _dry_wait := 0.0
 var _washed := false
+## When the sea last put the player back, in seconds of play.
+var _washed_at := -99.0
+var _clock := 0.0
 var _lost_wait := 0.0
+## Enemies of a running fight that are far away and looking for nobody: id to checks in a row.
+var _astray := {}
 var _ground: Image
 var _body_ground: Node
 
@@ -30,9 +35,16 @@ func _ready() -> void:
 	add_child(birds)
 	_stone()
 	add_child(TopsidePools.new())
+	Story.cutscene_started.connect(func(_id: StringName) -> void: _hands(false))
+	Story.cutscene_finished.connect(func(_id: StringName) -> void: _hands(true))
 	super()
 	_ring()
 	_prop_mast()
+
+## You wake where the first camera lies: a pair of arms holding a wrench would hang in the sky.
+func _hands(there: bool) -> void:
+	if is_instance_valid(player) and player.view:
+		player.view.hands.visible = there
 
 func _start() -> void:
 	light.meadow.waders.append(player)
@@ -85,8 +97,8 @@ func _on_camp(_who: Player) -> void:
 
 func _next_job() -> void:
 	await get_tree().create_timer(4.0, false).timeout
-	if Game.in_combat() or Story.in_cutscene:
-		return
+	while Game.in_combat() or Story.in_cutscene:
+		await get_tree().create_timer(1.0, false).timeout
 	_give_job()
 
 func _give_job() -> void:
@@ -129,6 +141,8 @@ func _on_drill(_p: Player) -> void:
 	Fx.shake(0.5)
 	TopsideSound.once("sigh", find_child("DrillStop", true, false), 3.0, 40.0, 0.7)
 	Game.set_flag(&"topside_drill")
+	# The hardest fight is over: the next one must not cost it again
+	(find_child("RigEdge", true, false) as Checkpoint).activate()
 
 # ---- Biscuit -----------------------------------------------------------
 
@@ -262,18 +276,31 @@ func _process(delta: float) -> void:
 		_feet = feet
 		_body_ground.set_meta(&"surface", StringName(feet))
 
-## A parasite that has fallen through the world would hold its fight open for ever.
+## A parasite that has fallen off the island, or lost the player on another hill, would hold its fight open for ever.
 func _mind_the_lost(delta: float) -> void:
 	_lost_wait -= delta
 	if _lost_wait > 0.0:
 		return
 	_lost_wait = 2.0
-	for e: Node3D in get_tree().get_nodes_in_group(&"enemy"):
-		if e.global_position.y < -30.0:
+	for e: Enemy in get_tree().get_nodes_in_group(&"enemy"):
+		if e.global_position.y < DEEP - 1.0:
+			e.queue_free()
+		var zone_of := e.get_parent() as EncounterZone
+		if not e.alive or not zone_of or not zone_of.running or e.is_hunting() or e.global_position.distance_to(player.global_position) < 22.0:
+			_astray.erase(e.get_instance_id())
+			continue
+		var since: int = _astray.get(e.get_instance_id(), 0) + 1
+		_astray[e.get_instance_id()] = since
+		# Ten seconds: shown the way. Half a minute, and nobody has seen it: gone
+		if since == 5:
+			e.alert(player.global_position)
+		elif since > 15:
+			_astray.erase(e.get_instance_id())
 			e.queue_free()
 
 ## Out of your depth, or over a cliff: the sea puts you back where you last stood in the dry, facing inland.
 func _mind_the_sea(delta: float) -> void:
+	_clock += delta
 	if _washed or not player.alive or not player.controlled:
 		return
 	var at := player.global_position
@@ -300,6 +327,13 @@ func _wash_up() -> void:
 	t.tween_property(cover, "color:a", 1.0, 0.25)
 	await t.finished
 	var back: Vector3 = _dry[0] if _dry else (find_child("PlayerStart", true, false) as Node3D).global_position
+	# In again so soon: the dry place was a ledge with no way off it. Go back to somewhere that is somewhere
+	if _clock - _washed_at < 25.0:
+		for c: Checkpoint in find_children("*", "Checkpoint", true, false):
+			if c.used and c.save_key() == Game.checkpoint_id:
+				back = c.spawn_transform().origin
+		_dry.clear()
+	_washed_at = _clock
 	var inland := Vector3(-5, 0, 18) - back
 	player.place(Transform3D(Basis(Vector3.UP, atan2(-inland.x, -inland.z)), back + Vector3.UP * 0.1))
 	player.velocity = Vector3.ZERO

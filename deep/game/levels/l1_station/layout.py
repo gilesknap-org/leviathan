@@ -229,7 +229,7 @@ class Build:
         # Three ways out, painted large
         self.props(("sign_way_dormitories", -7.64, 3.35, -30, -90, 1.5), ("sign_way_workshop", 11.64, 3.35, -30, 90, 1.5), ("sign_way_service_tunnel", -7.64, 2.3, -25.4, -90, 1.0), ("sign_arrow", -7.64, 2.3, -24.42, -90, 1.0), ("sign_way_shaft", 2, 3.3, -43.64, 180, 1.3))
         L.node("Breakable", (-1.8, 0, -26.0), 20, name="CrateHub", mesh="crate_wood", size=(1.0, 0.9, 1.0), surface="wood", drops="flare", drop_amount=1)
-        L.pickup("flare", -6.9, 0.9, -36.4, 2, name="FlaresHub"); L.pickup("injector", -3.4, 0.84, -27.0, 1, name="InjectorHub")
+        L.pickup("flare", -6.9, 0.9, -36.4, 2, name="FlaresHub")
         # Cold store, off the balcony
         L.door(10, -44, "x", y=4, kind="crawl"); L.room("ColdStore", 8, -52, 16, -44, y=4, wall="wall_tile", floor="floor_white", ceil="ceil_panel")
         self.props(("fridge", 14.8, 4, -51.1, 180), ("fridge", 13.8, 4, -51.1, 180), ("shelf", 11, 4, -51.2, 180), *[("body_bag", 9.4 + i * 1.15, 4, -47.4 + 0.12 * (i % 3), 2 - i * 1.5) for i in range(5)], ("body_bag", 14.9, 4, -48.4, 88), ("tarp_hanging", 11.6, 6.6, -49.6, 0))
@@ -324,9 +324,11 @@ class Build:
         L = self.L; c = dict(circuit="tunnel")
         L.door(-6, -26, "x", kind="hole"); L.door(-6, -26, "x", kind="skylight")
         L.room("Sump", -8, -28, 0, -20, y=-4, wall="wall_concrete", floor="floor_grate", ceil="ceil_pipe", corners=True, **c)
-        L.colliders.append(((-9.5, -4.3, -28.6), (-8.35, -0.32, -19.4)))  # solid behind the wall: a skitter got into the gap under the canteen floor
+        # Solid behind all four walls: skitters got into the gap under the canteen floor and could not be shot. The last two leave the tunnel door free
+        for lo, hi in (((-9.5, -4.3, -29.5), (-8.35, -0.32, -18.4)), ((-9.5, -4.3, -29.5), (0.3, -0.32, -28.35)), ((-9.5, -4.3, -19.65), (1.2, -0.32, -18.4)), ((0.35, -1.2, -29.5), (1.2, -0.32, -18.4)), ((0.35, -4.3, -23.4), (1.2, -0.32, -18.4))):
+            L.colliders.append((lo, hi))
         L.piece("ladder", -6, -4, -27.55, 0); L.piece("ladder_head", -6, 0, -27.55, 0); L.node("Ladder", (-6, -4, -27.4), 0, name="LadderSump", size=(0.8, 4.5, 0.8)); L.rail((-4, 0, -28), (-4, 0, -24.5)); L.rail((-7.5, 0, -28), (-6.85, 0, -28)); L.rail((-5.15, 0, -28), (-4, 0, -28))
-        self.props(("crate_steel", -1.4, -4, -21.5, 20), ("barrel", -1.2, -4, -23.2, 0), ("helmet", -3, -4, -22, 60), ("pump", -5.2, -4, -21.0, 0), ("toolbox", -3.9, -4, -22.5, 70), ("cable_bundle", -6.6, -4, -22.8, 30), ("sandbags", -1.1, -4, -27.4, 176), ("sandbags", -1.2, -3.2, -27.5, 170, 0.9), ("barrel_burst", -2.6, -4, -27.2, 40), ("debris", -5.2, -3.98, -26.0, 20), ("pipe_broken", -4.6, -3.95, -25.2, 70), ("boots", -7.4, -4, -25.0, -80), ("sign_pressure", -7.62, -2.0, -23.6, -90), ("crate_wood_small", -7.4, -4, -25.9, 12), ("locker", -7.6, -4, -27.0, -90)); L.light("emergency", -4, -1.2, -20.45, 0); L.light("caged", -2.4, -0.6, -23.6, reach=9, energy=3.0, color="d8f0c8", style="flicker"); L.light("fill", -4, -2, -24, reach=8, energy=0.9, color="6a9a90")
+        self.props(("crate_steel", -1.4, -4, -21.5, 20), ("barrel", -1.2, -4, -23.2, 0), ("helmet", -3, -4, -22, 60), ("pump_spare_dismantled", -5.2, -4, -21.2, 0), ("toolbox", -3.9, -4, -22.5, 70), ("cable_bundle", -6.6, -4, -22.8, 30), ("sandbags", -1.1, -4, -27.4, 176), ("sandbags", -1.2, -3.2, -27.5, 170, 0.9), ("barrel_burst", -2.6, -4, -27.2, 40), ("debris", -5.2, -3.98, -26.0, 20), ("pipe_broken", -4.6, -3.95, -25.2, 70), ("boots", -7.4, -4, -25.0, -80), ("sign_pressure", -7.62, -2.0, -23.6, -90), ("crate_wood_small", -7.4, -4, -25.9, 12), ("locker", -7.6, -4, -27.0, -90)); L.light("emergency", -4, -1.2, -20.45, 0); L.light("caged", -2.4, -0.6, -23.6, reach=9, energy=3.0, color="d8f0c8", style="flicker"); L.light("fill", -4, -2, -24, reach=8, energy=0.9, color="6a9a90")
         L.pipe([(-6.6, -3.2, -20.5), (-7.6, -3.2, -20.5), (-7.6, -0.7, -20.5), (-7.6, -0.7, -27.6)], 0.16, "rust"); L.pipe([(-3.6, -3.0, -20.45), (-2.6, -3.0, -20.45), (-2.6, -0.5, -20.45), (-0.4, -0.5, -20.45), (-0.4, -0.5, -24.2)], 0.16, "paint_red"); L.pipe([(-7.7, -3.7, -20.6), (-7.7, -3.7, -24.4)], 0.09, "copper")
         L.set(sets.plant_wall, -7.55, -4, -23.6, -90); L.effect("steam", -3.4, -2.8, -20.7, size=(0.3, 0.6, 0.3), amount=0.5); L.decal("stain", -4.6, -4, -24.4, (4.0, 3.4)); L.decal("rust_run", -2.0, -2.6, -20.34, (1.0, 2.4), "s"); L.cable((-7.6, -0.6, -21.4), (-0.4, -0.6, -23.0), 0.45)
         L.door(0, -26, "z", y=-4, kind="open", depth=1.2)
@@ -392,8 +394,8 @@ class Build:
         L.deck(20.4, -87.6, 24, -64.4, 0, legs=y); L.deck(24, -87.6, 43.6, -84, 0, legs=y); L.deck(36, -84, 43.6, -80, 0, grate=False, legs=y)
         L.rail((24, 0, -68.3), (24, 0, -84)); L.rail((24, 0, -84), (36, 0, -84), (36, 0, -80), (38.8, 0, -80)); L.rail((41.2, 0, -80), (43.6, 0, -80)); L.rail((24, 0, -65.9), (24, 0, -64.5))
         L.stairs((31.2, y, -67.1), (24, 0, -67.1), 2.0); L.stairs((40, y, -72.8), (40, 0, -80), 2.0)
-        for x, z, yaw in ((28.6, -76, 0), (36.0, -76, 0), (39.8, -68.4, 0)):
-            L.piece("pump", x, y, z, yaw, 1.5); L.node("Spinner", (x + 0.525, y + 1.275, z), yaw, name=f"Shaft{x:g}".replace(".", "_"), mesh="pump_shaft", scale=(1.5, 1.5, 1.5), axis=(1, 0, 0), speed=14.0, circuit="main")
+        for which, x, z, yaw in (("pump", 28.6, -76, 0), ("pump_2", 36.0, -76, 0), ("pump_3", 39.8, -68.4, 0)):
+            L.piece(which, x, y, z, yaw, 1.5); L.node("Spinner", (x + 0.525, y + 1.275, z), yaw, name=f"Shaft{x:g}".replace(".", "_"), mesh="pump_shaft", scale=(1.5, 1.5, 1.5), axis=(1, 0, 0), speed=14.0, circuit="main")
         self.props(("poster_warm_walls", 43.66, 2.0, -77.6, 90), ("sign_high_voltage", 38.2, 1.9, -87.66, 180), ("sign_pressure", 20.34, 1.8, -71, -90), ("sandbags", 32.4, y, -72.6, 8), ("drill_rig", 25.2, y, -78.8, 160), ("toolbox", 27.6, y, -73.4, 70), ("cable_reel", 41.6, y, -86.0, 30), ("barrel_group", 22.2, y, -69.8, 10))
         # An air shaft behind a great fan: still and dark until the power comes
         L.door(30, -88, "x", y=4, kind="open", depth=3.2); L.piece("fan_large", 30, 5.55, -88.1, 180); L.node("Spinner", (30, 5.55, -88.1), 180, name="FanBlades", mesh="fan_blades", axis=(0, 0, 1), speed=3.2, circuit="main")
@@ -412,7 +414,7 @@ class Build:
         L.log("LogIri1", 48.6, y + 0.1, -72.2, recording="iri_01"); self.props(("crate_wood", 50.2, y, -72.4, 20), ("helmet", 47.8, y, -72.6, 0), ("tin", 50.0, y + 0.9, -72.2, 0)); L.decal("chalk_warm", 49, y + 1.5, -73.8, (2.0, 1.0), "n"); L.pickup("amber", 50.2, y + 0.95, -72.6, 4, name="AmberWarm"); L.effect("steam", 49.4, y + 0.2, -69.6, size=(0.5, 1, 0.5), amount=0.4); L.secret("SecretWarm", (46.4, y, -74.4), (52.4, y + 4, -68), "Thirty-one degrees")
         L.pickup("rivets", 37.6, 1.0, -86.7, 18, name="RivetsPump1"); L.pickup("rivets", 25.4, y + 0.86, -83, 12, name="RivetsPump2"); L.pickup("injector", 32, y + 0.86, -82.2, 1, name="InjectorPump"); L.pickup("flare", 26, y + 0.95, -71.6, 2, name="FlaresPump")
         L.zone("PumpHall", (20, -4.4, -88), (53, 8, -64), "Pump hall", ambience="amb_station", music="tense"); L.checkpoint("CheckPumps", 22, 0, -62, 0)
-        L.encounter("PumpFight", (20.5, -4, -87.5), (43.5, 7, -64.5), ["skitter*4", "skitter, host", "skitter, host", "skitter*2, host", "skitter, host"], spawns=[(34, -3.6, -61.6, 180), (16.4, -4, -82, -90), (22, 0, -62, 180), (43, -4, -70, 90), (26, -4, -86, 180)], trigger=1, start_flag="l1_awake", next_when_left=1, flag_on_complete="l1_pumps_clear", objective_on_complete="Use the boiler below the main switch to thaw the shaft door")
+        L.encounter("PumpFight", (20.5, -4, -87.5), (43.5, 7, -64.5), ["skitter*4", "skitter, host", "skitter, host", "host*2, skitter*3"], spawns=[(34, -3.6, -61.6, 180), (16.4, -4, -82, -90), (22, 0, -62, 180), (43, -4, -70, 90), (26, -4, -86, 180)], trigger=1, start_flag="l1_awake", next_when_left=1, flag_on_complete="l1_pumps_clear", objective_on_complete="Use the boiler below the main switch to thaw the shaft door")
         # Quiet after the fight: steam for the shaft door
         L.door(44, -82, "z", y=y, leaf="door_bulkhead", name="DoorBoiler", needs_flag="l1_pumps_clear", locked_text="Clear the pump hall first", depth=1.0)
         L.puzzle("boiler", 44.8, y, -82, -90, after=["PumpFight"], lamp=False); L.light("caged", 43.2, y + 3.2, -82, color="ffc04a", energy=3.0, reach=8, priority=1.5); self.sign("sign_boiler", 43.48, y + 3.05, -82, 90, 1.5, 0.45)

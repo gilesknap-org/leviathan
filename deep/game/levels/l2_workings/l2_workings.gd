@@ -27,6 +27,8 @@ var _leaving := false
 var _show: WardenShow
 var _footing := Vector3.ZERO
 var _footing_wait := 0.0
+var _switchyard: Door
+var _lull := 0.0
 var _asleep: Array[StringName] = []
 
 func _enter_tree() -> void:
@@ -34,7 +36,8 @@ func _enter_tree() -> void:
 	for part: String in ["LiftDeck"]:
 		var deck := find_child(part, true, false) as Node3D
 		if deck:
-			deck.reparent.call_deferred(get_node("Play/Lift"), true)
+			# After a load the lift is already at the bottom: both keep their place on it, not in the yard
+			deck.reparent.call_deferred(get_node("Play/Lift"), false)
 
 func _start() -> void:
 	for plain: Node3D in find_children("Solid_*", "MeshInstance3D", true, false):
@@ -42,7 +45,7 @@ func _start() -> void:
 	WorldFx.current.beat.connect(_on_beat)
 	Game.flag_changed.connect(_on_flag)
 	_bits = [find_child("Bit1", true, false), find_child("Bit2", true, false)]
-	lever.reparent(lift, true)
+	lever.reparent(lift, false)
 	lever.used.connect(_on_lever)
 	lift.arrived.connect(_on_arrived)
 	board.used.connect(func(_p: Player) -> void: _fit())
@@ -70,6 +73,7 @@ func _quiet_rooms() -> void:
 	var door := get_node_or_null("Play/SwitchyardDoor") as Door
 	if not bolt or not door:
 		return
+	_switchyard = door
 	bolt.used.connect(func(_p: Player) -> void: Game.set_flag(&"l2_culvert"))
 	for id: StringName in [&"FightYard1", &"FightYard2"]:
 		var fight := _fight(id)
@@ -116,6 +120,8 @@ func _look_in() -> void:
 
 func _physics_process(delta: float) -> void:
 	_mind_the_edge(delta)
+	if lift.moving and lift.stop == 1 and lift.position.y > -3.0 and player.global_position.y > -1.0 and not lift.carries(player):
+		lift.recall()
 	for i in _bits.size():
 		var bit := _bits[i]
 		var on := bool(Game.flag("l2_rig%d" % (i + 1)))
@@ -140,6 +146,10 @@ func _mind_the_edge(delta: float) -> void:
 		return
 	_footing_wait = 0.25
 	_look_in()
+	# One of them lost in a corner must not keep the way to the Sump shut
+	_lull = _lull + 0.25 if _switchyard and _switchyard.sealed and not Game.in_combat() else 0.0
+	if _lull > 15.0:
+		_switchyard.seal(false)
 	if lift.moving:
 		return
 	if player.global_position.y < depth:
@@ -216,8 +226,10 @@ func _fit() -> void:
 	else:
 		Game.set_objective(COUNT_LEFT[3 - _fitted()])
 
-func _on_zone(entered: Zone, _first: bool) -> void:
+func _on_zone(entered: Zone, first: bool) -> void:
 	if entered.name == "ZoneYard":
+		if first:
+			Game.set_objective("Find three fuses for the lift")
 		if _taken() == 1:
 			($Play/FightYard1 as EncounterZone).start()
 		elif _taken() >= 2:
@@ -238,7 +250,10 @@ func _on_lever(_player: Player) -> void:
 		_leave()
 
 func _on_arrived(stop: int) -> void:
-	if stop == 1:
+	if stop == 0:
+		Game.set_flag(&"l2_riding", false)
+		lever.enabled = true
+	elif stop == 1:
 		Game.set_objective("Find a way further down")
 		# Kept now: the fight starts within a few steps
 		($Play/CheckFloor as Checkpoint).activate()
