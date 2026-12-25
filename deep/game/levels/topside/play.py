@@ -49,7 +49,7 @@ def fights(L):
     x, z = land.SADDLE; L.encounter("BiscuitFight", (x - 10, 40, z - 12), (x + 9, 52, z + 10), waves=["skitter*3", "skitter*2, host"], next_when_left=1, min_distance=6.0,
         spawns=[at(x - 7.5, z - 5, -90), at(x + 6, z - 7, 40), at(x - 6, z + 9.5, -150), at(x + 7.5, z + 1.5, 90)], flag_on_complete="topside_saddle")
     # 3. The drill, the hard one
-    x, z = land.RIG; L.encounter("RigFight", (x - 11, 26, z - 11), (x + 10, 44, z + 11), waves=["skitter*3, host", "host*2, spitter", "skitter*3, host, spitter"], next_when_left=2, wave_delay=3.0, min_distance=8.0,
+    x, z = land.RIG; L.encounter("RigFight", (x - 11, 26, z - 11), (x + 10, 44, z + 11), waves=["skitter*2, host", "host, spitter", "skitter*3, host, spitter"], next_when_left=1, wave_delay=4.0, min_distance=8.0,
         residents=[("host", x - 3.5, g(x - 3.5, z + 3), z + 3, 40)], spawns=[at(x - 10, z + 7, -60), at(x + 9, z + 9.5, 60), at(x + 10, z - 8, 120), at(x - 10, z - 8, -130), at(x + 1, z + 12.5, 10)], flag_on_complete="topside_rig", nightmare_waves=["host*2, spitter*2"])
 
 
@@ -57,6 +57,8 @@ def finds(L):
     g = L.land.at; P = lambda kind, x, z, n=None, up=0.0, **k: L.pickup(kind, x, g(x, z) + up, z, n, **k)
     P("rivets", 102.6, 26.2, 12, 0.02); P("shells", 97.2, -24.4, 4, 0.02); P("injector", 95.2, -26.8, None, 0.5, reach=False); P("rivets", 58, 8, 18); P("shells", 38.2, -21.5, 4); P("flare", 66.5, 30, 2); P("rivets", 62.6, -81.5, 12)
     P("injector", -40.0, -84.5, None); P("rivets", -46.2, -38, 14); P("shells", -34.5, -6, 4); P("rivets", 44.5, 96.5, 12); P("injector", -40.5, 79.0, None); P("rivets", -44.0, 74.5, 20); P("shells", -60.5, 77.0, 6); P("rivets", -37.5, 31.0, 14); P("rivets", -18.5, 19.5, 18)
+    # In the middle of both ways to the saddle: people come to that fight hurt
+    P("injector", -35.6, 22.3, None); P("injector", -31.6, -6.0, None)
     P("amber", 84.5, 73, 15); P("amber", 28, 103, 10); P("amber", -58, -90.5, 15); P("amber", -55, 71.5, 40, name="RigAmber")
     # Secrets
     S = lambda n, x, z, title, s=(3, 3, 3): L.secret(n, (x - s[0] / 2, g(x, z) - 0.6, z - s[2] / 2), (x + s[0] / 2, g(x, z) + s[1], z + s[2] / 2), title)
