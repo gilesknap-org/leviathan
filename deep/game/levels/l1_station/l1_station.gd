@@ -17,7 +17,10 @@ func _ready() -> void:
 	if Game.difficulty == Tuning.NIGHTMARE:
 		(find_child("PumpFight") as EncounterZone).waves = ["skitter*4", "skitter*2, host*2", "host*2, skitter*3"]
 		(find_child("CommonFight") as EncounterZone).waves = ["skitter*2, host"]
-		(find_child("CheckGallery") as Checkpoint).restore_health = 0.0
+		find_child("InjectorHub").free()
+		for check: Checkpoint in find_children("*", "Checkpoint", true, false):
+			if check.name != &"CheckSafe":
+				check.restore_health = 0.0
 	super()
 
 func _start() -> void:

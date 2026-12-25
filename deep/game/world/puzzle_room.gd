@@ -17,6 +17,7 @@ func _ready() -> void:
 	else:
 		_stand_in()
 	_keep()
+	_sill()
 
 ## The answer is kept the moment it is found: the next checkpoint may be a long walk away.
 func _keep() -> void:
@@ -30,6 +31,23 @@ func _keep() -> void:
 	stand.rotation.y = PI
 	save.add_child(stand)
 	add_child(save)
+
+## Carving the doorway can leave a trench between the level's floor and the room's: lay a steel sill over it. Only where a drop is found
+## with level floor beyond it, so a level's own sill or ramp is left alone. Comes last: walks look for the puzzle as the first child.
+func _sill() -> void:
+	for i in 3:
+		await get_tree().physics_frame
+	if _floor_at(1.25) < -0.1:
+		return
+	var drops := [0.35, 0.5, 0.65, 0.8, 0.95].filter(func(z: float) -> bool: return _floor_at(z) < -0.15)
+	if drops.size() >= 2:
+		_slab(FLOOR, Vector3(2.0, 0.3, 0.96), Vector3(0, -0.153, 0.72), load("res://world/materials/steel_dark.tres")).name = "Sill"
+
+## Height of the floor `z` metres outside the door, from the door's own level.
+func _floor_at(z: float) -> float:
+	var from := to_global(Vector3(0, 0.6, z))
+	var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 3.0, 1))
+	return hit.position.y - global_position.y if hit else -INF
 
 ## Whether the real puzzle is here.
 func built() -> bool:
@@ -60,23 +78,24 @@ func _stand_in() -> void:
 	switch.position = Vector3(0, 1.3, -d + 0.08)
 	add_child(switch)
 
-func _slab(color: Color, box: Vector3, at: Vector3) -> void:
+func _slab(color: Color, box: Vector3, at: Vector3, made_of: Material = null) -> Node:
 	var m := MeshInstance3D.new()
 	var mesh := BoxMesh.new()
 	mesh.size = box
 	var paint := StandardMaterial3D.new()
 	paint.albedo_color = color
-	mesh.material = paint
+	mesh.material = made_of if made_of else paint
 	m.mesh = mesh
 	m.position = at
 	add_child(m)
 	var body := StaticBody3D.new()
 	body.collision_layer = 1
 	body.collision_mask = 0
-	body.set_meta(&"surface", &"stone")
+	body.set_meta(&"surface", &"metal" if made_of else &"stone")
 	var shape := CollisionShape3D.new()
 	var solid := BoxShape3D.new()
 	solid.size = box
 	shape.shape = solid
 	body.add_child(shape)
 	m.add_child(body)
+	return m

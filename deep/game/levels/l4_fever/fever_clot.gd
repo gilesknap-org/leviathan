@@ -91,6 +91,8 @@ func _travel(delta: float, want: float) -> void:
 		want = 0.0
 	elif branch == "lock" and canal.valve and not canal.valve.passable() and along > canal.valve_at - 5.5 and along < canal.valve_at - 1.0:
 		want = 0.0
+	elif branch == "lock" and canal.valve and is_instance_valid(rider) and along > canal.valve_at - 1.0 and along < canal.valve_at + 4.0:
+		canal.valve.hold_open()                  # it does not shut on somebody halfway through
 	_rest = maxf(_rest - delta, 0.0) if _rest > 0.0 else _rest
 	_speed = move_toward(_speed, want, (3.0 if want > _speed else 6.0) * delta)
 	along += _speed * delta
