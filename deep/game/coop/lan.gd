@@ -68,7 +68,9 @@ func _process(delta: float) -> void:
 			var bytes := _ear.get_packet()
 			if bytes.size() < 64 and bytes.get_string_from_utf8() == CALL and is_home(_ear.get_packet_ip()):
 				_ear.set_dest_address(_ear.get_packet_ip(), _ear.get_packet_port())
-				_ear.put_packet(("%s %d %s %d" % [REPLY, _game_port, CoopBuild.id(), int(Coop.link.other != 0)]).to_utf8_buffer())
+				# Not full while the partner is silent: it may be they who are looking, after a crash.
+				var full := Coop.link.other != 0 and Coop.people.present()
+				_ear.put_packet(("%s %d %s %d" % [REPLY, _game_port, CoopBuild.id(), int(full)]).to_utf8_buffer())
 	if not _voice:
 		return
 	var news := false

@@ -18,6 +18,7 @@ func run() -> Array[String]:
 	_waves()
 	await _solo()
 	await _door()
+	await _no_reply()
 	_words()
 	_failed_write()
 	return bad
@@ -205,6 +206,24 @@ func _door() -> void:
 	again.close()
 	Coop.leave()
 	check(not Coop.active and SaveFile.path == state[1], "and closed again, back to the solo save")
+
+## A wrong address: said once, and the search for games goes on.
+func _no_reply() -> void:
+	var screen := CoopJoinScreen.new()
+	add_child(screen)
+	var said: Array[String] = []
+	var hear := func(text: String) -> void: said.append(text)
+	Coop.link.failed.connect(hear)
+	screen._joining = true
+	Coop.join("127.0.0.1:1")
+	Coop.link._deadline = 0.0
+	for i in 5:
+		await get_tree().process_frame
+	check(said.size() == 1 and said[0].begins_with("No reply"), "no reply is said once: %s" % [said])
+	check(Coop.link.state == CoopLink.OFF and Coop.link.lan._voice != null, "and it goes on looking for games")
+	Coop.link.failed.disconnect(hear)
+	screen.back()
+	await get_tree().process_frame
 
 ## Somebody looking for games on the network finds this one.
 func _seek() -> void:

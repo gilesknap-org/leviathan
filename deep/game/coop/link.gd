@@ -11,8 +11,8 @@ const PORT := 29470
 const PROTOCOL := 1
 const SEAT := "user://coop_seat.txt"
 const JOIN_TIME := 9.0
-## Loading a level can keep a machine silent for a while.
-const PATIENCE := Vector2i(14000, 30000)
+## The first time a level is drawn, a machine can stand still and silent for half a minute.
+const PATIENCE := Vector2i(45000, 60000)
 
 enum { OFF, HOSTING, JOINING, JOINED }
 
@@ -128,10 +128,14 @@ func close() -> void:
 	Coop._end()
 
 func _fail(text: String) -> void:
+	# Not from inside the network's own callback. Closed before anybody hears of it: closing also ends the search
+	# for games, and the join screen starts that again.
+	_give_up.call_deferred(_verdict if _verdict else text)
+
+func _give_up(text: String) -> void:
 	if state == JOINING:
-		# Not from inside the network's own callback.
-		close.call_deferred()
-		failed.emit(_verdict if _verdict else text)
+		close()
+		failed.emit(text)
 
 func _process(delta: float) -> void:
 	if state == JOINING:
