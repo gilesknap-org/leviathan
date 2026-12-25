@@ -141,6 +141,7 @@ func first_visit() -> void:
 	check(k.find_children("Note*", "PaperNote", true, false).any(func(n: PaperNote) -> bool: return n.size.x < 0.11), "the notes lost their sizes")
 	# Up and down the steps, at the middle and by both posts.
 	await walk(k, "steps", [Vector2(0.6, 6.7), Vector2(1.4, 7.3), Vector2(7.6, 7.0), Vector2(7.6, 5.0), Vector2(9.8, 5.0), Vector2(7.6, 5.0), Vector2(7.6, 5.5), Vector2(9.8, 5.5), Vector2(9.8, 4.5), Vector2(7.6, 4.5), Vector2(9.8, 4.5), Vector2(7.6, 4.5), Vector2(7.6, 7.0), Vector2(1.4, 7.3)])
+	await door_frame(k, true)
 	var before: int = Game.stats.shots
 	await press(&"fire", 0.2)
 	check(Game.stats.shots == before, "a weapon went off in the Kettle")
@@ -169,6 +170,45 @@ func first_visit() -> void:
 	check(Game.level is Level and not Game.level is Kettle, "leaving leads nowhere")
 	check((Game.level as Level).player.health > 105.0, "the soup did nothing, health %s" % (Game.level as Level).player.health)
 	Game.level_paths = {}
+
+## Up to the marks, against the frame, and measured; the first time also walking off halfway.
+func door_frame(k: Kettle, walk_off := false) -> void:
+	var door := k.find_child("Measure", true, false) as MeasureDoor
+	var lamb := People.find(get_tree(), &"lamb")
+	var stage := String(People.stage())
+	check(door != null and lamb != null, "nothing to be measured against, or by")
+	if not door or not lamb:
+		return
+	k.player.place(Transform3D(Basis(Vector3.UP, PI * 0.5), door.to_global(Vector3(0, 0, -1.3))))
+	await wait(0.4)
+	check(k.player.interact.target == door, "the door frame cannot be reached: %s" % k.player.interact.target)
+	if walk_off:
+		await press(&"interact")
+		await wait(1.6)
+		check(TableGame.current == door and Chat.busy() and lamb.strolling, "nobody comes to measure")
+		check(k.player.global_position.distance_to(door.global_position) < 0.6, "the player does not stand against the frame")
+		await press(&"interact")
+		await wait(0.8)
+		check(k.player.controlled and not Chat.busy() and not Game.flag("measured_" + stage), "stepping away does not count as leaving")
+		for i in 80:
+			if not lamb.strolling:
+				break
+			await wait(0.1)
+		check(lamb.position.distance_to(lamb.home) < 0.2, "Mr Lamb did not go back to work")
+	door.use(k.player)
+	await wait(5.0)
+	check(not lamb.strolling and lamb.global_position.distance_to(door.global_position) < 2.2, "Mr Lamb is still %.1f m away" % lamb.global_position.distance_to(door.global_position))
+	for i in 120:
+		if TableGame.current != door:
+			break
+		await press(&"fire", 0.04)
+		await wait(0.04)
+	await wait(0.8)
+	check(bool(Game.flag("measured_" + stage)) and bool(Game.flag(&"measured_marlow")), "measured, and nothing written down")
+	check("marlow" in Game.measured_so_far() and "lamb" in Game.measured_so_far(), "the register is still shut")
+	check(("dobbs" in Game.measured_so_far()) == People.saved(&"dobbs"), "Mr Dobbs is in the register at the wrong time")
+	check(k.find_children("PencilLine*", "", true, false).size() > 6, "no pencil marks on the frame")
+	check(not door.can_use(k.player) and k.player.controlled, "measured twice in one visit")
 
 func darts(k: Kettle) -> void:
 	var game := k.find_child("Darts", true, false) as Darts
@@ -219,6 +259,7 @@ func second_visit() -> void:
 	check(k.player.global_position.z < -4.0, "should arrive by the staff corridor, at %s" % k.player.global_position)
 	check(await talk_out(&"dobbs") > 0, "Dobbs has nothing to say")
 	check(k.next_way == "down", "the second visit should lead to the cable car")
+	await door_frame(k)
 
 func third_visit() -> void:
 	Game.flags = {warden_truce = false, revealed = false, saved_dobbs = true, saved_anselm = true}
@@ -235,6 +276,9 @@ func third_visit() -> void:
 		check(here(&"dobbs") and here(&"anselm") and here(&"tully"), "everyone should be there at last")
 		for who: StringName in [&"olwen", &"kit", &"lamb", &"dobbs", &"anselm"]:
 			check(People.conversations(who, &"k3").size() > 0, "%s has no words for the third visit" % who)
+		for exit: KettleExit in k.find_children("*", "KettleExit", true, false):
+			check(exit.prompt(k.player) == KettleExit.HOIST, "a shut door does not say where the way out is")
+		await door_frame(k)
 		(k.find_child("Hoist", true, false) as FoodHoist).use(k.player)
 		await settle()
 		check(not Game.level is Kettle and Game.away.is_empty(), "the hoist does not go back")

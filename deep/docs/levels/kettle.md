@@ -54,6 +54,15 @@ The Workings has its own, an `Interactable` named `KettleHoist` that waits for t
 
 Any other level can have one of ours: `L.node("FoodHoist", (x, y, z), yaw)`, back to a wall. The origin is where the player stands, facing it at +Z; the hoist is 1.5 m wide, 2.25 m tall and 1 m further on. It brings its own checkpoint.
 
+## The measuring door
+
+The opening from the hall to the bunk corridor is exactly 2.00 m high (`DOOR` in `layout.py`). On the board beside it are pencil marks at the heights in `docs/HEIGHTS_REGISTER.md`; Dobbs and Anselm have theirs once they are back, Marlow after being measured.
+`MeasureDoor` (`people/measure_door.gd`) offers "Stand against the door" once a visit, while `chatter.measure.<visit>` has words. The player is turned round against the frame, Mr Lamb walks over from his desk, and whoever speaks is looked at. {fire} hurries a line, {interact} steps away; left early, it can be asked for again. Heard to the end it sets `measured_<visit>` and `measured_marlow`, draws the mark, and enters everybody on the board in the register with `Game.measure`.
+
+## Arrival
+
+`cutscenes/cs_kettle.gd`: a knock, the hatch, a ladle held like a rifle, the door, a moment to look, Mr Lamb, and the long form, which runs off the desk and across the floor and stays there.
+
 ## Kit's charts
 
 `res://puzzles/charts/charts.tscn` (docs/PUZZLES.md) is laid on the chart table by itself once it exists, at the marker `ChartsSpot`: origin on the table top, the player to the west at -Z of the marker.
@@ -66,24 +75,27 @@ Any other level can have one of ours: `L.node("FoodHoist", (x, y, z), yaw)`, bac
 
 All drafts. Signs and notes are in `levels/kettle/layout.py`; search for the words.
 
-**Prompts.** Go up to the Heights / The way up. Not tonight / Take the cable car / The cable car. Not until it is running / Ride the food hoist up to the Kettle / Go back down to the Workings /
-Ring for attention / Play darts / No darts. They were lent to somebody. / Play dominoes with Mr Lamb / Play "..." / Turn it off / Work at the bench
+**Prompts.** Held (the game prints "Hold" and the button first): to go up to the Heights / to take the cable car / to ride up to the Kettle (the reusable hoist; the Workings' own says "Ride up to the Kettle") / to go back down to the Workings.
+Shut: The way to the Heights is shut / The cable car is out of service / on the hoist visit, at both doors: Take the food hoist in the kitchen. Stand against the door / Go on / Step away /
+Ring for attention / Play darts / Find the box of darts. Somebody borrowed it. / Play dominoes with Mr Lamb / Play "..." / Turn it off / Work at the bench
 
-**Meals.** Soup: 10 more health, as far as the next stop. Strong tea: a quicker dash, as far as the next stop. Toast: one more injector, wrapped in a napkin.
+**Meals.** Choose one, then: Soup: 10 extra health for the next level. Strong tea: dash again sooner in the next level. Toast: one more injector, wrapped in a napkin.
 
-**Records.** Halden Holiday (worn), The Tinned Pea Waltz, Down the Shaft and Up Again, Last Lift Home.
+**Records.** Halden Holiday (worn; it plays from the first visit, the other three once the record is back), The Tinned Pea Waltz, Down the Shaft and Up Again, Last Lift Home.
 
 **Darts and dominoes.** Three darts. / Your best is N / Olwen has N / The best on the board / Your best yet / Your turn / Mr Lamb is thinking / Nothing fits / Which end? /
-Yours, by N. Won in all: N / Mr Lamb's, by N. He has written it down. / A draw. There is a form for that.
+You win by N. Total wins: N / Choose end / Mr Lamb's, by N. He has written it down. / A draw. There is a form for that.
 
-**Hall.** Menu: TODAY Pea soup, TOMORROW Soup, of peas, SUNDAY See tomorrow. / PLEASE RETURN PLATES. WE ARE COUNTING. / RESERVED Night shift / FED TODAY: 3, then 4, then everyone / WIPE YOUR FEET. Yes, you. /
-WASH YOUR HANDS, MIND YOUR HEAD, NO MONSTERS / Clock is wrong. It is comforting to know by how much. (4 h 10 min) / LOST One accordion. FOUND Peace and quiet. /
+**Hall.** Menu: TODAY Pea soup, TOMORROW Soup, of peas, SUNDAY See tomorrow. / PLEASE RETURN PLATES. WE ARE COUNTING. / RESERVED Night shift / WIPE YOUR FEET. Yes, you. /
+WASH YOUR HANDS, MIND YOUR HEAD, NO MONSTERS / Clock wrong by 4 hours 10 minutes. Nice to know. / LOST One accordion. FOUND Peace and quiet. /
 ROTA Washing up: Lamb, Drying up: Lamb, Supervision: Lamb / Whoever is whistling: please stop. Whoever stopped: please start again. / CHESS CLUB is cancelled until I have an opponent. K. / CHESS CLUB is back on. He cheats. K. /
-(under "Warm walls") They are, though. / forty names on the mug rack; from the second visit the spare hook says MAR (after `olw_08`) / GROWTH CHART (peas) / Please water. Please do not talk about the sun.
+(under "Warm walls") They are, though. / forty-one names on the mug rack, IRI (Dr Vance) among them; from the second visit the spare hook says MAR (after `olw_08`) / GROWTH CHART (peas) / Please water. Please do not talk about the sun.
 
-**Kitchen and nook.** PEAS / PEAS (OTHER) / NOT PEAS / HER NAME IS GLADYS. BE CIVIL. / 1. Tap her twice. 2. Apologise. 3. Stand back. / HOLDS. A.
+**Measuring door.** MEASURING. C. LAMB. For the coffins (crossed out) lifejackets / OLWEN 1.68 day 2 / Kit 1.91 (1.95!!) / C. LAMB 1.62 day 2 / 1.65 in the wellington / Tully 1.30 / DISPUTED. T. / second visit: Tully 1.305 / Dobbs 1.79 when I joined / Dobbs 1.74 / ANSELM 2.04 (door 2.00) / MARLOW 1.98 / apart from the rest: Dr V. 1.70 (mark kept)
 
-**Snug.** WAYS OUT 1. Up 2. Not up / HEIGHTS (closed: weather), MAST (closed: gulls), CABLE CAR (closed: Tuesday) / Please do not wave at it. It waves back. / Mended. Do not lean. Do not breathe on. D. /
+**Kitchen and nook.** FED TODAY: 3, then lost count, then everyone / PEAS / PEAS (OTHER) / NOT PEAS / HER NAME IS GLADYS. BE CIVIL. / 1. Tap her twice. 2. Apologise. 3. Stand back. / HOLDS. A.
+
+**Snug.** WAYS OUT 1. Up 2. Not up / YESTERDAY'S CLOSURES Heights: weather, Mast: gulls, Cable car: Tuesday / Please do not wave at it. It waves back. / Mended. Do not lean. Do not breathe on. D. /
 DO NOT KICK IT. It remembers. / IT STARTED IT. T. / T. ONLY / No wardens. No Lambs. / NO THROWING AT THE POSTER. (It is a very good poster.) / Space reserved. / TO BEAT
 
 **Kit's theories,** one more each visit, the last one crossed out. THE THUMP: Secret railway. Every 9 seconds. Q.E.D. / Not a railway. Very big clock. Q.E.D. / Not a clock. Waterwheel, 31 m. Q.E.D.

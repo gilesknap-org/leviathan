@@ -282,6 +282,11 @@ def sounds():
     n = int(9 * SR); t = np.arange(n) / SR
     groan = sum(np.sin(2 * np.pi * np.cumsum(f * (1 + 0.03 * np.sin(2 * np.pi * 0.21 * t + k))) / SR) / (k + 1) for k, f in enumerate((58, 87.5, 131)))
     yield "pale", room((band(groan, 45, 600) * 0.5 + band(R.normal(0, 1, n), 120, 500) * 0.25) * np.sin(np.pi * t / 9) ** 2, 1.5, 0.5)
+    # Three strokes of a soft pencil on painted wood
+    strokes = []
+    for at, sec in ((0.0, 0.16), (0.24, 0.12), (0.42, 0.3)):
+        n = int(sec * SR); strokes.append((at, band(R.normal(0, 1, n), 1500, 7000) * (0.55 + 0.45 * np.abs(np.sin(np.arange(n) * 0.013))) * np.sin(np.pi * np.arange(n) / n) ** 0.6))
+    yield "pencil", lay(0.8, *strokes)
 
 
 def write(folder, name, x, peak, quality=0.35):

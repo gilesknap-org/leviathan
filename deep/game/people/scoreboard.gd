@@ -13,7 +13,7 @@ func _ready() -> void:
 		Build.part(self, Build.tube(0.006, 0.006, 0.05 - i * 0.012, 8), Build.paint(["e8e4d8", "d98a7a", "e8e4d8"][i], 0.0, 0.95), Vector3(0.2 + i * 0.09, -size.y * 0.5 - 0.014, -0.05), Vector3(0, i * 24, 90))
 	_write("TO BEAT", Vector2(0, size.y * 0.5 - 0.1), 74, Color("f0ead8"), HORIZONTAL_ALIGNMENT_CENTER)
 	Game.flag_changed.connect(func(flag: StringName, _v: Variant) -> void:
-		if flag == &"scores":
+		if String(flag).begins_with("score"):
 			refresh())
 	refresh()
 
