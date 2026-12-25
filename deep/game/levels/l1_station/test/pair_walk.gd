@@ -370,7 +370,8 @@ func _both_jump_in(at: int) -> void:
 		var far := INF
 		for c: Checkpoint in _level.find_children("Check*", "Checkpoint", true, false):
 			var off := (c.global_position - _player.global_position) * Vector3(1, 4, 1)
-			if off.length() < far:
+			# The gallery's is over the gap from where the shaft begins.
+			if off.length() < far and not (at < 28 and c.name == &"CheckGallery"):
 				far = off.length()
 				near = c
 		# On the jetty there is none yet: there it is the level's own beginning.
@@ -616,6 +617,9 @@ func _line() -> void:
 
 ## The flooded tunnel: one at the socket keeps the Line tight, the other wades from shutter to shutter; then they change over.
 func _wires() -> void:
+	if _player.global_position.y > -1.0:
+		# Back in the canteen after a fall. The way on foot knows nothing of the bolted hatch in the safe room.
+		await _step(STEPS[16])
 	var room: PairTunnel = _level.get_node(^"Play/PairTunnel")
 	var first := _my_turn()
 	var shorts := [0]

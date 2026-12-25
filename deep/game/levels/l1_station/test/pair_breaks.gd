@@ -199,6 +199,7 @@ func _alone(i: int) -> void:
 		27:
 			await _straight_to(Vector3(-2.4, 0, -65.2))
 			await _straight_to(Vector3(-2.4, -4, -70.6))
+			await _straight_to(Vector3(-4.2, -4, -73.0))
 			await _straight_to(Vector3(-6.4, -4, -73.0))
 			await _straight_to(Vector3(-9.2, -4, -72.8))
 			_good(_player.global_position.y < -3.5 and _player.global_position.x < -8.0, "down on the first landing: %s, %.0f health" % [_here(), _player.health])
