@@ -25,7 +25,7 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	super()
 	if verb == "Use":
-		verb = "Go back down to the Workings" if returns else "Ride the food hoist up to the Kettle"
+		verb = "to go back down to the Workings" if returns else "to ride up to the Kettle"
 	hold_time = 0.5
 	if find_children("*", "MeshInstance3D", true, false).is_empty():
 		HoistModel.build(self)

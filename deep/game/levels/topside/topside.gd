@@ -2,7 +2,7 @@ extends Level
 # Topside. The light, the sea and the grass are in topside_light.gd; each thing with a mind of its own has its own script.
 # This one joins them up: what the flags do, what she does when the sun reaches her, and the way out.
 
-const TODO := {topside_rope = "Take the rope by the fire", topside_drill = "Stop the drill on the west hill", puzzle_lens = "Turn the lighthouse lens towards the sun", topside_biscuit = "Follow the cries below the crater"}
+const TODO := {topside_rope = "Take the rope by the fire", topside_drill = "Stop the drill on the west hill", puzzle_lens = "Turn the lighthouse lens to the sun", topside_biscuit = "Follow the cries below the crater"}
 
 ## Feet this low are out of their depth.
 const DEEP := TopsideLight.SEA - 1.4
@@ -106,7 +106,7 @@ func _give_job() -> void:
 	if left.is_empty():
 		Game.set_objective("Go down the blowhole as she breathes in")
 	elif left.has("puzzle_lens") and left.has("topside_drill") and not left.has("topside_rope"):
-		Game.set_objective("Turn the lighthouse lens towards the sun. Stop the west hill drill")
+		Game.set_objective("Turn the lighthouse lens to the sun. Stop the west hill drill")
 	else:
 		Game.set_objective(TODO[left[0]])
 

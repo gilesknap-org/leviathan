@@ -45,6 +45,11 @@ func _ready() -> void:
 func _leave_float() -> void:
 	_put(_curve.get_baked_length())
 	_door.position.y = 5.2
+	# After a reload he would still be dancing in the shed
+	if is_instance_valid(haldie):
+		haldie.hide()
+		haldie.collision_layer = 0
+		haldie.process_mode = Node.PROCESS_MODE_DISABLED
 
 func _seat() -> void:
 	if is_instance_valid(haldie) and not over:
@@ -58,6 +63,10 @@ func _put(at: float) -> void:
 	_float.global_position = p
 	if ahead.length() > 0.1:
 		_float.global_rotation.y = atan2(-ahead.x, -ahead.z)
+
+## Rolling, fighting or finished. The cue is crossed many times during the fight.
+func begun() -> bool:
+	return _started or over
 
 func start() -> void:
 	if _started or over:

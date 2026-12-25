@@ -79,8 +79,8 @@ func _input(event: InputEvent) -> void:
 	if _running and event.is_pressed() and not event is InputEventMouseMotion:
 		_hint_for = 2.0
 
-func play(id: StringName, lines: Array) -> void:
-	_running = true
+func play(id: StringName, lines: Array, seen := false) -> void:
+	_running = not seen
 	_skip = 0.0
 	_scene = _find(id)
 	var players := get_tree().get_nodes_in_group(&"player")
@@ -89,10 +89,9 @@ func play(id: StringName, lines: Array) -> void:
 	if _scene:
 		add_child(_camera)
 		_scene.begin(_camera)
-		_speak(id, lines, _scene.length)
-	else:
-		_speak(id, lines, 0.0)
-	await _ended
+	if not seen:
+		_speak(id, lines, _scene.length if _scene else 0.0)
+		await _ended
 	Story.hush()
 	if _scene and is_instance_valid(_scene):
 		_scene.end(_camera)

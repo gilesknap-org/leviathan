@@ -27,7 +27,8 @@ func check(path: String) -> void:
 	var node := packed.instantiate()
 	root.add_child(node)
 	var sk := node.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
-	var ap := node.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
+	var players := node.find_children("*", "AnimationPlayer", true, false)
+	var ap := (players[0] if players else AnimationPlayer.new()) as AnimationPlayer      # Dr Vance has no clips
 	var info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path.get_basename() + ".json"))
 	var tris := 0
 	var shapes := {}
@@ -122,6 +123,8 @@ func jaw(node: Node, ap: AnimationPlayer, shape: String) -> void:
 			bad(a + " has a still face")
 		if high[f.find_blend_shape_by_name(shape)] > 0.01:
 			bad(a + " opens the mouth by itself")
+	if ap.get_animation_list().is_empty():
+		return
 	ap.mixer_applied.connect(speak)
 	ap.play("talk_a")
 	var worst := 1.0
@@ -144,7 +147,8 @@ func raw_loops(path: String, info: Dictionary) -> void:
 	var node := doc.generate_scene(state)
 	root.add_child(node)
 	var sk := node.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
-	var ap := node.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
+	var players := node.find_children("*", "AnimationPlayer", true, false)
+	var ap := (players[0] if players else AnimationPlayer.new()) as AnimationPlayer      # Dr Vance has no clips
 	var worst := 0.0
 	for a in ap.get_animation_list():
 		if not info.get(a, {}).get("loop", false):

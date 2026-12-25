@@ -24,7 +24,7 @@ Signals `talked(conversation)` and `talked_out`. Also `wave()`, `nod()`, `startl
 
 ## Keepsakes
 
-`L.node("KeepsakePickup", (x, y, z), yaw, name="Darts", thing="darts")` is a pickup that sets `keep_<thing>`. Things: `record darts sourdough wool dominoes stamp kite photograph`.
+`L.node("KeepsakePickup", (x, y, z), yaw, name="Darts", thing="darts")` is a pickup that sets `keep_<thing>`. Things: `record darts sourdough wool dominoes stamp kite photo`.
 `KeepsakeShown` is the same model with nothing to press.
 
 `When.apply(level)` shows and hides whatever is in a group named after a condition: `keep_record`, `saved_dobbs`, `stage>=2`, `stage=1`, or any of them with `!` in front.
@@ -32,14 +32,16 @@ Signals `talked(conversation)` and `talked_out`. Also `wave()`, `nod()`, `startl
 ## Scores
 
 `Scores.post(&"gallery", 420)` from any level writes to the blackboard and returns true for a personal best. Games: `darts dominoes gallery golf strength`
-(in golf, less is better). `Scoreboard` is the board.
+(in golf, less is better). A flag `score_<game>`, as the Heights sets, counts too. `Scoreboard` is the board.
 
 ## Meals, games and quiet
 
 - `Meals` runs under `Game`: it gives a meal's effect in the next level entered and takes it away in the one after. `Meal` is a bowl on a counter.
 - `TableGame` is the base of anything that takes over the view (`Darts`, `DominoTable`): override `_seat`, `_opened`, `_tick`, `_closed`.
+- `MeasureDoor` is Mr Lamb's height register at a door frame; origin at its foot, the room at -Z. Give it `corner` and `stand`, the way he walks to it. Words: `chatter.measure.<stage>`, `camp` included.
+- `Survivor.stroll(places, settle)` walks someone there, in the level's space.
 - `Holster.attach(player)` lowers the weapons until it is freed.
 - `FoodHoist` in another level goes up to the Kettle; with `returns = true` it goes back. See `docs/levels/kettle.md`.
-- `PaperNote` is any written thing: `card tent slate sign painted tape stamp lit`. `Pendant` is a lamp with a shade, on a power circuit like any `LightFixture`.
+- `PaperNote` is any written thing: `card tent slate sign painted tape stamp lit pencil`. `Pendant` is a lamp with a shade, on a power circuit like any `LightFixture`.
 
 Records and small sounds are synthesised by `deep/tools/kettle/records.py`.

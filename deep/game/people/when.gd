@@ -1,6 +1,6 @@
 class_name When
 # Things that come and go with the story. A node in a group named after a condition is there only while
-# the condition holds, collision included: "keep_record", "saved_dobbs", "stage>=2", "stage=1", "!flag".
+# the condition holds, collision included: "keep_record", "saved_dobbs", "stage>=2", "stage=1", "measured_marlow", "!keep_record".
 
 static func holds(term: String) -> bool:
 	if term.begins_with("!"):
@@ -18,7 +18,7 @@ static func holds(term: String) -> bool:
 
 static func is_term(group: String) -> bool:
 	var bare := group.trim_prefix("!")
-	return bare.begins_with("keep_") or bare.begins_with("saved_") or bare.begins_with("stage")
+	return bare.begins_with("keep_") or bare.begins_with("saved_") or bare.begins_with("measured_") or bare.begins_with("stage")
 
 ## Show and hide everything below `top` that carries a condition.
 static func apply(top: Node) -> void:

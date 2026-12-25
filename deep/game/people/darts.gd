@@ -93,7 +93,7 @@ func _new_round() -> void:
 	_state = AIMING
 	_held = -1.0
 	_take_dart()
-	hint.set_text("Hold {fire} to steady, let go to throw      {interact} Leave", 22)
+	hint.set_text("Hold {fire} to steady. Let go to throw      {interact} Leave", 22)
 	var mine := Scores.best(&"darts")
 	say("Three darts.  %s" % ("Your best is %d" % mine if mine >= 0 else "Olwen has %d" % int(Scores.GAMES[&"darts"].mark)), Look.DIM)
 

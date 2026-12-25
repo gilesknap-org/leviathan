@@ -5,6 +5,8 @@ signal opened
 
 @export var half := Vector2(2.45, 2.8)
 @export var flag := &"l3_wall_open"
+## Where the rock takes over, as a share of half, in 72 directions. Measured by collar.py.
+@export var rim := PackedFloat32Array()
 
 var _mat := ShaderMaterial.new()
 var _shape := CollisionShape3D.new()
@@ -15,7 +17,7 @@ func _ready() -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var w := 96
-	var h := 20
+	var h := 44
 	for j in h + 1:
 		for i in w + 1:
 			st.set_uv(Vector2(float(i) / w, float(j) / h))
@@ -30,6 +32,9 @@ func _ready() -> void:
 	m.custom_aabb = AABB(Vector3(-half.x, -half.y, -1), Vector3(half.x * 2, half.y * 2, 2))
 	_mat.shader = load("res://levels/l3_cisterns/membrane.gdshader")
 	_mat.set_shader_parameter("noise", load("res://world/textures/noise/noise.webp"))
+	if rim.size() == 72:
+		_mat.set_shader_parameter("rim", rim)
+		_mat.set_shader_parameter("sunk", 0.3)
 	m.material_override = _mat
 	m.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	add_child(m)
