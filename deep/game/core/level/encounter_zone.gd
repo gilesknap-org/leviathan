@@ -198,7 +198,12 @@ func _bring(id: StringName) -> void:
 		return
 	var e: Enemy = (load(path) as PackedScene).instantiate()
 	add_child(e)
-	e.global_position = spot.global_position + Vector3(randf_range(-0.4, 0.4), 0.05, randf_range(-0.4, 0.4)) * (0.0 if spot is SpawnPoint and spot.on_surface else 1.0)
+	var off := Vector3(randf_range(-0.4, 0.4), 0.05, randf_range(-0.4, 0.4))
+	if spot is SpawnPoint and spot.on_surface:
+		off = Vector3.ZERO
+	elif not _grounded(spot, off):
+		off = Vector3.UP * 0.05
+	e.global_position = spot.global_position + off
 	e.rotation = Vector3(0, spot.global_rotation.y, 0)
 	if spot is SpawnPoint and spot.on_surface and e.has_method(&"mount"):
 		e.call(&"mount", spot.global_position, spot.global_basis.y.normalized())
@@ -207,6 +212,14 @@ func _bring(id: StringName) -> void:
 	e.arrive()
 	if hunting:
 		_point_at_player(e, 0.25)
+
+## Rock is only solid from outside: whoever comes in inside it falls out of the world.
+static func _grounded(spot: Node3D, off := Vector3.ZERO) -> bool:
+	if spot is SpawnPoint and (spot as SpawnPoint).on_surface:
+		return true
+	var from := spot.global_position + off + Vector3.UP * 0.3
+	var ray := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 14.0, Layers.WORLD)
+	return not spot.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
 func _point_at_player(e: Enemy, delay: float) -> void:
 	var near: Player
@@ -236,6 +249,8 @@ func _entrance(id: StringName) -> Node3D:
 				score -= 20.0
 			if _seen(watcher, o.global_position):
 				score -= 30.0 - minf(gap, 20.0) * 0.5
+		if not _grounded(o):
+			score -= 200.0
 		if o == _last_spawn:
 			score -= 4.0
 		if score > top:

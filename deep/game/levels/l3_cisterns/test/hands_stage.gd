@@ -28,7 +28,7 @@ func play(args: PackedStringArray) -> void:
 	for a in args:
 		if a.begins_with("way="):
 			way = a.trim_prefix("way=")
-	if way in ["touch", "lock"]:
+	if way in ["touch", "lock", "dry"]:
 		route = [["the hands' work", way, Vector3.INF, ""]]
 	elif way != "choir":
 		var own: Array = [[way, way, Vector3.INF, ""]]
@@ -60,6 +60,7 @@ func _step(s: Array) -> void:
 		"sides": await _sides()
 		"touch": await _touches()
 		"lock": await _lock()
+		"dry": await _spanner()
 		"pick":
 			var had := [Game.loadout.reserve.get("rivets", 0), Game.loadout.flares]
 			var there := is_instance_valid(_find(s[3]))
@@ -126,6 +127,8 @@ func _touching() -> Array:
 
 ## at=x,y,z to=x,y,z: put down at a spot where a walk stuck, hold forward (and jump now and then) in twelve directions, and say how far each gets.
 func _replay(at: Vector3, to: Vector3) -> void:
+	for zone: EncounterZone in _level.find_children("*", "EncounterZone", true, false):
+		zone.load_state(true)
 	_hands(false)
 	for d in 13:
 		for jump: bool in [false, true]:
@@ -162,14 +165,21 @@ func _walk(goal: Vector3, title: String, within := REACH) -> void:
 		await _tick()
 		if Story.in_cutscene:
 			continue
+		_bot.goal = goal
+		# Nobody has died and nothing has been gained: it walks away from this fight
+		if _idle > 25.0 and _swimmer.leaving < -10.0:
+			_say("   leaves the fight at %s" % _here())
+			_swimmer.leaving = 20.0
 		seconds += 1.0 / 60.0
 		empty = empty + 1.0 / 60.0 if _dry() and Game.in_combat() else 0.0
 		if empty > 10.0:
 			await _charge()
 			empty = 0.0
 			continue
-		_been_up = _been_up or _player.global_position.y > 17.0
-		if _been_up and not _climbing and _player.global_position.y < 13.0 and goal.y > 16.0 and _player.global_position.x < 24.0:
+		# The Eye has opened: from here the level carries one out by itself
+		if Game.flag(&"revealed"):
+			break
+		if _fallen_from(goal):
 			_say("   down in the bell at %s: up the drowned stair again" % _here())
 			_climbing = true
 			await _stair()
@@ -179,7 +189,7 @@ func _walk(goal: Vector3, title: String, within := REACH) -> void:
 			still = 0.0
 			seconds = 0.0
 			continue
-		if _in_lock() and not _busy():
+		if _in_lock() and (not _busy() or alone > 3.0):
 			await _out_of_lock(goal)
 			_hands(true)
 			best = INF
@@ -187,10 +197,9 @@ func _walk(goal: Vector3, title: String, within := REACH) -> void:
 			seconds = 0.0
 			continue
 		var gap := _player.global_position - goal
-		if Vector2(gap.x, gap.z).length() < within and absf(gap.y) < 1.6 and _player.is_on_floor() and not _busy():
+		if Vector2(gap.x, gap.z).length() < within and absf(gap.y) < 1.6 and _player.is_on_floor() and (not _busy() or alone > 6.0):
 			break
 		alone = alone + 1.0 / 60.0 if Game.in_combat() and not is_instance_valid(_bot._target) else 0.0
-		_bot.goal = _nearest_foe(goal) if alone > 6.0 else goal
 		if _busy() and alone <= 6.0:
 			still = 0.0
 			best = INF
@@ -204,6 +213,9 @@ func _walk(goal: Vector3, title: String, within := REACH) -> void:
 		if left < best - 0.3:
 			best = left
 			still = 0.0
+		# Held up at a step, one hops
+		if still > 2.0 and fmod(still, 1.5) < 1.0 / 60.0:
+			_bot.tap("jump", 0.25)
 		if still < 12.0 and seconds < 300.0:
 			continue
 		sticks += 1
@@ -303,9 +315,29 @@ func _touches() -> void:
 	dead = true
 	stalled = true
 
+## way=dry dry=1: nothing left to fire, down in the terrace pool, and a spitter on the terrace. Can the spanner end it?
+func _spanner() -> void:
+	for zone: EncounterZone in _level.find_children("*", "EncounterZone", true, false):
+		zone.load_state(true)
+	for at: Vector3 in [Vector3(-3.3, 17.9, -31.9), Vector3(-10.3, 17.9, -25.3), Vector3(9.5, 17.9, -34.5)]:
+		_player.health = 100.0
+		await _put_down(Vector3(7.7, 16.6, -29.5))
+		var e: Enemy = (load("res://enemies/spitter.tscn") as PackedScene).instantiate()
+		_level.add_child(e)
+		e.global_position = at
+		e.told(_player.global_position, 0.1)
+		var began := clock
+		while is_instance_valid(e) and e.alive and clock - began < 90.0 and not dead:
+			_idle = 0.0
+			await _tick()
+			await _charge()
+		_say("   dry against a spitter from %s: %s after %.0f s, hp %d" % [at, "still there" if is_instance_valid(e) and e.alive else "dead", clock - began, _player.health])
+	dead = true
+	stalled = true
+
 ## way=lock: fallen back into the first lock at eight states of the tide, how long until one is out again by holding forward and hopping?
 ## out=0 back to the shore side, out=1 straight at the ledge above, out=2 by the raft, waiting on it for the high water.
-## out=3 and 4: the same from the bed of the second lock, to the near mouth and the far one.
+## out=3 and 4: the same from the bed of the second lock, to the near mouth and the far one. out=5: from right under the near lip.
 func _lock() -> void:
 	for zone: EncounterZone in _level.find_children("*", "EncounterZone", true, false):
 		zone.load_state(true)
@@ -313,7 +345,7 @@ func _lock() -> void:
 	var out := int(_opt.get("out", "0"))
 	var began_all := 0
 	for k in 8:
-		for from: Vector3 in ([Vector3(-46, 6.8, -10), Vector3(-43, 6.8, -14), Vector3(-48.5, 6.8, -16)] if out > 2 else [Vector3(-39, 0.6, 3), Vector3(-33, 0.6, 6), Vector3(-34, 0.6, 1.6)]):
+		for from: Vector3 in ([Vector3(-46, 6.8, -10), Vector3(-43, 6.8, -14), Vector3(-48.5, 6.8, -16)] if out in [3, 4] else [Vector3(-45.3, 7.4, -8.1), Vector3(-44.8, 7.4, -8.4), Vector3(-47.4, 7.4, -8.4)] if out == 5 else [Vector3(-39, 0.6, 3), Vector3(-33, 0.6, 6), Vector3(-34, 0.6, 1.6)]):
 			WorldFx.current.time = WorldFx.current.tide_period * k / 8.0
 			_player.global_position = from
 			_player.velocity = Vector3.ZERO
@@ -330,7 +362,7 @@ func _lock() -> void:
 			if out == 0:
 				there = await _steer(Vector3(-28.8, 3.65, 5.4), 0.6, 45.0)
 			elif out > 2:
-				there = await _steer(Vector3(-46, 9.8, -6.0) if out == 3 else Vector3(-46.3, 10.8, -21.5), 0.8, 45.0)
+				there = await _steer({3: Vector3(-46, 9.8, -6.0), 4: Vector3(-46.3, 10.8, -21.5), 5: Vector3(-45.2, 9.4, -4.5)}[out], 0.8, 45.0)
 			else:
 				while not there and clock - began < 60.0:
 					_idle = 0.0
@@ -405,6 +437,11 @@ func _locks(room: PuzzleRoom) -> void:
 			_block("could not leave the locks")
 	_hands(true)
 
+## Down in the bell again, off the terrace or anything above it.
+func _fallen_from(goal: Vector3) -> bool:
+	_been_up = _been_up or _player.global_position.y > 17.0
+	return _been_up and not _climbing and _player.global_position.y < 13.0 and goal.y > 16.0 and _player.global_position.x < 24.0
+
 ## Look at a piece until it answers, then press.
 func _touch(puzzle: QuietPuzzle, piece: PuzzlePiece, done: Callable) -> bool:
 	for i in 360:
@@ -417,8 +454,27 @@ func _touch(puzzle: QuietPuzzle, piece: PuzzlePiece, done: Callable) -> bool:
 	_bot._key("use", false)
 	return false
 
+## A fight to its end. Down in the bell one goes back up to it, and with nothing to fire one strikes.
 func _clear(post: Vector3, zone: EncounterZone, title: String) -> void:
-	await super(post, zone, title)
+	await _walk(post, title, 2.5)
+	var time := 0.0
+	var empty := 0.0
+	while is_instance_valid(zone) and not zone.done and time < 240.0 and not dead:
+		await _tick()
+		time += 1.0 / 60.0
+		empty = empty + 1.0 / 60.0 if _dry() and zone.running else 0.0
+		# Shells do not reach across the pool: then too one goes up to it
+		if empty > 8.0 or _idle > 20.0 and zone.running:
+			await _charge()
+			empty = 4.0
+		elif _fallen_from(post) and not is_instance_valid(_bot._target):
+			await _walk(post, title, 2.5)
+		elif zone.running or Story.in_cutscene:
+			_bot.goal = Vector3.INF if is_instance_valid(_bot._target) else _nearest_foe(post)
+		elif time > 20.0:
+			break
+	if not is_instance_valid(zone):
+		return
 	if not zone.done:
 		_block("%s was not won" % zone.name)
 
@@ -444,7 +500,7 @@ func _charge() -> void:
 			foe = e
 	if not foe:
 		return
-	_say("   nothing to fire: at the %s with the spanner, %.0f m off" % [foe.id, foe.global_position.distance_to(_player.global_position)])
+	_say("   nothing to fire, or nothing that reaches: at the %s with the spanner, %.0f m off" % [foe.id, foe.global_position.distance_to(_player.global_position)])
 	_hands(false)
 	var time := 0.0
 	while time < 15.0 and not dead and is_instance_valid(foe) and foe.alive:
@@ -460,6 +516,7 @@ func _charge() -> void:
 		else:
 			_look(foe.aim_point())
 		_bot._key("forward", gap > 1.6)
+		_bot._key("sprint", gap > 3.0)
 		_bot._key("melee", gap < 2.4 and fmod(time, 0.5) < 0.1)
 		await _tick()
 		time += 1.0 / 60.0
@@ -495,7 +552,9 @@ func _steer(goal: Vector3, within := 0.6, limit := 10.0) -> bool:
 func _settle() -> void:
 	var time := 0.0
 	_hands(true)
-	while _busy() and time < 60.0 and not dead:
+	var alone := 0.0
+	while _busy() and time < 60.0 and alone < 6.0 and not dead:
+		alone = 0.0 if is_instance_valid(_bot._target) or _swimmer.waiting else alone + 1.0 / 60.0
 		_bot.goal = Vector3.INF if is_instance_valid(_bot._target) else _nearest_foe(_player.global_position)
 		await _tick()
 		time += 1.0 / 60.0
@@ -521,6 +580,17 @@ func _stair(upto := STAIR.size(), from := 0) -> void:
 			i += 1
 			continue
 		await _settle()
+		# A fight may have carried one on into the second lock, or back into the first
+		if _player.global_position.x < -53.0:
+			await _off_the_shelf()
+			i = 6
+			continue
+		if _in_lock() == 2 and i < 6:
+			i = 6
+			continue
+		if _in_lock() == 1 and i > 3:
+			i = 2
+			continue
 		# Ride the raft up, and leave it, or the ledge of the second lock, near the top of the tide
 		if i in [3, 6]:
 			await _wait_tide(true)
@@ -554,6 +624,9 @@ func _out_of_lock(goal: Vector3) -> void:
 	for k in 6:
 		_idle = 0.0
 		if _in_lock() == 2:
+			# From under the rim, by the open middle
+			if _player.global_position.x < -49.0 or k > 0:
+				await _steer(Vector3(-47, _player.global_position.y, -13), 0.8, 6.0)
 			await _steer(Vector3(-46, 9.8, -6.0) if goal.z > -10.0 else Vector3(-46.3, 10.8, -21.5), 0.8, 45.0)
 		elif goal.x > -34.0:
 			await _steer(Vector3(-28.8, 3.65, 5.4), 0.6, 15.0)
@@ -564,6 +637,20 @@ func _out_of_lock(goal: Vector3) -> void:
 			return
 	_block("out of lock %d" % _in_lock())
 
+const SHELF_OUT := [Vector3(-62, 9.9, -8), Vector3(-58.5, 7.4, -9.5), Vector3(-54.5, 5.8, -11.5), Vector3(-48.5, 6.4, -12.5)]
+
+## A fight may carry one through the crawl to where the lance lies: back the same way.
+func _off_the_shelf() -> void:
+	for k in 5:
+		_say("   on the lance's side of the crawl at %s" % _here())
+		_idle = 0.0
+		for p: Vector3 in SHELF_OUT:
+			if p.x > _player.global_position.x or p == SHELF_OUT[0]:
+				await _steer(p, 0.8, 8.0)
+		if _player.global_position.x > -53.0 or dead:
+			return
+	_block("back out of the lance's crawl")
+
 func _sides() -> void:
 	await _walk(Vector3(21, 2.5, 37), "behind the low door")
 	_say("   behind the low door, %s" % _here())
@@ -571,7 +658,7 @@ func _sides() -> void:
 	_say("   out again, %s" % _here())
 	await _stair(6)
 	for leg: Array in [["in", [Vector3(-48.5, 6.4, -12.5), Vector3(-54.5, 5.8, -11.5), Vector3(-58.5, 7.4, -9.5), Vector3(-63, 9.9, -8), Vector3(-68, 9.9, -6.8)]],
-			["out", [Vector3(-62, 9.9, -8), Vector3(-58.5, 7.4, -9.5), Vector3(-54.5, 5.8, -11.5), Vector3(-48.5, 6.4, -12.5)]]]:
+			["out", SHELF_OUT]]:
 		for k in 5:
 			await _settle()
 			await _wait_tide(false)

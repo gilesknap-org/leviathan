@@ -296,5 +296,6 @@ def signs():
     save("signs/screen_vending.webp", im)
 
 
-for g in sys.argv[1:] or ["base", "decals", "signs"]:
-    globals()[g]()
+if __name__ == "__main__":
+    for g in sys.argv[1:] or ["base", "decals", "signs"]:
+        globals()[g]()

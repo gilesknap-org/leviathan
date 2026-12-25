@@ -61,7 +61,7 @@ Lift the mast. / Stop the west hill drill and turn the lighthouse lens. / Stop t
 
 **Things:** Rope. (The game writes "Take rope".) On the back of Kit's photograph: Our island. K.
 
-**Signs and pages in the scenery:** SERVICE TUNNEL, over the door in the foot of the cliff behind the camp. The kit's gas warning sign, by the picnic table on the pitch road. An open sketchbook by the first shelter in the camp.
+**Signs and pages in the scenery:** SERVICE TUNNEL, over the door in the foot of the cliff behind the camp. STATION NINE and RELIEF BORE 1, on posts where the paths come in. The kit's gas warning sign, by the picnic table on the pitch road. An open sketchbook by the first shelter in the camp.
 
 **Secrets:** The Sea's Own Room. / Nothing At All. / Bath With a View. / Somebody's Good Place. / How You Got Here. / The Best Seat.
 

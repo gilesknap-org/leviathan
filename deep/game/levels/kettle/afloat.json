@@ -1,0 +1,9 @@
+{
+	"mended": true,
+	"shell": [
+		"Geo/Hall",
+		"Geo/Floor",
+		"Geo/Landing"
+	],
+	"exceptions": []
+}

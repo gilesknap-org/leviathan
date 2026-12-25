@@ -131,10 +131,14 @@ func _multi(list: Array, mesh_name: String, far: float, label: String) -> MultiM
 	for a: Array in list:
 		middle += Vector3(a[3], a[7], a[11])
 	middle = (middle / list.size()).snapped(Vector3.ONE * 0.5)
-	for i in list.size():
-		var t := _xf(list[i])
+	# All in one, not one by one: this way it is also kept when nothing renders
+	var rows := PackedFloat32Array()
+	for a: Array in list:
+		var t := _xf(a)
 		t.origin -= middle
-		mm.set_instance_transform(i, t)
+		var b := t.basis
+		rows.append_array([b.x.x, b.y.x, b.z.x, t.origin.x, b.x.y, b.y.y, b.z.y, t.origin.y, b.x.z, b.y.z, b.z.z, t.origin.z])
+	mm.buffer = rows
 	var node := MultiMeshInstance3D.new()
 	node.name = label
 	node.multimesh = mm

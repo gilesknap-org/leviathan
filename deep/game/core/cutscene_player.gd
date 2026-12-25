@@ -121,6 +121,11 @@ func prepare(level: Level) -> void:
 		if id and ResourceLoader.exists(path):
 			_ready_scenes.append(load(path))
 
+func scripts() -> Array[GDScript]:
+	var out: Array[GDScript] = []
+	out.assign(_ready_scenes.filter(func(s: Resource) -> bool: return s is GDScript))
+	return out
+
 func _finish() -> void:
 	_running = false
 	_ended.emit()

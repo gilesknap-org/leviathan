@@ -38,7 +38,7 @@ func hold(action: StringName, on := true) -> void:
 	else:
 		_hold.erase(action)
 
-func use(thing: Interactable) -> void:
+func use(thing: Node3D) -> void:
 	used[CoopWorld.path_of(thing)] = used.get(CoopWorld.path_of(thing), 0) + 1
 	_use_id += 1
 	_use_path = CoopWorld.path_of(thing)

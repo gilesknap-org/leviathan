@@ -7,6 +7,8 @@ const STONE := Vector3(-24.4, 19.1, -17.4)
 ## Picks the fight with a pale one instead of waiting for it to pass.
 var bold := false
 var waiting := false
+## Seconds for which it turns its back on every fight.
+var leaving := 0.0
 
 var _keenness := 0.0
 var _roar := {}
@@ -21,6 +23,12 @@ func _physics_process(delta: float) -> void:
 	_p.weak = 1.0 if _pale() else _keenness
 	waiting = false
 	super(delta)
+
+func _choose(delta: float) -> void:
+	super(delta)
+	leaving -= delta
+	if leaving > 0.0:
+		_target = null
 
 func _pale() -> Warden:
 	return _target as Warden if is_instance_valid(_target) and _target is Warden else null

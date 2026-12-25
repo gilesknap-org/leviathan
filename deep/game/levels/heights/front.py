@@ -54,6 +54,9 @@ def ground(L, B):
         rod(w, "steel", (x, 4.3, 6.6), (x, 4.3, 16.4), 0.012, 4)
     for z in np.arange(6.8, 16.5, 0.8):
         rod(w, "steel", (28.6, 4.3, z), (41.4, 4.3, z), 0.012, 4)
+    for x in np.arange(28.6, 41.5, 3.2):
+        for z in np.arange(6.8, 16.5, 3.2):
+            rod(w, "steel", (x, 4.3, z), (x, 4.42, z), 0.02, 5)
     for z in (5.4, 17.6):
         bulbs(w, [(27.6, 4.82, z), (42.4, 4.82, z)], 0.5)
     # Low bumpers, open at the middle of each side
@@ -84,7 +87,7 @@ def turnstile(L, B):
     for x in (59.12, 60.06):
         bulbs(f, [(x, 5.12, -3.4), (x, 6.48, -3.4), (x, 6.48, 3.4), (x, 5.12, 3.4), (x, 5.12, -3.4)], 0.34)
     box(g, "red", (56.4, 0, -4.2), (58.4, 1.0, -2.6)); box(g, "white", (56.3, 1.0, -4.3), (58.5, 1.08, -2.5))      # ticket desk
-    awning(f, 56.3, 58.5, -2.55, 3.0, 1.1); wall(g, "red", (56.3, -4.2), (58.5, -4.2), 1.0, 3.2, 0.12)
+    awning(f, 56.3, 58.5, -2.55, 3.0, 1.1); [(rod(f, "white", (x, 1.06, -2.56), (x, 3.0, -2.56), 0.03, 8), rod(f, "white", (x, 2.98, -2.56), (x, 2.98, -4.2), 0.025, 6)) for x in (56.4, 58.4)]; wall(g, "red", (56.3, -4.2), (58.5, -4.2), 1.0, 3.2, 0.12)
     # The turnstile itself: one gap, one lane roped off
     for z in (-1.55, 0.95):
         box(g, "red", (58.6, 0, z), (59.8, 1.05, z + 0.6), 0.05); box(g, "brass", (58.55, 1.05, z - 0.04), (59.85, 1.1, z + 0.64), 0.02)
@@ -98,7 +101,8 @@ def furniture(L, B):
         lamp_post(f, x, 5.0 if not 1 < x < 11 else 4.6)
         lamp_post(f, x + 5, -5.6)
     for i, x in enumerate((-33, -20, -7, 13, 26, 39)):
-        string(a, (x, 3.9, 5.0), (x + 5, 3.9, -5.6), 1.1); string(a, (x + 5, 3.9, -5.6), (x + 13, 3.9, 5.0), 1.3)
+        string(a, (x, 3.9, 5.0), (x + 5, 3.9, -5.6), 1.1); string(a, (x + 5, 3.9, -5.6), (x + 13 if x != -7 else 13, 3.9, 5.0), 1.3)
+    string(a, (52, 3.9, 5.0), (57, 3.9, -5.6), 1.1)
     planters(B, [(-37.6, -8.6), (-15, -5.9), (-3, 4.4), (15.6, -6.0), (26, -6.3), (38.6, -6.3), (46.6, -6.3), (45.4, 4.4)])
     for x, z, y in ((-27, 3.6, 0), (-5, -3.6, 180), (21, 3.2, 0), (35, -3.2, 180), (47, 3.4, 0)):
         bench(B, x, z, y)
@@ -132,7 +136,7 @@ def bench(B, x, z, yaw):
     for i in range(3):
         m.box(M(["white", "coral"][i % 2]), (2.2, 0.12, 0.05), at((0, 0.66 + i * 0.15, 0.32 + i * 0.03)), r)
     for s in (-0.95, 0.95):
-        m.box(M("jade"), (0.08, 0.47, 0.5), at((s, 0.235, 0.02)), r); m.box(M("jade"), (0.08, 0.6, 0.06), at((s, 0.75, 0.33)), r)
+        m.box(M("jade"), (0.08, 0.47, 0.6), at((s, 0.235, 0.07)), r); m.box(M("jade"), (0.08, 0.6, 0.06), at((s, 0.75, 0.33)), r)
 
 
 def kiosk(B, x, z):
@@ -155,7 +159,7 @@ def bandstand(B, x, z):
     steps(m, "cream", (x - 1.2, 0, z - r - 0.9), (x + 1.2, 0.46, z - r + 0.4), "s", 3)
     pts = [np.array([x + (r - 0.25) * math.cos(2 * math.pi * k / 8), 0.44, z + (r - 0.25) * math.sin(2 * math.pi * k / 8)]) for k in range(8)]
     for k, p in enumerate(pts):
-        m.cyl(M("white"), 0.09, 3.0, p, seg=10); q = pts[(k + 1) % 8]
+        m.cyl(M("white"), 0.09, 3.15, p, seg=10); q = pts[(k + 1) % 8]
         if k not in (5, 6):
             rail(m, [p, q], top="coral", h=0.85, post=0.9)
         string(a, p + (0, 2.9, 0), q + (0, 2.9, 0), 0.25, 0.35, kind="flags", size=0.18)
@@ -169,6 +173,7 @@ def bandstand(B, x, z):
 
 
 SLIDE = []         # the chute's centre line, for the ride script
+HELTER_LADDER = [] # its foot and yaw, for play.py
 
 
 def helter(B, x, z):
@@ -186,6 +191,12 @@ def helter(B, x, z):
     # Way in from the prom
     box(m, "deck", (x - 1.6, -0.3, 9.3), (x + 1.6, 0.02, z - 1.9))
     # Ladder well is a node; the top deck has a hole for it
+    # It faces the middle of its hole squarely and stands off the wall far enough that both rails clear the slope up to the top, held by brackets
+    u = math.radians(198); o, s = np.array([math.cos(u), 0, math.sin(u)]), np.array([-math.sin(u), 0, math.cos(u)]); c = np.array([x, 0, z])
+    HELTER_LADDER[:] = [tuple((c + o * 1.42 + (0, 0.02, 0)).tolist()), math.degrees(math.atan2(-o[0], -o[2]))]
+    for y in (0.65, 2.55, 4.45, 6.35):
+        for e in (-0.26, 0.26):
+            rod(a, "steel", c + o * 1.5 + s * e + (0, y, 0), c + o * (r0 + (r1 - r0) * y / top - 0.03) + s * e + (0, y, 0), 0.018, 6)
     for i in range(n):
         t0, t1 = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n
         ring = lambda R, t, y: (x + R * math.cos(t), y, z + R * math.sin(t))
@@ -195,7 +206,7 @@ def helter(B, x, z):
             continue
         quad(m, "deck", [ring(2.3, t0, top), ring(2.3, t1, top), ring(0.0, 0, top)], (0, 1, 0)); quad(m, "white", [ring(2.3, t0, top - 0.1), ring(2.3, t1, top - 0.1), ring(0.0, 0, top - 0.1)], (0, -1, 0))
     for i in range(8):
-        t = 2 * math.pi * i / 8 + 0.2; p = np.array([x + 2.2 * math.cos(t), top, z + 2.2 * math.sin(t)]); m.cyl(M("white"), 0.07, 2.3, p, seg=8)
+        t = 2 * math.pi * i / 8 + 0.2; p = np.array([x + 2.2 * math.cos(t), top, z + 2.2 * math.sin(t)]); m.cyl(M("white"), 0.07, 2.6, p, seg=8)
         if i not in (0, 7):
             q = np.array([x + 2.2 * math.cos(t + math.pi / 4), top, z + 2.2 * math.sin(t + math.pi / 4)]); rail(m, [p, q], h=0.9, post=0.9, top="coral")
     for i in range(16):
@@ -242,7 +253,7 @@ def pier(L, B):
             lamp_post(r, x, z, DECK, 3.0, "coral")
     a = B("pier_air", solid=False)
     for z in (10, 15, 20):
-        string(a, (14.1, DECK + 3.3, z), (21.9, DECK + 3.3, z), 0.6, kind="party")
+        string(a, (14.22, DECK + 3.2, z), (21.78, DECK + 3.2, z), 0.55, kind="party")
     steps(d, "deck", (0.6, WATER - 0.9, 30.6), (3.2, DECK, 33.4), "e", 8)            # down to the water, west side
 
 
@@ -269,7 +280,7 @@ def arcade(L, B):
     for i in range(3):
         box(w, ["navy", "jade", "navy"][i], (26.6, y0, 33.5 + i * 2.2), (37.4, y0 + 0.5 + i * 0.75, 35.7 + i * 2.2), 0.03)
         for k in range(18):
-            x = 26.7 + k * 0.6; ball(a, ["sky", "white"][i % 2], 0.32, (x + 0.3, y0 + 0.5 + i * 0.75, 33.42 + i * 2.2), (1, 0.7, 0.2), 1)
+            x = 26.7 + k * 0.6; ball(a, ["sky", "white"][i % 2], 0.32, (x + 0.3, y0 + 0.5 + i * 0.75, 33.45 + i * 2.2), (1, 0.7, 0.2), 1)
     # Front: the great sign and three arches of bulbs
     f = AZ0 - 0.25
     wall(w, "coral", (AX0 + 4, AZ0), (AX1 - 4, AZ0), y1, y1 + 3.0, 0.5); wall(w, "butter", (AX0 + 7, AZ0), (AX1 - 7, AZ0), y1 + 3.0, y1 + 4.2, 0.5)
@@ -283,8 +294,8 @@ def arcade(L, B):
     # Neon on the lining
     n = B("arcade_neon", solid=False)
     for c, h, x0, x1 in (("neon_pink", 3.9, AX0 + 0.6, 25.6), ("neon_blue", 4.1, AX0 + 0.6, 25.6)):
-        rod(n, c, (x0, y0 + h, AZ0 + 0.4), (x1, y0 + h, AZ0 + 0.4), 0.035, 6); rod(n, c, (x0, y0 + h, 36.75), (x1, y0 + h, 36.75), 0.035, 6); rod(n, c, (25.75, y0 + h, AZ0 + 0.5), (25.75, y0 + h, 36.7), 0.035, 6)
-    rod(n, "neon_yellow", (26.4, y0 + 3.6, 28.1), (37.6, y0 + 3.6, 28.1), 0.04, 6); rod(n, "neon_green", (37.65, y0 + 3.6, 28.2), (37.65, y0 + 3.6, 41), 0.035, 6)
+        rod(n, c, (x0, y0 + h, AZ0 + 0.34), (x1, y0 + h, AZ0 + 0.34), 0.035, 6); rod(n, c, (x0, y0 + h, 36.82), (x1, y0 + h, 36.82), 0.035, 6); rod(n, c, (25.82, y0 + h, AZ0 + 0.34), (25.82, y0 + h, 36.82), 0.035, 6)
+    rod(n, "neon_yellow", (26.1, y0 + 3.6, 28.1), (37.7, y0 + 3.6, 28.1), 0.04, 6); [rod(n, "steel", (x, y0 + 3.6, 28.1), (x, y1 + 0.02, 28.1), 0.012, 5) for x in (28.4, 31.0, 33.6, 36.2)]; rod(n, "neon_green", (37.65, y0 + 3.6, 28.2), (37.65, y0 + 3.6, 41), 0.035, 6)
 
 
 def tunnel(L, B):
@@ -313,15 +324,19 @@ def tunnel(L, B):
         quad(w, "timber", [a_ - s_, a_ + s_, b_ + s_, b_ - s_], (0, 1, 0), both=True); L.slope(a_, b_, wide, 0.15, "wood")
     # Staff way in: boardwalk along the sky from the wheel
     box(w, "deck", (-51.4, -0.35, 13.0), (-48.4, 0.0, 22.2)); box(w, "deck", (-51.4, -0.35, 22.2), (-42.6, 0.0, TZ0 - 0.2)); rail(B("castle_rails", "metal"), [(-48.3, 0, 13), (-48.3, 0, 22.1), (-42.8, 0, 22.1), (-42.8, 0, 24.6)])
+    for k in range(7):                                                    # the rail stands on brackets at the edge of the boards
+        box(a, "mint", (-48.45, -0.2, 13 + 9.1 * k / 6 - 0.05), (-48.25, 0.03, 13 + 9.1 * k / 6 + 0.05), 0.01)
+    for k in range(4):
+        x = -48.3 + 5.5 * k / 3; box(a, "mint", (x - 0.05, -0.2, 22.05), (x + 0.05, 0.03, 22.25), 0.01)
     steps(w, "timber", (-44.6, -0.6, TZ0 - 0.2), (-43.0, 0.0, TZ0 + 0.5), "n", 2)
     for z in (15, 19, 23):
         w.cyl(M("jade"), 0.15, 2.0, (-48.6, -2.1, z), seg=8)
     n = B("castle_neon", solid=False)
-    for i, (x, z, r) in enumerate(((-30, 25.4, 0.7), (-36, 25.4, 0.5), (-41, 25.4, 0.8), (-49.6, 29, 0.6), (-49.6, 34.8, 0.9), (-49.6, 40, 0.5), (-42, 43.6, 0.7), (-35, 43.6, 0.9), (-29, 43.6, 0.6), (-38, 35.6, 0.9), (-32, 33.8, 0.8))):
+    for i, (x, z, r) in enumerate(((-30, 25.37, 0.7), (-36, 25.37, 0.5), (-41, 25.37, 0.8), (-49.63, 29, 0.6), (-49.63, 34.8, 0.9), (-49.63, 40, 0.5), (-42, 43.63, 0.7), (-35, 43.63, 0.9), (-29, 43.63, 0.6), (-38, 35.67, 0.9), (-32, 33.87, 0.8))):
         heart(n, "neon_pink" if i % 2 else "neon_red", x, 2.4, z, r, 90 if x < -49 else 0)
     # East front: a heart over each gate, bulbs along the battlements
     for z in (29.5, 40.5):
-        heart(n, "neon_pink", TX1 + 0.4, 4.6, z, 1.0, 90)
+        heart(n, "neon_pink", TX1 + 0.28, 4.6, z, 1.0, 90)
         bulbs(a, [(TX1 + 0.36, 0.2 + 3.0 * math.sin(t), z + 2.2 * math.cos(t)) for t in np.linspace(0, math.pi, 14)], 0.4)
     bulbs(a, [(TX1 + 0.36, top + 1.3, TZ0 + 1.6), (TX1 + 0.36, top + 1.3, TZ1 - 1.6)], 0.5)
 
