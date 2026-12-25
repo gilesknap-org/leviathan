@@ -268,7 +268,26 @@ def gardens(L, W):
 
 
 # ---- Nursery ---------------------------------------------------------------------------------
+def door_skin(L, x, y, z):
+    """The passage opens the rock wider than the door of the nerve's room, and that room's walls have no outside: skin grown round the frame."""
+    m = solids.Mesh(); s, t = np.meshgrid(np.linspace(0, 1, 49), np.linspace(0, 1, 15), indexing="ij")
+    # Round the door from foot to foot, and from the frame out into the rock
+    def ring(w, h, n):
+        a = math.pi * (1 - s); c, q = np.cos(a), np.sin(a); k = (np.abs(c) ** n + np.abs(q) ** n) ** (-1 / n)
+        return c * k * w, q * k * h
+    (ax, ay), (bx, by) = ring(1.05, 2.68, 14), ring(4.6, 5.2, 2.5); fold = np.sin(s * 21 + 2.0 * np.sin(s * 9))
+    X, Y = ax + (bx - ax) * t, ay + (by - ay) * t - 0.35 * (np.minimum(s, 1 - s) < 0.012)
+    Z = 0.27 + 0.17 * np.sin(np.clip(t * 9, 0, 1) * math.pi) + 0.08 * fold * np.clip(t * 5, 0, 1) + 0.16 * t
+    sheet(m, VEIL, np.stack([x + X, y + Y, z + Z], -1), rib=np.clip(0.55 * np.clip(fold * 2 - 1, 0, 1) + np.clip(1 - t * 9, 0, 1), 0, 1), tone=0.5 + 0.3 * np.sin(s * 14), lit=0.55 * (1 - 0.6 * t), outward=(x, y + 1.5, z - 6))
+    g = np.random.default_rng(12)
+    for i in (4, 9, 15, 21, 28, 33, 39, 45):
+        j = np.arange(1, 15); p = np.stack([x + X[i, j], y + Y[i, j], z + Z[i, j] + 0.01], -1); p[1:-1] += g.normal(0, 0.05, (12, 3)) * (1, 1, 0)
+        m.tube(VESSEL, solids.smooth_path(p, 0.2), 0.045, 6, cap=False, wear=0.4, wet=0.5)
+    L.mesh(m, solid=False, name="DoorSkin", far=60)
+
+
 def nursery(L, W):
+    door_skin(L, *body.NERVE)
     nodules(L, W, [(-20, 0, -20), (-27, -2.6, -28), (-31, -8.5, -40), (-31, -14, -51)], 5.0, energy=1.5, reach=7, sick=True, seed=11)
     nodules(L, W, [(-6, -14, -4), (-15, -14.4, -20), (-19, -14.8, -36), (-20, -15, -50)], 5.5, energy=1.8, seed=12)
     nodules(L, W, [(6, -14, 4), (15, -11.6, 13), (13, -8.6, 25), (0, -6, 33), (-12, -3.4, 33), (-20, -0.8, 28)], 5.5, energy=1.8, seed=13)

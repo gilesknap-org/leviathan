@@ -103,6 +103,17 @@ floor, new skin and cut vessels in the bore. The sick kinds are black-violet wit
 a cut closed with threads of cartilage and packed with blue lamps, wherever Halden's works meet a place wardens can reach. **People:** a repair gang
 under Line 4, the product being bottled, a tea break on a lung, a cart that somebody ran from, half-mended pumps and a bed in the bore.
 
+## What holds everything up (docs/FLOATING.md)
+
+The scan finds nothing; `mended` is set. What to know before adding things:
+
+* Lamp clusters hang on threads rooted in the roof or in the nearest airway: `cluster(m, cords, W, top, …)` in membranes.py. `Walls.ray` finds the skin, `into(hit)` goes under it. Threads are meshes named `…Cords`,
+  and the scan wants both their ends held.
+* `P.hook(name, at)` in play.py makes a grapple ring and the tendon it hangs on.
+* The rhythm puzzle's room has no outside, and the passage opens the rock wider than its door: `door_skin` in dress.py grows the wall round the frame. It has no collision; the room's own wall stops you.
+* Pickups in the bore are `BoreFind0…9`. They were called `Bore…` like its fights, Godot renamed them, and `rests.json` set them down in each other's places. A name must be used once in a level.
+* Exceptions, with their reasons, are in `afloat.json`: the rope down from the surface, and the ribs, threads and nerves of the rhythm puzzle.
+
 ## Played by the bot (25 December)
 
 `tools/run.sh headless --fixed-fps 60 --script res://levels/l4_fever/playtest.gd -- walk trace=1 lean=1 [mortal=1] [seed=2]`: from the start to the exit.
