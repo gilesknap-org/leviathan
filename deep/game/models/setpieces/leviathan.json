@@ -1,0 +1,75 @@
+{
+	"scale": 1.0,
+	"waterline": 0.0,
+	"facing": "-Z",
+	"origin": "amidships at sea level, same frame as island.glb",
+	"bounds_asleep": {
+		"min": [
+			-259,
+			-125,
+			-385
+		],
+		"max": [
+			258,
+			67,
+			480
+		]
+	},
+	"head_bone": "head",
+	"eye_bones": [
+		"eye_l",
+		"eye_r"
+	],
+	"jaw_bone": "jaw",
+	"back_bone": "back",
+	"nellie_at": [
+		300,
+		0,
+		-40
+	],
+	"sleep": {
+		"length": 12.0,
+		"loop": true
+	},
+	"raise_head": {
+		"from": "sleep",
+		"breaks_water": 4.0,
+		"eyes_open": [
+			7.2,
+			12.2
+		],
+		"settled": 12.5,
+		"length": 15.0,
+		"loop": false
+	},
+	"look_back": {
+		"from": "raise_head",
+		"turn": [
+			0.6,
+			5.6
+		],
+		"gaze": [
+			5.6,
+			9.2
+		],
+		"blink": [
+			6.9,
+			8.7
+		],
+		"side": "starboard",
+		"length": 13.0,
+		"loop": false
+	},
+	"dive": {
+		"from": "raise_head",
+		"head_under": 4.5,
+		"back_under": 9.0,
+		"flukes_up": [
+			9.5,
+			13.0
+		],
+		"gone": 14.5,
+		"length": 15.0,
+		"loop": false
+	}
+}
