@@ -123,6 +123,33 @@ She breathes in. Everything loose lifts. Behind the player the sea comes in from
 It now goes 3.5 m higher and throws further. Every updraught also takes hold of whoever runs into it; before, the one at the heart let a runner out on its far side, down to the ring. `walk.gd` now plays these three legs with forward,
 sprint and jump alone (`test/hands.gd`) and prints NOT THERE if one fails. Without help the way out takes the bot 53 s.
 
+## Walked with keys only
+
+`walk.gd -- pure=1` (calm, 36 rivets, 6 shells, 1 injector) never places the player, opens, presses, strikes or gives anything: it holds keys, and takes neither the hook nor the crawlways. It prints MOVED if anything carries the player
+a long way in one step (only two scenes do: the first, back to the rail, and the one at the bore), FELL, every climb, REFUSED for a climb that only the ceiling rule of `player_motor.gd` forbids, and ends with BLOCK where it cannot get on.
+
+Everywhere the older walks had put the bot, read from their traces, and what hands make of it:
+
+| Where the test helped | By hand |
+| --- | --- |
+| Fallen to the ring from the gallery, pipe yard, crown, shelf, shoulder or service bridge, and put back | Stair at (24.7, 2.2, -17.9), a running jump over the gap in the terrace, the deck ladder: 8 of 8 as far as the ladder; and all the way round without either, 188 m |
+| **Put on the drill deck, in her last phase and after every fall** | **The ladder let go half way, 5 of 5: nothing stood behind its rungs and one leaned through.** It has a back now (`engine_rungs.gd`): up from the front and both sides. The three hooks of the deck work from 604 places, 24 of 24 |
+| From (-33.9, 9.9, 17.2) to the valve | 8 of 8, 2 s |
+| From (-9.5, 14.8, 35.9) down to the ring | 8 of 8, 2 s |
+| Feed 2 pressed from the brine | Out by two banks, and the jump to the feed: 8 of 8 |
+| Separator stair at (17.5, 5.1, -55.5), wall stair to the porch | The bot passes by itself |
+| Standing still on the heart's flank (7.5, 8.3, -7.0), below the service bridge (4.0, 1.5, 36.2), on the shoulder (7.5, 33.3, -10.9) | One walks off: 7, 6 and 7 of 8 directions lead back to the balcony. The hook to the crown: 3 of 3, with a jump over the rail |
+| In the gutter behind the ring's north-east terrace, (17.7, 0.2, -29.7) to (31.4, 0.8, -16.1), which the map of ways does not know | One jumps out: 1 to 4 of 8 directions from each of four spots, and 5 or 6 of 8 from the slopes above it. |
+| The way out: into the heart's updraught, the breathing hall, the slab | Mended on 25 December, see above |
+| Doors, feeds, bore, collar, chime, rope worked by script | All worked by the key, next line |
+
+From the balcony to the credits on the code with the new climbing rule: seed 1 in 1640 s, seed 2 in 1572 s, no BLOCK, no climb refused. Earlier starts of seed 2 and a seed 3 ended early through the bot: it stood with its back to her on the deck,
+changed its mind on the last rung, and was shoved aside at the irons by a skitter from a fight it had left open on the crown. The last was the level's fault too: **whatever still lives and is hostile now drops when her heart stops** (`_all_fall`), 16 to 0 in the check. The two whole walks were made before that line;
+it was walked from the bore to the credits after it, seeds 8 and 9.
+
+`press.gd` goes through everything with a prompt, 45 things, and works it with the key from a place a body fits and a way leads to. **One failed: "Strike the collar" never showed**, because the point to look at lay behind the lip of the deck; it is higher now.
+The plate of the first pump, with its amber and injector, is on the roof only the hook reaches: a secret, 8 of 8 by `ladder.gd -- HookPump`, plate worked from there (`press.gd -- roof`).
+
 ## Secrets, easiest first
 
 1. *Lost property* (mud house, a locker room behind the drying coats). 2. *Under the balcony* (service bridge, a ledge only seen looking back). 3. *The side vein* (west, a slit that opens on the beat).
@@ -166,6 +193,9 @@ A walk only counts if it was made after the last build.
 | `nav.gd -- routes` | Writes the routes that `layout.py` keeps clear of furniture |
 | `climb.gd -- x,y,z x,y,z` | Can a player with no enemies about walk there, and what stops them? |
 | `leap.gd -- [out] [keen] x,y,z x,y,z` | Can hands do it: straight through these points with forward, sprint and jump, no path and no help? `out` has the breath rising |
+| `press.gd` | Can everything with a prompt be worked by the key, from a real standing place? `after`, `roof` and `x,y,z` see the file |
+| `ladder.gd [-- HookPump]` | The deck ladder and the hooks, one key at a time |
+| `perch.gd -- x,y,z` | Can one walk off there, and does a way lead back? |
 | `rest.gd` | Does a hunter with no way to the player go home, and hear again later? |
 | `again.gd` | Continue from the late saves (the ring, the drill deck once she has answered, under the sky): is everything as it should be? |
 | `draws.gd -- x,y,z x,y,z` | What does this view cost to draw, by kind? |

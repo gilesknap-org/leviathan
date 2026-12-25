@@ -49,7 +49,8 @@ func _way() -> Vector3:
 	if not careful:
 		return super()
 	_path_wait -= get_physics_process_delta_time()
-	if _path_wait <= 0.0:
+	# Nobody changes their mind in the middle of a jump
+	if _path_wait <= 0.0 and (not far or player.motor.on_ground or player.motor.mode != PlayerMotor.Mode.WALK or _path.is_empty()):
 		_path_wait = 0.4
 		_path = HANDS.path(player, goal, 1)
 		if far and (_path.is_empty() or _path[-1].distance_to(goal) > 2.0):

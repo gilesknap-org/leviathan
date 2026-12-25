@@ -1,7 +1,7 @@
 extends Node
 # See leap.gd -- ladder: the ladder to the drill deck and the hook to the crown, one key at a time.
 
-func play(_args: PackedStringArray) -> void:
+func play(args: PackedStringArray) -> void:
 	Settings.volatile = true
 	SaveFile.path = "user://ladder_l5.json"
 	SaveFile.erase()
@@ -16,6 +16,9 @@ func play(_args: PackedStringArray) -> void:
 		n.process_mode = Node.PROCESS_MODE_DISABLED
 	var e60 := Vector3(0.866, 0, 0.5)
 	var s60 := Vector3(0.5, 0, -0.866)
+	if args:
+		await _hooks(player, Array(args), e60, s60)
+		return
 	# What floor there is about the foot
 	for r: float in [27.0, 28.0, 28.5, 29.0, 29.4, 29.7, 30.0, 30.3, 30.6, 31.0]:
 		var line := ""
@@ -54,10 +57,13 @@ func play(_args: PackedStringArray) -> void:
 		await _wait(0.3)
 		print("LADDER from %s: at %s after %.1f s%s" % [from.snapped(Vector3.ONE * 0.1), player.global_position.snapped(Vector3.ONE * 0.1), t, log_])
 	await _hook(player, "HookCrown", Vector3(-0.5, 40, -10.5), [Vector3(-2.5, 33.2, -11), Vector3(-2.5, 33.2, -12.5), Vector3(-3.5, 33.2, -11.5)])
+	await _hooks(player, ["HookDeck0", "HookDeck1", "HookDeck2", "HookPump"], e60, s60)
+
+func _hooks(player: Player, ids: Array, e60: Vector3, s60: Vector3) -> void:
 	# Every place on foot from which a hook of the deck is in sight and in reach, a metre apart; and eight of them tried
 	var reach: float = player.arsenal.info(&"grapple").reach
 	var space := player.get_world_3d().direct_space_state
-	for id: String in ["HookDeck0", "HookDeck1", "HookDeck2", "HookSpan", "HookPump"]:
+	for id: String in ids:
 		var hook: Node3D = Game.level.get_node("Play/" + id)
 		var good: Array = []
 		for x in range(-15, 16):
@@ -96,14 +102,21 @@ func _hook(player: Player, id: String, on: Vector3, starts: Array) -> void:
 		var t := 0.0
 		var hung := false
 		var trail := ""
-		while t < 3.5:
+		var landed := 0.0
+		while t < 8.0:
 			hung = hung or player.motor.mode == PlayerMotor.Mode.HOOK
 			if hung and player.motor.mode != PlayerMotor.Mode.HOOK:
 				var over := on - player.global_position
 				player.view.set_facing(atan2(-over.x, -over.z), 0.0)
 				Input.action_press(&"move_forward")
-				Input.action_press(&"jump")
-				if player.motor.on_ground:
+				# On the ground short of it: a jump now and then, and over the edge
+				if player.motor.on_ground or player.is_on_wall():
+					landed += 1.0 / 60.0
+				if fmod(landed, 0.5) < 0.25:
+					Input.action_press(&"jump")
+				else:
+					Input.action_release(&"jump")
+				if landed > 3.0 or player.motor.on_ground and player.global_position.y > on.y - 0.3:
 					break
 			await get_tree().physics_frame
 			t += 1.0 / 60.0

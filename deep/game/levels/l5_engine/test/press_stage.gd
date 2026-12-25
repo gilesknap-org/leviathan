@@ -5,6 +5,8 @@ const HANDS := preload("res://levels/l5_engine/test/hands.gd")
 const BALCONY := Vector3(0, 24.1, 47.2)
 
 var player: Player
+## roof: for places only the hook leads to (the first pump); ladder.gd proves the hook
+var roof := false
 
 func play(args: PackedStringArray) -> void:
 	Settings.volatile = true
@@ -25,11 +27,13 @@ func play(args: PackedStringArray) -> void:
 	while NavigationServer3D.map_get_closest_point(player.get_world_3d().navigation_map, BALCONY).distance_to(BALCONY) > 2.0:
 		await get_tree().physics_frame
 	# x,y,z ... : how open is it there? Places to stand within a step, out of 96
+	roof = "spots" in args
 	var spots := Array(args).filter(func(a: String) -> bool: return a.count(",") == 2)
 	if spots:
 		for a: String in spots:
 			var v := a.split_floats(",")
-			print("SPOT %s: %d standing places" % [a, _places(Vector3(v[0], v[1] + 0.3, v[2]), 3.0).size()])
+			var there := Vector3(v[0], v[1], v[2])
+			print("SPOT %s: %d standing places, %.1f m from the map of ways" % [a, _places(there + Vector3.UP * 0.3, 3.0).size(), NavigationServer3D.map_get_closest_point(player.get_world_3d().navigation_map, there).distance_to(there)])
 		return
 	# after: as it is once the bore is out
 	if "after" in args:
@@ -38,6 +42,9 @@ func play(args: PackedStringArray) -> void:
 		level.call(&"_hide", ["Trunk", "Shell"])
 		level.heart.bare_wound(true)
 		(level.rhythm as EngineRhythm).begin()
+	if "roof" in args:
+		roof = true
+		args = PackedStringArray(["PumpPlate"])
 	var things := get_tree().get_nodes_in_group(&"interactable")
 	# What moves the story on comes last
 	things.sort_custom(func(a: Node, b: Node) -> bool: return _late(a) < _late(b))
@@ -136,11 +143,11 @@ func _places(point: Vector3, reach: float) -> Array[Vector3]:
 			if space.intersect_shape(q, 1):
 				continue
 			var near := NavigationServer3D.map_get_closest_point(map, hit.position)
-			if near.distance_to(hit.position) > 0.7:
+			if not roof and near.distance_to(hit.position) > 0.7:
 				continue
 			out.append(hit.position)
 	# One walk is enough for all that stand on the same floor
-	if out:
+	if out and not roof:
 		var path := HANDS.path(player, out[0], 7)
 		if path.is_empty() or path[-1].distance_to(out[0]) > 1.0:
 			print("PRESS   no way on foot to %s" % out[0].snapped(Vector3.ONE * 0.1))
