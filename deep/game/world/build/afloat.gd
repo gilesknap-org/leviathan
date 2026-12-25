@@ -291,7 +291,7 @@ func _collect_mesh(node: MeshInstance3D) -> void:
 		var g := Geom.new()
 		g.shape = ConcavePolygonShape3D.new()
 		g.shape.backface_collision = true
-		g.shape.set_faces(node.mesh.get_faces())
+		g.shape.set_faces(_faces(node.mesh))
 		g.box = node.mesh.get_aabb()
 		rock.parts.append([g, node.global_transform])
 		_add(rock)
@@ -391,16 +391,31 @@ func _embody(i: int) -> void:
 ## grating: feet stand on it, whatever is between its bars.
 func _geom(mesh: Mesh, grating := false) -> Geom:
 	if not _geoms.has(mesh):
-		var g := _make(mesh.get_faces())
+		var g := _make(_faces(mesh))
 		if grating:
 			var b := g.box
 			var y := b.end.y - 0.002
 			var c := [Vector3(b.position.x, y, b.position.z), Vector3(b.end.x, y, b.position.z), Vector3(b.end.x, y, b.end.z), Vector3(b.position.x, y, b.end.z)]
-			var faces := mesh.get_faces()
+			var faces := _faces(mesh)
 			faces.append_array(PackedVector3Array([c[0], c[1], c[2], c[0], c[2], c[3]]))
 			g.shape.set_faces(faces)
 		_geoms[mesh] = g
 	return _geoms[mesh]
+
+## Without the shade at its foot (contact.gd), which is a box of air.
+static func _faces(mesh: Mesh) -> PackedVector3Array:
+	var kept := PackedVector3Array()
+	var shaded := false
+	if mesh is ArrayMesh:
+		for s in mesh.get_surface_count():
+			if (mesh as ArrayMesh).surface_get_name(s) == "contact":
+				shaded = true
+				continue
+			var a := mesh.surface_get_arrays(s)
+			var points: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+			for i: int in a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] != null else range(points.size()):
+				kept.append(points[i])
+	return kept if shaded else mesh.get_faces()
 
 static func _make(faces: PackedVector3Array) -> Geom:
 	var g := Geom.new()
@@ -447,7 +462,7 @@ static func _make(faces: PackedVector3Array) -> Geom:
 func _islands(mesh: Mesh) -> Array:
 	if _split.has(mesh):
 		return _split[mesh]
-	var faces := mesh.get_faces()
+	var faces := _faces(mesh)
 	var parent := PackedInt32Array()
 	var known := {}
 	var index := PackedInt32Array()

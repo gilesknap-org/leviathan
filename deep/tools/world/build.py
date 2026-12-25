@@ -6,6 +6,7 @@ dress  keep the last rock and redo rooms, props, lights and nodes (rock changes 
 import importlib.util
 import json
 import pickle
+import re
 import sys
 import time
 from pathlib import Path
@@ -75,8 +76,8 @@ def place(L, kit):
                 c = (lo + hi) / 2
                 dims = np.maximum(np.abs(hi - lo), 0.02)
                 boxes.append(dict(xf=rows(rot, rot @ c + pos), size=dims, surface=surface_of(name)))
-            if k.get("shape"):
-                shapes.append(dict(mesh=name, xf=rows(rot * s, pos), surface=surface_of(name)))
+            if k.get("shape"):  # corridor_straight_b stops the player as the piece it stands in for
+                shapes.append(dict(mesh=re.sub(r"^(corridor_\w+?)_[bc](?=@|$)", r"\1", name), xf=rows(rot * s, pos), surface=surface_of(name)))
     for r in L.ramps:
         boxes.append(dict(xf=rows(r["basis"], r["pos"]), size=r["size"], surface=r["surface"]))
     for lo, hi in L.colliders:

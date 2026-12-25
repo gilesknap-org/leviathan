@@ -525,7 +525,7 @@ def lived_in(L):
     # Round the window: things to look at while not looking out
     for i, (name, dz) in enumerate((("plant_pots", 5.72), ("bottle", 6.15), ("photo_frame", 6.5), ("tin", 6.75), ("shell_cluster", 7.05))):
         L.piece(name, 13.86, 1.17, dz, 90 + i * 9, {"plant_pots": 0.34, "shell_cluster": 0.35}.get(name, 0.9), collide=False)
-    pic("photo_frame", 0.32, 1.62, 8.4, -70); pic("photo_frame", 13.62, UP + 1.33, 1.25, 80); pic("sketchbook", 13.6, UP + 1.33, 1.72, 60); pic("pressed_plants", 13.97, 1.95, 9.05, 90); pic("washing_line", 7.95, 2.62, 0.62, 0)
+    pic("photo_frame", 0.32, 1.405, 9.11, -70); pic("photo_frame", 13.62, UP + 1.33, 1.25, 80); pic("sketchbook", 13.6, UP + 1.33, 1.72, 60); pic("pressed_plants", 13.97, 1.95, 9.05, 90); pic("washing_line", 7.95, 2.62, 0.62, 0)
     pic("sketchbook", 12.62, UP + 0.455, 7.05, 30); pic("vance_rug", 7.95, 0.0, 1.3, 0)
     # Kit's three theories, one a visit. Each is crossed out by the next
     for i, (text, when) in enumerate((("THE THUMP\n\nSecret railway.\nEvery 9 seconds.\nQ.E.D.", "stage>=1"), ("THE THUMP\n\nNot a railway.\nVery big clock.\nQ.E.D.", "stage>=2"), ("THE THUMP\n\nNot a clock.\nWaterwheel, 31 m.\nQ.E.D.", "stage>=3"))):
