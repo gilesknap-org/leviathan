@@ -236,12 +236,22 @@ func _label_board() -> void:
 	board.enabled = _fitted() < 3
 	board.locked_text = MISSING[3 - _fitted()]
 
+## Whoever slipped into the Switchyard with a fight still on is not followed down to the Sump, or met by it at every reload.
+func _quit_yard() -> void:
+	for id: StringName in [&"FightYard1", &"FightYard2"]:
+		var fight: EncounterZone = get_node("Play/" + id)
+		if fight.running:
+			fight.load_state(true)
+			fight.running = false
+			_switchyard.seal(false)
+
 func _taken() -> int:
 	return SPURS.reduce(func(n: int, s: StringName) -> int: return n + int(bool(Game.flag("l2_fuse_" + s))), 0)
 
 func _on_flag(id: StringName, value: Variant) -> void:
 	if id == &"puzzle_switchyard" and value:
 		(hud as Hud).notice("The incline is clear. The Sump is open")
+		_quit_yard()
 	if not value or not String(id).begins_with("l2_fuse_"):
 		return
 	Game.set_flag(&"l2_carrying")
