@@ -25,6 +25,7 @@ func _ready() -> void:
 				if key in person:
 					person.set(key, &"camp")
 			add_child(person)
+			Lips.give(person, who)
 			for n in person.find_children("*", "Interactable", true, false):
 				(n as Interactable).used.connect(func(_p: Player) -> void: talked.emit())
 			return

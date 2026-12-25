@@ -26,6 +26,7 @@ func _ready() -> void:
 		_figure = (load(MODEL) as PackedScene).instantiate()
 		add_child(_figure)
 		_figure.rotation.y = PI
+		Lips.give(_figure, &"anselm")
 	if Game.flag(SAVED):
 		_go()
 		return
