@@ -4,7 +4,7 @@
 #   To undo:  bash allow-two-players.sh undo
 set -euo pipefail
 if ! command -v ufw > /dev/null; then
-	echo "This PC does not use ufw. There is nothing to change."
+	echo "UFW is not installed. If you use another firewall, check its settings."
 	exit
 fi
 card=$(ip -4 route show default | sed -n 's/.* dev \([^ ]*\).*/\1/p' | head -1)
@@ -16,4 +16,4 @@ undo=()
 sudo ufw "${undo[@]}" allow proto udp from "$home" to any port 29470:29471
 # Joining: a host's answer to "is there a game?" comes from this one.
 sudo ufw "${undo[@]}" allow proto udp from "$home" port 29471 to any
-echo "Done, for $home."
+echo "Firewall settings updated for your home network ($home)."
