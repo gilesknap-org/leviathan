@@ -167,7 +167,6 @@ func _dress_water() -> void:
 			continue
 		var lake := ShaderMaterial.new()
 		lake.shader = load(HERE + "lake.gdshader")
-		lake.set_shader_parameter("fibres", load("res://world/textures/noise/noise.webp"))
 		lake.set_shader_parameter("ripples", from.get_shader_parameter("ripples"))
 		water.material_override = lake
 		var eye: CisternEye = get_node("Play/Eye")
