@@ -2,7 +2,7 @@ class_name ToolsScreen extends Screen
 # The two-player tools and their buttons, from the pause menu of a game that has them. How to do things, never what to do.
 
 const LINE := ["Tap {grapple} to clip on.", "Press {crouch} on the ground to brace.", "Hold {grapple} to climb.",
-	"Braced, pull back to haul in and push forward to let out.",
+	"Brace yourself. Pull back to haul in the line. Push forward to let it out.",
 	"Aim clear and tap {grapple} twice to unclip while anyone’s hanging."]
 const FORKS := ["Aim at a frill and press {melee} to strike your fork.", "Face each other and both hold {interact} to swap forks."]
 

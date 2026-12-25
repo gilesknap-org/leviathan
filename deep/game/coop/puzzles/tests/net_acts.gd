@@ -79,6 +79,13 @@ func play(args: PackedStringArray) -> void:
 			var p := Pair.by_slot(i)
 			p.place(Transform3D(Basis.IDENTITY, play_.room.to_global(Vector3(-0.8 + 1.6 * i, 0.05, -1.4))))
 		await _frames(60)
+		# The first message after joining can wait seconds for one lost before it, and nobody should set off without it.
+		var sent := Time.get_ticks_msec()
+		if not await _until(func() -> bool: return Coop.people.partner.global_position.distance_to(play_.room.to_global(Vector3(0.8, 0, -1.4))) < 2.0, 15.0):
+			print("FAIL the guest never reached room %d" % n)
+			return
+		if Time.get_ticks_msec() - sent > 200:
+			print("      the guest came %d ms late" % (Time.get_ticks_msec() - sent))
 		var from := Time.get_ticks_msec()
 		if await play_.solve(n):
 			await play_.leave()
