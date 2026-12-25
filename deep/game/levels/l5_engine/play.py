@@ -145,7 +145,7 @@ def three(L):
 
 def boss(L):
     L.zone("Ring", (-30, -4, -33), (34, 7, 33), "The Lower Ring", ambience="amb_heart"); q = at(60, 17.6, 0)
-    L.checkpoint("RingEdge", *at(172, 31.5, 2.25), yaw=-120, size=(8, 3, 6), needs_flag="l5_feed_1", restore_health=100.0); L.node("TriggerVolume", (0, 3.0, 0), name="RingWatch", size=(62, 6.5, 62))
+    L.checkpoint("RingEdge", *at(178, 31.5, 2.25), yaw=-120, size=(8, 3, 6), needs_flag="l5_feed_1", restore_health=100.0); L.node("TriggerVolume", (0, 3.0, 0), name="RingWatch", size=(62, 6.5, 62))
     spawn = [(*at(170, 30, 2.2), 0, FOOT), (*at(-112, 31, 2.2), 60, FOOT), (*at(20, 30, 0.1), 180, FOOT), (*at(-35, 30, 0.1), 140, FOOT), (*at(110, 33, 2.2), -100, FOOT), (*at(84, 33.5, 9), -90, SKIT), (*at(38, 34, 8), 200, SKIT)]
     fight(L, "BroodFight", (-34, -4, -34), (34, 26, 34), spawns=spawn, residents=[("brood", *q, 180 + 60, {})], trigger=2, min_distance=9.0)
     kids = []
