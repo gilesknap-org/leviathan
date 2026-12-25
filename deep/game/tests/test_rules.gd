@@ -22,6 +22,7 @@ func run() -> Array[String]:
 	await _rigs(arena)
 	await _host(arena)
 	await _brood(arena)
+	await _spent(arena)
 	_sounds()
 	_tokens(arena)
 	_assist()
@@ -37,6 +38,23 @@ func run() -> Array[String]:
 	Game.reached = []
 	arena.queue_free()
 	return bad
+
+## With nothing left to shoot, a kill by hand gives rivets; with some left it does not.
+func _spent(arena: Level) -> void:
+	var had := [Game.loadout.loaded.duplicate(), Game.loadout.reserve.duplicate()]
+	for left: int in [5, 0]:
+		Game.loadout.loaded = {rivet_gun = left}
+		Game.loadout.reserve = {}
+		var foe: Enemy = arena.spawn(&"skitter", Vector3(6, 0.05, 8), false)
+		await get_tree().physics_frame
+		foe.take_hit(Hit.make(900, &"blunt", arena.player, foe.global_position, Vector3.FORWARD))
+		await get_tree().physics_frame
+		var given := arena.find_children("*", "Pickup", true, false).filter(func(p: Pickup) -> bool: return p.dropped and p.kind == &"rivets")
+		check(given.size() == (0 if left else 1), "a kill by hand with %d rivets left gave %d pickups" % [left, given.size()])
+		for p: Pickup in given:
+			p.free()
+	Game.loadout.loaded = had[0]
+	Game.loadout.reserve = had[1]
 
 func _damage(arena: Level) -> void:
 	var host: Enemy = arena.spawn(&"host", Vector3(0, 0.05, 10), false)
