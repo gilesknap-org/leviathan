@@ -76,7 +76,7 @@ into the heart at y 18. From the balcony (phi 0, y 24, 50 m from the axis) it is
 
 The feed lines are fat pipes with amber light running in them, all three visible from the control deck. Each has a hand wheel. Shutting one kills its light, and she relaxes: 9, 11, 12.5, 14 seconds.
 
-1. **Separator** (steel, y 4). A drum, and four ore stamps over the only way through the pit. Two levers, one below and one on the gantry, run the stamps for eleven seconds. Hosts wade through. The wheel is on the gantry behind.
+1. **Separator** (steel, y 4; `steel.outside` is what one sees of it from the rock shelf). A drum, and four ore stamps over the only way through the pit. Two levers, one below and one on the gantry, run the stamps for eleven seconds. Hosts wade through. The wheel is on the gantry behind.
 2. **Auricle** (flesh, y 8). A valve of three leaves opens on every beat and shuts again: go through on the thump. The slower she beats, the longer the wait. Inside, islands in brine, spitters.
 3. **Crown** (open air, y 42). A blind stalker among the great vessels. The thump covers footsteps: move on the beat. Nothing to stand behind but her.
 
@@ -148,12 +148,12 @@ changed its mind on the last rung, and was shoved aside at the irons by a skitte
 it was walked from the bore to the credits after it, seeds 8 and 9.
 
 `press.gd` goes through everything with a prompt, 45 things, and works it with the key from a place a body fits and a way leads to. **One failed: "Strike the collar" never showed**, because the point to look at lay behind the lip of the deck; it is higher now.
-The plate of the first pump, with its amber and injector, is on the roof only the hook reaches: a secret, 8 of 8 by `ladder.gd -- HookPump`, plate worked from there (`press.gd -- roof`).
+The first pump, with its brass plate, amber and injector, stands on a railed deck in front of the rig head's roof (`steel.lookout`): a secret only the hook reaches. The roof itself runs into the rock 0.4 m behind its edge, and everything on it was shut in there. 8 of 8 by `ladder.gd -- HookPump`; whoever steps off lands on the drill deck unhurt. Of the finds only *A hand on the wall* is still `reach=False`: a script gives it, its box is under the world on purpose. `in_reach` makes no exception for this level.
 
 ## Secrets, easiest first
 
 1. *Lost property* (mud house, a locker room behind the drying coats). 2. *Under the balcony* (service bridge, a ledge only seen looking back). 3. *The side vein* (west, a slit that opens on the beat).
-4. *A hand on the wall* (the shoulder of the heart, the old scar). 5. *The first pump* (from the crown, a hook to the top of the rig head).
+4. *A hand on the wall* (the shoulder of the heart, the old scar). 5. *The first pump* (a hook up to the deck on the rig head, from the drill deck or the yard).
 
 ---
 
@@ -193,7 +193,7 @@ A walk only counts if it was made after the last build.
 | `nav.gd -- routes` | Writes the routes that `layout.py` keeps clear of furniture |
 | `climb.gd -- x,y,z x,y,z` | Can a player with no enemies about walk there, and what stops them? |
 | `leap.gd -- [out] [keen] x,y,z x,y,z` | Can hands do it: straight through these points with forward, sprint and jump, no path and no help? `out` has the breath rising |
-| `press.gd` | Can everything with a prompt be worked by the key, from a real standing place? `after`, `roof` and `x,y,z` see the file |
+| `press.gd` | Can everything with a prompt be worked by the key, from a real standing place? `after`, `roof` and `x,y,z` see the file It cannot judge `DeckLadder`, whose prompt goes up and down with the player: `ladder.gd` does |
 | `ladder.gd [-- HookPump]` | The deck ladder and the hooks, one key at a time |
 | `perch.gd -- x,y,z` | Can one walk off there, and does a way lead back? |
 | `rest.gd` | Does a hunter with no way to the player go home, and hear again later? |

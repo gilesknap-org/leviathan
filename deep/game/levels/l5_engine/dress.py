@@ -40,7 +40,7 @@ def aim(p, q):
 
 def lights(L):
     # The heart lights the room itself (EngineHeart). This is what stands against it.
-    for p, q, e in ((rig(37, -4.5, 36), rig(20, -3, 17), 26), (rig(37, 4.5, 36), rig(19, 3, 17), 26)):
+    for p, q, e in ((rig(34.7, -3.6, 33.85), rig(20, -3, 17), 26), (rig(34.7, 3.6, 33.85), rig(19, 3, 17), 26)):
         L.light("flood", *p3(p), **aim(p, q), reach=40, energy=e, color=WHITE, fog=2.6 if p[2] < 20 else 0.0, priority=4)          # the two beams lie in one another: one of them carries the haze for both
     for l in (-6.6, 6.6): p = rig(27.0, l, 20.2); L.light("flood", *p3(p), **aim(p, H.WOUND), reach=20, energy=12, color=COLD, fog=1.4 if l > 0 else 0.0, priority=2)
     L.light("emergency", *p3(rig(33, 0, 49.6)), reach=22, energy=4.0, style="alarm")

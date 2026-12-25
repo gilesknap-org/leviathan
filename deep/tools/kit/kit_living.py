@@ -264,7 +264,7 @@ def scab_bridge(a):
     p.col((-.85, -3.2, -.2), (.85, 3.2, 0))
 
 
-@asset("kit", ao=1.4, yaw=20, budget=3500, origin="floor centre of the mouth; it opens to -Z and goes back 3.6 m. The mouth fills a 4 x 4 m wall cell", sockets="marker `rest`: a warden lies here, facing out. Clear 3.6 x 3.2 x 3.6 m. One-sided: rock or flesh belongs round it")
+@asset("kit", ao=1.4, yaw=20, budget=3500, origin="floor centre of the mouth; it opens to -Z and goes back 3.6 m. The mouth fills a 4 x 4 m wall cell", sockets="marker `rest`: a warden lies here, facing out. Clear 3.6 x 3.2 x 3.6 m. Closed at the back")
 def warden_alcove(a):
     """Resting place of a warden: a scalloped hollow, worn smooth by one great body turning round in it for longer than there have been miners."""
     p = a.part()
@@ -279,7 +279,7 @@ def warden_alcove(a):
         return x, -3.65 * r + .0, z - .03
     grid(p, f, 33, 11, CARTILAGE, uv=lambda s, r, v: (s * 4, r * 1.9))
     end = [f(i / 33, 1) for i in range(34)]
-    p.mesh(end, [tuple(range(34))[::-1]], CARTILAGE, [(x * .5, z * .5) for x, _, z in end], 0)
+    p.mesh(end, [tuple(range(34))], CARTILAGE, [(x * .5, z * .5) for x, _, z in end], 0)
 
     def collar(s, r):  # fills the corners out to a 4 x 4 m wall cell
         a0 = math.pi * s
@@ -290,7 +290,19 @@ def warden_alcove(a):
         if abs(u) > 1.6 and v > 3.3:
             u, v = math.copysign(2, u), 4
         return x + (u - x) * r, -.05 - .12 * r, max(0, z + (v - z) * r)
-    grid(p, collar, 33, 2, HEALTHY, uv=lambda s, r, v: (v.x * .5, v.z * .5), flip=False)
+    grid(p, collar, 33, 2, HEALTHY, uv=lambda s, r, v: (v.x * .5, v.z * .5), flip=True)
+
+    def shell(s, r):  # its back: from the outer edge of the collar round behind the hollow, and closed below
+        x, y, z = collar(s, 1)
+        k = (1 - max(0, (r - .25) / .75 * .97) ** 2.6) ** .5
+        u = min(1, r / .25)
+        a0 = math.pi * s
+        bx, bz = -math.cos(a0) * 2.16 * (.08 + .92 * k), 3.5 * max(0, math.sin(a0)) ** .72 * (.10 + .90 * k)
+        return x + (bx - x) * u, y - 3.72 * r, z + (bz - z) * u
+    grid(p, shell, 33, 10, HEALTHY, uv=lambda s, r, v: (s * 5, r * 2), flip=True)
+    back = [shell(i / 33, 1) for i in range(34)]
+    p.mesh(back, [tuple(range(34))[::-1]], HEALTHY, [(x * .5, z * .5) for x, _, z in back], 0)
+    grid(p, lambda s, r: ((2 * s - 1) * abs(shell(0, r)[0]), shell(0, r)[1], -.03), 8, 10, HEALTHY, w=4, h=3.6)
 
     def bed(s, r):  # dished floor
         k = (1 - (r * .97) ** 2.6) ** .5
