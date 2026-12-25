@@ -43,6 +43,8 @@ float wake_height(vec2 p) {
 	float aft = s - 14.4;
 	float inside = smoothstep(ridge(s) + 0.5, ridge(s) * 0.4, c);
 	h += go * 0.24 * cos(aft * 9.81 / max(way * way, 4.0) - 0.6) * exp(-max(aft, 0.0) * 0.030) * inside * smoothstep(-1.0, 1.0, aft);
+	// No two metres of it stand equally high
+	h *= 0.76 + 0.50 * textureLod(foam_map, p / 13.0 + 0.13, 3.0).b;
 	return h * smoothstep(90.0, 55.0, s);
 }
 
@@ -59,7 +61,8 @@ void vertex() {
 	NORMAL = vec3(0.0, 1.0, 0.0);
 }
 
-float hull_width(vec3 b) { return texture(hull, vec2((b.z + 7.3) / 14.75, (b.y + 1.6) / 4.6)).r * 3.0; }
+// See tools/setpieces/sea_hull.py, which made the picture of it
+float hull_width(vec3 b) { return texture(hull, ((b.zy + vec2(7.6, 1.7)) * 10.0 + 0.5) / vec2(153.0, 48.0)).r * 3.0; }
 
 void fragment() {
 	vec3 b = (to_boat * vec4(world, 1.0)).xyz;
@@ -67,7 +70,7 @@ void fragment() {
 	if (abs(b.z) < 9.0 && abs(b.x) < 5.0) {
 		float w = hull_width(b);
 		if (abs(b.x) < w - 0.05 && abs(b.z) < 7.4) discard;
-		side = max(abs(b.x) - w, 0.0) + max(abs(b.z) - 7.3, 0.0);
+		side = max(abs(b.x) - w, 0.0) + max(-6.0 - b.z, 0.0) + max(b.z - 7.3, 0.0);
 	}
 	vec2 p = at.xz;
 	vec3 to_eye = CAMERA_POSITION_WORLD - world; float dist = length(to_eye); vec3 v = to_eye / dist;
