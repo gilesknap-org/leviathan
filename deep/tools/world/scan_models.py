@@ -25,6 +25,7 @@ import openings
 import overhead
 import passages
 import steelware
+import track
 import smalls
 import stores
 import tiling
@@ -436,6 +437,38 @@ def thin_mesh(m, tris):
     parts = ours(m)
     total = sum(len(p.i) for p in parts)
     return [p if len(p.i) < 60 else p.thin(int(tris * len(p.i) / total)) for p in parts]
+
+
+# ---- Mine track --------------------------------------------------------------------------------------
+def laid(made):
+    return [one(made[1])] + ours(made[0])
+
+
+@piece
+def rail_straight():
+    return laid(track.straight(boards(90, "scan_sleeper"), 41, (-1.72, -1.02, -.29, .33, 1.06, 1.68)))
+
+
+@piece
+def rail_straight_b():
+    """The same length with a joint in one rail, a sleeper that has slid and one that is short."""
+    m, wood = track.straight(boards(90, "scan_sleeper"), 58, (-1.64, -1.08, -.41, .46, .97, 1.71), gone=3); track.joint(m, track.GAUGE, -.75)
+    return laid((m, wood))
+
+
+@piece
+def rail_curve():
+    return laid(track.curve(boards(90, "scan_sleeper"), 43, 2, (2, -2), 5, 1.15, 0, math.pi / 2, 1))
+
+
+@piece
+def rail_curve_wide():
+    return laid(track.curve(boards(90, "scan_sleeper"), 47, 6, (6, 2), 14, 1.25, 0, math.pi / 2, -1))
+
+
+@piece
+def rail_buffer():
+    return laid(track.buffer(boards(90, "scan_sleeper")))
 
 
 # ---- What came down ------------------------------------------------------------------------------

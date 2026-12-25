@@ -41,6 +41,7 @@ func _run() -> void:
 		for view: Dictionary in data.views:
 			cam.fov = 74.0
 			cam.look_at_from_position(_v(view.eye), _v(view.target) + Vector3(0.001, 0, 0.001))
+			await _arrive(level)
 			await _warm(90)
 			var times: Array[float] = []
 			var cpu := 0.0
@@ -87,6 +88,7 @@ func _profile(tier: int, views: Array, cam: Camera3D, level: Node, view_rid: RID
 	for view: Dictionary in views:
 		cam.fov = 74.0
 		cam.look_at_from_position(_v(view.eye), _v(view.target) + Vector3(0.001, 0, 0.001))
+		await _arrive(level)
 		await _warm(90)
 		var line := "PROFILE %-14s all %5.2f ms" % [view.name, await _gpu(view_rid, 30)]
 		for key: String in effects:
@@ -109,6 +111,19 @@ func _profile(tier: int, views: Array, cam: Camera3D, level: Node, view_rid: RID
 		line += "  unshaded total %5.2f" % await _gpu(view_rid, 20)
 		root.debug_draw = Viewport.DEBUG_DRAW_DISABLED
 		print(line, "  at %s MHz" % _clock())
+
+## The game's own frames between two views: the place's look has to fade in and the lamps to share out their shadows, or a room is timed with
+## the moon of the last view still casting its shadows (Station Nine's canteen: 15.4 ms for 12.3).
+func _arrive(level: Node) -> void:
+	for fx: WorldFx in level.find_children("*", "WorldFx", true, false):
+		fx._scan = 0.0
+		for i in 200:
+			await process_frame
+			if i > 3 and fx._fade >= 1.0:
+				break
+			fx._fade_time = minf(fx._fade_time, 0.05)
+		fx._share_shadows()
+	await process_frame
 
 ## Every dot of the picture, whatever Automatic would choose
 func _whole() -> void:
