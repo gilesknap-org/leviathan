@@ -1,0 +1,46 @@
+{
+	"mended": true,
+	"whole": [
+		"Play/TheHeart",
+		"Play/TheBore"
+	],
+	"exceptions": [
+		{
+			"name": "Geo/RopeWay",
+			"why": "a rope ladder over the edge of the cliff: its foot hangs free"
+		},
+		{
+			"name": "Play/TheBore",
+			"why": "the drill string: it lies in the bore, and what goes in at the wound is inside her"
+		},
+		{
+			"name": "Play/Loader",
+			"why": "a load of drill pipe on its carriage: open ends are what drill pipe has"
+		},
+		{
+			"name": "Geo/FeedGlow1",
+			"why": "the feed runs inside the wall for most of its way; where it comes out it has clamps"
+		},
+		{
+			"name": "Geo/FeedPipe1",
+			"why": "the feed runs inside the wall for most of its way; where it comes out it has clamps"
+		},
+		{
+			"name": "Geo/FeedGlow2",
+			"why": "the feed runs inside the wall for most of its way; where it comes out it has clamps"
+		},
+		{
+			"name": "Geo/FeedPipe2",
+			"why": "the feed runs inside the wall for most of its way; where it comes out it has clamps"
+		},
+		{
+			"name": "pipe_straight",
+			"why": "a length of pipe taken off and left on the boards: it is open at both ends",
+			"at": [
+				-51.7,
+				115.93,
+				-171.6
+			]
+		}
+	]
+}

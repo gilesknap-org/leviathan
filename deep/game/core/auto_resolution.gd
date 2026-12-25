@@ -32,6 +32,8 @@ var _patience := PATIENCE
 var _since_up := INF
 var _wait := 3.0
 var _scene: Node
+## The step a cutscene would like. It is taken when the scene goes black, or not at all.
+var _due := -1
 
 signal stepped
 
@@ -56,6 +58,10 @@ func _process(delta: float) -> void:
 	if tree.current_scene != _scene:
 		_scene = tree.current_scene
 		_wait = 2.0
+	if not Story.in_cutscene:
+		_due = -1
+	elif _due >= 0 and Story.in_black():
+		_go(_due)
 	if not Game.level or tree.paused or delta > 0.25:
 		_forget()
 		return
@@ -105,6 +111,11 @@ func _guess(busy: float, to: int) -> float:
 	return busy * SHARE[to] / SHARE[step]
 
 func _go(to: int) -> void:
+	_due = to if Story.in_cutscene and not Story.in_black() else -1
+	if _due >= 0:
+		_full = 0
+		_good = 0.0
+		return
 	step = to
 	Settings.values.auto_step = step
 	Settings.save()

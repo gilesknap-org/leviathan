@@ -34,7 +34,7 @@ def spares(s):
         for k in range(3):
             a = k * 2.094 + i; c, sn = math.cos(a), math.sin(a); m.lathe("steel", [(0.0, 0.0), (0.09 * w, 0.03), (0.16 * w, 0.14), (0.17 * w, 0.2), (0.0, 0.24)], (x + 0.13 * c, 0.5, 0.13 * sn), euler(x=18 * sn, z=-18 * c), 9, wear=1.0 - i * 0.2, grime=0.3)
         m.lathe("paint_orange" if i < 2 else "rust", [(0.24, 0.72), (0.27, 0.8), (0.26, 0.95), (0.15, 1.02), (0.15, 1.3), (0, 1.3)], (x, 0, 0), None, 18, grime=0.5)
-    _mesh(s, m, "Spares"); s.piece("barrel_teal", 1.95, 0.0, 20); s.piece("tin", 1.95, 0.0, 0, y=0.91, collide=False); s.piece("gas_bottle", -1.8, 0.1); s.piece("cable_bundle", -0.6, -0.8, 40, loose=1); s.piece("helmet", 0.5, -0.75, 100); s.piece("boots", 1.3, -0.7, 20); s.decal("stain", 1.4, -0.4, (1.6, 1.3))
+    _mesh(s, m, "Spares"); s.piece("barrel_teal", 1.95, 0.0, 20); s.piece("tin", 1.95, 0.0, 0, y=0.88, collide=False); s.piece("gas_bottle", -1.8, 0.1); s.piece("cable_bundle", -0.6, -0.8, 40, loose=1); s.piece("helmet", 0.5, -0.75, 100); s.piece("boots", 1.3, -0.7, 20); s.decal("stain", 1.4, -0.4, (1.6, 1.3))
 
 
 def power(s):
