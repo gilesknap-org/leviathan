@@ -9,6 +9,8 @@ class_name CisternGround extends Node3D
 @export var keep := true
 ## With keep: how far they see while nobody has hurt them. 0 is as far as they can. For the ones that would sooner tidy.
 @export var shy := 0.0
+## With keep: the share of its health an old one has left.
+@export var worn := 1.0
 
 const PATIENCE := 4.0
 const FAR := 48.0
@@ -44,6 +46,7 @@ func _hold(player: Player, step: float) -> void:
 			continue
 		if not _keen.has(e):
 			_keen[e] = Vector2(e.senses.hearing, e.senses.sight)
+			e.health *= worn
 			_health[e] = e.health
 		_sore[e] = 12.0 if e.health < _health[e] else float(_sore.get(e, 0.0)) - step
 		_health[e] = e.health
