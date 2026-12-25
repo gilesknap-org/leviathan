@@ -470,7 +470,7 @@ func _finish(it: Afloat.Item, end: Dictionary) -> String:
 	var r: float = end.r
 	var mat := _stuff(it, a)
 	var ahead := _surface(it, a - out * 0.05, a + out * 1.6)
-	if ahead and absf(out.dot(ahead.normal)) > 0.4:
+	if ahead and ahead.other.rule == &"ground" and absf(out.dot(ahead.normal)) > 0.4:
 		_run(a, ahead.position, ahead.normal, r, out, mat)
 		return "run on"
 	var side := out.cross(Vector3.UP if absf(out.y) < 0.9 else Vector3.RIGHT).normalized()
@@ -483,7 +483,8 @@ func _finish(it: Afloat.Item, end: Dictionary) -> String:
 		for k in 8:
 			var d := side.rotated(out, TAU * k / 8.0)
 			var hit := _surface(it, c, c + d * 3.0)
-			if not hit or absf(d.dot(hit.normal)) < 0.6 or hit.position.distance_to(c) < r * 2.0:
+			# Into the rock or a room, never into another pipe
+			if not hit or hit.other.rule != &"ground" or absf(d.dot(hit.normal)) < 0.6 or hit.position.distance_to(c) < r * 2.0:
 				continue
 			var cost: float = hit.position.distance_to(c) + more * 0.5 + (0.0 if absf(d.y) < 0.3 or absf(d.y) > 0.95 else 0.4)
 			if cost < least:
@@ -546,7 +547,7 @@ func _brace(it: Afloat.Item) -> String:
 	for turn in 24:
 		var tried := at.duplicate()
 		tried.append_array(bad)
-		var far: Dictionary = Afloat._reach(g, xf, tried) if tried else {dist = INF, at = Afloat._ends(g, xf)[0]}
+		var far: Dictionary = Afloat._reach(it.shown if it.shown else Afloat._points(g, xf), tried) if tried else {dist = INF, at = Afloat._ends(g, xf)[0]}
 		if far.dist <= limit:
 			break
 		var spot: Vector3 = far.at
