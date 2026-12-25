@@ -36,6 +36,7 @@ var _surf := MeshInstance3D.new()
 var _jetty: ShaderMaterial
 var _island := LandingSea.ISLAND
 var _approach := 49.5
+var _take := false
 var _late := 0.0
 var _frames := 0
 
@@ -44,6 +45,7 @@ func build(scene: Node3D, beats: Dictionary) -> void:
 		_sea = s
 	_late = beats.get(&"island", LandingSea.ISLAND) - LandingSea.ISLAND
 	_approach = beats.get(&"approach", 49.5 + _late) - _late
+	_take = LandingStorm.has_take(beats)
 	var land: Node3D = MODEL.instantiate()
 	add_child(land)
 	land.rotation_degrees.y = -90.0
@@ -319,6 +321,8 @@ func at(on_the_clock: float, eye: Vector3) -> void:
 	StormAir.tell(&"shore_from", Vector2(position.x, position.z))
 	StormAir.tell(&"shore_turn", by)
 	var from := _beacon.global_position
+	# From high up in the long take it is there: a dark bulk, with what lights it has
+	var sight := LandingStorm.sight(t) if _take else 0.0
 	var here := (get_parent() as Node3D).global_transform * eye
 	var flat := Vector3.FORWARD.rotated(Vector3.UP, beam_yaw(t))
 	# It dips to the sea a little way out, and lies on the water beyond the boat
@@ -330,34 +334,37 @@ func at(on_the_clock: float, eye: Vector3) -> void:
 	var near := maxf(Vector2(flat.x, flat.z).normalized().dot(Vector2(to.x, to.z).normalized()), -Vector2(flat.x, flat.z).normalized().dot(Vector2(to.x, to.z).normalized()))
 	var looks := smoothstep(0.990, 0.9995, near)
 	_spot.global_position = from
-	_spot.look_at(from + (Vector3(flat.x, 0, flat.z) * signf(flat.dot(to)) * Vector2(to.x, to.z).length() + Vector3(0, to.y, 0)))
-	_spot.light_energy = 9.0 * maxf(looks, 0.0001)
+	_spot.look_at(from + (Vector3(flat.x, 0, flat.z) * signf(flat.dot(to)) * Vector2(to.x, to.z).length() + Vector3(0, lerpf(to.y, -0.09, sight), 0)))
+	# In the long take she is further out than it reaches later on
+	_spot.spot_range = lerpf(REACH, 640.0, sight)
+	_spot.light_energy = 9.0 * maxf(looks, 0.0001) * (1.0 + 2.0 * sight)
 	_spot.visible = looks > 0.0 or _frames < 4
 	var glow := []
 	for l in _lamps:
-		var up := smoothstep(l[3], l[3] + l[4], t)
+		var up := maxf(smoothstep(l[3], l[3] + l[4], t), sight * 0.55 if (l[5] as Color).g < 0.3 or l[3] == _island + 0.08 else sight * 1.6 if l[3] == 27.0 else 0.0)
 		(l[1] as ShaderMaterial).set_shader_parameter(&"power", l[2] * up)
 		(l[0] as Node3D).visible = up > 0.0 or _frames < 4
 		# The yard's and the mast's are too far back to lie on the water
 		if up > 0.0 and (l[0] as Node3D).position.z > 80.0 or l[3] < 0.0:
-			glow.append([transform * (l[0] as Node3D).position, 150.0, l[5] * up * l[2] * (0.25 + 1.6 * looks if l[3] < 0.0 else 1.0)])
+			glow.append([transform * (l[0] as Node3D).position, 150.0, l[5] * up * l[2] * (0.25 + 1.6 * looks * (1.0 + 1.2 * sight) if l[3] < 0.0 else 1.0 + 0.8 * sight)])
 	if _sea:
 		_sea.reflect(glow)
-	var window := smoothstep(_island, _island + 0.04, t) * 0.7 * (1.0 + 0.5 * exp(-maxf(t - _island, 0.0) / 0.6)) + smoothstep(_approach, _approach + 3.0, t) * 0.2 
+	var window := smoothstep(_island, _island + 0.04, t) * 0.7 * (1.0 + 0.5 * exp(-maxf(t - _island, 0.0) / 0.6)) + smoothstep(_approach, _approach + 3.0, t) * 0.2 + sight * 0.65
 	for m in _paint:
 		m.set_shader_parameter(&"windows", window)
 	# Far off, wet planks and posts have to stand out from the rock behind them
 	_jetty.set_shader_parameter(&"pale", 1.0 if t < _approach else 0.0)
 	_end.visible = t > _island or _frames < 4
-	var whole := smoothstep(_island + 0.8, _island + 1.1, t)
+	var whole := maxf(smoothstep(_island + 0.8, _island + 1.1, t), sight)
 	for m in _beams:
 		m.set_shader_parameter(&"whole", whole)
 	_lit.visible = t > _approach - 1.0 or _frames < 4
 	for yard in _yards:
 		yard.visible = _lit.visible
 	# Before the flash there is nothing there at all but one lamp and a beam. The first moments are for the shaders.
-	var known := 1.0 if t >= _island else 0.0
+	var known := 1.0 if t >= _island else smoothstep(0.0, 0.6, sight)
 	StormAir.tell(&"known", known)
+	StormAir.tell(&"bulk", sight)
 	_surf.visible = known > 0.0 or _frames < 4
 	for post in _posts:
 		post.visible = known > 0.0 or _frames < 4

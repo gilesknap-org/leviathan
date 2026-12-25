@@ -7,6 +7,7 @@ uniform sampler2D shore : filter_linear, repeat_enable;
 const float EACH = 12.0;                    // sheets in one burst
 uniform float spots = 64.0;
 uniform float known = 1.0;
+uniform float bulk = 0.0;
 uniform float shore_turn = 0.0;
 uniform vec2 shore_from = vec2(0.0);
 varying vec3 lit;
@@ -36,7 +37,7 @@ void vertex() {
 	float d = distance(CAMERA_POSITION_WORLD, wp);
 	solid = known * step(0.0, age) * smoothstep(0.0, 0.12, t) * smoothstep(life, life * 0.4, t) * exp(-d * rain_far) * 0.85 * smoothstep(14.0, 45.0, d);
 	worn = clamp(t / life, 0.0, 1.0);
-	lit = (sky_glow(vec3(0.0, 1.0, 0.0)) * 2.2 + sky_glow(vec3(0.0, 0.2, -1.0)) * 0.8 + BOLT * (flash * 0.14 + rake * 0.36) + LANTERN * in_beam(wp) * 0.3) * vec3(0.90, 0.97, 1.0);
+	lit = (sky_glow(vec3(0.0, 1.0, 0.0)) * 2.2 + sky_glow(vec3(0.0, 0.2, -1.0)) * 0.8 + BOLT * (flash * 0.14 + rake * 0.36) + LANTERN * in_beam(wp) * 0.3) * vec3(0.90, 0.97, 1.0) * (1.0 + bulk);
 	uv = vec2(corner.x, -corner.y) * 0.25 + 0.25 + 0.5 * vec2(step(0.5, h.z), step(0.5, g.y));
 	if (solid < 0.004) placed = CAMERA_POSITION_WORLD + INV_VIEW_MATRIX[2].xyz * 50.0;
 	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(placed, 1.0);
