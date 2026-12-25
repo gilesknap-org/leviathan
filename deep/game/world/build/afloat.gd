@@ -761,6 +761,9 @@ func _free_end(i: int) -> void:
 	var it := items[i]
 	if it.rule != &"line" or not it.held or it.box.size.length() < 0.3:
 		return
+	# One that stood on the ground was only felt under its feet
+	if not it.searched:
+		_feel(i, true, 1500)
 	for end: Vector3 in ends_of(it):
 		var near := INF
 		for t: Array in it.touching:

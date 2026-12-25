@@ -378,7 +378,7 @@ def sleeve_grid(nu, nv, y0=-.560, y1=-.058, disp=True):
         k = (i + 1) % nu
         a_ = i * nv + np.arange(nv - 1)
         b_ = k * nv + np.arange(nv - 1)
-        f.append(np.stack([a_, a_ + 1, b_ + 1, b_], -1))
+        f.append(np.stack([a_, b_, b_ + 1, a_ + 1], -1))   # the outside is outside
     return P, np.concatenate(f), thr, pat, tp
 
 
@@ -400,7 +400,7 @@ def bellows_grid(nu, nv, disp=True):
         P = P + n * h[:, None]
     i = np.arange(nu)[:, None] * nv + np.arange(nv - 1)
     k = ((np.arange(nu) + 1) % nu)[:, None] * nv + np.arange(nv - 1)
-    return P, np.stack([i, i + 1, k + 1, k], -1).reshape(-1, 4)
+    return P, np.stack([i, k, k + 1, i + 1], -1).reshape(-1, 4)
 
 
 def set_attr(ob, **kw):

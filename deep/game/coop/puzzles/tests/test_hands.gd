@@ -23,8 +23,8 @@ class Stage extends CoopStage:
 func run(tree_: SceneTree, case: String) -> Array[String]:
 	tree = tree_
 	_bad = []
-	var was := Settings.num(&"pad_layout")
-	Settings.put(&"pad_layout", 0)
+	var was := Settings.num(&"pad_style")
+	Settings.put(&"pad_style", 0)
 	s = Stage.new()
 	s.starts = [Vector3(0, 10, 2), Vector3(0, 10, -0.6 + 1.2)]
 	s.slab(Vector3(-6, 9.5, 0), Vector3(6, 10, 10))
@@ -33,7 +33,7 @@ func run(tree_: SceneTree, case: String) -> Array[String]:
 	tree.current_scene = s
 	await s.ticks(20)
 	await call(case)
-	Settings.put(&"pad_layout", int(was))
+	Settings.put(&"pad_style", int(was))
 	Controls.pad_active = false
 	s.queue_free()
 	await tree.process_frame
@@ -128,7 +128,7 @@ func keyboard() -> void:
 			_key(KEY_S, v > 0.0))
 
 func pad() -> void:
-	await _drill(func(on: bool) -> void: _button(JOY_BUTTON_RIGHT_SHOULDER, on), func(on: bool) -> void: _button(JOY_BUTTON_LEFT_STICK, on),
+	await _drill(func(on: bool) -> void: _button(JOY_BUTTON_RIGHT_SHOULDER, on), func(on: bool) -> void: _button(JOY_BUTTON_B, on),
 		func(v: float) -> void: _axis(JOY_AXIS_LEFT_Y, v))
 	_check(Controls.pad_active, "the controller was not noticed")
 

@@ -85,6 +85,8 @@ func _reticle(c: Vector2) -> void:
 	var hide := 1.0 - arsenal.aim_amount * 0.75
 	match arsenal.current:
 		&"rivet_gun":
+			hide = 1.0 - arsenal.aim_amount
+			_ring(c, ink, shade, arsenal.aim_amount)
 			var tick := 7.0
 			for d: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.DOWN]:
 				var a := c + d * (_gap + 3.0)
@@ -108,6 +110,19 @@ func _reticle(c: Vector2) -> void:
 		_:
 			draw_circle(c, 2.6, shade)
 			draw_circle(c, 1.6, ink)
+
+## Through the sights: a fine ring with a mark at each quarter, closing in as the picture grows.
+func _ring(c: Vector2, ink: Color, shade: Color, amount: float) -> void:
+	if amount < 0.05:
+		return
+	var r := size.y * lerpf(0.05, 0.033, ease(amount, -1.6))
+	for pass_ in 2:
+		var color := Color(ink, ink.a * amount * 0.85) if pass_ else Color(shade, shade.a * amount * 0.7)
+		var wide := 1.5 if pass_ else 3.5
+		draw_arc(c, r, 0.0, TAU, 64, color, wide, true)
+		for i in 4:
+			var d := Vector2.from_angle(i * PI * 0.5)
+			draw_line(c + d * r, c + d * r * 1.28, color, wide, true)
 
 func _arcs(c: Vector2) -> void:
 	var arsenal := player.arsenal
