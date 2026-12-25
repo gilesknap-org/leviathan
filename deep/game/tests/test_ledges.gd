@@ -1,5 +1,6 @@
 extends Node
 # Pushing at a table from the bench beside it gets you onto the table, and you can always jump.
+# A wall is climbed onto its top, but not through a ceiling onto the roof.
 
 var bad: Array[String] = []
 
@@ -42,5 +43,32 @@ func run() -> Array[String]:
 				bad.append("%s: on the ground for %d ticks of 45, got up to %.2f" % [where, grounded, highest])
 			if top - from < 0.9:
 				bad.append("%s: a jump of %.2f" % [where, top - from])
+	await _roof(arena, steel)
 	arena.queue_free()
 	return bad
+
+## The same wall and the same jump off the same locker, in the open and then under a ceiling lower than the wall's top.
+func _roof(arena: Level, steel: Material) -> void:
+	const TOP := 4.24
+	var player := arena.player
+	arena.solid(Vector3(20, 1, 20), Vector3(200, -0.5, 0), steel)
+	arena.solid(Vector3(4, 1.9, 2), Vector3(200, 0.95, 1.4), steel)
+	arena.solid(Vector3(4, TOP, 3), Vector3(200, TOP / 2.0, -1.5), steel)
+	for roofed: bool in [false, true]:
+		if roofed:
+			arena.solid(Vector3(8, 0.24, 8), Vector3(200, 4.12, 4.0), steel)
+		player.place(Transform3D(Basis.IDENTITY, Vector3(200, 1.93, 1.0)))
+		for i in 20:
+			await get_tree().physics_frame
+		Input.action_press(&"move_forward")
+		Input.action_press(&"jump")
+		var top := 0.0
+		for i in 70:
+			await get_tree().physics_frame
+			top = maxf(top, player.global_position.y)
+		Input.action_release(&"jump")
+		Input.action_release(&"move_forward")
+		if not roofed and top < TOP - 0.05:
+			bad.append("a wall %.2f high was not climbed from a locker: got to %.2f" % [TOP, top])
+		if roofed and top > 3.0:
+			bad.append("climbed through a ceiling, to %.2f" % top)
