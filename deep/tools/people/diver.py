@@ -148,7 +148,7 @@ def breastplate(m, fit, top, C, R):
         w = np.linspace(0, 1, len(G))[:, None, None] ** .5 * (.6 if i < 14 else .25)
         G = G * (1 - w) + s * w
     P = G.reshape(-1, 3)
-    G = (P + solid.push(P, solid.near(P), .013)[0]).reshape(shape)
+    G = (P + solid.push(P, solid.near(P), np.repeat(np.linspace(.013, .021, len(G)), shape[1]))[0]).reshape(shape)      # the hem stands off the cloth a little more
     G[:, -1] = G[:, 0]
     v, f, uv = grid(G)
     f, uv = outward(v, f, uv, A(0, cy, z0 - .15))
