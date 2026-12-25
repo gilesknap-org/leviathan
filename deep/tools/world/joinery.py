@@ -116,9 +116,9 @@ def door_bulkhead():
 def wall_door(tiled=False):
     """Four metres of wall round a doorway, 2 x 2.6 m, with the panels, wainscot and head of fittings.wall_panel. tiled: tiling.py clads it."""
     m = Mesh(); d = .462
-    for a, b in ((-2, -1.0), (1.0, 2)):
-        plain(m, "steel_dark", (a, 0, -.17), (b, 4, 0))
-    plain(m, "steel_dark", (-1.0, 2.6, -.17), (1.0, 4, 0))
+    for a, b in ((-2, -1.004), (1.004, 2)):       # clear of the frame's own lining
+        plain(m, "steel_dark", (a, 0, -.17), (b, 4, -.002))
+    plain(m, "steel_dark", (-1.004, 2.604, -.17), (1.004, 4, -.002))
     F.post(m); F.head(m); F.band(m, 3); frame = "mat_steel_painted_grey" if tiled else HAZ
     for k, (a, b) in enumerate(() if tiled else ((-1.99, -1.15), (1.15, 1.99))):
         lo, hi = (a + .105, b - .012) if k == 0 else (a + .012, b - .105)
@@ -147,11 +147,14 @@ def wall_door(tiled=False):
     for x in (-.46, .46):
         for y in (2.90, 3.16):
             bolt(m, x, y, .3715, .008)
-    m = m if tiled else F.front(m)
-    # Its back, which a corridor sees round the opening, and where the plates over the way in are fixed
+    return m if tiled else backed(F.front(m))
+
+
+def backed(m):
+    """The back of a wall with a door in it, which a corridor sees round the opening, and where the plates over the way in are fixed."""
     for (a, b, c, e) in ((-2, 0, -1, 4), (1, 0, 2, 4), (-1, 2.6, 1, 4)):
-        v = np.array([(a, b, 0), (c, b, 0), (c, e, 0), (a, e, 0)], float); n = np.tile((0.0, 0.0, 1.0), (4, 1))
-        m.add("steel_dark", v, n, F.face(v, n, np.array([(0, 1, 2), (0, 2, 3)])), 0, .6)
+        X, Y = np.meshgrid(np.linspace(a, c, 5), np.linspace(b, e, 9), indexing="ij")
+        sheet(m, CONCRETE, np.stack([X, Y, 0 * X], -1), out=(0, 0, 1), grime=.35 + .3 * np.clip(wave(X, Y, 98, .7, 3), 0, 1))
     return m
 
 

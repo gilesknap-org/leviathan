@@ -12,6 +12,7 @@ const DARK := {
 }
 ## Round feet, and how much of the piece's width they take
 const ROUND := {"rubble": 0.72, "rock_c": 0.8, "barrel": 0.95, "chair": 0.8, "chair_fallen": 0.7, "body_bag": 0.9, "cable_reel": 0.95, "tarp_covered": 0.95}
+const Outline := preload("res://world/build/outline.gd")
 const REACH := 0.42
 const HEIGHT := 0.34
 
@@ -37,6 +38,9 @@ func _init() -> void:
 				if b[0][1] < 0.3:
 					lo = lo.min(Vector2(b[0][0], b[0][2]))
 					hi = hi.max(Vector2(b[1][0], b[1][2]))
+			if not lo.is_finite():  # Nothing solid near the floor: the piece's own outline
+				lo = Vector2(table[piece].lo[0], table[piece].lo[2])
+				hi = Vector2(table[piece].hi[0], table[piece].hi[2])
 		var half := (hi - lo) * 0.5 - Vector2.ONE * 0.02
 		var is_round := ROUND.has(piece)
 		half *= ROUND.get(piece, 1.0)
@@ -64,4 +68,11 @@ func _init() -> void:
 		ResourceSaver.save(mesh, path, ResourceSaver.FLAG_COMPRESS)
 		done += 1
 	print("contact: %d pieces" % done)
-	quit()
+	# The last of the kit's builders: what cannot be drawn stops here
+	var bad := 0
+	for file in DirAccess.get_files_at("res://world/kit"):
+		var mesh := load("res://world/kit/" + file) as Mesh if file.ends_with(".res") else null
+		if mesh and Outline.fault(mesh):
+			printerr("FAULT %s %s" % [file, Outline.fault(mesh)])
+			bad += 1
+	quit(1 if bad else 0)

@@ -47,6 +47,12 @@ def in_front(L, x, y, z):
     return any(abs(p[0] - x) < 2.3 and abs(p[2] - z) < 2.3 and y - .3 < p[1] < y + 4 for _, p in hung)
 
 
+def signed(L, x, y, z):
+    """Whether a sign hangs close under the ceiling tile at (x, y, z), where pipes would run across its words."""
+    hung = [next(iter(c["mesh"].parts.values()))[0][0].mean(0) for c in L.custom if c["name"] in ("Sign", "Name")] + [p["pos"] for p in L.pieces if p["name"].startswith("sign")]
+    return any(abs(p[0] - x) < 2.6 and abs(p[2] - z) < 2.6 and y - 1.3 < p[1] < y for p in hung)
+
+
 class Level:
     def __init__(self, id, title="", seed=1, voxel=0.25, cell=20.0):
         self.id, self.title, self.seed, self.voxel, self.cell = id, title, seed, voxel, cell
@@ -319,6 +325,8 @@ class Level:
                         self.colliders.append(((cx - 2, y - 0.3, cz - 2), (cx + 2, y, cz + 2)))
                     if r["ceil"] and not any(o["kind"] == "skylight" and abs(o["x"] - cx) < 1 and abs(o["z"] - cz) < 1 and y < o["y"] <= y + h + 1 for o in self.openings):
                         tile, turn = self._pick(r["ceil"]), 90 * int(self.rng.integers(4))
+                        if tile == "ceil_pipe" and signed(self, cx, y + h, cz):
+                            tile = "ceil_panel"
                         self.piece(varied(tile, i * 3 + k * 2 + round(x0)), cx, y + h, cz, turn, collide=False)
                         if tile == "ceil_light" and self.rng.random() < r["lit"]:
                             self.light("strip", cx, y + h, cz, turn, group=r["circuit"], **r["lamp"])

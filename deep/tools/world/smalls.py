@@ -62,14 +62,13 @@ def helmet():
     X, Z = .121 * s * np.cos(A), .150 * s * np.sin(A); Y = .030 + .122 * c ** .85
     ridge = sum(h * np.exp(-((X - x) / .010) ** 2) for x, h in ((0, .009), (-.034, .005), (.034, .005))) * np.clip((Y - .06) / .05, 0, 1); Y = Y + ridge
     brim = (T > .95) * 1.0; peak = np.clip(-np.sin(A), 0, 1) ** 2
-    out = 1 + brim * np.where(T > .99, .16 + .10 * peak, .03); X, Z = X * out, Z * (1 + (out - 1) * .85); Y = Y - np.where(T > .99, .016 + .006 * peak, 0)
+    out = 1 + brim * np.where(T > .99, .16 + .10 * peak, .03); X, Z = X * out, Z * (1 + (out - 1) * .85); Y = Y - np.where(T > .99, .0155, 0) - .0145     # the brim lies flat
     sheet(m, "paint_yellow", np.stack([X, Y, Z], -1), wear=np.clip(.8 * (T > .99) + .7 * np.clip(ridge / .008, 0, 1), 0, 1), grime=.15 + .3 * np.clip(wave(X * 4, Z * 4, 905, 1, 3), 0, 1), out=(0, 1, 0))
     sheet(m, "steel_dark", np.stack([X * .985, Y - .003, Z * .985], -1)[:, 4:], grime=.8, out=(0, -1, 0))
     edge = np.stack([np.stack([X[:, -1], Y[:, -1], Z[:, -1]], -1), np.stack([X[:, -1] * .985, Y[:, -1] - .003, Z[:, -1] * .985], -1)], 1); sheet(m, "paint_yellow", edge, wear=.8, out=(0, -1, 0))
     m.span("steel_dark", (-.020, .062, -.166), (.020, .112, -.146), bevel=.004, wear=.6); r = euler(x=-84)
     turned(m, "steel_dark", [(.026, 0), (.029, .004), (.029, .020), (.035, .027), (.035, .034), (.030, .034), (.026, .022), (0, .016)], (0, .087, -.158), r, 22, wear=.3); turned(m, "lamp_off", [(.029, .031), (.018, .0335), (0, .034)], (0, .087, -.158), r, 20)
     m.tube("rubber", smooth_path([(.012, .070, -.160), (.05, .085, -.135), (.10, .062, -.06), (.118, .045, .04), (.06, .050, .146)], .03), .0032, 6, grime=.3)
-    # Resting on its brim: the lowest point is the peak
     return m
 
 

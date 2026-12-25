@@ -136,7 +136,7 @@ def wall_tile():
 def wall_tile_door():
     m = joinery.wall_door(tiled=True)
     cladding(m, lambda i: i < 7 or i > 24, 620, [((3, 15), 3), ((28, 4), 4)])
-    return F.front(m)
+    return joinery.backed(F.front(m))
 
 
 def floor_white():
