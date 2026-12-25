@@ -33,12 +33,21 @@ var _steps: Array[Vector3] = []
 
 ## Turns corners tighter than level 1's walker: the lighthouse stair is narrow.
 class Climber extends Walker:
+	## Seconds for which it turns its back on every fight.
+	var leaving := 0.0
+
+	func _choose(delta: float) -> void:
+		super(delta)
+		leaving -= delta
+		if leaving > 0.0:
+			_target = null
+
 	func _way() -> Vector3:
 		_path_wait -= get_physics_process_delta_time()
 		if _path_wait <= 0.0:
 			_path_wait = 0.4
 			_path = path(player, goal)
-		while _path.size() > 1 and (_path[0] - player.global_position).slide(Vector3.UP).length() < 0.45:
+		while _path.size() > 1 and (_path[0] - player.global_position).slide(Vector3.UP).length() < (0.45 if _since > 4.0 else 0.15):
 			_path.remove_at(0)
 		# Puzzle rooms have no paths in them, so that no enemy walks in: the last few steps are straight
 		var left := goal - player.global_position
@@ -90,14 +99,51 @@ class RoomHands extends "res://puzzles/test/hands.gd":
 
 ## The height of a step is a guess in the table: stand on what is there. Indoors and on decks the table is right.
 func _walk(goal: Vector3, title: String, within := REACH) -> void:
+	_mark = goal
+	_near = INF
+	_idle = 0.0
+	await _walk_on(goal, title, within)
+	_mark = Vector3.INF
+
+## A fight that goes nowhere: nobody hurt and no nearer the mark for a while. Then it walks away, as anybody would.
+var _mark := Vector3.INF
+var _near := INF
+var _idle := 0.0
+var _hurt := 0.0
+
+func _mind_the_time() -> void:
+	if _mark == Vector3.INF or Story.in_cutscene:
+		return
+	var hurt := 0.0
+	for e: Enemy in get_tree().get_nodes_in_group(&"enemy"):
+		hurt += maxf(e.health, 0.0)
+	var gap := _left(_mark)
+	_idle += 1.0 / 60.0
+	if gap < _near - 0.5 or hurt < _hurt - 1.0:
+		_near = minf(gap, _near)
+		_idle = 0.0
+	_hurt = hurt
+	if _idle > 20.0 and Game.in_combat() and _bot.leaving < -5.0:
+		_say("   leaves the fight at %s" % _here())
+		_bot.leaving = 25.0
+		_near = INF
+
+func _busy() -> bool:
+	return Story.in_cutscene if _bot is Climber and _bot.leaving > 0.0 else super()
+
+func _nearest_foe(otherwise: Vector3) -> Vector3:
+	return otherwise if _bot.leaving > 0.0 else super(otherwise)
+
+func _walk_on(goal: Vector3, title: String, within: float) -> void:
 	if goal.y < 28.5 or goal.y > 45.0:
 		var hit := _player.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(goal + Vector3.UP * 6.0, goal + Vector3.DOWN * 9.0, 1))
 		if hit:
 			goal.y = hit.position.y
-	await super(goal, title, within)
+	await super._walk(goal, title, within)
 
 func _tick() -> void:
 	await super()
+	_mind_the_time()
 	var climbing := _player.motor.mode == PlayerMotor.Mode.MANTLE
 	if climbing and not _climbing:
 		climbs += 1
@@ -163,6 +209,10 @@ func play(args: PackedStringArray) -> void:
 	_bot = Climber.new()
 	_bot.setup(_player, StringName(opt.skill), int(opt.seed))
 	add_child(_bot)
+	if opt.has("at"):
+		var p: PackedFloat64Array = (opt.at as String).split_floats(",")
+		await _replay(Vector3(p[0], p[1], p[2]))
+		return
 	if opt.has("tour"):
 		await _tour(opt.get("only", ""))
 		return
@@ -192,6 +242,29 @@ func play(args: PackedStringArray) -> void:
 			break
 		await _tick()
 	print("WALK %s in %.0f s, hurt %d, stuck %d, climbs %d, secrets %d" % ["COMPLETE" if _level.finished and not stuck else ("finished with help" if _level.finished else "NOT FINISHED"), clock, hurt, stuck, climbs, _secrets()])
+
+## at=x,y,z: put down where a walk stuck, hold forward in twelve directions, without and with jumps, and say how far each gets.
+func _replay(at: Vector3) -> void:
+	for zone: Node in _level.find_children("*", "EncounterZone", true, false):
+		zone.queue_free()
+	while clock < 3.0 or Story.in_cutscene or not _player.controlled:
+		await _tick()
+	_hands(false)
+	for d in 12:
+		for jump: bool in [false, true]:
+			_player.global_position = at
+			_player.velocity = Vector3.ZERO
+			_player.reset_physics_interpolation()
+			for i in 20:
+				await get_tree().physics_frame
+			var from := _player.global_position
+			_player.view.set_facing(d * TAU / 12.0, 0.0)
+			_bot._key("forward", true)
+			for i in 150:
+				_bot._key("jump", jump and i % 45 < 20)
+				await get_tree().physics_frame
+			_bot.release_all()
+			print("WALK replay %d degrees%s from %s: %.1f m on, now %s" % [d * 30, " jumping" if jump else "", from.snapped(Vector3.ONE * 0.1), (_player.global_position - from).length(), _here()])
 
 func _secrets() -> int:
 	return _level.find_children("*", "Secret", true, false).filter(func(s: Node) -> bool: return s.get("found") == true).size()

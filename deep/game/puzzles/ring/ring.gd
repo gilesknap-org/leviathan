@@ -173,15 +173,24 @@ func _banks(m: Mold, rng: RandomNumberGenerator) -> void:
 		if p.z > -1.4 and absf(p.x) < 1.7:
 			continue
 		var big := rng.randf_range(0.7, 1.15)
-		m.lathe("turf" if i % 3 else "turf2", [Vector2(0.98, -0.1), Vector2(0.8, 0.22), Vector2(0.48, 0.44), Vector2(0, 0.52)], Transform3D(Basis(Vector3.UP, a).scaled(Vector3(0.8, big, 1.15)), p.clamp(Vector3(-7.6, 0, -15.6), Vector3(7.6, 0, -0.5))), 12, 80.0)
+		var heap := p.clamp(Vector3(-7.6, 0, -15.6), Vector3(7.6, 0, -0.5))
+		m.lathe("turf" if i % 3 else "turf2", [Vector2(0.98, -0.1), Vector2(0.8, 0.22), Vector2(0.48, 0.44), Vector2(0, 0.52)], Transform3D(Basis(Vector3.UP, a).scaled(Vector3(0.8, big, 1.15)), heap), 12, 80.0)
 		for k in 6:
-			var q := p + Vector3(rng.randf_range(-0.6, 0.6), 0.4 * big, rng.randf_range(-0.6, 0.6))
+			var q := heap + Vector3(rng.randf_range(-0.6, 0.6), 0, rng.randf_range(-0.6, 0.6))
+			q.y = _bank_top(((q - heap) / Vector3(0.8, 1, 1.15)).length()) * big - 0.03
 			for b in 3:
 				m.tube("turf2" if k % 2 else "heather", [q, q + Vector3(rng.randf_range(-0.1, 0.1), rng.randf_range(0.1, 0.26), rng.randf_range(-0.1, 0.1))], [0.008, 0.001], 3, false)
 	for s: float in [-1.0, 1.0]:
 		m.solid_box(Vector3(0.3, 2.0, 16.6), Vector3(s * 8.15, 1.0, -8.0), &"stone")
 		m.solid_box(Vector3(7.2, 2.0, 0.3), Vector3(s * 4.6, 1.0, 0.15), &"stone")
 	m.solid_box(Vector3(16.6, 2.0, 0.3), Vector3(0, 1.0, -16.15), &"stone")
+
+## How high a bank is so far from its middle. The same outline as the lathe above.
+func _bank_top(far: float) -> float:
+	for row: Array in [[0.48, 0.52, 0.0, 0.44], [0.8, 0.44, 0.48, 0.22], [0.92, 0.22, 0.8, 0.0]]:
+		if far < row[0]:
+			return remap(far, row[2], row[0], row[1], row[3])
+	return 0.0
 
 ## A standing stone: a rough slab, leaning and weathered, `high` metres from the turf.
 func _stone(m: Mold, at_: Transform3D, high: float, seed_: int, wide := 0.72, thick := 0.36) -> void:
@@ -276,6 +285,14 @@ func _gnomon() -> void:
 				line.append(Vector3(x + q.x * 0.24, y + q.y * 0.24, z))
 			line.append(line[0])
 			m.tube("~old_stone", line, 0.013, 5, false)
+			# Those that do not reach the edge of the window are left standing on a little stem
+			for s: float in [-1.0, 1.0]:
+				var tip: Vector3 = line[0]
+				for q: Vector3 in line:
+					if q.y * s > tip.y * s:
+						tip = q
+				if absf(tip.y - y) < 0.13:
+					m.tube("~old_stone", [tip, Vector3(tip.x, y + s * 0.14, tip.z)], 0.013, 5, false)
 			for k in i + 1:
 				m.ball("window_dark", 0.022, Transform3D(Basis.IDENTITY.scaled(Vector3(1, 1, 0.3)), Vector3(x + (k - i * 0.5) * 0.09, y - 0.24, z)), 8)
 	m.lathe("~old_stone", [Vector2(0.86, -0.02), Vector2(0.84, 0.16), Vector2(0.78, 0.22), Vector2(0.0, 0.24)], Vector3.ZERO, 22)
@@ -335,8 +352,8 @@ func _flat(node: Node3D) -> void:
 func _things() -> void:
 	# Somebody came up here often, and left a stool, a flask and her lamp.
 	Shell.prop(self, "crate_wood_small", Vector3(2.2, 0, -3.2), 25.0, true)
-	Shell.prop(self, "mug", Vector3(2.3, 0.56, -3.3), 25.0)
-	Shell.prop(self, "sketchbook", Vector3(2.05, 0.56, -3.1), -30.0)
+	Shell.prop(self, "mug", Vector3(2.3, 0.455, -3.3), 25.0)
+	Shell.prop(self, "sketchbook", Vector3(2.05, 0.455, -3.1), -30.0)
 	Shell.prop(self, "pebbles", Vector3(-3.0, 0, -13.2), -30.0)
 	var lamp := PuzzleLamp.new()
 	lamp.name = "YellowLamp"
