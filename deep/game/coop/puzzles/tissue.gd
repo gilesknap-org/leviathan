@@ -25,6 +25,7 @@ func _ready() -> void:
 	else:
 		for i in 2:
 			_parts.append(_slab(Vector3(width, 0.25, span * 0.5), Vector3(0, -0.125, -span * 0.25)))
+			Build.part(self, Build.tube(0.16, 0.16, width), _skin, Vector3(0, -0.1, -span * i), Vector3(0, 0, 90)).name = "Hinge%d" % i
 	_pose()
 
 func _slab(size: Vector3, off := Vector3.ZERO) -> AnimatableBody3D:
@@ -58,6 +59,8 @@ func _physics_process(delta: float) -> void:
 		_pose()
 
 func _pose() -> void:
+	if kind == "bridge":
+		_stretch.call_deferred()
 	if Coop.guest:
 		return
 	var k := smoothstep(0.0, 1.0, firm)
@@ -73,3 +76,8 @@ func _pose() -> void:
 		var a := deg_to_rad(82.0) * (1.0 - k)
 		_parts[0].transform = Transform3D(Basis(Vector3.RIGHT, a), Vector3.ZERO)
 		_parts[1].transform = Transform3D(Basis(Vector3.UP, PI) * Basis(Vector3.RIGHT, a), Vector3(0, 0, -span))
+
+## Slack, it is longer: what is seen of each piece reaches the next. What carries people stays as it is.
+func _stretch() -> void:
+	for part in _parts:
+		(part.get_child(1) as Node3D).scale.z = 1.0 / maxf(part.basis.orthonormalized().y.y, 0.3)

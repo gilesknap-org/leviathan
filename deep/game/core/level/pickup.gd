@@ -22,6 +22,8 @@ signal taken
 @export var flag_on_take := &""
 @export var direct_on_take := &""
 @export var objective_on_take := ""
+## A weapon that lies where it was put, instead of turning a little to catch the light.
+@export var still := false
 ## Not placed by a level: skipped by saves.
 var dropped := false
 ## What was left behind by someone with their pockets full; -1 when nothing has been taken.
@@ -99,7 +101,7 @@ func _say_full() -> void:
 	_said_full[kind] = now
 
 func _process(delta: float) -> void:
-	if kind == "weapon" and _model:
+	if kind == "weapon" and _model and not still:
 		_spin += delta
 		_model.rotation.y = sin(_spin * 0.7) * 0.3
 

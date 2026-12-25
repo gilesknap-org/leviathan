@@ -20,6 +20,9 @@ const STATION := {
 	"paint_blue": ["2a4a63", "paint", {chips = 0.5, grime = 1.2}],
 	"paint_yellow": ["c98f1e", "paint", {chips = 0.45}],
 	"paint_grey": ["7f8683", "paint", {}],
+	"line_blue": ["2f74c0", "paint", {chips = 0.3, grime = 0.6}],
+	"line_yellow": ["e0a312", "paint", {chips = 0.3, grime = 0.6}],
+	"line_green": ["2f9a52", "paint", {chips = 0.3, grime = 0.6}],
 	"paint_stripe": ["c4902a", "paint", {chips = 0.5}],
 	"steel": ["8d9290", "metal", {metallic = 0.9, roughness = 0.42, chips = 0.0, relief = 0.35}],
 	"steel_dark": ["596064", "metal", {metallic = 0.45, roughness = 0.5, chips = 0.12, relief = 0.4}],
@@ -197,5 +200,13 @@ static func make(id: String) -> Material:
 		s.albedo_texture = _tex("signs/%s.webp" % id)
 		s.roughness = 0.5
 		s.roughness_texture = _tex("noise/noise.webp")
+		# The names over doors are read by people without a lamp
+		if id.begins_with("name_"):
+			s.roughness = 0.95
+			s.roughness_texture = null
+			s.metallic_specular = 0.2
+			s.emission_enabled = true
+			s.emission_texture = s.albedo_texture
+			s.emission_energy_multiplier = 0.4
 		return s
 	return null
