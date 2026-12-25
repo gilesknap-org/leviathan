@@ -255,8 +255,8 @@ def carve(L):
     "Holes in her: the bore under the crater, and the windpipe she sneezed you out of."
     cx, cz = land.CRATER; L.shaft(cx, cz, land.BORE, 27.0, 46.5, top_radius=land.BORE + 0.5, flesh=0.8, wet=0.8)
     L.tunnel([(91, 0.2, 57.5, 2.0), (84, 0.5, 58, 1.9), (78, 1.0, 59.5, 1.7), (73, 2.4, 57, 2.0)], radius=1.9, floor=1.1, stretch=1.0, wet=0.7, flesh=0.7)
-    # The south beach ends in a cave the sea made
-    L.tunnel([(82, -0.7, 93, 1.8), (75, -0.5, 97, 2.2), (68, -0.2, 99, 2.6)], radius=2.0, floor=1.2, stretch=1.0, wet=0.8)
+    # The south beach ends in a cave the sea made, its mouth to the sunrise
+    L.tunnel([(69, 0.2, 93.4, 1.9), (65, 0.6, 92.6, 2.1), (60.5, 0.8, 90, 2.7)], radius=2.0, floor=1.2, stretch=1.0, wet=0.8)
 
 
 def build(L):

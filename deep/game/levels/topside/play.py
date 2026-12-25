@@ -62,14 +62,14 @@ def finds(L):
     P("amber", 84.5, 73, 15); P("amber", 28, 103, 10); P("amber", -58, -90.5, 15); P("amber", -55, 71.5, 40, name="RigAmber")
     # Secrets
     S = lambda n, x, z, title, s=(3, 3, 3): L.secret(n, (x - s[0] / 2, g(x, z) - 0.6, z - s[2] / 2), (x + s[0] / 2, g(x, z) + s[1], z + s[2] / 2), title)
-    L.secret("SeaCave", (66, -2, 96), (71, 2.5, 102), "The Sea's Own Room", reach=False); L.pickup("amber", 68, -0.1, 99.4, 40, name="CaveAmber", reach=False); L.pickup("flare", 69.4, -0.1, 100.2, 2, name="CaveFlares", reach=False)
+    L.secret("SeaCave", (58, 0, 87), (64, 4, 93.5), "The Sea's Own Room"); L.pickup("amber", 60, 0.95, 89.6, 40, name="CaveAmber"); L.pickup("flare", 61.8, 0.9, 91.4, 2, name="CaveFlares")
     S("QuietBench", -72, -8, "Nothing At All"); S("BathView", -14.5, 109.5, "Bath With a View"); S("HutFloor", -49.5, -92.5, "Somebody's Good Place", (4, 3, 4)); L.pickup("amber", -50.4, g(-49.5, -92.5) + 0.05, -93.4, 25, name="HutAmber")
-    S("Windpipe", 74, 57.6, "How You Got Here", (4, 3, 4)); L.pickup("amber", 73.4, 2.4, 56.6, 20, name="PipeAmber", reach=False); L.secret("Lip", (6, 53.5, 17.5), (11, 59, 23), "The Best Seat")
+    L.secret("Windpipe", (71, 1.6, 54.5), (76.5, 5.5, 60.5), "How You Got Here"); L.pickup("amber", 73.4, 2.4, 56.6, 20, name="PipeAmber"); L.secret("Lip", (6, 53.5, 17.5), (11, 59, 23), "The Best Seat")
 
 
 def words(L):
     g = L.land.at; T = lambda n, x, z, title, text, up=0.0, **k: L.log(n, x, g(x, z) + up, z, title, text, **k)
-    T("Bottle", 101.4, 47.6, "Paper in a bottle", "HELLO. IF YOU FIND THIS I AM ON AN ISLAND. IT IS A GOOD ISLAND. YOU DO NOT NEED TO COME AND GET ME I AM ONLY SEEING HOW FAR THE BOTTLE GOES.\n\nLOVE, KIT (9)\n\nP.S. IT WENT FOUR FEET.", 0.05)
+    T("Bottle", 98.6, 48.4, "Paper in a bottle", "HELLO. IF YOU FIND THIS I AM ON AN ISLAND. IT IS A GOOD ISLAND. YOU DO NOT NEED TO COME AND GET ME I AM ONLY SEEING HOW FAR THE BOTTLE GOES.\n\nLOVE, KIT (9)\n\nP.S. IT WENT FOUR FEET.", 0.05)
     T("Posts", 69.0, -25.2, "Surveyor's field book", "12 March. Post 7 has moved two metres east.\n\n13 March. Checked the post. The post has not moved. Checked the hill.\n\n14 March. I have told Mr Lamb the post moved.", 0.05)
     T("Match", 27.3, 107.2, "Day Shift 3, Night Shift 3", "Match abandoned at 70 minutes. The Night Shift say their goal was over there when they started.\n\nThe referee has measured it and the Night Shift are correct.\n\nThere will be no more football until somebody can explain the pitch.", 0.05)
     T("Lamp", 57.2, -93.4, "Keeper's log, the lighthouse", "Head office say we can put the light out. No rocks left, they say.\n\nThere never were any rocks.\n\nWhat the ships hit, in the old days, was always somewhere else by morning.", 0.05)
