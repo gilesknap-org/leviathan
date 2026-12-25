@@ -191,6 +191,12 @@ func _grant(step: Array, player: Player) -> void:
 		if node is Interactable:
 			(node as Interactable).use(player)
 		elif node is PuzzleRoom:
+			# Its door is sealed while anybody in the yard is fighting
+			for i in 60 * 120:
+				if not (Game.level.get_node("Play/SwitchyardDoor") as Door).sealed:
+					break
+				await get_tree().physics_frame
+				clock += 1.0 / Engine.physics_ticks_per_second
 			await _solve(node as PuzzleRoom, player)
 
 func _solve(room: PuzzleRoom, player: Player) -> void:
@@ -306,6 +312,15 @@ func _finale(player: Player, bot: Bot, level: Level) -> void:
 		elif fight.done and lift.stop == 1:
 			player.global_position = Vector3(1.2, -35.9, 0.9)
 			if player.global_position.distance_to(lift.global_position) < 2.5:
+				(lift.get_node("LiftLever") as Interactable).use(player)
+		elif lift.stop == 0 and not lift.moving and not Story.in_cutscene:
+			# Knocked off as it left: it has come back up, and wants its lever pulled again
+			wait += 1.0 / Engine.physics_ticks_per_second
+			if wait > 5.0:
+				wait = 0.0
+				print("WALK   left behind by the lift; pulls the lever again")
+				player.global_position = Vector3(1.2, 0.1, 0.9)
+				await get_tree().physics_frame
 				(lift.get_node("LiftLever") as Interactable).use(player)
 		if level.finished:
 			print("WALK %5.0fs LEVEL FINISHED" % clock)
