@@ -75,7 +75,7 @@ def east(L):
         spawns=[(41.5, 17.0, 3.5, 90, FOOT), (31.2, 17.0, 25.4, 0, FOOT), (43.0, 21.0, 14.0, 90, SKIT), (36.5, 17.0, 1.8, 180, FOOT), (41.8, 17, 24.5, 45, FOOT), (41.6, 17.0, 14.0, 90, FOOT)], residents=[("host", 39.5, 17, 9, 200)], nightmare_waves=["host*2, spitter"])
     L.node("EngineLoader", (36, 17.0, 23.2), 0, name="Loader", travel=17.0); L.node("Switch", (31.0, 18.1, 24.8), 90, name="LoaderLever", verb="Start the pipe loader", two_way=True)
     for x, z in ((40.6, 20.5), (32.2, 7.6), (40.8, 5.8)): L.node("ExplosiveBarrel", (x, 17, z), name=f"YardBarrel{int(x)}{int(z)}")
-    L.pickup("rivets", 30.2, 18.0, 38.4, 18); L.pickup("shells", 35.2, 18.0, 33.4, 6); L.pickup("injector", 31.0, 18.78, 38.9, 1); L.pickup("rivets", 39.6, 17, 11.5, 12); L.pickup("amber", 41.8, 17, 2.2, 1)
+    L.pickup("rivets", 30.2, 18.0, 38.4, 18); L.pickup("shells", 35.2, 18.0, 33.4, 6); L.pickup("injector", 31.0, 18.78, 38.4, 1); L.pickup("rivets", 39.6, 17, 11.5, 12); L.pickup("amber", 41.8, 17, 2.2, 1)
     # What one may arrive with is 36 rivets and 6 shells, and the first two fights used to eat all of it
     L.pickup("rivets", 12.6, 24.05, 46.8, 18); L.pickup("shells", 15.4, 23.9, 40.0, 6); L.pickup("rivets", 36.0, 17, 24.6, 18); L.pickup("shells", 39.4, 17, 16.6, 6)
     L.secret("LostProperty", (45.6, 17.5, 25.6), (53.6, 22, 33.5), "Lost property"); L.pickup("amber", 50.6, 18.0, 28.2, 2); L.pickup("injector", 47.8, 18.0, 28.0, 1); L.pickup("shells", 51.6, 18, 30.6, 6)
@@ -162,8 +162,8 @@ def boss(L):
     w = rig(29.35, -1.1, 8.0); L.node("Ladder", p3(w), yaw_to(w, (0, 8, 0)), name="DeckLadder", size=(0.8, 9.2, 0.9)); b = rig(28.97, -1.1, 8.0); L.node("EngineRungs", p3(b), yaw_to(w, (0, 8, 0)), name="DeckLadderBack"); L.link(p3(rig(29.9, -1.1, 8.0)), p3(rig(27.8, -1.1, 17.0)), both=True, kind="ladder", enemies=False)
     for a, b in (((at(-9, 23, 8)), at(17, 23, 8)), (at(41, 24.5, 8), at(51, 25.5, 8)), (at(71, 25.5, 8), at(81, 24.5, 8))): L.link(p3(a), p3(b), both=True, kind="jump")
     for phi, r, k, n in ((-20, 31, "rivets", 18), (35, 31.5, "shells", 6), (110, 33.5, "rivets", 18), (150, 34, "injector", 1), (-75, 34, "injector", 1), (-105, 34, "shells", 6), (180, 34, "rivets", 18)): L.pickup(k, *at(phi, r, 2.25 if abs(phi) > 60 else 0.05), n)
-    for phi, r, k, n in ((29, 24, "injector", 1), (94, 25, "rivets", 18), (0, 24, "shells", 6), (61, 28.6, "rivets", 12)): L.pickup(k, *at(phi, r, 8.02), n)
-    for l, r, k, n in ((-7, 28, "rivets", 18), (4.6, 26.0, "shells", 6), (7, 16, "injector", 1)): L.pickup(k, *p3(rig(r, l, 17.02)), n)
+    for phi, r, k, n in ((29, 24, "injector", 1), (94, 25, "rivets", 18), (0, 24, "shells", 6), (61, 28.6, "rivets", 12)): L.pickup(k, *at(phi, r, 8.0), n)
+    for l, r, k, n in ((-7, 28, "rivets", 18), (4.6, 26.0, "shells", 6), (7, 16, "injector", 1)): L.pickup(k, *p3(rig(r, l, 17.0)), n)
     for phi, r in ((45, 29), (-15, 30), (130, 29.5)): L.node("ExplosiveBarrel", p3(at(phi, r, {45: 0.05, -15: -0.07, 130: 2.33}[phi])), name=f"RingBarrel{abs(phi)}")
     b = p3(at(60, 17, 3.0)); L.node("Cutscene", (0, 0, 0), name="SceneWake", id="l5_wake", length=5.4, children=[shot(p3(at(38, 29, 1.6)), b, travel=0, hold=0.8, fov=50, cut=True), shot(p3(at(43, 25.5, 1.3)), b, travel=2.4, hold=2.2, fov=46), dict(type="CutsceneCue", name="Crack", pos=(0, 0, 0), yaw=0, at=1.5, target="@TheHeart", method="crack")])
 

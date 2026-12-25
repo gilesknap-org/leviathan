@@ -222,14 +222,17 @@ Before Christmas the walk always began with 72 rivets and 14 shells and knocked 
 
 ## Nothing hangs in the air
 
-The scan of `docs/FLOATING.md` found 618 things here at first; `mended` is set and it finds none now. Before and after: `l5_engine_float_before.png`, `l5_engine_float_after.png` (plain geometry, the same views).
+The scan of `docs/FLOATING.md` found 618 things here at first; `mended` is set and it finds none now. Before and after: `l5_engine_float_before.jpg`, `l5_engine_float_after.jpg` (plain geometry, the same views).
 
 * **Held by hand** (`hold.py`, drawn last, no collision): a hoist line with a swivel over each of the 13 hooks; arms and stays for the wall lamps; gratings, posts and arms under the floodlights, tipped as the lamps are; raking struts under the
   wall stairs and the gallery's landing; posts under the loader's and the stamps' levers; a shelf in the Mud House. In `steel.py`, `dress_east.py` and `escape.py`: braces and cables that reach the rock, struts under the left mast,
   arms for the pipes over the yard, hoses that loop back under the drill deck, planks that lie flat (they stood on edge), struts under the last board.
 * **Where the rock really is.** The rock is drawn from a simplified mesh, up to half a metre from the field `L.sample` asks. `seats.json` holds distances to the rock as built, written by `test/seats.py`; `walls.seat`, `end` and `ground` read it.
   Run `test/seats.py` (some ten minutes) after the rock or the place of a brace changes; without an entry the guess in the layout holds.
-* Exceptions (`afloat.json`): the rope ladder's free foot, the load of drill pipe with its open ends, and the two feeds, which run inside the wall for most of their way.
+* Exceptions (`afloat.json`): the rope ladder's free foot, the load of drill pipe with its open ends, a length of pipe left on the boards of the way out, the drill string, whose end lies inside her, and feeds 1 and 2, which run inside the wall for most of their way.
+  Her heart and the bore are asked as one thing each (`whole`), since their parts move against each other.
+* `build.sh level l5_engine dress` keeps the last scatter as it was. After a change to an `L.scatter` in the layout, build all (`build.py l5_engine all`, a quarter of an hour).
+* The ways are the same, but `nav.res` is not byte for byte the old one: the two new rails (below) and the pump house's tanks, which now stand on their floor, take a little from it.
 * Put right on the way: two pickups at the first pump hovered in front of the rock (now on it), two barrels on the lower ring hung over 2 m, and two spawn points on the wardens' shelf lay inside the rock.
 
 **Falls.** `walk.gd` counts a fall whenever it stands more than five metres under the furthest point of its route. Seven walks had 5 to 10 of them, never stuck; that is the level, and some are only the other way down. A fall never hurts
@@ -238,6 +241,25 @@ The open edges that are left are lit and seen from the walkway: the two gaps in 
 
 **Reach.** Inside, the player's camera sees 180 m (`engine_outdoors.gd`), outside 600 m. The furthest sight on foot inside is 144 m (`test/sight.py`). The card sorts lamps by depth in 32 steps of that length, so a shorter one leaves fewer lamps in each.
 For the same reason the head floods reach 40 m instead of 46 and the drill floods 20 instead of 24, and only one lamp of each pair carries the haze: their beams lie in one another.
+
+## How long the start takes
+
+Measured without drawing on a busy nuc2 (nuc1 is about a third quicker), milliseconds. Nearly all of it is one thing: every picture of the models under `models/` is stored without loss (`compress/mode=0`), and
+the processor unpacks each at some 0.1 s for 2048 x 2048 before the level may go on.
+
+| | before | now | now, and the models' pictures compressed for the card |
+|---|---|---|---|
+| the level's own files, entering the tree | 2200 | 2600 | 5200 (the computer was twice as busy) |
+| ending stage: the Nellie and her crew | 7600 | 0 | 0 |
+| grazers in the garden | 1300 | 0 | 0 |
+| player's hands and gear, screen (`level.gd`) | 3200 | 3300 | 500 |
+| Brood Mother, Host, Stalker | 3700 | 4000 | 970 |
+| drill string, heart | 1600 | 1800 | 300 |
+| pickups | 450 | 500 | 110 |
+| all of it | 20100 | 12400 | 7500 |
+
+* `EngineEnding.prepare()` fetches the boat and the crew on another thread (`engine_later.gd`) when the way out begins; `begin()` takes at once whatever is still missing, so the scene can be called from anywhere. The grazers come the same way in the first seconds.
+* What is left is in shared hands, see below.
 
 ## Needs from others
 
@@ -249,6 +271,10 @@ For the same reason the head floods reach 40 m instead of 46 and the drill flood
 * **Pipeline, wall pieces.** `build.py` counts a piece fixed to a wall as floating unless its name is in `HUNG`. `layout.py` adds the names at run time; it would be tidier if `L.set` took `hung=True`.
 * **Skitters.** `enemies/skitter.gd:259` turns one normal into another with `Vector3.slerp`, which complains ("axis must be normalized", hundreds of lines in one fight) when the two nearly agree. Patch: `_normal = _normal.lerp(under.normal, 0.35).normalized()`.
 * **Checkpoints.** `restore_health` is a number, and `True` becomes 1. A check in `build.py` that refuses a truth value there would have caught this in two levels.
+* **Models' pictures, the slow start of every level.** 406 pictures under `models/` have `compress/mode=0`: 1350 MB on disk, 22 MB each on the card at 2048 x 2048, unpacked by the processor at every start. With `compress/mode=2` a model is read five to six times faster,
+  they take over 500 MB less on disk and a quarter or less of the memory on the card. Patch: let `tools/kit/imports.py` also go over `models/people`, `creatures`, `setpieces`, `gear` and the rest, then `run.sh import`. Tried here with `high_quality=false`, for the times only: nobody has looked at faces and normal maps
+  yet, and `high_quality=true` (BC7, twice the size of the smallest) is the safer choice for those. Shaders that read a normal map as three channels need `compress/normal_map=0`.
+* **Pipeline, mended pipe ends.** `rests.py` `blind()` sets the six bolts of a blind flange with `x[:, 0] * cos + x[:, 1] * sin`, but the pipe's axis is the second column of `x`, so four of them stand off the flange, up to a pipe's radius along the pipe. Patch: `x[:, 2] * np.sin(t)`. The one pipe here that got such an end is an exception instead.
 * **Pipeline on nuc2.** `run.sh views` expects `xvfb-run`, which is not installed there.
 
 ## Text a player reads

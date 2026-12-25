@@ -14,7 +14,13 @@ func _ready() -> void:
 		path = "res://models/creatures/warden.glb"
 	if not ResourceLoader.exists(path):
 		return
-	_body = (load(path) as PackedScene).instantiate()
+	# They stand in the garden, minutes away from where anybody begins, and behind whoever begins again ashore
+	if Game.flag(&"l5_out"):
+		return
+	var scene := await EngineLater.fetch(path)
+	if not scene or not is_inside_tree():
+		return
+	_body = scene.instantiate()
 	if stands_in:
 		_body.scale = Vector3.ONE * 0.27
 	add_child(_body)
