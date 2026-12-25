@@ -51,6 +51,10 @@ func _ready() -> void:
 	_show()
 	for body: Node in get_node("Rock").find_children("*", "CollisionObject3D", true, false):
 		body.set_meta(&"surface", "flesh")
+	# Water meshes share a group with the volumes, whose leaving code expects only volumes there.
+	for m: Node in get_tree().get_nodes_in_group(&"water"):
+		if not m is WaterVolume and is_ancestor_of(m):
+			m.remove_from_group(&"water")
 	life.name = "Life"
 	add_child(life)
 	add_child(mending)
@@ -63,6 +67,9 @@ func _start() -> void:
 	_footing = player.global_position
 	strider = _part("Strider")
 	Game.flag_changed.connect(_on_flag)
+	strider.arrived.connect(func(far: bool) -> void:
+		if far:
+			Game.set_objective(""))
 	_bring_biscuit()
 	_hook(&"Arrive", _arrive)
 	_hook(&"Leave", _end)
@@ -123,6 +130,9 @@ func _count() -> void:
 	if closed() == 3:
 		Game.set_flag(&"garden_whole")
 	Game.set_objective(["", "Heal two more cuts", "Heal the last cut", "Go through the ring"][closed()])
+	# There is no checkpoint at each cut, and nobody should have to mend one twice.
+	if Game.checkpoint_id and not Game.in_combat():
+		Game.save()
 
 func _show() -> void:
 	for m in _materials:
