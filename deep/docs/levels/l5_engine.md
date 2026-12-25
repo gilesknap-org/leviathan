@@ -249,7 +249,7 @@ For the same reason the head floods reach 40 m instead of 46 and the drill flood
   and half they are a curtain of streaks; and the hall of the arches is laid in black and brown beds.
 - `scans.py`: one scanned wall, behind the yard. The sea cliff was tried and left out: nobody sees it from the water, and from the edge one looks behind the patch.
 - `engine_stones.gd` gives the shared boulders, red desert stone, the colour of the ground they lie on: a dull yellow-brown on the shore, the Engine's red-brown inside. All four scans of the kit are listed in `layout.py` and `materials.gd` (b, c, d, e); one that is missed stays pink.
-- The daylight down the blowhole (the `shaft` over the arches) is set at level start in `_thin_daylight()`: a softer edge than the fixture has, and half as much of it in the air.
+- The daylight down the blowhole (the `shaft` over the arches) is set at level start in `_thin_daylight()`: a softer edge than the fixture has, and a good third as much of it in the air.
 - `sunset_sky.gdshader`: the stars are one to a cell of the sky, most cells empty. They came out of the tiled noise picture before, in the same clump over and over. Topside's sky has no stars.
 - `crumbs.py`: carving leaves crumbs, 646 here. Counted again: 49 of them were lumps that hang on nothing, 30 of those over the sea and 19 inside; the other 597 were bubbles shut in the rock, which nobody ever sees. Run it after each `build.sh level l5_engine
   rock`, then build with `dress`.
