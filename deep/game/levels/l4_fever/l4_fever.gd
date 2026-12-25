@@ -64,6 +64,7 @@ func _ready() -> void:
 		healed[i] = 1.0 if Game.flag(PLACES[i].flag) else 0.0
 	_show_healing()
 	super()
+	_lay_out()
 
 func _part(id: String) -> Node:
 	return find_child(id, true, false)
@@ -228,6 +229,12 @@ func _on_flag(id: StringName, value: Variant) -> void:
 		if PLACES[i].flag == id:
 			_heal(i)
 
+## What the siege is fought with lies about the hall only once the last of the three is healed, or it is gone by the first fight.
+func _lay_out() -> void:
+	for t: Pickup in find_children("Siege*", "Pickup", true, false):
+		t.visible = burnt() == 3
+		t.process_mode = Node.PROCESS_MODE_INHERIT if t.visible else Node.PROCESS_MODE_DISABLED
+
 func burnt() -> int:
 	return int(Game.flag(&"l4_garden") == true) + int(Game.flag(&"l4_nursery") == true) + int(Game.flag(&"l4_canal") == true)
 
@@ -269,6 +276,7 @@ func _heal(i: int) -> void:
 	if i < 3:
 		_light_lamps()
 		get_tree().create_timer(3.0, false).timeout.connect(func() -> void:
+			_lay_out()
 			Game.set_objective(["", "Heal two more areas. Two lamps are still amber", "Heal the last area. One lamp is still amber", "Return to the Breathing Hall"][burnt()]))
 
 ## Burning a node goes through the small ones round it.

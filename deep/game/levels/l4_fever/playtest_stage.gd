@@ -9,7 +9,7 @@ var options := {}
 
 func run(names: PackedStringArray) -> void:
 	Settings.volatile = true
-	SaveFile.path = "user://l4_playtest.json"
+	SaveFile.path = "user://l4_playtest_%d.json" % OS.get_process_id()
 	for word in names:
 		if word.contains("="):
 			options[word.get_slice("=", 0)] = word.get_slice("=", 1)
@@ -21,6 +21,8 @@ func run(names: PackedStringArray) -> void:
 		Game.checkpoint_id = ""
 		Game.level_states = {}
 		Game.loadout = Loadout.from_dict({weapons = ["spanner", "rivet_gun", "breacher", "arc_lance", "grapple"], loaded = {rivet_gun = 12, breacher = 2, arc_lance = 100}, reserve = {rivets = 60, shells = 16}, injectors = 3, flares = 4})
+		if options.has("lean"):                  # about what somebody has left who comes down from Topside
+			Game.loadout = Loadout.from_dict({weapons = ["spanner", "rivet_gun", "breacher", "arc_lance", "grapple"], loaded = {rivet_gun = 12, breacher = 2, arc_lance = 100}, reserve = {rivets = 24, shells = 4}, injectors = 1, flares = 2})
 		level = load(SCENE).instantiate()
 		add_child(level)
 		for i in 6:
@@ -187,16 +189,23 @@ class Walker extends Bot:
 	## On the vein ride: what to stay on, or where to wade to.
 	var raft: Node3D
 	var wade := Vector3.INF
+	## Something worth picking up: it comes before the goal and before keeping away from things.
+	var fetch := Vector3.INF
 	var _hop := 0.0
 
 	func _move(delta: float) -> void:
 		if not is_instance_valid(raft) and wade == Vector3.INF:
 			# Something it knows of but cannot see is no reason to walk into a wall towards it: keep to the way
 			var was := _target
-			if is_instance_valid(_target) and not _known.get(_target, {}).get("clear", false):
+			var to := goal
+			if fetch != Vector3.INF:
+				_target = null
+				goal = fetch
+			elif is_instance_valid(_target) and not _known.get(_target, {}).get("clear", false):
 				_target = null
 			super(delta)
 			_target = was
+			goal = to
 			return
 		var off := ((raft.global_position if is_instance_valid(raft) else wade) - player.global_position) * Vector3(1, 0, 1)
 		var local := Basis(Vector3.UP, player.view.yaw).inverse() * (off.normalized() if off.length() > 0.5 else Vector3.ZERO)
@@ -246,6 +255,8 @@ func walk() -> void:
 	bot = Walker.new()
 	bot.setup(p, StringName(options.get("skill", "competent")), int(options.get("seed", 1)))
 	add_child(bot)
+	if options.has("lean"):
+		_watch_supplies()
 	var first := int(options.get("from", 0))
 	# Starting part-way: what is behind is won, and the two wardens have come along
 	for id: String in {Welcome = 4, GardenFight = 10, GardenRage = 10, Rapids = 13, ValveRoom = 13, FineVessel = 13, BasinFight = 13, CanalRage = 13}:
@@ -276,12 +287,118 @@ func walk() -> void:
 
 ## The bot has no eye for pickups off its path; it gets what a player would have found by now.
 func _supply() -> void:
+	if options.has("lean"):
+		return
 	Game.loadout.reserve["rivets"] = maxi(Game.loadout.reserve.get("rivets", 0), 36)
 	Game.loadout.reserve["shells"] = maxi(Game.loadout.reserve.get("shells", 0), 8)
 
 func _tick() -> void:
 	await get_tree().physics_frame
 	clock += 1.0 / Engine.physics_ticks_per_second
+	if options.has("lean") and p.alive:
+		_scavenge()
+
+# lean=1: no help with ammunition. It starts with a modest load and picks up what lies near its way.
+const NEAR := 12.0        # metres to walk for it
+const FAR := 30.0         # the same with next to no rivets and nobody about
+const SHELL := 5          # rivets' worth
+var _things: Array = []
+var _spurned := {}
+var _want: Pickup
+var _want_for := 0.0
+var _had := 0
+var _gained := 0
+var _dry := false
+var _begun := {}
+
+func _rivets() -> int:
+	return p.arsenal.loaded(&"rivet_gun") + int(Game.loadout.reserve.get("rivets", 0))
+
+func _shells() -> int:
+	return p.arsenal.loaded(&"breacher") + int(Game.loadout.reserve.get("shells", 0))
+
+func _worth() -> int:
+	return _rivets() + _shells() * SHELL
+
+## Few enough that a player looks round for more in the middle of a fight. Shells do not make up for rivets at a distance.
+func _short() -> bool:
+	return _worth() <= 45 or _rivets() < 12
+
+func _lying() -> int:
+	var sum := 0
+	for t: Variant in _things:
+		if is_instance_valid(t) and not t.is_queued_for_deletion() and t.visible and t.kind in ["rivets", "shells"] and t.global_position.distance_to(p.global_position) < 30.0:
+			sum += t.amount * (SHELL if t.kind == "shells" else 1)
+	return sum
+
+func _load() -> String:
+	return "rivets %d, shells %d, injectors %d" % [_rivets(), _shells(), Game.loadout.injectors]
+
+func _watch_supplies() -> void:
+	_things.assign(level.find_children("*", "Pickup", true, false))
+	get_tree().node_added.connect(func(n: Node) -> void:
+		if n is Pickup:
+			_things.append(n))
+	_had = _worth()
+	print("AMMO      0 s start: ", _load())
+	Game.checkpoint_reached.connect(func() -> void: print("AMMO   %5.0f s save %s: %s" % [clock, Game.checkpoint_id.get_file(), _load()]))
+	for zone: EncounterZone in level.find_children("*", "EncounterZone", true, false):
+		zone.started.connect(func() -> void:
+			_begun[zone.name] = [_worth(), _gained]
+			print("AMMO   %5.0f s before %s: %s" % [clock, zone.name, _load()]))
+		zone.completed.connect(func() -> void:
+			var was: Array = _begun.get(zone.name, [_worth(), _gained])
+			var had: int = was[0] + _gained - was[1]
+			print("AMMO   %5.0f s after %s: %s; %d%% of %d left, %d more lying about" % [clock, zone.name, _load(), 100 * _worth() / maxi(had, 1), had, _lying()]))
+
+func _scavenge() -> void:
+	var now := _worth()
+	_gained += maxi(now - _had, 0)
+	_had = now
+	if (now == 0) != _dry:
+		_dry = now == 0
+		print("DRY    %5.0f s at %s, %s" % [clock, p.global_position.snapped(Vector3.ONE * 0.1), "nothing left" if _dry else "found some: " + _load()])
+	if is_instance_valid(_want) and not _want.is_queued_for_deletion() and bot.active and not is_instance_valid(bot.raft) and bot.wade == Vector3.INF:
+		_want_for += 1.0 / Engine.physics_ticks_per_second
+		if options.has("steps") and fmod(_want_for, 1.0) < 0.017:
+			print("       %5.0f s after %s at %s, from %s, next %s" % [clock, _want.name, _want.global_position.snapped(Vector3.ONE * 0.1), p.global_position.snapped(Vector3.ONE * 0.1), bot._path[0].snapped(Vector3.ONE * 0.1) if bot._path else "none"])
+		if _want_for > (12.0 if _rivets() < 12 else 6.0):
+			print("       %5.0f s gave up on %s, %.1f m off, from %s" % [clock, _want.name, _want.global_position.distance_to(p.global_position), p.global_position.snapped(Vector3.ONE * 0.1)])
+			_spurned[_want] = clock
+			_want = null
+	else:
+		_want = null
+	if _want or not bot.active or is_instance_valid(bot.raft) or bot.wade != Vector3.INF or Engine.get_physics_frames() % 20 or Story.in_cutscene or (_hunted() and not _short()):
+		bot.fetch = _want.global_position if _want else Vector3.INF
+		return
+	var least := FAR if _rivets() < 12 and not _hunted() else NEAR
+	_things = _things.filter(func(t: Variant) -> bool: return is_instance_valid(t) and not t.is_queued_for_deletion() and (t.visible or t.name.begins_with("Siege")))
+	var look := _rivets() < 12 and not _hunted() and Engine.get_physics_frames() % 300 == 0
+	for t: Pickup in _things:
+		var to: Vector3 = t.global_position
+		if not t.visible or clock - _spurned.get(t, -99.0) < 25.0 or to.distance_to(p.global_position) > least or not _useful(t.kind):
+			continue
+		var way := NavigationServer3D.map_get_path(p.get_world_3d().navigation_map, p.global_position, to, true, 5)
+		if look:
+			print("       %5.0f s empty at %s: %s %.1f m off, way ends %s short" % [clock, p.global_position.snapped(Vector3.ONE * 0.1), t.name, to.distance_to(p.global_position), "-" if way.is_empty() else str(snappedf(way[-1].distance_to(to), 0.1))])
+		if way.is_empty() or way[-1].distance_to(to) > 1.1:
+			continue
+		var far := p.global_position.distance_to(way[0])
+		for i in way.size() - 1:
+			far += way[i].distance_to(way[i + 1])
+		if far < least:
+			least = far
+			_want = t
+	_want_for = 0.0
+	bot.fetch = _want.global_position if _want else Vector3.INF
+
+func _useful(kind: String) -> bool:
+	match kind:
+		"rivets", "shells":
+			return Game.loadout.reserve.get(kind, 0) < Loadout.MAX_RESERVE[kind] - 2
+		"injector":
+			return Game.loadout.injectors < Loadout.MAX_INJECTORS
+	return false
 
 func _grant(r: Array) -> void:
 	if r[2].begins_with("node "):
@@ -470,9 +587,21 @@ func _sees(eye: Vector3, at: Vector3, f: FeverFeeder) -> bool:
 	return not ray or ray.collider == f
 
 func _burn(node: FeverNode, stand: Vector3) -> void:
+	if options.has("empty"):                     # empty=1: no rivets left for the feeders
+		await _go("the room won", stand, 60.0)
+		Game.loadout.reserve["rivets"] = 0
+		Game.loadout.loaded[&"rivet_gun"] = 0
 	for f: FeverFeeder in node._mine():
 		var at := f.global_position + f.global_basis.y * f.radius
 		# Where on the floor round here can it be seen from? Go there, and if the eye finds something in the way, to the next.
+		# Nobody starts on a feeder with an empty gun while rivets lie about
+		for k in 1200:
+			if not options.has("lean") or _rivets() >= 12 or not p.alive:
+				break
+			bot.active = true
+			await _tick()
+			if k > 60 and _want == null:
+				break
 		var tried: Array[Vector3] = []
 		for go in 4:
 			var from := Vector3.INF
@@ -494,11 +623,22 @@ func _burn(node: FeverNode, stand: Vector3) -> void:
 			continue
 		var shots := 0
 		var meets := {}
+		var spot := p.global_position
 		while is_instance_valid(f) and f.health > 0.0 and shots < 25 and p.alive:
 			if Game.in_combat():
 				bot.active = true
 				await _tick()
 				continue
+			if options.has("lean") and _worth() == 0:       # nobody goes on clicking: look round, come back
+				var wait := 0
+				while p.alive and _worth() == 0 and wait < 2400:
+					bot.active = true
+					bot.goal = spot
+					wait += 1
+					await _tick()
+				for k in 120:
+					await _tick()
+				await _go(f.name, spot, 30.0)
 			_hands_off()
 			var d := at - p.view.aim_origin()
 			p.view.set_facing(atan2(-d.x, -d.z), atan2(d.y, Vector2(d.x, d.z).length()))
@@ -509,6 +649,10 @@ func _burn(node: FeverNode, stand: Vector3) -> void:
 			var ray := p.get_world_3d().direct_space_state.intersect_ray(line)
 			var met := "nothing" if not ray else str(ray.collider.owner_body.name) if ray.collider is Hitbox else str(ray.collider.name)
 			meets[met] = meets.get(met, 0) + 1
+			if options.has("lean") and _rivets() == 0 and _shells() > 0 and p.arsenal.current != &"breacher":
+				p.arsenal.select(&"breacher")
+				for k in 60:
+					await _tick()
 			bot._mouse(MOUSE_BUTTON_LEFT, true)
 			await _tick()
 			await _tick()
@@ -685,6 +829,33 @@ func nerve() -> void:
 	bot.queue_free()
 
 ## Up the petal stair from every side of the garden's floor, nobody else about.
+## Is there a way on foot, from the start or from any save, to everything that can be picked up? Drops with no way back count.
+func pickups() -> void:
+	await step(90)
+	var map := p.get_world_3d().navigation_map
+	var starts: Array[Vector3] = [p.global_position]
+	for c: Checkpoint in level.find_children("*", "Checkpoint", true, false):
+		starts.append(c.global_position)
+	var out := 0
+	var all := level.find_children("*", "Pickup", true, false)
+	for t: Pickup in all:
+		var least := INF
+		for from in starts:
+			var query := NavigationPathQueryParameters3D.new()
+			query.map = map
+			query.start_position = from
+			query.target_position = t.global_position
+			query.path_search_max_polygons = 0
+			query.navigation_layers = 5
+			var result := NavigationPathQueryResult3D.new()
+			NavigationServer3D.query_path(query, result)
+			if result.path.size():
+				least = minf(least, result.path[-1].distance_to(t.global_position))
+		if least > 1.1:
+			out += 1
+			print("OUT OF REACH %s at %s, the way ends %.1f m short" % [t.name, t.global_position.snapped(Vector3.ONE * 0.1), least])
+	print("PICKUPS %d, %d not to be reached on foot" % [all.size(), out])
+
 func stair() -> void:
 	p.invulnerable = true
 	bot = Walker.new()
