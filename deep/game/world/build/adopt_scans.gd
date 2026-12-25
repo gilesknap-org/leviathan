@@ -1,7 +1,7 @@
 extends SceneTree
 # Puts the scanned pieces (deep/tools/world/scan_models.py) over the kit's of the same name. Runs after bake_kit.gd and adopt_kit.gd.
 # Only the look changes: kit.json and the collision shapes stay as they are, so levels need no new build. A name of its own (wall_panel_b)
-# gets the entry of the piece it is a variant of.
+# gets the entry of the piece it is a variant of, as does rubble_rock.
 
 ## What stops a boot or a bullet: the coarsest detail level that still follows the rock to a few centimetres.
 func _shape(maker: ImporterMesh, path: String) -> void:
@@ -96,7 +96,7 @@ func _init() -> void:
 		# A name with a level in it is that level's own dressing
 		var mesh := maker.get_mesh()
 		ResourceSaver.save(mesh, ("res://levels/" if "/" in id else "res://world/kit/") + id.replace("@", "-") + ".res", ResourceSaver.FLAG_COMPRESS)
-		var model := RegEx.create_from_string("_[b-e](?=@|$)").sub(id, "")
+		var model := RegEx.create_from_string("_([b-e]|(?<=rubble_)rock)(?=@|$)").sub(id, "")
 		if model != id and kit.has(model):
 			var entry: Dictionary = kit[model].duplicate()
 			entry.merge({lo = _list(mesh.get_aabb().position), hi = _list(mesh.get_aabb().end), tris = tris}, true)

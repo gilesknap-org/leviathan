@@ -480,7 +480,7 @@ class Level:
     def litter(self, lo, hi, amount=1.0, plants=1.0, rocks=1.0):
         """The usual cover of a cave floor in a box: rubble and stones banked against the walls, pebbles, growth in the damp. Tune with the factors."""
         box = dict(lo=lo, hi=hi)
-        for name, density, more in (("rubble", 0.10, dict(edge=1.0, scale=(0.5, 1.2), align=0.4)), ("rock_a", 0.10, dict(edge=0.9, scale=(0.4, 1.4), align=0.5, sink=0.12)), ("rock_b", 0.22, dict(edge=0.8, scale=(0.3, 1.2), align=0.6)),
+        for name, density, more in (("rubble_rock", 0.10, dict(edge=1.0, scale=(0.5, 1.2), align=0.4)), ("rock_a", 0.10, dict(edge=0.9, scale=(0.4, 1.4), align=0.5, sink=0.12)), ("rock_b", 0.22, dict(edge=0.8, scale=(0.3, 1.2), align=0.6)),
                 ("rock_c", 0.05, dict(edge=1.0, scale=(0.5, 1.2), align=0.4, sink=0.15)), ("pebbles", 0.55, dict(edge=0.55, scale=(0.6, 1.5), align=0.9)), ("stalagmite", 0.06, dict(edge=0.9, scale=(0.4, 1.5), align=0.1))):
             self.scatter(name, density * amount * rocks, up=(0.7, 1), **box, **more)
         for name, density, more in (("fungus", 0.30, dict(edge=0.6, cluster=0.6, align=0.5)), ("fungus_tall", 0.07, dict(edge=0.7, cluster=0.5, align=0.2)), ("shell_cluster", 0.10, dict(edge=0.8, cluster=0.4, align=0.7))):
