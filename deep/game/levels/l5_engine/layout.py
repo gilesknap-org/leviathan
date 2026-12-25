@@ -80,6 +80,8 @@ def make():
     L = Engine("l5_engine", "The Engine", seed=55, voxel=float(os.environ.get("L5_VOXEL", 0.4)))
     L.settings["environment"] = "engine"          # cold and dark: she is the one warm thing in it
     L.settings["rock"] = HERE + "engine_rock"
+    L.settings["kit"] = {"scan_boulder_" + k: HERE + "stone_" + k for k in "bcde"}          # engine_stones.gd: other ones on the shore
+    L.crag("crags_yard")          # scans.py
     L.settings["fx"] = dict(interval=9.0, strength=0.9, breath_period=0.0, dust=0.5, thump_sound="thump_near", thump_db=-3.0)
     L.settings["level"] = dict(theme="l5", first_objective="Walk up to the membrane")
     for look, lo, hi in (("cistern", (-6, 46, -104), (46, 74, -64)), ("cistern", (-12, 22, 57), (12, 34, 90)), ("cistern", (-98, 78, -150), (-60, 126, -114)), ("workings", (-86, 102, -194), (-46, 150, -152)), ("fever", (-84, 4, -14), (-49, 24, 18))): L.look(look, lo, hi, 4.0)

@@ -10,4 +10,5 @@ shader = ExtResource("1_001ck")
 shader_parameter/ripples = ExtResource("2_oallr")
 shader_parameter/deep = null
 shader_parameter/cover = null
+shader_parameter/full = null
 shader_parameter/ripple = null

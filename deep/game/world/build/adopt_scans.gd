@@ -20,13 +20,15 @@ func _shape(maker: ImporterMesh, path: String) -> void:
 	ResourceSaver.save(shape, path, ResourceSaver.FLAG_COMPRESS)
 
 ## What stays of the artist's model. above: whatever stood on it higher than this, `within` so far from the middle (a desk's typewriter and
-## cups, a table's trays). label: its printed labels. of: only what is made of these.
+## cups, a table's trays). label: its printed labels. of: only what is made of these. but: all except what lies in this box (the bench's drill).
 const STAYS := {
 	"desk": {above = 0.783, within = 9.0}, "table_mess": {above = 0.7635, within = 0.95},
 	"locker_open": {of = ["mat_home", "mat_rubber", "mat_steel_painted_red", "mat_steel_painted_cream"]},
 	"crate_wood": {label = true}, "crate_wood_small": {label = true}, "crate_stack": {label = true}, "crate_steel": {label = true},
 	"barrel_teal": {of = ["mat_sign"]}, "barrel_group": {of = ["mat_sign"]}, "gas_bottles": {of = ["mat_sign"]},
+	"workbench": {but = AABB(Vector3(-0.90, 0.915, -0.20), Vector3(0.35, 0.80, 0.45))}, "pump_four_dismantled": {label = true},
 }
+const LAMPS := {"mat_emissive_warm": "lamp_glass", "mat_emissive_green": "lamp_green"}
 
 func _keep(id: String, maker: ImporterMesh) -> void:
 	var row: Dictionary = STAYS[id]
@@ -51,6 +53,8 @@ func _keep(id: String, maker: ImporterMesh) -> void:
 						var p := xf * from.get_vertex(from.get_face_vertex(f, k))
 						return p.y < row.above or absf(p.x) > row.within):
 					continue
+				if row.has("but") and (row.but as AABB).has_point(xf * ((from.get_vertex(from.get_face_vertex(f, 0)) + from.get_vertex(from.get_face_vertex(f, 1)) + from.get_vertex(from.get_face_vertex(f, 2))) / 3.0)):
+					continue
 				found = true
 				for k in 3:
 					var i := from.get_face_vertex(f, k)
@@ -58,7 +62,7 @@ func _keep(id: String, maker: ImporterMesh) -> void:
 					tool.set_color(from.get_vertex_color(i))
 					tool.set_uv(from.get_vertex_uv(i))
 					tool.add_vertex(xf * from.get_vertex(i))
-			var look := WorldMaterials.find(mat.resource_name) if not row.has("label") else _printed(mat)
+			var look := _printed(mat) if mat.resource_name.begins_with("own_") else WorldMaterials.find(LAMPS.get(mat.resource_name, mat.resource_name))
 			if found and look:
 				tool.index()
 				tool.generate_tangents()

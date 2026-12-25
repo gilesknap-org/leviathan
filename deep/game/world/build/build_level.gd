@@ -486,6 +486,9 @@ func _decal(d: Dictionary) -> Decal:
 	var node := Decal.new()
 	node.name = "Decal_" + d.kind
 	node.texture_albedo = load("res://world/textures/decals/%s.webp" % d.kind)
+	if not node.texture_albedo:
+		push_error("No picture %s: run.sh import first" % d.kind)
+		faulty = true
 	if d.kind.begins_with("blood") or d.kind == "puddle":
 		node.texture_orm = load("res://world/textures/decals/wet_orm.png")
 	node.size = Vector3(d.size[0], d.depth * 2.0, d.size[1])

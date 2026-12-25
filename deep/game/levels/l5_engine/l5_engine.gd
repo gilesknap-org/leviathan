@@ -57,6 +57,7 @@ func _start() -> void:
 			resident.senses.hearing *= 0.4
 	add_child(EngineRest.new())
 	_restore()
+	EngineStones.dress(self)
 	var bearings := EngineBearings.new()
 	add_child(bearings)
 	bearings.setup(self)
