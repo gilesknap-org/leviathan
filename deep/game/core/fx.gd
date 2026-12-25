@@ -3,13 +3,18 @@ extends Node3D
 
 ## Trauma to add to the camera, already scaled for distance.
 signal shaken(amount: float)
+## An effect was asked for: the name of the function here, and its arguments.
+signal made(what: StringName, args: Array)
 
 const DECALS := 90
 const GIBS := 48
 const LIGHTS := 10
 const TEX := "res://core/fx/tex/%s.png"
 
+## Shows nothing while this is set.
+var muted := false
 var _off := false
+var _inner := 0
 var _particles := {}
 var _decals: Array[Decal] = []
 var _decal_next := 0
@@ -64,13 +69,15 @@ func clear() -> void:
 
 ## Freeze time for a moment on a heavy hit.
 func hit_stop(seconds: float, scale_ := 0.05) -> void:
-	if Settings.on(&"reduce_motion") or _off or seconds <= _stop_left:
+	if Settings.on(&"reduce_motion") or _off or seconds <= _stop_left or Coop.active:
 		return
 	_stop_left = seconds
 	Engine.time_scale = scale_
 
 ## Slow the world, for the weapon wheel. 1 restores it.
 func slow_motion(scale_: float) -> void:
+	if Coop.active:
+		return
 	_base_scale = scale_
 	if _stop_left <= 0.0:
 		Engine.time_scale = scale_
@@ -78,6 +85,7 @@ func slow_motion(scale_: float) -> void:
 ## Camera shake. With a position it fades to nothing at `radius`.
 func shake(amount: float, at: Variant = null, radius := 14.0) -> void:
 	if at != null:
+		made.emit(&"shake", [amount, at, radius])
 		var camera := get_viewport().get_camera_3d()
 		if not camera:
 			return
@@ -87,6 +95,7 @@ func shake(amount: float, at: Variant = null, radius := 14.0) -> void:
 
 ## Pad rumble that fades with distance from the camera.
 func rumble_at(at: Vector3, weak: float, strong: float, time: float, radius := 12.0) -> void:
+	made.emit(&"rumble_at", [at, weak, strong, time, radius])
 	var camera := get_viewport().get_camera_3d()
 	if camera:
 		var near := clampf(1.0 - camera.global_position.distance_to(at) / radius, 0.0, 1.0)
@@ -95,9 +104,15 @@ func rumble_at(at: Vector3, weak: float, strong: float, time: float, radius := 1
 
 # ---- particles and light -----------------------------------------------
 
+## Announce an effect. True when there is nothing to draw it on.
+func _hidden(what: StringName, args: Array) -> bool:
+	if _inner == 0:
+		made.emit(what, args)
+	return _off or muted
+
 ## Emit a one-shot effect (see ParticleKit.KINDS) along `direction`.
 func burst(kind: StringName, at: Vector3, direction := Vector3.UP, size := 1.0) -> void:
-	if _off:
+	if _hidden(&"burst", [kind, at, direction, size]):
 		return
 	if not _particles.has(kind):
 		_particles[kind] = []
@@ -135,7 +150,7 @@ func warmed() -> void:
 	_tracers.clear()
 
 func flash(at: Vector3, color: Color, energy: float, reach: float, time: float) -> void:
-	if _off:
+	if _hidden(&"flash", [at, color, energy, reach, time]):
 		return
 	var light := _lights[_light_next]
 	_light_next = (_light_next + 1) % LIGHTS
@@ -149,7 +164,7 @@ func flash(at: Vector3, color: Color, energy: float, reach: float, time: float) 
 	tween.tween_callback(light.hide)
 
 func tracer(from: Vector3, to: Vector3, color := Color("ffc56a"), speed := 240.0, width := 0.018) -> void:
-	if _off or from.distance_to(to) < 1.5:
+	if from.distance_to(to) < 1.5 or _hidden(&"tracer", [from, to, color, speed, width]):
 		return
 	var node := MeshInstance3D.new()
 	node.mesh = _tracer_mesh
@@ -211,7 +226,7 @@ func impact(surface: StringName, at: Vector3, normal: Vector3, size := 1.0) -> v
 
 ## kinds: blood, ichor, acid, scorch, hole_metal, hole_stone
 func decal(kind: StringName, at: Vector3, normal: Vector3, size: float, tint := Color.WHITE) -> void:
-	if _off:
+	if _hidden(&"decal", [kind, at, normal, size, tint]):
 		return
 	var d: Decal
 	if _decals.size() < DECALS:
@@ -257,8 +272,11 @@ func spray(at: Vector3, direction: Vector3, kind := &"blood", size := 1.0) -> vo
 # ---- debris ------------------------------------------------------------
 
 func gibs(at: Vector3, direction: Vector3, count: int, pale := false, power := 5.0) -> void:
+	var hidden := _hidden(&"gibs", [at, direction, count, pale, power])
+	_inner += 1
 	burst(&"gore" if not pale else &"ichor", at, Vector3.UP, 1.3)
-	if _off:
+	_inner -= 1
+	if hidden:
 		return
 	for i in count:
 		var g := _next_gib()

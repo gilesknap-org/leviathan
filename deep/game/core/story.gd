@@ -68,6 +68,8 @@ func who_name(who: String) -> String:
 ## Ask for one in-play line. It is said once per game, after the quiet window and out of
 ## combat, or not at all. A newer request replaces one still waiting.
 func direct(id: StringName) -> void:
+	if Coop.guest:
+		return
 	if line("direct", id).is_empty():
 		push_warning("No direct line '%s'" % id)
 		return
@@ -89,6 +91,8 @@ func enter_zone() -> void:
 
 ## Play a found recording: voice and captions, no letterbox. Stops an earlier one.
 func recording(id: StringName) -> void:
+	if Coop.guest and not Coop.telling:
+		return
 	stop_recording()
 	var entry := line("recordings", id)
 	if entry.is_empty():
@@ -116,6 +120,9 @@ func playing_recording() -> StringName:
 
 ## Play a cutscene to its end: `await Story.cutscene(&"cs_power")`. With `seen` it is over at once, as if skipped.
 func cutscene(id: StringName, seen := false) -> void:
+	if Coop.guest and not Coop.telling:
+		await Coop.tale.scene(id)
+		return
 	if in_cutscene:
 		push_warning("Cutscene '%s' asked for during another" % id)
 		return
@@ -131,6 +138,10 @@ func cutscene(id: StringName, seen := false) -> void:
 	# The scene just spoke; let the player breathe.
 	_zone_clock = minf(_zone_clock, QUIET - 8.0)
 	cutscene_finished.emit(id)
+
+## End the running cutscene as if it had been skipped.
+func end_cutscene() -> void:
+	_player.abort()
 
 ## See CutscenePlayer.prepare.
 func prepare(level: Level) -> void:

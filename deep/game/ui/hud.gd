@@ -102,7 +102,8 @@ func open_screen(path: String, args := {}) -> Control:
 	_open.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.add_child(_open)
 	_open.tree_exited.connect(_on_closed)
-	get_tree().paused = true
+	# With somebody else in the level, the world goes on behind a menu.
+	get_tree().paused = not Coop.together()
 	# Over the bars and the black of a scene.
 	layer = 55
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN if Controls.pad_active else Input.MOUSE_MODE_VISIBLE
@@ -117,6 +118,8 @@ func _on_closed() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func open_bench(who: Player) -> void:
+	if Coop.bench_is_theirs(who):
+		return
 	open_screen("res://ui/bench.gd", {player = who})
 
 func show_death(hit: Hit) -> void:
@@ -129,11 +132,11 @@ func show_death(hit: Hit) -> void:
 		get_tree().paused = false
 
 func show_summary(of: Level) -> void:
-	open_screen("res://ui/summary.gd", {level = of})
+	open_screen(of.summary_screen, {level = of})
 
 func _on_log(_id: StringName, title: String, text: String) -> void:
 	var recorded := Story.line("recordings", _id)
-	if recorded:
+	if recorded or Coop.tale.for_partner:
 		notice(title, Look.DIM)
 		return
 	open_screen("res://ui/reader.gd", {title = title, text = text})

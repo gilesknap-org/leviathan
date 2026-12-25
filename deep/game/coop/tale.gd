@@ -1,0 +1,542 @@
+class_name CoopTale extends Node
+# Where both players are in the story: which level, which flags and objective, what is being said
+# or shown, and the saves. The host leads through Game and Story as in a solo game; this follows
+# their signals and repeats them on the guest.
+
+const SAVE := "user://save_coop.json"
+const CREDITS := "res://ui/credits.tscn"
+## Longest wait for the other to load a level.
+const LOAD_TIME := 40.0
+## Alone for this long, the next checkpoint brings back the solo way through.
+const ALONE := 30.0
+
+signal readied
+
+## Counts level loads; a message about an earlier one is dropped.
+var epoch := 0
+## True on the host while it plays out what the partner read.
+var for_partner := false
+
+var _solo_save := ""
+var _here_now := false
+var _met := false
+var _next := {}
+var _copy := {}
+var _alone := 0.0
+var _heart := 0.0
+var _layered := false
+var _alone_now := false
+var _scene := &""
+var _over := &""
+var _holding := 0.0
+var _their_hold := false
+var _said_hold := false
+var _done := false
+var _their_done := false
+
+func _ready() -> void:
+	Game.entering.connect(_on_entering)
+	Game.level_started.connect(_on_started)
+	Game.flag_changed.connect(_on_flag)
+	Game.objective_changed.connect(_on_objective)
+	Game.toast.connect(_on_toast)
+	Game.secret_found.connect(_on_secret)
+	Game.log_opened.connect(_on_log)
+	Game.checkpoint_reached.connect(_on_checkpoint)
+	Game.leaving_for.connect(_on_leaving_for)
+	Story.line_started.connect(_on_line)
+	Story.cutscene_started.connect(_on_scene)
+	Story.cutscene_finished.connect(_on_scene_over)
+	Coop.partner_joined.connect(_on_joined)
+	Coop.partner_left.connect(_on_left)
+	Coop.link.lost.connect(_on_lost)
+
+## This machine is in the level that `at` counts.
+func here(at: int) -> bool:
+	return at == epoch and _here_now and is_instance_valid(Game.level)
+
+## Both are in it and the host has said how things stand.
+func settled() -> bool:
+	return _here_now and _met
+
+func _leads() -> bool:
+	return Coop.active and not Coop.guest
+
+func _talks() -> bool:
+	return _leads() and settled() and Coop.link.other != 0
+
+# ---- saves -------------------------------------------------------------
+
+## The co-op game has its own save, and only the host writes it.
+func use_coop_save() -> void:
+	if _solo_save.is_empty():
+		_solo_save = SaveFile.path
+		SaveFile.path = SAVE
+
+func use_solo_save() -> void:
+	if _solo_save:
+		SaveFile.path = _solo_save
+		_solo_save = ""
+
+func stop() -> void:
+	_next = {}
+	_copy = {}
+	_met = false
+	_here_now = false
+	_scene = &""
+	use_solo_save()
+
+## Host: what a level looks like now, for the guest to load.
+func _snapshot(fresh: bool) -> Dictionary:
+	var out := Game.snapshot()
+	var id := String(Game.level_id)
+	var now: Dictionary = out.level_states.get(id, {})
+	if not fresh and is_instance_valid(Game.level):
+		now = (Game.level as Level).save_state()
+	out.level_states = {id: now, "coop": Coop.people.theirs_saved()}
+	return out
+
+## Host: the save as the guest would carry on from it, with the two loadouts changed over.
+func _swapped() -> Dictionary:
+	var out := Game.snapshot()
+	var mine: Dictionary = out.loadout
+	out.loadout = Coop.people.theirs_saved()
+	out.level_states["coop"] = mine
+	return out
+
+func _on_checkpoint() -> void:
+	if not _leads():
+		return
+	if _talks():
+		_saved.rpc_id(Coop.link.other, _swapped(), true)
+	elif Coop.paired and _alone > ALONE and not needs_two():
+		go_alone()
+
+@rpc("authority", "call_remote", "reliable")
+func _saved(copy: Dictionary, reached: bool) -> void:
+	_copy = copy
+	if reached:
+		Sfx.play(&"checkpoint")
+		Game.checkpoint_reached.emit()
+
+## Host: carry on without the partner, with the solo way through the level.
+func go_alone() -> void:
+	Coop.paired = false
+	if _layered:
+		_alone_now = true
+		Game.continue_game()
+	else:
+		Game.toast.emit("Carrying on alone", &"")
+
+## The running level is laid out differently for one and for two.
+func is_layered() -> bool:
+	return _layered
+
+func layered() -> void:
+	_layered = true
+
+## A level in group `two_only` cannot be played alone at all.
+func needs_two() -> bool:
+	return is_instance_valid(Game.level) and Game.level.is_in_group(&"two_only")
+
+## Guest: the host has gone. Take the last checkpoint and go on as a solo game would.
+func can_carry_on() -> bool:
+	return not _copy.is_empty() and not needs_two()
+
+## Returns false, with nothing lost, when the save could not be written.
+func carry_on() -> bool:
+	Coop.link.close()
+	use_coop_save()
+	if not SaveFile.write(SaveFile.upgrade(_copy)):
+		use_solo_save()
+		return false
+	Coop.paired = false
+	Game.continue_game()
+	return true
+
+## Carrying on alone would write over a two-player game hosted on this machine.
+func would_replace() -> bool:
+	return FileAccess.file_exists(SAVE) or FileAccess.file_exists(SAVE + ".bak")
+
+## Guest: the host is gone. Offer to go on alone.
+func _on_lost(_text: String) -> void:
+	while Game.is_busy():
+		await get_tree().process_frame
+	Coop.link.close()
+	var level := Game.level as Level
+	if not level or not is_instance_valid(level.hud):
+		return
+	if level.hud._open:
+		level.hud._open.queue_free()
+		await get_tree().process_frame
+		await get_tree().process_frame
+	level.hud.open_screen("res://coop/ui/lost_screen.gd")
+
+# ---- levels ------------------------------------------------------------
+
+func _on_joined() -> void:
+	_alone = 0.0
+	if _leads() and (is_instance_valid(Game.level) or Game.is_busy()):
+		_send_level(Game.is_busy() and not _here_now)
+
+func _on_left() -> void:
+	_met = false
+	_their_done = false
+	_their_hold = false
+	if not Coop.guest and is_instance_valid(Game.level):
+		_say_they_left()
+
+func _say_they_left() -> void:
+	# Notices do not show in a scene or while loading.
+	while Story.in_cutscene or Game.is_busy():
+		await get_tree().process_frame
+	if not _leads() or Coop.link.other:
+		return
+	if needs_two():
+		_wait_for_two()
+		return
+	Game.toast.emit("%s left the game" % Coop.partner_name(), &"")
+	if Coop.paired and _layered:
+		Game.toast.emit("Solo routes open at a checkpoint if %s stays away" % Coop.partner_name(), &"")
+
+## Host, alone in a level for two: say so, and offer to wait or to leave. Not over a death: the retry comes back here.
+func _wait_for_two() -> void:
+	while Game.is_busy():
+		await get_tree().process_frame
+	await get_tree().process_frame
+	var level := Game.level as Level
+	if not _leads() or Coop.link.other or not level or level.finished or not level.player.alive:
+		return
+	if level.hud._open:
+		level.hud._open.queue_free()
+		await get_tree().process_frame
+		await get_tree().process_frame
+	level.hud.open_screen("res://coop/ui/alone_screen.gd")
+
+func _on_entering(_id: StringName) -> void:
+	if not Coop.active:
+		return
+	_here_now = false
+	_met = false
+	_done = false
+	_their_done = false
+	_scene = &""
+	_layered = false
+	if Coop.guest:
+		return
+	epoch += 1
+	if Coop.link.other:
+		Coop.paired = true
+	Coop.people.recall()
+	if Coop.link.other:
+		_send_level(true)
+
+func _send_level(fresh: bool) -> void:
+	_go.rpc_id(Coop.link.other, epoch, String(Game.level_id), _snapshot(fresh), Coop.paired, not fresh)
+
+@rpc("authority", "call_remote", "reliable")
+func _go(at: int, id: String, snapshot: Dictionary, paired: bool, late: bool) -> void:
+	if not ResourceLoader.exists(Game.level_path(StringName(id))):
+		return
+	_next = {epoch = at, id = id, snapshot = snapshot, paired = paired, late = late}
+
+## Guest: load what the host is loading, once whatever is loading here has finished.
+func _follow() -> void:
+	var to := _next
+	_next = {}
+	var data := SaveFile.upgrade(to.snapshot)
+	var theirs: Dictionary = data.level_states.get("coop", {})
+	data.level_states.erase("coop")
+	Game.restore(data)
+	Game.loadout = Loadout.from_dict(theirs)
+	epoch = to.epoch
+	Coop.paired = to.paired
+	Coop.people.late = to.late
+	Game.enter_level(StringName(to.id))
+
+func _on_started(level: Level) -> void:
+	if not Coop.active:
+		return
+	_here_now = true
+	level.ended.connect(_on_ended)
+	Coop.world.enter(level)
+	Coop.foes.enter(level)
+	Coop.people.enter(level)
+	level.hud._root.add_child(CoopHud.new())
+	if Coop.guest:
+		_arrived.rpc_id(1, epoch)
+	elif _wants_in == epoch:
+		_welcome()
+	elif not Coop.link.other and needs_two():
+		_wait_for_two()
+	if _alone_now:
+		_alone_now = false
+		while Game.is_busy():
+			await get_tree().process_frame
+		Game.toast.emit("Carrying on alone. Solo routes are open.", &"")
+
+var _wants_in := -1
+
+@rpc("any_peer", "call_remote", "reliable")
+func _arrived(at: int) -> void:
+	if not Coop.link.heard() or Coop.guest or at != epoch or not Coop.link.allow(&"arrived", 2):
+		return
+	_wants_in = at
+	if _here_now:
+		_welcome()
+
+func _welcome() -> void:
+	_wants_in = -1
+	_met = true
+	var level := Game.level as Level
+	Coop.people.arrive(level)
+	_begin.rpc_id(Coop.link.other, epoch, Game.flags, Game.objective, Coop.people.spot_for_partner())
+	Coop.world.greet()
+	Coop.foes.greet()
+	_beat()
+	if Story.in_cutscene and _scene:
+		_play_scene.rpc_id(Coop.link.other, epoch, _scene)
+	readied.emit()
+
+@rpc("authority", "call_remote", "reliable")
+func _begin(at: int, flags: Dictionary, objective: String, spot: Transform3D) -> void:
+	if at != epoch or not is_instance_valid(Game.level):
+		return
+	_met = true
+	Coop.telling = true
+	for id: String in flags:
+		Game.set_flag(StringName(id), flags[id])
+	Game.set_objective(objective)
+	Coop.telling = false
+	Coop.people.arrive(Game.level as Level)
+	if Coop.people.late:
+		(Game.level as Level).player.place(spot)
+	readied.emit()
+
+func gather() -> void:
+	var level := Game.level
+	var left := LOAD_TIME
+	while Coop.active and Coop.link.other and not settled() and left > 0.0 and is_instance_valid(level):
+		left -= get_process_delta_time()
+		await get_tree().process_frame
+
+func _on_leaving_for(path: String) -> void:
+	if path == CREDITS and _leads() and Coop.link.other:
+		_credits.rpc_id(Coop.link.other)
+
+@rpc("authority", "call_remote", "reliable")
+func _credits() -> void:
+	Game.to_scene(CREDITS)
+
+func _on_ended() -> void:
+	if _talks():
+		_finished.rpc_id(Coop.link.other, epoch, Game.completed, Game.stats.kills, Game.stats.deaths)
+
+@rpc("authority", "call_remote", "reliable")
+func _finished(at: int, completed: Dictionary, kills: int, deaths: int) -> void:
+	if not here(at):
+		return
+	var level := Game.level as Level
+	level.finished = true
+	Game.completed = completed
+	Game.stats.kills = kills
+	Game.stats.deaths = deaths
+	level.player.set_control(false)
+	level.hud.show_summary(level)
+
+## Someone has read the summary. Both must have, or the other must have dawdled.
+func may_move_on() -> bool:
+	if not Coop.link.other:
+		return true
+	if not _done:
+		_done = true
+		Game.toast.emit("Waiting for %s" % Coop.partner_name(), &"")
+		_done_here.rpc_id(Coop.link.other, epoch)
+		get_tree().create_timer(25.0).timeout.connect(_move_on.bind(epoch, true))
+	_move_on(epoch, false)
+	return false
+
+@rpc("any_peer", "call_remote", "reliable")
+func _done_here(at: int) -> void:
+	if Coop.link.heard() and here(at) and (Game.level as Level).finished:
+		_their_done = true
+		_move_on(at, false)
+		if not _done:
+			Game.toast.emit("%s is ready to go on" % Coop.partner_name(), &"")
+
+func _move_on(at: int, anyway: bool) -> void:
+	if _leads() and at == epoch and here(at) and not Game.is_busy() and (_done and _their_done or anyway):
+		Game.next_level()
+
+# ---- flags, objective, notices -----------------------------------------
+
+func _on_flag(id: StringName, value: Variant) -> void:
+	if _talks():
+		_flag.rpc_id(Coop.link.other, epoch, id, value)
+
+@rpc("authority", "call_remote", "reliable")
+func _flag(at: int, id: StringName, value: Variant) -> void:
+	if at == epoch:
+		Coop.world.begin_showing()
+		Game.set_flag(id, value)
+		Coop.world.end_showing()
+
+func _on_objective(text: String) -> void:
+	if _talks():
+		_objective.rpc_id(Coop.link.other, epoch, text)
+
+@rpc("authority", "call_remote", "reliable")
+func _objective(at: int, text: String) -> void:
+	if at == epoch:
+		Coop.telling = true
+		Game.set_objective(text)
+		Coop.telling = false
+
+func _on_toast(text: String, icon: StringName) -> void:
+	if _talks() and not text.contains(Coop.partner_name()):
+		_toast.rpc_id(Coop.link.other, text, icon)
+
+@rpc("authority", "call_remote", "reliable")
+func _toast(text: String, icon: StringName) -> void:
+	Game.toast.emit(text, icon)
+
+func _on_secret(title: String, found: int, total: int) -> void:
+	if _talks():
+		_secret.rpc_id(Coop.link.other, title, found, total)
+
+@rpc("authority", "call_remote", "reliable")
+func _secret(title: String, found: int, total: int) -> void:
+	Sfx.play(&"secret")
+	Game.secret_found.emit(title, found, total)
+
+func _on_log(id: StringName, title: String, text: String) -> void:
+	if _talks():
+		_log.rpc_id(Coop.link.other, id, title, text, for_partner)
+
+@rpc("authority", "call_remote", "reliable")
+func _log(id: StringName, title: String, text: String, yours: bool) -> void:
+	for_partner = not yours
+	Game.log_opened.emit(id, title, text)
+	for_partner = false
+
+# ---- speech and scenes -------------------------------------------------
+
+func _on_line(id: StringName) -> void:
+	if _talks() and not Story.in_cutscene:
+		_line.rpc_id(Coop.link.other, epoch, id, Story.playing_recording() == id)
+
+@rpc("authority", "call_remote", "reliable")
+func _line(at: int, id: StringName, recorded: bool) -> void:
+	if not here(at) or Story.in_cutscene:
+		return
+	Coop.telling = true
+	if recorded:
+		Story.recording(id)
+	else:
+		Story._say(id, Story.line("direct", id))
+	Coop.telling = false
+
+func _on_scene(id: StringName) -> void:
+	_scene = id
+	_over = &""
+	_their_hold = false
+	if Coop.active:
+		Coop.people.stand_up()
+	if _talks():
+		_play_scene.rpc_id(Coop.link.other, epoch, id)
+
+@rpc("authority", "call_remote", "reliable")
+func _play_scene(at: int, id: StringName) -> void:
+	if not here(at) or Story.in_cutscene:
+		return
+	Coop.telling = true
+	Story.cutscene(id)
+	Coop.telling = false
+
+func _on_scene_over(id: StringName) -> void:
+	_scene = &""
+	_over = id
+	if _talks():
+		_end_scene.rpc_id(Coop.link.other, epoch, id)
+
+@rpc("authority", "call_remote", "reliable")
+func _end_scene(at: int, id: StringName) -> void:
+	if at == epoch and Story.in_cutscene and _scene == id:
+		Story.end_cutscene()
+
+## On the guest, a level script that asks for a scene waits for the host's.
+func scene(id: StringName) -> void:
+	var left := 3.0
+	while left > 0.0 and _scene != id and _over != id:
+		left -= get_process_delta_time()
+		await get_tree().process_frame
+	while _scene == id and Story.in_cutscene:
+		await get_tree().process_frame
+
+func may_skip() -> bool:
+	_holding = 0.25
+	return _leads() and (_their_hold or not Coop.link.other)
+
+## The partner is holding the button and waiting for this one.
+func partner_skips() -> bool:
+	return _their_hold and Coop.link.other != 0
+
+func skip_hint() -> String:
+	if not Coop.link.other:
+		return Coop.SKIP
+	if _their_hold:
+		return "%s is waiting to skip. Hold {interact} to agree" % Coop.partner_name()
+	if _holding > 0.0:
+		return "Waiting for %s to hold {interact} too" % Coop.partner_name()
+	return "Both players must hold {interact} to skip"
+
+@rpc("any_peer", "call_remote", "reliable")
+func _hold(on: bool) -> void:
+	if Coop.link.heard():
+		_their_hold = on
+
+# ---- time --------------------------------------------------------------
+
+func _process(delta: float) -> void:
+	if _next and not Game.is_busy():
+		_follow()
+	_holding = maxf(_holding - delta, 0.0)
+	if (_holding > 0.0) != _said_hold and Coop.link.other:
+		_said_hold = _holding > 0.0
+		_hold.rpc_id(Coop.link.other, _said_hold)
+	if not Coop.link.other:
+		_alone += delta
+	if _talks():
+		_heart -= delta
+		if _heart <= 0.0:
+			_heart = 1.0
+			_beat()
+
+## The world's own rhythm: tide, breath, thump and wind are all counted from these.
+func _beat() -> void:
+	var world: WorldFx = WorldFx.current
+	var winds := []
+	for wind in Game.level.find_children("*", "Area3D", true, false):
+		if wind is WindVolume:
+			winds.append([CoopWorld.path_of(wind), wind._clock, wind.active])
+	_pulse.rpc_id(Coop.link.other, epoch, Coop.link.clock(), world.time if world else 0.0, world.since if world else 0.0,
+		world.beating if world else true, Game.seconds, winds)
+
+@rpc("authority", "call_remote", "reliable")
+func _pulse(at: int, sent: float, time: float, since: float, beating: bool, seconds: float, winds: Array) -> void:
+	if not here(at):
+		return
+	var late := maxf(Coop.link.clock() - sent, 0.0)
+	Game.seconds = seconds + late
+	var world: WorldFx = WorldFx.current
+	if world:
+		if absf(world.time - time - late) > 0.03:
+			world.time = time + late
+		world.beating = beating
+		if absf(world.since - since - late) > 0.05 and since + late < world.interval - 0.1:
+			world.since = since + late
+	for w: Array in winds:
+		var wind := CoopWorld.node_at(w[0]) as WindVolume
+		if wind:
+			wind._clock = w[1] + late
+			wind.active = w[2]

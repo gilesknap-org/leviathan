@@ -722,6 +722,8 @@ func hook_point() -> Vector3:
 
 ## Caught by the grapple: small things are yanked off their feet towards the hook.
 func hooked(hit: Hit) -> void:
+	if Coop.relay(self, hit, &"hooked"):
+		return
 	take_hit(hit)
 	if alive:
 		_knock = hit.direction * Vector3(1, 0, 1) * 13.0 * hit.force / HOOK_FORCE
@@ -734,7 +736,7 @@ func hooked(hit: Hit) -> void:
 # ---- being hurt --------------------------------------------------------
 
 func take_hit(hit: Hit) -> void:
-	if not alive:
+	if not alive or Coop.relay(self, hit):
 		return
 	if hit.source is Enemy and hit.source != self and not hostile_to(hit.source) and hit.kind not in [&"blast", &"acid"]:
 		return

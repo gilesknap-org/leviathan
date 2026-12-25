@@ -68,6 +68,7 @@ func _go_on() -> void:
 		_leave.show()
 		_leave.grab_focus()
 		return
-	close()
-	Game.next_level()
+	if Coop.may_move_on():
+		close()
+		Game.next_level()
 

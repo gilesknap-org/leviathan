@@ -2,6 +2,8 @@ extends Node
 # Sound effects by name. res://audio/sfx/<name>_<n>.ogg are random variants of <name>.
 # A missing sound is silent.
 
+## Every sound asked for with play(), whether or not there is a recording of it.
+signal asked(sound: StringName, at: Variant, volume_db: float, pitch: float, carry: float)
 signal played(sound: StringName, at: Variant)
 
 const DIR := "res://audio/sfx/"
@@ -53,6 +55,8 @@ const GROUNDS := {
 	grate = ["grating", "metal"], metal = ["metal"], water = ["water", "flesh"], flesh = ["flesh"],
 }
 
+## Sounds with a place are not heard while this is set.
+var muted := false
 var _facts := {}
 var _names := {}
 var _variants := {}
@@ -163,7 +167,8 @@ func pick(sound: StringName) -> AudioStream:
 ## `carry` stretches the distance a positioned sound is heard over.
 ## Returns the player node, or null when the sound does not exist.
 func play(sound: StringName, at: Variant = null, volume_db := 0.0, pitch := 1.0, carry := 1.0) -> Node:
-	var stream := pick(sound)
+	asked.emit(sound, at, volume_db, pitch, carry)
+	var stream := pick(sound) if at == null or not muted else null
 	if not stream:
 		return null
 	if not TUNED.any(func(start: String) -> bool: return sound.begins_with(start)):

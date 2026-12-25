@@ -48,6 +48,8 @@ func load_state(_value: Variant) -> void:
 	queue_free()
 
 func take_hit(hit: Hit) -> void:
+	if Coop.relay(self, hit):
+		return
 	_health -= hit.damage
 	if _health > 0.0 or _lit >= 0.0:
 		return

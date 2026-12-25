@@ -79,7 +79,7 @@ func _entered(_player: Player) -> void:
 		_lock(true)
 
 func start() -> void:
-	if running or done:
+	if running or done or Coop.guest:
 		return
 	running = true
 	# A resident may notice the player from outside; the doors then wait until they come in.
@@ -142,7 +142,7 @@ func _all_waves() -> PackedStringArray:
 	return waves + nightmare_waves if Game.difficulty == Tuning.NIGHTMARE else waves
 
 func _check() -> void:
-	if done or not running or _waiting or not is_inside_tree():
+	if done or not running or _waiting or not is_inside_tree() or Coop.guest:
 		return
 	var list := _all_waves()
 	if wave + 1 < list.size():
@@ -160,7 +160,7 @@ func _next_wave(delay: float) -> void:
 		return
 	wave += 1
 	wave_started.emit(wave)
-	var ids := parse(_all_waves()[wave])
+	var ids := Coop.wave(parse(_all_waves()[wave]), self)
 	_pending += ids.size()
 	for id in ids:
 		if not is_inside_tree() or done:
@@ -203,9 +203,12 @@ func _bring(id: StringName) -> void:
 		_point_at_player(e, 0.25)
 
 func _point_at_player(e: Enemy, delay: float) -> void:
-	var players := get_tree().get_nodes_in_group(&"player")
-	if players:
-		e.told((players[0] as Node3D).global_position, delay)
+	var near: Player
+	for p in Coop.players():
+		if p.alive and (not near or e.global_position.distance_to(p.global_position) < e.global_position.distance_to(near.global_position)):
+			near = p
+	if near:
+		e.told(near.global_position, delay)
 
 func _entrance(id: StringName) -> Node3D:
 	var options: Array[Node3D] = []
@@ -215,17 +218,17 @@ func _entrance(id: StringName) -> Node3D:
 	if options.is_empty():
 		push_warning("%s has no entrance for '%s'" % [name, id])
 		return self
-	var camera := get_viewport().get_camera_3d()
+	var watchers := Coop.watchers(get_viewport().get_camera_3d())
 	var best := options[0]
 	var top := -INF
 	for o in options:
 		var score := randf() * 3.0
-		if camera:
-			var gap := camera.global_position.distance_to(o.global_position)
+		for watcher in watchers:
+			var gap := watcher.global_position.distance_to(o.global_position)
 			score -= clampf(gap - 25.0, 0.0, 40.0) * 0.2
 			if gap < min_distance:
 				score -= 20.0
-			if _seen(camera, o.global_position):
+			if _seen(watcher, o.global_position):
 				score -= 30.0 - minf(gap, 20.0) * 0.5
 		if o == _last_spawn:
 			score -= 4.0
