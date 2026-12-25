@@ -330,6 +330,8 @@ func _go(id: String, to: Vector3, limit: float) -> void:
 		stuck += delta
 		if options.has("trace") and stuck > 1.5 and fmod(stuck, 1.0) < delta:
 			print("       %5.0f s held up at %s, next %s" % [clock, p.global_position.snapped(Vector3.ONE * 0.1), bot._path[0].snapped(Vector3.ONE * 0.1) if bot._path else "no path"])
+		if options.has("steps") and fmod(clock, 1.0) < delta:
+			print("       %5.0f s at %s, speed %.1f, next %s, floor %.0f" % [clock, p.global_position.snapped(Vector3.ONE * 0.1), Vector2(p.velocity.x, p.velocity.z).length(), bot._path[0].snapped(Vector3.ONE * 0.1) if bot._path else "none", rad_to_deg(p.get_floor_angle())])
 		if stuck > 3.0 and fmod(stuck, 1.5) < delta:
 			bot.tap("jump")
 		if stuck > 9.0 or time > limit:
@@ -681,3 +683,28 @@ func nerve() -> void:
 		if n is Zone or n is EncounterZone or String(n.name).begins_with("Lantern"):
 			print("WRONG  %s inside the puzzle" % n.name)
 	bot.queue_free()
+
+## Up the petal stair from every side of the garden's floor, nobody else about.
+func stair() -> void:
+	p.invulnerable = true
+	bot = Walker.new()
+	bot.setup(p, &"competent", 1)
+	add_child(bot)
+	for z: EncounterZone in level.find_children("*", "EncounterZone", true, false):
+		z.done = true
+	for from: Vector3 in [Vector3(-49, -0.7, 2.5)] if options.has("steps") else [Vector3(-49, -0.7, 2.5), Vector3(-60, -0.7, 6), Vector3(-56, -0.7, 9), Vector3(-62, -0.7, 9), Vector3(-66, -0.7, 9), Vector3(-72, -0.7, 8), Vector3(-65, -0.7, -5)]:
+		put(from)
+		await step(20)
+		var was := clock
+		var helps := moved
+		await _go("garden shelf", Vector3(-50, 10.5, 2), 45.0)
+		print("STAIR  from %s: %s in %.0f s, helps %d" % [from, p.global_position.snapped(Vector3.ONE * 0.1), clock - was, moved - helps])
+		was = clock
+		helps = moved
+		await _go("third petal", PETAL, 45.0)
+		print("PETAL  %s in %.0f s, helps %d" % [p.global_position.snapped(Vector3.ONE * 0.1), clock - was, moved - helps])
+		was = clock
+		helps = moved
+		await _leap(BEYOND, "garden gap")
+		await _go("garden top", Vector3(-59, 26, 16.8), 60.0)
+		print("TOP    %s in %.0f s, helps %d" % [p.global_position.snapped(Vector3.ONE * 0.1), clock - was, moved - helps])

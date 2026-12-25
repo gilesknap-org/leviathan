@@ -241,7 +241,7 @@ def gardens(L, W):
         q = ring_at((x, z), 12.6, a, 0.9 + 0.8 * (i % 2)); hot(L, *q, 3.6, 8.5)
     # Every petal curls up along its open edge: something to feel underfoot, low enough to step over
     lip = solids.Mesh()
-    for a0, a1, r in ((192, 116, 10.7), (106, -8, 10.9), (-22, -84, 11.0), (-118, -170, 9.7), (-184, -268, 9.5)):
+    for a0, a1, r in ((106, -8, 10.9), (-184, -268, 9.5)):
         q = []
         for a in np.arange(a0, a1, -4.0):
             y = next(y0 + (y1 - y0) * (b0 - a) / (b0 - b1) for b0, b1, y0, y1 in ((228, 114, -1, 10.5), (114, -14, 10.5, 10.5), (-14, -92, 10.5, 18), (-108, -171, 18.6, 26), (-171, -276, 26, 26)) if b0 >= a >= b1)
@@ -251,7 +251,17 @@ def gardens(L, W):
         if len(q) > 4:
             t = np.linspace(0, 1, len(solids.smooth_path(np.array(q), 0.5)))
             lip.tube(VESSEL, solids.smooth_path(np.array(q), 0.5), 0.25 * np.clip(np.sin(np.clip(t, 0.01, 0.99) * math.pi) * 6, 0.15, 1), 9, cap=True, bump=0.06, seed=int(a0), wear=0.2, grime=0.05, wet=0.6)
+    # Every climb has a root for a banister, so that nobody slips off the edge. The first leads round to its foot; at the gap both ends are open
+    for foot, a0, a1, y0, y1, b0, b1, r, seed in ((True, 228, 114, -1, 10.5, 223, 114, 10.25, 5), (False, -14, -92, 10.5, 18, -20, -80, 10.3, 6), (False, -108, -171, 18.6, 26, -123, -168, 9.25, 7)):
+        q = [ring_at((x, z), r, a, y0 + (y1 - y0) * (a0 - a) / (a0 - a1) + 0.3) for a in np.arange(b0, b1, -4.0)]
+        q = [ring_at((x, z), 10.0, 227, -1.35) if foot else ring_at((x, z), r + 0.2, b0 + 4, q[0][1] - 0.5)] + q + [ring_at((x, z), r + 0.3, b1 - 6, y0 + (y1 - y0) * min((a0 - b1 + 6) / (a0 - a1), 1) - 0.05)]
+        lip.tube(VESSEL, solids.smooth_path(np.array(q, float), 0.4), [0.46 if foot else 0.14, 0.42, 0.38, 0.36, 0.36, 0.35, 0.36, 0.35, 0.34, 0.33, 0.32, 0.12], 11, cap=True, bump=0.08, seed=seed, wear=0.2, grime=0.05, wet=0.6)
     L.mesh(lip, solid=True, name="PetalLips", far=90)
+    m = solids.Mesh()
+    for k, (a, y, r) in enumerate(((225, 0.05, 0.24), (222.6, 0.35, 0.17), (223.6, 0.1, 0.13))):
+        bulb(m, np.array(ring_at((x, z), 10.1 + 0.12 * k, a, y)), r, SICKLAMP, 9, 6, 1.3)
+    L.mesh(m, solid=False, name="StairFoot", far=70)
+    hot(L, *ring_at((x, z), 10.2, 226, 1.1), 3.0, 7.0)
     vessels(L, W, (x, z), [(a, 0, 30, 0.30) for a in (10, 75, 150, 205, 265, 330)], "GardenVessels", 6)
 
 
