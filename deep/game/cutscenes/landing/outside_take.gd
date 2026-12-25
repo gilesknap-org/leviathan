@@ -41,6 +41,7 @@ const EVEN := 0.35
 const BANK := 1.5
 const MOST := 11.0
 const LAG := 0.25
+const ROLLS_OUT := Vector2(10.5, 12.6)
 
 var _when: PackedFloat64Array = []
 var _what: Array[PackedFloat64Array] = []
@@ -101,10 +102,11 @@ func at(s: float) -> Array:
 			sum[c] += part[c] * (1.0 - absi(i) / 5.0) / 5.0
 	return [Vector3(sum[0], sum[1], sum[2]), Vector3(sum[3], sum[4], sum[5]), clampf(sum[6], 0.0, 1.0), sum[7]]
 
-## Into the turns, as anything does that hangs from its own rotors; radians, to the right when it is pulled to the right.
+## Into the turn round her bow, as anything does that hangs from its own rotors; radians, to the right when it is pulled to the right.
+## That has run out as her wake comes to the middle, and from there the horizon lies level: it is what the island is read against.
 func bank(s: float, right: Vector3) -> float:
 	var then := s - LAG
 	const STEP := 0.3
 	var pull: Vector3 = ((at(then + STEP)[0] as Vector3) + at(then - STEP)[0] - (at(then)[0] as Vector3) * 2.0) / (STEP * STEP)
-	var level := smoothstep(0.0, 1.5, then - STEP) * (1.0 - smoothstep(HERS.x, HERS.y, s))
+	var level := smoothstep(0.0, 1.5, then - STEP) * (1.0 - smoothstep(ROLLS_OUT.x, ROLLS_OUT.y, s))
 	return deg_to_rad(MOST) * tanh(pull.dot(right) * BANK / MOST) * level
