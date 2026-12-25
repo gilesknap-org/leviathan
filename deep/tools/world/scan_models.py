@@ -685,7 +685,8 @@ def strand():
             continue
         for _ in range(rng.integers(5, 12)):
             spots.append((x + rng.normal(0, 1.1), z + rng.normal(0, .35), rng.uniform(.05, .15)))
-    return spots
+    # There the sand has been carved away since
+    return [s for s in spots if not (-24.5 < s[0] < -19.8 and 46.2 < s[1] < 47.5)]
 
 
 LEVEL = {

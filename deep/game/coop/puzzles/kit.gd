@@ -14,6 +14,8 @@ static func slab(parent: Node3D, from: Vector3, to: Vector3, colour := "565c60",
 		shape.shape = box
 		body.add_child(shape)
 	var mesh := MeshInstance3D.new()
+	if solid:
+		mesh.name = "KitSlab"
 	var cube := BoxMesh.new()
 	cube.size = size
 	mesh.mesh = cube

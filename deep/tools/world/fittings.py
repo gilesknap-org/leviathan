@@ -573,7 +573,7 @@ def caution_board(m, x, z, yaw, art="sign_wet_floor", w=.46, h=.36):
             return r @ np.array(p, float) + np.array([x, .625, z])
         # The face looks outward and a little up; its top edge is the hinge
         m.quad(art, w, h, at((0, -.225, -.0085)), r)
-        m.box("paint_yellow", (w + .035, .60, .014), at((0, -.335, 0)), r, bevel=.004, wear=.6, grime=.25)
+        m.box("paint_yellow", (w + .035, .625, .014), at((0, -.3225, 0)), r, bevel=.004, wear=.6, grime=.25)
         for s in (-1, 1):
             m.rod("steel_dark", at((s * (w / 2 - .03) - .035, .002, .004)), at((s * (w / 2 - .03) + .035, .002, .004)), .007, 8, wear=.6)
         m.box("rubber", (w + .02, .02, .022), at((0, -.628, 0)), r, bevel=.003, grime=.3)

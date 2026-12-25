@@ -151,6 +151,8 @@ def decals():
     # Where feet go, along the picture's height: scuffed grey, threadbare at the sides; and what the mop pushed to the wall, thick at the top
     scuff = ndimage.gaussian_filter1d(fbm(n, 1.0, 61, 6), 40, axis=0, mode="wrap"); scuff = (scuff - scuff.min()) / np.ptp(scuff); ends = np.clip((1 - np.abs(y)) * 3, 0, 1)
     decal("worn", np.clip(1.15 - np.abs(x + 0.10 * np.sin(y * 2.3)) * 1.35 + (fbm(n, 1.4, 62) - 0.5) * 1.1, 0, 1) * (0.35 + 0.65 * scuff) * ends * 0.62, (0.27, 0.25, 0.215))
+    pool = 0.98 - np.hypot(x * 1.08, y * 1.05) + (fbm(n, 1.6, 65) - 0.5) * 1.1 - np.clip(np.maximum(np.abs(x), np.abs(y)) - 0.72, 0, 1) * 4.5
+    decal("puddle", np.clip(pool * 9, 0, 1) * 0.80, (0.020, 0.026, 0.028))
     drift = (y + 1) / 2 + (fbm(n, 1.3, 63) - 0.5) * 0.55 + (fbm(n, 0.7, 64, 6) - 0.5) * 0.25
     decal("edge_dirt", np.clip(1.0 - drift * 1.55, 0, 1) ** 1.3 * np.clip((1 - np.abs(x)) * 7, 0, 1) * 0.85, (0.075, 0.060, 0.042))
     im = Image.new("L", (n, n), 0); d = ImageDraw.Draw(im); rng = np.random.default_rng(51)
@@ -301,5 +303,6 @@ def signs():
     save("signs/screen_vending.webp", im)
 
 
-for g in sys.argv[1:] or ["base", "decals", "signs"]:
-    globals()[g]()
+if __name__ == "__main__":
+    for g in sys.argv[1:] or ["base", "decals", "signs"]:
+        globals()[g]()

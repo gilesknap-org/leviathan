@@ -39,6 +39,8 @@ func _ready() -> void:
 		h.verb = "to pull this handle"
 		h.position = Vector3(side * (width * 0.5 + 0.35), 1.15, 0.4)
 		Build.part(h, Build.tube(0.035, 0.035, 0.8), Build.paint("e39a3b", 0.5, 0.5))
+		for y: float in [-0.3, 0.3]:
+			Build.part(h, Build.tube(0.025, 0.025, 0.22), Build.paint("4a5055", 0.7, 0.5), Vector3(0, y, -0.11), Vector3(90, 0, 0))
 		add_child(h)
 		handles.append(h)
 

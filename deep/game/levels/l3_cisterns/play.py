@@ -59,7 +59,7 @@ def fights(L):
     # Down at the water: things come off the walls and out of the stair once you leave the balcony
     E("ShoreFight", (-24, -3, -24), (24, 5.6, 9.5), ["skitter*2", "host, skitter", "host, skitter"], [(-27, 3.2, 5.2, -90), (17.6, 2.05, -12.6, 200), (3.2, -1.6, 17, 0), (-17.0, 2.05, 10.5, -60, "skitter")], next_when_left=1, wave_delay=5.0)
     # The threads: two that spit from their holes, each sheltering the other
-    E("Threads", (-14, 4.6, -17), (13.4, 17, 3.2), [], [], [("spitter", 21.0, 8.45, -7, 90), ("spitter", -18.3, 12.95, -9, -90)])
+    E("Threads", (-14, 4.6, -17), (13.4, 17, 3.2), [], [], [("spitter", 21.0, 8.45, -7, 90), ("spitter", -19.9, 13.0, -9, -90)])
     # The stair: drowned men on the bed of the second lock, who wake to feet
     E("Drowned", (-53, 5.5, -21), (-39.4, 14, -9.2), ["skitter*2"], [(-46.3, 11, -24, 180), (-45.5, 9.4, -6.4, 0), (-54, 6, -11.8, -90)], [("host", -48.5, 6.35, -15.5, 40), ("host", -43.8, 6.35, -11.6, 200), ("host", -46.6, 6.35, -17.0, 100)], trigger=2)
     for n in L.nodes[-1]["children"]:
@@ -72,7 +72,7 @@ def fights(L):
     # The middle terrace: a pale one tidies its south-west lip, clear of the ways round. What comes later hates it more than it hates you
     E("Keeper", (-19, 17, -38), (19, 25, -15), [], [], [("warden", -9.0, 17.85, -19.4, 60)], trigger=2)
     route(L, "Keeper", "KeeperWalk", [(-9.0, 17.8, -19.4), (-6.4, 17.8, -21.6), (-9.0, 17.8, -19.4), (-11.4, 17.8, -18.8)])
-    E("TerraceFight", (-20, 16.8, -30), (-10.4, 24, -17), ["skitter*3, host", "host*2, spitter"], [(-19.6, 18.6, -21.0, -60), (-20.6, 17.7, -31.4, -60), (14.8, 17.8, -32.4, 60), (1.2, 17.9, -36.4, 180), (9.5, 14.9, -26.5, 90)], next_when_left=1, wave_delay=3.0, trigger=1, start_flag="l3_terrace_wake")
+    E("TerraceFight", (-20, 16.8, -30), (-10.4, 24, -17), ["skitter*3, host", "host*2, spitter"], [(-19.6, 18.6, -21.0, -60), (-20.6, 17.7, -31.4, -60), (14.8, 17.8, -32.4, 60), (1.2, 17.9, -36.4, 180), (6.2, 14.7, -26.5, 90)], next_when_left=1, wave_delay=3.0, trigger=1, start_flag="l3_terrace_wake")
     L.node("CisternFlag", (-15.4, 20, -25), name="TerraceWake", size=[5.5, 4, 5.5], flag="l3_terrace_wake", delay=14.0)
     # The rib stair: a second pale one, old and worn. It spends half its round looking out of the lower window: go by behind it, or by the windows, or lead something to it
     E("Ribs", (-33, 17, -20), (-15, 32, 24), [], [], [("warden", -28.6, 23.75, .5, 180)], trigger=2)
@@ -100,6 +100,8 @@ def finds(L):
     P = L.pickup
     # On the ways
     P("rivets", -17.4, 5.0, 60.8, 12, name="RivetsWreck"); P("shells", -9.4, 5.0, 60.2, 4, name="ShellsWreck"); P("flare", -9.0, 5.0, 57.6, 2, name="FlaresWreck")
+    # For whoever missed the one in the Workings: gone when they own it. On the crate of Vance's first stop, by the only way out
+    P("weapon", -16.13, 5.03, 52.83, name="BreacherSpare", item="breacher", yaw=60)
     P("rivets", 17.5, 2.05, 11.5, 18, name="RivetsShore"); P("injector", -19.4, 2.05, 11.0, 1, name="InjectorShore"); P("rivets", -28.8, 3.65, 5.2, 12, name="RivetsStair"); P("shells", -45.4, 9.6, -6.2, 4, name="ShellsStair", reach=False); P("amber", -36.6, .3, 9.4, 3, name="AmberLock", reach=False)
     P("rivets", -8.6, 5.25, -13.4, 12, name="RivetsColumn", reach=False); P("amber", 10.4, 10.45, -10.2, 3, name="AmberColumn", reach=False); P("shells", -12.6, 12.95, -1.6, 4, name="ShellsPerch", reach=False); P("amber", -13.2, 12.95, .6, 3, name="AmberPerch", reach=False)
     P("rivets", 26.4, 2.25, 6.9, 24, name="RivetsChoirDoor"); P("rivets", 44.6, 3.45, 8.4, 18, name="RivetsNave"); P("rivets", 42.6, 7.3, -19.6, 12, name="RivetsLow"); P("shells", 28.2, 8.4, -17.2, 2, name="ShellsHigh"); P("flare", 35.8, 3.45, 10.8, 2, name="FlaresNave"); P("injector", 27.7, 5.9, -10.4, 1, name="InjectorChoir"); P("amber", 44.8, 6.6, -17.0, 3, name="AmberChoir"); P("shells", 29.6, 11.05, -35.6, 6, name="ShellsLoft"); P("rivets", 40.6, 11.05, -31.4, 18, name="RivetsLoft")

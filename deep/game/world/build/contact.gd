@@ -25,8 +25,9 @@ func _init() -> void:
 		if not table.has(piece) or not ResourceLoader.exists(path):
 			continue
 		var mesh := load(path) as ArrayMesh
-		if mesh.surface_get_name(mesh.get_surface_count() - 1) == "contact":
-			mesh.surface_remove(mesh.get_surface_count() - 1)
+		for s in range(mesh.get_surface_count() - 1, -1, -1):
+			if mesh.surface_get_name(s) == "contact":
+				mesh.surface_remove(s)
 		var lo := Vector2(table[piece].lo[0], table[piece].lo[2])
 		var hi := Vector2(table[piece].hi[0], table[piece].hi[2])
 		if table[piece].get("boxes"):

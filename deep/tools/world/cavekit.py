@@ -40,7 +40,7 @@ def in_front(L, x, y, z):
     """Whether something hangs on, or stands before, the four metres of wall whose middle is at (x, z)."""
     hung = [(p["name"], p["pos"]) for p in L.pieces if p["name"].startswith(("sign", "poster", "notice", "clock", "fan_", "switchboard", "medicine", "string_lights", "vent_grille", "speaker", "stove"))]
     hung += [("", d["pos"]) for d in L.decals if d["facing"] != "down"] + [("", n["pos"]) for n in L.nodes if n["type"] in ("PaperNote", "PuzzleHost")]
-    hung += [("", next(iter(c["mesh"].parts.values()))[0][0].mean(0)) for c in L.custom if c["name"] == "Sign"]
+    hung += [("", next(iter(c["mesh"].parts.values()))[0][0].mean(0)) for c in L.custom if c["name"] in ("Sign", "Name")]
     return any(abs(p[0] - x) < 2.3 and abs(p[2] - z) < 2.3 and y - .3 < p[1] < y + 4 for _, p in hung)
 
 
@@ -53,7 +53,7 @@ class Level:
         self.rooms, self.openings = [], []
         self.pieces, self.colliders = [], []     # kit placements; plain box colliders
         self.lights, self.waters, self.decals, self.nodes, self.scatters = [], [], [], [], []
-        self.custom, self.marks, self.floors, self.links = [], [], [], []
+        self.custom, self.marks, self.floors, self.links, self.rope_rails = [], [], [], [], []
         self.puzzles, self.paths = [], []        # quiet rooms; walking lines: a, b, half width
         self.settings = {"environment": "station"}
         self.views, self.looks, self.occluders, self.ramps, self.halls = [], [], [], [], {}
@@ -186,7 +186,7 @@ class Level:
         if leaf:
             spec = dict(self.LEAVES[leaf]); hinge = spec.pop("hinge"); yaw = (0 if axis == "x" else 90) if yaw is None else yaw
             self.piece(leaf, x, y, z, yaw)
-            self.node("Door", (x, y, z), yaw, name=node.pop("name", f"Door_{x:g}_{z:g}".replace("-", "m")), leaves=leaf, hinge=hinge, **(spec | node))
+            self.node(node.pop("type", "Door"), (x, y, z), yaw, name=node.pop("name", f"Door_{x:g}_{z:g}".replace("-", "m")), leaves=leaf, hinge=hinge, **(spec | node))
 
     PUZZLES = {"boiler": (12, 10, 5), "post_1": (6, 6, 4), "railway": (14, 10, 5), "switchyard": (24, 16, 7), "post_2": (8, 8, 5), "cards": (8, 6, 4),
         "locks": (16, 12, 9), "lens": (9, 9, 8), "ring": (16, 16, 12), "rhythm": (12, 10, 7), "duet": (20, 20, 10)}
@@ -429,6 +429,13 @@ class Level:
         a, b = np.array(a, float), np.array(b, float); t = np.linspace(0, 1, 14)[:, None]
         m = solids.Mesh(); m.tube(material, a + (b - a) * t - np.array([0, 1, 0]) * sag * 4 * t * (1 - t), r, 6); return self.mesh(m, solid=False, name="Cable", far=45)
 
+    def bars(self, name, *bars):
+        """Steelwork, posts and brackets that only hold something up: (material, a, b, size) each, a round rod if size is one number. No collision."""
+        m = solids.Mesh()
+        for material, a, b, size in bars:
+            m.beam(material, a, b, size, bevel=0.006) if isinstance(size, tuple) else m.rod(material, a, b, size, 8)
+        return self.mesh(m, solid=False, name=name, far=60)
+
     # ---- Dressing --------------------------------------------------------------------------
     def light(self, kind, x, y, z, yaw=0.0, pitch=0.0, group="", **set):
         """A prefab from res://world/lights/<kind>.tscn. group "power" stays dark until the flag of that name."""
@@ -475,6 +482,26 @@ class Level:
         """Place a set: one of sets.py, or your own function of a Spot. ground: on rock, each piece finds the floor."""
         build(self.spot(x, y, z, yaw, seed, ground), **options)
 
+    def rope_rail(self, *points, height=0.95, step=2.2):
+        """A rope on posts along a way over the rock, posts driven into the ground wherever it is. No collision."""
+        self.rope_rails.append((points, height, step))
+
+    def _rope_rail(self, points, height, step):
+        m = solids.Mesh(); tops = []
+        for a, b in zip(points, points[1:]):
+            a, b = np.array(a, float), np.array(b, float); n = max(1, round(np.linalg.norm(b - a) / step))
+            tops += [a + (b - a) * i / n for i in range(0 if a is points[0] or not tops else 1, n + 1)]
+        for i, p in enumerate(tops):
+            g, _ = self.sample((p[0], p[1] - 3, p[2]), (2, 121, 2), 0.05); col = g[0, :, 0] if g is not None else np.array([1.0])
+            hit = np.nonzero((col[:-1] >= 0) & (col[1:] < 0))[0]
+            y = p[1] - 3 + min(hit, key=lambda k: abs(k * 0.05 - 3)) * 0.05 if len(hit) else p[1]
+            lean = np.array([math.sin(i * 2.4) * 0.05, 0, math.cos(i * 1.7) * 0.05]); top = np.array([p[0], y + height, p[2]]) + lean; tops[i] = top
+            m.rod("wood_wet", (p[0], y - 0.35, p[2]), top + lean * 0.1 + (0, 0.09, 0), 0.045, 8, wear=0.8)
+            m.lathe("rope", [(0.047, -0.03), (0.062, -0.02), (0.062, 0.02), (0.047, 0.03)], top, None, 10)
+        for a, b in zip(tops, tops[1:]):
+            t = np.linspace(0, 1, 9)[:, None]; m.tube("rope", a + (b - a) * t - np.array([0, 1, 0]) * 0.09 * np.linalg.norm(b - a) * 4 * t * (1 - t) * 0.5, 0.02, 6)
+        self.mesh(m, solid=False, name="RopeRail", far=70)
+
     def settle(self):
         """Let pieces marked "drop" down (or up) on to the rock, up to 1.2 m, and lean the low ones with the slope."""
         for p in self.pieces:
@@ -488,6 +515,9 @@ class Level:
                     i = min(hit, key=lambda k: abs(k * h - 1.2)); t = col[i] / (col[i] - col[i + 1])
                     p["pos"] = (x, float(y - 1.2 + (i + t) * h) - 0.02, z)
                 p["moved"] = p["pos"][1] - y
+        for points, height, step in self.rope_rails:
+            self._rope_rail(points, height, step)
+        self.rope_rails = []
         for p in self.pieces:
             if "ride" in p:
                 x, y, z = p["pos"]; p["pos"] = (x, y + p["ride"].get("moved", 0.0), z)

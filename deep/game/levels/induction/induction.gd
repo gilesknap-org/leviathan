@@ -28,6 +28,7 @@ const FAR_LAMP := 55.0
 ## Every stretch in order: {id, node}. `rooms` holds the ten by number, as coop_test does.
 var stretches: Array[Dictionary] = []
 var _wait := 0.0
+var _mark := ObjectiveMarker.new()
 
 func _init() -> void:
 	super()
@@ -121,10 +122,18 @@ func _start() -> void:
 	if not Game.objective:
 		Game.set_objective(InductionWords.OBJECTIVE)
 	_announce("arrivals")
+	add_child(_mark)
+	_point(stretches.filter(func(s: Dictionary) -> bool: return s.node.global_position.z >= player.global_position.z - 1.0).back())
 	for s in stretches:
 		var point := s.node.get_node_or_null(^"Checkpoint") as Checkpoint
 		if point:
 			point.reached.connect(_announce.bind(s.id))
+			point.reached.connect(_point.bind(s))
+
+## The pointer leads to the way out of the room they are in.
+func _point(at: Dictionary) -> void:
+	if at:
+		_mark.global_position = at.node.to_global(at.node.exit) + Vector3.UP * 1.2
 
 func _equip() -> void:
 	if stretch("line").counter.on:

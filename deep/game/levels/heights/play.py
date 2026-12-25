@@ -46,6 +46,7 @@ def zones(L):
     L.zone("ZoneBackstage", (-36, -1, -44), (52, 14, -34.5), ambience="amb_mine", music="silence")
     for name, p, flag in (("Arcade", (18, 2, 22), "heights_arcade_done"), ("Golf", (23.6, 2, -24.6), "heights_token_golf"), ("Lake", (-34, 1.2, 35), "heights_token_lake")):
         L.node("ObjectiveMarker", p, name="Bearing" + name, when_flag="heights_seen", until_flag=flag)
+    L.node("ObjectiveMarker", (57, 1.5, 0), name="BearingSea", until_flag="heights_seen")
     L.node("ObjectiveMarker", (20.5, 2.3, 38.7), name="BearingCage", when_flag="heights_arcade_done", until_flag="heights_token_arcade")
     L.node("ObjectiveMarker", (6, 4.8, -27), name="BearingCable", when_flag="heights_all_tokens")
 

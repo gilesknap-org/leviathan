@@ -1,0 +1,35 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_me4q6"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_enamel/albedo.webp" id="2_i3v11"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_12gsf"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_enamel/nrh.webp" id="4_yu607"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_wear/wear.webp" id="5_chpn3"]
+
+[resource]
+resource_name = "line_yellow"
+render_priority = 0
+shader = ExtResource("1_me4q6")
+shader_parameter/wear_map = ExtResource("5_chpn3")
+shader_parameter/albedo_map = ExtResource("2_i3v11")
+shader_parameter/nrh_map = ExtResource("4_yu607")
+shader_parameter/noise = ExtResource("3_12gsf")
+shader_parameter/tint = Color(0.8784314, 0.6392157, 0.07058824, 1)
+shader_parameter/albedo_mix = null
+shader_parameter/scale = null
+shader_parameter/relief = null
+shader_parameter/metallic = null
+shader_parameter/roughness = null
+shader_parameter/rough_map = null
+shader_parameter/wear = null
+shader_parameter/under = null
+shader_parameter/under_metal = null
+shader_parameter/chips = 0.3
+shader_parameter/grime = 0.6
+shader_parameter/grime_color = null
+shader_parameter/streaks = null
+shader_parameter/wetness = null
+shader_parameter/tile = null
+shader_parameter/grout = null
+shader_parameter/local_space = null
+shader_parameter/no_colors = null

@@ -103,6 +103,9 @@ For other one-off shapes build a `solids.Mesh` in level space and pass it to `me
   faces -Z at yaw 0. Your own is a function of a `Spot`: `s.piece(name, x, z, yaw, y=, loose=)`, `s.on(table, x, z, yaw, "mug", ("papers", dx, dz, yaw))`,
   `s.heap(x, z, big, mid, small, radius)`, `s.light`, `s.decal`, `s.cable`, `s.effect`, `s.chance(0.3)`, `s.pick(...)`. Put good ones in `sets.py` for everybody.
 - `decal(kind, x, y, z, (w, h), facing=, roll=)`: any picture in `textures/decals`. `facing` is the way it is thrown.
+- **Names** (`import names`): `names.over(L, "CANTEEN", x, z, "n")` hangs an enamel plate over a door for somebody walking north, `names.hung` a board across a
+  corridor, `names.post` one on two legs. The words are the Zones' titles in capitals, the same as on the map. Name both sides; name places and do not lead. None in living parts.
+  A new plate: `build.sh textures`, `build.sh materials`, then the level again.
 - `effect(kind, x, y, z, size=, amount=)`: rain, rain_column, drip, spores, steam, sparks, embers, fog, shaft, haze, waterfall.
 - `node("Spinner", pos, yaw, mesh="fan_blades", axis=(0, 0, 1), speed=3, circuit="main")` turns a part; `node("WorldEffect", ..., kind="beam")` is a lamp's
   long cone in the air.
@@ -167,6 +170,7 @@ taller than the climb. Leave 0.35 m of the shaft clear behind the climber, and 1
 
 1. `build.sh check` has no problems, and the map shows no joins you did not mean. "Rests on nothing" can be a false alarm for things on shelves,
    which have no collision, and things that float on purpose.
+   Nothing a player can see hangs in the air: `build.sh float` and `build.sh mend`, see [FLOATING.md](FLOATING.md).
 2. **A bot walks it from start to exit with keys and mouse.** Copy `levels/l1_station/test/`: it opens doors by hand, climbs, leaps, throws switches
    and fights, and says where it stuck. Start with `calm=1` (cannot be hurt), then without. Several builders share this machine: to stop a run of yours, match its full
    path (`pkill -f l2_workings/test/walk.gd`), never just `walk.gd`. It finds what the check cannot: missing collision, unwinnable
