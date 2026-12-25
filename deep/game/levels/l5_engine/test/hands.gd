@@ -15,7 +15,9 @@ static func run(tick: Callable, player: Player, way: Array, up := false, keen :=
 		if up and next + 1 < way.size() and way[next + 1].y > way[next].y + 3.0 and player.global_position.y > way[next].y + 1.5:
 			next += 1
 		var to: Vector3 = (way[next] - player.global_position) * Vector3(1, 0, 1)
-		if to.length() < (1.6 if up else 0.9) and absf(way[next].y - player.global_position.y) < (2.0 if up else 0.9):
+		# Squarely in front of a ladder before starting up it
+		var foot: bool = not up and next + 1 < way.size() and way[next + 1].y > way[next].y + 3.0
+		if to.length() < (1.6 if up else 0.25 if foot else 0.9) and absf(way[next].y - player.global_position.y) < (2.0 if up else 0.9):
 			next += 1
 			continue
 		if up and not keen and way[next].y > player.global_position.y + 3.0:
@@ -24,6 +26,10 @@ static func run(tick: Callable, player: Player, way: Array, up := false, keen :=
 			held = 0
 			continue
 		Input.action_press(&"move_forward")
+		if foot and to.length() < 2.0:
+			Input.action_release(&"sprint")
+		else:
+			Input.action_press(&"sprint")
 		player.view.set_facing(atan2(-to.x, -to.z), 0.0)
 		held = held + 1 if player.velocity.length() < 1.0 else 0
 		var ahead := player.global_position + to.normalized() * 0.35 + Vector3.UP * 0.3
@@ -36,3 +42,15 @@ static func run(tick: Callable, player: Player, way: Array, up := false, keen :=
 	for a: StringName in [&"move_forward", &"sprint", &"jump"]:
 		Input.action_release(a)
 	return next
+
+## The way on foot, however long: map_get_path gives up after 4096 pieces of floor and hands back a stump.
+static func path(player: Player, to: Vector3, layers: int) -> PackedVector3Array:
+	var q := NavigationPathQueryParameters3D.new()
+	q.map = player.get_world_3d().navigation_map
+	q.start_position = player.global_position
+	q.target_position = to
+	q.navigation_layers = layers
+	q.path_search_max_polygons = 0
+	var r := NavigationPathQueryResult3D.new()
+	NavigationServer3D.query_path(q, r)
+	return r.path

@@ -42,7 +42,7 @@ func _ready() -> void:
 	_touch.enabled = false
 	_touch.extra_reach = 1.2
 	add_child(_touch)
-	_touch.global_position = global_position + global_basis.y * 0.9 + Vector3(0, -1.0, 0)
+	_touch.global_position = global_position + global_basis.y * 0.9 + Vector3(0, -0.3, 0)    # clear of the lip of the deck, or it never shows
 	_touch.used.connect(func(player: Player) -> void:
 		if player.arsenal.current == &"spanner":
 			player.arsenal.hands.play_on(&"spanner", &"fire", 0.6)

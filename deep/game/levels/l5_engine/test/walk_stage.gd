@@ -49,6 +49,11 @@ var _last := 100.0
 func at(phase: String) -> void:
 	print("WALK %5.0fs %s  at %s hp %d  beat %.1f" % [clock, phase, player.global_position.snapped(Vector3.ONE * 0.1), player.health, WorldFx.current.interval])
 
+## pure=1: calm and honest, and the test never puts the player anywhere, opens, presses or strikes anything for them: keys only, no hook and no crawling.
+## What cannot be passed so is called a BLOCK and ends the walk. Whatever does move the player a long way in one step is printed as MOVED.
+var pure := false
+var _was_at := Vector3.INF
+
 ## honest=1: only what a player might arrive with, nothing given on the way, and the Brood Mother has to be shot. lance=1 adds the arc lance.
 var honest := false
 var _dry := false
@@ -85,7 +90,9 @@ func play(args: PackedStringArray) -> void:
 	Game.level_id = &"l5_engine"
 	for flag: StringName in [&"revealed", &"warden_truce"]:
 		Game.set_flag(flag)
-	honest = opt.has("honest")
+	pure = opt.has("pure")
+	calm = calm or pure
+	honest = opt.has("honest") or pure
 	if honest:
 		# As one may arrive: rounds in the guns are part of the count, and the arc lance lay on only one of three ways through the Cisterns
 		var kit := Loadout.new()
@@ -131,6 +138,9 @@ func play(args: PackedStringArray) -> void:
 			await call("_" + (step[0] as String).substr(1))
 		else:
 			await _step(step)
+		if _blocked:
+			print("WALK stopped: BLOCK at '%s'" % step[0])
+			break
 		if _dead:
 			if deaths > int(opt.get("lives", "0")):
 				print("WALK stopped: dead at '%s'" % step[0])
@@ -174,6 +184,12 @@ func _arm(opt: Dictionary) -> void:
 	_usual = bot._p
 	# On foot, crawling, and the ways that only the player can take
 	bot._query.navigation_layers = 7
+	if pure:
+		(bot as CarefulBot).far = true
+		# Its map shows neither the hooks nor the crawlways; the ways themselves are as they are
+		for link: Node in level.get_node("Links").get_children():
+			if link is NavigationLink3D and link.get_meta(&"kind", &"") in [&"grapple", &"crawl"]:
+				(link as NavigationLink3D).enabled = false
 	add_child(bot)
 	# Only the way itself, with nobody on it
 	if opt.has("alone"):
@@ -202,12 +218,19 @@ func _again(opt: Dictionary) -> int:
 
 const PICK_UP := {"NorthLedge": "north ledge", "RingEdge": "ring"}
 var _dead := false
+var _blocked := false
+var _turned := 0
 var _mercy := false
 var _tries := 0
 var _save := ""
 
 func _tick() -> void:
 	await get_tree().physics_frame
+	if pure:
+		var now := player.global_position
+		if _was_at != Vector3.INF and now.distance_to(_was_at) > 1.5:
+			at("  MOVED %.1f m in one step from %s%s" % [now.distance_to(_was_at), _was_at.snapped(Vector3.ONE * 0.1), ", in a scene" if Story.in_cutscene else ""])
+		_was_at = now
 	_hop()
 	_push()
 	if honest:
@@ -225,7 +248,7 @@ func _tick() -> void:
 func _lay_route(goal: Vector3) -> void:
 	_along = 0
 	_route.clear()
-	var path := NavigationServer3D.map_get_path(player.get_world_3d().navigation_map, player.global_position, goal, true, 1)
+	var path := HANDS.path(player, goal, 5 if pure else 1)
 	for i in range(1, path.size()):
 		for k in ceili(path[i - 1].distance_to(path[i])):
 			_route.append(path[i - 1].move_toward(path[i], k))
@@ -238,11 +261,18 @@ func _keep_to_the_way() -> void:
 	for i in range(_along, mini(_along + 8, _route.size())):
 		if _route[i].distance_to(player.global_position) < 2.0:
 			_along = i
+	if pure:
+		if player.global_position.y < _route[_along].y - 5.0 and player.motor.on_ground:
+			_falls += 1
+			print("WALK   FELL from about %s to %s; on from there on foot" % [_route[_along].snapped(Vector3.ONE * 0.1), player.global_position.snapped(Vector3.ONE * 0.1)])
+			_lay_route(_route[-1])
+		return
 	if player.global_position.y < _route[_along].y - 5.0 and not is_instance_valid(_want):
 		_falls += 1
 		_put_on_the_way(0)
 
 func _put_on_the_way(ahead: int) -> void:
+	assert(not pure)
 	_along = mini(_along + ahead, _route.size() - 1)
 	player.velocity = Vector3.ZERO
 	player.global_position = _route[_along] + Vector3.UP * 0.3
@@ -251,7 +281,7 @@ func _put_on_the_way(ahead: int) -> void:
 ## Runs dry, and what a person does then: looks for more, and failing that goes in with the spanner.
 func _count() -> void:
 	_keep_to_the_way()
-	if Engine.get_physics_frames() % 30 == 0:
+	if Engine.get_physics_frames() % 30 == 0 and not pure:
 		for door: Door in level.find_children("*", "Door", true, false):
 			if not door.is_open and not door.sealed and not door.locked() and door.global_position.distance_to(player.global_position) < 2.4:
 				door.open()
@@ -330,7 +360,62 @@ func _wait(seconds: float) -> void:
 	while clock < until:
 		await _tick()
 
+## Goes up to it, looks at it and holds the key.
+func _press(node: Node3D, done: Callable, limit := 8.0) -> bool:
+	var was := bot.active
+	bot.active = false
+	bot.release_all()
+	var until := clock + limit
+	var pressing := 0.0
+	while not done.call() and clock < until and not _dead:
+		await _tick()
+		_face(node.call(&"use_point"))
+		if player.interact.target == node:
+			Input.action_release(&"move_forward")
+			# A tap for what needs a tap, held on for the rest
+			pressing += 1.0 / 60.0
+			if pressing > 0.1:
+				Input.action_press(&"interact")
+			if pressing > float(node.get("hold_time")) + 0.6:
+				Input.action_release(&"interact")
+				pressing = 0.0
+		else:
+			pressing = 0.0
+			Input.action_release(&"interact")
+			var gap: Vector3 = (node.call(&"use_point") as Vector3) - player.global_position
+			if Vector2(gap.x, gap.z).length() > 1.0:
+				Input.action_press(&"move_forward")
+			else:
+				Input.action_release(&"move_forward")
+	Input.action_release(&"interact")
+	Input.action_release(&"move_forward")
+	bot.active = was
+	return done.call()
+
+## Through the next corners of the way with forward, sprint and jump alone.
+func _hands_on(goal: Vector3, limit := 25.0) -> bool:
+	var path := Array(HANDS.path(player, goal, 5))
+	var corners: Array = []
+	for p: Vector3 in path.slice(1):
+		if corners.is_empty() or p.distance_to(corners[-1]) > 0.8:
+			corners.append(p)
+	corners = corners.slice(0, 12)
+	var from := player.global_position
+	# Where no way is known, off the edge of it, away from the heart first and then all round
+	if path.is_empty() or (path[-1] as Vector3).distance_to(goal) > 2.5 and (path[-1] as Vector3).distance_to(from) < 3.0:
+		var out := (from * Vector3(1, 0, 1)).normalized().rotated(Vector3.UP, _turned * PI / 4.0)
+		_turned += 1
+		corners = [from + out * 9.0]
+		limit = 5.0
+	bot.active = false
+	bot.release_all()
+	var made: int = await HANDS.run(_tick, player, corners, false, false, limit)
+	bot.active = true
+	print("WALK   hands from %s: %d of %d corners, now at %s" % [from.snapped(Vector3.ONE * 0.1), made, corners.size(), player.global_position.snapped(Vector3.ONE * 0.1)])
+	return made == corners.size()
+
 func _grant(step: Array) -> void:
+	assert(not pure)
 	if step[2]:
 		var node := level.get_node_or_null("Play/" + step[2])
 		if node is Interactable:
@@ -355,6 +440,9 @@ func _step(step: Array) -> void:
 	var spot := player.global_position
 	var stuck := 0.0
 	var shoves := 0
+	var nearest := INF
+	var since := 0.0
+	var far := 0.0
 	while not _dead:
 		await _tick()
 		if Story.in_cutscene:
@@ -372,6 +460,35 @@ func _step(step: Array) -> void:
 		stuck += delta
 		if left < 2.4 and not _fighting() or fight.running:
 			break
+		if pure:
+			var there := HANDS.path(player, goal, 5) if Engine.get_physics_frames() % 30 == 0 else PackedVector3Array()
+			if there:
+				far = 0.0
+			for i in range(1, there.size()):
+				far += there[i].distance_to(there[i - 1])
+			if there and far < nearest - 1.0:
+				nearest = far
+				since = 0.0
+			since = 0.0 if _fighting() else since + delta
+			for door: Door in level.find_children("*", "Door", true, false) if Engine.get_physics_frames() % 30 == 0 else []:
+				if not door.is_open and not door.locked() and not door.automatic and door.global_position.distance_to(player.global_position) < 2.4:
+					var handle: Node3D = door._handles[0] if door._handles[0].global_position.distance_to(player.global_position) < door._handles[1].global_position.distance_to(player.global_position) else door._handles[1]
+					at("  opens %s by hand: %s" % [door.name, await _press(handle, func() -> bool: return door.is_open, 4.0)])
+			if since > (8.0 if shoves == 0 else 15.0):
+				shoves += 1
+				if shoves > 10:
+					_blocked = true
+					print("WALK   BLOCK at %s, %.1f m from '%s'" % [player.global_position.snapped(Vector3.ONE * 0.1), left, step[0]])
+					return
+				print("WALK   no headway at %s towards '%s', %.0f m of way left" % [player.global_position.snapped(Vector3.ONE * 0.1), step[0], far])
+				await _hands_on(goal)
+				since = 0.0
+				nearest = INF
+			if time > 400.0:
+				_blocked = true
+				print("WALK   BLOCK? 400 s on '%s', at %s" % [step[0], player.global_position.snapped(Vector3.ONE * 0.1)])
+				return
+			continue
 		if stuck > 8.0:
 			# On to the next corner, so that one bad step does not hide the rest of the way; three on one leg and it is given up
 			shoves += 1
@@ -390,7 +507,14 @@ func _step(step: Array) -> void:
 	_route.clear()
 	if _dead:
 		return
-	_grant(step)
+	if pure:
+		if step[2]:
+			var node: Node3D = level.get_node("Play/" + step[2])
+			if not await _press(node, func() -> bool: return Game.flag(step[3]), 15.0):
+				_blocked = true
+				at("  BLOCK: cannot press %s" % step[2])
+	else:
+		_grant(step)
 	await _wait(0.4)
 	at("reached %-14s in %3.0f s" % [step[0], time])
 
@@ -410,16 +534,26 @@ func _brood() -> void:
 	var said := 0.0
 	var up := false
 	bot.goal = Vector3(0, 0, 23.5)
+	# The bridge to the drill deck is away until she is dead
+	_bridges(false)
 	while clock < until and not _dead and not Game.flag(&"l5_brood_dead"):
 		await _tick()
 		bot.goal = _errand(Vector3(0, 0, 23.5) if not up else Vector3(22.3, 17, 9.4))
-		if honest and not up and is_instance_valid(Game.boss) and (Game.boss as Boss).phase == 3 and not (Game.boss as Brood)._moving:
+		if pure:
+			# Up the ladder with eyes on the ladder, not on her
+			up = is_instance_valid(Game.boss) and (Game.boss as Boss).phase == 3 and not (Game.boss as Brood)._moving
+			var below := up and (player.global_position.y < 16.5 or (player.global_position - Vector3(22.3, 17, 9.4)).length() > 14.0)
+			(bot as CarefulBot).fetching = below or (bot as CarefulBot).fetching
+			if below != _below:
+				_below = below
+				at("  %s, %s" % ["on the way up to the drill deck" if below else "on the drill deck", stock()])
+		if honest and not pure and not up and is_instance_valid(Game.boss) and (Game.boss as Boss).phase == 3 and not (Game.boss as Brood)._moving:
 			# Ladder and hooks are for hands. A person needs some ten seconds for them
 			up = true
 			await _wait(10.0)
 			player.global_position = Vector3(22.3, 17.3, 9.4)
 			at("  up on the drill deck, %s" % stock())
-		elif up and player.motor.on_ground and player.global_position.y < 12.0:
+		elif not pure and up and player.motor.on_ground and player.global_position.y < 12.0:
 			# Knocked off it: up again
 			at("  off the deck, %s" % stock())
 			await _wait(8.0)
@@ -432,11 +566,21 @@ func _brood() -> void:
 			at("  brood %s phase %s" % [str(snappedf(Game.boss.health, 1.0)) if is_instance_valid(Game.boss) else "-", str((Game.boss as Brood).phase) if is_instance_valid(Game.boss) and Game.boss is Brood else "-"])
 			if honest and is_instance_valid(Game.boss) and Game.boss is Brood:
 				at("    sacs %d, she is %.0f m off, she moves %s, %s" % [(Game.boss as Brood)._sacs_left(), player.global_position.distance_to(Game.boss.global_position), (Game.boss as Brood)._moving, stock()])
+	_bridges(true)
 	at("brood over")
+
+var _below := false
+
+func _bridges(there: bool) -> void:
+	if pure:
+		for link: Node in level.get_node("Links").get_children():
+			if link is NavigationLink3D and link.get_meta(&"kind", &"") == &"bridge":
+				(link as NavigationLink3D).enabled = there
 
 func _wound() -> void:
 	bot.goal = Vector3(12.6, 17, 7.3)
-	player.global_position = Vector3(18, 17.2, 9)
+	if not pure:
+		player.global_position = Vector3(18, 17.2, 9)
 	var pull: EnginePull = level.get_node("Play/ThePull")
 	var rhythm: EngineRhythm = level.get_node("Play/TheCollar")
 	var words: EngineWords = level.get_node("Play/Words")
@@ -448,7 +592,11 @@ func _wound() -> void:
 	at("pull is on offer: %s" % pull.enabled)
 	bot.active = false
 	bot.release_all()
-	player.global_position = Vector3(12.9, 17.05, 7.45)
+	if pure:
+		await HANDS.run(_tick, player, [Vector3(12.9, 17.05, 7.45)])
+		at("  walked up to the bore")
+	else:
+		player.global_position = Vector3(12.9, 17.05, 7.45)
 	var t0 := clock
 	Input.action_press(&"interact")
 	var told := false
@@ -468,37 +616,50 @@ func _wound() -> void:
 	at("pulled in %.1f s, done %.2f, lost hold for %d ticks" % [clock - t0, pull.done, lost])
 	t0 = clock
 	if pull.enabled:
+		if pure:
+			_blocked = true
+			at("  BLOCK: the bore does not come out")
+			return
 		pull.done = 1.0
 	while not rhythm.active and clock < t0 + 60.0:
 		await _tick()
 	at("silence lasted %.1f s, beating %s" % [clock - t0, WorldFx.current.beating])
 	for i in 3:
-		rhythm.strike(rhythm.global_position)
+		if pure:
+			var before := rhythm.count
+			var struck := await _press(rhythm._touch, func() -> bool: return rhythm.count > before, 6.0)
+			if not struck:
+				_blocked = true
+				at("  BLOCK: cannot strike the collar")
+				return
+		else:
+			rhythm.strike(rhythm.global_position)
 		at("  stroke %d counted %d" % [i + 1, rhythm.count])
 		if i < 2:
-			await _wait(9.3)
+			await _wait(9.0 if pure else 9.3)
 	t0 = clock
 	while words.at < 0 and clock < t0 + 30.0:
 		await _tick()
-	player.global_position = chime.to_global(Vector3(0.0, 0.1, 1.5))
+	if pure:
+		at("  walks to the chime: %s" % (await HANDS.run(_tick, player, [chime.to_global(Vector3(0.0, 0.1, 1.5))]) == 1))
+	else:
+		player.global_position = chime.to_global(Vector3(0.0, 0.1, 1.5))
 	var rung: Array[StringName] = []
 	chime.struck.connect(func(note: StringName) -> void: rung.append(note))
 	await _wait(0.5)
 	for note: StringName in EngineVoice.NOTES + ([&"D"] as Array[StringName]):
-		_face((chime.get_node("Lug%d" % EngineVoice.NOTES.find(note)) as Node3D).global_position)
-		await _wait(0.2)
-		Input.action_press(&"interact")
-		await _wait(0.1)
-		Input.action_release(&"interact")
-		await _wait(0.3)
+		await _ring(chime, note)
 	at("  rang by hand, from where one stands: %s" % [rung])
-	for k in 6:
+	for k in 6 if not pure else 12:
 		if words.at < 0:
 			break
 		var word: StringName = EngineWords.ORDER[words.at]
 		for note in Phrases.notes(word):
-			chime.strike(EngineVoice.NOTES.find(note))
-			await _wait(0.6)
+			if pure:
+				await _ring(chime, note)
+			else:
+				chime.strike(EngineVoice.NOTES.find(note))
+				await _wait(0.6)
 		at("  said %s" % word)
 		while words.busy:
 			await _tick()
@@ -507,6 +668,14 @@ func _wound() -> void:
 		await _tick()
 	at("she answered after %.1f s, beating %s" % [clock - t0, WorldFx.current.beating])
 	bot.active = true
+
+func _ring(chime: EngineChime, note: StringName) -> void:
+	_face((chime.get_node("Lug%d" % EngineVoice.NOTES.find(note)) as Node3D).global_position)
+	await _wait(0.2)
+	Input.action_press(&"interact")
+	await _wait(0.1)
+	Input.action_release(&"interact")
+	await _wait(0.3)
 
 func _face(point: Vector3) -> void:
 	var to: Vector3 = point - player.view.aim_origin()
@@ -553,6 +722,10 @@ func _escape() -> void:
 			at("  way %2d after %3.0f s, water %.0f m below" % [next, clock - t0, player.global_position.y - escape.sea])
 			next += 1
 			since = clock
+		elif pure and clock > since + 16.0:
+			_blocked = true
+			print("WALK   BLOCK at %s on the way out, to %d %s" % [player.global_position.snapped(Vector3.ONE * 0.1), next, way[next]])
+			return
 		elif clock > since + 16.0:
 			print("WALK   STUCK at %s on the way to %d %s" % [player.global_position.snapped(Vector3.ONE * 0.1), next, way[next]])
 			player.global_position = way[next] + Vector3.UP * 0.4
@@ -568,8 +741,12 @@ func _aboard() -> void:
 		if player.global_position.distance_to(bot.goal) < 3.0:
 			break
 	at("at the rope")
-	(level.get_node("Play/RopeUse") as Interactable).use(player)
 	var t0 := clock
+	if pure:
+		var rope: Interactable = level.get_node("Play/RopeUse")
+		at("  takes the rope by hand: %s" % await _press(rope, func() -> bool: return rope.spent, 10.0))
+	else:
+		(level.get_node("Play/RopeUse") as Interactable).use(player)
 	while not level.finished and clock < t0 + 150.0:
 		await _tick()
 	at("LEVEL FINISHED %s, %.0f s after the rope" % [level.finished, clock - t0])

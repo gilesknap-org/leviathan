@@ -75,7 +75,7 @@ def east(L):
         spawns=[(41.5, 17.0, 3.5, 90, FOOT), (31.2, 17.0, 25.4, 0, FOOT), (43.0, 21.0, 14.0, 90, SKIT), (36.5, 17.0, 1.8, 180, FOOT), (41.8, 17, 24.5, 45, FOOT), (41.6, 17.0, 14.0, 90, FOOT)], residents=[("host", 39.5, 17, 9, 200)], nightmare_waves=["host*2, spitter"])
     L.node("EngineLoader", (36, 17.0, 23.2), 0, name="Loader", travel=17.0); L.node("Switch", (31.0, 18.1, 24.8), 90, name="LoaderLever", verb="Start the pipe loader", two_way=True)
     for x, z in ((40.6, 20.5), (32.2, 7.6), (40.8, 5.8)): L.node("ExplosiveBarrel", (x, 17, z), name=f"YardBarrel{int(x)}{int(z)}")
-    L.pickup("rivets", 30.2, 18.0, 38.4, 18); L.pickup("shells", 35.2, 18.0, 33.4, 6); L.pickup("injector", 31.0, 18.78, 38.9, 1); L.pickup("rivets", 41.6, 17, 11.5, 12); L.pickup("amber", 41.8, 17, 2.2, 1)
+    L.pickup("rivets", 30.2, 18.0, 38.4, 18); L.pickup("shells", 35.2, 18.0, 33.4, 6); L.pickup("injector", 31.0, 18.78, 38.9, 1); L.pickup("rivets", 39.6, 17, 11.5, 12); L.pickup("amber", 41.8, 17, 2.2, 1)
     # What one may arrive with is 36 rivets and 6 shells, and the first two fights used to eat all of it
     L.pickup("rivets", 12.6, 24.05, 46.8, 18); L.pickup("shells", 15.4, 23.9, 40.0, 6); L.pickup("rivets", 36.0, 17, 24.6, 18); L.pickup("shells", 39.4, 17, 16.6, 6)
     L.secret("LostProperty", (45.6, 17.5, 25.6), (53.6, 22, 33.5), "Lost property"); L.pickup("amber", 50.6, 18.0, 28.2, 2); L.pickup("injector", 47.8, 18.0, 28.0, 1); L.pickup("shells", 51.6, 18, 30.6, 6)
@@ -140,7 +140,7 @@ def three(L):
     fight(L, "FightCrown", (-7, 39, -13), (12, 45, 9), residents=[("stalker", 6.5, 40, 4.5, 40)], waves=["skitter*3"], spawns=[(-4, 40, -10.6, 180, FOOT), (9.4, 40, -11, 120, FOOT), (10, 40, 6, 60, FOOT)], nightmare_waves=["stalker"])
     fight(L, "FightCrownBack", (-7, 39, -13), (12, 45, 9), trigger=1, start_flag="l5_feed_3", waves=["skitter*4, spitter", "stalker"], next_when_left=1, spawns=[(-4, 40, -10.6, 180, FOOT), (9.4, 40, -11.4, 120, FOOT), (15.5, 40, -30, 160, FOOT)])
     L.node("EngineFeed", (8.6, 41.3, 5.4), -145, name="Feed3", number=3); L.mark("feed 3", 7.4, 40, 4.2); L.log("Tally", -5.4, 41.0, 2.4, *T.TALLY, yaw=-60)
-    L.pickup("rivets", 4.2, 40, -11.6, 18); L.pickup("rivets", -5.4, 40, 6.6, 18); L.pickup("injector", 9.6, 40, -10.8, 1); L.pickup("shells", -5.2, 40, -9.4, 6); L.pickup("rivets", 14.4, 40, -28.8, 18); L.pickup("shells", 16.4, 40, -28.8, 6); L.pickup("amber", 34.4, 31.6, -47.4, 1)
+    L.pickup("rivets", 4.2, 40, -11.6, 18); L.pickup("rivets", -5.4, 40, 6.6, 18); L.pickup("injector", 9.6, 40, -10.8, 1); L.pickup("shells", -5.2, 40, -9.4, 6); L.pickup("rivets", 14.4, 40, -28.8, 18); L.pickup("shells", 15.5, 40, -29.8, 6); L.pickup("amber", 34.4, 31.6, -47.4, 1)
     L.node("EngineMembrane", (0, 45.4, -36.0), 0, name="RoofSkin", garden_side=-1.0, half_width=2.8, half_height=3.1, opens_on="l5_answered")
     # The first pump, on the roof of the rig head
     q = rig(38, -2, 0) + (0, 36.9, 0); L.node("GrapplePoint", p3(rig(24, 1.0, 45.0)), name="HookSpan"); L.node("GrapplePoint", p3(rig(33.8, -3.2, 39.6)), name="HookPump"); L.secret("FirstPump", tuple(q - (3.4, 0.2, 3.4)), tuple(q + (3.4, 3, 3.4)), "The first pump", reach=False)
@@ -159,7 +159,7 @@ def boss(L):
     # Hooks round the ring, then up
     for k, (phi, r, y) in enumerate(((-25, 21, 11.6), (28, 22.5, 12.2), (64, 27.0, 12.4), (95, 23, 12.2), (150, 22, 11), (-90, 21, 11.2), (-150, 22, 11.0))): L.node("GrapplePoint", p3(at(phi, r, y)), name=f"HookRing{k}")
     for k, (r, l, y) in enumerate(((28.4, -4.5, 20.6), (28.4, 6.6, 20.6), (15.6, 7.4, 20.8))): L.node("GrapplePoint", p3(rig(r, l, y)), name=f"HookDeck{k}")
-    w = rig(29.35, -1.1, 8.0); L.node("Ladder", p3(w), yaw_to(w, (0, 8, 0)), name="DeckLadder", size=(0.8, 9.2, 0.9)); L.link(p3(rig(29.9, -1.1, 8.0)), p3(rig(27.8, -1.1, 17.0)), both=True, kind="ladder", enemies=False)
+    w = rig(29.35, -1.1, 8.0); L.node("Ladder", p3(w), yaw_to(w, (0, 8, 0)), name="DeckLadder", size=(0.8, 9.2, 0.9)); b = rig(28.97, -1.1, 8.0); L.node("EngineRungs", p3(b), yaw_to(w, (0, 8, 0)), name="DeckLadderBack"); L.link(p3(rig(29.9, -1.1, 8.0)), p3(rig(27.8, -1.1, 17.0)), both=True, kind="ladder", enemies=False)
     for a, b in (((at(-9, 23, 8)), at(17, 23, 8)), (at(41, 24.5, 8), at(51, 25.5, 8)), (at(71, 25.5, 8), at(81, 24.5, 8))): L.link(p3(a), p3(b), both=True, kind="jump")
     for phi, r, k, n in ((-20, 31, "rivets", 18), (35, 31.5, "shells", 6), (110, 33.5, "rivets", 18), (150, 34, "injector", 1), (-75, 34, "injector", 1), (-105, 34, "shells", 6), (180, 34, "rivets", 18)): L.pickup(k, *at(phi, r, 2.25 if abs(phi) > 60 else 0.05), n)
     for phi, r, k, n in ((29, 24, "injector", 1), (94, 25, "rivets", 18), (0, 24, "shells", 6), (61, 28.6, "rivets", 12)): L.pickup(k, *at(phi, r, 8.02), n)
