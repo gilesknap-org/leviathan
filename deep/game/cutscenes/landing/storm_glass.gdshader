@@ -80,7 +80,7 @@ void fragment() {
 		float down = texture(noise, vec2(q.x * 2.6, q.y * 0.22 + clock * 0.16)).x * 0.6 + texture(noise, vec2(q.x * 6.1, q.y * 0.5 + clock * 0.33)).y * 0.4;
 		vec3 b = beads(q, 0.016, 0.5, 3.0); float streams = smoothstep(0.52, 0.66, down);
 		n = normalize(n + vec3((down - 0.5) * 0.5, b.y * b.z * 0.5, (down - 0.5) * 0.5));
-		float f = 0.04 + 0.96 * pow(1.0 - max(dot(n, -look), 0.0), 5.0);
+		float f = 0.04 + 0.96 * pow(1.0 - clamp(dot(n, -look), 0.0, 1.0), 5.0);
 		vec3 shine = sky_glow(reflect(look, n)) * f + sky_glow(vec3(0.0, 1.0, 0.0)) * (streams * 0.55 + b.z * step(0.4, -b.y) * 1.6) + BOLT * flash * f * 0.2;
 		// Breath on the inside takes a little of the lamps
 		shine += vec3(1.0, 0.60, 0.28) * 0.010 * (0.5 + down) * step(at.z, -0.3);
@@ -158,7 +158,7 @@ void fragment() {
 	vec3 col = mix(through, sea, blind * (hold > 0.3 ? 0.99 : 0.93));
 	float a = max(max(w.z * mix(1.0, 0.35, smoothstep(0.05, 0.4, left_on)), film * 0.25), max(max(river_on, full * 0.9) * 0.92, blind));
 	// Bare glass still catches a little of the room
-	float f = pow(1.0 - abs(dot(normalize(NORMAL), normalize(VIEW))), 4.0);
+	float f = pow(max(1.0 - abs(dot(normalize(NORMAL), normalize(VIEW))), 0.0), 4.0);
 	vec3 haze = above * 0.10 + cabin * f;
 	ALPHA = clamp(a + 0.05, 0.0, 1.0);
 	ALBEDO = mix(haze, col, a / max(a + 0.05, 0.001));

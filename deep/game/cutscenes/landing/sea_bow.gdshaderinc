@@ -11,7 +11,8 @@ float wake_height(vec2 p) {
 	float go = smoothstep(0.4, 4.5, way), wide = 0.82 + 0.045 * max(s, 0.0), off = (c - ridge(s)) / wide;
 	float hard = go * (0.46 + 0.80 * plunge);
 	float h = hard * 0.95 * exp(-max(s, 0.0) * 0.085) * exp(-off * off) * smoothstep(-1.5, 2.2, s);
-	h -= hard * 0.34 * exp(-max(s - 2.0, 0.0) * 0.10) * exp(-pow(off * 0.75 + 1.35, 2.0)) * smoothstep(0.0, 3.0, s);
+	float trough = off * 0.75 + 1.35;         // multiplied out: pow() of what is below zero is nothing at all on some cards
+	h -= hard * 0.34 * exp(-max(s - 2.0, 0.0) * 0.10) * exp(-trough * trough) * smoothstep(0.0, 3.0, s);
 	// a second, smaller ridge inside the first
 	float off2 = (c - ridge(s - 4.5)) / (wide * 0.8);
 	h += hard * 0.34 * exp(-max(s - 4.5, 0.0) * 0.07) * exp(-off2 * off2) * smoothstep(4.5, 7.5, s);

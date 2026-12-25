@@ -82,13 +82,21 @@ void fragment() {
 	float streak2 = texture(foam_map, vec2(drift.y / 90.0, drift.x / 31.0 + 0.4)).g;
 	float back = smoothstep(0.10, -0.12, s.z);          // the side the wave has already left
 	float crest = smoothstep(0.70, 1.05, high + (patches - 0.45) * 1.5 + (here * 1.7 - 0.50) * aloft) * mix(0.55, 1.0, open_sea);
+	// Close by, what is one white sheet from afar is lace of a hand's breadth, and the dark water stands in its holes
+	float close = smoothstep(55.0, 14.0, dist);
+	float bubbles = 0.5, relief = smoothstep(26.0, 5.0, dist);
 	float web = lace * 0.62 + lace2 * 0.5;
-	float white = smoothstep(1.02 - crest * 1.02, 1.28 - crest * 0.80, web) * smoothstep(0.02, 0.35, crest);
+	if (close > 0.0) {
+		float hand = texture(foam_map, (turn * drift) / 2.3 + 0.7).r;
+		bubbles = hand * 0.55 + texture(foam_map, drift / 0.83).r * 0.45;
+		web = mix(web, lace * 0.40 + lace2 * 0.28 + hand * 0.42, close);
+	}
+	float white = smoothstep(1.02 - crest * mix(1.02, 0.52, close), 1.28 - crest * mix(0.80, 0.56, close), web) * smoothstep(0.02, 0.35, crest);
 	float trail = smoothstep(0.30, 0.95, high + 0.35 + (patches - 0.5) * 1.3 + (here * 1.2 - 0.36) * aloft) * mix(0.35, 1.0, back) * mix(0.55, 1.0, open_sea);
 	white = max(white, trail * smoothstep(0.50, 0.86, lace * 0.55 + streak2 * 0.62) * 0.55);
 	white = max(white, smoothstep(0.56, 0.86, streak * 0.60 + streak2 * 0.52) * (0.10 + 0.42 * back * gust * open_sea));
 	// Round the boat: the wave she pushes, breaking along its top; the wash between it and her side; what she leaves astern
-	float milk = 0.0, relief = 0.0, bubbles = 0.5;
+	float milk = 0.0;
 	vec2 rel = p - boat_at; float astern = 7.2 - dot(rel, track), off = dot(rel, vec2(-track.y, track.x));
 	if (astern > -3.0 && astern < 480.0 && abs(off) < 48.0) {
 		const float e = 0.12;
@@ -107,7 +115,7 @@ void fragment() {
 		float ragged = from_ridge + (shreds - 0.45) * 1.5;
 		float fades = exp(-max(astern - 3.0, 0.0) * 0.052) * smoothstep(-0.9, 1.6, astern) * hard;
 		float lip = exp(-ragged * ragged * 9.0) * fades * 1.25;
-		float face = exp(-from_ridge * from_ridge * (from_ridge > 0.0 ? 1.1 : 0.8)) * fades * (0.52 + 0.30 * smoothstep(1.5, 9.0, astern));
+		float face = exp(-from_ridge * from_ridge * (from_ridge > 0.0 ? 1.1 : 0.8)) * fades * (0.44 + 0.26 * smoothstep(1.5, 9.0, astern));
 		float wash = smoothstep(0.2, -1.0, from_ridge) * exp(-max(astern - 6.0, 0.0) * 0.050) * smoothstep(0.0, 2.5, astern) * (0.30 + 0.30 * hard);
 		float aft = astern - 14.2, band = 1.9 + 9.0 * (1.0 - exp(-max(aft, 0.0) * 0.0061));
 		float churn = smoothstep(-0.8, 0.8, aft) * smoothstep(band * 1.25, band * 0.55, c + (clots - 0.45) * 1.8) * mix(exp(-max(aft, 0.0) * 0.017), exp(-max(aft, 0.0) * 0.006), 0.5) * go * (0.65 + 0.35 * smoothstep(0.0, band, c));
@@ -116,9 +124,7 @@ void fragment() {
 		float holds = 1.10 - push * 0.74;
 		white = max(white, smoothstep(holds, holds + 0.20, torn + (clots - 0.45) * 0.45) * min(push * 2.2, 1.0));
 		milk = clamp(max(churn * 1.1, max(lip * 0.6, wash * 0.8)), 0.0, 1.0);
-		// Close by, froth is bubbles and ridges, and it is thinner here than there
-		relief = smoothstep(26.0, 5.0, dist) * max(steep, smoothstep(3.0, 0.0, side));
-		bubbles = fine.r * 0.5 + texture(foam_map, tp / 0.83).r * 0.5;
+		if (relief > 0.0) bubbles = mix(bubbles, fine.r * 0.5 + texture(foam_map, tp / 0.83).r * 0.5, steep);
 		slope += (r1.xy * 0.10 + r2.xy * 0.12) * relief;
 	}
 	// Against the cliffs it goes white and falls back

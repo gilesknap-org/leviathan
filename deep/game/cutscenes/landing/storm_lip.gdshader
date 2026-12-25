@@ -39,7 +39,7 @@ void fragment() {
 	float lace = texture(foam_map, run * vec2(1.0, 0.45)).r * 0.55 + texture(foam_map, run * vec2(2.7, 1.1) + 0.4).r * 0.45;
 	n = normalize(n + vec3(lace - 0.5, 0.0, texture(foam_map, run * 1.6).b - 0.5) * 0.7);
 	if (dot(n, v) < 0.0) n = -n;
-	float f = 0.03 + 0.97 * pow(1.0 - max(dot(n, v), 0.0), 4.0);
+	float f = 0.03 + 0.97 * pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 4.0);
 	vec3 above = sky_glow(vec3(0.0, 1.0, 0.0)) + sky_glow(vec3(0.0, 0.1, -1.0)) * 0.8;
 	// The head of it breaks, and so does the edge where it tears off the sea
 	float white = smoothstep(0.55, 1.20, lies.y * 0.62 + lace * 0.80) + smoothstep(0.80, 1.0, lace + (1.0 - lies.z) * 0.3) * 0.6;

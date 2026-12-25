@@ -62,7 +62,7 @@ func build(_scene: Node3D, beats: Dictionary) -> void:
 	_drops.set_shader_parameter(&"sheets", load(HERE + "spray.webp"))
 	share_swell(_drops)
 	var crowd := MeshInstance3D.new()
-	crowd.mesh = LandingStorm._crowd(int(2200 * float(Quality.get_value("particles"))))
+	crowd.mesh = LandingStorm._crowd(int(2600 * float(Quality.get_value("particles"))))
 	crowd.material_override = _drops
 	crowd.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	crowd.gi_mode = GeometryInstance3D.GI_MODE_DISABLED

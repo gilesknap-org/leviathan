@@ -21,16 +21,16 @@ void vertex() {
 	float s = 0.2 + 8.5 * pow(h.x, 1.5), side = h.y < 0.5 ? -1.0 : 1.0; vec2 across = vec2(-track.y, track.x) * side;
 	vec2 from = boat_at - track * way * age + track * (7.2 - s) + across * (ridge(s) + (g.x - 0.5) * 0.7);
 	float up = swell_at(from, clock - age).x + wake_height(from + track * way * age);
-	float hard = smoothstep(0.4, 4.5, way) * (0.25 + 0.95 * plunge) * exp(-s * 0.13), leap = (0.8 + 2.7 * g.y) * (0.45 + 0.75 * hard);
+	float hard = smoothstep(0.4, 4.5, way) * (0.25 + 0.95 * plunge) * exp(-s * 0.13), leap = (1.2 + 3.6 * g.y * g.y) * (0.5 + 0.8 * hard);
 	vec3 v = vec3(across.x, 0.0, across.y) * (0.7 + 2.0 * g.z) * hard + vec3(track.x, 0.0, track.y) * way * 0.45 * h.z + vec3(0.0, leap, 0.0);
 	vec3 air = vec3(0.4, 0.0, 2.6);
 	vec3 at = vec3(from.x, up - 0.04, from.y) + v * age + air * age * age - vec3(0.0, 4.9, 0.0) * age * age;
 	vec3 wp = at + origin, now = v + air * 2.0 * age - vec3(0.0, 9.81, 0.0) * age, to = CAMERA_POSITION_WORLD - wp; float d = length(to); to /= d;
-	float size = big ? mix(0.10, 0.28, g.x) * (0.7 + age * 1.2) : mix(0.004, 0.013, g.x * g.x), px = abs(2.2 * d / (PROJECTION_MATRIX[1][1] * VIEWPORT_SIZE.y));
+	float size = big ? mix(0.03, 0.08, g.x) * (0.7 + age * 1.2) : mix(0.004, 0.015, g.x * g.x), px = abs(2.2 * d / (PROJECTION_MATRIX[1][1] * VIEWPORT_SIZE.y));
 	float wide = big ? size : max(size, px);
-	solid = smoothstep(0.0, 0.05, age) * smoothstep(life, life * 0.5, age) * step(h.z * 0.9, hard) * min(size / wide * 1.4, 1.0) * (big ? 0.55 : 0.9) * smoothstep(60.0, 30.0, d) * smoothstep(0.4, 1.2, d);
+	solid = smoothstep(0.0, 0.05, age) * smoothstep(life, life * 0.5, age) * step(h.z * 0.7, hard) * min(size / wide * 1.4, 1.0) * (big ? 0.55 : 0.9) * smoothstep(60.0, 30.0, d) * smoothstep(1.0, 5.0, d);
 	vec3 along = big ? normalize(cross(to, vec3(0.0, 1.0, 0.0))) : normalize(now + 1e-4), over = normalize(cross(along, to));
-	vec3 placed = wp + over * corner.x * wide * (big ? 1.0 : 0.5) + along * corner.y * (big ? wide : max(length(now) * 0.012, wide * 0.6));
+	vec3 placed = wp + over * corner.x * wide * (big ? 1.0 : 0.5) + along * corner.y * (big ? wide : max(length(now) * 0.022, wide * 0.6));
 	lit = sky_glow(vec3(0.0, 1.0, 0.0)) * 2.3 + BOLT * flash * 0.13 + LANTERN * (in_search(wp) * 0.9 + in_beam(wp) * 0.3);
 	for (int i = 0; i < 8; i++) if (own[i].w > 0.0) { float far = distance(own[i].xyz, wp); lit += own_color[i] * 0.050 / (1.0 + far * far / (own[i].w * own[i].w)); }
 	shred = big ? 1.0 : 0.0;

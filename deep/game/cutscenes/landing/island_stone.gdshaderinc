@@ -49,7 +49,7 @@ void fragment() {
 	float lit = max(dot(n, l), 0.0);
 	float shine = pow(max(dot(n, normalize(l + v)), 0.0), 26.0) * (0.25 + 1.3 * smoothstep(0.45, 0.75, run));
 	vec3 above = sky_glow(vec3(0.0, 1.0, 0.0)) * (0.5 + 0.5 * n.y);
-	float edge = pow(1.0 - abs(dot(normalize(up_normal), v)), 5.0) * smoothstep(-0.2, 0.5, up_normal.y);
+	float edge = pow(max(1.0 - abs(dot(normalize(up_normal), v)), 0.0), 5.0) * smoothstep(-0.2, 0.5, up_normal.y);
 	// Not every edge: only where water stands on it
 	float broken = smoothstep(0.50, 0.70, texture(noise, vec2(p.x + p.z * 0.6, p.y * 0.8) * 0.043).y * 0.6 + run * 0.4) * smoothstep(0.35, 0.75, n.y);
 	vec3 col = base * (above * 0.9 + BOLT * flash * (lit * 0.55 + 0.010)) + BOLT * flash * (shine * mix(0.12, 0.55, broken) + edge * broken * 0.30);
