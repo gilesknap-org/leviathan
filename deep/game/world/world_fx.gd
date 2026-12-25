@@ -20,6 +20,8 @@ signal beat(strength: float)
 @export var tide_height := 0.0
 @export var dust := 0.5
 @export var ceiling_dust := true
+## 1: rain gets to what is made to be wet, and puddles hold a little of the sky. 0: neither, as in a cave. Below 0: whichever the environment has.
+@export var open_sky := -1.0
 ## [{preset, lo, hi, fade}] boxes, later ones win.
 @export var places: Array[Dictionary] = []
 
@@ -70,6 +72,8 @@ func _ready() -> void:
 			settings.apply_environment(environment.environment)
 	add_to_group(&"world_quality")
 	_find_shore()
+	var above := environment and environment.environment.background_mode == Environment.BG_SKY
+	RenderingServer.global_shader_parameter_set(&"open_sky", open_sky if open_sky >= 0.0 else float(above))
 	# Water and anything afloat in group "tidal" rides the tide
 	for node: Node3D in get_tree().get_nodes_in_group(&"tidal"):
 		_tidal[node] = node.position.y

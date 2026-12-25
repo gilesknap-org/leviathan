@@ -1,8 +1,10 @@
 """Scanned CC0 models (docs/ASSETS.md) cut, fitted and thinned to stand in for kit pieces of the same name.
 Each keeps the outline of the piece it replaces, whose collision stays. Written like the raw kit, for adopt_scans.gd.
+A level's own rock is in its folder: levels/<id>/scans.py has pieces(S), S being this module, and gives {name: function} (docs/LOOK.md).
 
-  scan_models.py <scans folder> [piece...]
+  scan_models.py <scans folder> [piece | <level id> | <level id>/<piece> ...]
 """
+import importlib.util
 import json
 import math
 import sys
@@ -13,6 +15,7 @@ from PIL import Image
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 
+import crags
 import export
 from meshes import simplify
 from solids import Mesh, euler, normals
@@ -285,28 +288,11 @@ def desk():
 STEP = lambda a, b, v: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(v, float) - a) / (b - a), 0, 1))
 
 
-def station_ground():
-    sys.path.insert(0, str(export.HERE.parents[1] / "game/levels/l1_station"))
-    import layout
-    return layout.ground
-
-
-def drape(asset, tris, face, along, heights, reach, brow=1.0, relief=1.0, flip=False, part=(0, 1), stem=None):
-    """face: "west", "east" (a wall along z) or "back" (a wall along x). along: from, to. heights: from, to. reach: where the slope begins and ends."""
-    ground = station_ground()
+def drape(ground, asset, tris, face, along, heights, reach, brow=1.0, relief=1.0, flip=False, part=(0, 1), stem=None):
+    """A scanned cliff on open ground, whose height is ground(x, z). face: "west", "east" (a wall along z) or "back" (a wall along x). along: from, to. heights: from, to. reach: where the slope begins and ends."""
     s = one(scan(asset, "scan_" + asset, stem=stem)).thin(tris)
-    x, y, z = s.v.T
-    if s.n[:, 2].mean() < 0:
-        x, z = -x, -z
-    u, v = (x - x.min()) / np.ptp(x), (y - y.min()) / np.ptp(y)
-    keep = (u >= part[0]) & (u <= part[1])
-    u = (u - part[0]) / (part[1] - part[0])
-    if flip:
-        u = 1 - u
-    # The scan's own lean goes, its ledges stay
-    fit = np.stack([np.ones_like(u), u, u * u, v, v * v], 1)
-    d = z - fit @ np.linalg.lstsq(fit, z, rcond=None)[0]
-    d = np.clip((d - np.percentile(d, 30)) * relief, -1.2, 2.6)
+    u, v, d, keep = crags.relief(s, part, flip)
+    d = np.clip(d * relief, -1.2, 2.6)
     a, h = along[0] + u * (along[1] - along[0]), heights[0] + v * (heights[1] - heights[0])
     steps = np.linspace(reach[0], reach[1], 64)
     grid = np.stack([ground(np.full_like(a, q), a) if face != "back" else ground(a, np.full_like(a, q)) for q in steps], 1)
@@ -339,9 +325,9 @@ def drape(asset, tris, face, along, heights, reach, brow=1.0, relief=1.0, flip=F
     return Part(s.mat, p[used], n[used], s.uv[used], inv.reshape(-1, 3))
 
 
-def lie(asset, mat, tris, spots, seed, sunk=.42, flat=.8):
-    """One stone many times on the level's own ground. spots: x, z, radius."""
-    rng, ground, out = np.random.default_rng(seed), station_ground(), []
+def lie(ground, asset, mat, tris, spots, seed, sunk=.42, flat=.8):
+    """One stone many times on ground(x, z). spots: x, z, radius."""
+    rng, out = np.random.default_rng(seed), []
     base = one(scan(asset, mat)).thin(tris)
     base = base.move(at=-(base.v.min(0) + base.v.max(0)) / 2)
     base = base.move(scale=2 / np.ptp(base.v, axis=0).max(), at=(0, 0, 0))
@@ -352,47 +338,17 @@ def lie(asset, mat, tris, spots, seed, sunk=.42, flat=.8):
     return one(out)
 
 
-def points():
-    """Where the headlands run into the sea: fallen rock in place of a bare slope."""
-    rng, spots = np.random.default_rng(21), []
-    for side in (-1, 1):
-        for _ in range(64):
-            z = rng.uniform(49, 67); x = side * rng.uniform(27.5 + max(0, 53 - z) * 1.2, 55)
-            spots.append((x, z, rng.uniform(.5, 1.1) * (2.1 if rng.random() < .3 else 1)))
-    return spots
-
-
-def strand():
-    """Stones the size of a fist to a head, in drifts along the old tide lines."""
-    rng, spots = np.random.default_rng(22), []
-    for k in range(34):
-        x = rng.uniform(-24, 24)
-        z = 55 + 3 * math.sin(x / 9 + .6) + rng.choice([-1.2, -5.5, -10]) + rng.normal(0, .5)
-        if abs(x) < 3.2 and z > 44:
-            continue
-        for _ in range(rng.integers(5, 12)):
-            spots.append((x + rng.normal(0, 1.1), z + rng.normal(0, .35), rng.uniform(.05, .15)))
-    # There the sand has been carved away since
-    return [s for s in spots if not (-24.5 < s[0] < -19.8 and 46.2 < s[1] < 47.5)]
-
-
-LEVEL = {
-    "l1_station/crags_points": lambda: [lie("namaqualand_boulder_04", "scan_boulder_e", 520, points()[::2], 5), lie("boulder_01", "scan_boulder_b", 420, points()[1::2], 6)],
-    "l1_station/strand": lambda: [lie("namaqualand_boulder_06", "scan_boulder_d", 90, strand(), 7)],
-    "l1_station/crags_west": lambda: [one([drape("coastal_cliff_02", 46000, "west", (43.6, 7.0), (.9, 9.6), (-23.6, -33.4), 1.1)])],
-    "l1_station/crags_cave": lambda: [drape("namaqualand_cliff_01", 14000, "west", (53.0, 42.6), (4.3, 9.6), (-23.6, -33.4), .7)],
-    "l1_station/crags_east": lambda: [one([drape("coastal_cliff_02", 24000, "east", (7.0, 24.0), (.9, 9.2), (24.6, 34.4), 1.0, part=(0, .5)),
-        drape("coastal_cliff_02", 24000, "east", (43.0, 53.0), (.9, 8.6), (24.6, 34.4), 1.0, part=(.5, .85))])],
-    "l1_station/crags_back": lambda: [one([drape("namaqualand_cliff_02", 24000, "back", (-36.0, -16.2), (.9, 13.6), (5.6, 2.6), .8), drape("namaqualand_cliff_02", 24000, "back", (20.2, 38.0), (.9, 13.6), (5.6, 2.6), .8, flip=True),
-        drape("namaqualand_cliff_02", 24000, "back", (-17.0, 21.0), (8.4, 13.8), (5.6, 2.6), .7)])],
-}
-PIECES.update(LEVEL)
-
-
 if __name__ == "__main__":
     out = export.BUILD / "scans"
     blob, table = export.Blob(out / "kit.bin"), {}
-    for name in sys.argv[2:] or PIECES:
+    asked = sys.argv[2:] or [*PIECES, *(f.parent.name for f in sorted(crags.LEVELS.glob("*/scans.py")))]
+    for id in {n.split("/")[0] for n in asked if (crags.LEVELS / n.split("/")[0] / "scans.py").exists()}:
+        spec = importlib.util.spec_from_file_location(id + "_scans", crags.LEVELS / id / "scans.py")
+        mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+        own = {f"{id}/{n}": f for n, f in mod.pieces(sys.modules[__name__]).items()}
+        PIECES.update(own)
+        asked = [q for n in asked for q in (own if n == id else [n])]
+    for name in asked:
         # A name that is no scan is a piece of the kit, to have one made anew without the rest
         parts = PIECES[name]() if name in PIECES else ours(__import__("kit").build(name)[0])
         table[name] = [blob.surface(p.mat, p.v, p.n, p.c, p.i, p.uv) for p in parts]

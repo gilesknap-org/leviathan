@@ -21,6 +21,7 @@ shader_parameter/painted = true
 shader_parameter/paint = Color(0.53333336, 0.14509805, 0.10980392, 1)
 shader_parameter/enamel_nrh = ExtResource("3_8661g")
 shader_parameter/brightness = null
+shader_parameter/adrift = null
 shader_parameter/wear = null
 shader_parameter/grime = null
 shader_parameter/streaks = null

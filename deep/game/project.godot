@@ -60,6 +60,10 @@ shore_height={
 "type": "float",
 "value": -1000.0
 }
+open_sky={
+"type": "float",
+"value": 0.0
+}
 gloom={
 "type": "vec3",
 "value": Vector3(0.02, 0.025, 0.03)

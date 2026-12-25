@@ -68,7 +68,7 @@ origins; its `TABLE` is the map between the two, and one line there adds a model
 
 **Scans.** `build.sh scans <folder>` (after `scans.py fetch`) lays scanned CC0 pieces over the kit's of the same name: rocks, jetty, boots, chair, desk. Shapes and
 `kit.json` stay as they are, so levels need no new build, but run it again after `build.sh kit` or `adopt`, which put the old pieces back. A name with a level in it
-(`l1_station/crags_west`) is that level's own dressing: cliffs bent over `layout.ground()`, loaded by `l1_station.gd` with a shape each. Run those again when the ground changes.
+(`l1_station/crags_west`) is that level's own dressing, from its `scans.py`, placed with `L.crag()`. Run those again when the ground changes. How to use all this: [LOOK.md](LOOK.md).
 Wear, stains and rust runs lie over painted and poured surfaces in world space (`age.gdshaderinc`), so two of the same piece never look alike. The tide's line and the wet
 near the sea come from `shore.gdshaderinc`; `WorldFx` finds the sea by itself. List and licences: [ASSETS.md](ASSETS.md).
 

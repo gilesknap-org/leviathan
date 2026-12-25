@@ -21,6 +21,7 @@ shader_parameter/painted = null
 shader_parameter/paint = null
 shader_parameter/enamel_nrh = ExtResource("3_j26s4")
 shader_parameter/brightness = null
+shader_parameter/adrift = null
 shader_parameter/wear = 0.0
 shader_parameter/grime = null
 shader_parameter/streaks = 0.0
