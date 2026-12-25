@@ -56,13 +56,23 @@ func _restore() -> void:
 		bore.gone()
 		_hide(["Trunk", "Shell"])
 		WorldFx.current.interval = 9.0
+		if Game.flag(&"l5_out"):
+			_clear_fights()
+			WorldFx.current.strength = 0.15
+			Music.set_theme(&"ending")
+			Game.set_objective("Down to the Nellie")
+			return
 		_run_for_it(clampf(EngineEscape.due(player.global_position.y - 6.0), 0.0, 160.0))
 		return
 	Game.set_flag(&"l5_pulled", false)
+	# Put back on the balcony, the zone has spoken before anyone here listened
+	if zone and zone.name == &"Balcony" and not Game.flag(&"l5_seen"):
+		_first_sight()
 	heart.ease_pace(true)
 	if Game.flag(&"l5_brood_dead"):
 		_hide(["Shell"])
 		bore.still()
+		Game.set_objective("Go to the wound")
 	elif heart.feeds_shut() == 3:
 		bore.still()
 	if Game.flag(&"warden_truce"):
@@ -81,6 +91,8 @@ func _first_sight() -> void:
 	Music.set_state(&"silence")
 	await Story.cutscene(&"cs_heart")
 	Game.set_objective("Find a way to the bore")
+	# The lookout saved a step before this scene; without this a death in the yard would bring it back
+	($Play/Lookout as Checkpoint).activate()
 	await get_tree().create_timer(8.0, false).timeout
 	Music.set_state(&"calm")
 
@@ -130,6 +142,9 @@ func _find_brood() -> void:
 			brood = child
 	if not brood or fight.done:
 		return
+	if Game.flag(&"l5_brood_dead"):           # saved on the deck before the last of her young had dropped
+		fight.load_state(true)
+		return
 	brood.perches = $Play/Perches
 	brood.process_mode = Node.PROCESS_MODE_DISABLED
 	brood.phase_changed.connect(_on_phase)
@@ -154,6 +169,10 @@ func _wake_brood() -> void:
 	if heart.feeds_shut() < 3 or Game.flag(&"l5_brood_dead") or fight.running or not is_instance_valid(brood):
 		return
 	Story.cancel(&"d5_sacs")
+	# Kept now: the ring's edge may have been reached two feeds ago
+	var edge: Checkpoint = $Play/RingEdge
+	edge.restore_health = 80.0
+	edge.activate()
 	await Story.cutscene(&"l5_wake")
 	Game.set_objective("Kill the Brood Mother")
 	brood.process_mode = Node.PROCESS_MODE_INHERIT
@@ -277,14 +296,17 @@ func _said_go() -> void:
 
 # ---- the way out ----------------------------------------------------------------
 
-func _run_for_it(at_clock: float) -> void:
-	# Whatever still hides in the corners has other things to think about now
+## Whatever still hides in the corners has other things to think about now.
+func _clear_fights() -> void:
 	for zone: EncounterZone in find_children("*", "EncounterZone", true, false):
 		zone.monitoring = false
 		zone.done = true
 		for e in zone.get_children():
 			if e is Enemy:
 				e.queue_free()
+
+func _run_for_it(at_clock: float) -> void:
+	_clear_fights()
 	Game.set_objective("Get out. Go up")
 	Music.set_theme(&"engine")
 	Music.set_state(&"combat")
