@@ -276,7 +276,7 @@ func _walk(goal: Vector3, title: String, within := REACH) -> void:
 			if left < best - 0.3:
 				best = left
 				still = 0.0
-			if still > 3.0 and _bot.goal == goal and await _climb_out(goal, title):
+			if still > 3.0 and await _climb_out(_bot.goal, title):
 				still = 0.0
 				best = INF
 		else:

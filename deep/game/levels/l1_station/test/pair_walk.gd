@@ -477,7 +477,7 @@ func _line() -> void:
 		return
 	await _walk(Vector3(1.2, 0, 72.4) if holds else Vector3(2.7, 0, 71.4), "the edge", 0.6)
 	_hands(false)
-	await _meet("edge")
+	await _meet("jetty edge")
 	var line := CoopLine.current
 	var tool := LineTool.of(_player)
 	var wet := [0]
@@ -489,27 +489,27 @@ func _line() -> void:
 		_good(await _clip(tool, line), "one tap clips on")
 		await _tap_key(KEY_CTRL)
 		_good(await _until(func() -> bool: return tool.braced, 2.0), "and one braces")
-		await _meet("braced")
-		await _meet("over the edge")
+		await _meet("jetty braced")
+		await _meet("jetty over the edge")
 		_press_key(KEY_W, true)
 		_good(await _ticks_until(func() -> bool: return _pal().global_position.y < -1.75, 12.0), "the other is let down to %.2f" % _pal().global_position.y)
 		_press_key(KEY_W, false)
-		await _meet("released")
+		await _meet("jetty released")
 		_press_key(KEY_S, true)
 		_good(await _ticks_until(func() -> bool: return _pal().motor.on_ground and _pal().global_position.y > -0.3, 20.0), "and hauled up again to %.2f" % _pal().global_position.y)
 		_press_key(KEY_S, false)
 		await _tap_key(KEY_CTRL)
 	else:
-		await _meet("braced")
+		await _meet("jetty braced")
 		await _look_until(func() -> Vector3: return Vector3(2.7, 1.4, 60), func() -> bool: return false, 0.6)
 		_bot._key("forward", true)
 		_good(await _ticks_until(func() -> bool: return tool.hanging, 5.0), "the other steps off and hangs")
 		_bot._key("forward", false)
-		await _meet("over the edge")
+		await _meet("jetty over the edge")
 		var point := jetty.release.use.use_point()
 		_good(await _press_long(point, func() -> bool: return jetty.release.on, 25.0), "the release is in reach, from %s" % _here())
 		_bot.release_all()
-		await _meet("released")
+		await _meet("jetty released")
 		var time := 0.0
 		while time < 20.0 and not (_player.is_on_floor() and _player.global_position.y > -0.3):
 			_look(Vector3(_player.global_position.x, 1.5, 76))
@@ -518,13 +518,13 @@ func _line() -> void:
 			time += 1.0 / 60.0
 		_bot.release_all()
 		_good(wet[0] == 0, "they were hauled up, not fished out: %s" % _here())
-	await _meet("up")
+	await _meet("jetty up")
 	_good(await _until(jetty.span.is_open, 10.0), "the span is down")
 	if holds:
 		await _look_until(func() -> Vector3: return _player.global_position + Vector3(3, 9, 6), func() -> bool: return tool.target == null, 2.0)
 		await _tap_key(KEY_C)
 		_good(await _until(func() -> bool: return not line.strung(), 3.0), "the Line is put away")
-	await _meet("unclipped")
+	await _meet("jetty unclipped")
 	_hands(true)
 	await _leap(Vector3(1.4 if holds else 2.8, 0, 71.6), Vector3(1.4 if holds else 2.8, 0, 65), "the step")
 	await _walk(Vector3(2, 0, 57), "the shore half")
@@ -539,26 +539,26 @@ func _wires() -> void:
 	_good(is_instance_valid(room.hatch) and room.shutters.all(func(s: LiveShutter) -> bool: return s.t < 0.05), "the shutters are dead and the hatch is bolted")
 	await _walk(Vector3(-1.5, -4, -24.6) if first else Vector3(-3.0, -4, -25.6), "the socket", 0.5)
 	_hands(false)
-	await _meet("clip")
+	await _meet("tunnel clip")
 	var tool := LineTool.of(_player)
 	if first:
 		_good(await _clip(tool, line), "clipped on")
 		await _plug(room.sockets[0])
-	await _meet("plugged")
+	await _meet("tunnel plugged")
 	if first:
-		await _mind_slack("through")
+		await _mind_slack("tunnel through")
 		_good(await _until(func() -> bool: return room.sockets[1].user == 1 - Pair.slot_of(_player), 2.0), "the other is plugged in at the second socket")
 		await _tap_key(KEY_SPACE)
 		_good(await _until(func() -> bool: return room.sockets[0].user < 0, 2.0), "and this one lets go of the first")
 		await _wade([Vector3(5.6, -5.9, -29.6), Vector3(8.0, -6.5, -34.6), Vector3(6.9, -6.6, -40.0), Vector3(4.2, -6.6, -43.4), Vector3(1.0, -6.5, -46.6), room.place(2, Vector3(0.8, 0.1, -1.2)).origin])
 		_hands(false)
 		_good(await _press(room.release.use.use_point(), func() -> bool: return room.release.on, room.release.hold_time), "the release is in reach, from %s" % _here())
-		_note("released")
+		_note("tunnel released")
 	else:
 		await _wade([Vector3(5.6, -5.9, -29.6), Vector3(8.0, -6.5, -34.6), Vector3(6.9, -6.6, -40.0), room.place(1, Vector3(0.8, 0.1, -1.2)).origin])
 		await _plug(room.sockets[1])
-		_note("through")
-		await _mind_slack("released")
+		_note("tunnel through")
+		await _mind_slack("tunnel released")
 		await _tap_key(KEY_SPACE)
 	_good(await _until(func() -> bool: return bool(Game.flag(PairTunnel.SOLVED)), 3.0), "the shutters are open for good; the Line touched the water %d times" % shorts[0])
 	await _look_until(func() -> Vector3: return _player.global_position + Vector3(0, 9, 1), func() -> bool: return tool.target == null, 1.0)
@@ -586,15 +586,15 @@ func _plates() -> void:
 	if not _good(await _ticks_until(func() -> bool: return v.sealed, 8.0), "the glass door shuts behind them, from %s" % _here()):
 		stuck += 1
 		return
-	await _meet("shut in")
+	await _meet("valves shut in")
 	# "Mine has a fish on it."
-	var crest: int = await _swap("crest", v._today if south else -1)
+	var crest: int = await _swap("valves crest", v._today if south else -1)
 	var open_these := []
 	for spokes in range(3, 8):
 		if not south and v._cards[crest] >> v._spokes.find(spokes) & 1:
 			open_these.append(spokes)
 	# "Then open the ones with three, five and six."
-	var told: Array = await _swap("spokes", open_these)
+	var told: Array = await _swap("valves spokes", open_these)
 	if south:
 		for i in ValveSet.WHEELS:
 			if v._spokes[i] in told:
@@ -635,43 +635,43 @@ func _window_cleaner() -> void:
 	_good(not room.cradle.wanted, "the cradle is down")
 	await _walk(Vector3(-0.6, 0, -65.0) if above else Vector3(0.4, 0, -65.0), "the lip", 0.4)
 	_hands(false)
-	await _meet("lip")
+	await _meet("shaft lip")
 	if above:
 		if not _good(await _clip(tool, line), "clipped on at the lip"):
 			stuck += 1
 		await _tap_key(KEY_CTRL)
-		await _meet("firm")
-		await _meet("hanging")
+		await _meet("shaft firm")
+		await _meet("shaft hanging")
 	else:
-		await _meet("firm")
+		await _meet("shaft firm")
 		await _off_the_edge(tool, Vector3(0.4, 0, -70))
-		await _meet("hanging")
+		await _meet("shaft hanging")
 	for i in room.latches.size():
 		var l := room.latches[i]
 		if above:
 			await _reel_to(l.position.y - 1.25)
-			_note("height%d" % i)
+			_note("shaft height%d" % i)
 			_good(await _ticks_until(func() -> bool: return l.on, 60.0), "latch %d is thrown" % (i + 1))
 		else:
-			await _ticks_until(func() -> bool: return _noted("height%d" % i), 30.0)
+			await _ticks_until(func() -> bool: return _noted("shaft height%d" % i), 30.0)
 			_good(await _swing_to(l.use.use_point(), func() -> bool: return l.on, 45.0), "latch %d is in reach, last from %s" % [i + 1, _here()])
-		await _meet("latch%d" % i)
+		await _meet("shaft latch%d" % i)
 	# Up again, and over to the cradle
 	if above:
 		await _reel_to(-4.5)
-	await _meet("up")
+	await _meet("shaft up")
 	_good(await _ticks_until(func() -> bool: return room.cradle.is_open(), 12.0), "the cradle is up")
 	var on_deck := func(p: Node3D) -> bool: return p.global_position.z < room.HI.z + 0.2 and p.global_position.x < room.HI.x + 0.3 and absf(p.global_position.y - room.HI.y) < 0.4
 	if above:
-		_good(await _ticks_until(func() -> bool: return on_deck.call(_pal()) and _noted("landed"), 60.0), "the other is on the cradle, at %s" % _pal().global_position.snapped(Vector3.ONE * 0.1))
+		_good(await _ticks_until(func() -> bool: return on_deck.call(_pal()) and _noted("shaft landed"), 60.0), "the other is on the cradle, at %s" % _pal().global_position.snapped(Vector3.ONE * 0.1))
 		await _tap_key(KEY_CTRL)
-		await _meet("loose")
+		await _meet("shaft loose")
 		await _straight_to(Vector3(-1.4, 0, -65.2))
-		await _meet("firm there")
+		await _meet("shaft firm there")
 		_look(Vector3(-2.4, 1.4, -71))
 		_bot._key("forward", true)
 		_good(await _ticks_until(func() -> bool: return tool.hanging or on_deck.call(_player), 5.0), "steps into nothing: hanging %s, %s" % [tool.hanging, _here()])
-		await _meet("below")
+		await _meet("shaft below")
 		var time := 0.0
 		while time < 25.0 and not (_player.is_on_floor() and on_deck.call(_player)):
 			_look(Vector3(-2.4, -3.0, -74))
@@ -680,7 +680,7 @@ func _window_cleaner() -> void:
 			time += 1.0 / 60.0
 		_bot.release_all()
 		_good(on_deck.call(_player), "and so is this one, hauled up: %s" % _here())
-		await _meet("both")
+		await _meet("shaft both")
 	else:
 		var swung := 0
 		while swung < 5 and not (on_deck.call(_player) and _player.is_on_floor()):
@@ -688,20 +688,20 @@ func _window_cleaner() -> void:
 			_say("   swing %d from %s" % [swung, _here()])
 			await _swing_over(func() -> bool: return _player.global_position.z < room.HI.z + 1.2 and _player.velocity.z < -1.5 and _player.global_position.x < room.HI.x, func() -> bool: return on_deck.call(_player) and _player.is_on_floor(), 16.0)
 		_good(on_deck.call(_player), "swung on to the cradle in %d goes: %s" % [swung, _here()])
-		_note("landed")
-		await _meet("loose")
+		_note("shaft landed")
+		await _meet("shaft loose")
 		await _straight_to(Vector3(-2.4, -4, -70.6))
 		# The jump let go of the Line.
 		_good(line.strung() or await _clip(tool, line), "clipped on again from the cradle")
 		await _tap_key(KEY_CTRL)
 		_good(await _ticks_until(func() -> bool: return tool.braced, 2.0), "and braces there")
-		await _meet("firm there")
-		await _meet("below")
+		await _meet("shaft firm there")
+		await _meet("shaft below")
 		_press_key(KEY_S, true)
 		_good(await _ticks_until(func() -> bool: return on_deck.call(_pal()) and _pal().motor.on_ground, 25.0), "hauled the other up to %s" % _pal().global_position.snapped(Vector3.ONE * 0.1))
 		_press_key(KEY_S, false)
 		await _tap_key(KEY_CTRL)
-		await _meet("both")
+		await _meet("shaft both")
 	if above and line.strung():
 		await _look_until(func() -> Vector3: return _player.global_position + Vector3(3, 9, -3), func() -> bool: return tool.target == null, 1.5)
 		await _tap_key(KEY_C)
