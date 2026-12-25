@@ -40,6 +40,11 @@ var _pending := 0
 var _waiting := false
 var _last_spawn: Node3D
 var _boss := false
+# Enemy -> [seconds out of everybody's sight, times brought back]
+var _astray := {}
+
+## Out of sight for this long while something waits for the end of the fight, they come in again by an entrance.
+const ASTRAY := 25.0
 
 func _ready() -> void:
 	add_to_group(&"persistent")
@@ -89,6 +94,7 @@ func start() -> void:
 		for e in _alive:
 			_point_at_player(e, randf_range(0.0, 0.8))
 	started.emit()
+	_mind_the_astray()
 	if waves:
 		_next_wave(0.3)
 	else:
@@ -244,6 +250,51 @@ static func _seen(camera: Camera3D, at: Vector3) -> bool:
 		return false
 	var ray := PhysicsRayQueryParameters3D.create(camera.global_position, chest, Layers.WORLD)
 	return camera.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+
+## One who is caught behind a rock, or has lost the way, must not keep a door shut for ever.
+func _mind_the_astray() -> void:
+	const EVERY := 2.0
+	while running and is_inside_tree():
+		await get_tree().create_timer(EVERY, false).timeout
+		if not running or not is_inside_tree() or Story.in_cutscene or not (lock_doors or flag_on_complete or completed.has_connections()):
+			continue
+		for e: Enemy in _alive.duplicate():
+			if not is_instance_valid(e) or not e.alive or e is Boss or _in_play(e):
+				_astray.erase(e)
+				continue
+			var its: Array = _astray.get_or_add(e, [0.0, 0])
+			its[0] += EVERY
+			if its[0] >= ASTRAY:
+				its[0] = 0.0
+				its[1] += 1
+				_bring_back(e, its[1])
+
+## Somebody can see them, or they are close and could come round the corner at any moment.
+func _in_play(e: Enemy) -> bool:
+	for p in Coop.players():
+		var gap := p.global_position.distance_to(e.global_position)
+		if gap < 5.0 and e.is_hunting() and e.velocity.length() > 0.5 or gap < 45.0 and e.senses.clear_to(p):
+			return true
+	return false
+
+func _bring_back(e: Enemy, times: int) -> void:
+	var entrances := find_children("*", "Marker3D", true, false)
+	if times > 2 or not entrances:
+		# Nothing more to be done for this one
+		if times > 2:
+			e.queue_free()
+		else:
+			_point_at_player(e, 0.0)
+		return
+	var spot := _entrance(e.id)
+	Sfx.play(spot.cue if spot is SpawnPoint else &"spawn_scrape", spot.global_position, 3.0)
+	e.dormant = false
+	e.velocity = Vector3.ZERO
+	e.global_position = spot.global_position + Vector3.UP * 0.05
+	if spot is SpawnPoint and spot.on_surface and e.has_method(&"mount"):
+		e.call(&"mount", spot.global_position, spot.global_basis.y.normalized())
+	e.reset_physics_interpolation()
+	_point_at_player(e, 0.25)
 
 func _complete() -> void:
 	done = true
