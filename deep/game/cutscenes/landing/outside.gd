@@ -198,7 +198,7 @@ func _make_pile() -> void:
 	# The next lamp up the jetty, on what stands near the lens
 	var lamp := OmniLight3D.new()
 	lamp.light_color = Color("ffb45c")
-	lamp.light_energy = 0.45
+	lamp.light_energy = 0.3
 	lamp.omni_range = 11.0
 	lamp.light_volumetric_fog_energy = 0.0
 	_pile.add_child(lamp)
