@@ -32,7 +32,8 @@ func run(tree: SceneTree) -> void:
 			if shot[1] in ["high", "low"]:
 				# Through A's eyes, striking that fork.
 				ForkTool.of(play.a.player)._ready_hands()
-				play.a.player.arsenal.hands.gesture(StringName("fork_" + shot[1]), 0.45)
+				ForkTool.of(play.a.player).note = shot[1]
+				ForkTool.of(play.a.player).show_strike()
 			_eyes(play, free_, "a" if shot[1] in ["high", "low"] else shot[1])
 			RenderingServer.render_loop_enabled = true
 			for i in 6:

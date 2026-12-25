@@ -75,24 +75,12 @@ func setup(who: Player) -> void:
 		hud.setup(self)
 		_ready_hands()
 
-## The launcher is in your hands when you clip on, whether you carry one or not. Left to load at that moment it holds the
-## whole game up for a second, so it is loaded here, and drawn once too small to see.
+## The launcher is in your hands when you clip on, whether you carry one or not. Left to load at that moment it would hold
+## the whole game up for a second.
 func _ready_hands() -> void:
 	for sound: StringName in [&"grapple_fire", &"grapple_hit", &"grapple_reel", &"grapple_return"]:
 		Sfx.variants(sound)
-	var hands := player.arsenal.hands
-	if hands.models.has(&"grapple"):
-		return
-	var launcher := hands._model(&"grapple")
-	var size := launcher.scale
-	launcher.scale = size * 0.001
-	launcher.show()
-	for i in 2:
-		await get_tree().process_frame
-		if not is_instance_valid(launcher):
-			return
-	launcher.scale = size
-	launcher.visible = hands.shown == &"grapple"
+	player.arsenal.hands._model(&"grapple")
 
 static func of(who: Node) -> LineTool:
 	return who.get_node_or_null(^"LineTool") as LineTool
@@ -181,7 +169,7 @@ func _fire() -> void:
 	Sfx.play(&"grapple_fire", player.global_position + Vector3.UP)
 	Sfx.play(&"grapple_hit", target.global_position + (Vector3.UP if target is CharacterBody3D else Vector3.ZERO))
 	if player.controlled:
-		player.arsenal.hands.gesture(&"grapple", 0.4)
+		player.arsenal.hands.gesture(&"grapple")
 		Settings.rumble(0.2, 0.6, 0.1)
 	_press = TAP
 
