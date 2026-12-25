@@ -1,7 +1,7 @@
 shader_type spatial;
 // The Cisterns' own rock: world/shaders/rock.gdshader plus the tide (wet below high water, a bright line where the
 // water stands, light left behind as it falls), and points of light on roofs like glow-worms.
-// UV on floors: x how trodden, y nearness to the foot of a wall.
+// UV on floors: y nearness to the foot of a wall.
 // Vertex colour: R wetness, G flesh, B amber or mineral seam, A up to 0.72 openness (cavity), above that how proud an edge stands.
 render_mode diffuse_burley, specular_schlick_ggx;
 #include "res://world/shaders/biplanar.gdshaderinc"
@@ -16,8 +16,8 @@ group_uniforms rock;
 #include "res://world/shaders/stone.gdshaderinc"
 uniform sampler2D ground_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D ground_nrh : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D fines_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D fines_nrh : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D pebble_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D pebble_nrh : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
 uniform float ground_scale = 0.36;
 uniform vec3 ground_tint : source_color = vec3(0.72, 0.70, 0.68);
@@ -104,16 +104,13 @@ void fragment() {
 	vec4 mid = sample_noise(noise, pl, 0.17);
 	float flesh = clamp(mask.g + flesh_bias, 0.0, 1.0);
 	float away = length(wpos - CAMERA_POSITION_WORLD);
-	float ground = smoothstep(0.62, 0.86, n.y + (mid.x - 0.5) * 0.40);
+	float ground = smoothstep(0.55, 0.82, n.y + (mid.x - 0.5) * 0.35);
 
-	float worn = 0.0, silt = 0.0, bed = 0.0, foot = 0.0;
+	float bed = 0.0, foot = 0.0;
 	if (ground > 0.02) {
-		// Floors in patches: bedrock showing through, broken stone, silt the water left. Feet wear a path.
-		vec4 zone = texture(noise, wpos.xz * 0.031 + 0.37);
+		// Broken stone, with the bedrock showing through in patches some metres across
 		foot = clamp(UV.y + (mid.y - 0.5) * 0.5, 0.0, 1.0);
-		worn = smoothstep(0.25, 0.75, UV.x + (mid.z - 0.5) * 0.45);
-		silt = smoothstep(0.50, 0.60, zone.y + (mid.x - 0.5) * 0.22 - foot * 0.10) * (1.0 - worn);
-		bed = smoothstep(0.50, 0.60, zone.x + (mid.w - 0.5) * 0.20 - foot * 0.08) * (1.0 - silt);
+		bed = smoothstep(0.57, 0.74, texture(noise, wpos.xz * 0.031 + 0.37).x + (mid.w - 0.5) * 0.20 - foot * 0.08);
 	}
 
 	vec3 albedo = vec3(0.1); vec3 wn = n; vec2 rh = vec2(0.8, 0.5);
@@ -131,17 +128,18 @@ void fragment() {
 	if (ground > 0.02 && bed < 0.95) {
 		vec2 gh;
 		vec3 gn = sample_nrh(ground_nrh, pl, ground_scale, n, relief, gh);
-		vec3 g = sample_color(ground_albedo, pl, ground_scale).rgb * 1.45;
-		float b = smoothstep(0.35, 0.65, bed + (rh.y - gh.y) * 0.7);
-		// Fines fill the gaps between the stones first, and cover them where it is silted or walked on
-		float fine = smoothstep(0.05, 0.30, max(worn * 0.50, silt * 0.70) + 0.10 - gh.y);
-		if (fine > 0.01) {
+		vec3 g = sample_color(ground_albedo, pl, ground_scale).rgb * 2.15;
+		// Small stones in drifts, for as far as they can be told apart
+		float drift = smoothstep(9.0, 5.0, away) * smoothstep(0.40, 0.62, mid.z + (macro.w - 0.5) * 0.5 + (0.5 - gh.y) * 0.4);
+		if (drift > 0.01) {
 			vec2 sh;
-			vec3 sn = sample_nrh(fines_nrh, pl, 0.55, n, relief, sh);
-			vec3 dust = sample_color(fines_albedo, pl, 0.55).rgb * mix(vec3(0.46, 0.45, 0.43), vec3(0.62, 0.61, 0.60), worn) * mix(0.70, 1.25, mid.w);
-			g = mix(g, dust, fine * 0.92); gn = normalize(mix(gn, sn, fine * 0.85)); gh = mix(gh, vec2(sh.x, 0.25 + 0.3 * sh.y), fine * 0.8);
+			vec3 sn = sample_nrh(pebble_nrh, pl, 0.95, n, relief * 1.2, sh);
+			vec3 small = sample_color(pebble_albedo, pl, 0.95).rgb;
+			float k = smoothstep(0.25, 0.55, drift * 0.8 + (sh.y - gh.y) * 0.5);
+			g = mix(g, small * vec3(1.0, 0.96, 0.90) * mix(0.35, 1.60, smoothstep(0.05, 0.7, sh.y)), k); gn = normalize(mix(gn, sn, k)); gh = mix(gh, sh, k);
 		}
-		g *= ground_tint * mix(0.72, 1.28, macro.y) * mix(1.0, 0.74, foot);
+		g *= ground_tint * mix(0.65, 1.35, macro.y) * mix(1.0, 0.74, foot);
+		float b = smoothstep(0.35, 0.65, bed + (rh.y - gh.y) * 0.7);
 		float t = clamp(ground * (1.0 - b) * 1.6 + (gh.y - rh.y) * 0.8 - 0.25, 0.0, 1.0) * smoothstep(0.02, 0.2, ground);
 		albedo = mix(albedo, g, t); wn = normalize(mix(wn, gn, t)); rh = mix(rh, gh, t);
 	}
@@ -170,7 +168,7 @@ void fragment() {
 		// The crust at high water
 		shoreline += 0.16 * exp(-abs(h - tide_reach + ragged) * 14.0) * smoothstep(0.35, 0.7, mid.y);
 	}
-	float level = n.y > 0.75 ? smoothstep(0.62, 0.20, rh.y + macro.x * 0.55 - 0.22 - wet * 0.32 - silt * 0.10 - worn * 0.05) * smoothstep(0.25, 0.7, wet) : 0.0;
+	float level = n.y > 0.75 ? smoothstep(0.66, 0.12, rh.y + macro.x * 0.55 - 0.22 - wet * 0.32) * smoothstep(0.25, 0.7, wet) : 0.0;
 	float film = wet * (0.55 + 0.45 * mid.y);
 	albedo *= mix(1.0, 0.42, max(film, level));
 	rough = mix(rough, 0.24, film * 0.85);
@@ -225,7 +223,7 @@ void fragment() {
 	// The dark has a direction: a faint light from above, a fainter one from behind, and a sheen on wet stone
 	float top = clamp(dot(wn, vec3(0.38, 0.82, 0.43)) * 0.5 + 0.5, 0.0, 1.0);
 	float back = pow(1.0 - clamp(dot(wn, eye), 0.0, 1.0), 3.0);
-	EMISSION = emit + gloom * open * open * (albedo * (0.32 + 0.90 * top * top + 0.5 * back) + vec3(0.05) * back * max(film, level) * (1.0 - rough));
+	EMISSION = emit + gloom * open * open * (albedo * (0.16 + 0.60 * top * top + 0.15 * back) + vec3(0.05) * back * max(film, level) * (1.0 - rough));
 	AO = open * mix(0.7, 1.0, rh.y);
 	AO_LIGHT_AFFECT = 0.45;
 	NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);

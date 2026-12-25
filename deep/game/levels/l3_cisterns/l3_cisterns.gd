@@ -23,7 +23,7 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	_dress_rock()
 	_dress_water()
-	_dress_bone()
+	_dress_things()
 	_dress_bulbs()
 	_dress_fork()
 	_dress_rim()
@@ -33,7 +33,7 @@ func _ready() -> void:
 	for world: WorldEnvironment in find_children("*", "WorldEnvironment", true, false):
 		var e := world.environment
 		e.ambient_light_color = Color("3a6c80")
-		e.ambient_light_energy = 3.6
+		e.ambient_light_energy = 2.6
 		e.tonemap_exposure = 1.85
 
 func _start() -> void:
@@ -127,7 +127,7 @@ func _dress_rock() -> void:
 		var value: Variant = from.get_shader_parameter(p.name)
 		if value != null:
 			_rock.set_shader_parameter(p.name, value)
-	_rock.set_shader_parameter("brightness", 1.7)
+	_rock.set_shader_parameter("brightness", 1.15)
 	_rock.set_shader_parameter("wall_tint", Color("6f8794"))
 	_rock.set_shader_parameter("band_tint", Color("8fa09a"))
 	_rock.set_shader_parameter("ground_tint", Color("7c8c92"))
@@ -176,26 +176,59 @@ func _dress_water() -> void:
 		eye.lake = lake
 		eye.open = eye.open
 
-## The shared bone is made for lamplight; down here it would glow. Ours is older, wetter and stained.
-func _dress_bone() -> void:
+## Shared materials that would be wrong down here, and what is used in their place.
+func _own_materials() -> Dictionary:
+	var own := {}
+	# The shared bone is made for lamplight and would glow. Ours is older, wetter and stained
 	var bone := ShaderMaterial.new()
 	bone.shader = load(HERE + "bone.gdshader")
 	bone.set_shader_parameter("noise", load("res://world/textures/noise/noise.webp"))
+	own[WorldMaterials.find("bone")] = bone
+	# Loose stones are of the same rock as the walls
+	for id: String in ["scan_boulder_b", "scan_boulder_d", "scan_boulder_e"]:
+		var stone: ShaderMaterial = WorldMaterials.find(id).duplicate()
+		stone.set_shader_parameter("tint", Color("8ea6b2"))
+		stone.set_shader_parameter("colour", 0.12)
+		stone.set_shader_parameter("brightness", 0.8)
+		own[WorldMaterials.find(id)] = stone
+	# Boards that Vance scrubs: warm, dark and wet, with little of the grime
+	for id: String in ["wood", "wood_dark"]:
+		var board: ShaderMaterial = WorldMaterials.find(id).duplicate()
+		board.set_shader_parameter("tint", Color("72502f") if id == "wood" else Color("48321f"))
+		board.set_shader_parameter("albedo_map", load("res://world/textures/wood/albedo.webp"))
+		board.set_shader_parameter("nrh_map", load("res://world/textures/wood/nrh.webp"))
+		board.set_shader_parameter("scale", 0.9)
+		board.set_shader_parameter("grime", 0.25)
+		# Even and damp: the shared film of water lies in patches, which look painted on under her lamps
+		board.set_shader_parameter("wetness", -1.0)
+		board.set_shader_parameter("roughness", 0.40)
+		own[WorldMaterials.find(id)] = board
+	return own
+
+func _dress_things() -> void:
+	var own := _own_materials()
+	var changed := {}
 	for node: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false):
-		var shape: Mesh = null
-		if node is MultiMeshInstance3D:
-			shape = (node as MultiMeshInstance3D).multimesh.mesh
-		elif node is MeshInstance3D:
-			shape = (node as MeshInstance3D).mesh
+		var many := (node as MultiMeshInstance3D).multimesh if node is MultiMeshInstance3D else null
+		var shape: Mesh = many.mesh if many else ((node as MeshInstance3D).mesh if node is MeshInstance3D else null)
 		if not shape:
 			continue
 		for i in shape.get_surface_count():
-			if shape.surface_get_material(i) != WorldMaterials.find("bone"):
+			var made: Material = own.get(shape.surface_get_material(i))
+			if not made:
 				continue
-			if node is MultiMeshInstance3D:
-				node.material_override = bone
+			if node is MeshInstance3D:
+				(node as MeshInstance3D).set_surface_override_material(i, made)
+			elif shape.get_surface_count() == 1:
+				node.material_override = made
 			else:
-				(node as MeshInstance3D).set_surface_override_material(i, bone)
+				# Many of a thing made of several materials: they share one changed copy
+				var copy: Mesh = changed.get(shape)
+				if not copy:
+					copy = shape.duplicate()
+					changed[shape] = copy
+				copy.surface_set_material(i, made)
+				many.mesh = copy
 
 ## The cords round the wall are nearer to root and stone than to meat: nobody is to be told yet.
 func _dress_rim() -> void:
