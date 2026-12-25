@@ -115,10 +115,10 @@ you had when you entered it. **Restart chapter** replaces your last checkpoint. 
 
 Open **Settings > Picture** and try these in order:
 
-1. Set **Game resolution** to Automatic. It lowers the resolution only when your PC can’t keep up. Menus stay sharp.
-2. Set **Quality** one step lower. The game picks a level to suit your graphics card the first time you start it.
+1. Check that **Game resolution** is set to Automatic. This is the default. It helps keep movement smooth while menus stay sharp.
+2. Lower **Quality** by one step if you can. The game chooses a setting to suit your PC the first time you play.
 3. If it still stutters, try Low. This turns off **Bounced light** and **Light in fog**.
-4. If the speed keeps jumping up and down, set **Max frames per second** to 60.
+4. If movement still feels uneven, set **Max frames per second** to 60.
 
 The picture may stutter a little when you first arrive somewhere new.
 
