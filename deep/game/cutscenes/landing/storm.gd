@@ -54,7 +54,7 @@ func build(scene: Node3D, boat: Node3D, beats: Dictionary) -> void:
 	var island := _island
 	var cable: float = beats.get(&"cable", 56.5)
 	_strokes = [[0.9, 0.34, -34.0, 0.16, 0.7, 2.6, -8.0], [8.9, 0.20, 62.0, 0.12, 0.6, 4.2, -14.0], [15.4, 0.30, -58.0, 0.15, 0.7, 3.4, -11.0],
-		[24.6, 0.16, 48.0, 0.10, 0.6, 5.0, -16.0], [island, 0.85, 13.0, 0.40, 1.3, 1.5, -3.0], [island + 1.15, 0.62, 16.0, 0.34, 2.2, 1.9, -5.0], [47.2, 0.26, -70.0, 0.15, 0.7, 3.0, -10.0],
+		[24.6, 0.16, 48.0, 0.10, 0.6, 5.0, -16.0], [island, 0.85, 13.0, 0.40, 1.3, 1.5, -3.0], [island + 0.85, 0.62, 16.0, 0.34, 2.2, 1.9, -5.0], [47.2, 0.26, -70.0, 0.15, 0.7, 3.0, -10.0],
 		[cable + 0.55, 0.62, 40.0, 0.30, 0.8, 0.7, 0.0], [cable + 2.1, 0.45, -30.0, 0.25, 0.7, 0.6, 0.0]]
 	_seas = [[1.15, 1.0, -0.3], [13.6, 0.55, 0.5], [27.2, 0.45, -0.6], [31.0, 0.5, 0.4], [_approach - BLIND - 0.42, 1.0, 0.0], [cable + 1.3, 0.8, 0.7]]
 	_make_air()
@@ -321,7 +321,7 @@ func indoors(on: bool) -> void:
 
 ## The light that goes across the island's face: with the second stroke, and it lingers in the cloud while Tully speaks.
 func rake(t: float) -> float:
-	var age := t - _island - 1.15
+	var age := t - _island - 0.85
 	if age < 0.0:
 		return 0.0
 	var linger := 0.40 + 0.10 * sin(age * 5.1) * sin(age * 2.3 + 1.0)

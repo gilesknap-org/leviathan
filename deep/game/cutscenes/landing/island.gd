@@ -265,7 +265,7 @@ func at(t: float, eye: Vector3) -> void:
 	# Far off, wet planks and posts have to stand out from the rock behind them
 	_jetty.set_shader_parameter(&"pale", 1.0 if far else 0.0)
 	_end.visible = t > _island or t < 0.3
-	var whole := smoothstep(_island + 1.0, _island + 1.5, t)
+	var whole := smoothstep(_island + 0.8, _island + 1.1, t)
 	for m in _beams:
 		m.set_shader_parameter(&"whole", whole)
 	# One lamp is to be found again behind the water on the glass
