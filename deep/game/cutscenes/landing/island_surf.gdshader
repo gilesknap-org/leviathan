@@ -23,18 +23,18 @@ void vertex() {
 	float age = (turn - burst) * every - h.x * 0.45, life = 1.5 + 0.9 * hard;
 	float a = (spot + 0.5 + (h.y - 0.5) * 1.5) / spots * 4.4 - 2.2;      // radians from +Z
 	vec2 dir = vec2(sin(a), cos(a));
-	float r = texture(shore, vec2(a / TAU, 0.5)).r * 200.0 + 1.0 + g.x * 2.0;
+	float r = texture(shore, vec2(a / TAU, 0.5)).r * 200.0 + 3.5 + g.x * 3.5;
 	// Not under the jetty
 	hard *= mix(0.30, 1.0, smoothstep(5.0, 13.0, abs(dir.x * r + 13.0) + step(0.0, -dir.y) * 50.0));
-	float v = mix(4.5, 10.0, hard) * (0.55 + 0.6 * g.y), t = max(age, 0.0);
+	float v = mix(5.0, 13.0, hard) * (0.55 + 0.6 * g.y), t = max(age, 0.0);
 	vec3 p = vec3(dir.x * r, -0.8 + v * t - 4.9 * t * t, dir.y * r) + vec3(dir.x, 0.0, dir.y) * t * (0.6 + 1.6 * g.z) + vec3(1.2, 0.0, 0.0) * t * t;
-	float size = mix(1.6, 3.4, g.y) * (0.55 + t * 0.55) * mix(0.6, 1.15, hard);
+	float size = mix(2.6, 6.2, g.y) * (0.55 + t * 0.70) * mix(0.6, 1.15, hard);
 	p.xz = mat2(vec2(cos(shore_turn), -sin(shore_turn)), vec2(sin(shore_turn), cos(shore_turn))) * p.xz + shore_from;
 	vec3 wp = p + origin, to = normalize(CAMERA_POSITION_WORLD - wp), side = normalize(cross(vec3(0.0, 1.0, 0.0), to)), up = cross(to, side);
 	float lean = (h.z - 0.5) * 0.9;
-	vec3 placed = wp + to * 1.5 + ((side * cos(lean) + up * sin(lean)) * corner.x + (up * cos(lean) - side * sin(lean)) * corner.y * 1.35) * size;
+	vec3 placed = wp + to * 7.0 + ((side * cos(lean) + up * sin(lean)) * corner.x + (up * cos(lean) - side * sin(lean)) * corner.y * 1.35) * size;
 	float d = distance(CAMERA_POSITION_WORLD, wp);
-	solid = known * step(0.0, age) * smoothstep(0.0, 0.12, t) * smoothstep(life, life * 0.4, t) * exp(-d * rain_far) * 0.60;
+	solid = known * step(0.0, age) * smoothstep(0.0, 0.12, t) * smoothstep(life, life * 0.4, t) * exp(-d * rain_far) * 0.85 * smoothstep(14.0, 45.0, d);
 	worn = clamp(t / life, 0.0, 1.0);
 	lit = (sky_glow(vec3(0.0, 1.0, 0.0)) * 2.2 + sky_glow(vec3(0.0, 0.2, -1.0)) * 0.8 + BOLT * (flash * 0.14 + rake * 0.36) + LANTERN * in_beam(wp) * 0.3) * vec3(0.90, 0.97, 1.0);
 	uv = vec2(corner.x, -corner.y) * 0.25 + 0.25 + 0.5 * vec2(step(0.5, h.z), step(0.5, g.y));
@@ -43,7 +43,7 @@ void vertex() {
 }
 void fragment() {
 	float a = texture(sheets, uv).r;
-	a = clamp((min(a, 0.75) - 0.05 - 0.45 * worn) * 1.6, 0.0, 1.0);
+	a = clamp((min(a, 0.75) - 0.03 - 0.36 * worn) * 2.2, 0.0, 1.0);
 	ALBEDO = lit * (0.45 + 0.6 * a);
 	ALPHA = a * solid;
 }

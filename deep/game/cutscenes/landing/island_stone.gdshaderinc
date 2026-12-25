@@ -27,16 +27,20 @@ void fragment() {
 	} else { n = normalize(up_normal); base = vec3(0.20, 0.21, 0.22); }
 	float rocky = far_mass ? 1.0 : (painted ? 0.0 : 1.0);
 	// Beds of stone, at a size that says how large the whole is
-	float s = far_mass ? 0.021 : 0.075;
+	float s = far_mass ? 0.052 : 0.075;
 	vec3 w = pow(abs(up_normal), vec3(4.0)); w /= w.x + w.y + w.z;
 	vec3 a = texture(rock, vec2(p.z, -p.y * 1.4) * s).rgb * w.x + texture(rock, vec2(p.x, -p.y * 1.4) * s).rgb * w.z + texture(rock, p.xz * s).rgb * w.y;
 	vec3 na = texture(rock_nrh, vec2(p.z, -p.y * 1.4) * s).xyz * w.x + texture(rock_nrh, vec2(p.x, -p.y * 1.4) * s).xyz * w.z + texture(rock_nrh, p.xz * s).xyz * w.y;
 	if (far_mass) {
 		vec3 a2 = texture(rock, vec2(p.x + p.z, -p.y * 1.7) * s * 0.23).rgb;
-		base = vec3(0.105, 0.112, 0.120) * (0.15 + dot(a, vec3(1.3))) * (0.3 + dot(a2, vec3(1.1)));
+		base = vec3(0.105, 0.112, 0.120) * (0.10 + dot(a, vec3(1.45))) * (0.25 + dot(a2, vec3(1.2)));
+		// Beds of harder stone stand out, with wet ledges on them, as they do on the cliff in front
+		float bed = texture(noise, vec2((p.x + p.z) * 0.006, p.y * 0.085)).x * 0.7 + texture(noise, vec2((p.x - p.z) * 0.021, p.y * 0.21)).y * 0.3;
+		base *= 0.55 + 0.9 * smoothstep(0.38, 0.62, bed);
 	} else base *= 0.65 + dot(a, vec3(0.42));
 	base = mix(base, vec3(0.17, 0.18, 0.185) * (0.7 + 0.6 * base.r), pale);
-	n = normalize(n + vec3((na.x - 0.5) * abs(n.z) , (na.y - 0.5) * 0.9, (na.x - 0.5) * -abs(n.x)) * (far_mass ? 1.5 : 1.1));
+	n = normalize(n + vec3((na.x - 0.5) * abs(n.z) , (na.y - 0.5) * 0.9, (na.x - 0.5) * -abs(n.x)) * (far_mass ? 3.0 : 1.1));
+	if (far_mass) n = normalize(n + vec3(0.0, (texture(noise, vec2((p.x + p.z) * 0.006, p.y * 0.085)).x - 0.5) * 2.2, 0.0));
 	float run = texture(noise, vec2(p.x + p.z, p.y * 0.12) * 0.05).x;                    // water coming down it
 	// The light is behind and above: faces turned to us stay black, edges and wet ledges take it
 	vec3 l = normalize(flash_dir + vec3(0.0, 0.25, 0.0));
