@@ -7,6 +7,8 @@ const POST := Vector3(-14.0, 3.42, 108.6)
 const BOW := Vector3(0, 2.75, -6.7)
 const LINKS := 24
 
+var _dark := false
+var _spill := OmniLight3D.new()
 var _helm: Node3D
 var _glass := preload("res://cutscenes/landing/wreck_glass.gd").new()
 var _sound := preload("res://cutscenes/landing/wreck_sound.gd").new()
@@ -16,6 +18,13 @@ func build(_scene: Staging, helm: Node3D, _beats: Dictionary) -> void:
 	_helm = helm
 	add_child(_sound)
 	helm.boat.add_child(_glass)
+	# Cold light from the shattered pane catches the gloves after the lamp goes.
+	_spill.position = Vector3(0.65, 3.34, -2.79)
+	_spill.omni_range = 1.65
+	_spill.light_color = Color("a4cbe9")
+	_spill.light_volumetric_fog_energy = 0.0
+	_spill.hide()
+	helm.boat.add_child(_spill)
 	var steel := StandardMaterial3D.new()
 	steel.albedo_color = Color("443d34")
 	steel.metallic = 0.48
@@ -59,7 +68,37 @@ func _cable(t: float) -> void:
 		_wire.multimesh.set_instance_transform(i, Transform3D(basis, (a + b) * 0.5))
 		a = b
 
+func _broach(t: float) -> void:
+	# Driven sideways, the stern gathers speed until it fetches up against the landing.
+	var hit := maxf(0.0, t - STRIKE)
+	var run := pow(clampf(t / STRIKE, 0.0, 1.0), 1.8)
+	var kick := sin(PI * smoothstep(0.0, 0.38, hit))
+	var calm := Settings.on(&"reduce_motion")
+	var shake := Settings.num(&"shake") * (0.25 if calm else 1.0)
+	var course: Node3D = _helm.course
+	course.position += Vector3(-1.7, 0.0, -0.9) * run + Vector3(0.14, 0.08, 0.0) * kick * shake
+	course.rotation.y -= 0.35 * run
+	var boat: Node3D = _helm.boat
+	var heel := sin(PI * run) * 0.085 - kick * 0.065 * shake
+	boat.rotation.z += heel
+	boat.rotation.x -= kick * 0.045 * shake
+	# The head counters the heel. Keep the ramp to the side glass even with reduced motion.
+	var eye: Transform3D = _helm.eye
+	eye.basis = Basis(Vector3.BACK, -heel * (1.0 if calm else 0.55)) * eye.basis
+	# Look down after the kick, then back up through the pane before she hits.
+	var down := smoothstep(0.12, 0.72, t) - smoothstep(1.3, 2.42, t)
+	eye.basis *= Basis.from_euler(Vector3(-0.26 * down, -0.17 * smoothstep(0.09, 0.79, t), 0))
+	_helm.eye = eye
+	var brace := smoothstep(0.1, 0.89, t) + smoothstep(0.0, 0.23, hit)
+	_helm.tully.rotation.x -= 0.17 * brace
+	if hit > 0.0:
+		var mug: MeshInstance3D = _helm.mug
+		mug.position += Vector3(0.47, 2.92, 0.85) * hit + Vector3.DOWN * 4.905 * hit * hit
+		mug.rotation = Vector3(8.0 * hit, 1.7 + 4.0 * hit, -10.0 * hit)
+
 func at(t: float) -> void:
+	if t >= 0.0:
+		_broach(t)
 	_cable(t)
 	_sound.cue(t, -4.1, &"metal_groan", -3.0, 1.18)
 	_sound.cue(t, 0.0, &"pipe_burst", -2.0, 1.28)
@@ -82,7 +121,11 @@ func at(t: float) -> void:
 		_release(side, t, hit)
 	if hit < 0.0:
 		return
-	_helm.blackout()
+	if not _dark:
+		_helm.blackout()
+		_dark = true
+	_spill.show()
+	_spill.light_energy = 0.52 + 1.1 * exp(-hit * 11.0)
 	var gain := Settings.num(&"shake")
 	var calm := Settings.on(&"reduce_motion")
 	if calm:
@@ -104,9 +147,9 @@ func _release(side: int, t: float, hit: float) -> void:
 	var x := 1.0 if side else -1.0
 	var brace := smoothstep(-0.025, 0.26, hit)
 	var pull := smoothstep(0.58, 1.5, t)
-	var wrist := Vector3(0.55 + x * 0.39, 2.79 - 0.17 * pull, -2.22 - 0.09 * pull)
-	var reach := Vector3(0.92, 2.97, -2.43) if side else Vector3(0.055, 2.39, -2.61)
-	var tip := Vector3(-0.18 * x, 0.62, -0.76).normalized()
+	var wrist := Vector3(0.55 + x * (0.26 + 0.065 * pull), 2.86 - 0.15 * pull, -2.34 + 0.055 * pull)
+	var reach := Vector3(0.81, 2.99, -2.49) if side else Vector3(0.055, 2.39, -2.61)
+	var tip := Vector3(-0.18 * x, 0.91, -0.37).normalized()
 	var out := Vector3.BACK
 	if side:
 		tip = tip.slerp(Vector3(-0.32, 0.93, -0.18).normalized(), brace)
@@ -126,3 +169,4 @@ func finish() -> void:
 	_sound.finish()
 	_wire.hide()
 	_glass.hide()
+	_spill.hide()
