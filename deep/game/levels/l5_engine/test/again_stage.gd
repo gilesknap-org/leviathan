@@ -12,7 +12,8 @@ func play() -> void:
 	SaveFile.erase()
 	Game.level_id = &"l5_engine"
 
-	await _enter([] as Array[StringName], "")
+	# Her first sight already seen: that scene hands the player back on the balcony when it ends, wherever they stand by then
+	await _enter([&"l5_seen"] as Array[StringName], "")
 	for c: Checkpoint in get_tree().get_nodes_in_group(&"checkpoint"):
 		await _stand(c.name, c.spawn_transform().origin)
 	for p: String in OS.get_cmdline_user_args():
