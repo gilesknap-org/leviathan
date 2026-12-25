@@ -202,7 +202,7 @@ class Build:
         self.sign("sign_days", 5.2, 2.0, -19.66, 180, 2.2, 1.1);
         self.log("desk", 2.9, 1.09, -13.5, 160); self.log("radio", 7.2, 0.78, -17.0, 90); L.pickup("weapon", 1.1, 1.06, -13.345, item="spanner", name="Spanner", yaw=90, flag_on_take="l1_armed", scale=(1.3, 1.3, 1.3), still=True)
         # Its own lamp over the desk, and the red box it came out of
-        L.piece("toolbox", 1.98, 1.06, -13.6, 14, collide=False); pendant = solids.Mesh(); pendant.rod("steel_dark", (1.1, 2.62, -13.3), (1.1, 3.72, -13.3), 0.012, 6); pendant.lathe("paint_red", [(0.05, 0.2), (0.24, 0.0), (0.23, 0.0), (0.04, 0.19)], (1.1, 2.44, -13.3), None, 20); pendant.cyl("lamp_glass", 0.075, 0.1, (1.1, 2.41, -13.3), seg=12); L.mesh(pendant, solid=False, name="Pendant")
+        L.piece("toolbox", 1.98, 1.06, -13.6, 14, collide=False); pendant = solids.Mesh(); pendant.rod("steel_dark", (1.1, 2.44, -13.3), (1.1, 3.8, -13.3), 0.012, 6); pendant.cyl("steel_dark", 0.06, 0.05, (1.1, 2.63, -13.3), seg=12); pendant.lathe("paint_red", [(0.05, 0.2), (0.24, 0.0), (0.23, 0.0), (0.04, 0.19)], (1.1, 2.44, -13.3), None, 20); pendant.cyl("lamp_glass", 0.075, 0.1, (1.1, 2.41, -13.3), seg=12); L.mesh(pendant, solid=False, name="Pendant")
         L.light("spot", 1.1, 2.42, -13.3, 0, 0, energy=16, reach=3.4, angle=44, color="ffc070", priority=2.0); L.light("fill", 1.1, 1.7, -12.7, reach=2.8, energy=2.6, color="ffb860")
         L.light("desk", 3.6, 1.06, -13.5, 200, style="flicker"); L.light("emergency", 11.55, 2.8, -12, 90); L.light("emergency", -7.55, 2.8, -14.5, -90); L.light("screen", 10.0, 1.4, -7.4, 90, energy=0.8)
         L.decal("stain", 7, 0, -8, (3, 3)); L.decal("rust_run", -7.7, 2.6, -17, (1.5, 2.5), "w"); L.effect("drip", 7, 3.4, -8, size=(0.6, 3.4, 0.6))
@@ -301,7 +301,7 @@ class Build:
         h("WORKSHOP", 14.9, -30, "e", back_text="CANTEEN"); o("CANTEEN", 20, -30, "w"); o("CANTEEN", 20, -38, "w", y=4); o("PUMP HALL", 30, -40, "n")
         # Below
         o("SERVICE TUNNEL >", -3.6, -28, "n", y=-4, back=0.32, up=2.2, h=0.4); o("^ CANTEEN", -6, -28, "n", y=-4, back=0.32, up=2.75, h=0.4, most=1.8)
-        o("SERVICE TUNNEL", -8, -50, "e", y=-4, back=0.62, up=2.62, h=0.4); o("^ SAFE ROOM", -20, -47.4, "w", y=-4, back=0.7, up=1.9, h=0.36)
+        o("SERVICE TUNNEL", -8, -50, "e", y=-4, back=0.62, up=3.02, h=0.4); o("^ SAFE ROOM", -20, -47.4, "w", y=-4, back=0.7, up=1.9, h=0.36)
         # Past the barricade
         h("SAFE ROOM", -9.4, -46, "w", back_text="SHAFT OVERLOOK"); h("SHAFT OVERLOOK", 2, -49.4, "n", back_text="^ CANTEEN | SAFE ROOM >", most=2.3); o("SHAFT OVERLOOK", -12, -46, "e"); o("CANTEEN", 2, -44, "s", back=0.3, up=2.84, h=0.3, lamp=False)
         o("CANTEEN", 2, -52, "s", back=0.46); o("PUMP HALL", 8, -54, "e"); h("UPPER SHAFT", 2, -57.3, "n", up=2.72, h=0.4, ceiling=3.9); h("< PUMP HALL", 18.6, -54, "e", back_text="SHAFT OVERLOOK")
