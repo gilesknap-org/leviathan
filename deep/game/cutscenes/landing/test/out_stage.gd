@@ -11,7 +11,7 @@ const VIEWS := {
 const LATE := 7.0
 
 func film() -> void:
-	var opt := {out = "/tmp", at = "2", view = "beam", fov = "", bench = "", tier = "2", from = "", to = "", warm = "2.0", space = "boat", film = ""}
+	var opt := {out = "/tmp", at = "2", view = "beam", fov = "", bench = "", tier = "2", from = "", to = "", warm = "2.0", space = "boat", film = "", go = ""}
 	for a in OS.get_cmdline_user_args():
 		opt[a.get_slice("=", 0)] = a.get_slice("=", 1)
 	var root := get_tree().root
@@ -101,6 +101,11 @@ func film() -> void:
 		return
 	if opt.bench == "shots":
 		# Every shot at 20 pictures a second, one after the other: what the card needs, and how long the frame took in all
+		# Whoever wants the card alone says when: go=<file>
+		if opt.go:
+			print("SHOT ready")
+			while not FileAccess.file_exists(opt.go):
+				await get_tree().create_timer(0.2).timeout
 		var port := root.get_viewport_rid()
 		RenderingServer.viewport_set_measure_render_time(port, true)
 		for shot: StringName in LandingOutside.SHOTS:
