@@ -35,7 +35,7 @@ func _ready() -> void:
 		m.visible = false
 	for m: MeshInstance3D in get_node("Rock").find_children("*", "MeshInstance3D", true, false):
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var panel := find_child("SkyPanel", true, false) as Node3D
+	var panel := _node("SkyDoor/SkyPanel") as Node3D
 	if panel:
 		panel.add_child(HeightsParts.part(panel, "skypanel"))
 		HeightsParts.block(panel, Vector3(2.9, 2.4, 0.2), Vector3(0, 1.2, 0))
@@ -100,8 +100,9 @@ func _first_look() -> void:
 	await Story.cutscene(&"cs_heights")
 	Game.set_objective(goal())
 
+## Only what the level itself put under Play: a puzzle's room has nodes of its own, and may use the same names.
 func _node(id: String) -> Node:
-	return find_child(id, true, false)
+	return get_node_or_null("Play/" + id)
 
 func _wire(id: String, what: StringName, to: Callable) -> void:
 	var n := _node(id)
@@ -153,7 +154,7 @@ func _on_hole(hole: int, _strokes: int) -> void:
 
 ## Hole nine ends beyond the sky. Somebody left the panel on the latch.
 func _open_sky(now: bool) -> void:
-	var panel := _node("SkyPanel") as Node3D
+	var panel := _node("SkyDoor/SkyPanel") as Node3D
 	if not panel or not Game.flag(&"heights_sky_open"):
 		return
 	if now:
@@ -208,7 +209,7 @@ func _physics_process(delta: float) -> void:
 		_astray = 0.0
 	elif at.y < -3.2:
 		_put_back()
-	elif ground.distance_to(at) > 1.0 and at.y < 1.2 and not VILLAGE.has_point(at):
+	elif ground.distance_to(at) > 1.0 and at.y < 2.3 and not VILLAGE.has_point(at):
 		_astray = _astray + delta if at.distance_to(_lost_at) < 3.0 else 0.0
 		if _astray == 0.0:
 			_lost_at = at
@@ -216,12 +217,14 @@ func _physics_process(delta: float) -> void:
 			_put_back()
 
 func _put_back() -> void:
+	var fell := player.global_position.y < -0.6
 	_astray = 0.0
 	player.velocity = Vector3.ZERO
 	player.global_position = _footing + Vector3.UP * 0.1
 	player.reset_physics_interpolation()
 	Fx.shake(0.5, player.global_position, 6.0)
-	player.take_hit(Hit.make(10.0, &"fall", null, player.global_position + Vector3.UP, Vector3.UP))
+	if fell:
+		player.take_hit(Hit.make(10.0, &"fall", null, player.global_position + Vector3.UP, Vector3.UP))
 
 # ---- how it sounds -----------------------------------------------------
 
@@ -229,6 +232,8 @@ func _put_back() -> void:
 func _mood() -> void:
 	var on_edge := tokens() >= 2 and not bool(Game.flag(&"heights_parade_done"))
 	for z: Zone in find_children("*", "Zone", true, false):
+		if String(z.name).begins_with("Quiet_"):
+			continue
 		if z.has_meta(&"cheerful") or z.music == "calm":
 			z.set_meta(&"cheerful", true)
 			z.music = "tense" if on_edge else "calm"

@@ -8,10 +8,10 @@ const SUNSET := 2
 const PARADE := 3
 const RAIL := {rx = 64.0, h = 33.0, cz = 6.0, p = 2.6}
 const TIMES: Array[Dictionary] = [
-	{u = 0.36, dusk = 0.0, night = 0.0, sun = "fff0cf", energy = 1.3, ambient = "bfdcff", ambient_energy = 0.36, fog = "bfe4ff", density = 0.0012, exposure = 1.0, bulbs = 1.6, sky = 1.0, saturation = 1.24},
-	{u = 0.62, dusk = 0.12, night = 0.0, sun = "ffe2a4", energy = 1.3, ambient = "cfd2ee", ambient_energy = 0.34, fog = "ffe2c0", density = 0.0014, exposure = 1.0, bulbs = 2.0, sky = 1.0, saturation = 1.24},
-	{u = 0.915, dusk = 1.0, night = 0.0, sun = "ff9a52", energy = 1.45, ambient = "b98fd8", ambient_energy = 0.34, fog = "ff9f78", density = 0.0024, exposure = 1.04, bulbs = 4.0, sky = 1.0, saturation = 1.22},
-	{u = 0.955, dusk = 1.0, night = 0.62, sun = "ff6f5a", energy = 0.7, ambient = "7f74e0", ambient_energy = 0.38, fog = "8a5fc0", density = 0.0032, exposure = 1.08, bulbs = 6.5, sky = 0.8, saturation = 1.2},
+	{u = 0.36, dusk = 0.0, night = 0.0, sun = "fff0cf", energy = 1.3, ambient = "d6e8ff", ambient_energy = 0.5, fog = "bfe4ff", density = 0.0012, exposure = 1.0, bulbs = 1.6, sky = 1.0, saturation = 1.14},
+	{u = 0.62, dusk = 0.12, night = 0.0, sun = "ffe2a4", energy = 1.3, ambient = "dcdcf0", ambient_energy = 0.46, fog = "ffe2c0", density = 0.0014, exposure = 1.0, bulbs = 2.0, sky = 1.0, saturation = 1.14},
+	{u = 0.915, dusk = 1.0, night = 0.0, sun = "ff9a52", energy = 1.45, ambient = "c79fd8", ambient_energy = 0.42, fog = "ff9f78", density = 0.0024, exposure = 1.04, bulbs = 4.0, sky = 1.0, saturation = 1.18},
+	{u = 0.955, dusk = 1.0, night = 0.62, sun = "ff6f5a", energy = 0.7, ambient = "8478e0", ambient_energy = 0.42, fog = "8a5fc0", density = 0.0032, exposure = 1.08, bulbs = 6.5, sky = 0.8, saturation = 1.2},
 ]
 ## Places with a light of their own: the sun's share, ambient, fog.
 @export var rooms: Array[Dictionary] = []
@@ -42,9 +42,11 @@ func _ready() -> void:
 	add_to_group(&"heights_sky")
 	now = TIMES[stage].duplicate()
 	light.shadow_enabled = true
-	light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	light.directional_shadow_max_distance = 90.0
-	light.directional_shadow_split_1 = 0.16
+	light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	light.directional_shadow_max_distance = 110.0
+	light.directional_shadow_split_1 = 0.07
+	light.directional_shadow_split_2 = 0.2
+	light.directional_shadow_split_3 = 0.45
 	light.directional_shadow_blend_splits = true
 	light.light_angular_distance = 0.8
 	light.shadow_bias = 0.04
@@ -164,9 +166,9 @@ func _apply() -> void:
 	light.light_color = Color(now.sun)
 	light.light_energy = now.energy * lerpf(1.0, share, k)
 	skylight.light_color = Color(now.ambient)
-	skylight.light_energy = now.energy * 0.17 * lerpf(1.0, share, k)
+	skylight.light_energy = now.energy * 0.22 * lerpf(1.0, share, k)
 	bounce.light_color = Color(now.sun)
-	bounce.light_energy = now.energy * 0.11 * lerpf(1.0, share, k)
+	bounce.light_energy = now.energy * 0.16 * lerpf(1.0, share, k)
 	# The game's global illumination takes the place of ambient light and cannot see a painted sky: every shadow went black
 	_env.sdfgi_enabled = false
 	_env.ambient_light_color = Color(now.ambient).lerp(Color(_room.get("ambient", "ffffff")), k)
@@ -177,7 +179,7 @@ func _apply() -> void:
 	_env.volumetric_fog_density = lerpf(0.0006, _room.get("mist", 0.0006), k)
 	_env.volumetric_fog_albedo = _env.fog_light_color
 	_env.tonemap_exposure = lerpf(now.exposure, _room.get("exposure", 1.0), k)
-	_env.adjustment_contrast = 1.06
+	_env.adjustment_contrast = 1.03
 	_env.adjustment_saturation = now.saturation
 	if WorldFx.current:
 		WorldFx.current._live.volume = 0.0006

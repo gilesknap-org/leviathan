@@ -184,7 +184,12 @@ func _let_out() -> void:
 	model.play(&"vent")
 	Fx.burst(&"black_smoke", global_position + Vector3.UP * 2.0 - forward() * 1.2, -forward(), 0.8)
 	Sfx.play(&"steam", global_position + Vector3.UP * 2.0, 3.0)
-	help(&"skitter", 2 if phase == 2 else 3)
+	_party(2 if phase == 2 else 3)
+
+## Never more than three skitters about at once, or they are the fight and he is the scenery.
+func _party(count: int) -> void:
+	var out := get_tree().get_nodes_in_group(&"enemy").filter(func(e: Enemy) -> bool: return e.alive and e.id == &"skitter" and e.is_hunting()).size()
+	help(&"skitter", mini(count, 3 - out))
 
 ## Something on the prom got the better of him.
 func machine(damage: float, from: Vector3) -> void:
@@ -210,7 +215,7 @@ func _phase_started() -> void:
 	puppet().broken = 0.45 if phase == 2 else 1.0
 	_hatch = 7.0
 	treat(14)
-	help(&"skitter", 2 + int(Tuning.difficulty == Tuning.NIGHTMARE))
+	_party(2 + int(Tuning.difficulty == Tuning.NIGHTMARE))
 	if phase == 3:
 		run_speed = 5.0
 		turn_speed = 185.0

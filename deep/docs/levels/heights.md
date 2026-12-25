@@ -88,9 +88,17 @@ are in the repository. Everything else, sound included, is original and generate
 
 `L.puzzle("railway", 23.6, 0.6, -24.8, 0)`: door in the middle of the south wall, -Z leads in. The village hall is built round it with 0.44 m to spare. Until the puzzle exists its stand-in switch ends it.
 
+## What has been tested
+
+By a bot that cannot be hurt, in sections (`test/walk.gd`, `from=` and `to=`): gate and cutscene, gallery, arcade fight and token; Dobbs, tower; swans, tunnel, lake token; village, golf token;
+parade, slot, cable car, end of the level. The way round was not walked in one go, and the last metres into the car were put there by the test. Wheel (one turn, out again) and all nine
+holes were proved by number before the last merges. `test/proof.gd traps` floods outward from the walking mesh over real floors: 26 small spots have no way out, and the put-back rule covers them.
+A bot of competent skill that can be hurt has died in the parade three times out of three, once with Haldie down to 201 of 850. It does not use the ponies, the rink or the fireworks.
+Not tested: a person, a controller, how anything sounds, two players, the railway (its room holds a switch), frame rate.
+
 ## Notes for the director
 
-- `Game.LEVELS` has no `heights` yet, so `finish()` goes to the credits. It needs `kettle` before and `l2_workings` after it.
+- `Game.LEVELS` has no `heights`, so `finish()` does not lead on. It needs `kettle` before and `l2_workings` after it.
 - Music is the theme `heights`, tense once the sun has stuck; most sounds are the shared recordings (`SHARED` in `parts.gd`). `sounds.py` still makes eleven: the ponies' organ, the sun's squeal, the gallery
   bell, fireworks, Haldie's hello and laugh, the piano, and four small ones. **Nobody has listened to those**, least of all to the ponies' tune.
 - `build_level.gd` puts every one-off mesh on one body whose surface is metal. `heights.gd` sorts them again by the first part of their name (`wood__deck`). Suggested for the builder: read the surface from

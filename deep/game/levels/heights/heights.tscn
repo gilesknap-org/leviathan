@@ -1,71 +1,72 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://levels/heights/heights.gd" id="1_pjsgv"]
-[ext_resource type="PackedScene" path="res://levels/heights/rock.scn" id="2_p8yug"]
-[ext_resource type="PackedScene" path="res://levels/heights/geo.scn" id="3_ba57k"]
-[ext_resource type="NavigationMesh" path="res://levels/heights/nav.res" id="4_kscqn"]
-[ext_resource type="Script" path="res://world/world_fx.gd" id="5_qs5nt"]
-[ext_resource type="Script" path="res://world/lights/light_fixture.gd" id="6_h3mg5"]
-[ext_resource type="Shader" path="res://world/shaders/water.gdshader" id="7_encjf"]
-[ext_resource type="Texture2D" path="res://world/textures/noise/caustics.webp" id="8_cgbd3"]
-[ext_resource type="Texture2D" path="res://world/textures/noise/water.webp" id="9_vw3js"]
-[ext_resource type="Texture2D" path="res://world/textures/decals/stain.webp" id="10_dminy"]
-[ext_resource type="Texture2D" path="res://world/textures/decals/scorch.webp" id="11_scwnr"]
-[ext_resource type="Script" path="res://core/level/door.gd" id="12_7hmjj"]
-[ext_resource type="ArrayMesh" path="res://world/kit/door_bulkhead_l.res" id="13_r230l"]
-[ext_resource type="Script" path="res://world/twin_leaf.gd" id="14_qta7k"]
-[ext_resource type="ArrayMesh" path="res://world/kit/door_bulkhead_r.res" id="15_lq6gs"]
-[ext_resource type="ArrayMesh" path="res://world/kit/door_bulkhead_red.res" id="16_iu6q6"]
-[ext_resource type="ArrayMesh" path="res://world/kit/door_bulkhead_green.res" id="17_32p3y"]
-[ext_resource type="Script" path="res://core/level/water_volume.gd" id="18_vdl5p"]
-[ext_resource type="Script" path="res://core/level/zone.gd" id="19_12ala"]
-[ext_resource type="Script" path="res://core/level/objective_marker.gd" id="20_end8a"]
-[ext_resource type="Script" path="res://levels/heights/sky.gd" id="21_bcxv8"]
-[ext_resource type="Script" path="res://levels/heights/wheel.gd" id="22_knfwn"]
-[ext_resource type="Script" path="res://levels/heights/machines.gd" id="23_i4nqs"]
-[ext_resource type="Script" path="res://levels/heights/swans.gd" id="24_kdgof"]
-[ext_resource type="Script" path="res://levels/heights/golf.gd" id="25_rlqgj"]
-[ext_resource type="Script" path="res://levels/heights/gallery.gd" id="26_uio6b"]
-[ext_resource type="Script" path="res://levels/heights/strength.gd" id="27_4g758"]
-[ext_resource type="Script" path="res://levels/heights/cablecar.gd" id="28_pt8qn"]
-[ext_resource type="Script" path="res://levels/heights/screen.gd" id="29_uwfh4"]
-[ext_resource type="Script" path="res://levels/heights/gulls.gd" id="30_7mbnx"]
-[ext_resource type="Script" path="res://core/level/encounter_zone.gd" id="31_vyjpr"]
-[ext_resource type="Script" path="res://core/level/spawn_point.gd" id="32_4q8qb"]
-[ext_resource type="PackedScene" path="res://enemies/stalker.tscn" id="33_5brxk"]
-[ext_resource type="Script" path="res://enemies/stalker.gd" id="34_xlgus"]
-[ext_resource type="Script" path="res://levels/heights/haldie.gd" id="35_6l4k8"]
-[ext_resource type="Script" path="res://levels/heights/parade.gd" id="36_fvpl4"]
-[ext_resource type="Script" path="res://core/level/trigger_volume.gd" id="37_tqgte"]
-[ext_resource type="PackedScene" path="res://enemies/skitter.tscn" id="38_3jfeh"]
-[ext_resource type="Script" path="res://enemies/skitter.gd" id="39_8b6wp"]
-[ext_resource type="PackedScene" path="res://enemies/host.tscn" id="40_fqws7"]
-[ext_resource type="Script" path="res://enemies/host.gd" id="41_uq8c4"]
-[ext_resource type="Script" path="res://levels/l3_cisterns/cistern_ground.gd" id="42_kc66g"]
-[ext_resource type="Script" path="res://core/level/checkpoint.gd" id="43_c686u"]
-[ext_resource type="Script" path="res://levels/heights/fireworks.gd" id="44_ikkuq"]
-[ext_resource type="Script" path="res://levels/heights/token.gd" id="45_u1k8d"]
-[ext_resource type="Script" path="res://world/puzzle_room.gd" id="46_m8tyh"]
-[ext_resource type="Script" path="res://core/level/interactable.gd" id="47_ygjb5"]
-[ext_resource type="Script" path="res://core/level/upgrade_bench.gd" id="48_pretf"]
-[ext_resource type="Script" path="res://core/level/pickup.gd" id="49_gq26g"]
-[ext_resource type="Script" path="res://levels/l2_workings/keepsake.gd" id="50_o3rwx"]
-[ext_resource type="Script" path="res://core/level/secret.gd" id="51_0m3dn"]
-[ext_resource type="Script" path="res://core/level/ladder.gd" id="52_urf83"]
-[ext_resource type="Script" path="res://core/level/log_entry.gd" id="53_84du2"]
-[ext_resource type="Script" path="res://levels/heights/toys.gd" id="54_6g05g"]
-[ext_resource type="Script" path="res://core/level/cutscene.gd" id="55_pc6i0"]
-[ext_resource type="Script" path="res://core/level/camera_shot.gd" id="56_rykv7"]
+[ext_resource type="Script" path="res://levels/heights/heights.gd" id="1_p8yug"]
+[ext_resource type="PackedScene" path="res://levels/heights/rock.scn" id="2_ba57k"]
+[ext_resource type="PackedScene" path="res://levels/heights/geo.scn" id="3_kscqn"]
+[ext_resource type="NavigationMesh" path="res://levels/heights/nav.res" id="4_qs5nt"]
+[ext_resource type="Script" path="res://world/world_fx.gd" id="5_h3mg5"]
+[ext_resource type="Script" path="res://world/lights/light_fixture.gd" id="6_encjf"]
+[ext_resource type="Shader" path="res://world/shaders/water.gdshader" id="7_cgbd3"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/caustics.webp" id="8_vw3js"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/water.webp" id="9_dminy"]
+[ext_resource type="Texture2D" path="res://world/textures/decals/stain.webp" id="10_scwnr"]
+[ext_resource type="Texture2D" path="res://world/textures/decals/scorch.webp" id="11_7hmjj"]
+[ext_resource type="Script" path="res://core/level/door.gd" id="12_r230l"]
+[ext_resource type="ArrayMesh" path="res://world/kit/door_bulkhead_l.res" id="13_qta7k"]
+[ext_resource type="Script" path="res://world/twin_leaf.gd" id="14_lq6gs"]
+[ext_resource type="ArrayMesh" path="res://world/kit/door_bulkhead_r.res" id="15_iu6q6"]
+[ext_resource type="ArrayMesh" path="res://world/kit/door_bulkhead_red.res" id="16_32p3y"]
+[ext_resource type="ArrayMesh" path="res://world/kit/door_bulkhead_green.res" id="17_vdl5p"]
+[ext_resource type="Script" path="res://core/level/water_volume.gd" id="18_12ala"]
+[ext_resource type="Script" path="res://core/level/zone.gd" id="19_end8a"]
+[ext_resource type="Script" path="res://core/level/objective_marker.gd" id="20_bcxv8"]
+[ext_resource type="Script" path="res://levels/heights/sky.gd" id="21_knfwn"]
+[ext_resource type="Script" path="res://levels/heights/wheel.gd" id="22_i4nqs"]
+[ext_resource type="Script" path="res://levels/heights/machines.gd" id="23_kdgof"]
+[ext_resource type="Script" path="res://levels/heights/swans.gd" id="24_rlqgj"]
+[ext_resource type="Script" path="res://levels/heights/golf.gd" id="25_uio6b"]
+[ext_resource type="Script" path="res://levels/heights/gallery.gd" id="26_4g758"]
+[ext_resource type="Script" path="res://levels/heights/strength.gd" id="27_pt8qn"]
+[ext_resource type="Script" path="res://levels/heights/cablecar.gd" id="28_uwfh4"]
+[ext_resource type="Script" path="res://levels/heights/screen.gd" id="29_7mbnx"]
+[ext_resource type="Script" path="res://levels/heights/gulls.gd" id="30_vyjpr"]
+[ext_resource type="Script" path="res://core/level/encounter_zone.gd" id="31_4q8qb"]
+[ext_resource type="Script" path="res://core/level/spawn_point.gd" id="32_5brxk"]
+[ext_resource type="PackedScene" path="res://enemies/stalker.tscn" id="33_xlgus"]
+[ext_resource type="Script" path="res://enemies/stalker.gd" id="34_6l4k8"]
+[ext_resource type="Script" path="res://levels/heights/haldie.gd" id="35_fvpl4"]
+[ext_resource type="Script" path="res://levels/heights/parade.gd" id="36_tqgte"]
+[ext_resource type="Script" path="res://core/level/trigger_volume.gd" id="37_3jfeh"]
+[ext_resource type="PackedScene" path="res://enemies/skitter.tscn" id="38_8b6wp"]
+[ext_resource type="Script" path="res://enemies/skitter.gd" id="39_fqws7"]
+[ext_resource type="PackedScene" path="res://enemies/host.tscn" id="40_uq8c4"]
+[ext_resource type="Script" path="res://enemies/host.gd" id="41_kc66g"]
+[ext_resource type="Script" path="res://levels/l3_cisterns/cistern_ground.gd" id="42_c686u"]
+[ext_resource type="Script" path="res://levels/heights/ground.gd" id="43_ikkuq"]
+[ext_resource type="Script" path="res://core/level/checkpoint.gd" id="44_u1k8d"]
+[ext_resource type="Script" path="res://levels/heights/fireworks.gd" id="45_m8tyh"]
+[ext_resource type="Script" path="res://levels/heights/token.gd" id="46_ygjb5"]
+[ext_resource type="Script" path="res://world/puzzle_room.gd" id="47_pretf"]
+[ext_resource type="Script" path="res://core/level/interactable.gd" id="48_gq26g"]
+[ext_resource type="Script" path="res://core/level/upgrade_bench.gd" id="49_o3rwx"]
+[ext_resource type="Script" path="res://core/level/pickup.gd" id="50_0m3dn"]
+[ext_resource type="Script" path="res://levels/l2_workings/keepsake.gd" id="51_urf83"]
+[ext_resource type="Script" path="res://core/level/secret.gd" id="52_84du2"]
+[ext_resource type="Script" path="res://core/level/ladder.gd" id="53_6g05g"]
+[ext_resource type="Script" path="res://core/level/log_entry.gd" id="54_pc6i0"]
+[ext_resource type="Script" path="res://levels/heights/toys.gd" id="55_rykv7"]
+[ext_resource type="Script" path="res://core/level/cutscene.gd" id="56_degm3"]
+[ext_resource type="Script" path="res://core/level/camera_shot.gd" id="57_va7u6"]
 
-[sub_resource type="Gradient" id="Gradient_degm3"]
+[sub_resource type="Gradient" id="Gradient_4omjd"]
 interpolation_mode = 2
 offsets = PackedFloat32Array(0, 0.22, 0.6, 1)
 colors = PackedColorArray(0.006862745, 0.010980393, 0.010980393, 1, 0.21372549, 0.22696078, 0.23196079, 1, 0.6, 0.5882353, 0.5647059, 1, 1, 0.98039216, 0.9411765, 1)
 
-[sub_resource type="GradientTexture1D" id="GradientTexture1D_va7u6"]
-gradient = SubResource("Gradient_degm3")
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_nfhxu"]
+gradient = SubResource("Gradient_4omjd")
 
-[sub_resource type="Environment" id="Environment_4omjd"]
+[sub_resource type="Environment" id="Environment_nj8yd"]
 background_mode = 1
 ambient_light_source = 2
 ambient_light_color = Color(0.22352941, 0.2627451, 0.24705882, 1)
@@ -112,14 +113,14 @@ volumetric_fog_temporal_reprojection_amount = 0.92
 adjustment_enabled = true
 adjustment_contrast = 1.05
 adjustment_saturation = 1.02
-adjustment_color_correction = SubResource("GradientTexture1D_va7u6")
+adjustment_color_correction = SubResource("GradientTexture1D_nfhxu")
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_nfhxu"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_tvcuu"]
 resource_name = "water"
 render_priority = 0
-shader = ExtResource("7_encjf")
-shader_parameter/ripples = ExtResource("9_vw3js")
-shader_parameter/caustics = ExtResource("8_cgbd3")
+shader = ExtResource("7_cgbd3")
+shader_parameter/ripples = ExtResource("9_dminy")
+shader_parameter/caustics = ExtResource("8_vw3js")
 shader_parameter/shallow = Color(0.20784314, 0.8392157, 0.8156863, 1)
 shader_parameter/deep = Color(0.039215688, 0.43529412, 0.6901961, 1)
 shader_parameter/clarity = 0.55
@@ -136,19 +137,19 @@ shader_parameter/glow = Color(0, 0, 0, 1)
 shader_parameter/glow_energy = 0.0
 shader_parameter/swell = 0.0
 
-[sub_resource type="PlaneMesh" id="PlaneMesh_nj8yd"]
+[sub_resource type="PlaneMesh" id="PlaneMesh_nq0oj"]
 size = Vector2(126, 42.5)
 subdivide_width = 31
 subdivide_depth = 10
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_tvcuu"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_lfv00"]
 size = Vector3(0.924, 2.4299998, 0.278)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_nq0oj"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_phfe3"]
 size = Vector3(0.924, 2.4299998, 0.278)
 
-[node name="Heights" type="Node3D" unique_id=1855245036]
-script = ExtResource("1_pjsgv")
+[node name="Heights" type="Node3D" unique_id=212623498]
+script = ExtResource("1_p8yug")
 level_id = &"heights"
 title = "Halden Heights"
 theme = &"heights"
@@ -165,28 +166,28 @@ test_loadout = {
 "weapons": ["spanner", "rivet_gun"]
 }
 
-[node name="Rock" type="Node3D" parent="." unique_id=351909940 instance=ExtResource("2_p8yug")]
+[node name="Rock" type="Node3D" parent="." unique_id=351909940 instance=ExtResource("2_ba57k")]
 
-[node name="Geo" type="Node3D" parent="." unique_id=803598764 instance=ExtResource("3_ba57k")]
+[node name="Geo" type="Node3D" parent="." unique_id=240133725 instance=ExtResource("3_kscqn")]
 
-[node name="Navigation" type="NavigationRegion3D" parent="." unique_id=1795941316]
-navigation_mesh = ExtResource("4_kscqn")
+[node name="Navigation" type="NavigationRegion3D" parent="." unique_id=781231164]
+navigation_mesh = ExtResource("4_qs5nt")
 
-[node name="Environment" type="WorldEnvironment" parent="." unique_id=1460663507]
-environment = SubResource("Environment_4omjd")
+[node name="Environment" type="WorldEnvironment" parent="." unique_id=1538350657]
+environment = SubResource("Environment_nj8yd")
 
-[node name="World" type="Node3D" parent="." unique_id=1141963472 node_paths=PackedStringArray("environment")]
-script = ExtResource("5_qs5nt")
+[node name="World" type="Node3D" parent="." unique_id=1783353788 node_paths=PackedStringArray("environment")]
+script = ExtResource("5_h3mg5")
 environment = NodePath("../Environment")
 preset = "station_lit"
 strength = 0.12
 dust = 0.0
 
-[node name="Lights" type="Node3D" parent="." unique_id=2074048601]
+[node name="Lights" type="Node3D" parent="." unique_id=1532955757]
 
-[node name="Light_spot" type="Node3D" parent="Lights" unique_id=1446502574]
+[node name="Light_spot" type="Node3D" parent="Lights" unique_id=1248146384]
 transform = Transform3D(-1, 8.2150535e-08, -2.9900352e-08, 0, 0.34202015, 0.9396926, 8.742278e-08, 0.9396926, -0.34202015, 78.4, 1.5, -2.8)
-script = ExtResource("6_h3mg5")
+script = ExtResource("6_encjf")
 kind = "spot"
 color = Color(1, 0.72156864, 0.40784314, 1)
 energy = 1.6
@@ -194,85 +195,85 @@ reach = 3.5
 angle = 60.0
 shadow = "off"
 
-[node name="Light_desk" type="Node3D" parent="Lights" unique_id=813071764]
+[node name="Light_desk" type="Node3D" parent="Lights" unique_id=1970307946]
 transform = Transform3D(0.93969256, 0, -0.34202036, 0, 1, 0, 0.34202036, 0, 0.93969256, 50.55, 0.79, -41.9)
-script = ExtResource("6_h3mg5")
+script = ExtResource("6_encjf")
 kind = "desk"
 energy = 1.2
 
-[node name="Light_spot2" type="Node3D" parent="Lights" unique_id=1381885127]
+[node name="Light_spot2" type="Node3D" parent="Lights" unique_id=184600079]
 transform = Transform3D(-0.64278764, -0.43938506, 0.62750685, 0, 0.81915206, 0.57357645, -0.76604444, 0.36868784, -0.5265408, 27.30872, 1.8, -36.783417)
-script = ExtResource("6_h3mg5")
+script = ExtResource("6_encjf")
 kind = "spot"
 energy = 4.0
 reach = 6.0
 angle = 42.0
 shadow = "off"
 
-[node name="Light_caged" type="Node3D" parent="Lights" unique_id=723633833]
+[node name="Light_caged" type="Node3D" parent="Lights" unique_id=1644685365]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.1, 3.3, -24.05)
-script = ExtResource("6_h3mg5")
+script = ExtResource("6_encjf")
 color = Color(1, 0.7529412, 0.2901961, 1)
 energy = 2.6
 reach = 7.0
 
-[node name="Light_fill" type="Node3D" parent="Lights" unique_id=2012655792]
+[node name="Light_fill" type="Node3D" parent="Lights" unique_id=1802013568]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 4, 25)
-script = ExtResource("6_h3mg5")
+script = ExtResource("6_encjf")
 kind = "fill"
 group = "arcade"
 color = Color(1, 0.24705882, 0.6117647, 1)
 energy = 3.2
 reach = 9.5
 
-[node name="Light_fill2" type="Node3D" parent="Lights" unique_id=927264737]
+[node name="Light_fill2" type="Node3D" parent="Lights" unique_id=238408753]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 4, 31)
-script = ExtResource("6_h3mg5")
+script = ExtResource("6_encjf")
 kind = "fill"
 group = "arcade"
 color = Color(0.5411765, 0.35686275, 1, 1)
 energy = 3.4
 reach = 9.5
 
-[node name="Light_fill3" type="Node3D" parent="Lights" unique_id=1641312516]
+[node name="Light_fill3" type="Node3D" parent="Lights" unique_id=894143202]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.4, 4, 26)
-script = ExtResource("6_h3mg5")
+script = ExtResource("6_encjf")
 kind = "fill"
 group = "arcade"
 color = Color(0.20784314, 0.76862746, 1, 1)
 energy = 3.0
 reach = 9.5
 
-[node name="Light_fill4" type="Node3D" parent="Lights" unique_id=1338767885]
+[node name="Light_fill4" type="Node3D" parent="Lights" unique_id=1337123637]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 4, 34.4)
-script = ExtResource("6_h3mg5")
+script = ExtResource("6_encjf")
 kind = "fill"
 group = "arcade"
 color = Color(0.20784314, 0.76862746, 1, 1)
 energy = 3.0
 reach = 9.5
 
-[node name="Light_fill5" type="Node3D" parent="Lights" unique_id=645154527]
+[node name="Light_fill5" type="Node3D" parent="Lights" unique_id=1090959031]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 4, 34.4)
-script = ExtResource("6_h3mg5")
+script = ExtResource("6_encjf")
 kind = "fill"
 group = "arcade"
 color = Color(1, 0.24705882, 0.6117647, 1)
 energy = 3.2
 reach = 9.5
 
-[node name="Light_fill6" type="Node3D" parent="Lights" unique_id=1082545145]
+[node name="Light_fill6" type="Node3D" parent="Lights" unique_id=1659884567]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.6, 4, 23.8)
-script = ExtResource("6_h3mg5")
+script = ExtResource("6_encjf")
 kind = "fill"
 group = "arcade"
 color = Color(1, 0.8156863, 0.4392157, 1)
 energy = 2.6
 reach = 9.5
 
-[node name="Light_spot3" type="Node3D" parent="Lights" unique_id=550248067]
+[node name="Light_spot3" type="Node3D" parent="Lights" unique_id=458327583]
 transform = Transform3D(-1, -6.889009e-08, -5.3822838e-08, 0, 0.6156615, -0.7880107, 8.742278e-08, -0.7880107, -0.6156615, 32, 5.3, 29.6)
-script = ExtResource("6_h3mg5")
+script = ExtResource("6_encjf")
 kind = "spot"
 group = "arcade"
 color = Color(1, 0.9411765, 0.7529412, 1)
@@ -280,227 +281,227 @@ energy = 9.0
 reach = 15.0
 angle = 52.0
 
-[node name="Light_fill7" type="Node3D" parent="Lights" unique_id=1630338351]
+[node name="Light_fill7" type="Node3D" parent="Lights" unique_id=738555553]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 3.4, 25.4)
-script = ExtResource("6_h3mg5")
+script = ExtResource("6_encjf")
 kind = "fill"
 group = "arcade"
 color = Color(1, 0.7607843, 0.2901961, 1)
 energy = 2.2
 reach = 8.0
 
-[node name="Light_fill8" type="Node3D" parent="Lights" unique_id=2094077233]
+[node name="Light_fill8" type="Node3D" parent="Lights" unique_id=1491595044]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 4.6, 36)
-script = ExtResource("6_h3mg5")
+script = ExtResource("6_encjf")
 kind = "fill"
 group = "arcade"
 color = Color(0.49019608, 0.6117647, 1, 1)
 energy = 3.0
 reach = 11.0
 
-[node name="Light_fill9" type="Node3D" parent="Lights" unique_id=2101205359]
+[node name="Light_fill9" type="Node3D" parent="Lights" unique_id=2031937814]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.4, 3.4, 39.6)
-script = ExtResource("6_h3mg5")
+script = ExtResource("6_encjf")
 kind = "fill"
 color = Color(1, 0.83137256, 0.5411765, 1)
 energy = 2.6
 reach = 8.0
 
-[node name="Light_fill10" type="Node3D" parent="Lights" unique_id=431010747]
+[node name="Light_fill10" type="Node3D" parent="Lights" unique_id=1749795430]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 3.2, 39.6)
-script = ExtResource("6_h3mg5")
+script = ExtResource("6_encjf")
 kind = "fill"
 color = Color(1, 0.6039216, 0.2901961, 1)
 energy = 1.4
 reach = 6.0
 
-[node name="Light_fill11" type="Node3D" parent="Lights" unique_id=1603780624]
+[node name="Light_fill11" type="Node3D" parent="Lights" unique_id=107596139]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 2.4, 41)
-script = ExtResource("6_h3mg5")
+script = ExtResource("6_encjf")
 kind = "fill"
 color = Color(1, 0.3529412, 0.1882353, 1)
 energy = 1.0
 reach = 6.0
 
-[node name="Light_fill12" type="Node3D" parent="Lights" unique_id=1103732108]
+[node name="Light_fill12" type="Node3D" parent="Lights" unique_id=1419676504]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 2.6, 27)
-script = ExtResource("6_h3mg5")
+script = ExtResource("6_encjf")
 kind = "fill"
 color = Color(1, 0.18431373, 0.43137255, 1)
 energy = 2.6
 reach = 9.0
 
-[node name="Light_fill13" type="Node3D" parent="Lights" unique_id=1751323805]
+[node name="Light_fill13" type="Node3D" parent="Lights" unique_id=5448814]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42, 2.6, 27)
-script = ExtResource("6_h3mg5")
+script = ExtResource("6_encjf")
 kind = "fill"
 color = Color(1, 0.18431373, 0.43137255, 1)
 energy = 2.4
 reach = 9.0
 
-[node name="Light_fill14" type="Node3D" parent="Lights" unique_id=863290376]
+[node name="Light_fill14" type="Node3D" parent="Lights" unique_id=8862110]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47.5, 2.6, 34.8)
-script = ExtResource("6_h3mg5")
+script = ExtResource("6_encjf")
 kind = "fill"
 color = Color(1, 0.22745098, 0.2901961, 1)
 energy = 2.6
 reach = 9.0
 
-[node name="Light_fill15" type="Node3D" parent="Lights" unique_id=1909577922]
+[node name="Light_fill15" type="Node3D" parent="Lights" unique_id=717607672]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 2.6, 41.5)
-script = ExtResource("6_h3mg5")
+script = ExtResource("6_encjf")
 kind = "fill"
 color = Color(1, 0.30980393, 0.627451, 1)
 energy = 2.6
 reach = 9.0
 
-[node name="Light_fill16" type="Node3D" parent="Lights" unique_id=1373331166]
+[node name="Light_fill16" type="Node3D" parent="Lights" unique_id=1210027429]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29, 2.8, 41.5)
-script = ExtResource("6_h3mg5")
+script = ExtResource("6_encjf")
 kind = "fill"
 color = Color(1, 0.30980393, 0.627451, 1)
 energy = 2.4
 reach = 9.0
 
-[node name="Light_fill17" type="Node3D" parent="Lights" unique_id=1993641904]
+[node name="Light_fill17" type="Node3D" parent="Lights" unique_id=1272139967]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 3.4, 35)
-script = ExtResource("6_h3mg5")
+script = ExtResource("6_encjf")
 kind = "fill"
 color = Color(1, 0.6901961, 0.78431374, 1)
 energy = 2.6
 reach = 9.0
 
-[node name="Light_fill18" type="Node3D" parent="Lights" unique_id=2076246264]
+[node name="Light_fill18" type="Node3D" parent="Lights" unique_id=1194967914]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, 2.4, -10)
-script = ExtResource("6_h3mg5")
+script = ExtResource("6_encjf")
 kind = "fill"
 color = Color(1, 0.78431374, 0.5294118, 1)
 energy = 1.8
 reach = 7.0
 
-[node name="Light_fill19" type="Node3D" parent="Lights" unique_id=1799097351]
+[node name="Light_fill19" type="Node3D" parent="Lights" unique_id=322763103]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 2.4, -10)
-script = ExtResource("6_h3mg5")
+script = ExtResource("6_encjf")
 kind = "fill"
 color = Color(1, 0.78431374, 0.5294118, 1)
 energy = 1.8
 reach = 7.0
 
-[node name="Light_fill20" type="Node3D" parent="Lights" unique_id=233872719]
+[node name="Light_fill20" type="Node3D" parent="Lights" unique_id=1304626698]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.5, 2.6, -10.4)
-script = ExtResource("6_h3mg5")
+script = ExtResource("6_encjf")
 kind = "fill"
 color = Color(1, 0.78431374, 0.5294118, 1)
 energy = 1.8
 reach = 7.0
 
-[node name="Light_fill21" type="Node3D" parent="Lights" unique_id=424791387]
+[node name="Light_fill21" type="Node3D" parent="Lights" unique_id=1231961391]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.5, 5, -10.6)
-script = ExtResource("6_h3mg5")
+script = ExtResource("6_encjf")
 kind = "fill"
 color = Color(1, 0.78431374, 0.5294118, 1)
 energy = 1.8
 reach = 7.0
 
-[node name="Light_fill22" type="Node3D" parent="Lights" unique_id=1739685857]
+[node name="Light_fill22" type="Node3D" parent="Lights" unique_id=117892463]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 5.8, -27.6)
-script = ExtResource("6_h3mg5")
+script = ExtResource("6_encjf")
 kind = "fill"
 color = Color(1, 0.78431374, 0.5294118, 1)
 energy = 1.8
 reach = 7.0
 
-[node name="Light_fill23" type="Node3D" parent="Lights" unique_id=755944458]
+[node name="Light_fill23" type="Node3D" parent="Lights" unique_id=1436254853]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 5.8, -27)
-script = ExtResource("6_h3mg5")
+script = ExtResource("6_encjf")
 kind = "fill"
 color = Color(1, 0.78431374, 0.5294118, 1)
 energy = 1.8
 reach = 7.0
 
-[node name="Light_caged2" type="Node3D" parent="Lights" unique_id=580424275]
+[node name="Light_caged2" type="Node3D" parent="Lights" unique_id=1045034449]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 4.2, -38.6)
-script = ExtResource("6_h3mg5")
+script = ExtResource("6_encjf")
 
-[node name="Light_caged3" type="Node3D" parent="Lights" unique_id=1466743155]
+[node name="Light_caged3" type="Node3D" parent="Lights" unique_id=663454309]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 6.4, -42.4)
-script = ExtResource("6_h3mg5")
+script = ExtResource("6_encjf")
 
-[node name="Light_caged4" type="Node3D" parent="Lights" unique_id=124821824]
+[node name="Light_caged4" type="Node3D" parent="Lights" unique_id=575549861]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 12, -40.6)
-script = ExtResource("6_h3mg5")
+script = ExtResource("6_encjf")
 
-[node name="Light_desk2" type="Node3D" parent="Lights" unique_id=363145229]
+[node name="Light_desk2" type="Node3D" parent="Lights" unique_id=1411754147]
 transform = Transform3D(-0.9396926, 0, 0.3420202, 0, 1, 0, -0.3420202, 0, -0.9396926, 6, 10.12, -39.2)
-script = ExtResource("6_h3mg5")
+script = ExtResource("6_encjf")
 kind = "desk"
 
-[node name="Light_fill24" type="Node3D" parent="Lights" unique_id=416306010]
+[node name="Light_fill24" type="Node3D" parent="Lights" unique_id=1383590453]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 11.4, -40.4)
-script = ExtResource("6_h3mg5")
+script = ExtResource("6_encjf")
 kind = "fill"
 color = Color(0.7490196, 0.8784314, 1, 1)
 energy = 1.4
 reach = 7.0
 
-[node name="Light_caged5" type="Node3D" parent="Lights" unique_id=1410577497]
+[node name="Light_caged5" type="Node3D" parent="Lights" unique_id=879055119]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 8.4, -42)
-script = ExtResource("6_h3mg5")
+script = ExtResource("6_encjf")
 
-[node name="Light_fill25" type="Node3D" parent="Lights" unique_id=2116768385]
+[node name="Light_fill25" type="Node3D" parent="Lights" unique_id=182519056]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 7, -46)
-script = ExtResource("6_h3mg5")
+script = ExtResource("6_encjf")
 kind = "fill"
 color = Color(1, 0.6901961, 0.3764706, 1)
 energy = 2.0
 reach = 14.0
 
-[node name="Light_fill26" type="Node3D" parent="Lights" unique_id=968371527]
+[node name="Light_fill26" type="Node3D" parent="Lights" unique_id=1343528573]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 9, -64)
-script = ExtResource("6_h3mg5")
+script = ExtResource("6_encjf")
 kind = "fill"
 color = Color(0.41568628, 0.5254902, 0.65882355, 1)
 energy = 1.6
 reach = 16.0
 
-[node name="Light_strip" type="Node3D" parent="Lights" unique_id=1246706187]
+[node name="Light_strip" type="Node3D" parent="Lights" unique_id=783106555]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 70, 4, -2)
-script = ExtResource("6_h3mg5")
+script = ExtResource("6_encjf")
 kind = "strip"
 
-[node name="Light_strip2" type="Node3D" parent="Lights" unique_id=1307824051]
+[node name="Light_strip2" type="Node3D" parent="Lights" unique_id=1726274356]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 70, 4, 2)
-script = ExtResource("6_h3mg5")
+script = ExtResource("6_encjf")
 kind = "strip"
 
-[node name="Light_strip3" type="Node3D" parent="Lights" unique_id=1742479070]
+[node name="Light_strip3" type="Node3D" parent="Lights" unique_id=223624733]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 78, 4, -2)
-script = ExtResource("6_h3mg5")
+script = ExtResource("6_encjf")
 kind = "strip"
 
-[node name="Light_strip4" type="Node3D" parent="Lights" unique_id=2140889327]
+[node name="Light_strip4" type="Node3D" parent="Lights" unique_id=537114587]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 78, 4, 2)
-script = ExtResource("6_h3mg5")
+script = ExtResource("6_encjf")
 kind = "strip"
 
-[node name="Water" type="Node3D" parent="." unique_id=1915575475]
+[node name="Water" type="Node3D" parent="." unique_id=1280250583]
 
-[node name="Water_water" type="MeshInstance3D" parent="Water" unique_id=2067306206 groups=["water"]]
+[node name="Water_water" type="MeshInstance3D" parent="Water" unique_id=1049932741 groups=["water"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.75, 30.75)
-material_override = SubResource("ShaderMaterial_nfhxu")
+material_override = SubResource("ShaderMaterial_tvcuu")
 cast_shadow = 0
 extra_cull_margin = 2.0
 gi_mode = 0
-mesh = SubResource("PlaneMesh_nj8yd")
+mesh = SubResource("PlaneMesh_nq0oj")
 metadata/depth = 0.9
 metadata/kind = &"water"
 
-[node name="Decals" type="Node3D" parent="." unique_id=620548888]
+[node name="Decals" type="Node3D" parent="." unique_id=1408832609]
 
-[node name="Decal_stain" type="Decal" parent="Decals" unique_id=848038132]
+[node name="Decal_stain" type="Decal" parent="Decals" unique_id=1254877051]
 transform = Transform3D(0.99697757, 0, 0.077689596, 0, 1, 0, -0.077689596, 0, 0.99697757, 77.6, 0.05, -2.1)
 size = Vector3(0.9, 0.8, 0.8)
-texture_albedo = ExtResource("10_dminy")
+texture_albedo = ExtResource("10_scwnr")
 normal_fade = 0.35
 upper_fade = 0.15
 lower_fade = 0.15
@@ -508,10 +509,10 @@ distance_fade_enabled = true
 distance_fade_begin = 26.0
 distance_fade_length = 6.0
 
-[node name="Decal_stain2" type="Decal" parent="Decals" unique_id=1705895120]
+[node name="Decal_stain2" type="Decal" parent="Decals" unique_id=2037907472]
 transform = Transform3D(0.3048392, 0, 0.95240384, 0, 1, 0, -0.95240384, 0, 0.3048392, 25.489101, 0.05, -36.227547)
 size = Vector3(1.8, 0.8, 1.5)
-texture_albedo = ExtResource("10_dminy")
+texture_albedo = ExtResource("10_scwnr")
 normal_fade = 0.35
 upper_fade = 0.15
 lower_fade = 0.15
@@ -519,10 +520,10 @@ distance_fade_enabled = true
 distance_fade_begin = 26.0
 distance_fade_length = 6.0
 
-[node name="Decal_scorch" type="Decal" parent="Decals" unique_id=1146894472]
+[node name="Decal_scorch" type="Decal" parent="Decals" unique_id=191977344]
 transform = Transform3D(-0.75574636, 0, 0.65486443, 0, 1, 0, -0.65486443, 0, -0.75574636, 24.711782, 0.05, -35.731792)
 size = Vector3(0.8, 0.8, 0.8)
-texture_albedo = ExtResource("11_scwnr")
+texture_albedo = ExtResource("11_7hmjj")
 normal_fade = 0.35
 upper_fade = 0.15
 lower_fade = 0.15
@@ -530,216 +531,216 @@ distance_fade_enabled = true
 distance_fade_begin = 26.0
 distance_fade_length = 6.0
 
-[node name="Effects" type="Node3D" parent="." unique_id=2051404400]
+[node name="Effects" type="Node3D" parent="." unique_id=336519253]
 
-[node name="Props" type="Node3D" parent="." unique_id=110555535]
+[node name="Props" type="Node3D" parent="." unique_id=522463359]
 
-[node name="Play" type="Node3D" parent="." unique_id=1475480697]
+[node name="Play" type="Node3D" parent="." unique_id=1715030125]
 
-[node name="DoorKettle" type="Node3D" parent="Play" unique_id=1989312694]
+[node name="DoorKettle" type="Node3D" parent="Play" unique_id=337458050]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 84, 0, 2)
-script = ExtResource("12_7hmjj")
+script = ExtResource("12_r230l")
 size = Vector3(2, 2.6, 0.46)
 slide = Vector3(-0.92, 0, 0)
 needs_flag = &"never"
 locked_text = "Locked from the Kettle side"
 
-[node name="Panel" type="AnimatableBody3D" parent="Play/DoorKettle" unique_id=1669575694]
+[node name="Panel" type="AnimatableBody3D" parent="Play/DoorKettle" unique_id=1816392743]
 collision_mask = 0
 sync_to_physics = false
 metadata/surface = &"metal"
 
-[node name="Model" type="MeshInstance3D" parent="Play/DoorKettle/Panel" unique_id=1296964127]
-mesh = ExtResource("13_r230l")
+[node name="Model" type="MeshInstance3D" parent="Play/DoorKettle/Panel" unique_id=1819683891]
+mesh = ExtResource("13_qta7k")
 
-[node name="Shape" type="CollisionShape3D" parent="Play/DoorKettle/Panel" unique_id=727326160]
+[node name="Shape" type="CollisionShape3D" parent="Play/DoorKettle/Panel" unique_id=319096707]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.468, 1.23, 0)
-shape = SubResource("BoxShape3D_tvcuu")
+shape = SubResource("BoxShape3D_lfv00")
 
-[node name="Twin" type="AnimatableBody3D" parent="Play/DoorKettle" unique_id=1219524684]
+[node name="Twin" type="AnimatableBody3D" parent="Play/DoorKettle" unique_id=1226222426]
 collision_mask = 0
 sync_to_physics = false
-script = ExtResource("14_qta7k")
+script = ExtResource("14_lq6gs")
 metadata/surface = &"metal"
 
-[node name="Model" type="MeshInstance3D" parent="Play/DoorKettle/Twin" unique_id=342239587]
-mesh = ExtResource("15_lq6gs")
+[node name="Model" type="MeshInstance3D" parent="Play/DoorKettle/Twin" unique_id=599242762]
+mesh = ExtResource("15_iu6q6")
 
-[node name="Shape" type="CollisionShape3D" parent="Play/DoorKettle/Twin" unique_id=1674609373]
+[node name="Shape" type="CollisionShape3D" parent="Play/DoorKettle/Twin" unique_id=697360689]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.468, 1.23, 0)
-shape = SubResource("BoxShape3D_nq0oj")
+shape = SubResource("BoxShape3D_phfe3")
 
-[node name="Lamp_red" type="MeshInstance3D" parent="Play/DoorKettle" unique_id=384392]
-mesh = ExtResource("16_iu6q6")
+[node name="Lamp_red" type="MeshInstance3D" parent="Play/DoorKettle" unique_id=510358478]
+mesh = ExtResource("16_32p3y")
 
-[node name="Lamp_green" type="MeshInstance3D" parent="Play/DoorKettle" unique_id=1495097479]
-mesh = ExtResource("17_32p3y")
+[node name="Lamp_green" type="MeshInstance3D" parent="Play/DoorKettle" unique_id=1446939660]
+mesh = ExtResource("17_vdl5p")
 
-[node name="Pool0" type="Area3D" parent="Play" unique_id=396803881]
+[node name="Pool0" type="Area3D" parent="Play" unique_id=1762772242]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.75, 30.75)
 collision_layer = 32
 collision_mask = 6
-script = ExtResource("18_vdl5p")
+script = ExtResource("18_12ala")
 size = Vector3(126, 0.9, 42.5)
 
-[node name="PlayerStart" type="Marker3D" parent="Play" unique_id=2062459219]
+[node name="PlayerStart" type="Marker3D" parent="Play" unique_id=191979707]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 82, 0.05, 0)
 
-[node name="ZonePassage" type="Area3D" parent="Play" unique_id=1932724346]
+[node name="ZonePassage" type="Area3D" parent="Play" unique_id=419081546]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72, 2, 0)
 collision_layer = 32
 collision_mask = 2
-script = ExtResource("19_12ala")
+script = ExtResource("19_end8a")
 ambience = &"amb_heights"
 music = "silence"
 size = Vector3(24, 6, 8)
 
-[node name="ZoneProm" type="Area3D" parent="Play" unique_id=1277142159]
+[node name="ZoneProm" type="Area3D" parent="Play" unique_id=950340623]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 5.5, -0.4)
 collision_layer = 32
 collision_mask = 2
-script = ExtResource("19_12ala")
+script = ExtResource("19_end8a")
 title = "Halden Heights"
 ambience = &"amb_heights"
 direct = &"dh_tokens"
 set_flag = &"heights_seen"
 size = Vector3(114, 13, 13.2)
 
-[node name="ZonePlaza" type="Area3D" parent="Play" unique_id=746969165]
+[node name="ZonePlaza" type="Area3D" parent="Play" unique_id=1488549871]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.8, 5.5, 9.6)
 collision_layer = 32
 collision_mask = 2
-script = ExtResource("19_12ala")
+script = ExtResource("19_end8a")
 ambience = &"amb_heights"
 size = Vector3(44.4, 13, 6.8)
 
-[node name="ZoneBeach" type="Area3D" parent="Play" unique_id=415845545]
+[node name="ZoneBeach" type="Area3D" parent="Play" unique_id=915824365]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 2.5, 15.6)
 collision_layer = 32
 collision_mask = 2
-script = ExtResource("19_12ala")
+script = ExtResource("19_end8a")
 ambience = &"amb_heights"
 size = Vector3(122, 11, 18.8)
 
-[node name="ZonePier" type="Area3D" parent="Play" unique_id=1625503801]
+[node name="ZonePier" type="Area3D" parent="Play" unique_id=1115561851]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 3.9, 14.8)
 collision_layer = 32
 collision_mask = 2
-script = ExtResource("19_12ala")
+script = ExtResource("19_end8a")
 title = "The Pier"
 ambience = &"amb_heights"
 size = Vector3(36, 8.2, 14.4)
 
-[node name="ZoneArcade" type="Area3D" parent="Play" unique_id=1798038720]
+[node name="ZoneArcade" type="Area3D" parent="Play" unique_id=1690225979]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 3, 32)
 collision_layer = 32
 collision_mask = 2
-script = ExtResource("19_12ala")
+script = ExtResource("19_end8a")
 title = "Amusements"
 ambience = &"amb_arcade"
 music = "silence"
 size = Vector3(32, 6, 20)
 
-[node name="ZoneUnder" type="Area3D" parent="Play" unique_id=1587123893]
+[node name="ZoneUnder" type="Area3D" parent="Play" unique_id=2014091193]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.5, -1.4, 32)
 collision_layer = 32
 collision_mask = 2
-script = ExtResource("19_12ala")
+script = ExtResource("19_end8a")
 ambience = &"amb_heights"
 music = "silence"
 size = Vector3(37, 3.2, 24)
 
-[node name="ZoneGolf" type="Area3D" parent="Play" unique_id=1332420711]
+[node name="ZoneGolf" type="Area3D" parent="Play" unique_id=304670875]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.25, 4.5, -19.3)
 collision_layer = 32
 collision_mask = 2
-script = ExtResource("19_12ala")
+script = ExtResource("19_end8a")
 title = "Nine Holes"
 ambience = &"amb_heights"
 size = Vector3(36.5, 9, 23.4)
 
-[node name="ZoneLove" type="Area3D" parent="Play" unique_id=1473451259]
+[node name="ZoneLove" type="Area3D" parent="Play" unique_id=817558442]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37, 1.5, 34.5)
 collision_layer = 32
 collision_mask = 2
-script = ExtResource("19_12ala")
+script = ExtResource("19_end8a")
 title = "Tunnel of Love"
 ambience = &"amb_heights"
 music = "tense"
 size = Vector3(26, 7, 19)
 
-[node name="ZoneCrescent" type="Area3D" parent="Play" unique_id=1482113901]
+[node name="ZoneCrescent" type="Area3D" parent="Play" unique_id=157136095]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 6, -24)
 collision_layer = 32
 collision_mask = 2
-script = ExtResource("19_12ala")
+script = ExtResource("19_end8a")
 title = "Haldie Crescent"
 ambience = &"amb_heights"
 size = Vector3(53, 6, 20)
 
-[node name="ZoneBackstage" type="Area3D" parent="Play" unique_id=1774556881]
+[node name="ZoneBackstage" type="Area3D" parent="Play" unique_id=1870197883]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 6.5, -39.25)
 collision_layer = 32
 collision_mask = 2
-script = ExtResource("19_12ala")
+script = ExtResource("19_end8a")
 ambience = &"amb_mine"
 music = "silence"
 size = Vector3(88, 15, 9.5)
 
-[node name="BearingArcade" type="Marker3D" parent="Play" unique_id=1238979140]
+[node name="BearingArcade" type="Marker3D" parent="Play" unique_id=939400361]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 2, 22)
-script = ExtResource("20_end8a")
+script = ExtResource("20_bcxv8")
 when_flag = &"heights_seen"
 until_flag = &"heights_arcade_done"
 
-[node name="BearingGolf" type="Marker3D" parent="Play" unique_id=1405558523]
+[node name="BearingGolf" type="Marker3D" parent="Play" unique_id=1442525550]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.6, 2, -24.6)
-script = ExtResource("20_end8a")
+script = ExtResource("20_bcxv8")
 when_flag = &"heights_seen"
 until_flag = &"heights_token_golf"
 
-[node name="BearingLake" type="Marker3D" parent="Play" unique_id=396626155]
+[node name="BearingLake" type="Marker3D" parent="Play" unique_id=1799952208]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 1.2, 35)
-script = ExtResource("20_end8a")
+script = ExtResource("20_bcxv8")
 when_flag = &"heights_seen"
 until_flag = &"heights_token_lake"
 
-[node name="BearingCage" type="Marker3D" parent="Play" unique_id=88096780]
+[node name="BearingCage" type="Marker3D" parent="Play" unique_id=373171377]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.5, 2.3, 38.7)
-script = ExtResource("20_end8a")
+script = ExtResource("20_bcxv8")
 when_flag = &"heights_arcade_done"
 until_flag = &"heights_token_arcade"
 
-[node name="BearingCable" type="Marker3D" parent="Play" unique_id=344859619]
+[node name="BearingCable" type="Marker3D" parent="Play" unique_id=1343908326]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 4.8, -27)
-script = ExtResource("20_end8a")
+script = ExtResource("20_bcxv8")
 when_flag = &"heights_all_tokens"
 
-[node name="Sky" type="Node3D" parent="Play" unique_id=1685562243]
-script = ExtResource("21_bcxv8")
+[node name="Sky" type="Node3D" parent="Play" unique_id=1129873362]
+script = ExtResource("21_knfwn")
 
-[node name="Wheel" type="Node3D" parent="Play" unique_id=1495041904]
+[node name="Wheel" type="Node3D" parent="Play" unique_id=1477491323]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42, 13, -1)
-script = ExtResource("22_knfwn")
+script = ExtResource("22_i4nqs")
 
-[node name="Ponies" type="Node3D" parent="Play" unique_id=278477132]
+[node name="Ponies" type="Node3D" parent="Play" unique_id=1999588584]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.9, 1.15, 4.4)
-script = ExtResource("23_i4nqs")
+script = ExtResource("23_kdgof")
 centre = Vector3(-24, 0, 9.2)
 
-[node name="Rink" type="Node3D" parent="Play" unique_id=443043388]
+[node name="Rink" type="Node3D" parent="Play" unique_id=936773591]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.4, 1.25, 5)
-script = ExtResource("23_i4nqs")
+script = ExtResource("23_kdgof")
 what = "rink"
 centre = Vector3(35, 0.3, 11.5)
 reach = Vector3(6.5, 2.5, 5)
 
-[node name="Swans" type="Node3D" parent="Play" unique_id=44129189]
-script = ExtResource("24_kdgof")
+[node name="Swans" type="Node3D" parent="Play" unique_id=1235011028]
+script = ExtResource("24_rlqgj")
 path = [[-12.0, 18.4], [-3.0, 21.5], [-1.0, 29.0], [-4.0, 37.0], [-13.0, 41.0], [-24.0, 40.5], [-30.0, 39.5], [-37.5, 39.3], [-42.8, 37.8], [-43.9, 34.8], [-43.2, 31.8], [-37.5, 30.2], [-30.0, 29.9], [-24.0, 29.5], [-20.0, 24.5], [-17.0, 19.6]]
 
-[node name="Course" type="Node3D" parent="Play" unique_id=1544405386]
-script = ExtResource("25_rlqgj")
+[node name="Course" type="Node3D" parent="Play" unique_id=771945878]
+script = ExtResource("25_uio6b")
 holes = [{
 "along": [[-14.0, 0.0], [-13.3, 0.13], [-12.7, 0.13], [-12.0, 0.0]],
 "bars": [[23.0, -16.5, 23.0, -9.0], [25.0, -16.5, 25.0, -9.0], [23.0, -9.0, 25.0, -9.0], [23.0, -16.5, 25.0, -16.5]],
@@ -868,786 +869,784 @@ holes = [{
 "y": 0.63
 }]
 
-[node name="GalleryGame" type="Node3D" parent="Play" unique_id=191555833]
+[node name="GalleryGame" type="Node3D" parent="Play" unique_id=1819740063]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 32, 1.75, 28.4)
-script = ExtResource("26_uio6b")
+script = ExtResource("26_4g758")
 
-[node name="Strength" type="Node3D" parent="Play" unique_id=441342704]
+[node name="Strength" type="Node3D" parent="Play" unique_id=1463540159]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52, 1, -4.85)
-script = ExtResource("27_4g758")
+script = ExtResource("27_pt8qn")
 foot = Vector3(0, -0.1, -1.05)
 
-[node name="CableCar" type="Node3D" parent="Play" unique_id=1381688922]
+[node name="CableCar" type="Node3D" parent="Play" unique_id=45745212]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 3.4, -31.05)
-script = ExtResource("28_pt8qn")
+script = ExtResource("28_uwfh4")
 
-[node name="SkyDoor" type="Node3D" parent="Play" unique_id=24056424]
+[node name="SkyDoor" type="Node3D" parent="Play" unique_id=1250077844]
 
-[node name="SkyPanel" type="AnimatableBody3D" parent="Play/SkyDoor" unique_id=1335341022]
+[node name="SkyPanel" type="AnimatableBody3D" parent="Play/SkyDoor" unique_id=304335699]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42, 0.6, -31.75)
 collision_mask = 0
 sync_to_physics = false
 
-[node name="Cabinet0" type="Node3D" parent="Play" unique_id=823384707]
+[node name="Cabinet0" type="Node3D" parent="Play" unique_id=994831239]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 8.6, 1.99, 25.35)
-script = ExtResource("29_uwfh4")
+script = ExtResource("29_7mbnx")
 tint = Color(1, 0.37254903, 0.65882355, 1)
 says = "High score: 99,999. Yours: 0"
 
-[node name="Cabinet1" type="Node3D" parent="Play" unique_id=475504745]
+[node name="Cabinet1" type="Node3D" parent="Play" unique_id=1991929090]
 transform = Transform3D(1, 0, 1.7484555e-07, 0, 1, 0, -1.7484555e-07, 0, 1, 8.6, 1.99, 24.45)
-script = ExtResource("29_uwfh4")
+script = ExtResource("29_7mbnx")
 game = 3
 
-[node name="Cabinet2" type="Node3D" parent="Play" unique_id=963955292]
+[node name="Cabinet2" type="Node3D" parent="Play" unique_id=1785619962]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 9.46, 1.99, 25.35)
-script = ExtResource("29_uwfh4")
+script = ExtResource("29_7mbnx")
 game = 1
 tint = Color(0.3529412, 1, 0.6901961, 1)
 says = "Your lunch has been taken"
 
-[node name="Cabinet3" type="Node3D" parent="Play" unique_id=941902789]
+[node name="Cabinet3" type="Node3D" parent="Play" unique_id=2057868899]
 transform = Transform3D(1, 0, 1.7484555e-07, 0, 1, 0, -1.7484555e-07, 0, 1, 9.46, 1.99, 24.45)
-script = ExtResource("29_uwfh4")
+script = ExtResource("29_7mbnx")
 game = 4
 tint = Color(0.7529412, 0.54509807, 1, 1)
 says = "Please queue behind yourself"
 
-[node name="Cabinet4" type="Node3D" parent="Play" unique_id=2006296085]
+[node name="Cabinet4" type="Node3D" parent="Play" unique_id=346540084]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 10.32, 1.99, 25.35)
-script = ExtResource("29_uwfh4")
+script = ExtResource("29_7mbnx")
 game = 2
 tint = Color(1, 0.8235294, 0.24705882, 1)
 says = "Game over. Back to work"
 
-[node name="Cabinet5" type="Node3D" parent="Play" unique_id=914346003]
+[node name="Cabinet5" type="Node3D" parent="Play" unique_id=189057709]
 transform = Transform3D(1, 0, 1.7484555e-07, 0, 1, 0, -1.7484555e-07, 0, 1, 10.32, 1.99, 24.45)
-script = ExtResource("29_uwfh4")
+script = ExtResource("29_7mbnx")
 game = 5
 tint = Color(1, 0.5176471, 0.1254902, 1)
 says = "The lift is not a toy. This is"
 
-[node name="Cabinet6" type="Node3D" parent="Play" unique_id=1089217876]
+[node name="Cabinet6" type="Node3D" parent="Play" unique_id=1471190956]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 11.18, 1.99, 25.35)
-script = ExtResource("29_uwfh4")
+script = ExtResource("29_7mbnx")
 game = 3
 
-[node name="Cabinet7" type="Node3D" parent="Play" unique_id=573614623]
+[node name="Cabinet7" type="Node3D" parent="Play" unique_id=1280260276]
 transform = Transform3D(1, 0, 1.7484555e-07, 0, 1, 0, -1.7484555e-07, 0, 1, 11.18, 1.99, 24.45)
-script = ExtResource("29_uwfh4")
+script = ExtResource("29_7mbnx")
 tint = Color(1, 0.37254903, 0.65882355, 1)
 
-[node name="Cabinet8" type="Node3D" parent="Play" unique_id=2111943382]
+[node name="Cabinet8" type="Node3D" parent="Play" unique_id=1920454663]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 12.04, 1.99, 25.35)
-script = ExtResource("29_uwfh4")
+script = ExtResource("29_7mbnx")
 game = 4
 tint = Color(0.7529412, 0.54509807, 1, 1)
 
-[node name="Cabinet9" type="Node3D" parent="Play" unique_id=815493364]
+[node name="Cabinet9" type="Node3D" parent="Play" unique_id=88115735]
 transform = Transform3D(1, 0, 1.7484555e-07, 0, 1, 0, -1.7484555e-07, 0, 1, 12.04, 1.99, 24.45)
-script = ExtResource("29_uwfh4")
+script = ExtResource("29_7mbnx")
 game = 1
 tint = Color(0.3529412, 1, 0.6901961, 1)
 
-[node name="Cabinet10" type="Node3D" parent="Play" unique_id=710842738]
+[node name="Cabinet10" type="Node3D" parent="Play" unique_id=399360865]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 12.9, 1.99, 25.35)
-script = ExtResource("29_uwfh4")
+script = ExtResource("29_7mbnx")
 game = 5
 tint = Color(1, 0.5176471, 0.1254902, 1)
 
-[node name="Cabinet11" type="Node3D" parent="Play" unique_id=1603475441]
+[node name="Cabinet11" type="Node3D" parent="Play" unique_id=1164336886]
 transform = Transform3D(1, 0, 1.7484555e-07, 0, 1, 0, -1.7484555e-07, 0, 1, 12.9, 1.99, 24.45)
-script = ExtResource("29_uwfh4")
+script = ExtResource("29_7mbnx")
 game = 2
 tint = Color(1, 0.8235294, 0.24705882, 1)
 
-[node name="Cabinet12" type="Node3D" parent="Play" unique_id=1157052017]
+[node name="Cabinet12" type="Node3D" parent="Play" unique_id=1366634538]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 21.3, 1.99, 24.6)
-script = ExtResource("29_uwfh4")
+script = ExtResource("29_7mbnx")
 game = 1
 tint = Color(0.3529412, 1, 0.6901961, 1)
 
-[node name="Cabinet13" type="Node3D" parent="Play" unique_id=901586565]
+[node name="Cabinet13" type="Node3D" parent="Play" unique_id=1465369352]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 20.4, 1.99, 24.6)
-script = ExtResource("29_uwfh4")
+script = ExtResource("29_7mbnx")
 game = 4
 tint = Color(0.7529412, 0.54509807, 1, 1)
 
-[node name="Cabinet14" type="Node3D" parent="Play" unique_id=340013598]
+[node name="Cabinet14" type="Node3D" parent="Play" unique_id=1880625597]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 21.3, 1.99, 25.46)
-script = ExtResource("29_uwfh4")
+script = ExtResource("29_7mbnx")
 game = 2
 tint = Color(1, 0.8235294, 0.24705882, 1)
 
-[node name="Cabinet15" type="Node3D" parent="Play" unique_id=1698348630]
+[node name="Cabinet15" type="Node3D" parent="Play" unique_id=1977825686]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 20.4, 1.99, 25.46)
-script = ExtResource("29_uwfh4")
+script = ExtResource("29_7mbnx")
 game = 5
 tint = Color(1, 0.5176471, 0.1254902, 1)
 
-[node name="Cabinet16" type="Node3D" parent="Play" unique_id=645556332]
+[node name="Cabinet16" type="Node3D" parent="Play" unique_id=1911849273]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 21.3, 1.99, 26.32)
-script = ExtResource("29_uwfh4")
+script = ExtResource("29_7mbnx")
 game = 3
 
-[node name="Cabinet17" type="Node3D" parent="Play" unique_id=320167225]
+[node name="Cabinet17" type="Node3D" parent="Play" unique_id=1829872823]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 20.4, 1.99, 26.32)
-script = ExtResource("29_uwfh4")
+script = ExtResource("29_7mbnx")
 tint = Color(1, 0.37254903, 0.65882355, 1)
 
-[node name="Cabinet18" type="Node3D" parent="Play" unique_id=1365700171]
+[node name="Cabinet18" type="Node3D" parent="Play" unique_id=1407575256]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 21.3, 1.99, 27.18)
-script = ExtResource("29_uwfh4")
+script = ExtResource("29_7mbnx")
 game = 4
 tint = Color(0.7529412, 0.54509807, 1, 1)
 
-[node name="Cabinet19" type="Node3D" parent="Play" unique_id=575699166]
+[node name="Cabinet19" type="Node3D" parent="Play" unique_id=829006092]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 20.4, 1.99, 27.18)
-script = ExtResource("29_uwfh4")
+script = ExtResource("29_7mbnx")
 game = 1
 tint = Color(0.3529412, 1, 0.6901961, 1)
 
-[node name="Cabinet20" type="Node3D" parent="Play" unique_id=1143898528]
+[node name="Cabinet20" type="Node3D" parent="Play" unique_id=800504166]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 21.3, 1.99, 28.04)
-script = ExtResource("29_uwfh4")
+script = ExtResource("29_7mbnx")
 game = 5
 tint = Color(1, 0.5176471, 0.1254902, 1)
 
-[node name="Cabinet21" type="Node3D" parent="Play" unique_id=429313224]
+[node name="Cabinet21" type="Node3D" parent="Play" unique_id=1184673262]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 20.4, 1.99, 28.04)
-script = ExtResource("29_uwfh4")
+script = ExtResource("29_7mbnx")
 game = 2
 tint = Color(1, 0.8235294, 0.24705882, 1)
 
-[node name="Cabinet22" type="Node3D" parent="Play" unique_id=611559101]
+[node name="Cabinet22" type="Node3D" parent="Play" unique_id=102312464]
 transform = Transform3D(1, 0, 1.7484555e-07, 0, 1, 0, -1.7484555e-07, 0, 1, 7.4, 1.99, 36.35)
-script = ExtResource("29_uwfh4")
+script = ExtResource("29_7mbnx")
 game = 2
 tint = Color(1, 0.8235294, 0.24705882, 1)
 
-[node name="Cabinet23" type="Node3D" parent="Play" unique_id=1076180317]
+[node name="Cabinet23" type="Node3D" parent="Play" unique_id=1745069774]
 transform = Transform3D(1, 0, 1.7484555e-07, 0, 1, 0, -1.7484555e-07, 0, 1, 8.35, 1.99, 36.35)
-script = ExtResource("29_uwfh4")
+script = ExtResource("29_7mbnx")
 game = 1
 tint = Color(0.3529412, 1, 0.6901961, 1)
 
-[node name="Cabinet24" type="Node3D" parent="Play" unique_id=102969234]
+[node name="Cabinet24" type="Node3D" parent="Play" unique_id=1000839972]
 transform = Transform3D(1, 0, 1.7484555e-07, 0, 1, 0, -1.7484555e-07, 0, 1, 9.3, 1.99, 36.35)
-script = ExtResource("29_uwfh4")
+script = ExtResource("29_7mbnx")
 tint = Color(1, 0.37254903, 0.65882355, 1)
 
-[node name="Cabinet25" type="Node3D" parent="Play" unique_id=702398498]
+[node name="Cabinet25" type="Node3D" parent="Play" unique_id=1365493091]
 transform = Transform3D(1, 0, 1.7484555e-07, 0, 1, 0, -1.7484555e-07, 0, 1, 10.25, 1.99, 36.35)
-script = ExtResource("29_uwfh4")
+script = ExtResource("29_7mbnx")
 game = 5
 tint = Color(1, 0.5176471, 0.1254902, 1)
 
-[node name="Cabinet26" type="Node3D" parent="Play" unique_id=754920466]
+[node name="Cabinet26" type="Node3D" parent="Play" unique_id=2009307139]
 transform = Transform3D(1, 0, 1.7484555e-07, 0, 1, 0, -1.7484555e-07, 0, 1, 11.2, 1.99, 36.35)
-script = ExtResource("29_uwfh4")
+script = ExtResource("29_7mbnx")
 game = 4
 tint = Color(0.7529412, 0.54509807, 1, 1)
 
-[node name="Cabinet27" type="Node3D" parent="Play" unique_id=556666542]
+[node name="Cabinet27" type="Node3D" parent="Play" unique_id=209495307]
 transform = Transform3D(1, 0, 1.7484555e-07, 0, 1, 0, -1.7484555e-07, 0, 1, 12.15, 1.99, 36.35)
-script = ExtResource("29_uwfh4")
+script = ExtResource("29_7mbnx")
 game = 3
 
-[node name="Cabinet28" type="Node3D" parent="Play" unique_id=687579997]
+[node name="Cabinet28" type="Node3D" parent="Play" unique_id=1823541980]
 transform = Transform3D(1, 0, 1.7484555e-07, 0, 1, 0, -1.7484555e-07, 0, 1, 13.1, 1.99, 36.35)
-script = ExtResource("29_uwfh4")
+script = ExtResource("29_7mbnx")
 game = 2
 tint = Color(1, 0.8235294, 0.24705882, 1)
 
-[node name="Cabinet29" type="Node3D" parent="Play" unique_id=1785891523]
+[node name="Cabinet29" type="Node3D" parent="Play" unique_id=1006471693]
 transform = Transform3D(1, 0, 1.7484555e-07, 0, 1, 0, -1.7484555e-07, 0, 1, 19, 1.99, 36.35)
-script = ExtResource("29_uwfh4")
+script = ExtResource("29_7mbnx")
 game = 1
 tint = Color(0.3529412, 1, 0.6901961, 1)
 
-[node name="Cabinet30" type="Node3D" parent="Play" unique_id=1334836446]
+[node name="Cabinet30" type="Node3D" parent="Play" unique_id=1641882044]
 transform = Transform3D(1, 0, 1.7484555e-07, 0, 1, 0, -1.7484555e-07, 0, 1, 19.95, 1.99, 36.35)
-script = ExtResource("29_uwfh4")
+script = ExtResource("29_7mbnx")
 game = 2
 tint = Color(1, 0.8235294, 0.24705882, 1)
 
-[node name="Cabinet31" type="Node3D" parent="Play" unique_id=1676107025]
+[node name="Cabinet31" type="Node3D" parent="Play" unique_id=1646902062]
 transform = Transform3D(1, 0, 1.7484555e-07, 0, 1, 0, -1.7484555e-07, 0, 1, 20.9, 1.99, 36.35)
-script = ExtResource("29_uwfh4")
+script = ExtResource("29_7mbnx")
 game = 3
 
-[node name="Cabinet32" type="Node3D" parent="Play" unique_id=282882936]
+[node name="Cabinet32" type="Node3D" parent="Play" unique_id=194921534]
 transform = Transform3D(1, 0, 1.7484555e-07, 0, 1, 0, -1.7484555e-07, 0, 1, 21.85, 1.99, 36.35)
-script = ExtResource("29_uwfh4")
+script = ExtResource("29_7mbnx")
 game = 4
 tint = Color(0.7529412, 0.54509807, 1, 1)
 
-[node name="Cabinet33" type="Node3D" parent="Play" unique_id=1387679860]
+[node name="Cabinet33" type="Node3D" parent="Play" unique_id=982786222]
 transform = Transform3D(1, 0, 1.7484555e-07, 0, 1, 0, -1.7484555e-07, 0, 1, 22.8, 1.99, 36.35)
-script = ExtResource("29_uwfh4")
+script = ExtResource("29_7mbnx")
 game = 5
 tint = Color(1, 0.5176471, 0.1254902, 1)
 
-[node name="Cabinet34" type="Node3D" parent="Play" unique_id=1827791615]
+[node name="Cabinet34" type="Node3D" parent="Play" unique_id=1607957325]
 transform = Transform3D(1, 0, 1.7484555e-07, 0, 1, 0, -1.7484555e-07, 0, 1, 23.75, 1.99, 36.35)
-script = ExtResource("29_uwfh4")
+script = ExtResource("29_7mbnx")
 tint = Color(1, 0.37254903, 0.65882355, 1)
 
-[node name="Cabinet35" type="Node3D" parent="Play" unique_id=961093476]
+[node name="Cabinet35" type="Node3D" parent="Play" unique_id=1274236764]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 25.35, 1.99, 29.6)
-script = ExtResource("29_uwfh4")
+script = ExtResource("29_7mbnx")
 game = 2
 tint = Color(1, 0.8235294, 0.24705882, 1)
 
-[node name="Cabinet36" type="Node3D" parent="Play" unique_id=839800712]
+[node name="Cabinet36" type="Node3D" parent="Play" unique_id=225753770]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 25.35, 1.99, 30.55)
-script = ExtResource("29_uwfh4")
+script = ExtResource("29_7mbnx")
 game = 3
 
-[node name="Cabinet37" type="Node3D" parent="Play" unique_id=1432895121]
+[node name="Cabinet37" type="Node3D" parent="Play" unique_id=1519677604]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 25.35, 1.99, 31.5)
-script = ExtResource("29_uwfh4")
+script = ExtResource("29_7mbnx")
 game = 4
 tint = Color(0.7529412, 0.54509807, 1, 1)
 
-[node name="Cabinet38" type="Node3D" parent="Play" unique_id=547799671]
+[node name="Cabinet38" type="Node3D" parent="Play" unique_id=94468516]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 25.35, 1.99, 32.45)
-script = ExtResource("29_uwfh4")
+script = ExtResource("29_7mbnx")
 game = 5
 tint = Color(1, 0.5176471, 0.1254902, 1)
 
-[node name="GullsBeach" type="Node3D" parent="Play" unique_id=1334978020]
+[node name="GullsBeach" type="Node3D" parent="Play" unique_id=2068988049]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 9.5, 14)
-script = ExtResource("30_7mbnx")
+script = ExtResource("30_vyjpr")
 
-[node name="GullsPier" type="Node3D" parent="Play" unique_id=1677643921]
+[node name="GullsPier" type="Node3D" parent="Play" unique_id=36360854]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 11, 6)
-script = ExtResource("30_7mbnx")
+script = ExtResource("30_vyjpr")
 count = 5
 speed = 0.7
 
-[node name="FightArcade" type="Area3D" parent="Play" unique_id=536827623]
+[node name="FightArcade" type="Area3D" parent="Play" unique_id=140671225]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 2.8, 32)
 collision_layer = 32
 collision_mask = 2
-script = ExtResource("31_vyjpr")
+script = ExtResource("31_4q8qb")
 waves = PackedStringArray("skitter*3", "host, skitter*2")
 trigger = 2
 flag_on_complete = &"heights_arcade_done"
 nightmare_waves = PackedStringArray()
 size = Vector3(31, 4.4, 19)
 
-[node name="Spawn0" type="Marker3D" parent="Play/FightArcade" unique_id=1983198068]
+[node name="Spawn0" type="Marker3D" parent="Play/FightArcade" unique_id=2065341498]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 14.4, -2.1, 8.9)
-script = ExtResource("32_4q8qb")
+script = ExtResource("32_5brxk")
 
-[node name="Spawn1" type="Marker3D" parent="Play/FightArcade" unique_id=1115779518]
+[node name="Spawn1" type="Marker3D" parent="Play/FightArcade" unique_id=1649859162]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, -2.1, 8.4)
-script = ExtResource("32_4q8qb")
+script = ExtResource("32_5brxk")
 
-[node name="Spawn2" type="Marker3D" parent="Play/FightArcade" unique_id=2040607986]
+[node name="Spawn2" type="Marker3D" parent="Play/FightArcade" unique_id=889747352]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -14.6, -2.1, 0)
-script = ExtResource("32_4q8qb")
+script = ExtResource("32_5brxk")
 
-[node name="Spawn3" type="Marker3D" parent="Play/FightArcade" unique_id=1551991497]
+[node name="Spawn3" type="Marker3D" parent="Play/FightArcade" unique_id=822047531]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, -2.1, 8.4)
-script = ExtResource("32_4q8qb")
+script = ExtResource("32_5brxk")
 
-[node name="Spawn4" type="Marker3D" parent="Play/FightArcade" unique_id=525401983]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 8, -2.1, -8.6)
-script = ExtResource("32_4q8qb")
-
-[node name="LoveWalk" type="Marker3D" parent="Play" unique_id=1795127926]
+[node name="LoveWalk" type="Marker3D" parent="Play" unique_id=707868828]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 0.19, 35)
 
-[node name="W0" type="Marker3D" parent="Play/LoveWalk" unique_id=858921439]
+[node name="W0" type="Marker3D" parent="Play/LoveWalk" unique_id=436710886]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0, -1.4)
 
-[node name="W1" type="Marker3D" parent="Play/LoveWalk" unique_id=33666479]
+[node name="W1" type="Marker3D" parent="Play/LoveWalk" unique_id=753054976]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 0, -1.4)
 
-[node name="W2" type="Marker3D" parent="Play/LoveWalk" unique_id=179198455]
+[node name="W2" type="Marker3D" parent="Play/LoveWalk" unique_id=1404373365]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.8, 0, 1.6)
 
-[node name="W3" type="Marker3D" parent="Play/LoveWalk" unique_id=712312033]
+[node name="W3" type="Marker3D" parent="Play/LoveWalk" unique_id=1527211239]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0, 1.6)
 
-[node name="FightLove" type="Area3D" parent="Play" unique_id=1157698379]
+[node name="FightLove" type="Area3D" parent="Play" unique_id=1542512465]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37, 1.2, 34.5)
 collision_layer = 32
 collision_mask = 2
-script = ExtResource("31_vyjpr")
+script = ExtResource("31_4q8qb")
 waves = PackedStringArray()
 flag_on_complete = &"heights_love_quiet"
 nightmare_waves = PackedStringArray()
 size = Vector3(25, 6.4, 18)
 
-[node name="Stalker0" type="CharacterBody3D" parent="Play/FightLove" unique_id=1303374629 node_paths=PackedStringArray("patrol") instance=ExtResource("33_5brxk")]
+[node name="Stalker0" type="CharacterBody3D" parent="Play/FightLove" unique_id=790133847 node_paths=PackedStringArray("patrol") instance=ExtResource("33_xlgus")]
 physics_interpolation_mode = 1
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 7, -0.96, 1.7)
 collision_layer = 4
 collision_mask = 3
-script = ExtResource("34_xlgus")
+script = ExtResource("34_6l4k8")
 id = &"stalker"
 patrol = NodePath("../../LoveWalk")
 
-[node name="FightParade" type="Area3D" parent="Play" unique_id=602110352]
+[node name="FightParade" type="Area3D" parent="Play" unique_id=2093150852]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 4.25, -0.2)
 collision_layer = 32
 collision_mask = 2
-script = ExtResource("31_vyjpr")
+script = ExtResource("31_4q8qb")
 waves = PackedStringArray("skitter*2")
 trigger = 2
 nightmare_waves = PackedStringArray()
 size = Vector3(78, 9.5, 12.4)
 
-[node name="Spawn0" type="Marker3D" parent="Play/FightParade" unique_id=791793113]
+[node name="Spawn0" type="Marker3D" parent="Play/FightParade" unique_id=1999035473]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 11, -4.2, -5.7)
-script = ExtResource("32_4q8qb")
+script = ExtResource("32_5brxk")
 
-[node name="Spawn1" type="Marker3D" parent="Play/FightParade" unique_id=1004170576]
+[node name="Spawn1" type="Marker3D" parent="Play/FightParade" unique_id=325311550]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31, -4.2, 5.4)
-script = ExtResource("32_4q8qb")
+script = ExtResource("32_5brxk")
 
-[node name="Spawn2" type="Marker3D" parent="Play/FightParade" unique_id=1229792211]
+[node name="Spawn2" type="Marker3D" parent="Play/FightParade" unique_id=1725518046]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, -4.2, 4.2)
-script = ExtResource("32_4q8qb")
+script = ExtResource("32_5brxk")
 
-[node name="Spawn3" type="Marker3D" parent="Play/FightParade" unique_id=853882872]
+[node name="Spawn3" type="Marker3D" parent="Play/FightParade" unique_id=2095905301]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -14, -4.2, -5.4)
-script = ExtResource("32_4q8qb")
+script = ExtResource("32_5brxk")
 
-[node name="Spawn4" type="Marker3D" parent="Play/FightParade" unique_id=298544554]
+[node name="Spawn4" type="Marker3D" parent="Play/FightParade" unique_id=1667853113]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -2.2, -0.8, -16.8)
-script = ExtResource("32_4q8qb")
+script = ExtResource("32_5brxk")
 
-[node name="Haldie" type="CharacterBody3D" parent="Play/FightParade" unique_id=1305118892]
+[node name="Haldie" type="CharacterBody3D" parent="Play/FightParade" unique_id=1059326843]
 physics_interpolation_mode = 1
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -36.5, -3, -10.4)
 collision_layer = 4
 collision_mask = 3
-script = ExtResource("35_6l4k8")
+script = ExtResource("35_fvpl4")
 id = &"haldie"
 
-[node name="Parade" type="Node3D" parent="Play" unique_id=780048577 node_paths=PackedStringArray("haldie", "fight")]
-script = ExtResource("36_fvpl4")
+[node name="Parade" type="Node3D" parent="Play" unique_id=2033689603 node_paths=PackedStringArray("haldie", "fight")]
+script = ExtResource("36_tqgte")
 haldie = NodePath("../FightParade/Haldie")
 fight = NodePath("../FightParade")
 
-[node name="ParadeCue" type="Area3D" parent="Play" unique_id=1182380762]
+[node name="ParadeCue" type="Area3D" parent="Play" unique_id=1153948648]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1.4, -1.5)
 collision_layer = 32
 collision_mask = 2
-script = ExtResource("37_tqgte")
+script = ExtResource("37_3jfeh")
 size = Vector3(15, 3.4, 10)
 
-[node name="FightUnder" type="Area3D" parent="Play" unique_id=1553368607]
+[node name="FightUnder" type="Area3D" parent="Play" unique_id=2143856210]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, -0.9, 34)
 collision_layer = 32
 collision_mask = 2
-script = ExtResource("31_vyjpr")
+script = ExtResource("31_4q8qb")
 waves = PackedStringArray()
 nightmare_waves = PackedStringArray()
 size = Vector3(18, 2.2, 12)
 
-[node name="Skitter0" type="CharacterBody3D" parent="Play/FightUnder" unique_id=901824016 instance=ExtResource("38_3jfeh")]
+[node name="Skitter0" type="CharacterBody3D" parent="Play/FightUnder" unique_id=885887135 instance=ExtResource("38_8b6wp")]
 physics_interpolation_mode = 1
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, -0.55, 1)
 collision_layer = 4
 collision_mask = 3
-script = ExtResource("39_8b6wp")
+script = ExtResource("39_fqws7")
 id = &"skitter"
 dormant = true
 
-[node name="Skitter1" type="CharacterBody3D" parent="Play/FightUnder" unique_id=1781221164 instance=ExtResource("38_3jfeh")]
+[node name="Skitter1" type="CharacterBody3D" parent="Play/FightUnder" unique_id=773553435 instance=ExtResource("38_8b6wp")]
 physics_interpolation_mode = 1
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.5, -0.55, -1)
 collision_layer = 4
 collision_mask = 3
-script = ExtResource("39_8b6wp")
+script = ExtResource("39_fqws7")
 id = &"skitter"
 dormant = true
 
-[node name="FightDinner" type="Area3D" parent="Play" unique_id=1371661302]
+[node name="FightDinner" type="Area3D" parent="Play" unique_id=233706913]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 4.8, -27.55)
 collision_layer = 32
 collision_mask = 2
-script = ExtResource("31_vyjpr")
+script = ExtResource("31_4q8qb")
 waves = PackedStringArray()
 nightmare_waves = PackedStringArray()
 size = Vector3(7.6, 2.8, 6.5)
 
-[node name="Host0" type="CharacterBody3D" parent="Play/FightDinner" unique_id=1913476619 instance=ExtResource("40_fqws7")]
+[node name="Host0" type="CharacterBody3D" parent="Play/FightDinner" unique_id=364918194 instance=ExtResource("40_uq8c4")]
 physics_interpolation_mode = 1
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.75, -1.35, -0.65)
 collision_layer = 4
 collision_mask = 3
-script = ExtResource("41_uq8c4")
+script = ExtResource("41_kc66g")
 id = &"host"
 dormant = true
 
-[node name="FightLoveGround" type="Node3D" parent="Play" unique_id=862022797 node_paths=PackedStringArray("zone")]
+[node name="FightLoveGround" type="Node3D" parent="Play" unique_id=2015590800 node_paths=PackedStringArray("zone")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37, 1.3, 34.5)
-script = ExtResource("42_kc66g")
+script = ExtResource("42_c686u")
 zone = NodePath("../FightLove")
 size = Vector3(25.6, 7.4, 18.6)
 
-[node name="FightUnderGround" type="Node3D" parent="Play" unique_id=925354099 node_paths=PackedStringArray("zone")]
+[node name="FightUnderGround" type="Node3D" parent="Play" unique_id=2010098248 node_paths=PackedStringArray("zone")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.5, -1.275, 32)
-script = ExtResource("42_kc66g")
+script = ExtResource("42_c686u")
 zone = NodePath("../FightUnder")
 size = Vector3(35, 3.45, 22)
 
-[node name="FightDinnerGround" type="Node3D" parent="Play" unique_id=1972549790 node_paths=PackedStringArray("zone")]
+[node name="FightDinnerGround" type="Node3D" parent="Play" unique_id=1597359363 node_paths=PackedStringArray("zone")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 4.8, -24.85)
-script = ExtResource("42_kc66g")
+script = ExtResource("42_c686u")
 zone = NodePath("../FightDinner")
 size = Vector3(8.4, 3.2, 12.7)
 
-[node name="FightArcadeGround" type="Node3D" parent="Play" unique_id=744349233 node_paths=PackedStringArray("zone")]
-script = ExtResource("42_kc66g")
-zone = NodePath("../FightArcade")
-keep = false
-
-[node name="FightParadeGround" type="Node3D" parent="Play" unique_id=829803285 node_paths=PackedStringArray("zone")]
-script = ExtResource("42_kc66g")
+[node name="FightParadeGround" type="Node3D" parent="Play" unique_id=1820515423 node_paths=PackedStringArray("zone")]
+script = ExtResource("43_ikkuq")
 zone = NodePath("../FightParade")
 keep = false
 
-[node name="CheckGate" type="Area3D" parent="Play" unique_id=2021273871]
+[node name="FightArcadeGround" type="Node3D" parent="Play" unique_id=1986655123 node_paths=PackedStringArray("zone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 3, 32)
+script = ExtResource("43_ikkuq")
+pen = Vector3(32.4, 5.4, 20.4)
+zone = NodePath("../FightArcade")
+keep = false
+
+[node name="CheckGate" type="Area3D" parent="Play" unique_id=1337193272]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.5, 1.5, 0)
 collision_layer = 32
 collision_mask = 2
-script = ExtResource("43_c686u")
+script = ExtResource("44_u1k8d")
 size = Vector3(3, 3, 5)
 
-[node name="Return" type="Marker3D" parent="Play/CheckGate" unique_id=1039228410]
+[node name="Return" type="Marker3D" parent="Play/CheckGate" unique_id=970107261]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, -1.45, 0)
 
-[node name="CheckTea" type="Area3D" parent="Play" unique_id=1530513996]
+[node name="CheckTea" type="Area3D" parent="Play" unique_id=602945694]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.3, 1.5, -9.6)
 collision_layer = 32
 collision_mask = 2
-script = ExtResource("43_c686u")
+script = ExtResource("44_u1k8d")
 restore_health = 70.0
 size = Vector3(5, 3, 4)
 
-[node name="Return" type="Marker3D" parent="Play/CheckTea" unique_id=2101950784]
+[node name="Return" type="Marker3D" parent="Play/CheckTea" unique_id=885572885]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, -1.45, 0)
 
-[node name="CheckPier" type="Area3D" parent="Play" unique_id=1309620413]
+[node name="CheckPier" type="Area3D" parent="Play" unique_id=1632859667]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 2.1, 18.6)
 collision_layer = 32
 collision_mask = 2
-script = ExtResource("43_c686u")
+script = ExtResource("44_u1k8d")
 size = Vector3(7, 3, 3)
 
-[node name="Return" type="Marker3D" parent="Play/CheckPier" unique_id=2142258499]
+[node name="Return" type="Marker3D" parent="Play/CheckPier" unique_id=1824954939]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, -1.45, 0)
 
-[node name="CheckLake" type="Area3D" parent="Play" unique_id=493518170]
+[node name="CheckLake" type="Area3D" parent="Play" unique_id=409420207]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 1.28, 15.8)
 collision_layer = 32
 collision_mask = 2
-script = ExtResource("43_c686u")
+script = ExtResource("44_u1k8d")
 size = Vector3(4, 3, 2.6)
 
-[node name="Return" type="Marker3D" parent="Play/CheckLake" unique_id=795158787]
+[node name="Return" type="Marker3D" parent="Play/CheckLake" unique_id=1897495276]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, -1.45, 0)
 
-[node name="CheckGolf" type="Area3D" parent="Play" unique_id=1159372676]
+[node name="CheckGolf" type="Area3D" parent="Play" unique_id=221528115]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 2.1, -10.6)
 collision_layer = 32
 collision_mask = 2
-script = ExtResource("43_c686u")
+script = ExtResource("44_u1k8d")
 restore_health = 60.0
 size = Vector3(4, 3, 3)
 
-[node name="Return" type="Marker3D" parent="Play/CheckGolf" unique_id=1948455790]
+[node name="Return" type="Marker3D" parent="Play/CheckGolf" unique_id=467684446]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.45, 0)
 
-[node name="CheckParade" type="Area3D" parent="Play" unique_id=1833158615]
+[node name="CheckParade" type="Area3D" parent="Play" unique_id=817980568]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 1.5, 0)
 collision_layer = 32
 collision_mask = 2
-script = ExtResource("43_c686u")
+script = ExtResource("44_u1k8d")
 needs_flag = &"heights_all_tokens"
 restore_health = 100.0
 size = Vector3(3, 3, 11)
 
-[node name="Return" type="Marker3D" parent="Play/CheckParade" unique_id=1451879709]
+[node name="Return" type="Marker3D" parent="Play/CheckParade" unique_id=130144767]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, -1.45, 0)
 
-[node name="Fireworks0" type="StaticBody3D" parent="Play" unique_id=1927808483]
+[node name="Fireworks0" type="StaticBody3D" parent="Play" unique_id=795636862]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.4, 0, -5.4)
-script = ExtResource("44_ikkuq")
+script = ExtResource("45_m8tyh")
 
-[node name="Fireworks1" type="StaticBody3D" parent="Play" unique_id=1884609703]
+[node name="Fireworks1" type="StaticBody3D" parent="Play" unique_id=617617673]
 transform = Transform3D(0.9396926, 0, 0.34202012, 0, 1, 0, -0.34202012, 0, 0.9396926, -3.4, 0, 5.4)
-script = ExtResource("44_ikkuq")
+script = ExtResource("45_m8tyh")
 
-[node name="Fireworks2" type="StaticBody3D" parent="Play" unique_id=1777659800]
+[node name="Fireworks2" type="StaticBody3D" parent="Play" unique_id=872993184]
 transform = Transform3D(0.76604444, 0, 0.6427876, 0, 1, 0, -0.6427876, 0, 0.76604444, 13.6, 0, -5.2)
-script = ExtResource("44_ikkuq")
+script = ExtResource("45_m8tyh")
 
-[node name="Fireworks3" type="StaticBody3D" parent="Play" unique_id=53354676]
+[node name="Fireworks3" type="StaticBody3D" parent="Play" unique_id=41927960]
 transform = Transform3D(0.49999997, 0, 0.86602545, 0, 1, 0, -0.86602545, 0, 0.49999997, 21.4, 0, 4.4)
-script = ExtResource("44_ikkuq")
+script = ExtResource("45_m8tyh")
 
-[node name="TokenArcade" type="Node3D" parent="Play" unique_id=1555093325]
+[node name="TokenArcade" type="Node3D" parent="Play" unique_id=1814950659]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.5, 1.95, 38.7)
-script = ExtResource("45_u1k8d")
+script = ExtResource("46_ygjb5")
 after = &"heights_arcade_done"
 
-[node name="RailwayToken" type="Node3D" parent="Play" unique_id=1959449601]
+[node name="RailwayToken" type="Node3D" parent="Play" unique_id=1158763153]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.7, 1.75, -23.1)
-script = ExtResource("45_u1k8d")
+script = ExtResource("46_ygjb5")
 which = "golf"
 after = &"puzzle_railway"
 
-[node name="TokenLake" type="Node3D" parent="Play" unique_id=1429268931]
+[node name="TokenLake" type="Node3D" parent="Play" unique_id=1647540844]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 1.35, 35)
-script = ExtResource("45_u1k8d")
+script = ExtResource("46_ygjb5")
 which = "lake"
 
-[node name="Puzzle_railway" type="Node3D" parent="Play" unique_id=1204983030]
+[node name="Puzzle_railway" type="Node3D" parent="Play" unique_id=1776650574]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.6, 0.6, -24.8)
-script = ExtResource("46_m8tyh")
+script = ExtResource("47_pretf")
 id = "railway"
 size = Vector3(14, 5, 10)
 
-[node name="Quiet_railway" type="Area3D" parent="Play" unique_id=697187294]
+[node name="Quiet_railway" type="Area3D" parent="Play" unique_id=664507115]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.6, 3.1, -29.8)
 collision_layer = 32
 collision_mask = 2
-script = ExtResource("19_12ala")
+script = ExtResource("19_end8a")
 announce = false
 size = Vector3(14.8, 5, 10.8)
 
-[node name="TokenSlot" type="Node3D" parent="Play" unique_id=1057597092]
+[node name="TokenSlot" type="Node3D" parent="Play" unique_id=329262399]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 3, 4.6, -26.4)
-script = ExtResource("47_ygjb5")
+script = ExtResource("48_gq26g")
 verb = "Insert three tokens"
 once = true
 extra_reach = 0.4
 needs_flag = &"heights_parade_done"
 locked_text = "Bring three tokens after the parade"
 
-[node name="Bench" type="Node3D" parent="Play" unique_id=362042269]
+[node name="Bench" type="Node3D" parent="Play" unique_id=460273108]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -3.3, 0, -13.1)
-script = ExtResource("48_pretf")
+script = ExtResource("49_o3rwx")
 
-[node name="Pickup_rivets_0" type="Node3D" parent="Play" unique_id=157728393]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.2, 1.1, -3.4)
-script = ExtResource("49_gq26g")
+[node name="Pickup_rivets_0" type="Node3D" parent="Play" unique_id=2010706357]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.2, 1.1, -2.8)
+script = ExtResource("50_0m3dn")
 amount = 8
 
-[node name="Pickup_rivets_1" type="Node3D" parent="Play" unique_id=2008482643]
+[node name="Pickup_rivets_1" type="Node3D" parent="Play" unique_id=518195709]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.6, 0, 3.4)
-script = ExtResource("49_gq26g")
+script = ExtResource("50_0m3dn")
 amount = 8
 
-[node name="Pickup_rivets_2" type="Node3D" parent="Play" unique_id=517942313]
+[node name="Pickup_rivets_2" type="Node3D" parent="Play" unique_id=927737340]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.4, 1.08, -11.9)
-script = ExtResource("49_gq26g")
+script = ExtResource("50_0m3dn")
 amount = 10
 
-[node name="Pickup_injector_3" type="Node3D" parent="Play" unique_id=400181457]
+[node name="Pickup_injector_3" type="Node3D" parent="Play" unique_id=268815392]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 1.08, -11.9)
-script = ExtResource("49_gq26g")
+script = ExtResource("50_0m3dn")
 kind = "injector"
 amount = 1
 
-[node name="Pickup_rivets_4" type="Node3D" parent="Play" unique_id=718647951]
+[node name="Pickup_rivets_4" type="Node3D" parent="Play" unique_id=433619971]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 1.43, 40.9)
-script = ExtResource("49_gq26g")
+script = ExtResource("50_0m3dn")
 
-[node name="Pickup_injector_5" type="Node3D" parent="Play" unique_id=184810345]
+[node name="Pickup_injector_5" type="Node3D" parent="Play" unique_id=2037665352]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.8, 1.43, 40.9)
-script = ExtResource("49_gq26g")
+script = ExtResource("50_0m3dn")
 kind = "injector"
 amount = 1
 
-[node name="Pickup_rivets_6" type="Node3D" parent="Play" unique_id=1690187409]
+[node name="Pickup_rivets_6" type="Node3D" parent="Play" unique_id=396116182]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.8, 0.65, 40.8)
-script = ExtResource("49_gq26g")
+script = ExtResource("50_0m3dn")
 amount = 10
 
-[node name="Pickup_rivets_7" type="Node3D" parent="Play" unique_id=1828101979]
+[node name="Pickup_rivets_7" type="Node3D" parent="Play" unique_id=1281296766]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46.6, -0.2, 26.4)
-script = ExtResource("49_gq26g")
+script = ExtResource("50_0m3dn")
 amount = 10
 
-[node name="Pickup_rivets_8" type="Node3D" parent="Play" unique_id=786947437]
+[node name="Pickup_rivets_8" type="Node3D" parent="Play" unique_id=2112365169]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.2, 0.19, 33.2)
-script = ExtResource("49_gq26g")
+script = ExtResource("50_0m3dn")
 amount = 8
 
-[node name="Pickup_flare_9" type="Node3D" parent="Play" unique_id=64061314]
+[node name="Pickup_flare_9" type="Node3D" parent="Play" unique_id=677223859]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45.6, -0.2, 42.8)
-script = ExtResource("49_gq26g")
+script = ExtResource("50_0m3dn")
 kind = "flare"
 amount = 1
 
-[node name="Pickup_rivets_10" type="Node3D" parent="Play" unique_id=1634271350]
+[node name="Pickup_rivets_10" type="Node3D" parent="Play" unique_id=1160199319]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.6, 0.6, -18.8)
-script = ExtResource("49_gq26g")
+script = ExtResource("50_0m3dn")
 amount = 8
 
-[node name="Pickup_rivets_11" type="Node3D" parent="Play" unique_id=546712728]
+[node name="Pickup_rivets_11" type="Node3D" parent="Play" unique_id=695694936]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.6, 4.2, -28.6)
-script = ExtResource("49_gq26g")
+script = ExtResource("50_0m3dn")
 amount = 10
 
-[node name="Pickup_rivets_12" type="Node3D" parent="Play" unique_id=2125278089]
+[node name="Pickup_rivets_12" type="Node3D" parent="Play" unique_id=537380987]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.6, 0, -12.8)
-script = ExtResource("49_gq26g")
+script = ExtResource("50_0m3dn")
 amount = 14
 
-[node name="Pickup_injector_13" type="Node3D" parent="Play" unique_id=1514701928]
+[node name="Pickup_injector_13" type="Node3D" parent="Play" unique_id=410706982]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8, 0.46, 12.6)
-script = ExtResource("49_gq26g")
+script = ExtResource("50_0m3dn")
 kind = "injector"
 amount = 1
 
-[node name="Pickup_rivets_14" type="Node3D" parent="Play" unique_id=559043752]
+[node name="Pickup_rivets_14" type="Node3D" parent="Play" unique_id=236785965]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 0.46, 9.6)
-script = ExtResource("49_gq26g")
+script = ExtResource("50_0m3dn")
 
-[node name="Pickup_rivets_15" type="Node3D" parent="Play" unique_id=2016618349]
+[node name="Pickup_rivets_15" type="Node3D" parent="Play" unique_id=413128382]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.6, 0, 9)
-script = ExtResource("49_gq26g")
+script = ExtResource("50_0m3dn")
 amount = 10
 
-[node name="Pickup_flare_16" type="Node3D" parent="Play" unique_id=1506178479]
+[node name="Pickup_flare_16" type="Node3D" parent="Play" unique_id=770031571]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.6, 0, -4.2)
-script = ExtResource("49_gq26g")
+script = ExtResource("50_0m3dn")
 kind = "flare"
 amount = 1
 
-[node name="Pickup_rivets_17" type="Node3D" parent="Play" unique_id=792978986]
+[node name="Pickup_rivets_17" type="Node3D" parent="Play" unique_id=1003456220]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.6, 0.66, -3.5)
-script = ExtResource("49_gq26g")
+script = ExtResource("50_0m3dn")
 amount = 10
 
-[node name="Pickup_rivets_18" type="Node3D" parent="Play" unique_id=4425449]
+[node name="Pickup_rivets_18" type="Node3D" parent="Play" unique_id=68260164]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.9, 3.4, -16.2)
-script = ExtResource("49_gq26g")
+script = ExtResource("50_0m3dn")
 amount = 14
 
-[node name="Pickup_injector_19" type="Node3D" parent="Play" unique_id=474281916]
+[node name="Pickup_injector_19" type="Node3D" parent="Play" unique_id=1724340218]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 3.4, -23.4)
-script = ExtResource("49_gq26g")
+script = ExtResource("50_0m3dn")
 kind = "injector"
 amount = 1
 
-[node name="Pickup_amber_20" type="Node3D" parent="Play" unique_id=2068385359]
+[node name="Pickup_amber_20" type="Node3D" parent="Play" unique_id=678013668]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.6, 1.55, 28.6)
-script = ExtResource("49_gq26g")
+script = ExtResource("50_0m3dn")
 kind = "amber"
 amount = 1
 
-[node name="Pickup_amber_21" type="Node3D" parent="Play" unique_id=1821946759]
+[node name="Pickup_amber_21" type="Node3D" parent="Play" unique_id=1334770711]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.6, -1.6, 38.2)
-script = ExtResource("49_gq26g")
+script = ExtResource("50_0m3dn")
 kind = "amber"
 amount = 1
 
-[node name="Pickup_amber_22" type="Node3D" parent="Play" unique_id=1960010922]
+[node name="Pickup_amber_22" type="Node3D" parent="Play" unique_id=1219550643]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 9.2, -40.6)
-script = ExtResource("49_gq26g")
+script = ExtResource("50_0m3dn")
 kind = "amber"
 amount = 1
 
-[node name="Pickup_amber_23" type="Node3D" parent="Play" unique_id=210991523]
+[node name="Pickup_amber_23" type="Node3D" parent="Play" unique_id=1837741623]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.4, 0, -36.4)
-script = ExtResource("49_gq26g")
+script = ExtResource("50_0m3dn")
 kind = "amber"
 amount = 1
 
-[node name="Pickup_amber_24" type="Node3D" parent="Play" unique_id=552449290]
+[node name="Pickup_amber_24" type="Node3D" parent="Play" unique_id=1994184894]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.6, 7.25, 15.9)
-script = ExtResource("49_gq26g")
+script = ExtResource("50_0m3dn")
 kind = "amber"
 amount = 1
 
-[node name="Pickup_amber_25" type="Node3D" parent="Play" unique_id=284229421]
+[node name="Pickup_amber_25" type="Node3D" parent="Play" unique_id=7322183]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28.6, 0, -13.2)
-script = ExtResource("49_gq26g")
+script = ExtResource("50_0m3dn")
 kind = "amber"
 amount = 1
 
-[node name="Stamp" type="Node3D" parent="Play" unique_id=563278698]
+[node name="Stamp" type="Node3D" parent="Play" unique_id=1782361908]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.7, 4.265, -28.6)
-script = ExtResource("50_o3rwx")
+script = ExtResource("51_urf83")
 flag = &"keep_stamp"
 shown = "air__keep_stamp"
 verb = "Take Mr Lamb's rubber stamp"
 
-[node name="Darts" type="Node3D" parent="Play" unique_id=708803255]
+[node name="Darts" type="Node3D" parent="Play" unique_id=1135242794]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 1.58, 41.4)
-script = ExtResource("50_o3rwx")
+script = ExtResource("51_urf83")
 flag = &"keep_darts"
 shown = "air__keep_darts"
 verb = "Take the darts, one careful owner"
 
-[node name="SecretTower" type="Area3D" parent="Play" unique_id=1161253474]
+[node name="SecretTower" type="Area3D" parent="Play" unique_id=562861979]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 2.1, 29)
 collision_layer = 32
 collision_mask = 2
-script = ExtResource("51_0m3dn")
+script = ExtResource("52_84du2")
 title = "Back in Five Minutes"
 size = Vector3(3.6, 3, 3.2)
 
-[node name="SecretUnder" type="Area3D" parent="Play" unique_id=1561345093]
+[node name="SecretUnder" type="Area3D" parent="Play" unique_id=1686438631]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, -0.95, 35)
 collision_layer = 32
 collision_mask = 2
-script = ExtResource("51_0m3dn")
+script = ExtResource("52_84du2")
 title = "Under the Boardwalk"
 size = Vector3(14, 2.1, 10)
 
-[node name="SecretControl" type="Area3D" parent="Play" unique_id=857166138]
+[node name="SecretControl" type="Area3D" parent="Play" unique_id=1301694938]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 10.5, -40.25)
 collision_layer = 32
 collision_mask = 2
-script = ExtResource("51_0m3dn")
+script = ExtResource("52_84du2")
 title = "Sky Control"
 size = Vector3(14, 2.6, 3.5)
 
-[node name="SecretHelter" type="Area3D" parent="Play" unique_id=2115290076]
+[node name="SecretHelter" type="Area3D" parent="Play" unique_id=226685877]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 8.5, 14.5)
 collision_layer = 32
 collision_mask = 2
-script = ExtResource("51_0m3dn")
+script = ExtResource("52_84du2")
 title = "Top of the Slide"
 size = Vector3(4, 3, 3.8)
 
-[node name="SecretDucks" type="Area3D" parent="Play" unique_id=750998312]
+[node name="SecretDucks" type="Area3D" parent="Play" unique_id=1663405102]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.3, 1.8, 41)
 collision_layer = 32
 collision_mask = 2
-script = ExtResource("51_0m3dn")
+script = ExtResource("52_84du2")
 title = "Behind the Ducks"
 size = Vector3(10.6, 2.4, 1.6)
 
-[node name="LadderTrap" type="Area3D" parent="Play" unique_id=1282585022]
+[node name="LadderTrap" type="Area3D" parent="Play" unique_id=1842573260]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 10, -1.6, 40.7)
 collision_layer = 32
 collision_mask = 2
-script = ExtResource("52_urf83")
+script = ExtResource("53_6g05g")
 size = Vector3(1.2, 2.5, 0.5)
 
-[node name="LadderHelter" type="Area3D" parent="Play" unique_id=1360499343]
+[node name="LadderHelter" type="Area3D" parent="Play" unique_id=2111073518]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 48.4, 0.02, 14)
 collision_layer = 32
 collision_mask = 2
-script = ExtResource("52_urf83")
+script = ExtResource("53_6g05g")
 size = Vector3(1.2, 7.4, 0.6)
 
-[node name="LogSky" type="Node3D" parent="Play" unique_id=287247259]
+[node name="LogSky" type="Node3D" parent="Play" unique_id=700727236]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 10.14, -39)
-script = ExtResource("53_84du2")
+script = ExtResource("54_pc6i0")
 title = "Sky Control, standing orders"
 text = "1. Bring the sun up at eight. Smoothly.
 2. If it sticks, wait. If it still sticks, say it is evening.
@@ -1657,9 +1656,9 @@ text = "1. Bring the sun up at eight. Smoothly.
 
 C. Lamb, Welfare"
 
-[node name="LogParade" type="Node3D" parent="Play" unique_id=1736322369]
+[node name="LogParade" type="Node3D" parent="Play" unique_id=1242675201]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.6, 0.9, -12.9)
-script = ExtResource("53_84du2")
+script = ExtResource("54_pc6i0")
 title = "Parade supervisor's book"
 text = "Mon: Haldie waved.
 Tue: Haldie waved. Arm still going at midnight.
@@ -1669,18 +1668,18 @@ Fri: Haldie waved.
 
 Fuse is in my pocket."
 
-[node name="LogLifeguard" type="Node3D" parent="Play" unique_id=106928745]
+[node name="LogLifeguard" type="Node3D" parent="Play" unique_id=2041556489]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.6, 1.62, 29.4)
-script = ExtResource("53_84du2")
+script = ExtResource("54_pc6i0")
 title = "Lifeguard's log"
 text = "09:00  One bather.
 09:10  No bathers.
 09:15  Asked the bather's wife. She says he does not swim.
 09:30  The swans have gone round without being switched on. Going out to look. Back in five minutes."
 
-[node name="LogDinner" type="Node3D" parent="Play" unique_id=1200208641]
+[node name="LogDinner" type="Node3D" parent="Play" unique_id=29798099]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 4.35, -30.4)
-script = ExtResource("53_84du2")
+script = ExtResource("54_pc6i0")
 title = "Show home No. 2, visitors' card"
 text = "Do sit down! Dinner is always ready.
 
@@ -1688,101 +1687,101 @@ Mother, Father and Little Tom are here to show you how much room there is. The f
 
 (In pencil) Why is the chair warm?"
 
-[node name="LogLove" type="Node3D" parent="Play" unique_id=348103101]
+[node name="LogLove" type="Node3D" parent="Play" unique_id=1443126685]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29, 1, 34.7)
-script = ExtResource("53_84du2")
+script = ExtResource("54_pc6i0")
 title = "Notice to swan operators"
 text = "Fourteen couples went in on Saturday. Thirteen and a half came out.
 
 Do not count aloud in front of the queue."
 
-[node name="Piano" type="Node3D" parent="Play" unique_id=971768180]
+[node name="Piano" type="Node3D" parent="Play" unique_id=1464629525]
 transform = Transform3D(-0.9063078, 0, -0.42261827, 0, 1, 0, 0.42261827, 0, -0.9063078, 7.5, 1.21, 10.7)
-script = ExtResource("54_6g05g")
+script = ExtResource("55_rykv7")
 extra_reach = 0.3
 
-[node name="Telescope" type="Node3D" parent="Play" unique_id=378626107]
+[node name="Telescope" type="Node3D" parent="Play" unique_id=1733152211]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 27.9, 1.4, 4.9)
-script = ExtResource("54_6g05g")
+script = ExtResource("55_rykv7")
 what = "telescope"
 target = Vector3(-42, 21.4, -1)
 extra_reach = 0.3
 
-[node name="PhotoBoard" type="Node3D" parent="Play" unique_id=1435052517]
+[node name="PhotoBoard" type="Node3D" parent="Play" unique_id=977693851]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.6, 1.3, -5.7)
-script = ExtResource("54_6g05g")
+script = ExtResource("55_rykv7")
 what = "photo"
 extra_reach = 0.4
 
-[node name="Slide" type="Node3D" parent="Play" unique_id=384541745]
+[node name="Slide" type="Node3D" parent="Play" unique_id=1853428772]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52, 8, 14.5)
-script = ExtResource("54_6g05g")
+script = ExtResource("55_rykv7")
 what = "slide"
 path = [[52.314, 7.25, 14.5], [52.14, 6.993, 13.547], [51.587, 6.737, 12.738], [50.742, 6.48, 12.217], [49.746, 6.223, 12.085], [48.771, 5.967, 12.372], [47.989, 5.71, 13.039], [47.541, 5.453, 13.977], [47.513, 5.197, 15.029], [47.92, 4.94, 16.011], [48.7, 4.683, 16.751], [49.725, 4.427, 17.114], [50.821, 4.17, 17.027], [51.797, 3.913, 16.495], [52.479, 3.657, 15.604], [52.742, 3.4, 14.5], [52.531, 3.143, 13.373], [51.873, 2.887, 12.42], [50.874, 2.63, 11.811], [49.701, 2.373, 11.659], [48.558, 2.117, 12.002], [47.643, 1.86, 12.788], [47.122, 1.603, 13.888], [47.095, 1.347, 15.118], [47.574, 1.09, 16.263], [48.486, 0.833, 17.122], [49.681, 0.577, 17.539], [50.953, 0.32, 17.433], [52.083, 0.063, 16.813], [52.85, -0.193, 15.769], [53.12, -0.45, 14.5]]
 extra_reach = 0.4
 
-[node name="Gramophone" type="Node3D" parent="Play" unique_id=623376929]
+[node name="Gramophone" type="Node3D" parent="Play" unique_id=77216128]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 10.2, -41.5)
-script = ExtResource("54_6g05g")
+script = ExtResource("55_rykv7")
 what = "gramophone"
 
-[node name="Fortune" type="Node3D" parent="Play" unique_id=1566010907]
+[node name="Fortune" type="Node3D" parent="Play" unique_id=2122686385]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 56.2, 1.3, 7.3)
-script = ExtResource("54_6g05g")
+script = ExtResource("55_rykv7")
 what = "fortune"
 extra_reach = 0.4
 
-[node name="FirstLook" type="Area3D" parent="Play" unique_id=1822477969]
+[node name="FirstLook" type="Area3D" parent="Play" unique_id=1523776881]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.2, 1.5, 0)
 collision_layer = 32
 collision_mask = 2
-script = ExtResource("37_tqgte")
+script = ExtResource("37_3jfeh")
 size = Vector3(1.2, 3, 5)
 
-[node name="CsHeights" type="Node3D" parent="Play" unique_id=63607308]
-script = ExtResource("55_pc6i0")
+[node name="CsHeights" type="Node3D" parent="Play" unique_id=128454177]
+script = ExtResource("56_degm3")
 id = &"cs_heights"
 length = 15.0
 flag_after = &"heights_seen_sea"
 
-[node name="Gate" type="Marker3D" parent="Play/CsHeights" unique_id=1583175803]
+[node name="Gate" type="Marker3D" parent="Play/CsHeights" unique_id=1566563336]
 transform = Transform3D(-0.05397525, 0.08324886, 0.9950659, 0, 0.9965186, -0.083370395, -0.99854225, -0.004499938, -0.053787343, 57, 1.9, 0)
-script = ExtResource("56_rykv7")
+script = ExtResource("57_va7u6")
 travel = 0.0
 hold = 1.2
 cut = true
 fov = 70.0
 
-[node name="Rise" type="Marker3D" parent="Play/CsHeights" unique_id=1131937758]
+[node name="Rise" type="Marker3D" parent="Play/CsHeights" unique_id=129935529]
 transform = Transform3D(-0.028290594, -0.028267926, 0.9992, 0, 0.99960005, 0.028279245, -0.99959975, 0.00080003665, -0.028279278, 43, 7, 1.5)
-script = ExtResource("56_rykv7")
+script = ExtResource("57_va7u6")
 travel = 5.0
 hold = 0.4
 fov = 62.0
 
-[node name="Lake" type="Marker3D" parent="Play/CsHeights" unique_id=2137742403]
+[node name="Lake" type="Marker3D" parent="Play/CsHeights" unique_id=573277249]
 transform = Transform3D(-0.45764336, -0.046440203, 0.8879222, 0, 0.99863505, 0.052230716, -0.88913584, 0.02390304, -0.4570187, 4, 6, 12.5)
-script = ExtResource("56_rykv7")
+script = ExtResource("57_va7u6")
 travel = 0.0
 hold = 2.6
 cut = true
 
-[node name="WheelTop" type="Marker3D" parent="Play/CsHeights" unique_id=175508343]
+[node name="WheelTop" type="Marker3D" parent="Play/CsHeights" unique_id=1939920190]
 transform = Transform3D(0.4244339, 0.41455162, 0.80498624, 0, 0.8890367, -0.4578359, -0.9054589, 0.19432108, 0.3773373, -26, 13.5, 6.5)
-script = ExtResource("56_rykv7")
+script = ExtResource("57_va7u6")
 travel = 0.0
 cut = true
 fov = 34.0
 
-[node name="WheelIn" type="Marker3D" parent="Play/CsHeights" unique_id=730736405]
+[node name="WheelIn" type="Marker3D" parent="Play/CsHeights" unique_id=443751901]
 transform = Transform3D(0.41665474, 0.15604222, 0.8955723, 0, 0.9851578, -0.17165136, -0.9090648, 0.07151935, 0.41047066, -30, 19.5, 4.5)
-script = ExtResource("56_rykv7")
+script = ExtResource("57_va7u6")
 travel = 3.4
 fov = 34.0
 
-[node name="Links" type="Node3D" parent="." unique_id=1345908735]
+[node name="Links" type="Node3D" parent="." unique_id=186820670]
 
-[node name="Link_climb" type="NavigationLink3D" parent="Links" unique_id=2106553796]
+[node name="Link_climb" type="NavigationLink3D" parent="Links" unique_id=1065185273]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, -1.55, 39.6)
 navigation_layers = 4
 end_position = Vector3(0, 2.1999998, -1.199997)
@@ -1790,7 +1789,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"climb"
 
-[node name="Link_climb2" type="NavigationLink3D" parent="Links" unique_id=1740193603]
+[node name="Link_climb2" type="NavigationLink3D" parent="Links" unique_id=941230740]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.4, 0.05, 14.2)
 navigation_layers = 4
 end_position = Vector3(1, 7.1499996, -0.5999994)
@@ -1798,7 +1797,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"climb"
 
-[node name="Link_drop" type="NavigationLink3D" parent="Links" unique_id=1123957024]
+[node name="Link_drop" type="NavigationLink3D" parent="Links" unique_id=1204677444]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.121067, 7.240127, -99.46914)
 bidirectional = false
 end_position = Vector3(0.16179395, -1.4320445, 1.2966537)
@@ -1806,42 +1805,42 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop2" type="NavigationLink3D" parent="Links" unique_id=2004754943]
+[node name="Link_drop2" type="NavigationLink3D" parent="Links" unique_id=1779241124]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.878933, 6.490127, -96.26914)
 end_position = Vector3(-0.10000229, -0.8000002, 1.4000015)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop3" type="NavigationLink3D" parent="Links" unique_id=1439935310]
+[node name="Link_drop3" type="NavigationLink3D" parent="Links" unique_id=36260272]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3210678, 5.4401274, -91.36914)
 end_position = Vector3(0.21778733, -0.72331524, -1.2466278)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop4" type="NavigationLink3D" parent="Links" unique_id=1440993524]
+[node name="Link_drop4" type="NavigationLink3D" parent="Links" unique_id=1976742623]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6710663, 7.1401277, -87.96913)
 end_position = Vector3(-0.94970715, -0.7362132, -0.7003021)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop5" type="NavigationLink3D" parent="Links" unique_id=1538602562]
+[node name="Link_drop5" type="NavigationLink3D" parent="Links" unique_id=1460739657]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9210663, 3.0901272, -41.169136)
 end_position = Vector3(-1, -0.89999986, 0.4999962)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop6" type="NavigationLink3D" parent="Links" unique_id=1930394244]
+[node name="Link_drop6" type="NavigationLink3D" parent="Links" unique_id=1292986240]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.921066, 1.6401271, -39.21914)
 end_position = Vector3(1.4535952, -0.59640527, 0.13562393)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop7" type="NavigationLink3D" parent="Links" unique_id=1014264768]
+[node name="Link_drop7" type="NavigationLink3D" parent="Links" unique_id=1232330549]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.01227, 5.0401273, -43.36914)
 bidirectional = false
 navigation_layers = 4
@@ -1850,7 +1849,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop8" type="NavigationLink3D" parent="Links" unique_id=502490500]
+[node name="Link_drop8" type="NavigationLink3D" parent="Links" unique_id=1846392347]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.321068, 4.490127, -43.069138)
 bidirectional = false
 navigation_layers = 4
@@ -1859,7 +1858,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop9" type="NavigationLink3D" parent="Links" unique_id=2064567448]
+[node name="Link_drop9" type="NavigationLink3D" parent="Links" unique_id=662991404]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.678932, 4.090127, -43.002472)
 bidirectional = false
 navigation_layers = 4
@@ -1868,7 +1867,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop10" type="NavigationLink3D" parent="Links" unique_id=1362657828]
+[node name="Link_drop10" type="NavigationLink3D" parent="Links" unique_id=1421261192]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.571068, 3.090127, -41.069138)
 bidirectional = false
 end_position = Vector3(0.06006241, -1.3550324, 1.2775154)
@@ -1876,7 +1875,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop11" type="NavigationLink3D" parent="Links" unique_id=1617196122]
+[node name="Link_drop11" type="NavigationLink3D" parent="Links" unique_id=323653625]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2789307, 3.590127, -36.169136)
 bidirectional = false
 end_position = Vector3(1.1657748, -4.394263, 0.03836441)
@@ -1884,7 +1883,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop12" type="NavigationLink3D" parent="Links" unique_id=74220589]
+[node name="Link_drop12" type="NavigationLink3D" parent="Links" unique_id=867485961]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39.678932, 3.590127, -37.169136)
 bidirectional = false
 end_position = Vector3(-1.1773872, -4.1886916, -0.020839691)
@@ -1892,14 +1891,14 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop13" type="NavigationLink3D" parent="Links" unique_id=1223415064]
+[node name="Link_drop13" type="NavigationLink3D" parent="Links" unique_id=405453756]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5210648, 1.790127, -39.26914)
 end_position = Vector3(1, -0.5999999, 1)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop14" type="NavigationLink3D" parent="Links" unique_id=1432832656]
+[node name="Link_drop14" type="NavigationLink3D" parent="Links" unique_id=1627430361]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.121067, 2.7901273, -41.26914)
 bidirectional = false
 end_position = Vector3(-0.046283722, -1.647217, 1.2628174)
@@ -1907,7 +1906,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop15" type="NavigationLink3D" parent="Links" unique_id=1609418497]
+[node name="Link_drop15" type="NavigationLink3D" parent="Links" unique_id=2040393559]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.921066, 12.190126, -40.26914)
 bidirectional = false
 navigation_layers = 4
@@ -1916,7 +1915,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop16" type="NavigationLink3D" parent="Links" unique_id=184864825]
+[node name="Link_drop16" type="NavigationLink3D" parent="Links" unique_id=1435327519]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.878933, 12.190126, -40.26914)
 bidirectional = false
 navigation_layers = 4
@@ -1925,28 +1924,28 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop17" type="NavigationLink3D" parent="Links" unique_id=208895504]
+[node name="Link_drop17" type="NavigationLink3D" parent="Links" unique_id=885521035]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.121067, 1.0901271, -39.46914)
 end_position = Vector3(-0.05074501, -0.7884314, 1.2514915)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop18" type="NavigationLink3D" parent="Links" unique_id=50483705]
+[node name="Link_drop18" type="NavigationLink3D" parent="Links" unique_id=1484041872]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47.778934, 0.8901272, -37.96914)
 end_position = Vector3(-1.1886063, -0.6518988, -0.09240341)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop19" type="NavigationLink3D" parent="Links" unique_id=1344979335]
+[node name="Link_drop19" type="NavigationLink3D" parent="Links" unique_id=1375121720]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42.728935, 0.94012713, -38.96914)
 end_position = Vector3(1.2515945, -0.4506377, 0.29999924)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop20" type="NavigationLink3D" parent="Links" unique_id=42310915]
+[node name="Link_drop20" type="NavigationLink3D" parent="Links" unique_id=198541520]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.421066, 1.9401271, -39.46914)
 bidirectional = false
 end_position = Vector3(-1.365963, -1.484032, 0.5010452)
@@ -1954,42 +1953,42 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop21" type="NavigationLink3D" parent="Links" unique_id=1038399832]
+[node name="Link_drop21" type="NavigationLink3D" parent="Links" unique_id=1390464271]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.72107, 0.9901272, -39.069138)
 end_position = Vector3(0.19999695, -0.8528023, 1.1303825)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop22" type="NavigationLink3D" parent="Links" unique_id=1436158137]
+[node name="Link_drop22" type="NavigationLink3D" parent="Links" unique_id=1955453047]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.078936, 0.39012706, -38.26914)
 end_position = Vector3(0, -0.73392695, 1.2678528)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop23" type="NavigationLink3D" parent="Links" unique_id=1545738209]
+[node name="Link_drop23" type="NavigationLink3D" parent="Links" unique_id=520730965]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.378933, 1.0401272, -39.36914)
 end_position = Vector3(-0.20012283, -0.79158753, 1.1467247)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop24" type="NavigationLink3D" parent="Links" unique_id=1938287864]
+[node name="Link_drop24" type="NavigationLink3D" parent="Links" unique_id=96780681]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.328936, 0.24012709, -38.419136)
 end_position = Vector3(-1.1061735, -0.49716273, -0.08473587)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop25" type="NavigationLink3D" parent="Links" unique_id=1023932416]
+[node name="Link_drop25" type="NavigationLink3D" parent="Links" unique_id=1390549090]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55.878937, 0.39012718, -37.46914)
 end_position = Vector3(1.136303, -1.0675144, 0.40000153)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop26" type="NavigationLink3D" parent="Links" unique_id=492586640]
+[node name="Link_drop26" type="NavigationLink3D" parent="Links" unique_id=263559732]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.321068, 0.09012723, -33.905502)
 bidirectional = false
 end_position = Vector3(-0.9714279, -1.8000002, 0.12207794)
@@ -1997,84 +1996,84 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop27" type="NavigationLink3D" parent="Links" unique_id=696332852]
+[node name="Link_drop27" type="NavigationLink3D" parent="Links" unique_id=339015371]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.278934, 0.44012713, -37.269142)
 end_position = Vector3(-1.3666687, -0.7666663, 0.2611122)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop28" type="NavigationLink3D" parent="Links" unique_id=160151375]
+[node name="Link_drop28" type="NavigationLink3D" parent="Links" unique_id=1083310570]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 61.421074, 2.0401273, -33.76914)
 end_position = Vector3(-0.2148323, -0.73612165, 1.2406883)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop29" type="NavigationLink3D" parent="Links" unique_id=621180970]
+[node name="Link_drop29" type="NavigationLink3D" parent="Links" unique_id=784025740]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.078934, 1.2401271, -37.569138)
 end_position = Vector3(-1.1509647, -0.87735504, 0.30000305)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop30" type="NavigationLink3D" parent="Links" unique_id=1309959787]
+[node name="Link_drop30" type="NavigationLink3D" parent="Links" unique_id=682231679]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.121063, 1.0901271, -35.39771)
 end_position = Vector3(1.0762749, -0.76713717, -0.12638855)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop31" type="NavigationLink3D" parent="Links" unique_id=2026243048]
+[node name="Link_drop31" type="NavigationLink3D" parent="Links" unique_id=1405535212]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.921066, 1.290127, -33.254852)
 end_position = Vector3(-1.1500015, -1.0999999, 0)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop32" type="NavigationLink3D" parent="Links" unique_id=2113181643]
+[node name="Link_drop32" type="NavigationLink3D" parent="Links" unique_id=277609124]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60.378937, 2.5901272, -31.86914)
 end_position = Vector3(-0.12585068, -0.5306096, 1.6870785)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop33" type="NavigationLink3D" parent="Links" unique_id=1028623246]
+[node name="Link_drop33" type="NavigationLink3D" parent="Links" unique_id=1785137533]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -63.128937, 5.090127, -34.36914)
 end_position = Vector3(0.5295334, -0.6820502, -1.1484756)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop34" type="NavigationLink3D" parent="Links" unique_id=1167025430]
+[node name="Link_drop34" type="NavigationLink3D" parent="Links" unique_id=997583325]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.021065, 0.79012704, -31.069138)
 end_position = Vector3(0, -0.5999999, -1.1500015)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop35" type="NavigationLink3D" parent="Links" unique_id=120271935]
+[node name="Link_drop35" type="NavigationLink3D" parent="Links" unique_id=2108253775]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.621063, 0.79012704, -31.069138)
 end_position = Vector3(0, -0.5999999, -1.1500015)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop36" type="NavigationLink3D" parent="Links" unique_id=651261767]
+[node name="Link_drop36" type="NavigationLink3D" parent="Links" unique_id=615932675]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.321068, 0.79012704, -31.069138)
 end_position = Vector3(0, -0.5999999, -1.1500015)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop37" type="NavigationLink3D" parent="Links" unique_id=1105033391]
+[node name="Link_drop37" type="NavigationLink3D" parent="Links" unique_id=1533754511]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.421066, 0.79012704, -31.069138)
 end_position = Vector3(0, -0.5999999, -1.1500015)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop38" type="NavigationLink3D" parent="Links" unique_id=808273461]
+[node name="Link_drop38" type="NavigationLink3D" parent="Links" unique_id=776129881]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.078934, 6.740127, -27.846916)
 bidirectional = false
 navigation_layers = 4
@@ -2083,7 +2082,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop39" type="NavigationLink3D" parent="Links" unique_id=52421093]
+[node name="Link_drop39" type="NavigationLink3D" parent="Links" unique_id=311837945]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.806206, 7.140127, -30.86914)
 bidirectional = false
 navigation_layers = 4
@@ -2092,7 +2091,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop40" type="NavigationLink3D" parent="Links" unique_id=1255652008]
+[node name="Link_drop40" type="NavigationLink3D" parent="Links" unique_id=107616468]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.169842, 8.090127, -30.86914)
 bidirectional = false
 navigation_layers = 4
@@ -2101,7 +2100,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop41" type="NavigationLink3D" parent="Links" unique_id=1537241120]
+[node name="Link_drop41" type="NavigationLink3D" parent="Links" unique_id=916461680]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.078934, 6.690127, -27.846916)
 bidirectional = false
 navigation_layers = 4
@@ -2110,7 +2109,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop42" type="NavigationLink3D" parent="Links" unique_id=1031874669]
+[node name="Link_drop42" type="NavigationLink3D" parent="Links" unique_id=354494267]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.715298, 6.990127, -24.069138)
 bidirectional = false
 navigation_layers = 4
@@ -2119,7 +2118,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop43" type="NavigationLink3D" parent="Links" unique_id=1257083928]
+[node name="Link_drop43" type="NavigationLink3D" parent="Links" unique_id=1584727642]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.260752, 7.890127, -24.069138)
 bidirectional = false
 navigation_layers = 4
@@ -2128,7 +2127,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop44" type="NavigationLink3D" parent="Links" unique_id=890576440]
+[node name="Link_drop44" type="NavigationLink3D" parent="Links" unique_id=1232450129]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4789352, 6.640127, -27.846916)
 bidirectional = false
 navigation_layers = 4
@@ -2137,7 +2136,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop45" type="NavigationLink3D" parent="Links" unique_id=1785386498]
+[node name="Link_drop45" type="NavigationLink3D" parent="Links" unique_id=1616807510]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2062073, 7.0401273, -30.86914)
 bidirectional = false
 navigation_layers = 4
@@ -2146,7 +2145,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop46" type="NavigationLink3D" parent="Links" unique_id=10229492]
+[node name="Link_drop46" type="NavigationLink3D" parent="Links" unique_id=237607078]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.569843, 8.090127, -30.86914)
 bidirectional = false
 navigation_layers = 4
@@ -2155,7 +2154,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop47" type="NavigationLink3D" parent="Links" unique_id=694230459]
+[node name="Link_drop47" type="NavigationLink3D" parent="Links" unique_id=919766591]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.478935, 6.7901273, -27.46914)
 bidirectional = false
 navigation_layers = 4
@@ -2164,7 +2163,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop48" type="NavigationLink3D" parent="Links" unique_id=1514464077]
+[node name="Link_drop48" type="NavigationLink3D" parent="Links" unique_id=1889460771]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.115299, 6.990127, -24.069138)
 bidirectional = false
 navigation_layers = 4
@@ -2173,7 +2172,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop49" type="NavigationLink3D" parent="Links" unique_id=785976120]
+[node name="Link_drop49" type="NavigationLink3D" parent="Links" unique_id=1200440509]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.6607533, 7.890127, -24.069138)
 bidirectional = false
 navigation_layers = 4
@@ -2182,7 +2181,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop50" type="NavigationLink3D" parent="Links" unique_id=1682515662]
+[node name="Link_drop50" type="NavigationLink3D" parent="Links" unique_id=809180428]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61.21227, 2.4401274, -27.935802)
 bidirectional = false
 end_position = Vector3(0.93333435, -1.3500001, 0.8666649)
@@ -2190,7 +2189,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop51" type="NavigationLink3D" parent="Links" unique_id=1657454946]
+[node name="Link_drop51" type="NavigationLink3D" parent="Links" unique_id=1880661057]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.47893524, 8.890127, -27.369137)
 bidirectional = false
 navigation_layers = 4
@@ -2199,7 +2198,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop52" type="NavigationLink3D" parent="Links" unique_id=234294163]
+[node name="Link_drop52" type="NavigationLink3D" parent="Links" unique_id=1631588961]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60.278934, 1.4401271, -23.869137)
 bidirectional = false
 navigation_layers = 4
@@ -2208,21 +2207,21 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop53" type="NavigationLink3D" parent="Links" unique_id=1872977382]
+[node name="Link_drop53" type="NavigationLink3D" parent="Links" unique_id=630394425]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.251831, 9.890127, -25.669136)
 end_position = Vector3(0, -1, -1.1499996)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop54" type="NavigationLink3D" parent="Links" unique_id=241301936]
+[node name="Link_drop54" type="NavigationLink3D" parent="Links" unique_id=549313489]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.251831, 9.890127, -17.069138)
 end_position = Vector3(0, -1, 1.1499996)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop55" type="NavigationLink3D" parent="Links" unique_id=552254001]
+[node name="Link_drop55" type="NavigationLink3D" parent="Links" unique_id=1625225565]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.0210648, 10.890127, -17.069138)
 bidirectional = false
 end_position = Vector3(0, -2, 1.1499996)
@@ -2230,21 +2229,21 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop56" type="NavigationLink3D" parent="Links" unique_id=1492681629]
+[node name="Link_drop56" type="NavigationLink3D" parent="Links" unique_id=2085510926]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.790298, 9.890127, -17.069138)
 end_position = Vector3(0, -1, 1.1499996)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop57" type="NavigationLink3D" parent="Links" unique_id=1103810866]
+[node name="Link_drop57" type="NavigationLink3D" parent="Links" unique_id=716648635]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.790298, 9.890127, -25.669136)
 end_position = Vector3(0, -1, -1.1499996)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop58" type="NavigationLink3D" parent="Links" unique_id=1277023767]
+[node name="Link_drop58" type="NavigationLink3D" parent="Links" unique_id=506115775]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.0210648, 10.890127, -25.669136)
 bidirectional = false
 end_position = Vector3(0, -2, -1.1499996)
@@ -2252,7 +2251,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop59" type="NavigationLink3D" parent="Links" unique_id=1512744977]
+[node name="Link_drop59" type="NavigationLink3D" parent="Links" unique_id=743086843]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.47893524, 8.890127, -21.569138)
 bidirectional = false
 navigation_layers = 4
@@ -2261,14 +2260,14 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop60" type="NavigationLink3D" parent="Links" unique_id=889811820]
+[node name="Link_drop60" type="NavigationLink3D" parent="Links" unique_id=806495655]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 63.021072, 3.0901272, -22.069138)
 end_position = Vector3(-1.2351265, -1.1900854, -0.29008675)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop61" type="NavigationLink3D" parent="Links" unique_id=150845863]
+[node name="Link_drop61" type="NavigationLink3D" parent="Links" unique_id=1068416096]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 61.321068, 1.8901272, -19.869137)
 bidirectional = false
 end_position = Vector3(-1.4392815, -1.5142667, -0.071401596)
@@ -2276,21 +2275,21 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop62" type="NavigationLink3D" parent="Links" unique_id=1611432025]
+[node name="Link_drop62" type="NavigationLink3D" parent="Links" unique_id=894419705]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -58.778934, 0.7401271, -15.769138)
 end_position = Vector3(0.8999977, -0.95464545, -1.0690327)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop63" type="NavigationLink3D" parent="Links" unique_id=954619971]
+[node name="Link_drop63" type="NavigationLink3D" parent="Links" unique_id=179966325]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61.078934, 2.490127, -18.46914)
 end_position = Vector3(1.2120209, -1.261647, -0.56014824)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop64" type="NavigationLink3D" parent="Links" unique_id=880185463]
+[node name="Link_drop64" type="NavigationLink3D" parent="Links" unique_id=1643082927]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.721069, 3.6901271, -9.7691345)
 bidirectional = false
 end_position = Vector3(-1.2000046, -1.9120274, 0.12405014)
@@ -2298,7 +2297,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop65" type="NavigationLink3D" parent="Links" unique_id=1322750365]
+[node name="Link_drop65" type="NavigationLink3D" parent="Links" unique_id=1211756746]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.39606476, 3.590127, -9.5191345)
 bidirectional = false
 end_position = Vector3(1.1558015, -1.8709588, 0.088383675)
@@ -2306,21 +2305,21 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop66" type="NavigationLink3D" parent="Links" unique_id=683783950]
+[node name="Link_drop66" type="NavigationLink3D" parent="Links" unique_id=410655821]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.72107, 1.0901271, -11.329136)
 end_position = Vector3(1.199997, -0.9, 0)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop67" type="NavigationLink3D" parent="Links" unique_id=569212067]
+[node name="Link_drop67" type="NavigationLink3D" parent="Links" unique_id=2002845404]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.721066, 1.4901272, -16.669136)
 end_position = Vector3(-0.06399536, -0.6341398, -1.1627998)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop68" type="NavigationLink3D" parent="Links" unique_id=408026163]
+[node name="Link_drop68" type="NavigationLink3D" parent="Links" unique_id=1978754191]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.47893524, 8.890127, -16.069138)
 bidirectional = false
 navigation_layers = 4
@@ -2329,14 +2328,14 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop69" type="NavigationLink3D" parent="Links" unique_id=1006878746]
+[node name="Link_drop69" type="NavigationLink3D" parent="Links" unique_id=1841595261]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -56.77894, -0.40987277, -13.069138)
 end_position = Vector3(1.3937035, -0.4936998, 0.27972317)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop70" type="NavigationLink3D" parent="Links" unique_id=2082053709]
+[node name="Link_drop70" type="NavigationLink3D" parent="Links" unique_id=293633588]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -53.678936, 0.19012713, -13.369137)
 bidirectional = false
 end_position = Vector3(-1.0616302, -1.3783967, -0.03415394)
@@ -2344,7 +2343,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop71" type="NavigationLink3D" parent="Links" unique_id=1780321035]
+[node name="Link_drop71" type="NavigationLink3D" parent="Links" unique_id=349592150]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47.078934, 0.19012713, -14.669136)
 bidirectional = false
 end_position = Vector3(0, -2.1, -1.1499996)
@@ -2352,7 +2351,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop72" type="NavigationLink3D" parent="Links" unique_id=1141190431]
+[node name="Link_drop72" type="NavigationLink3D" parent="Links" unique_id=662688423]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.878933, 6.8901277, -10.958027)
 bidirectional = false
 navigation_layers = 4
@@ -2361,7 +2360,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop73" type="NavigationLink3D" parent="Links" unique_id=1593826171]
+[node name="Link_drop73" type="NavigationLink3D" parent="Links" unique_id=1104163619]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.090044, 7.0901275, -7.458027)
 bidirectional = false
 navigation_layers = 4
@@ -2370,7 +2369,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop74" type="NavigationLink3D" parent="Links" unique_id=467193233]
+[node name="Link_drop74" type="NavigationLink3D" parent="Links" unique_id=1984718090]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.190044, 6.8901277, -10.958027)
 bidirectional = false
 navigation_layers = 4
@@ -2379,7 +2378,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop75" type="NavigationLink3D" parent="Links" unique_id=1926186811]
+[node name="Link_drop75" type="NavigationLink3D" parent="Links" unique_id=1511213897]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.578934, 6.8901277, -14.069138)
 bidirectional = false
 navigation_layers = 4
@@ -2388,7 +2387,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop76" type="NavigationLink3D" parent="Links" unique_id=1441037433]
+[node name="Link_drop76" type="NavigationLink3D" parent="Links" unique_id=189924904]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.121063, 3.8401272, -11.469139)
 bidirectional = false
 navigation_layers = 4
@@ -2397,7 +2396,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop77" type="NavigationLink3D" parent="Links" unique_id=658638590]
+[node name="Link_drop77" type="NavigationLink3D" parent="Links" unique_id=1499481583]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.921066, 3.6901274, -11.469139)
 bidirectional = false
 navigation_layers = 4
@@ -2406,21 +2405,21 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop78" type="NavigationLink3D" parent="Links" unique_id=2096084405]
+[node name="Link_drop78" type="NavigationLink3D" parent="Links" unique_id=70090313]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61.678936, 1.9401271, -10.869137)
 end_position = Vector3(1.0762863, -0.8849466, -0.46660614)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop79" type="NavigationLink3D" parent="Links" unique_id=1797703492]
+[node name="Link_drop79" type="NavigationLink3D" parent="Links" unique_id=310289760]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61.378937, 1.9901271, -7.3691406)
 end_position = Vector3(1.2323341, -0.914374, -0.22108078)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop80" type="NavigationLink3D" parent="Links" unique_id=1448267580]
+[node name="Link_drop80" type="NavigationLink3D" parent="Links" unique_id=1694105011]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -58.428932, 0.79012716, -1.3691406)
 bidirectional = false
 end_position = Vector3(0.67318726, -1.346386, 1.0695827)
@@ -2428,7 +2427,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop81" type="NavigationLink3D" parent="Links" unique_id=1827034151]
+[node name="Link_drop81" type="NavigationLink3D" parent="Links" unique_id=1857789994]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -53.678936, 0.19012713, 0.73086166)
 bidirectional = false
 end_position = Vector3(-1.1100006, -2.1, 0.020000756)
@@ -2436,7 +2435,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop82" type="NavigationLink3D" parent="Links" unique_id=336203072]
+[node name="Link_drop82" type="NavigationLink3D" parent="Links" unique_id=1800206570]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.121063, 3.490127, -3.4691353)
 bidirectional = false
 navigation_layers = 4
@@ -2445,7 +2444,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop83" type="NavigationLink3D" parent="Links" unique_id=818421192]
+[node name="Link_drop83" type="NavigationLink3D" parent="Links" unique_id=200539352]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.921066, 3.2901273, -2.669136)
 bidirectional = false
 navigation_layers = 4
@@ -2454,7 +2453,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop84" type="NavigationLink3D" parent="Links" unique_id=569710102]
+[node name="Link_drop84" type="NavigationLink3D" parent="Links" unique_id=522127468]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.72107, 3.490127, -3.4691353)
 bidirectional = false
 navigation_layers = 4
@@ -2463,28 +2462,28 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop85" type="NavigationLink3D" parent="Links" unique_id=742868769]
+[node name="Link_drop85" type="NavigationLink3D" parent="Links" unique_id=828303613]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60.478935, 1.6401271, 1.5308609)
 end_position = Vector3(0.49760056, -0.5668889, -1.007827)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop86" type="NavigationLink3D" parent="Links" unique_id=1178627785]
+[node name="Link_drop86" type="NavigationLink3D" parent="Links" unique_id=666125099]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -56.678936, -0.5598729, 2.530861)
 end_position = Vector3(1.2000008, -1.128382, 0.32971263)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop87" type="NavigationLink3D" parent="Links" unique_id=6540335]
+[node name="Link_drop87" type="NavigationLink3D" parent="Links" unique_id=1263332143]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.72107, 0.5901271, 6.9308624)
 end_position = Vector3(1.1357174, -0.48834407, 0.0101418495)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop88" type="NavigationLink3D" parent="Links" unique_id=146186400]
+[node name="Link_drop88" type="NavigationLink3D" parent="Links" unique_id=419373398]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62.678936, 4.140127, 7.530861)
 bidirectional = false
 navigation_layers = 4
@@ -2493,21 +2492,21 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop89" type="NavigationLink3D" parent="Links" unique_id=1346761794]
+[node name="Link_drop89" type="NavigationLink3D" parent="Links" unique_id=1484724774]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.178934, 0.29012704, 12.930862)
 end_position = Vector3(-0.00020599365, -0.8465284, 1.1716814)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop90" type="NavigationLink3D" parent="Links" unique_id=782530423]
+[node name="Link_drop90" type="NavigationLink3D" parent="Links" unique_id=1795287506]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.778934, 0.29012704, 12.930862)
 end_position = Vector3(0.01758194, -0.87194735, 1.1513023)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop91" type="NavigationLink3D" parent="Links" unique_id=1434021251]
+[node name="Link_drop91" type="NavigationLink3D" parent="Links" unique_id=1602632565]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.678936, 3.090127, 6.0308647)
 bidirectional = false
 navigation_layers = 4
@@ -2516,7 +2515,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop92" type="NavigationLink3D" parent="Links" unique_id=132271678]
+[node name="Link_drop92" type="NavigationLink3D" parent="Links" unique_id=750304348]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.321068, 5.090127, 11.530865)
 bidirectional = false
 navigation_layers = 4
@@ -2525,7 +2524,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop93" type="NavigationLink3D" parent="Links" unique_id=418465821]
+[node name="Link_drop93" type="NavigationLink3D" parent="Links" unique_id=776571955]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.02107, 5.090127, 5.7308655)
 bidirectional = false
 navigation_layers = 4
@@ -2534,7 +2533,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop94" type="NavigationLink3D" parent="Links" unique_id=742873161]
+[node name="Link_drop94" type="NavigationLink3D" parent="Links" unique_id=285960120]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.72107, 5.090127, 11.530865)
 bidirectional = false
 navigation_layers = 4
@@ -2543,14 +2542,14 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop95" type="NavigationLink3D" parent="Links" unique_id=1061328352]
+[node name="Link_drop95" type="NavigationLink3D" parent="Links" unique_id=44817687]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.521065, 0.8901272, 8.130859)
 end_position = Vector3(-1.1409073, -0.8443348, 0.019112587)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop96" type="NavigationLink3D" parent="Links" unique_id=893125432]
+[node name="Link_drop96" type="NavigationLink3D" parent="Links" unique_id=910886723]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7210655, 3.590127, 8.630863)
 bidirectional = false
 navigation_layers = 4
@@ -2559,7 +2558,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop97" type="NavigationLink3D" parent="Links" unique_id=1363220678]
+[node name="Link_drop97" type="NavigationLink3D" parent="Links" unique_id=898353624]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8710632, 3.6401272, 12.030865)
 bidirectional = false
 navigation_layers = 4
@@ -2568,7 +2567,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop98" type="NavigationLink3D" parent="Links" unique_id=1995347520]
+[node name="Link_drop98" type="NavigationLink3D" parent="Links" unique_id=883979029]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4210663, 3.6401272, 6.830864)
 bidirectional = false
 navigation_layers = 4
@@ -2577,7 +2576,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop99" type="NavigationLink3D" parent="Links" unique_id=1846980815]
+[node name="Link_drop99" type="NavigationLink3D" parent="Links" unique_id=1373717224]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8960648, 3.590127, 13.755859)
 bidirectional = false
 navigation_layers = 4
@@ -2586,21 +2585,21 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop100" type="NavigationLink3D" parent="Links" unique_id=1459014483]
+[node name="Link_drop100" type="NavigationLink3D" parent="Links" unique_id=234731749]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.0210648, 0.5901272, 6.9308624)
 end_position = Vector3(-1.0919302, -0.56578714, -0.24839449)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop101" type="NavigationLink3D" parent="Links" unique_id=205883467]
+[node name="Link_drop101" type="NavigationLink3D" parent="Links" unique_id=1137443565]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -58.328934, 0.4901271, 7.6808624)
 end_position = Vector3(0.789814, -0.66990733, 0.96851444)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop102" type="NavigationLink3D" parent="Links" unique_id=470477251]
+[node name="Link_drop102" type="NavigationLink3D" parent="Links" unique_id=1122125601]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61.878937, 3.1901271, 10.780861)
 bidirectional = false
 end_position = Vector3(1.2616539, -1.5385323, -0.06540871)
@@ -2608,42 +2607,42 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop103" type="NavigationLink3D" parent="Links" unique_id=1869186285]
+[node name="Link_drop103" type="NavigationLink3D" parent="Links" unique_id=1261743775]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.021065, 0.8901272, 6.7308655)
 end_position = Vector3(0.0103645325, -0.70000005, -1.0567083)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop104" type="NavigationLink3D" parent="Links" unique_id=2054223492]
+[node name="Link_drop104" type="NavigationLink3D" parent="Links" unique_id=480265842]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.521065, 0.6401272, 12.964191)
 end_position = Vector3(1.1166725, -0.8979168, 0.02884674)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop105" type="NavigationLink3D" parent="Links" unique_id=1513107912]
+[node name="Link_drop105" type="NavigationLink3D" parent="Links" unique_id=1760658398]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.521065, 0.6401272, 9.853085)
 end_position = Vector3(1.1146965, -0.6740837, 0.024176598)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop106" type="NavigationLink3D" parent="Links" unique_id=1569209633]
+[node name="Link_drop106" type="NavigationLink3D" parent="Links" unique_id=1749261581]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 61.921066, 3.1901271, 8.930862)
 end_position = Vector3(-0.6106262, -0.7643285, 1.0165529)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop107" type="NavigationLink3D" parent="Links" unique_id=1679777925]
+[node name="Link_drop107" type="NavigationLink3D" parent="Links" unique_id=87076590]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -53.77894, 0.19012713, 11.330864)
 end_position = Vector3(-1.1575966, -0.5182301, 0.092256546)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop108" type="NavigationLink3D" parent="Links" unique_id=219383485]
+[node name="Link_drop108" type="NavigationLink3D" parent="Links" unique_id=191160926]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.871067, 0.8901272, 16.330864)
 bidirectional = false
 end_position = Vector3(-0.00035095215, -1.9090898, 1.1823406)
@@ -2651,56 +2650,56 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop109" type="NavigationLink3D" parent="Links" unique_id=1120301032]
+[node name="Link_drop109" type="NavigationLink3D" parent="Links" unique_id=1163472865]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.521065, 0.69012713, 13.305862)
 end_position = Vector3(-1.1770267, -0.6442536, -0.029278755)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop110" type="NavigationLink3D" parent="Links" unique_id=474918792]
+[node name="Link_drop110" type="NavigationLink3D" parent="Links" unique_id=1507141603]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50.721066, 0.4901272, 17.530865)
 end_position = Vector3(0.21199417, -0.70000017, 1.1955032)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop111" type="NavigationLink3D" parent="Links" unique_id=1612117725]
+[node name="Link_drop111" type="NavigationLink3D" parent="Links" unique_id=466102870]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.678936, -0.10987282, 15.930862)
 end_position = Vector3(-1.1486826, -0.68986565, 0.0229702)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop112" type="NavigationLink3D" parent="Links" unique_id=1690144526]
+[node name="Link_drop112" type="NavigationLink3D" parent="Links" unique_id=800713743]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.578934, 0.19012713, 12.630863)
 end_position = Vector3(-0.9000015, -0.70000005, 1.1000023)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop113" type="NavigationLink3D" parent="Links" unique_id=630211745]
+[node name="Link_drop113" type="NavigationLink3D" parent="Links" unique_id=741019590]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.878933, -0.10987282, 15.930862)
 end_position = Vector3(1.1321211, -0.6634293, 0.015320778)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop114" type="NavigationLink3D" parent="Links" unique_id=1652314403]
+[node name="Link_drop114" type="NavigationLink3D" parent="Links" unique_id=1340983935]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.22107, 1.7401271, 16.480862)
 end_position = Vector3(0.099998474, -1.05, 1.3500023)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop115" type="NavigationLink3D" parent="Links" unique_id=420983476]
+[node name="Link_drop115" type="NavigationLink3D" parent="Links" unique_id=1238550259]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62.72107, 3.8901272, 15.230862)
 end_position = Vector3(-0.80877304, -0.9043834, -0.92000103)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop116" type="NavigationLink3D" parent="Links" unique_id=1217317346]
+[node name="Link_drop116" type="NavigationLink3D" parent="Links" unique_id=2141675979]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.521065, 2.4401271, 12.030861)
 bidirectional = false
 end_position = Vector3(0.2789116, -2.25, -1.1156654)
@@ -2708,7 +2707,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop117" type="NavigationLink3D" parent="Links" unique_id=1810073122]
+[node name="Link_drop117" type="NavigationLink3D" parent="Links" unique_id=1220392008]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.621063, 1.4401273, 16.430862)
 bidirectional = false
 end_position = Vector3(-0.585392, -1.5414608, 0.99752617)
@@ -2716,7 +2715,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop118" type="NavigationLink3D" parent="Links" unique_id=1709843326]
+[node name="Link_drop118" type="NavigationLink3D" parent="Links" unique_id=1324079028]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.0044, 0.8901272, 16.330864)
 bidirectional = false
 end_position = Vector3(0, -2, 1.199997)
@@ -2724,7 +2723,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop119" type="NavigationLink3D" parent="Links" unique_id=573708091]
+[node name="Link_drop119" type="NavigationLink3D" parent="Links" unique_id=1384495072]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -51.078934, 0.19012713, 18.53086)
 bidirectional = false
 end_position = Vector3(-1.1522598, -1.386151, 0.019535065)
@@ -2732,7 +2731,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop120" type="NavigationLink3D" parent="Links" unique_id=1286697119]
+[node name="Link_drop120" type="NavigationLink3D" parent="Links" unique_id=1578658103]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.621067, 7.3901277, 15.130863)
 bidirectional = false
 navigation_layers = 4
@@ -2741,56 +2740,56 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop121" type="NavigationLink3D" parent="Links" unique_id=1952731515]
+[node name="Link_drop121" type="NavigationLink3D" parent="Links" unique_id=1681524974]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.921066, -0.5098729, 30.230865)
 end_position = Vector3(0.21573257, -0.46319795, -1.2105942)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop122" type="NavigationLink3D" parent="Links" unique_id=2125419643]
+[node name="Link_drop122" type="NavigationLink3D" parent="Links" unique_id=870692725]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.72107, -1.4098729, 41.730865)
 end_position = Vector3(1.2150154, -0.583004, 0.116996765)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop123" type="NavigationLink3D" parent="Links" unique_id=942404837]
+[node name="Link_drop123" type="NavigationLink3D" parent="Links" unique_id=1130293998]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.72107, -1.4098729, 38.730865)
 end_position = Vector3(1.1500015, -0.6999999, 0.20000458)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop124" type="NavigationLink3D" parent="Links" unique_id=1318007438]
+[node name="Link_drop124" type="NavigationLink3D" parent="Links" unique_id=36819642]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56.321068, -1.4098729, 35.130867)
 end_position = Vector3(0.27326202, -0.48517013, 1.2970772)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop125" type="NavigationLink3D" parent="Links" unique_id=2042018898]
+[node name="Link_drop125" type="NavigationLink3D" parent="Links" unique_id=173120339]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -59.478935, 1.0401272, 21.730862)
 end_position = Vector3(1.2188416, -1.2436104, 0.028242111)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop126" type="NavigationLink3D" parent="Links" unique_id=405619103]
+[node name="Link_drop126" type="NavigationLink3D" parent="Links" unique_id=1409713789]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62.121063, 3.0901272, 27.53086)
 end_position = Vector3(-0.22415543, -0.8689945, -1.199997)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop127" type="NavigationLink3D" parent="Links" unique_id=1126230407]
+[node name="Link_drop127" type="NavigationLink3D" parent="Links" unique_id=400366967]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59.87107, 0.44012713, 25.230862)
 end_position = Vector3(-0.5026436, -0.65433747, 1.1472435)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop128" type="NavigationLink3D" parent="Links" unique_id=1336881471]
+[node name="Link_drop128" type="NavigationLink3D" parent="Links" unique_id=1468977930]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.821068, 6.0901275, 22.53086)
 bidirectional = false
 navigation_layers = 4
@@ -2799,7 +2798,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop129" type="NavigationLink3D" parent="Links" unique_id=1184405148]
+[node name="Link_drop129" type="NavigationLink3D" parent="Links" unique_id=375169941]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2210655, 0.19012713, 33.130867)
 bidirectional = false
 end_position = Vector3(0, -1.6, 1.1500015)
@@ -2807,7 +2806,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop130" type="NavigationLink3D" parent="Links" unique_id=27033665]
+[node name="Link_drop130" type="NavigationLink3D" parent="Links" unique_id=1184593468]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44.678936, -0.009872913, 26.63086)
 bidirectional = false
 end_position = Vector3(0.03025055, -1.4, 1.1496029)
@@ -2815,7 +2814,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop131" type="NavigationLink3D" parent="Links" unique_id=120123792]
+[node name="Link_drop131" type="NavigationLink3D" parent="Links" unique_id=1838815504]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.878937, -0.009872913, 42.330864)
 bidirectional = false
 end_position = Vector3(0, -1.4, -1.1500015)
@@ -2823,7 +2822,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop132" type="NavigationLink3D" parent="Links" unique_id=2088333597]
+[node name="Link_drop132" type="NavigationLink3D" parent="Links" unique_id=628971163]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.378937, -0.009872913, 34.53086)
 bidirectional = false
 end_position = Vector3(1.1499062, -1.4, -0.014743805)
@@ -2831,7 +2830,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop133" type="NavigationLink3D" parent="Links" unique_id=1236918831]
+[node name="Link_drop133" type="NavigationLink3D" parent="Links" unique_id=1446115888]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.121063, 6.0901275, 32.830868)
 bidirectional = false
 navigation_layers = 4
@@ -2840,7 +2839,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop134" type="NavigationLink3D" parent="Links" unique_id=1086394746]
+[node name="Link_drop134" type="NavigationLink3D" parent="Links" unique_id=1102958963]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45.478935, 5.090127, 25.13086)
 bidirectional = false
 navigation_layers = 4
@@ -2849,7 +2848,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop135" type="NavigationLink3D" parent="Links" unique_id=1340663428]
+[node name="Link_drop135" type="NavigationLink3D" parent="Links" unique_id=838481695]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.178934, -0.009872913, 26.430862)
 bidirectional = false
 end_position = Vector3(0.06752968, -1.4, 1.148016)
@@ -2857,7 +2856,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop136" type="NavigationLink3D" parent="Links" unique_id=81498433]
+[node name="Link_drop136" type="NavigationLink3D" parent="Links" unique_id=400233950]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.178932, -0.009872913, 26.430862)
 bidirectional = false
 end_position = Vector3(-0.037075043, -1.4, 1.1494026)
@@ -2865,7 +2864,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop137" type="NavigationLink3D" parent="Links" unique_id=466431939]
+[node name="Link_drop137" type="NavigationLink3D" parent="Links" unique_id=1292023561]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.378935, 4.0401273, 27.730858)
 bidirectional = false
 navigation_layers = 4
@@ -2874,28 +2873,28 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop138" type="NavigationLink3D" parent="Links" unique_id=945521681]
+[node name="Link_drop138" type="NavigationLink3D" parent="Links" unique_id=1359216806]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.478935, 0.6401272, 29.330864)
 end_position = Vector3(-0.047138214, -1.1382056, 1.1633568)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop139" type="NavigationLink3D" parent="Links" unique_id=813365722]
+[node name="Link_drop139" type="NavigationLink3D" parent="Links" unique_id=1656171025]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -58.678932, 0.39012706, 31.130867)
 end_position = Vector3(0.16824341, -0.789415, -1.410593)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop140" type="NavigationLink3D" parent="Links" unique_id=1053431254]
+[node name="Link_drop140" type="NavigationLink3D" parent="Links" unique_id=26498752]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.7789345, -0.5098729, 44.730858)
 end_position = Vector3(0.058088303, -0.6997528, -1.0908394)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop141" type="NavigationLink3D" parent="Links" unique_id=1207365507]
+[node name="Link_drop141" type="NavigationLink3D" parent="Links" unique_id=1710062917]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 59.58773, 0.79012716, 32.597534)
 bidirectional = false
 navigation_layers = 4
@@ -2904,7 +2903,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop142" type="NavigationLink3D" parent="Links" unique_id=573331895]
+[node name="Link_drop142" type="NavigationLink3D" parent="Links" unique_id=1287608247]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61.41227, 2.9401271, 35.464203)
 bidirectional = false
 navigation_layers = 4
@@ -2913,7 +2912,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop143" type="NavigationLink3D" parent="Links" unique_id=122922534]
+[node name="Link_drop143" type="NavigationLink3D" parent="Links" unique_id=31858786]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.821068, 3.3901272, 31.93087)
 bidirectional = false
 navigation_layers = 4
@@ -2922,7 +2921,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop144" type="NavigationLink3D" parent="Links" unique_id=681512000]
+[node name="Link_drop144" type="NavigationLink3D" parent="Links" unique_id=655059166]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.421066, 3.3901272, 32.130867)
 bidirectional = false
 navigation_layers = 4
@@ -2931,21 +2930,21 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop145" type="NavigationLink3D" parent="Links" unique_id=1170847202]
+[node name="Link_drop145" type="NavigationLink3D" parent="Links" unique_id=1996001664]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 63.187737, 3.990127, 32.864197)
 end_position = Vector3(-1.0680962, -1.0003576, -0.13190842)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop146" type="NavigationLink3D" parent="Links" unique_id=1964155716]
+[node name="Link_drop146" type="NavigationLink3D" parent="Links" unique_id=2071341648]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42.078934, -0.40987283, 35.93087)
 end_position = Vector3(0, -1, 1.1500015)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop147" type="NavigationLink3D" parent="Links" unique_id=1931600627]
+[node name="Link_drop147" type="NavigationLink3D" parent="Links" unique_id=1766598400]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39.178932, 0.29012704, 32.730858)
 bidirectional = false
 end_position = Vector3(0, -1.6999999, -1.1499996)
@@ -2953,7 +2952,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop148" type="NavigationLink3D" parent="Links" unique_id=1757538459]
+[node name="Link_drop148" type="NavigationLink3D" parent="Links" unique_id=1930945128]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38.878933, 0.29012704, 37.130867)
 bidirectional = false
 end_position = Vector3(0, -1.6999999, 1.1500015)
@@ -2961,7 +2960,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop149" type="NavigationLink3D" parent="Links" unique_id=222516995]
+[node name="Link_drop149" type="NavigationLink3D" parent="Links" unique_id=531957442]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35.27893, 0.29012704, 32.730858)
 bidirectional = false
 end_position = Vector3(0, -1.6999999, -1.1499996)
@@ -2969,7 +2968,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop150" type="NavigationLink3D" parent="Links" unique_id=1846449186]
+[node name="Link_drop150" type="NavigationLink3D" parent="Links" unique_id=952007206]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.478935, 0.29012704, 37.130867)
 bidirectional = false
 end_position = Vector3(0, -1.6999999, 1.1500015)
@@ -2977,14 +2976,14 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop151" type="NavigationLink3D" parent="Links" unique_id=67353247]
+[node name="Link_drop151" type="NavigationLink3D" parent="Links" unique_id=1222316192]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.278934, -0.2098729, 35.93087)
 end_position = Vector3(0, -1.2, 1.1500015)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop152" type="NavigationLink3D" parent="Links" unique_id=1665416099]
+[node name="Link_drop152" type="NavigationLink3D" parent="Links" unique_id=1833588093]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.078934, 0.29012704, 32.730858)
 bidirectional = false
 end_position = Vector3(0, -1.6999999, -1.1499996)
@@ -2992,21 +2991,21 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop153" type="NavigationLink3D" parent="Links" unique_id=1267370281]
+[node name="Link_drop153" type="NavigationLink3D" parent="Links" unique_id=843400750]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.021065, 1.9901271, 35.93087)
 end_position = Vector3(0, -0.70000005, -1.1500015)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop154" type="NavigationLink3D" parent="Links" unique_id=255703160]
+[node name="Link_drop154" type="NavigationLink3D" parent="Links" unique_id=233286238]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -58.6456, 1.2401271, 39.964203)
 end_position = Vector3(0.26433182, -0.8787296, 1.043808)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop155" type="NavigationLink3D" parent="Links" unique_id=1846621470]
+[node name="Link_drop155" type="NavigationLink3D" parent="Links" unique_id=607165672]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.021065, 2.7901273, 39.730858)
 bidirectional = false
 navigation_layers = 4
@@ -3015,14 +3014,14 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop156" type="NavigationLink3D" parent="Links" unique_id=1905613436]
+[node name="Link_drop156" type="NavigationLink3D" parent="Links" unique_id=1854833225]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 61.421066, 2.490127, 38.730865)
 end_position = Vector3(-1.0999985, -0.5999999, -0.1890564)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop157" type="NavigationLink3D" parent="Links" unique_id=1017974049]
+[node name="Link_drop157" type="NavigationLink3D" parent="Links" unique_id=587436009]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.021072, 2.3901272, 42.03086)
 bidirectional = false
 end_position = Vector3(-1.2693558, -1.6116863, -0.38103104)
@@ -3030,168 +3029,168 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop158" type="NavigationLink3D" parent="Links" unique_id=453856878]
+[node name="Link_drop158" type="NavigationLink3D" parent="Links" unique_id=1027722688]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56.421066, -0.50987285, 40.730858)
 end_position = Vector3(-0.00819397, -0.85124093, -1.2073708)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop159" type="NavigationLink3D" parent="Links" unique_id=2011171026]
+[node name="Link_drop159" type="NavigationLink3D" parent="Links" unique_id=1064567272]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -56.578934, 1.5401273, 45.330864)
 end_position = Vector3(1.4454498, -0.96820235, -0.41819763)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop160" type="NavigationLink3D" parent="Links" unique_id=1261840449]
+[node name="Link_drop160" type="NavigationLink3D" parent="Links" unique_id=150897946]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -59.77894, 3.2401273, 44.43087)
 end_position = Vector3(1.1148872, -1.2723291, -0.3446617)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop161" type="NavigationLink3D" parent="Links" unique_id=597434037]
+[node name="Link_drop161" type="NavigationLink3D" parent="Links" unique_id=1612808519]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.878933, 0.14012718, 45.430862)
 end_position = Vector3(-0.23402405, -0.6500001, -1.1755219)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop162" type="NavigationLink3D" parent="Links" unique_id=1622169211]
+[node name="Link_drop162" type="NavigationLink3D" parent="Links" unique_id=592079516]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.27893066, 0.7401272, 47.33087)
 end_position = Vector3(1.15, -0.65, 0)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop163" type="NavigationLink3D" parent="Links" unique_id=502232346]
+[node name="Link_drop163" type="NavigationLink3D" parent="Links" unique_id=78021959]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.121067, 1.0401272, 47.430862)
 end_position = Vector3(-0.31455994, -1.1745902, -1.2582512)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop164" type="NavigationLink3D" parent="Links" unique_id=983413047]
+[node name="Link_drop164" type="NavigationLink3D" parent="Links" unique_id=489994994]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.321068, 0.9901271, 46.53087)
 end_position = Vector3(-1.1727047, -0.7039965, -0.14758682)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop165" type="NavigationLink3D" parent="Links" unique_id=1136307388]
+[node name="Link_drop165" type="NavigationLink3D" parent="Links" unique_id=1968139537]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.721066, 1.2401271, 48.330864)
 end_position = Vector3(0.2029934, -1.1156095, -1.1937828)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop166" type="NavigationLink3D" parent="Links" unique_id=1300192583]
+[node name="Link_drop166" type="NavigationLink3D" parent="Links" unique_id=1481500928]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.921066, -0.7098729, 43.93087)
 end_position = Vector3(0.09500122, -0.7, -1.435009)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop167" type="NavigationLink3D" parent="Links" unique_id=1693455034]
+[node name="Link_drop167" type="NavigationLink3D" parent="Links" unique_id=13757650]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.58773, 0.5901271, 46.997536)
 end_position = Vector3(-0.11116409, -1.1216948, -1.1788902)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop168" type="NavigationLink3D" parent="Links" unique_id=495812869]
+[node name="Link_drop168" type="NavigationLink3D" parent="Links" unique_id=1237412965]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.078934, 1.8901272, 48.630867)
 end_position = Vector3(1.0689182, -0.4885136, -0.12297821)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop169" type="NavigationLink3D" parent="Links" unique_id=1360581311]
+[node name="Link_drop169" type="NavigationLink3D" parent="Links" unique_id=184817427]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.2789345, 0.54012716, 46.630867)
 end_position = Vector3(-1.2009945, -0.65, -0.35699844)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop170" type="NavigationLink3D" parent="Links" unique_id=299651428]
+[node name="Link_drop170" type="NavigationLink3D" parent="Links" unique_id=1670273563]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.428936, 0.4901271, 45.630867)
 end_position = Vector3(1.2213111, -0.79999995, -0.2457428)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop171" type="NavigationLink3D" parent="Links" unique_id=2040283595]
+[node name="Link_drop171" type="NavigationLink3D" parent="Links" unique_id=1720401609]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.878937, 1.4901271, 47.63086)
 end_position = Vector3(-0.102565765, -1.1025677, -1.3700829)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop172" type="NavigationLink3D" parent="Links" unique_id=1133215555]
+[node name="Link_drop172" type="NavigationLink3D" parent="Links" unique_id=772013853]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -43.078934, 0.79012716, 46.53086)
 end_position = Vector3(0.40000153, -1.2104864, -1.2209702)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop173" type="NavigationLink3D" parent="Links" unique_id=1750711014]
+[node name="Link_drop173" type="NavigationLink3D" parent="Links" unique_id=222034694]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39.778934, 2.240127, 48.830864)
 end_position = Vector3(1.1294403, -0.78914964, -0.491848)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop174" type="NavigationLink3D" parent="Links" unique_id=1472685083]
+[node name="Link_drop174" type="NavigationLink3D" parent="Links" unique_id=636353025]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.621067, -0.15987289, 45.330864)
 end_position = Vector3(1.1507416, -0.7055725, -0.3999138)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop175" type="NavigationLink3D" parent="Links" unique_id=455203703]
+[node name="Link_drop175" type="NavigationLink3D" parent="Links" unique_id=925230832]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.821068, -0.059872866, 45.230865)
 end_position = Vector3(-0.19166946, -0.90479785, -1.1537132)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop176" type="NavigationLink3D" parent="Links" unique_id=478000676]
+[node name="Link_drop176" type="NavigationLink3D" parent="Links" unique_id=1126305852]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.72107, 3.6401272, 47.330864)
 end_position = Vector3(-1.0874748, -0.56063104, -0.16973114)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop177" type="NavigationLink3D" parent="Links" unique_id=441003402]
+[node name="Link_drop177" type="NavigationLink3D" parent="Links" unique_id=119084503]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.278934, 1.1901271, 47.830864)
 end_position = Vector3(0.26606178, -0.7669816, -1.257206)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop178" type="NavigationLink3D" parent="Links" unique_id=1665485902]
+[node name="Link_drop178" type="NavigationLink3D" parent="Links" unique_id=981858892]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.821064, 1.6401272, 48.13086)
 end_position = Vector3(0.87615013, -0.9788475, -0.7119217)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop179" type="NavigationLink3D" parent="Links" unique_id=1424501627]
+[node name="Link_drop179" type="NavigationLink3D" parent="Links" unique_id=463765717]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.621067, 3.790127, 49.53086)
 end_position = Vector3(-0.5000038, -0.79999995, -1.199997)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop180" type="NavigationLink3D" parent="Links" unique_id=459395685]
+[node name="Link_drop180" type="NavigationLink3D" parent="Links" unique_id=165927366]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9210663, 3.040127, 50.53086)
 end_position = Vector3(-0.031348944, -1.1604005, -1.2753906)
 enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop181" type="NavigationLink3D" parent="Links" unique_id=1549077598]
+[node name="Link_drop181" type="NavigationLink3D" parent="Links" unique_id=1623556969]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.738934, 2.5401273, 48.950867)
 bidirectional = false
 end_position = Vector3(-0.19197464, -1.4580061, -1.2745628)
@@ -3199,7 +3198,7 @@ enter_cost = 2.0
 travel_cost = 1.6
 metadata/kind = &"drop"
 
-[node name="Link_drop182" type="NavigationLink3D" parent="Links" unique_id=962940292]
+[node name="Link_drop182" type="NavigationLink3D" parent="Links" unique_id=489387345]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.078936, 4.7901273, 51.03087)
 bidirectional = false
 navigation_layers = 4

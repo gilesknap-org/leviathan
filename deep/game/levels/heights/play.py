@@ -78,7 +78,7 @@ def machines(L):
 
 def fights(L):
     # The arcade: the ducks stop, the lights go, and something else starts moving. heights.gd starts it.
-    fight(L, "FightArcade", (6.5, 0.6, 22.5), (37.5, 5, 41.5), ["skitter*3", "host, skitter*2"], [(36.4, 0.65, 40.9, 90), (15.0, 0.65, 40.4, 0), (7.4, 0.65, 32.0, -90), (24.6, 0.65, 40.4, 0), (30, 0.65, 23.4, 180)], trigger=2, flag_on_complete="heights_arcade_done", next_when_left=1)
+    fight(L, "FightArcade", (6.5, 0.6, 22.5), (37.5, 5, 41.5), ["skitter*3", "host, skitter*2"], [(36.4, 0.65, 40.9, 90), (15.0, 0.65, 40.4, 0), (7.4, 0.65, 32.0, -90), (24.6, 0.65, 40.4, 0)], trigger=2, flag_on_complete="heights_arcade_done", next_when_left=1)
     # The tunnel: one stalker, on the island when you arrive
     L.node("Marker3D", (-34, 0.19, 35), name="LoveWalk", children=[dict(type="Marker3D", name=f"W{i}", pos=p, yaw=0) for i, p in enumerate(((5.6, 0, -1.4), (-5.6, 0, -1.4), (-5.8, 0, 1.6), (5.6, 0, 1.6)))])
     fight(L, "FightLove", (-49.5, -2, 25.5), (-24.5, 4.4, 43.5), (), [], [("stalker", -30, 0.19, 36.2, 90, dict(patrol="@LoveWalk"))], flag_on_complete="heights_love_quiet")
@@ -92,8 +92,8 @@ def fights(L):
     # Who keeps to their own ground, whatever they hear from the attractions, and who comes back to finish it
     for zone, lo, hi in (("FightLove", (-49.8, -2.4, 25.2), (-24.2, 5, 43.8)), ("FightUnder", (4, -3, 21), (39, 0.45, 43)), ("FightDinner", (-24.2, T - 0.2, -31.2), (-15.8, T + 3, -18.5))):
         L.node("CisternGround", tuple((a + b) / 2 for a, b in zip(lo, hi)), name=zone + "Ground", zone="@" + zone, size=[b - a for a, b in zip(lo, hi)])
-    for zone in ("FightArcade", "FightParade"):
-        L.node("HeightsGround", (0, 0, 0), name=zone + "Ground", zone="@" + zone, keep=False)
+    L.node("HeightsGround", (0, 0, 0), name="FightParadeGround", zone="@FightParade", keep=False)
+    L.node("HeightsGround", (22, 3.0, 32), name="FightArcadeGround", zone="@FightArcade", keep=False, pen=[32.4, 5.4, 20.4])
     L.checkpoint("CheckGate", 57.5, 0, 0, yaw=90, size=(3, 3, 5)); L.checkpoint("CheckTea", -8.3, 0, -9.6, yaw=180, size=(5, 3, 4), restore_health=70)
     L.checkpoint("CheckPier", 18, 0.6, 18.6, yaw=180, size=(7, 3, 3)); L.checkpoint("CheckLake", -12, -0.22, 15.8, yaw=180, size=(4, 3, 2.6)); L.checkpoint("CheckGolf", 21, 0.6, -10.6, yaw=0, size=(4, 3, 3), restore_health=60)
     L.checkpoint("CheckParade", 14.5, 0, 0, yaw=90, size=(3, 3, 11), needs_flag="heights_all_tokens", restore_health=100)
