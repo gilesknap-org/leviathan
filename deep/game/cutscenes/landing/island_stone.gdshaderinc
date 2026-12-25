@@ -12,6 +12,7 @@ uniform float windows = 0.0;
 uniform float pale = 0.0;
 uniform float house = 0.0;                  // 1: the station, which lies in the hill's shade so that its windows are what is bright there
 uniform float known = 1.0;
+uniform float bulk = 0.0;                   // 1: seen from high up by night, all of it one dark mass that stands in the spray of its own surf
 varying vec3 world;
 varying vec3 up_normal;
 #ifdef HILL
@@ -60,10 +61,11 @@ void fragment() {
 	col += turned * (mix(vec3(dot(base, vec3(0.33))), base, 0.35) + 0.015) * BOLT * rake * (pow(across, 3.2) * 5.6 + across * 0.05) * (far_mass ? 0.95 : 1.2) + pale * vec3(0.03) * BOLT * rake;
 	if (painted && !far_mass) col += texture(emit_map, UV).rgb * windows * vec3(2.6, 2.2, 1.7);
 	col = far_rain(col, CAMERA_POSITION_WORLD, world);
+	col *= mix(1.0, mix(0.92, 0.60, smoothstep(-4.0, 46.0, p.y)), bulk);
 	col = mix(sky_glow(normalize(world - CAMERA_POSITION_WORLD)), col, known);
 	// The hill has no top that can be seen, but by night it stays a darker bulk against the cloud
 	if (far_mass) {
-		col *= mix(1.0, mix(0.66, 1.0, smoothstep(0.0, 0.35, max(flash, rake * 0.3))), known);
+		col *= mix(1.0, mix(0.66, 1.0, smoothstep(0.0, 0.35, max(flash, rake * 0.3))), known * (1.0 - bulk));
 		float lid = smoothstep(120.0, 220.0, p.y + (texture(noise, p.xz * 0.0041 + clock * 0.0015).y - 0.5) * 90.0) * 0.8;
 		vec3 d = normalize(world - CAMERA_POSITION_WORLD);
 #ifdef HILL

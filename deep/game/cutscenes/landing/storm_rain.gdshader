@@ -5,7 +5,7 @@ render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabl
 #include "storm_air.gdshaderinc"
 uniform vec3 box = vec3(22.0, 15.0, 22.0);
 uniform vec3 wind = vec3(1.8, -10.5, 8.0);
-uniform vec3 boat_way = vec3(0.0, 0.0, -4.0);
+uniform vec3 lens_way = vec3(0.0, 0.0, -4.0);     // how the camera goes
 uniform float shutter = 0.030;
 uniform float thin = 0.0032;
 uniform float bright = 1.0;
@@ -19,7 +19,7 @@ void vertex() {
 	vec3 eye = CAMERA_POSITION_WORLD;
 	vec3 middle = eye - INV_VIEW_MATRIX[2].xyz * vec3(box.x, 0.0, box.z) * 0.38;
 	vec3 at = middle + mod(h * box + v * clock - middle + box * 0.5, box) - box * 0.5;
-	vec3 run = (v - boat_way) * shutter;
+	vec3 run = (v - lens_way) * shutter; float longer = length(run) / (14.0 * shutter);
 	vec3 a = (to_boat * vec4(at, 1.0)).xyz, b = (to_boat * vec4(at + run, 1.0)).xyz;
 	float keep = step(0.02, min(out_of_house(a), min(out_of_house(b), out_of_house((a + b) * 0.5))));
 	vec3 to = eye - at; float d = length(to);
@@ -36,7 +36,7 @@ void vertex() {
 	c += LANTERN * (in_search(at) * 1.5 + in_beam(at) * 0.20);
 	vec3 lamp = a - vec3(0.0, 3.75, -3.95);
 	c += vec3(1.0, 0.82, 0.58) * 0.24 / (0.4 + dot(lamp, lamp) * 0.55) * step(a.z, -3.5);
-	lit = c * near * bright * min(thin / w, 1.0) * (0.5 + h.y);
+	lit = c * near * bright * min(thin / w, 1.0) * (0.5 + h.y) / max(longer, 1.0);
 	uv = vec2(corner.x, corner.y);
 	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(p, 1.0);
 }

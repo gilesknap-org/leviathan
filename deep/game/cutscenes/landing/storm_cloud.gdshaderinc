@@ -17,6 +17,8 @@ vec3 sky_seen(vec3 d) {
 	// Curtains of rain under the cloud
 	float veil = texture(noise, vec2(atan(d.x, d.z) * 1.7 + clock * 0.004, h * 0.35 + 0.1)).y;
 	vec3 low = sky_glow(vec3(d.x, 0.035, d.z));
-	col = mix(col, low * mix(0.75, 1.15, veil), exp(-h * 9.0));
+	// At the horizon it is one with what the sea fades into, or its foot would show as a line
+	low *= mix(1.0, mix(0.75, 1.15, veil), smoothstep(0.0, 0.10, h));
+	col = mix(col, low, exp(-h * 9.0));
 	return col;
 }
