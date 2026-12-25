@@ -12,8 +12,11 @@ func _ready() -> void:
 	var game := get_node("/root/Game")
 	await get_tree().create_timer(4.0).timeout
 	var seen: Array = []
-	for i: int in game.LEVELS.size():
-		var id: StringName = game.LEVELS[i].id
+	var places: Array = game.LEVELS.duplicate()
+	# The two-player course, in the builds that have one.
+	places.append(game.get_script().get_script_constant_map().get("COURSE", places[0]))
+	for i: int in places.size():
+		var id: StringName = places[i].id
 		if id in seen: continue
 		seen.append(id)
 		worst = 0.0
