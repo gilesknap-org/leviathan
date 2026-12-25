@@ -103,8 +103,8 @@ class RoomHands extends "res://puzzles/test/hands.gd":
 
 ## The height of a step is a guess in the table: stand on what is there. Indoors and on decks the table is right.
 func _walk(goal: Vector3, title: String, within := REACH) -> void:
-	# The fallen mast is not in the paths: stand on this side of it
-	if title == "the mast" and _player.global_position.z < 10.4:
+	# The fallen mast is not in the paths: stand on this side of it. It lies aslant, from (-38, 15) to (-22.4, 7)
+	if title == "the mast" and _player.global_position.z < 15.0 - 0.513 * (_player.global_position.x + 38.0) + 0.4:
 		goal = Vector3(-28.9, 43.5, 9.0)
 	_mark = goal
 	_near = INF
@@ -139,9 +139,13 @@ func _mind_the_time() -> void:
 
 ## Nor does anybody who has arrived turn back for stragglers out of sight.
 func _busy() -> bool:
-	if _bot is Climber and (_bot.leaving > 0.0 or _unseen > 3.0 and _mark != Vector3.INF and _player.global_position.distance_to(_mark) < 2.0):
+	if _bot is Climber and (_bot.leaving > 0.0 or _unseen > 3.0 and _mark != Vector3.INF and _flat(_player.global_position - _mark) < 2.0):
 		return Story.in_cutscene
 	return super()
+
+## The heights in the table are guesses.
+func _flat(way: Vector3) -> float:
+	return Vector2(way.x, way.z).length()
 
 func _nearest_foe(otherwise: Vector3) -> Vector3:
 	return otherwise if _bot.leaving > 0.0 else super(otherwise)

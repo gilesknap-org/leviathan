@@ -108,7 +108,7 @@ def heads(w, spots, r=0.008, out=0.006, mat="rust"):
     w.m.add(mat, v.reshape(-1, 3), np.repeat(n, 3, 0), np.arange(len(p) * 3).reshape(-1, 3), 0.2, 0.2)
 
 
-def ribs(w, mat, holes=(), sills=(), seed=0, pitch=0.25, deep=0.042, tier=2.7, dents=6, d=0.008):
+def ribs(w, mat, holes=(), sills=(), seed=0, pitch=0.25, deep=0.042, tier=2.7, dents=6, d=0.006):
     """Ribbed sheet, in tiers that lap, knocked about at the height of a barrow, its foot eaten by rust."""
     rng = np.random.default_rng(seed); knocks = [(rng.uniform(.4, w.long - .4), rng.uniform(.2, 1.9), rng.uniform(.10, .28), rng.uniform(.015, .038)) for _ in range(dents)]
     turns = np.array([0, .10, .19, .55, .64, 1.0]); lifts = np.array([0, 0, 1, 1, 0, 0]); screws = []
@@ -125,7 +125,7 @@ def ribs(w, mat, holes=(), sills=(), seed=0, pitch=0.25, deep=0.042, tier=2.7, d
                 top = np.minimum(most, hi); keep = top > lo + 0.01
                 if not keep.any(): continue
                 H = lo + f[None, :] * np.maximum(top - lo, 0)[:, None]; S = np.repeat(s[:, None], len(f), 1)
-                D = d + 0.010 * (t % 2) + deep * lift[:, None] * np.ones_like(H)
+                D = d + 0.006 * (t % 2) + deep * lift[:, None] * np.ones_like(H)
                 for x, y, r, k in knocks: D -= k * np.exp(-((S - x) ** 2 + (H - y) ** 2) / r ** 2)
                 D = np.maximum(D, 0.004)
                 rust = np.clip(1 - (H - 0) / 0.22, 0, 1); shade = np.zeros_like(H)
@@ -136,7 +136,7 @@ def ribs(w, mat, holes=(), sills=(), seed=0, pitch=0.25, deep=0.042, tier=2.7, d
                 w.quads(mat, np.stack([pick(S), pick(H), pick(D)], -1), pick(W), pick(G))
                 for h in (lo + 0.09, hi - 0.12):
                     dent = lambda x: sum(k * math.exp(-((x - x_) ** 2 + (h - y) ** 2) / r ** 2) for x_, y, r, k in knocks)
-                    if lo < h < 3.2: screws += [(x, h, max(d + 0.010 * (t % 2) + deep - dent(x), .004)) for x in np.arange(math.ceil(a / pitch) * pitch + .37 * pitch, b - .03, pitch * 2) if h < np.interp(x, s, top) - .03 and a < x]
+                    if lo < h < 3.2: screws += [(x, h, max(d + 0.006 * (t % 2) + deep - dent(x), .004)) for x in np.arange(math.ceil(a / pitch) * pitch + .37 * pitch, b - .03, pitch * 2) if h < np.interp(x, s, top) - .03 and a < x]
     heads(w, screws, 0.011, 0.008, "steel_dark")
 
 
@@ -254,7 +254,7 @@ def loading(w, holes, sills):
     w.box("steel_dark", a - .3, b + 1.2, hi + .16, hi + .24, .05, .17); w.box("steel_dark", a - .3, b + 1.2, hi + .17, hi + .22, -.01, .06)
     mid = a + 1.32
     for k, (s0, s1, d) in enumerate(((a + .02, mid, .05), (mid - .06 + .10, b - .02, .085))):
-        leaf(w, "paint_cream", s0, s1, .06, hi - .05, d, 7, .03, 1 - 2 * k, seed=40 + k); w.box("steel_dark", (s0 + s1) / 2 - .05, (s0 + s1) / 2 + .05, hi - .25, hi + .22, d + .055, d + .075)
+        leaf(w, "paint_cream", s0, s1, .06, hi - .05, d, 7, .03, 1 - 2 * k, seed=40 + k); w.box("steel_dark", (s0 + s1) / 2 - .05, (s0 + s1) / 2 + .05, hi - .25, hi + .22, d + .025, d + .075)
         w.box("steel_dark", s1 - .16 if k == 0 else s0 + .10, s1 - .10 if k == 0 else s0 + .16, 1.0, 1.32, d + .025, d + .062)
 
 

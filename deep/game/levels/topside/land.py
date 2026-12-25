@@ -156,6 +156,8 @@ class Land:
         for px, pz in PITS: h = np.where(np.hypot(X - px, Z - pz) < 4.5, ndimage.grey_closing(h, 15), h)
         # Too steep to stand on and too gentle to look it: ease the banks beside the south way, behind the quiet bench, above the lighthouse road and below the mast
         for ex, ez in ((54, 80), (-64, 8), (51, -66), (-22, 1)): h = h + (ndimage.gaussian_filter(h, 6) - h) * smooth(8.0, 3.0, np.hypot(X - ex, Z - ez))
+        # So was all of the bank west of the saddle, where a fight may end: paths go to 46 degrees, feet to 47
+        h = h + (ndimage.gaussian_filter(h, 8) - h) * smooth(12.0, 6.0, np.hypot(X + 53, Z - 13))
         # Nobody sees the sea bed: sink it into chunks that are never built
         h = np.where(h < -13, np.minimum(h, -13 - (-13 - h) * 6), h)
         self.h = np.maximum(h, -30).astype(np.float32); self.turf(n)
