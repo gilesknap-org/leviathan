@@ -100,6 +100,10 @@ func play(clip: StringName, speed := 1.0) -> void:
 	_action_left = length(clip) / speed
 	_contact_in = -1.0
 
+## What the base class plays clips with, for a flinch. It would look for an AnimationPlayer, and he has none.
+func _start(clip: StringName, speed := 1.0) -> void:
+	play(clip, speed)
+
 func play_attack(clip: StringName, windup: float) -> void:
 	if not has_clip(clip):
 		return

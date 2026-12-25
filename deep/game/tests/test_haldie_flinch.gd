@@ -20,11 +20,15 @@ func run() -> Array[String]:
 	await ticks(3)
 	var puppet := h.puppet()
 	check(puppet.player == null, "he has an AnimationPlayer now: this test is out of date")
+	# Awake first, or the blow starts the clip in which he notices.
+	h.alert(arena.player.global_position)
+	await ticks(10)
 	puppet.release()
 	puppet._action = &""
-	h._poise = 0.0
+	# One good blow short of it.
+	h._poise = h.flinch_threshold - 5.0
 	h._flinch_wait = 0.0
-	h.take_hit(Hit.make(h.flinch_threshold + 10.0, &"rivet", arena.player, h.global_position + Vector3.UP * 2.0, Vector3.FORWARD))
+	h.take_hit(Hit.make(40.0, &"rivet", arena.player, h.global_position + Vector3.UP * 2.0, Vector3.FORWARD))
 	check(h.alive and h._flinch_wait > 0.0, "the blow did not make him flinch")
 	check(puppet._clip == &"hit" and puppet._action == &"hit", "he flinched, but plays '%s'" % puppet._clip)
 	await ticks(40)
