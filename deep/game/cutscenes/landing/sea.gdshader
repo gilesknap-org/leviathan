@@ -40,7 +40,7 @@ void vertex() {
 		// Its lip is thrown out ahead of it and hangs over its own face
 		vec2 q = surge_place(at.xz, tau); float over = (q.x - 0.2) / 1.7;
 		over = exp(-over * over) * surge_crest(at.xz, q.y, tau) / 7.4 * smoothstep(-1.3, -0.1, tau) * (0.35 + 1.3 * textureLod(foam_map, vec2(q.y / 17.0, tau * 0.05), 3.0).b);
-		world += vec3(SURGE_WAY.x * 2.6, -0.35, SURGE_WAY.y * 2.6) * over;
+		world += vec3(SURGE_WAY.x * 2.6, -0.35 + 2.4 * (textureLod(foam_map, vec2(q.y / 9.0 + 0.4, tau * 0.35), 2.0).r - 0.40), SURGE_WAY.y * 2.6) * over;
 	}
 	VERTEX = world - MODEL_MATRIX[3].xyz;
 	NORMAL = vec3(0.0, 1.0, 0.0);
@@ -143,18 +143,20 @@ void fragment() {
 		vec3 sg = surge_slope(p, clock); vec2 q = surge_place(p, tau);
 		stands = clamp(surge_crest(p, q.y, tau) / 7.4, 0.0, 1.0);
 		slope = slope * mix(1.0, 0.8, stands) + sg.yz;
-		float grown = smoothstep(-1.3, 0.6, tau);
-		float shape = texture(foam_map, vec2(q.y / 23.0 + 0.2, 0.31 + tau * 0.02)).b, shreds = texture(foam_map, vec2(q.y / 6.1, q.x / 9.0 + tau * 0.20)).b;
-		float tongue = mix(0.3, 5.2, smoothstep(0.30, 0.68, shape)) * grown + (shreds - 0.45) * 3.0 * (0.4 + grown);
-		float falls = texture(foam_map, vec2(q.y / 3.7, q.x / 7.0 + tau * 0.55)).r, fine = texture(foam_map, vec2(q.y / 1.3, q.x / 2.6 + tau * 0.8)).r;
-		float torn = falls * 0.55 + fine * 0.5 + lace * 0.10;
-		float lip = smoothstep(tongue + 0.9, tongue - 0.5, q.x) * smoothstep(-26.0 * grown - 1.0, -2.0, q.x) * smoothstep(0.12, 0.5, stands);
-		float drawn = texture(foam_map, vec2(q.y / 2.4 + c1.x * 0.02, dot(p, SURGE_WAY) / 19.0)).g;
+		float grown = smoothstep(-1.8, -0.5, tau);
+		// Down the face by the way the water goes, not by the map, or a steep wall would draw everything out into icicles
+		float down = q.x + max(surge_crest(p, q.y, tau) - sg.x, 0.0) * 0.85 * step(0.0, q.x);
+		float lobes = texture(foam_map, vec2(q.y / 21.0 + 0.2, 0.31 + tau * 0.03)).b, shreds = texture(foam_map, vec2(q.y / 7.0, down / 8.0 - tau * 0.45)).b;
+		float tongue = 0.8 + (mix(0.0, 3.0, smoothstep(0.32, 0.66, lobes)) + (shreds - 0.42) * 3.6) * grown;
+		float falls = texture(foam_map, vec2(q.y / 4.3, down / 4.9 - tau * 0.75)).r, fine = texture(foam_map, vec2(q.y / 1.5, down / 1.7 - tau * 1.7)).r;
+		float torn = falls * 0.55 + fine * 0.50 + lace * 0.08;
+		float lip = smoothstep(tongue + 1.1, tongue - 0.7, down) * smoothstep(-26.0 * grown - 1.0, -2.0, q.x) * smoothstep(0.12, 0.5, stands);
+		float drawn = texture(foam_map, vec2(q.y / 1.1 + c1.x * 0.02, dot(p, SURGE_WAY) / 17.0)).g;
 		float veins = smoothstep(9.0, 1.0, q.x) * step(0.0, q.x) * stands;
 		// What foam lay on the sea is drawn out thin as the face takes it up: the wall itself is black water
-		float face = smoothstep(14.0, 7.0, q.x) * step(0.0, q.x) * stands;
+		float face = smoothstep(21.0, 11.0, q.x) * step(0.0, q.x) * sqrt(stands);
 		white = max(white * (1.0 - 0.90 * face), smoothstep(1.0 - lip * 0.92, 1.16 - lip * 0.70, torn) * smoothstep(0.0, 0.2, lip));
-		white = max(white, smoothstep(0.66, 0.98, drawn * 0.85 + lace * 0.25) * face * 0.42);
+		white = max(white, smoothstep(0.72, 1.0, drawn * 0.85 + lace * 0.22) * face * 0.38);
 		milk = max(milk, max(lip * 0.8, veins * smoothstep(5.0, 0.0, q.x) * 0.35));
 		edge = smoothstep(4.2, 0.4, q.x) * smoothstep(-2.5, 0.0, q.x) * stands;
 		bubbles = mix(bubbles, fine, lip);
@@ -209,6 +211,9 @@ void fragment() {
 	froth *= mix(1.0, 0.45 + 0.95 * bubbles, relief);
 	// By night the island's foot is known by its surf
 	froth *= 1.0 + 1.6 * bulk * smoothstep(20.0, 4.0, land);
+	// The lip in the jetty's lamps, and the lightning behind it comes through where it is thin
+	froth += edge * (BOLT * flash * 0.16 + sky_glow(vec3(0.0, 1.0, 0.0)) * 0.8);
+	if (great) for (int i = 0; i < 8; i++) if (lamps[i].w > 0.0) { vec3 to = lamps[i].xyz - (world - origin); float far = length(to); froth += lamp_color[i] * 1.6 / (60.0 + far * far) * (0.35 + 0.65 * max(dot(n, to / far), 0.0)); }
 	// Lamps ashore, broken up on the water
 	vec3 spark = vec3(0.0);
 	float rough = mix(0.055, 0.20, blur);

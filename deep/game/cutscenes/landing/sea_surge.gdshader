@@ -24,7 +24,7 @@ void vertex() {
 		born = 1.0 + dot(from - SURGE_BY, SURGE_WAY) / 10.0 + 0.45 * g.x * g.x;
 		up = 3.2 + 1.5 * h.z; v = vec3(-3.5 + 5.0 * g.y, 4.0 + 8.5 * g.z * (0.5 + 0.5 * h.z), 2.0 * h.x - 1.0);
 	} else {
-		float u = mix(-24.0, 34.0, h.x); born = mix(-1.0, 1.9, h.y);
+		float u = mix(-27.0, 21.0, h.x); born = mix(-1.6, 1.4, h.y);
 		float run = 10.0 * (born - 1.0) - 1.6 * sin(u * 0.11 + 0.7) - 0.7 * sin(u * 0.27 + 2.0) + 1.667 - 0.006 * u * u;
 		vec2 along = vec2(-SURGE_WAY.y, SURGE_WAY.x) * -1.0;
 		from = SURGE_BY + along * u + SURGE_WAY * (run + 1.6 * h.z);
@@ -40,7 +40,7 @@ void vertex() {
 	vec3 along3 = big ? normalize(cross(to, vec3(g.z - 0.5, 1.0, 0.0))) : normalize(now + 1e-4), over = normalize(cross(along3, to));
 	vec3 placed = wp + over * corner.x * wide * (big ? 1.0 : 0.5) + along3 * corner.y * (big ? wide * 1.2 : max(length(now) * 0.014, wide * 0.6));
 	lit = sky_glow(vec3(0.0, 1.0, 0.0)) * 2.4 + BOLT * flash * 0.20 + LANTERN * (in_search(wp) * 0.9 + in_beam(wp) * 0.3);
-	for (int i = 0; i < 8; i++) if (lamps[i].w > 0.0) { float far = distance(lamps[i].xyz, p); lit += lamp_color[i] * 0.05 / (1.0 + far * far / (lamps[i].w * lamps[i].w)); }
+	for (int i = 0; i < 8; i++) if (lamps[i].w > 0.0) { float far = distance(lamps[i].xyz, p); lit += lamp_color[i] * 1.6 / (60.0 + far * far); }
 	shred = big ? 1.0 : 0.0; worn = clamp(age / life, 0.0, 1.0); square = corner;
 	uv = big ? corner * 0.25 + 0.25 + 0.5 * vec2(step(0.5, h.z), step(0.5, g.x)) : corner;
 	if (solid < 0.01) placed = CAMERA_POSITION_WORLD + INV_VIEW_MATRIX[2].xyz * 50.0;

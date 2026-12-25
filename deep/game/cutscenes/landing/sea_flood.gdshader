@@ -12,12 +12,17 @@ void fragment() {
 	vec3 p = world - origin; float tau = clock - surge_at;
 	float rag = texture(foam_map, vec2(pane.x / 2.3, pane.y / 5.0 + clock * 0.35)).b - 0.45, up = swell_at(p.xz, clock).x + rag * 0.7 - p.y - 3.5 * smoothstep(1.15, 1.6, tau);   // it falls off the panes sooner than off the sea
 	if (up < 0.0) discard;
-	// It races past, aft and downwards, full of air at the top and black below
-	vec2 q = pane + vec2(clock * 1.9, -clock * 0.9);
-	float fine = texture(foam_map, vec2(q.x / 1.7, q.y / 0.9)).r, broad = texture(foam_map, vec2(q.x / 5.3 + 0.4, q.y / 2.3)).r, clouds = texture(foam_map, vec2(q.x / 9.0, q.y / 5.0 + 0.2)).b;
-	float air = clamp(exp(-up * 0.9) + (clouds - 0.40) * 1.5, 0.0, 1.0), white = smoothstep(1.06 - air * 0.62, 1.42 - air * 0.52, fine * 0.55 + broad * 0.55);
-	vec3 above = sky_glow(vec3(0.0, 1.0, 0.0)) * 1.8 + BOLT * flash * 0.13;
-	// and the lamps in the house light it a little from this side
-	vec3 deep = above * vec3(0.10, 0.27, 0.26) * (0.5 + 1.6 * air) + vec3(0.0030, 0.0062, 0.0052);
-	ALBEDO = mix(deep, vec3(0.62, 0.76, 0.76) * above * (0.7 + 0.6 * fine) + vec3(0.012, 0.010, 0.007), white * 0.85);
+	// It races aft and down past the glass: threads of small bubbles in dark green water, thick at the top and few below
+	vec2 way = vec2(0.80, -0.60); float along = dot(pane, way), across = dot(pane, vec2(0.60, 0.80));
+	across += (texture(foam_map, pane / 3.3 + vec2(0.0, clock * 0.2)).b - 0.45) * 0.30;
+	float threads = texture(foam_map, vec2(across / 0.62, along / 3.4 - clock * 1.5)).r * 0.6 + texture(foam_map, vec2(across / 0.23 + 0.3, along / 1.5 - clock * 2.6)).r * 0.5;
+	float beads = texture(foam_map, vec2(across / 0.42, along / 0.60 - clock * 5.0)).r;
+	float thick = texture(foam_map, vec2(across / 2.6, along / 9.0 - clock * 0.4)).b, air = clamp(exp(-up * 1.3) + (thick - 0.45) * 1.1, 0.0, 1.0);
+	float white = smoothstep(0.98 - air * 0.45, 1.32 - air * 0.45, threads) * (0.45 + 0.55 * beads);
+	float above = dot(sky_glow(vec3(0.0, 1.0, 0.0)), vec3(0.6)) * 2.0 + flash * 0.10;
+	vec3 deep = above * vec3(0.045, 0.200, 0.155) * (0.55 + 0.9 * air + 0.5 * thick);
+	// Our own lamps reach a hand's breadth into it, along the sill most of all
+	float ours = exp(-max(pane.y - 0.30, 0.0) * 5.0) + 0.45 * exp(-max(1.30 - pane.y, 0.0) * 6.0);
+	vec3 warm = vec3(0.060, 0.034, 0.014) * ours;
+	ALBEDO = mix(deep + warm * 0.22, above * vec3(0.42, 0.72, 0.64) + warm, white * 0.75);
 }

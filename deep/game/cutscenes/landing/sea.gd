@@ -176,7 +176,7 @@ static func surge(x: float, z: float, tau: float) -> float:
 	var r := Vector2(x, z) - SURGE_BY
 	var u := r.dot(Vector2(SURGE_WAY.y, -SURGE_WAY.x))
 	var ahead := r.dot(SURGE_WAY) - 10.0 * (tau - 1.0) + 1.6 * sin(u * 0.11 + 0.7) + 0.7 * sin(u * 0.27 + 2.0) - 1.667 + 0.006 * u * u
-	var here := smoothstep(88.0, 104.0, Vector2(x, z).length()) * smoothstep(75.0, 35.0, absf(u)) * smoothstep(9.0, 4.0, tau)
+	var here := smoothstep(82.0, 95.0, Vector2(x, z).length()) * smoothstep(75.0, 35.0, absf(u)) * smoothstep(9.0, 4.0, tau)
 	var crest := 7.4 * (1.0 + 0.12 * sin(u * 0.21 + 0.4) + 0.07 * sin(u * 0.47)) * smoothstep(-1.7, -0.7, tau)
 	var e := ahead / (4.4 if ahead > 0.0 else 9.0)
 	var d := (ahead - 19.0) / 10.0
@@ -231,7 +231,7 @@ func at(t: float, boat: Transform3D) -> void:
 	_sheet.position = Vector3(there.x, 0, there.z)
 	var tau := t - late - _surge
 	_flood.visible = tau > 0.0 and tau < 2.0
-	_torn.visible = tau > -1.0 and tau < 5.0
+	_torn.visible = tau > -1.6 and tau < 5.0
 	_flood.transform = boat * Transform3D(Basis.IDENTITY, Vector3(0.0, 2.2, -1.65))
 	StormAir.tell(&"to_boat", (global_transform * boat).affine_inverse())
 	var passed := t - _was_at

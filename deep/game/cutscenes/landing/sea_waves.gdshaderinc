@@ -25,11 +25,11 @@ vec2 surge_place(vec2 p, float tau) {
 }
 // How high it stands at a place along it
 float surge_crest(vec2 p, float u, float tau) {
-	return 7.4 * (1.0 + 0.12 * sin(u * 0.21 + 0.4) + 0.07 * sin(u * 0.47)) * smoothstep(-1.7, -0.7, tau) * smoothstep(88.0, 104.0, length(p)) * smoothstep(75.0, 35.0, abs(u)) * smoothstep(9.0, 4.0, tau);
+	return 7.4 * (1.0 + 0.12 * sin(u * 0.21 + 0.4) + 0.07 * sin(u * 0.47)) * smoothstep(-1.7, -0.7, tau) * smoothstep(82.0, 95.0, length(p)) * smoothstep(75.0, 35.0, abs(u)) * smoothstep(9.0, 4.0, tau);
 }
 float surge(vec2 p, float tau) {
 	vec2 q = surge_place(p, tau); float e = q.x / (q.x > 0.0 ? 4.4 : 9.0), d = (q.x - 19.0) / 10.0;
-	return surge_crest(p, q.y, tau) * exp(-e * e) - 1.3 * exp(-d * d) * smoothstep(-2.1, -1.0, tau) * smoothstep(88.0, 104.0, length(p)) * smoothstep(75.0, 35.0, abs(q.y)) * smoothstep(9.0, 4.0, tau);
+	return surge_crest(p, q.y, tau) * exp(-e * e) - 1.3 * exp(-d * d) * smoothstep(-2.1, -1.0, tau) * smoothstep(82.0, 95.0, length(p)) * smoothstep(75.0, 35.0, abs(q.y)) * smoothstep(9.0, 4.0, tau);
 }
 // Height, then slope along x and z, in the scene's own space
 vec3 surge_slope(vec2 p, float t) {
