@@ -79,6 +79,10 @@ func mine(player: Node) -> bool:
 func number(player: Node) -> int:
 	return int(guest == mine(player)) if active else 0
 
+## What this player carries. The host knows it of both.
+func supplies(player: Node) -> Loadout:
+	return people.theirs if player is CoopPartner else Game.loadout
+
 func name_of(player: Node) -> String:
 	return "Moss" if number(player) else "Marlow"
 
