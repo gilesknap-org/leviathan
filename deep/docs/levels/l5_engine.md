@@ -121,7 +121,7 @@ She breathes in. Everything loose lifts. Behind the player the sea comes in from
 
 **Played by hand, 25 December.** Until then the walk moved its bot on wherever it was held up, and on the way out that hid a real fault: the updraught in the breathing hall set the player down half a metre short of its ledge, every time.
 It now goes 3.5 m higher and throws further. Every updraught also takes hold of whoever runs into it; before, the one at the heart let a runner out on its far side, down to the ring. `walk.gd` now plays these three legs with forward,
-sprint and jump alone (`test/hands.gd`) and prints NOT THERE if one fails. Without help the way out takes the bot 53 s.
+sprint and jump alone (`test/hands.gd`) and prints NOT THERE if one fails. Without help the way out takes the bot 53 s. A jump onto the bore no longer counts as being carried up: the bot then stood on it and waited for the breath until the water came.
 
 ## Walked with keys only
 
@@ -248,7 +248,7 @@ For the same reason the head floods reach 40 m instead of 46 and the drill flood
   walls seen from thirty metres show no grid; where a round wall turns from one side of the scan to the other the two meet along a ragged line (`ragged()`), since mixed half
   and half they are a curtain of streaks; and the hall of the arches is laid in black and brown beds.
 - `scans.py`: one scanned wall, behind the yard. The sea cliff was tried and left out: nobody sees it from the water, and from the edge one looks behind the patch.
-- `engine_stones.gd` gives the shared boulders, red desert stone, the colour of the ground they lie on: grey-green on the shore, the Engine's brown inside.
+- `engine_stones.gd` gives the shared boulders, red desert stone, the colour of the ground they lie on: a dull yellow-brown on the shore, the Engine's red-brown inside. All four scans of the kit are listed in `layout.py` and `materials.gd` (b, c, d, e); one that is missed stays pink.
 - `crumbs.py`: carving leaves crumbs of rock that hang on nothing (646 here, most of them in a line over the sea beside the land). Run it after each `build.sh level l5_engine
   rock`, then build with `dress`.
 
