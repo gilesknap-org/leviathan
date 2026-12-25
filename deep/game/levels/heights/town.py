@@ -56,19 +56,19 @@ def shops(L, B):
     # The rock shop: sticks of rock, floor to ceiling
     front(B, -27, -20, "rose", [(0.6, 2.9, 0.9, 2.5), (3.4, 5.2, 0, 2.4), (5.6, 6.5, 0.9, 2.5)])
     wall(s, "white", (-27, -13.86), (-20, -13.86), 0, 3.1, 0.24); box(s, "tiles", (-26.7, 0.005, -13.7), (-20.3, 0.03, F - 0.1), 0.0)
-    awning(a, -27, -20, F + 0.16, 3.25, 1.6, a="pink"); sign(a, "rock_shop", (-23.5, T + 0.5, F + 0.22))
+    awning(a, -27, -20, F + 0.16, 3.25, 1.6, a="pink"); sign(a, "rock_shop", (-23.5, T + 0.5, F + 0.21), back="red")
     box(s, "pink", (-26.6, 0, -11.2), (-22.6, 0.95, -10.5)); box(s, "white", (-26.7, 0.95, -11.3), (-22.5, 1.0, -10.4))
     cols = ["pink", "red", "mint", "sky", "butter", "lilac"]
     for i in range(26):                                                         # giant rock along the back wall
-        x = -26.5 + i * 0.235; rod(a, cols[i % 6], (x, 0.4, -13.6), (x, 2.5 + 0.25 * math.sin(i * 0.9), -13.6), 0.07, 8); rod(a, "white", (x, 0.38, -13.6), (x, 0.42, -13.6), 0.075, 8)
+        x = -26.5 + i * 0.235; rod(a, cols[i % 6], (x, 0.03, -13.68), (x, 2.5 + 0.25 * math.sin(i * 0.9), -13.68), 0.07, 8); rod(a, "white", (x, 0.02, -13.68), (x, 0.06, -13.68), 0.075, 8)
     for k in range(3):
-        box(s, "white", (-20.75, 0.5 + k * 0.6, -13.4), (-20.3, 0.54 + k * 0.6, -8.4), 0.01)
+        box(s, "white", (-20.75, 0.5 + k * 0.6, -13.4), (-20.24, 0.54 + k * 0.6, -8.4), 0.01)
         for i in range(11):
             c = cols[(i + k) % 6]; a.lathe(M("white"), [(0, 0), (0.13, 0), (0.15, 0.3), (0.1, 0.36), (0, 0.36)], (-20.54, 0.54 + k * 0.6, -13.1 + i * 0.44), seg=10, wear=0); ball(a, c, 0.13, (-20.54, 0.72 + k * 0.6, -13.1 + i * 0.44), detail=1)
     for x, h in ((-19.9, 2.6), (-27.1, 2.6)):                                    # sticks of rock either side of the door
         drum(s, ["pink", "white"], 0.24, 0, h, (x, 0, F + 0.35), 12); ball(a, "red", 0.24, (x, h, F + 0.35), (1, 0.3, 1))
     # Photographs and postcards: only a front, with its window display
-    front(B, -20, -13, "sky", [], stripe="cream"); window(a, -17.9, 0.7, F + 0.17, 2.6, 1.9, bars=3); sign(a, "photo", (-16.5, T + 0.5, F + 0.22)); awning(a, -20, -13, F + 0.16, 3.25, 1.4, a="sky")
+    front(B, -20, -13, "sky", [], stripe="cream"); window(a, -17.9, 0.7, F + 0.17, 2.6, 1.9, bars=3); sign(a, "photo", (-16.5, T + 0.5, F + 0.21), back="navy"); awning(a, -20, -13, F + 0.16, 3.25, 1.4, a="sky")
     sign(a, "postcards", (-14.75, 1.65, F + 0.2), scale=0.95); wall(s, "navy", (-19.99, F + 0.0), (-19.5, F), 0, T, 0.36)
     # Passage up from the prom between photo shop and tea room is the cable station's stair
 
@@ -93,7 +93,7 @@ def tea(L, B):
     a = B("tea_air", solid=False); s = B("tea", "wood")
     front(B, -13, -2, "mint", [(0.8, 4.0, 0.8, 2.5), (4.7, 6.5, 0, 2.4), (7.2, 10.4, 0.8, 2.5)])
     wall(s, "cream", (-13, -13.86), (-2, -13.86), 0, 3.1, 0.24); box(s, "chequer", (-12.7, 0.005, -13.7), (-2.3, 0.03, F - 0.1), 0.0)
-    awning(a, -13, -2, F + 0.16, 3.25, 1.7, a="mint"); sign(a, "tea", (-7.5, T + 0.5, F + 0.22))
+    awning(a, -13, -2, F + 0.16, 3.25, 1.7, a="mint"); sign(a, "tea", (-7.5, T + 0.5, F + 0.21), back="jade")
     box(s, "coral", (-12.7, 0, -13.7), (-2.3, 0.95, -13.68), 0.0)
     box(s, "coral", (-12.2, 0, -12.2), (-6.6, 1.0, -11.6)); box(s, "white", (-12.3, 1.0, -12.3), (-6.5, 1.05, -11.5)); box(s, "sky", (-11.8, 1.05, -12.1), (-9.6, 1.5, -11.75), 0.03)
     a.lathe(M("brass"), [(0, 1.05), (0.24, 1.05), (0.27, 1.2), (0.25, 1.75), (0.12, 1.9), (0.05, 2.02), (0, 2.02)], (-7.5, 0, -11.9), seg=18, wear=0)        # the urn
@@ -102,9 +102,9 @@ def tea(L, B):
     for x, z, y in ((-11, -9.0, 20), (-4.2, -9.0, -15), (-3.8, -11.8, 40)):
         table(s, x, z); [chair(s, x + 0.78 * math.sin(math.radians(t)), z + 0.78 * math.cos(math.radians(t)), t) for t in (y, y + 180)]
         cup(a, x + 0.2, 0.77, z + 0.1); a.lathe(M("sky"), [(0, 0.77), (0.09, 0.77), (0.12, 0.86), (0.06, 0.94), (0, 0.96)], (x - 0.12, 0, z - 0.1), seg=12, wear=0); rod(a, "sky", (x - 0.02, 0.84, z - 0.1), (x + 0.07, 0.92, z - 0.1), 0.015, 6)
-    sign(a, "menu_tea", (-5.2, 1.75, -13.7), back="timber"); sign(a, "p_swan", (-12.72, 1.7, -9.4), yaw=-90); sign(a, "notice", (-2.28, 1.7, -8.6), yaw=90)
+    sign(a, "menu_tea", (-5.2, 1.75, -13.7), back="timber"); sign(a, "p_swan", (-12.71, 1.7, -9.4), yaw=-90, back="white"); sign(a, "notice", (-2.29, 1.7, -8.6), yaw=90, back="timber")
     for x in (-11, -7.5, -4):
-        rod(a, "white", (x, 3.1, -10), (x, 2.5, -10), 0.015, 6); a.lathe(M("butter"), [(0.05, 2.5), (0.3, 2.3), (0.28, 2.29), (0.04, 2.46)], (x, 0, -10), seg=16, wear=0); ball(a, "bulb", 0.09, (x, 2.33, -10), detail=1)
+        rod(a, "white", (x, 3.1, -10), (x, 2.38, -10), 0.015, 6); a.lathe(M("butter"), [(0, 2.505), (0.05, 2.5), (0.3, 2.3), (0.28, 2.29), (0.04, 2.46), (0, 2.465)], (x, 0, -10), seg=16, wear=0); ball(a, "bulb", 0.09, (x, 2.33, -10), detail=1)
 
 
 def shed(L, B):
@@ -114,7 +114,7 @@ def shed(L, B):
     box(s, "cream", (x0, LOW, z0), (x1, 0.01, F + 0.1)); 
     for k in range(3):                                                         # stepped gable
         box(s, ["butter", "coral", "butter"][k], (x0 + k * 1.2 - 0.2, h + k * 0.55, F - 0.4), (x1 - k * 1.2 + 0.2, h + 0.55 + k * 0.55, F + 0.25), 0.04)
-    box(s, "jade", (x0 - 0.1, h - 0.05, z0 - 0.1), (x1 + 0.1, h + 0.12, F + 0.1), 0.03); sign(a, "floats", (-31.5, 5.95, F + 0.25)); bulbs(a, [(x0 + 1.6, 0.2, F + 0.3), (x0 + 1.6, 5.55, F + 0.3), (x0 + 7.4, 5.55, F + 0.3), (x0 + 7.4, 0.2, F + 0.3)], 0.42)
+    box(s, "jade", (x0 - 0.1, h - 0.05, z0 - 0.1), (x1 + 0.1, h + 0.12, F + 0.1), 0.03); sign(a, "floats", (-31.5, 5.95, F + 0.25), back="red"); bulbs(a, [(x0 + 1.6, 0.2, F + 0.3), (x0 + 1.6, 5.55, F + 0.3), (x0 + 7.4, 5.55, F + 0.3), (x0 + 7.4, 0.2, F + 0.3)], 0.42)
 
 
 def station(L, B):
@@ -140,9 +140,11 @@ def station(L, B):
     rail(B("station_rails", "metal"), [(-0.8, T, -29), (3.6, T, -29)]); rail(B("station_rails", "metal"), [(8.4, T, -29), (12.8, T, -29)])
     box(s, "butter", (3.6, T, -29.2), (8.4, T + 0.012, -28.8), 0.0); sign(a, "tokens", (3.0, T + 1.75, -26.6), yaw=180, back="gold"); rod(a, "gold", (2.5, T, -26.68), (2.5, T + 1.3, -26.68), 0.04); rod(a, "gold", (3.5, T, -26.68), (3.5, T + 1.3, -26.68), 0.04)
     # Rope from the wheelhouse out through the sky
+    c = B("Cable", solid=False)
     for dx in (-0.12, 0.12):
-        a.tube(M("rubber"), [(6 + dx, 8.15, -15.5), (6 + dx, 8.0, -29), (6 + dx, 8.1, -44), (6 + dx, 10.5, -64)], 0.03, 6)
-    a.cyl(M("red"), 1.1, 0.16, (6, 7.75, -16.6), seg=28); a.cyl(M("brass"), 0.2, 0.7, (6, 7.6, -16.6), seg=12)
+        c.tube(M("rubber"), [(6 + dx, 8.11, -16.1), (6 + dx, 8.12, -15.4), (6 + dx, 8.0, -29), (6 + dx, 8.1, -44), (6 + dx, 8.31, -45.75)], 0.03, 6)
+    box(a, "steel", (5.55, 7.95, -46.3), (6.45, 9.9, -45.7), 0.02)          # the block in the roof of the tunnel that it runs to
+    a.cyl(M("red"), 1.1, 0.16, (6, 7.96, -16.6), seg=28); a.cyl(M("brass"), 0.2, 0.75, (6, 7.7, -16.6), seg=12)
 
 
 def house(B, x, colour, trim, door, inside=True, deep=7.0):
@@ -169,9 +171,9 @@ def house(B, x, colour, trim, door, inside=True, deep=7.0):
     for sgn in (-1, 1):
         box(B("terrace", "grass"), "grass", (x + (0.7 if sgn > 0 else -4.2), y, z0 + 0.1), (x + (4.2 if sgn > 0 else -0.7), y + 0.03, z0 + 3.9), 0.0)
         for i in range(14):
-            q = x + sgn * (0.95 + i * 0.25); s.box(M("white"), (0.11, 0.75, 0.03), (q, y + 0.4, z0 + 4)); s.prism(M("white"), [(-0.055, 0), (0.055, 0), (0, 0.09)], 0.03, (q, y + 0.775, z0 + 4))
+            q = x + sgn * (0.95 + i * 0.25); s.box(M("white"), (0.11, 0.79, 0.03), (q, y + 0.385, z0 + 4)); s.prism(M("white"), [(-0.055, 0), (0.055, 0), (0, 0.09)], 0.03, (q, y + 0.775, z0 + 4))
         for h in (0.25, 0.6):
-            box(s, "white", (x + (0.9 if sgn > 0 else -4.3), y + h, z0 + 3.94), (x + (4.3 if sgn > 0 else -0.9), y + h + 0.06, z0 + 3.98), 0.005)
+            box(s, "white", (x + (0.9 if sgn > 0 else -4.3), y + h, z0 + 3.95), (x + (4.3 if sgn > 0 else -0.9), y + h + 0.06, z0 + 3.997), 0.005)
         for i in range(4):
             flower(a, x + sgn * (1.4 + i * 0.75), y, z0 + 0.7, i + int(x))
 
@@ -204,7 +206,7 @@ def crescent(L, B):
     sign(a, "crescent", (-26, T + 2.7, -15.2)); [rod(a, "white", (x, T, -15.25), (x, T + 2.4, -15.25), 0.05) for x in (-28.1, -23.9)]
     # Number two: dinner is served
     m = B("dinner", solid=False); x, z, y = -20, -28.2, T
-    box(s, "timber", (x - 1.3, y + 0.7, z - 0.6), (x + 1.3, y + 0.76, z + 0.6)); [box(s, "timber", (x + i * 1.15 - 0.05, y, z + k * 0.45 - 0.05), (x + i * 1.15 + 0.05, y + 0.7, z + k * 0.45 + 0.05)) for i in (-1, 1) for k in (-1, 1)]
+    box(s, "timber", (x - 1.3, y + 0.7, z - 0.6), (x + 1.3, y + 0.76, z + 0.6)); [box(s, "timber", (x + i * 1.15 - 0.05, y, z + k * 0.45 - 0.05), (x + i * 1.15 + 0.05, y + 0.7, z + k * 0.45 + 0.05)) for i in (-1, 1) for k in (-1, 1)]; [box(s, "timber", (x - 1.22, y + 0.61, z + k * 0.45 - 0.015), (x + 1.22, y + 0.71, z + k * 0.45 + 0.015), 0.0) for k in (-1, 1)]
     box(m, "white", (x - 1.32, y + 0.76, z - 0.62), (x + 1.32, y + 0.768, z + 0.62), 0.0)
     m.lathe(M("hill"), [(0, 0), (0.24, 0.02), (0.26, 0.12), (0.12, 0.24), (0, 0.26)], (x, y + 0.79, z), seg=14, wear=0); m.lathe(M("white"), [(0, 0), (0.36, 0.01), (0.38, 0.03), (0, 0.03)], (x, y + 0.768, z), seg=18, wear=0)
     for i, (dx, dz, yaw, top, hair, smile) in enumerate(((-0.8, -0.95, 180, "coral", "ink", True), (0.8, -0.95, 180, "jade", "orange", True), (1.75, 0, 90, "lilac", "butter", True))):
@@ -212,23 +214,23 @@ def crescent(L, B):
     chair(s, x - 1.75, z, 90, y, "white")                                         # the fourth chair has somebody else in it
     for dx, dz in ((-0.8, -0.35), (0.8, -0.35), (0.95, 0.1), (-0.95, 0.05)):
         m.lathe(M("white"), [(0, 0), (0.14, 0.01), (0.15, 0.025), (0, 0.02)], (x + dx, y + 0.768, z + dz), seg=14, wear=0); ball(m, "green", 0.03, (x + dx, y + 0.8, z + dz), detail=1); ball(m, "orange", 0.03, (x + dx + 0.05, y + 0.8, z + dz + 0.02), detail=1)
-    box(s, "jade", (x + 2.4, y, -30.7), (x + 3.7, y + 0.9, -30.1)); box(m, "ink", (x + 2.6, y + 0.9, -30.6), (x + 3.5, y + 1.5, -30.2)); box(m, "screen_glow", (x + 2.68, y + 0.97, -30.2), (x + 3.3, y + 1.43, -30.18)); sign(m, "p_home", (x - 2.2, y + 1.55, -30.86)); window(m, x + 0.2, y + 1.0, -30.86, 1.6, 1.2, glow="screen_glow")
+    box(s, "jade", (x + 2.4, y, -30.7), (x + 3.7, y + 0.9, -30.1)); box(m, "ink", (x + 2.6, y + 0.9, -30.6), (x + 3.5, y + 1.5, -30.2)); box(m, "screen_glow", (x + 2.68, y + 0.97, -30.2), (x + 3.3, y + 1.43, -30.18)); sign(m, "p_home", (x - 2.2, y + 1.55, -30.84), back="white"); window(m, x + 0.2, y + 1.0, -30.86, 1.6, 1.2, glow="screen_glow")
     # Number three: the committee
     SEATS = (-3.0, -2.0, 1.1, 2.1, 3.1)                                   # an aisle from the door
-    x = -8.5; box(s, "timber", (x - 1.6, y, -29.0), (x + 1.2, y + 0.78, -28.2), 0.03); box(s, "red", (x - 1.65, y + 0.78, -29.05), (x + 1.25, y + 0.81, -28.15)); chair(s, x - 0.2, -29.6, 0, y, "red")
+    x = -8.5; box(s, "timber", (x - 1.6, y, -29.0), (x + 1.2, y + 0.78, -28.2), 0.03); box(s, "red", (x - 1.54, y + 0.77, -28.94), (x + 1.14, y + 0.81, -28.26), 0.01); chair(s, x - 0.2, -29.6, 0, y, "red")
     for k in range(5):
         chair(s, x + SEATS[k], -26.0, 180, y, "mint"); 
         if k != 2:
             person(m, x + SEATS[k], -26.0, 0, y, ["coral", "jade", "", "butter", "lilac"][k], hair=["ink", "orange", "", "timber", "grey"][k], smile=k != 3)
-    sign(m, "minutes", (x + 2.2, y + 1.6, -30.86)); sign(m, "committee", (x, y + 2.62, -23.8)); sign(m, "p_haldie", (x - 2.6, y + 1.6, -30.86)); sign(m, "map", (x + 3.76, y + 1.6, -27.5), yaw=90)
+    sign(m, "minutes", (x + 2.2, y + 1.6, -30.84), back="timber"); sign(m, "committee", (x, y + 2.62, -23.83), back="white"); sign(m, "p_haldie", (x - 2.6, y + 1.6, -30.84), back="white"); sign(m, "map", (x + 3.74, y + 1.6, -27.5), yaw=90, back="timber")
     for sx, sy, w, h in ((x - 3.55, 0, 0.6, 1.9), (x + 3.1, 0, 0.5, 1.2)):
         box(s, "steel", (sx - 0.3, y, -30.7), (sx + 0.3, y + h, -30.1), 0.02)
     # Washing between the houses, lamp posts, benches of the Crescent
-    string(a, (-27.4, T + 2.4, -26), (-24.1, T + 2.4, -27), 0.3, 0.45, ("white", "sky", "rose", "white", "butter"), size=0.5); string(a, (-16, T + 2.6, -24), (-12.6, T + 2.6, -24.4), 0.3, 0.45, ("rose", "white", "mint"), size=0.5)
+    string(a, (-27.6, T + 2.4, -24.2), (-24.1, T + 2.4, -27), 0.3, 0.45, ("white", "sky", "rose", "white", "butter"), size=0.5); string(a, (-16, T + 2.6, -24), (-12.6, T + 2.6, -24.4), 0.3, 0.45, ("rose", "white", "mint"), size=0.5)
     for x in (-37.5, -26, -14, -3):
         lamp_post(B("crescent_rails", "metal"), x, -18.5, T, 3.2, "coral")
     for (p, q) in (((-37.5, -18.5), (-26, -18.5)), ((-26, -18.5), (-14, -18.5)), ((-14, -18.5), (-3, -18.5))):
-        string(a, (p[0], T + 3.4, p[1]), (q[0], T + 3.4, q[1]), 0.7, 0.55)
+        string(a, (p[0] + 0.12, T + 3.4, p[1]), (q[0] - 0.12, T + 3.4, q[1]), 0.7, 0.55)
 
 
 def backstage(L, B):
@@ -237,11 +239,14 @@ def backstage(L, B):
     box(B("backstage_floor", "stone"), "back", (10, LOW, -43.5), (52, -0.02, -30), 0.0)
     # Ribs of the dome seen from behind
     for t in np.arange(math.radians(200), math.radians(342), math.radians(4.5)):
-        out = np.array([math.cos(t) * 0.35, 0, math.sin(t) * 0.35]); p = [dome(t, y) + out + (0, 0, 0) for y in np.linspace(0, 20, 12)]
+        out = np.array([math.cos(t) * 0.35, 0, math.sin(t) * 0.35]); p = [dome(t, y) + out for y in np.linspace(0, 20, 12)]
         if not (0.2 < p[2][0] < 12 or -26 < p[2][0] < -23 or 40.2 < p[2][0] < 43.8):
-            a.tube(M("back"), p, 0.09, 5)
-    for y in (3.0, 7.0, 11.5, 16):
-        a.tube(M("back"), [dome(t, y) + (math.cos(t) * 0.3, 0, math.sin(t) * 0.3) for t in np.linspace(math.radians(200), math.radians(342), 50) if not (0 < dome(t, y)[0] < 12.4 and y < 9.4) and not (-26 < dome(t, y)[0] < -23 and y < 6)], 0.07, 5) if y > 9.4 else None
+            a.tube(M("back"), p, 0.11, 5); [rod(a, "back", q + out * 0.5, q - out * 1.02, 0.04, 5) for q in p[1::2]]
+        else:
+            [rod(a, "back", dome(t, y) + out * 1.4, dome(t, y) - out * 0.02, 0.04, 5) for y in (11.5, 16) if y > 12 or not 0.2 < p[2][0] < 12]      # over the openings the rings are bolted to the sky
+    ends = [math.radians(a) for a in (200, 342)]; west, east = [f(t for t in np.arange(math.radians(200), math.radians(342), math.radians(4.5)) if test(dome(t, 3.6)[0])) for f, test in ((max, lambda q: q < 0.2), (min, lambda q: q > 12))]
+    for y, a0, a1 in ((11.5, ends[0], west + 0.004), (11.5, east - 0.004, ends[1]), (16, *ends)):      # the lower ring stops either side of the room that runs the weather
+        a.tube(M("back"), [dome(t, y) + (math.cos(t) * 0.3, 0, math.sin(t) * 0.3) for t in np.linspace(a0, a1, max(3, int((a1 - a0) / 0.05)))], 0.07, 5)
     # Scaffold stair from the golf end up to the gantry
     x0, x1 = 21.0, 35.0; n = 48
     for i in range(n):
@@ -253,7 +258,32 @@ def backstage(L, B):
         L.slope((x1, 1.1, z), (x0, G + 1.1, z), 0.06, 1.1)
         for i in range(8):
             x = x1 - 2 * i; rod(a, "steel", (x, -0.1, z), (x, G * (x1 - x) / (x1 - x0) + 1.4, z), 0.035, 6)
-    box(m, "timber", (-8, G - 0.12, -42.0), (x0 + 0.02, G, -39.2), 0.01); r = B("backstage_rails", "metal"); rail(r, [(x0, G, -39.25), (13.2, G, -39.25)], "steel", top="butter"); rail(r, [(12.8, G, -39.25), (9.2, G, -39.25)], "steel", top="butter"); rail(r, [(x0, G, -41.95), (9.2, G, -41.95)], "steel", top="butter")
+    box(m, "timber", (-8, G - 0.12, -42.0), (x0 + 0.02, G, -39.2), 0.01)
+    # What carries the stair, the gantry and the shed on it: stringers under the treads, legs either side of the way the cable goes
+    for z in (-41.42, -39.78):
+        a.beam(M("back"), (x1 + 0.1, -0.12, z), (x0, G - 0.05, z), (0.07, 0.22)); a.beam(M("back"), (-17.75, T - 0.02, z), (-7.9, G - 0.02, z), (0.07, 0.22))
+        for x in (-8.3, -11.2, -14.2, -17.1):
+            rod(a, "steel", (x, T - 0.1, z - 0.03 * (1 if z < -40 else -1)), (x, T + 1.1 + (G - T) * (x + 17.6) / 9.6, z - 0.03 * (1 if z < -40 else -1)), 0.035, 6)
+    legs = (-7.7, -4.5, -1.35, 12.3, 16.5, 20.7)
+    for x in legs:
+        foot = T if x < 0 else -0.1
+        lifts = np.linspace(foot - 0.05, G - 0.1, 3 if x < 0 else 4)     # trestles in lifts, a collar and a rail at every joint
+        for p, q in zip(lifts, lifts[1:]):
+            for z in (-41.88, -39.32):
+                a.beam(M("back"), (x, p + 0.03 * (p > foot), z), (x, q, z), (0.16, 0.16))
+                if q < lifts[-1]:
+                    box(a, "steel", (x - 0.11, q - 0.09, z - 0.11), (x + 0.11, q + 0.09, z + 0.11), 0.01)
+            if q < lifts[-1]:
+                a.beam(M("back"), (x, q, -41.88), (x, q, -39.32), (0.1, 0.12))
+            if p > foot:
+                rod(a, "steel", (x, p, -41.88), (x, q - 0.15, -39.32), 0.04, 6)
+        a.beam(M("back"), (x, G - 0.22, -42.0), (x, G - 0.22, -39.2), (0.12, 0.2))
+    for z in (-41.88, -39.32):
+        a.beam(M("back"), (-8, G - 0.2, z), (x0, G - 0.2, z), (0.14, 0.18))
+    # Arms for the caged lamps back here
+    a.beam(M("back"), (40, -0.1, -38.75), (40, 4.35, -38.75), (0.2, 0.2)); rod(a, "steel", (40, 4.22, -38.8), (40, 4.22, -38.55), 0.025, 6); rod(a, "steel", (27, 6.42, -41.4), (28, 6.42, -42.42), 0.03, 6)
+    a.beam(M("back"), (14, G - 0.05, -41.9), (14, 12.12, -41.9), (0.13, 0.13)); rod(a, "steel", (14, 12.02, -41.9), (14, 12.02, -40.58), 0.03, 6); a.beam(M("back"), (-12, T - 0.05, -41.6), (-12, 8.5, -41.6), (0.24, 0.24)); rod(a, "steel", (-12, 8.42, -41.6), (-12, 8.42, -42.02), 0.03, 6)
+    r = B("backstage_rails", "metal"); rail(r, [(x0, G, -39.25), (13.2, G, -39.25)], "steel", top="butter"); rail(r, [(12.8, G, -39.25), (9.2, G, -39.25)], "steel", top="butter"); rail(r, [(x0, G, -41.95), (9.2, G, -41.95)], "steel", top="butter")
     # Sky Control: a shed with a window on to the whole seaside, over the cable's hole
     x0, x1, z0, z1, h = -5.0, 9.0, -42.2, -38.4, 2.7
     wall(m, "back", (x0, z0), (x1, z0), G, G + h, 0.15); wall(m, "back", (x0, z1), (x1, z1), G, G + h, 0.15, [(8.0, 11.2, 0.9, 2.2)]); wall(m, "back", (x1, z0), (x1, z1), G, G + h, 0.15, [(1.0, 2.2, 0, 2.2)]); wall(m, "back", (x0, z0), (x0, z1), G, G + h, 0.15, [(1.0, 2.2, 0, 2.2)]); box(m, "back", (x0 - 0.2, G + h, z0 - 0.2), (x1 + 0.2, G + h + 0.12, z1 + 0.2))
@@ -261,7 +291,7 @@ def backstage(L, B):
     box(m, "jade", (2.8, G, -39.4), (6.4, G + 0.85, -38.6), 0.04); box(m, "cream", (2.7, G + 0.85, -39.5), (6.5, G + 0.92, -38.55), 0.02); box(m, "timber", (-3.6, G, -42.0), (-1.6, G + 0.75, -41.2), 0.02)
     for i in range(9):
         a.cyl(M(["red", "butter", "green"][i % 3]), 0.05, 0.04, (3.2 + i * 0.36, G + 0.92, -39.2), seg=10)
-    sign(a, "notice", (0.4, G + 1.5, z1 - 0.1), yaw=0); sign(a, "hours", (7.7, G + 1.55, z1 - 0.1), yaw=0)
+    sign(a, "notice", (0.4, G + 1.5, z1 - 0.13), yaw=0, back="timber"); sign(a, "hours", (7.7, G + 1.55, z1 - 0.13), yaw=0, back="timber")
     # Down to the Crescent's door
     n = 30; xa, xb = -5.4, -17.4
     box(m, "timber", (-8.02, G - 0.12, -42.0), (-5, G, -39.2), 0.01)
@@ -273,7 +303,7 @@ def backstage(L, B):
     box(B("terrace", "stone"), "back", (-36, LOW, -43.5), (-1, T, -40.4), 0.0)
     # Paint, brushes and a spare cloud
     for i, (x, z) in enumerate(((39, -36), (39.5, -35.6), (38.6, -35.4), (44.2, -35), (44.6, -35.5), (17, -40.2), (17.4, -40.6), (-21, -39.6), (-21.4, -39.2), (-27, -39))):
-        y = G if 13 < x < 20 else (T if x < 0 else 0); m.lathe(M("steel"), [(0, 0), (0.15, 0), (0.15, 0.3), (0.13, 0.3), (0.13, 0.26), (0, 0.26)], (x, y, z), seg=12, wear=0); a.cyl(M(["sky", "white", "coral", "butter"][i % 4]), 0.13, 0.02, (x, y + 0.25, z), seg=12)
+        y = G if 13 < x < 20 else (T if x < 0 else -0.02); m.lathe(M("steel"), [(0, 0), (0.15, 0), (0.15, 0.3), (0.13, 0.3), (0.13, 0.26), (0, 0.26)], (x, y, z), seg=12, wear=0); a.cyl(M(["sky", "white", "coral", "butter"][i % 4]), 0.13, 0.02, (x, y + 0.25, z), seg=12)
     for x, y, z in ((30.5, 0, -36.2), (47, 0, -34)):
         for k, (dx, dy, r) in enumerate(((0, 0.7, 0.7), (0.8, 0.6, 0.55), (-0.8, 0.55, 0.5), (0.3, 1.1, 0.5))):
             a.lathe(M("white"), [(0, 0), (r, 0), (r, 0.05), (0, 0.05)], (x + dx, y + dy, z), rot=euler(x=90), seg=18, wear=0)
