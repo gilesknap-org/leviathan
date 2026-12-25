@@ -83,3 +83,14 @@ Whether it is fun, no test can say: two people play each step before the next le
 
 **New, for Astra:** Tully hands over the Line (3 lines) and reads the manual for solo room 2 (about 12), both recorded; Vance's note on the two forks; an objective for each room; prompts for lead, hopper and control box.
 **Kept:** the control hints, at first use; five posters. **Thrown away:** the loudspeaker lines (two or three may go to the mine's tannoy), the certificate, "The Induction" in menu and lobby.
+
+## 8. Station Nine at the hold (25 December 2026)
+
+Work on it is stopped until its direction is settled. **Unfinished:**
+- `art/modern` `feccf20f` (the station's new look) is not merged in; the built files here are the old look with the rooms for two.
+- No whole walk by two since staging `ac7983b9`, nor any by one player. The last whole one by two was on `1199a5cc`, with the two in swapped roles; the same walk unswapped was not repeated after its test was mended.
+- Never run on this state: `tools/needs.sh l1_station`, `build.sh check`, the floating scan; loading a save, dying, or the partner leaving inside each room.
+- Of the twelve quiet puzzles, two were solved by a real pair: `boiler` and `post_1`.
+- **One player does not have the old map untouched:** the service tunnel's three bulkhead frames, with the concrete round them, stand there for one player as well (`pair.py`, no layer).
+- The new lines (`docs/copy/station_coop_draft.json`) are a draft, unread by Astra and unrecorded.
+- A rare crash in the engine's own sound thread is not mended; it needs a repaired engine.
