@@ -1,4 +1,4 @@
-"""The yard's floor, broken up: ballast along the rails, what came off the pillars, ruts, a puddle under a drip.
+"""The yard's floor, broken up: ballast along the rails, what came off the pillars, a puddle under a drip.
 In patches with bare ground between them, and nothing on it to walk round but one heap at each pillar."""
 import math
 
@@ -14,11 +14,6 @@ INCLINE = [(6, 0, 27.5), (13, 0, 31), (16, 0, 38), (17, -1.2, 45), (18.8, -5, 54
 def lay(L, name, x, z, yaw, scale, collide=False):
     if settle.ground(L, x, 0, z, 1.0) is not None:
         L.piece(name, x, 0, z, yaw, scale, collide=collide); L.pieces[-1]["drop"] = True
-
-
-def mark(L, kind, x, z, size, roll, **k):
-    """A picture on the ground, at the height the ground has there."""
-    y = settle.ground(L, x, 0, z, 1.0); L.decal(kind, x, y or 0, z, size, roll=roll, **k)
 
 
 def ballast(L, pts, rng, skip=0):
@@ -41,17 +36,10 @@ def spill(L, x, z, r, towards, rng):
             lay(L, name, x + q * math.sin(b), z + q * math.cos(b), rng.uniform(0, 360), rng.uniform(*scale))
 
 
-def ruts(L, a, b):
-    """Two wheels wide, from a to b (x, z)."""
-    a, b = np.array(a, float), np.array(b, float); d = b - a; n = np.linalg.norm(d); d /= n; roll = math.degrees(math.atan2(d[0], d[1]))
-    for s in (-0.42, 0.42):
-        x, z = (a + b) / 2 + np.array((-d[1], d[0])) * s; mark(L, "worn", x, z, (0.62, n), roll, modulate="4a3226")
-
-
 def build(L):
     rng = np.random.default_rng(29)
     ballast(L, YARD, rng); ballast(L, INCLINE[:3], rng, 3)
     spill(L, -14.5, 31, 1.5, 150, rng); spill(L, 15.5, 29.5, 1.7, -140, rng)
-    for a, b in (((-1.0, 22.6), (-3.4, 25.6)), ((8.6, 29.6), (4.0, 28.4)), ((-6.2, 31.0), (-4.4, 28.0)), ((20.6, 27.4), (17.6, 24.6))):
-        ruts(L, a, b)
-    mark(L, "puddle", -3.4, 24.4, (3.0, 2.0), 80); L.effect("drip", -3.4, 7.4, 24.4, size=(0.6, 1, 0.6))
+    # Water in the one real dip there, between the track and the crates: the ground gives it its edge
+    L.water(-3.5, 27.1, 1.9, 33.2, -0.27, depth=0.1, wade=False, shallow="4a3426", deep="0a0605", clarity=26.0, ripple=0.2, refraction=0.012, foam=0.0, caustic_energy=0.0)
+    L.effect("drip", -1.6, 7.4, 30.0, size=(0.6, 1, 0.6))
