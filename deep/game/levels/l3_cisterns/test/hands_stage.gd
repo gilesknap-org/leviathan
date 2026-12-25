@@ -127,6 +127,8 @@ func _touching() -> Array:
 
 ## at=x,y,z to=x,y,z: put down at a spot where a walk stuck, hold forward (and jump now and then) in twelve directions, and say how far each gets.
 func _replay(at: Vector3, to: Vector3) -> void:
+	for zone: EncounterZone in _level.find_children("*", "EncounterZone", true, false):
+		zone.load_state(true)
 	_hands(false)
 	for d in 13:
 		for jump: bool in [false, true]:
@@ -164,6 +166,10 @@ func _walk(goal: Vector3, title: String, within := REACH) -> void:
 		if Story.in_cutscene:
 			continue
 		_bot.goal = goal
+		# Nobody has died and nothing has been gained: it walks away from this fight
+		if _idle > 25.0 and _swimmer.leaving < -10.0:
+			_say("   leaves the fight at %s" % _here())
+			_swimmer.leaving = 20.0
 		seconds += 1.0 / 60.0
 		empty = empty + 1.0 / 60.0 if _dry() and Game.in_combat() else 0.0
 		if empty > 10.0:
@@ -183,7 +189,7 @@ func _walk(goal: Vector3, title: String, within := REACH) -> void:
 			still = 0.0
 			seconds = 0.0
 			continue
-		if _in_lock() and not _busy():
+		if _in_lock() and (not _busy() or alone > 3.0):
 			await _out_of_lock(goal)
 			_hands(true)
 			best = INF
@@ -207,6 +213,9 @@ func _walk(goal: Vector3, title: String, within := REACH) -> void:
 		if left < best - 0.3:
 			best = left
 			still = 0.0
+		# Held up at a step, one hops
+		if still > 2.0 and fmod(still, 1.5) < 1.0 / 60.0:
+			_bot.tap("jump", 0.25)
 		if still < 12.0 and seconds < 300.0:
 			continue
 		sticks += 1
@@ -454,7 +463,8 @@ func _clear(post: Vector3, zone: EncounterZone, title: String) -> void:
 		await _tick()
 		time += 1.0 / 60.0
 		empty = empty + 1.0 / 60.0 if _dry() and zone.running else 0.0
-		if empty > 8.0:
+		# Shells do not reach across the pool: then too one goes up to it
+		if empty > 8.0 or _idle > 20.0 and zone.running:
 			await _charge()
 			empty = 4.0
 		elif _fallen_from(post) and not is_instance_valid(_bot._target):
@@ -490,7 +500,7 @@ func _charge() -> void:
 			foe = e
 	if not foe:
 		return
-	_say("   nothing to fire: at the %s with the spanner, %.0f m off" % [foe.id, foe.global_position.distance_to(_player.global_position)])
+	_say("   nothing to fire, or nothing that reaches: at the %s with the spanner, %.0f m off" % [foe.id, foe.global_position.distance_to(_player.global_position)])
 	_hands(false)
 	var time := 0.0
 	while time < 15.0 and not dead and is_instance_valid(foe) and foe.alive:
@@ -571,10 +581,14 @@ func _stair(upto := STAIR.size(), from := 0) -> void:
 			continue
 		await _settle()
 		# A fight may have carried one on into the second lock, or back into the first
+		if _player.global_position.x < -53.0:
+			await _off_the_shelf()
+			i = 6
+			continue
 		if _in_lock() == 2 and i < 6:
 			i = 6
 			continue
-		if _in_lock() == 1 and i > 4:
+		if _in_lock() == 1 and i > 3:
 			i = 2
 			continue
 		# Ride the raft up, and leave it, or the ledge of the second lock, near the top of the tide
@@ -610,6 +624,9 @@ func _out_of_lock(goal: Vector3) -> void:
 	for k in 6:
 		_idle = 0.0
 		if _in_lock() == 2:
+			# From under the rim, by the open middle
+			if _player.global_position.x < -49.0 or k > 0:
+				await _steer(Vector3(-47, _player.global_position.y, -13), 0.8, 6.0)
 			await _steer(Vector3(-46, 9.8, -6.0) if goal.z > -10.0 else Vector3(-46.3, 10.8, -21.5), 0.8, 45.0)
 		elif goal.x > -34.0:
 			await _steer(Vector3(-28.8, 3.65, 5.4), 0.6, 15.0)
@@ -620,6 +637,20 @@ func _out_of_lock(goal: Vector3) -> void:
 			return
 	_block("out of lock %d" % _in_lock())
 
+const SHELF_OUT := [Vector3(-62, 9.9, -8), Vector3(-58.5, 7.4, -9.5), Vector3(-54.5, 5.8, -11.5), Vector3(-48.5, 6.4, -12.5)]
+
+## A fight may carry one through the crawl to where the lance lies: back the same way.
+func _off_the_shelf() -> void:
+	for k in 5:
+		_say("   on the lance's side of the crawl at %s" % _here())
+		_idle = 0.0
+		for p: Vector3 in SHELF_OUT:
+			if p.x > _player.global_position.x or p == SHELF_OUT[0]:
+				await _steer(p, 0.8, 8.0)
+		if _player.global_position.x > -53.0 or dead:
+			return
+	_block("back out of the lance's crawl")
+
 func _sides() -> void:
 	await _walk(Vector3(21, 2.5, 37), "behind the low door")
 	_say("   behind the low door, %s" % _here())
@@ -627,7 +658,7 @@ func _sides() -> void:
 	_say("   out again, %s" % _here())
 	await _stair(6)
 	for leg: Array in [["in", [Vector3(-48.5, 6.4, -12.5), Vector3(-54.5, 5.8, -11.5), Vector3(-58.5, 7.4, -9.5), Vector3(-63, 9.9, -8), Vector3(-68, 9.9, -6.8)]],
-			["out", [Vector3(-62, 9.9, -8), Vector3(-58.5, 7.4, -9.5), Vector3(-54.5, 5.8, -11.5), Vector3(-48.5, 6.4, -12.5)]]]:
+			["out", SHELF_OUT]]:
 		for k in 5:
 			await _settle()
 			await _wait_tide(false)
