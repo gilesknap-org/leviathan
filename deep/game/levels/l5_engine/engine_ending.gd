@@ -20,11 +20,8 @@ var _head: Node3D
 var _creature: Node3D
 var _eye: OmniLight3D
 var _boat_home := Transform3D.IDENTITY
-var _thanked := false
-var _sung := false
 
 func _ready() -> void:
-	Story.line_started.connect(_on_line)
 	for id: String in PEOPLE:
 		_seat(id)
 	if ResourceLoader.exists("res://models/setpieces/creature.glb"):
@@ -119,18 +116,6 @@ func rumble_up() -> void:
 	EngineSound.play("rise", self, null, 0.0)
 	Fx.shake(0.25)
 	Settings.rumble(0.4, 0.3, 2.0)
-
-## Her last phrase, once, and never before the line that says what it means.
-func song() -> void:
-	if not _thanked or _sung:
-		return
-	_sung = true
-	EngineSound.play("goodbye", self, null, -2.0)
-
-func _on_line(id: StringName) -> void:
-	if id == &"end_07":
-		_thanked = true
-		song()
 
 func close_down() -> void:
 	_clock = -1.0

@@ -25,7 +25,7 @@ def kneel(body, Q, w=1.0, side='r', fwd=.06, low=0.0):
     o = 'l' if side == 'r' else 'r'
     hip = body.rig.head[body.rig.ix['hips']][2]
     Q['pel'] += (G(-.01 * k * h, fwd * h, .520 * h - hip - low * h) - Q['pel'] * 0) * w
-    Q['f' + side] += (G(.125 * k * h, -.330 * h, .0) - Q['f' + side]) * w
+    Q['f' + side] += (G(.125 * k * h, -.330 * h, .040 * h) - Q['f' + side]) * w
     Q['f' + side + 'r'] += G(-62, 0, 0) * w
     Q['f' + o] += (G(-.135 * k * h, .345 * h, 0) - Q['f' + o]) * w
 
@@ -93,8 +93,8 @@ def diver(M, only=None, light=False):
             Q['h' + s + 'p'] += G(.25, -.2, .1)
             Q['g' + s][:] = G(58, 66, 34, 0)
         Q['pel'] += st(-.010 * S(ph + .02) * h * -1, 0, (-.045 + .030 * C(2 * ph - .62)) * h)
-        Q['pr'] += st(-7, 9 * C(ph), 3 * S(ph + .02))
-        Q['sp'] += st(-9 + 1.5 * C(2 * ph), -16 * C(ph - .02), -3 * S(ph))
+        Q['pr'] += st(-7, 7.5 * C(ph), 3 * S(ph + .02))
+        Q['sp'] += st(-9 + 1.5 * C(2 * ph), -13 * C(ph - .02), -3 * S(ph))
         Q['nk'] += st(9, 4 * C(ph - .03), 0)
         Q['hd'] += st(9 - 1.5 * C(2 * ph - .1), 4 * C(ph - .06), 0)
         Q['br'][:, 0] += -C(ph)
@@ -243,23 +243,23 @@ def diver(M, only=None, light=False):
         aim(Q, 'l', 1, P(-.095, .480, .420) + st(0, 0, -.010 * push) * h, G(.45, .60, -.66), G(.55, -.10, .80), (.45, 0, 0), G(22, 26, 8, 0))
     clip('revive', L9, True, fn=f, floor=False, info=dict(over=[0.0, round(.36 * h, 2), round(-.56 * h, 2)]))
 
-    # --- downed: on the knees, sunk back on the heels, one hand on the floor, one pressed to the ribs; not much air
+    # --- downed: on the knees, sunk back on the heels, one hand on a knee, one pressed to the ribs; not much air
     L10 = 4.0
     hip = body.rig.head[body.rig.ix['hips']][2]
 
     def f(t, Q):
         gasp = -C(2 * t / L10)
         Q['br'][:, 0] += 2.4 * gasp
-        Q['pel'] += st(.02 + .004 * S(t / L10), -.030, .275 - hip / h + .004 * gasp) * h
-        Q['pr'] += st(-20, 0, -4)
+        Q['pel'] += st(.02 + .004 * S(t / L10), -.030, .372 - hip / h + .004 * gasp) * h
+        Q['pr'] += st(-4, 0, -4)
         for s, x in BOTH:
-            Q['f' + s][:] = P(.115 * x, -.215 - .03 * x, .0)
+            Q['f' + s][:] = P(.115 * x, -.185 - .02 * x, .045)
             Q['f' + s + 'r'][:] = G(-74, -6 * x, 0)
-        Q['sp'] += st(-24 + 2.5 * gasp, 4, -6)
+        Q['sp'] += st(-44 + 2.5 * gasp, 4, -6)
         Q['nk'] += st(-9 + 1.5 * gasp, 0, -3)
         Q['hd'] += st(-17 + 3 * gasp, 3 * S(t / L10), -5)
-        aim(Q, 'l', 1, P(-.215, .400, .085), G(-.15, .95, -.15), G(.95, .15, .1), (.5, 0, 0), G(4, 6, 0, 0))
-        aim(Q, 'r', 1, P(.075, .290, .560) + st(0, .004 * gasp, .004 * gasp) * h, G(-.90, .20, -.10), G(.05, .35, .9), (.5, .1, 0), G(30, 36, 14, 0))
+        aim(Q, 'l', 1, P(-.185, .365, .245), G(-.05, .78, -.62), G(.95, .10, .1), (.5, 0, 0), G(4, 6, 0, 0))
+        aim(Q, 'r', 1, P(.120, .400, .470) + st(0, .004 * gasp, .004 * gasp) * h, G(-.90, .20, -.10), G(.05, .35, .9), (.5, .1, 0), G(30, 36, 14, 0))
         Q['sh'] += st(5 + 3 * gasp, 8 + 3 * gasp)
     clip('downed', L10, True, fn=f, floor=False)
     body.finish()

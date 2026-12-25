@@ -232,6 +232,8 @@ func end(camera: Camera3D) -> void:
 		if not a.done and a.always:
 			a.done = true
 			(a.what as Callable).call()
+	# Its own tweens would run once more before it is gone, and move what has just been put back.
+	process_mode = Node.PROCESS_MODE_DISABLED
 	_settle()
 	camera.attributes = _was
 	for node in _loops:

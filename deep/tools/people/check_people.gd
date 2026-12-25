@@ -76,13 +76,18 @@ func check(path: String) -> void:
 				if not x.is_finite():
 					bad("%s: bone %s is not finite" % [a, sk.get_bone_name(b)])
 		var gap := 0.0
+		var where := ""
 		for b in sk.get_bone_count():
-			gap = maxf(gap, sk.get_bone_global_pose(b).origin.distance_to(first[b].origin))
+			var d := sk.get_bone_global_pose(b).origin.distance_to(first[b].origin)
+			if d > gap:
+				gap = d
+				where = sk.get_bone_name(b)
 		if moved < 0.001:
 			bad(a + " does not move")
 		# Godot's import may drop keys within 0.01 radians, which adds up along a tail; the file itself is held to 2 mm below.
-		if info[a].get("loop", false) and gap > 0.03:
-			bad("%s loop does not close after import: %.3f m" % [a, gap])
+		# A running foot swings at many metres a second, so the same reduction shows more there.
+		if info[a].get("loop", false) and gap > 0.03 + 0.002 * float(info[a].get("speed", 0)):
+			bad("%s loop does not close after import: %.3f m at %s, length %.4f" % [a, gap, where, clip.length])
 	if info.has("jaw_shape"):
 		await jaw(node, ap, info["jaw_shape"])
 	raw_loops(path, info)

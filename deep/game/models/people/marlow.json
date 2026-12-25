@@ -1,0 +1,91 @@
+{
+	"height": 1.98,
+	"height_helmet": 2.03,
+	"radius": 0.32,
+	"head_bone": "head",
+	"eye_height": 1.866,
+	"hand_bones": [
+		"prop_r",
+		"prop_l"
+	],
+	"lamp_bone": "lamp",
+	"visor_object": "marlow_visor",
+	"lens_object": "marlow_lens",
+	"notes": "No face and no blend shapes. The bone lamp lies in the lens of the helmet lamp, its y axis along the beam: hang the SpotLight3D there, and make the material of the object <id>_lens glow while it is lit. prop_r and prop_l lie in the grip, x from palm to back, y toward the thumb.",
+	"idle": {
+		"length": 8.0,
+		"loop": true
+	},
+	"walk": {
+		"speed": 1.56,
+		"length": 1.0,
+		"loop": true
+	},
+	"run": {
+		"speed": 4.6,
+		"length": 0.667,
+		"loop": true
+	},
+	"crouch": {
+		"length": 6.0,
+		"loop": true
+	},
+	"sit": {
+		"seat_height": 0.46,
+		"seated": true,
+		"length": 8.0,
+		"loop": true
+	},
+	"lookout": {
+		"rail_height": 1.02,
+		"rail_forward": 0.49,
+		"length": 10.0,
+		"loop": true
+	},
+	"wave": {
+		"length": 3.0,
+		"loop": false
+	},
+	"point": {
+		"length": 2.6,
+		"loop": false
+	},
+	"use": {
+		"reach": [
+			0.14,
+			1.36,
+			-0.55
+		],
+		"touch": 0.5,
+		"length": 1.6,
+		"loop": false
+	},
+	"aim": {
+		"pitch": 0.0,
+		"length": 4.0,
+		"loop": true
+	},
+	"aim_up": {
+		"pitch": 45.0,
+		"length": 4.0,
+		"loop": true
+	},
+	"aim_down": {
+		"pitch": -45.0,
+		"length": 4.0,
+		"loop": true
+	},
+	"revive": {
+		"over": [
+			0.0,
+			0.44,
+			-0.68
+		],
+		"length": 3.2,
+		"loop": true
+	},
+	"downed": {
+		"length": 4.0,
+		"loop": true
+	}
+}

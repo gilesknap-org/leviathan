@@ -15,6 +15,7 @@ uniform float light = 1.0;		// how much shows through
 uniform float gone = 0.0;		// 0 there, 1 withered away
 uniform float bare = 0.0;		// metres round bare_at from which it has let go
 uniform vec3 bare_at = vec3(0.0);
+uniform float top = 999.0;		// nothing above this height
 uniform float squeeze = 0.42;	// metres the walls draw in on a beat
 uniform float hand = 0.0;		// warmth under a touch
 uniform vec3 hand_at = vec3(0.0);
@@ -39,6 +40,7 @@ void fragment() {
 	Planes pl = planes(wpos, n, dFdx(wpos), dFdy(wpos));
 	vec4 far = sample_noise(noise, pl, 0.031), mid = sample_noise(noise, pl, 0.13);
 	if (gone > 0.0 && mid.x * 0.6 + far.y * 0.5 < gone * 1.25 - 0.1) { discard; }
+	if (wpos.y + (mid.x - 0.5) * 3.0 + (far.y - 0.5) * 3.0 > top) { discard; }
 	float rim = distance(wpos, bare_at) + (mid.x - 0.5) * 1.6 - bare;
 	if (bare > 0.0 && rim < 0.0) { discard; }
 	vec2 rh, bh;

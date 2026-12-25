@@ -40,7 +40,8 @@ class Climber extends Walker:
 			_path.remove_at(0)
 		# Puzzle rooms have no paths in them, so that no enemy walks in: the last few steps are straight
 		var left := goal - player.global_position
-		if _path.size() <= 1 and absf(left.y) < 1.0 and left.length() < 4.0:
+		var ends_short := _path.is_empty() or _path[-1].distance_to(goal) > 0.6
+		if (_path.size() <= 1 or ends_short) and absf(left.y) < 1.0 and left.length() < 4.0:
 			return left * Vector3(1, 0, 1)
 		return (_path[0] - player.global_position) * Vector3(1, 0, 1) if _path else Vector3.ZERO
 
@@ -92,6 +93,8 @@ func play(args: PackedStringArray) -> void:
 	_level = Game.level
 	_player = _level.player
 	_player.invulnerable = opt.has("calm")
+	_player.health = float(opt.get("hp", "100"))
+	Game.loadout.injectors = int(opt.get("injectors", str(Game.loadout.injectors)))
 	_player.health_changed.connect(_note_health)
 	_player.died.connect(func(hit: Hit) -> void:
 		dead = true
@@ -139,8 +142,14 @@ func _grant(s: Array, last: bool) -> void:
 	var flags := {"Rope": "topside_rope", "Crank": "puzzle_lens", "RigFight": "topside_rig", "DrillStop": "topside_drill", "BiscuitFight": "topside_saddle"}
 	if flags.has(s[3]):
 		Game.set_flag(StringName(flags[s[3]]))
+	if str(s[3]).ends_with("Fight"):
+		_level.find_child(s[3]).free()
 	if last and s[2] != Vector3.INF:
 		_player.global_position = s[2] + Vector3.UP * 0.3
+		_level.find_child("YardFight").queue_free()
+		if s[3] == "DrillStop":
+			Story.stop()
+			_player.global_position = Vector3(-42, _level._floor(-42, 32) + 0.1, 32)
 
 func _lamp(s: Array) -> void:
 	var room := _level.find_child("Puzzle_lens")

@@ -43,7 +43,7 @@ func _trace(eye: Vector3, dir: Vector3, data: WeaponData, muzzle: Vector3, index
 	var done := 0.0
 	var end := eye + dir * data.reach
 	var struck: Array[Node] = []
-	for hop in 6:
+	for hop in 10:
 		var ray := PhysicsRayQueryParameters3D.create(eye, eye + dir * data.reach, Layers.SHOOTABLE, skip)
 		ray.collide_with_areas = true
 		var found := space.intersect_ray(ray)
@@ -60,8 +60,8 @@ func _trace(eye: Vector3, dir: Vector3, data: WeaponData, muzzle: Vector3, index
 			thing = hurt
 		if hurt:
 			var owner_: Node = (thing as Hitbox).owner_body if thing is Hitbox else thing
-			if owner_ in struck:
-				continue
+			if owner_ in struck or (owner_ is Enemy and not owner_.hostile_to_player()):
+				continue  # a friend in the way does not shield what is behind
 			struck.append(owner_)
 			var damage := data.damage_at(eye.distance_to(end)) * Tuning.value(&"player_damage")
 			var hit := Hit.make(damage, data.hit_kind, arsenal.player, end, dir, data.force)
