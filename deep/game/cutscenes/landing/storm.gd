@@ -53,6 +53,8 @@ var _island := LandingSea.ISLAND
 var _approach := 49.5
 ## Whether the scene begins with the long take, which looks at the island from high up before anybody in the cabin can see it.
 var _take := false
+## When the lightning opens the island at the top of the long take, on the parts' clock before the first picture in the wheelhouse.
+const OPENS := -9.8
 var _eye := Vector3.INF
 var _flown := Vector3(0, 0, -4)
 
@@ -72,6 +74,7 @@ func build(scene: Node3D, boat: Node3D, beats: Dictionary) -> void:
 	_seas = [[-4.3, 0.95, 0.0], [FIRST_SEA, 1.0, 0.7], [1.15, 0.9, -0.3], [13.6, 0.55, 0.5], [24.1, 0.9, 0.4], [26.3, 0.5, 0.2], [31.0, 0.5, 0.4], [cable + 1.3, 0.8, 0.7]]
 	if _take:
 		_seas.append_array([[-21.6, 0.95, 0.3], [-14.5, 0.7, -0.2]])
+		_strokes.append([OPENS, 0.8, 11.0, 0.13, 0.9, 2.0, -4.0])
 	_make_air()
 	_make_sky()
 	_make_rain()
@@ -333,6 +336,7 @@ func _make_lamps() -> void:
 	_search.light_color = Color("fff2d8")
 	_search.light_energy = 10.0
 	_search.spot_range = 90.0
+	_search.light_specular = 0.02      # the first picture looks straight up it: its glint on the water was a white block
 	_search.spot_angle = 8.0
 	_search.spot_attenuation = 0.8
 	_search.light_volumetric_fog_energy = 0.0
@@ -369,8 +373,17 @@ func indoors(on: bool) -> void:
 	if not on:
 		_moon_back()
 
-## The light that goes across the island's face with the stroke that shows it, and a breath longer than the cloud is alight.
+## The sheet of lightning at the top of the long take: it stands long enough to read cliffs, station and jetty by, and lets go before the lighthouse comes round.
+static func _opening(age: float) -> float:
+	if age < 0.0 or age > 2.4:
+		return 0.0
+	var falter := 1.0 - 0.45 * exp(-pow((age - 0.24) / 0.07, 2.0)) - 0.18 * exp(-pow((age - 0.66) / 0.09, 2.0))
+	return minf(age / 0.05, 1.0) * falter * (1.0 if age < 1.05 else exp(-(age - 1.05) / 0.22))
+
+## The light that goes across the island's face with the strokes that show it, and a breath longer than the cloud is alight.
 func rake(t: float) -> float:
+	if _take and t - _late < 0.0:
+		return 0.85 * _opening(t - _late - OPENS)
 	var age := t - _late - _island
 	if age < 0.0:
 		return 0.0
@@ -395,7 +408,7 @@ func _flash(t: float) -> float:
 	return minf(sum, 1.0)
 
 func _bright(s: Array, t: float) -> float:
-	return _great(t - _island) if s[0] == _island else _stroke(s, t)
+	return _great(t - _island) if s[0] == _island else s[1] * _opening(t - OPENS) if s[0] == OPENS else _stroke(s, t)
 
 static func _stroke(s: Array, t: float) -> float:
 	var age := t - float(s[0])
@@ -415,6 +428,11 @@ func at(on_the_clock: float, boat: Transform3D) -> void:
 	var t := on_the_clock - _late
 	var step := t - _time
 	_frames += 1
+	if step < -1.0:
+		# The clock was put back: what was thrown has not been thrown yet
+		for n in _throws.size():
+			_throws[n] = Vector4(-99, 0, 0, n)
+		_slop = 0.0
 	# The level may still be fading in its own light
 	for light in _moons:
 		light.visible = false
@@ -439,7 +457,7 @@ func at(on_the_clock: float, boat: Transform3D) -> void:
 	StormAir.tell(&"flash_dir", from)
 	StormAir.tell(&"rake", rake(on_the_clock))
 	# The rain draws aside for the island and shuts again
-	StormAir.tell(&"rain_far", lerpf(0.0044, 0.0019, sight(t)) if _take and t < 0.0 else lerpf(0.0044, 0.0010, smoothstep(_island - 0.8, _island, t) * (1.0 - smoothstep(_island + 4.6, _island + 7.0, t)) + 0.35 * smoothstep(_island + 7.0, _island + 11.0, t)))
+	StormAir.tell(&"rain_far", lerpf(0.0044, lerpf(0.0019, 0.0011, smoothstep(OPENS - 0.7, OPENS, t) * (1.0 - smoothstep(OPENS + 1.2, OPENS + 2.6, t))), sight(t)) if _take and t < 0.0 else lerpf(0.0044, 0.0010, smoothstep(_island - 0.8, _island, t) * (1.0 - smoothstep(_island + 4.6, _island + 7.0, t)) + 0.35 * smoothstep(_island + 7.0, _island + 11.0, t)))
 	_bolt.visible = bright > 0.004 or _frames < 4
 	_bolt.light_energy = maxf(bright, 0.0001) * 1.5
 	_bolt.global_basis = Basis.looking_at(-(from + Vector3(0, 0.35, 0)).normalized())

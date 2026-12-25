@@ -20,6 +20,9 @@ const ASHORE_AFTER := 3.26
 ## How far the player may look round from the seat, in radians, and how soon the view comes back.
 const LOOK := Vector2(0.35, 0.2)
 const RETURN := 1.1
+## Moments (board seconds) that are drawn once in the black before the first picture: what comes into view there for the first time
+## would hold the picture up. A frame each.
+const WARM: Array[float] = [8.0, 11.0, 13.8, 15.1, 19.0, 21.3, 22.7, 23.4, 37.0, 46.6, 60.5]
 
 var _beats := {}
 var _helm := LandingHelm.new()
@@ -41,6 +44,9 @@ var _mouse := Vector2.ZERO
 var _far := 600.0
 var _near := 0.05
 var _landed := false
+var _warm := 0
+var _warming := false
+var _lit_from := 0.1
 
 func _direct() -> void:
 	bars = 0.0
@@ -103,6 +109,9 @@ func marlow() -> Player:
 	return (Game.level as Level).player
 
 func _noises() -> void:
+	# Read now, not when they are first heard
+	for name_: StringName in [&"thunder", &"door_close", &"spanner_hit_metal", &"deckchair", &"log_open", &"switch", &"pipe_scratch", &"cup", &"bandstand_creak"]:
+		Sfx.variants(name_)
 	for noise: Array in [[0.9, &"deckchair", -12.0], [5.38, &"log_open", -6.0], [5.38, &"switch", -8.0], [13.6, &"pipe_scratch", -22.0], [14.45, &"cup", -4.0],
 			[19.72, &"switch", -4.0], [20.85, &"cup", -12.0], [25.0, &"bandstand_creak", -10.0], [46.9, &"switch", -8.0],
 			# What the thunder after the great flash shakes on the shelf
@@ -152,8 +161,21 @@ func _hold_level(quiet: bool) -> void:
 	Music.set_ambience(&"" if quiet else (zone.ambience if zone else &"amb_storm"))
 
 func _frame() -> void:
+	_hold_level(_now() < _beats.black)
+	if _warm < WARM.size() and _time < 2.0:
+		var time := _time
+		_time = WARM[_warm]
+		_warm += 1
+		_warming = true
+		_show()
+		_warming = false
+		_time = time
+		_lit_from = maxf(time + 0.05, 0.1)
+		return
+	_show()
+
+func _show() -> void:
 	var t := _now()
-	_hold_level(t < _beats.black)
 	if t >= _beats.black and not _landed:
 		_landed = true
 		_leave_sea()
@@ -191,7 +213,8 @@ func _frame() -> void:
 		# What only the outside sees has to be gone before the strip beside the hood is Marlow's
 		for lamp: Light3D in _her_lamps:
 			lamp.light_energy = _her_lamps[lamp] * (1.0 - smoothstep(LandingHood.SHUTS - 0.2, LandingHood.EYES - 0.05, t) if t < 1.0 else 1.0)
-	_hear(eye.origin, t)
+	if not _warming:
+		_hear(eye.origin, t)
 	_island.at(t, to_local(eye.origin))
 	_camera.global_transform = eye
 	_camera.fov = fov
@@ -233,9 +256,8 @@ func _give_back() -> void:
 
 func darkness() -> float:
 	var out := super()
-	if _time < 0.0:
-		return 1.0
-	out = maxf(out, 1.0 - smoothstep(0.1, 0.7, _time))
+	if _time < 2.0:
+		out = maxf(out, 1.0 - smoothstep(_lit_from, _lit_from + 0.6, _time) if _warm >= WARM.size() else 1.0)
 	if _beats and _now() >= _beats.black:
 		out = maxf(out, _ashore.darkness(_now() - _beats.ashore))
 	elif _beats and _now() >= _beats.cable:
