@@ -16,6 +16,8 @@ from tissue import Fever
 
 def make():
     L = Fever("garden", "The Garden", seed=71)
+    L.settings["level"] = dict(theme="garden", first_objective="Follow the light", test_loadout=dict(weapons=["spanner", "rivet_gun", "breacher"],
+        reserve=dict(rivets=48, shells=8), loaded=dict(rivet_gun=12, breacher=2), injectors=2, flares=1))
     L.settings["environment"] = "fever"
     L.settings["rock"] = "../../levels/garden/materials/skin"
     L.settings["fx"] = dict(interval=9.0, strength=0.45, breath_period=24.0, dust=0.5, ceiling_dust=False)

@@ -110,7 +110,7 @@ no step at the duet's door (`test/sill.gd`).
 | --- | --- |
 | Places | The Garden / The Grazing / The Great Hollow / Where the Rope Comes Down / The Thin Wall |
 | Secrets | Where the Snails Keep Their Lamps / Behind the Falling Water / Somebody Small Was Here |
-| Objectives | Heal the three cuts / Heal two more cuts / Heal the last cut / Go through the ring / Cross the hollow / Go through the thin wall |
+| Objectives | Follow the light / Heal the three cuts / Heal two more cuts / Heal the last cut / Go through the ring / Cross the hollow / Follow the heartbeat / Go through the thin wall |
 | Prompts | Touch / Turn the flower |
 | Note, title | In a basket, on a rope |
 

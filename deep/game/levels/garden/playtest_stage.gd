@@ -488,6 +488,9 @@ func fights() -> void:
 				if is_instance_valid(e) and e.alive and (goal.z == -287.0 or e.global_position.distance_to(p.global_position) < goal.distance_to(p.global_position)):
 					goal = e.global_position
 			bot.goal = goal
+		if start < 0.0:
+			print("FAULT  the fight never began, level finished %s" % level.finished)
+			break
 		var won := p.alive and zone_.done
 		wins += int(won)
 		var used: int = int(options.get("injectors", 2)) - Game.loadout.injectors
@@ -499,6 +502,7 @@ func fights() -> void:
 			by[killer[0] if killer[0] else "time"] = by.get(killer[0] if killer[0] else "time", 0) + 1
 		print("       %2d %s %4.0f s, wave %d, took %3.0f, %d injectors, health %3.0f, rivets %d %s" % [n, "won " if won else "DIED", clock - start, zone_.wave + 1, taken[0], used, p.health, Game.loadout.reserve.get(&"rivets", 0), killer[0]])
 		bot.queue_free()
+		put(mark.spawn_transform().origin)     # or they stroll out through the thin wall, and the level is over
 		zone_.done = true                      # stops whoever was still to come
 		await step(60 * 3)
 		for e: Node in get_tree().get_nodes_in_group(&"enemy"):

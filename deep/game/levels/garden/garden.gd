@@ -69,7 +69,7 @@ func _start() -> void:
 	Game.flag_changed.connect(_on_flag)
 	strider.arrived.connect(func(far: bool) -> void:
 		if far:
-			Game.set_objective(""))
+			Game.set_objective("Follow the heartbeat"))
 	_bring_biscuit()
 	_hook(&"Arrive", _arrive)
 	_hook(&"Leave", _end)
