@@ -10,7 +10,7 @@ varying vec2 pane;
 void vertex() { world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; pane = vec2(VERTEX.x + VERTEX.z, VERTEX.y); }
 void fragment() {
 	vec3 p = world - origin; float tau = clock - surge_at;
-	float rag = texture(foam_map, vec2(pane.x / 2.3, pane.y / 5.0 + clock * 0.35)).b - 0.45, up = swell_at(p.xz, clock).x + rag * 0.7 - p.y - 3.5 * smoothstep(1.05, 1.45, tau);   // it falls off the panes sooner than off the sea
+	float rag = 0.30 * sin(pane.x * 2.1 + clock * 5.0) + 0.16 * sin(pane.x * 5.3 - clock * 8.0) + 0.07 * sin(pane.x * 13.0 + clock * 13.0), up = swell_at(p.xz, clock).x + rag * 0.7 - p.y - 3.5 * smoothstep(1.05, 1.45, tau);   // it falls off the panes sooner than off the sea
 	if (up < 0.0) discard;
 	// It races aft and down past the glass: threads of small bubbles in dark green water, thick at the top and few below
 	vec2 way = vec2(0.80, -0.60); float along = dot(pane, way), across = dot(pane, vec2(0.60, 0.80));
@@ -18,7 +18,8 @@ void fragment() {
 	float threads = texture(foam_map, vec2(across / 0.62, along / 3.4 - clock * 1.5)).r * 0.6 + texture(foam_map, vec2(across / 0.23 + 0.3, along / 1.5 - clock * 2.6)).r * 0.5;
 	float beads = texture(foam_map, vec2(across / 0.42, along / 0.60 - clock * 5.0)).r;
 	float thick = texture(foam_map, vec2(across / 2.6, along / 9.0 - clock * 0.4)).b, air = clamp(exp(-up * 1.3) + (thick - 0.45) * 1.1, 0.0, 1.0);
-	float white = smoothstep(0.98 - air * 0.45, 1.32 - air * 0.45, threads) * (0.45 + 0.55 * beads);
+	float white = smoothstep(0.90 - air * 0.50, 1.22 - air * 0.50, threads) * (0.45 + 0.55 * beads);
+	white = max(white, smoothstep(0.50, 0.0, up - 0.30 * threads) * (0.45 + 0.35 * beads + 0.35 * threads));   // its top edge is froth
 	float above = dot(sky_glow(vec3(0.0, 1.0, 0.0)), vec3(0.6)) * 2.0 + flash * 0.10;
 	vec3 deep = above * vec3(0.045, 0.200, 0.155) * (0.55 + 0.9 * air + 0.5 * thick);
 	// Our own lamps reach a hand's breadth into it, along the sill most of all

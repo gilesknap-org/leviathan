@@ -231,7 +231,7 @@ func at(t: float, boat: Transform3D) -> void:
 	_sheet.position = Vector3(there.x, 0, there.z)
 	var tau := t - late - _surge
 	_flood.visible = tau > 0.0 and tau < 2.0
-	_torn.visible = tau > -1.6 and tau < 5.0
+	_torn.visible = tau > -1.95 and tau < 5.0
 	_flood.transform = boat * Transform3D(Basis.IDENTITY, Vector3(0.0, 2.2, -1.65))
 	StormAir.tell(&"to_boat", (global_transform * boat).affine_inverse())
 	var passed := t - _was_at
