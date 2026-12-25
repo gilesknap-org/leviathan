@@ -4001,7 +4001,7 @@ kind = "flare"
 amount = 2
 
 [node name="BreacherSpare" type="Node3D" parent="Play" unique_id=1450923377]
-transform = Transform3D(0.5, 0, 0.8660254, 0, 1, 0, -0.8660254, 0, 0.5, -12.9, 5.12, 55.8)
+transform = Transform3D(0.5, 0, 0.8660254, 0, 1, 0, -0.8660254, 0, 0.5, -16.13, 5.03, 52.83)
 script = ExtResource("41_sl2n6")
 kind = "weapon"
 item = &"breacher"
