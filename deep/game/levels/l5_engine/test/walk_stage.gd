@@ -257,6 +257,9 @@ func _lay_route(goal: Vector3) -> void:
 	_along = 0
 	_route.clear()
 	var path := HANDS.path(player, goal, 5 if pure else 1)
+	# Off the mapped ground the way begins somewhere above: from here to there, or the same fall counts at every step
+	if path and path[0].distance_to(player.global_position) > 3.0:
+		_route.append(player.global_position)
 	for i in range(1, path.size()):
 		for k in ceili(path[i - 1].distance_to(path[i])):
 			_route.append(path[i - 1].move_toward(path[i], k))
@@ -409,9 +412,9 @@ func _hands_on(goal: Vector3, limit := 30.0) -> bool:
 			corners.append(p)
 	corners = corners.slice(0, 40)
 	var from := player.global_position
-	# Where no way is known, off the edge of it, away from the heart first and then all round
-	if path.is_empty() or (path[-1] as Vector3).distance_to(goal) > 2.5 and (path[-1] as Vector3).distance_to(from) < 3.0:
-		var out := (from * Vector3(1, 0, 1)).normalized().rotated(Vector3.UP, _turned * PI / 4.0)
+	# Where no way is known, or it begins out of reach, off the edge of it: away from the heart, then towards it (up a ledge one stands behind), then all round
+	if path.is_empty() or (path[0] as Vector3).distance_to(from) > 3.0 or (path[-1] as Vector3).distance_to(goal) > 2.5 and (path[-1] as Vector3).distance_to(from) < 3.0:
+		var out := (from * Vector3(1, 0, 1)).normalized().rotated(Vector3.UP, [0, 4, 3, 5, 2, 6, 1, 7][_turned % 8] * PI / 4.0)
 		_turned += 1
 		corners = [from + out * 9.0]
 		limit = 5.0
