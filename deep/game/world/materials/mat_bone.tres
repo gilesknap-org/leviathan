@@ -1,22 +1,25 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://world/shaders/kit.gdshader" id="1_y8hly"]
-[ext_resource type="Texture2D" path="res://world/textures/mat_bone/albedo.jpg" id="2_84six"]
-[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_gwhft"]
-[ext_resource type="Texture2D" path="res://world/textures/mat_bone/normal.jpg" id="4_8vbon"]
-[ext_resource type="Texture2D" path="res://world/textures/mat_bone/orm.jpg" id="5_ac1f5"]
+[ext_resource type="Shader" path="res://world/shaders/kit.gdshader" id="1_gwhft"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_bone/albedo.jpg" id="2_8vbon"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_enamel/nrh.webp" id="3_ac1f5"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="4_yoxw8"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_bone/normal.jpg" id="5_56gw1"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_bone/orm.jpg" id="6_25h0a"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_wear/wear.webp" id="7_ttiyd"]
 
 [resource]
 resource_name = "mat_bone"
 render_priority = 0
-shader = ExtResource("1_y8hly")
-shader_parameter/albedo_map = ExtResource("2_84six")
-shader_parameter/normal_map = ExtResource("4_8vbon")
-shader_parameter/orm_map = ExtResource("5_ac1f5")
-shader_parameter/noise = ExtResource("3_gwhft")
+shader = ExtResource("1_gwhft")
+shader_parameter/wear_map = ExtResource("7_ttiyd")
+shader_parameter/albedo_map = ExtResource("2_8vbon")
+shader_parameter/normal_map = ExtResource("5_56gw1")
+shader_parameter/orm_map = ExtResource("6_25h0a")
+shader_parameter/noise = ExtResource("4_yoxw8")
+shader_parameter/painted = null
 shader_parameter/paint = null
-shader_parameter/mean = null
-shader_parameter/repaint = null
+shader_parameter/enamel_nrh = ExtResource("3_ac1f5")
 shader_parameter/brightness = null
 shader_parameter/wear = 0.0
 shader_parameter/grime = null

@@ -1,22 +1,25 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://world/shaders/kit.gdshader" id="1_swkks"]
-[ext_resource type="Texture2D" path="res://world/textures/mat_steel_painted_cream/albedo.jpg" id="2_tu5rn"]
-[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_48s5u"]
-[ext_resource type="Texture2D" path="res://world/textures/mat_steel_painted_cream/normal.jpg" id="4_c6kbb"]
-[ext_resource type="Texture2D" path="res://world/textures/mat_steel_painted_cream/orm.jpg" id="5_eajdh"]
+[ext_resource type="Shader" path="res://world/shaders/kit.gdshader" id="1_48s5u"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_steel_painted_cream/albedo.jpg" id="2_c6kbb"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_enamel/nrh.webp" id="3_eajdh"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="4_86jhn"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_steel_painted_cream/normal.jpg" id="5_13rj2"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_steel_painted_cream/orm.jpg" id="6_20tua"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_wear/wear.webp" id="7_apn7y"]
 
 [resource]
 resource_name = "mat_steel_painted_cream"
 render_priority = 0
-shader = ExtResource("1_swkks")
-shader_parameter/albedo_map = ExtResource("2_tu5rn")
-shader_parameter/normal_map = ExtResource("4_c6kbb")
-shader_parameter/orm_map = ExtResource("5_eajdh")
-shader_parameter/noise = ExtResource("3_48s5u")
-shader_parameter/paint = null
-shader_parameter/mean = null
-shader_parameter/repaint = null
+shader = ExtResource("1_48s5u")
+shader_parameter/wear_map = ExtResource("7_apn7y")
+shader_parameter/albedo_map = ExtResource("2_c6kbb")
+shader_parameter/normal_map = ExtResource("5_13rj2")
+shader_parameter/orm_map = ExtResource("6_20tua")
+shader_parameter/noise = ExtResource("4_86jhn")
+shader_parameter/painted = true
+shader_parameter/paint = Color(0.7137255, 0.6745098, 0.5647059, 1)
+shader_parameter/enamel_nrh = ExtResource("3_eajdh")
 shader_parameter/brightness = null
 shader_parameter/wear = null
 shader_parameter/grime = null

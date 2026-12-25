@@ -4,6 +4,8 @@ extends Level
 const BREAKERS := {&"l1_dorms": "dorms", &"l1_shop": "shop", &"l1_tunnel": "tunnel"}
 const SIEGES: Array[String] = ["CommonFight", "ShopFight", "HubAmbush", "TunnelFight", "PumpFight"]
 const SIEGE_LOOK := 4.0
+## Scanned sea cliffs over the steep faces of the headlands (deep/tools/world/scan_models.py). Looks only: the rock beneath does the standing in the way.
+const CRAGS: Array[String] = ["crags_west", "crags_cave", "crags_east", "crags_back"]
 const THE_BOTTOM := -60.0
 
 @onready var _world: WorldFx = $World
@@ -13,6 +15,12 @@ var _held := {}
 var _lull := {}
 
 func _ready() -> void:
+	for id in CRAGS:
+		var crag := MeshInstance3D.new()
+		crag.name = id
+		crag.mesh = load("res://levels/l1_station/%s.res" % id)
+		crag.gi_mode = GeometryInstance3D.GI_MODE_STATIC
+		add_child(crag)
 	# The kinder first level is for Story and Standard
 	if Game.difficulty == Tuning.NIGHTMARE:
 		(find_child("PumpFight") as EncounterZone).waves = ["skitter*4", "skitter*2, host*2", "host*2, skitter*3"]

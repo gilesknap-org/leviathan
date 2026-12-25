@@ -1,17 +1,19 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_uubo5"]
-[ext_resource type="Texture2D" path="res://world/textures/paint/albedo.webp" id="2_6csll"]
-[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_2b114"]
-[ext_resource type="Texture2D" path="res://world/textures/paint/nrh.webp" id="4_mbha4"]
+[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_6csll"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_enamel/albedo.webp" id="2_2b114"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_mbha4"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_enamel/nrh.webp" id="4_6q6nb"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_wear/wear.webp" id="5_2tsbk"]
 
 [resource]
 resource_name = "paint_orange"
 render_priority = 0
-shader = ExtResource("1_uubo5")
-shader_parameter/albedo_map = ExtResource("2_6csll")
-shader_parameter/nrh_map = ExtResource("4_mbha4")
-shader_parameter/noise = ExtResource("3_2b114")
+shader = ExtResource("1_6csll")
+shader_parameter/wear_map = ExtResource("5_2tsbk")
+shader_parameter/albedo_map = ExtResource("2_2b114")
+shader_parameter/nrh_map = ExtResource("4_6q6nb")
+shader_parameter/noise = ExtResource("3_mbha4")
 shader_parameter/tint = Color(0.7529412, 0.3529412, 0.13333334, 1)
 shader_parameter/albedo_mix = null
 shader_parameter/scale = null

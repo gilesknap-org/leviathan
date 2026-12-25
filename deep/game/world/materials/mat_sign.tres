@@ -1,22 +1,25 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://world/shaders/kit.gdshader" id="1_rpddx"]
-[ext_resource type="Texture2D" path="res://world/textures/mat_sign/albedo.jpg" id="2_8e5il"]
-[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_1thna"]
-[ext_resource type="Texture2D" path="res://world/textures/mat_sign/normal.jpg" id="4_1q0n4"]
-[ext_resource type="Texture2D" path="res://world/textures/mat_sign/orm.jpg" id="5_hu6aj"]
+[ext_resource type="Shader" path="res://world/shaders/kit.gdshader" id="1_1thna"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_sign/albedo.jpg" id="2_1q0n4"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_enamel/nrh.webp" id="3_hu6aj"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="4_m3047"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_sign/normal.jpg" id="5_dchlt"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_sign/orm.jpg" id="6_sh8of"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_wear/wear.webp" id="7_ffbde"]
 
 [resource]
 resource_name = "mat_sign"
 render_priority = 0
-shader = ExtResource("1_rpddx")
-shader_parameter/albedo_map = ExtResource("2_8e5il")
-shader_parameter/normal_map = ExtResource("4_1q0n4")
-shader_parameter/orm_map = ExtResource("5_hu6aj")
-shader_parameter/noise = ExtResource("3_1thna")
+shader = ExtResource("1_1thna")
+shader_parameter/wear_map = ExtResource("7_ffbde")
+shader_parameter/albedo_map = ExtResource("2_1q0n4")
+shader_parameter/normal_map = ExtResource("5_dchlt")
+shader_parameter/orm_map = ExtResource("6_sh8of")
+shader_parameter/noise = ExtResource("4_m3047")
+shader_parameter/painted = null
 shader_parameter/paint = null
-shader_parameter/mean = null
-shader_parameter/repaint = null
+shader_parameter/enamel_nrh = ExtResource("3_hu6aj")
 shader_parameter/brightness = null
 shader_parameter/wear = 0.5
 shader_parameter/grime = null

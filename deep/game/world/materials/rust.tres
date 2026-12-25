@@ -1,17 +1,19 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_akmj0"]
-[ext_resource type="Texture2D" path="res://world/textures/rust/albedo.webp" id="2_u0exr"]
-[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_ra16s"]
-[ext_resource type="Texture2D" path="res://world/textures/rust/nrh.webp" id="4_318ru"]
+[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_u0exr"]
+[ext_resource type="Texture2D" path="res://world/textures/rust/albedo.webp" id="2_ra16s"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_318ru"]
+[ext_resource type="Texture2D" path="res://world/textures/rust/nrh.webp" id="4_lagxj"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_wear/wear.webp" id="5_b44cv"]
 
 [resource]
 resource_name = "rust"
 render_priority = 0
-shader = ExtResource("1_akmj0")
-shader_parameter/albedo_map = ExtResource("2_u0exr")
-shader_parameter/nrh_map = ExtResource("4_318ru")
-shader_parameter/noise = ExtResource("3_ra16s")
+shader = ExtResource("1_u0exr")
+shader_parameter/wear_map = ExtResource("5_b44cv")
+shader_parameter/albedo_map = ExtResource("2_ra16s")
+shader_parameter/nrh_map = ExtResource("4_lagxj")
+shader_parameter/noise = ExtResource("3_318ru")
 shader_parameter/tint = Color(0.6039216, 0.36078432, 0.23529412, 1)
 shader_parameter/albedo_mix = 1.0
 shader_parameter/scale = null

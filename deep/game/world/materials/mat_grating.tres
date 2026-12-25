@@ -1,22 +1,25 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://world/shaders/kit.gdshader" id="1_p0usr"]
-[ext_resource type="Texture2D" path="res://world/textures/mat_grating/albedo.jpg" id="2_43amf"]
-[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_rv6b5"]
-[ext_resource type="Texture2D" path="res://world/textures/mat_grating/normal.jpg" id="4_lv071"]
-[ext_resource type="Texture2D" path="res://world/textures/mat_grating/orm.jpg" id="5_87nsi"]
+[ext_resource type="Shader" path="res://world/shaders/kit.gdshader" id="1_rv6b5"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_grating/albedo.jpg" id="2_lv071"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_enamel/nrh.webp" id="3_87nsi"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="4_e1b0j"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_grating/normal.jpg" id="5_e7iyo"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_grating/orm.jpg" id="6_05r8c"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_wear/wear.webp" id="7_m6mlb"]
 
 [resource]
 resource_name = "mat_grating"
 render_priority = 0
-shader = ExtResource("1_p0usr")
-shader_parameter/albedo_map = ExtResource("2_43amf")
-shader_parameter/normal_map = ExtResource("4_lv071")
-shader_parameter/orm_map = ExtResource("5_87nsi")
-shader_parameter/noise = ExtResource("3_rv6b5")
+shader = ExtResource("1_rv6b5")
+shader_parameter/wear_map = ExtResource("7_m6mlb")
+shader_parameter/albedo_map = ExtResource("2_lv071")
+shader_parameter/normal_map = ExtResource("5_e7iyo")
+shader_parameter/orm_map = ExtResource("6_05r8c")
+shader_parameter/noise = ExtResource("4_e1b0j")
+shader_parameter/painted = null
 shader_parameter/paint = null
-shader_parameter/mean = null
-shader_parameter/repaint = null
+shader_parameter/enamel_nrh = ExtResource("3_87nsi")
 shader_parameter/brightness = null
 shader_parameter/wear = 0.6
 shader_parameter/grime = null

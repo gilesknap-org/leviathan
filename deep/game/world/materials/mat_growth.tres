@@ -1,22 +1,25 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://world/shaders/kit.gdshader" id="1_exvda"]
-[ext_resource type="Texture2D" path="res://world/textures/mat_growth/albedo.jpg" id="2_eg4ds"]
-[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_0dycy"]
-[ext_resource type="Texture2D" path="res://world/textures/mat_growth/normal.jpg" id="4_tbwe0"]
-[ext_resource type="Texture2D" path="res://world/textures/mat_growth/orm.jpg" id="5_ccw6v"]
+[ext_resource type="Shader" path="res://world/shaders/kit.gdshader" id="1_0dycy"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_growth/albedo.jpg" id="2_tbwe0"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_enamel/nrh.webp" id="3_ccw6v"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="4_715eq"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_growth/normal.jpg" id="5_3uqsk"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_growth/orm.jpg" id="6_63s5s"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_wear/wear.webp" id="7_hjpvt"]
 
 [resource]
 resource_name = "mat_growth"
 render_priority = 0
-shader = ExtResource("1_exvda")
-shader_parameter/albedo_map = ExtResource("2_eg4ds")
-shader_parameter/normal_map = ExtResource("4_tbwe0")
-shader_parameter/orm_map = ExtResource("5_ccw6v")
-shader_parameter/noise = ExtResource("3_0dycy")
+shader = ExtResource("1_0dycy")
+shader_parameter/wear_map = ExtResource("7_hjpvt")
+shader_parameter/albedo_map = ExtResource("2_tbwe0")
+shader_parameter/normal_map = ExtResource("5_3uqsk")
+shader_parameter/orm_map = ExtResource("6_63s5s")
+shader_parameter/noise = ExtResource("4_715eq")
+shader_parameter/painted = null
 shader_parameter/paint = null
-shader_parameter/mean = null
-shader_parameter/repaint = null
+shader_parameter/enamel_nrh = ExtResource("3_ccw6v")
 shader_parameter/brightness = null
 shader_parameter/wear = 0.0
 shader_parameter/grime = null

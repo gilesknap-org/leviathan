@@ -58,7 +58,9 @@ void fragment() {
 	behind += behind * light * caustic_energy * 9.0 * smoothstep(0.02, 0.4, under) * exp(-under * 0.6);
 	vec3 body = mix(deep, shallow, exp(-under * clarity * 0.8));
 	float shore = smoothstep(foam_width, 0.0, under + (texture(ripples, p * 3.0 + flow * TIME * 3.0).z - 0.5) * foam_width) * foam;
-	float froth = shore * smoothstep(0.35, 0.75, texture(ripples, p * 5.0 - flow * TIME * 2.0).z + shore * 0.35);
+	// Lace, not patches: two fine nets multiplied, thick only right at the edge
+	float net = texture(ripples, p * 9.0 - flow * TIME * 2.0).z * texture(ripples, p * 6.1 + flow.yx * TIME * 1.6 + 0.4).z * 2.0;
+	float froth = shore * smoothstep(0.42, 0.85, net + shore * shore * 0.45) * 0.8;
 	ALBEDO = mix(body * (1.0 - fade), foam_color * 0.5, froth);
 	EMISSION = behind * mix(vec3(1.0), shallow * 4.0, 1.0 - exp(-thick * 0.8)) * fade * (1.0 - froth) + glow * glow_energy * (0.4 + 0.6 * (1.0 - fade)) * (0.8 + 0.4 * pulse);
 	ROUGHNESS = mix(0.04, 0.7, froth); SPECULAR = 0.5; METALLIC = 0.0;

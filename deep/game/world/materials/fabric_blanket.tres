@@ -1,17 +1,19 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_enfv4"]
-[ext_resource type="Texture2D" path="res://world/textures/fabric/albedo.webp" id="2_4cr0m"]
-[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_ru6po"]
-[ext_resource type="Texture2D" path="res://world/textures/fabric/nrh.webp" id="4_kkkws"]
+[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_4cr0m"]
+[ext_resource type="Texture2D" path="res://world/textures/fabric/albedo.webp" id="2_ru6po"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_kkkws"]
+[ext_resource type="Texture2D" path="res://world/textures/fabric/nrh.webp" id="4_tbh7y"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_wear/wear.webp" id="5_cx7ff"]
 
 [resource]
 resource_name = "fabric_blanket"
 render_priority = 0
-shader = ExtResource("1_enfv4")
-shader_parameter/albedo_map = ExtResource("2_4cr0m")
-shader_parameter/nrh_map = ExtResource("4_kkkws")
-shader_parameter/noise = ExtResource("3_ru6po")
+shader = ExtResource("1_4cr0m")
+shader_parameter/wear_map = ExtResource("5_cx7ff")
+shader_parameter/albedo_map = ExtResource("2_ru6po")
+shader_parameter/nrh_map = ExtResource("4_tbh7y")
+shader_parameter/noise = ExtResource("3_kkkws")
 shader_parameter/tint = Color(0.47843137, 0.23137255, 0.1882353, 1)
 shader_parameter/albedo_mix = null
 shader_parameter/scale = 2.0

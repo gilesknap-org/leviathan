@@ -69,11 +69,27 @@ func _ready() -> void:
 		if environment:
 			settings.apply_environment(environment.environment)
 	add_to_group(&"world_quality")
+	_find_shore()
 	# Water and anything afloat in group "tidal" rides the tide
 	for node: Node3D in get_tree().get_nodes_in_group(&"tidal"):
 		_tidal[node] = node.position.y
 	_make_dust()
 	_make_mist()
+
+## Tells the shaders where the sea is, for the tide's line on rock and timber.
+func _find_shore() -> void:
+	var box := Vector4(0, 0, -1000, -1000)
+	var height := -1000.0
+	for node: Node in get_tree().get_nodes_in_group(&"water"):
+		if node is MeshInstance3D and node.get_meta(&"kind", &"") == &"sea":
+			var sea: AABB = node.global_transform * (node as MeshInstance3D).get_aabb()
+			# The rest is laid round the smallest, out where nobody goes
+			if height > -1000.0 and sea.size.x > box.z - box.x:
+				continue
+			box = Vector4(sea.position.x, sea.position.z, sea.end.x, sea.end.z)
+			height = node.global_position.y
+	RenderingServer.global_shader_parameter_set(&"shore_box", box)
+	RenderingServer.global_shader_parameter_set(&"shore_height", height)
 
 func quality_changed() -> void:
 	if _motes:

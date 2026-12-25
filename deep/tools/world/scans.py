@@ -36,8 +36,10 @@ SURFACES = {
     "painted_boards": ("blue_painted_planks", 1024, "4d6a7a", 1.0, 1.0),
 }
 WEAR = ("rusty_metal_04", "dirty_concrete", "concrete_floor_worn_001")
-MODELS = ("namaqualand_boulder_03 namaqualand_boulder_05 namaqualand_boulder_06 boulder_01 modular_wooden_pier metal_office_desk worn_metal_rack SchoolChair_01 "
+MODELS = ("namaqualand_boulder_03 namaqualand_boulder_04 namaqualand_boulder_05 namaqualand_boulder_06 boulder_01 modular_wooden_pier metal_office_desk worn_metal_rack SchoolChair_01 "
           "wooden_crate_01 wooden_military_crate old_military_crate barrel_03 metal_toolbox rubber_boots vintage_suitcase cardboard_box_01 metal_jerrycan metal_stool_03").split()
+
+CLIFFS = "coastal_cliff_02 namaqualand_cliff_01 namaqualand_cliff_02 rock_face_01 rock_face_02".split()  # seen large: pictures at 2k
 
 
 def get(url):
@@ -59,7 +61,7 @@ def fetch_one(kind, name):
         for key, out in (("Diffuse", "diff"), ("nor_gl", "nor"), ("Rough", "rough"), ("Displacement", "disp")):
             todo.append((files[key]["2k"]["jpg"]["url"], to / f"{out}.jpg"))
     else:
-        g = files["gltf"]["1k"]["gltf"]
+        g = next(iter(files["gltf"]["2k" if name in CLIFFS else "1k"].values()))
         todo = [(g["url"], to / "model.gltf")] + [(v["url"], to / p) for p, v in g["include"].items() if ".." not in p]
     for url, path in todo:
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -68,7 +70,7 @@ def fetch_one(kind, name):
 
 
 def fetch():
-    jobs = [("surface", s) for s in {v[0] for v in SURFACES.values()} | set(WEAR)] + [("model", m) for m in MODELS]
+    jobs = [("surface", s) for s in {v[0] for v in SURFACES.values()} | set(WEAR)] + [("model", m) for m in MODELS + CLIFFS]
     with cf.ThreadPoolExecutor(8) as ex:
         list(ex.map(lambda j: fetch_one(*j), jobs))
     print(len(jobs), "assets, all CC0 on their own pages")

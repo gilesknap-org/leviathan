@@ -1,22 +1,25 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://world/shaders/kit.gdshader" id="1_fb2mw"]
-[ext_resource type="Texture2D" path="res://world/textures/mat_brass/albedo.jpg" id="2_rq7ax"]
-[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_b3ghq"]
-[ext_resource type="Texture2D" path="res://world/textures/mat_brass/normal.jpg" id="4_hij3k"]
-[ext_resource type="Texture2D" path="res://world/textures/mat_brass/orm.jpg" id="5_5yqlc"]
+[ext_resource type="Shader" path="res://world/shaders/kit.gdshader" id="1_b3ghq"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_brass/albedo.jpg" id="2_hij3k"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_enamel/nrh.webp" id="3_5yqlc"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="4_uy4v7"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_brass/normal.jpg" id="5_yq3xs"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_brass/orm.jpg" id="6_snkv2"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_wear/wear.webp" id="7_fw4ha"]
 
 [resource]
 resource_name = "mat_brass"
 render_priority = 0
-shader = ExtResource("1_fb2mw")
-shader_parameter/albedo_map = ExtResource("2_rq7ax")
-shader_parameter/normal_map = ExtResource("4_hij3k")
-shader_parameter/orm_map = ExtResource("5_5yqlc")
-shader_parameter/noise = ExtResource("3_b3ghq")
+shader = ExtResource("1_b3ghq")
+shader_parameter/wear_map = ExtResource("7_fw4ha")
+shader_parameter/albedo_map = ExtResource("2_hij3k")
+shader_parameter/normal_map = ExtResource("5_yq3xs")
+shader_parameter/orm_map = ExtResource("6_snkv2")
+shader_parameter/noise = ExtResource("4_uy4v7")
+shader_parameter/painted = null
 shader_parameter/paint = null
-shader_parameter/mean = null
-shader_parameter/repaint = null
+shader_parameter/enamel_nrh = ExtResource("3_5yqlc")
 shader_parameter/brightness = null
 shader_parameter/wear = 0.0
 shader_parameter/grime = null

@@ -1,17 +1,19 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_e87bt"]
-[ext_resource type="Texture2D" path="res://world/textures/concrete/albedo.webp" id="2_yp1pf"]
-[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_fhouo"]
-[ext_resource type="Texture2D" path="res://world/textures/concrete/nrh.webp" id="4_nmgjn"]
+[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_yp1pf"]
+[ext_resource type="Texture2D" path="res://world/textures/concrete/albedo.webp" id="2_fhouo"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_nmgjn"]
+[ext_resource type="Texture2D" path="res://world/textures/concrete/nrh.webp" id="4_x2o1a"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_wear/wear.webp" id="5_eqru3"]
 
 [resource]
 resource_name = "mirror"
 render_priority = 0
-shader = ExtResource("1_e87bt")
-shader_parameter/albedo_map = ExtResource("2_yp1pf")
-shader_parameter/nrh_map = ExtResource("4_nmgjn")
-shader_parameter/noise = ExtResource("3_fhouo")
+shader = ExtResource("1_yp1pf")
+shader_parameter/wear_map = ExtResource("5_eqru3")
+shader_parameter/albedo_map = ExtResource("2_fhouo")
+shader_parameter/nrh_map = ExtResource("4_x2o1a")
+shader_parameter/noise = ExtResource("3_nmgjn")
 shader_parameter/tint = Color(0.78431374, 0.8156863, 0.8156863, 1)
 shader_parameter/albedo_mix = null
 shader_parameter/scale = null

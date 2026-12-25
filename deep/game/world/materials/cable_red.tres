@@ -1,17 +1,19 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_07h5f"]
-[ext_resource type="Texture2D" path="res://world/textures/concrete/albedo.webp" id="2_0u0jl"]
-[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_7jdd3"]
-[ext_resource type="Texture2D" path="res://world/textures/concrete/nrh.webp" id="4_lptpa"]
+[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_0u0jl"]
+[ext_resource type="Texture2D" path="res://world/textures/concrete/albedo.webp" id="2_7jdd3"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_lptpa"]
+[ext_resource type="Texture2D" path="res://world/textures/concrete/nrh.webp" id="4_3fr2v"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_wear/wear.webp" id="5_l8wcx"]
 
 [resource]
 resource_name = "cable_red"
 render_priority = 0
-shader = ExtResource("1_07h5f")
-shader_parameter/albedo_map = ExtResource("2_0u0jl")
-shader_parameter/nrh_map = ExtResource("4_lptpa")
-shader_parameter/noise = ExtResource("3_7jdd3")
+shader = ExtResource("1_0u0jl")
+shader_parameter/wear_map = ExtResource("5_l8wcx")
+shader_parameter/albedo_map = ExtResource("2_7jdd3")
+shader_parameter/nrh_map = ExtResource("4_3fr2v")
+shader_parameter/noise = ExtResource("3_lptpa")
 shader_parameter/tint = Color(0.47843137, 0.11764706, 0.09411765, 1)
 shader_parameter/albedo_mix = null
 shader_parameter/scale = null

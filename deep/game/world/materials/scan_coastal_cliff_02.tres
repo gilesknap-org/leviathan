@@ -1,0 +1,27 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://world/shaders/scan.gdshader" id="1_x30pw"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_coastal_cliff_02/albedo.webp" id="2_74gxe"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_coastal_cliff_02/arm.webp" id="3_2vx3m"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_stone/nrh.webp" id="4_m0j4i"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="5_8hrif"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_coastal_cliff_02/normal.webp" id="6_0dqis"]
+
+[resource]
+resource_name = "scan_coastal_cliff_02"
+render_priority = 0
+shader = ExtResource("1_x30pw")
+shader_parameter/albedo_map = ExtResource("2_74gxe")
+shader_parameter/normal_map = ExtResource("6_0dqis")
+shader_parameter/arm_map = ExtResource("3_2vx3m")
+shader_parameter/grain_nrh = ExtResource("4_m0j4i")
+shader_parameter/noise = ExtResource("5_8hrif")
+shader_parameter/tint = null
+shader_parameter/brightness = 1.2
+shader_parameter/colour = 0.55
+shader_parameter/depth = null
+shader_parameter/grain = 1.0
+shader_parameter/grain_scale = 0.9
+shader_parameter/grime = 0.2
+shader_parameter/rain = null
+shader_parameter/shine = null

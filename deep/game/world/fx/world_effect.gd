@@ -130,9 +130,9 @@ func _rain_sheet(count: int, box: Vector3, speed: float, slant: Vector3, alpha: 
 	mat.billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mat.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
-	mat.distance_fade_min_distance = 0.3
-	mat.distance_fade_max_distance = 1.6
-	var p := _emitter(count, box.y * 2.0 / speed, box, Vector2(0.012, 0.62), mat)
+	mat.distance_fade_min_distance = 0.8
+	mat.distance_fade_max_distance = 3.0
+	var p := _emitter(count, box.y * 2.0 / speed, box, Vector2(0.006, 0.62), mat)
 	p.transform_align = GPUParticles3D.TRANSFORM_ALIGN_Z_BILLBOARD_Y_TO_VELOCITY
 	var m: ParticleProcessMaterial = p.process_material
 	m.emission_box_extents = Vector3(box.x, 0.5, box.z)
@@ -141,13 +141,15 @@ func _rain_sheet(count: int, box: Vector3, speed: float, slant: Vector3, alpha: 
 	m.spread = 1.5
 	m.initial_velocity_min = speed * 0.9
 	m.initial_velocity_max = speed * 1.1
+	m.scale_min = 0.45
+	m.scale_max = 1.0
 	p.visibility_aabb = AABB(-box - Vector3.ONE * 2, box * 2.0 + Vector3.ONE * 4)
 	return p
 
 ## Follows the camera. Height-field collision keeps it out of doorways and off dry floors. size: the area covered.
 func _rain() -> void:
 	_follow = true
-	var near := _add(_rain_sheet(int(2600 * amount), Vector3(11, 8, 11), 17.0, Vector3(0.16, 0, 0.10), 0.34))
+	var near := _add(_rain_sheet(int(2600 * amount), Vector3(11, 8, 11), 17.0, Vector3(0.24, 0, 0.13), 0.30))
 	(near.process_material as ParticleProcessMaterial).collision_mode = ParticleProcessMaterial.COLLISION_HIDE_ON_CONTACT
 	var splash := _emitter(int(520 * amount), 0.28, Vector3(9, 0.1, 9), Vector2(0.07, 0.07), _dot(Color(0.6, 0.72, 0.8, 0.30), true, true))
 	splash.name = "Splash"

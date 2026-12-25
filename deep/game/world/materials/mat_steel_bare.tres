@@ -1,22 +1,25 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://world/shaders/kit.gdshader" id="1_6voir"]
-[ext_resource type="Texture2D" path="res://world/textures/mat_steel_bare/albedo.jpg" id="2_swqto"]
-[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_rlkuy"]
-[ext_resource type="Texture2D" path="res://world/textures/mat_steel_bare/normal.jpg" id="4_eln1n"]
-[ext_resource type="Texture2D" path="res://world/textures/mat_steel_bare/orm.jpg" id="5_8pj27"]
+[ext_resource type="Shader" path="res://world/shaders/kit.gdshader" id="1_rlkuy"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_steel_bare/albedo.jpg" id="2_eln1n"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_enamel/nrh.webp" id="3_8pj27"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="4_o2mg1"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_steel_bare/normal.jpg" id="5_lrqmw"]
+[ext_resource type="Texture2D" path="res://world/textures/mat_steel_bare/orm.jpg" id="6_61bgq"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_wear/wear.webp" id="7_v1al2"]
 
 [resource]
 resource_name = "mat_steel_bare"
 render_priority = 0
-shader = ExtResource("1_6voir")
-shader_parameter/albedo_map = ExtResource("2_swqto")
-shader_parameter/normal_map = ExtResource("4_eln1n")
-shader_parameter/orm_map = ExtResource("5_8pj27")
-shader_parameter/noise = ExtResource("3_rlkuy")
+shader = ExtResource("1_rlkuy")
+shader_parameter/wear_map = ExtResource("7_v1al2")
+shader_parameter/albedo_map = ExtResource("2_eln1n")
+shader_parameter/normal_map = ExtResource("5_lrqmw")
+shader_parameter/orm_map = ExtResource("6_61bgq")
+shader_parameter/noise = ExtResource("4_o2mg1")
+shader_parameter/painted = null
 shader_parameter/paint = null
-shader_parameter/mean = null
-shader_parameter/repaint = null
+shader_parameter/enamel_nrh = ExtResource("3_8pj27")
 shader_parameter/brightness = null
 shader_parameter/wear = 0.4
 shader_parameter/grime = null

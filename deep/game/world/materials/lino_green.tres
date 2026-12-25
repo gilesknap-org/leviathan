@@ -1,23 +1,25 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_uq6ej"]
-[ext_resource type="Texture2D" path="res://world/textures/concrete/albedo.webp" id="2_83bwm"]
-[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_yfuup"]
-[ext_resource type="Texture2D" path="res://world/textures/concrete/nrh.webp" id="4_eq7m1"]
+[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_83bwm"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_lino/albedo.webp" id="2_yfuup"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_eq7m1"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_lino/nrh.webp" id="4_x68f5"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_wear/wear.webp" id="5_fi8bt"]
 
 [resource]
 resource_name = "lino_green"
 render_priority = 0
-shader = ExtResource("1_uq6ej")
-shader_parameter/albedo_map = ExtResource("2_83bwm")
-shader_parameter/nrh_map = ExtResource("4_eq7m1")
-shader_parameter/noise = ExtResource("3_yfuup")
-shader_parameter/tint = Color(0.29803923, 0.3882353, 0.33333334, 1)
+shader = ExtResource("1_83bwm")
+shader_parameter/wear_map = ExtResource("5_fi8bt")
+shader_parameter/albedo_map = ExtResource("2_yfuup")
+shader_parameter/nrh_map = ExtResource("4_x68f5")
+shader_parameter/noise = ExtResource("3_eq7m1")
+shader_parameter/tint = Color(0.2901961, 0.37254903, 0.32156864, 1)
 shader_parameter/albedo_mix = null
-shader_parameter/scale = null
-shader_parameter/relief = 0.15
+shader_parameter/scale = 0.8
+shader_parameter/relief = 0.35
 shader_parameter/metallic = null
-shader_parameter/roughness = 0.36
+shader_parameter/roughness = 0.42
 shader_parameter/rough_map = 0.35
 shader_parameter/wear = 0.3
 shader_parameter/under = Color(0.41960785, 0.39215687, 0.3254902, 1)
@@ -27,7 +29,7 @@ shader_parameter/grime = null
 shader_parameter/grime_color = null
 shader_parameter/streaks = null
 shader_parameter/wetness = null
-shader_parameter/tile = 0.5
-shader_parameter/grout = Color(0.16862745, 0.21176471, 0.18823529, 1)
+shader_parameter/tile = 0.3333
+shader_parameter/grout = Color(0.10980392, 0.12941177, 0.10980392, 1)
 shader_parameter/local_space = null
 shader_parameter/no_colors = null

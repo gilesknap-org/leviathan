@@ -1,20 +1,22 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_dhr5y"]
-[ext_resource type="Texture2D" path="res://world/textures/wood/albedo.webp" id="2_hmkri"]
-[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_n3usr"]
-[ext_resource type="Texture2D" path="res://world/textures/wood/nrh.webp" id="4_emhhk"]
+[ext_resource type="Shader" path="res://world/shaders/station.gdshader" id="1_hmkri"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_timber/albedo.webp" id="2_n3usr"]
+[ext_resource type="Texture2D" path="res://world/textures/noise/noise.webp" id="3_emhhk"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_timber/nrh.webp" id="4_yo6p1"]
+[ext_resource type="Texture2D" path="res://world/textures/scan_wear/wear.webp" id="5_l4ox0"]
 
 [resource]
 resource_name = "wood_dark"
 render_priority = 0
-shader = ExtResource("1_dhr5y")
-shader_parameter/albedo_map = ExtResource("2_hmkri")
-shader_parameter/nrh_map = ExtResource("4_emhhk")
-shader_parameter/noise = ExtResource("3_n3usr")
-shader_parameter/tint = Color(0.36078432, 0.26666668, 0.1882353, 1)
+shader = ExtResource("1_hmkri")
+shader_parameter/wear_map = ExtResource("5_l4ox0")
+shader_parameter/albedo_map = ExtResource("2_n3usr")
+shader_parameter/nrh_map = ExtResource("4_yo6p1")
+shader_parameter/noise = ExtResource("3_emhhk")
+shader_parameter/tint = Color(0.36862746, 0.28235295, 0.21568628, 1)
 shader_parameter/albedo_mix = 1.0
-shader_parameter/scale = 0.9
+shader_parameter/scale = 0.8
 shader_parameter/relief = null
 shader_parameter/metallic = null
 shader_parameter/roughness = 0.6
