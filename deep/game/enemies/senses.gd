@@ -23,7 +23,9 @@ var _clock := randf() * THINK
 
 func setup(owner_body: Enemy) -> void:
 	body = owner_body
-	Game.noise_made.connect(_on_noise)
+	# Asked again by levels that wake a sleeper; and what the guest has only shows what the host's does.
+	if not Coop.guest and not Game.noise_made.is_connected(_on_noise):
+		Game.noise_made.connect(_on_noise)
 
 func close() -> void:
 	if Game.noise_made.is_connected(_on_noise):

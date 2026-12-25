@@ -332,7 +332,8 @@ func _tock(sent: int, theirs: float) -> void:
 	if _rounds.size() > 12:
 		_rounds.pop_front()
 	round_trip = _rounds.min()
-	if best or absf(theirs + trip * 0.5 - clock()) > 0.25:
+	# A slow one can be wrong by half of what it took, as when a level was loading here.
+	if best or absf(theirs + trip * 0.5 - clock()) > maxf(0.25, trip * 0.5):
 		_goal = theirs + trip * 0.5 - Time.get_ticks_usec() / 1000000.0
 	_told_trip.rpc_id(1, round_trip)
 
