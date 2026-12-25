@@ -1,5 +1,5 @@
 extends SceneTree
-# Pictures of places in a level: look_at.gd -- <level> <list.json> <out folder>
+# Pictures of places in a level: look_at.gd -- <level> <list.json> <out folder> [pattern], numbered as they are in the list
 # The list holds {name, at: [x, y, z], size, eye?: [x, y, z]}; without an eye the camera finds a clear place to look from. A lamp goes with it.
 
 func _init() -> void:
@@ -45,6 +45,8 @@ func _run() -> void:
 	paused = true
 	var space := root.get_world_3d().direct_space_state
 	for k in list.size():
+		if args.size() > 3 and args[3] not in String(list[k].get("name", "")):
+			continue
 		var at := _v(list[k].at)
 		var size: float = list[k].get("size", 0.5)
 		var eye := _v(list[k].eye) if list[k].has("eye") else _place(space, at, size)

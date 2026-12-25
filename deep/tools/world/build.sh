@@ -7,6 +7,8 @@
 #   build.sh adopt            import, then only the second half: after new files arrive in res://models
 #   build.sh pieces <out.png> <name[/degrees]>...   a picture of kit pieces side by side
 #   build.sh level <id> [rock|dress]   whole level; "dress" reuses the last rock, which is most of the time
+#   build.sh float <id>       find whatever hangs in the air (docs/FLOATING.md), into .tools/build/<id>/floating.json
+#   build.sh look <id> [pattern]       a picture of each of those, into .tools/build/<id>/floating
 #   build.sh mend <id>        set down, fix or brace whatever hangs in the air (rests.json); then build again with "dress"
 #   build.sh check <id>       reach every mark on foot, headroom, leaks
 #   build.sh views <id> [pattern]      render the views listed in layout.py to .tools/build/<id>/views
@@ -24,6 +26,8 @@ case ${1:?command} in
 	adopt) "$run" import; "$0" materials; "$run" headless --script res://world/build/adopt_kit.gd; "$run" headless --script res://world/build/feet.gd ;;
 	pieces) "$run" render --script res://world/build/pieces.gd -- "$(realpath -m "$2")" "${@:3}" ;;
 	level) "$py" build.py "$2" "${3:-all}"; "$run" headless --script res://world/build/build_level.gd -- "$2" "$here/.tools/build/$2" ;;
+	float) mkdir -p ".tools/build/$2"; LIST="$here/.tools/build/$2/floating.json" FLOATING=$2 "$run" test floating ;;
+	look) out="$here/.tools/build/$2/floating"; mkdir -p "$out"; SIZE=${SIZE:-640x400} "$run" render --script res://world/build/look_at.gd -- "$2" "$out.json" "$out" "${3:-}" ;;
 	mend) "$run" headless --script res://world/build/mend.gd -- "$2" ;;
 	check) "$run" headless --script res://world/build/check_level.gd -- "$2" "$here/.tools/build/$2" ;;
 	views) mkdir -p ".tools/build/$2/views"; SIZE=${SIZE:-1600x900} "$run" render --script res://world/build/views.gd -- "$2" "$here/.tools/build/$2" "${3:-}" ;;

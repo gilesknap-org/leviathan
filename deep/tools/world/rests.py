@@ -82,6 +82,14 @@ def plate(m, p, n, r):
     m.cyl("steel_dark", r, 0.014, np.asarray(p) + np.asarray(n) * 0.004, solids.look_basis(n), seg=10, bevel=0.003)
 
 
+def blind(m, a, axis, r):
+    """A flange with nothing beyond it, bolted over the end of a pipe."""
+    x = solids.look_basis(axis)
+    m.lathe("steel_dark", [(0, -0.03), (r + 0.05, -0.03), (r + 0.05, 0.0), (r, 0.006), (r, 0.035), (r + 0.05, 0.035), (r + 0.05, 0.05), (r * 0.4, 0.062), (0, 0.062)], a, x, 14)
+    for k in range(6):
+        t = np.pi * k / 3; p = a + (x[:, 0] * np.cos(t) + x[:, 1] * np.sin(t)) * (r + 0.025); m.cyl("steel", 0.009, 0.022, p + axis * 0.056, x, seg=6, bevel=0.003)
+
+
 def hold(m, h):
     a, b, n, r = np.array(h["a"]), np.array(h["b"]), np.array(h["n"]), h["r"]
     d = b - a; l = float(np.linalg.norm(d)); d = d / max(l, 1e-6)
@@ -90,15 +98,14 @@ def hold(m, h):
     if kind == "run":                    # a pipe goes on: straight, round one bend, or no further than a blind flange
         axis = np.array(h["axis"]); on = float((b - a) @ axis); c = a + axis * on; back = a - axis * 0.02
         if l < 0.02:
-            m.lathe("steel_dark", [(0, -0.03), (r + 0.05, -0.03), (r + 0.05, 0.0), (r, 0.006), (r, 0.035), (r + 0.05, 0.035), (r + 0.05, 0.05), (r * 0.4, 0.062), (0, 0.062)], a, solids.look_basis(axis), 14)
-            x = solids.look_basis(axis)
-            for k in range(6):
-                t = np.pi * k / 3; p = a + (x[:, 0] * np.cos(t) + x[:, 1] * np.sin(t)) * (r + 0.025); m.cyl("steel", 0.009, 0.022, p + axis * 0.056, x, seg=6, bevel=0.003)
+            blind(m, a, axis, r)
             return
         if np.linalg.norm(b - c) < 0.05:
             m.tube(h["mat"], [back, b + axis * 0.12], r, 14, grime=0.3); d = axis
         else:
             d = (b - c) / np.linalg.norm(b - c); m.tube(h["mat"], solids.fillet([back, c, b + d * 0.12], min(on * 0.9, 0.35, np.linalg.norm(b - c) * 0.8)), r, 14, grime=0.3)
+            if on < r * 2:               # no room for a bend: a tee, shut off on its far side
+                m.tube(h["mat"], [back, c + axis * (r + 0.05)], r, 14, grime=0.3); blind(m, c + axis * (r + 0.05), axis, r)
         if l > 0.12:                     # the joint
             m.lathe("steel_dark", [(r, -0.04), (r + 0.045, -0.04), (r + 0.045, 0.04), (r, 0.04)], a, solids.look_basis(axis), 14)
         m.lathe("steel_dark", [(r * 0.96, -0.1), (r + 0.075, -0.1), (r + 0.075, 0.022), (r + 0.06, 0.03), (r * 0.96, 0.03)], b, solids.look_basis(-d if abs(d @ n) < 0.8 else n), 14)

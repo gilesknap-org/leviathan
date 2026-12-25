@@ -7,7 +7,12 @@ class_name Afloat extends RefCounted
 #   end     a rope or cable with a free end         span    a long thing with too far between its supports
 #   open    a pipe or duct that stops in the open: nothing of anything else over its end or just in front of it
 #   sunk    most of it is inside something else
-# The physics server does the rays, in a space of its own.
+# What nobody can see from where a player can stand is left out. A level says what is particular to it in levels/<id>/afloat.json:
+#   mended      true once nothing is left: from then on the test floating holds it to that
+#   shell       beginnings of names of meshes that are its floor and walls: Geo/Hall
+#   whole       nodes that are one thing, however many loose meshes they are made of: Play/Wheel
+#   exceptions  held by nothing and right so: {name, at (or not), why}
+# How to work with it: docs/FLOATING.md.
 
 const TOUCH := 0.02
 ## Kit pieces that are the room itself.
@@ -22,18 +27,6 @@ const LONG: Array[String] = ["duct", "pipe_straight", "pipe_long", "catwalk", "b
 const STRUNG: Array[String] = ["string_lights", "washing_line", "flashcards_line"]
 ## Meshes that are the walls and floor of a place built by code.
 const SHELLS: Array[String] = ["/Shell"]
-## The same, by the names one level gives them.
-const SHELLS_OF := {
-	&"kettle": ["Geo/Hall", "Geo/Floor", "Geo/Landing"],
-	&"heights": ["Geo/stone__", "Geo/sand__", "Geo/grass__"],
-}
-## Held by nothing you could touch, and right so: [level, what it is called, near which place or nothing, why].
-const AFLOAT := [
-	[&"l1_station", "cutter", null, "a boat, afloat at the jetty"],
-	[&"l1_station", "body_bag", Vector3(6.2, -4.9, -41), "adrift in the flooded tunnel"],
-	[&"l1_station", "Geo/BentRail", null, "a broken steel rail, still welded on at its top"],
-	[&"l1_station", "Play/Puzzle_boiler/Boiler/Mains/Mesh/0", null, "its end faces the turning tiles: closing that gap is the puzzle"],
-]
 ## Ropes and cables, by the name of their node: Cable, Rope3, WashingLineCords.
 const LINES := "^(Cable|Rope|[A-Za-z0-9]*Cords)[0-9]*$"
 
@@ -58,6 +51,7 @@ class Item:
 	var rule := &"stand"            # ground, stand, fixed, line
 	var long := false
 	var small := false              # belongs to a scatter
+	var index := 0
 	var body: RID
 	var box := AABB()
 	var middle := Vector3.ZERO
@@ -69,6 +63,9 @@ class Item:
 
 var items: Array[Item] = []
 var hidden: Array[String] = []
+## Findings nobody can see.
+var out_of_sight := 0
+var _own := {}
 ## Placed by code while nothing renders: where they are cannot be asked.
 var unseen: Array[String] = []
 var findings: Array[Dictionary] = []
@@ -103,9 +100,14 @@ static func open(id: StringName, tree: SceneTree) -> Node:
 		await tree.physics_frame
 	return level
 
+static func own_rules(id: StringName) -> Dictionary:
+	var file := "res://levels/%s/afloat.json" % id
+	return JSON.parse_string(FileAccess.get_file_as_string(file)) if FileAccess.file_exists(file) else {}
+
 ## Everything under `top`. Await it: the space needs a frame or two.
 func scan(top: Node) -> Array[Dictionary]:
 	_top = top
+	_own = own_rules(Game.level_id)
 	_front = PhysicsServer3D.space_create()
 	PhysicsServer3D.space_set_active(_front, true)
 	_ray.hit_back_faces = true
@@ -145,7 +147,8 @@ func scan(top: Node) -> Array[Dictionary]:
 		_free_end(i)
 		_open_ends(i)
 		_sunk(i)
-	print("     %d items, %d rays, %d ms to gather, %d ms to scan" % [items.size(), rays, t2 - t, Time.get_ticks_msec() - t2])
+	_leave_unseen()
+	print("     %d items, %d rays, %d ms to gather, %d ms to scan, %d findings nobody can see" % [items.size(), rays, t2 - t, Time.get_ticks_msec() - t2, out_of_sight])
 	return findings
 
 func free_space() -> void:
@@ -169,6 +172,9 @@ func _collect(node: Node) -> void:
 	if node is CanvasLayer or node is GPUParticles3D or node is Camera3D or node is SubViewport:
 		return
 	if node is Enemy or node is Player or node is WorldEffect:
+		return
+	if _own.get("whole", []).has(String(_top.get_path_to(node))):
+		_collect_whole(node)
 		return
 	if node is MultiMeshInstance3D:
 		_collect_multi(node)
@@ -194,6 +200,17 @@ func _collect_thing(node: Node3D) -> void:
 			return
 		it.name += ":" + (node as LightFixture).kind
 		it.rule = &"stand" if (node as LightFixture).kind in ["desk", "flood", "mast"] else &"fixed"
+	for m: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+		if m.is_visible_in_tree() and _solid_look(m, m.mesh):
+			it.parts.append([_geom(m.mesh), m.global_transform])
+	if it.parts:
+		_add(it)
+
+func _collect_whole(node: Node3D) -> void:
+	var it := Item.new()
+	it.node = node
+	it.name = String(_top.get_path_to(node))
+	it.rule = &"fixed"
 	for m: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
 		if m.is_visible_in_tree() and _solid_look(m, m.mesh):
 			it.parts.append([_geom(m.mesh), m.global_transform])
@@ -292,7 +309,7 @@ func _collect_mesh(node: MeshInstance3D) -> void:
 		it.node = node
 		it.name = path + ("/%d" % i if pieces.size() > 1 else "")
 		it.rule = &"line" if line else &"fixed"
-		if SHELLS.any(func(s: String) -> bool: return s in path) or SHELLS_OF.get(Game.level_id, []).any(func(s: String) -> bool: return path.begins_with(s)):
+		if SHELLS.any(func(s: String) -> bool: return s in path) or _own.get("shell", []).any(func(s: String) -> bool: return path.begins_with(s)):
 			it.rule = &"ground"
 		it.long = not String(node.name).begins_with("Holds")
 		it.parts.append([pieces[i], node.global_transform])
@@ -320,6 +337,7 @@ func _collect_model(node: MeshInstance3D) -> void:
 
 func _add(it: Item) -> void:
 	_measure(it)
+	it.index = items.size()
 	items.append(it)
 
 func _measure(it: Item) -> void:
@@ -595,7 +613,7 @@ func _spans(it: Item, at: PackedVector3Array) -> bool:
 			var near := INF
 			for p in at:
 				near = minf(near, p.distance_to(end))
-			if near < (0.12 if it.node is MeshInstance3D else 0.3):
+			if near < (0.12 if it.node is MeshInstance3D else 0.3) or _buried(it.index, end):
 				return true
 		it.why = "end"
 		return false
@@ -712,7 +730,10 @@ func _free_end(i: int) -> void:
 			return
 
 func _is_afloat(it: Item) -> bool:
-	return AFLOAT.any(func(a: Array) -> bool: return a[0] == Game.level_id and it.name.begins_with(a[1]) and (a[2] == null or it.middle.distance_to(a[2]) < 1.0))
+	for e: Dictionary in _own.get("exceptions", []):
+		if it.name.begins_with(e.name) and (not e.has("at") or it.middle.distance_to(Vector3(e.at[0], e.at[1], e.at[2])) < 1.0):
+			return true
+	return false
 
 ## Something to be seen of which next to nothing shows.
 func _sunk(i: int) -> void:
@@ -734,6 +755,76 @@ func _sunk(i: int) -> void:
 		f.lead = f
 		f.count = 1
 		findings.append(f)
+
+# ---- What can be seen ---------------------------------------------------------------------
+
+## Where eyes can be: over the walkable ground, one place for every metre and a half.
+func _eyes() -> PackedVector3Array:
+	var cells := {}
+	for region: NavigationRegion3D in _top.find_children("*", "NavigationRegion3D", true, false):
+		for v in region.navigation_mesh.get_vertices() if region.navigation_mesh else PackedVector3Array():
+			var at := region.global_transform * v + Vector3.UP * 1.6
+			cells[Vector3i((at / 1.5).floor())] = at
+	return PackedVector3Array(cells.values())
+
+func _leave_unseen() -> void:
+	var eyes := _eyes()
+	if eyes.is_empty():
+		return
+	var seen := {}
+	var looked := {}
+	for f in findings:
+		if seen.has(f.lead.index) or looked.get(f.lead.index, 0) > 12:
+			continue
+		looked[f.lead.index] = looked.get(f.lead.index, 0) + 1
+		if _is_seen(f, eyes):
+			seen[f.lead.index] = true
+	var kept: Array[Dictionary] = []
+	for f in findings:
+		if seen.has(f.lead.index):
+			kept.append(f)
+		else:
+			out_of_sight += int(f.lead == f)
+	findings = kept
+
+func _is_seen(f: Dictionary, eyes: PackedVector3Array) -> bool:
+	var it := items[f.index]
+	var spots: Array[Vector3] = [f.at]
+	for part: Array in it.parts.slice(0, 0 if f.why in ["open", "end"] else 4):
+		var points := (part[0] as Geom).points
+		for k in 4:
+			spots.append(part[1] * points[points.size() * k / 4])
+	var near: Array = []
+	for eye in eyes:
+		var far := eye.distance_to(f.at)
+		# Smaller than two pixels from there: the gap under it, or the thing itself
+		if far - it.box.size.length() < 60.0 and (f.why not in ["air", "tips"] or f.gap > far * 0.0025) and it.box.size.length() > far * 0.004:
+			near.append([far, eye])
+	near.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	for k in range(0, near.size(), maxi(1, near.size() / 60)):
+		for spot in spots:
+			if _clear(near[k][1], spot, f.index):
+				return true
+	return false
+
+func _clear(eye: Vector3, spot: Vector3, i: int) -> bool:
+	_ray.from = eye
+	_ray.to = spot + (eye - spot).normalized() * 0.03
+	var skip: Array[RID] = [items[i].body]
+	for turn in 4:
+		_ray.exclude = skip
+		var hit := cast()
+		if not hit or not items[_by_body[hit.rid]].held:
+			return true
+		if not _glass(items[_by_body[hit.rid]].node):
+			return false
+		skip.append(hit.rid)
+	return false
+
+func _glass(node: Node) -> bool:
+	var m := node as MeshInstance3D
+	var mat := (m.material_override if m.material_override else m.get_active_material(0)) if m and m.mesh and m.mesh.get_surface_count() else null
+	return mat is BaseMaterial3D and (mat as BaseMaterial3D).transparency != BaseMaterial3D.TRANSPARENCY_DISABLED
 
 # ---- Ends of pipes ------------------------------------------------------------------------
 
@@ -820,7 +911,7 @@ func pipe_ends(it: Item) -> Array:
 			continue
 		out.append({at = xf * c, out = (xf.basis * (way if ahead < -behind else -way)).normalized(), r = r * xf.basis.x.length()})
 	# A rod that is no pipe: too short to be one, and nobody calls it that
-	if not ["Pipe", "Mains", "Duct", "Hose", "Conduit"].any(func(n: String) -> bool: return n in it.name):
+	if not _called_pipe(it):
 		return out.filter(func(e: Dictionary) -> bool: return it.box.size.length() > 2.5 and absf(e.out.y) < 0.7 and e.r > 0.035)
 	return out
 
@@ -834,8 +925,13 @@ func _closed(i: int, e: Dictionary) -> bool:
 			hits += 1
 	return hits >= 5
 
-## A length of pipe left lying on the ground or on others like it: open ends are what it has.
+func _called_pipe(it: Item) -> bool:
+	return ["Pipe", "Mains", "Duct", "Hose", "Conduit"].any(func(n: String) -> bool: return n in it.name)
+
+## A length of pipe left lying on the ground or on others like it: open ends are what it has. So does a log or a kerb.
 func _lies(i: int, e: Dictionary) -> bool:
+	if items[i].node is MeshInstance3D and not _called_pipe(items[i]) and absf(e.out.y) < 0.4:
+		return not _hit(i, e.at, e.at + Vector3.DOWN * (e.r * 1.6)).is_empty()
 	if not items[i].node is MultiMeshInstance3D or not items[i].name.begins_with("pipe_") or absf(e.out.y) > 0.4:
 		return false
 	return not _hit(i, e.at, e.at + Vector3.DOWN * (e.r * 3.5)).is_empty()

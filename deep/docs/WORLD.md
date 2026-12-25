@@ -153,6 +153,7 @@ taller than the climb. A ladder on a wall with no floor above it drops you back 
 
 1. `build.sh check` has no problems, and the map shows no joins you did not mean. "Rests on nothing" can be a false alarm for things on shelves,
    which have no collision, and things that float on purpose.
+   Nothing a player can see hangs in the air: `build.sh float` and `build.sh mend`, see [FLOATING.md](FLOATING.md).
 2. **A bot walks it from start to exit with keys and mouse.** Copy `levels/l1_station/test/`: it opens doors by hand, climbs, leaps, throws switches
    and fights, and says where it stuck. Start with `calm=1` (cannot be hurt), then without. Several builders share this machine: to stop a run of yours, match its full
    path (`pkill -f l2_workings/test/walk.gd`), never just `walk.gd`. It finds what the check cannot: missing collision, unwinnable

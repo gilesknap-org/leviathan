@@ -175,16 +175,16 @@ def rug(w, d, mats=("fabric_blanket", "fabric_white", "tarp")):
 
 
 def bunting(a, b, n=14, sag=0.28, mats=("paint_red", "paint_mustard", "paint_teal", "fabric_white")):
-    """Pennants cut from old signal flags, on a string."""
-    m = Mesh(); a, b = np.array(a, float), np.array(b, float)
+    """Pennants cut from old signal flags, and the string they are on."""
+    m, rope = Mesh(), Mesh(); a, b = np.array(a, float), np.array(b, float)
     at = lambda t: a + (b - a) * t - np.array([0, sag * 4 * t * (1 - t), 0])
-    m.tube("rope", [at(t) for t in np.linspace(0, 1, 18)], 0.004, 5)
+    rope.tube("rope", [at(t) for t in np.linspace(0, 1, 18)], 0.004, 5)
     along = (b - a) / np.linalg.norm(b - a); side = np.cross(along, (0, 1, 0))
     for i in range(n):
         p = at((i + 0.5) / n)
         v = [p - along * 0.075, p + along * 0.075, p - np.array([0, 0.19, 0]) + side * RNG.uniform(-0.03, 0.03)]
         m.add(mats[i % len(mats)], v * 2, [side] * 3 + [-side] * 3, [(0, 1, 2), (3, 5, 4)], wear=0.0, grime=0.2)
-    return m
+    return m, rope
 
 
 def books(n, height=0.2, mats=("paint_red", "paint_green", "leather", "paint_blue", "paint_mustard", "cardboard")):
