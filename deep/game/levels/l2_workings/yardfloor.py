@@ -41,5 +41,5 @@ def build(L):
     ballast(L, YARD, rng); ballast(L, INCLINE[:3], rng, 3)
     spill(L, -14.5, 31, 1.5, 150, rng); spill(L, 15.5, 29.5, 1.7, -140, rng)
     # Water in the one real dip there, between the track and the crates: the ground gives it its edge
-    L.water(-3.5, 27.1, 1.9, 33.2, -0.27, depth=0.1, wade=False, shallow="4a3426", deep="0a0605", clarity=26.0, ripple=0.2, refraction=0.012, foam=0.0, caustic_energy=0.0)
+    L.water(-3.5, 27.1, 1.9, 33.2, -0.27, "puddle", depth=0.1, wade=False)
     L.effect("drip", -1.6, 7.4, 30.0, size=(0.6, 1, 0.6))
