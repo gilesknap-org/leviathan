@@ -28,23 +28,31 @@ def stones(p, pts, mat, seed=0, cuts=9):
         p.rock((x, y, z), (k, k * .85, k * .68), mat, seed * 97 + i, cuts)
 
 
-def slab(p, c, w, d, t, r, seed=0, m=CON, bars=True, n=9):
-    """Broken plate of reinforced concrete with bent bars out of its edges."""
+def slab(p, c, w, d, t, r, seed=0, m=CON, bars=True, n=9, seg=0):
+    """Broken plate of reinforced concrete: crumbled rim, straight bars out of two sides, bent all one way by the fall."""
     import random
     g = random.Random(seed)
     poly = []
-    for i in range(n):
-        a = TAU * i / n + g.uniform(-.2, .2)
-        k = 1 / max(abs(math.cos(a)), abs(math.sin(a))) * g.uniform(.78, 1)
+    for i in range(n * 2):
+        a = TAU * i / (n * 2) + g.uniform(-.09, .09)
+        k = 1 / max(abs(math.cos(a)), abs(math.sin(a))) * (g.uniform(.86, 1) if i % 2 else g.uniform(.74, .93))
         poly.append((math.cos(a) * w / 2 * k, math.sin(a) * d / 2 * k))
+    N = len(poly)
     with p.at(c, r):
-        p.prism(poly, t, m, .018)
+        low = [(x * g.uniform(.86, 1.02), y * g.uniform(.86, 1.02)) for x, y in poly]
+        mid = [(x * g.uniform(.99, 1.06), y * g.uniform(.99, 1.06)) for x, y in poly]
+        vs = [V(x, y, t / 2 + .012 * g.uniform(-1, 1)) for x, y in poly] + [V(x, y, t * g.uniform(-.2, .15)) for x, y in mid] + [V(x, y, -t / 2) for x, y in low] + [V(0, 0, t / 2), V(0, 0, -t / 2)]
+        fs = [(k * N + i, (k + 1) * N + i, (k + 1) * N + (i + 1) % N, k * N + (i + 1) % N) for k in (0, 1) for i in range(N)] + [(i, (i + 1) % N, 3 * N) for i in range(N)] + [(2 * N + (i + 1) % N, 2 * N + i, 3 * N + 1) for i in range(N)]
+        p.mesh(vs, fs, m, None, .15)
         if bars:
-            for i in range(0, n):
-                x, y = poly[i]
-                L = g.uniform(.12, .5)
-                q = V(x, y, 0).normalized()
-                p.tube([V(x, y, 0) * .9, V(x, y, 0) + q * L * .5, V(x, y, 0) + q * L + V(g.uniform(-.1, .1), g.uniform(-.1, .1), g.uniform(-.25, .12))], .009, RUST, 4, wear=0)
+            k = max(2, round(d / .24))
+            for i in range(k):
+                y = (i + .5) / k * d * .74 - d * .37
+                for s_ in (-1, 1):
+                    L = g.uniform(.10, .42) * min(1, w)
+                    x0 = s_ * w * .36
+                    dz = -.55 * L * g.uniform(.5, 1.3)
+                    p.tube([(x0, y, 0), (s_ * w * .49, y, 0), (s_ * (w * .49 + L * .6), y + .02, dz * .25), (s_ * (w * .49 + L), y + .05 * g.uniform(-1, 1), dz)], .009, RUST, 4, wear=0, caps=False)
     return poly
 
 
@@ -145,7 +153,7 @@ def set_cables_a(a):
         d = .10 + .055 * i
         if i == 2:
             pts = sag((-2, y, z - .10), (-1.5, y, z), .02, 3) + sag((-1.5, y, z), (-.1, y, z), .22)[1:] + [V(.05, .10, -.25), V(.10, .14, -.60), V(.06, .20, -.88)]
-            p.tube(pts, r, CAB[i], 6, wear=0)
+            p.tube(smooth(pts, 2), r, CAB[i], 6, wear=0)
             for k in range(3):
                 p.tube([(.06, .20, -.87), (.05 + .03 * k, .21 + .02 * k, -.93), (.02 + .05 * k, .20 + .03 * k, -.97)], .004, BRASS, 3, wear=0)
             continue
@@ -185,7 +193,7 @@ def set_cables_b(a):
             pts = [V(x, y + .015 * math.sin(x * 3 + i), tray(x) + r + .01) for x in (-2, -1.3, -.6, .1, .6, 1.0, 1.4, 1.8)]
         end = pts[-1]
         pts += [end + V(.16, .03 * (i - 2.5), -.22 - .03 * i), end + V(.14 + .02 * i, .06 * (i - 2.5), -.45 - .05 * i)]
-        p.tube([v for v in fillet(pts, .15, 2)] if i in (1, 4) else pts, r, CAB[i], 6, wear=0)
+        p.tube(smooth(pts, 3 if i in (1, 4) else 2), r, CAB[i], 6, wear=0)
         for k in range(2):
             e = pts[-1]
             p.tube([e, e + V(.02 * k, .02, -.05), e + V(.05 * k - .02, .03, -.09)], .004, BRASS, 3, wear=0)
@@ -211,13 +219,13 @@ def set_cables_c(a):
         L = g.uniform(.7, 1.3)
         dx, dy = math.sin(t) * L, math.cos(t) * .5 * L + .35
         pts = [(x0, .17, .88 - .16 * (i % 3)), (x0 + .02 * (i - 4), .27, .70 - .1 * (i % 3)), (x0 + .05 * (i - 4), .34, .20), (x0 + .08 * (i - 4) + .02, .46, r), (x0 + dx * .6 + .12 * math.sin(i * 2), .3 + dy * .62, r + .012 * (i % 3)), (x0 + dx, .3 + dy * .8, r), (x0 + dx * 1.15 + .1 * math.cos(i * 3), .3 + dy * 1.05, r)]
-        p.tube(fillet(pts, .10, 2), r, CAB[i % 6], 5, wear=0)
+        p.tube(smooth(pts, 3), r, CAB[i % 6], 5, wear=0)
     for k in range(3):
         p.tube([(-.95 + math.cos(t) * (.21 - .01 * k), -.25 + math.sin(t) * (.21 - .01 * k), .025 + .042 * k) for t in [TAU * j / 12 for j in range(12)]], .022, RUB, 5, closed=True, wear=0)
     with p.at((1.0, -.35, 0), rot(0, 0, 20)):
         for s in (-1, 1):
             p.cyl((s * .17, 0, .26), .26, .03, TIMBER, (1, 0, 0), 14, .005)
-        p.cyl((0, 0, .26), .16, .32, home("cord"), (1, 0, 0), 12, 0, wear=0), p.tube([(-.05, .16, .27), (-.06, .22, .10), (-.05, .36, .016), (-.25, .60, .016), (-.55, .62, .016)], .016, home("cord"), 5, wear=0)
+        p.cyl((0, 0, .26), .16, .32, home("cord"), (1, 0, 0), 12, 0, wear=0), p.tube(smooth([(-.05, .16, .27), (-.06, .24, .10), (-.05, .38, .016), (-.25, .60, .016), (-.55, .62, .016)], 3), .016, home("cord"), 5, wear=0)
     a.marker("spark", (0, .24, .80))
     p.col((-.35, -.23, 0), (.35, .23, 1.13)), p.col((.72, -.62, 0), (1.28, -.08, .5))
 
@@ -229,10 +237,10 @@ def set_fall_a(a):
     p, q = a.part(), a.part("lamp")
     slab(p, (-.35, .95, .98), 2.7, 2.1, .20, rot(52, 0, 6), 3, n=10), slab(p, (1.2, 1.35, .34), 1.2, .95, .18, rot(-14, 18, 30), 8, n=8), slab(p, (-1.5, 1.7, .12), .8, .7, .18, rot(4, -6, 50), 11, n=7)
     g = p.rng
-    stones(p, [(g.uniform(-1.9, 1.8), abs(g.gauss(1.35, .42)), 0, g.uniform(.10, .34)) for _ in range(22)], CON, 2)
+    stones(p, [(g.uniform(-1.9, 1.8), abs(g.gauss(1.35, .42)), 0, g.uniform(.12, .20) + .28 * g.random() ** 3) for _ in range(30)], CON, 2)
     stones(p, [(g.uniform(-1.2, 1.0), g.uniform(.15, .6), .06, g.uniform(.25, .5)) for _ in range(6)], CON, 5)
     p.tube([(-1.35, .45, 3.6), (-1.32, .60, 2.9), (-1.10, .95, 2.45), (-.7, 1.2, 2.2)], .035, STEEL, 6), p.tube([(-.95, .3, 3.6), (-.95, .42, 2.95), (-.70, .75, 2.75)], .025, RUST, 5)
-    p.tube([(.9, .5, 3.6), (.92, .55, 2.9), (.80, .75, 2.32)], .010, RUB, 5, wear=0)
+    p.tube(smooth([(.9, .5, 3.6), (.94, .53, 2.9), (.80, .75, 2.32)], 4), .010, RUB, 5, wear=0)
     with p.at((.80, .75, 2.32), rot(0, 62, 12)):
         p.box((.55, 0, 0), (1.2, .12, .06), CREAM, .010), p.box((-.02, 0, -.04), (.05, .10, .05), GREY, .004), p.box((1.12, 0, -.04), (.05, .10, .05), GREY, .004)
     with q.at((.80, .75, 2.32), rot(0, 62, 12)):
@@ -263,12 +271,12 @@ def set_fall_b(a):
         p.box((g.uniform(-1.1, 1.1), g.uniform(-.9, .9), .06 + .05 * i), (g.uniform(1.2, 2.1), .18, .03), TIMBER, .004, rot(g.uniform(-5, 8), g.uniform(-9, 9), g.uniform(0, 180)), grain=0)
     p.box((.3, .55, .85), (2.3, .16, .035), TIMBER, .004, rot(12, -38, -30), grain=0)
     slab(p, (.35, .75, .16), .95, .75, .15, rot(8, 12, 20), 21, n=8), slab(p, (-1.05, -.65, .14), .75, .65, .14, rot(-10, 6, 70), 24, n=7)
-    stones(p, [(g.gauss(0, .75), g.gauss(0, .62), .02, g.uniform(.09, .30)) for _ in range(24)], CON, 7)
+    stones(p, [(g.gauss(0, .75), g.gauss(0, .62), .02, g.uniform(.10, .18) + .26 * g.random() ** 3) for _ in range(34)], CON, 7)
     pipe(p, [(-1.5, -.2, 3.7), (-1.5, -.2, 3.2), (-.75, .0, 2.35), (-.55, .05, 1.75)], .045, RUST, .15, seg=7)
     for i in range(5):
         x, y = .5 + .16 * i, -.3 + .1 * (i % 3)
         L = (1.1, 1.75, .8, 1.4, 2.0)[i]
-        p.tube([(x, y, 3.7), (x + .03, y, 3.7 - L * .4), (x + .10 * (-1) ** i, y + .08, 3.7 - L * .8), (x + .05, y + .12, 3.7 - L)], (.016, .010, .020, .012, .008)[i], CAB[i], 5, wear=0)
+        p.tube(smooth([(x, y, 3.7), (x + .03, y, 3.7 - L * .4), (x + .10 * (-1) ** i, y + .08, 3.7 - L * .8), (x + .05, y + .12, 3.7 - L)], 3), (.016, .010, .020, .012, .008)[i], CAB[i], 5, wear=0)
     for i in range(4):
         p.tube([(-.9 + .45 * i, .5, 3.7), (-.88 + .45 * i, .52, 3.35), (-.75 + .42 * i, .60, 3.12 + .06 * i)], .009, RUST, 4, wear=0)
     a.marker("spark", (.71, -.2, 1.95)), a.marker("drip", (-.55, .05, 1.70)), a.marker("dust", (0, 0, 2.6))
@@ -278,24 +286,26 @@ def set_fall_b(a):
 # -- rubble ------------------------------------------------------------------------------------------------------
 def heap(p, a, L, D, H, mat, seed, n=26, corner=False, big=5):
     """Loose heap along the wall: a low skirt that runs out to nothing, stones half sunk into it."""
+    p.max_angle = 32
     def h(x, y):
         if corner:
             s = max(0, 1 - ((x / L) ** 1.1 + (y / D) ** 1.1) * (1 + .35 * n3(x * 1.8, y * 1.8, seed)))
         else:
             e = max(0, 1 - abs(x / (L / 2)) ** 3.5)
             s = max(0, e ** .5 - y / D * (1 + .5 * n3(x * 1.5, 0, seed)))
-        return H * s ** 1.5 * (1 + .45 * n3(x * 1.7, y * 2, seed + 3)) + .05 * s * n3(x * 7, y * 7, seed)
+        k, s = min(1, s * 4), min(s, .66 + .1 * s) / .72
+        return H * s ** 1.35 * (1 + .40 * n3(x * 1.7, y * 2, seed + 3)) + .09 * k * n3(x * 4.5, y * 4.5, seed) + .045 * k * n3(x * 11, y * 11, seed + 1) - .05 + .03 * n3(x * 2.2, y * 2.2, seed + 8) * (s < .3)
     x0, x1 = (0, L) if corner else (-L / 2, L / 2)
-    grid(p, lambda s, r: (x0 + (x1 - x0) * s, D * r, h(x0 + (x1 - x0) * s, D * r) - .012), 22, 10, mat, uv=lambda s, r, v: (v.x * .5, v.y * .5), flip=False)
+    grid(p, lambda s, r: (x0 + (x1 - x0) * s, D * r, h(x0 + (x1 - x0) * s, D * r)), 30, 15, mat, uv=lambda s, r, v: (v.x * .5, (v.y - v.z * 1.1) * .5), flip=False, keep=lambda v: v.z > -.045)
     g = p.rng
     pts = []
     for i in range(n):
-        k = g.uniform(.09, .22) if i >= big else g.uniform(.32, .58)
+        k = g.uniform(.08, .16) + .16 * g.random() ** 2 if i >= big else g.uniform(.32, .58)
         for _ in range(30):
             x, y = g.uniform(x0 + .1, x1 - .1), D * g.uniform(.04, .95) ** 1.2
-            if h(x, y) > (.012 if i >= big else H * .25):
+            if h(x, y) > (-.02 if i >= big else H * .22):
                 break
-        pts.append((x, y, h(x, y) + k * .10, k))
+        pts.append((x, y, max(0, h(x, y)) + k * .10, k))
     stones(p, pts, mat, seed, 10)
     return h
 
@@ -304,32 +314,32 @@ def heap_col(p, L, D, H):
     p.hull([(x * L / 2, y, z) for x, y, z in ((-.95, 0, 0), (.95, 0, 0), (-.7, D * .8, 0), (.7, D * .8, 0), (-.6, 0, H * .85), (.6, 0, H * .85), (-.5, D * .25, H * .75), (.5, D * .25, H * .75))])
 
 
-@prop(**{**ATWALL, "budget": 2500}, sockets="4 m along the wall, 1.3 m deep, 0.7 m high; ends run out to nothing, overlap or turn them freely")
+@prop(**{**ATWALL, "budget": 3500}, sockets="4 m along the wall, 1.3 m deep, 0.7 m high; ends run out to nothing, overlap or turn them freely")
 def set_rubble_a(a):
     """Concrete rubble along the foot of a wall, with bars, a broken lamp and one boot."""
     p = a.part()
-    heap(p, a, 4, 1.3, .72, CON, 1, 24)
+    heap(p, a, 4, 1.3, .72, CON, 1, 46, big=7)
     slab(p, (.7, .42, .48), .95, .7, .14, rot(38, 6, 14), 5, n=8), slab(p, (-1.0, .60, .24), .7, .55, .12, rot(18, -10, -30), 9, n=7)
     p.tube([(-.3, .2, .5), (-.1, .5, .62), (.15, .72, .45)], .010, RUST, 4, wear=0), p.tube([(-1.6, .2, .2), (-1.3, .65, .34), (-1.35, .95, .10)], .010, RUST, 4, wear=0)
     with p.at((-.35, .98, .10), rot(60, 20, 200)):
-        p.prism([(-.10, 0), (.17, 0), (.18, .05), (.10, .10), (.02, .13), (.01, .28), (-.10, .28)], .085, LEATH, .014, "yz")
+        boot(p, slouch=1, seed=3)
     heap_col(p, 4, 1.3, .72)
 
 
-@prop(**{**ATWALL, "budget": 2500}, sockets="4 m along the wall, 1.5 m deep, 0.9 m high; ends run out to nothing")
+@prop(**{**ATWALL, "budget": 3500}, sockets="4 m along the wall, 1.5 m deep, 0.9 m high; ends run out to nothing")
 def set_rubble_b(a):
     """Fallen rock at the foot of a mine wall, a split prop under it."""
     p = a.part()
-    heap(p, a, 4, 1.5, .92, ROCK, 4, 30, big=8)
+    heap(p, a, 4, 1.5, .92, ROCK, 4, 50, big=11)
     p.box((.35, .70, .50), (1.9, .17, .17), TIMBER, .015, rot(6, 16, -22), grain=0), p.box((-1.15, .85, .22), (1.1, .16, .05), TIMBER, .006, rot(12, -10, 34), grain=0)
     heap_col(p, 4, 1.5, .92)
 
 
-@prop(**{**ATWALL, "budget": 2300, "origin": "floor, in the corner: walls on z = 0 and on x = 0, the heap spreads to +X and -Z"}, sockets="2.4 x 2.2 m corner; turn 90 degrees for the other hand")
+@prop(**{**ATWALL, "budget": 3500, "origin": "floor, in the corner: walls on z = 0 and on x = 0, the heap spreads to +X and -Z"}, sockets="2.4 x 2.2 m corner; turn 90 degrees for the other hand")
 def set_rubble_c(a):
     """Corner heap: rock, dust and a crushed bucket. Hides the dead corner of any room."""
     p = a.part()
-    heap(p, a, 2.4, 2.2, 1.15, ROCK, 6, 28, True, 6)
+    heap(p, a, 2.4, 2.2, 1.15, ROCK, 6, 44, True, 9)
     p.lathe([(.12, 0), (.15, .26), (.155, .265), (.14, .25), (.11, .02), (0, .02)], STEEL, (1.15, .72, .22), (.6, .7, .3), 11, squash=.7)
     p.box((.62, .75, .62), (1.3, .15, .05), TIMBER, .006, rot(4, 28, 52), grain=0)
     p.hull([(0, 0, 0), (2.0, 0, 0), (0, 1.8, 0), (1.1, 1.0, 0), (0, 0, 1.0), (.9, 0, .6), (0, .8, .6), (.5, .5, .6)])
@@ -348,17 +358,17 @@ def set_crates_a(a):
         w = .06 * n3(s * 4, r * 6, 3)
         lift = .25 * max(0, s - .55) * max(0, r - .5) * 6
         if u < .9:
-            y, z = -.46 - .10 * (.9 - u) / .9, .55 + 1.02 * u / .9
+            y, z = -.50 - .10 * (.9 - u) / .9, .55 + 1.05 * u / .9
         elif u < 1.75:
-            y, z = -.46 + (u - .9), 1.585
+            y, z = -.50 + (u - .9) * 1.12, 1.60 + .02 * math.sin(s * 9)
         else:
             k = u - 1.75
-            y, z = .42 + .16 * k + lift, 1.57 - k * (.98 - .2 * lift)
-        edge = max(0, (abs(x + .42) - .52) / .3)
+            y, z = .46 + .16 * k + lift, 1.60 - k * (.98 - .2 * lift)
+        edge = max(0, (abs(x + .44) - .56) / .3)
         if edge > 0:
             z -= min(.8, edge * .52) if z > 1.0 else 0
         return x, y + w, z + .02 * n3(x * 5, y * 5, 1) + w * .3
-    sheet(p, tarp, 14, 18, FAB, 1.75, 3.0, t=.02)
+    sheet(p, tarp, 14, 18, FAB, 3.5, 6.0, t=.02)
     p.tube([(-1.0, .55, 1.35), (-.4, .52, 1.28), (.35, .56, 1.12)], .010, ROPE, 4, wear=0)
     book(p, .95, .72, .40, 4, 10), cup(p, .82, .80, .40, "enamel_cream", 2)
     a.marker("item", (1.02, .68, .42))
@@ -369,16 +379,19 @@ def set_crates_b(a):
     """One crate opened in a hurry: lid thrown off, wood wool everywhere, bottles nobody came back for."""
     p = a.part()
     crate_lo(p, -.70, -.10, 0, .95, .85, .85, -4), crate_lo(p, -.68, -.08, .85, .70, .62, .48, 10), crate_lo(p, .38, .0, 0, 1.0, .75, .55, 5, open_=True), crate_lo(p, 1.12, -.15, 0, .45, .6, .35, -14)
-    W = home("rope")
-    p.blob((.38, .0, .36), .46, W, 2, .25, 5, (.95, .68, .38), 2, r_=rot(0, 0, 5))
+    W = home("canvas")
+    p.blob((.38, .0, .36), .46, W, 2, .45, 9, (.95, .68, .38), 2, r_=rot(0, 0, 5))
     for i in range(4):
         with p.at((.10 + .18 * i, .02 + .06 * (-1) ** i, .44), rot(14 * (-1) ** i, 10 * (i - 1), 0)):
             bottle_(p, 0, 0, 0, ("enamel_blue", "clay")[i % 2], .036, .25)
     g = p.rng
-    for i in range(18):
-        x, y = .4 + g.gauss(0, .45), .62 + g.gauss(0, .20)
-        t = g.uniform(0, 6)
-        p.tube([(x, y, .008), (x + .07 * math.cos(t), y + .07 * math.sin(t), .03), (x + .13 * math.cos(t + .8), y + .13 * math.sin(t + .8), .008)], .006, W, 3, caps=False, wear=0)
+    for i in range(9):
+        x, y, k = .35 + g.gauss(0, .42), .60 + g.gauss(0, .16), g.uniform(.05, .13)
+        p.blob((x, y, .012), k, W, 1, .5, 14, (1.3, .9, .28), i, wear=0)
+        for j in range(3):
+            t = g.uniform(0, 6)
+            u = V(math.cos(t), math.sin(t), 0)
+            p.tube([V(x, y, .02) + u * k * .6, V(x, y, .035) + u * k * 1.3, V(x, y, .006) + u * k * 1.9 + V(-u.y, u.x, 0) * .04], .004, W, 3, caps=False, wear=0)
     with p.at((.98, .40, .30), rot(62, 0, -60)):
         for i in range(4):
             p.box((0, -.27 + .18 * i, 0), (.98, .165, .022), TIMBER, .004, grain=0)
@@ -394,17 +407,16 @@ def set_crates_c(a):
     """Store corner: crates, sacks and tins stacked against a wall by somebody who meant to stay the winter."""
     p = a.part()
     crate_lo(p, -.90, .48, 0, .95, .85, .80), crate_lo(p, -.92, .45, .80, .85, .75, .65, 3), crate_lo(p, -.88, .42, 1.45, .55, .5, .42, -8), crate_lo(p, .10, .45, 0, .85, .80, .70, -2), crate_lo(p, .12, .42, .70, .60, .55, .45, 5)
-    for x, y, z, r, k in ((.98, .42, .0, 0, 1), (1.02, .40, .24, 8, 2), (.95, .44, .47, -10, 3), (.75, .92, 0, 70, 4)):
-        c0 = len(p.verts)
-        p.blob((x, y, z + .13), .36, home(("canvas", "linen", "canvas")[k % 3]), 2, .10, 2, (1.0, .72, .42), k, r_=rot(0, 0, r), flatten=-.12)
-        p.tube([(x - .36, y - .03, z + .15), (x - .43, y, z + .17), (x - .50, y + .03, z + .14)], .035, home("canvas"), 5, radii=[1, .5, 1.3], wear=0)
+    for i, (x, y, z, r) in enumerate(((.98, .42, 0, 0), (1.02, .40, .21, 9), (.95, .44, .42, -8), (1.0, .41, .63, 12))):
+        sack(p, x, y, z, .74, .46, .23, r, ("canvas", "linen", "canvas", "canvas")[i], i)
+    sack(p, .72, .94, 0, .62, .40, .26, 68, "canvas", 7, True)
     for i in range(6):
         tin(p, -.12 + .10 * (i % 3) + .05 * (i // 3), .55, 1.15 + .115 * (i // 3) * 0 + (.113 if i > 2 else 0), i if i < 5 else 0)
     p.tube([(-1.30, .92, .30), (-.90, .93, .34), (-.50, .92, .30)], .011, ROPE, 4, wear=0), hardhat(p, -.88, .42, 1.87, CREAM, 30)
     with panel(p, (0, .004, 1.75)):
         pin(p, .0, .05, .25, .34, ROTA, -2), pin(p, -.35, .0, .22, .165, LOST, 3)
     a.marker("item", (.2, .6, 1.16))
-    p.col((.55, .1, 0), (1.4, .75, .72))
+    p.col((.55, .1, 0), (1.4, .75, .86))
 
 
 # -- drying clothes ---------------------------------------------------------------------------------------------------
@@ -419,7 +431,7 @@ def set_drying_a(a):
         p.box((s * 1.5, 0, .025), (.10, .80, .05), TIMBER, .008, grain=1)
     line = lambda x: 2.02 - .16 * (1 - (x / 1.5) ** 2)
     p.tube([(-1.5 + .375 * i, 0, line(-1.5 + .375 * i)) for i in range(9)], .006, ROPE, 4, wear=0)
-    garment(p, -1.02, 0, line(-1.02), .46, 1.15, home("wool_blue"), 2, False, True), garment(p, -.38, 0, line(-.38), .48, .66, home("knit_rust"), 5), garment(p, .28, 0, line(.28), .50, .74, home("linen"), 8)
+    garment(p, -1.02, 0, line(-1.02), .46, 1.15, home("wool_blue"), 2, False, True, wall=False), garment(p, -.38, 0, line(-.38), .48, .66, home("knit_rust"), 5, wall=False), garment(p, .28, 0, line(.28), .50, .74, home("linen"), 8, wall=False)
     sheet(p, lambda s, r: (.72 + .30 * s, .015 * math.sin(s * 9 + r * 3), line(.87) - .60 * r - .01), 6, 4, home("stripe"), .3, .6, t=.015)
     for i, m in enumerate(("knit_cream", "wool_blue", "knit_rust")):
         x = 1.10 + i * .11
@@ -435,7 +447,7 @@ def set_drying_a(a):
     p.col((-.38, -.18, 0), (.40, .18, .60)), p.col((-1.55, -.06, 0), (-1.45, .06, 2.1)), p.col((1.45, -.06, 0), (1.55, .06, 2.1))
 
 
-@prop(**ATWALL, sockets="2.4 m of wall, 0.7 m deep, 2.1 m high; marker `drip`")
+@prop(**{**ATWALL, "budget": 7800}, sockets="2.4 m of wall, 0.7 m deep, 2.1 m high; marker `drip`")
 def set_drying_b(a):
     """Wet gear on hot pipes: oilskins, gloves, boots upside down on pegs. The floor under it never dries."""
     p = a.part()
@@ -450,7 +462,7 @@ def set_drying_b(a):
     garment(p, -.80, .15, 1.88, .54, 1.0, home("wax"), 4), garment(p, -.15, .15, 1.88, .50, .92, home("wax"), 9), garment(p, .48, .14, 1.88, .44, .98, home("canvas"), 3, False, True)
     for i in range(2):
         with p.at((.86 + .16 * i, .22, 1.92), rot(180, 0, 6 * i)):
-            p.prism([(-.10, 0), (.17, 0), (.18, .05), (.10, .10), (.02, .13), (.01, .30), (-.10, .30)], .085, RUB, .014, "yz")
+            boot(p, RUB, laces=False, slouch=.5, seed=i)
     p.box((0, .12, 2.10), (2.1, .24, .025), OAK, .005, grain=0)
     hardhat(p, -.8, .13, 2.113, ORANGE, 20), hardhat(p, -.4, .13, 2.113, CREAM, -30), p.box((.45, .13, 2.19), (.40, .2, .15), home("board"), .006)
     boots(p, -.55, .45, 0, 8), boots(p, .30, .50, 0, -12, "leather", True)
@@ -506,11 +518,11 @@ def set_shrine_c(a):
         p.lathe([(.362, -.02), (.378, 0), (.362, .02)], TEAL, (0, .40, z), seg=16, wear=.5)
     grid(p, lambda s, r: ((lambda t, k: (math.cos(t) * min(k, .385 + .012 * math.sin(9 * t)), .40 + math.sin(t) * min(k, .385 + .012 * math.sin(9 * t)), .752 - max(0, k - .37) * (1 + .3 * math.sin(4 * t))))(TAU * s, .001 + .62 * r)), 24, 6, home("enamel_red"), uv=lambda s, r, v: (v.x * .5, v.y * .5), wrap=True)
     g = p.rng
-    for i in range(9):
-        t, k = i * 2.4, .03 * i ** .7
-        h = .34 - .028 * i
-        with s_.at((math.cos(t) * k, .36 + math.sin(t) * k, .74), rot(-math.sin(t) * k * 160, math.cos(t) * k * 160, 40 * i)):
-            crystal(s_, h, .035 + .010 * (i % 3), AMBER)
+    s_.max_angle = 25
+    for i in range(5):
+        t, k = i * 2.4 + .6, .055 * i ** .6
+        with s_.at((-.02 + math.cos(t) * k, .32 + math.sin(t) * k, .735), rot(-math.sin(t) * k * 330, math.cos(t) * k * 330, 40 * i)):
+            crystal(s_, .33 - .042 * i, .062 - .005 * i, AMBER)
     for i, (x, y, z) in enumerate([(-.22, .55, .752), (.24, .52, .752), (.03, .68, .752), (-.55, .40, 0), (.56, .46, 0), (-.50, .66, 0), (.42, .74, 0)]):
         candle(p, q, x, y, z, (.12, .07, .05, .16, .10, .06, .08)[i], .026)
     with panel(p, (0, .004, 1.45)):
@@ -523,22 +535,34 @@ def set_shrine_c(a):
 
 
 # -- rock shelves --------------------------------------------------------------------------------------------------------------
-def ledges(p, L, steps, mat, seed, nx=22, top=None):
-    """Bedded rock stepping out of the wall. steps: (height, depth) from the floor up; each is one bed with a flat top and a broken face."""
+def ledges(p, L, steps, mat, seed, nx=30, top=None):
+    """Bedded rock stepping out of the wall. steps: (height, depth) from the floor up; each bed has a flat top, a broken face, and its own length."""
+    import random
+    g = random.Random(seed)
+    span_ = [(g.uniform(-.10, .10) * L, L * (.50 - .05 * k) * g.uniform(.86, 1)) for k in range(len(steps))]
+    p.max_angle = 30
+
+    def one(x, k):
+        c, w = span_[k]
+        e = max(0, 1 - abs((x - c) / w) ** 4) ** .8
+        q = round(n3(x * 1.9, k * 3.7, seed) * 5) / 5  # joints: the face breaks back in blocks
+        return max(0, steps[k][1] * e * (1 + .55 * q) + .06 * n3(x * 6, k * 2, seed + 5) * e)
+
     def d(x, k):
-        e = max(0, 1 - abs(x / (L / 2)) ** (3.2 + k % 2)) ** .55
-        return max(0, steps[k][1] * e * (1 + .30 * n3(x * 1.1, k * 3.7, seed)) + .07 * n3(x * 5, k * 2, seed + 5) * e)
+        return max(one(x, j) * (1 if j == k else .98) for j in range(k, len(steps)))
     rows, z0 = [], 0
     for k, (z1, _) in enumerate(steps):
-        rows += [(z0, k, 1.0, 0), (z0 + (z1 - z0) * .45, k, 1.04, 1), (z1 - .06, k, 1.0, 1), (z1, k, .95, 0)]
+        h = z1 - z0
+        rows += [(z0, k, 1.0, 0), (z0 + h * .28, k, .97, 1), (z0 + h * .34, k, 1.05, 1), (z0 + h * .70, k, 1.0, 1), (z0 + h * .76, k, 1.06, 1), (z1 - .035, k, 1.03, .5), (z1, k, .97, 0)]
         z0 = z1
     rows.append((z0 + .02, len(steps) - 1, 0, 0))
 
     def f(s, r):
         z, k, m, j = rows[round(r * (len(rows) - 1))]
         x = (s - .5) * L
-        jag = .06 * n3(x * 6, z * 5, seed + 9) * j
-        return x + .05 * n3(x * 3, z * 4, seed) * j, max(-.05, d(x, k) * m + jag), max(0, z + (.05 * n3(x * 1.3, k, seed + 2) if z else 0))
+        dd = d(x, k)
+        jag = (.09 * n3(x * 5, z * 6, seed + 9) + .05 * n3(x * 13, z * 12, seed + 4)) * j * min(1, dd * 4)
+        return x + .07 * n3(x * 4, z * 5, seed) * j, max(-.06, dd * m + jag - .07 * max(0, 1 - dd * 9)), max(0, z + (.05 * n3(x * 1.1, k, seed + 2) if z else 0))
     grid(p, f, nx, len(rows) - 1, mat, uv=lambda s, r, v: (v.x * .5, (v.z + v.y) * .5), flip=True)
     return d
 
@@ -550,13 +574,15 @@ def set_shelf_a(a):
     st = [(.45, 1.05), (.95, .72), (1.5, .42)]
     ledges(p, 4, st, ROCK, 2)
     g = p.rng
-    stones(p, [(g.uniform(-1.8, 1.8), g.uniform(.9, 1.3), .03, g.uniform(.10, .26)) for _ in range(10)] + [(-.9, .62, .50, .22), (1.1, .60, .5, .30), (.3, .36, 1.0, .18)], ROCK, 4)
+    for i, (x, y, z, w) in enumerate(((-1.2, .80, .40, .9), (.9, .86, .36, 1.1), (-.2, .50, .88, 1.0), (1.2, .30, 1.36, .7))):
+        p.rock((x, y, z), (w, .55, .16), ROCK, 60 + i, 14, r=rot(3, -3, 12 * (-1) ** i))
+    stones(p, [(g.uniform(-1.9, 1.9), g.uniform(.75, 1.35), .03, g.uniform(.10, .34)) for _ in range(18)] + [(-.9, .62, .50, .22), (1.1, .60, .5, .30), (.3, .36, 1.0, .18)], ROCK, 4)
     for z, d_ in st:
         p.col((-1.6, 0, 0), (1.6, d_ * .92, z))
     a.marker("item", (-.3, .85, .48)), a.marker("lamp", (.7, .5, .98))
 
 
-@prop(**{**ATWALL, "budget": 3500}, sockets="4 m along the wall, 0.9 m deep, tops at 0.7 and 1.3 m, overhang above; markers `item`, `lamp`")
+@prop(**{**ATWALL, "budget": 4000}, sockets="4 m along the wall, 0.9 m deep, tops at 0.7 and 1.3 m, overhang above; markers `item`, `lamp`")
 def set_shelf_b(a):
     """Rock shelf somebody lived on: bedroll, lantern, tins, a tally scratched by candlelight."""
     p, q = a.part(), a.part("flames")
@@ -568,7 +594,7 @@ def set_shelf_b(a):
     boots(p, .1, 1.20, 0, 15), candle(p, q, 1.22, .36, .72, .06)
     p.box((-1.35, .4, .84), (.34, .28, .22), GREY, .012)
     g = p.rng
-    stones(p, [(g.uniform(-1.8, 1.8), g.uniform(.85, 1.2), .03, g.uniform(.10, .24)) for _ in range(9)], ROCK, 6)
+    stones(p, [(g.uniform(-1.8, 1.8), g.uniform(.85, 1.2), .03, g.uniform(.10, .24)) for _ in range(16)], ROCK, 6)
     a.marker("item", (.35, .6, .84)), a.marker("lamp", (.78, .45, .95)), a.marker("light", (.78, .6, 1.0))
     p.col((-1.65, 0, 0), (1.65, .85, .72))
 
@@ -592,7 +618,7 @@ def set_shelf_c(a):
     for i in range(7):
         x, y = -.8 + .27 * i, .22 + .10 * (i % 3)
         h = .12 + .13 * ((i * 5) % 4) / 2
-        cone(p, (x, y, -.30 - .10 * (i % 2)), .05 + .012 * (i % 3), -h - .15, rot(0, 0, 0), ROCK, 0, 7, i)
+        spike(p, x, y, -.22 - .10 * (i % 2), .05 + .014 * (i % 3), h + .22, i, seg=7)
     stones(p, [(-.7, .32, .04, .22), (.75, .28, .04, .28), (.62, .46, .03, .14)], ROCK, 14)
     a.marker("item", (0, .42, .02)), a.marker("item_2", (-.35, .3, .02))
     p.hull([(-1.1, 0, 0), (1.1, 0, 0), (-.75, .6, 0), (.75, .6, 0), (0, .76, 0), (-.5, 0, -.7), (.5, 0, -.7)])
@@ -647,7 +673,7 @@ def set_roots_b(a):
         t, k = i * 2.4 + 1, .12 * i ** .8
         x, y, L = math.cos(t) * k, math.sin(t) * k * .8, g.uniform(.4, 1.3)
         p.tube([(x, y, 0), (x + g.uniform(-.08, .08), y + .04, -L * .5), (x + g.uniform(-.14, .14), y, -L)], .008, TIMBER, 4, radii=[1, .7, .3], caps=False, wear=0)
-    p.blob((0, 0, .02), .85, home("soil"), 2, .25, 3, (1.2, 1, .18), 4)
+    patch(p, 1.25, 1.05, .09, home("soil"), 4)
     with p.at((.18, .12, -1.25), rot(24, 14, 0)):
         p.lathe([(.05, 0), (.055, .10), (.05, .12), (.02, .14)], BRASS, seg=9, wear=.3, cap0=True), p.lathe([(.05, 0), (.06, .02), (.05, .025), (0, .02)], STEEL, (0, .05, .07), (0, 1, 0), 9), p.tube([(0, 0, .14), (.02, 0, .24), (.0, .02, .34)], .006, LEATH, 4, wear=0)
     a.marker("drip", (0, 0, -1.9)), a.marker("item", (.18, .15, -1.2))
@@ -672,17 +698,42 @@ def set_roots_c(a):
 
 
 # -- stone drips ----------------------------------------------------------------------------------------------------------------------
-def spike(p, x, y, z, r, L, seed, mat=ROCK, seg=8, up=False):
-    """Dripstone: rings that pinch and swell on the way to the tip."""
-    n = max(4, int(L * 5) + 3)
+def patch(p, rx, ry, depth, mat, seed, up=False):
+    """Uneven crust on a ceiling (or a floor) that runs out into the plane at a ragged edge."""
+    s_ = 1 if up else -1
+
+    def f(s, r):
+        t, k = TAU * s, 1 - r * .999
+        e = 1 + .22 * n3(math.cos(t) * 1.4, math.sin(t) * 1.4, seed)
+        x, y = math.cos(t) * k * rx * e, math.sin(t) * k * ry * e
+        return x, y, s_ * (depth * (1 - k ** 2.2) + (.09 * n3(x * 4, y * 4, seed) + .05 * n3(x * 9, y * 9, seed)) * (1 - k ** 6) - .03 * k ** 4)
+    p.max_angle = max(p.max_angle, 70)
+    grid(p, f, 26, 9, mat, uv=lambda s, r, v: (v.x * .5, v.y * .5), wrap=True, flip=not up)
+
+
+def spike(p, x, y, z, r, L, seed, mat=ROCK, seg=9, up=False):
+    """Dripstone. Hanging ones are long and slim with a flared root; standing ones are blunt, stacked like melted wax."""
+    n = max(6, int(L * 9) + 4)
     prof = []
     for i in range(n):
         t = i / (n - 1)
-        k = (1 - t) ** .75 * (1 + .20 * n3(t * 6, seed, 1) + (.10 if i % 2 else 0)) + .5 * max(0, .14 - t) * 4 * .5
-        prof.append((max(.004, r * k), L * t))
-    c0 = len(p.verts)
+        if up:
+            t = 1 - (1 - t) ** 1.6
+            k = max(0, 1 - t ** 3) ** .5 * (1 - .50 * t) + .9 * max(0, .16 - t) * 2
+            k *= 1 + .10 * n3(t * 9 * L + 2, seed, 4)
+        else:
+            k = .16 + .62 * (1 - t) ** 1.5 + 1.3 * max(0, .13 - t) * 3 + .10 * n3(t * 11, seed, 6)
+            k *= 1 - max(0, t - .94) / .06 * .93
+        prof.append((max(.003, r * k * (1 + .16 * n3(t * 7, seed, 1))), L * t))
     s = 1 if up else -1
-    grid(p, lambda a_, b: (lambda i, t: (x + math.cos(t * s) * prof[i][0] * (1 + .10 * math.sin(3 * t + seed)) + .05 * L * n3(prof[i][1] * 1.5, seed, 3) * (i > 0), y + math.sin(t * s) * prof[i][0] + .05 * L * n3(prof[i][1] * 1.5, seed, 8) * (i > 0), z + s * prof[i][1]))(round(b * (n - 1)), TAU * a_), seg, n - 1, mat, uv=lambda a_, b, v: (round(max(.5, TAU * r)) * a_ * .5, v.z * .5), wrap=True)
+
+    def f(a_, b):
+        i, t = round(b * (n - 1)), TAU * a_ * s
+        q, h = prof[i]
+        lean = .07 * L * (h / L) ** 1.5
+        k = q * (1 + .13 * math.sin(3 * t + seed) + .07 * math.sin(5 * t + seed * 2 + h * 3))
+        return x + math.cos(t) * k + lean * n3(seed, h * 1.2, 3) * 1.6, y + math.sin(t) * k + lean * n3(seed, h * 1.2, 8) * 1.6, z + s * h
+    grid(p, f, seg, n - 1, mat, uv=lambda a_, b, v: (max(1, round(TAU * r)) * a_ * .5, v.z * .5), wrap=True)
 
 
 @prop(**{**SET, "budget": 3500, "origin": "ceiling: hang it at the ceiling's height", "wet": [lambda p, n: min(1, .3 + max(0, -p.z) * .5)]}, sockets="2.6 x 2 m, longest reaches 1.7 m down; markers `drip_1` to `drip_3`")
@@ -690,8 +741,12 @@ def set_stone_a(a):
     """Stalactites, wet, in a family. Each drip lands where the last one did."""
     p = a.part()
     for i, (x, y, r, L) in enumerate(((0, 0, .20, 1.7), (.42, .18, .13, 1.05), (-.40, .22, .15, 1.25), (.10, -.42, .12, .85), (-.75, -.12, .10, .62), (.82, -.20, .11, .74), (-.20, .55, .08, .48), (.55, -.52, .07, .40), (1.05, .30, .06, .32), (-1.0, .30, .07, .38), (-.45, -.55, .06, .34), (.28, .52, .06, .55))):
-        spike(p, x, y, .04, r, L, i * 3 + 1)
-    p.blob((0, 0, .06), .85, ROCK, 2, .25, 3, (1.35, 1, .20), 6)
+        spike(p, x, y, .02, r, L, i * 3 + 1)
+    g = p.rng
+    for i in range(16):
+        t, k = i * 2.4 + .5, .16 + .15 * i ** .6
+        spike(p, math.cos(t) * k * 1.25, math.sin(t) * k * .85, .02, g.uniform(.022, .045), g.uniform(.12, .42), 60 + i, seg=5)
+    patch(p, 1.45, 1.05, .10, ROCK, 6)
     for i, (x, y, z) in enumerate(((0, 0, -1.75), (.42, .18, -1.1), (-.40, .22, -1.3))):
         a.marker(f"drip_{i + 1}", (x, y, z))
 
@@ -701,8 +756,8 @@ def set_stone_b(a):
     """Stalagmites round a small basin of clear water."""
     p = a.part()
     for i, (x, y, r, L) in enumerate(((-.35, -.25, .24, 1.35), (.12, -.42, .17, .85), (-.78, .05, .16, .62), (.62, -.25, .15, .55), (-.62, -.60, .12, .45), (.95, .10, .10, .32), (-1.0, -.30, .09, .28), (.40, -.72, .09, .36))):
-        spike(p, x, y, -.03, r, L, i * 5 + 2, up=True)
-    grid(p, lambda s, r: ((lambda t, k: (.15 + math.cos(t) * k * 1.15 * (1 + .08 * math.sin(3 * t)), .28 + math.sin(t) * k * .8 * (1 + .1 * math.cos(2 * t)), .13 * math.exp(-((k - .42) / .10) ** 2) + .02 * n3(math.cos(t) * k * 6, math.sin(t) * k * 6, 1) * (k < .8)))(TAU * s, .78 * (1 - r) + .001)), 24, 8, ROCK, uv=lambda s, r, v: (v.x * .5, v.y * .5), wrap=True)
+        spike(p, x, y, -.03, r, L, i * 5 + 2, seg=11, up=True)
+    grid(p, lambda s, r: ((lambda t, k: (.15 + math.cos(t) * k * 1.15 * (1 + .08 * math.sin(3 * t)), .28 + math.sin(t) * k * .8 * (1 + .1 * math.cos(2 * t)), .13 * math.exp(-((k - .42) / .10) ** 2) + .02 * n3(math.cos(t) * k * 6, math.sin(t) * k * 6, 1) + .035 - .07 * min(1, k / .78) ** 4))(TAU * s, .78 * (1 - r) + .001)), 24, 8, ROCK, uv=lambda s, r, v: (v.x * .5, v.y * .5), wrap=True)
     p.lathe([(.40, .075), (0, .075)], GLASS, (.15, .28, 0), seg=18, squash=.72)
     stones(p, [(1.0, .55, .02, .16), (-.55, .62, .02, .20), (.75, .72, .02, .12), (-.9, .4, .02, .14)], ROCK, 21)
     a.marker("item", (.15, .3, .06))

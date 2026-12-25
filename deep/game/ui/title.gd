@@ -8,7 +8,7 @@ func _build() -> void:
 	can_back = false
 	footer = "{ui_accept} Select"
 	_save = SaveFile.read()
-	var known: bool = _save.flags.get("revealed", false) or _save.flags.get("seen_reveal", false)
+	var known := Game.knows(_save.flags)
 	_sea.set_anchors_preset(PRESET_FULL_RECT)
 	var m := ShaderMaterial.new()
 	m.shader = load("res://ui/shaders/title.gdshader")
@@ -42,7 +42,13 @@ func _build() -> void:
 		list.add_child(b)
 		var where := Look.label("    %s, %s" % [Game.LEVELS[maxi(index, 0)].title, Tuning.NAMES[int(_save.difficulty)]], 18, Look.DIM)
 		list.add_child(where)
+		if SaveFile.condition == &"backup":
+			list.add_child(_note("Your latest save could not be read. Choose Continue to load the backup."))
+			list.add_child(space(4))
 		list.add_child(space(6))
+	elif SaveFile.condition == &"lost":
+		list.add_child(_note("Your saved game could not be read. A new game will replace it."))
+		list.add_child(space(14))
 	list.add_child(button("New game", _new, true, 32 if not has_save else 28))
 	list.add_child(button("Two players", func() -> void: push(CoopScreen.new())))
 	if _save.reached.size() > 0:
@@ -53,6 +59,18 @@ func _build() -> void:
 	Music.set_theme(&"title")
 	Music.set_state(&"calm")
 	Music.set_ambience(&"amb_storm")
+
+func _ready() -> void:
+	super()
+	if Game.trouble:
+		complain(Game.trouble)
+		Game.trouble = ""
+
+func _note(text: String) -> Control:
+	var l := Look.label(text, 20, Look.AMBER)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size.x = 420
+	return l
 
 func _new() -> void:
 	push(DifficultyScreen.new())

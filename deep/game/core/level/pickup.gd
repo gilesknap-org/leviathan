@@ -5,6 +5,11 @@ class_name Pickup extends Interactable
 const TITLES := {
 	&"rivets": "Rivets", &"shells": "Shells", &"injector": "Injector", &"flare": "Flare", &"amber": "Red amber",
 }
+const FULL := {
+	&"rivets": "Rivets full", &"shells": "Shells full", &"injector": "Injectors full", &"flare": "Flares full", &"amber": "Red amber full",
+}
+## How long before the same supply is called full again, in seconds.
+const FULL_AGAIN := 60.0
 const AUTO: Array[StringName] = [&"rivets", &"shells", &"injector", &"flare", &"amber"]
 
 signal taken
@@ -19,6 +24,12 @@ signal taken
 @export var objective_on_take := ""
 ## Not placed by a level: skipped by saves.
 var dropped := false
+## What was left behind by someone with their pockets full; -1 when nothing has been taken.
+var left := -1
+# The least that anybody it was just given to had no room for.
+var _over := 0
+
+static var _said_full := {}
 
 var _refused := 0.0
 var _model: Node3D
@@ -48,7 +59,8 @@ func _ready() -> void:
 		title = TITLES.get(StringName(kind), "")
 		if kind == "weapon":
 			title = WeaponData.load_id(item).title
-	verb = "Take " + title.to_lower()
+	# "Take Kit's kite", but "Take tuning fork"
+	verb = "Take " + (title if title.get_slice(" ", 0).ends_with("'s") else title.left(1).to_lower() + title.substr(1))
 	_model = PickupModels.make(StringName(kind), item)
 	add_child(_model)
 	if StringName(kind) in AUTO:
@@ -58,10 +70,13 @@ func save_key() -> String:
 	return Persistent.key(self)
 
 func save_state() -> Variant:
-	return null
+	return {left = left} if left > 0 else null
 
-func load_state(_value: Variant) -> void:
-	queue_free()
+func load_state(value: Variant) -> void:
+	if value is Dictionary and value.has("left"):
+		left = int(value.left)
+	else:
+		queue_free()
 
 func _physics_process(delta: float) -> void:
 	_refused -= delta
@@ -69,8 +84,15 @@ func _physics_process(delta: float) -> void:
 		return
 	for player: Player in get_tree().get_nodes_in_group(&"player"):
 		if player.alive and global_position.distance_to(player.global_position + Vector3.UP * 0.4) < 1.15:
-			if not take(player):
+			if not take(player) or left > 0:
 				_refused = 1.0
+				_say_full()
+
+func _say_full() -> void:
+	var now := Time.get_ticks_msec() * 0.001
+	if now - _said_full.get(kind, -FULL_AGAIN) >= FULL_AGAIN:
+		Game.toast.emit(FULL[StringName(kind)], StringName(kind))
+	_said_full[kind] = now
 
 func _process(delta: float) -> void:
 	if kind == "weapon" and _model:
@@ -82,6 +104,9 @@ func _use(player: Player) -> void:
 
 ## Give it to the player. False when there is no room.
 func take(player: Player) -> bool:
+	var first := left < 0
+	var offer := left if left > 0 else _amount()
+	_over = offer
 	if Coop.active:
 		if not Coop.share(self, player):
 			return false
@@ -92,41 +117,58 @@ func take(player: Player) -> bool:
 		Game.item_taken.emit(StringName(kind) if kind != "weapon" else item, text)
 	Sfx.play(StringName("pickup_" + kind), global_position)
 	Settings.rumble(0.2, 0.0, 0.06)
-	if flag_on_take:
-		Game.set_flag(flag_on_take)
-	if direct_on_take:
-		Story.direct(direct_on_take)
-	if objective_on_take:
-		Game.set_objective(objective_on_take)
-	taken.emit()
+	if first:
+		if flag_on_take:
+			Game.set_flag(flag_on_take)
+		if direct_on_take:
+			Story.direct(direct_on_take)
+		if objective_on_take:
+			Game.set_objective(objective_on_take)
+		taken.emit()
+	left = _over if StringName(kind) in AUTO else 0
 	if not dropped:
-		Persistent.remember(self, true)
-	queue_free()
+		Persistent.remember(self, {left = left} if left > 0 else true)
+	if left <= 0:
+		queue_free()
 	return true
+
+## How much is on offer to begin with.
+func _amount() -> int:
+	match kind:
+		"rivets", "shells":
+			return maxi(1, roundi(amount * (1.0 if dropped else Tuning.value(&"ammo_pickup"))))
+		"injector":
+			return amount if amount < 4 else 1
+		"flare":
+			return mini(amount, 3)
+		"amber":
+			return amount if amount < 10 else 1
+	return 1
 
 ## Put it into somebody's pockets. What to tell them, or "" when there is no room.
 ## `draw` takes a new weapon in hand.
 func give(load_: Loadout, player: Player, draw := true) -> String:
 	var text := title
+	var got := 1
+	var offer := left if left > 0 else _amount()
 	match kind:
 		"rivets", "shells":
-			var got := load_.give_ammo(StringName(kind), maxi(1, roundi(amount * (1.0 if dropped else Tuning.value(&"ammo_pickup")))))
-			if got == 0:
-				return ""
-			text = "%s  +%d" % [title, got]
+			got = load_.give_ammo(StringName(kind), offer)
 		"injector":
-			if load_.give(&"injectors", amount if amount < 4 else 1, Loadout.MAX_INJECTORS) == 0:
-				return ""
+			got = load_.give(&"injectors", offer, Loadout.MAX_INJECTORS)
 		"flare":
-			if load_.give(&"flares", mini(amount, 3), Loadout.MAX_FLARES) == 0:
-				return ""
+			got = load_.give(&"flares", offer, Loadout.MAX_FLARES)
 		"amber":
-			load_.give(&"amber", amount if amount < 10 else 1, 999)
-			text = "%s  +%d" % [title, amount if amount < 10 else 1]
+			got = load_.give(&"amber", offer, 999)
 		"weapon":
 			_take_weapon(load_, player if draw else null)
 		"key":
 			load_.give_key(item)
+	if got == 0:
+		return ""
+	_over = mini(_over, offer - got)
+	if StringName(kind) in AUTO:
+		text = "%s  +%d" % [title, got]
 	return text if text else " "
 
 func _take_weapon(load_: Loadout, player: Player) -> void:

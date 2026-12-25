@@ -2,11 +2,20 @@ class_name Captions extends CanvasLayer
 # Subtitles: speaker in small amber capitals, the words below, long speech split into pages.
 
 const PAGE := 92
+## Sounds that matter to somebody who cannot hear them: the words, and the least time between
+## two showings in seconds.
+const CUES := {
+	thump_far = ["[distant thump]", 60.0], thump_mid = ["[distant thump]", 60.0], thump_near = ["[loud thump]", 60.0],
+	foreman_saw_tell = ["[saw starts]", 6.0], barrel_fuse = ["[barrel hisses]", 1.0],
+}
 var _box := VBoxContainer.new()
 var _who := Label.new()
 var _text := Label.new()
 var _back := PanelContainer.new()
 var _tween: Tween
+var _cue := Label.new()
+var _cue_tween: Tween
+var _cued := {}
 
 func _init() -> void:
 	layer = 60
@@ -35,6 +44,39 @@ func _ready() -> void:
 	_who.add_theme_color_override(&"font_color", Look.AMBER)
 	_text.add_theme_font_override(&"font", Look.font(&"Regular"))
 	_text.add_theme_color_override(&"font_color", Color("f2efe8"))
+	_cue.add_theme_font_override(&"font", Look.font(&"Regular"))
+	_cue.add_theme_color_override(&"font_color", Color("cfcabd"))
+	_cue.add_theme_color_override(&"font_outline_color", Color(0, 0, 0, 0.8))
+	_cue.add_theme_constant_override(&"outline_size", 6)
+	_cue.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_cue.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_cue.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_cue.offset_bottom = -66.0
+	_cue.offset_top = -66.0
+	_cue.modulate.a = 0.0
+	add_child(_cue)
+	Sfx.played.connect(cue)
+
+## Called for every sound played; only the ones in the table are shown.
+func cue(sound: StringName, at: Variant) -> void:
+	if not CUES.has(String(sound)) or not Settings.on(&"subtitles"):
+		return
+	var words: Array = CUES[String(sound)]
+	var now := Time.get_ticks_msec() * 0.001
+	if now - _cued.get(words[0], -1000.0) < words[1]:
+		return
+	var camera := get_viewport().get_camera_3d()
+	if at != null and camera and camera.global_position.distance_to(at) > Sfx.reach(sound):
+		return
+	_cued[words[0]] = now
+	_cue.text = words[0]
+	_cue.add_theme_font_size_override(&"font_size", int(24 * Settings.num(&"subtitle_size")))
+	if _cue_tween:
+		_cue_tween.kill()
+	_cue_tween = create_tween()
+	_cue_tween.tween_property(_cue, "modulate:a", 1.0, 0.1)
+	_cue_tween.tween_interval(1.6)
+	_cue_tween.tween_property(_cue, "modulate:a", 0.0, 0.4)
 
 func show_line(who: String, text: String, seconds: float, id := "") -> void:
 	if not Settings.on(&"subtitles") or text.is_empty():
@@ -66,7 +108,13 @@ func clear() -> void:
 
 func _set_page(text: String) -> void:
 	_text.text = text
-	_back.reset_size()
+
+## Nothing hangs over a menu.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PAUSED:
+		hide()
+	elif what == NOTIFICATION_UNPAUSED:
+		show()
 
 ## Break speech into readable pages at sentence ends where possible, two lines at most.
 static func paginate(text: String, limit: int) -> PackedStringArray:

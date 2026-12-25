@@ -56,7 +56,7 @@ def main():
     notice("n_drill", "RUNNING DRILL", ["Keep hands, hoses and", "Petrie well clear.", "It does not stop for lunch."], bg=MUSTARD, bar=INK, seed=37)
     notice("n_tank", "SETTLING TANK", ["Do not open the grating.", "Do not feed it.", "There is nothing in there."], bar=ORANGE, seed=38)
     notice("n_load", "SUSPENDED LOAD", ["Nine tonnes on a hook.", "Nobody stands under it twice."], bg=MUSTARD, bar=INK, h=300, seed=39, size=0.12)
-    notice("n_measure", "TAPE MEASURES", ["Issued against signature.", "They do NOT shrink.", "Stop asking."], bar=TEAL, seed=40)
+    notice("n_measure", "TAPE MEASURES", ["Sign for your tape.", "They do NOT shrink.", "Stop asking."], bar=TEAL, seed=40)
     way("w_kettle", "THE KETTLE", "SOUP OR PASSENGERS. NOT BOTH.", ORANGE, 47)
     notice("n_skyline", "HALDEN HEIGHTS SKYLINE", ["Thank you for riding with us.", "Please take your hats, bags", "and children with you."], bar=MUSTARD, seed=48)
     notice("n_nobody", "NOBODY IN HERE", ["Just wood.", "Please try somewhere else."], bar=TEAL, h=300, seed=49, size=0.12)

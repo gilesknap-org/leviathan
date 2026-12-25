@@ -20,4 +20,4 @@ func _build() -> void:
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(l)
 	box.add_child(space(18))
-	box.add_child(button("All right", close))
+	box.add_child(button("Back", close))

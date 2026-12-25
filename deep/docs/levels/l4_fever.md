@@ -116,17 +116,17 @@ under Line 4, the product being bottled, a tea break on a lung, a cart that some
 Set here and meant for later levels: `warden_truce`; `l4_escort` (a warden alive at the way out).
 Inside the level: `l4_hub`, `l4_garden`, `l4_canal`, `puzzle_rhythm` -> `l4_nursery`, `l4_lamps` (all three healed, player in the hall), `l4_gate`, `l4_bore`, `l4_side`.
 
-## Draft text, for the copy editor
+## Texts
 
-Everything a player can read on this level, except the lines in `core/script.json`. All first drafts.
+Everything a player can read on this level, except the lines in `core/script.json`. Read by the copy editor on 24 December 2026.
 
 **Places** (`play.py`): The Breathing Hall, Relay Four, The Hanging Gardens, The Nursery, The Canal, The Choked Basin, The Wound.
 
-**Objectives** (`play.py`, `l4_fever.gd`, `fever_node.gd`): Three amber lamps hold the gate shut; The gate is letting go; Shoot the feeders, then burn the node; Go quietly. Something here is frightened; Ride a clot. Lean to steer; Follow the rig; The wardens are coming too; Hold until the gate lets go; %d feeder%s left; Burn out the node; Two amber lamps left; One amber lamp left; Back to the hall. The gate is waking.
+**Objectives** (`play.py`, `l4_fever.gd`, `fever_node.gd`): Heal the gardens, nursery and canal. Watch the lamps above the gate; Go through the gate; Shoot the feeders, then burn the node; Go quietly. Something here is frightened; Ride a clot. Lean to steer; Follow the rig; Head into the hall with the wardens; Defend the hall until the gate opens; Break %d more feeder%s; Burn out the node; Heal two more areas. Two lamps are still amber; Heal the last area. One lamp is still amber; Return to the Breathing Hall.
 
-**Prompt** (`fever_node.gd`): Burn it out.
+**Prompt** (`fever_node.gd`): Burn out the node.
 
-**Secrets**: Carried, The Small Ones, Went Down the Wrong Way, What the Garden Kept, Not Hers, Behind the Breath, Thanked for Their Patience.
+**Secrets**: Carried, The Small Ones, Went Down the Wrong Way, What the Garden Kept, The First Core, Behind the Breath, Thanked for Their Patience.
 
 **Signs** (`signs.py`; pictures, so run it again after a change):
 
@@ -185,11 +185,11 @@ Everything a player can read on this level, except the lines in `core/script.jso
 
 * *Pinned under a stone, in Vance's hand*
 
-  > The amber was never hers.
+  > Red amber is her blood, clotted hard enough to blunt a drill.
   > 
-  > It was asleep in the first core we took, a seed in a scab, and we drilled straight through the scab. Everything it has grown since, it has grown along our holes.
+  > The infection came in through our boreholes. It leads back to the drill.
   > 
-  > So there is a root, and it is where the drill is. Take that out and I believe she can do the rest. I have watched her close a wound the size of a church.
+  > Pull the drill out and I think she can do the rest. I've seen her close a wound the size of a church.
   > 
   > I. Vance
 

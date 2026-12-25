@@ -301,7 +301,7 @@
    1.83,
    2.01
   ],
-  "tris": 2660,
+  "tris": 3140,
   "materials": [
    "mat_fabric",
    "mat_rubber",
@@ -2319,6 +2319,163 @@
    "light"
   ]
  },
+ "late_bunk": {
+  "use": "ONLY AFTER THE TRUTH IS OUT. set_bunk_b, but the letter, the magazine and the drawing are the ones about the heart, the breathing ceiling and the smiling island.",
+  "size": [
+   2.56,
+   1.87,
+   1.55
+  ],
+  "tris": 6306,
+  "materials": [
+   "mat_brass",
+   "mat_home",
+   "mat_papers",
+   "mat_rubber",
+   "mat_steel_bare",
+   "mat_steel_painted_grey",
+   "mat_steel_painted_red",
+   "mat_timber",
+   "own_late_papers"
+  ],
+  "origin": "floor, at the wall; the wall is the plane z = 0, everything stands in front of it (-Z)",
+  "sockets": "as set_bunk_b",
+  "yaw": 28,
+  "min": [
+   -1.02,
+   -0.0,
+   -1.52
+  ],
+  "max": [
+   1.54,
+   1.87,
+   0.03
+  ],
+  "nodes": [
+   "late_bunk",
+   "item"
+  ]
+ },
+ "late_drawing": {
+  "use": "ONLY AFTER THE TRUTH IS OUT. Child's drawing of dad's island. It is smiling.",
+  "size": [
+   0.3,
+   0.3,
+   0.01
+  ],
+  "tris": 14,
+  "materials": [
+   "mat_steel_painted_red",
+   "own_late_papers"
+  ],
+  "origin": "the paper's centre, on the wall",
+  "sockets": "0.3 x 0.3 m",
+  "yaw": 0,
+  "min": [
+   -0.15,
+   -0.15,
+   -0.02
+  ],
+  "max": [
+   0.15,
+   0.15,
+   -0.01
+  ],
+  "nodes": [
+   "late_drawing"
+  ]
+ },
+ "late_letter": {
+  "use": "ONLY AFTER THE TRUTH IS OUT. Letter home: everyone is dreaming of the big heart.",
+  "size": [
+   0.26,
+   0.0,
+   0.16
+  ],
+  "tris": 2,
+  "materials": [
+   "own_late_papers"
+  ],
+  "origin": "the paper's centre, on the surface it lies on; top edge to -Z",
+  "sockets": "0.26 x 0.17 m",
+  "yaw": 0,
+  "min": [
+   -0.13,
+   0.0,
+   -0.08
+  ],
+  "max": [
+   0.13,
+   0.0,
+   0.08
+  ],
+  "nodes": [
+   "late_letter"
+  ]
+ },
+ "late_magazine": {
+  "use": "ONLY AFTER THE TRUTH IS OUT. Magazine cover: is your ceiling breathing?",
+  "size": [
+   0.27,
+   0.37,
+   0.01
+  ],
+  "tris": 14,
+  "materials": [
+   "mat_steel_painted_red",
+   "own_late_papers"
+  ],
+  "origin": "the paper's centre, on the wall",
+  "sockets": "0.27 x 0.37 m",
+  "yaw": 0,
+  "min": [
+   -0.14,
+   -0.19,
+   -0.02
+  ],
+  "max": [
+   0.14,
+   0.19,
+   -0.01
+  ],
+  "nodes": [
+   "late_magazine"
+  ]
+ },
+ "late_notices": {
+  "use": "ONLY AFTER THE TRUTH IS OUT. The crew noticeboard with the smiling island, the heart letter and the breathing ceiling on it.",
+  "size": [
+   1.65,
+   1.1,
+   0.16
+  ],
+  "tris": 726,
+  "materials": [
+   "mat_hazard",
+   "mat_home",
+   "mat_papers",
+   "mat_steel_bare",
+   "mat_steel_painted_red",
+   "own_late_papers"
+  ],
+  "origin": "centre of the board, on the wall; hang it with the origin 1.5 m up",
+  "sockets": "as set_notices_a",
+  "yaw": 28,
+  "min": [
+   -0.82,
+   -0.53,
+   -0.16
+  ],
+  "max": [
+   0.82,
+   0.57,
+   0.0
+  ],
+  "nodes": [
+   "late_notices",
+   "item"
+  ]
+ },
  "lily_pad_large": {
   "use": "Floating pad, 4 m across. Bears a fight.",
   "size": [
@@ -2419,9 +2576,10 @@
    1.83,
    0.84
   ],
-  "tris": 2932,
+  "tris": 4754,
   "materials": [
-   "mat_fabric",
+   "mat_brass",
+   "mat_home",
    "mat_rubber",
    "mat_sign",
    "mat_steel_bare",
@@ -3148,7 +3306,7 @@
   ]
  },
  "poster_report": {
-  "use": "SAW SOMETHING ODD? Have a glass of water and a sit down.",
+  "use": "SAW SOMETHING ODD? Have a glass of water and a sit-down.",
   "size": [
    0.6,
    0.85,
@@ -3294,7 +3452,7 @@
   ]
  },
  "pump": {
-  "use": "Pump, 3.4 x 2.6 x 1.5 m: finned motor, guarded coupling, volute casing. The company's pride. Use several in the pump hall.",
+  "use": "Running pump, plate PUMP 1. 3.4 x 2.6 x 1.5 m: finned motor, guarded coupling, volute casing. Stand it beside pump_2 and pump_3; there is no running Pump Four.",
   "size": [
    3.52,
    2.62,
@@ -3327,6 +3485,80 @@
   ],
   "nodes": [
    "pump",
+   "shaft"
+  ]
+ },
+ "pump_2": {
+  "use": "Running pump, plate PUMP 2. Otherwise the same as `pump`.",
+  "size": [
+   3.52,
+   2.62,
+   1.62
+  ],
+  "tris": 7138,
+  "materials": [
+   "mat_brass",
+   "mat_concrete",
+   "mat_hazard",
+   "mat_rubber",
+   "mat_steel_bare",
+   "mat_steel_painted_grey",
+   "mat_steel_painted_red",
+   "mat_steel_painted_teal",
+   "own_dials"
+  ],
+  "origin": "floor centre of the bed plate",
+  "sockets": "node `shaft` spins about X; suction flange at x = -1.75, y = 0.85; discharge flange at y = 2.6, z = -0.52; takes pipe_* pieces",
+  "yaw": 35,
+  "min": [
+   -1.77,
+   0.0,
+   -0.89
+  ],
+  "max": [
+   1.75,
+   2.62,
+   0.72
+  ],
+  "nodes": [
+   "pump_2",
+   "shaft"
+  ]
+ },
+ "pump_3": {
+  "use": "Running pump, plate PUMP 3. Otherwise the same as `pump`.",
+  "size": [
+   3.52,
+   2.62,
+   1.62
+  ],
+  "tris": 7138,
+  "materials": [
+   "mat_brass",
+   "mat_concrete",
+   "mat_hazard",
+   "mat_rubber",
+   "mat_steel_bare",
+   "mat_steel_painted_grey",
+   "mat_steel_painted_red",
+   "mat_steel_painted_teal",
+   "own_dials"
+  ],
+  "origin": "floor centre of the bed plate",
+  "sockets": "node `shaft` spins about X; suction flange at x = -1.75, y = 0.85; discharge flange at y = 2.6, z = -0.52; takes pipe_* pieces",
+  "yaw": 35,
+  "min": [
+   -1.77,
+   0.0,
+   -0.89
+  ],
+  "max": [
+   1.75,
+   2.62,
+   0.72
+  ],
+  "nodes": [
+   "pump_3",
    "shaft"
   ]
  },
@@ -3375,7 +3607,7 @@
   ]
  },
  "pump_four_dismantled": {
-  "use": "Pump Four as it really is: stripped and rusted through for years. Casing split, impeller on the floor, pipe stub open to the air. Same footprint as pump, same number plate.",
+  "use": "STORY CLUE, use it once: Pump Four as it really is, stripped and rusted through for years, and the only thing in the game that wears the plate PUMP 4. Same footprint as `pump`.",
   "size": [
    3.59,
    1.69,
@@ -3407,6 +3639,40 @@
   ],
   "nodes": [
    "pump_four_dismantled"
+  ]
+ },
+ "pump_spare_dismantled": {
+  "use": "A spare pump stripped for parts, its number plate blank. Same footprint as `pump`. For any level but the one with Pump Four.",
+  "size": [
+   3.59,
+   1.69,
+   2.25
+  ],
+  "tris": 3378,
+  "materials": [
+   "mat_brass",
+   "mat_concrete",
+   "mat_fabric",
+   "mat_rubber",
+   "mat_rust",
+   "mat_steel_bare",
+   "mat_steel_painted_teal"
+  ],
+  "origin": "floor centre of the bed plate",
+  "sockets": "",
+  "yaw": 35,
+  "min": [
+   -1.84,
+   -0.34,
+   -1.54
+  ],
+  "max": [
+   1.75,
+   1.34,
+   0.71
+  ],
+  "nodes": [
+   "pump_spare_dismantled"
   ]
  },
  "radio_transmitter": {
@@ -3704,11 +3970,11 @@
  "set_bunk_a": {
   "use": "Somebody's corner, kept nicely: made bed, slippers square, books, drawings from home, a plant doing its best.",
   "size": [
-   2.54,
+   2.53,
    1.9,
-   1.32
+   1.33
   ],
-  "tris": 2977,
+  "tris": 4699,
   "materials": [
    "mat_brass",
    "mat_home",
@@ -3723,9 +3989,9 @@
   "sockets": "2.1 m of wall, 0.95 m deep; head at +X; marker `item` on the shelf",
   "yaw": 28,
   "min": [
-   -1.52,
+   -1.51,
    -0.01,
-   -1.23
+   -1.24
   ],
   "max": [
    1.02,
@@ -3741,10 +4007,10 @@
   "use": "Left in the middle of the night: covers thrown back, one boot, a lamp knocked over, a letter half read.",
   "size": [
    2.56,
-   1.9,
+   1.87,
    1.55
   ],
-  "tris": 3488,
+  "tris": 6306,
   "materials": [
    "mat_brass",
    "mat_home",
@@ -3760,13 +4026,13 @@
   "yaw": 28,
   "min": [
    -1.02,
-   -0.05,
+   -0.0,
    -1.52
   ],
   "max": [
    1.54,
-   1.85,
-   0.02
+   1.87,
+   0.03
   ],
   "nodes": [
    "set_bunk_b",
@@ -3780,7 +4046,7 @@
    1.26,
    0.26
   ],
-  "tris": 1814,
+  "tris": 1982,
   "materials": [
    "mat_brass",
    "mat_hazard",
@@ -3814,9 +4080,9 @@
   "size": [
    4.07,
    1.82,
-   0.85
+   0.88
   ],
-  "tris": 1836,
+  "tris": 2364,
   "materials": [
    "mat_brass",
    "mat_home",
@@ -3830,12 +4096,12 @@
   "min": [
    -2.0,
    -1.82,
-   -0.42
+   -0.44
   ],
   "max": [
    2.07,
    0.0,
-   0.43
+   0.44
   ],
   "nodes": [
    "set_cables_b",
@@ -3846,10 +4112,10 @@
   "use": "Junction box on a stand, cables spilled from it like something gutted, a coil put by, a drum half run out.",
   "size": [
    2.75,
-   1.12,
+   1.14,
    1.94
   ],
-  "tris": 2696,
+  "tris": 2956,
   "materials": [
    "mat_brass",
    "mat_concrete",
@@ -3867,7 +4133,7 @@
   "yaw": 28,
   "min": [
    -1.21,
-   0.0,
+   -0.01,
    -1.28
   ],
   "max": [
@@ -3885,8 +4151,8 @@
   "use": "Crates under a tarpaulin somebody lifted at one corner to see what was left.",
   "size": [
    2.72,
-   1.61,
-   1.62
+   1.63,
+   1.66
   ],
   "tris": 4486,
   "materials": [
@@ -3905,8 +4171,8 @@
   ],
   "max": [
    1.3,
-   1.61,
-   0.57
+   1.63,
+   0.61
   ],
   "nodes": [
    "set_crates_a",
@@ -3916,11 +4182,11 @@
  "set_crates_b": {
   "use": "One crate opened in a hurry: lid thrown off, wood wool everywhere, bottles nobody came back for.",
   "size": [
-   2.71,
-   1.61,
+   2.64,
+   1.62,
    1.63
   ],
-  "tris": 3510,
+  "tris": 3798,
   "materials": [
    "mat_home",
    "mat_papers",
@@ -3932,11 +4198,11 @@
   "yaw": 28,
   "min": [
    -1.21,
-   -0.01,
+   -0.02,
    -1.06
   ],
   "max": [
-   1.49,
+   1.42,
    1.6,
    0.57
   ],
@@ -3948,16 +4214,15 @@
  "set_crates_c": {
   "use": "Store corner: crates, sacks and tins stacked against a wall by somebody who meant to stay the winter.",
   "size": [
-   2.76,
-   2.01,
-   1.26
+   2.79,
+   2.03,
+   1.22
   ],
-  "tris": 3978,
+  "tris": 4614,
   "materials": [
    "mat_home",
    "mat_papers",
    "mat_steel_bare",
-   "mat_steel_painted_cream",
    "mat_steel_painted_red",
    "mat_timber"
   ],
@@ -3966,12 +4231,12 @@
   "yaw": 28,
   "min": [
    -1.39,
-   0.0,
-   -1.27
+   -0.0,
+   -1.23
   ],
   "max": [
-   1.37,
-   2.01,
+   1.4,
+   2.03,
    -0.01
   ],
   "nodes": [
@@ -4078,9 +4343,10 @@
    2.1,
    0.81
   ],
-  "tris": 2196,
+  "tris": 5238,
   "materials": [
    "mat_amber",
+   "mat_brass",
    "mat_home",
    "mat_rubber",
    "mat_steel_painted_cream",
@@ -4110,12 +4376,13 @@
  "set_drying_b": {
   "use": "Wet gear on hot pipes: oilskins, gloves, boots upside down on pegs. The floor under it never dries.",
   "size": [
+   2.27,
    2.28,
-   2.31,
-   0.72
+   0.73
   ],
-  "tris": 2684,
+  "tris": 7418,
   "materials": [
+   "mat_brass",
    "mat_home",
    "mat_rubber",
    "mat_steel_bare",
@@ -4125,9 +4392,9 @@
   "sockets": "2.4 m of wall, 0.7 m deep, 2.1 m high; marker `drip`",
   "yaw": 28,
   "min": [
-   -1.15,
-   -0.05,
-   -0.69
+   -1.13,
+   -0.0,
+   -0.7
   ],
   "max": [
    1.13,
@@ -4142,11 +4409,11 @@
  "set_fall_a": {
   "use": "A ceiling bay down against the wall: slab on its edge, bars bent like grass, the strip light still hanging on by one wire.",
   "size": [
-   4.17,
-   3.84,
-   2.41
+   4.15,
+   3.77,
+   2.2
   ],
-  "tris": 1392,
+  "tris": 2040,
   "materials": [
    "mat_concrete",
    "mat_emissive_cold",
@@ -4160,14 +4427,14 @@
   "sockets": "leaves the outer 1.4 m of a 4 m cell clear; you can crawl under the slab from +X; markers `spark`, `dust`; node `lamp` (dead tube light, flicker it)",
   "yaw": 28,
   "min": [
-   -2.1,
-   -0.23,
-   -2.4
+   -2.12,
+   -0.16,
+   -2.31
   ],
   "max": [
-   2.07,
+   2.03,
    3.61,
-   0.0
+   -0.11
   ],
   "nodes": [
    "set_fall_a",
@@ -4180,11 +4447,11 @@
  "set_fall_b": {
   "use": "Ducts, planks and tray come down in the middle of a room; daylight there is none, only the dark they left.",
   "size": [
-   3.41,
-   3.84,
-   3.11
+   3.37,
+   3.9,
+   2.98
   ],
-  "tris": 2680,
+  "tris": 3234,
   "materials": [
    "mat_concrete",
    "mat_home",
@@ -4198,14 +4465,14 @@
   "sockets": "3.6 x 3 m, 3.7 m high: hangs from the ceiling and lies on the floor; pass on either side; markers `spark`, `drip`, `dust`",
   "yaw": 28,
   "min": [
-   -1.83,
-   -0.14,
-   -1.52
+   -1.79,
+   -0.2,
+   -1.19
   ],
   "max": [
    1.59,
    3.7,
-   1.59
+   1.79
   ],
   "nodes": [
    "set_fall_b",
@@ -4218,29 +4485,28 @@
   "use": "Suitcases stacked by a queue that never moved: labels tied on, a teddy on top.",
   "size": [
    1.84,
-   0.92,
+   0.89,
    1.2
   ],
-  "tris": 3476,
+  "tris": 5998,
   "materials": [
    "mat_brass",
    "mat_home",
    "mat_papers",
    "mat_rubber",
-   "mat_steel_bare",
-   "mat_steel_painted_cream"
+   "mat_steel_bare"
   ],
   "origin": "floor centre",
   "sockets": "2 x 1.3 m; low cover; marker `item`",
   "yaw": 28,
   "min": [
    -1.04,
-   -0.02,
+   -0.01,
    -0.92
   ],
   "max": [
    0.8,
-   0.9,
+   0.88,
    0.28
   ],
   "nodes": [
@@ -4252,10 +4518,10 @@
   "use": "One case burst open in the rush: shirts, shoes, a framed photo, a trail toward the door (-Z).",
   "size": [
    2.49,
-   0.5,
-   2.23
+   0.46,
+   2.22
   ],
-  "tris": 2097,
+  "tris": 3481,
   "materials": [
    "mat_brass",
    "mat_home",
@@ -4267,13 +4533,13 @@
   "yaw": 28,
   "min": [
    -1.29,
-   -0.05,
+   -0.01,
    -1.56
   ],
   "max": [
    1.2,
    0.45,
-   0.66
+   0.65
   ],
   "nodes": [
    "set_luggage_b",
@@ -4283,18 +4549,17 @@
  "set_luggage_c": {
   "use": "Bench by the lift with everyone's bags under and on it, coats left hanging, one hat too many.",
   "size": [
-   2.23,
-   1.78,
-   1.01
+   2.21,
+   1.79,
+   1.02
   ],
-  "tris": 4556,
+  "tris": 7822,
   "materials": [
    "mat_brass",
    "mat_home",
    "mat_papers",
    "mat_rubber",
    "mat_steel_bare",
-   "mat_steel_painted_cream",
    "mat_steel_painted_grey",
    "mat_steel_painted_red"
   ],
@@ -4302,14 +4567,14 @@
   "sockets": "2.2 m of wall, 0.9 m deep",
   "yaw": 28,
   "min": [
-   -1.18,
-   -0.01,
-   -1.0
+   -1.16,
+   -0.0,
+   -1.01
   ],
   "max": [
    1.05,
-   1.77,
-   0.01
+   1.79,
+   0.02
   ],
   "nodes": [
    "set_luggage_c"
@@ -4527,11 +4792,11 @@
  "set_roots_b": {
   "use": "A hanging mat of roots with a miner's lamp caught in it, still up there.",
   "size": [
-   2.28,
-   2.06,
-   2.3
+   2.71,
+   1.92,
+   2.47
   ],
-  "tris": 1294,
+  "tris": 1682,
   "materials": [
    "mat_brass",
    "mat_home",
@@ -4544,11 +4809,11 @@
   "min": [
    -1.29,
    -1.89,
-   -0.91
+   -1.07
   ],
   "max": [
-   1.0,
-   0.17,
+   1.43,
+   0.03,
    1.39
   ],
   "nodes": [
@@ -4564,7 +4829,7 @@
    0.43,
    2.81
   ],
-  "tris": 2282,
+  "tris": 2386,
   "materials": [
    "mat_concrete",
    "mat_home",
@@ -4592,13 +4857,14 @@
   "use": "Concrete rubble along the foot of a wall, with bars, a broken lamp and one boot.",
   "size": [
    4.0,
-   1.07,
-   1.4
+   1.03,
+   1.3
   ],
-  "tris": 1240,
+  "tris": 2558,
   "materials": [
    "mat_concrete",
    "mat_home",
+   "mat_rubber",
    "mat_rust"
   ],
   "origin": "floor, at the wall; the wall is the plane z = 0, everything stands in front of it (-Z)",
@@ -4606,13 +4872,13 @@
   "yaw": 28,
   "min": [
    -2.0,
-   -0.14,
+   -0.07,
    -1.3
   ],
   "max": [
    2.0,
-   0.93,
-   0.1
+   0.96,
+   0.0
   ],
   "nodes": [
    "set_rubble_a"
@@ -4622,10 +4888,10 @@
   "use": "Fallen rock at the foot of a mine wall, a split prop under it.",
   "size": [
    4.0,
-   1.13,
+   1.39,
    1.55
   ],
-  "tris": 1000,
+  "tris": 1652,
   "materials": [
    "mat_rock",
    "mat_timber"
@@ -4635,12 +4901,12 @@
   "yaw": 28,
   "min": [
    -2.0,
-   -0.01,
+   -0.07,
    -1.5
   ],
   "max": [
    2.0,
-   1.12,
+   1.32,
    0.05
   ],
   "nodes": [
@@ -4650,11 +4916,11 @@
  "set_rubble_c": {
   "use": "Corner heap: rock, dust and a crushed bucket. Hides the dead corner of any room.",
   "size": [
-   2.4,
-   1.15,
-   2.2
+   2.42,
+   1.5,
+   2.22
   ],
-  "tris": 1017,
+  "tris": 1435,
   "materials": [
    "mat_rock",
    "mat_steel_bare",
@@ -4664,14 +4930,14 @@
   "sockets": "2.4 x 2.2 m corner; turn 90 degrees for the other hand",
   "yaw": 28,
   "min": [
-   0.0,
-   -0.01,
+   -0.02,
+   -0.06,
    -2.2
   ],
   "max": [
    2.4,
-   1.14,
-   -0.0
+   1.44,
+   0.02
   ],
   "nodes": [
    "set_rubble_c"
@@ -4680,11 +4946,11 @@
  "set_shelf_a": {
   "use": "Bedded rock ledges, wide and low. Things get left on them.",
   "size": [
-   4.03,
-   1.61,
-   1.35
+   4.05,
+   1.64,
+   1.45
   ],
-  "tris": 706,
+  "tris": 1638,
   "materials": [
    "mat_rock"
   ],
@@ -4692,14 +4958,14 @@
   "sockets": "4 m along the wall, 1 m deep, tops at 0.45, 0.95 and 1.5 m: climbable; markers `item`, `lamp`",
   "yaw": 28,
   "min": [
-   -2.02,
-   -0.07,
-   -1.34
+   -2.03,
+   -0.1,
+   -1.39
   ],
   "max": [
-   2.01,
+   2.02,
    1.53,
-   0.01
+   0.06
   ],
   "nodes": [
    "set_shelf_a",
@@ -4712,9 +4978,9 @@
   "size": [
    4.04,
    3.06,
-   1.46
+   1.48
   ],
-  "tris": 1834,
+  "tris": 3582,
   "materials": [
    "mat_emissive_warm",
    "mat_glass",
@@ -4736,7 +5002,7 @@
   "max": [
    2.02,
    3.0,
-   0.03
+   0.06
   ],
   "nodes": [
    "set_shelf_b",
@@ -4753,7 +5019,7 @@
    1.05,
    0.78
   ],
-  "tris": 685,
+  "tris": 1266,
   "materials": [
    "mat_rock"
   ],
@@ -4783,13 +5049,12 @@
    1.75,
    1.05
   ],
-  "tris": 4604,
+  "tris": 5504,
   "materials": [
    "mat_emissive_warm",
    "mat_home",
    "mat_papers",
    "mat_steel_bare",
-   "mat_steel_painted_cream",
    "mat_steel_painted_red",
    "mat_timber"
   ],
@@ -4817,10 +5082,10 @@
   "use": "One grave's worth of things: shovel driven into the stones, helmet on top, boots below, a lantern somebody keeps filled.",
   "size": [
    1.23,
-   1.4,
+   1.41,
    1.01
   ],
-  "tris": 1442,
+  "tris": 2514,
   "materials": [
    "mat_brass",
    "mat_emissive_warm",
@@ -4859,7 +5124,7 @@
    1.76,
    1.1
   ],
-  "tris": 1674,
+  "tris": 1554,
   "materials": [
    "mat_amber",
    "mat_brass",
@@ -4893,11 +5158,11 @@
  "set_stone_a": {
   "use": "Stalactites, wet, in a family. Each drip lands where the last one did.",
   "size": [
-   2.38,
-   1.9,
-   1.82
+   2.8,
+   1.71,
+   2.24
   ],
-  "tris": 1072,
+  "tris": 3252,
   "materials": [
    "mat_rock"
   ],
@@ -4905,14 +5170,14 @@
   "sockets": "2.6 x 2 m, longest reaches 1.7 m down; markers `drip_1` to `drip_3`",
   "yaw": 28,
   "min": [
-   -1.25,
-   -1.66,
-   -0.93
+   -1.49,
+   -1.68,
+   -1.11
   ],
   "max": [
-   1.13,
-   0.24,
-   0.89
+   1.31,
+   0.03,
+   1.13
   ],
   "nodes": [
    "set_stone_a",
@@ -4924,11 +5189,11 @@
  "set_stone_b": {
   "use": "Stalagmites round a small basin of clear water.",
   "size": [
-   2.17,
-   1.36,
-   1.66
+   2.21,
+   1.37,
+   1.69
   ],
-  "tris": 1028,
+  "tris": 1838,
   "materials": [
    "mat_glass",
    "mat_rock"
@@ -4937,14 +5202,14 @@
   "sockets": "2.2 x 1.8 m, 1.35 m high; cover for a crouching player; place under set_stone_a; marker `item`",
   "yaw": 28,
   "min": [
-   -1.1,
-   -0.04,
+   -1.12,
+   -0.05,
    -0.84
   ],
   "max": [
-   1.07,
+   1.09,
    1.32,
-   0.82
+   0.85
   ],
   "nodes": [
    "set_stone_b",
@@ -4954,11 +5219,11 @@
  "set_stone_c": {
   "use": "Dripstone column, floor to ceiling, with curtains where it met itself.",
   "size": [
-   1.54,
+   1.56,
    4.0,
-   1.44
+   1.47
   ],
-  "tris": 1864,
+  "tris": 2342,
   "materials": [
    "mat_rock"
   ],
@@ -4968,10 +5233,10 @@
   "min": [
    -0.76,
    0.0,
-   -0.71
+   -0.74
   ],
   "max": [
-   0.78,
+   0.79,
    4.0,
    0.73
   ],
@@ -4986,7 +5251,7 @@
    0.83,
    2.26
   ],
-  "tris": 2586,
+  "tris": 2686,
   "materials": [
    "mat_amber",
    "mat_brass",
@@ -5086,7 +5351,7 @@
    1.3,
    0.31
   ],
-  "tris": 4044,
+  "tris": 4144,
   "materials": [
    "mat_brass",
    "mat_hazard",
@@ -5125,19 +5390,16 @@
    2.03,
    0.45
   ],
-  "tris": 2710,
+  "tris": 3110,
   "materials": [
    "mat_brass",
    "mat_emissive_warm",
    "mat_glass",
-   "mat_hazard",
    "mat_home",
    "mat_rock",
    "mat_rust",
    "mat_steel_bare",
-   "mat_steel_painted_cream",
    "mat_steel_painted_grey",
-   "mat_steel_painted_red",
    "mat_timber"
   ],
   "origin": "floor, at the wall; the wall is the plane z = 0, everything stands in front of it (-Z)",
@@ -5151,7 +5413,7 @@
   "max": [
    1.22,
    2.03,
-   0.02
+   0.01
   ],
   "nodes": [
    "set_tools_b",

@@ -137,16 +137,28 @@ func _draw_boxes() -> void:
 		m.material_override = paint
 		box.add_child(m)
 
-## kill/<kind>/<x_y_z push>
-func _kill(kind: StringName, push: Vector3) -> void:
+## kill/<kind>/<x_y_z push>[/<weak part>]
+func _kill(kind: StringName, push: Vector3, part: StringName) -> void:
 	for enemy: Enemy in get_tree().get_nodes_in_group(&"enemy"):
 		var hit := Hit.make(9999.0, kind, get_tree().get_first_node_in_group(&"player"), enemy.aim_point(), push.normalized())
 		hit.force = push.length()
+		if part:
+			hit.part = part
+			hit.weak = true
 		enemy.take_hit(hit)
 
 func _act(what: String) -> void:
 	if what.begins_with("kill/"):
-		_kill(StringName(what.split("/")[1]), _vec(what.split("/")[2]))
+		_kill(StringName(what.split("/")[1]), _vec(what.split("/")[2]), StringName(what.get_slice("/", 3)) if what.count("/") > 2 else &"")
+		return
+	if what in ["lie", "wake", "unhook"]:
+		for enemy: Enemy in get_tree().get_nodes_in_group(&"enemy"):
+			match what:
+				"lie":
+					enemy.dormant = true
+					enemy._lie_down()
+				"wake": enemy.wake()
+				"unhook": enemy.lose(&"arm_r", Hit.make(40, &"pellet", null, enemy.aim_point(), Vector3.LEFT))
 		return
 	if what.begins_with("hurt/"):
 		var victim: Player = get_tree().get_first_node_in_group(&"player")

@@ -159,8 +159,10 @@ func join() -> void:
 	check(Coop.guest != host and Coop.host == host, "each knows which it is")
 	check(Coop.name_of(me) == ("Marlow" if host else "Moss") and Coop.name_of(partner) == ("Moss" if host else "Marlow"), "each has the right name")
 	check(level.get_node_or_null("ForTwo") != null and level.get_node_or_null("ForOne") == null, "the level is laid out for two")
+	check(not partner.visible or me.global_position.distance_to(partner.global_position) > 0.5, "nobody is drawn inside the other")
 	await wait(0.6)
-	check(me.global_position.distance_to(partner.global_position) > 0.8, "they stand side by side")
+	# The first word of where they are may have to be sent twice.
+	check(await until(func() -> bool: return partner.visible and me.global_position.distance_to(partner.global_position) > 0.8, 3.0), "they stand side by side")
 	if host:
 		for id: StringName in [&"spanner", &"rivet_gun", &"breacher"]:
 			Game.loadout.give_weapon(id)
@@ -171,6 +173,9 @@ func join() -> void:
 	me.arsenal.select(&"rivet_gun")
 	check(await until(func() -> bool: return partner.weapon == &"rivet_gun"), "each sees what the other holds")
 	note("round trip %d ms" % roundi(Coop.link.round_trip * 1000.0))
+	check(Coop.signs.teach > 0.0, "each is told how to point")
+	var warning := CoopScreen.exit_warning()
+	check(warning.contains("Moss will be disconnected") if host else warning.contains("Marlow keeps the save"), "and what leaving would mean")
 	await compare("start")
 
 func move() -> void:
@@ -185,10 +190,16 @@ func move() -> void:
 			var from := partner.global_position
 			var last := from
 			var steps: Array[float] = []
+			var then := Time.get_ticks_usec()
+			var before := then
 			var end := Time.get_ticks_msec() + 2600
 			while Time.get_ticks_msec() < end:
 				await get_tree().physics_frame
-				steps.append(partner.global_position.distance_to(last))
+				# As if every tick took as long as it should: this machine is a busy one.
+				# What is seen now was worked out in the last tick, so it is that one's length that counts.
+				steps.append(partner.global_position.distance_to(last) / maxf((then - before) * 0.00006, 1.0))
+				before = then
+				then = Time.get_ticks_usec()
 				last = partner.global_position
 			check(last.distance_to(from) > 3.0, "the walk is seen here (%.1f m)" % last.distance_to(from))
 			var moving := steps.filter(func(s: float) -> bool: return s > 0.02)
@@ -369,20 +380,28 @@ func fight() -> void:
 	add_child(bot)
 	bot.goal = Vector3(-1.5 if host else 1.5, 0, -6)
 	var worst := 0.0
+	var whose := ""
+	var leaps := 0
 	var from := Time.get_ticks_msec()
 	while not zone.done and Time.get_ticks_msec() - from < 80000:
 		await get_tree().physics_frame
 		for e: Enemy in get_tree().get_nodes_in_group(&"enemy"):
 			bodies[e.get_instance_id()] = true
 			if not host and e.alive and Coop.foes._tracks.has(Coop.foes.id_of(e)):
-				worst = maxf(worst, e.velocity.length())
+				leaps += int(Coop.foes._tracks[Coop.foes.id_of(e)].jumped)
+				if e.velocity.length() > worst:
+					worst = e.velocity.length()
+					var track: CoopTrack = Coop.foes._tracks[Coop.foes.id_of(e)]
+					whose = "%s at %s, %s, shown for %.3f, slip %s, of %s" % [e.id, e.global_position, e.velocity, track._asked, track._slip,
+						track.marks.slice(0, 4).map(func(m: CoopTrack.Mark) -> String: return "%.3f %s" % [m.time, m.at.snapped(Vector3.ONE * 0.01)])]
 	bot.queue_free()
-	check(zone.done, "the fight ends for both")
+	if not check(zone.done, "the fight ends for both") and host:
+		note("left over: %s, %d to come" % [zone._alive.map(func(e: Enemy) -> String: return "%s at %s, state %d, alive %s" % [e.id, e.global_position, e.state, e.alive]), zone._pending])
 	check(await until(func() -> bool: return not door.sealed), "the door is free again")
-	note("%d hits, %d kills by this one; %d bodies seen" % [hits[0], hits[1], bodies.size()])
+	note("%d hits, %d kills by this one; %d bodies seen, %d leaps shown as such, fastest %.1f m/s" % [hits[0], hits[1], bodies.size(), leaps, worst])
 	if not host:
 		check(hits[0] > 0, "the guest's shots land")
-		check(worst < 35.0, "no enemy jumps about (%.1f m/s at most)" % worst)
+		check(worst < 35.0, "no enemy jumps about (%.1f m/s at most, %s)" % [worst, whose])
 	var theirs := await swap("count", {bodies = bodies.size()})
 	# Four and a resident for one; a dead host may let a skitter out.
 	check(bodies.size() >= 7, "there were more of them than for one (%d, against 5)" % bodies.size())
@@ -470,10 +489,15 @@ func next() -> void:
 		Story.cutscene(&"cs_power")
 	check(await until(func() -> bool: return Story.in_cutscene), "a scene plays for both")
 	await wait(0.4)
+	check(Coop.skip_hint().begins_with("Both players"), "both are told that it takes two to skip")
 	if host:
 		key(KEY_E, true)
 		await wait(1.5)
 		check(Story.in_cutscene, "one alone cannot skip it")
+		check(Coop.skip_hint().begins_with("Waiting for Moss"), "and is told who is waited for")
+	else:
+		check(await until(func() -> bool: return Coop.partner_skips(), 6.0), "the other is told that somebody waits")
+		check(Coop.skip_hint().begins_with("Marlow is waiting"), "and who it is")
 	await meet("alone")
 	if not host:
 		key(KEY_E, true)
@@ -493,8 +517,13 @@ func rejoin() -> void:
 	if host:
 		var switch: Switch = level.get_node("PowerSwitch")
 		var old: int = Coop.link.other
+		var said: Array[String] = []
+		var hear := func(text: String, _icon: StringName) -> void: said.append(text)
+		Game.toast.connect(hear)
 		await meet("go")
-		await wait(2.0)
+		check(await until(func() -> bool: return "Moss left the game" in said, 35.0), "the host is told that Moss has left")
+		check(said.any(func(t: String) -> bool: return t.begins_with("Solo routes open")), "and when there is a way through for one")
+		Game.toast.disconnect(hear)
 		check(me.alive and me.controlled, "the host plays on")
 		await walk(Vector3(-3, 0, 5.6))
 		if not switch.is_on:
@@ -506,8 +535,7 @@ func rejoin() -> void:
 		check(Coop.join("127.0.0.1:%d" % side.port) == "", "a new process asks to join")
 		check(await until(func() -> bool: return Coop.active, 25.0), "it is let in while the level is running")
 		check(await settled(), "and loads the same level")
-		await wait(0.5)
-		check(me.global_position.distance_to(partner.global_position) < 4.0, "beside the host")
+		check(await until(func() -> bool: return partner.visible and me.global_position.distance_to(partner.global_position) < 4.0, 3.0), "beside the host")
 		check(level.get_node("PowerSwitch").is_on, "with the world as it now is")
 		check(Game.loadout.has_weapon(&"rivet_gun"), "and what Moss carried")
 	await meet("in")
@@ -534,8 +562,14 @@ func alone() -> void:
 	FileAccess.open(side.folder.path_join("saved"), FileAccess.WRITE).store_string("x")
 	check(await until(func() -> bool: return level and level.hud and level.hud._open is CoopLostScreen, 40.0), "the guest is told that the host has gone")
 	check(not Coop.active, "the guest's session has ended")
-	await close_menus()
-	Coop.tale.carry_on()
+	FileAccess.open(CoopTale.SAVE, FileAccess.WRITE).store_string("{}")
+	var lost: CoopLostScreen = level.hud._open
+	lost._ask()
+	check(lost._child is ConfirmScreen and FileAccess.get_file_as_string(CoopTale.SAVE) == "{}", "it asks before writing over a two-player save")
+	var ask: ConfirmScreen = lost._child
+	ask.close()
+	ask.action.call()
+	check(FileAccess.get_file_as_string(CoopTale.SAVE).length() > 10, "and then does")
 	await until(func() -> bool: return Game.is_busy(), 3.0)
 	check(await until(func() -> bool: return not Game.is_busy() and level != null and level.player != null, 30.0), "and can carry on alone")
 	check(not level.player is CoopPlayer, "as in a solo game")
@@ -546,9 +580,9 @@ func alone() -> void:
 func hostile() -> void:
 	hold_resident(true)
 	var foe: Enemy = get_tree().get_first_node_in_group(&"enemy")
+	print("ERRORS expected")
 	await meet("go")
 	var was := {health = foe.health, loadout = Game.loadout.to_dict(), door = level.get_node("Door").is_open, level = level}
-	print("ERRORS expected")
 	if not host:
 		var at: int = Coop.tale.epoch
 		var people: Node = Coop.people

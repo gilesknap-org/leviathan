@@ -7,7 +7,7 @@ POSTERS = {
     "pump_four": "HEAR A THUMP? IT'S ONLY PUMP FOUR! A smiling pump. Hang it wherever the thump is loudest.",
     "warm_walls": "WARM WALLS ARE HAPPY WALLS: geothermal comfort.",
     "red_amber": "RED AMBER: tomorrow's warmth, today. The product, as a jewel.",
-    "report": "SAW SOMETHING ODD? Have a glass of water and a sit down.",
+    "report": "SAW SOMETHING ODD? Have a glass of water and a sit-down.",
     "tidy_shaft": "A TIDY SHAFT IS A HAPPY SHAFT.",
     "temple": "TEMPLE OF THE FIRST PEOPLE: Sunday tours under the pale arches. Level 2 clue.",
     "family": "41 OF US. ONE FAMILY.",

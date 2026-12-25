@@ -9,6 +9,9 @@ const WELL := {ambient = "50424c", ambient_energy = 1.25, fog = "1c1c38", fog_de
 const ILL := {ambient = "5a4654", ambient_energy = 1.7, fog = "180f28", fog_density = 0.022, volume = 0.024, volume_color = "8c7898",
 	exposure = 1.5, contrast = 1.18, saturation = 1.12, shadows = "0e0418", lights = "ffeedd", sdfgi = 1.1}
 ## name: centre, reach of the sickness, flag that heals it. Same order as `patches` in fever.gdshaderinc.
+## Fights a player may leave behind: whoever is still in them gives up at this distance.
+const LEFT_BEHIND := ["Welcome", "Underneath", "Rapids", "ValveRoom", "FineVessel", "Bore1", "Bore2"]
+const TOO_FAR := 55.0
 const PLACES := [
 	{flag = &"l4_garden", at = Vector3(-62, 13, 4), reach = 34.0},
 	{flag = &"l4_nursery", at = Vector3(-40, -11, -88), reach = 48.0},
@@ -36,6 +39,10 @@ var _footing := Vector3(0, 0.2, 22)
 var _wait := 0.0
 var _met := false
 var _cilia: Array[ShaderMaterial] = [load("res://levels/l4_fever/materials/cilia.tres"), load("res://levels/l4_fever/materials/cilia_sick.tres")]
+var _siege_wait := 0.0
+var _held := {}
+var _few := 0.0
+var _count := 0
 var _lanterns: Array[Node3D] = []
 var _lit_from := Vector3.INF
 
@@ -161,7 +168,7 @@ func _meet() -> void:
 			escort.adopt(id, w)
 		else:
 			_tend(w, id)
-	Game.set_objective("The wardens are coming too")
+	Game.set_objective("Head into the hall with the wardens")
 
 func _walk(w: Warden, to: Vector3, look: Vector3, time: float, wait: float) -> void:
 	var way := to - w.global_position
@@ -232,7 +239,7 @@ func _heal(i: int) -> void:
 	if i < 3:
 		_light_lamps()
 		get_tree().create_timer(3.0, false).timeout.connect(func() -> void:
-			Game.set_objective(["", "Two amber lamps left", "One amber lamp left", "Back to the hall. The gate is waking"][burnt()]))
+			Game.set_objective(["", "Heal two more areas. Two lamps are still amber", "Heal the last area. One lamp is still amber", "Return to the Breathing Hall"][burnt()]))
 
 ## Burning a node goes through the small ones round it.
 func _scour(node: FeverNode) -> void:
@@ -321,11 +328,60 @@ func _physics_process(delta: float) -> void:
 		player.reset_physics_interpolation()
 	elif player.is_on_floor():
 		_footing = at
+	_give_up()
+	_siege(at)
 	if burnt() == 3 and not Game.flag(&"l4_lamps") and Vector2(at.x, at.z).length() < 28.0 and at.y > -2.0 and at.y < 16.0:
 		Game.set_flag(&"l4_lamps")
-		Game.set_objective("Hold until the gate lets go")
+		Game.set_objective("Defend the hall until the gate opens")
 	if Game.flag(&"l4_bore"):
 		_close_behind(rig.distance(at))
+
+## The ride and the bore carry the player away from a fight. What is left of it would otherwise count as a fight for ever.
+func _give_up() -> void:
+	for id: String in LEFT_BEHIND:
+		var zone := find_child(id, true, false) as EncounterZone
+		if not zone or not zone.running:
+			continue
+		for e: Enemy in zone._alive.duplicate():
+			if is_instance_valid(e) and e.alive and Coop.players().all(func(p: Player) -> bool: return e.global_position.distance_to(p.global_position) > TOO_FAR):
+				e.queue_free()
+
+## While the gate lets go, nobody in the hall loses interest: the player may be down the windpipe or up on the gallery.
+func _siege(at: Vector3) -> void:
+	_siege_wait -= 0.25
+	var zone := find_child("Hold", true, false) as EncounterZone
+	if _siege_wait > 0.0 or not zone or not zone.running:
+		return
+	_siege_wait = 5.0
+	# The last few must not sulk on the gallery while the gate waits
+	_few = _few + 5.0 if zone.remaining() == _count else 0.0
+	_count = zone.remaining()
+	for e: Enemy in zone._alive:
+		if not is_instance_valid(e) or not e.alive:
+			continue
+		if not e.is_hunting():
+			e.told(at, randf_range(0.0, 1.0))
+		# Wedged on some ledge, far off and unseen: it finds another way in
+		var was: Vector3 = _held.get(e.get_instance_id(), Vector3.INF)
+		_held[e.get_instance_id()] = e.global_position
+		if (e.global_position.distance_to(was) < 0.6 or _few >= 20.0) and e.global_position.distance_to(at) > 14.0 and not EncounterZone._seen(get_viewport().get_camera_3d(), e.global_position):
+			var door: Node3D = zone._entrance(e.id)
+			if _few >= 20.0:
+				door = _floor_entrance(zone, at)
+			if door and door.global_position.distance_to(at) > 10.0:
+				e.global_position = door.global_position + Vector3.UP * 0.2
+				e.velocity = Vector3.ZERO
+				e.reset_physics_interpolation()
+
+## The nearest way in on the hall's floor that nobody is looking at.
+func _floor_entrance(zone: EncounterZone, at: Vector3) -> Node3D:
+	var best: Node3D
+	for door: Node3D in zone.find_children("*", "Marker3D", true, false):
+		var gap := door.global_position.distance_to(at)
+		if door is SpawnPoint and not door.on_surface and door.global_position.y < 3.0 and gap > 10.0 and not EncounterZone._seen(get_viewport().get_camera_3d(), door.global_position):
+			if not best or gap < best.global_position.distance_to(at):
+				best = door
+	return best
 
 func _close_behind(s: float) -> void:
 	for id: String in CLOSING:

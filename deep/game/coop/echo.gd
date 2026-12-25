@@ -23,7 +23,7 @@ var _sounds: Array = []
 
 func _ready() -> void:
 	Fx.made.connect(_on_made)
-	Sfx.played.connect(_on_played)
+	Sfx.asked.connect(_on_played)
 
 func _open() -> bool:
 	return Coop.active and hold == 0 and not Coop.telling and Coop.together() and not Story.in_cutscene and (Coop.host or mine > 0)

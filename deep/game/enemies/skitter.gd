@@ -256,7 +256,8 @@ func _crawl(delta: float) -> void:
 		var next := global_position + _heading * speed * delta
 		var under := _ray(next + up * 0.3, -up, 0.8)
 		if under:
-			_normal = _normal.slerp(under.normal, 0.35).normalized()
+			# Not slerp: between two all but equal directions it has no axis to turn about.
+			_normal = _normal.lerp(under.normal, 0.35).normalized()
 			global_position = under.position + under.normal * 0.04
 		else:
 			# Over an outside corner, or into thin air.
@@ -318,5 +319,5 @@ func is_charging() -> bool:
 	return _flying
 
 ## Stiff legs would prop it up. It has a death clip that curls them.
-func goes_limp() -> bool:
+func goes_limp(_hit: Hit) -> bool:
 	return false

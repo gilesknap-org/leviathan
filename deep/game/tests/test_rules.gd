@@ -20,10 +20,15 @@ func run() -> Array[String]:
 	await get_tree().physics_frame
 	await _damage(arena)
 	await _rigs(arena)
+	await _host(arena)
+	await _brood(arena)
+	_sounds()
 	_tokens(arena)
 	_assist()
 	_springs()
 	_pickups(arena)
+	_winch(arena)
+	_cues()
 	_loadout()
 	_save()
 	_bindings()
@@ -37,16 +42,15 @@ func _damage(arena: Level) -> void:
 	await get_tree().physics_frame
 	var start := host.health
 	var hit := Hit.make(10, &"rivet", null, host.global_position, Vector3.FORWARD)
-	for box in host.model.hitboxes:
-		if box.part == &"body":
-			box.take_hit(hit)
+	(host.model.part_node(&"body") as Hitbox).take_hit(hit)
 	near(start - host.health, 10.0, "body shot")
 	start = host.health
-	for box in host.model.hitboxes:
-		if box.part == &"head":
-			box.take_hit(hit)
-			near(start - host.health, 10.0 * box.multiplier, "head shot")
-			check(box.multiplier > 1.4, "the head is not a weak point")
+	var head := host.model.part_node(&"head") as Hitbox
+	check(head != null and host.model.part_node(&"weak") != null, "a host needs a head and a hump to shoot at")
+	if head:
+		head.take_hit(hit)
+		near(start - host.health, 10.0 * head.multiplier, "head shot")
+		check(head.multiplier > 1.4, "the head is not a weak point")
 	for i in 3:
 		host.take_hit(Hit.make(15, &"pellet", null, host.global_position, Vector3.FORWARD).scaled(0.1, &"arm_l"))
 	var arm := Hit.make(40, &"pellet", null, host.global_position, Vector3.FORWARD)
@@ -77,12 +81,85 @@ func _rigs(arena: Level) -> void:
 			check(e.model.part_node(StringName(e.model.info.plates[plate])) != null, "%s has nothing under %s" % [id, plate])
 		_two_clips(e.model.player, &"charge", &"charge_loop", id)
 		e.queue_free()
+	for id: StringName in [&"host", &"skitter", &"stalker", &"warden", &"foreman", &"brood"]:
+		var e: Enemy = arena.spawn(id, Vector3(0, 0.05, 10), false)
+		e.set_physics_process(false)
+		check(e.model.skeleton != null, "%s has no model of its own" % id)
+		for blow in e.attacks:
+			check(e.model.has_clip(blow.clip), "%s has no clip for %s" % [id, blow.clip])
+		for clip: StringName in e.death_clips + [&"idle", &"alert", &"hit", &"stagger"]:
+			check(e.model.has_clip(clip) or e is Boss and clip == &"death_b", "%s has no %s" % [id, clip])
+		var soft := e.model.hitboxes.filter(func(b: Hitbox) -> bool: return b.multiplier > 1.4 or e.breakable_parts.has(b.part))
+		check(not soft.is_empty(), "%s has nowhere weak" % id)
+		e.queue_free()
 	for id: StringName in [&"arc_lance", &"grapple"]:
 		var held := FpModel.new()
 		arena.add_child(held)
 		held.setup(id)
 		_two_clips(held.player, &"fire", &"fire_loop", id)
 		held.queue_free()
+
+## Lies where it is put, gets up before it does anything else, and loses its hook and head whole.
+func _host(arena: Level) -> void:
+	var host := (load("res://enemies/host.tscn") as PackedScene).instantiate() as Host
+	host.dormant = true
+	arena.add_child(host)
+	host.global_position = Vector3(0, 0.05, 12)
+	await get_tree().physics_frame
+	check(host.collision_layer == 0, "a host lying down is in the way")
+	check(host.model.player.current_animation == &"lie", "a host lying down plays %s" % host.model.player.current_animation)
+	host.alert(arena.player.global_position, false)
+	var from := host.global_position
+	for i in 60:
+		await get_tree().physics_frame
+	check(host.model.player.current_animation == &"spawn" and host.flat_distance(from) < 0.3, "a host walked off before it was up")
+	host.set_physics_process(false)
+	check(host.collision_layer == Layers.ENEMY, "a host on its feet can be walked through")
+	var shot := Hit.make(1, &"rivet", null, host.aim_point(), Vector3.FORWARD)
+	host.lose(&"arm_r", shot)
+	check(not host.model.skin_mesh("arm_hook").visible and host.model.skin_mesh("body").visible, "the hook stayed on")
+	check(not host._allowed(host._swing) and host._allowed(host._slam) and host._slam.near == 0.0, "a host swings a hook it has lost")
+	host.model.detach(&"head", Vector3.UP)
+	check(not host.model.skin_mesh("head").visible, "the head stayed on")
+	host.queue_free()
+
+## Her blows land where they are drawn: in front, under the jaws, along the hook, and no further.
+func _brood(arena: Level) -> void:
+	var player := arena.player
+	player.invulnerable = true
+	var brood: Brood = arena.spawn(&"brood", Vector3(0, 0.05, -4), false)
+	brood.dormant = true
+	brood.set_physics_process(false)
+	await get_tree().physics_frame
+	for sac in brood._sacs:
+		check(brood.model.part_node(sac) != null, "the brood has no %s" % sac)
+	for spec: Array in [[brood._bite, 0.0, 5.3, true], [brood._bite, 0.0, 7.4, false], [brood._bite, 30.0, 5.3, false],
+			[brood._sweep, 40.0, 5.0, true], [brood._sweep, -20.0, 5.0, true], [brood._sweep, 0.0, 6.8, false], [brood._sweep, -80.0, 4.0, false],
+			[brood._slam, 0.0, 4.6, true], [brood._slam, 50.0, 5.0, false]]:
+		var a: Attack = spec[0]
+		var side := deg_to_rad(spec[1])
+		brood.model.play_attack(a.clip, a.windup)
+		brood._struck = {brood: true}
+		for i in ceili((a.windup + a.active) * 60.0) + 1:
+			player.global_position = brood.global_position + Vector3(sin(side), 0, -cos(side)) * float(spec[2])
+			brood.model.move(0.0, 1.0 / 60.0)
+			await get_tree().physics_frame
+			if i >= a.windup * 60.0 and brood._touches(a, player):
+				brood._struck[player] = true
+		check(brood._struck.has(player) == spec[3], "the brood's %s at %d degrees, %.1f m: %s" % [a.clip, spec[1], spec[2], "missed" if spec[3] else "hit"])
+	brood.queue_free()
+	player.invulnerable = false
+
+func _sounds() -> void:
+	check(Music.stem(&"combat", [&"calm", &"tense", &"combat"]) == &"combat", "combat music")
+	check(Music.stem(&"tense", [&"calm", &"combat"]) == &"calm" and Music.stem(&"combat", [&"calm"]) == &"calm", "a theme without a stem goes silent")
+	check(Music.stem(&"silence", [&"calm"]) == &"", "silence is not silent")
+	for place: StringName in [&"body", &"heart", &"station"]:
+		check(Sfx.has(place), "no ambience for %s" % place)
+	if Sfx.has(&"garden_note_3"):
+		var note := Sfx.play(&"garden_note_3") as AudioStreamPlayer
+		near(note.pitch_scale, 1.0, "a tuned sound is out of tune")
+		near(Sfx.level(&"garden_note_3"), Sfx.level(&"garden_note"), "one of a set has the level of the set")
 
 func _two_clips(from: AnimationPlayer, once: StringName, loop: StringName, who: StringName) -> void:
 	if not from.has_animation(once) or not from.has_animation(loop):
@@ -151,6 +228,70 @@ func _pickups(arena: Level) -> void:
 	near(kit.reserve.get(&"rivets", kit.reserve.get("rivets", 0)), 60, "pickup beyond the limit")
 	kit.injectors = 3
 	near(kit.give(&"injectors", 1, Loadout.MAX_INJECTORS), 0, "a fourth injector")
+	var said: Array[String] = []
+	var hear := func(text: String, _icon: StringName) -> void: said.append(text)
+	Game.toast.connect(hear)
+	Pickup._said_full.clear()
+	var spare := Pickup.new()
+	spare.kind = "injector"
+	spare.amount = 1
+	arena.add_child(spare)
+	for i in 3:
+		check(not spare.take(arena.player), "a fourth injector was taken")
+		spare._say_full()
+	check(said.size() == 1 and said[0] == "Injectors full", "full supplies said %s" % [said])
+	Game.toast.disconnect(hear)
+	kit.injectors = 0
+	var took := [""]
+	var note := func(_icon: StringName, text: String) -> void: took[0] = text
+	Game.item_taken.connect(note)
+	kit.flares = Loadout.MAX_FLARES - 1
+	spare.kind = "flare"
+	spare.title = "Flare"
+	spare.amount = 3
+	spare.take(arena.player)
+	check(took[0] == "Flare  +1", "taking one flare of three said '%s'" % took[0])
+	check(spare.left == 2 and not spare.is_queued_for_deletion(), "two flares of three were not left lying")
+	kit.flares = 0
+	spare.take(arena.player)
+	check(took[0] == "Flare  +2" and spare.is_queued_for_deletion(), "coming back for the rest said '%s'" % took[0])
+	var again := Pickup.new()
+	again.kind = "rivets"
+	arena.add_child(again)
+	again.load_state({left = 5})
+	kit.reserve.rivets = 0
+	again.take(arena.player)
+	check(took[0] == "Rivets  +5", "a half-emptied box came back as '%s'" % took[0])
+	Game.item_taken.disconnect(note)
+
+## A stronger winch must pull whatever lives through the hook harder.
+func _winch(arena: Level) -> void:
+	var pulled: Array[float] = []
+	for force: float in [10.0, 14.0]:
+		var e: Enemy = arena.spawn(&"skitter", Vector3(0, 0.05, 10), false)
+		e.set_physics_process(false)
+		e.hooked(Hit.make(8, &"melee", null, e.global_position, Vector3.FORWARD, force))
+		check(e.alive, "the hook alone killed it")
+		pulled.append(e._knock.length())
+		e.queue_free()
+	near(pulled[1] / pulled[0], 1.4, "the heavy-duty winch")
+
+func _cues() -> void:
+	var captions := Story._captions
+	captions._cued.clear()
+	captions.cue(&"barrel_fuse", null)
+	check(captions._cue.text == "[barrel hisses]", "no words for a burning barrel")
+	captions.cue(&"thump_far", null)
+	check(captions._cue.text == "[distant thump]", "no words for the thump")
+	captions.cue(&"foreman_saw_tell", null)
+	captions.cue(&"thump_far", null)
+	check(captions._cue.text == "[saw starts]", "the thump was announced twice running")
+	for sound: String in Captions.CUES:
+		check(Sfx.has(StringName(sound)), "words for a sound that does not exist: %s" % sound)
+	for pad: bool in [false, true]:
+		Controls.pad_active = pad
+		check("{sprint}" in Hints.sprint_text(), "the sprint hint shows no button")
+	Controls.pad_active = false
 
 func _loadout() -> void:
 	var kit := Loadout.from_dict({weapons = ["rivet_gun"], amber = 5})
@@ -178,6 +319,21 @@ func _save() -> void:
 	file.store_string("{broken")
 	file.close()
 	check(SaveFile.read().level == "l3_cisterns", "a damaged save did not fall back to its backup")
+	check(SaveFile.condition == &"backup", "nobody is told that the backup was used")
+	file = FileAccess.open(SaveFile.path + ".bak", FileAccess.WRITE)
+	file.store_string("{broken")
+	file.close()
+	check(SaveFile.read().level == "" and SaveFile.condition == &"lost", "two damaged saves look like a first visit")
+	SaveFile.erase()
+	SaveFile.read()
+	check(SaveFile.condition == &"none", "a first visit looks like a lost save")
+	SaveFile.path = "user://no_such_folder/save.json"
+	var said := [""]
+	var hear := func(text: String, _icon: StringName) -> void: said[0] = text
+	Game.toast.connect(hear)
+	check(not Game.save() and said[0] == Game.SAVE_FAILED, "a failed save was not reported")
+	Game.toast.disconnect(hear)
+	SaveFile.path = "user://test_rules.json"
 	SaveFile.erase()
 	SaveFile.path = old
 	Game.difficulty = Tuning.STANDARD
