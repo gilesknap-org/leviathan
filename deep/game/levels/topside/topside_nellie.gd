@@ -49,6 +49,7 @@ func _ready() -> void:
 	_winch.verb = "Haul on the winch line"
 	_winch.used.connect(_on_haul)
 	add_child(_winch)
+	_line.name = "Rope"
 	_line.mesh = _ropes
 	_line.top_level = true
 	_line.material_override = WorldMaterials.find("rope")
@@ -123,7 +124,7 @@ func _process(delta: float) -> void:
 		_winch.verb = "Haul on the winch line" if water_rising() else "Wait for the water to rise"
 	if _bollard:
 		var a := _bollard.global_position + Vector3.UP * 0.85
-		var b := _hull.global_transform * Vector3(0, 1.9, -6.6)
+		var b := _hull.global_transform * Vector3(0, 1.76, -6.5)
 		_ropes.clear_surfaces()
 		_ropes.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
 		var side := (b - a).cross(Vector3.UP).normalized() * 0.022

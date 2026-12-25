@@ -102,7 +102,7 @@ func input_vector() -> Vector2:
 	return Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back", 0.18)
 
 func pressed(action: StringName) -> bool:
-	return body.controlled and Input.is_action_just_pressed(action)
+	return body.controlled and Input.is_action_just_pressed(action) and not body.just_back()
 
 func held(action: StringName) -> bool:
 	return body.controlled and Input.is_action_pressed(action)
@@ -145,7 +145,7 @@ func _read_stance() -> void:
 			_sprint_held = false
 	else:
 		_sprint_held = held(&"sprint")
-	if Settings.on(&"toggle_crouch") or Controls.pad_active and Controls.pad_layout != Controls.HALO:
+	if Settings.on(&"toggle_crouch") or Controls.pad_active and Controls.pad_layout == Controls.HALO:
 		if pressed(&"crouch"):
 			_crouch_held = not _crouch_held
 		if _sprint_held and pressed(&"sprint"):

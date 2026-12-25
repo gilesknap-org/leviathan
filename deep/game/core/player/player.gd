@@ -16,6 +16,8 @@ const FACTION := &"player"
 var health := MAX_HEALTH
 var alive := true
 var controlled := true
+## The tick at which a menu closed over them. The press that closed it is not meant for the game.
+var back_at := -10
 var motor := PlayerMotor.new()
 var view := PlayerView.new()
 var arsenal := Arsenal.new()
@@ -28,6 +30,9 @@ var _healing := 0.0
 var _heal_time := 0.0
 var _acid := 0.0
 var _burst := 0.0
+
+func just_back() -> bool:
+	return Engine.get_physics_frames() <= back_at + 2
 
 func _init() -> void:
 	collision_layer = Layers.PLAYER
