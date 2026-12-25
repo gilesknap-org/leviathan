@@ -79,7 +79,7 @@ near the sea come from `shore.gdshaderinc`; `WorldFx` finds the sea by itself. L
 - **Walls are 0.4 m deep** at the ribs, measured inward from the grid line. A prop against a wall has its *back* 0.4 m from the line.
 - Ceilings leave 3.45 m clear; hang lamps at 3.4 or lower. Above 4 m, walls continue in `wall_upper`.
 - Walls have a plain poured back, for rock that stops short of a door frame and for rooms that stand free. Ceilings and floors have none:
-  a room one can look down on wants a roof of its own (`office_shell` in the Workings).
+  a room one can look down on wants a roof of its own (`office_shell` in the Workings). `run.sh test backs` looks through the kit for holes.
 - **`ceil_light` brings its own lamp.** `room(..., circuit="power", lit=0.6, lamp=dict(style="flicker"))` ties them to a circuit, says how many work
   and passes `LightFixture` fields.
 - `floor=` may be a function `(i, k) -> (piece, yaw)` of the cell, for paths and borders. Floor tiles are never turned at random.
