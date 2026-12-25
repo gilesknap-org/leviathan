@@ -1,6 +1,6 @@
 extends Node
 
-const BEATS := {outside = 0.0, cabin = 0.0, file = 18.5, island = 37.4, approach = 49.5, cable = 56.5, strike = 59.2, black = 59.74}
+const BEATS := {outside = -LandingOutside.HEAD, cabin = 0.0, file = 18.5, island = 37.4, approach = 49.5, cable = 56.5, strike = 59.2, black = 59.74}
 ## From, to (metres, level with the boat), degrees.
 const VIEWS := {
 	bow = [Vector3(-7, 3.0, -19), Vector3(0, 2.4, -3), 38.0], beam = [Vector3(-17, 3.2, -2), Vector3(0, 2.6, -0.5), 48.0], star = [Vector3(15, 3.0, -9), Vector3(0, 2.6, -1), 46.0],
@@ -11,7 +11,7 @@ const VIEWS := {
 const LATE := LandingOutside.HEAD
 
 func film() -> void:
-	var opt := {out = "/tmp", at = "2", view = "beam", fov = "", bench = "", tier = "2", from = "", to = "", warm = "2.0", space = "boat", film = "", go = "", seen = "1", rate = "30", part = "1/1", on = "0"}
+	var opt := {out = "/tmp", at = "2", view = "beam", fov = "", bench = "", tier = "2", from = "", to = "", warm = "2.0", space = "boat", film = "", go = "", rate = "30", part = "1/1", on = "0"}
 	for a in OS.get_cmdline_user_args():
 		opt[a.get_slice("=", 0)] = a.get_slice("=", 1)
 	var root := get_tree().root
@@ -91,13 +91,6 @@ func film() -> void:
 		# The lead's scene does this better: a dip while the coat goes, and never all black
 		hood.color.a = 0.8 * smoothstep(0.35, 0.05, absf(time - LATE + LandingOutside.HOOD)) if LandingOutside.shot_at(time) == &"a" or time < LATE + 0.2 else 0.0
 		island.at(t, cam.position)
-		if opt.seen and time < LATE:
-			# Until the island's own file shows it from the top of the long take
-			StormAir.tell(&"known", 1.0)
-			for part in island._land:
-				part.visible = true
-			for m in island._paint:
-				m.set_shader_parameter(&"windows", 0.5)
 	if opt.film:
 		# part=2/3 is the second third of it, with the numbers it has in the whole
 		var whole: Vector2 = LandingOutside.SHOTS[StringName(opt.film)]

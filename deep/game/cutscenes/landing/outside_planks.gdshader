@@ -5,6 +5,9 @@ render_mode diffuse_burley, specular_schlick_ggx, fog_disabled, cull_disabled;
 uniform sampler2D wood : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D wood_nrh : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
+// The lamp at the jetty's end: its light lies down the boards towards the lens, and her bow is where it leads
+uniform vec3 lamp = vec3(-15.9, 7.4, 112.0);
+uniform vec3 gold : source_color = vec3(1.0, 0.62, 0.24);
 varying vec3 world;
 varying vec3 face;
 void vertex() { world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; face = normalize(mat3(MODEL_MATRIX) * NORMAL); }
@@ -30,6 +33,13 @@ void fragment() {
 	r.y = abs(r.y);
 	float f = 0.03 + 0.97 * pow(1.0 - max(dot(n, v), 0.0), 5.0);
 	EMISSION = sky_glow(r) * f * mix(1.7, 3.0, pool) + sky_glow(vec3(0.0, 1.0, 0.0)) * base * 0.5;
+	// Every board lies a little differently, so the streak breaks at each seam; ripples fray it where water stands
+	vec3 to = normalize(lamp - p);
+	float tip = (h - 0.5) * 0.09 + (texture(noise, p.xz * vec2(0.9, 0.23)).y - 0.5) * 0.10 + ring * 0.16 * (0.3 + pool);
+	float aside = (r.x * to.z - r.z * to.x) / max(length(to.xz), 0.1) + tip, high = r.y - to.y;
+	float seam = smoothstep(0.02, 0.09, abs(fract((p.z - 90.0) / 0.36) - 0.5) * 2.0);
+	float wet = mix(0.34, 1.0, smoothstep(0.2, 0.7, pool + (0.5 - m.z) * 0.8));
+	EMISSION += gold * flat_ * seam * wet * (exp(-pow(aside / 0.06, 2.0)) + 0.22 * exp(-pow(aside / 0.15, 2.0))) * exp(-pow(high / 0.5, 2.0)) * 1.25;
 	ALBEDO = base * mix(mix(0.5, 0.085, flat_), 0.03, pool);
 	ROUGHNESS = mix(mix(0.55, 0.34, flat_), 0.10, pool);
 	SPECULAR = 0.5;
