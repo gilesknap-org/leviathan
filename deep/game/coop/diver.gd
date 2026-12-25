@@ -30,6 +30,9 @@ var _aside := 0.0
 ## How far, from 0 to 1, each of these has taken the body over from the clip.
 var _flying := 0.0
 var _creeping := 0.0
+var _climbing := 0.0
+## The ladder they are on.
+var _ladder: Ladder
 var _busy: Array[float] = [0.0, 0.0]
 var _going := Vector3.ZERO
 var _rope: MeshInstance3D
@@ -78,13 +81,15 @@ func _process(delta: float) -> void:
 	_kick = maxf(_kick - delta * 7.0, 0.0)
 	_swing = maxf(_swing - delta * 2.6, 0.0)
 	# The body turns after the head, and at once when walking.
-	var off := wrapf(view.yaw - _turn, -PI, PI)
+	_find_ladder()
+	var off := wrapf((_ladder.facing() if _ladder else view.yaw) - _turn, -PI, PI)
 	_turn += off * (1.0 - exp(-(9.0 if pace > 0.5 or absf(off) > 0.8 else 1.5) * delta))
 	rotation = Vector3(0, _turn, 0)
 	_going = Basis(Vector3.UP, _turn).inverse() * speed
 	_phase = fmod(_phase + pace * delta * (1.55 if pace > 5.5 else 1.95), TAU)
 	_step_sounds(pace, grounded)
 	_flying = _ease(_flying, not grounded and not who.down, delta)
+	_climbing = _ease(_climbing, _ladder != null and not who.down, delta)
 	_creeping = _ease(_creeping, grounded and who.motor.crouched and pace > 0.3 and not who.down, delta)
 	_move(pace, delta)
 	_equip()
@@ -148,9 +153,32 @@ func _shape() -> void:
 			suit.hold(side, place[1], _busy[side], side == 1 or not pose)
 	_lines()
 
+## The nearest, while their machine says they climb.
+func _find_ladder() -> void:
+	if who.motor.mode != PlayerMotor.Mode.LADDER:
+		_ladder = null
+	elif not _ladder:
+		var near := 2.5
+		for l: Ladder in get_tree().get_nodes_in_group(&"ladder"):
+			var gap := l.line(clampf(l.to_local(who.global_position).y, 0.0, l.size.y)).distance_to(who.global_position)
+			if gap < near:
+				near = gap
+				_ladder = l
+
+## Where a hand or foot has hold of the ladder.
+func _rung(side: int, above: float, apart: float) -> Vector3:
+	var grip := _ladder.grip(side, _ladder.to_local(who.global_position).y, above)
+	var x := (side * 2.0 - 1.0) * (apart if _ladder.rungs else apart * 0.3)
+	return to_local(_ladder.to_global(Vector3(_ladder.holds.x + x, grip.y, _ladder.holds.y + 0.1 * sin(grip.x * PI))))
+
 func _legs() -> void:
 	for side in 2:
 		var x := side * 2.0 - 1.0
+		if _ladder and _climbing > 0.01:
+			var sole := suit.at("foot_r" if side else "foot_l").basis
+			suit.reach(&"leg", side, _rung(1 - side, Climbing.FEET, 0.12) + Vector3(0, 0.1, 0.12), Vector3(x * 0.5, 0.2, -1), _climbing)
+			suit.keep_foot(side, sole)
+			continue
 		if _creeping > 0.01:
 			var t := _phase * 1.3 + side * PI
 			var way := _going.normalized()
@@ -178,6 +206,8 @@ func _place(side: int) -> Array:
 		return [shoulder + to, Basis.from_euler(Vector3(0.0 if pose == &"point" else 1.2, 0, 0))]
 	if who.down or _helping():
 		return []
+	if _ladder:
+		return [_rung(side, Climbing.HANDS, ClimbingHands.APART) + Vector3(0, -0.06, 0.05), Basis.from_euler(Vector3(1.1, 0, 0))]
 	if who.flags & CoopPartner.HOOK and side == 0:
 		var way := (to_local(who.hook_at) - shoulder).normalized()
 		return [shoulder + way * 0.5, _toward(way)]
@@ -232,7 +262,7 @@ func _equip() -> void:
 
 func _hold() -> void:
 	if _held:
-		_held.visible = not who.down
+		_held.visible = not who.down and not _ladder
 		var t := sin(_swing * PI)
 		_held.transform = Transform3D(Basis.from_euler(Vector3(-t * 1.2 + _kick * 0.1, t * 0.9, 0)), _set_back + Vector3(0.0, 0.06 * t, _kick * 0.06))
 

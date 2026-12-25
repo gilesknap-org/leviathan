@@ -20,6 +20,7 @@ func _ready() -> void:
 	_lamp = Build.paint("5ab4ff", 0.0, 0.3, 2.5).duplicate()
 	for z: float in [-0.25, 0.25]:
 		Build.part(self, Build.ball(Vector3.ONE * 0.1, 8), _lamp, Vector3(size.x * 0.5 - 0.2, size.y * 0.5 + 0.25, z))
+		Build.part(self, Build.tube(0.015, 0.015, 0.24), Build.paint("4a5055", 0.7, 0.5), Vector3(size.x * 0.5 - 0.1, size.y * 0.5 + 0.25, z), Vector3(0, 0, 90))
 	if crank_side:
 		var crank := Handle.new()
 		crank.name = "Crank"
@@ -27,6 +28,7 @@ func _ready() -> void:
 		crank.position = Vector3(-size.x * 0.5 + 0.3, -0.2, 0.35 * crank_side)
 		add_child(crank)
 		Build.part(crank, Build.tube(0.16, 0.16, 0.05), Build.paint("8f9599", 0.9, 0.35), Vector3.ZERO, Vector3(90, 0, 0))
+		Build.part(crank, Build.block(Vector3(0.54, 0.06, 0.05)), Build.paint("4a5055", 0.7, 0.5), Vector3(-0.27, 0, -0.04 * crank_side))
 
 func fed() -> bool:
 	var line := CoopLine.current

@@ -42,7 +42,8 @@ func _ready() -> void:
 	_use.position.z = 0.12
 	_use.used.connect(_on_used)
 	add_child(_use)
-	Build.part(self, Build.block(Vector3(0.4, 0.56, 0.14), 0.02), Build.paint("3d4448", 0.7, 0.5))
+	Build.part(self, Build.block(Vector3(0.4, 0.56, 0.22), 0.02), Build.paint("3d4448", 0.7, 0.5), Vector3(0, 0, -0.04))
+	Build.part(self, Build.block(Vector3(0.03, 0.08, 0.03)), Build.paint("3d4448", 0.7, 0.5), Vector3(0, 0.29, 0.04))
 	Build.part(self, Build.tube(0.09, 0.09, 0.08), Build.paint("171a1c", 0.4, 0.6), Vector3(0, -0.1, 0.08), Vector3(90, 0, 0))
 	Build.part(self, Build.block(Vector3(0.28, 0.16, 0.02), 0.005), Build.paint("d9d3c2", 0.0, 0.7), Vector3(0, 0.15, 0.075))
 	_needle = Build.joint(self, "Needle", Vector3(0, 0.09, 0.09))

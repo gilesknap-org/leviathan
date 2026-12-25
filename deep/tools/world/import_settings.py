@@ -6,7 +6,8 @@ for p in ROOT.rglob("*"):
     if p.suffix not in (".webp", ".png", ".jpg") or Path(str(p) + ".import").exists():
         continue
     packed = p.stem in ("nrh", "wear")
-    mode = 0 if p.parent.name == "noise" else 2
+    # The wear map's four channels have nothing to do with each other: compressed together, the edge of every chip came out in steps. Half the size, uncompressed, takes no more memory
+    mode = 0 if p.parent.name == "noise" or p.stem == "wear" else 2
     Path(str(p) + ".import").write_text(f"""[remap]
 
 importer="texture"
@@ -32,6 +33,6 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit={1024 if p.stem == "wear" else 0}
 detect_3d/compress_to=0
 """)

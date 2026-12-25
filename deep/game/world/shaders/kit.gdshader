@@ -1,6 +1,6 @@
 shader_type spatial;
 // The artist's station pieces: their own UVs (1 UV = 2 m) and maps, worn, soiled and wetted by vertex colour and by where they stand.
-// Vertex colour: R edge wear, G grime and occlusion, B wetness.
+// Vertex colour: R edge wear, G grime and occlusion, B wetness, A where water has run (fittings.py: 0 to 0.9). At 1 chance decides.
 render_mode diffuse_burley, specular_schlick_ggx;
 #include "age.gdshaderinc"
 global uniform vec3 gloom;
@@ -14,6 +14,8 @@ uniform bool painted = false;
 uniform vec3 paint : source_color = vec3(0.5);
 uniform sampler2D enamel_nrh : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float brightness = 1.0;
+// The maps tile and nothing in them must line up with the shape: each piece takes them from another place
+uniform bool adrift = false;
 uniform float wear : hint_range(0.0, 2.0) = 1.0;
 uniform float grime : hint_range(0.0, 2.0) = 1.0;
 uniform float streaks : hint_range(0.0, 2.0) = 1.0;
@@ -23,34 +25,40 @@ uniform vec3 bare_color : source_color = vec3(0.40, 0.385, 0.365);
 varying vec3 wpos;
 varying vec3 wnormal;
 varying flat float own;
+varying flat vec2 shift;
 
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wnormal = normalize(MODEL_NORMAL_MATRIX * NORMAL);
 	// Each piece was painted on its own day
 	own = fract(sin(dot(floor(MODEL_MATRIX[3].xyz * 2.0 + 0.5), vec3(12.99, 78.23, 37.72))) * 43758.5);
+	// and wears its own part of the maps, some of them mirrored, or every bay would show the same stain in the same place
+	shift = vec2(own * 7.13, own * 3.37);
 }
 
 void fragment() {
 	vec3 n = normalize(wnormal), m = abs(n);
 	vec2 p = m.y > max(m.x, m.z) ? wpos.xz : vec2(m.x > m.z ? wpos.z : wpos.x, -wpos.y);
-	vec4 macro = texture(noise, p * 0.083);
-	vec4 age = texture(wear_map, p * 0.36 + own * 0.37);
+	vec4 macro = texture(noise, p * 0.083, 2.0);  // broad and smooth: its own pixels are 5 cm wide here
+	vec4 age = texture(wear_map, p * vec2(own > 0.5 ? 0.36 : -0.36, 0.36) + shift);
 	vec3 base, t; float rough, metal, hollow = 1.0;
 	if (painted) {
 		vec4 e = texture(enamel_nrh, p * 0.55);
 		base = paint * mix(0.90, 1.08, own) * mix(0.86, 1.10, e.a);
 		rough = 0.36 + 0.30 * e.b + 0.10 * (macro.y - 0.5); metal = 0.0; t = vec3(0.5 + (e.xy - 0.5) * 0.8, 1.0);
 	} else {
-		vec3 orm = texture(orm_map, UV).rgb;
-		base = texture(albedo_map, UV).rgb * brightness * mix(0.92, 1.06, own);
-		rough = orm.g * mix(0.85, 1.18, macro.y); metal = orm.b; hollow = orm.r; t = texture(normal_map, UV).xyz;
+		vec2 uv = adrift ? UV + shift : UV;
+		vec3 orm = texture(orm_map, uv).rgb;
+		base = texture(albedo_map, uv).rgb * brightness * mix(0.92, 1.06, own);
+		rough = orm.g * mix(0.85, 1.18, macro.y); metal = orm.b; hollow = orm.r; t = texture(normal_map, uv).xyz;
 	}
 	base *= mix(0.84, 1.12, macro.x);
 
 	// Paint: lost at the edges, and in patches where damp got in
 	float damp = smoothstep(0.60, 0.88, macro.z);
-	vec2 bare = chipped(age.r, clamp(COLOR.r * 0.34 * wear + (painted ? wear * (0.004 + 0.075 * damp) : 0.0), 0.0, 0.8));
+	bool told = COLOR.a < 0.95;
+	float ran = told ? COLOR.a : 0.0;
+	vec2 bare = chipped(age.r, clamp(COLOR.r * 0.34 * wear + (painted ? wear * (told ? 0.17 * ran * ran : 0.004 + 0.075 * damp) : 0.0), 0.0, 0.8));
 	float rusty = smoothstep(0.30, 0.62, macro.w * 0.55 + age.g * 0.45);
 	base = mix(base, base * 0.55 + vec3(0.20, 0.19, 0.17), bare.y * 0.55);
 	base = mix(base, mix(bare_color, vec3(0.17, 0.070, 0.030) * (0.6 + 0.8 * age.a), rusty * 0.9), bare.x);
@@ -60,7 +68,10 @@ void fragment() {
 
 	// Rust runs, then dirt: in the corners first, down the walls, by hands at waist height
 	float wall = 1.0 - smoothstep(0.35, 0.7, m.y);
-	base = mix(base, base * vec3(0.62, 0.36, 0.20), smoothstep(0.15, 0.8, age.b) * wall * streaks * (0.25 + 0.65 * damp));
+	base = mix(base, base * vec3(0.62, 0.36, 0.20), smoothstep(0.15, 0.8, age.b) * wall * streaks * (told ? 0.06 : 0.25 + 0.65 * damp));
+	// A run is made of threads: noise drawn out down the wall
+	float thread = textureLod(noise, vec2((p.x + own) * 0.9, wpos.y * 0.025 + own), 1.0).y * 0.65 + textureLod(noise, vec2((p.x - own) * 2.7, wpos.y * 0.05), 1.0).x * 0.35;
+	base = mix(base, base * vec3(0.46, 0.235, 0.10), smoothstep(0.20, 0.62, ran * (0.15 + 1.5 * thread)) * wall * streaks * 0.9);
 	float share = clamp(COLOR.g * 0.80 + 0.05 + 0.20 * (macro.y - 0.35), 0.0, 1.0) * grime;
 	float dirt = smoothstep(1.0 - share - 0.30, 1.0 - share + 0.40, age.g) * min(share * 2.0, 1.0);
 	base *= mix(vec3(1.0), vec3(0.34, 0.285, 0.225), min(dirt, 0.92));
@@ -76,6 +87,6 @@ void fragment() {
 	NORMAL_MAP = t;
 	NORMAL_MAP_DEPTH = 1.0 - 0.8 * wet * smoothstep(0.7, 0.9, n.y);
 	float open = 1.0 - 0.60 * clamp(COLOR.g, 0.0, 1.0);
-	EMISSION = gloom * 0.7 * base * (1.0 - metal * 0.3) * (0.70 + 0.42 * n.y) * open * hollow;
+	EMISSION = gloom * 0.7 * base * (1.0 - metal * 0.3) * (0.62 + 0.52 * n.y) * open * hollow;
 	AO = hollow * open; AO_LIGHT_AFFECT = 0.35;
 }

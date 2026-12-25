@@ -20,6 +20,9 @@ const STATION := {
 	"paint_blue": ["2a4a63", "scan_enamel", {chips = 0.5, grime = 1.2}],
 	"paint_yellow": ["c98f1e", "scan_enamel", {chips = 0.45}],
 	"paint_grey": ["7f8683", "scan_enamel", {}],
+	"line_blue": ["2f74c0", "scan_enamel", {chips = 0.3, grime = 0.6}],
+	"line_yellow": ["e0a312", "scan_enamel", {chips = 0.3, grime = 0.6}],
+	"line_green": ["2f9a52", "scan_enamel", {chips = 0.3, grime = 0.6}],
 	"paint_stripe": ["c4902a", "scan_enamel", {chips = 0.5}],
 	"steel": ["8d9290", "metal", {metallic = 0.9, roughness = 0.42, chips = 0.0, relief = 0.35}],
 	"steel_dark": ["596064", "metal", {metallic = 0.45, roughness = 0.5, chips = 0.12, relief = 0.4}],
@@ -31,11 +34,11 @@ const STATION := {
 	"concrete": ["b4b1ab", "scan_slab", {albedo_mix = 1.0, scale = 0.30, roughness = 0.85, relief = 1.2, wear = 0.35, chips = 0.0, under = "a09d97", under_metal = 0.0}],
 	"lino_cream": ["a99e80", "scan_lino", {scale = 0.8, roughness = 0.42, relief = 0.35, wear = 0.3, chips = 0.0, under = "6b6453", under_metal = 0.0, rough_map = 0.35}],
 	"lino_dark": ["2e3a38", "scan_lino", {scale = 0.8, roughness = 0.40, relief = 0.35, wear = 0.3, chips = 0.0, under = "6b6453", under_metal = 0.0, rough_map = 0.35}],
-	"lino_green": ["4a5f52", "scan_lino", {scale = 0.8, tile = 0.3333, grout = "1c211c", roughness = 0.42, relief = 0.35, wear = 0.3, chips = 0.0, under = "6b6453", under_metal = 0.0, rough_map = 0.35}],
+	"lino_green": ["4a5f52", "scan_lino", {scale = 0.8, tile = 1.0 / 3.0, grout = "1c211c", roughness = 0.42, relief = 0.35, wear = 0.3, chips = 0.0, under = "6b6453", under_metal = 0.0, rough_map = 0.35}],
 	"tile_white": ["bfc4bb", "concrete", {roughness = 0.2, relief = 0.12, tile = 0.15, wear = 0.0, chips = 0.0, rough_map = 0.25}],
 	"tile_green": ["31594f", "concrete", {roughness = 0.2, relief = 0.12, tile = 0.15, wear = 0.0, chips = 0.0, rough_map = 0.25}],
 	"wood": ["b59272", "scan_timber", {albedo_mix = 1.0, scale = 0.8, roughness = 0.65, wear = 0.4, chips = 0.0, under = "b39a78", under_metal = 0.0}],
-	"wood_dark": ["5e4837", "scan_timber", {albedo_mix = 1.0, scale = 0.8, roughness = 0.6, wear = 0.5, chips = 0.0, under = "8d7252", under_metal = 0.0}],
+	"wood_dark": ["5e4837", "scan_timber", {albedo_mix = 1.0, scale = 0.8, roughness = 0.6, wear = 0.2, chips = 0.0, under = "775c40", under_metal = 0.0}],
 	"wood_wet": ["6f6455", "wood", {albedo_mix = 1.0, scale = 0.7, roughness = 0.6, wear = 0.3, chips = 0.0, under = "7d7263", under_metal = 0.0, wetness = 0.55, relief = 1.0}],
 	"rubber": ["1c1d1e", "concrete", {roughness = 0.75, relief = 0.2, wear = 0.0, chips = 0.0}],
 	"cable_red": ["7a1e18", "concrete", {roughness = 0.5, relief = 0.1, wear = 0.0, chips = 0.0}],
@@ -96,9 +99,9 @@ const SCAN := {
 }
 # kit.gdshader: the artist's pieces, by the material names in docs/KIT.md. folder under textures, then overrides.
 const KIT := {
-	"mat_concrete": {}, "mat_steel_painted_teal": {painted = true, paint = "4a6e6e"}, "mat_steel_painted_cream": {painted = true, paint = "b6ac90"},
+	"mat_concrete": {adrift = true}, "mat_steel_painted_teal": {painted = true, paint = "4a6e6e"}, "mat_steel_painted_cream": {painted = true, paint = "b6ac90"},
 	"mat_steel_painted_red": {painted = true, paint = "88251c"}, "mat_steel_painted_grey": {painted = true, paint = "596160"},
-	"mat_steel_bare": {wear = 0.4}, "mat_steel_tread": {wear = 0.8}, "mat_grating": {wear = 0.6}, "mat_rust": {wear = 0.3}, "mat_hazard": {}, "mat_brass": {wear = 0.0},
+	"mat_steel_bare": {wear = 0.4, adrift = true}, "mat_steel_tread": {wear = 0.8}, "mat_grating": {wear = 0.6}, "mat_rust": {wear = 0.3, adrift = true}, "mat_hazard": {}, "mat_brass": {wear = 0.0},
 	"mat_rubber": {wear = 0.0}, "mat_timber": {wear = 0.0}, "mat_fabric": {wear = 0.0, streaks = 0.0}, "mat_sign": {wear = 0.5}, "mat_bone": {wear = 0.0, streaks = 0.0},
 	"mat_tile": {wear = 0.0, streaks = 0.0}, "mat_growth": {wear = 0.0, streaks = 0.0, wetness = 0.4}, "mat_rock": {wear = 0.0, streaks = 0.0},
 	"mat_home": {wear = 0.0, streaks = 0.0}, "mat_papers": {wear = 0.0, streaks = 0.0}, "mat_crystal": {wear = 0.0, streaks = 0.0},
@@ -216,5 +219,13 @@ static func make(id: String) -> Material:
 		s.albedo_texture = _tex("signs/%s.webp" % id)
 		s.roughness = 0.5
 		s.roughness_texture = _tex("noise/noise.webp")
+		# The names over doors are read by people without a lamp
+		if id.begins_with("name_"):
+			s.roughness = 0.95
+			s.roughness_texture = null
+			s.metallic_specular = 0.2
+			s.emission_enabled = true
+			s.emission_texture = s.albedo_texture
+			s.emission_energy_multiplier = 0.4
 		return s
 	return null

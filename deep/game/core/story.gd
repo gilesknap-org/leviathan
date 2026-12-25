@@ -147,6 +147,10 @@ func end_cutscene() -> void:
 func prepare(level: Level) -> void:
 	_player.prepare(level)
 
+## The scripts of the cutscenes this level can show.
+func cutscene_scripts() -> Array[GDScript]:
+	return _player.scripts()
+
 ## Say one line and wait for it to finish.
 func say_line(entry: Dictionary) -> void:
 	await _say(StringName(entry.get("id", "")), entry)

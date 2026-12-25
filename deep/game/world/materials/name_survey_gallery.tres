@@ -1,0 +1,12 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://world/textures/signs/name_survey_gallery.webp" id="1_2u4ff"]
+
+[resource]
+resource_name = "name_survey_gallery"
+albedo_texture = ExtResource("1_2u4ff")
+metallic_specular = 0.2
+roughness = 0.95
+emission_enabled = true
+emission_energy_multiplier = 0.4
+emission_texture = ExtResource("1_2u4ff")

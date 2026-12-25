@@ -3691,7 +3691,7 @@ id = &"spitter"
 
 [node name="Spitter1" type="CharacterBody3D" parent="Play/Threads" unique_id=1792269825 instance=ExtResource("32_6yscb")]
 physics_interpolation_mode = 1
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -18, 2.2, -2.1)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -19.6, 2.25, -2.1)
 collision_layer = 4
 collision_mask = 3
 script = ExtResource("33_n1gxy")
@@ -3881,7 +3881,7 @@ transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 16.4
 script = ExtResource("31_j6lof")
 
 [node name="Spawn4" type="Marker3D" parent="Play/TerraceFight" unique_id=1781845225]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 24.7, -5.45, -3)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 21.4, -5.65, -3)
 script = ExtResource("31_j6lof")
 
 [node name="TerraceWake" type="Area3D" parent="Play" unique_id=2032133889]
@@ -3999,6 +3999,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 5, 57.6)
 script = ExtResource("41_sl2n6")
 kind = "flare"
 amount = 2
+
+[node name="BreacherSpare" type="Node3D" parent="Play" unique_id=1450923377]
+transform = Transform3D(0.5, 0, 0.8660254, 0, 1, 0, -0.8660254, 0, 0.5, -16.13, 5.03, 52.83)
+script = ExtResource("41_sl2n6")
+kind = "weapon"
+item = &"breacher"
 
 [node name="RivetsShore" type="Node3D" parent="Play" unique_id=144884493]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 2.05, 11.5)

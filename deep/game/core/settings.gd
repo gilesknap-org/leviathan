@@ -9,7 +9,7 @@ signal pad_lost
 const PATH := "user://settings.cfg"
 const DEFAULTS := {
 	quality = 2, sdfgi = true, volumetrics = true, ssr = true, ssao = true, ssil = false, glow = true,
-	shadows = 2, scale = 1.0, antialiasing = 2, vsync = true, fullscreen = true, fps_limit = 0,
+	shadows = 2, resolution = 0.0, antialiasing = 2, vsync = true, fullscreen = true, fps_limit = 0,
 	fov = 95.0, brightness = 1.0,
 	volume_master = 0.9, volume_music = 0.7, volume_sfx = 0.9, volume_voice = 1.0, volume_ambience = 0.85,
 	mouse_sensitivity = 1.0, aim_sensitivity = 0.8, pad_sensitivity_x = 1.0, pad_sensitivity_y = 0.8,
@@ -19,19 +19,23 @@ const DEFAULTS := {
 	subtitles = true, subtitle_size = 1.0, reduce_motion = false, shake = 1.0, colour_safe = false,
 	head_bob = 1.0, hud_size = 1.25,
 	bindings = {}, pad_layout = 0,
+	# Not the player's: see AutoResolution
+	auto_step = 0,
 }
+# resolution: share of the screen's in each direction, 0 for automatic.
 # Low, Medium, High, Ultra.
 const PRESETS: Array[Dictionary] = [
-	{sdfgi = false, volumetrics = false, ssr = false, ssao = false, ssil = false, glow = true, shadows = 0, scale = 0.75, antialiasing = 1},
-	{sdfgi = false, volumetrics = true, ssr = false, ssao = true, ssil = false, glow = true, shadows = 1, scale = 0.85, antialiasing = 1},
-	{sdfgi = true, volumetrics = true, ssr = true, ssao = true, ssil = false, glow = true, shadows = 2, scale = 1.0, antialiasing = 2},
-	{sdfgi = true, volumetrics = true, ssr = true, ssao = true, ssil = true, glow = true, shadows = 3, scale = 1.0, antialiasing = 3},
+	{sdfgi = false, volumetrics = false, ssr = false, ssao = false, ssil = false, glow = true, shadows = 0, antialiasing = 1},
+	{sdfgi = false, volumetrics = true, ssr = false, ssao = true, ssil = false, glow = true, shadows = 1, antialiasing = 1},
+	{sdfgi = true, volumetrics = true, ssr = true, ssao = true, ssil = false, glow = true, shadows = 2, resolution = 0.0, antialiasing = 2},
+	{sdfgi = true, volumetrics = true, ssr = true, ssao = true, ssil = true, glow = true, shadows = 3, antialiasing = 3},
 ]
 const BUSES: Array[StringName] = [&"Music", &"Sfx", &"Voice", &"Ambience", &"UI"]
 
 var values := DEFAULTS.duplicate(true)
 ## Tests and bots set this so nothing touches the player's files.
 var volatile := false
+var auto_resolution := AutoResolution.new()
 var _authored := {}
 var _lowpass: AudioEffectLowPassFilter
 
@@ -44,11 +48,44 @@ func _init() -> void:
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	volatile = volatile or DisplayServer.get_name() == "headless" or OS.has_feature("deep_test")
-	# Four times the pixels is more than most cards have to spare. Said once; the player's own choice stands.
-	if not FileAccess.file_exists(PATH) and DisplayServer.get_name() != "headless" and DisplayServer.screen_get_size().y > 1600:
-		values.scale = 0.65
+	if DisplayServer.get_name() != "headless":
+		if not FileAccess.file_exists(PATH):
+			_first_start()
+		auto_resolution.stepped.connect(_apply_scale)
+		add_child(auto_resolution)
+		get_tree().root.size_changed.connect(_apply_viewport)
 	apply_all()
 	Input.joy_connection_changed.connect(_on_pad)
+
+## Said once; the player's own choice stands.
+func _first_start() -> void:
+	var screen := DisplayServer.screen_get_size()
+	var tier := tier_for(RenderingServer.get_video_adapter_name(), RenderingServer.get_video_adapter_type() == RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU,
+		screen.x * screen.y, OS.get_memory_info().physical)
+	print("First start on %s, %d x %d: quality %d" % [RenderingServer.get_video_adapter_name(), screen.x, screen.y, tier])
+	values.quality = tier
+	values.merge(PRESETS[tier], true)
+
+## The quality to begin with. Cards are told by name, as Godot does not say how much memory they have.
+static func tier_for(card: String, shared: bool, pixels: int, memory: int) -> int:
+	# Half of the time for a picture does not depend on the size of the screen
+	var fit := power(card, shared) / (0.35 + 0.65 * pixels / (3840.0 * 2160.0))
+	var tier := 3 if fit >= 1.5 else (2 if fit >= 0.6 else (1 if fit >= 0.25 else 0))
+	return mini(tier, 1) if memory > 0 and memory < 7e9 else tier
+
+## A rough speed, where an RTX 3090 is 1.
+static func power(card: String, shared: bool) -> float:
+	var found := RegEx.create_from_string("(RTX|GTX|RX)\\s*(\\d)(\\d)(\\d)\\d").search(card.to_upper())
+	var laptop := 0.7 if "LAPTOP" in card.to_upper() or "MOBILE" in card.to_upper() else 1.0
+	if not found:
+		return 0.12 if shared else 0.4
+	var generation := int(found.get_string(2))
+	if found.get_string(1) == "RX":
+		# RX 6800, but RX 9070
+		var tier := int(found.get_string(4 if generation == 9 else 3))
+		return laptop * float({6: 0.42, 7: 0.62, 8: 0.88, 9: 1.05}.get(tier, 0.3)) * float({6: 1.0, 7: 1.2, 9: 1.9}.get(generation, 0.55))
+	var base := float({5: 0.3, 6: 0.5, 7: 0.72, 8: 0.95, 9: 1.0}.get(int(found.get_string(4)), 0.3))
+	return laptop * base * (0.45 if found.get_string(1) == "GTX" else float({2: 0.7, 3: 1.0, 4: 1.3, 5: 1.5}.get(generation, 1.7)))
 
 ## A pad that dies leaves its last buttons down.
 func _on_pad(device: int, connected: bool) -> void:
@@ -148,16 +185,25 @@ func _apply(key: StringName) -> void:
 	match key:
 		&"vsync":
 			DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if on(key) else DisplayServer.VSYNC_DISABLED)
+			_apply_limit()
 		&"fullscreen":
 			if not OS.has_feature("editor") or on(key):
 				_apply_window()
 		&"fps_limit":
-			Engine.max_fps = int(num(key))
-		&"scale", &"antialiasing", &"shadows", &"quality":
+			_apply_limit()
+		&"resolution", &"antialiasing", &"shadows", &"quality":
 			_apply_viewport()
 	if key in [&"quality", &"sdfgi", &"volumetrics", &"ssr", &"ssao", &"ssil", &"glow", &"brightness"]:
 		for env: Environment in _authored.keys():
 			apply_environment(env)
+
+## Vertical sync keeps the pace by itself. A limit of 60 besides, on a screen that shows 59.997, drops a picture every few seconds.
+func _apply_limit() -> void:
+	var limit := int(num(&"fps_limit"))
+	Engine.max_fps = 0 if on(&"vsync") and limits_nothing(limit, DisplayServer.screen_get_refresh_rate(DisplayServer.window_get_current_screen())) else limit
+
+static func limits_nothing(limit: int, refresh: float) -> bool:
+	return limit > 0 and refresh > 0.0 and limit > refresh - 2.0
 
 func _apply_window() -> void:
 	if OS.get_cmdline_args().has("--resolution") or OS.get_cmdline_args().has("--script"):
@@ -166,18 +212,32 @@ func _apply_window() -> void:
 	if DisplayServer.window_get_mode() != want:
 		DisplayServer.window_set_mode(want)
 
+## Apart from the rest: setting the shadows anew, even to what they are, has the engine make a hundred shaders again.
+func _apply_scale() -> void:
+	var fixed := num(&"resolution")
+	var scale := fixed if fixed > 0.0 else auto_resolution.scale()
+	var view := get_viewport()
+	# FSR 1 and not 2, which needs its own version of every shader: a pause at the first change, and at much that is new to the eye.
+	view.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if scale < 0.99 else Viewport.SCALING_3D_MODE_BILINEAR
+	# Of 0 to 2, 2 the softest. The engine's 0.2 makes thin rails and gratings shimmer twice as much as at full size.
+	view.fsr_sharpness = 2.0
+	view.scaling_3d_scale = scale
+
 func _apply_viewport() -> void:
 	var view := get_viewport()
 	if not view:
 		return
-	var scale := num(&"scale")
-	view.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2 if scale < 0.99 else Viewport.SCALING_3D_MODE_BILINEAR
-	view.scaling_3d_scale = scale
+	var fixed := num(&"resolution")
+	if auto_resolution.active != (fixed <= 0.0):
+		auto_resolution.active = fixed <= 0.0
+	_apply_scale()
 	var aa := int(num(&"antialiasing"))
 	view.use_taa = false
-	view.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED if aa == 0 or scale < 0.99 else \
-		(Viewport.SCREEN_SPACE_AA_FXAA if aa == 1 else Viewport.SCREEN_SPACE_AA_SMAA)
-	view.msaa_3d = Viewport.MSAA_2X if aa >= 3 else Viewport.MSAA_DISABLED
+	view.screen_space_aa = [Viewport.SCREEN_SPACE_AA_DISABLED, Viewport.SCREEN_SPACE_AA_FXAA, Viewport.SCREEN_SPACE_AA_SMAA, Viewport.SCREEN_SPACE_AA_SMAA][aa]
+	# The dearest smoothing costs a tenth and more, and is the first thing Automatic goes without.
+	view.msaa_3d = Viewport.MSAA_2X if aa >= 3 and fixed > 0.0 else Viewport.MSAA_DISABLED
+	# Bounced light at half size cannot be told from full size on a screen this fine, and saves up to a tenth.
+	RenderingServer.gi_set_use_half_resolution(get_tree().root.size.y > 1300)
 	var level := int(num(&"shadows"))
 	var atlas: int = [2048, 4096, 4096, 8192][level]
 	view.positional_shadow_atlas_size = atlas

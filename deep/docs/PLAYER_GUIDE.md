@@ -19,6 +19,8 @@ Change most keys and buttons in **Settings > Buttons**. Look and Pause are fixed
 | Reload                  | R                      | X                                |
 | Use, pick up, open      | E                      | X                                |
 | Jump, climb a ledge     | Space                  | A                                |
+| Climb a ladder          | E, then W or S         | X, then left stick up or down    |
+| Slide down a ladder     | Hold Ctrl              | Hold left stick in               |
 | Sprint                  | Hold Shift             | Left bumper, while moving forward |
 | Dash                    | Q or Alt               | Left bumper, moving any other way or already sprinting |
 | Crouch                  | Hold Ctrl              | Hold left stick in               |
@@ -34,11 +36,12 @@ Change most keys and buttons in **Settings > Buttons**. Look and Pause are fixed
 | Next weapon             | Wheel down             | D-pad left                       |
 | Previous weapon         | Wheel up               | Weapon wheel                     |
 | Choose a weapon         | 1, 2, 3, 4             | Weapon wheel                     |
-| Journal                 | J                      | View                             |
+| Map                     | M                      | View                             |
+| Journal                 | J                      | View, then left bumper           |
 | Pause                   | Esc                    | Menu                             |
 | Skip a scene            | Hold E                 | Hold X                           |
 
-To climb a ledge, move towards it and hold Jump. On the weapon wheel, release Z or Y to take your pick.
+To climb a ledge, move towards it and hold Jump. On a ladder, press Jump or Use to let go. Use Sprint to climb faster. On the weapon wheel, release Z or Y to take your pick.
 You start with almost nothing. Some buttons only work once you find the right tool.
 
 **Prefer the left trigger to aim?** Choose **Settings > Buttons > Controller layout > Modern**. Then hold the left
@@ -49,6 +52,8 @@ Changing layout resets your controller buttons.
 ## Staying alive
 
 - Lost? Use **Show objective** to see what to do and which way to go.
+- The map names the rooms you’ve visited. The red arrow is you. Orange marks your objective or points towards it. The flag marks your last save.
+  Change floors with R and F, or D-pad up and down. In the Induction Course, View opens the journal directly.
 - Use an injector when you’re hurt. It takes a second to work, so don’t wait until the last moment.
 - Watch and listen for a warning, then dash clear.
 - Running and shooting are loud. Crouching is quiet.
@@ -110,10 +115,10 @@ you had when you entered it. **Restart chapter** replaces your last checkpoint. 
 
 Open **Settings > Picture** and try these in order:
 
-1. Set **Quality** to Medium. The game starts on High.
-2. If it still stutters, try Low. This turns off **Bounced light** and **Light in fog**.
-3. Still slow? Lower **Game resolution** below 75%. Menus stay sharp.
-4. If the speed keeps jumping up and down, set **Max frames per second** to 60.
+1. Check that **Game resolution** is set to Automatic. This is the default. It helps keep movement smooth while menus stay sharp.
+2. Lower **Quality** by one step if you can. The game chooses a setting to suit your PC the first time you play.
+3. If it still stutters, try Low. This turns off **Bounced light** and **Light in fog**.
+4. If movement still feels uneven, set **Max frames per second** to 60.
 
 The picture may stutter a little when you first arrive somewhere new.
 

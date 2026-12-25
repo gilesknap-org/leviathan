@@ -79,7 +79,7 @@ def arrival(P):
     L = P.L
     L.start(-13, 25.05, 126.6, -11)
     # It hangs off the lip of the ledge: walk on and you slide down it, let go of the keys and you hold on, turn round and you can climb back
-    L.node("Ladder", (-13, 13.6, 124.2), 180, name="Rope", size=(1.1, 11.9, 1.5), rungs=False)
+    L.node("Ladder", (-13, 13.6, 124.2), 180, name="Rope", size=(1.1, 11.9, 1.5), rungs=False, holds=(0, 0.2))
     L.link((-13, 25.0, 125.6), (-13, 13.45, 122.0), enemies=False)
     L.zone("Wake", (-22, 8, 86), (12, 50, 132), "", announce=False, ambience="body", music="silence")
     L.zone("Court", (-18, 8, 54), (18, 26, 86), "", announce=False, ambience="body", music="silence", objective="")
@@ -99,6 +99,7 @@ def arrival(P):
     shots = [(-2.4, 11.2, 79.5, "Hero", 0, 3.2, True, 62), (3.6, 10.5, 70.5, "KinA", 0, 3.0, True, 48), (1.4, 10.7, 69.4, "KinA", 3.0, 1.6, False, 40), (-3.6, 10.0, 77.0, "Hero", 0, 3.4, True, 56), (-1.6, 10.1, 75.6, "BiscuitMark", 0, 3.2, True, 44), (-7.4, 11.0, 68.0, "Hero", 0, 3.0, True, 46), (0.4, 14.6, 81.0, "Hero", 0, 2.0, True, 60), (0.4, 15.6, 83.0, "Hero", 6.0, 2.0, False, 66)]
     kids = [dict(type="CameraShot", name=f"Shot{i}", pos=[x, y, z - 73], yaw=0.0, travel=t, hold=h, cut=c, fov=f, look_target="@" + w) for i, (x, y, z, w, t, h, c, f) in enumerate(shots)]
     L.node("Node3D", (0, 11.0, 73), name="Hero")
+    L.node("ObjectiveMarker", (0, 11, 73), name="CourtMarker", until_flag="warden_truce"); L.node("ObjectiveMarker", (0, 11, 27), name="HallMarker", active=False, when_flag="warden_truce", until_flag="l4_hub")
     L.node("Cutscene", (0, 0, 73), name="WardenScene", id="cs_warden", flag_after="warden_truce", children=kids)
     L.checkpoint("AfterTruce", 0, 9.5, 58, 0, size=(6, 4, 4), needs_flag="warden_truce", restore_health=100)
 
@@ -116,7 +117,7 @@ def hub(P):
     P.fight("Hold", (-32, -1, -32), (32, 14, 32), ["skitter*6, host*2", "spitter*2, host*2, skitter*4", "stalker, host*3, skitter*5"], floor=floor + high, walls=walls, trigger=1, start_flag="l4_lamps", next_when_left=2,
         flag_on_complete="l4_gate", objective_on_complete="Go through the gate", nightmare_waves=["foreman, skitter*4"], min_distance=12)
     L.node("FeverValve", (0, 1.9, -31.5), name="Gate", radius=3.3, flag="l4_gate", sick=True, speed=0.16)
-    L.node("ObjectiveMarker", (0, 2, -30), name="GateMarker", active=False, when_flag="l4_gate", until_flag="l4_bore")
+    L.node("ObjectiveMarker", (0, 2, -30), name="GateMarker", active=False, when_flag="l4_healed", until_flag="l4_bore")
     # Way home from the canal and from the nursery: healed valves
     L.node("FeverValve", (25.0, -0.2, -31.0), math.degrees(math.atan2(4.5, -11)), name="CanalHome", radius=2.9, flag="l4_canal", sick=True)
     L.node("FeverValve", (-28.2, 12.4, 20.0), 105, name="SlideHome", radius=2.5, flag="l4_garden", sick=True)

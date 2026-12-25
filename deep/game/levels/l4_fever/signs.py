@@ -13,7 +13,7 @@ CREAM, TEAL, ORANGE, INK, RED, MUSTARD, HEAVY, BOLD, PLAIN = (kit[k] for k in ("
 # name: headline, lines, ground, bar
 NOTICES = dict(
     f_touch=("PLEASE DO NOT TOUCH THE PRODUCT", ["It may touch back.", "Gloves are in the blue bin."], CREAM, TEAL),
-    f_warm=("GROWTH AREA", ["We are growing! So is this.", "Report anything new to Relay 4."], MUSTARD, INK),
+    f_warm=("GROWTH AREA", ["We are growing! So is this.", "Report anything new to Relay Four."], MUSTARD, INK),
     f_line=("LINE 4", ["Warm. Sticky. Valuable.", "Not for drinking, Petrie."], CREAM, ORANGE),
     f_bleed=("BLEEDING? SAY SO!", ["Yours: see the first-aid tin.", "The wall's: see your foreman."], CREAM, RED),
     f_face=("DRILL FACE  >>>", ["1,100 m done. Nearly at the good part!", "Hard hats beyond this point."], TEAL, INK),

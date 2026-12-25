@@ -6,7 +6,7 @@ extends Node
 #   use     walk there, look at Play/<extra> and hold the button until its flag is set
 #   take    walk there, look at Play/<extra>, press once
 #   leap    from <extra>, run at <where> and jump at the edge
-#   down    step off the ladder head at <where> and climb down Play/<extra>
+#   down    get on at the ladder head at <where> and climb down Play/<extra>
 #   up      climb Play/<extra>, ending near <where>
 #   puzzle  go into Play/<extra>, a PuzzleRoom, solve it and come out: throws the stand-in's switch, or calls solve() on the real one
 #   clear   wait there until Play/<extra> is won
@@ -109,6 +109,7 @@ var clock := 0.0
 var hurt := 0.0
 var stuck := 0
 var dead := false
+var saved := 0.0
 
 var _bot: Bot
 var _player: Player
@@ -128,6 +129,8 @@ func play(args: PackedStringArray) -> void:
 	trace = opt.has("trace")
 	Game.level_id = &"l1_station"
 	Game.loadout = Loadout.new()
+	if int(opt.from) == 0:
+		Game.reached = ["l1_station"]     # a new game: empty hands, not the level's test loadout
 	Game.finished.connect(func(_a: Variant = null, _b: Variant = null) -> void: pass) if Game.has_signal(&"finished") else null
 	get_tree().change_scene_to_file("res://levels/l1_station/l1_station.tscn")
 	for i in 20:
@@ -138,7 +141,11 @@ func play(args: PackedStringArray) -> void:
 	_player.health_changed.connect(_note_health)
 	_player.died.connect(func(hit: Hit) -> void:
 		dead = true
+		_say("%.0f s since the last save, %s, %s" % [clock - saved, Game.checkpoint_id, _state()])
 		_say("DIED at %s to %s" % [_here(), hit.source.name if is_instance_valid(hit.source) else str(hit.kind)]))
+	Game.checkpoint_reached.connect(func() -> void:
+		saved = clock
+		_say("saved %s, %s" % [Game.checkpoint_id, _state()]))
 	Story.cutscene_started.connect(func(id: StringName) -> void: _say("cutscene %s" % id))
 	for zone: EncounterZone in _level.find_children("*", "EncounterZone", true, false):
 		zone.started.connect(func() -> void: _say("fight %s, %s" % [zone.name, _state()]))
@@ -304,7 +311,7 @@ func _help(goal: Vector3, title: String) -> void:
 
 func _door_ahead() -> Door:
 	for door: Door in _level.find_children("*", "Door", true, false):
-		if door.is_open or door.locked() or door.automatic:
+		if door.is_open or door.locked() and not (door is JammedDoor and (door as JammedDoor).has_tool() and not door.sealed) or door.automatic:
 			continue
 		var to := door.global_position - _player.global_position
 		if absf(to.y) < 1.5 and Vector2(to.x, to.z).length() < 2.0 and to.normalized().dot(_bot._way().normalized()) > 0.3:
@@ -315,7 +322,7 @@ func _open(door: Door) -> void:
 	_hands(false)
 	var side := signf(door.to_local(_player.global_position).z)
 	var handle := door.to_global(Vector3(0, 1.15, side * (door.size.z * 0.5 + 0.12)))
-	if not await _press(handle, func() -> bool: return door.is_open, 0.0):
+	if not await _press(handle, func() -> bool: return door.is_open, door._handles[0].hold_time):
 		_say("could not open %s from %s" % [door.name, _here()])
 		stuck += 1
 		door.open()
@@ -423,20 +430,21 @@ func _up(near: Vector3, ladder: Ladder, title: String) -> void:
 func _climb(ladder: Ladder, done: Callable, title: String, after: Vector3, down: bool) -> void:
 	_hands(false)
 	var time := 0.0
-	var into := -ladder.global_basis.z
 	while time < 15.0 and not dead:
 		await _tick()
 		time += 1.0 / 60.0
 		if done.call():
 			break
-		# Down: back off the edge facing the rungs, then look at your feet and push on
-		var on := _player.motor.mode == PlayerMotor.Mode.LADDER
-		var over := on or not _player.is_on_floor() or not down
-		_look(_player.view.aim_origin() + into + Vector3.DOWN * (1.8 if down and on else 0.0))
-		_bot._key("back", not over)
-		_bot._key("forward", over)
+		var on := OnLadders.press(_player, ladder)
+		if not on:
+			# Step nearer until the button is offered
+			_look(ladder.line(_player.global_position.y - ladder.global_position.y + 1.0))
+		_bot._key("back", on and down)
+		_bot._key("forward", on and not down or not on and _player.interact.target != ladder and _player.is_on_floor() \
+				and (_player.global_position - ladder.line(0.0)).slide(Vector3.UP).length() > 1.0)
 		if trace and fmod(time, 1.0) < 1.0 / 60.0:
 			_say("   ladder %s at %s" % ["on" if on else "off", _here()])
+	Input.action_release(&"interact")
 	_hands(true)
 	if time >= 15.0:
 		_help(after, title)

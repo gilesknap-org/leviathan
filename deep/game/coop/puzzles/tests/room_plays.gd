@@ -486,8 +486,19 @@ func _climb_out(p: Pilot) -> bool:
 	if at(p).y > -0.5:
 		return true
 	await go(p, [Vector3(3, -7, -23.6)])
-	p.lean = Vector3.FORWARD
-	p.look = eye(p) + Vector3(0, 0, -10)
+	var ladder: Ladder = room.get_node("Ladder")
+	if not check(ladder.can_use(p.player), "%s is not offered the ladder at %s" % [p.player.name, at(p)]):
+		return false
+	if p.m:
+		ladder.use(p.player)
+	else:
+		# Their own machine puts them on it, by the button: here is only the likeness of a far player.
+		p.use(ladder)
+		p.look = ladder.line(1.5)
+		if not check(await until(func() -> bool: return not p.using() and p.player.motor.mode == PlayerMotor.Mode.LADDER, 4.0), "%s did not get on to the ladder at %s" % [p.player.name, at(p)]):
+			return false
+		p.look = Vector3.INF
+	p.stick = Vector2(0, -1)
 	var ok := await until(func() -> bool: return at(p).y > -0.1 and grounded(p), 6.0)
 	p.rest()
 	return check(ok, "%s did not climb out: %s" % [p.player.name, at(p)])

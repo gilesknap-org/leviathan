@@ -1,0 +1,18 @@
+{
+	"mended": true,
+	"grown": ["fan", "fan_big", "bloom_a", "bloom_b", "plate", "beads", "threads", "threads_long", "lanterns", "lanterns_big", "fern", "fern_big", "star"],
+	"hangs": ["Geo/EdgeLamps", "Geo/MeadowLamps", "Geo/HollowLamps", "Geo/LastLamps"],
+	"whole": [
+		"Play/Puzzle_duet/Duet/Flower_A",
+		"Play/Puzzle_duet/Duet/Flower_Bb",
+		"Play/Puzzle_duet/Duet/Flower_C",
+		"Play/Puzzle_duet/Duet/Flower_D",
+		"Play/Puzzle_duet/Duet/Flower_D2",
+		"Play/Puzzle_duet/Duet/Flower_F",
+		"Play/Puzzle_duet/Duet/Flower_Fs",
+		"Play/Puzzle_duet/Duet/Flower_G"
+	],
+	"exceptions": [
+		{"name": "Life/Grazer2/Young", "why": "paddles in the lake when its mother grazes on the shore"}
+	]
+}

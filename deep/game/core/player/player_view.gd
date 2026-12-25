@@ -40,6 +40,12 @@ var _pulse := 0.0
 var _death := 0.0
 var _noise := FastNoiseLite.new()
 var _fill := OmniLight3D.new()
+# A turn the game makes for the player, added to theirs: how far, how long, how much of it is done
+var _glide := Vector2.ZERO
+var _glide_time := 0.0
+var _glide_at := 1.0
+# How much of the view is a climber's
+var _climb := 0.0
 
 func setup(owner_player: Player) -> void:
 	player = owner_player
@@ -95,6 +101,7 @@ func _process(delta: float) -> void:
 	_clock += delta
 	var before := Vector2(yaw, pitch)
 	_look(delta)
+	_turn_for_them(delta)
 	turned = Vector2(wrapf(yaw - before.x, -PI, PI), pitch - before.y)
 	_place(delta)
 	_light(delta)
@@ -127,6 +134,21 @@ func _look(delta: float) -> void:
 	if _recoil_hold <= 0.0:
 		_recoil = _recoil.lerp(Vector2.ZERO, 1.0 - exp(-9.0 * delta))
 
+## Turn to face this way over so many seconds. What the player does meanwhile counts as well.
+func glide(yaw_: float, pitch_: float, time: float) -> void:
+	_glide = Vector2(wrapf(yaw_ - yaw, -PI, PI), pitch_ - pitch)
+	_glide_time = maxf(time, 0.01)
+	_glide_at = 0.0
+
+func _turn_for_them(delta: float) -> void:
+	if _glide_at >= 1.0:
+		return
+	var was := smoothstep(0.0, 1.0, _glide_at)
+	_glide_at = minf(_glide_at + delta / _glide_time, 1.0)
+	var step := _glide * (smoothstep(0.0, 1.0, _glide_at) - was)
+	yaw += step.x
+	pitch = clampf(pitch + step.y, -PITCH_LIMIT, PITCH_LIMIT)
+
 ## While the weapon wheel is open the look input steers it instead.
 func take_wheel_input() -> Vector2:
 	var out := _mouse * 0.012
@@ -154,6 +176,11 @@ func _place(delta: float) -> void:
 	var gap := 1.35 if motor.crouched else (2.25 if motor.sprinting else 1.75)
 	_phase = fmod(_phase + speed * delta / gap * PI, TAU) if walking else _phase
 	bob = Vector3(cos(_phase) * 0.028, -absf(sin(_phase)) * 0.042 + 0.02, 0) * _bob_weight
+	var climbing := motor.climbing.on() and motor.climbing.part == Climbing.Part.HOLD
+	_climb = lerpf(_climb, 1.0 if climbing else 0.0, 1.0 - exp(-7.0 * delta))
+	# From hand to hand, one sway to two rungs.
+	var swing := sin(motor.climbing.up / Ladder.GAP * PI) * _climb
+	bob.x += swing * 0.03
 	# Landing spring.
 	var dip := Spring.settle(_dip, _dip_speed, 190.0, 21.0, delta)
 	_dip = dip[0]
@@ -164,6 +191,7 @@ func _place(delta: float) -> void:
 		lean += 0.055
 	elif motor.mode == PlayerMotor.Mode.MANTLE:
 		lean += 0.04
+	lean += swing * 0.012 * gain
 	_tilt = lerpf(_tilt, 0.0 if calm else lean, 1.0 - exp(-10.0 * delta))
 	_trauma = maxf(_trauma - delta * 1.7, 0.0)
 	var shake := pow(_trauma, 2.0) * Settings.num(&"shake") * (0.25 if calm else 1.0)
@@ -206,6 +234,7 @@ func _light(delta: float) -> void:
 func set_facing(yaw_: float, pitch_ := 0.0) -> void:
 	yaw = yaw_
 	pitch = pitch_
+	_glide_at = 1.0
 	_recoil = Vector2.ZERO
 
 ## Weapon kick in degrees: up and sideways. Recovers by itself.

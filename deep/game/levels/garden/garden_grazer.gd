@@ -28,6 +28,7 @@ func _ready() -> void:
 	_clips.play(&"idle")
 	for i in young:
 		var kid := BiscuitModel.new()
+		kid.name = "Young%d" % i
 		add_child(kid)
 		GardenLife.lift(kid, 0.6)
 		kid.top_level = true
@@ -48,6 +49,8 @@ func _physics_process(delta: float) -> void:
 		_home = hit.position
 		for k in _kids:
 			k.at = _home + Vector3(cos(k.turn), 0, sin(k.turn)) * 3.0
+			var under := GardenLife.floor_under(self, k.at + Vector3.UP * 3.0, 8.0)
+			k.at.y = maxf(under.position.y, GardenLife.water_over(self, under.position) - 0.26 * k.model.scale.y) if under else _home.y
 	_graze(delta)
 	for k in _kids:
 		_play(k, delta)
@@ -117,6 +120,10 @@ func _play(k: Dictionary, delta: float) -> void:
 			kid.feel("curious")
 			kid.play(&"sit")
 	var hit := GardenLife.floor_under(self, k.at + Vector3.UP * 1.5, 5.0)
+	if not hit:			# the ground has risen over it: up again
+		hit = GardenLife.floor_under(self, k.at + Vector3.UP * 5.0, 6.0)
 	if hit:
-		k.at.y = lerpf(k.at.y, hit.position.y, 1.0 - exp(-14.0 * delta))
+		# Where the water is deeper than its legs are long it paddles
+		var ground := maxf(hit.position.y, GardenLife.water_over(self, hit.position) - 0.26 * kid.scale.y)
+		k.at.y = lerpf(k.at.y, ground, 1.0 - exp(-14.0 * delta))
 	kid.global_transform = Transform3D(Basis(Vector3.UP, k.yaw).scaled(kid.scale), k.at)

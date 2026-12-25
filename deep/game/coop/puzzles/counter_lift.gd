@@ -37,6 +37,7 @@ func _ready() -> void:
 	Build.part(_heap, Build.ball(Vector3(deck.x * 0.85, 1.3, deck.z * 0.85), 9), Build.paint("574a3a", 0.1, 0.95))
 	for i in 2:
 		_chain.append(Build.part(self, Build.tube(0.03, 0.03, 1.0, 6), Build.paint("8f9599", 0.9, 0.4)))
+		_chain[i].name = "Cable%d" % i
 	_place()
 
 func _platform(id: String, colour: String) -> AnimatableBody3D:

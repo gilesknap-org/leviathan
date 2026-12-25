@@ -30,12 +30,12 @@ A bare `TriggerVolume` is the general-purpose trigger.
 
 | Class | Exports | Signals and notes |
 | --- | --- | --- |
-| `Zone` | `title`, `announce`, `ambience`, `music` (silence/calm/tense), `direct`, `objective`, `set_flag`, `environment` | First entry shows the title, opens Story's 25 s quiet window and asks for the `direct` line. Every entry sets ambience and resting music. `environment` cross-fades fog, ambient and exposure to another Environment. Tile zones so the player is always in one. |
-| `Checkpoint` | `size`, `needs_flag`, `restore_health` | Saves once, never during a fight. A child `Marker3D` is where and which way the player returns. `reached` |
+| `Zone` | `title`, `announce`, `ambience`, `music` (silence/calm/tense), `direct`, `objective`, `set_flag`, `environment` | First entry shows the title, and lets the map show it; opens Story's 25 s quiet window and asks for the `direct` line. Every entry sets ambience and resting music. `environment` cross-fades fog, ambient and exposure to another Environment. Tile zones so the player is always in one. |
+| `Checkpoint` | `size`, `needs_flag`, `restore_health` | Saves once, never during a fight. After a death the player has at least half health, except on Nightmare. A child `Marker3D` is where and which way the player returns. `reached` |
 | `Secret` | `title` | Counted for the end summary. `discovered` |
 | `WaterVolume` | `size` (hangs **below** the node; the node's Y is the surface) | Slows, splashes, conducts the arc lance, carries sound. Move the node in `_physics_process` for tides. |
 | `WindVolume` | `force` (m/s²), `active`, `blow_time`, `still_time`, `masks_noise` | Pushes the player, and hides their noise while it blows. Up-force above 20 lifts. `blowing(on)`, `strength` |
-| `Ladder` | `size` (y is the height), `rungs` | Node at the foot, -Z into the wall. |
+| `Ladder` | `size` (y is the height), `rungs`, `holds` | Node at the foot, -Z into the wall. Got on with the button at either end or between, never by walking in; `Climbing` moves the body, so nothing on the way can catch it. It climbs out on to the nearest floor across the edge, or beside the hole. For a rope or a ladder of your own set `rungs = false` and `holds` to where the hands go (x and z from the node). |
 | `HazardVolume` | `size`, `damage` (per second), `kind`, `active`, `follows_flag`, `hurts_player` | Drills, presses, steam. Hurts enemies too: a weapon for the player to use. |
 
 ## Things to use and take
@@ -46,7 +46,7 @@ Each builds a decent stand-in model when it has no mesh of its own.
 
 | Class | Exports | Notes |
 | --- | --- | --- |
-| `Pickup` | `kind` (rivets, shells, injector, flare, amber, weapon, key), `amount`, `item`, `title`, `flag_on_take`, `direct_on_take`, `objective_on_take` | `item` is the weapon id (`rivet_gun`, `breacher`, `arc_lance`, `spanner`, `grapple`) or the key id. A weapon or key already owned removes its other copies on load, so "in whichever spur you do second" is one pickup per spur plus a flag. `taken` |
+| `Pickup` | `kind` (rivets, shells, injector, flare, amber, weapon, key), `amount`, `item`, `title`, `flag_on_take`, `direct_on_take`, `objective_on_take`, `still` | `still`: lies where it was put and does not sway. `item` is the weapon id (`rivet_gun`, `breacher`, `arc_lance`, `spanner`, `grapple`) or the key id. A weapon or key already owned removes its other copies on load, so "in whichever spur you do second" is one pickup per spur plus a flag. `taken` |
 | `LogEntry` | `recording` **or** `title` + `text`, `flag_on_read` | `recording` takes title, words and voice from `core/script.json` and plays while you walk. Text opens a page. Kept in the journal. |
 | `Switch` | `flag`, `doors`, `two_way`, `objective`, `direct`, `sound` | Optional child `Lever` is tilted. `switched(on)`, `throw(on)` |
 | `Door` | `size`, `slide`, `swing`, `open_time`, `automatic`, `stays_open`, `needs_key`, `needs_flag`, `needs_power`, `locked_text`, `start_open`, `lets_hunters` | Origin at the floor, middle of the opening. Own model: a child `Panel` holding meshes and an `AnimatableBody3D` on layer 1. `open()`, `close()`, `seal(on)`; `opened`, `closed`, `refused`. Whatever is hunting opens a shut door by hand after 1.5 s (skitters 2.5 s), unless it is locked, sealed, `automatic` or waits on a `puzzle_` flag. Clear `lets_hunters` where nothing should follow, such as a safe room. |
@@ -55,6 +55,7 @@ Each builds a decent stand-in model when it has no mesh of its own.
 | `ExplosiveBarrel` | `radius`, `damage`, `fuse`, `acid` | Burns 0.9 s, then goes. Sets off its neighbours. `exploded` |
 | `GrapplePoint` | `enabled` | The hook hauls the player here and tosses them a little further. Leave 1.5 m clear around it and a landing within 4 m. Reach 26 m. `hooked` |
 | `ElevatorPlatform` | `size`, `travel`, `speed`, `shuttle_wait`, `needs_flag`, `on_board` | `go()`, `call_to(at_end)`; `departed`, `arrived(at_end)`. Your meshes and shapes as children. |
+| `JammedDoor` | as `Door`, and `tool`, `free_flag`, `past_flag`, `jammed_text`, `lever_text`, `lever_time`, `tried_flag`, `tried_objective` | Stuck until somebody with the tool levers it. `past_flag` spares older saves. |
 | `ObjectiveMarker` | `active`, `when_flag`, `until_flag` | Nothing is drawn. The player presses "Get bearings" for a two-second hint towards the nearest active one, so keep exactly the right ones active. |
 
 ## Fights: `EncounterZone`
@@ -150,6 +151,13 @@ pickups, breakables, barrels, encounters, checkpoints, secrets and logs do this 
 
 **Hurting things.** Anything with `take_hit(hit: Hit)` can be hurt. `Fx.explosion(at, radius, damage)` for a blast; `Hit.make(damage, kind, source, position, direction, force)` for the rest.
 `Fx.shake(amount, at, radius)`, `Fx.burst(kind, at, direction)`, `Fx.decal(kind, at, normal, size)` for show.
+
+## The map
+
+The player opens it with `map` (M, View): `ui/notebook.gd` holds the map, all places together, and the journal. A level needs nothing for it but `plan.res`, baked by
+`tools/map/map.sh <id>`; without one (the course) there is only the journal. `Level.walked` (`MapWalk`) notes four times a second which patch of floor each player stands in, and
+`save_state()` keeps it as `map`. Active `ObjectiveMarker`s and the last `Checkpoint` are marked. In the view of all places each level lies where `WholeView.PLACES` puts it;
+nothing of the head may be drawn before the flag `revealed`. `tests/map_shot.gd` draws a map without playing.
 
 ## Checking a level
 

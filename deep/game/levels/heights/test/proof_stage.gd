@@ -248,7 +248,7 @@ const HELD := [
 
 const HELD2 := [
 	["from under the pier out by the sand", Vector3(10, -1.5, 38.6), [[Vector3(16, -1.5, 34), "f"], [Vector3(24.4, -1.2, 22), "f"], [Vector3(24.4, 0, 10), "f"], [Vector3(24.4, 0, 5.0), "f"]]],
-	["ladder inside the helter-skelter", Vector3(50.6, 0.1, 14.0), [[Vector3(47.9, 8.5, 14.0), "f", 8.0], [Vector3(50.6, 7.25, 14.6), "f"]]],
+	["ladder inside the helter-skelter", Vector3(50.6, 0.1, 14.0), [[Vector3(47.3, 7.25, 14.0), "fl", 8.0], [Vector3(50.6, 7.25, 14.6), "f"]]],
 	["into the helter-skelter from the prom", Vector3(50.0, 0.1, 5.0), [[Vector3(50.0, 0.1, 12.6), "f"], [Vector3(50.6, 0.1, 14.0), "f"]]],
 	["back to land from the jetty's end", Vector3(-12, -0.2, 16.6), [[Vector3(-12, 0, 8), "f"]]],
 	["jetty from outside its rail, forward only", Vector3(-14.35, -0.7, 13.65), [[Vector3(-12, 0, 11), "f", 5.0]]],
@@ -296,7 +296,7 @@ const HELD3 := [
 	["after the parade, from where the bot stuck, jumping", Vector3(14.49, 0, -5.11), [[Vector3(9, 0, -5.2), "fj", 4.0]]],
 	["along the promenade there, at z -3.6", Vector3(17, 0, -3.6), [[Vector3(8, 0, -3.6), "f", 4.0]]],
 	["along the promenade there, at z -2", Vector3(17, 0, -2), [[Vector3(8, 0, -2), "f", 4.0]]],
-	["ladder inside the helter-skelter, and on to the top deck", Vector3(50.6, 0.1, 14.0), [[Vector3(47.9, 8.5, 14.0), "f", 8.0], [Vector3(47.9, 7.25, 14.0), "w"], [Vector3(48.4, 7.25, 13.1), "f", 4.0], [Vector3(49.3, 7.25, 12.8), "f", 4.0], [Vector3(50.8, 7.25, 14.3), "f", 4.0]]],
+	["ladder inside the helter-skelter, and on to the top deck", Vector3(50.6, 0.1, 14.0), [[Vector3(47.3, 7.25, 14.0), "fl", 8.0], [Vector3(47.9, 7.25, 14.0), "w"], [Vector3(48.4, 7.25, 13.1), "f", 4.0], [Vector3(49.3, 7.25, 12.8), "f", 4.0], [Vector3(50.8, 7.25, 14.3), "f", 4.0]]],
 	["tunnel, north channel to the east gate", Vector3(-42.7, -1.54, 31.0), [[Vector3(-33, -1.5, 29.4), "f"], [Vector3(-27, -1.5, 29.4), "f"], [Vector3(-21, -1.5, 29.4), "fp"]]],
 	["tunnel, along the staff ledge past the props, wall side", Vector3(-33, -0.1, 26.0), [[Vector3(-36.5, -0.2, 25.8), "f"], [Vector3(-42, -0.2, 25.8), "fp"]]],
 	["tunnel, along the staff ledge past the props, jumping", Vector3(-33, -0.1, 26.0), [[Vector3(-42, -0.2, 26.2), "fj"]]],
@@ -418,6 +418,11 @@ func _runs(level: Level, runs: Array) -> void:
 					await get_tree().create_timer(0.8).timeout
 					break
 				Input.action_press(&"move_forward")
+				if "l" in leg[1]:
+					var ladder := OnLadders.beside(p, p.global_position)
+					if ladder and not OnLadders.press(p, ladder):
+						var on := ladder.line(1.0) - p.global_position
+						p.view.set_facing(atan2(-on.x, -on.z), 0.0)
 				if "s" in leg[1]:
 					Input.action_press(&"sprint")
 				if "c" in leg[1]:
@@ -434,7 +439,7 @@ func _runs(level: Level, runs: Array) -> void:
 				if t > (leg[2] if leg.size() > 2 else 12.0):
 					ok = false
 					break
-			for a: StringName in [&"move_forward", &"sprint", &"crouch", &"jump"]:
+			for a: StringName in [&"move_forward", &"sprint", &"crouch", &"jump", &"interact"]:
 				Input.action_release(a)
 			time += t
 			if not ok:

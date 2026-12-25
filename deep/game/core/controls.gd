@@ -33,7 +33,8 @@ const TABLE := {
 	weapon_2 = ["Rivet gun", [KEY_2], []],
 	weapon_3 = ["Breacher", [KEY_3], []],
 	weapon_4 = ["Arc lance", [KEY_4], []],
-	journal = ["Journal", [KEY_J], ["b4"]],
+	map = ["Map", [KEY_M], ["b4"]],
+	journal = ["Journal", [KEY_J], []],
 	pause = ["Pause", [KEY_ESCAPE], ["b6"]],
 }
 # The pad column above is the classic Halo layout, with this game's extra moves on the buttons
@@ -43,9 +44,11 @@ const LAYOUTS: Array[Dictionary] = [
 	{aim = ["a4+"], sprint = ["b7"], crouch = ["b1"], melee = ["b8"], flare = ["b13"], weapon_next = []},
 ]
 enum { HALO, MODERN }
-# Menu page turning; not remappable.
+# Menu page turning and what moves the map; not remappable.
 ## The engine's own menu actions need not come with a pad button, or only for the first pad.
 const MENU := {tab_left = [KEY_Q, "b9"], tab_right = [KEY_E, "b10"], ui_accept = ["b0"], ui_cancel = ["b1"],
+	map_in = [KEY_EQUAL, KEY_KP_ADD, "a5+"], map_out = [KEY_MINUS, KEY_KP_SUBTRACT, "a4+"], map_find = [KEY_SPACE, "b3"],
+	floor_up = [KEY_R, KEY_PAGEUP, "b11"], floor_down = [KEY_F, KEY_PAGEDOWN, "b12"],
 	ui_up = ["b11", "a1-"], ui_down = ["b12", "a1+"], ui_left = ["b13", "a0-"], ui_right = ["b14", "a0+"]}
 const FIXED: Array[StringName] = [&"pause", &"look_up", &"look_down", &"look_left", &"look_right"]
 

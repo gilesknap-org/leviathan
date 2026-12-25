@@ -100,6 +100,9 @@ For other one-off shapes build a `solids.Mesh` in level space and pass it to `me
   faces -Z at yaw 0. Your own is a function of a `Spot`: `s.piece(name, x, z, yaw, y=, loose=)`, `s.on(table, x, z, yaw, "mug", ("papers", dx, dz, yaw))`,
   `s.heap(x, z, big, mid, small, radius)`, `s.light`, `s.decal`, `s.cable`, `s.effect`, `s.chance(0.3)`, `s.pick(...)`. Put good ones in `sets.py` for everybody.
 - `decal(kind, x, y, z, (w, h), facing=, roll=)`: any picture in `textures/decals`. `facing` is the way it is thrown.
+- **Names** (`import names`): `names.over(L, "CANTEEN", x, z, "n")` hangs an enamel plate over a door for somebody walking north, `names.hung` a board across a
+  corridor, `names.post` one on two legs. The words are the Zones' titles in capitals, the same as on the map. Name both sides; name places and do not lead. None in living parts.
+  A new plate: `build.sh textures`, `build.sh materials`, then the level again.
 - `effect(kind, x, y, z, size=, amount=)`: rain, rain_column, drip, spores, steam, sparks, embers, fog, shaft, haze, waterfall.
 - `node("Spinner", pos, yaw, mesh="fan_blades", axis=(0, 0, 1), speed=3, circuit="main")` turns a part; `node("WorldEffect", ..., kind="beam")` is a lamp's
   long cone in the air.
@@ -136,6 +139,10 @@ make the classes in `core/level` and mark the map. Anything else: `node("ClassNa
 in a field refers to another node by name, `children=[dict(type=..., pos=...)]` nests, `mesh="kit_piece"` gives it a model. Node
 names are save keys, so keep them stable. `mark(label, x, y, z)` adds a point the check must be able to walk to.
 
+**The map.** After building a level, `deep/tools/map/map.sh <id>` draws the map the player opens from it, into `levels/<id>/plan.res`, in under a
+minute. It takes the floor from the navigation mesh and names from the Zones; rooms that are no Zone get theirs in `deep/tools/map/rooms.py`.
+The `map` test fails when zones and map no longer agree.
+
 The navigation mesh is baked from collision, ignoring doors. `link(a, b, both=False)` adds a drop or jump; drops between 0.7
 and 5.5 m along open edges are found by themselves (not across a handrail or anything else over 0.4 m; levels built before `02ede411` can still have links through rails, where a chaser stands and pushes: rebuild). `kind="crawl"` makes a link only the player may use (vents, ladders to secrets).
 **Enemies cannot climb ladders.** A drop into a place they could not walk out of would strand them, so the builder keeps enemies off such drops (navigation layer value 4). It prints how
@@ -151,7 +158,8 @@ For the puzzle developer: walls, front wall, floor and ceiling fit in 0.4 m outs
 scripted walks pass. `test/walk_stage.gd` of level 1 has a `puzzle` step to copy.
 
 **Ladders** need open floor behind the climber's head: `Ladder` faces the edge you climb out over (its -Z), its node 0.6 m from that edge and `size.y` 0.5 m
-taller than the climb. A ladder on a wall with no floor above it drops you back down the hole.
+taller than the climb. Leave 0.35 m of the shaft clear behind the climber, and 1.2 m of floor beyond the edge. With no floor at the top one can only come down again.
+`LADDERS=<level> run.sh headless --fixed-fps 60 --script res://tests/run_all.gd -- ladders` climbs every one, both ways, from wherever one can stand.
 
 `settings["level"]` sets exported fields of the `Level` itself (theme, first_objective, intro_cutscene...).
 
@@ -159,6 +167,7 @@ taller than the climb. A ladder on a wall with no floor above it drops you back 
 
 1. `build.sh check` has no problems, and the map shows no joins you did not mean. "Rests on nothing" can be a false alarm for things on shelves,
    which have no collision, and things that float on purpose.
+   Nothing a player can see hangs in the air: `build.sh float` and `build.sh mend`, see [FLOATING.md](FLOATING.md).
 2. **A bot walks it from start to exit with keys and mouse.** Copy `levels/l1_station/test/`: it opens doors by hand, climbs, leaps, throws switches
    and fights, and says where it stuck. Start with `calm=1` (cannot be hurt), then without. Several builders share this machine: to stop a run of yours, match its full
    path (`pkill -f l2_workings/test/walk.gd`), never just `walk.gd`. It finds what the check cannot: missing collision, unwinnable

@@ -2,6 +2,8 @@ class_name CisternThreads
 # Meshes and materials for the hanging threads. Layout scatters the unused prop "kelp" over roofs and ledges;
 # `dress` turns those into tufts of thread, so they are rooted in the rock without any searching at run time.
 
+const CELL := 11.0
+
 static var _materials := {}
 
 static func material(energy := 1.2, settings := {}) -> ShaderMaterial:
@@ -72,20 +74,20 @@ static func dress(level: Node3D) -> void:
 		for i in node.multimesh.instance_count:
 			var t := node.multimesh.get_instance_transform(i)
 			var at := node.position + t.origin
-			var key := Vector3i((at / 7.0).floor())
+			var key := Vector3i((at / CELL).floor())
 			var row: Array = cells.get(key, [Vector3.ZERO, 0.0])
 			cells[key] = [row[0] + at * t.basis.y.length(), row[1] + t.basis.y.length()]
-	# Every thick patch of threads lights the rock round it
+	# Every thick patch of threads lights the rock round it. Few and large: hundreds of small ones that overlap cost the card dear
 	for key: Vector3i in cells:
 		var weight: float = cells[key][1]
-		if weight < 2.5:
+		if weight < 4.0:
 			continue
 		var at: Vector3 = cells[key][0] / weight - Vector3(0, 1.4, 0)
 		var lamp := OmniLight3D.new()
 		lamp.light_color = Color(0.10, 0.45, 1.0).lerp(Color(0.12, 1.0, 0.66), region(at) * 0.85)
-		lamp.light_energy = clampf(0.5 + weight * 0.10, 0.6, 2.2)
-		lamp.omni_range = 9.5
-		lamp.omni_attenuation = 1.2
+		lamp.light_energy = clampf(0.8 + weight * 0.12, 1.0, 4.0)
+		lamp.omni_range = CELL
+		lamp.omni_attenuation = 1.0
 		lamp.light_specular = 0.5
 		lamp.light_volumetric_fog_energy = 0.8
 		lamp.distance_fade_enabled = true

@@ -148,6 +148,13 @@ def decals():
     decal("blood_hand", np.clip(smear * (0.35 + 1.1 * fbm(n, 1.0, 47)) - 0.12, 0, 1), blood)
     r = np.hypot(x, y); decal("scorch", np.clip(1.1 - r * 1.15 + (fbm(n, 1.4, 48) - 0.5) * 0.7, 0, 1) ** 1.3 * 0.95, (0.015, 0.013, 0.012))
     decal("stain", np.clip(1.0 - r + (fbm(n, 1.5, 49) - 0.5) * 0.9, 0, 1) * 0.65, (0.09, 0.07, 0.045)); decal("rust_run", np.clip((ndimage.gaussian_filter1d(fbm(n, 0.8, 50, 3), 80, axis=0, mode="nearest") - 0.47) * 9, 0, 1) * np.clip(1.1 - (y + 1) / 1.7, 0, 1) * np.clip((1 - np.abs(x)) * 3, 0, 1) * 0.8, (0.24, 0.10, 0.04))
+    # Where feet go, along the picture's height: scuffed grey, threadbare at the sides; and what the mop pushed to the wall, thick at the top
+    scuff = ndimage.gaussian_filter1d(fbm(n, 1.0, 61, 6), 40, axis=0, mode="wrap"); scuff = (scuff - scuff.min()) / np.ptp(scuff); ends = np.clip((1 - np.abs(y)) * 3, 0, 1)
+    decal("worn", np.clip(1.15 - np.abs(x + 0.10 * np.sin(y * 2.3)) * 1.35 + (fbm(n, 1.4, 62) - 0.5) * 1.1, 0, 1) * (0.35 + 0.65 * scuff) * ends * 0.62, (0.27, 0.25, 0.215))
+    pool = 0.98 - np.hypot(x * 1.08, y * 1.05) + (fbm(n, 1.6, 65) - 0.5) * 1.1 - np.clip(np.maximum(np.abs(x), np.abs(y)) - 0.72, 0, 1) * 4.5
+    decal("puddle", np.clip(pool * 9, 0, 1) * 0.80, (0.020, 0.026, 0.028))
+    drift = (y + 1) / 2 + (fbm(n, 1.3, 63) - 0.5) * 0.55 + (fbm(n, 0.7, 64, 6) - 0.5) * 0.25
+    decal("edge_dirt", np.clip(1.0 - drift * 1.55, 0, 1) ** 1.3 * np.clip((1 - np.abs(x)) * 7, 0, 1) * 0.85, (0.075, 0.060, 0.042))
     im = Image.new("L", (n, n), 0); d = ImageDraw.Draw(im); rng = np.random.default_rng(51)
     for k in range(4):
         x0 = 130 + k * 70; p = [(x0 + 30 * math.sin(t * 2.4 + 0.3) + rng.uniform(-3, 3) + t * 70, 30 + t * 440) for t in np.linspace(0, 1, 24)]
@@ -296,5 +303,6 @@ def signs():
     save("signs/screen_vending.webp", im)
 
 
-for g in sys.argv[1:] or ["base", "decals", "signs"]:
-    globals()[g]()
+if __name__ == "__main__":
+    for g in sys.argv[1:] or ["base", "decals", "signs"]:
+        globals()[g]()
