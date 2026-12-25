@@ -8,6 +8,8 @@ const FAR_OUT := Vector3(-2850, 0, -930)
 ## The storyboard counts from the first picture. The parts' clock, and every time in here and in them, counts from the first
 ## one in the wheelhouse, so much later: _now() is that.
 const HEAD := LandingOutside.HEAD
+## Whether the first shot flies into Marlow's hood, or is cut.
+const FLOWN: bool = LandingOutside.SHOTS[&"a"].y < HEAD
 ## When each line is said.
 const CUES := {
 	&"land_02": 2.0, &"land_03": 3.2, &"land_01": 5.5, &"land_04": 12.5, &"land_05": 15.0, &"land_06": 18.5, &"land_07": 21.0, &"land_08": 28.5,
@@ -28,7 +30,12 @@ var _outside := LandingOutside.new()
 var _wreck := LandingWreck.new()
 var _ashore := LandingAshore.new()
 var _sound := HelmSound.new()
+var _hood := LandingHood.new()
 var _out := false
+var _was_out := false
+var _ear := Vector3.ZERO
+var _came := Transform3D.IDENTITY
+var _her_lamps := {}
 var _look := Vector2.ZERO
 var _mouse := Vector2.ZERO
 var _far := 600.0
@@ -47,6 +54,7 @@ func _direct() -> void:
 	for part: Node3D in [_sea, _storm, _island, _helm, _outside, _wreck, _ashore]:
 		add_child(part)
 	add_child(_sound)
+	add_child(_hood)
 	_sea.build(self, _beats)
 	_island.build(self, _beats)
 	_helm.build(self, _beats, _sea, _storm)
@@ -54,8 +62,12 @@ func _direct() -> void:
 	_storm.indoors(true)
 	_storm.environment.ambient_light_energy = 0.5
 	for voice: AudioStreamPlayer3D in _loops:
-		_sound.add(voice, 0.0, 15.5)
+		_sound.add(voice, 0.0, 15.5, false, -9.0, 2.0)
 	_outside.build(_helm, _sea)
+	for lamp: Light3D in _outside._lamps:
+		_her_lamps[lamp] = lamp.light_energy
+	_helm.hands.cover((_outside._coat.find_child("coat", true, false) as MeshInstance3D).material_override)
+	_helm.hands.seen_from_outside(false)
 	_wreck.build(self, _helm, _beats)
 	_ashore.build(self, marlow())
 	_far = _camera.far
@@ -64,9 +76,9 @@ func _direct() -> void:
 	_camera.near = 0.04
 	_camera.environment = _storm.environment
 	_sound.add(loop(&"radio_hiss", _helm.boat.find_child("radio", true, false), -6.0), 0.0, HelmSound.NEVER, true)
-	_sound.add(loop(&"sea", _helm.course, -4.0), 0.0, 12.5)
-	_sound.add(loop(&"grass_wind", _helm.course), -16.0, 2.0)
-	_sound.add(loop(&"waterfall_loop", _helm.course), -20.0, -4.0)
+	_sound.add(loop(&"sea", _helm.course, -4.0), 0.0, 12.5, false, -16.0, 3.0)
+	_sound.add(loop(&"grass_wind", _helm.course), -16.0, 2.0, false, 5.0, 7.0)
+	_sound.add(loop(&"waterfall_loop", _helm.course), -20.0, -4.0, false, -14.0, 6.0)
 	var engine := loop(&"boat_engine", _helm.boat)
 	_sound.add(engine, 0.0, -3.0, true)
 	act(HEAD + _beats.strike, func() -> void: if engine: engine.stop())
@@ -92,8 +104,14 @@ func marlow() -> Player:
 
 func _noises() -> void:
 	for noise: Array in [[0.9, &"deckchair", -12.0], [5.38, &"log_open", -6.0], [5.38, &"switch", -8.0], [13.6, &"pipe_scratch", -22.0], [14.45, &"cup", -4.0],
-			[19.72, &"switch", -4.0], [20.85, &"cup", -12.0], [25.0, &"bandstand_creak", -10.0], [46.9, &"switch", -8.0]]:
+			[19.72, &"switch", -4.0], [20.85, &"cup", -12.0], [25.0, &"bandstand_creak", -10.0], [46.9, &"switch", -8.0],
+			# What the thunder after the great flash shakes on the shelf
+			[40.3, &"cup", -9.0], [40.44, &"pipe_scratch", -17.0], [40.8, &"cup", -14.0], [41.3, &"bandstand_creak", -14.0]]:
 		sound(HEAD + noise[0], noise[1], _helm.boat, noise[2])
+	if FLOWN:
+		# The roll throws the cabin door shut behind us, and the storm out
+		sound(HEAD + LandingHood.EYES - 0.02, &"door_close", _helm.boat, 0.0)
+		sound(HEAD + LandingHood.EYES + 0.05, &"spanner_hit_metal", _helm.boat, -16.0)
 
 # ---- every frame -------------------------------------------------------
 
@@ -149,18 +167,43 @@ func _frame() -> void:
 	_outside.at(_time, t, _helm.course.transform)
 	if _out != (LandingOutside.shot_at(_time) != &""):
 		_cut(not _out)
+	var seat := eye
 	if _out:
 		eye = global_transform * _outside.eye
 		fov = _outside.fov
-	_sound.at(_out, t >= _beats.strike, get_process_delta_time())
+		_camera.near = _outside.near
+		_came = seat.affine_inverse() * eye
+	elif FLOWN and t < LandingHood.CLEAR and _came != Transform3D.IDENTITY:
+		# The last hand's breadth into the head: no jump in the strip beside the hood
+		eye = seat * Transform3D.IDENTITY.interpolate_with(_came, LandingHood.to_go(t))
+	if FLOWN:
+		_hood.at(t)
+		# What only the outside sees has to be gone before the strip beside the hood is Marlow's
+		for lamp: Light3D in _her_lamps:
+			lamp.light_energy = _her_lamps[lamp] * (1.0 - smoothstep(LandingHood.SHUTS - 0.2, LandingHood.EYES - 0.05, t) if t < 1.0 else 1.0)
+	_hear(eye.origin, t)
 	_island.at(t, to_local(eye.origin))
 	_camera.global_transform = eye
 	_camera.fov = fov
 
+## The ear is where the lens is: high or low over the water, in the open, in the doorway or at the wheel.
+func _hear(at: Vector3, t: float) -> void:
+	var delta := get_process_delta_time()
+	var speed := at.distance_to(_ear) / delta if _out and _was_out and delta > 0.0 else 0.0
+	_ear = at
+	_was_out = _out
+	var open := float(_out)
+	var aboard := _helm.boat.global_transform.affine_inverse() * at
+	if _out and absf(aboard.x) < 1.5 and aboard.y < 3.8 and aboard.z > -3.2:
+		open = smoothstep(-1.4, 0.9, aboard.z) * 0.85 + 0.15
+	_sound.at(open, t >= _beats.strike, to_local(at).y, speed, delta)
+
 ## Out of the wheelhouse or back into it. Clock, boat and sea know nothing of it.
 func _cut(out: bool) -> void:
 	_out = out
-	_camera.near = 0.15 if out else 0.04
+	_helm.hands.seen_from_outside(out)
+	if not out:
+		_camera.near = 0.04
 	for part: Node in [_sea, _storm, _island, _helm]:
 		if part.has_method(&"outside"):
 			part.call(&"outside", out)

@@ -13,6 +13,9 @@ var _hands: Node3D
 var _eye: Transform3D
 var _fov: float
 var _sweep := OmniLight3D.new()
+## One long touch of the torch while Marlow looks at the stern, so that the torn plate is seen before the sky grows light.
+var _arc := OmniLight3D.new()
+const ARC := Vector4(3.35, 3.6, 4.95, 5.35)
 
 func build(_scene: Staging, player: Player) -> void:
 	add_child(_sound)
@@ -38,6 +41,12 @@ func build(_scene: Staging, player: Player) -> void:
 	_sweep.shadow_bias = 0.012
 	_sweep.light_volumetric_fog_energy = 0.0
 	_sweep.hide()
+	add_child(_arc)
+	_arc.light_color = Color("b9d6ff")
+	_arc.omni_range = 6.5
+	_arc.omni_attenuation = 0.8
+	_arc.light_volumetric_fog_energy = 0.0
+	_arc.hide()
 
 # Start a weld in the dark. Otherwise the random pause to inspect the plate can
 # take up our whole look at the stern. NellieAshore runs the torch and animation.
@@ -80,6 +89,7 @@ func at(t: float) -> void:
 	if _hands.visible:
 		for side in 2:
 			_plant(side, t, pos - global_position)
+	_burn(t)
 	_sweep.visible = t > 0.0 and t < 3.5
 	_sweep.position = Vector3(2.4 - 1.65 * t, 1.25, -1.4)
 	_sweep.light_energy = 0.45 + 2.0 * exp(-pow((t - 1.6) / 0.47, 2.0))
@@ -96,6 +106,17 @@ func _plant(side: int, t: float, head: Vector3) -> void:
 	var shoulder := Vector3(head.x + x * 0.21, maxf(0.115, head.y - 0.25), head.z + 0.23)
 	_hands.spread[side] = (0.16 + 0.84 * weight) * (1.0 - release)
 	_hands.pose(side, shoulder, Transform3D(hand, wrist), -0.025 - 0.082 * weight + release * 0.48, Vector3(x, 0.0, 0.5))
+
+func _burn(t: float) -> void:
+	var on := smoothstep(ARC.x, ARC.y, t) * (1.0 - smoothstep(ARC.z, ARC.w, t))
+	_arc.visible = on > 0.0
+	if not _arc.visible or not is_instance_valid(Game.level):
+		return
+	var boat := Game.level.get_node_or_null("Play/Nellie") as Node3D
+	if boat:
+		# Outside the stern, on our side of the seam
+		_arc.global_position = boat.to_global(NellieAshore.SEAM + Vector3(3.0, 0.15, 1.1))
+	_arc.light_energy = on * (6.0 + 0.35 * sin(t * 61.0) + 0.25 * sin(t * 97.0))
 
 func eye() -> Transform3D:
 	return _eye

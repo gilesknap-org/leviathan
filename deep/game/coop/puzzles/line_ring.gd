@@ -42,8 +42,8 @@ func _build() -> void:
 		ring.material_override = Build.paint("4fc4b4", 0.5, 0.4, 0.9)
 		ring.rotation_degrees.z = 90
 		Build.part(self, Build.tube(0.13, 0.13, 0.05), Build.paint("2f3a3c", 0.8, 0.4), Vector3.ZERO, Vector3(0, 0, 90))
-		Build.part(self, Build.block(Vector3(0.05, 0.3, 0.1), 0.01), Build.paint("4a5055", 0.75, 0.5), Vector3(0, 0.22, 0))
+		Build.part(self, Build.block(Vector3(0.05, 0.34, 0.1), 0.01), Build.paint("4a5055", 0.75, 0.5), Vector3(0, 0.24, 0))
 	else:
 		ring.material_override = Build.paint("e39a3b", 0.6, 0.4, 0.9)
 		ring.rotation_degrees.x = 90
-		Build.part(self, Build.block(Vector3(0.42, 0.42, 0.05), 0.01), Build.paint("4a5055", 0.75, 0.5), Vector3(0, 0, 0.08))
+		Build.part(self, Build.block(Vector3(0.42, 0.42, 0.05), 0.01), Build.paint("4a5055", 0.75, 0.5), Vector3(0, 0, 0.045))

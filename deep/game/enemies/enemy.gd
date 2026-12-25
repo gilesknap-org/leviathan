@@ -53,6 +53,10 @@ var voice_carry := 1.0
 var gib_count := 6
 ## Fallen backwards, fallen forwards.
 var death_clips: Array[StringName] = [&"death_a", &"death_b"]
+## For the first of its kind that somebody meets: seconds it takes to make up its mind, and how much
+## longer than usual it draws back before it strikes.
+var shy := 0.0
+var slow_to_strike := 1.0
 ## Part name to damage it takes before coming off.
 var breakable_parts := {}
 ## Parts that come off whole: part name to the name of its own mesh.
@@ -172,7 +176,8 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector3(0, velocity.y - GRAVITY * delta, 0)
 		move_and_slide()
 		return
-	if global_position.y < -500.0:
+	# Nobody lives through such a fall, and below the world it would never end
+	if velocity.y < -45.0 or global_position.y < -500.0:
 		take_hit(Hit.make(99999.0, &"fall", null, global_position, Vector3.UP))
 		return
 	state_time += delta
@@ -290,6 +295,7 @@ func alert(at: Vector3, tell := true) -> void:
 		return
 	_to(State.HUNT)
 	_reaction = _tune(&"reaction") * randf_range(0.8, 1.4)
+	_rest = maxf(_rest, shy)
 	_set_fighting(true)
 	if _rising <= 0.0:
 		model.play(&"alert")
@@ -447,7 +453,7 @@ func begin(a: Attack) -> bool:
 	return true
 
 func _windup(a: Attack) -> float:
-	return a.windup * _tune(&"windup")
+	return a.windup * _tune(&"windup") * slow_to_strike
 
 func _tick_attack(delta: float) -> Vector3:
 	var a := _attack

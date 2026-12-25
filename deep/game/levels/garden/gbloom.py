@@ -1,4 +1,5 @@
-"""What grows in the Garden: flowers, corals, fans, veils and lamps as meshes. Vertex colour as in bloom.gdshader."""
+"""What grows in the Garden: flowers, corals, fans, veils and lamps as meshes. Vertex colour as in bloom.gdshader.
+Whatever has several stems goes well below its origin with each of them: on a slope the outer ones stand lower than the middle."""
 import math
 import sys
 from pathlib import Path
@@ -37,7 +38,7 @@ def ball(m, at, r, material=LAMP, seg=9, rows=6, long=1.15, move=0.1, tone=0.5, 
     sheet(m, material, P, 0.0, move, tone, lit, both=False, outward=at)
 
 
-def flower(m, at=(0, 0, 0), height=3.0, spread=1.9, petals=8, rings=3, seed=1, droop=0.22, seg=(6, 10), stalk=True, lean=0.12, material=PETAL):
+def flower(m, at=(0, 0, 0), height=3.0, spread=1.9, petals=8, rings=3, seed=1, droop=0.22, seg=(6, 10), stalk=True, lean=0.12, material=PETAL, ground=None):
     """Between a flower and a sea anemone: a ridged stalk that spreads at its foot, rings of ruffled petals that curl over, a throat of lamps."""
     g = np.random.default_rng(seed); at = np.asarray(at, float); t = g.uniform(-lean, lean, 2); top = at + (t[0] * height, height * 0.72, t[1] * height)
     if stalk:
@@ -45,7 +46,11 @@ def flower(m, at=(0, 0, 0), height=3.0, spread=1.9, petals=8, rings=3, seed=1, d
         m.tube(STALK, k, np.array([0.150, 0.085, 0.060, 0.055, 0.105]) * height ** 0.85, 10, cap=False, wear=0.12, grime=0.02, wet=0.5)
         for i in range(5):                       # roots over the ground
             a = i * 1.257 + g.uniform(-.3, .3); l = height * g.uniform(0.16, 0.30)
-            m.tube(STALK, [at + (math.cos(a) * 0.05 * height, height * 0.10, math.sin(a) * 0.05 * height), at + (math.cos(a) * l * 0.55, 0.03 * height, math.sin(a) * l * 0.55), at + (math.cos(a + .2) * l, -0.04, math.sin(a + .2) * l)], [0.05 * height, 0.035 * height, 0.012 * height], 6, cap=False, wear=0.15, grime=0, wet=0.4)
+            foot = [at + (math.cos(a) * 0.05 * height, height * 0.10, math.sin(a) * 0.05 * height), at + (math.cos(a) * l * 0.55, 0.03 * height, math.sin(a) * l * 0.55), at + (math.cos(a + .2) * l, -0.04, math.sin(a + .2) * l)]
+            if ground:                           # they follow it, up and down
+                foot[1][1] += ground(*foot[1][[0, 2]]) - at[1]; foot[2][1] += ground(*foot[2][[0, 2]]) - at[1] - 0.06
+            m.tube(STALK, foot, [0.05 * height, 0.035 * height, 0.012 * height], 6, cap=False, wear=0.15, grime=0, wet=0.4)
+        R = 0.105 * height ** 0.85; m.tube(STALK, [top - (0, 0.035 * height, 0), top + (0, 0.005 * height, 0), top + (0, 0.05 * height, 0)], [R * 0.8, R * 1.05, R * 0.15], 10, cap=False, wear=0.12, grime=0.02, wet=0.5)      # the head sits on the stalk: petals and lamps grow out of this
     for ring in range(rings):
         n = petals - ring; long = spread * (1.0, 0.72, 0.44, 0.3)[ring]; lift = (0.55, 1.15, 1.9, 2.6)[ring]
         for i in range(n):
@@ -70,7 +75,7 @@ def tubes(seed=1, n=7, high=0.9):
         T, A = np.meshgrid(np.linspace(0, 1, 9), np.linspace(0, 2 * math.pi, 11), indexing="ij")
         rad = w * np.interp(T, [0, .25, .7, .82, .88, 1], [1.0, .8, 1.0, 1.18, 1.0, .55]) * (1 + 0.05 * np.sin(A * 5)); y = h * np.interp(T, [0, .25, .7, .82, .88, 1], [0, .3, .9, 1.0, 1.0, .72])
         x, z = math.cos(a) * (r + 0.35 * r * y / h), math.sin(a) * (r + 0.35 * r * y / h)
-        m.merge(grid(FLESH, np.stack([x + np.sin(A) * rad, y - 0.03, z - np.cos(A) * rad], -1), (0.25 * (T < 0.2), 0.12 * T, g.uniform(), 0.2 + 1.3 * (T > 0.8)), None if True else 0, False))
+        m.merge(grid(FLESH, np.stack([x + np.sin(A) * rad, y - 0.03 - 0.16 * (T == 0), z - np.cos(A) * rad], -1), (0.25 * (T < 0.2), 0.12 * T, g.uniform(), 0.2 + 1.3 * (T > 0.8)), None if True else 0, False))
     return m
 
 
@@ -126,7 +131,7 @@ def star(seed=6):
     g = np.random.default_rng(seed); m = solids.Mesh()
     for i in range(6):
         a, r = i * 2.4, 0.24 * math.sqrt(i); s = g.uniform(0.08, 0.15); c = np.array([math.cos(a) * r, g.uniform(0.05, 0.2), math.sin(a) * r]); tone = g.uniform()
-        m.tube(STALK, [(c[0] * 0.8, -0.03, c[2] * 0.8), c], [0.014, 0.010], 4, cap=False, wear=0, grime=0, wet=0.4)
+        m.tube(STALK, [(c[0] * 0.8, -0.14, c[2] * 0.8), c + (0, s * 0.15, 0)], [0.014, 0.010], 4, cap=False, wear=0, grime=0, wet=0.4)
         for k in range(6):
             b = k / 6 * 2 * math.pi + i; out, side = np.array([math.cos(b), 0, math.sin(b)]), np.array([-math.sin(b), 0, math.cos(b)]); t = np.linspace(0, 1, 4)[None]; q = np.array([-1, 0, 1.0])[:, None]
             w = s * 0.5 * np.sin(np.clip(t * 0.85 + 0.15, 0, 1) * math.pi) ** 0.6; P = c + out * (t * s * 1.3)[..., None] + side * (q * w)[..., None] + np.array([0, 1.0, 0]) * (s * 0.55 * np.sin(t * 2.2) + 0.1 * s * np.abs(q))[..., None]
@@ -139,7 +144,7 @@ def tuft(seed=7, n=26, high=0.55, wide=0.012, mat=GRASS, glow=0.6, stiff=0.0):
     g = np.random.default_rng(seed); m = solids.Mesh()
     for i in range(n):
         a, r = i * 2.4, 0.42 * math.sqrt((i + 0.5) / n); h = high * g.uniform(0.45, 1.15); f = g.uniform(0, 6.28); w = wide * g.uniform(0.7, 1.3); b = high * g.uniform(0.1, 0.55); t = np.linspace(0, 1, 5)
-        x = math.cos(a) * r + math.cos(f) * b * t ** 2; z = math.sin(a) * r + math.sin(f) * b * t ** 2; k = np.array([-math.sin(f), 0, math.cos(f)]); c = np.stack([x, h * t - 0.03, z], 1); s = (w * (1 - t) ** 0.6 + 0.003)[:, None]
+        x = math.cos(a) * r + math.cos(f) * b * t ** 2; z = math.sin(a) * r + math.sin(f) * b * t ** 2; k = np.array([-math.sin(f), 0, math.cos(f)]); c = np.stack([x, h * t - 0.03 - 0.12 * (t == 0), z], 1); s = (w * (1 - t) ** 0.6 + 0.003)[:, None]
         v = np.concatenate([c - k * s, c + k * s]); idx = np.concatenate([[[j, j + 1, j + 5], [j + 1, j + 6, j + 5]] for j in range(4)])
         m.add(mat, v, np.tile([math.cos(f) * 0.5, 1.0, math.sin(f) * 0.5], (10, 1)) / 1.118, idx, np.tile(t, 2), g.uniform(), stiff, glow * (g.random() < 0.5) + 0.2)
     return m
@@ -150,7 +155,7 @@ def beads(seed=8):
     g = np.random.default_rng(seed); m = solids.Mesh()
     for i in range(15):
         a, r = i * 2.4, 0.33 * math.sqrt((i + 0.5) / 15); h = g.uniform(0.09, 0.26) * (1.35 - r * 2); w = g.uniform(0.026, 0.046); T, A = np.meshgrid(np.linspace(0, 1, 6), np.linspace(0, 2 * math.pi, 7), indexing="ij")
-        q = w * (0.7 + 0.6 * T ** 2) * np.sqrt(np.clip(1 - T ** 6, 0, 1)); P = np.stack([math.cos(a) * r + np.sin(A) * q + 0.06 * math.cos(a) * T, h * T - 0.02, math.sin(a) * r - np.cos(A) * q + 0.06 * math.sin(a) * T], -1)
+        q = w * (0.7 + 0.6 * T ** 2) * np.sqrt(np.clip(1 - T ** 6, 0, 1)); P = np.stack([math.cos(a) * r + np.sin(A) * q + 0.06 * math.cos(a) * T, h * T - 0.02 - 0.10 * (T == 0), math.sin(a) * r - np.cos(A) * q + 0.06 * math.sin(a) * T], -1)
         sheet(m, GRASS, P, T, g.uniform(), 0.6, 1.0, both=False, outward=(math.cos(a) * r, h / 2, math.sin(a) * r))
     return m
 
@@ -160,7 +165,7 @@ def kelp(seed=9, n=8, high=5.0):
     g = np.random.default_rng(seed); m = solids.Mesh()
     for i in range(n):
         a, r = i * 2.4, 0.35 * math.sqrt(i); h = high * g.uniform(0.6, 1.0); f = g.uniform(0, 6.28); t = np.linspace(0, 1, 18); k = np.array([-math.sin(f), 0, math.cos(f)]); o = np.array([math.cos(f), 0, math.sin(f)])
-        c = np.array([math.cos(a) * r, -0.1, math.sin(a) * r]) + np.array([0, 1.0, 0]) * (h * t)[:, None] + o * (0.28 * np.sin(t * 7 + i) * t + 0.8 * t ** 2)[:, None]; w = 0.105 * np.sin(np.clip(t * 0.9 + 0.08, 0, 1) * math.pi) ** 0.6 * (1 + 0.25 * np.sin(t * 26)) + 0.01
+        c = np.array([math.cos(a) * r, -0.1, math.sin(a) * r]) + np.array([0, 1.0, 0]) * (h * t - 0.55 * (t == 0))[:, None] + o * (0.28 * np.sin(t * 7 + i) * t + 0.8 * t ** 2)[:, None]; w = 0.105 * np.sin(np.clip(t * 0.9 + 0.08, 0, 1) * math.pi) ** 0.6 * (1 + 0.25 * np.sin(t * 26)) + 0.01
         P = np.stack([c - k * w[:, None], c + o * (0.05 * np.sin(t * 20))[:, None], c + k * w[:, None]]); nrm = np.tile(o * 0.8 + (0, 0.6, 0), (54, 1)); i0 = np.array([[q * 18 + j, q * 18 + j + 1, (q + 1) * 18 + j] for q in range(2) for j in range(17)]); i1 = np.array([[q * 18 + j + 1, (q + 1) * 18 + j + 1, (q + 1) * 18 + j] for q in range(2) for j in range(17)])
         m.add(RIBBON, P.reshape(-1, 3), nrm, np.concatenate([i0, i1]), np.concatenate([t * 0.85 + 0.15, t * 0.45, t * 0.85 + 0.15]), np.repeat([0.95, 0.1, 0.95], 18) * g.uniform(0.6, 1.0), 0.0, np.repeat([1.2, 0.2, 1.2], 18))
     return m
@@ -171,7 +176,7 @@ def threads(seed=10, n=9, long=3.2):
     g = np.random.default_rng(seed); m = solids.Mesh()
     for i in range(n):
         a, r = i * 2.4, 0.5 * math.sqrt((i + 0.5) / n); l = long * g.uniform(0.4, 1.0); x, z = math.cos(a) * r, math.sin(a) * r; t = np.linspace(0, 1, 5)
-        m.tube(STALK, np.stack([x + 0.05 * np.sin(t * 4 + i), l * t - 0.1, z + 0.05 * np.cos(t * 5 + i)], 1), 0.007, 3, cap=False, wear=0, grime=0.0, wet=0.8)
+        m.tube(STALK, np.stack([x + 0.05 * np.sin(t * 4 + i), l * t - 0.1 - 0.25 * (t == 0), z + 0.05 * np.cos(t * 5 + i)], 1), 0.007, 3, cap=False, wear=0, grime=0.0, wet=0.8)
         for k in range(int(l / 0.42)):
             q = (k + 1) * 0.42 / l; ball(m, (x + 0.05 * math.sin(q * 4 + i), l * q - 0.1, z + 0.05 * math.cos(q * 5 + i)), 0.022 + 0.035 * q ** 2, seg=5, rows=4, tone=g.uniform())
     return m
@@ -182,7 +187,7 @@ def lanterns(seed=11, n=5, long=2.2, size=0.24):
     g = np.random.default_rng(seed); m = solids.Mesh()
     for i in range(n):
         a, r = i * 2.4, 0.5 * math.sqrt(i / n); l = long * g.uniform(0.4, 1.0); x, z = math.cos(a) * r, math.sin(a) * r; s = size * g.uniform(0.6, 1.15)
-        m.tube(STALK, [(x * 0.4, -0.15, z * 0.4), (x * 0.9, l * 0.6, z * 0.9), (x, l, z)], [0.04, 0.018, 0.03], 5, cap=False, wear=0.2, grime=0, wet=0.4); ball(m, (x, l + s, z), s, seg=12, rows=8, long=1.3, tone=g.uniform())
+        m.tube(STALK, [(x * 0.4, -0.3, z * 0.4), (x * 0.9, l * 0.6, z * 0.9), (x, l, z)], [0.04, 0.018, 0.03], 5, cap=False, wear=0.2, grime=0, wet=0.4); ball(m, (x, l + s, z), s, seg=12, rows=8, long=1.3, tone=g.uniform())
         q = np.linspace(0, 2 * math.pi, 15); T, A = np.meshgrid(np.linspace(0, 1, 4), q, indexing="ij"); rr = s * (0.35 + 0.95 * np.sin(T * 1.6)); P = np.stack([x + np.cos(A) * rr, l - s * 0.25 + s * 0.95 * T ** 1.6 + 0.08 * s * np.sin(A * 7) * T, z + np.sin(A) * rr], -1); sheet(m, PETAL, P, 0.15, 0.25 * T, 0.5, 0.4 + 0.5 * T)      # a skirt round its neck
     return m
 

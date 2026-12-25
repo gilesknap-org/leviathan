@@ -251,6 +251,9 @@ func continue_game() -> void:
 	if read_save():
 		await _enter(level_id)
 
+## Nobody comes back from a death with less health than this. Nightmare gives nothing.
+const RETRY_HEALTH := 50.0
+
 ## Back to the last checkpoint after death. Progress since then is lost.
 func retry() -> void:
 	stats.deaths += 1
@@ -264,6 +267,8 @@ func retry() -> void:
 		if start:
 			loadout = Loadout.from_dict(start.get("loadout", {}))
 		level_states.erase(String(level_id))
+	if difficulty != Tuning.NIGHTMARE:
+		loadout.health = maxf(loadout.health, RETRY_HEALTH)
 	await _enter(level_id, 0.25)
 
 ## The place in chapters() after `index`, or -1. Passes over planned levels that are not built yet, and

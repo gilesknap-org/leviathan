@@ -1,0 +1,26 @@
+{
+	"mended": true,
+	"exceptions": [
+		{
+			"name": "Play/Nellie",
+			"why": "a boat, afloat at the jetty"
+		},
+		{
+			"name": "body_bag",
+			"why": "adrift in the flooded tunnel",
+			"at": [
+				6.2,
+				-4.9,
+				-41
+			]
+		},
+		{
+			"name": "Geo/BentRail",
+			"why": "a broken steel rail, still welded on at its top"
+		},
+		{
+			"name": "Play/Puzzle_boiler/Boiler/Mains/Mesh/0",
+			"why": "its end faces the turning tiles: closing that gap is the puzzle"
+		}
+	]
+}

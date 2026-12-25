@@ -251,6 +251,82 @@ func move() -> void:
 			(level.hud._open as Screen).close()
 			check(await until(func() -> bool: return level.hud._open == null and me.controlled, 2.0), "and play goes on when they are back")
 
+## A deck with a ladder, on both machines, and both players on it at once.
+func ladder() -> void:
+	var deck := StaticBody3D.new()
+	deck.collision_layer = Layers.WORLD
+	var box := BoxShape3D.new()
+	box.size = Vector3(2.5, 3, 4)
+	var shape := CollisionShape3D.new()
+	shape.shape = box
+	deck.add_child(shape)
+	deck.position = Vector3(-10.75, 1.5, 15)
+	level.add_child(deck)
+	var rungs := Ladder.new()
+	rungs.name = "Rungs"
+	rungs.size.y = 3.5
+	rungs.position = Vector3(-9.4, 0, 15)
+	rungs.rotation.y = PI / 2.0
+	level.add_child(rungs)
+	await wait(0.1)
+	await climbs(rungs)
+	await walk(Vector3(-0.8 if host else 0.8, 0, 15))
+	await meet("over")
+	rungs.queue_free()
+	deck.queue_free()
+
+## Up one behind the other and off beside each other, then down again the other way about. Each looks at how the other does it.
+func climbs(on: Ladder) -> void:
+	var top := on.floors()[0].y if on.floors() else on.size.y - 0.5
+	var foot := on.line(0.3) + on.global_basis.z * 0.45
+	for up: bool in [true, false]:
+		var way := "up" if up else "down"
+		var first := host == up
+		await meet("%s_%s" % [on.name, way])
+		var seen := {low = INF, high = -INF, held = 0, bare = 0}
+		var watch := func() -> void:
+			if partner.motor.mode == PlayerMotor.Mode.LADDER and is_instance_valid(partner.diver):
+				var y := on.to_local(partner.global_position).y
+				seen.low = minf(seen.low, y)
+				seen.high = maxf(seen.high, y)
+				seen[&"held" if partner.diver._ladder == on else &"bare"] += 1
+		get_tree().physics_frame.connect(watch)
+		if not first:
+			await until(func() -> bool:
+				var y := on.to_local(partner.global_position).y
+				return partner.motor.mode == PlayerMotor.Mode.LADDER and (y > minf(1.4, top - 1.2) if up else y < top - 1.6), 8.0)
+		if up:
+			me.place(Transform3D(Basis(Vector3.UP, on.facing()), foot))
+			await wait(0.3)
+		check(await _climb(on, up, top), "%s: %s and off, at %s" % [on.name, way, on.to_local(me.global_position)])
+		var theirs := await swap("%s_%s" % [on.name, way], {at = me.global_position})
+		await wait(0.4 + Coop.link.round_trip)
+		get_tree().physics_frame.disconnect(watch)
+		check(seen.held > 4 * seen.bare + 10 and seen.high - seen.low > (top - 1.3) * 0.7, "%s: the other is seen to climb %s by the rungs: %s" % [on.name, way, seen])
+		var off := partner.global_position.distance_to(theirs.get("at", Vector3.INF))
+		check(partner.motor.mode == PlayerMotor.Mode.WALK and off < 0.3, "%s: and to get off, %.2f m from where they say" % [on.name, off])
+		if up:
+			var apart := me.global_position.distance_to(partner.global_position)
+			check(apart > 0.4, "%s: there is room for both at the top, %.2f m apart, here %s" % [on.name, apart, on.to_local(me.global_position)])
+
+func _climb(on: Ladder, up: bool, top: float) -> bool:
+	face(on.line(1.5 if up else top - 0.6))
+	if not on.can_use(me):
+		# Set down further off, beside the other: a step closer.
+		key(KEY_W, true)
+		await until(func() -> bool: return on.can_use(me), 2.0)
+		key(KEY_W, false)
+	await press(on)
+	if not await until(func() -> bool: return me.motor.mode == PlayerMotor.Mode.LADDER, 1.0):
+		return false
+	var code := KEY_W if up else KEY_S
+	key(code, true)
+	var off := await until(func() -> bool: return me.motor.mode != PlayerMotor.Mode.LADDER, 4.0 + top)
+	key(code, false)
+	await wait(0.3)
+	var y := on.to_local(me.global_position).y
+	return off and me.motor.mode == PlayerMotor.Mode.WALK and me.is_on_floor() and (absf(y - top) < 0.3 if up else y < 0.7)
+
 ## Keeps the one behind the door from coming out before its act, and the checkpoint on the way there from being brushed
 ## before there is anything to remember.
 func hold_resident(on: bool) -> void:
@@ -701,6 +777,8 @@ func real() -> void:
 	me.invulnerable = true
 	await compare("start")
 	note("%d things are moved by the host" % Coop.world.movers.size())
+	for on: Ladder in level.find_children("*", "Ladder", true, false):
+		await climbs(on)
 	if host:
 		for node in level.find_children("*", "", true, false):
 			if not is_instance_valid(node) or not node.is_inside_tree():
@@ -746,6 +824,7 @@ func sit_through() -> void:
 
 var _scenes: Array[StringName] = []
 var _impatient := false
+var _skipping := false
 
 ## Holds the button through every scene from here on, and remembers which there were.
 func impatient() -> void:
@@ -753,8 +832,9 @@ func impatient() -> void:
 	Story.cutscene_started.connect(func(id: StringName) -> void: _scenes.append(id))
 
 func _process(_delta: float) -> void:
-	if _impatient and Input.is_physical_key_pressed(KEY_E) != Story.in_cutscene:
-		key(KEY_E, Story.in_cutscene)
+	if _impatient and _skipping != Story.in_cutscene:
+		_skipping = Story.in_cutscene
+		key(KEY_E, _skipping)
 
 func settled_now() -> bool:
 	return Coop.together() and Coop.tale.settled() and not Game.is_busy() and not Story.in_cutscene

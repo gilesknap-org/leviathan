@@ -66,7 +66,7 @@ func build(scene: Node3D, boat: Node3D, beats: Dictionary) -> void:
 	var cable: float = beats.get(&"cable", 56.5 + _late) - _late
 	# One of them shows the island, and there is no other near it
 	_strokes = [[0.9, 0.34, -34.0, 0.16, 0.7, 2.6, -8.0], [8.9, 0.20, 62.0, 0.12, 0.6, 4.2, -14.0], [15.4, 0.30, -58.0, 0.15, 0.7, 3.4, -11.0],
-		[island, 1.0, 11.0, 0.13, 0.9, 1.9, -3.0], [47.2, 0.22, -70.0, 0.15, 0.7, 3.0, -10.0],
+		[island, 1.0, 11.0, 0.13, 0.9, 1.45, 2.0], [47.2, 0.22, -70.0, 0.15, 0.7, 3.0, -10.0],
 		[cable + 0.55, 0.62, 40.0, 0.30, 0.8, 0.7, 0.0], [cable + 2.1, 0.45, -30.0, 0.25, 0.7, 0.6, 0.0]]
 	_take = has_take(beats)
 	_seas = [[-4.3, 0.95, 0.0], [FIRST_SEA, 1.0, 0.7], [1.15, 0.9, -0.3], [13.6, 0.55, 0.5], [24.1, 0.9, 0.4], [26.3, 0.5, 0.2], [31.0, 0.5, 0.4], [cable + 1.3, 0.8, 0.7]]
@@ -431,7 +431,10 @@ func at(on_the_clock: float, boat: Transform3D) -> void:
 			from = Vector3(sin(deg_to_rad(s[2])), s[3], -cos(deg_to_rad(s[2]))).normalized()
 		var clap: float = s[0] + s[5]
 		if _time < clap and t >= clap and step < 1.0:
-			Sfx.play(&"thunder", null, s[6])
+			var voice := Sfx.play(&"thunder", null, s[6]) as AudioStreamPlayer
+			# Outside it is in the air, at the wheel it comes through the planks
+			if voice and AudioServer.get_bus_index(HelmSound.BUS) >= 0:
+				voice.bus = HelmSound.BUS
 	StormAir.tell(&"flash", bright)
 	StormAir.tell(&"flash_dir", from)
 	StormAir.tell(&"rake", rake(on_the_clock))

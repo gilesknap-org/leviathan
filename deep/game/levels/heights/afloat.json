@@ -1,0 +1,35 @@
+{
+	"mended": true,
+	"shell": [
+		"Geo/stone__",
+		"Geo/sand__",
+		"Geo/grass__"
+	],
+	"whole": [
+		"Play/Wheel",
+		"Play/Ponies",
+		"Play/Parade",
+		"Play/GalleryGame",
+		"Play/CableCar",
+		"Play/Course/sails",
+		"Play/Puzzle_railway/Railway/Table"
+	],
+	"exceptions": [
+		{
+			"name": "Geo/air__sky",
+			"why": "the painted sky"
+		},
+		{
+			"name": "Play/Sky",
+			"why": "the sun on its rail"
+		},
+		{
+			"name": "Play/Swans",
+			"why": "boats: they swim on the lake"
+		},
+		{
+			"name": "Play/Gulls",
+			"why": "gulls, on wires or on the wing"
+		}
+	]
+}

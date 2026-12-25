@@ -39,7 +39,7 @@ def seen(i, q):
 print("  s     x     y     z   m/s  m/s2 deg/s  yaw  pitch lens  boat in picture (-1..1)")
 for t in np.arange(0, T[-1] + .01, .5):
     i = min(int(round(t * 60)), len(ts) - 1); b = seen(i, (0, 2.5, -1))
-    print(f"{t:5.1f} {p[i,0]:5.1f} {p[i,1]:5.1f} {p[i,2]:5.1f} {sp[i]:5.1f} {ac[i]:5.1f} {turn[i]:5.1f} {np.degrees(yaw[i]):5.0f} {np.degrees(pit[i]):5.0f} {P[i,7]:5.1f}  {b[0]:5.2f} {b[1]:5.2f}")
+    print(f"{t:5.1f} {p[i,0]:5.1f} {p[i,1]:5.1f} {p[i,2]:5.1f} {sp[i]:5.1f} {ac[i]:5.1f} {turn[i]:5.1f} {np.degrees(yaw[i]):5.0f} {np.degrees(pit[i]):5.0f} {P[i,7]:5.1f}  {b[0]:5.2f} {b[1]:5.2f}  horizon {-np.tan(pit[i]) / np.tan(np.radians(P[i, 7] / 2)):5.2f}")
 c = slice(30, -30)
 print(f"fastest {sp.max():.1f} at {ts[sp.argmax()]:.1f}; hardest pull {ac[c].max():.1f} at {ts[c][ac[c].argmax()]:.1f}; jerk {jk[c].max():.0f} at {ts[c][jk[c].argmax()]:.1f}; quickest turn {turn.max():.0f} at {ts[turn.argmax()]:.1f}; furthest {np.linalg.norm(p,axis=1).max():.0f}")
 # What stands in the way: height over the water it was given, and the boat as boxes
