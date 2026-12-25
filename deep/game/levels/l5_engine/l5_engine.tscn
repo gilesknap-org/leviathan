@@ -77,7 +77,7 @@
 [sub_resource type="Gradient" id="Gradient_cg61a"]
 interpolation_mode = 2
 offsets = PackedFloat32Array(0, 0.22, 0.6, 1)
-colors = PackedColorArray(0.0054901964, 0.006862745, 0.01372549, 1, 0.21098039, 0.21872549, 0.23745099, 1, 0.6, 0.57411766, 0.5364706, 1, 1, 0.95686275, 0.89411765, 1)
+colors = PackedColorArray(0.0068627451, 0.0054901961, 0.012352941, 1, 0.21372549, 0.21598039, 0.23470588, 1, 0.6, 0.56941176, 0.53176471, 1, 1, 0.94901961, 0.88627451, 1)
 
 [sub_resource type="GradientTexture1D" id="GradientTexture1D_wf4fx"]
 gradient = SubResource("Gradient_cg61a")
@@ -85,11 +85,11 @@ gradient = SubResource("Gradient_cg61a")
 [sub_resource type="Environment" id="Environment_wsch1"]
 background_mode = 1
 ambient_light_source = 2
-ambient_light_color = Color(0.2, 0.24705882, 0.28235295, 1)
+ambient_light_color = Color(0.22745098, 0.26666667, 0.31372549, 1)
 ambient_light_sky_contribution = 0.0
-ambient_light_energy = 2.2
+ambient_light_energy = 2.5
 tonemap_mode = 4
-tonemap_exposure = 1.55
+tonemap_exposure = 1.6
 ssr_enabled = true
 ssr_max_steps = 48
 ssr_depth_tolerance = 0.35
@@ -106,7 +106,7 @@ sdfgi_read_sky_light = false
 sdfgi_bounce_feedback = 0.45
 sdfgi_cascades = 5
 sdfgi_min_cell_size = 0.25
-sdfgi_energy = 1.4
+sdfgi_energy = 1.5
 glow_enabled = true
 glow_intensity = 0.75
 glow_strength = 1.05
@@ -114,12 +114,12 @@ glow_bloom = 0.03
 glow_hdr_threshold = 1.1
 glow_hdr_scale = 1.6
 fog_enabled = true
-fog_light_color = Color(0.101960786, 0.13725491, 0.16862746, 1)
-fog_density = 0.014
+fog_light_color = Color(0.10980392, 0.10196078, 0.14117647, 1)
+fog_density = 0.0045
 fog_sky_affect = 0.0
 volumetric_fog_enabled = true
-volumetric_fog_density = 0.0117
-volumetric_fog_albedo = Color(0.6039216, 0.627451, 0.65882355, 1)
+volumetric_fog_density = 0.004275
+volumetric_fog_albedo = Color(0.56470588, 0.58823529, 0.65098039, 1)
 volumetric_fog_gi_inject = 0.35
 volumetric_fog_anisotropy = 0.45
 volumetric_fog_length = 56.0
@@ -128,7 +128,7 @@ volumetric_fog_ambient_inject = 0.05
 volumetric_fog_temporal_reprojection_amount = 0.92
 adjustment_enabled = true
 adjustment_contrast = 1.06
-adjustment_saturation = 1.02
+adjustment_saturation = 1.05
 adjustment_color_correction = SubResource("GradientTexture1D_wf4fx")
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_n74ch"]
@@ -206,7 +206,7 @@ environment = SubResource("Environment_wsch1")
 [node name="World" type="Node3D" parent="." unique_id=949724531 node_paths=PackedStringArray("environment")]
 script = ExtResource("5_w00wq")
 environment = NodePath("../Environment")
-preset = "cave"
+preset = "engine"
 strength = 0.9
 thump_sound = &"thump_near"
 thump_db = -3.0
@@ -424,7 +424,7 @@ reach = 10.0
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 42, 21.4, -14)
 script = ExtResource("6_kt0kd")
 kind = "screen"
-energy = 1.4
+energy = 0.35
 reach = 5.0
 
 [node name="Light_caged9" type="Node3D" parent="Lights" unique_id=48857299]
