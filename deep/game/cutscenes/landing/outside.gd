@@ -1,0 +1,202 @@
+class_name LandingOutside extends Node3D
+# The four looks at the Nellie from outside (STORYBOARD_2: A she overtakes us, B the crossing, C the picture to keep, D the
+# berth): cameras with weight, and what she needs to be seen by from out there. Everything follows from the time given.
+# Places are level with the course: +X starboard, +Y up from the long swell, -Z ahead; D stands on the jetty, in the scene.
+
+const HERE := "res://cutscenes/landing/"
+## Screen seconds from the first picture.
+const SHOTS := {&"a": Vector2(0.0, 7.0), &"b": Vector2(30.5, 34.0), &"c": Vector2(41.8, 47.0), &"d": Vector2(56.5, 60.0)}
+## Upright angle of view, in degrees.
+const LENS := {&"a": 37.0, &"b": 32.0, &"c": 40.0, &"d": 28.0}
+## The lens stays this far over the water below it.
+const DRY := 0.95
+## For what must light the boat and nothing else.
+const HER := 1 << 15
+## Keys as [seconds into the shot, value]; between them the motion never jerks.
+const PLACE := {
+	&"a": [[0.0, Vector3(7.0, 1.6, -33.0)], [7.0, Vector3(5.5, 3.0, -0.5)]],
+	&"b": [[0.0, Vector3(10.0, 2.6, 14.0)], [3.5, Vector3(9.0, 3.3, 11.0)]],
+	&"c": [[0.0, Vector3(6.0, 10.0, 29.0)], [5.2, Vector3(6.0, 18.0, 34.0)]],
+	&"d": [[0.0, Vector3(-15.6, 4.0, 108.6)], [3.5, Vector3(-14.4, 4.0, 108.6)]],
+}
+const LOOK := {
+	&"a": [[0.0, Vector3(-9.0, 0.6, 0.0)], [2.6, Vector3(-1.5, 2.0, -4.0)], [4.6, Vector3(1.2, 2.4, -5.0)], [5.8, Vector3(1.0, 2.7, -3.0)], [7.0, Vector3(0.7, 2.9, -2.4)]],
+	&"b": [[0.0, Vector3(-1.0, 2.0, 0.5)], [3.5, Vector3(-0.5, 2.6, -2.5)]],
+	&"c": [[0.0, Vector3(4.0, 1.5, -10.0)], [2.4, Vector3(5.0, 9.0, -60.0)], [5.2, Vector3(5.0, 12.0, -60.0)]],
+	&"d": [[0.0, Vector3(-11.5, 3.2, 119.0)], [3.5, Vector3(-11.0, 3.2, 119.0)]],
+}
+
+var eye := Transform3D.IDENTITY
+var fov := 40.0
+
+var _helm: LandingHelm
+var _sea: LandingSea
+var _lamps: Array[Light3D] = []
+var _halos: Array[MeshInstance3D] = []
+var _moon := DirectionalLight3D.new()
+var _shot := &""
+
+func build(helm: LandingHelm, sea: LandingSea) -> void:
+	_helm = helm
+	_sea = sea
+	for m: VisualInstance3D in helm.boat.find_children("*", "VisualInstance3D", true, false):
+		if not m is Light3D:
+			m.layers |= HER
+	_make_lamps()
+	dress(&"")
+
+static func shot_at(time: float) -> StringName:
+	for shot: StringName in SHOTS:
+		if time >= SHOTS[shot].x and time < SHOTS[shot].y:
+			return shot
+	return &""
+
+# ---- what she is seen by -------------------------------------------------
+
+func _make_lamps() -> void:
+	var boat := _helm.boat
+	# The working lamps under the edge of the roof, on the after deck
+	for side: String in ["lamp_deck_port", "lamp_deck_starboard"]:
+		var at := (boat.find_child(side, true, false) as Node3D).position
+		var spill := SpotLight3D.new()
+		spill.light_color = Color("ffd9a2")
+		spill.light_energy = 3.2
+		spill.spot_range = 13.0
+		spill.spot_angle = 66.0
+		spill.spot_attenuation = 1.1
+		spill.shadow_enabled = side == "lamp_deck_port"
+		spill.light_volumetric_fog_energy = 0.0
+		boat.add_child(spill)
+		spill.position = at + Vector3(0, -0.05, 0.18)
+		spill.rotation_degrees = Vector3(-38, 180, 0)
+		_lamps.append(spill)
+	# Her running lights, on what is near them
+	for spec: Array in [["lamp_port", "ff2a1c", 0.8, 3.5], ["lamp_starboard", "2aff7a", 0.7, 3.5], ["lamp_stern", "fff2d8", 1.2, 5.0], ["lamp_mast", "fff2d8", 0.7, 5.0]]:
+		var at := boat.find_child(spec[0], true, false) as Node3D
+		var light := OmniLight3D.new()
+		light.light_color = Color(spec[1] as String)
+		light.light_energy = spec[2]
+		light.omni_range = spec[3]
+		light.light_volumetric_fog_energy = 0.0
+		at.add_child(light)
+		_lamps.append(light)
+	# What the cabin lamp throws out through the panes, on rail, deck and spray
+	var spill := OmniLight3D.new()
+	spill.light_color = Color("ffb066")
+	spill.light_energy = 1.1
+	spill.omni_range = 7.0
+	spill.light_volumetric_fog_energy = 0.0
+	boat.add_child(spill)
+	spill.position = Vector3(1.95, 3.0, -2.0)
+	_lamps.append(spill)
+	for spec: Array in [["lamp_mast", "fff0d0", 0.05, 0.9], ["lamp_mast_port", "fff0d0", 0.04, 0.5], ["lamp_mast_starboard", "fff0d0", 0.04, 0.5], ["lamp_port", "ff3020", 0.05, 0.7],
+			["lamp_starboard", "35ff86", 0.05, 0.6], ["lamp_stern", "fff0d0", 0.05, 0.7], ["lamp_deck_port", "ffd9a2", 0.06, 0.8], ["lamp_deck_starboard", "ffd9a2", 0.06, 0.8]]:
+		var m := StormAir.material(HERE + "island_lamp.gdshader")
+		m.set_shader_parameter(&"tint", Color(spec[1] as String))
+		m.set_shader_parameter(&"size", spec[2])
+		m.set_shader_parameter(&"power", spec[3])
+		var quad := MeshInstance3D.new()
+		quad.mesh = QuadMesh.new()
+		quad.material_override = m
+		quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		quad.extra_cull_margin = 20.0
+		(boat.find_child(spec[0], true, false) as Node3D).add_child(quad)
+		_halos.append(quad)
+	# Cloud light from behind her, which the camera can use and the sea does not need
+	_moon.light_color = Color("9fc0e0")
+	_moon.light_cull_mask = HER
+	_moon.shadow_enabled = false
+	_moon.light_volumetric_fog_energy = 0.0
+	_moon.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
+	add_child(_moon)
+
+const MOON := {&"a": [Vector3(-1.0, -0.75, 0.35), 0.5], &"b": [Vector3(0.75, -0.7, 0.75), 0.45], &"c": [Vector3(0.3, -0.8, 1.0), 0.35], &"d": [Vector3(-0.5, -0.6, -1.0), 0.3]}
+
+## Called with the shot's letter, or nothing for the seat.
+func dress(shot: StringName) -> void:
+	_shot = shot
+	var on := shot != &""
+	for l: Node3D in _lamps + _halos:
+		l.visible = on
+	_moon.visible = on
+	if on:
+		_moon.light_energy = MOON[shot][1]
+		_moon.basis = Basis.looking_at((MOON[shot][0] as Vector3).normalized())
+
+# ---- the cameras ----------------------------------------------------------
+
+## `time` in screen seconds, `t` on the sea's clock, `course` where the boat goes, level, in the scene.
+func at(time: float, t: float, course: Transform3D) -> void:
+	var shot := shot_at(time)
+	if shot != _shot:
+		dress(shot)
+	if shot == &"":
+		return
+	var since: float = time - SHOTS[shot].x
+	fov = LENS[shot]
+	var place := along(PLACE[shot], since)
+	var look := along(LOOK[shot], since)
+	var here := course * place
+	var there := course * look
+	match shot:
+		&"d":
+			here = place
+			there = look
+		&"c":
+			# High enough to keep out of the sea's business
+			here.y = place.y
+			there.y = look.y
+		_:
+			var hers := _long(course.origin.x, course.origin.z, t, course, 0.9)
+			var near := smoothstep(16.0, 4.0, Vector2(place.x, place.z).length())
+			here.y = lerpf(_long(here.x, here.z, t, Transform3D.IDENTITY, 1.1), hers, near) + place.y
+			var water := _long(here.x, here.z, t, Transform3D.IDENTITY, 0.25) + DRY
+			# Lifts before the water comes to it, and softly
+			here.y = water + _soft(here.y - water)
+			there.y = hers + look.y
+	eye = Transform3D(Basis.IDENTITY, here).looking_at(there)
+	if not Settings.on(&"reduce_motion"):
+		# Somebody holds it
+		eye.basis = eye.basis * Basis.from_euler(Vector3(sin(time * 0.93) * 0.0022 + sin(time * 2.1) * 0.0008, sin(time * 0.71 + 1.0) * 0.0026, sin(time * 0.57) * 0.004))
+
+static func _soft(over: float) -> float:
+	return 0.5 * (over + sqrt(over * over + 0.16))
+
+## The water's height there without its quick parts: what a heavy boat with a camera on it would do.
+func _long(x: float, z: float, t: float, _course: Transform3D, span: float) -> float:
+	var sum := 0.0
+	var all := 0.0
+	for i in range(-4, 5):
+		var w := 1.0 - absf(i) / 5.0
+		sum += w * _sea.height(x, z, t + span * i / 4.0)
+		all += w
+	return sum / all
+
+## Through the keys with no corner in place or speed; rests at neither end, so that a cut never finds it standing still.
+static func along(keys: Array, s: float) -> Vector3:
+	var n := keys.size()
+	s = clampf(s, keys[0][0], keys[n - 1][0])
+	var i := 0
+	while i < n - 2 and s > keys[i + 1][0]:
+		i += 1
+	var a: Array = keys[i]
+	var b: Array = keys[i + 1]
+	var span: float = b[0] - a[0]
+	var u := (s - float(a[0])) / span
+	return (a[1] as Vector3).cubic_interpolate_in_time(b[1], _beyond(keys, i - 1), _beyond(keys, i + 2), u, span, _when(keys, i - 1) - a[0], _when(keys, i + 2) - a[0])
+
+static func _beyond(keys: Array, i: int) -> Vector3:
+	var n := keys.size()
+	if i < 0:
+		return (keys[0][1] as Vector3) * 2.0 - keys[1][1]
+	if i >= n:
+		return (keys[n - 1][1] as Vector3) * 2.0 - keys[n - 2][1]
+	return keys[i][1]
+
+static func _when(keys: Array, i: int) -> float:
+	var n := keys.size()
+	if i < 0:
+		return keys[0][0] * 2.0 - keys[1][0]
+	if i >= n:
+		return keys[n - 1][0] * 2.0 - keys[n - 2][0]
+	return keys[i][0]
