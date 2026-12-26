@@ -49,7 +49,7 @@ func _physics_process(delta: float) -> void:
 		if pool and pool.global_position.distance_to(global_position) < pool.radius + 0.5:
 			var at := global_position + Vector3.UP * 0.3
 			take_hit(Hit.make(EATEN * 0.25 * 3.0, &"acid", pool, at, Vector3.UP, 0.0))
-			Fx.burst(&"smoke", at, Vector3.UP)
+			Fx.burst(&"acid_haze", at, Vector3.UP)
 			return
 
 func save_state() -> Variant:
