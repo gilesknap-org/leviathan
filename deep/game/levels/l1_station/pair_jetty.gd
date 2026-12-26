@@ -11,6 +11,9 @@ const FAR := 59.6
 const STEP := 1.2
 const HIGH := 5.4
 const X := 2.0
+## Tully, at work on the Nellie's stern, and how near somebody comes to be spoken to.
+const TULLY := Vector3(7.2, 0.0, 79.2)
+const EARSHOT := 8.0
 const SEA := -2.2
 const COLOUR := "4a4038"
 
@@ -117,6 +120,11 @@ func _hand_out() -> void:
 func _physics_process(_delta: float) -> void:
 	for c in catchers:
 		c.set_physics_process(not span.is_open())
+	Pair.hear(&"d1_span", not taken.on and not release.on and Pair.players().any(func(p: Player) -> bool: return p.global_position.distance_to(TULLY) < EARSHOT))
+	# Until they have worked out who does what.
+	Pair.hear(&"d1_line", taken.on and not release.on and not Pair.players().any(func(p: Player) -> bool:
+		var tool := LineTool.of(p)
+		return tool and tool.hanging))
 	# With nobody to hold the other end there is no other way down.
 	if not release.on and Coop.tale.stranded(AABB(Vector3(-15, -8, 57), Vector3(40, 20, 50))):
 		release.take(true, false)

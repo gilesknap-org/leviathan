@@ -41,3 +41,17 @@ static func is_local(player: Node) -> bool:
 ## Standing on something. A partner from another machine says so themselves.
 static func grounded(player: Player) -> bool:
 	return player.motor.on_ground if player is CoopPartner else player.is_on_floor()
+
+## Both are up and in here.
+static func both_in(room: AABB) -> bool:
+	return active() and players().all(func(p: Player) -> bool: return is_up(p) and room.has_point(p.global_position))
+
+## Something for Tully to say to two, asked for on every tick for as long as it still fits. Story says it once, when nobody
+## else speaks and nothing fights. Whatever waited before it goes first.
+static func hear(id: StringName, fits: bool) -> void:
+	if Coop.guest:
+		return
+	if not fits or not Coop.together():
+		Story.cancel(id)
+	elif not Story.pending():
+		Story.direct(id)

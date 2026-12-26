@@ -3,7 +3,9 @@ extends "res://levels/l1_station/test/pair_walk.gd"
 # of them goes and does not come back.
 #   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l1_station/test/pair_breaks.gd delay=40 loss=2 most=300 rooms=17-17+calm+die
 #   rooms=18-18+late: the valve room with the tunnel's fight neither won nor running
-#   rooms=<step>-<same step>+die|load|leave    1 jetty, 17 tunnel, 18 valves, 25 pipes, 27 shaft
+#   rooms=<step>-<same step>+cable: the network goes for longer than either waits; +crash: the guest's game is killed. Both
+#   times Moss joins again, into the room as it is, and they do it together.
+#   rooms=<step>-<same step>+die|load|leave|cable|crash    1 jetty, 17 tunnel, 18 valves, 25 pipes, 27 shaft
 
 var how := ""
 var port := 0
@@ -13,9 +15,36 @@ var apart := false
 func play(args: PackedStringArray) -> void:
 	port = int(args[1])
 	for w in args[2].split("+"):
-		if w in ["die", "load", "leave", "late"]:
+		if w in ["die", "load", "leave", "late", "cable", "crash"]:
 			how = w
-	await super(args)
+	if args[0] != "again":
+		await super(args)
+		return
+	# The guest's second life.
+	folder = OS.get_environment("XDG_DATA_HOME").get_base_dir()
+	calm = "calm" in args[2]
+	Settings.volatile = true
+	at_step = int(args[2])
+	_skip_scenes()
+	if await _back_in():
+		await _all_steps(at_step)
+
+## Somebody was gone, and is back: from here on both know the same again, and go on with the room as it is.
+func _back_in() -> bool:
+	if not host and not _good(await _join(port), "the guest is let in again"):
+		return false
+	if not _good(await _until(_both, 90.0), "both are in the level again"):
+		return false
+	how = ""
+	retries = 1
+	dead = false
+	_take_over()
+	await get_tree().create_timer(1.0).timeout
+	_say("the room now: %s" % [_room_state(at_step)])
+	_good(_player.global_position.distance_to(_pal().global_position) < 6.0, "beside each other: %s, %s" % [_player.global_position.snapped(Vector3.ONE * 0.1), _pal().global_position.snapped(Vector3.ONE * 0.1)])
+	await _meet("in again")
+	await _compare("in again")
+	return true
 
 func _meet(what: String) -> void:
 	if not apart:
@@ -51,6 +80,20 @@ func _whole_step(i: int) -> void:
 			await _meet("go home")
 			dead = true
 			return
+		"cable", "crash":
+			await _meet("cut off")
+			if how == "crash" and not host:
+				_say("crashes")
+				print("DONE")
+				OS.kill(OS.get_process_id())
+				return
+			if how == "cable" and host:
+				FileAccess.open(folder.path_join("cable_out"), FileAccess.WRITE).store_string("x")
+			var since := Time.get_ticks_msec()
+			_good(await _until(func() -> bool: return Coop.link.other == 0, CoopLink.SILENCE + 6.0), "the other is counted out")
+			_say("after %.1f s" % ((Time.get_ticks_msec() - since) / 1000.0))
+			dead = true
+			return
 		"leave":
 			await _meet("part")
 			apart = true
@@ -83,6 +126,28 @@ func _again() -> bool:
 		_good(_level.find_children("Pair*", "Node3D", true, false).is_empty() and _level.find_children("Desk", "SteamDesk", true, false).is_empty(), "nothing is left of what two had")
 		_good(_kept_for_one(at_step), "and what was done is done")
 		return false
+	if how in ["cable", "crash"]:
+		for sig: Dictionary in _stepped.get_connections():
+			_stepped.disconnect(sig.callable)
+		dead = false
+		_bot.release_all()
+		if host:
+			_good(_player.alive and _player.controlled, "the host plays on")
+			if how == "crash":
+				FileAccess.open(folder.path_join("want_second"), FileAccess.WRITE).store_string("x")
+			else:
+				await _until(func() -> bool: return _noted("lost"), 30.0)
+				DirAccess.remove_absolute(folder.path_join("cable_out"))
+			# Whoever is plugged in lets go.
+			await _tap_key(KEY_SPACE)
+		else:
+			_good(await _until(func() -> bool: return Game.level.hud._open is CoopLostScreen, 8.0), "the guest is told")
+			_bot.free()
+			Game.to_title()
+			await _until(func() -> bool: return Game.level == null and not Game.is_busy(), 20.0)
+			_note("lost")
+			await get_tree().create_timer(1.0).timeout
+		return await _back_in()
 	if how == "load":
 		for sig: Dictionary in _stepped.get_connections():
 			_stepped.disconnect(sig.callable)

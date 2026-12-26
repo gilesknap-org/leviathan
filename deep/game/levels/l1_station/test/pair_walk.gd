@@ -58,7 +58,6 @@ func play(args: PackedStringArray) -> void:
 			number = int(w.trim_prefix("seed"))
 	seed(number * 2 + int(host))
 	Settings.volatile = true
-	Coop.trying = [&"l1_station"]
 	if host:
 		if not _good(Coop.open_game(int(args[1])) == "", "the host opens a game"):
 			return
@@ -85,6 +84,9 @@ func play(args: PackedStringArray) -> void:
 	await _meet("start")
 	at_step = from
 	reached[Game.checkpoint_id] = from
+	await _all_steps(to)
+
+func _all_steps(to: int) -> void:
 	while at_step <= mini(to, STEPS.size() - 1) and not _finished():
 		var over := [false]
 		_stepped.connect(func() -> void: over[0] = true, CONNECT_ONE_SHOT)
@@ -97,10 +99,26 @@ func play(args: PackedStringArray) -> void:
 			return
 	if to >= STEPS.size() - 1:
 		_good(await _until(func() -> bool: return _level.finished and _level.hud._open is Summary, 90.0), "both see how it went")
-	_bot.release_all()
+		await _the_end()
+	if is_instance_valid(_bot):
+		_bot.release_all()
 	_good(stuck == 0, "nobody needed help from outside: %d times" % stuck)
 	_say("over in %.0f s, hurt %d, down %d times, back to a checkpoint %d times, %s" % [clock, hurt, downs, retries, _state()])
 	await _meet("over")
+
+## There is no more for two yet: a card that says so, and back to where a game is chosen, still joined.
+func _the_end() -> void:
+	await get_tree().create_timer(2.0).timeout
+	(_level.hud._open as Summary)._go_on()
+	_good(await _until(func() -> bool: return _level.hud._open is CoopRestScreen, 40.0), "both are told that there is no more yet")
+	await _meet("told")
+	_bot.free()
+	if host:
+		_good(SaveFile.read().waiting, "and the save waits for it")
+		Coop.tale.go_home()
+	_good(await _until(func() -> bool: return Game.level == null and not Game.is_busy(), 30.0), "both have left the station")
+	var page: Variant = get_tree().current_scene.get(&"_child")
+	_good(Coop.active and Coop.link.other != 0 and (page is CoopLobbyScreen if host else page is CoopJoinScreen), "and are together where a game is chosen")
 
 ## This level's own player and bot, now and after every reload.
 func _take_over() -> void:
@@ -108,7 +126,8 @@ func _take_over() -> void:
 	_player = _level.player
 	_player.invulnerable = calm
 	_last = _player.health
-	_player.health_changed.connect(_note_health)
+	if not _player.health_changed.is_connected(_note_health):
+		_player.health_changed.connect(_note_health)
 	for zone: EncounterZone in _level.find_children("*", "EncounterZone", true, false):
 		zone.started.connect(func() -> void: _say("fight %s, %s" % [zone.name, _state()]))
 		zone.completed.connect(func() -> void: _say("won %s, %s" % [zone.name, _state()]))

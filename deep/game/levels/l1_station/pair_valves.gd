@@ -11,6 +11,8 @@ const LO := Vector3(-20, -4, -52)
 const HI := Vector3(-8, 0, -44)
 const WALL := -48.0
 const KIT := "res://world/kit/%s.res"
+## Seconds they are left to think.
+const THINKING := 20.0
 
 var valves: ValveSet
 var door: Mover
@@ -18,6 +20,8 @@ var covers: Array[Mover] = []
 var breaker: Breaker
 
 var _fight: EncounterZone
+## How long they have been shut in without touching a wheel.
+var _idle := 0.0
 
 func _ready() -> void:
 	_wall()
@@ -25,6 +29,8 @@ func _ready() -> void:
 	_glaze(door)
 	covers = [_mover("CardCover", Vector3(-14, -2.3, WALL - 0.36), Vector3(4.3, 1.56, 0.05), Vector3(0, 1.6, 0), 1.2),
 		_mover("CrestCover", Vector3(-13.6, -2.3, WALL + 0.4), Vector3(0.8, 0.8, 0.04), Vector3(0, 1.4, 0), 1.2)]
+	for c in covers:
+		_board(c)
 	# The small one runs between two rails.
 	for x: float in [-0.42, 0.42]:
 		Build.part(self, Build.block(Vector3(0.05, 2.3, 0.16), 0.01), Build.paint("3a464f", 0.7, 0.5), Vector3(-13.6 + x, -1.6, WALL + 0.36))
@@ -70,6 +76,27 @@ func _mover(id: String, at: Vector3, size: Vector3, travel: Vector3, seconds: fl
 	m.colour = "4a5a66"
 	add_child(m)
 	return m
+
+## What covers the cards and the crest is a board of painted sheet steel, stiffened, with a rolled edge and a yellow foot.
+func _board(m: Mover) -> void:
+	(m.body.find_children("*", "MeshInstance3D", true, false)[0] as Node3D).hide()
+	var s := m.size
+	var sheet := Build.paint("8a968c", 0.1, 0.75)
+	var edge := Build.paint("66726a", 0.2, 0.7)
+	Build.part(m.body, Build.block(Vector3(s.x, s.y, 0.02), 0.004), sheet)
+	for side: float in [-1.0, 1.0]:
+		Build.part(m.body, Build.block(Vector3(0.05, s.y, s.z), 0.01), edge, Vector3(side * (s.x * 0.5 - 0.025), 0, 0))
+	Build.part(m.body, Build.block(Vector3(s.x, 0.05, s.z), 0.01), edge, Vector3(0, s.y * 0.5 - 0.025, 0))
+	Build.part(m.body, Build.block(Vector3(s.x, 0.08, s.z), 0.01), Build.paint("b98a25", 0.2, 0.7), Vector3(0, 0.04 - s.y * 0.5, 0))
+	var ribs := maxi(roundi(s.x / 0.72), 1)
+	for i in range(1, ribs):
+		Build.part(m.body, Build.block(Vector3(0.07, s.y - 0.12, s.z * 0.8), 0.012), sheet, Vector3((float(i) / ribs - 0.5) * s.x, 0.02, 0))
+	if s.x > 1.0:
+		for x: float in [-0.35, 0.35]:
+			# A handle on two feet, on the side that is seen
+			Build.part(m.body, Build.tube(0.012, 0.012, 0.22), edge, Vector3(x, -0.35, -0.07), Vector3(0, 0, 90))
+			for foot: float in [-0.1, 0.1]:
+				Build.part(m.body, Build.tube(0.01, 0.01, 0.06), edge, Vector3(x + foot, -0.35, -0.04), Vector3(90, 0, 0))
 
 ## Two windows' width of station wall back to back: glass, a solid middle for the cards, and a doorway.
 func _wall() -> void:
@@ -129,7 +156,7 @@ func _begin() -> void:
 			valves.done = true
 		else:
 			breaker.needs_flag = SOLVED
-			breaker.locked_text = "The main is flooded"
+			breaker.locked_text = "The main pipe is flooded"
 
 func _solved() -> void:
 	Game.set_flag(SOLVED)
@@ -152,6 +179,13 @@ func _physics_process(delta: float) -> void:
 	valves.sealed = both and not valves.done and door.t <= 0.0
 	for c in covers:
 		c.wanted = valves.done or valves.sealed
+	if not valves.sealed:
+		_idle = 0.0
+	elif valves.open_ or valves.is_routed:
+		_idle = -INF
+	else:
+		_idle += delta
+	Pair.hear(&"d1_valves_two", _idle > THINKING)
 	# With nobody at the other end there is nobody to ask.
 	if not valves.done and Coop.tale.stranded(AABB(LO, HI - LO).grow(0.5)):
 		valves.done = true
