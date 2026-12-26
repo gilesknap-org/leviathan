@@ -160,6 +160,8 @@ func _is_right() -> bool:
 	return cells[1] == "W0" and not busy
 
 func _hint_branch() -> String:
+	if yard and not yard.one:
+		return "_d"
 	return "_b" if cells[1] in ["M0", "M1", "L0", "L1"] else ""
 
 func _more() -> Dictionary:
