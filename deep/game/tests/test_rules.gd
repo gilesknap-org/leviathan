@@ -282,6 +282,8 @@ func _pickups(arena: Level) -> void:
 	kit.reserve.rivets = 0
 	again.take(arena.player)
 	check(took[0] == "Rivets  +5", "a half-emptied box came back as '%s'" % took[0])
+	took[0] = ""
+	check(not again.take(arena.player) and took[0] == "" and int(kit.reserve.rivets) == 5, "a used-up box paid out twice: '%s', %s rivets" % [took[0], kit.reserve.rivets])
 	Game.item_taken.disconnect(note)
 
 ## A stronger winch must pull whatever lives through the hook harder.
