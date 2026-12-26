@@ -5,5 +5,10 @@
 		"Geo/Floor",
 		"Geo/Landing"
 	],
-	"exceptions": []
+	"exceptions": [
+		{
+			"name": "Geo/NookPipes/0",
+			"why": "the copper pipe goes into the edge of the hall's wall with half its width, just too little for the scanner"
+		}
+	]
 }

@@ -10,11 +10,11 @@ func run(args: PackedStringArray) -> void:
 func _kit(files: Array) -> void:
 	if files.is_empty():
 		for file in DirAccess.get_files_at("res://world/kit"):
-			# Containers stand on one another, so their roofs stay as they are
+			# Containers stand on one another, so their roofs and floors stay as they are
 			if file.ends_with(".res") and not file.ends_with(".shape.res") and not file.begins_with("container"):
 				files.append("res://world/kit/" + file)
 	var meshes := files.map(func(f: String) -> Resource: return load(f))
-	var said := _part(meshes, true)
+	var said := _part(meshes)
 	var total := 0
 	for i in files.size():
 		if said[i] and said[i].moved:
@@ -24,14 +24,14 @@ func _kit(files: Array) -> void:
 		_tell(files[i].get_file(), said[i])
 	print("APART kit: %d pieces changed" % total)
 
-func _part(meshes: Array, kit := false) -> Array:
+func _part(meshes: Array) -> Array:
 	var said := []
 	said.resize(meshes.size())
 	var scan := Apart.new()
 	# A few at a time, or their corners fill the memory
 	for from in range(0, meshes.size(), 48):
 		var some := meshes.slice(from, from + 48).map(func(m: Mesh) -> Dictionary: return Apart.take(m) if m is ArrayMesh else {})
-		var job := WorkerThreadPool.add_group_task(func(i: int) -> void: said[from + i] = scan.part(some[i], kit) if some[i] else {}, some.size())
+		var job := WorkerThreadPool.add_group_task(func(i: int) -> void: said[from + i] = scan.part(some[i]) if some[i] else {}, some.size())
 		WorkerThreadPool.wait_for_group_task_completion(job)
 	return said
 

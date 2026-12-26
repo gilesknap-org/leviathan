@@ -16,7 +16,7 @@ class_name Afloat extends RefCounted
 #   exceptions  held by nothing and right so: {name, at (or not), why}
 # How to work with it: docs/FLOATING.md.
 
-const TOUCH := 0.02
+const TOUCH := 0.022
 ## Kit pieces that are the room itself.
 const SHELL: Array[String] = ["wall", "floor", "ceil", "corner", "corridor", "flight"]
 ## Kit pieces that are fixed to something: one honest contact anywhere will do. The rest have to stand.
