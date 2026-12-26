@@ -16,7 +16,8 @@ static func put(mesh: ArrayMesh, done: Dictionary) -> void:
 	mesh.set("_surfaces", done.surfaces)
 
 ## What a mesh looks like once it is drawn apart: {first, left: how much lay in one place before and after, moved: corners, surfaces}. put() lays it on.
-func part(mesh: Dictionary) -> Dictionary:
+## stands: a piece of the kit, whose underside rests on the ground: nobody sees that, and it has to stay down. A scanned rock is one rock.
+func part(mesh: Dictionary, stands := false) -> Dictionary:
 	var surfaces: Array = mesh.surfaces
 	var paints: Array = mesh.paints
 	var arrays: Array = mesh.arrays
@@ -49,6 +50,8 @@ func part(mesh: Dictionary) -> Dictionary:
 	for turn in ROUNDS:
 		var form := form_of(arrays, paints, names, AABB(Vector3.ONE * -1000.0, Vector3.ONE * 2000.0))
 		var hits := _compare(form, form, Transform3D.IDENTITY, true)
+		if stands:
+			hits = hits.filter(func(h: Array) -> bool: return (h[0].n.y > -0.7 or minf(h[0].lo.y, h[1].lo.y) > 0.02) and not (h[0].paint == h[1].paint and form.paints[h[0].paint].title.begins_with("scan_")))
 		left = hits.reduce(func(sum: float, h: Array) -> float: return sum + h[2], 0.0)
 		if turn == 0:
 			first_area = left

@@ -92,7 +92,7 @@ func _cradle() -> void:
 	for z: float in [-0.5, 0.0, 0.5]:
 		Build.part(body, Build.block(Vector3(size.x, 0.2, 0.14), 0.01), steel, Vector3(0, 0.0, z * (size.z - 0.14)))
 	for i in 13:
-		Build.part(body, Build.block(Vector3(0.08, 0.16, size.z), 0.01), steel, Vector3((i / 12.0 - 0.5) * (size.x - 0.08), 0.02, 0))
+		Build.part(body, Build.block(Vector3(0.08, 0.16, size.z - 0.006), 0.01), steel, Vector3((i / 12.0 - 0.5) * (size.x - 0.086), 0.017, 0))
 	var mid := (LO + HI) * 0.5 + Vector3.DOWN * 0.15
 	var gang := GANG_HI - GANG_LO
 	var at := (GANG_LO + GANG_HI) * 0.5 + Vector3.DOWN * 0.15 - mid

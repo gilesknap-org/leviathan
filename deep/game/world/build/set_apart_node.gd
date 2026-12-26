@@ -13,7 +13,7 @@ func _kit(files: Array) -> void:
 			if file.ends_with(".res") and not file.ends_with(".shape.res"):
 				files.append("res://world/kit/" + file)
 	var meshes := files.map(func(f: String) -> Resource: return load(f))
-	var said := _part(meshes)
+	var said := _part(meshes, true)
 	var total := 0
 	for i in files.size():
 		if said[i] and said[i].moved:
@@ -23,14 +23,14 @@ func _kit(files: Array) -> void:
 		_tell(files[i].get_file(), said[i])
 	print("APART kit: %d pieces changed" % total)
 
-func _part(meshes: Array) -> Array:
+func _part(meshes: Array, stands := false) -> Array:
 	var said := []
 	said.resize(meshes.size())
 	var scan := Apart.new()
 	# A few at a time, or their corners fill the memory
 	for from in range(0, meshes.size(), 48):
 		var some := meshes.slice(from, from + 48).map(func(m: Mesh) -> Dictionary: return Apart.take(m) if m is ArrayMesh else {})
-		var job := WorkerThreadPool.add_group_task(func(i: int) -> void: said[from + i] = scan.part(some[i]) if some[i] else {}, some.size())
+		var job := WorkerThreadPool.add_group_task(func(i: int) -> void: said[from + i] = scan.part(some[i], stands) if some[i] else {}, some.size())
 		WorkerThreadPool.wait_for_group_task_completion(job)
 	return said
 
@@ -60,7 +60,7 @@ func _level(id: String) -> void:
 	var said := _part(meshes)
 	for i in paths.size():
 		_tell(String(paths[i]), said[i])
-		if said[i] and said[i].moved:
+		if said[i] and said[i].left < said[i].first * 0.9:
 			Apart.put(meshes[i], said[i])
 	var ways := scan.steps(geo)
 	var stepped := 0

@@ -86,8 +86,8 @@ func _board(m: Mover) -> void:
 	Build.part(m.body, Build.block(Vector3(s.x, s.y, 0.02), 0.004), sheet)
 	for side: float in [-1.0, 1.0]:
 		Build.part(m.body, Build.block(Vector3(0.05, s.y, s.z), 0.01), edge, Vector3(side * (s.x * 0.5 - 0.025), 0, 0))
-	Build.part(m.body, Build.block(Vector3(s.x, 0.05, s.z), 0.01), edge, Vector3(0, s.y * 0.5 - 0.025, 0))
-	Build.part(m.body, Build.block(Vector3(s.x, 0.08, s.z), 0.01), Build.paint("b98a25", 0.2, 0.7), Vector3(0, 0.04 - s.y * 0.5, 0))
+	Build.part(m.body, Build.block(Vector3(s.x - 0.006, 0.05, s.z - 0.006), 0.01), edge, Vector3(0, s.y * 0.5 - 0.028, 0))
+	Build.part(m.body, Build.block(Vector3(s.x + 0.006, 0.08, s.z + 0.006), 0.01), Build.paint("b98a25", 0.2, 0.7), Vector3(0, 0.037 - s.y * 0.5, 0))
 	var ribs := maxi(roundi(s.x / 0.72), 1)
 	for i in range(1, ribs):
 		Build.part(m.body, Build.block(Vector3(0.07, s.y - 0.12, s.z * 0.8), 0.012), sheet, Vector3((float(i) / ribs - 0.5) * s.x, 0.02, 0))
