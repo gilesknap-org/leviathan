@@ -1,6 +1,6 @@
 extends SceneTree
 # Tests and pictures of the quiet puzzles.
-#   run.sh headless --fixed-fps 60 --script res://puzzles/test/run.gd -- boiler,post_1 [solve,pad,fuzz,save,tully]
+#   run.sh headless --fixed-fps 60 --script res://puzzles/test/run.gd -- boiler,post_1 [solve,pad,focus,fuzz,save,tully]
 #   run.sh render --script res://puzzles/test/run.gd -- boiler shots out=/dir views=...
 # Several ids and several checks may be given with commas; no checks means all of them.
 
