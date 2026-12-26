@@ -69,7 +69,7 @@ func _roller() -> void:
 		Build.part(self, Build.ball(Vector3.ONE * 0.1, 8), _lamp, Vector3(size.x * 0.5 - 0.2, top + 0.1, z))
 	var plate := Vector3(size.x, head, 0.06)
 	var at := Vector3(0, top + head * 0.5, 0)
-	Build.part(self, Build.block(plate, 0.01), Build.paint("5d6b74", 0.3, 0.65), at)
+	Build.part(self, Build.block(plate - Vector3(0.006, 0, 0), 0.01), Build.paint("5d6b74", 0.3, 0.65), at)
 	for side: float in [-1.0, 1.0]:
 		# Angle iron round its edge, on both faces
 		for z: float in [-0.05, 0.05]:

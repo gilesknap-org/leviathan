@@ -80,6 +80,9 @@ near the sea come from `shore.gdshaderinc`; `WorldFx` finds the sea by itself. L
 - Ceilings leave 3.45 m clear; hang lamps at 3.4 or lower. Above 4 m, walls continue in `wall_upper`.
 - Walls have a plain poured back, for rock that stops short of a door frame and for rooms that stand free. Ceilings and floors have none:
   a room one can look down on wants a roof of its own (`office_shell` in the Workings). `run.sh test backs` looks through the kit for holes.
+- **No two surfaces in one plane.** Two unlike faces less than half a millimetre apart flicker as one walks: a lining flush with a filling, a deck flush with its
+  beams. Leave 2 mm or more. `build.sh kit`, `scans` and `level` end with `apart`, which sets the lesser of two such faces back by 1 mm, and
+  `DOUBLED=<level> run.sh test doubled` lists what a player can still see of them; what scripts build (`Mold`, `Build`) has to keep the rule itself.
 - **`ceil_light` brings its own lamp.** `room(..., circuit="power", lit=0.6, lamp=dict(style="flicker"))` ties them to a circuit, says how many work
   and passes `LightFixture` fields.
 - `floor=` may be a function `(i, k) -> (piece, yaw)` of the cell, for paths and borders. Floor tiles are never turned at random.
