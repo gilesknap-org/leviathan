@@ -26,8 +26,7 @@ func tick(delta: float) -> void:
 		_armed = false
 	_scan -= delta
 	if _scan <= 0.0 or not is_instance_valid(target):
-		_scan = 0.05
-		_set_target(_look() if player.controlled and player.motor.mode != PlayerMotor.Mode.LADDER else null)
+		look_again()
 	if not target or not player.controlled:
 		progress = 0.0
 		return
@@ -44,6 +43,11 @@ func tick(delta: float) -> void:
 		var used := target
 		_use(used)
 		_scan = 0.0
+
+## See now what is in view, without waiting for the next look round.
+func look_again() -> void:
+	_scan = 0.05
+	_set_target(_look() if player.controlled and player.motor.mode != PlayerMotor.Mode.LADDER else null)
 
 func _use(thing: Node) -> void:
 	thing.use(player)

@@ -1,6 +1,7 @@
 extends Node
 
 const Hands := preload("res://puzzles/test/hands.gd")
+const Focus := preload("res://puzzles/test/focus.gd")
 
 var opt := {}
 
@@ -21,7 +22,7 @@ func run(args: PackedStringArray) -> int:
 	if Array(broken).any(func(f: String) -> bool: return f.begins_with("res://puzzles/core") or f.begins_with("res://puzzles/test")):
 		return bad
 	var ids := words[0].split(",")
-	var checks := words[1].split(",") if words.size() > 1 else PackedStringArray(["solve", "pad", "tully", "save", "fuzz"])
+	var checks := words[1].split(",") if words.size() > 1 else PackedStringArray(["solve", "pad", "focus", "tully", "save", "fuzz"])
 	for id in ids:
 		if Array(broken).any(func(f: String) -> bool: return f.begins_with("res://puzzles/%s/" % id)):
 			continue
@@ -115,6 +116,24 @@ func _by_hand(id: String, pad: bool) -> Array[String]:
 	print("     %s: %d moves by %s" % [id, moves, "controller" if pad else "mouse"])
 	hands.still()
 	var bad := hands.trouble
+	hands.queue_free()
+	Controls.pad_active = false
+	return bad
+
+## Looking from pipe to pipe: see focus.gd. Only the boiler has a wall of pieces side by side.
+func _focus(id: String) -> Array[String]:
+	if id != "boiler":
+		return []
+	var p := await _open(id)
+	var hands := Hands.new()
+	add_child(hands)
+	hands.setup(p.level_player(), p, false)
+	await hands.walk(p.to_global(Vector3(0, 0, -5)))
+	var focus := Focus.new()
+	add_child(focus)
+	var bad: Array[String] = await focus.go(hands, opt.has("say"),
+		[opt.hand == "pad"] if opt.has("hand") else [true, false], Array(opt.stands.split(",")) if opt.has("stands") else Focus.STANDS.keys())
+	focus.queue_free()
 	hands.queue_free()
 	Controls.pad_active = false
 	return bad

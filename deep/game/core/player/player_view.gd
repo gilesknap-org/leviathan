@@ -115,22 +115,7 @@ func _process(delta: float) -> void:
 func _look(delta: float) -> void:
 	_zoom_in()
 	if player.controlled and not player.arsenal.wheel_open:
-		var aim_gain := fov_scale * lerpf(1.0, Settings.num(&"aim_sensitivity"), player.arsenal.aim_amount)
-		var flip := -1.0 if Settings.on(&"invert_y") else 1.0
-		var mouse := _mouse * MOUSE * Settings.num(&"mouse_sensitivity") * aim_gain
-		yaw -= mouse.x
-		pitch -= mouse.y * flip
-		var stick := Vector2(Input.get_action_raw_strength(&"look_right") - Input.get_action_raw_strength(&"look_left"),
-			Input.get_action_raw_strength(&"look_down") - Input.get_action_raw_strength(&"look_up"))
-		stick = shape_stick(stick, Settings.num(&"dead_zone"), Settings.num(&"outer_zone"), Settings.num(&"pad_curve"))
-		# Slow enough to track with, fast enough to turn round: full deflection winds up.
-		# A thumb that means to go sideways should not also climb.
-		if absf(stick.y) < absf(stick.x) * 0.16:
-			stick.y *= 0.35
-		_pad_ramp = move_toward(_pad_ramp, 1.0 if stick.length() > 0.95 and player.arsenal.aim_amount < 0.3 else 0.0, delta * 3.0)
-		var rate := PAD_RATE * Vector2(Settings.num(&"pad_sensitivity_x"), Settings.num(&"pad_sensitivity_y")) * aim_gain
-		var look := Vector2(-stick.x * rate.x * lerpf(1.0, PAD_WIND_UP, _pad_ramp), -stick.y * rate.y * flip) * delta
-		look = assist.assist(player, look, delta)
+		var look := by_mouse(_mouse) + assist.assist(player, by_stick(delta), delta)
 		yaw += look.x
 		pitch += look.y
 	if not player.arsenal.wheel_open:
@@ -139,6 +124,27 @@ func _look(delta: float) -> void:
 	_recoil_hold -= delta
 	if _recoil_hold <= 0.0:
 		_recoil = _recoil.lerp(Vector2.ZERO, 1.0 - exp(-9.0 * delta))
+
+func _gain() -> float:
+	return fov_scale * lerpf(1.0, Settings.num(&"aim_sensitivity"), player.arsenal.aim_amount)
+
+## What so many counts of the mouse add to yaw and pitch.
+func by_mouse(counts: Vector2) -> Vector2:
+	var turn := counts * MOUSE * Settings.num(&"mouse_sensitivity") * _gain()
+	return Vector2(-turn.x, turn.y if Settings.on(&"invert_y") else -turn.y)
+
+## What the look stick, as it stands, adds to yaw and pitch in this frame.
+func by_stick(delta: float) -> Vector2:
+	var stick := Vector2(Input.get_action_raw_strength(&"look_right") - Input.get_action_raw_strength(&"look_left"),
+		Input.get_action_raw_strength(&"look_down") - Input.get_action_raw_strength(&"look_up"))
+	stick = shape_stick(stick, Settings.num(&"dead_zone"), Settings.num(&"outer_zone"), Settings.num(&"pad_curve"))
+	# Slow enough to track with, fast enough to turn round: full deflection winds up.
+	# A thumb that means to go sideways should not also climb.
+	if absf(stick.y) < absf(stick.x) * 0.16:
+		stick.y *= 0.35
+	_pad_ramp = move_toward(_pad_ramp, 1.0 if stick.length() > 0.95 and player.arsenal.aim_amount < 0.3 else 0.0, delta * 3.0)
+	var rate := PAD_RATE * Vector2(Settings.num(&"pad_sensitivity_x"), Settings.num(&"pad_sensitivity_y")) * _gain()
+	return Vector2(-stick.x * rate.x * lerpf(1.0, PAD_WIND_UP, _pad_ramp), stick.y * rate.y * (1.0 if Settings.on(&"invert_y") else -1.0)) * delta
 
 func _zoom_in() -> void:
 	var arsenal := player.arsenal
@@ -163,6 +169,12 @@ func _turn_for_them(delta: float) -> void:
 	var step := _glide * (smoothstep(0.0, 1.0, _glide_at) - was)
 	yaw += step.x
 	pitch = clampf(pitch + step.y, -PITCH_LIMIT, PITCH_LIMIT)
+
+## The counts of the mouse that have not turned the view yet, for whoever takes the look over.
+func take_counts() -> Vector2:
+	var out := _mouse
+	_mouse = Vector2.ZERO
+	return out
 
 ## While the weapon wheel is open the look input steers it instead.
 func take_wheel_input() -> Vector2:
