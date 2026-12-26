@@ -117,7 +117,7 @@ func _wall() -> void:
 			var m := MeshInstance3D.new()
 			m.mesh = load(KIT % part[0])
 			# A hair lower than the station's own walls, which it meets
-			m.position = Vector3(part[1], LO.y - 0.002, WALL)
+			m.position = Vector3(part[1], LO.y - 0.0055, WALL)
 			m.rotation_degrees.y = turn
 			wall.add_child(m)
 	for box: Array in [
