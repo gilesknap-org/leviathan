@@ -122,7 +122,7 @@ func _physics_process(delta: float) -> void:
 		if free:
 			angle = fposmod(angle, TAU)
 		_place()
-	_blink.light_energy = 3.0 if fposmod(_clock, 1.4) < 0.25 else 0.0
+	_blink.light_energy = 3.0 * pow(0.5 + 0.5 * sin(_clock * 3.2), 4.0)
 
 func _place() -> void:
 	_rotor.rotation.x = angle
