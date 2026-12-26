@@ -4797,6 +4797,7 @@ script = ExtResource("81_im4jq")
 flag = &"l1_lift"
 verb = "Take the lift down"
 hold_time = 0.5
+takes_all = true
 
 [node name="Lever" type="Node3D" parent="Play/LiftSwitch" unique_id=1377204518]
 
