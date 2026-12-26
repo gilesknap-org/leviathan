@@ -58,6 +58,11 @@ func _process_modification() -> void:
 	_turn(ids[2], want.basis)
 	for bone: int in _closed:
 		bones.set_bone_pose_rotation(bone, bones.get_bone_pose_rotation(bone).slerp(_closed[bone], weight))
+	# The thumb goes over the fingers; at work it lies along what is held. Both places are the hand's: x out of its back.
+	var palm := bones.get_bone_global_pose(ids[2])
+	var over := 1.0 if _side == "_r" else -1.0
+	_point("thumb1", "thumb2", palm * Vector3(-0.052 * over, 0.096, 0.02))
+	_point("thumb2", "", palm * Vector3(-0.05 * over, 0.125, -0.004))
 	if carry:
 		var thing := bones.find_bone(carry)
 		var held := bones.get_bone_global_pose(bones.find_bone("prop" + _side)) * lies
@@ -68,3 +73,11 @@ func _turn(bone: int, to: Basis) -> void:
 	var pose := bones.get_bone_global_pose(bone)
 	pose.basis = pose.basis.orthonormalized().slerp(to.orthonormalized(), weight)
 	bones.set_bone_global_pose(bone, pose)
+
+## Turn a bone of the hand so that the next one, or its own end, lies towards a place.
+func _point(part: String, next: String, at: Vector3) -> void:
+	var bones := get_skeleton()
+	var bone := bones.find_bone(part + _side)
+	var pose := bones.get_bone_global_pose(bone)
+	var now := bones.get_bone_global_pose(bones.find_bone(next + _side)).origin - pose.origin if next else pose.basis.y
+	_turn(bone, Basis(Quaternion(now.normalized(), (at - pose.origin).normalized())) * pose.basis)

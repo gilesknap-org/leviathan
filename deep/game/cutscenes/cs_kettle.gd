@@ -16,8 +16,8 @@ const READY := Transform3D(Vector3(0, -0.97, 0.243), Vector3(0, -0.243, -0.97), 
 const OUT := Transform3D(Vector3(0, -1, 0), Vector3(0, 0, -1), Vector3(1, 0, 0), Vector3(2.91, 1.565, 9.99))
 const SUNK := Transform3D(Vector3(0, -0.978, -0.208), Vector3(0, 0.208, -0.978), Vector3(1, 0, 0), Vector3(2.91, 1.565, 9.96))
 ## Where Kit ends up, which way that is, and what hangs there.
-const KEEN := Vector3(12.59, 0.6, 4.72)
-const LAMP := Vector3(12.48, 3.1, 4.77)
+const KEEN := Vector3(12.59, 0.6, 4.86)
+const LAMP := Vector3(12.48, 3.1, 4.91)
 
 var _door: KettleDoor
 var _olwen: Survivor
@@ -52,7 +52,7 @@ func _direct() -> void:
 	_form = LongForm.new()
 	add_child(_form)
 	_form.position = Vector3(7.86, 0, 8.02)
-	_lamb.position.y = _lamb.home.y - 1.06
+	_lamb.position.y = _lamb.home.y - 1.34
 	_lamb_does = _lamb.pastime
 	_lamb.pastime = "listen"
 	_olwen.pastime = "idle"
@@ -158,6 +158,7 @@ func _stand(who: Survivor, at: Vector3) -> void:
 	who.position = at
 	who._home = who._spot_yaw
 	who._turned = 0.0
+	who.rotation.y = who._home
 	if who._gesture <= 0.0:
 		who._play(StringName(who.pastime))
 		who.body.settle()
