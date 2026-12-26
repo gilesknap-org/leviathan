@@ -278,4 +278,8 @@ func _share_shadows() -> void:
 			lamp.light.shadow_enabled = false
 	found.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 	for i in found.size():
-		found[i][1].light.shadow_enabled = i < int(Quality.get_value("shadows"))
+		var light: Light3D = found[i][1].light
+		var on := i < int(Quality.get_value("shadows"))
+		# Even setting what is set already has Godot draw all shadows of the lamp again
+		if light.shadow_enabled != on:
+			light.shadow_enabled = on
