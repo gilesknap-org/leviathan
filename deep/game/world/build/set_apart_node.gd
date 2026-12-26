@@ -10,7 +10,8 @@ func run(args: PackedStringArray) -> void:
 func _kit(files: Array) -> void:
 	if files.is_empty():
 		for file in DirAccess.get_files_at("res://world/kit"):
-			if file.ends_with(".res") and not file.ends_with(".shape.res"):
+			# Containers stand on one another, so their roofs stay as they are
+			if file.ends_with(".res") and not file.ends_with(".shape.res") and not file.begins_with("container"):
 				files.append("res://world/kit/" + file)
 	var meshes := files.map(func(f: String) -> Resource: return load(f))
 	var said := _part(meshes, true)
