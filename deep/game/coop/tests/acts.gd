@@ -1237,7 +1237,7 @@ func way_out() -> void:
 	match side.real:
 		"kettle":
 			var door: Interactable = level.find_children("*", "KettleExit", true, false).filter(func(d: KettleExit) -> bool: return d.is_the_way())[0]
-			await _by_hand(door, far, door.to_global(Vector3(0.35 if host else -0.35, 0.1, -1.1)), func() -> bool: return level.finished or me.in_menu or not me.controlled)
+			await _by_hand(door, far, door.to_global(Vector3(0.35 if host else -0.35, 0.1, -1.1)), func() -> bool: return level.finished or level.hud._open != null)
 		"heights":
 			var car: HeightsCableCar = level.find_child("CableCar", true, false)
 			car.admit()
