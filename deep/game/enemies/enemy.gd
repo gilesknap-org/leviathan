@@ -336,6 +336,10 @@ func wake() -> void:
 		model.freeze(false)
 		model.play(&"spawn")
 
+## What it is to others once it is up.
+func on_foot() -> int:
+	return Layers.ENEMY
+
 ## On the floor it is in nobody's way.
 func _lie_down() -> void:
 	_lying = true
@@ -344,7 +348,7 @@ func _lie_down() -> void:
 
 func _get_up() -> void:
 	_lying = false
-	collision_layer = Layers.ENEMY
+	collision_layer = on_foot()
 	_rising = model.length(&"spawn") / GET_UP
 	model.play(&"spawn", GET_UP)
 

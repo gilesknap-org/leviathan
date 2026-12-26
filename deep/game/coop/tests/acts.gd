@@ -464,6 +464,72 @@ func things() -> void:
 	await until(func() -> bool: return not lift.at_end and lift.global_position.y < 0.15)
 	await compare("things")
 
+## A warden after the truce is in neither one's way, on either machine; before it and after it, it is.
+func friend() -> void:
+	me.invulnerable = true
+	var spot := Vector3(4, 0.05, 13)
+	var here := Vector3(4, 0.05, 17)
+	var mine := func() -> Warden:
+		for e: Enemy in get_tree().get_nodes_in_group(&"enemy"):
+			if e is Warden and e.alive:
+				return e
+		return null
+	me.place(Transform3D(Basis(), Vector3(0 if host else 4, 0.05, 17)))
+	await wait(0.5)
+	if host:
+		var made: Warden = (load("res://enemies/warden.tscn") as PackedScene).instantiate()
+		level.add_child(made)
+		made.global_position = spot
+		made.set_physics_process(false)
+	check(await until(func() -> bool: return mine.call() != null), "both see the warden")
+	var w: Warden = mine.call()
+	for friendly: bool in [false, true, false]:
+		if host:
+			Game.set_flag(&"warden_truce", friendly)
+		check(await until(func() -> bool: return bool(Game.flag(&"warden_truce")) == friendly), "both know whether there is a truce")
+		check(await until(func() -> bool: return w.collision_layer == (Layers.SLEEPER if friendly else Layers.ENEMY)), "and so does the warden's body")
+		for turn in 2:
+			await meet("walk%s%d" % [friendly, turn])
+			if host == (turn == 0):
+				me.place(Transform3D(Basis(), here))
+				await wait(0.3)
+				await hold(KEY_W, 1.8)
+				var past := me.global_position.z < spot.z - 1.0
+				check(past == friendly, "straight at it one gets to z %.1f, truce %s" % [me.global_position.z, friendly])
+				me.place(Transform3D(Basis(), Vector3(0, 0.05, 17)))
+				await wait(0.3)
+			await meet("walked%s%d" % [friendly, turn])
+		if friendly:
+			# Left to itself it steps back from whoever stands in it, and comes along
+			for turn in 2:
+				await meet("near%d" % turn)
+				me.place(Transform3D(Basis(), spot + Vector3(0, 0, 0.5) if host == (turn == 0) else Vector3(0, 0.05, 16)))
+				await wait(0.3 + Coop.link.round_trip)
+				await meet("stand%d" % turn)
+				if host:
+					w.global_position = spot
+					w.set_physics_process(true)
+					w._to(Enemy.State.IDLE)
+				await wait(2.5)
+				if host == (turn == 0):
+					var gap := w.flat_distance(me.global_position)
+					check(gap > 1.4 and gap < 7.0, "it steps back from the one it stands in (%.1f m)" % gap)
+				await meet("stood%d" % turn)
+			if host:
+				me.place(Transform3D(Basis(), Vector3(-4, 0.05, 17)))
+				w.global_position = Vector3(9, 0.05, 10)
+				w._to(Enemy.State.IDLE)
+				await until(func() -> bool: return w.flat_distance(me.global_position) < 6.5, 10.0)
+				check(w.flat_distance(me.global_position) < 6.5, "it still comes along (%.1f m)" % w.flat_distance(me.global_position))
+				w.set_physics_process(false)
+				w.velocity = Vector3.ZERO
+				w.global_position = spot
+			await meet("together")
+			await wait(0.6 + Coop.link.round_trip)
+	if host:
+		w.queue_free()
+	await compare("friend")
+
 func click(on: bool) -> void:
 	var event := InputEventMouseButton.new()
 	event.button_index = MOUSE_BUTTON_LEFT

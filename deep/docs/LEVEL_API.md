@@ -88,7 +88,8 @@ Any `Enemy` has `patrol` (a node whose Marker3D children are walked in order), `
 `Brood.perches` is a node whose Marker3D children are the places it moves between. Her blows reach 5.6 m, a neck strike 6.7 m, and a slam's wave 9.4 m (14.4 m in the last phase): beyond that she spits, lays, and after five seconds moves to a perch nearer the player, so spread them round the room. Give her about 7 m of height.
 If the perches stand in a ring, put the origin of the `perches` node at its centre: she then goes round whatever is in the middle and not through it. A long way takes her up to 1.8 s more than a short one.
 
-Parasites and wardens fight each other; `Game.set_flag(&"warden_truce")` makes wardens allies.
+Parasites and wardens fight each other; `Game.set_flag(&"warden_truce")` makes wardens allies. From then on players walk through them (layer `SLEEPER`, as for
+somebody asleep), and one that only stands about steps back from whoever comes within 1.5 m, so that nobody is held in a corner. A level need do nothing for it.
 
 **Budget per fight on Standard** (player with rivet gun, half health of slack): easy 2 skitters + 1 host; fair 3 skitters + 2 hosts; hard, mixed 5
 including a spitter. A stalker counts as two hosts, a warden as three. Ammunition: one body-shot kill of a host costs 8 rivets, a weak-point kill 3 or 4 and gives 3 back; place about 60 % of

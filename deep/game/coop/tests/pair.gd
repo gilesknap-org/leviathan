@@ -7,8 +7,8 @@ extends SceneTree
 
 const PairLine := preload("res://coop/tests/pair_line.gd")
 const PLAN: Array[String] = ["join", "move", "ladder", "doors", "things", "fight", "down", "both_down", "next", "rejoin", "alone"]
-## Played only when asked for: the first leaves the two at odds, the second takes two minutes.
-const EXTRA: Array[String] = ["hostile", "still"]
+## Played only when asked for: the first leaves the two at odds, the second takes two minutes, the third makes peace with the wardens.
+const EXTRA: Array[String] = ["hostile", "still", "friend"]
 
 var options := {delay = 0.0, loss = 0.0, jitter = 0.0, only = "", level = "", longest = 320.0}
 var folder := ""
