@@ -276,10 +276,25 @@ def sump(L):
     ground(L, sets.fallen, -8.6, -9.6, 19.6, 60); ground(L, nook, 1.2, -9.6, 22.6, 0); ground(L, sets.garden, -5.0, -9.6, 22.4, 0)
 
 
+def closed(L, f):
+    """Along the west wall, behind its crates and lockers, and the east wall one could creep in under the great rib, or fall in behind it
+    from the boulder on the east, stand up and be held.
+    Stones lie in front of it now, and what is behind them is solid. Nobody has room to stand there, so the fight loses nothing."""
+    L.piece("rock_c", -16.25, f - 0.05, -7.0, 20, scale=1.15); L.piece("rubble_rock", -17.05, f - 0.05, -7.05, 200)
+    for phi, r, name, yaw, scale in ((-117.5, 18.1, "rubble_rock", 40, 1.0), (-122.5, 18.15, "rock_c", 130, 1.1), (-127.5, 18.15, "rubble_rock", 285, 0.95), (-132, 18.2, "rock_c", 15, 1.0),
+            (117.5, 18.1, "rock_c", 75, 1.0), (122, 18.15, "rubble_rock", 170, 0.95), (126.5, 18.15, "rock_c", 220, 1.05), (136.5, 18.15, "rubble_rock", 20, 1.0), (141.5, 18.15, "rock_c", 310, 1.15), (146.5, 18.15, "rubble_rock", 100, 0.95), (151, 18.1, "rock_c", 60, 1.05)):
+        x, _, z = at(phi, r); L.piece(name, x, f - 0.05, z, yaw, scale=scale)
+    for x, z0, z1 in ((-15.7, -6.8, -4.9), (-16.55, -4.9, -2.3), (-16.98, -2.3, 1.9), *((-math.sqrt(17.65 ** 2 - (z + 0.5) ** 2), z, z + 0.5) for z in np.arange(-12.3, -6.8, 0.5))):
+        L.colliders.append(((x - 2.5, f - 0.4, z0), (x, f + 1.75, z1)))
+    for z in np.arange(-16.0, -2.6, 0.5):
+        x = math.sqrt(17.65 ** 2 - (z + 0.5) ** 2); L.colliders.append(((x, f - 0.4, z), (x + 2.5, f + 1.75, z + 0.5)))
+
+
 def arena(L):
     f = P.FLOOR
     def put(s, phi, r, **k):
         q = at(phi, r, f); ground(L, s, *q, phi, **k)
     put(sets.half_done, 88, 16.4); put(sets.stores, 72, 16.6); put(drillers, 108, 16.0); put(shift_end, -90, 16.6); put(sets.stores, -108, 16.2); put(helmets, -74, 16.4); put(tubs, 16, 16.6); put(welding, -14, 16.6); put(sets.fallen, 130, 16.4, big="boulder"); put(sets.fallen, -132, 16.2, big="boulder"); put(sets.fallen, -40, 16.8)
+    closed(L, f)
     ground(L, growth, 4.6, f, -21.6, 215); ground(L, growth, -4.8, f, -21.4, 150); L.piece("eggs_large", 0.4, f, -23.8, 180, collide=False); L.piece("infected_node", -4.6, f, -23.6, 150, scale=0.55)
     L.light("amber", 0, f + 1.4, -22.6, energy=4, reach=8)
