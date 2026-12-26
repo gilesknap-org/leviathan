@@ -19,6 +19,8 @@ var lamp := SpotLight3D.new()
 var hands := Node3D.new()
 var assist := AimAssist.new()
 var lamp_on := true
+## The physics step in which the player was last set down somewhere.
+var _set_down := -1
 ## Radians the player has turned this frame, for weapon sway.
 var turned := Vector2.ZERO
 var bob := Vector3.ZERO
@@ -191,8 +193,10 @@ static func shape_stick(raw: Vector2, inner: float, outer: float, curve: float) 
 	var scaled := clampf((amount - inner) / maxf(1.0 - inner - outer, 0.01), 0.0, 1.0)
 	return raw / amount * pow(scaled, curve)
 
-## Be where the player is now: the eye has already moved in this frame, and one picture from the old place is seen.
+## Be where the player is now: the eye has already moved in this frame, and until the next physics step the smoothed
+## place is still the old one. Otherwise the old place is seen once more.
 func follow() -> void:
+	_set_down = Engine.get_physics_frames()
 	if player:
 		_place(0.0)
 
@@ -201,7 +205,7 @@ func _place(delta: float) -> void:
 	var gain := 0.0 if calm else Settings.num(&"head_bob")
 	var motor := player.motor
 	var part := Engine.get_physics_interpolation_fraction()
-	var feet := player.get_global_transform_interpolated().origin
+	var feet := player.global_position if _set_down == Engine.get_physics_frames() else player.get_global_transform_interpolated().origin
 	var speed := Vector2(player.velocity.x, player.velocity.z).length()
 	var walking := motor.on_ground and motor.mode == PlayerMotor.Mode.WALK
 	_bob_weight = lerpf(_bob_weight, clampf(speed / 5.0, 0.0, 1.35) if walking else 0.0, 1.0 - exp(-9.0 * delta))
