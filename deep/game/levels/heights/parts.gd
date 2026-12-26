@@ -97,5 +97,17 @@ static func chirp(parent: Node, name: String, pitch := 1.0, volume_db := -6.0) -
 	if not p.stream:
 		p.queue_free()
 
+## The same, for something only the host's copy of the level does: the other one hears it as well.
+static func share(parent: Node, name: String, pitch := 1.0, volume_db := -6.0) -> void:
+	if Coop.together() and Game.level is HeightsLevel:
+		Coop.tell(Game.level, &"chirp", [CoopWorld.path_of(parent), name, pitch, volume_db])
+	else:
+		chirp(parent, name, pitch, volume_db)
+
+## Whether anybody is that near.
+static func anyone(near: Node, at: Vector3, reach: float) -> bool:
+	var me := player(near)
+	return me and me.global_position.distance_to(at) <= reach or Coop.together() and Coop.people.partner.global_position.distance_to(at) <= reach
+
 static func player(near: Node) -> Player:
 	return near.get_tree().get_first_node_in_group(&"player") as Player
