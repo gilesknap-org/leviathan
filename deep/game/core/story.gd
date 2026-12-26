@@ -64,6 +64,7 @@ func line(section: String, id: StringName) -> Dictionary:
 ## A line by its name alone, wherever it stands: in play, a scene or a chat.
 func find_line(id: StringName) -> Dictionary:
 	if _places.is_empty():
+		_places = QuietPuzzle.hint_lines()
 		for scene: Array in script_data.get("cutscenes", {}).values():
 			for entry: Dictionary in scene:
 				_places[StringName(entry.get("id", ""))] = entry
