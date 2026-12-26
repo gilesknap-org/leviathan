@@ -12,6 +12,9 @@ func film(args: PackedStringArray) -> void:
 	# moss=1: with the other player's mark filled
 	Staging.stand_in = int(opt.get("moss", "-1"))
 	Settings.volatile = true
+	# quality=0: quick pictures, for where things are and not for the light
+	if opt.has("quality"):
+		Settings.put(&"quality", int(opt.quality))
 	SaveFile.path = "user://cut_%s.json" % id
 	SaveFile.erase()
 	for flag: String in String(opt.get("flags", "")).split(",", false):
