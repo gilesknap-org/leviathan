@@ -45,7 +45,7 @@ const STEPS := [
 	["gallery", "go", Vector3(-26, -14, -80), ""],
 	["past the arch", "go", Vector3(-31.5, -14.2, -92), ""],
 	["lift station", "go", Vector3(-1, -24, -100), ""],
-	["lift", "use", Vector3(2.4, -24, -99.2), "LiftSwitch"],
+	["lift", "use", Vector3(2, -24, -102.2), "LiftSwitch"],
 ]
 const REACH := 1.5
 
