@@ -98,18 +98,18 @@ func _direct() -> void:
 	# Out of the cage, side by side, towards the light under a door.
 	shot(door, Vector3(2.75, -34.55, -103.1), Vector3(1.9, -34.95, -97.0), {to = Vector3(2.45, -34.6, -102.3), fov = 46.0, fov_to = 42.0})
 	act(door, func() -> void:
-		_stand(_tully, self, Vector3(1.3, -36.0, -100.9), 180.0)
-		_stand(_marlow, self, Vector3(2.45, -36.0, -101.6), 180.0)
+		_stand(_tully, self, Vector3(1.25, -36.0, -100.5), 180.0)
+		_stand(_marlow, self, Vector3(2.28, -36.0, -100.95), 180.0)
 		_marlow.look(_tully)
 		if _moss:
-			_stand(_moss, self, Vector3(2.95, -36.0, -102.7), 180.0))
+			_stand(_moss, self, Vector3(3.05, -36.0, -100.6), 180.0))
 	# Tully first. Everybody is still walking as the picture changes.
-	act(door + 0.4, func() -> void: _tully.walk(PackedVector3Array([Vector3(1.05, -36.0, -98.0)])))
-	act(door + 2.3, func() -> void:
+	act(door + 0.4, func() -> void: _tully.walk(PackedVector3Array([Vector3(1.15, -36.0, -98.4)])))
+	act(door + 2.5, func() -> void:
 		_marlow.look(null)
-		_marlow.walk(PackedVector3Array([Vector3(2.2, -36.0, -98.4)])))
+		_marlow.walk(PackedVector3Array([Vector3(2.2, -36.0, -98.2)])))
 	if _moss:
-		act(door + 2.9, func() -> void: _moss.walk(PackedVector3Array([Vector3(2.75, -36.0, -100.2)])))
+		act(door + 3.1, func() -> void: _moss.walk(PackedVector3Array([Vector3(2.8, -36.0, -99.4)])))
 	# Wipe your feet.
 	shot(eyes, Vector3(2.0, -34.1, -99.4), Vector3(1.95, -35.6, -96.6), {look_to = Vector3(2.0, -34.1, -96.2), fov = 46.0, fov_to = Settings.vertical_fov()})
 	act(eyes, func() -> void:
