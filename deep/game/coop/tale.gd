@@ -464,6 +464,13 @@ func _on_toast(text: String, icon: StringName) -> void:
 func _toast(text: String, icon: StringName) -> void:
 	Game.toast.emit(text, icon)
 
+## Host: whoever stands in a way out is told on their own screen that the other one is missing.
+func ask_to_wait(who: Player) -> void:
+	if Coop.mine(who):
+		Game.toast.emit(Coop.wait_for_them(), &"")
+	elif _talks():
+		_toast.rpc_id(Coop.link.other, "Wait for " + Coop.name_of((Game.level as Level).player), &"")
+
 func _on_secret(title: String, found: int, total: int) -> void:
 	if _talks():
 		_secret.rpc_id(Coop.link.other, title, found, total)
