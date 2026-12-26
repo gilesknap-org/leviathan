@@ -1,0 +1,68 @@
+[
+  {
+    "id": "rest_small",
+    "verdict": "keep",
+    "final": "Two players",
+    "reason": "Sets the scope of the card without giving away the next chapter."
+  },
+  {
+    "id": "rest_title",
+    "verdict": "change",
+    "final": "Station Nine complete",
+    "reason": "Celebrate what the pair finished without promising a sequel."
+  },
+  {
+    "id": "rest_text",
+    "verdict": "change",
+    "final": "That’s as far as you can go together for now. If the next chapter opens to two players, choose Continue to pick up here with all your gear.",
+    "reason": "Keeps the next chapter conditional and avoids contradicting a save error."
+  },
+  {
+    "id": "rest_host",
+    "verdict": "change",
+    "final": "Return to the lobby together",
+    "reason": "Makes clear that both players stay connected and play does not resume."
+  },
+  {
+    "id": "rest_guest",
+    "verdict": "change",
+    "final": "Waiting for Marlow to take you both back to the lobby…",
+    "reason": "Moss can see what waiting will do before choosing whether to leave."
+  },
+  {
+    "id": "rest_guest_leave",
+    "verdict": "keep",
+    "final": "Leave the game",
+    "reason": "Clearly ends Moss’s part in the session."
+  },
+  {
+    "id": "lobby_waiting",
+    "verdict": "change",
+    "final": "You’ve finished Station Nine. That’s the last chapter for two in this version.",
+    "reason": "Explains why Continue is missing without promising a release."
+  },
+  {
+    "id": "guide_intro",
+    "verdict": "change",
+    "final": "Play the story on your own, or play the first chapter, Station Nine, together.",
+    "reason": "Distinguishes the full story from the chapter available to a pair."
+  },
+  {
+    "id": "guide_map",
+    "verdict": "keep",
+    "final": "Change floors with R and F, or D-pad up and down.",
+    "reason": "The old course exception no longer applies."
+  },
+  {
+    "id": "guide_two",
+    "verdict": "change",
+    "final": "You’ll need a computer each. In Station Nine, some rooms take both of you to get through.",
+    "reason": "Introduces the need to work together before the guide explains how to connect."
+  },
+  {
+    "id": "guide_two_save",
+    "verdict": "change",
+    "final": "Your two-player save is separate from your solo game. If Moss drops out, Marlow can carry on and Moss can rejoin the same way.",
+    "reason": "Follows the sentence about who keeps the save and makes no promise about future chapters."
+  }
+]
