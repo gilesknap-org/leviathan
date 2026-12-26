@@ -6,7 +6,7 @@ extends "res://levels/l1_station/test/pair_walk.gd"
 #   rooms=<step>-<same step>+cable: the network goes for longer than either waits; +crash: the guest's game is killed. Both
 #   times Moss joins again, into the room as it is, and they do it together.
 #   rooms=<step>-<same step>+hear: both stand about until Tully has said what there is to say here, once, to both
-#   rooms=25-25+calm+ask[+mute]: the guest asks for every hint of the steam pipes, and both read them
+#   rooms=25-25+calm+ask[+mute]: the guest asks for every hint of the steam pipes, and both read them; 28-28 at the listening post
 #   rooms=<step>-<same step>+die|load|leave|fall|cable|crash    1 jetty, 17 tunnel, 18 valves, 25 pipes, 27 shaft
 
 var how := ""
@@ -79,7 +79,7 @@ func _whole_step(i: int) -> void:
 		return
 	if how == "ask":
 		how = ""
-		await _ask_all()
+		await _ask_all(i)
 		await _meet("asked")
 		_stepped.emit()
 		return
@@ -159,10 +159,10 @@ const BACK := {1: Vector3(2, 0.2, 74), 17: Vector3(-1.5, -4, -24.6), 18: Vector3
 const SPEECH := {1: [Vector3(4.6, 0.2, 80), Vector3(4.6, 0.2, 81.4), &"d1_span"], 17: [Vector3(-1.5, -4, -24.6), Vector3(-3, -4, -25.6), &"d1_tunnel_two"],
 	18: [Vector3(-13, -3.9, -46.2), Vector3(-13.6, -3.9, -50.4), &"d1_valves_two"], 27: [Vector3(-0.6, 0.1, -65), Vector3(0.8, 0.1, -65), &"d1_shaft_two"]}
 
-## The guest asks at the lamp of the steam pipes until there is nothing left but the offer. Both can read every word; with
+## The guest asks at the lamp of a quiet puzzle until there is nothing left but the offer. Both can read every word; with
 ## +mute the guest has subtitles switched off.
-func _ask_all() -> void:
-	var p := (_find("Puzzle_boiler") as PuzzleRoom).get_child(0) as BoilerPuzzle
+func _ask_all(i: int) -> void:
+	var p := (_find(steps[i][3]) as PuzzleRoom).get_child(0) as QuietPuzzle
 	var lamp: PuzzleLamp = p.find_child("YellowLamp", true, false)
 	if mute and not host:
 		Settings.values.subtitles = false
@@ -173,22 +173,22 @@ func _ask_all() -> void:
 	_hands(false)
 	_bot.set_physics_process(false)
 	_bot.release_all()
-	_player.global_position = p.to_global(Vector3(1.0, 0.05, -5.0) if host else Vector3(-2.0, 0.05, -5.0))
+	_player.global_position = p.to_global((Vector3(1.0, 0.05, -5.0) if host else Vector3(-2.0, 0.05, -5.0)) if p is BoilerPuzzle else Vector3(0.6, 0.05, -2.0) if host else Vector3(-1.5, 0.05, -3.2))
 	await _meet("at the lamp")
-	for i in 4:
+	for k in 4:
 		if not host:
-			_good(await _press(lamp.use_point(), func() -> bool: return ids.size() > i, 0.0), "the guest asks, %d" % (i + 1))
-		_good(await _until(func() -> bool: return ids.size() > i, 20.0), "hint %d gets here" % (i + 1))
+			_good(await _press(lamp.use_point(), func() -> bool: return ids.size() > k, 0.0), "the guest asks, %d" % (k + 1))
+		_good(await _until(func() -> bool: return ids.size() > k, 20.0), "hint %d gets here" % (k + 1))
 		var pages: Array[String] = []
 		await _until(func() -> bool:
 			var page := Story._captions._text.text.replace("\n", " ")
 			if Story._captions._back.modulate.a > 0.5 and page not in pages:
 				pages.append(page)
 			return not Story._speaking, 20.0)
-		var text: String = p.say(String(ids[i]).trim_prefix("pz_boiler_").trim_prefix("pz_any_"))
-		_good(" ".join(pages) == text and text, "%s reads '%s'" % [ids[i], " ".join(pages)])
+		var text: String = p.say(String(ids[k]).trim_prefix("pz_%s_" % p.puzzle_id).trim_prefix("pz_any_"))
+		_good(" ".join(pages) == text and text, "%s reads '%s'" % [ids[k], " ".join(pages)])
 		await get_tree().create_timer(0.5).timeout
-		await _meet("read %d" % i)
+		await _meet("read %d" % k)
 	_good(ids[3] == &"pz_any_offer" and ids.size() == 4, "four of them: %s" % [ids])
 
 func _hear(i: int) -> void:
