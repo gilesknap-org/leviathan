@@ -68,6 +68,12 @@ func play(args: PackedStringArray) -> void:
 		kit.reserve = {rivets = 0}
 	kit.flares = 2
 	kit.current = &"rivet_gun"
+	# bare=1: whoever never found the gun in Station Nine
+	if opt.has("bare"):
+		kit.weapons.erase(&"rivet_gun")
+		kit.loaded = {}
+		kit.reserve = {rivets = 0}
+		kit.current = &"spanner"
 	Game.loadout = kit
 	get_tree().change_scene_to_file("res://levels/heights/heights.tscn")
 	for i in 20:
@@ -166,6 +172,11 @@ func _step(step: Array, player: Player, bot: Bot, level: Level) -> void:
 			break
 	if step[4] == "room":
 		await _railway(player, bot, level)
+	if step[0] == "gallery" and not Game.loadout.has_weapon(&"rivet_gun"):
+		if not await _press(player, bot, level.get_node("Play/GalleryGun") as Interactable):
+			failed = true
+			return
+		print("WALK   the gun from the counter, loaded %d, rivets %d" % [player.arsenal.loaded(&"rivet_gun"), Game.loadout.reserve.rivets])
 	if step[2]:
 		var node := level.get_node_or_null("Play/" + step[2])
 		if honest:

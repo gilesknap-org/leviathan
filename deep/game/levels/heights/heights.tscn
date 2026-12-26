@@ -1587,6 +1587,12 @@ script = ExtResource("50_0m3dn")
 kind = "amber"
 amount = 1
 
+[node name="GalleryGun" type="Node3D" parent="Play"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.75, 1.63, 28.47)
+script = ExtResource("50_0m3dn")
+kind = "weapon"
+item = &"rivet_gun"
+
 [node name="Stamp" type="Node3D" parent="Play" unique_id=926324854]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.7, 4.265, -28.6)
 script = ExtResource("51_urf83")
