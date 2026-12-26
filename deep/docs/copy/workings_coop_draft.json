@@ -1,0 +1,83 @@
+{
+  "about": "Draft for Astra. The Workings (chapter four) for two. In the Switchyard one drives from the engine's cab and sees only a gauge in tons and two signals; the other stands outside, holds the points over at the frame and throws the hook at the engine's nose. Both wagons are under canvas and look alike: the full one weighs 6 tons, the empty one 1. In the Timber Store the stair has fallen; an ore hoist has a cage on one end of its chain and a skip on the other. One pulls the cage down with the Line, the other gets on, then a chain by the hopper fills the skip and the cage goes up; whoever is up hauls the other up. The culvert's gate has two handles. On the lift floor each pillar has a ring for the Line. No line may say that anything here is alive, and nobody is he or she but the Foreman.",
+  "prompts": [
+    {
+      "id": "drive_west",
+      "when": "in the cab; follows 'Hold E'",
+      "text": "to drive west"
+    },
+    {
+      "id": "drive_east",
+      "when": "in the cab; follows 'Hold E'",
+      "text": "to drive east"
+    },
+    {
+      "id": "hold_points",
+      "when": "a points lever at the frame; follows 'Hold E'",
+      "text": "to hold the points over"
+    },
+    {
+      "id": "hook",
+      "when": "the lever on the engine's nose, hook up; follows 'E'",
+      "text": "Hook on"
+    },
+    {
+      "id": "unhook",
+      "when": "the same, hook down",
+      "text": "Unhook"
+    },
+    {
+      "id": "hopper_chain",
+      "when": "Timber Store, the chain that fills the skip; follows 'Hold E'",
+      "text": "to pull the hopper chain"
+    },
+    {
+      "id": "culvert_locked",
+      "when": "the culvert's two handles before the fuse in the Sump has been taken; the same words stand on the bolt for one player",
+      "text": "Take the Sump fuse first"
+    },
+    {
+      "id": "drill_switch",
+      "when": "already in the game, for one and for two: the drills' switches",
+      "text": "Start the drill"
+    }
+  ],
+  "lines": [
+    {
+      "id": "pz_switchyard_hint_1_d",
+      "who": "tully",
+      "when": "first hint, for two",
+      "text": "One of you drives. The other looks. The driver has a gauge and no view. I have worked with people like that."
+    },
+    {
+      "id": "pz_switchyard_hint_2_d",
+      "who": "tully",
+      "when": "second hint, for two",
+      "text": "The full wagon is six tons. Only the cab can tell you which one it is. Only the ground can tell you where it went."
+    },
+    {
+      "id": "pz_switchyard_hint_3_d",
+      "who": "tully",
+      "when": "third hint, for two",
+      "text": "Pull the full wagon to the middle and unhook it. Hold the points over, and the engine can go round behind it. Then push."
+    },
+    {
+      "id": "d2_store_two",
+      "who": "tully",
+      "when": "Timber Store, the fight is over and for a minute and a half nobody has put a line on the cage",
+      "text": "The stair has retired. The hoist has not. It goes up if something heavier goes down. You are both quite heavy. I mean it kindly."
+    },
+    {
+      "id": "d2_hoist_two",
+      "who": "tully",
+      "when": "somebody stands in the cage at the bottom and the skip has not been filled for a minute",
+      "text": "Now it needs ore on the other end. There is a chain by the hopper. It is a long way from the cage. That will be why there are two of you."
+    },
+    {
+      "id": "d2_boss_two",
+      "who": "tully",
+      "when": "for two, in place of d2_boss ('Use the grapple on his armour.'), as the lift comes to the lift floor and before anybody knows who is there",
+      "text": "Use the grapple on his armour. There are rings underneath, for the Line. You cannot hold him. A pillar can."
+    }
+  ]
+}
