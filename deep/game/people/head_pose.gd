@@ -9,6 +9,8 @@ const JAW_OPEN := 0.3
 ## Yaw and pitch in radians, seen from the figure.
 var look := Vector2.ZERO
 var jaw := 0.0
+## How far they bend forward, in radians, half in the back and half in the chest.
+var bow := 0.0
 ## Off when the mouth is a blend shape.
 var jaws := true
 
@@ -32,6 +34,10 @@ func _process_modification() -> void:
 	var bones := get_skeleton()
 	if not bones:
 		return
+	if bow > 0.005:
+		for part: String in ["spine", "chest"]:
+			if bones.find_bone(part) >= 0:
+				_turn(bones, bones.find_bone(part), Vector2(0, -bow * 0.5))
 	if _neck >= 0 and _head >= 0:
 		_turn(bones, _neck, look * 0.4)
 		_turn(bones, _head, look * 0.6)
