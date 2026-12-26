@@ -28,6 +28,8 @@ var patience := PAUSE
 var without := &""
 var singing := false
 var run: Array[StringName] = []
+## The run judged last. The right next note carries it on, however long that takes to find: slow hands are not wrong ones.
+var judged: Array[StringName] = []
 
 var _listening: Array[StringName] = []
 var _quiet := 0.0
@@ -115,10 +117,12 @@ func chorus() -> void:
 func listen(words: Array[StringName] = Phrases.WORDS) -> void:
 	_listening = words
 	run.clear()
+	judged.clear()
 
 func deaf() -> void:
 	_listening = []
 	run.clear()
+	judged.clear()
 
 ## Tell the voice of a note the player made. Interrupts its own singing: people come first.
 func hear(id: StringName) -> void:
@@ -126,15 +130,27 @@ func hear(id: StringName) -> void:
 		return
 	if singing:
 		stop()
+	if run.is_empty():
+		run = _before(id)
 	run.append(id)
 	if run.size() > 12:
 		run.pop_front()
 	_quiet = 0.0
 
+## The beginning of a phrase that was judged already, if this is the note that comes next in it.
+func _before(id: StringName) -> Array[StringName]:
+	for word in _listening:
+		var want := Phrases.notes(word)
+		var had := Phrases.progress(judged, word)
+		if had > 0 and had < want.size() and want[had] == id:
+			return want.slice(0, had)
+	return []
+
 ## Decide what the run was. Called after a pause, or at once if you know they have finished.
 func judge() -> void:
 	var made := run.duplicate()
 	run.clear()
+	judged = made
 	_quiet = 0.0
 	var word := Phrases.recognise(made, _listening)
 	if word:
@@ -145,4 +161,5 @@ func judge() -> void:
 ## Say it back, a little lower and softer, the way she does.
 func answer(word: StringName) -> void:
 	await get_tree().create_timer(0.5, false).timeout
-	await play(word)
+	if run.is_empty():
+		await play(word)
