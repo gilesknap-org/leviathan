@@ -804,7 +804,7 @@ def door_clips():
         P['head'] = (22 * look + 2 * clank, 0, -9 * look)
         P['eye'] = (6 * look, 0, -4 * show)
         P.update(lids(.14, .10, blink(t, .20, 2.95, 3.9)))
-        P['plant_r'] = (FOOT['r'] + V((.020 * up, .120 * up, .105 * up)), 14 * up, -6 - 8 * up + 24 * show)
+        P['plant_r'] = (FOOT['r'] + V((.035 * up, .205 * up, .150 * up)), 26 * up, -6 - 8 * up + 24 * show)
         return stand(whip(P, t, 1.5 + 5 * bump(t, 2.78, .10), 2.5), -.006 - .012 * w, -.055 * w, -.012 * w)
     return out
 

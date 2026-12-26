@@ -21,14 +21,15 @@ const ON_THE_DOOR: Array[StringName] = [&"marlow", &"tully", &"olwen", &"kit", &
 @export var corner := Vector3.ZERO
 @export var stand := Vector3.ZERO
 ## Tully's way over, from the jukebox to beside Mr Lamb.
-@export var tullys_way := PackedVector3Array([Vector3(11.0, 0.6, 2.6), Vector3(10.5, 0.6, 5.0), Vector3(9.2, 0.6, 5.0), Vector3(8.2, 0.0, 5.0), Vector3(7.5, 0.0, 6.9), Vector3(3.0, 0.0, 7.3), Vector3(2.15, 0.0, 8.0)])
+@export var tullys_way := PackedVector3Array([Vector3(11.0, 0.6, 2.6), Vector3(10.5, 0.6, 5.0), Vector3(9.2, 0.6, 5.0), Vector3(8.2, 0.0, 5.0), Vector3(7.5, 0.0, 6.9), Vector3(6.1, 0.0, 7.0), Vector3(4.5, 0.0, 8.3), Vector3(3.1, 0.0, 8.35), Vector3(2.6, 0.0, 8.2)])
 ## One step nearer, to be measured.
-@export var tullys_mark := Vector3(1.75, 0, 8.1)
+@export var tullys_mark := Vector3(2.05, 0, 8.15)
 
 var _chat: Chat
 var _lamb: Survivor
 var _tully: Survivor
 var _aim := Vector3.ZERO
+var _lamp := true
 var _last := 0.0
 ## They are here for it, on this machine.
 var _on := false
@@ -58,6 +59,9 @@ func can_use(player: Player) -> bool:
 func _opened() -> void:
 	_lamb = People.find(get_tree(), &"lamb")
 	_aim = to_global(Vector3(0, 1.45, -4.0))
+	# Their lamp would bleach every face at this distance
+	_lamp = guest.view.lamp_on
+	guest.view.lamp_on = false
 	# Turned round and stood up straight, so that this is also where the player is afterwards.
 	guest.place(Transform3D(global_basis.orthonormalized(), to_global(Vector3(0, 0, -OUT))))
 	hint.set_text("{fire} Go on      {interact} Step away", 22)
@@ -75,6 +79,8 @@ func _opened() -> void:
 	Coop.tell(self, &"begin")
 
 func _closed() -> void:
+	if is_instance_valid(guest):
+		guest.view.lamp_on = _lamp
 	if is_instance_valid(_chat) and Chat.current == _chat:
 		_chat.stop()
 	_chat = null
@@ -119,8 +125,16 @@ func _go() -> void:
 			if tullys_way[i].distance_to(_tully.home) < _tully.position.distance_to(_tully.home) - 0.1:
 				back.append(tullys_way[i])
 		back.append(_tully.home)
-		_tully.stroll(back, true, TRUNDLE)
+		_leave_after(_tully, back)
 	_tully = null
+
+## Mr Lamb goes first: they have the same way home.
+func _leave_after(who: Survivor, way: PackedVector3Array) -> void:
+	if who.strolling:
+		who.stroll([who.position])
+	await get_tree().create_timer(1.6, false).timeout
+	if is_instance_valid(who) and not _on:
+		who.stroll(way, true, TRUNDLE)
 
 ## Nobody speaks for him while he is on his way, and he can tell when he is being waited for.
 func _wait_for_tully(line: Dictionary) -> bool:
@@ -234,7 +248,7 @@ func _seat() -> Transform3D:
 		want = face.global_position + Vector3.UP * face.body.tall * 0.88
 		if is_instance_valid(_tully) and is_instance_valid(_chat) and _chat.line_now() in [&"msr_10", &"msr_11"] or _last > 0.0:
 			# Between his face and his feet, with Mr Lamb still in the corner
-			want = _tully.global_position.lerp(_lamb.global_position, 0.25) + Vector3.UP * 0.62
+			want = _tully.global_position.lerp(_lamb.global_position, 0.25) + Vector3.UP * 0.5
 	_aim = _aim.lerp(want, 1.0 - exp(-2.2 * get_process_delta_time()))
 	return Transform3D(Basis.looking_at(_aim - eyes), eyes)
 
