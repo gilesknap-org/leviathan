@@ -69,6 +69,8 @@ func _workings() -> void:
 	place._seen_zones["ZoneYard"] = true
 	Game.set_flag(&"l2_fuse_sump")
 	await ticks(2)
+	var on := get_tree().get_nodes_in_group(&"objective").filter(func(m: ObjectiveMarker) -> bool: return m.active and place.is_ancestor_of(m))
+	check(on.size() == 1 and on[0].name == &"BearingBoard", "the Workings: with a fuse in hand the bearing leads to %s" % [on])
 	place.player.global_position = Vector3(1.6, 0.1, 25.6)
 	await ticks(10)
 	saved("l2_fuse_sump", "CheckOffice", "Take the fuse to the lift")
@@ -100,9 +102,19 @@ func _heights() -> void:
 
 func _fever() -> void:
 	await open("l4_fever", {warden_truce = true, l4_hub = true}, "DockSave")
+	var level := place as Object
+	var there := func(id: String) -> void:
+		var zone: Zone = place.find_child(id, true, false)
+		level.call(&"_on_zone", zone, false)
+	there.call("Nursery")
+	check(Game.objective.begins_with("Go quietly"), "the Fever: back in the nursery it says '%s'" % Game.objective)
+	there.call("Hall")
+	check(Game.objective.begins_with("Heal the gardens"), "the Fever: back in the hall it still says '%s'" % Game.objective)
 	Game.set_flag(&"l4_canal")
 	await ticks(260)
 	saved("l4_canal", "DockSave", "Heal two more areas. Two lamps are still amber")
+	there.call("Hall")
+	check(Game.objective.begins_with("Heal two more"), "the Fever: back in the hall with one place healed it says '%s'" % Game.objective)
 	Game.set_flag(&"l4_garden")
 	Game.set_flag(&"l4_nursery")
 	await ticks(260)

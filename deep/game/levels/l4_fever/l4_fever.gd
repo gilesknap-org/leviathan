@@ -348,7 +348,9 @@ func _light_lamps(at_once := false) -> void:
 
 # ---- places --------------------------------------------------------------
 
-func _on_zone(entered: Zone, _first: bool) -> void:
+func _on_zone(entered: Zone, first: bool) -> void:
+	if not first:
+		_say_again(entered)
 	match String(entered.name):
 		"Wound":
 			rig.start()
@@ -356,6 +358,14 @@ func _on_zone(entered: Zone, _first: bool) -> void:
 			if not Game.flag(&"l4_brood_said"):
 				Game.set_flag(&"l4_brood_said")
 				Story.direct(&"d4_brood")
+
+## Zones say what to do once. Whoever turned back half-way still read about the place they had left.
+func _say_again(entered: Zone) -> void:
+	var healed_by: StringName = {Gardens = &"l4_garden", Nursery = &"l4_nursery", Dock = &"l4_canal", Basin = &"l4_canal"}.get(String(entered.name), &"")
+	if healed_by and not Game.flag(healed_by):
+		Game.set_objective(entered.objective)
+	elif entered.name == &"Hall" and burnt() < 3:
+		Game.set_objective(TO_HEAL[burnt()] if burnt() else entered.objective)
 
 ## Leaving a zone for one the player was inside all along.
 func _out_of(_p: Player, z: Zone) -> void:
