@@ -134,6 +134,9 @@ func _track() -> void:
 	sleeper.add(1.0, Vector3.ZERO)
 	sleeper.add(2.0, Vector3(0.3, 0, 0))
 	check(sleeper.sample(1.9).origin == Vector3.ZERO, "what lay still until now did not creep")
+	sleeper.add(3602.0, Vector3(0.6, 0, 0))
+	check(sleeper.marks.size() < 6, "an hour without a word is one step, not %d" % sleeper.marks.size())
+	check(sleeper.sample(3601.9).origin.x < 0.301, "and it did not creep then either")
 
 ## The highest speed seen of something running at 8 m/s, back and forth, when this machine stands
 ## still for a moment and all the messages of that time come in a frame after it wakes.

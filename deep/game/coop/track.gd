@@ -32,7 +32,10 @@ func add(time: float, at: Vector3, turn := Quaternion.IDENTITY, ride: Node3D = n
 		return
 	# Things at rest are seldom spoken of. It has only just begun to move, not crept all this while.
 	if marks and time - marks[-1].time > SILENCE:
-		add(time - 0.05, marks[-1].at, marks[-1].turn, marks[-1].ride)
+		_put(time - 0.05, marks[-1].at, marks[-1].turn, marks[-1].ride)
+	_put(time, at, turn, ride)
+
+func _put(time: float, at: Vector3, turn: Quaternion, ride: Node3D) -> void:
 	var m := Mark.new()
 	m.time = time
 	m.at = at
