@@ -114,6 +114,8 @@ class Walker extends Bot:
 ## What is played: these, or those of a stage that extends this one.
 var steps: Array = STEPS
 var trace := false
+## Seconds between the notes at the listening post, struck by hand; 0: it solves itself.
+var slow := 0.0
 var clock := 0.0
 var hurt := 0.0
 var stuck := 0
@@ -138,6 +140,7 @@ func play(args: PackedStringArray) -> void:
 	SaveFile.erase()
 	seed(int(opt.seed))
 	trace = opt.has("trace")
+	slow = float(opt.get("slow", "0"))
 	Game.level_id = &"l1_station"
 	Game.loadout = Loadout.new()
 	if int(opt.from) == 0:
@@ -480,7 +483,9 @@ func _puzzle(room: PuzzleRoom, title: String) -> void:
 			_say("could not throw the stand-in for %s" % room.id)
 	else:
 		var scene := room.get_child(0)
-		if scene.has_method("solve"):
+		if slow > 0.0 and scene is Post1Puzzle:
+			await _strike_slowly(scene)
+		elif scene.has_method("solve"):
 			scene.call("solve")
 		# It turns one piece at a time
 		for i in 3600:
@@ -493,6 +498,25 @@ func _puzzle(room: PuzzleRoom, title: String) -> void:
 		Game.set_flag(StringName("puzzle_" + room.id))
 	await _straight(room, 1.2, title)
 	_hands(true)
+
+## The phrase of the first post: look at a tongue, press the key once, and take one's time over the next.
+func _strike_slowly(post: Post1Puzzle) -> void:
+	_hands(false)
+	var struck: Array[StringName] = []
+	post.instrument.played.connect(func(note: StringName) -> void: struck.append(note))
+	for note: StringName in Phrases.notes(Post1Puzzle.WORD):
+		var tongue: PuzzlePiece = post.instrument.keys[note]
+		var before := struck.size()
+		var time := 0.0
+		while struck.size() == before and time < 8.0:
+			_look(tongue.global_transform * tongue.box.get_center())
+			_bot._key("use", _player.interact.target == tongue and fmod(time, 0.5) < 0.1)
+			await _tick()
+			time += 1.0 / 60.0
+		_bot._key("use", false)
+		for i in int(slow * 60.0):
+			await _tick()
+	_say("struck %s, %.1f s apart; the wall has had %d" % [struck, slow, post.reached])
 
 ## Along the middle of a puzzle room, where there is no navigation mesh on purpose.
 func _straight(room: PuzzleRoom, z: float, title: String) -> void:

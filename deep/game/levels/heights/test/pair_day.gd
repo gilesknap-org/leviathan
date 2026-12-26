@@ -3,6 +3,7 @@ extends "res://levels/l1_station/test/pair_walk.gd"
 # more for two yet, with keys and mouse only. Whoever's turn it is uses what is to be used; what needs both, both do.
 #   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/heights/test/pair_day.gd delay=40 loss=2 most=1500 rooms=0-2
 #   rooms=<from>-<to>   0 the Kettle, 1 the Heights, 2 the Kettle again; and the words of pair_walk.gd: +calm +swap +seed3 +tries9
+#   +bare  neither has found the rivet gun in Station Nine
 #   +at7   begins the first of them at its step 7
 
 # As in walk_stage.gd, and besides:
@@ -47,6 +48,7 @@ const EVENING := [
 const DAY := [[&"kettle", MORNING, 1], [&"heights", HEIGHTS, 2], [&"kettle", EVENING, 3]]
 
 var part := 0
+var bare := false
 ## The next level is to come, and is no accident.
 var leaving := false
 
@@ -60,6 +62,7 @@ func play(args: PackedStringArray) -> void:
 	swapped = int("swap" in words)
 	trace = "trace" in words
 	calm = "calm" in words
+	bare = "bare" in words
 	for w in words:
 		if w.begins_with("seed"):
 			number = int(w.trim_prefix("seed"))
@@ -102,6 +105,11 @@ func _what_station_nine_gave() -> void:
 	kit.injectors = 1
 	kit.flares = 2
 	kit.current = &"rivet_gun"
+	if bare:
+		kit.weapons.erase(&"rivet_gun")
+		kit.loaded = {}
+		kit.reserve = {rivets = 0}
+		kit.current = &"spanner"
 	Game.loadout = kit
 	Game.reached = ["l1_station"]
 	Game.flags[String(CoopTools.HAVE_LINE)] = true
@@ -281,6 +289,14 @@ func _the_end() -> void:
 func _ducks(s: Array) -> void:
 	var stall := _find("GalleryGame") as HeightsGallery
 	var side := 0.7 if host else -0.7
+	if not Game.loadout.has_weapon(&"rivet_gun"):
+		await _walk(s[2] + Vector3(side, 0, 0), s[0], 0.5)
+		_hands(false)
+		await _meet("gun")
+		if _my_turn():
+			var gun := _find("GalleryGun") as Interactable
+			_good(await _press(gun.use_point(), func() -> bool: return Game.loadout.has_weapon(&"rivet_gun"), 0.0), "the gun on the counter is taken")
+		_good(await _ticks_until(func() -> bool: return Game.loadout.has_weapon(&"rivet_gun") and _level.get_node_or_null("Play/GalleryGun") == null, 5.0), "and both have one, with %d rivets" % Game.loadout.reserve.rivets)
 	for turn in 6:
 		await _walk(s[2] + Vector3(side, 0, 0), s[0], 0.5)
 		_hands(false)
