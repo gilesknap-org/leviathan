@@ -98,7 +98,7 @@ func start() -> void:
 	await get_tree().create_timer(0.7, false).timeout
 	await haldie.jump_down(down)
 	fight.start()
-	haldie.alert(HeightsParts.player(self).global_position)
+	haldie.alert(Coop.nearest(haldie.global_position).global_position)
 
 ## Every spectator gets a bag: rivets, and something for the bruises. Again at every try.
 func _goody_bags() -> void:

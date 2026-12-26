@@ -381,7 +381,7 @@ func _physics_process(delta: float) -> void:
 		_give_up()
 		_call_the_last()
 	_mind_biscuit()
-	_siege(at)
+	_siege()
 	if Game.flag(&"l4_lamps"):             # one fight at a time: the pit stays quiet from now on
 		var under := find_child("Underneath", true, false) as EncounterZone
 		if under and not under.running:
@@ -481,7 +481,7 @@ func _way_in(zone: EncounterZone, at: Vector3) -> SpawnPoint:
 	return best
 
 ## While the gate lets go, nobody in the hall loses interest: the player may be down the windpipe or up on the gallery.
-func _siege(at: Vector3) -> void:
+func _siege() -> void:
 	_siege_wait -= 0.25
 	var zone := find_child("Hold", true, false) as EncounterZone
 	if _siege_wait > 0.0 or Coop.guest or not zone or not zone.running:
@@ -493,6 +493,7 @@ func _siege(at: Vector3) -> void:
 	for e: Enemy in zone._alive.duplicate():
 		if not is_instance_valid(e) or not e.alive:
 			continue
+		var at := _nearest(e.global_position)
 		if not e.is_hunting():
 			e.told(at, randf_range(0.0, 1.0))
 		# Wedged on some ledge, far off and unseen: it finds another way in
