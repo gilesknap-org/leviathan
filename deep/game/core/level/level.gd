@@ -164,7 +164,7 @@ func keep_progress(at: Checkpoint = null) -> void:
 	if _keeping:
 		return
 	_keeping = true
-	while Game.in_combat() or Story.in_cutscene or Game.is_busy():
+	while Game.in_combat() or _more_coming() or Story.in_cutscene or Game.is_busy():
 		await get_tree().create_timer(0.5, false).timeout
 	_keeping = false
 	var place := _keep_at
@@ -180,6 +180,10 @@ func keep_progress(at: Checkpoint = null) -> void:
 		Game.checkpoint_reached.emit()
 	else:
 		Game.checkpoint_id = was
+
+## Between two waves nobody is there to fight, and the fight is not over.
+func _more_coming() -> bool:
+	return get_tree().get_nodes_in_group(&"encounter").any(func(z: EncounterZone) -> bool: return z.running and (z._waiting or z._pending > 0))
 
 func load_state(data: Dictionary) -> void:
 	_seen_zones = data.get("zones", {})

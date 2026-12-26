@@ -75,7 +75,13 @@ func _workings() -> void:
 	await ticks(10)
 	saved("l2_fuse_sump", "CheckOffice", "Take the fuse to the lift")
 	check(not SaveFile.read().flags.get("l2_fitted_sump", false), "the Workings: the save on the way in has the fuse fitted")
-	(place.get_node("Play/FightYard1") as EncounterZone)._complete()
+	# The first wave is not in yet, and nobody fights: that is no moment to save
+	var yard: EncounterZone = place.get_node("Play/FightYard1")
+	check(yard.running and not Game.in_combat(), "the Workings: the yard fight is not between two waves")
+	Game.set_flag(&"between_waves")
+	place.keep_progress()
+	check(not SaveFile.read().flags.get("between_waves", false), "saved between two waves of a fight")
+	yard._complete()
 	await ticks(240)
 	for e: Enemy in get_tree().get_nodes_in_group(&"enemy"):
 		e.queue_free()
