@@ -24,7 +24,7 @@ func run(args: PackedStringArray) -> int:
 	if Array(broken).any(func(f: String) -> bool: return f.begins_with("res://puzzles/core") or f.begins_with("res://puzzles/test")):
 		return bad
 	var ids := words[0].split(",")
-	var checks := words[1].split(",") if words.size() > 1 else PackedStringArray(["solve", "pad", "focus", "slow", "mouse", "tully", "save", "fuzz"])
+	var checks := words[1].split(",") if words.size() > 1 else PackedStringArray(["solve", "pad", "focus", "slow", "mouse", "hints", "tully", "save", "fuzz"])
 	for id in ids:
 		if Array(broken).any(func(f: String) -> bool: return f.begins_with("res://puzzles/%s/" % id)):
 			continue
@@ -148,6 +148,36 @@ func _slow(id: String) -> Array[String]:
 	var bad: Array[String] = await slow.go(id)
 	slow.queue_free()
 	return bad
+
+## Asked for at the lamp, every hint can be read, with subtitles and without. What is said unasked keeps to the setting.
+func _hints(id: String) -> Array[String]:
+	var bad: Array[String] = []
+	for on: bool in [false, true]:
+		var p := await _open(id)
+		Settings.values.subtitles = on
+		var lamp: PuzzleLamp = p.lamps()[0]
+		for i in 4:
+			lamp.use(p.level_player())
+			await get_tree().create_timer(0.4).timeout
+			if p.hints != i + 1 or not _reads(p.say("offer" if i == 3 else "hint_%d" % (i + 1)), p.say("hint_%d%s" % [i + 1, p._hint_branch()])):
+				bad.append("subtitles %s: hint %d shows '%s'" % [on, i + 1, _caption()])
+		for line: Dictionary in [Story.line("direct", &"d1_hub").merged({id = "d1_hub"}), {id = "nobody_spoke_this", who = "tully", text = "Not asked for."}]:
+			Story.stop()
+			await get_tree().create_timer(0.5).timeout
+			Story.say_line(line)
+			await get_tree().create_timer(0.4).timeout
+			if (_caption() != "") != on:
+				bad.append("subtitles %s: '%s' shows '%s'" % [on, line.id, _caption()])
+		Story.stop()
+	Settings.values.subtitles = Settings.DEFAULTS.subtitles
+	return bad
+
+func _caption() -> String:
+	return Story._captions._text.text.replace("\n", " ") if Story._captions._back.modulate.a > 0.5 else ""
+
+## The caption is the first page of one of these.
+func _reads(one: String, other: String) -> bool:
+	return _caption() != "" and (one.begins_with(_caption()) or other.begins_with(_caption()))
 
 ## The first post with a mouse, as a person plays it: see by_mouse.gd.
 func _mouse(id: String) -> Array[String]:

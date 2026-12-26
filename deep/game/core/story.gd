@@ -212,7 +212,8 @@ func _say(id: StringName, entry: Dictionary) -> void:
 	var text: String = entry.get("text", "")
 	var stream := _stream(id)
 	var length := voice_length(id, text)
-	_captions.show_line(entry.get("label", who_name(entry.get("who", ""))), text, length, entry.get("who", ""))
+	_captions.show_line(entry.get("label", who_name(entry.get("who", ""))), text, length, entry.get("who", ""),
+		stream == null and entry.get("asked", false))
 	if stream:
 		_voice.stream = stream
 		_voice.play()
