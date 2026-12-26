@@ -146,6 +146,9 @@ func _on_flag(id: StringName, value: Variant) -> void:
 			sky.to(_stage(), 7.0 if tokens() < 3 else 10.0)
 		if tokens() == 3:
 			Game.set_flag(&"heights_all_tokens")
+			# Whoever waits on the promenade already does not come in again
+			if Coop.host and (_node("ParadeCue") as TriggerVolume).has_player():
+				_maybe_parade()
 		if tokens() == 2:
 			Fx.shake(0.12)
 	if id in TOKENS or id == &"saved_dobbs":

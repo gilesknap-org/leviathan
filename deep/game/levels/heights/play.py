@@ -49,7 +49,9 @@ def zones(L):
     L.node("ObjectiveMarker", (57, 1.5, 0), name="BearingSea", until_flag="heights_seen")
     L.node("ObjectiveMarker", (20.5, 2.3, 38.7), name="BearingCage", when_flag="heights_arcade_done", until_flag="heights_token_arcade")
     L.node("ObjectiveMarker", (26.7, 1.75, -23.1), name="BearingWindow", when_flag="puzzle_railway", until_flag="heights_token_golf")
-    L.node("ObjectiveMarker", (6, 4.8, -27), name="BearingCable", when_flag="heights_all_tokens")
+    L.node("ObjectiveMarker", (6, 1.4, -1.5), name="BearingParade", when_flag="heights_all_tokens", until_flag="heights_parade_done")
+    L.node("ObjectiveMarker", (3.0, T + 1.2, -26.4), name="BearingSlot", when_flag="heights_parade_done", until_flag="heights_paid")
+    L.node("ObjectiveMarker", (6, 4.8, -27), name="BearingCable", when_flag="heights_paid")
 
 
 def machines(L):
