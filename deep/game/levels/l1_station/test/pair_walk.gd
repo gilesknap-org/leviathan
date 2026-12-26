@@ -4,8 +4,9 @@ extends "res://levels/l1_station/test/walk_stage.gd"
 # what they know after it.
 #   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l1_station/test/pair_walk.gd delay=40 loss=2 most=600 rooms=0-8
 # When both are down the game goes back to the last checkpoint, and so do they; more than three times is a failure.
-#   rooms=<from>-<to>[+calm][+swap][+trace][+seed3][+tries20]    calm: nobody can be hurt; swap: the other one begins;
-#   tries: so many times back to a checkpoint before the run fails (3)
+#   rooms=<from>-<to>[+calm][+swap][+trace][+seed3][+tries20][+low22]    calm: nobody can be hurt; swap: the other one begins;
+#   tries: so many times back to a checkpoint before the run fails (3);
+#   low: after a jump in one of them has only so many rivets and the other full pockets, turn about by seed
 
 ## Fight -> the first step by which it has been fought.
 const FOUGHT := {WashroomBite = 9, CommonFight = 11, ShopFight = 14, HubAmbush = 16, TunnelFight = 18, PumpFight = 25, ArchStalker = 32}
@@ -39,6 +40,7 @@ var helping := false
 var downs := 0
 var retries := 0
 var most_retries := 3
+var low := -1
 ## Step -> how often this one went down in it, and how often both did.
 var downs_in := {}
 var retries_in := {}
@@ -65,6 +67,8 @@ func play(args: PackedStringArray) -> void:
 			number = int(w.trim_prefix("seed"))
 		elif w.begins_with("tries"):
 			most_retries = int(w.trim_prefix("tries"))
+		elif w.begins_with("low"):
+			low = int(w.trim_prefix("low"))
 	seed(number * 2 + int(host))
 	Settings.volatile = true
 	if host:
@@ -90,6 +94,10 @@ func play(args: PackedStringArray) -> void:
 	_good(_level.find_children("SoloOnly*", "", true, false).is_empty(), "nothing is left of the solo way over")
 	if from > 0:
 		await _both_jump_in(from)
+		if low >= 0:
+			var full := (number + int(host)) % 2 == 0
+			Game.loadout.loaded[&"rivet_gun"] = 12 if full else mini(low, 12)
+			Game.loadout.reserve[&"rivets"] = Loadout.MAX_RESERVE.rivets if full else maxi(low - 12, 0)
 	await _meet("start")
 	at_step = from
 	reached[Game.checkpoint_id] = from
