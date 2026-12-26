@@ -10,8 +10,11 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_again -= delta
 
-func _use(_player: Player) -> void:
+func coop_told(_what: StringName, _value: Variant) -> void:
 	HouseSound.play(&"desk_bell", self)
+
+func _use(_player: Player) -> void:
+	Coop.tell(self, &"ring")
 	if _again > 0.0 or Chat.busy():
 		return
 	_again = 6.0
