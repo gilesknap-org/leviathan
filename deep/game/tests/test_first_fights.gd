@@ -56,6 +56,19 @@ func run() -> Array[String]:
 	Game.retry()
 	await settled()
 	check(Game.level.player.health >= Game.RETRY_HEALTH, "back from a death with %.0f health" % Game.level.player.health)
+	check(not Game.level_states.has("coop"), "a game for one has things for another player")
+	# In a game for two the same goes for the other one, whose things are kept with the levels
+	for difficulty: int in [Tuning.STANDARD, Tuning.NIGHTMARE]:
+		Game.difficulty = difficulty
+		Game.loadout.health = 4.0
+		var other := Loadout.new()
+		other.health = 4.0
+		Game.level_states["coop"] = other.to_dict()
+		SaveFile.write(Game.snapshot())
+		Game.retry()
+		await settled()
+		var health: float = Game.level_states.coop.health
+		check(health == (4.0 if difficulty == Tuning.NIGHTMARE else Game.RETRY_HEALTH), "the other player is back from a death with %.0f health at difficulty %d" % [health, difficulty])
 	SaveFile.erase()
 	SaveFile.path = old
 	Game.difficulty = Tuning.STANDARD

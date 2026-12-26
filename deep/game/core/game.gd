@@ -304,6 +304,9 @@ func retry() -> void:
 		level_states.erase(String(level_id))
 	if difficulty != Tuning.NIGHTMARE:
 		loadout.health = maxf(loadout.health, RETRY_HEALTH)
+		# The other player's things, in a game for two
+		if level_states.has("coop"):
+			level_states.coop.health = maxf(float(level_states.coop.get("health", 100.0)), RETRY_HEALTH)
 	await _enter(level_id, 0.25)
 
 ## The place in chapters() after `index`, or -1. Passes over planned levels that are not built yet, and
