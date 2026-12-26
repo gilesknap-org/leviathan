@@ -83,7 +83,7 @@ func _board(m: Mover) -> void:
 	var s := m.size
 	var sheet := Build.paint("8a968c", 0.1, 0.75)
 	var edge := Build.paint("66726a", 0.2, 0.7)
-	Build.part(m.body, Build.block(Vector3(s.x, s.y, 0.02), 0.004), sheet)
+	Build.part(m.body, Build.block(Vector3(s.x - 0.01, s.y - 0.01, 0.02), 0.004), sheet)
 	for side: float in [-1.0, 1.0]:
 		Build.part(m.body, Build.block(Vector3(0.05, s.y, s.z), 0.01), edge, Vector3(side * (s.x * 0.5 - 0.025), 0, 0))
 	Build.part(m.body, Build.block(Vector3(s.x - 0.006, 0.05, s.z - 0.006), 0.01), edge, Vector3(0, s.y * 0.5 - 0.028, 0))
@@ -116,7 +116,8 @@ func _wall() -> void:
 		for turn: float in [0.0, 180.0]:
 			var m := MeshInstance3D.new()
 			m.mesh = load(KIT % part[0])
-			m.position = Vector3(part[1], LO.y, WALL)
+			# A hair lower than the station's own walls, which it meets
+			m.position = Vector3(part[1], LO.y - 0.002, WALL)
 			m.rotation_degrees.y = turn
 			wall.add_child(m)
 	for box: Array in [

@@ -23,14 +23,14 @@ func _kit(files: Array) -> void:
 		_tell(files[i].get_file(), said[i])
 	print("APART kit: %d pieces changed" % total)
 
-func _part(meshes: Array, stands := false) -> Array:
+func _part(meshes: Array, kit := false) -> Array:
 	var said := []
 	said.resize(meshes.size())
 	var scan := Apart.new()
 	# A few at a time, or their corners fill the memory
 	for from in range(0, meshes.size(), 48):
 		var some := meshes.slice(from, from + 48).map(func(m: Mesh) -> Dictionary: return Apart.take(m) if m is ArrayMesh else {})
-		var job := WorkerThreadPool.add_group_task(func(i: int) -> void: said[from + i] = scan.part(some[i], stands) if some[i] else {}, some.size())
+		var job := WorkerThreadPool.add_group_task(func(i: int) -> void: said[from + i] = scan.part(some[i], kit) if some[i] else {}, some.size())
 		WorkerThreadPool.wait_for_group_task_completion(job)
 	return said
 
