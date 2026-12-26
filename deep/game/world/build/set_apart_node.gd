@@ -47,11 +47,14 @@ func _level(id: String) -> void:
 	var scan := Apart.new()
 	await scan.look(level)
 	var geo := level.get_node("Geo")
-	var made: Node = (load(file) as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_MAIN)
+	# Read anew: what the running level has hung into its own copy must not be saved
+	var made: Node = (ResourceLoader.load(file, "", ResourceLoader.CACHE_MODE_IGNORE) as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_MAIN)
+	var shared: Node = (load(file) as PackedScene).instantiate()
 	# What a level's scripts move about is often a mesh out of geo.scn as well
 	var held := {}
-	for m: MeshInstance3D in made.find_children("*", "MeshInstance3D", true, false):
-		held[m.mesh] = made.get_path_to(m)
+	for m: MeshInstance3D in shared.find_children("*", "MeshInstance3D", true, false):
+		held[m.mesh] = shared.get_path_to(m)
+	shared.free()
 	var own := {}
 	for fight in scan.fights:
 		if fight.one == fight.two and fight.one.node is MeshInstance3D and not fight.one.form.title and held.has((fight.one.node as MeshInstance3D).mesh):
