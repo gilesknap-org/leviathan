@@ -7,8 +7,10 @@ const SPOTS: Array[Vector2] = [Vector2(18.4, -29.2), Vector2(19.4, -28.4), Vecto
 const SHELF := 1.9
 ## The boards from the floor up to the ring (dress_east.py): where one gets on, the foot, along them, and a stride further on the ring.
 ## The first is this side of the rib of rock, for the first seven of SPOTS
-const BOARDS: Array[Array] = [[Vector2(23.7, -24.3), Vector2(24.0, -23.9), Vector2(25.8, -21.55), Vector2(25.6, -20.75), Vector2(25.4, -19.9)],
-	[Vector2(31.8, -15.6), Vector2(32.05, -15.3), Vector2(32.92, -12.05), Vector2(32.3, -10.8)]]
+const BOARDS: Array[Array] = [[Vector2(23.7, -25.0), Vector2(24.03, -24.43), Vector2(25.75, -21.38), Vector2(25.74, -20.86), Vector2(25.7, -19.9)],
+	[Vector2(32.0, -15.5), Vector2(32.31, -14.98), Vector2(32.62, -12.42), Vector2(32.24, -11.15), Vector2(32.0, -10.2)]]
+## Near the head of either: whoever starts from standing here, slowly or askew, must not be stopped by a lip
+const STANDING: Array[Vector2] = [Vector2(25.58, -21.68), Vector2(32.58, -12.76)]
 ## How many steps of 1/60 s jump stays down each time. A quick tap by a hand is five or more; one is what the walker does.
 const PRESS := {"hold": 40, "tap": 5, "one step": 1, "crouch": 40, "dash": 40, "fall": 5}
 var player: Player
@@ -67,7 +69,21 @@ func play(args: PackedStringArray) -> void:
 		var from := player.global_position
 		var made: int = await HANDS.run(_tick, player, [Vector3(spot.x, 2.3, spot.y).move_toward(Vector3(0, 2.3, 0), 3.0)], false, false, 6.0)
 		print("TRENCH %s floor %.1f, of 16 out:%s;  %shooks in sight %d;  the walker's hands %s, at %s" % [spot, from.y, line, over, hooks, "out" if made else "HELD", player.global_position.snapped(Vector3.ONE * 0.1)])
-	print("TRENCH %s: walking alone, without a jump, gets out from %d of %d places" % ["HELD" if short else "ok", asked - short, asked])
+	var stopped := 0
+	var starts := 0
+	for n in STANDING.size():
+		if part >= 0 and n != part:
+			continue
+		var along: Vector2 = (BOARDS[n][2] - BOARDS[n][1]).normalized()
+		for aside: float in [-0.25, 0.0, 0.25]:
+			for stick: float in [1.0, 0.5]:
+				await _put(STANDING[n] + along.orthogonal() * aside, 1.0)
+				starts += 1
+				if not await _over_boards(BOARDS[n], stick):
+					stopped += 1
+					print("TRENCH stopped from standing at %s, %.2f aside, stick %.1f: at %s" % [STANDING[n], aside, stick, player.global_position.snapped(Vector3.ONE * 0.01)])
+	print("TRENCH from standing near the head of the boards: %d of %d get on to the ring" % [starts - stopped, starts])
+	print("TRENCH %s: walking alone, without a jump, gets out from %d of %d places" % ["HELD" if short or stopped else "ok", asked - short, asked])
 
 func _tick() -> void:
 	await get_tree().physics_frame
@@ -117,10 +133,10 @@ func _hooks() -> int:
 		return n.get("enabled") and n.global_position.distance_to(eye) <= player.arsenal.info(&"grapple").reach and grapple._sees(eye, n.global_position)).size()
 
 ## Round to the foot of the boards and up them, with nothing but the stick: no jump, no sprint. Who falls on to them only goes on up
-func _over_boards(way: Array) -> bool:
+func _over_boards(way: Array, stick := 1.0) -> bool:
 	var start := Vector2(player.global_position.x, player.global_position.z)
 	var next := 2 if player.global_position.y > 0.9 and start.distance_to(way[2]) < 3.0 else 0
-	Input.action_press(&"move_forward")
+	Input.action_press(&"move_forward", stick)
 	for i in 60 * 9:
 		var here := Vector2(player.global_position.x, player.global_position.z)
 		if here.distance_to(way[next]) < 0.35:
