@@ -206,7 +206,7 @@ def arena(L, m):
     q = at(180 - 24, 17.0); sign(m, "t_37", q[0], f + 1.7, q[2], 200, posts=1.7, scale=1.3)
     for s in (1, -1):
         q = at(s * 108, 13.8); sign(m, "n_load", q[0], f + 5.6, q[2], 0 if s > 0 else 0, posts=1.2)
-    for name, phi, r, yaw in (("mine_cart", 20, 14.6, 40), ("crate_steel", 58, 13.0, 20), ("crate_steel", -62, 12.6, 50), ("generator", 90, 15.6, 90), ("crate_wood", -20, 15.4, 0), ("rubble_rock", -120, 14.2, 60), ("rubble_rock", 124, 13.4, 10), ("barrel", 8, 16.4, 0), ("container", -5, 15.9, -5)):    # nothing with a corner near the mouth of his cave: he is 2.5 m wide and the paths are made for 0.8
+    for name, phi, r, yaw in (("mine_cart", 20, 14.6, 40), ("crate_steel", 58, 13.0, 20), ("crate_steel", -62, 12.6, 50), ("generator", 90, 15.6, 90), ("crate_wood", -20, 15.4, 0), ("rubble_rock", -120, 14.2, 60), ("rubble_rock", 124, 13.4, 10), ("barrel", 8, 16.4, 0), ("container", -5, 16.65, -5)):    # nothing with a corner near the mouth of his cave: he is 2.5 m wide and the paths are made for 0.8
         q = at(phi, r); L.piece(name, q[0], f, q[2], yaw)
     L.decal(CHALK + "c_dunmore", 5.2, f + 2.2, -17.2, (3.4, 1.7), facing="n", depth=1.8); L.decal("blood_drag", 0.6, f, -13.4, (1.8, 4.5)); L.decal("scorch", 4, f, 8, (4, 4)); L.decal("stain", -7, f, -4, (6, 6))
     L.effect("steam", 0, f - 0.4, 5.5, size=(4, 3, 1)); L.effect("embers", 0, f + 2, -18, size=(5, 3, 4)); L.effect("haze", 0, f + 3, 0, size=(16, 5, 16))
