@@ -626,6 +626,27 @@ func next() -> void:
 	check(await until(func() -> bool: return me.controlled), "both can move again")
 	await compare("scene")
 
+## One of the two stands still, for longer than SILENCE where it is loading, and nobody is taken to be gone.
+func still() -> void:
+	var with: int = Coop.link.other
+	for one: String in ["guest", "host"]:
+		await meet(one + "_plays")
+		if side.who == one:
+			OS.delay_msec(12000)
+		else:
+			await wait(13.0)
+		check(Coop.link.other == with and Coop.together(), "still together after the %s stood still for 12 s in play" % one)
+		await meet(one + "_loads")
+		var was: int = Coop.tale.epoch
+		if side.who == one:
+			Game.level_started.connect(func(_l: Node) -> void: OS.delay_msec(30000), CONNECT_ONE_SHOT)
+		if host:
+			Game.enter_level(Game.level_id)
+		check(await until(func() -> bool: return Coop.tale.epoch == was + 1 and not Game.is_busy(), 40.0), "both go into the level again")
+		check(await settled(), "both are in it")
+		check(Coop.link.other == with, "still together after the %s stood still for 30 s in loading" % one)
+		await compare(one)
+
 func rejoin() -> void:
 	if side.who == "guest":
 		await meet("go")
@@ -640,8 +661,7 @@ func rejoin() -> void:
 		var hear := func(text: String, _icon: StringName) -> void: said.append(text)
 		Game.toast.connect(hear)
 		await meet("go")
-		# The line is only given up when a packet is sent again, ever later each time: 50 to 90 s with Link.PATIENCE
-		check(await until(func() -> bool: return "Moss left the game" in said, 95.0), "the host is told that Moss has left")
+		check(await until(func() -> bool: return "Moss left the game" in said, CoopLink.SILENCE + 4.0), "the host is told that Moss has left")
 		check(said.any(func(t: String) -> bool: return t.begins_with("Solo routes open")), "and when there is a way through for one")
 		Game.toast.disconnect(hear)
 		check(me.alive and me.controlled, "the host plays on")
@@ -720,7 +740,7 @@ func hostile() -> void:
 			world = [[&"_ask", 4], [&"_ask_often", 4]],
 			tale = [[&"_arrived", 1], [&"_done_here", 1], [&"_hold", 1]],
 			echo = [[&"_seen", 2], [&"_heard", 2]],
-			link = [[&"_tick", 1], [&"_told_trip", 1]]}
+			link = [[&"_tick", 2], [&"_told_trip", 1]]}
 		for part: String in calls:
 			for c: Array in calls[part]:
 				for j: Variant in junk:

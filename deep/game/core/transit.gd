@@ -129,5 +129,9 @@ func _read(paths: PackedStringArray) -> Array[Resource]:
 	for path in paths:
 		if ResourceLoader.exists(path):
 			out.append(load(path))
+		# The artist's own file, which the finished game goes without, comes before the kit's
+		var own := path.replace("world/kit/", "models/props/").replace(".res", ".glb")
+		if own != path and ResourceLoader.exists(own):
+			out.append(load(own))
 		_done += 1
 	return out

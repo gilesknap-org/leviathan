@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # needs.sh [level...]: writes down in game/core/needs.json what the scripts of each level ask for as it starts, so that it is read ahead
-# behind the loading screen. Run it after a level is built with new models; without names, for every level there is.
+# behind the loading screen, and in game/core/paints the kinds of paint they make. Run it after a level is built with new models; without names, for every level there is.
 set -euo pipefail
 here=$(cd -- "$(dirname -- "$0")" && pwd)
 list=$here/../game/core/needs.json
@@ -12,6 +12,10 @@ for level in "$@"; do
 	"$here/run.sh" headless --script res://tests/loading.gd -- "levels=$level" "write=$out" 2>&1 | grep -E "^NEEDS|SCRIPT ERROR" &
 done
 wait
+mkdir -p "$here/../game/core/paints"
+for level in "$@"; do
+	[ ! -f "$out/$level.res" ] || cp "$out/$level.res" "$here/../game/core/paints/"
+done
 python3 - "$list" "$out" "$@" <<'P'
 import json, os, sys
 path, out, levels = sys.argv[1], sys.argv[2], sys.argv[3:]

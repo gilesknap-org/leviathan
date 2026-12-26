@@ -31,6 +31,9 @@ func grow(high: Texture2D, paint: Texture2D) -> void:
 	var share: float = Quality.get_value("scatter")
 	var rng := RandomNumberGenerator.new()
 	for kind: Array in KINDS:
+		# While the level is still coming in, a kind to a picture, or the loading screen stands still
+		if Game.placing:
+			await get_tree().process_frame
 		# A flower far off stands where the same flower stands close by
 		rng.seed = hash(String(kind[0]).trim_suffix("Far"))
 		var look := ShaderMaterial.new()
