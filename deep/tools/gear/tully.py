@@ -1,7 +1,7 @@
 """Tully, the salvage robot. Painted like a small ship, with what was left over from the Nellie: cream above, red lead
 below, and a waterline. One big camera eye with steel lids does all the acting.
 
-run.sh blender tully.py -- [model] [anim]     Blender space: +Y forward, +Z up, origin between the feet.
+run.sh blender tully.py -- [model] [anim] [door]     Blender space: +Y forward, +Z up, origin between the feet.
 """
 import json
 import math
@@ -762,6 +762,53 @@ def clips():
     return out
 
 
+def door_clips():
+    """For the measuring door in the Kettle. They go into a file of their own, tully_door.glb, so that tully.glb need not be built again."""
+    out = []
+
+    def add(name, L, marks=None):
+        def dec(f):
+            out.append(PClip(name, L, f, False, marks))
+            return f
+        return dec
+
+    @add('tall', 3.2)      # one metre thirty, if everything helps
+    def _(t):
+        g = float(K((0, 0), (.16, -.35), (.62, 1.08), (.80, 1), (3.2, 1))(t)[0])
+        P = hang({}, (-8 * g, -3 * g, 0), (-8 * g, 3 * g, 0), 24 - 16 * g, 24 - 16 * g, 18 + 10 * g)
+        P['torso'] = (-5 * g, 0, 0)
+        P['neck'] = (0, 0, .022 * g, -4 * g, 0, 0)
+        P['head'] = (-5 * g, 0, 0)
+        P.update(lids(.12 - .10 * g, .10 - .06 * g, blink(t, .10, 2.1)))
+        P['plant_l'] = (FOOT['l'] + V((.030 * g, 0, 0)), 0, 6 - 6 * g)
+        P['plant_r'] = (FOOT['r'] + V((-.030 * g, 0, 0)), 0, -6 + 6 * g)
+        return stand(whip(P, t, 1 + 3 * bump(t, .62, .12), 2.5), -.006 + .010 * g)
+
+    @add('foot', 4.4, {'down': 2.75})      # looks at it, lifts it, turns it to be seen, points, and puts it down
+    def _(t):
+        look = float(K((0, 0), (.40, 1), (2.95, 1), (3.35, 0), (4.4, 0))(t)[0])
+        w = float(K((0, 0), (.30, 0), (.62, 1), (2.70, 1), (3.10, 0), (4.4, 0))(t)[0])      # weight on the left leg
+        up = float(K((0, 0), (.55, 0), (.72, .15), (1.10, 1.06), (1.25, 1), (2.35, 1), (2.60, .45), (2.75, 0), (4.4, 0))(t)[0])
+        show = float(K((0, 0), (1.15, 0), (1.45, 1), (1.85, -1), (2.20, 0), (4.4, 0))(t)[0])
+        pt = float(K((0, 0), (.80, 0), (1.25, 1.05), (1.40, 1), (2.45, 1), (2.90, 0), (4.4, 0))(t)[0])
+        clank = ringing(t, 2.75, 6, 9)
+        P = {'hips_r': (3 * w, -5 * w, 0)}
+        hang(P, (-6 * w, 14 * w, 0), (34 * pt, -9 * pt, 10 * pt), 26 + 8 * w, 26 - 14 * pt, 18)
+        for n, c in (('a', 4), ('b', 40), ('c', 40)):   # one claw out, the others folded
+            v = 18 + (c - 18) * max(0, min(1, pt))
+            f = 1 if n != 'c' else -1
+            P[f'claw_{n}1_r'] = (f * (12 - v * .8), 0, 0)
+            P[f'claw_{n}2_r'] = (-f * v * .8, 0, 0)
+        P['torso'] = (12 * look, 4 * w, -5 * w)
+        P['neck'] = (5 * look, 0, 0)
+        P['head'] = (22 * look + 2 * clank, 0, -9 * look)
+        P['eye'] = (6 * look, 0, -4 * show)
+        P.update(lids(.14, .10, blink(t, .20, 2.95, 3.9)))
+        P['plant_r'] = (FOOT['r'] + V((.020 * up, .120 * up, .105 * up)), 14 * up, -6 - 8 * up + 24 * show)
+        return stand(whip(P, t, 1.5 + 5 * bump(t, 2.78, .10), 2.5), -.006 - .012 * w, -.055 * w, -.012 * w)
+    return out
+
+
 def armature():
     ad = bpy.data.armatures.new('tully_rig')
     ob = bpy.data.objects.new('tully', ad)
@@ -826,9 +873,30 @@ def build_anim():
         f.write('\n')
 
 
+def build_door():
+    """The skeleton and the clips of door_clips() alone; one triangle keeps the skeleton a skeleton."""
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.context.scene.render.fps = 30
+    arm = armature()
+    me = bpy.data.meshes.new('none')
+    me.from_pydata([(0, 0, .4), (.001, 0, .4), (0, .001, .4)], [], [(0, 1, 2)])
+    ob = bpy.data.objects.new('none', me)
+    bpy.context.scene.collection.objects.link(ob)
+    for n in BONES:
+        ob.vertex_groups.new(name=n).add([0, 1, 2], 1. if n == 'hips' else 0., 'REPLACE')
+    fp.skin(ob, arm)
+    an = FK(arm)
+    acts = [an.bake(c) for c in door_clips()]
+    arm.animation_data_create()
+    arm.animation_data.action = acts[0]
+    fp.export(os.path.join(fp.OUT, 'tully_door.glb'))
+
+
 if __name__ == '__main__':
     a = [x for x in sys.argv[sys.argv.index('--') + 1:] if not x.startswith('--')] or ['model', 'anim']
     if 'model' in a:
         fp.build_model(W)
     if 'anim' in a:
         build_anim()
+    if 'door' in a:
+        build_door()
