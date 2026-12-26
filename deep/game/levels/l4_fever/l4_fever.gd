@@ -19,6 +19,7 @@ const PLACES := [
 	{flag = &"l4_gate", at = Vector3(0, 2, -34), reach = 14.0},
 ]
 
+const TO_HEAL: Array[String] = ["", "Heal two more areas. Two lamps are still amber", "Heal the last area. One lamp is still amber", "Return to the Breathing Hall"]
 ## Seconds the cure takes to run from a node to the edge of its place.
 const CURE := 14.0
 const BLUE := Color("8fb8ff")
@@ -290,7 +291,8 @@ func _heal(i: int) -> void:
 		get_tree().create_timer(3.0, false).timeout.connect(func() -> void:
 			_lay_out()
 			_all_healed()
-			Game.set_objective(["", "Heal two more areas. Two lamps are still amber", "Heal the last area. One lamp is still amber", "Return to the Breathing Hall"][burnt()]))
+			Game.set_objective(TO_HEAL[burnt()])
+			keep_progress())
 
 ## Burning a node goes through the small ones round it.
 func _scour(node: FeverNode) -> void:
@@ -390,6 +392,9 @@ func _physics_process(delta: float) -> void:
 			under.done = true
 	if burnt() == 3 and not Game.flag(&"l4_lamps") and Coop.players().any(func(p: Player) -> bool:
 			return Vector2(p.global_position.x, p.global_position.z).length() < 28.0 and p.global_position.y > -2.0 and p.global_position.y < 16.0):
+		# The longest fight of the level: a death in it costs only it
+		if not Game.in_combat():
+			keep_progress($Play/HallFloor)
 		Game.set_flag(&"l4_lamps")
 		Game.set_objective("Defend the hall until the gate opens")
 	if Game.flag(&"l4_bore"):

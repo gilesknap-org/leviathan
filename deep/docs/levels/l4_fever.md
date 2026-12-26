@@ -198,6 +198,8 @@ Everything a player can read on this level, except the lines in `core/script.jso
 
 **Objectives** (`layout.py`, `play.py`, `l4_fever.gd`, `fever_node.gd`): Go down the rope and follow the beat; Heal the gardens, nursery and canal. Watch the lamps above the gate; Go through the gate; Shoot the feeders, then burn the node; Go quietly. Something here is frightened; Ride a clot. Lean to steer; Follow the rig; Go past the wardens into the hall; Defend the hall until the gate opens; Break %d more feeder%s; Burn out the node; Heal two more areas. Two lamps are still amber; Heal the last area. One lamp is still amber; Return to the Breathing Hall.
 
+**Saves besides the checkpoints:** after each healed place, and at HallFloor just before the hall is attacked (`keep_progress`).
+
 **Prompt** (`fever_node.gd`): Burn out the node.
 
 **Secrets**: Carried, The Small Ones, Went Down the Wrong Way, What the Garden Kept, The First Core, Behind the Breath, Thanked for Their Patience.

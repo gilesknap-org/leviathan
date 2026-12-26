@@ -28,6 +28,8 @@ var walked: MapWalk
 
 var _seen_zones := {}
 var _loose := {}
+var _keeping := false
+var _keep_at: Checkpoint
 
 func _enter_tree() -> void:
 	# Scenery may be animated per frame; bodies that move in physics opt back in.
@@ -153,6 +155,31 @@ func save_state() -> Dictionary:
 	# Things already used up and gone from the tree.
 	out.items.merge(_loose)
 	return out
+
+## Save what has just been won, as soon as the fighting is over: checkpoints save once, and the next may be far off or used up.
+## A death leads back to the last checkpoint, or to `at` when it is given. Tops nobody up.
+func keep_progress(at: Checkpoint = null) -> void:
+	if at:
+		_keep_at = at
+	if _keeping:
+		return
+	_keeping = true
+	while Game.in_combat() or Story.in_cutscene or Game.is_busy():
+		await get_tree().create_timer(0.5, false).timeout
+	_keeping = false
+	var place := _keep_at
+	_keep_at = null
+	# Left behind meanwhile, or lost: that must not write over the save
+	if Coop.guest or finished or process_mode == PROCESS_MODE_DISABLED or not player.alive or not (place or Game.checkpoint_id):
+		return
+	var was := Game.checkpoint_id
+	if place:
+		Game.checkpoint_id = place.save_key()
+	if Game.save():
+		Sfx.play(&"checkpoint")
+		Game.checkpoint_reached.emit()
+	else:
+		Game.checkpoint_id = was
 
 func load_state(data: Dictionary) -> void:
 	_seen_zones = data.get("zones", {})
