@@ -84,7 +84,8 @@ func _start() -> void:
 	_wire("ParadeCue", &"player_entered", func(_p: Player) -> void: _maybe_parade())
 	if Game.flag(&"heights_parade_done") and Game.flag(&"heights_paid"):
 		_node("CableCar").call(&"admit")
-	if Game.flag(&"heights_token_arcade") and _node("GalleryGame"):
+	var fight := _node("FightArcade") as EncounterZone
+	if Game.flag(&"heights_arcade_done") or fight and fight.running:
 		_node("GalleryGame").set("stopped", true)
 	_wire("FirstLook", &"player_entered", func(_p: Player) -> void: _first_look())
 	if tokens() == 3:
