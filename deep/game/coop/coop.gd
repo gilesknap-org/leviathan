@@ -64,6 +64,14 @@ func players() -> Array[Player]:
 		out.insert(0 if guest else 1, people.partner)
 	return out
 
+## Whoever of those still standing is nearest to this place. Alone, always the player.
+func nearest(at: Vector3) -> Player:
+	var best: Player
+	for p in players():
+		if p.alive and (not best or at.distance_to(p.global_position) < at.distance_to(best.global_position)):
+			best = p
+	return best if best else (Game.level as Level).player
+
 ## The other one, or null.
 func partner_of(player: Player) -> Player:
 	for p in players():
