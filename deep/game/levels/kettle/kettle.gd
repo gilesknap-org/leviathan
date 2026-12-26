@@ -71,6 +71,7 @@ func _lay_charts() -> void:
 		var charts := (load(path) as PackedScene).instantiate()
 		spot.add_child(charts)
 		var talk := ChartsTalk.new()
+		talk.name = "ChartsTalk"
 		talk.puzzle = charts
 		add_child(talk)
 		spot.add_child(PuzzleRoom.keep("charts", Vector3(4, 3, 4), Vector3(0, 1.4, 0), Vector3(0, 0.05, 0)))

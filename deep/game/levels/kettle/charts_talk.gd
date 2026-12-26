@@ -14,7 +14,8 @@ var puzzle: ChartsPuzzle
 var _kit: Survivor
 var _tully: Survivor
 var _bow := 0.0
-var _left := 0.0
+## Kit is here for it, on this machine.
+var _on := false
 var _turn := 0.0
 
 func _ready() -> void:
@@ -22,36 +23,51 @@ func _ready() -> void:
 	set_process(false)
 
 func _begin() -> void:
+	# Of two, the host says when; both see it
+	if Coop.guest:
+		return
 	await get_tree().create_timer(LIGHTS, false).timeout
 	_kit = People.find(get_tree(), &"kit")
-	_tully = People.find(get_tree(), &"tully")
 	while _kit and not _free():
 		await get_tree().create_timer(0.4, false).timeout
 		if not is_inside_tree():
 			return
+	if _kit:
+		Coop.tell(self, &"come")
+
+func coop_told(what: StringName, _value: Variant) -> void:
+	if what == &"come" and not _on:
+		_come()
+	elif what == &"go" and _on:
+		_go()
+
+func _come() -> void:
+	_kit = People.find(get_tree(), &"kit")
+	_tully = People.find(get_tree(), &"tully")
 	if not _kit:
 		return
+	_on = true
 	set_process(true)
 	_turn = _kit.turn
 	_kit.gaze = _mark(1)
+	Story.line_started.connect(_on_line)
 	await _kit.stroll(PackedVector3Array(WALK), false, 1.1)
-	if not is_inside_tree():
+	if not is_inside_tree() or not _on:
 		return
 	_kit.turn = 0.0
 	var way := _mark(2) - _kit.global_position
 	_kit.create_tween().set_trans(Tween.TRANS_SINE).tween_property(_kit, "_home", _kit._home + angle_difference(_kit._home, atan2(-way.x, -way.z)), 0.5)
 	_bow = BOW
-	Story.line_started.connect(_on_line)
-	_left = 12.0
-	if not Coop.guest:
-		var chat := Chat.start(_kit, puzzle.level_player(), People.conversations(&"charts", &"solved")[0])
-		if chat:
-			await chat.ended
-		_left = 0.0
-	while _left > 0.0:
-		await get_tree().process_frame
-		if not is_inside_tree():
-			return
+	if Coop.guest:
+		return
+	var chat := Chat.start(_kit, puzzle.level_player(), People.conversations(&"charts", &"solved")[0])
+	if chat:
+		await chat.ended
+	if is_inside_tree():
+		Coop.tell(self, &"go")
+
+func _go() -> void:
+	_on = false
 	Story.line_started.disconnect(_on_line)
 	_bow = 0.0
 	_kit.turn = _turn
@@ -76,17 +92,16 @@ func _mark(sheet: int) -> Vector3:
 ## From mark to mark, up when there is an answer, and back to the paper when it is a worse one.
 func _on_line(id: StringName) -> void:
 	var length := Story.voice_length(id, Story.find_line(id).get("text", ""))
-	_left = length + 3.0
 	match id:
 		&"pz_charts_done_1":
 			var eyes := create_tween()
 			for sheet: int in [1, 2, 3]:
-				eyes.tween_callback(func() -> void: _kit.gaze = _mark(sheet))
+				eyes.tween_callback(_look_at.bind(sheet))
 				eyes.tween_interval(length / 3.0)
 		&"pz_charts_done_2":
 			var eyes := create_tween()
 			for sheet: int in [3, 2, 1]:
-				eyes.tween_callback(func() -> void: _kit.gaze = _mark(sheet))
+				eyes.tween_callback(_look_at.bind(sheet))
 				eyes.tween_interval((length + 1.0) / 3.0)
 		&"pz_charts_done_3":
 			_bow = 0.0
@@ -98,6 +113,10 @@ func _on_line(id: StringName) -> void:
 		&"pz_charts_done_5":
 			_bow = BOW * 0.7
 			_kit.gaze = _mark(1)
+
+func _look_at(sheet: int) -> void:
+	if _on:
+		_kit.gaze = _mark(sheet)
 
 func _process(delta: float) -> void:
 	_kit.body.bow(_bow, delta)
