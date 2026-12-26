@@ -109,7 +109,7 @@ func _stop() -> void:
 	Coop.tell(self, &"turn", false)
 	_lever.enabled = true
 	Sfx.play(&"metal_groan", global_position + Vector3.DOWN * 6.0, 6.0)
-	Game.set_objective("Pull the lever again")
+	Game.set_objective(HeightsLevel.goal())
 
 func _physics_process(delta: float) -> void:
 	_clock += delta
