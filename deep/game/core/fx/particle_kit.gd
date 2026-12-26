@@ -25,6 +25,7 @@ const KINDS := {
 	gore = {n = 44, life = 0.9, v = [2.0, 8.0], spread = 120, g = -13, s = [0.04, 0.13], grow = 0.5, tex = "dot", a = "860a0c", b = "3a0203c0", stretch = 2.2},
 	acid = {n = 30, life = 0.7, v = [1.5, 6.0], spread = 75, g = -13, s = [0.04, 0.12], grow = 0.4, tex = "dot", a = "c8f53c", b = "6f9a10a0", stretch = 2.0, energy = 1.6},
 	acid_haze = {n = 8, life = 1.6, v = [0.3, 1.0], spread = 70, g = 0.4, s = [0.4, 0.9], grow = 2.2, tex = "smoke_1", a = "a8d83050", b = "a8d83000", drag = 1.5},
+	steam = {n = 10, life = 1.4, v = [0.8, 2.4], spread = 26, g = 1.0, s = [0.3, 0.7], grow = 2.4, tex = "smoke_0", a = "e8eef060", b = "e8eef000", drag = 1.5},
 	muzzle_smoke = {n = 4, life = 0.7, v = [0.5, 1.6], spread = 14, g = 0.7, s = [0.05, 0.1], grow = 4.0, tex = "smoke_0", a = "c8c4bc38", b = "c8c4bc00", drag = 3.0},
 	fireball = {n = 26, life = 0.65, v = [1.5, 7.0], spread = 180, g = 1.5, s = [0.7, 1.5], grow = 1.8, tex = "smoke_1", a = "ffc060e0", b = "b0280800", add = true, drag = 4.0, energy = 3.5},
 	black_smoke = {n = 20, life = 2.6, v = [0.8, 3.5], spread = 180, g = 1.3, s = [0.8, 1.6], grow = 2.6, tex = "smoke_0", a = "1a171590", b = "2a262300", drag = 2.0},
