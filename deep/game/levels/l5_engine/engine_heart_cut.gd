@@ -27,6 +27,15 @@ static func skin(painted: StandardMaterial3D) -> ShaderMaterial:
 	m.set_shader_parameter(&"flesh_nrh", load("res://world/textures/flesh/nrh.webp"))
 	m.set_shader_parameter(&"emission", painted.emission)
 	m.set_shader_parameter(&"emission_adds", painted.emission_operator == BaseMaterial3D.EMISSION_OP_ADD)
+	return _open(m)
+
+## What her still shadow wears.
+static func shade() -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://levels/l5_engine/heart_shade.gdshader")
+	return _open(m)
+
+static func _open(m: ShaderMaterial) -> ShaderMaterial:
 	var from := PackedVector4Array()
 	var to := PackedVector3Array()
 	for way in WAYS:

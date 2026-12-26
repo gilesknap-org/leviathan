@@ -62,7 +62,12 @@ func _someone_near(e: Enemy) -> bool:
 	return _players().any(func(p: Player) -> bool: return p.global_position.distance_to(e.global_position) < NEAR and e.senses.clear_to(p))
 
 func _has_way(e: Enemy) -> bool:
-	return _players().any(func(p: Player) -> bool: return way(e, e.global_position, p.global_position))
+	return _players().any(func(p: Player) -> bool: return _on_the_way(e, p) or way(e, e.global_position, p.global_position))
+
+## The way they are already going ends at the player: no need to search for it a second time.
+func _on_the_way(e: Enemy, p: Player) -> bool:
+	var path := e.agent.get_current_navigation_path() if e.is_hunting() else PackedVector3Array()
+	return not path.is_empty() and path[-1].distance_to(p.global_position) < 2.0
 
 ## As far as they themselves can see one: their search ends after as many pieces of floor as this one.
 static func way(e: Enemy, from: Vector3, to: Vector3) -> bool:
