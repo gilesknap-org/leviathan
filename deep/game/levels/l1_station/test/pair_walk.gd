@@ -99,19 +99,20 @@ func _all_steps(to: int) -> void:
 			return
 	if to >= STEPS.size() - 1:
 		_good(await _until(func() -> bool: return _level.finished and _level.hud._open is Summary, 90.0), "both see how it went")
-		await _the_end()
-	if is_instance_valid(_bot):
-		_bot.release_all()
+	_bot.release_all()
 	_good(stuck == 0, "nobody needed help from outside: %d times" % stuck)
 	_say("over in %.0f s, hurt %d, down %d times, back to a checkpoint %d times, %s" % [clock, hurt, downs, retries, _state()])
 	await _meet("over")
+	if to >= STEPS.size() - 1:
+		await _the_end()
 
 ## There is no more for two yet: a card that says so, and back to where a game is chosen, still joined.
 func _the_end() -> void:
 	await get_tree().create_timer(2.0).timeout
 	(_level.hud._open as Summary)._go_on()
 	_good(await _until(func() -> bool: return _level.hud._open is CoopRestScreen, 40.0), "both are told that there is no more yet")
-	await _meet("told")
+	_note("told")
+	await _until(func() -> bool: return _noted("told"), 30.0)
 	_bot.free()
 	if host:
 		_good(SaveFile.read().waiting, "and the save waits for it")
@@ -243,11 +244,11 @@ func _digest() -> Dictionary:
 		weapons = Game.loadout.weapons.duplicate(), amber = Game.loadout.amber, keys = Game.loadout.keys.duplicate(), foes = Coop.foes.count(),
 		checkpoint = Game.checkpoint_id}
 
-func _compare(what: String) -> void:
+func _compare(what: String, looks := 4) -> void:
 	var mine := {}
 	var theirs: Variant
 	# Something may be on its way at the moment of looking.
-	for turn in 4:
+	for turn in looks:
 		for i in 50:
 			await _tick()
 		mine = _digest()
@@ -267,6 +268,8 @@ func _compare(what: String) -> void:
 					odd.append("%s %s: %s here, %s there" % [k, id, mine[k].get(id), theirs[k].get(id)])
 		elif var_to_str(mine[k]) != var_to_str(theirs[k]):
 			odd.append("%s: %s here, %s there" % [k, mine[k], theirs[k]])
+	if mine.foes != theirs.foes:
+		_say("enemies here: %s" % [Coop.foes.roll()])
 	_good(odd.is_empty(), "%s: both agree%s" % [what, "" if odd.is_empty() else " not on " + "; ".join(odd)])
 
 func _pal() -> CoopPartner:

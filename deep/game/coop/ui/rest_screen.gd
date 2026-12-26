@@ -23,8 +23,10 @@ func _build() -> void:
 		menu.add_child(CoopScreen._note("Waiting for Marlow..."))
 		menu.add_child(space(12))
 		menu.add_child(CoopScreen._wide(button("Leave the game", func() -> void:
-			close()
-			Game.to_title())))
+			# It is lit already when the card comes up, and somebody may still be pressing.
+			confirm(CoopScreen.exit_warning(), "Leave", func() -> void:
+				close()
+				Game.to_title()))))
 	else:
 		menu.add_child(CoopScreen._wide(button("Return to your game", Coop.tale.go_home, true, 32)))
 

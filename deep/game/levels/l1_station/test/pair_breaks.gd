@@ -25,7 +25,7 @@ func play(args: PackedStringArray) -> void:
 	folder = OS.get_environment("XDG_DATA_HOME").get_base_dir()
 	calm = "calm" in args[2]
 	Settings.volatile = true
-	at_step = int(args[2])
+	at_step = int(args[2].get_slice("-", 0))
 	_skip_scenes()
 	if await _back_in():
 		await _all_steps(at_step)
@@ -49,7 +49,8 @@ func _back_in() -> bool:
 		if desk.tap:
 			desk.act(&"tap", 0, null)
 	await _meet("in again")
-	await _compare("in again")
+	# Everything in the level goes over first, and the enemies after it: with packets lost that has taken more than 3 s.
+	await _compare("in again", 12)
 	return true
 
 func _meet(what: String) -> void:
