@@ -12,6 +12,10 @@ func _build() -> void:
 	menu.add_child(heading(Game.title(), level.title if level else "Paused"))
 	menu.add_child(space(46))
 	menu.add_child(button("Resume", close))
+	if Game.looking:
+		menu.add_child(button("Back to your story", func() -> void:
+			close()
+			Game.back_to_story()))
 	menu.add_child(button("Journal", func() -> void: push(JournalScreen.new())))
 	if Notebook.has_map():
 		menu.add_child(button("Map", func() -> void: push(Notebook.new())))
@@ -22,9 +26,10 @@ func _build() -> void:
 		CoopScreen.add_to_pause(self, menu)
 	if Coop.host:
 		menu.add_child(button("Load last checkpoint", func() -> void:
-			confirm("Go back to the last checkpoint? Anything since then is lost.", "Go back", _reload)))
+			confirm("Go back to the last checkpoint? What you have found is kept." if Game.looking else "Go back to the last checkpoint? Anything since then is lost.",
+				"Go back", _reload)))
 	menu.add_child(button("Return to title screen", func() -> void:
-		confirm(CoopScreen.exit_warning(), "Leave", _leave)))
+		confirm("Return to the title screen? What you have found is kept." if Game.looking else CoopScreen.exit_warning(), "Leave", _leave)))
 	var side := column(26)
 	side.set_anchors_and_offsets_preset(PRESET_RIGHT_WIDE)
 	side.offset_left = -560
