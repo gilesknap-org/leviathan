@@ -4792,11 +4792,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.35, -22.734, -97.1)
 script = ExtResource("52_5bw5o")
 
 [node name="LiftSwitch" type="Node3D" parent="Play" unique_id=1009141419]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 3.55, -22.7, -100.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.03, -22.8, -102.4)
 script = ExtResource("81_im4jq")
 flag = &"l1_lift"
 verb = "Take the lift down"
 hold_time = 0.5
+
+[node name="Lever" type="Node3D" parent="Play/LiftSwitch" unique_id=1377204518]
 
 [node name="MarkLift" type="Marker3D" parent="Play" unique_id=331621076]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -23, -101)

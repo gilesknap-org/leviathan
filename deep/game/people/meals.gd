@@ -27,9 +27,14 @@ static func eat(meal: StringName) -> void:
 	Game.set_flag(&"meal", String(meal))
 	Game.set_flag(&"meal_level", "")
 	if meal == &"toast":
-		# Over the usual limit if need be: it is in the other pocket.
-		Game.loadout.injectors += 1
-		Game.loadout.changed.emit()
+		pocket(Game.loadout)
+		if Coop.together():
+			pocket(Coop.people.theirs)
+
+## Over the usual limit if need be: it is in the other pocket.
+static func pocket(of: Loadout) -> void:
+	of.injectors += 1
+	of.changed.emit()
 
 func _on_level(level: Node) -> void:
 	FoodHoist.join(level)

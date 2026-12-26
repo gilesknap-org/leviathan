@@ -48,6 +48,11 @@ func _direct() -> void:
 	lamp_front.position = Vector3(0.31, 3.2, -1.05)
 	lamp_front.rotation_degrees.x = -9.0
 	_saw = loop(&"foreman_saw", _dunmore, 2.0)
+	# The other one is a pace away, and has understood a moment sooner.
+	var pal := other(Vector3(2.5, -36, -7.7), 4.0)
+	if pal:
+		pal.look(_dunmore)
+		act(after(&"fore_02", 0.45), pal.play.bind(&"aim"))
 
 	var turn := after(&"fore_01", 1.0)
 	var walk := turn + 2.7

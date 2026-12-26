@@ -14,6 +14,11 @@ func _direct() -> void:
 	var eye := player.view.camera
 	var tully := actor(TULLY, Vector3(16.1, -8.8, 83.9), -128.0)
 	tully.hide()
+	var pal := other(Vector3(18.55, -8.8, 85.75), 50.0)
+	if pal:
+		pal.look(Vector3(15.4, -7.9, 85.2))
+		act(after(&"pump_04", 0.5), pal.look.bind(BUCKET))
+		act(after(&"pump_05", 0.35), pal.look.bind(Vector3(15.3, -6.6, 86.4)))
 	var bolts := _bolts()
 	# Marlow looks up, and there it is.
 	shot(0.0, eye.global_position, eye.global_position - eye.global_basis.z * 3.0, {to = Vector3(18.4, -6.9, 82.0), look_to = Vector3(14.9, -7.6, 86.6), fov = eye.fov, fov_to = 58.0, ease = -2.0})

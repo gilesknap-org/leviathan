@@ -29,7 +29,8 @@ func _run() -> void:
 	coop = root.get_node("Coop")
 	real = StringName(args[4]) if args.size() > 4 else &""
 	if not real:
-		game.level_paths = {&"l1_station": LEVEL, &"l2_workings": LEVEL, &"l3_cisterns": LEVEL}
+		# The two between them are passed over, as if they were not built yet
+		game.level_paths = {&"l1_station": LEVEL, &"kettle": "", &"heights": "", &"l2_workings": LEVEL, &"l3_cisterns": LEVEL}
 		coop.trying = [&"l2_workings"] as Array[StringName]
 	acts = load("res://coop/tests/acts.gd").new()
 	acts.side = self

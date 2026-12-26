@@ -101,6 +101,25 @@ func partner_name() -> String:
 func together() -> bool:
 	return active and link.other != 0 and is_instance_valid(people.partner)
 
+## Everyone in the level is on their feet. Alone, whether the player is.
+func all_up() -> bool:
+	return players().all(func(p: Player) -> bool: return p.alive)
+
+## For what the story does next: a partner who is down has not lost, so it waits until they are helped up. False when it is
+## over for them: then nothing should follow. Alone it answers at once.
+func until_up() -> bool:
+	while together() and not all_up():
+		await get_tree().create_timer(0.25, false).timeout
+	return all_up()
+
+## Everyone is on their feet and near enough to leave from here. Alone nobody is asked to come.
+func gathered(at: Vector3, reach := 5.0) -> bool:
+	return not together() or players().all(func(p: Player) -> bool: return p.alive and p.global_position.distance_to(at) < reach)
+
+## What a way out says until then.
+func wait_for_them() -> String:
+	return "Wait for " + partner_name()
+
 ## What two may play: every story chapter marked safe for two. The course made for two comes first when it is tried.
 func chapters() -> Array[Dictionary]:
 	var out: Array[Dictionary] = Game.LEVELS.filter(func(l: Dictionary) -> bool: return l.pair or l.id in trying)
