@@ -13,6 +13,9 @@ const GAMES := {
 
 ## Record a result. Returns true when it is the player's best so far.
 static func post(game: StringName, value: int) -> bool:
+	if Coop.guest:
+		# One board for both, and the host keeps it
+		Coop.tale.post(game, value)
 	var all: Dictionary = (Game.flags.get("scores", {}) as Dictionary).duplicate(true)
 	var before: Variant = all.get(String(game))
 	var low: bool = GAMES.get(game, {}).get("low", false)

@@ -35,7 +35,8 @@ func _heard() -> StringName:
 
 func can_use(player: Player) -> bool:
 	var lamb := People.find(get_tree(), &"lamb")
-	return super(player) and not Game.flag(_heard()) and not _lines().is_empty() and lamb != null and not lamb.startled and not lamb.strolling
+	# Of two it is Marlow who is asked, and the other one hears it
+	return super(player) and not Coop.guest and not Game.flag(_heard()) and not _lines().is_empty() and lamb != null and not lamb.startled and not lamb.strolling
 
 func _opened() -> void:
 	_lamb = People.find(get_tree(), &"lamb")

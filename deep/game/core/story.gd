@@ -23,6 +23,7 @@ var _token := 0
 var _voice := AudioStreamPlayer.new()
 var _captions: Captions
 var _player: CutscenePlayer
+var _places := {}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -59,6 +60,20 @@ func can_direct() -> bool:
 
 func line(section: String, id: StringName) -> Dictionary:
 	return script_data.get(section, {}).get(String(id), {})
+
+## A line by its name alone, wherever it stands: in play, a scene or a chat.
+func find_line(id: StringName) -> Dictionary:
+	if _places.is_empty():
+		for scene: Array in script_data.get("cutscenes", {}).values():
+			for entry: Dictionary in scene:
+				_places[StringName(entry.get("id", ""))] = entry
+		for who: Dictionary in script_data.get("chatter", {}).values():
+			for stage: Array in who.values():
+				for talk: Array in stage:
+					for entry: Dictionary in talk:
+						_places[StringName(entry.get("id", ""))] = entry
+	var found := line("direct", id)
+	return found if found else _places.get(id, {})
 
 func who_name(who: String) -> String:
 	return script_data.get("names", {}).get(who, who.to_upper())

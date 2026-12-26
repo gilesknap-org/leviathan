@@ -125,6 +125,8 @@ func other(at: Vector3, yaw := 0.0, clip := &"idle", under: Node3D = self) -> Co
 	extra.position = at
 	extra.rotation_degrees.y = yaw
 	extra.setup(Coop.number(Coop.people.partner) if Coop.together() else stand_in, clip)
+	if under != self:
+		_loops.append(extra)		# goes with the scene, not with what it stands on
 	return extra
 
 func lamp(at: Vector3, color: Color, energy: float, reach: float, under: Node3D = self, shadows := false) -> OmniLight3D:
