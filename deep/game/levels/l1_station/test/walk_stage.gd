@@ -45,7 +45,7 @@ const STEPS := [
 	["gallery", "go", Vector3(-26, -14, -80), ""],
 	["past the arch", "go", Vector3(-31.5, -14.2, -92), ""],
 	["lift station", "go", Vector3(-1, -24, -100), ""],
-	["lift", "use", Vector3(2.4, -24, -99.2), "LiftSwitch"],
+	["lift", "use", Vector3(2, -24, -102.2), "LiftSwitch"],
 ]
 const REACH := 1.5
 
@@ -111,6 +111,8 @@ class Walker extends Bot:
 				_aside = 0.7
 				_side = -_side
 
+## What is played: these, or those of a stage that extends this one.
+var steps: Array = STEPS
 var trace := false
 var clock := 0.0
 var hurt := 0.0
@@ -166,18 +168,18 @@ func play(args: PackedStringArray) -> void:
 		var watch: Node = preload("res://levels/l1_station/test/watch.gd").new()
 		add_child(watch)
 		watch.begin(opt)
-	for i in STEPS.size():
+	for i in steps.size():
 		if i < int(opt.from) or i > int(opt.to):
 			continue
 		if i == int(opt.from) and i > 0:
 			await _jump_in(i)
 		var began := clock
-		await _step(STEPS[i])
+		await _step(steps[i])
 		await _gather()
 		if dead:
-			print("WALK FAILED: died on the way to '%s'" % STEPS[i][0])
+			print("WALK FAILED: died on the way to '%s'" % steps[i][0])
 			return
-		_say("%-15s %4.0f s, %s" % [STEPS[i][0], clock - began, _state()])
+		_say("%-15s %4.0f s, %s" % [steps[i][0], clock - began, _state()])
 	for i in 120:
 		await _tick()
 	print("WALK %s in %.0f s, hurt %d, stuck %d" % ["COMPLETE" if _level.finished and not stuck else ("finished with help" if _level.finished else "NOT FINISHED"), clock, hurt, stuck])
@@ -192,7 +194,7 @@ func _jump_in(at: int) -> void:
 		for id: String in ["WashroomBite", "CommonFight", "ShopFight", "HubAmbush", "TunnelFight"]:
 			(_find(id) as EncounterZone).done = true
 	for i in at:
-		var s: Array = STEPS[i]
+		var s: Array = steps[i]
 		if s[1] in ["use", "take"]:
 			var node := _find(s[3])
 			if node is Interactable:
@@ -204,8 +206,8 @@ func _jump_in(at: int) -> void:
 			if s[3] == "MainSwitch":
 				Story.stop()
 	for k in range(at - 1, -1, -1):
-		if STEPS[k][1] != "clear" and STEPS[k][2] != Vector3.INF:
-			_player.global_position = STEPS[k][2] + Vector3.UP * 0.3
+		if steps[k][1] != "clear" and steps[k][2] != Vector3.INF:
+			_player.global_position = steps[k][2] + Vector3.UP * 0.3
 			break
 	for i in 30:
 		await get_tree().physics_frame
@@ -539,6 +541,8 @@ func _here() -> Vector3:
 	return _player.global_position.snapped(Vector3.ONE * 0.1)
 
 func _state() -> String:
+	if not is_instance_valid(_player):
+		return "on the way to the next level"
 	var foes := get_tree().get_nodes_in_group(&"enemy").filter(func(e: Enemy) -> bool: return e.alive and e.is_hunting()).map(func(e: Enemy) -> String: return "%s%s" % [e.id, e.global_position.snapped(Vector3.ONE * 0.1)])
 	return "hp %d, rivets %d+%d, %s%s" % [_player.health, _player.arsenal.loaded(&"rivet_gun"), Game.loadout.reserve.get("rivets", 0), _here(), " hunted by %s" % [foes] if foes else ""]
 

@@ -151,6 +151,7 @@ Shared prompts from core also appear: `{interact} Open`, `Close`, `Take spanner`
 | Locked | Throw all three breakers | MainSwitch |
 | Objective | Get to the station | at the start |
 | Objective | Restore power to the winch | Spanner |
+| Objective | Take the lift down | LiftStation |
 | Objective | Throw the three breakers: dormitories, workshop, service tunnel | Canteen |
 | Objective | Use the boiler below the main switch to thaw the shaft door | PumpFight |
 | Prompt | Take the lift down | LiftSwitch |

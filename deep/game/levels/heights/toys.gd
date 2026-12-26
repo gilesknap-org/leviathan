@@ -54,6 +54,11 @@ func _ready() -> void:
 			if Game.flag(&"keep_record"):
 				spent = true
 				_gulls.stop()
+			elif Coop.guest:
+				Game.flag_changed.connect(func(id: StringName, _v: Variant) -> void:
+					if id == &"keep_record":
+						spent = true
+						_gulls.stop())
 
 func can_use(p: Player) -> bool:
 	return super(p) and not _busy and (what != "telescope" and what != "slide" or not Game.in_combat())
@@ -62,12 +67,12 @@ func _use(player: Player) -> void:
 	_player = player
 	match what:
 		"piano":
-			HeightsParts.chirp(self, "piano", pow(2.0, (TUNE[_note % TUNE.size()] - 9) / 12.0), -4.0)
+			HeightsParts.share(self, "piano", pow(2.0, (TUNE[_note % TUNE.size()] - 9) / 12.0), -4.0)
 			_note += 1
 			Game.make_noise(global_position, 12.0, player)
 			if _note == TUNE.size():
 				Game.set_flag(&"heights_tune")
-				HeightsParts.chirp(self, "applause")
+				HeightsParts.share(self, "applause")
 		"telescope":
 			_look_through()
 		"photo":
@@ -78,7 +83,7 @@ func _use(player: Player) -> void:
 			player.set_control(false)
 			HeightsParts.chirp(self, "slide")
 		"fortune":
-			HeightsParts.chirp(self, "cabinet", 0.55)
+			HeightsParts.share(self, "cabinet", 0.55)
 			Game.toast.emit(FORTUNES[_shots % FORTUNES.size()], &"")
 			_shots += 1
 		"gramophone":
@@ -86,7 +91,7 @@ func _use(player: Player) -> void:
 			Game.item_taken.emit(&"key", "Record: Seagulls, side two")
 			(Game.level.hud as Hud).notice("The Kettle will want that")
 			_gulls.stop()
-			HeightsParts.chirp(self, "needle")
+			HeightsParts.share(self, "needle")
 
 func _look_through() -> void:
 	_busy = true

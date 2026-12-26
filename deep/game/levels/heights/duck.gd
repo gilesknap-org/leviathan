@@ -26,15 +26,18 @@ func _ready() -> void:
 	add_child(_box)
 
 func take_hit(hit: Hit) -> void:
-	if down > 0.0:
+	if down > 0.0 or Coop.relay(self, hit):
 		return
-	down = 3.2
-	_box.collision_layer = 0
+	fall()
 	Fx.burst(&"sparks", hit.position, -hit.direction, 0.6)
 	Sfx.play(&"rivet_impact_metal", hit.position, 0.0, 1.5)
 	shot.emit(self)
 	if is_instance_valid(hit.source) and hit.source.has_method("report_hit"):
 		hit.source.report_hit(hit, true)
+
+func fall() -> void:
+	down = 3.2
+	_box.collision_layer = 0
 
 func raise() -> void:
 	down = 0.0

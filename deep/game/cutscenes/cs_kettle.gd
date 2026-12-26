@@ -34,6 +34,10 @@ func _direct() -> void:
 	_lamb = People.find(get_tree(), &"lamb")
 	_door.load_state(false)
 	_door._glow.hide()	# it stands behind whoever looks out, and burns their ears white
+	# The other one knocks too, and is let in behind.
+	var pal := other(Vector3(2.2, 0, 11.6), 0.0)
+	if pal:
+		pal.look(DOOR + Vector3(0, HATCH, 0))
 	lamp(Vector3(3.2, 1.72, 11.0), Color("ffd2a0"), 0.8, 1.6)
 	lamp(Vector3(3.5, 1.95, 9.75), Color("ffc890"), 0.55, 2.2)
 	lamp(Vector3(11.2, 1.85, 5.7), Color("ffc890"), 0.5, 2.6)
@@ -100,6 +104,11 @@ func _direct() -> void:
 	# And tea.
 	shot(after(&"ket_06", 2.0), EYES, EYES + Vector3(0.0, -0.5, -5.0), {look_to = EYES + Vector3(0, 0, -5.0), fov = 63.0, ease = -2.0})
 	act(after(&"ket_06", 2.0), _tea)
+	if pal:
+		act(after(&"ket_06", 2.0), func() -> void:
+			pal.position = Vector3(4.3, 0, 6.3)
+			pal.rotation_degrees.y = 62.0
+			pal.look(_olwen))
 	act(after(&"ket_06", tail - 0.7), func() -> void: _arms.create_tween().set_trans(Tween.TRANS_SINE).tween_property(_arms, "position:y", _arms.position.y - 0.45, 0.6))
 
 ## Everyone where the level keeps them, the door open, and the form where it fell.

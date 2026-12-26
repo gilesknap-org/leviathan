@@ -15,6 +15,10 @@ func _ready() -> void:
 	add_child(_model)
 	call("_" + meal)
 	add_to_group(&"meal")
+	if Coop.guest:
+		Game.flag_changed.connect(func(id: StringName, _v: Variant) -> void:
+			if id == table:
+				_put_away(meal == String(Meals.eaten())))
 
 func open(table_: StringName) -> void:
 	table = table_
@@ -32,11 +36,19 @@ func _use(_player: Player) -> void:
 	Game.save()
 	for other: Meal in get_tree().get_nodes_in_group(&"meal"):
 		if other.table == table:
-			other.enabled = false
-			var tween := other.create_tween()
-			tween.tween_interval(0.1 if other == self else 0.9)
-			tween.tween_property(other._model, "scale", Vector3.ONE * 0.01, 0.25)
-			tween.tween_callback(other.hide)
+			other._put_away(other == self)
+
+func _put_away(eaten: bool) -> void:
+	enabled = false
+	if eaten and Coop.guest:
+		HouseSound.play(&"cup_drink", self)
+		# One order for the table: of two, both have it
+		if meal == "toast":
+			Meals.pocket(Game.loadout)
+	var tween := create_tween()
+	tween.tween_interval(0.1 if eaten else 0.9)
+	tween.tween_property(_model, "scale", Vector3.ONE * 0.01, 0.25)
+	tween.tween_callback(hide)
 
 func _soup() -> void:
 	var bowl := Build.paint("cfc6b0", 0.0, 0.2)

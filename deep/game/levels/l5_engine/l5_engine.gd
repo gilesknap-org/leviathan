@@ -61,6 +61,7 @@ func _start() -> void:
 	($Play/WoundWatch as TriggerVolume).player_entered.connect(func(_p: Player) -> void: _at_the_wound())
 	($Play/LastDraught as EngineLift).caught.connect(_last_draught)
 	($Play/RopeUse as Interactable).used.connect(func(_p: Player) -> void: _aboard())
+	($Play/RopeUse as Interactable).takes_all = true
 	pull.started.connect(func() -> void: Music.set_state(&"silence"))
 	pull.free.connect(_pulled)
 	rhythm.struck.connect(_on_stroke)
@@ -360,7 +361,7 @@ func _kept() -> void:
 func _said_go() -> void:
 	Game.set_objective("")
 	await get_tree().create_timer(9.0, false).timeout
-	if not player.alive:
+	if not await Coop.until_up():
 		return
 	Game.set_flag(&"l5_answered")
 	# Nobody should have to say it all twice

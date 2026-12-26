@@ -9,6 +9,10 @@ func _direct() -> void:
 	var eye: CisternEye = Game.level.get_node("Play/Eye")
 	var tully := actor(TULLY, Vector3(-1.6, 23.2, 92.6), 180.0)
 	tully.dim(0.42)
+	var pal := other(Vector3(0.35, 23.2, 91.9), 180.0)
+	if pal:
+		pal.lit(false)
+		act(2.4, pal.look.bind(Vector3(0.0, 34.0, 119.0)))
 	# Very small, before something very large.
 	shot(0.0, Vector3(-3.4, 23.75, 86.4), Vector3(-0.4, 27.0, 119), {to = Vector3(-2.9, 23.95, 88.0), look_to = Vector3(0, 34.6, 119), fov = 58.0, fov_to = 64.0})
 	act(1.9, tully.play.bind(&"startled"))
