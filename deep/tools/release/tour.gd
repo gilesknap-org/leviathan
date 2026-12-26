@@ -20,13 +20,15 @@ func _ready() -> void:
 	await get_tree().create_timer(4.0).timeout
 	var set_to: Dictionary = get_node("/root/Settings").values
 	print("TOUR picture %s, quality %s, resolution %s" % [get_viewport().get_texture().get_size(), set_to.quality, set_to.resolution])
+	# TOUR_ONLY=l2_workings,... for a build in which only those are new
+	var only := OS.get_environment("TOUR_ONLY").split(",", false)
 	var seen: Array = []
 	var places: Array = game.LEVELS.duplicate()
 	# The two-player course, in the builds that have one.
 	places.append(game.get_script().get_script_constant_map().get("COURSE", places[0]))
 	for i: int in places.size():
 		var id: StringName = places[i].id
-		if id in seen: continue
+		if id in seen or only and String(id) not in only: continue
 		seen.append(id)
 		worst = 0.0
 		var from := Time.get_ticks_msec()

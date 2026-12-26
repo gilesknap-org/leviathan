@@ -5,6 +5,7 @@
 # build before anyone plays: it visits every level on a screen nobody sees, in a home of its own, and gives the menu
 # entry's folder only the prepared shaders. Run it after fetch.sh. Pictures and times are left in deep/build/tour. No
 # save is touched. A copy of the player's settings is used, on a screen as large as SCREEN says (3840x2160 without it). If a level's picture at the dearest settings is glaring white, magenta or black, it says so and stops.
+# TOUR_ONLY=<level,level> visits only those, for a build in which nothing else is new.
 set -euo pipefail
 here=$(cd -- "$(dirname -- "$0")" && pwd)
 build=$(dirname "$(git -C "$here" rev-parse --path-format=absolute --git-common-dir)")/deep/build
