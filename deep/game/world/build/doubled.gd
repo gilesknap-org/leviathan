@@ -1,17 +1,20 @@
 class_name Doubled extends Afloat
 # Finds surfaces that flicker because two of them lie in the same place: drawn faces of different pieces, or of one piece, in one plane,
 # facing the same way, over an area one can see. The depth buffer cannot say which is in front, so each pixel takes now one and now the other.
-# Takes a level that is in the tree (Afloat.open) and looks at the triangles of its visible meshes. Rock, scattered small things, figures
-# and what nobody can see from where a player can stand are left out.
+# Takes a level that is in the tree (Afloat.open) and looks at the triangles of its visible meshes, its written signs and its people as they stand.
+# Rock, scattered small things, whoever fights, the player's own hands and what nobody can see from where a player can stand are left out.
+# What a picture shows (red on white, at 1 to 100 m, at any slant): two faces in one plane flicker, 0.05 mm apart they never do.
 # On its own: DOUBLED=l1_station run.sh test doubled
 
-## Closer than this two faces cannot be told apart. The buffer itself is far finer; what errs is where the corners come out.
+## Closer than this two faces may not be told apart. The buffer itself is far finer; what errs is where the corners come out.
 const NEAR := 0.0004
 ## A patch smaller than this, in square metres, nobody notices.
 const LEAST := 0.0004
 ## Triangles smaller than this are heads of bolts and the like.
 const SPECK := 0.00002
 const TURN := 24.0
+## Two faces that lean against each other by less than this (a quarter of a degree) share a strip wide enough to see
+const LEAN := 0.004
 const CELL := 1.0
 
 class Face:
@@ -87,6 +90,9 @@ class Fight:
 	var eye: Vector3
 	var spots := PackedVector3Array()
 
+## Also what is hidden now: what other visits, a solved puzzle or somebody's rescue will show
+var every := false
+
 var things: Array[Thing] = []
 var fights: Array[Fight] = []
 var unseen_fights: Array[Fight] = []
@@ -117,7 +123,7 @@ func look(top: Node) -> Array[Fight]:
 # ---- What there is ------------------------------------------------------------------------
 
 func _gather(node: Node) -> void:
-	if node is Node3D and not (node as Node3D).visible:
+	if node is Node3D and not (node as Node3D).visible and not every:
 		return
 	if node is CanvasLayer or node is GPUParticles3D or node is Camera3D or node is SubViewport or node is Enemy or node is Player or node is WorldEffect:
 		return
@@ -125,10 +131,55 @@ func _gather(node: Node) -> void:
 		_gather_many(node)
 	elif node is MeshInstance3D and (node as MeshInstance3D).mesh and not node.name.begins_with("Chunk_"):
 		var m := node as MeshInstance3D
-		if m.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY and not (m.skeleton and m.get_node_or_null(m.skeleton) is Skeleton3D):
-			_put(m, m.mesh, m.global_transform, String(_top.get_path_to(m)))
+		if m.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+			var bones := m.get_node_or_null(m.skeleton) as Skeleton3D if m.skeleton and m.skin else null
+			_put(m, _posed(m, bones) if bones else m.mesh, m.global_transform, String(_top.get_path_to(m)))
+	elif node is Label3D or node is SpriteBase3D:
+		var flat := ArrayMesh.new()
+		var tris: PackedVector3Array = node.generate_triangle_mesh().get_faces() if node.generate_triangle_mesh() else PackedVector3Array()
+		if tris:
+			var a := []
+			a.resize(Mesh.ARRAY_MAX)
+			a[Mesh.ARRAY_VERTEX] = tris
+			flat.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+			var mat := StandardMaterial3D.new()
+			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			mat.cull_mode = BaseMaterial3D.CULL_DISABLED if node.double_sided else BaseMaterial3D.CULL_BACK
+			flat.surface_set_material(0, mat)
+			_put(node, flat, (node as Node3D).global_transform, String(_top.get_path_to(node)))
 	for c in node.get_children():
 		_gather(c)
+
+## Somebody's mesh as they stand at this moment
+static func _posed(m: MeshInstance3D, bones: Skeleton3D) -> ArrayMesh:
+	var ways: Array[Transform3D] = []
+	for i in m.skin.get_bind_count():
+		var name := m.skin.get_bind_name(i)
+		var bone := bones.find_bone(name) if name else m.skin.get_bind_bone(i)
+		ways.append(bones.get_bone_global_pose(bone) * m.skin.get_bind_pose(i) if bone >= 0 else Transform3D.IDENTITY)
+	var posed := ArrayMesh.new()
+	for s in m.mesh.get_surface_count():
+		var a := m.mesh.surface_get_arrays(s)
+		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		if a[Mesh.ARRAY_BONES] != null:
+			var of: PackedInt32Array = a[Mesh.ARRAY_BONES]
+			var much: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]
+			var n := of.size() / v.size()
+			for i in v.size():
+				var p := Vector3.ZERO
+				for k in range(i * n, i * n + n):
+					if much[k] > 0.0:
+						p += ways[of[k]] * v[i] * much[k]
+				v[i] = p
+		var b := []
+		b.resize(Mesh.ARRAY_MAX)
+		for k in [Mesh.ARRAY_COLOR, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_INDEX]:
+			b[k] = a[k]
+		b[Mesh.ARRAY_VERTEX] = v
+		posed.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, b)
+		posed.surface_set_name(s, (m.mesh as ArrayMesh).surface_get_name(s) if m.mesh is ArrayMesh else "")
+		posed.surface_set_material(s, m.mesh.surface_get_material(s))
+	return posed
 
 func _gather_many(node: MultiMeshInstance3D) -> void:
 	var mm := node.multimesh
@@ -228,11 +279,13 @@ func _how(mat: Material) -> Dictionary:
 func _compare(one: Form, two: Form, rel: Transform3D, same: bool) -> Array:
 	var found := []
 	var box := (one.box.intersection((rel * two.box).grow(0.001)) if not same else one.box).grow(0.001)
-	var by := _planes(one.faces if same else one.within(box), box)
+	var by := _planes(one.faces if same else one.within(box), box, false)
 	if by.is_empty():
 		return found
-	var with := by
-	if not same:
+	var with := {}
+	if same:
+		with = _planes(one.faces, box, true)
+	else:
 		var near: Array[Face] = []
 		var back := rel.affine_inverse() * box
 		var mirrored := rel.basis.determinant() < 0.0
@@ -245,24 +298,35 @@ func _compare(one: Form, two: Form, rel: Transform3D, same: bool) -> Array:
 			f.n = (f.c - f.a).cross(f.b - f.a).normalized(); f.d = f.n.dot(f.a); f.paint = g.paint
 			f.lo = f.a.min(f.b).min(f.c); f.hi = f.a.max(f.b).max(f.c)
 			near.append(f)
-		with = _planes(near, box)
+		with = _planes(near, box, true)
 	for key: Vector4i in with:
-		for k in ([0, 1] if same else [-1, 0, 1]):
-			var list: Array = by.get(Vector4i(key.x, key.y, key.z, key.w + k), [])
-			if list.is_empty():
-				continue
-			_sift(list, with[key], same and k == 0, one, two, same, found)
+		if by.has(key):
+			_sift(by[key], with[key], same, one, two, same, found)
 	return found
 
 static func _apart(f: Face, lo: Vector3, hi: Vector3) -> bool:
 	return f.lo.x > hi.x or f.lo.y > hi.y or f.lo.z > hi.z or f.hi.x < lo.x or f.hi.y < lo.y or f.hi.z < lo.z
 
-## The faces that reach into the box, by the plane they lie in
-func _planes(faces: Array[Face], box: AABB) -> Dictionary:
+## The faces that reach into the box, by the plane they lie in; round: also under the planes next to it, for what lies on the border of two
+func _planes(faces: Array[Face], box: AABB, round: bool) -> Dictionary:
 	var by := {}
+	var mid := box.get_center()
+	# How far two leaning planes that meet within the box can be apart in its middle
+	var off := clampf(box.size.length() * 0.5 * LEAN, 0.002, 0.02)
 	for f in faces:
-		if not _apart(f, box.position, box.end):
-			by.get_or_add(Vector4i(floori(f.n.x * TURN + 0.37), floori(f.n.y * TURN + 0.37), floori(f.n.z * TURN + 0.37), floori(f.d / 0.002)), []).append(f)
+		if _apart(f, box.position, box.end):
+			continue
+		var d := f.n.dot(f.a - mid)
+		if not round:
+			by.get_or_add(Vector4i(floori(f.n.x * TURN + 0.37), floori(f.n.y * TURN + 0.37), floori(f.n.z * TURN + 0.37), floori(d / off)), []).append(f)
+			continue
+		var lo := Vector4i(floori((f.n.x - LEAN) * TURN + 0.37), floori((f.n.y - LEAN) * TURN + 0.37), floori((f.n.z - LEAN) * TURN + 0.37), floori((d - off) / off))
+		var hi := Vector4i(floori((f.n.x + LEAN) * TURN + 0.37), floori((f.n.y + LEAN) * TURN + 0.37), floori((f.n.z + LEAN) * TURN + 0.37), floori((d + off) / off))
+		for x in range(lo.x, hi.x + 1):
+			for y in range(lo.y, hi.y + 1):
+				for z in range(lo.z, hi.z + 1):
+					for w in range(lo.w, hi.w + 1):
+						by.get_or_add(Vector4i(x, y, z, w), []).append(f)
 	return by
 
 ## Every face of the one list with those of the other that it may lie over, in the order they come along the longest side
@@ -317,21 +381,20 @@ func _overlap(f: Face, g: Face) -> Array:
 	var area := 0.0
 	var best := 0.0
 	var mid := Vector3.ZERO
+	# The gap between the two over a place in the plane
+	var slope := Vector2(g.n.dot(u), g.n.dot(w))
+	var gap := g.n.dot(f.a - g.a)
+	var leaning := f.n.distance_squared_to(g.n) < LEAN * LEAN
 	for poly in Geometry2D.intersect_polygons(p, q):
+		if leaning:
+			poly = _clip(_clip(poly, slope, gap - NEAR), -slope, -gap - NEAR)
+		elif Array(poly).any(func(r: Vector2) -> bool: return absf(slope.dot(r) + gap) > NEAR):
+			continue
 		var sum := 0.0
 		var c := Vector2.ZERO
-		var close := true
 		for i in poly.size():
-			var r := poly[i]
-			var s := poly[(i + 1) % poly.size()]
-			sum += r.cross(s)
-			c += r
-			var at := f.a + u * r.x + w * r.y
-			if absf(g.n.dot(at) - g.d) > NEAR:
-				close = false
-				break
-		if not close:
-			continue
+			sum += poly[i].cross(poly[(i + 1) % poly.size()])
+			c += poly[i]
 		sum = absf(sum) * 0.5
 		area += sum
 		if sum > best:
@@ -339,6 +402,20 @@ func _overlap(f: Face, g: Face) -> Array:
 			c /= poly.size()
 			mid = f.a + u * c.x + w * c.y
 	return [area, mid] if area > 1e-6 else []
+
+## The part of a polygon where slope * place + rest is not above nothing
+static func _clip(poly: PackedVector2Array, slope: Vector2, rest: float) -> PackedVector2Array:
+	var kept := PackedVector2Array()
+	for i in poly.size():
+		var a := poly[i]
+		var b := poly[(i + 1) % poly.size()]
+		var x := slope.dot(a) + rest
+		var y := slope.dot(b) + rest
+		if x <= 0.0:
+			kept.append(a)
+		if x < 0.0 and y > 0.0 or x > 0.0 and y < 0.0:
+			kept.append(a.lerp(b, x / (x - y)))
+	return kept
 
 ## Everything against its neighbours. Pieces on the grid stand to each other in the same few ways, so each way is looked at once.
 func _meet() -> void:
@@ -500,7 +577,7 @@ func _in_sight(fight: Fight) -> bool:
 						near.append([far, eye])
 	near.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 	var step := maxi(1, fight.spots.size() / 6)
-	for k in range(0, near.size(), maxi(1, near.size() / 50)):
+	for k in range(0, near.size(), maxi(1, near.size() / 200)):
 		for s in range(0, fight.spots.size(), step):
 			if _open_to(near[k][1], fight.spots[s] + fight.plane * 0.002):
 				fight.eye = near[k][1]
