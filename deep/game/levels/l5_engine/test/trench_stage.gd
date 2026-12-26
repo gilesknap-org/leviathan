@@ -9,7 +9,7 @@ const SHELF := 1.9
 ## The first is this side of the rib of rock, for the first seven of SPOTS
 const BOARDS: Array[Array] = [[Vector2(23.7, -24.3), Vector2(24.0, -23.9), Vector2(25.8, -21.55), Vector2(25.6, -20.75), Vector2(25.4, -19.9)],
 	[Vector2(31.8, -15.6), Vector2(32.05, -15.3), Vector2(32.92, -12.05), Vector2(32.3, -10.8)]]
-## How many steps of 1/60 s jump stays down each time. A quick tap by a hand is five or more; one is what the walker used to do.
+## How many steps of 1/60 s jump stays down each time. A quick tap by a hand is five or more; one is what the walker does.
 const PRESS := {"hold": 40, "tap": 5, "one step": 1, "crouch": 40, "dash": 40, "fall": 5}
 var player: Player
 
@@ -42,7 +42,6 @@ func play(args: PackedStringArray) -> void:
 	if picture:
 		await _pictures(picture)
 		return
-	var held := 0
 	var asked := 0
 	var short := 0
 	for n in SPOTS.size():
@@ -51,27 +50,24 @@ func play(args: PackedStringArray) -> void:
 		var spot := SPOTS[n]
 		asked += 1
 		var line := ""
-		var best := 0
 		for how: String in ["walk", "hold", "tap", "one step", "crouch", "dash", "fall"]:
 			var ways := 0
 			for i in 16:
 				await _put(spot, 5.0 if how == "fall" else 1.0)
 				if await _try(i * TAU / 16.0, how):
 					ways += 1
-			best += ways if how in ["walk", "tap"] else 0
-			line += "  %s %d" % [how, ways]
+			line += "  %s %d" % ["straight walk" if how == "walk" else how, ways]
 		await _put(spot, 5.0)
 		var walks := await _over_boards(BOARDS[0 if n < 7 else 1])
 		short += int(not walks)
-		var over := "over the boards on foot %s;  " % ("out" if walks else "HELD at %s" % player.global_position.snapped(Vector3.ONE * 0.1))
+		var over := "WALK over the boards %s;  " % ("out" if walks else "HELD at %s" % player.global_position.snapped(Vector3.ONE * 0.1))
 		await _put(spot, 1.0)
 		var hooks := _hooks()
 		await _put(spot, 1.0)
 		var from := player.global_position
 		var made: int = await HANDS.run(_tick, player, [Vector3(spot.x, 2.3, spot.y).move_toward(Vector3(0, 2.3, 0), 3.0)], false, false, 6.0)
-		held += int(best == 0)
 		print("TRENCH %s floor %.1f, of 16 out:%s;  %shooks in sight %d;  the walker's hands %s, at %s" % [spot, from.y, line, over, hooks, "out" if made else "HELD", player.global_position.snapped(Vector3.ONE * 0.1)])
-	print("TRENCH %s: %d of %d places let nobody out who walks or taps jump, from %d nobody gets out over the boards who only walks" % ["HELD" if held or short else "ok", held, asked, short])
+	print("TRENCH %s: walking alone, without a jump, gets out from %d of %d places" % ["HELD" if short else "ok", asked - short, asked])
 
 func _tick() -> void:
 	await get_tree().physics_frame

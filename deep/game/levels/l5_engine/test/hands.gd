@@ -6,7 +6,6 @@ extends RefCounted
 static func run(tick: Callable, player: Player, way: Array, up := false, keen := false, limit := 12.0) -> int:
 	var next := 0
 	var held := 0
-	var climbing := false
 	var time := 0
 	Input.action_press(&"sprint")
 	while next < way.size() and time < 60 * limit and player.alive:
@@ -48,12 +47,9 @@ static func run(tick: Callable, player: Player, way: Array, up := false, keen :=
 		var ahead := player.global_position + to.normalized() * 0.35 + Vector3.UP * 0.3
 		var edge := player.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(ahead, ahead + Vector3.DOWN * 1.3, Layers.WORLD)).is_empty()
 		if player.motor.on_ground and (edge or held > 8):
-			climbing = held > 8
 			held = 0
 			Input.action_press(&"jump")
-		elif not climbing or player.motor.on_ground or player.velocity.y < -3.0:
-			# At a wall it stays down in the air, as everybody holds it: only so are the hands put on a ledge higher than one reaches from the ground
-			climbing = false
+		else:
 			Input.action_release(&"jump")
 	for a: StringName in [&"move_forward", &"sprint", &"jump"]:
 		Input.action_release(a)
