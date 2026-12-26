@@ -5,6 +5,8 @@ extends SceneTree
 # the skip button from then on. call=_power starts it through a method of the level, place=x,y,z,yaw
 # puts the player there first, flags=a,b sets flags. Prints each shot, line and hand back with its time, and warns when
 # the camera is inside or behind something solid or an enemy is in the picture.
+# film=1 draws every frame, for --write-movie. probe=1 goes through every frame for jumps, slides and things in each other
+# (cut_probe.gd). moss=1 stands Moss in as the other player, moss=0 looks from Moss's side.
 
 func _init() -> void:
 	_run.call_deferred()
