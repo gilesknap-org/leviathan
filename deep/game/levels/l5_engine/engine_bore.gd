@@ -41,6 +41,8 @@ func _real() -> void:
 	var clamp_ := it.find_child("collar", true, false) as Node3D
 	if clamp_:
 		clamp_.reparent.call_deferred(_bar, true)
+	for id: String in ["drill_string", "final_section", "bit"]:
+		EngineStill.stand_in(it.find_child(id, true, false), _bar)
 
 func slide(metres: float) -> void:
 	_at(metres)
