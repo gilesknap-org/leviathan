@@ -221,18 +221,25 @@ class Walker extends Bot:
 	## Something worth picking up: it comes before the goal and before keeping away from things.
 	var fetch := Vector3.INF
 	var _hop := 0.0
+	## The way to what it fetches. The eyes ask for the way to the goal in the same frame, and with one path for both it turned to and fro on the spot.
+	var _fetch_path := PackedVector3Array()
+	var _fetch_wait := 0.0
 
 	func _move(delta: float) -> void:
 		if not is_instance_valid(raft) and wade == Vector3.INF:
 			# Something it knows of but cannot see is no reason to walk into a wall towards it: keep to the way
 			var was := _target
 			var to := goal
-			if fetch != Vector3.INF:
+			var fetches := fetch != Vector3.INF
+			if fetches:
 				_target = null
 				goal = fetch
+				_swap_paths()
 			elif is_instance_valid(_target) and not _known.get(_target, {}).get("clear", false):
 				_target = null
 			super(delta)
+			if fetches:
+				_swap_paths()
 			_target = was
 			goal = to
 			return
@@ -247,6 +254,14 @@ class Walker extends Bot:
 		if is_instance_valid(raft) and off.length() > 1.0 and off.length() < 5.5 and _hop <= 0.0:
 			_hop = 0.8
 			tap("jump")
+
+	func _swap_paths() -> void:
+		var path := _path
+		var wait := _path_wait
+		_path = _fetch_path
+		_path_wait = _fetch_wait
+		_fetch_path = path
+		_fetch_wait = wait
 
 	func _way() -> Vector3:
 		if is_instance_valid(raft) or wade != Vector3.INF:
