@@ -60,7 +60,7 @@ func _roller() -> void:
 		var foot := i == 0
 		var slat := Build.joint(body, "Slat%d" % i, Vector3(0, tall * (i + 0.5) - top, 0))
 		Build.part(slat, Build.block(Vector3(size.x - 0.04, tall - 0.02, 0.05), 0.015), Build.paint("b98a25" if foot else "5d6b74", 0.3, 0.65))
-		Build.part(slat, Build.block(Vector3(size.x - 0.04, 0.03, 0.03), 0.005), Build.paint("2f383e", 0.5, 0.6), Vector3(0, tall * 0.5, 0))
+		Build.part(slat, Build.block(Vector3(size.x - 0.05, 0.03, 0.03), 0.005), Build.paint("2f383e", 0.5, 0.6), Vector3(0, tall * 0.5, 0))
 		_slats.append(slat)
 	for side: float in [-1.0, 1.0]:
 		Build.part(self, Build.block(Vector3(0.07, size.y, 0.16), 0.01), steel, Vector3(side * (size.x * 0.5 - 0.015), 0, 0))
