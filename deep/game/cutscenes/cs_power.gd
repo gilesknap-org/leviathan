@@ -27,12 +27,15 @@ func _init() -> void:
 
 func _direct() -> void:
 	var tully := actor(TULLY, Vector3(41.15, 0, -83.4), 178.0)
-	_lever = Game.level.find_child("MainSwitch").get_node("Model")
+	# The tests play this in a level without a switch
+	var switch := Game.level.find_child("MainSwitch")
+	_lever = switch.get_node("Model") if switch else null
 	# The other one keeps a lamp on the dark hall.
 	var cast := both(AT_BOARD, 0.0, Vector3(42.1, 0.0, -80.52), 180.0, &"lookout")
 	_marlow = cast[0]
 	var moss := cast[1]
-	_marlow.look(_lever)
+	if _lever:
+		_marlow.look(_lever)
 	_marlow.suit.shaped.connect(_hands)
 	# The hand is on it already. It sticks, and then it goes.
 	shot(0.0, Vector3(41.35, 1.25, -86.1), Vector3(39.95, 1.42, -87.0), {to = Vector3(41.15, 1.5, -86.25), look_to = Vector3(39.9, 1.6, -86.95), fov = 44.0, ease = 1.0})
@@ -107,7 +110,7 @@ func _strike(lamp_: String, at: float) -> void:
 
 func _hands() -> void:
 	var suit := _marlow.suit
-	if _on_bar > 0.01:
+	if _on_bar > 0.01 and _lever:
 		var bar := suit.bones.global_transform.affine_inverse() * _lever.to_global(BAR)
 		var over := clampf(rad_to_deg(_lever.rotation.x) / 120.0, 0.0, 1.0)
 		# The back goes into it
