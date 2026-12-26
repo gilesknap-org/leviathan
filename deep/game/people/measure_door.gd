@@ -21,7 +21,7 @@ const ON_THE_DOOR: Array[StringName] = [&"marlow", &"tully", &"olwen", &"kit", &
 @export var corner := Vector3.ZERO
 @export var stand := Vector3.ZERO
 ## Tully's way over, from the jukebox to beside Mr Lamb.
-@export var tullys_way := PackedVector3Array([Vector3(11.0, 0.6, 2.6), Vector3(10.5, 0.6, 5.0), Vector3(9.2, 0.6, 5.0), Vector3(8.2, 0.0, 5.0), Vector3(7.5, 0.0, 6.9), Vector3(6.1, 0.0, 7.0), Vector3(4.5, 0.0, 8.3), Vector3(3.1, 0.0, 8.35), Vector3(2.6, 0.0, 8.2)])
+@export var tullys_way := PackedVector3Array([Vector3(11.0, 0.6, 2.6), Vector3(10.5, 0.6, 5.0), Vector3(9.0, 0.6, 5.0), Vector3(8.1, 0.0, 5.0), Vector3(7.5, 0.0, 6.9), Vector3(6.1, 0.0, 7.0), Vector3(4.5, 0.0, 8.3), Vector3(3.1, 0.0, 8.35), Vector3(2.6, 0.0, 8.2)])
 ## One step nearer, to be measured.
 @export var tullys_mark := Vector3(2.05, 0, 8.15)
 

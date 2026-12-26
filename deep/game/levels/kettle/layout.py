@@ -351,7 +351,7 @@ def snug(L):
     # The puzzle `charts` is Kit's desk. Its origin is on the floor where the player stands, 1.3 m before the board, which backs on to the east wall.
     L.node("Marker3D", (11.3, UP, 3.1), -90, name="ChartsSpot")
     add(L, things.side_flap(), 13.05, UP, 4.35, 0, "ChartsFlap", box=(0.84, 0.92, 0.34))
-    pendant(L, 12.5, 2.35, 3.1, energy=2.0, reach=3.4); L.piece("cabinet", 13.62, UP, 1.7, 90); L.piece("cabinet", 13.62, UP, 1.2, 90)
+    pendant(L, 12.5, 2.35, 3.1, energy=0.8, reach=3.4); L.piece("cabinet", 13.62, UP, 1.7, 90); L.piece("cabinet", 13.62, UP, 1.2, 90)
     m = Mesh()
     for y in (UP + 1.74, UP + 2.1):   # over the desk's own shelf and lamp
         m.span("wood", (13.76, y - 0.03, 2.2), (14.0, y, 4.6), bevel=0.006)
@@ -591,7 +591,8 @@ def window_shaft(L):
             m.beam("steel_dark", (20.0, y, z), (16.9, y + 0.72, z), (0.15, 0.15))
     rope = Mesh(); rope.tube("steel", [(21.6, -17.5, 6.4), (21.6, 15, 6.4)], 0.025, 6); L.mesh(rope, solid=False, name="Rope")
     for y, z in ((3.6, 3.0), (3.6, 4.4), (-1.0, 8.6), (6.4, 8.9), (-5.5, 5.0), (0.8, 5.4), (0.8, 6.8), (-1.0, 4.0), (2.4, 8.0), (-2.6, 6.2), (3.6, 7.0)):   # windows across the way, some still lit
-        m.box("window_lit" if y != 3.6 or z < 4 else "window_dark", (0.2, 0.9, 0.7), (27.35, y, z), bevel=0.01); m.box("steel_dark", (1.5, 1.06, 0.86), (28.05, y, z), bevel=0.02)
+        x = 26.9 if z == 3.0 else 27.35   # the wall comes round sooner there
+        m.box("window_lit" if y != 3.6 or z < 4 else "window_dark", (0.2, 0.9, 0.7), (x, y, z), bevel=0.01); m.box("steel_dark", (1.5, 1.06, 0.86), (x + 0.7, y, z), bevel=0.02)
     L.mesh(m, solid=False, name="ShaftWorks")
     L.light("shaft", 22.5, 12.5, 6.4, reach=30, energy=26); L.light("fill", 20.0, 3.4, 9.2, color="8fb4d0", energy=2.0, reach=11); L.light("fill", 24.5, 0.0, 4.0, color="ff9a4a", energy=1.4, reach=9)
     L.light("caged", 19.0, 4.6, 4.7, energy=2.6); L.light("amber", 23.0, -11, 6.4, energy=4.0, reach=12)
