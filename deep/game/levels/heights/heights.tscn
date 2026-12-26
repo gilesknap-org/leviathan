@@ -737,7 +737,7 @@ until_flag = &"heights_paid"
 [node name="BearingCable" type="Marker3D" parent="Play" unique_id=1458344872]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 4.8, -27)
 script = ExtResource("20_bcxv8")
-when_flag = &"heights_all_tokens"
+when_flag = &"heights_paid"
 
 [node name="Sky" type="Node3D" parent="Play" unique_id=1310645026]
 script = ExtResource("21_knfwn")
