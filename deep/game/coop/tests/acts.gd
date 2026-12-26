@@ -1358,3 +1358,96 @@ func _down_at_the_end(begin: Callable, came: Callable) -> void:
 	check(not came.call(), "nothing goes on over somebody who is down")
 	await _rise()
 	check(await until(came, 20.0), "and once they are up, it does")
+
+# ---- the model village -------------------------------------------------
+
+## One drives, one has the levers, and for the last train they change places. Keys and eyes only, but for getting there.
+func railway() -> void:
+	if not await _in_there():
+		return
+	me.invulnerable = true
+	var room: RailwayPuzzle = level.find_children("*", "RailwayPuzzle", true, false)[0]
+	var frame := room.frame
+	if not check(frame != null and not frame.one, "the railway is laid out for two"):
+		return
+	await meet("in")
+	_at_the_table(room, host)
+	await wait(1.0)
+	check(not room.piece("Send").enabled and not room.piece("Points_0").enabled and frame._go.enabled, "GO is there to be held, and the points have their levers")
+	# Nobody at the levers: to the quarry, and home by itself.
+	await _send_together(room, RailwayPuzzle.FISH, host, -1)
+	check(room.sent.is_empty(), "with no hand on a lever the fish comes home again: %s" % [room.sent])
+	for i in 3:
+		var t: int = [RailwayPuzzle.FLOUR, RailwayPuzzle.BOOKS, RailwayPuzzle.FISH][i]
+		var driving := host if i < 2 else not host
+		await meet("train%d" % i)
+		if i == 2:
+			_at_the_table(room, driving)
+			await wait(1.0)
+		await _send_together(room, t, driving, RailwayPuzzle.HOME_OF[t])
+		check(await until(func() -> bool: return room.sent.size() == i + 1 and room.sent[i] == [t, RailwayPuzzle.HOME_OF[t]]), "train %d has arrived: %s" % [t, room.sent])
+		var theirs := await swap("agree%d" % i, {points = frame.points(), at = room.car(t, 0).position.snappedf(0.01)})
+		if i < 2:
+			check(theirs.points == frame.points() and theirs.at.distance_to(room.car(t, 0).position) < 0.03, "both see it there, with the points the same: %s, %s" % [frame.points(), theirs])
+	check(await until(func() -> bool: return room.is_solved and bool(Game.flag(&"puzzle_railway")), 6.0), "the village has all it wants")
+	check(await until(func() -> bool: return frame.one and not frame._covers[0].visible, 5.0), "and the canvas comes off")
+
+func _at_the_table(room: RailwayPuzzle, driving: bool) -> void:
+	_stand(room.to_global(Vector3(-1.9, 0.05, -2.9) if driving else Vector3(-0.8, 0.05, -8.6)))
+
+## Hold on to it with the use key for as long as `on` says.
+func _hold_on(h: Handle, on: bool) -> void:
+	if on:
+		face(h.use_point())
+	if on != _pressing.get(h, false):
+		if on and me.interact.target != h:
+			return
+		_pressing[h] = on
+		key(KEY_E, on)
+
+var _pressing := {}
+
+## `to` is the end it should come to, -1 if nobody helps it there.
+func _send_together(room: RailwayPuzzle, t: int, driving: bool, to: int) -> void:
+	var frame := room.frame
+	var name_ := "sent%d_%d" % [t, to]
+	if driving:
+		var wheel := room.piece("Turntable")
+		for i in 6:
+			if wheel.value == RailwayPuzzle.STALLS.find(t):
+				break
+			face(wheel.global_position)
+			await until(func() -> bool: return me.interact.target == wheel, 2.0)
+			await hold(KEY_E, 0.08)
+			await wait(0.5)
+		check(wheel.value == RailwayPuzzle.STALLS.find(t), "the turntable is at stall %d" % wheel.value)
+	check(await until(func() -> bool: return room.at("Turntable") == RailwayPuzzle.STALLS.find(t), 12.0), "both see the turntable there")
+	await meet(name_)
+	var began := Time.get_ticks_msec()
+	var set_off := false
+	var stood := 0
+	while Time.get_ticks_msec() - began < 60000:
+		set_off = set_off or frame.train == t
+		if set_off and frame.train < 0:
+			break
+		if driving:
+			# Waits before the second points until the arrow over them shows the way.
+			var stop := to >= 0 and frame.side >= 0 and frame.inner < 0 and frame.u > SignalFrame.TURN + 1.2 and frame.lies(1 + frame.side) != to % 2 \
+				or to >= 0 and frame.side < 0 and frame.lies(0) != to / 2
+			stood += int(stop)
+			_hold_on(frame._go, not stop and not frame.home)
+		elif to >= 0 and frame.inner < 0:
+			var which := 0 if frame.side < 0 else 1 + frame.side
+			var need: bool = int(frame.rest[which]) != (to / 2 if which == 0 else to % 2)
+			var spot := room.to_global(Vector3(SignalFrame.LEVERS[which] + 0.25, 0.05, -8.6))
+			if need and me.global_position.distance_to(spot) > 0.6:
+				for h in frame._handles:
+					_hold_on(h, false)
+				await walk(spot, 0.4)
+			_hold_on(frame._handles[which], need)
+		await get_tree().process_frame
+	for h: Handle in frame._handles + ([frame._go] as Array[Handle]):
+		_hold_on(h, false)
+	check(set_off and frame.train < 0, "the train has been out and come to rest (%.0f s, held back for %d frames)" % [(Time.get_ticks_msec() - began) / 1000.0, stood])
+	await meet(name_ + "_over")
+	await wait(0.4)
