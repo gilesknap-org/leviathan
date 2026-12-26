@@ -10,6 +10,8 @@ Branch `revamp` on the `gilesknap-org` fork. The director keeps this file curren
 
 **`af0d4498` is the eighth build**: every level in the modern look, one player. All tests and all walks passed on it. `64c0227d` is the seventh, kept to go back to.
 
+**`578874c7` is installed (26 December, 04:12)**: the eighth build with the Workings' lower hall mended, where a player could be held for good behind the great rib. Only that level differs; its own tests, the Foreman's fight and the held check passed again, in the exported game too. `af0d4498` is the one to go back to.
+
 ## Next: the ninth build
 - Merge `fix/late-start` (short standstills at a level's start, and `fix/way-round`: an enemy on a long way arrives), `tools/backs` (a test for pieces without a back), Pump 4 in the Workings (its casing has no inside).
 - Station Nine for two players (`coop/station`): four places and the steam pipes where both must work together. Induction leaves the menu; its rooms are parked in [leviathan_#13](https://github.com/gilesknap/leviathan/issues/13). The other six main puzzles for two come after Giles and Noah have played Station Nine.
