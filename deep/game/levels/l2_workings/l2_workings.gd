@@ -39,6 +39,8 @@ var _boss_held := 0.0
 var _boss_push := 0.0
 var _asleep: Array[StringName] = []
 var _begun := false
+## Fuses out at the last save on the way into the yard.
+var _brought := 0
 
 func _enter_tree() -> void:
 	super()
@@ -70,7 +72,9 @@ func _start() -> void:
 	($Play/TankWatch as TriggerVolume).player_entered.connect(func(_p: Player) -> void: _tank())
 	zone_entered.connect(_on_zone)
 	_quiet_rooms()
-	foreman_fight.completed.connect(func() -> void: lever.enabled = true)
+	foreman_fight.completed.connect(func() -> void:
+		lever.enabled = true
+		keep_progress($Play/CheckFloor))
 	_restore()
 
 func _drill_verb(on: bool) -> String:
@@ -308,6 +312,7 @@ func _offer_grapple() -> void:
 			hook.visible = hook.enabled
 
 func _fit() -> void:
+	var alone: bool = Game.flag(&"l2_fuse_sump") and not Game.flag(&"l2_fitted_sump")
 	for i in 3:
 		if Game.flag("l2_fuse_" + SPURS[i]) and not Game.flag("l2_fitted_" + SPURS[i]):
 			Game.set_flag("l2_fitted_" + SPURS[i])
@@ -324,11 +329,18 @@ func _fit() -> void:
 		Fx.shake(0.3, board.global_position, 30.0)
 	else:
 		Game.set_objective(COUNT_LEFT[3 - _fitted()])
+		# The other two fuses have a checkpoint each by the board
+		if alone:
+			keep_progress($Play/CheckFitEast)
 
 func _on_zone(entered: Zone, first: bool) -> void:
 	if entered.name == "ZoneYard":
 		if first:
 			Game.set_objective("Find three fuses for the lift")
+		# With a fuse in hand everything done for it is at stake, and the yard is about to be fought for
+		if Game.flag(&"l2_carrying") and _brought != _taken():
+			_brought = _taken()
+			keep_progress($Play/CheckOffice)
 		if _taken() == 1:
 			($Play/FightYard1 as EncounterZone).start()
 		elif _taken() >= 2:

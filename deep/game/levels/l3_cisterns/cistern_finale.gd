@@ -39,6 +39,7 @@ func begin(player: Player) -> void:
 	if not is_inside_tree() or _ended:
 		return
 	Music.set_state(&"combat")
+	Game.set_objective("Stay alive")
 	stand.start()
 
 func _physics_process(delta: float) -> void:

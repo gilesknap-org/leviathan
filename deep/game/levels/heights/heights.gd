@@ -126,6 +126,8 @@ func _on_flag(id: StringName, value: Variant) -> void:
 			Game.set_flag(&"heights_all_tokens")
 		if tokens() == 2:
 			Fx.shake(0.12)
+	if id in TOKENS or id == &"saved_dobbs":
+		keep_progress()
 
 # ---- the attractions ---------------------------------------------------
 
@@ -183,6 +185,7 @@ func _on_parade_won() -> void:
 	show.shots = 18
 	add_child(show)
 	show.global_position = Vector3(0, 2, 24)
+	keep_progress()
 
 func _on_slot(_p: Player) -> void:
 	Game.set_flag(&"heights_paid")

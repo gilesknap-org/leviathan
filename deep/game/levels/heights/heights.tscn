@@ -697,7 +697,7 @@ until_flag = &"heights_arcade_done"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.6, 2, -24.6)
 script = ExtResource("20_bcxv8")
 when_flag = &"heights_seen"
-until_flag = &"heights_token_golf"
+until_flag = &"puzzle_railway"
 
 [node name="BearingLake" type="Marker3D" parent="Play" unique_id=333850548]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34, 1.2, 35)
@@ -715,6 +715,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.5, 2.3, 38.7)
 script = ExtResource("20_bcxv8")
 when_flag = &"heights_arcade_done"
 until_flag = &"heights_token_arcade"
+
+[node name="BearingWindow" type="Marker3D" parent="Play"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.7, 1.75, -23.1)
+script = ExtResource("20_bcxv8")
+when_flag = &"puzzle_railway"
+until_flag = &"heights_token_golf"
 
 [node name="BearingCable" type="Marker3D" parent="Play" unique_id=1458344872]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 4.8, -27)

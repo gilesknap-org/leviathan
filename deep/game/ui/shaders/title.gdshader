@@ -64,7 +64,7 @@ vec3 lights(vec2 p, float soften) {
 	for (int i = 0; i < 7; i++) {
 		vec2 at = vec2(LAMPS[i].x, HORIZON - LAMPS[i].y);
 		float d = length((p - at) * vec2(1.0, soften));
-		float flick = i == 3 ? step(0.25, noise(vec2(TIME * 7.0, 4.0))) : 1.0;
+		float flick = i == 3 ? 1.0 - 0.7 * smoothstep(0.6, 0.8, noise(vec2(TIME * 0.4, 4.0))) : 1.0;
 		c += vec3(1.0, 0.55, 0.2) * flick * (0.000012 / (d * d + 0.0000035) + 0.0011 / (d + 0.02));
 	}
 	// A red mast light, slow.

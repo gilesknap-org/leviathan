@@ -91,7 +91,7 @@ func _physics_process(delta: float) -> void:
 
 func _process(_delta: float) -> void:
 	if what == "rink":
-		_light.light_energy = randf_range(1.5, 5.0) if going > 0.0 else 0.0
+		_light.light_energy = 1.5 + 3.5 * LightFixture._noise(_clock * 3.0) if going > 0.0 else 0.0
 		if going > 0.0 and randf() < 0.35:
 			var at := centre + Vector3(randf_range(-reach.x, reach.x), 0.1, randf_range(-reach.z, reach.z))
 			Fx.burst(&"sparks", at, Vector3.UP, 0.8)

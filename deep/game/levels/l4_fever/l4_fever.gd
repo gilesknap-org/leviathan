@@ -19,6 +19,7 @@ const PLACES := [
 	{flag = &"l4_gate", at = Vector3(0, 2, -34), reach = 14.0},
 ]
 
+const TO_HEAL: Array[String] = ["", "Heal two more areas. Two lamps are still amber", "Heal the last area. One lamp is still amber", "Return to the Breathing Hall"]
 ## Seconds the cure takes to run from a node to the edge of its place.
 const CURE := 14.0
 const BLUE := Color("8fb8ff")
@@ -290,7 +291,8 @@ func _heal(i: int) -> void:
 		get_tree().create_timer(3.0, false).timeout.connect(func() -> void:
 			_lay_out()
 			_all_healed()
-			Game.set_objective(["", "Heal two more areas. Two lamps are still amber", "Heal the last area. One lamp is still amber", "Return to the Breathing Hall"][burnt()]))
+			Game.set_objective(TO_HEAL[burnt()])
+			keep_progress())
 
 ## Burning a node goes through the small ones round it.
 func _scour(node: FeverNode) -> void:
@@ -346,7 +348,9 @@ func _light_lamps(at_once := false) -> void:
 
 # ---- places --------------------------------------------------------------
 
-func _on_zone(entered: Zone, _first: bool) -> void:
+func _on_zone(entered: Zone, first: bool) -> void:
+	if not first:
+		_say_again(entered)
 	match String(entered.name):
 		"Wound":
 			rig.start()
@@ -354,6 +358,14 @@ func _on_zone(entered: Zone, _first: bool) -> void:
 			if not Game.flag(&"l4_brood_said"):
 				Game.set_flag(&"l4_brood_said")
 				Story.direct(&"d4_brood")
+
+## Zones say what to do once. Whoever turned back half-way still read about the place they had left.
+func _say_again(entered: Zone) -> void:
+	var healed_by: StringName = {Gardens = &"l4_garden", Nursery = &"l4_nursery", Dock = &"l4_canal", Basin = &"l4_canal"}.get(String(entered.name), &"")
+	if healed_by and not Game.flag(healed_by):
+		Game.set_objective(entered.objective)
+	elif entered.name == &"Hall" and burnt() < 3:
+		Game.set_objective(TO_HEAL[burnt()] if burnt() else entered.objective)
 
 ## Leaving a zone for one the player was inside all along.
 func _out_of(_p: Player, z: Zone) -> void:
@@ -390,6 +402,9 @@ func _physics_process(delta: float) -> void:
 			under.done = true
 	if burnt() == 3 and not Game.flag(&"l4_lamps") and Coop.players().any(func(p: Player) -> bool:
 			return Vector2(p.global_position.x, p.global_position.z).length() < 28.0 and p.global_position.y > -2.0 and p.global_position.y < 16.0):
+		# The longest fight of the level: a death in it costs only it
+		if not Game.in_combat():
+			keep_progress($Play/HallFloor)
 		Game.set_flag(&"l4_lamps")
 		Game.set_objective("Defend the hall until the gate opens")
 	if Game.flag(&"l4_bore"):
