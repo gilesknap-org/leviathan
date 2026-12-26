@@ -4,7 +4,8 @@ extends "res://levels/l1_station/test/walk_stage.gd"
 # what they know after it.
 #   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l1_station/test/pair_walk.gd delay=40 loss=2 most=600 rooms=0-8
 # When both are down the game goes back to the last checkpoint, and so do they; more than three times is a failure.
-#   rooms=<from>-<to>[+calm][+swap][+trace][+seed3]    calm: nobody can be hurt; swap: the other one begins
+#   rooms=<from>-<to>[+calm][+swap][+trace][+seed3][+tries20]    calm: nobody can be hurt; swap: the other one begins;
+#   tries: so many times back to a checkpoint before the run fails (3)
 
 ## Fight -> the first step by which it has been fought.
 const FOUGHT := {WashroomBite = 9, CommonFight = 11, ShopFight = 14, HubAmbush = 16, TunnelFight = 18, PumpFight = 25, ArchStalker = 32}
@@ -37,6 +38,12 @@ var swapped := 0
 var helping := false
 var downs := 0
 var retries := 0
+var most_retries := 3
+## Step -> how often this one went down in it, and how often both did.
+var downs_in := {}
+var retries_in := {}
+## The last hits this one took: [when, how much, by whom].
+var _blows: Array[Array] = []
 ## Host: checkpoint -> the step it was reached in.
 var reached := {}
 var calm := false
@@ -56,6 +63,8 @@ func play(args: PackedStringArray) -> void:
 	for w in words:
 		if w.begins_with("seed"):
 			number = int(w.trim_prefix("seed"))
+		elif w.begins_with("tries"):
+			most_retries = int(w.trim_prefix("tries"))
 	seed(number * 2 + int(host))
 	Settings.volatile = true
 	if host:
@@ -102,6 +111,7 @@ func _all_steps(to: int) -> void:
 	_bot.release_all()
 	_good(stuck == 0, "nobody needed help from outside: %d times" % stuck)
 	_say("over in %.0f s, hurt %d, down %d times, back to a checkpoint %d times, %s" % [clock, hurt, downs, retries, _state()])
+	_say("count of downs %s; of both down %s" % [downs_in, retries_in])
 	await _meet("over")
 	if to >= STEPS.size() - 1:
 		await _the_end()
@@ -132,6 +142,7 @@ func _take_over() -> void:
 	_last = _player.health
 	if not _player.health_changed.is_connected(_note_health):
 		_player.health_changed.connect(_note_health)
+		_player.hurt.connect(_note_blow)
 	for zone: EncounterZone in _level.find_children("*", "EncounterZone", true, false):
 		zone.started.connect(func() -> void: _say("fight %s, %s" % [zone.name, _state()]))
 		if trace and host:
@@ -163,6 +174,7 @@ func _again() -> bool:
 	for sig: Dictionary in _stepped.get_connections():
 		_stepped.disconnect(sig.callable)
 	retries += 1
+	retries_in[STEPS[at_step][0]] = retries_in.get(STEPS[at_step][0], 0) + 1
 	_bot.release_all()
 	_bot.set_physics_process(false)
 	_say("both down in '%s'" % STEPS[at_step][0])
@@ -178,7 +190,7 @@ func _again() -> bool:
 	var back: Variant = await _swap("again", reached.get(Game.checkpoint_id, 0))
 	at_step = int(back) if not host else int(reached.get(Game.checkpoint_id, 0))
 	_say("back at '%s', %s" % [STEPS[at_step][0], _state()])
-	return _good(retries <= 3, "back to a checkpoint for the %d. time" % retries)
+	return _good(retries <= most_retries, "back to a checkpoint for the %d. time" % retries)
 
 func _finished() -> bool:
 	return is_instance_valid(_level) and _level.finished
@@ -328,7 +340,8 @@ func _tick() -> void:
 		return
 	if (_player as CoopPlayer).down:
 		downs += 1
-		_say("down at %s" % _here())
+		downs_in[STEPS[at_step][0]] = downs_in.get(STEPS[at_step][0], 0) + 1
+		_say("down at %s in '%s', %s" % [_here(), STEPS[at_step][0], _cause()])
 		helping = true
 		while (_player as CoopPlayer).down:
 			await super()
@@ -338,6 +351,26 @@ func _tick() -> void:
 		_say("up again, %s" % _state())
 	elif is_instance_valid(_pal()) and _pal().down:
 		await _help_up()
+
+func _note_blow(amount: float, _angle: float, hit: Hit) -> void:
+	var by: Variant = hit.source.get(&"id") if is_instance_valid(hit.source) else null
+	_blows.append([clock, amount, "%s/%s" % [by, hit.kind] if by else String(hit.kind)])
+
+## Who did it in the last ten seconds, and how much company there was.
+func _cause() -> String:
+	var by := {}
+	for blow in _blows:
+		if clock - blow[0] < 10.0:
+			by[blow[2]] = by.get(blow[2], 0) + roundi(blow[1])
+	var text := "last blow %s; in 10 s %s" % [_blows.back()[2] if _blows else "none", by]
+	if is_instance_valid(_pal()):
+		text += "; partner %.0f m off%s; close by %d, by the partner %d" % [_pal().global_position.distance_to(_player.global_position),
+			" and down" if _pal().down else "", _foes_near(_player), _foes_near(_pal())]
+	return text
+
+func _foes_near(who: Node3D) -> int:
+	return get_tree().get_nodes_in_group(&"enemy").filter(func(e: Enemy) -> bool:
+		return e.alive and e.global_position.distance_to(who.global_position) < 10.0).size()
 
 func _help_up() -> void:
 	helping = true
