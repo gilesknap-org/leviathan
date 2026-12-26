@@ -104,6 +104,35 @@ static func share(parent: Node, name: String, pitch := 1.0, volume_db := -6.0) -
 	else:
 		chirp(parent, name, pitch, volume_db)
 
+## What whoever plays here has done, for the other machine: the host is asked, the guest told.
+static func pass_on(node: Node, what: StringName, value: Variant = null, often := false) -> void:
+	if not Coop.together():
+		return
+	if Coop.guest:
+		Coop.ask(node, what, value, often)
+	else:
+		Coop.tell(node, what, value, often)
+
+## Of two, a menu does not stop the world: true while this player has one open. Closing it gives them their legs back,
+## which whatever holds them has to take again.
+static func in_menu(p: Player) -> bool:
+	if not p is CoopPlayer:
+		return false
+	if p.controlled:
+		p.set_control(false)
+	return p.in_menu
+
+## Hands and view back to whoever has finished with something.
+static func let_go(p: Player) -> void:
+	if not is_instance_valid(p):
+		return
+	p.view.hands.show()
+	p.view.camera.make_current()
+	# The press that ends it must not begin it again, when no tick of the legs has come between
+	p.interact._armed = false
+	if p.alive and not Story.in_cutscene:
+		p.set_control(true)
+
 ## Whether anybody is that near.
 static func anyone(near: Node, at: Vector3, reach: float) -> bool:
 	var me := player(near)

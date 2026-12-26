@@ -79,7 +79,8 @@ func _send(train: int, want: Variant) -> int:
 	_want(frame.train < 0 and not room.busy, "train %d is still out after 40 s" % train)
 	return came
 
-## Without anybody at the levers no order of trains comes out right.
+## Without anybody at the levers no order of three runs comes out right. A longer one can: points that a wrong train has
+## thrown stay thrown.
 func _no_levers() -> void:
 	_fresh(RailwayPuzzle.BEGIN)
 	_want(_send(RailwayPuzzle.BOOKS, null) == 3 and room.sent.is_empty(), "with no hand on a lever the first train goes to the quarry and comes home: %s" % [room.sent])
@@ -108,8 +109,11 @@ func _stops_and_home() -> void:
 	while frame.u < SignalFrame.TURN + 1.3:
 		_step()
 	_want(frame.side >= 0 and frame.inner < 0, "past the first points and not at the second")
+	var beside := func() -> bool: return room.piece("Home").enabled and room.piece("Turntable").enabled
+	_want(not beside.call(), "with GO held down a glance beside it works nothing else")
 	_hold("Go", false)
 	_step(0.5)
+	_want(beside.call(), "let go, ALL HOME and the turntable can be used")
 	var at := frame.u
 	_step(2.0)
 	_want(is_equal_approx(at, frame.u) and frame.train == RailwayPuzzle.BOOKS, "let go, it stands on the line")

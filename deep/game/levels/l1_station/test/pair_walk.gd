@@ -166,6 +166,8 @@ func _whole_step(i: int) -> void:
 		_bot.goal = Vector3.INF
 		await _meet("step%d" % i)
 		await _compare(steps[i][0])
+		if steps[i][0] == "lift station":
+			_good(Game.objective == "Take the lift down", "at the lift it says '%s'" % Game.objective)
 	_stepped.emit()
 
 ## Both were down. Whatever was going on stops where it stands (see _tick), and they begin again where the game puts them.

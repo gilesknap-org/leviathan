@@ -78,8 +78,9 @@ func cue(sound: StringName, at: Variant) -> void:
 	_cue_tween.tween_interval(1.6)
 	_cue_tween.tween_property(_cue, "modulate:a", 0.0, 0.4)
 
-func show_line(who: String, text: String, seconds: float, id := "") -> void:
-	if not Settings.on(&"subtitles") or text.is_empty():
+## `only_here`: somebody asked for it and nothing speaks it, so it is shown without subtitles as well.
+func show_line(who: String, text: String, seconds: float, id := "", only_here := false) -> void:
+	if not (only_here or Settings.on(&"subtitles")) or text.is_empty():
 		return
 	var size := Settings.num(&"subtitle_size")
 	_who.text = who

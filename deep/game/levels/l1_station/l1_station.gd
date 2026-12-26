@@ -58,6 +58,9 @@ func _start() -> void:
 		_world.swap_look("station", "station_lit", 0.1)
 		if not Game.flag(&"l1_awake"):
 			Game.set_flag(&"l1_awake")
+	# Whoever comes back from a save stood in a zone before anybody listened
+	if zone:
+		_on_zone(zone, false)
 
 ## A fight ends with its last enemy, and the boiler door waits for the pump hall's: none may sulk, or wedge itself out of sight.
 func _siege() -> void:
@@ -123,6 +126,8 @@ func _on_zone(entered: Zone, _first: bool) -> void:
 			Game.set_flag(flag)
 			if flag == &"l1_inside" and not Game.flag(&"l1_armed"):
 				Game.set_objective("Restore power to the winch")
+	if entered.name == &"LiftStation" and not Game.flag(&"l1_lift"):
+		Game.set_objective("Take the lift down")
 
 func _on_flag(flag: StringName, value: Variant) -> void:
 	if not value:

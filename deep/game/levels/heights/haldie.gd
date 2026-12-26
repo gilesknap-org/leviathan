@@ -58,7 +58,8 @@ func puppet() -> HeightsHaldieModel:
 	return model as HeightsHaldieModel
 
 func targetable() -> bool:
-	return alive and not riding
+	# Whoever joins again during his fight has not been told that he got down
+	return alive and (not riding or _fighting)
 
 func _physics_process(delta: float) -> void:
 	machine_wait = maxf(machine_wait - delta, 0.0)
