@@ -291,6 +291,8 @@ func _build() -> void:
 	_table()
 	_controls()
 	_make_trains()
+	for t in 3:
+		_rest(t)
 	_village()
 	_hall()
 

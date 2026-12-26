@@ -12,7 +12,10 @@
 		"Play/GalleryGame",
 		"Play/CableCar",
 		"Play/Course/sails",
-		"Play/Puzzle_railway/Railway/Table"
+		"Play/Puzzle_railway/Railway/Table",
+		"Play/Puzzle_railway/Railway/books_0",
+		"Play/Puzzle_railway/Railway/fish_0",
+		"Play/Puzzle_railway/Railway/flour_0"
 	],
 	"exceptions": [
 		{
