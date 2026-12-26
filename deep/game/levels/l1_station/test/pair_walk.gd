@@ -166,6 +166,9 @@ func _whole_step(i: int) -> void:
 		_bot.goal = Vector3.INF
 		await _meet("step%d" % i)
 		await _compare(steps[i][0])
+		if steps[i][0] in ["spanner", "rivet gun"]:
+			var tool: StringName = &"spanner" if steps[i][0] == "spanner" else &"rivet_gun"
+			_good(await _until(func() -> bool: return _player.arsenal.current == tool, 3.0), "both have it in hand, whoever took it: '%s'" % _player.arsenal.current)
 		if steps[i][0] == "lift station":
 			_good(Game.objective == "Take the lift down", "at the lift it says '%s'" % Game.objective)
 	_stepped.emit()
