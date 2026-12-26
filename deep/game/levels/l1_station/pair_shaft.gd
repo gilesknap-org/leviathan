@@ -70,12 +70,13 @@ func _ready() -> void:
 	_begin.call_deferred()
 
 ## A save made below, by one player or before the cradle had a flag of its own: nobody there is sent back up to the latches.
+## Nor may it hang below when the flag says it is up: the host's save on their own keeps the flag and not the cradle.
 func _begin() -> void:
 	var level := Game.level as Level
-	if Coop.guest or Game.flag(SOLVED) or not Game.flag(&"l1_shaft") or not level or not is_instance_valid(level.player):
+	if Coop.guest or cradle.wanted or not Game.flag(&"l1_shaft") or not level or not is_instance_valid(level.player):
 		return
 	var at := level.player.global_position
-	if Game.flag(&"l1_gallery") or at.x < 16.0 and at.y < -3.0 and at.z < LIP - 1.0:
+	if Game.flag(SOLVED) or Game.flag(&"l1_gallery") or at.x < 16.0 and at.y < -3.0 and at.z < LIP - 1.0:
 		for l in latches:
 			l.take(true, true)
 		cradle.take([true, 1.0], true)

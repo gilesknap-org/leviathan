@@ -184,6 +184,14 @@ func _latches() -> void:
 	_deck_is_up("from an old save below,")
 	_good(_shaft().latches.all(func(l: Latch) -> bool: return l.on), "nobody has to go back up for a latch")
 	await _points_to(["MarkGallery"], "from an old save below,")
+	# As the host saves it after going on alone: the flag is there, the cradle is not.
+	if host:
+		for l in _shaft().latches:
+			l.on = false
+		_shaft().cradle.take([false, 0.0], true)
+	await _save("saved alone after it")
+	await _back("saved alone after it")
+	_deck_is_up("from a save made alone after it,")
 	await _compare("the shaft")
 
 # ---- the lift ----------------------------------------------------------
