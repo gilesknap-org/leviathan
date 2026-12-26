@@ -86,9 +86,13 @@ func _physics_process(delta: float) -> void:
 		return
 	for player: Player in get_tree().get_nodes_in_group(&"player"):
 		if player.alive and within(global_position, player.global_position):
-			if not take(player) or left > 0:
+			var took := take(player)
+			if not took or left > 0:
 				_refused = 1.0
 				_say_full()
+			# It goes to one of two who reach it at the same moment, not to both
+			if took:
+				return
 
 ## Near enough to be picked up in passing: from the shins to the chest, so that a shelf will do as well as the floor.
 static func within(at: Vector3, feet: Vector3) -> bool:
@@ -110,6 +114,9 @@ func _use(player: Player) -> void:
 
 ## Give it to the player. False when there is no room.
 func take(player: Player) -> bool:
+	# Used up, and only not gone from the tree yet
+	if is_queued_for_deletion():
+		return false
 	var first := left < 0
 	var offer := left if left > 0 else _amount()
 	_over = offer
