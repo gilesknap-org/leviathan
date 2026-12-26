@@ -9,6 +9,8 @@ const KEYS: Array[StringName] = [&"move_forward", &"jump", &"crouch", &"sprint"]
 var me: Player
 ## A pen is put round each place first, which must be found.
 var prove := false
+## The middle of the room, if given: only who has three open metres towards it may start, for outside the rock is room as well.
+var middle := Vector3.INF
 var bad := 0
 ## Bodies that were not where they had been put: the level had moved them, or there is no floor. What is said of such a place is void.
 var void_ := 0
@@ -32,6 +34,9 @@ func play(args: PackedStringArray) -> int:
 	for a in args:
 		if a == "prove":
 			prove = true
+		if a.begins_with("middle="):
+			var m := a.trim_prefix("middle=").split_floats(",")
+			middle = Vector3(m[0], m[1], m[2])
 		if a.begins_with("at="):
 			for spot in a.trim_prefix("at=").split(";"):
 				var at := spot.split_floats(",")
@@ -54,6 +59,7 @@ func _lift(y: float) -> void:
 
 ## Every place on a round floor where a body can stand, `step` apart; share `part` of `parts`, to run several side by side.
 func _floor(at: Vector3, radius: float, step: float, part: int, parts: int) -> void:
+	middle = at
 	await _lift(at.y)
 	var stood := 0
 	var gone := 0
@@ -233,7 +239,12 @@ func _open(feet: Vector3, ground: bool) -> bool:
 	ask.transform.origin = feet + Vector3.UP * (PlayerMotor.STAND_HEIGHT * 0.5 + 0.22)
 	for turn in 16:
 		ask.motion = Vector3.FORWARD.rotated(Vector3.UP, TAU * turn / 16.0) * 3.0
-		if me.get_world_3d().direct_space_state.cast_motion(ask)[0] >= 1.0:
+		if middle != Vector3.INF and ask.motion.dot((middle - feet).normalized()) < 2.4:
+			continue
+		# From behind, rock lets everything through: so a look back as well
+		var look := PhysicsRayQueryParameters3D.create(ask.transform.origin + ask.motion, ask.transform.origin, me.collision_mask, [me.get_rid()])
+		var space := me.get_world_3d().direct_space_state
+		if space.cast_motion(ask)[0] >= 1.0 and space.intersect_ray(look).is_empty():
 			return true
 	return false
 
