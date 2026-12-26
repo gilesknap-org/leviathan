@@ -423,8 +423,8 @@ def pump_four(x, y, z):
         if k not in (3, 4, 9):
             m.cyl("rust", 0.035, 0.16, (-0.6 + 1.83 * math.cos(a), 1.72, 1.83 * math.sin(a)), seg=6)
     m.tube("rust", fillet([(1.0, 1.0, 0), (2.2, 1.0, 0), (2.2, 3.4, 0), (2.2, 3.9, 0)], 0.5), 0.42, 20, grime=0.6); m.lathe("rust", [(0.42, 0), (0.62, 0), (0.62, 0.1), (0.42, 0.1)], (2.2, 3.85, 0), None, 20)
-    # Upper half, lifted off and leant on the plinth
-    m.lathe("paint_green", [(1.95, 0), (1.95, 0.12), (1.72, 0.12), (1.65, 0.6), (1.2, 1.05), (0.4, 1.2), (0.4, 1.4), (0.3, 1.4)], (-3.9, 1.35, 0.4), euler(z=62), 32, grime=0.7, wear=1.0)
+    # Upper half, lifted off and leant on the plinth, so one looks into it
+    m.lathe("paint_green", [(1.95, 0), (1.95, 0.12), (1.72, 0.12), (1.65, 0.6), (1.2, 1.05), (0.4, 1.2), (0.4, 1.4), (0.3, 1.4), (0.3, 1.12), (1.14, 0.96), (1.56, 0.55), (1.6, 0), (1.95, 0)], (-3.9, 1.35, 0.4), euler(z=62), 32, grime=0.7, wear=1.0)
     # Rotor across trestles
     for px in (3.4, 5.4):
         for s in (-1, 1):
