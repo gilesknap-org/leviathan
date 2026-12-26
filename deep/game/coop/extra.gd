@@ -59,7 +59,8 @@ func _process(delta: float) -> void:
 				play(rest)
 		else:
 			rotation.y = lerp_angle(rotation.y, atan2(-to.x, -to.z), 1.0 - exp(-6.0 * delta))
-			position += to.normalized() * minf(float(suit.info[String(suit.clips.current_animation)].speed) * delta, to.length())
+			var step := minf(float(suit.info[String(suit.clips.current_animation)].speed) * delta, to.length())
+			position += to.normalized() * step + Vector3.UP * (_path[0].y - position.y) * step / to.length()
 	elif not suit.clips.is_playing():
 		play(rest)
 	var want := Vector2.ZERO
