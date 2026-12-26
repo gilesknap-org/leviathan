@@ -668,3 +668,122 @@ func _five(level: Level) -> void:
 		await _until(func() -> bool: return game._card._score.text.contains("   "), 5.0)
 		var said := game._card._score.text
 		_say(await _until(mine, 4.0) and Game.flag(&"score_strength") == game._best and bool(Game.flag(&"heights_bell")) == (least > 0.9), "the strength tester says '%s'" % said)
+
+# ---- what a reading of the level found, by one player -------------------
+
+## Where the button that points the way leads, as the player asks it.
+func _bearing(p: Player) -> String:
+	var best := ""
+	var far := INF
+	for m: ObjectiveMarker in get_tree().get_nodes_in_group(&"objective"):
+		if m.active and m.global_position.distance_to(p.global_position) < far:
+			far = m.global_position.distance_to(p.global_position)
+			best = m.name
+	return best
+
+func _again(p: Player) -> Level:
+	var old := Game.level
+	p.invulnerable = false
+	p.take_hit(Hit.make(9999.0, &"blast", null, p.global_position, Vector3.UP))
+	await _until(func() -> bool: return not p.alive, 2.0)
+	Game.retry()
+	await _until(func() -> bool: return is_instance_valid(Game.level) and Game.level != old and not Game.is_busy(), 20.0)
+	for i in 30:
+		await get_tree().physics_frame
+	return Game.level
+
+## Looks at it and presses the button, from where one stands to shoot.
+func _take(p: Player, thing: Interactable, from: Vector3) -> bool:
+	p.global_position = from
+	p.velocity = Vector3.ZERO
+	var seen := await _until(func() -> bool:
+		var to := thing.use_point() - p.view.aim_origin()
+		p.view.set_facing(atan2(-to.x, -to.z), atan2(to.y, Vector2(to.x, to.z).length()))
+		return p.interact.target == thing, 2.0)
+	_key(true)
+	for i in 6:
+		await get_tree().physics_frame
+	_key(false)
+	for i in 6:
+		await get_tree().physics_frame
+	return seen
+
+func _gallery(level: Level) -> void:
+	var stand := Vector3(32, 0.65, 27.2)
+	var p := level.player
+	var kit := Loadout.new()
+	kit.give_weapon(&"spanner")
+	Game.loadout = kit
+	Game.level_states.erase("heights")
+	get_tree().change_scene_to_file("res://levels/heights/heights.tscn")
+	await _until(func() -> bool: return is_instance_valid(Game.level) and Game.level != level, 20.0)
+	for i in 30:
+		await get_tree().physics_frame
+	level = Game.level
+	p = level.player
+	(level.get_node("Play/CheckPier") as Checkpoint).activate()
+	var g: HeightsGallery = level.get_node("Play/GalleryGame")
+	_say(not g.can_use(p) and await _take(p, level.get_node("Play/GalleryGun"), stand), "with the spanner only, the gun on the counter is offered")
+	_say(Game.loadout.has_weapon(&"rivet_gun") and p.arsenal.loaded(&"rivet_gun") == 12 and Game.loadout.reserve.rivets == 24, "and is one's own, with %d and %d rivets" % [p.arsenal.loaded(&"rivet_gun"), Game.loadout.reserve.rivets])
+	for turn in 2:
+		p.invulnerable = true
+		_say(await _take(p, g, stand) and g.playing, "round %d begins" % (turn + 1))
+		# The ducks are shot by the walk
+		for i in 60:
+			await get_tree().physics_frame
+		Coop.tell(g, &"shot", 9)
+		Coop.tell(g, &"shot", 15)
+		while g.points < HeightsGallery.TARGET:
+			Coop.tell(g, &"shot", 0)
+		g.time = 0.1
+		await _until(func() -> bool: return not g.playing, 3.0)
+		var open := false
+		var fight: EncounterZone = level.get_node("Play/FightArcade")
+		for i in 420:
+			open = open or g.can_use(p)
+			await get_tree().physics_frame
+		_say(not open and fight.running and g.stopped, "won with %d: nobody shoots again, and the fight is on" % g.points)
+		if turn == 0:
+			level = await _again(p)
+			p = level.player
+			g = level.get_node("Play/GalleryGame")
+			if not Game.loadout.has_weapon(&"rivet_gun"):
+				_say(await _take(p, level.get_node("Play/GalleryGun"), stand), "after a death the gun lies there again")
+			_say(not g.stopped and g.can_use(p), "and the gallery is open again")
+	Game.set_flag(&"heights_arcade_done")
+	(level.get_node("Play/FightArcade") as EncounterZone).done = true
+	for e: Enemy in get_tree().get_nodes_in_group(&"enemy"):
+		if e.is_hunting():
+			e.queue_free()
+	await _until(func() -> bool: return not Game.in_combat(), 5.0)
+	_say(Game.save(), "saved after the fight, before the token is taken")
+	level = await _again(p)
+	g = level.get_node("Play/GalleryGame")
+	_say(g.stopped and not g.can_use(level.player) and level.get_node_or_null("Play/GalleryGun") == null, "and after a reload it stays shut, and the gun is not there twice")
+
+func _promenade(level: Level) -> void:
+	var p := level.player
+	var parade: HeightsParade = level.get_node("Play/Parade")
+	var wheel: HeightsWheel = level.get_node("Play/Wheel")
+	p.global_position = Vector3(-36, 0.1, 7.2)
+	await get_tree().physics_frame
+	wheel._lever.use(p)
+	_say(Game.objective == "Stay by the lever", "by the lever: '%s'" % Game.objective)
+	p.global_position = Vector3(28, 0.1, 0.6)
+	await _until(func() -> bool: return not wheel.holding, 6.0)
+	_say(Game.objective == HeightsLevel.goal() and wheel._lever.can_use(p), "away from it: '%s'" % Game.objective)
+	for flag: StringName in [&"heights_seen", &"heights_arcade_done", &"heights_token_arcade", &"heights_token_lake", &"puzzle_railway"]:
+		Game.set_flag(flag)
+	await get_tree().physics_frame
+	var token: Interactable = level.get_node("Play/RailwayToken")
+	p.global_position = Vector3(26.7, 0.65, -22.0)
+	_say(_bearing(p) == "BearingWindow", "two tokens: the way is to the third (%s)" % _bearing(p))
+	await _until(func() -> bool: return token.can_use(p), 5.0)
+	_say(await _take(p, token, Vector3(26.7, 0.65, -22.0)) and HeightsLevel.tokens() == 3, "the railway's token is the last")
+	_say(_bearing(p) == "BearingParade" and not parade.begun(), "then the way is to the promenade (%s), '%s'" % [_bearing(p), Game.objective])
+	p.global_position = Vector3(8, 0.1, -0.5)
+	_say(await _until(parade.begun, 2.0), "where the parade begins")
+	Game.set_flag(&"heights_parade_done")
+	_say(_bearing(p) == "BearingSlot", "after it to the slot (%s)" % _bearing(p))
+	Game.set_flag(&"heights_paid")
+	_say(_bearing(p) == "BearingCable", "and then to the cable car (%s)" % _bearing(p))
