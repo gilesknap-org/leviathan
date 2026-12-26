@@ -138,6 +138,11 @@ def ring(L):
     for phi, r, n, s in ((52, 31, "growth_large", 0.9), (72, 30, "growth_medium", 1.2), (40, 27, "growth_medium", 1.0), (66, 22, "growth_large", 0.8), (84, 26, "eggs_medium", 1.0), (30, 29, "eggs_small", 1.0), (57, 34, "eggs_large", 0.9)): L.piece(n, *p3(at(phi, r, 0.02)), phi * 3, scale=s, collide=False); L.pieces[-1]["drop"] = True
     L.litter((-38, -1, -38), (38, 4, 38), amount=0.8); arc = P.arc(-52, 84, 28, 0, step=8); L.path(*[p3(p) for p in arc], width=2.2); L.path(*[p3(p) for p in P.arc(94, 200, 31, 2.2, step=8)], width=2.0)
     for phi, y, n in ((22, 25.0, "drill_pipe_stack"), (36, 24.6, "crate_wood"), (39, 21.5, "gas_bottle"), (100, 25.2, "barrel_group"), (85, 25.4, "crate_steel"), (90, 25.6, "cable_bundle"), (3, 24.6, "cable_reel"), (-6, 21.4, "toolbox"), (55, 29.2, "crate_wood_small"), (68, 29.3, "crate_wood_small")): L.piece(n, *p3(at(phi, y, 8.0)), phi + 90 if "stack" in n else phi + 20)
+    # Behind the ring's outer edge the floor lies two metres lower. Whoever falls in there walks out over boards: up along the edge to the rib of rock and over it,
+    # and beyond the rib. Too narrow for the wardens' map (nav.res), so nothing follows anybody up them; the links are the player's alone.
+    for i, (foot, head) in enumerate((((24.0, 0.04, -23.9), (25.8, 1.95, -21.55)), ((25.8, 1.99, -21.55), (25.6, 2.42, -20.75)), ((32.05, 0.58, -15.3), (32.92, 2.14, -12.05)))):
+        P.solid(L, P.walkway([foot, head], width=0.75, rails="", plank=True), f"RingBoards{i}", far=60)
+    for foot, on in (((24.0, 0.04, -23.9), (25.4, 2.4, -19.9)), ((32.05, 0.58, -15.3), (32.3, 2.2, -10.9))): L.link(foot, on, kind="jump", enemies=False)
     for i, (phi, y) in enumerate(((-22, 1.4), (14, 6), (40, 4), (86, 5), (104, 6), (150, 7), (172, 8), (-60, 7), (-90, 8), (-130, 4), (-42, 12), (66, 9))): hang(L, ("vessel_opening", "drill_pipe_wound", "vessel_gill")[i % 3], at(phi, 30, y + 0.6), at(phi, 1), sink=0.12, scale=(1.3, 1.0, 1.8)[i % 3], far=14)
 
 
