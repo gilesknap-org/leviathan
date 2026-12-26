@@ -2,6 +2,11 @@
  "_format": "direct: rare in-play lines. cutscenes: ordered lines, wait = silence before the line. recordings: found audio. Each line's voice is res://audio/voice/<id>.ogg. 'do' is what the voice performs; show only 'text'. chatter: optional talk with the survivors, <who>.<stage> = list of conversations; see docs/PEOPLE.md.",
  "names": {"marlow": "MARLOW", "tully": "TULLY", "iri": "DR VANCE", "call": "RADIO", "halden": "LOUDSPEAKER", "dunmore": "FOREMAN DUNMORE", "olwen": "OLWEN", "kit": "KIT", "lamb": "MR LAMB", "dobbs": "MR DOBBS", "anselm": "ANSELM"},
  "direct": {
+  "d1_span": {"who": "tully", "text": "The release is under the jetty. This end."},
+  "d1_line": {"who": "tully", "text": "One of you braces. The other hangs. Do agree which."},
+  "d1_tunnel_two": {"who": "tully", "text": "The shutters need power. The Line carries it. So does water."},
+  "d1_valves_two": {"who": "tully", "text": "Three cards. Ask the one by the wheels which to read."},
+  "d1_shaft_two": {"who": "tully", "text": "The stairs went down without you. Three latches hold the cradle."},
   "d1_airlock": {"who": "tully", "text": "I will patch the Nellie. You find power for the winch."},
   "d1_hub": {"who": "tully", "text": "Three breakers. Dormitories, workshop, service tunnel. Any order you like."},
   "d1_light": {"who": "tully", "text": "Try a flare. They keep clear of the light."},
