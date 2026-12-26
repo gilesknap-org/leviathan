@@ -755,7 +755,7 @@ func _plates() -> void:
 		for i in ValveSet.WHEELS:
 			if v._spokes[i] in told:
 				var wheel := v._wheels[i]
-				await _walk(Vector3(wheel.global_position.x, -4, -45.9), "wheel %d" % i, 0.5)
+				await _walk(Vector3(wheel.global_position.x, -4, -45.9), "wheel %d" % i, 0.8)
 				_hands(false)
 				_good(await _press(wheel.use_point(), func() -> bool: return v.open_ >> i & 1 == 1, wheel.hold_time), "wheel %d with %d spokes turns, from %s" % [i, v._spokes[i], _here()])
 	_good(await _ticks_until(func() -> bool: return v.is_routed, 40.0), "the right wheels are open")
@@ -1015,10 +1015,13 @@ func _press(point: Vector3, done: Callable, hold: float) -> bool:
 	var time := 0.0
 	var held := 0.0
 	var ok := false
+	var course := []
 	while time < 8.0:
 		if done.call():
 			ok = true
 			break
+		if fmod(time, 1.0) < 1.0 / 60.0:
+			course.append("%s yaw %d pitch %d" % [_here(), rad_to_deg(_player.view.yaw), rad_to_deg(_player.view.pitch)])
 		_look(point)
 		var thing := _player.interact.target
 		var on := is_instance_valid(thing) and (thing.use_point() as Vector3).distance_to(point) < 0.6
@@ -1031,6 +1034,8 @@ func _press(point: Vector3, done: Callable, hold: float) -> bool:
 		var to := point - _player.view.aim_origin()
 		_say("   no use: %.2f m off, %d degrees aside, in view %s, controlled %s, screen %s, held %s" % [to.length(), rad_to_deg(to.angle_to(_player.view.forward())),
 			_player.interact.target, _player.controlled, _level.hud._open, Input.is_action_pressed(&"interact")])
+		_say("   the bot steers: %s, wheel open: %s, glide %.2f, aims %.1f, paused %s; every second: %s" % [_bot.is_physics_processing(), _player.arsenal.wheel_open,
+			_player.view._glide_at, _player.arsenal.aim_amount, get_tree().paused, course])
 	return ok
 
 ## Why a thing that is held on to may not be: what the button and the hand know of it.
