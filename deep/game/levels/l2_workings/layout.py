@@ -17,6 +17,7 @@ import play
 import quiet
 import friends
 import holds
+import pair
 import settle
 import steel
 import yardfloor
@@ -46,6 +47,7 @@ def make():
     crews.build(L)
     yardfloor.build(L)
     play.build(L)
+    pair.add(L)
     holds.build(L)
     settle.everything(L, skip=[((-81, 5.0, 23), (-62, 9, 51)), ((-30, 12.9, -30), (30, 40, 20)), ((-38.4, 6.1, 36.5), (-36.4, 7, 37.5)), ((3, -9, 20.5), (4.2, -8, 21.5))])      # the last two: on a desk and a crate, not in them
     holds.down(L)

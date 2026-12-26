@@ -1,0 +1,185 @@
+class_name PairStore extends Node3D
+# The Timber Store for two (group coop_only): the stair to the upper deck has come down, and so has the ladder. What goes up is
+# the ore hoist: a cage on one end of a chain, a skip on the other. The cage hangs at the deck, for the skip is the heavier.
+# One hangs on its ring and is the weight that brings it down, the other gets on; then the hopper chain fills the skip.
+# Whoever is up hauls the other up. The course's room is levels/coop_test/room_5.gd.
+
+const QUIET := &"l2_store_quiet"
+const DECK := 5.43
+## The cage comes up level with the end of the short deck.
+const CAGE := Vector3(-67.74, 0, 36)
+const SKIP := Vector3(-73.5, 0, 36)
+## Where the hopper's chain hangs: too far from the cage for one to be in both places.
+const CHAIN := Vector3(-77.2, 1.35, 36.6)
+const OVER := 3.35
+const HALL := AABB(Vector3(-82, -1, 23), Vector3(21, 9.5, 28))
+
+var lift: CounterLift
+var chain: Interactable
+
+var _puzzled := 0.0
+var _waiting := 0.0
+var _dust: GPUParticles3D
+var _lit: OmniLight3D
+
+func _ready() -> void:
+	lift = CounterLift.new()
+	lift.name = "Lift"
+	lift.position = CAGE
+	lift.other = SKIP - CAGE
+	lift.rise = DECK
+	lift.deck = Vector3(2.5, 0.2, 2.5)
+	lift.ring_at = Vector3(0, 0.42, 1.75)
+	lift.over = OVER
+	lift.needs_flag = QUIET
+	lift.alone_after = CoopTale.ALONE
+	add_child(lift)
+	_dress_cage()
+	_dress_skip()
+	_wheels()
+	_hopper()
+	_broken_stair()
+
+func _process(_delta: float) -> void:
+	chain.enabled = lift.awake()
+	_lit.light_energy = 2.2 if lift.awake() else 0.0
+
+## Tully, when nothing has come of it for a while.
+func _advise(delta: float) -> void:
+	var here := lift.awake() and Coop.players().any(func(p: Player) -> bool: return HALL.has_point(p.global_position))
+	var up := Coop.players().any(func(p: Player) -> bool: return HALL.has_point(p.global_position) and p.global_position.y > DECK - 0.5)
+	var line := CoopLine.current
+	var hooked := line != null and lift.ring.key() in line.ends
+	_puzzled = _puzzled + delta if here and not up and not hooked and lift.p > 0.9 else 0.0
+	_waiting = _waiting + delta if here and lift.p < 0.1 and lift.weights().x > 0.5 and lift.ore < 1.0 else 0.0
+	Pair.hear(&"d2_store_two", _puzzled > 90.0)
+	Pair.hear(&"d2_hoist_two", _waiting > 60.0)
+
+func _plain(body: Node3D) -> void:
+	for m: MeshInstance3D in body.find_children("*", "MeshInstance3D", false, false):
+		m.hide()
+
+func _dress_cage() -> void:
+	_plain(lift.cage)
+	lift.cage.set_meta(&"surface", &"wood")
+	var steel := Build.paint("3f474c", 0.7, 0.5)
+	var yellow := Build.paint("b98a25", 0.3, 0.7)
+	var wood: Material = load("res://world/materials/mat_timber.tres")
+	var d := lift.deck
+	for i in 7:
+		Build.part(lift.cage, Build.block(Vector3(d.x / 7.0 - 0.015, 0.07, d.z - 0.1), 0.01), wood, Vector3((i + 0.5) / 7.0 * d.x - d.x * 0.5, 0.065, 0))
+	for s: float in [-0.5, 0.5]:
+		Build.part(lift.cage, Build.block(Vector3(d.x, 0.2, 0.09), 0.01), yellow, Vector3(0, 0, s * (d.z - 0.09)))
+		Build.part(lift.cage, Build.block(Vector3(0.09, 0.18, d.z - 0.18), 0.01), steel, Vector3(s * (d.x - 0.09), -0.01, 0))
+		# A hoop over it, to hang by: at the two sides, so that both ends stay open
+		for x: float in [-0.5, 0.5]:
+			Build.part(lift.cage, Build.block(Vector3(0.07, 2.5, 0.07), 0.01), steel, Vector3(x * 1.3, 1.3, s * (d.z - 0.09)))
+		Build.part(lift.cage, Build.block(Vector3(1.37, 0.07, 0.07), 0.01), steel, Vector3(0, 1.1, s * (d.z - 0.09)))
+		Build.part(lift.cage, Build.block(Vector3(1.37, 0.1, 0.1), 0.01), steel, Vector3(0, 2.55, s * (d.z - 0.09)))
+	Build.part(lift.cage, Build.block(Vector3(0.12, 0.12, d.z), 0.01), steel, Vector3(0, 2.62, 0))
+	# Out to the ring
+	Build.part(lift.cage, Build.block(Vector3(0.1, 0.1, 0.62), 0.01), steel, Vector3(0, 0.42, d.z * 0.5 + 0.22))
+	_lit = CoopKit.lamp(lift.cage, lift.ring_at + Vector3(0, -0.35, 0.5), "ffc070", 5.0, 0.0)
+
+func _dress_skip() -> void:
+	_plain(lift.skip)
+	var rust: Material = load("res://world/materials/mat_rust.tres")
+	var steel := Build.paint("3f474c", 0.7, 0.5)
+	var d := lift.deck
+	Build.part(lift.skip, Build.block(Vector3(d.x, 0.16, d.z), 0.02), rust, Vector3(0, 0, 0))
+	for s: float in [-0.5, 0.5]:
+		Build.part(lift.skip, Build.block(Vector3(d.x, 0.75, 0.07), 0.01), rust, Vector3(0, 0.42, s * (d.z - 0.07)))
+		Build.part(lift.skip, Build.block(Vector3(0.07, 0.75, d.z - 0.14), 0.01), rust, Vector3(s * (d.x - 0.07), 0.42, 0))
+		Build.part(lift.skip, Build.block(Vector3(d.x + 0.05, 0.08, 0.12), 0.01), steel, Vector3(0, 0.82, s * (d.z - 0.07)))
+		Build.part(lift.skip, Build.block(Vector3(0.12, 0.08, d.z - 0.2), 0.01), steel, Vector3(s * (d.x - 0.07), 0.82, 0))
+	# The slings, to one eye
+	for x: float in [-0.5, 0.5]:
+		for z: float in [-0.5, 0.5]:
+			var a := Vector3(x * (d.x - 0.1), 0.8, z * (d.z - 0.1))
+			var b := Vector3(0, 2.6, 0)
+			var sling := Build.joint(lift.skip, "Sling", (a + b) * 0.5)
+			sling.basis = Basis.looking_at(b - a, Vector3.RIGHT)
+			Build.part(sling, Build.tube(0.018, 0.018, a.distance_to(b)), Build.paint("2b2b2b", 0.8, 0.5), Vector3.ZERO, Vector3(90, 0, 0))
+	# It leaks at one corner for as long as it has more than its bottom covered
+	_dust = GPUParticles3D.new()
+	_dust.name = "Leak"
+	_dust.amount = 26
+	_dust.lifetime = 0.9
+	var mat := ParticleProcessMaterial.new()
+	mat.direction = Vector3(1, -0.4, 0.3)
+	mat.spread = 9.0
+	mat.initial_velocity_min = 0.6
+	mat.initial_velocity_max = 1.1
+	mat.gravity = Vector3(0, -7.0, 0)
+	mat.scale_min = 0.5
+	mat.scale_max = 1.3
+	_dust.process_material = mat
+	_dust.draw_pass_1 = Build.block(Vector3.ONE * 0.05)
+	_dust.material_override = Build.paint("574a3a", 0.1, 0.95)
+	_dust.position = Vector3(d.x * 0.5, 0.12, d.z * 0.3)
+	lift.skip.add_child(_dust)
+
+func _physics_process(delta: float) -> void:
+	_advise(delta)
+	_dust.emitting = lift.awake() and lift.ore > CounterLift.LOW + 0.02
+
+func _wheels() -> void:
+	var top := DECK + OVER
+	var steel := Build.paint("3f474c", 0.7, 0.5)
+	Build.part(self, Build.block(Vector3(CAGE.x - SKIP.x + 2.4, 0.34, 0.3), 0.02), load("res://world/materials/mat_timber.tres"), Vector3((CAGE.x + SKIP.x) * 0.5, top + 0.45, CAGE.z))
+	for at: Vector3 in [CAGE, SKIP]:
+		Build.part(self, Build.tube(0.24, 0.24, 0.1), steel, Vector3(at.x, top + 0.04, at.z), Vector3(90, 0, 0))
+		Build.part(self, Build.block(Vector3(0.08, 0.5, 0.16), 0.01), steel, Vector3(at.x, top + 0.2, at.z))
+		# Up to the rock
+		Build.part(self, Build.block(Vector3(0.2, 2.4, 0.2), 0.02), load("res://world/materials/mat_timber.tres"), Vector3(at.x, top + 1.7, at.z))
+	# The run between them, so that one sees they are one
+	Build.part(self, Build.tube(0.03, 0.03, CAGE.x - SKIP.x, 6), Build.paint("8f9599", 0.9, 0.4), Vector3((CAGE.x + SKIP.x) * 0.5, top + 0.26, CAGE.z), Vector3(0, 0, 90))
+
+func _hopper() -> void:
+	var rust: Material = load("res://world/materials/mat_rust.tres")
+	var steel := Build.paint("3f474c", 0.7, 0.5)
+	var at := Vector3(SKIP.x, 7.3, SKIP.z + 2.35)
+	Build.part(self, Build.block(Vector3(2.2, 1.5, 1.7), 0.03), rust, at)
+	Build.part(self, Build.block(Vector3(2.3, 0.1, 1.8), 0.01), steel, at + Vector3(0, 0.75, 0))
+	# Its spout leans over the skip
+	Build.part(self, Build.block(Vector3(0.9, 0.08, 1.7), 0.01), rust, at + Vector3(0, -1.0, -1.05), Vector3(-28, 0, 0))
+	for s: float in [-1.0, 1.0]:
+		Build.part(self, Build.block(Vector3(0.06, 0.4, 1.7), 0.01), rust, at + Vector3(s * 0.45, -0.84, -1.05), Vector3(-28, 0, 0))
+		Build.part(self, Build.block(Vector3(0.14, 2.6, 0.14), 0.01), steel, at + Vector3(s * 0.95, 1.9, 0.4))
+	# The chain: from the hopper's gate along the roof, and down to where a hand gets at it
+	var link := Build.paint("8f9599", 0.9, 0.4)
+	var a := at + Vector3(-1.1, -0.5, 0)
+	var b := Vector3(CHAIN.x, 7.2, CHAIN.z)
+	var run := Build.joint(self, "ChainRun", (a + b) * 0.5)
+	run.basis = Basis.looking_at(b - a, Vector3.UP)
+	Build.part(run, Build.tube(0.02, 0.02, a.distance_to(b), 6), link, Vector3.ZERO, Vector3(90, 0, 0))
+	Build.part(self, Build.tube(0.13, 0.13, 0.06), steel, b, Vector3(90, 40, 0))
+	Build.part(self, Build.block(Vector3(0.08, 3.0, 0.08), 0.01), steel, b + Vector3(0, 1.4, 0))
+	Build.part(self, Build.tube(0.02, 0.02, b.y - CHAIN.y - 0.1, 6), link, Vector3(CHAIN.x, (b.y + CHAIN.y) * 0.5 + 0.05, CHAIN.z))
+	chain = Interactable.new()
+	chain.name = "HopperChain"
+	chain.verb = "to pull the hopper chain"
+	chain.hold_time = 0.3
+	chain.extra_reach = 0.4
+	chain.position = CHAIN
+	Build.part(chain, Build.tube(0.09, 0.09, 0.03), Build.paint("a03224", 0.4, 0.5, 0.2), Vector3.ZERO, Vector3(90, 0, 0))
+	add_child(chain)
+	chain.used.connect(func(p: Player) -> void: lift.ask(&"fill", Pair.slot_of(p)))
+	CoopKit.lamp(self, CHAIN + Vector3(0.5, 0.9, 0.2), "ffd9a0", 4.5, 1.2)
+
+## What is left of the way up: a few treads at the bottom, a stringer that hangs from the top.
+func _broken_stair() -> void:
+	var yellow := Build.paint("b98a25", 0.3, 0.7)
+	var steel := Build.paint("3f474c", 0.7, 0.5)
+	for s: float in [-1.0, 1.0]:
+		_beam(Vector3(-78.4, DECK - 0.1, 49 + s), Vector3(-77.0 + s * 0.3, DECK - 1.5 - s * 0.35, 49 + s * 0.9), yellow)
+		_beam(Vector3(-68.4, 0.05, 49 + s), Vector3(-70.2, 1.0, 49 + s), yellow)
+		_beam(Vector3(-71.0, 0.1, 49 + s * 0.8), Vector3(-75.4, 0.35 + s * 0.12, 49.6 + s * 0.5), yellow)
+	for i in 4:
+		Build.part(self, Build.block(Vector3(0.3, 0.05, 2.0), 0.01), steel, Vector3(-68.7 - i * 0.37, 0.2 * (i + 1), 49.0))
+	for i in 5:
+		Build.part(self, Build.block(Vector3(0.3, 0.05, 1.9), 0.01), steel, Vector3(-71.3 - i * 0.8, 0.12 + 0.1 * (i % 3), 49.2 + 0.2 * (i % 2)), Vector3(10.0 * (i % 3) - 8.0, 14.0 * i, 6.0 * (i % 2)))
+
+func _beam(a: Vector3, b: Vector3, paint: Material) -> void:
+	var m := Build.part(self, Build.block(Vector3(0.06, 0.26, a.distance_to(b) + 0.05), 0.01), paint, (a + b) * 0.5)
+	m.basis = Basis.looking_at(b - a, Vector3.UP)
