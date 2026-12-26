@@ -164,6 +164,8 @@ func _ready() -> void:
 	elif dormant:
 		model.play(&"spawn", 0.001)
 		model.freeze(true)
+	if Game.looking and hostile_to_player():
+		queue_free()
 
 func _ready_more() -> void:
 	pass

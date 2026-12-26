@@ -43,6 +43,12 @@ func _start() -> void:
 	_spanner()
 	_first_bite()
 	_waltz()
+	if Game.looking:
+		# Thrown long ago; now it only leads back
+		var way_on: Switch = $Play/LiftSwitch
+		way_on.is_on = false
+		way_on.spent = false
+		way_on.used.connect(func(_p: Player) -> void: finish())
 	# A reload brings the lamps back without the show
 	for flag: StringName in BREAKERS:
 		if Game.flag(flag):

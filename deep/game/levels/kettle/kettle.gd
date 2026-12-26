@@ -34,8 +34,11 @@ func _enter_tree() -> void:
 func _which_visit() -> int:
 	if chatter_stage:
 		return clampi(int(String(chatter_stage).trim_prefix("k")), 1, 3)
-	if Game.away:
+	# Looking round, it is as it was on the way up to the Heights, and as it is from the Workings once the story has got there.
+	if Game.away or Game.looking and Game.place_of("kettle", 1) in range(Game.step):
 		return 3
+	if Game.looking:
+		return 1
 	for i in Game.step:
 		if Game.LEVELS[i].id == &"kettle":
 			return 2
@@ -221,5 +224,9 @@ func finish() -> void:
 		return
 	finished = true
 	player.set_control(false)
-	Game.completed[String(level_id)] = {secrets = 0, of = 0}
+	if Game.looking:
+		Game.back_to_story()
+		return
+	Game.note_cleared(level_id, Vector2i.ZERO)
+	Game.level_states[String(level_id)] = save_state()
 	Game.next_level()

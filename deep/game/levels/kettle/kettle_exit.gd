@@ -26,7 +26,7 @@ func is_the_way() -> bool:
 func prompt(_player: Player) -> String:
 	if is_the_way():
 		return "Hold {interact} " + SAY[way][0]
-	return HOIST if Game.away else SAY[way][1]
+	return HOIST if Game.away or Game.looking else SAY[way][1]
 
 func use(player: Player) -> void:
 	if not is_the_way():

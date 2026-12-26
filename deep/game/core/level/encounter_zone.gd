@@ -56,6 +56,11 @@ func _ready() -> void:
 			_adopt(child)
 			_boss = _boss or child is Boss
 	Game.flag_changed.connect(_on_flag)
+	if Game.looking:
+		load_state(true)
+		# Somebody may be waiting for the quiet
+		if flag_on_complete:
+			Game.set_flag.call_deferred(flag_on_complete)
 
 func save_key() -> String:
 	return Persistent.key(self)

@@ -25,7 +25,7 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	super()
 	if verb == "Use":
-		verb = "to go back down to the Workings" if returns else "to ride up to the Kettle"
+		verb = "to go back to your story" if Game.looking else "to go back down to the Workings" if returns else "to ride up to the Kettle"
 	hold_time = 0.5
 	if find_children("*", "MeshInstance3D", true, false).is_empty():
 		HoistModel.build(self)
@@ -34,14 +34,16 @@ func use_point() -> Vector3:
 	return _point.global_position if _point else to_global(Vector3(0, 1.25, 0.55))
 
 func can_use(player: Player) -> bool:
-	if returns and not Game.away or not returns and not Game.has_level(destination):
+	if returns and not Game.away and not Game.looking or not returns and (Game.looking or not Game.has_level(destination)):
 		return false
 	return super(player) and not Game.in_combat()
 
 func _use(player: Player) -> void:
 	player.set_control(false)
 	Sfx.play(&"lift_loop", global_position, -2.0)
-	if returns:
+	if Game.looking:
+		Game.back_to_story()
+	elif returns:
 		Game.come_back()
 	else:
 		_stop.activate()
@@ -52,6 +54,9 @@ func _use(player: Player) -> void:
 static func join(level: Node) -> void:
 	var hoist := level.find_child("KettleHoist", true, false) as Interactable
 	if not hoist or hoist is FoodHoist or not Game.has_level(&"kettle"):
+		return
+	if Game.looking:
+		hoist.enabled = false
 		return
 	if hoist.needs_flag:
 		Game.set_flag(hoist.needs_flag)

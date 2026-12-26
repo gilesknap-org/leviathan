@@ -36,7 +36,7 @@ func _on_level(level: Node) -> void:
 	_player = level.get("player")
 	_top_up = -1.0
 	var meal := eaten()
-	if not meal or not level is Level or (level as Level).get("serves_meals"):
+	if not meal or Game.looking or not level is Level or (level as Level).get("serves_meals"):
 		return
 	var id := String((level as Level).level_id)
 	var bound := str(Game.flag(&"meal_level")) if Game.flag(&"meal_level") else ""

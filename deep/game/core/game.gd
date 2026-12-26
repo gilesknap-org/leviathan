@@ -54,6 +54,12 @@ var step := 0
 var waiting := false
 ## On a side visit, where to go back to: {level, checkpoint}. Otherwise empty.
 var away := {}
+## While looking round a cleared level, the story place: {level, checkpoint, away, stats, seconds, health}. Otherwise empty.
+## A save made meanwhile stands at the story place, so nothing that happens here can cost it. `step` stays the story's too.
+var looking := {}
+## The cleared levels this run of the story came through: {id: the mark that finishing left in `completed`}. Playing one again
+## changes its mark: what lies in it then no longer goes with what is carried here.
+var behind := {}
 var checkpoint_id := ""
 ## Levels whose opening scene has been watched, so that dying does not bring it back.
 var openings := {}
@@ -89,6 +95,7 @@ var _needs: Array[Resource] = []
 var _busy := false
 ## A level has come into the tree and is being drawn for the first time. Its opening waits for that.
 var placing := false
+var _find_waits := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -96,6 +103,10 @@ func _ready() -> void:
 	add_child(_transit)
 	add_child(Meals.new())
 	log_opened.connect(_keep_log)
+	flag_changed.connect(_keep_find.unbind(2))
+	item_taken.connect(_keep_find.unbind(2))
+	secret_found.connect(_keep_find.unbind(3))
+	log_opened.connect(_keep_find.unbind(3))
 
 func _process(delta: float) -> void:
 	if get_tree().paused:
@@ -126,6 +137,8 @@ static func knows(of: Dictionary) -> bool:
 	return of.get("revealed", false) or of.get("seen_reveal", false)
 
 func set_objective(text: String) -> void:
+	if looking:
+		text = ""
 	# For the guest only the host's own word counts, not what a script here makes of a flag the host sent.
 	if text == objective or (Coop.guest and not Coop.tale.giving_objective):
 		return
@@ -228,6 +241,7 @@ func new_game(difficulty_: int) -> void:
 	level_states = {}
 	level_starts = {}
 	waiting = false
+	behind = {}
 	reached = []
 	completed = {}
 	journal = []
@@ -244,8 +258,12 @@ func start_level(id: StringName, at := -1) -> void:
 		return
 	step = at if at >= 0 else maxi(level_index(id), 0)
 	away = {}
+	looking = {}
 	waiting = false
 	level_states.erase(String(id))
+	behind.erase(String(id))
+	if completed.has(String(id)):
+		completed[String(id)].erase("mark")
 	level_starts[String(id)] = _start_of(step)
 	if String(id) not in reached:
 		reached.append(String(id))
@@ -256,7 +274,7 @@ func start_level(id: StringName, at := -1) -> void:
 ## What they have as they come to this place in chapters(), for going back to it later.
 func _start_of(place: int) -> Dictionary:
 	return {loadout = loadout.to_dict(), flags = flags.duplicate(true), stats = stats.duplicate(), seconds = seconds,
-		step = place, turn = turn_of(place),
+		step = place, turn = turn_of(place), behind = behind.duplicate(),
 		read = read_so_far().map(func(entry: Dictionary) -> String: return entry.id),
 		measured = measured_so_far()}
 
@@ -270,6 +288,7 @@ func replay_level(id: StringName) -> void:
 	openings.erase(String(id))
 	var seen := knows(flags)
 	flags = start.get("flags", flags).duplicate(true)
+	behind = start.get("behind", {}).duplicate()
 	flags["seen_reveal"] = seen or knows(flags)
 	if start.has("read"):
 		for entry: Dictionary in journal:
@@ -291,6 +310,12 @@ const RETRY_HEALTH := 50.0
 
 ## Back to the last checkpoint after death. Progress since then is lost.
 func retry() -> void:
+	if looking:
+		# Nothing here is lost by dying, and the save has another place in it
+		loadout.health = maxf(loadout.health, RETRY_HEALTH)
+		save()
+		await _enter(level_id, 0.25)
+		return
 	stats.deaths += 1
 	var deaths: int = stats.deaths
 	var data := SaveFile.read()
@@ -369,7 +394,7 @@ func is_busy() -> bool:
 ## Look in on another level and come back with `come_back`. The level left is kept as it is; the
 ## player returns to its last checkpoint, so reach one first.
 func visit(id: StringName) -> void:
-	if _busy or away or not has_level(id):
+	if _busy or away or looking or not has_level(id):
 		return
 	save()
 	away = {level = String(level_id), checkpoint = checkpoint_id}
@@ -387,7 +412,56 @@ func come_back() -> void:
 	if await _enter(id):
 		save()
 
+## A level is over: how many hidden places were found, and that this run has come through it.
+func note_cleared(id: StringName, found: Vector2i) -> void:
+	var mark := randi()
+	completed[String(id)] = {secrets = found.x, of = found.y, mark = mark}
+	behind[String(id)] = mark
+
+## Whether a save lets its player look round this level: cleared on the way to the story place, and left as it was since.
+func can_look(data: Dictionary, id: StringName) -> bool:
+	var done: Dictionary = data.completed.get(String(id), {})
+	return not Coop.active and data.level != "" and has_level(id) \
+		and String(id) not in [data.level, data.away.get("level")] \
+		and done.has("mark") and int(done.mark) == int(data.behind.get(String(id), -1))
+
+## Walk round a cleared level, from the save. Nobody is left to fight there, and what is found counts in the story too.
+func look_around(id: StringName) -> void:
+	if _busy or looking or not can_look(SaveFile.read(), id) or not read_save():
+		return
+	looking = {level = String(level_id), checkpoint = checkpoint_id, away = away, stats = stats.duplicate(), seconds = seconds, health = loadout.health}
+	away = {}
+	checkpoint_id = ""
+	if not await _enter(id):
+		looking = {}
+
+## From looking round back to the story, with all that was found.
+func back_to_story() -> void:
+	if _busy or not looking:
+		return
+	save()
+	level_id = StringName(str(looking.level))
+	checkpoint_id = str(looking.checkpoint)
+	away = looking.away
+	stats = looking.stats
+	seconds = looking.seconds
+	loadout.health = maxf(loadout.health, looking.health)
+	looking = {}
+	await _enter(level_id)
+
+## Whatever is found while looking round is saved at once: the checkpoints there have done their work.
+func _keep_find() -> void:
+	if not looking or _busy or _find_waits:
+		return
+	_find_waits = true
+	await get_tree().process_frame
+	_find_waits = false
+	if looking and not _busy and is_instance_valid(level):
+		save()
+
 func to_title() -> void:
+	if looking:
+		save()
 	Coop.leave()
 	to_scene(TITLE_SCENE)
 
@@ -398,6 +472,7 @@ func to_scene(path: String) -> void:
 	leaving_for.emit(path)
 	await _transit.close(0.6)
 	_leave()
+	looking = {}
 	get_tree().change_scene_to_file(path)
 	await get_tree().process_frame
 	await _transit.open(0.8)
@@ -498,14 +573,19 @@ func _leave() -> void:
 # ---- saving ------------------------------------------------------------
 
 func snapshot() -> Dictionary:
-	return {
+	var out := {
 		difficulty = difficulty, level = String(level_id), away = away.duplicate(), checkpoint = checkpoint_id, flags = flags.duplicate(true),
 		step = step, chapter = String(chapters()[step].id) if step < chapters().size() else "", turn = turn_of(step),
 		loadout = loadout.to_dict(), level_states = level_states.duplicate(true),
 		level_starts = level_starts.duplicate(true), reached = reached.duplicate(), completed = completed.duplicate(true),
 		stats = stats.duplicate(), journal = journal.duplicate(true), measured = measured.duplicate(true), openings = openings.duplicate(), seconds = seconds,
-		waiting = waiting,
+		waiting = waiting, behind = behind.duplicate(),
 	}
+	if looking:
+		for key: String in ["level", "checkpoint", "away", "stats", "seconds"]:
+			out[key] = looking[key]
+		out.loadout.health = maxf(loadout.health, looking.health)
+	return out
 
 func restore(data: Dictionary) -> void:
 	difficulty = int(data.difficulty)
@@ -515,6 +595,8 @@ func restore(data: Dictionary) -> void:
 	if data.chapter:
 		step = maxi(place_of(data.chapter, int(data.turn)), 0)
 	away = data.away
+	looking = {}
+	behind = data.behind
 	checkpoint_id = str(data.checkpoint)
 	flags = {warden_truce = false, revealed = false}
 	flags.merge(data.flags, true)
@@ -535,6 +617,9 @@ func save() -> bool:
 		return false
 	if is_instance_valid(level) and level.has_method("save_state"):
 		level_states[String(level_id)] = level.save_state()
+		if looking and level.level_id != &"kettle":
+			var found: Vector2i = level.secrets()
+			completed[String(level_id)].merge({secrets = found.x, of = found.y}, true)
 	var ok := SaveFile.write(snapshot())
 	if not ok:
 		toast.emit(SAVE_FAILED, &"warning")

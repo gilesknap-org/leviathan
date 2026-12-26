@@ -68,7 +68,7 @@ func who_name(who: String) -> String:
 ## Ask for one in-play line. It is said once per game, after the quiet window and out of
 ## combat, or not at all. A newer request replaces one still waiting.
 func direct(id: StringName) -> void:
-	if Coop.guest:
+	if Coop.guest or Game.looking:
 		return
 	if line("direct", id).is_empty():
 		push_warning("No direct line '%s'" % id)

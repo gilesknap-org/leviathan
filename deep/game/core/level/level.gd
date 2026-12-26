@@ -67,7 +67,7 @@ func _begin() -> void:
 	if not Game.checkpoint_id:
 		hud.show_title(title)
 		if intro_cutscene:
-			var seen: bool = Game.openings.has(String(level_id))
+			var seen: bool = Game.openings.has(String(level_id)) or not Game.looking.is_empty()
 			await Story.cutscene(intro_cutscene, seen)
 			if not seen and is_inside_tree():
 				Game.openings[String(level_id)] = true
@@ -224,11 +224,15 @@ func finish() -> void:
 	if finished or Coop.guest:
 		return
 	finished = true
+	if Game.looking:
+		player.set_control(false)
+		Game.back_to_story()
+		return
 	if outro_cutscene:
 		await Story.cutscene(outro_cutscene)
 	player.set_control(false)
 	var s := secrets()
-	Game.completed[String(level_id)] = {secrets = s.x, of = s.y}
+	Game.note_cleared(level_id, s)
 	# The map of all places shows this level as it was left.
 	Game.level_states[String(level_id)] = save_state()
 	ended.emit()
