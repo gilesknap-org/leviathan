@@ -4,9 +4,6 @@ extends "res://cutscenes/own_eyes.gd"
 # The level moves the lever, home after LEVER seconds, and brings the lamps on by distance from it: this hall from 2.4 s to 4.
 
 const LEVER := 1.0
-## Named here so that Warmup reads them ahead: read at the switch, they stop the picture for more than half a second.
-const MARLOW := "res://models/people/marlow.glb"
-const MOSS := "res://models/people/moss.glb"
 ## Where the lever's bar is, on its model.
 const BAR := Vector3(0.0, -0.277, -0.165)
 ## At the switch, and at the head of the stairs.

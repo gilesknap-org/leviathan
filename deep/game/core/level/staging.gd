@@ -10,6 +10,10 @@ class_name Staging extends Cutscene
 #		act(after(&"x_03"), tully.play.bind(&"point"))
 
 const TULLY := "res://models/gear/tully.glb"
+## Both bodies, named here so that Warmup reads them ahead for every scene: read at the first shot, they stop the picture for
+## more than half a second.
+const SUIT_MARLOW := "res://models/people/marlow.glb"
+const SUIT_MOSS := "res://models/people/moss.glb"
 
 ## Silence before a line, in place of the script's own wait: line id to seconds.
 var pauses := {}:
