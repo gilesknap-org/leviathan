@@ -50,7 +50,6 @@ func part(mesh: Dictionary) -> Dictionary:
 	for turn in ROUNDS:
 		var form := form_of(arrays, paints, names, AABB(Vector3.ONE * -1000.0, Vector3.ONE * 2000.0))
 		var hits := _compare(form, form, Transform3D.IDENTITY, true)
-		hits = hits.filter(func(h: Array) -> bool: return h[0].paint != h[1].paint or not form.paints[h[0].paint].title.begins_with("scan_"))
 		left = hits.reduce(func(sum: float, h: Array) -> float: return sum + h[2], 0.0)
 		if turn == 0:
 			first_area = left

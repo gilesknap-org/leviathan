@@ -354,6 +354,9 @@ func _sift(list: Array, others: Array, itself: bool, one: Form, two: Form, same:
 				continue
 			if one.paints[f.paint].clear and two.paints[g.paint].clear:
 				continue
+			# A scanned rock is one rock: where it folds, both sides are the same stone
+			if same and f.paint == g.paint and one.paints[f.paint].title.begins_with("scan_"):
+				continue
 			var hit := _overlap(f, g)
 			if hit and not _alike(one, f, two, g, hit[1], same):
 				found.append([f, g, hit[0], hit[1]])
