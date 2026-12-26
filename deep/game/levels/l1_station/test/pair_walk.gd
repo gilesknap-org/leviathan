@@ -134,6 +134,9 @@ func _take_over() -> void:
 		_player.health_changed.connect(_note_health)
 	for zone: EncounterZone in _level.find_children("*", "EncounterZone", true, false):
 		zone.started.connect(func() -> void: _say("fight %s, %s" % [zone.name, _state()]))
+		if trace and host:
+			zone.wave_started.connect(func(wave: int) -> void: _say("wave %d of %s after %d kills; about: %s" % [wave, zone.name, Game.stats.kills,
+				get_tree().get_nodes_in_group(&"enemy").filter(func(e: Enemy) -> bool: return e.alive).map(func(e: Enemy) -> String: return "%s%s" % [e.id, e.global_position.snapped(Vector3.ONE)])]))
 		zone.completed.connect(func() -> void: _say("won %s, %s" % [zone.name, _state()]))
 	if is_instance_valid(_bot):
 		_bot.free()
@@ -381,7 +384,8 @@ func _both_jump_in(at: int) -> void:
 		for id: String in FOUGHT:
 			var zone := _find(id) as EncounterZone
 			if zone and FOUGHT[id] <= at:
-				zone.done = true
+				# As after a reload: whoever lived there is gone too.
+				zone.load_state(true)
 				if zone.flag_on_complete:
 					Game.set_flag(zone.flag_on_complete)
 		for i in at:
