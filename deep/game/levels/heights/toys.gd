@@ -1,5 +1,6 @@
 class_name HeightsToy extends Interactable
 # Small things worth pressing: the piano, the telescope, the photograph board, the slide, the gramophone, Madame Halden.
+# Of two, each has the telescope, the photograph and the slide to themselves, on their own machine and also at the same time.
 
 @export_enum("piano", "telescope", "photo", "slide", "gramophone", "fortune") var what := "piano"
 ## Telescope: what it looks at. Slide: the chute, as points in level space.
@@ -27,11 +28,14 @@ var _run := -1.0
 func _ready() -> void:
 	super()
 	add_to_group(&"heights_toy")
+	if what in ["telescope", "photo", "slide"]:
+		add_to_group(&"coop_local")
 	match what:
 		"piano":
 			verb = "Play a note"
 		"telescope":
 			verb = "Look through the telescope"
+			Story.cutscene_started.connect(func(_id: StringName) -> void: _look_away())
 		"photo":
 			verb = "Smile"
 			_flash = OmniLight3D.new()
@@ -104,17 +108,39 @@ func _look_through() -> void:
 	_player.set_control(false)
 	_player.view.hands.hide()
 	_camera.make_current()
-	get_tree().call_group(&"heights_wheel", &"telescope")
+	Coop.ask(self, &"look")
 
 func _photograph() -> void:
 	_busy = true
 	_shots += 1
 	HeightsParts.chirp(self, "shutter")
-	_flash.light_energy = 14.0
-	create_tween().tween_property(_flash, "light_energy", 0.0, 0.5)
+	_light()
+	HeightsParts.pass_on(self, &"flash")
 	Game.toast.emit(["Lovely. One for the file", "Lovely. One for the other file", "You blinked. They always blink"][(_shots - 1) % 3], &"")
 	await get_tree().create_timer(1.2, false).timeout
 	_busy = false
+
+func _light() -> void:
+	_flash.light_energy = 14.0
+	create_tween().tween_property(_flash, "light_energy", 0.0, 0.5)
+
+## The other one is having theirs taken.
+func _their_photograph() -> void:
+	if _flash.light_energy < 1.0:
+		HeightsParts.play(self, "shutter", Vector3.ZERO, -6.0)
+		_light()
+
+func coop_asked(player: Player, how: StringName, _value: Variant) -> void:
+	if player.global_position.distance_to(global_position) > 6.0:
+		return
+	if how == &"look" and what == "telescope":
+		get_tree().call_group(&"heights_wheel", &"telescope")
+	elif how == &"flash" and what == "photo":
+		_their_photograph()
+
+func coop_told(how: StringName, _value: Variant) -> void:
+	if Coop.guest and how == &"flash":
+		_their_photograph()
 
 func _input(event: InputEvent) -> void:
 	if _camera and event is InputEventMouseMotion:
@@ -122,6 +148,9 @@ func _input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	if not _camera:
+		return
+	if HeightsParts.in_menu(_player):
+		_mouse = Vector2.ZERO
 		return
 	var stick := Input.get_vector(&"look_left", &"look_right", &"look_up", &"look_down", 0.15)
 	_look -= stick * delta * 0.35 + _mouse * 0.00035
@@ -131,16 +160,20 @@ func _process(delta: float) -> void:
 	if not _armed:
 		_armed = not Input.is_action_pressed(&"interact")
 	elif Input.is_action_just_pressed(&"interact") or Input.is_action_just_pressed(&"fire") or Game.in_combat():
-		_camera.queue_free()
-		_camera = null
-		_player.view.hands.show()
-		_player.view.camera.make_current()
-		_player.set_control(true)
-		_busy = false
+		_look_away()
+
+func _look_away() -> void:
+	if not _camera:
+		return
+	_camera.queue_free()
+	_camera = null
+	HeightsParts.let_go(_player)
+	_busy = false
 
 func _physics_process(delta: float) -> void:
 	if _run < 0.0 or not is_instance_valid(_player):
 		return
+	HeightsParts.in_menu(_player)
 	_run += delta * lerpf(3.0, 8.5, minf(_run / 14.0, 1.0))
 	var long := _curve.get_baked_length()
 	var at := _curve.sample_baked(minf(_run, long), true)
@@ -153,6 +186,7 @@ func _physics_process(delta: float) -> void:
 	if _run >= long:
 		_run = -1.0
 		_busy = false
-		_player.set_control(true)
+		if _player.alive and not Story.in_cutscene:
+			_player.set_control(true)
 		_player.velocity = (at - _curve.sample_baked(long - 1.0, true)).normalized() * 5.0
 		Fx.burst(&"dust", at, Vector3.UP, 1.5)

@@ -97,7 +97,7 @@ func _pull(player: Player) -> void:
 ## On both machines: the organ, and whether somebody holds it going. The host turns it.
 func coop_told(what: StringName, value: Variant) -> void:
 	if what == &"wave":
-		_dobbs.wave()
+		_dobbs.wave(value if value else 6.0)
 		return
 	holding = value
 	if holding and not _hum:
@@ -184,7 +184,7 @@ func _let_him_go() -> void:
 ## Somebody is looking: wave.
 func telescope() -> void:
 	if not free:
-		_dobbs.wave(12.0)
+		Coop.tell(self, &"wave", 12.0)
 
 func ride_height() -> float:
 	return RADIUS

@@ -582,3 +582,89 @@ func _arcade(level: Level) -> void:
 	_plan(level, Vector3(11.5, 1.1, 29.5), Vector3(20, 1.1, 37))
 	await _escape(level, [Vector3(14.7, 0.65, 32.56), Vector3(14.3, 0.8, 34.6), Vector3(12.6, 0.65, 31.0)])
 	await _runs(level, [["arcade, from where the bot stuck to the token, forward only", Vector3(14.7, 0.65, 32.56), [[Vector3(14.3, 0.7, 34.7), "f"], [Vector3(15.6, 0.7, 36.5), "f"], [Vector3(17.2, 0.7, 38.5), "f"], [Vector3(20.0, 0.7, 39.4), "f"]]]])
+
+# ---- the five that take the view or the controls, by one player ---------
+
+func _mouse(on: bool) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = on
+	Input.parse_input_event(event)
+
+func _key(on: bool) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = KEY_E
+	event.keycode = KEY_E
+	event.pressed = on
+	Input.parse_input_event(event)
+
+func _until(what: Callable, longest: float) -> bool:
+	for i in int(longest * 60.0):
+		if what.call():
+			return true
+		await get_tree().physics_frame
+	return what.call()
+
+func _say(ok: bool, what: String) -> void:
+	print("PROOF %s %s" % ["ok  " if ok else "FAIL", what])
+
+func _five(level: Level) -> void:
+	var p := level.player
+	var mine := func() -> bool: return p.controlled and p.view.camera.current and p.view.hands.visible
+	Game.loadout.give_weapon(&"spanner")
+	var course: HeightsGolf = level.get_node("Play/Course")
+	course._tees[0].use(p)
+	_say(course.playing and course._camera.current and not p.controlled, "golf takes the view")
+	while not course.done[0]:
+		await _until(func() -> bool: return course._armed and not course.rolling, 5.0)
+		_mouse(true)
+		await _until(func() -> bool: return course.power > 0.4, 3.0)
+		_mouse(false)
+		await _until(func() -> bool: return course.rolling, 1.0)
+		await _until(func() -> bool: return not course.rolling or course._sunk, 20.0)
+	var stood := course.clock
+	await _until(func() -> bool: return not course.playing, 3.0)
+	_say(mine.call() and Game.flag(&"score_golf") == course.strokes[0] and not course._tees[0].enabled and course.clock - stood < 0.1, "and gives it back after %d, the card says %s" % [course.strokes[0], Game.flag(&"score_golf")])
+	# Left with the button in a frame without a tick of the legs, with the tee in view: it must stay left
+	var tee := course._tees[1]
+	p.global_position = tee.global_position + Vector3(0, -0.1, 0.9)
+	await _until(func() -> bool:
+		var to := tee.use_point() - p.view.aim_origin()
+		p.view.set_facing(atan2(-to.x, -to.z), atan2(to.y, Vector2(to.x, to.z).length()))
+		return p.interact.target == tee, 2.0)
+	tee.use(p)
+	await _until(func() -> bool: return course._armed, 2.0)
+	_key(true)
+	Input.flush_buffered_events()
+	course.leave()
+	var again := await _until(func() -> bool: return course.playing, 0.4)
+	_key(false)
+	_say(not again and mine.call() and p.interact.target == tee, "and the press that leaves a hole does not take it up again")
+	var scope: HeightsToy = level.get_node("Play/Telescope")
+	p.global_position = scope.use_point() + Vector3(1.0, -1.35, 0)
+	scope.use(p)
+	var wheel: HeightsWheel = level.get_node("Play/Wheel")
+	_say(scope._camera.current and wheel._dobbs._wave > 11.0, "the telescope shows somebody waving")
+	await _until(func() -> bool: return scope._armed, 2.0)
+	_key(true)
+	await _until(func() -> bool: return not scope._camera, 2.0)
+	_key(false)
+	_say(mine.call(), "and lets go")
+	var photo: HeightsToy = level.get_node("Play/PhotoBoard")
+	photo.use(p)
+	_say(photo._flash.light_energy > 5.0 and p.controlled and not photo.can_use(p), "the photograph flashes")
+	var slide: HeightsToy = level.get_node("Play/Slide")
+	slide.use(p)
+	_say(not p.controlled and await _until(func() -> bool: return slide._run < 0.0, 20.0) and mine.call() and p.global_position.y < 1.5, "the slide ends at %s" % p.global_position)
+	var game: HeightsStrength = level.get_node("Play/Strength")
+	p.global_position = Vector3(51.5, 0.1, -3.6)
+	for least: float in [0.4, 0.985]:
+		await _until(func() -> bool: return game.can_use(p), 6.0)
+		game.use(p)
+		await _until(func() -> bool: return game._armed and pow(0.5 - 0.5 * cos(game._sweep * 3.6), 0.8) > least, 6.0)
+		_mouse(true)
+		await _until(func() -> bool: return not game.playing, 1.0)
+		_mouse(false)
+		await _until(func() -> bool: return game._card._score.text.contains("   "), 5.0)
+		var said := game._card._score.text
+		_say(await _until(mine, 4.0) and Game.flag(&"score_strength") == game._best and bool(Game.flag(&"heights_bell")) == (least > 0.9), "the strength tester says '%s'" % said)
