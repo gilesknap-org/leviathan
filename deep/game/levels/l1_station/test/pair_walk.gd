@@ -120,6 +120,9 @@ func _the_end() -> void:
 	_good(await _until(func() -> bool: return Game.level == null and not Game.is_busy(), 30.0), "both have left the station")
 	var page: Variant = get_tree().current_scene.get(&"_child")
 	_good(Coop.active and Coop.link.other != 0 and (page is CoopLobbyScreen if host else page is CoopJoinScreen), "and are together where a game is chosen")
+	# Whoever is done first would take the game away from the other.
+	_note("home")
+	await _until(func() -> bool: return _noted("home"), 30.0)
 
 ## This level's own player and bot, now and after every reload.
 func _take_over() -> void:
@@ -389,6 +392,7 @@ func _both_jump_in(at: int) -> void:
 		if at > 18:
 			# Nobody throws that breaker with the main still flooded.
 			(_level.get_node(^"Play/PairValves") as PairValves).valves.done = true
+			Game.set_flag(PairValves.SOLVED)
 		await _jump_in(at)
 		# Come back here, with what they have now, and not to the beginning.
 		var near: Checkpoint
