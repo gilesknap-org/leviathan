@@ -136,6 +136,14 @@ func me(at: Vector3, yaw := 0.0, clip := &"idle", under: Node3D = self) -> CoopE
 	_me = _extra(number, at, yaw, clip, under)
 	return _me
 
+## The two of them on fixed marks, whoever of them plays on this screen: Marlow, and Moss or, in a game for one, null.
+func both(marlow_at: Vector3, marlow_yaw: float, moss_at: Vector3, moss_yaw: float, moss_clip := &"idle", under: Node3D = self) -> Array[CoopExtra]:
+	var i_am_moss := Coop.together() and Coop.number(Coop.people.partner) == 0 or stand_in == 0
+	if i_am_moss:
+		var moss := me(moss_at, moss_yaw, moss_clip, under)
+		return [other(marlow_at, marlow_yaw, &"idle", under), moss]
+	return [me(marlow_at, marlow_yaw, &"idle", under), other(moss_at, moss_yaw, moss_clip, under)]
+
 func _extra(number: int, at: Vector3, yaw: float, clip: StringName, under: Node3D) -> CoopExtra:
 	var extra := CoopExtra.new()
 	under.add_child(extra)
