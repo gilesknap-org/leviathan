@@ -180,6 +180,18 @@ func _until_flag(s: Array) -> void:
 
 # ---- in the Kettle -----------------------------------------------------
 
+## On foot to that very spot, and room to stand there: the map does not know the furniture the level brings itself.
+func _all_the_way(spot: Vector3) -> bool:
+	var way := Walker.path(_player, spot)
+	var body := CapsuleShape3D.new()
+	body.radius = 0.3
+	body.height = 1.4
+	var there := PhysicsShapeQueryParameters3D.new()
+	there.shape = body
+	there.transform.origin = spot + Vector3.UP
+	there.exclude = [_player.get_rid()]
+	return way.size() > 0 and way[-1].distance_to(spot) < 0.35 and not _player.get_world_3d().direct_space_state.intersect_shape(there, 1)
+
 ## Walk to where the game offers it.
 func _up_to(thing: Interactable, title: String) -> bool:
 	var at := thing.use_point()
@@ -188,7 +200,7 @@ func _up_to(thing: Interactable, title: String) -> bool:
 		for i in 8:
 			var want := at + (-thing.global_basis.z).rotated(Vector3.UP, i * TAU / 8.0) * far
 			var spot := NavigationServer3D.map_get_closest_point(map, Vector3(want.x, at.y - 1.0, want.z))
-			if Vector2(spot.x - want.x, spot.z - want.z).length() > 0.35 or absf(spot.y - at.y + 1.0) > 1.0 or not _reach(_player.global_position, spot) or _pal().global_position.distance_to(spot) < 0.7:
+			if Vector2(spot.x - want.x, spot.z - want.z).length() > 0.35 or absf(spot.y - at.y + 1.0) > 1.0 or not _all_the_way(spot) or _pal().global_position.distance_to(spot) < 0.7:
 				continue
 			await _walk(spot, title, 0.45)
 			_hands(false)
@@ -331,6 +343,20 @@ func _lever(s: Array) -> void:
 		if (_find(zone) as EncounterZone).running:
 			await _clear(s[2], _find(zone), zone)
 	await _ticks_until(func() -> bool: return wheel.free, 10.0)
+
+## A ledge in the way, higher than a step: they jump, as the walker for one player does.
+var _hop_wait := 0.0
+func _tick() -> void:
+	await super()
+	_hop_wait -= 1.0 / 60.0
+	if _hop_wait > 0.0 or dead or not is_instance_valid(_player) or not _bot.is_physics_processing() or _bot.goal == Vector3.INF or not _player.motor.on_ground:
+		return
+	for p in _bot._path.slice(0, 2):
+		var off := p - _player.global_position
+		if off.y > 0.45 and Vector2(off.x, off.z).length() < 1.3:
+			_bot.tap("jump", 0.25)
+			_hop_wait = 0.8
+			return
 
 ## Round once in the same car, on their own feet: in as it passes the boarding step, out where they came in.
 func _turn_on_the_wheel(s: Array) -> void:
