@@ -1,0 +1,158 @@
+class_name PairValves extends Node3D
+# The Labelled Room in the valve room, for two (group coop_only): the breaker's main is flooded, and will not close until
+# it is settled. A glass wall parts the room. North of it hang three cards that say which wheels to open; south of it are
+# the wheels, with nothing on them but their spokes, and the crest that says which card is today's. Whoever has the
+# crest must speak first. Then the main valve, north, whose needle is south. The course's room is
+# levels/coop_test/room_2.gd. It cannot begin before the tunnel's fight is won, or with only one of them in here.
+
+const SOLVED := &"l1_valves"
+## The room: x, z and floor, and where the wall across it stands.
+const LO := Vector3(-20, -4, -52)
+const HI := Vector3(-8, 0, -44)
+const WALL := -48.0
+const KIT := "res://world/kit/%s.res"
+
+var valves: ValveSet
+var door: Mover
+var covers: Array[Mover] = []
+var breaker: Breaker
+
+var _fight: EncounterZone
+
+func _ready() -> void:
+	_wall()
+	door = _mover("GlassDoor", Vector3(-10, -2.4, WALL + 0.34), Vector3(1.8, 3.2, 0.08), Vector3(-1.75, 0, 0), 0.9)
+	_glaze(door)
+	covers = [_mover("CardCover", Vector3(-14, -2.3, WALL - 0.36), Vector3(4.3, 1.56, 0.05), Vector3(0, 1.6, 0), 1.2),
+		_mover("CrestCover", Vector3(-13.6, -2.3, WALL + 0.4), Vector3(0.8, 0.8, 0.04), Vector3(0, 1.4, 0), 1.2)]
+	# The small one runs between two rails.
+	for x: float in [-0.42, 0.42]:
+		Build.part(self, Build.block(Vector3(0.05, 2.3, 0.16), 0.01), Build.paint("3a464f", 0.7, 0.5), Vector3(-13.6 + x, -1.6, WALL + 0.36))
+	valves = ValveSet.new()
+	valves.name = "Valves"
+	# In its own space the wheels are towards +X, which is south here, and it runs along -Z, which is east.
+	valves.position = Vector3(LO.x, LO.y, WALL)
+	valves.rotation_degrees.y = -90.0
+	valves.places = _places()
+	add_child(valves)
+	valves.solved.connect(_solved)
+	_begin.call_deferred()
+
+## From the level's space to the valves': a place, and which way it faces in degrees.
+func _spot(at: Vector3, turn: float) -> Array:
+	return [Vector3(at.z - WALL, at.y - LO.y, LO.x - at.x), turn + 90.0]
+
+func _places() -> Dictionary:
+	var out := {
+		papers = _spot(Vector3(-14, -2.3, WALL - 0.29), 180.0),
+		crest = _spot(Vector3(-13.6, -2.3, WALL + 0.29), 0.0),
+		dial = _spot(Vector3(-15.1, -2.2, WALL + 0.29), 0.0),
+		main = _spot(Vector3(-19.4, -2.25, -50.0), 90.0),
+		up = _spot(Vector3(-19.35, -2.8, -50.6), 90.0),
+		down = _spot(Vector3(-19.35, -2.8, -49.4), 90.0),
+		drain = _spot(Vector3(-9.0, -2.9, -51.35), 0.0),
+		pool = [Vector3(0.25, 0, -0.25), Vector3(3.75, 0, -11.75)]}
+	var wheels := [-18.6, -17.2, -15.8, -12.2, -10.4]
+	for i in wheels.size():
+		out["wheel%d" % i] = _spot(Vector3(wheels[i], -2.55, -44.42), 180.0)
+	for i in 4:
+		out["needle%d" % i] = _spot(Vector3(-11.6 + i * 0.6, -1.7, -51.7), 0.0)
+	return out
+
+func _mover(id: String, at: Vector3, size: Vector3, travel: Vector3, seconds: float) -> Mover:
+	var m := Mover.new()
+	m.name = id
+	m.position = at
+	m.size = size
+	m.travel = travel
+	m.seconds = seconds
+	m.keeps = false
+	m.colour = "4a5a66"
+	add_child(m)
+	return m
+
+## Two windows' width of station wall back to back: glass, a solid middle for the cards, and a doorway.
+func _wall() -> void:
+	var wall := StaticBody3D.new()
+	wall.name = "GlassWall"
+	wall.collision_layer = Layers.WORLD
+	wall.collision_mask = 0
+	add_child(wall)
+	var glass := StaticBody3D.new()
+	glass.name = "Glass"
+	glass.collision_layer = Layers.WORLD
+	glass.collision_mask = 0
+	# They point through it.
+	glass.add_to_group(&"pane")
+	add_child(glass)
+	for part: Array in [["wall_window", -18.0], ["wall_concrete", -14.0], ["wall_open", -10.0]]:
+		for turn: float in [0.0, 180.0]:
+			var m := MeshInstance3D.new()
+			m.mesh = load(KIT % part[0])
+			m.position = Vector3(part[1], LO.y, WALL)
+			m.rotation_degrees.y = turn
+			wall.add_child(m)
+	for box: Array in [
+			[-20.0, -16.0, 0.0, 0.92], [-20.0, -16.0, 3.08, 4.0], [-20.0, -19.6, 0.92, 3.08], [-16.4, -16.0, 0.92, 3.08],
+			[-16.0, -10.8, 0.0, 4.0], [-9.2, -8.0, 0.0, 4.0], [-10.8, -9.2, 3.2, 4.0]]:
+		_box(wall, box[0], box[1], box[2], box[3], 0.5)
+	_box(glass, -19.6, -16.4, 0.92, 3.08, 0.2)
+
+func _box(body: StaticBody3D, x0: float, x1: float, y0: float, y1: float, thick: float) -> void:
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(x1 - x0, y1 - y0, thick)
+	shape.shape = box
+	shape.position = Vector3((x0 + x1) * 0.5, LO.y + (y0 + y1) * 0.5, WALL)
+	body.add_child(shape)
+
+## The sliding door is a pane in a steel frame.
+func _glaze(m: Mover) -> void:
+	m.body.add_to_group(&"pane")
+	for child in m.body.get_children():
+		if child is MeshInstance3D:
+			child.queue_free()
+	var steel := Build.paint("4a5a66", 0.7, 0.45)
+	var s := m.size
+	for side: float in [-1.0, 1.0]:
+		Build.part(m.body, Build.block(Vector3(0.1, s.y, s.z), 0.01), steel, Vector3(side * (s.x * 0.5 - 0.05), 0, 0))
+	for y: float in [-s.y * 0.5 + 0.12, -0.5, s.y * 0.5 - 0.06]:
+		Build.part(m.body, Build.block(Vector3(s.x - 0.2, 0.24 if y < -1.0 else 0.1, s.z * 0.9), 0.01), steel, Vector3(0, y, 0))
+	Build.part(m.body, Build.block(Vector3(s.x - 0.2, s.y - 0.1, 0.02), 0.002), load("res://world/materials/glass.tres"))
+	Build.part(self, Build.block(Vector3(3.7, 0.1, 0.12), 0.01), steel, Vector3(-10.9, LO.y + 3.27, WALL + 0.34))
+
+func _begin() -> void:
+	_fight = get_node_or_null(^"../TunnelFight") as EncounterZone
+	breaker = get_node_or_null(^"../BreakerTunnel") as Breaker
+	if breaker:
+		if Game.flag(breaker.flag):
+			valves.done = true
+		else:
+			breaker.needs_flag = SOLVED
+			breaker.locked_text = "The main is flooded"
+
+func _solved() -> void:
+	Game.set_flag(SOLVED)
+
+## Somebody who is up, wholly on one side: -1 north with the cards, 1 south with the wheels.
+func _half(side: float) -> bool:
+	for p in Pair.players():
+		var at := p.global_position
+		if at.x > LO.x and at.x < HI.x and at.y > LO.y - 0.5 and at.y < HI.y - 1.0 and at.z > LO.z and at.z < HI.z and (at.z - WALL) * side > 0.7:
+			return true
+	return false
+
+func _physics_process(delta: float) -> void:
+	if Coop.guest:
+		return
+	# Not in the middle of the tunnel's fight. Won it need not be: who falls in here with it still behind them comes back
+	# to the checkpoint in this room, and there it is neither won nor running.
+	var both: bool = _half(-1.0) and _half(1.0) and not (is_instance_valid(_fight) and _fight.running)
+	door.wanted = valves.done or not both
+	valves.sealed = both and not valves.done and door.t <= 0.0
+	for c in covers:
+		c.wanted = valves.done or valves.sealed
+	# With nobody at the other end there is nobody to ask.
+	if not valves.done and Coop.tale.stranded(AABB(LO, HI - LO).grow(0.5)):
+		valves.done = true
+		_solved()

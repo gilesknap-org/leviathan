@@ -39,6 +39,9 @@ func _direct() -> void:
 	cage.add_child(bulb)
 	var below := lamp(Vector3(0, -0.45, 0), Color("ffc78c"), 2.4, 11.0, cage)
 	var tully := actor(TULLY, Vector3(1.45, -24.0, -102.0), 180.0)
+	var pal := other(Vector3(2.75, -24.0, -102.5), 180.0)
+	if pal:
+		pal.look(tully)
 	loop(&"lift_loop", cage, -4.0)
 	# Two of them behind bars, and one is out of sight.
 	shot(0.0, Vector3(2.55, -22.45, -95.2), Vector3(1.8, -22.75, -101.9), {to = Vector3(2.35, -22.6, -97.4), fov = 38.0, fov_to = 34.0})
@@ -49,6 +52,9 @@ func _direct() -> void:
 		cage.show()
 		tully.reparent(cage)
 		tully.transform = Transform3D(Basis(Vector3.UP, PI), Vector3(-0.45, 0.02, -0.2))
+		if pal:
+			pal.reparent(cage)
+			pal.transform = Transform3D(Basis(Vector3.UP, PI), Vector3(0.6, 0.02, -0.75))
 		var ride := create_tween()
 		ride.tween_property(cage, "position:y", -35.3, door - down - 2.0)
 		ride.tween_property(cage, "position:y", -36.0, 1.9).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD))
@@ -66,5 +72,9 @@ func _direct() -> void:
 	shot(door, Vector3(2.3, -34.7, -101.3), Vector3(1.95, -35.25, -96.2), {to = Vector3(2.0, -34.1, -99.4), look_to = Vector3(2.0, -34.1, -96.2), fov = 44.0, fov_to = Settings.vertical_fov()})
 	act(door, func() -> void:
 		tully.reparent(self)
-		tully.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(188.0)), Vector3(1.0, -36.0, -98.5)))
+		tully.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(188.0)), Vector3(1.0, -36.0, -98.5))
+		if pal:
+			pal.look(null)
+			pal.reparent(self)
+			pal.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(176.0)), Vector3(3.1, -36.0, -99.0)))
 	player_after = Transform3D(Basis(Vector3.UP, PI), Vector3(2.0, -35.95, -99.4))

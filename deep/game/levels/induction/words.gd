@@ -21,22 +21,6 @@ const SAID := {
 	"end": "Smile for the photograph. Your certificate expired this morning.",
 }
 
-## Controls, shown once each when they first matter.
-const COACH := {
-	door = "Take a handle each. Both hold {interact}.",
-	clip = "Look at your partner and tap {grapple} to clip on.",
-	brace = "Stand on solid ground and press {crouch} to brace.",
-	reel = "Pull back to haul in the Line. Push forward to let it out.",
-	hang = "Lean to swing. Hold {grapple} to climb or {crouch} to slide down.",
-	ring = "Aim at a ring and tap {grapple} to clip on.",
-	unclip = "Look away from rings and your partner. Tap {grapple} to unclip.",
-	fork = "Aim at a frill and press {melee} to strike your fork.",
-	trade = "Face each other. Both hold {interact} to swap forks.",
-}
-
-## Added to `unclip` for as long as somebody hangs from the Line.
-const COACH_HANGING := "Tap twice if either of you is hanging."
-
 ## Over the camera at the end.
 const BANNER := "WELL DONE, BOTH"
 

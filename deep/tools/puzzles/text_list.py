@@ -50,7 +50,7 @@ def main():
     for id_, where in ORDER.items():
         out.append(f"\n## `{id_}`: {where}\n"); rows = text[id_]
         for k, v in rows.items():
-            if k.startswith("hint"): out.append(f"- {NAMES[k[:6]]}{', later' if k.endswith('_b') else ''}: {v}")
+            if k.startswith("hint"): out.append(f"- {NAMES[k[:6]]}{', later' if k.endswith('_b') else ', for two' if k.endswith('_d') else ', for two, the tap shut' if k.endswith('_c') else ''}: {v}")
         signs = [(k, v) for k, v in rows.items() if not k.startswith("hint")]
         if signs: out += ["", "Written in the room (` / ` is a new line or a separate mark):", ""] + [f"- `{k}`: {v}" for k, v in signs]
     (DEEP / "docs/PUZZLES_TEXT.md").write_text("\n".join(out) + "\n" + SPOKEN)

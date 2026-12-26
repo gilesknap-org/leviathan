@@ -130,6 +130,14 @@ func go_alone() -> void:
 	else:
 		Game.toast.emit("Carrying on alone", &"")
 
+## Host: the other has been gone for good, and the one who is left stands in this room and needs it opened. Never from afar:
+## a room that opens may save the game there.
+func stranded(room: AABB) -> bool:
+	if not Coop.active or not Coop.host or Coop.together() or _alone <= ALONE or Game.is_busy():
+		return false
+	var level := Game.level as Level
+	return level and is_instance_valid(level.player) and room.has_point(level.player.global_position)
+
 ## The running level is laid out differently for one and for two.
 func is_layered() -> bool:
 	return _layered

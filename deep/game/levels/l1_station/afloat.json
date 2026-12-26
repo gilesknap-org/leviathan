@@ -6,13 +6,17 @@
 			"why": "a boat, afloat at the jetty"
 		},
 		{
-			"name": "body_bag",
+			"name": "Geo/SoloOnly_body_bag",
 			"why": "adrift in the flooded tunnel",
 			"at": [
 				6.2,
 				-4.9,
 				-41
 			]
+		},
+		{
+			"name": "Geo/CoopOnly_body_bag",
+			"why": "adrift in the same tunnel for two, whose water is lower"
 		},
 		{
 			"name": "Geo/BentRail",

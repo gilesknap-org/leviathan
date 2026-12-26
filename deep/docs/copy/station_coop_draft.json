@@ -1,0 +1,136 @@
+{
+  "about": "Draft for Astra. Station Nine for two: the jetty, the flooded tunnel (Live Wire), the valve room (the Labelled Room) and the upper shaft (the Window Cleaner). Nothing here is recorded or approved. The prompts are in the game already; the lines are not.",
+  "lines": [
+    {
+      "id": "d1_span",
+      "who": "tully",
+      "when": "either player first comes within 8 m of Tully on the Nellie's stern, before the Line is taken",
+      "text": "Somebody has hoisted the middle of the jetty. The release is underneath."
+    },
+    {
+      "id": "d1_line",
+      "who": "tully",
+      "when": "the Line is taken from its post beside the Nellie",
+      "text": "One Line between two. One of you braces, the other hangs. Do agree which."
+    },
+    {
+      "id": "d1_span_down",
+      "who": "tully",
+      "when": "the bridge has come down",
+      "text": "That is the jetty back. I would not lean on it."
+    },
+    {
+      "id": "d1_tunnel_two",
+      "who": "tully",
+      "when": "both are down in the sump, before either is plugged in",
+      "text": "The tunnel's shutters have no current. Your suits do not mind carrying some. The water does."
+    },
+    {
+      "id": "d1_valves_two",
+      "who": "tully",
+      "when": "the glass door has shut and neither has turned a wheel for 20 seconds",
+      "text": "One of you has the instructions. The other knows which instructions. Talk."
+    },
+    {
+      "id": "d1_shaft_two",
+      "who": "tully",
+      "when": "both are on the overlook and neither has clipped on",
+      "text": "The stair has gone down ahead of you. There is a cradle below, on three latches. One of you will have to hang about."
+    },
+    {
+      "id": "pz_boiler_hint_1_d",
+      "who": "tully",
+      "when": "first hint at the yellow lamp, for two; one player hears hint_1",
+      "text": "Two of you, and two ends of a room. One holds the steam on. The other sees where it gets out. Tell each other. People do that."
+    },
+    {
+      "id": "pz_boiler_hint_2_c",
+      "who": "tully",
+      "when": "second hint, for two, when the pipes reach the urn and its tap is shut",
+      "text": "You have given the urn its pipe. It is still waiting for its tap. I know how that feels."
+    },
+    {
+      "id": "pz_boiler_hint_3_c",
+      "who": "tully",
+      "when": "third hint, for two, when the pipes reach the urn and its tap is shut",
+      "text": "The pipes are right. The urn's tap is by the gauges, and it is shut."
+    }
+  ],
+  "prompts": [
+    {
+      "where": "deep/game/levels/l1_station/pair_jetty.gd",
+      "shown": "Hold {interact} to take the Line"
+    },
+    {
+      "where": "deep/game/levels/l1_station/pair_jetty.gd",
+      "shown": "Hold {interact} to let the bridge down"
+    },
+    {
+      "where": "deep/game/levels/l1_station/pair_tunnel.gd",
+      "shown": "Hold {interact} to open the shutters for good"
+    },
+    {
+      "where": "deep/game/levels/l1_station/pair_tunnel.gd",
+      "shown": "Bolted from below",
+      "note": "on the grate over the ladder in the safe room, until the tunnel is done"
+    },
+    {
+      "where": "deep/game/levels/l1_station/pair_valves.gd",
+      "shown": "The main is flooded",
+      "note": "on the tunnel breaker, until the main valve has settled"
+    },
+    {
+      "where": "deep/game/coop/puzzles/power_socket.gd",
+      "shown": "{interact} Plug in / Unplug / Socket in use",
+      "note": "from the course, unchanged"
+    },
+    {
+      "where": "deep/game/coop/puzzles/live_shutter.gd",
+      "shown": "Hold {interact} to raise the shutter",
+      "note": "from the course, unchanged"
+    },
+    {
+      "where": "deep/game/coop/puzzles/valve_set.gd",
+      "shown": "Hold {interact} to open this valve / to shut this valve / to drain the room / to open the main valve / to shut the main valve",
+      "note": "from the course, unchanged"
+    },
+    {
+      "where": "deep/game/levels/l1_station/pair_shaft.gd",
+      "shown": "Hold {interact} to free the cradle",
+      "note": "on each of the three latches"
+    },
+    {
+      "where": "deep/game/puzzles/boiler/steam_desk.gd",
+      "shown": "Hold {interact} to let the steam in",
+      "note": "the lever by the gauges; steam only while it is held"
+    },
+    {
+      "where": "deep/game/puzzles/boiler/steam_desk.gd",
+      "shown": "{interact} Open the tap / Close the tap"
+    },
+    {
+      "where": "deep/game/puzzles/boiler/steam_desk.gd",
+      "shown": "STEAM",
+      "note": "plate under the lever"
+    },
+    {
+      "where": "deep/game/puzzles/boiler/steam_desk.gd",
+      "shown": "URN",
+      "note": "plate under the tap"
+    },
+    {
+      "where": "deep/game/puzzles/text.json, boiler, sign_gauges",
+      "shown": "GAUGES BY THE DOOR",
+      "note": "plate on the pipe wall, over the two gauges with their lids down"
+    }
+  ],
+  "moved": "The nine control hints of the course (InductionWords.COACH) are now in deep/game/coop/ui/coach.gd, word for word, and are shown in story chapters for two as well.",
+  "changed": [
+    {
+      "where": "deep/game/coop/ui/lobby_screen.gd",
+      "old": "The Induction takes two. You can start when Moss arrives.",
+      "new": "Station Nine takes two. You can start when Moss arrives.",
+      "why": "Only once Station Nine is offered to two; the name is filled in."
+    }
+  ]
+}

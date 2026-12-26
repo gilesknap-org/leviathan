@@ -16,6 +16,9 @@ const LEAK := 0.028
 
 @export var length := 11.0
 @export var half := 7.0
+## Where a level has things elsewhere than the course: id -> [position, turn in degrees], set before it enters the tree.
+## wheel0..4, papers, drain, up, down, main, needle0..3, dial, crest; and pool -> [one corner, the other], at floor height.
+var places := {}
 
 ## Somebody in each half with the shutters down. Without it the wheels are locked, or one patient person could walk round.
 var sealed := false
@@ -37,6 +40,7 @@ var _rims: Array[Node3D] = []
 var _wheels: Array[Interactable] = []
 var _surface: MeshInstance3D
 var _volume: WaterVolume
+var _pool: Vector3
 var _needles: Array[Node3D] = []
 var _main_needle: Node3D
 var _main_wheel: Node3D
@@ -80,7 +84,7 @@ func state() -> Variant:
 	return [deal, open_, snappedf(water, 0.01), dumping, is_routed, snappedf(main, 0.005), done, sealed]
 
 func save_state() -> Variant:
-	return [deal, open_ if is_routed else 0, 0.0, false, is_routed, main if done else 0.1, done, false]
+	return [deal, open_ if is_routed else 0, 0.0, false, is_routed, snappedf(main, 0.005) if done else 0.1, done, false]
 
 func take(value: Variant, _now: bool) -> void:
 	if value[0] != deal:
@@ -138,7 +142,7 @@ func run(delta: float) -> void:
 	if water >= DUMP:
 		dumping = true
 		open_ = 0
-		Sfx.play(&"pipe_burst", global_position + Vector3(half * 0.5, 0, -length * 0.5))
+		Sfx.play(&"pipe_burst", to_global(_pool))
 	elif open_ == wanted():
 		is_routed = true
 		Sfx.play(&"objective", global_position)
@@ -166,11 +170,15 @@ func follow(delta: float) -> void:
 
 # ---- furniture ---------------------------------------------------------
 
+func _spot(id: String, at: Vector3, turn: float) -> Array:
+	return places.get(id, [at, turn])
+
 func _furnish() -> void:
+	var at: Array
 	for i in WHEELS:
-		var at := Vector3(half - 0.15, 1.45, -1.6 - i * (length - 3.0) / (WHEELS - 1))
-		var mount := Build.joint(self, "Mount%d" % i, at, Vector3(0, -90, 0))
-		Build.part(mount, Build.tube(0.2, 0.2, 0.25), Build.paint("4a5055", 0.7, 0.5), Vector3(0, 0, -0.05), Vector3(90, 0, 0))
+		at = _spot("wheel%d" % i, Vector3(half - 0.15, 1.45, -1.6 - i * (length - 3.0) / (WHEELS - 1)), -90.0)
+		var mount := Build.joint(self, "Mount%d" % i, at[0], Vector3(0, at[1], 0))
+		Build.part(mount, Build.tube(0.085, 0.12, 0.2), Build.paint("4a5055", 0.7, 0.5), Vector3(0, 0, -0.08), Vector3(90, 0, 0))
 		_rims.append(Build.joint(mount, "Rim", Vector3(0, 0, 0.05)))
 		var use := Interactable.new()
 		use.name = "Wheel%d" % i
@@ -180,21 +188,30 @@ func _furnish() -> void:
 		use.used.connect(func(p: Player) -> void: ask(&"turn", Pair.slot_of(p), i))
 		mount.add_child(use)
 		_wheels.append(use)
-	_papers = Build.joint(self, "Papers", Vector3(-half + 0.016, 1.7, -length * 0.5), Vector3(0, 90, 0))
+	at = _spot("papers", Vector3(-half + 0.016, 1.7, -length * 0.5), 90.0)
+	_papers = Build.joint(self, "Papers", at[0], Vector3(0, at[1], 0))
 	# Drain, five metres from the cards.
-	_drain = _handle("Drain", "to drain the room", Vector3(-half + 0.5, 1.1, -length + 0.8), 90.0)
-	_turns = [_handle("Up", "to open the main valve", Vector3(-1.4, 1.2, -length + 0.5), 0.0), _handle("Down", "to shut the main valve", Vector3(-2.6, 1.2, -length + 0.5), 0.0)]
-	_main_wheel = CoopKit.wheel(self, Vector3(-2.0, 1.75, -length + 0.4), 0.4, 6)
-	Build.part(self, Build.tube(0.035, 0.035, 0.42), Build.paint("4a5055", 0.7, 0.5), Vector3(-2.0, 1.75, -length + 0.2), Vector3(90, 0, 0))
+	_drain = _handle("Drain", "to drain the room", _spot("drain", Vector3(-half + 0.5, 1.1, -length + 0.8), 90.0))
+	_turns = [_handle("Up", "to open the main valve", _spot("up", Vector3(-1.4, 1.2, -length + 0.5), 0.0)),
+		_handle("Down", "to shut the main valve", _spot("down", Vector3(-2.6, 1.2, -length + 0.5), 0.0))]
+	at = _spot("main", Vector3(-2.0, 1.75, -length + 0.4), 0.0)
+	var stem := Build.joint(self, "Main", at[0], Vector3(0, at[1], 0))
+	_main_wheel = CoopKit.wheel(stem, Vector3.ZERO, 0.4, 6)
+	Build.part(stem, Build.tube(0.035, 0.035, 0.42), Build.paint("4a5055", 0.7, 0.5), Vector3(0, 0, -0.2), Vector3(90, 0, 0))
 	for i in 4:
-		_needles.append(CoopKit.dial(self, Vector3(-half + 0.025, 2.2, -length + 2.6 + i * 0.6), 90.0, 0.22))
-	_main_needle = CoopKit.dial(self, Vector3(2.4, 1.8, -length + 0.025), 0.0, 0.45)
+		at = _spot("needle%d" % i, Vector3(-half + 0.025, 2.2, -length + 2.6 + i * 0.6), 90.0)
+		_needles.append(CoopKit.dial(self, at[0], at[1], 0.22))
+	at = _spot("dial", Vector3(2.4, 1.8, -length + 0.025), 0.0)
+	_main_needle = CoopKit.dial(self, at[0], at[1], 0.45)
 	var mark := Build.joint(_main_needle.get_parent(), "Band", Vector3(0, 0, 0.03))
 	mark.set_meta(&"band", true)
-	_surface = Build.part(self, Build.block(Vector3(half, 0.04, length), 0.01), _wet(), Vector3(half * 0.5, 0, -length * 0.5))
+	at = places.get("pool", [Vector3.ZERO, Vector3(half, 0, -length)])
+	var wide: Vector3 = (at[1] - at[0]).abs()
+	_pool = (at[0] + at[1]) * 0.5
+	_surface = Build.part(self, Build.block(wide + Vector3(0, 0.04, 0), 0.01), _wet(), _pool)
 	_volume = WaterVolume.new()
-	_volume.size = Vector3(half, 1.6, length)
-	_volume.position = Vector3(half * 0.5, 0, -length * 0.5)
+	_volume.size = wide + Vector3(0, 1.6, 0)
+	_volume.position = _pool
 	add_child(_volume)
 
 func _wet() -> StandardMaterial3D:
@@ -204,12 +221,12 @@ func _wet() -> StandardMaterial3D:
 	m.roughness = 0.05
 	return m
 
-func _handle(id: String, verb: String, at: Vector3, turn: float) -> Handle:
+func _handle(id: String, verb: String, at: Array) -> Handle:
 	var h := Handle.new()
 	h.name = id
 	h.verb = verb
-	h.position = at
-	h.rotation_degrees.y = turn
+	h.position = at[0]
+	h.rotation_degrees.y = at[1]
 	Build.part(h, Build.tube(0.03, 0.03, 0.5), Build.paint("e39a3b", 0.4, 0.5), Vector3.ZERO, Vector3(20, 0, 0))
 	Build.part(h, Build.tube(0.025, 0.025, 0.5), Build.paint("4a5055", 0.7, 0.5), Vector3(0, 0, -0.25), Vector3(90, 0, 0))
 	add_child(h)
@@ -241,8 +258,10 @@ func _dress() -> void:
 	var old := get_node_or_null(^"Crest")
 	if old:
 		old.free()
-	var plate := Build.joint(self, "Crest", Vector3(1.6, 1.7, -length + 0.025))
-	Build.part(plate, Build.block(Vector3(0.7, 0.7, 0.05)), Build.paint("4a5055", 0.8, 0.4))
+	var at := _spot("crest", Vector3(1.6, 1.7, -length + 0.025), 0.0)
+	var plate := Build.joint(self, "Crest", at[0], Vector3(0, at[1], 0))
+	Build.part(plate, Build.block(Vector3(0.76, 0.76, 0.04)), Build.paint("4a5055", 0.8, 0.4))
+	Build.part(plate, Build.block(Vector3(0.66, 0.66, 0.05)), Build.paint("d9d3c2", 0.0, 0.8), Vector3(0, 0, 0.005))
 	CoopKit.crest(plate, CRESTS[_today], Vector3(0, 0, 0.05), 0.4)
 	var dial := _main_needle.get_parent()
 	for child in dial.get_node(^"Band").get_children():

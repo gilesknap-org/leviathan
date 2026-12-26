@@ -35,6 +35,48 @@ func points(a: Vector3, b: Vector3) -> PackedVector3Array:
 	out.append(b)
 	return out
 
+## The bends as they can be sent: INF stands for the ring.
+func lay() -> PackedVector3Array:
+	var out := PackedVector3Array()
+	for bend in bends:
+		out.append(Vector3.INF if bend.ring else bend.at.snapped(Vector3.ONE * 0.01))
+	return out
+
+func measure_with(lay_: PackedVector3Array, a: Vector3, b: Vector3) -> float:
+	return measure(points(a, b) if lay_ == lay() else _bent(lay_, a, b))
+
+func _bent(lay_: PackedVector3Array, a: Vector3, b: Vector3) -> PackedVector3Array:
+	var ring := _ring()
+	var out := PackedVector3Array([a])
+	for at in lay_:
+		if at.is_finite():
+			out.append(at)
+		elif ring:
+			out.append(ring.where())
+	out.append(b)
+	return out
+
+func _ring() -> Bend:
+	for bend in bends:
+		if bend.ring:
+			return bend
+	return null
+
+## Take over how it lies on the other machine.
+func follow(lay_: PackedVector3Array) -> void:
+	var ring := _ring()
+	bends.clear()
+	for at in lay_.slice(0, MOST):
+		if at.is_finite():
+			var bend := Bend.new()
+			bend.at = at
+			bends.append(bend)
+		elif ring:
+			bends.append(ring)
+			ring = null
+	if ring:
+		bends.append(ring)
+
 static func measure(line: PackedVector3Array) -> float:
 	var total := 0.0
 	for i in line.size() - 1:

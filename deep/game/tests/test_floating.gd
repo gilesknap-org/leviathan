@@ -2,7 +2,8 @@ extends Node
 # Nothing in any level hangs in the air: every visible thing leads back to the rock or a room through things that hold it (world/build/afloat.gd).
 # Levels whose afloat.json says "mended" are held to it; the others are named and left.
 #   FLOATING=l1_station,kettle run.sh test floating   these levels, mended or not, and every finding is printed;
-#   ASK=Cable22,Urn with it prints what those touch; LIST=/some/file.json writes the findings for look_at.gd
+#   ASK=Cable22,Urn with it prints what those touch; LIST=/some/file.json writes the findings for look_at.gd;
+#   FOR_TWO=1 with it lays them out for two players
 
 var bad: Array[String] = []
 var _only := OS.get_environment("FLOATING").split(",", false)
@@ -25,6 +26,9 @@ func run() -> Array[String]:
 	return bad
 
 func _level(id: StringName) -> void:
+	var for_two := OS.get_environment("FOR_TWO") != ""
+	Coop.active = for_two
+	Coop.paired = for_two
 	var level := await Afloat.open(id, get_tree())
 	var scan := Afloat.new()
 	var list := []
@@ -45,5 +49,7 @@ func _level(id: StringName) -> void:
 	scan.free_space()
 	level.queue_free()
 	Game.level = null
+	Coop.active = false
+	Coop.paired = false
 	for i in 4:
 		await get_tree().process_frame

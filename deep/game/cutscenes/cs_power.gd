@@ -11,6 +11,8 @@ func _direct() -> void:
 	var player: Player = get_tree().get_first_node_in_group(&"player")
 	var eye := player.view.camera
 	var tully := actor(TULLY, Vector3(40.0, 0.0, -80.75), 180.0)
+	# The other one keeps a lamp on the dark hall.
+	var pal := other(Vector3(41.35, 0.0, -80.5), 172.0, &"lookout")
 	# From behind Marlow's eyes, while the lever goes over.
 	shot(0.0, eye.global_position, eye.global_position - eye.global_basis.z, {fov = eye.fov, fov_to = eye.fov - 5.0})
 	# It comes towards us lamp by lamp, and the great fan begins to turn.
@@ -24,6 +26,8 @@ func _direct() -> void:
 	act(on(&"power_03", -1.6), func() -> void: lamp(Vector3(42.2, 2.3, -78.4), Color("ffd2a0"), 1.1, 5.0))
 	act(on(&"power_03", 0.1), tully.play.bind(&"idle_look"))
 	act(after(&"power_03", 0.62), tully.play.bind(&"startled", 0.1))
+	if pal:
+		act(after(&"power_03", 0.8), pal.look.bind(Vector3(37.0, 1.0, -64.0)))
 	# From high on the end wall, over the dark doorway, between the pipes.
 	shot(after(&"power_04", 0.45), Vector3(34.9, 3.6, -64.8), Vector3(39.7, 0.5, -80.7), {to = Vector3(34.7, 3.2, -66.2), look_to = Vector3(40.0, 0.7, -80.75), fov = 27.0, fov_to = 22.0, roll = 4.0})
 	sound(after(&"power_04", 0.9), &"skitter_idle", Vector3(33.8, 3.0, -64.6), 4.0)

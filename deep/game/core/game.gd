@@ -205,6 +205,20 @@ func level_index(id: StringName) -> int:
 			return i
 	return -1
 
+## Which time round this place in chapters() is for its level: 0 the first.
+func turn_of(index: int) -> int:
+	var list := chapters().slice(0, index + 1)
+	return list.filter(func(entry: Dictionary) -> bool: return entry.id == list[-1].id).size() - 1 if list else 0
+
+## The place in chapters() of a level's nth turn, or -1. Saves name it so, for the list is not the same with two players,
+## and may grow.
+func place_of(id: String, turn: int) -> int:
+	var list := chapters()
+	for i in list.size():
+		if String(list[i].id) == id and turn_of(i) == turn:
+			return i
+	return -1
+
 func new_game(difficulty_: int) -> void:
 	difficulty = difficulty_
 	flags = {warden_truce = false, revealed = false}
@@ -228,7 +242,8 @@ func start_level(id: StringName, at := -1) -> void:
 	step = at if at >= 0 else maxi(level_index(id), 0)
 	away = {}
 	level_states.erase(String(id))
-	level_starts[String(id)] = {loadout = loadout.to_dict(), flags = flags.duplicate(true), stats = stats.duplicate(), seconds = seconds, step = step,
+	level_starts[String(id)] = {loadout = loadout.to_dict(), flags = flags.duplicate(true), stats = stats.duplicate(), seconds = seconds,
+		step = step, turn = turn_of(step),
 		read = read_so_far().map(func(entry: Dictionary) -> String: return entry.id),
 		measured = measured_so_far()}
 	if String(id) not in reached:
@@ -256,7 +271,8 @@ func replay_level(id: StringName) -> void:
 		for who: String in measured:
 			if who not in start.measured:
 				measured[who]["later"] = true
-	start_level(id, int(start.get("step", -1)))
+	# Older saves have only the place itself.
+	start_level(id, place_of(String(id), int(start.turn)) if start.has("turn") else int(start.get("step", -1)))
 
 func continue_game() -> void:
 	if read_save():
@@ -440,7 +456,8 @@ func _leave() -> void:
 
 func snapshot() -> Dictionary:
 	return {
-		difficulty = difficulty, level = String(level_id), step = step, away = away.duplicate(), checkpoint = checkpoint_id, flags = flags.duplicate(true),
+		difficulty = difficulty, level = String(level_id), away = away.duplicate(), checkpoint = checkpoint_id, flags = flags.duplicate(true),
+		step = step, chapter = String(chapters()[step].id) if step < chapters().size() else "", turn = turn_of(step),
 		loadout = loadout.to_dict(), level_states = level_states.duplicate(true),
 		level_starts = level_starts.duplicate(true), reached = reached.duplicate(), completed = completed.duplicate(true),
 		stats = stats.duplicate(), journal = journal.duplicate(true), measured = measured.duplicate(true), openings = openings.duplicate(), seconds = seconds,
@@ -450,6 +467,9 @@ func restore(data: Dictionary) -> void:
 	difficulty = int(data.difficulty)
 	level_id = StringName(data.level)
 	step = clampi(int(data.step), 0, LEVELS.size())
+	# Older saves have only the place.
+	if data.chapter:
+		step = maxi(place_of(data.chapter, int(data.turn)), 0)
 	away = data.away
 	checkpoint_id = str(data.checkpoint)
 	flags = {warden_truce = false, revealed = false}

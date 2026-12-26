@@ -175,14 +175,16 @@ func try_value(to: int) -> bool:
 	var before := value
 	value = to
 	if wraps and not held:
-		# Take the short way round.
-		shown = to - wrapf(to - shown, -count * 0.5, count * 0.5) if count > 2 else shown - (count if shown > to else 0)
+		_short_way(to)
 	PuzzleSound.play(tick_sound, global_position, -6.0, pitch * (1.0 + 0.02 * (value % 3)))
 	Settings.rumble(0.0, 0.25, 0.04)
 	set_process(true)
 	_changed(before)
 	moved.emit(self)
 	return true
+
+func _short_way(to: int) -> void:
+	shown = to - wrapf(to - shown, -count * 0.5, count * 0.5) if count > 2 else shown - (count if shown > to else 0)
 
 ## Put it there without fuss: loading, or the other player's hand.
 func place(to: int, now := true) -> void:
@@ -192,6 +194,8 @@ func place(to: int, now := true) -> void:
 	if to == value and not now:
 		return
 	value = to
+	if wraps and not now:
+		_short_way(to)
 	if now:
 		shown = float(to)
 		_speed = 0.0

@@ -265,7 +265,7 @@ func _look_toggles(level: Level) -> Dictionary:
 		for node in get_tree().get_nodes_in_group(group):
 			var key := &"active" if node is HazardVolume else &"enabled"
 			var on: Variant = node.get(key)
-			if not on is bool or _toggles.get(node.get_instance_id()) == on or not level.is_ancestor_of(node) or node is AcidPool:
+			if not on is bool or _toggles.get(node.get_instance_id()) == on or not level.is_ancestor_of(node) or node is AcidPool or node is PuzzlePiece:
 				continue
 			_toggles[node.get_instance_id()] = on
 			out[path_of(node)] = on

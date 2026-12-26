@@ -80,6 +80,13 @@ class Walker extends Bot:
 		var on := (_path[0] - player.global_position) * Vector3(1, 0, 1) if _path else Vector3.ZERO
 		return on.normalized().cross(Vector3.UP) * _side * 2.0 if _aside > 0.0 else on
 
+	## Steps on the floor above, or below it, are nobody's fight.
+	func _look_around(delta: float) -> void:
+		super(delta)
+		for e: Variant in _known.keys():
+			if is_instance_valid(e) and not _known[e].get("clear", false) and absf(e.global_position.y - player.global_position.y) > 3.0:
+				_known.erase(e)
+
 	## Close enough to turn for the next corner without cutting this one.
 	func _reached(at: Vector3) -> bool:
 		var off := at - player.global_position
@@ -254,7 +261,8 @@ func _walk(goal: Vector3, title: String, within := REACH) -> void:
 		if Vector2(gap.x, gap.z).length() < within and absf(gap.y) < 1.6 and _player.is_on_floor() and not _busy():
 			break
 		if trace and fmod(seconds, 4.0) < 1.0 / 60.0:
-			_say("   %s, %s" % [_state(), title])
+			_say("   %s, %s, goal %s, %s, sees %s" % [_state(), title, _bot.goal.snapped(Vector3.ONE * 0.1), "in combat" if Game.in_combat() else "quiet",
+				"%s in %s at %s, state %d" % [_bot._target.id, _bot._target.get_parent().name, _bot._target.global_position.snapped(Vector3.ONE * 0.1), _bot._target.state] if is_instance_valid(_bot._target) else "nothing"])
 		# A fight, but nobody in sight: go and look for them
 		alone = alone + 1.0 / 60.0 if Game.in_combat() and not is_instance_valid(_bot._target) else 0.0
 		_bot.goal = _nearest_foe(goal) if alone > 6.0 else goal
@@ -268,7 +276,7 @@ func _walk(goal: Vector3, title: String, within := REACH) -> void:
 			if left < best - 0.3:
 				best = left
 				still = 0.0
-			if still > 3.0 and _bot.goal == goal and await _climb_out(goal, title):
+			if still > 3.0 and await _climb_out(_bot.goal, title):
 				still = 0.0
 				best = INF
 		else:
@@ -367,16 +375,17 @@ func _use(s: Array) -> void:
 		var point: Vector3 = node.call("use_point") if node.has_method(&"use_point") else node.global_position
 		var flag := StringName(str(node.get("flag"))) if s[1] == "use" else &""
 		var spent := [false]
+		var id := node.get_instance_id()
 		if node is Interactable:
 			(node as Interactable).used.connect(func(_p: Player) -> void: spent[0] = true, CONNECT_ONE_SHOT)
-		var done := func() -> bool: return bool(Game.flag(flag)) if flag else (not is_instance_valid(node) or spent[0] or not node.is_inside_tree())
+		var done := func() -> bool: return bool(Game.flag(flag)) if flag else (spent[0] or not is_instance_id_valid(id) or not (instance_from_id(id) as Node).is_inside_tree())
 		var good: bool = await _press(point, done, float(node.get("hold_time")) if node.get("hold_time") != null else 0.0)
 		if good:
 			break
 		if not _busy():
 			stuck += 1
 			_say("could not use %s from %s, prompt '%s'" % [s[3], _here(), _player.interact._text])
-			if node is Interactable:
+			if is_instance_valid(node) and node is Interactable:
 				(node as Interactable).use(_player)
 			break
 	_hands(true)
@@ -421,7 +430,8 @@ func _floor_ahead(way: Vector3) -> bool:
 
 func _down(edge: Vector3, ladder: Ladder, title: String) -> void:
 	await _walk(edge, title, 0.4)
-	await _climb(ladder, func() -> bool: return _player.global_position.y < ladder.global_position.y + 0.5 and _player.is_on_floor(), title, ladder.global_position, true)
+	# Off the rungs as well: whoever still hangs there and walks on, climbs up again
+	await _climb(ladder, func() -> bool: return _player.global_position.y < ladder.global_position.y + 0.5 and _player.motor.mode != PlayerMotor.Mode.LADDER and _player.is_on_floor(), title, ladder.global_position, true)
 
 func _up(near: Vector3, ladder: Ladder, title: String) -> void:
 	await _walk(ladder.global_position + ladder.global_basis.z * 0.9, title, 0.9)
@@ -495,12 +505,15 @@ func _straight(room: PuzzleRoom, z: float, title: String) -> void:
 func _clear(post: Vector3, zone: EncounterZone, title: String) -> void:
 	await _walk(post, title, 2.5)
 	var time := 0.0
+	var idle := 0.0
 	while not zone.done and time < 240.0 and not dead:
 		await _tick()
 		time += 1.0 / 60.0
+		idle += 1.0 / 60.0
 		if zone.running or Story.in_cutscene:
+			idle = 0.0
 			_bot.goal = Vector3.INF if is_instance_valid(_bot._target) else _nearest_foe(post)
-		elif time > 20.0:
+		elif time > 20.0 and idle > 3.0:
 			break
 	if not zone.done and not dead:
 		stuck += 1

@@ -49,7 +49,7 @@ def rows(basis, pos):
 
 def place(L, kit):
     """Instances per piece and cell, plus oriented box and shape colliders."""
-    batches, boxes, shapes, singles = {}, [], [], []
+    batches, boxes, shapes, singles, layered = {}, [], [], [], []
     size = 20.0
     spot = lambda p: tuple(round(float(v), 1) for v in p["pos"])
     trodden = {spot(p) for p in L.pieces if p["name"].startswith("floor")}
@@ -64,7 +64,11 @@ def place(L, kit):
             rot = p["lean"] @ rot
         s = np.broadcast_to(np.asarray(p["scale"], float), 3)
         pos = np.array(p["pos"])
-        if p["group"]:
+        mine = None
+        if p.get("layer"):
+            mine = dict(mesh=name, xf=rows(rot * s, pos), layer=p["layer"], surface=surface_of(name), boxes=[], shape=bool(p["collide"] and k.get("shape")))
+            layered.append(mine)
+        elif p["group"]:
             singles.append(dict(mesh=name, xf=rows(rot * s, pos), group=p["group"]))
         else:
             batches.setdefault((name, *np.floor(pos / size).astype(int).tolist()), []).append(rows(rot * s, pos))
@@ -75,15 +79,19 @@ def place(L, kit):
                 lo, hi = np.array(lo) * s, np.array(hi) * s
                 c = (lo + hi) / 2
                 dims = np.maximum(np.abs(hi - lo), 0.02)
-                boxes.append(dict(xf=rows(rot, rot @ c + pos), size=dims, surface=surface_of(name)))
-            if k.get("shape"):  # corridor_straight_b stops the player as the piece it stands in for
+                (boxes if mine is None else mine["boxes"]).append(dict(xf=rows(rot, rot @ c + pos), size=dims, surface=surface_of(name)))
+            if k.get("shape") and mine is None:  # corridor_straight_b stops the player as the piece it stands in for
                 shapes.append(dict(mesh=re.sub(r"^(corridor_\w+?)_[bc](?=@|$)", r"\1", name), xf=rows(rot * s, pos), surface=surface_of(name)))
     for r in L.ramps:
-        boxes.append(dict(xf=rows(r["basis"], r["pos"]), size=r["size"], surface=r["surface"]))
+        box = dict(xf=rows(r["basis"], r["pos"]), size=r["size"], surface=r["surface"])
+        if r.get("layer"):
+            layered.append(dict(mesh="", xf=rows(np.eye(3), (0, 0, 0)), layer=r["layer"], surface=r["surface"], boxes=[box], shape=False))
+        else:
+            boxes.append(box)
     for lo, hi in L.colliders:
         lo, hi = np.array(lo, float), np.array(hi, float)
         boxes.append(dict(xf=rows(np.eye(3), (lo + hi) / 2), size=hi - lo, surface="metal"))
-    return batches, merge_boxes(boxes), shapes, singles
+    return batches, merge_boxes(boxes), shapes, singles, layered
 
 
 def merge_boxes(boxes):
@@ -119,7 +127,7 @@ def main():
     L.settle()
     fix = rests.Rests(GAME / "levels" / id / "rests.json")
     fix.apply(L)
-    batches, boxes, shapes, singles = place(L, kit)
+    batches, boxes, shapes, singles, layered = place(L, kit)
     if wrong := L.check_puzzles():
         raise SystemExit("\n".join("Error: " + w for w in wrong))
 
@@ -157,7 +165,7 @@ def main():
     for w in fix.unused():
         print("rests.json: nothing is at", w)
     data = dict(id=L.id, title=L.title, rock=rock, settings=L.settings, custom=customs,
-        kit=[dict(mesh=k[0], xf=v) for k, v in batches.items()], scatter=scatter, boxes=boxes, shapes=shapes, singles=singles, crags=L.crags,
+        kit=[dict(mesh=k[0], xf=v) for k, v in batches.items()], scatter=scatter, boxes=boxes, shapes=shapes, singles=singles, layered=layered, crags=L.crags,
         lights=L.lights, waters=L.waters, decals=L.decals, nodes=L.nodes, marks=L.marks, links=L.links, looks=L.looks, views=L.views, occluders=L.occluders, hung=HUNG, puzzles=L.puzzles)
     out.info["pieces"] = len(L.pieces)
     out.write(data)
