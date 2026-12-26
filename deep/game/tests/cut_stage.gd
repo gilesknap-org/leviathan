@@ -12,6 +12,9 @@ func film(args: PackedStringArray) -> void:
 	# moss=1: with the other player's mark filled
 	Staging.stand_in = int(opt.get("moss", "-1"))
 	Settings.volatile = true
+	# A controller that goes to sleep in the room would bring up the pause menu
+	if Input.joy_connection_changed.is_connected(Settings._on_pad):
+		Input.joy_connection_changed.disconnect(Settings._on_pad)
 	SaveFile.path = "user://cut_%s.json" % id
 	SaveFile.erase()
 	for flag: String in String(opt.get("flags", "")).split(",", false):
@@ -27,6 +30,11 @@ func film(args: PackedStringArray) -> void:
 	for i in 30:
 		await get_tree().physics_frame
 	var player := level.player
+	if opt.has("before"):
+		# before=lift.go(2): something the level has done by then
+		var first := Expression.new()
+		first.parse(opt.before)
+		first.execute([], level)
 	if opt.has("place"):
 		var p: PackedStringArray = opt.place.split(",")
 		player.global_position = Vector3(float(p[0]), float(p[1]), float(p[2]))
@@ -36,7 +44,7 @@ func film(args: PackedStringArray) -> void:
 		for i in 30:
 			await get_tree().physics_frame
 	print("CUT %s (chapter opens with %s)" % [id, opening])
-	var lines: Array = Story.script_data.cutscenes[String(id)]
+	var lines: Array = Story.script_data.cutscenes.get(String(id), [])
 	var total := 1.0
 	for l: Dictionary in lines:
 		total += float(l.get("wait", 0.4)) + Story.voice_length(StringName(l.id), l.text) + 0.15
@@ -66,7 +74,17 @@ func film(args: PackedStringArray) -> void:
 	var shot := 0
 	var seen := ""
 	var whole := opt.has("film")
+	# film=5: five pictures a second as files, for a computer without a graphics card
+	var rate := float(opt.get("film", "0"))
+	var due := 0.0
+	var count := 0
 	var probe: Node
+	# A level may take a moment before its scene begins
+	for i in 400:
+		if Story.in_cutscene:
+			break
+		await get_tree().process_frame
+	_clock = 0.0
 	if opt.has("probe"):
 		probe = load("res://tests/cut_probe.gd").new()
 		add_child(probe)
@@ -82,6 +100,13 @@ func film(args: PackedStringArray) -> void:
 		seen = _watch(id, seen)
 		if probe:
 			probe.look(_clock, get_process_delta_time())
+		if whole and rate > 1.0:
+			if RenderingServer.render_loop_enabled and _clock >= due:
+				await RenderingServer.frame_post_draw
+				get_viewport().get_texture().get_image().save_jpg("%s_%04d.jpg" % [opt.out, count], 0.88)
+				count += 1
+				due = count / rate
+			RenderingServer.render_loop_enabled = due - _clock < 0.05
 		if whole:
 			continue
 		# Nothing is drawn except in the second before a picture: light and mist need that to settle.
