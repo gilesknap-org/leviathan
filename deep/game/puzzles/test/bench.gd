@@ -1,6 +1,8 @@
 extends Node
 
 const Hands := preload("res://puzzles/test/hands.gd")
+const Slow := preload("res://puzzles/test/slow.gd")
+const ByMouse := preload("res://puzzles/test/by_mouse.gd")
 const Focus := preload("res://puzzles/test/focus.gd")
 
 var opt := {}
@@ -22,7 +24,7 @@ func run(args: PackedStringArray) -> int:
 	if Array(broken).any(func(f: String) -> bool: return f.begins_with("res://puzzles/core") or f.begins_with("res://puzzles/test")):
 		return bad
 	var ids := words[0].split(",")
-	var checks := words[1].split(",") if words.size() > 1 else PackedStringArray(["solve", "pad", "focus", "tully", "save", "fuzz"])
+	var checks := words[1].split(",") if words.size() > 1 else PackedStringArray(["solve", "pad", "focus", "slow", "mouse", "tully", "save", "fuzz"])
 	for id in ids:
 		if Array(broken).any(func(f: String) -> bool: return f.begins_with("res://puzzles/%s/" % id)):
 			continue
@@ -136,6 +138,37 @@ func _focus(id: String) -> Array[String]:
 	focus.queue_free()
 	hands.queue_free()
 	Controls.pad_active = false
+	return bad
+
+## Notes struck far apart: see slow.gd. Only where a run of notes is the answer.
+func _slow(id: String) -> Array[String]:
+	var slow := Slow.new()
+	add_child(slow)
+	slow.open = _open
+	var bad: Array[String] = await slow.go(id)
+	slow.queue_free()
+	return bad
+
+## The first post with a mouse, as a person plays it: see by_mouse.gd.
+func _mouse(id: String) -> Array[String]:
+	if id != "post_1":
+		return []
+	var one := ByMouse.new()
+	add_child(one)
+	one.open = _open
+	one.make_hands = func(p: QuietPuzzle) -> Node:
+		var hands := Hands.new()
+		add_child(hands)
+		hands.setup(p.level_player(), p, false)
+		return hands
+	one.again = _again
+	one.loud = opt.has("say")
+	if opt.has("saved"):
+		one.saves = [opt.saved == "1"]
+	if opt.has("gaps"):
+		one.gaps = Array(opt.gaps.split(",")).map(func(t: String) -> float: return float(t))
+	var bad: Array[String] = await one.go()
+	one.queue_free()
 	return bad
 
 func _solve(id: String) -> Array[String]:
