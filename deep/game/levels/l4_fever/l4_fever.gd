@@ -400,7 +400,8 @@ func _physics_process(delta: float) -> void:
 		var under := find_child("Underneath", true, false) as EncounterZone
 		if under and not under.running:
 			under.done = true
-	if burnt() == 3 and not Game.flag(&"l4_lamps") and Coop.players().any(func(p: Player) -> bool:
+	# One may come back right here, and must see the hall first
+	if burnt() == 3 and not Game.flag(&"l4_lamps") and not Game.is_busy() and Coop.players().any(func(p: Player) -> bool:
 			return Vector2(p.global_position.x, p.global_position.z).length() < 28.0 and p.global_position.y > -2.0 and p.global_position.y < 16.0):
 		# The longest fight of the level: a death in it costs only it
 		if not Game.in_combat():
