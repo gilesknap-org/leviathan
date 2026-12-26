@@ -19,6 +19,8 @@ func play(args: PackedStringArray) -> void:
 	for i in 40:
 		await get_tree().physics_frame
 	var level := Game.level as Level
+	# Everything is asked for from one start, the shaft and the island too: see EngineWays
+	(level.get_node(^"Navigation") as NavigationRegion3D).navigation_mesh = level.get(&"_whole")
 	player = level.player
 	player.invulnerable = true
 	for n: Node in level.find_children("*", "EncounterZone", true, false) + get_tree().get_nodes_in_group(&"enemy"):

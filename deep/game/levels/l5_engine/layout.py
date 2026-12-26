@@ -81,6 +81,10 @@ def make():
     L.settings["environment"] = "engine"          # cold and dark: she is the one warm thing in it
     L.settings["rock"] = HERE + "engine_rock"
     L.settings["kit"] = {"scan_boulder_" + k: HERE + "stone_" + k for k in "bcde"}          # engine_stones.gd: other ones on the shore
+    # Two kinds throw no shadow. What sways or pulses by its shader: every lamp it stands in would draw all its shadows again in every picture
+    # (engine_still.gd does it for the trunk and the shell). And what is flat, or no bigger than a shoe: up to sixteen lamps would draw each of them.
+    L.settings["no_shadow"] = ["Vessels", "Heart", "HallLanterns", "HallCords", "fungus", "fungus_tall", "fungus_shelf", "roots",
+        "Signs", "Brackets", "ceil_light", "ceil_light_b", "toolbox", "mug", "boots", "helmet", "papers", "book", "bottle", "tin", "plate", "cable_bundle"]
     L.crag("crags_yard")          # scans.py
     L.settings["fx"] = dict(interval=9.0, strength=0.9, breath_period=0.0, dust=0.5, thump_sound="thump_near", thump_db=-3.0)
     L.settings["level"] = dict(theme="l5", first_objective="Walk up to the membrane")

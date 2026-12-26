@@ -64,6 +64,10 @@ func _ready() -> void:
 					var skin: Material = painted.duplicate() if not EngineHeartCut.on or painted.transparency or not painted.albedo_texture else EngineHeartCut.skin(painted)
 					m.set_surface_override_material(i, skin)
 					_real[skin] = painted.emission_energy_multiplier
+			if m.name == "heart_inside":
+				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			else:
+				EngineStill.stand_in(m, m, EngineHeartCut.shade() if EngineHeartCut.on else null)
 		if EngineHeartCut.on:
 			_skin.append(EngineHeartCut.foot(Game.level.find_child("Heart", true, false), _skin[0]))
 
