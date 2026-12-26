@@ -763,6 +763,7 @@ func rejoin() -> void:
 		check(not get_tree().paused and level.hud._open is PauseMenu, "and the world goes on for them, menu or not")
 		(level.hud._open as Screen).close()
 	else:
+		Coop.link.failed.connect(func(why: String) -> void: note("not let in: " + why))
 		check(Coop.join("127.0.0.1:%d" % side.port) == "", "a new process asks to join")
 		check(await until(func() -> bool: return Coop.active, 25.0), "it is let in while the level is running")
 		check(await settled(), "and loads the same level")
