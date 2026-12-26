@@ -65,25 +65,42 @@ func film(args: PackedStringArray) -> void:
 	Story.cutscene_finished.connect(func(_i: StringName) -> void: ended[0] = true)
 	var shot := 0
 	var seen := ""
-	while not ended[0] and _clock < 240.0:
+	var whole := opt.has("film")
+	var probe: Node
+	if opt.has("probe"):
+		probe = load("res://tests/cut_probe.gd").new()
+		add_child(probe)
+		for node: Cutscene in get_tree().get_nodes_in_group(&"cutscene"):
+			if node.id == id and node.playing():
+				probe.scene = node
+	print("FILM begins at frame %d" % Engine.get_frames_drawn())
+	while not ended[0] and _clock < 300.0:
 		await get_tree().process_frame
 		_clock += get_process_delta_time()
 		if opt.has("skip") and _clock >= float(opt.skip):
 			Input.action_press(&"interact")
 		seen = _watch(id, seen)
+		if probe:
+			probe.look(_clock, get_process_delta_time())
+		if whole:
+			continue
 		# Nothing is drawn except in the second before a picture: light and mist need that to settle.
 		RenderingServer.render_loop_enabled = shot < times.size() and times[shot] - _clock < 0.7
 		if shot < times.size() and _clock >= times[shot]:
 			await _snap(opt.out, shot)
 			shot += 1
 	Input.action_release(&"interact")
+	if probe:
+		probe.tell()
 	RenderingServer.render_loop_enabled = true
 	print("  %6.2f  handed back at %s, facing %.0f, controlled %s, weapon %s; was at %s" % [_clock, player.global_position.snapped(Vector3.ONE * 0.1),
 		rad_to_deg(player.view.yaw), player.controlled, Game.loadout.current, (before[0] as Vector3).snapped(Vector3.ONE * 0.1)])
 	print("  flags set: %s" % [Game.flags.keys().filter(func(f: Variant) -> bool: return Game.flags[f] != before[1].get(f))])
 	for i in 45:
 		await get_tree().process_frame
-	await _snap(opt.out, shot)
+	print("FILM ends at frame %d" % Engine.get_frames_drawn())
+	if not whole:
+		await _snap(opt.out, shot)
 
 func _snap(out: String, shot: int) -> void:
 	await RenderingServer.frame_post_draw

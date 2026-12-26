@@ -38,6 +38,8 @@ static var stand_in := -1
 
 ## The other player's own body, out of the picture meanwhile.
 var _unseen: Node3D
+var _me: CoopExtra
+var _other: CoopExtra
 var _was: CameraAttributes
 var _blur: CameraAttributesPractical
 
@@ -120,11 +122,26 @@ func actor(path: String, at: Vector3, yaw := 0.0, who := &"tully", under: Node3D
 func other(at: Vector3, yaw := 0.0, clip := &"idle", under: Node3D = self) -> CoopExtra:
 	if not Coop.together() and stand_in < 0:
 		return null
+	_other = _extra(Coop.number(Coop.people.partner) if Coop.together() else stand_in, at, yaw, clip, under)
+	return _other
+
+## Whoever plays on this screen, seen from outside: Marlow in a game for one. Helmet on, so no face. Leave a place for them in
+## every shot that shows where they stand; the body is out of sight by itself while the camera looks out of its eyes.
+func me(at: Vector3, yaw := 0.0, clip := &"idle", under: Node3D = self) -> CoopExtra:
+	var number := 0
+	if Coop.together():
+		number = 1 - Coop.number(Coop.people.partner)
+	elif stand_in >= 0:
+		number = 1 - stand_in
+	_me = _extra(number, at, yaw, clip, under)
+	return _me
+
+func _extra(number: int, at: Vector3, yaw: float, clip: StringName, under: Node3D) -> CoopExtra:
 	var extra := CoopExtra.new()
 	under.add_child(extra)
 	extra.position = at
 	extra.rotation_degrees.y = yaw
-	extra.setup(Coop.number(Coop.people.partner) if Coop.together() else stand_in, clip)
+	extra.setup(number, clip)
 	if under != self:
 		_loops.append(extra)		# goes with the scene, not with what it stands on
 	return extra
@@ -193,6 +210,9 @@ func cue_line(line_id: StringName) -> void:
 		if entry.id == String(line_id):
 			for who: StringName in _cast:
 				(_cast[who] as Actor).line(entry.who == String(who), _end[line_id] - _on[line_id])
+			for extra: CoopExtra in [_me, _other]:
+				if is_instance_valid(extra) and entry.who == CoopSuit.WHO[extra.number]:
+					extra.speak(_end[line_id] - _on[line_id])
 	super(line_id)
 
 func _process(delta: float) -> void:
@@ -229,6 +249,8 @@ func _frame() -> void:
 		sway = Vector3(sin(_time * 0.7) * 0.3, sin(_time * 0.53 + 1.0) * 0.4, sin(_time * 0.41) * 0.2) * 0.01
 	placed.basis = placed.basis * Basis.from_euler(sway + Vector3(0, 0, deg_to_rad(o.get("roll", 0.0))))
 	_camera.global_transform = placed
+	if is_instance_valid(_me):
+		_me.suit.model().visible = placed.origin.distance_to(_me.head()) > 0.55
 	var fov: float = o.get("fov", 45.0)
 	_camera.fov = lerpf(fov, o.get("fov_to", fov), t)
 	var focus: float = o.get("focus", 0.0)
