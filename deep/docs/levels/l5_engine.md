@@ -283,6 +283,17 @@ Counted on nuc2, 26 December (it draws by software, so pictures are counted ther
   lamp of the yard. A copy that keeps still throws the shadow for them. The heart's has the same openings as she has (`heart_ways.gdshaderinc`).
 * **No shadow at all** for what is flat or no bigger than a shoe, and for what sways (`L.settings["no_shadow"]` in `layout.py`).
 
+Shadow draws a picture in a played fight, mean and worst, old and new taking turns every 36 pictures of the same fight:
+
+| | before | with these | and with the two shadow patches under "Needs from others" |
+|---|---|---|---|
+| yard | 3,650, 5,990 | 2,900, 4,440 | 2,740, 4,400 |
+| behind the separator | 2,730, 4,890 | 1,990, 3,420 | 1,970, 3,780 |
+| crown | 3,420, 5,090 | 2,270, 3,220 | 2,420, 3,340 |
+| the Workings' yard | 3,280, 5,940 | - | 3,200, 5,930 |
+
+What is left in a fight is honest work: creatures and the player's lamp move, and each creature has every lamp it stands in draw everything again. The two shared patches help where nobody fights.
+
 ## Needs from others
 
 - **Every lamp draws its shadows again five times a second** (`world/world_fx.gd`, `_share_shadows`). It sets `shadow_enabled` on every lamp in reach every 0.2 s, and Godot counts even the same value as a change (`light_set_shadow` raises the light's version), so
