@@ -17,6 +17,11 @@ func _direct() -> void:
 	_biscuit = Game.level.get(&"biscuit")
 	var den := _floor(DEN)
 	var tully := actor(TULLY, _floor(Vector2(-27.35, 10.2)), 32.0)
+	# Beside Tully, very still: one of them has understood how this is done.
+	var pal := other(_floor(Vector2(-26.5, 11.0)), 24.0, &"crouch")
+	if pal:
+		pal.lit(false)
+		pal.look(den + Vector3(0, 0.4, 0))
 	lamp(den + Vector3(-2.6, 2.4, 2.6), Color("ffd9a8"), 1.6, 6.5)
 	player_after = Transform3D(Basis(Vector3.UP, deg_to_rad(-118.0)), _floor(Vector2(-29.4, 9.9)))
 	for p: Player in get_tree().get_nodes_in_group(&"player"):
@@ -69,6 +74,11 @@ func _direct() -> void:
 	act(after(&"bis_07", 0.5), func() -> void:
 		_arms.hide()
 		tully.hide()
+		if pal:
+			pal.position = _floor(Vector2(-28.9, 8.3))
+			pal.rest = &"idle"
+			pal.play(&"idle")
+			pal.look(_biscuit)
 		_biscuit.go(_floor(PATH)))
 
 func _chew(on_: bool) -> void:

@@ -24,6 +24,11 @@ func _init() -> void:
 func _direct() -> void:
 	var tully := actor(TULLY, floor_at(1.35, -8.9), 6.0)
 	tully.dim(0.7)
+	# The other one is down on one knee: the size at which nobody is afraid of you.
+	var pal := other(floor_at(-0.95, -8.6), -36.0, &"crouch")
+	if pal:
+		pal.lit(false)
+		act(after(&"gar_02", 0.1), func() -> void: pal.look(_young))
 	_young = prop(YOUNG, floor_at(0.2, -23.0), 180.0)
 	_young.scale = Vector3.ONE * SIZE
 	_blush(_young)

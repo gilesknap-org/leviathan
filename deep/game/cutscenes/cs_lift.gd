@@ -15,6 +15,10 @@ func _direct() -> void:
 	_player = get_tree().get_first_node_in_group(&"player")
 	var eye := _player.view.camera
 	var tully := actor(TULLY, Vector3(-1.35, 0, -0.5), 82.0, &"tully", _lift)
+	var pal := other(Vector3(-2.22, 0, -1.3), 90.0, &"lookout", _lift)
+	if pal:
+		pal.look(Vector3(-9.0, 5.0, -7.0))
+		act(on(&"lift_05", -1.5), pal.look.bind(Vector3(-4.0, -4.0, -4.0)))
 	var work := lamp(Vector3(0.6, 2.75, 0.3), Color("ffd2a0"), 3.2, 15.0, _lift, true)
 	work.omni_attenuation = 0.8
 	var here := _lift.global_transform.affine_inverse()

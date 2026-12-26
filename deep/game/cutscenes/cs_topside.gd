@@ -18,6 +18,13 @@ func _direct() -> void:
 	act(2.2, tully.walk.bind(PackedVector3Array([by])))
 	act(4.75, tully.settle_into.bind(&"sad", 0.6))
 	act(on(&"top_01", 0.05), tully.play.bind(&"sad"))
+	var pal := other(_floor(101.3, 59.9), -105.0, &"crouch")
+	if pal:
+		pal.lit(false)
+		pal.look(here + Vector3(39, 9.0, 11))
+		act(on(&"top_04", 1.0), func() -> void:
+			pal.rest = &"idle"
+			pal.play(&"idle"))
 	# Sitting up.
 	shot(on(&"top_02", -0.6), here + Vector3(-0.75, 0.75, -0.55), by + Vector3(0.1, 0.92, 0.1), {to = here + Vector3(-0.6, 0.86, -0.45), fov = 42.0})
 	act(on(&"top_02", -0.6), tully.settle_into.bind(&"idle", 0.0))
