@@ -270,7 +270,21 @@ func _geo() -> Node3D:
 		if c.solid:
 			var shape := ConcavePolygonShape3D.new()
 			shape.set_faces(m.mesh.get_faces())
-			_add_shape(top, "metal", shape, Transform3D(Basis.IDENTITY, m.position), "Custom")
+			if c.group in ["solo_only", "coop_only"]:
+				# There for one or for two only, so not among the colliders that everybody has
+				var body := StaticBody3D.new()
+				body.name = c.name + "_body"
+				body.collision_layer = 1
+				body.collision_mask = 0
+				body.position = m.position
+				body.set_meta(&"surface", "metal")
+				body.add_to_group(c.group, true)
+				top.add_child(body, true)
+				var on := CollisionShape3D.new()
+				on.shape = shape
+				body.add_child(on)
+			else:
+				_add_shape(top, "metal", shape, Transform3D(Basis.IDENTITY, m.position), "Custom")
 	if data.has("occluders") and data.occluders:
 		var occ := ArrayOccluder3D.new()
 		var points := PackedVector3Array()
