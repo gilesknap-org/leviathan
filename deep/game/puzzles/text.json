@@ -48,7 +48,12 @@
   "hint_3": "Pull the full wagon out. Unhook it on one of the middle tracks. Drive round by the other and push it onto the weighbridge.",
   "hint_3_b": "Unhook the full wagon. Take the empty track round behind it. Push it onto the weighbridge.",
   "sign_rule": "THE GATE LIFTS FOR ONE FULL WAGON. / FULL WAGON 6, ENGINE 3, EMPTY WAGON 1. / An engine has nothing to say to the gate.",
-  "sign_level": "IT PUSHES. IT CANNOT REACH ROUND ITSELF. D."
+  "sign_level": "IT PUSHES. IT CANNOT REACH ROUND ITSELF. D.",
+  "drive_west": "to drive west",
+  "drive_east": "to drive east",
+  "hold_points": "to hold the points over",
+  "hook": "Hook on",
+  "unhook": "Unhook"
  },
  "railway": {
   "hint_1": "The wheel turns the turntable, and that chooses who goes next. Then send the train. Watch the bit of track that forks just behind it. Those are the points. I know it is hard to look away from the train.",

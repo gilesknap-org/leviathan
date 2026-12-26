@@ -3,6 +3,7 @@ class_name SwitchyardPuzzle extends QuietPuzzle
 # a full wagon and for nothing else. An engine can only push what is in front of it, so to get the full wagon on to the
 # weighbridge it has to go round behind it. That is the whole idea, and it is needed twice.
 # The model is in cells; tools/puzzles/yard_search.py found this yard and showed that no state in it is a dead end.
+# For two, one drives from the cab and the other works points and hook on the ground: engine_yard.gd.
 
 ## West to east. P and Q are the points; M is the near road, L the far one.
 const COLUMN := {"W0": -1.0, "P": 0.0, "M0": 1.0, "M1": 2.0, "L0": 1.0, "L1": 2.0, "Q": 3.0, "S0": 4.0, "S1": 5.0}
@@ -16,6 +17,11 @@ const WEIGHT := [3.0, 6.0, 1.0]
 ## Where engine, full wagon and empty wagon are.
 var cells: Array[String] = ["W0", "S0", "M0"]
 var busy := false
+
+## Set by a test that has both players on one machine.
+static var for_two := false
+## The yard for two; one player has none.
+var yard: EngineYard
 
 var _vehicles: Array[Node3D] = []
 var _u: Array[float] = [0.0, 0.0, 0.0]
@@ -105,8 +111,8 @@ static func choices(s: Array) -> Array:
 	return out
 
 ## For every state that can be reached, the first step of a shortest answer.
-func _work_out() -> void:
-	var start := START + [0, 0, 0]
+func _work_out(start := START + [0, 0, 0]) -> void:
+	_table.clear()
 	var todo := [start]
 	var back := {}
 	var seen := {str(start): start}
@@ -141,6 +147,9 @@ func next_move() -> Array:
 		return []
 	if _table.is_empty():
 		_work_out()
+	# Two leave it in places where one never does
+	if yard and not _table.has(str(state())):
+		_work_out(state())
 	var what: String = _table.get(str(state()), "")
 	if not what:
 		return []
@@ -185,7 +194,7 @@ func _go(way: int) -> void:
 	var path := [from] + steps
 	var hit := -1
 	while time < long and is_inside_tree() and busy:
-		var delta := get_process_delta_time()
+		var delta := get_physics_process_delta_time() if yard else get_process_delta_time()
 		time += delta
 		# Heavy: slow to start, slow to stop.
 		var t := smoothstep(0.0, 1.0, time / long)
@@ -201,7 +210,7 @@ func _go(way: int) -> void:
 			PuzzleSound.play(&"rail_joint", _vehicles[0].global_position, -7.0, 1.0, 6.0)
 		_rumble.volume_db = lerpf(-30.0, -8.0, sin(PI * clampf(time / long, 0.0, 1.0)))
 		_rumble.pitch_scale = 0.8 + 0.35 * sin(PI * clampf(time / long, 0.0, 1.0))
-		await get_tree().process_frame
+		await (get_tree().physics_frame if yard else get_tree().process_frame)
 	_rumble.volume_db = -60.0
 	if not busy or not is_inside_tree():
 		return
@@ -301,6 +310,9 @@ func on_rails(u: float, branch: String) -> Vector3:
 	return Vector3(west + t * _long, 0, MIDDLE + _bow(t) * (-1.0 if branch == "L" else 1.0))
 
 func _sit(i: int, u: float, branch: String) -> void:
+	# For two these are bodies that the host moves
+	if yard and Coop.guest:
+		return
 	var a := on_rails(u - 0.3, branch)
 	var b := on_rails(u + 0.3, branch)
 	var v := _vehicles[i]
@@ -309,6 +321,8 @@ func _sit(i: int, u: float, branch: String) -> void:
 	_branch[i] = branch
 	v.position = (a + b) * 0.5
 	v.rotation.y = -atan2(b.z - a.z, b.x - a.x)
+	if yard:
+		return
 	for w: Node3D in _wheels[i]:
 		w.rotate_object_local(Vector3.UP, turned_)
 
@@ -329,11 +343,18 @@ func _build() -> void:
 	_track(m)
 	m.build(self, "Shell")
 	_frame()
+	if Coop.active and Coop.paired or for_two:
+		yard = EngineYard.new()
+		yard.name = "Yard"
+		yard.puzzle = self
+		add_child(yard)
 	_rolling()
 	_weighbridge()
 	_signs()
 	_things()
 	_lights()
+	if yard:
+		yard.fit()
 
 func _roof(m: Mold) -> void:
 	# Timber frames across, big enough to have been a ship.
@@ -474,20 +495,25 @@ func _plate(text: String, at_: Vector3, tall := 0.042) -> void:
 ## The engine and its two wagons, 2.4 m from coupling to coupling, noses along X.
 func _rolling() -> void:
 	for i in 3:
-		var v := Node3D.new()
-		v.name = ["Engine", "FullWagon", "EmptyWagon"][i]
-		add_child(v)
+		var title: String = ["Engine", "FullWagon", "EmptyWagon"][i]
+		var v: Node3D = yard.body(title) if yard else Node3D.new()
+		v.name = title
+		(yard if yard else self).add_child(v)
 		_vehicles.append(v)
 		var m := Mold.new()
 		m.grime = 0.28
 		# Frame, buffers, axles
-		m.block("steel_dark", Vector3(1.96, 0.16, 0.8), Vector3(0, 0.46, 0), 0.02)
+		# For two the cab has its floor where the frame was, and small wheels under it
+		var low: bool = yard and i == 0
+		m.block("steel_dark", Vector3(0.92 if low else 1.96, 0.16, 0.8), Vector3(-0.52 if low else 0.0, 0.46, 0), 0.02)
 		for s: float in [-1.0, 1.0]:
 			m.tube("steel_dark", [Vector3(s * 0.95, 0.47, 0), Vector3(s * 1.14, 0.47, 0)], 0.05, 10)
 			m.drum("steel", 0.13, 0.05, Mold.along(Vector3(s * (1.15 if s > 0 else 1.15), 0.47, 0), Vector3(s, 0, 0)), 18)
 			for z: float in [-1.0, 1.0]:
 				var w := Node3D.new()
 				w.transform = Mold.along(Vector3(s * 0.58, 0.33, z * 0.42), Vector3(0, 0, z))
+				if low and s > 0.0:
+					w.transform = Mold.along(Vector3(0.58, 0.248, z * 0.42), Vector3(0, 0, z)).scaled_local(Vector3.ONE * 0.55)
 				v.add_child(w)
 				_wheels[i].append(w)
 				var wheel := Mold.new()
@@ -499,7 +525,8 @@ func _rolling() -> void:
 			_engine(m, v)
 		else:
 			_wagon(m, i == 1)
-		m.solid_box(Vector3(2.2, 1.4, 1.2), Vector3(0, 0.75, 0))
+		if not yard:
+			m.solid_box(Vector3(2.2, 1.4, 1.2), Vector3(0, 0.75, 0))
 		var built := m.build(v, "Mesh")
 		for body: Node in built.find_children("*", "StaticBody3D", true, false):
 			body.add_to_group(&"nav_ignore")
@@ -508,20 +535,10 @@ func _rolling() -> void:
 	_rumble = PuzzleSound.loop(&"engine_loop", _vehicles[0], -60.0, 8.0)
 
 func _engine(m: Mold, v: Node3D) -> void:
-	# A small battery engine, yellow under the dirt, with a lamp at each end and a seat nobody is in.
-	m.block("paint_yellow", Vector3(1.05, 0.62, 0.96), Vector3(-0.42, 0.86, 0), 0.05)
-	m.block("paint_yellow", Vector3(0.36, 0.5, 0.96), Vector3(0.78, 0.8, 0), 0.05)
-	m.block("steel_dark", Vector3(0.52, 0.06, 0.9), Vector3(0.36, 0.58, 0), 0.01)
-	m.block("leather", Vector3(0.3, 0.09, 0.5), Vector3(0.3, 0.76, 0), 0.03)
-	m.block("steel_dark", Vector3(0.24, 0.14, 0.4), Vector3(0.3, 0.65, 0), 0.01)
-	for k in 5:
-		m.block("steel_dark", Vector3(0.05, 0.3, 0.02), Vector3(-0.72 + k * 0.14, 0.88, 0.485), 0.004)
-	m.block("paint_stripe", Vector3(0.02, 0.2, 0.9), Vector3(-0.96, 0.72, 0), 0.004)
-	for s: float in [-1.0, 1.0]:
-		for z: float in [-0.44, 0.44]:
-			m.tube("steel_dark", [Vector3(0.36 + s * 0.42, 0.9, z), Vector3(0.36 + s * 0.38, 1.72, z)], 0.02, 8)
-	m.block("steel_dark", Vector3(0.96, 0.04, 1.04), Vector3(0.36, 1.74, 0), 0.012)
-	m.tube("brass", [Vector3(-0.35, 1.15, 0.25), Vector3(-0.35, 1.32, 0.25)], [0.02, 0.05], 12)
+	if yard:
+		yard.engine_mesh(m)
+	else:
+		_small_engine(m)
 	for s: float in [-1.0, 1.0]:
 		var x := -0.98 if s < 0.0 else 0.98
 		m.lathe("brass", [Vector2(0, 0), Vector2(0.07, 0.01), Vector2(0.1, 0.07), Vector2(0.105, 0.09), Vector2(0.085, 0.085)], Mold.along(Vector3(x - s * 0.03, 1.02, 0), Vector3(s, 0, 0)), 18)
@@ -555,6 +572,22 @@ func _engine(m: Mold, v: Node3D) -> void:
 		h.tube("cable_red", [Vector3.ZERO, Vector3(0.0, 0.32, 0)].map(func(p: Vector3) -> Vector3: return Vector3(p.y, 0, 0)), 0.03, 8)
 		h.tube("cable_red", [Vector3(0.32, 0, 0), Vector3(0.36, -0.03, 0), Vector3(0.36, -0.12, 0)], 0.028, 8)
 		h.build(arm, "Hook")
+
+func _small_engine(m: Mold) -> void:
+	# A small battery engine, yellow under the dirt, with a lamp at each end and a seat nobody is in.
+	m.block("paint_yellow", Vector3(1.05, 0.62, 0.96), Vector3(-0.42, 0.86, 0), 0.05)
+	m.block("paint_yellow", Vector3(0.36, 0.5, 0.96), Vector3(0.78, 0.8, 0), 0.05)
+	m.block("steel_dark", Vector3(0.52, 0.06, 0.9), Vector3(0.36, 0.58, 0), 0.01)
+	m.block("leather", Vector3(0.3, 0.09, 0.5), Vector3(0.3, 0.76, 0), 0.03)
+	m.block("steel_dark", Vector3(0.24, 0.14, 0.4), Vector3(0.3, 0.65, 0), 0.01)
+	for k in 5:
+		m.block("steel_dark", Vector3(0.05, 0.3, 0.02), Vector3(-0.72 + k * 0.14, 0.88, 0.485), 0.004)
+	m.block("paint_stripe", Vector3(0.02, 0.2, 0.9), Vector3(-0.96, 0.72, 0), 0.004)
+	for s: float in [-1.0, 1.0]:
+		for z: float in [-0.44, 0.44]:
+			m.tube("steel_dark", [Vector3(0.36 + s * 0.42, 0.9, z), Vector3(0.36 + s * 0.38, 1.72, z)], 0.02, 8)
+	m.block("steel_dark", Vector3(0.96, 0.04, 1.04), Vector3(0.36, 1.74, 0), 0.012)
+	m.tube("brass", [Vector3(-0.35, 1.15, 0.25), Vector3(-0.35, 1.32, 0.25)], [0.02, 0.05], 12)
 
 func _wagon(m: Mold, full: bool) -> void:
 	var paint := "paint_red" if full else "paint_blue"
