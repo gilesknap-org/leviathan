@@ -2,14 +2,14 @@ class_name Warden extends Charger
 # The island's own defender: pale, plated in front, soft behind. Slow to turn, terrible in a
 # straight line. After the truce it walks with the player and fights the brood.
 
-## Nearer than this to somebody it only stands beside, it steps back, and as far as that.
+## Nearer than this to somebody it only stands beside, it steps back, until there is that much between them.
 const CROWDED := 1.5
-const ROOM := 2.6
+const ROOM := 2.2
 
 var _sweep: Attack
 var _butt: Attack
 var _stepping := false
-## Which way it steps back: straight away from them, and another way when a wall is there.
+## Which way it steps back: straight away from them, out of the path of somebody who walks, and another way when a wall is there.
 var _aside := Vector3.ZERO
 
 func _configure() -> void:
@@ -131,6 +131,9 @@ func _tick_search(delta: float) -> Vector3:
 		var back := _step_back(delta)
 		if _stepping:
 			return back
+		# It heard a friend beside it: no need to go and stand on them
+		if Coop.players().any(func(p: Player) -> bool: return flat_distance(p.global_position) < 6.0 and p.global_position.distance_to(senses.last_known) < ROOM):
+			senses.last_known = global_position
 	return super(delta)
 
 ## So that nobody has to look out from inside it.
@@ -140,19 +143,25 @@ func _step_back(delta: float) -> Vector3:
 		if absf(p.global_position.y - global_position.y) < 2.0 and (not who or flat_distance(p.global_position) < flat_distance(who.global_position)):
 			who = p
 	var gap := flat_distance(who.global_position) if who else INF
-	if gap > (ROOM - 0.4 if _stepping else CROWDED):
+	if gap > (ROOM if _stepping else CROWDED):
 		_stepping = false
 		return Vector3.ZERO
 	var to := (who.global_position - global_position) * Vector3(1, 0, 1)
-	if not _stepping:
-		_stepping = true
+	var walk := who.velocity * Vector3(1, 0, 1)
+	var walks := walk.length() > 1.0
+	if not _stepping or walks and _aside.dot(walk.normalized()) > 0.5:
 		_stuck = 0.0
 		_aside = -to.normalized() if gap > 0.05 else -forward()
-	elif _stuck > 0.3:
+		if walks:
+			var side := walk.normalized().cross(Vector3.UP)
+			_aside = side if side.dot(to) < 0.0 else -side
+	_stepping = true
+	face(to, delta)
+	var step := walk_to(near(global_position + _aside * 1.5), run_speed, delta, false)
+	if _stuck > 0.3 or step == Vector3.ZERO:
 		_stuck = 0.0
 		_aside = _aside.rotated(Vector3.UP, 1.9)
-	face(to, delta)
-	return walk_to(near(who.global_position + _aside * ROOM), run_speed, delta, false)
+	return step
 
 func can_hook() -> bool:
 	return false
