@@ -18,7 +18,7 @@ func _build() -> void:
 	var index := Game.level_index(StringName(save.level))
 	if index >= 0:
 		if save.waiting:
-			menu.add_child(CoopScreen._note("You have finished %s. The next chapter is not ready for two players yet." % Game.chapters()[index].title))
+			menu.add_child(CoopScreen._note("You’ve finished %s. That’s the last chapter for two in this version." % Game.chapters()[index].title))
 			menu.add_child(space(12))
 		else:
 			_start(menu, "Continue: %s" % Game.chapters()[index].title, Game.continue_game)

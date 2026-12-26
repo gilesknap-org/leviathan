@@ -75,5 +75,5 @@ Whether it is fun, no test can say: two people play each step before the next is
 
 ## 7. Words
 
-**New, for Astra:** the lines and prompts in [copy/station_coop_draft.json](copy/station_coop_draft.json), Station Nine only, as she left them in [copy/station_coop_review.json](copy/station_coop_review.json); the end and the player guide in [copy/station_coop_end_draft.json](copy/station_coop_end_draft.json).
+**New, for Astra:** the lines and prompts in [copy/station_coop_draft.json](copy/station_coop_draft.json), Station Nine only, as she left them in [copy/station_coop_review.json](copy/station_coop_review.json); the end and the player guide as she left them in [copy/station_coop_end_review.json](copy/station_coop_end_review.json).
 **Kept:** the control hints, at first use; five posters. **Thrown away:** the loudspeaker lines, the certificate, "The Induction" in menu and lobby.

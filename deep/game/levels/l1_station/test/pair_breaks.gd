@@ -6,17 +6,19 @@ extends "res://levels/l1_station/test/pair_walk.gd"
 #   rooms=<step>-<same step>+cable: the network goes for longer than either waits; +crash: the guest's game is killed. Both
 #   times Moss joins again, into the room as it is, and they do it together.
 #   rooms=<step>-<same step>+hear: both stand about until Tully has said what there is to say here, once, to both
-#   rooms=<step>-<same step>+die|load|leave|cable|crash    1 jetty, 17 tunnel, 18 valves, 25 pipes, 27 shaft
+#   rooms=<step>-<same step>+die|load|leave|fall|cable|crash    1 jetty, 17 tunnel, 18 valves, 25 pipes, 27 shaft
 
 var how := ""
 var port := 0
 ## Alone from here on.
 var apart := false
+## And has died alone since.
+var fell := false
 
 func play(args: PackedStringArray) -> void:
 	port = int(args[1])
 	for w in args[2].split("+"):
-		if w in ["die", "load", "leave", "late", "cable", "crash", "hear"]:
+		if w in ["die", "load", "leave", "fall", "late", "cable", "crash", "hear"]:
 			how = w
 	if args[0] != "again":
 		await super(args)
@@ -78,6 +80,15 @@ func _whole_step(i: int) -> void:
 		await _meet("heard")
 		_stepped.emit()
 		return
+	if how == "back":
+		# Still laid out for two until the next checkpoint, so the room has to open to whoever comes back to it alone.
+		_hands(false)
+		_player.global_position = BACK[i]
+		if _good(await _ticks_until(func() -> bool: return _open_for_one(i), 45.0), "it opens to one who comes back"):
+			_say("open after %.0f s" % (clock - began))
+			await _alone(i)
+		_stepped.emit()
+		return
 	await _half_way(i)
 	_say("half way: %s" % [_room_state(i)])
 	match how:
@@ -107,7 +118,7 @@ func _whole_step(i: int) -> void:
 			_say("after %.1f s" % ((Time.get_ticks_msec() - since) / 1000.0))
 			dead = true
 			return
-		"leave":
+		"leave", "fall":
 			await _meet("part")
 			apart = true
 			if not host:
@@ -116,12 +127,24 @@ func _whole_step(i: int) -> void:
 				_stepped.emit()
 				return
 			_good(await _until(func() -> bool: return Coop.link.other == 0, 20.0), "the other has gone")
+			if how == "fall":
+				# Nobody can help any more: as in a game for one.
+				fell = true
+				_player.invulnerable = false
+				_player._die(Hit.make(100000.0, &"test", null, _player.global_position, Vector3.UP))
+				if _good(await _until(func() -> bool: return _level.hud._open is DeathScreen, 10.0), "who dies alone is asked what now"):
+					(_level.hud._open as DeathScreen)._again()
+				_good(await _until(func() -> bool: return dead, 20.0), "and goes back")
+				return
 			var from := clock
 			_good(not _open_for_one(i), "not open to one at once")
 			_good(await _ticks_until(func() -> bool: return _open_for_one(i), 45.0), "open to one after %.0f s" % (clock - from))
 			await _alone(i)
 	_say("%s over in %.0f s" % [STEPS[i][0], clock - began])
 	_stepped.emit()
+
+## In the room, for whoever comes back alone.
+const BACK := {1: Vector3(2, 0.2, 74), 17: Vector3(-1.5, -4, -24.6), 18: Vector3(-13, -3.9, -46.2), 25: Vector3(46.2, -3.7, -82), 27: Vector3(-0.6, 0.1, -65)}
 
 ## Where they stand in each room, and the line that belongs there.
 const SPEECH := {1: [Vector3(4.6, 0.2, 80), Vector3(4.6, 0.2, 81.4), &"d1_span"], 17: [Vector3(-1.5, -4, -24.6), Vector3(-3, -4, -25.6), &"d1_tunnel_two"],
@@ -154,6 +177,16 @@ func _never_or_dead(longest: float) -> void:
 
 ## After the fall, or with the game loaded afresh, the room is as it was at the start, and can be done.
 func _again() -> bool:
+	if fell:
+		_good(await _until(func() -> bool: return not Game.is_busy() and is_instance_valid(Game.level), 60.0), "the level is there again")
+		_level = Game.level
+		dead = false
+		_take_over()
+		await get_tree().create_timer(1.0).timeout
+		_good(_player.alive and _player.health > 0.0 and _player.controlled, "on their feet again: %s" % _state())
+		fell = false
+		how = "back"
+		return true
 	if apart:
 		# At the next checkpoint the level is laid out for one.
 		_good(await _until(func() -> bool: return not Game.is_busy() and is_instance_valid(Game.level) and Game.level != null and not Coop.paired, 60.0), "the game carries on for one")

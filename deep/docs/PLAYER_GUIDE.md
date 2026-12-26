@@ -1,6 +1,6 @@
 # Station Nine: player guide
 
-Play the story on your own. Two players can take on the first chapter, Station Nine, together. Expect dark places, sudden noises and some gore.
+Play the story on your own, or play the first chapter, Station Nine, together. Expect dark places, sudden noises and some gore.
 Headphones help. You’ll often hear trouble before you see it.
 Each new place can take a minute or two to load. It’s much quicker next time.
 
@@ -62,15 +62,14 @@ or while moving in another direction, to dash. Changing layout resets your contr
 
 ## Two players
 
-Two people can play Station Nine together, on two computers. Some of its rooms work differently and take you both. Both computers need to be on the same home network,
-and both need the same version of the game. Choose **Two players** to see which version each has.
+You’ll need a computer each. In Station Nine, some rooms take both of you to get through.
+Both computers need to be on the same home network, and both need the same version of the game. Choose **Two players** to see which version each has.
 
 1. **On the first computer**, choose **Two players > Host a game**. This player is Marlow. Leave this screen open.
 2. **On the second computer**, choose **Two players > Join a game**, then pick the game in the list. This player is Moss.
 3. **On the first computer**, when it says **Moss is here**, choose **New game**. To play on from last time, choose **Continue**.
 
-The first computer keeps the save. It is separate from your own story. If Moss drops out, the game goes on,
-and Moss can join again the same way. More chapters for two will follow. Your save will carry on into them.
+The first computer keeps the save. Your two-player save is separate from your solo game. If Moss drops out, Marlow can carry on and Moss can rejoin the same way.
 
 **If the game isn’t in the list:**
 
