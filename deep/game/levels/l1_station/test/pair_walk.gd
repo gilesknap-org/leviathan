@@ -707,7 +707,7 @@ func _plates() -> void:
 			if absf(v.main - v._band) > 0.03:
 				await _look_until(h.use_point, func() -> bool: return _player.interact.target == h, 2.0)
 				var was := v.main
-				_good(await _press_long(h.use_point(), func() -> bool: return absf(v.main - v._band) < 0.02, 10.0), "%s: %.2f to %.2f of %.2f, from %s, in view %s" % [h.name, was, v.main, v._band, _here(), _player.interact.target])
+				_good(await _press_long(h.use_point(), func() -> bool: return absf(v.main - v._band) < 0.02, 10.0), "%s: %.2f to %.2f of %.2f, from %s, in view %s, %s" % [h.name, was, v.main, v._band, _here(), _player.interact.target, _button(h)])
 			_bot._key("use", false)
 			for k in 100:
 				await _tick()
@@ -966,6 +966,11 @@ func _press(point: Vector3, done: Callable, hold: float) -> bool:
 		_say("   no use: %.2f m off, %d degrees aside, in view %s, controlled %s, screen %s, held %s" % [to.length(), rad_to_deg(to.angle_to(_player.view.forward())),
 			_player.interact.target, _player.controlled, _level.hud._open, Input.is_action_pressed(&"interact")])
 	return ok
+
+## Why a thing that is held on to may not be: what the button and the hand know of it.
+func _button(h: Handle) -> String:
+	var i := _player.interact
+	return "armed %s, progress %.2f, down %s, enabled %s, holder %s, hands %d" % [i._armed, i.progress, Input.is_action_pressed(&"interact"), h.enabled, h.holder, h._piece.hands(h.name)]
 
 ## Hold the button for as long as the thing is in view.
 func _press_long(point: Vector3, done: Callable, longest: float) -> bool:

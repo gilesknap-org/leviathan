@@ -28,7 +28,11 @@ func _whole_step(i: int) -> void:
 	var began := clock
 	if how == "late":
 		# The fight before this room was run away from, and the game loaded since.
-		(_find("TunnelFight") as EncounterZone).done = false
+		var fight := _find("TunnelFight") as EncounterZone
+		# The guest first has to have heard that it was won, or that comes in afterwards.
+		await _ticks_until(func() -> bool: return fight.done, 20.0)
+		await _meet("won once")
+		fight.done = false
 		how = ""
 		await super(i)
 		return
