@@ -242,6 +242,9 @@ func leave() -> void:
 		return
 	playing = false
 	_sunk = false
+	if _under > 0.0:
+		_under = 0.0
+		_ball.show()
 	_line.hide()
 	_card.hide()
 	_card.meter(-1.0)

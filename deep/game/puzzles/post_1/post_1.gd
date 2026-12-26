@@ -13,6 +13,8 @@ var _made: Array[StringName] = []
 var reached := 0
 var _column := 0
 var _waiting := false
+## Which answer this is: one that was broken off does not end the next.
+var _turn := 0
 
 func _build() -> void:
 	play_on = true
@@ -86,19 +88,22 @@ func _judge(run: Array[StringName]) -> void:
 		reached = n
 		changed.emit()
 	_waiting = true
+	_turn += 1
+	var mine := _turn
 	await get_tree().create_timer(0.35 if n else 0.15, false).timeout
 	if not _made.is_empty():
 		# They went on playing: listen first.
 		_waiting = false
 		return
 	_column = 0
-	var usual := voice.volume_db
 	voice.volume_db = 3.0 if n else -9.0
 	var lengths: Array[float] = []
 	if n:
 		lengths = Phrases.lengths(WORD)
 	await voice.play_notes(reply(run), lengths)
-	voice.volume_db = usual
+	if mine != _turn:
+		return
+	voice.volume_db = 3.0
 	_waiting = false
 	check()
 

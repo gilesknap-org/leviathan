@@ -110,8 +110,12 @@ func coop_asked(player: Player, what: StringName, value: Variant) -> void:
 	var own := Coop.mine(player)
 	match what:
 		&"take":
-			if value is bool and not own and not (value and (_mine or player.global_position.distance_to(global_position) > 5.0)):
-				_theirs = value
+			if value is bool and not own:
+				if value and _mine:
+					# Whoever has only just joined does not know that it is taken
+					Coop.tell(self, &"take", true)
+				elif not value or player.global_position.distance_to(global_position) <= 5.0:
+					_theirs = value
 		&"hit":
 			if value is float and not _up and (_mine if own else _theirs):
 				Sfx.play(&"striker", global_position)
