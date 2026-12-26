@@ -309,8 +309,8 @@ func _mind_the_lost(delta: float) -> void:
 		_astray[id] = [was[0] + 1, e.global_position]
 		# Ten seconds: shown the way. Half a minute, and nobody has seen it: gone
 		if was[0] == 4:
-			e.alert(player.global_position)
-		elif was[0] > 14 and not EncounterZone._seen(get_viewport().get_camera_3d(), e.global_position):
+			e.alert(Coop.nearest(e.global_position).global_position)
+		elif was[0] > 14 and not Coop.watchers(get_viewport().get_camera_3d()).any(func(eye: Camera3D) -> bool: return EncounterZone._seen(eye, e.global_position)):
 			_astray.erase(id)
 			e.queue_free()
 

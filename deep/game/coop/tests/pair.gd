@@ -6,11 +6,11 @@ extends SceneTree
 # delay is milliseconds each way; loss is per cent of packets, each way.
 
 const PairLine := preload("res://coop/tests/pair_line.gd")
-const PLAN: Array[String] = ["join", "move", "ladder", "doors", "things", "fight", "down", "both_down", "next", "rejoin", "alone"]
-## Played only when asked for, as it leaves the two at odds.
-const EXTRA: Array[String] = ["hostile"]
+const PLAN: Array[String] = ["join", "move", "ladder", "doors", "things", "fight", "down", "both_down", "next", "rest", "cable", "rejoin", "alone"]
+## Played only when asked for: the first leaves the two at odds, the second takes two minutes, the third makes peace with the wardens.
+const EXTRA: Array[String] = ["hostile", "still", "friend"]
 
-var options := {delay = 0.0, loss = 0.0, jitter = 0.0, only = "", level = "", longest = 320.0}
+var options := {delay = 0.0, loss = 0.0, jitter = 0.0, only = "", level = "", longest = 420.0}
 var folder := ""
 var line: PairLine
 var started := 0
@@ -33,6 +33,7 @@ func _run() -> void:
 	var guest := _start("guest", port + 1, plan)
 	var again := -1
 	while Time.get_ticks_msec() - started < options.longest * 1000.0:
+		line.pulled = FileAccess.file_exists(folder.path_join("cable_out"))
 		line.pump()
 		OS.delay_usec(500)
 		if again < 0 and FileAccess.file_exists(folder.path_join("want_second")) and not OS.is_process_running(guest):

@@ -23,7 +23,7 @@ signal chapter_failed(text: String)
 ## one is passed over while its scene does not exist. `pair`: made safe for two; until then two players
 ## are not offered it.
 const LEVELS: Array[Dictionary] = [
-	{id = &"l1_station", title = "Station Nine", after = "Station Nine", pair = false},
+	{id = &"l1_station", title = "Station Nine", after = "Station Nine", pair = true},
 	{id = &"kettle", title = "The Kettle", after = "The Kettle", planned = true, pair = false},
 	{id = &"heights", title = "Halden Heights", after = "Halden Heights", planned = true, pair = false},
 	{id = &"kettle", title = "The Kettle", after = "The Kettle", planned = true, pair = false},
@@ -34,7 +34,7 @@ const LEVELS: Array[Dictionary] = [
 	{id = &"garden", title = "The Garden", after = "The Garden", planned = true, pair = false},
 	{id = &"l5_engine", title = "The Engine", after = "The Engine", pair = false},
 ]
-## For two only, and what the two-player menu starts first.
+## For two only, and offered to nobody: the rooms that two learn their tools in, kept to try things in. See Coop.trying.
 const COURSE := {id = &"induction", title = "The Induction", after = "The Induction", pair = true}
 const TITLE_SCENE := "res://ui/title.tscn"
 const UNAVAILABLE := "This chapter is unavailable. Choose another from Chapters."
@@ -50,6 +50,8 @@ var level: Node
 var level_id := &""
 ## Where in chapters() the player has got to.
 var step := 0
+## Two have finished the last chapter there is for them, and have what comes next still before them. See wait_for_more().
+var waiting := false
 ## On a side visit, where to go back to: {level, checkpoint}. Otherwise empty.
 var away := {}
 var checkpoint_id := ""
@@ -205,12 +207,27 @@ func level_index(id: StringName) -> int:
 			return i
 	return -1
 
+## Which time round this place in chapters() is for its level: 0 the first.
+func turn_of(index: int) -> int:
+	var list := chapters().slice(0, index + 1)
+	return list.filter(func(entry: Dictionary) -> bool: return entry.id == list[-1].id).size() - 1 if list else 0
+
+## The place in chapters() of a level's nth turn, or -1. Saves name it so, for the list is not the same with two players,
+## and may grow.
+func place_of(id: String, turn: int) -> int:
+	var list := chapters()
+	for i in list.size():
+		if String(list[i].id) == id and turn_of(i) == turn:
+			return i
+	return -1
+
 func new_game(difficulty_: int) -> void:
 	difficulty = difficulty_
 	flags = {warden_truce = false, revealed = false}
 	loadout = Loadout.new()
 	level_states = {}
 	level_starts = {}
+	waiting = false
 	reached = []
 	completed = {}
 	journal = []
@@ -227,15 +244,21 @@ func start_level(id: StringName, at := -1) -> void:
 		return
 	step = at if at >= 0 else maxi(level_index(id), 0)
 	away = {}
+	waiting = false
 	level_states.erase(String(id))
-	level_starts[String(id)] = {loadout = loadout.to_dict(), flags = flags.duplicate(true), stats = stats.duplicate(), seconds = seconds, step = step,
-		read = read_so_far().map(func(entry: Dictionary) -> String: return entry.id),
-		measured = measured_so_far()}
+	level_starts[String(id)] = _start_of(step)
 	if String(id) not in reached:
 		reached.append(String(id))
 	checkpoint_id = ""
 	if await _enter(id):
 		save()
+
+## What they have as they come to this place in chapters(), for going back to it later.
+func _start_of(place: int) -> Dictionary:
+	return {loadout = loadout.to_dict(), flags = flags.duplicate(true), stats = stats.duplicate(), seconds = seconds,
+		step = place, turn = turn_of(place),
+		read = read_so_far().map(func(entry: Dictionary) -> String: return entry.id),
+		measured = measured_so_far()}
 
 ## Replay a level reached before, as it was first entered.
 func replay_level(id: StringName) -> void:
@@ -256,7 +279,8 @@ func replay_level(id: StringName) -> void:
 		for who: String in measured:
 			if who not in start.measured:
 				measured[who]["later"] = true
-	start_level(id, int(start.get("step", -1)))
+	# Older saves have only the place itself.
+	start_level(id, place_of(String(id), int(start.turn)) if start.has("turn") else int(start.get("step", -1)))
 
 func continue_game() -> void:
 	if read_save():
@@ -300,8 +324,40 @@ func next_id() -> StringName:
 func next_level() -> void:
 	if next_id():
 		start_level(next_id(), _after(level_index(level_id)))
+	elif Coop.active and Coop.more_to_come():
+		Coop.tale.rest(wait_for_more())
 	else:
 		to_scene("res://ui/credits.tscn")
+
+## What they carried out of the last chapter there was for two, in level_starts until the next one opens. No level has this name.
+const CARRIED := "carried"
+
+## Two have come to the end of what is theirs so far. The save keeps this, so that they can go on from here one day.
+func wait_for_more() -> bool:
+	waiting = true
+	level_starts[CARRIED] = _start_of(step).merged({after = String(level_id)})
+	return save()
+
+## A chapter may have opened since the save was put to wait. If so, the save stands at its beginning from now on, or, when
+## they have gone back to play an earlier one again, has it open in Chapters.
+func open_what_waited() -> void:
+	var data := SaveFile.read()
+	var kept: Dictionary = data.level_starts.get(CARRIED, {})
+	var from := place_of(str(kept.get("after", "")), int(kept.get("turn", 0)))
+	var next := _after(from) if from >= 0 else -1
+	if next < 0 or not has_level(chapters()[next].id):
+		return
+	var id := String(chapters()[next].id)
+	data.level_starts.erase(CARRIED)
+	kept.erase("after")
+	kept.merge({step = next, turn = turn_of(next)}, true)
+	data.level_starts[id] = kept
+	if id not in data.reached:
+		data.reached.append(id)
+	if data.waiting:
+		data.merge({waiting = false, level = id, step = next, chapter = id, turn = kept.turn, away = {}, checkpoint = ""}, true)
+		data.level_states.erase(id)
+	SaveFile.write(data)
 
 ## A level or a screen is being changed. Nothing may pause the game or start another change meanwhile.
 func is_busy() -> bool:
@@ -364,6 +420,7 @@ func _enter(id: StringName, fade := 0.8) -> bool:
 	await _transit.close(fade)
 	_leave()
 	if _packed_path != path:
+		await Ahead.wake(self)
 		var needs: Array[Resource] = []
 		_packed = await _transit.load_scene(path, id, title_of(id), needs)
 		_packed_path = path
@@ -374,6 +431,7 @@ func _enter(id: StringName, fade := 0.8) -> bool:
 	if made and DisplayServer.get_name() != "headless":
 		# The level being left need not be drawn under the black
 		get_tree().root.disable_3d = true
+		await Ahead.prepare(made, _needs, self)
 	var ok := made != null and get_tree().change_scene_to_node(made) == OK
 	if ok:
 		if DisplayServer.get_name() != "headless":
@@ -438,16 +496,21 @@ func _leave() -> void:
 
 func snapshot() -> Dictionary:
 	return {
-		difficulty = difficulty, level = String(level_id), step = step, away = away.duplicate(), checkpoint = checkpoint_id, flags = flags.duplicate(true),
+		difficulty = difficulty, level = String(level_id), away = away.duplicate(), checkpoint = checkpoint_id, flags = flags.duplicate(true),
+		step = step, chapter = String(chapters()[step].id) if step < chapters().size() else "", turn = turn_of(step),
 		loadout = loadout.to_dict(), level_states = level_states.duplicate(true),
 		level_starts = level_starts.duplicate(true), reached = reached.duplicate(), completed = completed.duplicate(true),
 		stats = stats.duplicate(), journal = journal.duplicate(true), measured = measured.duplicate(true), openings = openings.duplicate(), seconds = seconds,
+		waiting = waiting,
 	}
 
 func restore(data: Dictionary) -> void:
 	difficulty = int(data.difficulty)
 	level_id = StringName(data.level)
 	step = clampi(int(data.step), 0, LEVELS.size())
+	# Older saves have only the place.
+	if data.chapter:
+		step = maxi(place_of(data.chapter, int(data.turn)), 0)
 	away = data.away
 	checkpoint_id = str(data.checkpoint)
 	flags = {warden_truce = false, revealed = false}
@@ -462,6 +525,7 @@ func restore(data: Dictionary) -> void:
 	openings.merge(data.openings)
 	stats.merge(data.stats, true)
 	seconds = data.seconds
+	waiting = data.waiting
 
 func save() -> bool:
 	if Coop.guest:

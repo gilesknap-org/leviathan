@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import field
 import fittings
 import names
+import pair
 import sets
 import solids
 from cavekit import Level
@@ -124,14 +125,15 @@ class Build:
         # Jetty: sound at the sea end, broken in the middle, landing on the beach
         for z in (88, 84, 80, 76, 72):
             L.piece("jetty_deck", 2, 0, z, 0, tilt=(0, 0))
-        L.piece("jetty_deck", 2.3, -0.75, 67.6, 4, tilt=(-17, 7)); L.piece("jetty_post", 1.2, -1.75, 68.2, 40, collide=False); L.piece("jetty_post", 3.5, -1.9, 67.9, 10, collide=False); L.piece("jetty_deck", 1.7, -0.5, 61.4, -3, tilt=(9, -4))
+        one = dict(layer="solo_only")  # two let the middle down themselves: pair.py
+        L.piece("jetty_deck", 2.3, -0.75, 67.6, 4, tilt=(-17, 7), **one); L.piece("jetty_post", 1.2, -1.75, 68.2, 40, collide=False, **one); L.piece("jetty_post", 3.5, -1.9, 67.9, 10, collide=False, **one); L.piece("jetty_deck", 1.7, -0.5, 61.4, -3, tilt=(9, -4), **one)
         for z in (57.6, 53.6):
             L.piece("jetty_deck", 2, -0.18, z, 1)
         for z in range(56, 92, 4):
             for x in (0.1, 3.9):
                 if z not in (64, 68):
                     L.piece("jetty_post", x, 0.05, z)
-        L.piece("jetty_post", 0.4, -0.7, 65.6, tilt=(14, 18)); L.piece("jetty_post", 4.3, -1.0, 64.5, tilt=(-10, -24))
+        L.piece("jetty_post", 0.4, -0.7, 65.6, tilt=(14, 18), **one); L.piece("jetty_post", 4.3, -1.0, 64.5, tilt=(-10, -24), **one)
         L.node("NellieAshore", (11.5, SEA + 0.7, 84.0), -135, name="Nellie", pitch=2.5, roll=4)
         L.cable((5.5, 0.1, 80.8), (3.96, 0.62, 83.87), 0.2, 0.03, "rope"); L.cable((7.95, -0.11, 77.84), (4.03, 0.6, 76.06), 0.35, 0.03, "rope")
         for x, z, k, y in ((11.5, 78, 2.0, 200), (10.5, 90, 1.7, 20), (17.8, 87.2, 2.4, 100), (-9, 66, 1.6, 40), (-14, 72, 2.2, 160), (12, 62, 1.5, 300), (-7, 86, 1.3, 90)):
@@ -528,13 +530,13 @@ class Build:
 
     # ---- 9. Upper shaft, gallery, lift ----
     def shaft(self):
-        L = self.L
+        L = self.L; one = dict(layer="solo_only")  # two have lost the first flight: pair.py
         L.shaft(2, -76, 15.4, -46, 15, top_radius=12.6, wet=0.6, rough=0.9); L.node("HazardVolume", (2, -42.5, -76), size=(34, 7, 34), damage=100000.0, kind="fall"); L.carve_box((-6.6, -0.3, -67.4), (7.6, 4.2, -61.6))
-        L.deck(-3.6, -66, 7.6, -60.4, 0); L.rail((7.5, 0, -61), (7.5, 0, -65.9), (-1.6, 0, -65.9)); beams = solids.Mesh()
+        L.deck(-3.6, -66, 7.6, -60.4, 0); L.rail((7.5, 0, -61), (7.5, 0, -65.9), (2.9, 0, -65.9)); L.rail((2.9, 0, -65.9), (-1.6, 0, -65.9), **one); beams = solids.Mesh()
         for x in (-3.2, 2, 7.2):
             beams.beam("rust", (x, -0.06, -65.76), (x, -7.0, -60.75), (0.18, 0.18))
         beams.beam("rust", (-3.6, -0.1, -65.79), (7.6, -0.1, -65.79), (0.1, 0.13)); L.mesh(beams, solid=False, name="Struts")
-        L.stairs((-9.2, -4.0, -70.6), (-3.4, 0, -64.6), 1.9, rails="right"); L.rail((-7.14, -3.04, -69.81), (-2.73, 0, -65.25)); L.carve_box((-11.2, -4.4, -74.4), (-7.6, -0.8, -69.6)); L.deck(-10.9, -74, -7.8, -70.2, -4); L.rail((-7.9, -4, -71.5), (-7.9, -4, -73.9), (-8.5, -4, -73.9))
+        L.stairs((-9.2, -4.0, -70.6), (-3.4, 0, -64.6), 1.9, rails="right", **one); L.rail((-7.14, -3.04, -69.81), (-2.73, 0, -65.25), **one); L.carve_box((-11.2, -4.4, -74.4), (-7.6, -0.8, -69.6)); L.deck(-10.9, -74, -7.8, -70.2, -4); L.rail((-7.9, -4, -71.5), (-7.9, -4, -73.9), **one); L.rail((-7.9, -4, -73.9), (-8.5, -4, -73.9))
         L.stairs((-9.6, -8, -80.4), (-9.6, -4, -73.9), 1.9); L.carve_box((-12.3, -8.4, -83.6), (-7.6, -4.8, -80)); L.deck(-12.2, -83.4, -7.8, -80.3, -8); L.rail((-7.9, -8, -80.4), (-7.9, -8, -83.3), (-11.6, -8, -83.3))
         for x, y, z in ((-8.0, -4, -72), (-8.0, -8, -81.8)):
             m = solids.Mesh(); m.beam("rust", (x, y - 0.2, z), (x - 4.6, y - 3.8, z), (0.16, 0.16)); m.beam("rust", (x, y - 0.2, z), (x - 4.25, y - 0.2, z), (0.18, 0.2)); m.beam("rust", (x - 2.2, y - 0.2, z), (x - 2.2, y - 2.05, z), (0.12, 0.12)); L.mesh(m, solid=False, name="Bracket")
@@ -699,6 +701,7 @@ class Build:
 
     def make(self):
         self.surface(); self.entrance(); self.hub(); self.dorms(); self.workshop(); self.tunnel(); self.middle(); self.pumps(); self.shaft(); self.landing(); self.signs(); self.story(); self.views()
+        pair.add(self.L)
         for label, a, b in (("surface", -3, 6), ("ground", -1.5, 3), ("below", -8, -2), ("deep", -26, -10)):
             self.L.floor_map(label, a, b)
         return self.L

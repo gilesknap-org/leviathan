@@ -36,6 +36,8 @@ var _tap := {}
 var _rng := RandomNumberGenerator.new()
 var _path_wait := 0.0
 var _path := PackedVector3Array()
+var _leaf_way := Vector3.ZERO
+var _leaf_time := 0.0
 var _query := NavigationPathQueryParameters3D.new()
 var _found := NavigationPathQueryResult3D.new()
 var _swap_wait := 0.0
@@ -280,7 +282,7 @@ func _move(delta: float) -> void:
 		if to.length() > 15.0 or not _known.get(_target, {}).get("clear", false):
 			wish += to.normalized() * 0.7
 	elif goal != Vector3.INF:
-		wish = _way()
+		wish = _round_leaf(_way(), delta)
 	for spit: Node3D in get_tree().get_nodes_in_group(&"projectile"):
 		if spit is Spit and spit._age > _p.reaction:
 			var off: Vector3 = (player.global_position - (spit as Spit).mark) * Vector3(1, 0, 1)
@@ -297,6 +299,23 @@ func _move(delta: float) -> void:
 	_key("left", local.x < -0.3)
 	_key("right", local.x > 0.3)
 	_key("sprint", local.z < -0.5 and (_target == null or near > 12.0))
+
+## The map of the ways knows nothing of a door that stands open into the room: out past the end of its leaf first.
+func _round_leaf(wish: Vector3, delta: float) -> Vector3:
+	_leaf_time -= delta
+	if _leaf_time > 0.0:
+		return _leaf_way
+	var side := wish.normalized().cross(Vector3.UP) * PlayerMotor.RADIUS
+	for off: Vector3 in [side, -side]:
+		var from := player.global_position + Vector3.UP + off
+		var hit := player.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + wish.limit_length(2.5), Layers.WORLD))
+		var door := Door.of(hit.collider) if hit else null
+		if door and door.is_open:
+			var out := door.global_basis.z
+			_leaf_way = out * signf(out.dot(player.global_position - door.global_position))
+			_leaf_time = 0.2
+			return _leaf_way
+	return wish
 
 func _avoid_walls(wish: Vector3) -> Vector3:
 	if wish.length() < 0.1:

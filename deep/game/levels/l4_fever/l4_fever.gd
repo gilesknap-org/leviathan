@@ -24,7 +24,7 @@ const CURE := 14.0
 const BLUE := Color("8fb8ff")
 ## The colour dress.py gives lights of sick places.
 const HOT := Color("ff9434")
-## Valves of the wound, and how far down it the player must be for each to shut behind.
+## Valves of the wound, and how far down it everybody must be for each to shut behind them.
 const CLOSING := {Closing0 = 71.0, Closing1 = 125.0, Closing2 = 173.0}
 
 ## Set by the view renderer: nobody is playing.
@@ -41,6 +41,8 @@ var _wait := 0.0
 var _met := false
 var _cilia: Array[ShaderMaterial] = [load("res://levels/l4_fever/materials/cilia.tres"), load("res://levels/l4_fever/materials/cilia_sick.tres")]
 var _siege_wait := 0.0
+# How far down the wound the last valve is that has closed behind everybody
+var _shut_at := -1.0
 var _held := {}
 var _few := 0.0
 # Enemy -> [seconds it was out of sight and came no nearer, times it was let in again, how near it has been]
@@ -381,7 +383,7 @@ func _physics_process(delta: float) -> void:
 		_give_up()
 		_call_the_last()
 	_mind_biscuit()
-	_siege(at)
+	_siege()
 	if Game.flag(&"l4_lamps"):             # one fight at a time: the pit stays quiet from now on
 		var under := find_child("Underneath", true, false) as EncounterZone
 		if under and not under.running:
@@ -391,16 +393,17 @@ func _physics_process(delta: float) -> void:
 		Game.set_flag(&"l4_lamps")
 		Game.set_objective("Defend the hall until the gate opens")
 	if Game.flag(&"l4_bore"):
-		_close_behind(rig.distance(at))
+		_close_behind()
 
 ## The ride, the slide and the bore carry the player away from a fight, and what crawls off the top of the garden falls to its floor. What is left of it would otherwise count as a fight for ever.
+## So would whoever is behind a valve that has shut, in any fight.
 func _give_up() -> void:
-	for id: String in LEFT_BEHIND:
-		var zone := find_child(id, true, false) as EncounterZone
-		if not zone or not zone.running:
+	for zone: EncounterZone in get_tree().get_nodes_in_group(&"encounter"):
+		if not zone.running:
 			continue
+		var far: float = LEFT_BEHIND.get(String(zone.name), INF)
 		for e: Enemy in zone._alive.duplicate():
-			if is_instance_valid(e) and e.alive and Coop.players().all(func(p: Player) -> bool: return e.global_position.distance_to(p.global_position) > LEFT_BEHIND[id]):
+			if is_instance_valid(e) and e.alive and (rig.distance(e.global_position) < _shut_at or Coop.players().all(func(p: Player) -> bool: return e.global_position.distance_to(p.global_position) > far)):
 				e.queue_free()
 
 ## Once nobody else is coming, the last few come for the player instead of waiting on some petal until they are found.
@@ -481,7 +484,7 @@ func _way_in(zone: EncounterZone, at: Vector3) -> SpawnPoint:
 	return best
 
 ## While the gate lets go, nobody in the hall loses interest: the player may be down the windpipe or up on the gallery.
-func _siege(at: Vector3) -> void:
+func _siege() -> void:
 	_siege_wait -= 0.25
 	var zone := find_child("Hold", true, false) as EncounterZone
 	if _siege_wait > 0.0 or Coop.guest or not zone or not zone.running:
@@ -493,6 +496,7 @@ func _siege(at: Vector3) -> void:
 	for e: Enemy in zone._alive.duplicate():
 		if not is_instance_valid(e) or not e.alive:
 			continue
+		var at := _nearest(e.global_position)
 		if not e.is_hunting():
 			e.told(at, randf_range(0.0, 1.0))
 		# Wedged on some ledge, far off and unseen: it finds another way in
@@ -521,12 +525,17 @@ func _floor_entrance(zone: EncounterZone, at: Vector3) -> Node3D:
 				best = door
 	return best
 
-func _close_behind(s: float) -> void:
+## Each machine shuts its own valves, and both go by whoever is furthest back.
+func _close_behind() -> void:
+	var s := INF
+	for p in Coop.players():
+		s = minf(s, rig.distance(p.global_position))
 	for id: String in CLOSING:
 		var v: FeverValve = _part(id)
 		if v and v.want and s > CLOSING[id]:
-			v.shut()
 			var ring: float = rig.distance(v.global_position)
+			v.closed.connect(func() -> void: _shut_at = maxf(_shut_at, ring), CONNECT_ONE_SHOT)
+			v.shut()
 			for w: Warden in escort.living():
 				if rig.distance(w.global_position) < ring + 2.0:
 					escort.fetch(w)

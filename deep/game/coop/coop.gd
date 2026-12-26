@@ -64,6 +64,14 @@ func players() -> Array[Player]:
 		out.insert(0 if guest else 1, people.partner)
 	return out
 
+## Whoever of those still standing is nearest to this place. Alone, always the player.
+func nearest(at: Vector3) -> Player:
+	var best: Player
+	for p in players():
+		if p.alive and (not best or at.distance_to(p.global_position) < at.distance_to(best.global_position)):
+			best = p
+	return best if best else (Game.level as Level).player
+
 ## The other one, or null.
 func partner_of(player: Player) -> Player:
 	for p in players():
@@ -93,11 +101,16 @@ func partner_name() -> String:
 func together() -> bool:
 	return active and link.other != 0 and is_instance_valid(people.partner)
 
-## What two may play: the course made for them, then every story chapter marked safe for two.
+## What two may play: every story chapter marked safe for two. The course made for two comes first when it is tried.
 func chapters() -> Array[Dictionary]:
-	var out: Array[Dictionary] = [Game.COURSE]
-	out.append_array(Game.LEVELS.filter(func(l: Dictionary) -> bool: return l.pair or l.id in trying))
+	var out: Array[Dictionary] = Game.LEVELS.filter(func(l: Dictionary) -> bool: return l.pair or l.id in trying)
+	if Game.COURSE.id in trying:
+		out.push_front(Game.COURSE)
 	return out
+
+## The story goes on after the last chapter that two may play.
+func more_to_come() -> bool:
+	return chapters()[-1] != Game.LEVELS[-1]
 
 # ---- things in the level -----------------------------------------------
 
@@ -206,6 +219,7 @@ func open_game(port := CoopLink.PORT) -> String:
 	if wrong.is_empty():
 		tale.use_coop_save()
 		_begin(false)
+		Game.open_what_waited()
 	return wrong
 
 ## Join the game at an address. link.connected or link.failed follows.

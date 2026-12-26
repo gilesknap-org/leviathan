@@ -21,6 +21,22 @@ var fight: EncounterZone
 var _allies: Array[Enemy] = []
 var _leaving := false
 var _quiet := 0.0
+## The walking map as built, and the part of it that all the fighting is on: see EngineWays.
+var _whole: NavigationMesh
+var _cave: NavigationMesh
+
+func _enter_tree() -> void:
+	super()
+	if not _whole:
+		_whole = ($Navigation as NavigationRegion3D).navigation_mesh
+		_cave = EngineWays.cave(_whole)
+	_lay_ways()
+
+func _lay_ways() -> void:
+	var now := _cave if Game.flag(&"l5_seen") and not Game.flag(&"l5_answered") else _whole
+	var region: NavigationRegion3D = $Navigation
+	if region.navigation_mesh != now:
+		region.navigation_mesh = now
 
 func _start() -> void:
 	for plain: Node3D in find_children("Solid_*", "MeshInstance3D", true, false):
@@ -51,6 +67,9 @@ func _start() -> void:
 	rhythm.kept.connect(_kept)
 	words.finished.connect(_said_go)
 	_find_brood()
+	if not Game.flag(&"l5_brood_dead"):
+		for id: String in ["Trunk", "Shell"]:
+			EngineStill.stand_in(find_child(id, true, false))
 	# Whoever waits in one place does not hear every shot fired in another: one rivet in the gallery used to wake four fights
 	for resident: Enemy in find_children("*", "Enemy", true, false):
 		if resident.get_parent() is EncounterZone and resident != brood:
@@ -143,6 +162,8 @@ func _open_eyes() -> void:
 func _on_flag(id: StringName, value: Variant) -> void:
 	if not value:
 		return
+	if id in [&"l5_seen", &"l5_answered"]:
+		_lay_ways()
 	if id in [&"l5_feed_1", &"l5_feed_2", &"l5_feed_3"]:
 		var n := heart.feeds_shut()
 		heart.ease_pace()
@@ -236,13 +257,16 @@ func _crack_shell() -> void:
 	var shell := find_child("Shell", true, false) as MeshInstance3D
 	var m: ShaderMaterial = (load("res://levels/l5_engine/materials/infection.tres") as ShaderMaterial).duplicate()
 	shell.material_override = m
+	EngineStill.let_go(shell)
 	var at := (brood.global_position if is_instance_valid(brood) else shell.global_position) + Vector3.UP * 2.0
 	Sfx.play(&"brood_roar", at, 4.0)
 	Sfx.play(&"sac_burst", at, 4.0, 0.7)
 	for i in 14:
 		Fx.burst(&"blood", at + Vector3(randf_range(-2, 2), randf_range(-1, 2.5), randf_range(-2, 2)), Vector3(randf_range(-1, 1), 0.5, randf_range(-1, 1)), 1.6)
 	Fx.shake(0.7, at, 60.0)
-	create_tween().tween_method(func(v: float) -> void: m.set_shader_parameter(&"gone", v), 0.0, 1.1, 1.4)
+	var t := create_tween()
+	t.tween_method(func(v: float) -> void: m.set_shader_parameter(&"gone", v), 0.0, 1.1, 1.4)
+	t.tween_callback(shell.hide)
 
 func _on_phase(phase: int) -> void:
 	($Play/Perches as EnginePerches).phase(phase)
@@ -259,6 +283,7 @@ func _brood_dead() -> void:
 		if e is Enemy and (e as Enemy).alive and e != brood:
 			(e as Enemy).take_hit(Hit.make(9999.0, &"blast", null, (e as Enemy).global_position, Vector3.UP, 2.0))
 	Game.set_flag(&"l5_brood_dead")
+	EngineStill.let_go(find_child("Trunk", true, false))
 	heart.bare_wound()
 	Music.set_state(&"silence")
 	Game.set_objective("Go to the wound")

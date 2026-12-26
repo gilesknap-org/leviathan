@@ -12,9 +12,15 @@ func _ready() -> void:
 	super()
 	set_meta(&"surface", &"stone")
 
-## Gone up without its passenger, it comes back down for them.
+## Gone up without its passenger, it comes back down for them; with two, for whoever is still below, once nobody stands on it.
 func _physics_process(delta: float) -> void:
 	super(delta)
-	var level := Game.level as Level
-	if at_end and not moving and level and level.player and level.player.global_position.y < global_position.y - 6.0:
+	if not at_end or moving:
+		return
+	var players := Coop.players()
+	if players.any(func(p: Player) -> bool: return p.global_position.y < global_position.y - 6.0) and not players.any(_aboard):
 		go()
+
+func _aboard(p: Player) -> bool:
+	var here := to_local(p.global_position)
+	return absf(here.x) < size.x * 0.5 and absf(here.z) < size.z * 0.5 and here.y > -0.5 and here.y < 3.0

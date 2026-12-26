@@ -273,8 +273,43 @@ the processor unpacks each at some 0.1 s for 2048 x 2048 before the level may go
 * `EngineEnding.prepare()` fetches the boat and the crew on another thread (`engine_later.gd`) when the way out begins; `begin()` takes at once whatever is still missing, so the scene can be called from anywhere. The grazers come the same way in the first seconds.
 * What is left is in shared hands, see below.
 
+## What it costs to draw and to think
+
+Counted on nuc2, 26 December (it draws by software, so pictures are counted there, never timed for the player).
+
+* **The walking map comes in two parts** (`engine_ways.gd`). While the fighting is on (`l5_seen` to `l5_answered`) only the floor below 70 m lies on the map, 17,115 of 33,519 pieces: every question for a way goes through all of them, and cost twice
+  what it does in the Workings. Before and after that the whole map is there, for the shaft, the island and the shore.
+* **Still shadows** (`engine_still.gd`). A lamp draws all its shadows again in every picture as long as one thing in its light moves. The heart beats, the drill turns, the trunk and the shell swell, and each of them stands in the light of nearly every
+  lamp of the yard. A copy that keeps still throws the shadow for them. The heart's has the same openings as she has (`heart_ways.gdshaderinc`).
+* **No shadow at all** for what is flat or no bigger than a shoe, and for what sways (`L.settings["no_shadow"]` in `layout.py`).
+
+Shadow draws a picture in a played fight, mean and worst, old and new taking turns every 36 pictures of the same fight:
+
+| | before | with these | and with the two shadow patches under "Needs from others" |
+|---|---|---|---|
+| yard | 3,650, 5,990 | 2,900, 4,440 | 2,740, 4,400 |
+| behind the separator | 2,730, 4,890 | 1,990, 3,420 | 1,970, 3,780 |
+| crown | 3,420, 5,090 | 2,270, 3,220 | 2,420, 3,340 |
+| the Workings' yard | 3,280, 5,940 | - | 3,200, 5,930 |
+
+What is left in a fight is honest work: creatures and the player's lamp move, and each creature has every lamp it stands in draw everything again. The two shared patches help where nobody fights.
+
 ## Needs from others
 
+- **Every lamp draws its shadows again five times a second** (`world/world_fx.gd`, `_share_shadows`). It sets `shadow_enabled` on every lamp in reach every 0.2 s, and Godot counts even the same value as a change (`light_set_shadow` raises the light's version), so
+  all sixteen draw everything twice, in two pictures one after the other. Behind the separator that is 860 to 880 draws instead of 0 to 17. Patch, in the last loop:
+
+  ```gdscript
+  	var lamp: LightFixture = found[i][1]
+  	var on := i < int(Quality.get_value("shadows"))
+  	# Even setting what is set already has Godot draw all shadows of the lamp again
+  	if lamp.light.shadow_enabled != on:
+  		lamp.light.shadow_enabled = on
+  ```
+- **Fungus, roots, kelp, bone and tissue count as moving** (`world/shaders/flesh.gdshader`, `tissue.gdshaderinc`). `vertex()` names `TIME`, so Godot has every lamp near one of them draw all its shadows in every picture, even for the kit's own fungus, roots, kelp and bone, whose `swell`
+  is 0. Godot only looks for the word in `vertex()` itself: `float now() { return TIME; }` above it, and `now()` instead of `TIME` in it, moves everything as before and leaves the shadow where it is (two centimetres off at most). In the Workings' yard, nobody
+  fighting: 3,202 draws a picture before, 377 with both patches.
+- **The height detail of the walking maps** (`world/build/build_level.gd`, `detail_sample_max_error`). 0.3 is three centimetres and gives this level 33,519 pieces; 1.0 gives 14,253. Every question for a way costs in proportion, in every level. Needs a build and the walks of each level.
 - **The float scan does not look at the rock itself.** Crumbs of carved rock can hang in the air of any level. `game/levels/l5_engine/crumbs.py` finds and removes them from
   `.tools/build/<id>/rock` in some seconds; made general (the folder as an argument, no `LAND`), it belongs in `build.py` after the carving. On 25 December the built rock of the other levels had these lumps, all in sight of the floor unless said: Station Nine 37, Workings 117 (114 in sight), Cisterns 91, Fever 3, Topside 105 (94), Garden 1, Heights 83 (82). Half of them are shorter than 30 cm. Nothing was taken out there.
 - **For one frame after a scene the picture shows where the player stood before it** (`core/player/player.gd`, `place()`). A scene ends on a timer, and timers run after the view has moved for that frame, so the frame is drawn from the old place: 9.5 m back after `cs_heart`, 6.1 m to the side after the first half of `cs_bore`. The same must hold for every scene with a `player_after` (biscuit, descent, eye, foreman, heights, kettle, lab, power, pump_four, topside, warden); measured only here. The Engine does it for itself in `_scene()`. For all of them, at the end of `Player.place()`:

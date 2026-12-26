@@ -49,6 +49,32 @@ func walk(built: Array[StringName]) -> Array[StringName]:
 		at = Game._after(at)
 	return out
 
+## A save knows its chapter by name and turn, so it finds its place again when the list is another one. In the Kettle, second time.
+func names_places() -> void:
+	var save := Game.snapshot()
+	check(save.chapter == "kettle" and save.turn == 1, "the save names %s, turn %d" % [save.chapter, save.turn])
+	check(Game.turn_of(1) == 0 and Game.place_of("kettle", 1) == 3 and Game.place_of("kettle", 2) == -1, "places and turns do not match")
+	save.step = 9
+	Game.restore(SaveFile.upgrade(save))
+	check(Game.step == 3, "the place counted for more than the name: %d" % Game.step)
+	save.erase("chapter")
+	save.erase("turn")
+	save.step = 3
+	Game.step = 0
+	Game.restore(SaveFile.upgrade(save))
+	check(Game.step == 3, "a save from before has lost its place: %d" % Game.step)
+	# Two players have a list of their own.
+	Coop.trying = [&"l1_station", &"l2_workings"]
+	Coop.active = true
+	Game.step = Game.place_of("l2_workings", 0)
+	var pair := SaveFile.upgrade(Game.snapshot())
+	Coop.trying = [&"l1_station", &"kettle", &"l2_workings"]
+	Game.restore(pair)
+	check(Game.chapters()[Game.step].id == &"l2_workings", "a chapter more, and the pair is in %s" % Game.chapters()[Game.step].id)
+	Coop.active = false
+	Coop.trying = []
+	Game.restore(SaveFile.upgrade(save))
+
 func run() -> Array[String]:
 	var old := SaveFile.path
 	SaveFile.path = "user://test_order.json"
@@ -73,6 +99,7 @@ func run() -> Array[String]:
 	Game.save()
 	Game.step = 0
 	check(Game.read_save() and Game.step == 3 and Game.level_index(&"kettle") == 3, "the save forgot which visit this is")
+	names_places()
 	Game.next_level()
 	await settle()
 	var level := now_in(&"l2_workings")

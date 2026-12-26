@@ -29,6 +29,10 @@ func _build() -> void:
 	Coop.link.connected.connect(_on_connected)
 	Coop.link.failed.connect(_on_failed)
 	Coop.link.lost.connect(_on_failed)
+	if Coop.active:
+		_joining = true
+		_on_connected()
+		return
 	Coop.link.lan.look()
 	_show(Coop.link.lan.games)
 

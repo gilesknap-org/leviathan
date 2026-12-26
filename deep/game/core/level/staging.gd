@@ -19,7 +19,7 @@ var pauses := {}:
 		_read_lines()
 ## Seconds after the last word.
 var tail := 1.2
-## Where the player stands afterwards; untouched when null.
+## Where the player stands afterwards; untouched when null. With two, Moss stands beside it.
 var player_after: Variant
 ## The player's lamp lights nothing while the camera is elsewhere.
 var lamp_out := true
@@ -33,6 +33,11 @@ var _views: Array[Dictionary] = []
 var _cast: Dictionary = {}
 var _loops: Array[Node] = []
 var _lamps := {}
+## For pictures of a scene (tests/cut.gd, moss=1): show this person as the other one, though nobody plays. 0 Marlow, 1 Moss.
+static var stand_in := -1
+
+## The other player's own body, out of the picture meanwhile.
+var _unseen: Node3D
 var _was: CameraAttributes
 var _blur: CameraAttributesPractical
 
@@ -110,6 +115,18 @@ func actor(path: String, at: Vector3, yaw := 0.0, who := &"tully", under: Node3D
 	_cast[who] = a
 	return a
 
+## The other player, for this screen: each sees the other one here, never themselves. Null in a solo game, or while they are
+## away. `clip` is any of the clips in models/people/*.json. `yaw` in degrees.
+func other(at: Vector3, yaw := 0.0, clip := &"idle", under: Node3D = self) -> CoopExtra:
+	if not Coop.together() and stand_in < 0:
+		return null
+	var extra := CoopExtra.new()
+	under.add_child(extra)
+	extra.position = at
+	extra.rotation_degrees.y = yaw
+	extra.setup(Coop.number(Coop.people.partner) if Coop.together() else stand_in, clip)
+	return extra
+
 func lamp(at: Vector3, color: Color, energy: float, reach: float, under: Node3D = self, shadows := false) -> OmniLight3D:
 	var l := OmniLight3D.new()
 	l.light_color = color
@@ -158,6 +175,10 @@ func begin(camera: Camera3D) -> void:
 	if _views:
 		_frame()
 		camera.make_current()
+		# Wherever they stood, it is not where the scene has them.
+		if Coop.together():
+			_unseen = Coop.people.partner.diver
+			_unseen.hide()
 
 func _plan() -> void:
 	pass
@@ -243,7 +264,9 @@ func end(camera: Camera3D) -> void:
 		if is_instance_valid(p):
 			(p as Player).view.lamp.visible = _lamps[p]
 			(p as Player).view.hands.show()
-	if player_after is Transform3D:
-		for p: Player in get_tree().get_nodes_in_group(&"player"):
-			p.place(player_after)
+	if is_instance_valid(_unseen):
+		_unseen.show()
+	if player_after is Transform3D and is_instance_valid(Game.level):
+		var me := (Game.level as Level).player
+		me.place(CoopPeople.beside(get_world_3d().direct_space_state, player_after) if Coop.number(me) else player_after)
 	super(camera)

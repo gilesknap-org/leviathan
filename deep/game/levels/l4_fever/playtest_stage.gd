@@ -221,18 +221,25 @@ class Walker extends Bot:
 	## Something worth picking up: it comes before the goal and before keeping away from things.
 	var fetch := Vector3.INF
 	var _hop := 0.0
+	## The way to what it fetches. The eyes ask for the way to the goal in the same frame, and with one path for both it turned to and fro on the spot.
+	var _fetch_path := PackedVector3Array()
+	var _fetch_wait := 0.0
 
 	func _move(delta: float) -> void:
 		if not is_instance_valid(raft) and wade == Vector3.INF:
 			# Something it knows of but cannot see is no reason to walk into a wall towards it: keep to the way
 			var was := _target
 			var to := goal
-			if fetch != Vector3.INF:
+			var fetches := fetch != Vector3.INF
+			if fetches:
 				_target = null
 				goal = fetch
+				_swap_paths()
 			elif is_instance_valid(_target) and not _known.get(_target, {}).get("clear", false):
 				_target = null
 			super(delta)
+			if fetches:
+				_swap_paths()
 			_target = was
 			goal = to
 			return
@@ -247,6 +254,14 @@ class Walker extends Bot:
 		if is_instance_valid(raft) and off.length() > 1.0 and off.length() < 5.5 and _hop <= 0.0:
 			_hop = 0.8
 			tap("jump")
+
+	func _swap_paths() -> void:
+		var path := _path
+		var wait := _path_wait
+		_path = _fetch_path
+		_path_wait = _fetch_wait
+		_fetch_path = path
+		_fetch_wait = wait
 
 	func _way() -> Vector3:
 		if is_instance_valid(raft) or wade != Vector3.INF:
@@ -1293,3 +1308,44 @@ func stair() -> void:
 		await _leap(BEYOND, "garden gap")
 		await _go("garden top", Vector3(-59, 26, 16.8), 60.0)
 		print("TOP    %s in %.0f s, helps %d" % [p.global_position.snapped(Vector3.ONE * 0.1), clock - was, moved - helps])
+
+## A closing valve and a fight that is still on: whoever is behind the valve no longer counts, whoever is in front of it does, and it waits for a
+## partner who is further back.
+func valves() -> void:
+	Game.set_flag(&"l4_gate")
+	Game.set_flag(&"l4_bore")
+	var rig: FeverRig = level.rig
+	for z: EncounterZone in level.find_children("*", "EncounterZone", true, false):
+		z.done = true
+	for pair: Array in [["Closing0", "Bore1", 71.0], ["Closing1", "Bore2", 125.0], ["Closing2", "Bore3", 173.0]]:
+		var v: FeverValve = level.find_child(pair[0], true, false)
+		var zone: EncounterZone = level.find_child(pair[1], true, false)
+		var ring := rig.distance(v.global_position)
+		var partner := CoopPartner.new()
+		level.add_child(partner)
+		partner.global_position = rig.at(ring - 6.0) + Vector3.UP
+		partner.set_physics_process(false)
+		Coop.people.partner = partner
+		put(rig.at(pair[2] + 3.0) + Vector3.UP * 0.3)
+		zone.done = false
+		zone.running = true
+		zone.wave = zone.waves.size()
+		for s: float in [ring - 8.0, ring - 20.0, pair[2] + 9.0]:
+			var e: Enemy = (load("res://enemies/host.tscn") as PackedScene).instantiate()
+			zone.add_child(e)
+			e.global_position = rig.at(s) + Vector3.UP * 0.2
+			e.process_mode = Node.PROCESS_MODE_DISABLED
+			zone._adopt(e)
+		await step(240)
+		var waits := v.want and zone.remaining() == 3
+		partner.global_position = p.global_position
+		await step(240)
+		var left := zone.remaining()
+		print("VALVE  %s: waits for the partner %s; then shut %s with %d of 3 left, nearest %.0f m off, fight on %s  %s" % [pair[0], waits, not v.passable(), left,
+			zone._alive[0].global_position.distance_to(p.global_position) if left else -1.0, zone.running, "ok" if waits and not v.passable() and left == 1 and zone.running else "FAIL"])
+		for e: Enemy in zone._alive.duplicate():
+			e.queue_free()
+		Coop.people.partner = null
+		partner.queue_free()
+		await step(10)
+		print("VALVE  %s is over once the last is gone: %s" % [pair[1], "ok" if zone.done else "FAIL"])

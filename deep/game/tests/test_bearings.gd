@@ -20,6 +20,7 @@ const STAGES := {
 }
 
 func run() -> Array[String]:
+	var old := SaveFile.path
 	SaveFile.path = "user://test_bearings.json"
 	SaveFile.erase()
 	for id: String in STAGES:
@@ -37,4 +38,5 @@ func run() -> Array[String]:
 			check(not on.is_empty(), "%s: nowhere to point after '%s'" % [id, stage])
 		top.free()
 	SaveFile.erase()
+	SaveFile.path = old
 	return bad

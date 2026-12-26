@@ -365,7 +365,7 @@ func _rouse(e: Enemy, on: bool) -> void:
 func _wake(e: Enemy) -> void:
 	if e._lying:
 		e._lying = false
-		e.collision_layer = Layers.ENEMY
+		e.collision_layer = e.on_foot()
 	e.dormant = false
 
 func _end(e: Enemy) -> void:

@@ -21,9 +21,14 @@ uniform float swell = 0.02;
 varying vec3 wpos;
 varying vec3 wnormal;
 
+// Godot takes whatever names TIME in vertex() itself for moving, and draws all shadows near it in every picture
+float now() {
+	return TIME;
+}
+
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; wnormal = normalize(MODEL_NORMAL_MATRIX * NORMAL);
-	VERTEX += NORMAL * swell * (0.6 * sin(TIME * 0.9 + wpos.x * 1.7 + wpos.z * 1.3) + pulse);
+	VERTEX += NORMAL * swell * (0.6 * sin(now() * 0.9 + wpos.x * 1.7 + wpos.z * 1.3) + pulse);
 }
 
 void fragment() {

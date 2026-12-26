@@ -102,6 +102,15 @@
 			"why": "a hose reel screwed flat to the engine shed's wall: its back plate is on it"
 		},
 		{
+			"name": "Crags/crags_yard_s/",
+			"at": [
+				8.7,
+				-0.8,
+				35.2
+			],
+			"why": "a scrap of the scanned rock under the yard's floor: only bits of the walking map outside the rock have a view of it"
+		},
+		{
 			"name": "rope_ladder",
 			"at": [
 				-34.4,

@@ -1,6 +1,6 @@
 # Station Nine: player guide
 
-Play the story on your own. For two players, there’s the Induction Course. Expect dark places, sudden noises and some gore.
+Play the story on your own, or play the first chapter, Station Nine, together. Expect dark places, sudden noises and some gore.
 Headphones help. You’ll often hear trouble before you see it.
 Each new place can take a minute or two to load. It’s much quicker next time.
 
@@ -53,7 +53,7 @@ or while moving in another direction, to dash. Changing layout resets your contr
 
 - Lost? Use **Show objective** to see what to do and which way to go.
 - The map names the rooms you’ve visited. The red arrow is you. Orange marks your objective or points towards it. The flag marks your last save.
-  Change floors with R and F, or D-pad up and down. In the Induction Course, View opens the journal directly.
+  Change floors with R and F, or D-pad up and down.
 - Use an injector when you’re hurt. It takes a second to work, so don’t wait until the last moment.
 - Watch and listen for a warning, then dash clear.
 - Running and shooting are loud. Crouching is quiet.
@@ -62,15 +62,14 @@ or while moving in another direction, to dash. Changing layout resets your contr
 
 ## Two players
 
-The Induction Course takes two people and two computers. Both computers need to be on the same home network,
-and both need the same version of the game. Choose **Two players** to see which version each has.
+You’ll need a computer each. In Station Nine, some rooms take both of you to get through.
+Both computers need to be on the same home network, and both need the same version of the game. Choose **Two players** to see which version each has.
 
 1. **On the first computer**, choose **Two players > Host a game**. This player is Marlow. Leave this screen open.
 2. **On the second computer**, choose **Two players > Join a game**, then pick the game in the list. This player is Moss.
 3. **On the first computer**, when it says **Moss is here**, choose **New game**. To play on from last time, choose **Continue**.
 
-The first computer keeps the save. It is separate from your own story. If Moss drops out, the course waits,
-and Moss can join again the same way.
+The first computer keeps the save. Your two-player save is separate from your solo game. If Moss drops out, Marlow can carry on and Moss can rejoin the same way.
 
 **If the game isn’t in the list:**
 

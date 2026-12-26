@@ -3,6 +3,7 @@ class_name BoilerPuzzle extends QuietPuzzle
 # The frozen shaft door wants four, the cage oil wants two, and nothing may leak.
 # The first way everyone finds gives four and four. To give the oil less, somebody else must be given some:
 # the tea urn, which the sign beside it calls a thief.
+# For two the gauges, the steam and the urn's tap are at a desk by the door, out of sight of the pipes: steam_desk.gd.
 
 const W := 6
 const H := 4
@@ -34,7 +35,12 @@ const OUT := {
 const HOT := Color("ffb45e")
 const RED := "paint_red"
 
+## For tests and pictures: the room for two, though nobody plays.
+static var for_two := false
+
 var flow := {}
+## Null for one player.
+var desk: SteamDesk
 var _bands := {}
 var _want := {}
 var _jets: Array[Node3D] = []
@@ -64,12 +70,35 @@ func openings(t: Vector2i) -> Array:
 	var turn := at(tile_name(t))
 	return OPEN[KINDS[t.y][t.x]].map(func(s: int) -> int: return (s + turn) % 4)
 
-## Follow the steam: legs = {"x,y,side": [pressure, steps from the boiler]}, leaks = [[tile, side, pressure]], out = {door, oil, urn}, way = tiles in order.
-func follow() -> Dictionary:
+## Follow the steam: legs = {"x,y,side": [pressure, steps from the boiler]}, leaks = [[tile, side, pressure]], out = {door, oil, urn},
+## way = tiles in order, shut = it stands before the urn's closed tap.
+func follow(tap := true) -> Dictionary:
+	var run := _trace([])
+	if tap or run.out.urn == 0.0:
+		return run
+	# Nothing passes a closed tap: the pipe up to it stands full, and the last fork gives all it has to its other side.
+	var t: Vector2i = OUT.urn[0]
+	var side: int = OUT.urn[1]
+	var still := {}
+	while openings(t).size() == 2:
+		for s: int in openings(t):
+			still["%d,%d,%d" % [t.x, t.y, s]] = run.legs["%d,%d,%d" % [t.x, t.y, s]]
+		if t == ENTRY:
+			return {legs = still, leaks = [], out = {door = 0.0, oil = 0.0, urn = 0.0}, way = run.way, shut = true}
+		side = run.from[t][1]
+		t = run.from[t][0]
+	var out := _trace([t, side])
+	out.legs.merge(still)
+	out.shut = true
+	return out
+
+## `dead` is a tile and a side of it that takes nothing.
+func _trace(dead: Array) -> Dictionary:
 	var legs := {}
 	var leaks := []
 	var out := {door = 0.0, oil = 0.0, urn = 0.0}
 	var way: Array[Vector2i] = []
+	var from := {}
 	var todo := [[ENTRY, 3, HEAD, 0]]
 	while todo:
 		var now: Array = todo.pop_front()
@@ -82,8 +111,9 @@ func follow() -> Dictionary:
 			leaks.append([t + DIR[enter], (enter + 2) % 4, p])
 			continue
 		way.append(t)
+		from[t] = [t + DIR[enter], (enter + 2) % 4]
 		legs["%d,%d,%d" % [t.x, t.y, enter]] = [p, now[3]]
-		var on := openings(t).filter(func(s: int) -> bool: return s != enter)
+		var on := openings(t).filter(func(s: int) -> bool: return s != enter and dead != [t, s])
 		var share := p / on.size()
 		for s: int in on:
 			legs["%d,%d,%d" % [t.x, t.y, s]] = [share, now[3] + 0.5]
@@ -95,10 +125,10 @@ func follow() -> Dictionary:
 				out[end] = share
 			else:
 				todo.append([t + DIR[s], (s + 2) % 4, share, now[3] + 1])
-	return {legs = legs, leaks = leaks, out = out, way = way}
+	return {legs = legs, leaks = leaks, out = out, way = way, from = from, shut = false}
 
 func _is_right() -> bool:
-	return flow.leaks.is_empty() and flow.out.door == 4.0 and flow.out.oil == 2.0
+	return flow.leaks.is_empty() and flow.out.door == 4.0 and flow.out.oil == 2.0 and (not desk or desk.sure())
 
 func next_move() -> Array:
 	# From the boiler onwards, the first pipe that is not as it should be.
@@ -124,10 +154,38 @@ func next_move() -> Array:
 	return []
 
 func _hint_branch() -> String:
+	if desk and not desk.whole():
+		var would := follow(desk.tap)
+		if hints == 1:
+			return "_d"
+		if would.shut:
+			return "_c"
+		return "_b" if would.leaks.is_empty() and would.out.oil == 4.0 else ""
 	return "_b" if flow.leaks.is_empty() and flow.out.oil == 4.0 else ""
 
+## The desk has let steam in or shut it off, or two have become one.
+func steam_changed(now: bool) -> void:
+	_refresh(now)
+	for id: String in _runs:
+		_show_run(id)
+	for i in _lids.size():
+		if now:
+			_lids[i].rotation.x = _lid_at()
+		else:
+			create_tween().tween_property(_lids[i], "rotation:x", _lid_at(), 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	if not now and is_solved == false:
+		check()
+
+## Two read the gauges at the desk; here they have their lids down.
+func _lid_at() -> float:
+	return deg_to_rad(-168.0) if desk.whole() else 0.0
+
+## At the pipes two see where the steam is, and not how much.
+func _tells() -> bool:
+	return not desk or desk.whole()
+
 func _refresh(now: bool) -> void:
-	flow = follow()
+	flow = follow(not desk or desk.tap_open()) if not desk or desk.flows() else {legs = {}, leaks = [], out = {door = 0.0, oil = 0.0, urn = 0.0}, way = [], shut = false}
 	_want = flow.legs
 	for id: String in _dials:
 		var p: float = flow.out[id]
@@ -137,9 +195,12 @@ func _refresh(now: bool) -> void:
 		else:
 			dial.reading = p
 		dial.please(p == OUT[id][2])
-	_flag("door", flow.out.door == 4.0, now)
-	_flag("oil", flow.out.oil == 2.0, now)
-	_flag("tight", flow.leaks.is_empty(), now)
+		if desk:
+			desk.gauges[id].reading = p
+			desk.gauges[id].please(p == OUT[id][2])
+	_flag("door", flow.out.door == 4.0 and _tells(), now)
+	_flag("oil", flow.out.oil == 2.0 and _tells(), now)
+	_flag("tight", flow.leaks.is_empty() and (not desk or desk.flows()), now)
 	for i in _jets.size():
 		var on: bool = i < flow.leaks.size()
 		var jet := _jets[i]
@@ -175,7 +236,7 @@ func _process(delta: float) -> void:
 		if flow.get("leaks", []):
 			_hiss.position = _jets[0].position
 	if _through:
-		_through.volume_db = lerpf(_through.volume_db, -14.0 if loud == 0.0 else -24.0, 1.0 - exp(-3.0 * delta))
+		_through.volume_db = lerpf(_through.volume_db, -60.0 if desk and not desk.flows() else -14.0 if loud == 0.0 else -24.0, 1.0 - exp(-3.0 * delta))
 	var boiling: bool = flow.get("out", {}).get("urn", 0.0) >= 2.0
 	if _boil:
 		_boil.volume_db = lerpf(_boil.volume_db, -12.0 if boiling else -60.0, 1.0 - exp(-1.5 * delta))
@@ -190,7 +251,7 @@ func _process(delta: float) -> void:
 			_sang = false
 	if _oil_bubbles:
 		_oil_bubbles.emitting = flow.get("out", {}).get("oil", 0.0) >= 1.0
-		_oil_bubbles.speed_scale = 0.5 if flow.get("out", {}).get("oil", 0.0) <= 2.0 else 2.4
+		_oil_bubbles.speed_scale = 0.5 if flow.get("out", {}).get("oil", 0.0) <= 2.0 or not _tells() else 2.4
 
 func _fed(key: String) -> bool:
 	var mine: float = _want[key][1]
@@ -199,13 +260,16 @@ func _fed(key: String) -> bool:
 			return false
 	return true
 
+## How wide every band is while the pressure is not to be seen.
+const SAME := 0.45
+
 ## The sight glass along a leg: as wide as the pressure in it, so halves can be seen.
 func _band(key: String, p: float) -> void:
 	var b: Dictionary = _bands[key]
 	b.p = p
 	var node: MeshInstance3D = b.node
 	node.visible = p > 0.05
-	node.scale = Vector3(p / HEAD, 1, 1)
+	node.scale = Vector3(p / HEAD if _tells() else SAME, 1, 1)
 
 # ---- the answer --------------------------------------------------------
 
@@ -257,6 +321,34 @@ func _build() -> void:
 	_nest()
 	_lights()
 	_steam_things()
+	if Coop.active and Coop.paired or for_two:
+		_for_two()
+
+var _lids: Array[Node3D] = []
+
+## The desk by the door, and lids on the gauges here.
+func _for_two() -> void:
+	desk = SteamDesk.new()
+	desk.name = "Desk"
+	desk.puzzle = self
+	desk.position = Vector3(3.1, 0, -2.4)
+	add_child(desk)
+	for id: String in _dials:
+		var dial: PressureDial = _dials[id]
+		var r := dial.radius * 1.13
+		var lid := Node3D.new()
+		lid.name = "Lid_" + id
+		lid.position = dial.position + Vector3(0, r + 0.02, dial.radius * 0.42)
+		add_child(lid)
+		_lids.append(lid)
+		var m := Mold.new()
+		m.grime = 0.15
+		m.lathe("brass", [Vector2(r, 0), Vector2(r, 0.03), Vector2(r * 0.94, 0.045), Vector2(r * 0.6, 0.06), Vector2(0, 0.066)], Mold.turned(Vector3(0, -r - 0.02, 0), 0, 90), 36)
+		m.drum("steel_dark", 0.016, 0.12, Transform3D(Basis(Vector3.BACK, PI * 0.5), Vector3(0.06, 0, 0.01)), 10)
+		m.block("brass", Vector3(0.09, 0.05, 0.014), Vector3(0, -0.02, 0.02), 0.004)
+		m.drum("wood_dark", 0.016, 0.03, Mold.turned(Vector3(0, -r * 1.75, 0.04), 0, 90), 12)
+		m.build(lid, "Lid")
+	_label(say("sign_gauges"), Vector3(2.47, 2.02, -9.965))
 
 ## The board of pipes.
 func _wall() -> void:
@@ -328,15 +420,14 @@ var _legs := []
 func _rekey() -> void:
 	var was := {}
 	for row: Array in _legs:
-		was[row[2]] = _bands_p(row[2])
+		was[row[2]] = 0.0
+	for key: String in _bands:
+		was[_bands[key].node] = _bands[key].p
 	_bands.clear()
 	for row: Array in _legs:
 		var t: Vector2i = row[0]
 		var side := (int(row[1]) + at(tile_name(t))) % 4
 		_bands["%d,%d,%d" % [t.x, t.y, side]] = {node = row[2], p = was[row[2]]}
-
-func _bands_p(node: MeshInstance3D) -> float:
-	return node.scale.x * HEAD if node.visible else 0.0
 
 static var _hot_glass: StandardMaterial3D
 func _strip(parent: Node3D, at_: Vector3, along: Vector3, long: float, wide := 0.05) -> MeshInstance3D:
@@ -506,7 +597,7 @@ func _show_run(id: String) -> void:
 	var p: float = flow.out[id]
 	var node: MeshInstance3D = _runs[id]
 	node.visible = p > 0.0
-	node.scale.x = maxf(p / HEAD, 0.01)
+	node.scale.x = maxf(p / HEAD if _tells() else SAME, 0.01)
 
 func _label(text: String, at_: Vector3, wide := 0.0) -> void:
 	var m := Mold.new()

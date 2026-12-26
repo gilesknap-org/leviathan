@@ -5,6 +5,9 @@ class_name WorldFx extends Node3D
 ## The thump. strength 0 to 1 is how much the level lets you notice.
 signal beat(strength: float)
 
+## Seconds in which the moon goes out behind somebody who comes indoors.
+const MOON_OUT := 0.25
+
 @export var environment: WorldEnvironment
 @export var preset := "station"
 ## Seconds between thumps.
@@ -39,6 +42,7 @@ var _from := {}
 var _to := ""
 var _fade := 1.0
 var _fade_time := 1.5
+var _moon := -1.0
 var _live: Dictionary
 var _scan := 0.0
 var _motes: GPUParticles3D
@@ -248,10 +252,16 @@ func _ease(delta: float) -> void:
 			_live[k] = lerpf(_from.get(k, 0.0), to[k], _fade)
 		elif to[k] is String:
 			_live[k] = Color(_from[k]).lerp(Color(to[k]), _fade).to_html(false)
+	# Indoors the moon goes out in a moment, not with the rest: it shines through roofs, and lights every dot of the picture for nothing
 	var sun := get_node_or_null("Moon") as DirectionalLight3D
 	if sun:
-		var outside := 1.0 if WorldLook.PRESETS[_to].get("sky", false) else 0.0
-		sun.visible = outside > 0.0 or _fade < 1.0
+		if _moon < 0.0:
+			_moon = sun.light_energy
+		var left := 1.0
+		if not WorldLook.PRESETS[_to].get("sky", false):
+			left = 0.0 if _fade >= 1.0 or not sun.visible else minf(sun.light_energy / _moon, maxf(0.0, 1.0 - _fade * _fade_time / MOON_OUT))
+		sun.light_energy = _moon * left
+		sun.visible = left > 0.0
 
 ## The nearest lamps that want shadows get them, up to the tier's limit.
 func _share_shadows() -> void:
@@ -278,4 +288,8 @@ func _share_shadows() -> void:
 			lamp.light.shadow_enabled = false
 	found.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 	for i in found.size():
-		found[i][1].light.shadow_enabled = i < int(Quality.get_value("shadows"))
+		var light: Light3D = found[i][1].light
+		var on := i < int(Quality.get_value("shadows"))
+		# Even setting what is set already has Godot draw all shadows of the lamp again
+		if light.shadow_enabled != on:
+			light.shadow_enabled = on

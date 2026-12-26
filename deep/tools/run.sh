@@ -62,8 +62,8 @@ hidden() {
 		--audio-driver Dummy --resolution "$size" "$@" 2> >(grep -vE 'xic|display_server_x11' >&2)
 }
 
-# If memory runs out, our job goes, not somebody's desktop.
-echo 800 2>/dev/null > /proc/self/oom_score_adj || true
+# If memory runs out, our job goes, not somebody's desktop or server. Kubernetes gives its pods up to 999.
+echo 1000 2>/dev/null > /proc/self/oom_score_adj || true
 cmd=${1:?command}; shift
 # Two-player runs side by side must not find each other's games. A finished build keeps the port it ships with.
 case $cmd in exported|shown) ;; *) export COOP_FIND_PORT=${COOP_FIND_PORT:-$((10000 + $$ % 2900 * 2))} ;; esac

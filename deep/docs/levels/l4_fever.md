@@ -97,6 +97,8 @@ and beside the player. Three stretches of 60 m, each with one idea: (1) run and 
 torn lines, cross on the lull; (3) the wound closes behind: keep moving. If a warden still lives at the last stretch it
 opens the side way at (-8,-6.6,-204), which rejoins beside the way out.
 
+Three rings of the bore shut once everybody is past them. Whoever of a fight is still behind one no longer counts.
+
 **The end.** The last ring shuts behind the rig, and the light comes from the side: the bore has torn into something that was never sick. Torn
 lips, rags of coloured skin, and a warm draught of gold, coral, sea-green and violet, all the colours the level has withheld. The player walks
 out through the tear on to the edge of the Garden (`garden.md`) and the level ends there.

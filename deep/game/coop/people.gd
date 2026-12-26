@@ -40,6 +40,9 @@ func _ready() -> void:
 	Coop.partner_left.connect(_on_left)
 	Coop.partner_joined.connect(func() -> void: _new_here = true)
 	Game.noise_made.connect(_on_noise)
+	Game.flag_changed.connect(func(id: StringName, _value: Variant) -> void:
+		if id == CoopTools.HAVE_LINE and is_instance_valid(partner):
+			CoopTools.carry(Game.level as Level))
 
 # ---- coming and going --------------------------------------------------
 
@@ -80,6 +83,7 @@ func arrive(level: Level) -> void:
 	partner.name = "Partner"
 	partner.position = level.player.position
 	level.add_child(partner)
+	CoopTools.carry(level)
 	# A menu opened while alone had stopped the world. It goes on for the one who has come.
 	get_tree().paused = false
 	heard_at = Coop.link.clock()
@@ -316,7 +320,7 @@ func _use(at: int, path: String) -> void:
 	if not Coop.link.heard() or Coop.guest or not Coop.tale.here(at) or not present() or partner.down or not Coop.link.allow(&"use", 20):
 		return
 	var thing := CoopWorld.node_at(path)
-	if not thing or not thing.is_in_group(&"interactable") or not thing.can_use(partner):
+	if not thing or not thing.is_in_group(&"interactable") or thing.is_in_group(&"coop_local") or not thing.can_use(partner):
 		return
 	var reach: float = PlayerInteract.REACH + (float(thing.get("extra_reach")) if thing.get("extra_reach") else 0.0)
 	# A little more than arm's length: they have moved on since.

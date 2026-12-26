@@ -412,8 +412,8 @@ func _hands_on(goal: Vector3, limit := 30.0) -> bool:
 			corners.append(p)
 	corners = corners.slice(0, 40)
 	var from := player.global_position
-	# Where no way is known, or it begins out of reach, off the edge of it: away from the heart, then towards it (up a ledge one stands behind), then all round
-	if path.is_empty() or (path[0] as Vector3).distance_to(from) > 3.0 or (path[-1] as Vector3).distance_to(goal) > 2.5 and (path[-1] as Vector3).distance_to(from) < 3.0:
+	# Where no way is known, or it begins out of reach or behind a wall (in an aisle too narrow for the map the nearest floor may be next door), off the edge of it: away from the heart, then towards it (up a ledge one stands behind), then all round
+	if path.is_empty() or (path[0] as Vector3).distance_to(from) > 3.0 or _walled(from, path[0]) or (path[-1] as Vector3).distance_to(goal) > 2.5 and (path[-1] as Vector3).distance_to(from) < 3.0:
 		var out := (from * Vector3(1, 0, 1)).normalized().rotated(Vector3.UP, [0, 4, 3, 5, 2, 6, 1, 7][_turned % 8] * PI / 4.0)
 		_turned += 1
 		corners = [from + out * 9.0]
@@ -424,6 +424,9 @@ func _hands_on(goal: Vector3, limit := 30.0) -> bool:
 	bot.active = true
 	print("WALK   hands from %s: %d of %d corners, now at %s" % [from.snapped(Vector3.ONE * 0.1), made, corners.size(), player.global_position.snapped(Vector3.ONE * 0.1)])
 	return made == corners.size()
+
+func _walled(from: Vector3, to: Vector3) -> bool:
+	return not player.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from + Vector3.UP * 0.6, to + Vector3.UP * 0.6, Layers.WORLD)).is_empty()
 
 ## What had been done before the step the walk starts at.
 func _grant(step: Array) -> void:

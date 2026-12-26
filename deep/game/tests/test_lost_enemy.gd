@@ -48,6 +48,7 @@ func run() -> Array[String]:
 	await _through_the_floor()
 	await _inside_the_rock()
 	await _behind_a_wall()
+	await _a_long_way_round()
 	await _in_plain_sight()
 	return bad
 
@@ -112,6 +113,58 @@ func _behind_a_wall() -> void:
 	check(came == 2, "one who is lost came back %d times, not twice" % came)
 	check(fight.done, "one who is lost for good holds the fight open")
 	await close_arena()
+
+## Whoever is on the way is left to walk it, however long nobody sees them.
+func _a_long_way_round() -> void:
+	await open_arena()
+	arena.player.invulnerable = true
+	var floor := StaticBody3D.new()
+	floor.collision_layer = Layers.WORLD
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	(shape.shape as BoxShape3D).size = Vector3(200, 1, 6)
+	floor.add_child(shape)
+	floor.position = Vector3(80, -80.5, 0)
+	arena.add_child(floor)
+	var map := NavigationServer3D.map_create()
+	NavigationServer3D.map_set_use_async_iterations(map, false)
+	NavigationServer3D.map_set_cell_size(map, 0.2)
+	NavigationServer3D.map_set_cell_height(map, 0.1)
+	NavigationServer3D.map_set_active(map, true)
+	var mesh := NavigationMesh.new()
+	mesh.cell_size = 0.2
+	mesh.cell_height = 0.1
+	mesh.vertices = PackedVector3Array([Vector3(-15, -80, -2), Vector3(175, -80, -2), Vector3(175, -80, 2), Vector3(-15, -80, 2)])
+	mesh.add_polygon(PackedInt32Array([0, 1, 2, 3]))
+	var region := NavigationServer3D.region_create()
+	NavigationServer3D.region_set_use_async_iterations(region, false)
+	NavigationServer3D.region_set_map(region, map)
+	NavigationServer3D.region_set_navigation_mesh(region, mesh)
+	NavigationServer3D.map_force_update(map)
+	var fight := EncounterZone.new()
+	fight.trigger = EncounterZone.Trigger.MANUAL
+	fight.flag_on_complete = &"test_way_round"
+	var door := Marker3D.new()
+	door.position = Vector3(4, 0.2, 4)
+	fight.add_child(door)
+	var e: Enemy = load("res://enemies/host.tscn").instantiate()
+	fight.add_child(e)
+	arena.add_child(fight)
+	e.agent.set_navigation_map(map)
+	e.global_position = Vector3(170, -79.9, 0)
+	fight.start()
+	fight._point_at_player(e, 0.0)
+	var seconds := 0.0
+	Engine.time_scale = 4.0
+	while seconds < 80.0 and e.global_position.y < -60.0 and e.global_position.x > 12.0:
+		await ticks(1)
+		seconds += 4.0 / Engine.physics_ticks_per_second
+	Engine.time_scale = 1.0
+	check(e.global_position.y < -60.0, "on its way for %.0f s, it is put back" % seconds)
+	check(e.global_position.x <= 12.0 or e.global_position.y > -60.0, "it never arrives: at %s after %.0f s" % [e.global_position, seconds])
+	await close_arena()
+	NavigationServer3D.free_rid(region)
+	NavigationServer3D.free_rid(map)
 
 ## Topside takes away whoever is lost on another hill, but not while the player looks at them.
 func _in_plain_sight() -> void:

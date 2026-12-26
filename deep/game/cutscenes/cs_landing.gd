@@ -35,6 +35,7 @@ var _island := LandingIsland.new()
 var _outside := LandingOutside.new()
 var _wreck := LandingWreck.new()
 var _ashore := LandingAshore.new()
+var _moss := LandingMoss.new()
 var _sound := HelmSound.new()
 var _hood := LandingHood.new()
 var _out := false
@@ -83,6 +84,8 @@ func _direct() -> void:
 	_helm.hands.cover((_outside._coat.find_child("coat", true, false) as MeshInstance3D).material_override)
 	_helm.hands.seen_from_outside(false)
 	_wreck.build(self, _helm, _beats)
+	add_child(_moss)
+	_moss.build(_helm, _beats)
 	_ashore.build(self, marlow())
 	_far = _camera.far
 	_near = _camera.near
@@ -198,6 +201,7 @@ func _show() -> void:
 		_wreck._sound.silent = _warming
 		_wreck.at(t - _beats.wave)
 	_helm.dress()
+	_moss.at(t)
 	boat = global_transform.affine_inverse() * _helm.boat.global_transform
 	_sea.at(t, boat)
 	_storm.at(t, boat)

@@ -238,9 +238,11 @@ def move(L, name, near, by):
 
 def down(L):
     for name, near, by in (("crate_wood_small", (-25.4, 38.7), (0.75, -0.1)), ("boots", (-25.2, 37.2), (0.6, 0)), ("tarp_covered", (-27.4, 24.2), (0.6, -0.6)), ("tin", (-11.9, -23.1), (-0.8, -0.4)),
-            ("boots", (-81.0, 41.1), (0.6, 0)), ("papers", (-81.2, 43.0), (0.7, 0)), ("rock_a", (49.6, -5.8), (0.6, 0)), ("fungus_tall", (17.2, 65.8), (0.6, 0.3)), ("rock_b", (3.5, 80.6), (-0.8, -0.4)), ("cable_bundle", (-3.0, 15.86), (-0.4, -0.6))):
+            ("boots", (-81.0, 41.1), (0.6, 0)), ("papers", (-81.2, 43.0), (0.7, 0)), ("rock_a", (49.6, -5.8), (0.6, 0)), ("fungus_tall", (17.2, 65.8), (0.6, 0.3)), ("rock_b", (3.5, 80.6), (-0.8, -0.4))):
         move(L, name, near, by)
     heap = move(L, "rubble_rock", (-38.27, 8.43), (0, 0)); heap["pos"] = (heap["pos"][0], 2.65, heap["pos"][2]); heap["drop"] = False          # part of the slope, not on a ledge of air
+    stone = move(L, "rubble_rock", (15.39, -9.62), (0, 0)); stone["pos"] = (stone["pos"][0], P.FLOOR, stone["pos"][2]); stone["drop"] = False          # not up on the lip of the wall, over the mushrooms
+    cable = move(L, "cable_bundle", (-3.0, 15.86), (0, 0)); cable["pos"] = (-3.2, P.FLOOR - 0.01, 14.33); cable["drop"] = False          # clear of the container, where the ground is flat
     few = move(L, "pebbles", (-38.18, 8.0), (0, 0)); few["pos"] = (few["pos"][0], 3.6, few["pos"][2])
     crate = move(L, "crate_wood_small", (15.8, 71.3), (0, -0.9)); bottle = min((p for p in L.pieces if p["name"] == "bottle"), key=lambda p: math.dist(p["pos"], (15.8, -8.4, 71.3))); bottle["ride"] = crate; move(L, "bottle", (15.8, 71.3), (0, -0.9))
     node = {n.get("name"): n for n in L.nodes}; node["Pickup_amber_88"]["pos"] = (-3.6, 27.98, 0.0); x, _, z = node["Pickup_rivets_8"]["pos"]; node["Pickup_rivets_8"]["pos"] = (x, settle.ground(L, x, 1.8, z) + 0.01, z)

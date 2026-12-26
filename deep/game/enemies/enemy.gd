@@ -336,6 +336,10 @@ func wake() -> void:
 		model.freeze(false)
 		model.play(&"spawn")
 
+## What it is to others once it is up.
+func on_foot() -> int:
+	return Layers.ENEMY
+
 ## On the floor it is in nobody's way.
 func _lie_down() -> void:
 	_lying = true
@@ -344,7 +348,7 @@ func _lie_down() -> void:
 
 func _get_up() -> void:
 	_lying = false
-	collision_layer = Layers.ENEMY
+	collision_layer = on_foot()
 	_rising = model.length(&"spawn") / GET_UP
 	model.play(&"spawn", GET_UP)
 
@@ -589,6 +593,16 @@ func near(at: Vector3) -> Vector3:
 		_near_asked = at
 		_near = reachable(at)
 	return _near
+
+## Metres still to walk along the way it is on.
+func way_left() -> float:
+	var way := agent.get_current_navigation_path()
+	var at := global_position
+	var left := 0.0
+	for i in range(agent.get_current_navigation_path_index(), way.size()):
+		left += at.distance_to(way[i])
+		at = way[i]
+	return left
 
 ## Close enough to swing: stand off instead of climbing on to the target.
 func hold_off(gap: float) -> bool:

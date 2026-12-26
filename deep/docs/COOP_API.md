@@ -95,10 +95,29 @@ Ask where anybody is, not where `player` is: `Coop.players().any(...)`. On the h
 `enabled` on interactables and grapple points and `active` on hazards are copied too.
 Anything of your own with `take_hit(hit)`: make its first line `if Coop.relay(self, hit): return`.
 
+## Fitting a room for two into a level
+
+As Station Nine does it: `levels/l1_station/pair.py` puts the nodes and takes the furniture out, `pair_*.gd` hold one room each and use the pieces of `coop/puzzles`.
+
+- `layer="solo_only"` or `"coop_only"` works for `L.piece`, `L.stairs`, `L.rail` and `L.slope`; for an `L.mesh` without collision use `group=`. Navigation counts both layers. A wall that two have and one has not is better built in the script, or one player's enemies walk round nothing.
+- Write the class, then `run.sh import`, then build. Otherwise the log says `no usable class` and the node is a bare marker.
+- `ValveSet.places` moves its wheels, cards and dials to where the level has walls. `LiveShutter.open_for_good` keeps a shutter up once a flag is set. `FallCatcher.splashes = false` for a drop without water.
+- Glass: put the body in the group `pane`, and they can point through it.
+- A swing carries somebody about 2.5 m from the lip on to a deck 4 m down. The jump lets go of the Line.
+- Look for the way round: a ladder from above, a secret below, a ledge a fall ends on. Whoever can get somewhere must be able to get on, or be caught.
+- Each room opens by itself when its partner has been gone for `CoopTale.ALONE` seconds.
+
+## Quiet puzzles
+
+`QuietPuzzle` does it for all of them. Each player's hand moves pieces on their own machine at once, and the host is told: a move of a
+piece is asked for as a place, a struck `KeyPiece` is struck on both machines, so timers, voices and boards run alike on both. The host alone
+finds the answer. In a puzzle: keep everything that is not a piece's place in `_more()`; for a key that the puzzle strikes by itself
+on both machines call `strike()`, not `press()`; and `_celebrate()` runs on both.
+
 ## Trying it
 
 `GODOT=~/tools/godot-4.7.2 deep/tools/run.sh headless --script res://coop/tests/pair.gd -- delay=40 loss=2` plays two real processes against each other.
-Add `only=doors,fight` for a part of it, `only=hostile` for a guest that sends rubbish, or `level=l2_workings` to work every switch, door and lift in a level of the game and compare.
+Add `only=doors,fight` for a part of it, `only=hostile` for a guest that sends rubbish, `only=friend` for a warden after the truce, or `level=l2_workings` to work every switch, door and lift in a level of the game and compare.
 A `level=` run also climbs every ladder, plays the first three fights and the level's own boss, and should end in PASSED. It works for every level.
 `run.sh test coop` checks who may join and what is accepted. Runs side by side on one machine do not see each other: `run.sh` gives each its own `COOP_FIND_PORT`. Import first when classes or assets are new.
 By hand, start the game twice: Two players, Host a game; then Join a game, address `127.0.0.1`.

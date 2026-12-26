@@ -16,9 +16,10 @@ Everything here lives in `deep/game/core/level/` and is a plain script you attac
 5. A `NavigationRegion3D` anywhere. Left empty, it is baked from the level's static colliders when the level loads. For a
    big level bake it once and save it: `deep/tools/run.sh bake res://levels/<id>/<id>.tscn` (see below).
 6. Run it: `deep/tools/run.sh film scene=res://levels/<id>/<id>.tscn out=/tmp/shot at=2,5 place=0,0,4 face=90,0`.
-7. When its models change, write its list of what to read ahead: `deep/tools/needs.sh <id>` (into `core/needs.json`; `run.sh test needs` fails
+7. When its models change, write its list of what to read ahead: `deep/tools/needs.sh <id>` (into `core/needs.json`, and `core/paints/` for the kinds of paint that scripts make; `run.sh test needs` fails
    when a model or scene is asked for that is not on it, `run.sh test shipped` when a file on it is gone). What scripts `load()` as the level starts is read behind the loading screen that way. What is not on the list still
-   works, but holds that screen still. `run.sh render --disable-vsync --script res://tests/loading.gd -- levels=<id> parts=1` tells for how long, and at which nodes.
+   works, but holds that screen still. `run.sh render --disable-vsync --script res://tests/loading.gd -- levels=<id> parts=1` tells for how long, and at which nodes. What a level
+   builds for longer than a tenth of a second it can spread out: `if Game.placing: await get_tree().process_frame` between the pieces.
 
 Conventions: metres; steps up to 0.42 m are walked up; ledges from 0.45 to 2.15 m can be mantled; the player is 1.8 m tall, 1.12 m crouched,
 0.68 m wide; jumps clear about 3.5 m walking, 5.5 m sprinting, 7 m with a dash. Doorways for wardens need 1.8 m, for others 1.0 m.
@@ -87,7 +88,8 @@ Any `Enemy` has `patrol` (a node whose Marker3D children are walked in order), `
 `Brood.perches` is a node whose Marker3D children are the places it moves between. Her blows reach 5.6 m, a neck strike 6.7 m, and a slam's wave 9.4 m (14.4 m in the last phase): beyond that she spits, lays, and after five seconds moves to a perch nearer the player, so spread them round the room. Give her about 7 m of height.
 If the perches stand in a ring, put the origin of the `perches` node at its centre: she then goes round whatever is in the middle and not through it. A long way takes her up to 1.8 s more than a short one.
 
-Parasites and wardens fight each other; `Game.set_flag(&"warden_truce")` makes wardens allies.
+Parasites and wardens fight each other; `Game.set_flag(&"warden_truce")` makes wardens allies. From then on players walk through them (layer `SLEEPER`, as for
+somebody asleep), and one that only stands about steps back from whoever comes within 1.5 m, so that nobody is held in a corner. A level need do nothing for it.
 
 **Budget per fight on Standard** (player with rivet gun, half health of slack): easy 2 skitters + 1 host; fair 3 skitters + 2 hosts; hard, mixed 5
 including a spitter. A stalker counts as two hosts, a warden as three. Ammunition: one body-shot kill of a host costs 8 rivets, a weak-point kill 3 or 4 and gives 3 back; place about 60 % of

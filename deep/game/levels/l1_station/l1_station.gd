@@ -57,14 +57,14 @@ func _start() -> void:
 
 ## A fight ends with its last enemy, and the boiler door waits for the pump hall's: none may sulk, or wedge itself out of sight.
 func _siege() -> void:
-	if Coop.guest or not player.alive or Story.in_cutscene:
+	if Coop.guest or Story.in_cutscene or not Coop.players().any(func(p: Player) -> bool: return p.alive):
 		return
 	for id: String in SIEGES:
 		var zone := find_child(id, true, false) as EncounterZone
 		if zone and zone.running:
-			_press_on(zone, player.global_position)
+			_press_on(zone)
 
-func _press_on(zone: EncounterZone, at: Vector3) -> void:
+func _press_on(zone: EncounterZone) -> void:
 	# How many were left at the last look, and for how long that has not changed
 	var past: Array = _lull.get(zone.name, [-1, 0.0])
 	var lull: float = past[1] + SIEGE_LOOK if zone.remaining() == past[0] else 0.0
@@ -72,13 +72,14 @@ func _press_on(zone: EncounterZone, at: Vector3) -> void:
 	for e: Enemy in zone._alive:
 		if not is_instance_valid(e) or not e.alive:
 			continue
+		var at := Coop.nearest(e.global_position).global_position
 		if not e.is_hunting():
 			e.told(at, randf_range(0.0, 1.0))
 		var was: Array = _held.get(e.get_instance_id(), [Vector3.INF, 0.0])
 		var stays: float = was[1] + SIEGE_LOOK if e.global_position.distance_to(was[0]) < 1.5 else 0.0
 		_held[e.get_instance_id()] = [was[0] if stays else e.global_position, stays]
 		var lost := e.global_position.y < THE_BOTTOM
-		if lost or (stays >= 12.0 or lull >= 40.0) and e.global_position.distance_to(at) > 8.0 and not EncounterZone._seen(get_viewport().get_camera_3d(), e.global_position):
+		if lost or (stays >= 12.0 or lull >= 40.0) and e.global_position.distance_to(at) > 8.0 and not Coop.watchers(get_viewport().get_camera_3d()).any(func(eye: Camera3D) -> bool: return EncounterZone._seen(eye, e.global_position)):
 			e.global_position = zone._entrance(e.id).global_position + Vector3.UP * 0.2
 			e.velocity = Vector3.ZERO
 			e.reset_physics_interpolation()

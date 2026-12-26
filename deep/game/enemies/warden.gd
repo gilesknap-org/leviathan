@@ -2,8 +2,15 @@ class_name Warden extends Charger
 # The island's own defender: pale, plated in front, soft behind. Slow to turn, terrible in a
 # straight line. After the truce it walks with the player and fights the brood.
 
+## Nearer than this to somebody it only stands beside, it steps back, until there is that much between them.
+const CROWDED := 1.5
+const ROOM := 2.2
+
 var _sweep: Attack
 var _butt: Attack
+var _stepping := false
+## Which way it steps back: straight away from them, out of the path of somebody who walks, and another way when a wall is there.
+var _aside := Vector3.ZERO
 
 func _configure() -> void:
 	id = &"warden"
@@ -36,8 +43,20 @@ func _configure() -> void:
 
 func _ready_more() -> void:
 	Game.flag_changed.connect(_on_flag)
+	_make_way()
+
+## With the truce people walk through it: it is wide, and in a corner it would hold them there.
+func _make_way() -> void:
+	if alive:
+		collision_layer = Layers.SLEEPER if _lying else on_foot()
+		collision_mask = Layers.WORLD if Game.flag(&"warden_truce") else Layers.WORLD | Layers.PLAYER
+
+func on_foot() -> int:
+	return Layers.SLEEPER if Game.flag(&"warden_truce") else Layers.ENEMY
 
 func _on_flag(flag_id: StringName, value: Variant) -> void:
+	if flag_id == &"warden_truce":
+		_make_way()
 	if flag_id == &"warden_truce" and value and alive:
 		Game.measure(id)
 		_set_fighting(false)
@@ -98,11 +117,51 @@ func _tick_idle(delta: float) -> Vector3:
 	var level := Game.level as Level
 	if not level or not level.player:
 		return own
+	var back := _step_back(delta)
+	if _stepping:
+		return back
 	var gap := flat_distance(level.player.global_position)
 	if gap > 6.0 and gap < 60.0:
 		return walk_to(near(level.player.global_position + (global_position - level.player.global_position).normalized() * 4.0),
 			run_speed if gap > 11.0 else lerpf(walk_speed, run_speed, 0.55), delta)
 	return own
+
+func _tick_search(delta: float) -> Vector3:
+	if Game.flag(&"warden_truce") and not senses.target:
+		var back := _step_back(delta)
+		if _stepping:
+			return back
+		# It heard a friend beside it: no need to go and stand on them
+		if Coop.players().any(func(p: Player) -> bool: return flat_distance(p.global_position) < 6.0 and p.global_position.distance_to(senses.last_known) < ROOM):
+			senses.last_known = global_position
+	return super(delta)
+
+## So that nobody has to look out from inside it.
+func _step_back(delta: float) -> Vector3:
+	var who: Player
+	for p in Coop.players():
+		if absf(p.global_position.y - global_position.y) < 2.0 and (not who or flat_distance(p.global_position) < flat_distance(who.global_position)):
+			who = p
+	var gap := flat_distance(who.global_position) if who else INF
+	if gap > (ROOM if _stepping else CROWDED):
+		_stepping = false
+		return Vector3.ZERO
+	var to := (who.global_position - global_position) * Vector3(1, 0, 1)
+	var walk := who.velocity * Vector3(1, 0, 1)
+	var walks := walk.length() > 1.0
+	if not _stepping or walks and _aside.dot(walk.normalized()) > 0.5:
+		_stuck = 0.0
+		_aside = -to.normalized() if gap > 0.05 else -forward()
+		if walks:
+			var side := walk.normalized().cross(Vector3.UP)
+			_aside = side if side.dot(to) < 0.0 else -side
+	_stepping = true
+	face(to, delta)
+	var step := walk_to(near(global_position + _aside * 1.5), run_speed, delta, false)
+	if _stuck > 0.3 or step == Vector3.ZERO:
+		_stuck = 0.0
+		_aside = _aside.rotated(Vector3.UP, 1.9)
+	return step
 
 func can_hook() -> bool:
 	return false
