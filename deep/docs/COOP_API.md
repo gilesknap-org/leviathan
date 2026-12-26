@@ -83,6 +83,8 @@ Nothing outside a layer may refer to a node in it. Bake navigation with both pre
 | `TriggerVolume`, `EncounterZone`, `Checkpoint`, `Secret`, `HazardVolume` | For both players | Off. Put one in group `coop_local` to run it here for this machine's player. |
 | Your own subclass of `TriggerVolume` or `Area3D` | Runs | Runs too: start with `if Coop.guest: return`, or look only at `Coop.mine(player)`. |
 | `Interactable.use` | For both | Asks the host. Group `coop_local` uses it here. |
+| Anything that takes the camera or the controls (`TableGame`) | Must be in group `coop_local`, or the guest's press takes over the host's screen | The same. What lasts goes to the host by `Coop.ask` |
+| `used` and `_use` of what the guest pressed | Yes | **No.** React to the flag it sets, or let the host `Coop.tell` both |
 | `Game.set_flag`, `set_objective`, `Story.direct`, `recording`, `cutscene` | Repeated on the guest | Do nothing, so a level script may simply run on both |
 | Signals `switched`, `opened`, `taken`, `completed`, `broken`... | Yes | Yes, when the change arrives: good for lights and dressing |
 | Enemies: spawn, `take_hit`, `died` | Yes | Copies. **Never spawn one on the guest:** `if Coop.host:` |

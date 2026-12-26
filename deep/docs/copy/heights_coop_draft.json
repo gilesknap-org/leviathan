@@ -1,12 +1,40 @@
 {
   "about": "Draft for Astra. Halden Heights for two: the model village (puzzles/railway/signal_frame.gd). In front, one player has the turntable and has to hold GO; what each train carries is on slates that face the front. Behind the table the other has three levers on springs, one for each set of points, held one at a time, and reads the boards at the four ends. Wrong trains come home by themselves. Nothing here is recorded or approved. The prompts are in the game already; the lines are not, and until they are Tully gives the hints for one player here, which speak of setting the points beforehand and of the order of the trains, and are wrong for two.",
   "prompts": [
-    { "id": "rail_go", "when": "GO is in view; follows 'Hold E'", "text": "to keep the train going" },
-    { "id": "rail_lever", "when": "a lever is in view; follows 'Hold E'; the number is 1, 2 or 3", "text": "to hold points 1 over" }
+    {
+      "id": "rail_go",
+      "when": "GO is in view; follows 'Hold E'",
+      "text": "to keep the train going"
+    },
+    {
+      "id": "rail_lever",
+      "when": "a lever is in view; follows 'Hold E'; the number is 1, 2 or 3",
+      "text": "to hold points 1 over"
+    },
+    {
+      "id": "rest_title",
+      "when": "title of the card after the last chapter there is for two; the chapter's name comes first, today 'The Kettle'. Was fixed as 'Station Nine complete'",
+      "text": "The Kettle complete"
+    }
   ],
   "lines": [
-    { "id": "pz_railway_hint_1_d", "who": "tully", "when": "first hint", "text": "One of you drives. The other holds the points. I would talk to each other. Trains do not." },
-    { "id": "pz_railway_hint_2_d", "who": "tully", "when": "second hint", "text": "The front knows what is under the canvas. The back knows who wants it. That seems to be the whole village's trouble." },
-    { "id": "pz_railway_hint_3_d", "who": "tully", "when": "third hint", "text": "Let go of GO and the train stops and waits. Then there is time to run from one lever to the next." }
+    {
+      "id": "pz_railway_hint_1_d",
+      "who": "tully",
+      "when": "first hint",
+      "text": "One of you drives. The other holds the points. I would talk to each other. Trains do not."
+    },
+    {
+      "id": "pz_railway_hint_2_d",
+      "who": "tully",
+      "when": "second hint",
+      "text": "The front knows what is under the canvas. The back knows who wants it. That seems to be the whole village's trouble."
+    },
+    {
+      "id": "pz_railway_hint_3_d",
+      "who": "tully",
+      "when": "third hint",
+      "text": "Let go of GO and the train stops and waits. Then there is time to run from one lever to the next."
+    }
   ]
 }

@@ -190,6 +190,21 @@ As now, every train throws the points behind it, so each train finds them differ
 - *Telescope, slide, photograph:* for each their own. The wheel hears of a look through the telescope from either.
 - *Strength tester:* one swings, the other sees the puck and the score. One thing extra for two, on the same spot: if the other one swings a spanner at the plate in the same moment, the bell rings, and the card says "Two foremen", which it can say already.
 
+**Built besides** (branch `coop/heights`), each found by letting the guest use it while the host was elsewhere (`pair.gd level=heights only=pastimes`, `level=kettle only=pastimes`):
+
+- *Shooting gallery:* either starts it, both shoot for one card, and each has the house's rivets for as long as they stand there. It ends when the time is up or nobody is near.
+- *Big wheel:* it is held as long as one of the two is near. The other may fight, or watch. Both ride in one car.
+- *Tokens, keepsakes, meals, jukebox, desk bell:* gone, played, eaten or rung on both machines.
+- *A meal* is one order for both, as the flag is one; toast is an injector for each.
+- *Darts and dominoes:* each on their own machine, also at the same time; one scoreboard, kept by the host.
+- *Being measured* is Marlow's: the words are said to Marlow. Moss reads along.
+- *Chats:* one at a time for both; either may start one, and both hear and read it. It ends when whoever began it walks off.
+- *The parade's bags* are one for each. Later gifts land by whoever has fewest rivets.
+
+**From start to end:** `levels/heights/test/pair_day.gd`, by `net.gd acts=…`: two processes take the Kettle, the Heights and the Kettle again, on foot, with keys and mouse, taking turns at what one can do.
+
+**The end card** names the chapter it comes after, and no longer always Station Nine.
+
 **Also there:** falls are minded by each machine already; the parade and the arcade are fights and pass the test with two machines. The swans and the wheel are to be ridden by two in the test from start to end.
 
 **By whom.** I build the railway for two, the shared pieces and the test that plays all three from start to end. If the Heights builder is free: the three toys above, from this list, on a branch of their own from `coop/heights`.
