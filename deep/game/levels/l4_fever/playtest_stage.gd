@@ -1308,3 +1308,44 @@ func stair() -> void:
 		await _leap(BEYOND, "garden gap")
 		await _go("garden top", Vector3(-59, 26, 16.8), 60.0)
 		print("TOP    %s in %.0f s, helps %d" % [p.global_position.snapped(Vector3.ONE * 0.1), clock - was, moved - helps])
+
+## A closing valve and a fight that is still on: whoever is behind the valve no longer counts, whoever is in front of it does, and it waits for a
+## partner who is further back.
+func valves() -> void:
+	Game.set_flag(&"l4_gate")
+	Game.set_flag(&"l4_bore")
+	var rig: FeverRig = level.rig
+	for z: EncounterZone in level.find_children("*", "EncounterZone", true, false):
+		z.done = true
+	for pair: Array in [["Closing0", "Bore1", 71.0], ["Closing1", "Bore2", 125.0], ["Closing2", "Bore3", 173.0]]:
+		var v: FeverValve = level.find_child(pair[0], true, false)
+		var zone: EncounterZone = level.find_child(pair[1], true, false)
+		var ring := rig.distance(v.global_position)
+		var partner := CoopPartner.new()
+		level.add_child(partner)
+		partner.global_position = rig.at(ring - 6.0) + Vector3.UP
+		partner.set_physics_process(false)
+		Coop.people.partner = partner
+		put(rig.at(pair[2] + 3.0) + Vector3.UP * 0.3)
+		zone.done = false
+		zone.running = true
+		zone.wave = zone.waves.size()
+		for s: float in [ring - 8.0, ring - 20.0, pair[2] + 9.0]:
+			var e: Enemy = (load("res://enemies/host.tscn") as PackedScene).instantiate()
+			zone.add_child(e)
+			e.global_position = rig.at(s) + Vector3.UP * 0.2
+			e.process_mode = Node.PROCESS_MODE_DISABLED
+			zone._adopt(e)
+		await step(240)
+		var waits := v.want and zone.remaining() == 3
+		partner.global_position = p.global_position
+		await step(240)
+		var left := zone.remaining()
+		print("VALVE  %s: waits for the partner %s; then shut %s with %d of 3 left, nearest %.0f m off, fight on %s  %s" % [pair[0], waits, not v.passable(), left,
+			zone._alive[0].global_position.distance_to(p.global_position) if left else -1.0, zone.running, "ok" if waits and not v.passable() and left == 1 and zone.running else "FAIL"])
+		for e: Enemy in zone._alive.duplicate():
+			e.queue_free()
+		Coop.people.partner = null
+		partner.queue_free()
+		await step(10)
+		print("VALVE  %s is over once the last is gone: %s" % [pair[1], "ok" if zone.done else "FAIL"])
