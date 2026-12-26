@@ -10,6 +10,11 @@ func _ready() -> void:
 	once = true
 	if Game.flag(flag):
 		_gone.call_deferred()
+	elif Coop.guest:
+		Game.flag_changed.connect(func(id: StringName, _v: Variant) -> void:
+			if id == flag:
+				(Game.level.hud as Hud).notice("The Kettle will want that")
+				_gone())
 
 func use(player: Player) -> void:
 	super(player)

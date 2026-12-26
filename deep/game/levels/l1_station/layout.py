@@ -592,8 +592,8 @@ class Build:
                 guides.beam("rust", (x, h, -101.9), (2 + (x - 2) * 1.45, h, -101.9), (0.1, 0.1))
         L.mesh(guides, solid=False, name="Guides"); L.light("caged", 2, -20.9, -101.8, group="main", energy=4, reach=9, priority=2.0); L.light("emergency", 3.55, -21.0, -96.9, 90, energy=2.4); L.light("caged", -1.4, -20.5, -99.4, reach=8, energy=2.6, style="flicker"); L.light("fill", 0, -21.4, -100, reach=9, energy=0.8, color="a08060")
         self.lift_station()
-        L.bars("SwitchPost", ("steel_dark", (3.6, -24.02, -100.3), (3.6, -22.35, -100.3), (0.12, 0.08)))
-        L.node("Switch", (3.55, -22.7, -100.3), 90, name="LiftSwitch", flag="l1_lift", verb="Take the lift down", hold_time=0.5); L.node("ObjectiveMarker", (2, -23, -101), name="MarkLift", when_flag="l1_gallery")
+        # The red lever of the cage's own control box (tools/kit/kit_mine.py, lift_cage). A child called Lever: the switch builds no box of its own
+        L.node("Switch", (3.03, -22.8, -102.4), 0, name="LiftSwitch", flag="l1_lift", verb="Take the lift down", hold_time=0.5, takes_all=True, children=[dict(type="Node3D", name="Lever", pos=(0, 0, 0), yaw=0)]); L.node("ObjectiveMarker", (2, -23, -101), name="MarkLift", when_flag="l1_gallery")
         L.light("shaft", 2, 13, -76, reach=52, energy=60, angle=20, priority=3.0); L.effect("rain_column", 2, 13, -76, size=(5, 48, 5), amount=2.4); L.light("fill", 2, -12, -76, reach=26, energy=1.6, color="5c7c94"); L.light("fill", 2, -32, -76, reach=24, energy=1.4, color="506e86"); L.light("caged", -9.6, -0.6, -70, group="main", reach=9); L.light("caged", -12.4, -5.4, -80.6, group="main", reach=9); L.light("amber", 11, -26, -84, energy=3.5, reach=12); L.effect("fog", 2, -34, -76, size=(12, 5, 12))
         # Two floods washing the far wall, one near the top and one deep, so the drop has a bottom half
         L.light("flood", 6.9, 0.05, -65.4, 8, -16, energy=55, reach=48, priority=3.0, fog=0.35); L.light("flood", -8.4, -7.95, -80.9, -58, -24, energy=46, reach=44, priority=2.5, color="ffd8a8", fog=0.35)
@@ -607,7 +607,7 @@ class Build:
         # The shaft is open to the sky: a girder across its mouth carries the cables
         L.bars("Headgear", ("rust", (-11.5, 11.6, -76.3), (17.5, 11.6, -76.3), (0.3, 0.8)), ("rust", (-11.5, 11.6, -75.7), (17.5, 11.6, -75.7), (0.3, 0.8)), *(("rust", (-11.0, 7.4, z), (-11.0, 11.3, z), (0.3, 0.3)) for z in (-76.3, -75.7)), *(("rust", (-11.0, h, -76.3), (-11.0, h + 1.2, -75.7), (0.1, 0.1)) for h in (8.2, 9.6)), ("steel_dark", (-1.6, 12.04, -76), (2.4, 12.04, -76), (0.9, 0.12)))
         L.piece("stalactite", 2 + 7 * math.sin(-86), 11, -86, 0, 1.4, collide=False)
-        L.look("cave", (-48, -47, -106), (15.5, 14, -60.2), fade=2.5); L.look("station", (-4, -24.4, -104), (4, -20, -95)); L.zone("Shaft", (-15, -46, -90), (16, 14, -60), "Upper shaft", ambience="amb_shaft", music="tense"); L.zone("Gallery", (-46, -16, -98), (-15, -3, -68), "Survey gallery", ambience="amb_mine", music="silence"); L.zone("LiftStation", (-14, -24.5, -106), (8, -19, -90), "Lift station", ambience="amb_station", music="calm")
+        L.look("cave", (-48, -47, -106), (15.5, 14, -60.2), fade=2.5); L.look("station", (-4, -24.4, -104), (4, -20, -95)); L.zone("Shaft", (-15, -46, -90), (16, 14, -60), "Upper shaft", ambience="amb_shaft", music="tense"); L.zone("Gallery", (-46, -16, -98), (-15, -6, -68), "Survey gallery", ambience="amb_mine", music="silence"); L.zone("LiftStation", (-14, -24.5, -106), (8, -19, -90), "Lift station", ambience="amb_station", music="calm")
         L.checkpoint("CheckGallery", -9.6, -4, -71, 0, restore_health=80.0); L.encounter("ArchStalker", (-44, -14, -94), (-22, -4, -70), residents=[("stalker", -38.5, -14, -85.5, 200)], hunting=False); L.checkpoint("CheckLift", 0, -24, -98, 0, restore_health=80.0)
 
     def gallery(self):

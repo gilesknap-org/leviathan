@@ -464,6 +464,26 @@ func _on_toast(text: String, icon: StringName) -> void:
 func _toast(text: String, icon: StringName) -> void:
 	Game.toast.emit(text, icon)
 
+## Host: whoever stands in a way out is told on their own screen that the other one is missing.
+func ask_to_wait(who: Player) -> void:
+	if Coop.mine(who):
+		Game.toast.emit(Coop.wait_for_them(), &"")
+	elif _talks():
+		_toast.rpc_id(Coop.link.other, "Wait for " + Coop.name_of((Game.level as Level).player), &"")
+
+## Guest: a score at one of the games that each plays on their own machine.
+func post(game: StringName, value: int) -> void:
+	if settled():
+		_post.rpc_id(1, epoch, game, value)
+
+@rpc("any_peer", "call_remote", "reliable")
+func _post(at: int, game: StringName, value: int) -> void:
+	if not Coop.link.heard() or Coop.guest or not here(at) or not Coop.link.allow(&"post", 5):
+		return
+	var most: int = {&"darts": 180, &"dominoes": maxi(Scores.best(&"dominoes"), 0) + 1}.get(game, -1)
+	if value >= 0 and value <= most:
+		Scores.post(game, value)
+
 func _on_secret(title: String, found: int, total: int) -> void:
 	if _talks():
 		_secret.rpc_id(Coop.link.other, title, found, total)
@@ -497,7 +517,7 @@ func _line(at: int, id: StringName, recorded: bool) -> void:
 	if recorded:
 		Story.recording(id)
 	else:
-		Story._say(id, Story.line("direct", id))
+		Story._say(id, Story.find_line(id))
 	Coop.telling = false
 
 func _on_scene(id: StringName) -> void:

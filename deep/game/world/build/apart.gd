@@ -16,8 +16,8 @@ static func put(mesh: ArrayMesh, done: Dictionary) -> void:
 	mesh.set("_surfaces", done.surfaces)
 
 ## What a mesh looks like once it is drawn apart: {first, left: how much lay in one place before and after, moved: corners, surfaces}. put() lays it on.
-## kit: a piece of the kit. If it stands on the ground nobody sees its underside, and that has to stay down. A scanned rock is one rock.
-func part(mesh: Dictionary, kit := false) -> Dictionary:
+## A scanned rock is one rock and stays as it is.
+func part(mesh: Dictionary) -> Dictionary:
 	var surfaces: Array = mesh.surfaces
 	var paints: Array = mesh.paints
 	var arrays: Array = mesh.arrays
@@ -44,19 +44,12 @@ func part(mesh: Dictionary, kit := false) -> Dictionary:
 		spots.append(spot)
 		parts.append(of)
 		sheets.append(sheet)
-	var foot := INF
-	for a: Array in arrays:
-		for v: Vector3 in a[Mesh.ARRAY_VERTEX]:
-			foot = minf(foot, v.y)
-	var stands := absf(foot) < 0.03
 	var moved := {}
 	var first_area := 0.0
 	var left := 0.0
 	for turn in ROUNDS:
 		var form := form_of(arrays, paints, names, AABB(Vector3.ONE * -1000.0, Vector3.ONE * 2000.0))
 		var hits := _compare(form, form, Transform3D.IDENTITY, true)
-		if kit:
-			hits = hits.filter(func(h: Array) -> bool: return not (stands and h[0].n.y < -0.7 and minf(h[0].lo.y, h[1].lo.y) < 0.02) and not (h[0].paint == h[1].paint and form.paints[h[0].paint].title.begins_with("scan_")))
 		left = hits.reduce(func(sum: float, h: Array) -> float: return sum + h[2], 0.0)
 		if turn == 0:
 			first_area = left
@@ -74,6 +67,9 @@ func part(mesh: Dictionary, kit := false) -> Dictionary:
 			size[key] = size.get(key, 0.0) + (f.c - f.a).cross(f.b - f.a).length()
 			faces.get_or_add(key, []).append(f)
 		var back := {}
+		# Of two parts the same one steps back for all their faces on one side, or they would step back together
+		var loser := {}
+		hits.sort_custom(func(a: Array, b: Array) -> bool: return a[2] > b[2])
 		for h: Array in hits:
 			var p: Array = plane.call(h[0])
 			var q: Array = plane.call(h[1])
@@ -81,6 +77,9 @@ func part(mesh: Dictionary, kit := false) -> Dictionary:
 				continue
 			var dark: Array = [p, q].map(func(k: Array) -> bool: return names[k[0]] == DARK)
 			var second: bool = dark[1] if dark[0] != dark[1] else size[q] > size[p] if not is_equal_approx(size[p], size[q]) else q > p
+			var side: Vector3 = h[0].n.snappedf(0.1)
+			second = loser.get_or_add([p[0], p[1], q[0], q[1], side], second)
+			loser[[q[0], q[1], p[0], p[1], side]] = not second
 			back[q if second else p] = (h[1] if second else h[0]).n
 		if back.is_empty():
 			if loose:
@@ -140,7 +139,10 @@ func steps(geo: Node) -> Dictionary:
 		while taken.has(k) and geo.is_ancestor_of(near.of.node):
 			k += 1
 		depth[[near.of, near.side]] = k
-		if k:
-			var of: Dictionary = ways.get_or_add(near.of.node, {})
-			of[near.of.slot] = of.get(near.of.slot, Vector3.ZERO) - near.plane * STEP * k
+		var of: Dictionary = ways.get(near.of.node, {})
+		var way: Vector3 = of.get(near.of.slot, Vector3.ZERO)
+		# Where both sides of a thing lie level with its neighbour, the step that hides the one bares the other, and that will do
+		if k and way.dot(near.plane) < STEP * 0.5:
+			of[near.of.slot] = way - near.plane * STEP * k
+			ways[near.of.node] = of
 	return ways

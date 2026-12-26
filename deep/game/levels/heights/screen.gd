@@ -31,7 +31,7 @@ func _ready() -> void:
 		_use = Interactable.new()
 		_use.verb = "Insert nothing"
 		_use.used.connect(func(_p: Player) -> void:
-			HeightsParts.chirp(self, "cabinet", randf_range(0.9, 1.2))
+			HeightsParts.share(self, "cabinet", randf_range(0.9, 1.2))
 			Game.toast.emit(says, &""))
 		add_child(_use)
 

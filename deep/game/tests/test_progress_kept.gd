@@ -15,14 +15,14 @@ func ticks(count: int) -> void:
 	for i in count:
 		await get_tree().physics_frame
 
-func open(id: String, flags: Dictionary, stop: String) -> void:
+func open(id: String, flags: Dictionary, stop: String, states := {}) -> void:
 	SaveFile.erase()
 	Game.difficulty = Tuning.STANDARD
 	Game.level_id = StringName(id)
 	Game.flags = {warden_truce = false, revealed = false}
 	Game.flags.merge(flags, true)
 	Game.objective = ""
-	Game.level_states = {}
+	Game.level_states = states
 	Game.loadout = Loadout.from_dict({weapons = ["spanner", "rivet_gun"], loaded = {rivet_gun = 12}, reserve = {rivets = 40}})
 	Game.reached = [id]
 	place = load(PLAY % [id, id]).instantiate()
@@ -57,12 +57,30 @@ func saved(flag: String, stop := "", says := "") -> void:
 func run() -> Array[String]:
 	var old := SaveFile.path
 	SaveFile.path = "user://test_progress_kept.json"
+	await _station()
 	await _workings()
 	await _heights()
 	await _fever()
 	SaveFile.erase()
 	SaveFile.path = old
 	return bad
+
+func _station() -> void:
+	var flags := {l1_inside = true, l1_armed = true, l1_hub = true, l1_dorms = true, l1_shop = true, l1_sump = true, l1_tunnel = true, l1_second = true,
+		l1_breakers = true, l1_power = true, l1_awake = true, l1_pumps_clear = true, puzzle_boiler = true, l1_shaft = true}
+	var before := "Go through the shaft door and follow the voice"
+	await open("l1_station", flags, "CheckGallery", {l1_station = {objective = before}})
+	check(Game.objective == before, "Station Nine: on the stairs of the shaft it says '%s'" % Game.objective)
+	place.player.global_position = Vector3(0, -23.9, -98)
+	await ticks(20)
+	saved("l1_gallery", "CheckLift", "Take the lift down")
+	await close()
+	# A save made at the lift before it said so
+	flags.l1_gallery = true
+	await open("l1_station", flags, "CheckLift", {l1_station = {objective = before, zones = {LiftStation = true}}})
+	await ticks(20)
+	check(Game.objective == "Take the lift down", "Station Nine: back at the lift it says '%s'" % Game.objective)
+	await close()
 
 func _workings() -> void:
 	await open("l2_workings", {l2_seen_yard = true, puzzle_switchyard = true, l2_pump_seen = true}, "CheckPump")

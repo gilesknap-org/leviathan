@@ -47,7 +47,9 @@ func _physics_process(delta: float) -> void:
 		HeightsParts.play(_boats.pick_random(), "swan", Vector3.ZERO, 0.0, 1.0, 25.0)
 	if running:
 		_at += speed * delta
-	_place()
+	# The other machine has them from the host
+	if not Coop.guest:
+		_place()
 
 func _place() -> void:
 	for i in _boats.size():

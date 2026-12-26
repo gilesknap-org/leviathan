@@ -498,7 +498,8 @@ func _left(at: int, loaded: Dictionary, reserve: Dictionary, injectors: int, fla
 			theirs.loaded[id] = clampi(_whole(loaded.get(id)), 0, 99)
 	for kind: StringName in Loadout.MAX_RESERVE:
 		theirs.reserve[kind] = clampi(_whole(reserve.get(kind)), 0, Loadout.MAX_RESERVE[kind])
-	theirs.injectors = clampi(injectors, 0, Loadout.MAX_INJECTORS)
+	# One over, for what may be wrapped in a napkin
+	theirs.injectors = clampi(injectors, 0, Loadout.MAX_INJECTORS + 1)
 	theirs.flares = clampi(flares, 0, Loadout.MAX_FLARES)
 	theirs.current = current if theirs.has_weapon(current) else &""
 	_keep()
@@ -522,7 +523,7 @@ func share(what: Pickup, taker: Player) -> bool:
 	var icon := what.item if kind == &"weapon" else kind
 	var found := false
 	if Coop.mine(taker) or not what.dropped or kind in [&"amber", &"key", &"weapon"]:
-		var text := what.give(Game.loadout, me, taker == me)
+		var text := what.give(Game.loadout, me, taker == me or _unarmed())
 		if text:
 			found = true
 			Game.item_taken.emit(icon, text)
@@ -552,8 +553,12 @@ func _got(at: int, icon: StringName, text: String, ammo: Dictionary, _spare: Dic
 	Game.loadout.give(&"injectors", injectors, Loadout.MAX_INJECTORS)
 	Game.loadout.give(&"flares", flares, Loadout.MAX_FLARES)
 	Game.item_taken.emit(icon, text)
-	if draw and _me() and WeaponData.load_id(icon).slot > 0:
+	if (draw or icon in WeaponData.ALL and _unarmed()) and _me() and WeaponData.load_id(icon).slot > 0:
 		_me().arsenal.select(icon)
+
+## No gun in hand: then what the other one finds is drawn here as well. Else whoever did not take it stands there with empty hands.
+func _unarmed() -> bool:
+	return _me() and _me().arsenal.current in [&"", &"spanner"]
 
 ## An improvement was bought at the bench on this machine.
 func bought(weapon: StringName, id: StringName) -> void:

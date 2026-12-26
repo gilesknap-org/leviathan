@@ -58,7 +58,8 @@ func puppet() -> HeightsHaldieModel:
 	return model as HeightsHaldieModel
 
 func targetable() -> bool:
-	return alive and not riding
+	# Whoever joins again during his fight has not been told that he got down
+	return alive and (not riding or _fighting)
 
 func _physics_process(delta: float) -> void:
 	machine_wait = maxf(machine_wait - delta, 0.0)
@@ -71,17 +72,35 @@ func _physics_process(delta: float) -> void:
 	puppet().hatch_open = move_toward(puppet().hatch_open, 1.0 if open > 0.0 or not alive else 0.0, delta * 4.0)
 	super(delta)
 	_treat -= delta
-	if alive and _treat <= 0.0 and _rivets() < 12:
+	if alive and _treat <= 0.0 and _crowd().any(func(p: Player) -> bool: return p.alive and _rivets(p) < 12):
 		_treat = 22.0
 		treat(16)
 
-func _rivets() -> int:
-	return int(Game.loadout.reserve.get("rivets", 0)) + int(Game.loadout.loaded.get(&"rivet_gun", Game.loadout.loaded.get("rivet_gun", 0)))
+func _rivets(of: Player) -> int:
+	var bag := Coop.supplies(of)
+	return int(bag.reserve.get("rivets", 0)) + int(bag.loaded.get(&"rivet_gun", bag.loaded.get("rivet_gun", 0)))
+
+func _crowd() -> Array[Player]:
+	var me := HeightsParts.player(self)
+	var out: Array[Player] = []
+	if Coop.together():
+		out = Coop.players()
+	elif me:
+		out.append(me)
+	return out
+
+## Of two, whoever has least to shoot with.
+func _neediest() -> Player:
+	var best: Player
+	for p in _crowd():
+		if p.alive and (not best or _rivets(p) < _rivets(best)):
+			best = p
+	return best
 
 ## Something for the crowd. He throws whatever is in his hopper, and it is mostly rivets. It lands near whoever he is playing with.
 func treat(count: int, what := &"rivets") -> void:
 	var map := get_world_3d().navigation_map
-	var crowd := HeightsParts.player(self)
+	var crowd := _neediest()
 	var from := crowd.global_position if crowd and _dry(crowd.global_position) else global_position + forward() * 5.0
 	var at := NavigationServer3D.map_get_closest_point(map, from + Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU) * 3.0)
 	Pickup.drop(get_parent(), at + Vector3.UP * 0.6, what, count)
@@ -223,7 +242,7 @@ func _phase_started() -> void:
 	puppet().broken = 0.45 if phase == 2 else 1.0
 	_hatch = 7.0
 	treat(16)
-	if phase == 3 and Game.loadout.injectors < 2:
+	if phase == 3 and _crowd().any(func(p: Player) -> bool: return Coop.supplies(p).injectors < 2):
 		treat(1, &"injector")
 	_party(1 + int(Tuning.difficulty == Tuning.NIGHTMARE))
 	if phase == 3:

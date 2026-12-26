@@ -21,6 +21,10 @@ func _direct() -> void:
 	for id_: String in PLACES:
 		_kin[id_] = Game.level.find_child("Kin" + id_, true, false)
 	var tully := actor(TULLY, HERE + Vector3(0.95, 0, -0.1), 8.0)
+	var pal := other(HERE + Vector3(2.05, 0, 0.4), 6.0)
+	if pal:
+		pal.lit(false)
+		pal.look(PLACES.B + Vector3(0, 1.9, 0))
 	_real = get_tree().get_first_node_in_group(&"biscuit")
 	if _real:
 		_real.hide()

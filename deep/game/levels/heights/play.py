@@ -49,7 +49,9 @@ def zones(L):
     L.node("ObjectiveMarker", (57, 1.5, 0), name="BearingSea", until_flag="heights_seen")
     L.node("ObjectiveMarker", (20.5, 2.3, 38.7), name="BearingCage", when_flag="heights_arcade_done", until_flag="heights_token_arcade")
     L.node("ObjectiveMarker", (26.7, 1.75, -23.1), name="BearingWindow", when_flag="puzzle_railway", until_flag="heights_token_golf")
-    L.node("ObjectiveMarker", (6, 4.8, -27), name="BearingCable", when_flag="heights_all_tokens")
+    L.node("ObjectiveMarker", (6, 1.4, -1.5), name="BearingParade", when_flag="heights_all_tokens", until_flag="heights_parade_done")
+    L.node("ObjectiveMarker", (3.0, T + 1.2, -26.4), name="BearingSlot", when_flag="heights_parade_done", until_flag="heights_paid")
+    L.node("ObjectiveMarker", (6, 4.8, -27), name="BearingCable", when_flag="heights_paid")
 
 
 def machines(L):
@@ -134,6 +136,7 @@ def things(L, B):
             L.pickup(k, x, y, z, n, reach=not (k == "rivets" and x == 34.6))
     for i, (x, y, z) in enumerate(((-11.6, 1.37, 28.6), (18.6, -1.6, 38.2), (-3.0, G, -40.6), (45.4, 0, -36.4), (50.6, 7.2, 15.9), (-28.6, 0, -13.2))):
         L.pickup("amber", x, y, z, 1, reach=i not in (0, 4))
+    L.pickup("weapon", 31.75, 1.63, 28.47, item="rivet_gun", name="GalleryGun", still=True)     # on the counter, for whoever left Station Nine with the spanner only
     keepsakes(L, B)
     L.secret("SecretTower", (-13.8, 0.6, 27.4), (-10.2, 3.6, 30.6), "Back in Five Minutes", reach=False); L.secret("SecretUnder", (8, -2, 30), (22, 0.1, 40), "Under the Boardwalk"); L.secret("SecretControl", (-5, G, -42), (9, G + 2.6, -38.5), "Sky Control")
     L.secret("SecretHelter", (48, 7, 12.6), (52, 10, 16.4), "Top of the Slide", reach=False); L.secret("SecretDucks", (27, 0.6, 40.2), (37.6, 3, 41.8), "Behind the Ducks")

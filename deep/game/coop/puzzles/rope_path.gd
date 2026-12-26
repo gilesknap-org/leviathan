@@ -42,10 +42,8 @@ func lay() -> PackedVector3Array:
 		out.append(Vector3.INF if bend.ring else bend.at.snapped(Vector3.ONE * 0.01))
 	return out
 
-func measure_with(lay_: PackedVector3Array, a: Vector3, b: Vector3) -> float:
-	return measure(points(a, b) if lay_ == lay() else _bent(lay_, a, b))
-
-func _bent(lay_: PackedVector3Array, a: Vector3, b: Vector3) -> PackedVector3Array:
+## The line between these two ends, going round as it does on the other machine.
+func bent(lay_: PackedVector3Array, a: Vector3, b: Vector3) -> PackedVector3Array:
 	var ring := _ring()
 	var out := PackedVector3Array([a])
 	for at in lay_:

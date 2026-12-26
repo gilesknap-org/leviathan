@@ -20,6 +20,10 @@ const PIPES := [
 	[[Vector3(0.36, 2.91, 0.27), Vector3(0.11, -0.16, -0.98), 0.22], [Vector3(-0.67, 2.5, 0.27), Vector3(-0.16, -0.14, -0.98), 0.12]],
 	[[Vector3(0.77, 2.56, 0.27), Vector3(0.02, 0.01, -1.0), 0.22], [Vector3(-1.2, 2.35, 0.27), Vector3(0.01, 0.01, -1.0), 0.12]],
 	[[Vector3(0.39, 2.71, 0.27), Vector3(-0.08, 0.1, -0.99), 0.22]]]
+## Where the feed runs along the wall on the right, from the first socket to the shutter it does not reach any more: points in
+## the middle of the way, at the height of the cable.
+const FEED: Array[Vector3] = [Vector3(1.0, -2.6, -25.6), Vector3(2.1, -2.9, -26.4), Vector3(3.2, -3.2, -27.2), Vector3(4.1, -3.45, -28.05),
+	Vector3(5.0, -3.7, -28.9), Vector3(5.45, -3.75, -29.55), Vector3(5.9, -3.8, -30.2)]
 const SUMP := AABB(Vector3(-8, -9, -54), Vector3(24, 8.5, 32))
 
 var sockets: Array[PowerSocket] = []
@@ -59,6 +63,7 @@ func _ready() -> void:
 	release.thrown.connect(_opened)
 	_hatch()
 	_drain.call_deferred()
+	_feed.call_deferred()
 	_hold_the_fight.call_deferred()
 
 func _physics_process(_delta: float) -> void:
@@ -86,6 +91,29 @@ func _drain() -> void:
 			if sheet is WaterVolume:
 				water = sheet
 				water.add_to_group(&"live_water")
+
+## A cable from the first socket to the first dead shutter: what belongs together, for whoever looks where it goes.
+func _feed() -> void:
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	if not is_inside_tree():
+		return
+	var space := get_world_3d().direct_space_state
+	var way := PackedVector3Array([sockets[0].to_global(Vector3(0, 0.24, 0.02)), sockets[0].to_global(Vector3(0, 0.6, 0.05))])
+	for i in FEED.size():
+		var along := FEED[mini(i + 1, FEED.size() - 1)] - FEED[maxi(i - 1, 0)]
+		var right := along.cross(Vector3.UP).normalized()
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(FEED[i], FEED[i] + right * 4.0, Layers.WORLD))
+		if hit:
+			var at: Vector3 = hit.position + hit.normal * 0.05
+			# It hangs a little between its clips.
+			way.append(way[-1].lerp(at, 0.5) + Vector3.DOWN * 0.07)
+			way.append(at)
+	var head := place(0, Vector3(1.32, FRAME - 0.42, 0.42))
+	way.append(way[-1].lerp(head.origin, 0.5) + Vector3.DOWN * 0.1)
+	way.append(head.origin)
+	way.append(place(0, Vector3(0.95, FRAME - 0.42, 0.34)).origin)
+	LaidCable.make(self, "Feed", way)
 
 ## The other way to the breaker, down the ladder from the safe room, is bolted from below until this is done.
 func _hatch() -> void:
