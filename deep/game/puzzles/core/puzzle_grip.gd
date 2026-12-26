@@ -127,12 +127,10 @@ func _process(delta: float) -> void:
 	if not down:
 		release()
 
-## So many places are no tap, however short. What slides is at its next place by then. What turns has gone past it, for
-## a look on to the next piece turns it as well: across to the next pipe and down one is more than a quarter turn.
+## So many places are no tap, however short: by then it is at its next place. A pipe has gone past it, for a look on to
+## the next piece turns it as well: across to the next pipe and down one is more than a quarter turn.
 func _far() -> float:
-	if not piece.wraps:
-		return 0.5
-	return 2.0 if piece.count <= 4 else 1.0
+	return 2.0 if piece.wraps and piece.count <= 4 else 0.5
 
 func _sticks() -> Vector2:
 	if not Controls.pad_active:
