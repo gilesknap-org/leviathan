@@ -65,8 +65,8 @@ func _process(_delta: float) -> void:
 func _celebrate(now: bool) -> void:
 	var tween := create_tween().set_parallel()
 	var time := 0.01 if now else 2.2
-	tween.tween_property(_lamp_under, "emission_energy_multiplier", 0.15, time)
-	tween.tween_property(_glow, "base_energy", 0.3, time)
+	tween.tween_property(_lamp_under, "emission_energy_multiplier", 0.5, time)
+	tween.tween_property(_glow, "base_energy", 0.7, time)
 	# A thread of light from mark to mark: where the light went, if it was the light that went.
 	for i in _track.size():
 		var paint: StandardMaterial3D = _track[i].material_override
@@ -97,7 +97,7 @@ func _build() -> void:
 		m.block("wood", Vector3(0.2, 1.12, 0.06), Vector3(s * 0.95, 0, -0.02), 0.01)
 	m.block("steel_dark", Vector3(1.72, 1.14, 0.05), Vector3(0, 0, -0.065), 0.005)
 	m.build(_board, "Frame")
-	_lamp_under = PuzzleLook.glow(Color("ffe9c4"), 0.08, true)
+	_lamp_under = PuzzleLook.glow(Color("ffe9c4"), 0.3, true)
 	_lamp_under.albedo_color = Color("d8cfb8")
 	var pane := Mold.new()
 	pane.card("", Vector2(1.72, 1.14), Vector3(0, 0, -0.012))
@@ -241,7 +241,7 @@ func _things() -> void:
 	lamp.energy = 0.8
 	lamp.reach = 4.0
 	add_child(lamp)
-	_glow = Shell.light(self, Vector3(0, 1.75, -1.7), Color("ffe3b4"), 0.15, 2.6)
+	_glow = Shell.light(self, Vector3(0, 1.75, -1.7), Color("ffe3b4"), 0.4, 2.6)
 
 func way_in() -> Vector3:
 	return Vector3(0, 0, -0.75)

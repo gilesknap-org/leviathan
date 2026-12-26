@@ -76,7 +76,8 @@ func _people(camera: Camera3D) -> Array[Dictionary]:
 		var top: Node = s
 		while top.get_parent() and not top is Actor and not top is CoopExtra and top.scene_file_path == "":
 			top = top.get_parent()
-		out.append({skeleton = s, id = "%s:%s" % [top.name, top.scene_file_path.get_file().get_basename() if top.scene_file_path else s.get_parent().name], node = top})
+		# Several of a kind bear one name; whom they hang on tells them apart
+		out.append({skeleton = s, id = "%s:%s" % [top.get_parent().name, top.scene_file_path.get_file().get_basename() if top.scene_file_path else s.get_parent().name], node = top})
 	return out
 
 func _eye(camera: Camera3D, space: PhysicsDirectSpaceState3D) -> void:

@@ -4,6 +4,9 @@ extends Staging
 # The well is x 0..4, z -104..-100, from the station at -24 to the landing at -36; the door is at z -96.
 # Marlow is in the picture here, from behind and from the side, and so is Moss when two play; both screens show the same.
 
+## Named here so that Warmup reads them ahead: read as the scene begins, they stop the picture for more than half a second.
+const MARLOW := "res://models/people/marlow.glb"
+const MOSS := "res://models/people/moss.glb"
 const CAGE := Vector3(2, -28, -101.9)
 ## The red lever on the cage's right wall, in the cage's own space. Marlow's hand is on it as the scene begins.
 const LEVER := Vector3(1.03, 1.2, -0.5)
@@ -51,13 +54,9 @@ func _direct() -> void:
 	# Before they go, they stand in the level's cage: the same places, four metres higher.
 	var up := Vector3(CAGE.x, -24.0, CAGE.z)
 	_tully = actor(TULLY, up + Vector3(-0.55, 0.0, 0.1), 180.0)
-	_marlow = me(up)
-	_moss = other(up)
-	if _marlow.number == 1:
-		# On Moss's screen it is the same picture.
-		var swap := _marlow
-		_marlow = _moss
-		_moss = swap
+	var cast := both(up, 0.0, up, 0.0)
+	_marlow = cast[0]
+	_moss = cast[1]
 	_stand(_marlow, self, up + Vector3(0.5, 0.0, LEVER.z - 0.14), -90.0)
 	_marlow.suit.shaped.connect(_hand_on_lever)
 	if _moss:

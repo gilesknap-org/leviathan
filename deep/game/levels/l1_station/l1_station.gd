@@ -6,6 +6,10 @@ const PLACES := {&"l1_dorms": "dormitories", &"l1_shop": "workshop", &"l1_tunnel
 const SIEGES: Array[String] = ["CommonFight", "ShopFight", "HubAmbush", "TunnelFight", "PumpFight"]
 const SIEGE_LOOK := 4.0
 const THE_BOTTOM := -60.0
+const SWITCH := Vector3(40, 1.4, -87.3)
+## Seconds the main lever takes from the first pull until it is home, and how far round it goes, in degrees.
+const LEVER := 1.0
+const UP := 120.0
 
 @onready var _world: WorldFx = $World
 
@@ -157,10 +161,9 @@ func _count() -> void:
 
 ## The lights walk away from the switch, through the whole station, and everything in it hears them.
 func _power() -> void:
-	_world.set_power("main", true, 7.0, player.global_position)
-	_world.swap_look("station", "station_lit", 5.0)
-	_board(true, 0.7)
-	Sfx.play(&"power_up")
+	_world.set_power("main", true, 8.0, SWITCH, LEVER)
+	_world.swap_look("station", "station_lit", 6.0)
+	_board(true, LEVER)
 	# No knock until Marlow asks for quiet
 	_world.since = -120.0
 	await Story.cutscene(&"cs_power")
@@ -179,13 +182,23 @@ func _on_power_line(id: StringName) -> void:
 
 ## The big switchboard: its handle and its two rows of lamps.
 func _board(on: bool, seconds: float) -> void:
-	(find_child("BoardOff") as Node3D).visible = not on
-	(find_child("BoardOn") as Node3D).visible = on
 	var handle: Node3D = find_child("MainSwitch").get_node("Model")
+	var lamps := func() -> void:
+		(find_child("BoardOff") as Node3D).visible = not on
+		(find_child("BoardOn") as Node3D).visible = on
 	if on and seconds:
-		create_tween().set_trans(Tween.TRANS_BACK).tween_property(handle, "rotation:x", deg_to_rad(-120.0), seconds)
-	elif on:
-		handle.rotation.x = deg_to_rad(-120.0)
+		# It sticks, and then it goes all at once
+		var pull := create_tween()
+		pull.tween_property(handle, "rotation:x", deg_to_rad(12.0), seconds * 0.55).set_trans(Tween.TRANS_SINE)
+		pull.tween_property(handle, "rotation:x", deg_to_rad(UP), seconds * 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		pull.tween_callback(func() -> void:
+			lamps.call()
+			Sfx.play(&"spanner_hit_metal", SWITCH, -4.0)
+			Sfx.play(&"power_up"))
+		return
+	lamps.call()
+	if on:
+		handle.rotation.x = deg_to_rad(UP)
 
 ## Somebody's gramophone, below the lift. Barely there from the platform; plain enough at the door.
 func _waltz() -> void:

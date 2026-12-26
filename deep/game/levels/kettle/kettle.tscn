@@ -1313,7 +1313,7 @@ transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 11.3
 [node name="Pendant12" type="Node3D" parent="Play" unique_id=1044652970]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 2.35, 3.1)
 script = ExtResource("18_aer4n")
-energy = 0.8
+energy = 2.0
 reach = 3.4
 
 [node name="Note82" type="Node3D" parent="Play" unique_id=1172614426]
