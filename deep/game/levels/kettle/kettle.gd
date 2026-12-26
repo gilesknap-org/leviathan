@@ -90,7 +90,8 @@ func _start() -> void:
 	if not Game.checkpoint_id:
 		if visit == 1:
 			# Let in, while the scene was looking the other way.
-			player.place(stop.spawn_transform())
+			var at := stop.spawn_transform()
+			player.place(CoopPeople.beside(get_world_3d().direct_space_state, at) if Coop.number(player) else at)
 		stop.activate()
 	_power()
 	for meal: Meal in get_tree().get_nodes_in_group(&"meal"):
@@ -102,7 +103,12 @@ func _start() -> void:
 	_watch_window()
 	_house_sounds()
 	if visit == 1 and not Game.flag(SCRATCH):
-		_threat()
+		if Coop.guest:
+			Game.flag_changed.connect(func(id: StringName, _v: Variant) -> void:
+				if id == SCRATCH:
+					scratch())
+		else:
+			_threat()
 	settled = true
 
 ## Half the lights, then most, then all of them.

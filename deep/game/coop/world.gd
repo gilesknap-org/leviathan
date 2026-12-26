@@ -100,9 +100,9 @@ func tell(node: Node, what: StringName, value: Variant, often: bool) -> void:
 	if not Coop.together():
 		return
 	if often:
-		_tell_often.rpc_id(Coop.link.other, Coop.tale.epoch, path_of(node), what, value)
+		_tell_often.rpc_id(Coop.link.other, Coop.tale.epoch, "." if node is Level else path_of(node), what, value)
 	else:
-		_tell.rpc_id(Coop.link.other, Coop.tale.epoch, path_of(node), what, value)
+		_tell.rpc_id(Coop.link.other, Coop.tale.epoch, "." if node is Level else path_of(node), what, value)
 
 @rpc("authority", "call_remote", "reliable")
 func _tell(epoch: int, path: String, what: StringName, value: Variant) -> void:
@@ -115,7 +115,7 @@ func _tell_often(epoch: int, path: String, what: StringName, value: Variant) -> 
 func _told(epoch: int, path: String, what: StringName, value: Variant) -> void:
 	if not Coop.tale.here(epoch):
 		return
-	var node := node_at(path)
+	var node := Game.level if path == "." else node_at(path)
 	if node and node.has_method(&"coop_told"):
 		node.call(&"coop_told", what, value)
 

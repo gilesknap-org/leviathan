@@ -34,6 +34,7 @@ var _clock := 0.0
 func _ready() -> void:
 	add_to_group(&"heights_wheel")
 	_rotor = HeightsParts.part(self, "wheel")
+	_rotor.add_to_group(&"coop_moving")
 	add_child(_rotor)
 	for i in CARS:
 		var car := HeightsParts.body(&"wood")
@@ -68,6 +69,10 @@ func _ready() -> void:
 	_cars[0].add_child(_blink)
 	if Game.flag(&"saved_dobbs"):
 		_run_free()
+	elif Coop.guest:
+		Game.flag_changed.connect(func(id: StringName, _v: Variant) -> void:
+			if id == &"saved_dobbs":
+				_let_him_go())
 	_place()
 
 func _run_free() -> void:
@@ -81,33 +86,43 @@ func _pull(player: Player) -> void:
 	if free or holding:
 		return
 	Sfx.play(&"switch", _lever.global_position, 4.0)
-	holding = true
 	_lever.enabled = false
 	_alone = 0.0
-	if not _hum:
-		_hum = HeightsParts.play(self, "wheel_organ", Vector3(0, -8, 0), 0.0, 1.0, 90.0, true)
-	elif _hum.stream:
-		_hum.stream_paused = false
+	Coop.tell(self, &"turn", true)
 	if fight and not fight.running and not fight.done:
 		fight.start()
 	Game.set_objective("Stay by the lever")
 	player.view.add_trauma(0.15)
 
+## On both machines: the organ, and whether somebody holds it going. The host turns it.
+func coop_told(what: StringName, value: Variant) -> void:
+	if what == &"wave":
+		_dobbs.wave()
+		return
+	holding = value
+	if holding and not _hum:
+		_hum = HeightsParts.play(self, "wheel_organ", Vector3(0, -8, 0), 0.0, 1.0, 90.0, true)
+	elif _hum and (_hum.stream or not holding):
+		_hum.stream_paused = not holding
+
 func _stop() -> void:
-	holding = false
+	Coop.tell(self, &"turn", false)
 	_lever.enabled = true
 	Sfx.play(&"metal_groan", global_position + Vector3.DOWN * 6.0, 6.0)
-	if _hum:
-		_hum.stream_paused = true
 	Game.set_objective("Pull the lever again")
 
 func _physics_process(delta: float) -> void:
 	_clock += delta
+	_blink.light_energy = 3.0 * pow(0.5 + 0.5 * sin(_clock * 3.2), 4.0)
+	if Coop.guest:
+		# It goes round as the host says; here only the gates
+		for i in CARS:
+			_gate(i)
+		return
 	var want := 0.0
 	if holding:
 		want = PI / RESCUE
-		var p := HeightsParts.player(self)
-		_alone = _alone + delta if p and p.global_position.distance_to(to_global(booth)) > LEASH else 0.0
+		_alone = 0.0 if HeightsParts.anyone(self, to_global(booth), LEASH) else _alone + delta
 		if _alone > 2.5:
 			_stop()
 		if angle >= PI:
@@ -122,7 +137,6 @@ func _physics_process(delta: float) -> void:
 		if free:
 			angle = fposmod(angle, TAU)
 		_place()
-	_blink.light_energy = 3.0 * pow(0.5 + 0.5 * sin(_clock * 3.2), 4.0)
 
 func _place() -> void:
 	_rotor.rotation.x = angle
@@ -133,16 +147,18 @@ func _place() -> void:
 		var car := _cars[i]
 		car.position = at
 		car.rotation.x = sin(_clock * 0.8 + i * 1.7) * 0.012 * minf(speed * 20.0, 1.0)
-		var low := at.y < -RADIUS + 1.0
-		for g: CollisionShape3D in _gates[i]:
-			g.disabled = low
+		_gate(i)
+
+func _gate(i: int) -> void:
+	var low := _cars[i].position.y < -RADIUS + 1.0
+	for g: CollisionShape3D in _gates[i]:
+		g.disabled = low
 
 func _greet() -> void:
-	var p := HeightsParts.player(self)
-	if not p or p.global_position.distance_to(to_global(booth)) > 7.0 or Story.in_cutscene or Game.in_combat():
+	if not HeightsParts.anyone(self, to_global(booth), 7.0) or Story.in_cutscene or Game.in_combat():
 		return
 	_greeted = true
-	_dobbs.wave()
+	Coop.tell(self, &"wave")
 	var lines: Array = Story.script_data.get("chatter", {}).get("dobbs", {}).get("found", [[]])[0]
 	for line: Dictionary in lines:
 		await Story.say_line(line)
@@ -153,14 +169,17 @@ func _arrive() -> void:
 	speed = 0.0
 	_place()
 	Game.set_flag(&"saved_dobbs")
-	HeightsParts.chirp(self, "coin", 0.8)
+	HeightsParts.share(self, "coin", 0.8)
 	Game.toast.emit("Mr Dobbs has gone to put the kettle on", &"")
 	rescued.emit()
+	await _let_him_go()
+	Game.set_objective(HeightsLevel.goal())
+
+func _let_him_go() -> void:
 	await get_tree().create_timer(4.0, false).timeout
 	_dobbs.hide()
 	_blink.hide()
 	free = true
-	Game.set_objective(HeightsLevel.goal())
 
 ## Somebody is looking: wave.
 func telescope() -> void:

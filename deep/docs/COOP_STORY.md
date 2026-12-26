@@ -20,7 +20,7 @@ One game, one map, one story. A second player changes three things: the main puz
 | Puzzle | One | The other | State |
 |---|---|---|---|
 | Steam pipes, Station Nine | the pipes, and where they leak | gauges, steam lever, the urn's tap | built |
-| Model railway, Halden Heights | the trains and what they carry | the points and the orders | later |
+| Model railway, Halden Heights | the trains and what they carry | the points and the orders | section 11, with the first delivery |
 | Ore carts, the Workings | drives the engine from its cab, and feels the weight | points and hook, on the ground | designed, section 8 |
 | Word cards, the Cisterns | reads her log | strips and cards | later |
 | Lighthouse, Topside | shutters, and the marks on the coast | the prisms | later |
@@ -80,7 +80,7 @@ Whether it is fun, no test can say: two people play each step before the next is
 
 ## 8. The Workings for two
 
-*Design of 26 December 2026, for the director. Nothing of it is built. The rooms in [COOP_PUZZLES.md](COOP_PUZZLES.md) 8, 9 and 11 hold the drawings; where the two pages differ, this one counts.*
+*Design of 26 December 2026, for the director. Being built from 26 December, the Switchyard first. The rooms in [COOP_PUZZLES.md](COOP_PUZZLES.md) 8, 9 and 11 hold the drawings; where the two pages differ, this one counts.*
 
 The level's word is **weight**. Station Nine taught them to hold each other; here they are each other's load.
 
@@ -159,12 +159,52 @@ The jetty and the tunnel are a small job. I would do them before the Workings.
 
 - **The Kettle** (twice). Small. Either player's door takes both away at once: it must wait for both. The figure at the round window goes only for the host's eyes.
 - **Halden Heights.** Large. The railway for two. The cable car leaves with one aboard. Golf, telescope and strength tester take over one player's screen: try each from both sides. Falls are minded per machine already. Two scenes.
-- **The Cisterns.** Large. The word cards for two. **If the host is down as the last stand stops, the Eye never opens.** Each machine runs that stand, the stampede and the breath for its own player; they must become one. The tide locks when only one is through. Two scenes, one of them the reveal.
+- **The Cisterns.** Large. The word cards for two. *Cured: with the host down as the last stand stopped, the Eye never opened.* Each machine runs that stand, the stampede and the breath for its own player; they must become one. The tide locks when only one is through. Two scenes, one of them the reveal.
 - **Topside.** Medium. The lighthouse for two. The rope lowers whoever takes it and ends the level for both. The mast: one lifts, one scene. Biscuit follows the host.
 - **The Fever.** Large. The nerve for two drums. A raft on the canal knows one rider. Each machine measures the ride through the bore by its own player. The meeting with the wardens moves only the host, and afterwards the wardens stay by the host. The siege.
 - **The Garden.** Medium. The song for two. The strider sets off with whoever is on it and listens only for the host when it is called back. The last ring takes both as soon as one is through.
-- **The Engine.** Largest. Each column of her breath lifts one body at a time. The rising water is measured by one player's height, so the other may be far above or below it. The bore is pulled by one. **If the host is down as she is answered, the end never comes.** Boarding ends it for both. Two scenes and the ending.
+- **The Engine.** Largest. Each column of her breath lifts one body at a time. The rising water is measured by one player's height, so the other may be far above or below it. The bore is pulled by one. *Cured: with the host down as she was answered, the end never came.* The rope waits for both. Two scenes and the ending.
 
-**Common to all:** ends that wait for both, one helper for it; `player` where any player is meant; the partner's mark in eleven scenes; the save when the host is down (cured with the Workings).
+**Common to all, done on `coop/cues-and-ends`:** ways out wait for both and for whoever is down (`Level.way_out()`, `Interactable.takes_all`); what the story does next waits for the host to be helped up (`Coop.until_up()`), and so does a save; the partner has a place in every scene. **Still to do in each level:** `player` where any player is meant.
 
-**Order: one question for the director.** In the story, the Kettle, Heights and the Kettle again lie between Station Nine and the Workings. If the Workings opens first, two jump over them, their save stands past them, and they meet the cable car's far end without its near one. I would open the Kettle and Heights with the Workings, with ends that wait for both and scenes for two, and let the railway for two follow. Until then either of them can solve it, as the optional ones.
+**Order, decided by the director on 26 December: strictly that of the story.** Two play each part as it is ready and jump over nothing. First delivery: the Kettle, Halden Heights with the railway for two, the Kettle again. Second: the Workings. A place for the third spur of the Workings comes last, and only if Giles and Noah do not find the shaft too much the same.
+
+## 11. The railway for two, and the rest of Halden Heights
+
+**The railway.** One player: untouched. The table fills the middle of its room, and both long sides can be reached. For two it gets two posts, one on each side, back to back over the village.
+
+- *In front, by the door: the driver.* Turntable, GO and ALL HOME, as now. The wagons are covered; what is under the canvas is chalked on the end of each stall, which faces the front. GO becomes a handle: the train runs for as long as it is held, and stops on the line when it is let go.
+- *Behind: the signalman.* The three points are worked from a frame of three levers here, and the boards at the four ends face this side: who gets what. The levers have springs. One goes over for as long as it is held, and nobody can hold two.
+
+As now, every train throws the points behind it, so each train finds them differently. A train passes two sets, and often both must be put right: the signalman holds the first, calls, runs along to the second, and the driver keeps the train waiting on the line between them. The driver knows the freight and not the address, the signalman the address and not the freight. A train that ends up wrong comes home by itself, alone; the others stay. The quarry is still shut.
+
+*Why it needs both:* GO and a lever must be held at once, on opposite sides of a table 4 m deep. *Why nobody is held up for long:* any order of trains can work, and nothing is lost but one trip. *Left alone for 30 s*, or having asked Tully for help, one has the railway of one player. The rules underneath stay `route()`; saved is which trains have arrived, so an old save loads. What tells the two what to do: a chalked arrow from stall to handle, the boards, and the frame with its three numbered levers and the same numbers at the points. No new words but the plates; "GO", "ALL HOME" and the names of the freight are on the table already.
+
+*Built* (`puzzles/railway/signal_frame.gd`). Found while building: the boards have the colours of the trains, so the signalman could have matched them without a word; for two all three engines are green. Each set of points has its number on a post, with an arrow over it that only the back can see. The levers stand 2.3 m apart. Tried by `test railway_two` (every state of the points and three orders of trains; stopping on the line; saves; going on alone) and by `pair.gd level=heights only=railway` (two processes, real keys, both in both places). New words: `docs/copy/heights_coop_draft.json`.
+
+**The ways out** (built): the cable car waits until both stand in it, the Kettle's doors until both are near and on their feet. Whoever comes first reads "Wait for Moss" or "Wait for Marlow".
+
+**Golf, telescope, strength tester.** *As they are, whoever plays them as the guest takes over the host's screen, because the host carries out what the guest presses.* Each gets the same cure: the hands and the camera run on the machine of whoever plays, and only what lasts goes to the host.
+
+- *Golf:* one ball for each hole, as now. Whoever stands at a tee plays that hole; the other sees the ball roll and may play another hole meanwhile. Strokes count together on one card. The mill and the cloud run on the shared clock.
+- *Telescope, slide, photograph:* for each their own. The wheel hears of a look through the telescope from either.
+- *Strength tester:* one swings, the other sees the puck and the score. One thing extra for two, on the same spot: if the other one swings a spanner at the plate in the same moment, the bell rings, and the card says "Two foremen", which it can say already.
+
+**Built besides** (branch `coop/heights`), each found by letting the guest use it while the host was elsewhere (`pair.gd level=heights only=pastimes`, `level=kettle only=pastimes`):
+
+- *Shooting gallery:* either starts it, both shoot for one card, and each has the house's rivets for as long as they stand there. It ends when the time is up or nobody is near.
+- *Big wheel:* it is held as long as one of the two is near. The other may fight, or watch. Both ride in one car.
+- *Tokens, keepsakes, meals, jukebox, desk bell:* gone, played, eaten or rung on both machines.
+- *A meal* is one order for both, as the flag is one; toast is an injector for each.
+- *Darts and dominoes:* each on their own machine, also at the same time; one scoreboard, kept by the host.
+- *Being measured* is Marlow's: the words are said to Marlow. Moss reads along.
+- *Chats:* one at a time for both; either may start one, and both hear and read it. It ends when whoever began it walks off.
+- *The parade's bags* are one for each. Later gifts land by whoever has fewest rivets.
+
+**From start to end:** `levels/heights/test/pair_day.gd`, by `net.gd acts=…`: two processes take the Kettle, the Heights and the Kettle again, on foot, with keys and mouse, taking turns at what one can do.
+
+**The end card** names the chapter it comes after, and no longer always Station Nine.
+
+**Also there:** falls are minded by each machine already; the parade and the arcade are fights and pass the test with two machines. The swans and the wheel are to be ridden by two in the test from start to end.
+
+**By whom.** I build the railway for two, the shared pieces and the test that plays all three from start to end. If the Heights builder is free: the three toys above, from this list, on a branch of their own from `coop/heights`.

@@ -12,6 +12,16 @@ func _direct() -> void:
 	pauses = {&"hgt_01": 2.7, &"hgt_02": 1.5, &"hgt_03": 4.4}
 	tail = 6.0
 	var tully := actor(TULLY, Vector3(60.2, 0, 0.1), 90.0)
+	# The other one comes in after Tully, and stays by the turnstile looking at that sun.
+	var pal := other(Vector3(60.3, 0, -0.95), 90.0)
+	if pal:
+		act(0.6, pal.walk.bind(PackedVector3Array([Vector3(58.2, 0, -0.95)])))
+		act(on(&"hgt_01", 0.4), func() -> void:
+			pal.walk(PackedVector3Array())
+			pal.play(&"idle")
+			pal.position = Vector3(55.3, 0, -1.7)
+			pal.rotation_degrees.y = 84.0
+			pal.look(HeightsSky.rail(NOON)))
 	# The look before the thing looked at.
 	shot(0.0, Vector3(53.6, 0.75, 1.1), Vector3(57.6, 1.2, 0.0), {to = Vector3(53.9, 0.75, 1.0), fov = 38.0, focus = 3.6})
 	act(0.0, tully.walk.bind(PackedVector3Array([Vector3(57.0, 0, 0.15)]), &"run"))

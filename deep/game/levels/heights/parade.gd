@@ -72,13 +72,11 @@ func start() -> void:
 	if _started or over:
 		return
 	_started = true
-	rolling = true
+	Coop.tell(self, &"rolls")
 	Story.direct(&"dh_parade")
 	_goody_bags()
-	_again = 2.6
 	_roll = HeightsParts.play(_float, "float_roll", Vector3.UP, 0.0, 1.0, 90.0, true)
 	_roll.stream_paused = true
-	HeightsParts.play(self, "tannoy", Vector3(6, 6, -8), 2.0, 1.0, 120.0)
 	var t := create_tween()
 	t.set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	t.tween_property(_door, "position:y", _door.position.y + 5.2, 2.6)
@@ -94,22 +92,32 @@ func start() -> void:
 		_put(minf(_at + d * 2.7 * clampf(minf(_at + 0.4, long - _at + 0.25), 0.25, 1.0), long))
 		_seat()
 	_roll.stop()
-	rolling = false
+	Coop.tell(self, &"stands")
 	await get_tree().create_timer(0.7, false).timeout
 	await haldie.jump_down(down)
+	Coop.tell(self, &"down")
 	fight.start()
 	haldie.alert(Coop.nearest(haldie.global_position).global_position)
 
+## On both machines: his tune, and that he is off the float.
+func coop_told(what: StringName, _value: Variant) -> void:
+	rolling = what == &"rolls"
+	if rolling:
+		_again = 2.6
+		HeightsParts.play(self, "tannoy", Vector3(6, 6, -8), 2.0, 1.0, 120.0)
+	elif what == &"down" and is_instance_valid(haldie):
+		haldie.riding = false
+
 ## Every spectator gets a bag: rivets, and something for the bruises. Again at every try.
 func _goody_bags() -> void:
-	var player := HeightsParts.player(self)
 	var map := get_world_3d().navigation_map
-	var row := 0.0
-	for gift: Array in [[&"rivets", 30], [&"injector", 1]]:
-		row += 1.0
-		var at := NavigationServer3D.map_get_closest_point(map, player.global_position + Vector3(-2.2, 0, row * 1.4 - 2.1))
-		Pickup.drop(self, at + Vector3.UP * 0.6, gift[0], gift[1])
-		Fx.burst(&"embers", at + Vector3.UP * 1.2, Vector3.UP, 0.8)
+	for player in Coop.players():
+		var row := 0.0
+		for gift: Array in [[&"rivets", 30], [&"injector", 1]]:
+			row += 1.0
+			var at := NavigationServer3D.map_get_closest_point(map, player.global_position + Vector3(-2.2, 0, row * 1.4 - 2.1))
+			Pickup.drop(self, at + Vector3.UP * 0.6, gift[0], gift[1])
+			Fx.burst(&"embers", at + Vector3.UP * 1.2, Vector3.UP, 0.8)
 
 func _on_phase(phase: int) -> void:
 	if phase > 1:
