@@ -626,6 +626,93 @@ func next() -> void:
 	check(await until(func() -> bool: return me.controlled), "both can move again")
 	await compare("scene")
 
+## The last chapter there is for two: a card that says so, back to where a game is chosen, and on from there once there is more.
+func rest() -> void:
+	if Game.level_id != &"l2_workings" and host:
+		Game.start_level(&"l2_workings")
+	check(await until(func() -> bool: return Game.level_id == &"l2_workings" and settled_now(), 30.0), "both are in the last chapter for two")
+	await meet("go")
+	if host:
+		Game.loadout.give_ammo(&"rivets", 7)
+		level.finish()
+	check(await until(func() -> bool: return level.hud._open is Summary), "both see the summary")
+	await meet("read")
+	var was: int = Coop.tale.epoch
+	(level.hud._open as Summary)._go_on()
+	check(await until(func() -> bool: return level.hud._open is CoopRestScreen), "both are told that there is no more yet")
+	check(Coop.tale.epoch == was and Game.level_id == &"l2_workings", "nobody is taken anywhere")
+	var had: Dictionary = Game.loadout.to_dict()
+	if host:
+		var save := SaveFile.read()
+		check(save.waiting and save.level == "l2_workings" and save.level_starts.has(Game.CARRIED), "the save waits for the next chapter")
+	await meet("told")
+	if host:
+		Coop.tale.go_home()
+	check(await until(func() -> bool: return Game.level == null and not Game.is_busy(), 12.0), "both have left the level")
+	var page: Screen = get_tree().current_scene._child
+	check(page is CoopLobbyScreen if host else page is CoopJoinScreen, "and are where a game is chosen: %s" % page)
+	check(Coop.active and Coop.link.other != 0, "still joined")
+	if host:
+		var says := page.find_children("*", "Button", true, false).map(func(b: Button) -> String: return b.text)
+		check(not says.any(func(t: String) -> bool: return t.begins_with("Continue")) and "Chapters" in says, "there is nothing to continue: %s" % [says])
+	else:
+		check(page.get(&"_status").text.begins_with("You are in"), "Moss is told to wait")
+	await meet("home")
+	# Another chapter has opened by the time they play again.
+	Coop.trying = [&"l2_workings", &"l3_cisterns"] as Array[StringName]
+	if host:
+		Game.open_what_waited()
+		var save := SaveFile.read()
+		check(not save.waiting and save.level == "l3_cisterns" and save.reached.has("l3_cisterns"), "the save now stands at the new chapter")
+		Game.continue_game()
+	check(await until(func() -> bool: return Game.level_id == &"l3_cisterns" and settled_now(), 30.0), "both go on into it")
+	var has := Game.loadout.to_dict()
+	check(str(has.reserve) == str(had.reserve) and str(has.weapons) == str(had.weapons), "with what they carried: %s and %s; before, %s and %s" % [has.reserve, has.weapons, had.reserve, had.weapons])
+	await compare("on")
+
+## The cable comes out. Not for long: nobody is counted out. For longer: each side finds the other gone, and Moss joins again.
+func cable() -> void:
+	var out: String = side.folder.path_join("cable_out")
+	await meet("go")
+	var with: int = Coop.link.other
+	var lost := [false]
+	Coop.partner_left.connect(func() -> void: lost[0] = true, CONNECT_ONE_SHOT)
+	Coop.link.lost.connect(func(_t: String) -> void: lost[0] = true, CONNECT_ONE_SHOT)
+	if host:
+		FileAccess.open(out, FileAccess.WRITE).store_string("x")
+	await wait(9.0)
+	if host:
+		DirAccess.remove_absolute(out)
+	await wait(4.0)
+	check(not lost[0] and Coop.link.other == with and Coop.together(), "9 s without a cable, and they are still together")
+	await compare("short")
+	await meet("again")
+	if host:
+		FileAccess.open(out, FileAccess.WRITE).store_string("x")
+	var from := Time.get_ticks_msec()
+	check(await until(func() -> bool: return lost[0], CoopLink.SILENCE + 6.0), "without it for longer, the other is counted out")
+	note("after %.1f s" % ((Time.get_ticks_msec() - from) / 1000.0))
+	if host:
+		check(me.alive and me.controlled and level.hud._open == null, "the host plays on")
+		await meet("noticed")
+		DirAccess.remove_absolute(out)
+		await meet("in_again")
+		check(await until(func() -> bool: return Coop.together() and Coop.link.other != with, 40.0), "Moss is back")
+	else:
+		check(await until(func() -> bool: return level.hud._open is CoopLostScreen, 6.0), "Moss is told")
+		await meet("noticed")
+		Game.to_title()
+		check(await until(func() -> bool: return Game.level == null and not Game.is_busy(), 10.0), "and goes to the title")
+		check(get_tree().current_scene._child == null and SaveFile.path == "user://save.json", "which is that of a solo game")
+		await wait(0.5)
+		check(Coop.join("127.0.0.1:%d" % side.port) == "", "asks to join again")
+		await meet("in_again")
+		check(await until(func() -> bool: return Coop.active, 25.0), "is let in")
+	check(await settled(), "and both are in the level")
+	await meet("back")
+	await wait(0.5)
+	await compare("back")
+
 ## One of the two stands still, for longer than SILENCE where it is loading, and nobody is taken to be gone.
 func still() -> void:
 	var with: int = Coop.link.other

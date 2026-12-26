@@ -35,6 +35,10 @@ var _their_hold := false
 var _said_hold := false
 var _done := false
 var _their_done := false
+## The last chapter there is for two is over, and the card that says so is up.
+var _resting := false
+## On the way from there to the page where a game is chosen, or on it.
+var _home := false
 
 func _ready() -> void:
 	Game.entering.connect(_on_entering)
@@ -86,6 +90,8 @@ func stop() -> void:
 	_met = false
 	_here_now = false
 	_scene = &""
+	_resting = false
+	_home = false
 	use_solo_save()
 
 ## Host: what a level looks like now, for the guest to load.
@@ -176,17 +182,22 @@ func _on_lost(_text: String) -> void:
 	var level := Game.level as Level
 	if not level or not is_instance_valid(level.hud):
 		return
+	_show(level, "res://coop/ui/lost_screen.gd")
+
+## In place of whatever menu is open.
+func _show(level: Level, path: String, args := {}) -> void:
 	if level.hud._open:
 		level.hud._open.queue_free()
 		await get_tree().process_frame
 		await get_tree().process_frame
-	level.hud.open_screen("res://coop/ui/lost_screen.gd")
+	if is_instance_valid(level) and level.is_inside_tree():
+		level.hud.open_screen(path, args)
 
 # ---- levels ------------------------------------------------------------
 
 func _on_joined() -> void:
 	_alone = 0.0
-	if _leads() and (is_instance_valid(Game.level) or Game.is_busy()):
+	if _leads() and not _home and (is_instance_valid(Game.level) or Game.is_busy()):
 		_send_level(Game.is_busy() and not _here_now)
 
 func _on_left() -> void:
@@ -217,11 +228,7 @@ func _wait_for_two() -> void:
 	var level := Game.level as Level
 	if not _leads() or Coop.link.other or not level or level.finished or not level.player.alive:
 		return
-	if level.hud._open:
-		level.hud._open.queue_free()
-		await get_tree().process_frame
-		await get_tree().process_frame
-	level.hud.open_screen("res://coop/ui/alone_screen.gd")
+	_show(level, "res://coop/ui/alone_screen.gd")
 
 func _on_entering(_id: StringName) -> void:
 	if not Coop.active:
@@ -230,6 +237,8 @@ func _on_entering(_id: StringName) -> void:
 	_met = false
 	_done = false
 	_their_done = false
+	_resting = false
+	_home = false
 	_scene = &""
 	_layered = false
 	if Coop.guest:
@@ -306,6 +315,11 @@ func _welcome() -> void:
 	_beat()
 	if Story.in_cutscene and _scene:
 		_play_scene.rpc_id(Coop.link.other, epoch, _scene)
+	elif level.finished:
+		# Back when all is over: only the last pages are left.
+		_on_ended()
+		if _resting:
+			_rest.rpc_id(Coop.link.other, epoch)
 	readied.emit()
 
 @rpc("authority", "call_remote", "reliable")
@@ -375,8 +389,45 @@ func _done_here(at: int) -> void:
 			Game.toast.emit("%s is ready to go on" % Coop.partner_name(), &"")
 
 func _move_on(at: int, anyway: bool) -> void:
-	if _leads() and at == epoch and here(at) and not Game.is_busy() and (_done and _their_done or anyway):
+	if _leads() and at == epoch and here(at) and not _resting and not Game.is_busy() and (_done and _their_done or anyway):
 		Game.next_level()
+
+## Host: there is no more for two yet. Say so to both, and wait here for this one to have read it.
+func rest(saved: bool) -> void:
+	_resting = true
+	if Coop.link.other:
+		_rest.rpc_id(Coop.link.other, epoch)
+	_show(Game.level as Level, "res://coop/ui/rest_screen.gd", {} if saved else {trouble = Game.SAVE_FAILED})
+
+@rpc("authority", "call_remote", "reliable")
+func _rest(at: int) -> void:
+	if here(at):
+		_show(Game.level as Level, "res://coop/ui/rest_screen.gd")
+
+## Host: both go back to where a game is chosen, still joined.
+func go_home() -> void:
+	if Game.is_busy():
+		return
+	if Coop.link.other:
+		_go_home.rpc_id(Coop.link.other)
+	_leave_level()
+
+@rpc("authority", "call_remote", "reliable")
+func _go_home() -> void:
+	while Game.is_busy():
+		await get_tree().process_frame
+	if Coop.active and is_instance_valid(Game.level):
+		_leave_level()
+
+func _leave_level() -> void:
+	_home = true
+	_resting = false
+	_here_now = false
+	_met = false
+	_next = {}
+	_copy = {}
+	Coop.paired = true
+	Game.to_scene(Game.TITLE_SCENE)
 
 # ---- flags, objective, notices -----------------------------------------
 

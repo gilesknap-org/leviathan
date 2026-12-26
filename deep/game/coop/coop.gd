@@ -93,13 +93,16 @@ func partner_name() -> String:
 func together() -> bool:
 	return active and link.other != 0 and is_instance_valid(people.partner)
 
-## What two may play: every story chapter marked safe for two. Until the first of them is, the course made for two comes
-## before the rest.
+## What two may play: every story chapter marked safe for two. The course made for two comes first when it is tried.
 func chapters() -> Array[Dictionary]:
 	var out: Array[Dictionary] = Game.LEVELS.filter(func(l: Dictionary) -> bool: return l.pair or l.id in trying)
-	if not out or out[0].id != Game.LEVELS[0].id:
+	if Game.COURSE.id in trying:
 		out.push_front(Game.COURSE)
 	return out
+
+## The story goes on after the last chapter that two may play.
+func more_to_come() -> bool:
+	return chapters()[-1] != Game.LEVELS[-1]
 
 # ---- things in the level -----------------------------------------------
 
@@ -208,6 +211,7 @@ func open_game(port := CoopLink.PORT) -> String:
 	if wrong.is_empty():
 		tale.use_coop_save()
 		_begin(false)
+		Game.open_what_waited()
 	return wrong
 
 ## Join the game at an address. link.connected or link.failed follows.
