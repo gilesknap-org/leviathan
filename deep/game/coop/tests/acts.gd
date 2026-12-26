@@ -974,16 +974,17 @@ func hostile() -> void:
 
 ## Any level of the game: work everything in it that can be worked, and see that both still agree.
 ## Join, and open the level that was asked for.
-func _in_there() -> bool:
+func _in_there(guns: Array[StringName] = [&"spanner", &"rivet_gun", &"breacher"]) -> bool:
 	impatient()
 	if host:
 		check(Coop.open_game(side.port) == "", "the host opens a game")
 		await meet("open")
 		await until(func() -> bool: return Coop.link.other != 0, 15.0)
-		for id: StringName in [&"spanner", &"rivet_gun", &"breacher"]:
+		for id in guns:
 			Game.loadout.give_weapon(id)
 			Game.loadout.loaded[id] = 12
-		Game.loadout.reserve = {rivets = 120, shells = 40}
+		if guns.size() > 1:
+			Game.loadout.reserve = {rivets = 120, shells = 40}
 		Game.start_level(side.real)
 	else:
 		await meet("open")
@@ -1901,6 +1902,85 @@ func _toys_lies() -> void:
 		Coop.ask(game, &"hit", 1.0)
 	await wait(1.0 + Coop.link.round_trip)
 	check(was == [course.strokes, course.done, Game.flag(&"score_strength"), Game.flag(&"score_golf")] and course._theirs < 0 and not game._up and not game._theirs, "nothing comes of what is not true")
+
+## What two find who left Station Nine with the spanner only; and the third token, taken while one of them waits on the promenade.
+func cue() -> void:
+	if not await _in_there([&"spanner"]):
+		return
+	me.invulnerable = true
+	if host:
+		Game.set_flag(&"heights_seen_sea")
+	var stall: HeightsGallery = level.get_node("Play/GalleryGame")
+	_stand(Vector3(32.5 if host else 31.5, 0.65, 27.2))
+	await wait(0.4)
+	await meet("at the counter")
+	check(not Game.loadout.has_weapon(&"rivet_gun") and not stall.can_use(me), "no gun, no gallery")
+	if not host:
+		await press(level.get_node("Play/GalleryGun"))
+	check(await until(func() -> bool: return Game.loadout.has_weapon(&"rivet_gun") and level.get_node_or_null("Play/GalleryGun") == null), "the guest takes the gun on the counter, and both have one: %d, %d" % [me.arsenal.loaded(&"rivet_gun"), int(Game.loadout.reserve.rivets)])
+	for turn in 6:
+		await meet("round%d" % turn)
+		me.arsenal.select(&"rivet_gun")
+		if not host:
+			await press(stall)
+		check(await until(func() -> bool: return stall.playing and stall._lent), "both shoot")
+		await _shoot_them(stall)
+		await wait(0.3)
+		if stall.points >= HeightsGallery.TARGET:
+			break
+		await wait(1.0)
+	check(stall.points >= HeightsGallery.TARGET, "won with %d" % stall.points)
+	var fight: EncounterZone = level.get_node("Play/FightArcade")
+	var open := [false]
+	await until(func() -> bool:
+		open[0] = open[0] or stall.can_use(me)
+		return fight.running, 10.0)
+	check(fight.running and stall.stopped and not open[0], "neither can shoot again before the fight")
+	await meet("fight")
+	if host:
+		fight._complete()
+		for e in get_tree().get_nodes_in_group(&"enemy"):
+			if e.alive and e.is_hunting():
+				e.take_hit(Hit.make(9999.0, &"blast", me, e.global_position, Vector3.UP))
+		Game.set_flag(&"heights_arcade_done")
+	check(await until(func() -> bool: return bool(Game.flag(&"heights_arcade_done")) and not Game.in_combat(), 12.0), "it is over")
+	check(not stall.can_use(me), "and the gallery stays shut")
+	# The third token
+	var parade: HeightsParade = level.get_node("Play/Parade")
+	if host:
+		for flag: StringName in [&"heights_token_arcade", &"heights_token_lake", &"puzzle_railway"]:
+			Game.set_flag(flag)
+		_stand(Vector3(6, 0.1, -0.5))
+	var token := level.get_node("Play/RailwayToken") as Interactable
+	check(await until(func() -> bool: return token.can_use(me)), "the railway's token lies there")
+	await wait(1.0)
+	await meet("waiting")
+	check(not parade.begun() and not parade.rolling, "no parade with two")
+	await _guest_uses(token)
+	check(await until(func() -> bool: return bool(Game.flag(&"heights_all_tokens"))), "the guest takes the third")
+	check(await until(func() -> bool: return parade.rolling, 4.0), "and the parade comes, for the host who waits in its way")
+	var mark := (level.get_node("Play/BearingParade") as ObjectiveMarker).active and not (level.get_node("Play/BearingCable") as ObjectiveMarker).active and not (level.get_node("Play/BearingSlot") as ObjectiveMarker).active
+	check(mark, "the way points to the promenade on both")
+	await meet("cue over")
+	await compare("cue")
+
+## Until the time is up, one shot every 0.7 s at the best duck near this one's half.
+func _shoot_them(stall: HeightsGallery) -> void:
+	var time := 0.0
+	var mid := 33.3 if host else 30.7
+	while stall.playing:
+		await get_tree().physics_frame
+		time += 1.0 / 60.0
+		var eye := me.view.aim_origin()
+		var pick: HeightsDuck
+		for d: HeightsDuck in stall._ducks:
+			if d.down <= 0.0 and (not pick or d.worth > pick.worth) and absf(d.global_position.x - mid) < 2.4:
+				pick = d
+		if pick:
+			var v: float = HeightsGallery.LANES[pick.lane].v * 1.25
+			face(pick.global_position + Vector3(v * eye.distance_to(pick.global_position) / 55.0, 0.12, 0))
+		click(pick != null and fmod(time, 0.7) < 0.1)
+	click(false)
 
 func _shoot_a_duck(stall: HeightsGallery) -> void:
 	var wait_ := 0.0
