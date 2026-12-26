@@ -67,6 +67,8 @@ func run() -> Array[String]:
 func _workings() -> void:
 	await open("l2_workings", {l2_seen_yard = true, puzzle_switchyard = true, l2_pump_seen = true}, "CheckPump")
 	place._seen_zones["ZoneYard"] = true
+	# Whoever comes from there has had this fight
+	(place.get_node("Play/FightPump") as EncounterZone).done = true
 	Game.set_flag(&"l2_fuse_sump")
 	await ticks(2)
 	var on := get_tree().get_nodes_in_group(&"objective").filter(func(m: ObjectiveMarker) -> bool: return m.active and place.is_ancestor_of(m))
