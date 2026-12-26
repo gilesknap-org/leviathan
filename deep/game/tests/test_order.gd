@@ -4,6 +4,8 @@ extends Node
 
 const Example := "res://tests/example_level.tscn"
 var bad: Array[String] = []
+## What the copies are called, so that suites side by side keep to their own.
+var copies := "order"
 
 func check(ok: bool, what: String) -> void:
 	if not ok:
@@ -18,7 +20,7 @@ func settle() -> void:
 
 ## A copy of the example level that answers to another id, so that each keeps its own state.
 func copy_as(id: StringName) -> String:
-	var path := "user://order_%s.tscn" % id
+	var path := "user://%s_%s.tscn" % [copies, id]
 	var level: Node = (load(Example) as PackedScene).instantiate()
 	level.set("level_id", id)
 	var packed := PackedScene.new()
@@ -139,7 +141,7 @@ func run() -> Array[String]:
 		check(plain(Game.loadout.to_dict()) == plain(carried) and Game.seconds >= clock, "what the player carried changed: %s to %s" % [plain(carried), plain(Game.loadout.to_dict())])
 
 	for entry: Dictionary in Game.LEVELS:
-		DirAccess.remove_absolute("user://order_%s.tscn" % entry.id)
+		DirAccess.remove_absolute("user://%s_%s.tscn" % [copies, entry.id])
 	SaveFile.erase()
 	SaveFile.path = old
 	Game.level_paths = {}
