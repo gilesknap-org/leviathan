@@ -1,0 +1,176 @@
+[
+  {
+    "id": "d1_span",
+    "verdict": "change",
+    "final": "The release is under the jetty. This end.",
+    "reason": "Points to the reachable end and leaves the players to work out how to get underneath."
+  },
+  {
+    "id": "d1_line",
+    "verdict": "change",
+    "final": "One of you braces. The other hangs. Do agree which.",
+    "reason": "Keep the dry warning and let the button hints explain the Line."
+  },
+  {
+    "id": "d1_span_down",
+    "verdict": "drop",
+    "final": "",
+    "reason": "The falling bridge is its own confirmation and the pair need room to talk."
+  },
+  {
+    "id": "d1_tunnel_two",
+    "verdict": "change",
+    "final": "The shutters need power. The Line carries it. So does water.",
+    "reason": "Names the conductor and the hazard without giving away the socket change."
+  },
+  {
+    "id": "d1_valves_two",
+    "verdict": "change",
+    "final": "Three cards. Ask the one by the wheels which to read.",
+    "reason": "After twenty seconds of silence, give the pair a question instead of an order to talk."
+  },
+  {
+    "id": "d1_shaft_two",
+    "verdict": "change",
+    "final": "The stairs went down without you. Three latches hold the cradle.",
+    "reason": "One dry observation is enough before the useful count."
+  },
+  {
+    "id": "pz_boiler_hint_1_d",
+    "verdict": "change",
+    "final": "One of you holds the steam on. The other watches for leaks.",
+    "reason": "Gives each player a job in one breath and leaves the pipe layout to them."
+  },
+  {
+    "id": "pz_boiler_hint_2_c",
+    "verdict": "change",
+    "final": "The pipes are right. Still no tea.",
+    "reason": "Confirms their work and points gently to the urn without naming the tap yet."
+  },
+  {
+    "id": "pz_boiler_hint_3_c",
+    "verdict": "change",
+    "final": "The tap for the urn is by the gauges. It is shut.",
+    "reason": "The last hint names the missing control and its location without repeating the second hint."
+  },
+  {
+    "id": "take_line",
+    "verdict": "keep",
+    "final": "Hold {interact} to take the Line",
+    "reason": "Matches the tool name and tells the player to hold.",
+    "where": "deep/game/levels/l1_station/pair_jetty.gd",
+    "original": "Hold {interact} to take the Line"
+  },
+  {
+    "id": "lower_bridge",
+    "verdict": "keep",
+    "final": "Hold {interact} to let the bridge down",
+    "reason": "The bridge is the moving part of the jetty.",
+    "where": "deep/game/levels/l1_station/pair_jetty.gd",
+    "original": "Hold {interact} to let the bridge down"
+  },
+  {
+    "id": "open_shutters",
+    "verdict": "change",
+    "final": "Hold {interact} to lock the shutters open",
+    "reason": "Distinguishes the permanent release from raising a single shutter by hand.",
+    "where": "deep/game/levels/l1_station/pair_tunnel.gd",
+    "original": "Hold {interact} to open the shutters for good"
+  },
+  {
+    "id": "grate",
+    "verdict": "keep",
+    "final": "Bolted from below",
+    "reason": "The side of the bolt is the clue.",
+    "where": "deep/game/levels/l1_station/pair_tunnel.gd",
+    "original": "Bolted from below"
+  },
+  {
+    "id": "tunnel_breaker",
+    "verdict": "change",
+    "final": "The main pipe is flooded",
+    "reason": "A bare main beside a breaker sounds like the electricity supply.",
+    "where": "deep/game/levels/l1_station/pair_valves.gd",
+    "original": "The main is flooded"
+  },
+  {
+    "id": "socket",
+    "verdict": "keep",
+    "final": "{interact} Plug in / Unplug / Socket in use",
+    "reason": "The three short states distinguish a free socket from one already taken.",
+    "where": "deep/game/coop/puzzles/power_socket.gd",
+    "original": "{interact} Plug in / Unplug / Socket in use"
+  },
+  {
+    "id": "shutter",
+    "verdict": "keep",
+    "final": "Hold {interact} to raise the shutter",
+    "reason": "Singular fits the one shutter being lifted by hand.",
+    "where": "deep/game/coop/puzzles/live_shutter.gd",
+    "original": "Hold {interact} to raise the shutter"
+  },
+  {
+    "id": "valves",
+    "verdict": "keep",
+    "final": "Hold {interact} to open this valve / to shut this valve / to drain the room / to open the main valve / to shut the main valve",
+    "reason": "Each action names the valve or the room it affects.",
+    "where": "deep/game/coop/puzzles/valve_set.gd",
+    "original": "Hold {interact} to open this valve / to shut this valve / to drain the room / to open the main valve / to shut the main valve"
+  },
+  {
+    "id": "cradle_latch",
+    "verdict": "change",
+    "final": "Hold {interact} to release this latch",
+    "reason": "Each hold frees one latch and only the third frees the cradle.",
+    "where": "deep/game/levels/l1_station/pair_shaft.gd",
+    "original": "Hold {interact} to free the cradle"
+  },
+  {
+    "id": "steam_lever",
+    "verdict": "keep",
+    "final": "Hold {interact} to let the steam in",
+    "reason": "Hold describes how to keep the steam flowing.",
+    "where": "deep/game/puzzles/boiler/steam_desk.gd",
+    "original": "Hold {interact} to let the steam in"
+  },
+  {
+    "id": "urn_tap",
+    "verdict": "keep",
+    "final": "{interact} Open the tap / Close the tap",
+    "reason": "The two verbs make the current action clear.",
+    "where": "deep/game/puzzles/boiler/steam_desk.gd",
+    "original": "{interact} Open the tap / Close the tap"
+  },
+  {
+    "id": "steam_plate",
+    "verdict": "keep",
+    "final": "STEAM",
+    "reason": "Matches the lever prompt.",
+    "where": "deep/game/puzzles/boiler/steam_desk.gd",
+    "original": "STEAM"
+  },
+  {
+    "id": "urn_plate",
+    "verdict": "keep",
+    "final": "URN",
+    "reason": "Connects the tap to the urn across the room.",
+    "where": "deep/game/puzzles/boiler/steam_desk.gd",
+    "original": "URN"
+  },
+  {
+    "id": "gauges_plate",
+    "verdict": "keep",
+    "final": "GAUGES BY THE DOOR",
+    "reason": "Locates the working gauges without giving away the puzzle.",
+    "where": "deep/game/puzzles/text.json, boiler, sign_gauges",
+    "original": "GAUGES BY THE DOOR"
+  },
+  {
+    "id": "lobby_wait",
+    "verdict": "change",
+    "final": "You can start when Moss arrives.",
+    "reason": "The lobby already names the game mode and the story can also be played alone.",
+    "where": "deep/game/coop/ui/lobby_screen.gd",
+    "original": "Station Nine takes two. You can start when Moss arrives."
+  }
+]
