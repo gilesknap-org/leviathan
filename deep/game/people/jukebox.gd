@@ -45,6 +45,11 @@ func _ready() -> void:
 	# Off until the lost record is back; the room has music of its own meanwhile.
 	select(int(saved) if saved is float or saved is int else (1 if complete() else -1), false)
 
+	if Coop.guest:
+		Game.flag_changed.connect(func(id: StringName, value: Variant) -> void:
+			if id == FLAG:
+				select(int(value)))
+
 func complete() -> bool:
 	return People.kept(&"record")
 

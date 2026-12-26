@@ -90,7 +90,27 @@ func _start() -> void:
 	if tokens() == 3:
 		Game.set_flag(&"heights_all_tokens")
 	_open_sky(false)
+	if Coop.guest:
+		for id: StringName in [&"heights_lights_out", &"heights_paid"]:
+			if Game.flag(id):
+				_follow(id)
 	_mood()
+
+## The guest's copy: what the host's script has done, told by its flag.
+func _follow(id: StringName) -> void:
+	match id:
+		&"heights_lights_out":
+			(_node("GalleryGame") as HeightsGallery).halt()
+			WorldFx.current.set_power("arcade", false)
+		&"heights_paid":
+			_admit()
+		&"heights_parade_done":
+			_mood()
+
+func coop_told(_what: StringName, value: Variant) -> void:
+	var at := CoopWorld.node_at(value[0]) if value[0] else self as Node
+	if at:
+		HeightsParts.chirp(at, value[1], value[2], value[3])
 
 func _first_look() -> void:
 	if Game.flag(&"heights_seen_sea"):
@@ -115,6 +135,8 @@ func _stage() -> int:
 func _on_flag(id: StringName, value: Variant) -> void:
 	if not value:
 		return
+	if Coop.guest:
+		_follow(id)
 	if id == &"heights_arcade_done":
 		Game.set_objective(goal())
 	if id in TOKENS:
@@ -189,6 +211,9 @@ func _on_parade_won() -> void:
 
 func _on_slot(_p: Player) -> void:
 	Game.set_flag(&"heights_paid")
+	_admit()
+
+func _admit() -> void:
 	for i in 3:
 		HeightsParts.chirp(self, "coin", 0.9 + i * 0.12)
 		await get_tree().create_timer(0.32, false).timeout

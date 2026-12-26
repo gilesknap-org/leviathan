@@ -17,6 +17,10 @@ func _direct() -> void:
 	var tully := actor(TULLY, Vector3(0.75, 24.12, 42.3), 0.0)
 	tully.dim(0.7)
 
+	var pal := other(Vector3(-1.6, 24.12, 42.3), -4.0)
+	if pal:
+		pal.lit(false)
+		pal.look(Vector3(0.0, 22.0, 0.0))
 	# Out to where the rail has gone.
 	out_of_eyes(Vector3(0.1, 25.75, 40.7), Vector3(0.0, 20.5, 0.0), {fov_to = 70.0})
 	# One beat with everything she has, or nobody would know what they are looking at.

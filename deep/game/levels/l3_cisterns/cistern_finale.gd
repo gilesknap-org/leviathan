@@ -134,11 +134,11 @@ func _stop() -> void:
 	if _rumble:
 		_rumble.queue_free()
 		_rumble = null
-	if not _player.alive:
+	if not await Coop.until_up():
 		return
 	create_tween().tween_method(func(v: float) -> void: eye.lake.set_shader_parameter("ripple", v), 0.10, 0.012, 4.0)
 	await get_tree().create_timer(5.5, false).timeout
-	if _player.alive:
+	if await Coop.until_up():
 		reveal()
 
 func reveal() -> void:

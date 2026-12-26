@@ -3,6 +3,7 @@ class_name RailwayPuzzle extends QuietPuzzle
 # fish for the harbour, flour for the bakery. There are three sets of points, which may be set beforehand but lock as soon as
 # a train is out; and every train throws the points behind it. So trains go left, right, left: the one that belongs on a side
 # by itself has to go second. If anything is delivered wrongly they all come home and the points go back as they were set.
+# For two, one drives in front and the other holds the points from behind the table: signal_frame.gd.
 
 const BOOKS := 0
 const FISH := 1
@@ -22,6 +23,11 @@ const POINTS := [Vector3(-0.95, TOP, -5.7), Vector3(0.55, TOP, -6.5), Vector3(0.
 const ENDS := [Vector3(3.05, TOP, -7.0), Vector3(3.05, TOP, -6.0), Vector3(3.05, TOP, -5.4), Vector3(3.05, TOP, -4.4)]
 const COLORS := ["paint_blue", "paint_red", "paint_yellow"]
 
+## Set by a test that has both players on one machine.
+static var for_two := false
+
+## Only with two players.
+var frame: SignalFrame
 ## [[train, place]...] in the order they left.
 var sent: Array = []
 ## Points as they were when the first left.
@@ -49,7 +55,36 @@ static func route(p: Array) -> Array:
 	after[1 + side] = 1 - inner
 	return [side * 2 + inner, after]
 
+static func belongs(row: Array) -> bool:
+	return HOME_OF[row[0]] == row[1]
+
+## How the points must have been set for the trains to have gone where they are; best so that the others can still be sent
+## right. `otherwise` if they cannot have been.
+static func plan_for(rows: Array, otherwise: Array) -> Array:
+	var found := otherwise
+	for a in 8:
+		var plan := [a & 1, a >> 1 & 1, a >> 2 & 1]
+		var p := plan
+		var left := [BOOKS, FISH, FLOUR]
+		var well := true
+		for row: Array in rows:
+			var next := route(p)
+			well = well and next[0] == row[1]
+			p = next[1]
+			left.erase(row[0])
+		if well:
+			found = plan
+			if _can_finish(p, left):
+				return plan
+	return found
+
+static func _can_finish(p: Array, left: Array) -> bool:
+	var next := route(p)
+	return left.is_empty() or left.any(func(t: int) -> bool: return HOME_OF[t] == next[0] and _can_finish(next[1], left.filter(func(o: int) -> bool: return o != t)))
+
 func points_now() -> Array:
+	if frame and not frame.one:
+		return frame.points()
 	var p := set_to.duplicate() if sent else [at("Points_0"), at("Points_1"), at("Points_2")]
 	for i in sent.size():
 		p = route(p)[1]
@@ -80,13 +115,15 @@ func next_move() -> Array:
 	return [piece("Send"), 0]
 
 func _hint_branch() -> String:
+	if frame and not frame.one:
+		return "_d"
 	return "_b" if sent else ""
 
 func _more() -> Dictionary:
 	return {sent = sent.duplicate(true), set_to = set_to.duplicate()}
 
 func _more_back(data: Dictionary) -> void:
-	busy = false
+	busy = frame != null and not frame.one and frame.train >= 0
 	sent = []
 	for row: Array in data.get("sent", []):
 		sent.append([int(row[0]), int(row[1])])
@@ -96,9 +133,12 @@ func _more_back(data: Dictionary) -> void:
 		for i in 3:
 			piece("Points_%d" % i).place(p[i], true)
 	for t in 3:
-		_rest(t)
+		if not busy or t != frame.train:
+			stand(t)
 
 func _free(p: PuzzlePiece, _from: int, _to: int) -> bool:
+	if frame and not frame.one:
+		return not busy and p.name == "Turntable"
 	return not busy and (sent.is_empty() or p.name == "Turntable")
 
 # ---- running -----------------------------------------------------------
@@ -132,6 +172,10 @@ func _all_well() -> bool:
 	return sent.all(func(row: Array) -> bool: return HOME_OF[row[0]] == row[1])
 
 func _call_home() -> void:
+	if frame and not frame.one:
+		if Coop.host:
+			frame.recall()
+		return
 	if busy or is_solved or sent.is_empty():
 		PuzzleSound.play(&"stuck", HUB + global_position, -12.0, 1.6)
 		return
@@ -204,6 +248,26 @@ func _run(t: int, place: int, home: bool, p: Array) -> void:
 					create_tween().tween_property(_deck, "rotation:y", 0.0, 0.5)
 	_hum.volume_db = -60.0
 
+## For two: a train at `u` on its way, which is how far SignalFrame counts.
+func show_run(t: int, u: float, place: int, moving: bool) -> void:
+	var stall := _stall_angle(STALLS.find(t))
+	var a := lerpf(stall, 0.0, smoothstep(0.0, SignalFrame.TURN, u))
+	_put(t, minf(u, 0.0) + maxf(u - SignalFrame.TURN, 0.0), _paths[place] if u > SignalFrame.TURN else null, a)
+	_deck.rotation.y = a - _stall_angle(at("Turntable"))
+	_hum.volume_db = -10.0 if moving else -60.0
+	_hum.position = _trains[t][0].position
+
+## Nothing runs: quiet, and the deck back to the stall it is turned to.
+func hush() -> void:
+	_hum.volume_db = -60.0
+	_deck.rotation.y = lerpf(_deck.rotation.y, 0.0, 0.1)
+
+func road(place: int) -> Array:
+	return _paths[place]
+
+func car(t: int, i: int) -> Node3D:
+	return _trains[t][i]
+
 func _until_still() -> void:
 	while busy and is_inside_tree():
 		await get_tree().process_frame
@@ -227,7 +291,7 @@ func _put(t: int, s: float, path: Variant, angle: float) -> void:
 		car.position = p + Vector3(0, 0.022, 0)
 		car.rotation.y = -atan2(d.z, d.x)
 
-func _rest(t: int) -> void:
+func stand(t: int) -> void:
 	for row: Array in sent:
 		if row[0] == t:
 			_put(t, _paths[row[1]][1][-1] - CAR * 1.7, _paths[row[1]], 0.0)
@@ -241,7 +305,7 @@ static func _along(path: Array, s: float) -> Vector3:
 
 func _refresh(now: bool) -> void:
 	for f in _flags:
-		var down := not sent.is_empty()
+		var down := not sent.is_empty() and (not frame or frame.one)
 		if now:
 			f.rotation.x = 0.0 if down else -1.4
 		else:
@@ -278,13 +342,18 @@ func _build() -> void:
 		var line := Mold.curve([HUB, HUB.lerp(a, 0.5), a, a.lerp(b, 0.5) + Vector3(0, 0, 0), b - Vector3(0.12, 0, 0), b + Vector3(0.25, 0, (c.z - b.z) * 0.12), Vector3(1.75, TOP, c.z), c], 12)
 		var far := PackedFloat32Array([0.0])
 		var pass_ := [0.0, 0.0]
+		var fork := [0.0, 0.0]
 		for i in line.size() - 1:
 			far.append(far[-1] + (line[i] as Vector3).distance_to(line[i + 1]))
 			if line[i].x <= a.x + 0.2:
 				pass_[0] = far[-1]
 			if line[i].x <= b.x + 0.2:
 				pass_[1] = far[-1]
-		_paths.append([line, far, pass_])
+			if line[i].x <= a.x:
+				fork[0] = far[-1]
+			if line[i].x <= b.x:
+				fork[1] = far[-1]
+		_paths.append([line, far, pass_, fork])
 	var m := Mold.new()
 	Shell.station(m, size, {lower = "mat_lower-orange", upper = "paint_mint", trim = "wood_dark", floor = "wood", boards = true, surface = &"wood", dado = 1.2, rib = 0.0})
 	m.build(self, "Shell")
@@ -292,7 +361,12 @@ func _build() -> void:
 	_controls()
 	_make_trains()
 	for t in 3:
-		_rest(t)
+		stand(t)
+	if Coop.active and Coop.paired or for_two:
+		frame = SignalFrame.new()
+		frame.name = "Frame"
+		frame.puzzle = self
+		add_child(frame)
 	_village()
 	_hall()
 
@@ -418,7 +492,8 @@ func _controls() -> void:
 	(piece("Send") as KeyPiece).pressed.connect(func(_k: KeyPiece) -> void: _send())
 	(piece("Home") as KeyPiece).pressed.connect(func(_k: KeyPiece) -> void: _call_home())
 	_plate("WHO GOES NEXT", Vector3(HUB.x + 0.42, TOP - 0.09, -3.645))
-	_plate("POINTS LOCK WHILE A TRAIN IS OUT", Vector3(0.95, TOP - 0.09, -3.645))
+	if not (Coop.active and Coop.paired or for_two):
+		_plate("POINTS LOCK WHILE A TRAIN IS OUT", Vector3(0.95, TOP - 0.09, -3.645))
 	# Points: a lever beside each, that lies the way the rails lead.
 	for i in 3:
 		var p := SlidePiece.new()
@@ -455,6 +530,8 @@ func _plate(text: String, at_: Vector3) -> void:
 
 func _make_trains() -> void:
 	for t in 3:
+		# The boards have the colours of the trains. For two that would say where each belongs without a word.
+		var paint: String = "paint_green" if Coop.active and Coop.paired or for_two else COLORS[t]
 		for i in 3:
 			var car := Node3D.new()
 			car.name = "%s_%d" % [NAMES[t], i]
@@ -467,13 +544,13 @@ func _make_trains() -> void:
 				for z: float in [-0.043, 0.043]:
 					m.drum("steel", 0.022, 0.008, Mold.along(Vector3(x, 0.02, z), Vector3(0, 0, signf(z))), 14)
 			if i == 0:
-				m.drum(COLORS[t], 0.034, 0.13, Mold.along(Vector3(-0.04, 0.078, 0), Vector3.RIGHT), 18)
-				m.block(COLORS[t], Vector3(0.075, 0.1, 0.086), Vector3(-0.062, 0.09, 0), 0.006)
+				m.drum(paint, 0.034, 0.13, Mold.along(Vector3(-0.04, 0.078, 0), Vector3.RIGHT), 18)
+				m.block(paint, Vector3(0.075, 0.1, 0.086), Vector3(-0.062, 0.09, 0), 0.006)
 				m.block("steel_dark", Vector3(0.09, 0.01, 0.1), Vector3(-0.062, 0.145, 0), 0.003)
 				m.lathe("brass", [Vector2(0.008, 0), Vector2(0.01, 0.03), Vector2(0.017, 0.045), Vector2(0.012, 0.046)], Vector3(0.06, 0.105, 0), 12)
 				m.ball("brass", 0.014, Vector3(0.015, 0.113, 0), 10)
 			else:
-				m.block(COLORS[t], Vector3(0.18, 0.045, 0.088), Vector3(0, 0.062, 0), 0.004)
+				m.block(paint, Vector3(0.18, 0.045, 0.088), Vector3(0, 0.062, 0), 0.004)
 				match t:
 					BOOKS:
 						for k in 6:
@@ -576,6 +653,9 @@ func _village() -> void:
 		_house(m, Mold.turned(e + Vector3(0.16, 0.03, -0.0), 0 if i % 2 else 0), Vector3(0.24, 0.12, 0.1), "wall%d" % (1 + i % 3), "roof2")
 		var post: Vector3 = ENDS[i] + Vector3(0.3, 0, 0)
 		m.tube("brass", [post, post + Vector3(0, 0.26, 0)], 0.007, 6)
+		if frame:
+			frame.add_board(post + Vector3(0.0, 0.34, 0.0), "@rail_%s" % ["school", "harbour", "bakery", "quarry"][i])
+			continue
 		m.card("@rail_%s" % ["school", "harbour", "bakery", "quarry"][i], Vector2(0.52, 0.24), Mold.turned(post + Vector3(0.0, 0.34, 0.0), -30, -14), false)
 		m.block("wood_dark", Vector3(0.54, 0.26, 0.012), Mold.turned(post + Vector3(0.0, 0.34, 0.0), -30, -14) * Transform3D(Basis.IDENTITY, Vector3(0, 0, -0.008)), 0.003)
 	m.build(self, "Village", own)

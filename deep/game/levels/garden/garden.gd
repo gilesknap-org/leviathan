@@ -75,7 +75,8 @@ func _start() -> void:
 	player.arsenal.weapon_changed.connect(func(_id: StringName) -> void: _lowered = false)
 	_bring_biscuit()
 	_hook(&"Arrive", _arrive)
-	_hook(&"Leave", _end)
+	if _part(&"Leave"):
+		way_out(_part(&"Leave"), _end)
 	var shut := CollisionShape3D.new()
 	shut.name = "PaperShape"
 	var disc := CylinderShape3D.new()

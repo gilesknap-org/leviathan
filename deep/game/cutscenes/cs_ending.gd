@@ -135,6 +135,11 @@ func _seat_everybody() -> void:
 	var tully := actor(TULLY, Vector3(-1.55, BENCH - 0.26, 2.95), 86.0, &"tully", _boat)
 	tully.settle_into(&"sit", 0.0)
 	_folk.tully = tully
+	# In the stern by the winch, looking where they are all looking.
+	var pal := other(Vector3(0.0, 0.96, 4.3), 78.0, &"idle", _boat)
+	if pal:
+		pal.lit(false)
+		pal.look(AHEAD)
 	lamp(Vector3(-0.55, 2.75, 2.75), Color("ffd9b8"), 0.5, 1.9, _boat)
 	for who: String in PLACES:
 		if ResourceLoader.exists(PEOPLE % who):

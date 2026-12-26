@@ -13,6 +13,8 @@ signal used(player: Player)
 ## Metres added to normal arm's reach.
 @export var extra_reach := 0.0
 @export var needs_flag := &""
+## A way out: of two, both must be here and on their feet before it can be used.
+@export var takes_all := false
 ## Shown instead of the verb while the flag is missing. Empty hides the prompt.
 @export var locked_text := ""
 
@@ -35,10 +37,15 @@ func can_use(_player: Player) -> bool:
 func prompt(_player: Player) -> String:
 	if not ready_to_use():
 		return locked_text
+	if not everyone_here():
+		return Coop.wait_for_them()
 	return ("Hold {interact} " if hold_time > 0.0 else "{interact} ") + verb
 
+func everyone_here() -> bool:
+	return not takes_all or Coop.gathered(use_point())
+
 func use(player: Player) -> void:
-	if not ready_to_use():
+	if not ready_to_use() or not everyone_here():
 		Sfx.play(&"ui_deny", use_point())
 		return
 	spent = true

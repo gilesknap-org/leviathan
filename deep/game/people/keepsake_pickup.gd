@@ -12,6 +12,13 @@ func _ready() -> void:
 	if People.kept(StringName(thing)):
 		queue_free()
 		return
+	if Coop.guest:
+		Game.flag_changed.connect(func(id: StringName, _v: Variant) -> void:
+			if id == StringName("keep_" + thing):
+				# The host's copy has been taken
+				Sfx.play(&"secret", null, -7.0)
+				taken.emit()
+				queue_free())
 	verb = "Take " + String(People.KEEPSAKES[StringName(thing)]).to_lower().replace("kit's", "Kit's")
 	if find_children("*", "MeshInstance3D", true, false).is_empty():
 		add_child(KeepsakeModels.make(StringName(thing)))
