@@ -191,6 +191,11 @@ static func shape_stick(raw: Vector2, inner: float, outer: float, curve: float) 
 	var scaled := clampf((amount - inner) / maxf(1.0 - inner - outer, 0.01), 0.0, 1.0)
 	return raw / amount * pow(scaled, curve)
 
+## Be where the player is now: the eye has already moved in this frame, and one picture from the old place is seen.
+func follow() -> void:
+	if player:
+		_place(0.0)
+
 func _place(delta: float) -> void:
 	var calm := Settings.on(&"reduce_motion")
 	var gain := 0.0 if calm else Settings.num(&"head_bob")
