@@ -12,6 +12,8 @@ const NEAR := 0.0004
 const LEAST := 0.0004
 ## Triangles smaller than this are heads of bolts and the like.
 const SPECK := 0.00002
+## People are made of far smaller ones
+const FINE := 0.0000002
 const TURN := 24.0
 ## Two faces that lean against each other by less than this (a quarter of a degree) share a strip wide enough to see
 const LEAN := 0.004
@@ -206,7 +208,7 @@ func _put(node: GeometryInstance3D, mesh: Mesh, at: Transform3D, title: String, 
 		paints.append(mat if mat else mesh.surface_get_material(s))
 	var key := [mesh, paints]
 	if not _forms.has(key):
-		_forms[key] = _form(mesh, paints)
+		_forms[key] = _form(mesh, paints, FINE if node is MeshInstance3D and mesh != (node as MeshInstance3D).mesh else SPECK)
 	var form: Form = _forms[key]
 	if form.faces.is_empty():
 		return
@@ -219,19 +221,19 @@ func _put(node: GeometryInstance3D, mesh: Mesh, at: Transform3D, title: String, 
 	t.box = at * form.box
 	things.append(t)
 
-func _form(mesh: Mesh, paints: Array) -> Form:
+func _form(mesh: Mesh, paints: Array, speck: float) -> Form:
 	var arrays := []
 	var names := []
 	for s in mesh.get_surface_count():
 		var lines: bool = mesh is ArrayMesh and (mesh as ArrayMesh).surface_get_primitive_type(s) != Mesh.PRIMITIVE_TRIANGLES
 		arrays.append([] if lines else mesh.surface_get_arrays(s))
 		names.append((mesh as ArrayMesh).surface_get_name(s) if mesh is ArrayMesh else "")
-	var form := form_of(arrays, paints, names, mesh.get_aabb())
+	var form := form_of(arrays, paints, names, mesh.get_aabb(), speck)
 	form.sort_in()
 	form.title = mesh.resource_path.get_file().get_basename() if mesh.resource_path.begins_with("res://") and not "::" in mesh.resource_path else ""
 	return form
 
-func form_of(arrays: Array, paints: Array, names: Array, box: AABB) -> Form:
+func form_of(arrays: Array, paints: Array, names: Array, box: AABB, speck := SPECK) -> Form:
 	var form := Form.new()
 	form.box = box
 	for s in arrays.size():
@@ -246,18 +248,18 @@ func form_of(arrays: Array, paints: Array, names: Array, box: AABB) -> Form:
 		form.looks.append([a[Mesh.ARRAY_COLOR] if a[Mesh.ARRAY_COLOR] != null else PackedColorArray(), a[Mesh.ARRAY_TEX_UV] if a[Mesh.ARRAY_TEX_UV] != null else PackedVector2Array()])
 		for t in range(0, at.size() - 2, 3):
 			if how.front:
-				_face(form, v, Vector3i(at[t], at[t + 1], at[t + 2]), paint)
+				_face(form, v, Vector3i(at[t], at[t + 1], at[t + 2]), paint, speck)
 			if how.back:
-				_face(form, v, Vector3i(at[t], at[t + 2], at[t + 1]), paint)
+				_face(form, v, Vector3i(at[t], at[t + 2], at[t + 1]), paint, speck)
 	return form
 
-func _face(form: Form, v: PackedVector3Array, at: Vector3i, paint: int) -> void:
+func _face(form: Form, v: PackedVector3Array, at: Vector3i, paint: int, speck: float) -> void:
 	var a := v[at.x]
 	var b := v[at.y]
 	var c := v[at.z]
 	var n := (c - a).cross(b - a)
 	var l := n.length()
-	if l < 2.0 * SPECK:
+	if l < 2.0 * speck:
 		return
 	var f := Face.new()
 	f.a = a; f.b = b; f.c = c; f.n = n / l; f.d = f.n.dot(a); f.paint = paint; f.at = at
@@ -401,7 +403,7 @@ func _overlap(f: Face, g: Face) -> Array:
 			best = sum
 			c /= poly.size()
 			mid = f.a + u * c.x + w * c.y
-	return [area, mid] if area > 1e-6 else []
+	return [area, mid] if area > 1e-7 else []
 
 ## The part of a polygon where slope * place + rest is not above nothing
 static func _clip(poly: PackedVector2Array, slope: Vector2, rest: float) -> PackedVector2Array:
