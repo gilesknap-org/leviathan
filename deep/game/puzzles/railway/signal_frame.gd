@@ -338,7 +338,7 @@ func _ready() -> void:
 		l.build(arm, "Mesh")
 		var h := Handle.new()
 		h.name = "Lever_%d" % i
-		h.verb = "to hold points %s over" % number
+		h.verb = "to switch points %s" % number
 		h.extra_reach = 0.3
 		h.position = at + Vector3(0, 0.3, 0)
 		add_child(h)
