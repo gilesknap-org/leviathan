@@ -361,8 +361,8 @@ func _tick() -> void:
 ## Round once in the same car, on their own feet: in as it passes the boarding step, out where they came in.
 func _turn_on_the_wheel(s: Array) -> void:
 	var wheel := _level.get_node("Play/Wheel") as HeightsWheel
-	var side := 0.45 if host else -0.45
-	await _walk(s[2] + Vector3(0, 0, side), s[0], 0.4)
+	# A car goes by towards -Z at 0.8 m/s, and its way in is just wide enough for one: one after the other, straight at it
+	await _walk(s[2] + Vector3(0, 0, 0.25 if host else -0.25), s[0], 0.3)
 	_hands(false)
 	var next := 0
 	for i in wheel._cars.size():
@@ -380,8 +380,11 @@ func _turn_on_the_wheel(s: Array) -> void:
 		var at := car.global_transform.affine_inverse() * who.global_position
 		return absf(at.x) < 0.95 and absf(at.z) < 0.9 and absf(at.y + HeightsWheel.HANG) < 0.5
 	var time := 0.0
-	while time < 3.0 and (car.global_transform.affine_inverse() * _player.global_position).x > 0.25:
-		_look(car.global_transform * Vector3(-3.0, -0.5, 0.0))
+	var deep := func(who: Node3D) -> float: return (car.global_transform.affine_inverse() * who.global_position).x
+	if host:
+		await _ticks_until(func() -> bool: return deep.call(_pal()) < 0.7, 1.5)
+	while time < 3.0 and deep.call(_player) > 0.25:
+		_look(car.global_transform * Vector3(0.7 if deep.call(_player) > 1.1 else -1.0, -0.5, 0.0))
 		_bot._key("forward", true)
 		await _tick()
 		time += 1.0 / 60.0
