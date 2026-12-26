@@ -288,9 +288,9 @@ def closed(L, f):
             (117.5, 18.1, "rock_c", 75, 1.0), (122, 18.15, "rubble_rock", 170, 0.95), (126.5, 18.15, "rock_c", 220, 1.05), (136.5, 18.15, "rubble_rock", 20, 1.0), (141.5, 18.15, "rock_c", 310, 1.15), (146.5, 18.15, "rubble_rock", 100, 0.95), (151, 18.1, "rock_c", 60, 1.05)):
         x, _, z = at(phi, r); L.piece(name, x, f - 0.05, z, yaw, scale=scale)
     # As high as the rib, which comes down towards the south: lower, and whoever climbs over it from the boulder is held behind it
-    for side, first, last in ((-1, -12.3, 1.5), (1, -16.0, -0.4)):
+    for side, first, last in ((-1, -12.3, 1.5), (1, -16.0, 11.4)):
         for z in np.arange(first, last, 0.5):
-            x = math.sqrt(17.65 ** 2 - min(abs(z), abs(z + 0.5)) ** 2); top = np.interp(z + 0.25, (-12.5, -10, -8, -6, -4, -2, 0, 2), (2.73, 2.64, 2.55, 2.34, 2.2, 1.97, 1.77, 1.55)) - 0.06
+            x = math.sqrt(17.65 ** 2 - min(abs(z), abs(z + 0.5)) ** 2); top = np.interp(z + 0.25, (-12.5, -10, -8, -6, -4, -2, 0, 2, 4, 6, 8, 10, 11.5), (2.73, 2.64, 2.55, 2.34, 2.2, 1.97, 1.77, 1.55, 1.4, 1.27, 1.1, 0.9, 0.8)) - 0.06
             L.colliders.append(((min(side * x, side * (x + 2.5)), f - 0.4, z), (max(side * x, side * (x + 2.5)), f + top, z + 0.5)))
 
 
