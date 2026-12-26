@@ -142,6 +142,12 @@ def ring(L):
     # and beyond the rib. Too narrow for the wardens' map (nav.res), so nothing follows anybody up them; the links are the player's alone.
     for i, (foot, head) in enumerate((((24.0, 0.04, -23.9), (25.8, 1.95, -21.55)), ((25.8, 1.99, -21.55), (25.6, 2.42, -20.75)), ((32.05, 0.58, -15.3), (32.92, 2.14, -12.05)))):
         P.solid(L, P.walkway([foot, head], width=0.75, rails="", plank=True), f"RingBoards{i}", far=60)
+    m = Mesh()          # a hand lamp on a stake beside either foot, for it is dark down there
+    for (x, y, z), tall in (((24.44, 0.04, -24.23), 1.2), ((32.58, 0.99, -15.44), 0.8)):
+        q = np.array([x, y + tall - 0.32, z]); n = np.array([0.18, 0, -0.06]); g = q - n; m.beam("wood_dark", (x, y - 0.25, z), (x, y + tall, z), (0.07, 0.07), grime=0.4); m.tube("steel", [q + (0, 0.27, 0), g + (0, 0.29, 0), g + (0, 0.2, 0)], 0.008, 5)
+        m.cyl("steel_dark", 0.06, 0.04, g - (0, 0.1, 0), seg=12); m.cyl("lamp_amber", 0.045, 0.15, g - (0, 0.06, 0), seg=12); m.cyl("steel_dark", 0.065, 0.04, g + (0, 0.09, 0), seg=12); m.cyl("steel_dark", 0.03, 0.08, g + (0, 0.13, 0), seg=10)
+        L.light("fill", *p3(g - (0.15, -0.05, -0.1)), reach=6, energy=1.8, color="ffb868")
+    L.mesh(m, solid=False, name="RingLamps", far=60)
     for foot, on in (((24.0, 0.04, -23.9), (25.4, 2.4, -19.9)), ((32.05, 0.58, -15.3), (32.3, 2.2, -10.9))): L.link(foot, on, kind="jump", enemies=False)
     for i, (phi, y) in enumerate(((-22, 1.4), (14, 6), (40, 4), (86, 5), (104, 6), (150, 7), (172, 8), (-60, 7), (-90, 8), (-130, 4), (-42, 12), (66, 9))): hang(L, ("vessel_opening", "drill_pipe_wound", "vessel_gill")[i % 3], at(phi, 30, y + 0.6), at(phi, 1), sink=0.12, scale=(1.3, 1.0, 1.8)[i % 3], far=14)
 
