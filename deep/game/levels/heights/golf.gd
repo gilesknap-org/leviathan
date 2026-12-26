@@ -2,6 +2,7 @@ class_name HeightsGolf extends Node3D
 # Nine holes with a spanner. Stand at the ball and press interact: the view drops behind it, look left and
 # right to aim, hold fire for power, let go to putt. The course is numbers from golf.py; the ball rolls on
 # those numbers, not on the physics engine, so it cannot fall through and it is the same for everyone.
+# Of two, each putts on their own machine and sees the other's ball roll. The host counts the strokes of both.
 
 signal holed(hole: int, strokes: int)
 
@@ -41,6 +42,13 @@ var _cloud: Node3D
 var _mouse := 0.0
 var _armed := false
 var _roll := 0.0
+## The ball is in, and the word for it is on the card.
+var _sunk := false
+## The hole the other one plays, or -1, and where their ball has got to.
+var _theirs := -1
+var _their_ball := Vector2.ZERO
+var _their_rest := Vector2.ZERO
+var _word := 0
 
 func _ready() -> void:
 	add_to_group(&"persistent")
@@ -57,6 +65,7 @@ func _ready() -> void:
 		tee.verb = "Play hole %d" % (i + 1)
 		tee.extra_reach = 0.5
 		add_child(tee)
+		tee.add_to_group(&"coop_local")
 		tee.used.connect(_start.bind(i))
 		_tees.append(tee)
 		_put(i, Vector2(h.tee[0], h.tee[1]))
@@ -75,6 +84,8 @@ func _ready() -> void:
 	_sails.position = Vector3(36, 3.3, -12.15)
 	_cloud = HeightsParts.part(self, "cloud")
 	add_child(_cloud)
+	Story.cutscene_started.connect(func(_id: StringName) -> void: leave())
+	Coop.partner_left.connect(func() -> void: _they_play(-1))
 
 func save_key() -> String:
 	return Persistent.key(self)
@@ -84,6 +95,9 @@ func save_state() -> Variant:
 
 func load_state(value: Variant) -> void:
 	for i in mini(holes.size(), value.done.size()):
+		if playing and i == hole:
+			# What the host has written down may be older than the last putt
+			continue
 		strokes[i] = int(value.strokes[i])
 		done[i] = value.done[i]
 		if done[i]:
@@ -221,11 +235,13 @@ func _start(player: Player, i: int) -> void:
 	_camera.global_transform = player.view.camera.global_transform
 	_camera.make_current()
 	Sfx.play(&"ui_accept")
+	HeightsParts.pass_on(self, &"tee", i)
 
 func leave() -> void:
 	if not playing:
 		return
 	playing = false
+	_sunk = false
 	_line.hide()
 	_card.hide()
 	_card.meter(-1.0)
@@ -233,10 +249,8 @@ func leave() -> void:
 		_put(hole, _last if rolling else pos)
 		_tees[hole].enabled = true
 	rolling = false
-	if is_instance_valid(_player):
-		_player.view.hands.show()
-		_player.view.camera.make_current()
-		_player.set_control(true)
+	HeightsParts.let_go(_player)
+	HeightsParts.pass_on(self, &"tee", -1)
 
 func _input(event: InputEvent) -> void:
 	if playing and event is InputEventMouseMotion:
@@ -245,10 +259,13 @@ func _input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	_sails.rotation.z = -clock / 2.2 * TAU / 4.0
 	_cloud.position = Vector3(_mover(8).x, holes[8].y, _mover(8).z) if holes.size() > 8 else Vector3.ZERO
-	if not playing:
+	if not playing or _sunk:
 		return
 	if Game.in_combat():
 		leave()
+		return
+	if HeightsParts.in_menu(_player):
+		_mouse = 0.0
 		return
 	var stick := Input.get_axis(&"look_left", &"look_right")
 	if not rolling:
@@ -285,6 +302,7 @@ func _putt(p: float) -> void:
 	_still = 0.0
 	_line.hide()
 	HeightsParts.chirp(self, "golf_tap", 1.0, -4.0)
+	_card_says(&"putt")
 	Settings.rumble(0.1 + p * 0.3, 0.0, 0.07)
 
 func _place_camera(delta: float) -> void:
@@ -300,9 +318,18 @@ func _place_camera(delta: float) -> void:
 	_line.rotation = Vector3(0, aim, 0)
 
 func _physics_process(delta: float) -> void:
-	clock += delta
-	if not playing or not rolling:
+	if Coop.active:
+		clock = Coop.clock()
+	elif not _sunk:
+		clock += delta
+	if _theirs >= 0:
+		var last := Vector2(_balls[_theirs].position.x, _balls[_theirs].position.z)
+		_show_ball(_theirs, _their_ball if last.distance_to(_their_ball) > 1.0 else last.lerp(_their_ball, 1.0 - exp(-24.0 * delta)))
+	if not playing or not rolling or _sunk:
 		return
+	_word += 1
+	if _word % 2 == 0:
+		HeightsParts.pass_on(self, &"ball", [hole, strokes[hole], pos, _under > 0.0], true)
 	if _under > 0.0:
 		_under -= delta
 		if _under <= 0.0:
@@ -317,19 +344,16 @@ func _physics_process(delta: float) -> void:
 		result = step(delta / n)
 		if result:
 			break
-	var before := _ball.position
-	_put(hole, pos)
-	var moved := _ball.position - before
-	if moved.length() > 0.0005:
-		_ball.rotate(Vector3(moved.z, 0, -moved.x).normalized(), moved.length() / BALL)
+	_show_ball(hole, pos)
 	match result:
 		"cup":
 			_finish_hole()
 		"wet":
-			Sfx.play(&"splash", _ball.global_position)
-			Fx.burst(&"splash", _ball.global_position, Vector3.UP, 0.5)
+			if Coop.host:
+				_splash(hole)
 			strokes[hole] += 1
 			pos = _last
+			_card_says(&"wet")
 			vel = Vector2.ZERO
 			_put(hole, pos)
 			_settle()
@@ -342,6 +366,19 @@ func _physics_process(delta: float) -> void:
 		if _still > 0.25:
 			_settle()
 
+func _show_ball(i: int, at: Vector2) -> void:
+	var ball := _balls[i]
+	var before := ball.position
+	_put(i, at)
+	var moved := ball.position - before
+	if moved.length() > 0.0005:
+		ball.rotate(Vector3(moved.z, 0, -moved.x).normalized(), moved.length() / BALL)
+
+## Heard and seen by both when the host does it.
+func _splash(i: int) -> void:
+	Sfx.play(&"splash", _balls[i].global_position)
+	Fx.burst(&"splash", _balls[i].global_position, Vector3.UP, 0.5)
+
 func _settle() -> void:
 	rolling = false
 	vel = Vector2.ZERO
@@ -353,6 +390,7 @@ func _settle() -> void:
 		_put(hole, pos)
 		_finish_hole()
 		return
+	_card_says(&"rest")
 	var to := Vector2(holes[hole].cup[0], holes[hole].cup[1]) - pos
 	if to.length() > 0.2:
 		aim = atan2(-to.x, -to.y)
@@ -362,20 +400,113 @@ func _finish_hole() -> void:
 	rolling = true
 	done[i] = true
 	strokes[i] = mini(strokes[i], MAX_STROKES)
+	_card_says(&"in")
 	HeightsParts.chirp(self, "golf_cup")
 	_put(i, Vector2(holes[i].cup[0], holes[i].cup[1]))
 	_balls[i].position.y -= 0.05
 	var over: int = strokes[i] - int(holes[i].par)
 	var word := "Hole in one!" if strokes[i] == 1 else ("Under par!" if over < 0 else ("Par" if over == 0 else ("It is only a game" if over < 3 else "Haldie saw nothing")))
 	_card.score(word)
-	set_process(false)
-	set_physics_process(false)
+	_sunk = true
 	await get_tree().create_timer(1.3, false).timeout
-	set_process(true)
-	set_physics_process(true)
-	rolling = false
-	leave()
-	holed.emit(i, strokes[i])
+	if playing and hole == i:
+		rolling = false
+		leave()
+	if Coop.host:
+		holed.emit(i, strokes[i])
+
+# ---- the other one's ball ----------------------------------------------
+
+func _card_says(what: StringName) -> void:
+	HeightsParts.pass_on(self, &"card", [hole, what, pos])
+
+## The hole they stand at is closed to this one until they leave it.
+func _they_play(i: int) -> void:
+	if _theirs >= 0 and not done[_theirs]:
+		_balls[_theirs].show()
+		_put(_theirs, _their_rest)
+		_tees[_theirs].enabled = not (playing and hole == _theirs)
+	_theirs = i
+	if i >= 0:
+		_tees[i].enabled = false
+		_their_rest = Vector2(_balls[i].position.x, _balls[i].position.z)
+		_their_ball = _their_rest
+
+func _their_card(i: int, what: StringName, at: Vector2) -> void:
+	_their_ball = at
+	_balls[i].show()
+	match what:
+		&"putt":
+			HeightsParts.play(self, "golf_tap", _balls[i].position, -4.0)
+			if is_instance_valid(Coop.people.partner.diver):
+				Coop.people.partner.diver._swing = 1.0
+		&"in":
+			done[i] = true
+			_theirs = -1
+			HeightsParts.play(self, "golf_cup", _balls[i].position)
+			_put(i, Vector2(holes[i].cup[0], holes[i].cup[1]))
+			_balls[i].position.y -= 0.05
+		_:
+			_their_rest = at
+
+func coop_told(what: StringName, value: Variant) -> void:
+	if Coop.host:
+		return
+	match what:
+		&"tee":
+			# Both stepped up at once: the host was first
+			if playing and hole == value:
+				leave()
+			_they_play(value)
+		&"ball":
+			_their_word(value)
+		&"card":
+			if value[0] == _theirs:
+				_their_card(value[0], value[1], value[2])
+
+func coop_asked(player: Player, what: StringName, value: Variant) -> void:
+	match what:
+		&"tee":
+			if not value is int or value < -1 or value >= holes.size():
+				return
+			if value < 0 or not done[value] and not (playing and hole == value) and player.global_position.distance_to(_balls[value].global_position) < 7.0:
+				_they_play(value)
+		&"ball":
+			if value is Array and value.size() == 4 and value[0] is int and value[1] is int and value[2] is Vector2 and value[3] is bool:
+				_their_word(value)
+		&"card":
+			if value is Array and value.size() == 3 and value[0] is int and value[1] is StringName and value[2] is Vector2 and value[0] == _theirs and _on_felt(value[0], value[2]):
+				_count(value[0], value[1], value[2])
+
+func _their_word(value: Array) -> void:
+	# From before the ball went into the water, or before it came to rest: too late
+	if value[0] == _theirs and value[1] >= strokes[_theirs] and _on_felt(_theirs, value[2]):
+		_their_ball = value[2]
+		_balls[_theirs].visible = not value[3]
+
+## Host: a stroke of theirs. The count is kept here.
+func _count(i: int, what: StringName, at: Vector2) -> void:
+	match what:
+		&"putt":
+			strokes[i] += 1
+		&"wet":
+			_splash(i)
+			strokes[i] += 1
+		&"in":
+			var home: bool = at.y < holes[i].goal + 0.1 if holes[i].goal != 0.0 else at.distance_to(Vector2(holes[i].cup[0], holes[i].cup[1])) < CUP * 2.0
+			if not home or strokes[i] == 0:
+				return
+		&"rest":
+			pass
+		_:
+			return
+	strokes[i] = mini(strokes[i], MAX_STROKES + 1 if what == &"wet" else MAX_STROKES)
+	_their_card(i, what, at)
+	if done[i]:
+		holed.emit(i, strokes[i])
+
+func _on_felt(i: int, at: Vector2) -> bool:
+	return at.distance_to(Vector2(holes[i].tee[0], holes[i].tee[1])) < 40.0
 
 func played() -> int:
 	return done.count(true)
