@@ -94,7 +94,7 @@ func _agree() -> void:
 	var theirs := path.bent(_lay, points[0], points[-1])
 	if absf(RopePath.measure(theirs) - used) < 0.15:
 		_same = now
-	elif now - _same > 500:
+	elif now - _same > 300:
 		path.follow(_lay)
 		points = theirs
 		used = RopePath.measure(theirs)

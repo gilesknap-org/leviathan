@@ -16,6 +16,9 @@ const TULLY := Vector3(7.2, 0.0, 79.2)
 const EARSHOT := 8.0
 const SEA := -2.2
 const COLOUR := "4a4038"
+## What the span hangs on: from the wheel on its tower, over the lip and down to the release. It leads the eye there.
+const WHEEL := Vector3(3.1, 6.3, LIP - STEP + 0.12)
+const FAIRLEAD := Vector3(2.7, 0.1, LIP - 0.03)
 
 var taken: Latch
 var release: Latch
@@ -23,6 +26,9 @@ var span: Mover
 var catchers: Array[FallCatcher] = []
 
 var _coil: Node3D
+var _chain: LinkChain
+var _lamp: OmniLight3D
+var _bulb: MeshInstance3D
 
 func _ready() -> void:
 	_span()
@@ -38,14 +44,10 @@ func _ready() -> void:
 	release = _latch("Release", Vector3(2.7, -0.95, LIP + 0.5), 180.0, "to let the bridge down", 1.2)
 	release.thrown.connect(func() -> void:
 		span.open()
+		_let_run()
 		_hand_out())
 	_part(Vector3(2.7, -0.6, LIP + 0.6), Vector3(0.34, 1.06, 0.08))
-	var glow := OmniLight3D.new()
-	glow.position = Vector3(2.7, -0.75, LIP + 0.1)
-	glow.light_color = Color("cfe0e6")
-	glow.omni_range = 3.0
-	glow.light_energy = 0.7
-	add_child(glow)
+	_lead()
 	# Until the way is there, the sea gives everybody back. Nobody wades ashore past it.
 	_catch(Vector3(3.0, SEA - 0.4, 81.0), Vector3(66.0, 3.0, 30.0))
 	catchers[0].spares_line = true
@@ -74,6 +76,37 @@ func _span() -> void:
 			var chain := Build.part(span.body, Build.tube(0.018, 0.018, 1.0), Build.paint("2b2b2b", 0.8, 0.5), Vector3(signf(x - X) * 1.78, 0.65, z - span.position.z))
 			chain.name = "Chain"
 		_part(Vector3(X, 6.5, z), Vector3(4.7, 0.3, 0.3))
+
+## The chain that holds the span up, and the lamp by the release. From above there are the chain going over the edge and a
+## light where it goes; what is at its end can be seen only from beyond the lip.
+func _lead() -> void:
+	var iron := Build.paint("3a3532", 0.7, 0.6)
+	_part(Vector3(WHEEL.x, WHEEL.y + 0.06, WHEEL.z - 0.2), Vector3(0.07, 0.2, 0.5))
+	Build.part(self, Build.tube(0.1, 0.1, 0.05), iron, WHEEL + Vector3(0, 0.02, 0), Vector3(0, 0, 90))
+	Build.part(self, Build.tube(0.055, 0.055, 0.16), iron, FAIRLEAD - Vector3(0, 0.05, 0), Vector3(0, 0, 90))
+	Build.part(self, Build.block(Vector3(0.24, 0.05, 0.16), 0.01), iron, FAIRLEAD + Vector3(0, -0.09, 0.08))
+	# Along the beam to the two that the span itself hangs on.
+	for x: float in [X - 1.78, X + 1.78]:
+		LinkChain.make(self, "Tie").lay(PackedVector3Array([Vector3(x, WHEEL.y - 0.1, LIP - STEP - 0.22), Vector3(WHEEL.x, WHEEL.y + 0.1, WHEEL.z - 0.1)]))
+	_chain = LinkChain.make(self, "Lead")
+	_chain.lay(PackedVector3Array([WHEEL, FAIRLEAD, FAIRLEAD + Vector3(0, -0.4, 0.3), release.position + Vector3(0, 0.16, -0.04)]))
+	_bulb = Build.part(self, Build.ball(Vector3(0.1, 0.14, 0.1)), Build.paint("ffd9a0", 0.0, 0.4, 5.0), Vector3(2.32, -0.42, LIP + 0.5))
+	_part(Vector3(2.32, -0.3, LIP + 0.54), Vector3(0.1, 0.1, 0.12))
+	_lamp = OmniLight3D.new()
+	_lamp.position = Vector3(2.5, -0.35, LIP - 0.3)
+	_lamp.light_color = Color("ffcf94")
+	_lamp.omni_range = 7.0
+	_lamp.light_energy = 4.0
+	add_child(_lamp)
+
+## Let go, it runs up over the wheel and hangs there; the lamp has done its work.
+func _let_run() -> void:
+	_lamp.light_energy = 0.5
+	_bulb.material_override = Build.paint("6b5a44", 0.0, 0.5)
+	create_tween().tween_method(_hang, 0.0, 1.0, 0.9).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+
+func _hang(done: float) -> void:
+	_chain.lay(PackedVector3Array([WHEEL, WHEEL + (FAIRLEAD.lerp(WHEEL + Vector3(0, -1.3, 0), done) - WHEEL)]))
 
 func _part(at: Vector3, size: Vector3, solid := false) -> void:
 	Build.part(self, Build.block(size, 0.02), Build.paint(COLOUR, 0.0, 0.9), at)
@@ -120,7 +153,7 @@ func _hand_out() -> void:
 func _physics_process(_delta: float) -> void:
 	for c in catchers:
 		c.set_physics_process(not span.is_open())
-	Pair.hear(&"d1_span", not taken.on and not release.on and Pair.players().any(func(p: Player) -> bool: return p.global_position.distance_to(TULLY) < EARSHOT))
+	Pair.hear(&"d1_span", not taken.on and not release.on and Pair.players().any(func(p: Player) -> bool: return p.global_position.distance_to(TULLY) < EARSHOT), true)
 	# Until they have worked out who does what.
 	Pair.hear(&"d1_line", taken.on and not release.on and not Pair.players().any(func(p: Player) -> bool:
 		var tool := LineTool.of(p)
