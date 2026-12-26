@@ -34,6 +34,4 @@ func _word(text: String, color: Color) -> void:
 	if text.strip_edges().is_empty():
 		return
 	var l := Look.label(text.strip_edges(), _size, color)
-	l.add_theme_color_override(&"font_shadow_color", Color(0, 0, 0, 0.8))
-	l.add_theme_constant_override(&"shadow_offset_y", 1)
-	add_child(l)
+	add_child(Look.halo(l))

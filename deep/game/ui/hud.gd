@@ -185,9 +185,8 @@ func _build_notices() -> void:
 	_objective.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	_objective.position = Vector2(64, 56)
 	_objective.modulate.a = 0.0
-	_objective.add_child(_objective_head)
-	_objective_text = Look.label("", 26)
-	_objective_text.add_theme_color_override(&"font_shadow_color", Color(0, 0, 0, 0.7))
+	_objective.add_child(Look.halo(_objective_head))
+	_objective_text = Look.halo(Look.label("", 26))
 	_objective.add_child(_objective_text)
 	var holder := Control.new()
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -203,7 +202,7 @@ func _build_notices() -> void:
 func notice(text: String, color := Look.BONE, time := 2.8) -> void:
 	var l := Look.label(text, Look.play_size(21), color, &"SemiBold")
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	l.add_theme_color_override(&"font_shadow_color", Color(0, 0, 0, 0.75))
+	Look.halo(l)
 	l.modulate.a = 0.0
 	_notices.add_child(l)
 	if _notices.get_child_count() > 5:
@@ -273,7 +272,7 @@ func _announce(text: String, points: int, time: float) -> void:
 		child.queue_free()
 	var l := Look.label(text, points, Look.BONE, &"Light", 14 if points > 50 else 4)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.add_theme_color_override(&"font_shadow_color", Color(0, 0, 0, 0.6))
+	Look.halo(l)
 	_place.add_child(l)
 	var line := Look.rule(Look.AMBER, 2)
 	line.custom_minimum_size.x = 60

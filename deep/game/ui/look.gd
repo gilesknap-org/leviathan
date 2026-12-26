@@ -29,6 +29,14 @@ static func font(weight: StringName, tracking := 0) -> Font:
 static func play_size(points: int) -> int:
 	return roundi(points * Settings.num(&"hud_size"))
 
+## A dark edge for words that lie straight on the picture: bone on a bright sky or a pale wall cannot be read without.
+static func halo(l: Label) -> Label:
+	l.add_theme_color_override(&"font_shadow_color", Color(0, 0, 0, 0.5))
+	l.add_theme_constant_override(&"shadow_offset_x", 0)
+	l.add_theme_constant_override(&"shadow_offset_y", 1)
+	l.add_theme_constant_override(&"shadow_outline_size", 10)
+	return l
+
 static func label(text: String, size: int, color := BONE, weight := &"Regular", tracking := 0) -> Label:
 	var l := Label.new()
 	l.text = text

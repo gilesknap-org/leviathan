@@ -57,7 +57,7 @@ def build(L):
     mid = a + d * 3.4
     L.node("Barrier", tuple(mid - (0, 0.6, 0)), yaw, name="InclineTubs", flag="puzzle_switchyard", size=(6.4, 4.8, 6.4), shown="TubLoad", prompt="PushTubs")
     L.node("Interactable", tuple(a + (0, 1.2, -0.6)), 0, name="PushTubs", verb="Push", needs_flag="puzzle_switchyard", locked_text="Use the Switchyard engine to move the trucks", extra_reach=0.6)
-    L.node("ObjectiveMarker", (38.0, 1.5, 47), name="BearingSwitchyard", when_flag="l2_seen_yard", until_flag="puzzle_switchyard")
+    L.node("ObjectiveMarker", (38.0, 1.5, 47), name="BearingSwitchyard", when_flag="l2_seen_yard", until_flag="puzzle_switchyard", hush_flag="l2_carrying")
     # Sealed while there is a fight in the yard: nothing follows anybody in here. See l2_workings.gd
     L.node("Door", (39.3, 0, 47), -90, name="SwitchyardDoor", size=(2.3, 2.7, 0.14), slide=(2.2, 0, 0))
     # The culvert is bolted from the Sump side, so the back stair is a way out and not a way in
