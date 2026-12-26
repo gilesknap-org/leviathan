@@ -21,7 +21,7 @@ One game, one map, one story. A second player changes three things: the main puz
 |---|---|---|---|
 | Steam pipes, Station Nine | the pipes, and where they leak | gauges, steam lever, the urn's tap | built |
 | Model railway, Halden Heights | the trains and what they carry | the points and the orders | later |
-| Ore carts, the Workings | drives the engine from its cab | points and hook, on the ground | later |
+| Ore carts, the Workings | drives the engine from its cab, and feels the weight | points and hook, on the ground | designed, section 8 |
 | Word cards, the Cisterns | reads her log | strips and cards | later |
 | Lighthouse, Topside | shutters, and the marks on the coast | the prisms | later |
 | Frightened nerve, the Fever | a drum | a drum | later |
@@ -29,7 +29,7 @@ One game, one map, one story. A second player changes three things: the main puz
 
 The five optional puzzles stay as they are: either player can solve them.
 
-**Parked: Induction rooms 4 to 10.** They are not fitted into any level. Do not build from older versions of this page, which gave them places in the Workings, the Cisterns, the Fever and the Engine. Until the Eye opens, no word and no frill may hint that the island is alive.
+**Induction rooms 4 to 10** are used only where a section below names one: rooms 5 and 6 in the Workings (section 8). Do not build from older versions of this page, which gave all of them places. Until the Eye opens, no word and no frill may hint that the island is alive.
 
 ## 2. The opening and the other scenes
 
@@ -60,7 +60,7 @@ One player gets no versions of the rooms for two: the breaker, the tunnel, the s
 
 1. **Station Nine whole:** its four places, the steam pipes for two, every fight, down to the lift. It goes into the ninth build.
 2. `pair = true`, and the course leaves the menu: two begin with the opening. After the descent a card says that there is no more for two yet (`rest_screen.gd`), and both go back to the page where a game is chosen, still joined. The save waits (`waiting`, `Game.open_what_waited()`) and stands at the next chapter as soon as that is `pair`. Two people play it.
-3. **Only on the director's word:** the other six main puzzles for two. Railway and lighthouse last: they lean on a lever somebody has to hold.
+3. **Released on 26 December 2026:** every other level, one at a time, the Workings first (section 8). What stands in the way of the rest is in section 10.
 
 **Who.** *Shared mechanics, one owner (me):* `game/coop`, pieces, Line, the partner's mark, the two-copy test; and Station Nine. *Each level's builder:* layout, layers, dressing, navigation, map, scan and walk of that level. Builders ask for a change to a piece; they do not copy it.
 
@@ -77,3 +77,94 @@ Whether it is fun, no test can say: two people play each step before the next is
 
 **New, for Astra:** the lines and prompts in [copy/station_coop_draft.json](copy/station_coop_draft.json), Station Nine only, as she left them in [copy/station_coop_review.json](copy/station_coop_review.json); the end and the player guide as she left them in [copy/station_coop_end_review.json](copy/station_coop_end_review.json).
 **Kept:** the control hints, at first use; five posters. **Thrown away:** the loudspeaker lines, the certificate, "The Induction" in menu and lobby.
+
+## 8. The Workings for two
+
+*Design of 26 December 2026, for the director. Nothing of it is built. The rooms in [COOP_PUZZLES.md](COOP_PUZZLES.md) 8, 9 and 11 hold the drawings; where the two pages differ, this one counts.*
+
+The level's word is **weight**. Station Nine taught them to hold each other; here they are each other's load.
+
+### The main puzzle: the Switchyard
+
+The same yard, wagons, moves and answer (`drive()`, `choices()` and the table of answers stay). For two, both wagons are sheeted over, and the controls are parted:
+
+| | In the cab | On the ground |
+|---|---|---|
+| **Does** | drives, one way or the other, while the lever is held | both points at the frame; the hook, by hand, at the engine |
+| **Knows** | the gauge: tons on the hook or in front (6 full, 1 empty). The signals, turned to face along the rails: which road each point is set to | where both wagons stand, and what the engine is about to touch |
+| **Cannot see** | past the hood and the wagon: which wagon it is, or how far | what is under the sheets, or which way a point lies |
+
+*They say:* "What have you got?" "One ton." "Wrong one, back." *First step:* the engine's lamps burn and its seat is empty, and the lever plate at the frame has two bare holes marked ENGINE. *Safe:* the engine sounds its horn and stops for anybody on the rails. It never moves unless somebody is in the seat, and whoever leaves the game leaves the seat. Alone for 30 s: sheets off, and all five controls are back at the frame (as `SteamDesk.split`).
+
+### Places for two on the way
+
+**1. Timber Store: Dead Weight** (`CounterLift`, room 5), in place of `StoreStair` and `LadderUp`. One hangs on the cage to weigh it down, the other boards; then the other side is filled. Whoever is up hauls the partner up. *New:* your own weight is the tool. *First step:* the skip stands on the floor and trickles ore, the cage hangs at the deck with its ring lit, and one chain visibly joins them. It waits until `FightStoreHall` is won.
+**2. Lower ledge: Push Me** (`LineRing`, room 6), in place of the stair from phi -16 to 36. One swings under the bridge, the other hauls and pays out in time with it. *New:* rhythm. It is the nearest to Station Nine's shaft, so it is built last, and dropped if two people call it the same again. *First step:* the broken end of the stair hangs in plain sight, with a lamp on the stage and the wheel lit under the bridge between them. *Correction:* the stage at y -7.2 is too low. By my sums somebody swinging alone gets their hands to about -6.4, so it goes to about -5.5; the greybox decides.
+**3. East Face: the drills.** Nothing to build but the cue. The switches stand 20 m and 10 m from their bits (`SwitchRig1`, `SwitchRig2`): one lures, the other throws the switch. *First step:* the bit turns over once as the fight begins.
+
+**The two-hander** stands in the culvert in place of `CulvertGate`, so that both are there before the ledge.
+
+### The big fights
+
+| Fight | One | The other |
+|---|---|---|
+| Store hall | the spitters on the deck, from the stacks | what comes along the floor |
+| East pit, terrace | lures | the drill, then the one who lures |
+| The warden | holds its eye, with the tank between them | shoots from the side, then they change |
+| Pump House, yard | one side of the doors | the other side; more come for two, as everywhere |
+| **The Foreman** | hooks an arm plate, and takes a turn round a pillar | shoots what the plate hid; he then goes for the shooter, and the jobs change |
+
+For the Foreman: a ring at knee height on each of the six pillars (the Line trips a charge already), and a ring on each arm plate, which is new code in `foreman.gd`. A taut line round a pillar brings him to his knees; without a pillar he drags the holder. All of it is extra: the fight is won as before without it, also when one is down.
+
+### Shut in, left behind, gone and back
+
+| Where | What can happen | What is done |
+|---|---|---|
+| Three spurs | they part and go to two of them | allowed; a fuse counts for both. The gates above bring them together |
+| Switchyard door | sealed during a yard fight with one inside | for two it always opens from inside. Solving it ends the yard fight only if nobody is out there |
+| Timber Store | one up, one down | up: haul the other, or go on by the boards. Down: the way in is open |
+| Timber Store, left alone | the lift needs two | after 30 s the skip fills by itself once somebody stands in the cage |
+| Ledge | one on the stage, one below | haul them up; the culvert back to the yard stays open |
+| Ledge, left alone | no stair | after 30 s a ladder drops from the stage |
+| The Bore | whoever swings hangs up to 0.7 m below the depth that counts as a fall (`DEEP`) | nobody on the Line has fallen; at the ledge a fall costs no blood |
+| Fuse board, lift | one missing | the lift waits for both and comes back for whoever is left on the bridge (built) |
+| Lift floor | one leaves in the fight, or comes back into it | the fight goes on for one; whoever returns stands on the lift |
+| Any fight | the host is down as it ends | nothing is saved today. `keep_progress()` and `_keep()` will wait until the host is up, if two play |
+
+### Scenes and words
+
+Partner's places as in section 2: *pump_four* by the bucket, *foreman* a pace behind, *lift* at the far rail. None of the three puts a partner there yet.
+**New words, about 25, for Astra** (draft in `docs/copy` when this stands): the seat, the two ways to drive, leaving the cab, the gauge's plate; three hints in two states for each of the two jobs in the Switchyard; one line of Tully's each for Switchyard, Store, ledge and Foreman, spoken only while they are stuck; the notice about the incline stays.
+
+### Order
+
+`keep_progress`, the Switchyard, Dead Weight, the traps, rings on the pillars, Push Me, the arm plates, the scenes. Then `pair = true`.
+
+## 9. The first step, in Station Nine
+
+Rule: from where both arrive, one thing is lit, one thing visibly leads from it to what is shut, and the hands find the rest. Tully speaks only after that.
+
+| Place | What shows the first step |
+|---|---|
+| Jetty | **Missing, as Giles found.** The release is under the planks and nothing above points to it. A chain should run from the hanging span down its tower, along the edge and over the lip to the release, with the lamp's light coming up through the boards. Tully says nothing to one alone, for both lines need two in the game. One alone should hear the first; after 30 s the bridge comes down by itself, as now |
+| Tunnel | the first socket is lit by the entrance; a cable should run from it to the dead shutter. The drum (24 m) is almost out two metres past the second socket (23.5 m measured), and whoever walks on is held without knowing why: the gauge should say so |
+| Valve room | wheels one side, cards the other, glass between. Enough |
+| Shaft | the cradle hangs in sight; a light on each latch and its chain to the cradle |
+
+The jetty and the tunnel are a small job. I would do them before the Workings.
+
+## 10. What stands in the way elsewhere
+
+*From reading the scripts, and from the two-machine test of 26 December (40 ms, 2 % loss), which all eight chapters after Station Nine pass: doors, switches, lifts and some fights agree on both sides. It does not play a level to its end. Where I read the end of a level, one player can start it alone, the Workings excepted.* In story order; within a level, the largest first.
+
+- **The Kettle** (twice). Small. Either player's door takes both away at once: it must wait for both. The figure at the round window goes only for the host's eyes.
+- **Halden Heights.** Large. The railway for two. The cable car leaves with one aboard. Golf, telescope and strength tester take over one player's screen: try each from both sides. Falls are minded per machine already. Two scenes.
+- **The Cisterns.** Large. The word cards for two. **If the host is down as the last stand stops, the Eye never opens.** Each machine runs that stand, the stampede and the breath for its own player; they must become one. The tide locks when only one is through. Two scenes, one of them the reveal.
+- **Topside.** Medium. The lighthouse for two. The rope lowers whoever takes it and ends the level for both. The mast: one lifts, one scene. Biscuit follows the host.
+- **The Fever.** Large. The nerve for two drums. A raft on the canal knows one rider. Each machine measures the ride through the bore by its own player. The meeting with the wardens moves only the host, and afterwards the wardens stay by the host. The siege.
+- **The Garden.** Medium. The song for two. The strider sets off with whoever is on it and listens only for the host when it is called back. The last ring takes both as soon as one is through.
+- **The Engine.** Largest. Each column of her breath lifts one body at a time. The rising water is measured by one player's height, so the other may be far above or below it. The bore is pulled by one. **If the host is down as she is answered, the end never comes.** Boarding ends it for both. Two scenes and the ending.
+
+**Common to all:** ends that wait for both, one helper for it; `player` where any player is meant; the partner's mark in eleven scenes; the save when the host is down (cured with the Workings).
+
+**Order: one question for the director.** In the story, the Kettle, Heights and the Kettle again lie between Station Nine and the Workings. If the Workings opens first, two jump over them, their save stands past them, and they meet the cable car's far end without its near one. I would open the Kettle and Heights with the Workings, with ends that wait for both and scenes for two, and let the railway for two follow. Until then either of them can solve it, as the optional ones.
