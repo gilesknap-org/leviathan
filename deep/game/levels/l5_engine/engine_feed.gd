@@ -65,7 +65,7 @@ func _dim(at_once: bool) -> void:
 	line.material_override = m
 	var t := create_tween()
 	# It gutters before it goes.
-	for i in 5:
-		t.tween_property(m, "emission_energy_multiplier", randf_range(0.6, 3.4), randf_range(0.08, 0.25))
+	for bright: float in [0.8, 2.4]:
+		t.tween_property(m, "emission_energy_multiplier", bright, 0.7).set_trans(Tween.TRANS_SINE)
 	t.tween_property(m, "emission_energy_multiplier", 0.0, 1.2)
 	t.tween_callback(func() -> void: line.material_override = off)

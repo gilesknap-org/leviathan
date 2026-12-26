@@ -176,6 +176,9 @@ func _physics_process(delta: float) -> void:
 	_rest_weapons(me)
 	if me.controlled:
 		_aim(me)
+		# What lights is what answers, in the same moment.
+		if me.interact.target != aimed and (aimed or me.interact.target is PuzzlePiece):
+			me.interact.look_again()
 		var target := me.interact.target as PuzzlePiece
 		if target and target.puzzle == self and Input.is_action_just_pressed(&"fire"):
 			target.take(me, &"fire")
@@ -195,7 +198,7 @@ func _aim(player: Player) -> void:
 			continue
 		var m := p.miss(eye, ahead)
 		if p == aimed:
-			m *= 0.85
+			m *= 0.94
 		if m < least:
 			least = m
 			best = p

@@ -89,7 +89,8 @@ func _start() -> void:
 		guard.started.connect(func() -> void: rouse(true))
 		guard.completed.connect(func() -> void:
 			rouse(false)
-			_open_paper())
+			_open_paper()
+			keep_progress())
 	if Game.flag(&"garden_open"):
 		_open_paper(true)
 

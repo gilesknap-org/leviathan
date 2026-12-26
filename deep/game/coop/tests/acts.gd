@@ -994,6 +994,9 @@ func real() -> void:
 	me.invulnerable = true
 	await compare("start")
 	note("%d things are moved by the host" % Coop.world.movers.size())
+	# Two find the ladder to Station Nine's safe room bolted until the tunnel is done; pair_walk.gd does it, and tries the hatch
+	if side.real == "l1_station":
+		level.find_child("PairTunnel", true, false).hatch.queue_free()
 	for on: Ladder in level.find_children("*", "Ladder", true, false):
 		await climbs(on)
 	if host:

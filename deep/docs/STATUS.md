@@ -1,6 +1,6 @@
 # Status
 
-Branch `revamp` on the `gilesknap-org` fork. The director keeps this file current. Last update 2026-12-25 23:45.
+Branch `revamp` on the `gilesknap-org` fork. The director keeps this file current. Last update 2026-12-26 12:50.
 
 ## If work stopped, resume here
 1. Work happens on `staging` first (the director's worktree, `.claude/worktrees/director`). Merge what is newer on `revamp` and the branches below into it, `deep/tools/run.sh import`, commit the generated `.import` files, push.
@@ -12,10 +12,13 @@ Branch `revamp` on the `gilesknap-org` fork. The director keeps this file curren
 
 **`578874c7` is installed (26 December, 04:12)**: the eighth build with the Workings' lower hall mended, where a player could be held for good behind the great rib. Only that level differs; its own tests, the Foreman's fight and the held check passed again, in the exported game too. `af0d4498` is the one to go back to.
 
-## Next: the ninth build
-- Merge `fix/late-start` (short standstills at a level's start, and `fix/way-round`: an enemy on a long way arrives), `tools/backs` (a test for pieces without a back), Pump 4 in the Workings (its casing has no inside).
-- Station Nine for two players (`coop/station`): four places and the steam pipes where both must work together. Induction leaves the menu; its rooms are parked in [leviathan_#13](https://github.com/gilesknap/leviathan/issues/13). The other six main puzzles for two come after Giles and Noah have played Station Nine.
-- Astra reviews every new word. Every level is timed at 4K, Ultra with Automatic and High.
+**`526f3d48` is the ninth build, installed 26 December, 12:44**: Station Nine for two players, smoother big fights (lamps draw their shadows again only when something moves), no standstill at a level's start, the Fever's valves, the friendly Wardens step aside. All tests passed but `story` (five lines without a voice), all walks passed on it or the commit before. 4K High: 648 views, dearest 14.6 ms. `578874c7` is the one to go back to.
+
+## Next
+- Record d1_span, d1_line, d1_tunnel_two, d1_valves_two and d1_shaft_two (branch `words/pair`; the key comes from Giles).
+- What Giles, and Giles and Noah together, say after playing. Is the pump hall too hard for two?
+- Then the other six main puzzles for two, and [leviathan_#13](https://github.com/gilesknap/leviathan/issues/13).
+- The Engine's fight behind the separator still has 5.7 % late pictures at Ultra, most in the first seconds before Automatic steps down. A coarser height detail of the walking maps (`detail_sample_max_error`) would make ways cheaper everywhere; it needs every level rebuilt and walked.
 
 ## Done
 - World, kit, script, voices, sound and music; core play, weapons, enemies, bosses; all creatures; eight levels and the Kettle, joined in story order from the jetty to the credits.
@@ -26,8 +29,7 @@ Branch `revamp` on the `gilesknap-org` fork. The director keeps this file curren
 - Astra has reviewed the script and all written text sent so far (docs/copy). Any line changed later goes back to Astra.
 
 ## Known and left
-- A timing run of the Workings has frozen a few times; the cause is being looked for. No player has met it.
-- In two-player sieges and in the Heights enemies are told only the host's position; the Engine's raft comes back only for the host.
+- A timing run of the Workings froze three times: the NVIDIA driver 595.112.07 never reported a frame as finished, on the hidden display. No player has met it.
 - Quitting between pulling the bore and the heart's answer plays that scene again.
 - Hunters may have no way down from two high places in the Workings. The fight brings them in again by an entrance after 25 seconds.
 - Mortal walks have been done for Station Nine, Halden Heights, Topside, the Garden, the Fever and one way through the Cisterns, not for the Workings or the whole Engine. Nightmare is untried.

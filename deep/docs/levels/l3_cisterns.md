@@ -154,7 +154,7 @@ of the whole cavern goes up, with stones, caps, spray and Marlow, into white, an
 (The wreck, dip, passage and lake show none.)
 
 **Objectives:** Find a way up from the water. Climb to Vance's laboratory above the Middle Pool. Take Vance's tuning fork. Strike
-the fork at the wall. Read Vance's word cards. Go through the threads. Follow the passage.
+the fork at the wall. Read Vance's word cards. Go through the threads. Follow the passage. Stay alive (the last stand).
 
 **Prompts and items:** Strike the tuning fork (twice: the wall, the pipe). Play the reel from Station Nine.
 Play the reel from the Workings. Tuning fork (item).

@@ -25,7 +25,14 @@ func _ready() -> void:
 
 func _show() -> void:
 	enabled = after == &"" or bool(Game.flag(after))
+	if enabled and not visible:
+		_ring()
 	visible = enabled
+
+## It comes out where nobody is looking: heard once the puzzle's own music is over.
+func _ring() -> void:
+	await get_tree().create_timer(3.6, false).timeout
+	HeightsParts.chirp(self, "coin")
 
 func _process(delta: float) -> void:
 	_coin.rotation.y += delta * 2.0

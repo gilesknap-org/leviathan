@@ -10,7 +10,7 @@ func _build() -> void:
 	walk.refresh()
 	_map.fresh = walk.fresh()
 	var at := level.player.global_position
-	_map.player = {at = at, yaw = level.player.global_rotation.y, patch = walk.known.plan.patch_at(at)}
+	_map.player = {at = at, yaw = level.player.view.yaw, patch = walk.known.plan.patch_at(at)}
 	_map.saved = _last_save()
 	_map.goal = _goal(at)
 	_lay(_map)

@@ -129,7 +129,7 @@ stop when Pump Four does (tally, chalk, Orme's memo, `cs_pump_four`): another pu
 
 Flags: `l2_seen_yard`, `l2_fuse_{east,timber,sump}`, `l2_carrying`, `l2_fitted_*`, `l2_power`, `l2_riding`, `l2_rig1`, `l2_rig2`, `l2_pump_seen`, `l2_tank_seen`, `l2_foreman_dead`, `l2_met_foreman`, `l2_store_quiet`, `l2_culvert`; shared: `puzzle_switchyard`, `puzzle_post_2`, `saved_anselm`, `keep_wool`, `keep_dominoes`, `kettle_hoist`.
 
-**Checkpoints:** the office, pit, bench, store, Sump landing, Pump House, after each fuse is fitted, and the lift floor as the lift stops. Each brings health up to 60 to 90, so nobody is saved half dead.
+**Checkpoints:** the office, pit, bench, store, Sump landing, Pump House, after each fuse is fitted, and the lift floor as the lift stops. The level also saves on coming into the yard with a fuse, before the fight there, and after the boss (`keep_progress`). Each brings health up to 60 to 90, so nobody is saved half dead.
 
 **Tests:** `test/walk.gd` plays the level from arrival to exit with a bot (`calm=1` cannot be hurt; without it the bot tries again from its checkpoint, as a player would). `test/pieces.gd` uses the puzzle doors,
 tubs, bolt, fuse board, drills, hoist, Anselm, keepsakes and the four secrets that need the hook, and says which failed.

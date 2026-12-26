@@ -237,6 +237,7 @@ func _walking() -> void:
 	await close()
 
 func _with_pad() -> void:
+	level.player.view.yaw = 1.2
 	await _button(JOY_BUTTON_BACK)
 	var book := _book()
 	check(book != null and book.page == Notebook.MAP and get_tree().paused, "the pad does not open the map")
@@ -244,6 +245,7 @@ func _with_pad() -> void:
 		return
 	await get_tree().process_frame
 	var map: MapView = book._leaf._map
+	check(is_equal_approx(map.player.yaw, 1.2), "the arrow on the map does not point where the player looks")
 	var said := map.labels().map(func(l: Dictionary) -> String: return l.text)
 	check("Canteen" in said and "Dormitories" not in said and "Washroom" not in said, "on the map stands %s" % [said])
 	var was := map.zoom

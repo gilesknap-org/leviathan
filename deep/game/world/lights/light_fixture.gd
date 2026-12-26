@@ -1,7 +1,7 @@
 class_name LightFixture extends Node3D
 # A lamp or an unseen light by kind. Tables below; `group` ties it to a power circuit (WorldFx.set_power).
 
-# mesh: kit piece. at, aim: light position and direction (aim only counts for a lamp with an angle, its own or the layout's). style: steady, flicker, dying, alarm, breathe, sway
+# mesh: kit piece. at, aim: light position and direction (aim only counts for a lamp with an angle, its own or the layout's). style: steady, flicker (a weak supply: slow brown-outs; a `fill` is a fire and wavers), dying (its own slow swells), alarm, breathe, sway
 const KINDS := {
 	"caged": {mesh = "lamp_caged", at = Vector3(0, -0.24, 0), color = "ffc78c", energy = 3.2, range = 11.0, shadow = true, hang = true, aim = Vector3(0, -1, 0)},
 	"tube": {mesh = "lamp_tube", at = Vector3(0, -0.22, 0), color = "cfeae0", energy = 2.0, range = 9.5, shadow = false},
@@ -19,6 +19,8 @@ const KINDS := {
 	"fill": {color = "5a7a90", energy = 0.5, range = 9.0, shadow = false, soft = true},
 	"screen": {color = "50ffb0", energy = 0.5, range = 3.0, shadow = false},
 }
+
+const SAG_EVERY := 30.0
 
 @export var kind := "caged"
 @export var group := ""
@@ -38,6 +40,7 @@ const KINDS := {
 var light: Light3D
 var wants_shadow := false
 var base_energy := 1.0
+var tone := Color.WHITE
 var level := 0.0
 var _target := 0.0
 var _mesh: MeshInstance3D
@@ -52,7 +55,7 @@ func _ready() -> void:
 	_seed = fposmod(global_position.x * 3.7 + global_position.z * 7.3 + global_position.y, 100.0)
 	_style = style if style else k.get("style", "steady")
 	_hang = k.get("hang", false)
-	var tone := color if color.a > 0.0 else Color(k.color)
+	tone = color if color.a > 0.0 else Color(k.color)
 	if k.has("mesh"):
 		_mesh = MeshInstance3D.new()
 		_mesh.mesh = load("res://world/kit/%s.res" % k.mesh)
@@ -119,9 +122,15 @@ func _process(delta: float) -> void:
 		amount *= step(0.45, fposmod(sin(floor(t * 17.0)) * 43.7, 1.0))
 	match _style:
 		"flicker":
-			amount *= 1.0 - 0.75 * step(0.86, _noise(t * 11.0)) - 0.12 * _noise(t * 23.0)
+			if kind == "fill":
+				amount *= 1.0 - 0.16 * _noise(t * 4.0) - 0.08 * _noise(t * 9.0)
+			else:
+				# The lamps sag nearly together, for they hang on one supply: the clock is shared but for half a second
+				amount *= 1.0 - _sag(t - _seed * 0.995)
+				_redden(amount)
 		"dying":
-			amount *= smoothstep(0.35, 0.6, _noise(t * 1.3)) * (1.0 - 0.6 * step(0.6, _noise(t * 19.0)))
+			amount *= 0.12 + 0.88 * smoothstep(0.25, 0.75, _noise(t * 0.28))
+			_redden(amount)
 		"alarm":
 			amount *= 0.62 + 0.38 * sin(t * 1.9)
 		"breathe":
@@ -140,6 +149,23 @@ func _show(amount: float) -> void:
 	light.visible = amount > 0.004
 	if _mesh:
 		_mesh.set_instance_shader_parameter(&"lit", amount)
+
+## A starved lamp burns redder as well as dimmer; without that a slow dip looks like the picture's own exposure.
+func _redden(amount: float) -> void:
+	var c := tone * Color(1.0, 1.0, 1.0).lerp(Color(1.0, 0.62, 0.34), clampf(1.0 - amount, 0.0, 1.0))
+	light.light_color = c
+	if _mesh:
+		_mesh.set_instance_shader_parameter(&"lamp", Vector3(c.r, c.g, c.b))
+
+## How far the supply is down at this moment, 0 to 0.75. One brown-out in each SAG_EVERY seconds, never at the
+## same point: about two seconds down, a while there, and slower up again.
+static func _sag(t: float) -> float:
+	var n := floorf(t / SAG_EVERY)
+	var x := t - n * SAG_EVERY
+	var down := 1.0 + 16.0 * _noise(n * 3.0)
+	var up := down + 2.8 + 2.4 * _noise(n * 3.0 + 1.0)
+	var depth := 0.5 + 0.25 * _noise(n * 3.0 + 2.0)
+	return depth * (smoothstep(down, down + 2.0, x) - smoothstep(up, up + 3.0, x))
 
 static func step(edge: float, x: float) -> float:
 	return 1.0 if x >= edge else 0.0

@@ -102,7 +102,7 @@ func _physics_process(delta: float) -> void:
 	_place()
 	_model.position = Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)) * 0.03 + Vector3(0, 0.9, 0)
 	_model.rotation.z = sin(along * 0.9) * 0.02
-	_glow.light_energy = randf_range(4.0, 8.0)
+	_glow.light_energy = 4.0 + 4.0 * LightFixture._noise(along * 1.3)
 	_shake -= delta
 	if _shake <= 0.0:
 		_shake = 0.5

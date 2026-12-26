@@ -34,8 +34,10 @@ func run() -> Array[String]:
 			var on := marks.filter(func(m: ObjectiveMarker) -> bool:
 				if not m.when_flag and not m.until_flag:
 					return m.active
-				return (not m.when_flag or flags.has(String(m.when_flag))) and not flags.has(String(m.until_flag)))
+				return (not m.when_flag or flags.has(String(m.when_flag))) and not flags.has(String(m.until_flag)) and not flags.has(String(m.hush_flag)))
 			check(not on.is_empty(), "%s: nowhere to point after '%s'" % [id, stage])
+			if flags.has("l2_carrying") and not flags.has("l2_power"):
+				check(on.all(func(m: ObjectiveMarker) -> bool: return m.name == &"BearingBoard"), "a fuse in hand is for the board, and the bearing also leads to %s" % [on])
 		top.free()
 	SaveFile.erase()
 	SaveFile.path = old

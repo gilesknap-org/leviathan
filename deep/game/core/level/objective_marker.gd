@@ -6,6 +6,8 @@ class_name ObjectiveMarker extends Marker3D
 ## Active only while this flag is set / not set.
 @export var when_flag := &""
 @export var until_flag := &""
+## Silent while this one is set: something else is asked for first.
+@export var hush_flag := &""
 
 func _ready() -> void:
 	add_to_group(&"objective")
@@ -14,4 +16,4 @@ func _ready() -> void:
 
 func refresh() -> void:
 	if when_flag or until_flag:
-		active = (not when_flag or bool(Game.flag(when_flag))) and not (until_flag and bool(Game.flag(until_flag)))
+		active = (not when_flag or bool(Game.flag(when_flag))) and not (until_flag and bool(Game.flag(until_flag))) and not (hush_flag and bool(Game.flag(hush_flag)))

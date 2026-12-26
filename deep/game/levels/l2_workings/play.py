@@ -42,7 +42,7 @@ def zones(L):
     L.zone("ZoneFloor", (-20, F - 2, -28), (20, F + 10, 20), "Lift Floor", music="silence")
     # Where a bearing points: the spurs until their fuses are out, then the board, then the lift
     for name, p, until in (("East", (85.5, 6, -21.4), "l2_fuse_east"), ("Timber", (-37.4, 6.5, 36), "l2_fuse_timber"), ("Sump", (12, -7.6, 87), "l2_fuse_sump")):
-        L.node("ObjectiveMarker", p, name="Bearing" + name, when_flag="puzzle_switchyard" if name == "Sump" else "l2_seen_yard", until_flag=until)
+        L.node("ObjectiveMarker", p, name="Bearing" + name, when_flag="puzzle_switchyard" if name == "Sump" else "l2_seen_yard", until_flag=until, hush_flag="l2_carrying")
     L.node("ObjectiveMarker", (3.4, 1.4, 22.8), name="BearingBoard", when_flag="l2_carrying", until_flag="l2_power")
     L.node("ObjectiveMarker", (0, 1.4, 0), name="BearingLift", when_flag="l2_power", until_flag="l2_riding")
     L.node("ObjectiveMarker", (0, F + 1.4, 0), name="BearingDown", when_flag="l2_riding")

@@ -183,6 +183,8 @@ func _on_lift(_p: Player) -> void:
 	biscuit.trap(false)
 	biscuit.set_following(true)
 	light.meadow.waders.append(biscuit)
+	_give_job()
+	keep_progress()
 
 ## Its part in the scene, by the words.
 func _play_rescue() -> void:

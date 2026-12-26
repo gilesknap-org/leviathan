@@ -85,8 +85,10 @@ func miss(eye: Vector3, ahead: Vector3) -> float:
 	if to.length() > PlayerInteract.REACH + extra_reach:
 		return INF
 	if hit != null:
-		# Both under the gaze: the one looked at more squarely.
-		return ahead.angle_to(global_transform * box.get_center() - eye) * 0.02
+		# Several under the gaze: the one whose middle it passes closest. In metres, not degrees: seen aslant, the farther
+		# of two would look nearer to the gaze than it is.
+		var middle := global_transform * box.get_center() - eye
+		return (middle - ahead * middle.dot(ahead)).length() * 0.01
 	return ahead.angle_to(to)
 
 ## A warm rim on the thing that would answer the button.
@@ -95,7 +97,8 @@ func warm(on: bool, delta: float) -> void:
 	if want == _hot:
 		return
 	var was := _hot
-	_hot = move_toward(_hot, want, delta * 7.0)
+	# Alight at once; the last one goes out quickly, so that two never glow together.
+	_hot = move_toward(maxf(_hot, 0.6), 1.0, delta * 8.0) if want else move_toward(_hot, 0.0, delta * 16.0)
 	if _meshes.is_empty():
 		for m: GeometryInstance3D in body.find_children("*", "GeometryInstance3D", true, false):
 			if not m is Label3D and not m.has_meta(&"no_rim"):
@@ -131,6 +134,12 @@ func start_pull() -> void:
 	PuzzleSound.play(&"grab", global_position, -8.0)
 	gripped.emit(self)
 	set_process(true)
+
+## It may yet be a tap: give a little after the hand, and go nowhere.
+func yield_to(places: float) -> void:
+	_raw = value + clampf(places, -0.3, 0.3)
+	if not wraps:
+		_raw = clampf(_raw, -0.2, count - 0.8)
 
 ## Follow the hand by this many places.
 func pull(places: float) -> void:
