@@ -383,6 +383,9 @@ func _both_jump_in(at: int) -> void:
 				Game.set_flag(StringName("puzzle_" + (_find(STEPS[i][3]) as PuzzleRoom).id))
 		if at > 17:
 			(_level.get_node(^"Play/PairTunnel") as PairTunnel).release.take(true, true)
+		if at > 18:
+			# Nobody throws that breaker with the main still flooded.
+			(_level.get_node(^"Play/PairValves") as PairValves).valves.done = true
 		await _jump_in(at)
 		# Come back here, with what they have now, and not to the beginning.
 		var near: Checkpoint

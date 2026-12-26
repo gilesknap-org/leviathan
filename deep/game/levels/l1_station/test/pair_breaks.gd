@@ -5,6 +5,7 @@ extends "res://levels/l1_station/test/pair_walk.gd"
 #   rooms=18-18+late: the valve room with the tunnel's fight neither won nor running
 #   rooms=<step>-<same step>+cable: the network goes for longer than either waits; +crash: the guest's game is killed. Both
 #   times Moss joins again, into the room as it is, and they do it together.
+#   rooms=<step>-<same step>+hear: both stand about until Tully has said what there is to say here, once, to both
 #   rooms=<step>-<same step>+die|load|leave|cable|crash    1 jetty, 17 tunnel, 18 valves, 25 pipes, 27 shaft
 
 var how := ""
@@ -15,7 +16,7 @@ var apart := false
 func play(args: PackedStringArray) -> void:
 	port = int(args[1])
 	for w in args[2].split("+"):
-		if w in ["die", "load", "leave", "late", "cable", "crash"]:
+		if w in ["die", "load", "leave", "late", "cable", "crash", "hear"]:
 			how = w
 	if args[0] != "again":
 		await super(args)
@@ -42,6 +43,11 @@ func _back_in() -> bool:
 	await get_tree().create_timer(1.0).timeout
 	_say("the room now: %s" % [_room_state(at_step)])
 	_good(_player.global_position.distance_to(_pal().global_position) < 6.0, "beside each other: %s, %s" % [_player.global_position.snapped(Vector3.ONE * 0.1), _pal().global_position.snapped(Vector3.ONE * 0.1)])
+	if host and at_step == 25:
+		# The two begin that room with the tap shut.
+		var desk := ((_find("Puzzle_boiler") as PuzzleRoom).get_child(0) as BoilerPuzzle).desk
+		if desk.tap:
+			desk.act(&"tap", 0, null)
 	await _meet("in again")
 	await _compare("in again")
 	return true
@@ -64,6 +70,12 @@ func _whole_step(i: int) -> void:
 		fight.done = false
 		how = ""
 		await super(i)
+		return
+	if how == "hear":
+		how = ""
+		await _hear(i)
+		await _meet("heard")
+		_stepped.emit()
 		return
 	await _half_way(i)
 	_say("half way: %s" % [_room_state(i)])
@@ -109,6 +121,29 @@ func _whole_step(i: int) -> void:
 			await _alone(i)
 	_say("%s over in %.0f s" % [STEPS[i][0], clock - began])
 	_stepped.emit()
+
+## Where they stand in each room, and the line that belongs there.
+const SPEECH := {1: [Vector3(4.6, 0.2, 80), Vector3(4.6, 0.2, 81.4), &"d1_span"], 17: [Vector3(-1.5, -4, -24.6), Vector3(-3, -4, -25.6), &"d1_tunnel_two"],
+	18: [Vector3(-13, -3.9, -46.2), Vector3(-13.6, -3.9, -50.4), &"d1_valves_two"], 27: [Vector3(-0.6, 0.1, -65), Vector3(0.8, 0.1, -65), &"d1_shaft_two"]}
+
+func _hear(i: int) -> void:
+	var said: Array[StringName] = []
+	Story.line_started.connect(func(id: StringName) -> void:
+		said.append(id)
+		_say("says %s; after %.0f s of calm" % [id, Game.calm_for()]))
+	_hands(false)
+	_bot.set_physics_process(false)
+	_bot.release_all()
+	_player.global_position = SPEECH[i][0 if host else 1]
+	var line: StringName = SPEECH[i][2]
+	_good(await _until(func() -> bool: return line in said, 90.0), "both hear %s" % line)
+	if i == 1:
+		await _meet("first line")
+		if host:
+			(_level.get_node(^"Play/PairJetty") as PairJetty).taken.take(true, false)
+		_good(await _until(func() -> bool: return &"d1_line" in said, 40.0), "and then d1_line")
+	await get_tree().create_timer(12.0).timeout
+	_good(said.count(line) == 1, "once: %s" % [said])
 
 func _never_or_dead(longest: float) -> void:
 	var from := Time.get_ticks_msec()
