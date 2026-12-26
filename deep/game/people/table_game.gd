@@ -26,6 +26,8 @@ static func playing() -> bool:
 
 func _ready() -> void:
 	super()
+	# Of two, each sits down on their own machine
+	add_to_group(&"coop_local")
 	camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	camera.near = 0.03
 	add_child(camera)

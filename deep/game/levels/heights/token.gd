@@ -20,7 +20,13 @@ func _ready() -> void:
 	if Game.flag(StringName("heights_token_" + which)):
 		queue_free()
 		return
-	Game.flag_changed.connect(func(_id: StringName, _v: Variant) -> void: _show())
+	Game.flag_changed.connect(func(id: StringName, _v: Variant) -> void:
+		if Coop.guest and id == StringName("heights_token_" + which):
+			# The host's copy has been taken
+			HeightsParts.chirp(Game.level, "coin")
+			queue_free()
+		else:
+			_show())
 	_show()
 
 func _show() -> void:

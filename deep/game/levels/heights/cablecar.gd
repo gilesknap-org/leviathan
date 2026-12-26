@@ -31,7 +31,10 @@ func _ready() -> void:
 	_pad.size = Vector3(2.4, 2.0, 2.2)
 	_pad.position = Vector3(0, 1.1, -0.4)
 	_car.add_child(_pad)
-	_pad.player_entered.connect(func(_p: Player) -> void: _go())
+	if Game.level is Level:
+		(Game.level as Level).way_out(_pad, _go)
+	else:
+		_pad.player_entered.connect(func(_p: Player) -> void: _go())
 
 func admit() -> void:
 	if open:
@@ -43,8 +46,11 @@ func admit() -> void:
 	HeightsParts.chirp(self, "bell")
 
 func _go() -> void:
-	if not open or away:
-		return
+	if open and not away:
+		Coop.tell(self, &"gone")
+
+## On both machines: the gate shuts behind whoever is in it.
+func coop_told(_what: StringName, _value: Variant) -> void:
 	away = true
 	_gate_shape.set_deferred(&"disabled", false)
 	create_tween().tween_property(_gate, "position:x", 0.0, 0.6)
@@ -54,7 +60,8 @@ func _go() -> void:
 	leaving.emit()
 
 func _physics_process(delta: float) -> void:
-	if not away or not _gate_shape or _gate_shape.disabled:
+	# The other machine has it from the host.
+	if Coop.guest or not away or not _gate_shape or _gate_shape.disabled:
 		return
 	_t = minf(_t + delta * speed / travel.length() * minf(0.15 + _t * 9.0, 1.0), 1.0)
 	_car.position = travel * _t

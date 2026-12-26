@@ -34,6 +34,12 @@ func _direct() -> void:
 	else:
 		pauses = {&"bore_01": 1.6, &"bore_02": 0.7, &"bore_03": 0.8, &"bore_04": 1.9}
 		tail = 2.2
+	# Across the collar from the one who does it.
+	var pal := other(rig(14.4, -1.6), 0.0)
+	if pal:
+		pal.lit(false)
+		pal.rotation_degrees.y = toward(pal.position, WOUND)
+		pal.look(WOUND + UP * 0.8)
 	if _silence:
 		_stopped()
 	else:

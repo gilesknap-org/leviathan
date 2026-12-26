@@ -74,9 +74,10 @@ func _ready() -> void:
 	Story.line_started.connect(_on_line)
 
 func _on_line(id: StringName) -> void:
-	if not Story.in_cutscene:
+	# A chat runs on the host; on the other machine only its lines are heard
+	if not Story.in_cutscene and not Coop.guest:
 		return
-	var line := People.scene_line(id)
+	var line := Story.find_line(id)
 	var mine: bool = line.get("who", "") == String(who)
 	_line_left = Story.voice_length(id, line.get("text", "")) if mine else 0.0
 	_line_voiced = ResourceLoader.exists("res://audio/voice/%s.ogg" % id)
@@ -126,12 +127,26 @@ func talk(player: Player) -> void:
 	if heard + 1 == list.size():
 		chat.ended.connect(func() -> void: talked_out.emit(), CONNECT_ONE_SHOT)
 
+## In the middle of a line, as far as this machine knows.
+func speaking() -> bool:
+	return _line_left > 0.0
+
 func nod() -> void:
 	if _gesture <= 0.0:
-		_gesture = body.play(body.farewell(), true)
+		_sign(&"nod")
 
 func wave() -> void:
-	_gesture = body.play(&"wave", true)
+	_sign(&"wave")
+
+## Seen by both, but for an answer to a game that only this machine plays.
+func _sign(what: StringName) -> void:
+	if Coop.guest:
+		coop_told(what, null)
+	else:
+		Coop.tell(self, what)
+
+func coop_told(what: StringName, _value: Variant) -> void:
+	_gesture = body.play(body.farewell() if what == &"nod" else &"wave", true)
 
 ## Stop and look towards something; `calm` ends it.
 func startle(at: Vector3) -> void:

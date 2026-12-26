@@ -18,6 +18,10 @@ var _top_up := -1.0
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	Game.level_started.connect(_on_level)
+	# One order for the table: of two, both have it
+	Game.flag_changed.connect(func(id: StringName, value: Variant) -> void:
+		if Coop.guest and id == &"meal" and str(value) == "toast" and is_instance_valid(_player):
+			_pocket(Game.loadout))
 
 static func eaten() -> StringName:
 	var meal: Variant = Game.flag(&"meal")
@@ -27,9 +31,14 @@ static func eat(meal: StringName) -> void:
 	Game.set_flag(&"meal", String(meal))
 	Game.set_flag(&"meal_level", "")
 	if meal == &"toast":
-		# Over the usual limit if need be: it is in the other pocket.
-		Game.loadout.injectors += 1
-		Game.loadout.changed.emit()
+		_pocket(Game.loadout)
+		if Coop.together():
+			_pocket(Coop.people.theirs)
+
+## Over the usual limit if need be: it is in the other pocket.
+static func _pocket(of: Loadout) -> void:
+	of.injectors += 1
+	of.changed.emit()
 
 func _on_level(level: Node) -> void:
 	FoodHoist.join(level)
