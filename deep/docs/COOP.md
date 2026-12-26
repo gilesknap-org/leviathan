@@ -45,7 +45,7 @@ not speak in the first version. Tully treats both with equal patience.
 - The host owns enemies, encounters, doors, pickups, story and saves. Each machine owns its own player's movement, aim and first-person view, and reports hits; the host applies them.
 - Everything saved already has `save_key`, `save_state` and `load_state`: use the same three to keep a level's objects in step and to bring in a player who joins late.
 - `Coop.active`, `Coop.players()`, `Coop.partner_of(player)`. Nodes in group `coop_only` or `solo_only` are removed at load in the other mode, before navigation is used and before save keys are gathered. Saves are kept apart.
-- **Down, not dead:** at zero health a player falls and can be helped up by the partner (hold 3 s) for 30 s. Both down: back to the checkpoint.
+- **Down, not dead:** at zero health a player falls and can be helped up by the partner (hold 3 s) for 30 s. Both down: back to the checkpoint, each with at least half health (not on Nightmare).
 - Fights scale by number and mix, not by health alone. No friendly fire. Ammunition and injectors are per player; weapons, upgrades and amber are shared finds.
 - Enemies choose targets through the `player` group by distance, noise, sight and who hurt them last.
 - Cutscenes play for both and are skipped only when both hold the button. Menus do not pause the partner.

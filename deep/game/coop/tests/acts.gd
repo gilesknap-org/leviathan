@@ -632,6 +632,26 @@ func both_down() -> void:
 		check(Game.checkpoint_id == "Checkpoint", "the checkpoint on the way was reached")
 	# Whoever was helped up in the act before cannot be hurt for a moment.
 	await until(func() -> bool: return me._shield <= 0.0)
+	me.health = 20.0
+	Game.loadout.health = me.health
+	check(await until(func() -> bool: return partner.health == 20.0), "each sees that the other is hurt")
+	await meet("hurt")
+	if host:
+		# Saved with little health, by a checkpoint that heals and by one that does not
+		var mark: Checkpoint = level.get_node("Checkpoint")
+		var heals := mark.restore_health
+		var before := SaveFile.read()
+		for to: float in [0.0, 30.0]:
+			mark.restore_health = to
+			mark.activate()
+			var saved := SaveFile.read()
+			check(saved.loadout.health == maxf(20.0, to) and saved.level_states.coop.health == maxf(20.0, to),
+				"a checkpoint that heals to %d saves the health of both (%.0f and %.0f)" % [to, saved.loadout.health, saved.level_states.coop.health])
+		mark.restore_health = heals
+		# Back to what was saved on the way, but both of them low
+		before.loadout.health = 20.0
+		before.level_states.coop.health = 20.0
+		SaveFile.write(before)
 	await meet("ready")
 	Coop.people.hurting = true
 	me.take_hit(Hit.make(60.0, &"melee", null, me.aim_point(), Vector3.BACK))
@@ -641,6 +661,7 @@ func both_down() -> void:
 	check(await until(func() -> bool: return Coop.tale.epoch == was + 1, 12.0), "with both down the level goes back")
 	check(await settled(), "both are in it again")
 	check(me.alive and not me.down, "on their feet")
+	check(me.health == Game.RETRY_HEALTH, "with enough health to go on (%.0f)" % me.health)
 	check(me.global_position.distance_to(Vector3(0, 0, 6)) < 3.0, "at the checkpoint (%s)" % me.global_position.snapped(Vector3.ONE * 0.1))
 	check(level.get_node("PowerSwitch").is_on, "what was done before it is still done")
 	check(not level.get_node("Fight").done, "what came after is not")

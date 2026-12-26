@@ -90,6 +90,7 @@ func arrive(level: Level) -> void:
 	if Coop.host:
 		if _new_here and not Game.level_states.has("coop"):
 			theirs = Loadout.from_dict(Game.loadout.to_dict())
+		partner.health_changed.connect(_note_health)
 		_new_here = false
 		_shared = {}
 		_share()
@@ -255,6 +256,9 @@ func _hurt(at: int, damage: float, kind: StringName, position: Vector3, directio
 	hurting = false
 
 func top_up(to: float) -> void:
+	# The save is written before their machine has answered
+	if not partner.down:
+		_note_health(maxf(theirs.health, to))
 	_top_up.rpc_id(Coop.link.other, Coop.tale.epoch, to)
 
 @rpc("authority", "call_remote", "reliable")
@@ -497,8 +501,13 @@ func _left(at: int, loaded: Dictionary, reserve: Dictionary, injectors: int, fla
 	theirs.injectors = clampi(injectors, 0, Loadout.MAX_INJECTORS)
 	theirs.flares = clampi(flares, 0, Loadout.MAX_FLARES)
 	theirs.current = current if theirs.has_weapon(current) else &""
-	theirs.health = partner.health if is_instance_valid(partner) and partner.health > 0.0 else 100.0
 	_keep()
+
+## Host: for the next save. Whoever lies down is helped up or goes back; nobody carries on with nothing.
+func _note_health(now: float) -> void:
+	if now > 0.0:
+		theirs.health = now
+		_keep()
 
 static func _whole(value: Variant) -> int:
 	return value if value is int else 0
