@@ -123,6 +123,8 @@ var _player: Player
 var _level: Level
 var _last := 100.0
 var _pressed := 0.0
+## Fell down a hole in a fight: what hunts them waits at its head, so they climb before it is over.
+var _climbs_out := false
 
 func play(args: PackedStringArray) -> void:
 	var opt := {from = "0", to = "99", skill = "competent", seed = "1"}
@@ -258,7 +260,7 @@ func _walk(goal: Vector3, title: String, within := REACH) -> void:
 			continue
 		seconds += 1.0 / 60.0
 		var gap := _player.global_position - goal
-		if Vector2(gap.x, gap.z).length() < within and absf(gap.y) < 1.6 and _player.is_on_floor() and not _busy():
+		if Vector2(gap.x, gap.z).length() < within and absf(gap.y) < 1.6 and _player.is_on_floor() and (_climbs_out or not _busy()):
 			break
 		if trace and fmod(seconds, 4.0) < 1.0 / 60.0:
 			_say("   %s, %s, goal %s, %s, sees %s" % [_state(), title, _bot.goal.snapped(Vector3.ONE * 0.1), "in combat" if Game.in_combat() else "quiet",
@@ -304,7 +306,9 @@ func _climb_out(goal: Vector3, title: String) -> bool:
 		var top := ladder.global_position - ladder.global_basis.z * 1.4 + Vector3.UP * (ladder.size.y - 0.5)
 		if absf(foot.y - _player.global_position.y) < 4.0 and _reach(_player.global_position, foot) and _reach(top, goal):
 			_say("   back up %s" % ladder.name)
+			_climbs_out = true
 			await _up(top, ladder, title)
+			_climbs_out = false
 			return true
 	return false
 
