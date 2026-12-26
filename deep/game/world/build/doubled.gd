@@ -35,6 +35,8 @@ class Form:
 	var own: Array = []
 	## Of a large mesh, the faces by where they are: a cliff has a hundred neighbours, and each touches a corner of it
 	var cells := {}
+	## and those that reach over too many places to be put in each
+	var wide: Array[Face] = []
 
 	func sort_in() -> void:
 		if faces.size() < 1500:
@@ -42,6 +44,10 @@ class Form:
 		for f in faces:
 			var lo := Vector3i((f.lo / CELL).floor())
 			var hi := Vector3i((f.hi / CELL).floor())
+			var many := hi - lo + Vector3i.ONE
+			if many.x * many.y * many.z > 60:
+				wide.append(f)
+				continue
 			for x in range(lo.x, hi.x + 1):
 				for y in range(lo.y, hi.y + 1):
 					for z in range(lo.z, hi.z + 1):
@@ -53,7 +59,7 @@ class Form:
 		var size := hi - lo + Vector3i.ONE
 		if not cells or size.x * size.y * size.z > cells.size():
 			return faces
-		var found: Array[Face] = []
+		var found: Array[Face] = wide.duplicate()
 		for x in range(lo.x, hi.x + 1):
 			for y in range(lo.y, hi.y + 1):
 				for z in range(lo.z, hi.z + 1):

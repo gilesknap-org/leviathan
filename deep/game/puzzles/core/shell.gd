@@ -73,7 +73,7 @@ static func wall(m: Mold, face: Transform3D, long: float, h: float, lower: Strin
 	var at := func(x: float, y: float, z: float) -> Transform3D: return face * Transform3D(Basis.IDENTITY, Vector3(x, y, z))
 	m.solid_box(Vector3(long + THICK * 2, h, THICK), at.call(0, h * 0.5, -THICK * 0.5), &"stone" if upper.trim_prefix("~") in ["concrete", "tile_white", "old_stone"] else &"metal")
 	m.grime = 0.42
-	m.block(trim, Vector3(long, 0.12, 0.05), at.call(0, 0.06, 0.0), 0.012)
+	m.block(trim, Vector3(long, 0.12, 0.054), at.call(0, 0.059, 0.0), 0.012)
 	m.grime = 0.28
 	m.block(lower, Vector3(long, dado, THICK), at.call(0, dado * 0.5, -THICK * 0.5), 0.0)
 	m.grime = 0.08

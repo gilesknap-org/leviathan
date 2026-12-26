@@ -105,22 +105,34 @@ func part(mesh: Dictionary) -> Dictionary:
 	return {first = first_area, left = left, moved = moved.size(), surfaces = surfaces}
 
 ## How far whole pieces of a level step back from each other: {node: {instance: way}}. Only where somebody can see it, and only what geo.scn holds.
+## Where a wall's end, the next wall's back, a post and a ceiling's edge all share one plane, each of them gets a depth of its own.
 func steps(geo: Node) -> Dictionary:
-	var ways := {}
+	var beside := {}
 	for fight in fights:
 		if fight.one == fight.two:
 			continue
-		var pair := [fight.one, fight.two].filter(func(t: Thing) -> bool: return geo.is_ancestor_of(t.node))
-		if pair.is_empty():
-			continue
-		var gives: Thing = pair[0]
-		if pair.size() == 2:
-			var dark := Array(fight.paints.split(" / ")).map(func(p: String) -> bool: return p == DARK)
-			var small := pair[1].box.get_volume() < pair[0].box.get_volume() as bool
-			gives = pair[int(dark[1])] if dark[0] != dark[1] else pair[int(small)]
-		var of: Dictionary = ways.get_or_add(gives.node, {})
-		var way: Vector3 = of.get(gives.slot, Vector3.ZERO)
-		# One step for each side of the piece, however many of its faces lie there
-		if way.dot(-fight.plane) < STEP * 0.5:
-			of[gives.slot] = way - fight.plane * STEP
+		var side := fight.plane.snappedf(0.1)
+		for pair: Array in [[fight.one, fight.two], [fight.two, fight.one]]:
+			var near: Dictionary = beside.get_or_add([pair[0], side], {of = pair[0], side = side, plane = fight.plane, others = {}})
+			near.others[pair[1]] = true
+	var order := beside.values()
+	# What is not in geo.scn stays, then the larger before the smaller
+	order.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var fast: bool = not geo.is_ancestor_of(a.of.node)
+		if fast != not geo.is_ancestor_of(b.of.node):
+			return fast
+		return a.of.box.get_volume() > b.of.box.get_volume())
+	var depth := {}
+	var ways := {}
+	for near: Dictionary in order:
+		var taken := {}
+		for other: Thing in near.others:
+			taken[depth.get([other, near.side], -1)] = true
+		var k := 0
+		while taken.has(k) and geo.is_ancestor_of(near.of.node):
+			k += 1
+		depth[[near.of, near.side]] = k
+		if k:
+			var of: Dictionary = ways.get_or_add(near.of.node, {})
+			of[near.of.slot] = of.get(near.of.slot, Vector3.ZERO) - near.plane * STEP * k
 	return ways

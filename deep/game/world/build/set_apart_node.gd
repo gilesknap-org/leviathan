@@ -47,10 +47,14 @@ func _level(id: String) -> void:
 	await scan.look(level)
 	var geo := level.get_node("Geo")
 	var made: Node = (load(file) as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_MAIN)
+	# What a level's scripts move about is often a mesh out of geo.scn as well
+	var held := {}
+	for m: MeshInstance3D in made.find_children("*", "MeshInstance3D", true, false):
+		held[m.mesh] = made.get_path_to(m)
 	var own := {}
 	for fight in scan.fights:
-		if fight.one == fight.two and fight.one.node is MeshInstance3D and geo.is_ancestor_of(fight.one.node) and not fight.one.form.title:
-			own[geo.get_path_to(fight.one.node)] = true
+		if fight.one == fight.two and fight.one.node is MeshInstance3D and not fight.one.form.title and held.has((fight.one.node as MeshInstance3D).mesh):
+			own[held[(fight.one.node as MeshInstance3D).mesh]] = true
 	var paths := own.keys()
 	var meshes := paths.map(func(p: NodePath) -> Mesh: return (made.get_node(p) as MeshInstance3D).mesh)
 	var said := _part(meshes)
@@ -76,6 +80,8 @@ func _level(id: String) -> void:
 			else:
 				twin.position += way
 	for fight in scan.fights:
+		if fight.one == fight.two and fight.one.node is MeshInstance3D and held.has((fight.one.node as MeshInstance3D).mesh):
+			continue
 		if not geo.is_ancestor_of(fight.one.node) and not geo.is_ancestor_of(fight.two.node):
 			print("LEFT %s at %s, %.1f cm2 (%s)" % [scan.title_of(fight), fight.where.snappedf(0.01), fight.area * 1e4, fight.paints])
 	print("APART %s: %d seen; %d meshes drawn apart, %d pieces stepped back" % [id, scan.fights.size(), paths.size(), stepped])
