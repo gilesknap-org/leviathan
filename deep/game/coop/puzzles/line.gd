@@ -84,14 +84,20 @@ func take(value: Variant, _now: bool) -> void:
 	_lay = value[6]
 
 ## Each machine bends the line round the corners it saw pass. Where the two have come out differently, one player would be
-## held by a line that hangs slack for the other: after a moment the host's way round counts.
+## held by a line that hangs slack for the other, who sees no reason to pay out: after a moment the host's way round
+## counts, and goes on counting until this machine comes to the same by itself.
 func _agree() -> void:
 	var now := Time.get_ticks_msec()
-	if not strung() or absf(path.measure_with(_lay, where(ends[0]), where(ends[1])) - used) < 0.15:
+	if points.size() < 2:
+		_same = now
+		return
+	var theirs := path.bent(_lay, points[0], points[-1])
+	if absf(RopePath.measure(theirs) - used) < 0.15:
 		_same = now
 	elif now - _same > 500:
-		_same = now
 		path.follow(_lay)
+		points = theirs
+		used = RopePath.measure(theirs)
 
 func act(action: StringName, slot: int, arg: Variant) -> void:
 	var before := [ends[0], ends[1], over]
