@@ -607,7 +607,7 @@ class Build:
         # The shaft is open to the sky: a girder across its mouth carries the cables
         L.bars("Headgear", ("rust", (-11.5, 11.6, -76.3), (17.5, 11.6, -76.3), (0.3, 0.8)), ("rust", (-11.5, 11.6, -75.7), (17.5, 11.6, -75.7), (0.3, 0.8)), *(("rust", (-11.0, 7.4, z), (-11.0, 11.3, z), (0.3, 0.3)) for z in (-76.3, -75.7)), *(("rust", (-11.0, h, -76.3), (-11.0, h + 1.2, -75.7), (0.1, 0.1)) for h in (8.2, 9.6)), ("steel_dark", (-1.6, 12.04, -76), (2.4, 12.04, -76), (0.9, 0.12)))
         L.piece("stalactite", 2 + 7 * math.sin(-86), 11, -86, 0, 1.4, collide=False)
-        L.look("cave", (-48, -47, -106), (15.5, 14, -60.2), fade=2.5); L.look("station", (-4, -24.4, -104), (4, -20, -95)); L.zone("Shaft", (-15, -46, -90), (16, 14, -60), "Upper shaft", ambience="amb_shaft", music="tense"); L.zone("Gallery", (-46, -16, -98), (-15, -3, -68), "Survey gallery", ambience="amb_mine", music="silence"); L.zone("LiftStation", (-14, -24.5, -106), (8, -19, -90), "Lift station", ambience="amb_station", music="calm")
+        L.look("cave", (-48, -47, -106), (15.5, 14, -60.2), fade=2.5); L.look("station", (-4, -24.4, -104), (4, -20, -95)); L.zone("Shaft", (-15, -46, -90), (16, 14, -60), "Upper shaft", ambience="amb_shaft", music="tense"); L.zone("Gallery", (-46, -16, -98), (-15, -6, -68), "Survey gallery", ambience="amb_mine", music="silence"); L.zone("LiftStation", (-14, -24.5, -106), (8, -19, -90), "Lift station", ambience="amb_station", music="calm")
         L.checkpoint("CheckGallery", -9.6, -4, -71, 0, restore_health=80.0); L.encounter("ArchStalker", (-44, -14, -94), (-22, -4, -70), residents=[("stalker", -38.5, -14, -85.5, 200)], hunting=False); L.checkpoint("CheckLift", 0, -24, -98, 0, restore_health=80.0)
 
     def gallery(self):
