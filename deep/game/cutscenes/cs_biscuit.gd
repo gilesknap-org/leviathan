@@ -18,7 +18,7 @@ func _direct() -> void:
 	var den := _floor(DEN)
 	var tully := actor(TULLY, _floor(Vector2(-27.35, 10.2)), 32.0)
 	# Beside Tully, very still: one of them has understood how this is done.
-	var pal := other(_floor(Vector2(-26.5, 11.0)), 24.0, &"crouch")
+	var pal := other(_floor(Vector2(-26.8, 11.35)), 40.0, &"crouch")
 	if pal:
 		pal.lit(false)
 		pal.look(den + Vector3(0, 0.4, 0))
