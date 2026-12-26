@@ -31,9 +31,9 @@ Written in the room (` / ` is a new line or a separate mark):
 - Second: The door wants four. The oil wants two. That leaves two. Where can they go without a leak?
 - Second, later: The oil has twice what it wants. A valve would be nice. We do not have a valve. We could give half of it to somebody else.
 - Third: Divide at the top, for the door. Divide again below, by the tea urn. Half for the oil, half for the tea. The sign forbids it. I find I do not mind.
-- First hint, for two: Two of you, and two ends of a room. One holds the steam on. The other sees where it gets out. Tell each other. People do that.
-- Second, for two, the tap shut: You have given the urn its pipe. It is still waiting for its tap. I know how that feels.
-- Third, for two, the tap shut: The pipes are right. The urn's tap is by the gauges, and it is shut.
+- First hint, for two: One of you holds the steam on. The other watches for leaks.
+- Second, for two, the tap shut: The pipes are right. Still no tea.
+- Third, for two, the tap shut: The tap for the urn is by the gauges. It is shut.
 
 Written in the room (` / ` is a new line or a separate mark):
 

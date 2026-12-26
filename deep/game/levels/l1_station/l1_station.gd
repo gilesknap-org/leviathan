@@ -57,15 +57,14 @@ func _start() -> void:
 
 ## A fight ends with its last enemy, and the boiler door waits for the pump hall's: none may sulk, or wedge itself out of sight.
 func _siege() -> void:
-	var up := Coop.players().filter(func(p: Player) -> bool: return p.alive)
-	if Coop.guest or up.is_empty() or Story.in_cutscene:
+	if Coop.guest or Story.in_cutscene or not Coop.players().any(func(p: Player) -> bool: return p.alive):
 		return
 	for id: String in SIEGES:
 		var zone := find_child(id, true, false) as EncounterZone
 		if zone and zone.running:
-			_press_on(zone, up)
+			_press_on(zone)
 
-func _press_on(zone: EncounterZone, up: Array[Player]) -> void:
+func _press_on(zone: EncounterZone) -> void:
 	# How many were left at the last look, and for how long that has not changed
 	var past: Array = _lull.get(zone.name, [-1, 0.0])
 	var lull: float = past[1] + SIEGE_LOOK if zone.remaining() == past[0] else 0.0
@@ -73,11 +72,7 @@ func _press_on(zone: EncounterZone, up: Array[Player]) -> void:
 	for e: Enemy in zone._alive:
 		if not is_instance_valid(e) or not e.alive:
 			continue
-		# Whoever is nearer, of two.
-		var at: Vector3 = up[0].global_position
-		for p in up:
-			if e.global_position.distance_to(p.global_position) < e.global_position.distance_to(at):
-				at = p.global_position
+		var at := Coop.nearest(e.global_position).global_position
 		if not e.is_hunting():
 			e.told(at, randf_range(0.0, 1.0))
 		var was: Array = _held.get(e.get_instance_id(), [Vector3.INF, 0.0])

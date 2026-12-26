@@ -58,7 +58,6 @@ func play(args: PackedStringArray) -> void:
 			number = int(w.trim_prefix("seed"))
 	seed(number * 2 + int(host))
 	Settings.volatile = true
-	Coop.trying = [&"l1_station"]
 	if host:
 		if not _good(Coop.open_game(int(args[1])) == "", "the host opens a game"):
 			return
@@ -85,6 +84,9 @@ func play(args: PackedStringArray) -> void:
 	await _meet("start")
 	at_step = from
 	reached[Game.checkpoint_id] = from
+	await _all_steps(to)
+
+func _all_steps(to: int) -> void:
 	while at_step <= mini(to, STEPS.size() - 1) and not _finished():
 		var over := [false]
 		_stepped.connect(func() -> void: over[0] = true, CONNECT_ONE_SHOT)
@@ -101,6 +103,26 @@ func play(args: PackedStringArray) -> void:
 	_good(stuck == 0, "nobody needed help from outside: %d times" % stuck)
 	_say("over in %.0f s, hurt %d, down %d times, back to a checkpoint %d times, %s" % [clock, hurt, downs, retries, _state()])
 	await _meet("over")
+	if to >= STEPS.size() - 1:
+		await _the_end()
+
+## There is no more for two yet: a card that says so, and back to where a game is chosen, still joined.
+func _the_end() -> void:
+	await get_tree().create_timer(2.0).timeout
+	(_level.hud._open as Summary)._go_on()
+	_good(await _until(func() -> bool: return _level.hud._open is CoopRestScreen, 40.0), "both are told that there is no more yet")
+	_note("told")
+	await _until(func() -> bool: return _noted("told"), 30.0)
+	_bot.free()
+	if host:
+		_good(SaveFile.read().waiting, "and the save waits for it")
+		Coop.tale.go_home()
+	_good(await _until(func() -> bool: return Game.level == null and not Game.is_busy(), 30.0), "both have left the station")
+	var page: Variant = get_tree().current_scene.get(&"_child")
+	_good(Coop.active and Coop.link.other != 0 and (page is CoopLobbyScreen if host else page is CoopJoinScreen), "and are together where a game is chosen")
+	# Whoever is done first would take the game away from the other.
+	_note("home")
+	await _until(func() -> bool: return _noted("home"), 30.0)
 
 ## This level's own player and bot, now and after every reload.
 func _take_over() -> void:
@@ -108,9 +130,13 @@ func _take_over() -> void:
 	_player = _level.player
 	_player.invulnerable = calm
 	_last = _player.health
-	_player.health_changed.connect(_note_health)
+	if not _player.health_changed.is_connected(_note_health):
+		_player.health_changed.connect(_note_health)
 	for zone: EncounterZone in _level.find_children("*", "EncounterZone", true, false):
 		zone.started.connect(func() -> void: _say("fight %s, %s" % [zone.name, _state()]))
+		if trace and host:
+			zone.wave_started.connect(func(wave: int) -> void: _say("wave %d of %s after %d kills; about: %s" % [wave, zone.name, Game.stats.kills,
+				get_tree().get_nodes_in_group(&"enemy").filter(func(e: Enemy) -> bool: return e.alive).map(func(e: Enemy) -> String: return "%s%s" % [e.id, e.global_position.snapped(Vector3.ONE)])]))
 		zone.completed.connect(func() -> void: _say("won %s, %s" % [zone.name, _state()]))
 	if is_instance_valid(_bot):
 		_bot.free()
@@ -224,11 +250,11 @@ func _digest() -> Dictionary:
 		weapons = Game.loadout.weapons.duplicate(), amber = Game.loadout.amber, keys = Game.loadout.keys.duplicate(), foes = Coop.foes.count(),
 		checkpoint = Game.checkpoint_id}
 
-func _compare(what: String) -> void:
+func _compare(what: String, looks := 4) -> void:
 	var mine := {}
 	var theirs: Variant
 	# Something may be on its way at the moment of looking.
-	for turn in 4:
+	for turn in looks:
 		for i in 50:
 			await _tick()
 		mine = _digest()
@@ -248,6 +274,8 @@ func _compare(what: String) -> void:
 					odd.append("%s %s: %s here, %s there" % [k, id, mine[k].get(id), theirs[k].get(id)])
 		elif var_to_str(mine[k]) != var_to_str(theirs[k]):
 			odd.append("%s: %s here, %s there" % [k, mine[k], theirs[k]])
+	if mine.foes != theirs.foes:
+		_say("enemies here: %s" % [Coop.foes.roll()])
 	_good(odd.is_empty(), "%s: both agree%s" % [what, "" if odd.is_empty() else " not on " + "; ".join(odd)])
 
 func _pal() -> CoopPartner:
@@ -356,7 +384,8 @@ func _both_jump_in(at: int) -> void:
 		for id: String in FOUGHT:
 			var zone := _find(id) as EncounterZone
 			if zone and FOUGHT[id] <= at:
-				zone.done = true
+				# As after a reload: whoever lived there is gone too.
+				zone.load_state(true)
 				if zone.flag_on_complete:
 					Game.set_flag(zone.flag_on_complete)
 		for i in at:
@@ -364,6 +393,10 @@ func _both_jump_in(at: int) -> void:
 				Game.set_flag(StringName("puzzle_" + (_find(STEPS[i][3]) as PuzzleRoom).id))
 		if at > 17:
 			(_level.get_node(^"Play/PairTunnel") as PairTunnel).release.take(true, true)
+		if at > 18:
+			# Nobody throws that breaker with the main still flooded.
+			(_level.get_node(^"Play/PairValves") as PairValves).valves.done = true
+			Game.set_flag(PairValves.SOLVED)
 		await _jump_in(at)
 		# Come back here, with what they have now, and not to the beginning.
 		var near: Checkpoint

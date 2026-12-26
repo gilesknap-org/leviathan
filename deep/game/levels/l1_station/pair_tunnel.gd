@@ -11,6 +11,16 @@ const BULKHEADS := [[Vector3(6.7, -6.26, -31.6), -29.0], [Vector3(5.8, -6.63, -4
 const DEEP := -4.95
 const LOW := -6.25
 const PAUSE := 1.5
+## The opening under the plate, and the height of the frame. Above it two pipes go through the bulkheads.
+const TALL := 2.0
+const FRAME := 3.12
+## Of each bulkhead, where a pipe crosses the plate and which way it goes, in the bulkhead's space, and how thick it is. The
+## pipes are in layout.py.
+const PIPES := [
+	[[Vector3(0.36, 2.91, 0.27), Vector3(0.11, -0.16, -0.98), 0.22], [Vector3(-0.67, 2.5, 0.27), Vector3(-0.16, -0.14, -0.98), 0.12]],
+	[[Vector3(0.77, 2.56, 0.27), Vector3(0.02, 0.01, -1.0), 0.22], [Vector3(-1.2, 2.35, 0.27), Vector3(0.01, 0.01, -1.0), 0.12]],
+	[[Vector3(0.39, 2.71, 0.27), Vector3(-0.08, 0.1, -0.99), 0.22]]]
+const SUMP := AABB(Vector3(-8, -9, -54), Vector3(24, 8.5, 32))
 
 var sockets: Array[PowerSocket] = []
 var shutters: Array[LiveShutter] = []
@@ -26,17 +36,21 @@ func _ready() -> void:
 	for i in BULKHEADS.size():
 		var s := LiveShutter.new()
 		s.name = "Shutter%d" % (i + 1)
-		s.size = Vector3(2.3, 2.7, 0.14)
+		s.size = Vector3(2.3, TALL, 0.14)
+		s.travel = Vector3(0, TALL, 0)
+		s.head = FRAME - TALL
 		s.crank_side = -1 if i < 2 else 0
 		s.open_for_good = SOLVED
-		s.transform = place(i, Vector3(0, 1.36, 0.27))
+		s.transform = place(i, Vector3(0, TALL * 0.5 + 0.01, 0.27))
 		add_child(s)
+		for pipe: Array in PIPES[i]:
+			s.sleeve(pipe[0] - Vector3(0, TALL * 0.5 + 0.01, 0.27), pipe[1], pipe[2])
 		shutters.append(s)
 	var far := place(1, Vector3(1.45, 1.3, -0.3))
 	sockets.append(_socket("Socket2", far.origin, BULKHEADS[1][1] + 180.0))
 	release = Latch.new()
 	release.name = "Release"
-	release.verb = "to open the shutters for good"
+	release.verb = "to lock the shutters open"
 	release.transform = place(2, Vector3(1.45, 1.2, -0.27)).rotated_local(Vector3.UP, PI)
 	add_child(release)
 	# On a bar that is let into the concrete.
@@ -48,8 +62,9 @@ func _ready() -> void:
 	_hold_the_fight.call_deferred()
 
 func _physics_process(_delta: float) -> void:
+	Pair.hear(&"d1_tunnel_two", not release.on and sockets.all(func(s: PowerSocket) -> bool: return s.user < 0) and Pair.both_in(SUMP))
 	# With nobody at the other end there is no other way through.
-	if not release.on and Coop.tale.stranded(AABB(Vector3(-8, -9, -54), Vector3(24, 8.5, 32))):
+	if not release.on and Coop.tale.stranded(SUMP):
 		release.take(true, false)
 
 ## A place in the space of one bulkhead.

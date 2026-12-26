@@ -63,6 +63,11 @@ func _build() -> void:
 
 func _ready() -> void:
 	super()
+	if Coop.active:
+		# Two have come back here together. What is behind this page is about their save, and wrong once they part.
+		push(CoopJoinScreen.new() if Coop.guest else CoopLobbyScreen.new()).tree_exited.connect(func() -> void:
+			if is_inside_tree() and not Coop.active:
+				get_tree().reload_current_scene.call_deferred())
 	if Game.trouble:
 		complain(Game.trouble)
 		Game.trouble = ""

@@ -2,6 +2,8 @@ extends RefCounted
 # A bad network in a box: carries UDP packets between two ports on this machine, late, unevenly
 # and not always.
 
+## The cable is out: nothing arrives, and nobody is told so.
+var pulled := false
 var carried := 0
 var dropped := 0
 
@@ -35,7 +37,7 @@ func pump() -> void:
 			var from: PacketPeerUDP = link[way]
 			while from.get_available_packet_count() > 0:
 				var packet := from.get_packet()
-				if _dice.randf() < _loss:
+				if pulled or _dice.randf() < _loss:
 					dropped += 1
 					continue
 				_going.append([now + _delay + _dice.randf() * _jitter, link[1 - way], packet])

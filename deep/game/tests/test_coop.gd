@@ -183,10 +183,9 @@ func _fights() -> void:
 ## What two are offered, before and after the story is theirs from its beginning.
 func _offered() -> void:
 	var names := func() -> Array: return Coop.chapters().map(func(entry: Dictionary) -> StringName: return entry.id)
-	Coop.trying = [&"kettle"]
-	check(names.call()[0] == &"induction" and &"kettle" in names.call(), "the course does not come first: %s" % [names.call()])
-	Coop.trying = [&"l1_station"]
 	check(names.call()[0] == &"l1_station" and &"induction" not in names.call(), "the story does not begin at Station Nine: %s" % [names.call()])
+	Coop.trying = [&"induction"]
+	check(names.call().slice(0, 2) == [&"induction", &"l1_station"], "the course cannot be tried: %s" % [names.call()])
 	Coop.trying = []
 
 func _solo() -> void:

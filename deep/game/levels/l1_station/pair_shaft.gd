@@ -16,6 +16,8 @@ const GANG_HI := Vector3(-5.2, -4, -72.15)
 ## Before that it hangs over the shrine's deck.
 const DROP := 7.3
 const BEAM := 4.4
+## Where one stands past the shaft door with the stair gone.
+const LEDGE := AABB(Vector3(-12, -1, -67), Vector3(26, 4, 7))
 
 ## Position and turn of each latch, lowest last. The third is in under the lip: the Line bends, and hauling pulls inwards.
 const LATCHES := [[Vector3(-4.8, -3.2, -67.4), 90.0], [Vector3(4.2, -5.6, -67.4), -90.0], [Vector3(-0.6, -7.4, -64.75), 180.0]]
@@ -30,7 +32,7 @@ func _ready() -> void:
 	for i in LATCHES.size():
 		var l := Latch.new()
 		l.name = "Latch%d" % (i + 1)
-		l.verb = "to free the cradle"
+		l.verb = "to release this latch"
 		l.hold_time = 0.45
 		l.extra_reach = 0.3
 		l.position = LATCHES[i][0]
@@ -167,6 +169,7 @@ func _physics_process(delta: float) -> void:
 	var deck := cradle.position.y + cradle.body.position.y
 	for rope in _ropes:
 		rope.scale.y = maxf(BEAM - 0.25 - deck, 0.1)
+	Pair.hear(&"d1_shaft_two", not latches.any(func(l: Latch) -> bool: return l.on) and not (CoopLine.current and CoopLine.current.strung()) and Pair.both_in(LEDGE))
 	# With nobody to hold the other end there is no other way down.
 	if not cradle.wanted and Coop.tale.stranded(AABB(Vector3(-16, -26, -84), Vector3(32, 30, 24))):
 		for l in latches:

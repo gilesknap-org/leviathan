@@ -23,23 +23,29 @@ func _run() -> void:
 	var line := PairLine.new(port + 1, port, float(o.delay) / 1000.0, 0.0, float(o.loss) / 100.0)
 	OS.set_environment("PICTURES", o.show)
 	var way: PackedStringArray = ["--audio-driver", "Dummy", "--windowed", "--resolution", "640x360"] if o.show else ["--headless"]
-	var ids: Array[int] = []
-	for who: String in ["host", "guest"]:
-		OS.set_environment("XDG_DATA_HOME", folder.path_join("data_" + who))
+	var start := func(who: String) -> int:
+		OS.set_environment("XDG_DATA_HOME", folder.path_join("data_" + who.replace("again", "guest")))
 		# UNDER=<program>: the host runs under it, a debugger for instance.
 		var under := OS.get_environment("UNDER") if who == "host" else ""
-		ids.append(OS.create_process(under if under else OS.get_executable_path(), way + PackedStringArray(["--path", ProjectSettings.globalize_path("res://"),
+		return OS.create_process(under if under else OS.get_executable_path(), way + PackedStringArray(["--path", ProjectSettings.globalize_path("res://"),
 			"--log-file", folder.path_join(who + ".log"), "--script", "res://coop/puzzles/tests/net_side.gd", "--", who,
-			str(port if who == "host" else port + 1), o.rooms, str(int(float(o.delay) * 0.12) + 10), o.acts])))
+			str(port if who == "host" else port + 1), o.rooms, str(int(float(o.delay) * 0.12) + 10), o.acts]))
+	var sides: Array[String] = ["host", "guest"]
+	var ids: Array[int] = [start.call("host"), start.call("guest")]
 	while Time.get_ticks_msec() - started < float(o.most) * 1000.0 and ids.any(func(id: int) -> bool: return OS.is_process_running(id)):
+		# The acts may pull the cable, and may have a guest that crashed begin again.
+		line.pulled = FileAccess.file_exists(folder.path_join("cable_out"))
 		line.pump()
 		OS.delay_usec(500)
+		if sides.size() == 2 and FileAccess.file_exists(folder.path_join("want_second")) and not OS.is_process_running(ids[1]):
+			sides.append("again")
+			ids.append(start.call("again"))
 	for id in ids:
 		if OS.is_process_running(id):
 			print("FAIL net: a process did not finish")
 			_failed += 1
 			OS.kill(id)
-	for who: String in ["host", "guest"]:
+	for who in sides:
 		var path := folder.path_join(who + ".log")
 		var text := FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else ""
 		var seen := {}

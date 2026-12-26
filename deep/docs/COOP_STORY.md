@@ -59,7 +59,7 @@ One player gets no versions of the rooms for two: the breaker, the tunnel, the s
 ## 6. Order of work
 
 1. **Station Nine whole:** its four places, the steam pipes for two, every fight, down to the lift. It goes into the ninth build.
-2. Two people play it. Then `pair = true`, and the course leaves the menu.
+2. `pair = true`, and the course leaves the menu: two begin with the opening. After the descent a card says that there is no more for two yet (`rest_screen.gd`), and both go back to the page where a game is chosen, still joined. The save waits (`waiting`, `Game.open_what_waited()`) and stands at the next chapter as soon as that is `pair`. Two people play it.
 3. **Only on the director's word:** the other six main puzzles for two. Railway and lighthouse last: they lean on a lever somebody has to hold.
 
 **Who.** *Shared mechanics, one owner (me):* `game/coop`, pieces, Line, the partner's mark, the two-copy test; and Station Nine. *Each level's builder:* layout, layers, dressing, navigation, map, scan and walk of that level. Builders ask for a change to a piece; they do not copy it.
@@ -75,5 +75,5 @@ Whether it is fun, no test can say: two people play each step before the next is
 
 ## 7. Words
 
-**New, for Astra:** the lines and prompts in [copy/station_coop_draft.json](copy/station_coop_draft.json), Station Nine only. Nothing is recorded before that.
+**New, for Astra:** the lines and prompts in [copy/station_coop_draft.json](copy/station_coop_draft.json), Station Nine only, as she left them in [copy/station_coop_review.json](copy/station_coop_review.json); the end and the player guide in [copy/station_coop_end_draft.json](copy/station_coop_end_draft.json).
 **Kept:** the control hints, at first use; five posters. **Thrown away:** the loudspeaker lines, the certificate, "The Induction" in menu and lobby.
