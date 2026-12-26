@@ -75,7 +75,7 @@ func _roller() -> void:
 		for z: float in [-0.05, 0.05]:
 			Build.part(self, Build.block(Vector3(0.08, head, 0.04), 0.008), steel, Vector3(side * (size.x * 0.5 - 0.04), at.y, z))
 			if side > 0.0:
-				Build.part(self, Build.block(Vector3(size.x, 0.08, 0.04), 0.008), steel, Vector3(0, top + head - 0.04, z))
+				Build.part(self, Build.block(Vector3(size.x - 0.004, 0.08, 0.036), 0.008), steel, Vector3(0, top + head - 0.042, z))
 	var fixed := StaticBody3D.new()
 	fixed.collision_layer = Layers.WORLD
 	fixed.collision_mask = 0
