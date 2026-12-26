@@ -973,7 +973,8 @@ func hostile() -> void:
 	await meet("over")
 
 ## Any level of the game: work everything in it that can be worked, and see that both still agree.
-func real() -> void:
+## Join, and open the level that was asked for.
+func _in_there() -> bool:
 	impatient()
 	if host:
 		check(Coop.open_game(side.port) == "", "the host opens a game")
@@ -988,9 +989,14 @@ func real() -> void:
 		await meet("open")
 		Coop.join("127.0.0.1:%d" % side.port)
 	if not check(await until(func() -> bool: return settled_now() and level != null, 90.0), "both are in %s" % side.real):
-		return
+		return false
 	await sit_through()
 	await meet("in")
+	return true
+
+func real() -> void:
+	if not await _in_there():
+		return
 	me.invulnerable = true
 	await compare("start")
 	note("%d things are moved by the host" % Coop.world.movers.size())
@@ -1218,3 +1224,137 @@ func _process(_delta: float) -> void:
 
 func settled_now() -> bool:
 	return Coop.together() and Coop.tale.settled() and not Game.is_busy() and not Story.in_cutscene
+
+# ---- ways out ----------------------------------------------------------
+
+## The way out of a level waits until both are there and on their feet.
+func way_out() -> void:
+	if not await _in_there():
+		return
+	me.invulnerable = true
+	var far := me.global_transform
+	Game.toast.connect(func(text: String, _icon: StringName) -> void: _toasts.append(text))
+	match side.real:
+		"kettle":
+			var door: Interactable = level.find_children("*", "KettleExit", true, false).filter(func(d: KettleExit) -> bool: return d.is_the_way())[0]
+			await _by_hand(door, far, door.to_global(Vector3(0.35 if host else -0.35, 0.1, -1.1)), func() -> bool: return level.finished or me.in_menu or not me.controlled)
+		"heights":
+			var car: HeightsCableCar = level.find_child("CableCar", true, false)
+			car.admit()
+			await wait(1.5)
+			await _on_foot(car._pad, far, func() -> bool: return car.away)
+		"garden":
+			Game.set_flag(&"garden_open")
+			await _on_foot(level.find_child("Leave", true, false), far, func() -> bool: return level.finished)
+		"l4_fever":
+			await _on_foot(level.find_child("TheEnd", true, false), far, func() -> bool: return level.finished)
+		"topside":
+			var hole: TopsideBlowhole = level.find_child("Blowhole", true, false)
+			for f: StringName in [&"topside_saddle", &"topside_drill", &"puzzle_lens", &"topside_rope", &"topside_biscuit"]:
+				Game.set_flag(f)
+			await sit_through()
+			check(await until(func() -> bool: return hole.open > 0.9 and hole._why_not() == "", 40.0), "the way down is open")
+			await _by_hand(hole._rope, far, hole._rope.global_position + Vector3(0.6, -0.3, 0.7 if host else -0.7), func() -> bool: return level.finished)
+		"l3_cisterns":
+			var stand: CisternFinale = level.get("_finale")
+			await _down_at_the_end(func() -> void:
+				stand._player = me
+				stand._stop(), func() -> bool: return &"cs_eye" in _scenes)
+		"l5_engine":
+			await _down_at_the_end(func() -> void: level.call(&"_said_go"), func() -> bool: return bool(Game.flag(&"l5_answered")))
+			var rope: Interactable = level.get_node("Play/RopeUse")
+			me.place(Transform3D(Basis(), rope.global_position + Vector3(0.8, 0.5, 0.0)) if host else far)
+			check(await until(func() -> bool: return not rope.everyone_here()), "the rope waits for the other")
+
+var _toasts: Array[String] = []
+
+func _stand(at: Vector3) -> void:
+	me.velocity = Vector3.ZERO
+	me.place(Transform3D(me.global_basis, at))
+
+## A way out with a button: neither one alone nor two of whom one is down.
+func _by_hand(door: Interactable, far: Transform3D, near: Vector3, gone: Callable) -> void:
+	var asks := "Wait for " + Coop.partner_name()
+	for turn in 2:
+		await meet("door%d" % turn)
+		if host == (turn == 0):
+			_stand(near)
+		else:
+			me.place(far)
+		check(await until(func() -> bool: return door.prompt(me) == asks), "with only one there it says '%s'" % door.prompt(me))
+		await meet("asked%d" % turn)
+		if host and turn == 0:
+			door.use(me)
+		elif not host and turn == 1:
+			Coop.people.use(door)
+		await wait(1.5)
+		check(not gone.call(), "and lets nobody through")
+	await meet("together")
+	_stand(near)
+	check(await until(func() -> bool: return door.prompt(me) != asks), "with both there it says '%s'" % door.prompt(me))
+	await _fall()
+	check(await until(func() -> bool: return door.prompt(me) == asks), "with the host down it waits again")
+	await _rise()
+	await until(func() -> bool: return door.can_use(me) and door.ready_to_use() and door.prompt(me) != asks, 20.0)
+	await meet("up_again")
+	if not host:
+		Coop.people.use(door)
+	check(await until(gone, 20.0), "and then the guest opens it for both")
+
+## A way out that is walked into.
+func _on_foot(door: TriggerVolume, far: Transform3D, gone: Callable) -> void:
+	var at := door.global_position + Vector3(0.4 if host else -0.4, 0.1 - door.size.y * 0.35, 0)
+	for turn in 2:
+		await meet("way%d" % turn)
+		if host == (turn == 0):
+			_stand(at)
+		else:
+			me.place(far)
+		_toasts.clear()
+		if host:
+			check(await until(func() -> bool: return door.has_player()), "one is there")
+		await wait(1.5)
+		check(not gone.call(), "and the way out waits")
+		check(_toasts.has("Wait for " + Coop.partner_name()) == (host == (turn == 0)), "whoever is in it is told so: %s" % [_toasts])
+	await meet("alone_no_more")
+	if host:
+		me.invulnerable = false
+		await _hurt()
+		check(me.down, "the host is down")
+	await meet("host_down")
+	_stand(at)
+	await wait(2.0)
+	check(not gone.call(), "with both there and one of them down it still waits")
+	await _rise()
+	check(await until(gone, 12.0), "and then both leave")
+
+func _hurt() -> void:
+	me.invulnerable = false
+	await until(func() -> bool: return me._shield <= 0.0)
+	for i in 2:
+		me.take_hit(Hit.make(80.0, &"melee", null, me.aim_point(), Vector3.BACK))
+	await until(func() -> bool: return me.down, 2.0)
+
+func _fall() -> void:
+	await meet("before_fall")
+	if host:
+		await _hurt()
+	check(await until(func() -> bool: return me.down if host else partner.down), "the host is down")
+	await meet("fallen")
+
+func _rise() -> void:
+	await meet("before_rise")
+	if host:
+		Coop.people.stand_up()
+		me.invulnerable = true
+	check(await until(func() -> bool: return me.alive and partner.alive), "both are up")
+	await meet("risen")
+
+## Something the story does by itself, while the host is down: it must come after all, once they are up.
+func _down_at_the_end(begin: Callable, came: Callable) -> void:
+	await _fall()
+	begin.call()
+	await wait(17.0)
+	check(not came.call(), "nothing goes on over somebody who is down")
+	await _rise()
+	check(await until(came, 20.0), "and once they are up, it does")

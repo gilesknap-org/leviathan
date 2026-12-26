@@ -2,6 +2,7 @@ extends SceneTree
 # Plays the co-op game with two real processes joined over localhost, through a line that can be
 # made slow and lossy, and checks that both agree.
 #   GODOT=... deep/tools/run.sh headless --script res://coop/tests/pair.gd -- [delay=40] [loss=2] [only=move,doors]
+#   ... -- level=kettle only=end  only its way out, which must wait for both, and for whoever is down
 #   ... -- level=l2_workings      a level of the game instead: every switch, door, lift and ladder, and some fights
 # delay is milliseconds each way; loss is per cent of packets, each way.
 
@@ -28,7 +29,7 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(folder)
 	var port := _free_ports()
 	line = PairLine.new(port + 1, port, options.delay / 1000.0, options.jitter / 1000.0, options.loss / 100.0)
-	var plan := "real" if options.level else ",".join(_needed(options.only.split(",")) if options.only else PLAN)
+	var plan := ("way_out" if options.only == "end" else "real") if options.level else ",".join(_needed(options.only.split(",")) if options.only else PLAN)
 	var host := _start("host", port, plan)
 	var guest := _start("guest", port + 1, plan)
 	var again := -1
