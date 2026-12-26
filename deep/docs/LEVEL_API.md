@@ -154,6 +154,11 @@ func _load_more(data: Dictionary) -> void:
 **Your own saved things.** Join group `persistent` and have `save_key() -> String` (`Persistent.key(self)`), `save_state() -> Variant` (null for "nothing to say") and `load_state(value)`. Doors, switches,
 pickups, breakables, barrels, encounters, checkpoints, secrets and logs do this already. Keys are node paths, so give nodes real names and do not rename them once people have saves.
 
+**Looking round.** `Game.look_around(id)` opens a cleared level again from its start, `Game.back_to_story()` leaves it, and until then `Game.looking` holds the story place;
+the save file names that place throughout. Every `EncounterZone` is over from the start, hostile enemies take themselves away, there are no objectives and no `Story.direct` lines, and
+`finish()` only leads back. A level that starts a chase or a scripted attack of its own, or shuts a way behind the player, has to ask `Game.looking` first.
+`tests/test_look_around_levels.gd` walks through every level this way; give a new one its entry in `DONE`.
+
 **Hurting things.** Anything with `take_hit(hit: Hit)` can be hurt. `Fx.explosion(at, radius, damage)` for a blast; `Hit.make(damage, kind, source, position, direction, force)` for the rest.
 `Fx.shake(amount, at, radius)`, `Fx.burst(kind, at, direction)`, `Fx.decal(kind, at, normal, size)` for show.
 

@@ -110,6 +110,10 @@ There’s one saved game. **New game** replaces it.
 Choose **Chapters** on the title screen and pick a chapter you’ve reached. You start with the gear
 you had when you entered it. **Restart chapter** replaces your last checkpoint. Later chapters stay open.
 
+A chapter you’ve finished offers two choices. **Start again** does the above. **Look around** lets you walk through it as you
+left it, with nobody left to fight. Anything you find counts and is saved at once. Your place in the story is safe: choose
+**Back to your story** in the pause menu, or **Continue** on the title screen.
+
 ## If it runs slowly
 
 Open **Settings > Picture** and try these in order:

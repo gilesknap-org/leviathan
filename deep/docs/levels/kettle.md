@@ -34,6 +34,7 @@ Metres, x east, z south, y up. The lower floor is at 0, the snug at 0.6, the cei
 ## Visits
 
 `kettle.gd` works out the visit: the hoist (`Game.away`) is the third; otherwise it is the second if the Kettle has already come in `Game.LEVELS`, else the first.
+Looking round (`Game.looking`), it is the first while the story is in the Heights and the third after that; the staff door or the hoist leads back to the story.
 
 | | First, `k1` | Second, `k2` | Third, `k3` |
 | --- | --- | --- | --- |
