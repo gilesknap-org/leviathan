@@ -91,7 +91,7 @@ func _lead() -> void:
 	_chain = LinkChain.make(self, "Lead")
 	_chain.lay(PackedVector3Array([WHEEL, FAIRLEAD, FAIRLEAD + Vector3(0, -0.4, 0.3), release.position + Vector3(0, 0.16, -0.04)]))
 	_bulb = Build.part(self, Build.ball(Vector3(0.1, 0.14, 0.1)), Build.paint("ffd9a0", 0.0, 0.4, 5.0), Vector3(2.32, -0.42, LIP + 0.5))
-	_part(Vector3(2.32, -0.3, LIP + 0.54), Vector3(0.1, 0.1, 0.12))
+	_part(Vector3(2.42, -0.3, LIP + 0.54), Vector3(0.3, 0.1, 0.12))
 	_lamp = OmniLight3D.new()
 	_lamp.position = Vector3(2.5, -0.35, LIP - 0.3)
 	_lamp.light_color = Color("ffcf94")
