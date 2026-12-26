@@ -285,7 +285,18 @@ func _tell(step: int) -> void:
 	var id := "offer" if step >= 4 else "hint_%d%s" % [step, _hint_branch()]
 	if not say(id):
 		id = "hint_%d" % step
-	Story.say_line({id = "pz_%s_%s" % ["any" if step >= 4 else String(puzzle_id), id], who = "tully", text = say(id)})
+	Story.say_line(Story.find_line(StringName("pz_%s_%s" % ["any" if step >= 4 else String(puzzle_id), id])))
+
+## Every hint by its name, for Story.find_line(): the other machine is only told the name. `asked`: shown without subtitles too.
+static func hint_lines() -> Dictionary:
+	var out := {}
+	for whose: String in words():
+		var mine: Variant = words()[whose]
+		for key: String in mine if mine is Dictionary else {}:
+			if key.begins_with("hint_") or key == "offer":
+				var id := StringName("pz_%s_%s" % ["any" if whose == "shared" else whose, key])
+				out[id] = {id = String(id), who = "tully", text = mine[key], asked = true}
+	return out
 
 ## Lets a hint suit what the player has already done: "_b" looks for "hint_2_b" first.
 func _hint_branch() -> String:

@@ -92,7 +92,7 @@ var _ray := PhysicsRayQueryParameters3D.new()
 var _top: Node
 
 ## A level as the player finds it, in the tree and settled. For the test and the mender.
-static func open(id: StringName, tree: SceneTree) -> Node:
+static func open(id: StringName, tree: SceneTree, stage := &"") -> Node:
 	Game.loadout = Loadout.new()
 	Game.flags = {warden_truce = false, revealed = false}
 	Game.checkpoint_id = ""
@@ -100,6 +100,8 @@ static func open(id: StringName, tree: SceneTree) -> Node:
 	Game.level_id = id
 	var level: Level = (load(Game.level_path(id)) as PackedScene).instantiate()
 	level.intro_cutscene = &""
+	if stage:
+		level.chatter_stage = stage
 	tree.root.add_child(level)
 	level.player.invulnerable = true
 	for i in 20:

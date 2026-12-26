@@ -112,6 +112,7 @@
 		"res://models/gear/pickup_ammo_rivet.glb",
 		"res://models/gear/pickup_flare.glb",
 		"res://models/gear/pickup_injector.glb",
+		"res://models/gear/pickup_rivet.glb",
 		"res://models/people/dobbs.glb",
 		"res://puzzles/audio/toy_loop_1.ogg",
 		"res://puzzles/core/green.gdshader",

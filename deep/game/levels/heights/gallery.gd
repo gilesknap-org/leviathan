@@ -19,6 +19,8 @@ var best := 0
 var time := 0.0
 var playing := false
 var stopped := false
+## The card is won, and what comes of it has begun. Not kept: whoever dies in the fight that follows must win it again.
+var _won := false
 var _ducks: Array[Node3D] = []
 var _card := HeightsCard.new()
 var _kept := {}
@@ -53,7 +55,7 @@ func _ready() -> void:
 	_run(0.0)
 
 func can_use(p: Player) -> bool:
-	return super(p) and not playing and not Game.in_combat() and Game.loadout.has_weapon(&"rivet_gun")
+	return super(p) and not playing and not stopped and not _won and not Game.flag(&"heights_arcade_done") and not Game.in_combat() and Game.loadout.has_weapon(&"rivet_gun")
 
 func _use(_player: Player) -> void:
 	Coop.tell(self, &"start", _round + 1)
@@ -163,6 +165,7 @@ func _close(got: int) -> void:
 	playing = false
 	_closed = _round
 	points = got
+	_won = points >= TARGET
 	_take_back()
 	HeightsParts.chirp(self, "bell", 0.8)
 	best = maxi(best, points)

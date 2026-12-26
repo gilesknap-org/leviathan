@@ -2,7 +2,7 @@ extends Node
 # No two surfaces lie in one place where a player can see them: such a pair flickers as one moves (world/build/doubled.gd).
 # Looking through a level takes minutes and 6 GB, so by itself it takes Station Nine, and minds only what is larger than BIG and of two paints.
 #   DOUBLED=l1_station,kettle run.sh test doubled   these levels, and every finding is printed; LIST=/some/file.json writes them down;
-#   FOR_TWO=1 with it lays them out for two players
+#   FOR_TWO=1 with it lays them out for two players; STAGE=k2 as on that visit; EVERY=1 with all that is hidden as well: some of those pairs never meet
 
 ## In square metres
 const BIG := 0.01
@@ -28,8 +28,9 @@ func _level(id: StringName) -> void:
 	var for_two := OS.get_environment("FOR_TWO") != ""
 	Coop.active = for_two
 	Coop.paired = for_two
-	var level := await Afloat.open(id, get_tree())
+	var level := await Afloat.open(id, get_tree(), StringName(OS.get_environment("STAGE")))
 	var scan := Doubled.new()
+	scan.every = OS.get_environment("EVERY") != ""
 	var list := []
 	for f in await scan.look(level):
 		var line := "%s: %s at %s, %.1f cm2, facing %s (%s), from %s" % [id, scan.title_of(f), f.where.snappedf(0.01), f.area * 1e4, f.plane.snappedf(0.01), f.paints, f.eye.snappedf(0.1)]

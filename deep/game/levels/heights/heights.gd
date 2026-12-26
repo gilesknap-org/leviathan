@@ -84,7 +84,8 @@ func _start() -> void:
 	_wire("ParadeCue", &"player_entered", func(_p: Player) -> void: _maybe_parade())
 	if Game.flag(&"heights_parade_done") and Game.flag(&"heights_paid"):
 		_node("CableCar").call(&"admit")
-	if Game.flag(&"heights_token_arcade") and _node("GalleryGame"):
+	var fight := _node("FightArcade") as EncounterZone
+	if Game.flag(&"heights_arcade_done") or fight and fight.running:
 		_node("GalleryGame").set("stopped", true)
 	_wire("FirstLook", &"player_entered", func(_p: Player) -> void: _first_look())
 	if tokens() == 3:
@@ -146,6 +147,9 @@ func _on_flag(id: StringName, value: Variant) -> void:
 			sky.to(_stage(), 7.0 if tokens() < 3 else 10.0)
 		if tokens() == 3:
 			Game.set_flag(&"heights_all_tokens")
+			# Whoever waits on the promenade already does not come in again
+			if Coop.host and (_node("ParadeCue") as TriggerVolume).has_player():
+				_maybe_parade()
 		if tokens() == 2:
 			Fx.shake(0.12)
 	if id in TOKENS or id == &"saved_dobbs":

@@ -32,7 +32,7 @@ func _ready() -> void:
 	body.add_child(shape)
 	Build.part(body, Build.block(size, 0.02), Build.paint(colour, 0.6, 0.55))
 	if Coop.host:
-		body.position = travel * smoothstep(0.0, 1.0, _shown)
+		_place()
 
 func open(on := true) -> void:
 	if Coop.host:
@@ -53,6 +53,9 @@ func take(value: Variant, now: bool) -> void:
 	if now:
 		t = 1.0 if wanted else 0.0
 		_shown = t
+		# follow() only moves it when something changes
+		if Coop.host:
+			_place()
 
 func run(delta: float) -> void:
 	var goal := 1.0 if wanted else 0.0
@@ -82,4 +85,7 @@ func follow(delta: float) -> void:
 	if not is_instance_valid(_sound):
 		_sound = Sfx.loop(&"lift_loop", body)
 	if Coop.host:
-		body.position = travel * smoothstep(0.0, 1.0, _shown)
+		_place()
+
+func _place() -> void:
+	body.position = travel * smoothstep(0.0, 1.0, _shown)
