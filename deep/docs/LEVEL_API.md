@@ -60,7 +60,7 @@ Each builds a decent stand-in model when it has no mesh of its own.
 | `GrapplePoint` | `enabled` | The hook hauls the player here and tosses them a little further. Leave 1.5 m clear around it and a landing within 4 m. Reach 26 m. `hooked` |
 | `ElevatorPlatform` | `size`, `travel`, `speed`, `shuttle_wait`, `needs_flag`, `on_board` | `go()`, `call_to(at_end)`; `departed`, `arrived(at_end)`. Your meshes and shapes as children. |
 | `JammedDoor` | as `Door`, and `tool`, `free_flag`, `past_flag`, `jammed_text`, `lever_text`, `lever_time`, `tried_flag`, `tried_objective` | Stuck until somebody with the tool levers it. `past_flag` spares older saves. |
-| `ObjectiveMarker` | `active`, `when_flag`, `until_flag` | Nothing is drawn. The player presses "Get bearings" for a two-second hint towards the nearest active one, so keep exactly the right ones active. |
+| `ObjectiveMarker` | `active`, `when_flag`, `until_flag`, `hush_flag` | Nothing is drawn. The player presses "Get bearings" for a two-second hint towards the nearest active one, so keep exactly the right ones active. `hush_flag` silences one for as long as the flag is set, such as while something is being carried elsewhere. |
 
 ## Fights: `EncounterZone`
 
