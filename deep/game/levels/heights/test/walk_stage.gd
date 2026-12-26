@@ -68,6 +68,12 @@ func play(args: PackedStringArray) -> void:
 		kit.reserve = {rivets = 0}
 	kit.flares = 2
 	kit.current = &"rivet_gun"
+	if opt.has("bare"):
+		# Whoever walked past the gun in Station Nine
+		kit.weapons.assign([&"spanner"])
+		kit.loaded = {}
+		kit.reserve = {}
+		kit.current = &"spanner"
 	Game.loadout = kit
 	get_tree().change_scene_to_file("res://levels/heights/heights.tscn")
 	for i in 20:
