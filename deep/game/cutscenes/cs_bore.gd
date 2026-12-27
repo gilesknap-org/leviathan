@@ -167,6 +167,7 @@ func _pose_gloves() -> void:
 # ---- after it --------------------------------------------------------------
 
 func _stopped() -> void:
+	ResourceLoader.load_threaded_request(SPANNER)		# read only when it is wanted, it held the picture for 70 ms
 	_people(15.95, -0.3, 17.0, -1.7)
 	_tully = actor(TULLY, rig(15.0, 0.85), 0.0)
 	_tully.dim(0.7)
@@ -228,7 +229,7 @@ func _stand(r: float) -> Transform3D:
 	return Transform3D(Basis(Vector3.UP, deg_to_rad(toward(feet, WOUND))), feet + Vector3.UP * 0.05)
 
 func _bring_spanner() -> void:
-	_spanner = (load(SPANNER) as PackedScene).instantiate()
+	_spanner = (ResourceLoader.load_threaded_get(SPANNER) as PackedScene).instantiate()
 	add_child(_spanner)
 	_spanner.position = rig(15.2, 0.1, 17.7)
 
@@ -250,7 +251,7 @@ func _receive() -> void:
 	var palm := (body.basis.z * 0.5 - body.basis.x * 0.8).normalized()
 	# Before it is there the hand waits a little short of it and lower, open
 	var waits := body * Vector3(0.24, 0.93, -0.52)
-	var mine := body * Vector3(0.14, 1.14, -0.5)
+	var mine := body * Vector3(0.17, 1.1, -0.61)
 	var up: Vector3 = offered.up.slerp((Vector3.UP - body.basis.z * 0.25 - body.basis.x * 0.35).normalized(), _lifts)
 	var at := waits.lerp(middle, _has).lerp(mine, _lifts)
 	Grip.close(_one.suit, 1, at, up, palm, Vector3(0.7, -0.8, 0.3), _asks, smoothstep(0.55, 1.0, _has))
