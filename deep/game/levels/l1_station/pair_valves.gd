@@ -166,7 +166,7 @@ func _begin() -> void:
 	_fight = get_node_or_null(^"../TunnelFight") as EncounterZone
 	breaker = get_node_or_null(^"../BreakerTunnel") as Breaker
 	if breaker:
-		if Game.flag(breaker.flag):
+		if Game.flag(breaker.flag) or Coop.cleared():
 			valves.done = true
 		else:
 			breaker.needs_flag = SOLVED

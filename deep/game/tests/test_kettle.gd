@@ -115,7 +115,7 @@ func run() -> Array[String]:
 	await visits()
 	SaveFile.erase()
 	SaveFile.path = old
-	Game.away = {}
+	Game.looking = {}
 	Game.step = 0
 	Game.flags = {warden_truce = false, revealed = false}
 	if get_tree().current_scene:
@@ -357,12 +357,13 @@ func third_visit() -> void:
 	Game.level_id = &"l2_workings"
 	# As the second visit left it
 	Game.level_states[String(SCENE)] = {objective = Kettle.GOALS["down"]}
-	Game.visit(SCENE)
+	Game.set_objective("Mend the lift")
+	Game.go_through(SCENE, FoodHoist.UP, "Checkpoint")
 	await settle()
 	var k := kettle()
 	check(k != null and k.visit == 3, "by the hoist is not the third visit")
 	if k:
-		check(Game.objective == Kettle.GOALS[""], "on the third visit one is told to: %s" % Game.objective)
+		check(Game.objective == "Mend the lift", "on the third visit one is told to: %s" % Game.objective)
 		check(here(&"dobbs") and here(&"anselm") and here(&"tully"), "everyone should be there at last")
 		for who: StringName in [&"olwen", &"kit", &"lamb", &"dobbs", &"anselm"]:
 			check(People.conversations(who, &"k3").size() > 0, "%s has no words for the third visit" % who)
@@ -373,7 +374,7 @@ func third_visit() -> void:
 		await door_frame(k)
 		(k.find_child("Hoist", true, false) as FoodHoist).use(k.player)
 		await settle()
-		check(not Game.level is Kettle and Game.away.is_empty(), "the hoist does not go back")
+		check(not Game.level is Kettle and Game.looking.is_empty(), "the hoist does not go back")
 	Game.level_paths = {}
 
 ## Pure rules, no scene.

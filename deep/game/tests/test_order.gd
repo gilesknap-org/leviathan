@@ -4,6 +4,8 @@ extends Node
 
 const Example := "res://tests/example_level.tscn"
 var bad: Array[String] = []
+## What the copies are called, so that suites side by side keep to their own.
+var copies := "order"
 
 func check(ok: bool, what: String) -> void:
 	if not ok:
@@ -18,7 +20,7 @@ func settle() -> void:
 
 ## A copy of the example level that answers to another id, so that each keeps its own state.
 func copy_as(id: StringName) -> String:
-	var path := "user://order_%s.tscn" % id
+	var path := "user://%s_%s.tscn" % [copies, id]
 	var level: Node = (load(Example) as PackedScene).instantiate()
 	level.set("level_id", id)
 	var packed := PackedScene.new()
@@ -119,18 +121,19 @@ func run() -> Array[String]:
 	Game.set_objective("Something half done")
 	var carried := Game.loadout.to_dict()
 	var clock := Game.seconds
-	Game.visit(&"kettle")
+	Game.go_through(&"kettle", "Checkpoint", "Checkpoint")
 	await settle()
-	check(now_in(&"kettle") != null and Game.away.get("level") == "l2_workings", "the visit did not start")
-	Game.visit(&"kettle")
-	check(Game.away.get("level") == "l2_workings", "a visit within a visit")
+	check(now_in(&"kettle") != null and Game.looking.get("level") == "l2_workings", "the visit did not start")
 	Game.save()
-	Game.away = {}
-	check(Game.read_save() and Game.away.get("level") == "l2_workings", "the save forgot the way back")
-	Game.come_back()
+	check(SaveFile.read().level == "l2_workings" and SaveFile.read().checkpoint == "Checkpoint", "the save has left the story")
+	var before := Game.snapshot()
+	before.merge({level = "kettle", checkpoint = "", away = {level = "l2_workings", checkpoint = "Checkpoint"}}, true)
+	before = SaveFile.upgrade(before)
+	check(before.level == "l2_workings" and before.checkpoint == "Checkpoint", "a save made up the old hoist does not lead down again")
+	Game.go_through(&"l2_workings", "Checkpoint", "Checkpoint")
 	await settle()
 	level = now_in(&"l2_workings")
-	check(level != null and Game.away.is_empty() and Game.step == 4, "did not come back")
+	check(level != null and Game.looking.is_empty() and Game.step == 4, "did not come back")
 	if level:
 		check(level.get_node_or_null("Rivets") == null, "a taken pickup came back after the visit")
 		check((level.get_node("Checkpoint") as Checkpoint).used, "the checkpoint was forgotten")
@@ -139,11 +142,11 @@ func run() -> Array[String]:
 		check(plain(Game.loadout.to_dict()) == plain(carried) and Game.seconds >= clock, "what the player carried changed: %s to %s" % [plain(carried), plain(Game.loadout.to_dict())])
 
 	for entry: Dictionary in Game.LEVELS:
-		DirAccess.remove_absolute("user://order_%s.tscn" % entry.id)
+		DirAccess.remove_absolute("user://%s_%s.tscn" % [copies, entry.id])
 	SaveFile.erase()
 	SaveFile.path = old
 	Game.level_paths = {}
-	Game.away = {}
+	Game.looking = {}
 	Game.step = 0
 	if get_tree().current_scene:
 		get_tree().current_scene.queue_free()

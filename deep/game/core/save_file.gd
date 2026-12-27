@@ -8,9 +8,9 @@ static var path := "user://save.json"
 static var condition := &"none"
 
 const DEFAULTS := {
-	version = VERSION, difficulty = 1, level = "", step = 0, chapter = "", turn = 0, away = {}, checkpoint = "", flags = {}, loadout = {},
+	version = VERSION, difficulty = 1, level = "", step = 0, chapter = "", turn = 0, checkpoint = "", flags = {}, loadout = {},
 	level_states = {}, level_starts = {}, reached = [], completed = {}, stats = {}, journal = [], clues = [], measured = {}, openings = {}, seconds = 0.0,
-	waiting = false,
+	waiting = false, behind = {},
 }
 
 static func exists() -> bool:
@@ -54,8 +54,26 @@ static func upgrade(data: Dictionary) -> Dictionary:
 		var numeric: bool = out[key] is int or out[key] is float
 		if typeof(data[key]) == typeof(out[key]) or (numeric and (data[key] is float or data[key] is int)):
 			out[key] = data[key]
+	# Saves made up the food hoist, when that had a kind of visit of its own: the story stands at its foot
+	if data.get("away") is Dictionary and data.away:
+		out.level = str(data.away.level)
+		out.checkpoint = str(data.away.checkpoint)
+	if not data.has("behind"):
+		_came_through(out)
 	# Future versions migrate here, oldest first.
 	return out
+
+## Saves from before one could look round cleared levels do not say which they came through: those before their place in the story.
+static func _came_through(data: Dictionary) -> void:
+	for at: Dictionary in [data] + data.level_starts.values():
+		var step := int(at.get("step", 0))
+		if at.get("chapter", ""):
+			step = Game.place_of(at.chapter, int(at.turn))
+		at["behind"] = {}
+		for id: String in data.completed:
+			if Game.place_of(id, 0) in range(step):
+				data.completed[id]["mark"] = 0
+				at.behind[id] = 0
 
 static func erase() -> void:
 	for suffix: String in ["", ".bak", ".tmp"]:
