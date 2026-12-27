@@ -66,6 +66,7 @@ func act_up(_port: int) -> void:
 
 func act_car(_port: int) -> void:
 	for turn in 2:
+		retries += 1      # the same places again: what was noted there the first time does not count
 		await _by(_level.get_node(^"BackToKettle") as Interactable, &"kettle")
 		if not await _in(&"kettle"):
 			return
@@ -73,11 +74,13 @@ func act_car(_port: int) -> void:
 		await _side_by_side("by the car")
 		_good(_player.global_position.distance_to(Vector3(-8.4, 0, 6.7)) < 2.5, "in the hall behind the door: %s" % _here())
 		if turn == 0:
+			retries += 1
 			await _by(_level.get_node(^"BackToWorkings") as Interactable, STORY)
 			if not await _in(STORY):
 				return
 			_good(Game.looking.is_empty() and Game.checkpoint_id == "CheckCar", "and down into the story: %s" % Game.checkpoint_id)
 			await _side_by_side("in the cabin")
+	retries += 1
 	await _by(_level.get_node(^"BackToHeights") as Interactable, &"heights")
 	if await _in(&"heights"):
 		_good(str(Game.looking.get("level")) == STORY, "the story still stands in the Workings")
