@@ -1,6 +1,6 @@
 extends "res://levels/l1_station/test/pair_walk.gd"
-# Two games take the Kettle, Halden Heights and the Kettle again together, from Olwen's door to the card that says there is no
-# more for two yet, with keys and mouse only. Whoever's turn it is uses what is to be used; what needs both, both do.
+# Two games take the Kettle, Halden Heights and the Kettle again together, from Olwen's door to the car down to the
+# Workings, with keys and mouse only. Whoever's turn it is uses what is to be used; what needs both, both do.
 #   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/heights/test/pair_day.gd delay=40 loss=2 most=1500 rooms=0-2
 #   rooms=<from>-<to>   0 the Kettle, 1 the Heights, 2 the Kettle again; and the words of pair_walk.gd: +calm +swap +seed3 +tries9
 #   +bare  neither has found the rivet gun in Station Nine
@@ -274,14 +274,11 @@ func _door(s: Array) -> void:
 		await _the_end()
 
 func _the_end() -> void:
-	_good(await _until(func() -> bool: return _level.hud._open is CoopRestScreen, 40.0), "both are told that there is no more yet")
-	var said: Array = _level.hud._open.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text.to_lower())
-	_good(said.any(func(t: String) -> bool: return "the kettle complete" in t), "after the Kettle: %s" % [said])
+	_good(await _until(func() -> bool: return Game.level_id == &"l2_workings" and _both(), 90.0), "the car takes both to the Workings")
 	_note("told")
 	await _until(func() -> bool: return _noted("told"), 30.0)
 	_bot.free()
 	if host:
-		_good(SaveFile.read().waiting, "and the save waits for it")
 		Coop.tale.go_home()
 	_good(await _until(func() -> bool: return Game.level == null and not Game.is_busy(), 30.0), "both have left")
 	_note("home")

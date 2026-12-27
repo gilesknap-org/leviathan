@@ -84,8 +84,8 @@ func can_use(player: Player) -> bool:
 func _wanted(player: Player) -> bool:
 	var lamb := People.find(get_tree(), &"lamb")
 	var of := _section(player)
-	# The first visit's words are for Marlow's own height
-	if Coop.number(player) and of == &"k1":
+	# A visit's words go to Marlow until there is a mark for Marlow, so that Moss cannot use up the turn of the two
+	if Coop.number(player) and of != &"moss" and not Game.flag(&"measured_marlow"):
 		return false
 	return not _on and not Game.flag("measured_" + of) and not _lines(of).is_empty() and lamb != null and not lamb.startled and not lamb.strolling
 

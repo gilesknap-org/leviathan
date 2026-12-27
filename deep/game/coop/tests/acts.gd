@@ -480,7 +480,8 @@ func clues() -> void:
 		Story._zone_clock = Story.QUIET
 		Story.direct(CLUE)
 	check(await until(func() -> bool: return Clues.last() == String(CLUE), 30.0), "Tully gives both a clue")
-	await until(func() -> bool: return level.hud._again.modulate.a > 0.9, 2.0)
+	# Once he has finished
+	await until(func() -> bool: return level.hud._again.modulate.a > 0.9, 20.0)
 	check(level.hud._again.modulate.a > 0.9, "each is shown the button for hearing it again")
 	check(await until(func() -> bool: return not Story._speaking and Story._captions._back.modulate.a < 0.05, 15.0), "the subtitles go")
 	_clue_kept("afterwards")
@@ -1867,6 +1868,15 @@ func each() -> void:
 		var ate := [turn[1], turn[2]] if first != "guest" else [turn[2], turn[1]]
 		check([Meals.eaten(0), Meals.eaten(1)] == [StringName(ate[0]), StringName(ate[1])], "each has what they chose: %s, %s" % [Meals.eaten(0), Meals.eaten(1)])
 		await compare("both " + first)
+	if host:
+		# As on a later visit, when Marlow was not measured on the first
+		var door := _measuring_door()
+		level.chatter_stage = &"k2"
+		Game.flags.erase("measured_marlow")
+		check(await until(func() -> bool: return door._wanted(me), 20.0) and not door._wanted(Coop.people.partner), "Moss does not take Marlow's turn on the next visit")
+		Game.flags["measured_marlow"] = true
+		check(door._wanted(Coop.people.partner), "and with a mark for each the words are for whoever asks")
+	await meet("next visit")
 
 func _measuring_door() -> MeasureDoor:
 	return level.find_children("*", "MeasureDoor", true, false)[0]
