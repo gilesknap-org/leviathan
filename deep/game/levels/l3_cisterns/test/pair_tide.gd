@@ -76,6 +76,9 @@ func _pools() -> void:
 		for raft: CisternRaft in _level.find_children("*", "CisternRaft", true, false):
 			worst = maxf(worst, absf(raft.position.y - raft._base - raft.ride - raft.lift - (WorldFx.tide if raft.tidal else 0.0)))
 	_good(worst < 0.15, "the rafts ride it here: %.2f m off at most" % worst)
+	# Each machine moves its own, with all that hangs on it
+	if host:
+		_good(not Coop.world.movers.any(func(n: Node) -> bool: return is_instance_valid(n) and (n is CisternRaft or n.get_parent() is CisternRaft)), "and nobody else moves them")
 	# One swims, and the other is in the cave below that very pool
 	var pool := _find("UpperPool") as CisternPool
 	var swim := _swim()
