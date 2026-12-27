@@ -112,6 +112,7 @@ func _swapped() -> Dictionary:
 	var mine: Dictionary = out.loadout
 	out.loadout = Coop.people.theirs_saved()
 	out.level_states["coop"] = mine
+	Meals.change_over(out.flags)
 	return out
 
 func _on_checkpoint() -> void:

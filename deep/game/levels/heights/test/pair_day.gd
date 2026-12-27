@@ -244,17 +244,21 @@ func _chat(s: Array) -> void:
 	_good(read[0] > 0 and theirs == read[0], "both have read %s lines: %d" % [theirs, read[0]])
 	_hands(true)
 
+## Soup for each, one after the other.
 func _eat(s: Array) -> void:
 	var table := StringName("ate_k%d" % (_level as Kettle).visit)
-	if _my_turn():
-		var meals := get_tree().get_nodes_in_group(&"meal").filter(func(m: Meal) -> bool: return m.meal == "soup" and m.is_visible_in_tree())
-		if not _good(meals.size() == 1 and await _up_to(meals[0], s[0]), "there is soup"):
-			stuck += 1
-			return
-		_hands(false)
-		_good(await _press(meals[0].use_point(), func() -> bool: return bool(Game.flag(table)), 0.0), "and it is eaten")
-		_hands(true)
-	_good(await _ticks_until(func() -> bool: return Meals.eaten() == &"soup" and get_tree().get_nodes_in_group(&"meal").all(func(m: Meal) -> bool: return not m.is_visible_in_tree()), 60.0), "the table is cleared for both")
+	var mine := Meals.whose(table, 0 if host else 1)
+	for turn in 2:
+		if _my_turn() == (turn == 0):
+			var meals := get_tree().get_nodes_in_group(&"meal").filter(func(m: Meal) -> bool: return m.meal == "soup" and m.is_visible_in_tree())
+			if not _good(meals.size() == 1 and await _up_to(meals[0], s[0]), "there is soup"):
+				stuck += 1
+				return
+			_hands(false)
+			_good(await _press(meals[0].use_point(), func() -> bool: return bool(Game.flag(mine)), 0.0), "and it is eaten")
+			_hands(true)
+		_good(await _ticks_until(func() -> bool: return bool(Game.flag(Meals.whose(table, 0 if host == (_my_turn() == (turn == 0)) else 1))), 60.0), "by whoever's turn it was")
+	_good(await _ticks_until(func() -> bool: return Meals.eaten(0) == &"soup" and Meals.eaten(1) == &"soup" and get_tree().get_nodes_in_group(&"meal").all(func(m: Meal) -> bool: return not m.is_visible_in_tree()), 60.0), "the table is cleared for both")
 
 ## Both to the door, and one of them opens it.
 func _door(s: Array) -> void:
