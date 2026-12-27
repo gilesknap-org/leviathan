@@ -76,10 +76,10 @@ static func recall(flags: Dictionary) -> void:
 ## A chapter is played again, begun when only `known` had been said.
 static func set_back(known: Array) -> void:
 	for c: Dictionary in Game.clues:
-		if c.id not in known:
-			c["later"] = true
+		Game.put_off(c, c.id not in known)
 
-## For the journal, by place, the newest first: [{id, small, title, text}]. `id` is the newest of the place.
+## For the journal, by place, the newest first: [{id, small, title, text, ids}]. `id` is the newest of the place, `ids` all in
+## the order of the text.
 static func by_place() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var all := so_far()
@@ -89,7 +89,8 @@ static func by_place() -> Array[Dictionary]:
 		var words := "“%s”" % Story.find_line(StringName(id)).text
 		var at := out.find_custom(func(e: Dictionary) -> bool: return [e.small, e.title] == where)
 		if at < 0:
-			out.append({id = id, small = where[0], title = where[1], text = words})
+			out.append({id = id, small = where[0], title = where[1], text = words, ids = [id]})
 		else:
 			out[at].text += "\n\n" + words
+			out[at].ids.append(id)
 	return out

@@ -115,7 +115,9 @@ func spot_for_partner() -> Transform3D:
 	var me := _me()
 	if not me:
 		return Transform3D.IDENTITY
-	return beside(me.get_world_3d().direct_space_state, Transform3D(Basis(Vector3.UP, me.view.yaw), me.safe if me.safe != Vector3.ZERO else me.global_position))
+	# The last firm floor of somebody on the lift is the one it left from
+	var at := me.global_position if me.safe == Vector3.ZERO or me.riding(0.0) is WorkingsLift else me.safe
+	return beside(me.get_world_3d().direct_space_state, Transform3D(Basis(Vector3.UP, me.view.yaw), at))
 
 ## The first of right, left, behind and in front with room to stand and floor all the way; else the same spot.
 static func beside(space: PhysicsDirectSpaceState3D, at: Transform3D) -> Transform3D:
