@@ -8,6 +8,9 @@ var legs: Legs
 var me: Player
 var lvl: Level
 var blocked := false
+## retry=1, with mortal=1: a death is told and the walk goes on from the last save. More than so many at one save is a failure.
+const LIVES := 6
+var _deaths_at := {}
 var _at := Vector3.INF
 
 func play(args: PackedStringArray) -> void:
@@ -31,35 +34,80 @@ func play(args: PackedStringArray) -> void:
 	get_tree().change_scene_to_file("res://levels/l2_workings/l2_workings.tscn")
 	for i in 20:
 		await get_tree().physics_frame
-	lvl = Game.level
-	me = lvl.player
-	me.invulnerable = not opt.has("mortal")
-	for zone: EncounterZone in lvl.find_children("*", "EncounterZone", true, false):
-		zone.started.connect(_began.bind(zone))
-		zone.completed.connect(func() -> void: print("FOOT   %5.0fs won %s" % [clock, zone.name]))
-	legs = Legs.new()
-	legs.setup(me, &"competent", int(opt.seed))
-	add_child(legs)
-	for step: Array in STEPS:
+	_into_the_level(opt)
+	Game.checkpoint_reached.connect(func() -> void: print("FOOT   %5.0fs saved %s, hp %d" % [clock, Game.checkpoint_id, me.health]))
+	var i := 0
+	while i < STEPS.size():
+		var step: Array = STEPS[i]
 		if step[0] == "switchyard":
 			await _yard_puzzle()
 		elif step[0] == "lift":
 			await _ride()
 		else:
 			await _to(step[0], step[1])
-			if step[2] and not blocked:
+			# After a death it may be done already, and in the save
+			if step[2] and not blocked and lvl.has_node("Play/" + step[2]) and not (deaths and step[3] and Game.flag(step[3])):
 				await _by_hand(lvl.get_node("Play/" + step[2]), step[0], step[1])
 			if step[3] and not blocked and not Game.flag(step[3]):
 				# Some are set by scenes that take a moment
 				await _until(func() -> bool: return bool(Game.flag(step[3])), 8.0)
 				if not Game.flag(step[3]):
 					_block("%s: flag %s never came" % [step[0], step[3]])
+		if _dead and await _back_to_the_save(step[0], opt):
+			i = _resume(0)
+			print("FOOT   %5.0fs BACK at the save '%s' after death %d, on to '%s'" % [clock, Game.checkpoint_id, deaths, STEPS[i][0]])
+			continue
 		if blocked:
 			break
 		print("FOOT %5.0fs %s" % [clock, step[0]])
-	print("FOOT end %.0fs, %s, stepped aside %d times" % [clock, "FINISHED" if lvl.finished else "NOT FINISHED", legs.fumbles])
+		i += 1
+	fell_short = blocked or not lvl.finished
+	print("FOOT end %.0fs, %s, stepped aside %d times, deaths %d %s" % [clock, "FINISHED" if lvl.finished else "NOT FINISHED", legs.fumbles, deaths, _deaths_at])
+
+## This level's player, and new legs for them: at the start, and after each death.
+func _into_the_level(opt: Dictionary) -> void:
+	lvl = Game.level
+	me = lvl.player
+	me.invulnerable = not opt.has("mortal")
+	_dead = false
+	blocked = false
+	_at = Vector3.INF
+	me.died.connect(func(hit: Hit) -> void:
+		print("FOOT   %5.0fs DIED at %s to %s" % [clock, me.global_position.snapped(Vector3.ONE * 0.1), (hit.source.get("id") if hit.source is Enemy else hit.source.name) if is_instance_valid(hit.source) else str(hit.kind)])
+		_dead = true
+		blocked = true)
+	for zone: EncounterZone in lvl.find_children("*", "EncounterZone", true, false):
+		zone.started.connect(_began.bind(zone))
+		zone.completed.connect(func() -> void: print("FOOT   %5.0fs won %s" % [clock, zone.name]))
+	legs = Legs.new()
+	legs.setup(me, &"competent", int(opt.seed) + deaths)
+	add_child(legs)
+
+## False if this was the end of the walk.
+func _back_to_the_save(title: String, opt: Dictionary) -> bool:
+	if not opt.has("retry"):
+		return false
+	deaths += 1
+	var save := Game.checkpoint_id
+	_deaths_at[save] = _deaths_at.get(save, 0) + 1
+	if _deaths_at[save] > LIVES:
+		print("FOOT BLOCK %5.0fs died %d times after the save %s, the last time on the way to '%s'" % [clock, _deaths_at[save], save, title])
+		return false
+	legs.release_all()
+	legs.queue_free()
+	_want = null
+	_passed.clear()
+	await get_tree().create_timer(2.0).timeout
+	await Game.retry()
+	for i in 20:
+		await get_tree().physics_frame
+	_into_the_level(opt)
+	return true
 
 func _block(what: String) -> void:
+	# Whoever is dead goes back to the save, and is not stuck
+	if _dead:
+		return
 	blocked = true
 	print("FOOT BLOCK %5.0fs at %s: %s" % [clock, me.global_position.snapped(Vector3.ONE * 0.1), what])
 
@@ -73,7 +121,7 @@ func _frame() -> void:
 
 func _until(what: Callable, seconds: float) -> void:
 	var left := seconds
-	while left > 0.0 and not what.call():
+	while left > 0.0 and not _dead and not what.call():
 		await _frame()
 		if not Story.in_cutscene:
 			left -= 1.0 / Engine.physics_ticks_per_second
@@ -95,9 +143,9 @@ func _doors() -> bool:
 func _began(zone: EncounterZone) -> void:
 	print("FOOT   %5.0fs fight %s" % [clock, zone.name])
 	# Who is left when it drags on: a fight that cannot end keeps doors shut
-	while not zone.done and is_inside_tree():
+	while is_instance_valid(zone) and not zone.done and is_inside_tree():
 		await get_tree().create_timer(40.0, false).timeout
-		if zone.done or not is_instance_valid(zone):
+		if not is_instance_valid(zone) or zone.done:
 			return
 		for e: Enemy in zone._alive:
 			var ground := NavigationServer3D.map_get_closest_point(e.get_world_3d().navigation_map, e.global_position)

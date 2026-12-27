@@ -1,0 +1,692 @@
+#!/usr/bin/env python3
+"""quick: the tests of deep/game in less time. Works in any checkout, which needs to know nothing about it.
+
+  quick <arguments of run.sh>         one run, as with tools/run.sh, but
+                                      - what runs by the clock (two-player tests, suites) hurries while the game sleeps (see quickclock.c)
+                                      - a run that can no longer end is stopped at once instead of at its time limit
+  quick all [--only ws03,nuc1] [--no-check] <file or ->
+                                      a list of runs, one a line, each on whichever machine is free, and one short result.
+                                      A line is what run.sh takes, with VAR=value before it if need be. `test` alone, or with
+                                      names, becomes a run for each suite. The script check runs beside them; if it fails, all stop.
+  quick free                          what is free on this machine
+  quick near                          the runs that can touch what this checkout changed since merge/twelfth (BASE=<another>);
+                                      quick near | quick all -     when in doubt it names all of them
+
+  WANT=<pattern>  the run fails without a line like it, or with a script error: for walks that end with 0 whatever happened
+  $SAVES in a line of a list is ~/.cache/quick/saves, which goes along to the other machines
+  PRIO=1     to the front: the next slot that falls free on the machine is this run's (before `quick all`: of its whole list).
+             What runs is left alone. For the merge desk and its reviews; if everybody is first, nobody is.
+  QUICK=0    real time    QUIET=<s>  so long without a line of output is the end (300; 0: never)
+Leaves out nothing: the same checks, the same line, the same limits. Logs of `all` are in ~/.cache/quick/runs.
+"""
+import atexit, fcntl, glob, json, os, re, shlex, shutil, signal, socket, subprocess, sys, threading, time, zlib
+
+HOME = os.path.expanduser("~")
+CACHE = HOME + "/.cache/quick"
+SELF = os.path.realpath(__file__)
+ME = socket.gethostname().split(".")[0]
+HOSTS = ["nuc1", "nuc2", "ws03"]
+MOST = {"nuc2": 2}        # Minecraft lives there
+SAVES = CACHE + "/saves"
+HELD = []                 # connections to the other machines, which end with us: what runs over there ends with them
+atexit.register(lambda: [p.kill() for p in HELD if p.poll() is None])
+GODOTS = [HOME + "/.local/bin/godot", HOME + "/tools/gd/Godot_v4.7.2-stable_linux.x86_64", HOME + "/tools/godot-4.7.2"]
+FRONT = {"headless", "test", "check", "render", "shot", "film", "cut"}    # what takes one slot, any slot
+LONG = {"balance", "python", "blender", "export", "import", "bake"}
+
+
+def number(path, other):
+    try:
+        return int(open(path).read())
+    except (OSError, ValueError):
+        return other
+
+
+def deep():
+    """The deep folder of the checkout we are in."""
+    d = os.getcwd()
+    while d != "/":
+        for x in (d, d + "/deep"):
+            if os.path.exists(x + "/tools/run.sh") and os.path.exists(x + "/game/project.godot"):
+                return x
+        d = os.path.dirname(d)
+    sys.exit("quick: no deep/tools/run.sh here")
+
+
+def environment():
+    env = dict(os.environ)
+    if "GODOT" not in env:
+        env["GODOT"] = next((g for g in GODOTS if os.path.exists(g)), "godot")
+    return env
+
+
+# ---- one run -----------------------------------------------------------
+
+def family(pid):
+    """Every process under this one: pid -> name of its program."""
+    kids, out = {}, {}
+    for d in os.listdir("/proc"):
+        if d.isdigit():
+            try:
+                s = open(f"/proc/{d}/stat").read()
+                name, rest = s[s.index("(") + 1:s.rindex(")")], s[s.rindex(")") + 2:].split()
+                if rest[0] != "Z":
+                    kids.setdefault(int(rest[1]), []).append((int(d), name))
+            except (OSError, ValueError):
+                pass
+    todo = [pid]
+    while todo:
+        for kid, name in kids.get(todo.pop(), []):
+            out[kid] = name
+            todo.append(kid)
+    return out
+
+
+def memory_of(pids):
+    """GB that these programs have to themselves, shared pages counted by share."""
+    kb = 0
+    for p in pids:
+        try:
+            kb += int(re.search(r"^Pss: +(\d+)", open(f"/proc/{p}/smaps_rollup").read(), re.M)[1])
+        except (OSError, TypeError):
+            pass
+    return kb / 1048576
+
+
+def stop(pids):
+    for sig in (signal.SIGTERM, signal.SIGKILL):
+        for p in pids:
+            try:
+                os.kill(p, sig)
+            except OSError:
+                pass
+        time.sleep(1 if sig == signal.SIGTERM else 0)
+
+
+def done(folder, kin, pid, sides):
+    """Whether a game that is gone had come to its end: they are begun in this order, and each says so in its log."""
+    who = ["host", "guest", "again"][min(sorted(sides).index(pid), 2)]
+    try:
+        return "DONE" in open(f"{folder}/{who}.log", errors="replace").read()
+    except OSError:
+        return False
+
+
+def locks():
+    base = os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}"
+    return (base if os.path.isdir(base) else "/tmp") + "/deep-locks"
+
+
+def front(env, own):
+    """Takes a slot ahead of all who wait in run.sh. They look once a second, this two hundred times; those who come here queue among
+    themselves. run.sh then finds a folder of locks of its own, where a slot is always free; what guards imports is the real one."""
+    real = locks()
+    os.makedirs(real, exist_ok=True)
+    os.makedirs(own + "/deep-locks")
+    os.chmod(own, 0o700)
+    tree = subprocess.run(["cksum"], input=(env.get("GAME") or deep() + "/tools/../game").encode(), capture_output=True).stdout.split()[0].decode()
+    for x in (".gate", ".import"):
+        open(f"{real}/{tree}{x}", "a").close()
+        os.symlink(f"{real}/{tree}{x}", f"{own}/deep-locks/{tree}{x}")
+    if env.get("XDG_RUNTIME_DIR"):
+        for x in os.listdir(env["XDG_RUNTIME_DIR"]):
+            if x != "deep-locks":
+                os.symlink(f"{env['XDG_RUNTIME_DIR']}/{x}", f"{own}/{x}")
+    begun = time.time()
+    with open(real + "/front", "a") as queue:
+        fcntl.flock(queue, fcntl.LOCK_EX)
+        while True:
+            for i in range(number(HOME + "/.config/deep-slots", 3), 0, -1):
+                f = open(f"{real}/slot{i}", "a")
+                try:
+                    fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except BlockingIOError:
+                    f.close()
+                    continue
+                print(f"quick: at the front, slot {i} after {time.time() - begun:.0f} s", flush=True)
+                env["XDG_RUNTIME_DIR"] = own
+                return f
+            time.sleep(0.005)
+
+
+def one(args, tied=False):
+    env, words = environment(), " ".join(args)
+    two = "coop/tests/pair.gd" in words or "puzzles/tests/net.gd" in words
+    if env.get("QUICK", "8") != "0" and args[0] in ("headless", "test") and "--fixed-fps" not in args:
+        so = env.get("QUICK_SO", CACHE + "/quickclock.so")
+        env.update(LD_PRELOAD=so, QUICK=env.get("QUICK", "8"))
+        # Two games are seldom at work at the same moment; one alone gains nothing by that, and its work counts in full
+        env.update({"QUICK_BUSY": "3", "QUICK_GRACE": "3"} if two else {"QUICK_ALONE": "1"})
+        if not os.path.exists(so):
+            sys.exit("quick: quickclock.so is missing; run deep/tools/quick/install.sh")
+    quiet = float(env.get("QUIET", "0" if args[0] in LONG else "300"))
+    begun = time.time()
+    job, own = None, f"{CACHE}/front/{os.getpid()}"
+
+    def end(*_):
+        if job:
+            stop(family(job.pid).keys() | {job.pid})
+        shutil.rmtree(own, ignore_errors=True)
+        os._exit(143)
+
+    def hold():
+        while os.read(0, 100):
+            pass
+        end()
+
+    signal.signal(signal.SIGTERM, end)
+    signal.signal(signal.SIGINT, end)
+    signal.signal(signal.SIGHUP, end)
+    if tied:
+        threading.Thread(target=hold, daemon=True).start()
+    # The games inherit the slot, so it is theirs even if we are gone
+    slot = front(env, own) if env.get("PRIO", "0") != "0" and args[0] in FRONT else None
+    job = subprocess.Popen([deep() + "/tools/run.sh"] + args, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                           stderr=subprocess.STDOUT, start_new_session=True, pass_fds=[slot.fileno()] if slot else [])
+    seen = {"at": time.time(), "bad": "", "wait": 0, "want": False}
+    want = env.get("WANT", "")
+
+    def note(text):
+        seen["at"] = time.time()
+        if want and re.search(want, text):
+            seen["want"] = True
+        if re.search(r"Parse Error|Compile Error", text, re.I):
+            seen["bad"], seen["wait"] = text.strip(), 8
+        elif "SCRIPT ERROR" in text and not seen["bad"]:
+            # Longer than a scene in which nobody says anything
+            seen["bad"], seen["wait"] = text.strip(), 90
+
+    def read():
+        for raw in job.stdout:
+            text = raw.decode(errors="replace")
+            sys.stdout.write(text)
+            sys.stdout.flush()
+            note(text)
+
+    reader = threading.Thread(target=read, daemon=True)
+    reader.start()
+    cache = env.get("XDG_CACHE_HOME", HOME + "/.cache")
+    root, folder, read_to, sides, why, started, most = 0, "", {}, {}, "", 0, 0.0
+    while job.poll() is None:
+        time.sleep(1)
+        kin = family(job.pid)
+        games = [p for p, n in kin.items() if "odot" in n]
+        if not games:
+            if not root:
+                seen["at"] = time.time()    # still waiting for a slot
+            continue
+        if not root:
+            root, started = min(games), time.time()
+            seen["at"] = started
+        if two:
+            for name in ("coop_pair_", "coop_puzzles_"):
+                if os.path.isdir(f"{cache}/{name}{root}"):
+                    folder = f"{cache}/{name}{root}"
+            for path in glob.glob(folder + "/*.log") if folder else []:
+                with open(path, errors="replace") as f:
+                    f.seek(read_to.get(path, 0))
+                    text = f.read()
+                    read_to[path] = f.tell()
+                if text:
+                    note(text)
+            for p in games:
+                if p != root:
+                    sides.setdefault(p, 0)
+        most = max(most, memory_of(games))
+        still = time.time() - seen["at"]
+        for p in sides:
+            if p not in kin:
+                sides[p] = sides[p] or time.time()
+        gone = [p for p in sides if sides[p] and time.time() - sides[p] > 10]
+        if seen["bad"] and still > seen["wait"]:
+            why = f"nothing more after: {seen['bad'][:200]}"
+        elif gone and len(gone) < len(sides) and any(not done(folder, kin, p, sides) for p in gone):
+            why = "one of the two games is gone before it was done"
+        elif quiet and still > quiet:
+            why = f"no line of output for {still:.0f} s"
+        if why:
+            # A two-player test whose games are gone says itself what they found
+            if two and sides:
+                stop([p for p in sides if p in kin])
+                try:
+                    job.wait(15)
+                except subprocess.TimeoutExpired:
+                    pass
+            if job.poll() is None:
+                stop(family(job.pid).keys() | {job.pid})
+            break
+    code = job.wait()
+    reader.join(5)
+    shutil.rmtree(own, ignore_errors=True)
+    now = time.time()
+    if why:
+        print(f"FAIL quick: stopped after {now - (started or begun):.0f} s, {why}")
+        code = code or 1
+    if want and (not seen["want"] or seen["bad"]):
+        print("FAIL quick: " + (f"a script error: {seen['bad'][:200]}" if seen["bad"] else f"it never said '{want}'"))
+        code = code or 1
+    print(f"quick: exit {code}, {now - (started or now):.0f} s, {most:.1f} GB at most" + (f" after {started - begun:.0f} s of waiting for a slot" if started - begun > 5 else ""), flush=True)
+    return code
+
+
+# ---- what is free ------------------------------------------------------
+
+def free():
+    base = locks()
+    slots, held = number(HOME + "/.config/deep-slots", 3), 0
+    for i in range(1, slots + 1):
+        try:
+            with open(f"{base}/slot{i}", "a") as f:
+                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            held += 1
+        except OSError:
+            pass
+    memory = next(int(x.split()[1]) for x in open("/proc/meminfo") if x.startswith("MemAvailable")) / 1048576
+    return {"slots": min(slots, MOST.get(ME, 99)) - held, "memory": round(memory - number(HOME + "/.config/deep-room", 6), 1),
+            "disk": shutil.disk_usage(HOME).free // 10**9}
+
+
+# ---- a list over the machines ------------------------------------------
+
+def ssh(host, command, **more):
+    # Its standard input stays open for as long as we live, which is how a tied run over there knows.
+    p = subprocess.Popen(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=5", host, command], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    HELD.append(p)
+    limit = more.get("timeout", 60)
+    killer = threading.Timer(limit, p.kill)
+    killer.start()
+    out = p.stdout.read()
+    p.wait()
+    killer.cancel()
+    HELD.remove(p)
+    return subprocess.CompletedProcess(host, p.returncode, out, "")
+
+
+def in_use(path):
+    for f in glob.glob("/proc/[0-9]*/cmdline"):
+        try:
+            if path in open(f, errors="replace").read():
+                return True
+        except OSError:
+            pass
+    return False
+
+
+def bed(name, disk):
+    """On a machine that is to help: a copy of the game for this checkout, filled from another one so that little is left to send."""
+    beds = CACHE + "/beds"
+    path = f"{beds}/{name}"
+    os.makedirs(beds, exist_ok=True)
+    # Held until the list that asked is over: nobody clears away what is in use
+    mine = open(path + ".lock", "a")
+    os.utime(path + ".lock")
+    fcntl.flock(mine, fcntl.LOCK_SH)
+    if not os.path.isdir(path + "/deep/game/.godot/imported"):
+        others = sorted(glob.glob(beds + "/*/deep/game/.godot"), key=os.path.getmtime)
+        while others and shutil.disk_usage(HOME).free / 10**9 < disk + 4:
+            old = others.pop(0).split("/deep/game")[0]
+            if old == path or time.time() - max(os.path.getmtime(old + x) for x in ("", "/deep", ".lock") if os.path.exists(old + x)) < 3600 or in_use(old):
+                continue
+            with open(old + ".lock", "a") as f:
+                try:
+                    fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    shutil.rmtree(old)
+                except BlockingIOError:
+                    pass
+        if shutil.disk_usage(HOME).free / 10**9 < disk + 4:
+            print("no room")
+            return
+        trees = glob.glob(HOME + "/.t3/worktrees/leviathan/*/deep/game/.godot") + glob.glob(HOME + "/code/leviathan/.claude/worktrees/*/deep/game/.godot")
+        whole = [t for t in (others or sorted(trees, key=os.path.getmtime)) if os.path.isdir(t + "/imported")]
+        shutil.rmtree(path, ignore_errors=True)
+        os.makedirs(path + "/deep")
+        if whole:
+            subprocess.run(["cp", "-a", os.path.dirname(whole[-1]), path + "/deep/game"], check=True)
+        print("new")
+    print("ready", flush=True)
+    while os.read(0, 100):
+        pass
+
+
+def ready(host, here, name, state):
+    """Brings this checkout's files to a machine and imports what is new. Marks the machine as usable, or as not."""
+    try:
+        p = subprocess.Popen(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=5", "-o", "ServerAliveInterval=20", host, f"~/.local/bin/quick _bed {name} 25"],
+                             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+        HELD.append(p)
+        got = ""
+        for line in p.stdout:
+            got += line
+            if "ready" in line or "no room" in line:
+                break
+        if "ready" not in got:
+            state[host] = "no room for a copy" if "no room" in got else "cannot be reached"
+            return
+        to = f"{host}:.cache/quick/beds/{name}/deep/"
+        sent = subprocess.run(["rsync", "-ai", "--delete", "--exclude=.godot", "--exclude=.tools", "--exclude=__pycache__"] + (["--checksum"] if "new" in got else [])
+                              + [here + "/game", here + "/tools", to], capture_output=True, text=True, timeout=600)
+        if sent.returncode:
+            state[host] = "copying failed: " + sent.stderr[-200:]
+            return
+        if os.path.isdir(SAVES):
+            subprocess.run(["rsync", "-a", "--delete", SAVES + "/", f"{host}:.cache/quick/saves/"], capture_output=True, timeout=60)
+        path = f"~/.cache/quick/beds/{name}"
+        changed = [x for x in sent.stdout.splitlines() if x[:1] in "<>*" or x.startswith("cd")]
+        if changed or "new" in got or ssh(host, f"test -e {path}/imported").returncode:
+            r = ssh(host, f"cd {path}/deep && rm -f ../imported && ~/.local/bin/quick _tied import && touch ../imported", timeout=900)
+            if r.returncode:
+                state[host] = "import failed: " + r.stdout[-300:]
+                return
+        state[host] = ""
+    except (subprocess.TimeoutExpired, OSError) as e:
+        state[host] = str(e)[:200]
+
+
+def jobs_of(lines, game):
+    out = []
+    for line in lines:
+        words = [w.replace("$SAVES", SAVES) for w in shlex.split(line, comments=True)]
+        env = {}
+        while words and re.match(r"[A-Z_]+=", words[0]):
+            k, v = words.pop(0).split("=", 1)
+            env[k] = v
+        if not words:
+            continue
+        if words[0] == "test":
+            names = words[1:] or sorted(os.path.basename(f)[5:-3] for f in glob.glob(game + "/tests/test_*.gd")) + ["campaign"]
+            out += [(env, ["test", n]) for n in names]
+        else:
+            out.append((env, words))
+    return out
+
+
+def title(env, words):
+    also = "".join(f" {k}={v}" for k, v in env.items() if k not in ("LIMIT", "WANT", "SAVE", "LAST", "PRIO"))
+    if words[0] == "test":
+        return words[1] + also
+    short = [w for w in words if not w.startswith("--") and w not in ("headless", "--")]
+    short = [re.sub(r"^(acts=)?res://", "", w).replace("levels/", "").replace("/test/", "/").replace("coop/puzzles/tests/", "").replace(".gd", "") for w in short]
+    return " ".join(w for w in short if w not in ("delay=40", "loss=2") and not w.startswith("most="))[:90] + also or words[0]
+
+
+def needs(name, times):
+    known = times.get(name, 0)
+    return known[1] if isinstance(known, list) else 4
+
+
+def many(args):
+    only, check, files, here = None, True, [], deep()
+    args = [x for a in args for x in (a.split("=", 1) if a.startswith("--only=") else [a])]
+    while args:
+        a = args.pop(0)
+        if a == "--only":
+            only = [h for h in (args.pop(0) if args else "").split(",") if h]
+            if not only or set(only) - set(HOSTS):
+                sys.exit(f"quick: --only takes machines out of {','.join(HOSTS)}, with commas between")
+        elif a == "--no-check":
+            check = False
+        elif a.startswith("--"):
+            sys.exit(f"quick: all does not know the option {a}; it knows --only <machines> and --no-check")
+        else:
+            files.append(a)
+    if len(files) > 1:
+        sys.exit(f"quick: all takes one list, not {len(files)}: {' '.join(files)}")
+    if files and files[0] != "-" and not os.path.isfile(files[0]):
+        sys.exit(f"quick: there is no list {files[0]}")
+    lines = (sys.stdin if not files or files[0] == "-" else open(files[0])).read().splitlines()
+    jobs = jobs_of(lines, here + "/game")
+    if check and not any(w == ["check"] for _, w, *_t in jobs):
+        jobs.insert(0, ({}, ["check"]))
+    known = CACHE + "/times.json"
+    try:
+        times = json.load(open(known))
+    except (OSError, ValueError):
+        times = {}
+    # The check first, then the longest; what is marked LAST=1 after all the rest
+    jobs.sort(key=lambda j: (j[1] != ["check"], "LAST" in j[0], -times.get(title(*j[:2]), [120])[0]))
+    run = time.strftime("%d-%H%M%S")
+    logs = f"{CACHE}/runs/{run}"
+    os.makedirs(logs)
+    name = re.sub(r"\W+", "-", os.path.basename(os.path.dirname(here)))[-40:] + f"-{zlib.crc32((ME + here).encode()):08x}"
+    hosts = only or HOSTS
+    # Two lists of one checkout would change each other's copies while games run in them
+    os.makedirs(CACHE + "/lists", exist_ok=True)
+    alone = open(f"{CACHE}/lists/{name}", "w")
+    try:
+        fcntl.flock(alone, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        print("another list of this checkout is running; this one starts when that is over", flush=True)
+        fcntl.flock(alone, fcntl.LOCK_EX)
+    state = {h: None for h in hosts}
+    for h in hosts:
+        if h == ME:
+            state[h] = "" if os.path.isdir(here + "/game/.godot") else "not imported here"
+        else:
+            threading.Thread(target=ready, args=(h, here, name, state), daemon=True).start()
+    begun, going, results, told = time.time(), [], [], set()
+    first = os.environ.get("PRIO", "0") != "0"
+
+    def finish():
+        for g in going:
+            g["job"].stdin.close()
+            g["job"].terminate()
+
+    def quit_(*_):
+        finish()
+        sys.exit("quick: stopped")
+
+    signal.signal(signal.SIGTERM, quit_)
+    signal.signal(signal.SIGINT, quit_)
+    print(f"{len(jobs)} runs on {', '.join(hosts)}; logs in {logs}", flush=True)
+    halted = ""
+    while (jobs and not halted) or going:
+        for h, s in state.items():
+            if s and h not in told:
+                told.add(h)
+                print(f"   {h} does not help: {s}", flush=True)
+        if all(s for s in state.values()) and not going:
+            sys.exit("quick: no machine can be used")
+        for h in hosts:
+            if not jobs or halted or state[h] != "":
+                continue
+            try:
+                have = free() if h == ME else json.loads(ssh(h, "~/.local/bin/quick free", timeout=15).stdout)
+            except (ValueError, subprocess.TimeoutExpired):
+                continue
+            young = [g for g in going if g["host"] == h and time.time() - g["at"] < 45]
+            slots = have["slots"] - len([g for g in young if time.time() - g["at"] < 6])
+            memory = have["memory"] - sum(needs(g["title"], times) for g in young)
+            if first:
+                # One of ours waits at each front, whether there is room or not
+                waiting = [g for g in going if g["host"] == h and "quick: at the front" not in open(g["log"], errors="replace").read(20000)]
+                slots, memory = 1 - len(waiting), 99
+            while jobs and slots > 0 and memory > 0:
+                env, words, *tries = jobs.pop(0)
+                memory -= needs(title(env, words), times)
+                n = f"{len(results) + len(going):03d}_" + re.sub(r"\W+", "_", title(env, words))[:60]
+                log = f"{logs}/{n}.txt"
+                sets = {"XDG_DATA_HOME": f"{CACHE}/homes/{run}/{n}", "LIMIT": "1800", **({"PRIO": "1"} if first else {}), **env}
+                said = " ".join(f"{k}={shlex.quote(v)}" for k, v in sets.items())
+                where = here if h == ME else f"~/.cache/quick/beds/{name}/deep"
+                command = f"mkdir -p {sets['XDG_DATA_HOME']}; cd {where} && {said} ~/.local/bin/quick _tied {shlex.join(words)}; c=$?; rm -rf {CACHE}/homes/{run}/{n}; exit $c"
+                full = ["bash", "-c", command] if h == ME else ["ssh", "-o", "BatchMode=yes", "-o", "ServerAliveInterval=20", h, command]
+                job = subprocess.Popen(full, stdin=subprocess.PIPE, stdout=open(log, "wb"), stderr=subprocess.STDOUT)
+                going.append({"job": job, "words": words, "env": env, "tries": (tries or [0])[0], "title": title(env, words), "host": h, "at": time.time(), "log": log})
+                slots -= 1
+        time.sleep(2)
+        for g in [g for g in going if g["job"].poll() is not None]:
+            going.remove(g)
+            text = open(g["log"], errors="replace").read()
+            m = re.search(r"^quick: exit -?\d+, (\d+) s, ([\d.]+) GB", text, re.M)
+            took, ok = int(m[1]) if m else round(time.time() - g["at"]), g["job"].returncode == 0
+            if not m and not ok and not halted and g["words"][0] and g["tries"] < 2:
+                # It never ran: the connection or the copy over there failed. Again, elsewhere if there is an elsewhere
+                print(f"   {g['host']}: {g['title']} did not run ({text.strip()[-120:]}); again", flush=True)
+                jobs.insert(0, (g["env"], g["words"], g["tries"] + 1))
+                if "no such file" in text.lower():
+                    state[g["host"]] = "its copy of the game is gone"
+                continue
+            results.append((ok, g, took))
+            if m:
+                times[g["title"]] = [took, float(m[2])]
+            print(f"{'ok  ' if ok else 'FAIL'} {took:4d} s  {g['host']}  {g['title']}", flush=True)
+            if not ok:
+                bad = [x for x in text.splitlines() if re.search(r"FAIL|BAD |SCRIPT ERROR|Parse Error|^USER ERROR", x)]
+                print("\n".join("        " + x[:220] for x in dict.fromkeys(bad[:8])) or "        " + text[-300:], flush=True)
+                if g["words"] == ["check"]:
+                    halted = "the scripts do not all compile"
+                    finish()
+    with open(known + ".new", "w") as f:
+        json.dump(times, f)
+    os.replace(known + ".new", known)
+    bad = [r for r in results if not r[0]]
+    spent, total = time.time() - begun, sum(r[2] for r in results)
+    print(f"{'FAILED %d of %d' % (len(bad), len(results)) if bad or halted else 'ALL %d PASSED' % len(results)} in {spent:.0f} s ({total} s of running){'; stopped: ' + halted if halted else ''}")
+    return 1 if bad or halted else 0
+
+
+# ---- what a change touches ---------------------------------------------
+
+def near():
+    """Prints a list for `quick all -`: the lines of whole.list that what was changed here can touch. When in doubt, all of them."""
+    here = deep()
+    game = here + "/game"
+    git = lambda *a: subprocess.run(["git", "-C", here, *a], capture_output=True, text=True).stdout
+    base = os.environ.get("BASE", "merge/twelfth")
+    root = next((r for r in ("origin/" + base, base) if git("rev-parse", "-q", "--verify", r + "^{commit}")), "")
+    if not root:
+        sys.exit(f"quick: there is no {base} here; BASE=<commit or branch>")
+    start = git("merge-base", root, "HEAD").strip()
+    changed = set(git("diff", "--name-only", "--relative", start, "--", ".").split("\n")) | set(git("ls-files", "-o", "--exclude-standard").split("\n"))
+    # How a picture is packed is nothing a run without pictures can see, and importing rewrites these files by itself
+    changed = sorted(x[5:] for x in changed if x.startswith("game/") and not re.search(r"\.(jpg|png|webp)\.import$", x))
+    whole = os.path.dirname(SELF) + "/whole.list"
+    for w in (here + "/tools/quick/whole.list", CACHE + "/whole.list", whole):
+        if os.path.exists(w):
+            whole = w
+            break
+    lines = [x for x in open(whole).read().splitlines() if x.strip() and not x.startswith("#")]
+    texts = {f: open(f, errors="replace").read() for f in glob.glob(game + "/tests/test_*.gd")}
+    suites = {os.path.basename(f)[5:-3]: s for f, s in texts.items()}
+    # Suites that go through every level there is, and the word that keeps some of them to one
+    through = {n for n, s in suites.items() if re.search(r"level_paths|Game\.LEVELS|chapters\(\)|res://levels\"", s)}
+    keep = {"ladders": "LADDERS", "in_reach": "IN_REACH", "entrances": "ENTRANCES"}
+    want, why = {}, {}
+
+    def add(line, reason):
+        want.setdefault(line, reason)
+
+    def about(word, reason):
+        """Every line, and every suite, that names this."""
+        for x in lines:
+            if re.search(word, x):
+                add(x, reason)
+        for n, s in suites.items():
+            if re.search(word, s):
+                add("test " + n, reason)
+
+    def level(name, reason):
+        about(rf"levels/{name}/|level={name}\b|CAMPAIGN={name}\b|&\"{name}\"", reason)
+        for n in through:
+            add((f"{keep[n]}={name} " if n in keep else "") + "test " + n, reason)
+
+    def users(word):
+        """The levels whose files name this."""
+        out = subprocess.run(["grep", "-rlE", "--include=*.gd", "--include=*.tscn", "--include=*.json", word, game + "/levels"], capture_output=True, text=True).stdout
+        return {os.path.relpath(x, game).split("/")[1] for x in out.split()}
+
+    def named(word):
+        """The files of the game, tests aside, that name this."""
+        out = subprocess.run(["grep", "-rlE", "--include=*.gd", "--include=*.tscn", "--include=*.tres", "--include=*.json", word, game], capture_output=True, text=True).stdout
+        found = {os.path.relpath(x, game) for x in out.split()}
+        return {x for x in found if not re.search(r"(^|/)tests?/|^\.godot/|^core/needs\.json$", x)}
+
+    def levels_with(f):
+        """The levels where this picture, model or sound is, or None if that cannot be told."""
+        stem = os.path.splitext(os.path.basename(f))[0]
+        # A picture taken out of a model bears the model's name before its own
+        made = [g for g in glob.glob(f"{game}/{os.path.dirname(f)}/*.glb") if stem.startswith(os.path.basename(g)[:-4] + "_")]
+        if made:
+            f = os.path.relpath(max(made, key=len), game)
+        if f.startswith("audio/voice/"):
+            # Lines are asked for by their name; the lists of all lines name each of them once and say nothing of where
+            found = {x for x in named(f"\\b{re.escape(stem)}\\b") if x.startswith(("levels/", "coop/")) or x.endswith(".gd")}
+        else:
+            found = named(re.escape(f))
+        inside = {x.split("/")[1] for x in found if x.startswith("levels/")}
+        return inside if inside and all(x.startswith("levels/") for x in found) else None
+
+    everything = ""
+    for f in changed:
+        f = re.sub(r"\.(uid|import)$", "", f)
+        parts = f.split("/")
+        name = os.path.splitext(parts[-1])[0]
+        if f.endswith((".md", ".txt")):
+            continue
+        if parts[0] == "tests" or "test" in parts or "tests" in parts:
+            if name.startswith("test_") and parts[0] == "tests":
+                add("test " + name[5:], f)
+            elif parts[0] == "tests" and name == "campaign":
+                about("campaign", f)
+            else:
+                # A test's own file, and the tests made from it
+                found = {f}
+                while True:
+                    more = subprocess.run(["grep", "-rlE", "--include=*.gd", "|".join(map(re.escape, found)), game], capture_output=True, text=True).stdout.split()
+                    more = {os.path.relpath(x, game) for x in more if "/test" in x} - found
+                    if not more:
+                        break
+                    found |= more
+                about("|".join(map(re.escape, found)), f)
+                for x in found:
+                    if x.startswith("tests/test_"):
+                        add("test " + x[11:-3], f)
+        elif parts[0] == "levels" and len(parts) > 2:
+            level(parts[1], f)
+        elif parts[0] == "puzzles" and parts[1] not in ("core", "text.json", "phrases.json", "audio", "pictures"):
+            about(rf"puzzles/{parts[1]}/|run\.gd -- {parts[1]}$", f)
+            for x in users(f"puzzles/{parts[1]}/"):
+                level(x, f)
+        elif parts[0] == "coop":
+            about(r"coop/|coop_|Coop\b|level=|pair_|_two\b", f)
+        elif f == "core/needs.json":
+            # What is read ahead, level by level
+            old, new = json.loads(git("show", f"{start}:./game/{f}") or "{}"), json.load(open(f"{game}/{f}"))
+            add("test needs", f)
+            for x in {*old, *new}:
+                if old.get(x) != new.get(x):
+                    about(rf"CAMPAIGN={x}\b", f)
+        elif parts[0] in ("models", "audio", "cutscenes") and levels_with(f):
+            for x in levels_with(f):
+                level(x, f)
+        else:
+            everything = f
+            break
+    if everything:
+        print(f"# everything, because of {everything}")
+        print("\n".join(lines))
+        return
+    if not want:
+        print("# nothing under deep/game was changed", file=sys.stderr)
+    for line, reason in want.items():
+        print(f"{line}  # {reason}")
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    if not a or a[0] in ("-h", "--help"):
+        print(__doc__)
+    elif a[0] == "free":
+        print(json.dumps(free()))
+    elif a[0] == "all":
+        sys.exit(many(a[1:]))
+    elif a[0] == "near":
+        near()
+    elif a[0] == "_bed":
+        bed(a[1], float(a[2]))
+    elif a[0] == "_tied":
+        code = one(a[1:], True)
+        os._exit(code if code >= 0 else 1)    # the thread that watches our standard input would be in the way
+    else:
+        sys.exit(one(a))

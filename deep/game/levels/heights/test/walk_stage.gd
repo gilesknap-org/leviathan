@@ -28,6 +28,8 @@ const STEPS := [
 var clock := 0.0
 var hurt := 0.0
 var deaths := 0
+## What foot.gd, walk.gd and the like end with: true until the stage has seen what it is there to see.
+var fell_short := true
 var _last := 100.0
 ## honest=1: nothing moves the player, frees it, uses things for it or hands it anything. Keys and aim only; it stops where it sticks.
 var honest := false
@@ -82,7 +84,7 @@ func play(args: PackedStringArray) -> void:
 	var player := level.player
 	player.invulnerable = opt.has("calm")
 	player.health_changed.connect(func(v: float) -> void: _note_health(v))
-	player.died.connect(func(hit: Hit) -> void: print("WALK   died at %s to %s" % [player.global_position.snapped(Vector3.ONE * 0.1), hit.source.name if is_instance_valid(hit.source) else hit.kind]); deaths += 1)
+	player.died.connect(func(hit: Hit) -> void: print("WALK   died at %s to %s" % [player.global_position.snapped(Vector3.ONE * 0.1), (hit.source.get("id") if hit.source is Enemy else hit.source.name) if is_instance_valid(hit.source) else hit.kind]); deaths += 1)
 	Story.cutscene_started.connect(func(id: StringName) -> void: print("WALK   %5.0fs cutscene %s" % [clock, id]))
 	for zone: EncounterZone in level.find_children("*", "EncounterZone", true, false):
 		zone.started.connect(func() -> void: print("WALK   %5.0fs fight %s, hp %d, rivets %s" % [clock, zone.name, player.health, Game.loadout.reserve.get("rivets", 0)]))
@@ -94,6 +96,7 @@ func play(args: PackedStringArray) -> void:
 		Game.set_flag(&"heights_seen_sea")
 		player.global_position = Vector3(57, 0.1, 0)
 		await tour(player, bot, level)
+		fell_short = false
 		return
 	for i in STEPS.size():
 		var step: Array = STEPS[i]
@@ -116,6 +119,7 @@ func play(args: PackedStringArray) -> void:
 			return
 	if honest:
 		print("WALK   moved by something else %d times" % _moved)
+	fell_short = int(opt.to) >= STEPS.size() - 1 and not level.finished
 	print("WALK end %.0fs, hurt %d, deaths %d, finished %s" % [clock, hurt, deaths, level.finished])
 
 func _note_health(v: float) -> void:
