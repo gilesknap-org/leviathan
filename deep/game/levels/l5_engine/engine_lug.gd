@@ -16,12 +16,14 @@ func _ready() -> void:
 	shape.position.y = -0.08
 	add_child(shape)
 	var one := EngineLugTouch.new()
+	one.name = "Touch"
 	one.lug = self
 	touch = one
 	touch.verb = "Ring the chime"
 	touch.extra_reach = 0.9
 	add_child(touch)
-	touch.used.connect(func(_p: Player) -> void: chime.strike(step, true))
+	touch.used.connect(func(p: Player) -> void: chime.strike(step, true, p))
 
-func take_hit(_hit: Hit) -> void:
-	chime.strike(step)
+func take_hit(hit: Hit) -> void:
+	if not Coop.relay(self, hit):
+		chime.strike(step, false, hit.source as Player)

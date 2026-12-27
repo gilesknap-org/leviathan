@@ -16,6 +16,8 @@ func _ready() -> void:
 	collision_layer = Layers.WORLD
 	collision_mask = 0
 	add_to_group(&"nav_ignore")
+	# It folds and goes nowhere: for two each machine opens its own, on the same beat
+	add_to_group(&"coop_local")
 	_shape = CollisionShape3D.new()
 	var box := BoxShape3D.new()
 	box.size = Vector3(radius * 2.0, radius * 2.0, 0.5)
@@ -43,8 +45,7 @@ func _physics_process(delta: float) -> void:
 	var resting := rest_flag != &"" and bool(Game.flag(rest_flag))
 	var goal := 1.0 if _left > 0.0 or resting else 0.0
 	# Never shut on whoever is standing in it.
-	var level := Game.level as Level
-	if goal == 0.0 and open > 0.5 and level and level.player and level.player.global_position.distance_to(global_position) < 2.0:
+	if goal == 0.0 and open > 0.5 and Coop.players().any(func(p: Player) -> bool: return p.global_position.distance_to(global_position) < 2.0):
 		goal = 1.0
 	open = move_toward(open, goal, delta * (3.2 if goal > open else 1.1))
 	_shape.disabled = open > 0.45
