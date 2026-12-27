@@ -12,7 +12,7 @@ Where things and people stand, the games and the ways to walk stay as they are. 
 ## Light in pools
 
 1. The hatch, with Olwen and the steam: the brightest thing in the picture.
-2. Kit's table. Its lamp hangs higher, above everybody's eyes, so that all of the sheets can be seen.
+2. Kit's table. Its lamp hangs higher, above everybody's eyes, so that all of the sheets can be seen, and the sheets throw back only part of the light (`PAPER` in `charts.gd`), so that they can be read under it and the player's lamp together: `tools/kettle/charts.sh <folder>` measures it.
 3. The armchairs at the round window: one low lamp.
 4. One lamp over the warm end of the near table, where three people eat. The other lamps of the hall are out on the first visit, some with an empty socket: bulbs are being saved. The second and third visits light more of them, as now. The lamp that hung in the first sight is over the measuring board now.
 
