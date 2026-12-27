@@ -344,9 +344,11 @@ func show(node: Node, value: Variant) -> void:
 	elif node is Door:
 		node._set_open(bool(value))
 	elif node is Switch:
-		if node.is_on != bool(value):
+		# Off is null
+		var on: bool = value == true
+		if node.is_on != on:
 			node.spent = true
-			node.throw(bool(value))
+			node.throw(on)
 	elif value == null:
 		return
 	elif node is EncounterZone:
