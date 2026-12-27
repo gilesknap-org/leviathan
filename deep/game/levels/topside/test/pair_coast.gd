@@ -131,7 +131,7 @@ func _lamp_room(s: Array) -> void:
 	add_child(hands)
 	hands.setup(_player, p, false)
 	_hands(false)
-	var inside := [Vector3(0, 0, -1.2), Vector3(-2.2, 0, -2.6)] + ([] if _my_turn() else [Vector3(-3.2, 0, -4.4), Vector3(-3.4, 0, -5.75)])
+	var inside := [Vector3(0, 0, -1.2)] + ([Vector3(1.7, 0, -3.0), Vector3(1.7, 0, -5.8)] if _my_turn() else [Vector3(-2.2, 0, -2.6), Vector3(-3.2, 0, -4.4), Vector3(-3.4, 0, -5.75)])
 	for at: Vector3 in inside:
 		if not await hands.walk(room.to_global(at)):
 			hands.trouble.append("cannot walk to %s in the room, at %s" % [at, room.to_local(_player.global_position).snappedf(0.1)])
