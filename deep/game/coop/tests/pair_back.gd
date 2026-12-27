@@ -3,6 +3,7 @@ extends "res://coop/tests/pair_begins.gd"
 # again. Only one of them once came through there, so nothing that takes two was ever done. They fall there, one goes and comes back, one
 # is left alone for long, and the story stands where it stood throughout.
 #   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/pair_back.gd delay=40 loss=2 most=600 rooms=up+pieces+climb+copy+death+rejoin+alone+kill+down+again
+#   rooms=half+down  Station Nine started again and left half-way before that
 #   rooms=car  by the cable car instead: its cabin up, down again, up, and by the staff stairs to the Heights
 
 const STORY := &"l2_workings"
@@ -183,6 +184,26 @@ func act_kill(_port: int) -> void:
 			foe.take_hit(Hit.make(40.0, &"rivet", _player, foe.global_position + Vector3.UP * 0.3, Vector3.FORWARD))
 			await _secs(0.2)
 	_good(await _until(func() -> bool: return Coop.foes.count() == 0, 8.0), "nobody is left there: %d" % Coop.foes.count())
+
+## Station Nine started again from Chapters and left half-way, then the Workings: the way up is open, and it is as it was when it was
+## cleared. To be played first, or by itself with `down` after it: rooms=half+down
+func act_half(_port: int) -> void:
+	if host:
+		Game.replay_level(THERE)
+	if not await _in(THERE):
+		return
+	_good(not Coop.cleared() and Game.looking.is_empty(), "Station Nine begins again, in earnest")
+	var check := _level.get_node(^"Play/CheckGallery") as Checkpoint
+	if host:
+		check.activate()
+		var save := SaveFile.read()
+		_good(save.level == String(THERE) and save.checkpoint == "Play/CheckGallery", "they get as far as the gallery, and it is saved: %s" % save.checkpoint)
+	await _meet("half-way")
+	if host:
+		Game.replay_level(STORY)
+	if not await _in(STORY):
+		return
+	await act_up(0)
 
 ## What the guest took there goes down with them.
 func act_down(_port: int) -> void:

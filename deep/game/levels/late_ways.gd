@@ -24,8 +24,9 @@ static func join(level: Level) -> void:
 	for there: StringName in STOPS[here]:
 		var stop := Checkpoint.new()
 		stop.name = _stop(there)
-		# Only the doors make use of it: nothing is saved by walking past
+		# Only the doors make use of it: nothing is saved by standing there, which is where the story arrives too
 		stop.size = Vector3.ONE * 0.1
+		stop.ready.connect(stop.set_physics_process.bind(false))
 		stop.position = STOPS[here][there][0]
 		stop.rotation_degrees.y = STOPS[here][there][1]
 		level.add_child(stop)
@@ -59,6 +60,7 @@ static func _stop(there: StringName) -> String:
 ## The rope that goes on up, out of sight.
 static func _rope() -> Node3D:
 	var line := MeshInstance3D.new()
+	line.name = "WayUp"
 	var m := CylinderMesh.new()
 	m.top_radius = 0.035
 	m.bottom_radius = 0.035

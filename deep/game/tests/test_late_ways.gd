@@ -19,6 +19,8 @@ func run() -> Array[String]:
 	Game.openings["l5_engine"] = true
 	Game.start_level(&"l5_engine", 9)
 	await arrived(&"l5_engine", "")
+	# Else the opening is not shown again to whoever leaves in the middle of it
+	check(Game.checkpoint_id == "", "the story saves at the door back as it arrives: %s" % Game.checkpoint_id)
 	_goal = Game.objective
 	for to: StringName in [&"garden", &"l4_fever", &"topside"]:
 		var level := Game.level as Level

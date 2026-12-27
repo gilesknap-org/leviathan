@@ -235,6 +235,9 @@ func _before(stop: Checkpoint) -> void:
 	# Nobody is up at the car while the lift is at the bottom and the foreman not beaten
 	if Game.level_id == &"l2_workings" and stop.name == &"CheckCar":
 		level().get(&"lift").load_state(0)
+	# Nobody comes back from the Garden once they are out under the sky
+	if Game.level_id == &"l5_engine" and stop.name == &"At_garden":
+		Game.flags.erase("l5_out")
 
 func _exit(id: StringName, next: int) -> bool:
 	level().player.invulnerable = true

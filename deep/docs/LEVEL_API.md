@@ -161,6 +161,7 @@ objective shown is the story's, and of the markers only the way towards it answe
 A level is as it was left: beside what is `persistent`, whoever belongs to the scene and was killed stays dead, and a fight half done is over, with whoever was left of it still there. That holds
 for doors only; after a death or Continue the story's own level is as its save has it. Levels left before this was written down (`Level.peace`) have nobody hostile in them.
 What is found or used up counts at once. `level_starts` keeps, as `rooms`, each such level as it was, so that starting a later chapter again loses nothing for good.
+A way stays open however often the level behind it is started again from Chapters: the later chapters then find it as it was when it was cleared, and a run left half-way is dropped.
 A level that starts a chase of its own, or shuts a way behind the player, has to ask `Game.looking` first.
 Two go together or not at all, and the guest's game knows of the visit too. What takes two in a level (group `coop_only`) asks `Coop.cleared()` and then stands done, for whoever
 came through may have done it alone. `coop/tests/pair_back.gd` plays it.
