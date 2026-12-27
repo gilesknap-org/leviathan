@@ -111,7 +111,11 @@ func _arrive() -> void:
 	_arriving = true
 	var at: Vector3 = _part(&"Arrive").global_position
 	var asked := false
-	while not Coop.gathered(at, 9.0):
+	var place := _part(&"Arrive") as TriggerVolume
+	while not Coop.gathered(at, 9.0) or not place.has_player():
+		if not place.has_player():               # gone away again, or it was the one who has left the game
+			_arriving = false
+			return
 		if not asked and Coop.all_up():
 			asked = true
 			Coop.tale.ask_to_wait(Coop.nearest(at))
