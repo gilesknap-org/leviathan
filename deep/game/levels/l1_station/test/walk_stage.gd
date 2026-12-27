@@ -321,9 +321,22 @@ func _reach(from: Vector3, to: Vector3) -> bool:
 	var route := Walker.path(_player, to, from)
 	return route.size() > 0 and route[-1].distance_to(to) < 1.6
 
+## What stands against this one.
+func _touching() -> Array:
+	var ask := PhysicsShapeQueryParameters3D.new()
+	var body := CapsuleShape3D.new()
+	body.radius = 0.5
+	body.height = 1.5
+	ask.shape = body
+	ask.transform = Transform3D(Basis(), _player.global_position + Vector3.UP * 0.95)
+	ask.collision_mask = _player.collision_mask
+	ask.exclude = [_player.get_rid()]
+	return _player.get_world_3d().direct_space_state.intersect_shape(ask).map(func(hit: Dictionary) -> String:
+		return "/".join(String((hit.collider as Node).get_path()).split("/").slice(-2)))
+
 func _help(goal: Vector3, title: String) -> void:
 	stuck += 1
-	_say("STUCK at %s going to '%s' %s, %.1f m left, in combat %s; moved there" % [_here(), title, goal, _left(goal), Game.in_combat()])
+	_say("STUCK at %s going to '%s' %s, %.1f m left, in combat %s, touching %s; moved there" % [_here(), title, goal, _left(goal), Game.in_combat(), _touching()])
 	_player.global_position = goal + Vector3.UP * 0.3
 
 func _door_ahead() -> Door:

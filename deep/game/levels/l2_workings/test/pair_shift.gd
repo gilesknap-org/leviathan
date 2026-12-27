@@ -89,6 +89,9 @@ func play(args: PackedStringArray) -> void:
 		for id: String in FLAGS_BY:
 			if from >= FLAGS_BY[id]:
 				Game.set_flag(StringName(id))
+		# A fuse that is out and not in the board yet is in somebody's hands
+		if ["east", "timber", "sump"].any(func(id: String) -> bool: return Game.flag("l2_fuse_" + id) and not Game.flag("l2_fitted_" + id)) and not Game.flag(&"l2_power"):
+			Game.set_flag(&"l2_carrying")
 		Game.start_level(&"l2_workings")
 	elif not _good(await _join(int(args[1])), "the guest is let in"):
 		return
@@ -134,6 +137,17 @@ func _take_over() -> void:
 	add_child(_bot)
 	_bot.set_physics_process(false)
 
+## Slid off the path on to the rock wall of the Bore: from there a person goes on over the edge, and the level puts them back up.
+func _climb_out(goal: Vector3, title: String) -> bool:
+	var at := _player.global_position
+	if at.y > -3.0 or at.y < -9.0 or Vector2(at.x, at.z).length() > 22.0 or goal.y < -3.0:
+		return await super(goal, title)
+	_say("   slid off to %s; on over the edge" % _here())
+	_bot.straight = Vector3(0, at.y, 0)
+	await _ticks_until(func() -> bool: return _player.global_position.y > -1.0, 8.0)
+	_bot.straight = Vector3.INF
+	return _player.global_position.y > -1.0
+
 ## What two do in one place: the host's hands and the guest's, from one plan.
 func _together(s: Array) -> void:
 	var part: String = s[4]
@@ -174,6 +188,8 @@ func _together(s: Array) -> void:
 	else:
 		await _ticks_until(func() -> bool: return _noted(part + " over"), 400.0)
 	await _ticks_until(func() -> bool: return false, 0.5)
+	if host:
+		rig.far.queue_free()
 	rig.queue_free()
 	_hands(true)
 
@@ -191,7 +207,9 @@ func _ride(s: Array) -> void:
 		await _ticks_until(func() -> bool: return not lift.moving or _level.finished, 90.0)
 		if await _swap("rode %d %d" % [s[4], turn], lift.stop == s[4] and absf(_player.global_position.y - lift.global_position.y) < 3.0) and lift.stop == s[4]:
 			break
-	if not _good(lift.stop == s[4] and _pal().global_position.y < WorkingsLift.STOPS[s[4]] + 4.0, "it takes both down: at %s, %s" % [_here(), _pal().global_position]):
+	# The level is over while it is still on its way to the bottom, for each at its own moment, and whoever is done stands still
+	var under := WorkingsLift.STOPS[s[4]] if not _level.finished else WorkingsLift.STOPS[s[4] - 1] - 6.0
+	if not _good(lift.stop == s[4] and _pal().global_position.y < under + 4.0, "it takes both down: at %s, %s" % [_here(), _pal().global_position]):
 		stuck += 1
 	if s[4] == 2:
 		_good(await _until(func() -> bool: return _level.finished and _level.hud._open is Summary, 90.0), "both see how it went")
