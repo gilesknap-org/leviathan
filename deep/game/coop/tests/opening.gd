@@ -19,6 +19,8 @@ var port := 0
 ## When the opening began here, and ended, on the clock both share; -1 before.
 var _began := -1.0
 var _ended := -1.0
+## The guest builds the scene only when it is told to. What gets lost right after loading is sent again only seconds later.
+var _late := 15.0 if float(OS.get_environment("LOSS")) > 0.0 else 3.0
 
 func play(args: PackedStringArray) -> void:
 	process_mode = PROCESS_MODE_ALWAYS
@@ -128,8 +130,7 @@ func _button(on: Node, word: String) -> Button:
 func _both_see_it() -> bool:
 	if not _good(await _until(func() -> bool: return _began >= 0.0 and Story.in_cutscene, 60.0), "the opening plays"):
 		return false
-	# The guest builds the scene only when it is told to
-	await _same("began", _began, 3.0)
+	await _same("began", _began, _late)
 	return true
 
 ## The two tell each other a time through the flags; the guest compares.
@@ -182,7 +183,7 @@ func _go_on_without() -> void:
 	_good(_began < 0.0 and not Story.in_cutscene, "without the opening")
 
 func _leave_and_return() -> void:
-	await _wait(4.0)
+	await _wait(_late + 1.0)
 	if not host:
 		await _until(func() -> bool: return Coop.link.other == 0)
 		await _wait(1.0)
