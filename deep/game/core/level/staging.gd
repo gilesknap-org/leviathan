@@ -35,6 +35,8 @@ var _acts: Array[Dictionary] = []
 var _fades: Array[Vector4] = []
 var _views: Array[Dictionary] = []
 var _cast: Dictionary = {}
+## What `meanwhile` has changed: whose, which, and what it was.
+var _changed: Array[Array] = []
 var _loops: Array[Node] = []
 var _lamps := {}
 ## For pictures of a scene (tests/cut.gd, moss=1): show this person as the other one, though nobody plays. 0 Marlow, 1 Moss.
@@ -175,6 +177,16 @@ func loop(name_: StringName, where: Node, db := 0.0) -> Node:
 		_loops.append(player)
 	return player
 
+## Something of the level's that is otherwise while the scene lasts, and as it was afterwards.
+func meanwhile(what: Object, property: StringName, value: Variant) -> void:
+	if what:
+		_changed.append([what, property, what.get(property)])
+		what.set(property, value)
+
+## Nothing mirrors on wet ground while the scene lasts: some 1 ms at 4K. For scenes that are dear and where nobody can tell.
+func no_mirrors() -> void:
+	meanwhile(get_world_3d().environment, &"ssr_enabled", false)
+
 ## 0 clear, 1 black.
 func darkness() -> float:
 	var out := 0.0
@@ -294,6 +306,9 @@ func end(camera: Camera3D) -> void:
 	process_mode = Node.PROCESS_MODE_DISABLED
 	_settle()
 	camera.attributes = _was
+	for row in _changed:
+		if is_instance_valid(row[0]):
+			row[0].set(row[1], row[2])
 	for node in _loops:
 		if is_instance_valid(node):
 			node.queue_free()

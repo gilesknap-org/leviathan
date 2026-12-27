@@ -38,6 +38,7 @@ func _init() -> void:
 	length = 9.55
 
 func _direct() -> void:
+	no_mirrors()
 	_level = Game.level
 	_brood = _level.get("brood")
 	add_child(_gaze)

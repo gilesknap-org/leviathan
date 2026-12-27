@@ -19,6 +19,12 @@ var _fork_yaw := 0.0
 func _direct() -> void:
 	pauses = {&"lab_01": 4.4, &"lab_03": 1.5, &"lab_04": 2.0, &"lab_06": 0.9, &"lab_07": 3.4, &"lab_08": 2.2}
 	tail = 3.6
+	# At 4K the dearest shots here are too dear with these two, and look the same without
+	no_mirrors()
+	var far_lamp := Game.level.find_child("Lantern10", true, false)
+	if far_lamp:
+		for l: Light3D in far_lamp.find_children("*", "OmniLight3D", true, false):
+			meanwhile(l, &"shadow_enabled", false)
 	_threads = Game.level.find_child("HandLight", true, false)
 	_hand = _threads.find_children("*", "OmniLight3D", true, false)[0] if _threads else null
 	# The rock bulges further out than her palm: bring her forward until her hand lies on it, before the threads.

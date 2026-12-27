@@ -15,6 +15,12 @@ var _hand := 0.0
 var _shafts: Array[LightFixture] = []
 
 func _direct() -> void:
+	# At 4K the dearest shots here are too dear with these two, and look the same without
+	no_mirrors()
+	var far_lamp := Game.level.find_child("Lantern13", true, false)
+	if far_lamp:
+		for l: Light3D in far_lamp.find_children("*", "OmniLight3D", true, false):
+			meanwhile(l, &"shadow_enabled", false)
 	pauses = {&"eye_01": 8.6, &"eye_04": 2.4, &"eye_06": 1.5, &"eye_08": 1.8, &"eye_10": 1.2}
 	# The name comes up in the music's bloom, 54 s in, once this is over and she has blinked.
 	tail = 3.4
