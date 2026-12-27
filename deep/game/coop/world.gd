@@ -27,6 +27,14 @@ var _busy := 0
 var _hums := {}
 ## Guest: which doors the host has sealed.
 var _sealed := {}
+## What enemies and people have dropped: number -> Pickup. The numbers go on from level to level, so that none is meant twice.
+var _drops := {}
+var _next_drop := 1
+
+func _ready() -> void:
+	get_tree().node_added.connect(func(node: Node) -> void:
+		if node is Pickup and node.dropped and Coop.active and Coop.host:
+			_lay.call_deferred(node))
 
 # ---- naming nodes ------------------------------------------------------
 
@@ -131,6 +139,7 @@ func enter(level: Level) -> void:
 	_nodes.clear()
 	_wrong.clear()
 	_hums.clear()
+	_drops.clear()
 	_sealed.clear()
 	movers.clear()
 	_still.clear()
@@ -179,6 +188,8 @@ func greet() -> void:
 			_still.append(Transform3D())
 			_rest.append(0)
 	_movers.rpc_id(Coop.link.other, Coop.tale.epoch, movers.map(path_of))
+	for id: int in _drops:
+		_tell_drop(id)
 
 static func _moves(node: Node) -> bool:
 	if node.is_in_group(&"coop_moving"):
@@ -195,6 +206,48 @@ static func _moves(node: Node) -> bool:
 			up = up.get_parent()
 		return true
 	return false
+
+# ---- what has been dropped ---------------------------------------------
+# No level put it there and no save knows it, so it has no place to be known by.
+
+func _lay(node: Variant) -> void:
+	if not is_instance_valid(node) or not node.is_inside_tree() or not is_instance_valid(Game.level) or not Game.level.is_ancestor_of(node):
+		return
+	var id := _next_drop
+	_next_drop += 1
+	_drops[id] = node
+	# Else it would be counted among the nameless things beside it, which are found by their number: path_of()
+	node.name = "Drop%d" % id
+	node.tree_exited.connect(func() -> void:
+		if _drops.erase(id) and Coop.together():
+			_taken_up.rpc_id(Coop.link.other, Coop.tale.epoch, id))
+	_tell_drop(id)
+
+func _tell_drop(id: int) -> void:
+	var p: Pickup = _drops[id]
+	if Coop.together() and not p.is_queued_for_deletion():
+		_lies.rpc_id(Coop.link.other, Coop.tale.epoch, id, String(p.kind), p.amount, p.global_position)
+
+@rpc("authority", "call_remote", "reliable")
+func _lies(epoch: int, id: int, kind: String, amount: int, at: Vector3) -> void:
+	if not Coop.tale.here(epoch) or _drops.has(id) or StringName(kind) not in Pickup.AUTO:
+		return
+	var p := Pickup.new()
+	p.name = "Drop%d" % id
+	p.kind = kind
+	p.amount = amount
+	p.dropped = true
+	p.position = at
+	Game.level.add_child(p)
+	# Only to be seen: who takes it, and when it is gone, is for the host to say
+	p.set_physics_process(false)
+	_drops[id] = p
+
+@rpc("authority", "call_remote", "reliable")
+func _taken_up(epoch: int, id: int) -> void:
+	if Coop.tale.here(epoch) and is_instance_valid(_drops.get(id)):
+		_drops[id].queue_free()
+		_drops.erase(id)
 
 # ---- the host looks ----------------------------------------------------
 

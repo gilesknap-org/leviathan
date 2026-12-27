@@ -38,7 +38,8 @@ var _model: Node3D
 var _spin := randf() * TAU
 
 static func drop(parent: Node, at: Vector3, kind_: StringName, amount_: int) -> void:
-	if amount_ <= 0:
+	# With two the host's word counts for what lies about: coop/world.gd shows it to the guest
+	if amount_ <= 0 or Coop.guest:
 		return
 	var p := Pickup.new()
 	p.kind = kind_
