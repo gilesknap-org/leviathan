@@ -35,6 +35,8 @@ class Fingers extends "res://puzzles/test/hands.gd":
 var host := false
 var folder := ""
 var at_step := 0
+## Real milliseconds that one waits for the other.
+var longest_wait := 240000
 var swapped := 0
 var helping := false
 var downs := 0
@@ -239,7 +241,7 @@ func _swap(what: String, mine: Variant) -> Variant:
 	var other := base + str(int(not host))
 	var from := Time.get_ticks_msec()
 	while not FileAccess.file_exists(other):
-		if Coop.link.other == 0 or Time.get_ticks_msec() - from > 240000:
+		if Coop.link.other == 0 or Time.get_ticks_msec() - from > longest_wait:
 			_good(false, "the other one never came to '%s'" % what)
 			return null
 		await _tick()

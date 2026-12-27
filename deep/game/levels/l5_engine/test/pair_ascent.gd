@@ -22,6 +22,10 @@ class Legs extends EngineWalk:
 		if is_instance_valid(bot._target) or ((player.global_position - _spot) * Vector3(1, 0, 1)).length() > 2.0:
 			_spot = player.global_position
 			_idle = 0.0
+		# How far she is, the guest's game does not know: only what there is to see of it
+		if Coop.guest and is_instance_valid(Game.boss) and Game.boss is Brood:
+			var her := Game.boss as Brood
+			her.phase = 1 + her.phase_marks.filter(func(mark: float) -> bool: return her.health <= her.max_health * mark + 1.0).size()
 		_hop()
 		_push()
 		_count()
@@ -36,12 +40,20 @@ class Legs extends EngineWalk:
 var _legs: Legs
 
 func _chapter() -> StringName:
+	# Whoever falls has a long way back
+	longest_wait = 480000
 	return &"l5_engine"
 
 ## The steps of the one-player walk.
 func _route() -> Array:
 	return EngineWalk.STEPS.map(func(s: Array) -> Array:
 		return [s[0].trim_prefix("!"), "do", s[1], BY_THEMSELVES[s[0]]] if s[0] in BY_THEMSELVES else [s[0], "leg", s[1], s[2], s[3]])
+
+func _what_they_bring() -> void:
+	super()
+	for i in first_step:
+		if EngineWalk.STEPS[i][3]:
+			Game.flags[StringName(EngineWalk.STEPS[i][3])] = true
 
 func _take_over() -> void:
 	super()
@@ -98,7 +110,7 @@ func _leg(title: String, to: Vector3) -> void:
 	_legs._blocked = false
 	await _legs._step([title, to, "", ""])
 	if _legs._blocked or _player.global_position.distance_to(to) > 4.0 and not _legs.fight.running:
-		_help(to, title)
+		_carry(to, title)
 	_bot.goal = Vector3.INF
 
 ## Their own hands hold the keys down, not the bot's.
@@ -229,13 +241,29 @@ func _say_it() -> void:
 		var note := words._next()
 		var lug := chime._bars[EngineVoice.NOTES.find(note)] as EngineLug
 		var had := words._run.size()
-		if await _press(lug.touch.use_point(), func() -> bool: return words.busy or words._run.size() != had or words._by == me, 0.0):
+		if await _ring(chime, lug, func() -> bool: return words.busy or words._run.size() != had or words._by == me):
 			rung += 1
 		else:
 			_say("   %s does not ring from %s, in view %s" % [note, _here(), _player.interact.target])
 		await _secs(0.4)
 	if not _good(await _ticks_until(func() -> bool: return bool(Game.flag(&"l5_answered")), 60.0), "all four words, %d notes by this one: at %d, %s" % [rung, words.at, words._run]):
 		stuck += 1
+
+## The irons hang close together: not before the eye rests on the right one.
+func _ring(chime: EngineChime, lug: EngineLug, done: Callable) -> bool:
+	var at := lug.touch.use_point()
+	var rests := 0
+	for i in 360:
+		if done.call():
+			_bot._key("use", false)
+			return true
+		_look(at)
+		var off := (at - _player.view.aim_origin()).angle_to(_player.view.forward())
+		rests = rests + 1 if off < 0.02 and chime.aimed(_player) == lug.step and _player.interact.target == lug.touch else 0
+		_bot._key("use", rests > 3 and rests % 40 < 8)
+		await _tick()
+	_bot._key("use", false)
+	return false
 
 # ---- the way out -------------------------------------------------------
 

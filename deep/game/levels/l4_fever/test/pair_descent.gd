@@ -2,7 +2,8 @@ extends "res://levels/l4_fever/test/pair_fever.gd"
 # Two games take the Fever together, from the rope to the tear, with keys and mouse only: the wardens, the garden, the ride, the
 # nerve, the siege, the bore.
 #   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l4_fever/test/pair_descent.gd delay=40 loss=2 most=1800 rooms=down
-#     [+calm][+swap][+seed3][+tries9][+to9][+trace]   calm: neither can be hurt; swap: each does what the other did; to: that step is the last
+#     [+calm][+swap][+seed3][+tries9][+from5][+to9][+trace]   calm: neither can be hurt; swap: each does what the other did; to: that step is the last;
+#     from: begins there, in the Engine only with what comes before it done
 
 const PETAL := Vector3(-74.8, 17.3, 3.1)
 const DESCENT := [
@@ -83,6 +84,7 @@ class Rider extends Walker:
 			return ((raft.global_position if is_instance_valid(raft) else wade) - player.global_position) * Vector3(1, 0, 1)
 		return super()
 
+var first_step := 0
 var last_step := 99
 var _afloat := false
 
@@ -98,6 +100,8 @@ func play(args: PackedStringArray) -> void:
 			number = int(w.trim_prefix("seed"))
 		elif w.begins_with("tries"):
 			most_retries = int(w.trim_prefix("tries"))
+		elif w.begins_with("from"):
+			first_step = int(w.trim_prefix("from"))
 		elif w.begins_with("to"):
 			last_step = int(w.trim_prefix("to"))
 	seed(number * 2 + int(host))
@@ -127,6 +131,9 @@ func play(args: PackedStringArray) -> void:
 	reached = {"": 0}
 	for i in 60:
 		await get_tree().physics_frame
+	if first_step:
+		at_step = first_step
+		_player.global_position = _land(steps[first_step - 1][2] + Vector3(0.6 if host else -0.6, 0.6, 0))
 	await _meet("start")
 	await _all_steps(last_step)
 
@@ -149,8 +156,27 @@ func _what_they_bring() -> void:
 func _make_bot() -> Bot:
 	return Rider.new()
 
+## Where the walk goes on from a save: the hall saves again and again, however much is done by then.
+func _on_from(save: String) -> int:
+	var next: int = PICK_UP.get(save, reached.get(Game.checkpoint_id, 0))
+	var done := {l4_garden = 11, l4_canal = 13, l4_nursery = 16, l4_gate = 17}
+	for flag: String in done:
+		if Game.flag(StringName(flag)):
+			next = maxi(next, done[flag])
+	return next
+
+## Six times down in one place, and it is walked unhurt, so that what comes after it is seen too. It says so.
+func _whole_step(i: int) -> void:
+	var mercy: bool = retries_in.get(steps[i][0], 0) >= 6
+	_player.invulnerable = calm or mercy
+	if mercy:
+		_say("UNHURT through '%s' after %d tries" % [steps[i][0], retries_in[steps[i][0]]])
+	await super(i)
+
 func _take_over() -> void:
 	super()
+	if host and _chapter() == &"l4_fever" and Game.checkpoint_id and at_step > 0:
+		reached[Game.checkpoint_id] = _on_from(Game.checkpoint_id.get_file())
 	_bot.free()
 	_bot = _make_bot()
 	_bot.setup(_player, &"competent", number * 2 + int(host) + retries * 10)
@@ -168,12 +194,20 @@ func _step(s: Array) -> void:
 	else:
 		await super(s)
 
-## On the way to a place that is to be held, the fight may begin and take its time: that is `_stay_until`'s business.
+## In a fight nobody is stuck yet: `_walk` goes on, and to a place that is to be held `_stay_until`.
 func _help(goal: Vector3, title: String) -> void:
-	if steps[at_step][1] == "until" and Game.in_combat():
+	_fighting_on = Game.in_combat() and _fought < 4
+	if _fighting_on:
+		_fought += 1
 		_say("   still fighting on the way to %s, at %s; %s" % [title, _here(), _fights()])
 		return
 	super(goal, title)
+
+var _fought := 0
+var _fighting_on := false
+
+func _carry(goal: Vector3, title: String) -> void:
+	super._help(goal, title)
 
 ## Hold a place, and fight whatever comes, until something has happened.
 func _stay_until(post: Vector3, done: Callable, what: String, longest: float) -> bool:
@@ -227,7 +261,7 @@ func _over_the_gap(s: Array) -> void:
 	var over := await _jump_the_gap()
 	_note("over the gap")
 	if not over:
-		_help(s[2], s[0])
+		_carry(s[2], s[0])
 
 func _jump_the_gap() -> bool:
 	for i in 4:
@@ -241,7 +275,13 @@ func _jump_the_gap() -> bool:
 ## The garden's top is over a gap, of which the map of the ways knows nothing: whoever has fallen from it comes up by the petals again.
 func _walk(goal: Vector3, title: String, within := REACH) -> void:
 	if _chapter() != &"l4_fever" or goal.x > -45.0 or goal.y < 18.3:
-		await super(goal, title, within)
+		_fought = 0
+		_fighting_on = true
+		while _fighting_on and not dead:
+			_fighting_on = false
+			await super(goal, title, within)
+			if steps[at_step][1] == "until":
+				break
 		return
 	for i in 8:
 		if _player.global_position.y < 17.0:
@@ -250,7 +290,7 @@ func _walk(goal: Vector3, title: String, within := REACH) -> void:
 				break
 		if await _try_walk(goal, 25.0, within):
 			return
-	_help(goal, title)
+	_carry(goal, title)
 
 ## Run at it, jump where the floor ends, and hold on until there is floor again. False if it went wrong.
 func _spring(to: Vector3, within: float) -> bool:
@@ -478,7 +518,7 @@ func _ride_down(s: Array) -> void:
 	_afloat = false
 	_say("   ridden for %.0f s, %.0f of them side by side, off it %d times" % [time, together, falls])
 	if time >= 260.0:
-		_help(Vector3(28, -5.2, -48.6), "the ride")
+		_carry(Vector3(28, -5.2, -48.6), "the ride")
 		return
 	await _walk(Vector3(28, -5.2, -48.6), "ashore", 2.4)
 
