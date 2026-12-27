@@ -23,6 +23,8 @@ func play() -> void:
 	await _until(func() -> bool: return crown.running, 10.0)
 	stalker.alert(player.global_position)
 	await _wait(4.0)
+	# One who comes in only now would drop down beside the player, and that is a fight
+	await _until(func() -> bool: return crown._pending == 0 and not crown._waiting, 20.0)
 	for e: Node in crown.get_children():
 		if e is Enemy:
 			_put(e, Vector3(8, 28.2, 6))
