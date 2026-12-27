@@ -1356,8 +1356,10 @@ func way_out() -> void:
 		"l3_cisterns":
 			var stand: CisternFinale = level.get("_finale")
 			await _down_at_the_end(func() -> void:
-				stand._player = me
-				stand._stop(), func() -> bool: return &"cs_eye" in _scenes)
+				# The stand is the host's; the guest is told
+				if host:
+					stand._player = me
+					stand._stop(), func() -> bool: return &"cs_eye" in _scenes)
 		"l5_engine":
 			await _down_at_the_end(func() -> void: level.call(&"_said_go"), func() -> bool: return bool(Game.flag(&"l5_answered")))
 			var rope: Interactable = level.get_node("Play/RopeUse")
