@@ -357,7 +357,7 @@ The two lean a clot together: what counts is where they stand on the whole. One 
 
 *Hold Me Up* on the gallery and *Canon* before the dock need new openings in the rock. The chord that burns a node needs the forks, which nobody has by then.
 
-*Checked by* `levels/l4_fever/test/pair_fever.gd` (rooms nerve, slow, apart, back, early, held, siege, garden, canal, ride, wardens, chase, winds).
+*Checked by* `levels/l4_fever/test/pair_fever.gd` (rooms nerve, slow, apart, back, early, held, siege, rings, garden, canal, ride, wardens, chase, winds).
 
 ## 15. The Garden for two
 

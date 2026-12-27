@@ -1,7 +1,7 @@
 extends "res://levels/l3_cisterns/test/pair_tide.gd"
 # Two games go through what the Fever asks of two (deep/docs/COOP_STORY.md, section 14): the nerve, the two nodes, the ride, the
 # wardens, the chase, and what blows on its own.
-#   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l4_fever/test/pair_fever.gd delay=40 loss=2 most=300 rooms=nerve   or apart, slow, back, early, held, siege, garden, canal, ride, wardens, chase, winds, joined by +
+#   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l4_fever/test/pair_fever.gd delay=40 loss=2 most=300 rooms=nerve   or apart, slow, back, early, held, siege, rings, garden, canal, ride, wardens, chase, winds, joined by +
 
 var _port := 0
 
@@ -25,7 +25,8 @@ func play(args: PackedStringArray) -> void:
 	_skip_scenes()
 	_take_over()
 	_hands(false)
-	await _until(func() -> bool: return not Story.in_cutscene, 30.0)
+	# Not in the moment before it either: the opening ends by putting both where the level begins
+	await _until(func() -> bool: return Coop.tale.begun() and not Story.in_cutscene, 60.0)
 	if host:
 		for zone: EncounterZone in _level.find_children("*", "EncounterZone", true, false):
 			zone.load_state(true)
@@ -220,6 +221,37 @@ func _siege() -> void:
 	_good(things.all(func(t: Pickup) -> bool: return t.visible), "with what it is fought with")
 	await _secs(4.0)
 	_good(Game.objective.begins_with("Defend"), "and it says so: %s" % Game.objective)
+
+## The bore heals behind them, and parts again for whoever wants to go back.
+func _rings() -> void:
+	if host:
+		for zone: EncounterZone in _level.find_children("*", "EncounterZone", true, false):
+			zone.done = true
+		Game.set_flag(&"l4_gate")
+		Game.set_flag(&"l4_bore")
+	_good(await _ticks_until(func() -> bool: return bool(Game.flag(&"l4_bore")), 5.0), "the way down is open")
+	var rig: FeverRig = _level.get("rig")
+	var side := Vector3(0.6 if host else -0.6, 0.4, 0)
+	for id: String in ["Closing0", "Closing2"]:
+		var v := _find(id) as FeverValve
+		var ring := rig.distance(v.global_position)
+		var far: float = _level.get("CLOSING")[id]
+		await _meet("before " + id)
+		_put(rig.at(far + 5.0) + side)
+		_good(await _ticks_until(func() -> bool: return v.open <= 0.0, 9.0), "%s heals shut behind both" % id)
+		await _meet("shut " + id)
+		if host:
+			_put(rig.at(ring + 3.0) + side)          # one is enough, and the other hears of it
+		_good(await _ticks_until(v.passable, 6.0), "and parts for the one who comes back")
+		await _meet("parted " + id)
+		if host:
+			_put(rig.at(ring - 8.0) + side)
+		await _secs(4.0)
+		_good(v.passable(), "it stays open while one is behind it")
+		await _meet("behind " + id)
+		if host:
+			_put(rig.at(far + 5.0) + side)
+		_good(await _ticks_until(func() -> bool: return v.open <= 0.0, 9.0), "and shuts once both are past it again")
 
 # ---- the nodes ---------------------------------------------------------
 
