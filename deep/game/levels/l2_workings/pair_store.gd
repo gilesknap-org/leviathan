@@ -179,6 +179,19 @@ func _broken_stair() -> void:
 		Build.part(self, Build.block(Vector3(0.3, 0.05, 2.0), 0.01), steel, Vector3(-68.7 - i * 0.37, 0.2 * (i + 1), 49.0))
 	for i in 5:
 		Build.part(self, Build.block(Vector3(0.3, 0.05, 1.9), 0.01), steel, Vector3(-71.3 - i * 0.8, 0.12 + 0.1 * (i % 3), 49.2 + 0.2 * (i % 2)), Vector3(10.0 * (i % 3) - 8.0, 14.0 * i, 6.0 * (i % 2)))
+	# The four that still stand carry somebody, as the stair did
+	var stump := StaticBody3D.new()
+	stump.collision_layer = Layers.WORLD
+	stump.collision_mask = 0
+	var shape := CollisionShape3D.new()
+	var slope := ConvexPolygonShape3D.new()
+	var points := PackedVector3Array()
+	for z: float in [48.0, 50.0]:
+		points.append_array([Vector3(-68.4, 0.02, z), Vector3(-69.96, 0.83, z), Vector3(-70.0, 0.0, z)])
+	slope.points = points
+	shape.shape = slope
+	stump.add_child(shape)
+	add_child(stump)
 
 func _beam(a: Vector3, b: Vector3, paint: Material) -> void:
 	var m := Build.part(self, Build.block(Vector3(0.06, 0.26, a.distance_to(b) + 0.05), 0.01), paint, (a + b) * 0.5)
