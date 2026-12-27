@@ -1,6 +1,6 @@
 extends "res://levels/l4_fever/test/pair_fever.gd"
 # Two games go through what the Engine asks of two (deep/docs/COOP_STORY.md, section 16).
-#   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l5_engine/test/pair_engine.gd delay=40 loss=2 most=400 rooms=sight+feeds   or left, come, up, ring, bore, strokes, words, out; the last four in this order
+#   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l5_engine/test/pair_engine.gd delay=40 loss=2 most=400 rooms=sight+feeds   or leave, come, up, ring, bore, strokes, words, out; the last four in this order
 
 func play(args: PackedStringArray) -> void:
 	_port = int(args[1])
@@ -116,7 +116,7 @@ func _ring() -> void:
 	_good(await _ticks_until(func() -> bool: return bool(Game.flag(&"l5_brood_dead")), 5.0), "until she is dead")
 
 ## The guest stands down there alone and then leaves the game: she does not wake for a host who is upstairs.
-func _left() -> void:
+func _leave() -> void:
 	await _quiet_fights()
 	await _flags([&"l5_seen", &"l5_feed_1", &"l5_feed_2", &"l5_feed_3"])
 	_put(_land(Vector3(0, 25, 44)) if host else _land(Vector3(3, 1.6, 24)))
@@ -125,7 +125,7 @@ func _left() -> void:
 	await _go_and_come(func() -> void:
 		await _secs(4.0)
 		_good(not (_find("BroodFight") as EncounterZone).running and not Story.in_cutscene and Game.checkpoint_id == place, "nothing happens to somebody who is not there"))
-	await _meet("left")
+	await _meet("leave")
 
 ## The guest comes back in the middle of the strokes, and again in the middle of the words.
 func _come() -> void:
