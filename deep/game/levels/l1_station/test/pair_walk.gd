@@ -153,6 +153,7 @@ func _take_over() -> void:
 	if is_instance_valid(_bot):
 		_bot.free()
 	_bot = Walker.new()
+	_bot.crawls = true
 	_bot.setup(_player, &"competent", number * 2 + int(host) + retries * 10)
 	add_child(_bot)
 	_bot.set_physics_process(false)
