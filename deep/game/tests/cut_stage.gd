@@ -73,7 +73,13 @@ func film(args: PackedStringArray) -> void:
 	Story.cutscene_finished.connect(func(_i: StringName) -> void: ended[0] = true)
 	var shot := 0
 	var seen := ""
-	var whole := opt.has("film")
+	var cost := {}
+	var port := get_viewport().get_viewport_rid()
+	if opt.has("cost"):
+		Quality.set_tier(int(opt.get("tier", "2")), get_tree())
+		Settings.put(&"scale", 1.0)
+		RenderingServer.viewport_set_measure_render_time(port, true)
+	var whole := opt.has("film") or opt.has("cost")
 	# film=5: five pictures a second as files, for a computer without a graphics card
 	var rate := float(opt.get("film", "0"))
 	var due := 0.0
@@ -100,6 +106,9 @@ func film(args: PackedStringArray) -> void:
 		seen = _watch(id, seen)
 		if probe:
 			probe.look(_clock, get_process_delta_time())
+		if opt.has("cost"):
+			var part := " ".join(seen.split(" ").slice(0, 2))
+			cost.get_or_add(part, []).append(RenderingServer.viewport_get_measured_render_time_gpu(port))
 		if whole and rate > 1.0:
 			if RenderingServer.render_loop_enabled and _clock >= due:
 				await RenderingServer.frame_post_draw
@@ -115,6 +124,14 @@ func film(args: PackedStringArray) -> void:
 			await _snap(opt.out, shot)
 			shot += 1
 	Input.action_release(&"interact")
+	for part: String in cost:
+		# The first few belong to the shot before
+		var times_: Array = cost[part].slice(4)
+		if times_:
+			var worst: float = times_.max()
+			var when := times_.find(worst)
+			times_.sort()
+			print("COST %s %s %s: median %.1f ms, 95 of 100 under %.1f, worst %.1f in picture %d of %d" % [id, get_tree().root.size, part, times_[times_.size() / 2], times_[int(times_.size() * 0.95)], worst, when, times_.size()])
 	if probe:
 		probe.tell()
 	RenderingServer.render_loop_enabled = true
