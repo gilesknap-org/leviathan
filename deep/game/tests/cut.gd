@@ -7,7 +7,8 @@ extends SceneTree
 # the camera is inside or behind something solid or an enemy is in the picture.
 # film=1 draws every frame, for --write-movie; film=5 saves five pictures a second instead. before=lift.go(2) has the level do that first. probe=1 goes through every frame for jumps, slides and things in each other
 # (cut_probe.gd). cost=1 saves nothing and says what a picture costs the graphics card in each shot, on High (tier=2) at the full
-# size: SIZE=3840x2160 run.sh render --fixed-fps 10 --disable-vsync --script res://tests/cut.gd -- id=.. level=.. cost=1. moss=1 stands Moss in as the other player, moss=0 looks from Moss's side.
+# size: SIZE=3840x2160 run.sh render --fixed-fps 10 --disable-vsync --script res://tests/cut.gd -- id=.. level=.. cost=1. real=1 comes in as the game does and measures every
+# picture in real time instead, without --fixed-fps: the heaviest second, and each picture over 33 ms. moss=1 stands Moss in as the other player, moss=0 looks from Moss's side.
 
 func _init() -> void:
 	_run.call_deferred()
