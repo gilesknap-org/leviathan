@@ -138,10 +138,11 @@ func _by_path(who: Pilot, to: Vector3) -> bool:
 
 func _store() -> void:
 	var p := plays
-	var again := bool(Game.flag(PairStore.LADDER))
+	var here := level.get_node(^"Play/PairStore") as PairStore
+	# On foot one of them may have been put up there in the middle of the fight
+	var again := bool(Game.flag(PairStore.LADDER)) or not here._been_up.is_empty()
 	if not await _one_up():
 		return
-	var here := level.get_node(^"Play/PairStore") as PairStore
 	if not await p.go(p.a, [Vector3(-77.2, 0, 39.6), Vector3(-75.8, 0, 39.9), Vector3(-74.4, 0, 39.3)]) or not await _by_path(p.a, Vector3(-63.1, 0, 39.6)):
 		return
 	p.b.look = p.a.player.global_position
