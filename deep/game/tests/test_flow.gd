@@ -73,6 +73,7 @@ func _replay() -> void:
 	Game.journal.append({id = "iri_01", title = r.title, text = r.text})
 	var book := JournalScreen.new()
 	Game.level.hud._root.add_child(book)
+	book.turn(JournalScreen.STORY)
 	await wait(0.1)
 	check("Listen" in book.footer, "a recording cannot be listened to")
 	book._listen(Game.journal[-1])

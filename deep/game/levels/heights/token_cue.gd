@@ -47,7 +47,7 @@ func _ready() -> void:
 	add_child(_face)
 	_words.set_anchors_preset(Control.PRESET_CENTER)
 	_words.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	# Between the hints, the lesson for two, and the subtitles
+	# Just above the subtitles, where the row under a lesson stands as well: see _taught()
 	_words.offset_top = 250
 	_words.offset_bottom = 250
 	_words.modulate.a = 0.0
@@ -100,8 +100,10 @@ func _process(delta: float) -> void:
 			_look = 0.7
 			_way = me._way_to(token.global_position)
 	var near := me.global_position.distance_to(token.global_position) < NEAR or me.interact.target == token
-	_said += delta
-	_words.modulate.a = move_toward(_words.modulate.a, 1.0 if _said < SAID_FOR and not near else 0.0, delta * 2.5)
+	var taught := _taught()
+	if not taught:
+		_said += delta
+	_words.modulate.a = move_toward(_words.modulate.a, 1.0 if _said < SAID_FOR and not near and not taught else 0.0, delta * 2.5)
 	_face.modulate.a = move_toward(_face.modulate.a, 0.0 if near else 0.9 if _said < SAID_FOR else 0.5, delta * 2.0)
 	_face.queue_redraw()
 	if _turning:
@@ -110,6 +112,10 @@ func _process(delta: float) -> void:
 			_stop()
 	elif _mine:
 		_turn(me, delta)
+
+## Something is being explained: the words wait until it has been said.
+func _taught() -> bool:
+	return (Game.level as Level).hud.teachers.any(func(who: Control) -> bool: return who.sign_up() != null)
 
 ## On their feet with their hands free, and nothing going on.
 func _free(me: Player) -> bool:

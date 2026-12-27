@@ -11,12 +11,12 @@ const REACH := 80.0
 ## From the word to the moment itself.
 const COUNT := 3.0
 ## How long the two uses of the button are explained when a partner has come.
-const TEACH := 9.0
+const TEACH := 15.0
 
 ## Host-clock time of the shared count's end, or -1.
 var count_to := -1.0
 var choosing := false
-## Seconds of explaining still to do.
+## Seconds of explaining still to do. CoopHud does it.
 var teach := 0.0
 var choice := -1
 ## [{at, until, number}], newest last, for the display.
@@ -42,8 +42,6 @@ func _process(delta: float) -> void:
 		_held = 0.0
 		choosing = false
 		return
-	if not Game.in_combat() and not me.in_menu and not Game.is_busy():
-		teach = maxf(teach - delta, 0.0)
 	if Input.is_action_pressed(&"sense"):
 		if _held == 0.0:
 			_from = Vector2(me.view.yaw, me.view.pitch)

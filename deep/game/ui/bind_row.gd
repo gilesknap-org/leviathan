@@ -4,7 +4,7 @@ class_name BindRow extends Control
 signal listening(on: bool)
 
 const HEIGHT := 50.0
-const CONFLICT_OK := [["reload", "interact"], ["sprint", "dash"]]
+const CONFLICT_OK := [["reload", "interact"], ["sprint", "dash"], ["map", "replay"]]
 
 var action := &""
 var _wait := -1
