@@ -762,7 +762,7 @@ func both_down() -> void:
 	check(await until(func() -> bool: return Coop.tale.epoch == was + 1, 12.0), "with both down the level goes back")
 	check(await settled(), "both are in it again")
 	check(me.alive and not me.down, "on their feet")
-	check(me.health == Game.RETRY_HEALTH, "with enough health to go on (%.0f)" % me.health)
+	check(me.health == Game.retry_floor().health, "with enough health to go on (%.0f)" % me.health)
 	check(me.global_position.distance_to(Vector3(0, 0, 6)) < 3.0, "at the checkpoint (%s)" % me.global_position.snapped(Vector3.ONE * 0.1))
 	check(level.get_node("PowerSwitch").is_on, "what was done before it is still done")
 	check(not level.get_node("Fight").done, "what came after is not")

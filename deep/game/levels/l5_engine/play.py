@@ -72,7 +72,7 @@ def east(L):
     L.log("SiteVisit", 3.5, 25.03, 46.4, *T.SITE, yaw=200); L.log("MudLog", 36.95, 18.83, 39.55, *T.MUD, yaw=30)
     fight(L, "FightGallery", (17, 16, 26), (27, 26, 38), residents=[("host", 20.6, 21, 31.6, 30), ("host", 24.6, 17.9, 36.2, 60)])
     fight(L, "FightYard", (30, 16, 1), (43, 24, 26), waves=["host*2, skitter*2", "skitter*3, spitter", "host*2"], next_when_left=1, wave_delay=2.0,
-        spawns=[(41.5, 17.0, 3.5, 90, FOOT), (31.2, 17.0, 25.4, 0, FOOT), (43.0, 21.0, 14.0, 90, SKIT), (36.5, 17.0, 1.8, 180, FOOT), (41.8, 17, 24.5, 45, FOOT), (41.6, 17.0, 14.0, 90, FOOT)], residents=[("host", 39.5, 17, 9, 200)], nightmare_waves=["host*2, spitter"])
+        spawns=[(41.5, 17.0, 3.5, 90, FOOT), (31.2, 17.0, 25.4, 0, FOOT), (43.0, 21.0, 14.0, 90, SKIT), (36.5, 17.0, 1.8, 180, FOOT), (41.8, 17, 24.5, 45, FOOT), (41.6, 17.0, 14.0, 90, FOOT)], residents=[("host", 39.5, 17, 9, 200)])
     L.node("EngineLoader", (36, 17.0, 23.2), 0, name="Loader", travel=17.0); L.node("Switch", (31.0, 18.1, 24.8), 90, name="LoaderLever", verb="Start the pipe loader", two_way=True)
     for x, z in ((40.6, 20.5), (32.2, 7.6), (40.8, 5.8)): L.node("ExplosiveBarrel", (x, 17, z), name=f"YardBarrel{int(x)}{int(z)}")
     L.pickup("rivets", 30.2, 18.0, 38.4, 18); L.pickup("shells", 35.2, 18.0, 33.4, 6); L.pickup("injector", 31.0, 18.78, 38.4, 1); L.pickup("rivets", 39.6, 17, 11.5, 12); L.pickup("amber", 41.8, 17, 2.2, 1)
@@ -94,7 +94,7 @@ def west(L):
     fight(L, "FightLedge", *(np.minimum(at(-30, 45, 24), at(-50, 38, 24)) - (0, 1, 0), np.maximum(at(-30, 38, 34), at(-50, 45, 34))), waves=["skitter*2"], spawns=[(*at(-49, 43, 31), 100, FOOT), (*at(-40, 41.0, 28.35), 100, SKIT), (*at(-28, 42.0, 26.25), 100, SKIT)])
     c = at(-107, 42, 34.2)
     fight(L, "FightShelf", tuple(c + (-9, -1.5, -11)), tuple(c + (9, 8, 11)), waves=["skitter*4", "spitter, skitter*3", "host*2, skitter*2"], next_when_left=1, wave_delay=2.0,
-        spawns=[(*at(-116, 42, 34.2), 60, FOOT), (*at(-98, 41, 34.2), 120, FOOT), (*at(-107, 50.5, 34.3), 73, FOOT), (*at(-112, 43.5, 39), 60, SKIT), (*at(-102, 43.0, 40), 100, SKIT)], nightmare_waves=["spitter, host*2"])
+        spawns=[(*at(-116, 42, 34.2), 60, FOOT), (*at(-98, 41, 34.2), 120, FOOT), (*at(-107, 50.5, 34.3), 73, FOOT), (*at(-112, 43.5, 39), 60, SKIT), (*at(-102, 43.0, 40), 100, SKIT)])
     for k, (phi, r) in enumerate(((-104, 39), (-110, 40))): q = at(phi, r, 34.3); L.node("Marker3D", p3(q), yaw_to(q, (0, 34, 0)), name=f"ShelfAlly{k}")
     L.secret("SideVein", tuple(at(-79, 67.5, 34.5) - (4, 1.8, 4)), tuple(at(-79, 67.5, 34.5) + (4, 3, 4)), "Side vein"); L.node("EngineLeaf", p3(at(-70.4, 56.5, 33.3)), 110, name="SideLeaf", radius=1.75, open_for=2.4)
     for a, k, n in ((-78, "amber", 2), (-81, "injector", 1), (-79, "rivets", 18)): L.pickup(k, *at(a, 69 if k == "amber" else 66.5, 32.9), n)
@@ -112,7 +112,7 @@ def west(L):
 
 def one(L):
     L.zone("Separator", (4, 4, -64), (28, 12, -40), "Separator", ambience="amb_shaft")
-    fight(L, "FightSeparator", (4.5, 3.5, -50.5), (27.5, 11, -40.5), waves=["host*3", "host*2, skitter*3"], next_when_left=1, wave_delay=2.0, spawns=[(10, 4, -62.4, 180, FOOT), (25, 4, -62.4, 180, FOOT), (17, 4, -62.4, 180, FOOT), (26.8, 9.5, -44, 90, SKIT)], nightmare_waves=["host*2, stalker"])
+    fight(L, "FightSeparator", (4.5, 3.5, -50.5), (27.5, 11, -40.5), waves=["host*3", "host*2, skitter*3"], next_when_left=1, wave_delay=2.0, spawns=[(10, 4, -62.4, 180, FOOT), (25, 4, -62.4, 180, FOOT), (17, 4, -62.4, 180, FOOT), (26.8, 9.5, -44, 90, SKIT)])
     fight(L, "FightSeparatorBack", (6, 8, -64), (27, 13, -57.6), waves=["host*3, skitter*2", "host*2, spitter"], trigger=1, start_flag="l5_feed_1", next_when_left=1, spawns=[(14, 4, -41.6, 0, FOOT), (6.0, 4, -46, -60, FOOT), (25.5, 4, -42, 30, FOOT)])
     L.node("EngineStamps", (16, 4.05, -53.5), 0, name="Stamps"); L.node("Switch", (20.6, 5.2, -49.9), 180, name="StampLever", verb="Run the stamps", two_way=True); L.node("Switch", (12.6, 9.2, -57.95), 0, name="StampLeverTop", verb="Run the stamps", two_way=True)
     L.node("EngineFeed", (22.0, 9.25, -62.0), 180, name="Feed1", number=1); L.mark("feed 1", 22, 8, -61.2); L.log("StampLog", 21.9, 5.0, -41.0, *T.STAMPS, yaw=10)
@@ -123,7 +123,7 @@ def one(L):
 def two(L):
     L.zone("Auricle", (-80, 5, -12), (-49, 22, 16), "The Auricle", ambience="amb_body"); L.node("EngineLeaf", (-47.4, 9.9, 5.55), 87, name="Valve", radius=2.55, rest_flag="l5_feed_2")
     L.water(-81, -12, -49, 16, 7.35, "brine", depth=2.4)
-    fight(L, "FightAuricle", (-78, 6, -10), (-55.5, 18, 14), waves=["spitter*2, skitter*2", "skitter*4"], next_when_left=1, wave_delay=2.5, spawns=[(-75.5, 8.4, 3.8, -90, FOOT), (-68, 8.4, -8.0, -100, FOOT), (-73, 14, -5, -90, SKIT), (-58, 13, 12, 200, SKIT), (-60, 8.1, -4.4, -90, SKIT)], nightmare_waves=["spitter*2"])
+    fight(L, "FightAuricle", (-78, 6, -10), (-55.5, 18, 14), waves=["spitter*2, skitter*2", "skitter*4"], next_when_left=1, wave_delay=2.5, spawns=[(-75.5, 8.4, 3.8, -90, FOOT), (-68, 8.4, -8.0, -100, FOOT), (-73, 14, -5, -90, SKIT), (-58, 13, 12, 200, SKIT), (-60, 8.1, -4.4, -90, SKIT)])
     L.node("EngineFeed", (-74.6, 9.45, 5.7), 90, name="Feed2", number=2); L.mark("feed 2", -73.2, 8.4, 5.5)
     L.node("EngineLift", (-68.5, 8.4, -11.5), name="Updraught", radius=2.3, height=27.5, speed=9.0, toss=(3.5, 0, -1.4), needs_flag="l5_feed_2"); L.link((-68, 8.4, -9.4), (-62, 34.3, -14.5), kind="lift", enemies=False)
     for a, b in (((-59, 8.05, 6.2), (-61, 8.0, 6.5)), ((-63, 8.05, 5.6), (-65, 8.3, 2.4)), ((-69, 8.3, 2.4), (-71.2, 8.4, 4.4)), ((-65, 8.3, -1.2), (-62, 8.1, -3.6)), ((-66.6, 8.3, -1.2), (-67.4, 8.4, -5.8))): L.link(a, b, both=True, kind="jump")
@@ -137,7 +137,7 @@ def two(L):
 
 def three(L):
     L.zone("Crown", (-9, 39.5, -15), (13, 50, 10), "The Crown", ambience="amb_heart", music="tense")
-    fight(L, "FightCrown", (-7, 39, -13), (12, 45, 9), residents=[("stalker", 6.5, 40, 4.5, 40)], waves=["skitter*3"], spawns=[(-4, 40, -10.6, 180, FOOT), (9.4, 40, -11, 120, FOOT), (10, 40, 6, 60, FOOT)], nightmare_waves=["stalker"])
+    fight(L, "FightCrown", (-7, 39, -13), (12, 45, 9), residents=[("stalker", 6.5, 40, 4.5, 40)], waves=["skitter*3"], spawns=[(-4, 40, -10.6, 180, FOOT), (9.4, 40, -11, 120, FOOT), (10, 40, 6, 60, FOOT)])
     fight(L, "FightCrownBack", (-7, 39, -13), (12, 45, 9), trigger=1, start_flag="l5_feed_3", waves=["skitter*4, spitter", "stalker"], next_when_left=1, spawns=[(-4, 40, -10.6, 180, FOOT), (9.4, 40, -11.4, 120, FOOT), (15.5, 40, -30, 160, FOOT)])
     L.node("EngineFeed", (8.6, 41.3, 5.4), -145, name="Feed3", number=3); L.mark("feed 3", 7.4, 40, 4.2); L.log("Tally", -5.4, 41.0, 2.4, *T.TALLY, yaw=-60)
     L.pickup("rivets", 4.2, 40, -11.6, 18); L.pickup("rivets", -4.5, 40, 6.3, 18); L.pickup("injector", 9.6, 40, -10.8, 1); L.pickup("shells", -5.2, 40, -9.4, 6); L.pickup("rivets", 14.4, 40, -28.8, 18); L.pickup("shells", 15.5, 40, -29.8, 6); L.pickup("amber", 34.4, 31.6, -47.4, 1)

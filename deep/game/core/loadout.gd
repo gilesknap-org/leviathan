@@ -43,6 +43,16 @@ func give(field: StringName, amount: int, limit: int) -> int:
 		changed.emit()
 	return taken
 
+## No less than this of each. Ammunition counts what is in the weapon, and only for a weapon that is carried.
+func fill_to(least: Dictionary) -> void:
+	health = maxf(health, least.health)
+	injectors = maxi(injectors, least.get("injectors", 0))
+	for weapon: StringName in [&"rivet_gun", &"breacher"]:
+		var kind := &"rivets" if weapon == &"rivet_gun" else &"shells"
+		if has_weapon(weapon):
+			reserve[kind] = maxi(reserve.get(kind, 0), least.get(kind, 0) - int(loaded.get(weapon, 0)))
+	changed.emit()
+
 func give_key(id: StringName) -> void:
 	if id not in keys:
 		keys.append(id)

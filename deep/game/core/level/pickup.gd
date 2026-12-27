@@ -24,6 +24,8 @@ signal taken
 @export var objective_on_take := ""
 ## A weapon that lies where it was put, instead of turning a little to catch the light.
 @export var still := false
+## Out of sight and not to be had on Nightmare. The difficulty may change while it lies there.
+@export var not_on_nightmare := false
 ## Not placed by a level: skipped by saves.
 var dropped := false
 ## Where it will lie, for one that is still on its way down.
@@ -86,6 +88,10 @@ func load_state(value: Variant) -> void:
 		queue_free()
 
 func _physics_process(delta: float) -> void:
+	if not_on_nightmare:
+		visible = Game.difficulty != Tuning.NIGHTMARE
+		if not visible:
+			return
 	_refused -= delta
 	if StringName(kind) not in AUTO or _refused > 0.0:
 		return

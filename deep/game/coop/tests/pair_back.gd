@@ -111,7 +111,7 @@ func act_death(_port: int) -> void:
 	_good(await _until(func() -> bool: return not is_instance_id_valid(level), 20.0), "both down: it begins again")
 	if not await _in(THERE):
 		return
-	_good(_player.health >= Game.RETRY_HEALTH, "with %d health" % _player.health)
+	_good(_player.health >= Game.retry_floor().health, "with %d health" % _player.health)
 	await _side_by_side("back at the door")
 	_good(Coop.cleared(), "and still a visit")
 	await _one_left()

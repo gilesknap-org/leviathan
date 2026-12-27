@@ -518,6 +518,10 @@ class Build:
         L.door(44, -70, "z", y=y, kind="crawl", through=(47.2, y, -70.4)); L.tunnel([(44.6, y, -70), (46.4, y, -70.2)], radius=1.1, floor=0.8); L.chamber((48.8, y + 1.5, -71), (3.4, 2.8, 3.2), floor=y, wet=0.6, flesh=0.28, mineral=0.7)
         L.log("LogIri1", 48.6, y + 0.1, -72.2, recording="iri_01"); self.props(("crate_wood", 50.2, y, -72.4, 20), ("helmet", 47.8, y, -72.6, 0), ("tin", 50.0, y + 0.9, -72.2, 0)); L.decal("chalk_warm", 49, y + 1.5, -73.8, (2.0, 1.0), "n"); L.pickup("amber", 50.2, y + 0.95, -72.6, 4, name="AmberWarm"); L.effect("steam", 49.4, y + 0.2, -69.6, size=(0.5, 1, 0.5), amount=0.4); L.secret("SecretWarm", (46.4, y, -74.4), (52.4, y + 4, -68), "Thirty-one degrees")
         L.pickup("rivets", 37.6, 1.0, -86.7, 18, name="RivetsPump1"); L.pickup("rivets", 25.4, y + 0.86, -83, 12, name="RivetsPump2"); L.pickup("injector", 32, y + 0.86, -82.2, 1, name="InjectorPump"); L.pickup("flare", 26, y + 0.95, -71.6, 2, name="FlaresPump")
+        # Twice the rivets and one more injector where the fight is: on the barrels at the foot of the stairs and on the sandbags, for on the
+        # grating nobody sees them; on Nightmare they are not there
+        for kind, name, x, up, z, n in (("rivets", "RivetsPump3", 31.4, 0.92, -70.0, 15), ("rivets", "RivetsPump4", 32.4, 0.78, -72.6, 15), ("injector", "InjectorPump2", 30.6, 0.92, -70.2, 1)):
+            L.pickup(kind, x, y + up, z, n, name=name, not_on_nightmare=True)
         # A second rivet gun beside the way everybody goes, for whoever left the workshop without the first; owned already, it is not there
         L.piece("crate_steel", 35.9, 0, -86.9, 6); L.pickup("weapon", 35.9, 0.86, -86.9, item="rivet_gun", name="RivetGun2")
         L.zone("PumpHall", (20, -4.4, -88), (53, 8, -64), "Pump hall", ambience="amb_station", music="tense"); L.checkpoint("CheckPumps", 22, 0, -62, 0, restore_health=80.0)

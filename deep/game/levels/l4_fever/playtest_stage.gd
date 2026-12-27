@@ -443,7 +443,7 @@ var _last := {}
 
 func _time_the_last() -> void:
 	for zone: EncounterZone in get_tree().get_nodes_in_group(&"encounter"):
-		if not zone.running or zone._waiting or zone._pending > 0 or zone.remaining() > 3 or zone.wave + 1 < zone._all_waves().size():
+		if not zone.running or zone._waiting or zone._pending > 0 or zone.remaining() > 3 or zone.wave + 1 < zone.waves.size():
 			continue
 		for e: Enemy in zone._alive:
 			var its: Array = _last.get_or_add("%s/%s" % [zone.name, e.name], [0.0, 0.0, 0.0, 0.0])

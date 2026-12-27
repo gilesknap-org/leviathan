@@ -28,8 +28,6 @@ enum Trigger { ON_ENTER, ON_FLAG, MANUAL }
 @export var flag_on_complete := &""
 @export var direct_on_complete := &""
 @export var objective_on_complete := ""
-## Extra waves only on Nightmare.
-@export var nightmare_waves: PackedStringArray = PackedStringArray()
 
 var running := false
 var done := false
@@ -176,14 +174,10 @@ func _on_gone(e: Enemy) -> void:
 		_alive.erase(e)
 		_check()
 
-func _all_waves() -> PackedStringArray:
-	return waves + nightmare_waves if Game.difficulty == Tuning.NIGHTMARE else waves
-
 func _check() -> void:
 	if done or not running or _waiting or not is_inside_tree() or Coop.guest:
 		return
-	var list := _all_waves()
-	if wave + 1 < list.size():
+	if wave + 1 < waves.size():
 		if remaining() <= next_when_left:
 			_next_wave(wave_delay)
 	elif remaining() == 0:
@@ -198,7 +192,7 @@ func _next_wave(delay: float) -> void:
 		return
 	wave += 1
 	wave_started.emit(wave)
-	var ids := Coop.wave(parse(_all_waves()[wave]), self)
+	var ids := Coop.wave(parse(waves[wave]), self)
 	_pending += ids.size()
 	for id in ids:
 		if not is_inside_tree() or done:

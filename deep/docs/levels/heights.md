@@ -62,7 +62,7 @@ hatch in his back; it opens when he runs into something solid, when he lets the 
 fireworks. Then put the tokens in the slot at the station and take the cable car.
 
 Haldie does not swim: if you stand in the lake he throws sticks of rock from the promenade. He lets skitters out only when he can see you, and throws rivets to the crowd when you have fewer than twelve.
-As the shed opens two bags land beside you, rivets and an injector, again at every try; the game is saved just before. At most two skitters are out at once (three on Nightmare).
+As the shed opens two bags land beside you, rivets and an injector, again at every try; the game is saved just before. At most two skitters are out at once.
 
 **Mr Dobbs** (optional). Pull the lever and stay within 15 m for 62 s. After that the wheel turns by itself and can be ridden: the view of the level.
 

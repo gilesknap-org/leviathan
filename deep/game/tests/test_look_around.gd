@@ -176,7 +176,7 @@ func _end_and_death() -> void:
 	await settle()
 	level = now_in(&"l1_station")
 	check(level != null and not Game.looking.is_empty(), "a death ends the visit")
-	check(int(Game.stats.deaths) == deaths + 1 and Game.loadout.health >= Game.RETRY_HEALTH, "a death on a visit costs something")
+	check(int(Game.stats.deaths) == deaths + 1 and Game.loadout.health >= Game.retry_floor().health, "a death on a visit costs something")
 	if level:
 		check(level.player.global_position.distance_to(Vector3(0, 0, 6)) < 1.6, "a death does not lead to the visit's checkpoint")
 		check(opened and (level.get_node("PowerSwitch") as Switch).is_on, "a death undid what was done")

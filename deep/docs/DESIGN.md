@@ -100,7 +100,7 @@ crouch, jump, mantle, short dash with a cooldown. Lamp. Noise matters (sprinting
 | Grapple | Swing and climb at anchor points; yank small enemies, tear plates off big ones. |
 
 Upgrades at benches cost **amber** found by exploring (never enough on the main path alone).
-Three difficulties: Story, Standard, Nightmare. Standard must be a real challenge for a teenager who plays shooters.
+Three difficulties: Story, Standard, Nightmare. Standard is for a teenager who plays shooters: dangerous, with room for mistakes and enough to fight on after a death. Nightmare is what Standard was until 27 December 2026.
 
 | Enemy | Id | Behaviour |
 | --- | --- | --- |

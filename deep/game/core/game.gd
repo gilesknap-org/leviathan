@@ -344,8 +344,9 @@ func continue_game(from_the_top := false) -> void:
 static func is_untouched(data: Dictionary) -> bool:
 	return data.level and int(data.step) == 0 and not data.checkpoint and not data.completed and float(data.seconds) < 10.0
 
-## Nobody comes back from a death with less health than this. Nightmare gives nothing.
-const RETRY_HEALTH := 50.0
+## The least one comes back from a death with: enough to fight on. On Nightmare it is half the health and nothing else.
+const RETRY := {health = 75.0, injectors = 1, rivets = 40, shells = 6}
+const RETRY_NIGHTMARE := {health = 50.0}
 
 ## Back to the last checkpoint after death. Progress since then is lost.
 func retry() -> void:
@@ -371,15 +372,19 @@ func retry() -> void:
 		if start:
 			loadout = Loadout.from_dict(start.get("loadout", {}))
 		level_states.erase(String(level_id))
-	if difficulty != Tuning.NIGHTMARE:
-		_revive()
+	_revive()
 	await _enter(level_id, 0.25)
 
+func retry_floor() -> Dictionary:
+	return RETRY_NIGHTMARE if difficulty == Tuning.NIGHTMARE else RETRY
+
 func _revive() -> void:
-	loadout.health = maxf(loadout.health, RETRY_HEALTH)
+	loadout.fill_to(retry_floor())
 	# The other player's things, in a game for two
 	if level_states.has("coop"):
-		level_states.coop.health = maxf(float(level_states.coop.get("health", 100.0)), RETRY_HEALTH)
+		var theirs := Loadout.from_dict(level_states.coop)
+		theirs.fill_to(retry_floor())
+		level_states.coop = theirs.to_dict()
 
 ## The place in chapters() after `index`, or -1. Passes over planned levels that are not built yet, and
 ## over a second turn of the same level when nothing lies between.
@@ -664,7 +669,7 @@ func snapshot() -> Dictionary:
 		# Dead over there is not dead in the story
 		for of: Dictionary in [out.loadout, out.level_states.get("coop", {})]:
 			if of and float(of.health) <= 0.0:
-				of.health = RETRY_HEALTH
+				of.health = retry_floor().health
 	return out
 
 func restore(data: Dictionary) -> void:

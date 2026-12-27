@@ -134,7 +134,7 @@ func _bear() -> void:
 	for s in _sacs:
 		if not lost.has(s):
 			Fx.burst(&"acid_haze", model.part_position(s), Vector3.UP, 1.4)
-	help(&"skitter", 1 + phase / 2 + int(Game.difficulty == Tuning.NIGHTMARE))
+	help(&"skitter", 1 + phase / 2)
 
 func _land_hooks() -> void:
 	var at := global_position + forward() * SLAM_AT
