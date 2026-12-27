@@ -24,6 +24,8 @@ var _tick := 0
 var _nodes := {}
 var _wrong := {}
 var _busy := 0
+## Guest: what was told before the level's script had begun.
+var _early := []
 var _hums := {}
 ## Guest: which doors the host has sealed.
 var _sealed := {}
@@ -117,14 +119,25 @@ func _tell_often(epoch: int, path: String, what: StringName, value: Variant) -> 
 func _told(epoch: int, path: String, what: StringName, value: Variant) -> void:
 	if not Coop.tale.here(epoch):
 		return
+	if not Coop.tale.begun():
+		_early.append([epoch, path, what, value])
+		return
 	var node := Game.level if path == "." else node_at(path)
 	if node and node.has_method(&"coop_told"):
 		node.call(&"coop_told", what, value)
+
+## Guest: the level's script listens now.
+func catch_up() -> void:
+	var early := _early
+	_early = []
+	for told: Array in early:
+		_told(told[0], told[1], told[2], told[3])
 
 # ---- a new level -------------------------------------------------------
 
 ## The level has just been built, on either machine.
 func enter(level: Level) -> void:
+	_early.clear()
 	_sent.clear()
 	_toggles.clear()
 	_live.clear()
