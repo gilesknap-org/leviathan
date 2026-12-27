@@ -328,6 +328,8 @@ Tide ±1.25 m on 36 s.
 
 ## 12. The Lock-keepers ▶ room 7
 
+*In the Cisterns it is built with pumps, not paddles and a window: [COOP_STORY.md](COOP_STORY.md), section 12. What follows is the room in the test level.*
+
 ```
      LOCK A                      sluice                      LOCK B
    ledge a2 ----  4.2        ||==========||        ---- 5.6  ledge b2 (out)

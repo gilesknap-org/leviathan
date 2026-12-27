@@ -215,7 +215,7 @@ As now, every train throws the points behind it, so each train finds them differ
 
 ## 12. The Cisterns for two
 
-*Plan of 27 December 2026, for the director. Nothing of it built yet. The rooms in [COOP_PUZZLES.md](COOP_PUZZLES.md) 12 to 15 hold the drawings; where the two pages differ, this one counts.*
+*Plan of 27 December 2026, approved by the director. Built so far: steps 1 to 3 of the order below. The rooms in [COOP_PUZZLES.md](COOP_PUZZLES.md) 12 to 15 hold the drawings; where the two pages differ, this one counts.*
 
 The level's word is **time**: her tide does the lifting, and what one can hear or light the other cannot. The map stays: no rock is cut or added. What is new are Vance's own things (stages, paddles, a lamp, a listening post), all `coop_only`. One player's level is not touched.
 
@@ -235,7 +235,7 @@ The room, the five strips, the five leaves, the cards and the answer stay. Her s
 
 Any one of them still leads to the middle terrace, and two may choose. So each needs both, or the pair would walk round the others.
 
-**1. The Drowned Stair: the Lock-keepers** (room 7, `Sluice`, built and tried in the test level). One in each shaft, a barred window between. Whoever holds a paddle sends their own water to the other: nobody can lift themselves. The ledges at y 5.5 and 10.2 stay the goals; two wooden stages of Vance's hang between them. Lowest water in the second shaft opens the siphon to the lance, as low tide does now. The rafts and `L.link`s for swimmers are `solo_only`. The drowned wake at the first emptying.
+**1. The Drowned Stair: the Lock-keepers** (*built*, `pair_locks.gd`; the drawing in the other page is of the room in the test level). Four hand pumps of Vance's between the two shafts; what is pumped into the one comes out of the other, for as long as somebody has the handle, and then it runs back fast. At rest the water stands so low that nobody gets up by it, from the raft or swimming, at any tide. A pump never stands where its own water would lift whoever works it: *Shore* lifts the one on the raft to the ledge at y 5.5; from there *Ledge* brings up the other; *Brink* carries one over the second shaft to y 10.2, and *Far* from there the last. While the first shaft is full the second is dry enough to walk to the lance, as at low tide. A landing below the way in leads out of the second shaft again, and not across. Rafts and swimmers' links stay for both games: what is different is the height of the water. Nothing of it is saved: the water comes to rest by itself.
 **2. The Threads: Where the Light Is Not.** The curtains knit in the dark and carry a person; in light they draw up. One turns Vance's lamp on the shore, the other climbs what the beam does not touch. The spitters shut their holes while the lamp is on them: then that stretch has no steps. On the terrace a mirror, and the climber brings the partner up. `HookFirst`, `HookSecond`, `HookLip` are `solo_only`; the hooks to the finds stay.
 **3. The Choir: the Listener.** One at the pipes in the nave hears where it walks, and can knock to draw it to a mouth. The other goes through the dark where the shells crunch, and at the loft's post they change. When the wind blows, the one is deaf and the other safe.
 
@@ -254,4 +254,4 @@ The host runs these, and each machine shows them: the last stand and what flees 
 
 ### Order
 
-1. The level safe for two, start to end, by the ways of one player. 2. The word cards. 3. The Lock-keepers. 4. The Threads. 5. The Choir. 6. The Air Line. It is offered to two only when 1 to 5 are done and played through by two processes.
+1. The level safe for two, start to end, by the ways of one player. 2. The word cards. 3. The Lock-keepers. 4. The Threads. 5. The Choir. 6. The Air Line. It may be offered to two after steps 1 to 3, with the Threads and the Choir as one player has them, as long as both can use those ways; a whole safe level comes before more rooms. Before that it is played through by two processes.
