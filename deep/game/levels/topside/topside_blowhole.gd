@@ -51,6 +51,8 @@ func _ready() -> void:
 	_line.visible = false
 	add_child(_line)
 	_sneeze.name = "Nose"
+	# Each player is thrown by their own machine
+	_sneeze.add_to_group(&"coop_local")
 	_sneeze.size = Vector3(5, 5, 5)
 	_sneeze.position.y = -9.0
 	_sneeze.player_entered.connect(_on_fell)
@@ -114,7 +116,17 @@ func _on_rope(player: Player) -> void:
 	if _leaving or _why_not():
 		return
 	_leaving = true
-	leave(player)
+	if Coop.together():
+		Coop.tell(self, &"down", null)
+		leave((Game.level as Level).player)
+	else:
+		leave(player)
+
+## With two, each goes down on their own machine, at the same time.
+func coop_told(what: StringName, _value: Variant) -> void:
+	if what == &"down" and not _leaving:
+		_leaving = true
+		leave((Game.level as Level).player)
 
 ## Down the middle, turning once, with the ring of sky getting smaller.
 func leave(player: Player) -> void:
@@ -122,9 +134,12 @@ func leave(player: Player) -> void:
 	player.set_physics_process(false)
 	_hang_rope()
 	var eye := player.global_position
+	# The second one a body's length above the first, on the other side of the rope
+	var second := Coop.together() and Coop.number(player) == 1
+	var by := Vector3(-0.45, 2.3, 0.1) if second else Vector3.ZERO
 	var t := create_tween()
-	t.tween_property(player, "global_position", global_position + Vector3(1.1, 0.4, 0), 1.3).set_trans(Tween.TRANS_SINE).from(eye)
-	t.tween_property(player, "global_position", global_position + Vector3(0.7, -13.5, 0), 8.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	t.tween_property(player, "global_position", global_position + Vector3(1.1, 0.4, 0) + by, 1.3).set_trans(Tween.TRANS_SINE).from(eye)
+	t.tween_property(player, "global_position", global_position + Vector3(0.7, -13.5, 0) + by, 8.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	t.parallel().tween_property(player.view, "pitch", 1.15, 4.5).set_trans(Tween.TRANS_SINE)
 	t.parallel().tween_property(player.view, "yaw", player.view.yaw + 1.6, 8.0)
 	TopsideSound.once("sigh", self, 2.0, 30.0, 1.25)
@@ -136,9 +151,11 @@ func _on_fell(player: Player) -> void:
 		return
 	TopsideSound.once("sneeze", self, 6.0, 40.0)
 	Fx.shake(0.7)
-	player.velocity = Vector3.ZERO
-	player.place(Transform3D(Basis(Vector3.UP, -PI / 2.0), global_position + Vector3(0, 1.5, 0)))
-	player.velocity = Vector3(7.5, 11.0, 2.0)
+	# Whoever it is, their own machine throws them
+	if Coop.mine(player):
+		player.velocity = Vector3.ZERO
+		player.place(Transform3D(Basis(Vector3.UP, -PI / 2.0), global_position + Vector3(0, 1.5, 0)))
+		player.velocity = Vector3(7.5, 11.0, 2.0)
 	_mist.restart()
 	Game.set_flag(&"topside_sneezed")
 
