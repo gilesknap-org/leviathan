@@ -24,6 +24,7 @@ func run() -> Array[String]:
 	await _no_reply()
 	await _beside()
 	_words()
+	_meals()
 	_failed_write()
 	return bad
 
@@ -99,6 +100,20 @@ func _addresses() -> void:
 	other.free()
 	check(Coop.join("8.8.8.8") != "", "an address outside is refused")
 	check(not Coop.active and Coop.link.state == CoopLink.OFF, "and nothing is left open")
+
+## A game saved while the two had one order between them, and one that Moss carries on alone.
+func _meals() -> void:
+	var was := Game.flags
+	Game.flags = {ate_k1 = true, meal = "tea", meal_level = "heights"}
+	Meals.share_out()
+	check(Meals.eaten(0) == &"tea" and Meals.eaten(1) == &"tea" and Game.flag(&"ate_k1_moss") and Game.flag(&"meal_level_moss") == "heights", "what one order was for both is not for both: %s" % Game.flags)
+	Game.flags["ate_k2"] = true
+	Meals.share_out()
+	check(not Game.flag(&"ate_k2_moss"), "Marlow's own meal is given to Moss as well")
+	Game.flags.meal = "soup"
+	Meals.change_over(Game.flags)
+	check(Meals.eaten(0) == &"tea" and Meals.eaten(1) == &"soup" and not Game.flag(&"ate_k2") and Game.flag(&"ate_k2_moss"), "Moss carries on with Marlow's meal: %s" % Game.flags)
+	Game.flags = was
 
 func _plain() -> void:
 	var node := Node.new()
