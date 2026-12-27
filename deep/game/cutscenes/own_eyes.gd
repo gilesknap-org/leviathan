@@ -14,6 +14,9 @@ func out_of_eyes(to: Vector3, look_to: Vector3, options := {}) -> void:
 ## The last shot: comes to rest where the player will stand, looking the way the player will look.
 func into_eyes(at: float, from: Vector3, look: Vector3, after_: Transform3D, options := {}) -> void:
 	player_after = after_
+	if Coop.number(marlow()):
+		# With two, Moss stands beside it
+		after_ = CoopPeople.beside(get_world_3d().direct_space_state, after_)
 	var eye := after_.origin + Vector3.UP * PlayerMotor.EYE
 	options.merge({to = eye, look_to = eye - after_.basis.z * from.distance_to(look), fov_to = Settings.vertical_fov()})
 	shot(at, from, look, options)

@@ -228,6 +228,19 @@ def smooth(points, n=9):
     return np.array(out)
 
 
+RED = (166, 28, 18)
+
+
+def light(img, x, y):
+    """The lighthouse, the same small one on every sheet: its lamp and gallery over a tapering tower with one band."""
+    d = ImageDraw.Draw(img); at = lambda *q: [(x + u, y + v) for u, v in q]
+    d.polygon(at((-15, -18), (15, -18), (24, 48), (-24, 48)), fill=RED); d.polygon(at((-18, 5), (18, 5), (20.5, 23), (-20.5, 23)), fill=img.getpixel((int(x) + 40, int(y) + 40)))
+    d.line(at((-18.5, 5), (-20.5, 23)), fill=RED, width=5); d.line(at((18, 5), (20, 23)), fill=RED, width=5)
+    d.rectangle([x - 23, y - 25, x + 23, y - 18], fill=RED); d.rectangle([x - 11, y - 44, x + 11, y - 25], outline=RED, width=5); d.polygon(at((-17, -44), (17, -44), (0, -62)), fill=RED)
+    for s in (-1, 1):
+        for v in (-46, -34, -22): d.line(at((s * 28, -34 + (v + 34) * .5), (s * 46, v)), fill=RED, width=5)
+
+
 def chart(sheet):
     """One survey. The first on paper, the others on film: plain, dashed and dotted lines, so that colour is not needed."""
     (x, y, turn), season, ink = CHART[sheet]; k = 1500; size = (1950, 1350); a = math.radians(6 * turn)  # the answer turns the sheet by -a
@@ -246,13 +259,13 @@ def chart(sheet):
     f = 60; box = [(f, f), (size[0] - f, f), (size[0] - f, size[1] - f), (f, size[1] - f), (f, f)]; [p.line([a_, b_], 5, .2) for a_, b_ in zip(box, box[1:])]
     for cx, sx in ((f, 1), (size[0] - f, -1)):  # corner crosses: what Kit tries to match
         for cy in (f, size[1] - f): p.line([(cx - 38, cy), (cx + 38, cy)], 6, .1); p.line([(cx, cy - 38), (cx, cy + 38)], 6, .1)
-    p.done(); write(img, [season], 560 + 330 * sheet, 1195, 60, ink); q = Pen(img, (150, 30, 20), 7, dry=.1); m = px([(-.5, .32)])[0]
-    q.line([(m[0] + 30 * math.cos(t), m[1] + 30 * math.sin(t)) for t in np.linspace(0, 6.4, 24)], 8, .1); q.line([(m[0] - 9, m[1]), (m[0] + 9, m[1])], 17, .1); q.done()
-    write(img, ["LIGHT ON THE MAINLAND"], m[0] + 60, m[1] - 12, 24, (150, 30, 20)) if sheet == 1 else None
+    p.done(); write(img, [season], 560 + 330 * sheet, 1195, 60, ink); m = px([(-.5, .32)])[0]; light(img, *m)
+    write(img, ["LIGHT ON THE MAINLAND"], m[0] + 58, m[1] - 14, 34, RED)
     if sheet == 1: return img
     # Film: what is not ink is nearly clear.
     c = np.asarray(img, float) / 255; ink_ = 1 - c.min(2); alpha = np.clip(ink_ * 1.25, 0, 1); rgb = np.where(alpha[..., None] > .02, np.clip((c - (1 - ink_[..., None])) / np.maximum(ink_[..., None], .02), 0, 1), 1)
-    solid = np.array(ink) / 255; rgb = np.where(alpha[..., None] > .02, rgb * .3 + solid * .7, [.93, .95, .92]); alpha = np.maximum(alpha * .96, .13)
+    solid = np.ones((size[1], size[0], 3)) * np.array(ink) / 255; solid[90:275, 120:900] = np.array(RED) / 255  # the light is the same red on all three
+    rgb = np.where(alpha[..., None] > .02, rgb * .3 + solid * .7, [.93, .95, .92]); alpha = np.maximum(alpha * .96, .13)
     return Image.fromarray((np.dstack([rgb, alpha]) * 255).astype(np.uint8), "RGBA")
 
 

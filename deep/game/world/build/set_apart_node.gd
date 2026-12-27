@@ -62,10 +62,16 @@ func _level(id: String) -> void:
 	var paths := own.keys()
 	var meshes := paths.map(func(p: NodePath) -> Mesh: return (made.get_node(p) as MeshInstance3D).mesh)
 	var said := _part(meshes)
+	var drawn := 0
+	var stuck := 0
 	for i in paths.size():
 		_tell(String(paths[i]), said[i])
 		if said[i] and said[i].left < said[i].first * 0.9:
 			Apart.put(meshes[i], said[i])
+			drawn += 1
+		else:
+			stuck += 1
+			print("STUCK %s" % paths[i])
 	var ways := scan.steps(geo)
 	var stepped := 0
 	for node: Node3D in ways:
@@ -88,8 +94,9 @@ func _level(id: String) -> void:
 			continue
 		if not geo.is_ancestor_of(fight.one.node) and not geo.is_ancestor_of(fight.two.node):
 			print("LEFT %s at %s, %.1f cm2 (%s)" % [scan.title_of(fight), fight.where.snappedf(0.01), fight.area * 1e4, fight.paints])
-	print("APART %s: %d seen; %d meshes drawn apart, %d pieces stepped back" % [id, scan.fights.size(), paths.size(), stepped])
-	if paths or stepped:
+	# build.sh goes round again until these three are nothing
+	print("APART %s: %d seen; to do: %d meshes drawn apart, %d pieces stepped back, %d meshes it cannot part" % [id, scan.fights.size(), drawn, stepped, stuck])
+	if drawn or stepped:
 		var packed := PackedScene.new()
 		packed.pack(made)
 		ResourceSaver.save(packed, file, ResourceSaver.FLAG_COMPRESS)
