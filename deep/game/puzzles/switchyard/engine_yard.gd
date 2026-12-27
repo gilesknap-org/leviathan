@@ -53,6 +53,17 @@ var _dial: PressureDial
 var _seen: Array[Vector3] = [Vector3.INF, Vector3.INF, Vector3.INF]
 var _rolled := 0.0
 
+## A lever of the cab. From the ground it can be seen and reached, but not held.
+class CabLever extends Handle:
+	var yard: EngineYard
+
+	func prompt(player: Player) -> String:
+		return super(player) if holder == player or yard.in_cab(player) else yard.puzzle.say("climb_in")
+
+	func grab(player: Player) -> void:
+		if yard.in_cab(player):
+			super(player)
+
 # ---- the truth ---------------------------------------------------------
 
 func cells() -> Array:
@@ -148,12 +159,13 @@ func run(delta: float) -> void:
 	else:
 		_roll(delta, pull)
 
-## Only from the cab: the levers can be reached from the ground, but nobody drives it from there.
+## Only from the cab: the levers can be reached from the ground, but nobody drives it from there, or keeps the driver from it.
 func _pulled() -> int:
 	for i in 2:
-		var player := Pair.by_slot(held_by(["West", "East"][i])) if hands(["West", "East"][i]) > 0 else null
-		if player and in_cab(player):
-			return -1 if i == 0 else 1
+		for slot: int in _held.get(["West", "East"][i], {}):
+			var player := Pair.by_slot(slot)
+			if player and in_cab(player):
+				return -1 if i == 0 else 1
 	return 0
 
 ## Points are held by whatever stands on them, or is on its way to or from them.
@@ -266,6 +278,11 @@ func _to_one() -> void:
 
 func _to_two() -> void:
 	_latch = true
+	keep_points()
+
+## What stands on points holds them as they lie. That is not in `over`, which is the hand of the moment: after a load it is told
+## by the levers.
+func keep_points() -> void:
 	kept = [-1, -1]
 	for i in 2:
 		if POINT[i] in cells():
@@ -299,7 +316,7 @@ func follow(delta: float) -> void:
 	_holes.visible = not one
 	if not one:
 		for i in 2:
-			puzzle.piece(SIDES[i]).place(int(over[i]), false)
+			puzzle.piece(SIDES[i]).place(lies(i), false)
 	var ease := 1.0 - exp(-9.0 * delta)
 	for i in 2:
 		puzzle._arrows[SIDES[i]].visible = one
@@ -443,7 +460,8 @@ func _fit_cab() -> void:
 		m.plate("cable_red", PackedVector2Array([Vector2(-0.13 * s, -0.045), Vector2(0.02 * s, -0.045), Vector2(0.02 * s, -0.1), Vector2(0.15 * s, 0), Vector2(0.02 * s, 0.1), Vector2(0.02 * s, 0.045), Vector2(-0.13 * s, 0.045)]), 0.03, Transform3D(Basis.IDENTITY, Vector3(x, DECK + 0.96, -0.345)), 0.008)
 		m.tube("brass", [Vector3(x, DECK + 0.96, -0.36), Vector3(x, DECK + 0.96, -0.44)], 0.025, 12)
 		m.build(plate, "Mesh")
-		var h := Handle.new()
+		var h := CabLever.new()
+		h.yard = self
 		h.name = ["West", "East"][i]
 		h.verb = puzzle.say(["drive_west", "drive_east"][i])
 		h.position = Vector3(x, DECK + 0.96, -0.32)

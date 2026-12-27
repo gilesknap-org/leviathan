@@ -52,6 +52,7 @@
   "hint_3_d": "Pull the full wagon to the middle and unhook it. Hold the points while the engine goes round behind it. Then push.",
   "sign_rule": "THE GATE LIFTS FOR ONE FULL WAGON. / FULL WAGON 6, ENGINE 3, EMPTY WAGON 1. / An engine has nothing to say to the gate.",
   "sign_level": "IT PUSHES. IT CANNOT REACH ROUND ITSELF. D.",
+  "climb_in": "Climb into the cab",
   "drive_west": "to drive west",
   "drive_east": "to drive east",
   "hold_points": "to switch the points",

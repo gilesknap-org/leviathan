@@ -8,6 +8,7 @@ var room: SwitchyardPuzzle
 var yard: EngineYard
 var driver: Player
 var mate: Player
+var _places := {}
 
 func run() -> Array[String]:
 	_all_places()
@@ -27,12 +28,14 @@ func run() -> Array[String]:
 	mate = Pair.by_slot(1)
 	_by_two()
 	_from_the_ground()
+	_both_at_a_lever()
 	_on_the_rails()
+	_loaded()
 	await _alone()
 	driver.queue_free()
 	mate.queue_free()
 	room.queue_free()
-	SwitchyardPuzzle.for_two = false
+	await _left_behind()
 	Game.set_flag(&"puzzle_switchyard", false)
 	return bad
 
@@ -70,6 +73,7 @@ func _all_places() -> void:
 				seen[str(t)] = t
 				if t[1] != "W0":
 					todo.append(t)
+	_places = seen
 	var good := {}
 	var wave := []
 	for key: String in seen:
@@ -225,6 +229,67 @@ func _from_the_ground() -> void:
 	_tick(0.1)
 	_want(yard.lies(0) == 0, "the points turn under the engine")
 	_hold("PointsWest", false, 1)
+
+## Somebody holding a lever from beside the rails does not keep the driver from it, whoever was first.
+func _both_at_a_lever() -> void:
+	_afresh()
+	mate.global_position = yard.engine().to_global(Vector3(0.4, 0, 1.5))
+	_hold("East", true, 1)
+	_tick(0.5)
+	_want(yard.way == 0, "it is driven by whoever stands beside it")
+	_hold("East", true, 0)
+	_tick(0.5)
+	_want(yard.way == 1, "whoever holds a lever from the ground blocks the driver")
+	_hold("East", false, 1)
+	_hold("East", false, 0)
+	_tick(4.0)
+	mate.global_position = Vector3(0, 0.6, -3.0)
+	for h: Handle in yard._drive:
+		_want(h.prompt(mate) == "Climb into the cab", "from the ground it says '%s'" % h.prompt(mate))
+		h.grab(mate)
+		_want(h.holder == null, "a lever of the cab is held from the ground")
+
+## A save with a wagon on the points: they lie as they lay, for as long as it stands there, and in the next save as well.
+func _loaded() -> void:
+	for i in 2:
+		for side in 2:
+			_afresh()
+			room.cells[2] = EngineYard.POINT[i]
+			room.piece(EngineYard.SIDES[i]).place(side)
+			var saved: Variant = str_to_var(var_to_str(room.save_state()))
+			_afresh()
+			room.load_state(saved)
+			_tick(1.0)
+			_want(room.at(EngineYard.SIDES[i]) == side and yard.lies(i) == side, "points %d lay %d under a wagon, and after a load %d" % [i, side, yard.lies(i)])
+			_hold(EngineYard.SIDES[i], side == 0, 1)
+			_tick(0.3)
+			_want(yard.lies(i) == side, "points %d turn under a wagon after a load" % i)
+			_hold(EngineYard.SIDES[i], false, 1)
+			_want(var_to_str(room.save_state()) == var_to_str(saved), "saved once more it is something else: %s, was %s" % [room.save_state(), saved])
+	_afresh()
+
+## The one who stays when the other has gone for good loads it in the layout for one: Tully knows a way on from there too.
+func _left_behind() -> void:
+	SwitchyardPuzzle.for_two = false
+	var p: SwitchyardPuzzle = load("res://puzzles/switchyard/switchyard.tscn").instantiate()
+	add_child(p)
+	await get_tree().process_frame
+	_want(p.yard == null, "one has a yard for two")
+	p._work_out()
+	var alone := p._table.duplicate()
+	var tried := 0
+	for key: String in _places:
+		var s: Array = _places[key]
+		var full: Array = s.slice(0, 3) + [s[4], s[5], s[3]]
+		if alone.has(str(full)) or s[1] == "W0" or tried > 20:
+			continue
+		tried += 1
+		p.load_state({solved = false, hints = 0, places = {PointsWest = s[4], PointsEast = s[5], Hook = s[3]}, more = {cells = s.slice(0, 3)}})
+		p._table = alone.duplicate()
+		_want(p.state() == full, "loaded %s as %s" % [full, p.state()])
+		_want(not p.next_move().is_empty(), "alone after a load, Tully knows no way on from %s" % [full])
+	_want(tried > 0, "there is no place that only two get to")
+	p.queue_free()
 
 func _on_the_rails() -> void:
 	_afresh()
