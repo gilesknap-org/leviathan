@@ -53,7 +53,7 @@ static func block(to: Node3D, size: Vector3, at: Vector3) -> CollisionShape3D:
 ## The game's own recordings, by this level's names for them. Everything else is in audio/.
 const SHARED := {coin = "token", duck = "tin_duck", golf_tap = "golf_putt", golf_cup = "golf_hole", wheel_organ = "big_wheel", tower_bell = "striker_bell", puck = "striker",
 	tannoy = "tannoy", cabinet = "arcade_wake", jingle = "haldie_jingle", jingle_slow = "haldie_jingle_slow", float_roll = "haldie_roll", haldie_down = "haldie_death",
-	haldie_dizzy = "haldie_hurt", hatch = "haldie_hatch", swan = "swan_boat", gulls = "gull", look = "telescope", turnstile = "turnstile", mill = "windmill"}
+	haldie_dizzy = "haldie_hurt", hatch = "haldie_hatch", swan = "swan_boat", gulls = "gull", cable_car = "cable_car", look = "telescope", turnstile = "turnstile", mill = "windmill"}
 
 static func loudness(name: String) -> float:
 	return Sfx.level(SHARED[name]) if SHARED.has(name) else 0.0
