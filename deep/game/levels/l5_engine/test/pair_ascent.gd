@@ -29,6 +29,9 @@ class Legs extends EngineWalk:
 		_hop()
 		_push()
 		_count()
+		# Doors that open give ways that are none for the walker's map
+		if fmod(clock, 1.0) < 0.016:
+			CarefulBot.only_real_ways(level)
 
 	## Something near hunts them, but nobody has come into view for a while: a person goes on.
 	func _pressed() -> bool:
@@ -58,16 +61,11 @@ func _what_they_bring() -> void:
 func _take_over() -> void:
 	super()
 	(_bot as CarefulBot).far = true
-	_bot._query.navigation_layers = 7
-	for link: Node in _level.get_node(^"Links").get_children():
-		if link is NavigationLink3D and link.get_meta(&"kind", &"") in [&"grapple", &"crawl"]:
-			(link as NavigationLink3D).enabled = false
+	CAREFUL.only_real_ways(_level)
 	if is_instance_valid(_legs):
 		_legs.free()
 	_legs = Legs.new()
 	_legs.pair = self
-	_legs.pure = true
-	_legs.honest = true
 	_legs.calm = calm
 	_legs.level = _level
 	_legs.player = _player
@@ -86,7 +84,7 @@ func _on_from(save: String) -> int:
 	var next := 0
 	for i in EngineWalk.STEPS.size():
 		var s: Array = EngineWalk.STEPS[i]
-		if s[3] and Game.flag(s[3]) or s[0] == EngineWalk.PICK_UP.get(save, "") and (save != "NorthLedge" or Game.flag(&"l5_feed_3")):
+		if s[3] and Game.flag(s[3]) or s[0] == EngineWalk.PICK_UP.get(save, "") and Game.flag(&"l5_feed_3") and (save != "RingEdge" or Game.flag(&"l5_feed_2")):
 			next = maxi(next, i + int(s[3] != ""))
 	return maxi(next, 11) if save == "ControlSafe" and Game.flag(&"l5_feed_1") and not Game.flag(&"l5_feed_3") else next
 
