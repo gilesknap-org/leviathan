@@ -55,6 +55,7 @@ func _ready() -> void:
 	Game.toast.connect(_on_toast)
 	Game.secret_found.connect(_on_secret)
 	Game.log_opened.connect(_on_log)
+	Game.saved.connect(_on_saved)
 	Game.checkpoint_reached.connect(_on_checkpoint)
 	Game.leaving_for.connect(_on_leaving_for)
 	Story.line_started.connect(_on_line)
@@ -111,31 +112,50 @@ func _snapshot(fresh: bool) -> Dictionary:
 	out.level_states = {id: now, "coop": Coop.people.theirs_saved()}
 	return out
 
-## Host: the save as the guest would carry on from it, with the two loadouts changed over.
-func _swapped() -> Dictionary:
-	var out := Game.snapshot()
-	var mine: Dictionary = out.loadout
-	out.loadout = Coop.people.theirs_saved()
-	out.level_states["coop"] = mine
-	Meals.change_over(out.flags)
-	return out
+## Host: this save as the guest would carry on from it, with the two loadouts changed over.
+func _swapped(save: Dictionary) -> Dictionary:
+	var mine: Dictionary = save.loadout
+	save.loadout = save.level_states.get("coop", Coop.people.theirs_saved())
+	save.level_states["coop"] = mine
+	# In a save from before each had their own meal, the one there is was for both
+	if save.flags.get("own_meals", false):
+		Meals.change_over(save.flags)
+	return save
+
+## Every save, not only those at a checkpoint: a level that has just begun has none yet.
+func _on_saved() -> void:
+	if _talks():
+		_saved.rpc_id(Coop.link.other, _swapped(Game.snapshot()))
+
+## Host: for a guest who has just come in, what was saved here before. A level not yet saved will be in a moment.
+func _catch_up() -> void:
+	var save := SaveFile.read()
+	if save.level != String(Game.level_id):
+		return
+	save.clues = Game.clues
+	_saved.rpc_id(Coop.link.other, _swapped(save))
 
 func _on_checkpoint() -> void:
 	if not _leads():
 		return
 	if _talks():
-		_saved.rpc_id(Coop.link.other, _swapped(), true)
+		_checkpoint.rpc_id(Coop.link.other)
 	elif Coop.paired and _alone > ALONE and not needs_two():
 		go_alone()
 
 @rpc("authority", "call_remote", "reliable")
-func _saved(copy: Dictionary, reached: bool) -> void:
+func _saved(copy: Dictionary) -> void:
+	# Saved after the last chapter there is for two: alone from there, its end would not come again
+	if copy.get("waiting", false):
+		return
 	_copy = copy
 	# One of them may have been said while this machine could not hear it.
 	Game.clues = (copy.get("clues", []) as Array).duplicate(true)
-	if reached:
-		Sfx.play(&"checkpoint")
-		Game.checkpoint_reached.emit()
+
+@rpc("authority", "call_remote", "reliable")
+func _checkpoint() -> void:
+	Sfx.play(&"checkpoint")
+	Game.checkpoint_reached.emit()
 
 ## Host: carry on without the partner, with the solo way through the level.
 func go_alone() -> void:
@@ -346,6 +366,7 @@ func _welcome() -> void:
 	var level := Game.level as Level
 	Coop.people.arrive(level)
 	_begin.rpc_id(Coop.link.other, epoch, Game.flags, Game.objective, Coop.people.spot_for_partner())
+	_catch_up()
 	Coop.world.greet()
 	Coop.foes.greet()
 	_beat()

@@ -8,6 +8,8 @@ signal objective_changed(text: String)
 signal toast(text: String, icon: StringName)
 signal item_taken(icon: StringName, text: String)
 signal checkpoint_reached
+## The save has been written.
+signal saved
 signal secret_found(title: String, found: int, total: int)
 signal log_opened(id: StringName, title: String, text: String)
 signal boss_changed(boss: Node)
@@ -561,7 +563,9 @@ func save() -> bool:
 	if is_instance_valid(level) and level.has_method("save_state"):
 		level_states[String(level_id)] = level.save_state()
 	var ok := SaveFile.write(snapshot())
-	if not ok:
+	if ok:
+		saved.emit()
+	else:
 		toast.emit(SAVE_FAILED, &"warning")
 	return ok
 

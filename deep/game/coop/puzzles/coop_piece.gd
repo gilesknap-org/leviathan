@@ -76,6 +76,10 @@ func _grip(slot: int, arg: Array) -> void:
 		var handle := find_child(arg[0], true, false) as Handle
 		if handle and not handle.ready_to_use():
 			return
+		# Nobody holds two, whatever their machine says: what takes two hands takes two people
+		for other: String in _held:
+			if other != arg[0]:
+				_held[other].erase(slot)
 		_held[arg[0]][slot] = arg[2]
 	else:
 		_held[arg[0]].erase(slot)
