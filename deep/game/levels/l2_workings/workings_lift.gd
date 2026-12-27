@@ -44,6 +44,9 @@ func save_state() -> Variant:
 
 func load_state(value: Variant) -> void:
 	stop = int(value)
+	# Looking round, one arrives in the yard, or at the lift floor after a fall there
+	if Game.looking:
+		stop = 1 if Game.checkpoint_id.ends_with("CheckFloor") else 0
 	position.y = STOPS[stop]
 
 ## For the guest, who is shown where it is all the time. Nothing means the top.

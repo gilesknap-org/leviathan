@@ -52,6 +52,8 @@ func _start() -> void:
 		if Game.flag(step[0]) and not Game.flag(step[1]):
 			Game.set_flag(step[0], false)
 	Game.flag_changed.connect(_on_flag)
+	if Game.looking:
+		_way_back()
 	Story.line_started.connect(_on_line)
 	Story.cutscene_started.connect(_on_scene)
 	Story.cutscene_finished.connect(func(id: StringName) -> void:
@@ -68,6 +70,17 @@ func _start() -> void:
 func _exit_tree() -> void:
 	Story._voice.volume_db = 0.0
 	super()
+
+## Looking round, nothing ends it at the lake any more. The shore leads back.
+func _way_back() -> void:
+	var back := Interactable.new()
+	back.name = "WayBack"
+	back.verb = "to go back to your story"
+	back.hold_time = 0.5
+	back.extra_reach = 2.0
+	back.used.connect(func(_p: Player) -> void: finish())
+	add_child(back)
+	back.global_position = Vector3(2, 24.4, 92)
 
 func _on_flag(id: StringName, value: Variant) -> void:
 	if not value:

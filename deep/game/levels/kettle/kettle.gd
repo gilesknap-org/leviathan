@@ -35,8 +35,11 @@ func _enter_tree() -> void:
 func _which_visit() -> int:
 	if chatter_stage:
 		return clampi(int(String(chatter_stage).trim_prefix("k")), 1, 3)
-	if Game.away:
+	# Looking round, it is as it was on the way up to the Heights, and as it is from the Workings once the story has got there.
+	if Game.away or Game.looking and Game.place_of("kettle", 1) in range(Game.step):
 		return 3
+	if Game.looking:
+		return 1
 	for i in Game.step:
 		if Game.LEVELS[i].id == &"kettle":
 			return 2
@@ -62,6 +65,17 @@ func _ready() -> void:
 		mark.position.y = 1.4
 		way.add_child(mark)
 	Game.flag_changed.connect(func(_flag: StringName, _value: Variant) -> void: When.apply(self))
+	_lift()
+
+## The lift on the landing goes back up to Station Nine.
+func _lift() -> void:
+	var lift := WayBack.new()
+	lift.name = "ToStation"
+	lift.to = &"l1_station"
+	lift.arrive = "Play/CheckLift"
+	lift.stop = "Play/StopDoor"
+	lift.position = Vector3(4.8, 1.25, 14.67)
+	add_child(lift)
 
 ## Kit's survey sheets: a quiet puzzle by another hand (docs/PUZZLES.md), which brings its own desk.
 func _lay_charts() -> void:
@@ -238,5 +252,9 @@ func finish() -> void:
 		return
 	finished = true
 	player.set_control(false)
-	Game.completed[String(level_id)] = {secrets = 0, of = 0}
+	if Game.looking:
+		Game.back_to_story()
+		return
+	Game.note_cleared(level_id, Vector2i.ZERO)
+	Game.level_states[String(level_id)] = save_state()
 	Game.next_level()

@@ -416,7 +416,7 @@ func _physics_process(delta: float) -> void:
 			keep_progress($Play/HallFloor)
 		Game.set_flag(&"l4_lamps")
 		Game.set_objective("Defend the hall until the gate opens")
-	if Game.flag(&"l4_bore"):
+	if Game.flag(&"l4_bore") and not Game.looking:
 		_close_behind()
 
 ## The ride, the slide and the bore carry the player away from a fight, and what crawls off the top of the garden falls to its floor. What is left of it would otherwise count as a fight for ever.

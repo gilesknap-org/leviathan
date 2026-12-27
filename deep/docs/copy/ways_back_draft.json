@@ -1,0 +1,45 @@
+{
+  "about": "Ways back to levels the story has come through. Proposed, not yet read by Astra.",
+  "lines": [
+    {
+      "id": "kettle_lift",
+      "where": "deep/game/core/level/way_back.gd",
+      "when": "the call plate of the lift outside the Kettle; follows 'Hold E'",
+      "new": "to go up to Station Nine"
+    },
+    {
+      "id": "kettle_lift_sign",
+      "where": "deep/game/levels/kettle/layout.py, kettle.tscn (not changed yet)",
+      "when": "sign above that plate",
+      "old": "LIFT:  up only.\nThen not up.",
+      "new": "LIFT:  up.\nThen down."
+    },
+    {
+      "id": "pause_checkpoint",
+      "where": "deep/game/ui/pause_menu.gd",
+      "when": "back in a cleared level, after Load last checkpoint; as Astra left it",
+      "old": "Go back to the last checkpoint? Anything since then is lost.",
+      "new": "Go back to the last checkpoint? You’ll keep everything you’ve found."
+    },
+    {
+      "id": "pause_leave",
+      "where": "deep/game/ui/pause_menu.gd",
+      "when": "back in a cleared level, after Return to title screen; as Astra left it",
+      "old": "Return to the title screen? Progress since the last checkpoint will be lost.",
+      "new": "Return to the title screen? You’ll keep everything you’ve found."
+    },
+    {
+      "id": "guide_back",
+      "where": "deep/docs/PLAYER_GUIDE.md",
+      "when": "paragraph under 'Playing a chapter again'",
+      "new": "In single player, you can also walk back: the lift outside the Kettle goes up to Station Nine and down again. Everything is as you left it, and there’s nobody left to fight. What you find is saved straight away, and what you use up stays used up. Continue always picks up the story where you left it."
+    },
+    {
+      "id": "new_game_yes",
+      "where": "deep/game/ui/difficulty_screen.gd",
+      "when": "the button that confirms a new game over an old one; as Astra left it",
+      "old": "Start again",
+      "new": "Start new game"
+    }
+  ]
+}

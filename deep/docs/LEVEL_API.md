@@ -154,6 +154,13 @@ func _load_more(data: Dictionary) -> void:
 **Your own saved things.** Join group `persistent` and have `save_key() -> String` (`Persistent.key(self)`), `save_state() -> Variant` (null for "nothing to say") and `load_state(value)`. Doors, switches,
 pickups, breakables, barrels, encounters, checkpoints, secrets and logs do this already. Keys are node paths, so give nodes real names and do not rename them once people have saves.
 
+**Ways back.** A `WayBack` leads to a level the story has come through (`Game.go_through`), and from there on, or back towards the story. It names that level and two checkpoints:
+the one to stand at over there and the one beside it here. Until the player is back in the story's own level, `Game.looking` holds the story place, and the save file names that place
+throughout. A cleared level is as it was left; what is found or used up counts at once. `level_starts` keeps, as `rooms`, each such level as it was, so that starting a later chapter
+again loses nothing for good. Every `EncounterZone` is over from the start, hostile enemies take themselves away, there are no `Story.direct` lines, the objective shown is the story's
+and only the way towards it is marked. A level that starts a chase or a scripted attack of its own, or shuts a way behind the player, has to ask `Game.looking` first.
+`tests/test_look_around_levels.gd` goes through every level this way; give a new one its entry in `DONE`.
+
 **Hurting things.** Anything with `take_hit(hit: Hit)` can be hurt. `Fx.explosion(at, radius, damage)` for a blast; `Hit.make(damage, kind, source, position, direction, force)` for the rest.
 `Fx.shake(amount, at, radius)`, `Fx.burst(kind, at, direction)`, `Fx.decal(kind, at, normal, size)` for show.
 
