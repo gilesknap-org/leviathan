@@ -312,7 +312,7 @@ func _cues() -> void:
 		check(Sfx.has(StringName(sound)), "words for a sound that does not exist: %s" % sound)
 	for pad: bool in [false, true]:
 		Controls.pad_active = pad
-		check("{sprint}" in Hints.sprint_text(), "the sprint hint shows no button")
+		check("{sprint}" in HowTo.text("sprint"), "the sprint hint shows no button")
 	Controls.pad_active = false
 
 func _loadout() -> void:

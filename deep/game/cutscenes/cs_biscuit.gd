@@ -22,10 +22,10 @@ const SNATCH := 1.12
 ## Metres a second its walk and run are made for, over the ground.
 const WALK := 0.43
 const RUN := 1.9
-## Where it waits on the path at the end, where the wrench lies then, and where Marlow stands.
+## Where it waits on the path at the end, where the wrench lies then, and where Marlow stands, with room for Moss on the left.
 const PATH: Array[Vector3] = [Vector3(-28.2, 0, 10.3), Vector3(-27.75, 0, 10.85), Vector3(-26.9, 0, 11.3), Vector3(-26.45, 0, 11.5)]
 const LEFT := Transform3D(Basis(Vector3.UP, 0.7), Vector3(-26.82, 0, 11.2))
-const STAND := Vector3(-29.4, 0, 9.9)
+const STAND := Vector3(-29.75, 0, 9.85)
 ## On top of the first finger and under the thumb, in the frame of the bone `prop_r`: -x along the fingers, y towards the
 ## thumb, z out of the palm.
 const PINCH := Transform3D(Basis.IDENTITY, Vector3(-0.074, 0.066, 0.008))

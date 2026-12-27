@@ -9,6 +9,7 @@ var _hold := NAN
 var _look := -1.0
 var _rock: ShaderMaterial
 var _rising := true
+var _in_wall: AudioStreamPlayer3D
 @onready var _finale: CisternFinale = get_node("Play/Finale")
 
 func _enter_tree() -> void:
@@ -47,6 +48,8 @@ func _start() -> void:
 	Story.cutscene_started.connect(_on_scene)
 	Story.cutscene_finished.connect(func(id: StringName) -> void:
 		Story._voice.volume_db = 0.0
+		if is_instance_valid(_in_wall):
+			_in_wall.queue_free()
 		if id == &"cs_eye":
 			_finale.settle())
 	CisternSound.loop("fall", get_node("Play/Fall"), -8.0, 12.0).position.y = -20.0
@@ -90,6 +93,7 @@ func _on_line(id: StringName) -> void:
 	voice.unit_size = 9.0
 	voice.volume_db = 3.0
 	wall.add_child(voice)
+	_in_wall = voice
 	voice.play()
 	voice.finished.connect(voice.queue_free)
 

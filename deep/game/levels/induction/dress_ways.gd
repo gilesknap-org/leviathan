@@ -48,9 +48,9 @@ static func _way(way: InductionWay, plan: Dictionary, number: int) -> void:
 		haldie(way, plan.haldie, Vector3(-side * 1.35, 0, back + 0.62), 180.0 + side * 12.0, damp)
 	if plan.has("sign"):
 		if side:
-			hang(way, plan.sign, Vector3(side * 0.35, 1.62, back + 0.01), 180.0)
+			hang(way, plan.sign, Vector3(side * 0.35, 1.84, back + 0.01), 180.0)
 		else:
-			hang(way, plan.sign, Vector3(-HALF + 0.01, 1.62, -way.length * 0.55), -90.0)
+			hang(way, plan.sign, Vector3(-HALF + 0.01, 1.84, -way.length * 0.55), -90.0)
 	InductionDress.piece(way, "speaker", Vector3(way.aside + HALF - 0.01, 2.55, -way.length + 2.0), 90.0)
 	if number:
 		_number(way, number, Vector3(way.aside, 0.009, -way.length + 1.5))
@@ -131,7 +131,7 @@ static func _walk(way: Node3D, points: Array[Vector3], last := false) -> void:
 
 static func _arrivals(room: Node3D) -> void:
 	haldie(room, &"here", Vector3(3.0, 0, -8.9), 160.0, 0)
-	hang(room, "noticeboard", Vector3(-3.99, 1.7, -3.2), -90.0)
+	hang(room, "noticeboard", Vector3(-3.99, 1.85, -3.2), -90.0)
 	hang(room, "clock", Vector3(-3.1, 2.9, -9.99), 180.0)
 	InductionDress.solid(room, "bench", Vector3(-3.7, 0, -3.2), 90.0)
 	InductionDress.solid(room, "bench", Vector3(-3.7, 0, -6.4), 90.0)
@@ -142,7 +142,7 @@ static func _arrivals(room: Node3D) -> void:
 	InductionDress.piece(room, "boots", Vector3(-3.55, 0, -7.7), 70.0)
 	InductionDress.solid(room, "plant_pots", Vector3(-3.2, 0, -9.6), 180.0)
 	InductionDress.piece(room, "speaker", Vector3(3.99, 3.2, -7.4), 90.0)
-	hang(room, "poster_tidy_shaft", Vector3(3.99, 1.7, -5.9), 90.0)
+	hang(room, "poster_tidy_shaft", Vector3(3.99, 1.84, -5.9), 90.0)
 	var f := Feet.new()
 	room.add_child(f)
 	f.walk(_line([Vector3(-0.8, 0, -3.0), Vector3(-0.8, 0, -8.9)]), true)
@@ -190,7 +190,7 @@ static func _hall(room: Node3D) -> void:
 	words.modulate = Color("f6ead0")
 	words.shaded = true
 	for n in SIGNS.size():
-		hang(room, SIGNS[n], Vector3(6.99, 1.7, -3.0 - n * 2.6), 90.0)
+		hang(room, SIGNS[n], Vector3(6.99, 1.86, -3.0 - n * 2.6), 90.0)
 
 # ---- things ------------------------------------------------------------
 

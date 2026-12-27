@@ -9,6 +9,7 @@ const Her := preload("res://cutscenes/her_at_last.gd")
 const PEOPLE := "res://models/people/%s.glb"
 ## Bench height on the port side, where Tully sits.
 const BENCH := 1.40
+const TULLY_AT := Vector3(-1.55, BENCH - 0.26, 2.95)
 ## In the boat's space, where their feet are. Whoever has a clip for it sits.
 const PLACES := {olwen = Vector3(1.24, 0.96, 1.74), dobbs = Vector3(1.70, 0.94, 2.22), kit = Vector3(1.70, 0.94, 2.84), lamb = Vector3(1.70, 0.94, 3.44), anselm = Vector3(1.70, 0.94, 4.10)}
 ## Over Tully's shoulder, to where her head will be.
@@ -70,7 +71,8 @@ func _direct() -> void:
 	shot(seen + 2.4, _at + Vector3(-8, 3.0, -5), _at + Vector3(-300, 34, -196), {look_to = _at + Vector3(-300, 58, -226), fov = 27.0, fov_to = 25.0})
 	var last := on(&"end_06", -0.9)
 	act(last, _at_the_rail.bind(true))
-	_cut(last, BEHIND, BEHIND + AHEAD - SHOULDER, {fov = 50.0})
+	# With Moss there too, a little further to the left
+	_cut(last, BEHIND, BEHIND + (AHEAD - SHOULDER).rotated(Vector3.UP, deg_to_rad(3.0 if _moss else 0.0)), {fov = 50.0})
 	# Once, back at them.
 	var look := after(&"end_06", 0.8)
 	act(look, _at_the_rail.bind(false))
@@ -140,7 +142,7 @@ func _seat_everybody() -> void:
 			var it := Game.level.find_child(id, true, false) as Node3D
 			if it:
 				it.hide()
-	var tully := actor(TULLY, Vector3(-1.55, BENCH - 0.26, 2.95), 86.0, &"tully", _boat)
+	var tully := actor(TULLY, TULLY_AT, 86.0, &"tully", _boat)
 	tully.settle_into(&"sit", 0.0)
 	_folk.tully = tully
 	# In the stern by the winch, looking where they are all looking.
@@ -170,12 +172,13 @@ func _up(who: StringName) -> void:
 		(_folk[who] as Actor).rest = &"idle"
 		(_folk[who] as Actor).play(&"startled")
 
-## Marlow beside Tully, and Moss on the other side.
+## Marlow beside Tully, and Moss on the other side. Moss would hide Tully, who then sits further along, before the dark water.
 func _at_the_rail(there: bool) -> void:
 	_marlow.visible = there
 	if _moss:
 		_moss.position = Vector3(-1.0, 0.96, 3.4) if there else STERN
 		_moss.rotation_degrees.y = 57.0 if there else 78.0
+		(_folk.tully as Actor).position.z = 1.45 if there else TULLY_AT.z
 
 func _turn(yaw: float) -> void:
 	(_folk.tully as Actor).rotation_degrees.y = yaw

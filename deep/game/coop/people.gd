@@ -52,6 +52,7 @@ func recall() -> void:
 	_over = 0.0
 	var saved: Dictionary = Game.level_states.get("coop", {})
 	theirs = Loadout.from_dict(saved) if saved else Loadout.from_dict(Game.loadout.to_dict())
+	Meals.share_out()
 	_same_finds()
 	_keep()
 

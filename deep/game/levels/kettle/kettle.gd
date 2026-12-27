@@ -90,6 +90,8 @@ func _start_transform() -> Transform3D:
 
 func _start() -> void:
 	Holster.attach(player)
+	# The room is kept as it was left, and the last visit's goal with it
+	Game.set_objective(first_objective)
 	var stop := find_child(ARRIVALS[visit - 1], true, false) as Checkpoint
 	var door := find_child("FrontDoor", true, false) as KettleDoor
 	# Not when a save has put the player back somewhere else in the room.
@@ -222,10 +224,13 @@ func _watch_window() -> void:
 		await get_tree().create_timer(0.4, false).timeout
 		if not is_inside_tree() or not player.alive:
 			return
+		# The other one has waited for it, and this one is in the room with the window
+		if pale.passing and player.global_position.x > 9.0:
+			return
 		var to := pale.global_position - player.eye_position()
 		var looking := player.global_position.x > 9.0 and to.length() < 13.0 and (-player.view.camera.global_basis.z).dot(to.normalized()) > 0.9
 		patience = patience - 0.4 if looking and quiet() else 5.0
-	pale.go()
+	Coop.ask(pale, &"go")
 
 # ---- leaving -----------------------------------------------------------
 

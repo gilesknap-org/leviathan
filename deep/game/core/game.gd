@@ -27,7 +27,7 @@ const LEVELS: Array[Dictionary] = [
 	{id = &"kettle", title = "The Kettle", after = "The Kettle", planned = true, pair = true},
 	{id = &"heights", title = "Halden Heights", after = "Halden Heights", planned = true, pair = true},
 	{id = &"kettle", title = "The Kettle", after = "The Kettle", planned = true, pair = true},
-	{id = &"l2_workings", title = "The Workings", after = "The Workings", pair = false},
+	{id = &"l2_workings", title = "The Workings", after = "The Workings", pair = true},
 	{id = &"l3_cisterns", title = "The Cisterns", after = "The Cisterns", pair = false},
 	{id = &"topside", title = "Topside", after = "Topside", planned = true, pair = false},
 	{id = &"l4_fever", title = "The Fever", after = "The Fever", pair = false},
@@ -66,6 +66,8 @@ var seconds := 0.0
 ## Everything read or heard: [{id, title, text}].
 ## `later` marks what was found further on than the chapter being replayed.
 var journal: Array = []
+## Those of Tully's lines that help, once said: see Clues.
+var clues: Array = []
 ## Who and what is in Mr Lamb's height register: {id: {times, later}}. See core/heights.json.
 var measured := {}
 var objective := ""
@@ -89,6 +91,8 @@ var _needs: Array[Resource] = []
 var _busy := false
 ## A level has come into the tree and is being drawn for the first time. Its opening waits for that.
 var placing := false
+## The same, and until everything that may turn up in it has been drawn once too (Warmup): the game stands still again and again.
+var drawing := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -231,6 +235,7 @@ func new_game(difficulty_: int) -> void:
 	reached = []
 	completed = {}
 	journal = []
+	clues = []
 	measured = {}
 	openings = {}
 	seconds = 0.0
@@ -256,9 +261,9 @@ func start_level(id: StringName, at := -1) -> void:
 ## What they have as they come to this place in chapters(), for going back to it later.
 func _start_of(place: int) -> Dictionary:
 	return {loadout = loadout.to_dict(), flags = flags.duplicate(true), stats = stats.duplicate(), seconds = seconds,
-		step = place, turn = turn_of(place),
+		step = place, turn = turn_of(place), other = level_states.get("coop", {}).duplicate(true),
 		read = read_so_far().map(func(entry: Dictionary) -> String: return entry.id),
-		measured = measured_so_far()}
+		clues = Clues.so_far(), measured = measured_so_far()}
 
 ## Replay a level reached before, as it was first entered.
 func replay_level(id: StringName) -> void:
@@ -267,6 +272,10 @@ func replay_level(id: StringName) -> void:
 		return
 	var start: Dictionary = level_starts.get(String(id), {})
 	loadout = Loadout.from_dict(start.get("loadout", {}))
+	# The other player's things, in a game for two. Without any they get a copy of these
+	level_states.erase("coop")
+	if start.get("other"):
+		level_states["coop"] = start.other.duplicate(true)
 	openings.erase(String(id))
 	var seen := knows(flags)
 	flags = start.get("flags", flags).duplicate(true)
@@ -275,6 +284,8 @@ func replay_level(id: StringName) -> void:
 		for entry: Dictionary in journal:
 			if entry.id not in start.read:
 				entry["later"] = true
+	Clues.set_back(start.get("clues", []))
+	Clues.recall(flags)
 	if start.has("measured"):
 		for who: String in measured:
 			if who not in start.measured:
@@ -293,9 +304,12 @@ const RETRY_HEALTH := 50.0
 func retry() -> void:
 	stats.deaths += 1
 	var deaths: int = stats.deaths
+	var heard := clues
 	var data := SaveFile.read()
 	if StringName(data.level) == level_id and data.level:
 		restore(data)
+		# What they have been told they know.
+		clues = heard
 		stats.deaths = deaths
 	else:
 		var start: Dictionary = level_starts.get(String(level_id), {})
@@ -437,11 +451,13 @@ func _enter(id: StringName, fade := 0.8) -> bool:
 		await Ahead.prepare(made, _needs, self)
 	var ok := made != null and get_tree().change_scene_to_node(made) == OK
 	if ok:
+		drawing = true
 		if DisplayServer.get_name() != "headless":
 			await _first_look()
 		for i in 3:
 			await get_tree().process_frame
 		await Warmup.run(level as Level)
+		drawing = false
 	else:
 		get_tree().root.disable_3d = false
 		_packed_path = ""
@@ -503,7 +519,7 @@ func snapshot() -> Dictionary:
 		step = step, chapter = String(chapters()[step].id) if step < chapters().size() else "", turn = turn_of(step),
 		loadout = loadout.to_dict(), level_states = level_states.duplicate(true),
 		level_starts = level_starts.duplicate(true), reached = reached.duplicate(), completed = completed.duplicate(true),
-		stats = stats.duplicate(), journal = journal.duplicate(true), measured = measured.duplicate(true), openings = openings.duplicate(), seconds = seconds,
+		stats = stats.duplicate(), journal = journal.duplicate(true), clues = clues.duplicate(true), measured = measured.duplicate(true), openings = openings.duplicate(), seconds = seconds,
 		waiting = waiting,
 	}
 
@@ -524,6 +540,8 @@ func restore(data: Dictionary) -> void:
 	reached = data.reached
 	completed = data.completed
 	journal = data.journal
+	clues = data.clues
+	Clues.recall(flags)
 	measured = data.measured
 	openings.merge(data.openings)
 	stats.merge(data.stats, true)

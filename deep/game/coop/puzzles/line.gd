@@ -173,6 +173,10 @@ func ring(key: String) -> LineRing:
 static func chest(player: Node3D) -> Vector3:
 	return player.global_position + Vector3.UP * CHEST
 
+## How high above the feet it is drawn to be fastened: lower on somebody who crouches.
+static func belt(player: Player) -> float:
+	return minf(CHEST - 0.08, player.motor.eye * 0.62)
+
 func where(end: String) -> Vector3:
 	if end.begins_with("@"):
 		var who := Pair.by_slot(int(end.substr(1)))
@@ -344,7 +348,7 @@ func _trip(delta: float) -> void:
 	if not strung() or used < 1.5 or not (taut() or not ends[0].begins_with("@") and not ends[1].begins_with("@")):
 		return
 	for enemy: Node3D in get_tree().get_nodes_in_group(&"enemy"):
-		if _trip_wait.has(enemy.get_instance_id()) or not enemy.get("alive") or enemy.get("velocity").length() < 3.6:
+		if _trip_wait.has(enemy.get_instance_id()) or not enemy.get("alive") or enemy.get("velocity").length() < 3.6 or _hooked_to(enemy):
 			continue
 		var feet := enemy.global_position
 		for i in points.size() - 1:
@@ -353,6 +357,14 @@ func _trip(delta: float) -> void:
 				_trip_wait[enemy.get_instance_id()] = 3.0
 				_topple(enemy, near[0])
 				break
+
+## Nothing trips over a line that is made fast to itself.
+func _hooked_to(enemy: Node) -> bool:
+	for end in ends:
+		var at := ring(end) if not end.begins_with("@") else null
+		if at and enemy.is_ancestor_of(at):
+			return true
+	return false
 
 func _topple(enemy: Node3D, at: Vector3) -> void:
 	Sfx.play(&"plate_tear", at)

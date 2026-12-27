@@ -959,7 +959,7 @@ angle = 60.0
 shadow = "off"
 
 [node name="Light_desk2" type="Node3D" parent="Lights" unique_id=529036576]
-transform = Transform3D(-0.34202006, 0, -0.9396927, 0, 1, 0, 0.9396927, 0, -0.34202006, 39, 18.763, 38.95)
+transform = Transform3D(-0.31996194, 0, -0.9474304, 0, 1, 0, 0.9474304, 0, -0.31996194, 39.00176, 18.763, 38.931133)
 script = ExtResource("6_6wted")
 kind = "desk"
 energy = 1.2
@@ -994,7 +994,7 @@ angle = 60.0
 shadow = "off"
 
 [node name="Light_desk3" type="Node3D" parent="Lights" unique_id=388914188]
-transform = Transform3D(0.93969256, 0, -0.34202036, 0, 1, 0, 0.34202036, 0, 0.93969256, 44.95, 20.763, -19.2)
+transform = Transform3D(0.9533519, 0, -0.30186114, 0, 1, 0, 0.30186114, 0, 0.9533519, 44.95098, 20.763, -19.218658)
 script = ExtResource("6_6wted")
 kind = "desk"
 energy = 1.2
@@ -1140,7 +1140,7 @@ energy = 2.0
 reach = 6.0
 
 [node name="Light_desk4" type="Node3D" parent="Lights" unique_id=658527698]
-transform = Transform3D(-0.76604444, 0, 0.64278764, 0, 1, 0, -0.64278764, 0, -0.76604444, -67.461815, 33.4, 14.034783)
+transform = Transform3D(-0.84523535, 0, 0.53439426, 0, 1, 0, -0.53439426, 0, -0.84523535, -67.48531, 33.233887, 14.059777)
 script = ExtResource("6_6wted")
 kind = "desk"
 energy = 1.4

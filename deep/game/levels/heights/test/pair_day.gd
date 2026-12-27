@@ -1,6 +1,6 @@
 extends "res://levels/l1_station/test/pair_walk.gd"
-# Two games take the Kettle, Halden Heights and the Kettle again together, from Olwen's door to the card that says there is no
-# more for two yet, with keys and mouse only. Whoever's turn it is uses what is to be used; what needs both, both do.
+# Two games take the Kettle, Halden Heights and the Kettle again together, from Olwen's door to the car down to the
+# Workings, with keys and mouse only. Whoever's turn it is uses what is to be used; what needs both, both do.
 #   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/heights/test/pair_day.gd delay=40 loss=2 most=1500 rooms=0-2
 #   rooms=<from>-<to>   0 the Kettle, 1 the Heights, 2 the Kettle again; and the words of pair_walk.gd: +calm +swap +seed3 +tries9
 #   +bare  neither has found the rivet gun in Station Nine
@@ -244,17 +244,21 @@ func _chat(s: Array) -> void:
 	_good(read[0] > 0 and theirs == read[0], "both have read %s lines: %d" % [theirs, read[0]])
 	_hands(true)
 
+## Soup for each, one after the other.
 func _eat(s: Array) -> void:
 	var table := StringName("ate_k%d" % (_level as Kettle).visit)
-	if _my_turn():
-		var meals := get_tree().get_nodes_in_group(&"meal").filter(func(m: Meal) -> bool: return m.meal == "soup" and m.is_visible_in_tree())
-		if not _good(meals.size() == 1 and await _up_to(meals[0], s[0]), "there is soup"):
-			stuck += 1
-			return
-		_hands(false)
-		_good(await _press(meals[0].use_point(), func() -> bool: return bool(Game.flag(table)), 0.0), "and it is eaten")
-		_hands(true)
-	_good(await _ticks_until(func() -> bool: return Meals.eaten() == &"soup" and get_tree().get_nodes_in_group(&"meal").all(func(m: Meal) -> bool: return not m.is_visible_in_tree()), 60.0), "the table is cleared for both")
+	var mine := Meals.whose(table, 0 if host else 1)
+	for turn in 2:
+		if _my_turn() == (turn == 0):
+			var meals := get_tree().get_nodes_in_group(&"meal").filter(func(m: Meal) -> bool: return m.meal == "soup" and m.is_visible_in_tree())
+			if not _good(meals.size() == 1 and await _up_to(meals[0], s[0]), "there is soup"):
+				stuck += 1
+				return
+			_hands(false)
+			_good(await _press(meals[0].use_point(), func() -> bool: return bool(Game.flag(mine)), 0.0), "and it is eaten")
+			_hands(true)
+		_good(await _ticks_until(func() -> bool: return bool(Game.flag(Meals.whose(table, 0 if host == (_my_turn() == (turn == 0)) else 1))), 60.0), "by whoever's turn it was")
+	_good(await _ticks_until(func() -> bool: return Meals.eaten(0) == &"soup" and Meals.eaten(1) == &"soup" and get_tree().get_nodes_in_group(&"meal").all(func(m: Meal) -> bool: return not m.is_visible_in_tree()), 60.0), "the table is cleared for both")
 
 ## Both to the door, and one of them opens it.
 func _door(s: Array) -> void:
@@ -270,14 +274,11 @@ func _door(s: Array) -> void:
 		await _the_end()
 
 func _the_end() -> void:
-	_good(await _until(func() -> bool: return _level.hud._open is CoopRestScreen, 40.0), "both are told that there is no more yet")
-	var said: Array = _level.hud._open.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text.to_lower())
-	_good(said.any(func(t: String) -> bool: return "the kettle complete" in t), "after the Kettle: %s" % [said])
+	_good(await _until(func() -> bool: return Game.level_id == &"l2_workings" and _both(), 90.0), "the car takes both to the Workings")
 	_note("told")
 	await _until(func() -> bool: return _noted("told"), 30.0)
 	_bot.free()
 	if host:
-		_good(SaveFile.read().waiting, "and the save waits for it")
 		Coop.tale.go_home()
 	_good(await _until(func() -> bool: return Game.level == null and not Game.is_busy(), 30.0), "both have left")
 	_note("home")

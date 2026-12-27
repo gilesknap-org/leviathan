@@ -80,29 +80,29 @@ Whether it is fun, no test can say: two people play each step before the next is
 
 ## 8. The Workings for two
 
-*Design of 26 December 2026, for the director. Nothing of it is built. The rooms in [COOP_PUZZLES.md](COOP_PUZZLES.md) 8, 9 and 11 hold the drawings; where the two pages differ, this one counts.*
+*Design of 26 December 2026, for the director. Being built from 26 December, the Switchyard first. The rooms in [COOP_PUZZLES.md](COOP_PUZZLES.md) 8, 9 and 11 hold the drawings; where the two pages differ, this one counts.*
 
 The level's word is **weight**. Station Nine taught them to hold each other; here they are each other's load.
 
 ### The main puzzle: the Switchyard
 
-The same yard, wagons, moves and answer (`drive()`, `choices()` and the table of answers stay). For two, both wagons are sheeted over, and the controls are parted:
+*Built* (`puzzles/switchyard/engine_yard.gd`). The same yard, wagons, cells and answer; both wagons are sheeted over, and the controls are parted:
 
 | | In the cab | On the ground |
 |---|---|---|
-| **Does** | drives, one way or the other, while the lever is held | both points at the frame; the hook, by hand, at the engine |
+| **Does** | drives, one way or the other, while the lever is held | holds the points over at the frame (they are on springs, and lie for the near road by themselves); throws the hook by hand at the engine's nose |
 | **Knows** | the gauge: tons on the hook or in front (6 full, 1 empty). The signals, turned to face along the rails: which road each point is set to | where both wagons stand, and what the engine is about to touch |
-| **Cannot see** | past the hood and the wagon: which wagon it is, or how far | what is under the sheets, or which way a point lies |
+| **Cannot see** | past the cab's blind ends: which wagon it is, or how far | what is under the sheets |
 
-*They say:* "What have you got?" "One ton." "Wrong one, back." *First step:* the engine's lamps burn and its seat is empty, and the lever plate at the frame has two bare holes marked ENGINE. *Safe:* the engine sounds its horn and stops for anybody on the rails. It never moves unless somebody is in the seat, and whoever leaves the game leaves the seat. Alone for 30 s: sheets off, and all five controls are back at the frame (as `SteamDesk.split`).
+*They say:* "What have you got?" "One ton." "Wrong one, back." *First step:* the cab is lit and open, and three of the frame's five handles are bare holes. *Safe:* the engine sounds its horn and stops for anybody on the rails. It never moves unless somebody stands in the cab and holds a lever, and points do not turn under it. Alone for 30 s: sheets off, and all five handles are back at the frame; Tully can finish it from any place. `tests/test_yard_two.gd`: 854 places, all with a way on, and never both points at once.
 
 ### Places for two on the way
 
-**1. Timber Store: Dead Weight** (`CounterLift`, room 5), in place of `StoreStair` and `LadderUp`. One hangs on the cage to weigh it down, the other boards; then the other side is filled. Whoever is up hauls the partner up. *New:* your own weight is the tool. *First step:* the skip stands on the floor and trickles ore, the cage hangs at the deck with its ring lit, and one chain visibly joins them. It waits until `FightStoreHall` is won.
+**1. Timber Store: Dead Weight** (*built:* `pair_store.gd`, `CounterLift`, room 5), in place of `StoreStair` and `LadderUp`. One hangs on the cage to weigh it down, the other boards; then the other side is filled. Whoever is up hauls the partner up. *New:* your own weight is the tool. *First step:* the skip stands on the floor and trickles ore, the cage hangs at the deck with its ring lit, and one chain visibly joins them. It waits until `FightStoreHall` is won.
 **2. Lower ledge: Push Me** (`LineRing`, room 6), in place of the stair from phi -16 to 36. One swings under the bridge, the other hauls and pays out in time with it. *New:* rhythm. It is the nearest to Station Nine's shaft, so it is built last, and dropped if two people call it the same again. *First step:* the broken end of the stair hangs in plain sight, with a lamp on the stage and the wheel lit under the bridge between them. *Correction:* the stage at y -7.2 is too low. By my sums somebody swinging alone gets their hands to about -6.4, so it goes to about -5.5; the greybox decides.
-**3. East Face: the drills.** Nothing to build but the cue. The switches stand 20 m and 10 m from their bits (`SwitchRig1`, `SwitchRig2`): one lures, the other throws the switch. *First step:* the bit turns over once as the fight begins.
+**3. East Face: the drills.** Nothing to build but the cue. The switches stand 20 m and 10 m from their bits (`SwitchRig1`, `SwitchRig2`): one lures, the other throws the switch. *First step:* the bit turns over once as the fight begins (*built*).
 
-**The two-hander** stands in the culvert in place of `CulvertGate`, so that both are there before the ledge.
+**The two-hander** (*built:* `pair_culvert.gd`) stands in the culvert in place of `CulvertGate`, so that both are there before the ledge. A step beyond the last arch, for the pipe along the wall ends there: a leaf across it would slide through it. *Pictures of any place as two see it:* `coop/tests/stills.gd`; *bodies held there:* `levels/l2_workings/test/held.gd -- two at=…` (without `two` the pieces for two are not in the level).
 
 ### The big fights
 
@@ -114,7 +114,7 @@ The same yard, wagons, moves and answer (`drive()`, `choices()` and the table of
 | Pump House, yard | one side of the doors | the other side; more come for two, as everywhere |
 | **The Foreman** | hooks an arm plate, and takes a turn round a pillar | shoots what the plate hid; he then goes for the shooter, and the jobs change |
 
-For the Foreman: a ring at knee height on each of the six pillars (the Line trips a charge already), and a ring on each arm plate, which is new code in `foreman.gd`. A taut line round a pillar brings him to his knees; without a pillar he drags the holder. All of it is extra: the fight is won as before without it, also when one is down.
+For the Foreman, *built* (`pair_floor.gd`, `coop/puzzles/foreman_arms.gd`): a ring at knee height on each of the six pillars; a line from one to the next trips whatever charges across it. A lug on each arm, **bare once the grapple has torn off its plate**: so the plates come off as they do for one player, and the Line never takes the grapple's place. A line from the lug that runs round a pillar to somebody braced, or to a pillar's ring, brings him to his knees for 4 s, open. Then he goes for the other one, and that lug is good again after 20 s. With no pillar between them the holder's feet slip. All of it is extra: the fight is won as before without it, also when one is down, and the fight for one has none of it.
 
 ### Shut in, left behind, gone and back
 
@@ -133,12 +133,14 @@ For the Foreman: a ring at knee height on each of the six pillars (the Line trip
 
 ### Scenes and words
 
-Partner's places as in section 2: *pump_four* by the bucket, *foreman* a pace behind, *lift* at the far rail. None of the three puts a partner there yet.
-**New words, about 25, for Astra** (draft in `docs/copy` when this stands): the seat, the two ways to drive, leaving the cab, the gauge's plate; three hints in two states for each of the two jobs in the Switchyard; one line of Tully's each for Switchyard, Store, ledge and Foreman, spoken only while they are stuck; the notice about the incline stays.
+Partner's places as in section 2: *pump_four* by the bucket, *foreman* a pace behind, *lift* at the far rail: all three are in.
+**New words** for Astra: `docs/copy/workings_coop_draft.json`. Tully's lines are asked for in the level already and stay unsaid until their words are in `script.json`.
 
 ### Order
 
 `keep_progress`, the Switchyard, Dead Weight, the traps, rings on the pillars, Push Me, the arm plates, the scenes. Then `pair = true`.
+
+*27 December:* all but Push Me is built, and `pair = true`. Played from the balcony to the bottom of the shaft by two processes with keys and mouse (`levels/l2_workings/test/pair_shift.gd`), without wounds and with real fights: 16 to 26 minutes. The four places for two are played by `pair_rooms.gd`; the hoist twice in a row as well (`rooms=store+store`), for when both have fallen off the deck: the ore runs out of the skip, and it can be worked again. Not tried by people. For one player too: at the lift floor the way now leads to where the fight begins, and Tully names the grapple only to those who have it (`d2_boss_bare` is a draft).
 
 ## 9. The first step, in Station Nine
 
@@ -196,10 +198,10 @@ As now, every train throws the points behind it, so each train finds them differ
 
 - *Shooting gallery:* either starts it, both shoot for one card, and each has the house's rivets for as long as they stand there. It ends when the time is up or nobody is near.
 - *Big wheel:* it is held as long as one of the two is near. The other may fight, or watch. Both ride in one car.
-- *Tokens, keepsakes, meals, jukebox, desk bell:* gone, played, eaten or rung on both machines.
-- *A meal* is one order for both, as the flag is one; toast is an injector for each.
+- *Tokens, keepsakes, jukebox, desk bell:* gone, played or rung on both machines.
+- *A meal* is each player's own, one a visit: own plates, own benefit, own flags (`meal`, `meal_level`, `ate_k1` are Marlow's, the same with `_moss` are Moss's). A game saved while there was one order for both counts it for both.
 - *Darts and dominoes:* each on their own machine, also at the same time; one scoreboard, kept by the host.
-- *Being measured* is Marlow's: the words are said to Marlow. Moss reads along.
+- *Being measured* is for each, one at a time. Marlow has the words of the visit; Moss has `chatter.measure.moss` the first time, whenever that is, and after it the words of a later visit if Marlow has not had them. Marks and register entries are for both to see.
 - *Chats:* one at a time for both; either may start one, and both hear and read it. It ends when whoever began it walks off.
 - *The parade's bags* are one for each. Later gifts land by whoever has fewest rivets.
 

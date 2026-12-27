@@ -85,6 +85,11 @@ near the sea come from `shore.gdshaderinc`; `WorldFx` finds the sea by itself. L
   `DOUBLED=<level> run.sh test doubled` lists what a player can still see of them; what scripts build (`Mold`, `Build`) has to keep the rule itself.
   It counts what lies within 0.4 mm. A picture shows less: 0.05 mm apart nothing flickers, from 1 to 100 m and at any slant. `STAGE=k2` takes another visit,
   `EVERY=1` also what is hidden, `FOR_TWO=1` two players. It does not look at rock, scatter, whoever fights, or things while they move.
+- **Posters and signs lie wholly in front of their wall**, on one even face of it. Walls are not flat: panels, posts and bolts stand up to 0.1 m proud of the
+  face, and a poster has no thickness to spare. A poster's lowest point goes 3 mm in front of the proudest place under it; if that is a seam, a pipe or a post,
+  move it along to an even one. Over a kit door, `names.over` takes `back=0.33, deep=0.09`, in front of the frame. `POSTERS=<level> run.sh test posters` finds what
+  is behind something, stands off its wall or lies over an edge; `Hung.places` finds the nearest free places.
+- **A desk lamp is one thing.** `L.light("desk", ...)` brings its own; a `lamp_desk` piece within 0.3 m of it is taken for the same one, and only the light stays, in the piece's place.
 - **`ceil_light` brings its own lamp.** `room(..., circuit="power", lit=0.6, lamp=dict(style="flicker"))` ties them to a circuit, says how many work
   and passes `LightFixture` fields.
 - `floor=` may be a function `(i, k) -> (piece, yaw)` of the cell, for paths and borders. Floor tiles are never turned at random.
@@ -195,3 +200,4 @@ taller than the climb. Leave 0.35 m of the shaft clear behind the climber, and 1
 - Water is a rectangle: it shows in any cave that crosses its height inside it.
 - There is no separate navigation mesh for walls. Skitters climb by their own rays (core).
 - Rebuild the rock after any change to carving, scatter rules, rooms or doors; `dress` ignores those.
+- A window on to a carved space: put `L.window(lo, hi)` round it, or the rock's occluder hides the view from close up. Rock too.

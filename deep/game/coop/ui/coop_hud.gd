@@ -8,15 +8,23 @@ const EDGE := 70.0
 var _font := Look.font(&"SemiBold")
 var _shown := 0.0
 var _lesson := PromptLabel.new()
+var _taught := false
+@onready var _hud: Hud = (Game.level as Level).hud
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 
 func _ready() -> void:
-	_lesson.set_text("Tap {sense} to point. Hold for gestures.", 23)
+	_lesson.set_text(HowTo.text("point"), 23)
 	_lesson.modulate.a = 0.0
+	_lesson.alignment = BoxContainer.ALIGNMENT_CENTER
+	_lesson.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_lesson.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_lesson.offset_top = -345
+	_lesson.offset_bottom = -345
 	add_child(_lesson)
+	_hud.teachers.insert(_hud.teachers.find(_hud.hints), self)
 
 func _process(delta: float) -> void:
 	visible = Coop.active and not Story.in_cutscene
@@ -26,13 +34,28 @@ func _process(delta: float) -> void:
 	if is_instance_valid(partner) and (partner.health < 60.0 or partner.down or Game.in_combat()):
 		_shown = 2.0
 	_shown = maxf(_shown - delta, 0.0)
-	# Between the other hints and the subtitles
-	_lesson.position = Vector2((size.x - _lesson.size.x) * 0.5, size.y - 345.0)
-	_lesson.modulate.a = move_toward(_lesson.modulate.a, 1.0 if _teaching() else 0.0, delta * 3.0)
+	var teaching := _teaching()
+	if teaching:
+		Coop.signs.teach = maxf(Coop.signs.teach - delta, 0.0)
+	_lesson.modulate.a = move_toward(_lesson.modulate.a, 1.0 if teaching else 0.0, delta * 3.0)
 	queue_redraw()
 
+## Once begun it keeps its turn, through a fight or a menu too.
 func _teaching() -> bool:
-	return Coop.signs.teach > 0.0 and Coop.together() and not Coop.signs.choosing and not Game.in_combat() and not Game.is_busy()
+	var me := Coop.people._me()
+	if not waits() or not me or not me.controlled or me.in_menu or Coop.signs.choosing or Game.in_combat() or Game.is_busy():
+		return false
+	_taught = _taught or _hud.may_teach(self)
+	return _taught
+
+func waits() -> bool:
+	if Coop.signs.teach > 0.0 and Coop.together():
+		return true
+	_taught = false
+	return false
+
+func sign_up() -> Control:
+	return _lesson if _taught and waits() else null
 
 func _draw() -> void:
 	var camera := get_viewport().get_camera_3d()
