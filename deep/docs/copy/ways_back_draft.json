@@ -19,7 +19,7 @@
       "where": "deep/game/levels/kettle/layout.py, kettle.tscn",
       "when": "sign above that plate",
       "old": "LIFT:  up only.\nThen not up.",
-      "new": "LIFT\nUp and down. Never at the same time."
+      "new": "LIFT\nUp and down.\nNever at the same time."
     },
     {
       "id": "pause_checkpoint",

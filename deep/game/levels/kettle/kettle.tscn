@@ -1705,12 +1705,13 @@ high = 0.26
 style = "sign"
 
 [node name="Note116" type="Node3D" parent="Play" unique_id=354066751]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 1.6, 14.701)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 1.62, 14.701)
 script = ExtResource("16_e5rly")
 text = "LIFT
-Up and down. Never at the same time."
-wide = 0.26
-high = 0.14
+Up and down.
+Never at the same time."
+wide = 0.36
+high = 0.2
 
 [node name="FrontDoor" type="Node3D" parent="Play" unique_id=1270405509]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 3, 0, 10.1)

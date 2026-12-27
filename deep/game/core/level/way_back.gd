@@ -33,5 +33,5 @@ func _use(player: Player) -> void:
 
 ## A call plate with one button.
 func _build() -> void:
-	Build.part(self, Build.block(Vector3(0.16, 0.26, 0.03), 0.008), WorldMaterials.find("brass"))
-	Build.part(self, Build.tube(0.032, 0.032, 0.03, 16), WorldMaterials.find("steel_dark"), Vector3(0, 0, -0.02), Vector3(90, 0, 0))
+	Build.part(self, Build.block(Vector3(0.16, 0.26, 0.03), 0.008), WorldMaterials.find("steel_dark"))
+	Build.part(self, Build.tube(0.032, 0.032, 0.03, 16), Build.paint("c23a24", 0.0, 0.4, 0.6), Vector3(0, 0, -0.02), Vector3(90, 0, 0))
