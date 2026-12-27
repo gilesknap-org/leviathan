@@ -1,5 +1,6 @@
 {
 	"mended": true,
+	"rock_mended": true,
 	"exceptions": [
 		{"name": "Play/Raft", "why": "a broad cap adrift on the pool, to stand on"},
 		{"name": "Play/Pad", "why": "a cap adrift on the black lake"},

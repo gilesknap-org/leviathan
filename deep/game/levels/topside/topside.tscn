@@ -52,6 +52,7 @@
 [ext_resource type="Script" path="res://core/level/objective_marker.gd" id="50_gxae5"]
 [ext_resource type="Script" path="res://core/level/cutscene.gd" id="51_6t6jj"]
 [ext_resource type="Script" path="res://core/level/camera_shot.gd" id="52_0emvb"]
+[ext_resource type="Script" path="res://levels/topside/pair_mast.gd" id="53_pairm"]
 
 [sub_resource type="Gradient" id="Gradient_i3vlx"]
 interpolation_mode = 2
@@ -1059,6 +1060,9 @@ hold_time = 2.2
 enabled = false
 once = true
 extra_reach = 0.6
+
+[node name="PairMast" type="Node3D" parent="Play" groups=["coop_only"]]
+script = ExtResource("53_pairm")
 
 [node name="DrillStop" type="Node3D" parent="Play" unique_id=1372093447]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -54, 30.099998, 66.9)

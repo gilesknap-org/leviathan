@@ -583,6 +583,7 @@
 		"res://models/setpieces/eye.glb",
 		"res://puzzles/audio/water_loop_1.ogg",
 		"res://puzzles/cards/cards.tscn",
+		"res://puzzles/cards/ink.gdshader",
 		"res://puzzles/core/tank.gdshader",
 		"res://puzzles/locks/locks.tscn",
 		"res://puzzles/pictures/evidence_go.webp",

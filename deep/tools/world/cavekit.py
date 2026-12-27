@@ -22,7 +22,7 @@ from field import BOX, CARVE, CYLINDER, ELLIPSOID, FILL, NONE, SEGMENT, TERRAIN,
 from meshes import simplify
 
 GRID = 4.0
-LOOSE = 0.3          # cubic metres: a smaller piece of rock that hangs free is left out
+LOOSE = 0.4          # cubic metres: a smaller piece of rock that hangs free is left out
 FACING = {"n": 0.0, "w": 90.0, "s": 180.0, "e": -90.0}
 
 

@@ -102,6 +102,22 @@ func load_state(value: Variant) -> void:
 	_place(float(done) / HEAVES)
 	_winch.enabled = done < HEAVES
 
+func coop_told(what: StringName, _value: Variant) -> void:
+	if what == &"stuck" and not _busy:
+		_busy = true
+		_winch.enabled = false
+		_strain()
+
+## She does not move, and says so.
+func _strain() -> void:
+	TopsideSound.once("winch", _winch, -4.0, 8.0, 0.8)
+	# The guest hears this one from the host
+	if Coop.host:
+		Sfx.play(&"metal_groan", global_position, -4.0)
+	await get_tree().create_timer(1.6, false).timeout
+	_winch.enabled = done < HEAVES
+	_busy = false
+
 static func water_rising() -> bool:
 	return WorldFx.current != null and cos(WorldFx.current.time * TAU / WorldFx.current.breath_period) < -0.05
 
@@ -111,14 +127,24 @@ func _on_haul(_who: Player) -> void:
 	_busy = true
 	_winch.enabled = false
 	if not water_rising():
-		# She does not move, and says so
-		TopsideSound.once("winch", _winch, -4.0, 8.0, 0.8)
-		Sfx.play(&"metal_groan", global_position, -4.0)
-		await get_tree().create_timer(1.6, false).timeout
-		_winch.enabled = true
-		_busy = false
+		Coop.tell(self, &"stuck", null)
+		_strain()
 		return
 	done += 1
+	_haul()
+
+## Guest: the host has hauled, or it was so when this one came.
+func show_state(value: Variant) -> void:
+	var to := int(value) if value != null else 0
+	if to == done + 1 and not _busy:
+		done = to
+		_busy = true
+		_winch.enabled = false
+		_haul()
+	elif to != done:
+		load_state(to)
+
+func _haul() -> void:
 	TopsideSound.once("winch", _winch, 0.0, 10.0)
 	Sfx.play(&"metal_groan", global_position)
 	var from := float(done - 1) / HEAVES

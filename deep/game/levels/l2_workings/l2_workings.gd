@@ -74,6 +74,9 @@ func _start() -> void:
 		var swing: SkipSwing = get_node("Play/Swing" + side)
 		pull.used.connect(func(_p: Player) -> void: _drop(swing))
 	way_out($Play/PumpWatch as TriggerVolume, _pump_scene, _pump_waits)
+	# Whoever waited there for the other may have taken the fuse meanwhile, and the scene does not come in a fight
+	if not Coop.guest:
+		_fight(&"FightPump").completed.connect(_pump_scene)
 	($Play/TankWatch as TriggerVolume).player_entered.connect(func(_p: Player) -> void: _tank())
 	zone_entered.connect(_on_zone)
 	_quiet_rooms()

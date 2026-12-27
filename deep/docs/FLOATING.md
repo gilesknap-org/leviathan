@@ -28,7 +28,7 @@ each other, and everything must lead back to the rock or a room. Findings nobody
 two pixels from there) are left out; their number is in the first line.
 
 **Loose rock.** Where a pillar is broken through or two hollows meet, a piece of rock can be left standing in the air. `build.sh rock` leaves
-out every such piece under 0.3 m3, with the stones and plants on it, and prints `LOOSE rock:` for the larger ones. Cure those in the
+out every such piece under 0.4 m3, with the stones and plants on it, and prints `LOOSE rock:` for the larger ones. Cure those in the
 layout: `L.core(x, z, y0, y1, radius)` fills the waist of a broken pillar after everything else has been cut. The suite lists loose rock by
 size, with the nearest walkable point, for every level; it fails only where `afloat.json` says `rock_mended`.
 

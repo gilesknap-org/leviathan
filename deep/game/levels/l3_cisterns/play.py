@@ -131,7 +131,7 @@ def keepsakes(L):
 def words(L):
     T = L.log
     T("CageNotice", -11.64, 6.35, 62.5, "Lift Nine: load notice", "MAXIMUM LOAD: 12 PERSONS OR 1 CART.\n\nIf the lift stops between levels, remain calm and remain seated.\n\nThere are no seats. A request has been submitted.", yaw=90, pitch=103, reach=False)
-    T("LowDoorNote", 22.9, 2.46, 37.6, "Vance, on damp paper", "Slept here. Woke with the water at my chin and the door under it.\n\nEighteen seconds up, eighteen down. I have been to longer meetings, but none I minded so much.\n\nMove the bed.", yaw=20, reach=False)
+    T("LowDoorNote", 23.12, 2.472, 37.78, "Vance, on damp paper", "Slept here. Woke with the water at my chin and the door under it.\n\nEighteen seconds up, eighteen down. I have been to longer meetings, but none I minded so much.\n\nMove the bed.", yaw=20, pitch=-5, roll=1.2, reach=False)
     T("HighWater", 14.9, 1.78, -21.3, "Pencil on slate", "HIGH WATER\nHIGH WATER\nHIGH WATER\nHIGH WATER\n\nThe same line every time, to the width of the pencil. The sea outside has never once been this tidy.", yaw=-30, reach=False)
     T("RingsNote", -7.35, 18.64, -29.75, "Vance, under a lamp", "Broken pillar, middle pool. Cleaned the face with a wire brush.\n\nRings. Pale, dark, pale, dark, a thumbnail to the pair. I stopped counting at nine hundred.\n\nAsked Dunmore what kind of stone has rings. He said the expensive kind.", yaw=20)
     T("HouseRules", 5.3, 18.803, -50.65, "Rules of the house", "1. Low water, go by the floor. High water, go by the wall.\n\n2. When the air stops, so do you. The tall ones hunt by ear.\n\n3. Keep clear of the pale ones. They are tidying.\n\n4. Wash the cup.", yaw=-20)
@@ -187,3 +187,7 @@ def pair(L):
     """What two players have and one has not (deep/docs/COOP_STORY.md, section 12)."""
     # The Lock-keepers: four hand pumps between the shafts of the Drowned Stair (pair_locks.gd)
     L.node("PairLocks", (0, 0, 0), name="PairLocks", groups=["coop_only"])
+    # The Threads: Vance's lamp on the shore, a mirror on the terrace, steps and curtains that fear their light (pair_threads.gd)
+    L.node("PairThreads", (0, 0, 0), name="PairThreads", groups=["coop_only"])
+    # The Choir: two boards of pipes to listen at and to knock on, and threads across both galleries (pair_choir.gd)
+    L.node("PairChoir", (0, 0, 0), name="PairChoir", groups=["coop_only"])

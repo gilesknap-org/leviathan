@@ -90,6 +90,8 @@ def actors(L):
     x, z = land.KITE; L.node("TopsideKite", (x, g(x, z), z), name="Kite")
     x, z = land.CRATER; L.node("TopsideBlowhole", (x, land.CRATER_FLOOR, z), name="Blowhole")
     x, z = land.SADDLE; L.node("Marker3D", (x + 1.4, g(x + 1.4, z + 0.9), z + 0.9), 35, name="Trapped"); L.node("Interactable", (x + 0.85, g(x + 0.85, z + 2.35) + 1.0, z + 2.35), name="Lift", verb="Lift the mast", hold_time=2.2, once=True, enabled=False, extra_reach=0.6)
+    # For two, a bar at each end of it (pair_mast.gd; deep/docs/COOP_STORY.md, section 13)
+    L.node("PairMast", (0, 0, 0), name="PairMast", groups=["coop_only"])
     x, z = land.RIG; L.node("Interactable", (x + 1.0, g(x, z) + 1.3, z + 0.9), name="DrillStop", verb="Draw the drill out of her", hold_time=2.5, once=True, needs_flag="topside_rig", locked_text="Clear the drill site first", extra_reach=0.5)
     # Things for Biscuit: worth pointing at, and worth a sniff
     for n, x, z, flag in (("Bath", -14.5, 109.5, ""), ("Hut", -49.5, -92.5, ""), ("Seat", 8.0, 19.5, ""), ("West", -71, -8, ""), ("KiteString", 40, 100, "topside_kite"), ("Eye", -44.6, -95.2, "")): L.node("Marker3D", (x, g(x, z) + 0.4, z), name="Spot" + n, groups=["biscuit_spot"], meta=dict(flag=flag))
