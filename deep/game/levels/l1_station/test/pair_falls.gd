@@ -204,10 +204,10 @@ func _fall(from: String, show: bool) -> void:
 		if show:
 			print("FALLS from the %s %s: %.1f s, stood %.1f s at %s, ends at %s" % [from, (edge[0] as Vector3).snapped(Vector3.ONE * 0.1), clock - began, most, at.snapped(Vector3.ONE * 0.1), player.global_position.snapped(Vector3.ONE * 0.1)])
 
-## Where one can go on from: the overlook, the landings, the cradle, the shrine and the balcony.
+## Where one can go on from: the overlook, the landings, the cradle and its flap, the shrine and the balcony.
 func _home() -> bool:
 	var p := player.global_position
-	for spot: Array in [[Vector3(-6, -0.7, -66.4), Vector3(8, 1, -60)], [Vector3(-11.2, -4.3, -74.6), Vector3(-7.4, -3, -70)], [Vector3(-12.6, -8.3, -84), Vector3(-7.4, 0, -73.8)], [Vector3(-7.8, -4.4, -74.2), Vector3(2.7, -2.5, -68.2)],
+	for spot: Array in [[Vector3(-6, -0.7, -66.4), Vector3(8, 1, -60)], [Vector3(-11.2, -4.3, -74.6), Vector3(-7.4, -3, -70)], [Vector3(-12.6, -8.3, -84), Vector3(-7.4, 0, -73.8)], [Vector3(-7.8, -4.4, -74.2), Vector3(2.7, -2.5, -68.2)], [Vector3(0.3, -4.4, -68.5), Vector3(2.1, -2.5, -65.8)],
 			[Vector3(-8.4, -12.9, -72.2), Vector3(-2.4, -9, -62)], [Vector3(-1.2, -24.6, -96.2), Vector3(5.2, -22, -86.4)], [Vector3(-4.2, -24.3, -104), Vector3(4.2, -22, -95.8)]]:
 		if AABB(spot[0], spot[1] - spot[0]).has_point(p):
 			return true

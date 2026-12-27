@@ -295,7 +295,7 @@ func _node(id: String, flag: StringName) -> void:
 		_good(n._use.prompt(_player).begins_with("Pull the ring"), "it says why: %s" % n._use.prompt(_player))
 		_good(not await _press_long(n._use.global_position, func() -> bool: return bool(Game.flag(flag)), 4.0), "shut it does not burn")
 		_bot._key("use", false)
-	await _meet("shut")
+	await _meet("shut " + id)
 	if host:
 		_good(await _grip(ring, func() -> bool: return bool(Game.flag(flag)), 14.0), "one holds it open until it is burnt")
 		_bot._key("use", false)

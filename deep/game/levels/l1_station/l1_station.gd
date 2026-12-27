@@ -47,6 +47,18 @@ func _start() -> void:
 	_spanner()
 	_first_bite()
 	_waltz()
+	if Game.looking:
+		# Thrown long ago; now it leads back to the Kettle
+		var way_on: Switch = $Play/LiftSwitch
+		way_on.is_on = false
+		way_on.spent = false
+		way_on.verb = "to go down to the Kettle"
+		way_on.used.connect(func(p: Player) -> void:
+			p.set_control(false)
+			Game.go_through(&"kettle", "Play/StopDoor", "Play/CheckLift"))
+		var mark := ObjectiveMarker.new()
+		mark.leads_to = &"kettle"
+		way_on.add_child(mark)
 	# A reload brings the lamps back without the show
 	for flag: StringName in BREAKERS:
 		if Game.flag(flag):
@@ -62,6 +74,12 @@ func _start() -> void:
 	# Whoever comes back from a save stood in a zone before anybody listened
 	if zone:
 		_on_zone(zone, false)
+
+## Come back by the lift, one steps out of it.
+func _start_transform() -> Transform3D:
+	if Game.looking and Game.checkpoint_id == "Play/CheckLift":
+		return Transform3D(Basis(Vector3.UP, PI), Vector3(1.5, -23.95, -100.6))
+	return super()
 
 ## Saves of two from before December 27: what was thrown while the other one was still loading stayed up, and nobody had counted it.
 func _mend() -> void:

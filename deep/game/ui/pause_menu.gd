@@ -10,6 +10,8 @@ func _build() -> void:
 	add_child(menu)
 	var level := Game.level as Level
 	menu.add_child(heading(Game.title(), level.title if level else "Paused"))
+	if Game.looking:
+		menu.add_child(Look.label("Your story continues in %s" % Game.title_of(StringName(str(Game.looking.level))), 22, Look.DIM))
 	menu.add_child(space(46))
 	menu.add_child(button("Resume", close))
 	menu.add_child(button("Journal", func() -> void: push(JournalScreen.new())))
@@ -22,9 +24,10 @@ func _build() -> void:
 		CoopScreen.add_to_pause(self, menu)
 	if Coop.host:
 		menu.add_child(button("Load last checkpoint", func() -> void:
-			confirm("Go back to the last checkpoint? Anything since then is lost.", "Go back", _reload)))
+			confirm("Go back to the last checkpoint? You’ll keep everything you’ve found." if Game.looking else "Go back to the last checkpoint? Anything since then is lost.",
+				"Go back", _reload)))
 	menu.add_child(button("Return to title screen", func() -> void:
-		confirm(CoopScreen.exit_warning(), "Leave", _leave)))
+		confirm("Return to the title screen? You’ll keep everything you’ve found." if Game.looking else CoopScreen.exit_warning(), "Leave", _leave)))
 	var side := column(26)
 	side.set_anchors_and_offsets_preset(PRESET_RIGHT_WIDE)
 	side.offset_left = -560

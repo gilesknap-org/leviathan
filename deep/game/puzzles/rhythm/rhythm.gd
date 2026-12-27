@@ -343,6 +343,7 @@ func _clear(beads: Array[MeshInstance3D]) -> void:
 		var paint: StandardMaterial3D = b.material_override
 		var tween := b.create_tween()
 		tween.tween_property(paint, "albedo_color:a", 0.0, 0.25)
+		b.set_meta(&"tweens", b.get_meta(&"tweens", []) + [tween])
 
 func _show_bead(bead: MeshInstance3D, after: float, tone: Color) -> void:
 	var x := minf(LEFT + after * THREAD, -LEFT + 0.6)

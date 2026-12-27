@@ -112,6 +112,11 @@ There’s one saved game. **New game** replaces it.
 Choose **Chapters** on the title screen and pick a chapter you’ve reached. You start with the gear
 you had when you entered it. **Restart chapter** replaces your last checkpoint. Later chapters stay open.
 
+You can walk back to places you’ve already visited. With two players, go through the door together.
+Everything is as you left it. The dead stay dead, anything you ran past is still there, and what you
+used up stays used up. Anything you find is saved straight away. Choose **Continue** on the title
+screen to pick up the story where you left off.
+
 ## If it runs slowly
 
 Open **Settings > Picture** and try these in order:

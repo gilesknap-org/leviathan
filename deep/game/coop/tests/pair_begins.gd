@@ -107,4 +107,4 @@ func _by(hoist: Interactable, to: StringName) -> void:
 		_good(hoist.prompt(_player) != "Wait for Marlow", "now it can be used: %s" % hoist.prompt(_player))
 		Coop.people.use(hoist)
 	if not _good(await _until(func() -> bool: return Game.level_id == to, 20.0), "both go to %s" % to):
-		_say("   in a fight %s, away %s, here %s, there %s, the hoist says %s" % [Game.in_combat(), Game.away, _player.global_position, _pal().global_position, hoist.prompt(_player)])
+		_say("   in a fight %s, away %s, here %s, there %s, the hoist says %s" % [Game.in_combat(), Game.looking, _player.global_position, _pal().global_position, hoist.prompt(_player)])

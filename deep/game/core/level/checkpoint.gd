@@ -32,6 +32,9 @@ func spawn_transform() -> Transform3D:
 
 func _physics_process(delta: float) -> void:
 	_again -= delta
+	# Used up long ago, it still is where a fall leads back to
+	if used and Game.looking and has_player() and Game.level.player.alive:
+		Game.checkpoint_id = save_key()
 	# Wait out a fight that spilled in here.
 	if used or _again > 0.0 or not has_player() or Game.in_combat():
 		return
