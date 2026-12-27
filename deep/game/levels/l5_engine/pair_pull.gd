@@ -9,6 +9,7 @@ const RESTS := 1.9
 const ONE := 0.052
 const BOTH := 0.105
 const BITES := 1.2
+const REACH := 0.9
 const GRIPS: Array[String] = ["Grip0", "Grip1"]
 
 var pull: EnginePull
@@ -29,16 +30,19 @@ var _groan: Node
 
 func _ready() -> void:
 	super()
-	var side := EngineBoreAxis.UP.cross(Vector3.UP).normalized()
 	for i in 2:
 		var h := Handle.new()
 		h.name = GRIPS[i]
 		h.verb = "to pull the bore"
-		h.extra_reach = 0.9
+		h.extra_reach = REACH
 		h.enabled = false
 		add_child(h)
-		h.position = side * (0.62 if i else -0.62)
+		h.position = _place(i)
 		_ends.append(h)
+
+## The grips go up with the clamp, as far as it has come.
+func _place(i: int) -> Vector3:
+	return EngineBoreAxis.UP.cross(Vector3.UP).normalized() * (0.62 if i else -0.62) + EngineBoreAxis.UP * _shown * EnginePull.SLIDE
 
 func state() -> Variant:
 	return [wanted, one, snappedf(pull.done, 0.002), snappedf(tired[0], 0.05), snappedf(tired[1], 0.05), slipped[0], slipped[1], _jerks]
@@ -125,6 +129,10 @@ func follow(delta: float) -> void:
 	_shown = lerpf(_shown, pull.done, 1.0 - exp(-14.0 * delta))
 	if Coop.guest or on:
 		pull.show_at(_shown)
+	for i in 2:
+		_ends[i].position = _place(i)
+		# Whoever stands where they began still has it in their hands
+		_ends[i].extra_reach = REACH + _shown * EnginePull.SLIDE
 	if _jerks != _heard:
 		_heard = _jerks
 		Sfx.play(&"spanner_hit_metal", global_position, 2.0, 0.55)

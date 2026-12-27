@@ -1,6 +1,6 @@
 extends "res://levels/l4_fever/test/pair_fever.gd"
 # Two games go through what the Engine asks of two (deep/docs/COOP_STORY.md, section 16).
-#   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l5_engine/test/pair_engine.gd delay=40 loss=2 most=400 rooms=sight+feeds   or leave, come, up, ring, bore, strokes, words, out; the last four in this order
+#   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l5_engine/test/pair_engine.gd delay=40 loss=2 most=400 rooms=sight+feeds   or leave, come, up, iron, ring, bore, strokes, words, out; the last four in this order
 
 func play(args: PackedStringArray) -> void:
 	_port = int(args[1])
@@ -167,6 +167,36 @@ func _come() -> void:
 	_good(theirs == words.now() and words.at == 1 and words.now()[1].size() == 1, "both are at the same word, after the same note, by the same hand: %s and %s" % [words.now(), theirs])
 	_good(words.is_visible_in_tree() and words.chime.enabled, "with the cards and the irons here")
 
+## The guest turns from one iron to the next and presses at once: it is that one that rings, every time.
+func _iron() -> void:
+	await _quiet_fights()
+	await _flags([&"l5_seen", &"l5_feed_1", &"l5_feed_2", &"l5_feed_3", &"l5_brood_dead", &"l5_pulled"])
+	if host:
+		_level.call("_say", &"words")
+	var chime: EngineChime = (_level.get("words") as EngineWords).chime
+	_good(await _ticks_until(func() -> bool: return chime.enabled, 6.0), "the irons can be rung")
+	_put(_land(chime.global_position + chime.global_basis.z * 1.1 + chime.global_basis.x * (2.6 if host else 0.0) + Vector3.UP))
+	var rung: Array[StringName] = []
+	chime.struck.connect(func(note: StringName) -> void: rung.append(note))
+	await _meet("before the irons")
+	await _secs(1.0)
+	var row := range(chime._bars.size())
+	row.sort_custom(func(a: int, b: int) -> bool: return chime._bars[a].position.x < chime._bars[b].position.x)
+	var wanted: Array[StringName] = []
+	for i in range(1, row.size()):
+		wanted.append(EngineVoice.NOTES[row[i]])
+		if not host:
+			for k in 40:
+				_look(chime._bars[row[i - 1]].global_position)
+				await _tick()
+			# All at once, as with a flick of the mouse
+			var to: Vector3 = chime._bars[row[i]].global_position - _player.view.aim_origin()
+			_player.view.set_facing(atan2(-to.x, -to.z), atan2(to.y, Vector2(to.x, to.z).length()))
+			Coop.people.use((chime._bars[row[i]] as EngineLug).touch)
+		await _ticks_until(func() -> bool: return rung.size() >= i, 2.0)
+		await _meet("iron %d" % i)
+	_good(rung == wanted, "each iron pressed is the one that rings: %s of %s" % [rung, wanted])
+
 # ---- the bore ----------------------------------------------------------
 
 func _bore() -> void:
@@ -200,8 +230,19 @@ func _bore() -> void:
 		_good(p.pull.done < 0.02, "and it slides back: %.2f" % p.pull.done)
 		# In turns, and both at once where it bites
 		var turn := 0
+		var again := false
 		var time := Coop.clock()
 		while p.wanted and Coop.clock() - time < 90.0:
+			if not again and p.pull.done > 0.66:
+				# By hand, from where one stood to begin with: the grip has gone up with the clamp
+				again = true
+				grip.call(0, false)
+				grip.call(1, false)
+				var bar := (_level.get("bore") as EngineBore)._bar
+				_good(p._ends[0].position.length() > 1.4 and absf(p._ends[0].position.dot(EngineBoreAxis.UP) - bar.position.y) < 0.15, "the grips have gone with it: %.2f and %.2f m" % [p._ends[0].position.dot(EngineBoreAxis.UP), bar.position.y])
+				_good(await _grip(p._ends[0], func() -> bool: return p._held.get("Grip0", {}).has(0), 4.0), "and can be taken there")
+				_bot._key("use", false)
+				await _ticks_until(func() -> bool: return not p._held.get("Grip0", {}).has(0), 2.0)
 			if p.at_catch():
 				if p.tired[0] < 0.4 and p.tired[1] < 0.4:
 					grip.call(0, true)

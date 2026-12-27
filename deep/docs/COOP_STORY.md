@@ -439,4 +439,4 @@ The same four words on the same seven irons, said together: no two notes of a wo
 
 *In Step* at the feed lines wants a second wheel out of sight of the first, and there is no place for one. The chord that stuns the Brood Mother needs two forks.
 
-*Checked by* `levels/l5_engine/test/pair_engine.gd` (rooms sight, feeds, ring, bore, strokes, words, out).
+*Checked by* `levels/l5_engine/test/pair_engine.gd` (rooms sight, feeds, ring, leave, come, up, iron, bore, strokes, words, out).
