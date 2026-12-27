@@ -715,9 +715,13 @@ func next() -> void:
 
 ## The last chapter there is for two: a card that says so, back to where a game is chosen, and on from there once there is more.
 func rest() -> void:
-	if Game.level_id != &"l2_workings" and host:
-		Game.start_level(&"l2_workings")
-	check(await until(func() -> bool: return Game.level_id == &"l2_workings" and settled_now(), 30.0), "both are in the last chapter for two")
+	var last: StringName = Coop.chapters()[-1].id
+	if not Coop.more_to_come():
+		return
+	var after: StringName = Game.LEVELS[Game.level_index(last) + 1].id
+	if Game.level_id != last and host:
+		Game.start_level(last)
+	check(await until(func() -> bool: return Game.level_id == last and settled_now(), 30.0), "both are in the last chapter for two")
 	await meet("go")
 	if host:
 		Game.loadout.give_ammo(&"rivets", 7)
@@ -727,11 +731,11 @@ func rest() -> void:
 	var was: int = Coop.tale.epoch
 	(level.hud._open as Summary)._go_on()
 	check(await until(func() -> bool: return level.hud._open is CoopRestScreen), "both are told that there is no more yet")
-	check(Coop.tale.epoch == was and Game.level_id == &"l2_workings", "nobody is taken anywhere")
+	check(Coop.tale.epoch == was and Game.level_id == last, "nobody is taken anywhere")
 	var had: Dictionary = Game.loadout.to_dict()
 	if host:
 		var save := SaveFile.read()
-		check(save.waiting and save.level == "l2_workings" and save.level_starts.has(Game.CARRIED), "the save waits for the next chapter")
+		check(save.waiting and save.level == last and save.level_starts.has(Game.CARRIED), "the save waits for the next chapter")
 	await meet("told")
 	if host:
 		Coop.tale.go_home()
@@ -746,13 +750,13 @@ func rest() -> void:
 		check(page.get(&"_status").text.begins_with("You are in"), "Moss is told to wait")
 	await meet("home")
 	# Another chapter has opened by the time they play again.
-	Coop.trying = [&"l2_workings", &"l3_cisterns"] as Array[StringName]
+	Coop.trying = [last, after] as Array[StringName]
 	if host:
 		Game.open_what_waited()
 		var save := SaveFile.read()
-		check(not save.waiting and save.level == "l3_cisterns" and save.reached.has("l3_cisterns"), "the save now stands at the new chapter")
+		check(not save.waiting and save.level == after and String(after) in save.reached, "the save now stands at the new chapter")
 		Game.continue_game()
-	check(await until(func() -> bool: return Game.level_id == &"l3_cisterns" and settled_now(), 30.0), "both go on into it")
+	check(await until(func() -> bool: return Game.level_id == after and settled_now(), 30.0), "both go on into it")
 	var has := Game.loadout.to_dict()
 	check(str(has.reserve) == str(had.reserve) and str(has.weapons) == str(had.weapons), "with what they carried: %s and %s; before, %s and %s" % [has.reserve, has.weapons, had.reserve, had.weapons])
 	await compare("on")
