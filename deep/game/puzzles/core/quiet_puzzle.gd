@@ -44,6 +44,9 @@ var _music_was := &""
 ## Guest: piece -> when its own hand last moved it.
 var _moved_at := {}
 var _lamp_was := true
+## Two players: seconds the weapons stay up, because something hunts within sight.
+var _danger := 0.0
+var _look_wait := 0.0
 
 func _ready() -> void:
 	add_to_group(&"persistent")
@@ -143,6 +146,12 @@ func _leave(player: Player) -> void:
 		player.view.lamp_on = _lamp_was
 	if music and Music._base == music and _music_was:
 		Music.set_state(_music_was)
+	if _danger > 0.0:
+		_danger = 0.0
+	else:
+		_draw(player)
+
+func _draw(player: Player) -> void:
 	var arms := player.arsenal
 	if arms.has_method(&"holster"):
 		arms.call(&"holster", false)
@@ -162,6 +171,29 @@ func _rest_weapons(player: Player) -> void:
 	arms._trigger = 0.0
 	arms.hands.lower()
 
+## One of two may be in here while the other fights outside, and what hunts them comes in. Whoever sees it has their weapon back,
+## until nothing has been seen for a while. One player alone brings nobody along but by their own feet, and has it as it was.
+func _watch(player: Player, delta: float) -> void:
+	_look_wait -= delta
+	if _look_wait <= 0.0:
+		_look_wait = 0.2
+		if Coop.together() and _hunted(player):
+			if _danger <= 0.0:
+				_draw(player)
+			_danger = 4.0
+	_danger = maxf(_danger - delta, 0.0)
+
+func _hunted(player: Player) -> bool:
+	var eye := player.view.aim_origin()
+	for e: Enemy in get_tree().get_nodes_in_group(&"enemy"):
+		if not e.alive or not e.is_hunting() or not e.is_visible_in_tree():
+			continue
+		var at := e.global_position + Vector3.UP * e.body_height * 0.6
+		var gap := eye.distance_to(at)
+		if gap < 3.0 or gap < 20.0 and not get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(eye, at, Layers.WORLD)):
+			return true
+	return false
+
 func _physics_process(delta: float) -> void:
 	_age += delta
 	var me: Player
@@ -173,14 +205,16 @@ func _physics_process(delta: float) -> void:
 			aimed.warm(false, 1.0)
 			aimed = null
 		return
-	_rest_weapons(me)
+	_watch(me, delta)
+	if _danger <= 0.0:
+		_rest_weapons(me)
 	if me.controlled:
 		_aim(me)
 		# What lights is what answers, in the same moment.
 		if me.interact.target != aimed and (aimed or me.interact.target is PuzzlePiece):
 			me.interact.look_again()
 		var target := me.interact.target as PuzzlePiece
-		if target and target.puzzle == self and Input.is_action_just_pressed(&"fire"):
+		if target and target.puzzle == self and _danger <= 0.0 and Input.is_action_just_pressed(&"fire"):
 			target.take(me, &"fire")
 		if Input.is_action_just_pressed(&"sense"):
 			_remind()
