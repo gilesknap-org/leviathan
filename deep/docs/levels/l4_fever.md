@@ -98,6 +98,7 @@ torn lines, cross on the lull; (3) the wound closes behind: keep moving. If a wa
 opens the side way at (-8,-6.6,-204), which rejoins beside the way out.
 
 Three rings of the bore shut once everybody is past them. Whoever of a fight is still behind one no longer counts.
+Nobody is kept from going back: a ring that has shut parts again for whoever comes up to it, and shuts once everybody is well past it.
 
 **The end.** The last ring shuts behind the rig, and the light comes from the side: the bore has torn into something that was never sick. Torn
 lips, rags of coloured skin, and a warm draught of gold, coral, sea-green and violet, all the colours the level has withheld. The player walks

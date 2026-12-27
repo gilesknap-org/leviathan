@@ -614,20 +614,31 @@ func _floor_entrance(zone: EncounterZone, at: Vector3) -> Node3D:
 				best = door
 	return best
 
-## Each machine shuts its own valves, and both go by whoever is furthest back.
+## How near one has to come to a ring that has healed shut for it to part again.
+const PARTS := 4.0
+
+## Each machine shuts its own valves, and both go by whoever is furthest back. Nobody is kept from going back: a ring that has
+## shut parts again for whoever comes up to it, and stays open until they are all well past it once more.
 func _close_behind() -> void:
 	var s := INF
 	for p in Coop.players():
 		s = minf(s, rig.distance(p.global_position))
+	var shut := -1.0
 	for id: String in CLOSING:
 		var v: FeverValve = _part(id)
-		if v and v.want and s > CLOSING[id]:
-			var ring: float = rig.distance(v.global_position)
-			v.closed.connect(func() -> void: _shut_at = maxf(_shut_at, ring), CONNECT_ONE_SHOT)
+		if not v:
+			continue
+		var ring: float = rig.distance(v.global_position)
+		if not v.want and Coop.players().any(func(p: Player) -> bool: return absf(rig.distance(p.global_position) - ring) < PARTS and p.global_position.distance_to(v.global_position) < v.radius + 3.0):
+			v.unlock()
+		if not v.want and v.open <= 0.0:
+			shut = maxf(shut, ring)
+		if v.want and s > CLOSING[id]:
 			v.shut()
 			for w: Warden in escort.living():
 				if rig.distance(w.global_position) < ring + 2.0:
 					escort.fetch(w)
+	_shut_at = shut
 
 func _end() -> void:
 	if finished or not player.alive:
