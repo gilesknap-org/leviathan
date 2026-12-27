@@ -70,7 +70,7 @@ func _start() -> void:
 		pull.get_parent().add_child(pair_pull)
 	Coop.tale.readied.connect(_tell_newcomer)
 	Story.cutscene_finished.connect(func(id: StringName) -> void:
-		if Coop.guest and id == &"cs_ending":
+		if Coop.guest and id == &"cs_ending" and (_leaving or Game.flag(&"l5_out")):
 			_last_picture())
 	heart.cracked.connect(_crack_shell)
 	Game.flag_changed.connect(_on_flag)
@@ -466,6 +466,7 @@ func coop_told(what: StringName, value: Variant) -> void:
 			_risen = _risen or value == Coop.number(player)
 		&"aboard":
 			if Coop.guest:
+				_leaving = true
 				player.set_control(false)
 				hud.visible = false
 		&"late":
