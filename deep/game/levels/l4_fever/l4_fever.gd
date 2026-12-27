@@ -152,11 +152,20 @@ func _kin() -> void:
 		if not w:
 			continue
 		if truce and id in FeverEscort.NAMES:
-			w.queue_free()
+			# After a reload they come anew. Where the host's still stand, the guest's stay with them: Coop.foes clears away the rest.
+			if Coop.guest:
+				escort.let_by(w)
+			else:
+				w.queue_free()
 		elif truce:
 			_tend(w, id)
 		else:
+			# Nobody is hunted here, least of all whoever waits in the court for the other
+			if not Coop.guest:
+				w.set_physics_process(false)
 			w.damaged.connect(func(_h: Hit) -> void:
+				if _met:
+					return
 				w.health = w.max_health
 				_meet_together())
 	if truce:
