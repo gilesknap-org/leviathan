@@ -1,6 +1,7 @@
 class_name FeverNode extends Node3D
 # An infected node: shut while any of its feeders live, then open, then burnt by the player. l4_fever.gd listens for the
 # flag and lets the cure run outwards. Feeders are FeverFeeder children, or any in group `feeders`.
+# With two it folds up again unless one of them holds it open: NodeSinew.
 
 @export var flag := &""
 ## Group name its feeders carry.
@@ -12,6 +13,9 @@ signal burnt
 
 const HERE := "res://levels/l4_fever/"
 var is_open := false
+## Only with two, and how far it lets the petals open.
+var sinew: NodeSinew
+var spread := 0.0
 var _use: Interactable
 var _petals: ShaderMaterial
 var _dry := 4.0
@@ -60,6 +64,12 @@ func _ready() -> void:
 	body.position.y = -1.4
 	_use.add_child(body)
 	_use.used.connect(func(_p: Player) -> void: burn())
+	Game.flag_changed.connect(_on_flag)
+	if Coop.active and Coop.paired:
+		sinew = NodeSinew.new()
+		sinew.name = "Sinew"
+		sinew.node = self
+		add_child(sinew)
 	if Game.flag(flag):
 		_burn = 1.0
 		_open = 1.0
@@ -88,8 +98,19 @@ func _count(tell: bool) -> void:
 	FeverSound.once("node_open", self, 0.0, 14.0)
 	Sfx.play(&"brood_birth", global_position)
 	Fx.shake(0.35, global_position, 20.0)
-	Game.set_objective("Burn out the node")
+	Game.set_objective("Burn out the node" if not sinew or sinew.one else "One holds the node open, the other burns it")
 	opened.emit()
+
+## With two: shut, it says what it wants.
+func held_open(yes: bool) -> void:
+	_use.needs_flag = &"" if yes else &"l4_never"
+	_use.locked_text = "It has folded up. Pull the ring to open it"
+
+## The host burnt it: here it is only seen and heard.
+func _on_flag(id: StringName, value: Variant) -> void:
+	if id == flag and value and Coop.guest:
+		_use.enabled = false
+		FeverSound.once("cure", self, 3.0, 40.0)
 
 func burn() -> void:
 	if Game.flag(flag):
@@ -128,7 +149,7 @@ func _process(delta: float) -> void:
 	var burnt_out: bool = Game.flag(flag) == true
 	if not burnt_out and not is_open:
 		_cough(delta)
-	_open = move_toward(_open, 1.0 if is_open or burnt_out else 0.0, delta * 0.7)
+	_open = move_toward(_open, 1.0 if burnt_out else spread if sinew and is_open else float(is_open), delta * (3.0 if sinew else 0.7))
 	_burn = move_toward(_burn, 1.0 if burnt_out else 0.0, delta * 0.35)
 	_petals.set_shader_parameter(&"open", _open)
 	_petals.set_shader_parameter(&"burnt", _burn)
