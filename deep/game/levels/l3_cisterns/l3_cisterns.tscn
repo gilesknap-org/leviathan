@@ -4401,7 +4401,7 @@ If the lift stops between levels, remain calm and remain seated.
 There are no seats. A request has been submitted."
 
 [node name="LowDoorNote" type="Node3D" parent="Play" unique_id=2044119568]
-transform = Transform3D(0.9396926, 0, 0.34202012, 0, 1, 0, -0.34202012, 0, 0.9396926, 23.12, 2.487, 37.78)
+transform = Transform3D(0.9388623, -0.04948192, 0.3407187, 0.02086273, 0.9959762, 0.08715574, -0.3436603, -0.07471892, 0.9361168, 23.12, 2.472, 37.78)
 script = ExtResource("43_rlcqn")
 title = "Vance, on damp paper"
 text = "Slept here. Woke with the water at my chin and the door under it.
