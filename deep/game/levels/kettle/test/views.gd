@@ -1,0 +1,30 @@
+extends SceneTree
+# What the Kettle looks like to whoever comes in: the same places each time, through the player's own eyes, without words on
+# the picture. tools/kettle/views.sh runs it.
+#   run.sh render --fixed-fps 60 --script res://levels/kettle/test/views.gd -- out=<folder> [visit=1] [only=door,back] [lamp=0]
+#   cost=1   no pictures: the graphics card's time for each of them, in milliseconds (without --fixed-fps, at SIZE=3840x2160)
+
+## Where the feet are, and what is looked at.
+const VIEWS := {
+	door = [Vector3(3.0, 0, 9.6), Vector3(5.0, 1.3, 1.5)],			# the first sight of it, on the threshold
+	outside = [Vector3(3.15, 0, 12.7), Vector3(3.3, 1.4, 5.0)],		# cold concrete, and a warm room behind a steel door
+	hatch = [Vector3(1.9, 0, 2.2), Vector3(3.9, 1.3, -1.5)],
+	kit = [Vector3(11.0, 0.6, 5.9), Vector3(13.1, 1.35, 3.9)],
+	chairs = [Vector3(10.2, 0.6, 3.4), Vector3(13.6, 1.3, 7.2)],
+	back = [Vector3(4.2, 0, 5.4), Vector3(2.9, 1.3, 10.1)],			# turned round: the inside of the door
+	# Where one stands to work Kit's charts: every corner of the sheets has to be seen. The third number is the height of the eyes.
+	board = [Vector3(12.26, 0.6, 3.1), Vector3(13.4, 1.8, 3.1)],
+	board_left = [Vector3(12.26, 0.6, 2.5), Vector3(13.4, 1.8, 3.1)],
+	board_right = [Vector3(12.26, 0.6, 3.7), Vector3(13.4, 1.8, 3.1)],
+	board_moss = [Vector3(12.26, 0.6, 3.1), Vector3(13.4, 1.8, 3.1), 1.686],
+}
+
+func _init() -> void:
+	_run.call_deferred()
+
+func _run() -> void:
+	await process_frame
+	var stage: Node = load("res://levels/kettle/test/views_stage.gd").new()
+	root.add_child(stage)
+	await stage.take(OS.get_cmdline_user_args(), VIEWS)
+	quit()
