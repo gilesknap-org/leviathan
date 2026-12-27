@@ -370,7 +370,7 @@ func _at_the_wound() -> void:
 		pair_pull.wanted = true
 	else:
 		pull.enabled = true
-	Game.set_objective("Pull the bore out together" if Coop.together() else "Pull the bore")
+	Game.set_objective("Take turns to pull the bore out" if Coop.together() else "Pull the bore")
 
 func _pulled() -> void:
 	Game.set_flag(&"l5_pulled")
@@ -476,7 +476,7 @@ func _on_stroke(count: int) -> void:
 	if count < EngineRhythm.STROKES:
 		var how := "Strike again when all nine lamps are lit"
 		if rhythm.in_two():
-			how = "Strike together when all nine lamps are lit" if count == EngineRhythm.STROKES - 1 else "Now the other one, when all nine lamps are lit"
+			how = "Strike together when all nine lamps are lit" if count == EngineRhythm.STROKES - 1 else "If you did not strike first, strike when all nine lamps are lit"
 		Game.set_objective(how)
 
 ## Three strokes, nine seconds apart, and still nothing. But nobody has said hello.
@@ -484,7 +484,7 @@ func _kept() -> void:
 	Game.set_objective("")
 	await get_tree().create_timer(9.0, false).timeout
 	_say(&"words")
-	Game.set_objective("Play the words together, a note each in turn" if words.in_two() else "Play the words on the chimes")
+	Game.set_objective("Play the words on the chimes, taking turns after each note" if words.in_two() else "Play the words on the chimes")
 
 ## She has heard GO, and said it back. One more bar of nothing. Then her own beat.
 func _said_go() -> void:

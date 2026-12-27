@@ -119,7 +119,7 @@ func follow(delta: float) -> void:
 	for h in _ends:
 		h.enabled = on
 		mine = mine or is_instance_valid(h.holder)
-		h.waiting = "Let go, and rest your hands" if slipped[me] or tired[me] > 0.72 else "Pull at the same time" if at_catch() else ""
+		h.waiting = "Let go and rest your hands" if slipped[me] or tired[me] > 0.72 else "Pull at the same time" if at_catch() else ""
 	if not wanted:
 		return
 	_shown = lerpf(_shown, pull.done, 1.0 - exp(-14.0 * delta))
