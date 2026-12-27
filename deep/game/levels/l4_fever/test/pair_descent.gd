@@ -196,7 +196,7 @@ func _step(s: Array) -> void:
 
 ## In a fight nobody is stuck yet: `_walk` goes on, and to a place that is to be held `_stay_until`.
 func _help(goal: Vector3, title: String) -> void:
-	_fighting_on = Game.in_combat() and _fought < 4
+	_fighting_on = (Game.in_combat() or Game.calm_for() < 10.0) and _fought < 4
 	if _fighting_on:
 		_fought += 1
 		_say("   still fighting on the way to %s, at %s; %s" % [title, _here(), _fights()])

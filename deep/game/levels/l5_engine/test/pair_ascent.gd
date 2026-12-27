@@ -235,7 +235,8 @@ func _say_it() -> void:
 	var rung := 0
 	while words.at >= 0 and clock - from < 200.0:
 		var turn := words._by != me if words._by >= 0 else (words.at % 2 == 0) == _my_turn()
-		if words.busy or not turn:
+		# After the last note it takes a moment until the host has heard it
+		if words.busy or not turn or Phrases.progress(words._run, words.ORDER[words.at]) >= Phrases.notes(words.ORDER[words.at]).size():
 			await _tick()
 			continue
 		var note := words._next()
