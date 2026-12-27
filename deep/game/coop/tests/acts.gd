@@ -1299,6 +1299,11 @@ func _bosses() -> void:
 		return
 	if side.real == "l2_workings" and not host:
 		me.place(Transform3D(Basis(), Vector3(0, -35.7, 8.0)))
+	if side.real == "l5_engine":
+		# She sleeps until both are down in the ring with her
+		me.place(Transform3D(Basis(), Vector3(0 if host else 3, 1.8, 24)))
+		await wait(0.6 + Coop.link.round_trip)
+		await meet("in_the_ring")
 	if host:
 		match side.real:
 			"l5_engine":
