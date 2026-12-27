@@ -14,6 +14,8 @@
 
   WANT=<pattern>  the run fails without a line like it, or with a script error: for walks that end with 0 whatever happened
   $SAVES in a line of a list is ~/.cache/quick/saves, which goes along to the other machines
+  PRIO=1     to the front: the next slot that falls free on the machine is this run's (before `quick all`: of its whole list).
+             What runs is left alone. For the merge desk and its reviews; if everybody is first, nobody is.
   QUICK=0    real time    QUIET=<s>  so long without a line of output is the end (300; 0: never)
 Leaves out nothing: the same checks, the same line, the same limits. Logs of `all` are in ~/.cache/quick/runs.
 """
@@ -29,6 +31,7 @@ SAVES = CACHE + "/saves"
 HELD = []                 # connections to the other machines, which end with us: what runs over there ends with them
 atexit.register(lambda: [p.kill() for p in HELD if p.poll() is None])
 GODOTS = [HOME + "/.local/bin/godot", HOME + "/tools/gd/Godot_v4.7.2-stable_linux.x86_64", HOME + "/tools/godot-4.7.2"]
+FRONT = {"headless", "test", "check", "render", "shot", "film", "cut"}    # what takes one slot, any slot
 LONG = {"balance", "python", "blender", "export", "import", "bake"}
 
 
@@ -109,6 +112,43 @@ def done(folder, kin, pid, sides):
         return False
 
 
+def locks():
+    base = os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}"
+    return (base if os.path.isdir(base) else "/tmp") + "/deep-locks"
+
+
+def front(env, own):
+    """Takes a slot ahead of all who wait in run.sh. They look once a second, this two hundred times; those who come here queue among
+    themselves. run.sh then finds a folder of locks of its own, where a slot is always free; what guards imports is the real one."""
+    real = locks()
+    os.makedirs(real, exist_ok=True)
+    os.makedirs(own + "/deep-locks")
+    os.chmod(own, 0o700)
+    tree = subprocess.run(["cksum"], input=(env.get("GAME") or deep() + "/tools/../game").encode(), capture_output=True).stdout.split()[0].decode()
+    for x in (".gate", ".import"):
+        open(f"{real}/{tree}{x}", "a").close()
+        os.symlink(f"{real}/{tree}{x}", f"{own}/deep-locks/{tree}{x}")
+    if env.get("XDG_RUNTIME_DIR"):
+        for x in os.listdir(env["XDG_RUNTIME_DIR"]):
+            if x != "deep-locks":
+                os.symlink(f"{env['XDG_RUNTIME_DIR']}/{x}", f"{own}/{x}")
+    begun = time.time()
+    with open(real + "/front", "a") as queue:
+        fcntl.flock(queue, fcntl.LOCK_EX)
+        while True:
+            for i in range(number(HOME + "/.config/deep-slots", 3), 0, -1):
+                f = open(f"{real}/slot{i}", "a")
+                try:
+                    fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except BlockingIOError:
+                    f.close()
+                    continue
+                print(f"quick: at the front, slot {i} after {time.time() - begun:.0f} s", flush=True)
+                env["XDG_RUNTIME_DIR"] = own
+                return f
+            time.sleep(0.005)
+
+
 def one(args, tied=False):
     env, words = environment(), " ".join(args)
     two = "coop/tests/pair.gd" in words or "puzzles/tests/net.gd" in words
@@ -121,8 +161,28 @@ def one(args, tied=False):
             sys.exit("quick: quickclock.so is missing; run deep/tools/quick/install.sh")
     quiet = float(env.get("QUIET", "0" if args[0] in LONG else "300"))
     begun = time.time()
+    job, own = None, f"{CACHE}/front/{os.getpid()}"
+
+    def end(*_):
+        if job:
+            stop(family(job.pid).keys() | {job.pid})
+        shutil.rmtree(own, ignore_errors=True)
+        os._exit(143)
+
+    def hold():
+        while os.read(0, 100):
+            pass
+        end()
+
+    signal.signal(signal.SIGTERM, end)
+    signal.signal(signal.SIGINT, end)
+    signal.signal(signal.SIGHUP, end)
+    if tied:
+        threading.Thread(target=hold, daemon=True).start()
+    # The games inherit the slot, so it is theirs even if we are gone
+    slot = front(env, own) if env.get("PRIO", "0") != "0" and args[0] in FRONT else None
     job = subprocess.Popen([deep() + "/tools/run.sh"] + args, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                           stderr=subprocess.STDOUT, start_new_session=True)
+                           stderr=subprocess.STDOUT, start_new_session=True, pass_fds=[slot.fileno()] if slot else [])
     seen = {"at": time.time(), "bad": "", "wait": 0, "want": False}
     want = env.get("WANT", "")
 
@@ -143,22 +203,8 @@ def one(args, tied=False):
             sys.stdout.flush()
             note(text)
 
-    def end(*_):
-        stop(family(job.pid).keys() | {job.pid})
-        os._exit(143)
-
-    def hold():
-        while os.read(0, 100):
-            pass
-        end()
-
-    signal.signal(signal.SIGTERM, end)
-    signal.signal(signal.SIGINT, end)
-    signal.signal(signal.SIGHUP, end)
     reader = threading.Thread(target=read, daemon=True)
     reader.start()
-    if tied:
-        threading.Thread(target=hold, daemon=True).start()
     cache = env.get("XDG_CACHE_HOME", HOME + "/.cache")
     root, folder, read_to, sides, why, started, most = 0, "", {}, {}, "", 0, 0.0
     while job.poll() is None:
@@ -211,6 +257,7 @@ def one(args, tied=False):
             break
     code = job.wait()
     reader.join(5)
+    shutil.rmtree(own, ignore_errors=True)
     now = time.time()
     if why:
         print(f"FAIL quick: stopped after {now - (started or begun):.0f} s, {why}")
@@ -225,8 +272,7 @@ def one(args, tied=False):
 # ---- what is free ------------------------------------------------------
 
 def free():
-    base = os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}"
-    base = (base if os.path.isdir(base) else "/tmp") + "/deep-locks"
+    base = locks()
     slots, held = number(HOME + "/.config/deep-slots", 3), 0
     for i in range(1, slots + 1):
         try:
@@ -356,7 +402,7 @@ def jobs_of(lines, game):
 
 
 def title(env, words):
-    also = "".join(f" {k}={v}" for k, v in env.items() if k not in ("LIMIT", "WANT", "SAVE", "LAST"))
+    also = "".join(f" {k}={v}" for k, v in env.items() if k not in ("LIMIT", "WANT", "SAVE", "LAST", "PRIO"))
     if words[0] == "test":
         return words[1] + also
     short = [w for w in words if not w.startswith("--") and w not in ("headless", "--")]
@@ -419,6 +465,7 @@ def many(args):
         else:
             threading.Thread(target=ready, args=(h, here, name, state), daemon=True).start()
     begun, going, results, told = time.time(), [], [], set()
+    first = os.environ.get("PRIO", "0") != "0"
 
     def finish():
         for g in going:
@@ -450,12 +497,16 @@ def many(args):
             young = [g for g in going if g["host"] == h and time.time() - g["at"] < 45]
             slots = have["slots"] - len([g for g in young if time.time() - g["at"] < 6])
             memory = have["memory"] - sum(needs(g["title"], times) for g in young)
+            if first:
+                # One of ours waits at each front, whether there is room or not
+                waiting = [g for g in going if g["host"] == h and "quick: at the front" not in open(g["log"], errors="replace").read(20000)]
+                slots, memory = 1 - len(waiting), 99
             while jobs and slots > 0 and memory > 0:
                 env, words, *tries = jobs.pop(0)
                 memory -= needs(title(env, words), times)
                 n = f"{len(results) + len(going):03d}_" + re.sub(r"\W+", "_", title(env, words))[:60]
                 log = f"{logs}/{n}.txt"
-                sets = {"XDG_DATA_HOME": f"{CACHE}/homes/{run}/{n}", "LIMIT": "1800", **env}
+                sets = {"XDG_DATA_HOME": f"{CACHE}/homes/{run}/{n}", "LIMIT": "1800", **({"PRIO": "1"} if first else {}), **env}
                 said = " ".join(f"{k}={shlex.quote(v)}" for k, v in sets.items())
                 where = here if h == ME else f"~/.cache/quick/beds/{name}/deep"
                 command = f"mkdir -p {sets['XDG_DATA_HOME']}; cd {where} && {said} ~/.local/bin/quick _tied {shlex.join(words)}; c=$?; rm -rf {CACHE}/homes/{run}/{n}; exit $c"
