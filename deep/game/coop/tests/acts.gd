@@ -435,6 +435,7 @@ func things() -> void:
 		valve.reset()
 	check(await until(func() -> bool: return valve.quarters == 0), "a thing can go back to its start")
 	await meet("reset")
+	await _told_by_the_host(valve)
 	# Something a script swings about.
 	var swinger := level.get_node("Swinger") as Node3D
 	if host:
@@ -463,6 +464,52 @@ func things() -> void:
 		lift.go()
 	await until(func() -> bool: return not lift.at_end and lift.global_position.y < 0.15)
 	await compare("things")
+
+## What nobody touches and the host alone knows of: a thing that is switched off, a word to whoever waits, loot, and what is thrown.
+func _told_by_the_host(valve: Interactable) -> void:
+	for on: bool in [false, true]:
+		if host:
+			valve.enabled = on
+		check(await until(func() -> bool: return valve.enabled == on and valve.can_use(me) == on), "what a level switches %s is so for both" % ("on" if on else "off"))
+		await meet("switched%s" % on)
+	var said: Array[String] = []
+	var hear := func(text: String, _icon: StringName) -> void: said.append(text)
+	Game.toast.connect(hear)
+	await meet("listening")
+	if host:
+		Coop.tale.ask_to_wait(partner)
+		await wait(0.5)
+		check(said.is_empty(), "nobody else is told to wait: %s" % [said])
+	else:
+		check(await until(func() -> bool: return "Wait for Marlow" in said), "the guest is told whom to wait for")
+	Game.toast.disconnect(hear)
+	# What fell from an enemy lies there for both, and is for whoever takes it. The crate left something too, further off
+	var spot := Vector3(-2, 0, 10)
+	var lies := func() -> Array: return level.find_children("*", "Node3D", true, false).filter(func(n: Node) -> bool:
+		return n is Pickup and n.dropped and n.global_position.distance_to(spot) < 1.5 and not n.is_queued_for_deletion())
+	Game.loadout.reserve[&"rivets"] = 10
+	await wait(0.6 + Coop.link.round_trip)
+	await meet("before_loot")
+	if host:
+		Pickup.drop(level, spot + Vector3.UP * 0.6, &"rivets", 9)
+	check(await until(func() -> bool: return lies.call().size() == 1), "loot lies there for both")
+	await meet("loot")
+	if not host:
+		await walk(spot, 0.3)
+	check(await until(func() -> bool: return lies.call().is_empty()), "the guest takes it, and it is gone for both")
+	await wait(0.4 + Coop.link.round_trip)
+	check((Game.loadout.reserve[&"rivets"] > 10) != host, "only the guest has more: %d" % Game.loadout.reserve[&"rivets"])
+	# Far from both
+	var at := Vector3(-9, 0, 17)
+	var of := func(what: Script) -> Array: return level.find_children("*", "Node3D", true, false).filter(func(n: Node) -> bool:
+		return is_instance_of(n, what) and not n.is_queued_for_deletion())
+	await meet("throw")
+	if host:
+		Spit.lob(Vector3(-9, 3, 9), at, level.get_node("Fight/Resident"), 5.0)
+	check(await until(func() -> bool: return of.call(Spit).size() == 1), "what an enemy throws is seen by both")
+	check(await until(func() -> bool: return of.call(AcidPool).any(func(p: Node3D) -> bool: return p.global_position.distance_to(at) < 1.5)), "and so is the acid where it lands")
+	check(await until(func() -> bool: return of.call(Spit).is_empty()), "and nothing goes on flying")
+	await meet("landed")
 
 const CLUE := &"d1_tunnel_two"
 
@@ -740,6 +787,8 @@ func next() -> void:
 	check(await until(func() -> bool: return Story.in_cutscene), "a scene plays for both")
 	await wait(0.4)
 	check(Coop.skip_hint().begins_with("Both players"), "both are told that it takes two to skip")
+	# Else the host already waits before the guest has looked
+	await meet("hinted")
 	if host:
 		key(KEY_E, true)
 		await wait(1.5)
