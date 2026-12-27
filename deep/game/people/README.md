@@ -36,9 +36,9 @@ Signals `talked(conversation)` and `talked_out`. Also `wave()`, `nod()`, `startl
 
 ## Meals, games and quiet
 
-- `Meals` runs under `Game`: it gives a meal's effect in the next level entered and takes it away in the one after. `Meal` is a bowl on a counter.
+- `Meals` runs under `Game`: it gives a meal's effect in the next level entered and takes it away in the one after. `Meal` is a bowl on a counter. Of two, each has their own (`Meals.whose`).
 - `TableGame` is the base of anything that takes over the view (`Darts`, `DominoTable`): override `_seat`, `_opened`, `_tick`, `_closed`.
-- `MeasureDoor` is Mr Lamb's height register at a door frame; origin at its foot, the room at -Z. Give it `corner` and `stand`, the way he walks to it. Words: `chatter.measure.<stage>`, `camp` included.
+- `MeasureDoor` is Mr Lamb's height register at a door frame; origin at its foot, the room at -Z. Give it `corner` and `stand`, the way he walks to it. Words: `chatter.measure.<stage>`, `camp` included, and `chatter.measure.moss`.
 - `Survivor.stroll(places, settle)` walks someone there, in the level's space.
 - `Holster.attach(player)` lowers the weapons until it is freed.
 - `FoodHoist` in another level goes up to the Kettle; with `returns = true` it goes back. See `docs/levels/kettle.md`.
