@@ -62,6 +62,7 @@ func play(args: PackedStringArray) -> void:
 	if not room:
 		print("FALLS FAILED: not the level for two")
 		return
+	await _places()
 	await _shrine()
 	var least := player.health
 	for n in many:
@@ -77,7 +78,8 @@ func play(args: PackedStringArray) -> void:
 	for from: String in FROM:
 		print("FALLS from the %s: %d of %d left on a ledge, at most %.1f s on one; %d put over the rail that held them" % [from, bad.get(from, 0), many / FROM.size(), worst.get(from, 0.0), held.get(from, 0)])
 		all += bad.get(from, 0)
-	print("FALLS %s: %d falls, %d left on a ledge, %d caught where they had every right to be" % ["FAILED" if all or bad.get("shrine", 0) else "PASSED", many, all, bad.get("shrine", 0)])
+	print("FALLS %s: %d falls, %d left on a ledge, %d caught where they had every right to be, %d places without room" % [
+		"FAILED" if all or bad.get("shrine", 0) or bad.get("places", 0) else "PASSED", many, all, bad.get("shrine", 0), bad.get("places", 0)])
 	SaveFile.erase()
 
 func _tick() -> void:
@@ -85,6 +87,19 @@ func _tick() -> void:
 	clock += 1.0 / 60.0
 	# Nobody comes, and the room is not to open for that
 	Coop.tale._alone = 0.0
+
+## Where the two are put back, a step to either side: each has room there, and a floor.
+func _places() -> void:
+	for spot: Vector3 in room.catchers[0].spots:
+		for side: float in [-0.45, 0.45]:
+			var at := spot + Vector3(side, 0.05, 0)
+			_put(at)
+			for i in 12:
+				await _tick()
+			var off := Vector2(player.global_position.x - at.x, player.global_position.z - at.z).length()
+			if off > 0.03 or not player.is_on_floor():
+				bad["places"] = bad.get("places", 0) + 1
+				print("FALLS no room at %s: pushed %.2f m, %s" % [at, off, "on the floor" if player.is_on_floor() else "no floor"])
 
 func _put(at: Vector3) -> void:
 	player.place(Transform3D(Basis(Vector3.UP, randf() * TAU), at))
