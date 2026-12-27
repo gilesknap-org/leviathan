@@ -14,7 +14,7 @@ const WAY := [
 	["the lens", "do", Vector3(60, 41.6, -90.3), "_lamp_room"],
 	["rig edge", "go", Vector3(-44, 28, 82), ""],
 	["the drill won", "clear", Vector3(-55, 28, 70), "RigFight"],
-	["the drill", "take", Vector3(-53, 29, 67.6), "DrillStop"],
+	["the drill", "flag", Vector3(-53, 29, 67.6), "DrillStop", &"topside_drill"],
 	["the saddle won", "clear", Vector3(-31, 42, 11), "BiscuitFight"],
 	["the mast", "do", Vector3(-28.3, 43.9, 11.4), "_lift_it"],
 	["the lip", "go", Vector3(-13.5, 50, 18.5), ""],
@@ -131,7 +131,7 @@ func _lamp_room(s: Array) -> void:
 	add_child(hands)
 	hands.setup(_player, p, false)
 	_hands(false)
-	var inside := [Vector3(0, 0, -1.2), Vector3(-2.2, 0, -2.6)] + ([] if _my_turn() else [Vector3(-3.2, 0, -4.4), Vector3(-3.4, 0, -5.75)])
+	var inside := [Vector3(0, 0, -1.2)] + ([Vector3(1.7, 0, -3.0), Vector3(1.7, 0, -5.8)] if _my_turn() else [Vector3(-2.2, 0, -2.6), Vector3(-3.2, 0, -4.4), Vector3(-3.4, 0, -5.75)])
 	for at: Vector3 in inside:
 		if not await hands.walk(room.to_global(at)):
 			hands.trouble.append("cannot walk to %s in the room, at %s" % [at, room.to_local(_player.global_position).snappedf(0.1)])
@@ -174,6 +174,16 @@ func _lift_it(_s: Array) -> void:
 	var piece := _find("PairMast") as PairMast
 	var mine := piece._ends[0 if _my_turn() else 1]
 	var side := (mine.global_position - (mine.get_parent() as Node3D).global_position).slide(Vector3.UP).normalized()
+	# It lies across the saddle and the grips are on one side of it: whoever has won their fight on the other goes round its end
+	var root := (_find("Trapped") as Node3D).global_position
+	var near := root + PairMast.FROM.lerp(PairMast.TO, PairMast.HERE)
+	if (_player.global_position - near).dot(side) < 0.4:
+		var along := (PairMast.TO - PairMast.FROM).slide(Vector3.UP).normalized()
+		var ends := [root + PairMast.FROM - along * 2.2, root + PairMast.TO + along * 2.2]
+		ends.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.distance_to(_player.global_position) < b.distance_to(_player.global_position))
+		_say("   round the end of the mast by %s" % ends[0].snappedf(0.1))
+		await _walk(_land(ends[0] - side * 1.2), "round its end", 0.9)
+		await _walk(_land(ends[0] + side * 1.6), "round its end, over", 0.9)
 	await _walk(_land(mine.global_position + side * 0.9), "my end of it", 0.7)
 	_hands(false)
 	_good(await _grip(mine, func() -> bool: return piece.up, 90.0), "both together lift it: %s" % _button(mine))
