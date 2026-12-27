@@ -69,7 +69,7 @@ class Level:
         self.puzzles, self.paths = [], []        # quiet rooms; walking lines: a, b, half width
         self.settings = {"environment": "station"}
         self.views, self.looks, self.occluders, self.ramps, self.halls = [], [], [], [], {}
-        self.windows = []
+        self.windows, self.doorways = [], []
         self.rng = np.random.default_rng(seed)
 
     # ---- Rock ------------------------------------------------------------------------------
@@ -161,6 +161,10 @@ class Level:
         """The rock hides nothing that is seen through this box. For a hole in a wall that the rock ends behind: its outline runs across there,
         and up close it would take away all that lies beyond."""
         self.windows.append((lo, hi))
+
+    def doorway(self, lo, hi):
+        """No rock at all in this box: carved room ends in a skin of rock, and here one walks on through it into a room that was never carved."""
+        self.doorways.append((lo, hi)); self.window(lo, hi)
 
     def fill_box(self, lo, hi):
         self.hards.append([*lo, *hi, FILL])
@@ -703,6 +707,11 @@ class Level:
             c = world[idx].mean(1); x0, z0, x1, z1 = self.ground
             out_of = (c[:, 0] < x0) | (c[:, 0] > x1) | (c[:, 2] < z0) | (c[:, 2] > z1)
             idx = idx[~(out_of & (c[:, 1] > self._sky(c[:, 0], c[:, 2]) - 2.5))]
+            if not len(idx):
+                return 0
+        for lo, hi in self.doorways:
+            c = world[idx].mean(1)
+            idx = idx[~((c >= lo) & (c <= hi)).all(1)]
             if not len(idx):
                 return 0
         local = (v * h).astype(np.float32)
