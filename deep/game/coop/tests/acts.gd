@@ -1860,7 +1860,7 @@ func _be_measured() -> void:
 ## Marks and register, on this machine.
 func _so_far(marlow: bool, moss: bool, name_: String) -> void:
 	await until(func() -> bool: return ("marlow" in Game.measured_so_far()) == marlow and ("moss" in Game.measured_so_far()) == moss)
-	var marks := [&"measured_k1", &"measured_moss"].map(func(g: StringName) -> bool: return get_tree().get_nodes_in_group(g).any(func(n: Node) -> bool: return n is Node3D and n.is_visible_in_tree()))
+	var marks := [&"measured_marlow", &"measured_moss"].map(func(g: StringName) -> bool: return get_tree().get_nodes_in_group(g).any(func(n: Node) -> bool: return n is Node3D and n.is_visible_in_tree()))
 	check(marks == [marlow, moss], "%s: the marks on the door are Marlow's %s, Moss's %s" % [name_, marks[0], marks[1]])
 	check(["marlow" in Game.measured_so_far(), "moss" in Game.measured_so_far()] == [marlow, moss], "%s: and so is the register: %s" % [name_, Game.measured_so_far()])
 
