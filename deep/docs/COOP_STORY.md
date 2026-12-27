@@ -420,7 +420,7 @@ A grip on either side of the clamp (`levels/l5_engine/pair_pull.gd`). Arms tire 
 
 ### Nine seconds
 
-Three strokes, nine seconds apart, on the same nine lamps. The first is anybody's, the second has to be the other one's, and the third is struck by both within 1.3 seconds of one another. A stroke by the wrong hand rings dull and costs nothing. Alone it is three strokes, as before.
+Three strokes, nine seconds apart, on the same nine lamps. The first is anybody's, the second has to be the other one's, and the third is struck by both within 1.3 seconds of one another. A stroke by the wrong hand rings dull and costs nothing. One that comes too late starts the nine seconds again and changes nothing about whose turn it is. Alone it is three strokes, as before.
 
 ### The words
 
@@ -428,7 +428,7 @@ The same four words on the same seven irons, said together: no two notes of a wo
 
 ### What had to become one thing for both
 
-- **Everything after the bore** was the host's alone: the bore flying out, the silence, the collar's lamps, the cards, her answer, the water, the end of the wind, the last picture. The host decides now, and both machines show it. Whoever comes late is told how far it is, which stroke, and which word.
+- **Everything after the bore** was the host's alone: the bore flying out, the silence, the collar's lamps, the cards, her answer, the water, the end of the wind, the last picture. The host decides now, and both machines show it. Whoever comes late is told how far it is, which stroke, and which word. The first save up on the shore waits until both are out; if whoever is up first leaves the game, the one below still has the whole way before them.
 - **The first look, the last fight and the wound** wait until both are there and on their feet, and say so to whoever is first.
 - **The Brood Mother** is let out of her case on both machines. The guest's copy used to sleep on.
 - **The water on the way out** has one height, and waits for the lower of the two. It hurts whoever is under it.

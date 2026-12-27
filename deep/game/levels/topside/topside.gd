@@ -46,6 +46,7 @@ func _ready() -> void:
 	add_child(TopsidePools.new())
 	Story.cutscene_started.connect(func(_id: StringName) -> void: _hands(false))
 	Story.cutscene_finished.connect(func(_id: StringName) -> void: _hands(true))
+	LateWays.join(self)
 	super()
 	_ring()
 	_prop_mast()

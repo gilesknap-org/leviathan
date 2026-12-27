@@ -44,6 +44,10 @@ func _enter_tree() -> void:
 		_cave = EngineWays.cave(_whole)
 	_lay_ways()
 
+func _ready() -> void:
+	LateWays.join(self)
+	super()
+
 func _lay_ways() -> void:
 	var now := _cave if Game.flag(&"l5_seen") and not Game.flag(&"l5_answered") else _whole
 	var region: NavigationRegion3D = $Navigation
@@ -62,8 +66,10 @@ func _start() -> void:
 	ending = $Play/EndingStage
 	fight = $Play/BroodFight
 	pull.setup(bore)
-	if Coop.active and Coop.paired:
+	# Also begun again alone while the other is away: they may come back, and both need the same grips then
+	if Coop.active:
 		pair_pull = PairPull.new()
+		pair_pull.one = not Coop.paired
 		pair_pull.name = "PairPull"
 		pair_pull.pull = pull
 		pair_pull.position = pull.position
@@ -103,6 +109,9 @@ func _start() -> void:
 			resident.senses.hearing *= 0.4
 	add_child(EngineRest.new())
 	_restore()
+	# Let in during the last fight: it began here before anyone listened
+	if Coop.guest and fight.running:
+		_brood_seen_awake()
 	EngineStones.dress(self)
 	_thin_daylight()
 	var bearings := EngineBearings.new()
@@ -125,7 +134,6 @@ func _thin_daylight() -> void:
 			lamp.light.light_volumetric_fog_energy = 0.18
 
 func _restore() -> void:
-	# A restart comes back to before the bore was pulled, or to the way out.
 	if Game.flag(&"l5_answered"):
 		_stage = &"out"
 		heart.already_well()
@@ -144,7 +152,6 @@ func _restore() -> void:
 	if Game.flag(&"l5_last_word"):
 		_back_to_the_last_word()
 		return
-	Game.set_flag(&"l5_pulled", false)
 	# Put back on the balcony, the zone has spoken before anyone here listened
 	if zone and zone.name == &"Balcony" and not Game.flag(&"l5_seen"):
 		_first_sight()
@@ -152,8 +159,14 @@ func _restore() -> void:
 	if Game.flag(&"l5_brood_dead"):
 		_hide(["Shell"])
 		heart.bare_wound(true)
-		bore.still()
-		Game.set_objective("Go to the wound")
+		if Game.flag(&"l5_pulled"):
+			_still_silent()
+		else:
+			bore.still()
+			if Game.flag(&"l5_told"):
+				_may_pull()
+			else:
+				Game.set_objective("Go to the wound")
 	elif heart.feeds_shut() == 3:
 		bore.still()
 	if Game.flag(&"warden_truce"):
@@ -170,6 +183,19 @@ func _back_to_the_last_word() -> void:
 	_nobody_left()
 	words.begin(EngineWords.ORDER.size() - 1)
 	Game.set_objective(LAST_WORD)
+
+## Come back to with the bore out and nothing said yet: she is as still as she was.
+func _still_silent() -> void:
+	_nobody_left()
+	if Coop.guest:
+		return                                   # hears from the host how far it has come: _tell_newcomer()
+	bore.gone()
+	heart.stop()
+	_hush(true)
+	if Game.flag(&"l5_kept"):
+		_chimes()
+	else:
+		_collar()
 
 func _hide(ids: Array) -> void:
 	for id: String in ids:
@@ -188,7 +214,8 @@ func _first_sight() -> void:
 	await Story.cutscene(&"cs_heart")
 	Game.set_objective("Find a way to the bore")
 	# The lookout saved a step before this scene; without this a death in the yard would bring it back
-	if zone and zone.name == &"Balcony":
+	# (of two, whoever leads this game need not have stood on the balcony itself)
+	if Coop.active or zone and zone.name == &"Balcony":
 		($Play/Lookout as Checkpoint).activate()
 	await get_tree().create_timer(8.0, false).timeout
 	Music.set_state(&"calm")
@@ -196,6 +223,8 @@ func _first_sight() -> void:
 ## What moves or shows both waits until both are there, on their feet; whoever is there first is told. False when it is no use any more,
 ## or somebody waits for the same thing already.
 func _both_at(what: StringName, here: Callable) -> bool:
+	if not Coop.active:
+		return true
 	if _gathering.has(what):
 		return false
 	_gathering[what] = true
@@ -217,8 +246,6 @@ func _both_at(what: StringName, here: Callable) -> bool:
 	return true
 
 func _empty(what: StringName) -> bool:
-	if not Coop.active:
-		return false
 	match what:
 		&"ring":
 			return not ($Play/RingWatch as TriggerVolume).has_player()
@@ -232,7 +259,7 @@ func _waits_for(what: StringName, p: Player) -> bool:
 			return p in ($Play/RingWatch as TriggerVolume).get_overlapping_bodies()
 		&"wound":
 			return p in ($Play/WoundWatch as TriggerVolume).get_overlapping_bodies()
-	return p == player
+	return p in ($Play/Balcony as Zone).get_overlapping_bodies()
 
 func _all_in(place: TriggerVolume) -> Callable:
 	return func() -> bool: return not Coop.together() or place.holds_all()
@@ -399,7 +426,7 @@ func _brood_dead() -> void:
 # ---- the bore, the silence, the rhythm -----------------------------------------
 
 func _at_the_wound() -> void:
-	if not Game.flag(&"l5_brood_dead") or Game.flag(&"l5_pulled") or pull.enabled or _quiet > 0.0:
+	if not Game.flag(&"l5_brood_dead") or Game.flag(&"l5_told") or Game.flag(&"l5_pulled") or _quiet > 0.0:
 		return
 	if not await _both_at(&"wound", _all_in($Play/WoundWatch)) or _quiet > 0.0:
 		return
@@ -407,6 +434,10 @@ func _at_the_wound() -> void:
 	Music.set_state(&"silence")
 	# Down to "Pull it."; the scene tells its two halves apart by l5_pulled
 	await Story.cutscene(&"cs_bore")
+	Game.set_flag(&"l5_told")
+	_may_pull()
+
+func _may_pull() -> void:
 	if pair_pull:
 		pair_pull.wanted = true
 	else:
@@ -430,6 +461,9 @@ func _pulled() -> void:
 	await Story.cutscene(&"cs_bore")
 	# What a host let out as it fell
 	_all_fall()
+	_collar()
+
+func _collar() -> void:
 	_say(&"rhythm")
 	Game.set_objective("Strike the collar in turn, nine seconds apart" if rhythm.in_two() else "Strike the collar three times, nine seconds apart")
 
@@ -527,6 +561,10 @@ func _on_stroke(count: int) -> void:
 func _kept() -> void:
 	Game.set_objective("")
 	await get_tree().create_timer(9.0, false).timeout
+	Game.set_flag(&"l5_kept")
+	_chimes()
+
+func _chimes() -> void:
 	_say(&"words")
 	Game.set_objective("Play the words on the chimes, taking turns after each note" if words.in_two() else "Play the words on the chimes")
 
@@ -595,7 +633,7 @@ func _nobody_left(at_all := true) -> void:
 
 ## Whoever is up first waits for the other: the sea still comes behind them, and a hand down there may still be needed.
 func _last_draught(who: Player) -> void:
-	if Game.flag(&"l5_out"):
+	if Coop.guest or Game.flag(&"l5_out"):
 		return
 	var n := Coop.number(who)
 	if n not in _up:
@@ -605,8 +643,11 @@ func _last_draught(who: Player) -> void:
 		return
 	_waiting_up = true
 	var told := false
-	while Coop.together() and not Coop.players().all(func(p: Player) -> bool: return Coop.number(p) in _up and p.global_position.y > SEA - 8.0):
-		if not told and Coop.all_up():
+	# Once somebody waits, it is over only for those who are really up there: if the other leaves the game meanwhile, whoever is
+	# left below still has the way before them. Alone from the start, it is over in the last draught.
+	var alone := not Coop.together()
+	while not alone and not Coop.players().all(func(p: Player) -> bool: return Coop.number(p) in _up and p.global_position.y > SEA - 8.0):
+		if not told and Coop.together() and Coop.all_up():
 			told = true
 			Coop.tale.ask_to_wait(who)
 		await get_tree().create_timer(0.25, false).timeout

@@ -62,6 +62,7 @@ func _ready() -> void:
 	life.name = "Life"
 	add_child(life)
 	add_child(mending)
+	LateWays.join(self)
 	super()
 
 func _part(id: String) -> Node:
