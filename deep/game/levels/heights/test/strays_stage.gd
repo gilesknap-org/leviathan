@@ -10,6 +10,8 @@ const PLACES := {
 	"before the counter": [Vector3(32, 0.65, 27.2), Vector3(29, 0.65, 25)],
 	"behind the counter": [Vector3(31, 0.65, 30), Vector3(35.2, 0.65, 32.4), Vector3(28.4, 1.15, 33.9), Vector3(32, 2.65, 38.6)],
 	"on the roof": [Vector3(22, 6.2, 32)],
+	"on a cabinet": [Vector3(10.25, 2.5, 36.35), Vector3(10.25, 2.5, 36.3)],
+	"on the counter": [Vector3(32, 1.65, 28.48), Vector3(34.5, 1.65, 28.48)],
 }
 const LONGEST := 60.0
 
@@ -37,7 +39,9 @@ func play(args: PackedStringArray) -> void:
 	_p.invulnerable = true
 	if "in" in args or args.is_empty():
 		await _stay_in(level)
-		await _nobody_gone(level)
+		await _nobody_gone(level, "on the roof", "skitter*2", 2)
+		await _nobody_gone(level, "on a cabinet", "host, skitter*2", 3, 2.0)
+		await _nobody_gone(level, "on the counter", "host, skitter*2", 3, 1.4)
 	for id: String in ["skitter", "host"]:
 		if id in args or args.is_empty():
 			for lost: String in LOST:
@@ -98,18 +102,29 @@ func _stay_in(level: Level) -> void:
 	bad += int(share > 5.0 or not over)
 	print("STRAYS %s a minute behind the counter: out of the arcade %.0f %% of the time%s" % ["ok  " if share <= 5.0 and over else "LOST", share, "" if over else ", FIGHT NOT OVER"])
 
-## Where nobody gets to the player, not from the entrances either, it is not they who are lost.
-func _nobody_gone(level: Level) -> void:
-	var fight := await _begin(level, "on the roof", "skitter*2", 2)
+## Where nobody gets to the player, not from the entrances either, it is not they who are lost. Nor where they can, but no way
+## leads up to the player's feet: there they are not fetched back over and over either, as long as the player stays above `up`.
+func _nobody_gone(level: Level, place: String, wave: String, many: int, up := 0.0) -> void:
+	var fight := await _begin(level, place, wave, many)
+	var ground: HeightsGround = level.get_node("Play/FightArcadeGround")
+	var fetched := func() -> int: return ground._back.values().reduce(func(sum: int, times: int) -> int: return sum + times, 0)
+	var before: int = fetched.call()
+	var low := 0
 	for i in 60 * 60:
 		await get_tree().physics_frame
+		low += int(_p.global_position.y < up)
 	var left := fight._alive.size()
+	var times: int = fetched.call() - before
 	var over := await _end(fight)
-	bad += int(left < 2 or not over)
-	print("STRAYS %s a minute on the roof, out of everybody's reach: %d of 2 are still there%s" % ["ok  " if left == 2 and over else "LOST", left, "" if over else ", FIGHT NOT OVER"])
+	var ok := left >= many and over and (up == 0.0 or times <= many and low < 60)
+	bad += int(not ok)
+	print("STRAYS %s a minute %s: %d of %d are still there, fetched back %d times, player down for %.0f s%s" % ["ok  " if ok else "LOST", place, left, many, times, low / 60.0, "" if over else ", FIGHT NOT OVER"])
 
 func _one(level: Level, id: String, lost: String, place: String) -> void:
 	var fight := await _begin(level, place, id, 1)
+	if lost == "hung up behind the range":
+		# From the shelves the player sees it there, and whoever is seen is not lost
+		_round = _round.slice(0, 3)
 	var ground: HeightsGround = level.get_node("Play/FightArcadeGround")
 	var e := fight._alive[0]
 	e.global_position = LOST[lost] if LOST[lost] else Vector3(_p.global_position.x, -1.55, _p.global_position.z)
