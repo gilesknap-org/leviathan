@@ -120,6 +120,7 @@ func _node(id: String, flag: StringName) -> void:
 	await _meet("at " + id)
 	await _secs(0.6)
 	_good(not ring.enabled and not n.is_open, "nothing to hold while its feeders live")
+	await _meet("seen shut " + id)
 	if host:
 		for f: FeverFeeder in n._mine():
 			f.smash()
@@ -188,7 +189,6 @@ func _ride() -> void:
 		for i in int(time / 0.25):
 			var dir: Vector3 = canal.at(c.branch, c.along)[1] if host else Vector3.ZERO
 			if host:
-				Coop.tell(canal, &"lean", null)
 				_put(c.global_position + dir.cross(Vector3.UP) * how + Vector3.UP * 0.55)
 			await _secs(0.25)
 		return c.side - from
@@ -196,6 +196,7 @@ func _ride() -> void:
 		c.side = 0.0
 		var one: float = await lean.call(1.3, 1.0)
 		_good(one > 0.3, "one leaning brings it over: %.2f" % one)
+		on.call(Vector3(0, 0, -0.5))             # not left at the rim, for a wall to brush them off
 	await _meet("leant")
 	_good(await _ticks_until(func() -> bool: return c.global_position.distance_to(canal.basin) < 9.0 or _player.global_position.distance_to(c.global_position) > 4.0, 75.0), "it goes all the way down")
 	_good(_player.global_position.distance_to(c.global_position) < 4.0, "and nobody has been lost: %.1f m, %s" % [_player.global_position.distance_to(c.global_position), went])

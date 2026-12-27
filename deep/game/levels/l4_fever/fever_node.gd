@@ -98,13 +98,13 @@ func _count(tell: bool) -> void:
 	FeverSound.once("node_open", self, 0.0, 14.0)
 	Sfx.play(&"brood_birth", global_position)
 	Fx.shake(0.35, global_position, 20.0)
-	Game.set_objective("Burn out the node" if not sinew or sinew.one else "One holds the node open, the other burns it")
+	Game.set_objective("Burn out the node" if not sinew or sinew.one else "Hold the node open while your partner burns it out")
 	opened.emit()
 
 ## With two: shut, it says what it wants.
 func held_open(yes: bool) -> void:
 	_use.needs_flag = &"" if yes else &"l4_never"
-	_use.locked_text = "It has folded up. Pull the ring to open it"
+	_use.locked_text = "Pull the ring to open the node"
 
 ## The host burnt it: here it is only seen and heard.
 func _on_flag(id: StringName, value: Variant) -> void:
