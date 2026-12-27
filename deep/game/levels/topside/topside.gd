@@ -30,7 +30,7 @@ var _body_ground: Node
 func _ready() -> void:
 	light = TopsideLight.new()
 	light.name = "Light"
-	light.turned = 1.0 if Game.flag(&"puzzle_lens") else 0.0
+	light.turned = 1.0 if Game.flag(&"topside_turned") else 0.0
 	add_child(light)
 	light.setup(self)
 	add_child(birds)
@@ -67,7 +67,11 @@ func _start() -> void:
 func _pick_up_where_you_were() -> void:
 	(find_child("Lift") as Interactable).enabled = Game.flag(&"topside_saddle") and not Game.flag(&"topside_biscuit")
 	(find_child("DrillStop") as Interactable).enabled = not Game.flag(&"topside_drill")
-	if Game.flag(&"puzzle_lens") or Game.flag(&"topside_drill"):
+	if Game.flag(&"puzzle_lens") and not Game.flag(&"topside_turned"):
+		# The lamp room needs a moment to notice who is in it
+		await get_tree().create_timer(1.0, false).timeout
+		_turn_to_the_sun()
+	elif Game.flag(&"puzzle_lens") or Game.flag(&"topside_drill"):
 		_next_job()
 
 # ---- flags -------------------------------------------------------------
@@ -126,6 +130,7 @@ func _turn_to_the_sun() -> void:
 			patience -= 0.25
 	lens.shine()
 	await get_tree().create_timer(6.0, false).timeout
+	Game.set_flag(&"topside_turned")
 	Fx.shake(0.45)
 	TopsideSound.flat("turning", self, 0.0, &"Sfx", false)
 	birds.startle(9.0)

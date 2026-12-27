@@ -256,7 +256,7 @@ func start_level(id: StringName, at := -1) -> void:
 ## What they have as they come to this place in chapters(), for going back to it later.
 func _start_of(place: int) -> Dictionary:
 	return {loadout = loadout.to_dict(), flags = flags.duplicate(true), stats = stats.duplicate(), seconds = seconds,
-		step = place, turn = turn_of(place),
+		step = place, turn = turn_of(place), other = level_states.get("coop", {}).duplicate(true),
 		read = read_so_far().map(func(entry: Dictionary) -> String: return entry.id),
 		measured = measured_so_far()}
 
@@ -267,6 +267,10 @@ func replay_level(id: StringName) -> void:
 		return
 	var start: Dictionary = level_starts.get(String(id), {})
 	loadout = Loadout.from_dict(start.get("loadout", {}))
+	# The other player's things, in a game for two. Without any they get a copy of these
+	level_states.erase("coop")
+	if start.get("other"):
+		level_states["coop"] = start.other.duplicate(true)
 	openings.erase(String(id))
 	var seen := knows(flags)
 	flags = start.get("flags", flags).duplicate(true)
