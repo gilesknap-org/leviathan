@@ -96,7 +96,7 @@ def turnstile(L, B):
     # Bars from the counters up to the beam. Between them hangs the gate that lets in and not out (rides.gate, gate.gd)
     for s in (-1, 1):
         z0, z1 = sorted((s * 0.97, s * 2.04)); lattice(f, GATE, z0, z1, 1.1, 4.4); B.block((GATE - 0.06, 1.1, z0), (GATE + 0.06, 4.4, z1), "metal")
-        sign(f, "no_exit", (GATE - 0.12, 1.85, s * 1.52), yaw=90, back="butter")
+        sign(f, "no_exit", (GATE - 0.085, 1.85, s * 1.52), yaw=90, back="butter")
 
 
 def lattice(m, x, z0, z1, y0, y1, step=0.17):

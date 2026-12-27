@@ -362,7 +362,7 @@ func _straight(player: Player, bot: Bot, to: Vector3) -> void:
 	bot.active = false
 	bot.release_all()
 	var t := 0.0
-	while player.global_position.distance_to(to) > 1.0 and t < 12.0:
+	while player.global_position.distance_to(to) > 1.0 and t < 12.0 and not Game.level.finished:
 		var way := to - player.global_position
 		player.view.set_facing(atan2(-way.x, -way.z), 0.0)
 		Input.action_press(&"move_forward")
