@@ -341,10 +341,10 @@ func show(node: Node, value: Variant) -> void:
 		return
 	if node.has_method(&"show_state"):
 		node.call(&"show_state", value)
+	# A closed door and a lever that is off may both be null
 	elif node is Door:
-		node._set_open(bool(value))
+		node._set_open(value == true)
 	elif node is Switch:
-		# Off is null
 		var on: bool = value == true
 		if node.is_on != on:
 			node.spent = true

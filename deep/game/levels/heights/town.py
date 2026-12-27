@@ -136,9 +136,9 @@ def station(L, B):
     sign(a, "cable", (6, top + 1.15, -14.0)); bulbs(a, [(-0.7, top + 0.5, -13.98), (12.7, top + 0.5, -13.98)], 0.4); bulbs(a, [(12.7, top + 1.85, -13.98), (-0.7, top + 1.85, -13.98)], 0.4)
     for k in range(5):
         r = 5.6 - k; box(s, ["butter", "coral"][k % 2], (6 - r, top + 0.35 + k * 0.4, -26), (6 + r, top + 0.75 + k * 0.4, -17), 0.05)
-    # Edge of the platform, with a gap where the car docks
-    rail(B("station_rails", "metal"), [(-0.8, T, -29), (3.6, T, -29)]); rail(B("station_rails", "metal"), [(8.4, T, -29), (12.8, T, -29)])
-    box(s, "butter", (3.6, T, -29.2), (8.4, T + 0.012, -28.8), 0.0); sign(a, "tokens", (3.0, T + 1.75, -26.6), yaw=180, back="gold"); rod(a, "gold", (2.5, T, -26.68), (2.5, T + 1.3, -26.68), 0.04); rod(a, "gold", (3.5, T, -26.68), (3.5, T + 1.3, -26.68), 0.04)
+    # Edge of the platform. The car hangs behind it with its gate shut: one boards at the Kettle
+    rail(B("station_rails", "metal"), [(-0.8, T, -29), (3.6, T, -29), (8.4, T, -29), (12.8, T, -29)])
+    box(s, "butter", (3.6, T, -29.2), (8.4, T + 0.012, -28.8), 0.0); sign(a, "cable_shut", (3.0, T + 1.75, -26.6), yaw=180, back="gold"); rod(a, "gold", (2.5, T, -26.68), (2.5, T + 1.3, -26.68), 0.04); rod(a, "gold", (3.5, T, -26.68), (3.5, T + 1.3, -26.68), 0.04)
     # Rope from the wheelhouse out through the sky
     c = B("Cable", solid=False)
     for dx in (-0.12, 0.12):
