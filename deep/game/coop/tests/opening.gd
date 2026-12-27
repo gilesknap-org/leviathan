@@ -46,8 +46,7 @@ func play(args: PackedStringArray) -> void:
 		await _start("Continue" if how in ["begun", "other", "played"] else "New game")
 	if how == "played":
 		_good(await _until(func() -> bool: return Coop.together() and Coop.tale.settled() and not Game.is_busy()), "both are in the level")
-		await _wait(4.0)
-		_good(_began < 0.0 and not Story.in_cutscene and _in_control(), "the opening does not come back")
+		await _go_on_without()
 		return
 	if not await _both_see_it():
 		return
@@ -174,10 +173,13 @@ func _die() -> void:
 	if host:
 		Game.retry()
 	_good(await _until(func() -> bool: return Coop.tale.epoch > was and Coop.together() and Coop.tale.settled() and not Game.is_busy()), "both are back after a death")
+	await _go_on_without()
+
+func _go_on_without() -> void:
 	# Whoever is done first is gone soon after, and the other then has a menu open
-	_good(await _until(_in_control, 10.0), "in control again")
+	_good(await _until(_in_control, 10.0), "in control")
 	await _wait(1.5)
-	_good(_began < 0.0, "without the opening")
+	_good(_began < 0.0 and not Story.in_cutscene, "without the opening")
 
 func _leave_and_return() -> void:
 	await _wait(4.0)
