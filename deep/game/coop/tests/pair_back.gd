@@ -2,7 +2,7 @@ extends "res://coop/tests/pair_begins.gd"
 # Two are in the Workings and go back up to Station Nine by its real doors: the food hoist, the lift outside the Kettle, and both down
 # again. Only one of them once came through there, so nothing that takes two was ever done. They fall there, one goes and comes back, one
 # is left alone for long, and the story stands where it stood throughout.
-#   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/pair_back.gd delay=40 loss=2 most=600 rooms=up+pieces+copy+death+rejoin+alone+kill+down+again
+#   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://coop/tests/pair_back.gd delay=40 loss=2 most=600 rooms=up+pieces+climb+copy+death+rejoin+alone+kill+down+again
 
 const STORY := &"l2_workings"
 const THERE := &"l1_station"
@@ -76,6 +76,23 @@ func act_pieces(_port: int) -> void:
 	_good(await _until(func() -> bool: return valves.valves.done and valves.door.is_open(), 8.0), "the valve room is open")
 	await _secs(2.0)
 	_good(not Game.in_combat(), "and no fight has begun")
+
+## From the landing below up to the overlook, by the ladder: in the layout for two the stair there has fallen.
+func act_climb(_port: int) -> void:
+	var way := (_level.get_node(^"Play/PairShaft") as PairShaft).way_up
+	_good(await _until(func() -> bool: return way.down and is_instance_valid(way.ladder), 12.0), "the ladder is down")
+	await _secs(1.0)
+	_put(Vector3(ShaftLadder.X, PairShaft.HI.y + 0.1, PairShaft.HI.z - (0.8 if host else 2.2)))
+	await _secs(0.5)
+	await _meet("at the ladder")
+	if not host:
+		await _secs(2.5)
+	_good(await _ticks_until(func() -> bool:
+		_look(Vector3(ShaftLadder.X, _player.view.aim_origin().y, PairShaft.LIP + 6.0))
+		_bot._key("forward", true)
+		return _player.is_on_floor() and _player.global_position.y > -0.5 and _player.global_position.z > PairShaft.LIP + 0.5, 15.0), "up on the overlook: %s" % _here())
+	_bot.release_all()
+	await _meet("up there")
 
 func act_copy(_port: int) -> void:
 	if host:
