@@ -106,7 +106,8 @@ func _process(delta: float) -> void:
 		var wave := 0.6 + 0.4 * sin(_clock * 2.6 + i * 1.3)
 		_glow[i].emission_energy_multiplier = (2.4 if index >= 0 else 0.5) * wave * lerpf(0.25, 1.0, _quiet)
 	if _disc and index >= 0:
-		_disc.rotate_y(delta * 4.7)
+		# About its own middle, however it leans
+		_disc.rotate_object_local(Vector3.UP, delta * 4.7)
 
 ## Bubbles of coloured light round an arch, chrome, a window with the records in it.
 func _build() -> void:

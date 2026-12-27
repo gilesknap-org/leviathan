@@ -200,3 +200,4 @@ taller than the climb. Leave 0.35 m of the shaft clear behind the climber, and 1
 - Water is a rectangle: it shows in any cave that crosses its height inside it.
 - There is no separate navigation mesh for walls. Skitters climb by their own rays (core).
 - Rebuild the rock after any change to carving, scatter rules, rooms or doors; `dress` ignores those.
+- A window on to a carved space: put `L.window(lo, hi)` round it, or the rock's occluder hides the view from close up. Rock too.

@@ -13,6 +13,10 @@ const CORD := Vector3(-4.02, 1.32, -5.95)
 const SHEET := -6.98
 const EDGE := [Vector2(2.12, 0.12), Vector2(2.16, 1.55), Vector2(2.66, 1.95), Vector2(2.66, 3.2), Vector2(2.52, 3.6), Vector2(2.36, 4.4), Vector2(2.3, 5.72)]
 const RIGHT := 4.44
+## A drawing of the coast for whoever holds the cord: on the planks, where they need only turn their head. From there the plates by
+## the marks stand edge-on.
+const CHART := Vector3(-2.62, 1.36, LensPuzzle.FOCUS.z - 0.385)
+const BOW := 0.5
 ## Whoever turns the prisms stands before them, where the sheet hides the marks: this near, and no farther to the left.
 const PRISM_REACH := 1.0
 const STAND := 1.2
@@ -111,6 +115,7 @@ func _ready() -> void:
 	_hang_board()
 	_hang_cord()
 	_hang_sheet()
+	_hang_chart()
 
 ## A narrow sliding door on two rails, right before the slats. Open it stands before the next pane.
 func _hang_board() -> void:
@@ -150,7 +155,8 @@ func _hang_cord() -> void:
 	add_child(_knob)
 	var k := Mold.new()
 	k.tube("rope", [Vector3(0, 0.06, 0), Vector3(0, top - CORD.y, 0)], 0.007, 6)
-	k.hoop("wood", 0.062, 0.015, Mold.along(Vector3.ZERO, Vector3.RIGHT), 24, 8)
+	# White china, or it is lost against the sill and the wall under it
+	k.hoop("ceramic", 0.074, 0.017, Mold.along(Vector3.ZERO, Vector3.RIGHT), 24, 8)
 	k.build(_knob, "Mesh")
 	# The name it is counted by: nothing else here may have it
 	_cord.name = "Cord"
@@ -158,6 +164,29 @@ func _hang_cord() -> void:
 	_cord.extra_reach = 0.7
 	_cord.position = CORD
 	add_child(_cord)
+
+## The same bow with the same four marks on it, and the open sea between them, small and with their names.
+func _hang_chart() -> void:
+	var m := Mold.new()
+	m.grime = 0.05
+	m.block("wood_dark", Vector3(1.06, 0.92, 0.02), CHART, 0.006)
+	m.block("ceramic", Vector3(1.0, 0.86, 0.016), CHART + Vector3(0, 0, 0.012), 0.004)
+	var from := CHART + Vector3(-0.09, 0.03, 0.024)
+	var line := []
+	for i in 25:
+		var a := deg_to_rad(lerpf(-5.6, 4.6, i / 24.0) * LensPuzzle.STEP)
+		line.append(from + Vector3(cos(a), sin(a), 0) * BOW)
+	m.tube("steel_dark", line, 0.008, 6)
+	for k: float in [-5.0, -1.0, 0.6, 2.0, 4.0]:
+		var a := deg_to_rad(k * LensPuzzle.STEP)
+		var at := from + Vector3(cos(a), sin(a), 0) * BOW
+		var sea := k == 0.6
+		var text: String = "OPEN SEA" if sea else LensPuzzle.NAMES[int(k)]
+		if not sea:
+			m.ball("brass", 0.026, at, 12)
+		var l := Shell.letters(self, text, 0.058, at + Vector3(-0.055, 0, -0.012), Color("8a3a1e") if sea else Color("2a2622"))
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	m.build(self, "Chart")
 
 ## How far left it reaches at a height.
 static func edge(y: float) -> float:

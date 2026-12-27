@@ -104,4 +104,4 @@ Last measured on 25 December 2026, an average player on Standard: the Biscuit fi
 | `dt_sneezed` | you fall in the blowhole and are sneezed out | Tully | "Twice in one morning. She will think you are doing it on purpose." |
 | `dt_posts` | the first survey post beside its old hole | Tully | "The post has not moved. I would like that noted." |
 
-They would hang on flags the level already sets: `puzzle_lens`, `topside_drill`, `topside_nellie`, `topside_sneezed`.
+They would hang on flags the level already sets: `puzzle_lens`, `topside_turned` (the sunrise has been seen; a reload before that shows it), `topside_drill`, `topside_nellie`, `topside_sneezed`.

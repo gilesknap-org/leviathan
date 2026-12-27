@@ -105,6 +105,7 @@ func _on_struck(note: StringName) -> void:
 		_run.clear()                             # the same hand twice: the word begins again with this note
 	_by = chime.by
 	_run.append(note)
+	chime.hint(&"")
 	if Phrases.recognise(_run, [ORDER[at]] as Array[StringName]):
 		if not Coop.guest:
 			Coop.tell(self, &"said", at)

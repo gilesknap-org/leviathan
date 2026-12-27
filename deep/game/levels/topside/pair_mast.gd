@@ -10,6 +10,9 @@ const HEAVE := 1.5
 ## Along the mast from the level's own lifting place, in metres, and how far out from its middle.
 const ENDS := [-2.7, 2.5]
 const OUT := 0.72
+## How far over that line each bar lies: close under the two upper legs of the mast, which stand so far from its middle there.
+const UNDER := [0.06, 0.335]
+const LEGS := [0.345, 0.30]
 ## The mast's own line, as topside.gd has it, from the one who is trapped.
 const FROM := Vector3(-10.4, 0.8, 6.1)
 const TO := Vector3(5.2, 1.1, -1.9)
@@ -37,16 +40,16 @@ func _ready() -> void:
 	var along := (TO - FROM).normalized()
 	var side := Vector3(-along.z, 0, along.x).normalized()
 	for i in 2:
-		var at: Vector3 = trapped + FROM.lerp(TO, HERE) + along * float(ENDS[i])
+		var at: Vector3 = trapped + FROM.lerp(TO, HERE) + along * float(ENDS[i]) + Vector3.UP * float(UNDER[i])
 		var bar := Node3D.new()
 		bar.name = "Bar%d" % i
 		_bars.add_child(bar)
 		bar.global_position = at
 		var m := Mold.new()
-		m.tube("steel_dark", [-side * 0.55 - Vector3.UP * 0.05, side * (OUT + 0.12) + Vector3.UP * 0.06], 0.026, 10)
-		m.tube("~canvas", [side * (OUT - 0.16) + Vector3.UP * 0.045, side * (OUT + 0.12) + Vector3.UP * 0.06], 0.036, 10)
-		for s: float in [-0.07, 0.07]:
-			m.hoop("rope", 0.36, 0.014, Mold.along(along * s, along), 20, 6)
+		m.tube("steel_dark", [-side * 0.55, side * (OUT + 0.12)], 0.026, 10)
+		m.tube("paint_yellow", [side * (OUT - 0.16), side * (OUT + 0.13)], 0.034, 12)
+		for leg: float in [-LEGS[i], LEGS[i]]:
+			_lash(m, side * leg, along, side)
 		m.build(bar, "Mesh")
 		var h := Handle.new()
 		h.name = "End%d" % i
@@ -54,8 +57,20 @@ func _ready() -> void:
 		h.extra_reach = 0.6
 		h.enabled = false
 		bar.add_child(h)
-		h.position = side * OUT + Vector3.UP * 0.05
+		h.position = side * OUT
 		_ends.append(h)
+
+## Rope, crosswise and three times each way, round the bar and the leg that lies on it.
+func _lash(m: Mold, at: Vector3, along: Vector3, side: Vector3) -> void:
+	for cross: float in [-1.0, 1.0]:
+		var over := (along + side * cross).normalized()
+		var beside := (side - along * cross).normalized()
+		for turn: float in [-0.02, 0.0, 0.02]:
+			var loop := []
+			for k in 17:
+				var a := TAU * k / 16.0
+				loop.append(at + beside * turn + over * cos(a) * 0.076 + Vector3.UP * (0.045 + sin(a) * (0.082 - absf(turn) * 0.3)))
+			m.tube("rope", loop, 0.011, 6, false)
 
 func state() -> Variant:
 	return [up, snappedf(strain, 0.02), one]

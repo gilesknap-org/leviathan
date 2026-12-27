@@ -22,6 +22,7 @@ func _run() -> void:
 	var port := 30000 + OS.get_process_id() % 20000
 	var line := PairLine.new(port + 1, port, float(o.delay) / 1000.0, 0.0, float(o.loss) / 100.0)
 	OS.set_environment("PICTURES", o.show)
+	OS.set_environment("LOSS", o.loss)
 	var way: PackedStringArray = ["--audio-driver", "Dummy", "--windowed", "--resolution", "640x360"] if o.show else ["--headless"]
 	var start := func(who: String) -> int:
 		OS.set_environment("XDG_DATA_HOME", folder.path_join("data_" + who.replace("again", "guest")))
