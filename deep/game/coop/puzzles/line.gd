@@ -173,6 +173,10 @@ func ring(key: String) -> LineRing:
 static func chest(player: Node3D) -> Vector3:
 	return player.global_position + Vector3.UP * CHEST
 
+## How high above the feet it is drawn to be fastened: lower on somebody who crouches.
+static func belt(player: Player) -> float:
+	return minf(CHEST - 0.08, player.motor.eye * 0.62)
+
 func where(end: String) -> Vector3:
 	if end.begins_with("@"):
 		var who := Pair.by_slot(int(end.substr(1)))

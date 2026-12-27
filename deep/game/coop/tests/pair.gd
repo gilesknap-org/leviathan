@@ -10,6 +10,7 @@ extends SceneTree
 #   ... -- level=heights only=toys  golf, telescope, photograph, slide and strength tester, each by the guest while the host walks
 #   ... -- level=heights only=cue  with the spanner only: the gun and the gallery, and the third token while the other stands in the parade's way
 #   ... -- level=l5_engine only=ending  the ending, skipped by the two together at one moment after another
+#   ... -- level=heights only=tokens_host  its three tokens won by the host and taken by the guest; tokens_guest the other way about
 #   ... -- level=l2_workings      a level of the game instead: every switch, door, lift and ladder, and some fights
 #   ... -- level=l1_station only=first  what each has in the first seconds of a level: the objective, the enemies, the scene
 # delay is milliseconds each way; loss is per cent of packets, each way. Which ones get lost is drawn from `dice`: the same
@@ -20,10 +21,10 @@ extends SceneTree
 # three pictures take so long together, as with a card that takes its time over them.
 
 ## What `only` may be with a level, and the act it is.
-const ONLY := {end = "way_out", railway = "railway", pastimes = "pastimes", measure = "measure", each = "each", toys = "toys", cue = "cue", ending = "ending", first = "first"}
+const ONLY := {end = "way_out", railway = "railway", pastimes = "pastimes", measure = "measure", each = "each", toys = "toys", cue = "cue", ending = "ending", first = "first", tokens_host = "tokens_host", tokens_guest = "tokens_guest"}
 
 const PairLine := preload("res://coop/tests/pair_line.gd")
-const PLAN: Array[String] = ["join", "move", "ladder", "doors", "things", "fight", "down", "both_down", "next", "rest", "cable", "rejoin", "alone"]
+const PLAN: Array[String] = ["join", "move", "ladder", "doors", "things", "clues", "fight", "down", "both_down", "next", "rest", "cable", "rejoin", "alone"]
 ## Played only when asked for: the first leaves the two at odds, the second takes two minutes, the third makes peace with the wardens.
 const EXTRA: Array[String] = ["hostile", "still", "friend"]
 
