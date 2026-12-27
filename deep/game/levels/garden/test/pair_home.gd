@@ -12,6 +12,8 @@ const STORY := &"l5_engine"
 var chapter := &"l4_fever"
 var both_came := false
 var _goal := ""
+## Level -> the names of those who were alive there at the first visit.
+var _left_there := {}
 var _at_port := 0
 var _turns := 0
 ## Scenes that began since the last arrival.
@@ -320,7 +322,13 @@ func _as_it_was(id: StringName) -> void:
 	_good(await _until(func() -> bool: return Game.objective == _goal, 5.0), "%s: it still says '%s'" % [id, Game.objective])
 	if id != STORY:
 		var foes := _level.find_children("*", "Enemy", true, false).filter(func(e: Enemy) -> bool: return e.alive and not e.is_queued_for_deletion() and e.hostile_to_player())
-		_good(foes.is_empty() and not Game.in_combat(), "%s: nobody is there to fight: %s, fighting %s" % [id, foes, Game.in_combat()])
+		# Whoever they left alive is still there, and nobody else
+		var names := foes.map(func(e: Enemy) -> String: return String(e.name))
+		names.sort()
+		var before: Array = _left_there.get_or_add(id, names if both_came else [])
+		_good(names == before, "%s: nobody is there to fight but whom they left, %s: %s" % [id, before, names])
+		_good(both_came or not Game.in_combat(), "%s: no fight" % id)
+		_good(await _swap("foes %s" % _turn(), names) == names, "%s: the same for both" % id)
 		_say("   alive there: %s" % [Coop.foes.roll()])
 	if host:
 		_good(SaveFile.read().level == String(STORY), "%s: the save stands in the story: %s" % [id, SaveFile.read().level])
@@ -385,7 +393,8 @@ func _both_fall(door: String) -> void:
 	_good(await _until(func() -> bool: return not is_instance_id_valid(level), 30.0), "both are down, and it begins again")
 	if not await _in(Game.level_id):
 		return
-	_good(_player.alive and _player.health >= Game.RETRY_HEALTH, "with %d health" % _player.health)
+	# Whom they left there may have hit them since
+	_good(_player.alive and (_player.health >= Game.RETRY_HEALTH or _left_there.get(Game.level_id, []) != []), "with %d health" % _player.health)
 	_good(_player.global_position.distance_to((_level.get_node(door) as Node3D).global_position) < 3.0, "at the door they came by: %s" % _here())
 	await _as_it_was(Game.level_id)
 	await _meet("after the fall %s" % _turn())
