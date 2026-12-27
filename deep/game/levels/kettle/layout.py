@@ -351,7 +351,8 @@ def snug(L):
     # The puzzle `charts` is Kit's desk. Its origin is on the floor where the player stands, 1.3 m before the board, which backs on to the east wall.
     L.node("Marker3D", (11.3, UP, 3.1), -90, name="ChartsSpot")
     add(L, things.side_flap(), 13.05, UP, 4.35, 0, "ChartsFlap", box=(0.84, 0.92, 0.34))
-    pendant(L, 12.5, 2.35, 3.1, energy=2.0, reach=3.4); L.piece("cabinet", 13.62, UP, 1.7, 90); L.piece("cabinet", 13.62, UP, 1.2, 90)
+    pendant(L, 12.5, 2.78, 3.1, energy=2.0, reach=3.8, scale_by=0.8)   # over everybody's eyes: whoever works at the charts sees all of them
+    L.piece("cabinet", 13.62, UP, 1.7, 90); L.piece("cabinet", 13.62, UP, 1.2, 90)
     m = Mesh()
     for y in (UP + 1.74, UP + 2.1):   # over the desk's own shelf and lamp
         m.span("wood", (13.76, y - 0.03, 2.2), (14.0, y, 4.6), bevel=0.006)

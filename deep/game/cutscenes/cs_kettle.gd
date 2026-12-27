@@ -185,7 +185,7 @@ func _facing(way: Vector3) -> float:
 ## The lamp from over the desk, for as long as nobody can see the desk.
 func _hang_low() -> void:
 	for p: Node in Game.level.find_children("*", "Pendant", true, false):
-		if (p as Node3D).global_position.distance_to(Vector3(12.5, 2.35, 3.1)) < 0.4:
+		if (p as Node3D).global_position.distance_to(Vector3(12.5, 2.78, 3.1)) < 0.4:
 			_shade = p
 	if not _shade:
 		return
