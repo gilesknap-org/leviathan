@@ -1,5 +1,5 @@
 extends "res://levels/l3_cisterns/test/rafts_stage.gd"
-# Host and guest swim at the same raft from opposite sides at once, each in their own game. rooms=<rafts>, with commas. See rafts.gd.
+# Host and guest swim at the same raft from opposite sides at once, each in their own game. rooms=<rafts>[+<ways>], with commas. See rafts.gd.
 
 var host := false
 var _folder := ""
@@ -32,14 +32,16 @@ func play(args: PackedStringArray) -> void:
 		return
 	_take_over()
 	print("ok   %s is in %s as %s" % [args[0], level.scene_file_path.get_file(), player.get_script().get_global_name()])
-	for id: String in args[2].split(","):
-		await _raft(level.get_node("Play/" + id) as CisternRaft, ["jump", "push"], 0 if host else 4)
+	var ways := args[2].get_slice("+", 1) if "+" in args[2] else "jump,push,under"
+	for id: String in args[2].get_slice("+", 0).split(","):
+		await _raft(level.get_node("Play/" + id) as CisternRaft, ways.split(","), 0 if host else 4)
 	print("%s %s: %d good, %d bad, %d from where there is only rock" % ["FAIL" if bad or not good else "ok  ", args[0], good, bad, rock])
 	await _meet()
 
 ## Both begin each try together, by the same water.
 func _set_tide(tide: String) -> void:
 	await _meet()
+	await _off_it()
 	WorldFx.current.time = TIDES[tide]
 	# A beat already on its way still tells of the water before
 	await get_tree().create_timer(0.3).timeout

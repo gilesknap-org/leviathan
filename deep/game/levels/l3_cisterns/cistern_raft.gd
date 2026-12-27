@@ -14,8 +14,10 @@ var _phase := 0.0
 var _look: Node3D
 var _pad := TriggerVolume.new()
 ## Goes on below the raft for players only, so that whoever swims against it stays at its edge, where Jump finds it, and does not
-## slip under. Enemies and bullets pass as if it were not there.
+## slip under. Enemies and bullets pass as if it were not there; acid bursts on it, and a mark set by pointing stops at it.
 var _collar := AnimatableBody3D.new()
+## Ids of the players it lets through. Asking the body itself is an error once one of them has left the game.
+var _passing: Array[int] = []
 
 func _init() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON
@@ -82,20 +84,28 @@ func _ready() -> void:
 	add_child(_pad)
 	_pad.player_entered.connect(func(p: Player) -> void: _dip_speed -= clampf(-p.velocity.y * 0.12, 0.25, 0.9))
 	_ride(0.0)
+	# Not from _physics_process: a guest has that switched off, as the host moves the raft for both
+	get_tree().physics_frame.connect(_let_all_through)
 
 func _physics_process(delta: float) -> void:
 	_ride(delta)
-	for player: Player in get_tree().get_nodes_in_group(&"player"):
-		_let_through(player)
+
+func _let_all_through() -> void:
+	if is_inside_tree():
+		for player: Player in get_tree().get_nodes_in_group(&"player"):
+			_let_through(player)
 
 ## A soft thing: whoever is under it comes up through it. Otherwise the falling tide would press them into the rock.
 func _let_through(player: Player) -> void:
 	var off := player.global_position - global_position
-	var through := player in get_collision_exceptions()
+	var id := player.get_instance_id()
+	var through := id in _passing
 	if through and (off.y > -0.35 or Vector2(off.x, off.z).length() > radius + 0.45):
+		_passing.erase(id)
 		remove_collision_exception_with(player)
 		_collar.remove_collision_exception_with(player)
 	elif not through and off.y < -0.9 and Vector2(off.x, off.z).length() < radius - 0.2:
+		_passing.append(id)
 		add_collision_exception_with(player)
 		_collar.add_collision_exception_with(player)
 

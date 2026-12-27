@@ -69,7 +69,15 @@ func _keys(forward: bool, jump: bool) -> void:
 			else:
 				Input.action_release(k[0])
 
+## No tide leaps like this. Whoever stood on the raft would be flung by it, so first they are taken off, into the air.
+func _off_it() -> void:
+	player.global_position += Vector3.UP * 6.0
+	player.velocity = Vector3.ZERO
+	for i in 3:
+		await _tick()
+
 func _set_tide(tide: String) -> void:
+	await _off_it()
 	WorldFx.current.time = TIDES[tide]
 	await _tick()
 
@@ -90,8 +98,16 @@ func _dive(raft: CisternRaft, side: int) -> void:
 	player.motor.height = PlayerMotor.CROUCH_HEIGHT
 	player.view.set_facing(atan2(-out.x, -out.z), 0.0)
 	player.reset_physics_interpolation()
+	# One swims there, and is let through on the way. Put down in the middle of it, one must not move before the raft has seen them
+	player.set_physics_process(false)
+	for i in 2:
+		await _tick()
+	player.set_physics_process(true)
+	var floor_y: float = bed.position.y
+	var low := INF
 	for i in 600:
 		await _tick()
+		low = minf(low, player.global_position.y)
 	Input.action_release(&"crouch")
 	var lay := player.global_position
 	var swim: CisternSwim = level.find_children("*", "CisternSwim", true, false)[0]
@@ -102,12 +118,13 @@ func _dive(raft: CisternRaft, side: int) -> void:
 		_keys(true, true)
 		await _tick()
 		time += 1.0 / 60.0
+		low = minf(low, player.global_position.y)
 	_keys(false, false)
-	var ok := time < 6.0 and lay.y > -20.0
+	var ok := time < 6.0 and low > floor_y - 0.6
 	good += int(ok)
 	bad += int(not ok)
 	if not ok or _all:
-		print("RAFT %s %s, under, side %d: lay at %s, %s after %.1f s at %s, raft %s" % ["ok  " if ok else "BAD ", raft.name, side, lay.snapped(Vector3.ONE * 0.1), "out" if ok else "HELD", time, player.global_position.snapped(Vector3.ONE * 0.1), raft.global_position.snapped(Vector3.ONE * 0.1)])
+		print("RAFT %s %s, under, side %d: bed %.1f, sank to %.1f, lay at %s, %s after %.1f s at %s, raft %s" % ["ok  " if ok else "BAD ", raft.name, side, floor_y, low, lay.snapped(Vector3.ONE * 0.1), "out" if ok else "HELD", time, player.global_position.snapped(Vector3.ONE * 0.1), raft.global_position.snapped(Vector3.ONE * 0.1)])
 
 func _try(raft: CisternRaft, tide: String, side: int, way: String) -> void:
 	_keys(false, false)
@@ -168,6 +185,13 @@ func _try(raft: CisternRaft, tide: String, side: int, way: String) -> void:
 		on = player.global_position.y > raft.global_position.y - 0.3
 	# From a bank as high as the raft one simply walks on to it
 	var ok := (not on or from.y > raft.global_position.y - 0.45) and not under if way == "push" else on and not under
+	if not ok and not on and not under:
+		var off := player.global_position - raft.global_position
+		var rim := raft.global_position + Vector3.UP * 0.2
+		if Vector2(off.x, off.z).length() < raft.radius + 1.0 and space.intersect_ray(PhysicsRayQueryParameters3D.create(rim + Vector3(off.x, 0, off.z), rim, Layers.WORLD, [raft.get_rid()])):
+			rock += 1
+			print("RAFT rock %s, %s %s tide, side %d: a stone higher than the raft is in between, at %s" % [raft.name, way, tide, side, player.global_position.snapped(Vector3.ONE * 0.1)])
+			return
 	good += int(ok)
 	bad += int(not ok)
 	if not ok or _all:
