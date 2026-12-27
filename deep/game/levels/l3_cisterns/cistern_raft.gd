@@ -13,6 +13,9 @@ var _dip_speed := 0.0
 var _phase := 0.0
 var _look: Node3D
 var _pad := TriggerVolume.new()
+## Goes on below the raft for players only, so that whoever swims against it stays at its edge, where Jump finds it, and does not
+## slip under. Enemies and bullets pass as if it were not there.
+var _collar := AnimatableBody3D.new()
 
 func _init() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON
@@ -32,6 +35,18 @@ func _ready() -> void:
 	shape.shape = disc
 	shape.position.y = -0.25
 	add_child(shape)
+	_collar.sync_to_physics = false
+	_collar.collision_layer = Layers.ENEMY
+	_collar.collision_mask = 0
+	_collar.add_to_group(&"nav_ignore")
+	var below := CollisionShape3D.new()
+	var ring := CylinderShape3D.new()
+	ring.radius = disc.radius
+	ring.height = 1.6
+	below.shape = ring
+	below.position.y = -1.2
+	_collar.add_child(below)
+	add_child(_collar)
 	_look = Node3D.new()
 	add_child(_look)
 	var cap := MeshInstance3D.new()
@@ -79,8 +94,10 @@ func _let_through(player: Player) -> void:
 	var through := player in get_collision_exceptions()
 	if through and (off.y > -0.35 or Vector2(off.x, off.z).length() > radius + 0.45):
 		remove_collision_exception_with(player)
+		_collar.remove_collision_exception_with(player)
 	elif not through and off.y < -0.9 and Vector2(off.x, off.z).length() < radius - 0.2:
 		add_collision_exception_with(player)
+		_collar.add_collision_exception_with(player)
 
 func _ride(delta: float) -> void:
 	var load_ := 0.07 if _pad.has_player() else 0.0
