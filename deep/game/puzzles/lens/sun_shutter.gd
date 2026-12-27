@@ -150,7 +150,8 @@ func _hang_cord() -> void:
 	add_child(_knob)
 	var k := Mold.new()
 	k.tube("rope", [Vector3(0, 0.06, 0), Vector3(0, top - CORD.y, 0)], 0.007, 6)
-	k.hoop("wood", 0.062, 0.015, Mold.along(Vector3.ZERO, Vector3.RIGHT), 24, 8)
+	# White china, or it is lost against the sill and the wall under it
+	k.hoop("ceramic", 0.074, 0.017, Mold.along(Vector3.ZERO, Vector3.RIGHT), 24, 8)
 	k.build(_knob, "Mesh")
 	# The name it is counted by: nothing else here may have it
 	_cord.name = "Cord"
