@@ -21,6 +21,8 @@ var _shape: CollisionShape3D
 var _skin: ShaderMaterial
 var _shown := -1.0
 var _held := 0.0
+## Host: seconds until the other machine hears again that it is being held.
+var _say := 0.0
 
 func _ready() -> void:
 	add_to_group(&"nav_ignore")
@@ -75,6 +77,14 @@ func unlock() -> void:
 func hold_open() -> void:
 	unlock()
 	_held = maxf(_held, 0.6)
+	if _say <= 0.0:
+		_say = 0.25
+		Coop.tell(self, &"held")
+
+func coop_told(what: StringName, _value: Variant) -> void:
+	if what == &"held" and Coop.guest:
+		unlock()
+		_held = maxf(_held, 0.8)
 
 func shut() -> void:
 	if want:
@@ -82,6 +92,7 @@ func shut() -> void:
 		FeverSound.once("valve", self, 0.0, 12.0)
 
 func _physics_process(delta: float) -> void:
+	_say -= delta
 	if on_beat and want:
 		_held -= delta
 		if _held <= 0.0:

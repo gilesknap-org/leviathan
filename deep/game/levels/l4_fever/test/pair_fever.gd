@@ -1,9 +1,12 @@
 extends "res://levels/l3_cisterns/test/pair_tide.gd"
 # Two games go through what the Fever asks of two (deep/docs/COOP_STORY.md, section 14): the nerve, the two nodes, the ride, the
 # wardens, the chase, and what blows on its own.
-#   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l4_fever/test/pair_fever.gd delay=40 loss=2 most=300 rooms=nerve   or garden, canal, ride, wardens, chase, winds, joined by +
+#   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l4_fever/test/pair_fever.gd delay=40 loss=2 most=300 rooms=nerve   or apart, slow, back, early, held, siege, garden, canal, ride, wardens, chase, winds, joined by +
+
+var _port := 0
 
 func play(args: PackedStringArray) -> void:
+	_port = int(args[1])
 	host = args[0] == "host"
 	folder = OS.get_environment("XDG_DATA_HOME").get_base_dir()
 	Settings.volatile = true
@@ -96,6 +99,124 @@ func _nerve() -> void:
 	await _secs(2.0)
 	_good(p._drum.enabled and p._drum.visible, "and there is one skin for whoever likes")
 
+## Slower than the first call by more than double: from two sides that is still an answer. Much too slow is not, and it says so.
+func _slow() -> void:
+	var p := _level.find_children("*", "RhythmPuzzle", true, false)[0] as RhythmPuzzle
+	_put(p.to_global(p._sides[0 if host else 1].position * Vector3(1, 0, 1) + Vector3(0, 0.05, 0.95)))
+	await _meet("in")
+	await _secs(1.0)
+	var was := p.spacing
+	var f := p.first
+	await _answer(p, "far too slow", 1.0, [f, 1 - f, f, 1 - f])
+	var low := [9.0]
+	await _ticks_until(func() -> bool:
+		low[0] = minf(low[0], p._your_beads[0].position.y)
+		return false, 2.6)
+	_good(p.spacing == was, "far too slow it does not come along")
+	_good(low[0] < 1.4, "and the beads sink away: %.2f" % low[0])
+	await _meet("sunk")
+	f = p.first
+	await _answer(p, "slow", 0.6, [f, 1 - f, f, 1 - f])
+	_good(await _ticks_until(func() -> bool: return p.spacing > was, 5.0), "0.6 s from side to side: it comes along, %.2f" % p.spacing)
+
+# ---- one after the other -----------------------------------------------
+
+## The first goes on past the wardens while the other is still at the rope.
+func _apart() -> void:
+	var blocked := func() -> bool: return _player.test_move(Transform3D(Basis.IDENTITY, Vector3(0, 9.9, 60)), Vector3(0, 0, -7))
+	_put(Vector3(-1, 9.6, 100) if host else Vector3(0, 9.6, 80))
+	await _meet("apart")
+	if not host:
+		_put(Vector3(0, 9.6, 74))
+		await _secs(1.0)
+		_put(Vector3(0, 9.7, 60))
+	await _secs(1.0)
+	_good(not Game.flag(&"warden_truce"), "nobody has met them")
+	_good(blocked.call(), "and nobody gets past them alone")
+	await _meet("tried")
+	if host:
+		_put(Vector3(-1, 9.6, 80))
+		await _secs(0.5)
+		_put(Vector3(0, 9.6, 74))
+	_good(await _until(func() -> bool: return bool(Game.flag(&"warden_truce")) and not Story.in_cutscene, 90.0), "the other comes, and they meet")
+	await _secs(3.5)
+	_good(not blocked.call(), "then the way on is open")
+
+## The guest leaves and comes back; the host does something meanwhile.
+func _go_and_come(meanwhile: Callable) -> void:
+	var where := Game.level_id
+	await _meet("going")
+	if not host:
+		await _secs(0.5)
+		Coop.leave()
+		await _secs(1.5)
+		_good(await _join(_port), "the guest is let in again")
+	else:
+		await _until(func() -> bool: return Coop.link.other == 0, 20.0)
+		await meanwhile.call()
+	_good(await _until(func() -> bool: return _both() and Game.level_id == where and (not Coop.tale.has_method(&"begun") or Coop.tale.call(&"begun")), 90.0), "both are there again")
+	_take_over()
+	_hands(false)
+
+## One goes, the other carries on alone, and the first comes back.
+func _back() -> void:
+	await _go_and_come(func() -> void: Coop.tale.go_alone())
+	var n := _find("GardenNode") as FeverNode
+	_good(Coop.paired, "it is a game for two again")
+	_good(n.sinew != null, "with a ring for whoever is here")
+	await _meet("back")
+
+## The last cure is done while the guest is still on the way in.
+func _early() -> void:
+	if host:
+		Game.set_flag(&"l4_garden")
+		Game.set_flag(&"l4_nursery")
+	await _go_and_come(func() -> void:
+		await _until(func() -> bool: return Coop.tale._wants_in >= 0 or Coop.tale.settled(), 60.0)
+		_good(not Coop.tale.settled(), "in time")
+		Game.set_flag(&"l4_canal"))
+	var things := _level.find_children("Siege*", "Pickup", true, false)
+	_good(things.size() > 0 and await _ticks_until(func() -> bool: return things.all(func(t: Pickup) -> bool: return is_instance_valid(t) and t.visible), 12.0), "what the siege is fought with is there")
+	_good((_level.get("healed") as Array)[2] > 0.0, "and the canal heals here")
+
+## Somebody rides through the great valve late: it stays open for both.
+func _held() -> void:
+	var valve := _find("GreatValve") as FeverValve
+	_good(await _ticks_until(func() -> bool: return valve.passable(), 14.0), "it opens on the beat")
+	await _meet("open")
+	var from := Time.get_ticks_msec()
+	var least := [1.0]
+	await _ticks_until(func() -> bool:
+		if host and Time.get_ticks_msec() - from > 1000:
+			valve.hold_open()
+		least[0] = minf(least[0], valve.open)
+		return false, 7.5)
+	_good(least[0] > 0.55, "and does not shut on them: %.2f" % least[0])
+	await _meet("through")
+	_good(await _ticks_until(func() -> bool: return not valve.want, 6.0), "then it shuts")
+
+## The last cure, with one of them in the hall and the other far off.
+func _siege() -> void:
+	if host:
+		_level.find_child("Hold", true, false).done = false
+		Game.set_flag(&"l4_garden")
+		Game.set_flag(&"l4_nursery")
+	_put(_land(Vector3(3, 0.4, 20)) if host else _land(Vector3(29, -5, -48.5)))
+	await _secs(5.0)
+	await _meet("one in the hall")
+	if host:
+		Game.set_flag(&"l4_canal")
+	await _secs(5.0)
+	_good(not Game.flag(&"l4_lamps"), "it waits for the other")
+	await _meet("waited")
+	if not host:
+		_put(_land(Vector3(5, 0.4, 20)))
+	_good(await _ticks_until(func() -> bool: return bool(Game.flag(&"l4_lamps")), 6.0), "both there: it begins")
+	var things := _level.find_children("Siege*", "Pickup", true, false)
+	_good(things.all(func(t: Pickup) -> bool: return t.visible), "with what it is fought with")
+	await _secs(4.0)
+	_good(Game.objective.begins_with("Defend"), "and it says so: %s" % Game.objective)
+
 # ---- the nodes ---------------------------------------------------------
 
 func _garden() -> void:
@@ -125,6 +246,10 @@ func _node(id: String, flag: StringName) -> void:
 		for f: FeverFeeder in n._mine():
 			f.smash()
 	_good(await _ticks_until(func() -> bool: return n.is_open and s.spread > 0.9, 6.0), "it opens for both")
+	# While it shows itself it is only to be looked at
+	if not host:
+		_good(not await _press_long(n._use.global_position, func() -> bool: return bool(Game.flag(flag)), 4.0), "nobody burns it before somebody holds the ring")
+		_bot._key("use", false)
 	_good(await _ticks_until(func() -> bool: return s.spread < 0.05, 14.0), "and folds up again")
 	if not host:
 		_look(n._use.global_position)

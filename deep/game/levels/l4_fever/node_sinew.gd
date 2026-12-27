@@ -18,6 +18,9 @@ var one := false
 
 var _alone := 0.0
 var _greeting := WELCOME
+## Seconds for which somebody really holds it, or one is enough: only then does it burn. What it shows at first is to look at.
+var _firm := 0.0
+var _held_here := false
 var _shown := 0.0
 var _was := 0.0
 var _wide := false
@@ -32,11 +35,12 @@ var _rest := Vector3.ZERO
 # ---- the truth ---------------------------------------------------------
 
 func state() -> Variant:
-	return [snappedf(spread, 0.02), one]
+	return [snappedf(spread, 0.02), one, _firm > 0.0]
 
 func take(value: Variant, now: bool) -> void:
 	spread = value[0]
 	one = value[1]
+	_held_here = value[2]
 	if now:
 		_shown = spread
 
@@ -56,7 +60,10 @@ func run(delta: float) -> void:
 	if _burnt() or not node.is_open:
 		return
 	_greeting -= delta
-	var held := one or hands("Ring") > 0 or _greeting > 0.0
+	var real := one or hands("Ring") > 0
+	_firm = 0.4 if real else maxf(_firm - delta, 0.0)
+	_held_here = _firm > 0.0
+	var held := real or _greeting > 0.0
 	spread = move_toward(spread, 1.0 if held else 0.0, delta * (0.9 if held else 0.7))
 
 # ---- what is seen and heard --------------------------------------------
@@ -65,7 +72,7 @@ func follow(delta: float) -> void:
 	var on := node.is_open and not _burnt()
 	_ring.enabled = on and not one
 	_shown = lerpf(_shown, spread, 1.0 - exp(-14.0 * delta))
-	node.held_open(spread >= ENOUGH)
+	node.held_open(spread >= ENOUGH and _held_here)
 	node.spread = _shown
 	if on and (spread >= ENOUGH) != _wide:
 		_wide = not _wide
