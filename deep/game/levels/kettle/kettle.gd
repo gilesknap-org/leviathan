@@ -90,6 +90,8 @@ func _start_transform() -> Transform3D:
 
 func _start() -> void:
 	Holster.attach(player)
+	# The room is kept as it was left, and the last visit's goal with it
+	Game.set_objective(first_objective)
 	var stop := find_child(ARRIVALS[visit - 1], true, false) as Checkpoint
 	var door := find_child("FrontDoor", true, false) as KettleDoor
 	# Not when a save has put the player back somewhere else in the room.

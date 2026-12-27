@@ -355,12 +355,14 @@ func third_visit() -> void:
 	await settle()
 	(Game.level.get_node("Checkpoint") as Checkpoint).activate()
 	Game.level_id = &"l2_workings"
+	# As the second visit left it
+	Game.level_states[String(SCENE)] = {objective = Kettle.GOALS["down"]}
 	Game.visit(SCENE)
 	await settle()
 	var k := kettle()
 	check(k != null and k.visit == 3, "by the hoist is not the third visit")
 	if k:
-		check(Game.objective != "", "nothing to do on the third visit")
+		check(Game.objective == Kettle.GOALS[""], "on the third visit one is told to: %s" % Game.objective)
 		check(here(&"dobbs") and here(&"anselm") and here(&"tully"), "everyone should be there at last")
 		for who: StringName in [&"olwen", &"kit", &"lamb", &"dobbs", &"anselm"]:
 			check(People.conversations(who, &"k3").size() > 0, "%s has no words for the third visit" % who)
