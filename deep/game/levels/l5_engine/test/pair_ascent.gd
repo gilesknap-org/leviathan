@@ -12,13 +12,23 @@ const BY_THEMSELVES := {"!updraught": "_ride_the_draught", "!brood": "_kill_her"
 ## The legs of the one-player walk, by hand alone, at this one's pace: they wait while somebody is down, and help.
 class Legs extends EngineWalk:
 	var pair: Node
+	var _spot := Vector3.INF
+	var _idle := 0.0
 
 	func _tick() -> void:
 		await pair._tick()
 		clock = pair.clock
+		_idle += 1.0 / 60.0
+		if is_instance_valid(bot._target) or ((player.global_position - _spot) * Vector3(1, 0, 1)).length() > 2.0:
+			_spot = player.global_position
+			_idle = 0.0
 		_hop()
 		_push()
 		_count()
+
+	## Something near hunts them, but nobody has come into view for a while: a person goes on.
+	func _pressed() -> bool:
+		return _idle < 15.0 and super()
 
 	func at(phase: String) -> void:
 		pair._say("%s at %s" % [phase, player.global_position.snapped(Vector3.ONE * 0.1)])
