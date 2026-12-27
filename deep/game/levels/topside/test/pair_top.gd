@@ -268,10 +268,14 @@ func _boat() -> void:
 	await _meet("at the winch")
 	if not host:
 		for turn in 3:
-			_good(await _ticks_until(func() -> bool: return TopsideNellie.water_rising() and boat._winch.enabled and not boat._busy, 30.0), "the water rises")
-			await _secs(0.4)
 			var was := boat.done
-			_good(await _press_long(boat._winch.use_point(), func() -> bool: return boat.done > was, 8.0), "the guest hauls: %d" % boat.done)
+			# Hauling while the water falls is refused on purpose, and a slow line can make it that late: then at the next rise again
+			for attempt in 4:
+				_good(await _ticks_until(func() -> bool: return boat.done > was or (TopsideNellie.water_rising() and boat._winch.enabled and not boat._busy), 30.0), "the water rises")
+				await _secs(0.4)
+				if boat.done > was or await _press_long(boat._winch.use_point(), func() -> bool: return boat.done > was, 8.0):
+					break
+			_good(boat.done > was, "the guest hauls: %d" % boat.done)
 	_good(await _ticks_until(func() -> bool: return boat.done == 3 and not boat._busy, 90.0), "she is off")
 	_good(await _ticks_until(func() -> bool: return bool(Game.flag(&"topside_nellie")), 5.0), "and known to be afloat")
 	var at := boat._hull.position

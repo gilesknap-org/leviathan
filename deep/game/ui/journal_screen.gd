@@ -19,6 +19,8 @@ var _rows := column(16)
 var _part := ""
 var _voice := AudioStreamPlayer.new()
 var _playing := ""
+## What is still to be heard of it: a place may have several clues.
+var _next: Array[String] = []
 var _shown := {}
 
 func _build() -> void:
@@ -26,7 +28,7 @@ func _build() -> void:
 	backdrop(0.74, 3.5)
 	_voice.bus = &"Voice"
 	add_child(_voice)
-	_voice.finished.connect(_offer)
+	_voice.finished.connect(_go_on)
 	var all := HBoxContainer.new()
 	all.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	all.offset_left = 120
@@ -161,22 +163,36 @@ func _show(entry: Dictionary) -> void:
 	_words.visible = _words.text != ""
 	_shown = entry
 	if _playing != entry.id:
-		_voice.stop()
+		_hush()
 	_offer()
 
-func _path(entry: Dictionary) -> String:
-	return "res://audio/voice/%s.ogg" % entry.id
+func _recordings(entry: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	for id: String in entry.get("ids", [entry.id]):
+		if ResourceLoader.exists("res://audio/voice/%s.ogg" % id):
+			out.append("res://audio/voice/%s.ogg" % id)
+	return out
 
 ## Only what was spoken can be listened to.
 func _offer() -> void:
-	var heard := not _shown.is_empty() and ResourceLoader.exists(_path(_shown))
+	var heard := not _shown.is_empty() and not _recordings(_shown).is_empty()
 	set_footer(("{ui_accept} %s   " % ("Stop" if _voice.playing else "Listen") if heard else "") + BACK)
 
 func _listen(entry: Dictionary) -> void:
 	if _voice.playing:
-		_voice.stop()
-	elif ResourceLoader.exists(_path(entry)):
+		_hush()
+		_offer()
+	else:
 		_playing = entry.id
-		_voice.stream = load(_path(entry))
+		_next = _recordings(entry)
+		_go_on()
+
+func _go_on() -> void:
+	if _next:
+		_voice.stream = load(_next.pop_front())
 		_voice.play()
 	_offer()
+
+func _hush() -> void:
+	_next.clear()
+	_voice.stop()
