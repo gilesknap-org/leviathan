@@ -140,8 +140,8 @@ def hall(L):
     # Between the pools it is dim, darkest over the door, and by the notice board cool. The later visits get their warm room back
     L.light("fill", 1.0, 0.9, 4.6, color="9db6c8", energy=0.46, reach=3.4); L.light("fill", 4.5, 2.5, 4.2, color="ffb572", energy=1.1, reach=8.5, group="kettle_b", powered=False)
     L.light("fill", 2.4, 1.6, 7.6, color="ff9c50", energy=0.6, reach=5, group="kettle_b", powered=False)
-    # What the front door keeps out: cold light from the landing over the first boards, past whoever stands on the threshold
-    L.light("spot", 2.75, 2.05, 12.4, yaw=8.6, pitch=70, energy=50.0, fog=0.4, angle=11, reach=9.0, color="86b2dc", shadow="on", group="kettle_cold", powered=False)
+    # What the front door keeps out: cold light from the landing through the open door, from the sill inwards. The cone is wider than the opening, so that the frame cuts its edges
+    L.light("spot", 3.2, 2.7, 11.9, yaw=4, pitch=52, energy=22.0, fog=0.3, shine=0.3, angle=30, reach=9.0, color="86b2dc", shadow="on", group="kettle_cold", powered=False)
 
     # Mug rack left of the hatch: forty-one names, and a spare hook
     rack, spots = things.mug_rack()
@@ -283,6 +283,7 @@ def kitchen(L):
     for i in range(7):
         add(L, things.jar(("food", "leather", "paint_mustard", "paint_red", "paper")[i % 5], 0.05, 0.13 + 0.03 * (i % 3)), 5.8 + i * 0.15, 2.35, -3.45, name="Jar")
     note(L, "PEAS", 4.3, 1.535, -3.318, 180, (0.16, 0.06), "tape"); note(L, "PEAS (OTHER)", 5.9, 1.935, -3.318, 180, (0.24, 0.06), "tape"); note(L, "NOT PEAS", 4.6, 2.335, -3.318, 180, (0.2, 0.06), "tape")
+    L.light("fill", 6.31, 2.5, 0.5, color="ffc890", energy=0.5, reach=1.0)   # as from the fairy lights over it: it is to be read from the hatch
     note(L, "FED TODAY:  3", 6.31, 2.45, 0.035, 180, (0.7, 0.24), "slate", when="stage=1")
     note(L, "FED TODAY:  lost count", 6.31, 2.45, 0.035, 180, (0.7, 0.24), "slate", when="stage=2")
     note(L, "FED TODAY:  everyone", 6.31, 2.45, 0.035, 180, (0.7, 0.24), "slate", when="stage>=3")
@@ -377,7 +378,7 @@ def snug(L):
     note(L, "DO NOT KICK IT.\nIt remembers.", 13.45, UP + 1.45, 0.035, 180, (0.24, 0.13)); note(L, "IT STARTED IT.  T.", 13.45, UP + 1.25, 0.035, 180, (0.2, 0.07))
     L.node("PartyLights", (11.8, TOP - 0.16, 1.4), name="PartyLights", groups=["keep_record"])
     pendant(L, 10.6, 2.35, 5.0, "kettle_b"); pendant(L, 10.4, 2.35, 8.6, "kettle_c")
-    L.light("spot", 16.5, 3.6, 6.4, yaw=90, pitch=55, energy=14.0, angle=11, reach=7.0, color="86b2dc", shadow="off")   # the shaft's cold light, through the round window
+    L.light("spot", 16.5, 3.6, 6.4, yaw=90, pitch=55, energy=14.0, angle=11, reach=7.0, shine=0.0, color="86b2dc", shadow="off")   # the shaft's cold light, through the round window
     L.light("fill", 11.5, 2.4, 4.5, color="d8c8b4", energy=0.4, reach=7.5); L.light("fill", 11.5, 2.4, 4.5, color="ffb068", energy=0.8, reach=7.5, group="kettle_b", powered=False)
     m = Mesh()   # a cat-flap, for Tully
     m.span("wood_dark", (9.2, UP, -0.01), (9.66, UP + 0.46, 0.03), bevel=0.008); m.span("rubber", (9.24, UP + 0.03, 0.02), (9.62, UP + 0.42, 0.036), bevel=0.01); m.rod("brass", (9.23, UP + 0.42, 0.04), (9.63, UP + 0.42, 0.04), 0.008)
