@@ -217,13 +217,39 @@ func press(key: KeyPiece) -> void:
 func coop_told(what: StringName, value: Variant) -> void:
 	if what == &"press" and piece(value) is KeyPiece:
 		(piece(value) as KeyPiece).strike()
+	elif Coop.guest and what in [&"pick", &"drop", &"not_yours"] and piece(value) is CarryPiece:
+		var it := piece(value) as CarryPiece
+		if what == &"pick":
+			it.carry.they_pick(it)
+		elif what == &"drop":
+			it.carry.they_drop()
+		elif it.carry.held == it:
+			it.carry.give_back()
+
+## What this hand has taken, or hung back, for the other machine.
+func say_hand(what: StringName, it: CarryPiece) -> void:
+	if Coop.guest:
+		Coop.ask(self, what, String(it.name))
+	elif Coop.together():
+		Coop.tell(self, what, String(it.name))
 
 ## Host: the guest's hand has moved something.
 func coop_asked(player: Player, what: StringName, value: Variant) -> void:
 	var title: Variant = value[0] if value is Array and value.size() == 2 else value
-	if not title is String or is_solved and not play_on or not _within(player):
+	if not title is String:
 		return
 	var p := piece(title)
+	if p is CarryPiece and what == &"drop":
+		# Also from outside: going out hangs it back
+		if (p as CarryPiece).carry.theirs == p:
+			(p as CarryPiece).carry.they_drop()
+		return
+	if is_solved and not play_on or not _within(player):
+		return
+	if p is CarryPiece and what == &"pick":
+		if not (p as CarryPiece).carry.they_pick(p):
+			Coop.tell(self, &"not_yours", title)
+		return
 	if not p or p.held or p is CarryPiece and (p as CarryPiece).carry.held == p:
 		return
 	if what == &"put" and value is Array and value[1] is int:
