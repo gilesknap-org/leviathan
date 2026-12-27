@@ -84,11 +84,14 @@ func run(delta: float) -> void:
 	if not _wanted() or one:
 		strain = 0.0
 		return
-	var hands_on := mini(hands("End0"), 1) + mini(hands("End1"), 1)
-	if hands_on == 2:
+	# From the middle one person can reach either bar, but not lift both
+	var here: Array = _held.get("End0", {}).keys()
+	var there: Array = _held.get("End1", {}).keys()
+	var both := here.any(func(a: int) -> bool: return there.any(func(b: int) -> bool: return a != b))
+	if both:
 		strain = minf(strain + delta / HEAVE, 1.0)
 	else:
-		strain = move_toward(strain, 0.14 if hands_on else 0.0, delta * 1.6)
+		strain = move_toward(strain, 0.14 if here or there else 0.0, delta * 1.6)
 	if strain >= 1.0:
 		up = true
 		lifted.emit()
