@@ -9,6 +9,7 @@ extends SceneTree
 #   ... -- level=kettle only=measure  the measuring door by the host, while the guest is at the dominoes with the same Mr Lamb
 #   ... -- level=heights only=toys  golf, telescope, photograph, slide and strength tester, each by the guest while the host walks
 #   ... -- level=heights only=cue  with the spanner only: the gun and the gallery, and the third token while the other stands in the parade's way
+#   ... -- level=heights only=stairs  the two up the staff stairs again after it all, and down
 #   ... -- level=l5_engine only=ending  the ending, skipped by the two together at one moment after another
 #   ... -- level=heights only=tokens_host  its three tokens won by the host and taken by the guest; tokens_guest the other way about
 #   ... -- level=l2_workings      a level of the game instead: every switch, door, lift and ladder, and some fights
@@ -21,7 +22,7 @@ extends SceneTree
 # three pictures take so long together, as with a card that takes its time over them.
 
 ## What `only` may be with a level, and the act it is.
-const ONLY := {end = "way_out", railway = "railway", pastimes = "pastimes", measure = "measure", each = "each", toys = "toys", cue = "cue", ending = "ending", first = "first", tokens_host = "tokens_host", tokens_guest = "tokens_guest"}
+const ONLY := {end = "way_out", railway = "railway", pastimes = "pastimes", measure = "measure", each = "each", toys = "toys", cue = "cue", stairs = "stairs", ending = "ending", first = "first", tokens_host = "tokens_host", tokens_guest = "tokens_guest"}
 
 const PairLine := preload("res://coop/tests/pair_line.gd")
 const PLAN: Array[String] = ["join", "move", "ladder", "doors", "things", "clues", "fight", "down", "both_down", "next", "rest", "cable", "rejoin", "alone"]

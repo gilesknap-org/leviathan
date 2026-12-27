@@ -1585,6 +1585,36 @@ func _heights_gate() -> void:
 	check(await until(func() -> bool: return gate.open and gate._shape.disabled, 20.0), "after the parade it opens on both machines")
 	check((level.get_node("Play/BearingOut") as ObjectiveMarker).active and Game.objective == HeightsLevel.goal(), "and the way leads there: '%s'" % Game.objective)
 
+## Up the stairs again after it all, by two: nothing begins anew, and the plate by the door waits for both.
+func stairs() -> void:
+	const HERE := "Play/CheckStairs"
+	const THERE := "Play/StopStaff"
+	if not await _in_there():
+		return
+	Game.toast.connect(func(text: String, _icon: StringName) -> void: _toasts.append(text))
+	if host:
+		for flag: StringName in [&"heights_seen_sea", &"heights_arcade_done", &"heights_all_tokens", &"heights_parade_done", &"said_dh_parade", &"said_dh_leave", &"saved_dobbs"] + HeightsLevel.TOKENS:
+			Game.set_flag(flag)
+		Game.note_cleared(&"heights", Vector2i.ZERO)
+		Game.start_level(&"kettle", Game.place_of("kettle", 1))
+	check(await until(func() -> bool: return Game.level_id == &"kettle" and settled_now() and (Game.level as Kettle).settled, 40.0), "both are in the Kettle, visit %s" % Game.level.get(&"visit"))
+	await meet("below")
+	if host:
+		check(Game.leads_back(&"heights", HERE), "the way up is open")
+		Game.go_through(&"heights", HERE, THERE)
+	check(await until(func() -> bool: return Game.level_id == &"heights" and settled_now(), 40.0) and not Game.looking.is_empty(), "both are up in the Heights again")
+	me.invulnerable = true
+	_toasts.clear()
+	await meet("above")
+	await wait(3.0)
+	check(not level.finished and me.global_position.x > 78.0 and not _toasts.any(func(t: String) -> bool: return t.begins_with("Wait")), "they stand in the passage, and nobody is taken out: %s, %s" % [me.global_position, _toasts])
+	check((level.get_node("Play/Gate") as HeightsGate).open and not (level.get_node("Play/Parade") as HeightsParade)._started and not Game.in_combat(), "the gate is open and nothing begins anew")
+	var plate := level.get_node("Play/ToKettle") as WayBack
+	await _by_hand(plate, Transform3D(me.global_basis, Vector3(50, 0.1, 0)), Vector3(82.6, 0.1, 0.4 if host else 1.0), func() -> bool: return Game.level_id == &"kettle")
+	check(await until(func() -> bool: return Game.level_id == &"kettle" and settled_now(), 40.0) and Game.looking.is_empty(), "and both are down in the Kettle, where the story stands")
+	# Neither leaves the game before the other has looked
+	await meet("down")
+
 func _hurt() -> void:
 	me.invulnerable = false
 	await until(func() -> bool: return me._shield <= 0.0)
