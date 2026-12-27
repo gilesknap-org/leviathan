@@ -210,7 +210,7 @@ def yard(L):
     ground(L, island, 3.2, 0, 32.4, 180, seed=7); ground(L, island, -19.6, 0, 30.4, 60, seed=9); ground(L, sets.tea_break, -12.2, 0, 32.6, 75); ground(L, drillers, 18.6, 0, 27.2, -80); ground(L, sets.half_done, 22.2, 0, 34.6, -100); ground(L, sets.stores, -27.6, 0, 22.8, -80, seed=3)
     ground(L, tubs, 25.6, 0, 24.4, -95); ground(L, welding, -20.0, 0, 39.0, 20); ground(L, shift_end, -26.0, 0, 37.4, -62); ground(L, timbering, 8.8, 0, 35.6, 190); ground(L, board, 9.6, 0, 27.0, 200)
     ground(L, evacuated, -18.6, 0, 20.4, 150); ground(L, sets.fallen, 28.0, 0, 14.0, -60); ground(L, sets.fallen, -26.4, 0, 12.6, 40, big="boulder")
-    L.piece("noticeboard", -9.4, 1.75, 39.96, 0, collide=False); L.piece("poster_tidy_shaft", -4.2, 1.8, 39.95, 0, collide=False); L.piece("poster_pump_four", -11.2, 1.8, 39.95, 0, collide=False); L.piece("lamp_wall", -6, 3.25, 39.95, 0, collide=False)
+    L.piece("noticeboard", -9.4, 1.75, 39.96, 0, collide=False); L.piece("poster_tidy_shaft", -4.2, 1.8, 39.95, 0, collide=False); L.piece("poster_pump_four", -11.2, 1.8, 39.979, 0, collide=False); L.piece("lamp_wall", -6, 3.25, 39.95, 0, collide=False)
     ground(L, lambda s: (s.piece("table_mess", 0, 0, 90), s.piece("bottle", 0.9, 0.9), s.piece("boots", -1.2, 0.5, 40)), -9.6, 0, 36.9, 0)
     for a, b in (((-12, 4.1, 39.6), (-15, 4.6, 32.4)), ((3.4, 4.5, 39.2), (15, 4.8, 30.4))):       # bulbs from the office to the pillars
         a, b = np.array(a), np.array(b); n = max(1, round(np.linalg.norm(b - a) / 4)); d = (b - a) / n; yaw = math.degrees(math.atan2(-d[2], d[0]))
