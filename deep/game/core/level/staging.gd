@@ -10,6 +10,10 @@ class_name Staging extends Cutscene
 #		act(after(&"x_03"), tully.play.bind(&"point"))
 
 const TULLY := "res://models/gear/tully.glb"
+## Both bodies, named here so that Warmup reads them ahead for every scene: read at the first shot, they stop the picture for
+## more than half a second.
+const SUIT_MARLOW := "res://models/people/marlow.glb"
+const SUIT_MOSS := "res://models/people/moss.glb"
 
 ## Silence before a line, in place of the script's own wait: line id to seconds.
 var pauses := {}:
@@ -31,6 +35,8 @@ var _acts: Array[Dictionary] = []
 var _fades: Array[Vector4] = []
 var _views: Array[Dictionary] = []
 var _cast: Dictionary = {}
+## What `meanwhile` has changed: whose, which, and what it was.
+var _changed: Array[Array] = []
 var _loops: Array[Node] = []
 var _lamps := {}
 ## For pictures of a scene (tests/cut.gd, moss=1): show this person as the other one, though nobody plays. 0 Marlow, 1 Moss.
@@ -150,6 +156,7 @@ func _extra(number: int, at: Vector3, yaw: float, clip: StringName, under: Node3
 	extra.position = at
 	extra.rotation_degrees.y = yaw
 	extra.setup(number, clip)
+	extra.seated = true
 	if under != self:
 		_loops.append(extra)		# goes with the scene, not with what it stands on
 	return extra
@@ -169,6 +176,16 @@ func loop(name_: StringName, where: Node, db := 0.0) -> Node:
 	if player:
 		_loops.append(player)
 	return player
+
+## Something of the level's that is otherwise while the scene lasts, and as it was afterwards.
+func meanwhile(what: Object, property: StringName, value: Variant) -> void:
+	if what:
+		_changed.append([what, property, what.get(property)])
+		what.set(property, value)
+
+## Nothing mirrors on wet ground while the scene lasts: some 1 ms at 4K. For scenes that are dear and where nobody can tell.
+func no_mirrors() -> void:
+	meanwhile(get_world_3d().environment, &"ssr_enabled", false)
 
 ## 0 clear, 1 black.
 func darkness() -> float:
@@ -257,8 +274,10 @@ func _frame() -> void:
 		sway = Vector3(sin(_time * 0.7) * 0.3, sin(_time * 0.53 + 1.0) * 0.4, sin(_time * 0.41) * 0.2) * 0.01
 	placed.basis = placed.basis * Basis.from_euler(sway + Vector3(0, 0, deg_to_rad(o.get("roll", 0.0))))
 	_camera.global_transform = placed
-	if is_instance_valid(_me):
-		_me.suit.model().visible = placed.origin.distance_to(_me.head()) > 0.55
+	# Either of them: a scene may begin where the other one is to stand
+	for body: CoopExtra in [_me, _other]:
+		if is_instance_valid(body):
+			body.suit.model().visible = placed.origin.distance_to(body.head()) > 0.55
 	var fov: float = o.get("fov", 45.0)
 	_camera.fov = lerpf(fov, o.get("fov_to", fov), t)
 	var focus: float = o.get("focus", 0.0)
@@ -289,6 +308,9 @@ func end(camera: Camera3D) -> void:
 	process_mode = Node.PROCESS_MODE_DISABLED
 	_settle()
 	camera.attributes = _was
+	for row in _changed:
+		if is_instance_valid(row[0]):
+			row[0].set(row[1], row[2])
 	for node in _loops:
 		if is_instance_valid(node):
 			node.queue_free()
@@ -300,5 +322,5 @@ func end(camera: Camera3D) -> void:
 		_unseen.show()
 	if player_after is Transform3D and is_instance_valid(Game.level):
 		var me := (Game.level as Level).player
-		me.place(CoopPeople.beside(get_world_3d().direct_space_state, player_after) if Coop.number(me) else player_after)
+		me.place(CoopPeople.beside(get_world_3d().direct_space_state, player_after) if Coop.number(me) or stand_in == 0 else player_after)
 	super(camera)

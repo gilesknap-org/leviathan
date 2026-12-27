@@ -178,29 +178,12 @@ func _on_lift(_p: Player) -> void:
 	_drop_mast(false)
 	Sfx.play(&"metal_groan", biscuit.global_position)
 	await get_tree().create_timer(1.7, false).timeout
-	_play_rescue()
 	await Story.cutscene(&"cs_biscuit")
 	biscuit.trap(false)
 	biscuit.set_following(true)
 	light.meadow.waders.append(biscuit)
 	_give_job()
 	keep_progress()
-
-## Its part in the scene, by the words.
-func _play_rescue() -> void:
-	biscuit.act(&"uncurl", "calm")
-	var parts := {bis_01 = [&"idle_curious", "curious"], bis_02 = [&"steal", "happy"], bis_03 = [&"happy", "happy"], bis_04 = [&"sit", "happy"], bis_05 = [&"idle_curious", "curious"], bis_06 = [&"steal", "happy"], bis_07 = [&"stroke", "happy"]}
-	var follow := func(id: StringName) -> void:
-		if parts.has(String(id)):
-			biscuit.act(parts[String(id)][0], parts[String(id)][1])
-		if id == &"bis_02":
-			biscuit.hold_wrench(1)
-		elif id == &"bis_06":
-			biscuit.hold_wrench(2)
-	Story.line_started.connect(follow)
-	await Story.cutscene_finished
-	Story.line_started.disconnect(follow)
-	biscuit.hold_wrench(0)
 
 ## The mast's own collision, so that it can go when the mast does.
 func _prop_mast() -> void:

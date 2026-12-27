@@ -210,21 +210,34 @@ func door_frame(k: Kettle, walk_off := false) -> void:
 		await press(&"interact")
 		await wait(0.8)
 		check(k.player.controlled and not Chat.busy() and not Game.flag("measured_" + stage), "stepping away does not count as leaving")
+		# Down to the dominoes and up again before he is back
+		var table := k.find_children("*", "DominoTable", true, false)[0] as DominoTable
+		table._use(k.player)
+		await wait(0.3)
+		check(TableGame.current == table and lamb.strolling and lamb.pastime == "listen", "no dominoes while he is on his way")
+		table.leave(true)
+		k.player.place(Transform3D(Basis(Vector3.UP, PI * 0.5), door.to_global(Vector3(0, 0, -1.3))))
 		for i in 80:
 			if not lamb.strolling:
 				break
 			await wait(0.1)
 		check(lamb.position.distance_to(lamb.home) < 0.2, "Mr Lamb did not go back to work")
+		check(lamb.pastime == "work", "Mr Lamb does not stamp any more")
 	door.use(k.player)
-	await wait(5.0)
-	check(not lamb.strolling and lamb.global_position.distance_to(door.global_position) < 2.2, "Mr Lamb is still %.1f m away" % lamb.global_position.distance_to(door.global_position))
-	for i in 120:
+	# On the first visit hurried from the start: Tully has the longest way then
+	await wait(0.5 if stage == "k1" else 5.0)
+	check(stage == "k1" or not lamb.strolling and lamb.global_position.distance_to(door.global_position) < 2.2, "Mr Lamb is still %.1f m away" % lamb.global_position.distance_to(door.global_position))
+	var tully := People.find(get_tree(), &"tully")
+	var foot := false
+	for i in 200:
+		foot = foot or tully != null and not tully.strolling and tully.body._player.current_animation == "more/foot"
 		if TableGame.current != door:
 			break
 		await press(&"fire", 0.04)
 		await wait(0.04)
 	await wait(0.8)
 	check(bool(Game.flag("measured_" + stage)) and bool(Game.flag(&"measured_marlow")), "measured, and nothing written down")
+	check(foot or stage != "k1", "hurried along, Tully does not show his foot")
 	check("marlow" in Game.measured_so_far() and "lamb" in Game.measured_so_far(), "the register is still shut")
 	check(("dobbs" in Game.measured_so_far()) == People.saved(&"dobbs"), "Mr Dobbs is in the register at the wrong time")
 	check(k.find_children("PencilLine*", "", true, false).size() > 6, "no pencil marks on the frame")

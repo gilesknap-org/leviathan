@@ -110,6 +110,9 @@ func load_scene(path: String, id: StringName, title: String, needs: Array[Resour
 		_share = progress[0] * SCENE_WEIGHT / whole
 		await get_tree().process_frame
 	var scene := ResourceLoader.load_threaded_get(path) as PackedScene
+	if scene and _opens_with_scene(scene.get_state()):
+		# It begins under the black, before the rest is read (Warmup), and whoever plays may be in it: half a second each
+		wanted.append_array([Staging.SUIT_MARLOW, Staging.SUIT_MOSS])
 	_done = 0
 	var reader := Thread.new()
 	reader.start(_read.bind(wanted))
@@ -119,6 +122,12 @@ func load_scene(path: String, id: StringName, title: String, needs: Array[Resour
 	needs.assign(reader.wait_to_finish())
 	_share = 1.0
 	return scene
+
+static func _opens_with_scene(state: SceneState) -> bool:
+	for i in state.get_node_property_count(0):
+		if state.get_node_property_name(0, i) == &"intro_cutscene":
+			return true
+	return false
 
 static func needs_of(id: StringName) -> PackedStringArray:
 	var all: Variant = JSON.parse_string(FileAccess.get_file_as_string(NEEDS)) if FileAccess.file_exists(NEEDS) else null
