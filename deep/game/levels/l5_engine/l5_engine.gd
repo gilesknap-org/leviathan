@@ -1,6 +1,7 @@
 extends Level
 # The Engine. The order of things: the membrane and the balcony, three feeds in any order, the Brood Mother, the bore,
 # the silence, the rhythm, the answer, the way out, the Nellie. Flags l5_* carry it across a save.
+# With two the host decides and tells(); what is seen and heard of it happens on both machines in coop_told().
 
 const LEFT: Array[String] = ["Shut off the three feed lines", "Shut off two more feed lines", "Shut off the last feed line", "Go down to the lower ring"]
 
@@ -11,6 +12,8 @@ var viewing := false
 var heart: EngineHeart
 var bore: EngineBore
 var pull: EnginePull
+## Only with two.
+var pair_pull: PairPull
 var rhythm: EngineRhythm
 var words: EngineWords
 var escape: EngineEscape
@@ -21,6 +24,9 @@ var fight: EncounterZone
 var _allies: Array[Enemy] = []
 var _leaving := false
 var _quiet := 0.0
+## Host: how far it is at the wound, for somebody who comes in the middle.
+var _stage := &""
+var _gathering := {}
 ## The walking map as built, and the part of it that all the fighting is on: see EngineWays.
 var _whole: NavigationMesh
 var _cave: NavigationMesh
@@ -50,6 +56,16 @@ func _start() -> void:
 	ending = $Play/EndingStage
 	fight = $Play/BroodFight
 	pull.setup(bore)
+	if Coop.active and Coop.paired:
+		pair_pull = PairPull.new()
+		pair_pull.name = "PairPull"
+		pair_pull.pull = pull
+		pair_pull.position = pull.position
+		pull.get_parent().add_child(pair_pull)
+	Coop.tale.readied.connect(_tell_newcomer)
+	Story.cutscene_finished.connect(func(id: StringName) -> void:
+		if Coop.guest and id == &"cs_ending":
+			_last_picture())
 	heart.cracked.connect(_crack_shell)
 	Game.flag_changed.connect(_on_flag)
 	zone_entered.connect(_on_zone)
@@ -66,7 +82,10 @@ func _start() -> void:
 	pull.free.connect(_pulled)
 	rhythm.struck.connect(_on_stroke)
 	rhythm.kept.connect(_kept)
-	words.finished.connect(_said_go)
+	words.finished.connect(func() -> void:
+		if not Coop.guest:
+			_said_go())
+	fight.started.connect(_brood_seen_awake)
 	_find_brood()
 	if not Game.flag(&"l5_brood_dead"):
 		for id: String in ["Trunk", "Shell"]:
@@ -101,6 +120,7 @@ func _thin_daylight() -> void:
 func _restore() -> void:
 	# A restart comes back to before the bore was pulled, or to the way out.
 	if Game.flag(&"l5_answered"):
+		_stage = &"out"
 		heart.already_well()
 		bore.gone()
 		_hide(["Trunk", "Shell"])
@@ -111,7 +131,8 @@ func _restore() -> void:
 			_open_air()
 			_ashore()
 			return
-		_run_for_it(clampf(EngineEscape.due(player.global_position.y - 6.0), 0.0, 160.0))
+		_nobody_left()
+		_run(clampf(EngineEscape.due(player.global_position.y - 6.0), 0.0, 160.0))
 		return
 	Game.set_flag(&"l5_pulled", false)
 	# Put back on the balcony, the zone has spoken before anyone here listened
@@ -137,6 +158,8 @@ func _on_zone(next: Zone, first: bool) -> void:
 		_first_sight()
 
 func _first_sight() -> void:
+	if Coop.guest or not await _both_at(&"sight", func() -> bool: return Coop.gathered(player.global_position, 12.0)):
+		return
 	Game.set_flag(&"l5_seen")
 	Music.set_state(&"silence")
 	await Story.cutscene(&"cs_heart")
@@ -147,11 +170,47 @@ func _first_sight() -> void:
 	await get_tree().create_timer(8.0, false).timeout
 	Music.set_state(&"calm")
 
+## What moves or shows both waits until both are there, on their feet; whoever is there first is told. False when it is no use any more,
+## or somebody waits for the same thing already.
+func _both_at(what: StringName, here: Callable) -> bool:
+	if _gathering.has(what):
+		return false
+	_gathering[what] = true
+	var asked := false
+	while not here.call() or not Coop.all_up() and Coop.together():
+		if not asked and Coop.together() and Coop.all_up():
+			asked = true
+			for p in Coop.players():
+				if _waits_for(what, p):
+					Coop.tale.ask_to_wait(p)
+					break
+		await get_tree().create_timer(0.25, false).timeout
+		if not is_inside_tree():
+			return false
+	_gathering.erase(what)
+	return true
+
+func _waits_for(what: StringName, p: Player) -> bool:
+	match what:
+		&"ring":
+			return p in ($Play/RingWatch as TriggerVolume).get_overlapping_bodies()
+		&"wound":
+			return p in ($Play/WoundWatch as TriggerVolume).get_overlapping_bodies()
+	return p == player
+
+func _all_in(place: TriggerVolume) -> Callable:
+	return func() -> bool: return not Coop.together() or place.holds_all()
+
 func _on_flag(id: StringName, value: Variant) -> void:
 	if not value:
 		return
 	if id in [&"l5_seen", &"l5_answered"]:
 		_lay_ways()
+	if Coop.guest:
+		if id == &"l5_brood_dead":
+			EngineStill.let_go(find_child("Trunk", true, false))
+			heart.bare_wound()
+			Music.set_state(&"silence")
 	if id in [&"l5_feed_1", &"l5_feed_2", &"l5_feed_3"]:
 		var n := heart.feeds_shut()
 		heart.ease_pace()
@@ -185,6 +244,8 @@ func _on_beat(_strength: float) -> void:
 # ---- allies ----------------------------------------------------------------
 
 func _call_allies(prefix: String, where: Node) -> void:
+	if Coop.guest:
+		return                                   # the host's come over by themselves
 	for mark: Node3D in where.find_children(prefix + "*", "Marker3D", true, false):
 		var e: Enemy = (load("res://enemies/warden.tscn") as PackedScene).instantiate()
 		$Play.add_child(e)
@@ -223,8 +284,19 @@ func _sleep(on: bool) -> void:
 		else:
 			box.collision_layer = box.get_meta(&"layer", Layers.HITBOX)
 
+## The guest's copy of her is let out of her sleep when the host's fight begins.
+func _brood_seen_awake() -> void:
+	if Coop.guest and is_instance_valid(brood) and brood.process_mode == Node.PROCESS_MODE_DISABLED:
+		brood.process_mode = Node.PROCESS_MODE_INHERIT
+		_sleep(false)
+		# Somebody who came late has not seen her case give way
+		await get_tree().create_timer(3.0, false).timeout
+		if is_inside_tree():
+			(find_child("Shell", true, false) as Node3D).hide()
+
 func _wake_brood() -> void:
-	if heart.feeds_shut() < 3 or Game.flag(&"l5_brood_dead") or fight.running or not is_instance_valid(brood):
+	var no := func() -> bool: return heart.feeds_shut() < 3 or Game.flag(&"l5_brood_dead") or fight.running or not is_instance_valid(brood)
+	if no.call() or not await _both_at(&"ring", _all_in($Play/RingWatch)) or no.call():
 		return
 	Story.cancel(&"d5_sacs")
 	# Whichever way the feeds were shut, a death to her costs only her
@@ -288,42 +360,105 @@ func _brood_dead() -> void:
 func _at_the_wound() -> void:
 	if not Game.flag(&"l5_brood_dead") or Game.flag(&"l5_pulled") or pull.enabled or _quiet > 0.0:
 		return
+	if not await _both_at(&"wound", _all_in($Play/WoundWatch)) or _quiet > 0.0:
+		return
 	_quiet = 0.1
 	Music.set_state(&"silence")
 	# Down to "Pull it."; the scene tells its two halves apart by l5_pulled
 	await Story.cutscene(&"cs_bore")
-	pull.enabled = true
-	Game.set_objective("Pull the bore")
+	if pair_pull:
+		pair_pull.wanted = true
+	else:
+		pull.enabled = true
+	Game.set_objective("Pull the bore out together" if Coop.together() else "Pull the bore")
 
 func _pulled() -> void:
 	Game.set_flag(&"l5_pulled")
 	Game.set_objective("")
+	if pair_pull:
+		pair_pull.wanted = false
+	_say(&"pulled")
+	# One more beat, a poor one. Then none, and Tully counts from it.
+	await get_tree().create_timer(3.2, false).timeout
+	_say(&"last_beat")
+	await get_tree().create_timer(0.9, false).timeout
+	_say(&"still")
+	_all_fall()
+	if Coop.together() and not await Coop.until_up():
+		return
+	await Story.cutscene(&"cs_bore")
+	# What a host let out as it fell
+	_all_fall()
+	_say(&"rhythm")
+	Game.set_objective("Strike the collar in turn, nine seconds apart" if rhythm.in_two() else "Strike the collar three times, nine seconds apart")
+
+# ---- both machines -------------------------------------------------------------
+
+func _say(what: StringName, value: Variant = null) -> void:
+	_stage = what
+	Coop.tell(self, what, value)
+
+func coop_told(what: StringName, value: Variant) -> void:
+	match what:
+		&"pulled":
+			_show_pulled()
+		&"last_beat":
+			WorldFx.current.beating = true
+			WorldFx.current.strength = 0.35
+			WorldFx.current.knock(0.35)
+		&"still":
+			heart.stop()
+			_hush(true)
+			bore.still()
+		&"rhythm":
+			rhythm.begin()
+		&"words":
+			words.begin()
+		&"answered":
+			_show_answer()
+		&"run":
+			if value is float:
+				_run(value)
+		&"out":
+			_show_out()
+		&"aboard":
+			if Coop.guest:
+				player.set_control(false)
+				hud.visible = false
+		&"late":
+			if Coop.guest and value is Array and value.size() == 4 and value[0] is StringName and value[1] is int and value[2] is float and value[3] is int:
+				_catch_up(value[0], value[1], value[2], value[3])
+
+## Host: whoever is let in now has seen nothing of it.
+func _tell_newcomer() -> void:
+	if Coop.host and Coop.together() and _stage:
+		Coop.world.tell(self, &"late", [_stage, rhythm.count, rhythm.clock, words.at], false)
+
+func _catch_up(stage: StringName, strokes: int, at_clock: float, word: int) -> void:
+	if stage in [&"pulled", &"last_beat", &"still", &"rhythm", &"words"]:
+		bore.gone()
+	if stage in [&"still", &"rhythm", &"words"]:
+		heart.stop()
+		_hush(true)
+	if stage == &"rhythm" and strokes < EngineRhythm.STROKES:
+		rhythm.begin(clampi(strokes, 0, EngineRhythm.STROKES), maxf(at_clock, 0.0))
+	elif stage == &"words" and word >= 0:
+		words.begin(clampi(word, 0, EngineWords.ORDER.size() - 1))
+
+func _show_pulled() -> void:
 	bore.fly()
 	WorldFx.current.beating = false
+	Settings.rumble(1.0, 1.0, 0.8)
+	player.motor.push(EngineBoreAxis.UP * Vector3(9, 0, 9) + Vector3.UP * 2.0)
+	if Coop.guest:
+		return                                   # the noise and the sparks come over from the host
 	var at := pull.global_position
 	Sfx.play(&"pipe_burst", at, 6.0, 0.7)
 	Sfx.play(&"sac_burst", at, 6.0, 0.55)
 	Fx.flash(at, Color("ff7a40"), 14.0, 24.0, 1.6)
 	Fx.shake(1.0)
-	Settings.rumble(1.0, 1.0, 0.8)
 	for i in 10:
 		Fx.burst(&"blood", at, EngineBoreAxis.UP + Vector3(randf_range(-0.4, 0.4), randf_range(-0.3, 0.3), randf_range(-0.4, 0.4)), 2.2)
-	player.motor.push(EngineBoreAxis.UP * Vector3(9, 0, 9) + Vector3.UP * 2.0)
-	# One more beat, a poor one. Then none, and Tully counts from it.
-	await get_tree().create_timer(3.2, false).timeout
-	WorldFx.current.beating = true
-	WorldFx.current.strength = 0.35
-	WorldFx.current.knock(0.35)
-	await get_tree().create_timer(0.9, false).timeout
-	heart.stop()
-	_hush(true)
-	_all_fall()
-	bore.still()
-	await Story.cutscene(&"cs_bore")
-	# What a host let out as it fell
-	_all_fall()
-	rhythm.begin()
-	Game.set_objective("Strike the collar three times, nine seconds apart")
 
 ## Everything that makes a noise by itself stops. Only the player is left.
 func _hush(on: bool) -> void:
@@ -339,14 +474,17 @@ func _hush(on: bool) -> void:
 func _on_stroke(count: int) -> void:
 	heart.stir(0.10 * count)
 	if count < EngineRhythm.STROKES:
-		Game.set_objective("Strike again when all nine lamps are lit")
+		var how := "Strike again when all nine lamps are lit"
+		if rhythm.in_two():
+			how = "Strike together when all nine lamps are lit" if count == EngineRhythm.STROKES - 1 else "Now the other one, when all nine lamps are lit"
+		Game.set_objective(how)
 
 ## Three strokes, nine seconds apart, and still nothing. But nobody has said hello.
 func _kept() -> void:
 	Game.set_objective("")
 	await get_tree().create_timer(9.0, false).timeout
-	words.begin()
-	Game.set_objective("Play the words on the chimes")
+	_say(&"words")
+	Game.set_objective("Play the words together, a note each in turn" if words.in_two() else "Play the words on the chimes")
 
 ## She has heard GO, and said it back. One more bar of nothing. Then her own beat.
 func _said_go() -> void:
@@ -357,19 +495,23 @@ func _said_go() -> void:
 	Game.set_flag(&"l5_answered")
 	# Nobody should have to say it all twice
 	($Play/DrillDeck as Checkpoint).activate()
+	_say(&"answered")
+	await get_tree().create_timer(5.5, false).timeout
+	_nobody_left()
+	_say(&"run", 0.0)
+
+func _show_answer() -> void:
 	EngineSound.play("answer", self, null, 2.0)
 	heart.answer()
 	_hush(false)
-	Fx.flash(pull.global_position, Color("ffb090"), 20.0, 40.0, 2.5)
-	Fx.shake(0.9)
 	Settings.rumble(0.8, 1.0, 1.2)
-	await get_tree().create_timer(5.5, false).timeout
-	_run_for_it(0.0)
+	if not Coop.guest:
+		Fx.flash(pull.global_position, Color("ffb090"), 20.0, 40.0, 2.5)
+		Fx.shake(0.9)
 
 # ---- the way out ----------------------------------------------------------------
 
-func _run_for_it(at_clock: float) -> void:
-	_nobody_left()
+func _run(at_clock: float) -> void:
 	Game.set_objective("Get out. Go up")
 	Music.set_theme(&"engine")
 	Music.set_state(&"combat")
@@ -403,6 +545,9 @@ func _last_draught() -> void:
 	if Game.flag(&"l5_out"):
 		return
 	Game.set_flag(&"l5_out")
+	_say(&"out")
+
+func _show_out() -> void:
 	EngineSound.play("blow", self, null, 2.0)
 	_open_air()
 	await get_tree().create_timer(5.0, false).timeout
@@ -436,6 +581,7 @@ func _aboard() -> void:
 		return
 	_leaving = true
 	Game.set_flag(&"wardens_saved", int(Game.flag(&"wardens_saved")) + _allies.filter(func(e: Variant) -> bool: return is_instance_valid(e) and (e as Enemy).alive).size())
+	_say(&"aboard")
 	player.set_control(false)
 	await ending.prepare()
 	hud.visible = false

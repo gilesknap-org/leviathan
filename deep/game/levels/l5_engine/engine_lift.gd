@@ -33,7 +33,9 @@ func _ready() -> void:
 	add_child(shape)
 	body_entered.connect(func(b: Node3D) -> void:
 		if b is Player:
-			_player = b
+			# Each machine carries its own
+			if Coop.mine(b):
+				_player = b
 			if live():
 				caught.emit())
 	body_exited.connect(func(b: Node3D) -> void:

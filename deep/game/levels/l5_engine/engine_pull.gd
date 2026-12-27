@@ -1,6 +1,6 @@
 class_name EnginePull extends Node3D
 # The bore, by hand. Hold on: it comes in three catches, and slips back if you let go.
-# Speaks the same small language as Interactable, but keeps its own progress.
+# Speaks the same small language as Interactable, but keeps its own progress. For two there is PairPull.
 
 signal started
 signal free
@@ -37,6 +37,17 @@ func prompt(_player: Player) -> String:
 func use(_player: Player) -> void:
 	pass
 
+## The last place where it bit: no further back than this.
+func floor_of() -> float:
+	var out := 0.0
+	for c in CATCHES:
+		if done >= c + 0.015:
+			out = c + 0.02
+	return out
+
+func show_at(share: float) -> void:
+	_rig.slide(share * SLIDE)
+
 func _physics_process(delta: float) -> void:
 	if not enabled:
 		return
@@ -50,14 +61,10 @@ func _physics_process(delta: float) -> void:
 		_pull(delta, player)
 	else:
 		_stuck = 0.0
-		var floor_ := 0.0
-		for c in CATCHES:
-			if done >= c + 0.015:
-				floor_ = c + 0.02
-		done = move_toward(done, floor_, delta * 0.22)
+		done = move_toward(done, floor_of(), delta * 0.22)
 	# Never let the ring close by itself: that would count as used, and ask for a second press
 	hold_time = maxf(maxf(progress, 0.05) / maxf(done, 0.02), progress + 0.2)
-	_rig.slide(done * SLIDE)
+	show_at(done)
 	if done >= 1.0:
 		enabled = false
 		free.emit()

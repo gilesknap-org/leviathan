@@ -31,6 +31,15 @@ func _ready() -> void:
 	if Game.flag("l5_feed_%d" % number):
 		enabled = false
 		_dim(true)
+	elif Coop.guest:
+		Game.flag_changed.connect(_on_flag)
+
+## The host's word: whoever turned it, it is shut here too.
+func _on_flag(id: StringName, value: Variant) -> void:
+	if value and id == StringName("l5_feed_%d" % number):
+		enabled = false
+		create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT).tween_property(_wheel, "rotation:z", _wheel.rotation.z - 5.0, 1.6)
+		_dim(false)
 
 func _process(delta: float) -> void:
 	var player: Player = (Game.level as Level).player if Game.level else null
