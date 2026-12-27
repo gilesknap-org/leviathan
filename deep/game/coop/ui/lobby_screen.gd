@@ -3,6 +3,8 @@ class_name CoopLobbyScreen extends Screen
 
 ## These need the partner first: a story is begun by two.
 var _together: Array[Button] = []
+## The chapter Continue leads to, when there is one.
+var _kept := &""
 var _status := Look.label("", 26, Look.AMBER, &"SemiBold")
 
 func _build() -> void:
@@ -21,6 +23,7 @@ func _build() -> void:
 			menu.add_child(CoopScreen._note("You’ve finished %s. That’s the last chapter for two in this version." % Game.chapters()[index].title))
 			menu.add_child(space(12))
 		else:
+			_kept = StringName(save.level)
 			# Nothing was played after the opening: whoever begins here now has it before them.
 			var untouched := Game.is_untouched(save)
 			var on := _start(menu, "Continue: %s" % Game.chapters()[index].title, Game.continue_game.bind(untouched))
@@ -33,8 +36,13 @@ func _build() -> void:
 	menu.add_child(space(12))
 	menu.add_child(CoopScreen._wide(button("Stop hosting", back, true, 26)))
 	Coop.partner_joined.connect(_say)
+	Coop.partner_joined.connect(_tell)
 	Coop.partner_left.connect(_say)
 	_say()
+	_tell()
+
+func _tell() -> void:
+	Coop.tale.tell_offer(_kept)
 
 func _start(menu: Control, text: String, action: Callable) -> Button:
 	var b := CoopScreen._wide(button(text, action, true, 30))

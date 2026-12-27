@@ -11,6 +11,11 @@ const LOAD_TIME := 120.0
 const ALONE := 30.0
 
 signal readied
+## Guest, in the lobby: which game the host has there to go on with.
+signal offered
+
+## The chapter that game is in, by its title; empty when there is none.
+var offer := ""
 
 ## Counts level loads; a message about an earlier one is dropped.
 var epoch := 0
@@ -197,8 +202,19 @@ func _show(level: Level, path: String, args := {}) -> void:
 
 # ---- levels ------------------------------------------------------------
 
+## Host, in the lobby: the chapter of the game that can be carried on, or nothing.
+func tell_offer(id: StringName) -> void:
+	if _leads() and Coop.link.other:
+		_offer.rpc_id(Coop.link.other, String(id))
+
+@rpc("authority", "call_remote", "reliable")
+func _offer(id: String) -> void:
+	offer = Game.title_of(StringName(id))
+	offered.emit()
+
 func _on_joined() -> void:
 	_alone = 0.0
+	offer = ""
 	if _leads() and not _home and (is_instance_valid(Game.level) or Game.is_busy()):
 		_send_level(Game.is_busy() and not _here_now)
 

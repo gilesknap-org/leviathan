@@ -25,7 +25,8 @@ func _build() -> void:
 	_last_focus = chosen
 
 func _begin(difficulty: int) -> void:
-	if SaveFile.read().level:
-		confirm("Start a new game? This replaces your saved game.", "Start again", Game.new_game.bind(difficulty))
+	var kept: String = SaveFile.read().level
+	if kept:
+		confirm("Start a new game? You’ll lose your saved game (%s)." % Game.title_of(StringName(kept)), "Start again", Game.new_game.bind(difficulty))
 	else:
 		Game.new_game(difficulty)

@@ -23,6 +23,8 @@ func run() -> Array[String]:
 		if not ask:
 			bad.append("%s: a new game begins without a question" % b.text)
 			break
+		if ask.question != "Start a new game? You’ll lose your saved game (The Kettle).":
+			bad.append("%s: it asks '%s'" % [b.text, ask.question])
 		var held := get_viewport().gui_get_focus_owner() as Button
 		if not held or held.text != "No":
 			bad.append("%s: the button in hand is '%s'" % [b.text, held.text if held else "none"])

@@ -40,6 +40,8 @@ func play(args: PackedStringArray) -> void:
 		Game.openings = {String(LEVEL): true}
 	if not await _meet():
 		return
+	if not host:
+		await _read_offer()
 	if host:
 		await _start("Continue" if how in ["begun", "other", "played"] else "New game")
 	if how == "played":
@@ -90,6 +92,14 @@ func _meet() -> bool:
 				return _good(true, "the guest is let in")
 		await _wait(0.5)
 	return _good(false, "the guest is let in")
+
+## What the guest reads while the host chooses.
+func _read_offer() -> void:
+	var page := CoopJoinScreen.new()
+	get_tree().root.add_child(page)
+	var line := "Waiting for the host to continue from Station Nine or start a new game."
+	_good(await _until(func() -> bool: return page._status.text == line, 10.0), "the guest reads what the host has: %s" % page._status.text)
+	page.queue_free()
 
 ## Through the lobby, as the host does it.
 func _start(word: String) -> void:
