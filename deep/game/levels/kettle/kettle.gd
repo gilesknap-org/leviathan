@@ -65,6 +65,17 @@ func _ready() -> void:
 		mark.position.y = 1.4
 		way.add_child(mark)
 	Game.flag_changed.connect(func(_flag: StringName, _value: Variant) -> void: When.apply(self))
+	_lift()
+
+## The lift on the landing goes back up to Station Nine.
+func _lift() -> void:
+	var lift := WayBack.new()
+	lift.name = "ToStation"
+	lift.to = &"l1_station"
+	lift.arrive = "Play/CheckLift"
+	lift.stop = "Play/StopDoor"
+	lift.position = Vector3(4.8, 1.25, 14.67)
+	add_child(lift)
 
 ## Kit's survey sheets: a quiet puzzle by another hand (docs/PUZZLES.md), which brings its own desk.
 func _lay_charts() -> void:

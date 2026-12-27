@@ -12,10 +12,6 @@ func _build() -> void:
 	menu.add_child(heading(Game.title(), level.title if level else "Paused"))
 	menu.add_child(space(46))
 	menu.add_child(button("Resume", close))
-	if Game.looking:
-		menu.add_child(button("Back to your story", func() -> void:
-			close()
-			Game.back_to_story()))
 	menu.add_child(button("Journal", func() -> void: push(JournalScreen.new())))
 	if Notebook.has_map():
 		menu.add_child(button("Map", func() -> void: push(Notebook.new())))

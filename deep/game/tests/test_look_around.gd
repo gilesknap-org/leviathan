@@ -1,6 +1,5 @@
 extends "res://tests/test_order.gd"
-# Looking round a cleared level: the story place is safe whatever happens there, what is found counts once, and the level's
-# end leads back.
+# Back in a cleared level: the story place is safe whatever happens there, what is found counts once, and the ways lead back.
 
 ## The story as far as the third level, by finishing the two before it.
 func play_on() -> void:
@@ -17,7 +16,7 @@ func play_on() -> void:
 	(Game.level.get_node("Checkpoint") as Checkpoint).activate()
 
 func look(id: StringName) -> Level:
-	await Game.look_around(id)
+	await Game.go_through(id, "", "Checkpoint")
 	await settle()
 	return now_in(id)
 
@@ -37,8 +36,9 @@ func run() -> Array[String]:
 	SaveFile.path = "user://test_look_around.json"
 	SaveFile.erase()
 	await play_on()
-	await _offered()
+	_offered()
 	await _visit()
+	await _on_and_on()
 	await _end_and_death()
 	await _used_up()
 	await _found_again()
@@ -56,35 +56,27 @@ func run() -> Array[String]:
 	return bad
 
 func _offered() -> void:
-	var data := SaveFile.read()
-	check(Game.can_look(data, &"l1_station") and Game.can_look(data, &"kettle"), "cleared levels are not open to look round")
-	check(not Game.can_look(data, &"heights") and not Game.can_look(data, &"l2_workings"), "a level that is not cleared is open to look round")
+	check(Game.leads_back(&"l1_station", "") and Game.leads_back(&"kettle", ""), "cleared levels are not open")
+	check(not Game.leads_back(&"heights", "") and not Game.leads_back(&"l2_workings", ""), "a level that is not cleared is open")
 	Coop.active = true
-	check(not Game.can_look(data, &"l1_station"), "two players are offered to look round")
+	check(not Game.leads_back(&"l1_station", ""), "two players are offered the way back")
 	Coop.active = false
-	# The menu, by controller: from the first row down to the story's own level, and along a row
-	var screen := ChapterScreen.new()
-	get_tree().root.add_child(screen)
-	await get_tree().create_timer(0.1).timeout
-	var words := screen.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return not b.disabled).map(func(b: Button) -> String: return b.text)
-	check(words.count("Look around") == 2 and words.count("Restart chapter") == 2 and words.size() == 5, "Chapters offers %s" % [words])
-	var at := func() -> String: return (screen.get_viewport().gui_get_focus_owner() as Button).text
-	check(at.call() == "Look around", "the focus starts at %s" % at.call())
-	for step_: Array in [[&"ui_right", "Restart chapter"], [&"ui_down", "Restart chapter"], [&"ui_down", "3    Halden Heights"], [&"ui_up", "Look around"], [&"ui_up", "Look around"]]:
-		await _press(step_[0])
-		check(at.call() == step_[1], "%s leads to %s, not %s" % [step_[0], at.call(), step_[1]])
-	screen.free()
 
-func _press(action: StringName) -> void:
-	for on: bool in [true, false]:
-		var event := InputEventAction.new()
-		event.action = action
-		event.pressed = on
-		Input.parse_input_event(event)
-		await get_tree().process_frame
-		await get_tree().process_frame
+## Through one cleared level to the next and back the same way, the story kept throughout.
+func _on_and_on() -> void:
+	for go: Array in [[&"kettle", "heights"], [&"l1_station", "kettle"], [&"kettle", "heights"]]:
+		await Game.go_through(go[0], "Checkpoint", "Checkpoint")
+		await settle()
+		check(now_in(go[0]) != null and Game.towards_story() == go[1], "in %s, the way to the story leads to '%s'" % [Game.level_id, Game.towards_story()])
+		saved("in %s" % go[0])
+	check(not Game.leads_back(&"heights", "NeverReached"), "the story can be entered where nobody has been yet")
+	await Game.go_through(&"heights", "Checkpoint", "Checkpoint")
+	await settle()
+	home("there and back through two levels")
 
 func _visit() -> void:
+	Game.set_objective("Find the way on")
+	var goal := Game.objective
 	var level := await look(&"l1_station")
 	check(level != null, "looking round did not start")
 	if not level:
@@ -97,10 +89,9 @@ func _visit() -> void:
 	fight.start()
 	check(not fight.running, "a fight began on a visit")
 	Game.set_objective("Go on")
-	check(Game.objective == "", "a visit has an objective")
+	check(Game.objective == goal, "back there, the objective is not the story's but '%s'" % Game.objective)
 	Game.visit(&"kettle")
-	Game.look_around(&"kettle")
-	check(Game.away.is_empty() and Game.level_id == &"l1_station" and not Game._busy, "a visit from a visit")
+	check(Game.away.is_empty() and Game.level_id == &"l1_station" and not Game._busy, "a hoist visit from a visit")
 
 	# Found: ammunition, a hidden place, a page and a puzzle's flag. Saved with no checkpoint.
 	Game.loadout.give_weapon(&"rivet_gun")
@@ -164,7 +155,7 @@ func _end_and_death() -> void:
 	home("the end of the level")
 	var after := SaveFile.read()
 	check(after.level_starts.keys() == before.level_starts.keys() and after.reached == before.reached, "the end of the level ran the story on")
-	check(Game.can_look(after, &"l1_station"), "a level can be looked round only once")
+	check(Game.leads_back(&"l1_station", ""), "a level can be looked round only once")
 
 ## What is fired, thrown or injected on a visit is spent, and a wound stays a wound.
 func _used_up() -> void:
@@ -219,9 +210,7 @@ func _found_again() -> void:
 
 ## Back and Continue, or another chapter, while a visit is still loading.
 func _while_loading() -> void:
-	Game.to_title()
-	await settle()
-	Game.look_around(&"l1_station")
+	Game.go_through(&"l1_station", "", "Checkpoint")
 	check(Game._busy, "the visit does not load")
 	Game.continue_game()
 	check(not Game.read_save(), "a save can be read under a level that is loading")
@@ -239,16 +228,14 @@ func _while_loading() -> void:
 func _again() -> void:
 	Game.replay_level(&"kettle")
 	await settle()
-	var data := SaveFile.read()
-	check(Game.can_look(data, &"l1_station") and not Game.can_look(data, &"kettle"), "started the second again, and the wrong levels are open")
+	check(Game.leads_back(&"l1_station", "") and not Game.leads_back(&"kettle", ""), "started the second again, and the wrong levels are open")
 	Game.replay_level(&"l1_station")
 	await settle()
 	Game.note_cleared(&"l1_station", Vector2i(0, 1))
 	Game.save()
 	Game.replay_level(&"heights")
 	await settle()
-	data = SaveFile.read()
-	check(data.level == "heights" and not Game.can_look(data, &"l1_station"), "the first level, played again, goes with what was carried out of it the first time")
+	check(SaveFile.read().level == "heights" and not Game.leads_back(&"l1_station", ""), "the first level, played again, goes with what was carried out of it the first time")
 
 func _old_save() -> void:
 	var data := Game.snapshot()
@@ -262,7 +249,7 @@ func _old_save() -> void:
 		start.erase("behind")
 	SaveFile.write(data)
 	var read := SaveFile.read()
-	check(Game.can_look(read, &"l1_station") and Game.can_look(read, &"kettle"), "an old save does not open its cleared levels")
-	check(not Game.can_look(read, &"heights") and not Game.can_look(read, &"l3_cisterns"), "an old save opens levels further on")
 	check(read.level_starts.kettle.behind.has("l1_station") and not read.level_starts.kettle.behind.has("kettle"), "an old save's beginnings do not know what lies behind them")
 	check(Game.read_save() and Game.level_id == &"heights", "an old save does not load")
+	check(Game.leads_back(&"l1_station", "") and Game.leads_back(&"kettle", ""), "an old save does not open its cleared levels")
+	check(not Game.leads_back(&"heights", "") and not Game.leads_back(&"l3_cisterns", ""), "an old save opens levels further on")

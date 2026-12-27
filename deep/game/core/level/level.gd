@@ -68,7 +68,7 @@ func _begin() -> void:
 	while Game.placing:
 		await get_tree().process_frame
 	await Coop.gather()
-	if first_objective and not Game.objective:
+	if (first_objective or Game.looking) and not Game.objective:
 		Game.set_objective(first_objective)
 	if not Game.checkpoint_id:
 		hud.show_title(title)

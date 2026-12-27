@@ -1,5 +1,5 @@
 extends "res://tests/test_order.gd"
-# Every level as somebody finds it who cleared it, passed by all that could be passed by, and now looks round: no fight and no
+# Every level as somebody finds it who cleared it, passed by all that could be passed by, and now comes back: no fight and no
 # ambush, wherever they go, and the way out leads back to the story. LOOK=<id>,<id> tries only those.
 
 ## What nobody ends the level without.
@@ -59,7 +59,7 @@ func _level(id: StringName) -> void:
 	Game.level_id = &"l5_engine"
 	Game.checkpoint_id = "Checkpoint"
 	SaveFile.write(Game.snapshot())
-	await Game.look_around(id)
+	await Game.go_through(id, "", "Checkpoint")
 	await settle()
 	var level := Game.level as Level
 	if not level or level.level_id != id or not Game.looking:
@@ -95,6 +95,9 @@ func _level(id: StringName) -> void:
 			break
 		await get_tree().create_timer(0.5, true, false, true).timeout
 	campaign.free()
+	if id == &"l1_station":
+		check(Game.level_id == &"kettle" and Game.looking and SaveFile.read().level == "l5_engine", "the lift does not lead to the Kettle")
+		return
 	check(Game.level_id == &"l5_engine" and Game.looking.is_empty() and Game.step == 9 and not Game._busy and Game.level != level, "the way out does not lead back")
 
 ## A fall may load the level again, which is no harm. Anything else that leaves it is.

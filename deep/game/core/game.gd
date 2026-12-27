@@ -56,7 +56,8 @@ var step := 0
 var waiting := false
 ## On a side visit, where to go back to: {level, checkpoint}. Otherwise empty.
 var away := {}
-## While looking round a cleared level, the story place: {level, checkpoint, away, stats, seconds}. Otherwise empty.
+## Back in a cleared level, the story place: {level, checkpoint, away, stats, seconds}, its objective, and `trail`, the levels one
+## came through from there. Otherwise empty.
 ## A save made meanwhile stands at the story place, so nothing that happens here can cost it. `step` stays the story's too.
 var looking := {}
 ## The cleared levels this run of the story came through: {id: the mark that finishing left in `completed`}. Playing one again
@@ -144,7 +145,7 @@ static func knows(of: Dictionary) -> bool:
 
 func set_objective(text: String) -> void:
 	if looking:
-		text = ""
+		text = looking.get("objective", "")
 	# For the guest only the host's own word counts, not what a script here makes of a flag the host sent.
 	if text == objective or (Coop.guest and not Coop.tale.giving_objective):
 		return
@@ -444,36 +445,57 @@ func note_cleared(id: StringName, found: Vector2i) -> void:
 	completed[String(id)] = {secrets = found.x, of = found.y, mark = mark}
 	behind[String(id)] = mark
 
-## Whether a save lets its player look round this level: cleared on the way to the story place, and left as it was since.
-func can_look(data: Dictionary, id: StringName) -> bool:
-	var done: Dictionary = data.completed.get(String(id), {})
-	return not Coop.active and data.level != "" and has_level(id) \
-		and String(id) not in [data.level, data.away.get("level")] \
-		and done.has("mark") and int(done.mark) == int(data.behind.get(String(id), -1))
+## Whether the way back to a level is open: the story came through it and nobody has started it again since. Into the story's own
+## level it leads only to a spot already reached there, so no way round can pass over a part of the story.
+func leads_back(id: StringName, arrive: String) -> bool:
+	if _busy or Coop.active or not has_level(id):
+		return false
+	if looking and id == StringName(str(looking.level)):
+		return arrive == str(looking.checkpoint) or level_states.get(String(id), {}).get("items", {}).has(arrive)
+	var done: Dictionary = completed.get(String(id), {})
+	return id != level_id and String(id) not in [away.get("level"), looking.get("away", {}).get("level")] \
+		and done.has("mark") and int(done.mark) == int(behind.get(String(id), -1))
 
-## Walk round a cleared level, from the save. Nobody is left to fight there, and what is found counts in the story too.
-func look_around(id: StringName) -> void:
-	if _busy or looking or not can_look(SaveFile.read(), id) or not read_save():
+## Through a door to a level the story has come through, or from there back towards it. Nobody is left to fight there, and what is
+## found or used up counts in the story too. `arrive` and `stop` are checkpoints (their save_key): there, and here by the door.
+func go_through(id: StringName, arrive: String, stop: String) -> void:
+	if not leads_back(id, arrive):
 		return
+	if looking and id == StringName(str(looking.level)):
+		await back_to_story(arrive)
+		return
+	checkpoint_id = stop
+	save()
+	if not looking:
+		looking = {level = String(level_id), checkpoint = stop, away = away, stats = stats.duplicate(), seconds = seconds,
+			objective = objective, trail = []}
+	if String(id) == towards_story():
+		looking.trail.pop_back()
+	else:
+		looking.trail.append(String(level_id))
 	_keep_room(String(id))
-	looking = {level = String(level_id), checkpoint = checkpoint_id, away = away, stats = stats.duplicate(), seconds = seconds}
 	away = {}
-	checkpoint_id = ""
+	checkpoint_id = arrive
 	if not await _enter(id):
 		looking = {}
 
-## From looking round back to the story, with all that was found.
-func back_to_story() -> void:
+## Back on the way through cleared levels: the next one towards the story. Otherwise empty.
+func towards_story() -> String:
+	return looking.trail.back() if looking and looking.trail else ""
+
+## From a cleared level back into the story, with all that was found: at the checkpoint `arrive`, or where it was left.
+func back_to_story(arrive := "") -> void:
 	if _busy or not looking:
 		return
 	save()
 	level_id = StringName(str(looking.level))
-	checkpoint_id = str(looking.checkpoint)
+	checkpoint_id = arrive if arrive else str(looking.checkpoint)
 	away = looking.away
 	stats = looking.stats
 	seconds = looking.seconds
 	looking = {}
-	await _enter(level_id)
+	if await _enter(level_id):
+		save()
 
 ## A cleared level is about to change. Every chapter that can be started again from after it keeps the level as it was, for its
 ## things go with what was carried then: in level_starts, as `rooms`.

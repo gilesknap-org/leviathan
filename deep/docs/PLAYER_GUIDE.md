@@ -112,10 +112,9 @@ There’s one saved game. **New game** replaces it.
 Choose **Chapters** on the title screen and pick a chapter you’ve reached. You start with the gear
 you had when you entered it. **Restart chapter** replaces your last checkpoint. Later chapters stay open.
 
-In single player, you can also choose **Look around** for any chapter you’ve finished. There’s nobody
-left to fight, and anything you find is saved straight away. You keep your place in the story. Choose
-**Back to your story** in the pause menu or **Continue** on the title screen to pick up where you left
-off.
+In single player, you can also walk back: the lift outside the Kettle goes up to Station Nine and down
+again. Everything is as you left it, and there’s nobody left to fight. What you find is saved straight
+away, and what you use up stays used up. **Continue** always picks up the story where you left it.
 
 ## If it runs slowly
 
