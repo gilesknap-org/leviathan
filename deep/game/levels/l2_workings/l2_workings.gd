@@ -38,6 +38,7 @@ var _shut_once := false
 var _waived := false
 var _hunters := true
 var _still := {}
+var _ways := LiftWays.new()
 var _boss: Enemy
 var _boss_at := Vector3.ZERO
 var _boss_held := 0.0
@@ -64,6 +65,8 @@ func _start() -> void:
 	lever.reparent(lift, false)
 	lever.used.connect(_on_lever)
 	lift.arrived.connect(_on_arrived)
+	_ways.setup(lift, foreman_fight, _all_aboard)
+	add_child(_ways)
 	board.used.connect(func(_p: Player) -> void: _fit())
 	for i in 2:
 		var rig: Switch = get_node("Play/SwitchRig%d" % (i + 1))
@@ -198,9 +201,7 @@ func _physics_process(delta: float) -> void:
 	_mind_the_edge(delta)
 	_shut_out()
 	_free_boss(delta)
-	if lift.moving and lift.stop == 1 and lift.position.y > -3.0 and Coop.players().any(func(p: Player) -> bool: return p.global_position.y > -1.0 and not lift.carries(p)):
-		lift.recall()
-	if lift.moving and lift.stop == 1 and lift.position.y < SPEAKS and Story.pending() == &"":
+	if lift.moving and lift.stop == 1 and lift.position.y < SPEAKS and not foreman_fight.done and Story.pending() == &"":
 		_advise()
 	lever.verb = _lever_verb if _all_aboard() else Coop.wait_for_them()
 	for i in _bits.size():
@@ -216,14 +217,14 @@ func _physics_process(delta: float) -> void:
 				if is_instance_valid(_drones[i]):
 					_drones[i].queue_free()
 				_drones.erase(i)
-	if Coop.host and lift.stop == 1 and not lift.moving and not foreman_fight.running and not foreman_fight.done and not Story.in_cutscene:
+	if Coop.host and lift.stop == 1 and not lift.moving and not foreman_fight.running and not foreman_fight.done and not Story.in_cutscene and _all_below():
 		if Coop.players().any(func(p: Player) -> bool: return p.alive and Vector2(p.global_position.x, p.global_position.z).length() > 7.0):
 			_meet_foreman()
 
 func _mind_the_edge(delta: float) -> void:
 	var depth := _bottom()
 	_footing_wait -= delta
-	if _footing_wait > 0.0 and player.global_position.y > depth:
+	if _footing_wait > 0.0 and not _fallen(depth):
 		return
 	_footing_wait = 0.25
 	_look_in()
@@ -233,16 +234,18 @@ func _mind_the_edge(delta: float) -> void:
 		_switchyard.seal(false)
 		_waived = true
 	_mind_switchyard()
+	if lift.stop < 2 and lift.carries(player):
+		_footing = LiftWays.LANDING + Vector3.UP * WorkingsLift.STOPS[lift.stop]
 	if lift.moving:
 		return
 	var tool := LineTool.of(player)
-	if player.global_position.y < depth:
+	if _fallen(depth):
 		# Whoever hangs on the Line has not fallen
 		if player.alive and not (tool and tool.hanging):
 			_climb_back()
 	elif player.is_on_floor() and player.velocity.length() < 7.0:
 		var floor_at := NavigationServer3D.map_get_closest_point(get_world_3d().navigation_map, player.global_position)
-		if floor_at.distance_to(player.global_position) < 0.7 and floor_at.y > depth + 0.1:
+		if floor_at.distance_to(player.global_position) < 0.7 and (floor_at.y > DEEP or absf(floor_at.y - WorkingsLift.STOPS[1]) < 6.0):
 			# The mesh keeps a body's width from every edge; the player does not
 			_footing = floor_at
 	for e: Enemy in get_tree().get_nodes_in_group(&"enemy"):
@@ -289,6 +292,18 @@ func _shut_out() -> void:
 ## Anything on foot below this has fallen: into the Bore, later into the hole in the lift floor, at last past the lift itself.
 func _bottom() -> float:
 	return DEEP if lift.stop == 0 else WorkingsLift.STOPS[lift.stop] - 3.0
+
+## With the lift in the yard somebody may still be on its floor below, and with the lift down there somebody in the yard: whoever last stood
+## up here has fallen once they are between the two.
+func _fallen(depth: float) -> bool:
+	var y := player.global_position.y
+	if lift.stop == 2:
+		return y < depth
+	var floor_y := WorkingsLift.STOPS[1]
+	return y < floor_y - 3.0 or y < DEEP and y > floor_y + 6.0 and _footing.y > DEEP - 10.0 and not lift.carries(player)
+
+func _all_below() -> bool:
+	return Coop.players().all(func(p: Player) -> bool: return p.global_position.y < WorkingsLift.STOPS[1] + 10.0)
 
 ## The lift is no part of the navigation mesh, and an enemy that has jumped on to it, or wedged itself in a corner,
 ## would keep a fight open for good. After a while in one place it is put back on the nearest walkable ground.
@@ -439,10 +454,21 @@ func _on_arrived(stop: int) -> void:
 	if stop == 0:
 		Game.set_flag(&"l2_riding", false)
 		lever.enabled = true
+		if _ways.came_up():
+			Game.set_objective("Take the lift down")
+			keep_progress($Play/CheckBridge)
+	elif stop == 1 and foreman_fight.done:
+		Game.set_flag(&"l2_riding")
+		lever.enabled = true
+		keep_progress($Play/CheckFloor)
 	elif stop == 1:
+		Game.set_flag(&"l2_riding")
 		Game.set_objective("Find a way further down")
-		# Kept now: the fight starts within a few steps
-		_keep($Play/CheckFloor)
+		# Kept now: the fight starts within a few steps. It patches up only the first time
+		if ($Play/CheckFloor as Checkpoint).used:
+			keep_progress($Play/CheckFloor)
+		else:
+			_keep($Play/CheckFloor)
 		_advise()
 
 ## Nobody is told to use what they did not find. Said on the last of the way down, for on the floor there is a scene within three

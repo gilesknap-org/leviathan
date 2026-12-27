@@ -57,6 +57,12 @@ Maps of every floor: `l2_workings_{arrival,upper,yard,sump,lift_floor}.png`.
 door from the one it was entered by, at a different height, with a new view of the Bore: East from above, Timber from the west at
 head height, Sump from below with the arch tips passing beside the stair and the lift floor visible underneath.
 
+**Ways back.** The lift goes up again (`lift_ways.gd`): Up stands across the deck from the lever that takes it down, and there is a call on the
+bridge and one on the south-east leg below. Two ride together, or one calls it, so nobody is left at the wrong end. It turns back within 3 m for
+whoever stepped off, and stands still while the Foreman is fought. Up in the yard the game is saved and `l2_riding` is off again; when he
+is beaten both controls answer, and only Down from the lift floor ends the level. For two the Timber Store gets a ladder (`pair_store.gd`, `l2_store_ladder`)
+once both have been on the top deck, or once the one who plays on alone has. The ends of the east and west boards have none: a ladder there would open two spurs from behind.
+
 **Landmark.** The gantry with cold light falling down it is seen from the first step, both returns, the yard, the bridge, the ledge and
 the lift floor. Each fuse lights a third of its lamps, so progress shows from everywhere.
 
@@ -124,10 +130,10 @@ stop when Pump Four does (tally, chalk, Orme's memo, `cs_pump_four`): another pu
 ## Workings of the level
 
 `layout.py` carves; `steel.py` + `parts.py` build; `dress.py` lights and dresses; `play.py` fills; `settle.py` sets loose things on the real floor;
-`signs.py` + `materials.gd` make the signs. `crews.py` holds this level's sets (who worked where), pit props and pipes along the tunnels, and roof trusses, on top of the shared `sets.py`; `quiet.py` the puzzle rooms; `friends.py` the cable car, hoist, Anselm and keepsakes; `scans.py` the scanned cliffs (big rooms only, and none where the rooms for two will go: COOP_STORY.md); `yardfloor.py` ballast, spill and the puddle. Scripts: `l2_workings.gd`, `workings_lift.gd` (three stops), `skip_swing.gd` (loads), `timber_prop.gd`
+`signs.py` + `materials.gd` make the signs. `crews.py` holds this level's sets (who worked where), pit props and pipes along the tunnels, and roof trusses, on top of the shared `sets.py`; `quiet.py` the puzzle rooms; `friends.py` the cable car, hoist, Anselm and keepsakes; `scans.py` the scanned cliffs (big rooms only, and none where the rooms for two will go: COOP_STORY.md); `yardfloor.py` ballast, spill and the puddle. Scripts: `l2_workings.gd`, `workings_lift.gd` (three stops), `lift_ways.gd` (Up and the calls), `skip_swing.gd` (loads), `timber_prop.gd`
 (props that acid or a blast brings down with the roof), `warden_show.gd` + `show_warden.gd` (the tank), `barrier.gd` (tubs, culvert grating), `anselm.gd`, `keepsake.gd`. The grapple appears in whichever spur is finished second.
 
-Flags: `l2_seen_yard`, `l2_fuse_{east,timber,sump}`, `l2_carrying`, `l2_fitted_*`, `l2_power`, `l2_riding`, `l2_rig1`, `l2_rig2`, `l2_pump_seen`, `l2_tank_seen`, `l2_foreman_dead`, `l2_met_foreman`, `l2_store_quiet`, `l2_culvert`; shared: `puzzle_switchyard`, `puzzle_post_2`, `saved_anselm`, `keep_wool`, `keep_dominoes`, `kettle_hoist`.
+Flags: `l2_seen_yard`, `l2_fuse_{east,timber,sump}`, `l2_carrying`, `l2_fitted_*`, `l2_power`, `l2_riding`, `l2_rig1`, `l2_rig2`, `l2_pump_seen`, `l2_tank_seen`, `l2_foreman_dead`, `l2_met_foreman`, `l2_store_quiet`, `l2_store_ladder`, `l2_culvert`; shared: `puzzle_switchyard`, `puzzle_post_2`, `saved_anselm`, `keep_wool`, `keep_dominoes`, `kettle_hoist`.
 
 **Checkpoints:** the office, pit, bench, store, Sump landing, Pump House, after each fuse is fitted, and the lift floor as the lift stops. The level also saves on coming into the yard with a fuse, before the fight there, and after the boss (`keep_progress`). Each brings health up to 60 to 90, so nobody is saved half dead.
 
@@ -146,7 +152,7 @@ Made by `texts.py`; edit the sources, not this list.
 
 **Objectives:** Reach the lift; Take the lift down; Take the fuse to the lift; Find a way further down; Take the last fuse to the lift; One more fuse; Two more fuses.
 
-**Prompts:** Check the lift fuses; Draw the bolt; Fit the lift fuses; Knock; No power; Out of order; Push; Ride up to the Kettle; Somebody is holding their breath in there; Start the drill; Swing the load; Take the Sump fuse first; Take the basket of wool; Take the dominoes; Take the lift down; Tell Anselm about the Kettle; Use the Switchyard engine to move the trucks. **Notices:** Anselm is on his way to the Kettle; The Kettle will want that. **Items:** Fuse.
+**Prompts:** Call the lift; Check the lift fuses; Draw the bolt; Fit the lift fuses; Knock; No power; Out of order; Push; Ride up to the Kettle; Somebody is holding their breath in there; Start the drill; Swing the load; Take the Sump fuse first; Take the basket of wool; Take the dominoes; Take the lift down; Tell Anselm about the Kettle; Use the Switchyard engine to move the trucks. **Notices:** Anselm is on his way to the Kettle; The Kettle will want that. **Items:** Fuse.
 
 ### Signs and marks
 

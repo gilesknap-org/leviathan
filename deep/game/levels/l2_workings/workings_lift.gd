@@ -59,14 +59,14 @@ func go(to: int) -> void:
 	_sound = Sfx.loop(&"lift_loop", self)
 	Sfx.play(&"power_up", global_position)
 
-## Back up to the yard, for somebody who stepped off as it left.
-func recall() -> void:
-	stop = 0
+## Back to where it came from, for somebody who stepped off as it left.
+func recall(to: int) -> void:
+	stop = to
 	_pace = 0.0
 
 func carries(who: Node3D) -> bool:
 	var on := who.global_position - global_position
-	return maxf(absf(on.x), absf(on.z)) < HALF + 0.3 and on.y > -1.0
+	return maxf(absf(on.x), absf(on.z)) < HALF + 0.3 and on.y > -1.0 and on.y < 3.0
 
 func _physics_process(delta: float) -> void:
 	if not moving:
