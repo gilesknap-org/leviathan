@@ -184,7 +184,7 @@ As now, every train throws the points behind it, so each train finds them differ
 
 *Built* (`puzzles/railway/signal_frame.gd`). Found while building: the boards have the colours of the trains, so the signalman could have matched them without a word; for two all three engines are green. Each set of points has its number on a post, with an arrow over it that only the back can see. The levers stand 2.3 m apart. Tried by `test railway_two` (every state of the points and three orders of trains; stopping on the line; saves; going on alone) and by `pair.gd level=heights only=railway` (two processes, real keys, both in both places). New words: `docs/copy/heights_coop_draft.json`.
 
-**The ways out** (built): the cable car waits until both stand in it, the Kettle's doors until both are near and on their feet. Whoever comes first reads "Wait for Moss" or "Wait for Marlow".
+**The ways out** (built): the Kettle's cable car waits until both stand in it, its other doors until both are near and on their feet. Whoever comes first reads "Wait for Moss" or "Wait for Marlow".
 
 **Golf, telescope, strength tester.** *As they are, whoever plays them as the guest takes over the host's screen, because the host carries out what the guest presses.* Each gets the same cure: the hands and the camera run on the machine of whoever plays, and only what lasts goes to the host.
 

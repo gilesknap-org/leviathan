@@ -13,8 +13,8 @@ var visit := 1
 const ARRIVALS: Array[String] = ["StopDoor", "StopStaff", "StopHoist"]
 ## By the way on. Nothing here is urgent.
 const GOALS := {
-	"up": "Get warm. Then go up to the Heights",
-	"down": "See who's home. Then take the cable car",
+	"up": "Get warm and eat. Then go upstairs to win three cable car tokens",
+	"down": "See who's home. Then take the cable car down to the Workings",
 	"": "See who's home. Then take the food hoist back down",
 }
 const Outside := preload("outside.gd")
@@ -104,6 +104,7 @@ func _start() -> void:
 	_power()
 	for meal: Meal in get_tree().get_nodes_in_group(&"meal"):
 		meal.open(StringName("ate_k%d" % visit))
+	_open_ways()
 	jukebox.changed.connect(_on_record)
 	_on_record(jukebox.index)
 	if visit == 1:
@@ -232,9 +233,43 @@ func _watch_window() -> void:
 
 # ---- leaving -----------------------------------------------------------
 
+func _open_ways() -> void:
+	for part: String in ["part__cablecar", "part__cargate"]:
+		var model := get_node_or_null("Geo/" + part) as Node3D
+		if model:
+			model.hide()
+	# Without the Heights there is nowhere to win a token
+	if visit == 1 and next_way == "down":
+		Game.set_flag(KettleSlot.PAID)
+	(find_child("ToCableCar", true, false) as KettleExit).settle()
+	var car := find_child("CableCar", true, false) as HeightsCableCar
+	# The one that took them to the Workings is not back
+	car.visible = visit < 3
+	car.leaving.connect(_on_leaving)
+	if next_way == "down":
+		if Game.flag(KettleSlot.PAID):
+			car.admit()
+		else:
+			Game.flag_changed.connect(func(id: StringName, value: Variant) -> void:
+				if id == KettleSlot.PAID and value:
+					await get_tree().create_timer(2.0, false).timeout
+					car.admit())
+	if visit == 1:
+		var talk := Overheard.new()
+		# "It held again" is said of the door, after whatever that was in the pipes
+		talk.fits = func(group: int) -> bool: return group != 2 or bool(Game.flag(SCRATCH))
+		add_child(talk)
+	elif visit == 3:
+		if Game.flag(&"l2_supper"):
+			Game.set_flag(&"l2_supped")
+
+func _on_leaving() -> void:
+	await get_tree().create_timer(4.2, false).timeout
+	finish()
+
 ## No summary: it is a place, not a level to be marked.
 func finish() -> void:
-	if finished:
+	if finished or Coop.guest:
 		return
 	finished = true
 	player.set_control(false)

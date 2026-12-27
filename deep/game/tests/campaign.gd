@@ -320,6 +320,13 @@ func _leave(id: StringName) -> String:
 		&"kettle":
 			for door in here.find_children("*", "KettleExit", true, false):
 				if door.call(&"is_the_way"):
+					if door.get(&"way") == "down":
+						Game.set_flag(&"heights_paid")
+						var car := here.find_child("CableCar", true, false) as Node3D
+						if not await until(func() -> bool: return car.get(&"open")):
+							return "the cable car never opened"
+						player.place(Transform3D(car.global_basis, car.global_transform * Vector3(0, 0.1, -0.4)))
+						return ""
 					(door as Interactable).use(player)
 					return ""
 			return "no door is the way on"

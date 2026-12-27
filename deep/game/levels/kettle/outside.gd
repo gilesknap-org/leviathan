@@ -15,6 +15,7 @@ const ROOMS: Array[Rect2] = [
 	Rect2(-3.9, 7.4, 2.1, 1.1),
 	Rect2(-2.6, 1.3, 2.6, 2.6),  # radio cupboard
 	Rect2(0.8, 10, 4.4, 4.7),  # landing
+	Rect2(-13.5, 5.0, 6.5, 3.4),  # the cable car and the boards before it
 ]
 
 func _ready() -> void:
