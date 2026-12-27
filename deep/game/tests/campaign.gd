@@ -232,6 +232,9 @@ func _before(stop: Checkpoint) -> void:
 		Game.flags[String(stop.needs_flag)] = true
 	if Game.level_id == &"l2_workings" and stop.name == &"CheckFloor":
 		level().get(&"lift").load_state(1)
+	# Nobody is up at the car while the lift is at the bottom and the foreman not beaten
+	if Game.level_id == &"l2_workings" and stop.name == &"CheckCar":
+		level().get(&"lift").load_state(0)
 
 func _exit(id: StringName, next: int) -> bool:
 	level().player.invulnerable = true
