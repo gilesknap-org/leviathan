@@ -48,7 +48,7 @@ On the first visit people talk among themselves (`people/overheard.gd`, `chatter
 
 Going back (`WayBack`): the button by the staff door goes up to the Heights once they have been played, the one on the cable car down to the Workings, and the one on its cabin there comes up again (`kettle.gd`, `l2_workings.gd`).
 
-The Workings ring the hoist's bell when the third fuse is in (`l2_supper`); going up, or taking the lift instead, ends that (`l2_supped`).
+The Workings ring the hoist's bell when the third fuse is in (`l2_supper`), once more some minutes later (`l2_supper_twice`), never in a fight, and then no more; the objective stays. Going up, or taking the lift instead, ends that (`l2_supped`).
 
 Something pale climbs down past the round window, once a visit, for a player who stands looking out for five seconds.
 
