@@ -1,6 +1,6 @@
 class_name HeightsWheel extends Node3D
 # The big wheel. Node stands at the hub, axle along x. Twelve cars hang from the rim and can be ridden.
-# Pull the lever and stay near the booth to bring Mr Dobbs down; after that it runs by itself.
+# Pull the lever and stay near the booth, or ride along, to bring Mr Dobbs down; after that it runs by itself.
 
 signal rescued
 
@@ -120,11 +120,14 @@ func _physics_process(delta: float) -> void:
 			_gate(i)
 		return
 	var want := 0.0
+	var aboard := _aboard()
 	if holding:
-		want = PI / RESCUE
-		_alone = 0.0 if HeightsParts.anyone(self, to_global(booth), LEASH) else _alone + delta
+		_alone = 0.0 if aboard or HeightsParts.anyone(self, to_global(booth), LEASH) else _alone + delta
 		if _alone > 2.5:
 			_stop()
+	# Nobody is left hanging: with somebody in a shut car it goes on, whether it is held or not
+	if holding or aboard and not Game.flag(&"saved_dobbs"):
+		want = PI / RESCUE
 		if angle >= PI:
 			_arrive()
 	elif free:
@@ -153,6 +156,15 @@ func _gate(i: int) -> void:
 	var low := _cars[i].position.y < -RADIUS + 1.0
 	for g: CollisionShape3D in _gates[i]:
 		g.disabled = low
+
+## Whether somebody sits in a car that has left the platform.
+func _aboard() -> bool:
+	for p in Coop.players():
+		for car in _cars:
+			var at := p.global_position - car.global_position
+			if car.position.y >= -RADIUS + 1.0 and absf(at.x) < 0.95 and absf(at.z) < 0.9 and at.y > -HANG - 0.4 and at.y < 0.0:
+				return true
+	return false
 
 func _greet() -> void:
 	if not HeightsParts.anyone(self, to_global(booth), 7.0) or Story.in_cutscene or Game.in_combat():

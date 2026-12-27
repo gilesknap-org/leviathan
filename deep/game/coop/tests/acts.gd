@@ -1497,6 +1497,34 @@ func _cast() -> int:
 
 # ---- ways out ----------------------------------------------------------
 
+## The cable car behind the Kettle on the way back from the Heights: the guest pays, both see it open, and it goes with both.
+func cable_down() -> void:
+	if not await _in_there():
+		return
+	if host:
+		Game.start_level(&"kettle", 3)
+	check(await until(func() -> bool: return settled_now() and level is Kettle and (level as Kettle).visit == 2, 60.0), "both are there in the evening")
+	await sit_through()
+	await meet("evening")
+	me.invulnerable = true
+	var far := me.global_transform
+	var car: HeightsCableCar = level.find_child("CableCar", true, false)
+	var slot: KettleSlot = level.find_child("TokenSlot", true, false)
+	check(not car.open, "shut before it is paid")
+	Game.toast.connect(func(text: String, _icon: StringName) -> void: _toasts.append(text))
+	if not host:
+		_stand(slot.global_position + Vector3(0.3, -1.1, 0.9))
+		await wait(1.0)
+		Coop.people.use(slot)
+	check(await until(func() -> bool: return bool(Game.flag(KettleSlot.PAID))), "the guest puts in the tokens")
+	check(await until(func() -> bool: return car.open), "its gate opens on both machines")
+	check(not slot.can_use(me), "and nobody is asked again")
+	await wait(1.5)
+	await _on_foot(car._pad, far, func() -> bool: return car.away)
+	check(await until(func() -> bool: return me.global_position.y < -2.0, 8.0), "it takes both down, here to %.1f" % me.global_position.y)
+	check(await until(func() -> bool: return Game.level_id == &"l2_workings" and settled_now(), 60.0), "to the Workings")
+	await meet("below")
+
 ## The way out of a level waits until both are there and on their feet.
 func way_out() -> void:
 	if not await _in_there():
@@ -1509,12 +1537,8 @@ func way_out() -> void:
 			var door: Interactable = level.find_children("*", "KettleExit", true, false).filter(func(d: KettleExit) -> bool: return d.is_the_way())[0]
 			await _by_hand(door, far, door.to_global(Vector3(0.35 if host else -0.35, 0.1, -1.1)), func() -> bool: return level.finished or level.hud._open != null)
 		"heights":
-			var car: HeightsCableCar = level.find_child("CableCar", true, false)
-			if host:
-				level.call(&"_on_slot", me)
-			check(await until(func() -> bool: return car.open), "its gate opens on both machines")
-			await wait(1.5)
-			await _on_foot(car._pad, far, func() -> bool: return car.away)
+			await _heights_gate()
+			await _on_foot(level.get_node("Play/WayOut"), Transform3D(far.basis, Vector3(50, 0.1, 0)), func() -> bool: return level.finished)
 		"garden":
 			Game.set_flag(&"garden_open")
 			await _on_foot(level.find_child("Leave", true, false), far, func() -> bool: return level.finished)
@@ -1601,6 +1625,82 @@ func _on_foot(door: TriggerVolume, far: Transform3D, gone: Callable) -> void:
 	check(not gone.call(), "with both there and one of them down it still waits")
 	await _rise()
 	check(await until(gone, 12.0), "and then both leave")
+
+## The turnstile lets each of them in and neither out, whatever the other does, until the parade is over.
+func _heights_gate() -> void:
+	var gate: HeightsGate = level.get_node("Play/Gate")
+	if host:
+		Game.set_flag(&"heights_seen_sea")
+	await wait(0.5 + Coop.link.round_trip)
+	_toasts.clear()
+	await meet("in the passage")
+	await wait(1.5)
+	check(not level.finished and not _toasts.any(func(t: String) -> bool: return t.begins_with("Wait")), "at the start the end of the passage is nothing: %s" % [_toasts])
+	for turn in 2:
+		await meet("in%d" % turn)
+		var comes := host == (turn == 0)
+		if comes:
+			_stand(Vector3(66, 0.1, 0.1))
+		elif turn == 0:
+			_stand(Vector3(57.0, 0.1, 0.1))
+		await meet("facing%d" % turn)
+		await wait(0.3)
+		if comes:
+			# The other one pushes against it all the while
+			await wait(1.0)
+			me.view.set_facing(PI * 0.5, 0.0)
+			key(KEY_W, true)
+			check(await until(func() -> bool: return me.global_position.x < 57.5, 4.0), "whoever comes from outside is let in, at %s" % me.global_position)
+			key(KEY_W, false)
+			await meet("through%d" % turn)
+		else:
+			me.view.set_facing(-PI * 0.5, 0.0)
+			key(KEY_W, true)
+			await meet("through%d" % turn)
+			await wait(1.0)
+			key(KEY_W, false)
+			check(me.global_position.x < gate.global_position.x, "and nobody gets out past them, at %s" % me.global_position)
+	await meet("both in")
+	me.view.set_facing(-PI * 0.5, 0.0)
+	key(KEY_W, true)
+	await wait(2.5)
+	key(KEY_W, false)
+	check(me.global_position.x < gate.global_position.x and not gate.open, "nor alone, at %s" % me.global_position)
+	if host:
+		Game.set_flag(&"heights_parade_done")
+		Game.set_objective(HeightsLevel.goal())
+	check(await until(func() -> bool: return gate.open and gate._shape.disabled, 20.0), "after the parade it opens on both machines")
+	check((level.get_node("Play/BearingOut") as ObjectiveMarker).active and Game.objective == HeightsLevel.goal(), "and the way leads there: '%s'" % Game.objective)
+
+## Up the stairs again after it all, by two: nothing begins anew, and the plate by the door waits for both.
+func stairs() -> void:
+	const HERE := "Play/CheckStairs"
+	const THERE := "Play/StopStaff"
+	if not await _in_there():
+		return
+	Game.toast.connect(func(text: String, _icon: StringName) -> void: _toasts.append(text))
+	if host:
+		for flag: StringName in [&"heights_seen_sea", &"heights_arcade_done", &"heights_all_tokens", &"heights_parade_done", &"said_dh_parade", &"said_dh_leave", &"saved_dobbs"] + HeightsLevel.TOKENS:
+			Game.set_flag(flag)
+		Game.note_cleared(&"heights", Vector2i.ZERO)
+		Game.start_level(&"kettle", Game.place_of("kettle", 1))
+	check(await until(func() -> bool: return Game.level_id == &"kettle" and settled_now() and (Game.level as Kettle).settled, 40.0), "both are in the Kettle, visit %s" % Game.level.get(&"visit"))
+	await meet("below")
+	if host:
+		check(Game.leads_back(&"heights", HERE), "the way up is open")
+		Game.go_through(&"heights", HERE, THERE)
+	check(await until(func() -> bool: return Game.level_id == &"heights" and settled_now(), 40.0) and not Game.looking.is_empty(), "both are up in the Heights again")
+	me.invulnerable = true
+	_toasts.clear()
+	await meet("above")
+	await wait(3.0)
+	check(not level.finished and me.global_position.x > 78.0 and not _toasts.any(func(t: String) -> bool: return t.begins_with("Wait")), "they stand in the passage, and nobody is taken out: %s, %s" % [me.global_position, _toasts])
+	check((level.get_node("Play/Gate") as HeightsGate).open and not (level.get_node("Play/Parade") as HeightsParade)._started and not Game.in_combat(), "the gate is open and nothing begins anew")
+	var plate := level.get_node("Play/ToKettle") as WayBack
+	await _by_hand(plate, Transform3D(me.global_basis, Vector3(50, 0.1, 0)), Vector3(82.6, 0.1, 0.4 if host else 1.0), func() -> bool: return Game.level_id == &"kettle")
+	check(await until(func() -> bool: return Game.level_id == &"kettle" and settled_now(), 40.0) and Game.looking.is_empty(), "and both are down in the Kettle, where the story stands")
+	# Neither leaves the game before the other has looked
+	await meet("down")
 
 func _hurt() -> void:
 	me.invulnerable = false
@@ -2415,7 +2515,7 @@ func cue() -> void:
 	await _guest_uses(token)
 	check(await until(func() -> bool: return bool(Game.flag(&"heights_all_tokens"))), "the guest takes the third")
 	check(await until(func() -> bool: return parade.rolling, 4.0), "and the parade comes, for the host who waits in its way")
-	var mark := (level.get_node("Play/BearingParade") as ObjectiveMarker).active and not (level.get_node("Play/BearingCable") as ObjectiveMarker).active and not (level.get_node("Play/BearingSlot") as ObjectiveMarker).active
+	var mark := (level.get_node("Play/BearingParade") as ObjectiveMarker).active and not (level.get_node("Play/BearingOut") as ObjectiveMarker).active
 	check(mark, "the way points to the promenade on both")
 	await meet("cue over")
 	await compare("cue")

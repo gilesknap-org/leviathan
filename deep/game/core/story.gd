@@ -105,6 +105,10 @@ func cancel(id: StringName) -> void:
 	if _pending == id:
 		_pending = &""
 
+## Somebody is in the middle of a line, or a recording runs.
+func speaking() -> bool:
+	return _speaking or _recording != &""
+
 func pending() -> StringName:
 	return _pending
 

@@ -78,8 +78,8 @@ func _ready() -> void:
 	Story.line_started.connect(_on_line)
 
 func _on_line(id: StringName) -> void:
-	# A chat runs on the host; on the other machine only its lines are heard
-	if not Story.in_cutscene and not Coop.guest:
+	# A chat runs on the host; on the other machine only its lines are heard. What is overheard is no chat anywhere
+	if not Story.in_cutscene and not Coop.guest and not String(id).begins_with("ovh_"):
 		return
 	var line := Story.find_line(id)
 	var mine: bool = line.get("who", "") == String(who)

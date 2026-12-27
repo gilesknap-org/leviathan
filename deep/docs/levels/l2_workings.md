@@ -49,9 +49,11 @@ Coordinates are metres with the Bore at the origin, north -Z. Angles round the B
    -62  end of the ride
 ```
 
-Arrival is by cable car from Halden Heights: its cabin stands behind the balcony, its rope goes up a shaft too steep to climb.
+Arrival is by cable car from the Kettle: its cabin stands behind the balcony, its rope goes up a shaft too steep to climb.
 
 Maps of every floor: `l2_workings_{arrival,upper,yard,sump,lift_floor}.png`.
+
+With the third fuse in, the bell of the food hoist rings in the yard, and objective and bearing lead to it as well as to the lift. Nobody has to go; `l2_supped` ends it.
 
 **Critical path.** Landing, path, yard, three spurs in any order, fuse board, lift, Foreman, lift. Every spur leaves by a different
 door from the one it was entered by, at a different height, with a new view of the Bore: East from above, Timber from the west at
