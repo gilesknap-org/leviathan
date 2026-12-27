@@ -36,8 +36,7 @@ const HEIGHTS := [
 	["model village", "do", Vector3(23.6, 0.6, -23.2), "_village"],
 	["golf token", "flag", Vector3(26.7, 0.6, -22.0), "RailwayToken", &"heights_token_golf"],
 	["parade", "do", Vector3(8, 0, -0.5), "_parade"],
-	["slot", "flag", Vector3(3, 3.4, -25.2), "TokenSlot", &"heights_paid"],
-	["out", "do", Vector3(6, 3.4, -27.6), "_cable_car"],
+	["out", "do", Vector3(56, 0, 0), "_turnstile"],
 ]
 const EVENING := [
 	["the hall", "go", Vector3(7.7, 0, 5), ""],
@@ -262,16 +261,32 @@ func _eat(s: Array) -> void:
 
 ## Both to the door, and one of them opens it.
 func _door(s: Array) -> void:
+	if part == DAY.size() - 1:
+		await _ride_down(s)
+		return
 	var door: KettleExit = _level.find_children("*", "KettleExit", true, false).filter(func(d: KettleExit) -> bool: return d.is_the_way())[0]
 	await _walk(s[2] - door.global_basis.z * (0.0 if _my_turn() else 1.1), s[0], 0.7)
 	await _meet("at the door")
 	_hands(false)
-	var last := part == DAY.size() - 1
 	if _my_turn():
 		_good(await _press(door.use_point(), func() -> bool: return Game.is_busy() or _level.hud._open != null, door.hold_time), "the door is opened: %s" % door.prompt(_player))
 	_bot.release_all()
-	if last:
-		await _the_end()
+
+## In the evening: three tokens into the slot, unless that is done, and both into the car behind the door.
+func _ride_down(s: Array) -> void:
+	var slot := _find("TokenSlot") as KettleSlot
+	var car := _find("CableCar") as HeightsCableCar
+	await _walk(s[2] + Vector3(0.0 if _my_turn() else 1.3, 0, 0), s[0], 0.5)
+	await _meet("at the slot")
+	_hands(false)
+	if _my_turn() and not Game.flag(KettleSlot.PAID):
+		_good(await _press(slot.use_point(), func() -> bool: return bool(Game.flag(KettleSlot.PAID)), slot.hold_time), "the tokens go in")
+	_bot.release_all()
+	_good(await _ticks_until(func() -> bool: return car.open, 8.0), "the car is open")
+	await _ticks_until(func() -> bool: return false, 1.5)
+	await _ahead(car.global_position + Vector3(-0.5, 0, 0.5 if host else -0.5))
+	_good(await _until(func() -> bool: return car.away, 20.0), "it leaves with both, from %s" % _here())
+	await _the_end()
 
 func _the_end() -> void:
 	_good(await _until(func() -> bool: return Game.level_id == &"l2_workings" and _both(), 90.0), "the car takes both to the Workings")
@@ -536,23 +551,24 @@ func _parade(s: Array) -> void:
 	if not _good(bool(Game.flag(&"heights_parade_done")), "the parade is over after %.0f s" % time):
 		stuck += 1
 
-## Both in, and away; then the page that says how it went, and on.
-func _cable_car(s: Array) -> void:
-	var car := _find("CableCar") as HeightsCableCar
-	await _walk(s[2] + Vector3(0.5 if host else -0.5, 0, 0), s[0], 0.9)
-	_good(await _ticks_until(func() -> bool: return car.open, 5.0), "the gate is open")
+## Back out by the turnstile and the passage, both of them; then the page that says how it went, and on.
+func _turnstile(s: Array) -> void:
+	var gate := _find("Gate") as HeightsGate
+	await _walk(s[2] + Vector3(0, 0, 0.4 if host else -0.4), s[0], 0.9)
+	_good(await _until(func() -> bool: return gate.open, 20.0), "the gate is open")
 	_hands(false)
-	var to := car.global_position + Vector3(0.5 if host else -0.5, 0, -0.5)
+	await _ahead(Vector3(81.5, 0, 0.6 if host else -0.6))
+	_good(await _until(func() -> bool: return _level.finished and _level.hud._open is Summary, 90.0), "both see how it went, from %s" % _here())
+	await _meet("summary")
+	await get_tree().create_timer(2.0).timeout
+	(_level.hud._open as Summary)._go_on()
+
+## Straight on, by hand and eye.
+func _ahead(to: Vector3) -> void:
 	var time := 0.0
-	while time < 12.0 and _player.global_position.distance_to(to) > 0.6:
+	while time < 14.0 and _player.global_position.distance_to(to) > 0.6 and not _level.finished:
 		_look(Vector3(to.x, _player.view.aim_origin().y, to.z))
 		_bot._key("forward", true)
 		await _tick()
 		time += 1.0 / 60.0
 	_bot.release_all()
-	_good(await _until(func() -> bool: return car.away, 20.0), "it leaves with both, from %s" % _here())
-	_good(await _until(func() -> bool: return _level.finished and _level.hud._open is Summary, 90.0), "both see how it went")
-	_good((car._car.global_position - _player.global_position).length() < 4.0, "and are still in it")
-	await _meet("summary")
-	await get_tree().create_timer(2.0).timeout
-	(_level.hud._open as Summary)._go_on()

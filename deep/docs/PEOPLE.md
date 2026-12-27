@@ -21,8 +21,8 @@ unasked during play. In the Kettle, people speak only when the player walks up a
 | 7 | The Garden | `garden` | wonder, peace |
 | 8 | The Engine | `l5_engine` | finale, ending at **sunset** (not dawn: dawn belongs to Topside) |
 
-**Links.** The lift at the end of level 1 stops at the first landing, where the Kettle is. The Heights are reached by the staff corridor behind
-the Kettle, and the Heights' cable car is the only way on to the Workings; its lower station has a stair back to the Kettle. After the Eye opens she
+**Links.** The lift at the end of level 1 stops at the first landing, where the Kettle is. The Heights are reached by the staff stairs behind
+the Kettle, and left by the same stairs. The cable car leaves from the Kettle, costs the three tokens won in the Heights, and is the only way on to the Workings. After the Eye opens she
 breathes out, and Marlow is blown up a windpipe on to the beach. The way back in is the blowhole, which leads to the breathing hall.
 The Fever's bore tunnel has just missed one healthy place, the Garden, which opens on the heart's balcony.
 

@@ -267,7 +267,7 @@ const HELD2 := [
 	["steps up to the golf", Vector3(21, 0, -5), [[Vector3(21, 0.6, -10.6), "f"]]],
 	["staff stairs up to Sky Control", Vector3(45.4, 0, -36.5), [[Vector3(42, 0.2, -36.5), "f"], [Vector3(38.6, 0.25, -38.4), "f"], [Vector3(36.4, 1.0, -40.2), "f"], [Vector3(19, 9.2, -40.3), "f"], [Vector3(2, 9.2, -40.2), "f"]]],
 	["down from Sky Control", Vector3(2, 9.2, -40.2), [[Vector3(19, 9.2, -40.3), "f"], [Vector3(36.4, 1.0, -40.2), "f"], [Vector3(38.6, 0.25, -38.4), "f"], [Vector3(44, 0.0, -36.5), "f"]]],
-	["cable station: up the platform and into the car's doorway", Vector3(6, 0, -4.5), [[Vector3(6, 3.4, -27.6), "f", 20.0], [Vector3(6, 3.4, -28.6), "f"]]],
+	["cable station: up the platform to its closed edge", Vector3(6, 0, -4.5), [[Vector3(6, 3.4, -27.6), "f", 20.0], [Vector3(6, 3.4, -28.2), "f"]]],
 ]
 
 ## What stands on a patch of floor, seen from above: # solid at that height, . clear; one letter to 0.25 m.
@@ -289,7 +289,6 @@ func _plan(level: Level, lo: Vector3, hi: Vector3) -> void:
 
 const HELD3 := [
 	["in through the turnstile, no cutscene", Vector3(63, 0.1, 0), [[Vector3(55, 0, 0), "f", 5.0]]],
-	["out through the turnstile", Vector3(55, 0.1, 0), [[Vector3(63, 0, 0), "f", 5.0]]],
 	["in the lake, from the odd stop", Vector3(-20.47, -1.58, 25.6), [[Vector3(-21, -1.5, 29.4), "f"]]],
 	["after the parade, from where the bot stuck, straight on", Vector3(14.49, 0, -5.11), [[Vector3(9, 0, -5.2), "f", 4.0]]],
 	["after the parade, from where the bot stuck, round the crate", Vector3(14.49, 0, -5.11), [[Vector3(14.4, 0, -3.2), "f"], [Vector3(8, 0, -4), "f"], [Vector3(6, 3.4, -16), "f"], [Vector3(4, 3.4, -24), "f"]]],
@@ -784,9 +783,7 @@ func _promenade(level: Level) -> void:
 	p.global_position = Vector3(8, 0.1, -0.5)
 	_say(await _until(parade.begun, 2.0), "where the parade begins")
 	Game.set_flag(&"heights_parade_done")
-	_say(_bearing(p) == "BearingSlot", "after it to the slot (%s)" % _bearing(p))
-	Game.set_flag(&"heights_paid")
-	_say(_bearing(p) == "BearingCable", "and then to the cable car (%s)" % _bearing(p))
+	_say(_bearing(p) == "BearingOut", "after it back out by the turnstile (%s)" % _bearing(p))
 
 # ---- the three tokens are pointed out (token_cue.gd), to one player ------
 
@@ -945,3 +942,257 @@ func _token_pictures(level: Level) -> void:
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(OS.get_environment("OUT").path_join(shot + ".png"))
 		print("PROOF picture ", shot)
+
+# ---- the turnstile: everybody in, nobody out before the parade is over (gate.gd) ------
+
+const OUT_OF_HERE := Vector3(82, 0, 0)
+
+## With the keys held, at the bars in every way anybody would try. The furthest east one got.
+func _push(p: Player, from: Vector3, to: Vector3, keys: String, seconds: float) -> float:
+	p.velocity = Vector3.ZERO
+	p.global_position = from
+	p.reset_physics_interpolation()
+	var far := -INF
+	for i in int(seconds * 60.0):
+		var way := to - p.global_position
+		p.view.set_facing(atan2(-way.x, -way.z), 0.0)
+		Input.action_press(&"move_forward")
+		if "s" in keys:
+			Input.action_press(&"sprint")
+		if "j" in keys and i % 42 < 6:
+			Input.action_press(&"jump")
+		else:
+			Input.action_release(&"jump")
+		if "c" in keys and i > 40:
+			Input.action_press(&"crouch")
+		await get_tree().physics_frame
+		far = maxf(far, p.global_position.x)
+	for a: StringName in [&"move_forward", &"sprint", &"crouch", &"jump"]:
+		Input.action_release(a)
+	return far
+
+func _nobody_out(p: Player, when: String) -> void:
+	for way: Array in [["straight at it", Vector3(55, 0.1, 0), Vector3(66, 0, 0), "s", 2.5], ["jumping", Vector3(55, 0.1, 0.3), Vector3(66, 0, 0.3), "sj", 4.0],
+			["off the counter", Vector3(58.9, 1.2, 1.2), Vector3(66, 0, 1.2), "j", 3.0], ["off the other counter to the middle", Vector3(58.9, 1.2, -1.2), Vector3(61, 0, 0), "sj", 3.0],
+			["off the ticket desk", Vector3(57.6, 1.2, -3.0), Vector3(66, 0, -1.8), "sj", 3.0], ["ducked", Vector3(55, 0.1, -0.5), Vector3(66, 0, -0.5), "c", 3.0]]:
+		var far := await _push(p, way[1], way[2], way[3], way[4])
+		_say(far < 59.4, "%s, nobody gets out %s: %.2f" % [when, way[0], far])
+
+func _gate(level: Level) -> void:
+	var p := level.player
+	var gate: HeightsGate = level.get_node("Play/Gate")
+	_say(p.global_position.x > 78.0 and not level.finished, "one begins in the passage, and it ends nothing")
+	var far := await _push(p, Vector3(82, 0.1, 0), Vector3(50, 0, 0), "s", 6.0)
+	_say(p.global_position.x < 57.0, "in on foot, to %.1f" % p.global_position.x)
+	await _until(func() -> bool: return gate._wide == 0.0, 2.0)
+	_say(not gate._shape.disabled and gate._wide == 0.0, "it shuts behind them")
+	await _nobody_out(p, "at the start")
+	# Set down outside after all
+	far = await _push(p, Vector3(64, 0.1, 0.5), Vector3(50, 0, 0), "", 4.0)
+	_say(p.global_position.x < 58.0 and far < 65.0, "whoever is out there comes in again, to %.1f" % p.global_position.x)
+	for spot: float in [59.0, 59.6, 60.2]:
+		await _push(p, Vector3(spot, 0.1, 0), Vector3(50, 0, 0), "", 3.0)
+		_say(p.global_position.x < 57.5, "nobody is stuck in the doorway at %.1f" % spot)
+	# Dead, and loaded again
+	(level.get_node("Play/CheckGate") as Checkpoint).activate()
+	level = await _again(p)
+	p = level.player
+	gate = level.get_node("Play/Gate")
+	p.invulnerable = true
+	_say(p.global_position.x < 59.0, "after a death one stands inside, at %.1f" % p.global_position.x)
+	await _nobody_out(p, "after a death")
+	for flag: StringName in [&"heights_seen", &"heights_arcade_done", &"heights_token_arcade", &"heights_token_lake", &"puzzle_railway"]:
+		Game.set_flag(flag)
+	p.global_position = Vector3(30, 0.1, 0)
+	await get_tree().physics_frame
+	Game.set_flag(&"heights_token_golf")
+	await _until(func() -> bool: return bool(Game.flag(&"said_dh_parade")), 12.0)
+	_say(Game.objective == "Go to the promenade for the parade" and _bearing(p) == "BearingParade" and Game.flag(&"said_dh_parade"), "three tokens: '%s', %s, and the loudspeaker calls" % [Game.objective, _bearing(p)])
+	await _nobody_out(p, "with three tokens")
+	# The parade is won
+	var parade: HeightsParade = level.get_node("Play/Parade")
+	(level.get_node("Play/CheckParade") as Checkpoint).activate()
+	p.global_position = Vector3(56, 0.1, 0)
+	parade._finish()
+	_say(Game.objective == "Go back down the stairs to the Kettle" and _bearing(p) == "BearingOut", "the parade is over: '%s', %s" % [Game.objective, _bearing(p)])
+	var t := 0.0
+	while not gate.open and t < 20.0:
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+	_say(gate.open and t > 9.5 and gate._lamps.visible, "the gate frees itself after %.1f s" % t)
+	_say(await _until(func() -> bool: return bool(Game.flag(&"said_dh_leave")), 6.0), "and the loudspeaker says so")
+	parade._leave_float()
+	await _leave_on_foot(level, "with the gate open", Vector3(56, 0.1, 0))
+
+## From wherever they stand, by the promenade, to the end of the passage.
+func _leave_on_foot(level: Level, when: String, from: Vector3) -> void:
+	var p := level.player
+	p.global_position = from
+	var way: Array[Vector3] = [Vector3(56, 0, 0), Vector3(70, 0, 0), OUT_OF_HERE]
+	if from.y > 2.0:
+		way = [Vector3(6, 3.4, -16), Vector3(6, 0, -3), Vector3(30, 0, 0), Vector3(56, 0, 0), Vector3(70, 0, 0), OUT_OF_HERE]
+	for to in way:
+		var t := 0.0
+		while Vector2(p.global_position.x - to.x, p.global_position.z - to.z).length() > 1.2 and t < 15.0 and not level.finished:
+			var off := to - p.global_position
+			p.view.set_facing(atan2(-off.x, -off.z), 0.0)
+			Input.action_press(&"move_forward")
+			Input.action_press(&"sprint")
+			await get_tree().physics_frame
+			t += 1.0 / 60.0
+	Input.action_release(&"move_forward")
+	Input.action_release(&"sprint")
+	_say(await _until(func() -> bool: return level.finished, 3.0), "%s the level ends at the end of the passage, at %s" % [when, p.global_position.snapped(Vector3.ONE * 0.1)])
+
+## Saves from before the way out was moved: the parade over, the tokens paid or not, and somebody up at the cable station.
+func _old_saves(level: Level) -> void:
+	for paid: bool in [false, true]:
+		var when := "an old save, tokens %s:" % ("in the slot" if paid else "in the pocket")
+		var p := level.player
+		for flag: StringName in [&"heights_seen", &"heights_arcade_done", &"heights_token_arcade", &"heights_token_lake", &"puzzle_railway", &"heights_token_golf", &"heights_all_tokens", &"heights_parade_done"]:
+			Game.set_flag(flag)
+		Game.set_flag(&"heights_paid", paid)
+		(level.get_node("Play/CheckParade") as Checkpoint).activate()
+		Game.save()
+		var data := SaveFile.read()
+		data.level_states.heights["Play/TokenSlot"] = paid
+		SaveFile.write(data)
+		level = await _again(p)
+		p = level.player
+		var gate: HeightsGate = level.get_node("Play/Gate")
+		_say(gate.open and gate._shape.disabled and Game.objective == HeightsLevel.goal() and _bearing(p) == "BearingOut" and not level.finished, "%s the gate is open, '%s', %s" % [when, Game.objective, _bearing(p)])
+		_say(not (level.get_node("Play/ToKettle") as WayBack).can_use(p), when + " the plate does not lead round the end of the level")
+		if not paid:
+			p.global_position = Vector3(6, 3.5, -27)
+			_say(_bearing(p) == "BearingOut", when + " the way leads out from the station too")
+		else:
+			await _leave_on_foot(level, when, Vector3(6, 3.5, -27))
+
+## Up the stairs again after it all, to look round: nothing begins anew, and the plate by the door leads down again.
+func _arrive(_level: Level) -> void:
+	for flag: StringName in [&"heights_seen", &"heights_arcade_done", &"heights_gallery_won", &"heights_token_arcade", &"heights_token_lake", &"puzzle_railway", &"heights_token_golf", &"heights_all_tokens", &"heights_parade_done", &"said_dh_parade", &"said_dh_leave", &"saved_dobbs"]:
+		Game.set_flag(flag)
+	Game.note_cleared(&"heights", Vector2i.ZERO)
+	Game.start_level(&"kettle", Game.place_of("kettle", 1))
+	await _until(func() -> bool: return is_instance_valid(Game.level) and Game.level_id == &"kettle" and not Game.is_busy() and Game.checkpoint_id != "", 30.0)
+	var below := Game.checkpoint_id
+	print("PROOF the Kettle, visit %s, at %s" % [Game.level.get(&"visit"), below])
+	await _until(func() -> bool: return Game.leads_back(&"heights", "Play/CheckStairs"), 10.0)
+	Game.go_through(&"heights", "Play/CheckStairs", below)
+	await _until(func() -> bool: return Game.level_id == &"heights" and is_instance_valid(Game.level) and not Game.is_busy(), 30.0)
+	var level: Level = Game.level
+	var p := level.player
+	for i in 300:
+		await get_tree().physics_frame
+	_say(not level.finished and Game.level == level and p.global_position.distance_to(Vector3(81.6, 0, 0)) < 1.0, "come again one stands in the passage, at %s, and is not taken out" % p.global_position.snapped(Vector3.ONE * 0.1))
+	_say((level.get_node("Play/Gate") as HeightsGate).open, "the gate is open")
+	for to: Vector3 in [Vector3(70, 0, 0), Vector3(56, 0, 0), Vector3(2, 0, 0)]:
+		await _walk_to(p, to)
+	_say(p.global_position.x < 4.0, "in to the middle of the promenade, at %s" % p.global_position.snapped(Vector3.ONE * 0.1))
+	for i in 240:
+		await get_tree().physics_frame
+	var fights := level.find_children("*", "EncounterZone", true, false).filter(func(z: EncounterZone) -> bool: return z.running)
+	_say(not fights and not (level.get_node("Play/Parade") as HeightsParade)._started and not Story.in_cutscene and not level.finished, "nothing has begun anew: %s" % [fights])
+	for to: Vector3 in [Vector3(30, 0, 0), Vector3(56, 0, 0), Vector3(70, 0, 0), Vector3(82.4, 0, 0.6)]:
+		await _walk_to(p, to)
+	for i in 60:
+		await get_tree().physics_frame
+	_say(not level.finished and not Game.is_busy(), "at the door again nobody is taken out unasked")
+	var back := level.get_node("Play/ToKettle") as WayBack
+	var at := back.use_point() - p.view.aim_origin()
+	p.view.set_facing(atan2(-at.x, -at.z), atan2(at.y, Vector2(at.x, at.z).length()))
+	for i in 10:
+		await get_tree().physics_frame
+	_say(p.interact.target == back, "the plate is in reach: '%s'" % back.prompt(p))
+	_key(true)
+	await _until(func() -> bool: return Game.is_busy(), 3.0)
+	_key(false)
+	_say(await _until(func() -> bool: return Game.level_id == &"kettle" and not Game.is_busy(), 30.0) and not Game.looking and Game.checkpoint_id == below, "and leads down to the Kettle, at %s" % Game.checkpoint_id)
+
+func _walk_to(p: Player, to: Vector3) -> void:
+	var t := 0.0
+	while Vector2(p.global_position.x - to.x, p.global_position.z - to.z).length() > 1.2 and t < 20.0:
+		var off := to - p.global_position
+		p.view.set_facing(atan2(-off.x, -off.z), 0.0)
+		Input.action_press(&"move_forward")
+		Input.action_press(&"sprint")
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+	Input.action_release(&"move_forward")
+	Input.action_release(&"sprint")
+
+## Up in a car during the rescue, with nobody left at the lever, one comes down again.
+func _rider(level: Level) -> void:
+	var p := level.player
+	var w := get_tree().get_first_node_in_group(&"heights_wheel") as HeightsWheel
+	w.fight = null
+	p.global_position = w.to_global(w.booth) + Vector3(0, 0.1, 1.5)
+	await get_tree().physics_frame
+	w._pull(p)
+	# In by the open gate, at the bottom
+	await _until(func() -> bool: return w._cars.any(func(c: Node3D) -> bool: return c.position.y < -HeightsWheel.RADIUS + 0.15 and c.position.z < 0.0), 30.0)
+	var car: AnimatableBody3D = w._cars.filter(func(c: Node3D) -> bool: return c.position.y < -HeightsWheel.RADIUS + 0.15)[0]
+	p.global_position = car.global_position + Vector3(0, -HeightsWheel.HANG + 0.05, 0)
+	p.velocity = Vector3.ZERO
+	var far := 0.0
+	var high := 0.0
+	var stood := 0.0
+	var worst := 0.0
+	var t := 0.0
+	while t < 170.0:
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+		far = maxf(far, p.global_position.distance_to(w.to_global(w.booth)))
+		high = maxf(high, p.global_position.y)
+		stood = stood + 1.0 / 60.0 if w.speed == 0.0 else 0.0
+		worst = maxf(worst, stood)
+		if high > 15.0 and car.position.y < -HeightsWheel.RADIUS + 0.9:
+			break
+	_say(far > HeightsWheel.LEASH and high > 18.0 and Game.flag(&"saved_dobbs"), "a rider goes %.0f m from the lever, %.0f m up, and Mr Dobbs is saved" % [far, high])
+	_say(worst < 8.0 and (w._gates[w._cars.find(car)][0] as CollisionShape3D).disabled and p.global_position.y < 2.0, "it stands at most %.1f s, and after %.0f s they are down with the gate open, at %.1f" % [worst, t, p.global_position.y])
+
+## Left to itself with somebody up in a car, it brings them down before it stops.
+func _coast(level: Level) -> void:
+	var p := level.player
+	var w := get_tree().get_first_node_in_group(&"heights_wheel") as HeightsWheel
+	p.global_position = Vector3(-10, 0.1, 0)
+	var car := w._cars[8]
+	for i in 10:
+		await get_tree().physics_frame
+	_say(w.speed == 0.0, "nobody has pulled the lever, and it stands")
+	p.global_position = car.global_position + Vector3(0, -HeightsWheel.HANG + 0.05, 0)
+	p.velocity = Vector3.ZERO
+	var from := p.global_position.y
+	var down := await _until(func() -> bool: return car.position.y < -HeightsWheel.RADIUS + 1.0, 130.0)
+	for i in 180:
+		await get_tree().physics_frame
+	_say(down and p.global_position.y < 2.5, "somebody up at %.1f with nobody at the lever is brought down, to %.1f; speed %.3f" % [from, p.global_position.y, w.speed])
+
+## The roof of the way in, behind the front, has no way out: nobody may get there, and the only place high enough is the helter-skelter.
+func _roof(level: Level) -> void:
+	var p := level.player
+	var best := Vector3.ZERO
+	var on_top := 0
+	for aim: Vector3 in [Vector3(59.6, 0, 9.2), Vector3(59.6, 0, 8.0), Vector3(59.6, 0, 6.0), Vector3(61.5, 0, 10.0)]:
+		for run: int in [8, 14, 20, 26]:
+			var off := (aim - Vector3(50, 0, 14.5)).normalized()
+			p.global_position = Vector3(50, 7.3, 14.5) - off * 1.2
+			p.velocity = Vector3.ZERO
+			p.view.set_facing(atan2(-off.x, -off.z), 0.0)
+			Input.action_press(&"move_forward")
+			Input.action_press(&"sprint")
+			for i in 200:
+				if i > 2 and i % run == 0:
+					Input.action_press(&"jump")
+				else:
+					Input.action_release(&"jump")
+				await get_tree().physics_frame
+				if p.global_position.y < 4.0:
+					break
+				if p.global_position.x > best.x:
+					best = p.global_position
+			Input.action_release(&"move_forward")
+			Input.action_release(&"sprint")
+			Input.action_release(&"jump")
+			on_top += int(p.global_position.y > 4.0 and p.global_position.x > 58.5)
+	_say(on_top == 0, "of 16 jumps from the helter-skelter %d end up on the front, the farthest above 4 m at %s" % [on_top, best])
