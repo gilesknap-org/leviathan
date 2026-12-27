@@ -11,6 +11,8 @@ const CALM := 0.95
 ## An answer is a comfort between these, as a share of its own pace. It comes no further than FOLLOW at once.
 const SAME := 1.08
 const LOST := 2.0
+## The same for two while it is still very quick: a tap that has to come from the other side of the room is a slow one.
+const LOST_TWO := 3.0
 const FOLLOW := 1.45
 ## Metres of thread for a second.
 const THREAD := 1.32
@@ -19,8 +21,22 @@ const HERS := Color("b9a2ff")
 const YOURS := Color("ffb45a")
 const WELL := Color("ffc48a")
 
+## With two: a skin on either side of the knot, too far apart for one, and it calls from side to side. It wants its answer the same
+## way, one tap from each in turn, beginning where it began. After every answer it begins on the other side.
+const ASIDE := 4.0
+const SIDES := -4.3
+## Seconds for whoever has the next tap, however fast it is itself.
+const TURN := 1.15
+
+## Two on one machine, for tests.
+static var for_two := false
+
 var spacing := FRIGHT
 var answering := false
+## Only with two. `one`, by the host's word: the skin in the middle for a single pair of hands. Which side it begins on.
+var pair := false
+var one := false
+var first := 0
 
 var _taps: Array[float] = []
 var _clock := 0.0
@@ -31,6 +47,14 @@ var _quiet := 0.0
 var _shake := 0.0
 var _slow := 0.0
 var _drum: KeyPiece
+var _sides: Array[KeyPiece] = []
+var _side_lights: Array[LightFixture] = []
+var _stem := Node3D.new()
+## Which skin each tap was on.
+var _from: Array[int] = []
+var _alone := 0.0
+var _sunk := 1.0
+var _flash := [0.0, 0.0]
 var _knot := Node3D.new()
 var _lobes: Array[MeshInstance3D] = []
 var _nerve: StandardMaterial3D
@@ -45,8 +69,8 @@ var _cradle := Node3D.new()
 # ---- the talk ----------------------------------------------------------
 
 ## What an answer with this spacing does to it.
-static func answer_to(hers: float, yours: float) -> float:
-	if yours >= hers * LOST:
+static func answer_to(hers: float, yours: float, lost := LOST) -> float:
+	if yours >= hers * lost:
 		return hers
 	if yours < hers * SAME:
 		return clampf(yours, FRIGHT, hers)
@@ -60,15 +84,18 @@ func _process(delta: float) -> void:
 	_shake = move_toward(_shake, 0.0, delta * 1.6)
 	_slow = lerpf(_slow, calm_of(spacing) if not is_solved else 1.0, 1.0 - exp(-1.4 * delta))
 	_live(delta)
+	if pair:
+		_mind_two(delta)
 	if is_solved:
 		_breathe()
 		return
 	if answering:
 		_quiet += delta
-		# Long enough for the slowest answer it would understand, and a little for thought.
-		if _quiet > maxf(spacing * LOST * 1.15, 0.75):
+		if _quiet > _patience():
 			_judge()
 		return
+	if pair and Coop.guest and not _pattering:
+		return                                   # it calls when the host says: both hear the same
 	if not occupied() and not helping and not hands_off:
 		# No one to hear: it shivers, but does not call.
 		return
@@ -76,9 +103,9 @@ func _process(delta: float) -> void:
 	if _next > 0.0:
 		return
 	if not _pattering:
-		_pattering = true
-		_beat = 0
-		_clear(_her_beads)
+		_begin()
+		if pair:
+			Coop.tell(self, &"calls", [first, spacing])
 	_patter(_beat)
 	_beat += 1
 	if _beat >= BEATS:
@@ -87,6 +114,71 @@ func _process(delta: float) -> void:
 	else:
 		_next += spacing
 
+func _begin() -> void:
+	_pattering = true
+	_beat = 0
+	_clear(_her_beads)
+
+func _lost() -> float:
+	return lerpf(LOST_TWO, LOST, calm_of(spacing)) if in_turn() else LOST
+
+## Long enough for the slowest answer it would understand, and a little for thought.
+func _patience() -> float:
+	return maxf(spacing * _lost() * 1.15, TURN if in_turn() else 0.75)
+
+# ---- for two -----------------------------------------------------------
+
+## It has to be answered from both sides.
+func in_turn() -> bool:
+	return pair and not one and not is_solved
+
+func _mind_two(delta: float) -> void:
+	if not Coop.guest:
+		var here := Coop.together() and Coop.paired or for_two
+		_alone = 0.0 if here or Game.is_busy() else _alone + delta
+		one = not here and (one or _alone >= CoopTale.ALONE) or helping
+	var middle := one or is_solved
+	_drum.enabled = middle
+	for i in 2:
+		_sides[i].enabled = in_turn()
+		_flash[i] = move_toward(_flash[i], 0.0, delta * 2.4)
+		_side_lights[i].base_energy = 0.35 + 2.2 * float(_flash[i])
+	# The one in the middle draws itself in as long as nobody needs it
+	_sunk = move_toward(_sunk, 0.0 if middle else 1.0, delta * 0.8)
+	_stem.position.y = -1.3 * smoothstep(0.0, 1.0, _sunk)
+	_drum.position.y = 0.94 + _stem.position.y
+	_drum.visible = _sunk < 0.98
+	_stem.visible = _drum.visible
+
+## Two taps from one side, or begun on the wrong one: it starts, and forgets what it had heard.
+func _flinch() -> void:
+	answering = false
+	_taps.clear()
+	_from.clear()
+	_clear(_your_beads)
+	_shake = 1.0
+	_next = 1.1
+	for i in 2:
+		PuzzleSound.play(&"nerve", _knot.global_position, -5.0, 1.75 + 0.2 * i, 6.0)
+
+func coop_told(what: StringName, value: Variant) -> void:
+	if what == &"calls":
+		if Coop.guest and value is Array and value.size() == 2:
+			first = int(value[0]) % 2
+			spacing = clampf(float(value[1]), FRIGHT, CALM * FOLLOW)
+			if not answering:
+				_begin()
+				_next = 0.0
+	elif what == &"flinch":
+		_flinch()
+	elif what == &"slips":
+		_slip()
+	elif what == &"comes":
+		if Coop.guest:
+			_comfort()
+	else:
+		super(what, value)
+
 ## Tests drive it without a player in the room.
 var hands_off := false
 
@@ -94,36 +186,87 @@ func _patter(i: int) -> void:
 	_shake = 1.0
 	PuzzleSound.play(&"nerve", _knot.global_position, -2.0, lerpf(1.25, 0.8, calm_of(spacing)), 6.0)
 	_show_bead(_her_beads[i], i * spacing, HERS)
+	if in_turn():
+		var side := (first + i) % 2
+		_flash[side] = 1.0
+		PuzzleSound.play(&"nerve", _sides[side].global_position, -3.0, 1.0 + 0.12 * side, 5.0)
 
-func _tap(_piece: KeyPiece) -> void:
-	PuzzleSound.play(&"nerve", _drum.global_position, 0.0, 0.62, 5.0)
+func _tap(skin: KeyPiece) -> void:
+	PuzzleSound.play(&"nerve", skin.global_position, 0.0, 0.62 + 0.07 * maxi(_sides.find(skin), 0), 5.0)
 	if is_solved:
 		return
+	var side := _sides.find(skin)
+	if side >= 0:
+		_flash[side] = 0.7
 	if not answering:
 		answering = true
 		_pattering = false
 		_taps.clear()
+		_from.clear()
 		_clear(_your_beads)
+	if side >= 0 and _taps.size() < BEATS and side != (first + _taps.size()) % 2:
+		if not Coop.guest:
+			Coop.tell(self, &"flinch")
+		return
 	if _taps.size() < BEATS:
 		_taps.append(_clock)
+		_from.append(side)
 		_show_bead(_your_beads[_taps.size() - 1], _clock - _taps[0], YOURS)
 	_quiet = 0.0
 	if _taps.size() == BEATS:
 		# It knows how many there are.
-		_quiet = maxf(spacing * LOST * 1.15, 0.75) - 0.5
+		_quiet = _patience() - 0.5
 
 func _judge() -> void:
 	answering = false
 	_next = 0.7
-	if _taps.size() < 3:
+	# Between two it is the going to and fro that counts, so it wants all four
+	if pair and Coop.guest:
+		return
+	if _taps.size() < (BEATS if in_turn() else 3):
+		_slip_off()
 		return
 	var yours := (_taps[-1] - _taps[0]) / (_taps.size() - 1)
 	var before := spacing
-	spacing = snappedf(answer_to(spacing, yours), 0.001)
+	var lost := _lost()
+	spacing = snappedf(answer_to(spacing, yours, lost), 0.001)
+	if yours >= before * lost:
+		_slip_off()
 	if spacing > before * 1.01:
-		PuzzleSound.play(&"nerve_calm", _knot.global_position, -6.0 + 4.0 * calm_of(spacing), lerpf(1.2, 1.0, calm_of(spacing)), 8.0)
+		_comfort()
+		if pair:
+			first = 1 - first
+			Coop.tell(self, &"comes")
 	changed.emit()
 	check()
+
+## Much too slow: it did not know that this was an answer. The beads lose hold of the thread and sink, one after the other, and
+## the notes sink with them.
+func _slip_off() -> void:
+	if _taps.is_empty():
+		return
+	if pair:
+		Coop.tell(self, &"slips")
+	else:
+		_slip()
+
+func _slip() -> void:
+	_next = maxf(_next, 1.6)
+	for i in _taps.size():
+		var bead := _your_beads[i]
+		for t in bead.get_meta(&"tweens", []):
+			(t as Tween).kill()
+		var paint: StandardMaterial3D = bead.material_override
+		var tween := bead.create_tween()
+		tween.tween_interval(i * 0.2)
+		tween.tween_callback(func() -> void: PuzzleSound.play(&"nerve", bead.global_position, -4.0, 0.6 - 0.07 * i, 5.0))
+		tween.tween_property(bead, "position:y", bead.position.y - 1.1, 0.9).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+		tween.parallel().tween_property(paint, "albedo_color:a", 0.0, 0.9)
+		bead.set_meta(&"tweens", [tween])
+
+## It has come a little way with whoever answered.
+func _comfort() -> void:
+	PuzzleSound.play(&"nerve_calm", _knot.global_position, -6.0 + 4.0 * calm_of(spacing), lerpf(1.2, 1.0, calm_of(spacing)), 8.0)
 
 func _is_right() -> bool:
 	return spacing >= CALM
@@ -156,13 +299,20 @@ func _until_still() -> void:
 		await get_tree().process_frame
 
 func _hint_branch() -> String:
+	if in_turn():
+		return "_d"
 	return "_b" if calm_of(spacing) > 0.2 else ""
 
 func _more() -> Dictionary:
-	return {spacing = spacing}
+	return {spacing = spacing, one = one, first = first, helping = helping} if pair and Coop.active else {spacing = spacing}
 
 func _more_back(data: Dictionary) -> void:
 	spacing = clampf(float(data.get("spacing", FRIGHT)), FRIGHT, CALM * FOLLOW)
+	if pair:
+		first = int(data.get("first", 0)) % 2
+		if Coop.guest:
+			one = bool(data.get("one", false))
+			helping = bool(data.get("helping", false))
 	answering = false
 	_taps.clear()
 
@@ -193,6 +343,7 @@ func _clear(beads: Array[MeshInstance3D]) -> void:
 		var paint: StandardMaterial3D = b.material_override
 		var tween := b.create_tween()
 		tween.tween_property(paint, "albedo_color:a", 0.0, 0.25)
+		b.set_meta(&"tweens", b.get_meta(&"tweens", []) + [tween])
 
 func _show_bead(bead: MeshInstance3D, after: float, tone: Color) -> void:
 	var x := minf(LEFT + after * THREAD, -LEFT + 0.6)
@@ -266,7 +417,11 @@ func _build() -> void:
 	_ribs()
 	_make_knot()
 	_make_threads()
+	pair = Coop.active and Coop.paired or for_two
 	_make_drum()
+	if pair:
+		for i in 2:
+			_make_side(i)
 	_dress()
 
 func _ribs() -> void:
@@ -391,7 +546,32 @@ func _make_drum() -> void:
 	var m := Mold.new()
 	m.lathe("mat_cartilage", [Vector2(0.52, 0), Vector2(0.36, 0.12), Vector2(0.22, 0.4), Vector2(0.24, 0.62), Vector2(0.38, 0.84), Vector2(0.43, 0.92), Vector2(0.40, 0.97), Vector2(0.36, 0.93)], Mold.turned(Vector3(0, -0.04, -4.55), 0, 3), 28, 80.0)
 	m.solid_drum(0.36, 0.95, Vector3(0, 0, -4.55), &"flesh")
-	m.build(self, "Stem")
+	_stem.name = "Stalk"
+	add_child(_stem)
+	m.build(_stem, "Stem")
+
+## Its fellow on either side: 0 left, 1 right. The same skin, on a stalk that leans in towards the knot.
+func _make_side(i: int) -> void:
+	var at := Vector3(ASIDE * (1.0 if i else -1.0), 0.94, SIDES)
+	var skin := KeyPiece.new()
+	skin.verb = "Tap the skin"
+	skin.tick_sound = &""
+	skin.give = Vector3(0, -0.035, 0)
+	skin.extra_reach = 0.6
+	skin.box = AABB(Vector3(-0.36, -0.08, -0.36), Vector3(0.72, 0.2, 0.72))
+	add_piece(skin, "Side%d" % i, at)
+	skin.rotation_degrees.x = 14.0
+	var top := Mold.new()
+	top.grime = 0.0
+	top.lathe("mat_membrane", [Vector2(0.37, -0.03), Vector2(0.36, 0.01), Vector2(0.25, 0.028), Vector2(0.1, 0.035), Vector2(0, 0.036)], Vector3.ZERO, 32, 80.0)
+	top.build(skin.body, "Skin")
+	skin.pressed.connect(_tap)
+	_sides.append(skin)
+	var m := Mold.new()
+	m.lathe("mat_cartilage", [Vector2(0.52, 0), Vector2(0.36, 0.12), Vector2(0.22, 0.4), Vector2(0.24, 0.62), Vector2(0.38, 0.84), Vector2(0.43, 0.92), Vector2(0.40, 0.97), Vector2(0.36, 0.93)], Mold.turned(Vector3(at.x, -0.04, at.z), 0, 3), 28, 80.0)
+	m.solid_drum(0.36, 0.95, Vector3(at.x, 0, at.z), &"flesh")
+	m.build(self, "SideStem%d" % i)
+	_side_lights.append(Shell.light(self, at + Vector3(0, 0.55, -0.2), HERS, 0.35, 3.4))
 
 func _dress() -> void:
 	# Buds along the foot of the wall, shut until it is well.
@@ -401,6 +581,8 @@ func _dress() -> void:
 		var s := -1.0 if i % 2 else 1.0
 		var at := Vector3(s * rng.randf_range(3.5, 5.2), 0, -1.6 - 7.4 * (i / 15.0))
 		var bud := Node3D.new()
+		if pair and Vector2(at.x - s * ASIDE, at.z - SIDES).length() < 0.8:
+			at.z -= 0.95
 		bud.position = at
 		bud.rotation.y = rng.randf() * TAU
 		bud.scale = Vector3(0.35, 0.5, 0.35)
@@ -427,10 +609,12 @@ func _dress() -> void:
 		bud.add_child(heart)
 		_buds.append(bud)
 	# The settlers sat here, long before anyone, on a stone worn hollow; and brought a cradle, which says it all.
+	# With two they sat nearer the way in, or it would all stand between the one skin and the other.
+	var by := Vector3(1.4, 0, 2.3) if pair else Vector3.ZERO
 	var m := Mold.new()
 	m.grime = 0.1
-	m.block("~old_stone", Vector3(1.15, 0.42, 0.55), Mold.turned(Vector3(2.75, 0.21, -4.0), -38), 0.1, true, &"stone")
-	m.lathe("~old_stone", [Vector2(0.24, 0.0), Vector2(0.2, 0.025), Vector2(0, 0.012)], Mold.turned(Vector3(2.75, 0.415, -4.0), -38), 20)
+	m.block("~old_stone", Vector3(1.15, 0.42, 0.55), Mold.turned(Vector3(2.75, 0.21, -4.0) + by, -38), 0.1, true, &"stone")
+	m.lathe("~old_stone", [Vector2(0.24, 0.0), Vector2(0.2, 0.025), Vector2(0, 0.012)], Mold.turned(Vector3(2.75, 0.415, -4.0) + by, -38), 20)
 	# A slab with four rows of notches: close together, then further and further apart.
 	var slab := Mold.turned(Vector3(-2.75, 0.78, -4.95), 28, -12)
 	m.block("~old_stone", Vector3(1.25, 1.6, 0.2), slab, 0.07, true, &"stone")
@@ -440,7 +624,7 @@ func _dress() -> void:
 			m.block("window_dark", Vector3(0.026, 0.15, 0.012), slab * Transform3D(Basis(Vector3.BACK, 0.08 * sin(i * 5.0 + row)), Vector3(-0.45 + i * gap, 0.52 - row * 0.32, 0.1)), 0.004)
 	m.build(self, "Settlers")
 	_cradle.name = "Cradle"
-	_cradle.position = Vector3(1.75, 0.0, -3.15)
+	_cradle.position = Vector3(1.75, 0.0, -3.15) + by
 	_cradle.rotation.y = 0.5
 	add_child(_cradle)
 	var c := Mold.new()
@@ -462,13 +646,21 @@ func _dress() -> void:
 	c.build(_cradle, "Wood")
 	var lamp := PuzzleLamp.new()
 	lamp.name = "YellowLamp"
-	lamp.position = Vector3(2.45, 0.42, -4.24)
+	lamp.position = Vector3(2.45, 0.42, -4.24) + by
 	add_child(lamp)
 
 func stand_for(_p: PuzzlePiece) -> Vector3:
 	return Vector3(0, 0, -3.55)
 
 func views() -> Array:
+	if pair:
+		return [
+			["two", Vector3(0, 0, -0.9), 0.0, 4.0, "four", 1.4],
+			["left", Vector3(-ASIDE, 0, SIDES + 1.0), -25.0, 2.0, ""],
+			["across", Vector3(-ASIDE, 0, SIDES + 1.0), -80.0, -4.0, ""],
+			["right", Vector3(ASIDE, 0, SIDES + 1.0), 25.0, 2.0, ""],
+			["right_down", Vector3(ASIDE - 0.2, 0, SIDES + 1.1), 0.0, -25.0, ""],
+		]
 	return [
 		["knot", Vector3(0, 0, -3.2), 0.0, 6.0, "four", 1.4],
 		["cradle", Vector3(0.2, 0, -2.0), -52.0, -18.0, ""],

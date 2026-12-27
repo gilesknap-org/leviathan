@@ -53,13 +53,18 @@ func _ready() -> void:
 	all.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	add_child(all)
 	all.modulate.a = 0.0
-	all.offset_top = 40
+	var top := _under_the_objective()
+	all.offset_top = top - 30.0
 	var tween := create_tween()
 	tween.tween_property(all, "modulate:a", 1.0, 0.4)
-	tween.parallel().tween_property(all, "offset_top", 70.0, 0.6).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(all, "offset_top", top, 0.6).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	tween.tween_interval(TOLD if tells else SHOWN if fresh else 5.0)
 	tween.tween_property(all, "modulate:a", 0.0, 0.8)
 	tween.tween_callback(queue_free)
+
+## The button that shows the strips shows the objective too, in the corner at 56 (ui/hud.gd), and at the largest size it is long.
+static func _under_the_objective() -> float:
+	return 68.0 + (Look.play_size(15) + Look.play_size(26)) * 1.45
 
 ## The strip between what it is and how to see it again, on dark glass.
 func _told(row: Control) -> Control:

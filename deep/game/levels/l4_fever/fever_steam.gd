@@ -14,6 +14,7 @@ func _ready() -> void:
 	damage = 55.0
 	super()
 	_clock = offset
+	add_to_group(&"coop_local")
 	if DisplayServer.get_name() != "headless":
 		var m: StandardMaterial3D = WorldEffect._dot(Color(tint, 0.30), false)
 		_jet = WorldEffect._emitter(70, 0.9, Vector3(0.12, 0.12, 0.1), Vector2(1.1, 1.1), m)
@@ -33,7 +34,8 @@ func _ready() -> void:
 	active = false
 
 func _physics_process(delta: float) -> void:
-	_clock += delta
+	# With two, by the clock they share: it blows for both at once. Whom it burns is the host's to say
+	_clock = Coop.clock() + offset if Coop.active else _clock + delta
 	var t := fmod(_clock, blow + rest)
 	var on := t < blow
 	if _jet:
@@ -47,4 +49,5 @@ func _physics_process(delta: float) -> void:
 			remove_from_group(&"hazard")
 		if on:
 			Sfx.play(&"steam", global_position, 2.0)
-	super(delta)
+	if not Coop.guest:
+		super(delta)

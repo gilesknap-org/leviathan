@@ -42,10 +42,14 @@ func _ready() -> void:
 		_make_wisps()
 	_hum = FeverSound.loop("wind", self, -80.0, 26.0)
 
+## Each machine carries its own.
 func _entered(player: Player) -> void:
-	_player = player
+	if Coop.mine(player):
+		_player = player
 
-func _left(_p: Player) -> void:
+func _left(p: Player) -> void:
+	if not Coop.mine(p):
+		return
 	_player = null
 	Game.hearing_scale = 1.0
 

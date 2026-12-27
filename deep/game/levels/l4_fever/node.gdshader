@@ -30,6 +30,9 @@ void fragment() {
 	float heart = 1.0 - COLOR.r;
 	vec3 sick = mix(vec3(0.018, 0.008, 0.03), vec3(0.12, 0.045, 0.17), v.b), ash = mix(vec3(0.05, 0.05, 0.06), vec3(0.30, 0.28, 0.30), n.y);
 	vec3 fire = vec3(1.0, 0.44, 0.05) * (heart * (1.6 + 2.4 * v.b) * (0.25 + 0.75 * open) + pow(clamp(1.0 - v.b, 0.0, 1.0), 4.0) * 1.4) * (0.7 + 0.7 * pulse);
+	// Open, the heart is no lamp: it glows from within, less towards its edge, so that one sees its shape and can read what is written before it
+	float facing = clamp(abs(dot(NORMAL, VIEW)), 0.0, 1.0);
+	fire *= mix(1.0, 0.05 + 0.22 * facing * facing, heart * open);
 	float edge = smoothstep(0.12, 0.0, abs(burnt * 1.3 - n.x - 0.12)) * step(0.01, burnt) * step(burnt, 0.98);
 	float gone = smoothstep(-0.02, 0.06, burnt * 1.3 - n.x - 0.12);
 	ALBEDO = mix(sick, ash, gone); ROUGHNESS = mix(0.22, 0.85, gone); SPECULAR = 0.6;
