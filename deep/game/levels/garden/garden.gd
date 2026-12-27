@@ -33,6 +33,7 @@ var _footing := Vector3.ZERO
 var _wait := 0.0
 var _lowered := false
 var _paper: ShaderMaterial
+var _arriving := false
 ## The bearings of the near side, and where they are.
 var _near := {}
 
@@ -94,8 +95,11 @@ func _start() -> void:
 		guard.started.connect(func() -> void: rouse(true))
 		guard.completed.connect(func() -> void:
 			rouse(false)
-			_open_paper()
+			if not Coop.guest:
+				_open_paper()
 			keep_progress())
+		if guard.running:
+			rouse(true)                          # somebody who comes in the middle of it
 	if Game.flag(&"garden_open"):
 		_open_paper(true)
 
@@ -104,10 +108,27 @@ func _hook(id: StringName, what: Callable) -> void:
 	if t:
 		t.player_entered.connect(func(_p: Player) -> void: what.call())
 
+## Once both have come in, the first perhaps already further on: the scene shows them the place together.
 func _arrive() -> void:
-	if not Game.flag(&"garden_seen") and not Story.in_cutscene:
-		Game.set_flag(&"garden_seen")
-		await Story.cutscene(&"cs_garden")
+	if Game.flag(&"garden_seen") or Story.in_cutscene or _arriving:
+		return
+	_arriving = true
+	var at: Vector3 = _part(&"Arrive").global_position
+	var asked := false
+	var place := _part(&"Arrive") as TriggerVolume
+	var edge := at.z + place.size.z * 0.5 + 0.6
+	var come_in := func(p: Player) -> bool: return p.alive and p.global_position.z < edge
+	while not place.has_player() or Coop.together() and not Coop.players().all(come_in):
+		if not place.has_player():               # gone away again, or it was the one who has left the game
+			_arriving = false
+			return
+		if not asked and Coop.all_up():
+			asked = true
+			Coop.tale.ask_to_wait(Coop.nearest(at))
+		await get_tree().create_timer(0.5, false).timeout
+	_arriving = false
+	Game.set_flag(&"garden_seen")
+	await Story.cutscene(&"cs_garden")
 
 # ---- notes ---------------------------------------------------------------
 
@@ -121,6 +142,8 @@ func ring(at: Vector3) -> void:
 func _on_flag(id: StringName, value: Variant) -> void:
 	if not value:
 		return
+	if id == &"garden_open" and Coop.guest:
+		_open_paper()
 	for i in CUTS.size():
 		if CUTS[i].flag == id and mended[i] < 1.0:
 			Sfx.play(&"garden_heal", CUTS[i].at)
@@ -188,9 +211,11 @@ func _worth(id: StringName, flag: StringName) -> void:
 
 ## The strider carries it too. It sits beside whoever rides, and is put down with them.
 func _seat_biscuit(delta: float) -> void:
-	if not biscuit or not strider:
+	if not biscuit or not strider or Coop.guest:
 		return
-	var up := strider.riding() and (strider.moving or biscuit.global_position.distance_to(player.global_position) > 5.0)
+	# With whom it goes, if they are up there
+	var whom: Player = biscuit.friend if is_instance_valid(biscuit.friend) else player
+	var up := strider.riding() and (not Coop.together() or strider.carries(whom)) and (strider.moving or biscuit.global_position.distance_to(whom.global_position) > 5.0)
 	if up == biscuit.is_physics_processing():
 		biscuit.set_physics_process(not up)
 		biscuit.velocity = Vector3.ZERO
@@ -209,6 +234,7 @@ func _seat_biscuit(delta: float) -> void:
 		biscuit.global_position = biscuit.global_position.move_toward(seat, delta * (4.0 if near > 0.4 else 2.4))
 		biscuit.global_rotation.y = lerp_angle(biscuit.global_rotation.y, strider.global_rotation.y, 1.0 - exp(-3.0 * delta))
 		biscuit.model.watching = strider.to_global(Vector3(0, 5, -7))
+		biscuit._share(delta)                    # it does not think up here, but the other machine still has to know
 
 # ---- hands ---------------------------------------------------------------
 
@@ -244,14 +270,15 @@ func _physics_process(delta: float) -> void:
 		return
 	_wait = 0.25
 	# From the strider's back, and from the far shelf, they lead on instead of back
-	var over := strider and (strider.riding() and strider.at_far or at.z < -200.0 and at.y > -10.0)
+	var rides: bool = strider and (strider.carries(player) if Coop.together() else strider.riding())
+	var over := strider and (rides and strider.at_far or at.z < -200.0 and at.y > -10.0)
 	for mark: Node3D in _near:
 		mark.global_position = (_part("Picnic") as Node3D).global_position if over else _near[mark]
 	if at.y < -45.0:
 		player.velocity = Vector3.ZERO
 		player.global_position = _footing + Vector3.UP * 0.2
 		player.reset_physics_interpolation()
-	elif player.is_on_floor() and not (strider and strider.riding()):
+	elif player.is_on_floor() and not rides:
 		_footing = at
 
 func _process(delta: float) -> void:
@@ -261,8 +288,8 @@ func _process(delta: float) -> void:
 			if _rings[i].w > 3.2:
 				_rings[i].w = -1.0
 	var feet: Array[Vector4] = []
-	if player and is_instance_valid(player):
-		var p := player.global_position
+	for who in Coop.players():
+		var p := who.global_position
 		feet.append(Vector4(p.x, p.y, p.z, 1.15))
 	for b: Node3D in get_tree().get_nodes_in_group(&"biscuit"):
 		if feet.size() < 4:

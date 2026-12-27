@@ -7,6 +7,14 @@ class_name GardenStrider extends AnimatableBody3D
 signal set_off(to_far: bool)
 signal arrived(at_far: bool)
 
+## The guest's: the body goes where the host says, and the legs, the neck and the lamp are worked out here from how it goes.
+class Gait extends Node:
+	func _physics_process(delta: float) -> void:
+		(get_parent() as GardenStrider).follow(delta)
+
+	func _process(delta: float) -> void:
+		(get_parent() as GardenStrider)._process(delta)
+
 @export var path: Array = []
 @export var speed := 1.8
 ## Nobody aboard and somebody this near an end: that is where it goes.
@@ -32,7 +40,14 @@ var _line := Curve3D.new()
 var _base := 0.0
 var _pace := 0.0
 var _wait := 0.0
+## Seconds it still waits for the second one.
+var _patience := 14.0
+## Seconds it stays for whoever stands here, when somebody waits at the other end.
+var _stay := 0.0
+var _asked := false
 var _ferried := false            # somebody was aboard when it set off
+## Who has ridden and has not been off it since: of two, only the other one asks for another ride.
+var _rode: Array[Player] = []
 var _off := 0.0
 var _time := 0.0
 var _pad := TriggerVolume.new()
@@ -79,7 +94,13 @@ func _ready() -> void:
 		_look.add_child(l)
 	_pad.size = Vector3(4.2, 2.4, 5.0)
 	_pad.position.y = 1.2
+	_pad.name = "Pad"
+	_pad.add_to_group(&"coop_local")
 	add_child(_pad)
+	if Coop.guest:
+		var gait := Gait.new()
+		gait.name = "Gait"
+		add_child(gait)
 	_place(0.0)
 	for i in 4:
 		_feet.append(_ground(_wanted(i, 0.0)))
@@ -156,6 +177,14 @@ func _shapes() -> void:
 func riding() -> bool:
 	return _pad.has_player()
 
+func carries(who: Node3D) -> bool:
+	return is_instance_valid(who) and who in _pad.get_overlapping_bodies()
+
+## The other one is near, on their feet, and not on its back yet: it does not leave without them. Not for ever.
+func _waits() -> bool:
+	return _patience > 0.0 and Coop.together() and Coop.all_up() and Coop.players().any(func(p: Player) -> bool:
+		return not carries(p) and p.global_position.distance_to(global_position) < 30.0)
+
 func length() -> float:
 	return _line.get_baked_length()
 
@@ -167,23 +196,43 @@ func _go(far: bool) -> void:
 	moving = true
 	at_far = far
 	_ferried = riding()
+	_rode.assign(Coop.players().filter(carries))
 	Sfx.play(&"strider_call", global_position + Vector3.UP * 2.0)
+	_patience = 14.0
+	_stay = 6.0
+	_asked = false
+	Coop.tell(self, &"goes", far)
 	set_off.emit(far)
+
+func coop_told(what: StringName, value: Variant) -> void:
+	if what == &"goes" and value is bool and Coop.guest:
+		at_far = value
 
 func _physics_process(delta: float) -> void:
 	_time += delta
 	var lv := Game.level as Level
-	var who: Player = lv.player if lv and is_instance_valid(lv.player) else null
 	if riding():
 		_off = 0.0
-		_wait += delta
+		if not moving and Coop.together():
+			_fetch(delta)
+		if not moving and _wait > 1.0 and _waits():
+			_patience -= delta
+			if not _asked:
+				_asked = true
+				for p in Coop.players():
+					if carries(p):
+						Coop.tale.ask_to_wait(p)
+		else:
+			_wait += delta
 		if not moving and _wait > 1.4:
 			_go(not at_far)
 	else:
 		_wait = 0.0
 		_off += delta
-		if who and _off > 2.0:
-			_listen(who)
+		if not moving:
+			_stay -= delta
+		if lv and is_instance_valid(lv.player) and _off > 2.0:
+			_listen()
 	var goal := length() if at_far else 0.0
 	var gap := absf(goal - along)
 	if moving:
@@ -198,17 +247,45 @@ func _physics_process(delta: float) -> void:
 	_place(delta)
 	_walk(delta)
 
-## Left behind on a shelf, or down on the lake's floor: go to the end where they will be.
-func _listen(who: Player) -> void:
+## Guest: how fast it goes and which leg it lifts.
+func follow(delta: float) -> void:
+	_time += delta
+	var was := along
+	along = _line.get_closest_offset(Vector3(position.x, 0, position.z))
+	_pace = lerpf(_pace, minf(absf(along - was) / maxf(delta, 0.001), speed), 1.0 - exp(-4.0 * delta))
+	moving = _pace > 0.1
+	_look.rotation = Vector3(sin(_time * 0.95 + 0.7) * 0.012, 0, sin(_time * 0.95) * (0.008 + 0.018 * _pace / speed))
+	_walk(delta)
+
+## With two, one may stay aboard while the other climbs on, or waits at the other end: neither keeps it standing.
+func _fetch(delta: float) -> void:
+	_rode = _rode.filter(func(p: Variant) -> bool: return is_instance_valid(p) and carries(p))
+	if _wait < 0.0 and Coop.players().any(func(p: Player) -> bool: return carries(p) and p not in _rode):
+		_wait = 0.0
+	elif is_inf(_wait):
+		_stay -= delta
+		_listen()
+
+## Somebody was left behind on a shelf, or is down on the lake's floor: go to the end where they will be. Whoever stands at this end
+## may still climb on for a moment, but does not keep it from the one who waits over there.
+func _listen() -> void:
+	var here := false
+	var there := false
+	for p in Coop.players():
+		var at := _bank(p)
+		here = here or at == int(at_far)
+		there = there or at == int(not at_far)
+	if there and (not here or _stay <= 0.0):
+		_go(not at_far)
+
+## The end at which somebody waits: 0 near, 1 far, -1 neither.
+func _bank(who: Player) -> int:
 	for far: bool in [false, true]:
 		var end := _line.sample_baked(length() if far else 0.0)
 		var at := Vector3(who.global_position.x, 0, who.global_position.z)
 		if at.distance_to(Vector3(end.x, 0, end.z)) < hears and absf(who.global_position.y - _base) < 4.0:
-			if at_far != far:
-				_go(far)
-			return
-	if at_far and who.global_position.y < _base - 6.0:
-		_go(false)
+			return int(far)
+	return 0 if at_far and who.global_position.y < _base - 6.0 else -1
 
 func _place(delta: float) -> void:
 	var at := _line.sample_baked(along)
@@ -241,8 +318,9 @@ func _walk(delta: float) -> void:
 			_feet[i] = _from[i].lerp(_to[i], k) + Vector3.UP * sin(k * PI) * 2.4
 			_turn[i] = lerp_angle(_turn[i], rotation.y, k)
 			if _lift[i] == 1.0:
-				Sfx.play(&"strider_step", _feet[i])
-				Fx.shake(0.05, _feet[i], 30.0)
+				if not Coop.guest:
+					Sfx.play(&"strider_step", _feet[i])
+					Fx.shake(0.05, _feet[i], 30.0)
 	if busy:
 		return
 	var worst := 1.1 if moving else 1.6
@@ -307,7 +385,7 @@ func _bend(bone: StringName, by: Basis) -> void:
 ## It looks round at whoever climbs on, then minds the way, and now and then looks back to see that they are still there.
 func _neck(body: Transform3D, delta: float) -> void:
 	var lv := Game.level as Level
-	var who: Player = lv.player if lv and is_instance_valid(lv.player) else null
+	var who: Player = Coop.nearest(global_position) if lv and is_instance_valid(lv.player) else null
 	_aboard = _aboard + delta if riding() else 0.0
 	var want := Vector2(sin(_time * 0.21) * 0.25, 0.0)
 	if who:
@@ -334,6 +412,10 @@ func save_key() -> String:
 
 func save_state() -> Variant:
 	return true if at_far else null
+
+## Guest: where it is comes with everything that moves. This is only where it is going; a save alone puts it at the end.
+func show_state(value: Variant) -> void:
+	at_far = value == true
 
 func load_state(_value: Variant) -> void:
 	at_far = true

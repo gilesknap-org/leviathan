@@ -33,7 +33,7 @@ const LEVELS: Array[Dictionary] = [
 	{id = &"l3_cisterns", title = "The Cisterns", after = "The Cisterns", pair = true},
 	{id = &"topside", title = "Topside", after = "Topside", planned = true, pair = true},
 	{id = &"l4_fever", title = "The Fever", after = "The Fever", pair = true},
-	{id = &"garden", title = "The Garden", after = "The Garden", planned = true, pair = false},
+	{id = &"garden", title = "The Garden", after = "The Garden", planned = true, pair = true},
 	{id = &"l5_engine", title = "The Engine", after = "The Engine", pair = false},
 ]
 ## For two only, and offered to nobody: the rooms that two learn their tools in, kept to try things in. See Coop.trying.

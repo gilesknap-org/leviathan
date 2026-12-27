@@ -84,7 +84,7 @@ func _graze(delta: float) -> void:
 ## Round and round their mother; then somebody new comes, and that is better.
 func _play(k: Dictionary, delta: float) -> void:
 	var kid: BiscuitModel = k.model
-	var who := GardenLife.friend()
+	var who := GardenLife.friend(k.at)
 	var to: Vector3
 	var speed := 2.6
 	var gap: float = who.global_position.distance_to(k.at) if who else 99.0

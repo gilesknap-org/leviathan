@@ -133,7 +133,7 @@ The note:
 
 ## Not tested
 
-Two players; sound and music by ear; frame times on a real card.
+Two people at the controls (two scripted players go through it: `test/pair_garden.gd`); sound and music by ear; frame times on a real card.
 
 ## Asked of others
 

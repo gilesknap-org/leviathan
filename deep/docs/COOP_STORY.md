@@ -357,3 +357,45 @@ The two lean a clot together: what counts is where they stand on the whole. One 
 *Hold Me Up* on the gallery and *Canon* before the dock need new openings in the rock. The chord that burns a node needs the forks, which nobody has by then.
 
 *Checked by* `levels/l4_fever/test/pair_fever.gd` (rooms nerve, slow, apart, back, early, held, siege, rings, garden, canal, ride, wardens, chase, winds).
+
+## 15. The Garden for two
+
+*27 December 2026. Built under the standing order to go straight on; not reviewed yet.*
+
+The level's word is **listening**: each hears something that is meant for the other. Nobody can fail here, and that stays. The map stays; one player's level is not touched.
+
+### The main puzzle: the song
+
+The garden sings the beginning of a word and leaves out its last two notes, as before (`puzzles/duet/duet.gd`). With two the eight flowers stand in two bows, 9 m apart, and neither bow has both notes of any answer. Beside each bow sits a lantern-snail. For whoever stands by it, and for nobody else, it hums one note and shows its shape: the note that the *other* one has to play.
+
+| | Left bow | Right bow |
+|---|---|---|
+| **Has** | D, F sharp (the bud), G, A | F, B flat, C, high D |
+| **Hears from the snail** | what the right one must play | what the left one must play |
+| **Does** | plays their own note while the other's still hangs in the air (2.8 s), in either order | the same |
+
+*They say:* "I've got your tune. Tall and thin, near the end." "Then yours is the round one. Now?" *Why it needs both:* one alone hears half, and is not at the other bow before the note has gone. *First step:* it asks as they come in, and the snails light up. *A try and a success:* one voice alone goes out with a sigh and leaves its ring; a wrong pair is answered with the whole of it, softly, as for one; a right one is sung back loud and a bed comes into flower. *The last word:* the snail on the right has only an empty ring, for the note that nobody ever had; it is the bud on the left. When all is sung the two bows sink into the moss and come up as one. *Alone for 30 s,* or having asked Tully: one bow in the middle, the puzzle for one. Saved is how many words are sung, as now, and an old save loads.
+
+### The two cuts that are mended by hand
+
+- **Water:** with two the cushions come up again in a second and a half, so it takes one on each, and Biscuit leaves it to them. Alone for 30 s they rise slowly and Biscuit helps, as for one.
+- **Light:** stays as it is. Two flowers, one for each hand, are for two by themselves.
+
+### The strider
+
+It waits up to fourteen seconds for whoever is near and not on its back yet, and says so to the other. Left behind, or down in the hollow, either is fetched. Whoever has ridden may stay on its back: it still goes for the other, and sets off once they are on it too. Biscuit rides with the one it is with.
+
+### What had to become one thing for both
+
+- **The first sight** waits until both have come through the door.
+- **The strider's legs** are worked out on both machines from where the host has its body; before, the guest's would have hung still.
+- **The flowers of light and the cushions** turn, sink and pour on both, by the host's word.
+- **The shy ones** shut for either, and for both when one is touched. All 46 have names, the same on both machines.
+- **The chimes** ring and glow on both. **The grass** parts for both. **The small lives** look at whoever is nearest; where a snail has crept to is each machine's own.
+- **The hands** come up for both in the one fight, also for somebody who comes in the middle of it.
+
+### Left out
+
+*Shy Things* as stepping stones, and leading the strider with fruit (*Mahout*): both need new rock or a new body to walk beside, and nobody misses a gate where nobody can fail.
+
+*Checked by* `levels/garden/test/pair_garden.gd` (rooms leave, late, ferry, aboard, arrive, small, light, water, duet, strider, ending).
