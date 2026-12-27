@@ -54,11 +54,12 @@ var _rush: Array[AudioStreamPlayer3D] = [null, null]
 # ---- the truth ---------------------------------------------------------
 
 func state() -> Variant:
-	return [snappedf(q, 0.005), one]
+	return [snappedf(q, 0.005), one, been]
 
 func take(value: Variant, now: bool) -> void:
 	q = value[0]
 	one = value[1]
+	been = value[2]
 	if now:
 		_shown = q
 		_aside = float(one)
@@ -80,9 +81,9 @@ func run(delta: float) -> void:
 			if hands(pump[0]) > 0:
 				want += 1.0 if pump[1] == 0 else -1.0
 	want = clampf(want, -1.0, 1.0)
-	# Both in the first lock, and nobody has a hand on a pump
+	# Both still in the first lock. Trying a pump does not cost them the clue
 	var below := Coop.together() and Coop.players().all(func(p: Player) -> bool: return FIRST.has_point(p.global_position))
-	_puzzled = (_puzzled + delta if want == 0.0 else 0.0) if below else 0.0
+	_puzzled = _puzzled + delta if below else 0.0
 	Pair.hear(&"d3_locks_two", _puzzled > 90.0)
 	# Back towards the middle it runs by itself, and fast: nobody pumps and then gets to the raft in time
 	q = move_toward(q, want, (PUMP if want * q >= 0.0 and want != 0.0 else LEAK) * delta)

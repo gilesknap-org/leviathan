@@ -53,10 +53,13 @@ class Legs extends "res://levels/l3_cisterns/test/hands_stage.gd":
 		if _step_was != pair.at_step:
 			_step_was = pair.at_step
 			_since = clock
-			_told = clock + 90.0
+			_told = clock + 60.0
 		elif clock > _told:
 			_told = clock + 30.0
 			_tell_why()
+			# They stand in a pit and neither side reaches the other: on with it, as anybody would
+			if Game.in_combat() and _player.health > 60.0:
+				_swimmer.leaving = 20.0
 		# The level makes it when it begins
 		if not is_instance_valid(_swim):
 			for node in pair._level.find_children("*", "CisternSwim", true, false):
