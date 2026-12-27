@@ -398,3 +398,44 @@ It waits up to fourteen seconds for whoever is near and not on its back yet, and
 *Shy Things* as stepping stones, and leading the strider with fruit (*Mahout*): both need new rock or a new body to walk beside, and nobody misses a gate where nobody can fail.
 
 *Checked by* `levels/garden/test/pair_garden.gd` (rooms arrive, small, light, water, duet, strider, last).
+
+## 16. The Engine for two
+
+*27 December 2026. Built under the standing order to go straight on; not reviewed yet.*
+
+The level's word is **as one**: in turn first, then in the same breath. The map stays; one player's level is not touched. The three feeds and the fights on the way are as for one, and two may share them out. What needs both is the end: the bore, the strokes, the words.
+
+### The bore
+
+A grip on either side of the clamp (`levels/l5_engine/pair_pull.gd`). Arms tire in 3.6 seconds and rest in 1.9. While nobody pulls, the bore slides back to where it last bit. So they pull in turns. Three times it bites: there one alone only holds it, and it takes both at once for a good second.
+
+| | One | The other |
+|---|---|---|
+| **Does** | pulls while the other rests | the same, turned about |
+| **Feels** | in the hands: how tired the other one is | the same |
+| **Cannot** | bring it from one bite to the next alone, or past a bite | |
+
+*They say:* "I'm slipping. Take it." "Got it. Rest. Both on three." *A try and a success:* it groans and slides back; or it gives with a crack and sparks. *Alone for 30 s:* it comes out as for one.
+
+### Nine seconds
+
+Three strokes, nine seconds apart, on the same nine lamps. The first is anybody's, the second has to be the other one's, and the third is struck by both within 1.3 seconds of one another. A stroke by the wrong hand rings dull and costs nothing. Alone it is three strokes, as before.
+
+### The words
+
+The same four words on the same seven irons, said together: no two notes of a word by the same hand. The same hand twice, and the word begins again with that note. When nothing has come for a while the next iron glimmers, only for the one whose turn it is. Alone it is as before.
+
+### What had to become one thing for both
+
+- **Everything after the bore** was the host's alone: the bore flying out, the silence, the collar's lamps, the cards, her answer, the water, the end of the wind, the last picture. The host decides now, and both machines show it. Whoever comes late is told how far it is, which stroke, and which word.
+- **The first look, the last fight and the wound** wait until both are there and on their feet, and say so to whoever is first.
+- **The Brood Mother** is let out of her case on both machines. The guest's copy used to sleep on.
+- **The water on the way out** has one height, and waits for the lower of the two. It hurts whoever is under it.
+- **The draughts** carry each player on their own machine.
+- **The feeds, the stamps, the loader's noise and the scar** are seen and heard by both. The collar and the irons have names.
+
+### Left out
+
+*In Step* at the feed lines wants a second wheel out of sight of the first, and there is no place for one. The chord that stuns the Brood Mother needs two forks.
+
+*Checked by* `levels/l5_engine/test/pair_engine.gd` (rooms sight, feeds, ring, bore, strokes, words, out).
