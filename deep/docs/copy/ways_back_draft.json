@@ -1,5 +1,5 @@
 {
-  "about": "Ways back to levels already played, as Astra left them.",
+  "about": "Ways back to levels already played, as Astra left them. The three late_* lines are proposed and not yet read.",
   "lines": [
     {
       "id": "kettle_lift",
@@ -53,6 +53,24 @@
       "where": "deep/game/ui/pause_menu.gd",
       "when": "under the heading, while away from the story",
       "new": "Your story continues in {place}"
+    },
+    {
+      "id": "late_topside",
+      "where": "deep/game/core/level/way_back.gd",
+      "when": "the rope at the Fever's upper ledge; follows 'Hold E'",
+      "new": "to climb back up to Topside"
+    },
+    {
+      "id": "late_fever",
+      "where": "deep/game/core/level/way_back.gd",
+      "when": "the closed ring behind the Garden's beginning; follows 'Hold E'",
+      "new": "to go back into the Fever"
+    },
+    {
+      "id": "late_garden",
+      "where": "deep/game/core/level/way_back.gd",
+      "when": "the closed ring behind the Engine's beginning, until l5_answered; follows 'Hold E'",
+      "new": "to go back to the Garden"
     }
   ]
 }

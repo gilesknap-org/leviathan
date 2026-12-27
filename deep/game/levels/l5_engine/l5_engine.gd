@@ -32,6 +32,10 @@ func _enter_tree() -> void:
 		_cave = EngineWays.cave(_whole)
 	_lay_ways()
 
+func _ready() -> void:
+	LateWays.join(self)
+	super()
+
 func _lay_ways() -> void:
 	var now := _cave if Game.flag(&"l5_seen") and not Game.flag(&"l5_answered") else _whole
 	var region: NavigationRegion3D = $Navigation
