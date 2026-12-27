@@ -78,6 +78,7 @@ func _ready() -> void:
 	_show_healing()
 	if Coop.active and not Game.flag(&"warden_truce") and not Game.flag(&"l4_hub"):
 		_close_the_throat()
+	LateWays.join(self)
 	super()
 	_lay_out()
 

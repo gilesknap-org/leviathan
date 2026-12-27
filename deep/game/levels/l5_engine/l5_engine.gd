@@ -44,6 +44,10 @@ func _enter_tree() -> void:
 		_cave = EngineWays.cave(_whole)
 	_lay_ways()
 
+func _ready() -> void:
+	LateWays.join(self)
+	super()
+
 func _lay_ways() -> void:
 	var now := _cave if Game.flag(&"l5_seen") and not Game.flag(&"l5_answered") else _whole
 	var region: NavigationRegion3D = $Navigation
@@ -130,7 +134,6 @@ func _thin_daylight() -> void:
 			lamp.light.light_volumetric_fog_energy = 0.18
 
 func _restore() -> void:
-	# A restart comes back to before the bore was pulled, or to the way out.
 	if Game.flag(&"l5_answered"):
 		_stage = &"out"
 		heart.already_well()
@@ -149,7 +152,6 @@ func _restore() -> void:
 	if Game.flag(&"l5_last_word"):
 		_back_to_the_last_word()
 		return
-	Game.set_flag(&"l5_pulled", false)
 	# Put back on the balcony, the zone has spoken before anyone here listened
 	if zone and zone.name == &"Balcony" and not Game.flag(&"l5_seen"):
 		_first_sight()
@@ -157,8 +159,14 @@ func _restore() -> void:
 	if Game.flag(&"l5_brood_dead"):
 		_hide(["Shell"])
 		heart.bare_wound(true)
-		bore.still()
-		Game.set_objective("Go to the wound")
+		if Game.flag(&"l5_pulled"):
+			_still_silent()
+		else:
+			bore.still()
+			if Game.flag(&"l5_told"):
+				_may_pull()
+			else:
+				Game.set_objective("Go to the wound")
 	elif heart.feeds_shut() == 3:
 		bore.still()
 	if Game.flag(&"warden_truce"):
@@ -175,6 +183,19 @@ func _back_to_the_last_word() -> void:
 	_nobody_left()
 	words.begin(EngineWords.ORDER.size() - 1)
 	Game.set_objective(LAST_WORD)
+
+## Come back to with the bore out and nothing said yet: she is as still as she was.
+func _still_silent() -> void:
+	_nobody_left()
+	if Coop.guest:
+		return                                   # hears from the host how far it has come: _tell_newcomer()
+	bore.gone()
+	heart.stop()
+	_hush(true)
+	if Game.flag(&"l5_kept"):
+		_chimes()
+	else:
+		_collar()
 
 func _hide(ids: Array) -> void:
 	for id: String in ids:
@@ -405,7 +426,7 @@ func _brood_dead() -> void:
 # ---- the bore, the silence, the rhythm -----------------------------------------
 
 func _at_the_wound() -> void:
-	if not Game.flag(&"l5_brood_dead") or Game.flag(&"l5_pulled") or pull.enabled or _quiet > 0.0:
+	if not Game.flag(&"l5_brood_dead") or Game.flag(&"l5_told") or Game.flag(&"l5_pulled") or _quiet > 0.0:
 		return
 	if not await _both_at(&"wound", _all_in($Play/WoundWatch)) or _quiet > 0.0:
 		return
@@ -413,6 +434,10 @@ func _at_the_wound() -> void:
 	Music.set_state(&"silence")
 	# Down to "Pull it."; the scene tells its two halves apart by l5_pulled
 	await Story.cutscene(&"cs_bore")
+	Game.set_flag(&"l5_told")
+	_may_pull()
+
+func _may_pull() -> void:
 	if pair_pull:
 		pair_pull.wanted = true
 	else:
@@ -436,6 +461,9 @@ func _pulled() -> void:
 	await Story.cutscene(&"cs_bore")
 	# What a host let out as it fell
 	_all_fall()
+	_collar()
+
+func _collar() -> void:
 	_say(&"rhythm")
 	Game.set_objective("Strike the collar in turn, nine seconds apart" if rhythm.in_two() else "Strike the collar three times, nine seconds apart")
 
@@ -533,6 +561,10 @@ func _on_stroke(count: int) -> void:
 func _kept() -> void:
 	Game.set_objective("")
 	await get_tree().create_timer(9.0, false).timeout
+	Game.set_flag(&"l5_kept")
+	_chimes()
+
+func _chimes() -> void:
 	_say(&"words")
 	Game.set_objective("Play the words on the chimes, taking turns after each note" if words.in_two() else "Play the words on the chimes")
 

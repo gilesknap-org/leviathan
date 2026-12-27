@@ -95,8 +95,9 @@ func _level(id: StringName) -> void:
 			break
 		await get_tree().create_timer(0.5, true, false, true).timeout
 	campaign.free()
-	if id in [&"l1_station", &"kettle"]:
-		check(Game.level_id == (&"kettle" if id == &"l1_station" else &"l2_workings") and Game.looking and SaveFile.read().level == "l5_engine", "the way out leads to %s" % Game.level_id)
+	const NEXT := {l1_station = &"kettle", kettle = &"l2_workings", topside = &"l4_fever", l4_fever = &"garden"}
+	if NEXT.has(String(id)):
+		check(Game.level_id == NEXT[String(id)] and Game.looking and SaveFile.read().level == "l5_engine", "the way out leads to %s" % Game.level_id)
 		return
 	check(Game.level_id == &"l5_engine" and Game.looking.is_empty() and Game.step == 9 and not Game._busy and Game.level != level, "the way out does not lead back")
 
