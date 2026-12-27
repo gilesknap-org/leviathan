@@ -40,6 +40,7 @@ func _secs(time: float) -> void:
 func _side_by_side(where: String) -> void:
 	await _secs(1.0)
 	_good(_pal().global_position.distance_to(_player.global_position) < 4.0, "%s, both at one place: %.1f m apart" % [where, _pal().global_position.distance_to(_player.global_position)])
+	await _meet("seen " + where)
 
 ## Whoever was left alive there still is, once, for both.
 func _one_left() -> void:
@@ -84,13 +85,13 @@ func act_copy(_port: int) -> void:
 	_good(Coop.tale._copy.get("level", "") == String(STORY), "from the story: %s" % Coop.tale._copy.get("level", ""))
 
 func act_death(_port: int) -> void:
-	var level := _level
+	var level := _level.get_instance_id()
 	_player.invulnerable = false
 	await _meet("mortal")
 	# From good health one blow does not kill
 	_player.health = 20.0
 	_player.take_hit(Hit.make(500.0, &"claw", _player, _player.global_position, Vector3.FORWARD))
-	_good(await _until(func() -> bool: return not is_instance_valid(level), 20.0), "both down: it begins again")
+	_good(await _until(func() -> bool: return not is_instance_id_valid(level), 20.0), "both down: it begins again")
 	if not await _in(THERE):
 		return
 	_good(_player.health >= Game.RETRY_HEALTH, "with %d health" % _player.health)
@@ -130,10 +131,18 @@ func act_alone(port: int) -> void:
 
 ## The one who had been left is killed on the visit, by the guest.
 func act_kill(_port: int) -> void:
+	await _one_left()
+	await _meet("both see it")
 	if not host:
-		for e: Enemy in _level.find_children("*", "Enemy", true, false):
-			if e.alive:
-				e.take_hit(Hit.make(900.0, &"shell", _player, e.global_position, Vector3.FORWARD))
+		var foe: Enemy = _level.find_children("*", "Enemy", true, false).filter(func(e: Enemy) -> bool: return e.alive)[0]
+		_put(foe.global_position + Vector3(0, 0.2, 2.5))
+		await _secs(0.5)
+		# The host believes no more than a rivet gun can do, from where they are
+		for i in 40:
+			if not is_instance_valid(foe) or not foe.alive:
+				break
+			foe.take_hit(Hit.make(40.0, &"rivet", _player, foe.global_position + Vector3.UP * 0.3, Vector3.FORWARD))
+			await _secs(0.2)
 	_good(await _until(func() -> bool: return Coop.foes.count() == 0, 8.0), "nobody is left there: %d" % Coop.foes.count())
 
 ## What the guest took there goes down with them.
