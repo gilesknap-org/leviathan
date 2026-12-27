@@ -13,6 +13,7 @@ var _shown := ""
 
 func _build() -> void:
 	var menu := CoopScreen.make_menu(self, "Join a game", "Two players")
+	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	menu.add_child(_status)
 	menu.add_child(_list)
 	menu.add_child(space(26))
@@ -27,6 +28,7 @@ func _build() -> void:
 	menu.add_child(CoopScreen._wide(button("Join by address", func() -> void: _join(_address.text))))
 	Coop.link.lan.found.connect(_show)
 	Coop.link.connected.connect(_on_connected)
+	Coop.tale.offered.connect(_say_in)
 	Coop.link.failed.connect(_on_failed)
 	Coop.link.lost.connect(_on_failed)
 	if Coop.active:
@@ -74,9 +76,13 @@ func _join(address: String) -> void:
 		file.store_string(address)
 
 func _on_connected() -> void:
-	_status.text = "You are in. Waiting for the host to start..."
+	_say_in()
 	for c in _list.get_children():
 		c.queue_free()
+
+func _say_in() -> void:
+	_status.text = "Waiting for the host to continue from %s or start a new game." % Coop.tale.offer if Coop.tale.offer \
+		else "You are in. Waiting for the host to start..."
 
 func _on_failed(text: String) -> void:
 	_joining = false

@@ -171,7 +171,7 @@ func reveal() -> void:
 ## Host: whoever is let in now has heard nothing of what was said before.
 func _tell_newcomer() -> void:
 	if Coop.host and Coop.together() and (running or _said):
-		Coop.world.tell(self, &"late", [time, _said, Coop.clock() - _said_at], false)
+		Coop.world.tell(self, &"late", [time, _said, _said_at], false)
 
 ## Guest: how far it is, and what has been said of it last. A scene that is on is shown by CoopTale.
 func _catch_up(at: float, said: StringName, since: float) -> void:
@@ -201,7 +201,7 @@ func coop_told(what: StringName, value: Variant) -> void:
 	match what:
 		&"late":
 			if Coop.guest and value is Array and value.size() == 3 and value[0] is float and value[1] is StringName and value[2] is float:
-				_catch_up(value[0], value[1], maxf(value[2], 0.0))
+				_catch_up(value[0], value[1], maxf(Coop.clock() - value[2], 0.0))
 		&"at":
 			# Somebody who joined in the middle of it
 			if value is float and absf(time - value) > 0.5:

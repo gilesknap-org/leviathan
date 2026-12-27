@@ -76,11 +76,13 @@ static func wheel_into(hub: Node3D, radius: float, spokes: int, colour: String) 
 		var arm := Build.joint(hub, "Arm%d" % k, Vector3.ZERO, Vector3(0, 0, 360.0 * k / spokes))
 		Build.part(arm, Build.block(Vector3(radius * 0.13, radius * 0.88, radius * 0.1), 0.002), Build.paint(colour, 0.3, 0.6), Vector3(0, radius * 0.44, 0))
 
-## A dial; returns its needle, which points straight up at 0.
+## A dial: a pale face in a dark case, and a needle on a boss. Returns the needle, which points straight up at 0.
 static func dial(parent: Node3D, at: Vector3, turn: float, radius: float) -> Node3D:
 	var face := Build.joint(parent, "Dial", at, Vector3(0, turn, 0))
 	Build.part(face, Build.tube(radius, radius, 0.05, 24), Build.paint("d9d3c2", 0.0, 0.8), Vector3.ZERO, Vector3(90, 0, 0))
+	Build.part(face, Build.tube(radius * 1.12, radius * 1.12, 0.04, 24), Build.paint("2c3237", 0.7, 0.45), Vector3(0, 0, -0.008), Vector3(90, 0, 0))
 	var needle := Build.joint(face, "Needle", Vector3(0, 0, 0.05))
+	Build.part(needle, Build.tube(radius * 0.11, radius * 0.11, 0.03, 16), Build.paint("2c3237", 0.7, 0.45), Vector3(0, 0, -0.004), Vector3(90, 0, 0))
 	Build.part(needle, Build.block(Vector3(radius * 0.07, radius * 0.8, 0.012), 0.002), Build.paint("a03224"), Vector3(0, radius * 0.38, 0))
 	return needle
 

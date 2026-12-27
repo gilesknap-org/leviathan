@@ -10,6 +10,7 @@ the player can work out why. Before the Eye nobody says so.
 | Who | Height | Lamb's remark in the register |
 |---|---|---|
 | Marlow | 1.98 m, 6 ft 6 | Extra material. |
+| Moss (two players) | 1.80 m, 5 ft 11 | Average. Checked twice. |
 | Tully | 1.30 m, 4 ft 3 | Disputed. |
 | Olwen Pike | 1.68 m, 5 ft 6 | Declined to put down the ladle. |
 | Kit Sparrow | 1.91 m, 6 ft 3 | Says 1.95. Hair does not count. |

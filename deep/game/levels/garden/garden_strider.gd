@@ -32,6 +32,7 @@ var _line := Curve3D.new()
 var _base := 0.0
 var _pace := 0.0
 var _wait := 0.0
+var _ferried := false            # somebody was aboard when it set off
 var _off := 0.0
 var _time := 0.0
 var _pad := TriggerVolume.new()
@@ -165,6 +166,7 @@ func call_to(far: bool) -> void:
 func _go(far: bool) -> void:
 	moving = true
 	at_far = far
+	_ferried = riding()
 	Sfx.play(&"strider_call", global_position + Vector3.UP * 2.0)
 	set_off.emit(far)
 
@@ -190,7 +192,8 @@ func _physics_process(delta: float) -> void:
 		if along == goal:
 			moving = false
 			_pace = 0.0
-			_wait = -1.5
+			# Whoever has ridden may stay aboard and look about: only stepping off and on again asks for another ride
+			_wait = -INF if _ferried else -1.5
 			arrived.emit(at_far)
 	_place(delta)
 	_walk(delta)

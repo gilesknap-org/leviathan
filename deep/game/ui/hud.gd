@@ -151,7 +151,7 @@ func _show_prompts(delta: float) -> void:
 	var calm := player.alive and player.controlled and not Story.in_cutscene and not Game.in_combat()
 	if calm:
 		_offer -= delta
-	_again.modulate.a = move_toward(_again.modulate.a, 1.0 if calm and _offer > 0.0 else 0.0, delta * 4.0)
+	_again.modulate.a = move_toward(_again.modulate.a, 1.0 if calm and _offer > 0.0 and not Story._speaking else 0.0, delta * 4.0)
 	_put(_again, HowTo.again(), Look.play_size(19), Look.BONE)
 	# Under whatever is being explained: where it can be read again.
 	var up: Control

@@ -58,9 +58,10 @@ def board(m, text, at, yaw, h=0.46, most=3.4, colour="teal", deep=0.03):
     return w, h
 
 
-def over(L, text, x, z, heads, y=0.0, back=0.27, up=3.37, h=0.46, most=3.4, colour="teal", lamp=True, aside=0.0, deep=0.03):
+def over(L, text, x, z, heads, y=0.0, back=0.27, up=3.37, h=0.46, most=3.4, colour="teal", lamp=True, aside=0.0, deep=0.03, group=""):
     """On the wall above a door or opening whose wall line runs through (x, z). back: how far the wall stands in front of that line there.
-    deep: how thick the box behind the plate is. Over a kit door hang a blank plate and conduits: back 0.33 and deep 0.09 take them in."""
+    deep: how thick the box behind the plate is. Over a kit door hang a blank plate and conduits: back 0.33 and deep 0.09 take them in.
+    group: solo_only or coop_only, where one player and two have it in different places."""
     ax, az = AWAY[heads]; yaw = YAW[heads]; r = solids.yaw_matrix(yaw); m = solids.Mesh()
     at = solids.np.array([x + ax * (back + 0.05), y + up, z + az * (back + 0.05)]) + r @ (aside, 0, 0)
     w, h = board(m, text, at, yaw, h, most, colour, deep)
@@ -69,7 +70,7 @@ def over(L, text, x, z, heads, y=0.0, back=0.27, up=3.37, h=0.46, most=3.4, colo
     if lamp:
         # A hood along the top edge with a strip burning under it
         m.box("steel_dark", (min(w, 1.6), 0.035, 0.17), at + r @ (0, h / 2 + 0.05, -0.05), r, bevel=0.006); m.box("lamp_glass", (min(w, 1.6) - 0.1, 0.022, 0.035), at + r @ (0, h / 2 + 0.024, -0.09), r, bevel=0.0)
-    L.mesh(m, solid=False, name="Name", far=70)
+    L.mesh(m, solid=False, name="Name", far=70, group=group)
 
 
 def hung(L, text, x, z, heads, y=0.0, back_text="", up=2.76, h=0.34, most=2.0, ceiling=3.12, colour="teal"):
