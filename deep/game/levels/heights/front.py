@@ -5,6 +5,7 @@ import numpy as np
 
 from make import awning, ball, box, bulbs, cone, drum, grid, lamp_post, quad, rail, rod, steps, string, wall
 from palette import M
+from signs import sign
 from sky import dome, edge
 from solids import euler
 
@@ -13,6 +14,7 @@ WATER = -0.75
 DECK = 0.6                    # the pier and the arcade
 AX0, AZ0, AX1, AZ1 = 6.0, 22.0, 38.0, 42.0
 ISLE = (-12.0, 29.0)          # the lifeguard's sandbank
+GATE = 59.6                   # the gate in the turnstile
 TX0, TZ0, TX1, TZ1 = -50.0, 25.0, -24.0, 44.0     # tunnel of love
 
 
@@ -91,6 +93,23 @@ def turnstile(L, B):
     # The turnstile itself: one gap, one lane roped off
     for z in (-1.55, 0.95):
         box(g, "red", (58.6, 0, z), (59.8, 1.05, z + 0.6), 0.05); box(g, "brass", (58.55, 1.05, z - 0.04), (59.85, 1.1, z + 0.64), 0.02)
+    # Bars from the counters up to the beam. Between them hangs the gate that lets in and not out (rides.gate, gate.gd)
+    for s in (-1, 1):
+        z0, z1 = sorted((s * 0.97, s * 2.04)); lattice(f, GATE, z0, z1, 1.1, 4.4); B.block((GATE - 0.06, 1.1, z0), (GATE + 0.06, 4.4, z1), "metal")
+        sign(f, "no_exit", (GATE - 0.12, 1.85, s * 1.52), yaw=90, back="butter")
+
+
+def lattice(m, x, z0, z1, y0, y1, step=0.17):
+    """A folding gate's bars, across the way in: uprights, and crosses riveted to them."""
+    n = max(2, round((z1 - z0) / step)); zs = np.linspace(z0, z1, n + 1)
+    for z in zs:
+        rod(m, "brass", (x, y0, z), (x, y1, z), 0.014, 6)
+    rows = max(1, round((y1 - y0) / 0.62)); ys = np.linspace(y0 + 0.06, y1 - 0.06, rows + 1)
+    for a, b in zip(ys, ys[1:]):
+        for z, w in zip(zs, zs[1:]):
+            rod(m, "steel", (x - 0.012, a, z), (x - 0.012, b, w), 0.007, 5); rod(m, "steel", (x + 0.012, b, z), (x + 0.012, a, w), 0.007, 5)
+    for y in (y0 + 0.02, y1 - 0.02):
+        box(m, "brass", (x - 0.02, y - 0.02, z0), (x + 0.02, y + 0.02, z1), 0.004)
 
 
 def furniture(L, B):

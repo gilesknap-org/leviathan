@@ -1,5 +1,5 @@
 class_name HeightsLevel extends Level
-# Halden Heights: three tokens, a sun that sticks, a parade that starts early, and a cable car.
+# Halden Heights: three tokens, a sun that sticks, and a parade that starts early. Nobody gets out before it is over (gate.gd).
 
 const TOKENS := [&"heights_token_arcade", &"heights_token_golf", &"heights_token_lake"]
 
@@ -20,14 +20,14 @@ static func tokens() -> int:
 
 static func goal() -> String:
 	if Game.flag(&"heights_parade_done"):
-		return "Take the cable car"
+		return "Go back down the stairs to the Kettle"
 	if Game.flag(&"heights_arcade_done") and not Game.flag(&"heights_token_arcade"):
 		return "Take the token from the cashier's cage"
 	match tokens():
 		0: return "Find three brass tokens"
 		1: return "Find two more tokens"
 		2: return "Find the last token"
-	return "Cross the promenade to the cable car"
+	return "Go to the promenade for the parade"
 
 func _ready() -> void:
 	_sort_surfaces()
@@ -79,11 +79,11 @@ func _start() -> void:
 	_wire("GalleryGame", &"won", _on_gallery)
 	_wire("Course", &"holed", _on_hole)
 	_wire("Parade", &"won", _on_parade_won)
-	_wire("CableCar", &"leaving", _on_leaving)
-	_wire("TokenSlot", &"used", _on_slot)
+	way_out(_node("WayOut") as TriggerVolume, func() -> void:
+		if Game.flag(&"heights_parade_done"):
+			finish())
+	_mind_the_way_out()
 	_wire("ParadeCue", &"player_entered", func(_p: Player) -> void: _maybe_parade())
-	if Game.flag(&"heights_parade_done") and Game.flag(&"heights_paid"):
-		_node("CableCar").call(&"admit")
 	var fight := _node("FightArcade") as EncounterZone
 	if Game.flag(&"heights_arcade_done") or fight and fight.running:
 		_node("GalleryGame").set("stopped", true)
@@ -92,9 +92,8 @@ func _start() -> void:
 		Game.set_flag(&"heights_all_tokens")
 	_open_sky(false)
 	if Coop.guest:
-		for id: StringName in [&"heights_lights_out", &"heights_paid"]:
-			if Game.flag(id):
-				_follow(id)
+		if Game.flag(&"heights_lights_out"):
+			_follow(&"heights_lights_out")
 	_mood()
 
 ## The guest's copy: what the host's script has done, told by its flag.
@@ -103,8 +102,6 @@ func _follow(id: StringName) -> void:
 		&"heights_lights_out":
 			(_node("GalleryGame") as HeightsGallery).halt()
 			WorldFx.current.set_power("arcade", false)
-		&"heights_paid":
-			_admit()
 		&"heights_parade_done":
 			_mood()
 
@@ -138,6 +135,8 @@ func _on_flag(id: StringName, value: Variant) -> void:
 		return
 	if Coop.guest:
 		_follow(id)
+	if id == &"heights_parade_done":
+		_mind_the_way_out()
 	if id == &"heights_arcade_done":
 		Game.set_objective(goal())
 	if id in TOKENS:
@@ -147,6 +146,8 @@ func _on_flag(id: StringName, value: Variant) -> void:
 			sky.to(_stage(), 7.0 if tokens() < 3 else 10.0)
 		if tokens() == 3:
 			Game.set_flag(&"heights_all_tokens")
+			# The loudspeaker calls everybody to the promenade
+			Story.direct(&"dh_parade", true)
 			# Whoever waits on the promenade already does not come in again
 			if Coop.host and (_node("ParadeCue") as TriggerVolume).has_player():
 				_maybe_parade()
@@ -213,19 +214,13 @@ func _on_parade_won() -> void:
 	show.global_position = Vector3(0, 2, 24)
 	keep_progress()
 
-func _on_slot(_p: Player) -> void:
-	Game.set_flag(&"heights_paid")
-	_admit()
-
-func _admit() -> void:
-	for i in 3:
-		HeightsParts.chirp(self, "coin", 0.9 + i * 0.12)
-		await get_tree().create_timer(0.32, false).timeout
-	_node("CableCar").call(&"admit")
-
-func _on_leaving() -> void:
-	await get_tree().create_timer(9.0, false).timeout
-	finish()
+## The end of the passage, where everybody came in. One starts there, so it watches only once the parade is
+## over. Then it notices whoever stands in it already.
+func _mind_the_way_out() -> void:
+	if Game.flag(&"heights_parade_done"):
+		_node("WayOut").set_deferred(&"monitoring", true)
+		for handle: Node in find_child("DoorKettle", true, false).find_children("*", "Interactable", false, false):
+			(handle as Interactable).enabled = false
 
 # ---- falls --------------------------------------------------------------
 

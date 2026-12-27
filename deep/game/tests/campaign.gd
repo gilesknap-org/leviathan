@@ -312,11 +312,8 @@ func _leave(id: StringName) -> String:
 			Game.set_flag(&"garden_open")
 			return await _step_into("Play/Leave")
 		&"heights":
-			var car := here.find_child("CableCar", true, false) as Node3D
-			if not car:
-				return "no CableCar"
-			car.call(&"admit")
-			player.place(Transform3D(car.global_basis, car.global_transform * Vector3(0, 0.1, -0.4)))
+			Game.set_flag(&"heights_parade_done")
+			return await _step_into("Play/WayOut")
 		&"kettle":
 			for door in here.find_children("*", "KettleExit", true, false):
 				if door.call(&"is_the_way"):

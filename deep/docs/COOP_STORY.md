@@ -160,7 +160,7 @@ The jetty and the tunnel are a small job. I would do them before the Workings.
 *From reading the scripts, and from the two-machine test of 26 December (40 ms, 2 % loss), which all eight chapters after Station Nine pass: doors, switches, lifts and some fights agree on both sides. It does not play a level to its end. Where I read the end of a level, one player can start it alone, the Workings excepted.* In story order; within a level, the largest first.
 
 - **The Kettle** (twice). Small. Either player's door takes both away at once: it must wait for both. The figure at the round window goes only for the host's eyes.
-- **Halden Heights.** Large. The railway for two. The cable car leaves with one aboard. Golf, telescope and strength tester take over one player's screen: try each from both sides. Falls are minded per machine already. Two scenes.
+- **Halden Heights.** Large. The railway for two. Golf, telescope and strength tester take over one player's screen: try each from both sides. Falls are minded per machine already. Two scenes.
 - **The Cisterns.** Large. The word cards for two. *Cured: with the host down as the last stand stopped, the Eye never opened.* Each machine runs that stand, the stampede and the breath for its own player; they must become one. The tide locks when only one is through. Two scenes, one of them the reveal.
 - **Topside.** Medium. The lighthouse for two. The rope lowers whoever takes it and ends the level for both. The mast: one lifts, one scene. Biscuit follows the host.
 - **The Fever.** Large. The nerve for two drums. A raft on the canal knows one rider. Each machine measures the ride through the bore by its own player. The meeting with the wardens moves only the host, and afterwards the wardens stay by the host. The siege.
@@ -184,7 +184,7 @@ As now, every train throws the points behind it, so each train finds them differ
 
 *Built* (`puzzles/railway/signal_frame.gd`). Found while building: the boards have the colours of the trains, so the signalman could have matched them without a word; for two all three engines are green. Each set of points has its number on a post, with an arrow over it that only the back can see. The levers stand 2.3 m apart. Tried by `test railway_two` (every state of the points and three orders of trains; stopping on the line; saves; going on alone) and by `pair.gd level=heights only=railway` (two processes, real keys, both in both places). New words: `docs/copy/heights_coop_draft.json`.
 
-**The ways out** (built): the cable car waits until both stand in it, the Kettle's doors until both are near and on their feet. Whoever comes first reads "Wait for Moss" or "Wait for Marlow".
+**The ways out** (built): the end of the Heights' passage waits until both stand there, the Kettle's doors until both are near and on their feet. Whoever comes first reads "Wait for Moss" or "Wait for Marlow".
 
 **Golf, telescope, strength tester.** *As they are, whoever plays them as the guest takes over the host's screen, because the host carries out what the guest presses.* Each gets the same cure: the hands and the camera run on the machine of whoever plays, and only what lasts goes to the host.
 
