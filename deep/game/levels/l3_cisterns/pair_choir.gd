@@ -359,6 +359,8 @@ class PipeMouth extends Node3D:
 		_bristle = move_toward(_bristle, thing / 3.0, delta * 2.5)
 		_warm = move_toward(_warm, player / 3.0, delta * 2.0)
 		_shake = move_toward(_shake, float(rings), delta * (12.0 if rings else 1.6))
+		_hair.emission_energy_multiplier = 0.12 + 3.2 * _bristle + 1.5 * _shake
+		_throat.emission_energy_multiplier = 0.05 + 5.0 * _warm
 		var eyes := get_viewport().get_camera_3d()
 		if _laid and eyes and eyes.global_position.distance_squared_to(global_position) > SEEN * SEEN:
 			return
@@ -375,5 +377,3 @@ class PipeMouth extends Node3D:
 			var root := ring * wide * 0.42 + Vector3.BACK * wide * 0.42
 			var long := lerpf(0.55, 1.25, maxf(_bristle, 0.4 * blow))
 			_hairs[i].transform = Transform3D(Basis(Quaternion(Vector3.UP, way)).scaled_local(Vector3(1, long, 1)), root + way * wide * 0.75 * long)
-		_hair.emission_energy_multiplier = 0.12 + 3.2 * _bristle + 1.5 * _shake
-		_throat.emission_energy_multiplier = 0.05 + 5.0 * _warm
