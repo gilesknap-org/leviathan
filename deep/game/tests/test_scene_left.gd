@@ -7,6 +7,8 @@ func run() -> Array[String]:
 	while Game.is_busy():
 		await get_tree().process_frame
 	await _settle()
+	# Its opening has been seen: it would still run in place of the scene, and after this test.
+	Game.openings["l1_station"] = true
 	Game.start_level(&"l1_station")
 	await _settle()
 	var level := Game.level as Level
