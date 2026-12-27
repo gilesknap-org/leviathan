@@ -84,13 +84,11 @@ func _rest() -> void:
 	await _meet("at rest")
 	var foe := _level.get_node(^"Play/Nave/Stalker0") as Enemy
 	if host:
-		foe.global_position = p.to_global(Vector3(0, 0.1, 2.5))
-		foe.reset_physics_interpolation()
-		foe.alert(_player.global_position)
+		_keep_at_it(foe, p.to_global(Vector3(0, 0.1, -1.0)))
 	var came := [false]
 	var up := await _ticks_until(func() -> bool:
-		came[0] = came[0] or p.to_local(foe.global_position).z < -0.5
-		return arms._ready_to_fire(), 12.0)
+		came[0] = came[0] or p._inside.any(func(who: Player) -> bool: return who.global_position.distance_to(foe.global_position) < 4.0)
+		return arms._ready_to_fire(), 25.0)
 	_good(up, "something hunts them in here (inside: %s), and the weapon is up" % came[0])
 	await _meet("up")
 	if host:
@@ -98,6 +96,15 @@ func _rest() -> void:
 	_good(await _ticks_until(func() -> bool: return not foe.alive, 6.0), "it is dead")
 	await _secs(6.0)
 	_good(not arms._ready_to_fire(), "and the weapon rests again")
+
+## In sight of both. By itself it hears nothing more and goes, or stands behind the wall, before the news of it has come to the other side.
+func _keep_at_it(foe: Enemy, spot: Vector3) -> void:
+	while is_instance_valid(foe) and foe.alive:
+		if foe.global_position.distance_to(spot) > 1.5:
+			foe.global_position = spot
+			foe.reset_physics_interpolation()
+		foe.alert(_player.global_position)
+		await _secs(0.3)
 
 # ---- a pump that is held -----------------------------------------------
 
