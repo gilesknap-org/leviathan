@@ -16,8 +16,8 @@ from cavekit import Level
 
 class Island(Level):
     """An open island needs no sea bed: chunks that lie wholly under water are left out."""
-    def _chunk(self, out, key, org, *rest):
-        return 0 if org[1] + self.cell <= -19 else super()._chunk(out, key, org, *rest)
+    def _chunk(self, key, org, *rest, **more):
+        return None if org[1] + self.cell <= -19 else super()._chunk(key, org, *rest, **more)
 
     def check_leaks(self, *args, **more):
         "Open sky and open sea: nothing here is meant to be shut."

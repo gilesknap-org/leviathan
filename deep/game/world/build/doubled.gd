@@ -491,6 +491,7 @@ func _keep_seen(top: Node) -> void:
 	_ray.hit_back_faces = false
 	_ray.hit_from_inside = false
 	_collect(top)
+	_collect_rock(false)
 	for i in items.size():
 		_embody(i)
 	for i in 3:
