@@ -398,4 +398,4 @@ It waits up to fourteen seconds for whoever is near and not on its back yet, and
 
 *Shy Things* as stepping stones, and leading the strider with fruit (*Mahout*): both need new rock or a new body to walk beside, and nobody misses a gate where nobody can fail.
 
-*Checked by* `levels/garden/test/pair_garden.gd` (rooms arrive, small, light, water, duet, strider, last).
+*Checked by* `levels/garden/test/pair_garden.gd` (rooms leave, late, ferry, arrive, small, light, water, duet, strider, ending).

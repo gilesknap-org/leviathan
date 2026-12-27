@@ -1,6 +1,6 @@
 extends "res://levels/l4_fever/test/pair_fever.gd"
 # Two games go through what the Garden asks of two (deep/docs/COOP_STORY.md, section 15).
-#   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/garden/test/pair_garden.gd delay=40 loss=2 most=300 rooms=arrive   or left, late, ferry, small, light, water, duet, strider, last, joined by +
+#   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/garden/test/pair_garden.gd delay=40 loss=2 most=300 rooms=arrive   or leave, late, ferry, small, light, water, duet, strider, ending, joined by +
 
 func play(args: PackedStringArray) -> void:
 	_port = int(args[1])
@@ -33,7 +33,7 @@ func play(args: PackedStringArray) -> void:
 # ---- the first sight ---------------------------------------------------
 
 ## The guest looks out alone and then leaves the game: the scene does not come to a host who stands somewhere else.
-func _left() -> void:
+func _leave() -> void:
 	var scenes: Array[StringName] = []
 	Story.cutscene_started.connect(func(id: StringName) -> void: scenes.append(id))
 	if not host:
@@ -42,7 +42,7 @@ func _left() -> void:
 	await _go_and_come(func() -> void:
 		await _secs(4.0)
 		_good(scenes.is_empty() and not Game.flag(&"garden_seen"), "nothing plays to somebody who is not there: %s" % [scenes]))
-	await _meet("left")
+	await _meet("leave")
 
 ## A cut is healed while the guest is on the way in.
 func _late() -> void:
@@ -235,7 +235,7 @@ func _strider() -> void:
 
 # ---- the last ring -----------------------------------------------------
 
-func _last() -> void:
+func _ending() -> void:
 	if host:
 		for id: StringName in [&"garden_light", &"garden_water", &"puzzle_duet", &"garden_whole"]:
 			Game.set_flag(id)
