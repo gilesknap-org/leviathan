@@ -43,6 +43,11 @@ func play() -> int:
 	if not only or "foreman" in only:
 		await _foreman_gets_about()
 		await _afresh()
+	if not only or "words" in only:
+		await _advice(false)
+		await _afresh()
+		await _advice(true)
+		await _afresh()
 	if not only or "secrets" in only:
 		await _hidden()
 		await _ways_out()
@@ -494,6 +499,25 @@ func _load_during_scene() -> void:
 	player.invulnerable = true
 	_say(Game.checkpoint_id == "Play/CheckFloor" and SaveFile.read().checkpoint == "Play/CheckFloor", "loading CheckFloor during it stays at %s, saved as %s" % [Game.checkpoint_id, SaveFile.read().checkpoint])
 	_say(bool(Game.flag(&"l2_pump_seen")) and not (level.get_node("Play/CheckPump") as Checkpoint).used and player.global_position.y < -35.0, "the pump hall is as it was then, the player at %s" % player.global_position.snapped(Vector3.ONE * 0.1))
+
+## What Tully says about who waits below, with a voice: on the way down, but for the line that has its old place.
+func _advice(grapple: bool) -> void:
+	Game.loadout = Loadout.from_dict({weapons = ["spanner", "rivet_gun"] + (["grapple"] if grapple else [])})
+	var heard := []
+	var note := func(id: StringName) -> void: heard.append([id, Story._voice.playing, Engine.get_physics_frames(), (level.get_node("Play/Lift") as WorkingsLift).moving])
+	Story.line_started.connect(note)
+	var lift := level.get_node("Play/Lift") as WorkingsLift
+	player.global_position = lift.global_position + Vector3(0, 0.4, 1.0)
+	await _frames(30)
+	lift.go(1)
+	while lift.moving:
+		await _frames(1)
+	var from := Engine.get_physics_frames()
+	await _frames(60 * 40)
+	Story.line_started.disconnect(note)
+	var want := &"d2_boss" if grapple else &"d2_boss_bare"
+	var mine := heard.filter(func(h: Array) -> bool: return String(h[0]).begins_with("d2_boss"))
+	_say(mine.size() == 1 and mine[0][0] == want and mine[0][1] and mine[0][3] == not grapple, "%s the grapple Tully says %s, %.1f s after the lift has stopped" % ["with" if grapple else "without", mine, (mine[0][2] - from) / 60.0 if mine else -1.0])
 
 ## A gap or a lip in front of a room's door is stepped over by bots and tripped on by people.
 func _thresholds() -> void:
