@@ -165,6 +165,7 @@ func _pump(id: String, at: Vector3, yaw: float) -> void:
 	m.drum("steel_dark", 0.125, 0.05, Vector3(0, 0.12, -0.34), 18)
 	for s: float in [-1.0, 1.0]:
 		m.block("steel_dark", Vector3(0.025, 0.2, 0.09), Vector3(s * 0.09, 1.14, -0.12), 0.004)
+	m.block("steel_dark", Vector3(0.22, 0.02, 0.025), Vector3(0.17, 0.98, -0.12), 0.003)
 	m.solid_box(Vector3(0.4, 1.1, 0.5), Vector3(0, 0.55, -0.24), &"wood")
 	m.build(stand, "Stand")
 	var beam := Node3D.new()
@@ -187,26 +188,47 @@ func _pump(id: String, at: Vector3, yaw: float) -> void:
 	h.position = Vector3(0, 1.1, 0.4)
 	stand.add_child(h)
 	_handles.append(h)
-	CoopKit.lamp(stand, Vector3(0.1, 1.75, 0.1), "ffc070", 4.5, 0.9)
+	# One of her lamps on a bracket, to be found by
+	var light := CisternLantern.new()
+	light.name = "Lantern"
+	light.reach = 5.0
+	light.energy = 1.6
+	light.position = Vector3(0.24, 0.6, -0.12)
+	stand.add_child(light)
 
-## A canvas hose from each pump down into its lock, and one between the two that work the same water.
+## A canvas hose from each pump over the ground and down into its lock, and one between the two that work the same water.
 func _hoses() -> void:
 	var m := Mold.new()
-	m.grime = 0.4
+	m.grime = 0.5
 	var ends: Array[Vector3] = [Vector3(-31.9, 0.3, 4.6), Vector3(-39.2, 0.3, 3.6), Vector3(-47.45, 6.4, -8.9), Vector3(-47.3, 6.4, -19.0)]
 	for i in PUMPS.size():
 		var stand := (_beams[i].get_parent() as Node3D)
-		var out := stand.to_global(Vector3(0.0, 0.2, -0.48))
-		var into := ends[i]
-		var lip := _ground(out.lerp(into, 0.35) + Vector3.UP * 1.2) + Vector3.UP * 0.06
-		lip.y = clampf(lip.y, into.y, out.y + 0.3)
-		m.tube("cloth", [out, out.lerp(lip, 0.5) + Vector3.UP * 0.02, lip, Vector3(into.x, lerpf(lip.y, into.y, 0.45), into.z), into], 0.045, 8, true, 4)
+		m.tube("rope", _lie([stand.to_global(Vector3(0.0, 0.2, -0.46)), stand.to_global(Vector3(-0.35, 0.1, -0.75)), ends[i]]), 0.04, 8, true, 3)
 	# Along the wall of the tunnel from the one lock to the other
-	var way: Array[Vector3] = []
-	for at: Vector3 in [Vector3(-41.6, 7.0, 3.0), Vector3(-43.0, 7.6, 2.4), Vector3(-44.3, 7.9, 1.0), Vector3(-45.6, 8.6, -0.8), Vector3(-46.5, 9.4, -2.6), Vector3(-46.9, 10.0, -4.4), Vector3(-46.95, 10.4, -5.9)]:
-		way.append(_ground(at) + Vector3.UP * 0.05)
-	m.tube("cloth", way, 0.05, 8, true, 4)
+	var ledge := _beams[1].get_parent() as Node3D
+	m.tube("rope", [ledge.to_global(Vector3(-0.2, 0.16, -0.36)), ledge.to_global(Vector3(-0.5, 0.1, -0.1))] + _lie([_ground(Vector3(-42.3, 7.9, 2.3)) + Vector3.UP * 0.05, Vector3(-43.0, 7.6, 2.2), Vector3(-44.3, 7.9, 1.0), Vector3(-45.6, 8.6, -0.8), Vector3(-46.5, 9.4, -2.6),
+		Vector3(-46.9, 10.0, -4.4), Vector3(-46.95, 10.4, -5.9)]), 0.045, 8, true, 3)
 	m.build(self, "Hoses")
+
+## These corners and the ground between them, every quarter of a metre. Past an edge it hangs straight down.
+func _lie(corners: Array) -> Array:
+	var way := [corners[0]]
+	var last: Vector3 = corners[0]
+	for i in range(1, corners.size()):
+		var to: Vector3 = corners[i]
+		var from: Vector3 = corners[i - 1]
+		var steps := maxi(1, ceili(Vector2(to.x - from.x, to.z - from.z).length() / 0.25))
+		for k in range(1, steps + 1):
+			var at := from.lerp(to, float(k) / steps)
+			var down := _ground(Vector3(at.x, last.y + 0.9, at.z))
+			at.y = down.y + 0.05
+			if at.y < last.y - 1.2:
+				way.append(Vector3(at.x, last.y - 0.25, at.z))
+				way.append(Vector3(at.x, minf(to.y, last.y - 0.5), at.z))
+				return way
+			way.append(at)
+			last = at
+	return way
 
 ## Vance's landing in the second lock, below the way in: from the water or the bed one gets back by it. Not across.
 func _stage() -> void:
