@@ -242,7 +242,7 @@ Any one of them still leads to the middle terrace, and two may choose. So each n
 - *Swap.* The first one up takes the mirror and sends the resting lamp's light down again for the partner. Left alone the mirror looks up the throat of the bell, where both can see that light comes from it.
 - *The spitters* neither see nor hear while the light is on their hole; from the shore that is the east one only. It cannot be there and on a curtain as well.
 - *A fall* ends in the water, a few strokes from the cap. Nothing is saved, and nothing can jam: both lights go back to rest by themselves.
-- *Alone for 30 s, or once both have stood on the terrace:* the hooks are there, the curtains up, the light harmless. Until then `HookFirst`, `HookSecond`, `HookLip` and `HookPerch` are off for two; the perch with its finds is for afterwards.
+- *Alone for 30 s, or once both have stood on the terrace:* the hooks are there, the curtains up, the light harmless. Until then every hook in the bell but `HookHollow` is off for two; the perches with their finds are for afterwards.
 - `test/light.gd` measures what the lamp and the mirror can reach; `test/pair_dive.gd` with `rooms=threads+calm` climbs it.
 
 **3. The Choir: the Listener** (*built*, `pair_choir.gd`). In the nave, beside Vance's horn and bench, stands a board (43, 4.85, 1.9): the two galleries and the way across, in brass, as they run up there, and a pipe to each of five places: `Low`, `LowThreads`, `High`, `HighThreads`, `Loft`. Threads hang across both galleries below the loft, and they draw up only while the pipe beside them rings. Whatever hunts by ear goes to look where it rings. So:
@@ -277,3 +277,40 @@ The host runs these, and each machine shows them: the last stand and what flees 
 ### Order
 
 1. The level safe for two, start to end, by the ways of one player. 2. The word cards. 3. The Lock-keepers. 4. The Threads. 5. The Choir. 6. The Air Line. It may be offered to two after steps 1 to 3, with the Threads and the Choir as one player has them, as long as both can use those ways; a whole safe level comes before more rooms. Before that it is played through by two processes.
+
+## 13. Topside for two
+
+*27 December 2026. Built in one go under the standing order to go straight on; not reviewed yet.*
+
+The level's word is **light**: one gives it, the other bends it. The map stays: no rock is cut or added. One player's level is not touched; what is new is there only with two.
+
+### The main puzzle: the lamp room
+
+The slats, the lens, the prisms, the four marks and the answer stay (`puzzles/lens/sun_shutter.gd`). A sliding board stands between the panes and the slats and falls to by itself; a cord by the window holds it open. A dust sheet hangs before the marks.
+
+| | At the window | At the prisms |
+|---|---|---|
+| **Does** | holds the cord; there is sun for as long as they do | turns the prisms, and the slats |
+| **Knows** | which marks are lit and what goes out to sea: from there one looks in behind the sheet | where each bar goes and how a prism bends it; the rule on the wall |
+| **Cannot** | touch a slat or a prism without letting go of the light | see a mark: the sheet hides all four from wherever a prism can be reached |
+
+*They say:* "Harbour's on. Two in the sea, high up." "Then I'll shut one." *Why it needs both:* in the dark there are no bars to turn by and nothing counts, however it stands. *First step:* the board stands open for seven seconds as they come in. *A try and a success:* each mark that catches light rings; when all four have it the horns answer along the coast, the sheet comes down and the board stays open. *Alone for 30 s,* or having asked Tully: board open, sheet down, the puzzle for one. Saved is where slats and prisms stand, as now, so an old save loads.
+
+### The fallen mast
+
+Two bars, one at each end of what must come up, 5.2 m apart (`levels/topside/pair_mast.gd`). One end alone comes up a hand's breadth, groans and lies down again, and the screen says why; together it goes up in a second and a half. Alone for 30 s, or when the other has left, it is lifted as by one.
+
+### What had to become one thing for both
+
+- **Biscuit** is one: the host's. It keeps to whoever is clearly nearer, and to whoever strokes it. The guest's shows place, clip, mood and what is in its mouth, fifteen times a second.
+- **The way down:** the one rope takes both at the same time, one above the other; before, only whoever pressed went.
+- **The kite:** one flies it, both see it fly, and both are shown the picture.
+- **The boat:** the hauls, and the hauls that come to nothing, are seen and heard by both.
+- **The drill** falls silent for both. Whoever drops into the hole is thrown out by their own machine.
+- After both scenes the two stand 1.2 m apart (`coop/tests/stands.gd` looks at every scene in the game).
+
+### Left out
+
+A second kite and a climb by the cliffs: both would need new rock, or be the same task twice.
+
+*Checked by* `levels/topside/test/pair_top.gd` (rooms lens, mast, kite, drill, boat, sneeze, descend).

@@ -111,7 +111,7 @@ func run(delta: float) -> void:
 	_listen(delta)
 	var below := Coop.together() and Coop.players().all(func(p: Player) -> bool: return BELOW.has_point(p.global_position))
 	_puzzled = _puzzled + delta if below else 0.0
-	Pair.hear(&"d3_choir_two", _puzzled > 75.0)
+	Pair.hear(&"d3_choir_two", not one and _puzzled > 75.0)
 
 ## A knock rings out at the far end, not at the board. Threads or none, that is told by the sound of it.
 func _knock_on(i: int) -> void:
