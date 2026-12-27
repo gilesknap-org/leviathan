@@ -449,9 +449,10 @@ def bunks(L):
             m.box(("fabric_blanket", "tarp")[i // 2], (0.075, 1.95, 0.05), (x + (k if i % 2 == 0 else -k) * 0.068, 1.12, 7.46 + 0.02 * (k % 2)), (k % 2) * 30 - 15, bevel=0.02, wear=0.0, grime=0.3)
     for x0 in (-6.6, -3.9):
         m.rod("brass", (x0, 2.12, 7.46), (x0 + 2.1, 2.12, 7.46), 0.012)
-    line = Mesh(); line.tube("rope", [(-0.08, 2.43, 6.55), (-0.3, 2.42, 6.55)] + [(x, 2.42 - 0.12 * math.sin(math.pi * (-0.3 - x) / 4.1), 6.58) for x in np.linspace(-0.8, -4.25, 12)], 0.004, 5); L.mesh(line, solid=False, name="Rope")   # washing
-    for i, (c, w, h) in enumerate((("fabric_white", 0.46, 0.5), ("fabric_blanket", 0.3, 0.36), ("fabric_white", 0.22, 0.26), ("fabric_blanket", 0.46, 0.5), ("tarp", 0.36, 0.56), ("fabric_white", 0.1, 0.24), ("fabric_blanket", 0.1, 0.24))):
-        x = -0.8 - i * 0.55; shell.cloth(m, c, w, h, x, 2.42 - 0.12 * math.sin(math.pi * (-0.3 - x) / 4.1), 6.58, RNG.uniform(-6, 6), seed=i)
+    sags = lambda x: 2.385 - 0.05 * math.sin(math.pi * (-0.3 - x) / 4.1)   # washing, along the wall and out of everybody's eyes
+    line = Mesh(); line.tube("rope", [(-0.08, 2.43, 6.2)] + [(x, sags(x), 6.2) for x in np.linspace(-0.3, -4.22, 14)] + [(-4.22, 2.41, 6.2)], 0.004, 5); L.mesh(line, solid=False, name="Rope")
+    for i, (c, w, h) in enumerate((("fabric_white", 0.46, 0.38), ("fabric_blanket", 0.3, 0.3), ("fabric_white", 0.22, 0.24), ("fabric_blanket", 0.46, 0.38), ("tarp", 0.36, 0.42), ("fabric_white", 0.1, 0.24), ("fabric_blanket", 0.1, 0.24))):
+        x = -0.8 - i * 0.55; shell.cloth(m, c, w, h, x, sags(x), 6.2, RNG.uniform(-6, 6), seed=i)
     m.box("fabric_white", (0.4, 0.09, 0.3), (-6.2, 0.63, 7.95), 90, bevel=0.04, wear=0.0)
     L.mesh(m, solid=False, name="Curtains")
     L.light("fill", -5.4, 1.0, 7.75, color="ffa458", energy=0.8, reach=2.6); pendant(L, -3.2, 2.2, 6.7, energy=2.2, reach=3.0, scale_by=0.75); pendant(L, -6.0, 2.2, 6.7, "kettle_c", energy=2.2, reach=3.0, scale_by=0.75)
