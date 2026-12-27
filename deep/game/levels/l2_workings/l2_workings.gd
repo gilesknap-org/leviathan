@@ -16,6 +16,8 @@ const SLEEPERS := {
 	&"FightTerrace": AABB(Vector3(38, 2.4, -34), Vector3(54, 14, 26)),
 }
 const COUNT_LEFT: Array[String] = ["", "Find one more fuse", "Find two more fuses"]
+const LIFT := "Take the lift down"
+const SUPPER := "Take the food hoist up to the Kettle or the lift down"
 const MISSING: Array[String] = ["", "One fuse missing", "Two fuses missing", "Three fuses missing"]
 
 @onready var lift: WorkingsLift = $Play/Lift
@@ -137,6 +139,7 @@ func _restore() -> void:
 		_asleep.append(id)
 		_rouse(_fight(id), false)
 	_begun = true
+	_mark_hoist()
 
 func _fight(id: StringName) -> EncounterZone:
 	return get_node("Play/" + id) as EncounterZone
@@ -390,13 +393,63 @@ func _fit() -> void:
 	_label_board()
 	if _fitted() == 3:
 		Game.set_flag(&"l2_power")
-		Game.set_objective("Take the lift down")
+		Game.set_objective(LIFT)
 		Fx.shake(0.3, board.global_position, 30.0)
+		_ring_for_supper()
 	else:
 		Game.set_objective(COUNT_LEFT[3 - _fitted()])
 		# The other two fuses have a checkpoint each by the board
 		if alone:
 			keep_progress($Play/CheckFitEast)
+
+# ---- supper --------------------------------------------------------------
+
+## The hoist's bell, once there is nothing left to do up here but leave: home is up there, and after the lift it is a long way off.
+## Nobody has to go. Flags: l2_supper once it has rung, l2_supped once somebody has been up, or has taken the lift instead.
+func _mark_hoist() -> void:
+	var hoist := get_node_or_null("Play/KettleHoist") as Interactable
+	if not hoist:
+		return
+	var mark := ObjectiveMarker.new()
+	mark.name = "BearingHoist"
+	mark.when_flag = &"l2_supper"
+	mark.until_flag = &"l2_supped"
+	add_child(mark)
+	mark.global_position = hoist.global_position
+	if Game.flag(&"l2_supped") and Game.objective == SUPPER:
+		Game.set_objective(LIFT)
+	elif Game.flag(&"l2_power") and lift.stop == 0:
+		_ring_for_supper()
+
+func _ring_for_supper() -> void:
+	if Coop.guest or Game.flag(&"l2_supped") or not Game.has_level(&"kettle"):
+		return
+	for turn in 4:
+		var calm := 0.0
+		while calm < (3.0 if turn == 0 else 14.0):
+			await get_tree().create_timer(0.5, false).timeout
+			if not is_inside_tree() or Game.flag(&"l2_supped"):
+				return
+			calm = 0.0 if Game.in_combat() or Story.in_cutscene else calm + 0.5
+		if turn == 0:
+			Game.set_flag(&"l2_supper")
+			Game.set_objective(SUPPER)
+		Coop.tell(self, &"supper")
+
+func coop_told(what: StringName, _value: Variant) -> void:
+	if what != &"supper":
+		return
+	var hoist := get_node("Play/KettleHoist") as Node3D
+	for i in 3:
+		var ring := HouseSound.play(&"desk_bell", hoist, 6.0)
+		if ring:		# across the whole yard
+			ring.unit_size = 10.0
+			ring.max_distance = 90.0
+		await get_tree().create_timer(0.45, false).timeout
+
+func _supped() -> void:
+	Game.set_flag(&"l2_supped")
+	Game.set_objective(LIFT)
 
 func _on_zone(entered: Zone, first: bool) -> void:
 	if entered.name == "ZoneYard":
@@ -425,6 +478,7 @@ func _on_lever(_player: Player) -> void:
 		return
 	if lift.stop == 0:
 		Game.set_flag(&"l2_riding")
+		_supped()
 		lever.enabled = false
 		lift.go(1)
 	elif foreman_fight.done:
