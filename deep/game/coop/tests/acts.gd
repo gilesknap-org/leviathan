@@ -2175,6 +2175,99 @@ func cue() -> void:
 	await meet("cue over")
 	await compare("cue")
 
+## The three tokens are pointed out: the winner's view turns to each, the other's is let alone, and the other one takes it.
+func tokens_host() -> void:
+	await _tokens(true)
+
+func tokens_guest() -> void:
+	await _tokens(false)
+
+func _tokens(by_host: bool) -> void:
+	if not await _in_there():
+		return
+	me.invulnerable = true
+	var won := host == by_host
+	var who: Player = me if won else Coop.partner_of(me)
+	if host:
+		Game.set_flag(&"heights_seen_sea")
+	for title: String in ["TokenArcade", "RailwayToken", "TokenLake"]:
+		var token: HeightsToken = level.get_node("Play/" + title)
+		var from: Array = {TokenArcade = [Vector3(14, 0.65, 39.6), Vector3(17, 0.65, 40.0)], RailwayToken = [Vector3(25.0, 0.65, -19.0), Vector3(28.0, 0.65, -18.5)],
+			TokenLake = [Vector3(-37.5, 0.25, 35.0), Vector3(-31.5, 0.25, 35.5)]}[title]
+		var spot: Vector3 = from[0 if won else 1]
+		var turned := [false, 0.0]
+		check(not token.known() and not token.cue.visible, title + ": nothing is said of it before")
+		await meet(title)
+		match title:
+			"TokenArcade":
+				_away_from(token, spot)
+				await meet("fight")
+				var fight: EncounterZone = level.get_node("Play/FightArcade")
+				if host:
+					fight.start()
+					await until(func() -> bool:
+						for e: Enemy in fight._alive.duplicate():
+							if is_instance_valid(e) and e.alive and e.damaged.is_connected(token._on_hit):
+								e.take_hit(Hit.make(9999.0, &"blast", who, e.global_position, Vector3.UP))
+						return fight.done, 60.0)
+					check(fight.done and token._hand == who, "the fight is won by the %s" % ("host" if by_host else "guest"))
+			"RailwayToken":
+				var room: RailwayPuzzle = level.find_children("*", "RailwayPuzzle", true, false)[0]
+				if won:
+					_at_the_table(room, true)
+					await wait(1.0)
+					face(room.frame._go.use_point())
+					await until(func() -> bool: return me.interact.target == room.frame._go, 2.0)
+					await hold(KEY_E, 0.6)
+				await meet("go")
+				if host:
+					check(token._hand == who, "it knows who held GO")
+				_away_from(token, spot)
+				await wait(0.5)
+				await meet("solved")
+				if host:
+					Game.set_flag(&"puzzle_railway")
+			"TokenLake":
+				if host:
+					(level.get_node("Play/FightLove/Stalker0") as Enemy).take_hit(Hit.make(9999.0, &"blast", me, me.global_position, Vector3.UP))
+				await until(func() -> bool: return not Game.in_combat(), 5.0)
+				await meet("quiet")
+				if not won:
+					# The second on the island
+					await until(func() -> bool: return bool(Game.flag(HeightsToken.LAKE)), 8.0)
+				_away_from(token, spot)
+		check(await until(func() -> bool: return token.known(), 40.0), title + ": it is out")
+		var yaw := me.view.yaw
+		var began := Time.get_ticks_msec()
+		var words := false
+		while Time.get_ticks_msec() - began < 9000:
+			await get_tree().process_frame
+			turned[0] = turned[0] or token.cue._turning
+			turned[1] = maxf(turned[1], absf(wrapf(me.view.yaw - yaw, -PI, PI)))
+			words = words or token.cue.visible and token.cue._words.modulate.a > 0.5
+		var off := rad_to_deg(me.view.forward().angle_to(token.global_position - me.view.aim_origin()))
+		if won:
+			check(turned[0] and off < 4.0, "%s: the winner's view turns to it, %.0f degrees, and is %.1f off" % [title, rad_to_deg(turned[1]), off])
+		else:
+			check(not turned[0] and turned[1] == 0.0, "%s: the other's view is let alone, it moved by %.3f degrees" % [title, rad_to_deg(turned[1])])
+		check(words and token.cue.visible, title + ": both have the words and the mark")
+		var before := HeightsLevel.tokens()
+		await meet("shown")
+		if not won:
+			_stand({TokenArcade = Vector3(20.5, 0.65, 39.6), RailwayToken = Vector3(26.7, 0.65, -22.1), TokenLake = Vector3(-34, 0.25, 36.3)}[title])
+			await wait(0.3)
+			await press(token)
+		check(await until(func() -> bool: return level.get_node_or_null("Play/" + title) == null, 4.0), title + ": the other takes it, and it is gone with its mark")
+		await wait(0.5 + Coop.link.round_trip)
+		check(HeightsLevel.tokens() == before + 1, "%s: counted once, %d" % [title, HeightsLevel.tokens()])
+		await meet("taken")
+	await compare("tokens")
+
+## Stand there with one's back to it.
+func _away_from(thing: Node3D, at: Vector3) -> void:
+	_stand(at)
+	me.view.set_facing(atan2(at.x - thing.global_position.x, at.z - thing.global_position.z) + PI, 0.0)
+
 ## Until the time is up, one shot every 0.7 s at the best duck near this one's half.
 func _shoot_them(stall: HeightsGallery) -> void:
 	var time := 0.0
