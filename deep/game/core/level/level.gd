@@ -69,7 +69,8 @@ func _begin() -> void:
 		if intro_cutscene:
 			var seen: bool = Game.openings.has(String(level_id))
 			await Story.cutscene(intro_cutscene, seen)
-			if not seen and is_inside_tree():
+			# Left in the middle of it, the save may already be another one's
+			if not seen and is_inside_tree() and process_mode != PROCESS_MODE_DISABLED:
 				Game.openings[String(level_id)] = true
 				Game.save_completed()
 	_start()

@@ -68,6 +68,8 @@ func _mend() -> void:
 	if BREAKERS.keys().all(func(f: StringName) -> bool: return Game.flag(f)) and not Game.flag(&"l1_breakers"):
 		(find_child("DoorBridge") as Door).open()
 		_count()
+	elif BREAKERS.keys().filter(func(f: StringName) -> bool: return bool(Game.flag(f))).size() == 2 and not Game.flag(&"l1_second"):
+		_count()
 	# By the lever as well: a chapter begun again may still have the flag from the last time
 	if Game.flag(&"l1_lift") and (find_child("LiftSwitch") as Switch).is_on:
 		finish()
