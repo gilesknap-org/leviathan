@@ -3,6 +3,10 @@ class_name Hud extends CanvasLayer
 
 const NEW_OBJECTIVE := 8.0
 const FIRST_OBJECTIVE := 11.0
+## How long the map's button is held down where it also has Tully say it again.
+const HOLD := 0.35
+## How long after a clue the button for hearing it again is shown.
+const OFFERED := 15.0
 
 var level: Level
 var player: Player
@@ -12,8 +16,14 @@ var screen := ScreenFx.new()
 var prompt := PromptLabel.new()
 var wheel := WeaponWheel.new()
 var hints := Hints.new()
+## Those who say how something works, the most pressing first. They take turns: see may_teach().
+var teachers: Array[Control] = [hints]
 
 var _root := Control.new()
+var _held := -1.0
+var _again := PromptLabel.new()
+var _offer := 0.0
+var _kept := PromptLabel.new()
 var _place := VBoxContainer.new()
 var _place_fade: Tween
 var _notices := VBoxContainer.new()
@@ -57,6 +67,15 @@ func _ready() -> void:
 	_root.add_child(prompt)
 	hints.setup(player)
 	_root.add_child(hints)
+	for line: PromptLabel in [_again, _kept]:
+		line.alignment = BoxContainer.ALIGNMENT_CENTER
+		line.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+		line.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		line.modulate.a = 0.0
+		_root.add_child(line)
+	_again.offset_top = -52
+	_again.offset_bottom = -52
+	Story.clue_given.connect(func() -> void: _offer = OFFERED + Story.voice_length(StringName(Clues.last()), ""))
 	_build_notices()
 	player.interact.focus_changed.connect(_on_focus)
 	player.sensed.connect(func(_p: Vector3, _d: float) -> void: _show_objective(3.5))
@@ -83,8 +102,60 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed(&"pause"):
 		open_screen("res://ui/pause_menu.gd")
-	elif not Story.in_cutscene and (event.is_action_pressed(&"map") or event.is_action_pressed(&"journal")):
-		open_screen("res://ui/notebook.gd", {page = Notebook.MAP if event.is_action_pressed(&"map") else Notebook.JOURNAL})
+	elif Story.in_cutscene:
+		return
+	elif event.is_action_pressed(&"map"):
+		if event.is_action(&"replay") and Clues.last():
+			_held = 0.0
+		else:
+			_open_book(Notebook.MAP)
+	elif event.is_action_pressed(&"journal"):
+		_open_book(Notebook.JOURNAL)
+	elif event.is_action_pressed(&"replay"):
+		Story.say_again()
+
+func _open_book(page: int) -> void:
+	open_screen("res://ui/notebook.gd", {page = page})
+
+## One button for the map and for hearing Tully again: a tap or a hold.
+func _tap_or_hold(delta: float) -> void:
+	if _held < 0.0:
+		return
+	if _open or not player.alive or Story.in_cutscene:
+		_held = -1.0
+	elif not Input.is_action_pressed(&"map"):
+		_held = -1.0
+		_open_book(Notebook.MAP)
+	else:
+		_held += delta
+		if _held >= HOLD:
+			_held = -1.0
+			Story.say_again()
+
+# ---- how things work ---------------------------------------------------
+
+## One at a time. The next waits until this one has had its time, and whoever is less pressing until nobody else is waiting.
+func may_teach(who: Control) -> bool:
+	for other in teachers:
+		if other != who and (other.sign_up() or other.waits() and teachers.find(other) < teachers.find(who)):
+			return false
+	return true
+
+func _show_prompts(delta: float) -> void:
+	var calm := player.alive and player.controlled and not Story.in_cutscene and not Game.in_combat()
+	if calm:
+		_offer -= delta
+	_again.modulate.a = move_toward(_again.modulate.a, 1.0 if calm and _offer > 0.0 else 0.0, delta * 4.0)
+	_again.set_text(HowTo.again(), Look.play_size(19))
+	# Under whatever is being explained: where it can be read again.
+	var up: Control
+	for who in teachers:
+		up = up if up else who.sign_up()
+	if up:
+		_kept.offset_top = up.offset_top + Look.play_size(42)
+		_kept.offset_bottom = _kept.offset_top
+		_kept.set_text(HowTo.kept(), Look.play_size(17), Look.DIM)
+	_kept.modulate.a = up.modulate.a if up else move_toward(_kept.modulate.a, 0.0, delta * 4.0)
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready() and not Settings.volatile:
@@ -250,7 +321,9 @@ func show_place(text: String) -> void:
 	if _place.modulate.a < 0.1:
 		_announce(text, 34, 3.0)
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_tap_or_hold(delta)
+	_show_prompts(delta)
 	if _objective_due > 0.0 and player.alive and player.controlled and not Story.in_cutscene:
 		_show_objective(_objective_due)
 	if Game.in_combat():

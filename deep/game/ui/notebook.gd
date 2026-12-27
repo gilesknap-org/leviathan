@@ -7,6 +7,7 @@ const NAMES: Array[String] = ["Map", "All places", "Journal"]
 var page := MAP
 var _tabs := HBoxContainer.new()
 var _leaf: Screen
+var _back := false
 
 ## Whether there is a map where the player is. The course has none, and then this is only the journal.
 static func has_map() -> bool:
@@ -34,6 +35,9 @@ static func _middle(glyph: Glyph) -> Glyph:
 	return glyph
 
 func turn(to: int) -> void:
+	# Turning back from the map one comes to the last part of the journal, turning on to it the first.
+	if to == JOURNAL and page in [MAP, PLACES] and _leaf:
+		JournalScreen.tab = JournalScreen.STORY if _back else JournalScreen.HINTS
 	page = to if has_map() else JOURNAL
 	for i in NAMES.size():
 		(_tabs.get_child(i + 1) as Button).set_pressed_no_signal(i == page)
@@ -63,6 +67,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	else:
 		return
 	get_viewport().set_input_as_handled()
+	_back = event.is_action_pressed(&"tab_left")
 	if to == page:
 		Sfx.play(&"ui_back")
 		close()

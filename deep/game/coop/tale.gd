@@ -125,6 +125,8 @@ func _on_checkpoint() -> void:
 @rpc("authority", "call_remote", "reliable")
 func _saved(copy: Dictionary, reached: bool) -> void:
 	_copy = copy
+	# One of them may have been said while this machine could not hear it.
+	Game.clues = (copy.get("clues", []) as Array).duplicate(true)
 	if reached:
 		Sfx.play(&"checkpoint")
 		Game.checkpoint_reached.emit()

@@ -35,6 +35,8 @@ const TABLE := {
 	weapon_4 = ["Arc lance", [KEY_4], []],
 	map = ["Map", [KEY_M], ["b4"]],
 	journal = ["Journal", [KEY_J], []],
+	# On the pad it shares the map's button, and there it has to be held: see Hud.
+	replay = ["Tully's last clue again", [KEY_T], ["b4"]],
 	pause = ["Pause", [KEY_ESCAPE], ["b6"]],
 }
 # The pad column above is laid out as Halo is today, with this game's extra moves on the buttons

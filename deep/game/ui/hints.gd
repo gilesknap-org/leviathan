@@ -1,11 +1,11 @@
 class_name Hints extends PromptLabel
 # Says once per game what a button does, when it first matters and nothing is going on. Only the way
-# to heal is worth saying in a fight.
+# to heal is worth saying in a fight. All of it stays in Journal, Hints: see HowTo.
 
 ## They have been getting no nearer to what they are after.
 signal lost
 
-const SHOWN_FOR := 7.0
+const SHOWN_FOR := 15.0
 ## Seconds without getting nearer before the objective is shown again, and before the way to ask for it is.
 const ASTRAY := 45.0
 const WANDERING := 170.0
@@ -19,8 +19,6 @@ const HEIGHT_AIMING := 306.0
 
 var player: Player
 
-const SENSE := "{sense} Show the objective and where to go"
-
 ## Flags are the host's. What a second player has been told is remembered here.
 static var _told := {}
 
@@ -29,6 +27,8 @@ var _left := 0.0
 var _gap := 7.0
 var _walked := 0.0
 var _about: Array[StringName] = []
+## What a fight broke into: [text, about, seconds left].
+var _put_by := []
 var _aim := ""
 var _nearest := INF
 var _astray := 0.0
@@ -56,36 +56,58 @@ func _process(delta: float) -> void:
 	if Story.in_cutscene:
 		modulate.a = 0.0
 		return
-	modulate.a = move_toward(modulate.a, 1.0 if _left > 0.0 else 0.0, delta * 4.0)
+	var healing := &"heal" in _about
+	var away := not player.alive or not player.controlled or Game.in_combat() and not healing
+	modulate.a = move_toward(modulate.a, 1.0 if _left > 0.0 and not away else 0.0, delta * 4.0)
 	if _left > 0.0:
-		_left -= delta
-		# Done once is understood.
-		if _about.any(func(a: StringName) -> bool: return Input.is_action_just_pressed(a)):
-			_left = minf(_left, 1.5)
-		if not player.alive or Game.in_combat() and not &"heal" in _about:
-			_left = 0.0
+		if not away:
+			_left -= delta
+			# The only one that stands in a fight, so it goes once it has been of use.
+			if healing and Input.is_action_just_pressed(&"heal"):
+				_left = minf(_left, 1.5)
+		elif Game.in_combat() and _needs_healing():
+			_put_by = [_source, _about, _left]
+			_heal()
+		return
+	if _put_by:
+		_begin(_put_by[0], _put_by[1], _put_by[2])
+		_put_by = []
 		return
 	_gap -= delta
 	_watch()
 	_mind_the_way(delta)
-	if player.health < HURT and Game.loadout.injectors > 0 and player.alive and player.controlled and not _knows(&"hint_heal"):
-		_say(&"hint_heal", "{heal} Use an injector to heal", [&"heal"])
+	if _needs_healing():
+		_heal()
 		return
-	if _gap > 0.0 or not player.alive or not player.controlled or Game.in_combat():
+	if away or Game.in_combat():
 		return
 	_walked += Vector2(player.velocity.x, player.velocity.z).length() * delta
+	if _gap > 0.0 or not (player.get_parent() as Level).hud.may_teach(self):
+		return
 	if _walked > WALKED and not _knows(&"hint_sprint"):
 		_say(&"hint_sprint", sprint_text(), [&"sprint", &"dash"])
 	elif _walked > WALKED * 3.0 and not _knows(&"hint_sense"):
-		_say(&"hint_sense", SENSE, [&"sense"])
+		_say(&"hint_sense", HowTo.text("sense"), [&"sense"])
 	elif _astray > WANDERING and not _knows(&"hint_sense_again"):
-		_say(&"hint_sense_again", SENSE, [&"sense"])
+		_say(&"hint_sense_again", HowTo.text("sense"), [&"sense"])
 	elif player.arsenal.current == &"spanner" and not _knows(&"hint_swing"):
-		_say(&"hint_swing", "{fire} Swing the spanner", [&"fire"])
+		_say(&"hint_swing", HowTo.text("swing"), [&"fire"])
 	elif player.arsenal.current == &"rivet_gun" and not _knows(&"hint_aim"):
-		_say(&"hint_aim", "{fire} Shoot   {aim} Aim for the glowing parts", [&"aim"])
+		_say(&"hint_aim", HowTo.text("aim"), [&"aim"])
 	elif player.arsenal.owned().size() > 1 and not _knows(&"hint_wheel"):
-		_say(&"hint_wheel", "Tap {weapon_wheel} to switch weapons. Hold to choose.", [&"weapon_wheel"])
+		_say(&"hint_wheel", HowTo.text("wheel"), [&"weapon_wheel"])
+
+func _needs_healing() -> bool:
+	return player.health < HURT and Game.loadout.injectors > 0 and player.alive and player.controlled and not _knows(&"hint_heal")
+
+func _heal() -> void:
+	_say(&"hint_heal", HowTo.text("heal"), [&"heal"])
+
+func sign_up() -> Control:
+	return self if _left > 0.0 else null
+
+func waits() -> bool:
+	return not _put_by.is_empty()
 
 ## How long they have been getting no nearer to what they are after, on foot and in peace.
 func _mind_the_way(delta: float) -> void:
@@ -154,10 +176,13 @@ static func sprint_text() -> String:
 
 func _say(flag: StringName, text: String, about: Array[StringName]) -> void:
 	_learn(flag)
+	_begin(text, about, SHOWN_FOR)
+
+func _begin(text: String, about: Array[StringName], time: float) -> void:
 	set_text(text, Look.play_size(23))
 	# Zero width about the middle: it grows both ways from there.
 	offset_left = 0
 	offset_right = 0
 	_about = about
-	_left = SHOWN_FOR
+	_left = time
 	_gap = 4.0

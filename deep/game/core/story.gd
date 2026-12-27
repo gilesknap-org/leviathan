@@ -3,6 +3,8 @@ extends Node
 # The words are in res://core/script.json; voices in res://audio/voice/<id>.ogg.
 
 signal line_started(id: StringName)
+## Tully has just given a clue, which can be heard again from now on.
+signal clue_given
 signal cutscene_started(id: StringName)
 signal cutscene_finished(id: StringName)
 
@@ -11,6 +13,8 @@ const QUIET := 25.0
 ## A direct line that has waited this long is no longer worth saying.
 const STALE := 45.0
 const AFTER_COMBAT := 4.0
+## A clue stays to be read for this long after the voice.
+const LINGER := 2.5
 
 var script_data := {}
 var in_cutscene := false
@@ -175,6 +179,13 @@ func cutscene_scripts() -> Array[GDScript]:
 func say_line(entry: Dictionary) -> void:
 	await _say(StringName(entry.get("id", "")), entry)
 
+## Tully's last clue once more, for this player alone. It is no new line to anybody: nothing is told to the partner's machine,
+## and nothing moves on. Not over somebody who is speaking.
+func say_again() -> void:
+	var id := StringName(Clues.last())
+	if id and not _speaking and not in_cutscene and not _recording:
+		_say(id, find_line(id), true)
+
 ## Cut speech short, on skipping or leaving a level.
 func stop() -> void:
 	_token += 1
@@ -205,7 +216,7 @@ func _stream(id: StringName) -> AudioStream:
 	var path := "res://audio/voice/%s.ogg" % id
 	return load(path) if id and ResourceLoader.exists(path) else null
 
-func _say(id: StringName, entry: Dictionary) -> void:
+func _say(id: StringName, entry: Dictionary, again := false) -> void:
 	_token += 1
 	var mine := _token
 	_speaking = true
@@ -213,12 +224,21 @@ func _say(id: StringName, entry: Dictionary) -> void:
 	var stream := _stream(id)
 	var length := voice_length(id, text)
 	_captions.show_line(entry.get("label", who_name(entry.get("who", ""))), text, length, entry.get("who", ""),
-		stream == null and entry.get("asked", false))
+		again or stream == null and entry.get("asked", false))
 	if stream:
 		_voice.stream = stream
 		_voice.play()
-	line_started.emit(id)
+	var clue := again
+	if not again:
+		clue = Clues.hear(id)
+		line_started.emit(id)
+		if clue:
+			clue_given.emit()
 	await get_tree().create_timer(length + 0.15, false, false, false).timeout
+	if mine != _token:
+		return
+	_speaking = false
+	if clue:
+		await get_tree().create_timer(LINGER, false, false, false).timeout
 	if mine == _token:
-		_speaking = false
 		_captions.clear()

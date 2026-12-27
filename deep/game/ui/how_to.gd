@@ -1,0 +1,104 @@
+class_name HowTo
+# How everything is done, in the words of the prompts that teach it. The one source for those prompts, for Journal, Hints and for
+# Pause, Two-player tools. Never what to do with it: that is for Tully.
+
+const TEXT := {
+	slide = "{crouch} Crouch. While sprinting, slide.",
+	use = "{interact} Use what you are looking at",
+	lamp = "{lamp} Lamp on or off",
+	sense = "{sense} Show the objective and where to go",
+	map = "{map} Map",
+	swing = "{fire} Swing the spanner",
+	aim = "{fire} Shoot   {aim} Aim for the glowing parts",
+	reload = "{reload} Reload",
+	strike = "{melee} Strike with the spanner, whatever you are holding",
+	wheel = "Tap {weapon_wheel} to switch weapons. Hold to choose.",
+	flare = "{flare} Throw a flare",
+	grapple = "{grapple} Fire the grapple",
+	heal = "{heal} Use an injector to heal",
+	point = "Tap {sense} to point. Hold for gestures.",
+	door = "Take a handle each. Both hold {interact}.",
+	help = "Hold {interact} to help your partner up.",
+	clip = "Look at your partner and tap {grapple} to clip on.",
+	ring = "Aim at a ring and tap {grapple} to clip on.",
+	brace = "Stand on solid ground and press {crouch} to brace.",
+	reel = "Pull back to haul in the Line. Push forward to let it out.",
+	hang = "Lean to swing. Hold {grapple} to climb or {crouch} to slide down.",
+	leap = "Press {jump} while hanging to leap off.",
+	unclip = "Look away from rings and your partner. Tap {grapple} to unclip.",
+	hanging = "Tap twice if either of you is hanging.",
+	fork = "Aim at a frill and press {melee} to strike your fork.",
+	trade = "Face each other. Both hold {interact} to swap forks.",
+}
+
+const PARTS := {
+	moving = ["Moving", ["sprint", "slide", "use", "lamp"]],
+	way = ["Finding your way", ["sense", "map", "journal", "again"]],
+	fighting = ["Fighting", ["swing", "strike", "aim", "reload", "wheel", "flare", "grapple", "heal"]],
+	together = ["Together", ["point", "door", "help"]],
+	line = ["The Line", ["clip", "ring", "brace", "reel", "hang", "leap", "unclip", "hanging"]],
+	forks = ["The forks", ["fork", "trade"]],
+}
+
+## Some are put differently for the buttons in use.
+static func text(id: String) -> String:
+	match id:
+		"sprint":
+			return Hints.sprint_text()
+		"journal":
+			return "{%s} Journal" % journal_button()
+		"again":
+			return again()
+	return TEXT[id]
+
+## The pad has no button for the journal; there it is reached through the pause menu.
+static func journal_button() -> StringName:
+	return &"journal" if Controls.current_code(&"journal") != null else &"pause"
+
+static func kept() -> String:
+	return "{%s} Journal, Hints" % journal_button()
+
+static func again() -> String:
+	return ("Hold {replay}" if Controls.same_button(&"replay", &"map") else "{replay}") + " Hear Tully’s last clue again"
+
+## The parts that this player has any use for so far.
+static func parts() -> Array[String]:
+	var out: Array[String] = []
+	for id: String in PARTS:
+		if _has(id) and lines(id):
+			out.append(id)
+	return out
+
+static func _has(part: String) -> bool:
+	match part:
+		"together":
+			return Coop.active
+		"line":
+			return is_instance_valid(CoopLine.current)
+		"forks":
+			return is_instance_valid(Game.level) and Game.level.has_node(^"ForkBox")
+	return true
+
+static func lines(part: String) -> Array[String]:
+	var out: Array[String] = []
+	for id: String in PARTS[part][1]:
+		if _may(id):
+			out.append(text(id))
+	return out
+
+## Nobody is told of a weapon before they have it.
+static func _may(id: String) -> bool:
+	match id:
+		"swing", "strike":
+			return Game.loadout.has_weapon(&"spanner")
+		"aim", "reload":
+			return Game.loadout.has_weapon(&"rivet_gun")
+		"wheel":
+			return Game.loadout.weapons.size() > 1
+		"grapple":
+			return Game.loadout.has_weapon(&"grapple")
+		"map":
+			return Notebook.has_map()
+		"again":
+			return Clues.last() != ""
+	return true
