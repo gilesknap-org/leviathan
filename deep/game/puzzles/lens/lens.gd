@@ -20,6 +20,11 @@ const RIGHT_OPEN := [-2, 0, 1, 3]
 const BEGIN_AT := [2, 3, 4]
 const GOLD := Color("ffc266")
 
+## Two on one machine, for tests.
+static var for_two := false
+
+## Only with two: the board before the sun and the sheet before the marks.
+var shutter: SunShutter
 var _beams := MeshInstance3D.new()
 var _lit := {}
 var _marks := {}
@@ -49,12 +54,28 @@ func follow() -> Dictionary:
 	return out
 
 func _is_right() -> bool:
+	if not sunny():
+		return false
 	var ends := []
 	for row: Array in follow().values():
 		if row[1] not in MARKS or row[1] in ends:
 			return false
 		ends.append(row[1])
 	return ends.size() == MARKS.size()
+
+func sunny() -> bool:
+	return not shutter or shutter.sun
+
+## The board has swung open or shut. In the dark nothing is right yet, however it stands.
+func sun_changed(now: bool) -> void:
+	_refresh(now)
+	if not now:
+		check()
+
+func _aim(player: Player) -> void:
+	super(player)
+	if aimed is RingPiece and shutter and not shutter.reaches(to_local(player.view.aim_origin())):
+		aimed = null
 
 func next_move() -> Array:
 	# Prisms first; they cannot pass each other, so the ones in front go first.
@@ -74,6 +95,8 @@ func next_move() -> Array:
 	return []
 
 func _hint_branch() -> String:
+	if shutter and not shutter.one:
+		return "_d"
 	var hit := follow().values().map(func(r: Array) -> int: return r[1])
 	return "_b" if -5 in hit or 4 in hit else ""
 
@@ -90,7 +113,7 @@ func _refresh(now: bool) -> void:
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var lit := {}
 	var stray := []
-	for j: int in follow():
+	for j: int in follow() if sunny() else {}:
 		var row: Array = follow()[j]
 		var a := Vector3(SUN, slat_y(j), FOCUS.z)
 		var b := Vector3(FOCUS.x - BACK, slat_y(j), FOCUS.z)
@@ -151,6 +174,10 @@ func _celebrate(now: bool) -> void:
 # ---- the lamp room -----------------------------------------------------
 
 func _build() -> void:
+	if Coop.active and Coop.paired or for_two:
+		shutter = SunShutter.new()
+		shutter.name = "SunShutter"
+		shutter.puzzle = self
 	var m := Mold.new()
 	Shell.station(m, size, {lower = "paint_red", upper = "paint_cream", trim = "wood_dark", floor = "wood", boards = true, surface = &"wood", dado = 1.0, rib = 1.5, open = ["left"]})
 	_window(m)
@@ -171,6 +198,8 @@ func _build() -> void:
 	_beams.material_override = glow
 	_beams.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_beams)
+	if shutter:
+		add_child(shutter)
 
 ## The left wall is panes, and beyond them the morning.
 func _window(m: Mold) -> void:
@@ -408,7 +437,23 @@ func stand_for(p: PuzzlePiece) -> Vector3:
 		return Vector3(-3.3, 0, -5.9)
 	return Vector3(1.7, 0, -5.9)
 
+## For pictures: as if somebody had the cord.
+func _shine() -> void:
+	shutter._greeting = 1e6
+
 func views() -> Array:
+	if shutter:
+		return [
+			["dark", Vector3(0.0, 0, -2.6), 0.0, 14.0, ""],
+			["cord", Vector3(-2.9, 0, -4.9), 50.0, 4.0, ""],
+			["lit", Vector3(0.0, 0, -2.6), 0.0, 14.0, "_shine", 1.5],
+			["behind", Vector3(-3.5, 0, -5.7), -77.0, 9.0, ""],
+			["behind_low", Vector3(-3.5, 0, -5.7), -77.0, -8.0, ""],
+			["prisms", Vector3(1.7, 0, -5.9), -40.0, 22.0, ""],
+			["prisms_left", Vector3(0.0, 0, -5.9), -60.0, 20.0, ""],
+			["prisms_right", Vector3(3.9, 0, -5.9), 0.0, 20.0, ""],
+			["down", Vector3(0.0, 0, -2.6), 0.0, 14.0, "solve", 9.0],
+		]
 	return [
 		["all", Vector3(0.0, 0, -2.6), 0.0, 14.0, ""],
 		["slats", Vector3(-2.6, 0, -5.7), 28.0, 32.0, ""],
