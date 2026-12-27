@@ -139,26 +139,13 @@ func _on_zone(next: Zone, first: bool) -> void:
 func _first_sight() -> void:
 	Game.set_flag(&"l5_seen")
 	Music.set_state(&"silence")
-	await _scene(&"cs_heart")
+	await Story.cutscene(&"cs_heart")
 	Game.set_objective("Find a way to the bore")
 	# The lookout saved a step before this scene; without this a death in the yard would bring it back
 	if zone and zone.name == &"Balcony":
 		($Play/Lookout as Checkpoint).activate()
 	await get_tree().create_timer(8.0, false).timeout
 	Music.set_state(&"calm")
-
-## When a scene has put the player somewhere, their view follows a frame late, and for that frame the picture shows where they stood before it
-## (9.5 m back at cs_heart). A scene that runs out ends on a timer, after the view has moved: set the eyes now. One that is skipped ends
-## before the view moves: set them again after that.
-func _scene(id: StringName) -> void:
-	await Story.cutscene(id)
-	_open_eyes()
-	_open_eyes.call_deferred()
-
-func _open_eyes() -> void:
-	for p: Player in get_tree().get_nodes_in_group(&"player"):
-		p.view._process(0.0)
-		p.view.global_position = p.global_position + Vector3.UP * p.motor.eye
 
 func _on_flag(id: StringName, value: Variant) -> void:
 	if not value:
@@ -256,17 +243,21 @@ func _wake_brood() -> void:
 
 func _crack_shell() -> void:
 	var shell := find_child("Shell", true, false) as MeshInstance3D
-	var m: ShaderMaterial = (load("res://levels/l5_engine/materials/infection.tres") as ShaderMaterial).duplicate()
-	shell.material_override = m
+	# The scene has split it already, unless it was skipped before that
+	var m := shell.material_override as ShaderMaterial
+	if not m:
+		m = (load("res://levels/l5_engine/materials/infection.tres") as ShaderMaterial).duplicate()
+		shell.material_override = m
 	EngineStill.let_go(shell)
 	var at := (brood.global_position if is_instance_valid(brood) else shell.global_position) + Vector3.UP * 2.0
-	Sfx.play(&"brood_roar", at, 4.0)
 	Sfx.play(&"sac_burst", at, 4.0, 0.7)
 	for i in 14:
 		Fx.burst(&"blood", at + Vector3(randf_range(-2, 2), randf_range(-1, 2.5), randf_range(-2, 2)), Vector3(randf_range(-1, 1), 0.5, randf_range(-1, 1)), 1.6)
 	Fx.shake(0.7, at, 60.0)
 	var t := create_tween()
-	t.tween_method(func(v: float) -> void: m.set_shader_parameter(&"gone", v), 0.0, 1.1, 1.4)
+	# Below 0.3 nothing shows yet, and by 0.75 there is little left
+	t.tween_method(func(v: float) -> void: m.set_shader_parameter(&"gone", v), 0.3, 0.75, 1.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.tween_method(func(v: float) -> void: m.set_shader_parameter(&"gone", v), 0.75, 1.1, 0.4)
 	t.tween_callback(shell.hide)
 
 func _on_phase(phase: int) -> void:
@@ -300,7 +291,7 @@ func _at_the_wound() -> void:
 	_quiet = 0.1
 	Music.set_state(&"silence")
 	# Down to "Pull it."; the scene tells its two halves apart by l5_pulled
-	await _scene(&"cs_bore")
+	await Story.cutscene(&"cs_bore")
 	pull.enabled = true
 	Game.set_objective("Pull the bore")
 
@@ -328,7 +319,7 @@ func _pulled() -> void:
 	_hush(true)
 	_all_fall()
 	bore.still()
-	await _scene(&"cs_bore")
+	await Story.cutscene(&"cs_bore")
 	# What a host let out as it fell
 	_all_fall()
 	rhythm.begin()
@@ -448,7 +439,7 @@ func _aboard() -> void:
 	player.set_control(false)
 	await ending.prepare()
 	hud.visible = false
-	await _scene(&"cs_ending")
+	await Story.cutscene(&"cs_ending")
 	_last_picture()
 
 ## The camera stays on the empty sea while the numbers go by.
