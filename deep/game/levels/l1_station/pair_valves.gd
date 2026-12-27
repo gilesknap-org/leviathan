@@ -176,13 +176,6 @@ func _half(side: float) -> bool:
 			return true
 	return false
 
-## Said at once, and whatever they do meanwhile: it is no use after the wheels. It only lets others finish, and a fight.
-func _tell() -> void:
-	if Game.flag("said_" + CARDS_LINE) or not Coop.together() or Story._speaking or Story.in_cutscene or Story.playing_recording() or Game.in_combat():
-		return
-	Game.set_flag("said_" + CARDS_LINE)
-	Story.say_line(Story.line("direct", CARDS_LINE).merged({id = CARDS_LINE}))
-
 func _physics_process(_delta: float) -> void:
 	if Coop.guest:
 		return
@@ -193,8 +186,11 @@ func _physics_process(_delta: float) -> void:
 	valves.sealed = both and not valves.done and door.t <= 0.0
 	for c in covers:
 		c.wanted = valves.done or valves.sealed
-	if valves.sealed and not valves.is_routed and covers.all(func(c: Mover) -> bool: return c.is_open()):
-		_tell()
+	# At once, and also if somebody tries a wheel meanwhile: it is no use after the wheels.
+	if Coop.together() and valves.sealed and not valves.is_routed and covers.all(func(c: Mover) -> bool: return c.is_open()):
+		Story.direct(CARDS_LINE, true)
+	else:
+		Story.cancel(CARDS_LINE)
 	# With nobody at the other end there is nobody to ask.
 	if not valves.done and Coop.tale.stranded(AABB(LO, HI - LO).grow(0.5)):
 		valves.done = true

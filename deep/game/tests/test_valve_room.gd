@@ -103,7 +103,7 @@ func _faces(room: PairValves) -> void:
 		var dial := (d[1] as Node3D).get_parent() as Node3D
 		_read(d[0], dial.global_transform.translated_local(Vector3(0, 0, 0.026)), d[2] * 2.0, d[2] * 2.0, [dial] + lids, true)
 	var crest: Node3D = v.get_node(^"Crest")
-	_read("the crest", crest.global_transform.translated_local(Vector3(0, 0, 0.031)), 0.66, 0.66, [crest] + lids)
+	_read("the crest", crest.global_transform.translated_local(Vector3(0, 0, 0.031)), 0.44, 0.44, [crest] + lids)
 	for c in ValveSet.CARDS:
 		var card: Node3D = v._papers.get_node("Card%d" % c)
 		_read("card %d" % (c + 1), card.global_transform.translated_local(Vector3(0, 0, 0.016)), 1.3, 1.5, [card] + lids)
