@@ -48,7 +48,7 @@ def clipboard(m):
     f, uv = outward(v, f, uv, c)
     v, f, uv = thicken(v, f, uv, .0028)
     forms = piece(v, f, uv, np.repeat(W[None], len(v), 0))
-    k = c + ac * .140 - out * .0075
+    k = c + ac * .140 - out * .0068      # bites into the sheets
     clip = add(box(k, al, ac, out, (.088, .026, .007), W, .3), rod(k - al * .036 + ac * .012 - out * .004, k + al * .036 + ac * .012 - out * .004, .0042, W, 8))
     g, ac, al, out, W = held(m, '_r')
     pen = rod(g - ac * .070 - out * .002, g + ac * .072 - out * .002, .0044, W, 8, tip=.012)
@@ -58,7 +58,7 @@ def clipboard(m):
 def stamp(m):
     """A wooden-handled rubber stamp, face down when the thumb is up."""
     g, ac, al, out, W = held(m, '_r')
-    v, f, uv = gear.lathe([(0, .052), (.010, .051), (.0155, .043), (.0135, .032), (.0085, .020), (.0085, -.022), (.013, -.034), (.0135, -.040), (0, -.040)], 12)
+    v, f, uv = gear.lathe([(0, .052), (.010, .051), (.0155, .043), (.0135, .032), (.0085, .020), (.0085, -.022), (.013, -.034), (.0135, -.042), (0, -.042)], 12)      # the end stands in the foot, not on it
     x = np.cross(ac, out)
     v = g + v[:, :1] * out + v[:, 1:2] * x + v[:, 2:] * ac
     f, uv = outward(v, f, uv, g)

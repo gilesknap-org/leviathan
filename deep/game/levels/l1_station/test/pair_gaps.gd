@@ -4,6 +4,7 @@ extends "res://levels/l1_station/test/pair_walk.gd"
 #   rooms=18-18+calm+late    a guest who takes long to load, and a host who throws the last breaker the moment the picture is there
 #   rooms=33-33+calm+late    the same with the lift
 #   rooms=18-18+calm+early   the other way round: the guest is there first, and the host's level is not ready to listen
+#   rooms=18-18+calm+cards   Tully speaks of the three cards as they come to light, though somebody turns a wheel at once; +wait: nobody does
 #   rooms=14-14+calm+drops   what falls from enemies, crates and people lies there for both, goes for both, and for who joins later
 
 ## As long as the guest is still loading when the host is not.
@@ -13,12 +14,14 @@ const EARLY := 40.0
 
 var how := ""
 var port := 0
+var waits := false
 
 func play(args: PackedStringArray) -> void:
 	port = int(args[1])
 	for w in args[2].split("+"):
-		if w in ["late", "early", "drops"]:
+		if w in ["late", "early", "drops", "cards"]:
 			how = w
+		waits = waits or w == "wait"
 	await super(args)
 
 ## Not one of the walk's steps: the level is loaded again in the middle of it.
@@ -26,6 +29,8 @@ func _all_steps(i: int) -> void:
 	_hands(false)
 	if how == "drops":
 		await _drops()
+	elif how == "cards":
+		await _cards()
 	elif i == 18:
 		await _late(_find("BreakerTunnel"), Vector3(-14, -3.95, -46.0))
 	else:
@@ -125,6 +130,30 @@ func _in_the_gap(lever: Interactable, at: Vector3) -> void:
 	_good(_level.hud._open != null, "there is a way to the menu while one waits")
 	await _tap_key(KEY_ESCAPE)
 	_good(await _until(func() -> bool: return _level.hud._open == null, 3.0), "and back")
+
+# ---- what is said in the valve room ------------------------------------
+
+func _cards() -> void:
+	var room: PairValves = _level.get_node(^"Play/PairValves")
+	var v := room.valves
+	var said := []
+	Story.line_started.connect(func(id: StringName) -> void:
+		if id == &"d1_valves_two":
+			said.append([clock, v.open_, v.is_routed]))
+	await _meet("before the cards")
+	_put(Vector3(v._wheels[0].global_position.x, -3.95, -45.6) if host else Vector3(-13.6, -3.95, -50.4))
+	_good(await _ticks_until(func() -> bool: return v.sealed, 10.0), "shut in")
+	var from := clock
+	if host and not waits:
+		_good(await _press(v._wheels[0].use_point(), func() -> bool: return v.open_ & 1 == 1, v._wheels[0].hold_time), "a wheel is turned %.1f s after that" % (clock - from))
+	_good(await _ticks_until(func() -> bool: return room.covers.all(func(c: Mover) -> bool: return c.is_open()), 5.0), "the cards and the crest come to light")
+	var shown := clock
+	if _good(await _ticks_until(func() -> bool: return not said.is_empty(), 6.0), "Tully speaks of the three cards"):
+		_good(not said[0][2], "%.1f s after they came to light, wheels %d, before it is solved" % [said[0][0] - shown, said[0][1]])
+		_good("Three cards" in Story._captions._text.text, "and it stands on this screen: '%s'" % Story._captions._text.text)
+	await _wait(8.0)
+	_good(said.size() < 2, "said once")
+	await _meet("after the cards")
 
 # ---- what lies about ---------------------------------------------------
 

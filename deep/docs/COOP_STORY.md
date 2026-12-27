@@ -22,14 +22,14 @@ One game, one map, one story. A second player changes three things: the main puz
 | Steam pipes, Station Nine | the pipes, and where they leak | gauges, steam lever, the urn's tap | built |
 | Model railway, Halden Heights | the trains and what they carry | the points and the orders | section 11, with the first delivery |
 | Ore carts, the Workings | drives the engine from its cab, and feels the weight | points and hook, on the ground | designed, section 8 |
-| Word cards, the Cisterns | reads her log | strips and cards | later |
+| Word cards, the Cisterns | reads her log, and holds the lamp | strips and cards | designed, section 12 |
 | Lighthouse, Topside | shutters, and the marks on the coast | the prisms | later |
 | Frightened nerve, the Fever | a drum | a drum | later |
 | The Garden's song | half of the flowers | the other half | later |
 
 The five optional puzzles stay as they are: either player can solve them.
 
-**Induction rooms 4 to 10** are used only where a section below names one: rooms 5 and 6 in the Workings (section 8). Do not build from older versions of this page, which gave all of them places. Until the Eye opens, no word and no frill may hint that the island is alive.
+**Induction rooms 4 to 10** are used only where a section below names one: rooms 5 and 6 in the Workings (section 8), room 7 in the Cisterns (section 12). Do not build from older versions of this page, which gave all of them places. Until the Eye opens, no word and no frill may hint that the island is alive.
 
 ## 2. The opening and the other scenes
 
@@ -212,3 +212,46 @@ As now, every train throws the points behind it, so each train finds them differ
 **Also there:** falls are minded by each machine already; the parade and the arcade are fights and pass the test with two machines. The swans and the wheel are to be ridden by two in the test from start to end.
 
 **By whom.** I build the railway for two, the shared pieces and the test that plays all three from start to end. The Heights builder mended the toys above, on `fix/heights-pastimes`.
+
+## 12. The Cisterns for two
+
+*Plan of 27 December 2026, approved by the director. Built so far: steps 1 to 3 of the order below. The rooms in [COOP_PUZZLES.md](COOP_PUZZLES.md) 12 to 15 hold the drawings; where the two pages differ, this one counts.*
+
+The level's word is **time**: her tide does the lifting, and what one can hear or light the other cannot. The map stays: no rock is cut or added. What is new are Vance's own things (stages, paddles, a lamp, a listening post), all `coop_only`. One player's level is not touched.
+
+### The main puzzle: the word cards
+
+The room, the five strips, the five leaves, the cards and the answer stay. Her strips are written in an ink that shows only under her violet lamp, and she has hung a sheet before the string they wait on, along the left wall. The lamp is behind the sheet; its switch is a handle on a spring at the log, on the right wall, 8 m away.
+
+| | At the log | At the strips |
+|---|---|---|
+| **Does** | holds the lamp on | carries strips and hangs them under the cards |
+| **Knows** | what was happening when each answer came, and its rise and fall | the shapes, while the lamp burns; which card is where |
+| **Cannot** | see behind the sheet | see the log past it, or read a strip in the dark |
+
+*They say:* "This one goes up, and then down twice." "Then it is the third card." *Why it needs both:* whoever lets go of the switch to walk over finds blank paper, and a strip carried out from behind the sheet is blank as well. *To mind:* a strip sings its notes when it is taken, so one alone could solve it by ear; for two it sings only while the lamp burns, and softly. *First step:* the lamp lights the strips once as they come in, then the handle springs back. *Alone for 30 s*, or having asked Tully: the lamp stays on, and it is the puzzle for one. Saved is what hangs where, as now, so an old save loads.
+
+### The three ways up
+
+Any one of them still leads to the middle terrace, and two may choose. So each needs both, or the pair would walk round the others.
+
+**1. The Drowned Stair: the Lock-keepers** (*built*, `pair_locks.gd`; the drawing in the other page is of the room in the test level). Four hand pumps of Vance's between the two shafts; what is pumped into the one comes out of the other, for as long as somebody has the handle, and then it runs back fast. At rest the water stands so low that nobody gets up by it, from the raft or swimming, at any tide. A pump never stands where its own water would lift whoever works it: *Shore* lifts the one on the raft to the ledge at y 5.5; from there *Ledge* brings up the other; *Brink* carries one over the second shaft to y 10.2, and *Far* from there the last. While the first shaft is full the second is dry enough to walk to the lance, as at low tide. A landing below the way in leads out of the second shaft again, and not across. Rafts and swimmers' links stay for both games: what is different is the height of the water. Nothing of it is saved: the water comes to rest by itself.
+**2. The Threads: Where the Light Is Not.** The curtains knit in the dark and carry a person; in light they draw up. One turns Vance's lamp on the shore, the other climbs what the beam does not touch. The spitters shut their holes while the lamp is on them: then that stretch has no steps. On the terrace a mirror, and the climber brings the partner up. `HookFirst`, `HookSecond`, `HookLip` are `solo_only`; the hooks to the finds stay.
+**3. The Choir: the Listener.** One at the pipes in the nave hears where it walks, and can knock to draw it to a mouth. The other goes through the dark where the shells crunch, and at the loft's post they change. When the wind blows, the one is deaf and the other safe.
+
+### Extra, in places that are there
+
+**Air Line** in the drain of the upper pool: one dives, one pumps in time with the water. Optional, for the secret there; the way into the laboratory stays open, unlike in room 15's drawing. Last, and only if there is time.
+**No two-hander.** Its place would be before the laboratory, which must stay quiet.
+
+### Shut in, left behind, gone and back
+
+Each way can be left at any time by the way one came. Whoever is left alone gets the way of one player after 30 s: the hooks are back, the locks move with the tide. Who joins again stands by the partner.
+
+### What must become one thing for both
+
+The host runs these, and each machine shows them: the last stand and what flees past it; the breath that takes both; `cs_lab` and `cs_eye`, both skipped only together; the swim and the tide's push stay with each player's own machine, on the clock both share already. Flags that ask for "the player" ask for either (`CisternFlag`), but the lake waits for both and for whoever is down.
+
+### Order
+
+1. The level safe for two, start to end, by the ways of one player. 2. The word cards. 3. The Lock-keepers. 4. The Threads. 5. The Choir. 6. The Air Line. It may be offered to two after steps 1 to 3, with the Threads and the Choir as one player has them, as long as both can use those ways; a whole safe level comes before more rooms. Before that it is played through by two processes.

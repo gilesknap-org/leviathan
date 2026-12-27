@@ -233,7 +233,7 @@ func _did(at: int, what: StringName, with: Variant) -> void:
 
 func _on_noise(at: Vector3, radius: float, source: Node) -> void:
 	if Coop.guest and Coop.together() and source and source == _me():
-		_noise.rpc_id(1, Coop.tale.epoch, at, radius)
+		_noise.rpc_id(1, Coop.tale.epoch, at, radius * Game.hearing_scale)
 
 @rpc("any_peer", "call_remote", "reliable")
 func _noise(at_epoch: int, at: Vector3, radius: float) -> void:

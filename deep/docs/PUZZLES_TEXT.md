@@ -12,6 +12,7 @@ The fifth phrase is never called THANK YOU, on a strip or by anyone, until `end_
 - `ask_again`: Ask Tully for more
 - `ask_do`: to let Tully do it
 - `offer`: I could do this one. I would not tell anyone.
+- `phrase_learned`: Phrase learned
 
 ## `charts`: The Kettle
 
@@ -58,10 +59,13 @@ Written in the room (` / ` is a new line or a separate mark):
 ## `railway`: Halden Heights
 
 - First hint: The wheel turns the turntable, and that chooses who goes next. Then send the train. Watch the bit of track that forks just behind it. Those are the points. I know it is hard to look away from the train.
+- First hint, for two: One of you drives. The other works the points. Do keep in touch.
 - First hint, later: Did you see? It threw the points as it went over them. The next one will not go the same way.
 - Second: The first and third trains take the same fork. The second goes the other way. Which two deliveries belong together?
+- Second, for two: The slates at the front tell you what is on board. The boards at the back tell you who wants it.
 - Second, later: First and third go to the same side of the village. Second goes to the other. Who lives alone over there?
 - Third: The baker lives alone, on the other side. So the flour goes second. Set the points for the books and the fish, and the rest will look after itself.
+- Third, for two: Let go of GO. The train will wait while you change levers.
 
 Written in the room (` / ` is a new line or a separate mark):
 
@@ -78,11 +82,20 @@ Written in the room (` / ` is a new line or a separate mark):
 - Second, later: There are two tracks through the middle. Leave the full wagon on one. What could use the other?
 - Third: Pull the full wagon out. Unhook it on one of the middle tracks. Drive round by the other and push it onto the weighbridge.
 - Third, later: Unhook the full wagon. Take the empty track round behind it. Push it onto the weighbridge.
+- First hint, for two: The driver has a fine view of the gauge. How does the yard look from outside?
+- Second, for two: Driver, call out when the gauge reads six tons. That is the full wagon.
+- Third, for two: Pull the full wagon to the middle and unhook it. Hold the points while the engine goes round behind it. Then push.
 
 Written in the room (` / ` is a new line or a separate mark):
 
 - `sign_rule`: THE GATE LIFTS FOR ONE FULL WAGON. / FULL WAGON 6, ENGINE 3, EMPTY WAGON 1. / An engine has nothing to say to the gate.
 - `sign_level`: IT PUSHES. IT CANNOT REACH ROUND ITSELF. D.
+- `climb_in`: Climb into the cab
+- `drive_west`: to drive west
+- `drive_east`: to drive east
+- `hold_points`: to switch the points
+- `hook`: Hook on
+- `unhook`: Unhook
 
 ## `post_2`: The Workings, optional
 

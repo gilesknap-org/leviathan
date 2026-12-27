@@ -8,6 +8,8 @@ signal objective_changed(text: String)
 signal toast(text: String, icon: StringName)
 signal item_taken(icon: StringName, text: String)
 signal checkpoint_reached
+## The save has been written.
+signal saved
 signal secret_found(title: String, found: int, total: int)
 signal log_opened(id: StringName, title: String, text: String)
 signal boss_changed(boss: Node)
@@ -28,7 +30,7 @@ const LEVELS: Array[Dictionary] = [
 	{id = &"heights", title = "Halden Heights", after = "Halden Heights", planned = true, pair = true},
 	{id = &"kettle", title = "The Kettle", after = "The Kettle", planned = true, pair = true},
 	{id = &"l2_workings", title = "The Workings", after = "The Workings", pair = true},
-	{id = &"l3_cisterns", title = "The Cisterns", after = "The Cisterns", pair = false},
+	{id = &"l3_cisterns", title = "The Cisterns", after = "The Cisterns", pair = true},
 	{id = &"topside", title = "Topside", after = "Topside", planned = true, pair = false},
 	{id = &"l4_fever", title = "The Fever", after = "The Fever", pair = false},
 	{id = &"garden", title = "The Garden", after = "The Garden", planned = true, pair = false},
@@ -293,9 +295,16 @@ func replay_level(id: StringName) -> void:
 	# Older saves have only the place itself.
 	start_level(id, place_of(String(id), int(start.turn)) if start.has("turn") else int(start.get("step", -1)))
 
-func continue_game() -> void:
+## With `from_the_top` the level's opening is shown again.
+func continue_game(from_the_top := false) -> void:
 	if read_save():
+		if from_the_top:
+			openings.erase(String(level_id))
 		await _enter(level_id)
+
+## The save of a game that was begun and never played: the first chapter as it was entered, and nothing kept since.
+static func is_untouched(data: Dictionary) -> bool:
+	return data.level and int(data.step) == 0 and not data.checkpoint and not data.completed and float(data.seconds) < 10.0
 
 ## Nobody comes back from a death with less health than this. Nightmare gives nothing.
 const RETRY_HEALTH := 50.0
@@ -554,7 +563,9 @@ func save() -> bool:
 	if is_instance_valid(level) and level.has_method("save_state"):
 		level_states[String(level_id)] = level.save_state()
 	var ok := SaveFile.write(snapshot())
-	if not ok:
+	if ok:
+		saved.emit()
+	else:
 		toast.emit(SAVE_FAILED, &"warning")
 	return ok
 
@@ -571,5 +582,7 @@ func read_save() -> bool:
 	var data := SaveFile.read()
 	if not data.level:
 		return false
+	# What was watched in another game, one player's or two's, was not watched in this one.
+	openings = {}
 	restore(data)
 	return true

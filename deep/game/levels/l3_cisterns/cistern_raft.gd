@@ -7,6 +7,9 @@ class_name CisternRaft extends AnimatableBody3D
 @export var tint := 0.4
 @export var tidal := true
 
+## So much higher than the tide has it: PairLocks.
+var lift := 0.0
+
 var _base := 0.0
 var _dip := 0.0
 var _dip_speed := 0.0
@@ -25,6 +28,8 @@ func _init() -> void:
 	collision_layer = Layers.WORLD
 	collision_mask = 0
 	add_to_group(&"nav_ignore")
+	# Goes by the tide, whose clock two machines share
+	add_to_group(&"coop_local")
 	set_meta(&"surface", &"flesh")
 
 func _ready() -> void:
@@ -41,6 +46,8 @@ func _ready() -> void:
 	_collar.collision_layer = Layers.ENEMY
 	_collar.collision_mask = 0
 	_collar.add_to_group(&"nav_ignore")
+	# Goes with the raft, on each machine: the host must not place it as well
+	_collar.add_to_group(&"coop_local")
 	var below := CollisionShape3D.new()
 	var ring := CylinderShape3D.new()
 	ring.radius = disc.radius
@@ -81,10 +88,11 @@ func _ready() -> void:
 	add_child(glow)
 	_pad.size = Vector3(radius * 1.4, 0.8, radius * 1.4)
 	_pad.position.y = 0.4
+	_pad.add_to_group(&"coop_local")
 	add_child(_pad)
 	_pad.player_entered.connect(func(p: Player) -> void: _dip_speed -= clampf(-p.velocity.y * 0.12, 0.25, 0.9))
 	_ride(0.0)
-	# Not from _physics_process: a guest has that switched off, as the host moves the raft for both
+	# Whatever may stop the raft itself, whoever is under it is let through
 	get_tree().physics_frame.connect(_let_all_through)
 
 func _physics_process(delta: float) -> void:
@@ -114,7 +122,7 @@ func _ride(delta: float) -> void:
 	_dip_speed += ((-load_ - _dip) * 30.0 - _dip_speed * 4.0) * delta
 	_dip += _dip_speed * delta
 	var time := WorldFx.current.time if WorldFx.current else 0.0
-	position.y = _base + (WorldFx.tide if tidal else 0.0) + ride + _dip + sin(time * 0.9 + _phase) * 0.03
+	position.y = _base + lift + (WorldFx.tide if tidal else 0.0) + ride + _dip + sin(time * 0.9 + _phase) * 0.03
 	_look.rotation = Vector3(sin(time * 0.7 + _phase) * 0.02, 0, cos(time * 0.55 + _phase) * 0.02 + _dip * 0.2)
 
 ## A shallow dish with a turned-up, wavy rim. UV: angle, 0 centre to 1 rim to 2 underneath.
