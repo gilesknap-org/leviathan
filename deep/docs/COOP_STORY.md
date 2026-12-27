@@ -198,10 +198,10 @@ As now, every train throws the points behind it, so each train finds them differ
 
 - *Shooting gallery:* either starts it, both shoot for one card, and each has the house's rivets for as long as they stand there. It ends when the time is up or nobody is near.
 - *Big wheel:* it is held as long as one of the two is near. The other may fight, or watch. Both ride in one car.
-- *Tokens, keepsakes, meals, jukebox, desk bell:* gone, played, eaten or rung on both machines.
-- *A meal* is one order for both, as the flag is one; toast is an injector for each.
+- *Tokens, keepsakes, jukebox, desk bell:* gone, played or rung on both machines.
+- *A meal* is each player's own, one a visit: own plates, own benefit, own flags (`meal`, `meal_level`, `ate_k1` are Marlow's, the same with `_moss` are Moss's). A game saved while there was one order for both counts it for both.
 - *Darts and dominoes:* each on their own machine, also at the same time; one scoreboard, kept by the host.
-- *Being measured* is Marlow's: the words are said to Marlow. Moss reads along.
+- *Being measured* is for each, one at a time. Marlow has the words of the visit; Moss has `chatter.measure.moss` the first time, whenever that is, and after it the words of a later visit if Marlow has not had them. Marks and register entries are for both to see.
 - *Chats:* one at a time for both; either may start one, and both hear and read it. It ends when whoever began it walks off.
 - *The parade's bags* are one for each. Later gifts land by whoever has fewest rivets.
 
@@ -331,11 +331,11 @@ The knot, its four quick beats, the threads with the beads and the rule stay: an
 | **Knows** | whose turn it is to begin: the skin on their own side lights up and sounds | the same of theirs |
 | **Cannot** | reach the other skin before the beat is gone | |
 
-*They say:* "It starts with you this time." "Slower than that. One … two …" *Why it needs both:* two taps from one side are none. *First step:* it calls as they come in, and the skins light up in turn. *A try and a success:* tapped out of turn, or begun on the wrong side, it starts with two high notes and the beads go out, and nothing is lost; answered well it sighs, grows slower and warmer. *Alone for 30 s,* or having asked Tully: the skin in the middle comes up out of the floor, the puzzle for one. Saved is how calm it is, as now, and an old save loads.
+*They say:* "It starts with you this time." "Slower than that. One … two …" *Why it needs both:* two taps from one side are none. *First step:* it calls as they come in, and the skins light up in turn. *A try and a success:* tapped out of turn, or begun on the wrong side, it starts with two high notes and the beads go out, and nothing is lost; answered well it sighs, grows slower and warmer; answered much too slowly the beads lose hold of the thread and sink, with the notes, for one player too. While it is still quick, two have a wider window than one. *Alone for 30 s,* or having asked Tully: the skin in the middle comes up out of the floor, the puzzle for one. Saved is how calm it is, as now, and an old save loads.
 
 ### The two sick nodes
 
-When its feeders are gone a node opens with a scream, stands open for five seconds, and folds up again. A sinew runs from its petals to a ring in the crook of a rib, 6.2 m away (`levels/l4_fever/node_sinew.gd`): the node is open for as long as somebody hangs on to the ring. One holds and the other burns, with what the scream has called all round them. Garden: (-54, 26, 11.3). Basin: (17.6, -5, -56.8). Alone for 30 s it stands open.
+When its feeders are gone a node opens with a scream, stands open for five seconds, and folds up again. A sinew runs from its petals to a ring in the crook of a rib, 6.2 m away (`levels/l4_fever/node_sinew.gd`): the node is open for as long as somebody hangs on to the ring. One holds and the other burns, with what the scream has called all round them. Garden: (-54, 26, 11.3). Basin: (17.6, -5, -56.8). What it shows by itself at first is only to be looked at: it burns only while somebody really holds the ring. Alone for 30 s it stands open.
 
 ### The ride
 
@@ -343,10 +343,11 @@ The two lean a clot together: what counts is where they stand on the whole. One 
 
 ### What had to become one thing for both
 
-- **The meeting:** both are placed before the wardens, whoever came first, and both hear the fork. Of the pair that comes along each keeps to whichever player is nearer, lets both by, and is fetched when nobody sees it.
+- **The meeting:** a ring of muscle closes the passage behind the court until it is over, only with two (`Throat`): one could walk past to the hall while the other was still at the rope, and then nobody ever came along. Both are placed before the wardens, whoever came first, and both hear the fork. Of the pair that comes along each keeps to whichever player is nearer, lets both by, and is fetched when nobody sees it.
 - **The rig** keeps ahead of the first of the two, stands in the same place on both machines, and breaks through on both.
 - **The torn lines** blow on the clock that both share; before, the guest neither saw nor heard them, and was burnt all the same.
 - **The air** carries each player on their own machine. The host's used to take hold of whichever came last.
+- **The great valve** is held open on both machines while a clot goes through. **The siege** begins when both are in the hall, with its supplies laid out, and says so to whoever waits.
 - **Biscuit** stays on land when the one it is with floats. **The small ones** look up at either.
 - **Whoever comes late** hears where the rig is, or that it has gone; a scene that is on is shown from where it stands. The meeting does not begin before both are within 17 m of the court, and says so to whoever waits.
 
@@ -356,7 +357,7 @@ The two lean a clot together: what counts is where they stand on the whole. One 
 
 *Hold Me Up* on the gallery and *Canon* before the dock need new openings in the rock. The chord that burns a node needs the forks, which nobody has by then.
 
-*Checked by* `levels/l4_fever/test/pair_fever.gd` (rooms nerve, garden, canal, ride, wardens, chase, winds).
+*Checked by* `levels/l4_fever/test/pair_fever.gd` (rooms nerve, slow, apart, back, early, held, siege, garden, canal, ride, wardens, chase, winds).
 
 ## 15. The Garden for two
 
@@ -383,7 +384,7 @@ The garden sings the beginning of a word and leaves out its last two notes, as b
 
 ### The strider
 
-It waits up to fourteen seconds for whoever is near and not on its back yet, and says so to the other. Left behind, or down in the hollow, either is fetched. Biscuit rides with the one it is with.
+It waits up to fourteen seconds for whoever is near and not on its back yet, and says so to the other. Left behind, or down in the hollow, either is fetched. Whoever has ridden may stay on its back: it still goes for the other, and sets off once they are on it too. Biscuit rides with the one it is with.
 
 ### What had to become one thing for both
 
@@ -398,4 +399,4 @@ It waits up to fourteen seconds for whoever is near and not on its back yet, and
 
 *Shy Things* as stepping stones, and leading the strider with fruit (*Mahout*): both need new rock or a new body to walk beside, and nobody misses a gate where nobody can fail.
 
-*Checked by* `levels/garden/test/pair_garden.gd` (rooms leave, late, ferry, arrive, small, light, water, duet, strider, ending).
+*Checked by* `levels/garden/test/pair_garden.gd` (rooms leave, late, ferry, aboard, arrive, small, light, water, duet, strider, ending).

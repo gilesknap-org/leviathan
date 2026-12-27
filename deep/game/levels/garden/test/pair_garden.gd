@@ -1,6 +1,6 @@
 extends "res://levels/l4_fever/test/pair_fever.gd"
 # Two games go through what the Garden asks of two (deep/docs/COOP_STORY.md, section 15).
-#   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/garden/test/pair_garden.gd delay=40 loss=2 most=300 rooms=arrive   or leave, late, ferry, small, light, water, duet, strider, ending, joined by +
+#   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/garden/test/pair_garden.gd delay=40 loss=2 most=300 rooms=arrive   or leave, late, ferry, aboard, small, light, water, duet, strider, ending, joined by +
 
 func play(args: PackedStringArray) -> void:
 	_port = int(args[1])
@@ -74,6 +74,36 @@ func _ferry() -> void:
 		return false, 14.0)
 	_good(s.global_position.distance_to(Vector3(far.x, s.global_position.y, far.z)) > 3.0, "it sets off for the one who was left behind: %.1f m on its way" % s.global_position.distance_to(Vector3(far.x, s.global_position.y, far.z)))
 	_good(most[0] < 3.0, "and nobody sees it jump: %.1f m" % most[0])
+
+## The one who has crossed stays on its back. It still goes back for the other, and sets off again once they are on it too.
+func _aboard() -> void:
+	var s := _level.get("strider") as GardenStrider
+	if host:
+		s.at_far = true
+		s.along = s.length()
+		s._place(0.0)
+		await _secs(0.5)
+		_put(s.to_global(Vector3(0, 0.3, 0.6)))
+		await _ticks_until(func() -> bool: return s.carries(_player), 3.0)
+		s._ferried = true
+		s._rode.assign([_player])
+		s._wait = -INF
+	else:
+		_put(_land((_find("NearShelf") as Node3D).global_position))
+	await _meet("one aboard over there")
+	_good(await _ticks_until(func() -> bool: return s.along < s.length() - 2.0, 25.0), "it goes back with whoever stays aboard: %.1f m of %.1f" % [s.along, s.length()])
+	if host:
+		_good(s.riding(), "who is on it still")
+		await _secs(1.0)
+		s.along = 3.0
+		s._pace = 0.3
+	_good(await _ticks_until(func() -> bool: return s.along < 0.2 and not s.moving, 25.0), "to the one who was left behind")
+	await _secs(4.0)
+	_good(s.along < 0.5, "and waits there")
+	await _meet("fetched")
+	if not host:
+		_put(s.to_global(Vector3(0.8, 0.3, 0.6)))
+	_good(await _ticks_until(func() -> bool: return s.along > 2.0, 20.0), "and off again as soon as they are on it")
 
 func _arrive() -> void:
 	var at := (_find("Arrive") as Node3D).global_position

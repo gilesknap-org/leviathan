@@ -45,6 +45,9 @@ var _patience := 14.0
 ## Seconds it stays for whoever stands here, when somebody waits at the other end.
 var _stay := 0.0
 var _asked := false
+var _ferried := false            # somebody was aboard when it set off
+## Who has ridden and has not been off it since: of two, only the other one asks for another ride.
+var _rode: Array[Player] = []
 var _off := 0.0
 var _time := 0.0
 var _pad := TriggerVolume.new()
@@ -192,6 +195,8 @@ func call_to(far: bool) -> void:
 func _go(far: bool) -> void:
 	moving = true
 	at_far = far
+	_ferried = riding()
+	_rode.assign(Coop.players().filter(carries))
 	Sfx.play(&"strider_call", global_position + Vector3.UP * 2.0)
 	_patience = 14.0
 	_stay = 6.0
@@ -208,6 +213,8 @@ func _physics_process(delta: float) -> void:
 	var lv := Game.level as Level
 	if riding():
 		_off = 0.0
+		if not moving and Coop.together():
+			_fetch(delta)
 		if not moving and _wait > 1.0 and _waits():
 			_patience -= delta
 			if not _asked:
@@ -234,7 +241,8 @@ func _physics_process(delta: float) -> void:
 		if along == goal:
 			moving = false
 			_pace = 0.0
-			_wait = -1.5
+			# Whoever has ridden may stay aboard and look about: only stepping off and on again asks for another ride
+			_wait = -INF if _ferried else -1.5
 			arrived.emit(at_far)
 	_place(delta)
 	_walk(delta)
@@ -248,6 +256,15 @@ func follow(delta: float) -> void:
 	moving = _pace > 0.1
 	_look.rotation = Vector3(sin(_time * 0.95 + 0.7) * 0.012, 0, sin(_time * 0.95) * (0.008 + 0.018 * _pace / speed))
 	_walk(delta)
+
+## With two, one may stay aboard while the other climbs on, or waits at the other end: neither keeps it standing.
+func _fetch(delta: float) -> void:
+	_rode = _rode.filter(func(p: Variant) -> bool: return is_instance_valid(p) and carries(p))
+	if _wait < 0.0 and Coop.players().any(func(p: Player) -> bool: return carries(p) and p not in _rode):
+		_wait = 0.0
+	elif is_inf(_wait):
+		_stay -= delta
+		_listen()
 
 ## Somebody was left behind on a shelf, or is down on the lake's floor: go to the end where they will be. Whoever stands at this end
 ## may still climb on for a moment, but does not keep it from the one who waits over there.

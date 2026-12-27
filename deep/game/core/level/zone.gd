@@ -22,7 +22,7 @@ func _ready() -> void:
 ## Back over the edge into a zone the player never fully left.
 func _left(player: Player) -> void:
 	var level := Game.level as Level
-	if not level or level.zone != self or not Coop.mine(player):
+	if not level or (level.zone if Coop.mine(player) else level.their_zone) != self:
 		return
 	for other: Zone in get_tree().get_nodes_in_group(&"zone"):
 		if other != self and other.has_player() and (not Coop.active or other.overlaps_body(player)):
@@ -35,10 +35,14 @@ func _entered(player: Player) -> void:
 		return
 	if not Coop.mine(player):
 		# The place is the partner's to look at, but what it sets going is for both.
-		if Coop.host and level.see_zone(self):
+		if Coop.guest or level.their_zone == self:
+			return
+		level.their_zone = self
+		var new_here := level.see_zone(self)
+		if new_here:
 			unannounced = true
 			_reached()
-			level.zone_entered.emit(self, true)
+		level.zone_entered.emit(self, new_here)
 		return
 	if level.zone == self:
 		return

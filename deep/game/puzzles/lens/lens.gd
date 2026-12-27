@@ -13,6 +13,7 @@ const RING := 1.9
 const COAST := 3.45
 const SUN := -4.3
 const MARKS := [-5, -1, 2, 4]
+const NAMES := {-5: "SOUTH BUOY", -1: "HARBOUR", 2: "THE STAIR", 4: "NORTH HEAD"}
 ## Which way each prism bends, in steps. Their fat edge shows it.
 const BEND := [-2, 2, 2]
 const RIGHT_AT := [0, 3, 5]
@@ -369,7 +370,7 @@ func _coast() -> void:
 		eye.ball("", 0.145, face * Transform3D(Basis.IDENTITY, Vector3(0, 0.04, 0)), 20, 0.55)
 		eye.build(self, "Mark%d" % k, {"": glow})
 		# What it is, on a small plate beside it.
-		var name_: String = {-5: "SOUTH BUOY", -1: "HARBOUR", 2: "THE STAIR", 4: "NORTH HEAD"}[k]
+		var name_: String = NAMES[k]
 		var out := at_ + Vector3(cos(a), sin(a), 0) * 0.18
 		m.block("ceramic", Vector3(name_.length() * 0.076 + 0.1, 0.15, 0.012), Vector3(minf(out.x - 0.05, 3.9), at_.y - 0.31, FOCUS.z + 0.1), 0.003)
 		_stay(m, at_.y - 0.31)
@@ -449,6 +450,7 @@ func views() -> Array:
 			["lit", Vector3(0.0, 0, -2.6), 0.0, 14.0, "_shine", 1.5],
 			["behind", Vector3(-3.5, 0, -5.7), -77.0, 9.0, ""],
 			["behind_low", Vector3(-3.5, 0, -5.7), -77.0, -8.0, ""],
+			["chart", Vector3(-3.4, 0, -5.75), -21.0, -8.0, ""],
 			["prisms", Vector3(1.7, 0, -5.9), -40.0, 22.0, ""],
 			["prisms_left", Vector3(0.0, 0, -5.9), -60.0, 20.0, ""],
 			["prisms_right", Vector3(3.9, 0, -5.9), 0.0, 20.0, ""],

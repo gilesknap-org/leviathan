@@ -125,8 +125,8 @@ func _offer() -> void:
 		i.enabled = held == null and not _puzzle.is_solved
 
 func _physics_process(_delta: float) -> void:
-	# Leave the room and it goes back where it was.
+	# Leave the room, or have to fight in it, and it goes back where it was.
 	if theirs and not Coop.together():
 		they_drop()
-	if held and (not is_instance_valid(_holder) or _holder not in _puzzle._inside or _puzzle.is_solved):
+	if held and (not is_instance_valid(_holder) or _holder not in _puzzle._inside or _puzzle.is_solved or _puzzle._danger > 0.0):
 		put(held.value)

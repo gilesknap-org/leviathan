@@ -154,4 +154,4 @@ func _process(delta: float) -> void:
 	_petals.set_shader_parameter(&"open", _open)
 	_petals.set_shader_parameter(&"burnt", _burn)
 	_light.light_color = Color("ff8a2a").lerp(Color("7ab8ff"), smoothstep(0.1, 0.6, _burn))
-	_light.light_energy = lerpf(2.4 + 2.5 * WorldFx.pulse + 3.0 * _open, 2.2, _burn)
+	_light.light_energy = lerpf(2.4 + 2.5 * WorldFx.pulse + 1.0 * _open, 2.2, _burn)

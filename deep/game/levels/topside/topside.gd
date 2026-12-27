@@ -28,10 +28,16 @@ var _astray := {}
 var _ground: Image
 var _body_ground: Node
 
+## Saves from before the sunrise was kept: whoever is past the lamp room has seen it. The lens asks before _ready().
+func _enter_tree() -> void:
+	super()
+	if Game.flag(&"puzzle_lens") and Game.checkpoint_id and "Puzzle_lens" not in Game.checkpoint_id:
+		Game.set_flag(&"topside_turned")
+
 func _ready() -> void:
 	light = TopsideLight.new()
 	light.name = "Light"
-	light.turned = 1.0 if Game.flag(&"puzzle_lens") else 0.0
+	light.turned = 1.0 if Game.flag(&"topside_turned") else 0.0
 	add_child(light)
 	light.setup(self)
 	add_child(birds)
@@ -79,7 +85,11 @@ func _wade() -> void:
 func _pick_up_where_you_were() -> void:
 	(find_child("Lift") as Interactable).enabled = Game.flag(&"topside_saddle") and not Game.flag(&"topside_biscuit")
 	(find_child("DrillStop") as Interactable).enabled = not Game.flag(&"topside_drill")
-	if Game.flag(&"puzzle_lens") or Game.flag(&"topside_drill"):
+	if Game.flag(&"puzzle_lens") and not Game.flag(&"topside_turned"):
+		# The lamp room needs a moment to notice who is in it
+		await get_tree().create_timer(1.0, false).timeout
+		_turn_to_the_sun()
+	elif Game.flag(&"puzzle_lens") or Game.flag(&"topside_drill"):
 		_next_job()
 
 # ---- flags -------------------------------------------------------------
@@ -145,6 +155,7 @@ func _turn_to_the_sun() -> void:
 			patience -= 0.25
 	lens.shine()
 	await get_tree().create_timer(6.0, false).timeout
+	Game.set_flag(&"topside_turned")
 	Fx.shake(0.45)
 	TopsideSound.flat("turning", self, 0.0, &"Sfx", false)
 	birds.startle(9.0)
@@ -153,6 +164,7 @@ func _turn_to_the_sun() -> void:
 	t.parallel().tween_method(func(v: float) -> void: Fx.shake(0.10 * sin(v * PI)), 0.0, 1.0, 14.0)
 	get_tree().create_timer(7.0, false).timeout.connect(Story.direct.bind(&"dt_turn"))
 	await t.finished
+	keep_progress()
 	_next_job()
 	_play_morning()
 
