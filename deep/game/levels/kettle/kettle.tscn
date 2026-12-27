@@ -98,31 +98,31 @@ adjustment_enabled = true
 adjustment_contrast = 1.07
 adjustment_color_correction = SubResource("GradientTexture1D_c8hst")
 
-[node name="Kettle" type="Node3D" unique_id=109087104]
+[node name="Kettle" type="Node3D" unique_id=1268855010]
 script = ExtResource("1_feecb")
 level_id = &"kettle"
 title = "The Kettle"
 theme = &"kettle"
 intro_cutscene = &"cs_kettle"
 
-[node name="Rock" type="Node3D" parent="." unique_id=1240360878 instance=ExtResource("2_ie10v")]
+[node name="Rock" type="Node3D" parent="." unique_id=734735869 instance=ExtResource("2_ie10v")]
 
-[node name="Geo" type="Node3D" parent="." unique_id=186523470 instance=ExtResource("3_n0n63")]
+[node name="Geo" type="Node3D" parent="." unique_id=405968084 instance=ExtResource("3_n0n63")]
 
-[node name="Navigation" type="NavigationRegion3D" parent="." unique_id=114471843]
+[node name="Navigation" type="NavigationRegion3D" parent="." unique_id=1232403761]
 navigation_mesh = ExtResource("4_65ppr")
 
-[node name="Environment" type="WorldEnvironment" parent="." unique_id=305002607]
+[node name="Environment" type="WorldEnvironment" parent="." unique_id=1545649679]
 environment = SubResource("Environment_kllyv")
 
-[node name="World" type="Node3D" parent="." unique_id=255115889 node_paths=PackedStringArray("environment")]
+[node name="World" type="Node3D" parent="." unique_id=208619828 node_paths=PackedStringArray("environment")]
 script = ExtResource("5_2tv5p")
 environment = NodePath("../Environment")
 preset = "kettle"
 
-[node name="Lights" type="Node3D" parent="." unique_id=1544906135]
+[node name="Lights" type="Node3D" parent="." unique_id=1135919395]
 
-[node name="Light_fill" type="Node3D" parent="Lights" unique_id=1563312080]
+[node name="Light_fill" type="Node3D" parent="Lights" unique_id=796162233]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 1.2, 2.9)
 script = ExtResource("6_15cb2")
 kind = "fill"
@@ -130,7 +130,7 @@ color = Color(1, 0.6039216, 0.28235295, 1)
 energy = 0.45
 reach = 2.6
 
-[node name="Light_fill2" type="Node3D" parent="Lights" unique_id=31679291]
+[node name="Light_fill2" type="Node3D" parent="Lights" unique_id=366956550]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 1.2, 2.9)
 script = ExtResource("6_15cb2")
 kind = "fill"
@@ -138,7 +138,7 @@ color = Color(1, 0.6039216, 0.28235295, 1)
 energy = 0.45
 reach = 2.6
 
-[node name="Light_fill3" type="Node3D" parent="Lights" unique_id=485303105]
+[node name="Light_fill3" type="Node3D" parent="Lights" unique_id=1938745132]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 1.2, 5.6)
 script = ExtResource("6_15cb2")
 kind = "fill"
@@ -147,7 +147,7 @@ energy = 0.45
 reach = 2.6
 style = "flicker"
 
-[node name="Light_fill4" type="Node3D" parent="Lights" unique_id=1025292782]
+[node name="Light_fill4" type="Node3D" parent="Lights" unique_id=935967392]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 2.5, 4.2)
 script = ExtResource("6_15cb2")
 kind = "fill"
@@ -155,7 +155,7 @@ color = Color(1, 0.70980394, 0.44705883, 1)
 energy = 1.5
 reach = 8.5
 
-[node name="Light_fill5" type="Node3D" parent="Lights" unique_id=1856232743]
+[node name="Light_fill5" type="Node3D" parent="Lights" unique_id=129159232]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 1.6, 7.6)
 script = ExtResource("6_15cb2")
 kind = "fill"
@@ -163,7 +163,7 @@ color = Color(1, 0.6117647, 0.3137255, 1)
 energy = 0.6
 reach = 5.0
 
-[node name="Light_fill6" type="Node3D" parent="Lights" unique_id=122351563]
+[node name="Light_fill6" type="Node3D" parent="Lights" unique_id=1603620411]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.85, 0.5, -1.5)
 script = ExtResource("6_15cb2")
 kind = "fill"
@@ -172,7 +172,7 @@ energy = 1.3
 reach = 2.4
 style = "flicker"
 
-[node name="Light_fill7" type="Node3D" parent="Lights" unique_id=625536334]
+[node name="Light_fill7" type="Node3D" parent="Lights" unique_id=346674886]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.7, 2.4, -1.9)
 script = ExtResource("6_15cb2")
 kind = "fill"
@@ -180,7 +180,7 @@ color = Color(1, 0.78431374, 0.5647059, 1)
 energy = 0.5
 reach = 5.0
 
-[node name="Light_fill8" type="Node3D" parent="Lights" unique_id=2059664299]
+[node name="Light_fill8" type="Node3D" parent="Lights" unique_id=723872489]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.85, 0.65, -0.55)
 script = ExtResource("6_15cb2")
 kind = "fill"
@@ -189,7 +189,7 @@ energy = 2.4
 reach = 3.4
 style = "flicker"
 
-[node name="Light_fill9" type="Node3D" parent="Lights" unique_id=101700568]
+[node name="Light_fill9" type="Node3D" parent="Lights" unique_id=1853506957]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 2.4, 4.5)
 script = ExtResource("6_15cb2")
 kind = "fill"
@@ -197,7 +197,7 @@ color = Color(1, 0.6901961, 0.40784314, 1)
 energy = 1.2
 reach = 7.5
 
-[node name="Light_spot" type="Node3D" parent="Lights" unique_id=1725821971]
+[node name="Light_spot" type="Node3D" parent="Lights" unique_id=1407824361]
 transform = Transform3D(-1, -7.413872e-08, -4.6327013e-08, 0, 0.52991927, -0.8480481, 8.742278e-08, -0.8480481, -0.52991927, 11.4, 2.95, 8.7)
 script = ExtResource("6_15cb2")
 kind = "spot"
@@ -208,13 +208,13 @@ angle = 30.0
 fog = 0.2
 shadow = "off"
 
-[node name="Light_desk" type="Node3D" parent="Lights" unique_id=1429559339]
+[node name="Light_desk" type="Node3D" parent="Lights" unique_id=1893978408]
 transform = Transform3D(-0.8660254, 0, 0.50000006, 0, 1, 0, -0.50000006, 0, -0.8660254, 8.2, 0.869, 8.3)
 script = ExtResource("6_15cb2")
 kind = "desk"
 energy = 0.7
 
-[node name="Light_fill10" type="Node3D" parent="Lights" unique_id=1002023997]
+[node name="Light_fill10" type="Node3D" parent="Lights" unique_id=44192709]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4, 1, 7.75)
 script = ExtResource("6_15cb2")
 kind = "fill"
@@ -222,14 +222,14 @@ color = Color(1, 0.6431373, 0.34509805, 1)
 energy = 0.8
 reach = 2.6
 
-[node name="Light_screen" type="Node3D" parent="Lights" unique_id=396867843]
+[node name="Light_screen" type="Node3D" parent="Lights" unique_id=1722763548]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 1.1, 3.4)
 script = ExtResource("6_15cb2")
 kind = "screen"
 group = "dobbs"
 powered = false
 
-[node name="Light_fill11" type="Node3D" parent="Lights" unique_id=1428008124]
+[node name="Light_fill11" type="Node3D" parent="Lights" unique_id=621526874]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 1.3, 2.6)
 script = ExtResource("6_15cb2")
 kind = "fill"
@@ -239,20 +239,20 @@ energy = 0.8
 reach = 2.6
 powered = false
 
-[node name="Light_caged" type="Node3D" parent="Lights" unique_id=1842032089]
+[node name="Light_caged" type="Node3D" parent="Lights" unique_id=1249673378]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 3.2, 12.4)
 script = ExtResource("6_15cb2")
 color = Color(0.72156864, 0.78431374, 0.7529412, 1)
 energy = 1.4
 style = "flicker"
 
-[node name="Light_emergency" type="Node3D" parent="Lights" unique_id=680581123]
+[node name="Light_emergency" type="Node3D" parent="Lights" unique_id=1620834562]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.985, 2.6, 13.6)
 script = ExtResource("6_15cb2")
 kind = "emergency"
 energy = 0.5
 
-[node name="Light_fill12" type="Node3D" parent="Lights" unique_id=619222223]
+[node name="Light_fill12" type="Node3D" parent="Lights" unique_id=1539231169]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 2.5, 12.6)
 script = ExtResource("6_15cb2")
 kind = "fill"
@@ -260,7 +260,7 @@ color = Color(0.6627451, 0.7529412, 0.78431374, 1)
 energy = 1.3
 reach = 6.0
 
-[node name="Light_fill13" type="Node3D" parent="Lights" unique_id=390560467]
+[node name="Light_fill13" type="Node3D" parent="Lights" unique_id=61645267]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1.4, 11.3)
 script = ExtResource("6_15cb2")
 kind = "fill"
@@ -268,7 +268,7 @@ color = Color(1, 0.8156863, 0.627451, 1)
 energy = 0.5
 reach = 1.8
 
-[node name="Light_fill14" type="Node3D" parent="Lights" unique_id=951992291]
+[node name="Light_fill14" type="Node3D" parent="Lights" unique_id=1685719675]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.8, 1.7, -7.2)
 script = ExtResource("6_15cb2")
 kind = "fill"
@@ -276,14 +276,14 @@ color = Color(0.56078434, 0.6901961, 0.78431374, 1)
 energy = 0.6
 reach = 3.4
 
-[node name="Light_shaft" type="Node3D" parent="Lights" unique_id=2012095283]
+[node name="Light_shaft" type="Node3D" parent="Lights" unique_id=1317178898]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, 12.5, 6.4)
 script = ExtResource("6_15cb2")
 kind = "shaft"
 energy = 26.0
 reach = 30.0
 
-[node name="Light_fill15" type="Node3D" parent="Lights" unique_id=597598444]
+[node name="Light_fill15" type="Node3D" parent="Lights" unique_id=1511464484]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 3.4, 9.2)
 script = ExtResource("6_15cb2")
 kind = "fill"
@@ -291,7 +291,7 @@ color = Color(0.56078434, 0.7058824, 0.8156863, 1)
 energy = 2.0
 reach = 11.0
 
-[node name="Light_fill16" type="Node3D" parent="Lights" unique_id=706638410]
+[node name="Light_fill16" type="Node3D" parent="Lights" unique_id=1600833312]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.5, 0, 4)
 script = ExtResource("6_15cb2")
 kind = "fill"
@@ -299,19 +299,19 @@ color = Color(1, 0.6039216, 0.2901961, 1)
 energy = 1.4
 reach = 9.0
 
-[node name="Light_caged2" type="Node3D" parent="Lights" unique_id=1030246554]
+[node name="Light_caged2" type="Node3D" parent="Lights" unique_id=701832990]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 4.6, 4.7)
 script = ExtResource("6_15cb2")
 energy = 2.6
 
-[node name="Light_amber" type="Node3D" parent="Lights" unique_id=1861884087]
+[node name="Light_amber" type="Node3D" parent="Lights" unique_id=2005058604]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, -11, 6.4)
 script = ExtResource("6_15cb2")
 kind = "amber"
 energy = 4.0
 reach = 12.0
 
-[node name="Light_fill17" type="Node3D" parent="Lights" unique_id=1538315171]
+[node name="Light_fill17" type="Node3D" parent="Lights" unique_id=1256926115]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 2.2, 6.7)
 script = ExtResource("6_15cb2")
 kind = "fill"
@@ -319,28 +319,28 @@ color = Color(1, 0.6901961, 0.40784314, 1)
 energy = 1.6
 reach = 4.0
 
-[node name="Light_caged3" type="Node3D" parent="Lights" unique_id=1821539784]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.3, 0.575, 4.5)
+[node name="Light_caged3" type="Node3D" parent="Lights" unique_id=903436630]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 0.575, 4.35)
 script = ExtResource("6_15cb2")
 color = Color(1, 0.72156864, 0.3764706, 1)
 energy = 3.0
 reach = 8.0
 
-[node name="Light_caged4" type="Node3D" parent="Lights" unique_id=447582214]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.7, -2.725, 4.5)
+[node name="Light_caged4" type="Node3D" parent="Lights" unique_id=661979127]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.9, -2.725, 4.35)
 script = ExtResource("6_15cb2")
 color = Color(1, 0.72156864, 0.3764706, 1)
 energy = 3.0
 reach = 8.0
 
-[node name="Light_caged5" type="Node3D" parent="Lights" unique_id=197945048]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.1, -6.025, 4.5)
+[node name="Light_caged5" type="Node3D" parent="Lights" unique_id=632105943]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.3, -6.025, 4.35)
 script = ExtResource("6_15cb2")
 color = Color(1, 0.72156864, 0.3764706, 1)
 energy = 3.0
 reach = 8.0
 
-[node name="Light_fill18" type="Node3D" parent="Lights" unique_id=960916520]
+[node name="Light_fill18" type="Node3D" parent="Lights" unique_id=534663676]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, -8, 6.7)
 script = ExtResource("6_15cb2")
 kind = "fill"
@@ -348,11 +348,11 @@ color = Color(0.6627451, 0.78431374, 0.9098039, 1)
 energy = 2.4
 reach = 9.0
 
-[node name="Water" type="Node3D" parent="." unique_id=1072127331]
+[node name="Water" type="Node3D" parent="." unique_id=801133382]
 
-[node name="Decals" type="Node3D" parent="." unique_id=1448431032]
+[node name="Decals" type="Node3D" parent="." unique_id=1890156474]
 
-[node name="Decal_stain" type="Decal" parent="Decals" unique_id=1720527727]
+[node name="Decal_stain" type="Decal" parent="Decals" unique_id=1520514535]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0, 12.8)
 size = Vector3(1.6, 0.8, 1.6)
 texture_albedo = ExtResource("7_kibid")
@@ -363,7 +363,7 @@ distance_fade_enabled = true
 distance_fade_begin = 26.0
 distance_fade_length = 6.0
 
-[node name="Decal_rust_run" type="Decal" parent="Decals" unique_id=1176343118]
+[node name="Decal_rust_run" type="Decal" parent="Decals" unique_id=25717813]
 transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 5.18, 2.2, 13.2)
 size = Vector3(0.9, 0.8, 1.5)
 texture_albedo = ExtResource("8_328wq")
@@ -374,7 +374,7 @@ distance_fade_enabled = true
 distance_fade_begin = 26.0
 distance_fade_length = 6.0
 
-[node name="Decal_claw" type="Decal" parent="Decals" unique_id=1748511910]
+[node name="Decal_claw" type="Decal" parent="Decals" unique_id=1935026215]
 transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 3.9, 1.3, 10.22)
 size = Vector3(0.8, 0.8, 0.9)
 texture_albedo = ExtResource("9_e4py7")
@@ -385,7 +385,7 @@ distance_fade_enabled = true
 distance_fade_begin = 26.0
 distance_fade_length = 6.0
 
-[node name="Decal_tally_many" type="Decal" parent="Decals" unique_id=2056729927]
+[node name="Decal_tally_many" type="Decal" parent="Decals" unique_id=204007919]
 transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 0.83, 2.35, 12.2)
 size = Vector3(0.9, 0.8, 0.7)
 texture_albedo = ExtResource("10_sxujq")
@@ -396,7 +396,7 @@ distance_fade_enabled = true
 distance_fade_begin = 26.0
 distance_fade_length = 6.0
 
-[node name="Decal_stain2" type="Decal" parent="Decals" unique_id=1632840027]
+[node name="Decal_stain2" type="Decal" parent="Decals" unique_id=958029098]
 transform = Transform3D(-0.52082676, 0, -0.85366243, 0, 1, 0, 0.85366243, 0, -0.52082676, 3, 0.02, 8.6)
 size = Vector3(2.2, 0.8, 1.76)
 texture_albedo = ExtResource("7_kibid")
@@ -407,7 +407,7 @@ distance_fade_enabled = true
 distance_fade_begin = 26.0
 distance_fade_length = 6.0
 
-[node name="Decal_stain3" type="Decal" parent="Decals" unique_id=2140766094]
+[node name="Decal_stain3" type="Decal" parent="Decals" unique_id=1277993146]
 transform = Transform3D(-0.11057125, 0, 0.9938682, 0, 1, 0, -0.9938682, 0, -0.11057125, 4.4, 0.02, 1)
 size = Vector3(2.6, 0.8, 2.08)
 texture_albedo = ExtResource("7_kibid")
@@ -418,7 +418,7 @@ distance_fade_enabled = true
 distance_fade_begin = 26.0
 distance_fade_length = 6.0
 
-[node name="Decal_stain4" type="Decal" parent="Decals" unique_id=712372367]
+[node name="Decal_stain4" type="Decal" parent="Decals" unique_id=84289868]
 transform = Transform3D(-0.09728327, 0, -0.9952567, 0, 1, 0, 0.9952567, 0, -0.09728327, 8, 0.02, 0.6)
 size = Vector3(1.6, 0.8, 1.28)
 texture_albedo = ExtResource("7_kibid")
@@ -429,7 +429,7 @@ distance_fade_enabled = true
 distance_fade_begin = 26.0
 distance_fade_length = 6.0
 
-[node name="Decal_stain5" type="Decal" parent="Decals" unique_id=2121042783]
+[node name="Decal_stain5" type="Decal" parent="Decals" unique_id=1802655717]
 transform = Transform3D(0.84874046, 0, 0.52880967, 0, 1, 0, -0.52880967, 0, 0.84874046, 6, 0.02, 4.3)
 size = Vector3(1.8, 0.8, 1.44)
 texture_albedo = ExtResource("7_kibid")
@@ -440,7 +440,7 @@ distance_fade_enabled = true
 distance_fade_begin = 26.0
 distance_fade_length = 6.0
 
-[node name="Decal_tally_many2" type="Decal" parent="Decals" unique_id=167888356]
+[node name="Decal_tally_many2" type="Decal" parent="Decals" unique_id=1903874924]
 transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 0.03, 2.35, 5.2)
 size = Vector3(0.9, 0.8, 0.5)
 texture_albedo = ExtResource("10_sxujq")
@@ -451,7 +451,7 @@ distance_fade_enabled = true
 distance_fade_begin = 26.0
 distance_fade_length = 6.0
 
-[node name="Decal_chalk_goodnight" type="Decal" parent="Decals" unique_id=98445687]
+[node name="Decal_chalk_goodnight" type="Decal" parent="Decals" unique_id=919941863]
 transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -5.9, 1.8, 6.02)
 size = Vector3(0.7, 0.8, 0.4)
 texture_albedo = ExtResource("11_cne4v")
@@ -462,7 +462,7 @@ distance_fade_enabled = true
 distance_fade_begin = 26.0
 distance_fade_length = 6.0
 
-[node name="Decal_chalk_lights" type="Decal" parent="Decals" unique_id=831070505]
+[node name="Decal_chalk_lights" type="Decal" parent="Decals" unique_id=1219707087]
 transform = Transform3D(0, -1, 0, 0, 0, -1, 1, 0, 0, 11.98, 2.1, -1.2)
 size = Vector3(0.6, 0.8, 0.4)
 texture_albedo = ExtResource("12_xb4pb")
@@ -473,66 +473,66 @@ distance_fade_enabled = true
 distance_fade_begin = 26.0
 distance_fade_length = 6.0
 
-[node name="Effects" type="Node3D" parent="." unique_id=790852927]
+[node name="Effects" type="Node3D" parent="." unique_id=1946766585]
 
-[node name="Effect_steam" type="Node3D" parent="Effects" unique_id=1427489531]
+[node name="Effect_steam" type="Node3D" parent="Effects" unique_id=120957325]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.44, 1.2, -1)
 script = ExtResource("13_8wjy7")
 kind = "steam"
 amount = 0.35
 size = Vector3(0.24, 0.7, 0.24)
 
-[node name="Effect_steam2" type="Node3D" parent="Effects" unique_id=1879633433]
+[node name="Effect_steam2" type="Node3D" parent="Effects" unique_id=1350961290]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 1.25, -0.6)
 script = ExtResource("13_8wjy7")
 kind = "steam"
 amount = 0.25
 size = Vector3(0.14, 0.5, 0.14)
 
-[node name="Effect_steam3" type="Node3D" parent="Effects" unique_id=2065427841]
+[node name="Effect_steam3" type="Node3D" parent="Effects" unique_id=1805502373]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 1.9, -1.1)
 script = ExtResource("13_8wjy7")
 kind = "steam"
 amount = 0.2
 size = Vector3(0.2, 0.5, 0.2)
 
-[node name="Effect_drip" type="Node3D" parent="Effects" unique_id=1107983590]
+[node name="Effect_drip" type="Node3D" parent="Effects" unique_id=1445322833]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 3.1, 12.8)
 script = ExtResource("13_8wjy7")
 size = Vector3(0.6, 3, 0.6)
 
-[node name="Effect_fog" type="Node3D" parent="Effects" unique_id=1061638246]
+[node name="Effect_fog" type="Node3D" parent="Effects" unique_id=1227223732]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, -10, 6.4)
 script = ExtResource("13_8wjy7")
 kind = "fog"
 amount = 0.2
 size = Vector3(10, 6, 10)
 
-[node name="Effect_drip2" type="Node3D" parent="Effects" unique_id=361440150]
+[node name="Effect_drip2" type="Node3D" parent="Effects" unique_id=1400941767]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 12, 5)
 script = ExtResource("13_8wjy7")
 size = Vector3(3, 24, 3)
 
-[node name="Effect_fog2" type="Node3D" parent="Effects" unique_id=416234791]
+[node name="Effect_fog2" type="Node3D" parent="Effects" unique_id=1473021286]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, -12, 6.7)
 script = ExtResource("13_8wjy7")
 kind = "fog"
 amount = 0.3
 size = Vector3(8, 7, 7)
 
-[node name="Props" type="Node3D" parent="." unique_id=30749211]
+[node name="Props" type="Node3D" parent="." unique_id=588250841]
 
-[node name="stage>=2" type="MeshInstance3D" parent="Props" unique_id=757573774 groups=["stage>=2"]]
+[node name="stage>=2" type="MeshInstance3D" parent="Props" unique_id=1631423357 groups=["stage>=2"]]
 transform = Transform3D(0.15193729, -0.04936742, 0.90602314, 0.28429565, 0.874972, 0, -0.8616792, 0.27997655, 0.15975632, 0.435, 1.205, 0.115)
 mesh = ExtResource("14_e5rly")
 
-[node name="saved_anselm" type="MeshInstance3D" parent="Props" unique_id=113544355 groups=["saved_anselm"]]
+[node name="saved_anselm" type="MeshInstance3D" parent="Props" unique_id=1651749416 groups=["saved_anselm"]]
 transform = Transform3D(0.81915206, 0, 0.57357645, 0, 1, 0, -0.57357645, 0, 0.81915206, 8.35, 0, 0.95)
 mesh = ExtResource("15_k5amj")
 
-[node name="Play" type="Node3D" parent="." unique_id=1429585618]
+[node name="Play" type="Node3D" parent="." unique_id=476973746]
 
-[node name="Note" type="Node3D" parent="Play" unique_id=766448101]
+[node name="Note" type="Node3D" parent="Play" unique_id=506480943]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.0255, 1.698, 7.597)
 script = ExtResource("16_aer4n")
 text = "OLWEN  1.68   day 2"
@@ -540,7 +540,7 @@ wide = 0.17
 high = 0.026
 style = "pencil"
 
-[node name="Note2" type="Node3D" parent="Play" unique_id=1473435761]
+[node name="Note2" type="Node3D" parent="Play" unique_id=231123690]
 transform = Transform3D(-4.37018e-08, 9.1542224e-10, -1, 0.02094242, 0.99978065, 0, 0.99978065, -0.02094242, -4.371139e-08, 0.0255, 1.928, 7.743)
 script = ExtResource("16_aer4n")
 text = "Kit  1.91  (1.95!!)"
@@ -548,7 +548,7 @@ wide = 0.17
 high = 0.026
 style = "pencil"
 
-[node name="Note3" type="Node3D" parent="Play" unique_id=1801063333]
+[node name="Note3" type="Node3D" parent="Play" unique_id=1077131758]
 transform = Transform3D(-4.3710788e-08, 2.2887126e-10, -1, 0.005235964, 0.9999863, 0, 0.9999863, -0.005235964, -4.371139e-08, 0.0255, 1.638, 7.597)
 script = ExtResource("16_aer4n")
 text = "C. LAMB  1.62   day 2"
@@ -556,7 +556,7 @@ wide = 0.17
 high = 0.026
 style = "pencil"
 
-[node name="Note4" type="Node3D" parent="Play" unique_id=647609344]
+[node name="Note4" type="Node3D" parent="Play" unique_id=1256204616]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.0255, 1.668, 7.753)
 script = ExtResource("16_aer4n")
 text = "1.65 in the wellington"
@@ -564,7 +564,7 @@ wide = 0.15
 high = 0.02
 style = "pencil"
 
-[node name="Note5" type="Node3D" parent="Play" unique_id=1406885745]
+[node name="Note5" type="Node3D" parent="Play" unique_id=2086287959]
 transform = Transform3D(-4.3705995e-08, -6.8658856e-10, -1, -0.015707316, 0.9998766, 0, 0.9998766, 0.015707316, -4.371139e-08, 0.0255, 1.318, 7.597)
 script = ExtResource("16_aer4n")
 text = "Tully  1.30"
@@ -572,7 +572,7 @@ wide = 0.17
 high = 0.026
 style = "pencil"
 
-[node name="Note6" type="Node3D" parent="Play" unique_id=362018079]
+[node name="Note6" type="Node3D" parent="Play" unique_id=1377824714]
 transform = Transform3D(-4.368982e-08, 1.3730078e-09, -1, 0.031410757, 0.99950653, 0, 0.99950653, -0.031410757, -4.371139e-08, 0.0255, 1.328, 7.763)
 script = ExtResource("16_aer4n")
 text = "DISPUTED.  T."
@@ -580,7 +580,7 @@ wide = 0.13
 high = 0.026
 style = "pencil"
 
-[node name="Note7" type="Node3D" parent="Play" unique_id=59290378 groups=["measured_k2"]]
+[node name="Note7" type="Node3D" parent="Play" unique_id=94309975 groups=["measured_k2"]]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.0255, 1.323, 7.778)
 script = ExtResource("16_aer4n")
 text = "Tully  1.305"
@@ -588,7 +588,7 @@ wide = 0.1
 high = 0.02
 style = "pencil"
 
-[node name="Note8" type="Node3D" parent="Play" unique_id=1306545233]
+[node name="Note8" type="Node3D" parent="Play" unique_id=2146154020]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.0255, 1.808, 7.607)
 script = ExtResource("16_aer4n")
 text = "Dobbs  1.79  when I joined"
@@ -596,7 +596,7 @@ wide = 0.19
 high = 0.022
 style = "pencil"
 
-[node name="Note9" type="Node3D" parent="Play" unique_id=331522381 groups=["saved_dobbs"]]
+[node name="Note9" type="Node3D" parent="Play" unique_id=872845574 groups=["saved_dobbs"]]
 transform = Transform3D(-4.370899e-08, -4.577362e-10, -1, -0.010471784, 0.99994516, 0, 0.99994516, 0.010471784, -4.371139e-08, 0.0255, 1.758, 7.768)
 script = ExtResource("16_aer4n")
 text = "Dobbs  1.74"
@@ -604,7 +604,7 @@ wide = 0.12
 high = 0.026
 style = "pencil"
 
-[node name="Note10" type="Node3D" parent="Play" unique_id=798062671 groups=["saved_anselm"]]
+[node name="Note10" type="Node3D" parent="Play" unique_id=1323892020 groups=["saved_anselm"]]
 transform = Transform3D(-4.370899e-08, 4.577362e-10, -1, 0.010471784, 0.99994516, 0, 0.99994516, -0.010471784, -4.371139e-08, 0.0255, 2.058, 7.617)
 script = ExtResource("16_aer4n")
 text = "ANSELM  2.04   (door 2.00)"
@@ -612,7 +612,7 @@ wide = 0.21
 high = 0.026
 style = "pencil"
 
-[node name="Note11" type="Node3D" parent="Play" unique_id=1504219277 groups=["measured_marlow"]]
+[node name="Note11" type="Node3D" parent="Play" unique_id=401426712 groups=["measured_marlow"]]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.0255, 1.998, 7.587)
 script = ExtResource("16_aer4n")
 text = "MARLOW  1.98"
@@ -620,7 +620,7 @@ wide = 0.15
 high = 0.028
 style = "pencil"
 
-[node name="Note12" type="Node3D" parent="Play" unique_id=232770573 groups=["measured_moss"]]
+[node name="Note12" type="Node3D" parent="Play" unique_id=1895591428 groups=["measured_moss"]]
 transform = Transform3D(-4.3705995e-08, 6.8658856e-10, -1, 0.015707316, 0.9998766, 0, 0.9998766, -0.015707316, -4.371139e-08, 0.0255, 1.818, 7.768)
 script = ExtResource("16_aer4n")
 text = "MOSS  1.80"
@@ -628,7 +628,7 @@ wide = 0.12
 high = 0.028
 style = "pencil"
 
-[node name="Note13" type="Node3D" parent="Play" unique_id=1066440679]
+[node name="Note13" type="Node3D" parent="Play" unique_id=1048033345]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.0015, 1.72, 7.98)
 script = ExtResource("16_aer4n")
 text = "Dr V.  1.70"
@@ -636,7 +636,7 @@ wide = 0.11
 high = 0.024
 style = "pencil"
 
-[node name="Note14" type="Node3D" parent="Play" unique_id=1062133732]
+[node name="Note14" type="Node3D" parent="Play" unique_id=1510530457]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.0015, 1.675, 7.98)
 script = ExtResource("16_aer4n")
 text = "(mark kept)"
@@ -644,7 +644,7 @@ wide = 0.09
 high = 0.018
 style = "pencil"
 
-[node name="Note15" type="Node3D" parent="Play" unique_id=935401568]
+[node name="Note15" type="Node3D" parent="Play" unique_id=164159215]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.005, 2.33, 7.67)
 script = ExtResource("16_aer4n")
 text = "MEASURING.  C. LAMB.
@@ -652,14 +652,14 @@ For the coffins
 lifejackets"
 wide = 0.34
 
-[node name="Measure" type="Node3D" parent="Play" unique_id=734393834]
+[node name="Measure" type="Node3D" parent="Play" unique_id=2122830219]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.03, 0, 7.67)
 script = ExtResource("17_urmk7")
 corner = Vector3(6.1, 0, 8.75)
 stand = Vector3(1.5, 0, 7.45)
 tullys_way = PackedVector3Array(11, 0.6, 2.6, 10.5, 0.6, 5, 9, 0.6, 5, 8.1, 0, 5, 7.5, 0, 6.9, 6.1, 0, 7, 4.5, 0, 8.3, 3.1, 0, 8.35, 2.6, 0, 8.2)
 
-[node name="Note16" type="Node3D" parent="Play" unique_id=1995263183]
+[node name="Note16" type="Node3D" parent="Play" unique_id=1335993025]
 transform = Transform3D(-0.1736482, 0, 0.9848077, 0, 1, 0, -0.9848077, 0, -0.1736482, 7, 0.808, 2.62)
 script = ExtResource("16_aer4n")
 text = "RESERVED
@@ -668,26 +668,26 @@ wide = 0.12
 high = 0.08
 style = "tent"
 
-[node name="Pendant" type="Node3D" parent="Play" unique_id=2030862457]
+[node name="Pendant" type="Node3D" parent="Play" unique_id=1558625975]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 2.15, 2.9)
 script = ExtResource("18_dg3t8")
 
-[node name="Pendant2" type="Node3D" parent="Play" unique_id=68666547]
+[node name="Pendant2" type="Node3D" parent="Play" unique_id=136393231]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.8, 2.15, 2.9)
 script = ExtResource("18_dg3t8")
 group = "kettle_b"
 powered = false
 
-[node name="Pendant3" type="Node3D" parent="Play" unique_id=2047896631]
+[node name="Pendant3" type="Node3D" parent="Play" unique_id=368070618]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 2.15, 5.6)
 script = ExtResource("18_dg3t8")
 
-[node name="Pendant4" type="Node3D" parent="Play" unique_id=16910534]
+[node name="Pendant4" type="Node3D" parent="Play" unique_id=931673550]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9, 2.3, 8.3)
 script = ExtResource("18_dg3t8")
 energy = 3.4
 
-[node name="Note17" type="Node3D" parent="Play" unique_id=1686875903]
+[node name="Note17" type="Node3D" parent="Play" unique_id=1280244042]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 1.425, 2.348, 0.081)
 script = ExtResource("16_aer4n")
 text = "OLWEN"
@@ -695,7 +695,7 @@ wide = 0.1
 high = 0.022
 style = "tape"
 
-[node name="Note18" type="Node3D" parent="Play" unique_id=1000766732]
+[node name="Note18" type="Node3D" parent="Play" unique_id=401414414]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 1.26, 2.348, 0.081)
 script = ExtResource("16_aer4n")
 text = "KIT"
@@ -703,7 +703,7 @@ wide = 0.1
 high = 0.022
 style = "tape"
 
-[node name="Note19" type="Node3D" parent="Play" unique_id=2047830086]
+[node name="Note19" type="Node3D" parent="Play" unique_id=1823301910]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 1.095, 2.348, 0.081)
 script = ExtResource("16_aer4n")
 text = "LAMB"
@@ -711,7 +711,7 @@ wide = 0.1
 high = 0.022
 style = "tape"
 
-[node name="Note20" type="Node3D" parent="Play" unique_id=1286788537]
+[node name="Note20" type="Node3D" parent="Play" unique_id=2090233584]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.93, 2.348, 0.081)
 script = ExtResource("16_aer4n")
 text = "DOBBS"
@@ -719,7 +719,7 @@ wide = 0.1
 high = 0.022
 style = "tape"
 
-[node name="Note21" type="Node3D" parent="Play" unique_id=205335639]
+[node name="Note21" type="Node3D" parent="Play" unique_id=926599943]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.765, 2.348, 0.081)
 script = ExtResource("16_aer4n")
 text = "ANSELM"
@@ -727,7 +727,7 @@ wide = 0.1
 high = 0.022
 style = "tape"
 
-[node name="Note22" type="Node3D" parent="Play" unique_id=2131419734]
+[node name="Note22" type="Node3D" parent="Play" unique_id=1643177427]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.6, 2.348, 0.081)
 script = ExtResource("16_aer4n")
 text = "IDRIS"
@@ -735,7 +735,7 @@ wide = 0.1
 high = 0.022
 style = "tape"
 
-[node name="Note23" type="Node3D" parent="Play" unique_id=1680190743]
+[node name="Note23" type="Node3D" parent="Play" unique_id=1679274975]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.435, 2.348, 0.081)
 script = ExtResource("16_aer4n")
 text = "MAGS"
@@ -743,7 +743,7 @@ wide = 0.1
 high = 0.022
 style = "tape"
 
-[node name="Note24" type="Node3D" parent="Play" unique_id=562109755]
+[node name="Note24" type="Node3D" parent="Play" unique_id=1853680081]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 1.425, 2.148, 0.081)
 script = ExtResource("16_aer4n")
 text = "TOVE"
@@ -751,7 +751,7 @@ wide = 0.1
 high = 0.022
 style = "tape"
 
-[node name="Note25" type="Node3D" parent="Play" unique_id=237351163]
+[node name="Note25" type="Node3D" parent="Play" unique_id=2019179586]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 1.26, 2.148, 0.081)
 script = ExtResource("16_aer4n")
 text = "BRAM"
@@ -759,7 +759,7 @@ wide = 0.1
 high = 0.022
 style = "tape"
 
-[node name="Note26" type="Node3D" parent="Play" unique_id=297388146]
+[node name="Note26" type="Node3D" parent="Play" unique_id=1449980660]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 1.095, 2.148, 0.081)
 script = ExtResource("16_aer4n")
 text = "PILAR"
@@ -767,7 +767,7 @@ wide = 0.1
 high = 0.022
 style = "tape"
 
-[node name="Note27" type="Node3D" parent="Play" unique_id=1729673591]
+[node name="Note27" type="Node3D" parent="Play" unique_id=1312135053]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.93, 2.148, 0.081)
 script = ExtResource("16_aer4n")
 text = "SOREN"
@@ -775,7 +775,7 @@ wide = 0.1
 high = 0.022
 style = "tape"
 
-[node name="Note28" type="Node3D" parent="Play" unique_id=978910504]
+[node name="Note28" type="Node3D" parent="Play" unique_id=1835596136]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.765, 2.148, 0.081)
 script = ExtResource("16_aer4n")
 text = "ESTHER"
@@ -783,7 +783,7 @@ wide = 0.1
 high = 0.022
 style = "tape"
 
-[node name="Note29" type="Node3D" parent="Play" unique_id=382338216]
+[node name="Note29" type="Node3D" parent="Play" unique_id=1813515284]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.6, 2.148, 0.081)
 script = ExtResource("16_aer4n")
 text = "HAMISH"
@@ -791,7 +791,7 @@ wide = 0.1
 high = 0.022
 style = "tape"
 
-[node name="Note30" type="Node3D" parent="Play" unique_id=972206401]
+[node name="Note30" type="Node3D" parent="Play" unique_id=1994708751]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.435, 2.148, 0.081)
 script = ExtResource("16_aer4n")
 text = "RUTH"
@@ -799,7 +799,7 @@ wide = 0.1
 high = 0.022
 style = "tape"
 
-[node name="Note31" type="Node3D" parent="Play" unique_id=1668169775]
+[node name="Note31" type="Node3D" parent="Play" unique_id=1319053305]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 1.425, 1.948, 0.081)
 script = ExtResource("16_aer4n")
 text = "OSKAR"
@@ -807,7 +807,7 @@ wide = 0.1
 high = 0.022
 style = "tape"
 
-[node name="Note32" type="Node3D" parent="Play" unique_id=1138993134]
+[node name="Note32" type="Node3D" parent="Play" unique_id=403311511]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 1.26, 1.948, 0.081)
 script = ExtResource("16_aer4n")
 text = "JUNE"
@@ -815,7 +815,7 @@ wide = 0.1
 high = 0.022
 style = "tape"
 
-[node name="Note33" type="Node3D" parent="Play" unique_id=515966269]
+[node name="Note33" type="Node3D" parent="Play" unique_id=814160983]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 1.095, 1.948, 0.081)
 script = ExtResource("16_aer4n")
 text = "FINN"
@@ -823,7 +823,7 @@ wide = 0.1
 high = 0.022
 style = "tape"
 
-[node name="Note34" type="Node3D" parent="Play" unique_id=529396748]
+[node name="Note34" type="Node3D" parent="Play" unique_id=17013777]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.93, 1.948, 0.081)
 script = ExtResource("16_aer4n")
 text = "WREN"
@@ -831,7 +831,7 @@ wide = 0.1
 high = 0.022
 style = "tape"
 
-[node name="Note35" type="Node3D" parent="Play" unique_id=1769349098]
+[node name="Note35" type="Node3D" parent="Play" unique_id=1827484041]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.765, 1.948, 0.081)
 script = ExtResource("16_aer4n")
 text = "GRETA"
@@ -839,7 +839,7 @@ wide = 0.1
 high = 0.022
 style = "tape"
 
-[node name="Note36" type="Node3D" parent="Play" unique_id=1442573796]
+[node name="Note36" type="Node3D" parent="Play" unique_id=625010673]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.6, 1.948, 0.081)
 script = ExtResource("16_aer4n")
 text = "TAM"
@@ -847,7 +847,7 @@ wide = 0.1
 high = 0.022
 style = "tape"
 
-[node name="Note37" type="Node3D" parent="Play" unique_id=1624242418]
+[node name="Note37" type="Node3D" parent="Play" unique_id=2023786328]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.435, 1.948, 0.081)
 script = ExtResource("16_aer4n")
 text = "NILS"
@@ -855,7 +855,7 @@ wide = 0.1
 high = 0.022
 style = "tape"
 
-[node name="Note38" type="Node3D" parent="Play" unique_id=2138085791]
+[node name="Note38" type="Node3D" parent="Play" unique_id=2007620042]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 1.425, 1.748, 0.081)
 script = ExtResource("16_aer4n")
 text = "AGNES"
@@ -863,7 +863,7 @@ wide = 0.1
 high = 0.022
 style = "tape"
 
-[node name="Note39" type="Node3D" parent="Play" unique_id=968636874]
+[node name="Note39" type="Node3D" parent="Play" unique_id=6072858]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 1.26, 1.748, 0.081)
 script = ExtResource("16_aer4n")
 text = "PETER"
@@ -871,7 +871,7 @@ wide = 0.1
 high = 0.022
 style = "tape"
 
-[node name="Note40" type="Node3D" parent="Play" unique_id=1246077474]
+[node name="Note40" type="Node3D" parent="Play" unique_id=1264239483]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 1.095, 1.748, 0.081)
 script = ExtResource("16_aer4n")
 text = "BEA"
@@ -879,7 +879,7 @@ wide = 0.1
 high = 0.022
 style = "tape"
 
-[node name="Note41" type="Node3D" parent="Play" unique_id=1851646097]
+[node name="Note41" type="Node3D" parent="Play" unique_id=502997445]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.93, 1.748, 0.081)
 script = ExtResource("16_aer4n")
 text = "ROLF"
@@ -887,7 +887,7 @@ wide = 0.1
 high = 0.022
 style = "tape"
 
-[node name="Note42" type="Node3D" parent="Play" unique_id=1169772099]
+[node name="Note42" type="Node3D" parent="Play" unique_id=1464035142]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.765, 1.748, 0.081)
 script = ExtResource("16_aer4n")
 text = "CLEM"
@@ -895,7 +895,7 @@ wide = 0.1
 high = 0.022
 style = "tape"
 
-[node name="Note43" type="Node3D" parent="Play" unique_id=1674577195]
+[node name="Note43" type="Node3D" parent="Play" unique_id=961387136]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.6, 1.748, 0.081)
 script = ExtResource("16_aer4n")
 text = "IVY"
@@ -903,7 +903,7 @@ wide = 0.1
 high = 0.022
 style = "tape"
 
-[node name="Note44" type="Node3D" parent="Play" unique_id=2077800149]
+[node name="Note44" type="Node3D" parent="Play" unique_id=1258201736]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.435, 1.748, 0.081)
 script = ExtResource("16_aer4n")
 text = "STIG"
@@ -911,7 +911,7 @@ wide = 0.1
 high = 0.022
 style = "tape"
 
-[node name="Note45" type="Node3D" parent="Play" unique_id=589926422]
+[node name="Note45" type="Node3D" parent="Play" unique_id=530582194]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 1.425, 1.548, 0.081)
 script = ExtResource("16_aer4n")
 text = "MOIRA"
@@ -919,7 +919,7 @@ wide = 0.1
 high = 0.022
 style = "tape"
 
-[node name="Note46" type="Node3D" parent="Play" unique_id=2123590141]
+[node name="Note46" type="Node3D" parent="Play" unique_id=1059844694]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 1.26, 1.548, 0.081)
 script = ExtResource("16_aer4n")
 text = "ABEL"
@@ -927,7 +927,7 @@ wide = 0.1
 high = 0.022
 style = "tape"
 
-[node name="Note47" type="Node3D" parent="Play" unique_id=103648366]
+[node name="Note47" type="Node3D" parent="Play" unique_id=1744297356]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 1.095, 1.548, 0.081)
 script = ExtResource("16_aer4n")
 text = "DOT"
@@ -935,7 +935,7 @@ wide = 0.1
 high = 0.022
 style = "tape"
 
-[node name="Note48" type="Node3D" parent="Play" unique_id=1008546640]
+[node name="Note48" type="Node3D" parent="Play" unique_id=1181061579]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.93, 1.548, 0.081)
 script = ExtResource("16_aer4n")
 text = "LARS"
@@ -943,7 +943,7 @@ wide = 0.1
 high = 0.022
 style = "tape"
 
-[node name="Note49" type="Node3D" parent="Play" unique_id=1942066903]
+[node name="Note49" type="Node3D" parent="Play" unique_id=298256910]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.765, 1.548, 0.081)
 script = ExtResource("16_aer4n")
 text = "HETTY"
@@ -951,7 +951,7 @@ wide = 0.1
 high = 0.022
 style = "tape"
 
-[node name="Note50" type="Node3D" parent="Play" unique_id=1940202720]
+[node name="Note50" type="Node3D" parent="Play" unique_id=24289306]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.6, 1.548, 0.081)
 script = ExtResource("16_aer4n")
 text = "GUS"
@@ -959,7 +959,7 @@ wide = 0.1
 high = 0.022
 style = "tape"
 
-[node name="Note51" type="Node3D" parent="Play" unique_id=509925469]
+[node name="Note51" type="Node3D" parent="Play" unique_id=1562856314]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.435, 1.548, 0.081)
 script = ExtResource("16_aer4n")
 text = "INGRID"
@@ -967,7 +967,7 @@ wide = 0.1
 high = 0.022
 style = "tape"
 
-[node name="Note52" type="Node3D" parent="Play" unique_id=408758387]
+[node name="Note52" type="Node3D" parent="Play" unique_id=438978001]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 1.425, 1.348, 0.081)
 script = ExtResource("16_aer4n")
 text = "NED"
@@ -975,7 +975,7 @@ wide = 0.1
 high = 0.022
 style = "tape"
 
-[node name="Note53" type="Node3D" parent="Play" unique_id=514642462]
+[node name="Note53" type="Node3D" parent="Play" unique_id=424667757]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 1.26, 1.348, 0.081)
 script = ExtResource("16_aer4n")
 text = "SAL"
@@ -983,7 +983,7 @@ wide = 0.1
 high = 0.022
 style = "tape"
 
-[node name="Note54" type="Node3D" parent="Play" unique_id=1662631004]
+[node name="Note54" type="Node3D" parent="Play" unique_id=1021223829]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 1.095, 1.348, 0.081)
 script = ExtResource("16_aer4n")
 text = "VERA"
@@ -991,7 +991,7 @@ wide = 0.1
 high = 0.022
 style = "tape"
 
-[node name="Note55" type="Node3D" parent="Play" unique_id=2068449555]
+[node name="Note55" type="Node3D" parent="Play" unique_id=358496305]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.93, 1.348, 0.081)
 script = ExtResource("16_aer4n")
 text = "KARL"
@@ -999,7 +999,7 @@ wide = 0.1
 high = 0.022
 style = "tape"
 
-[node name="Note56" type="Node3D" parent="Play" unique_id=1166206983]
+[node name="Note56" type="Node3D" parent="Play" unique_id=1429130893]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.765, 1.348, 0.081)
 script = ExtResource("16_aer4n")
 text = "IRI"
@@ -1007,7 +1007,7 @@ wide = 0.1
 high = 0.022
 style = "tape"
 
-[node name="Note57" type="Node3D" parent="Play" unique_id=2106780208]
+[node name="Note57" type="Node3D" parent="Play" unique_id=1841606817]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.6, 1.348, 0.081)
 script = ExtResource("16_aer4n")
 text = "TWO-SUGARS"
@@ -1015,7 +1015,7 @@ wide = 0.1
 high = 0.022
 style = "tape"
 
-[node name="Note58" type="Node3D" parent="Play" unique_id=2040694003 groups=["stage>=2"]]
+[node name="Note58" type="Node3D" parent="Play" unique_id=86748714 groups=["stage>=2"]]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.435, 1.348, 0.081)
 script = ExtResource("16_aer4n")
 text = "MAR"
@@ -1023,7 +1023,7 @@ wide = 0.1
 high = 0.022
 style = "tape"
 
-[node name="Pendant5" type="Node3D" parent="Play" unique_id=917310956]
+[node name="Pendant5" type="Node3D" parent="Play" unique_id=7478719]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 1.98, 0.12)
 script = ExtResource("18_dg3t8")
 scale_by = 0.7
@@ -1032,14 +1032,14 @@ energy = 2.2
 reach = 2.6
 powered = false
 
-[node name="Pendant6" type="Node3D" parent="Play" unique_id=1484198061]
+[node name="Pendant6" type="Node3D" parent="Play" unique_id=409065309]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 1.98, 0.12)
 script = ExtResource("18_dg3t8")
 scale_by = 0.7
 energy = 2.2
 reach = 2.6
 
-[node name="Pendant7" type="Node3D" parent="Play" unique_id=1357660709]
+[node name="Pendant7" type="Node3D" parent="Play" unique_id=1762583390]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1.98, 0.12)
 script = ExtResource("18_dg3t8")
 scale_by = 0.7
@@ -1048,7 +1048,7 @@ energy = 2.2
 reach = 2.6
 powered = false
 
-[node name="Note59" type="Node3D" parent="Play" unique_id=1243775377]
+[node name="Note59" type="Node3D" parent="Play" unique_id=2035936368]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 5.05, 1.092, 0.12)
 script = ExtResource("16_aer4n")
 text = "PLEASE RETURN PLATES.
@@ -1056,7 +1056,7 @@ WE ARE COUNTING."
 high = 0.13
 style = "tent"
 
-[node name="Note60" type="Node3D" parent="Play" unique_id=1111006375]
+[node name="Note60" type="Node3D" parent="Play" unique_id=1132076877]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.03, 1.72, 1.2)
 script = ExtResource("16_aer4n")
 text = "TODAY
@@ -1071,7 +1071,7 @@ wide = 0.62
 high = 0.86
 style = "slate"
 
-[node name="Note61" type="Node3D" parent="Play" unique_id=1219078111]
+[node name="Note61" type="Node3D" parent="Play" unique_id=1955112286]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.05, 2.02, 10.001)
 script = ExtResource("16_aer4n")
 text = "WIPE YOUR FEET.
@@ -1080,7 +1080,7 @@ wide = 0.32
 high = 0.17
 style = "sign"
 
-[node name="Note62" type="Node3D" parent="Play" unique_id=1542605314]
+[node name="Note62" type="Node3D" parent="Play" unique_id=868569767]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 2.45, 10.001)
 script = ExtResource("16_aer4n")
 text = "WASH YOUR HANDS
@@ -1090,7 +1090,7 @@ wide = 0.46
 high = 0.36
 style = "sign"
 
-[node name="Note63" type="Node3D" parent="Play" unique_id=1410898895]
+[node name="Note63" type="Node3D" parent="Play" unique_id=1584587519]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2.02, 9.965)
 script = ExtResource("16_aer4n")
 text = "Clock wrong by
@@ -1099,7 +1099,7 @@ Nice to know."
 wide = 0.24
 high = 0.12
 
-[node name="Note64" type="Node3D" parent="Play" unique_id=714543241]
+[node name="Note64" type="Node3D" parent="Play" unique_id=93330197]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.031, 1.92, 4.15)
 script = ExtResource("16_aer4n")
 text = "LOST
@@ -1109,7 +1109,7 @@ FOUND
 Peace and quiet."
 high = 0.24
 
-[node name="Note65" type="Node3D" parent="Play" unique_id=661849709]
+[node name="Note65" type="Node3D" parent="Play" unique_id=1834590534]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.031, 1.62, 4.42)
 script = ExtResource("16_aer4n")
 text = "ROTA
@@ -1118,7 +1118,7 @@ Drying up: Lamb
 Supervision: Lamb"
 high = 0.2
 
-[node name="Note66" type="Node3D" parent="Play" unique_id=1356840183]
+[node name="Note66" type="Node3D" parent="Play" unique_id=1701169284]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.031, 1.88, 4.86)
 script = ExtResource("16_aer4n")
 text = "Whoever is whistling:
@@ -1129,7 +1129,7 @@ please start again."
 wide = 0.22
 high = 0.25
 
-[node name="Note67" type="Node3D" parent="Play" unique_id=618923569 groups=["stage<2"]]
+[node name="Note67" type="Node3D" parent="Play" unique_id=573989715 groups=["stage<2"]]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.031, 1.5, 5.02)
 script = ExtResource("16_aer4n")
 text = "CHESS CLUB
@@ -1138,7 +1138,7 @@ I have an opponent. K."
 wide = 0.21
 high = 0.14
 
-[node name="Note68" type="Node3D" parent="Play" unique_id=1161145446 groups=["saved_dobbs"]]
+[node name="Note68" type="Node3D" parent="Play" unique_id=1519920894 groups=["saved_dobbs"]]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.031, 1.5, 5.02)
 script = ExtResource("16_aer4n")
 text = "CHESS CLUB
@@ -1147,67 +1147,67 @@ He cheats. K."
 wide = 0.21
 high = 0.14
 
-[node name="Note69" type="Node3D" parent="Play" unique_id=1525671727]
+[node name="Note69" type="Node3D" parent="Play" unique_id=207822286]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, 1.92, 9.995)
 script = ExtResource("16_aer4n")
 text = "They are, though."
 high = 0.06
 
-[node name="Bench" type="Node3D" parent="Play" unique_id=1279968203]
+[node name="Bench" type="Node3D" parent="Play" unique_id=732096842]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.95, 0, 9.55)
 script = ExtResource("19_goa24")
 
-[node name="Model" type="MeshInstance3D" parent="Play/Bench" unique_id=1450476635]
+[node name="Model" type="MeshInstance3D" parent="Play/Bench" unique_id=143117]
 mesh = ExtResource("20_wj4ag")
 
-[node name="Rivets" type="Node3D" parent="Play" unique_id=1686028042]
+[node name="Rivets" type="Node3D" parent="Play" unique_id=1664804736]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.15, 0, 8.8)
 script = ExtResource("21_gkfbl")
 
-[node name="RivetsLate" type="Node3D" parent="Play" unique_id=2097907561 groups=["stage>=2"]]
+[node name="RivetsLate" type="Node3D" parent="Play" unique_id=259185709 groups=["stage>=2"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.72, 0, 8.8)
 script = ExtResource("21_gkfbl")
 
-[node name="Shells" type="Node3D" parent="Play" unique_id=208682161 groups=["stage>=3"]]
+[node name="Shells" type="Node3D" parent="Play" unique_id=346134291 groups=["stage>=3"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.9, 0, 8.75)
 script = ExtResource("21_gkfbl")
 kind = "shells"
 amount = 4
 
-[node name="Pendant8" type="Node3D" parent="Play" unique_id=621348137]
+[node name="Pendant8" type="Node3D" parent="Play" unique_id=532008600]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.95, 2.3, 8.9)
 script = ExtResource("18_dg3t8")
 group = "kettle_b"
 energy = 2.6
 powered = false
 
-[node name="Fairy" type="Node3D" parent="Play" unique_id=1026696642]
+[node name="Fairy" type="Node3D" parent="Play" unique_id=1189195967]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 2.86, 0.14)
 script = ExtResource("22_h8pe7")
 to = Vector3(8.7, 0, 0)
 nails = 5
 
-[node name="FairyBeam" type="Node3D" parent="Play" unique_id=884988318]
+[node name="FairyBeam" type="Node3D" parent="Play" unique_id=1735360204]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.874, 2.9, 0.3)
 script = ExtResource("22_h8pe7")
 to = Vector3(0, 0, 9.4)
 nails = 6
 
-[node name="FairySouth" type="Node3D" parent="Play" unique_id=1694326965]
+[node name="FairySouth" type="Node3D" parent="Play" unique_id=467645617]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 2.86, 9.997)
 script = ExtResource("22_h8pe7")
 to = Vector3(8.7, 0, 0)
 nails = 5
 circuit = "kettle_b"
 
-[node name="FairyWest" type="Node3D" parent="Play" unique_id=1999271915]
+[node name="FairyWest" type="Node3D" parent="Play" unique_id=901774219]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.14, 2.86, 0.142)
 script = ExtResource("22_h8pe7")
 to = Vector3(0, 0, 9.6)
 nails = 5
 circuit = "kettle_c"
 
-[node name="Note70" type="Node3D" parent="Play" unique_id=373523014 groups=["stage>=2"]]
+[node name="Note70" type="Node3D" parent="Play" unique_id=1712659027 groups=["stage>=2"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.45, 2.45, 9.996)
 script = ExtResource("16_aer4n")
 text = "THE KETTLE"
@@ -1215,7 +1215,7 @@ wide = 1.7
 high = 0.44
 style = "painted"
 
-[node name="Note71" type="Node3D" parent="Play" unique_id=966638331 groups=["stage<2"]]
+[node name="Note71" type="Node3D" parent="Play" unique_id=64792503 groups=["stage<2"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.45, 2.45, 10.001)
 script = ExtResource("16_aer4n")
 text = "CANTEEN 2"
@@ -1223,24 +1223,24 @@ wide = 1.0
 high = 0.26
 style = "sign"
 
-[node name="Cake" type="Node3D" parent="Play" unique_id=1235672752 groups=["stage>=3"]]
+[node name="Cake" type="Node3D" parent="Play" unique_id=1505481260 groups=["stage>=3"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 1.03, 0.18)
 script = ExtResource("23_ictow")
 
-[node name="Pendant9" type="Node3D" parent="Play" unique_id=284631209]
+[node name="Pendant9" type="Node3D" parent="Play" unique_id=1004011780]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 2.1, -1.5)
 script = ExtResource("18_dg3t8")
 energy = 3.4
 reach = 3.6
 
-[node name="Pendant10" type="Node3D" parent="Play" unique_id=854841747]
+[node name="Pendant10" type="Node3D" parent="Play" unique_id=107194670]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.9, 2.2, -2.4)
 script = ExtResource("18_dg3t8")
 group = "kettle_c"
 energy = 2.6
 powered = false
 
-[node name="Note72" type="Node3D" parent="Play" unique_id=1436149151]
+[node name="Note72" type="Node3D" parent="Play" unique_id=575736061]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 4.3, 1.535, -3.318)
 script = ExtResource("16_aer4n")
 text = "PEAS"
@@ -1248,7 +1248,7 @@ wide = 0.16
 high = 0.06
 style = "tape"
 
-[node name="Note73" type="Node3D" parent="Play" unique_id=1059512922]
+[node name="Note73" type="Node3D" parent="Play" unique_id=1080565303]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 5.9, 1.935, -3.318)
 script = ExtResource("16_aer4n")
 text = "PEAS (OTHER)"
@@ -1256,14 +1256,14 @@ wide = 0.24
 high = 0.06
 style = "tape"
 
-[node name="Note74" type="Node3D" parent="Play" unique_id=503564460]
+[node name="Note74" type="Node3D" parent="Play" unique_id=946490105]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 4.6, 2.335, -3.318)
 script = ExtResource("16_aer4n")
 text = "NOT PEAS"
 high = 0.06
 style = "tape"
 
-[node name="Note75" type="Node3D" parent="Play" unique_id=1614237038 groups=["stage=1"]]
+[node name="Note75" type="Node3D" parent="Play" unique_id=1519907625 groups=["stage=1"]]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 6.31, 2.45, 0.035)
 script = ExtResource("16_aer4n")
 text = "FED TODAY:  3"
@@ -1271,7 +1271,7 @@ wide = 0.7
 high = 0.24
 style = "slate"
 
-[node name="Note76" type="Node3D" parent="Play" unique_id=358730796 groups=["stage=2"]]
+[node name="Note76" type="Node3D" parent="Play" unique_id=529684280 groups=["stage=2"]]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 6.31, 2.45, 0.035)
 script = ExtResource("16_aer4n")
 text = "FED TODAY:  lost count"
@@ -1279,7 +1279,7 @@ wide = 0.7
 high = 0.24
 style = "slate"
 
-[node name="Note77" type="Node3D" parent="Play" unique_id=1233226833 groups=["stage>=3"]]
+[node name="Note77" type="Node3D" parent="Play" unique_id=1814783196 groups=["stage>=3"]]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 6.31, 2.45, 0.035)
 script = ExtResource("16_aer4n")
 text = "FED TODAY:  everyone"
@@ -1287,32 +1287,32 @@ wide = 0.7
 high = 0.24
 style = "slate"
 
-[node name="Sourdough" type="Node3D" parent="Play" unique_id=354019505 groups=["keep_sourdough"]]
+[node name="Sourdough" type="Node3D" parent="Play" unique_id=2021123279 groups=["keep_sourdough"]]
 transform = Transform3D(-0.9396926, 0, 0.3420202, 0, 1, 0, -0.3420202, 0, -0.9396926, 2.2, 1.03, 0.12)
 script = ExtResource("24_kjmip")
 thing = &"sourdough"
 
-[node name="Soup" type="Node3D" parent="Play" unique_id=7298307]
+[node name="Soup" type="Node3D" parent="Play" unique_id=1800925643]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 2.75, 1.03, 0.16)
 script = ExtResource("25_tom1m")
 
-[node name="Tea" type="Node3D" parent="Play" unique_id=735896679]
+[node name="Tea" type="Node3D" parent="Play" unique_id=2007277533]
 transform = Transform3D(-0.9396926, 0, -0.34202015, 0, 1, 0, 0.34202015, 0, -0.9396926, 3.15, 1.03, 0.2)
 script = ExtResource("25_tom1m")
 meal = "tea"
 
-[node name="Toast" type="Node3D" parent="Play" unique_id=205188641]
+[node name="Toast" type="Node3D" parent="Play" unique_id=837254098]
 transform = Transform3D(-0.9848077, 0, 0.1736483, 0, 1, 0, -0.1736483, 0, -0.9848077, 4.1, 1.03, 0.16)
 script = ExtResource("25_tom1m")
 meal = "toast"
 needs_flag = &"keep_sourdough"
 
-[node name="Hoist" type="Node3D" parent="Play" unique_id=894343108]
+[node name="Hoist" type="Node3D" parent="Play" unique_id=1472073679]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 1.85, 0, -2.5)
 script = ExtResource("26_vga8y")
 returns = true
 
-[node name="Note78" type="Node3D" parent="Play" unique_id=1682367583]
+[node name="Note78" type="Node3D" parent="Play" unique_id=1357534065]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 8.6, 1.72, -2.201)
 script = ExtResource("16_aer4n")
 text = "HER NAME IS GLADYS.
@@ -1321,7 +1321,7 @@ wide = 0.34
 high = 0.18
 style = "sign"
 
-[node name="Note79" type="Node3D" parent="Play" unique_id=66464020]
+[node name="Note79" type="Node3D" parent="Play" unique_id=555763873]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 7.099, 1.6, -0.75)
 script = ExtResource("16_aer4n")
 text = "1.  Tap her twice.
@@ -1330,7 +1330,7 @@ text = "1.  Tap her twice.
 wide = 0.22
 high = 0.2
 
-[node name="Note80" type="Node3D" parent="Play" unique_id=1959181394 groups=["saved_anselm"]]
+[node name="Note80" type="Node3D" parent="Play" unique_id=1265001630 groups=["saved_anselm"]]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 7.33, 1.5, 0.19)
 script = ExtResource("16_aer4n")
 text = "HOLDS.  A."
@@ -1338,7 +1338,7 @@ wide = 0.09
 high = 0.05
 style = "tape"
 
-[node name="Note81" type="Node3D" parent="Play" unique_id=1030352533 groups=["saved_dobbs"]]
+[node name="Note81" type="Node3D" parent="Play" unique_id=146194799 groups=["saved_dobbs"]]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 13.955, 1.25, 7.45)
 script = ExtResource("16_aer4n")
 text = "Mended. Do not lean.
@@ -1346,7 +1346,7 @@ Do not breathe on. D."
 wide = 0.22
 high = 0.1
 
-[node name="Note82" type="Node3D" parent="Play" unique_id=1679138998]
+[node name="Note82" type="Node3D" parent="Play" unique_id=462171916]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 14.001, 1.72, 7.62)
 script = ExtResource("16_aer4n")
 text = "Please do not wave
@@ -1354,24 +1354,24 @@ at it. It waves back."
 wide = 0.24
 high = 0.13
 
-[node name="Pendant11" type="Node3D" parent="Play" unique_id=211913870]
+[node name="Pendant11" type="Node3D" parent="Play" unique_id=1268255968]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.62, 2.22, 8)
 script = ExtResource("18_dg3t8")
 flex = 0.0
 energy = 2.6
 reach = 3.2
 
-[node name="ChartsSpot" type="Marker3D" parent="Play" unique_id=427663840]
+[node name="ChartsSpot" type="Marker3D" parent="Play" unique_id=585896518]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 11.3, 0.6, 3.1)
 
-[node name="Pendant12" type="Node3D" parent="Play" unique_id=847818586]
+[node name="Pendant12" type="Node3D" parent="Play" unique_id=318568908]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 2.78, 3.1)
 script = ExtResource("18_dg3t8")
 scale_by = 0.8
 energy = 2.0
 reach = 3.8
 
-[node name="Note83" type="Node3D" parent="Play" unique_id=1579848777]
+[node name="Note83" type="Node3D" parent="Play" unique_id=1964862700]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 13.955, 2.53, 5.05)
 script = ExtResource("16_aer4n")
 text = "WAYS OUT
@@ -1381,7 +1381,7 @@ wide = 0.34
 high = 0.28
 style = "slate"
 
-[node name="Note84" type="Node3D" parent="Play" unique_id=365766992]
+[node name="Note84" type="Node3D" parent="Play" unique_id=1125677202]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 14.001, 2.02, 5.1)
 script = ExtResource("16_aer4n")
 text = "YESTERDAY’S CLOSURES
@@ -1391,15 +1391,15 @@ Cable car: Tuesday"
 wide = 0.32
 high = 0.2
 
-[node name="KiteSail" type="Node3D" parent="Play" unique_id=160132126 groups=["keep_kite"]]
+[node name="KiteSail" type="Node3D" parent="Play" unique_id=1432975108 groups=["keep_kite"]]
 transform = Transform3D(0.49999997, 0.76465505, 0.40657437, 0, 0.4694716, -0.88294756, -0.86602545, 0.44147375, 0.23473579, 11.9, 2.72, 3)
 script = ExtResource("24_kjmip")
 
-[node name="Jukebox" type="Node3D" parent="Play" unique_id=775486671]
+[node name="Jukebox" type="Node3D" parent="Play" unique_id=390347316]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 12.75, 0.6, 0.42)
 script = ExtResource("27_450kf")
 
-[node name="Note85" type="Node3D" parent="Play" unique_id=1250979404]
+[node name="Note85" type="Node3D" parent="Play" unique_id=1760659445]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 13.45, 2.05, -0.001)
 script = ExtResource("16_aer4n")
 text = "DO NOT KICK IT.
@@ -1407,17 +1407,17 @@ It remembers."
 wide = 0.24
 high = 0.13
 
-[node name="Note86" type="Node3D" parent="Play" unique_id=1947939488]
+[node name="Note86" type="Node3D" parent="Play" unique_id=1967758580]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 13.45, 1.85, -0.001)
 script = ExtResource("16_aer4n")
 text = "IT STARTED IT.  T."
 high = 0.07
 
-[node name="PartyLights" type="Node3D" parent="Play" unique_id=641412727 groups=["keep_record"]]
+[node name="PartyLights" type="Node3D" parent="Play" unique_id=184376714 groups=["keep_record"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.8, 2.94, 1.4)
 script = ExtResource("28_3drnp")
 
-[node name="Pendant13" type="Node3D" parent="Play" unique_id=905776630]
+[node name="Pendant13" type="Node3D" parent="Play" unique_id=769609536]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.6, 2.72, 5)
 script = ExtResource("18_dg3t8")
 group = "kettle_b"
@@ -1426,7 +1426,7 @@ reach = 4.6
 angle = 56.0
 powered = false
 
-[node name="Pendant14" type="Node3D" parent="Play" unique_id=973827932]
+[node name="Pendant14" type="Node3D" parent="Play" unique_id=1146454754]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.4, 2.72, 8.6)
 script = ExtResource("18_dg3t8")
 group = "kettle_c"
@@ -1435,7 +1435,7 @@ reach = 4.6
 angle = 56.0
 powered = false
 
-[node name="Note87" type="Node3D" parent="Play" unique_id=222218157]
+[node name="Note87" type="Node3D" parent="Play" unique_id=690156576]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 9.43, 1.15, -0.001)
 script = ExtResource("16_aer4n")
 text = "T. ONLY"
@@ -1443,7 +1443,7 @@ wide = 0.18
 high = 0.055
 style = "tape"
 
-[node name="Note88" type="Node3D" parent="Play" unique_id=537085643]
+[node name="Note88" type="Node3D" parent="Play" unique_id=266133428]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 9.43, 1.32, -0.001)
 script = ExtResource("16_aer4n")
 text = "No wardens.
@@ -1451,29 +1451,29 @@ No Lambs."
 wide = 0.15
 high = 0.08
 
-[node name="FairySnug" type="Node3D" parent="Play" unique_id=1326022673]
+[node name="FairySnug" type="Node3D" parent="Play" unique_id=1994508359]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 2.88, 0.197)
 script = ExtResource("22_h8pe7")
 to = Vector3(4.7, 0, 0)
 nails = 4
 
-[node name="FairyWindow" type="Node3D" parent="Play" unique_id=1836722336]
+[node name="FairyWindow" type="Node3D" parent="Play" unique_id=1004724634]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.9, 2.88, 0.2)
 script = ExtResource("22_h8pe7")
 to = Vector3(0, 0, 9.6)
 nails = 5
 circuit = "kettle_b"
 
-[node name="Darts" type="Node3D" parent="Play" unique_id=897189396]
+[node name="Darts" type="Node3D" parent="Play" unique_id=295933]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.4, 2.33, 10.001)
 script = ExtResource("29_122hv")
 locked_text = "Find the box of darts. Somebody borrowed it."
 
-[node name="Scoreboard" type="Node3D" parent="Play" unique_id=384742671]
+[node name="Scoreboard" type="Node3D" parent="Play" unique_id=2047390059]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.85, 2.22, 10.001)
 script = ExtResource("30_tw4q5")
 
-[node name="Note89" type="Node3D" parent="Play" unique_id=302582391]
+[node name="Note89" type="Node3D" parent="Play" unique_id=1842647775]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.35, 1.62, 9.965)
 script = ExtResource("16_aer4n")
 text = "NO THROWING AT THE POSTER.
@@ -1481,30 +1481,30 @@ text = "NO THROWING AT THE POSTER.
 wide = 0.26
 high = 0.1
 
-[node name="Photograph" type="Node3D" parent="Play" unique_id=809498913 groups=["keep_photo"]]
+[node name="Photograph" type="Node3D" parent="Play" unique_id=300571589 groups=["keep_photo"]]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 9.95, 2.22, 0.03)
 script = ExtResource("24_kjmip")
 thing = &"photo"
 
-[node name="Note90" type="Node3D" parent="Play" unique_id=1596214448 groups=["!keep_photo"]]
+[node name="Note90" type="Node3D" parent="Play" unique_id=909685629 groups=["!keep_photo"]]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 9.7, 2.2, -0.001)
 script = ExtResource("16_aer4n")
 text = "Space reserved."
 wide = 0.18
 high = 0.06
 
-[node name="DeskBell" type="Node3D" parent="Play" unique_id=866215827]
+[node name="DeskBell" type="Node3D" parent="Play" unique_id=581475915]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.72, 0.995, 7.86)
 script = ExtResource("31_yv56p")
 
-[node name="Pendant15" type="Node3D" parent="Play" unique_id=148070037]
+[node name="Pendant15" type="Node3D" parent="Play" unique_id=363471777]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, 2.2, 8.2)
 script = ExtResource("18_dg3t8")
 group = "kettle_b"
 energy = 3.0
 powered = false
 
-[node name="Note91" type="Node3D" parent="Play" unique_id=1705932703]
+[node name="Note91" type="Node3D" parent="Play" unique_id=787734276]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.95, 0.963, 7.74)
 script = ExtResource("16_aer4n")
 text = "RING FOR ATTENTION.
@@ -1513,7 +1513,7 @@ wide = 0.18
 high = 0.09
 style = "tent"
 
-[node name="Note92" type="Node3D" parent="Play" unique_id=1434846554]
+[node name="Note92" type="Node3D" parent="Play" unique_id=468639487]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, 0.958, 7.72)
 script = ExtResource("16_aer4n")
 text = "MR LAMB
@@ -1522,7 +1522,7 @@ wide = 0.24
 high = 0.08
 style = "tent"
 
-[node name="Note93" type="Node3D" parent="Play" unique_id=880122519]
+[node name="Note93" type="Node3D" parent="Play" unique_id=305087755]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, 1.72, 10.001)
 script = ExtResource("16_aer4n")
 text = "FORMS
@@ -1534,7 +1534,7 @@ wide = 0.36
 high = 0.38
 style = "sign"
 
-[node name="Note94" type="Node3D" parent="Play" unique_id=837598039]
+[node name="Note94" type="Node3D" parent="Play" unique_id=968848247]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 1.75, 10.001)
 script = ExtResource("16_aer4n")
 text = "DAYS SINCE LAST INCIDENT
@@ -1543,18 +1543,18 @@ wide = 0.4
 high = 0.26
 style = "sign"
 
-[node name="Note95" type="Node3D" parent="Play" unique_id=22392905]
+[node name="Note95" type="Node3D" parent="Play" unique_id=1062223697]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.6, 1.56, 10.001)
 script = ExtResource("16_aer4n")
 text = "(pending)"
 wide = 0.14
 high = 0.05
 
-[node name="Dominoes" type="Node3D" parent="Play" unique_id=1091576117]
+[node name="Dominoes" type="Node3D" parent="Play" unique_id=2083003269]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, 0.924, 8.08)
 script = ExtResource("32_xe11x")
 
-[node name="Note96" type="Node3D" parent="Play" unique_id=496987087 groups=["keep_stamp"]]
+[node name="Note96" type="Node3D" parent="Play" unique_id=1825061231 groups=["keep_stamp"]]
 transform = Transform3D(0.99254614, -0.12186935, 0, 0.12186935, 0.99254614, 0, 0, 0, 1, 3, 2.3, 9.93)
 script = ExtResource("16_aer4n")
 text = "APPROVED"
@@ -1562,7 +1562,7 @@ wide = 0.34
 high = 0.12
 style = "stamp"
 
-[node name="Note97" type="Node3D" parent="Play" unique_id=1018172912 groups=["keep_stamp"]]
+[node name="Note97" type="Node3D" parent="Play" unique_id=1525275319 groups=["keep_stamp"]]
 transform = Transform3D(0.99026805, 0.1391731, 0, -0.1391731, 0.99026805, 0, 0, 0, 1, 8.35, 1.62, 9.95)
 script = ExtResource("16_aer4n")
 text = "APPROVED"
@@ -1570,7 +1570,7 @@ wide = 0.34
 high = 0.12
 style = "stamp"
 
-[node name="Note98" type="Node3D" parent="Play" unique_id=191671503 groups=["keep_stamp"]]
+[node name="Note98" type="Node3D" parent="Play" unique_id=179389174 groups=["keep_stamp"]]
 transform = Transform3D(-4.275619e-08, 9.088109e-09, -1, 0.2079117, 0.9781476, 0, 0.9781476, -0.2079117, -4.371139e-08, 0.05, 1.45, 5.5)
 script = ExtResource("16_aer4n")
 text = "APPROVED"
@@ -1578,7 +1578,7 @@ wide = 0.34
 high = 0.12
 style = "stamp"
 
-[node name="Note99" type="Node3D" parent="Play" unique_id=1490786100 groups=["keep_stamp"]]
+[node name="Note99" type="Node3D" parent="Play" unique_id=1993097968 groups=["keep_stamp"]]
 transform = Transform3D(-0.9848077, -0.17364818, -8.742278e-08, -0.17364818, 0.9848077, 0, 8.609462e-08, 1.5180806e-08, -1, 6.35, 1.5, 0.04)
 script = ExtResource("16_aer4n")
 text = "APPROVED"
@@ -1586,7 +1586,7 @@ wide = 0.34
 high = 0.12
 style = "stamp"
 
-[node name="Note100" type="Node3D" parent="Play" unique_id=345702063 groups=["keep_stamp"]]
+[node name="Note100" type="Node3D" parent="Play" unique_id=227238069 groups=["keep_stamp"]]
 transform = Transform3D(-0.9961947, 0.08715574, -8.742278e-08, 0.08715574, 0.9961947, 0, 8.709011e-08, -7.619397e-09, -1, 12.75, 1, 0.075)
 script = ExtResource("16_aer4n")
 text = "APPROVED"
@@ -1594,7 +1594,7 @@ wide = 0.34
 high = 0.12
 style = "stamp"
 
-[node name="Note101" type="Node3D" parent="Play" unique_id=2082939574 groups=["keep_stamp"]]
+[node name="Note101" type="Node3D" parent="Play" unique_id=1294823320 groups=["keep_stamp"]]
 transform = Transform3D(-4.3471935e-08, -4.5690842e-09, 1, -0.104528464, 0.9945219, 0, -0.9945219, -0.104528464, -4.371139e-08, 13.94, 1, 3.6)
 script = ExtResource("16_aer4n")
 text = "APPROVED"
@@ -1602,7 +1602,7 @@ wide = 0.34
 high = 0.12
 style = "stamp"
 
-[node name="Note102" type="Node3D" parent="Play" unique_id=451660068 groups=["keep_stamp"]]
+[node name="Note102" type="Node3D" parent="Play" unique_id=1847810160 groups=["keep_stamp"]]
 transform = Transform3D(0.9659258, -0.25881904, 0, 0.25881904, 0.9659258, 0, 0, 0, 1, 9.92, 1.7, 9.95)
 script = ExtResource("16_aer4n")
 text = "APPROVED"
@@ -1610,7 +1610,7 @@ wide = 0.34
 high = 0.12
 style = "stamp"
 
-[node name="Note103" type="Node3D" parent="Play" unique_id=909233049 groups=["keep_stamp"]]
+[node name="Note103" type="Node3D" parent="Play" unique_id=1340976648 groups=["keep_stamp"]]
 transform = Transform3D(-0.9975641, -0.06975647, -8.742278e-08, -0.06975647, 0.9975641, 0, 8.720982e-08, 6.0983045e-09, -1, 4.6, 0.9, 0.08)
 script = ExtResource("16_aer4n")
 text = "APPROVED"
@@ -1618,7 +1618,7 @@ wide = 0.34
 high = 0.12
 style = "stamp"
 
-[node name="Note104" type="Node3D" parent="Play" unique_id=414755974 groups=["keep_stamp"]]
+[node name="Note104" type="Node3D" parent="Play" unique_id=120281028 groups=["keep_stamp"]]
 transform = Transform3D(-4.317323e-08, 6.837968e-09, -1, 0.15643448, 0.98768836, 0, 0.98768836, -0.15643448, -4.371139e-08, 7.13, 1.9, -1.5)
 script = ExtResource("16_aer4n")
 text = "APPROVED"
@@ -1626,7 +1626,7 @@ wide = 0.34
 high = 0.12
 style = "stamp"
 
-[node name="Note105" type="Node3D" parent="Play" unique_id=1340395841 groups=["keep_stamp"]]
+[node name="Note105" type="Node3D" parent="Play" unique_id=1042726924 groups=["keep_stamp"]]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0.9, 0.779, 5.6)
 script = ExtResource("16_aer4n")
 text = "APPROVED"
@@ -1634,14 +1634,14 @@ wide = 0.3
 high = 0.1
 style = "stamp"
 
-[node name="Pendant16" type="Node3D" parent="Play" unique_id=1002134979]
+[node name="Pendant16" type="Node3D" parent="Play" unique_id=1414635816]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 2.2, 6.7)
 script = ExtResource("18_dg3t8")
 scale_by = 0.75
 energy = 2.2
 reach = 3.0
 
-[node name="Pendant17" type="Node3D" parent="Play" unique_id=1086346613]
+[node name="Pendant17" type="Node3D" parent="Play" unique_id=1205467874]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 2.2, 6.7)
 script = ExtResource("18_dg3t8")
 scale_by = 0.75
@@ -1650,7 +1650,7 @@ energy = 2.2
 reach = 3.0
 powered = false
 
-[node name="Note106" type="Node3D" parent="Play" unique_id=1953909027]
+[node name="Note106" type="Node3D" parent="Play" unique_id=1910385360]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -4.78, 1.55, 5.972)
 script = ExtResource("16_aer4n")
 text = "OLWEN
@@ -1658,7 +1658,7 @@ Knock. Then think.
 Then knock again."
 wide = 0.24
 
-[node name="Note107" type="Node3D" parent="Play" unique_id=541699763]
+[node name="Note107" type="Node3D" parent="Play" unique_id=1653483216]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.25, 1.72, 7.375)
 script = ExtResource("16_aer4n")
 text = "NIGHT SHIFT SLEEPING"
@@ -1666,14 +1666,14 @@ wide = 0.3
 high = 0.08
 style = "sign"
 
-[node name="Note108" type="Node3D" parent="Play" unique_id=1826452436]
+[node name="Note108" type="Node3D" parent="Play" unique_id=140826304]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 1.56, 7.401)
 script = ExtResource("16_aer4n")
 text = "NIGHT SHIFT STILL SLEEPING.
 We have checked."
 high = 0.08
 
-[node name="Note109" type="Node3D" parent="Play" unique_id=2028283325]
+[node name="Note109" type="Node3D" parent="Play" unique_id=1854442741]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.55, 1.6, 7.401)
 script = ExtResource("16_aer4n")
 text = "This bunk:  KIT
@@ -1682,7 +1682,7 @@ That bunk:  also Kit
 wide = 0.22
 high = 0.14
 
-[node name="Note110" type="Node3D" parent="Play" unique_id=1713359792]
+[node name="Note110" type="Node3D" parent="Play" unique_id=1103437911]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -7.001, 2.32, 6.7)
 script = ExtResource("16_aer4n")
 text = "TO THE CABLE CAR"
@@ -1690,8 +1690,8 @@ wide = 0.8
 high = 0.18
 style = "sign"
 
-[node name="Note111" type="Node3D" parent="Play" unique_id=1300255901]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -6.6, 1.72, 6.028)
+[node name="Note111" type="Node3D" parent="Play" unique_id=1262914853]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -6.6, 1.72, 6.02)
 script = ExtResource("16_aer4n")
 text = "CABLE CAR
 Down to the Workings.
@@ -1700,16 +1700,16 @@ wide = 0.44
 high = 0.24
 style = "sign"
 
-[node name="TokenSlot" type="Node3D" parent="Play" unique_id=106363887]
+[node name="TokenSlot" type="Node3D" parent="Play" unique_id=103122749]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -6.6, 1.2, 6)
 script = ExtResource("33_8bteb")
 
-[node name="ToCableCar" type="Node3D" parent="Play" unique_id=1582379866]
+[node name="ToCableCar" type="Node3D" parent="Play" unique_id=1075821382]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -7, 0, 6.7)
 script = ExtResource("34_wck75")
 way = "down"
 
-[node name="Pendant18" type="Node3D" parent="Play" unique_id=60931683]
+[node name="Pendant18" type="Node3D" parent="Play" unique_id=1634305791]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 2.2, 2.6)
 script = ExtResource("18_dg3t8")
 scale_by = 0.75
@@ -1718,12 +1718,12 @@ energy = 2.6
 reach = 2.8
 powered = false
 
-[node name="CurtainBlock" type="StaticBody3D" parent="Play" unique_id=1976737760 groups=["!saved_dobbs"]]
+[node name="CurtainBlock" type="StaticBody3D" parent="Play" unique_id=144741086 groups=["!saved_dobbs"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 2.48)
 script = ExtResource("35_dxulx")
 size = Vector3(0.2, 2.1, 0.95)
 
-[node name="Note112" type="Node3D" parent="Play" unique_id=1297385391 groups=["!saved_dobbs"]]
+[node name="Note112" type="Node3D" parent="Play" unique_id=313314367 groups=["!saved_dobbs"]]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.06, 1.55, 2.48)
 script = ExtResource("16_aer4n")
 text = "ON AIR
@@ -1732,7 +1732,7 @@ Back in ten minutes.  D."
 wide = 0.24
 high = 0.17
 
-[node name="Note113" type="Node3D" parent="Play" unique_id=1249958636 groups=["!saved_dobbs"]]
+[node name="Note113" type="Node3D" parent="Play" unique_id=214419929 groups=["!saved_dobbs"]]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.06, 1.42, 2.52)
 script = ExtResource("16_aer4n")
 text = "143 days"
@@ -1740,7 +1740,7 @@ wide = 0.1
 high = 0.045
 style = "tape"
 
-[node name="Note114" type="Node3D" parent="Play" unique_id=2100870568 groups=["saved_dobbs"]]
+[node name="Note114" type="Node3D" parent="Play" unique_id=1902990541 groups=["saved_dobbs"]]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.05, 2.25, 2.48)
 script = ExtResource("16_aer4n")
 text = "ON AIR"
@@ -1748,7 +1748,7 @@ wide = 0.42
 high = 0.14
 style = "lit"
 
-[node name="Note115" type="Node3D" parent="Play" unique_id=137693471 groups=["saved_dobbs"]]
+[node name="Note115" type="Node3D" parent="Play" unique_id=1555495150 groups=["saved_dobbs"]]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -2.56, 1.95, 2.6)
 script = ExtResource("16_aer4n")
 text = "Eleven minutes.
@@ -1756,7 +1756,7 @@ Let us not make a thing of it.  D."
 wide = 0.26
 high = 0.1
 
-[node name="Note116" type="Node3D" parent="Play" unique_id=1415840771]
+[node name="Note116" type="Node3D" parent="Play" unique_id=76061420]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 3, 2.42, 10.199)
 script = ExtResource("16_aer4n")
 text = "CANTEEN 2"
@@ -1764,26 +1764,27 @@ wide = 1.0
 high = 0.26
 style = "sign"
 
-[node name="Note117" type="Node3D" parent="Play" unique_id=1447625198]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 1.6, 14.701)
+[node name="Note117" type="Node3D" parent="Play" unique_id=338212475]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 1.62, 14.701)
 script = ExtResource("16_aer4n")
-text = "LIFT:  up only.
-Then not up."
-wide = 0.26
-high = 0.14
+text = "LIFT
+Up and down.
+Never at the same time."
+wide = 0.36
+high = 0.2
 
-[node name="FrontDoor" type="Node3D" parent="Play" unique_id=454898954]
+[node name="FrontDoor" type="Node3D" parent="Play" unique_id=154273686]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 3, 0, 10.1)
 script = ExtResource("36_3gobr")
 
-[node name="Pendant19" type="Node3D" parent="Play" unique_id=1486640092]
+[node name="Pendant19" type="Node3D" parent="Play" unique_id=1394382274]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.8, 2.72, -1.6)
 script = ExtResource("18_dg3t8")
 scale_by = 0.75
 energy = 3.4
 reach = 3.6
 
-[node name="Pendant20" type="Node3D" parent="Play" unique_id=308821983]
+[node name="Pendant20" type="Node3D" parent="Play" unique_id=343286380]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.8, 2.72, -5.8)
 script = ExtResource("18_dg3t8")
 scale_by = 0.75
@@ -1792,7 +1793,7 @@ energy = 3.2
 reach = 3.6
 powered = false
 
-[node name="Note118" type="Node3D" parent="Play" unique_id=1283304815]
+[node name="Note118" type="Node3D" parent="Play" unique_id=783059377]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 10.8, 2.84, -7.965)
 script = ExtResource("16_aer4n")
 text = "TO THE HEIGHTS
@@ -1801,7 +1802,7 @@ wide = 0.9
 high = 0.16
 style = "sign"
 
-[node name="Note119" type="Node3D" parent="Play" unique_id=211595015]
+[node name="Note119" type="Node3D" parent="Play" unique_id=95404860]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 10.8, 2.83, 0.035)
 script = ExtResource("16_aer4n")
 text = "STAFF ONLY
@@ -1810,7 +1811,7 @@ wide = 0.6
 high = 0.18
 style = "sign"
 
-[node name="Note120" type="Node3D" parent="Play" unique_id=1667644016]
+[node name="Note120" type="Node3D" parent="Play" unique_id=1301739650]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 12.001, 2, -7)
 script = ExtResource("16_aer4n")
 text = "Umbrella: do not.
@@ -1819,7 +1820,7 @@ and Umbrella Dave."
 wide = 0.24
 high = 0.16
 
-[node name="Note121" type="Node3D" parent="Play" unique_id=139110307]
+[node name="Note121" type="Node3D" parent="Play" unique_id=1312092970]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 11.68, 2.22, -7.965)
 script = ExtResource("16_aer4n")
 text = "HALDEN HEIGHTS
@@ -1829,28 +1830,28 @@ wide = 0.5
 high = 0.27
 style = "sign"
 
-[node name="ToHeights" type="Node3D" parent="Play" unique_id=1879657714]
+[node name="ToHeights" type="Node3D" parent="Play" unique_id=1234263059]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 10.8, 0.6, -8)
 script = ExtResource("34_wck75")
 
-[node name="Pale" type="Node3D" parent="Play" unique_id=597889454]
+[node name="Pale" type="Node3D" parent="Play" unique_id=518092392]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.8, 2, 6.4)
 script = ExtResource("37_gxcwq")
 
-[node name="Pendant21" type="Node3D" parent="Play" unique_id=1205660771]
+[node name="Pendant21" type="Node3D" parent="Play" unique_id=783781937]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.05, 2.5, 7.75)
 script = ExtResource("18_dg3t8")
 scale_by = 0.75
 energy = 2.6
 reach = 3.4
 
-[node name="CableCar" type="Node3D" parent="Play" unique_id=618729336]
+[node name="CableCar" type="Node3D" parent="Play" unique_id=2059977344]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -11.1, 0, 6.7)
 script = ExtResource("38_j5bh0")
 travel = Vector3(0, -9.75, -13)
 speed = 3.4
 
-[node name="Note122" type="Node3D" parent="Play" unique_id=503109230 groups=["stage>=1"]]
+[node name="Note122" type="Node3D" parent="Play" unique_id=1136810768 groups=["stage>=1"]]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 13.955, 2.28, 2.5)
 script = ExtResource("16_aer4n")
 text = "THE THUMP
@@ -1862,7 +1863,7 @@ wide = 0.44
 high = 0.34
 style = "sign"
 
-[node name="Note123" type="Node3D" parent="Play" unique_id=333376190 groups=["stage>=2"]]
+[node name="Note123" type="Node3D" parent="Play" unique_id=339865728 groups=["stage>=2"]]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 13.955, 2.28, 3.02)
 script = ExtResource("16_aer4n")
 text = "THE THUMP
@@ -1874,7 +1875,7 @@ wide = 0.44
 high = 0.34
 style = "sign"
 
-[node name="Note124" type="Node3D" parent="Play" unique_id=1143169948 groups=["stage>=3"]]
+[node name="Note124" type="Node3D" parent="Play" unique_id=355276255 groups=["stage>=3"]]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 13.955, 2.28, 3.54)
 script = ExtResource("16_aer4n")
 text = "THE THUMP
@@ -1886,14 +1887,14 @@ wide = 0.44
 high = 0.34
 style = "sign"
 
-[node name="Note125" type="Node3D" parent="Play" unique_id=1451175971]
+[node name="Note125" type="Node3D" parent="Play" unique_id=467463914]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0.03, 1.15, 5.35)
 script = ExtResource("16_aer4n")
 text = "GROWTH CHART
 (peas)"
 high = 0.1
 
-[node name="Note126" type="Node3D" parent="Play" unique_id=454488475]
+[node name="Note126" type="Node3D" parent="Play" unique_id=515987391]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.45, 1.92, 10.001)
 script = ExtResource("16_aer4n")
 text = "Please water.
@@ -1901,36 +1902,36 @@ Please do not talk
 about the sun."
 wide = 0.22
 
-[node name="Olwen" type="Node3D" parent="Play" unique_id=1261212788]
+[node name="Olwen" type="Node3D" parent="Play" unique_id=197069015]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 3.5, 0.14, -1.42)
 script = ExtResource("39_82e1w")
 turn = 12.0
 
-[node name="Kit" type="Node3D" parent="Play" unique_id=1896807164]
+[node name="Kit" type="Node3D" parent="Play" unique_id=1296629005]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.05, 0.6, 4.8)
 script = ExtResource("39_82e1w")
 who = &"kit"
 turn = 60.0
 
-[node name="Lamb" type="Node3D" parent="Play" unique_id=1289720353]
+[node name="Lamb" type="Node3D" parent="Play" unique_id=13102726]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, 0, 8.76)
 script = ExtResource("39_82e1w")
 who = &"lamb"
 turn = 25.0
 
-[node name="Dobbs" type="Node3D" parent="Play" unique_id=1324658582 groups=["saved_dobbs"]]
+[node name="Dobbs" type="Node3D" parent="Play" unique_id=1845555644 groups=["saved_dobbs"]]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -1.65, 0, 2.75)
 script = ExtResource("39_82e1w")
 who = &"dobbs"
 turn = 150.0
 
-[node name="Anselm" type="Node3D" parent="Play" unique_id=1659932973 groups=["saved_anselm"]]
+[node name="Anselm" type="Node3D" parent="Play" unique_id=1815294220 groups=["saved_anselm"]]
 transform = Transform3D(0.81915206, 0, 0.57357645, 0, 1, 0, -0.57357645, 0, 0.81915206, 8.35, 0, 0.95)
 script = ExtResource("39_82e1w")
 who = &"anselm"
 seated = true
 
-[node name="Tully" type="Node3D" parent="Play" unique_id=1499328357]
+[node name="Tully" type="Node3D" parent="Play" unique_id=1375138292]
 transform = Transform3D(0.25881907, 0, -0.9659258, 0, 1, 0, 0.9659258, 0, 0.25881907, 11.95, 0.6, 0.75)
 script = ExtResource("39_82e1w")
 who = &"tully"
@@ -1939,40 +1940,50 @@ pastime = "idle"
 turn = 170.0
 shyness = 3.0
 
-[node name="PlayerStart" type="Marker3D" parent="Play" unique_id=1119647266]
+[node name="PlayerStart" type="Marker3D" parent="Play" unique_id=911359057]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.05, 13.3)
 
-[node name="StopDoor" type="Area3D" parent="Play" unique_id=913601968]
+[node name="StopDoor" type="Area3D" parent="Play" unique_id=6182892]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 1.2, 8.9)
 collision_layer = 32
 collision_mask = 2
 script = ExtResource("40_ksemx")
 size = Vector3(1.6, 2.4, 1.2)
 
-[node name="Return" type="Marker3D" parent="Play/StopDoor" unique_id=1978543939]
+[node name="Return" type="Marker3D" parent="Play/StopDoor" unique_id=1767776964]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.15, 0)
 
-[node name="StopStaff" type="Area3D" parent="Play" unique_id=132566019]
+[node name="StopStaff" type="Area3D" parent="Play" unique_id=245749466]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.8, 1.7, -6.6)
 collision_layer = 32
 collision_mask = 2
 script = ExtResource("40_ksemx")
 size = Vector3(1.4, 2.2, 1.6)
 
-[node name="Return" type="Marker3D" parent="Play/StopStaff" unique_id=879887847]
+[node name="Return" type="Marker3D" parent="Play/StopStaff" unique_id=1028916811]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, -1.05, 0)
 
-[node name="StopHoist" type="Area3D" parent="Play" unique_id=1486830658]
+[node name="StopCar" type="Area3D" parent="Play" unique_id=1877898046]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.4, 1.1, 6.7)
+collision_layer = 32
+collision_mask = 2
+script = ExtResource("40_ksemx")
+size = Vector3(0.9, 2.2, 1.6)
+
+[node name="Return" type="Marker3D" parent="Play/StopCar" unique_id=317984131]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, -1.05, 0)
+
+[node name="StopHoist" type="Area3D" parent="Play" unique_id=778023233]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 1.1, -2.5)
 collision_layer = 32
 collision_mask = 2
 script = ExtResource("40_ksemx")
 size = Vector3(1, 2.2, 1)
 
-[node name="Return" type="Marker3D" parent="Play/StopHoist" unique_id=917738675]
+[node name="Return" type="Marker3D" parent="Play/StopHoist" unique_id=952907449]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, -1.05, 0)
 
-[node name="Kettle" type="Area3D" parent="Play" unique_id=1566749899]
+[node name="Kettle" type="Area3D" parent="Play" unique_id=466100174]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 1.6, 1)
 collision_layer = 32
 collision_mask = 2
@@ -1980,7 +1991,7 @@ script = ExtResource("41_pdx7m")
 ambience = &"amb_kettle"
 size = Vector3(21, 3.6, 18)
 
-[node name="Outside" type="Area3D" parent="Play" unique_id=1080293796]
+[node name="Outside" type="Area3D" parent="Play" unique_id=259006755]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 1.6, 12.6)
 collision_layer = 32
 collision_mask = 2
@@ -1989,48 +2000,4 @@ ambience = &"amb_station"
 music = "silence"
 size = Vector3(4.4, 3.6, 4.4)
 
-[node name="Links" type="Node3D" parent="." unique_id=696836365]
-
-[node name="Link_drop" type="NavigationLink3D" parent="Links" unique_id=961930142]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.621565, 1.1857357, 1.9899998)
-end_position = Vector3(-1.1381369, -0.7962933, -0.028463602)
-enter_cost = 2.0
-travel_cost = 1.6
-metadata/kind = &"drop"
-
-[node name="Link_drop2" type="NavigationLink3D" parent="Links" unique_id=417650377]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.298437, -16.414265, 9.65)
-end_position = Vector3(-1.2340412, -0.8194084, -0.1477623)
-enter_cost = 2.0
-travel_cost = 1.6
-metadata/kind = &"drop"
-
-[node name="Link_drop3" type="NavigationLink3D" parent="Links" unique_id=1258160370]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.501564, 0.7857361, 6.55)
-end_position = Vector3(-1.1499996, -0.6000004, 0)
-enter_cost = 2.0
-travel_cost = 1.6
-metadata/kind = &"drop"
-
-[node name="Link_drop4" type="NavigationLink3D" parent="Links" unique_id=910611806]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.8984375, -7.014264, 6.9500003)
-end_position = Vector3(-1.3119793, -1.0987158, -0.03239584)
-enter_cost = 2.0
-travel_cost = 1.6
-metadata/kind = &"drop"
-
-[node name="Link_drop5" type="NavigationLink3D" parent="Links" unique_id=460925570]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.298437, -4.214265, 7.35)
-end_position = Vector3(-1.2611675, -1.1796994, -0.051877975)
-enter_cost = 2.0
-travel_cost = 1.6
-metadata/kind = &"drop"
-
-[node name="Link_drop6" type="NavigationLink3D" parent="Links" unique_id=95960992]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.8984375, 0.1857357, 6.75)
-bidirectional = false
-navigation_layers = 4
-end_position = Vector3(-1.1499996, -4.4000006, 0)
-enter_cost = 2.0
-travel_cost = 1.6
-metadata/kind = &"drop"
+[node name="Links" type="Node3D" parent="." unique_id=33116523]

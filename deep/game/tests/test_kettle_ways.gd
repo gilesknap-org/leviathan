@@ -6,7 +6,9 @@ func run() -> Array[String]:
 	var old := SaveFile.path
 	SaveFile.path = "user://test_kettle_ways.json"
 	SaveFile.erase()
+	Game.openings["l1_station"] = true
 	Game.new_game(Tuning.STANDARD)
+	await settle()
 	Game.flags[&"heights_paid"] = true
 	Game.openings.merge({"kettle": true, "heights": true, "l2_workings": true}, true)
 	for id: StringName in [&"l1_station", &"kettle", &"heights", &"kettle"]:
