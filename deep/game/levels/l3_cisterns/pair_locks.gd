@@ -189,7 +189,7 @@ func _pump(id: String, at: Vector3, yaw: float) -> void:
 	_beams.append(beam)
 	var h := Handle.new()
 	h.name = id
-	h.verb = "to pump the water in here"
+	h.verb = "to pump water into this shaft"
 	h.extra_reach = 0.4
 	h.position = Vector3(0, 1.1, 0.4)
 	stand.add_child(h)
