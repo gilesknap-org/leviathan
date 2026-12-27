@@ -45,6 +45,39 @@ func _quiet_fights() -> void:
 			if zone.name != &"BroodFight":
 				zone.load_state(true)
 
+# ---- the valves --------------------------------------------------------
+
+## They open on the beat for both, stay open for whoever stands in one, and shut again.
+func _leaves() -> void:
+	await _quiet_fights()
+	for id: String in ["SideLeaf", "Valve"]:
+		var leaf := _find(id) as EngineLeaf
+		if not _good(leaf != null, "%s is there" % id):
+			continue
+		var by := leaf.global_position + leaf.global_basis.z * (3.4 if host else 4.2)
+		_player.global_position = by
+		await _meet("at " + id)
+		_good(await _ticks_until(func() -> bool:
+			_player.velocity = Vector3.ZERO
+			_player.global_position = by
+			return leaf.open > 0.9 and leaf._shape.disabled, 20.0), "%s opens on the beat" % id)
+		_good(await _ticks_until(func() -> bool:
+			_player.velocity = Vector3.ZERO
+			_player.global_position = by
+			return leaf.open < 0.1 and not leaf._shape.disabled, 9.0), "and shuts behind it")
+		await _ticks_until(func() -> bool:
+			_player.velocity = Vector3.ZERO
+			_player.global_position = by
+			return leaf.open > 0.9, 20.0)
+		# The guest stands in it, and it waits on both machines
+		var place := leaf.global_position if not host else by
+		await _ticks_until(func() -> bool:
+			_player.velocity = Vector3.ZERO
+			_player.global_position = place
+			return false, 5.0)
+		_good(leaf.open > 0.9, "it does not shut on the guest: %.2f" % leaf.open)
+		await _meet("done with " + id)
+
 # ---- the first sight ---------------------------------------------------
 
 func _sight() -> void:
@@ -324,7 +357,8 @@ func _last_word() -> void:
 	await _meet("saved")
 	if host:
 		Game.retry()
-	await _until(func() -> bool: return not is_instance_valid(words), 30.0)
+	var old := words.get_instance_id()
+	await _until(func() -> bool: return not is_instance_id_valid(old), 30.0)
 	_good(await _until(func() -> bool: return _both() and is_instance_valid(Game.level) and not Game.is_busy(), 90.0), "and come back to it")
 	_take_over()
 	_hands(false)
