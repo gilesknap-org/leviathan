@@ -170,12 +170,13 @@ func _not_before_their_eyes(level: Level, why: String, entrances: bool) -> void:
 	e.velocity = Vector3.ZERO
 	e.global_position = Vector3(32, 0.65, 33)
 	var at := Vector3(32, 0.65, 24)
+	# Once only: whoever is placed looks straight ahead for a moment
+	_p.place(Transform3D(Basis(), at))
 	var seen := 0
 	const LOOKS := 600
 	for i in LOOKS:
 		if not is_instance_valid(e):
 			break
-		_p.place(Transform3D(Basis(), at))
 		var to := e.global_position + Vector3.UP - _p.eye_position()
 		_p.view.set_facing(atan2(-to.x, -to.z), atan2(to.y, Vector2(to.x, to.z).length()))
 		if i == 10:
