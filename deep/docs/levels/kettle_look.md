@@ -14,7 +14,7 @@ Where things and people stand, the games and the ways to walk stay as they are. 
 1. The hatch, with Olwen and the steam: the brightest thing in the picture.
 2. Kit's table. Its lamp hangs higher, above everybody's eyes, so that all of the sheets can be seen.
 3. The armchairs at the round window: one low lamp.
-4. One lamp over the warm end of the near table, where three people eat. The other lamps of the hall are out on the first visit, some with an empty socket: bulbs are being saved. The second and third visits light more of them, as now.
+4. One lamp over the warm end of the near table, where three people eat. The other lamps of the hall are out on the first visit, some with an empty socket: bulbs are being saved. The second and third visits light more of them, as now. The lamp that hung in the first sight is over the measuring board now.
 
 Between the pools it is dim, and white things look cool. The fairy lights lead from the door along the beam to the hatch, and on to Kit. Behind the player the landing stays cold.
 
@@ -22,15 +22,15 @@ Between the pools it is dim, and white things look cool. The fairy lights lead f
 
 Each group has a reason, and stands beside a way to walk and not in it.
 
-- **The warm end** of the near table: three places used, a stack of the others' plates, a candle. The rest is laid and dusty.
-- **By the boiler:** a line of socks and shirts to dry, and a bed made up on two benches, because that is where it is warm.
-- **Under the drip:** two buckets and a pan, and a blanket that has been moved out of the way.
-- **Along the south wall:** crates of tins, counted in chalk; the count goes down.
-- **By an armchair:** mending half done, a pile of books with a slip in one of them.
+- **The warm end** of the near table, by the steps: three places used. The other thirty-eight are laid too, but plates and mugs stand face down against the dust. From the second visit on they are turned up again.
+- **By the boiler:** a bed made up on two benches, because that is where it is warm; odd socks and tea cloths on a line along the beam.
+- **Under the drip,** by the west wall: two buckets, a pan and a cloth.
+- **In the corner under the menu:** crates of tins, and a slate with the count of them. It goes down.
+- **By the armchairs:** a shirt with a patch half sewn on, and the basket it came out of.
 
 ## Held back
 
-Only for whoever turns round: the inside of the steel door has three bars, a prop, and marks where the paint has come off from the other side. One vent near the ceiling is boarded over and stuffed with blankets. Nobody says why.
+Only for whoever turns round: hooks for three bars on the inside of the steel door and beside it, the bars and a prop leaning by the coats, the paint gone where they go in, and three places where the steel has been pushed in from the landing. One vent near the ceiling is stuffed with blankets and boarded over. Nobody says why.
 
 ## Limits
 

@@ -39,6 +39,7 @@ func take(args: PackedStringArray, views: Dictionary) -> void:
 		var feet: Vector3 = views[id][0]
 		var way: Vector3 = views[id][1] - feet - Vector3.UP * PlayerMotor.EYE
 		var lower: float = PlayerMotor.EYE - views[id][2] if views[id].size() > 2 else 0.0
+		(level.find_child("FrontDoor", true, false) as Door).load_state(id != "shut")
 		player.global_position = feet + Vector3.UP * 0.02
 		player.reset_physics_interpolation()
 		player.view.set_facing(atan2(-way.x, -way.z), atan2(way.y, Vector2(way.x, way.z).length()))

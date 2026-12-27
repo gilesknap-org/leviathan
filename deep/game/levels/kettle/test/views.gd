@@ -12,6 +12,7 @@ const VIEWS := {
 	kit = [Vector3(11.0, 0.6, 5.9), Vector3(13.1, 1.35, 3.9)],
 	chairs = [Vector3(10.2, 0.6, 3.4), Vector3(13.6, 1.3, 7.2)],
 	back = [Vector3(4.2, 0, 5.4), Vector3(2.9, 1.3, 10.1)],			# turned round: the inside of the door
+	shut = [Vector3(3.3, 0, 7.6), Vector3(2.9, 1.1, 10.1)],			# and with the door shut
 	# Where one stands to work Kit's charts: every corner of the sheets has to be seen. The third number is the height of the eyes.
 	board = [Vector3(12.26, 0.6, 3.1), Vector3(13.4, 1.8, 3.1)],
 	board_left = [Vector3(12.26, 0.6, 2.5), Vector3(13.4, 1.8, 3.1)],
