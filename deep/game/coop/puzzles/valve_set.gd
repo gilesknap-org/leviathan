@@ -244,7 +244,7 @@ func _dress() -> void:
 	for child in _papers.get_children():
 		child.free()
 	for c in CARDS:
-		var card := Build.joint(_papers, "Card%d" % c, Vector3((c - 1) * 1.45, 0, 0))
+		var card := Build.joint(_papers, "Card%d" % c, Vector3((c - 1) * 1.34, 0, 0))
 		Build.part(card, Build.block(Vector3(1.3, 1.5, 0.03), 0.004), Build.paint("d9d3c2", 0.0, 0.9))
 		CoopKit.crest(card, CRESTS[c], Vector3(0, 0.5, 0.03), 0.28)
 		# In order of spokes, not of place: the wheels must be described.
