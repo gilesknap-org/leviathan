@@ -377,7 +377,7 @@ func _words() -> void:
 	# As a blow of the spanner: the guest's goes to the host
 	var ring := func(note: StringName) -> void:
 		var bar := chime._bars[EngineVoice.NOTES.find(note)] as EngineLug
-		bar.take_hit(Hit.make(1.0, &"spanner", _player, bar.global_position, Vector3.FORWARD))
+		bar.take_hit(Hit.make(1.0, &"melee", _player, bar.global_position, Vector3.FORWARD))
 	var heard := [0]
 	chime.struck.connect(func(_n: StringName) -> void: heard[0] += 1)
 	# All by one hand is not heard
