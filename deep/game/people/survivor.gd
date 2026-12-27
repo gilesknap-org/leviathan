@@ -176,6 +176,7 @@ func calm() -> void:
 
 ## Walk to the last of these places, in the level's space. `settle` turns them back to their usual way.
 ## A second call takes over from the first. The feet keep time with the pace.
+## Whoever is on the way walks as fast as hurry() last said.
 func stroll(path: PackedVector3Array, settle := false, pace := 1.35) -> void:
 	_route += 1
 	var mine := _route
@@ -191,7 +192,7 @@ func stroll(path: PackedVector3Array, settle := false, pace := 1.35) -> void:
 				continue
 			var way := to - position
 			_home = lerp_angle(_home, atan2(-way.x, -way.z), 0.12)
-			position = position.move_toward(to, pace / Engine.physics_ticks_per_second)
+			position = position.move_toward(to, body.pace / Engine.physics_ticks_per_second)
 	while settle and absf(angle_difference(_home, _spot_yaw)) > 0.03:
 		await get_tree().physics_frame
 		if mine != _route or not is_inside_tree():
@@ -200,6 +201,12 @@ func stroll(path: PackedVector3Array, settle := false, pace := 1.35) -> void:
 	if settle:
 		_home = _spot_yaw
 	strolling = false
+
+## Faster, or slower, from the next step on.
+func hurry(pace: float) -> void:
+	if strolling and body.pace != pace:
+		body.pace = pace
+		_clip = &""		# the walk starts again, in time with it
 
 func _play(clip: StringName) -> void:
 	if clip != _clip:

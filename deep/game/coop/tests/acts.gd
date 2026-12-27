@@ -1725,6 +1725,59 @@ func _pastimes_kettle() -> void:
 	check(await until(func() -> bool: return kettle._listening and olwen.startled), "everybody listens at once")
 	await until(func() -> bool: return not kettle._listening, 16.0)
 
+## The host at the measuring door and the guest at the dominoes: both want Mr Lamb.
+func measure() -> void:
+	if not await _in_there():
+		return
+	me.invulnerable = true
+	var door: MeasureDoor = level.find_children("*", "MeasureDoor", true, false)[0]
+	var table: DominoTable = level.find_children("*", "DominoTable", true, false)[0]
+	var lamb := People.find(get_tree(), &"lamb")
+	var tully := People.find(get_tree(), &"tully")
+	_stand(door.to_global(Vector3(0, 0.05, -1.0)) if host else table.to_global(Vector3(-1.4, -0.7, -1.0)))
+	await wait(0.5)
+	# The guest plays all the while; the host leaves early
+	if not host:
+		table._use(me)
+	await meet("seated")
+	if host:
+		door._use(me)
+	check(await until(func() -> bool: return lamb.position.distance_to(door.stand) < 0.3, 12.0), "he comes to measure")
+	await meet("beside")
+	if host:
+		door.leave(true)
+	check(await until(func() -> bool: return lamb.position.distance_to(lamb.home) < 0.1 and not lamb.strolling, 12.0), "and goes back")
+	check(lamb.pastime == ("work" if host else "listen"), "no stamping among the guest's tiles: %s" % lamb.pastime)
+	await meet("back")
+	if not host:
+		table.leave(true)
+	await wait(0.5)
+	check(lamb.pastime == "work", "and after the game he stamps: %s" % lamb.pastime)
+	await meet("again")
+	# The guest gets up while he is at the door; the host hurries every line
+	if not host:
+		table._use(me)
+	await meet("seated again")
+	if host:
+		door._use(me)
+		_hurry_along(door)
+	await until(func() -> bool: return lamb.position.distance_to(door.stand) < 0.3, 12.0)
+	if not host:
+		table.leave(true)
+	await wait(0.3)
+	check(lamb.pastime == "listen", "he does not stamp at the door: %s" % lamb.pastime)
+	check(await until(func() -> bool: return not tully.strolling and tully.body._player.current_animation == "more/foot", 30.0), "Tully shows his foot, and stands still for it")
+	check(await until(func() -> bool: return not lamb.strolling and lamb.position.distance_to(lamb.home) < 0.1 and Game.flag(&"measured_k1"), 25.0), "it is written down, and Mr Lamb is back")
+	check(lamb.pastime == "work", "and stamps: %s" % lamb.pastime)
+	await meet("measured")
+
+func _hurry_along(door: MeasureDoor) -> void:
+	while TableGame.current == door:
+		if is_instance_valid(door._chat):
+			door._chat.next()
+			door._hurry()
+		await wait(0.3)
+
 func _pastimes_heights() -> void:
 	if host:
 		Game.set_flag(&"heights_seen_sea")

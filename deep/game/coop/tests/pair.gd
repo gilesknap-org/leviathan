@@ -5,6 +5,7 @@ extends SceneTree
 #   ... -- level=kettle only=end  only its way out, which must wait for both, and for whoever is down
 #   ... -- level=heights only=railway  its model village, played with the two sides' own hands
 #   ... -- level=kettle only=pastimes  what stands about there for fun, used by the guest; heights as well
+#   ... -- level=kettle only=measure  the measuring door by the host, while the guest is at the dominoes with the same Mr Lamb
 #   ... -- level=heights only=toys  golf, telescope, photograph, slide and strength tester, each by the guest while the host walks
 #   ... -- level=heights only=cue  with the spanner only: the gun and the gallery, and the third token while the other stands in the parade's way
 #   ... -- level=l2_workings      a level of the game instead: every switch, door, lift and ladder, and some fights
@@ -15,6 +16,9 @@ extends SceneTree
 # carried on from its save; then the guest leaves and comes back. blink=0.1: the line fails for so long just as the host tells the
 # guest where the game is, which is what losing a packet there does to them. draws=5: the guest is there, but stands still for a
 # third of a second again and again for so long, as with a card that takes its time over the first pictures.
+
+## What `only` may be with a level, and the act it is.
+const ONLY := {end = "way_out", railway = "railway", pastimes = "pastimes", measure = "measure", toys = "toys", cue = "cue", first = "first"}
 
 const PairLine := preload("res://coop/tests/pair_line.gd")
 const PLAN: Array[String] = ["join", "move", "ladder", "doors", "things", "fight", "drops", "down", "both_down", "next", "rest", "cable", "rejoin", "alone"]
@@ -34,6 +38,11 @@ func _run() -> void:
 		var bits := arg.split("=")
 		if bits.size() == 2 and options.has(bits[0]):
 			options[bits[0]] = bits[1] if options[bits[0]] is String else float(bits[1])
+	for only: String in options.only.split(",", false):
+		if not (ONLY.has(only) if options.level else only in PLAN + EXTRA):
+			print("PAIR FAILED: there is no only=%s %s" % [only, "with a level" if options.level else "without a level"])
+			quit(1)
+			return
 	started = Time.get_ticks_msec()
 	OS.set_environment("STILL", str(options.still))
 	OS.set_environment("WAYS", options.ways)
@@ -43,7 +52,7 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(folder)
 	var port := _free_ports()
 	line = PairLine.new(port + 1, port, options.delay / 1000.0, options.jitter / 1000.0, options.loss / 100.0, int(options.dice))
-	var plan := ({end = "way_out", railway = "railway", pastimes = "pastimes", toys = "toys", cue = "cue", first = "first"}.get(options.only, "real") as String) if options.level else ",".join(_needed(options.only.split(",")) if options.only else PLAN)
+	var plan := (ONLY.get(options.only, "real") as String) if options.level else ",".join(_needed(options.only.split(",")) if options.only else PLAN)
 	var host := _start("host", port, plan)
 	var guest := _start("guest", port + 1, plan)
 	var again := -1
