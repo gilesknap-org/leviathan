@@ -56,6 +56,13 @@ func _enter_tree() -> void:
 			# After a load the lift is already at the bottom: both keep their place on it, not in the yard
 			deck.reparent.call_deferred(get_node("Play/Lift"), false)
 
+func _ready() -> void:
+	# Before anybody is let in: a guest is told at once which of them answer
+	_ways.setup(lift, foreman_fight, _all_aboard)
+	add_child(_ways)
+	_ways.set_physics_process(false)
+	super()
+
 func _start() -> void:
 	for plain: Node3D in find_children("Solid_*", "MeshInstance3D", true, false):
 		plain.hide()
@@ -65,8 +72,7 @@ func _start() -> void:
 	lever.reparent(lift, false)
 	lever.used.connect(_on_lever)
 	lift.arrived.connect(_on_arrived)
-	_ways.setup(lift, foreman_fight, _all_aboard)
-	add_child(_ways)
+	_ways.set_physics_process(true)
 	board.used.connect(func(_p: Player) -> void: _fit())
 	for i in 2:
 		var rig: Switch = get_node("Play/SwitchRig%d" % (i + 1))
@@ -136,6 +142,11 @@ func _restore() -> void:
 		Game.set_flag(&"l2_carrying")
 	lever.enabled = lift.stop == 0 or foreman_fight.done
 	_footing = player.global_position
+	# Let in while the other rides, beside them or where they last stood: over the shaft, with nothing under it
+	if Coop.guest and lift.stop < 2 and maxf(absf(_footing.x), absf(_footing.z)) < WorkingsLift.HALF + 0.3:
+		_footing = LiftWays.LANDING + Vector3.UP * WorkingsLift.STOPS[int(_footing.y < DEEP - 10.0)]
+		player.global_position = _footing + Vector3.UP * 0.1
+		player.reset_physics_interpolation()
 	_rouse(foreman_fight, false)
 	# He may have noticed somebody before he was put to sleep: that would count as the fight begun, and nobody could begin it again
 	foreman_fight.running = false
