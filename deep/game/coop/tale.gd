@@ -316,7 +316,7 @@ func _welcome() -> void:
 	Coop.foes.greet()
 	_beat()
 	if Story.in_cutscene and _scene:
-		_play_scene.rpc_id(Coop.link.other, epoch, _scene)
+		_play_scene.rpc_id(Coop.link.other, epoch, _scene, false)
 	elif level.finished:
 		# Back when all is over: only the last pages are left.
 		_on_ended()
@@ -550,14 +550,14 @@ func _on_scene(id: StringName) -> void:
 	if Coop.active:
 		Coop.people.stand_up()
 	if _talks():
-		_play_scene.rpc_id(Coop.link.other, epoch, id)
+		_play_scene.rpc_id(Coop.link.other, epoch, id, Story.passing)
 
 @rpc("authority", "call_remote", "reliable")
-func _play_scene(at: int, id: StringName) -> void:
+func _play_scene(at: int, id: StringName, seen: bool) -> void:
 	if not here(at) or Story.in_cutscene:
 		return
 	Coop.telling = true
-	Story.cutscene(id)
+	Story.cutscene(id, seen)
 	Coop.telling = false
 
 func _on_scene_over(id: StringName) -> void:

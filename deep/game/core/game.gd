@@ -282,9 +282,16 @@ func replay_level(id: StringName) -> void:
 	# Older saves have only the place itself.
 	start_level(id, place_of(String(id), int(start.turn)) if start.has("turn") else int(start.get("step", -1)))
 
-func continue_game() -> void:
+## With `from_the_top` the level's opening is shown again.
+func continue_game(from_the_top := false) -> void:
 	if read_save():
+		if from_the_top:
+			openings.erase(String(level_id))
 		await _enter(level_id)
+
+## The save of a game that was begun and never played: the first chapter as it was entered, and nothing kept since.
+static func is_untouched(data: Dictionary) -> bool:
+	return data.level and int(data.step) == 0 and not data.checkpoint and not data.completed and float(data.seconds) < 10.0
 
 ## Nobody comes back from a death with less health than this. Nightmare gives nothing.
 const RETRY_HEALTH := 50.0
@@ -553,5 +560,7 @@ func read_save() -> bool:
 	var data := SaveFile.read()
 	if not data.level:
 		return false
+	# What was watched in another game, one player's or two's, was not watched in this one.
+	openings = {}
 	restore(data)
 	return true
