@@ -66,6 +66,7 @@ func _on_struck(note: StringName) -> void:
 		return
 	_still = minf(_still, SHOW_NEXT - 6.0)
 	_run.append(note)
+	chime.hint(&"")
 	if Phrases.recognise(_run, [ORDER[at]] as Array[StringName]):
 		_said(ORDER[at])
 	elif _run.size() % Phrases.notes(ORDER[at]).size() == 0:

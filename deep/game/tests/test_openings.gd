@@ -45,17 +45,22 @@ func run() -> Array[String]:
 	Input.action_release(&"interact")
 	if used[0] != 1:
 		bad.append("after skipping, a fresh press used the thing in view %d times" % used[0])
-	for way: String in ["dying", "coming back", "choosing the chapter again"]:
+	for way: String in ["dying", "coming back", "choosing the chapter again", "coming to a game that has not seen it"]:
 		_shown = false
 		match way:
 			"dying": Game.retry()
 			"coming back":
 				Game.openings = {}
 				Game.continue_game()
+			"coming to a game that has not seen it":
+				var save := SaveFile.read()
+				save.openings = {}
+				SaveFile.write(save)
+				Game.continue_game()
 			_: Game.replay_level(&"l1_station")
 		await settled()
 		Input.action_release(&"interact")
-		if _shown != (way == "choosing the chapter again"):
+		if _shown != (way.begins_with("choosing") or way.begins_with("coming to")):
 			bad.append("%s: the opening was%s shown" % [way, "" if _shown else " not"])
 	get_tree().node_added.disconnect(_give_it_one)
 	Story.cutscene_started.disconnect(_on_start)

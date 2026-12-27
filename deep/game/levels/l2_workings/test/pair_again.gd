@@ -1,7 +1,7 @@
 extends "res://levels/heights/test/pair_day.gd"
 # What two do in the Workings that one never does: what one changes is seen by the other, a gate that waits for its fuse, a fall
 # with little blood left, a cab with somebody else at its levers from outside, and the last fight begun a second time.
-#   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l2_workings/test/pair_again.gd delay=40 loss=2 most=600 rooms=fuses+culvert+cab+knock+bore+foreman+ask
+#   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l2_workings/test/pair_again.gd delay=40 loss=2 most=600 rooms=fuses+home+culvert+cab+knock+bore+foreman+ask
 
 func play(args: PackedStringArray) -> void:
 	host = args[0] == "host"
@@ -64,6 +64,37 @@ func _fuses() -> void:
 	await _secs(0.5)
 	_good(board.locked_text == "Two fuses missing", "the board says so: %s" % board.locked_text)
 	_good(WorldFx.current.has_power("leg1") and not WorldFx.current.has_power("leg2"), "one leg of the gantry has light")
+
+# ---- a fuse carried home ------------------------------------------------
+
+## The guest has been in the yard before, and comes back to it with a fuse while the host stays behind: it is saved, and ambushed.
+func _home() -> void:
+	var fight: EncounterZone = _level.get_node(^"Play/FightYard2")
+	var map := _player.get_world_3d().navigation_map
+	var out := NavigationServer3D.map_get_closest_point(map, Vector3(-38, 0, 36)) + Vector3.UP * 0.2
+	if not host:
+		_put(Vector3(3.0, 0.3, 26.0))
+		await _secs(1.5)
+	_put(out + Vector3.RIGHT * (0.5 if host else -0.5))
+	await _secs(1.5)
+	await _meet("both out of the yard")
+	_good(_level.zone and _level.zone.name != &"ZoneYard", "in %s at %s" % [_level.zone, _here()])
+	if host:
+		for id: String in ["l2_fuse_east", "l2_fuse_timber"]:
+			Game.set_flag(id)
+		fight.done = false
+	await _meet("carrying")
+	if not host:
+		_put(Vector3(3.0, 0.3, 26.0))
+	else:
+		_good(await _ticks_until(func() -> bool: return fight.running, 4.0), "the ambush is for whoever carries it home")
+		_good(_level._brought == 2, "and it is saved")
+		fight.load_state(true)
+		fight.running = false
+		_level._switchyard.seal(false)
+		Game.set_flag(&"l2_carrying", false)
+		Game.set_flag(&"l2_fuse_timber", false)
+	await _secs(1.0)
 
 # ---- the culvert -------------------------------------------------------
 

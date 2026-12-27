@@ -198,10 +198,10 @@ As now, every train throws the points behind it, so each train finds them differ
 
 - *Shooting gallery:* either starts it, both shoot for one card, and each has the house's rivets for as long as they stand there. It ends when the time is up or nobody is near.
 - *Big wheel:* it is held as long as one of the two is near. The other may fight, or watch. Both ride in one car.
-- *Tokens, keepsakes, meals, jukebox, desk bell:* gone, played, eaten or rung on both machines.
-- *A meal* is one order for both, as the flag is one; toast is an injector for each.
+- *Tokens, keepsakes, jukebox, desk bell:* gone, played or rung on both machines.
+- *A meal* is each player's own, one a visit: own plates, own benefit, own flags (`meal`, `meal_level`, `ate_k1` are Marlow's, the same with `_moss` are Moss's). A game saved while there was one order for both counts it for both.
 - *Darts and dominoes:* each on their own machine, also at the same time; one scoreboard, kept by the host.
-- *Being measured* is Marlow's: the words are said to Marlow. Moss reads along.
+- *Being measured* is for each, one at a time. Marlow has the words of the visit; Moss has `chatter.measure.moss` the first time, whenever that is, and after it the words of a later visit if Marlow has not had them. Marks and register entries are for both to see.
 - *Chats:* one at a time for both; either may start one, and both hear and read it. It ends when whoever began it walks off.
 - *The parade's bags* are one for each. Later gifts land by whoever has fewest rivets.
 
