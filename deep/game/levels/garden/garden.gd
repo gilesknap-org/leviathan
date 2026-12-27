@@ -108,7 +108,7 @@ func _hook(id: StringName, what: Callable) -> void:
 	if t:
 		t.player_entered.connect(func(_p: Player) -> void: what.call())
 
-## Once both are there: the scene shows them the place together.
+## Once both have come in, the first perhaps already further on: the scene shows them the place together.
 func _arrive() -> void:
 	if Game.flag(&"garden_seen") or Story.in_cutscene or _arriving:
 		return
@@ -116,7 +116,9 @@ func _arrive() -> void:
 	var at: Vector3 = _part(&"Arrive").global_position
 	var asked := false
 	var place := _part(&"Arrive") as TriggerVolume
-	while not Coop.gathered(at, 9.0) or not place.has_player():
+	var edge := at.z + place.size.z * 0.5 + 0.6
+	var come_in := func(p: Player) -> bool: return p.alive and p.global_position.z < edge
+	while not place.has_player() or Coop.together() and not Coop.players().all(come_in):
 		if not place.has_player():               # gone away again, or it was the one who has left the game
 			_arriving = false
 			return
@@ -268,14 +270,15 @@ func _physics_process(delta: float) -> void:
 		return
 	_wait = 0.25
 	# From the strider's back, and from the far shelf, they lead on instead of back
-	var over := strider and (strider.riding() and strider.at_far or at.z < -200.0 and at.y > -10.0)
+	var rides: bool = strider and (strider.carries(player) if Coop.together() else strider.riding())
+	var over := strider and (rides and strider.at_far or at.z < -200.0 and at.y > -10.0)
 	for mark: Node3D in _near:
 		mark.global_position = (_part("Picnic") as Node3D).global_position if over else _near[mark]
 	if at.y < -45.0:
 		player.velocity = Vector3.ZERO
 		player.global_position = _footing + Vector3.UP * 0.2
 		player.reset_physics_interpolation()
-	elif player.is_on_floor() and not (strider and (strider.carries(player) if Coop.together() else strider.riding())):
+	elif player.is_on_floor() and not rides:
 		_footing = at
 
 func _process(delta: float) -> void:

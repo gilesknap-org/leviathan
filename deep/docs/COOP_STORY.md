@@ -351,8 +351,6 @@ The two lean a clot together: what counts is where they stand on the whole. One 
 - **Biscuit** stays on land when the one it is with floats. **The small ones** look up at either.
 - **Whoever comes late** hears where the rig is, or that it has gone; a scene that is on is shown from where it stands. The meeting does not begin before both are within 17 m of the court, and says so to whoever waits.
 
-- **Whoever comes late** hears where the rig is, or that it has gone; a scene that is on is shown from where it stands. The meeting does not begin before both are within 17 m of the court, and says so to whoever waits.
-
 ### Left out
 
 *Hold Me Up* on the gallery and *Canon* before the dock need new openings in the rock. The chord that burns a node needs the forks, which nobody has by then.
