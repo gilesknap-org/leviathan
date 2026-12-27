@@ -58,6 +58,12 @@ func _start() -> void:
 		_world.swap_look("station", "station_lit", 0.1)
 		if not Game.flag(&"l1_awake"):
 			Game.set_flag(&"l1_awake")
+	# Once two could throw a breaker before anybody here listened: it was up in the save, and never counted
+	var up := BREAKERS.keys().filter(func(f: StringName) -> bool: return bool(Game.flag(f))).size()
+	if up == 3 and not Game.flag(&"l1_breakers") or up == 2 and not Game.flag(&"l1_second"):
+		_count()
+	if Game.flag(&"l1_lift"):
+		finish()
 	# Whoever comes back from a save stood in a zone before anybody listened
 	if zone:
 		_on_zone(zone, false)

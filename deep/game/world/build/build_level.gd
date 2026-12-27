@@ -1,7 +1,7 @@
 extends SceneTree
 # Assembles res://levels/<id>/ from the data written by deep/tools/world/build.py:
 #   rock.scn   chunk meshes, collision, occluders        geo.scn  kit, props, scatter, custom meshes and their collision
-#   nav.res, nav_walls.res   walkable and wall-crawler navigation
+#   nav.res, nav_walls.res   walkable and wall-crawler navigation; nav_two.res the first for two players, where a way is there for one only
 #   <id>.tscn  the level: everything above plus lights, water, decals, effects and gameplay nodes
 
 const FAR_KIT := 95.0
@@ -14,6 +14,8 @@ var data: Dictionary
 var kit: Dictionary
 var folder: String
 var source := NavigationMeshSourceGeometryData3D.new()
+var only_one := NavigationMeshSourceGeometryData3D.new()	# what one player walks on and two do not have
+var only_two := NavigationMeshSourceGeometryData3D.new()	# and the other way about
 var shapes := {}
 var skinned := {}
 const Outline := preload("res://world/build/outline.gd")
@@ -283,6 +285,7 @@ func _geo() -> Node3D:
 				var on := CollisionShape3D.new()
 				on.shape = shape
 				body.add_child(on)
+				(only_one if c.group == "solo_only" else only_two).add_faces(shape.get_faces(), Transform3D(Basis.IDENTITY, m.position))
 			else:
 				_add_shape(top, "metal", shape, Transform3D(Basis.IDENTITY, m.position), "Custom")
 	if data.has("occluders") and data.occluders:
@@ -333,6 +336,19 @@ func _navigation() -> void:
 				for c: Vector2 in [Vector2.ZERO, Vector2(1, 0), Vector2.ONE, Vector2(0, 1)]:
 					foot.append(_xf(a) * (size.position + Vector3(size.size.x * c.x, 0, size.size.z * c.y)))
 				source.add_projected_obstruction(foot, _xf(a).origin.y - 0.2, size.size.y + 0.6, false)
+	var two := nav.duplicate() as NavigationMesh
+	var path := folder + "nav_two.res"
+	if only_one.has_data() or only_two.has_data():
+		var theirs := NavigationMeshSourceGeometryData3D.new()
+		theirs.merge(source)
+		theirs.set_projected_obstructions(source.get_projected_obstructions())
+		theirs.merge(only_two)
+		NavigationServer3D.bake_from_source_geometry_data(two, theirs)
+		ResourceSaver.save(two, path, ResourceSaver.FLAG_COMPRESS)
+		print("navigation for two: %d polygons" % two.get_polygon_count())
+		source.merge(only_one)
+	elif FileAccess.file_exists(path):
+		DirAccess.remove_absolute(path)
 	NavigationServer3D.bake_from_source_geometry_data(nav, source)
 	ResourceSaver.save(nav, folder + "nav.res", ResourceSaver.FLAG_COMPRESS)
 	print("navigation: %d polygons" % nav.get_polygon_count())

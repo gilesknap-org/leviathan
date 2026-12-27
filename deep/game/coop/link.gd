@@ -232,11 +232,16 @@ func resends_after() -> float:
 
 ## Standing still to load a level looks to the network like a slow line, and what got lost just after it would be missed only
 ## many seconds later, with everything behind it. It learns an eighth from each answer, so that it takes some forty to forget:
-## ask that many times at once, until it knows better, but not for long.
+## ask that many times at once, until it knows better, but not for long. Whoever still draws its first pictures stands still again
+## and again: the asking begins, and its time counts, only when that is over. Loading ends by itself and waits for nobody.
 func steady() -> void:
 	var from := Time.get_ticks_msec()
+	while other and Game.is_busy() and Time.get_ticks_msec() - from < CoopTale.LOAD_TIME * 1000.0:
+		await get_tree().process_frame
+	from = Time.get_ticks_msec()
 	var asked := -1000
-	while other and Time.get_ticks_msec() - from < 3000 and resends_after() > QUICK:
+	# A long line is no fault of the loading: `round_trip` is the best of the last answers, and standing still does not spoil it
+	while other and Time.get_ticks_msec() - from < 3000 and resends_after() > QUICK + 2.0 * round_trip:
 		if Time.get_ticks_msec() - asked > 150:
 			asked = Time.get_ticks_msec()
 			for i in 60:

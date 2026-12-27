@@ -353,12 +353,24 @@ func _begin(at: int, flags: Dictionary, objective: String, spot: Transform3D) ->
 		(Game.level as Level).player.place(spot)
 	readied.emit()
 
+## Wait for each other. A level listens to what happens in it only from its _start(), which comes after this: a breaker thrown before
+## would stay up and never count. So nothing moves until then, on either side; only the menus and the network go on.
 func gather() -> void:
-	var level := Game.level
+	var level := Game.level as Level
+	var at := epoch
 	var left := LOAD_TIME
-	while Coop.active and Coop.link.other and not settled() and left > 0.0 and is_instance_valid(level):
+	var held := false
+	while Coop.active and Coop.link.other and not settled() and left > 0.0 and at == epoch and is_instance_valid(level) and Game.level == level:
+		held = true
+		# Says who is on the way, and opens the menu
+		level.hud.process_mode = Node.PROCESS_MODE_ALWAYS
+		get_tree().paused = true
 		left -= get_process_delta_time()
 		await get_tree().process_frame
+	# Another level on its way has its own say in this
+	if held and at == epoch and is_instance_valid(level) and Game.level == level:
+		level.hud.process_mode = Node.PROCESS_MODE_INHERIT
+		get_tree().paused = level.hud._open != null and not Coop.together()
 
 func _on_leaving_for(path: String) -> void:
 	if path == CREDITS and _leads() and Coop.link.other:

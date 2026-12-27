@@ -1003,6 +1003,16 @@ func first() -> void:
 	Game.entering.connect(func(_id: StringName) -> void:
 		await wait(0.2)
 		OS.delay_msec(int(still * 1000.0)))
+	# The guest is there, and stands still again and again for its first pictures, as with a slow card
+	var draws := float(OS.get_environment("DRAWS"))
+	if not host and draws > 0.0:
+		Game.level_started.connect(func(_level: Node) -> void:
+			var from := Time.get_ticks_msec()
+			while Time.get_ticks_msec() - from < draws * 1000.0:
+				Game._busy = true
+				OS.delay_msec(300)
+				await get_tree().process_frame
+			Game._busy = false)
 	# The line fails for a moment, just as the host tells where the game is
 	var blink := float(OS.get_environment("BLINK"))
 	if host and blink > 0.0:
@@ -1068,6 +1078,8 @@ func _watch(way: String) -> void:
 	var peer: ENetPacketPeer = Coop.link._peer.get_peer(Coop.link.other)
 	var slow := 0
 	var last := from
+	var seen := 0.0		# when the last picture of the loading was gone, and when all was known
+	var knew := 0.0
 	# Not by the clock: a picture that stood still is no quiet time
 	var quiet := 0.0
 	while is_instance_valid(level) and Time.get_ticks_msec() - from < 90000 and (quiet < 12.0 or not Game.objective or not Coop.tale.settled()):
@@ -1080,6 +1092,10 @@ func _watch(way: String) -> void:
 			if was.get(k) != now[k]:
 				last = Time.get_ticks_msec()
 				quiet = 0.0
+				if k == "loading":
+					seen = (last - from) / 1000.0
+				elif k == "settled" and now[k]:
+					knew = (last - from) / 1000.0
 				course.append("%s %.2f s  %s: %s%s" % [way, (last - from) / 1000.0, k, now[k], "; a lost packet again after %d ms" % again if k in ["settled", "loading"] else ""])
 		was = now
 		await get_tree().process_frame
@@ -1087,6 +1103,9 @@ func _watch(way: String) -> void:
 	for line: String in course:
 		note(line)
 	note("%s: a lost packet is sent again after up to %d ms" % [way, slow])
+	# Each of the two asks the line for up to 3 s. That is for a line which stays bad, not for one that is only long
+	if not host:
+		check(knew - seen < 2.5 + 4.0 * Coop.link.round_trip, "%s: told %.1f s after the last picture of the loading, with %d ms there and back" % [way, knew - seen, Coop.link.round_trip * 1000.0])
 	await meet("looked_" + way)
 	await compare(way)
 
@@ -1645,6 +1664,59 @@ func _pastimes_kettle() -> void:
 		kettle.scratch()
 	check(await until(func() -> bool: return kettle._listening and olwen.startled), "everybody listens at once")
 	await until(func() -> bool: return not kettle._listening, 16.0)
+
+## The host at the measuring door and the guest at the dominoes: both want Mr Lamb.
+func measure() -> void:
+	if not await _in_there():
+		return
+	me.invulnerable = true
+	var door: MeasureDoor = level.find_children("*", "MeasureDoor", true, false)[0]
+	var table: DominoTable = level.find_children("*", "DominoTable", true, false)[0]
+	var lamb := People.find(get_tree(), &"lamb")
+	var tully := People.find(get_tree(), &"tully")
+	_stand(door.to_global(Vector3(0, 0.05, -1.0)) if host else table.to_global(Vector3(-1.4, -0.7, -1.0)))
+	await wait(0.5)
+	# The guest plays all the while; the host leaves early
+	if not host:
+		table._use(me)
+	await meet("seated")
+	if host:
+		door._use(me)
+	check(await until(func() -> bool: return lamb.position.distance_to(door.stand) < 0.3, 12.0), "he comes to measure")
+	await meet("beside")
+	if host:
+		door.leave(true)
+	check(await until(func() -> bool: return lamb.position.distance_to(lamb.home) < 0.1 and not lamb.strolling, 12.0), "and goes back")
+	check(lamb.pastime == ("work" if host else "listen"), "no stamping among the guest's tiles: %s" % lamb.pastime)
+	await meet("back")
+	if not host:
+		table.leave(true)
+	await wait(0.5)
+	check(lamb.pastime == "work", "and after the game he stamps: %s" % lamb.pastime)
+	await meet("again")
+	# The guest gets up while he is at the door; the host hurries every line
+	if not host:
+		table._use(me)
+	await meet("seated again")
+	if host:
+		door._use(me)
+		_hurry_along(door)
+	await until(func() -> bool: return lamb.position.distance_to(door.stand) < 0.3, 12.0)
+	if not host:
+		table.leave(true)
+	await wait(0.3)
+	check(lamb.pastime == "listen", "he does not stamp at the door: %s" % lamb.pastime)
+	check(await until(func() -> bool: return not tully.strolling and tully.body._player.current_animation == "more/foot", 30.0), "Tully shows his foot, and stands still for it")
+	check(await until(func() -> bool: return not lamb.strolling and lamb.position.distance_to(lamb.home) < 0.1 and Game.flag(&"measured_k1"), 25.0), "it is written down, and Mr Lamb is back")
+	check(lamb.pastime == "work", "and stamps: %s" % lamb.pastime)
+	await meet("measured")
+
+func _hurry_along(door: MeasureDoor) -> void:
+	while TableGame.current == door:
+		if is_instance_valid(door._chat):
+			door._chat.next()
+			door._hurry()
+		await wait(0.3)
 
 func _pastimes_heights() -> void:
 	if host:

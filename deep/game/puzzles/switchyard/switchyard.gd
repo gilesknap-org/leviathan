@@ -147,8 +147,8 @@ func next_move() -> Array:
 		return []
 	if _table.is_empty():
 		_work_out()
-	# Two leave it in places where one never does
-	if yard and not _table.has(str(state())):
+	# Two leave it in places where one never does, and the one who carries on alone after a load has no yard for two any more
+	if not _table.has(str(state())):
 		_work_out(state())
 	var what: String = _table.get(str(state()), "")
 	if not what:
@@ -173,6 +173,8 @@ func _more_back(data: Dictionary) -> void:
 	for i in 3:
 		cells[i] = list[i]
 		_set_on(i, cells[i])
+	if yard:
+		yard.keep_points()
 	_weigh(true)
 
 # ---- driving -----------------------------------------------------------

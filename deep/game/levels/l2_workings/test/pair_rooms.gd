@@ -58,6 +58,8 @@ func play(args: PackedStringArray) -> void:
 	me.invulnerable = true
 	for id: String in ["StoreStair", "LadderUp", "CulvertGate", "CulvertBolt", "HookStore"]:
 		_say(level.find_child(id, true, false) == null, "%s is not there for two" % id)
+	var map := (level.get_node(^"Navigation") as NavigationRegion3D).navigation_mesh.resource_path.get_file()
+	_say(map == "nav_two.res", "two have their own walking map, without the stair: %s" % map)
 	var rig: Node = LevelRig.new()
 	rig.name = "Rig"
 	level.add_child(rig)
@@ -115,7 +117,7 @@ func _set_down(a: Vector3, b: Vector3) -> void:
 	for i in 2:
 		Pair.by_slot(i).place(Transform3D(Basis.IDENTITY, plays.room.to_global(at[i])))
 	await _frames(40)
-	plays.check(await _until(func() -> bool: return Coop.people.partner.global_position.distance_to(plays.room.to_global(b)) < 1.5, 15.0), "the guest never came to %s" % b)
+	plays.check(await _until(func() -> bool: return Coop.people.partner.global_position.distance_to(plays.room.to_global(b)) < 1.5, 15.0), "the guest never came to %s, and is at %s" % [b, Coop.people.partner.global_position])
 
 ## Round whatever is in the way, as the level's own paths go.
 func _by_path(who: Pilot, to: Vector3) -> bool:
@@ -291,6 +293,8 @@ func _to_frame(up: bool) -> void:
 func _floor() -> void:
 	var p := plays
 	(level.get_node(^"Play/Lift") as WorkingsLift).load_state(1)
+	# Until the guest's machine knows, it takes whoever is down there for fallen, and puts them back up
+	await _frames(60)
 	await _set_down(Vector3(2.5, -35.7, -8.2), Vector3(-6.5, -35.7, 7.5))
 	var arms: ForemanArms = level.find_child("Arms", true, false)
 	if not p.check(arms != null, "the Foreman has no arms to hook"):
@@ -300,6 +304,11 @@ func _floor() -> void:
 	# He tears himself out of the wall first
 	await _frames(320)
 	him.set_physics_process(false)
+	# He may have charged at them meanwhile, and be on his knees from a pillar already
+	print("      . dazed as he is stopped: %.1f" % him.dazed)
+	him.dazed = 0.0
+	him.open = 0.0
+	him.model.release()
 	him._to(Enemy.State.IDLE)
 	var still := func() -> void: him.model.move(0.0, 1.0 / 60.0)
 	get_tree().physics_frame.connect(still)

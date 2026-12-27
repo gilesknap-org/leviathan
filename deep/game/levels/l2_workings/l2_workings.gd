@@ -125,9 +125,14 @@ func _restore() -> void:
 	for i in _fitted():
 		WorldFx.current.set_power("leg%d" % (i + 1), true)
 	_offer_grapple()
+	# Once two could take a fuse before anybody here listened: it was in the save, and the board would not have it
+	if _taken() > _fitted() and not Game.flag(&"l2_carrying"):
+		Game.set_flag(&"l2_carrying")
 	lever.enabled = lift.stop == 0 or foreman_fight.done
 	_footing = player.global_position
 	_rouse(foreman_fight, false)
+	# He may have noticed somebody before he was put to sleep: that would count as the fight begun, and nobody could begin it again
+	foreman_fight.running = false
 	for id: StringName in SLEEPERS:
 		_asleep.append(id)
 		_rouse(_fight(id), false)
@@ -193,7 +198,7 @@ func _physics_process(delta: float) -> void:
 	if lift.moving and lift.stop == 1 and lift.position.y > -3.0 and Coop.players().any(func(p: Player) -> bool: return p.global_position.y > -1.0 and not lift.carries(p)):
 		lift.recall()
 	if lift.moving and lift.stop == 1 and lift.position.y < SPEAKS and Story.pending() == &"":
-		_advise(true)
+		_advise()
 	lever.verb = _lever_verb if _all_aboard() else Coop.wait_for_them()
 	for i in _bits.size():
 		var bit := _bits[i]
@@ -219,8 +224,8 @@ func _mind_the_edge(delta: float) -> void:
 		return
 	_footing_wait = 0.25
 	_look_in()
-	# One of them lost in a corner must not keep the way to the Sump shut
-	_lull = _lull + 0.25 if _switchyard and _switchyard.sealed and not Game.in_combat() else 0.0
+	# One of them lost in a corner must not keep the way to the Sump shut. The guest knows of no fight, and is told by the host
+	_lull = _lull + 0.25 if _switchyard and _switchyard.sealed and not Game.in_combat() and not Coop.guest else 0.0
 	if _lull > 15.0:
 		_switchyard.seal(false)
 		_waived = true
@@ -310,6 +315,9 @@ func _climb_back() -> void:
 	player.global_position = _footing + Vector3.UP * 0.1
 	player.reset_physics_interpolation()
 	Fx.shake(0.8, player.global_position, 6.0)
+	# With two, who has too little left for this is put on the last firm floor instead: that is here, not the shelf below
+	if player is CoopPlayer:
+		(player as CoopPlayer).safe = player.global_position
 	player.take_hit(Hit.make(25.0, &"fall", null, player.global_position + Vector3.UP, Vector3.UP))
 
 # ---- fuses ---------------------------------------------------------------
@@ -339,7 +347,18 @@ func _quit_yard() -> void:
 func _taken() -> int:
 	return SPURS.reduce(func(n: int, s: StringName) -> int: return n + int(bool(Game.flag("l2_fuse_" + s))), 0)
 
+## Guest: the host has put a fuse in.
+func _see_fitted(id: StringName) -> void:
+	for i in 3:
+		if id == StringName("l2_fitted_" + SPURS[i]) and not _fuse(i).visible:
+			_fuse(i).show()
+			Fx.burst(&"sparks", board.use_point(), Vector3.BACK)
+			WorldFx.current.set_power("leg%d" % _fitted(), true, 2.5, board.global_position)
+	_label_board()
+
 func _on_flag(id: StringName, value: Variant) -> void:
+	if value and Coop.guest and String(id).begins_with("l2_fitted_"):
+		_see_fitted(id)
 	if id == &"puzzle_switchyard" and value:
 		(hud as Hud).notice("The incline is clear. The Sump is open")
 		_quit_yard()
@@ -423,14 +442,14 @@ func _on_arrived(stop: int) -> void:
 		_keep($Play/CheckFloor)
 		_advise()
 
-## Nobody is told to use what they did not find. `riding`: said on the last of the way down, for on the floor there is a scene
-## within three steps, and then a fight. The line for one with the grapple keeps its old place, once they have stood there a while.
-func _advise(riding := false) -> void:
+## Nobody is told to use what they did not find. Said on the last of the way down, for on the floor there is a scene within three
+## steps, and then a fight. Asked for again down there, in case something else was being said; nothing is ever said twice.
+func _advise() -> void:
 	var id := &"d2_boss" if Game.loadout.has_weapon(&"grapple") else &"d2_boss_bare"
 	if id == &"d2_boss" and Coop.together() and Story.line("direct", &"d2_boss_two"):
 		id = &"d2_boss_two"
-	if Story.line("direct", id) and not (riding and id == &"d2_boss"):
-		Story.direct(id, id != &"d2_boss")
+	if Story.line("direct", id):
+		Story.direct(id, true)
 
 func _leave() -> void:
 	if _leaving:
