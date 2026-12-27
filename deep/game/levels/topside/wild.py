@@ -161,7 +161,7 @@ def along_ways(L):
     for px, pz in pts: y = g.at(px, pz); m.rod("rust", (px, y - 0.45, pz), (px, y + 0.95, pz), 0.025, 7); tops.append(np.array([px, y + 0.9, pz]))
     for a, b in zip(tops, tops[1:]): t = np.linspace(0, 1, 8)[:, None]; c = solids.Mesh(); c.tube("rope", a + (b - a) * t - np.array([0, 0.6, 0]) * t * (1 - t), 0.02, 6); L.mesh(c, solid=False, name="HandCords", far=90)
     L.mesh(m, solid=False, name="HandLine", far=90)
-    for i, (x, z, ln, yaw) in enumerate(((-60, -84, 2.0, 40), (46.2, 43.3, 1.6, 0))): driftwood(L, x, z, ln, yaw, 90 + i)
+    for i, (x, z, ln, yaw) in enumerate(((-60, -84, 2.0, 40), (46.2, 43.3, 1.6, 10))): driftwood(L, x, z, ln, yaw, 90 + i)
 
 
 def infection(L):
