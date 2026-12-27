@@ -16,12 +16,12 @@ var _links: Array[Array] = []
 var _going: Array[Array] = []
 var _dice := RandomNumberGenerator.new()
 
-func _init(listen: int, to: int, delay: float, jitter: float, loss: float) -> void:
+func _init(listen: int, to: int, delay: float, jitter: float, loss: float, dice := 7) -> void:
 	_to = to
 	_delay = delay
 	_jitter = jitter
 	_loss = loss
-	_dice.seed = 7
+	_dice.seed = dice
 	_front.listen(listen, "127.0.0.1")
 
 func pump() -> void:

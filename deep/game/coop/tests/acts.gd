@@ -995,6 +995,48 @@ func _in_there(guns: Array[StringName] = [&"spanner", &"rivet_gun", &"breacher"]
 	await meet("in")
 	return true
 
+## The first seconds of a level: when each has what, counted from the picture's coming up (or, before that, from now).
+func first() -> void:
+	impatient()
+	var still := float(OS.get_environment("STILL"))
+	Game.entering.connect(func(_id: StringName) -> void:
+		await wait(1.0)
+		OS.delay_msec(int(still * 1000.0)))
+	if host:
+		check(Coop.open_game(side.port) == "", "the host opens a game")
+		await meet("open")
+		await until(func() -> bool: return Coop.link.other != 0, 15.0)
+		Game.start_level(side.real)
+	else:
+		await meet("open")
+		Coop.join("127.0.0.1:%d" % side.port)
+	await until(func() -> bool: return is_instance_valid(Game.level) and Coop.tale._here_now, 90.0)
+	var from := Time.get_ticks_msec()
+	var was := {}
+	var course: Array = []
+	var peer: ENetPacketPeer = Coop.link._peer.get_peer(Coop.link.other)
+	var slow := 0
+	var last := from
+	while is_instance_valid(level) and Time.get_ticks_msec() - from < 60000 and (Time.get_ticks_msec() - last < 12000 or not Game.objective):
+		slow = maxi(slow, int(peer.get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME) + 4.0 * peer.get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME_VARIANCE)))
+		var foes := level.find_children("*", "Enemy", true, false)
+		var now := {loading = Game.is_busy(), settled = Coop.tale.settled(), objective = Game.objective, known = Coop.foes.count(),
+			there = foes.size(), movers = Coop.world.movers.size(), scene = String(Coop.tale._scene), partner = is_instance_valid(partner) and partner.visible}
+		var again := int(peer.get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME) + 4.0 * peer.get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME_VARIANCE))
+		for k: String in now:
+			if was.get(k) != now[k]:
+				last = Time.get_ticks_msec()
+				course.append("%.2f s  %s: %s%s" % [(Time.get_ticks_msec() - from) / 1000.0, k, now[k], "; a lost packet again after %d ms" % again if k in ["settled", "loading"] else ""])
+		was = now
+		await get_tree().process_frame
+	if was.get("objective") != Game.objective:
+		course.append("%.2f s  objective: %s" % [(Time.get_ticks_msec() - from) / 1000.0, Game.objective])
+	for line: String in course:
+		note(line)
+	await meet("looked")
+	note("a lost packet is sent again after up to %d ms" % slow)
+	await compare("first")
+
 func real() -> void:
 	if not await _in_there():
 		return
