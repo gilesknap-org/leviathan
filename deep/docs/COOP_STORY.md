@@ -242,7 +242,7 @@ Any one of them still leads to the middle terrace, and two may choose. So each n
 - *Swap.* The first one up takes the mirror and sends the resting lamp's light down again for the partner. Left alone the mirror looks up the throat of the bell, where both can see that light comes from it.
 - *The spitters* neither see nor hear while the light is on their hole; from the shore that is the east one only. It cannot be there and on a curtain as well.
 - *A fall* ends in the water, a few strokes from the cap. Nothing is saved, and nothing can jam: both lights go back to rest by themselves.
-- *Alone for 30 s, or once both have stood on the terrace:* the hooks are there, the curtains up, the light harmless. Until then `HookFirst`, `HookSecond`, `HookLip` and `HookPerch` are off for two; the perch with its finds is for afterwards.
+- *Alone for 30 s, or once both have stood on the terrace:* the hooks are there, the curtains up, the light harmless. Until then every hook in the bell but `HookHollow` is off for two; the perches with their finds are for afterwards.
 - `test/light.gd` measures what the lamp and the mirror can reach; `test/pair_dive.gd` with `rooms=threads+calm` climbs it.
 
 **3. The Choir: the Listener** (*built*, `pair_choir.gd`). In the nave, beside Vance's horn and bench, stands a board (43, 4.85, 1.9): the two galleries and the way across, in brass, as they run up there, and a pipe to each of five places: `Low`, `LowThreads`, `High`, `HighThreads`, `Loft`. Threads hang across both galleries below the loft, and they draw up only while the pipe beside them rings. Whatever hunts by ear goes to look where it rings. So:
