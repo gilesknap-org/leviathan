@@ -256,17 +256,21 @@ func _wake_brood() -> void:
 
 func _crack_shell() -> void:
 	var shell := find_child("Shell", true, false) as MeshInstance3D
-	var m: ShaderMaterial = (load("res://levels/l5_engine/materials/infection.tres") as ShaderMaterial).duplicate()
-	shell.material_override = m
+	# The scene has split it already, unless it was skipped before that
+	var m := shell.material_override as ShaderMaterial
+	if not m:
+		m = (load("res://levels/l5_engine/materials/infection.tres") as ShaderMaterial).duplicate()
+		shell.material_override = m
 	EngineStill.let_go(shell)
 	var at := (brood.global_position if is_instance_valid(brood) else shell.global_position) + Vector3.UP * 2.0
-	Sfx.play(&"brood_roar", at, 4.0)
 	Sfx.play(&"sac_burst", at, 4.0, 0.7)
 	for i in 14:
 		Fx.burst(&"blood", at + Vector3(randf_range(-2, 2), randf_range(-1, 2.5), randf_range(-2, 2)), Vector3(randf_range(-1, 1), 0.5, randf_range(-1, 1)), 1.6)
 	Fx.shake(0.7, at, 60.0)
 	var t := create_tween()
-	t.tween_method(func(v: float) -> void: m.set_shader_parameter(&"gone", v), 0.0, 1.1, 1.4)
+	# Below 0.3 nothing shows yet, and by 0.75 there is little left
+	t.tween_method(func(v: float) -> void: m.set_shader_parameter(&"gone", v), 0.3, 0.75, 1.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.tween_method(func(v: float) -> void: m.set_shader_parameter(&"gone", v), 0.75, 1.1, 0.4)
 	t.tween_callback(shell.hide)
 
 func _on_phase(phase: int) -> void:
