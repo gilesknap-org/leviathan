@@ -336,9 +336,14 @@ func _touching() -> Array:
 	return _player.get_world_3d().direct_space_state.intersect_shape(ask).map(func(hit: Dictionary) -> String:
 		return "/".join(String((hit.collider as Node).get_path()).split("/").slice(-2)))
 
+## Whom the bot has in mind: it goes nowhere else meanwhile.
+func _after() -> String:
+	var foe := _bot._target
+	return "%s at %s, seen %s" % [foe.name, foe.global_position.snapped(Vector3.ONE * 0.1), _bot._known.get(foe)] if is_instance_valid(foe) else "nobody"
+
 func _help(goal: Vector3, title: String) -> void:
 	stuck += 1
-	_say("STUCK at %s going to '%s' %s, %.1f m left, in combat %s, touching %s; moved there" % [_here(), title, goal, _left(goal), Game.in_combat(), _touching()])
+	_say("STUCK at %s going to '%s' %s, %.1f m left, in combat %s, touching %s, after %s; moved there" % [_here(), title, goal, _left(goal), Game.in_combat(), _touching(), _after()])
 	_player.global_position = goal + Vector3.UP * 0.3
 
 func _door_ahead() -> Door:
