@@ -10,6 +10,9 @@ from pathlib import Path
 
 import numpy as np
 from scipy import ndimage
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
+from scipy.spatial import cKDTree
 from skimage import measure
 
 import field
@@ -19,6 +22,7 @@ from field import BOX, CARVE, CYLINDER, ELLIPSOID, FILL, NONE, SEGMENT, TERRAIN,
 from meshes import simplify
 
 GRID = 4.0
+LOOSE = 0.3          # cubic metres: a smaller piece of rock that hangs free is left out
 FACING = {"n": 0.0, "w": 90.0, "s": 180.0, "e": -90.0}
 
 
@@ -59,6 +63,7 @@ class Level:
     def __init__(self, id, title="", seed=1, voxel=0.25, cell=20.0):
         self.id, self.title, self.seed, self.voxel, self.cell = id, title, seed, voxel, cell
         self.prims, self.boxes = [], []          # organic table rows and their bounds
+        self.late, self._without = [], ()        # those of them that core() put in, and those not to look at just now
         self.hards = []                          # station boxes: lo, hi, op
         self.heights, self.height_info = np.zeros((2, 2), np.float32), (0.0, 0.0, 1.0)
         self.rooms, self.openings = [], []
@@ -141,6 +146,12 @@ class Level:
         for a, b, r0, r1 in ((y0 - 1, (y0 + y1) / 2, radius * 1.3, radius * waist), ((y0 + y1) / 2, y1 + 1, radius * waist, radius * 1.4)):
             self._prim(SEGMENT, FILL, [x, a, z, x + 0.01, b, z, r0, r1, 1.0, NONE, 1.0], (x - 2 * radius, a, z - 2 * radius),
                 (x + 2 * radius, b, z + 2 * radius), **{"blend": 1.4, **look})
+
+    def core(self, x, z, y0, y1, radius=1.0, **look):
+        """Rock through a thin place that came out broken. Put in later than all else: the loose stones lie where they lay without it."""
+        self.late.append(len(self.prims))
+        self._prim(SEGMENT, FILL, [x, y0, z, x + 0.01, y1, z, radius, radius, 1.0, NONE, 1.0], (x - radius, y0 - radius, z - radius),
+            (x + radius, y1 + radius, z + radius), **{"blend": 0.5, "rough": 0.3, **look})
 
     def arch(self, a, b, rise, radius=0.8, **look):
         """Natural arch of rock springing from a to b."""
@@ -628,6 +639,7 @@ class Level:
     def _tables(self, lo, hi):
         lo, hi = np.asarray(lo), np.asarray(hi)
         keep = [i for i, (a, b) in enumerate(self.boxes) if (np.all(b >= lo) and np.all(a <= hi)) or self.prims[i][0] == TERRAIN]
+        keep = [i for i in keep if i not in self._without]
         prims = np.array([self.prims[i] for i in keep], np.float32).reshape(-1, WIDTH)
         h = [q for q in self.hards if np.all(np.array(q[3:6]) + 2 >= lo) and np.all(np.array(q[:3]) - 2 <= hi)]
         return prims, np.array(h, np.float32).reshape(-1, 7)
@@ -652,6 +664,7 @@ class Level:
         first, last = np.floor(lo / c).astype(int), np.ceil(hi / c).astype(int)
         started, total = time.time(), 0
         self.samples = [[] for _ in self.scatters]; self._coarse = (None, None)
+        cells = []
         for ix in range(first[0], last[0]):
             for iy in range(first[1], last[1]):
                 for iz in range(first[2], last[2]):
@@ -665,11 +678,56 @@ class Level:
                     grid, prop = self.sample(org - pad * h, (n + 1 + 2 * pad,) * 3, h)
                     core = grid[pad:-pad, pad:-pad, pad:-pad]
                     if core.min() < 0 < core.max():
-                        total += self._chunk(out, (ix, iy, iz), org, grid, prop, pad, h)
+                        late = [i for i in self.late if np.all(self.boxes[i][1] >= org - 2) and np.all(self.boxes[i][0] <= org + c + 2)]
+                        if late:
+                            self._without = late; self._coarse = (None, None)
+                            self._chunk((ix, iy, iz), org, *self.sample(org - pad * h, grid.shape, h), pad, h)
+                            self._without = (); self._coarse = (None, None)
+                        cells.append(self._chunk((ix, iy, iz), org, grid, prop, pad, h, stones=not late))
+        cells = [x for x in cells if x]
+        self._drop_loose(cells)
+        for x in cells:
+            total += len(x["idx"]); out.chunk(**x)
         out.info["rock_triangles"] = total
         print(f"rock: {len(out.chunks)} chunks, {total} triangles, {time.time() - started:.0f} s")
 
-    def _chunk(self, out, key, org, grid, prop, pad, h):
+    def _drop_loose(self, cells):
+        """Leaves out small pieces of rock that hang free: the noise can eat right through a thin place. Tells of a big one, which is for the layout."""
+        at = np.concatenate([x["v"] + np.asarray(x["org"], np.float32) for x in cells])
+        first = np.cumsum([0] + [len(x["v"]) for x in cells])
+        tri = np.concatenate([x["idx"] + f for x, f in zip(cells, first)])
+        same = np.unique(np.round(at * 500).astype(np.int64), axis=0, return_inverse=True)[1].reshape(-1)
+        t = same[tri]; n = same.max() + 1
+        edges = np.sort(np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]]), axis=1)
+        of = connected_components(coo_matrix((np.ones(len(edges), bool), edges.T), (n, n)), False)[1]
+        lone, times = np.unique(edges, axis=0, return_counts=True)
+        torn = np.zeros(of.max() + 1, bool); torn[of[lone[times != 2][:, 0]]] = True
+        p = at[tri].astype(float); mine = of[t[:, 0]]
+        volume = np.bincount(mine, np.einsum("ij,ij->i", p[:, 0], np.cross(p[:, 1], p[:, 2])) / 6, len(torn))
+        size = np.bincount(mine, minlength=len(torn))
+        # Rock with air round it is wound one way, a hollow in the rock the other
+        loose = (volume > 0) & ~torn & (size > 0) & (size < size.max())
+        for i in np.flatnonzero(loose & (volume >= LOOSE)):
+            q = p[mine == i].reshape(-1, 3)
+            print("LOOSE rock: %.1f m3 at %s, size %s" % (volume[i], q.mean(0).round(1).tolist(), np.ptp(q, axis=0).round(1).tolist()))
+        gone = (loose & (volume < LOOSE))[of[same]]
+        for x, f in zip(cells, first):
+            g = gone[f:f + len(x["v"])]
+            x["idx"], x["hull"] = x["idx"][~g[x["idx"][:, 0]]], x["hull"][~g[x["hull"][:, 0]]]
+            x["lods"] = [(e, i[~g[i[:, 0]]]) for e, i in x["lods"]]
+        cells[:] = [x for x in cells if len(x["idx"])]
+        # What lay on it goes too, and what a core has swallowed
+        tree = cKDTree(at) if gone.any() else None
+        boxes = [self.boxes[i] for i in self.late]
+        def stays(q):
+            if tree is not None and gone[tree.query(q)[1]]:
+                return False
+            return not any(np.all(q > a) and np.all(q < b) for a, b in boxes) or abs(self.sample(q, (1, 1, 1), 0.1)[0][0, 0, 0]) < 0.25
+        before = sum(map(len, self.samples))
+        self.samples = [[s for s in bag if stays(s[0])] for bag in self.samples]
+        print(f"loose rock: {int((loose & (volume < LOOSE)).sum())} pieces left out, and {before - sum(map(len, self.samples))} stones and plants with them")
+
+    def _chunk(self, key, org, grid, prop, pad, h, stones=True):
         core = grid[pad:-pad, pad:-pad, pad:-pad]
         v, idx, _, _ = measure.marching_cubes(core, 0.0, method="lewiner")
         good = v[idx]
@@ -704,7 +762,7 @@ class Level:
             out_of = (c[:, 0] < x0) | (c[:, 0] > x1) | (c[:, 2] < z0) | (c[:, 2] > z1)
             idx = idx[~(out_of & (c[:, 1] > self._sky(c[:, 0], c[:, 2]) - 2.5))]
             if not len(idx):
-                return 0
+                return None
         local = (v * h).astype(np.float32)
         base = simplify(local, idx, 0.004, attributes=np.concatenate([nrm, col, foot], 1), weights=[0.02] * 3 + [0.02] * 4 + [0.01] * 2)
         used, inv = np.unique(base, return_inverse=True)
@@ -713,9 +771,9 @@ class Level:
         lods = [(err, simplify(local, base, err)) for err in (0.03, 0.09, 0.3)]
         hull = simplify(local, base, 0.045)
         deep = grid[pad % 3::3, pad % 3::3, pad % 3::3]
-        out.chunk(key, org, local, nrm, col, base, lods, hull, self._occluder(deep, pad, h, org), foot)
-        self._sample_scatter(world, nrm, col, base, foot)
-        return len(base)
+        if stones:
+            self._sample_scatter(world, nrm, col, base, foot)
+        return dict(key=key, org=org, v=local, n=nrm, c=col, idx=base, lods=lods, hull=hull, occluder=self._occluder(deep, pad, h, org), uv=foot)
 
     def _worn(self, p):
         """0 to 1: how much a point lies on a walking line."""
