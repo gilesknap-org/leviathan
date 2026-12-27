@@ -38,6 +38,8 @@ func _flags(ids: Array) -> void:
 	await _ticks_until(func() -> bool: return ids.all(func(id: StringName) -> bool: return bool(Game.flag(id))), 8.0)
 
 func _quiet_fights() -> void:
+	# What is taken away before it was ever drawn makes the renderer without pictures complain
+	await _secs(1.0)
 	if host:
 		for zone: EncounterZone in _level.find_children("*", "EncounterZone", true, false):
 			if zone.name != &"BroodFight":
@@ -65,8 +67,8 @@ func _sight() -> void:
 
 func _feeds() -> void:
 	await _quiet_fights()
-	var unnamed := _level.find_children("*", "Interactable", true, false).filter(func(n: Node) -> bool: return "@" in String(_level.get_path_to(n)))
-	_good(unnamed.is_empty(), "everything to be touched has a name: %s" % [unnamed.map(func(n: Node) -> String: return String(_level.get_path_to(n)))])
+	var unnamed := _level.find_children("*", "Interactable", true, false).filter(func(n: Node) -> bool: return CoopWorld.node_at(CoopWorld.path_of(n)) != n)
+	_good(unnamed.is_empty(), "everything to be touched can be named to the other: %s" % [unnamed.map(func(n: Node) -> String: return String(_level.get_path_to(n)))])
 	for n in 2:
 		var feed := _find("Feed%d" % (n + 1)) as EngineFeed
 		_put(_land(feed.global_position + feed.global_basis.z * (1.3 if host == (n == 0) else 3.4)))
@@ -233,7 +235,11 @@ func _bore() -> void:
 		var turn := 0
 		var again := false
 		var time := Coop.clock()
+		var told := 0.0
 		while p.wanted and Coop.clock() - time < 90.0:
+			if Coop.clock() - told > 4.0:
+				told = Coop.clock()
+				_say("   out %.2f, tired %.2f %.2f, slipped %s, held %s, bites %.1f" % [p.pull.done, p.tired[0], p.tired[1], p.slipped, p._held, p._bite])
 			if not again and p.pull.done > 0.66:
 				# By hand, from where one stood to begin with: the grip has gone up with the clamp
 				again = true
@@ -245,7 +251,8 @@ func _bore() -> void:
 				_bot._key("use", false)
 				await _ticks_until(func() -> bool: return not p._held.get("Grip0", {}).has(0), 2.0)
 			if p.at_catch():
-				if p.tired[0] < 0.4 and p.tired[1] < 0.4:
+				# Once both have hold of it they hang on until it gives
+				if p.tired[0] < 0.4 and p.tired[1] < 0.4 or p.tired[0] < 0.95 and p.tired[1] < 0.95 and p._bite > 0.0:
 					grip.call(0, true)
 					grip.call(1, true)
 				else:
