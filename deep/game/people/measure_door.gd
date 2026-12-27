@@ -12,6 +12,8 @@ const TULLY_CLIPS := "res://models/gear/tully_door.glb"
 ## Metres a second: a trundle, and what he makes of it when somebody hurries the words along.
 const TRUNDLE := 0.9
 const HURRY := 2.2
+## Metres from which he is heard.
+const CALLING := 7.0
 ## The last picture is held this long.
 const HOLD := 1.6
 ## How much of the player's lamp is left for it: the whole would bleach every face at this distance, and without
@@ -31,16 +33,19 @@ const ON_THE_DOOR: Array[StringName] = [&"marlow", &"tully", &"olwen", &"kit", &
 var _chat: Chat
 var _lamb: Survivor
 var _tully: Survivor
+var _hurried := false
 var _aim := Vector3.ZERO
 var _lamp := true
 var _last := 0.0
 ## They are here for it, on this machine.
 var _on := false
-var _lamb_does := "work"
+## Mr Lamb is wanted here, so nobody else sends him back to his stamping.
+static var fetched := false
 var _tape: Array[Node] = []
 
 func _ready() -> void:
 	super()
+	fetched = false
 	verb = "Stand against the door"
 	extra_reach = 0.4
 
@@ -92,17 +97,24 @@ func _closed() -> void:
 
 ## Of two, both see them come and go; the words are the host's.
 func coop_told(what: StringName, _value: Variant) -> void:
-	if what == &"begin":
-		_come()
-	elif _on:
-		_go()
+	match what:
+		&"begin":
+			_come()
+		&"hurry":
+			# Not the one step up to be measured
+			if _on and is_instance_valid(_tully) and _tully.position.distance_to(tullys_mark) > 1.0:
+				_tully.hurry(HURRY)
+		&"end":
+			if _on:
+				_go()
 
 func _come() -> void:
 	_on = true
+	fetched = true
+	_hurried = false
 	_lamb = People.find(get_tree(), &"lamb")
 	Story.line_started.connect(_on_line)
 	_lamb.stroll([corner, stand])
-	_lamb_does = _lamb.pastime
 	# There is no desk here to stamp things on
 	_lamb.pastime = "listen"
 	_take_tape()
@@ -111,14 +123,20 @@ func _come() -> void:
 		_tully = null
 	if _tully:
 		_tully.body.learn(TULLY_CLIPS)
-		_tully.stroll(tullys_way, false, HURRY if _lines()[0].who == "tully" else TRUNDLE)
+		# He may still be on his way home from the last time: from where he is, and not from the jukebox
+		var way := tullys_way.duplicate()
+		while way.size() > 1 and way[0].distance_to(tullys_mark) > _tully.position.distance_to(tullys_mark):
+			way.remove_at(0)
+		_tully.stroll(way, false, HURRY if _lines()[0].who == "tully" else TRUNDLE)
 
 func _go() -> void:
 	_on = false
+	fetched = false
 	Story.line_started.disconnect(_on_line)
 	if is_instance_valid(_lamb):
 		_lamb.gaze = null
-		_lamb.pastime = _lamb_does
+		# Of two, one may be at the dominoes: no stamping among the tiles
+		_lamb.pastime = "listen" if TableGame.current is DominoTable else "work"
 		_lamb.stroll([corner, _lamb.home], true)
 		_put_away_tape()
 	if is_instance_valid(_tully):
@@ -144,8 +162,16 @@ func _leave_after(who: Survivor, way: PackedVector3Array) -> void:
 func _wait_for_tully(line: Dictionary) -> bool:
 	if line.who != "tully" or not is_instance_valid(_tully) or not _tully.strolling:
 		return false
-	_tully.body.pace = HURRY
-	return _tully.position.distance_to(tullys_mark) > 3.0
+	# What opens the talk he calls out as he comes; anything else he says beside Mr Lamb
+	if line == _lines()[0] and _tully.position.distance_to(tullys_mark) < CALLING:
+		return false
+	_hurry()
+	return true
+
+func _hurry() -> void:
+	if not _hurried:
+		_hurried = true
+		Coop.tell(self, &"hurry")
 
 func _on_line(id: StringName) -> void:
 	match id:
@@ -234,6 +260,7 @@ func _tick(delta: float) -> void:
 	if is_instance_valid(_chat):
 		if yes():
 			_chat.next()
+			_hurry()
 	elif _last > 0.0:
 		# Nobody has anything to add
 		_last -= delta

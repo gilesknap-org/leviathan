@@ -12,8 +12,6 @@ const PAUSE := 1.1
 var rules := DominoRules.new()
 
 var _random := RandomNumberGenerator.new()
-## What Mr Lamb goes back to.
-var _does := ""
 var _mine: Array[Node3D] = []
 var _theirs: Array[Node3D] = []
 var _pile: Array[Node3D] = []
@@ -64,13 +62,12 @@ func _opened() -> void:
 	# No stamping among the tiles
 	var with := People.find(get_tree(), opponent)
 	if with:
-		_does = with.pastime
 		with.pastime = "listen"
 
 func _closed() -> void:
 	var with := People.find(get_tree(), opponent)
-	if with and _does:
-		with.pastime = _does
+	if with and not MeasureDoor.fetched:
+		with.pastime = "work"
 	_sweep()
 	_box.show()
 
