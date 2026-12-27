@@ -89,6 +89,8 @@ var _needs: Array[Resource] = []
 var _busy := false
 ## A level has come into the tree and is being drawn for the first time. Its opening waits for that.
 var placing := false
+## The same, and until everything that may turn up in it has been drawn once too (Warmup): the game stands still again and again.
+var drawing := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -437,11 +439,13 @@ func _enter(id: StringName, fade := 0.8) -> bool:
 		await Ahead.prepare(made, _needs, self)
 	var ok := made != null and get_tree().change_scene_to_node(made) == OK
 	if ok:
+		drawing = true
 		if DisplayServer.get_name() != "headless":
 			await _first_look()
 		for i in 3:
 			await get_tree().process_frame
 		await Warmup.run(level as Level)
+		drawing = false
 	else:
 		get_tree().root.disable_3d = false
 		_packed_path = ""

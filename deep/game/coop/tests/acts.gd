@@ -1010,8 +1010,10 @@ func first() -> void:
 			var from := Time.get_ticks_msec()
 			while Time.get_ticks_msec() - from < draws * 1000.0:
 				Game._busy = true
+				Game.drawing = true
 				OS.delay_msec(300)
 				await get_tree().process_frame
+			Game.drawing = false
 			Game._busy = false)
 	# The line fails for a moment, just as the host tells where the game is
 	var blink := float(OS.get_environment("BLINK"))
