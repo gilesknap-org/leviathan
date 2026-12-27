@@ -1,0 +1,12 @@
+{
+  "about": "Draft for Astra. The Fever for two. The frightened nerve: a skin on either side of the knot; it calls from side to side and wants its answer the same way, one tap from each in turn, beginning where it began. The two sick nodes: they fold up again unless somebody holds a ring on the end of a sinew, while the other burns them. Tully calls the nerve she, as in the lines that are there.",
+  "prompts": [
+    {"id": "sinew_ring", "when": "the ring on the sinew; follows 'Hold E'", "text": "to hold it open"},
+    {"id": "node_shut", "when": "on the node itself while it has folded up; nothing before it", "text": "It has folded up. Pull the ring to open it"},
+    {"id": "node_objective", "when": "objective when the node opens, for two; for one it is 'Burn out the node'", "text": "One holds the node open, the other burns it"}
+  ],
+  "lines": [
+    {"id": "pz_rhythm_hint_1_d", "who": "tully", "when": "first hint at the nerve, for two", "text": "She calls from side to side now. One of you to each skin. Begin where she began, and take turns."},
+    {"id": "pz_rhythm_hint_2_d", "who": "tully", "when": "second hint at the nerve, for two; the third stays as it is for one player", "text": "A tap from one, a tap from the other. A little slower than she does it. Not much slower. She has to be able to follow."}
+  ]
+}
