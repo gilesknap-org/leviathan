@@ -42,6 +42,8 @@ func _process(delta: float) -> void:
 	_clock += delta
 
 func _begin() -> void:
+	# Its opening has been seen: it would still run when the scene is asked for.
+	Game.openings[String(LEVEL)] = true
 	Game.start_level(LEVEL)
 	await _settle()
 
