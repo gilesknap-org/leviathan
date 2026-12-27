@@ -353,7 +353,7 @@ func retry() -> void:
 		# Nothing here is lost by dying, and the save has another place in it
 		stats.deaths += 1
 		crossing = true
-		loadout.health = maxf(loadout.health, RETRY_HEALTH)
+		_revive()
 		save()
 		await _enter(level_id, 0.25)
 		return
@@ -372,11 +372,14 @@ func retry() -> void:
 			loadout = Loadout.from_dict(start.get("loadout", {}))
 		level_states.erase(String(level_id))
 	if difficulty != Tuning.NIGHTMARE:
-		loadout.health = maxf(loadout.health, RETRY_HEALTH)
-		# The other player's things, in a game for two
-		if level_states.has("coop"):
-			level_states.coop.health = maxf(float(level_states.coop.get("health", 100.0)), RETRY_HEALTH)
+		_revive()
 	await _enter(level_id, 0.25)
+
+func _revive() -> void:
+	loadout.health = maxf(loadout.health, RETRY_HEALTH)
+	# The other player's things, in a game for two
+	if level_states.has("coop"):
+		level_states.coop.health = maxf(float(level_states.coop.get("health", 100.0)), RETRY_HEALTH)
 
 ## The place in chapters() after `index`, or -1. Passes over planned levels that are not built yet, and
 ## over a second turn of the same level when nothing lies between.
@@ -659,8 +662,9 @@ func snapshot() -> Dictionary:
 		for key: String in ["level", "checkpoint"]:
 			out[key] = looking[key]
 		# Dead over there is not dead in the story
-		if loadout.health <= 0.0:
-			out.loadout.health = RETRY_HEALTH
+		for of: Dictionary in [out.loadout, out.level_states.get("coop", {})]:
+			if of and float(of.health) <= 0.0:
+				of.health = RETRY_HEALTH
 	return out
 
 func restore(data: Dictionary) -> void:

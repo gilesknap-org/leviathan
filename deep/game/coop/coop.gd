@@ -163,6 +163,11 @@ func relay(node: Node, hit: Hit, how := &"hit") -> bool:
 func clock() -> float:
 	return link.clock() if active else Engine.get_physics_frames() / float(Engine.physics_ticks_per_second)
 
+## The running level is behind them, and they are only back to look in. What takes two there was done then, or was not in the way of
+## the one who came through alone: it stands done.
+func cleared() -> bool:
+	return not Game.looking.is_empty()
+
 # ---- hooks called by the game ------------------------------------------
 
 ## From Level, before its children wake: take out what belongs to the other mode.

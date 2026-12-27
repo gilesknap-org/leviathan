@@ -59,7 +59,7 @@ static func add_to_pause(on: Screen, menu: VBoxContainer) -> void:
 		menu.add_child(_note("%s is with you. The game keeps running while this menu is open." % Coop.partner_name()))
 	elif Coop.host:
 		menu.add_child(_note(waiting(CoopLan.mine())))
-		if Coop.paired and not Coop.tale.needs_two():
+		if Coop.paired and not Coop.tale.needs_two() and not Coop.cleared():
 			menu.add_child(on.button("Carry on alone", func() -> void:
 				if not Coop.tale.is_layered():
 					on.close()

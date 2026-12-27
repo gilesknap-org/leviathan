@@ -162,6 +162,8 @@ A level is as it was left: beside what is `persistent`, whoever belongs to the s
 for doors only; after a death or Continue the story's own level is as its save has it. Levels left before this was written down (`Level.peace`) have nobody hostile in them.
 What is found or used up counts at once. `level_starts` keeps, as `rooms`, each such level as it was, so that starting a later chapter again loses nothing for good.
 A level that starts a chase of its own, or shuts a way behind the player, has to ask `Game.looking` first.
+Two go together or not at all, and the guest's game knows of the visit too. What takes two in a level (group `coop_only`) asks `Coop.cleared()` and then stands done, for whoever
+came through may have done it alone. `coop/tests/pair_back.gd` plays it.
 `tests/test_look_around_levels.gd` goes through every level that can be come back to; give a new one its entry in `DONE`.
 
 **Hurting things.** Anything with `take_hit(hit: Hit)` can be hurt. `Fx.explosion(at, radius, damage)` for a blast; `Hit.make(damage, kind, source, position, direction, force)` for the rest.
