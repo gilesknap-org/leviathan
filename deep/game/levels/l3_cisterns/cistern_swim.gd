@@ -4,6 +4,7 @@ class_name CisternSwim extends CanvasLayer
 
 const FLOAT := 1.28	# feet this far under when treading water
 const SPEED := 3.1
+const LYING := 0.75	# and so far when down
 const BREATH := 12.0
 const DROWN := 9.0	# health per second once out of breath
 
@@ -32,7 +33,10 @@ func _exit_tree() -> void:
 	Settings.muffle(0.0)
 
 func _physics_process(delta: float) -> void:
-	if not is_instance_valid(player) or not player.alive:
+	if not is_instance_valid(player):
+		return
+	if not player.alive:
+		_drift(delta)
 		return
 	var m := player.motor
 	var pool := m.water as WaterVolume
@@ -69,13 +73,28 @@ func _swim(m: PlayerMotor, depth: float, delta: float) -> void:
 		Sfx.play(&"step_water", player.global_position + Vector3.UP, -7.0, 0.85)
 		Game.make_noise(player.global_position, 5.0, player)
 
+## Whoever falls in deep water comes up and floats, where the other can get at them. Nobody is left lying on the bed.
+func _drift(delta: float) -> void:
+	var pool := player.motor.water as WaterVolume
+	if not Coop.active or not is_instance_valid(pool):
+		return
+	var depth := pool.surface_y() - player.global_position.y
+	if depth < LYING:
+		return
+	if under:
+		under = false
+		Settings.muffle(0.0)
+	breath = BREATH
+	# The player's own tick is about to take away as much again
+	player.velocity.y = move_toward(player.velocity.y, clampf((depth - LYING) * 2.4, 0.0, 1.8), 16.0 * delta) + 20.0 * delta
+
 func _breathe(delta: float) -> void:
 	breath = maxf(breath - delta, 0.0) if under else minf(breath + delta * 5.0, BREATH)
 	if under and breath <= 0.0:
 		_hurt -= delta
 		if _hurt <= 0.0:
 			_hurt = 1.0
-			player.take_hit(Hit.make(DROWN, &"drown", null, player.eye_position(), Vector3.UP))
+			player.take_hit(Hit.make(DROWN, &"drown", player if Coop.active else null, player.eye_position(), Vector3.UP))
 	else:
 		_hurt = 0.0
 

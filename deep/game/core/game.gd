@@ -8,6 +8,8 @@ signal objective_changed(text: String)
 signal toast(text: String, icon: StringName)
 signal item_taken(icon: StringName, text: String)
 signal checkpoint_reached
+## The save has been written.
+signal saved
 signal secret_found(title: String, found: int, total: int)
 signal log_opened(id: StringName, title: String, text: String)
 signal boss_changed(boss: Node)
@@ -28,7 +30,7 @@ const LEVELS: Array[Dictionary] = [
 	{id = &"heights", title = "Halden Heights", after = "Halden Heights", planned = true, pair = true},
 	{id = &"kettle", title = "The Kettle", after = "The Kettle", planned = true, pair = true},
 	{id = &"l2_workings", title = "The Workings", after = "The Workings", pair = true},
-	{id = &"l3_cisterns", title = "The Cisterns", after = "The Cisterns", pair = false},
+	{id = &"l3_cisterns", title = "The Cisterns", after = "The Cisterns", pair = true},
 	{id = &"topside", title = "Topside", after = "Topside", planned = true, pair = false},
 	{id = &"l4_fever", title = "The Fever", after = "The Fever", pair = false},
 	{id = &"garden", title = "The Garden", after = "The Garden", planned = true, pair = false},
@@ -54,7 +56,7 @@ var step := 0
 var waiting := false
 ## On a side visit, where to go back to: {level, checkpoint}. Otherwise empty.
 var away := {}
-## While looking round a cleared level, the story place: {level, checkpoint, away, stats, seconds, health}. Otherwise empty.
+## While looking round a cleared level, the story place: {level, checkpoint, away, stats, seconds}. Otherwise empty.
 ## A save made meanwhile stands at the story place, so nothing that happens here can cost it. `step` stays the story's too.
 var looking := {}
 ## The cleared levels this run of the story came through: {id: the mark that finishing left in `completed`}. Playing one again
@@ -239,6 +241,8 @@ func place_of(id: String, turn: int) -> int:
 	return -1
 
 func new_game(difficulty_: int) -> void:
+	if _busy:
+		return
 	difficulty = difficulty_
 	flags = {warden_truce = false, revealed = false}
 	loadout = Loadout.new()
@@ -294,6 +298,7 @@ func replay_level(id: StringName) -> void:
 	level_states.erase("coop")
 	if start.get("other"):
 		level_states["coop"] = start.other.duplicate(true)
+	_put_rooms_back(start)
 	openings.erase(String(id))
 	var seen := knows(flags)
 	flags = start.get("flags", flags).duplicate(true)
@@ -312,9 +317,16 @@ func replay_level(id: StringName) -> void:
 	# Older saves have only the place itself.
 	start_level(id, place_of(String(id), int(start.turn)) if start.has("turn") else int(start.get("step", -1)))
 
-func continue_game() -> void:
+## With `from_the_top` the level's opening is shown again.
+func continue_game(from_the_top := false) -> void:
 	if read_save():
+		if from_the_top:
+			openings.erase(String(level_id))
 		await _enter(level_id)
+
+## The save of a game that was begun and never played: the first chapter as it was entered, and nothing kept since.
+static func is_untouched(data: Dictionary) -> bool:
+	return data.level and int(data.step) == 0 and not data.checkpoint and not data.completed and float(data.seconds) < 10.0
 
 ## Nobody comes back from a death with less health than this. Nightmare gives nothing.
 const RETRY_HEALTH := 50.0
@@ -443,7 +455,8 @@ func can_look(data: Dictionary, id: StringName) -> bool:
 func look_around(id: StringName) -> void:
 	if _busy or looking or not can_look(SaveFile.read(), id) or not read_save():
 		return
-	looking = {level = String(level_id), checkpoint = checkpoint_id, away = away, stats = stats.duplicate(), seconds = seconds, health = loadout.health}
+	_keep_room(String(id))
+	looking = {level = String(level_id), checkpoint = checkpoint_id, away = away, stats = stats.duplicate(), seconds = seconds}
 	away = {}
 	checkpoint_id = ""
 	if not await _enter(id):
@@ -459,9 +472,27 @@ func back_to_story() -> void:
 	away = looking.away
 	stats = looking.stats
 	seconds = looking.seconds
-	loadout.health = maxf(loadout.health, looking.health)
 	looking = {}
 	await _enter(level_id)
+
+## A cleared level is about to change. Every chapter that can be started again from after it keeps the level as it was, for its
+## things go with what was carried then: in level_starts, as `rooms`.
+func _keep_room(id: String) -> void:
+	for start: Dictionary in level_starts.values():
+		if _goes_with(start, id) and level_states.has(id) and id not in start.get_or_add("rooms", {}):
+			start.rooms[id] = level_states[id].duplicate(true)
+
+## A chapter is started again, with what was carried into it. The levels before it are again as they were then, so that whatever
+## was found in them since can be found again.
+func _put_rooms_back(start: Dictionary) -> void:
+	for id: String in start.get("rooms", {}):
+		if _goes_with(start, id):
+			_keep_room(id)
+			level_states[id] = start.rooms[id].duplicate(true)
+
+## This beginning of a chapter comes after the level as it was last cleared.
+func _goes_with(start: Dictionary, id: String) -> bool:
+	return completed.has(id) and completed[id].has("mark") and int(completed[id].mark) == int(start.get("behind", {}).get(id, -1))
 
 ## Whatever is found while looking round is saved at once: the checkpoints there have done their work.
 func _keep_find() -> void:
@@ -600,7 +631,9 @@ func snapshot() -> Dictionary:
 	if looking:
 		for key: String in ["level", "checkpoint", "away", "stats", "seconds"]:
 			out[key] = looking[key]
-		out.loadout.health = maxf(loadout.health, looking.health)
+		# Dead over there is not dead in the story
+		if loadout.health <= 0.0:
+			out.loadout.health = RETRY_HEALTH
 	return out
 
 func restore(data: Dictionary) -> void:
@@ -637,9 +670,11 @@ func save() -> bool:
 		level_states[String(level_id)] = level.save_state()
 		if looking and level.level_id != &"kettle":
 			var found: Vector2i = level.secrets()
-			completed[String(level_id)].merge({secrets = found.x, of = found.y}, true)
+			completed[String(level_id)].merge({secrets = maxi(found.x, int(completed[String(level_id)].secrets)), of = found.y}, true)
 	var ok := SaveFile.write(snapshot())
-	if not ok:
+	if ok:
+		saved.emit()
+	else:
 		toast.emit(SAVE_FAILED, &"warning")
 	return ok
 
@@ -652,9 +687,14 @@ func save_completed() -> void:
 		if not SaveFile.write(data):
 			toast.emit(SAVE_FAILED, &"warning")
 
+## Not while a level is loading: that one would come up with another place in the story.
 func read_save() -> bool:
+	if _busy:
+		return false
 	var data := SaveFile.read()
 	if not data.level:
 		return false
+	# What was watched in another game, one player's or two's, was not watched in this one.
+	openings = {}
 	restore(data)
 	return true

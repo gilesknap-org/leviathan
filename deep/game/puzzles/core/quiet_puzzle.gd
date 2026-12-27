@@ -44,6 +44,10 @@ var _music_was := &""
 ## Guest: piece -> when its own hand last moved it.
 var _moved_at := {}
 var _lamp_was := true
+## Seconds the weapons stay up, because something hunts within sight.
+var _danger := 0.0
+var _resting := false
+var _look_wait := 0.0
 
 func _ready() -> void:
 	add_to_group(&"persistent")
@@ -128,6 +132,8 @@ func _enter(player: Player) -> void:
 	_inside.append(player)
 	if not Coop.mine(player):
 		return
+	# Look about before the weapon goes down
+	_look_wait = 0.0
 	_lamp_was = player.view.lamp_on
 	player.view.lamp_on = false
 	if music:
@@ -143,6 +149,13 @@ func _leave(player: Player) -> void:
 		player.view.lamp_on = _lamp_was
 	if music and Music._base == music and _music_was:
 		Music.set_state(_music_was)
+	_danger = 0.0
+	_draw(player)
+
+func _draw(player: Player) -> void:
+	if not _resting:
+		return
+	_resting = false
 	var arms := player.arsenal
 	if arms.has_method(&"holster"):
 		arms.call(&"holster", false)
@@ -154,6 +167,7 @@ func _came_in(_player: Player) -> void:
 
 ## Weapons stay down in a quiet room. Uses Arsenal.holster(on) if core has one.
 func _rest_weapons(player: Player) -> void:
+	_resting = true
 	var arms := player.arsenal
 	if arms.has_method(&"holster"):
 		arms.call(&"holster", true)
@@ -161,6 +175,28 @@ func _rest_weapons(player: Player) -> void:
 	arms._busy = 0.3
 	arms._trigger = 0.0
 	arms.hands.lower()
+
+## Something may follow a player in here, or come for the one of two who fights outside. Whoever sees it has their weapon back,
+## until nothing has been seen for a while.
+func _watch(player: Player, delta: float) -> void:
+	_look_wait -= delta
+	if _look_wait <= 0.0:
+		_look_wait = 0.2
+		if _hunted(player):
+			_draw(player)
+			_danger = 4.0
+	_danger = maxf(_danger - delta, 0.0)
+
+func _hunted(player: Player) -> bool:
+	var eye := player.view.aim_origin()
+	for e: Enemy in get_tree().get_nodes_in_group(&"enemy"):
+		if not e.alive or not e.is_hunting() or not e.hostile_to_player() or not e.is_visible_in_tree():
+			continue
+		var at := e.global_position + Vector3.UP * e.body_height * 0.6
+		var gap := eye.distance_to(at)
+		if gap < 3.0 or gap < 20.0 and not get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(eye, at, Layers.WORLD)):
+			return true
+	return false
 
 func _physics_process(delta: float) -> void:
 	_age += delta
@@ -173,14 +209,16 @@ func _physics_process(delta: float) -> void:
 			aimed.warm(false, 1.0)
 			aimed = null
 		return
-	_rest_weapons(me)
+	_watch(me, delta)
+	if _danger <= 0.0:
+		_rest_weapons(me)
 	if me.controlled:
 		_aim(me)
 		# What lights is what answers, in the same moment.
 		if me.interact.target != aimed and (aimed or me.interact.target is PuzzlePiece):
 			me.interact.look_again()
 		var target := me.interact.target as PuzzlePiece
-		if target and target.puzzle == self and Input.is_action_just_pressed(&"fire"):
+		if target and target.puzzle == self and _danger <= 0.0 and Input.is_action_just_pressed(&"fire"):
 			target.take(me, &"fire")
 		if Input.is_action_just_pressed(&"sense"):
 			_remind()
@@ -217,13 +255,39 @@ func press(key: KeyPiece) -> void:
 func coop_told(what: StringName, value: Variant) -> void:
 	if what == &"press" and piece(value) is KeyPiece:
 		(piece(value) as KeyPiece).strike()
+	elif Coop.guest and what in [&"pick", &"drop", &"not_yours"] and piece(value) is CarryPiece:
+		var it := piece(value) as CarryPiece
+		if what == &"pick":
+			it.carry.they_pick(it)
+		elif what == &"drop":
+			it.carry.they_drop()
+		elif it.carry.held == it:
+			it.carry.give_back()
+
+## What this hand has taken, or hung back, for the other machine.
+func say_hand(what: StringName, it: CarryPiece) -> void:
+	if Coop.guest:
+		Coop.ask(self, what, String(it.name))
+	elif Coop.together():
+		Coop.tell(self, what, String(it.name))
 
 ## Host: the guest's hand has moved something.
 func coop_asked(player: Player, what: StringName, value: Variant) -> void:
 	var title: Variant = value[0] if value is Array and value.size() == 2 else value
-	if not title is String or is_solved and not play_on or not _within(player):
+	if not title is String:
 		return
 	var p := piece(title)
+	if p is CarryPiece and what == &"drop":
+		# Also from outside: going out hangs it back
+		if (p as CarryPiece).carry.theirs == p:
+			(p as CarryPiece).carry.they_drop()
+		return
+	if is_solved and not play_on or not _within(player):
+		return
+	if p is CarryPiece and what == &"pick":
+		if not (p as CarryPiece).carry.they_pick(p):
+			Coop.tell(self, &"not_yours", title)
+		return
 	if not p or p.held or p is CarryPiece and (p as CarryPiece).carry.held == p:
 		return
 	if what == &"put" and value is Array and value[1] is int:

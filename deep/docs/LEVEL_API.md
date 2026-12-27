@@ -155,7 +155,7 @@ func _load_more(data: Dictionary) -> void:
 pickups, breakables, barrels, encounters, checkpoints, secrets and logs do this already. Keys are node paths, so give nodes real names and do not rename them once people have saves.
 
 **Looking round.** `Game.look_around(id)` opens a cleared level again from its start, `Game.back_to_story()` leaves it, and until then `Game.looking` holds the story place;
-the save file names that place throughout. Every `EncounterZone` is over from the start, hostile enemies take themselves away, there are no objectives and no `Story.direct` lines, and
+the save file names that place throughout. What is used up on a visit stays used up. `level_starts` keeps, as `rooms`, each visited level as it was, so that starting a later chapter again loses nothing for good. Every `EncounterZone` is over from the start, hostile enemies take themselves away, there are no objectives and no `Story.direct` lines, and
 `finish()` only leads back. A level that starts a chase or a scripted attack of its own, or shuts a way behind the player, has to ask `Game.looking` first.
 `tests/test_look_around_levels.gd` walks through every level this way; give a new one its entry in `DONE`.
 

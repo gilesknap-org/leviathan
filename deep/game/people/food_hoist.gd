@@ -27,6 +27,7 @@ func _ready() -> void:
 	if verb == "Use":
 		verb = "to go back to your story" if Game.looking else "to go back down to the Workings" if returns else "to ride up to the Kettle"
 	hold_time = 0.5
+	takes_all = true
 	if find_children("*", "MeshInstance3D", true, false).is_empty():
 		HoistModel.build(self)
 
@@ -60,6 +61,7 @@ static func join(level: Node) -> void:
 		return
 	if hoist.needs_flag:
 		Game.set_flag(hoist.needs_flag)
+	hoist.takes_all = true
 	hoist.used.connect(func(player: Player) -> void:
 		if Game.in_combat() or Game.away:
 			return

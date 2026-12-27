@@ -117,8 +117,10 @@ func _way_out(campaign: Node, id: StringName) -> String:
 				return ""
 		return "no hoist goes back"
 	if id == &"l3_cisterns":
-		# Nothing ends it a second time. The menu leads back
-		Game.back_to_story()
+		var shore := Game.level.get_node_or_null("WayBack") as Interactable
+		if not shore or not shore.can_use(Game.level.player):
+			return "the shore does not lead back"
+		shore.use(Game.level.player)
 		return ""
 	if id == &"l2_workings":
 		# Down twice with the lift, as on foot

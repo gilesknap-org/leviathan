@@ -3,6 +3,7 @@ class_name Level extends Node3D
 # when there is none, and ends the level.
 
 signal began
+## Either of them has come into it; `first`: nobody had been there.
 signal zone_entered(zone: Zone, first: bool)
 ## The outro is over and the summary is about to show.
 signal ended
@@ -25,6 +26,9 @@ var zone: Zone
 var finished := false
 ## What has been walked of the map, or null where there is no map.
 var walked: MapWalk
+
+## Host: the zone the partner is in.
+var their_zone: Zone
 
 var _seen_zones := {}
 var _loose := {}

@@ -10,6 +10,7 @@ const PLACES := {
 	d2_hub = "Marshalling Yard", d2_grapple = "Marshalling Yard", d2_spitter = "Timber Store", d2_store_two = "Timber Store", d2_hoist_two = "Timber Store",
 	d2_boss = "Lift Floor", d2_boss_two = "Lift Floor", d2_boss_bare = "Lift Floor",
 	d3_tide = "Lower Pool", d3_lab = "Middle Pool", d3_stalker = "The Choir",
+	d3_locks_two = "The Drowned Stair", d3_threads_two = "Lower Pool", d3_choir_two = "The Choir",
 	dt_camp = "The beach", dt_blowhole = "The Blowhole",
 	d4_breath = "The Breathing Hall", d4_brood = "The Hanging Gardens",
 	dg_ride = "The Great Hollow", d5_sacs = "The Engine",

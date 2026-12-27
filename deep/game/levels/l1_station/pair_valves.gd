@@ -15,8 +15,14 @@ const KIT := "res://world/kit/%s.res"
 const DOORWAY := Vector2(-11.3, -8.7)
 ## Half of what the wall is thick.
 const HALF_WALL := 0.25
-## Seconds they are left to think.
-const THINKING := 20.0
+## What Tully says as the cards and the crest come to light.
+const CARDS_LINE := &"d1_valves_two"
+## From the middle of the wall to what hangs on it: the concrete swells to 0.32.
+const OUT := 0.345
+## The middle of the three cards, which just fit on the concrete: past it are the window's strip and whoever stands by the door.
+const CARDS := -13.94
+## The first of four that show how high the water stands: over the bench and clear of the pipes.
+const GAUGES := Vector3(-12.8, -1.47, -51.52)
 
 var valves: ValveSet
 var door: Mover
@@ -24,20 +30,19 @@ var covers: Array[Mover] = []
 var breaker: Breaker
 
 var _fight: EncounterZone
-## How long they have been shut in without touching a wheel.
-var _idle := 0.0
-
 func _ready() -> void:
 	_wall()
 	door = _mover("GlassDoor", Vector3(-10, -2.4, WALL + 0.34), Vector3(1.8, 3.2, 0.08), Vector3(-1.75, 0, 0), 0.9)
 	_glaze(door)
-	covers = [_mover("CardCover", Vector3(-14, -2.3, WALL - 0.36), Vector3(4.3, 1.56, 0.05), Vector3(0, 1.6, 0), 1.2),
-		_mover("CrestCover", Vector3(-13.6, -2.3, WALL + 0.4), Vector3(0.8, 0.8, 0.04), Vector3(0, 1.4, 0), 1.2)]
+	covers = [_mover("CardCover", Vector3(CARDS, -2.3, WALL - 0.44), Vector3(4.05, 1.56, 0.05), Vector3(0, 1.6, 0), 1.2),
+		_mover("CrestCover", Vector3(-13.6, -2.3, WALL + 0.45), Vector3(0.8, 0.8, 0.04), Vector3(0, 1.4, 0), 1.2)]
 	for c in covers:
 		_board(c)
 	# The small one runs between two rails.
 	for x: float in [-0.42, 0.42]:
-		Build.part(self, Build.block(Vector3(0.05, 2.3, 0.16), 0.01), Build.paint("3a464f", 0.7, 0.5), Vector3(-13.6 + x, -1.6, WALL + 0.36))
+		Build.part(self, Build.block(Vector3(0.05, 2.3, 0.2), 0.01), Build.paint("3a464f", 0.7, 0.5), Vector3(-13.6 + x, -1.6, WALL + 0.39))
+	for i in 4:
+		Build.part(self, Build.tube(0.035, 0.035, 0.2), Build.paint("4a5055", 0.7, 0.5), GAUGES + Vector3(i * 0.6, 0, -0.12), Vector3(90, 0, 0))
 	valves = ValveSet.new()
 	valves.name = "Valves"
 	# In its own space the wheels are towards +X, which is south here, and it runs along -Z, which is east.
@@ -54,9 +59,9 @@ func _spot(at: Vector3, turn: float) -> Array:
 
 func _places() -> Dictionary:
 	var out := {
-		papers = _spot(Vector3(-14, -2.3, WALL - 0.29), 180.0),
-		crest = _spot(Vector3(-13.6, -2.3, WALL + 0.29), 0.0),
-		dial = _spot(Vector3(-15.1, -2.2, WALL + 0.29), 0.0),
+		papers = _spot(Vector3(CARDS, -2.3, WALL - OUT), 180.0),
+		crest = _spot(Vector3(-13.6, -2.3, WALL + OUT), 0.0),
+		dial = _spot(Vector3(-15.1, -2.2, WALL + OUT), 0.0),
 		main = _spot(Vector3(-19.4, -2.25, -50.0), 90.0),
 		up = _spot(Vector3(-19.35, -2.8, -50.6), 90.0),
 		down = _spot(Vector3(-19.35, -2.8, -49.4), 90.0),
@@ -66,7 +71,7 @@ func _places() -> Dictionary:
 	for i in wheels.size():
 		out["wheel%d" % i] = _spot(Vector3(wheels[i], -2.55, -44.42), 180.0)
 	for i in 4:
-		out["needle%d" % i] = _spot(Vector3(-11.6 + i * 0.6, -1.7, -51.7), 0.0)
+		out["needle%d" % i] = _spot(GAUGES + Vector3(i * 0.6, 0, 0), 0.0)
 	return out
 
 func _mover(id: String, at: Vector3, size: Vector3, travel: Vector3, seconds: float) -> Mover:
@@ -176,7 +181,7 @@ func _half(side: float) -> bool:
 			return true
 	return false
 
-func _physics_process(delta: float) -> void:
+func _physics_process(_delta: float) -> void:
 	if Coop.guest:
 		return
 	# Not in the middle of the tunnel's fight. Won it need not be: who falls in here with it still behind them comes back
@@ -186,13 +191,11 @@ func _physics_process(delta: float) -> void:
 	valves.sealed = both and not valves.done and door.t <= 0.0
 	for c in covers:
 		c.wanted = valves.done or valves.sealed
-	if not valves.sealed:
-		_idle = 0.0
-	elif valves.open_ or valves.is_routed:
-		_idle = -INF
+	# At once, and also if somebody tries a wheel meanwhile: it is no use after the wheels.
+	if Coop.together() and valves.sealed and not valves.is_routed and covers.all(func(c: Mover) -> bool: return c.is_open()):
+		Story.direct(CARDS_LINE, true)
 	else:
-		_idle += delta
-	Pair.hear(&"d1_valves_two", _idle > THINKING)
+		Story.cancel(CARDS_LINE)
 	# With nobody at the other end there is nobody to ask.
 	if not valves.done and Coop.tale.stranded(AABB(LO, HI - LO).grow(0.5)):
 		valves.done = true

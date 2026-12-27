@@ -1,4 +1,5 @@
 """What Station Nine has for two players, and what of it one player sees as well (deep/docs/COOP_STORY.md)."""
+import names
 import solids
 
 # The flooded tunnel's three bulkheads, floor centre and yaw; the way on is their -Z. pair_tunnel.gd has the same numbers.
@@ -48,6 +49,8 @@ def add(L):
     L.checkpoint("CheckTunnel", 4.2, -5.5, -28.0, -45, needs_flag="l1_live")
     # The Labelled Room: a glass wall across the valve room (pair_valves.gd)
     clear(L); L.node("PairValves", (0, 0, 0), name="PairValves", groups=["coop_only"])
+    # The glass wall would cut the sign over the ladder where one player has it
+    names.over(L, "^ SAFE ROOM", -20, -46.6, "w", y=-4, back=0.7, up=1.9, h=0.36, group="coop_only")
     # The Window Cleaner: the first flight down the shaft has fallen, and a cradle has to be fetched up instead (pair_shaft.gd)
     L.node("PairShaft", (0, 0, 0), name="PairShaft", groups=["coop_only"])
     m = solids.Mesh()
