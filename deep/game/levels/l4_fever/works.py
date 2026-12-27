@@ -92,13 +92,13 @@ def relay(L, W):
     L.door(32, 22, "z", leaf="door_leaf", name="RelayDoor", automatic=True); L.door(38, 16, "x", leaf="door_leaf", name="RelayDock", automatic=True)
     names.over(L, "RELAY FOUR", 32, 22, "e", up=3.27, h=0.4, aside=-0.45)
     for n, x, y, z, yaw in (("monitor_bank", 35.75, 0, 16.55, 180), ("console", 34.2, 0, 16.7, 180), ("radio_transmitter", 39.4, 0, 18.0, 90), ("pump_spare_dismantled", 38.4, 0, 22.9, 0), ("locker", 33.0, 0, 16.6, 180), ("shelf", 39.5, 0, 19.9, 90),
-            ("desk", 35.2, 0, 23.3, 0), ("chair", 35.4, 0, 22.4, 150), ("papers", 34.9, 0.76, 23.2, 10), ("mug", 34.5, 0.76, 23.4, 0), ("crate_steel", 33.0, 0, 19.65, 4), ("gas_bottles", 39.3, 0, 21.4, 0), ("clock", 36.0, 2.9, 16.2, 180),
-            ("late_letter", 35.36, 0.765, 23.16, 172), ("late_magazine", 32.23, 1.6, 20.0, -90)):      # home knew, a little
+            ("desk", 35.2, 0, 23.3, 0), ("chair", 35.4, 0, 22.4, 150), ("papers", 34.9, 0.785, 23.2, 10), ("mug", 34.5, 0.785, 23.4, 0), ("crate_steel", 33.0, 0, 19.65, 4), ("gas_bottles", 39.3, 0, 21.4, 0), ("clock", 36.0, 2.9, 16.2, 180),
+            ("late_letter", 35.68, 0.785, 23.04, 172), ("late_magazine", 32.23, 1.6, 20.0, -90)):      # home knew, a little
         L.piece(n, x, y, z, yaw)
     m = solids.Mesh()
     sign(m, "f_bleed", 37.8, 1.9, 23.64, 0); sign(m, "poster_down", 32.365, 2.64, 18.4, -90); sign(m, "sign_days", 34.0, 2.1, 16.24, 180, scale=0.8); sign(m, "poster_amber", 39.639, 2.0, 22.02, 90)
     L.mesh(m, solid=False, name="RelaySigns", far=30)
-    L.light("desk", 35.8, 0.76, 23.4, 20); L.light("screen", 35.75, 1.4, 17.2); L.light("emergency", 32.3, 3.1, 23.4, -90)
+    L.light("desk", 35.8, 0.78, 23.4, 20); L.light("screen", 35.75, 1.4, 17.2); L.light("emergency", 32.3, 3.1, 23.4, -90)
     # She is growing back in through the corner
     L.piece("growth_medium", 33.2, 0, 23.0, 40)
     L.light("caged", 27.0, 3.4, 22.0); L.light("caged", 38.0, 3.4, 12.6)

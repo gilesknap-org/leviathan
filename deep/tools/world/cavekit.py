@@ -22,7 +22,7 @@ from field import BOX, CARVE, CYLINDER, ELLIPSOID, FILL, NONE, SEGMENT, TERRAIN,
 from meshes import simplify
 
 GRID = 4.0
-LOOSE = 0.4          # cubic metres: a smaller piece of rock that hangs free is left out
+LOOSE = 0.4          # cubic metres: a smaller piece of rock that hangs free is left out, unless a level says otherwise
 FACING = {"n": 0.0, "w": 90.0, "s": 180.0, "e": -90.0}
 
 
@@ -70,6 +70,7 @@ class Level:
         self.pieces, self.colliders = [], []     # kit placements; plain box colliders
         self.lights, self.waters, self.decals, self.nodes, self.scatters = [], [], [], [], []
         self.custom, self.marks, self.floors, self.links, self.rope_rails = [], [], [], [], []
+        self.loose = LOOSE                       # and its measure in this level
         self.crags = []                          # scanned rock laid over the level's own
         self.puzzles, self.paths = [], []        # quiet rooms; walking lines: a, b, half width
         self.settings = {"environment": "station"}
@@ -707,10 +708,10 @@ class Level:
         size = np.bincount(mine, minlength=len(torn))
         # Rock with air round it is wound one way, a hollow in the rock the other
         loose = (volume > 0) & ~torn & (size > 0) & (size < size.max())
-        for i in np.flatnonzero(loose & (volume >= LOOSE)):
+        for i in np.flatnonzero(loose & (volume >= self.loose)):
             q = p[mine == i].reshape(-1, 3)
             print("LOOSE rock: %.1f m3 at %s, size %s" % (volume[i], q.mean(0).round(1).tolist(), np.ptp(q, axis=0).round(1).tolist()))
-        gone = (loose & (volume < LOOSE))[of[same]]
+        gone = (loose & (volume < self.loose))[of[same]]
         for x, f in zip(cells, first):
             g = gone[f:f + len(x["v"])]
             x["idx"], x["hull"] = x["idx"][~g[x["idx"][:, 0]]], x["hull"][~g[x["hull"][:, 0]]]
@@ -725,7 +726,7 @@ class Level:
             return not any(np.all(q > a) and np.all(q < b) for a, b in boxes) or abs(self.sample(q, (1, 1, 1), 0.1)[0][0, 0, 0]) < 0.25
         before = sum(map(len, self.samples))
         self.samples = [[s for s in bag if stays(s[0])] for bag in self.samples]
-        print(f"loose rock: {int((loose & (volume < LOOSE)).sum())} pieces left out, and {before - sum(map(len, self.samples))} stones and plants with them")
+        print(f"loose rock: {int((loose & (volume < self.loose)).sum())} pieces left out, and {before - sum(map(len, self.samples))} stones and plants with them")
 
     def _chunk(self, key, org, grid, prop, pad, h, stones=True):
         core = grid[pad:-pad, pad:-pad, pad:-pad]

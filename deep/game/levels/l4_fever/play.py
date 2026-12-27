@@ -150,8 +150,8 @@ def hub(P):
     L.zone("Relay", (30, -1, 15), (42, 6, 25), "Relay Four", ambience="station", music="silence")
     L.node("UpgradeBench", (33.0, 0, 18.25), 90, name="Bench"); L.checkpoint("RelaySave", 36, 0, 20, 90, size=(6, 3, 6), restore_health=70)
     L.pickup("shells", 33.0, 0.98, 19.65, 6, name="RelayShells"); L.pickup("rivets", 37.0, 0.05, 19.8, 30, name="RelayRivets"); L.pickup("injector", 35.5, 0.79, 23.0, 1, name="RelayInjector")
-    L.log("LogWho", 35.2, 0.80, 23.0, "Telex, head office to Relay Four", TEXT["who"])
-    L.log("LogSurvey", 34.4, 0.96, 16.9, "Site survey, first page", TEXT["survey"], pitch=21.8)
+    L.log("LogWho", 35.42, 0.785, 23.02, "Telex, head office to Relay Four", TEXT["who"])
+    L.log("LogSurvey", 34.4, 0.995, 16.9, "Site survey, first page", TEXT["survey"], pitch=21.8)
 
 
 def gardens(P):
@@ -238,7 +238,7 @@ def bore(P):
         x, y, z = at(q); L.node("FeverSteam", (x + off - 2.2, y + 1.2, z), yaw, name=f"BoreJet{i}", size=[1.7, 2.4, 5.4], offset=i * 1.9, blow=2.4, rest=2.8)
     for i, q in enumerate((58, 112, 160)):
         x, y, z = at(q); f = at(q + 1) - at(q - 1); L.node("FeverValve", (x, y + 2.6, z), math.degrees(math.atan2(f[0], f[2])), name=f"Closing{i}", radius=5.4, sick=False, start_open=True, speed=0.4)
-    for i, (q, off, k, n) in enumerate(((30, -2.8, "rivets", 36), (31, -3.1, "shells", 8), (76, 2.6, "injector", 1), (54, 2.4, "rivets", 24), (100, -2.4, "rivets", 30), (116, -2.6, "shells", 8), (139, 2.4, "rivets", 30), (164, -2.6, "injector", 1), (166, -2.4, "shells", 8), (172, 2.4, "rivets", 30))):
+    for i, (q, off, k, n) in enumerate(((30, -1.55, "rivets", 36), (31.4, -1.45, "shells", 8), (76, 2.6, "injector", 1), (54, 2.4, "rivets", 24), (100, -2.4, "rivets", 30), (116, -2.6, "shells", 8), (139, 2.4, "rivets", 30), (164, -2.6, "injector", 1), (166, -2.4, "shells", 8), (172, 2.4, "rivets", 30))):
         x, y, z = side(q, off); L.pickup(k, x, y + 0.05, z, n, name=f"BoreFind{i}", reach=False)
     L.checkpoint("BoreSave", *at(64), 0, size=(8, 5, 4), restore_health=60); L.checkpoint("BoreSave2", *at(116), 0, size=(8, 5, 4), restore_health=100)
     L.secret("Memo", (11, -4, -121), (19, 2, -113), "Thanked for Their Patience", reach=False); L.log("LogMemo", 15.0, -1.36, -117.0, "Halden Deep staff bulletin, not for circulation", TEXT["memo"], reach=False); L.pickup("amber", 15.8, -1.36, -117.8, 3, name="MemoAmber", reach=False)
