@@ -10,7 +10,6 @@ const FOOT := "Play/CheckOffice"
 @export var returns := false
 
 func _enter_tree() -> void:
-	for_two = true
 	to = &"l2_workings" if returns else &"kettle"
 	arrive = FOOT if returns else UP
 	# Before the level looks for the place to put the player.

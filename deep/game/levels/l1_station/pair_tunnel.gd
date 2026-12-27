@@ -146,6 +146,10 @@ func _hatch() -> void:
 func _hold_the_fight() -> void:
 	_fight = get_node_or_null(^"../TunnelFight") as EncounterZone
 	_kept = get_node_or_null(^"../CheckTunnel") as Checkpoint
+	if Coop.cleared():
+		Game.set_flag(SOLVED)
+		if Coop.host:
+			release.take(true, true)
 	if not Game.flag(SOLVED) and _fight:
 		_fight.trigger = EncounterZone.Trigger.MANUAL
 	elif is_instance_valid(hatch):

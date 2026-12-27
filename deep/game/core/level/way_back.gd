@@ -8,8 +8,6 @@ const VERBS := {&"l1_station": "to go up to Station Nine"}
 ## The checkpoint to stand at over there, and the one here beside it, each by its path in its level.
 @export var arrive := ""
 @export var stop := ""
-## Two can go through together.
-var for_two := false
 
 func _ready() -> void:
 	super()
@@ -24,7 +22,7 @@ func _ready() -> void:
 		_build()
 
 func can_use(player: Player) -> bool:
-	return (for_two or not Coop.active) and Game.leads_back(to, arrive) and not Game.in_combat() and super(player)
+	return Game.leads_back(to, arrive) and not Game.in_combat() and super(player)
 
 func _use(player: Player) -> void:
 	player.set_control(false)

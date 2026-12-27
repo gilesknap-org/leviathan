@@ -109,7 +109,8 @@ func _snapshot(fresh: bool) -> Dictionary:
 	var now: Dictionary = out.level_states.get(id, {})
 	if not fresh and is_instance_valid(Game.level):
 		now = (Game.level as Level).save_state()
-	out.level_states = {id: now, "coop": Coop.people.theirs_saved()}
+	# The others too: whether a way back leads to a place depends on what was reached there
+	out.level_states.merge({id: now, "coop": Coop.people.theirs_saved()}, true)
 	# Not the story's place, but the one they are going to
 	out.merge({checkpoint = Game.checkpoint_id, looking = Game.looking, crossing = Game.crossing}, true)
 	return out
@@ -127,26 +128,32 @@ func _swapped(save: Dictionary) -> Dictionary:
 ## Every save, not only those at a checkpoint: a level that has just begun has none yet.
 func _on_saved() -> void:
 	if _talks():
-		_saved.rpc_id(Coop.link.other, _swapped(Game.snapshot()))
+		_send_copy(Game.snapshot())
+
+## Packed, as on a visit one goes with every single thing that is found, and it holds every level they have been in.
+func _send_copy(save: Dictionary) -> void:
+	_saved.rpc_id(Coop.link.other, var_to_bytes(_swapped(save)).compress(FileAccess.COMPRESSION_GZIP))
 
 ## Host: for a guest who has just come in, what was saved here before. A level not yet saved will be in a moment.
 func _catch_up() -> void:
 	var save := SaveFile.read()
-	if save.level != String(Game.level_id):
+	if save.level != str(Game.looking.get("level", Game.level_id)):
 		return
 	save.clues = Game.clues
-	_saved.rpc_id(Coop.link.other, _swapped(save))
+	_send_copy(save)
 
 func _on_checkpoint() -> void:
 	if not _leads():
 		return
 	if _talks():
 		_checkpoint.rpc_id(Coop.link.other)
-	elif Coop.paired and _alone > ALONE and not needs_two():
+	# On a visit no solo way is needed, and the save would take them away from it
+	elif Coop.paired and _alone > ALONE and not needs_two() and not Coop.cleared():
 		go_alone()
 
 @rpc("authority", "call_remote", "reliable")
-func _saved(copy: Dictionary) -> void:
+func _saved(packed: PackedByteArray) -> void:
+	var copy: Dictionary = bytes_to_var(packed.decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP))
 	# Saved after the last chapter there is for two: alone from there, its end would not come again
 	if copy.get("waiting", false):
 		return
@@ -261,7 +268,7 @@ func _say_they_left() -> void:
 		_wait_for_two()
 		return
 	Game.toast.emit("%s left the game" % Coop.partner_name(), &"")
-	if Coop.paired and _layered:
+	if Coop.paired and _layered and not Coop.cleared():
 		Game.toast.emit("Solo routes open at a checkpoint if %s stays away" % Coop.partner_name(), &"")
 
 ## Host, alone in a level for two: say so, and offer to wait or to leave. Not over a death: the retry comes back here.

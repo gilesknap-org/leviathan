@@ -76,7 +76,7 @@ func load_state(value: Variant) -> void:
 
 func run(delta: float) -> void:
 	_alone = 0.0 if Coop.together() or Game.is_busy() else _alone + delta
-	been = been or Coop.together() and Coop.players().all(func(p: Player) -> bool: return Pair.is_up(p) and BEYOND.any(func(at: AABB) -> bool: return at.has_point(p.global_position)))
+	been = been or Coop.cleared() or Coop.together() and Coop.players().all(func(p: Player) -> bool: return Pair.is_up(p) and BEYOND.any(func(at: AABB) -> bool: return at.has_point(p.global_position)))
 	one = been or not Coop.together() and (one or _alone >= CoopTale.ALONE)
 	var want := 0.0
 	_worked = 0
