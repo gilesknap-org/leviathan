@@ -27,6 +27,10 @@ var _quiet := 0.0
 ## Host: how far it is at the wound, for somebody who comes in the middle.
 var _stage := &""
 var _gathering := {}
+## Of two: who has come up the last draught, whether one of them waits for the other, and whether this one has.
+var _up: Array[int] = []
+var _waiting_up := false
+var _risen := false
 ## The walking map as built, and the part of it that all the fighting is on: see EngineWays.
 var _whole: NavigationMesh
 var _cave: NavigationMesh
@@ -154,7 +158,8 @@ func _hide(ids: Array) -> void:
 		(find_child(id, true, false) as Node3D).hide()
 
 func _on_zone(next: Zone, first: bool) -> void:
-	if next.name == &"Balcony" and first and not Game.flag(&"l5_seen"):
+	# Not only the first time: the two may have gone away again before both were there
+	if next.name == &"Balcony" and (first or Coop.active) and not Game.flag(&"l5_seen"):
 		_first_sight()
 
 func _first_sight() -> void:
@@ -177,7 +182,10 @@ func _both_at(what: StringName, here: Callable) -> bool:
 		return false
 	_gathering[what] = true
 	var asked := false
-	while not here.call() or not Coop.all_up() and Coop.together():
+	while _empty(what) or not here.call() or not Coop.all_up() and Coop.together():
+		if _empty(what):                         # nobody stands there any more: whoever comes next asks again
+			_gathering.erase(what)
+			return false
 		if not asked and Coop.together() and Coop.all_up():
 			asked = true
 			for p in Coop.players():
@@ -189,6 +197,16 @@ func _both_at(what: StringName, here: Callable) -> bool:
 			return false
 	_gathering.erase(what)
 	return true
+
+func _empty(what: StringName) -> bool:
+	if not Coop.active:
+		return false
+	match what:
+		&"ring":
+			return not ($Play/RingWatch as TriggerVolume).has_player()
+		&"wound":
+			return not ($Play/WoundWatch as TriggerVolume).has_player()
+	return not ($Play/Balcony as Zone).has_player()
 
 func _waits_for(what: StringName, p: Player) -> bool:
 	match what:
@@ -421,20 +439,22 @@ func coop_told(what: StringName, value: Variant) -> void:
 				_run(value)
 		&"out":
 			_show_out()
+		&"up":
+			_risen = _risen or value == Coop.number(player)
 		&"aboard":
 			if Coop.guest:
 				player.set_control(false)
 				hud.visible = false
 		&"late":
-			if Coop.guest and value is Array and value.size() == 4 and value[0] is StringName and value[1] is int and value[2] is float and value[3] is int:
+			if Coop.guest and value is Array and value.size() == 4 and value[0] is StringName and value[1] is int and value[2] is float and value[3] is Array:
 				_catch_up(value[0], value[1], value[2], value[3])
 
 ## Host: whoever is let in now has seen nothing of it.
 func _tell_newcomer() -> void:
 	if Coop.host and Coop.together() and _stage:
-		Coop.world.tell(self, &"late", [_stage, rhythm.count, rhythm.clock, words.at], false)
+		Coop.world.tell(self, &"late", [_stage, rhythm.count, rhythm.clock, words.now()], false)
 
-func _catch_up(stage: StringName, strokes: int, at_clock: float, word: int) -> void:
+func _catch_up(stage: StringName, strokes: int, at_clock: float, said: Array) -> void:
 	if stage in [&"pulled", &"last_beat", &"still", &"rhythm", &"words"]:
 		bore.gone()
 	if stage in [&"still", &"rhythm", &"words"]:
@@ -442,8 +462,8 @@ func _catch_up(stage: StringName, strokes: int, at_clock: float, word: int) -> v
 		_hush(true)
 	if stage == &"rhythm" and strokes < EngineRhythm.STROKES:
 		rhythm.begin(clampi(strokes, 0, EngineRhythm.STROKES), maxf(at_clock, 0.0))
-	elif stage == &"words" and word >= 0:
-		words.begin(clampi(word, 0, EngineWords.ORDER.size() - 1))
+	elif stage == &"words":
+		words.carry_on(said)
 
 func _show_pulled() -> void:
 	bore.fly()
@@ -541,9 +561,26 @@ func _nobody_left(at_all := true) -> void:
 			if e is Enemy:
 				e.queue_free()
 
-func _last_draught() -> void:
+## Whoever is up first waits for the other: the sea still comes behind them, and a hand down there may still be needed.
+func _last_draught(who: Player) -> void:
 	if Game.flag(&"l5_out"):
 		return
+	var n := Coop.number(who)
+	if n not in _up:
+		_up.append(n)
+	Coop.tell(self, &"up", n)
+	if _waiting_up:
+		return
+	_waiting_up = true
+	var told := false
+	while Coop.together() and not Coop.players().all(func(p: Player) -> bool: return Coop.number(p) in _up and p.global_position.y > SEA - 8.0):
+		if not told and Coop.all_up():
+			told = true
+			Coop.tale.ask_to_wait(who)
+		await get_tree().create_timer(0.25, false).timeout
+		if not is_inside_tree():
+			return
+	_waiting_up = false
 	Game.set_flag(&"l5_out")
 	_say(&"out")
 
@@ -569,7 +606,10 @@ func _ashore() -> void:
 func _physics_process(_delta: float) -> void:
 	var at := player.global_position
 	# Inside the blowhole the wind sees to it
-	if _leaving or at.y > SEA + 1.0 or not Game.flag(&"l5_out") or not player.alive or Vector2(at.x + 66.0, at.z + 174.0).length() < 22.0:
+	var inside := Vector2(at.x + 66.0, at.z + 174.0).length() < 22.0
+	if inside and at.y < SEA - 8.0:
+		_risen = false                           # down again, to the other one
+	if _leaving or at.y > SEA + 1.0 or not (_risen or Game.flag(&"l5_out")) or not player.alive or inside:
 		return
 	Sfx.play(&"splash", player.global_position, 2.0)
 	player.velocity = Vector3.ZERO

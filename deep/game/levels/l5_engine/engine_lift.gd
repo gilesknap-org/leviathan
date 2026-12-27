@@ -14,7 +14,7 @@ const GRIP := 34.0
 @export var needs_flag := &""
 @export var streaks := 160
 
-signal caught
+signal caught(who: Player)
 
 var _player: Player
 var _dust: GPUParticles3D
@@ -37,7 +37,7 @@ func _ready() -> void:
 			if Coop.mine(b):
 				_player = b
 			if live():
-				caught.emit())
+				caught.emit(b))
 	body_exited.connect(func(b: Node3D) -> void:
 		if b == _player:
 			_player = null)

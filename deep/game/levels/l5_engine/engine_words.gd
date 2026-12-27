@@ -63,9 +63,31 @@ func coop_told(what: StringName, value: Variant) -> void:
 	if what == &"said" and value is int and value >= 0 and value < ORDER.size():
 		at = value
 		_said(ORDER[value])
+	elif what == &"turn" and value is int and value >= 0 and value < ORDER.size():
+		_turn(value)
+	elif what == &"done":
+		_done()
+
+## Host: how far they are, for somebody who comes in the middle of it.
+func now() -> Array:
+	return [at, _run.map(func(n: StringName) -> String: return n), _by, busy]
+
+## Guest: the same. While she answers, the next word is the host's to call.
+func carry_on(from: Array) -> void:
+	if from.size() != 4 or not from[0] is int or not from[1] is Array or not from[2] is int or not from[3] is bool or from[0] < 0 or from[0] >= ORDER.size():
+		return
+	begin(from[0])
+	for n: Variant in from[1]:
+		if n is String:
+			_run.append(StringName(n))
+	_by = from[2]
+	busy = from[3]
+	if busy:
+		_cards[at].ink.albedo_color.a = 0.9
 
 func _turn(to: int) -> void:
 	at = to
+	busy = false
 	_run.clear()
 	_by = -1
 	_still = 0.0
@@ -105,14 +127,18 @@ func _said(word: StringName) -> void:
 		heart.stir(0.10 + 0.10 * at)
 		await get_tree().create_timer(EngineVoice.held(word, i), false).timeout
 	await get_tree().create_timer(1.4, false).timeout
-	busy = false
+	# One machine says when it goes on: a guest may have come in the middle of the answer
 	if at + 1 < ORDER.size():
-		_turn(at + 1)
+		Coop.tell(self, &"turn", at + 1)
 	else:
-		at = -1
-		chime.enabled = false
-		create_tween().tween_property(_lamp, "light_energy", 0.0, 6.0)
-		finished.emit()
+		Coop.tell(self, &"done")
+
+func _done() -> void:
+	busy = false
+	at = -1
+	chime.enabled = false
+	create_tween().tween_property(_lamp, "light_energy", 0.0, 6.0)
+	finished.emit()
 
 func _process(delta: float) -> void:
 	if at < 0 or busy:

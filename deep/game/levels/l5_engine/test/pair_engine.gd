@@ -1,8 +1,9 @@
 extends "res://levels/l4_fever/test/pair_fever.gd"
 # Two games go through what the Engine asks of two (deep/docs/COOP_STORY.md, section 16).
-#   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l5_engine/test/pair_engine.gd delay=40 loss=2 most=400 rooms=sight+feeds   or ring, bore, strokes, words, out; the last four in this order
+#   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l5_engine/test/pair_engine.gd delay=40 loss=2 most=400 rooms=sight+feeds   or left, come, up, ring, bore, strokes, words, out; the last four in this order
 
 func play(args: PackedStringArray) -> void:
+	_port = int(args[1])
 	host = args[0] == "host"
 	folder = OS.get_environment("XDG_DATA_HOME").get_base_dir()
 	Settings.volatile = true
@@ -113,6 +114,58 @@ func _ring() -> void:
 		if host and is_instance_valid(brood) and brood.alive:
 			brood.take_hit(Hit.make(99999.0, &"blast", _player, brood.global_position, Vector3.UP, 1.0))
 	_good(await _ticks_until(func() -> bool: return bool(Game.flag(&"l5_brood_dead")), 5.0), "until she is dead")
+
+## The guest stands down there alone and then leaves the game: she does not wake for a host who is upstairs.
+func _left() -> void:
+	await _quiet_fights()
+	await _flags([&"l5_seen", &"l5_feed_1", &"l5_feed_2", &"l5_feed_3"])
+	_put(_land(Vector3(0, 25, 44)) if host else _land(Vector3(3, 1.6, 24)))
+	await _secs(2.5)
+	var place := Game.checkpoint_id
+	await _go_and_come(func() -> void:
+		await _secs(4.0)
+		_good(not (_find("BroodFight") as EncounterZone).running and not Story.in_cutscene and Game.checkpoint_id == place, "nothing happens to somebody who is not there"))
+	await _meet("left")
+
+## The guest comes back in the middle of the strokes, and again in the middle of the words.
+func _come() -> void:
+	await _quiet_fights()
+	await _flags([&"l5_seen", &"l5_feed_1", &"l5_feed_2", &"l5_feed_3", &"l5_brood_dead", &"l5_pulled"])
+	var r: EngineRhythm = _level.get("rhythm")
+	if host:
+		_put(_land((_find("WoundWatch") as Node3D).global_position))
+		for stage: StringName in [&"pulled", &"still", &"rhythm"]:
+			_level.call("_say", stage)
+		await _secs(0.5)
+		r.strike(r.global_position + r.global_basis.y * 0.6, _player)
+	_good(await _ticks_until(func() -> bool: return r.count == 1, 6.0), "one stroke")
+	await _go_and_come(func() -> void: pass)
+	r = _level.get("rhythm")
+	var bore: EngineBore = _level.get("bore")
+	_good(await _ticks_until(func() -> bool: return r.active and (not bore._body.is_visible_in_tree() or bore._body.position.y > 5.0), 6.0), "the bore is out and the collar waits, here too")
+	var count: int = await _swap("strokes", r.count)
+	_good(count == r.count, "as many strokes: %d and %d" % [r.count, count])
+	var words: EngineWords = _level.get("words")
+	var hit := func(note: StringName, who: int) -> void:
+		words.chime.strike(EngineVoice.NOTES.find(note), false, _player if who == 0 else _pal())
+	if host:
+		r.active = false
+		_level.call("_say", &"words")
+		await _secs(1.0)
+		var hello := Phrases.notes(EngineWords.ORDER[0])
+		for k in hello.size():
+			hit.call(hello[k], k % 2)
+			await _secs(0.4)
+		_good(await _ticks_until(func() -> bool: return words.busy, 3.0), "HELLO is said")
+	await _go_and_come(func() -> void:
+		await _ticks_until(func() -> bool: return words.at == 1 and not words.busy, 20.0)
+		words.chime.strike(EngineVoice.NOTES.find(Phrases.notes(EngineWords.ORDER[1])[0]), false, _player))
+	words = _level.get("words")
+	await _ticks_until(func() -> bool: return words.at == 1 and not words.busy, 14.0)
+	await _secs(1.0)
+	var theirs: Array = await _swap("words", words.now())
+	_good(theirs == words.now() and words.at == 1 and words.now()[1].size() == 1, "both are at the same word, after the same note, by the same hand: %s and %s" % [words.now(), theirs])
+	_good(words.is_visible_in_tree() and words.chime.enabled, "with the cards and the irons here")
 
 # ---- the bore ----------------------------------------------------------
 
@@ -241,6 +294,39 @@ func _words() -> void:
 	_good(await _ticks_until(func() -> bool: return escape.running, 12.0), "and it is time to run, here")
 
 # ---- the way out -------------------------------------------------------
+
+## The first one up waits, may go back for the other, and nobody is lifted out of their climb.
+func _up() -> void:
+	await _quiet_fights()
+	if host:
+		Game.set_flag(&"l5_brood_dead")
+		Game.set_flag(&"l5_answered")
+		_level.call("_say", &"run", 0.0)
+	var escape: EngineEscape = _level.get("escape")
+	_good(await _ticks_until(func() -> bool: return escape.running, 8.0), "it is time to run")
+	var ledge := _land(Vector3(-66, 87, -132))
+	_put(ledge)
+	await _meet("on the ledge")
+	var lift := _find("LastDraught") as EngineLift
+	if host:
+		_put(lift.global_position + Vector3(0.8, 2.0, 0))
+	await _secs(3.0)
+	if host:
+		_good(_player.global_position.y > lift.global_position.y + 8.0, "one is carried up: %.0f m" % _player.global_position.y)
+	else:
+		_good(_player.global_position.distance_to(ledge) < 4.0, "the other one is still where they were: %s" % _here())
+	_good(not Game.flag(&"l5_out") and escape.running, "and it is not over")
+	await _meet("one is up")
+	if host:
+		_put(lift.global_position + Vector3(14.0, -6.0, 0))  # down the shaft again, and over to the ledge
+		await _secs(0.3)
+		_put(ledge + Vector3(1.0, 0, 0))
+		await _secs(1.5)
+		_good(_player.global_position.distance_to(ledge) < 5.0, "whoever goes back for the other is not put beside the rope: %s" % _here())
+	await _meet("together again")
+	_put(lift.global_position + Vector3(0.8 if host else -0.8, 2.0, 0))
+	_good(await _ticks_until(func() -> bool: return bool(Game.flag(&"l5_out")), 10.0), "both up: out")
+
 
 func _out() -> void:
 	var escape: EngineEscape = _level.get("escape")
