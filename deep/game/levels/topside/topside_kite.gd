@@ -85,7 +85,7 @@ func _lie_down() -> void:
 	b.z = up
 	b.x = b.y.cross(b.z).normalized()
 	b.y = b.z.cross(b.x).normalized()
-	_rest = Transform3D(b, (ground.call(mid) as Vector3) + up * 0.06)
+	_rest = Transform3D(b, (ground.call(mid) as Vector3) + up * 0.1)
 	for i in _tail.size():
 		var at: Vector3 = ground.call(_rest * Vector3(0, -1.05 - i * 0.34, 0))
 		_tail_at.append(_rest.affine_inverse() * (at + Vector3.UP * 0.012))
