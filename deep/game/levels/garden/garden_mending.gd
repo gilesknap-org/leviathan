@@ -1,6 +1,7 @@
 class_name GardenMending extends Node3D
 # The two cuts one mends by hand. Light: lead it from flower to flower into the cut. Water: two cushions pressed at once fill the bulb
 # that hangs over it; they rise slowly enough for one, and somebody small likes to help. garden.gd adds this; flags carry the state.
+# With two the cushions come up at once, so it takes one on each. Each machine reckons for itself, and the host says when it is done.
 
 const SOURCE := Vector3(22.0, -2, -62.5)
 const FIRST := Vector3(28.4, -2, -57.0)
@@ -10,6 +11,7 @@ const PADS: Array[Vector3] = [Vector3(28.2, -2, -72.2), Vector3(32.8, -2, -73.6)
 const BULB := Vector3(33.2, -2, -78.2)
 const CUT_WATER := Vector3(36.0, -4.0, -77.0)
 const RISE := 9.0               # seconds a cushion takes to come up again
+const RISE_TWO := 1.4
 
 var source: GardenDish
 var first: GardenDish
@@ -25,6 +27,7 @@ var _level := 0.0
 var _held := 0.0
 var _asked := -1
 var _ready_ := false
+var _alone := 0.0
 var _saved: Array = [0, 0]
 
 func _init() -> void:
@@ -42,7 +45,15 @@ func load_state(value: Variant) -> void:
 	if value is Array and value.size() == 2:
 		_saved = [int(value[0]), int(value[1])]
 
+## Guest: how the host has the flowers.
+func show_state(value: Variant) -> void:
+	load_state(value)
+	if _ready_:
+		first.value = clampi(_saved[0], 0, first.aims.size() - 1)
+		second.value = clampi(_saved[1], 0, second.aims.size() - 1)
+
 func _ready() -> void:
+	Game.flag_changed.connect(_on_flag)
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	if not is_inside_tree():
@@ -147,38 +158,55 @@ func _lead_light(delta: float) -> void:
 	if Game.flag(&"garden_light"):
 		return
 	_held = _held + delta if second.lit > 0.5 and second.value == 2 and second.settled() else 0.0
-	if _held > 1.0:
-		first.enabled = false
-		second.enabled = false
+	if _held > 1.0 and not Coop.guest:
 		_chord(second.heart())
 		Game.set_flag(&"garden_light")
+
+## Here or on the host's machine: it is done.
+func _on_flag(id: StringName, value: Variant) -> void:
+	if not value or not _ready_:
+		return
+	if id == &"garden_light":
+		first.enabled = false
+		second.enabled = false
+	elif id == &"garden_water":
+		_pour.emitting = true
+		get_tree().create_timer(10.0, false).timeout.connect(func() -> void: _pour.emitting = false)
+
+## Somebody for each cushion.
+func _two() -> bool:
+	return Coop.active and Coop.paired and _alone < CoopTale.ALONE
 
 func _press_water(delta: float) -> void:
 	var done: bool = Game.flag(&"garden_water")
 	var level := Game.level as Level
 	var small: Biscuit = level.get("biscuit") if level else null
+	_alone = 0.0 if Coop.together() else _alone + delta
+	var rise := RISE_TWO if _two() else RISE
 	for i in 2:
 		var by_player := false
-		for who: Node3D in get_tree().get_nodes_in_group(&"player"):
+		for who in Coop.players():
 			by_player = by_player or _stands(who, i)
 		var held := by_player or (is_instance_valid(small) and _stands(small, i))
 		if held and _on[i] <= 0.0 and not done:
-			Sfx.play(StringName("garden_note_%d" % [4, 7][i]), pads[i].global_position)
+			if not Coop.guest:
+				Sfx.play(StringName("garden_note_%d" % [4, 7][i]), pads[i].global_position)
 			if level.has_method(&"ring"):
 				level.ring(pads[i].global_position)
 		_on[i] = _on[i] + delta if held else 0.0
-		pressed[i] = move_toward(pressed[i], 1.0 if held or done else 0.0, delta / (0.5 if held or done else RISE))
+		pressed[i] = move_toward(pressed[i], 1.0 if held or done else 0.0, delta / (0.5 if held or done else rise))
 		pads[i].scale.y = 1.0 - 0.72 * pressed[i]
 		for k in 7:
 			_beads[i][k].set_instance_shader_parameter(&"struck", clampf(pressed[i] * 8.0 - k, 0.0, 1.0) * 0.9)
-		if by_player and not done:
+		if by_player and not done and not Coop.guest and not _two():
 			_ask(small, i)
 	var both := pressed[0] > 0.25 and pressed[1] > 0.25
 	_level = move_toward(_level, 1.0 if both or done else 0.42 * maxf(pressed[0], pressed[1]), delta * (0.45 if both else 0.7))
 	_water.scale = Vector3(0.45 + 0.6 * _level, 0.12 + 1.25 * _level, 0.45 + 0.6 * _level)
 	_water.set_instance_shader_parameter(&"struck", _level * 0.4)
+	if Coop.guest:
+		return
 	if _level >= 1.0 and not done:
-		_pour.emitting = true
 		Sfx.play(&"garden_open", _bladder.global_position + Vector3.UP * 2.0)
 		_chord(_bladder.global_position + Vector3.UP * 1.5)
 		Game.set_flag(&"garden_water")
@@ -186,8 +214,7 @@ func _press_water(delta: float) -> void:
 			small.set_following(true)
 			small.model.feel("happy")
 		_asked = -1
-		get_tree().create_timer(10.0, false).timeout.connect(func() -> void: _pour.emitting = false)
-	elif _asked >= 0 and is_instance_valid(small) and _on[1 - _asked] <= 0.0 and level.player.global_position.distance_to(pads[_asked].global_position) > 9.0:
+	elif _asked >= 0 and is_instance_valid(small) and _on[1 - _asked] <= 0.0 and Coop.nearest(pads[_asked].global_position).global_position.distance_to(pads[_asked].global_position) > 9.0:
 		small.set_following(true)          # nobody is playing any more
 		_asked = -1
 

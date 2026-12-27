@@ -1,0 +1,16 @@
+{
+ "about": "Draft for Astra. The Engine for two; text on the screen only. The bore has a grip on either side; arms tire, so they pull in turns, and where it bites it takes both at once. Then three strokes on the iron collar nine seconds apart: one, the other, and the last by both together. Then the four words on the seven irons, no two notes by the same hand.",
+ "prompts": [
+  {"id": "pull_grip", "when": "either grip; follows 'Hold E'", "text": "to pull the bore"},
+  {"id": "pull_rest", "when": "to whoever holds a grip and is nearly spent, or whose hands have slipped", "text": "Let go and rest your hands"},
+  {"id": "pull_bite", "when": "to whoever holds a grip where the bore has bitten", "text": "Pull at the same time"}
+ ],
+ "objectives": [
+  {"id": "pull", "when": "for one it is 'Pull the bore'", "text": "Take turns to pull the bore out"},
+  {"id": "strokes", "when": "for one it is 'Strike the collar three times, nine seconds apart'", "text": "Strike the collar in turn, nine seconds apart"},
+  {"id": "stroke_2", "when": "after the first stroke; for one it is 'Strike again when all nine lamps are lit'", "text": "If you did not strike first, strike when all nine lamps are lit"},
+  {"id": "stroke_3", "when": "after the second stroke", "text": "Strike together when all nine lamps are lit"},
+  {"id": "words", "when": "for one it is 'Play the words on the chimes'", "text": "Play the words on the chimes, taking turns after each note"},
+  {"id": "last_word", "when": "for one and for two, when only GO is left to be said: the last chance to look about, for there is no way back after it", "text": "Play the last word when you are ready to leave"}
+ ]
+}

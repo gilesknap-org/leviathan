@@ -98,7 +98,7 @@ The level's word is **weight**. Station Nine taught them to hold each other; her
 
 ### Places for two on the way
 
-**1. Timber Store: Dead Weight** (*built:* `pair_store.gd`, `CounterLift`, room 5), in place of `StoreStair` and `LadderUp`. One hangs on the cage to weigh it down, the other boards; then the other side is filled. Whoever is up hauls the partner up. *New:* your own weight is the tool. *First step:* the skip stands on the floor and trickles ore, the cage hangs at the deck with its ring lit, and one chain visibly joins them. It waits until `FightStoreHall` is won.
+**1. Timber Store: Dead Weight** (*built:* `pair_store.gd`, `CounterLift`, room 5), in place of `StoreStair` and `LadderUp`. One hangs on the cage to weigh it down, the other boards; then the other side is filled. Whoever is up hauls the partner up. *New:* your own weight is the tool. *First step:* the skip stands on the floor and trickles ore, the cage hangs at the deck with its ring lit, and one chain visibly joins them. It waits until `FightStoreHall` is won. *Afterwards:* once both have been on the deck a ladder comes down from the gap in its north side, and stays.
 **2. Lower ledge: Push Me** (`LineRing`, room 6), in place of the stair from phi -16 to 36. One swings under the bridge, the other hauls and pays out in time with it. *New:* rhythm. It is the nearest to Station Nine's shaft, so it is built last, and dropped if two people call it the same again. *First step:* the broken end of the stair hangs in plain sight, with a lamp on the stage and the wheel lit under the bridge between them. *Correction:* the stage at y -7.2 is too low. By my sums somebody swinging alone gets their hands to about -6.4, so it goes to about -5.5; the greybox decides.
 **3. East Face: the drills.** Nothing to build but the cue. The switches stand 20 m and 10 m from their bits (`SwitchRig1`, `SwitchRig2`): one lures, the other throws the switch. *First step:* the bit turns over once as the fight begins (*built*).
 
@@ -123,11 +123,12 @@ For the Foreman, *built* (`pair_floor.gd`, `coop/puzzles/foreman_arms.gd`): a ri
 | Three spurs | they part and go to two of them | allowed; a fuse counts for both. The gates above bring them together |
 | Switchyard door | sealed during a yard fight with one inside | for two it always opens from inside. Solving it ends the yard fight only if nobody is out there |
 | Timber Store | one up, one down | up: haul the other, or go on by the boards. Down: the way in is open |
-| Timber Store, left alone | the lift needs two | after 30 s the skip fills by itself once somebody stands in the cage |
+| Timber Store, left alone | the lift needs two | after 30 s the skip fills by itself once somebody stands in the cage; the ladder then comes down for one |
 | Ledge | one on the stage, one below | haul them up; the culvert back to the yard stays open |
 | Ledge, left alone | no stair | after 30 s a ladder drops from the stage |
 | The Bore | whoever swings hangs up to 0.7 m below the depth that counts as a fall (`DEEP`) | nobody on the Line has fallen; at the ledge a fall costs no blood |
 | Fuse board, lift | one missing | the lift waits for both and comes back for whoever is left on the bridge (built) |
+| Lift, both ways | one in the yard, one on the lift floor | either calls it; the Foreman sleeps until both are below |
 | Lift floor | one leaves in the fight, or comes back into it | the fight goes on for one; whoever returns stands on the lift |
 | Any fight | the host is down as it ends | nothing is saved today. `keep_progress()` and `_keep()` will wait until the host is up, if two play |
 
@@ -356,3 +357,86 @@ The two lean a clot together: what counts is where they stand on the whole. One 
 *Hold Me Up* on the gallery and *Canon* before the dock need new openings in the rock. The chord that burns a node needs the forks, which nobody has by then.
 
 *Checked by* `levels/l4_fever/test/pair_fever.gd` (rooms nerve, slow, apart, back, early, held, siege, rings, garden, canal, ride, wardens, chase, winds).
+
+## 15. The Garden for two
+
+*27 December 2026. Built under the standing order to go straight on; not reviewed yet.*
+
+The level's word is **listening**: each hears something that is meant for the other. Nobody can fail here, and that stays. The map stays; one player's level is not touched.
+
+### The main puzzle: the song
+
+The garden sings the beginning of a word and leaves out its last two notes, as before (`puzzles/duet/duet.gd`). With two the eight flowers stand in two bows, 9 m apart, and neither bow has both notes of any answer. Beside each bow sits a lantern-snail. For whoever stands by it, and for nobody else, it hums one note and shows its shape: the note that the *other* one has to play.
+
+| | Left bow | Right bow |
+|---|---|---|
+| **Has** | D, F sharp (the bud), G, A | F, B flat, C, high D |
+| **Hears from the snail** | what the right one must play | what the left one must play |
+| **Does** | plays their own note while the other's still hangs in the air (2.8 s), in either order | the same |
+
+*They say:* "I've got your tune. Tall and thin, near the end." "Then yours is the round one. Now?" *Why it needs both:* one alone hears half, and is not at the other bow before the note has gone. *First step:* it asks as they come in, and the snails light up. *A try and a success:* one voice alone goes out with a sigh and leaves its ring; a wrong pair is answered with the whole of it, softly, as for one; a right one is sung back loud and a bed comes into flower. *The last word:* the snail on the right has only an empty ring, for the note that nobody ever had; it is the bud on the left. When all is sung the two bows sink into the moss and come up as one. *Alone for 30 s,* or having asked Tully: one bow in the middle, the puzzle for one. Saved is how many words are sung, as now, and an old save loads.
+
+### The two cuts that are mended by hand
+
+- **Water:** with two the cushions come up again in a second and a half, so it takes one on each, and Biscuit leaves it to them. Alone for 30 s they rise slowly and Biscuit helps, as for one.
+- **Light:** stays as it is. Two flowers, one for each hand, are for two by themselves.
+
+### The strider
+
+It waits up to fourteen seconds for whoever is near and not on its back yet, and says so to the other. Left behind, or down in the hollow, either is fetched. Whoever has ridden may stay on its back: it still goes for the other, and sets off once they are on it too. Biscuit rides with the one it is with.
+
+### What had to become one thing for both
+
+- **The first sight** waits until both have come through the door.
+- **The strider's legs** are worked out on both machines from where the host has its body; before, the guest's would have hung still.
+- **The flowers of light and the cushions** turn, sink and pour on both, by the host's word.
+- **The shy ones** shut for either, and for both when one is touched. All 46 have names, the same on both machines.
+- **The chimes** ring and glow on both. **The grass** parts for both. **The small lives** look at whoever is nearest; where a snail has crept to is each machine's own.
+- **The hands** come up for both in the one fight, also for somebody who comes in the middle of it.
+
+### Left out
+
+*Shy Things* as stepping stones, and leading the strider with fruit (*Mahout*): both need new rock or a new body to walk beside, and nobody misses a gate where nobody can fail.
+
+*Checked by* `levels/garden/test/pair_garden.gd` (rooms leave, late, ferry, aboard, arrive, small, light, water, duet, strider, ending).
+
+## 16. The Engine for two
+
+*27 December 2026. Built under the standing order to go straight on; not reviewed yet.*
+
+The level's word is **as one**: in turn first, then in the same breath. The map stays; one player's level is not touched. The three feeds and the fights on the way are as for one, and two may share them out. What needs both is the end: the bore, the strokes, the words.
+
+### The bore
+
+A grip on either side of the clamp (`levels/l5_engine/pair_pull.gd`). Arms tire in 3.6 seconds and rest in 1.9. While nobody pulls, the bore slides back to where it last bit. So they pull in turns. Three times it bites: there one alone only holds it, and it takes both at once for a good second.
+
+| | One | The other |
+|---|---|---|
+| **Does** | pulls while the other rests | the same, turned about |
+| **Feels** | in the hands: how tired the other one is | the same |
+| **Cannot** | bring it from one bite to the next alone, or past a bite | |
+
+*They say:* "I'm slipping. Take it." "Got it. Rest. Both on three." *A try and a success:* it groans and slides back; or it gives with a crack and sparks. *Alone for 30 s:* it comes out as for one.
+
+### Nine seconds
+
+Three strokes, nine seconds apart, on the same nine lamps. The first is anybody's, the second has to be the other one's, and the third is struck by both within 1.3 seconds of one another. A stroke by the wrong hand rings dull and costs nothing. One that comes too late starts the nine seconds again and changes nothing about whose turn it is. Alone it is three strokes, as before.
+
+### The words
+
+The same four words on the same seven irons, said together: no two notes of a word by the same hand. The same hand twice, and the word begins again with that note. When nothing has come for a while the next iron glimmers, only for the one whose turn it is. Alone it is as before.
+
+### What had to become one thing for both
+
+- **Everything after the bore** was the host's alone: the bore flying out, the silence, the collar's lamps, the cards, her answer, the water, the end of the wind, the last picture. The host decides now, and both machines show it. Whoever comes late is told how far it is, which stroke, and which word. The first save up on the shore waits until both are out; if whoever is up first leaves the game, the one below still has the whole way before them.
+- **The first look, the last fight and the wound** wait until both are there and on their feet, and say so to whoever is first.
+- **The Brood Mother** is let out of her case on both machines. The guest's copy used to sleep on.
+- **The water on the way out** has one height, and waits for the lower of the two. It hurts whoever is under it.
+- **The draughts** carry each player on their own machine.
+- **The feeds, the stamps, the loader's noise and the scar** are seen and heard by both. The collar and the irons have names.
+
+### Left out
+
+*In Step* at the feed lines wants a second wheel out of sight of the first, and there is no place for one. The chord that stuns the Brood Mother needs two forks.
+
+*Checked by* `levels/l5_engine/test/pair_engine.gd` (rooms sight, feeds, ring, leave, come, rise, iron, last_word, bore, strokes, words, out).

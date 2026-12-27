@@ -7,7 +7,14 @@ func _init() -> void:
 	verb = "Rest your hand on the scar"
 	hold_time = 1.2
 
-func _use(_player: Player) -> void:
+func _use(player: Player) -> void:
+	Coop.tell(self, &"laid")
+	var found := Game.level.find_child(secret, true, false) as Secret
+	if found and not found.found:
+		found.call(&"_entered", player)
+
+## With two, both see her light up under it.
+func coop_told(_what: StringName, _value: Variant) -> void:
 	var level := Game.level
 	var heart: EngineHeart = level.find_child("TheHeart", true, false)
 	heart.hand_at = use_point()
@@ -19,6 +26,3 @@ func _use(_player: Player) -> void:
 	t.tween_interval(6.0)
 	t.tween_property(heart, "hand", 0.0, 5.0)
 	t.tween_callback(func() -> void: enabled = true)
-	var found := level.find_child(secret, true, false) as Secret
-	if found and not found.found:
-		found.call(&"_entered", _player)

@@ -32,6 +32,9 @@ var walked: MapWalk
 ## Host: the zone the partner is in.
 var their_zone: Zone
 
+## Where the end of the level leads when it has been played: the next level, and the checkpoints there and here, as for a WayBack.
+var onward: Array = []
+
 var _seen_zones := {}
 var _loose := {}
 var _dead := {}
@@ -277,7 +280,10 @@ func finish() -> void:
 	finished = true
 	if Game.looking:
 		player.set_control(false)
-		Game.back_to_story()
+		if onward and Game.leads_back(onward[0], onward[1]):
+			Game.go_through(onward[0], onward[1], onward[2])
+		else:
+			Game.back_to_story()
 		return
 	if outro_cutscene:
 		await Story.cutscene(outro_cutscene)

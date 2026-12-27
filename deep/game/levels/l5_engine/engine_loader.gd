@@ -64,7 +64,15 @@ func _ready() -> void:
 	_body.add_child(_hazard)
 
 func start() -> void:
-	if _way != 0.0:
+	if _way == 0.0:
+		Coop.tell(self, &"start")
+
+## With two the guest hears its engine run; where it is comes from the host.
+func coop_told(_what: StringName, _value: Variant) -> void:
+	if Coop.guest:
+		var hum := Sfx.loop(&"foreman_saw", _body, -4.0)
+		if hum:
+			get_tree().create_timer(trips * 2.0 * travel / speed, false).timeout.connect(hum.queue_free)
 		return
 	_runs = trips
 	_way = 1.0

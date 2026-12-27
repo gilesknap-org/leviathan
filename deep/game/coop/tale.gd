@@ -730,6 +730,8 @@ func _process(delta: float) -> void:
 
 ## The world's own rhythm: tide, breath, thump and wind are all counted from these.
 func _beat() -> void:
+	if not is_instance_valid(Game.level):
+		return                               # the credits
 	var world: WorldFx = WorldFx.current
 	var winds := []
 	for wind in Game.level.find_children("*", "Area3D", true, false):

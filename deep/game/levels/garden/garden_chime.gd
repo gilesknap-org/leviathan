@@ -30,11 +30,15 @@ func _ready() -> void:
 		_point = p
 
 func _use(_player: Player) -> void:
+	Coop.tell(self, &"sing")
+
+## With two, on both machines; the note goes over from the host.
+func coop_told(_what: StringName, _value: Variant) -> void:
 	sing()
 
 func sing() -> void:
 	var at := use_point()
-	var p := Sfx.play(StringName("garden_note_%d" % clampi(note, 1, 10)), at)
+	var p := Sfx.play(StringName("garden_note_%d" % clampi(note, 1, 10)), at) if not Coop.guest else null
 	if p and "pitch_scale" in p:
 		p.pitch_scale = 1.0
 	_glow = 1.0

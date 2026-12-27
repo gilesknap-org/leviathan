@@ -40,7 +40,7 @@ func _physics_process(delta: float) -> void:
 	_time += delta
 	_tick -= delta
 	if _home == Vector3.INF or _tick <= 0.0:
-		var who := GardenLife.friend()
+		var who := GardenLife.friend(global_position)
 		var gap := who.global_position.distance_to(global_position) if who else 99.0
 		_tick = 0.05 if gap < 12.0 else 0.4
 		var hit := GardenLife.floor_under(self, global_position + Vector3.UP * (3.0 if _home != Vector3.INF else 0.0), 9.0)

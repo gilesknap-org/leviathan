@@ -78,6 +78,7 @@ func _ready() -> void:
 	_show_healing()
 	if Coop.active and not Game.flag(&"warden_truce") and not Game.flag(&"l4_hub"):
 		_close_the_throat()
+	LateWays.join(self)
 	super()
 	_lay_out()
 
@@ -189,7 +190,8 @@ func _meet_together() -> void:
 	_asking = true
 	var court := (_part("Meeting") as Node3D).global_position
 	var told := false
-	while not Coop.gathered(court, COURT):
+	# Somebody has to be there: whoever waited may have left the game, and the other is somewhere else
+	while not Coop.gathered(court, COURT) or Coop.active and Coop.nearest(court).global_position.distance_to(court) > COURT:
 		var first := Coop.nearest(court)
 		if first.global_position.distance_to(court) > COURT:
 			_asking = false                      # gone away again

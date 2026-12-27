@@ -1,6 +1,7 @@
 class_name EngineEscape extends Node3D
 # She breathes in and everything lifts. Behind the player the sea comes up: she is going to dive.
 # The water keeps a timetable, but it waits a little for anyone who is moving and hurries nobody who is not in its way.
+# With two it waits for the lower one. The host has the clock and the water; each machine blows its own player along.
 
 signal out
 
@@ -23,7 +24,9 @@ var _path := PackedVector3Array()
 var _water: MeshInstance3D
 var _bits: GPUParticles3D
 var _roar: Node
-var _wet := 0.0
+## Player -> seconds under it.
+var _wet := {}
+var _told := 0.0
 
 func _ready() -> void:
 	for i in range(0, way.size() - 2, 3):
@@ -50,6 +53,19 @@ func begin(player: Player, at_clock := 0.0) -> void:
 	add_child(_bits)
 	_roar = EngineSound.play("flood", self, null, -30.0, 14.0, true)
 
+## Host: whoever is lowest of those on their feet.
+func _lowest() -> Player:
+	var low := _player
+	for p in Coop.players():
+		if p.alive and (not low.alive or p.global_position.y < low.global_position.y):
+			low = p
+	return low
+
+func coop_told(_what: StringName, value: Variant) -> void:
+	if Coop.guest and value is Array and value.size() == 2 and value[0] is float and value[1] is float and is_finite(value[0]) and is_finite(value[1]):
+		clock = value[0]
+		sea = value[1] if absf(value[1] - sea) > 6.0 else lerpf(sea, value[1], 0.5)
+
 func stop() -> void:
 	running = false
 	_water.hide()
@@ -73,26 +89,39 @@ static func due(y: float) -> float:
 	return TIMES[-1]
 
 func _physics_process(delta: float) -> void:
-	if not running or not is_instance_valid(_player) or not _player.alive or Story.in_cutscene:
+	if not running or not is_instance_valid(_player) or Story.in_cutscene or not Coop.players().any(func(p: Player) -> bool: return p.alive):
 		return
 	clock += delta
+	if not Coop.guest:
+		_rise(delta)
+	_water.global_position = Vector3(_player.global_position.x, sea, _player.global_position.z)
+	if not _player.alive:
+		return
 	var y := _player.global_position.y
+	_bits.global_position = _player.global_position + Vector3(0, -0.5, 0)
+	_push(delta)
+	if is_instance_valid(_roar):
+		_roar.volume_db = lerpf(_roar.volume_db, lerpf(-4.0, -24.0, clampf((y - sea) / 14.0, 0.0, 1.0)), delta * 2.0)
+	if fmod(clock, 0.5) < delta and not Coop.guest:
+		Fx.shake(0.10 + 0.05 * sin(clock * 0.7))
+
+func _rise(delta: float) -> void:
+	var y := _lowest().global_position.y
 	var late := clock - due(y - 2.0)
 	var goal := minf(_height(clock), y - 1.6)
 	if late > (FIRST_MERCY if y < 24.0 else MERCY):
 		goal = minf(_height(clock), y + 1.5)
 	sea = move_toward(sea, maxf(goal, sea), delta * lerpf(5.0, 14.0, clampf((y - sea) / 40.0, 0.0, 1.0)))
-	_water.global_position = Vector3(_player.global_position.x, sea, _player.global_position.z)
-	_bits.global_position = _player.global_position + Vector3(0, -0.5, 0)
-	_push(delta)
-	if is_instance_valid(_roar):
-		_roar.volume_db = lerpf(_roar.volume_db, lerpf(-4.0, -24.0, clampf((y - sea) / 14.0, 0.0, 1.0)), delta * 2.0)
-	if fmod(clock, 0.5) < delta:
-		Fx.shake(0.10 + 0.05 * sin(clock * 0.7))
-	_wet = _wet + delta if sea > y + 0.7 else 0.0
-	if _wet > 0.6:
-		_wet = 0.35
-		_player.take_hit(Hit.make(14.0, &"acid", null, _player.aim_point(), Vector3.UP, 1.0))
+	_told -= delta
+	if _told <= 0.0 and Coop.together():
+		_told = 0.25
+		Coop.tell(self, &"sea", [clock, sea], true)
+	for p in Coop.players():
+		var wet: float = _wet.get(p, 0.0) + delta if p.alive and sea > p.global_position.y + 0.7 else 0.0
+		if wet > 0.6:
+			wet = 0.35
+			p.take_hit(Hit.make(14.0, &"acid", null, p.aim_point(), Vector3.UP, 1.0))
+		_wet[p] = wet
 
 ## A place on the way out, this far on from here.
 func ahead(here: Vector3, reach: float) -> Vector3:

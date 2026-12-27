@@ -2,7 +2,7 @@ extends "res://levels/heights/test/pair_day.gd"
 # What two do in the Workings that one never does: what one changes is seen by the other, a gate that waits for its fuse, a fall
 # with little blood left, a cab with somebody else at its levers from outside, a scene that waits for both, the last fight begun a second
 # time, and coming in anew when the other is far down.
-#   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l2_workings/test/pair_again.gd delay=40 loss=2 most=600 rooms=fuses+home+pump+culvert+cab+knock+bore+foreman+ask+rejoin
+#   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l2_workings/test/pair_again.gd delay=40 loss=2 most=600 rooms=fuses+home+pump+culvert+cab+knock+bore+foreman+ask+rejoin+midride
 
 var port := 0
 
@@ -304,3 +304,49 @@ func _rejoin() -> void:
 		_hands(false)
 		await _secs(1.5)
 		_good(_player.global_position.y < -34.0, "beside the host, at %s" % _here())
+	var ways: LiftWays = Game.level.get("_ways")
+	var mine := [ways.up.enabled, ways.calls[0].enabled, ways.calls[1].enabled]
+	_good(await _swap("controls", mine) == mine and mine[0], "the lift's controls answer both alike: %s" % [mine])
+
+## Let in while the other rides the lift: onto the landing, not into the shaft. Up from far below, then down.
+func _midride() -> void:
+	for up: bool in [true, false]:
+		_level = Game.level
+		_player = _level.player
+		var lift: WorkingsLift = _level.lift
+		var ways: LiftWays = _level.get("_ways")
+		if host:
+			_level.foreman_fight.load_state(true)
+			lift.moving = false
+			lift.load_state(int(up))
+		await _secs(1.0)
+		_put(Vector3(0.6 if host else -0.6, WorkingsLift.STOPS[int(up)] + 0.1, 0.9))
+		await _secs(1.5)
+		if host:
+			_good(await _until(func() -> bool: return Coop.link.other == 0, 20.0), "the guest has gone")
+			if up:
+				ways.up.use(_player)
+			else:
+				_level.lever.use(_player)
+			await _until(func() -> bool: return lift.position.y > -28.0 if up else lift.position.y < -11.5, 30.0)
+			# It stands until the other has loaded, then goes on at its pace
+			lift.set_physics_process(false)
+			await _until(func() -> bool: return Coop.tale._wants_in == Coop.tale.epoch, 60.0)
+			lift.set_physics_process(true)
+			_good(await _until(_both, 90.0), "and is back, the lift at %.1f" % lift.position.y)
+			await _secs(8.0)
+		else:
+			Coop.leave()
+			await get_tree().create_timer(7.0).timeout
+			_good(await _join(port), "the guest is let in again")
+			_good(await _until(_both, 90.0), "and is in the level")
+			_level = Game.level
+			_player = _level.player
+			_take_over()
+			_hands(false)
+			var before := _player.health
+			await _secs(8.0)
+			ways = _level.get("_ways")
+			_good(_player.is_on_floor() and _player.health >= before and before > 90.0, "unhurt and on firm ground, at %s, health %d" % [_here(), _player.health])
+			_good(await _until(func() -> bool: return ways.up.enabled or ways.calls[0].enabled or ways.calls[1].enabled, 15.0), "with something to press once the lift stands")
+		await _meet("rode up" if up else "rode down")
