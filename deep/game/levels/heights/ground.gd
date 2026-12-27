@@ -83,8 +83,8 @@ func _beside(player: Player) -> Vector3:
 	if not _grounds.has(player):
 		var at := player.global_position
 		var ground := _level_with(player, at)
-		# A cabinet is higher than any way leads, and its foot is close by
-		var elsewhere := absf(ground.y - at.y) > 1.0 or Vector2(ground.x - at.x, ground.z - at.z).length() > 1.0
+		# No way leads up on a cabinet or the counter, and the foot of them is close by
+		var elsewhere := absf(ground.y - at.y) > 0.6 or Vector2(ground.x - at.x, ground.z - at.z).length() > 1.0
 		_grounds[player] = ground if elsewhere else at
 	return _grounds[player]
 
