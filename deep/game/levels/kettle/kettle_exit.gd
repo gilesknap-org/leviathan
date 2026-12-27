@@ -14,6 +14,7 @@ const HOIST := "Take the food hoist in the kitchen"
 func _ready() -> void:
 	super()
 	hold_time = 0.4
+	takes_all = true
 	_build()
 
 func use_point() -> Vector3:
@@ -25,6 +26,8 @@ func is_the_way() -> bool:
 
 func prompt(_player: Player) -> String:
 	if is_the_way():
+		if not everyone_here():
+			return Coop.wait_for_them()
 		return "Hold {interact} " + SAY[way][0]
 	return HOIST if Game.away or Game.looking else SAY[way][1]
 

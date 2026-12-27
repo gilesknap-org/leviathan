@@ -34,7 +34,7 @@ A bare `TriggerVolume` is the general-purpose trigger.
 
 | Class | Exports | Signals and notes |
 | --- | --- | --- |
-| `Zone` | `title`, `announce`, `ambience`, `music` (silence/calm/tense), `direct`, `objective`, `set_flag`, `environment` | First entry shows the title, and lets the map show it; opens Story's 25 s quiet window and asks for the `direct` line. Every entry sets ambience and resting music. `environment` cross-fades fog, ambient and exposure to another Environment. Tile zones so the player is always in one. |
+| `Zone` | `title`, `announce`, `ambience`, `music` (silence/calm/tense), `direct`, `objective`, `set_flag`, `environment` | First entry shows the title, and lets the map show it; opens Story's 25 s quiet window and asks for the `direct` line. A new `direct` line of Tully's that is a clue needs a place in `core/clues.gd`, which keeps it for Journal, Hints; `test hints` fails on one that is neither there nor among its `REMARKS`. How a control works is said by `hud.teachers` in words from `ui/how_to.gd` only; the same test fails on others. Every entry sets ambience and resting music. `environment` cross-fades fog, ambient and exposure to another Environment. Tile zones so the player is always in one. |
 | `Checkpoint` | `size`, `needs_flag`, `restore_health` | Saves once, never during a fight. After a death the player has at least half health, except on Nightmare. A child `Marker3D` is where and which way the player returns. `reached` For what is won afterwards, far from the next one, call `level.keep_progress()`: it saves once the fighting is over and heals nobody. `keep_progress(checkpoint)` also moves the way back there. Set the next objective first. |
 | `Secret` | `title` | Counted for the end summary. `discovered` |
 | `WaterVolume` | `size` (hangs **below** the node; the node's Y is the surface) | Slows, splashes, conducts the arc lance, carries sound. Move the node in `_physics_process` for tides. |
@@ -164,7 +164,7 @@ the save file names that place throughout. Every `EncounterZone` is over from th
 
 ## The map
 
-The player opens it with `map` (M, View): `ui/notebook.gd` holds the map, all places together, and the journal. A level needs nothing for it but `plan.res`, baked by
+The player opens it with `map` (M, View): `ui/notebook.gd` holds the map, all places together, and the journal (Hints: `ui/how_to.gd` and `core/clues.gd`; Story). A level needs nothing for it but `plan.res`, baked by
 `tools/map/map.sh <id>`; without one (the course) there is only the journal. `Level.walked` (`MapWalk`) notes four times a second which patch of floor each player stands in, and
 `save_state()` keeps it as `map`. Active `ObjectiveMarker`s and the last `Checkpoint` are marked. In the view of all places each level lies where `WholeView.PLACES` puts it;
 nothing of the head may be drawn before the flag `revealed`. `tests/map_shot.gd` draws a map without playing.

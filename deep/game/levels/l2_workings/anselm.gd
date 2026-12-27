@@ -5,6 +5,8 @@ class_name Anselm extends Node3D
 const MODEL := "res://models/people/anselm.glb"
 const QUIET := &"l2_store_quiet"
 const SAVED := &"saved_anselm"
+## For two only: he has opened. The host opens, and the guest learns it from this, even one who comes in later.
+const OPENED := &"l2_anselm_open"
 
 ## The boarded mouth, from here.
 @export var boards := Vector3(0, 0, -4)
@@ -30,7 +32,12 @@ func _ready() -> void:
 	if Game.flag(SAVED):
 		_go()
 		return
+	Game.flag_changed.connect(_on_flag)
+	if Coop.active and Game.flag(OPENED):
+		_ask_him(true)
+		return
 	_board_up()
+	_knock.name = "Knock"              # by name: whoever comes back later has not had the boards, and would count otherwise
 	_knock.verb = "Knock"
 	_knock.needs_flag = QUIET
 	_knock.locked_text = "Somebody is holding their breath in there"
@@ -38,9 +45,13 @@ func _ready() -> void:
 	_knock.position = boards + Vector3(0, 1.2, -0.3)
 	add_child(_knock)
 	_knock.used.connect(func(_p: Player) -> void: _open())
+	_ask_him(false)
+
+func _ask_him(now: bool) -> void:
+	_ask.name = "Ask"
 	_ask.verb = "Tell Anselm about the Kettle"
 	_ask.once = true
-	_ask.enabled = false
+	_ask.enabled = now
 	_ask.extra_reach = 0.6
 	_ask.position = Vector3(0, 1.3, -0.5)
 	add_child(_ask)
@@ -77,6 +88,22 @@ func _open() -> void:
 	var said: Array = Story.script_data.get("chatter", {}).get("anselm", {}).get("found", [[]])
 	for entry: Dictionary in said[0]:
 		await Story.say_line(entry)
+	if Coop.active:
+		Game.set_flag(OPENED)
+	_fall()
+
+func _on_flag(id: StringName, value: Variant) -> void:
+	if not value or not Coop.guest:
+		return
+	if id == OPENED and is_instance_valid(_wall) and _wall.is_inside_tree():
+		_fall()
+	elif id == SAVED:
+		_ask.enabled = false
+		(Game.level.hud as Hud).notice("Anselm is on his way to the Kettle")
+		_leaving = true
+
+func _fall() -> void:
+	_knock.enabled = false
 	_wall.queue_free()
 	for i in _planks.size():
 		var plank := _planks[_planks.size() - 1 - i]

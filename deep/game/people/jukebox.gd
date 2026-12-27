@@ -45,6 +45,11 @@ func _ready() -> void:
 	# Off until the lost record is back; the room has music of its own meanwhile.
 	select(int(saved) if saved is float or saved is int else (1 if complete() else -1), false)
 
+	if Coop.guest:
+		Game.flag_changed.connect(func(id: StringName, value: Variant) -> void:
+			if id == FLAG:
+				select(int(value)))
+
 func complete() -> bool:
 	return People.kept(&"record")
 
@@ -101,7 +106,8 @@ func _process(delta: float) -> void:
 		var wave := 0.6 + 0.4 * sin(_clock * 2.6 + i * 1.3)
 		_glow[i].emission_energy_multiplier = (2.4 if index >= 0 else 0.5) * wave * lerpf(0.25, 1.0, _quiet)
 	if _disc and index >= 0:
-		_disc.rotate_y(delta * 4.7)
+		# About its own middle, however it leans
+		_disc.rotate_object_local(Vector3.UP, delta * 4.7)
 
 ## Bubbles of coloured light round an arch, chrome, a window with the records in it.
 func _build() -> void:

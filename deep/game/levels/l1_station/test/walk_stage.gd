@@ -45,7 +45,7 @@ const STEPS := [
 	["gallery", "go", Vector3(-26, -14, -80), ""],
 	["past the arch", "go", Vector3(-31.5, -14.2, -92), ""],
 	["lift station", "go", Vector3(-1, -24, -100), ""],
-	["lift", "use", Vector3(2.4, -24, -99.2), "LiftSwitch"],
+	["lift", "use", Vector3(2, -24, -102.2), "LiftSwitch"],
 ]
 const REACH := 1.5
 
@@ -111,7 +111,11 @@ class Walker extends Bot:
 				_aside = 0.7
 				_side = -_side
 
+## What is played: these, or those of a stage that extends this one.
+var steps: Array = STEPS
 var trace := false
+## Seconds between the notes at the listening post, struck by hand; 0: it solves itself.
+var slow := 0.0
 var clock := 0.0
 var hurt := 0.0
 var stuck := 0
@@ -121,6 +125,8 @@ var saved := 0.0
 var _bot: Bot
 var _player: Player
 var _level: Level
+## So many seconds without getting nearer, with nobody about, and it is helped on.
+var patience := 12.0
 var _last := 100.0
 var _pressed := 0.0
 ## Fell down a hole in a fight: what hunts them waits at its head, so they climb before it is over.
@@ -136,6 +142,7 @@ func play(args: PackedStringArray) -> void:
 	SaveFile.erase()
 	seed(int(opt.seed))
 	trace = opt.has("trace")
+	slow = float(opt.get("slow", "0"))
 	Game.level_id = &"l1_station"
 	Game.loadout = Loadout.new()
 	if int(opt.from) == 0:
@@ -166,18 +173,18 @@ func play(args: PackedStringArray) -> void:
 		var watch: Node = preload("res://levels/l1_station/test/watch.gd").new()
 		add_child(watch)
 		watch.begin(opt)
-	for i in STEPS.size():
+	for i in steps.size():
 		if i < int(opt.from) or i > int(opt.to):
 			continue
 		if i == int(opt.from) and i > 0:
 			await _jump_in(i)
 		var began := clock
-		await _step(STEPS[i])
+		await _step(steps[i])
 		await _gather()
 		if dead:
-			print("WALK FAILED: died on the way to '%s'" % STEPS[i][0])
+			print("WALK FAILED: died on the way to '%s'" % steps[i][0])
 			return
-		_say("%-15s %4.0f s, %s" % [STEPS[i][0], clock - began, _state()])
+		_say("%-15s %4.0f s, %s" % [steps[i][0], clock - began, _state()])
 	for i in 120:
 		await _tick()
 	print("WALK %s in %.0f s, hurt %d, stuck %d" % ["COMPLETE" if _level.finished and not stuck else ("finished with help" if _level.finished else "NOT FINISHED"), clock, hurt, stuck])
@@ -192,7 +199,7 @@ func _jump_in(at: int) -> void:
 		for id: String in ["WashroomBite", "CommonFight", "ShopFight", "HubAmbush", "TunnelFight"]:
 			(_find(id) as EncounterZone).done = true
 	for i in at:
-		var s: Array = STEPS[i]
+		var s: Array = steps[i]
 		if s[1] in ["use", "take"]:
 			var node := _find(s[3])
 			if node is Interactable:
@@ -204,8 +211,8 @@ func _jump_in(at: int) -> void:
 			if s[3] == "MainSwitch":
 				Story.stop()
 	for k in range(at - 1, -1, -1):
-		if STEPS[k][1] != "clear" and STEPS[k][2] != Vector3.INF:
-			_player.global_position = STEPS[k][2] + Vector3.UP * 0.3
+		if steps[k][1] != "clear" and steps[k][2] != Vector3.INF:
+			_player.global_position = steps[k][2] + Vector3.UP * 0.3
 			break
 	for i in 30:
 		await get_tree().physics_frame
@@ -284,7 +291,7 @@ func _walk(goal: Vector3, title: String, within := REACH) -> void:
 		else:
 			still = 0.0
 			best = INF
-		if still > 12.0 or seconds > 300.0:
+		if still > patience or seconds > 300.0:
 			_help(goal, title)
 			break
 	_bot.goal = Vector3.INF
@@ -316,9 +323,27 @@ func _reach(from: Vector3, to: Vector3) -> bool:
 	var route := Walker.path(_player, to, from)
 	return route.size() > 0 and route[-1].distance_to(to) < 1.6
 
+## What stands against this one.
+func _touching() -> Array:
+	var ask := PhysicsShapeQueryParameters3D.new()
+	var body := CapsuleShape3D.new()
+	body.radius = 0.5
+	body.height = 1.5
+	ask.shape = body
+	ask.transform = Transform3D(Basis(), _player.global_position + Vector3.UP * 0.95)
+	ask.collision_mask = _player.collision_mask
+	ask.exclude = [_player.get_rid()]
+	return _player.get_world_3d().direct_space_state.intersect_shape(ask).map(func(hit: Dictionary) -> String:
+		return "/".join(String((hit.collider as Node).get_path()).split("/").slice(-2)))
+
+## Whom the bot has in mind: it goes nowhere else meanwhile.
+func _after() -> String:
+	var foe := _bot._target
+	return "%s at %s, seen %s" % [foe.name, foe.global_position.snapped(Vector3.ONE * 0.1), _bot._known.get(foe)] if is_instance_valid(foe) else "nobody"
+
 func _help(goal: Vector3, title: String) -> void:
 	stuck += 1
-	_say("STUCK at %s going to '%s' %s, %.1f m left, in combat %s; moved there" % [_here(), title, goal, _left(goal), Game.in_combat()])
+	_say("STUCK at %s going to '%s' %s, %.1f m left, in combat %s, touching %s, after %s; moved there" % [_here(), title, goal, _left(goal), Game.in_combat(), _touching(), _after()])
 	_player.global_position = goal + Vector3.UP * 0.3
 
 func _door_ahead() -> Door:
@@ -478,7 +503,9 @@ func _puzzle(room: PuzzleRoom, title: String) -> void:
 			_say("could not throw the stand-in for %s" % room.id)
 	else:
 		var scene := room.get_child(0)
-		if scene.has_method("solve"):
+		if slow > 0.0 and scene is Post1Puzzle:
+			await _strike_slowly(scene)
+		elif scene.has_method("solve"):
 			scene.call("solve")
 		# It turns one piece at a time
 		for i in 3600:
@@ -491,6 +518,25 @@ func _puzzle(room: PuzzleRoom, title: String) -> void:
 		Game.set_flag(StringName("puzzle_" + room.id))
 	await _straight(room, 1.2, title)
 	_hands(true)
+
+## The phrase of the first post: look at a tongue, press the key once, and take one's time over the next.
+func _strike_slowly(post: Post1Puzzle) -> void:
+	_hands(false)
+	var struck: Array[StringName] = []
+	post.instrument.played.connect(func(note: StringName) -> void: struck.append(note))
+	for note: StringName in Phrases.notes(Post1Puzzle.WORD):
+		var tongue: PuzzlePiece = post.instrument.keys[note]
+		var before := struck.size()
+		var time := 0.0
+		while struck.size() == before and time < 8.0:
+			_look(tongue.global_transform * tongue.box.get_center())
+			_bot._key("use", _player.interact.target == tongue and fmod(time, 0.5) < 0.1)
+			await _tick()
+			time += 1.0 / 60.0
+		_bot._key("use", false)
+		for i in int(slow * 60.0):
+			await _tick()
+	_say("struck %s, %.1f s apart; the wall has had %d" % [struck, slow, post.reached])
 
 ## Along the middle of a puzzle room, where there is no navigation mesh on purpose.
 func _straight(room: PuzzleRoom, z: float, title: String) -> void:
@@ -539,6 +585,8 @@ func _here() -> Vector3:
 	return _player.global_position.snapped(Vector3.ONE * 0.1)
 
 func _state() -> String:
+	if not is_instance_valid(_player):
+		return "on the way to the next level"
 	var foes := get_tree().get_nodes_in_group(&"enemy").filter(func(e: Enemy) -> bool: return e.alive and e.is_hunting()).map(func(e: Enemy) -> String: return "%s%s" % [e.id, e.global_position.snapped(Vector3.ONE * 0.1)])
 	return "hp %d, rivets %d+%d, %s%s" % [_player.health, _player.arsenal.loaded(&"rivet_gun"), Game.loadout.reserve.get("rivets", 0), _here(), " hunted by %s" % [foes] if foes else ""]
 

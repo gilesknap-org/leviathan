@@ -65,6 +65,10 @@ func can_use(p: Player) -> bool:
 	return super(p) and going <= 0.0 and _rest <= 0.0
 
 func _use(_player: Player) -> void:
+	Coop.tell(self, &"go")
+
+## On both machines: each minds its own player, the host everything else.
+func coop_told(_what: StringName, _value: Variant) -> void:
 	going = run_time
 	_hurt.clear()
 	Sfx.play(&"switch", global_position, 3.0)
@@ -84,8 +88,11 @@ func _physics_process(delta: float) -> void:
 		_rest = maxf(_rest - delta, 0.0)
 	if what == "ponies":
 		_speed = move_toward(_speed, 2.6 if going > 0.0 else 0.16, delta * 1.4)
-		_turn = fposmod(_turn + _speed * delta, TAU)
-		_deck.global_rotation = Vector3(0, _turn, 0)
+		if Coop.guest:
+			_turn = fposmod(_deck.global_rotation.y, TAU)
+		else:
+			_turn = fposmod(_turn + _speed * delta, TAU)
+			_deck.global_rotation = Vector3(0, _turn, 0)
 		for p in _ponies:
 			p.position.y = 1.45 + sin(_turn * 6.0 + float(p.get_meta(&"phase"))) * 0.24
 
@@ -107,6 +114,8 @@ func _bite(_delta: float) -> void:
 		return
 	for body: Node3D in get_tree().get_nodes_in_group(&"combatant"):
 		if not is_instance_valid(body) or not body.targetable() or not _inside(body.global_position) or _hurt.get(body, -9.0) > _clock - 1.0:
+			continue
+		if Coop.guest and not Coop.mine(body):
 			continue
 		_hurt[body] = _clock
 		var out := ((body.global_position - centre) * Vector3(1, 0, 1)).normalized()

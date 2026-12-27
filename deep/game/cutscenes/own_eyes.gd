@@ -4,6 +4,10 @@ extends Staging
 func marlow() -> Player:
 	return (Game.level as Level).player
 
+## Moss plays on this screen; or is to be looked at in pictures.
+func i_am_moss() -> bool:
+	return Coop.number(marlow()) == 1 or stand_in == 0
+
 ## The first shot: from exactly where the player is looking, away to `to`.
 func out_of_eyes(to: Vector3, look_to: Vector3, options := {}) -> void:
 	var eye := marlow().view.camera
@@ -14,6 +18,9 @@ func out_of_eyes(to: Vector3, look_to: Vector3, options := {}) -> void:
 ## The last shot: comes to rest where the player will stand, looking the way the player will look.
 func into_eyes(at: float, from: Vector3, look: Vector3, after_: Transform3D, options := {}) -> void:
 	player_after = after_
+	if i_am_moss():
+		# With two, Moss stands beside it
+		after_ = CoopPeople.beside(get_world_3d().direct_space_state, after_)
 	var eye := after_.origin + Vector3.UP * PlayerMotor.EYE
 	options.merge({to = eye, look_to = eye - after_.basis.z * from.distance_to(look), fov_to = Settings.vertical_fov()})
 	shot(at, from, look, options)

@@ -283,7 +283,7 @@ def service_stair(L):
     m.span("concrete", (x - 6, y + 2.7, z - 1.75), (x + 3.6, y + 3.3, z + 1.75), bevel=0.04, grime=0.5); m.span("concrete", (x - 6, y - 0.6, z - 1.3), (x + 3.4, y + 0.02, z + 1.3), bevel=0.02, grime=0.6)
     m.span("steel_dark", (x - 6.2, y, z - 1.3), (x - 5.6, y + 2.8, z + 1.3))
     L.mesh(m, name="ServiceStair")
-    L.piece("door_leaf", x + 2.0, y + 0.02, z - 1.05, 78); L.light("caged", x + 3.72, y + 3.0, z, -90, energy=1.6, reach=6)
+    L.piece("door_leaf", x + 2.0, y + 0.02, z - 1.05, 78); L.light("caged", x + 3.72, y + 3.0, z + 1.3, -90, energy=1.6, reach=6)
     L.piece("sign_way_service_tunnel", x + 3.62, y + 3.0, z - 0.0, -90, collide=False)
 
 

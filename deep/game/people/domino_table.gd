@@ -59,8 +59,15 @@ func _lens() -> float:
 
 func _opened() -> void:
 	_new_game()
+	# No stamping among the tiles
+	var with := People.find(get_tree(), opponent)
+	if with:
+		with.pastime = "listen"
 
 func _closed() -> void:
+	var with := People.find(get_tree(), opponent)
+	if with and not MeasureDoor.fetched:
+		with.pastime = "work"
 	_sweep()
 	_box.show()
 
@@ -296,8 +303,9 @@ func _finish() -> void:
 		_move(_theirs[i], Transform3D(Basis.IDENTITY, Vector3((i - (_theirs.size() - 1) * 0.5) * 0.056, 0, 0.2)), false, 0.4)
 	match rules.winner:
 		0:
-			Scores.post(&"dominoes", maxi(Scores.best(&"dominoes"), 0) + 1)
-			say("You win by %d.  Total wins: %d" % [rules.points, Scores.best(&"dominoes")], Look.AMBER)
+			var wins := maxi(Scores.best(&"dominoes"), 0) + 1
+			Scores.post(&"dominoes", wins)
+			say("You win by %d.  Total wins: %d" % [rules.points, wins], Look.AMBER)
 			Sfx.play(&"ui_accept")
 		1: say("Mr Lamb's, by %d. He has written it down." % rules.points)
 		2: say("A draw. There is a form for that.")

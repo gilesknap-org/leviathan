@@ -1,9 +1,10 @@
 class_name Meal extends Interactable
 # A bowl, a mug or a plate on Olwen's counter. Taking one is the choice for this visit; the others go
-# back in the kitchen. Give the ones that belong together the same `table`.
+# back in the kitchen. Give the ones that belong together the same `table`. Of two, each has one, and sees
+# what is there for them.
 
 @export_enum("soup", "tea", "toast") var meal := "soup"
-## Flag that remembers something was chosen here.
+## Flag that remembers something was chosen here, for each: see Meals.whose().
 @export var table := &"ate"
 
 var _model: Node3D
@@ -18,25 +19,43 @@ func _ready() -> void:
 
 func open(table_: StringName) -> void:
 	table = table_
-	visible = not Game.flag(table)
+	visible = not Game.flag(Meals.whose(table, _me()))
+
+func _me() -> int:
+	return Coop.number((Game.level as Level).player)
+
+func can_use(player: Player) -> bool:
+	# The host's own plate may be gone while there is still the other one's
+	return not Game.flag(Meals.whose(table, Coop.number(player))) and (super(player) or not Coop.mine(player))
 
 func use_point() -> Vector3:
 	return global_position + Vector3.UP * 0.06
 
-func _use(_player: Player) -> void:
-	Meals.eat(StringName(meal))
-	Game.set_flag(table)
+func _use(player: Player) -> void:
+	if not can_use(player):
+		return
+	Meals.eat(StringName(meal), player)
+	Game.set_flag(Meals.whose(table, Coop.number(player)))
+	Coop.tell(self, &"eaten", Coop.number(player))
+	Game.save()
+
+func coop_told(_what: StringName, who: Variant) -> void:
 	HouseSound.play(&"cup_drink", self)
+	if who != _me():
+		return
+	if Coop.guest and meal == "toast":
+		Meals.pocket(Game.loadout)
 	Sfx.play(&"injector", null, -14.0, 0.7)
 	Game.item_taken.emit(&"injector", "%s: %s" % [Meals.MENU[StringName(meal)].title, Meals.MENU[StringName(meal)].good])
-	Game.save()
 	for other: Meal in get_tree().get_nodes_in_group(&"meal"):
 		if other.table == table:
-			other.enabled = false
-			var tween := other.create_tween()
-			tween.tween_interval(0.1 if other == self else 0.9)
-			tween.tween_property(other._model, "scale", Vector3.ONE * 0.01, 0.25)
-			tween.tween_callback(other.hide)
+			other._put_away(other == self)
+
+func _put_away(eaten: bool) -> void:
+	var tween := create_tween()
+	tween.tween_interval(0.1 if eaten else 0.9)
+	tween.tween_property(_model, "scale", Vector3.ONE * 0.01, 0.25)
+	tween.tween_callback(hide)
 
 func _soup() -> void:
 	var bowl := Build.paint("cfc6b0", 0.0, 0.2)

@@ -1,8 +1,10 @@
 class_name CoopFoes extends Node
 # Enemies think on the host only. The guest has the same creatures with their minds switched off:
 # they go where the host's went, play what the host's played, and hand every hit to the host.
-# Spit, shock waves, acid and flares are copied as they are made.
+# Spit, shock waves, acid, flares and what is dropped to be picked up are copied as they are made.
 
+## The one behind the grating, which means no harm to whoever is watching. It has no scene of its own.
+const SHOWN := "show_warden"
 const PER_SECOND := 20
 const CHUNK := 40
 const STRIDE := 9
@@ -100,7 +102,7 @@ func _on_node(node: Node) -> void:
 	elif node is Enemy:
 		if Coop.tale._here_now:
 			_enlist.call_deferred(node)
-	elif node is Spit or node is ShockRing or node is AcidPool:
+	elif node is Spit or node is ShockRing or node is AcidPool or node is Pickup and node.dropped:
 		_made.call_deferred(node)
 
 func _enlist(e: Variant) -> void:
@@ -124,12 +126,15 @@ func _announce(id: int) -> void:
 	if e and e.alive:
 		# One that the level came with is known by its place, any other by its kind.
 		var path := CoopWorld.path_of(e) if e.owner else ""
-		_born.rpc_id(Coop.link.other, Coop.tale.epoch, Coop.link.stamp(), id, path, String(e.id), e.global_transform, e.dormant, e.lost.keys(), e.max_health)
+		_born.rpc_id(Coop.link.other, Coop.tale.epoch, Coop.link.stamp(), id, path, SHOWN if e is ShowWarden else String(e.id), e.global_transform, e.dormant, e.lost.keys(), e.max_health)
 
 func greet() -> void:
 	for id: int in _foes:
 		_announce(id)
 	_known.rpc_id(Coop.link.other, Coop.tale.epoch, _foes.keys())
+	for p: Pickup in Game.level.find_children("*", "Pickup", true, false):
+		if p.dropped and not p.is_queued_for_deletion():
+			_lies(p)
 	_boss = 0
 	_on_boss(Game.boss)
 
@@ -159,19 +164,30 @@ func _made(node: Variant) -> void:
 	if not is_instance_valid(node) or not node.is_inside_tree() or not Coop.together():
 		return
 	if node is Spit:
-		var id := _next
-		_next += 1
-		_shots[id] = node
-		_ids[node.get_instance_id()] = id
-		node.tree_exited.connect(func() -> void:
-			_shots.erase(id)
-			if Coop.together():
-				_popped.rpc_id(Coop.link.other, Coop.tale.epoch, id))
-		_spit.rpc_id(Coop.link.other, Coop.tale.epoch, id, id_of(node.thrower), node.global_position, node.velocity, node.mark, node.kind)
+		_spit.rpc_id(Coop.link.other, Coop.tale.epoch, _number(node), id_of(node.thrower), node.global_position, node.velocity, node.mark, node.kind)
 	elif node is ShockRing:
 		_ring.rpc_id(Coop.link.other, Coop.tale.epoch, id_of(node.owner_body), node.global_position, node.reach, node.speed)
 	elif node is AcidPool:
 		_pool.rpc_id(Coop.link.other, Coop.tale.epoch, node.global_position, node.radius, node.life)
+	elif node is Pickup:
+		_lies(node)
+
+## For something that is there only for a while: the guest's goes when this one does.
+func _number(node: Node) -> int:
+	if id_of(node):
+		return id_of(node)
+	var id := _next
+	_next += 1
+	_shots[id] = node
+	_ids[node.get_instance_id()] = id
+	node.tree_exited.connect(func() -> void:
+		_shots.erase(id)
+		if Coop.together():
+			_popped.rpc_id(Coop.link.other, Coop.tale.epoch, id))
+	return id
+
+func _lies(p: Pickup) -> void:
+	_lying.rpc_id(Coop.link.other, Coop.tale.epoch, _number(p), StringName(p.kind), p.item, p.title, p.left if p.left > 0 else p.amount, p.lands if p.lands != Vector3.INF else p.global_position)
 
 func _physics_process(delta: float) -> void:
 	_tick += 1
@@ -236,10 +252,10 @@ func _born(at: int, sent: float, id: int, path: String, kind: String, place: Tra
 	var e := CoopWorld.node_at(path) as Enemy if path else null
 	if not e:
 		var scene := "res://enemies/%s.tscn" % kind
-		if not kind.is_valid_identifier() or not ResourceLoader.exists(scene):
+		if kind != SHOWN and (not kind.is_valid_identifier() or not ResourceLoader.exists(scene)):
 			return
 		_making = true
-		e = (load(scene) as PackedScene).instantiate()
+		e = ShowWarden.new() if kind == SHOWN else (load(scene) as PackedScene).instantiate()
 		e.dormant = dormant
 		Game.level.add_child(e)
 		_making = false
@@ -436,6 +452,26 @@ func _pool(at: int, place: Vector3, radius: float, life: float) -> void:
 		pool.life = life
 		Game.level.add_child(pool)
 		pool.global_position = place
+
+## Only to be seen: whoever walks over it, the host hands it out.
+@rpc("authority", "call_remote", "reliable")
+func _lying(at: int, id: int, kind: StringName, item: StringName, title: String, amount: int, place: Vector3) -> void:
+	if not Coop.tale.here(at) or foe(id):
+		return
+	var p := Pickup.new()
+	p.kind = kind
+	p.item = item
+	p.title = title
+	p.amount = amount
+	p.dropped = true
+	p.name = "Dropped%d" % id
+	_ids[p.get_instance_id()] = id
+	_shots[id] = p
+	Game.level.add_child(p)
+	# Not before: coming into the tree would switch it on again
+	p.set_physics_process(false)
+	p.global_position = place
+	p.reset_physics_interpolation()
 
 func _flare(node: Variant) -> void:
 	if is_instance_valid(node) and node.is_inside_tree():

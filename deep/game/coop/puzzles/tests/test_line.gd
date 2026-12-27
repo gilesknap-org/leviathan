@@ -1,7 +1,7 @@
 extends RefCounted
 # The Line by itself: what it does to two people on an empty stage.
 
-const CASES := ["hang", "haul", "tow", "swing", "pump", "solo_swing", "wrap", "drop", "leap", "clip_rules", "leash", "stray"]
+const CASES := ["hang", "haul", "tow", "swing", "pump", "solo_swing", "wrap", "drop", "leap", "clip_rules", "leash", "stray", "two_ways", "seen"]
 
 var _bad: Array[String] = []
 var s: CoopStage
@@ -286,3 +286,49 @@ func stray() -> void:
 	s.b.queue_free()
 	await s.ticks(5)
 	_check(not s.line.strung(), "a partner who left should free the line")
+
+## The other machine has the line round a corner that this one does not see: it must count here too, for as long as it does
+## there. Else one of the two is held by a line that hangs slack in the hands of the other.
+func two_ways() -> void:
+	await _over(4.0)
+	var l := s.line
+	var theirs := l.path.lay()
+	_check(not theirs.is_empty(), "the line should bend at the lip")
+	theirs.insert(0, l.points[0] + Vector3(1.5, 0.5, 0.0))
+	var own := l.used
+	l._lay = theirs
+	var least := INF
+	for i in 90:
+		await s.ticks(1)
+		l._measure()
+		l._agree()
+		if i > 40:
+			least = minf(least, l.used)
+	_note("%.2f m by itself, %.2f m the other way round" % [own, least])
+	_check(least > own + 0.5, "the way round of the host counts for a moment only: %.2f m, by itself %.2f m" % [least, own])
+	l._measure()
+	l._lay = l.path.lay()
+	l._agree()
+	_check(l.used < own + 0.3, "the line has not come back to its own way: %.2f m, was %.2f m" % [l.used, own])
+
+## Drawn well clear of the eye, whether one crouches with it, hangs from it or turns about on it.
+func seen() -> void:
+	await _over(5.0)
+	s.pa.hold(&"crouch")
+	await s.secs(0.5)
+	# That was a second press, so they stand loose by now: brace again, and stay down.
+	if not LineTool.of(s.a).braced:
+		s.pa.tap(&"crouch")
+		await s.secs(0.5)
+	var view: LineView = s.line.find_children("*", "LineView", true, false)[0]
+	for who: Player in [s.a, s.b]:
+		who.view.camera.make_current()
+		await s.secs(0.5)
+		var near := 9.0
+		for i in 90:
+			who.view.set_facing(i * TAU / 90.0, -0.6)
+			await s.get_tree().process_frame
+			for p: Vector3 in view.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+				near = minf(near, p.distance_to(who.view.camera.global_position))
+		_note("%s, eye at %.2f: nearest %.2f m" % [who.name, who.motor.eye, near])
+		_check(near > 0.25, "the Line is drawn %.2f m from the eye of %s" % [near, who.name])

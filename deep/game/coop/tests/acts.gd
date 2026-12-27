@@ -464,6 +464,50 @@ func things() -> void:
 	await until(func() -> bool: return not lift.at_end and lift.global_position.y < 0.15)
 	await compare("things")
 
+const CLUE := &"d1_tunnel_two"
+
+func _clue_kept(when: String) -> void:
+	# The level may have given one of its own.
+	var all := Clues.by_place().filter(func(e: Dictionary) -> bool: return e.title == "Service tunnel")
+	check(all.size() == 1 and all[0].text == "“The shutters need power. The Line carries it. So does water.”",
+		"%s, what Tully said is in this one's journal, once: %s" % [when, all])
+
+## Tully's clue reaches both journals; each hears it again alone, and it stays one clue.
+func clues() -> void:
+	await meet("go")
+	check(String(CLUE) not in Clues.so_far(), "nothing is given away beforehand: %s" % [Clues.so_far()])
+	if host:
+		Story._zone_clock = Story.QUIET
+		Story.direct(CLUE)
+	check(await until(func() -> bool: return Clues.last() == String(CLUE), 30.0), "Tully gives both a clue")
+	# Once he has finished
+	await until(func() -> bool: return level.hud._again.modulate.a > 0.9, 20.0)
+	check(level.hud._again.modulate.a > 0.9, "each is shown the button for hearing it again")
+	check(await until(func() -> bool: return not Story._speaking and Story._captions._back.modulate.a < 0.05, 15.0), "the subtitles go")
+	_clue_kept("afterwards")
+	for one: String in ["guest", "host"]:
+		await meet(one + "_asks")
+		var lines := [0]
+		var count := func(_id: StringName) -> void: lines[0] += 1
+		Story.line_started.connect(count)
+		if side.who == one:
+			key(KEY_T, true)
+			await wait(0.1)
+			key(KEY_T, false)
+			check(Story._speaking and Story._captions._text.text.begins_with("The shutters need power"), "one press says it again")
+		var heard := await until(func() -> bool: return Story._speaking, 1.2)
+		check(heard == (side.who == one), "to the %s alone" % one)
+		check(lines[0] == 0, "and as nothing new")
+		Story.line_started.disconnect(count)
+		await meet(one + "_heard")
+		await until(func() -> bool: return not Story._speaking, 10.0)
+	if host:
+		Story._say(CLUE, Story.find_line(CLUE))
+	check(await until(func() -> bool: return Story._speaking, 5.0), "he says it a second time")
+	await until(func() -> bool: return not Story._speaking, 10.0)
+	_clue_kept("said twice")
+	await compare("clues")
+
 ## A warden after the truce is in neither one's way, on either machine; before it and after it, it is.
 func friend() -> void:
 	me.invulnerable = true
@@ -857,6 +901,8 @@ func rejoin() -> void:
 		check(await until(func() -> bool: return partner.visible and me.global_position.distance_to(partner.global_position) < 4.0, 3.0), "beside the host")
 		check(level.get_node("PowerSwitch").is_on, "with the world as it now is")
 		check(Game.loadout.has_weapon(&"rivet_gun"), "and what Moss carried")
+		if "clues" in side.plan:
+			_clue_kept("back in the game")
 	await meet("in")
 	await wait(0.5)
 	var apart := me.global_position.distance_to(partner.global_position)
@@ -897,6 +943,8 @@ func alone() -> void:
 	check(not level.player is CoopPlayer, "as in a solo game")
 	check(level.get_node_or_null("ForOne") != null and level.get_node_or_null("ForTwo") == null, "with the level laid out for one")
 	check(Game.loadout.has_weapon(&"rivet_gun"), "still armed")
+	if "clues" in side.plan:
+		_clue_kept("alone")
 
 ## A guest that means harm: everything it can send is sent wrong, and the host must not mind.
 func hostile() -> void:
@@ -973,24 +1021,143 @@ func hostile() -> void:
 	await meet("over")
 
 ## Any level of the game: work everything in it that can be worked, and see that both still agree.
-func real() -> void:
+## Join, and open the level that was asked for.
+func _in_there(guns: Array[StringName] = [&"spanner", &"rivet_gun", &"breacher"]) -> bool:
 	impatient()
 	if host:
 		check(Coop.open_game(side.port) == "", "the host opens a game")
 		await meet("open")
 		await until(func() -> bool: return Coop.link.other != 0, 15.0)
-		for id: StringName in [&"spanner", &"rivet_gun", &"breacher"]:
+		for id in guns:
 			Game.loadout.give_weapon(id)
 			Game.loadout.loaded[id] = 12
-		Game.loadout.reserve = {rivets = 120, shells = 40}
+		if guns.size() > 1:
+			Game.loadout.reserve = {rivets = 120, shells = 40}
 		Game.start_level(side.real)
 	else:
 		await meet("open")
 		Coop.join("127.0.0.1:%d" % side.port)
 	if not check(await until(func() -> bool: return settled_now() and level != null, 90.0), "both are in %s" % side.real):
-		return
+		return false
 	await sit_through()
 	await meet("in")
+	return true
+
+## The first seconds of a level: when each has what. WAYS: a new game; "saved", the host carries on a saved one; "again", the guest
+## comes back into one that goes on.
+func first() -> void:
+	impatient()
+	var still := float(OS.get_environment("STILL"))
+	Game.entering.connect(func(_id: StringName) -> void:
+		await wait(0.2)
+		OS.delay_msec(int(still * 1000.0)))
+	# The guest is there, and stands still again and again for its first pictures, as with a slow card
+	var draws := float(OS.get_environment("DRAWS"))
+	if not host and draws > 0.0:
+		Game.level_started.connect(func(_level: Node) -> void:
+			# Without a screen the first pictures are three
+			while Game.drawing:
+				OS.delay_msec(int(draws * 1000.0 / 3.0))
+				await get_tree().process_frame)
+	# The line fails for a moment, just as the host tells where the game is
+	var blink := float(OS.get_environment("BLINK"))
+	if host and blink > 0.0:
+		Coop.tale.readied.connect(func() -> void:
+			var out: String = side.folder.path_join("cable_out")
+			FileAccess.open(out, FileAccess.WRITE).store_string("x")
+			await wait(blink)
+			DirAccess.remove_absolute(out))
+	await _host_and_guest(func() -> void:
+		if side.real == "l1_station":
+			Game.new_game(Tuning.STANDARD)
+		else:
+			Game.start_level(side.real))
+	await _watch("new")
+	var ways := OS.get_environment("WAYS").split("+")
+	if "saved" in ways:
+		var marks := level.find_children("*", "Checkpoint", true, false)
+		var mark: Checkpoint = marks[marks.size() / 2]
+		me.place(Transform3D(Basis(), mark.global_position + Vector3(0.7 if host else -0.7, 0.2, 0)))
+		await wait(1.0)
+		if host and Game.checkpoint_id != StringName(level.get_path_to(mark)):
+			mark.activate()
+		await wait(2.0)
+		note("saved at %s, %s" % [Game.checkpoint_id, Game.objective])
+		await meet("saved")
+		if host:
+			await wait(0.5)
+		Game.to_title()
+		await until(func() -> bool: return Game.level == null and not Game.is_busy() and not Coop.active, 15.0)
+		await wait(1.0)
+		await _host_and_guest(Game.continue_game, "_saved")
+		await _watch("saved")
+	if "again" in ways:
+		if not host:
+			Game.to_title()
+			await until(func() -> bool: return Game.level == null and not Game.is_busy(), 15.0)
+			await wait(1.0)
+		else:
+			await until(func() -> bool: return Coop.link.other == 0, 30.0)
+		await meet("gone")
+		if not host:
+			Coop.join("127.0.0.1:%d" % side.port)
+		await until(func() -> bool: return Coop.link.other != 0, 25.0)
+		await _watch("again")
+
+func _host_and_guest(start: Callable, name_ := "") -> void:
+	if host:
+		check(Coop.open_game(side.port) == "", "the host opens a game")
+	await meet("open" + name_)
+	if not host:
+		Coop.join("127.0.0.1:%d" % side.port)
+	check(await until(func() -> bool: return Coop.link.other != 0, 20.0), "they are together")
+	if host:
+		await wait(1.0)
+		start.call()
+
+## When each has what, counted from its level's being there, and what both know when nothing has come for 12 s.
+func _watch(way: String) -> void:
+	await until(func() -> bool: return is_instance_valid(Game.level) and Coop.active and Coop.tale._here_now, 90.0)
+	var from := Time.get_ticks_msec()
+	var was := {}
+	var course: Array = []
+	var peer: ENetPacketPeer = Coop.link._peer.get_peer(Coop.link.other)
+	var slow := 0
+	var last := from
+	var seen := 0.0		# when everything had been drawn once under the black, and when all was known
+	var knew := 0.0
+	# Not by the clock: a picture that stood still is no quiet time
+	var quiet := 0.0
+	while is_instance_valid(level) and Time.get_ticks_msec() - from < 90000 and (quiet < 12.0 or not Game.objective or not Coop.tale.settled()):
+		var again := int(peer.get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME) + 4.0 * peer.get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME_VARIANCE))
+		slow = maxi(slow, again)
+		var now := {loading = Game.is_busy(), drawing = Game.drawing, settled = Coop.tale.settled(), objective = Game.objective, known = Coop.foes.count(),
+			there = level.find_children("*", "Enemy", true, false).size(), movers = Coop.world.movers.size(), scene = String(Coop.tale._scene),
+			partner = is_instance_valid(partner) and partner.visible, moves = is_instance_valid(me) and me.controlled}
+		for k: String in now:
+			if was.get(k) != now[k]:
+				last = Time.get_ticks_msec()
+				quiet = 0.0
+				if k == "drawing":
+					seen = (last - from) / 1000.0
+				elif k == "settled" and now[k]:
+					knew = (last - from) / 1000.0
+				course.append("%s %.2f s  %s: %s%s" % [way, (last - from) / 1000.0, k, now[k], "; a lost packet again after %d ms" % again if k in ["settled", "loading"] else ""])
+		was = now
+		await get_tree().process_frame
+		quiet += minf(get_process_delta_time(), 0.1)
+	for line: String in course:
+		note(line)
+	note("%s: a lost packet is sent again after up to %d ms" % [way, slow])
+	# Each of the two asks the line for up to 3 s. That is for a line which stays bad, not for one that is only long
+	if not host:
+		check(knew - seen < 2.5 + 4.0 * Coop.link.round_trip, "%s: told %.1f s after the last picture of the loading, with %d ms there and back" % [way, knew - seen, Coop.link.round_trip * 1000.0])
+	await meet("looked_" + way)
+	await compare(way)
+
+func real() -> void:
+	if not await _in_there():
+		return
 	me.invulnerable = true
 	await compare("start")
 	note("%d things are moved by the host" % Coop.world.movers.size())
@@ -1218,3 +1385,1121 @@ func _process(_delta: float) -> void:
 
 func settled_now() -> bool:
 	return Coop.together() and Coop.tale.settled() and not Game.is_busy() and not Story.in_cutscene
+
+# ---- the ending --------------------------------------------------------
+
+## Skipped by the two at the start, among friends, while she rises, at the rail, as she dives and by the radio; then as the
+## level itself plays it.
+func ending() -> void:
+	if not await _in_there():
+		return
+	_impatient = false
+	me.invulnerable = true
+	for at: float in [0.5, 9.0, 36.0, 45.5, 60.0, 72.0]:
+		await _skip_ending(at, func() -> void: Story.cutscene(&"cs_ending"))
+		check(await until(func() -> bool: return me.controlled), "both can move again")
+		check(get_viewport().get_camera_3d() == me.view.camera, "and see with their own eyes")
+	await compare("after")
+	await _skip_ending(20.0, func() -> void: level._aboard())
+	check(await until(func() -> bool:
+		if Engine.get_process_frames() % 30 == 0:
+			key(KEY_E, Engine.get_process_frames() % 60 == 0)
+		return level.hud._open is Summary, 60.0), "both come to the summary")
+	key(KEY_E, false)
+
+func _skip_ending(at: float, begin: Callable) -> void:
+	await meet("begin%d" % at)
+	var before := _cast()
+	if host:
+		begin.call()
+	if not check(await until(func() -> bool: return Story.in_cutscene, 30.0), "the ending plays for both"):
+		return
+	Engine.time_scale = 4.0
+	await get_tree().create_timer(at, true).timeout
+	Engine.time_scale = 1.0
+	await meet("there%d" % at)
+	if host:
+		key(KEY_E, true)
+		await wait(1.5)
+	check(Story.in_cutscene, "one alone cannot skip it at %.1f s" % at)
+	await meet("alone%d" % at)
+	key(KEY_E, true)
+	check(await until(func() -> bool: return not Story.in_cutscene, 6.0), "both together can")
+	key(KEY_E, false)
+	await wait(0.3)
+	check(_cast() == before and not (level.get("ending") as Node3D).visible, "nothing of it is left")
+
+func _cast() -> int:
+	return level.find_children("*", "", true, false).filter(func(n: Node) -> bool: return n is CoopExtra or n is Actor or n is Staging).size()
+
+# ---- ways out ----------------------------------------------------------
+
+## The way out of a level waits until both are there and on their feet.
+func way_out() -> void:
+	if not await _in_there():
+		return
+	me.invulnerable = true
+	var far := me.global_transform
+	Game.toast.connect(func(text: String, _icon: StringName) -> void: _toasts.append(text))
+	match side.real:
+		"kettle":
+			var door: Interactable = level.find_children("*", "KettleExit", true, false).filter(func(d: KettleExit) -> bool: return d.is_the_way())[0]
+			await _by_hand(door, far, door.to_global(Vector3(0.35 if host else -0.35, 0.1, -1.1)), func() -> bool: return level.finished or level.hud._open != null)
+		"heights":
+			var car: HeightsCableCar = level.find_child("CableCar", true, false)
+			if host:
+				level.call(&"_on_slot", me)
+			check(await until(func() -> bool: return car.open), "its gate opens on both machines")
+			await wait(1.5)
+			await _on_foot(car._pad, far, func() -> bool: return car.away)
+		"garden":
+			Game.set_flag(&"garden_open")
+			await _on_foot(level.find_child("Leave", true, false), far, func() -> bool: return level.finished)
+		"l4_fever":
+			await _on_foot(level.find_child("TheEnd", true, false), far, func() -> bool: return level.finished)
+		"topside":
+			var hole: TopsideBlowhole = level.find_child("Blowhole", true, false)
+			for f: StringName in [&"topside_saddle", &"topside_drill", &"puzzle_lens", &"topside_rope", &"topside_biscuit"]:
+				Game.set_flag(f)
+			await sit_through()
+			check(await until(func() -> bool: return hole.open > 0.9 and hole._why_not() == "", 40.0), "the way down is open")
+			await _by_hand(hole._rope, far, hole._rope.global_position + Vector3(0.6, -0.3, 0.7 if host else -0.7), func() -> bool: return level.finished)
+		"l3_cisterns":
+			var stand: CisternFinale = level.get("_finale")
+			await _down_at_the_end(func() -> void:
+				stand._player = me
+				stand._stop(), func() -> bool: return &"cs_eye" in _scenes)
+		"l5_engine":
+			await _down_at_the_end(func() -> void: level.call(&"_said_go"), func() -> bool: return bool(Game.flag(&"l5_answered")))
+			var rope: Interactable = level.get_node("Play/RopeUse")
+			me.place(Transform3D(Basis(), rope.global_position + Vector3(0.8, 0.5, 0.0)) if host else far)
+			check(await until(func() -> bool: return not rope.everyone_here()), "the rope waits for the other")
+
+var _toasts: Array[String] = []
+
+func _stand(at: Vector3) -> void:
+	me.velocity = Vector3.ZERO
+	me.place(Transform3D(me.global_basis, at))
+
+## A way out with a button: neither one alone nor two of whom one is down.
+func _by_hand(door: Interactable, far: Transform3D, near: Vector3, gone: Callable) -> void:
+	var asks := "Wait for " + Coop.partner_name()
+	for turn in 2:
+		await meet("door%d" % turn)
+		if host == (turn == 0):
+			_stand(near)
+		else:
+			me.place(far)
+		check(await until(func() -> bool: return door.prompt(me) == asks), "with only one there it says '%s'" % door.prompt(me))
+		await meet("asked%d" % turn)
+		if host and turn == 0:
+			door.use(me)
+		elif not host and turn == 1:
+			Coop.people.use(door)
+		await wait(1.5)
+		check(not gone.call(), "and lets nobody through")
+	await meet("together")
+	_stand(near)
+	check(await until(func() -> bool: return door.prompt(me) != asks), "with both there it says '%s'" % door.prompt(me))
+	await _fall()
+	check(await until(func() -> bool: return door.prompt(me) == asks), "with the host down it waits again")
+	await _rise()
+	await until(func() -> bool: return door.can_use(me) and door.ready_to_use() and door.prompt(me) != asks, 20.0)
+	await meet("up_again")
+	if not host:
+		Coop.people.use(door)
+	check(await until(gone, 20.0), "and then the guest opens it for both")
+
+## A way out that is walked into.
+func _on_foot(door: TriggerVolume, far: Transform3D, gone: Callable) -> void:
+	var at := door.global_position + Vector3(0.4 if host else -0.4, 0.1 - door.size.y * 0.35, 0)
+	for turn in 2:
+		await meet("way%d" % turn)
+		if host == (turn == 0):
+			_stand(at)
+		else:
+			me.place(far)
+		_toasts.clear()
+		if host:
+			check(await until(func() -> bool: return door.has_player()), "one is there")
+		await wait(1.5)
+		check(not gone.call(), "and the way out waits")
+		check(_toasts.has("Wait for " + Coop.partner_name()) == (host == (turn == 0)), "whoever is in it is told so: %s" % [_toasts])
+	await meet("alone_no_more")
+	if host:
+		me.invulnerable = false
+		await _hurt()
+		check(me.down, "the host is down")
+	await meet("host_down")
+	_stand(at)
+	await wait(2.0)
+	check(not gone.call(), "with both there and one of them down it still waits")
+	await _rise()
+	check(await until(gone, 12.0), "and then both leave")
+
+func _hurt() -> void:
+	me.invulnerable = false
+	await until(func() -> bool: return me._shield <= 0.0)
+	for i in 2:
+		me.take_hit(Hit.make(80.0, &"melee", null, me.aim_point(), Vector3.BACK))
+	await until(func() -> bool: return me.down, 2.0)
+
+func _fall() -> void:
+	await meet("before_fall")
+	if host:
+		await _hurt()
+	check(await until(func() -> bool: return me.down if host else partner.down), "the host is down")
+	await meet("fallen")
+
+func _rise() -> void:
+	await meet("before_rise")
+	if host:
+		Coop.people.stand_up()
+		me.invulnerable = true
+	check(await until(func() -> bool: return me.alive and partner.alive), "both are up")
+	await meet("risen")
+
+## Something the story does by itself, while the host is down: it must come after all, once they are up.
+func _down_at_the_end(begin: Callable, came: Callable) -> void:
+	await _fall()
+	begin.call()
+	await wait(17.0)
+	check(not came.call(), "nothing goes on over somebody who is down")
+	await _rise()
+	check(await until(came, 20.0), "and once they are up, it does")
+
+# ---- the model village -------------------------------------------------
+
+## One drives, one has the levers, and for the last train they change places. Keys and eyes only, but for getting there.
+func railway() -> void:
+	if not await _in_there():
+		return
+	me.invulnerable = true
+	var room: RailwayPuzzle = level.find_children("*", "RailwayPuzzle", true, false)[0]
+	var frame := room.frame
+	if not check(frame != null and not frame.one, "the railway is laid out for two"):
+		return
+	await meet("in")
+	_at_the_table(room, host)
+	await wait(1.0)
+	check(not room.piece("Send").enabled and not room.piece("Points_0").enabled and frame._go.enabled, "GO is there to be held, and the points have their levers")
+	# Nobody at the levers: to the quarry, and home by itself.
+	await _send_together(room, RailwayPuzzle.FISH, host, -1)
+	check(room.sent.is_empty(), "with no hand on a lever the fish comes home again: %s" % [room.sent])
+	for i in 3:
+		var t: int = [RailwayPuzzle.FLOUR, RailwayPuzzle.BOOKS, RailwayPuzzle.FISH][i]
+		var driving := host if i < 2 else not host
+		await meet("train%d" % i)
+		if i == 2:
+			_at_the_table(room, driving)
+			await wait(1.0)
+		await _send_together(room, t, driving, RailwayPuzzle.HOME_OF[t])
+		check(await until(func() -> bool: return room.sent.size() == i + 1 and room.sent[i] == [t, RailwayPuzzle.HOME_OF[t]]), "train %d has arrived: %s" % [t, room.sent])
+		var theirs := await swap("agree%d" % i, {points = frame.points(), at = room.car(t, 0).position.snappedf(0.01)})
+		if i < 2:
+			check(theirs.points == frame.points() and theirs.at.distance_to(room.car(t, 0).position) < 0.03, "both see it there, with the points the same: %s, %s" % [frame.points(), theirs])
+	check(await until(func() -> bool: return room.is_solved and bool(Game.flag(&"puzzle_railway")), 6.0), "the village has all it wants")
+	check(await until(func() -> bool: return frame.one and not frame._covers[0].visible, 5.0), "and the canvas comes off")
+
+func _at_the_table(room: RailwayPuzzle, driving: bool) -> void:
+	_stand(room.to_global(Vector3(-1.9, 0.05, -2.9) if driving else Vector3(-0.8, 0.05, -8.6)))
+
+## Hold on to it with the use key for as long as `on` says.
+func _hold_on(h: Handle, on: bool) -> void:
+	if on:
+		face(h.use_point())
+	if on != _pressing.get(h, false):
+		if on and me.interact.target != h:
+			return
+		_pressing[h] = on
+		key(KEY_E, on)
+
+var _pressing := {}
+
+## `to` is the end it should come to, -1 if nobody helps it there.
+func _send_together(room: RailwayPuzzle, t: int, driving: bool, to: int) -> void:
+	var frame := room.frame
+	var name_ := "sent%d_%d" % [t, to]
+	if driving:
+		var wheel := room.piece("Turntable")
+		for i in 6:
+			if wheel.value == RailwayPuzzle.STALLS.find(t):
+				break
+			face(wheel.global_position)
+			await until(func() -> bool: return me.interact.target == wheel, 2.0)
+			await hold(KEY_E, 0.08)
+			await wait(0.5)
+		check(wheel.value == RailwayPuzzle.STALLS.find(t), "the turntable is at stall %d" % wheel.value)
+	check(await until(func() -> bool: return room.at("Turntable") == RailwayPuzzle.STALLS.find(t), 12.0), "both see the turntable there")
+	await meet(name_)
+	var began := Time.get_ticks_msec()
+	var set_off := false
+	var stood := 0
+	while Time.get_ticks_msec() - began < 60000:
+		set_off = set_off or frame.train == t
+		if set_off and frame.train < 0:
+			break
+		if driving:
+			# Waits before the second points until the arrow over them shows the way.
+			var stop := to >= 0 and frame.side >= 0 and frame.inner < 0 and frame.u > SignalFrame.TURN + 1.2 and frame.lies(1 + frame.side) != to % 2 \
+				or to >= 0 and frame.side < 0 and frame.lies(0) != to / 2
+			stood += int(stop)
+			_hold_on(frame._go, not stop and not frame.home)
+		elif to >= 0 and frame.inner < 0:
+			var which := 0 if frame.side < 0 else 1 + frame.side
+			var need: bool = int(frame.rest[which]) != (to / 2 if which == 0 else to % 2)
+			var spot := room.to_global(Vector3(SignalFrame.LEVERS[which] + 0.25, 0.05, -8.6))
+			if need and me.global_position.distance_to(spot) > 0.6:
+				for h in frame._handles:
+					_hold_on(h, false)
+				await walk(spot, 0.4)
+			_hold_on(frame._handles[which], need)
+		await get_tree().process_frame
+	for h: Handle in frame._handles + ([frame._go] as Array[Handle]):
+		_hold_on(h, false)
+	check(set_off and frame.train < 0, "the train has been out and come to rest (%.0f s, held back for %d frames)" % [(Time.get_ticks_msec() - began) / 1000.0, stood])
+	await meet(name_ + "_over")
+	await wait(0.4)
+
+# ---- things to try for fun ---------------------------------------------
+
+## What stands about in the Kettle and in Halden Heights, used by the guest while the host is elsewhere.
+func pastimes() -> void:
+	if not await _in_there():
+		return
+	me.invulnerable = true
+	await call("_pastimes_" + side.real)
+	await meet("done with it")
+	await compare("pastimes")
+
+## Stand on the floor round it, where the game offers it.
+func _go_to(thing: Node3D, off := 1.0) -> void:
+	var at: Vector3 = thing.use_point()
+	var map := me.get_world_3d().navigation_map
+	for far: float in [off, off + 0.5, off + 1.0, off + 1.4]:
+		for i in 12:
+			var want := at + Vector3(sin(i * TAU / 12.0), 0, cos(i * TAU / 12.0)) * far
+			var spot := NavigationServer3D.map_get_closest_point(map, want + Vector3.DOWN)
+			if Vector2(spot.x - want.x, spot.z - want.z).length() > 0.3 or absf(spot.y - at.y + 1.0) > 1.0:
+				continue
+			_stand(spot + Vector3.UP * 0.05)
+			await wait(0.1)
+			face(at)
+			await wait(0.12)
+			if me.interact.target == thing:
+				return
+
+func _guest_uses(thing: Node3D, off := 1.0) -> void:
+	if not host:
+		await _go_to(thing, off)
+		await press(thing)
+
+func _pastimes_kettle() -> void:
+	var kettle := level as Kettle
+	if host:
+		_stand(kettle.find_child("StopDoor", true, false).spawn_transform().origin)
+		Game.set_flag(&"keep_darts")
+		Game.set_flag(&"keep_sourdough")
+		Game.set_flag(&"keep_record")
+	check(await until(func() -> bool: return People.kept(&"record")), "both have brought the record")
+	# The bell
+	var lamb := People.find(get_tree(), &"lamb")
+	await _guest_uses(level.find_children("*", "DeskBell", true, false)[0])
+	check(await until(func() -> bool: return lamb._gesture > 0.0), "the guest rings, and Mr Lamb waves on both machines")
+	await meet("rung")
+	# The jukebox
+	await _guest_uses(kettle.jukebox)
+	check(await until(func() -> bool: return kettle.jukebox.index == 0), "the guest puts a record on for both: %d" % kettle.jukebox.index)
+	await meet("played")
+	# A word with somebody
+	var olwen := People.find(get_tree(), &"olwen")
+	await _guest_uses(olwen.talk_point, 1.3)
+	check(await until(func() -> bool: return olwen.speaking() or Chat.busy() and Chat.current.speaker != null), "the guest speaks to her, and both hear it")
+	check(await until(func() -> bool: return Story._captions._text.text.length() > 5), "and can read it: '%s'" % Story._captions._text.text)
+	await meet("spoken")
+	if host:
+		check(not me.view.camera.current or me.controlled, "the host may still walk about")
+	else:
+		_stand(kettle.find_child("StopStaff", true, false).spawn_transform().origin)
+	check(await until(func() -> bool: return not Chat.busy(), 6.0), "and it ends when the guest walks off")
+	await meet("left her")
+	# Darts, each on their own machine
+	var darts: Darts = level.find_children("*", "Darts", true, false)[0]
+	if not host:
+		await _guest_uses(darts, 2.0)
+		check(await until(func() -> bool: return TableGame.current == darts and not me.controlled), "the guest plays darts")
+	await meet("playing")
+	check(me.controlled == host and TableGame.playing() != host, "and nobody else's screen is taken")
+	if not host:
+		Scores.post(&"darts", 66)
+		Scores.post(&"darts", 999)
+		await wait(0.8)
+		darts.leave(true)
+	check(await until(func() -> bool: return Scores.best(&"darts") == 66), "the score is on the board for both: %d" % Scores.best(&"darts"))
+	await meet("thrown")
+	# Everybody chooses for themselves
+	var had := Game.loadout.injectors
+	var toast := _plate("toast")
+	await meet("hungry")
+	await _guest_uses(toast)
+	if host:
+		check(await until(func() -> bool: return Coop.people.theirs.injectors == had + 1), "the host has noted the guest's toast: %d" % Coop.people.theirs.injectors)
+		await wait(1.5)
+		check(Game.loadout.injectors == had and toast.visible and toast.can_use(me), "and may still choose for themselves")
+	else:
+		check(await until(func() -> bool: return Game.loadout.injectors == had + 1), "the guest has toast: %d after %d" % [Game.loadout.injectors, had])
+		check(await until(func() -> bool: return not toast.visible, 4.0), "and has chosen")
+	await meet("eaten")
+	# The pipes
+	if host:
+		Game.set_flag(Kettle.SCRATCH)
+		kettle.scratch()
+	check(await until(func() -> bool: return kettle._listening and olwen.startled), "everybody listens at once")
+	await until(func() -> bool: return not kettle._listening, 16.0)
+
+## The host at the measuring door and the guest at the dominoes: both want Mr Lamb.
+func measure() -> void:
+	if not await _in_there():
+		return
+	me.invulnerable = true
+	var door: MeasureDoor = level.find_children("*", "MeasureDoor", true, false)[0]
+	var table: DominoTable = level.find_children("*", "DominoTable", true, false)[0]
+	var lamb := People.find(get_tree(), &"lamb")
+	var tully := People.find(get_tree(), &"tully")
+	_stand(door.to_global(Vector3(0, 0.05, -1.0)) if host else table.to_global(Vector3(-1.4, -0.7, -1.0)))
+	await wait(0.5)
+	# The guest plays all the while; the host leaves early
+	if not host:
+		table._use(me)
+	await meet("seated")
+	if host:
+		door._use(me)
+	check(await until(func() -> bool: return lamb.position.distance_to(door.stand) < 0.3, 12.0), "he comes to measure")
+	await meet("beside")
+	if host:
+		door.leave(true)
+	check(await until(func() -> bool: return lamb.position.distance_to(lamb.home) < 0.1 and not lamb.strolling, 12.0), "and goes back")
+	check(lamb.pastime == ("work" if host else "listen"), "no stamping among the guest's tiles: %s" % lamb.pastime)
+	await meet("back")
+	if not host:
+		table.leave(true)
+	await wait(0.5)
+	check(lamb.pastime == "work", "and after the game he stamps: %s" % lamb.pastime)
+	await meet("again")
+	# The guest gets up while he is at the door; the host hurries every line
+	if not host:
+		table._use(me)
+	await meet("seated again")
+	if host:
+		door._use(me)
+		_hurry_along(door)
+	await until(func() -> bool: return lamb.position.distance_to(door.stand) < 0.3, 12.0)
+	if not host:
+		table.leave(true)
+	await wait(0.3)
+	check(lamb.pastime == "listen", "he does not stamp at the door: %s" % lamb.pastime)
+	check(await until(func() -> bool: return not tully.strolling and tully.body._player.current_animation == "more/foot", 30.0), "Tully shows his foot, and stands still for it")
+	check(await until(func() -> bool: return not lamb.strolling and lamb.position.distance_to(lamb.home) < 0.1 and Game.flag(&"measured_k1"), 25.0), "it is written down, and Mr Lamb is back")
+	check(lamb.pastime == "work", "and stamps: %s" % lamb.pastime)
+	await meet("measured")
+
+func _hurry_along(door: MeasureDoor) -> void:
+	while TableGame.current == door:
+		if door._talking:
+			Coop.ask(door, &"next")
+		await wait(0.3)
+
+func _plate(what: String) -> Meal:
+	return get_tree().get_nodes_in_group(&"meal").filter(func(m: Meal) -> bool: return m.meal == what and m.is_visible_in_tree())[0]
+
+## A meal and a measuring for each of the two: the guest first, the host first, and both at once. In the first two the guest
+## goes away in between and comes back.
+func each() -> void:
+	if not await _in_there():
+		return
+	for turn: Array in [["guest", "toast", "toast"], ["host", "soup", "tea"], ["", "soup", "soup"]]:
+		var first: String = turn[0]
+		print("-- %s" % (first + " first" if first else "both at once"))
+		await _new_visit(first)
+		var had := Game.loadout.injectors
+		await meet("hungry " + first)
+		if first:
+			if side.who == first:
+				await _have(turn[1], had)
+				await _be_measured()
+			await meet("first " + first)
+			await _so_far(first == "host", first == "guest", first)
+			if side.who != first:
+				check(_plate(turn[2]).can_use(me), "the table is still laid for the other")
+			if host:
+				var kept: Dictionary = SaveFile.read().flags
+				check(kept.has("ate_k1") == (first == "host") and kept.has("ate_k1_moss") == (first == "guest"), "and that is what is saved")
+			await _away_and_back(first)
+			await _so_far(first == "host", first == "guest", first + " again")
+			if not host:
+				check(Game.loadout.injectors == had + int(first == "guest" and turn[1] == "toast"), "what they have eaten is still theirs: %d after %d" % [Game.loadout.injectors, had])
+			await meet("second " + first)
+			had = Game.loadout.injectors
+			if side.who != first:
+				await _have(turn[2], had)
+				await _be_measured()
+			else:
+				check(get_tree().get_nodes_in_group(&"meal").all(func(m: Meal) -> bool: return not m.can_use(me)), "nobody eats twice")
+				check(not _measuring_door().can_use(me), "or is measured twice")
+		else:
+			await _go_to(_plate("soup"))
+			await meet("spoons")
+			await _have("soup", had, false)
+			var door := _measuring_door()
+			_stand(door.to_global(Vector3(0.35 if host else -0.35, 0.05, -1.1)))
+			await meet("backs")
+			await wait(1.0)
+			door._use(me)
+			await wait(1.5)
+			var other := await swap("at the door", {there = TableGame.current == door})
+			check((TableGame.current == door) != bool(other.there), "one of them stands there")
+			if TableGame.current == door:
+				await _hurry_along(door)
+			else:
+				await until(func() -> bool: return not door._on, 60.0)
+				await _be_measured()
+		await meet("done " + first)
+		await _so_far(true, true, first + " both")
+		var ate := [turn[1], turn[2]] if first != "guest" else [turn[2], turn[1]]
+		check([Meals.eaten(0), Meals.eaten(1)] == [StringName(ate[0]), StringName(ate[1])], "each has what they chose: %s, %s" % [Meals.eaten(0), Meals.eaten(1)])
+		await compare("both " + first)
+	if host:
+		# As on a later visit, when Marlow was not measured on the first
+		var door := _measuring_door()
+		level.chatter_stage = &"k2"
+		Game.flags.erase("measured_marlow")
+		check(await until(func() -> bool: return door._wanted(me), 20.0) and not door._wanted(Coop.people.partner), "Moss does not take Marlow's turn on the next visit")
+		Game.flags["measured_marlow"] = true
+		check(door._wanted(Coop.people.partner), "and with a mark for each the words are for whoever asks")
+	await meet("next visit")
+
+func _measuring_door() -> MeasureDoor:
+	return level.find_children("*", "MeasureDoor", true, false)[0]
+
+## As on arrival, for both.
+func _new_visit(name_: String) -> void:
+	await meet("visit " + name_)
+	var was: int = Coop.tale.epoch
+	if host:
+		for id: String in Game.flags.keys():
+			if id.begins_with("ate_k") or id.begins_with("meal") or id.begins_with("measured_"):
+				Game.flags.erase(id)
+		Game.flags[String(Kettle.SCRATCH)] = true
+		Game.flags.keep_sourdough = true
+		Game.measured.clear()
+		Game.enter_level(Game.level_id)
+	check(await until(func() -> bool: return Coop.tale.epoch == was + 1 and settled_now(), 60.0), "both arrive")
+	await sit_through()
+	me.invulnerable = true
+
+func _have(what: String, had: int, walk_ := true) -> void:
+	var plate := _plate(what)
+	if walk_:
+		await _go_to(plate)
+	await press(plate)
+	check(await until(func() -> bool: return Meals.eaten(0 if host else 1) == StringName(what)), "the %s has %s" % [side.who, what])
+	check(await until(func() -> bool: return not plate.visible, 4.0), "and their table is cleared")
+	check(Game.loadout.injectors == had + int(what == "toast"), "with what it is good for: %d after %d" % [Game.loadout.injectors, had])
+
+func _be_measured() -> void:
+	var door := _measuring_door()
+	_stand(door.to_global(Vector3(0, 0.05, -1.0)))
+	check(await until(func() -> bool: return door.can_use(me), 20.0), "Mr Lamb has time for the %s" % side.who)
+	await press(door)
+	if check(await until(func() -> bool: return TableGame.current == door), "the %s stands there" % side.who):
+		await _hurry_along(door)
+
+## Marks and register, on this machine.
+func _so_far(marlow: bool, moss: bool, name_: String) -> void:
+	await until(func() -> bool: return ("marlow" in Game.measured_so_far()) == marlow and ("moss" in Game.measured_so_far()) == moss)
+	var marks := [&"measured_marlow", &"measured_moss"].map(func(g: StringName) -> bool: return get_tree().get_nodes_in_group(g).any(func(n: Node) -> bool: return n is Node3D and n.is_visible_in_tree()))
+	check(marks == [marlow, moss], "%s: the marks on the door are Marlow's %s, Moss's %s" % [name_, marks[0], marks[1]])
+	check(["marlow" in Game.measured_so_far(), "moss" in Game.measured_so_far()] == [marlow, moss], "%s: and so is the register: %s" % [name_, Game.measured_so_far()])
+
+## The guest leaves the game, and joins again.
+func _away_and_back(name_: String) -> void:
+	await meet("going " + name_)
+	var with: int = Coop.link.other
+	if host:
+		check(await until(func() -> bool: return not Coop.together(), CoopLink.SILENCE + 6.0), "the host is alone")
+		await meet("gone " + name_)
+	else:
+		Coop.leave()
+		Game.to_title()
+		check(await until(func() -> bool: return Game.level == null and not Game.is_busy(), 10.0), "the guest has gone")
+		await meet("gone " + name_)
+		await wait(0.5)
+		check(Coop.join("127.0.0.1:%d" % side.port) == "", "and asks to join again")
+	check(await until(func() -> bool: return Coop.link.other not in [0, with] and settled_now() if host else settled_now() and level != null, 60.0), "both are here again")
+	await sit_through()
+	me.invulnerable = true
+	await meet("here " + name_)
+
+func _pastimes_heights() -> void:
+	if host:
+		Game.set_flag(&"heights_seen_sea")
+		_stand(Vector3(28, 0.1, 0.6))
+	await meet("host away")
+	# The gallery
+	var stall: HeightsGallery = level.get_node("Play/GalleryGame")
+	var rivets := int(Game.loadout.reserve.get(&"rivets", 0))
+	if not host:
+		_stand(Vector3(32, 0.65, 27.2))
+		await wait(0.4)
+		await press(stall)
+	check(await until(func() -> bool: return stall.playing), "the guest starts the gallery for both")
+	check(await until(func() -> bool: return stall._lent == not host), "with the house's rivets for whoever stands there")
+	if not host:
+		await _shoot_a_duck(stall)
+	check(await until(func() -> bool: return stall.points > 0, 12.0), "a duck falls and counts: %d" % stall.points)
+	await wait(0.6)
+	var theirs := await swap("points", {points = stall.points})
+	check(theirs.points == stall.points, "the card says the same on both: %d, %d" % [stall.points, theirs.points])
+	if not host:
+		_stand(Vector3(18, 0.65, 18))
+	check(await until(func() -> bool: return not stall.playing), "it ends when nobody is there")
+	await wait(0.3)
+	check(int(Game.loadout.reserve.get(&"rivets", 0)) == rivets, "and everybody has their own rivets again: %d, %d before" % [int(Game.loadout.reserve.get(&"rivets", 0)), rivets])
+	await meet("shot")
+	# The wheel
+	var wheel: HeightsWheel = level.get_node("Play/Wheel")
+	if not host:
+		_stand(Vector3(-36, 0.1, 7.2))
+		await wait(0.4)
+		await press(wheel._lever)
+	check(await until(func() -> bool: return wheel.holding and wheel._hum != null), "the guest pulls the lever and hears the organ")
+	var car := wheel._cars[0]
+	var was := car.position
+	check(await until(func() -> bool: return car.position.distance_to(was) > 0.4, 12.0), "the wheel turns on both, though the host is far away")
+	if host:
+		wheel.angle = PI - 0.04
+	check(await until(func() -> bool: return wheel.free, 14.0), "he is down, and it runs by itself")
+	await meet("down")
+	if host:
+		for zone: EncounterZone in level.find_children("*", "EncounterZone", true, false):
+			if zone.running:
+				for e in get_tree().get_nodes_in_group(&"enemy"):
+					if e.alive:
+						e.take_hit(Hit.make(9999.0, &"blast", me, e.global_position, Vector3.UP))
+	await wait(1.0)
+	var low := 0
+	for i in wheel._cars.size():
+		if wheel._cars[i].position.y < wheel._cars[low].position.y:
+			low = i
+	var cars := await swap("car", {i = low})
+	low = low if host else int(cars.i)
+	await _ride(wheel._cars[low], Vector3(0.35, 0.05 - HeightsWheel.HANG, 0.0), "the wheel", 12.0)
+	# The swans
+	var swans: HeightsSwans = level.get_node("Play/Swans") if level.has_node("Play/Swans") else get_tree().get_first_node_in_group(&"heights_swans")
+	await _ride(swans._boats[2], Vector3(0.35, 0.05, 0.1), "a swan", 8.0)
+	# A token
+	if host:
+		Game.set_flag(&"heights_arcade_done")
+		_stand(Vector3(28, 0.1, 0.6))
+	var token := level.get_node("Play/TokenArcade") as HeightsToken
+	await until(func() -> bool: return token.visible)
+	var coin := token.get_instance_id()
+	await _guest_uses(token)
+	check(await until(func() -> bool: return not is_instance_id_valid(coin)), "the guest takes a token, and it is gone for both")
+	await meet("token")
+	# The ponies
+	var ponies: HeightsMachine = get_tree().get_nodes_in_group(&"heights_machine").filter(func(m: HeightsMachine) -> bool: return m.what == "ponies")[0]
+	await _guest_uses(ponies)
+	check(await until(func() -> bool: return ponies.going > 0.0), "the ponies start on both")
+	if not host:
+		me.place(Transform3D(Basis(), ponies.centre + Vector3(3.0, 0.4, 0.0)))
+	check(host or await until(func() -> bool: return me.velocity.length() > 6.0, 5.0), "and throw the guest off")
+	await meet("thrown off")
+	# What the host's script does
+	if host:
+		Game.set_flag(&"heights_lights_out")
+		stall.halt()
+	check(await until(func() -> bool: return stall.stopped), "the ducks stand still for both")
+
+## The five in Halden Heights that take the view or the controls of whoever uses them. The other one keeps their own and walks.
+func toys() -> void:
+	if not await _in_there():
+		return
+	me.invulnerable = true
+	if host:
+		Game.set_flag(&"heights_seen_sea")
+	me.arsenal.select(&"spanner")
+	await _toys_golf()
+	await _toys_looking()
+	await _toys_strength()
+	await _toys_lies()
+	await meet("done with it")
+	await compare("toys")
+
+## The guest does `what`; the host walks up and down between two places until it is over, and must have legs and eyes all the
+## time. `watch` runs on both in every frame, with a dictionary to put down what was seen.
+func _meanwhile(name_: String, from: Vector3, to: Vector3, what: Callable, watch := Callable()) -> Dictionary:
+	if host:
+		_stand(from)
+	await meet(name_)
+	var seen := {robbed = 0, way = 0.0, last = me.global_position}
+	var look := func() -> void:
+		if host:
+			seen.robbed += int(not me.controlled or not me.view.camera.current or not me.view.hands.visible)
+			seen.way += me.global_position.distance_to(seen.last)
+			seen.last = me.global_position
+		if watch.is_valid():
+			watch.call(seen)
+	get_tree().process_frame.connect(look)
+	var over: String = side.folder.path_join(name_ + ".over")
+	if host:
+		var turn := 0
+		while not FileAccess.file_exists(over) and turn < 60:
+			turn += 1
+			await walk(to if turn % 2 else from, 0.6, 6.0)
+	else:
+		await what.call()
+		await wait(0.3)
+		FileAccess.open(over, FileAccess.WRITE).store_string("x")
+	get_tree().process_frame.disconnect(look)
+	if host:
+		check(seen.robbed == 0 and seen.way > 3.0, "%s: the host walks %.0f m meanwhile and keeps view and controls (%d frames without)" % [name_, seen.way, seen.robbed])
+	else:
+		check(me.controlled and me.view.camera.current and me.view.hands.visible, "%s: and the guest has theirs again" % name_)
+	await meet(name_ + " over")
+	return seen
+
+## The spanner as a putter, with the mouse button, until the ball is in or eight are used up.
+func _putt_out(course: HeightsGolf) -> void:
+	var hole := course.hole
+	while course.playing and course.hole == hole and not course.done[hole]:
+		if course.rolling or not course._armed:
+			await get_tree().process_frame
+			continue
+		var h: Dictionary = course.holes[hole]
+		var far := course.pos.distance_to(Vector2(h.cup[0], h.cup[1]))
+		var want := pow(clampf((sqrt(2.0 * 1.1 * far) + 0.1) / HeightsGolf.FULL, 0.02, 1.0), 0.8)
+		click(true)
+		await until(func() -> bool: return course.power >= want, 3.0)
+		click(false)
+		await until(func() -> bool: return course.rolling, 2.0)
+	await until(func() -> bool: return not course.playing, 4.0)
+
+func _tee_off(course: HeightsGolf, i: int) -> void:
+	var tee := course._tees[i]
+	_stand(tee.global_position + Vector3(0.0, -0.1, 0.9))
+	await wait(0.4)
+	await press(tee)
+
+func _toys_golf() -> void:
+	var course: HeightsGolf = level.get_node("Play/Course")
+	var ball := course._balls[0]
+	var start := ball.position
+	var seen := await _meanwhile("golf", Vector3(20, 0.1, 0.6), Vector3(26, 0.1, 0.6), func() -> void:
+		await _tee_off(course, 0)
+		check(await until(func() -> bool: return course.playing and course._camera.current and not me.controlled, 3.0), "the guest stands at hole one, on their own screen")
+		# A menu, and back to the ball
+		level.hud._stop_for_player()
+		await wait(0.4)
+		(level.hud._open as Screen).close()
+		await wait(0.4)
+		check(course.playing and not me.controlled and course._camera.current and course.strokes[0] == 0, "a menu in between changes nothing")
+		await wait(0.4)
+		await _putt_out(course)
+		check(course.done[0], "the guest plays it out in %d" % course.strokes[0]),
+	func(s: Dictionary) -> void:
+		s.far = maxf(s.get("far", 0.0), ball.position.distance_to(start))
+		s.closed = s.get("closed", false) or course._theirs == 0 and not course._tees[0].enabled
+		s.leaps = maxf(s.get("leaps", 0.0), ball.position.distance_to(s.get("ball", ball.position)))
+		s.ball = ball.position)
+	check(seen.far > 4.0 and seen.leaps < 1.6, "the ball rolls %.1f m here, %.2f at most in one frame" % [seen.far, seen.leaps])
+	if host:
+		check(seen.closed and not course.playing, "and the hole was the guest's alone")
+	check(await until(func() -> bool: return course.done[0] and Game.flag(&"score_golf") == course.strokes[0]), "hole one is on the card: %s, %s" % [course.strokes, Game.flag(&"score_golf")])
+	# Two at once, each at a hole of their own
+	await meet("two holes")
+	await _tee_off(course, 3 if host else 1)
+	check(await until(func() -> bool: return course.playing and course.hole == (3 if host else 1) and course._theirs == (1 if host else 3)), "each stands at their own hole")
+	await meet("both there")
+	await _putt_out(course)
+	check(await until(func() -> bool: return course.played() == 3, 60.0), "three holes are done: %s" % [course.done])
+	await wait(0.6)
+	var theirs := await swap("card", {strokes = course.strokes, clock = course.clock - Coop.clock(), balls = course._balls.map(func(b: Node3D) -> Vector3: return b.position)})
+	check(theirs.strokes == course.strokes and Game.flag(&"score_golf") == course.total(), "one card for both: %s, %d" % [course.strokes, course.total()])
+	check(absf(theirs.clock) < 0.05 and absf(course.clock - Coop.clock()) < 0.05, "and one clock for mill and cloud")
+	for i in course._balls.size():
+		if theirs.balls[i].distance_to(course._balls[i].position) > 0.12:
+			check(false, "ball %d lies at %s here and %s there" % [i + 1, course._balls[i].position, theirs.balls[i]])
+	# The shaft that swallows the ball and gives it back, and the water, which costs a stroke; then the guest walks off
+	var pipe := course._balls[5]
+	var wet := course._balls[7]
+	seen = await _meanwhile("shaft and water", Vector3(20, 0.1, 0.6), Vector3(26, 0.1, 0.6), func() -> void:
+		await _tee_off(course, 5)
+		await wait(0.3)
+		await _putt_out(course)
+		await _tee_off(course, 7)
+		await until(func() -> bool: return course._armed, 3.0)
+		course.aim = atan2(1.4, 3.2)
+		click(true)
+		await until(func() -> bool: return course.power >= 0.5, 3.0)
+		click(false)
+		await until(func() -> bool: return course.rolling, 2.0)
+		await until(func() -> bool: return not course.rolling and course._armed, 12.0)
+		await hold(KEY_E, 0.1),
+	func(s: Dictionary) -> void:
+		s.gone = s.get("gone", false) or not pipe.visible
+		s.out = maxf(s.get("out", 0.0), wet.position.distance_to(Vector3(36, wet.position.y, -22.3))))
+	theirs = await swap("deep", {strokes = course.strokes, pipe = pipe.position, wet = wet.position, done = course.done})
+	check(seen.gone and pipe.visible and course.done[5], "the ball goes down the shaft and comes out again, in %d" % course.strokes[5])
+	check(seen.out > 1.0 and course.strokes[7] == 2, "the water costs one more: %d (%.1f m out)" % [course.strokes[7], seen.out])
+	check(theirs.strokes == course.strokes and theirs.done == course.done and theirs.pipe.distance_to(pipe.position) < 0.12 and theirs.wet.distance_to(wet.position) < 0.12, "and both see the same afterwards: %s" % [course.strokes])
+	check(await until(func() -> bool: return course._theirs < 0 and course._tees[7].enabled), "the hole is free for either")
+	await meet("dry")
+	# Both reach for the same tee, and whoever gets it goes away again
+	var tee := course._tees[2]
+	_stand(tee.global_position + Vector3(-0.35 if host else 0.35, -0.1, 0.9))
+	await wait(0.4)
+	face(tee.use_point())
+	await meet("same tee")
+	await hold(KEY_E, 0.12)
+	await wait(0.8 + Coop.link.round_trip * 2.0)
+	var who := await swap("same", {playing = course.playing})
+	check(course.playing != who.playing and not tee.enabled, "of two at one tee only one plays (this one: %s)" % course.playing)
+	if course.playing:
+		await hold(KEY_E, 0.1)
+	check(await until(func() -> bool: return not course.playing and course._theirs < 0 and tee.enabled and me.controlled), "and the hole is open again")
+	await meet("golf left")
+
+func _toys_looking() -> void:
+	var scope: HeightsToy = level.get_node("Play/Telescope")
+	var photo: HeightsToy = level.get_node("Play/PhotoBoard")
+	var slide: HeightsToy = level.get_node("Play/Slide")
+	var wheel: HeightsWheel = level.get_node("Play/Wheel")
+	var said := []
+	var hear := func(text: String, _icon: StringName) -> void: said.append(text)
+	Game.toast.connect(hear)
+	var seen := await _meanwhile("telescope", Vector3(20, 0.1, 0.6), Vector3(26, 0.1, 0.6), func() -> void:
+		await _go_to(scope)
+		await press(scope)
+		check(await until(func() -> bool: return is_instance_valid(scope._camera) and scope._camera.current and not me.controlled, 3.0), "the guest looks through the telescope")
+		await wait(1.5)
+		await hold(KEY_E, 0.1),
+	func(s: Dictionary) -> void: s.wave = maxf(s.get("wave", 0.0), wheel._dobbs._wave))
+	check(seen.wave > 8.0, "and Mr Dobbs waves on both: %.1f s" % seen.wave)
+	said.clear()
+	seen = await _meanwhile("photograph", Vector3(-4, 0.1, 0.6), Vector3(-10, 0.1, 0.6), func() -> void:
+		await _go_to(photo)
+		await press(photo)
+		await wait(1.5),
+	func(s: Dictionary) -> void: s.flash = maxf(s.get("flash", 0.0), photo._flash.light_energy))
+	check(seen.flash > 5.0, "the flash is seen by both: %.1f" % seen.flash)
+	check(said.size() == int(not host), "and only the one in the picture is told about it: %s" % [said])
+	Game.toast.disconnect(hear)
+	var top := slide.use_point()
+	seen = await _meanwhile("slide", Vector3(44, 0.1, 0.6), Vector3(50, 0.1, 0.6), func() -> void:
+		await _go_to(slide)
+		await press(slide)
+		check(slide._run >= 0.0 and not me.controlled, "the guest rides the slide")
+		await until(func() -> bool: return slide._run < 0.0, 20.0)
+		await wait(0.6),
+	func(s: Dictionary) -> void:
+		var rider: Player = partner if host else me
+		s.up = s.get("up", false) or rider.global_position.distance_to(top) < 3.0
+		s.path = s.get("path", 0) + int(slide._curve.get_closest_point(rider.global_position).distance_to(rider.global_position) < 0.7)
+		s.low = rider.global_position.y)
+	check(seen.up and seen.low < 1.5 and seen.path > 30, "and is seen to go down it: %s" % [seen])
+	# Both at once, one behind the other
+	await meet("both slide")
+	if not host:
+		await wait(0.7)
+	await _go_to(slide)
+	await press(slide)
+	check(slide._run >= 0.0 and not me.controlled, "both ride")
+	check(await until(func() -> bool: return slide._run < 0.0 and me.controlled, 20.0) and me.global_position.y < 1.5, "and both arrive")
+	await meet("slid")
+
+func _toys_strength() -> void:
+	var game: HeightsStrength = level.get_node("Play/Strength")
+	var spots := [Vector3(46, 0.1, 0.6), Vector3(51, 0.1, 0.6)]
+	# In the pocket, or still lying there
+	var amber := func() -> int:
+		return Game.loadout.amber + level.find_children("*", "Node3D", true, false).filter(func(n: Node) -> bool: return n is Pickup and n.kind == &"amber" and n.global_position.distance_to(game.global_position) < 5.0).size()
+	var before: int = amber.call()
+	var strike := func(least: float) -> void:
+		await until(func() -> bool: return game.playing and game._armed, 3.0)
+		await until(func() -> bool: return pow(0.5 - 0.5 * cos(game._sweep * 3.6), 0.8) > least, 4.0)
+		click(true)
+		await wait(0.1)
+		click(false)
+		await until(func() -> bool: return not game._mine, 8.0)
+	var watch := func(s: Dictionary) -> void:
+		s.high = maxf(s.get("high", 0.0), game._height)
+		if game._card.visible and not game._up and game._goal > 0.0 and game._height > game._goal - 0.02:
+			s.card = game._card._score.text
+		s.kept = s.get("kept", false) or host and game._theirs and not game.can_use(me)
+	var seen := await _meanwhile("strength", spots[0], spots[1], func() -> void:
+		await _go_to(game, 1.3)
+		await press(game)
+		check(await until(func() -> bool: return game.playing and not me.controlled, 3.0), "the guest tries their strength")
+		await strike.call(0.35), watch)
+	var theirs := await swap("score", {high = seen.high, card = seen.get("card", "")})
+	check(seen.high > 0.3 and absf(theirs.high - seen.high) < 0.03, "the puck goes up on both: %.2f, %.2f" % [seen.high, theirs.high])
+	check(seen.get("card", "") != "" and theirs.card == seen.card, "and both read the score: '%s', '%s'" % [seen.get("card", ""), theirs.card])
+	check(int(Game.flag(&"score_strength")) == roundi(game._goal * 100.0), "which is on the board: %s" % Game.flag(&"score_strength"))
+	if host:
+		check(seen.kept, "and nobody else can use it meanwhile")
+	# Two foremen: first the guest plays and the host swings along, then the other way about
+	for turn in 2:
+		var plays := host == (turn == 1)
+		var plate := game.to_global(game.foot)
+		check(await until(func() -> bool: return game._height < 0.02 and not game._theirs, 6.0), "it is free again")
+		_stand(Vector3(game.global_position.x + (-0.5 if plays else 1.0), 0.1, game.global_position.z + (1.2 if plays else 0.6)))
+		await wait(0.4)
+		await meet("plate%d" % turn)
+		if plays:
+			await press(game)
+			await strike.call(0.35)
+		else:
+			me.arsenal.select(&"spanner")
+			face(plate)
+			await until(func() -> bool: return partner.flags & CoopPartner.SWING != 0, 12.0)
+			click(true)
+			await wait(0.1)
+			click(false)
+			await until(func() -> bool: return game._two, 3.0)
+		check(await until(func() -> bool: return game._two and game._card._score.text.contains("Two foremen"), 5.0), "two spanners ring the bell: '%s', %.2f" % [game._card._score.text, game._goal])
+		check(await until(func() -> bool: return bool(Game.flag(&"heights_bell")) and me.controlled, 5.0), "the bell is noted, and both have their legs")
+		await meet("rung%d" % turn)
+	await wait(0.6)
+	check(amber.call() - before == 1, "one piece of amber falls, not one for each: %d" % (amber.call() - before))
+
+## Things the guest's machine has no right to say.
+func _toys_lies() -> void:
+	await meet("lies")
+	var course: HeightsGolf = level.get_node("Play/Course")
+	var game: HeightsStrength = level.get_node("Play/Strength")
+	var was := [course.strokes.duplicate(), course.done.duplicate(), Game.flag(&"score_strength"), Game.flag(&"score_golf")]
+	await until(func() -> bool: return game._height < 0.02, 6.0)
+	if not host:
+		_stand(Vector3(28, 0.1, 0.6))
+		await wait(0.5)
+		for value: Variant in [99, -7, 5, "x", null, [], 1.5, {}]:
+			Coop.ask(course, &"tee", value)
+			Coop.ask(game, &"take", value)
+			Coop.ask(game, &"hit", value)
+			Coop.ask(course, &"ball", value)
+		for value: Variant in [[5, &"in", Vector2(21.8, -22)], [5, &"putt", Vector2(1e6, 0)], [99, &"putt", Vector2.ZERO], ["a", 1, 2], [5, "putt", 3]]:
+			Coop.ask(course, &"card", value)
+		Coop.ask(game, &"hit", 1.0)
+	await wait(1.0 + Coop.link.round_trip)
+	check(was == [course.strokes, course.done, Game.flag(&"score_strength"), Game.flag(&"score_golf")] and course._theirs < 0 and not game._up and not game._theirs, "nothing comes of what is not true")
+
+## What two find who left Station Nine with the spanner only; and the third token, taken while one of them waits on the promenade.
+func cue() -> void:
+	if not await _in_there([&"spanner"]):
+		return
+	me.invulnerable = true
+	if host:
+		Game.set_flag(&"heights_seen_sea")
+	var stall: HeightsGallery = level.get_node("Play/GalleryGame")
+	_stand(Vector3(32.5 if host else 31.5, 0.65, 27.2))
+	await wait(0.4)
+	await meet("at the counter")
+	check(not Game.loadout.has_weapon(&"rivet_gun") and not stall.can_use(me), "no gun, no gallery")
+	if not host:
+		await press(level.get_node("Play/GalleryGun"))
+	check(await until(func() -> bool: return Game.loadout.has_weapon(&"rivet_gun") and level.get_node_or_null("Play/GalleryGun") == null), "the guest takes the gun on the counter, and both have one: %d, %d" % [me.arsenal.loaded(&"rivet_gun"), int(Game.loadout.reserve.rivets)])
+	for turn in 6:
+		await meet("round%d" % turn)
+		me.arsenal.select(&"rivet_gun")
+		if not host:
+			await press(stall)
+		check(await until(func() -> bool: return stall.playing and stall._lent), "both shoot")
+		await _shoot_them(stall)
+		await wait(0.3)
+		if stall.points >= HeightsGallery.TARGET:
+			break
+		await wait(1.0)
+	check(stall.points >= HeightsGallery.TARGET, "won with %d" % stall.points)
+	var fight: EncounterZone = level.get_node("Play/FightArcade")
+	var open := [false]
+	await until(func() -> bool:
+		open[0] = open[0] or stall.can_use(me)
+		return fight.running, 10.0)
+	check(fight.running and stall.stopped and not open[0], "neither can shoot again before the fight")
+	await meet("fight")
+	if host:
+		fight._complete()
+		for e in get_tree().get_nodes_in_group(&"enemy"):
+			if e.alive and e.is_hunting():
+				e.take_hit(Hit.make(9999.0, &"blast", me, e.global_position, Vector3.UP))
+		Game.set_flag(&"heights_arcade_done")
+	check(await until(func() -> bool: return bool(Game.flag(&"heights_arcade_done")) and not Game.in_combat(), 12.0), "it is over")
+	check(not stall.can_use(me), "and the gallery stays shut")
+	# The third token
+	var parade: HeightsParade = level.get_node("Play/Parade")
+	if host:
+		for flag: StringName in [&"heights_token_arcade", &"heights_token_lake", &"puzzle_railway"]:
+			Game.set_flag(flag)
+		_stand(Vector3(6, 0.1, -0.5))
+	var token := level.get_node("Play/RailwayToken") as Interactable
+	check(await until(func() -> bool: return token.can_use(me)), "the railway's token lies there")
+	await wait(1.0)
+	await meet("waiting")
+	check(not parade.begun() and not parade.rolling, "no parade with two")
+	await _guest_uses(token)
+	check(await until(func() -> bool: return bool(Game.flag(&"heights_all_tokens"))), "the guest takes the third")
+	check(await until(func() -> bool: return parade.rolling, 4.0), "and the parade comes, for the host who waits in its way")
+	var mark := (level.get_node("Play/BearingParade") as ObjectiveMarker).active and not (level.get_node("Play/BearingCable") as ObjectiveMarker).active and not (level.get_node("Play/BearingSlot") as ObjectiveMarker).active
+	check(mark, "the way points to the promenade on both")
+	await meet("cue over")
+	await compare("cue")
+
+## The three tokens are pointed out: the winner's view turns to each, the other's is let alone, and the other one takes it.
+func tokens_host() -> void:
+	await _tokens(true)
+
+func tokens_guest() -> void:
+	await _tokens(false)
+
+func _tokens(by_host: bool) -> void:
+	if not await _in_there():
+		return
+	me.invulnerable = true
+	var won := host == by_host
+	var who: Player = me if won else Coop.partner_of(me)
+	if host:
+		Game.set_flag(&"heights_seen_sea")
+	for title: String in ["TokenArcade", "RailwayToken", "TokenLake"]:
+		var token: HeightsToken = level.get_node("Play/" + title)
+		var from: Array = {TokenArcade = [Vector3(14, 0.65, 39.6), Vector3(17, 0.65, 40.0)], RailwayToken = [Vector3(25.0, 0.65, -19.0), Vector3(28.0, 0.65, -18.5)],
+			TokenLake = [Vector3(-37.5, 0.25, 35.0), Vector3(-31.5, 0.25, 35.5)]}[title]
+		var spot: Vector3 = from[0 if won else 1]
+		var turned := [false, 0.0]
+		check(not token.known() and not token.cue.visible, title + ": nothing is said of it before")
+		await meet(title)
+		match title:
+			"TokenArcade":
+				_away_from(token, spot)
+				await meet("fight")
+				var fight: EncounterZone = level.get_node("Play/FightArcade")
+				if host:
+					fight.start()
+					await until(func() -> bool:
+						for e: Enemy in fight._alive.duplicate():
+							if is_instance_valid(e) and e.alive and e.damaged.is_connected(token._on_hit):
+								e.take_hit(Hit.make(9999.0, &"blast", who, e.global_position, Vector3.UP))
+						return fight.done, 60.0)
+					check(fight.done and token._hand == who, "the fight is won by the %s" % ("host" if by_host else "guest"))
+			"RailwayToken":
+				var room: RailwayPuzzle = level.find_children("*", "RailwayPuzzle", true, false)[0]
+				if won:
+					_at_the_table(room, true)
+					await wait(1.0)
+					face(room.frame._go.use_point())
+					await until(func() -> bool: return me.interact.target == room.frame._go, 2.0)
+					await hold(KEY_E, 0.6)
+				await meet("go")
+				if host:
+					check(token._hand == who, "it knows who held GO")
+				_away_from(token, spot)
+				await wait(0.5)
+				await meet("solved")
+				if host:
+					Game.set_flag(&"puzzle_railway")
+			"TokenLake":
+				if host:
+					(level.get_node("Play/FightLove/Stalker0") as Enemy).take_hit(Hit.make(9999.0, &"blast", me, me.global_position, Vector3.UP))
+				await until(func() -> bool: return not Game.in_combat(), 5.0)
+				await meet("quiet")
+				if not won:
+					# The second on the island
+					await until(func() -> bool: return bool(Game.flag(HeightsToken.LAKE)), 8.0)
+				_away_from(token, spot)
+		check(await until(func() -> bool: return token.known(), 40.0), title + ": it is out")
+		var yaw := me.view.yaw
+		var began := Time.get_ticks_msec()
+		var words := false
+		while Time.get_ticks_msec() - began < 9000:
+			await get_tree().process_frame
+			turned[0] = turned[0] or token.cue._turning
+			turned[1] = maxf(turned[1], absf(wrapf(me.view.yaw - yaw, -PI, PI)))
+			words = words or token.cue.visible and token.cue._words.modulate.a > 0.5
+		var off := rad_to_deg(me.view.forward().angle_to(token.global_position - me.view.aim_origin()))
+		if won:
+			check(turned[0] and off < 4.0, "%s: the winner's view turns to it, %.0f degrees, and is %.1f off" % [title, rad_to_deg(turned[1]), off])
+		else:
+			check(not turned[0] and turned[1] == 0.0, "%s: the other's view is let alone, it moved by %.3f degrees" % [title, rad_to_deg(turned[1])])
+		check(token.cue.visible, title + ": both have the mark")
+		# Not while something is being explained, which may be more than one thing in turn
+		check(words or await until(func() -> bool: return token.cue._words.modulate.a > 0.5, 50.0), title + ": both have the words")
+		var before := HeightsLevel.tokens()
+		await meet("shown")
+		if not won:
+			_stand({TokenArcade = Vector3(20.5, 0.65, 39.6), RailwayToken = Vector3(26.7, 0.65, -22.1), TokenLake = Vector3(-34, 0.25, 36.3)}[title])
+			await wait(0.3)
+			await press(token)
+		check(await until(func() -> bool: return level.get_node_or_null("Play/" + title) == null, 4.0), title + ": the other takes it, and it is gone with its mark")
+		await wait(0.5 + Coop.link.round_trip)
+		check(HeightsLevel.tokens() == before + 1, "%s: counted once, %d" % [title, HeightsLevel.tokens()])
+		await meet("taken")
+	await compare("tokens")
+
+## Stand there with one's back to it.
+func _away_from(thing: Node3D, at: Vector3) -> void:
+	_stand(at)
+	me.view.set_facing(atan2(at.x - thing.global_position.x, at.z - thing.global_position.z) + PI, 0.0)
+
+## Until the time is up, one shot every 0.7 s at the best duck near this one's half.
+func _shoot_them(stall: HeightsGallery) -> void:
+	var time := 0.0
+	var mid := 33.3 if host else 30.7
+	while stall.playing:
+		await get_tree().physics_frame
+		time += 1.0 / 60.0
+		var eye := me.view.aim_origin()
+		var pick: HeightsDuck
+		for d: HeightsDuck in stall._ducks:
+			if d.down <= 0.0 and (not pick or d.worth > pick.worth) and absf(d.global_position.x - mid) < 2.4:
+				pick = d
+		if pick:
+			var v: float = HeightsGallery.LANES[pick.lane].v * 1.25
+			face(pick.global_position + Vector3(v * eye.distance_to(pick.global_position) / 55.0, 0.12, 0))
+		click(pick != null and fmod(time, 0.7) < 0.1)
+	click(false)
+
+func _shoot_a_duck(stall: HeightsGallery) -> void:
+	var wait_ := 0.0
+	var pick: HeightsDuck
+	while stall.playing and stall.points == 0 and wait_ < 14.0:
+		await get_tree().physics_frame
+		wait_ += 1.0 / 60.0
+		var eye := me.view.aim_origin()
+		if not pick or pick.down > 0.0 or absf(pick.global_position.x - 32.0) > 3.5:
+			pick = null
+			for d: HeightsDuck in stall._ducks:
+				if d.lane == 0 and d.down <= 0.0 and absf(d.global_position.x - 32.0) < 3.0:
+					pick = d
+			continue
+		var to := pick.global_position + Vector3(1.5 * 1.25 * eye.distance_to(pick.global_position) / 55.0, 0.12, 0)
+		face(to)
+		click(fmod(wait_, 0.7) < 0.1 and wait_ > 0.7)
+	click(false)
+
+## Both stand in it for a while, side by side, and stay there.
+func _ride(on: Node3D, spot: Vector3, what: String, time: float) -> void:
+	await meet("ride " + what)
+	var mine := spot * Vector3(1 if host else -1, 1, 1)
+	_stand(on.global_transform * mine)
+	await wait(1.0)
+	var from := on.global_position
+	var worst := 0.0
+	var apart := 0.0
+	var end := Time.get_ticks_msec() + int(time * 1000.0)
+	while Time.get_ticks_msec() < end:
+		await get_tree().physics_frame
+		worst = maxf(worst, (on.global_transform.affine_inverse() * me.global_position).distance_to(mine))
+		apart = maxf(apart, (on.global_transform.affine_inverse() * partner.global_position).distance_to(mine * Vector3(-1, 1, 1)))
+	check(on.global_position.distance_to(from) > 2.0, "%s carries them %.1f m" % [what, on.global_position.distance_to(from)])
+	check(worst < 0.6 and apart < 0.7, "both stay in %s: this one %.2f m from its place at worst, the other %.2f" % [what, worst, apart])
+	await meet("rode " + what)

@@ -33,6 +33,8 @@ var _footing := Vector3.ZERO
 var _wait := 0.0
 var _lowered := false
 var _paper: ShaderMaterial
+## The bearings of the near side, and where they are.
+var _near := {}
 
 func _ready() -> void:
 	theme = &"garden"
@@ -67,6 +69,8 @@ func _part(id: String) -> Node:
 func _start() -> void:
 	_footing = player.global_position
 	strider = _part("Strider")
+	for id: String in ["GateMarker", "StriderMarker"]:
+		_near[_part(id)] = _part(id).global_position
 	Game.flag_changed.connect(_on_flag)
 	strider.arrived.connect(func(far: bool) -> void:
 		if far:
@@ -75,7 +79,8 @@ func _start() -> void:
 	player.arsenal.weapon_changed.connect(func(_id: StringName) -> void: _lowered = false)
 	_bring_biscuit()
 	_hook(&"Arrive", _arrive)
-	_hook(&"Leave", _end)
+	if _part(&"Leave"):
+		way_out(_part(&"Leave"), _end)
 	var shut := CollisionShape3D.new()
 	shut.name = "PaperShape"
 	var disc := CylinderShape3D.new()
@@ -238,6 +243,10 @@ func _physics_process(delta: float) -> void:
 	if _wait > 0.0:
 		return
 	_wait = 0.25
+	# From the strider's back, and from the far shelf, they lead on instead of back
+	var over := strider and (strider.riding() and strider.at_far or at.z < -200.0 and at.y > -10.0)
+	for mark: Node3D in _near:
+		mark.global_position = (_part("Picnic") as Node3D).global_position if over else _near[mark]
 	if at.y < -45.0:
 		player.velocity = Vector3.ZERO
 		player.global_position = _footing + Vector3.UP * 0.2

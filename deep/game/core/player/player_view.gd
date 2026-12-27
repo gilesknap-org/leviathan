@@ -19,6 +19,10 @@ var lamp := SpotLight3D.new()
 var hands := Node3D.new()
 var assist := AimAssist.new()
 var lamp_on := true
+## With the lamp out, this much of it is left: a low, wide light for a face close by. See MeasureDoor.
+var lamp_low := 0.0
+## The physics step in which the player was last set down somewhere.
+var _set_down := -1
 ## Radians the player has turned this frame, for weapon sway.
 var turned := Vector2.ZERO
 var bob := Vector3.ZERO
@@ -191,12 +195,19 @@ static func shape_stick(raw: Vector2, inner: float, outer: float, curve: float) 
 	var scaled := clampf((amount - inner) / maxf(1.0 - inner - outer, 0.01), 0.0, 1.0)
 	return raw / amount * pow(scaled, curve)
 
+## Be where the player is now: the eye has already moved in this frame, and until the next physics step the smoothed
+## place is still the old one. Otherwise the old place is seen once more.
+func follow() -> void:
+	_set_down = Engine.get_physics_frames()
+	if player:
+		_place(0.0)
+
 func _place(delta: float) -> void:
 	var calm := Settings.on(&"reduce_motion")
 	var gain := 0.0 if calm else Settings.num(&"head_bob")
 	var motor := player.motor
 	var part := Engine.get_physics_interpolation_fraction()
-	var feet := player.get_global_transform_interpolated().origin
+	var feet := player.global_position if _set_down == Engine.get_physics_frames() else player.get_global_transform_interpolated().origin
 	var speed := Vector2(player.velocity.x, player.velocity.z).length()
 	var walking := motor.on_ground and motor.mode == PlayerMotor.Mode.WALK
 	_bob_weight = lerpf(_bob_weight, clampf(speed / 5.0, 0.0, 1.35) if walking else 0.0, 1.0 - exp(-9.0 * delta))
@@ -242,7 +253,7 @@ func _place(delta: float) -> void:
 
 func _light(delta: float) -> void:
 	_pulse = maxf(_pulse - delta * 0.7, 0.0)
-	var energy := 5.5 if lamp_on else 0.0
+	var energy := 5.5 * (1.0 if lamp_on else lamp_low)
 	# On request the lamp breathes towards the objective; see Player.sense().
 	energy += sin(_pulse * PI) * 3.0
 	if player.health < 25.0 and lamp_on:
@@ -255,6 +266,7 @@ func _light(delta: float) -> void:
 	energy *= _narrow
 	lamp.light_energy = lerpf(lamp.light_energy, energy, 1.0 - exp(-18.0 * delta))
 	lamp.visible = lamp.light_energy > 0.05
+	lamp.spot_angle = lerpf(lamp.spot_angle, 50.0 if lamp_low > 0.0 and not lamp_on else 27.0, 1.0 - exp(-18.0 * delta))
 	_fill.light_energy = lerpf(_fill.light_energy, 0.55 if lamp_on else 0.16, 1.0 - exp(-8.0 * delta))
 	lamp.basis = lamp.basis.slerp(Basis.from_euler(Vector3(_dip * 0.6 - turned.y * 1.4, -turned.x * 1.4, 0)), 1.0 - exp(-10.0 * delta))
 

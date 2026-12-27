@@ -168,6 +168,7 @@ func first_visit() -> void:
 	Game.set_flag(&"keep_dominoes")
 	Game.set_flag(&"keep_record")
 	check(k.jukebox.complete(), "the record did not reach the jukebox")
+	await played(k)
 	await darts(k)
 	await dominoes(k)
 	# One meal, and only one
@@ -191,6 +192,54 @@ func first_visit() -> void:
 	check((Game.level as Level).player.health > 105.0, "the soup did nothing, health %s" % (Game.level as Level).player.health)
 	Game.level_paths = {}
 
+## What two people noticed when they played it.
+func played(k: Kettle) -> void:
+	# The record turns about its own middle and does not tumble
+	k.jukebox.select(0, false)
+	await wait(0.2)
+	var disc := k.jukebox._disc
+	var was := disc.basis
+	var off := 0.0
+	for i in 40:
+		await get_tree().process_frame
+		off = maxf(off, was.y.angle_to(disc.basis.y))
+	check(off < 0.01 and was.x.angle_to(disc.basis.x) > 0.05, "the record tumbles by %.0f degrees" % rad_to_deg(off))
+	k.jukebox.select(-1, false)
+	# From close up nothing that hides what is behind it lies across the round window
+	for eye: Vector3 in [Vector3(10.3, 2.45, 6.35), Vector3(12.6, 2.45, 6.4), Vector3(13.35, 2.45, 6.4), Vector3(13.35, 2.45, 5.8), Vector3(13.35, 2.29, 7.0)]:
+		for high: float in [3.0, 2.0, 1.2]:
+			var at := Vector3(k.pale.global_position.x, high, k.pale.global_position.z)
+			check(not _hidden(k, eye, at), "from %s one cannot see what passes the window at %s" % [eye, at])
+	# Nobody has a lamp in the face: Marlow is 1.98 m tall
+	var space := k.get_world_3d().direct_space_state
+	for lamp: Pendant in k.find_children("*", "Pendant", true, false):
+		var least := INF
+		for i in 9:
+			var spot := lamp.global_position + (Vector3.FORWARD.rotated(Vector3.UP, i * PI / 4.0) * 0.45 if i < 8 else Vector3.ZERO)
+			var under := space.intersect_ray(PhysicsRayQueryParameters3D.create(spot, spot + Vector3.DOWN * 3.0, Layers.WORLD))
+			if not under or minf(absf(under.position.y), absf(under.position.y - 0.6)) > 0.03:
+				continue
+			var body := PhysicsShapeQueryParameters3D.new()
+			body.shape = CapsuleShape3D.new()
+			body.shape.radius = PlayerMotor.RADIUS
+			body.shape.height = PlayerMotor.STAND_HEIGHT
+			body.collision_mask = Layers.WORLD
+			body.transform.origin = under.position + Vector3.UP * (PlayerMotor.STAND_HEIGHT * 0.5 + 0.05)
+			if space.intersect_shape(body, 1).is_empty():
+				least = minf(least, lamp.global_position.y - under.position.y)
+		check(least > 2.08, "a lamp hangs %.2f m over the floor at %s" % [least, lamp.global_position])
+
+func _hidden(k: Kettle, from: Vector3, to: Vector3) -> bool:
+	for o: OccluderInstance3D in k.find_children("*", "OccluderInstance3D", true, false):
+		var points := o.occluder.get_vertices()
+		var corners := o.occluder.get_indices()
+		var a := o.to_local(from)
+		var b := o.to_local(to)
+		for i in range(0, corners.size(), 3):
+			if Geometry3D.segment_intersects_triangle(a, b, points[corners[i]], points[corners[i + 1]], points[corners[i + 2]]) != null:
+				return true
+	return false
+
 ## Up to the marks, against the frame, and measured; the first time also walking off halfway.
 func door_frame(k: Kettle, walk_off := false) -> void:
 	var door := k.find_child("Measure", true, false) as MeasureDoor
@@ -210,21 +259,34 @@ func door_frame(k: Kettle, walk_off := false) -> void:
 		await press(&"interact")
 		await wait(0.8)
 		check(k.player.controlled and not Chat.busy() and not Game.flag("measured_" + stage), "stepping away does not count as leaving")
+		# Down to the dominoes and up again before he is back
+		var table := k.find_children("*", "DominoTable", true, false)[0] as DominoTable
+		table._use(k.player)
+		await wait(0.3)
+		check(TableGame.current == table and lamb.strolling and lamb.pastime == "listen", "no dominoes while he is on his way")
+		table.leave(true)
+		k.player.place(Transform3D(Basis(Vector3.UP, PI * 0.5), door.to_global(Vector3(0, 0, -1.3))))
 		for i in 80:
 			if not lamb.strolling:
 				break
 			await wait(0.1)
 		check(lamb.position.distance_to(lamb.home) < 0.2, "Mr Lamb did not go back to work")
+		check(lamb.pastime == "work", "Mr Lamb does not stamp any more")
 	door.use(k.player)
-	await wait(5.0)
-	check(not lamb.strolling and lamb.global_position.distance_to(door.global_position) < 2.2, "Mr Lamb is still %.1f m away" % lamb.global_position.distance_to(door.global_position))
-	for i in 120:
+	# On the first visit hurried from the start: Tully has the longest way then
+	await wait(0.5 if stage == "k1" else 5.0)
+	check(stage == "k1" or not lamb.strolling and lamb.global_position.distance_to(door.global_position) < 2.2, "Mr Lamb is still %.1f m away" % lamb.global_position.distance_to(door.global_position))
+	var tully := People.find(get_tree(), &"tully")
+	var foot := false
+	for i in 200:
+		foot = foot or tully != null and not tully.strolling and tully.body._player.current_animation == "more/foot"
 		if TableGame.current != door:
 			break
 		await press(&"fire", 0.04)
 		await wait(0.04)
 	await wait(0.8)
 	check(bool(Game.flag("measured_" + stage)) and bool(Game.flag(&"measured_marlow")), "measured, and nothing written down")
+	check(foot or stage != "k1", "hurried along, Tully does not show his foot")
 	check("marlow" in Game.measured_so_far() and "lamb" in Game.measured_so_far(), "the register is still shut")
 	check(("dobbs" in Game.measured_so_far()) == People.saved(&"dobbs"), "Mr Dobbs is in the register at the wrong time")
 	check(k.find_children("PencilLine*", "", true, false).size() > 6, "no pencil marks on the frame")
@@ -293,12 +355,14 @@ func third_visit() -> void:
 	await settle()
 	(Game.level.get_node("Checkpoint") as Checkpoint).activate()
 	Game.level_id = &"l2_workings"
+	# As the second visit left it
+	Game.level_states[String(SCENE)] = {objective = Kettle.GOALS["down"]}
 	Game.visit(SCENE)
 	await settle()
 	var k := kettle()
 	check(k != null and k.visit == 3, "by the hoist is not the third visit")
 	if k:
-		check(Game.objective != "", "nothing to do on the third visit")
+		check(Game.objective == Kettle.GOALS[""], "on the third visit one is told to: %s" % Game.objective)
 		check(here(&"dobbs") and here(&"anselm") and here(&"tully"), "everyone should be there at last")
 		for who: StringName in [&"olwen", &"kit", &"lamb", &"dobbs", &"anselm"]:
 			check(People.conversations(who, &"k3").size() > 0, "%s has no words for the third visit" % who)

@@ -18,6 +18,7 @@ const GOALS := {
 	"": "See who's home. Then take the food hoist back down",
 }
 const Outside := preload("outside.gd")
+const ChartsTalk := preload("charts_talk.gd")
 const SCRATCH := &"kettle_scratch"
 
 ## The player is in and everything is in its place.
@@ -70,7 +71,12 @@ func _lay_charts() -> void:
 	var path := "res://puzzles/charts/charts.tscn"
 	var spot := find_child("ChartsSpot", true, false)
 	if spot and ResourceLoader.exists(path):
-		spot.add_child((load(path) as PackedScene).instantiate())
+		var charts := (load(path) as PackedScene).instantiate()
+		spot.add_child(charts)
+		var talk := ChartsTalk.new()
+		talk.name = "ChartsTalk"
+		talk.puzzle = charts
+		add_child(talk)
 		spot.add_child(PuzzleRoom.keep("charts", Vector3(4, 3, 4), Vector3(0, 1.4, 0), Vector3(0, 0.05, 0)))
 
 ## Underfoot it is all boards, whatever the pieces are made of.
@@ -87,13 +93,16 @@ func _start_transform() -> Transform3D:
 
 func _start() -> void:
 	Holster.attach(player)
+	# The room is kept as it was left, and the last visit's goal with it
+	Game.set_objective(first_objective)
 	var stop := find_child(ARRIVALS[visit - 1], true, false) as Checkpoint
 	var door := find_child("FrontDoor", true, false) as KettleDoor
 	# Not when a save has put the player back somewhere else in the room.
 	if not Game.checkpoint_id:
 		if visit == 1:
 			# Let in, while the scene was looking the other way.
-			player.place(stop.spawn_transform())
+			var at := stop.spawn_transform()
+			player.place(CoopPeople.beside(get_world_3d().direct_space_state, at) if Coop.number(player) else at)
 		stop.activate()
 	_power()
 	for meal: Meal in get_tree().get_nodes_in_group(&"meal"):
@@ -105,7 +114,12 @@ func _start() -> void:
 	_watch_window()
 	_house_sounds()
 	if visit == 1 and not Game.flag(SCRATCH):
-		_threat()
+		if Coop.guest:
+			Game.flag_changed.connect(func(id: StringName, _v: Variant) -> void:
+				if id == SCRATCH:
+					scratch())
+		else:
+			_threat()
 	settled = true
 
 ## Half the lights, then most, then all of them.
@@ -211,10 +225,13 @@ func _watch_window() -> void:
 		await get_tree().create_timer(0.4, false).timeout
 		if not is_inside_tree() or not player.alive:
 			return
+		# The other one has waited for it, and this one is in the room with the window
+		if pale.passing and player.global_position.x > 9.0:
+			return
 		var to := pale.global_position - player.eye_position()
 		var looking := player.global_position.x > 9.0 and to.length() < 13.0 and (-player.view.camera.global_basis.z).dot(to.normalized()) > 0.9
 		patience = patience - 0.4 if looking and quiet() else 5.0
-	pale.go()
+	Coop.ask(pale, &"go")
 
 # ---- leaving -----------------------------------------------------------
 

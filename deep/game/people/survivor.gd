@@ -25,6 +25,8 @@ var place: StringName:
 @export var shyness := 5.0
 ## Stands in the way like a person. Off where furniture does it already.
 @export var solid := true
+## On a chair: goes on with `pastime` while talking, and turns only the head.
+@export var seated := false
 
 var body: SurvivorBody
 var talk_point: Interactable
@@ -34,6 +36,8 @@ var startled := false
 ## Where they belong, and whether they are on their way somewhere.
 var home := Vector3.ZERO
 var strolling := false
+## What they look at instead of the player: a Node3D or a point in the world. Null for the player.
+var gaze: Variant = null
 
 var _home := 0.0
 var _spot_yaw := 0.0
@@ -74,9 +78,10 @@ func _ready() -> void:
 	Story.line_started.connect(_on_line)
 
 func _on_line(id: StringName) -> void:
-	if not Story.in_cutscene:
+	# A chat runs on the host; on the other machine only its lines are heard
+	if not Story.in_cutscene and not Coop.guest:
 		return
-	var line := People.scene_line(id)
+	var line := Story.find_line(id)
 	var mine: bool = line.get("who", "") == String(who)
 	_line_left = Story.voice_length(id, line.get("text", "")) if mine else 0.0
 	_line_voiced = ResourceLoader.exists("res://audio/voice/%s.ogg" % id)
@@ -126,12 +131,34 @@ func talk(player: Player) -> void:
 	if heard + 1 == list.size():
 		chat.ended.connect(func() -> void: talked_out.emit(), CONNECT_ONE_SHOT)
 
+## In the middle of a line, as far as this machine knows.
+func speaking() -> bool:
+	return _line_left > 0.0
+
 func nod() -> void:
 	if _gesture <= 0.0:
-		_gesture = body.play(body.farewell(), true)
+		_sign(&"nod")
 
 func wave() -> void:
-	_gesture = body.play(&"wave", true)
+	_sign(&"wave")
+
+## Seen by both, but for an answer to a game that only this machine plays.
+func _sign(what: StringName) -> void:
+	if Coop.guest:
+		coop_told(what, null)
+	else:
+		Coop.tell(self, what)
+
+func coop_told(what: StringName, _value: Variant) -> void:
+	act(body.farewell() if what == &"nod" else &"wave")
+
+## Play a clip once, from its beginning, over whatever they would do. Returns its length.
+func act(clip: StringName) -> float:
+	if seated:
+		return 0.0
+	_clip = &""
+	_gesture = body.play(clip, true)
+	return _gesture
 
 ## Stop and look towards something; `calm` ends it.
 func startle(at: Vector3) -> void:
@@ -148,11 +175,14 @@ func calm() -> void:
 	_play(StringName(pastime))
 
 ## Walk to the last of these places, in the level's space. `settle` turns them back to their usual way.
-## A second call takes over from the first.
+## A second call takes over from the first. The feet keep time with the pace.
+## Whoever is on the way walks as fast as hurry() last said.
 func stroll(path: PackedVector3Array, settle := false, pace := 1.35) -> void:
 	_route += 1
 	var mine := _route
 	strolling = true
+	_gesture = 0.0
+	body.pace = pace
 	for to in path:
 		while Vector2(to.x - position.x, to.z - position.z).length() > 0.06:
 			await get_tree().physics_frame
@@ -162,10 +192,21 @@ func stroll(path: PackedVector3Array, settle := false, pace := 1.35) -> void:
 				continue
 			var way := to - position
 			_home = lerp_angle(_home, atan2(-way.x, -way.z), 0.12)
-			position = position.move_toward(to, pace / Engine.physics_ticks_per_second)
+			position = position.move_toward(to, body.pace / Engine.physics_ticks_per_second)
+	while settle and absf(angle_difference(_home, _spot_yaw)) > 0.03:
+		await get_tree().physics_frame
+		if mine != _route or not is_inside_tree():
+			return
+		_home = lerp_angle(_home, _spot_yaw, 0.1)
 	if settle:
 		_home = _spot_yaw
 	strolling = false
+
+## Faster, or slower, from the next step on.
+func hurry(pace: float) -> void:
+	if strolling and body.pace != pace:
+		body.pace = pace
+		_clip = &""		# the walk starts again, in time with it
 
 func _play(clip: StringName) -> void:
 	if clip != _clip:
@@ -182,6 +223,8 @@ func _process(delta: float) -> void:
 		body.look(_fear, 1.0, delta)
 	elif strolling:
 		_play(&"walk")
+	elif seated:
+		_play(StringName(pastime))
 	elif _gesture <= 0.0:
 		if _line_left > 0.0:
 			_play(_talk_clip())
@@ -193,7 +236,9 @@ func _process(delta: float) -> void:
 	_line_level = Chat.follow(_line_level, Chat.level(_line_voiced, _clock, _line_left) if _line_left > 0.0 else 0.0, delta)
 	body.speak(chat.loudness if chat and chat.speaker == self else _line_level)
 	var want := 0.0
-	if not startled and player:
+	if gaze != null and not startled:
+		body.look((gaze as Node3D).global_position if gaze is Node3D else gaze, 1.0, delta)
+	elif not startled and player:
 		var to := to_local(player.eye_position())
 		var near := Vector2(to.x, to.z).length()
 		_glance -= delta
@@ -202,7 +247,7 @@ func _process(delta: float) -> void:
 			_glance = randf_range(1.6, 3.0) if _glancing else shyness * randf_range(0.6, 1.5)
 		var look := mine or _gesture > 0.0 or near < 4.5 and _glancing
 		body.look(player.eye_position(), 1.0 if look else 0.0, delta)
-		if mine and not strolling:
+		if mine and not strolling and not seated:
 			var angle := wrapf(atan2(-to.x, -to.z) + _turned, -PI, PI)
 			want = clampf(angle, -deg_to_rad(turn), deg_to_rad(turn))
 	_turned = lerpf(_turned, want, 1.0 - exp(-3.0 * delta))

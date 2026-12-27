@@ -105,7 +105,8 @@ Teaches: brace, lower, haul, swing, change places.
 - **Not alone, not jammed.** Nobody can hang where the latches are without a braced partner: no ring is in throwing distance. Every latch is reachable from every state; the pit always gives you back.
 - **Place (built).** `pair_shaft.gd`, off the overlook deck. The first flight has fallen (`solo_only`), and the rail is open from x -3.6 to 2.9. The first landing is 8 m away, too far to swing, so a **works cradle** hangs deep in the shaft,
   held by the three latches at (-4.8, -3.2, -67.4), (4.2, -5.6, -67.4) and, in under the lip, (-0.6, -7.4, -64.75). With all three thrown it comes up level with the first landing. B swings on to it (2.4 m from the lip, 4 m down), and the jump
-  lets go of the Line: B must clip on again and brace before A steps out. The second flight, the listening post and the ladder to the shrine are as for one. Falls are caught at y -9 and y -15.
+  lets go of the Line: B must clip on again and brace before A steps out. The second flight, the listening post and the ladder to the shrine are as for one. Falls are caught at y -9 and y -13, and from there down to the void on every side of the lift's balcony.
+  `l1_cradle` says that the cradle has been fetched up; `l1_shaft` only that somebody has set foot in the shaft. Until then the sense leads to the nearest latch still held. A save made below without `l1_cradle` (by one player, or an old one) finds the cradle up.
 
 ## 2. The Labelled Room ▶ room 2
 
@@ -127,6 +128,7 @@ Teaches: brace, lower, haul, swing, change places.
 - **Not alone, not jammed.** The shutters fall when both halves are occupied and lift when either is empty; the wheels are locked until they are down, so one patient person cannot walk round.
 - **Place (built).** `pair_valves.gd`, the whole of `Valves` (x -20 to -8, y -4, z -52 to -44). The wall stands along z -48: a window, a solid middle and a sliding glass door by the tunnel's end. Cards on the middle's north side, the crest and the main
   valve's needle on its south side, each under a cover until the door has shut. Wheels on the south wall round the breaker, main valve on the west wall, drain and needles in the north-east corner, six metres from the cards.
+  Somebody counts as in a half from the wall's own face on, so that they may read with their nose to it; only by the doorway must they be 0.7 m clear.
   `BreakerTunnel` says "The main is flooded" until `l1_valves` is set. It begins only when `TunnelFight` is won.
 
 ## 3. Live Wire ▶ room 3

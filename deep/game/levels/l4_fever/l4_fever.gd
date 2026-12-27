@@ -89,7 +89,8 @@ func _start() -> void:
 		z.player_left.connect(_out_of.bind(z))
 	_hook(&"HubSeen", func() -> void: Game.set_flag(&"l4_hub"))
 	_all_healed()
-	_hook(&"TheEnd", _end)
+	if _part(&"TheEnd"):
+		way_out(_part(&"TheEnd"), _end)
 	_hook(&"KinTrigger", func() -> void:
 		if escort.survivors():
 			Game.set_flag(&"l4_side"))
@@ -148,6 +149,9 @@ func _kin() -> void:
 func _tend(w: Warden, id: String) -> void:
 	w.patrol = _part("Tend" + id)
 	w.dormant = false
+	# After a reload nobody has woken the model yet
+	w.model.freeze(false)
+	w.model.release()
 
 func _meet() -> void:
 	if _met or Story.in_cutscene or not player.alive:
@@ -158,6 +162,10 @@ func _meet() -> void:
 		var w: Warden = _part("Kin" + id)
 		w.health = w.max_health
 		w.set_physics_process(false)
+		# Asleep, a model holds still and has no clip: it would glide in on stiff legs, and the bow would begin from nothing
+		w.model.freeze(false)
+		w.model.player.play(&"idle", 0.0)
+		w.model.release()
 		kin[id] = w
 	var here := Vector3(0, 9.55, 74)
 	player.velocity = Vector3.ZERO
@@ -206,7 +214,7 @@ func _strike(kin: Dictionary, here: Vector3) -> void:
 		return
 	var hand := Node3D.new()
 	add_child(hand)
-	hand.global_position = here + Vector3(0.2, 1.4, -0.5)
+	hand.global_position = here + Vector3(0.38, 1.7, -0.55)
 	FeverSound.once("fork", hand, 2.0, 14.0)
 	Fx.flash(hand.global_position, BLUE, 1.6, 5.0, 2.4)
 	get_tree().create_timer(6.0, false).timeout.connect(hand.queue_free)

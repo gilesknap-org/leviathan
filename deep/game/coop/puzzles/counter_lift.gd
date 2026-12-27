@@ -14,6 +14,13 @@ const STILL := 0.15
 @export var deck := Vector3(2.6, 0.2, 2.6)
 ## Which side the ring hangs out on.
 @export var ring_at := Vector3(0, 0.5, 1.75)
+## The wheels the chain runs over hang this far above the cage at its highest.
+@export var over := 4.5
+## It stands still until this flag is set.
+@export var needs_flag := &""
+## After so many seconds with no partner in the game the skip minds itself: it lets the cage down when nobody is on it, and
+## takes on ore when somebody is. 0 is never.
+@export var alone_after := 0.0
 
 ## 1 is cage up, skip down.
 var p := 1.0
@@ -25,12 +32,15 @@ var ring: LineRing
 var _heap: Node3D
 var _chain: Array[MeshInstance3D] = []
 var _shown := 1.0
+var _alone := 0.0
+var _stood := 0.0
 
 func _ready() -> void:
 	super()
 	cage = _platform("Cage", "6a5a3c")
 	skip = _platform("Skip", "4a5055")
 	ring = CoopKit.ring(cage, "Ring", "anchor", ring_at)
+	ring.needs_flag = needs_flag
 	Build.part(cage, Build.block(Vector3(0.12, 0.12, ring_at.z)), Build.paint("4a5055", 0.7, 0.5), Vector3(ring_at.x, 0.45, ring_at.z * 0.5))
 	Build.part(skip, Build.block(Vector3(deck.x, 0.7, 0.1)), Build.paint("4a5055", 0.7, 0.5), Vector3(0, 0.4, deck.z * 0.5))
 	_heap = Build.joint(skip, "Heap", Vector3(0, 0.1, 0))
@@ -98,11 +108,28 @@ func _under(body: Node3D) -> bool:
 			return true
 	return false
 
+func awake() -> bool:
+	return not needs_flag or bool(Game.flag(needs_flag))
+
+## Nobody to pull the chain or to weigh the cage down.
+func _mind_itself(delta: float) -> float:
+	_alone = 0.0 if Coop.together() or not Coop.active or Game.is_busy() else _alone + delta
+	if alone_after <= 0.0 or _alone < alone_after:
+		return 0.0
+	var on := _on(cage) > 0.0
+	_stood = _stood + delta if on and p < 0.03 else 0.0
+	if _stood > 1.2 and ore < 1.3:
+		act(&"fill", 0, null)
+	return 0.0 if on or _on(skip) > 0.0 or p < 0.03 and ore >= FULL else 2.0
+
 func run(delta: float) -> void:
+	if not awake():
+		speed = 0.0
+		return
 	if p > 0.02 or ore > LOW:
 		ore = move_toward(ore, LOW, LEAK * delta)
 	var w := weights()
-	var net := w.x - w.y
+	var net := w.x - w.y + _mind_itself(delta)
 	var want := 0.0
 	if absf(net) > STILL:
 		want = -signf(net) * clampf(0.7 + absf(net) * 1.2, 0.8, 1.7) / rise
@@ -126,7 +153,7 @@ func _place() -> void:
 		cage.position = Vector3(0, _shown * rise - deck.y * 0.5, 0)
 		skip.position = other + Vector3(0, (1.0 - _shown) * rise - deck.y * 0.5, 0)
 	_heap.position.y = -0.55 + 0.75 * inverse_lerp(0.4, FULL, ore)
-	var top := rise + 4.5
+	var top := rise + over
 	for i in 2:
 		var body := cage if i == 0 else skip
 		var length := top - body.position.y

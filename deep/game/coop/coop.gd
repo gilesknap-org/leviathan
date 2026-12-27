@@ -101,6 +101,25 @@ func partner_name() -> String:
 func together() -> bool:
 	return active and link.other != 0 and is_instance_valid(people.partner)
 
+## Everyone in the level is on their feet. Alone, whether the player is.
+func all_up() -> bool:
+	return players().all(func(p: Player) -> bool: return p.alive)
+
+## For what the story does next: a partner who is down has not lost, so it waits until they are helped up. False when it is
+## over for them: then nothing should follow. Alone it answers at once.
+func until_up() -> bool:
+	while together() and not all_up():
+		await get_tree().create_timer(0.25, false).timeout
+	return all_up()
+
+## Everyone is on their feet and near enough to leave from here. Alone nobody is asked to come.
+func gathered(at: Vector3, reach := 5.0) -> bool:
+	return not together() or players().all(func(p: Player) -> bool: return p.alive and p.global_position.distance_to(at) < reach)
+
+## What a way out says until then.
+func wait_for_them() -> String:
+	return "Wait for " + partner_name()
+
 ## What two may play: every story chapter marked safe for two. The course made for two comes first when it is tried.
 func chapters() -> Array[Dictionary]:
 	var out: Array[Dictionary] = Game.LEVELS.filter(func(l: Dictionary) -> bool: return l.pair or l.id in trying)
@@ -157,6 +176,17 @@ func prepare(level: Level) -> void:
 			tale.layered()
 		elif node.is_in_group(&"coop_only") or node.is_in_group(&"solo_only"):
 			tale.layered()
+	if unwanted == &"solo_only":
+		_walk_as_two(level)
+
+## Where one player has a stair and two have none, two have a walking map of their own: nobody goes up on air.
+func _walk_as_two(level: Level) -> void:
+	var region := level.get_node_or_null(^"Navigation") as NavigationRegion3D
+	if not region or not region.navigation_mesh:
+		return
+	var path := region.navigation_mesh.resource_path.get_base_dir().path_join("nav_two.res")
+	if path.is_absolute_path() and ResourceLoader.exists(path):
+		region.navigation_mesh = load(path)
 
 ## The player this machine moves.
 func new_player() -> Player:

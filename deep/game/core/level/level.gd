@@ -58,6 +58,8 @@ func _ready() -> void:
 	_begin.call_deferred()
 
 func _begin() -> void:
+	# A guest has its own save open, and what it knows of finished chapters and openings is the host's
+	var into := "" if Coop.guest else SaveFile.path
 	await get_tree().physics_frame
 	while Game.placing:
 		await get_tree().process_frame
@@ -69,7 +71,8 @@ func _begin() -> void:
 		if intro_cutscene:
 			var seen: bool = Game.openings.has(String(level_id)) or not Game.looking.is_empty()
 			await Story.cutscene(intro_cutscene, seen)
-			if not seen and is_inside_tree():
+			# Left in the middle of it, the save may already be another one
+			if not seen and is_inside_tree() and process_mode != PROCESS_MODE_DISABLED and SaveFile.path == into:
 				Game.openings[String(level_id)] = true
 				Game.save_completed()
 	_start()
@@ -164,7 +167,7 @@ func keep_progress(at: Checkpoint = null) -> void:
 	if _keeping:
 		return
 	_keeping = true
-	while Game.in_combat() or _more_coming() or Story.in_cutscene or Game.is_busy():
+	while Game.in_combat() or _more_coming() or Story.in_cutscene or Game.is_busy() or Coop.together() and not Coop.all_up():
 		await get_tree().create_timer(0.5, false).timeout
 	_keeping = false
 	var place := _keep_at
@@ -218,6 +221,27 @@ func secrets() -> Vector2i:
 	for s: Secret in all:
 		found += int(s.found)
 	return Vector2i(found, all.size())
+
+## A way out that is walked into: `go` once everyone stands in it. Alone that is at once; of two, whoever comes first is told
+## to wait, and whoever is down has to be fetched.
+func way_out(door: TriggerVolume, go: Callable) -> void:
+	var waiting := [false]
+	door.player_entered.connect(func(_p: Player) -> void:
+		if waiting[0]:
+			return
+		waiting[0] = true
+		var told: Array[Node3D] = []
+		while door.has_player() and Coop.together() and not (Coop.all_up() and door.holds_all()):
+			var here := door.get_overlapping_bodies()
+			for who in here:
+				if who is Player and who not in told and Coop.all_up():
+					Coop.tale.ask_to_wait(who)
+					told.append(who)
+			told.assign(told.filter(func(who: Node3D) -> bool: return who in here))
+			await get_tree().create_timer(0.25, false).timeout
+		waiting[0] = false
+		if door.has_player():
+			go.call())
 
 ## End the level: outro, summary, then the next one.
 func finish() -> void:

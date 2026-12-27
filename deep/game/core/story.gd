@@ -3,6 +3,8 @@ extends Node
 # The words are in res://core/script.json; voices in res://audio/voice/<id>.ogg.
 
 signal line_started(id: StringName)
+## Tully has just given a clue, which can be heard again from now on.
+signal clue_given
 signal cutscene_started(id: StringName)
 signal cutscene_finished(id: StringName)
 
@@ -11,18 +13,22 @@ const QUIET := 25.0
 ## A direct line that has waited this long is no longer worth saying.
 const STALE := 45.0
 const AFTER_COMBAT := 4.0
+## A clue stays to be read for this long after the voice.
+const LINGER := 2.5
 
 var script_data := {}
 var in_cutscene := false
 var _zone_clock := QUIET
 var _pending := &""
 var _pending_age := 0.0
+var _pending_soon := false
 var _speaking := false
 var _recording := &""
 var _token := 0
 var _voice := AudioStreamPlayer.new()
 var _captions: Captions
 var _player: CutscenePlayer
+var _places := {}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -54,11 +60,26 @@ func _process(delta: float) -> void:
 
 ## Whether an in-play line may be spoken now.
 func can_direct() -> bool:
-	return _zone_clock >= QUIET and not _speaking and not in_cutscene and not _recording \
+	return (_zone_clock >= QUIET or _pending_soon and _pending) and not _speaking and not in_cutscene and not _recording \
 		and not Game.in_combat() and Game.calm_for() >= AFTER_COMBAT
 
 func line(section: String, id: StringName) -> Dictionary:
 	return script_data.get(section, {}).get(String(id), {})
+
+## A line by its name alone, wherever it stands: in play, a scene or a chat.
+func find_line(id: StringName) -> Dictionary:
+	if _places.is_empty():
+		_places = QuietPuzzle.hint_lines()
+		for scene: Array in script_data.get("cutscenes", {}).values():
+			for entry: Dictionary in scene:
+				_places[StringName(entry.get("id", ""))] = entry
+		for who: Dictionary in script_data.get("chatter", {}).values():
+			for stage: Array in who.values():
+				for talk: Array in stage:
+					for entry: Dictionary in talk:
+						_places[StringName(entry.get("id", ""))] = entry
+	var found := line("direct", id)
+	return found if found else _places.get(id, {})
 
 func who_name(who: String) -> String:
 	return script_data.get("names", {}).get(who, who.to_upper())
@@ -67,7 +88,8 @@ func who_name(who: String) -> String:
 
 ## Ask for one in-play line. It is said once per game, after the quiet window and out of
 ## combat, or not at all. A newer request replaces one still waiting.
-func direct(id: StringName) -> void:
+## `soon`: advice that is no use later. It waits for a voice, a scene or a fight, but not for the quiet after a door.
+func direct(id: StringName, soon := false) -> void:
 	if Coop.guest or Game.looking:
 		return
 	if line("direct", id).is_empty():
@@ -76,6 +98,7 @@ func direct(id: StringName) -> void:
 	if Game.flag("said_" + id) or id == _pending:
 		return
 	_pending = id
+	_pending_soon = soon
 	_pending_age = 0.0
 
 func cancel(id: StringName) -> void:
@@ -159,6 +182,13 @@ func cutscene_scripts() -> Array[GDScript]:
 func say_line(entry: Dictionary) -> void:
 	await _say(StringName(entry.get("id", "")), entry)
 
+## Tully's last clue once more, for this player alone. It is no new line to anybody: nothing is told to the partner's machine,
+## and nothing moves on. Not over somebody who is speaking.
+func say_again() -> void:
+	var id := StringName(Clues.last())
+	if id and not _speaking and not in_cutscene and not _recording:
+		_say(id, find_line(id), true)
+
 ## Cut speech short, on skipping or leaving a level.
 func stop() -> void:
 	_token += 1
@@ -189,19 +219,29 @@ func _stream(id: StringName) -> AudioStream:
 	var path := "res://audio/voice/%s.ogg" % id
 	return load(path) if id and ResourceLoader.exists(path) else null
 
-func _say(id: StringName, entry: Dictionary) -> void:
+func _say(id: StringName, entry: Dictionary, again := false) -> void:
 	_token += 1
 	var mine := _token
 	_speaking = true
 	var text: String = entry.get("text", "")
 	var stream := _stream(id)
 	var length := voice_length(id, text)
-	_captions.show_line(entry.get("label", who_name(entry.get("who", ""))), text, length, entry.get("who", ""))
+	_captions.show_line(entry.get("label", who_name(entry.get("who", ""))), text, length, entry.get("who", ""),
+		again or stream == null and entry.get("asked", false))
 	if stream:
 		_voice.stream = stream
 		_voice.play()
-	line_started.emit(id)
+	var clue := again
+	if not again:
+		clue = Clues.hear(id)
+		line_started.emit(id)
+		if clue:
+			clue_given.emit()
 	await get_tree().create_timer(length + 0.15, false, false, false).timeout
+	if mine != _token:
+		return
+	_speaking = false
+	if clue:
+		await get_tree().create_timer(LINGER, false, false, false).timeout
 	if mine == _token:
-		_speaking = false
 		_captions.clear()

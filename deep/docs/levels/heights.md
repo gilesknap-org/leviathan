@@ -49,7 +49,13 @@ in). Jetty - swans - tunnel - staff door - plaza. Helter-skelter up by ladder, d
    score for the Kettle's board, and hole nine opens the sky panel to the backstage.
 3. *Boating lake.* Ride a swan into the Tunnel of Love. A stalker walks the island in there. The token stands in the middle of it.
 
-Whoever wins the arcade fight is sent to the cashier's cage by the objective and its marker. A board by the first tees says where the golf token is.
+A rivet gun lies on the gallery's counter for whoever left Station Nine without one; it is for keeps, and is not there for anybody who has one. The gallery shuts as soon as it is won, and opens again only for whoever dies before the fight is over.
+**A won token is pointed out** (`token_cue.gd`). Both players get the words "Pick up the brass token" for 8 s and a small coin over it, or on a ring round the middle of the view when it is out of sight, until one of
+them takes it; also after a load. The winner's own view turns to it once, in 0.7 to 1.5 s: only while they stand still with nothing pressed, no fight and no enemy in sight, with the token behind them and nothing between.
+Any touch of mouse, stick or button ends the turn. The winner is whoever made the last hit in the arcade, held GO last at the railway, or stood on the lake's island first; the lake's token is not pointed out before that.
+Tests: `proof.gd -- token` for one, `pair.gd -- level=heights only=tokens_host` and `only=tokens_guest` for two.
+
+Whoever wins the arcade fight is sent to the cashier's cage by the objective and its marker. With three tokens the marker leads to the promenade, after the parade to the slot, and then to the cable car. If somebody stands in the parade's way when the third token is taken, it begins at once. A board by the first tees says where the golf token is.
 
 **The finale.** With three tokens, crossing the middle of the promenade starts the parade: the shed opens, the float rolls out, Haldie gets down. He has three phases. His weak point is the engine behind the
 hatch in his back; it opens when he runs into something solid, when he lets the skitters out, or when the fairground gets him: the carousel (lever by the ponies), the dodgem floor (switch), and four crates of
@@ -79,6 +85,7 @@ so that board has to stay at (-38.45, 1.02, 4.9), facing south.
 | `make.py`, `palette.py`, `signs.py`, `sounds.py` | mesh helpers, materials, sign atlases, synthesised sounds |
 | `play.py` | what happens; `heights.gd` runs it |
 | `test/walk.gd`, `test/proof.gd` | a bot from start to exit; golf and wheel by number |
+| `test/strays.gd` | whoever gets lost in the arcade's fight comes back |
 
 The sky is a mesh with its own shader (`sky.gd`): colour, sun position, sun light and fog per stage, and separate moods for the arcade, the tunnel, backstage and the passage.
 The light, the shaders and the palette are being tuned on a real graphics card on branch `look/heights`. SDFGI is on in `sky.gd`; on a machine without a card it cannot see the painted sky and
@@ -144,6 +151,10 @@ Not tested: a person, a controller, how anything sounds, two players, frame rate
   the name.
 - `CisternGround._walks` takes an enemy under a floor for one beside the player when the storeys are less than 3 m apart, so it is never brought back. `HeightsGround` adds
   `absf(path[-1].y - player.global_position.y) < 1.4`; the original may want it too.
+- The gallery's range behind the counter is an island in the walking map: near() in `enemy.gd` sends an enemy there, no way leads in, and it ends on the sand 2.2 m below. `HeightsGround._keep_in` turns
+  such goals round to the counter, and `_bring_back` brings back whoever got lost all the same: after 9 s outside, or 25 s without having met a player; the fourth time they are gone. `test/strays.gd` puts
+  them where they got lost. In the shared code two things remain, not changed: `EncounterZone._makes_way` takes the player's steps, or each new lap of a loop, for headway, so that its 25 s start again;
+  and `CisternGround._bring_back` gives up when no entrance suits.
 - `Keepsake` lives in `levels/l2_workings`; the stamp and the darts use it here too, so it might move to `core`.
 
 ## Words the player reads (draft, for the copy editor)
@@ -280,7 +291,7 @@ Prompts, notices and refusals:
 - `strength.gd`: {fire} Swing     {interact} Walk away with dignity
 - `strength.gd`: %d   You rang the bell
 - `strength.gd`: %d   %s
-- `token.gd`: Take the token
+- `token_cue.gd`: Pick up the brass token
 - `toys.gd`: You will travel. Mostly down
 - `toys.gd`: A tall stranger. Too tall
 - `toys.gd`: You will come into money. It will be tokens

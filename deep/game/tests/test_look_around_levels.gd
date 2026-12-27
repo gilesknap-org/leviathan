@@ -66,7 +66,8 @@ func _level(id: StringName) -> void:
 		check(false, "looking round %s did not start" % id)
 		return
 	level.player.invulnerable = true
-	await get_tree().create_timer(1.0).timeout
+	await get_tree().create_timer(1.5).timeout
+	check(not Story.in_cutscene, "a scene plays on arrival")
 	_quiet(level, "on arrival")
 	# Through everything that notices somebody, but for the ways out (with the zones they lie in)
 	for path: NodePath in level.find_children("*", "TriggerVolume", true, false).map(func(n: Node) -> NodePath: return level.get_path_to(n)):

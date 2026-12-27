@@ -20,7 +20,7 @@ const TOUCH := 0.022
 ## Kit pieces that are the room itself.
 const SHELL: Array[String] = ["wall", "floor", "ceil", "corner", "corridor", "flight"]
 ## Kit pieces that are fixed to something: one honest contact anywhere will do. The rest have to stand.
-const FIXED: Array[String] = ["door", "ladder", "vent_grille", "lamp_caged", "lamp_tube", "lamp_emergency", "corridor_tube", "speaker", "clock", "sink", "breaker", "medicine",
+const FIXED: Array[String] = ["door", "ladder", "vent_grille", "lamp_caged", "lamp_tube", "lamp_wall", "lamp_emergency", "corridor_tube", "speaker", "clock", "sink", "breaker", "medicine",
 	"sign_", "poster_", "notice", "fan_", "switchboard", "pipe_", "tarp_hanging", "growth", "stalactite", "fungus_shelf", "pillar", "roots", "set_roots", "thread_", "beam", "pale_", "rib_", "jetty", "station_block",
 	"radio_mast", "lift_", "pit_cage", "drift_chart", "pressed_plants", "jars_shelf", "stall_door", "amber", "pebbles", "duct", "window", "kelp", "strut", "pump_shaft"]
 ## Kit pieces that go from one place to another and need holding at both ends.
@@ -92,7 +92,7 @@ var _ray := PhysicsRayQueryParameters3D.new()
 var _top: Node
 
 ## A level as the player finds it, in the tree and settled. For the test and the mender.
-static func open(id: StringName, tree: SceneTree) -> Node:
+static func open(id: StringName, tree: SceneTree, stage := &"") -> Node:
 	Game.loadout = Loadout.new()
 	Game.flags = {warden_truce = false, revealed = false}
 	Game.checkpoint_id = ""
@@ -100,6 +100,8 @@ static func open(id: StringName, tree: SceneTree) -> Node:
 	Game.level_id = id
 	var level: Level = (load(Game.level_path(id)) as PackedScene).instantiate()
 	level.intro_cutscene = &""
+	if stage:
+		level.chatter_stage = stage
 	tree.root.add_child(level)
 	level.player.invulnerable = true
 	for i in 20:

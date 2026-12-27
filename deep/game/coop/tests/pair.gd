@@ -2,15 +2,33 @@ extends SceneTree
 # Plays the co-op game with two real processes joined over localhost, through a line that can be
 # made slow and lossy, and checks that both agree.
 #   GODOT=... deep/tools/run.sh headless --script res://coop/tests/pair.gd -- [delay=40] [loss=2] [only=move,doors]
+#   ... -- level=kettle only=end  only its way out, which must wait for both, and for whoever is down
+#   ... -- level=heights only=railway  its model village, played with the two sides' own hands
+#   ... -- level=kettle only=pastimes  what stands about there for fun, used by the guest; heights as well
+#   ... -- level=kettle only=each     a meal and a measuring for each of the two, one after the other with the guest away in between, and at once
+#   ... -- level=kettle only=measure  the measuring door by the host, while the guest is at the dominoes with the same Mr Lamb
+#   ... -- level=heights only=toys  golf, telescope, photograph, slide and strength tester, each by the guest while the host walks
+#   ... -- level=heights only=cue  with the spanner only: the gun and the gallery, and the third token while the other stands in the parade's way
+#   ... -- level=l5_engine only=ending  the ending, skipped by the two together at one moment after another
+#   ... -- level=heights only=tokens_host  its three tokens won by the host and taken by the guest; tokens_guest the other way about
 #   ... -- level=l2_workings      a level of the game instead: every switch, door, lift and ladder, and some fights
-# delay is milliseconds each way; loss is per cent of packets, each way.
+#   ... -- level=l1_station only=first  what each has in the first seconds of a level: the objective, the enemies, the scene
+# delay is milliseconds each way; loss is per cent of packets, each way. Which ones get lost is drawn from `dice`: the same
+# number loses much the same ones, so several runs with one number are not several tries. still=<seconds>, with only=first:
+# both games stand still for so long while they load, as real ones do. ways=new+saved+again, with only=first: a new game; then one
+# carried on from its save; then the guest leaves and comes back. blink=0.1: the line fails for so long just as the host tells the
+# guest where the game is, which is what losing a packet there does to them. draws=5: the guest is there, but its first
+# three pictures take so long together, as with a card that takes its time over them.
+
+## What `only` may be with a level, and the act it is.
+const ONLY := {end = "way_out", railway = "railway", pastimes = "pastimes", measure = "measure", each = "each", toys = "toys", cue = "cue", ending = "ending", first = "first", tokens_host = "tokens_host", tokens_guest = "tokens_guest"}
 
 const PairLine := preload("res://coop/tests/pair_line.gd")
-const PLAN: Array[String] = ["join", "move", "ladder", "doors", "things", "fight", "down", "both_down", "next", "rest", "cable", "rejoin", "alone"]
+const PLAN: Array[String] = ["join", "move", "ladder", "doors", "things", "clues", "fight", "down", "both_down", "next", "rest", "cable", "rejoin", "alone"]
 ## Played only when asked for: the first leaves the two at odds, the second takes two minutes, the third makes peace with the wardens.
 const EXTRA: Array[String] = ["hostile", "still", "friend"]
 
-var options := {delay = 0.0, loss = 0.0, jitter = 0.0, only = "", level = "", longest = 420.0}
+var options := {delay = 0.0, loss = 0.0, jitter = 0.0, only = "", level = "", longest = 420.0, dice = 7.0, still = 0.0, ways = "new", blink = 0.0, draws = 0.0}
 var folder := ""
 var line: PairLine
 var started := 0
@@ -23,12 +41,21 @@ func _run() -> void:
 		var bits := arg.split("=")
 		if bits.size() == 2 and options.has(bits[0]):
 			options[bits[0]] = bits[1] if options[bits[0]] is String else float(bits[1])
+	for only: String in options.only.split(",", false):
+		if not (ONLY.has(only) if options.level else only in PLAN + EXTRA):
+			print("PAIR FAILED: there is no only=%s %s" % [only, "with a level" if options.level else "without a level"])
+			quit(1)
+			return
 	started = Time.get_ticks_msec()
+	OS.set_environment("STILL", str(options.still))
+	OS.set_environment("WAYS", options.ways)
+	OS.set_environment("BLINK", str(options.blink))
+	OS.set_environment("DRAWS", str(options.draws))
 	folder = OS.get_cache_dir().path_join("coop_pair_%d" % OS.get_process_id())
 	DirAccess.make_dir_recursive_absolute(folder)
 	var port := _free_ports()
-	line = PairLine.new(port + 1, port, options.delay / 1000.0, options.jitter / 1000.0, options.loss / 100.0)
-	var plan := "real" if options.level else ",".join(_needed(options.only.split(",")) if options.only else PLAN)
+	line = PairLine.new(port + 1, port, options.delay / 1000.0, options.jitter / 1000.0, options.loss / 100.0, int(options.dice))
+	var plan := (ONLY.get(options.only, "real") as String) if options.level else ",".join(_needed(options.only.split(",")) if options.only else PLAN)
 	var host := _start("host", port, plan)
 	var guest := _start("guest", port + 1, plan)
 	var again := -1

@@ -38,6 +38,7 @@ Change most keys and buttons in **Settings > Buttons**. Look and Pause are fixed
 | Choose a weapon         | 1, 2, 3, 4             | Weapon wheel                     |
 | Map                     | M                      | View                             |
 | Journal                 | J                      | View, then left bumper           |
+| Hear Tully’s last clue  | T                      | Hold View                        |
 | Pause                   | Esc                    | Menu                             |
 | Skip a scene            | Hold E                 | Hold X                           |
 
@@ -52,6 +53,7 @@ or while moving in another direction, to dash. Changing layout resets your contr
 ## Staying alive
 
 - Lost? Use **Show objective** to see what to do and which way to go.
+- **Journal > Hints** shows your buttons, explains how to use the Line and keeps Tully’s clues. **Story** keeps the notes and recordings you find. Each player has their own journal.
 - The map names the rooms you’ve visited. The red arrow is you. Orange marks your objective or points towards it. The flag marks your last save.
   Change floors with R and F, or D-pad up and down.
 - Use an injector when you’re hurt. It takes a second to work, so don’t wait until the last moment.

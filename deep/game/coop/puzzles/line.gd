@@ -84,14 +84,20 @@ func take(value: Variant, _now: bool) -> void:
 	_lay = value[6]
 
 ## Each machine bends the line round the corners it saw pass. Where the two have come out differently, one player would be
-## held by a line that hangs slack for the other: after a moment the host's way round counts.
+## held by a line that hangs slack for the other, who sees no reason to pay out: after a moment the host's way round
+## counts, and goes on counting until this machine comes to the same by itself.
 func _agree() -> void:
 	var now := Time.get_ticks_msec()
-	if not strung() or absf(path.measure_with(_lay, where(ends[0]), where(ends[1])) - used) < 0.15:
+	if points.size() < 2:
 		_same = now
-	elif now - _same > 500:
+		return
+	var theirs := path.bent(_lay, points[0], points[-1])
+	if absf(RopePath.measure(theirs) - used) < 0.15:
 		_same = now
+	elif now - _same > 300:
 		path.follow(_lay)
+		points = theirs
+		used = RopePath.measure(theirs)
 
 func act(action: StringName, slot: int, arg: Variant) -> void:
 	var before := [ends[0], ends[1], over]
@@ -166,6 +172,10 @@ func ring(key: String) -> LineRing:
 
 static func chest(player: Node3D) -> Vector3:
 	return player.global_position + Vector3.UP * CHEST
+
+## How high above the feet it is drawn to be fastened: lower on somebody who crouches.
+static func belt(player: Player) -> float:
+	return minf(CHEST - 0.08, player.motor.eye * 0.62)
 
 func where(end: String) -> Vector3:
 	if end.begins_with("@"):
@@ -338,7 +348,7 @@ func _trip(delta: float) -> void:
 	if not strung() or used < 1.5 or not (taut() or not ends[0].begins_with("@") and not ends[1].begins_with("@")):
 		return
 	for enemy: Node3D in get_tree().get_nodes_in_group(&"enemy"):
-		if _trip_wait.has(enemy.get_instance_id()) or not enemy.get("alive") or enemy.get("velocity").length() < 3.6:
+		if _trip_wait.has(enemy.get_instance_id()) or not enemy.get("alive") or enemy.get("velocity").length() < 3.6 or _hooked_to(enemy):
 			continue
 		var feet := enemy.global_position
 		for i in points.size() - 1:
@@ -347,6 +357,14 @@ func _trip(delta: float) -> void:
 				_trip_wait[enemy.get_instance_id()] = 3.0
 				_topple(enemy, near[0])
 				break
+
+## Nothing trips over a line that is made fast to itself.
+func _hooked_to(enemy: Node) -> bool:
+	for end in ends:
+		var at := ring(end) if not end.begins_with("@") else null
+		if at and enemy.is_ancestor_of(at):
+			return true
+	return false
 
 func _topple(enemy: Node3D, at: Vector3) -> void:
 	Sfx.play(&"plate_tear", at)

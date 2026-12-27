@@ -15,7 +15,7 @@ from town import F, G, T, chair, cup, flower, table
 
 
 def post_sign(B, key, x, z, yaw, y=0.0, h=1.3, back="white", scale=1.0):
-    a = B.near(x, z); r = euler(y=yaw); sign(a, key, (x, y + h, z), yaw=yaw + 180, back=back, scale=scale); q = r @ np.array([0, 0, -0.06]); rod(a, "white", (x + q[0], y - 0.2, z + q[2]), (x + q[0], y + h, z + q[2]), 0.04 if h < 1.9 else 0.07)
+    a = B.near(x, z); r = euler(y=yaw); sign(a, key, (x, y + h, z), yaw=yaw + 180, back=back, scale=scale); thick = 0.04 if h < 1.9 else 0.07; q = r @ np.array([0, 0, -0.02 - thick]); rod(a, "white", (x + q[0], y - 0.2, z + q[2]), (x + q[0], y + h, z + q[2]), thick)
 
 
 def dates(B):
@@ -24,8 +24,8 @@ def dates(B):
         t = (run + 1.15) / 1.9; y = 1.2 + 27.0 * t * t * (3 - 2 * t)
         p = min((sky.dome(a, y) for a in np.linspace(math.pi, 1.5 * math.pi, 900)), key=lambda q: abs(math.atan2(q[0], sky.CZ - q[2]) - (run - 0.05)))
         f = np.array([-37.0, 0, -20.0]) - (p[0], 0, p[2]); f /= np.linalg.norm(f); sign(B("dates", solid=False), key, tuple(p + f * 0.9 - (0, 0.55, 0)), yaw=math.degrees(math.atan2(-f[0], -f[2])), scale=2.4, back="timber")
-        for k in (-0.6, 0.6):                                             # on two posts
-            x, z = p[0] + 0.86 * f[0] - k * f[2], p[2] + 0.86 * f[2] + k * f[0]; rod(B("dates", solid=False), "timber", (x, T - 0.1, z), (x, p[1] - 0.4, z), 0.08, 6)
+        for k in (-0.6, 0.6):                                             # on two posts, behind the board
+            x, z = p[0] + 0.75 * f[0] - k * f[2], p[2] + 0.75 * f[2] + k * f[0]; rod(B("dates", solid=False), "timber", (x, T - 0.1, z), (x, p[1] - 0.4, z), 0.08, 6)
 
 
 def boards(L, B):
@@ -38,12 +38,12 @@ def boards(L, B):
     for t in (0, 120, 240):                                               # round the kiosk
         r = euler(y=t); p = r @ np.array([0, 0, 2.26]) + (KIOSK[0], 2.74, KIOSK[1]); sign(a, "icecream", tuple(p), yaw=180 + t, scale=0.72, back="white")
     sign(a, "menu_ice", (KIOSK[0] - 0.9, 1.75, KIOSK[1] - 1.72), yaw=0, scale=0.75, back="timber")
-    for key, x, z, yaw, h in (("lake", -14.6, 12.2, 90, 2.6), ("jetty", -11.8, 9.6, 180, 2.5), ("swan_rules", -9.9, 13.6, -90, 1.4), ("beach", -4.3, 6.3, 180, 1.35), ("tide", 0.4, 6.3, 180, 1.35), ("deckchairs", 28.0, 6.6, 180, 1.3), ("no_running", 14.4, 6.8, 180, 1.4), ("gulls", 12.3, 6.4, 180, 1.35), ("hours", 53.6, 4.9, 180, 1.4), ("no_running", -33.7, 5.6, 200, 1.3), ("beach", 23.9, 6.5, 180, 1.35), ("deckchairs", -4.4, 8.6, 200, 0.95)):
+    for key, x, z, yaw, h in (("lake", -14.6, 12.2, 90, 2.6), ("jetty", -11.8, 9.6, 180, 2.5), ("swan_rules", -9.9, 13.6, -90, 1.4), ("beach", -4.3, 6.3, 180, 1.35), ("tide", 0.4, 6.3, 180, 1.35), ("deckchairs", 29.6, 6.6, 180, 1.3), ("no_running", 14.4, 6.8, 180, 1.4), ("gulls", 12.3, 6.4, 180, 1.35), ("hours", 53.6, 4.9, 180, 1.4), ("no_running", -33.7, 5.6, 200, 1.3), ("beach", 23.9, 6.5, 180, 1.35), ("deckchairs", -4.4, 8.6, 200, 0.95)):
         post_sign(B, key, x, z, yaw, h=h, y=0 if z < 8 or x < -9 else 0, scale=0.55 if key in ("lake", "jetty") else 1.0)
     w = B("walls_air", solid=False)
     for key, z in (("p_wheel", -5.4), ("p_sun", -7.6), ("p_hiring", 5.4), ("p_haldie", 7.6)):
         sign(w, key, (59.36, 2.0, z), yaw=90, back="white", scale=1.25)
-    for key, x in (("p_haldie", 8.9), ("p_parade", 10.6), ("glass", 13.0), ("p_wheel", 23.4), ("p_hiring", 25.1), ("p_sun", 27.6), ("p_tea", 31.0), ("p_swan", 34.2)):
+    for key, x in (("p_parade", 10.65), ("glass", 13.0), ("p_wheel", 23.4), ("p_hiring", 25.1), ("p_sun", 27.6), ("p_haldie", 29.3), ("p_tea", 31.0), ("p_swan", 32.7)):
         sign(w, key, (x, DECK + 2.0, AZ0 - 0.23), yaw=0, back="gold", scale=1.15)
     sign(w, "staff", (-43.8, 2.7, 24.7), yaw=0)
     # The arcade's front: stars and a sunburst over the door
@@ -70,7 +70,7 @@ def ground(L, B):
         for i in range(20):
             t0, t1 = math.tau * i / 20, math.tau * (i + 1) / 20; ring = lambda R, t: (x + R * math.cos(t), 0.008, z + R * math.sin(t)); quad(g, [c, "white"][i % 2], [ring(r, t0), ring(r, t1), ring(r * 0.62, t1), ring(r * 0.62, t0)], (0, 1, 0)); quad(g, ["butter", c][i % 2], [ring(r * 0.55, t0), ring(r * 0.55, t1), (x, 0.008, z)], (0, 1, 0))
     for i in range(8):                                                    # hopscotch
-        x = -21.6 + i * 0.5; [box(g, "white", (x + a, 0.004, -5.9 + b), (x + c, 0.009, -5.9 + d), 0.0) for w in ((-0.25, 0.25) if i % 3 == 2 else (0,)) for a, b, c, d in ((0, w - 0.24, 0.48, w - 0.215), (0, w + 0.215, 0.48, w + 0.24), (0, w - 0.24, 0.025, w + 0.24), (0.455, w - 0.24, 0.48, w + 0.24))]
+        x = -21.6 + i * 0.5; [box(g, "white", (x + a, 0.004, -5.9 + b), (x + c, 0.009, -5.9 + d), 0.0) for w in ((-0.25, 0.25) if i % 3 == 2 else (0,)) for a, b, c, d in ((0, w - 0.24, 0.48, w - 0.215), (0, w + 0.215, 0.48, w + 0.24), (0, w - 0.215, 0.025, w + 0.215), (0.455, w - 0.215, 0.48, w + 0.215))]
     for x, z in ((-7.4, 1.2), (28.4, 0.8), (51.6, -1.6), (-25.4, 0.2)):   # drains, with a wet patch
         g.cyl(M("steel"), 0.34, 0.012, (x, 0.0, z), seg=18); [box(g, "ink", (x - 0.24, 0.012, z - 0.21 + k * 0.1), (x + 0.24, 0.015, z - 0.17 + k * 0.1), 0.0) for k in range(5)]
 

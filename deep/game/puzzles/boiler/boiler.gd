@@ -360,7 +360,7 @@ func _wall() -> void:
 	for s: float in [-1.0, 1.0]:
 		m.block("brass", Vector3(wide.x + 0.36, 0.05, 0.1), Vector3(mid.x, mid.y + s * (wide.y * 0.5 + 0.13), -9.87), 0.01)
 		m.block("brass", Vector3(0.05, wide.y + 0.36, 0.1), Vector3(mid.x + s * (wide.x * 0.5 + 0.13), mid.y, -9.87), 0.01)
-		m.block("steel_dark", Vector3(0.14, 0.95, 0.16), Vector3(mid.x + s * (wide.x * 0.5 - 0.1), 0.42, -9.9), 0.015)
+		m.block("steel_dark", Vector3(0.14, 0.95, 0.156), Vector3(mid.x + s * (wide.x * 0.5 - 0.1), 0.42, -9.9), 0.015)
 	m.solid_box(Vector3(wide.x + 0.3, wide.y + 1.0, 0.36), Vector3(mid.x, mid.y - 0.3, -9.86))
 	# Seats: a shallow round pan behind every pipe.
 	for y in H:
@@ -518,7 +518,7 @@ func _mains() -> void:
 	var m := Mold.new()
 	var y := tile_at(OUT.door[0]).y
 	var z := -9.7
-	var way := [Vector3(1.7, y, z), Vector3(5.75, y, z), Vector3(5.75, 4.35, z), Vector3(5.75, 4.35, -0.22), Vector3(0.0, 4.35, -0.22), Vector3(0.0, 4.35, 0.3)]
+	var way := [Vector3(1.7, y, z), Vector3(5.75, y, z), Vector3(5.75, 4.35, z), Vector3(5.75, 4.35, -0.22), Vector3(0.0, 4.35, -0.22), Vector3(0.0, 4.35, 0.303)]
 	var fine := _rounded(way, 0.22)
 	m.tube("copper", fine, 0.085, 14)
 	for x: float in [1.75, 3.35, 5.2]:
@@ -798,8 +798,8 @@ func _nest() -> void:
 	Shell.prop(self, "barrel_group", Vector3(5.0, 0, -0.95), 20.0, true)
 	Shell.prop(self, "gas_bottles", Vector3(-5.55, 0, -2.3), 80.0, true)
 	Shell.prop(self, "noticeboard", Vector3(5.98, 1.75, -5.35), -90.0)
-	Shell.prop(self, "poster_tidy_shaft", Vector3(-2.6, 1.8, -0.02), 180.0)
-	Shell.prop(self, "poster_warm_walls", Vector3(2.4, 1.8, -0.02), 180.0)
+	Shell.prop(self, "poster_tidy_shaft", Vector3(-2.25, 1.8, -0.003), 180.0)
+	Shell.prop(self, "poster_warm_walls", Vector3(2.25, 1.8, -0.003), 180.0)
 	Shell.prop(self, "crate_stack", Vector3(-3.3, 0, -0.85), 170.0, true)
 	_boards()
 

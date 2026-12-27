@@ -17,6 +17,7 @@ import shell
 import things
 from shell import Mesh, boards, ceiling, checker, euler, wall
 
+COOK = (3.5, 0.14, -1.42)   # where Olwen stands
 TOP = 3.1       # ceiling
 UP = 0.6        # floor of the snug
 DOOR = 2.0      # head of the bunk corridor's opening, by Mr Lamb's tape (docs/HEIGHTS_REGISTER.md)
@@ -151,7 +152,7 @@ def hall(L):
     m.rod("brass", (1.7, 0.22, 0.2), (5.5, 0.22, 0.2), 0.02)
     for x in (1.8, 3.6, 5.4):
         m.rod("brass", (x, 0.22, 0.2), (x, 0.22, 0.05), 0.012)
-    m.span("wood_dark", (1.7, 2.35, -0.1), (5.5, 2.42, 0.28), bevel=0.012)   # shelf over the hatch
+    m.span("wood_dark", (1.7, 2.353, -0.1), (5.5, 2.42, 0.28), bevel=0.012)   # shelf over the hatch
     L.mesh(m, name="Hatch")
     for x in (2.2, 3.6, 5.0):
         pendant(L, x, 1.98, 0.12, "" if x == 3.6 else "kettle_b", scale_by=0.7, energy=2.2, reach=2.6)
@@ -183,8 +184,8 @@ def hall(L):
     note(L, "CHESS CLUB\nis cancelled until\nI have an opponent. K.", 0.06, 1.5, 5.02, -90, (0.21, 0.14), when="stage<2")
     note(L, "CHESS CLUB\nis back on.\nHe cheats. K.", 0.06, 1.5, 5.02, -90, (0.21, 0.14), when="saved_dobbs")
     L.piece("poster_family", 0.02, 1.75, 3.45, -90, collide=False)
-    L.piece("poster_warm_walls", 0.02, 1.85, 8.35, -90, collide=False)
-    note(L, "They are, though.", 0.05, 1.33, 8.35, -90, (0.2, 0.06))
+    L.piece("poster_warm_walls", 1.5, 2.17, 9.997, 0, collide=False)          # over the coats: the shelf hid it
+    note(L, "They are, though.", 1.05, 1.92, 9.995, 0, (0.2, 0.06))
     L.piece("shelf", 0.32, 0, 9.0 - 0.2, -90, 0.9)
     # Useful things: the bench, and a tin of what the last shift left in its pockets
     L.node("UpgradeBench", (4.95, 0, 9.55), 0, name="Bench", mesh="workbench"); L.colliders.append(((3.85, 0, 9.1), (6.05, 0.95, 10)))
@@ -219,7 +220,7 @@ def measuring(L):
     mark("OLWEN  1.68   day 2", 1.68); mark("Kit  1.91  (1.95!!)", 1.91, side=1, lean=0.004); mark("C. LAMB  1.62   day 2", 1.62, lean=0.001); mark("1.65 in the wellington", 1.65, side=1, size=(0.15, 0.02))
     mark("Tully  1.30", 1.30, lean=-0.003); mark("DISPUTED.  T.", 1.31, side=1, lean=0.006, size=(0.13, 0.026)); mark("Tully  1.305", 1.305, "measured_k2", side=1, length=0.05, size=(0.1, 0.02))
     mark("Dobbs  1.79  when I joined", 1.79, size=(0.19, 0.022)); mark("Dobbs  1.74", 1.74, "saved_dobbs", side=1, lean=-0.002, size=(0.12, 0.026))
-    mark("ANSELM  2.04   (door 2.00)", 2.04, "saved_anselm", lean=0.002, size=(0.21, 0.026)); mark("MARLOW  1.98", 1.98, "measured_marlow", size=(0.15, 0.028))
+    mark("ANSELM  2.04   (door 2.00)", 2.04, "saved_anselm", lean=0.002, size=(0.21, 0.026)); mark("MARLOW  1.98", 1.98, "measured_marlow", size=(0.15, 0.028)); mark("MOSS  1.80", 1.80, "measured_moss", side=1, lean=0.003, size=(0.12, 0.028))
     # A little apart, on the wall itself
     line = Mesh(); line.beam("rubber", (0.0006, 1.70, 7.93), (0.0006, 1.70, 8.0), (0.0022, 0.0006), up=(1, 0, 0), bevel=0.0002); L.mesh(line, solid=False, name="PencilLine")
     note(L, "Dr V.  1.70", 0.0015, 1.72, 7.98, -90, (0.11, 0.024), "pencil"); note(L, "(mark kept)", 0.0015, 1.675, 7.98, -90, (0.09, 0.018), "pencil")
@@ -239,9 +240,11 @@ def kitchen(L):
     L.mesh(m, name="Kitchen")
     # The range backs on to the hatch, so that Olwen cooks facing her guests
     add(L, things.cooking_range(), 3.6, 0, -0.78, 0, "Range", box=(3.46, 0.93, 0.76))
-    add(L, things.pot(0.24, 0.32, lid=False, ladle=True), 3.5, 0.93, -0.72, 20, "SoupPot")
+    # A wide pan, where her clip stirs: 0.41 m before her and 0.06 to her right, its rim 0.957 above her feet (models/people/olwen.json)
+    add(L, things.duckboard(h=COOK[1]), COOK[0], 0, COOK[2] - 0.13, 0, "Duckboard", box=(1.1, COOK[1], 0.62))
+    rim = COOK[1] + 0.957; add(L, things.pot(0.17, rim - 0.936, lid=False), COOK[0] - 0.057, 0.93, COOK[2] + 0.412, 20, "SoupPot")
     add(L, things.pot(0.17, 0.2, "copper"), 2.85, 0.93, -0.72, 90, "CopperPot"); add(L, things.kettle(), 4.62, 0.93, -0.76, 205, "TheKettle")
-    L.effect("steam", 3.5, 1.25, -0.72, (0.3, 0.7, 0.3), amount=0.35); L.effect("steam", 4.3, 1.25, -0.6, (0.14, 0.5, 0.14), amount=0.25)
+    L.effect("steam", 3.44, 1.2, -1.0, (0.24, 0.7, 0.24), amount=0.35); L.effect("steam", 4.3, 1.25, -0.6, (0.14, 0.5, 0.14), amount=0.25)
     L.light("fill", 4.85, 0.5, -1.5, color="ff7a2a", energy=1.3, reach=2.4, style="flicker")
     pendant(L, 3.6, 2.1, -1.5, energy=3.4, reach=3.6); pendant(L, 5.9, 2.2, -2.4, "kettle_c", energy=2.6)
     L.light("fill", 3.7, 2.4, -1.9, color="ffc890", energy=0.5, reach=5.0)
@@ -290,7 +293,7 @@ def boiler_nook(L):
     floor(L, 7.1, -2.2, 9.1, 0.0, 0.0, how=checker, size=0.4, a="concrete", b="concrete")
     kw = dict(lower="paint_red", upper="concrete", battens=0, rail=None, dado=1.0)
     wall(m, "x", -2.2, 7.1, 9.1, 0, 2.7, 1, **kw); wall(m, "z", 7.1, -2.2, -0.1, 0, 2.7, 1, **kw); wall(m, "z", 9.1, -2.2, -0.1, 0, 2.7, -1, **kw)
-    m.span("wood_dark", (7.1, 2.7, -2.2), (9.1, 2.74, 0.0))
+    m.span("wood_dark", (7.1, 2.7, -2.2), (9.1, 2.74, -0.051))
     L.mesh(m, name="Nook")
     add(L, things.boiler(), 7.85, 0, -1.55, 180, "Boiler", box=(1.05, 2.3, 1.05))
     m = Mesh()
@@ -340,14 +343,15 @@ def snug(L):
     add(L, things.armchair(), 12.7, UP, 5.6, -140, "Armchair", box=(0.7, 0.7, 0.7)); add(L, things.armchair("tarp"), 12.75, UP, 7.1, -50, "Armchair", box=(0.7, 0.7, 0.7))
     add(L, things.stool(0.45), 13.25, UP, 6.35, 0, "WindowTable"); L.piece("mug", 13.22, UP + 0.45, 6.3, 70, collide=False); L.piece("book", 13.32, UP + 0.45, 6.42, 30, collide=False)
     add(L, things.rug(2.4, 1.9), 12.2, UP, 6.35, 90, "Rug")
-    add(L, things.standing_lamp(), 13.62, UP, 8.0, 0, "Lamp"); pendant(L, 13.62, UP + 1.62, 8.0, flex=0.0, energy=2.6, reach=3.2)
+    add(L, things.standing_lamp(), 13.62, UP, 8.0, 0, "Lamp", box=(0.36, 1.85, 0.36)); pendant(L, 13.62, UP + 1.62, 8.0, flex=0.0, energy=2.6, reach=3.2)
     m = Mesh()   # Olwen's knitting takes over
     m.box("fabric_blanket", (0.5, 0.05, 0.62), (12.74, UP + 0.74, 5.35), euler(-40, -140), bevel=0.02, wear=0.0); m.box("paint_mustard", (0.44, 0.03, 0.2), (12.74, UP + 0.77, 5.35), euler(-40, -140), bevel=0.01, wear=0.0)
     L.mesh(m, solid=False, name="Knitted", group="keep_wool")
     # Kit's corner: north-east
     # The puzzle `charts` is Kit's desk. Its origin is on the floor where the player stands, 1.3 m before the board, which backs on to the east wall.
     L.node("Marker3D", (11.3, UP, 3.1), -90, name="ChartsSpot")
-    pendant(L, 12.5, 2.35, 3.1, energy=2.0, reach=3.4); L.piece("cabinet", 13.62, UP, 1.7, 90); L.piece("cabinet", 13.62, UP, 1.2, 90)
+    add(L, things.side_flap(), 13.05, UP, 4.35, 0, "ChartsFlap", box=(0.84, 0.92, 0.34))
+    pendant(L, 12.5, 2.78, 3.1, energy=2.0, reach=3.8, scale_by=0.8); L.piece("cabinet", 13.62, UP, 1.7, 90); L.piece("cabinet", 13.62, UP, 1.2, 90)
     m = Mesh()
     for y in (UP + 1.74, UP + 2.1):   # over the desk's own shelf and lamp
         m.span("wood", (13.76, y - 0.03, 2.2), (14.0, y, 4.6), bevel=0.006)
@@ -360,7 +364,7 @@ def snug(L):
     L.node("Jukebox", (12.75, UP, 0.42), 180, name="Jukebox")
     note(L, "DO NOT KICK IT.\nIt remembers.", 13.45, UP + 1.45, 0.035, 180, (0.24, 0.13)); note(L, "IT STARTED IT.  T.", 13.45, UP + 1.25, 0.035, 180, (0.2, 0.07))
     L.node("PartyLights", (11.8, TOP - 0.16, 1.4), name="PartyLights", groups=["keep_record"])
-    pendant(L, 10.6, 2.35, 5.0, "kettle_b"); pendant(L, 10.4, 2.35, 8.6, "kettle_c")
+    pendant(L, 10.6, 2.72, 5.0, "kettle_b", energy=5.2, reach=4.6, angle=56); pendant(L, 10.4, 2.72, 8.6, "kettle_c", energy=5.2, reach=4.6, angle=56)   # the floor is higher here: over everybody's head
     L.light("fill", 11.5, 2.4, 4.5, color="ffb068", energy=1.2, reach=7.5)
     m = Mesh()   # a cat-flap, for Tully
     m.span("wood_dark", (9.2, UP, -0.01), (9.66, UP + 0.46, 0.03), bevel=0.008); m.span("rubber", (9.24, UP + 0.03, 0.02), (9.62, UP + 0.42, 0.036), bevel=0.01); m.rod("brass", (9.23, UP + 0.42, 0.04), (9.63, UP + 0.42, 0.04), 0.008)
@@ -381,23 +385,24 @@ def snug(L):
 
 def lamb(L):
     """The office: a desk of filing boxes, a bell, and a view of the door."""
-    add(L, things.box_desk(), 7.4, 0, 8.1, 0, "BoxDesk", box=(1.96, 0.78, 0.8))
-    add(L, things.bell(), 6.72, 0.777, 7.86, 0, "Bell"); L.light("desk", 8.2, 0.777, 8.3, 150, energy=0.7)
-    L.node("DeskBell", (6.72, 0.85, 7.86), 0, name="DeskBell")
+    add(L, things.box_desk(), 7.4, 0, 8.1, 0, "BoxDesk", box=(1.96, things.DESK, 0.8))
+    top = things.DESK + 0.002; add(L, things.desk_things(), 7.4, top + 0.002, 8.76, 0, "DeskThings")
+    add(L, things.bell(), 6.72, top, 7.86, 0, "Bell"); L.light("desk", 8.2, top, 8.3, 150, energy=0.7)
+    L.node("DeskBell", (6.72, top + 0.073, 7.86), 0, name="DeskBell")
     L.piece("chair", 7.4, 0, 9.35, 0); L.piece("cabinet", 8.62, 0, 9.55, 0)
     m = Mesh()
     for x, h in ((6.6, 0.09), (6.84, 0.03), (7.95, 0.05)):   # to do, being done, done
         for k in range(int(h / 0.01)):
-            m.box("paper", (0.21, 0.009, 0.29), (x, 0.782 + k * 0.01, 8.3), RNG.uniform(-3, 3), bevel=0.001)
+            m.box("paper", (0.21, 0.009, 0.29), (x, top + 0.005 + k * 0.01, 8.3), RNG.uniform(-3, 3), bevel=0.001)
     for i in range(3):
         m.box("cardboard", (0.38, 0.25, 0.32), (8.62, 1.45 + i * 0.255, 9.6), RNG.uniform(-4, 4), bevel=0.006)
     L.mesh(m, solid=False, name="Forms")
     pendant(L, 7.4, 2.2, 8.2, "kettle_b", energy=3.0)
-    note(L, "RING FOR ATTENTION.\nAttention is limited.", 6.95, 0.84, 7.74, 0, (0.18, 0.09), "tent")
-    note(L, "MR LAMB\nActing Everything", 7.4, 0.845, 7.72, 0, (0.24, 0.08), "tent")
+    note(L, "RING FOR ATTENTION.\nAttention is limited.", 6.95, top + 0.063, 7.74, 0, (0.18, 0.09), "tent")
+    note(L, "MR LAMB\nActing Everything", 7.4, top + 0.068, 7.72, 0, (0.24, 0.08), "tent")
     note(L, "FORMS\nA   Arrivals\nB   Departures\nC   Regrets\nD   More forms", 7.4, 1.72, 9.965, 0, (0.36, 0.38), "sign")
     note(L, "DAYS SINCE LAST INCIDENT\n0", 6.6, 1.75, 9.965, 0, (0.4, 0.26), "sign"); note(L, "(pending)", 6.6, 1.56, 9.96, 0, (0.14, 0.05))
-    L.node("DominoTable", (7.4, 0.779, 8.08), 0, name="Dominoes")
+    L.node("DominoTable", (7.4, top + 0.002, 8.08), 0, name="Dominoes")
     # With the stamp returned, nothing is safe
     for x, y, z, yaw, r in ((3.0, 2.3, 9.93, 0, 7), (8.35, 1.62, 9.95, 0, -8), (0.05, 1.45, 5.5, -90, 12), (6.35, 1.5, 0.04, 180, -10), (12.75, UP + 0.4, 0.075, 180, 5), (13.94, 1.0, 3.6, 90, -6),
                              (9.92, UP + 1.1, 9.95, 0, 15), (4.6, 0.9, 0.08, 180, -4), (7.13, 1.9, -1.5, -90, 9)):
@@ -435,7 +440,7 @@ def bunks(L):
         x = -0.8 - i * 0.55; shell.cloth(m, c, w, h, x, 2.42 - 0.12 * math.sin(math.pi * (-0.3 - x) / 4.1), 6.58, RNG.uniform(-6, 6), seed=i)
     m.box("fabric_white", (0.4, 0.09, 0.3), (-6.2, 0.63, 7.95), 90, bevel=0.04, wear=0.0)
     L.mesh(m, solid=False, name="Curtains")
-    L.light("fill", -5.4, 1.0, 7.75, color="ffa458", energy=0.8, reach=2.6); pendant(L, -3.2, 2.05, 6.7, energy=2.2, reach=3.0, scale_by=0.75); pendant(L, -6.0, 2.05, 6.7, "kettle_c", energy=2.2, reach=3.0, scale_by=0.75)
+    L.light("fill", -5.4, 1.0, 7.75, color="ffa458", energy=0.8, reach=2.6); pendant(L, -3.2, 2.2, 6.7, energy=2.2, reach=3.0, scale_by=0.75); pendant(L, -6.0, 2.2, 6.7, "kettle_c", energy=2.2, reach=3.0, scale_by=0.75)
     note(L, "OLWEN\nKnock. Then think.\nThen knock again.", -4.78, 1.55, 5.972, 180, (0.24, 0.15))
     note(L, "NIGHT SHIFT SLEEPING", -4.25, 1.72, 7.375, 0, (0.3, 0.08), "sign"); note(L, "NIGHT SHIFT STILL SLEEPING.\nWe have checked.", -4.2, 1.56, 7.37, 0, (0.2, 0.08))
     note(L, "This bunk:  KIT\nThat bunk:  also Kit\n(books)", -1.55, 1.6, 7.375, 0, (0.22, 0.14))
@@ -462,7 +467,7 @@ def radio(L):
         m.span("wood_dark", (-2.55, 0, z - 0.04), (-2.0, 0.72, z + 0.04))
     L.mesh(m, name="Cupboard")
     L.piece("radio", -2.3, 0.76, 1.75, -90, 0.6, collide=False); L.piece("monitor", -2.35, 0.76, 3.5, -115, collide=False)
-    add(L, things.tape_deck(), -2.28, 0.76, 2.6, -90, "TapeDeck"); add(L, things.stool(0.48), -1.45, 0, 1.75, 0, "Stool")
+    add(L, things.tape_deck(), -2.28, 0.76, 2.2, -90, "TapeDeck"); add(L, things.receiver(), -2.17, 0.76, 2.643, -90, "Receiver"); add(L, things.stool(0.48), -1.45, 0, 1.75, 0, "Stool")
     m = Mesh()
     for i in range(16):
         m.box("cardboard" if i % 3 else "paint_red", (0.025, 0.19, 0.19), (-2.48, 1.5, 1.45 + i * 0.032), euler(0, 0, 2), bevel=0.002)
@@ -470,7 +475,7 @@ def radio(L):
     for i in range(7):
         m.lathe("steel", [(0, 0), (0.09, 0), (0.09, 0.014), (0, 0.014)], (-2.47, 1.4 + i * 0.016, 2.3), seg=24)
     L.mesh(m, solid=False, name="Tapes")
-    pendant(L, -1.6, 2.0, 2.6, "dobbs", energy=2.6, reach=2.8, scale_by=0.75); L.light("screen", -2.0, 1.1, 3.4, group="dobbs"); L.light("fill", -1.4, 1.3, 2.6, color="ff9a50", energy=0.8, reach=2.6, group="dobbs")
+    pendant(L, -1.6, 2.2, 2.6, "dobbs", energy=2.6, reach=2.8, scale_by=0.75); L.light("screen", -2.0, 1.1, 3.4, group="dobbs"); L.light("fill", -1.4, 1.3, 2.6, color="ff9a50", energy=0.8, reach=2.6, group="dobbs")
     curtain = Mesh()
     for k in range(13):
         curtain.box("fabric_blanket", (0.05, 1.98, 0.08), (0.01 + 0.02 * (k % 2), 1.06, 2.03 + k * 0.072), (k % 2) * 30 - 15, bevel=0.02, wear=0.0, grime=0.3)
@@ -518,7 +523,7 @@ def lived_in(L):
     for x, z, yaw in ((3.1, 2.9, 0), (5.9, 2.9, 180), (3.9, 5.6, 180), (6.5, 5.6, 0)):
         L.set(lived.supper_over, x, 0, z, yaw)
     L.set(lived.pantry, 0.92, 0, -0.95, -90); L.set(lived.mending, 8.55, 0, 2.2, 90); L.set(lived.keep_warm, 8.55, 0, -0.75, 90)
-    L.set(lived.reading, 9.5, UP, 3.3, 30); L.set(lived.reading, 13.65, UP, 4.95, 200); L.set(lived.reading, -3.0, 0, 7.15, 80)
+    L.set(lived.reading, 9.5, UP, 3.3, 30); L.set(lived.reading, 13.72, UP, 5.2, 200); L.set(lived.reading, -3.0, 0, 7.15, 80)
     L.set(lived.greens, 13.45, UP, 9.3, 0); L.set(lived.greens, 0.45, 0, 5.35, -90)
     L.set(lived.fixing_radio, -2.25, 0.76, 3.0, 90)
     L.piece("set_tea_b", 10.05, UP, 8.55, 90); L.piece("set_notices_a", -3.4, 1.55, 6.02, 180, collide=False); L.piece("set_notices_b", 11.98, UP + 1.6, -1.35, 90, collide=False)
@@ -534,6 +539,7 @@ def lived_in(L):
             m = Mesh(); z = 2.5 + i * 0.52
             m.beam("paint_red", (13.94, 2.13, z - 0.19), (13.94, 2.43, z + 0.19), (0.014, 0.003), up=(1, 0, 0), bevel=0.0005); m.beam("paint_red", (13.94, 2.43, z - 0.19), (13.94, 2.13, z + 0.19), (0.014, 0.003), up=(1, 0, 0), bevel=0.0005)
             L.mesh(m, solid=False, name="CrossedOut", group=f"stage>={i + 2}")
+    L.piece("chair", 8.35, 0, 0.95, 35, group="saved_anselm")
     # Anselm knits. By the third visit he has been at the chairs
     m = Mesh()
     for i, (x, z) in enumerate(((3.0, 2.22), (5.4, 3.58), (4.2, 4.92), (6.2, 6.28))):
@@ -564,7 +570,7 @@ def staff(L):
         for y1, x1 in ((2.594, 10.115), (2.714, 10.135)):
             m.span("steel_dark", (10.0, y1 - 0.012, z - 0.015), (x1, y1 + 0.002, z + 0.015), bevel=0.002)
     L.mesh(m, name="Staff")
-    pendant(L, 10.8, 2.4, -1.6, energy=2.4, reach=3.2, scale_by=0.75); pendant(L, 10.8, 2.4, -5.8, "kettle_b", energy=2.2, reach=3.2, scale_by=0.75)
+    pendant(L, 10.8, 2.72, -1.6, energy=3.4, reach=3.6, scale_by=0.75); pendant(L, 10.8, 2.72, -5.8, "kettle_b", energy=3.2, reach=3.6, scale_by=0.75)
     L.light("fill", 10.8, 1.7, -7.2, color="8fb0c8", energy=0.6, reach=3.4)
     L.piece("locker", 10.29, y, -3.4, -90); L.piece("locker_open", 10.29, y, -4.7, -90); L.piece("helmet", 10.3, y + 1.83, -3.2, 60, collide=False); L.piece("poster_tidy_shaft", 11.98, y + 1.55, -2.9, 90, collide=False)
     L.piece("sign_days", 11.98, y + 1.6, -4.6, 90, collide=False); L.piece("crate_wood_small", 11.68, y, -7.62, 90)
@@ -577,7 +583,7 @@ def staff(L):
 def window_shaft(L):
     """What the round window looks into: the great shaft, with other people's lights in it."""
     L.shaft(22.5, 6.4, 5.4, -16, 13, flesh=0.0, wet=0.6)
-    L.carve_box((14.25, 1.0, 5.3), (18.5, 3.1, 7.5))
+    L.carve_box((14.25, 1.0, 5.3), (18.5, 3.1, 7.5)); L.window((13.3, 0.4, 4.9), (14.3, 3.4, 7.9))
     m = Mesh()
     for z in (4.6, 8.2):
         m.tube("steel_dark", [(20.0, -16, z), (20.0, 13, z)], 0.11, 8)
@@ -585,7 +591,8 @@ def window_shaft(L):
             m.beam("steel_dark", (20.0, y, z), (16.9, y + 0.72, z), (0.15, 0.15))
     rope = Mesh(); rope.tube("steel", [(21.6, -17.5, 6.4), (21.6, 15, 6.4)], 0.025, 6); L.mesh(rope, solid=False, name="Rope")
     for y, z in ((3.6, 3.0), (3.6, 4.4), (-1.0, 8.6), (6.4, 8.9), (-5.5, 5.0), (0.8, 5.4), (0.8, 6.8), (-1.0, 4.0), (2.4, 8.0), (-2.6, 6.2), (3.6, 7.0)):   # windows across the way, some still lit
-        m.box("window_lit" if y != 3.6 or z < 4 else "window_dark", (0.2, 0.9, 0.7), (27.35, y, z), bevel=0.01); m.box("steel_dark", (1.5, 1.06, 0.86), (28.05, y, z), bevel=0.02)
+        x = 26.9 if z == 3.0 else 27.35   # the wall comes round sooner there
+        m.box("window_lit" if y != 3.6 or z < 4 else "window_dark", (0.2, 0.9, 0.7), (x, y, z), bevel=0.01); m.box("steel_dark", (1.5, 1.06, 0.86), (x + 0.7, y, z), bevel=0.02)
     L.mesh(m, solid=False, name="ShaftWorks")
     L.light("shaft", 22.5, 12.5, 6.4, reach=30, energy=26); L.light("fill", 20.0, 3.4, 9.2, color="8fb4d0", energy=2.0, reach=11); L.light("fill", 24.5, 0.0, 4.0, color="ff9a4a", energy=1.4, reach=9)
     L.light("caged", 19.0, 4.6, 4.7, energy=2.6); L.light("amber", 23.0, -11, 6.4, energy=4.0, reach=12)
@@ -597,11 +604,11 @@ def window_shaft(L):
 def people(L):
     def who(name, x, y, z, yaw, when="", **kw):
         L.node("Survivor", (x, y, z), yaw, name=name.capitalize(), who=name, **({"groups": [when]} if when else {}), **kw)
-    who("olwen", 3.5, 0, -1.52, 180, turn=12)
-    who("kit", 13.05, UP, 4.52, 0, turn=60)   # at the end of the desk
-    who("lamb", 7.4, 0, 8.95, 0, turn=25)
-    who("dobbs", -1.5, 0, 2.75, 90, "saved_dobbs", turn=150)
-    who("anselm", 8.35, 0, 0.95, 35, "saved_anselm", turn=110)
+    who("olwen", *COOK, 180, turn=12)
+    who("kit", 13.05, UP, 4.80, 0, turn=60)   # at the end of the desk, drawing on its flap: near edge 0.28 m away
+    who("lamb", 7.4, 0, 8.76, 0, turn=25)     # the desk's edge is 0.26 m before him
+    who("dobbs", -1.65, 0, 2.75, 90, "saved_dobbs", turn=150)   # the bench 0.3 m before him, his dial under his fingers
+    who("anselm", 8.35, 0, 0.95, 35, "saved_anselm", seated=True)
     who("tully", 11.95, UP, 0.75, -75, turn=170, section="jukebox", pastime="idle", shyness=3.0)
 
 

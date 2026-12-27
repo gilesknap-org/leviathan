@@ -6,6 +6,8 @@ const SPURS: Array[StringName] = [&"east", &"timber", &"sump"]
 const GRAPPLES: Array[StringName] = [&"GrappleEast", &"GrappleTimber", &"GrappleSump"]
 ## Nothing on foot is lower than this until the lift runs.
 const DEEP := -10.9
+## Height of the lift at which there is time left for a line before it stops.
+const SPEAKS := -11.0
 ## Whoever lives here stays asleep until somebody comes this near: a shot in the yard must not wake the far rooms.
 const SLEEPERS := {
 	&"FightSpitter": AABB(Vector3(-64, -2, 24), Vector3(31, 5.5, 28)),
@@ -32,6 +34,9 @@ var _switchyard: Door
 var _lull := 0.0
 ## The Switchyard door has shut itself on this visit already; after that it is the player's to open and close.
 var _shut_once := false
+## Two: the fight in the yard hangs on somebody lost in a corner, so its door stays open to all.
+var _waived := false
+var _hunters := true
 var _still := {}
 var _boss: Enemy
 var _boss_at := Vector3.ZERO
@@ -72,25 +77,44 @@ func _start() -> void:
 	($Play/TankWatch as TriggerVolume).player_entered.connect(func(_p: Player) -> void: _tank())
 	zone_entered.connect(_on_zone)
 	_quiet_rooms()
+	# The drills stand far from their switches: work for two. Each turns over once as its fight begins, so that both have seen it
+	for i in 2:
+		_fight([&"FightPit", &"FightTerrace"][i]).started.connect(_turn_over.bind(i))
 	foreman_fight.completed.connect(func() -> void:
 		lever.enabled = true
 		keep_progress($Play/CheckFloor))
 	_restore()
 
+func _turn_over(i: int) -> void:
+	if not Coop.together() or not _bits[i] or Game.flag("l2_rig%d" % (i + 1)):
+		return
+	await get_tree().create_timer(1.6, false).timeout
+	if Game.flag("l2_rig%d" % (i + 1)):
+		return
+	Sfx.play(&"foreman_rev", _bits[i].global_position, 3.0)
+	Fx.burst(&"dust", _bits[i].global_position, Vector3.UP)
+	var bit := _bits[i]
+	var from := bit.basis
+	create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT).tween_method(func(turn: float) -> void: bit.basis = from.rotated(Vector3.RIGHT, turn), 0.0, TAU, 1.5)
+
 func _drill_verb(on: bool) -> String:
 	return "Stop the drill" if on else "Start the drill"
 
 func _quiet_rooms() -> void:
-	# Scenes built before the switchyard was added have neither of these
+	# Scenes built before the switchyard was added have neither of these. Two have another gate in the culvert (pair_culvert.gd)
 	var bolt := get_node_or_null("Play/CulvertBolt") as Interactable
 	var door := get_node_or_null("Play/SwitchyardDoor") as Door
-	if not bolt or not door:
+	if bolt:
+		bolt.used.connect(func(_p: Player) -> void: Game.set_flag(&"l2_culvert"))
+	if not door:
 		return
 	_switchyard = door
-	bolt.used.connect(func(_p: Player) -> void: Game.set_flag(&"l2_culvert"))
+	_hunters = door.lets_hunters
 	for id: StringName in [&"FightYard1", &"FightYard2"]:
 		var fight := _fight(id)
-		fight.started.connect(func() -> void: door.seal(true))
+		fight.started.connect(func() -> void:
+			_waived = false
+			door.seal(_in_switchyard(-0.4).is_empty() or not Coop.partner_of(player)))
 		fight.completed.connect(func() -> void: door.seal(false))
 
 func _restore() -> void:
@@ -101,9 +125,14 @@ func _restore() -> void:
 	for i in _fitted():
 		WorldFx.current.set_power("leg%d" % (i + 1), true)
 	_offer_grapple()
+	# Once two could take a fuse before anybody here listened: it was in the save, and the board would not have it
+	if _taken() > _fitted() and not Game.flag(&"l2_carrying"):
+		Game.set_flag(&"l2_carrying")
 	lever.enabled = lift.stop == 0 or foreman_fight.done
 	_footing = player.global_position
 	_rouse(foreman_fight, false)
+	# He may have noticed somebody before he was put to sleep: that would count as the fight begun, and nobody could begin it again
+	foreman_fight.running = false
 	for id: StringName in SLEEPERS:
 		_asleep.append(id)
 		_rouse(_fight(id), false)
@@ -168,7 +197,9 @@ func _physics_process(delta: float) -> void:
 	_free_boss(delta)
 	if lift.moving and lift.stop == 1 and lift.position.y > -3.0 and Coop.players().any(func(p: Player) -> bool: return p.global_position.y > -1.0 and not lift.carries(p)):
 		lift.recall()
-	lever.verb = _lever_verb if _all_aboard() else "Wait for " + Coop.partner_name()
+	if lift.moving and lift.stop == 1 and lift.position.y < SPEAKS and Story.pending() == &"":
+		_advise()
+	lever.verb = _lever_verb if _all_aboard() else Coop.wait_for_them()
 	for i in _bits.size():
 		var bit := _bits[i]
 		var on := bool(Game.flag("l2_rig%d" % (i + 1)))
@@ -193,14 +224,18 @@ func _mind_the_edge(delta: float) -> void:
 		return
 	_footing_wait = 0.25
 	_look_in()
-	# One of them lost in a corner must not keep the way to the Sump shut
-	_lull = _lull + 0.25 if _switchyard and _switchyard.sealed and not Game.in_combat() else 0.0
+	# One of them lost in a corner must not keep the way to the Sump shut. The guest knows of no fight, and is told by the host
+	_lull = _lull + 0.25 if _switchyard and _switchyard.sealed and not Game.in_combat() and not Coop.guest else 0.0
 	if _lull > 15.0:
 		_switchyard.seal(false)
+		_waived = true
+	_mind_switchyard()
 	if lift.moving:
 		return
+	var tool := LineTool.of(player)
 	if player.global_position.y < depth:
-		if player.alive:
+		# Whoever hangs on the Line has not fallen
+		if player.alive and not (tool and tool.hanging):
 			_climb_back()
 	elif player.is_on_floor() and player.velocity.length() < 7.0:
 		var floor_at := NavigationServer3D.map_get_closest_point(get_world_3d().navigation_map, player.global_position)
@@ -213,16 +248,29 @@ func _mind_the_edge(delta: float) -> void:
 		if e.alive and e.global_position.y < depth:
 			e.take_hit(Hit.make(9999.0, &"blast", null, e.global_position, Vector3.UP))
 
+## Who is inside it, this far past its door.
+func _in_switchyard(sill: float) -> Array:
+	return Coop.players().filter(func(p: Player) -> bool:
+		var here := _switchyard.to_local(p.global_position)
+		return here.z <= sill and here.z >= -17.0 and absf(here.x) <= 12.5)
+
+## With two, one can be inside when the fight in the yard begins. The door is never sealed on anybody: it shuts, and opens for them alone.
+func _mind_switchyard() -> void:
+	if not _switchyard or Coop.guest or not Coop.partner_of(player):
+		return
+	var fought := [&"FightYard1", &"FightYard2"].any(func(id: StringName) -> bool: return _fight(id).running)
+	_switchyard.lets_hunters = _hunters and not fought
+	var shut: bool = fought and not _waived and _in_switchyard(-0.4).is_empty()
+	if fought and _switchyard.sealed != shut:
+		_switchyard.seal(shut)
+
 ## Weapons stay down in the Switchyard, so its door shuts behind a player who is being followed, and pushes out whoever is on the sill.
 func _shut_out() -> void:
 	if not _switchyard or Coop.guest:
 		return
-	var within := func(sill: float) -> bool: return Coop.players().any(func(p: Player) -> bool:
-		var here := _switchyard.to_local(p.global_position)
-		return here.z <= sill and here.z >= -17.0 and absf(here.x) <= 12.5)
-	if not within.call(-0.4):
+	if _in_switchyard(-0.4).is_empty():
 		_shut_once = false
-	if _shut_once or not _switchyard.is_open or not within.call(-1.3):
+	if _shut_once or not _switchyard.is_open or _in_switchyard(-1.3).is_empty():
 		return
 	var after := get_tree().get_nodes_in_group(&"enemy").filter(func(e: Enemy) -> bool:
 		return e.alive and e.is_hunting() and e.hostile_to_player() and e.global_position.distance_to(_switchyard.global_position) < 12.0)
@@ -267,6 +315,9 @@ func _climb_back() -> void:
 	player.global_position = _footing + Vector3.UP * 0.1
 	player.reset_physics_interpolation()
 	Fx.shake(0.8, player.global_position, 6.0)
+	# With two, who has too little left for this is put on the last firm floor instead: that is here, not the shelf below
+	if player is CoopPlayer:
+		(player as CoopPlayer).safe = player.global_position
 	player.take_hit(Hit.make(25.0, &"fall", null, player.global_position + Vector3.UP, Vector3.UP))
 
 # ---- fuses ---------------------------------------------------------------
@@ -283,6 +334,9 @@ func _label_board() -> void:
 
 ## Whoever slipped into the Switchyard with a fight still on is not followed down to the Sump, or met by it at every reload.
 func _quit_yard() -> void:
+	# Somebody may still be out there, in the middle of it
+	if Coop.players().size() > 1 and _in_switchyard(-0.4).size() < Coop.players().size():
+		return
 	for id: StringName in [&"FightYard1", &"FightYard2"]:
 		var fight: EncounterZone = get_node("Play/" + id)
 		if fight.running:
@@ -293,7 +347,18 @@ func _quit_yard() -> void:
 func _taken() -> int:
 	return SPURS.reduce(func(n: int, s: StringName) -> int: return n + int(bool(Game.flag("l2_fuse_" + s))), 0)
 
+## Guest: the host has put a fuse in.
+func _see_fitted(id: StringName) -> void:
+	for i in 3:
+		if id == StringName("l2_fitted_" + SPURS[i]) and not _fuse(i).visible:
+			_fuse(i).show()
+			Fx.burst(&"sparks", board.use_point(), Vector3.BACK)
+			WorldFx.current.set_power("leg%d" % _fitted(), true, 2.5, board.global_position)
+	_label_board()
+
 func _on_flag(id: StringName, value: Variant) -> void:
+	if value and Coop.guest and String(id).begins_with("l2_fitted_"):
+		_see_fitted(id)
 	if id == &"puzzle_switchyard" and value:
 		(hud as Hud).notice("The incline is clear. The Sump is open")
 		_quit_yard()
@@ -376,7 +441,16 @@ func _on_arrived(stop: int) -> void:
 		lever.enabled = foreman_fight.done
 		# Kept now: the fight starts within a few steps
 		_keep($Play/CheckFloor)
-		Story.direct(&"d2_boss")
+		_advise()
+
+## Nobody is told to use what they did not find. Said on the last of the way down, for on the floor there is a scene within three
+## steps, and then a fight. Asked for again down there, in case something else was being said; nothing is ever said twice.
+func _advise() -> void:
+	var id := &"d2_boss" if Game.loadout.has_weapon(&"grapple") else &"d2_boss_bare"
+	if id == &"d2_boss" and Coop.together() and Story.line("direct", &"d2_boss_two"):
+		id = &"d2_boss_two"
+	if Story.line("direct", id):
+		Story.direct(id, true)
 
 func _leave() -> void:
 	if _leaving:
@@ -431,7 +505,7 @@ func _pump_scene() -> void:
 
 ## Leaving the level cuts a scene short, and what waited for its end then runs: a load must not save.
 func _keep(checkpoint: Checkpoint) -> void:
-	if player.alive and not Game._busy:
+	if await Coop.until_up() and not Game._busy:
 		checkpoint.activate()
 
 func _tank() -> void:

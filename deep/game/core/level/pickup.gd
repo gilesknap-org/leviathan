@@ -26,6 +26,8 @@ signal taken
 @export var still := false
 ## Not placed by a level: skipped by saves.
 var dropped := false
+## Where it will lie, for one that is still on its way down.
+var lands := Vector3.INF
 ## What was left behind by someone with their pockets full; -1 when nothing has been taken.
 var left := -1
 # The least that anybody it was just given to had no room for.
@@ -37,10 +39,13 @@ var _refused := 0.0
 var _model: Node3D
 var _spin := randf() * TAU
 
+## A guest hears of it from the host: see CoopFoes.
 static func drop(parent: Node, at: Vector3, kind_: StringName, amount_: int) -> void:
-	if amount_ <= 0:
+	if amount_ <= 0 or Coop.guest:
 		return
 	var p := Pickup.new()
+	# Without one of its own it would shift the count by which two games know the nodes that have none
+	p.name = "Dropped%d" % p.get_instance_id()
 	p.kind = kind_
 	p.amount = amount_
 	p.dropped = true
@@ -86,9 +91,13 @@ func _physics_process(delta: float) -> void:
 		return
 	for player: Player in get_tree().get_nodes_in_group(&"player"):
 		if player.alive and within(global_position, player.global_position):
-			if not take(player) or left > 0:
+			var took := take(player)
+			if not took or left > 0:
 				_refused = 1.0
 				_say_full()
+			# It goes to one of two who reach it at the same moment, not to both
+			if took:
+				return
 
 ## Near enough to be picked up in passing: from the shins to the chest, so that a shelf will do as well as the floor.
 static func within(at: Vector3, feet: Vector3) -> bool:
@@ -110,6 +119,9 @@ func _use(player: Player) -> void:
 
 ## Give it to the player. False when there is no room.
 func take(player: Player) -> bool:
+	# Used up, and only not gone from the tree yet
+	if is_queued_for_deletion():
+		return false
 	var first := left < 0
 	var offer := left if left > 0 else _amount()
 	_over = offer

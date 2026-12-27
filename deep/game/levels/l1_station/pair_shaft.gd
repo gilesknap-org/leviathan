@@ -4,7 +4,8 @@ class_name PairShaft extends Node3D
 # winch, the other hangs and is the jib. With all three thrown the cradle comes up level with the first landing; the one
 # on the Line swings on to it, braces, and the other steps into nothing. The course's room is levels/coop_test/room_1.gd.
 
-const SOLVED := &"l1_shaft"
+## The cradle has been fetched up. Not l1_shaft: that only says somebody has set foot in here.
+const SOLVED := &"l1_cradle"
 ## The edge of the overlook, where pair.py leaves the rail out.
 const LIP := -66.0
 ## The cradle's deck when it is up, level with the first landing: from here to there. A gangway joins it to the landing,
@@ -25,6 +26,8 @@ const LATCHES := [[Vector3(-4.8, -3.2, -67.4), 90.0], [Vector3(4.2, -5.6, -67.4)
 var latches: Array[Latch] = []
 var cradle: Mover
 var catchers: Array[FallCatcher] = []
+## Where the sense leads: to each latch still held, and to the gallery only then.
+var _marks: Array[ObjectiveMarker] = []
 
 var _ropes: Array[Node3D] = []
 
@@ -40,6 +43,12 @@ func _ready() -> void:
 		add_child(l)
 		l.thrown.connect(_on_latch)
 		latches.append(l)
+		var mark := ObjectiveMarker.new()
+		mark.name = "MarkLatch%d" % (i + 1)
+		mark.active = false
+		mark.position = LATCHES[i][0]
+		add_child(mark)
+		_marks.append(mark)
 		var back := l.basis * Vector3(0, 0, -1)
 		Build.part(self, Build.block(Vector3(0.5, 0.8, 0.06), 0.01), Build.paint("b98a25", 0.3, 0.7), l.position + back * 0.13, Vector3(0, l.rotation_degrees.y, 0))
 		# The first two hang on posts from the overlook, the third stands out from the rock
@@ -51,15 +60,44 @@ func _ready() -> void:
 			_beam(at, at + back * 2.7)
 		CoopKit.lamp(self, l.position - back * 0.8 + Vector3.UP * 0.9, "ffd9a0", 5.0, 1.4)
 	_cradle()
-	# Above whoever stands at the shrine, and beside its ladder; and another under everything
-	_catch(Vector3(5.3, -8.9, -76), Vector3(21.5, 1.0, 27))
-	_catch(Vector3(2, -14.6, -76), Vector3(28, 1.4, 27))
+	# Beside the shrine and its ladder, low enough that nobody stays on the cradle while it hangs; over the shrine, too high for whoever
+	# jumps there; and another under everything
+	_catch_in(Vector3(-8, -9.9, -89.5), Vector3(16, -8.9, -72.5))
+	_catch_in(Vector3(-5.2, -9.9, -72.5), Vector3(16, -8.9, -68.5))
+	_catch_in(Vector3(-1.2, -9.9, -68.5), Vector3(16, -8.9, -62.5))
+	_catch_in(Vector3(-5.4, -9.3, -68.5), Vector3(-1.2, -8.3, -62.5))
+	_catch_in(Vector3(-13.5, -16, -89.5), Vector3(16, -13.1, -62.5))
+	# A pocket in the rock behind the shrine's ladder
+	_catch_in(Vector3(-13.5, -13.1, -80), Vector3(-8.6, -10.5, -72.6))
+	# Whoever let go of the Line below those, or went over the edge of the lift's balcony: down to the void, so that no ledge is left
+	# to be stood on. South of the balcony, underneath it, and on either side
+	_catch_in(Vector3(-13.5, -38.5, -86), Vector3(17.5, -16, -60))
+	_catch_in(Vector3(-13.5, -38.5, -94.5), Vector3(17.5, -26, -86))
+	_catch_in(Vector3(-13.5, -26, -94.5), Vector3(-2, -16, -86))
+	_catch_in(Vector3(6, -26, -94.5), Vector3(17.5, -16, -86))
+	var on := get_node_or_null(^"../MarkGallery") as ObjectiveMarker
+	if on:
+		on.when_flag = SOLVED
+		on.refresh()
+	_begin.call_deferred()
 
-func _catch(at: Vector3, size: Vector3) -> void:
+## A save made below, by one player or before the cradle had a flag of its own: nobody there is sent back up to the latches.
+## Nor may it hang below when the flag says it is up: the host's save on their own keeps the flag and not the cradle.
+func _begin() -> void:
+	var level := Game.level as Level
+	if Coop.guest or cradle.wanted or not Game.flag(&"l1_shaft") or not level or not is_instance_valid(level.player):
+		return
+	var at := level.player.global_position
+	if Game.flag(SOLVED) or Game.flag(&"l1_gallery") or at.x < 16.0 and at.y < -3.0 and at.z < LIP - 1.0:
+		for l in latches:
+			l.take(true, true)
+		cradle.take([true, 1.0], true)
+
+func _catch_in(lo: Vector3, hi: Vector3) -> void:
 	var c := FallCatcher.new()
 	c.name = "Drop%d" % catchers.size()
-	c.position = at
-	c.size = size
+	c.position = Vector3((lo.x + hi.x) * 0.5, hi.y, (lo.z + hi.z) * 0.5)
+	c.size = hi - lo
 	c.spares_hanging = true
 	c.wait = 0.15
 	c.splashes = false
@@ -67,6 +105,9 @@ func _catch(at: Vector3, size: Vector3) -> void:
 	for x: float in [-2.4, 0.4, 3.2, 6.0]:
 		c.spots.append(Vector3(x, 0, -63.4))
 	c.spots.append_array([Vector3(-9.3, -4, -72.4), Vector3(-10.2, -8, -81.8)])
+	# Either side of the cart on the lift's balcony
+	for x: float in [0.45, 3.5]:
+		c.spots.append_array([Vector3(x, -24, -90.6), Vector3(x, -24, -88.0)])
 	add_child(c)
 	catchers.append(c)
 
@@ -166,6 +207,9 @@ func _on_latch() -> void:
 		Game.set_flag(SOLVED)
 
 func _physics_process(delta: float) -> void:
+	var here: bool = Game.flag(&"l1_shaft") and not Game.flag(SOLVED)
+	for i in latches.size():
+		_marks[i].active = here and not latches[i].on
 	var deck := cradle.position.y + cradle.body.position.y
 	for rope in _ropes:
 		rope.scale.y = maxf(BEAM - 0.25 - deck, 0.1)

@@ -27,10 +27,16 @@ var _astray := {}
 var _ground: Image
 var _body_ground: Node
 
+## Saves from before the sunrise was kept: whoever is past the lamp room has seen it. The lens asks before _ready().
+func _enter_tree() -> void:
+	super()
+	if Game.flag(&"puzzle_lens") and (Game.looking or Game.checkpoint_id and "Puzzle_lens" not in Game.checkpoint_id):
+		Game.set_flag(&"topside_turned")
+
 func _ready() -> void:
 	light = TopsideLight.new()
 	light.name = "Light"
-	light.turned = 1.0 if Game.flag(&"puzzle_lens") else 0.0
+	light.turned = 1.0 if Game.flag(&"topside_turned") else 0.0
 	add_child(light)
 	light.setup(self)
 	add_child(birds)
@@ -67,7 +73,11 @@ func _start() -> void:
 func _pick_up_where_you_were() -> void:
 	(find_child("Lift") as Interactable).enabled = Game.flag(&"topside_saddle") and not Game.flag(&"topside_biscuit")
 	(find_child("DrillStop") as Interactable).enabled = not Game.flag(&"topside_drill")
-	if Game.flag(&"puzzle_lens") or Game.flag(&"topside_drill"):
+	if Game.flag(&"puzzle_lens") and not Game.flag(&"topside_turned"):
+		# The lamp room needs a moment to notice who is in it
+		await get_tree().create_timer(1.0, false).timeout
+		_turn_to_the_sun()
+	elif Game.flag(&"puzzle_lens") or Game.flag(&"topside_drill"):
 		_next_job()
 
 # ---- flags -------------------------------------------------------------
@@ -126,6 +136,7 @@ func _turn_to_the_sun() -> void:
 			patience -= 0.25
 	lens.shine()
 	await get_tree().create_timer(6.0, false).timeout
+	Game.set_flag(&"topside_turned")
 	Fx.shake(0.45)
 	TopsideSound.flat("turning", self, 0.0, &"Sfx", false)
 	birds.startle(9.0)
@@ -134,6 +145,7 @@ func _turn_to_the_sun() -> void:
 	t.parallel().tween_method(func(v: float) -> void: Fx.shake(0.10 * sin(v * PI)), 0.0, 1.0, 14.0)
 	get_tree().create_timer(7.0, false).timeout.connect(Story.direct.bind(&"dt_turn"))
 	await t.finished
+	keep_progress()
 	_next_job()
 	_play_morning()
 
@@ -178,29 +190,12 @@ func _on_lift(_p: Player) -> void:
 	_drop_mast(false)
 	Sfx.play(&"metal_groan", biscuit.global_position)
 	await get_tree().create_timer(1.7, false).timeout
-	_play_rescue()
 	await Story.cutscene(&"cs_biscuit")
 	biscuit.trap(false)
 	biscuit.set_following(true)
 	light.meadow.waders.append(biscuit)
 	_give_job()
 	keep_progress()
-
-## Its part in the scene, by the words.
-func _play_rescue() -> void:
-	biscuit.act(&"uncurl", "calm")
-	var parts := {bis_01 = [&"idle_curious", "curious"], bis_02 = [&"steal", "happy"], bis_03 = [&"happy", "happy"], bis_04 = [&"sit", "happy"], bis_05 = [&"idle_curious", "curious"], bis_06 = [&"steal", "happy"], bis_07 = [&"stroke", "happy"]}
-	var follow := func(id: StringName) -> void:
-		if parts.has(String(id)):
-			biscuit.act(parts[String(id)][0], parts[String(id)][1])
-		if id == &"bis_02":
-			biscuit.hold_wrench(1)
-		elif id == &"bis_06":
-			biscuit.hold_wrench(2)
-	Story.line_started.connect(follow)
-	await Story.cutscene_finished
-	Story.line_started.disconnect(follow)
-	biscuit.hold_wrench(0)
 
 ## The mast's own collision, so that it can go when the mast does.
 func _prop_mast() -> void:

@@ -27,6 +27,9 @@ func _enter_tree() -> void:
 func has_player() -> bool:
 	return _inside > 0
 
+func holds_all() -> bool:
+	return _inside >= Coop.players().size()
+
 func _on_enter(body: Node3D) -> void:
 	if body is Player:
 		_inside += 1

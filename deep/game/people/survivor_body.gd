@@ -16,11 +16,14 @@ var tall := 1.75
 var wide := 0.5
 ## 0 to 1, for tests and for anything that wants to follow the voice.
 var mouth := 0.0
+## Metres a second they walk at: `walk` is played as much faster or slower than it was made.
+var pace := 0.0
 
 var _figure: StandIn
 var _player: AnimationPlayer
 var _pose: HeadPose
 var _shapes: Array[Array] = []
+var _stride := 0.0
 
 static func model_path(id: StringName) -> String:
 	return ELSEWHERE.get(id, "%s%s.glb" % [DIR, id])
@@ -49,6 +52,9 @@ func _use_model(model: Node3D) -> void:
 		_player.playback_default_blend_time = 0.35
 		for clip in _player.get_animation_list():
 			_player.get_animation(clip).loop_mode = Animation.LOOP_NONE if StringName(clip) in ONCE else Animation.LOOP_LINEAR
+	var facts: Variant = JSON.parse_string(FileAccess.get_file_as_string(model_path(who).get_basename() + ".json"))
+	if facts is Dictionary:
+		_stride = (facts.get("clips", facts) as Dictionary).get("walk", {}).get("speed", 0.0)
 	# A finished face follows its recorded lines by itself; a simpler one opens with the loudness.
 	var lips := Lips.give(model, who)
 	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
@@ -78,14 +84,32 @@ func play(clip: StringName, restart := false) -> float:
 				break
 	if not _player.has_animation(use):
 		return 1.0
-	if restart:
-		_player.stop(true)
+	_player.speed_scale = pace / _stride if clip == &"walk" and pace > 0.0 and _stride > 0.0 else 1.0
 	_player.play(use)
+	if restart:
+		_player.seek(0.0)
 	return _player.get_animation(use).length
+
+## Into the present clip at once, for when nobody saw how they got there.
+func settle() -> void:
+	if _player:
+		_player.advance(0.4)
 
 ## What they do when they have nothing left to say.
 func farewell() -> StringName:
 	return &"wave" if who in [&"kit", &"dobbs", &"tully"] else &"listen"
+
+func clip(named: StringName) -> Animation:
+	return _player.get_animation(named)
+
+## More clips for this figure, from another file with the same skeleton.
+func learn(path: String) -> void:
+	if not _player or _player.has_animation_library(&"more"):
+		return
+	var from: Node = (load(path) as PackedScene).instantiate()
+	var clips: AnimationPlayer = from.find_children("*", "AnimationPlayer", true, false)[0]
+	_player.add_animation_library(&"more", clips.get_animation_library(&""))
+	from.free()
 
 func look(at: Vector3, amount: float, delta: float) -> void:
 	if at == Vector3.INF:
@@ -104,6 +128,11 @@ func look(at: Vector3, amount: float, delta: float) -> void:
 		_figure.look = _figure.look.lerp(Vector2(yaw, pitch), 1.0 - exp(-5.0 * delta))
 	elif _pose:
 		_pose.look = _pose.look.lerp(Vector2(yaw, pitch), 1.0 - exp(-5.0 * delta))
+
+## Bend forward from the chest, in radians: over a table.
+func bow(amount: float, delta: float) -> void:
+	if _pose:
+		_pose.bow = lerpf(_pose.bow, amount, 1.0 - exp(-3.5 * delta))
 
 func speak(loudness: float) -> void:
 	mouth = loudness

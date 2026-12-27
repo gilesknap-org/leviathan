@@ -4,21 +4,27 @@ extends Staging
 # The landing is cold and lies at +Z of the door (z = 10.1); the warm room is at -Z. Everyone here is the level's own
 # Survivor, so whatever model they have is the one that plays.
 
+const ReachingArm := preload("res://people/reaching_arm.gd")
 const ARMS := "res://models/gear/fp_arms.glb"
 const DOOR := Vector3(3.0, 0, 10.1)
 ## The hatch's height above the floor.
 const HATCH := 1.62
 const EYES := Vector3(3.0, 1.85, 8.9)
+## Her fist with the ladle: out of sight below the hatch, before it, with the bowl outside, and the bowl let down.
+const DOWN := Transform3D(Vector3(0, -0.3, 0.954), Vector3(0, -0.954, -0.3), Vector3(1, 0, 0), Vector3(2.88, 1.14, 9.8))
+const READY := Transform3D(Vector3(0, -0.97, 0.243), Vector3(0, -0.243, -0.97), Vector3(1, 0, 0), Vector3(2.9, 1.5, 9.8))
+const OUT := Transform3D(Vector3(0, -1, 0), Vector3(0, 0, -1), Vector3(1, 0, 0), Vector3(2.91, 1.565, 9.99))
+const SUNK := Transform3D(Vector3(0, -0.978, -0.208), Vector3(0, 0.208, -0.978), Vector3(1, 0, 0), Vector3(2.91, 1.565, 9.96))
 ## Where Kit ends up, which way that is, and what hangs there.
-const KEEN := Vector3(12.59, 0.6, 4.72)
-const LAMP := Vector3(12.48, 3.1, 4.77)
+const KEEN := Vector3(12.59, 0.6, 4.86)
+const LAMP := Vector3(12.48, 3.1, 4.91)
 
 var _door: KettleDoor
 var _olwen: Survivor
 var _kit: Survivor
 var _lamb: Survivor
 var _lamb_does := "work"
-var _ladle: Node3D
+var _arm: ReachingArm
 var _form: LongForm
 var _shade: Pendant
 var _shade_home: Transform3D
@@ -34,24 +40,32 @@ func _direct() -> void:
 	_lamb = People.find(get_tree(), &"lamb")
 	_door.load_state(false)
 	_door._glow.hide()	# it stands behind whoever looks out, and burns their ears white
+	# The other one knocks too, and is let in behind.
+	var pal := other(Vector3(2.2, 0, 11.6), 0.0)
+	if pal:
+		pal.look(DOOR + Vector3(0, HATCH, 0))
 	lamp(Vector3(3.2, 1.72, 11.0), Color("ffd2a0"), 0.8, 1.6)
 	lamp(Vector3(3.5, 1.95, 9.75), Color("ffc890"), 0.55, 2.2)
 	lamp(Vector3(11.2, 1.85, 5.7), Color("ffc890"), 0.5, 2.6)
 	lamp(Vector3(6.3, 1.75, 7.2), Color("ffc890"), 0.6, 2.6)
 	Game.level._power()	# the lights the room will have when it is yours
-	_ladle = _make_ladle()
-	_ladle.position = Vector3(DOOR.x + 0.13, HATCH - 0.035, DOOR.z - 0.78)
 	_form = LongForm.new()
 	add_child(_form)
 	_form.position = Vector3(7.86, 0, 8.02)
-	_lamb.position.y = _lamb.home.y - 1.06
+	_lamb.position.y = _lamb.home.y - 1.34
 	_lamb_does = _lamb.pastime
 	_lamb.pastime = "listen"
 	_olwen.pastime = "idle"
-	_stand(_olwen, Vector3(DOOR.x - 0.04, 0.09, DOOR.z - 0.27))
+	_stand(_olwen, Vector3(DOOR.x + 0.08, 0.09, DOOR.z - 0.36))
 	_olwen._gesture = 1000.0	# no arms through the steel
 	_olwen.body.play(&"idle")
 	_look_here(DOOR + Vector3(0, 0, 1.5))
+	# Her own ladle in her own fist, which stays behind the steel: only the ladle comes out.
+	_arm = ReachingArm.on(_olwen.body)
+	_arm.carry = "ladle"
+	_arm.lies = Transform3D(Basis.IDENTITY, Vector3(0, -0.06, 0))
+	_arm.pole = Vector3(-0.35, -1.0, -0.2)
+	_arm.fist = DOWN
 
 	fade(0.0, 0.0, 0.25, 1.1)
 	# The door at the bottom of everything, and a knock.
@@ -61,10 +75,14 @@ func _direct() -> void:
 	# Eyes; and then the ladle.
 	shot(on(&"ket_01", -0.75), Vector3(3.16, 1.66, 11.45), Vector3(3.02, HATCH - 0.01, 10.1), {to = Vector3(3.13, 1.65, 11.3), fov = 28.0})
 	act(on(&"ket_01", -0.55), _door.open_hatch)
-	act(on(&"ket_01", 1.35), _poke.bind(DOOR.z + 0.1, 0.22))
-	act(on(&"ket_02", -0.5), _poke.bind(DOOR.z + 0.2, 0.3))
-	act(after(&"ket_02", 0.55), _droop)
-	act(after(&"ket_02", 1.0), _poke.bind(DOOR.z - 0.78, 0.35))
+	act(on(&"ket_01", 0.95), _ladle.bind(READY, 0.4))
+	act(on(&"ket_01", 1.35), _ladle.bind(OUT, 0.26, Tween.TRANS_BACK, Tween.EASE_OUT))
+	act(on(&"ket_02", -0.55), _ladle.bind(OUT.translated(Vector3(0, 0.01, -0.09)), 0.22))
+	act(on(&"ket_02", -0.3), _ladle.bind(OUT.translated(Vector3(0, 0.015, 0.01)), 0.2, Tween.TRANS_BACK, Tween.EASE_OUT))
+	# Not one of them, then.
+	act(after(&"ket_02", 0.35), _ladle.bind(SUNK, 0.4))
+	act(after(&"ket_02", 0.85), _ladle.bind(READY, 0.3))
+	act(after(&"ket_02", 1.15), _ladle.bind(DOWN, 0.35))
 	act(after(&"ket_02", 1.45), _door.close_hatch)
 	act(after(&"ket_02", 1.9), _to_the_door)
 	sound(after(&"ket_02", 1.95), &"door_locked", DOOR + Vector3.UP, -4.0)
@@ -100,6 +118,11 @@ func _direct() -> void:
 	# And tea.
 	shot(after(&"ket_06", 2.0), EYES, EYES + Vector3(0.0, -0.5, -5.0), {look_to = EYES + Vector3(0, 0, -5.0), fov = 63.0, ease = -2.0})
 	act(after(&"ket_06", 2.0), _tea)
+	if pal:
+		act(after(&"ket_06", 2.0), func() -> void:
+			pal.position = Vector3(4.3, 0, 6.3)
+			pal.rotation_degrees.y = 62.0
+			pal.look(_olwen))
 	act(after(&"ket_06", tail - 0.7), func() -> void: _arms.create_tween().set_trans(Tween.TRANS_SINE).tween_property(_arms, "position:y", _arms.position.y - 0.45, 0.6))
 
 ## Everyone where the level keeps them, the door open, and the form where it fell.
@@ -117,6 +140,7 @@ func _settle() -> void:
 		who._gesture = 0.0
 	if _shade:
 		_shade.transform = _shade_home
+	_arm.queue_free()
 	_form.lie()
 	_form.reparent(Game.level)
 
@@ -126,7 +150,7 @@ func _to_the_door() -> void:
 	_olwen._gesture = 0.0
 	_stand(_olwen, Vector3(3.0, 0, 8.6))
 	_look_here(DOOR + Vector3(0, 0, 2.2))	# clear of the door as it swings
-	_ladle.hide()
+	_arm.weight = 0.0
 
 func _stand(who: Survivor, at: Vector3) -> void:
 	who._route += 1
@@ -134,6 +158,10 @@ func _stand(who: Survivor, at: Vector3) -> void:
 	who.position = at
 	who._home = who._spot_yaw
 	who._turned = 0.0
+	who.rotation.y = who._home
+	if who._gesture <= 0.0:
+		who._play(StringName(who.pastime))
+		who.body.settle()
 
 ## They look at the player, wherever the camera is; so the player stands where the camera is.
 func _look_here(at: Vector3, who := _olwen, facing := PI) -> void:
@@ -142,22 +170,12 @@ func _look_here(at: Vector3, who := _olwen, facing := PI) -> void:
 	who._glancing = true
 	who._glance = 12.0
 
-func _poke(to: float, time: float) -> void:
-	_ladle.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(_ladle, "position:z", to, time)
-
-## Not one of them, then.
-func _droop() -> void:
-	_ladle.create_tween().set_trans(Tween.TRANS_SINE).tween_property(_ladle, "rotation:x", 0.12, 0.35)
-
-## The hand end at the origin, the bowl 0.6 m out along +Z.
-func _make_ladle() -> Node3D:
-	var out := Node3D.new()
-	add_child(out)
-	var steel := Build.paint("b9bcbd", 1.0, 0.28)
-	Build.part(out, Build.tube(0.007, 0.007, 0.56, 10), steel, Vector3(0, 0, 0.28), Vector3(90, 0, 0))
-	Build.part(out, StandIn.loft([[-0.052, 0.012, 0.012], [-0.047, 0.03, 0.03], [-0.03, 0.045, 0.045], [0.0, 0.052, 0.052], [0.002, 0.049, 0.049], [-0.028, 0.041, 0.041], [-0.044, 0.024, 0.024]], 28, 2.0), steel, Vector3(0, 0, 0.6))
-	Build.part(out, Build.tube(0.046, 0.046, 0.003, 24), Build.paint("7f8f35", 0.0, 0.18), Vector3(0, -0.01, 0.6))
-	return out
+## The fist from where it is to another place, with the ladle in it.
+func _ladle(to: Transform3D, time: float, how := Tween.TRANS_SINE, ease := Tween.EASE_IN_OUT) -> void:
+	var from := Transform3D(_arm.fist.basis.orthonormalized(), _arm.fist.origin)
+	var till := to.basis.orthonormalized()
+	_arm.create_tween().set_trans(how).set_ease(ease).tween_method(func(t: float) -> void:
+		_arm.fist = Transform3D(from.basis.slerp(till, clampf(t, 0.0, 1.0)), from.origin.lerp(to.origin, t)), 0.0, 1.0, time)
 
 # ---- Kit ---------------------------------------------------------------
 
@@ -194,8 +212,8 @@ func _bonk() -> void:
 
 func _tea() -> void:
 	_look_here(Vector3(EYES.x, 0, EYES.z))
-	_stand(_olwen, _olwen.home)
 	_olwen.pastime = "work"
+	_stand(_olwen, _olwen.home)
 	_kit.calm()
 	_stand(_kit, _kit.home)
 	if _shade:
