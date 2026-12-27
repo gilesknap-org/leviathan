@@ -7,6 +7,7 @@ extends SceneTree
 #   siege=1          no walk: an enemy lost in the rock comes back to the pump hall (siege.gd)
 #   post=1           no walk: the first listening post is no part of the gallery (post.gd)
 #   wedge=1          no walk: why the walker stops at a place (wedge.gd)
+#   pair_falls=1     no walk: 500 falls into the shaft as two have it (pair_falls.gd)
 #   skill=average    or competent       seed=1
 
 func _init() -> void:
@@ -16,7 +17,7 @@ func _run() -> void:
 	await process_frame
 	var args := OS.get_cmdline_user_args()
 	var which := "walk_stage"
-	for other: String in ["falls", "wedge", "siege", "rooms", "post"]:
+	for other: String in ["falls", "pair_falls", "wedge", "siege", "rooms", "post"]:
 		if other + "=1" in args:
 			which = other
 	var stage: Node = load("res://levels/l1_station/test/%s.gd" % which).new()
