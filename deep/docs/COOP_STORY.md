@@ -98,7 +98,7 @@ The level's word is **weight**. Station Nine taught them to hold each other; her
 
 ### Places for two on the way
 
-**1. Timber Store: Dead Weight** (*built:* `pair_store.gd`, `CounterLift`, room 5), in place of `StoreStair` and `LadderUp`. One hangs on the cage to weigh it down, the other boards; then the other side is filled. Whoever is up hauls the partner up. *New:* your own weight is the tool. *First step:* the skip stands on the floor and trickles ore, the cage hangs at the deck with its ring lit, and one chain visibly joins them. It waits until `FightStoreHall` is won.
+**1. Timber Store: Dead Weight** (*built:* `pair_store.gd`, `CounterLift`, room 5), in place of `StoreStair` and `LadderUp`. One hangs on the cage to weigh it down, the other boards; then the other side is filled. Whoever is up hauls the partner up. *New:* your own weight is the tool. *First step:* the skip stands on the floor and trickles ore, the cage hangs at the deck with its ring lit, and one chain visibly joins them. It waits until `FightStoreHall` is won. *Afterwards:* once both have been on the deck a ladder comes down from the gap in its north side, and stays.
 **2. Lower ledge: Push Me** (`LineRing`, room 6), in place of the stair from phi -16 to 36. One swings under the bridge, the other hauls and pays out in time with it. *New:* rhythm. It is the nearest to Station Nine's shaft, so it is built last, and dropped if two people call it the same again. *First step:* the broken end of the stair hangs in plain sight, with a lamp on the stage and the wheel lit under the bridge between them. *Correction:* the stage at y -7.2 is too low. By my sums somebody swinging alone gets their hands to about -6.4, so it goes to about -5.5; the greybox decides.
 **3. East Face: the drills.** Nothing to build but the cue. The switches stand 20 m and 10 m from their bits (`SwitchRig1`, `SwitchRig2`): one lures, the other throws the switch. *First step:* the bit turns over once as the fight begins (*built*).
 
@@ -123,11 +123,12 @@ For the Foreman, *built* (`pair_floor.gd`, `coop/puzzles/foreman_arms.gd`): a ri
 | Three spurs | they part and go to two of them | allowed; a fuse counts for both. The gates above bring them together |
 | Switchyard door | sealed during a yard fight with one inside | for two it always opens from inside. Solving it ends the yard fight only if nobody is out there |
 | Timber Store | one up, one down | up: haul the other, or go on by the boards. Down: the way in is open |
-| Timber Store, left alone | the lift needs two | after 30 s the skip fills by itself once somebody stands in the cage |
+| Timber Store, left alone | the lift needs two | after 30 s the skip fills by itself once somebody stands in the cage; the ladder then comes down for one |
 | Ledge | one on the stage, one below | haul them up; the culvert back to the yard stays open |
 | Ledge, left alone | no stair | after 30 s a ladder drops from the stage |
 | The Bore | whoever swings hangs up to 0.7 m below the depth that counts as a fall (`DEEP`) | nobody on the Line has fallen; at the ledge a fall costs no blood |
 | Fuse board, lift | one missing | the lift waits for both and comes back for whoever is left on the bridge (built) |
+| Lift, both ways | one in the yard, one on the lift floor | either calls it; the Foreman sleeps until both are below |
 | Lift floor | one leaves in the fight, or comes back into it | the fight goes on for one; whoever returns stands on the lift |
 | Any fight | the host is down as it ends | nothing is saved today. `keep_progress()` and `_keep()` will wait until the host is up, if two play |
 
@@ -349,8 +350,6 @@ The two lean a clot together: what counts is where they stand on the whole. One 
 - **The air** carries each player on their own machine. The host's used to take hold of whichever came last.
 - **The great valve** is held open on both machines while a clot goes through. **The siege** begins when both are in the hall, with its supplies laid out, and says so to whoever waits.
 - **Biscuit** stays on land when the one it is with floats. **The small ones** look up at either.
-- **Whoever comes late** hears where the rig is, or that it has gone; a scene that is on is shown from where it stands. The meeting does not begin before both are within 17 m of the court, and says so to whoever waits.
-
 - **Whoever comes late** hears where the rig is, or that it has gone; a scene that is on is shown from where it stands. The meeting does not begin before both are within 17 m of the court, and says so to whoever waits.
 
 ### Left out

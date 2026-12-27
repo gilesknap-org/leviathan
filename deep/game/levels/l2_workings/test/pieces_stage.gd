@@ -25,6 +25,10 @@ func play() -> int:
 		await _kept_on_the_floor()
 		await _afresh()
 		await _stuck_one()
+	if not only or "back" in only:
+		await _back_up()
+		await _back_from_a_save()
+		await _afresh()
 	if not only or "pieces" in only:
 		await _quiet_rooms()
 		await _board()
@@ -263,7 +267,7 @@ func _lands(from: Vector3, hook: GrapplePoint, secret: Vector3) -> bool:
 func _reach_lever(lift: WorkingsLift, lever: Interactable) -> int:
 	var places := 0
 	for spot: Vector2 in [Vector2(0, 0), Vector2(1.2, 0.5), Vector2(1.2, 1.6), Vector2(1.4, -0.8), Vector2(0, 1.6)]:
-		player.global_position = lift.global_position + Vector3(spot.x, 0.05, spot.y)
+		player.global_position = lift.global_position + Vector3(spot.x * signf(lever.position.x), 0.05, spot.y)
 		player.velocity = Vector3.ZERO
 		await _frames(15)
 		var to := lever.use_point() - player.view.aim_origin()
@@ -271,6 +275,109 @@ func _reach_lever(lift: WorkingsLift, lever: Interactable) -> int:
 		await _frames(8)
 		places += int(player.interact.target == lever)
 	return places
+
+func _still(lift: WorkingsLift) -> void:
+	for i in 60 * 30:
+		await get_tree().physics_frame
+		if not lift.moving:
+			break
+	await _frames(20)
+
+## Down, up again, called from either end, and nobody taken for fallen who is where the lift is not.
+func _back_up() -> void:
+	Game.set_flag(&"l2_power")
+	var lift := level.get_node("Play/Lift") as WorkingsLift
+	var lever := level.get("lever") as Interactable
+	var ways := level.get("_ways") as LiftWays
+	await _frames(5)
+	_say(not ways.up.enabled and not ways.calls[0].enabled and ways.calls[1].enabled, "in the yard only the lift floor may call it")
+	await _reach_lever(lift, lever)
+	await _press()
+	await _still(lift)
+	_say(lift.stop == 1 and bool(Game.flag(&"l2_riding")) and not lever.enabled and ways.up.enabled and ways.calls[0].enabled and not ways.calls[1].enabled, "down there Up answers, Down does not")
+	_say(await _reach_lever(lift, ways.up) >= 3, "Up can be reached")
+	await _press()
+	_say(lift.moving and lift.stop == 0, "and starts the lift")
+	player.global_position = Vector3(0, -35.9, 5.5)
+	await _still(lift)
+	_say(lift.stop == 1 and absf(lift.position.y + 36.0) < 0.02, "which comes back for somebody who stepped off")
+	await _reach_lever(lift, ways.up)
+	await _press()
+	await _still(lift)
+	await _frames(60)
+	_say(lift.stop == 0 and absf(player.global_position.y) < 0.3, "and takes up somebody who stays on, to %s" % player.global_position.snapped(Vector3.ONE * 0.1))
+	_say(not Game.flag(&"l2_riding") and Game.objective == "Take the lift down" and lever.enabled and Game.checkpoint_id.ends_with("CheckBridge"), "'%s', saved in the yard: %s" % [Game.objective, Game.checkpoint_id])
+	player.global_position = Vector3(0.6, -35.9, 5.5)
+	player.invulnerable = false
+	var health := player.health
+	await _frames(120)
+	_say(player.global_position.y < -35.0 and player.health == health, "left on its floor, nobody is taken for fallen: %s" % player.global_position.snapped(Vector3.ONE * 0.1))
+	player.global_position = Vector3(2.6, -35.9, 5.0)
+	_say(await _look_at(ways.calls[1]), "the call down there can be reached")
+	await _press()
+	await _still(lift)
+	_say(lift.stop == 1 and absf(lift.position.y + 36.0) < 0.02, "and brings it")
+	player.global_position = Vector3(0.2, 0.1, 5.6)
+	_say(await _look_at(ways.calls[0]) and player.global_position.y > -0.5, "the call in the yard can be reached")
+	await _frames(60)
+	var stood: Vector3 = level.get("_footing")
+	player.global_position = Vector3(8, -9, 4)
+	player.velocity = Vector3.DOWN * 8.0
+	await _frames(60)
+	_say(player.global_position.y > -0.5 and player.health < health, "with the lift below, a fall from the bridge ends at %s, stood at %s" % [player.global_position.snapped(Vector3.ONE * 0.1), stood.snapped(Vector3.ONE * 0.1)])
+	player.invulnerable = true
+	player.global_position = Vector3(0.2, 0.1, 5.6)
+	await _look_at(ways.calls[0])
+	await _press()
+	await _still(lift)
+	_say(lift.stop == 0 and absf(lift.position.y) < 0.02, "and it comes when it is called")
+
+func _look_at(thing: Interactable) -> bool:
+	player.velocity = Vector3.ZERO
+	await _frames(15)
+	var to := thing.use_point() - player.view.aim_origin()
+	player.view.set_facing(atan2(-to.x, -to.z), atan2(to.y, Vector2(to.x, to.z).length()))
+	await _frames(8)
+	return player.interact.target == thing
+
+## A save made down there before there was a way up; then the fight, and both ways once it is won.
+func _back_from_a_save() -> void:
+	var lift := level.get_node("Play/Lift") as WorkingsLift
+	lift.load_state(1)
+	Game.set_flag(&"l2_riding")
+	(level.get_node("Play/CheckFloor") as Checkpoint).activate()
+	await Game.continue_game()
+	await _frames(60)
+	level = Game.level
+	player = level.player
+	player.invulnerable = true
+	lift = level.get_node("Play/Lift") as WorkingsLift
+	var lever := level.get("lever") as Interactable
+	var ways := level.get("_ways") as LiftWays
+	var fight := level.get("foreman_fight") as EncounterZone
+	_say(lift.stop == 1 and player.global_position.y < -35.0 and ways.up.enabled and not lever.enabled, "a save from the lift floor: Up answers, player at %s" % player.global_position.snapped(Vector3.ONE * 0.1))
+	fight.process_mode = Node.PROCESS_MODE_DISABLED
+	fight.running = true
+	await _frames(3)
+	_say(not ways.up.enabled and not ways.calls[0].enabled and not lever.enabled, "during the fight nothing answers")
+	fight.running = false
+	fight.done = true
+	Game.set_flag(&"l2_foreman_dead")
+	fight.completed.emit()
+	await _frames(3)
+	_say(ways.up.enabled and lever.enabled, "after it both do")
+	await _reach_lever(lift, ways.up)
+	await _press()
+	await _still(lift)
+	_say(lift.stop == 0 and player.global_position.y > -0.5, "up once more")
+	await _reach_lever(lift, lever)
+	await _press()
+	await _still(lift)
+	await _frames(60)
+	_say(lift.stop == 1 and lever.enabled and Game.checkpoint_id.ends_with("CheckFloor") and Game.objective != "Find a way further down", "and down, with '%s'" % Game.objective)
+	await _reach_lever(lift, lever)
+	await _press()
+	_say(lift.stop == 2, "and on down")
 
 func _press() -> void:
 	Input.action_press(&"interact")

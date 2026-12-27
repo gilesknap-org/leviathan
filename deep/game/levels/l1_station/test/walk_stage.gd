@@ -57,24 +57,40 @@ class Walker extends Bot:
 	var _since := 0.0
 	var _aside := 0.0
 	var _side := 1.0
+	## Goes through crawls as well, where nothing else leads there: in a fight it may end up in one.
+	var crawls := false
 
-	static func path(who: Player, to: Vector3, from := Vector3.INF) -> PackedVector3Array:
+	static func path(who: Player, to: Vector3, from := Vector3.INF, layers := 5) -> PackedVector3Array:
 		var query := NavigationPathQueryParameters3D.new()
 		query.map = who.get_world_3d().navigation_map
 		query.start_position = who.global_position if from == Vector3.INF else from
 		query.target_position = to
 		query.path_search_max_polygons = 0
 		# 4 is the drops with no way back: enemies keep off them, people do not
-		query.navigation_layers = 5
+		query.navigation_layers = layers
 		var result := NavigationPathQueryResult3D.new()
 		NavigationServer3D.query_path(query, result)
 		return result.path
+
+	func way_to(to: Vector3) -> PackedVector3Array:
+		var on_foot := path(player, to)
+		if not crawls or on_foot and on_foot[-1].distance_to(to) < 1.6:
+			return on_foot
+		var low := path(player, to, Vector3.INF, 7)
+		if not low or on_foot and low[-1].distance_to(to) > on_foot[-1].distance_to(to) - 1.0:
+			return on_foot
+		# On from the stretch it is on: a crawl is one, and a path begun in the middle of it would lead back to its mouth
+		var here := player.global_position
+		for i in range(low.size() - 1, 0, -1):
+			if Geometry3D.get_closest_point_to_segment(here, low[i - 1], low[i]).distance_to(here) < 0.9:
+				return low.slice(i)
+		return low
 
 	func _way() -> Vector3:
 		_path_wait -= get_physics_process_delta_time()
 		if _path_wait <= 0.0:
 			_path_wait = 0.4
-			_path = path(player, goal)
+			_path = way_to(goal)
 		while _path.size() > 1 and _reached(_path[0]):
 			_path.remove_at(0)
 		var on := (_path[0] - player.global_position) * Vector3(1, 0, 1) if _path else Vector3.ZERO
@@ -167,6 +183,7 @@ func play(args: PackedStringArray) -> void:
 		zone.started.connect(func() -> void: _say("fight %s, %s" % [zone.name, _state()]))
 		zone.completed.connect(func() -> void: _say("won %s, %s" % [zone.name, _state()]))
 	_bot = Walker.new()
+	_bot.crawls = true
 	_bot.setup(_player, StringName(opt.skill), int(opt.seed))
 	add_child(_bot)
 	if opt.has("film"):
@@ -298,7 +315,7 @@ func _walk(goal: Vector3, title: String, within := REACH) -> void:
 
 ## Metres still to walk, along the path when there is one.
 func _left(goal: Vector3) -> float:
-	var path := Walker.path(_player, goal)
+	var path := (_bot as Walker).way_to(goal) if _bot is Walker else Walker.path(_player, goal)
 	var sum := 0.0
 	for i in range(1, path.size()):
 		sum += path[i].distance_to(path[i - 1])
@@ -383,9 +400,19 @@ func _press(point: Vector3, done: Callable, hold: float) -> bool:
 	_bot._key("use", false)
 	return false
 
+## Which way round it turns to something behind it.
+var _round := 0.0
+
 func _look(point: Vector3) -> void:
 	var to := point - _player.view.aim_origin()
 	var yaw := wrapf(atan2(-to.x, -to.z) - _player.view.yaw, -PI, PI)
+	# A turn shows only a tick after the next one is asked for. Taking the shorter way round each time, it could swing to and
+	# fro with its back to the thing for ever, so it stays with one way until the thing is well to one side.
+	if absf(yaw) < 2.4:
+		_round = 0.0
+	else:
+		_round = _round if _round else signf(yaw)
+		yaw = _round * absf(yaw)
 	var pitch := atan2(to.y, Vector2(to.x, to.z).length()) - _player.view.pitch
 	_bot._turn(Vector2(-yaw, -pitch).limit_length(6.0) * 0.18)
 
@@ -414,8 +441,13 @@ func _use(s: Array) -> void:
 		if not _busy():
 			stuck += 1
 			_say("could not use %s from %s, prompt '%s'" % [s[3], _here(), _player.interact._text])
+			# The way a press goes, which for the guest is through the host, and the host may say no
 			if is_instance_valid(node) and node is Interactable:
-				(node as Interactable).use(_player)
+				_player.interact._use(node)
+				for i in 120:
+					if done.call():
+						break
+					await _tick()
 			break
 	_hands(true)
 

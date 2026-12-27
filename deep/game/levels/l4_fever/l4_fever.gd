@@ -152,11 +152,20 @@ func _kin() -> void:
 		if not w:
 			continue
 		if truce and id in FeverEscort.NAMES:
-			w.queue_free()
+			# After a reload they come anew. Where the host's still stand, the guest's stay with them: Coop.foes clears away the rest.
+			if Coop.guest:
+				escort.let_by(w)
+			else:
+				w.queue_free()
 		elif truce:
 			_tend(w, id)
 		else:
+			# Nobody is hunted here, least of all whoever waits in the court for the other
+			if not Coop.guest:
+				w.set_physics_process(false)
 			w.damaged.connect(func(_h: Hit) -> void:
+				if _met:
+					return
 				w.health = w.max_health
 				_meet_together())
 	if truce:
@@ -180,7 +189,8 @@ func _meet_together() -> void:
 	_asking = true
 	var court := (_part("Meeting") as Node3D).global_position
 	var told := false
-	while not Coop.gathered(court, COURT):
+	# Somebody has to be there: whoever waited may have left the game, and the other is somewhere else
+	while not Coop.gathered(court, COURT) or Coop.active and Coop.nearest(court).global_position.distance_to(court) > COURT:
 		var first := Coop.nearest(court)
 		if first.global_position.distance_to(court) > COURT:
 			_asking = false                      # gone away again
@@ -469,7 +479,7 @@ func _physics_process(delta: float) -> void:
 			keep_progress($Play/HallFloor)
 		Game.set_flag(&"l4_lamps")
 		Game.set_objective("Defend the hall until the gate opens")
-	if Game.flag(&"l4_bore"):
+	if Game.flag(&"l4_bore") and not Game.looking:
 		_close_behind()
 
 ## Of two, whoever is in the hall first waits for the other: it is the longest fight there is.

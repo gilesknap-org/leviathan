@@ -71,7 +71,9 @@ func release() -> void:
 	player.controlled = player.alive
 	var back := _lean * GIVE
 	if is_instance_valid(was) and not was.end_pull():
-		was.nudge()
+		# Held for a while and let go because something hunts in here: that is no tap
+		if _tap or was.puzzle._danger <= 0.0:
+			was.nudge()
 		if _tap:
 			back += _owed
 	if back.length() > 0.001:
@@ -84,6 +86,9 @@ func _input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	if not is_instance_valid(piece) or not player.alive:
+		# Else whoever goes down with a hand on it keeps it from everybody
+		if is_instance_valid(piece):
+			piece.end_pull()
 		piece = null
 		set_process(false)
 		player.controlled = player.alive

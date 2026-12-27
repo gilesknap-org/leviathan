@@ -76,7 +76,7 @@ func distance(p: Vector3) -> float:
 	return s
 
 func start(from := -1.0) -> void:
-	if gone:
+	if gone or Game.looking:
 		return
 	running = true
 	visible = true

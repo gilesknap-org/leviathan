@@ -36,13 +36,15 @@ func _process(delta: float) -> void:
 	var cam := get_viewport().get_camera_3d()
 	if not cam:
 		return
-	var eye := cam.global_position
+	# What the host has put to sleep answers nobody, so the host counts the other's eyes as well
+	var eyes := (Coop.watchers(cam) if Coop.host else [cam] as Array[Camera3D]).map(func(c: Camera3D) -> Vector3: return c.global_position)
 	if _room:
-		_room.visible = _looks_in(eye)
+		_room.visible = eyes.any(_looks_in)
 	for f: Array in _folk:
 		var n: Node3D = f[0]
 		var at: Vector3 = f[1] if f[1] != null else n.global_position
-		var on := in_sight(eye, at, f[2] + (4.0 if n.visible else 0.0))
+		var reach: float = f[2] + (4.0 if n.visible else 0.0)
+		var on := eyes.any(func(eye: Vector3) -> bool: return in_sight(eye, at, reach))
 		if on == n.visible or (not on and n.has_method(&"settled") and not n.settled()):
 			continue
 		n.visible = on

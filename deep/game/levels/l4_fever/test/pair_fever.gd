@@ -1,7 +1,7 @@
 extends "res://levels/l3_cisterns/test/pair_tide.gd"
 # Two games go through what the Fever asks of two (deep/docs/COOP_STORY.md, section 14): the nerve, the two nodes, the ride, the
 # wardens, the chase, and what blows on its own.
-#   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l4_fever/test/pair_fever.gd delay=40 loss=2 most=300 rooms=nerve   or apart, slow, back, early, held, siege, rings, garden, canal, ride, wardens, chase, winds, joined by +
+#   run.sh headless --script res://coop/puzzles/tests/net.gd -- acts=res://levels/l4_fever/test/pair_fever.gd delay=40 loss=2 most=300 rooms=nerve   or apart, waiter, slow, back, early, held, siege, rings, garden, canal, ride, wardens, chase, winds, joined by +
 
 var _port := 0
 
@@ -146,6 +146,19 @@ func _apart() -> void:
 	_good(await _until(func() -> bool: return bool(Game.flag(&"warden_truce")) and not Story.in_cutscene, 90.0), "the other comes, and they meet")
 	await _secs(3.5)
 	_good(not blocked.call(), "then the way on is open")
+
+## Whoever waits in the court leaves the game: the other, far off, is not fetched into the meeting, and still has it on the way.
+func _waiter() -> void:
+	_put(Vector3(-13, 25.1, 126) if host else Vector3(0, 9.6, 80))
+	await _meet("waiter")
+	if not host:
+		_put(Vector3(0, 9.6, 74))
+		await _secs(2.0)
+	await _go_and_come(func() -> void:
+		await _secs(3.0)
+		_good(not Game.flag(&"warden_truce") and not Story.in_cutscene and _player.global_position.y > 20.0, "nobody meets them from afar")
+		_put(Vector3(0, 9.6, 74))
+		_good(await _until(func() -> bool: return bool(Game.flag(&"warden_truce")), 60.0), "alone in the court, one meets them"))
 
 ## The guest leaves and comes back; the host does something meanwhile.
 func _go_and_come(meanwhile: Callable) -> void:
@@ -295,7 +308,7 @@ func _node(id: String, flag: StringName) -> void:
 		_good(n._use.prompt(_player).begins_with("Pull the ring"), "it says why: %s" % n._use.prompt(_player))
 		_good(not await _press_long(n._use.global_position, func() -> bool: return bool(Game.flag(flag)), 4.0), "shut it does not burn")
 		_bot._key("use", false)
-	await _meet("shut")
+	await _meet("shut " + id)
 	if host:
 		_good(await _grip(ring, func() -> bool: return bool(Game.flag(flag)), 14.0), "one holds it open until it is burnt")
 		_bot._key("use", false)

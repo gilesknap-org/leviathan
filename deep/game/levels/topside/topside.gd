@@ -32,7 +32,7 @@ var _body_ground: Node
 ## Saves from before the sunrise was kept: whoever is past the lamp room has seen it. The lens asks before _ready().
 func _enter_tree() -> void:
 	super()
-	if Game.flag(&"puzzle_lens") and Game.checkpoint_id and "Puzzle_lens" not in Game.checkpoint_id:
+	if Game.flag(&"puzzle_lens") and (Game.looking or Game.checkpoint_id and "Puzzle_lens" not in Game.checkpoint_id):
 		Game.set_flag(&"topside_turned")
 
 func _ready() -> void:

@@ -60,6 +60,10 @@ func _ready() -> void:
 	# On a bar that is let into the concrete.
 	var bar := Build.part(self, Build.block(Vector3(0.9, 0.12, 0.07), 0.01), Build.paint("3d4448", 0.7, 0.5))
 	bar.transform = place(2, Vector3(1.6, 1.2, -0.17))
+	# Yellow behind it and a lamp above, for whoever is past the shutter when it falls: it has no crank.
+	var plate := Build.part(self, Build.block(Vector3(0.5, 0.8, 0.03), 0.01), Build.paint("b98a25", 0.3, 0.7))
+	plate.transform = place(2, Vector3(1.45, 1.22, -0.225))
+	CoopKit.lamp(self, place(2, Vector3(1.45, 2.1, -0.95)).origin, "ffd9a0", 5.0, 1.4)
 	release.thrown.connect(_opened)
 	_hatch()
 	_drain.call_deferred()
@@ -146,6 +150,10 @@ func _hatch() -> void:
 func _hold_the_fight() -> void:
 	_fight = get_node_or_null(^"../TunnelFight") as EncounterZone
 	_kept = get_node_or_null(^"../CheckTunnel") as Checkpoint
+	if Coop.cleared():
+		Game.set_flag(SOLVED)
+		if Coop.host:
+			release.take(true, true)
 	if not Game.flag(SOLVED) and _fight:
 		_fight.trigger = EncounterZone.Trigger.MANUAL
 	elif is_instance_valid(hatch):

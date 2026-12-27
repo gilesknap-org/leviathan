@@ -39,13 +39,13 @@ func adopt(id: String, w: Warden) -> void:
 	w.dormant = false
 	w.patrol = null
 	# Friends in a doorway must not hold the player up
-	_let_by(w)
+	let_by(w)
 	w.died.connect(func(_e: Enemy) -> void:
 		Game.set_flag(StringName("l4_lost_" + id))
 		_update())
 	_update()
 
-func _let_by(w: Warden) -> void:
+func let_by(w: Warden) -> void:
 	for p in Coop.players():
 		w.add_collision_exception_with(p)
 		p.add_collision_exception_with(w)
@@ -98,7 +98,7 @@ func _physics_process(delta: float) -> void:
 		# Those here only show what the host's do, but they stand in the way like any other
 		for w: Warden in level.find_children("*", "Warden", true, false):
 			if Game.flag(&"warden_truce") and not w.dormant:
-				_let_by(w)
+				let_by(w)
 		return
 	var eyes := Coop.watchers(get_viewport().get_camera_3d())
 	for w: Warden in living():
