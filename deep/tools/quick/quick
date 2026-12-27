@@ -12,7 +12,7 @@
   quick near                          the runs that can touch what this checkout changed since merge/twelfth (BASE=<another>);
                                       quick near | quick all -     when in doubt it names all of them
 
-  WANT=<pattern>  the run fails without a line like it, or with a script error: for walks that end with 0 whatever happened
+  WANT=<pattern>  the run fails without a line like it: for walks that end with 0 whatever happened. A script error fails any run
   $SAVES in a line of a list is ~/.cache/quick/saves, which goes along to the other machines
   PRIO=1     to the front: the next slot that falls free on the machine is this run's (before `quick all`: of its whole list).
              What runs is left alone. For the merge desk and its reviews; if everybody is first, nobody is.
@@ -262,7 +262,7 @@ def one(args, tied=False):
     if why:
         print(f"FAIL quick: stopped after {now - (started or begun):.0f} s, {why}")
         code = code or 1
-    if want and (not seen["want"] or seen["bad"]):
+    if seen["bad"] or want and not seen["want"]:
         print("FAIL quick: " + (f"a script error: {seen['bad'][:200]}" if seen["bad"] else f"it never said '{want}'"))
         code = code or 1
     print(f"quick: exit {code}, {now - (started or now):.0f} s, {most:.1f} GB at most" + (f" after {started - begun:.0f} s of waiting for a slot" if started - begun > 5 else ""), flush=True)

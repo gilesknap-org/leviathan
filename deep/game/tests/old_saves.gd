@@ -43,6 +43,7 @@ func _run() -> void:
 		check(file, String(game.level_id) == String(was.level), "the level is %s" % game.level_id)
 		check(file, game.level.player.motor.on_ground and game.level.player.alive, "on a floor at %s" % game.level.player.global_position)
 		check(file, game.checkpoint_id == was.checkpoint, "at its checkpoint '%s'" % game.checkpoint_id)
+		check(file, was.checkpoint == "" or _near(game.level, was.checkpoint), "which is where the player stands")
 		check(file, was.flags.keys().all(func(f: String) -> bool: return game.flags.has(StringName(f)) or game.flags.has(f)), "all %d flags are there" % was.flags.size())
 		check(file, was.loadout.weapons.all(func(w: String) -> bool: return game.loadout.has_weapon(StringName(w))), "and its weapons %s" % [was.loadout.weapons])
 		check(file, game.objective != "" or was.checkpoint == "", "it says what to do: '%s'" % game.objective)
@@ -51,6 +52,13 @@ func _run() -> void:
 	print("FAILED %d" % _bad if _bad else "ALL PASSED")
 	await load("res://tests/tidy.gd").up(self)
 	quit(1 if _bad else 0)
+
+## A checkpoint that has another name now would put them at the start of the level without a word.
+func _near(level: Node, key: String) -> bool:
+	for stop: Node in get_nodes_in_group(&"checkpoint"):
+		if level.is_ancestor_of(stop) and stop.save_key() == key:
+			return level.player.global_position.distance_to(stop.spawn_transform().origin) < 4.0
+	return false
 
 func check(file: String, ok: bool, what: String) -> void:
 	print("%s %s: %s" % ["ok  " if ok else "FAIL", file, what])

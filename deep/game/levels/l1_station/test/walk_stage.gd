@@ -227,9 +227,9 @@ func _into_the_level(opt: Dictionary) -> void:
 	add_child(_bot)
 
 func _new_bot() -> Bot:
-	var bot := Walker.new()
-	bot.crawls = true
-	return bot
+	var walker := Walker.new()
+	walker.crawls = true
+	return walker
 
 ## After a death: the step to go on with, or -1 if this was the end of the walk.
 func _back_to_the_save(plan: Array, at: int, opt: Dictionary) -> int:
