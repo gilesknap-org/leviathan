@@ -1,11 +1,11 @@
 extends Node
 # Each part starts somewhere and is a list of: go (steer straight at a point; jumps when stuck, dives or rises when afloat),
-# nav (follow the walkable mesh), tide (wait for "low", "high", "rising"), hook (grapple to a point), use, wait, look.
+# nav (follow the walkable mesh), tide (wait for "low", "high", "rising"), raft (get on it, from open water beside it, and ride it up), hook (grapple to a point), use, wait, look.
 
 const PARTS := {
 	swim = [["at", Vector3(0, 6.2, 18), 0], ["go", Vector3(0, 1, 8)], ["tide", "high"], ["go", Vector3(0, 1.2, 5)], ["go", Vector3(-4.5, .6, 7.5), 8], ["wait", 4.0]],
 	dive = [["at", Vector3(4, 1.5, 6), 0], ["tide", "high"], ["go", Vector3(4, -1.6, 4), 14, "dive"], ["wait", 2.0], ["go", Vector3(12, 2.0, 12), 12]],
-	stair = [["at", Vector3(-24, 3.2, 5), 90], ["go", Vector3(-31, 3.8, 6)], ["tide", "high"], ["go", Vector3(-37.9, 3.6, 4.4), 10], ["go", Vector3(-40.4, 5.8, 2.0), 8], ["go", Vector3(-44, 7.8, -.5)], ["go", Vector3(-46, 9.8, -7)],
+	stair = [["at", Vector3(-24, 3.2, 5), 90], ["go", Vector3(-31, 3.8, 6)], ["tide", "high"], ["raft", "RaftStair", Vector3(-34.5, 2.2, 5.2)], ["go", Vector3(-40.4, 5.8, 2.0), 8], ["go", Vector3(-44, 7.8, -.5)], ["go", Vector3(-46, 9.8, -7)],
 		["tide", "high"], ["go", Vector3(-46, 9.4, -13), 8], ["go", Vector3(-46.3, 10.8, -22), 10], ["nav", Vector3(-15, 17.8, -29), 30]],
 	lock2 = [["at", Vector3(-46, 9.9, -7), 0], ["tide", "high"], ["go", Vector3(-46, 9.4, -13), 8], ["go", Vector3(-46.3, 10.8, -22), 10], ["nav", Vector3(-15, 17.8, -29), 30]],
 	stairlow = [["at", Vector3(-31, 3.9, 6), 90], ["tide", "low"], ["go", Vector3(-35.5, .3, 6), 6], ["go", Vector3(-37.9, 1.6, 4.4), 8], ["wait", 14.0], ["go", Vector3(-40.4, 5.8, 2.0), 10]],
@@ -111,6 +111,7 @@ func _step(step: Array) -> bool:
 			t.time = floorf(t.time / 36.0) * 36.0 + want
 			await _wait(0.2)
 		"go", "nav": return await _go(step)
+		"raft": return await _ride(step[1], step[2])
 		"hook": return await _hook(step[1], step[2])
 		"solve":
 			# By its own next move, as Tully would
@@ -296,6 +297,23 @@ func _go(step: Array) -> bool:
 	print("WALK   %s %s: at %s in %.1f s, %.1f m off%s, breath %.0f, hp %d, tide %.1f" % [step[0], goal, _at(), time, gap, " afloat" if swim.afloat else "", swim.breath, player.health, WorldFx.tide])
 	await _picture(step[0])
 	return Vector2(goal.x - player.global_position.x, goal.z - player.global_position.z).length() < 1.6 and absf(goal.y - player.global_position.y) < 2.6
+
+## At high water one easily swims under a raft instead of on to it, and up in the hollow below the ledge. A person sees that,
+## swims clear and tries again; pushing on there leads nowhere at any tide.
+func _ride(id: String, beside: Vector3) -> bool:
+	var raft: CisternRaft = level.get_node("Play/" + id)
+	for tries in 6:
+		await _go(["go", raft.global_position, 6.0])
+		await _wait(0.5)
+		if player.motor.on_ground and absf(player.global_position.y - raft.global_position.y) < 0.4:
+			var time := 0.0
+			while WorldFx.tide < 1.0 and time < 40.0:
+				await _tick()
+				time += 1.0 / 60.0
+			print("WALK   on %s at try %d, %.0f s for the tide, now %s" % [id, tries + 1, time, _at()])
+			return true
+		await _go(["go", beside, 6.0])
+	return false
 
 func _hook(id: String, land: Vector3) -> bool:
 	var point: Node3D = level.get_node("Play/" + id)
