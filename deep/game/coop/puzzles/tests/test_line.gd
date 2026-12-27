@@ -1,7 +1,7 @@
 extends RefCounted
 # The Line by itself: what it does to two people on an empty stage.
 
-const CASES := ["hang", "haul", "tow", "swing", "pump", "solo_swing", "wrap", "drop", "leap", "clip_rules", "leash", "stray", "two_ways"]
+const CASES := ["hang", "haul", "tow", "swing", "pump", "solo_swing", "wrap", "drop", "leap", "clip_rules", "leash", "stray", "two_ways", "seen"]
 
 var _bad: Array[String] = []
 var s: CoopStage
@@ -310,3 +310,25 @@ func two_ways() -> void:
 	l._lay = l.path.lay()
 	l._agree()
 	_check(l.used < own + 0.3, "the line has not come back to its own way: %.2f m, was %.2f m" % [l.used, own])
+
+## Drawn well clear of the eye, whether one crouches with it, hangs from it or turns about on it.
+func seen() -> void:
+	await _over(5.0)
+	s.pa.hold(&"crouch")
+	await s.secs(0.5)
+	# That was a second press, so they stand loose by now: brace again, and stay down.
+	if not LineTool.of(s.a).braced:
+		s.pa.tap(&"crouch")
+		await s.secs(0.5)
+	var view: LineView = s.line.find_children("*", "LineView", true, false)[0]
+	for who: Player in [s.a, s.b]:
+		who.view.camera.make_current()
+		await s.secs(0.5)
+		var near := 9.0
+		for i in 90:
+			who.view.set_facing(i * TAU / 90.0, -0.6)
+			await s.get_tree().process_frame
+			for p: Vector3 in view.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+				near = minf(near, p.distance_to(who.view.camera.global_position))
+		_note("%s, eye at %.2f: nearest %.2f m" % [who.name, who.motor.eye, near])
+		_check(near > 0.25, "the Line is drawn %.2f m from the eye of %s" % [near, who.name])
