@@ -939,7 +939,7 @@ func _open_ends(i: int) -> void:
 		if _closed(i, e) or _buried(i, e.at) or _lies(i, e):
 			continue
 		var f := {name = it.name, why = "open", at = e.at, low = e.at, size = it.box.size, gap = 0.0, over = "", note = "r %.2f towards %s" % [e.r, (e.out as Vector3).snapped(Vector3.ONE * 0.01)],
-			rule = it.rule, small = false, index = i, touching = [], end = e, count = 1}
+			volume = 0.0, rule = it.rule, small = false, index = i, touching = [], end = e, count = 1}
 		f.lead = f
 		findings.append(f)
 

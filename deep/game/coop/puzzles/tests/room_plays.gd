@@ -384,7 +384,8 @@ func play_3() -> bool:
 	if not await clip(b, a.player):
 		return false
 	await use(b, room.sockets[1]._use)
-	if not check(room.sockets[1].user == 1, "B is not plugged in"):
+	# Their word that the button was pressed may come before what the button did
+	if not check(await until(func() -> bool: return room.sockets[1].user == 1, 2.0), "B is not plugged in"):
 		return false
 	if not await _through_live(a, b, [Vector3(-2.6, 0, -2.4), Vector3(-4, -0.6, -6), Vector3(-4, -0.6, -11), Vector3(-4, -0.6, -16)]):
 		return false

@@ -1,6 +1,7 @@
 extends Node
 # What was found by reading the game for two once more: one press holds one handle, and one person has one hand on a gate; the
-# partner is known to come back to a place. Two real machines: levels/l2_workings/test/pair_again.gd and coop/tests/pair_begins.gd.
+# partner is known to come back to a place; the hopper chain counts as the cage comes in; what was known when a chapter began is known
+# when it begins again; a clue of several parts is read out whole. Two real machines: levels/l2_workings/test/pair_again.gd and coop/tests/pair_begins.gd.
 
 var bad: Array[String] = []
 
@@ -11,6 +12,9 @@ func check(ok: bool, what: String) -> void:
 func run() -> Array[String]:
 	await _one_press()
 	await _their_zones()
+	_pulled_early()
+	_known_again()
+	await _all_he_said()
 	return bad
 
 # ---- a gate for two ----------------------------------------------------
@@ -119,4 +123,104 @@ func _their_zones() -> void:
 	await go.call(-6.0)
 	check(told.slice(3) == [["Z1", false], ["Z0", false]], "over the edge and back: %s" % [told])
 	arena.queue_free()
+	await get_tree().process_frame
+
+# ---- the ore hoist -----------------------------------------------------
+
+class Hoist extends CounterLift:
+	var load := 2.0
+	func weights() -> Vector2:
+		return Vector2(load, ore)
+
+func _pulled_early() -> void:
+	var lift := Hoist.new()
+	add_child(lift)
+	lift.set_physics_process(false)
+	var until := func(there: Callable) -> bool:
+		for i in 1200:
+			if there.call():
+				return true
+			lift.run(1.0 / 60.0)
+		return false
+	var from := func(p: float, load: float) -> void:
+		lift.p = p
+		lift.speed = 0.0
+		lift.load = load
+		lift.ore = CounterLift.LOW
+	from.call(1.0, 2.0)
+	check(until.call(func() -> bool: return lift.p < 0.12), "the cage does not come down")
+	lift.act(&"fill", 1, null)
+	check(lift.ore < 1.0, "the skip is filled on its way")
+	check(until.call(func() -> bool: return lift.p == 0.0) and lift.ore > 1.4, "the chain is pulled as the cage comes in, and nothing comes of it")
+	from.call(0.0, 0.0)
+	check(until.call(func() -> bool: return lift.p > 0.88), "the cage does not go up")
+	lift.act(&"fill", 1, null)
+	check(until.call(func() -> bool: return lift.p == 1.0) and lift.ore > 1.4, "nor when it comes in at the top")
+	from.call(1.0, 2.0)
+	until.call(func() -> bool: return lift.p < 0.5)
+	lift.act(&"fill", 1, null)
+	check(until.call(func() -> bool: return lift.p == 0.0) and lift.ore < 1.0, "a pull half-way counts")
+	# Whoever weighed it down lets go at the last moment
+	from.call(1.0, 2.0)
+	until.call(func() -> bool: return lift.p < 0.19)
+	lift.act(&"fill", 1, null)
+	lift.load = 0.0
+	check(until.call(func() -> bool: return lift.p == 1.0) and lift.ore < 1.0, "a pull counts at the other end")
+	lift.free()
+
+# ---- a chapter begun again ---------------------------------------------
+
+func _known_again() -> void:
+	var was := [Game.journal, Game.measured, Game.clues, Game.flags]
+	Game.flags = {}
+	# Found in the first chapter and the second, and then the first was begun again: the second is still to come
+	Game.journal = [{id = "early", title = "", text = ""}, {id = "late", title = "", text = "", later = true}, {id = "last", title = "", text = "", later = true}]
+	Game.measured = {"early": {times = 1}, "late": {times = 1, later = true}, "last": {times = 1, later = true}}
+	Game.clues = [{id = "d1_span"}, {id = "d2_hub", later = true}, {id = "d2_spitter", later = true}]
+	Game._set_back({read = ["early", "late"], measured = ["early", "late"], clues = ["d1_span", "d2_hub"]})
+	var read := Game.read_so_far().map(func(entry: Dictionary) -> String: return entry.id)
+	check(read == ["early", "late"], "the third chapter begins again, and of the pages known then these are to be read: %s" % [read])
+	check(Game.measured_so_far() == ["early", "late"], "of the heights: %s" % [Game.measured_so_far()])
+	check(Clues.so_far() == ["d1_span", "d2_hub"], "of the clues: %s" % [Clues.so_far()])
+	Game._set_back({read = ["early"], measured = ["early"], clues = ["d1_span"]})
+	check(Game.read_so_far().size() == 1 and Game.measured_so_far().size() == 1 and Clues.so_far().size() == 1, "what came later is seen in an earlier chapter")
+	Game.journal = was[0]
+	Game.measured = was[1]
+	Game.clues = was[2]
+	Game.flags = was[3]
+
+# ---- a clue of several parts -------------------------------------------
+
+func _all_he_said() -> void:
+	var was := [Game.clues, Game.flags]
+	Game.flags = {}
+	Game.clues = [{id = "d2_spitter"}, {id = "d1_span"}, {id = "d2_store_two"}]
+	var given := Clues.by_place()
+	check(given.size() == 2 and given[0].title == "Timber Store", "not the clues that were given: %s" % [given])
+	var book := JournalScreen.new()
+	add_child(book)
+	for i in 3:
+		await get_tree().process_frame
+	var on := func() -> String: return book._voice.stream.resource_path.get_file().get_basename() if book._voice.playing else ""
+	book._show(given[0])
+	book._listen(given[0])
+	check(on.call() == "d2_store_two", "the newest is read out first: '%s'" % on.call())
+	book._voice.stop()
+	book._voice.finished.emit()
+	check(on.call() == "d2_spitter", "then the one below it: '%s'" % on.call())
+	check(book.footer.contains("Stop"), "and it can be stopped")
+	book._voice.stop()
+	book._voice.finished.emit()
+	check(on.call() == "" and book.footer.contains("Listen"), "after the last it is over: '%s'" % on.call())
+	book._listen(given[0])
+	book._listen(given[0])
+	check(not book._voice.playing, "it does not stop")
+	book._voice.finished.emit()
+	check(not book._voice.playing, "it goes on after it was stopped")
+	book._listen(given[0])
+	book._show(given[1])
+	check(not book._voice.playing, "one is read out while another is looked at")
+	book.queue_free()
+	Game.clues = was[0]
+	Game.flags = was[1]
 	await get_tree().process_frame
