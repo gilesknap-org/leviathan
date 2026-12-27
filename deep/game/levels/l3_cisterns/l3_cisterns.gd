@@ -70,7 +70,15 @@ func _on_flag(id: StringName, value: Variant) -> void:
 	if not value:
 		return
 	if id == &"l3_at_her" and not Game.flag(&"l3_found"):
-		while Game.in_combat() or Coop.together() and not Coop.all_up():
+		if Coop.guest:
+			return                           # the host's scene is shown here, when it comes
+		# Whoever was there may have run off again in the meantime
+		var her: CisternFlag = get_node("Play/AtHer")
+		var asked := false
+		while Game.in_combat() or not Coop.gathered(her.global_position, her.together):
+			if not asked and not Game.in_combat() and Coop.all_up():
+				asked = true
+				Coop.tale.ask_to_wait(Coop.nearest(her.global_position))
 			await get_tree().create_timer(0.5, false).timeout
 		await Story.cutscene(&"cs_lab")
 		Game.set_objective("Take Vance's tuning fork")
