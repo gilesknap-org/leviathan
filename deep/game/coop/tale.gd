@@ -36,8 +36,6 @@ var _begun := false
 ## Guest: what changed too early, flag -> value, and who heard it even so.
 var _early := {}
 var _heard: Array[Callable] = []
-## Host: when the guest was last sent the save.
-var _sent_at := -1
 var _alone_now := false
 var _scene := &""
 var _over := &""
@@ -60,7 +58,6 @@ func _ready() -> void:
 	Game.secret_found.connect(_on_secret)
 	Game.log_opened.connect(_on_log)
 	Game.checkpoint_reached.connect(_on_checkpoint)
-	Game.saved.connect(_on_saved)
 	Game.leaving_for.connect(_on_leaving_for)
 	Story.line_started.connect(_on_line)
 	Story.cutscene_started.connect(_on_scene)
@@ -132,7 +129,6 @@ func _on_checkpoint() -> void:
 	if not _leads():
 		return
 	if _talks():
-		_sent_at = Engine.get_process_frames()
 		_saved.rpc_id(Coop.link.other, _swapped(), true)
 	elif Coop.paired and _alone > ALONE and not needs_two():
 		go_alone()
@@ -145,26 +141,6 @@ func _saved(copy: Dictionary, reached: bool) -> void:
 	if reached:
 		Sfx.play(&"checkpoint")
 		Game.checkpoint_reached.emit()
-
-## Host: the save was written without a checkpoint. The guest has to carry on from the same.
-func _on_saved() -> void:
-	await get_tree().process_frame
-	if _talks() and Engine.get_process_frames() - _sent_at > 1:
-		_share_save()
-
-## Host: the save as it lies on the disk, with the two loadouts changed over.
-func _share_save() -> void:
-	var data := SaveFile.read()
-	if not data.level:
-		return
-	var theirs: Variant = data.level_states.get("coop")
-	data.level_states["coop"] = data.loadout
-	data.loadout = theirs if theirs is Dictionary and theirs else Coop.people.theirs_saved()
-	_kept.rpc_id(Coop.link.other, data)
-
-@rpc("authority", "call_remote", "reliable")
-func _kept(copy: Dictionary) -> void:
-	_copy = copy
 
 ## Host: carry on without the partner, with the solo way through the level.
 func go_alone() -> void:
@@ -386,7 +362,6 @@ func _welcome() -> void:
 	var level := Game.level as Level
 	Coop.people.arrive(level)
 	_begin.rpc_id(Coop.link.other, epoch, Game.flags, Game.objective, Coop.people.spot_for_partner())
-	_share_save()
 	Coop.world.greet()
 	Coop.foes.greet()
 	_beat()
