@@ -196,7 +196,7 @@ angle = 60.0
 shadow = "off"
 
 [node name="Light_desk" type="Node3D" parent="Lights" unique_id=1164192718]
-transform = Transform3D(0.93969256, 0, -0.34202036, 0, 1, 0, 0.34202036, 0, 0.93969256, 50.55, 0.743, -41.9)
+transform = Transform3D(0.9464691, 0, -0.3227943, 0, 1, 0, 0.3227943, 0, 0.9464691, 50.55901, 0.743, -41.895332)
 script = ExtResource("6_encjf")
 kind = "desk"
 energy = 1.2
