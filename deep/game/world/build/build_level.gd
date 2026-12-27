@@ -588,7 +588,8 @@ func _links(top: Node, stage: Node3D) -> void:
 	var made: Array[Vector3] = []
 	var one_way: Array[NavigationLink3D] = []
 	for key: Vector2i in edges:
-		if edges[key] == null:
+		# settings.drops = False: indoors, where the only drop is over a rail
+		if edges[key] == null or not data.settings.get("drops", true):
 			continue
 		var a: Vector3 = edges[key][0]
 		var b: Vector3 = edges[key][1]

@@ -28,7 +28,7 @@ CREW = ("OLWEN KIT LAMB DOBBS ANSELM IDRIS MAGS TOVE BRAM PILAR SOREN ESTHER HAM
 
 def make():
     L = Level("kettle", "The Kettle", seed=41)
-    L.settings["environment"] = "kettle"
+    L.settings["environment"] = "kettle"; L.settings["drops"] = False
     L.settings["level"] = {"intro_cutscene": "cs_kettle", "theme": "kettle"}
     hall(L); kitchen(L); boiler_nook(L); snug(L); lamb(L); bunks(L); radio(L); landing(L); staff(L); window_shaft(L); car_shaft(L); lived_in(L)
     people(L); routes(L); views(L)
@@ -448,7 +448,7 @@ def bunks(L):
     m = Mesh(); m.span("wood_dark", (-3.9, 1.525, 8.1), (-2.85, 1.55, 8.5), bevel=0.005); L.mesh(m, solid=False, name="BunkShelf")
     L.piece("boots", -4.1, 0, 7.2, 10, collide=False); L.piece("poster_red_amber", -2.2, 1.6, 6.02, 180, collide=False)
     note(L, "TO THE CABLE CAR", -6.96, 2.32, 6.7, -90, (0.8, 0.18), "sign")
-    note(L, "CABLE CAR\nDown to the Workings.\nThree tokens. No stairs.", -6.6, 1.72, 6.028, 180, (0.44, 0.24), "sign")
+    note(L, "CABLE CAR\nDown to the Workings.\nThree tokens. No stairs.", -6.6, 1.72, 6.02, 180, (0.44, 0.24), "sign")
     L.node("KettleSlot", (-6.6, 1.2, 6.0), 180, name="TokenSlot")
     L.node("KettleExit", (-7.0, 0, 6.7), -90, name="ToCableCar", way="down")
 
@@ -623,14 +623,15 @@ def car_shaft(L):
     m = Mesh()
     slope = lambda x: -0.75 * (-11.1 - x)
     for z in (6.1, 7.3):
-        m.tube("steel", [(-9.6, 4.62 + 0.4, z), (-11.1, 4.62, z)] + [(x, slope(x) + 4.62, z) for x in (-20.0, -30.0)], 0.03, 6)
+        m.tube("steel", [(-8.7, 5.2, z), (-11.1, 4.62, z)] + [(x, slope(x) + 4.62, z) for x in (-20.0, -30.0, -42.0)], 0.03, 6)
+    L.mesh(m, solid=False, name="Rope"); m = Mesh()
     for x in (-14.6, -19.0, -23.4):   # frames, with a lamp on each
         y = slope(x)
         for z in (4.35, 9.05):
-            m.beam("steel_dark", (x, y - 2.4, z), (x, y + 5.1, z), (0.2, 0.2))
-        m.beam("steel_dark", (x, y + 5.0, 4.3), (x, y + 5.0, 9.1), (0.2, 0.24))
-        L.light("caged", x + 0.3, y + 3.2, 4.5, energy=3.0, reach=8, color="ffb860")
-    L.mesh(m, solid=False, name="CarRope")
+            m.beam("steel_dark", (x, y - 3.4, z), (x, y + 5.1, z), (0.2, 0.2))
+        m.beam("steel_dark", (x, y + 5.0, 2.4), (x, y + 5.0, 11.0), (0.2, 0.24))
+        L.light("caged", x + 0.1, y + 3.2, 4.35, energy=3.0, reach=8, color="ffb860")
+    L.mesh(m, solid=False, name="CarFrames")
     L.light("fill", -26.0, -8.0, 6.7, color="a9c8e8", energy=2.4, reach=9); L.effect("fog", -28.0, -12.0, 6.7, (8, 7, 7), amount=0.3)
     rides.car(L)
     L.node("HeightsCableCar", (-11.1, 0, 6.7), 90, name="CableCar", travel=(0, -9.75, -13.0), speed=3.4)
