@@ -12,6 +12,10 @@ const SKIP := Vector3(-73.5, 0, 36)
 ## Where the hopper's chain hangs: too far from the cage for one to be in both places.
 const CHAIN := Vector3(-77.2, 1.35, 36.6)
 const OVER := 3.35
+## Both have been up, or one who plays on alone: the ladder is down, and stays down.
+const LADDER := &"l2_store_ladder"
+## At a gap in the long deck's rail, away from where one hauls the other up.
+const RUNGS := Vector3(-71.5, 0, 26.16)
 const HALL := AABB(Vector3(-82, -1, 23), Vector3(21, 9.5, 28))
 
 var lift: CounterLift
@@ -21,6 +25,8 @@ var _puzzled := 0.0
 var _waiting := 0.0
 var _dust: GPUParticles3D
 var _lit: OmniLight3D
+var _drawn_up: Node3D
+var _been_up := {}
 
 func _ready() -> void:
 	lift = CounterLift.new()
@@ -39,6 +45,12 @@ func _ready() -> void:
 	_wheels()
 	_hopper()
 	_broken_stair()
+	_drawn_up = _ladder_drawn_up()
+	Game.flag_changed.connect(func(id: StringName, value: Variant) -> void:
+		if id == LADDER and value:
+			_let_down())
+	if Game.flag(LADDER) or Game.flag(&"l2_fuse_timber"):
+		_let_down(true)
 
 func _process(_delta: float) -> void:
 	chain.enabled = lift.awake()
@@ -48,12 +60,54 @@ func _process(_delta: float) -> void:
 func _advise(delta: float) -> void:
 	var here := lift.awake() and Coop.players().any(func(p: Player) -> bool: return HALL.has_point(p.global_position))
 	var up := Coop.players().any(func(p: Player) -> bool: return HALL.has_point(p.global_position) and p.global_position.y > DECK - 0.5)
+	if Coop.host and not Game.flag(LADDER):
+		_mind_ladder()
 	var line := CoopLine.current
 	var hooked := line != null and lift.ring.key() in line.ends
 	_puzzled = _puzzled + delta if here and not up and not hooked and lift.p > 0.9 else 0.0
 	_waiting = _waiting + delta if here and lift.p < 0.1 and lift.weights().x > 0.5 and lift.ore < 1.0 else 0.0
 	Pair.hear(&"d2_store_two", _puzzled > 90.0)
 	Pair.hear(&"d2_hoist_two", _waiting > 60.0)
+
+# ---- the way back up ----------------------------------------------------
+
+func _mind_ladder() -> void:
+	for p in Coop.players():
+		if _stands_up_there(p):
+			_been_up[Pair.slot_of(p)] = true
+	# Alone for as long as it takes the hoist to mind itself
+	if _been_up.size() > 1 or _been_up and lift._alone >= CoopTale.ALONE:
+		Game.set_flag(LADDER)
+
+func _stands_up_there(p: Player) -> bool:
+	var on_cage := lift.cage.to_local(p.global_position)
+	return HALL.has_point(p.global_position) and p.global_position.y > DECK - 0.2 and Pair.grounded(p) and maxf(absf(on_cage.x), absf(on_cage.z)) > 1.5
+
+func _ladder_drawn_up() -> Node3D:
+	var steel := Build.paint("6a6f72", 0.85, 0.45)
+	var out := Build.joint(self, "LadderDrawnUp", RUNGS + Vector3(0, DECK - 0.9, 0))
+	for x: float in [-0.26, 0.26]:
+		Build.part(out, Build.tube(0.022, 0.022, 5.6, 8), steel, Vector3(x, 2.8, -0.08))
+	for i in 17:
+		Build.part(out, Build.tube(0.016, 0.016, 0.52, 8), steel, Vector3(0, 0.2 + i * Ladder.GAP, -0.08), Vector3(0, 0, 90))
+	return out
+
+## From now on nobody needs the hoist to come back.
+func _let_down(at_once := false) -> void:
+	if not _drawn_up:
+		return
+	var stowed := _drawn_up
+	_drawn_up = null
+	if not at_once:
+		Sfx.play(&"metal_groan", stowed.global_position, -4.0)
+		await create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN).tween_property(stowed, "position:y", 0.0, 0.9).finished
+		Sfx.play(&"spanner_hit_metal", RUNGS, 2.0)
+	stowed.queue_free()
+	var ladder := Ladder.new()
+	ladder.name = "StoreLadder"
+	ladder.size = Vector3(1.0, 5.6, 0.7)
+	ladder.position = RUNGS
+	add_child(ladder)
 
 func _plain(body: Node3D) -> void:
 	for m: MeshInstance3D in body.find_children("*", "MeshInstance3D", false, false):

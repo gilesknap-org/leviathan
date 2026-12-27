@@ -138,16 +138,61 @@ func _by_path(who: Pilot, to: Vector3) -> bool:
 
 func _store() -> void:
 	var p := plays
+	if not await _one_up():
+		return
+	var here := level.get_node(^"Play/PairStore") as PairStore
+	if not await p.go(p.a, [Vector3(-77.2, 0, 39.6), Vector3(-75.8, 0, 39.9), Vector3(-74.4, 0, 39.3)]) or not await _by_path(p.a, Vector3(-63.1, 0, 39.6)):
+		return
+	p.b.look = p.a.player.global_position
+	if not await p.clip(p.a, p.b.player):
+		return
+	await p.brace(p.b)
+	p.check(here.has_node(^"LadderDrawnUp") or bool(Game.flag(&"l2_fuse_timber")), "the ladder is down with only one up")
+	p.check(await p.haul_in(p.b, p.a, Vector3.FORWARD, 5.4), "whoever stayed below was not hauled up: %s" % p.at(p.a))
+	p.check(await p.until(func() -> bool: return here.has_node(^"StoreLadder"), 6.0) and bool(Game.flag(PairStore.LADDER)), "both have been up, and no ladder came down")
+
+## The first is up and jumps down again before the other is hauled up: the room can be done again. Then each climbs the ladder.
+func _fell() -> void:
+	var p := plays
+	if not await _one_up():
+		return
+	p.b.rest()
+	await p.go(p.b, [Vector3(-63.1, 5.4, 36.4), Vector3(-63.1, 0, 38.9)])
+	await p.until(func() -> bool: return p.at(p.b).y < 0.5 and p.grounded(p.b), 3.0)
+	p.check(p.at(p.b).y < 0.5 and not Game.flag(PairStore.LADDER), "one was up and is down again, at %s, ladder %s" % [p.at(p.b), Game.flag(PairStore.LADDER)])
+	var from := p.log_.size()
+	await _store()
+	if p.log_.size() > from:
+		return
+	var ladder := level.get_node(^"Play/PairStore/StoreLadder") as Ladder
+	for who: Pilot in [p.a, p.b]:
+		await _set_down(Vector3(-71.5, 0.1, 27.0), Vector3(-73.4, 0.1, 27.6)) if who == p.a else await _set_down(Vector3(-73.4, 0.1, 27.6), Vector3(-71.5, 0.1, 27.0))
+		if not p.check(ladder.can_use(who.player), "%s is not offered the ladder at %s" % [who.player.name, p.at(who)]):
+			continue
+		if who.m:
+			ladder.use(who.player)
+		else:
+			who.use(ladder)
+			who.look = ladder.line(1.5)
+			await p.until(func() -> bool: return not who.using() and who.player.motor.mode == PlayerMotor.Mode.LADDER, 4.0)
+			who.look = Vector3.INF
+		who.stick = Vector2(0, -1)
+		p.check(await p.until(func() -> bool: return p.at(who).y > PairStore.DECK - 0.15 and p.grounded(who), 8.0), "%s did not climb it: %s" % [who.player.name, p.at(who)])
+		who.rest()
+		await p.secs(0.5)
+
+func _one_up() -> bool:
+	var p := plays
 	var here := level.get_node(^"Play/PairStore") as PairStore
 	var lift := here.lift
 	await _set_down(Vector3(-67.7, 0.1, 40.2), Vector3(-64.4, 0.1, 37.6))
 	p.check(lift.p > 0.95 and lift.awake(), "the cage does not hang at the deck: %.2f" % lift.p)
 	if not await p.clip(p.a, lift.ring):
-		return
+		return false
 	await p.brace(p.a)
 	p.a.stick = Vector2(0, 1)
 	if not p.check(await p.until(func() -> bool: return lift.p < 0.03, 16.0), "the cage could not be weighed down: %.2f, weights %s, line %.1f of %.1f" % [lift.p, lift.weights(), p.line.used, p.line.length]):
-		return
+		return false
 	await p.go(p.b, [Vector3(-65.6, 0, 36.2), Vector3(-67.7, 0, 36.0)])
 	p.check(lift.weights().x > 1.5, "nobody is in the cage: %s at %s" % [lift.weights(), p.at(p.b)])
 	p.a.stick = Vector2.ZERO
@@ -157,19 +202,13 @@ func _store() -> void:
 	p.check(lift.p < 0.1, "the cage left without its load: %.2f" % lift.p)
 	# A prop stands by the hopper, and paths go through those
 	if not await _by_path(p.a, Vector3(-74.4, 0, 39.3)) or not await p.go(p.a, [Vector3(-75.8, 0, 39.9), Vector3(-77.2, 0, 39.6), Vector3(-77.6, 0, 37.9)]):
-		return
+		return false
 	await p.use(p.a, here.chain)
 	if not p.check(await p.until(func() -> bool: return lift.p > 0.96, 12.0), "the skip did not lift the cage: %.2f, weights %s" % [lift.p, lift.weights()]):
-		return
+		return false
 	if not await p.go(p.b, [Vector3(-65.4, 5.4, 36.0), Vector3(-63.1, 5.4, 36.0), Vector3(-63.1, 5.4, 36.7)]):
-		return
-	if not await p.go(p.a, [Vector3(-77.2, 0, 39.6), Vector3(-75.8, 0, 39.9), Vector3(-74.4, 0, 39.3)]) or not await _by_path(p.a, Vector3(-63.1, 0, 39.6)):
-		return
-	p.b.look = p.a.player.global_position
-	if not await p.clip(p.a, p.b.player):
-		return
-	await p.brace(p.b)
-	p.check(await p.haul_in(p.b, p.a, Vector3.FORWARD, 5.4), "whoever stayed below was not hauled up: %s" % p.at(p.a))
+		return false
+	return true
 
 # ---- the culvert -------------------------------------------------------
 
@@ -287,6 +326,55 @@ func _to_frame(up: bool) -> void:
 	if up:
 		way.reverse()
 	await p.go(p.a, way, 14.0)
+
+# ---- the lift, both ways -----------------------------------------------
+
+## Down and up together, waited for, turned back for whoever stepped off, and called by one from either end. Before the floor.
+func _back() -> void:
+	var p := plays
+	var lift: WorkingsLift = level.get("lift")
+	var lever: Interactable = level.get("lever")
+	var ways: LiftWays = level.get("_ways")
+	Game.set_flag(&"l2_power")
+	var both_at := func(y: float) -> bool: return absf(p.at(p.a).y - y) < 1.5 and absf(p.at(p.b).y - y) < 1.5
+	var stopped := func(stop: int) -> bool: return lift.stop == stop and not lift.moving
+	await _set_down(Vector3(1.2, 0.1, 0.5), Vector3(-1.0, 0.1, 0.5))
+	if not await p.use(p.a, lever) or not p.check(await p.until(func() -> bool: return stopped.call(1), 25.0) and both_at.call(-36.0), "it did not take both down: %s, %s" % [p.at(p.a), p.at(p.b)]):
+		return
+	await p.secs(1.5)
+	# One off it: Up waits
+	await p.go(p.b, [Vector3(0, -36, 1.5), Vector3(0, -36, 5.0)])
+	p.check(ways.up.prompt(p.a.player).ends_with(Coop.wait_for_them()), "Up does not wait for the other: %s" % ways.up.prompt(p.a.player))
+	ways.up.use(p.a.player)
+	await p.secs(0.5)
+	p.check(stopped.call(1), "it left with one")
+	await p.go(p.b, [Vector3(0, -36, 1.5), Vector3(-1.2, -36, 0.5)])
+	if not await p.use(p.b, ways.up):
+		return
+	p.check(await p.until(func() -> bool: return lift.position.y > -35.6, 4.0), "the guest did not start it")
+	await p.go(p.b, [Vector3(0, -35, 1.6), Vector3(0, -36, 5.2)], 3.0)
+	p.check(await p.until(func() -> bool: return stopped.call(1), 12.0), "it did not come back for the one who stepped off: %.1f, %s" % [lift.position.y, p.at(p.b)])
+	await p.go(p.b, [Vector3(0, -36, 1.5), Vector3(-1.2, -36, 0.5)])
+	await p.go(p.a, [Vector3(1.0, -36, 1.0)])
+	if not await p.use(p.b, ways.up) or not p.check(await p.until(func() -> bool: return stopped.call(0), 25.0) and both_at.call(0.0), "it did not take both up: %s, %s" % [p.at(p.a), p.at(p.b)]):
+		return
+	await p.secs(1.5)
+	p.check(both_at.call(0.0) and not Game.flag(&"l2_riding") and Game.checkpoint_id.ends_with("CheckBridge"), "up in the yard: %s, %s, %s" % [p.at(p.a), p.at(p.b), Game.checkpoint_id])
+	# One at each end: the guest below calls it, then the host above
+	var health := p.b.player.health
+	await _set_down(Vector3(0.2, 0.1, 5.6), Vector3(2.8, -35.9, 5.2))
+	await p.secs(3.0)
+	p.check(p.at(p.b).y < -35.0 and p.b.player.health == health, "whoever is below is taken for fallen: %s" % p.at(p.b))
+	if not await p.use(p.b, ways.calls[1]) or not p.check(await p.until(func() -> bool: return stopped.call(1), 25.0), "it does not come down when called: %.1f" % lift.position.y):
+		return
+	await p.go(p.b, [Vector3(8, -36, 6)])
+	await p.secs(1.0)
+	p.check(p.at(p.a).y > -0.5 and not level.foreman_fight.running and not Story.in_cutscene, "the fight began with one of them in the yard")
+	await p.go(p.b, [Vector3(0, -36, 5.0), Vector3(0, -36, 1.0)])
+	if not await p.use(p.a, ways.calls[0]) or not p.check(await p.until(func() -> bool: return stopped.call(0), 25.0), "it does not come up when called: %.1f" % lift.position.y):
+		return
+	await p.secs(1.0)
+	p.check(both_at.call(0.0), "together again in the yard: %s, %s" % [p.at(p.a), p.at(p.b)])
 
 # ---- the lift floor ----------------------------------------------------
 
