@@ -193,7 +193,7 @@ func _physics_process(delta: float) -> void:
 	if lift.moving and lift.stop == 1 and lift.position.y > -3.0 and Coop.players().any(func(p: Player) -> bool: return p.global_position.y > -1.0 and not lift.carries(p)):
 		lift.recall()
 	if lift.moving and lift.stop == 1 and lift.position.y < SPEAKS and Story.pending() == &"":
-		_advise(true)
+		_advise()
 	lever.verb = _lever_verb if _all_aboard() else Coop.wait_for_them()
 	for i in _bits.size():
 		var bit := _bits[i]
@@ -423,14 +423,14 @@ func _on_arrived(stop: int) -> void:
 		_keep($Play/CheckFloor)
 		_advise()
 
-## Nobody is told to use what they did not find. `riding`: said on the last of the way down, for on the floor there is a scene
-## within three steps, and then a fight. The line for one with the grapple keeps its old place, once they have stood there a while.
-func _advise(riding := false) -> void:
+## Nobody is told to use what they did not find. Said on the last of the way down, for on the floor there is a scene within three
+## steps, and then a fight. Asked for again down there, in case something else was being said; nothing is ever said twice.
+func _advise() -> void:
 	var id := &"d2_boss" if Game.loadout.has_weapon(&"grapple") else &"d2_boss_bare"
 	if id == &"d2_boss" and Coop.together() and Story.line("direct", &"d2_boss_two"):
 		id = &"d2_boss_two"
-	if Story.line("direct", id) and not (riding and id == &"d2_boss"):
-		Story.direct(id, id != &"d2_boss")
+	if Story.line("direct", id):
+		Story.direct(id, true)
 
 func _leave() -> void:
 	if _leaving:
