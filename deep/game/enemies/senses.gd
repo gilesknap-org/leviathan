@@ -125,7 +125,8 @@ func _on_noise(at: Vector3, radius: float, source: Node) -> void:
 	if source is Enemy and not body.hostile_to(source):
 		return
 	var distance := body.global_position.distance_to(at)
-	var range_ := radius * hearing * Game.hearing_scale
+	# The other player's machine has already counted the wind that they stand in
+	var range_ := radius * hearing * (1.0 if source is CoopPartner else Game.hearing_scale)
 	if distance > range_:
 		return
 	var space := body.get_world_3d().direct_space_state

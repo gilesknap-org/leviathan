@@ -52,6 +52,7 @@
 [ext_resource type="Script" path="res://levels/l3_cisterns/cistern_pads.gd" id="50_jwuvt"]
 [ext_resource type="Script" path="res://levels/l3_cisterns/cistern_reef.gd" id="51_t0jn5"]
 [ext_resource type="Script" path="res://levels/l3_cisterns/cistern_puddle.gd" id="52_5neke"]
+[ext_resource type="Script" path="res://levels/l3_cisterns/pair_locks.gd" id="53_pairl"]
 
 [sub_resource type="Gradient" id="Gradient_j55sq"]
 interpolation_mode = 2
@@ -4618,12 +4619,16 @@ hold = 14.0
 fov = 46.0
 look_target = NodePath("../../LabMarks/LookWall")
 
+[node name="PairLocks" type="Node3D" parent="Play" unique_id=1730224511 groups=["coop_only"]]
+script = ExtResource("53_pairl")
+
 [node name="AtLake" type="Area3D" parent="Play" unique_id=234804684]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 25, 89)
 collision_layer = 32
 collision_mask = 2
 script = ExtResource("25_ocui0")
 flag = &"l3_lake"
+together = 18.0
 size = Vector3(26, 6, 9)
 
 [node name="Finale" type="Node3D" parent="Play" unique_id=881784910 node_paths=PackedStringArray("eye", "stand")]

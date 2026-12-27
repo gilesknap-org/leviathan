@@ -1,5 +1,6 @@
 class_name CisternFinale extends Node3D
 # The last stand at the black lake. A few things come to kill you; far more only want to get past. Then nothing.
+# With two, the host runs the stand and says when it is over; each machine then shows its own player the rest.
 # Children: In* markers where they enter, Out markers they run for (in order), and the EncounterZone "Stand".
 
 const LENGTH := 64.0
@@ -38,7 +39,8 @@ func begin(player: Player) -> void:
 	await get_tree().create_timer(4.0, false).timeout
 	if not is_inside_tree() or _ended:
 		return
-	Music.set_state(&"combat")
+	if time < LENGTH:
+		Music.set_state(&"combat")
 	Game.set_objective("Stay alive")
 	stand.start()
 
@@ -49,16 +51,19 @@ func _physics_process(delta: float) -> void:
 	if _rumble:
 		var swell := smoothstep(0.0, 14.0, time) * (1.0 - smoothstep(LENGTH - 3.0, LENGTH + 5.0, time))
 		_rumble.volume_db = linear_to_db(maxf(swell, 0.001)) + 3.0
+	if Coop.guest:
+		return
+	if Coop.active and fmod(time, 1.0) < delta:
+		Coop.tell(self, &"at", time, true)
 	if _player and time > 6.0 and time < LENGTH and fmod(time, 1.6) < delta:
 		Fx.shake(0.05 + 0.10 * smoothstep(10.0, 50.0, time), _player.global_position, 30.0)
 	_next -= delta
 	if time < LENGTH and time > 7.0 and _next <= 0.0 and _runners.size() < MOST:
 		_next = lerpf(2.6, 0.8, smoothstep(8.0, 50.0, time)) * randf_range(0.7, 1.3)
 		_send()
+	# One that is gone cannot be erased from an array of enemies; the others can be kept
+	_runners.assign(_runners.filter(func(e: Variant) -> bool: return is_instance_valid(e) and e.alive))
 	for e in _runners.duplicate():
-		if not is_instance_valid(e) or not e.alive:
-			_runners.erase(e)
-			continue
 		_herd(e)
 	if time >= LENGTH and not _ended:
 		_ended = true
@@ -106,12 +111,15 @@ func _herd(e: Enemy) -> void:
 	# Shot at, they stumble, and run on. They never turn on you.
 	if e.is_hunting() and e.state != Enemy.State.STAGGER or e.state == Enemy.State.SEARCH:
 		_calm(e)
-	var gap := e.global_position.distance_to(_player.global_position)
-	if gap < e.body_radius + 0.75 and e.velocity.length() > 2.0 and time - float(_bumped.get(e, -9.0)) > 1.6 and _player.alive:
-		_bumped[e] = time
-		var way := (_player.global_position - e.global_position).normalized()
-		_player.take_hit(Hit.make(5.0 + 3.0 * e.mass, &"melee", null, _player.aim_point(), way, 5.0 + 2.0 * e.mass))
-	if e.global_position.z < 64.0 and (gap > 12.0 or not EncounterZone._seen(get_viewport().get_camera_3d(), e.global_position)):
+	var gap := INF
+	for p in Coop.players():
+		var far := e.global_position.distance_to(p.global_position)
+		gap = minf(gap, far)
+		if far < e.body_radius + 0.75 and e.velocity.length() > 2.0 and time - float(_bumped.get([e, p], -9.0)) > 1.6 and p.alive:
+			_bumped[[e, p]] = time
+			var way := (p.global_position - e.global_position).normalized()
+			p.take_hit(Hit.make(5.0 + 3.0 * e.mass, &"melee", null, p.aim_point(), way, 5.0 + 2.0 * e.mass))
+	if e.global_position.z < 64.0 and (gap > 12.0 or not Coop.watchers(get_viewport().get_camera_3d()).any(func(eyes: Camera3D) -> bool: return EncounterZone._seen(eyes, e.global_position))):
 		_runners.erase(e)
 		e.queue_free()
 
@@ -122,7 +130,7 @@ func _stop() -> void:
 	for child in stand.get_children():
 		if child is Enemy and (child as Enemy).alive:
 			flee(child)
-	Music.set_state(&"silence")
+	Coop.tell(self, &"over")
 	var limit := 9.0
 	while _runners.size() > 0 and limit > 0.0 and is_inside_tree():
 		await get_tree().create_timer(0.5, false).timeout
@@ -131,12 +139,10 @@ func _stop() -> void:
 		if is_instance_valid(e):
 			e.queue_free()
 	_runners.clear()
-	if _rumble:
-		_rumble.queue_free()
-		_rumble = null
+	Coop.tell(self, &"still")
 	if not await Coop.until_up():
 		return
-	create_tween().tween_method(func(v: float) -> void: eye.lake.set_shader_parameter("ripple", v), 0.10, 0.012, 4.0)
+	Coop.tell(self, &"smooth")
 	await get_tree().create_timer(5.5, false).timeout
 	if await Coop.until_up():
 		reveal()
@@ -148,10 +154,42 @@ func reveal() -> void:
 	for e: Enemy in get_tree().get_nodes_in_group(&"enemy"):
 		if e.alive and e.is_hunting():
 			_calm(e)
-	WorldFx.current.interval = 9.0
+	Coop.tell(self, &"slow")
 	Game.set_objective("")
 	await Story.cutscene(&"cs_eye")
 	Game.set_flag(&"revealed")
+	Coop.tell(self, &"awake")
+
+## What the host says of it, and alone what follows from one to the next.
+func coop_told(what: StringName, value: Variant) -> void:
+	match what:
+		&"at":
+			# Somebody who joined in the middle of it
+			if value is float and absf(time - value) > 0.5:
+				time = value
+		&"over":
+			_ended = true
+			Music.set_state(&"silence")
+		&"still":
+			_hush()
+		&"smooth":
+			create_tween().tween_method(func(v: float) -> void: eye.lake.set_shader_parameter("ripple", v), 0.10, 0.012, 4.0)
+		&"slow":
+			running = false
+			_ended = true
+			_hush()
+			WorldFx.current.interval = 9.0
+		&"awake":
+			_awake()
+
+func _hush() -> void:
+	if _rumble:
+		_rumble.queue_free()
+		_rumble = null
+
+func _awake() -> void:
+	if not _player:
+		_player = (Game.level as Level).player
 	var level := Game.level as Level
 	eye.target = _player
 	# One slow blink, and the name stands in the dark of it

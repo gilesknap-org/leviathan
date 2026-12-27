@@ -10,7 +10,7 @@ TO_LAB = "Climb to Vance's laboratory above the Middle Pool"
 def fill(L):
     L.settings["level"] = dict(theme="l3", first_objective=WAY_UP, test_loadout=dict(
         weapons=["spanner", "rivet_gun", "breacher", "grapple"], reserve=dict(rivets=48, shells=10), loaded=dict(rivet_gun=12, breacher=2), injectors=2, flares=3))
-    zones(L); hooks(L); wind(L); fights(L); grounds(L); finds(L); keepsakes(L); words(L); laboratory(L); finale(L)
+    zones(L); hooks(L); wind(L); fights(L); grounds(L); finds(L); keepsakes(L); words(L); laboratory(L); finale(L); pair(L)
 
 
 def zones(L):
@@ -168,7 +168,7 @@ def laboratory(L):
 
 
 def finale(L):
-    L.node("CisternFlag", (6, 25, 89), name="AtLake", size=[26, 6, 9], flag="l3_lake")
+    L.node("CisternFlag", (6, 25, 89), name="AtLake", size=[26, 6, 9], flag="l3_lake", together=18.0)
     ways = [("InWest", -40.5, 24.1, 102, -60), ("InEast", 40.5, 24.1, 102, 60), ("InWest2", -34, 23.7, 98, -60), ("InEast2", 34, 23.7, 98, 60)]
     L.node("CisternFinale", (0, 0, 0), name="Finale", eye="@Eye", stand="@Stand", children=[dict(type="Marker3D", name=n, pos=(x, y, z), yaw=float(a)) for n, x, y, z, a in ways] + [
         dict(type="Node3D", name="Way", pos=(0, 0, 0), yaw=0.0, children=[spot("Out", 27.6, 30.2, 51)]), spot("Watch", 3.0, 24.3, 95.5)])
@@ -181,3 +181,9 @@ def finale(L):
         shot("A", (4.5, 24.9, 88.0), "LookWater", 0, 2.6, True, 48), shot("B", (3.0, 24.3, 95.5), "LookEye", 6.4, 5.0, False, 72),
         shot("C", (-5.5, 31.0, 101.0), "LookPupil", 0, 1.0, True, 56), shot("D", (-1.5, 34.6, 106.0), "LookPupil", 13.0, 2.0, False, 44),
         shot("E", (15.5, 24.1, 90.5), "LookLow", 0, 1.0, True, 58), shot("F", (9.5, 23.75, 87.0), "LookLow", 14.0, 20.0, False, 54)])
+
+
+def pair(L):
+    """What two players have and one has not (deep/docs/COOP_STORY.md, section 12)."""
+    # The Lock-keepers: four hand pumps between the shafts of the Drowned Stair (pair_locks.gd)
+    L.node("PairLocks", (0, 0, 0), name="PairLocks", groups=["coop_only"])

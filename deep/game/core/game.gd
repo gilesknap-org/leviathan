@@ -28,7 +28,7 @@ const LEVELS: Array[Dictionary] = [
 	{id = &"heights", title = "Halden Heights", after = "Halden Heights", planned = true, pair = true},
 	{id = &"kettle", title = "The Kettle", after = "The Kettle", planned = true, pair = true},
 	{id = &"l2_workings", title = "The Workings", after = "The Workings", pair = true},
-	{id = &"l3_cisterns", title = "The Cisterns", after = "The Cisterns", pair = false},
+	{id = &"l3_cisterns", title = "The Cisterns", after = "The Cisterns", pair = true},
 	{id = &"topside", title = "Topside", after = "Topside", planned = true, pair = false},
 	{id = &"l4_fever", title = "The Fever", after = "The Fever", pair = false},
 	{id = &"garden", title = "The Garden", after = "The Garden", planned = true, pair = false},
