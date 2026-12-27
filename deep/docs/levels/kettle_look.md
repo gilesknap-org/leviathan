@@ -16,7 +16,9 @@ Where things and people stand, the games and the ways to walk stay as they are. 
 3. The armchairs at the round window: one low lamp.
 4. One lamp over the warm end of the near table, where three people eat. The other lamps of the hall are out on the first visit, some with an empty socket: bulbs are being saved. The second and third visits light more of them, as now. The lamp that hung in the first sight is over the measuring board now.
 
-Between the pools it is dim, and white things look cool. The fairy lights lead from the door along the beam to the hatch, and on to Kit. Behind the player the landing stays cold.
+Between the pools it is dim: the ceiling falls into shadow, darkest over the front door, and the notice board and the red door look cool. The first visit has a look of its own (`kettle_low` in `looks.gd`), in which little light comes back from the walls. The fairy lights lead along the beam to the hatch, and on to Kit; by the door they are out. The later visits are lit warmly (`kettle_b`, `kettle_c`).
+
+Something cold touches the edge of it: light from the landing over the first boards, through the open door (circuit `kettle_cold`; `cs_kettle` lets it in with the first look into the room), and the shaft's through the round window.
 
 ## Lived in for five months
 

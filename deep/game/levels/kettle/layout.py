@@ -131,15 +131,17 @@ def hall(L):
             cloth.lathe("glass", [(0.028, 0.066), (0.04, 0.1), (0.024, 0.16), (0.022, 0.2)], (x, 0.779, z), seg=18)
     L.mesh(cloth, solid=False, name="Cloths")
     for z, x, on in ((2.9, 3.0, "kettle_b"), (2.9, 6.2, "kettle_b"), (5.6, 6.2, "")):
-        L.light("fill", x, 1.2, z, color="ff9a48", energy=0.45, reach=2.6, style="flicker" if z > 5 else "", group=on, powered=on == "")
+        L.light("fill", x, 1.2, z, color="ff9a48", energy=0.45 if on else 0.32, reach=2.6 if on else 1.5, style="flicker" if z > 5 else "", group=on, powered=on == "")
     note(L, "RESERVED\nNight shift", 7.0, 0.86, 2.62, 100, (0.12, 0.08), "tent")
 
-    pendant(L, 6.3, 2.15, 5.6)   # over the warm end; the rest of the tables is dark on the first visit
+    pendant(L, 6.3, 2.15, 5.6, energy=5.2, angle=44, spill=0.6)   # over the warm end; the rest of the tables is dark on the first visit
     pendant(L, 3.4, 2.15, 2.9, "kettle_b"); pendant(L, 5.8, 2.15, 2.9, "kettle_b"); pendant(L, 2.7, 2.15, 5.6, "kettle_b")
     pendant(L, 1.1, 2.3, 8.2, energy=3.4)   # over the measuring board, out of the first sight
-    # Between the pools it is dim, and what is white looks cool. The later visits get their warm room back
-    L.light("fill", 4.5, 2.5, 4.2, color="c4ccd2", energy=0.4, reach=8.5); L.light("fill", 4.5, 2.5, 4.2, color="ffb572", energy=1.1, reach=8.5, group="kettle_b", powered=False)
-    L.light("fill", 2.4, 1.6, 7.6, color="ff9c50", energy=0.35, reach=5)
+    # Between the pools it is dim, darkest over the door, and by the notice board cool. The later visits get their warm room back
+    L.light("fill", 1.0, 0.9, 4.6, color="9db6c8", energy=0.46, reach=3.4); L.light("fill", 4.5, 2.5, 4.2, color="ffb572", energy=1.1, reach=8.5, group="kettle_b", powered=False)
+    L.light("fill", 2.4, 1.6, 7.6, color="ff9c50", energy=0.6, reach=5, group="kettle_b", powered=False)
+    # What the front door keeps out: cold light from the landing over the first boards, past whoever stands on the threshold
+    L.light("spot", 2.75, 2.05, 12.4, yaw=8.6, pitch=70, energy=50.0, fog=0.4, angle=11, reach=9.0, color="86b2dc", shadow="on", group="kettle_cold", powered=False)
 
     # Mug rack left of the hatch: forty-one names, and a spare hook
     rack, spots = things.mug_rack()
@@ -163,7 +165,7 @@ def hall(L):
     m.span("wood_dark", (1.7, 2.353, -0.1), (5.5, 2.42, 0.28), bevel=0.012)   # shelf over the hatch
     L.mesh(m, name="Hatch")
     for x in (2.2, 3.6, 5.0):
-        pendant(L, x, 1.98, 0.12, "" if x == 3.6 else "kettle_b", scale_by=0.7, energy=2.2, reach=2.6)
+        pendant(L, x, 1.98, 0.12, "" if x == 3.6 else "kettle_b", scale_by=0.7, energy=3.4 if x == 3.6 else 2.2, reach=2.6)
     clutter(L, 1.85, 5.3, 2.42, 0.1, "tin tin tin tin bottle bottle", gap=0.11)
     note(L, "PLEASE RETURN PLATES.\nWE ARE COUNTING.", 5.05, 1.115, 0.12, 180, (0.2, 0.13), "tent")
     note(L, "TODAY\nPea soup\n\nTOMORROW\nSoup, of peas\n\nSUNDAY\nSee tomorrow", 0.03, 1.72, 1.2, -90, (0.62, 0.86), "slate")
@@ -200,7 +202,8 @@ def hall(L):
     L.pickup("rivets", 4.15, 0, 8.8, 12, name="Rivets"); L.pickup("rivets", 5.72, 0, 8.8, 12, name="RivetsLate", groups=["stage>=2"]); L.pickup("shells", 4.9, 0, 8.75, 4, name="Shells", groups=["stage>=3"])
     pendant(L, 4.95, 2.3, 8.9, "kettle_b", energy=2.6)
     # Little lights round the edges, more each time
-    L.node("FairyLights", (0.12, 2.86, 0.14), name="Fairy", to=(8.7, 0, 0), nails=5); L.node("FairyLights", (8.874, 2.9, 0.3), name="FairyBeam", to=(0, 0, 9.4), nails=6)
+    L.node("FairyLights", (0.12, 2.86, 0.14), name="Fairy", to=(8.7, 0, 0), nails=5); L.node("FairyLights", (8.874, 2.9, 0.3), name="FairyBeam", to=(0, 0, 5.64), nails=4)
+    L.node("FairyLights", (8.874, 2.9, 5.94), name="FairyBeamDoor", to=(0, 0, 3.76), nails=3, circuit="kettle_b")   # by the door they are out, at first
     L.node("FairyLights", (0.12, 2.86, 9.86), name="FairySouth", to=(8.7, 0, 0), nails=5, circuit="kettle_b"); L.node("FairyLights", (0.14, 2.86, 0.2), name="FairyWest", to=(0, 0, 9.6), nails=5, circuit="kettle_c")
     # The kettle's own sign at k2, cake at k3, flags when there is something to celebrate
     note(L, "THE KETTLE", 7.45, 2.45, 9.96, 0, (1.7, 0.44), "painted", when="stage>=2")
@@ -254,8 +257,8 @@ def kitchen(L):
     add(L, things.pot(0.17, 0.2, "copper"), 2.85, 0.93, -0.72, 90, "CopperPot"); add(L, things.kettle(), 4.62, 0.93, -0.76, 205, "TheKettle")
     L.effect("steam", 3.44, 1.2, -1.0, (0.24, 0.7, 0.24), amount=0.35); L.effect("steam", 4.3, 1.25, -0.6, (0.14, 0.5, 0.14), amount=0.25)
     L.light("fill", 4.85, 0.5, -1.5, color="ff7a2a", energy=1.3, reach=2.4, style="flicker")
-    pendant(L, 3.6, 2.1, -1.5, energy=4.6, reach=3.6); pendant(L, 5.9, 2.2, -2.4, "kettle_c", energy=2.6)
-    L.light("fill", 3.7, 2.4, -1.9, color="ffc890", energy=0.9, reach=5.0)
+    pendant(L, 3.6, 2.1, -1.5, energy=6.2, reach=3.6); pendant(L, 5.9, 2.2, -2.4, "kettle_c", energy=2.6)
+    L.light("fill", 3.7, 2.4, -1.9, color="ffc890", energy=1.8, reach=5.0)
     # Back wall: worktop, sink, shelves to the ceiling
     L.piece("counter", 4.4, 0, -3.2, 180); L.piece("counter", 6.0, 0, -3.2, 180); add(L, things.sink(), 3.12, 0, -3.33, 180, "Sink", box=(0.9, 0.9, 0.52)); L.piece("fridge", 2.3, 0, -3.12, 180)
     m = Mesh()
@@ -311,7 +314,7 @@ def boiler_nook(L):
         m.box(("fabric_white", "fabric_blanket", "paint_mustard")[i], (0.012, 0.24, 0.09), (8.95, 2.38, -0.75 + i * 0.2), euler(0, 0, 3), bevel=0.004, wear=0.0)
         m.box(("fabric_white", "fabric_blanket", "paint_mustard")[i], (0.012, 0.08, 0.17), (8.95, 2.24, -0.79 + i * 0.2), euler(0, 0, 3), bevel=0.004, wear=0.0)
     L.mesh(m, solid=False, name="NookPipes")
-    L.light("fill", 7.85, 0.65, -0.55, color="ff6a1c", energy=2.4, reach=3.4, style="flicker")
+    L.light("fill", 7.85, 0.65, -0.55, color="ff6a1c", energy=1.8, reach=3.4, style="flicker")
     L.effect("steam", 7.5, 1.9, -1.1, (0.2, 0.5, 0.2), amount=0.2)
     note(L, "HER NAME IS GLADYS.\nBE CIVIL.", 8.6, 1.72, -2.16, 180, (0.34, 0.18), "sign")
     note(L, "1.  Tap her twice.\n2.  Apologise.\n3.  Stand back.", 7.14, 1.6, -0.75, -90, (0.22, 0.2))
@@ -374,6 +377,7 @@ def snug(L):
     note(L, "DO NOT KICK IT.\nIt remembers.", 13.45, UP + 1.45, 0.035, 180, (0.24, 0.13)); note(L, "IT STARTED IT.  T.", 13.45, UP + 1.25, 0.035, 180, (0.2, 0.07))
     L.node("PartyLights", (11.8, TOP - 0.16, 1.4), name="PartyLights", groups=["keep_record"])
     pendant(L, 10.6, 2.35, 5.0, "kettle_b"); pendant(L, 10.4, 2.35, 8.6, "kettle_c")
+    L.light("spot", 16.5, 3.6, 6.4, yaw=90, pitch=55, energy=14.0, angle=11, reach=7.0, color="86b2dc", shadow="off")   # the shaft's cold light, through the round window
     L.light("fill", 11.5, 2.4, 4.5, color="d8c8b4", energy=0.4, reach=7.5); L.light("fill", 11.5, 2.4, 4.5, color="ffb068", energy=0.8, reach=7.5, group="kettle_b", powered=False)
     m = Mesh()   # a cat-flap, for Tully
     m.span("wood_dark", (9.2, UP, -0.01), (9.66, UP + 0.46, 0.03), bevel=0.008); m.span("rubber", (9.24, UP + 0.03, 0.02), (9.62, UP + 0.42, 0.036), bevel=0.01); m.rod("brass", (9.23, UP + 0.42, 0.04), (9.63, UP + 0.42, 0.04), 0.008)
