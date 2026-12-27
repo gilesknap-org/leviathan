@@ -7,7 +7,8 @@ class_name PairLocks extends CoopPiece
 #   Brink   before the second lock: over goes whoever swims in it
 #   Far     beyond it: over comes the last one
 # While the first lock is full the second is drained, and one can walk its bed, and dry-shod to the lance.
-# Whoever is left alone gets the tide back as one player has it: `one`.
+# Whoever is left alone gets the tide back as one player has it: `one`. So do both, once they have been beyond the locks
+# together: whoever is thrown back into the water later comes out again without calling the other all the way back.
 
 ## First lock, second lock: the middle of the shaft on the ground plane, and the mean water of one player's game.
 const POOLS: Array[StringName] = [&"StairPool", &"WellPool"]
@@ -30,11 +31,14 @@ const PUMPS := [
 ]
 ## The first lock and its mouth, up to under the far ledge.
 const FIRST := AABB(Vector3(-42, -1, 0), Vector3(14, 6, 12))
+## Past the far pump, and up on the terrace, by whichever way.
+const BEYOND: Array[AABB] = [AABB(Vector3(-50, 9.5, -37), Vector3(30, 11, 16.2)), AABB(Vector3(-21, 16.3, -52), Vector3(42, 9, 35))]
 const STAGE := Vector3(-46, 8.25, -8.5)
 
 ## 1: all in the first lock. -1: all in the second.
 var q := 0.0
 var one := false
+var been := false
 var _shown := 0.0
 var _aside := 0.0
 var _alone := 0.0
@@ -59,16 +63,17 @@ func take(value: Variant, now: bool) -> void:
 		_shown = q
 		_aside = float(one)
 
-## The water comes to rest by itself; there is nothing to keep.
+## The water comes to rest by itself. Only that they have been over it is kept.
 func save_state() -> Variant:
-	return null
+	return been
 
-func load_state(_value: Variant) -> void:
-	pass
+func load_state(value: Variant) -> void:
+	been = value is bool and value
 
 func run(delta: float) -> void:
 	_alone = 0.0 if Coop.together() or Game.is_busy() else _alone + delta
-	one = not Coop.together() and (one or _alone >= CoopTale.ALONE)
+	been = been or Coop.together() and Coop.players().all(func(p: Player) -> bool: return Pair.is_up(p) and BEYOND.any(func(at: AABB) -> bool: return at.has_point(p.global_position)))
+	one = been or not Coop.together() and (one or _alone >= CoopTale.ALONE)
 	var want := 0.0
 	if not one:
 		for pump: Array in PUMPS:

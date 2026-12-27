@@ -38,9 +38,25 @@ const END := [
 class Legs extends "res://levels/l3_cisterns/test/hands_stage.gd":
 	var pair: Node
 
+	var _step_was := -1
+	var _quiet_rooms := []
+	var _since := 0.0
+	var _told := 0.0
+
 	func _tick() -> void:
 		await pair._tick()
 		clock = pair.clock
+		# Weapons stay down in a quiet room: whoever has backed into one in a fight walks out of it again
+		for room: QuietPuzzle in _rooms():
+			if _player in room._inside and Game.in_combat():
+				_swimmer.leaving = 0.6
+		if _step_was != pair.at_step:
+			_step_was = pair.at_step
+			_since = clock
+			_told = clock + 90.0
+		elif clock > _told:
+			_told = clock + 30.0
+			_tell_why()
 		# The level makes it when it begins
 		if not is_instance_valid(_swim):
 			for node in pair._level.find_children("*", "CisternSwim", true, false):
@@ -48,6 +64,21 @@ class Legs extends "res://levels/l3_cisterns/test/hands_stage.gd":
 
 	func _say(text: String) -> void:
 		pair._say(text)
+
+	func _rooms() -> Array:
+		if _quiet_rooms.is_empty() or not is_instance_valid(_quiet_rooms[0]):
+			_quiet_rooms = pair._level.find_children("*", "Node3D", true, false).filter(func(n: Node) -> bool: return n is QuietPuzzle)
+		return _quiet_rooms
+
+	## So long at one step: who or what keeps them.
+	func _tell_why() -> void:
+		var lines := []
+		for e: Enemy in get_tree().get_nodes_in_group(&"enemy"):
+			if e.alive and (e.is_hunting() or e.global_position.distance_to(_player.global_position) < 15.0):
+				lines.append("%s of %s hp %d %s at %s, %.0f m, %s" % [e.name, e.get_parent().name, e.health, Enemy.State.keys()[e.state], e.global_position.snappedf(0.1), e.global_position.distance_to(_player.global_position), "seen" if e.senses.visible else "-"])
+		_say("   %d s at this step: %s, %s, idle %.0f, waiting %s, leaving %.0f, aims at %s, in combat %s" % [clock - _since, _state(), _player.arsenal.current, _idle, _swimmer.waiting, _swimmer.leaving, _bot._target if is_instance_valid(_bot._target) else null, Game.in_combat()])
+		for line: String in lines.slice(0, 8):
+			_say("      " + line)
 
 	func _block(what: String) -> void:
 		if dead:
@@ -204,6 +235,7 @@ func _two_locks(_s: Array) -> void:
 		_note("two up")
 	await _walk(Vector3(-46, 9.8, -5.6), "the second lock", 1.2)
 	await _legs._settle()
+	await _out_by_landing()
 	await _meet("at the second lock")
 	if host:
 		await _work(locks, "Brink", "one over")
@@ -216,6 +248,17 @@ func _two_locks(_s: Array) -> void:
 	await _walk(Vector3(-46.3, 10.8, -22), "beyond it", 1.2)
 	await _meet("over both")
 	await _walk(Vector3(-15, 17.8, -29), "the terrace")
+
+## Fallen into the second lock in a fight: back to the way in by Vance's landing, by which one gets out at any water.
+func _out_by_landing() -> void:
+	_hands(false)
+	for i in 5:
+		if _player.global_position.y > 9.0:
+			return
+		await _legs._steer(LANDING + Vector3(0.3, -0.9, -2.6), 0.7, 10.0)
+		if await _climbs_to(LANDING, 8.1, 12.0):
+			await _climbs_to(Vector3(-46.0, 9.6, -6.0), 9.0, 8.0)
+	_good(_player.global_position.y > 9.0, "out of the second lock by the landing: %s" % _here())
 
 ## Into the water and on to the raft, which lies low, and wait until it has been pumped up.
 func _aboard() -> void:

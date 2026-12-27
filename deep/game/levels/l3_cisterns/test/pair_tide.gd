@@ -434,6 +434,23 @@ func _locks() -> void:
 		await _pumps(locks, "Far", "up 4")
 	await _meet("locks 6")
 	_good(_player.global_position.distance_to(_pal().global_position) < 6.0, "both are over")
+	# From then on it is the tide again: whoever is thrown back in comes out without the other
+	_put(Vector3(-45.8 if host else -46.8, 11.0, -23.0))
+	_good(await _ticks_until(func() -> bool: return locks.one and not locks._handles[3].enabled, 5.0), "and the water goes by the tide again")
+	await _meet("locks 7")
+	if not host:
+		_put(Vector3(-46, 6.6, -14.0))
+		await _secs(1.0)
+		var out := false
+		for i in 5:
+			out = out or await _climbs_to(LAST_LEDGE, 9.7, 12.0)
+		_good(out, "back in the second lock, and out of it alone: %s" % _here())
+		_note("out alone")
+	else:
+		_put(Vector3(-15, 17.9, -29))
+		await _ticks_until(func() -> bool: return _noted("out alone"), 70.0)
+	_good(locks.one, "it stays so")
+	await _meet("locks 8")
 
 ## The other way about: full, and then as fast as one can to the raft.
 func _pump_and_run(locks: PairLocks) -> void:
