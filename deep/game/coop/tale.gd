@@ -337,12 +337,28 @@ func _begin(at: int, flags: Dictionary, objective: String, spot: Transform3D) ->
 		(Game.level as Level).player.place(spot)
 	readied.emit()
 
+## Both begin together. Until then the host's world stands still: the level's own script listens only from its _start() on, and a
+## lever thrown before that would stay up and count for nothing.
 func gather() -> void:
-	var level := Game.level
+	var level := Game.level as Level
 	var left := LOAD_TIME
+	var holds := _leads() and Coop.link.other != 0 and not settled()
+	if holds:
+		level.player.set_control(false)
+		# The way to the pause menu, and the word that the other one is coming
+		level.hud.process_mode = Node.PROCESS_MODE_ALWAYS
 	while Coop.active and Coop.link.other and not settled() and left > 0.0 and is_instance_valid(level):
+		# Not under the black: the first picture of everything is drawn there
+		if holds and not Game.is_busy():
+			get_tree().paused = true
 		left -= get_process_delta_time()
 		await get_tree().process_frame
+	if holds and is_instance_valid(level):
+		level.hud.process_mode = Node.PROCESS_MODE_INHERIT
+		level.player.set_control(true)
+		# Under the black it was never held. A menu that is open goes on holding it for whoever is left alone
+		if not Game.is_busy():
+			get_tree().paused = level.hud._open != null and not Coop.together()
 
 func _on_leaving_for(path: String) -> void:
 	if path == CREDITS and _leads() and Coop.link.other:

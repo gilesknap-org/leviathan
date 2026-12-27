@@ -123,6 +123,7 @@ func _back(what: String) -> void:
 	_take_over()
 	for i in 90:
 		await get_tree().physics_frame
+	_good(_player.controlled and not get_tree().paused, "they have their hands, and the world goes on")
 	await _meet("back again")
 
 func _save(what: String) -> void:
