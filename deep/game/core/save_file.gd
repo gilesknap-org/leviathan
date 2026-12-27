@@ -8,7 +8,7 @@ static var path := "user://save.json"
 static var condition := &"none"
 
 const DEFAULTS := {
-	version = VERSION, difficulty = 1, level = "", step = 0, chapter = "", turn = 0, away = {}, checkpoint = "", flags = {}, loadout = {},
+	version = VERSION, difficulty = 1, level = "", step = 0, chapter = "", turn = 0, checkpoint = "", flags = {}, loadout = {},
 	level_states = {}, level_starts = {}, reached = [], completed = {}, stats = {}, journal = [], clues = [], measured = {}, openings = {}, seconds = 0.0,
 	waiting = false, behind = {},
 }
@@ -54,6 +54,10 @@ static func upgrade(data: Dictionary) -> Dictionary:
 		var numeric: bool = out[key] is int or out[key] is float
 		if typeof(data[key]) == typeof(out[key]) or (numeric and (data[key] is float or data[key] is int)):
 			out[key] = data[key]
+	# Saves made up the food hoist, when that had a kind of visit of its own: the story stands at its foot
+	if data.get("away") is Dictionary and data.away:
+		out.level = str(data.away.level)
+		out.checkpoint = str(data.away.checkpoint)
 	if not data.has("behind"):
 		_came_through(out)
 	# Future versions migrate here, oldest first.

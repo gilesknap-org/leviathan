@@ -164,7 +164,7 @@ func _ready() -> void:
 	elif dormant:
 		model.play(&"spawn", 0.001)
 		model.freeze(true)
-	if Game.looking and hostile_to_player():
+	if Game.level is Level and Game.level.peace and hostile_to_player():
 		queue_free()
 
 func _ready_more() -> void:
@@ -935,6 +935,9 @@ func _die(hit: Hit) -> void:
 		model.die(hit)
 		Corpses.add(self)
 	_dying(hit)
+	# Those who came in later belong to nobody, and do not come back
+	if owner and Game.level is Level and Game.level.is_ancestor_of(self):
+		Game.level.note_dead(self)
 	died.emit(self)
 
 func _dying(_hit: Hit) -> void:

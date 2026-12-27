@@ -512,7 +512,7 @@ def landing(L):
     L.decal("claw", 3.9, 1.3, 10.22, (0.8, 0.9), "n"); L.decal("tally_many", 0.83, 2.35, 12.2, (0.9, 0.7), "w")
     L.piece("barrel_teal", 1.3, 0, 14.2, 20); L.piece("set_luggage_c", 0.84, 0, 12.4, -90); L.piece("set_drying_b", 5.17, 0, 12.4, 90); L.piece("vending", 1.4, 0, 10.65, 180)
     note(L, "CANTEEN 2", 3.0, 2.42, 10.235, 180, (1.0, 0.26), "sign")
-    note(L, "LIFT:  up only.\nThen not up.", 4.8, 1.6, 14.665, 0, (0.26, 0.14))
+    note(L, "LIFT\nUp and down. Never at the same time.", 4.8, 1.6, 14.665, 0, (0.26, 0.14))
     L.node("KettleDoor", (3.0, 0, 10.1), 180, name="FrontDoor")
 
 

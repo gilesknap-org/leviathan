@@ -90,7 +90,7 @@ func who_name(who: String) -> String:
 ## combat, or not at all. A newer request replaces one still waiting.
 ## `soon`: advice that is no use later. It waits for a voice, a scene or a fight, but not for the quiet after a door.
 func direct(id: StringName, soon := false) -> void:
-	if Coop.guest or Game.looking:
+	if Coop.guest or Game.level is Level and Game.level.peace:
 		return
 	if line("direct", id).is_empty():
 		push_warning("No direct line '%s'" % id)

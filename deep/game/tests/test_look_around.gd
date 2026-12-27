@@ -39,6 +39,7 @@ func run() -> Array[String]:
 	_offered()
 	await _visit()
 	await _on_and_on()
+	await _as_left()
 	await _end_and_death()
 	await _used_up()
 	await _found_again()
@@ -58,9 +59,40 @@ func run() -> Array[String]:
 func _offered() -> void:
 	check(Game.leads_back(&"l1_station", "") and Game.leads_back(&"kettle", ""), "cleared levels are not open")
 	check(not Game.leads_back(&"heights", "") and not Game.leads_back(&"l2_workings", ""), "a level that is not cleared is open")
-	Coop.active = true
-	check(not Game.leads_back(&"l1_station", ""), "two players are offered the way back")
-	Coop.active = false
+
+## Who was killed stays dead and who was not is still there; a fight half done does not begin again.
+func _as_left() -> void:
+	var level := await look(&"kettle")
+	var fight := level.get_node("Fight") as EncounterZone
+	var one := level.get_node_or_null("Fight/Resident") as Enemy
+	check(not level.peace and one != null and not fight.done, "whoever was run past is not there any more")
+	if not one:
+		return
+	level.player.invulnerable = true
+	fight.start()
+	one._die(Hit.make(999.0, &"rivet", level.player, one.global_position, Vector3.FORWARD))
+	await get_tree().create_timer(4.0).timeout
+	check(fight.running and fight._alive.size() > 0, "the fight did not begin")
+	var left := fight._alive.size()
+	Game.back_to_story()
+	await settle()
+	home("out of a fight")
+	for time: String in ["then", "after a death there"]:
+		if time == "then":
+			level = await look(&"kettle")
+		else:
+			await Game.retry()
+			await settle()
+			level = now_in(&"kettle")
+		await get_tree().create_timer(0.3).timeout
+		fight = level.get_node("Fight") as EncounterZone
+		var there := fight.find_children("*", "Enemy", true, false).filter(func(e: Enemy) -> bool: return e.alive and not e.is_queued_for_deletion())
+		check(level.get_node_or_null("Fight/Resident") == null, "%s: the dead are back" % time)
+		check(fight.done and not fight.running, "%s: a fight half done begins again" % time)
+		check(there.size() == left, "%s: %d were left alive, and %d are there" % [time, left, there.size()])
+	Game.back_to_story()
+	await settle()
+	home("after the fight")
 
 ## Through one cleared level to the next and back the same way, the story kept throughout.
 func _on_and_on() -> void:
@@ -77,6 +109,8 @@ func _on_and_on() -> void:
 func _visit() -> void:
 	Game.set_objective("Find the way on")
 	var goal := Game.objective
+	# As in a save from before the dead were counted
+	Game.level_states.l1_station.erase("dead")
 	var level := await look(&"l1_station")
 	check(level != null, "looking round did not start")
 	if not level:
@@ -90,8 +124,6 @@ func _visit() -> void:
 	check(not fight.running, "a fight began on a visit")
 	Game.set_objective("Go on")
 	check(Game.objective == goal, "back there, the objective is not the story's but '%s'" % Game.objective)
-	Game.visit(&"kettle")
-	check(Game.away.is_empty() and Game.level_id == &"l1_station" and not Game._busy, "a hoist visit from a visit")
 
 	# Found: ammunition, a hidden place, a page and a puzzle's flag. Saved with no checkpoint.
 	Game.loadout.give_weapon(&"rivet_gun")
@@ -144,7 +176,7 @@ func _end_and_death() -> void:
 	await settle()
 	level = now_in(&"l1_station")
 	check(level != null and not Game.looking.is_empty(), "a death ends the visit")
-	check(int(Game.stats.deaths) == deaths and Game.loadout.health >= Game.RETRY_HEALTH, "a death on a visit costs something")
+	check(int(Game.stats.deaths) == deaths + 1 and Game.loadout.health >= Game.RETRY_HEALTH, "a death on a visit costs something")
 	if level:
 		check(level.player.global_position.distance_to(Vector3(0, 0, 6)) < 1.6, "a death does not lead to the visit's checkpoint")
 		check(opened and (level.get_node("PowerSwitch") as Switch).is_on, "a death undid what was done")
@@ -180,9 +212,13 @@ func _used_up() -> void:
 ## The rivets and the nook of the first level were found on a visit, and the third is started again: they are there to be found
 ## once more. A chapter begun after the find keeps it, and there they are gone.
 func _found_again() -> void:
-	Game.note_cleared(&"heights", Vector2i(0, 1))
-	Game.next_level()
-	await settle()
+	# Through the Kettle a second time, which is as it was left
+	Game.level_states.kettle["mine"] = true
+	for id: StringName in [&"heights", &"kettle"]:
+		Game.note_cleared(id, Vector2i(0, 1))
+		Game.next_level()
+		check(id != &"heights" or Game.level_states.kettle.has("mine"), "the Kettle begins afresh the second time")
+		await settle()
 	check(Game.level_id == &"l2_workings", "the story does not go on to the fourth level, but to %s" % Game.level_id)
 	Game.replay_level(&"heights")
 	await settle()
@@ -249,7 +285,7 @@ func _old_save() -> void:
 		start.erase("behind")
 	SaveFile.write(data)
 	var read := SaveFile.read()
-	check(read.level_starts.kettle.behind.has("l1_station") and not read.level_starts.kettle.behind.has("kettle"), "an old save's beginnings do not know what lies behind them")
+	check(read.level_starts.heights.behind.has("kettle") and not read.level_starts.heights.behind.has("heights"), "an old save's beginnings do not know what lies behind them")
 	check(Game.read_save() and Game.level_id == &"heights", "an old save does not load")
 	check(Game.leads_back(&"l1_station", "") and Game.leads_back(&"kettle", ""), "an old save does not open its cleared levels")
 	check(not Game.leads_back(&"heights", "") and not Game.leads_back(&"l3_cisterns", ""), "an old save opens levels further on")

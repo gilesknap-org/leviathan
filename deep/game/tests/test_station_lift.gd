@@ -46,7 +46,8 @@ func _there_and_back() -> void:
 	check(Game.objective == goal and goal != "", "the story's objective is not shown: '%s'" % Game.objective)
 	var mark := station.player.objective()
 	check(mark and mark.get_parent() == lever, "the marker is at %s" % (station.get_path_to(mark) if mark else "nothing"))
-	check(station.find_children("*", "Enemy", true, false).filter(func(e: Enemy) -> bool: return e.hostile_to_player()).is_empty(), "somebody is left to fight")
+	# This Marlow has fought nobody, and they are all still there
+	check(not station.peace and station.get_node_or_null("Play/ArchStalker/Stalker0") != null, "whoever was run past has gone")
 	station.player.place(Transform3D(Basis.IDENTITY, Vector3(2.6, -23.95, -101.0)))
 	await _use(station, lever)
 	kettle = Game.level as Level

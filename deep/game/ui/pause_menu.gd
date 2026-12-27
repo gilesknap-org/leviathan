@@ -10,6 +10,8 @@ func _build() -> void:
 	add_child(menu)
 	var level := Game.level as Level
 	menu.add_child(heading(Game.title(), level.title if level else "Paused"))
+	if Game.looking:
+		menu.add_child(Look.label("Your story continues in %s" % Game.title_of(StringName(str(Game.looking.level))), 22, Look.DIM))
 	menu.add_child(space(46))
 	menu.add_child(button("Resume", close))
 	menu.add_child(button("Journal", func() -> void: push(JournalScreen.new())))

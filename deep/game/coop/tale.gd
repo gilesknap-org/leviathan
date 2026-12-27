@@ -110,6 +110,8 @@ func _snapshot(fresh: bool) -> Dictionary:
 	if not fresh and is_instance_valid(Game.level):
 		now = (Game.level as Level).save_state()
 	out.level_states = {id: now, "coop": Coop.people.theirs_saved()}
+	# Not the story's place, but the one they are going to
+	out.merge({checkpoint = Game.checkpoint_id, looking = Game.looking, crossing = Game.crossing}, true)
 	return out
 
 ## Host: this save as the guest would carry on from it, with the two loadouts changed over.
@@ -310,6 +312,8 @@ func _follow() -> void:
 	var theirs: Dictionary = data.level_states.get("coop", {})
 	data.level_states.erase("coop")
 	Game.restore(data)
+	Game.looking = to.snapshot.looking
+	Game.crossing = to.snapshot.crossing
 	Game.loadout = Loadout.from_dict(theirs)
 	epoch = to.epoch
 	Coop.paired = to.paired

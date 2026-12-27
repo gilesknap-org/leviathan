@@ -1707,8 +1707,8 @@ style = "sign"
 [node name="Note116" type="Node3D" parent="Play" unique_id=354066751]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 1.6, 14.701)
 script = ExtResource("16_e5rly")
-text = "LIFT:  up only.
-Then not up."
+text = "LIFT
+Up and down. Never at the same time."
 wide = 0.26
 high = 0.14
 

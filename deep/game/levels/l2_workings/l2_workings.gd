@@ -438,7 +438,6 @@ func _on_arrived(stop: int) -> void:
 		lever.enabled = true
 	elif stop == 1:
 		Game.set_objective("Find a way further down")
-		lever.enabled = foreman_fight.done
 		# Kept now: the fight starts within a few steps
 		_keep($Play/CheckFloor)
 		_advise()
@@ -457,8 +456,7 @@ func _leave() -> void:
 		return
 	_leaving = true
 	await get_tree().create_timer(2.0, false).timeout
-	if not Game.looking:
-		await Story.cutscene(&"cs_lift")
+	await Story.cutscene(&"cs_lift")
 	finish()
 
 # ---- the lift floor ------------------------------------------------------
@@ -512,7 +510,7 @@ func _keep(checkpoint: Checkpoint) -> void:
 		checkpoint.activate()
 
 func _tank() -> void:
-	if Game.flag(&"l2_tank_seen") or _show or Game.looking:
+	if Game.flag(&"l2_tank_seen") or _show:
 		return
 	Game.set_flag(&"l2_tank_seen")
 	_show = WardenShow.new()
