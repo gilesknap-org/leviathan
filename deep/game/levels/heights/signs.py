@@ -28,7 +28,7 @@ add("rock_shop", 6.0, 0.95, PINK, WHITE, RED, ("THE ROCK SHOP", 0.8, "RammettoOn
 add("photo", 5.2, 0.95, SKY, WHITE, NAVY, ("SMILE! Photographs", 0.72, "Lobster"))
 add("tea", 8.0, 0.95, MINT, "0d5f4c", WHITE, ("The Second Shift Tea Room", 0.72, "Lobster"))
 add("floats", 5.6, 0.8, BUTTER, RED, RED, ("PARADE FLOATS", 0.55, "Rye"), ("keep clear when jingling", 0.28, "Lobster", INK))
-add("cable", 9.0, 1.2, NAVY, BUTTER, CORAL, ("CABLE CAR", 0.62, "Limelight"), ("to the Workings, from the Kettle", 0.26, "Lobster", WHITE))
+add("cable", 9.0, 1.2, NAVY, BUTTER, CORAL, ("CABLE CAR", 0.62, "Limelight"), ("For the Workings, board at the Kettle.", 0.26, "Lobster", WHITE))
 add("golf", 5.0, 1.1, GREEN, BUTTER, WHITE, ("NINE HOLES", 0.6, "RammettoOne"), ("(ten since the subsidence)", 0.26, "Lobster", WHITE))
 add("village", 4.6, 0.75, RED, WHITE, BUTTER, ("THE MODEL VILLAGE", 0.52, "Rye"), ("everyone is home", 0.3, "Lobster", BUTTER))
 add("club", 3.4, 0.6, CREAM, GREEN, GREEN, ("THE CLUBHOUSE", 0.7, "Rye"))

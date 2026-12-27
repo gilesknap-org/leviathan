@@ -1,6 +1,6 @@
 extends Node
 # What two must read in Station Nine's valve room can be read: the gauge, the crest and the cards stand clear of the wall they
-# hang on, straight on and at an angle, and nothing cuts the sign over the ladder, for two or for one.
+# hang on, straight on and at an angle, and nothing cuts the sign by the ladder, for two or for one.
 #   run.sh test valve_room
 
 const ROOM := AABB(Vector3(-20.6, -4.2, -52.6), Vector3(13.2, 4.4, 9.2))
@@ -111,6 +111,17 @@ func _faces(room: PairValves) -> void:
 	for c in ValveSet.CARDS:
 		var card: Node3D = v._papers.get_node("Card%d" % c)
 		_read("card %d" % (c + 1), card.global_transform.translated_local(Vector3(0, 0, 0.016)), 1.3, 1.5, [card] + lids)
+	# A board that stands off the wall runs in something that stands on it, at both ends
+	for lid: Mover in room.covers:
+		for end: float in [-1.0, 1.0]:
+			var edge := AABB(lid.global_position + Vector3(end * lid.size.x * 0.5, -lid.size.y * 0.5, 0), Vector3(0, lid.size.y, 0)).grow(0.006)
+			var held := room.get_children().any(func(n: Node) -> bool:
+				if not n is MeshInstance3D:
+					return false
+				var box := (n as MeshInstance3D).global_transform * (n as MeshInstance3D).mesh.get_aabb()
+				return box.intersects(edge) and minf(absf(box.position.z - PairValves.WALL), absf(box.end.z - PairValves.WALL)) < 0.32)
+			if not held:
+				bad.append("%s stands off the wall at x %.2f with nothing to hold it" % [lid.name, edge.get_center().x])
 	# Shut, the boards cover what they are there to cover, and touch nothing
 	for lid: Array in [[room.covers[0], v._papers], [room.covers[1], crest]]:
 		var back := absf((lid[0] as Mover).global_position.z - PairValves.WALL) - (lid[0] as Mover).size.z * 0.5
@@ -139,10 +150,9 @@ func _sign(level: Node, two: bool) -> void:
 				first = false
 			print("VALVES the sign, for %s: %s to %s" % ["two" if two else "one", box.position.snappedf(0.01), box.end.snappedf(0.01)])
 			var face := Transform3D(Basis(Vector3.UP, PI * 0.5), box.get_center())
-			var ladder: Node = level.find_child("LadderSafe", true, false)
-			# As one comes to the ladder's foot: through the glass door, along the wheels, and from two steps away
-			for eye: Vector3 in [Vector3(-10.0, EYES, -46.4), Vector3(-13.0, EYES, -46.2), Vector3(-15.4, EYES, -46.8)]:
-				var got := _hidden(face, box.size.z, box.size.y, eye, [m, ladder])
+			# As one comes to the ladder's foot: through the glass door, along the wheels, from two steps away and from one
+			for eye: Vector3 in [Vector3(-10.0, EYES, -46.4), Vector3(-13.0, EYES, -46.2), Vector3(-15.4, EYES, -46.8), Vector3(-16.6, EYES, -47.4)]:
+				var got := _hidden(face, box.size.z, box.size.y, eye, [m])
 				print("VALVES   from %s: %.0f %% hidden %s" % [eye, got[0] * 100.0, got[1]])
 				if got[0] > 0.0:
 					bad.append("the sign SAFE ROOM, for %s, from %s: %.0f %% of it is behind %s" % ["two" if two else "one", eye, got[0] * 100.0, got[1]])

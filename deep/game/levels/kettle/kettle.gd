@@ -76,7 +76,7 @@ func _ready() -> void:
 	ride = _way_back("BackToWorkings", &"l2_workings", Workings.CAR_STOP, "Play/StopCar", Vector3(-9.035, 0.8, 5.3), -90.0)
 	ride.verb = "to go down to the Workings"
 	# Whoever began the Workings before there was a stop by the car comes out where they were last
-	if Game.looking.get("level") == "l2_workings" and not Game.leads_back(&"l2_workings", ride.arrive):
+	if Game.looking.get("level") == "l2_workings" and not Game.level_states.get("l2_workings", {}).get("items", {}).has(ride.arrive):
 		ride.arrive = str(Game.looking.checkpoint)
 
 func _way_back(title_: String, to: StringName, arrive: String, stop: String, at: Vector3, yaw: float) -> WayBack:

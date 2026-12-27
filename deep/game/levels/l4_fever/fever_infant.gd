@@ -14,8 +14,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	var level := Game.level as Level
-	var near := level and is_instance_valid(level.player) and level.player.global_position.distance_to(global_position) < 5.0
+	var near := Coop.players().any(func(p: Player) -> bool: return is_instance_valid(p) and p.global_position.distance_to(global_position) < 5.0)
 	_look = move_toward(_look, 1.0 if near else 0.0, delta * 0.8)
 	scale = Vector3.ONE * (1.0 + 0.03 * sin(_t * 1.6))
 	rotation.x = -0.22 * _look + 0.03 * sin(_t * 0.8)

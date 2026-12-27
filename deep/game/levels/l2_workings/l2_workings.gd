@@ -48,6 +48,7 @@ var _boss_at := Vector3.ZERO
 var _boss_held := 0.0
 var _boss_push := 0.0
 var _asleep: Array[StringName] = []
+var second_bell := 180.0
 var _begun := false
 ## Fuses out at the last save on the way into the yard.
 var _brought := 0
@@ -60,6 +61,9 @@ func _enter_tree() -> void:
 			# After a load the lift is already at the bottom: both keep their place on it, not in the yard
 			deck.reparent.call_deferred(get_node("Play/Lift"), false)
 	_car_up()
+	# Come in for the first time, one reads the level's title, not the name of the place the car stands in
+	if not Game.checkpoint_id:
+		(get_node("Play/ZoneArrival") as Zone).announce = false
 
 ## The cable car goes back up to the Kettle, from a button outside on its corner post. One stands in it at the start and after a ride.
 func _car_up() -> void:
@@ -70,6 +74,8 @@ func _car_up() -> void:
 	var mark := Marker3D.new()
 	mark.position = Vector3(0, -1.15, 0)
 	stop.add_child(mark)
+	# Not before _start(): a place reached already would do away with the level's title
+	stop.set_physics_process.call_deferred(false)
 	add_child(stop)
 	var up := WayBack.new()
 	up.name = "BackToKettle"
@@ -77,7 +83,7 @@ func _car_up() -> void:
 	up.arrive = "Play/StopCar"
 	up.stop = CAR_STOP
 	up.verb = "to go up to the Kettle"
-	up.transform = CAR * Transform3D(Basis(), Vector3(1.33, 1.3, -1.8))
+	up.transform = CAR * Transform3D(Basis(), Vector3(1.33, 1.3, -1.785))
 	add_child(up)
 
 func _start() -> void:
@@ -112,6 +118,7 @@ func _start() -> void:
 		lever.enabled = true
 		keep_progress($Play/CheckFloor))
 	_restore()
+	get_node(CAR_STOP).set_physics_process(true)
 
 func _turn_over(i: int) -> void:
 	if not Coop.together() or not _bits[i] or Game.flag("l2_rig%d" % (i + 1)):
@@ -431,7 +438,7 @@ func _fit() -> void:
 # ---- supper --------------------------------------------------------------
 
 ## The hoist's bell, once there is nothing left to do up here but leave: home is up there, and after the lift it is a long way off.
-## Nobody has to go. Flags: l2_supper once it has rung, l2_supped once somebody has been up, or has taken the lift instead.
+## Nobody has to go: it rings twice, some minutes apart, and then stays quiet. Flags: l2_supper once it has rung, l2_supper_twice, l2_supped once somebody has been up, or has taken the lift instead.
 func _mark_hoist() -> void:
 	var hoist := get_node_or_null("Play/KettleHoist") as Interactable
 	if not hoist:
@@ -450,14 +457,18 @@ func _mark_hoist() -> void:
 func _ring_for_supper() -> void:
 	if Coop.guest or Game.flag(&"l2_supped") or not Game.has_level(&"kettle"):
 		return
-	for turn in 4:
+	for turn in range(2 if Game.flag(&"l2_supper_twice") else 1 if Game.flag(&"l2_supper") else 0, 2):
+		var left := second_bell if turn else 0.0
 		var calm := 0.0
-		while calm < (3.0 if turn == 0 else 14.0):
+		while left > 0.0 or calm < 3.0:
 			await get_tree().create_timer(0.5, false).timeout
 			if not is_inside_tree() or Game.flag(&"l2_supped"):
 				return
 			calm = 0.0 if Game.in_combat() or Story.in_cutscene else calm + 0.5
-		if turn == 0:
+			left -= 0.5
+		if turn:
+			Game.set_flag(&"l2_supper_twice")
+		else:
 			Game.set_flag(&"l2_supper")
 			Game.set_objective(SUPPER)
 		Coop.tell(self, &"supper")
