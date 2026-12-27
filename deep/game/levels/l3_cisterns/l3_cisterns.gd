@@ -46,6 +46,10 @@ func _start() -> void:
 	var swim := CisternSwim.new()
 	add_child(swim)
 	swim.setup(player)
+	# Saved when somebody was there and what follows had not come yet: it begins when they come again
+	for step: Array in [[&"l3_at_her", &"l3_found"], [&"l3_lake", &"revealed"]]:
+		if Game.flag(step[0]) and not Game.flag(step[1]):
+			Game.set_flag(step[0], false)
 	Game.flag_changed.connect(_on_flag)
 	Story.line_started.connect(_on_line)
 	Story.cutscene_started.connect(_on_scene)

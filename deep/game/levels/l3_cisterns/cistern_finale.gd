@@ -61,10 +61,9 @@ func _physics_process(delta: float) -> void:
 	if time < LENGTH and time > 7.0 and _next <= 0.0 and _runners.size() < MOST:
 		_next = lerpf(2.6, 0.8, smoothstep(8.0, 50.0, time)) * randf_range(0.7, 1.3)
 		_send()
+	# One that is gone cannot be erased from an array of enemies; the others can be kept
+	_runners.assign(_runners.filter(func(e: Variant) -> bool: return is_instance_valid(e) and e.alive))
 	for e in _runners.duplicate():
-		if not is_instance_valid(e) or not e.alive:
-			_runners.erase(e)
-			continue
 		_herd(e)
 	if time >= LENGTH and not _ended:
 		_ended = true
